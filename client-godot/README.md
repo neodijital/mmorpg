@@ -150,6 +150,9 @@ Model çok büyük/küçük gelirse (santimetre/metre farkı) kod onu kendiliği
 
 Godot açılınca dosyaları kendisi içe aktarır; kod değişikliği gerekmez.
 
+Bazı Mixamo karakterleri 4K dokularla gelir (dosya 100 MB'ı geçer: GitHub almaz, APK şişer). Öyle bir karakter, dokuları
+1024 px'e küçültülüp `.glb`'ye çevrilerek eklenir (Tüccar böyle: 116 MB FBX → 11 MB `tuccar.glb`).
+
 **Unity Asset Store paketleri Godot'da doğrudan kullanılamaz** (Unity'ye özel `.unitypackage` / prefab / shader).
 İçindeki FBX'ler bazen işe yarar ama malzemeleri yeniden ayarlamak gerekir. Bunun yerine Godot'ya doğrudan uyan,
 **ücretsiz ve ticari kullanıma açık (CC0)** low-poly kaynaklar:

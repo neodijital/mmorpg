@@ -123,13 +123,20 @@ public partial class NpcView : Node3D
         _anim = FindAnimationPlayer(_model);
         if (_anim == null) return;
 
-        // Durma animasyonu: adında "idle" geçen, yoksa ilk animasyon (Mixamo adı "mixamo_com" olur).
+        // Durma animasyonu: adında "idle" geçen; yoksa Mixamo'nun "mixamo_com"u; yoksa en uzunu.
+        // (Mixamo dosyalarında bir de boş/kısa "Take 001" olur, o atlanır.)
+        double longest = -1;
+        string mixamo = null, longestName = null;
         foreach (var n in _anim.GetAnimationList())
         {
             if (n == "RESET") continue;
-            if (n.ToLowerInvariant().Contains("idle")) { _idle = n; break; }
-            _idle ??= n;
+            string lower = n.ToLowerInvariant();
+            if (lower.Contains("idle")) { _idle = n; break; }
+            if (mixamo == null && lower.Contains("mixamo")) mixamo = n;
+            double len = _anim.GetAnimation(n).Length;
+            if (len > longest) { longest = len; longestName = n; }
         }
+        _idle ??= mixamo ?? longestName;
 
         // Ayrı dosyadaki selam animasyonu (aynı karakter, "Without Skin").
         var greet = LoadFirst(ModelDir + TypeId + "_selam");
@@ -141,7 +148,7 @@ public partial class NpcView : Node3D
             {
                 foreach (var n in ap.GetAnimationList())
                 {
-                    if (n == "RESET") continue;
+                    if (n == "RESET" || ap.GetAnimation(n).Length < 0.5f) continue; // boş "Take 001"
                     var lib = new AnimationLibrary();
                     var a = (Animation)ap.GetAnimation(n).Duplicate();
                     a.LoopMode = Animation.LoopModeEnum.None;
