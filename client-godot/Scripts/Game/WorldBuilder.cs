@@ -1,8 +1,8 @@
-// Geçici dünya: gökyüzü, güneş, sis, 1024x1024 m zemin ve yer tutucu ağaç/kayalar.
+// Dünya: gökyüzü, güneş, sis, bölgelerin zemin dokuları ve ağaç/bitki/kayaları (Nature.cs, Doga/ klasörü).
 // Gerçek harita (glTF/tscn sahnesi) gelince res://Harita/harita.tscn olarak kaydet; bu sınıf onu yükler.
 // Şehrin haritası (Çayırlar) 0..1024 (X ve Z); doğma noktası yaklaşık (500, 500).
 // Diğer haritalar (bölgeler) sunucudan GameData ile gelir; dünyada X ekseninde yan yana dizilir
-// ve her biri kendi renkleriyle (server/data/haritalar.yaml) çizilir. Karakterin bulunduğu haritanın
+// ve her biri kendi temasıyla (Nature.Themes: dokular ve bitki çeşitleri) çizilir. Karakterin bulunduğu haritanın
 // sis rengi yavaşça uygulanır.
 
 using Godot;
@@ -29,8 +29,7 @@ public partial class WorldBuilder : Node3D
             AddChild(map.Instantiate());
             return;
         }
-        BuildGround();
-        BuildDecor();
+        BuildCityMap();
     }
 
     void BuildEnvironment()
@@ -92,149 +91,73 @@ public partial class WorldBuilder : Node3D
         }
     }
 
-    /// Bir bölge haritasının geçici zemini ve ağaç/kayaları (gerçek harita modeli gelene kadar).
+    /// Bir bölge haritasının zemini (bölgeye özel dokular, yol) ve ağaç/bitki/kayaları (Nature.cs).
     void BuildMap(Mmo.Net.Proto.MapDef m)
     {
-        float x0 = m.Min.X, z0 = m.Min.Z, w = m.Max.X - m.Min.X, h = m.Max.Z - m.Min.Z;
+        var area = new Rect2(m.Min.X, m.Min.Z, m.Max.X - m.Min.X, m.Max.Z - m.Min.Z);
         var ground = GameDB.ParseColor(m.GroundColor, new Color(0.27f, 0.42f, 0.21f));
-        var node = new Node3D { Name = "Harita" + m.Id };
+        var th = Nature.ThemeFor(m.Id, ground);
+        Vector2? city = m.City != null && m.CityRadius > 0 ? new Vector2(m.City.X, m.City.Z) : (Vector2?)null;
+        var gates = new System.Collections.Generic.List<Vector2>();
+        foreach (var g in m.Gates) gates.Add(new Vector2(g.Pos.X, g.Pos.Z));
+        Color? rock = string.IsNullOrEmpty(m.RockColor) ? null : GameDB.ParseColor(m.RockColor, new Color(0.5f, 0.5f, 0.52f));
+        BuildZone("Harita" + m.Id, th, area, m.Density, (ulong)(1000 + m.Id), rock, city, m.CityRadius, gates);
+    }
+
+    /// Şehrin haritası (Çayırlar) oyun verisi gelmeden de görünsün diye sabit değerlerle kurulur
+    /// (server/data/genel.yaml → sehir ve haritalar.yaml → cayirlar geçitleri).
+    void BuildCityMap()
+    {
+        var gates = new System.Collections.Generic.List<Vector2> { new Vector2(488, 526), new Vector2(500, 526), new Vector2(512, 526) };
+        BuildZone("Harita1", Nature.Themes[0], new Rect2(0, 0, MapSize, MapSize), 1f, 1001, null,
+            new Vector2(500, 500), 40f, gates);
+    }
+
+    void BuildZone(string name, Nature.Theme th, Rect2 area, float density, ulong seed, Color? rock,
+        Vector2? city, float cityRadius, System.Collections.Generic.List<Vector2> gates)
+    {
+        var node = new Node3D { Name = name };
         AddChild(node);
+        float plazaR = city.HasValue ? Mathf.Max(12f, cityRadius * 0.4f) : 0f;
         node.AddChild(new MeshInstance3D
         {
             Name = "Zemin",
-            Mesh = new PlaneMesh { Size = new Vector2(w + 40, h + 40), Material = GroundMat(ground, (int)m.Id) },
-            Position = new Vector3(x0 + w / 2, 0, z0 + h / 2),
+            Mesh = new PlaneMesh { Size = area.Size + new Vector2(40, 40) },
+            MaterialOverride = Nature.GroundMaterial(th, area, city, plazaR, city.HasValue),
+            Position = new Vector3(area.GetCenter().X, 0, area.GetCenter().Y),
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
         });
-        var rnd = new RandomNumberGenerator { Seed = (ulong)(1000 + m.Id) };
-        var trees = new System.Collections.Generic.List<Transform3D>();
-        var rocks = new System.Collections.Generic.List<Transform3D>();
-        bool hasTrees = !string.IsNullOrEmpty(m.TreeColor);
-        int n = (int)(320 * (m.Density > 0 ? m.Density : 1f));
-        for (int i = 0; i < n; i++)
-        {
-            float x = x0 + rnd.RandfRange(12, w - 12), z = z0 + rnd.RandfRange(12, h - 12);
-            // Giriş ve geçitlerin olduğu orta şerit (güney ve kuzey uçları) açık kalsın.
-            if (Mathf.Abs(x - (x0 + w / 2)) < 14 && (z - z0 < 120 || z0 + h - z < 60)) continue;
-            float s = rnd.RandfRange(0.7f, 1.6f);
-            var basis = new Basis(Vector3.Up, rnd.RandfRange(0, Mathf.Tau)).Scaled(new Vector3(s, s, s));
-            if (hasTrees && rnd.Randf() < 0.75f) trees.Add(new Transform3D(basis, new Vector3(x, 0, z)));
-            else rocks.Add(new Transform3D(basis, new Vector3(x, 0, z)));
-        }
-        if (trees.Count > 0)
-        {
-            AddMulti(node, "Govdeler", new CylinderMesh { TopRadius = 0.2f, BottomRadius = 0.25f, Height = 3f },
-                Mat(new Color(0.35f, 0.25f, 0.16f)), trees, new Vector3(0, 1.5f, 0));
-            AddMulti(node, "Yapraklar", new SphereMesh { Radius = 1.4f, Height = 2.6f, RadialSegments = 12, Rings = 6 },
-                Mat(GameDB.ParseColor(m.TreeColor, new Color(0.2f, 0.45f, 0.2f))), trees, new Vector3(0, 3.6f, 0));
-        }
-        if (rocks.Count > 0)
-            AddMulti(node, "Kayalar", new BoxMesh { Size = new Vector3(1.8f, 1.2f, 1.4f) },
-                Mat(GameDB.ParseColor(m.RockColor, new Color(0.5f, 0.5f, 0.52f))), rocks, new Vector3(0, 0.45f, 0));
-    }
 
-    static StandardMaterial3D GroundMat(Color a, int seed)
-    {
-        const int n = 64;
-        var img = Image.CreateEmpty(n, n, true, Image.Format.Rgb8);
-        var b = a.Darkened(0.1f);
-        var rnd = new RandomNumberGenerator { Seed = (ulong)(7 + seed) };
-        for (int y = 0; y < n; y++)
-        for (int x = 0; x < n; x++)
+        var center = city ?? area.GetCenter();
+        float pathClear = th.PathWidth * 0.5f + 5f;
+        var entry = new Vector2(area.GetCenter().X, area.Position.Y + 70);
+        // Şehrin çevresinde, yolların arasında korular.
+        System.Collections.Generic.List<Vector2> rings = null;
+        if (city.HasValue)
         {
-            var c = ((x / 32) + (y / 32)) % 2 == 0 ? a : b;
-            float d = rnd.RandfRange(-0.025f, 0.025f);
-            img.SetPixel(x, y, new Color(c.R + d, c.G + d, c.B + d));
-        }
-        img.GenerateMipmaps();
-        return new StandardMaterial3D
-        {
-            AlbedoTexture = ImageTexture.CreateFromImage(img),
-            Uv1Scale = new Vector3(128, 128, 1),
-            Roughness = 1f,
-            TextureFilter = BaseMaterial3D.TextureFilterEnum.LinearWithMipmaps,
-        };
-    }
-
-    void BuildGround()
-    {
-        // Damalı zemin dokusu: yürürken hareket belli olsun (bir kare ≈ 4 m).
-        const int n = 64;
-        var img = Image.CreateEmpty(n, n, true, Image.Format.Rgb8);
-        var a = new Color(0.27f, 0.42f, 0.21f);
-        var b = new Color(0.24f, 0.38f, 0.19f);
-        var rnd = new RandomNumberGenerator { Seed = 7 };
-        for (int y = 0; y < n; y++)
-        for (int x = 0; x < n; x++)
-        {
-            var c = ((x / 32) + (y / 32)) % 2 == 0 ? a : b;
-            float d = rnd.RandfRange(-0.025f, 0.025f);
-            img.SetPixel(x, y, new Color(c.R + d, c.G + d, c.B + d));
-        }
-        img.GenerateMipmaps();
-        var mat = new StandardMaterial3D
-        {
-            AlbedoTexture = ImageTexture.CreateFromImage(img),
-            Uv1Scale = new Vector3(128, 128, 1),
-            Roughness = 1f,
-            TextureFilter = BaseMaterial3D.TextureFilterEnum.LinearWithMipmaps,
-        };
-        var ground = new MeshInstance3D
-        {
-            Name = "Zemin",
-            Mesh = new PlaneMesh { Size = new Vector2(MapSize + 40, MapSize + 40), Material = mat },
-            Position = new Vector3(MapSize / 2, 0, MapSize / 2),
-        };
-        AddChild(ground);
-    }
-
-    void BuildDecor()
-    {
-        // MultiMesh: yüzlerce ağaç/kaya tek çizim çağrısıyla (telefon için önemli).
-        var rnd = new RandomNumberGenerator { Seed = 42 };
-        var trees = new System.Collections.Generic.List<Transform3D>();
-        var rocks = new System.Collections.Generic.List<Transform3D>();
-        for (int i = 0; i < 450; i++)
-        {
-            float x, z;
-            if (i < 225)
+            rings = new System.Collections.Generic.List<Vector2>();
+            for (int i = 0; i < 12; i++)
             {
-                x = 500 + rnd.RandfRange(-120, 120);
-                z = 500 + rnd.RandfRange(-120, 120);
+                float ang = Mathf.Pi / 4 + i * Mathf.Tau / 12, rad = 75f + (i % 3) * 25f;
+                rings.Add(city.Value + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * rad);
             }
-            else
-            {
-                x = rnd.RandfRange(12, MapSize - 12);
-                z = rnd.RandfRange(12, MapSize - 12);
-            }
-            if (Mathf.Abs(x - 500) < 8 && Mathf.Abs(z - 500) < 8) continue; // doğma noktası boş kalsın
-            float s = rnd.RandfRange(0.7f, 1.5f);
-            float yaw = rnd.RandfRange(0, Mathf.Tau);
-            var basis = new Basis(Vector3.Up, yaw).Scaled(new Vector3(s, s, s));
-            if (rnd.Randf() < 0.7f) trees.Add(new Transform3D(basis, new Vector3(x, 0, z)));
-            else rocks.Add(new Transform3D(basis, new Vector3(x, 0, z)));
         }
-
-        AddMulti(this, "Govdeler", new CylinderMesh { TopRadius = 0.2f, BottomRadius = 0.25f, Height = 3f },
-            Mat(new Color(0.40f, 0.28f, 0.18f)), trees, new Vector3(0, 1.5f, 0));
-        AddMulti(this, "Yapraklar", new SphereMesh { Radius = 1.4f, Height = 2.6f, RadialSegments = 12, Rings = 6 },
-            Mat(new Color(0.20f, 0.45f, 0.20f)), trees, new Vector3(0, 3.6f, 0));
-        AddMulti(this, "Kayalar", new BoxMesh { Size = new Vector3(1.6f, 0.9f, 1.2f) },
-            Mat(new Color(0.50f, 0.50f, 0.52f)), rocks, new Vector3(0, 0.35f, 0));
-    }
-
-    static void AddMulti(Node parent, string name, PrimitiveMesh mesh, Material mat, System.Collections.Generic.List<Transform3D> items, Vector3 offset)
-    {
-        mesh.Material = mat;
-        var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = mesh, InstanceCount = items.Count };
-        for (int i = 0; i < items.Count; i++)
+        Nature.Scatter(node, th, area, density, seed, rock, (p, d) =>
         {
-            var t = items[i];
-            mm.SetInstanceTransform(i, new Transform3D(t.Basis, t.Origin + t.Basis * offset));
-        }
-        parent.AddChild(new MultiMeshInstance3D { Name = name, Multimesh = mm });
+            // Yollar (şehirde dört yöne, bölgelerde güneyden kuzeye) ve geçitler açık kalsın.
+            if (Mathf.Abs(p.X - center.X) < pathClear) return true;
+            if (city.HasValue && Mathf.Abs(p.Y - center.Y) < pathClear) return true;
+            foreach (var g in gates) if (p.DistanceSquaredTo(g) < 12f * 12f) return true;
+            if (!city.HasValue && p.DistanceSquaredTo(entry) < 18f * 18f) return true;
+            if (city.HasValue)
+            {
+                float dc = p.DistanceTo(city.Value);
+                if (dc < plazaR + 3f) return true;                 // meydan
+                if (dc < cityRadius + 4f && !d.Small) return true; // şehirde sadece çiçek/ot
+            }
+            return false;
+        }, rings);
     }
-
-    static StandardMaterial3D Mat(Color c) => new StandardMaterial3D { AlbedoColor = c, Roughness = 0.95f };
 
     /// Zemin yüksekliği. Şimdilik düz; harita gelince burada fizik ışını ile bakılacak.
     public static float GroundHeight(float x, float z) => 0f;
