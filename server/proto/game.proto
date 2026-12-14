@@ -1,0 +1,260 @@
+// İstemci (Unity) ile sunucular (login + oyun) arasındaki tüm mesajlar.
+//
+// Kablo formatı: her paket = 4 bayt uzunluk (big-endian, uint32) + Envelope baytları.
+// Bu dosya değişince Go ve C# kodu yeniden üretilmelidir (bkz. scripts/gen-proto.*).
+//
+// Kural: alan numaralarını ASLA değiştirme veya yeniden kullanma; sadece yeni numara ekle.
+
+syntax = "proto3";
+
+package mmo;
+
+option go_package = "mmo/internal/pb";
+option csharp_namespace = "Mmo.Net.Proto";
+
+// ---------- Ortak ----------
+
+enum ResultCode {
+  OK = 0;
+  ERR_INTERNAL = 1;
+  ERR_BAD_REQUEST = 2;
+  ERR_VERSION_MISMATCH = 3;
+  ERR_RATE_LIMITED = 4;
+  ERR_NOT_AUTHENTICATED = 5;
+  ERR_INVALID_CREDENTIALS = 6;
+  ERR_USERNAME_TAKEN = 7;
+  ERR_INVALID_USERNAME = 8;
+  ERR_INVALID_PASSWORD = 9;
+  ERR_ACCOUNT_BANNED = 10;
+  ERR_NAME_TAKEN = 11;
+  ERR_INVALID_NAME = 12;
+  ERR_CHARACTER_LIMIT = 13;
+  ERR_CHARACTER_NOT_FOUND = 14;
+  ERR_INVALID_TOKEN = 15;
+  ERR_SERVER_FULL = 16;
+}
+
+// Sınıf ve ulus isimleri istemcide belirlenir; sunucu sadece numarayı bilir.
+enum CharacterClass {
+  CLASS_NONE = 0;
+  CLASS_WARRIOR = 1;
+  CLASS_ROGUE = 2;
+  CLASS_MAGE = 3;
+  CLASS_PRIEST = 4;
+}
+
+enum Faction {
+  FACTION_NONE = 0;
+  FACTION_FIRST = 1;
+  FACTION_SECOND = 2;
+}
+
+message Vec2 {
+  float x = 1;
+  float z = 2;
+}
+
+message CharacterSummary {
+  int64 id = 1;
+  string name = 2;
+  CharacterClass class = 3;
+  Faction faction = 4;
+  int32 level = 5;
+  int32 map_id = 6;
+}
+
+// ---------- Login sunucusu ----------
+
+message RegisterRequest {
+  string username = 1;
+  string password = 2;
+  int32 client_version = 3;
+}
+message RegisterResponse {
+  ResultCode result = 1;
+}
+
+message LoginRequest {
+  string username = 1;
+  string password = 2;
+  int32 client_version = 3;
+}
+message LoginResponse {
+  ResultCode result = 1;
+  int64 account_id = 2;
+}
+
+message CharacterListRequest {}
+message CharacterListResponse {
+  ResultCode result = 1;
+  repeated CharacterSummary characters = 2;
+  int32 max_characters = 3;
+}
+
+message CreateCharacterRequest {
+  string name = 1;
+  CharacterClass class = 2;
+  Faction faction = 3;
+}
+message CreateCharacterResponse {
+  ResultCode result = 1;
+  CharacterSummary character = 2;
+}
+
+message SelectCharacterRequest {
+  int64 character_id = 1;
+}
+message SelectCharacterResponse {
+  ResultCode result = 1;
+  string game_host = 2;   // istemcinin bağlanacağı oyun sunucusu
+  int32 game_port = 3;
+  string world_token = 4; // tek kullanımlık, kısa ömürlü
+}
+
+// ---------- Oyun sunucusu ----------
+
+message EnterWorldRequest {
+  string world_token = 1;
+  int32 client_version = 2;
+}
+message EnterWorldResponse {
+  ResultCode result = 1;
+  uint32 entity_id = 2;      // bu oturumdaki kendi varlık numaram
+  CharacterSummary character = 3;
+  Vec2 position = 4;
+  float yaw = 5;
+  float move_speed = 6;      // sunucunun izin verdiği azami hız (m/sn)
+  int32 tick_rate = 7;
+  string resume_token = 8;   // bağlantı koparsa ResumeRequest ile kullan
+  int32 resume_grace_seconds = 9;
+  Vec2 map_min = 10;
+  Vec2 map_max = 11;
+}
+
+// Mobil ağ kopunca: aynı oyun sunucusuna yeniden bağlan, bunu gönder.
+message ResumeRequest {
+  string resume_token = 1;
+}
+message ResumeResponse {
+  ResultCode result = 1;     // ERR_INVALID_TOKEN ise login'den baştan başla
+  uint32 entity_id = 2;
+  Vec2 position = 3;
+  float yaw = 4;
+  string resume_token = 5;   // yeni jeton (eskisi geçersiz)
+}
+
+// İstemci kendi konumunu tahmin eder ve ~10 Hz gönderir; sunucu doğrular.
+message MoveRequest {
+  Vec2 position = 1;
+  float yaw = 2;
+  bool moving = 3;
+}
+
+// Sunucu hareketi reddederse istemciyi bu konuma çeker.
+message PositionCorrection {
+  Vec2 position = 1;
+  float yaw = 2;
+}
+
+message EntityInfo {
+  uint32 entity_id = 1;
+  int32 kind = 2;            // 1 = oyuncu (ileride: 2 = NPC, 3 = canavar)
+  string name = 3;
+  CharacterClass class = 4;
+  Faction faction = 5;
+  int32 level = 6;
+  Vec2 position = 7;
+  float yaw = 8;
+  bool moving = 9;
+}
+
+message EntityMove {
+  uint32 entity_id = 1;
+  Vec2 position = 2;
+  float yaw = 3;
+  bool moving = 4;
+}
+
+// Her tick'te tek pakette: görüş alanına girenler, çıkanlar, hareket edenler.
+message WorldUpdate {
+  uint32 tick = 1;
+  repeated EntityInfo spawns = 2;
+  repeated uint32 despawns = 3;
+  repeated EntityMove moves = 4;
+}
+
+enum ChatChannel {
+  CHAT_LOCAL = 0;   // yakındakiler
+  CHAT_GLOBAL = 1;  // tüm sunucu
+  CHAT_WHISPER = 2; // tek kişiye
+}
+
+message ChatSend {
+  ChatChannel channel = 1;
+  string text = 2;
+  string target_name = 3; // sadece fısıltı için
+}
+
+message ChatMessage {
+  ChatChannel channel = 1;
+  string from_name = 2;
+  uint32 from_entity_id = 3;
+  string text = 4;
+}
+
+message Ping {
+  int64 client_time_ms = 1;
+}
+message Pong {
+  int64 client_time_ms = 1;
+  int64 server_time_ms = 2;
+}
+
+// Sunucu bağlantıyı kapatmadan önce nedenini bildirir.
+message Kick {
+  ResultCode reason = 1;
+  string message = 2;
+}
+
+message ErrorResponse {
+  ResultCode result = 1;
+  string message = 2;
+}
+
+// Kablodaki her paket bir Envelope'tur.
+message Envelope {
+  // İstemci istek gönderirken bir sıra numarası koyar; sunucu yanıtta aynısını döner.
+  // Sunucudan kendiliğinden gelen paketlerde 0'dır.
+  uint32 seq = 1;
+
+  oneof payload {
+    // login
+    RegisterRequest register_req = 10;
+    RegisterResponse register_resp = 11;
+    LoginRequest login_req = 12;
+    LoginResponse login_resp = 13;
+    CharacterListRequest char_list_req = 14;
+    CharacterListResponse char_list_resp = 15;
+    CreateCharacterRequest create_char_req = 16;
+    CreateCharacterResponse create_char_resp = 17;
+    SelectCharacterRequest select_char_req = 18;
+    SelectCharacterResponse select_char_resp = 19;
+
+    // oyun
+    EnterWorldRequest enter_world_req = 30;
+    EnterWorldResponse enter_world_resp = 31;
+    ResumeRequest resume_req = 32;
+    ResumeResponse resume_resp = 33;
+    MoveRequest move_req = 34;
+    PositionCorrection correction = 35;
+    WorldUpdate world_update = 36;
+    ChatSend chat_send = 37;
+    ChatMessage chat_msg = 38;
+
+    // ortak
+    Ping ping = 90;
+    Pong pong = 91;
+    Kick kick = 92;
+    ErrorResponse error = 93;
+  }
+}

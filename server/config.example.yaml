@@ -1,0 +1,47 @@
+# Sunucu ayarları. Bu dosyayı config.yaml adıyla kopyalayıp düzenle.
+# Login ve oyun sunucusu aynı dosyayı okuyabilir.
+
+# Bundan eski istemciler "sürüm uyumsuz" hatası alır (0 = kontrol yok).
+min_client_version: 0
+
+database:
+  # kullanici:sifre@adres:port/veritabani
+  url: "postgres://mmo:BURAYA_GUCLU_SIFRE@127.0.0.1:5432/mmo?sslmode=disable"
+  max_conns: 20
+
+redis:
+  addr: "127.0.0.1:6379"
+  password: ""
+  db: 0
+
+login:
+  listen: "0.0.0.0:7000"
+  max_characters: 3
+  # Telefonların bağlanacağı oyun sunucusu adresi: VPS'in GENEL IP adresi veya alan adı.
+  # Sadece kendi bilgisayarında deniyorsan 127.0.0.1 kalabilir.
+  game_public_host: "127.0.0.1"
+  game_public_port: 7100
+  world_token_ttl: "60s"
+  max_failed_logins_per_minute: 10
+  max_registrations_per_hour: 20   # bir IP'den; botla test ederken 0 (sınırsız) yap
+  start_map_id: 1
+  start_x: 500
+  start_z: 500
+
+game:
+  listen: "0.0.0.0:7100"
+  tick_rate: 10            # saniyede güncelleme (10-20)
+  max_players: 3000
+  map_id: 1
+  map_min_x: 0
+  map_min_z: 0
+  map_max_x: 1024
+  map_max_z: 1024
+  aoi_cell_size: 32        # metre; oyuncu kendi karesi + çevresindeki 8 kareyi görür
+  move_speed: 6            # m/sn, istemci bundan hızlı gidemez
+  resume_grace: "30s"      # bağlantı koparsa karakter bu süre oyunda bekler
+  save_interval: "60s"     # oyuncu verisi bu aralıkla veritabanına yazılır
+  idle_timeout: "45s"      # bu süre hiç paket gelmezse bağlantı kapanır
+  max_packets_per_second: 50
+  chat_cooldown: "700ms"
+  debug_listen: "127.0.0.1:7199"   # izleme: http://127.0.0.1:7199/debug/vars

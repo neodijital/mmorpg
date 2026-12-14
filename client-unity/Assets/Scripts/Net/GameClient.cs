@@ -1,0 +1,299 @@
+// Login → karakter → oyun sunucusu akışını ve mobil için otomatik yeniden bağlanmayı yönetir.
+// Unity'den bağımsız saf C#; Unity tarafında NetworkManager her karede Poll() çağırır.
+// Olaylar (OnWorldUpdate vb.) her zaman Poll() içinde, yani ana iş parçacığında tetiklenir.
+
+using System;
+using System.Threading.Tasks;
+using Mmo.Net.Proto;
+
+namespace Mmo.Net
+{
+    public enum ClientState
+    {
+        Disconnected,
+        LoggedIn,       // login sunucusundayız (karakter seçimi)
+        InWorld,        // oyun sunucusundayız
+        Reconnecting,   // bağlantı koptu, devam jetonuyla geri dönülüyor
+    }
+
+    public sealed class NetException : Exception
+    {
+        public ResultCode Code { get; }
+        public NetException(ResultCode code) : base(code.ToString()) { Code = code; }
+    }
+
+    public sealed class GameClient : IDisposable
+    {
+        /// Sürüm numarası: sunucudaki min_client_version'dan küçükse giriş reddedilir.
+        public int ClientVersion = 1;
+        public string LoginHost = "127.0.0.1";
+        public int LoginPort = 7000;
+
+        public ClientState State { get; private set; } = ClientState.Disconnected;
+        public EnterWorldResponse World { get; private set; }
+        public uint MyEntityId => World?.EntityId ?? 0;
+        public int PingMs { get; private set; }
+
+        public event Action<ClientState> OnStateChanged;
+        public event Action<WorldUpdate> OnWorldUpdate;
+        public event Action<PositionCorrection> OnCorrection;
+        public event Action<ChatMessage> OnChat;
+        public event Action<string> OnKicked;
+        /// Yeniden bağlanma tamamen başarısız oldu: kullanıcıyı giriş ekranına döndür.
+        public event Action OnSessionLost;
+        public event Action<ErrorResponse> OnServerError;
+
+        NetConnection _login;
+        NetConnection _game;
+        string _gameHost;
+        int _gamePort;
+        string _resumeToken;
+        bool _reconnecting;
+        DateTime _lastPing = DateTime.MinValue;
+        bool _disposed;
+
+        // ---------------- Login sunucusu ----------------
+
+        async Task<NetConnection> LoginConn()
+        {
+            if (_login == null || _login.IsClosed)
+                _login = await NetConnection.ConnectAsync(LoginHost, LoginPort);
+            return _login;
+        }
+
+        public async Task RegisterAsync(string username, string password)
+        {
+            var c = await LoginConn();
+            var r = await c.RequestAsync(new Envelope
+            {
+                RegisterReq = new RegisterRequest { Username = username, Password = password, ClientVersion = ClientVersion }
+            });
+            Check(r.RegisterResp?.Result);
+        }
+
+        public async Task LoginAsync(string username, string password)
+        {
+            var c = await LoginConn();
+            var r = await c.RequestAsync(new Envelope
+            {
+                LoginReq = new LoginRequest { Username = username, Password = password, ClientVersion = ClientVersion }
+            });
+            Check(r.LoginResp?.Result);
+            SetState(ClientState.LoggedIn);
+        }
+
+        public async Task<CharacterListResponse> GetCharactersAsync()
+        {
+            var r = await (await LoginConn()).RequestAsync(new Envelope { CharListReq = new CharacterListRequest() });
+            Check(r.CharListResp?.Result);
+            return r.CharListResp;
+        }
+
+        public async Task<CharacterSummary> CreateCharacterAsync(string name, CharacterClass cls, Faction faction)
+        {
+            var r = await (await LoginConn()).RequestAsync(new Envelope
+            {
+                CreateCharReq = new CreateCharacterRequest { Name = name, Class = cls, Faction = faction }
+            });
+            Check(r.CreateCharResp?.Result);
+            return r.CreateCharResp.Character;
+        }
+
+        /// Karakteri seçer, oyun sunucusuna bağlanır ve dünyaya girer.
+        public async Task EnterWorldAsync(long characterId)
+        {
+            var r = await (await LoginConn()).RequestAsync(new Envelope
+            {
+                SelectCharReq = new SelectCharacterRequest { CharacterId = characterId }
+            });
+            Check(r.SelectCharResp?.Result);
+            var sel = r.SelectCharResp;
+
+            // Login bağlantısına artık gerek yok.
+            _login?.Dispose();
+            _login = null;
+
+            _gameHost = sel.GameHost;
+            _gamePort = sel.GamePort;
+            CloseGame();
+            _game = await NetConnection.ConnectAsync(_gameHost, _gamePort);
+            var e = await _game.RequestAsync(new Envelope
+            {
+                EnterWorldReq = new EnterWorldRequest { WorldToken = sel.WorldToken, ClientVersion = ClientVersion }
+            });
+            Check(e.EnterWorldResp?.Result);
+            World = e.EnterWorldResp;
+            _resumeToken = World.ResumeToken;
+            SetState(ClientState.InWorld);
+        }
+
+        // ---------------- Oyun içi gönderimler ----------------
+
+        public void SendMove(float x, float z, float yaw, bool moving)
+        {
+            if (State != ClientState.InWorld) return;
+            _game?.Send(new Envelope
+            {
+                MoveReq = new MoveRequest { Position = new Vec2 { X = x, Z = z }, Yaw = yaw, Moving = moving }
+            });
+        }
+
+        public void SendChat(ChatChannel channel, string text, string whisperTo = "")
+        {
+            if (State != ClientState.InWorld || string.IsNullOrWhiteSpace(text)) return;
+            _game?.Send(new Envelope
+            {
+                ChatSend = new ChatSend { Channel = channel, Text = text, TargetName = whisperTo ?? "" }
+            });
+        }
+
+        // ---------------- Ana döngü ----------------
+
+        /// Unity Update() içinden her karede çağır.
+        public void Poll()
+        {
+            if (_disposed) return;
+            var g = _game;
+            if (g != null)
+            {
+                while (g.TryDequeue(out var env)) Dispatch(env);
+
+                if (State == ClientState.InWorld)
+                {
+                    if (g.IsClosed)
+                    {
+                        StartReconnect();
+                    }
+                    else if ((DateTime.UtcNow - _lastPing).TotalSeconds >= 5)
+                    {
+                        _lastPing = DateTime.UtcNow;
+                        g.Send(new Envelope { Ping = new Ping { ClientTimeMs = NowMs() } });
+                    }
+                }
+            }
+        }
+
+        void Dispatch(Envelope env)
+        {
+            switch (env.PayloadCase)
+            {
+                case Envelope.PayloadOneofCase.WorldUpdate: OnWorldUpdate?.Invoke(env.WorldUpdate); break;
+                case Envelope.PayloadOneofCase.Correction: OnCorrection?.Invoke(env.Correction); break;
+                case Envelope.PayloadOneofCase.ChatMsg: OnChat?.Invoke(env.ChatMsg); break;
+                case Envelope.PayloadOneofCase.Pong: PingMs = (int)(NowMs() - env.Pong.ClientTimeMs); break;
+                case Envelope.PayloadOneofCase.Error: OnServerError?.Invoke(env.Error); break;
+                case Envelope.PayloadOneofCase.Kick:
+                    // Atıldıysak yeniden bağlanmaya çalışma.
+                    _resumeToken = null;
+                    CloseGame();
+                    SetState(ClientState.Disconnected);
+                    OnKicked?.Invoke(env.Kick.Message);
+                    break;
+            }
+        }
+
+        // ---------------- Yeniden bağlanma ----------------
+
+        /// Telefon uykudan döndüğünde de çağrılabilir (OnApplicationPause(false)).
+        public void CheckConnection()
+        {
+            if (State == ClientState.InWorld && (_game == null || _game.IsClosed)) StartReconnect();
+        }
+
+        async void StartReconnect()
+        {
+            if (_reconnecting || string.IsNullOrEmpty(_resumeToken)) return;
+            _reconnecting = true;
+            SetState(ClientState.Reconnecting);
+            CloseGame();
+
+            int graceSec = World != null && World.ResumeGraceSeconds > 0 ? World.ResumeGraceSeconds : 30;
+            var deadline = DateTime.UtcNow.AddSeconds(graceSec);
+            int delayMs = 500;
+            try
+            {
+                while (!_disposed && DateTime.UtcNow < deadline)
+                {
+                    try
+                    {
+                        var conn = await NetConnection.ConnectAsync(_gameHost, _gamePort, 4000);
+                        var r = await conn.RequestAsync(new Envelope
+                        {
+                            ResumeReq = new ResumeRequest { ResumeToken = _resumeToken }
+                        }, 5000);
+                        var rr = r.ResumeResp;
+                        if (rr == null || rr.Result == ResultCode.ErrInvalidToken)
+                        {
+                            conn.Dispose();
+                            break; // sunucu bizi çoktan çıkarmış
+                        }
+                        if (rr.Result != ResultCode.Ok)
+                        {
+                            conn.Dispose();
+                            throw new NetException(rr.Result);
+                        }
+                        _game = conn;
+                        _resumeToken = rr.ResumeToken;
+                        World.EntityId = rr.EntityId;
+                        World.Position = rr.Position;
+                        World.Yaw = rr.Yaw;
+                        SetState(ClientState.InWorld);
+                        // Sunucu görüş listemizi sıfırladı: bir sonraki WorldUpdate herkesi yeniden spawn eder.
+                        OnCorrection?.Invoke(new PositionCorrection { Position = rr.Position, Yaw = rr.Yaw });
+                        return;
+                    }
+                    catch (Exception)
+                    {
+                        await Task.Delay(delayMs);
+                        delayMs = Math.Min(delayMs * 2, 4000);
+                    }
+                }
+                _resumeToken = null;
+                SetState(ClientState.Disconnected);
+                OnSessionLost?.Invoke();
+            }
+            finally
+            {
+                _reconnecting = false;
+            }
+        }
+
+        // ---------------- Yardımcılar ----------------
+
+        static void Check(ResultCode? code)
+        {
+            if (code == null) throw new NetException(ResultCode.ErrInternal);
+            if (code.Value != ResultCode.Ok) throw new NetException(code.Value);
+        }
+
+        static long NowMs() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+
+        void SetState(ClientState s)
+        {
+            if (State == s) return;
+            State = s;
+            OnStateChanged?.Invoke(s);
+        }
+
+        void CloseGame()
+        {
+            _game?.Dispose();
+            _game = null;
+        }
+
+        public void Logout()
+        {
+            _resumeToken = null;
+            CloseGame();
+            _login?.Dispose();
+            _login = null;
+            SetState(ClientState.Disconnected);
+        }
+
+        public void Dispose()
+        {
+            _disposed = true;
+            Logout();
+        }
+    }
+}
