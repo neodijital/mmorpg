@@ -330,6 +330,7 @@ type monstersFile struct {
 
 type Area struct {
 	Canavar string  `yaml:"canavar"`
+	Harita  string  `yaml:"harita"` // boşsa şehrin haritası; x/z haritanın kendi koordinatıdır
 	X       float32 `yaml:"x"`
 	Z       float32 `yaml:"z"`
 	Yaricap float32 `yaml:"yaricap"`
@@ -339,6 +340,50 @@ type Area struct {
 type areasFile struct {
 	KovalamaMesafesi float32 `yaml:"kovalama_mesafesi"`
 	Bolgeler         []Area  `yaml:"bolgeler"`
+}
+
+// ---------------- haritalar.yaml ----------------
+
+// Gecit, haritadaki bir ışınlanma taşı: üstüne yürüyen oyuncu hedef haritanın girişine geçer.
+type Gecit struct {
+	Hedef string  `yaml:"hedef"`
+	X     float32 `yaml:"x"`
+	Z     float32 `yaml:"z"`
+
+	To *Harita `yaml:"-"`
+}
+
+// Harita: kurgu belgesi "13. İçerik planı". Sunucu bütün haritaları tek bir dünyada yan yana
+// dizer (her biri kendi şeridinde); YAML'daki koordinatlar haritanın kendi koordinatıdır (0..boyut).
+type Harita struct {
+	Kod      string     `yaml:"kod"`
+	ID       int32      `yaml:"id"`
+	Ad       string     `yaml:"ad"`
+	Seviye   LevelRange `yaml:"seviye"`
+	Giris    [2]float32 `yaml:"giris"`
+	Zemin    string     `yaml:"zemin"`
+	Agac     string     `yaml:"agac"`
+	Kaya     string     `yaml:"kaya"`
+	Sis      string     `yaml:"sis"`
+	Sik      float32    `yaml:"sik"` // ağaç/kaya sıklığı (1 = normal)
+	Gecitler []Gecit    `yaml:"gecitler"`
+
+	OffX float32 `yaml:"-"` // dünyadaki başlangıcı (X); Z her zaman 0
+	Size float32 `yaml:"-"`
+}
+
+// Contains, dünya koordinatı bu haritanın içinde mi.
+func (h *Harita) Contains(x, z float32) bool {
+	return x >= h.OffX && x <= h.OffX+h.Size && z >= 0 && z <= h.Size
+}
+
+// Entry, haritanın giriş noktası (dünya koordinatı).
+func (h *Harita) Entry() (float32, float32) { return h.OffX + h.Giris[0], h.Giris[1] }
+
+type mapsFile struct {
+	Boyut     float32  `yaml:"boyut"`
+	Aralik    float32  `yaml:"aralik"`
+	Haritalar []Harita `yaml:"haritalar"`
 }
 
 // ---------------- esyalar.yaml ----------------
@@ -394,6 +439,7 @@ func (it *Item) AllowedFor(c pb.CharacterClass) bool {
 
 type Boss struct {
 	Canavar       string  `yaml:"canavar"`
+	Harita        string  `yaml:"harita"` // boşsa şehrin haritası
 	Gunde         int     `yaml:"gunde"`
 	X             float32 `yaml:"x"`
 	Z             float32 `yaml:"z"`
@@ -434,6 +480,10 @@ type Data struct {
 
 	KovalamaMesafesi float32
 	Areas            []Area
+
+	Maps      []*Harita
+	MapsByKod map[string]*Harita
+	MapsByID  map[int32]*Harita
 
 	BossHours  [2]int // [başlangıç, bitiş) saat
 	BossMinGap int    // dakika
@@ -532,6 +582,7 @@ func Load(dir string) (*Data, error) {
 	var lf levelsFile
 	var bf bossesFile
 	var pf poolsFile
+	var hf mapsFile
 	var sf struct {
 		Yetenekler []Skill `yaml:"yetenekler"`
 	}
@@ -543,6 +594,7 @@ func Load(dir string) (*Data, error) {
 		{"genel.yaml", &d.Genel}, {"siniflar.yaml", &cf}, {"yetenekler.yaml", &sf},
 		{"canavarlar.yaml", &mf}, {"bolgeler.yaml", &af}, {"esyalar.yaml", &itf}, {"seviyeler.yaml", &lf},
 		{"bosslar.yaml", &bf}, {"havuzlar.yaml", &pf}, {"yukseltme.yaml", &d.Upgrade},
+		{"haritalar.yaml", &hf},
 	} {
 		if err := readYAML(dir, f.name, f.out); err != nil {
 			errs = append(errs, err)
@@ -790,6 +842,23 @@ func Load(dir string) (*Data, error) {
 		d.MonsterOrder = append(d.MonsterOrder, m)
 	}
 
+	// Haritalar
+	d.loadMaps(&hf, bad)
+	// mapOf, YAML'daki harita kodunu bulur (boşsa ilk harita, yani şehrin haritası).
+	mapOf := func(kod, where string) *Harita {
+		if len(d.Maps) == 0 {
+			return nil
+		}
+		if kod == "" {
+			return d.Maps[0]
+		}
+		if h := d.MapsByKod[kod]; h != nil {
+			return h
+		}
+		bad("%s: harita %q haritalar.yaml'da yok", where, kod)
+		return nil
+	}
+
 	// Bölgeler
 	d.KovalamaMesafesi = af.KovalamaMesafesi
 	if d.KovalamaMesafesi <= 0 {
@@ -808,6 +877,16 @@ func Load(dir string) (*Data, error) {
 			bad("bolgeler.yaml: %d. bölge: adet en az 1, yaricap eksi olmamalı", i+1)
 			continue
 		}
+		h := mapOf(a.Harita, fmt.Sprintf("bolgeler.yaml: %d. bölge", i+1))
+		if h == nil {
+			continue
+		}
+		if a.X < 0 || a.Z < 0 || a.X > h.Size || a.Z > h.Size {
+			bad("bolgeler.yaml: %d. bölge (%s): x ve z 0 ile %.0f arasında olmalı", i+1, a.Canavar, h.Size)
+			continue
+		}
+		a.Harita = h.Kod
+		a.X += h.OffX
 		d.Areas = append(d.Areas, a)
 	}
 
@@ -828,7 +907,11 @@ func Load(dir string) (*Data, error) {
 		case b.KalmaSuresiDk <= 0:
 			bad("bosslar.yaml: %s: kalma_suresi_dk 0'dan büyük olmalı", b.Canavar)
 		default:
-			d.Bosses = append(d.Bosses, b)
+			if h := mapOf(b.Harita, "bosslar.yaml: "+b.Canavar); h != nil {
+				b.Harita = h.Kod
+				b.X += h.OffX
+				d.Bosses = append(d.Bosses, b)
+			}
 		}
 	}
 
@@ -869,6 +952,9 @@ func Load(dir string) (*Data, error) {
 	}
 	if g.Sehir.Demirci.Ad == "" {
 		bad("genel.yaml: sehir.demirci yazılmamış (örnek: { ad: \"Demirci\", x: 492, z: 500 })")
+	}
+	if len(d.Maps) > 0 && !d.Maps[0].Contains(g.Sehir.X, g.Sehir.Z) {
+		bad("genel.yaml: şehir (%.0f, %.0f) ilk haritanın (%s) içinde olmalı", g.Sehir.X, g.Sehir.Z, d.Maps[0].Ad)
 	}
 	if g.Drop.NadirSeviyeFarki < 1 || g.Drop.NadirAzalma < 0 || g.Drop.NadirAzalma > 1 {
 		bad("genel.yaml: drop.nadir_seviye_farki en az 1, drop.nadir_azalma 0 ile 1 arasında olmalı")
@@ -998,4 +1084,85 @@ func (d *Data) PlusBonus(plus int) int32 {
 		sum += d.Upgrade.Kazanc[i]
 	}
 	return sum
+}
+
+// loadMaps, haritalar.yaml'ı doğrular ve haritaları dünyada yan yana dizer:
+// id'si N olan harita X ekseninde (N-1) × aralik metreden başlar.
+func (d *Data) loadMaps(hf *mapsFile, bad func(string, ...any)) {
+	d.MapsByKod = map[string]*Harita{}
+	d.MapsByID = map[int32]*Harita{}
+	if hf.Boyut <= 0 {
+		hf.Boyut = 1024
+	}
+	if hf.Aralik < hf.Boyut+128 {
+		bad("haritalar.yaml: aralik en az boyut + 128 olmalı (haritalar birbirini görmesin)")
+		return
+	}
+	if len(hf.Haritalar) == 0 {
+		bad("haritalar.yaml: en az bir harita olmalı")
+		return
+	}
+	for i := range hf.Haritalar {
+		h := &hf.Haritalar[i]
+		switch {
+		case h.Kod == "" || h.Ad == "":
+			bad("haritalar.yaml: %d. haritanın kod veya ad alanı boş", i+1)
+			continue
+		case h.ID < 1 || h.ID > 64:
+			bad("haritalar.yaml: %s: id 1 ile 64 arasında olmalı", h.Kod)
+			continue
+		case d.MapsByKod[h.Kod] != nil || d.MapsByID[h.ID] != nil:
+			bad("haritalar.yaml: %s: kod veya id iki kez kullanılmış", h.Kod)
+			continue
+		}
+		h.Size = hf.Boyut
+		h.OffX = float32(h.ID-1) * hf.Aralik
+		if h.Sik <= 0 {
+			h.Sik = 1
+		}
+		if h.Giris[0] < 0 || h.Giris[1] < 0 || h.Giris[0] > h.Size || h.Giris[1] > h.Size {
+			bad("haritalar.yaml: %s: giris haritanın içinde olmalı", h.Kod)
+		}
+		d.Maps = append(d.Maps, h)
+		d.MapsByKod[h.Kod] = h
+		d.MapsByID[h.ID] = h
+	}
+	if len(d.Maps) > 0 && d.Maps[0].ID != 1 {
+		bad("haritalar.yaml: ilk harita (şehrin haritası) id: 1 olmalı")
+	}
+	for _, h := range d.Maps {
+		for j := range h.Gecitler {
+			g := &h.Gecitler[j]
+			g.To = d.MapsByKod[g.Hedef]
+			switch {
+			case g.To == nil:
+				bad("haritalar.yaml: %s: geçit hedefi %q yok", h.Kod, g.Hedef)
+			case g.To == h:
+				bad("haritalar.yaml: %s: geçit kendi haritasına gidemez", h.Kod)
+			case g.X < 0 || g.Z < 0 || g.X > h.Size || g.Z > h.Size:
+				bad("haritalar.yaml: %s: %s geçidi haritanın dışında", h.Kod, g.Hedef)
+			}
+			g.X += h.OffX
+		}
+	}
+}
+
+// MapAt, dünya koordinatının bulunduğu harita (haritaların arasındaki boşlukta nil).
+func (d *Data) MapAt(x, z float32) *Harita {
+	for _, h := range d.Maps {
+		if h.Contains(x, z) {
+			return h
+		}
+	}
+	return nil
+}
+
+// WorldMax, bütün haritaları içine alan dünyanın sağ üst köşesi.
+func (d *Data) WorldMax() (float32, float32) {
+	var mx, mz float32
+	for _, h := range d.Maps {
+		mx = max(mx, h.OffX+h.Size)
+		mz = max(mz, h.Size)
+	}
+	return mx, mz
 }

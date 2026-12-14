@@ -214,6 +214,13 @@ func (w *World) gameDataMsg() *pb.Envelope {
 		gd.Monsters = append(gd.Monsters, &pb.MonsterDef{
 			Id: m.Kod, Name: m.Ad, Color: m.Renk, Scale: m.Boyut, Boss: m.Boss, Shape: m.Gorunum})
 	}
+	for _, h := range d.Maps {
+		gd.Maps = append(gd.Maps, &pb.MapDef{
+			Id: h.ID, Name: h.Ad, Min: &pb.Vec2{X: h.OffX, Z: 0}, Max: &pb.Vec2{X: h.OffX + h.Size, Z: h.Size},
+			MinLevel: h.Seviye.Min, MaxLevel: h.Seviye.Max, GroundColor: h.Zemin, TreeColor: h.Agac,
+			RockColor: h.Kaya, FogColor: h.Sis, Density: h.Sik,
+		})
+	}
 	for _, c := range []pb.CharacterClass{pb.CharacterClass_CLASS_WARRIOR, pb.CharacterClass_CLASS_ROGUE,
 		pb.CharacterClass_CLASS_MAGE, pb.CharacterClass_CLASS_PRIEST} {
 		cl := d.Classes[c]
