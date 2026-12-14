@@ -8,18 +8,30 @@ import (
 	"testing"
 	"time"
 
+	"mmo/internal/gamedata"
 	"mmo/internal/netx"
 	"mmo/internal/pb"
 	"mmo/internal/session"
 	"mmo/internal/store"
 )
 
+func loadTestData() *gamedata.Data {
+	d, err := gamedata.Load("../../data")
+	if err != nil {
+		panic(err)
+	}
+	return d
+}
+
+// testWorld: canavarsız dünya (canavarlı testler kendi canavarını koyar).
 func testWorld() *World {
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
+	d := loadTestData()
+	d.Areas = nil
 	return NewWorld(WorldConfig{
 		MapID: 1, MinX: 0, MinZ: 0, MaxX: 1000, MaxZ: 1000, CellSize: 32, TickRate: 10,
 		MoveSpeed: 6, MaxPlayers: 10, ResumeGrace: time.Second, SaveInterval: time.Hour,
-		ChatCooldown: 0,
+		ChatCooldown: 0, Data: d,
 	}, NewSaver(nil, log), testStats, log)
 }
 
@@ -48,6 +60,28 @@ func newTestClient(t *testing.T) *testClient {
 	return tc
 }
 
+// nextUpdate, sıradaki WorldUpdate'i bekler (arada gelen durum/envanter paketlerini atlar).
+func (tc *testClient) nextUpdate(t *testing.T) *pb.WorldUpdate {
+	t.Helper()
+	for {
+		env := tc.next(t)
+		if u := env.GetWorldUpdate(); u != nil {
+			return u
+		}
+	}
+}
+
+// drain, kuyruktaki paketleri atar.
+func (tc *testClient) drain() {
+	for {
+		select {
+		case <-tc.in:
+		case <-time.After(30 * time.Millisecond):
+			return
+		}
+	}
+}
+
 func (tc *testClient) next(t *testing.T) *pb.Envelope {
 	t.Helper()
 	select {
@@ -62,10 +96,12 @@ func (tc *testClient) next(t *testing.T) *pb.Envelope {
 func join(t *testing.T, w *World, acc int64, name string, x, z float32) (*Player, *testClient) {
 	tc := newTestClient(t)
 	res := w.join(evJoin{conn: tc.conn, ticket: session.WorldTicket{AccountID: acc, CharacterID: acc},
-		char: &store.Character{ID: acc, AccountID: acc, Name: name, MapID: 1, X: x, Z: z, Level: 1}})
+		char: &store.Character{ID: acc, AccountID: acc, Name: name, MapID: 1, X: x, Z: z, Level: 1,
+			Class: int16(pb.CharacterClass_CLASS_WARRIOR), Faction: 1, HP: 1_000_000, MP: 1_000_000}})
 	if res.player == nil {
 		t.Fatalf("giriş başarısız: %v", res.resp)
 	}
+	w.handle(evReady{player: res.player, conn: tc.conn})
 	return res.player, tc
 }
 
@@ -76,23 +112,30 @@ func TestPlayersSeeEachOtherAndMove(t *testing.T) {
 	_, cc := join(t, w, 3, "Uzak", 900, 900)
 
 	w.doTick()
-	if u := ca.next(t).GetWorldUpdate(); len(u.Spawns) != 1 || u.Spawns[0].Name != "Bora" {
+	if u := ca.nextUpdate(t); len(u.Spawns) != 1 || u.Spawns[0].Name != "Bora" {
 		t.Fatalf("A, B'yi görmeli: %v", u)
 	}
-	if u := cb.next(t).GetWorldUpdate(); len(u.Spawns) != 1 || u.Spawns[0].Name != "Ayse" {
+	if u := cb.nextUpdate(t); len(u.Spawns) != 1 || u.Spawns[0].Name != "Ayse" {
 		t.Fatalf("B, A'yı görmeli: %v", u)
 	}
-	select {
-	case env := <-cc.in:
-		t.Fatalf("uzaktaki oyuncu kimseyi görmemeli: %v", env)
-	case <-time.After(50 * time.Millisecond):
+	for {
+		select {
+		case env := <-cc.in:
+			if env.GetWorldUpdate() != nil {
+				t.Fatalf("uzaktaki oyuncu kimseyi görmemeli: %v", env)
+			}
+			continue
+		case <-time.After(50 * time.Millisecond):
+		}
+		break
 	}
+	ca.drain()
 
 	// Geçerli hareket: 0.1 sn'de 0.5 m.
 	time.Sleep(100 * time.Millisecond)
 	w.handleMove(a, &pb.MoveRequest{Position: &pb.Vec2{X: 100.5, Z: 100}, Moving: true})
 	w.doTick()
-	u := cb.next(t).GetWorldUpdate()
+	u := cb.nextUpdate(t)
 	if len(u.Moves) != 1 || u.Moves[0].EntityId != a.ID || u.Moves[0].Position.X != 100.5 {
 		t.Fatalf("B, A'nın hareketini almalı: %v", u)
 	}

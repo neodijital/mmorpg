@@ -1,0 +1,205 @@
+package game
+
+import (
+	"encoding/json"
+
+	"mmo/internal/gamedata"
+	"mmo/internal/pb"
+)
+
+// Slot, envanterdeki bir yuva. ID boşsa yuva boştur.
+type Slot struct {
+	ID    string
+	Count int
+}
+
+// Inventory, oyuncunun çantası ve giydikleri. Sadece dünya döngüsü dokunur.
+type Inventory struct {
+	Slots []Slot
+	Equip [gamedata.EquipSlotCount]string // pb.EquipSlot sırasıyla (0 kullanılmaz)
+}
+
+func NewInventory(size int) *Inventory { return &Inventory{Slots: make([]Slot, size)} }
+
+// Space, items listesindeki eşyaların hepsi aynı anda sığar mı.
+func (inv *Inventory) Space(data *gamedata.Data, items []gamedata.ItemCount) bool {
+	cp := &Inventory{Slots: append([]Slot(nil), inv.Slots...)}
+	for _, ic := range items {
+		if cp.Add(data, ic.Item, ic.Count) != ic.Count {
+			return false
+		}
+	}
+	return true
+}
+
+// Add, eşyayı önce var olan yığınlara sonra boş yuvalara koyar. Konabilen adedi döndürür.
+func (inv *Inventory) Add(data *gamedata.Data, id string, count int) int {
+	it := data.Items[id]
+	if it == nil || count <= 0 {
+		return 0
+	}
+	left := count
+	if it.Yigin > 1 {
+		for i := range inv.Slots {
+			s := &inv.Slots[i]
+			if s.ID == id && s.Count < it.Yigin {
+				n := min(left, it.Yigin-s.Count)
+				s.Count += n
+				left -= n
+				if left == 0 {
+					return count
+				}
+			}
+		}
+	}
+	for i := range inv.Slots {
+		s := &inv.Slots[i]
+		if s.ID == "" {
+			n := min(left, it.Yigin)
+			s.ID, s.Count = id, n
+			left -= n
+			if left == 0 {
+				return count
+			}
+		}
+	}
+	return count - left
+}
+
+// Take, yuvadan count kadar eşya alır.
+func (inv *Inventory) Take(slot, count int) bool {
+	if slot < 0 || slot >= len(inv.Slots) || count <= 0 {
+		return false
+	}
+	s := &inv.Slots[slot]
+	if s.ID == "" || s.Count < count {
+		return false
+	}
+	s.Count -= count
+	if s.Count == 0 {
+		*s = Slot{}
+	}
+	return true
+}
+
+// FreeSlot, ilk boş yuvanın numarası (yoksa -1).
+func (inv *Inventory) FreeSlot() int {
+	for i, s := range inv.Slots {
+		if s.ID == "" {
+			return i
+		}
+	}
+	return -1
+}
+
+func (inv *Inventory) Count(id string) int {
+	n := 0
+	for _, s := range inv.Slots {
+		if s.ID == id {
+			n += s.Count
+		}
+	}
+	return n
+}
+
+// ---- Veritabanı biçimi (JSON) ----
+
+type savedSlot struct {
+	S  int    `json:"s"`
+	ID string `json:"id"`
+	N  int    `json:"n"`
+}
+
+var equipNames = map[pb.EquipSlot]string{
+	pb.EquipSlot_EQUIP_WEAPON: "silah", pb.EquipSlot_EQUIP_ARMOR: "zirh", pb.EquipSlot_EQUIP_HELMET: "kask",
+	pb.EquipSlot_EQUIP_GLOVES: "eldiven", pb.EquipSlot_EQUIP_BOOTS: "cizme",
+	pb.EquipSlot_EQUIP_RING1: "yuzuk1", pb.EquipSlot_EQUIP_RING2: "yuzuk2",
+	pb.EquipSlot_EQUIP_EARRING1: "kupe1", pb.EquipSlot_EQUIP_EARRING2: "kupe2",
+	pb.EquipSlot_EQUIP_BELT: "kemer", pb.EquipSlot_EQUIP_NECKLACE: "kolye",
+}
+
+// canWear, eşya bu yuvaya takılabilir mi.
+func canWear(it *gamedata.Item, slot pb.EquipSlot) bool {
+	for _, s := range gamedata.SlotsFor(it.Slot) {
+		if s == slot {
+			return true
+		}
+	}
+	return false
+}
+
+func (inv *Inventory) MarshalDB() (slots, equip []byte) {
+	var ss []savedSlot
+	for i, s := range inv.Slots {
+		if s.ID != "" {
+			ss = append(ss, savedSlot{i, s.ID, s.Count})
+		}
+	}
+	if ss == nil {
+		ss = []savedSlot{}
+	}
+	eq := map[string]string{}
+	for slot, name := range equipNames {
+		if inv.Equip[slot] != "" {
+			eq[name] = inv.Equip[slot]
+		}
+	}
+	slots, _ = json.Marshal(ss)
+	equip, _ = json.Marshal(eq)
+	return
+}
+
+// LoadInventory, veritabanındaki JSON'dan envanteri kurar. Veri dosyasından silinmiş eşyalar atlanır.
+// İlk değer, kaydın hiç olmadığını (yeni karakter) bildirir.
+func LoadInventory(data *gamedata.Data, size int, slots, equip []byte) (inv *Inventory, fresh bool, dropped []string) {
+	inv = NewInventory(size)
+	if slots == nil && equip == nil {
+		return inv, true, nil
+	}
+	var ss []savedSlot
+	_ = json.Unmarshal(slots, &ss)
+	var overflow []savedSlot
+	for _, s := range ss {
+		if data.Items[s.ID] == nil {
+			dropped = append(dropped, s.ID)
+			continue
+		}
+		if s.S >= 0 && s.S < size && inv.Slots[s.S].ID == "" {
+			inv.Slots[s.S] = Slot{s.ID, s.N}
+		} else {
+			overflow = append(overflow, s) // yuva sayısı azaltılmışsa
+		}
+	}
+	for _, s := range overflow {
+		if inv.Add(data, s.ID, s.N) != s.N {
+			dropped = append(dropped, s.ID)
+		}
+	}
+	eq := map[string]string{}
+	_ = json.Unmarshal(equip, &eq)
+	for slot, name := range equipNames {
+		if id := eq[name]; id != "" {
+			if it := data.Items[id]; it != nil && canWear(it, slot) {
+				inv.Equip[slot] = id
+			} else {
+				dropped = append(dropped, id)
+			}
+		}
+	}
+	return inv, false, dropped
+}
+
+func (inv *Inventory) toPB() *pb.InventoryState {
+	st := &pb.InventoryState{Size: int32(len(inv.Slots))}
+	for i, s := range inv.Slots {
+		if s.ID != "" {
+			st.Items = append(st.Items, &pb.ItemStack{Slot: int32(i), ItemId: s.ID, Count: int32(s.Count)})
+		}
+	}
+	for slot := range equipNames {
+		if inv.Equip[slot] != "" {
+			st.Equipped = append(st.Equipped, &pb.EquippedItem{Slot: slot, ItemId: inv.Equip[slot]})
+		}
+	}
+	return st
+}

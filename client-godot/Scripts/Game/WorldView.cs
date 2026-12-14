@@ -1,5 +1,5 @@
-// Sunucudan gelen WorldUpdate paketlerine göre diğer oyuncuları sahnede oluşturur,
-// hareket ettirir ve siler.
+// Sunucudan gelen WorldUpdate paketlerine göre diğer varlıkları (oyuncular, NPC'ler, canavarlar,
+// sandıklar) sahnede oluşturur, hareket ettirir, canlarını ve vuruşları gösterir, siler.
 
 using System.Collections.Generic;
 using Godot;
@@ -13,8 +13,12 @@ public partial class WorldView : Node3D
     readonly Dictionary<uint, RemoteEntity> _entities = new Dictionary<uint, RemoteEntity>();
 
     public int Count => _entities.Count;
+    public IEnumerable<RemoteEntity> Entities => _entities.Values;
 
     public bool TryGet(uint id, out RemoteEntity e) => _entities.TryGetValue(id, out e) && IsInstanceValid(e);
+
+    /// Bir vuruş geldi (saldıran, hedef, skill, miktar, tür) — dövüş denetleyicisi dinler.
+    public event System.Action<CombatEvent> OnCombat;
 
     GameClient Client => NetworkManager.Instance.Client;
 
@@ -41,6 +45,16 @@ public partial class WorldView : Node3D
 
     Faction MyFaction => Client.World?.Character?.Faction ?? Faction.None;
 
+    public int PlayerCount
+    {
+        get
+        {
+            int n = 0;
+            foreach (var e in _entities.Values) if (e.Kind == EntityKind.Player) n++;
+            return n;
+        }
+    }
+
     void HandleUpdate(WorldUpdate u)
     {
         foreach (var id in u.Despawns)
@@ -52,22 +66,70 @@ public partial class WorldView : Node3D
             }
         }
         var myFaction = MyFaction;
+        uint myId = Client.MyEntityId;
         foreach (var info in u.Spawns)
         {
             if (_entities.TryGetValue(info.EntityId, out var existing) && IsInstanceValid(existing))
             {
-                existing.Init(info, myFaction);
+                existing.Init(info, myFaction, myId);
                 continue;
             }
             var e = new RemoteEntity();
             AddChild(e);
-            e.Init(info, myFaction);
+            e.Init(info, myFaction, myId);
             _entities[info.EntityId] = e;
         }
         foreach (var m in u.Moves)
         {
             if (_entities.TryGetValue(m.EntityId, out var e) && IsInstanceValid(e))
                 e.SetTarget(m.Position.X, m.Position.Z, m.Yaw, m.Moving);
+        }
+        foreach (var h in u.Hps)
+        {
+            if (_entities.TryGetValue(h.EntityId, out var e) && IsInstanceValid(e))
+                e.SetHp(h.Hp, h.MaxHp, h.Dead);
+        }
+        foreach (var c in u.Combat) ShowCombat(c, myId);
+    }
+
+    /// Varlığın başının üstündeki nokta (kendimiz dahil).
+    public bool HeadOf(uint id, out Vector3 pos)
+    {
+        if (id == Client.MyEntityId && LocalPlayer.Instance != null)
+        {
+            pos = LocalPlayer.Instance.GlobalPosition + new Vector3(0, LocalPlayer.Instance.View.NameTagHeight, 0);
+            return true;
+        }
+        if (TryGet(id, out var e))
+        {
+            pos = e.GlobalPosition + new Vector3(0, e.TopHeight, 0);
+            return true;
+        }
+        pos = Vector3.Zero;
+        return false;
+    }
+
+    void ShowCombat(CombatEvent c, uint myId)
+    {
+        OnCombat?.Invoke(c);
+        if (!HeadOf(c.TargetId, out var pos)) return;
+        bool mine = c.AttackerId == myId;
+        bool onMe = c.TargetId == myId;
+        if (!mine && !onMe) return; // başkalarının vuruşları ekranı doldurmasın
+        switch (c.Kind)
+        {
+            case CombatKind.Miss:
+                FloatingText.Spawn(this, pos, "Iska", new Color(0.8f, 0.8f, 0.8f), 0.8f);
+                break;
+            case CombatKind.Heal:
+                FloatingText.Spawn(this, pos, "+" + c.Amount, new Color(0.4f, 1f, 0.45f));
+                break;
+            case CombatKind.Crit:
+                FloatingText.Spawn(this, pos, c.Amount + "!", new Color(1f, 0.85f, 0.2f), 1.5f);
+                break;
+            default:
+                FloatingText.Spawn(this, pos, c.Amount.ToString(), onMe ? new Color(1f, 0.35f, 0.3f) : Colors.White);
+                break;
         }
     }
 

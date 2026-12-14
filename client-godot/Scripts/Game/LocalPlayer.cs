@@ -16,6 +16,10 @@ public partial class LocalPlayer : Node3D
 
     public float SendInterval = 0.1f;
 
+    /// Joystick kullanılmıyorken buna doğru yürünür (hedef, sandık, NPC). AutoStop metre kala durur.
+    public Node3D AutoTarget;
+    public float AutoStop = 2f;
+
     public CharacterView View { get; private set; }
     public NameTag Tag { get; private set; }
     public bool Active { get; private set; }
@@ -78,6 +82,7 @@ public partial class LocalPlayer : Node3D
         Tag.SetHeight(View.NameTagHeight);
         Tag.Set(w.Character.Name, new Color(0.55f, 1f, 0.55f));
         MoveInput = Vector2.Zero;
+        AutoTarget = null;
         _wasMoving = false;
         Active = true;
         Visible = true;
@@ -98,9 +103,35 @@ public partial class LocalPlayer : Node3D
         Vector2 input = MoveInput;
         if (input.LengthSquared() < 0.01f && !GameUI.IsTyping) input = KeyboardInput();
         input = input.LimitLength(1f);
+        bool dead = Client.Me?.Dead ?? false;
+        if (dead) input = Vector2.Zero;
         bool moving = input.LengthSquared() > 0.01f;
+        if (moving) AutoTarget = null; // oyuncu kendisi yürüyor
 
-        if (moving)
+        if (!moving && AutoTarget != null && !dead)
+        {
+            if (!IsInstanceValid(AutoTarget)) AutoTarget = null;
+            else
+            {
+                var to = AutoTarget.GlobalPosition - Position;
+                to.Y = 0;
+                float dist = to.Length();
+                if (dist <= AutoStop) AutoTarget = null;
+                else
+                {
+                    var dir = to / dist;
+                    float step = Mathf.Min(_speed * dt, dist - AutoStop);
+                    var p = Position + dir * step;
+                    p.X = Mathf.Clamp(p.X, _min.X, _max.X);
+                    p.Z = Mathf.Clamp(p.Z, _min.Y, _max.Y);
+                    Position = RemoteEntity.Ground(p.X, p.Z);
+                    float yaw = Mathf.Atan2(dir.X, dir.Z);
+                    Rotation = new Vector3(0, Mathf.LerpAngle(Rotation.Y, yaw, 1f - Mathf.Exp(-20f * dt)), 0);
+                    moving = true;
+                }
+            }
+        }
+        else if (moving)
         {
             // Kameraya göre yön: joystick yukarı = kameranın baktığı yön.
             var cam = GetViewport().GetCamera3D();
@@ -125,14 +156,30 @@ public partial class LocalPlayer : Node3D
 
         _sendTimer += dt;
         // Hareket ederken 10 Hz, durunca bir kez "durdum" gönder.
-        if ((moving && _sendTimer >= SendInterval) || moving != _wasMoving)
+        if ((moving && _sendTimer >= SendInterval) || moving != _wasMoving || (_yawDirty && _sendTimer >= 0.3f))
         {
+            _yawDirty = false;
             _sendTimer = 0;
             float yawDeg = Mathf.PosMod(Mathf.RadToDeg(Rotation.Y), 360f);
             Client.SendMove(Position.X, Position.Z, yawDeg, moving);
         }
         _wasMoving = moving;
     }
+
+    /// Durduğu yerde bir noktaya dön (hedefe bakmak için).
+    public void FaceTowards(Vector3 target)
+    {
+        var d = target - Position;
+        d.Y = 0;
+        if (d.LengthSquared() < 0.01f) return;
+        float yaw = Mathf.Atan2(d.X, d.Z);
+        float k = 1f - Mathf.Exp(-12f * (float)GetProcessDeltaTime());
+        float before = Rotation.Y;
+        Rotation = new Vector3(0, Mathf.LerpAngle(Rotation.Y, yaw, k), 0);
+        if (Mathf.Abs(Mathf.AngleDifference(before, yaw)) > 0.2f) _yawDirty = true;
+    }
+
+    bool _yawDirty;
 
     static Vector2 KeyboardInput()
     {

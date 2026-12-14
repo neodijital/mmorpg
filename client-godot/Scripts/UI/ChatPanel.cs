@@ -13,6 +13,8 @@ public partial class ChatPanel : VBoxContainer
 
     static readonly Color LocalColor = new Color(0.95f, 0.95f, 0.95f);
     static readonly Color GlobalColor = new Color(1f, 0.78f, 0.35f);
+    static readonly Color SystemColor = new Color(0.62f, 0.85f, 0.62f);
+    static readonly Color AnnounceColor = new Color(1f, 0.62f, 0.2f);
     static readonly Color WhisperColor = new Color(1f, 0.55f, 0.95f);
 
     ChatChannel _channel = ChatChannel.ChatLocal;
@@ -94,6 +96,13 @@ public partial class ChatPanel : VBoxContainer
         Color color;
         switch (m.Channel)
         {
+            case ChatChannel.ChatSystem:
+                AddSystem(m.Text, SystemColor);
+                return;
+            case ChatChannel.ChatAnnounce:
+                AddLine("★ " + text, AnnounceColor);
+                GameUI.Instance?.Toast(m.Text, 5);
+                return;
             case ChatChannel.ChatGlobal:
                 color = GlobalColor;
                 line = $"[Genel] {from}: {text}";

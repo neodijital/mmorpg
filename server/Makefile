@@ -6,7 +6,7 @@ test:
 	go test ./...
 proto:
 	protoc -I proto --go_out=. --go_opt=module=mmo proto/game.proto
-	protoc -I proto --csharp_out=../client-unity/Assets/Scripts/Net/Proto proto/game.proto
+	protoc -I proto --csharp_out=../client-godot/Scripts/Net/Proto proto/game.proto
 run-login: build
 	./bin/loginserver -config config.yaml
 run-game: build

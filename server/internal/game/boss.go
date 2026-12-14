@@ -1,0 +1,164 @@
+package game
+
+import (
+	"fmt"
+	"math"
+	"sort"
+	"time"
+	_ "time/tzdata" // Windows'ta da Türkiye saat dilimi bulunsun
+
+	"mmo/internal/gamedata"
+)
+
+// Bosslar her gün "gunde" kez, saat aralığında rastgele saatlerde çıkar (kurgu: Yavuz, 4B).
+
+var istanbul = func() *time.Location {
+	if loc, err := time.LoadLocation("Europe/Istanbul"); err == nil {
+		return loc
+	}
+	return time.FixedZone("TRT", 3*3600)
+}()
+
+type bossState struct {
+	cfg      gamedata.Boss
+	monster  *Monster
+	times    []time.Time // bugünün (ve gerekirse yarının) kalan çıkış saatleri
+	dayKey   string      // times hangi gün için üretildi
+	expireAt time.Time
+	alive    bool
+}
+
+func (w *World) setupBosses(now time.Time) {
+	for _, b := range w.data.Bosses {
+		def := w.data.Monsters[b.Canavar]
+		area := &gamedata.Area{Canavar: b.Canavar, X: b.X, Z: b.Z, Yaricap: 3, Adet: 1}
+		w.nextID++
+		m := &Monster{
+			Entity: Entity{ID: w.nextID, Kind: KindMonster, Name: def.Ad, TypeID: def.Kod, cell: -1},
+			def:    def, area: area, dmg: map[uint32]int64{}, isBoss: true,
+		}
+		m.state, m.Dead = mDead, true
+		m.respawnAt = time.Time{}
+		w.monsters[m.ID] = m
+		bs := &bossState{cfg: b, monster: m}
+		w.planBossDay(bs, now)
+		w.bosses = append(w.bosses, bs)
+		w.log.Info("boss zamanlandı", "boss", def.Ad, "saatler", fmtTimes(bs.times))
+	}
+}
+
+func fmtTimes(ts []time.Time) string {
+	s := ""
+	for i, t := range ts {
+		if i > 0 {
+			s += ", "
+		}
+		s += t.In(istanbul).Format("02.01 15:04")
+	}
+	return s
+}
+
+// planBossDay, bugünün kalan çıkış saatlerini üretir; bugün kalmadıysa yarınınkini.
+func (w *World) planBossDay(bs *bossState, now time.Time) {
+	local := now.In(istanbul)
+	for dayOffset := 0; dayOffset < 2; dayOffset++ {
+		day := time.Date(local.Year(), local.Month(), local.Day()+dayOffset, 0, 0, 0, 0, istanbul)
+		key := day.Format("2006-01-02")
+		times := w.rollBossTimes(day, bs.cfg.Gunde)
+		var future []time.Time
+		for _, t := range times {
+			if t.After(now) {
+				future = append(future, t)
+			}
+		}
+		bs.dayKey = key
+		if len(future) > 0 {
+			bs.times = future
+			return
+		}
+	}
+	bs.times = nil
+}
+
+// rollBossTimes, gün içinde saat aralığına n rastgele saat dağıtır (aralarında en az en_az_ara_dk).
+func (w *World) rollBossTimes(day time.Time, n int) []time.Time {
+	start := day.Add(time.Duration(w.data.BossHours[0]) * time.Hour)
+	span := time.Duration(w.data.BossHours[1]-w.data.BossHours[0]) * time.Hour
+	gap := time.Duration(w.data.BossMinGap) * time.Minute
+	for range 200 {
+		ts := make([]time.Time, n)
+		for i := range ts {
+			ts[i] = start.Add(time.Duration(w.rng.Int64N(int64(span/time.Minute))) * time.Minute)
+		}
+		sort.Slice(ts, func(i, j int) bool { return ts[i].Before(ts[j]) })
+		ok := true
+		for i := 1; i < n; i++ {
+			ok = ok && ts[i].Sub(ts[i-1]) >= gap
+		}
+		if ok {
+			return ts
+		}
+	}
+	// Aralık dar ise eşit aralıklarla dağıt.
+	ts := make([]time.Time, n)
+	for i := range ts {
+		ts[i] = start.Add(span * time.Duration(2*i+1) / time.Duration(2*n))
+	}
+	return ts
+}
+
+func direction(dx, dz float32) string {
+	if dx*dx+dz*dz < 30*30 {
+		return "şehrin yanında"
+	}
+	// Harita: +Z kuzey, +X doğu kabul edilir.
+	ang := math.Atan2(float64(dx), float64(dz)) * 180 / math.Pi
+	names := []string{"kuzeyinde", "kuzeydoğusunda", "doğusunda", "güneydoğusunda", "güneyinde", "güneybatısında", "batısında", "kuzeybatısında"}
+	idx := int(math.Mod(ang+360+22.5, 360) / 45)
+	return "şehrin " + names[idx]
+}
+
+func (w *World) updateBosses(now time.Time) {
+	for _, bs := range w.bosses {
+		m := bs.monster
+		if bs.alive {
+			if m.Dead {
+				bs.alive = false // öldürüldü (ödül killMonster'da verildi)
+				continue
+			}
+			if now.After(bs.expireAt) && m.state != mChase {
+				w.despawnBoss(bs)
+				w.announce(fmt.Sprintf("%s kimse onu yenemeden ortadan kayboldu.", m.def.Ad))
+			}
+			continue
+		}
+		if len(bs.times) == 0 {
+			w.planBossDay(bs, now)
+		}
+		if len(bs.times) > 0 && !now.Before(bs.times[0]) {
+			bs.times = bs.times[1:]
+			if len(bs.times) == 0 {
+				w.planBossDay(bs, now.Add(time.Minute))
+			}
+			if !m.inGrid || m.Dead {
+				w.respawnMonster(m, now)
+				bs.alive = true
+				bs.expireAt = now.Add(time.Duration(bs.cfg.KalmaSuresiDk * float64(time.Minute)))
+				w.announce(fmt.Sprintf("%s %s belirdi! (%d. seviye)", m.def.Ad,
+					direction(m.X-w.data.Genel.Sehir.X, m.Z-w.data.Genel.Sehir.Z), m.Level))
+				w.log.Info("boss çıktı", "boss", m.def.Ad, "sonraki", fmtTimes(bs.times))
+			}
+		}
+	}
+}
+
+func (w *World) despawnBoss(bs *bossState) {
+	m := bs.monster
+	m.Dead, m.state, m.target = true, mDead, 0
+	clear(m.dmg)
+	if m.inGrid {
+		w.grid.Remove(&m.Entity)
+		m.inGrid = false
+	}
+	bs.alive = false
+}

@@ -1,5 +1,6 @@
 // bot: sunucuya gerçek bir istemci gibi bağlanan sahte oyuncular. Yük testi ve
-// uçtan uca deneme için. Her bot: kayıt → giriş → karakter → oyuna gir → dolaş, sohbet et.
+// uçtan uca deneme için. Her bot: kayıt → giriş → karakter → oyuna gir → dolaş, sohbet et,
+// canavar kes (-fight), sandık topla, ölünce diril, canı azalınca iksir iç.
 //
 // Örnek: bot -n 200 -login 127.0.0.1:7000
 package main
@@ -35,6 +36,7 @@ var (
 	flagSpread  = flag.Float64("spread", 200, "botların doğduğu bölgenin yarıçapı (m)")
 	flagVersion = flag.Int("version", 1, "istemci sürümü")
 	flagVerbose = flag.Bool("v", false, "her botun hatasını yaz")
+	flagFight   = flag.Bool("fight", true, "canavarlarla dövüş (kapalıysa sadece dolaşır)")
 )
 
 type counters struct {
@@ -42,6 +44,9 @@ type counters struct {
 	updates, spawns, despawns, moves, chatsIn atomic.Int64
 	corrections, resumes, resumeFail, sentPkt atomic.Int64
 	rttSum, rttCount                          atomic.Int64
+	hits, kills, chests, deaths, levelUps     atomic.Int64
+	skills, potions, rares, gameErrors        atomic.Int64
+	maxLevel                                  atomic.Int64
 }
 
 var stats counters
@@ -86,6 +91,11 @@ func report(ctx context.Context) {
 			stats.online.Load(), stats.loginOK.Load(), stats.enterOK.Load(), stats.errors.Load(),
 			(upd-lastUpd)/5, (mv-lastMoves)/5, (sent-lastSent)/5,
 			stats.corrections.Load(), stats.resumes.Load(), stats.resumeFail.Load(), stats.chatsIn.Load(), rtt)
+		if *flagFight {
+			log.Printf("  dövüş: vuruş=%d öldürülen=%d sandık=%d ölüm=%d seviye_atlama=%d en_yüksek_seviye=%d skill=%d iksir=%d duyuru=%d sunucu_uyarısı=%d",
+				stats.hits.Load(), stats.kills.Load(), stats.chests.Load(), stats.deaths.Load(), stats.levelUps.Load(),
+				stats.maxLevel.Load(), stats.skills.Load(), stats.potions.Load(), stats.rares.Load(), stats.gameErrors.Load())
+		}
 		lastUpd, lastMoves, lastSent = upd, mv, sent
 	}
 }
@@ -242,6 +252,27 @@ type botState struct {
 	minX, minZ  float32
 	maxX, maxZ  float32
 	resumeToken string
+
+	// dövüş
+	myID    uint32
+	class   pb.CharacterClass
+	ents    map[uint32]*botEnt
+	target  uint32
+	dead    bool
+	hp, max int32
+	level   int32
+	inv     map[string]int32 // eşya → yuva
+	skills  []string
+	rng     float32
+	lastAtk time.Time
+	lastAct time.Time
+}
+
+type botEnt struct {
+	kind  int32
+	x, z  float32
+	dead  bool
+	owner uint32
 }
 
 func playSession(ctx context.Context, i int, name string) error {
@@ -271,6 +302,8 @@ func playSession(ctx context.Context, i int, name string) error {
 		x: ew.Position.X, z: ew.Position.Z, yaw: ew.Yaw, speed: ew.MoveSpeed * 0.9,
 		minX: ew.MapMin.X, minZ: ew.MapMin.Z, maxX: ew.MapMax.X, maxZ: ew.MapMax.Z,
 		resumeToken: ew.ResumeToken,
+		myID:        ew.EntityId, class: ew.Character.GetClass(), ents: map[uint32]*botEnt{},
+		inv: map[string]int32{}, rng: 2,
 	}
 	// Botları harita ortasında belli bir bölgeye dağıt (ilk girişte yürüyerek gitmek yerine
 	// sadece hedef seç: sunucu ışınlanmaya izin vermez).
@@ -310,6 +343,7 @@ func playSession(ctx context.Context, i int, name string) error {
 		stats.resumes.Add(1)
 		st.mu.Lock()
 		st.x, st.z, st.yaw, st.resumeToken = rr.Position.X, rr.Position.Z, rr.Yaw, rr.ResumeToken
+		st.ents = map[uint32]*botEnt{}
 		st.mu.Unlock()
 	}
 }
@@ -332,6 +366,46 @@ func playConn(ctx context.Context, c *client, st *botState, tx, tz *float32) err
 				stats.spawns.Add(int64(len(m.WorldUpdate.Spawns)))
 				stats.despawns.Add(int64(len(m.WorldUpdate.Despawns)))
 				stats.moves.Add(int64(len(m.WorldUpdate.Moves)))
+				st.applyUpdate(m.WorldUpdate)
+			case *pb.Envelope_GameData:
+				st.mu.Lock()
+				for _, sk := range m.GameData.Skills {
+					if sk.Class == st.class && sk.Kind == "hasar" {
+						st.skills = append(st.skills, sk.Id)
+					}
+				}
+				for _, c := range m.GameData.Classes {
+					if c.Class == st.class {
+						st.rng = c.AttackRange
+					}
+				}
+				st.mu.Unlock()
+			case *pb.Envelope_PlayerState:
+				ps := m.PlayerState
+				st.mu.Lock()
+				if ps.Dead && !st.dead {
+					stats.deaths.Add(1)
+				}
+				if st.level != 0 && ps.Level > st.level {
+					stats.levelUps.Add(int64(ps.Level - st.level))
+				}
+				st.dead, st.hp, st.max, st.level = ps.Dead, ps.Hp, ps.MaxHp, ps.Level
+				st.mu.Unlock()
+				for l := stats.maxLevel.Load(); int64(ps.Level) > l && !stats.maxLevel.CompareAndSwap(l, int64(ps.Level)); l = stats.maxLevel.Load() {
+				}
+			case *pb.Envelope_Inventory:
+				st.mu.Lock()
+				clear(st.inv)
+				for _, it := range m.Inventory.Items {
+					st.inv[it.ItemId] = it.Slot
+				}
+				st.mu.Unlock()
+			case *pb.Envelope_SkillUsed:
+				stats.skills.Add(1)
+			case *pb.Envelope_Error:
+				if stats.gameErrors.Add(1) <= 20 && *flagVerbose {
+					log.Printf("sunucu uyarısı: %v %s", m.Error.Result, m.Error.Message)
+				}
 			case *pb.Envelope_Correction:
 				stats.corrections.Add(1)
 				st.mu.Lock()
@@ -339,6 +413,12 @@ func playConn(ctx context.Context, c *client, st *botState, tx, tz *float32) err
 				st.mu.Unlock()
 			case *pb.Envelope_ChatMsg:
 				stats.chatsIn.Add(1)
+				if m.ChatMsg.Channel == pb.ChatChannel_CHAT_ANNOUNCE {
+					stats.rares.Add(1)
+					if *flagVerbose {
+						log.Printf("DUYURU: %s", m.ChatMsg.Text)
+					}
+				}
 			case *pb.Envelope_Pong:
 				stats.rttSum.Add(time.Now().UnixMilli() - m.Pong.ClientTimeMs)
 				stats.rttCount.Add(1)
@@ -373,6 +453,19 @@ func playConn(ctx context.Context, c *client, st *botState, tx, tz *float32) err
 			dt := float32(now.Sub(last).Seconds())
 			last = now
 			st.mu.Lock()
+			if *flagFight {
+				acts, stop := st.fight(now, tx, tz)
+				st.mu.Unlock()
+				for _, a := range acts {
+					if err := c.send(a); err != nil {
+						return err
+					}
+				}
+				if stop {
+					continue
+				}
+				st.mu.Lock()
+			}
 			dx, dz := *tx-st.x, *tz-st.z
 			d := float32(math.Sqrt(float64(dx*dx + dz*dz)))
 			if d < 1 {
@@ -414,3 +507,109 @@ func randDur(avg time.Duration) time.Duration {
 }
 
 func clamp(v, lo, hi float32) float32 { return min(max(v, lo), hi) }
+
+// ---- Dövüş davranışı ----
+
+func (st *botState) applyUpdate(u *pb.WorldUpdate) {
+	st.mu.Lock()
+	defer st.mu.Unlock()
+	for _, e := range u.Spawns {
+		st.ents[e.EntityId] = &botEnt{kind: e.Kind, x: e.Position.X, z: e.Position.Z, dead: e.Dead, owner: e.OwnerId}
+	}
+	for _, id := range u.Despawns {
+		delete(st.ents, id)
+	}
+	for _, m := range u.Moves {
+		if e := st.ents[m.EntityId]; e != nil {
+			e.x, e.z = m.Position.X, m.Position.Z
+		}
+	}
+	for _, h := range u.Hps {
+		if e := st.ents[h.EntityId]; e != nil {
+			e.dead = h.Dead
+		}
+	}
+	for _, c := range u.Combat {
+		if c.AttackerId == st.myID && c.Kind != pb.CombatKind_HEAL {
+			stats.hits.Add(1)
+		}
+	}
+}
+
+func (st *botState) nearest(kind int32, ok func(*botEnt) bool) (uint32, *botEnt, float32) {
+	var bestID uint32
+	var best *botEnt
+	bestD := float32(math.MaxFloat32)
+	for id, e := range st.ents {
+		if e.kind != kind || !ok(e) {
+			continue
+		}
+		dx, dz := e.x-st.x, e.z-st.z
+		if d := dx*dx + dz*dz; d < bestD {
+			bestID, best, bestD = id, e, d
+		}
+	}
+	return bestID, best, float32(math.Sqrt(float64(bestD)))
+}
+
+// fight, bu adımda gönderilecek paketleri ve yürüme hedefini belirler (st.mu kilitliyken).
+// stop: bu adımda yürünmeyecek.
+func (st *botState) fight(now time.Time, tx, tz *float32) ([]*pb.Envelope, bool) {
+	var out []*pb.Envelope
+	act := now.Sub(st.lastAct) > 700*time.Millisecond
+	if st.dead {
+		if act {
+			st.lastAct = now
+			st.target = 0
+			out = append(out, &pb.Envelope{Payload: &pb.Envelope_ReviveReq{ReviveReq: &pb.ReviveRequest{}}})
+		}
+		return out, true
+	}
+	// Canı azsa iksir.
+	if st.max > 0 && st.hp < st.max*4/10 && act {
+		if slot, ok := st.inv["kucuk_can_iksiri"]; ok {
+			st.lastAct = now
+			stats.potions.Add(1)
+			out = append(out, &pb.Envelope{Payload: &pb.Envelope_UseItemReq{UseItemReq: &pb.UseItemRequest{Slot: slot}}})
+		}
+	}
+	// Kendi sandığım varsa topla.
+	if id, ch, d := st.nearest(4, func(e *botEnt) bool { return e.owner == st.myID }); ch != nil && d < 40 {
+		*tx, *tz = ch.x, ch.z
+		if d < 3 && act {
+			st.lastAct = now
+			stats.chests.Add(1)
+			out = append(out, &pb.Envelope{Payload: &pb.Envelope_TakeChestReq{TakeChestReq: &pb.TakeChestRequest{ChestId: id, Index: -1}}})
+		}
+		return out, d < 2
+	}
+	t := st.ents[st.target]
+	if t == nil || t.dead {
+		if t != nil && t.dead {
+			stats.kills.Add(1)
+		}
+		st.target = 0
+		// Şehirdeki güvenli alandan çıkmış, en fazla 50 m uzaktaki canavar.
+		id, m, d := st.nearest(3, func(e *botEnt) bool { return !e.dead })
+		if m == nil || d > 50 {
+			return out, false // dolaş
+		}
+		st.target, t = id, m
+		out = append(out, &pb.Envelope{Payload: &pb.Envelope_AttackReq{AttackReq: &pb.AttackRequest{TargetId: id}}})
+	}
+	dx, dz := t.x-st.x, t.z-st.z
+	d := float32(math.Sqrt(float64(dx*dx + dz*dz)))
+	reach := max(st.rng-0.5, 1.5)
+	if d > reach {
+		// Menzile kadar yürü.
+		*tx, *tz = t.x-dx/d*(reach-0.5), t.z-dz/d*(reach-0.5)
+		return out, false
+	}
+	if len(st.skills) > 0 && now.Sub(st.lastAtk) > 2500*time.Millisecond {
+		st.lastAtk = now
+		out = append(out, &pb.Envelope{Payload: &pb.Envelope_UseSkillReq{UseSkillReq: &pb.UseSkillRequest{
+			SkillId: st.skills[rand.IntN(len(st.skills))], TargetId: st.target}}})
+	}
+	*tx, *tz = st.x, st.z
+	return out, true
+}

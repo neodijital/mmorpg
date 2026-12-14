@@ -5,14 +5,14 @@ Bu depo iki parçadan oluşur:
 | Klasör | Ne var |
 |---|---|
 | `server/` | Go ile yazılmış **login sunucusu**, **oyun sunucusu** ve **bot (yük testi) aracı** |
-| `client-godot/` | Godot 4.8 (C#) mobil istemci: ağ bağlantısı, giriş/karakter ekranları, joystick, sohbet, diğer oyuncuları gösterme |
+| `client-godot/` | Godot 4.8 (C#) mobil istemci: giriş/karakter ekranları, joystick, sohbet, dövüş, çanta, tüccar, pazar |
 | `client-unity/` | Eski Unity denemesi (kullanılmıyor) |
 
 Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik yoktur.
 
 ---
 
-## 1. Ne hazır? (Yol haritası 1. aşama + 2. aşamanın sunucu tarafı)
+## 1. Ne hazır? (Yol haritası 1–4. aşamalar)
 
 - **Login sunucusu (port 7000):** kayıt, giriş (şifreler bcrypt ile saklanır), karakter listesi,
   karakter oluşturma (hesap başı 3), karakter seçince oyun sunucusuna tek kullanımlık jetonla yönlendirme.
@@ -30,6 +30,17 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
 - **Godot istemcisi (2. aşama):** giriş, kayıt, karakter seçme/oluşturma ekranları, ekran joystick'i,
   kamera döndürme/yakınlaştırma, sohbet (yakın/genel/fısıltı), isim etiketleri ve konuşma balonları,
   otomatik yeniden bağlanma. Karakter modeli/animasyonu dosyayı klasöre koyarak eklenir.
+- **Dövüş (3. aşama):** canavarlar ve yapay zekâları (dolaşma, saldırganlık, kovalama, geri dönme), dokunarak hedef seçme,
+  otomatik saldırı, sınıf başına 3 skill, HP/MP ve yenilenme, kritik/ıska, ölüm ve şehirde dirilme, XP ve seviye (60),
+  stat puanları, günde belirli sayıda rastgele saatte çıkan bosslar ve duyuruları. Hesapların hepsi sunucuda.
+- **Ekonomi (4. aşama):** Gold, canavardan düşen ve sadece kesenin açabildiği sandıklar (Gold + eşya, küçük şansla nadir eşya),
+  çanta (30 yuva) ve takılı eşyalar (silah, zırh, kask, eldiven, çizme, 2 yüzük, 2 küpe, kemer, kolye),
+  şehirdeki Tüccar (iksir/eşya al-sat) ve oyuncular arası merkezi Pazar (ilan ver, ara, satın al, %2 vergi;
+  satıcı çevrimdışıyken satılırsa Gold'u sonraki girişte gelir).
+- **Oyun verisi `server/data/*.yaml`:** sınıflar, skill'ler, canavarlar, bölgeler, bosslar, eşyalar, XP tablosu ve genel
+  kurallar kodda değil bu dosyalarda. Değiştirip oyun sunucusunu yeniden başlatmak yeterli; yazım hatası varsa sunucu
+  açılmaz ve hangi dosyanın hangi satırı olduğunu Türkçe söyler. Açmadan denetlemek için:
+  `.\bin\gameserver.exe -config config.yaml -check-data`. Ayrıntılar: [server/data/README.md](server/data/README.md).
 
 Kod Windows ve Linux'ta değişiklik gerekmeden çalışır.
 
@@ -117,6 +128,7 @@ VPS sağlayıcının panelinde ayrıca bir güvenlik duvarı varsa orada da aç.
 sunucuları yeniden başlat, sonra üçüncü bir pencerede:
 ```powershell
 .\bin\bot.exe -n 50                       # 50 bot
+.\bin\bot.exe -n 50 -fight=false          # sadece dolaşıp sohbet etsinler (varsayılan: canavar keser, skill/iksir kullanır)
 .\bin\bot.exe -n 300 -spread 60 -chaos 30s  # 300 bot, dar alanda, arada bağlantı koparıp geri gelir
 ```
 Her 5 saniyede bir özet yazar (çevrimiçi, hata, ping...). `.\bin\bot.exe -h` tüm seçenekleri gösterir.
@@ -174,6 +186,6 @@ Tüm mesajlar `server/proto/game.proto` dosyasında. Değiştirince `server\scri
 
 ## 5. Sıradaki işler
 
-- 2. aşamanın kalanı: karakter modelleri ve animasyonları (Asset Store + Mixamo), ardından 50–100 kişilik ilk test.
-- 3. aşama: canavarlar ve yapay zekâ, saldırı, skill, HP/MP, ölüm/doğma, XP/seviye.
+- 2. aşamanın kalanı: karakter ve canavar modelleri, animasyonlar (Asset Store + Mixamo), ardından 50–100 kişilik ilk test.
+- Dövüş ve ekonomi sayılarının dengelenmesi (`server/data` dosyalarından, kod değişmeden).
 - Kalabalık bölgeler için görülen oyuncu sayısına üst sınır (en yakın N oyuncu) — 7. aşamadaki yük testlerinde ayarlanacak.

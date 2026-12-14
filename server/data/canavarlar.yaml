@@ -1,0 +1,220 @@
+# Canavar türleri. Kurgu belgesi: "5. Canavarlar" ve "10. Nadir eşyalar".
+# seviye: tek sayı (25) veya aralık ("1-3"). Aralıklıysa her canavar doğarken rastgele seviye alır;
+#         en düşük seviyenin üstündeki her seviye için HP, saldırı, zırh, XP ve Gold seviye_artisi kadar artar.
+# saldirgan: true ise yaklaşan oyuncuya kendisi saldırır (gorus metre içinde); false ise sadece vurulunca.
+# yeniden_dogma: saniye.  hiz: metre/saniye.  saldiri_araligi: saniye.  menzil: metre.
+# dusenler: eşya kodu ve şansı (yüzde: 0.3 = %0,3). Her ölümde her satır ayrı ayrı denenir.
+# kesin_nadir: true ise her ölümde "nadir" işaretli düşenlerden biri kesin düşer (boss).
+# Ölen canavarın yerine sandık düşer: içinde Gold ve düşen eşyalar olur, sadece canavarı kesen açabilir.
+# boss: true olanlar bolgeler.yaml'da değil, bosslar.yaml'daki zamanlamayla çıkar.
+# gorunum ve renk: eldeki geçici şekiller (gerçek 3D modeller gelene kadar).
+
+seviye_artisi: 0.15
+
+canavarlar:
+  - kod: yaban_domuzu
+    ad: Yaban Domuzu
+    seviye: "1-3"
+    hp: 60
+    saldiri: 9
+    zirh: 2
+    xp: 28
+    gold: [3, 6]
+    saldirgan: false
+    gorus: 0
+    hiz: 4
+    saldiri_araligi: 2.0
+    menzil: 2
+    yeniden_dogma: 20
+    gorunum: domuz
+    renk: "#7a5534"
+    boyut: 0.8
+    dusenler:
+      - { esya: kucuk_can_iksiri, sans: 5 }
+      - { esya: domuz_derisi_eldiven, sans: 0.5 }
+
+  - kod: boz_kurt
+    ad: Boz Kurt
+    seviye: "4-6"
+    hp: 140
+    saldiri: 18
+    zirh: 6
+    xp: 60
+    gold: [6, 12]
+    saldirgan: true
+    gorus: 8
+    hiz: 5
+    saldiri_araligi: 1.8
+    menzil: 2
+    yeniden_dogma: 25
+    gorunum: kurt
+    renk: "#8a8a8a"
+    boyut: 0.9
+    dusenler:
+      - { esya: kucuk_can_iksiri, sans: 5 }
+      - { esya: kucuk_mana_iksiri, sans: 3 }
+      - { esya: kurt_postu_zirh, sans: 0.4 }
+
+  - kod: dev_orumcek
+    ad: Dev Örümcek
+    seviye: "7-9"
+    hp: 260
+    saldiri: 30
+    zirh: 12
+    xp: 110
+    gold: [10, 20]
+    saldirgan: true
+    gorus: 8
+    hiz: 4.5
+    saldiri_araligi: 1.8
+    menzil: 2.5
+    yeniden_dogma: 30
+    gorunum: orumcek
+    renk: "#3a2a3a"
+    boyut: 1.0
+    dusenler:
+      - { esya: kucuk_can_iksiri, sans: 5 }
+      - { esya: kucuk_mana_iksiri, sans: 3 }
+      - { esya: ag_eldiven, sans: 0.4 }
+
+  - kod: gulyabani
+    ad: Gulyabani
+    seviye: "10-13"
+    hp: 450
+    saldiri: 46
+    zirh: 20
+    xp: 190
+    gold: [18, 32]
+    saldirgan: true
+    gorus: 10
+    hiz: 4.5
+    saldiri_araligi: 2.0
+    menzil: 2.5
+    yeniden_dogma: 35
+    gorunum: insansi
+    renk: "#4b5e3c"
+    boyut: 1.2
+    dusenler:
+      - { esya: orta_can_iksiri, sans: 4 }
+      - { esya: orta_mana_iksiri, sans: 3 }
+      - { esya: gulyabani_pencesi, sans: 0.3 }
+
+  - kod: tas_dev
+    ad: Taş Dev
+    seviye: "14-17"
+    hp: 800
+    saldiri: 65
+    zirh: 34
+    xp: 320
+    gold: [28, 50]
+    saldirgan: false
+    gorus: 0
+    hiz: 3.5
+    saldiri_araligi: 2.4
+    menzil: 3
+    yeniden_dogma: 40
+    gorunum: dev
+    renk: "#7d7d70"
+    boyut: 1.6
+    dusenler:
+      - { esya: orta_can_iksiri, sans: 4 }
+      - { esya: tas_kalkan_zirhi, sans: 0.3 }
+
+  - kod: karabasan
+    ad: Karabasan
+    seviye: "18-20"
+    hp: 1100
+    saldiri: 85
+    zirh: 40
+    xp: 480
+    gold: [40, 70]
+    saldirgan: true
+    gorus: 12
+    hiz: 5
+    saldiri_araligi: 2.0
+    menzil: 2.5
+    yeniden_dogma: 45
+    gorunum: insansi
+    renk: "#1e1e30"
+    boyut: 1.3
+    dusenler:
+      - { esya: buyuk_can_iksiri, sans: 3 }
+      - { esya: orta_mana_iksiri, sans: 3 }
+      - { esya: karabasan_asasi, sans: 0.25 }
+      - { esya: gece_hancerleri, sans: 0.25 }
+
+  - kod: demir_tulpar
+    ad: Demir Tulpar
+    seviye: 12
+    hp: 6000
+    saldiri: 70
+    zirh: 30
+    xp: 2500
+    gold: [300, 600]
+    saldirgan: true
+    gorus: 14
+    hiz: 6
+    saldiri_araligi: 2.0
+    menzil: 3
+    yeniden_dogma: 60
+    gorunum: kurt
+    renk: "#7a8090"
+    boyut: 2.5
+    boss: true
+    kesin_nadir: true
+    dusenler:
+      - { esya: orta_can_iksiri, sans: 50 }
+      - { esya: tulpar_nali_kolye, sans: 15 }
+      - { esya: gulyabani_pencesi, sans: 5 }
+
+  - kod: sahmeran
+    ad: Şahmeran
+    seviye: 18
+    hp: 10000
+    saldiri: 110
+    zirh: 45
+    xp: 4000
+    gold: [500, 1000]
+    saldirgan: true
+    gorus: 14
+    hiz: 4.5
+    saldiri_araligi: 2.2
+    menzil: 4
+    yeniden_dogma: 60
+    gorunum: orumcek
+    renk: "#c9a227"
+    boyut: 2.5
+    boss: true
+    kesin_nadir: true
+    dusenler:
+      - { esya: buyuk_can_iksiri, sans: 50 }
+      - { esya: sahmeran_kupesi, sans: 12 }
+      - { esya: karabasan_asasi, sans: 5 }
+      - { esya: gece_hancerleri, sans: 5 }
+
+  - kod: tepegoz
+    ad: Tepegöz
+    seviye: 25
+    hp: 15000
+    saldiri: 160
+    zirh: 70
+    xp: 6000
+    gold: [800, 1500]
+    saldirgan: true
+    gorus: 15
+    hiz: 4
+    saldiri_araligi: 2.5
+    menzil: 4
+    yeniden_dogma: 60
+    gorunum: dev
+    renk: "#a0703c"
+    boyut: 3.0
+    boss: true
+    kesin_nadir: true
+    dusenler:
+      - { esya: buyuk_can_iksiri, sans: 50 }
+      - { esya: tepegoz_baltasi, sans: 10 }
+      - { esya: tepegoz_migferi, sans: 10 }
+      - { esya: tepegoz_yuzugu, sans: 10 }
+      - { esya: karabasan_asasi, sans: 5 }
+      - { esya: gece_hancerleri, sans: 5 }

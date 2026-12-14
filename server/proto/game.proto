@@ -1,4 +1,4 @@
-// İstemci (Unity) ile sunucular (login + oyun) arasındaki tüm mesajlar.
+// İstemci (Godot) ile sunucular (login + oyun) arasındaki tüm mesajlar.
 //
 // Kablo formatı: her paket = 4 bayt uzunluk (big-endian, uint32) + Envelope baytları.
 // Bu dosya değişince Go ve C# kodu yeniden üretilmelidir (bkz. scripts/gen-proto.*).
@@ -32,6 +32,17 @@ enum ResultCode {
   ERR_CHARACTER_NOT_FOUND = 14;
   ERR_INVALID_TOKEN = 15;
   ERR_SERVER_FULL = 16;
+  ERR_NOT_ENOUGH_MP = 17;
+  ERR_COOLDOWN = 18;
+  ERR_OUT_OF_RANGE = 19;
+  ERR_NOT_ENOUGH_GOLD = 20;
+  ERR_INVENTORY_FULL = 21;
+  ERR_DEAD = 22;
+  ERR_LEVEL_TOO_LOW = 23;
+  ERR_WRONG_CLASS = 24;
+  ERR_INVALID_TARGET = 25;
+  ERR_NOT_FOUND = 26;
+  ERR_LIMIT_REACHED = 27;
 }
 
 // Sınıf ve ulus isimleri istemcide belirlenir; sunucu sadece numarayı bilir.
@@ -158,7 +169,7 @@ message PositionCorrection {
 
 message EntityInfo {
   uint32 entity_id = 1;
-  int32 kind = 2;            // 1 = oyuncu (ileride: 2 = NPC, 3 = canavar)
+  int32 kind = 2;            // 1 = oyuncu, 2 = NPC, 3 = canavar, 4 = sandık
   string name = 3;
   CharacterClass class = 4;
   Faction faction = 5;
@@ -166,6 +177,11 @@ message EntityInfo {
   Vec2 position = 7;
   float yaw = 8;
   bool moving = 9;
+  int32 hp = 10;
+  int32 max_hp = 11;
+  string type_id = 12;       // canavar/NPC türü (GameData'daki kod), oyuncuda boş
+  bool dead = 13;
+  uint32 owner_id = 14;      // sandıkta: açabilecek oyuncunun varlık numarası
 }
 
 message EntityMove {
@@ -181,12 +197,38 @@ message WorldUpdate {
   repeated EntityInfo spawns = 2;
   repeated uint32 despawns = 3;
   repeated EntityMove moves = 4;
+  repeated EntityHp hps = 5;          // canı değişenler
+  repeated CombatEvent combat = 6;    // bu tick'teki vuruşlar (hasar yazıları için)
+}
+
+message EntityHp {
+  uint32 entity_id = 1;
+  int32 hp = 2;
+  int32 max_hp = 3;
+  bool dead = 4;
+}
+
+enum CombatKind {
+  HIT = 0;
+  CRIT = 1;
+  MISS = 2;
+  HEAL = 3;
+}
+
+message CombatEvent {
+  uint32 attacker_id = 1;
+  uint32 target_id = 2;
+  string skill_id = 3;   // boşsa normal saldırı
+  int32 amount = 4;
+  CombatKind kind = 5;
 }
 
 enum ChatChannel {
   CHAT_LOCAL = 0;   // yakındakiler
   CHAT_GLOBAL = 1;  // tüm sunucu
   CHAT_WHISPER = 2; // tek kişiye
+  CHAT_SYSTEM = 3;  // sunucudan sadece sana (XP, eşya kazandın vb.)
+  CHAT_ANNOUNCE = 4; // sunucudan herkese (nadir eşya duyurusu vb.)
 }
 
 message ChatSend {
@@ -200,6 +242,250 @@ message ChatMessage {
   string from_name = 2;
   uint32 from_entity_id = 3;
   string text = 4;
+}
+
+// ---------- Dövüş, eşya, pazar ----------
+
+// Hedef seç ve otomatik saldır (0 = saldırıyı bırak).
+message AttackRequest {
+  uint32 target_id = 1;
+}
+
+message UseSkillRequest {
+  string skill_id = 1;
+  uint32 target_id = 2;  // 0 ise mevcut hedef (iyileştirmede kendin)
+}
+
+// Envanterdeki eşyayı kullan: iksirse içer, ekipmansa giyer.
+message UseItemRequest {
+  int32 slot = 1;
+}
+
+message UnequipRequest {
+  EquipSlot equip_slot = 1;
+}
+
+message ShopBuyRequest {
+  string item_id = 1;
+  int32 count = 2;
+}
+
+message ShopSellRequest {
+  int32 slot = 1;
+  int32 count = 2;
+}
+
+enum StatType {
+  STAT_NONE = 0;
+  STAT_STR = 1; // Güç
+  STAT_DEX = 2; // Çeviklik
+  STAT_INT = 3; // Zekâ
+  STAT_VIT = 4; // Dayanıklılık
+}
+
+message AddStatRequest {
+  StatType stat = 1;
+  int32 amount = 2;
+}
+
+message ReviveRequest {}
+
+// Yerdeki sandığı aç: sunucu içini ChestContents ile gönderir.
+message OpenChestRequest {
+  uint32 chest_id = 1;
+}
+
+// Sandıktan al: index -1 ise hepsini (Gold dahil), 0.. ise o eşyayı; take_gold ise sadece Gold'u.
+message TakeChestRequest {
+  uint32 chest_id = 1;
+  int32 index = 2;       // -1 = hepsi (Gold dahil), 0.. = o eşya, -2 = hiçbir eşya (sadece Gold için)
+  bool take_gold = 3;
+}
+
+message ChestContents {
+  uint32 chest_id = 1;
+  int64 gold = 2;
+  repeated ItemStack items = 3;   // slot alanı sandıktaki sıra
+  bool closed = 4;                // sandık boşaldı/kayboldu
+}
+
+enum EquipSlot {
+  EQUIP_NONE = 0;
+  EQUIP_WEAPON = 1;
+  EQUIP_ARMOR = 2;
+  EQUIP_HELMET = 3;
+  EQUIP_GLOVES = 4;
+  EQUIP_BOOTS = 5;
+  EQUIP_RING1 = 6;
+  EQUIP_RING2 = 7;
+  EQUIP_EARRING1 = 8;
+  EQUIP_EARRING2 = 9;
+  EQUIP_BELT = 10;
+  EQUIP_NECKLACE = 11;
+}
+
+// Kendi karakterimin durumu; değişince gönderilir.
+message PlayerState {
+  int32 level = 1;
+  int64 exp = 2;
+  int64 exp_next = 3;     // bu seviyeyi bitirmek için gereken toplam XP (en üst seviyede 0)
+  int32 hp = 4;
+  int32 max_hp = 5;
+  int32 mp = 6;
+  int32 max_mp = 7;
+  int64 gold = 8;
+  int32 str = 9;
+  int32 dex = 10;
+  int32 int = 11;
+  int32 vit = 12;
+  int32 free_points = 13;
+  int32 attack = 14;
+  int32 armor = 15;
+  bool dead = 16;
+  uint32 target_id = 17;
+  float crit_chance = 18; // 0..1
+}
+
+message ItemStack {
+  int32 slot = 1;
+  string item_id = 2;
+  int32 count = 3;
+}
+
+message EquippedItem {
+  EquipSlot slot = 1;
+  string item_id = 2;
+}
+
+message InventoryState {
+  int32 size = 1;
+  repeated ItemStack items = 2;     // sadece dolu yuvalar
+  repeated EquippedItem equipped = 3;
+}
+
+// Bir skill kullanıldı (kullanana gönderilir: bekleme süresini göstermek için).
+message SkillUsed {
+  string skill_id = 1;
+  int32 cooldown_ms = 2;
+}
+
+// ---- Oyun verisi: sunucu girişte gönderir; isimler ve sayılar tek yerde (server/data) durur ----
+
+message ItemDef {
+  string id = 1;
+  string name = 2;
+  string type = 3;        // iksir, silah, zirh, kask, eldiven, cizme, yuzuk, kupe, kemer, kolye, diger
+  EquipSlot equip_slot = 4;
+  int32 level = 5;
+  repeated CharacterClass classes = 6; // boşsa herkes
+  int32 attack = 7;
+  int32 armor = 8;
+  int32 str = 9;
+  int32 dex = 10;
+  int32 int = 11;
+  int32 vit = 12;
+  int32 heal_hp = 13;
+  int32 heal_mp = 14;
+  int64 price = 15;       // NPC'den alış fiyatı
+  int64 sell_price = 16;  // NPC'ye satış fiyatı
+  bool rare = 17;
+  int32 max_stack = 18;
+  string description = 19;
+  string color = 20;      // "#rrggbb", simge rengi
+}
+
+message SkillDef {
+  string id = 1;
+  string name = 2;
+  CharacterClass class = 3;
+  int32 level = 4;
+  int32 mp = 5;
+  int32 cooldown_ms = 6;
+  float range = 7;
+  string kind = 8;        // hasar, iyilestirme
+  string area = 9;        // tek, kendi_cevresi, hedef_cevresi
+  float radius = 10;
+  string description = 11;
+}
+
+message MonsterDef {
+  string id = 1;
+  string name = 2;
+  string color = 3;
+  float scale = 4;
+  bool boss = 5;
+  string shape = 6;       // istemcide geçici görünüm: domuz, kurt, orumcek, insansi, dev
+}
+
+message ClassDef {
+  CharacterClass class = 1;
+  float attack_range = 2;
+  int32 attack_interval_ms = 3;
+  string name = 4;
+  string description = 5;
+}
+
+message GameData {
+  repeated ItemDef items = 1;
+  repeated SkillDef skills = 2;
+  repeated MonsterDef monsters = 3;
+  repeated ClassDef classes = 4;
+  repeated string shop_items = 5;   // NPC dükkânında satılanlar
+  float shop_range = 6;             // dükkân/pazar NPC'sine en fazla bu kadar uzaktan işlem yapılır
+  int32 market_tax_percent = 7;
+  int32 market_max_listings = 8;
+}
+
+// ---- Merkezi pazar ----
+
+message MarketListing {
+  int64 id = 1;
+  string item_id = 2;
+  int32 count = 3;
+  int64 price = 4;         // toplam fiyat
+  string seller_name = 5;
+  int64 expires_at_ms = 6;
+  bool mine = 7;
+}
+
+message MarketSearchRequest {
+  string query = 1;        // eşya adında geçen
+  string type = 2;         // boşsa hepsi
+  int32 min_level = 3;
+  int32 max_level = 4;
+  bool only_mine = 5;
+  int32 page = 6;
+}
+message MarketSearchResponse {
+  ResultCode result = 1;
+  repeated MarketListing listings = 2;
+  bool has_more = 3;
+}
+
+message MarketListRequest {
+  int32 slot = 1;
+  int32 count = 2;
+  int64 price = 3;
+}
+message MarketListResponse {
+  ResultCode result = 1;
+  string message = 2;
+}
+
+message MarketBuyRequest {
+  int64 listing_id = 1;
+}
+message MarketBuyResponse {
+  ResultCode result = 1;
+  string message = 2;
+}
+
+message MarketCancelRequest {
+  int64 listing_id = 1;
+}
+message MarketCancelResponse {
+  ResultCode result = 1;
+  string message = 2;
 }
 
 message Ping {
@@ -250,6 +536,33 @@ message Envelope {
     WorldUpdate world_update = 36;
     ChatSend chat_send = 37;
     ChatMessage chat_msg = 38;
+
+    // dövüş ve eşya
+    AttackRequest attack_req = 40;
+    UseSkillRequest use_skill_req = 41;
+    UseItemRequest use_item_req = 42;
+    UnequipRequest unequip_req = 43;
+    ShopBuyRequest shop_buy_req = 44;
+    ShopSellRequest shop_sell_req = 45;
+    AddStatRequest add_stat_req = 46;
+    ReviveRequest revive_req = 47;
+    OpenChestRequest open_chest_req = 48;
+    TakeChestRequest take_chest_req = 49;
+    PlayerState player_state = 50;
+    InventoryState inventory = 51;
+    GameData game_data = 52;
+    SkillUsed skill_used = 53;
+    ChestContents chest_contents = 54;
+
+    // pazar
+    MarketSearchRequest market_search_req = 60;
+    MarketSearchResponse market_search_resp = 61;
+    MarketListRequest market_list_req = 62;
+    MarketListResponse market_list_resp = 63;
+    MarketBuyRequest market_buy_req = 64;
+    MarketBuyResponse market_buy_resp = 65;
+    MarketCancelRequest market_cancel_req = 66;
+    MarketCancelResponse market_cancel_resp = 67;
 
     // ortak
     Ping ping = 90;

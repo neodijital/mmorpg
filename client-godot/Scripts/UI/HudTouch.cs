@@ -18,6 +18,12 @@ public partial class HudTouch : Control
     public VirtualJoystick Joystick;
     /// Bu kontrollerin üstüne dokunulursa joystick/kamera tepki vermez.
     public readonly List<Control> Blockers = new List<Control>();
+    /// Saldırı/skill/iksir butonları (her parmakla basılabilsin).
+    public readonly List<ActionButton> Buttons = new List<ActionButton>();
+
+    // Kısa dokunma (sürüklemeden) = hedef seç.
+    readonly Dictionary<int, Vector2> _tapStart = new Dictionary<int, Vector2>();
+    readonly Dictionary<int, ulong> _tapTime = new Dictionary<int, ulong>();
 
     readonly Dictionary<int, Vector2> _camTouches = new Dictionary<int, Vector2>();
     float _lastPinch;
@@ -41,18 +47,34 @@ public partial class HudTouch : Control
             var global = local.Position + GetGlobalRect().Position;
             if (t.Pressed)
             {
-                if (Blocked(global)) return;
+                if (Blocked(global)) return; // açık pencere/sohbet önce gelir
+                foreach (var b in Buttons)
+                    if (b.TryPress(global))
+                    {
+                        GetViewport().SetInputAsHandled();
+                        return;
+                    }
                 GetViewport().GuiReleaseFocus(); // oyun alanına dokununca sohbet klavyesi kapansın
                 bool inStickZone = local.Position.X < Size.X * JoystickWidth && local.Position.Y > Size.Y * (1 - JoystickHeight);
                 if (inStickZone && !Joystick.Engaged) Joystick.Begin(t.Index, local.Position);
                 else
                 {
                     _camTouches[t.Index] = local.Position;
+                    _tapStart[t.Index] = t.Position;
+                    _tapTime[t.Index] = Time.GetTicksMsec();
                     if (_camTouches.Count == 2) _lastPinch = PinchDistance();
                 }
             }
             else
             {
+                if (_tapStart.TryGetValue(t.Index, out var start))
+                {
+                    _tapStart.Remove(t.Index);
+                    bool quick = Time.GetTicksMsec() - _tapTime[t.Index] < 450;
+                    float slop = 20f * DisplayServer.WindowGetSize().Y / 1080f;
+                    if (quick && start.DistanceTo(t.Position) < slop && _camTouches.Count <= 1)
+                        PlayerCombat.Instance?.TapAt(t.Position);
+                }
                 if (t.Index == Joystick.TouchIndex) Joystick.Reset();
                 if (_camTouches.Remove(t.Index) && _camTouches.Count == 2) _lastPinch = PinchDistance();
             }
@@ -100,6 +122,10 @@ public partial class HudTouch : Control
 
     public override void _Notification(int what)
     {
-        if (what == NotificationVisibilityChanged && !IsVisibleInTree()) _camTouches.Clear();
+        if (what == NotificationVisibilityChanged && !IsVisibleInTree())
+        {
+            _camTouches.Clear();
+            _tapStart.Clear();
+        }
     }
 }

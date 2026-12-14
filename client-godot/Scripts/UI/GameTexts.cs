@@ -18,9 +18,9 @@ public static class GameTexts
         switch (c)
         {
             case CharacterClass.ClassWarrior: return "Savaşçı";
-            case CharacterClass.ClassRogue: return "Hırsız";
+            case CharacterClass.ClassRogue: return "Çevik";
             case CharacterClass.ClassMage: return "Büyücü";
-            case CharacterClass.ClassPriest: return "Rahip";
+            case CharacterClass.ClassPriest: return "Sağlıkçı";
             default: return "?";
         }
     }
@@ -30,9 +30,9 @@ public static class GameTexts
         switch (c)
         {
             case CharacterClass.ClassWarrior: return "Ağır zırh ve kalkan. Ön safta durur, darbeleri karşılar.";
-            case CharacterClass.ClassRogue: return "Hızlı ve sinsi. Yakın dövüşte ve okla yüksek hasar verir.";
-            case CharacterClass.ClassMage: return "Ateş, buz ve yıldırımla uzaktan büyük alan hasarı.";
-            case CharacterClass.ClassPriest: return "İyileştirir, güçlendirir. Grubun can damarı.";
+            case CharacterClass.ClassRogue: return "Hızlı ve sinsi. Yakın dövüşte yüksek kritik hasar verir.";
+            case CharacterClass.ClassMage: return "Ateş ve buzla uzaktan büyük hasar, ama kırılgan.";
+            case CharacterClass.ClassPriest: return "İyileştirir, dostlarını ayakta tutar. Orta hasar.";
             default: return "";
         }
     }
@@ -98,6 +98,17 @@ public static class GameTexts
             case ResultCode.ErrInvalidToken: return "Oturum geçersiz. Tekrar giriş yap.";
             case ResultCode.ErrServerFull: return "Sunucu dolu. Biraz sonra tekrar dene.";
             case ResultCode.ErrBadRequest: return "Geçersiz istek.";
+            case ResultCode.ErrNotEnoughMp: return "Yeterli MP yok.";
+            case ResultCode.ErrCooldown: return "Henüz hazır değil.";
+            case ResultCode.ErrOutOfRange: return "Çok uzak.";
+            case ResultCode.ErrNotEnoughGold: return "Yeterli Gold yok.";
+            case ResultCode.ErrInventoryFull: return "Envanterin dolu.";
+            case ResultCode.ErrDead: return "Ölüyken bunu yapamazsın.";
+            case ResultCode.ErrLevelTooLow: return "Seviyen yetmiyor.";
+            case ResultCode.ErrWrongClass: return "Bu senin sınıfın için değil.";
+            case ResultCode.ErrInvalidTarget: return "Geçersiz hedef.";
+            case ResultCode.ErrNotFound: return "Bulunamadı.";
+            case ResultCode.ErrLimitReached: return "Sınıra ulaştın.";
             default: return "Sunucuda bir hata oluştu (" + code + ").";
         }
     }

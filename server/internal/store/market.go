@@ -1,0 +1,140 @@
+package store
+
+import (
+	"context"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+)
+
+type Listing struct {
+	ID           int64
+	SellerCharID int64
+	SellerName   string
+	ItemID       string
+	Count        int
+	Price        int64
+	CreatedAt    time.Time
+	ExpiresAt    time.Time
+}
+
+type Sale struct {
+	ListingID    int64
+	SellerCharID int64
+	BuyerCharID  int64
+	ItemID       string
+	Count        int
+	Price        int64
+	Tax          int64
+}
+
+type Delivery struct {
+	ID          int64
+	CharacterID int64
+	ItemID      string // boşsa sadece Gold
+	Count       int
+	Gold        int64
+	Reason      string
+}
+
+// MarketOp, oyun sunucusunun bellekte yaptığı bir pazar/teslimat işleminin veritabanı karşılığı.
+// Hepsi tek bir işlemde (transaction) yazılır; böylece eşya ya ilanda ya envanterde olur, ikisinde birden değil.
+type MarketOp struct {
+	InsertListings   []Listing
+	DeleteListings   []int64
+	Sales            []Sale
+	Deliveries       []Delivery
+	DeleteDeliveries []int64
+	Chars            []*Character // etkilenen çevrimiçi karakterlerin güncel hâli
+}
+
+func (s *Store) ApplyMarketOp(ctx context.Context, op *MarketOp) error {
+	return pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
+		for _, l := range op.InsertListings {
+			if _, err := tx.Exec(ctx, `INSERT INTO market_listings
+				(id, seller_char_id, seller_name, item_id, count, price, created_at, expires_at)
+				VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
+				l.ID, l.SellerCharID, l.SellerName, l.ItemID, l.Count, l.Price, l.CreatedAt, l.ExpiresAt); err != nil {
+				return err
+			}
+		}
+		for _, id := range op.DeleteListings {
+			if _, err := tx.Exec(ctx, `DELETE FROM market_listings WHERE id = $1`, id); err != nil {
+				return err
+			}
+		}
+		for _, sl := range op.Sales {
+			if _, err := tx.Exec(ctx, `INSERT INTO market_sales
+				(listing_id, seller_char_id, buyer_char_id, item_id, count, price, tax) VALUES ($1,$2,$3,$4,$5,$6,$7)`,
+				sl.ListingID, sl.SellerCharID, sl.BuyerCharID, sl.ItemID, sl.Count, sl.Price, sl.Tax); err != nil {
+				return err
+			}
+		}
+		for _, d := range op.Deliveries {
+			var item any
+			if d.ItemID != "" {
+				item = d.ItemID
+			}
+			if _, err := tx.Exec(ctx, `INSERT INTO character_deliveries (character_id, item_id, count, gold, reason)
+				VALUES ($1,$2,$3,$4,$5)`, d.CharacterID, item, d.Count, d.Gold, d.Reason); err != nil {
+				return err
+			}
+		}
+		for _, id := range op.DeleteDeliveries {
+			if _, err := tx.Exec(ctx, `DELETE FROM character_deliveries WHERE id = $1`, id); err != nil {
+				return err
+			}
+		}
+		for _, c := range op.Chars {
+			if _, err := tx.Exec(ctx, saveCharSQL, saveCharArgs(c)...); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+}
+
+// LoadMarket, açık ilanları ve şimdiye kadar kullanılmış en büyük ilan numarasını okur.
+func (s *Store) LoadMarket(ctx context.Context) ([]Listing, int64, error) {
+	rows, err := s.db.Query(ctx, `SELECT id, seller_char_id, seller_name, item_id, count, price, created_at, expires_at
+		FROM market_listings ORDER BY id`)
+	if err != nil {
+		return nil, 0, err
+	}
+	var out []Listing
+	for rows.Next() {
+		var l Listing
+		if err := rows.Scan(&l.ID, &l.SellerCharID, &l.SellerName, &l.ItemID, &l.Count, &l.Price, &l.CreatedAt, &l.ExpiresAt); err != nil {
+			rows.Close()
+			return nil, 0, err
+		}
+		out = append(out, l)
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return nil, 0, err
+	}
+	var maxID int64
+	err = s.db.QueryRow(ctx, `SELECT GREATEST(
+		(SELECT COALESCE(MAX(id), 0) FROM market_listings),
+		(SELECT COALESCE(MAX(listing_id), 0) FROM market_sales))`).Scan(&maxID)
+	return out, maxID, err
+}
+
+func (s *Store) DeliveriesFor(ctx context.Context, charID int64) ([]Delivery, error) {
+	rows, err := s.db.Query(ctx, `SELECT id, character_id, COALESCE(item_id, ''), count, gold, reason
+		FROM character_deliveries WHERE character_id = $1 ORDER BY id`, charID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []Delivery
+	for rows.Next() {
+		var d Delivery
+		if err := rows.Scan(&d.ID, &d.CharacterID, &d.ItemID, &d.Count, &d.Gold, &d.Reason); err != nil {
+			return nil, err
+		}
+		out = append(out, d)
+	}
+	return out, rows.Err()
+}

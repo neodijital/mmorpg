@@ -1,0 +1,191 @@
+# Eşyalar. Kurgu belgesi: "8. Gold ve iksirler", "9. Envanter ve ekipman", "10. Nadir eşyalar".
+# tur: iksir | silah | zirh | kask | eldiven | cizme | yuzuk | kupe | kemer | kolye | diger
+#      (yüzük ve küpeden ikişer tane takılır)
+# siniflar: giyebilecek sınıflar (yazmazsan herkes). seviye: gereken en düşük seviye.
+# saldiri / zirh: ekipmanın verdiği saldırı ve zırh. guc / cev / zeka / day: ek özellik puanı.
+# hp / mp: iksirin doldurduğu miktar.
+# fiyat: NPC dükkânından alış fiyatı (Gold). NPC'ye satınca bunun genel.yaml'daki oranı (%25) verilir.
+# dukkanda: true ise Tüccar satar. nadir: true ise sadece canavardan düşer, düşünce herkese duyurulur.
+# yigin: bir yuvada en fazla kaç tane üst üste durur (iksirler için).
+# renk: simge rengi (geçici; gerçek simgeler gelene kadar).
+
+esyalar:
+  # ---------------- İksirler ----------------
+  - { kod: kucuk_can_iksiri,  ad: Küçük Can İksiri,  tur: iksir, hp: 120, fiyat: 15,  dukkanda: true, yigin: 1000, renk: "#d23c3c" }
+  - { kod: orta_can_iksiri,   ad: Orta Can İksiri,   tur: iksir, hp: 350, fiyat: 50,  dukkanda: true, yigin: 1000, renk: "#b01e1e" }
+  - { kod: buyuk_can_iksiri,  ad: Büyük Can İksiri,  tur: iksir, hp: 900, fiyat: 140, dukkanda: true, yigin: 1000, renk: "#8a0a0a" }
+  - { kod: kucuk_mana_iksiri, ad: Küçük Mana İksiri, tur: iksir, mp: 80,  fiyat: 15,  dukkanda: true, yigin: 1000, renk: "#3c64d2" }
+  - { kod: orta_mana_iksiri,  ad: Orta Mana İksiri,  tur: iksir, mp: 250, fiyat: 50,  dukkanda: true, yigin: 1000, renk: "#1e3cb0" }
+
+  # ---------------- Silahlar (dükkân) ----------------
+  - { kod: egitim_kilici,  ad: Eğitim Kılıcı,  tur: silah, siniflar: [savasci], seviye: 1, saldiri: 5, fiyat: 40, dukkanda: true, renk: "#b0b0b0" }
+  - { kod: egitim_hanceri, ad: Eğitim Hançeri, tur: silah, siniflar: [cevik],  seviye: 1, saldiri: 5, fiyat: 40, dukkanda: true, renk: "#b0b0b0" }
+  - { kod: egitim_asasi,   ad: Eğitim Asası,   tur: silah, siniflar: [buyucu],  seviye: 1, saldiri: 5, fiyat: 40, dukkanda: true, renk: "#b0b0b0" }
+  - { kod: egitim_topuzu,  ad: Eğitim Topuzu,  tur: silah, siniflar: [saglikci],   seviye: 1, saldiri: 5, fiyat: 40, dukkanda: true, renk: "#b0b0b0" }
+
+  - { kod: celik_kilic,  ad: Çelik Kılıç,  tur: silah, siniflar: [savasci], seviye: 5, saldiri: 12, fiyat: 300, dukkanda: true, renk: "#c8c8d0" }
+  - { kod: celik_hancer, ad: Çelik Hançer, tur: silah, siniflar: [cevik],  seviye: 5, saldiri: 11, fiyat: 300, dukkanda: true, renk: "#c8c8d0" }
+  - { kod: mese_asa,     ad: Meşe Asa,     tur: silah, siniflar: [buyucu],  seviye: 5, saldiri: 12, fiyat: 300, dukkanda: true, renk: "#8b5a2b" }
+  - { kod: demir_topuz,  ad: Demir Topuz,  tur: silah, siniflar: [saglikci],   seviye: 5, saldiri: 11, fiyat: 300, dukkanda: true, renk: "#8c8c8c" }
+
+  - { kod: suvari_kilici,  ad: Süvari Kılıcı,  tur: silah, siniflar: [savasci], seviye: 10, saldiri: 25, fiyat: 1200, dukkanda: true, renk: "#e0e0f0" }
+  - { kod: keskin_hancer,  ad: Keskin Hançer,  tur: silah, siniflar: [cevik],  seviye: 10, saldiri: 23, fiyat: 1200, dukkanda: true, renk: "#e0e0f0" }
+  - { kod: kristal_asa,    ad: Kristal Asa,    tur: silah, siniflar: [buyucu],  seviye: 10, saldiri: 25, fiyat: 1200, dukkanda: true, renk: "#9fe0ff" }
+  - { kod: kutsal_topuz,   ad: Kutsal Topuz,   tur: silah, siniflar: [saglikci],   seviye: 10, saldiri: 23, fiyat: 1200, dukkanda: true, renk: "#ffe08a" }
+
+  # ---------------- Zırhlar (dükkân) ----------------
+  - { kod: kumas_zirh,    ad: Kumaş Zırh,    tur: zirh, siniflar: [savasci, cevik], seviye: 1, zirh: 4, fiyat: 30, dukkanda: true, renk: "#a08060" }
+  - { kod: kumas_cubbe,   ad: Kumaş Cübbe,   tur: zirh, siniflar: [buyucu, saglikci],   seviye: 1, zirh: 3, fiyat: 30, dukkanda: true, renk: "#8070a0" }
+  - { kod: deri_zirh,     ad: Deri Zırh,     tur: zirh, siniflar: [savasci, cevik], seviye: 5, zirh: 10, fiyat: 250, dukkanda: true, renk: "#8b5a2b" }
+  - { kod: buyulu_cubbe,  ad: Büyülü Cübbe,  tur: zirh, siniflar: [buyucu, saglikci],   seviye: 5, zirh: 7, zeka: 3, fiyat: 250, dukkanda: true, renk: "#6040a0" }
+  - { kod: zincir_zirh,   ad: Zincir Zırh,   tur: zirh, siniflar: [savasci],         seviye: 10, zirh: 22, fiyat: 1000, dukkanda: true, renk: "#9090a0" }
+  - { kod: golge_yelegi,  ad: Gölge Yeleği,  tur: zirh, siniflar: [cevik],          seviye: 10, zirh: 16, cev: 4, fiyat: 1000, dukkanda: true, renk: "#303040" }
+  - { kod: bilge_cubbesi, ad: Bilge Cübbesi, tur: zirh, siniflar: [buyucu, saglikci],   seviye: 10, zirh: 14, zeka: 5, fiyat: 1000, dukkanda: true, renk: "#4050c0" }
+
+  - { kod: deri_kask,    ad: Deri Kask,    tur: kask,    seviye: 3, zirh: 3, fiyat: 80, dukkanda: true, renk: "#8b5a2b" }
+  - { kod: deri_eldiven, ad: Deri Eldiven, tur: eldiven, seviye: 3, zirh: 2, fiyat: 60, dukkanda: true, renk: "#8b5a2b" }
+  - { kod: deri_cizme,   ad: Deri Çizme,   tur: cizme,   seviye: 3, zirh: 2, fiyat: 60, dukkanda: true, renk: "#8b5a2b" }
+  - { kod: demir_kask,   ad: Demir Kask,   tur: kask,    seviye: 10, zirh: 8, fiyat: 500, dukkanda: true, renk: "#9090a0" }
+  - { kod: demir_eldiven, ad: Demir Eldiven, tur: eldiven, seviye: 10, zirh: 6, fiyat: 400, dukkanda: true, renk: "#9090a0" }
+  - { kod: demir_cizme,  ad: Demir Çizme,  tur: cizme,   seviye: 10, zirh: 6, fiyat: 400, dukkanda: true, renk: "#9090a0" }
+
+  # ---------------- Takılar (dükkân) ----------------
+  - { kod: bakir_yuzuk,  ad: Bakır Yüzük,  tur: yuzuk, seviye: 5, saldiri: 2, fiyat: 200, dukkanda: true, renk: "#b87333" }
+  - { kod: gumus_yuzuk,  ad: Gümüş Yüzük,  tur: yuzuk, seviye: 10, saldiri: 4, cev: 1, fiyat: 700, dukkanda: true, renk: "#c0c0c0" }
+  - { kod: bakir_kupe,   ad: Bakır Küpe,   tur: kupe, seviye: 5, zirh: 1, day: 1, fiyat: 200, dukkanda: true, renk: "#b87333" }
+  - { kod: gumus_kupe,   ad: Gümüş Küpe,   tur: kupe, seviye: 10, zirh: 2, day: 2, fiyat: 700, dukkanda: true, renk: "#c0c0c0" }
+  - { kod: deri_kemer,   ad: Deri Kemer,   tur: kemer, seviye: 3, zirh: 2, fiyat: 100, dukkanda: true, renk: "#8b5a2b" }
+  - { kod: bakir_kolye,  ad: Bakır Kolye,  tur: kolye, seviye: 8, guc: 1, cev: 1, zeka: 1, day: 1, fiyat: 500, dukkanda: true, renk: "#b87333" }
+
+  # ---------------- Nadir eşyalar (sadece canavardan düşer) ----------------
+  # fiyat burada "değer"dir: NPC'ye satınca bunun %25'i verilir. Pazarda fiyatı oyuncular belirler.
+  - kod: domuz_derisi_eldiven
+    ad: Domuz Derisi Eldiven
+    tur: eldiven
+    seviye: 2
+    zirh: 4
+    guc: 2
+    fiyat: 200
+    nadir: true
+    renk: "#c08040"
+    aciklama: Yaban Domuzu'ndan nadiren düşer.
+  - kod: kurt_postu_zirh
+    ad: Kurt Postu Zırh
+    tur: zirh
+    siniflar: [savasci, cevik]
+    seviye: 5
+    zirh: 14
+    day: 3
+    fiyat: 800
+    nadir: true
+    renk: "#a0a0a0"
+    aciklama: Boz Kurt'tan nadiren düşer.
+  - kod: ag_eldiven
+    ad: Örümcek Ağı Eldiveni
+    tur: eldiven
+    seviye: 7
+    zirh: 6
+    cev: 4
+    fiyat: 1000
+    nadir: true
+    renk: "#e0e0e0"
+    aciklama: Dev Örümcek'ten nadiren düşer.
+  - kod: gulyabani_pencesi
+    ad: Gulyabani Pençesi
+    tur: silah
+    siniflar: [cevik]
+    seviye: 10
+    saldiri: 34
+    cev: 5
+    fiyat: 3000
+    nadir: true
+    renk: "#6b8e23"
+    aciklama: Gulyabani'den nadiren düşer.
+  - kod: tas_kalkan_zirhi
+    ad: Taş Kalkan Zırhı
+    tur: zirh
+    siniflar: [savasci]
+    seviye: 14
+    zirh: 35
+    day: 6
+    fiyat: 5000
+    nadir: true
+    renk: "#7d7d70"
+    aciklama: Taş Dev'den nadiren düşer.
+  - kod: karabasan_asasi
+    ad: Karabasan Asası
+    tur: silah
+    siniflar: [buyucu, saglikci]
+    seviye: 18
+    saldiri: 48
+    zeka: 8
+    fiyat: 8000
+    nadir: true
+    renk: "#40206a"
+    aciklama: Karabasan'dan nadiren düşer.
+  - kod: gece_hancerleri
+    ad: Gece Hançerleri
+    tur: silah
+    siniflar: [cevik]
+    seviye: 18
+    saldiri: 46
+    cev: 8
+    fiyat: 8000
+    nadir: true
+    renk: "#20203a"
+    aciklama: Karabasan'dan nadiren düşer.
+  - kod: tepegoz_baltasi
+    ad: Tepegöz Baltası
+    tur: silah
+    siniflar: [savasci]
+    seviye: 22
+    saldiri: 70
+    guc: 10
+    fiyat: 20000
+    nadir: true
+    renk: "#c08030"
+    aciklama: Tepegöz'ün iki elli baltası.
+  - kod: tepegoz_migferi
+    ad: Tepegöz Miğferi
+    tur: kask
+    seviye: 22
+    zirh: 20
+    day: 6
+    fiyat: 15000
+    nadir: true
+    renk: "#c08030"
+    aciklama: Tepegöz'ün tek gözlü miğferi.
+  - kod: tulpar_nali_kolye
+    ad: Tulpar Nalı Kolye
+    tur: kolye
+    seviye: 10
+    guc: 3
+    cev: 3
+    zeka: 3
+    day: 3
+    fiyat: 6000
+    nadir: true
+    renk: "#7a8090"
+    aciklama: Demir Tulpar'dan düşer.
+  - kod: sahmeran_kupesi
+    ad: Şahmeran Küpesi
+    tur: kupe
+    seviye: 15
+    zirh: 6
+    zeka: 4
+    day: 4
+    fiyat: 9000
+    nadir: true
+    renk: "#c9a227"
+    aciklama: Şahmeran'dan düşer.
+  - kod: tepegoz_yuzugu
+    ad: Tepegöz Yüzüğü
+    tur: yuzuk
+    seviye: 22
+    saldiri: 12
+    guc: 4
+    cev: 4
+    fiyat: 15000
+    nadir: true
+    renk: "#c08030"
+    aciklama: Tepegöz'ün parmağından çıkan dev yüzük.

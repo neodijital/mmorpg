@@ -1,0 +1,88 @@
+package game
+
+import (
+	"math"
+	"math/rand/v2"
+
+	"mmo/internal/gamedata"
+	"mmo/internal/pb"
+)
+
+// derived, oyuncunun özellik ve ekipmanından hesaplanan dövüş değerleri.
+type derived struct {
+	Stats  gamedata.Stats
+	MaxHP  int32
+	MaxMP  int32
+	Attack int32
+	Armor  int32
+	Crit   float64
+}
+
+// computeDerived: kurgu belgesi "2. Karakter özellikleri" ve "3.2 Hasar formülü".
+func computeDerived(d *gamedata.Data, class pb.CharacterClass, level int32, alloc gamedata.Stats, inv *Inventory) derived {
+	cl := d.Classes[class]
+	dv := d.Genel.Dovus
+	st := d.BaseStats(class, level).Add(alloc)
+	var weaponAtk, gearArmor int32
+	for slot := 1; slot < len(inv.Equip); slot++ {
+		if it := d.Items[inv.Equip[slot]]; it != nil {
+			st = st.Add(it.Bonus())
+			weaponAtk += it.Saldiri
+			gearArmor += it.Zirh
+		}
+	}
+	r := derived{Stats: st}
+	r.MaxHP = max(1, cl.HP+(level-1)*cl.HPSeviyeBasi+st.Day*d.HPDayaniklilik)
+	r.MaxMP = max(0, cl.MP+(level-1)*cl.MPSeviyeBasi+st.Zeka*d.MPZeka)
+	r.Attack = max(1, weaponAtk+int32(math.Round(float64(st.Get(cl.AnaOzellik))*dv.AnaOzellikCarpani)))
+	r.Armor = max(0, gearArmor+int32(math.Round(float64(st.Day)*dv.DayaniklilikZirhCarpan)))
+	r.Crit = min(dv.KritikTaban+float64(st.Cev)*dv.KritikCeviklikBasina, dv.KritikEnFazla)
+	return r
+}
+
+// fighter, bir vuruşun iki tarafının hesaba giren değerleri.
+type fighter struct {
+	Level  int32
+	Attack int32
+	Armor  int32
+	Dex    int32
+	Crit   float64
+}
+
+// rollHit, bir vuruşun sonucunu hesaplar. mult: skill çarpanı (normal saldırıda 1).
+func rollHit(d *gamedata.Data, rng *rand.Rand, att, def fighter, mult, extraCrit float64) (int32, pb.CombatKind) {
+	dv := d.Genel.Dovus
+	hit := dv.IsabetTaban - float64(def.Level-att.Level)*dv.SeviyeFarkiBasina - float64(def.Dex)*dv.KacinmaCeviklikBasina
+	hit = min(max(hit, dv.IsabetEnAz), dv.IsabetEnFazla)
+	if rng.Float64() >= hit {
+		return 0, pb.CombatKind_MISS
+	}
+	atk := float64(att.Attack) * mult
+	roll := 1 + (rng.Float64()*2-1)*dv.RastgeleSapma
+	dmg := atk*roll - float64(def.Armor)*dv.ZirhEtkisi
+	dmg = max(dmg, atk*dv.EnAzHasarOrani)
+	kind := pb.CombatKind_HIT
+	if rng.Float64() < min(att.Crit+extraCrit, 1) {
+		dmg *= dv.KritikCarpani
+		kind = pb.CombatKind_CRIT
+	}
+	return max(1, int32(math.Round(dmg))), kind
+}
+
+// greyXP: kendinden çok düşük seviyeli canavarlar daha az XP verir.
+func greyXP(d *gamedata.Data, xp int64, playerLevel, monsterLevel int32) int64 {
+	k := d.Genel.XP
+	diff := playerLevel - monsterLevel
+	if diff < k.GriSeviyeFarki {
+		return xp
+	}
+	f := max(1-k.GriAzalma*float64(diff-k.GriSeviyeFarki+1), k.GriEnAz)
+	return max(1, int64(math.Round(float64(xp)*f)))
+}
+
+func dist2(ax, az, bx, bz float32) float32 {
+	dx, dz := ax-bx, az-bz
+	return dx*dx + dz*dz
+}
+
+func within(ax, az, bx, bz, r float32) bool { return dist2(ax, az, bx, bz) <= r*r }

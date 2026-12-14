@@ -3,9 +3,9 @@
 //
 // MODEL EKLEMEK (kod gerekmez) — ayrıntı: client-godot/README.md, "Karakter modelleri":
 //   res://Karakterler/savasci.glb   (veya .gltf / .fbx / .tscn)
-//   res://Karakterler/hirsiz.glb
+//   res://Karakterler/cevik.glb
 //   res://Karakterler/buyucu.glb
-//   res://Karakterler/rahip.glb
+//   res://Karakterler/saglikci.glb
 //   res://Karakterler/varsayilan.glb   ← sınıfa özel model yoksa bu kullanılır
 // Animasyonlar modelin içinde olabilir ya da ayrı dosyalarda (aynı iskeletle, örn. Mixamo):
 //   res://Karakterler/Animasyonlar/idle.fbx, walk.fbx, run.fbx
@@ -63,9 +63,9 @@ public partial class CharacterView : Node3D
         switch (c)
         {
             case CharacterClass.ClassWarrior: return "savasci";
-            case CharacterClass.ClassRogue: return "hirsiz";
+            case CharacterClass.ClassRogue: return "cevik";
             case CharacterClass.ClassMage: return "buyucu";
-            case CharacterClass.ClassPriest: return "rahip";
+            case CharacterClass.ClassPriest: return "saglikci";
             default: return "varsayilan";
         }
     }

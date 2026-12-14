@@ -67,6 +67,8 @@ type GameConfig struct {
 	ChatCooldown Duration `yaml:"chat_cooldown"`
 	// Pprof/metrik için yerel HTTP adresi; boşsa kapalı. Sadece 127.0.0.1 kullan.
 	DebugListen string `yaml:"debug_listen"`
+	// Oyun verisi klasörü (sınıflar, canavarlar, eşyalar...). Göreli ise çalışma klasörüne göre.
+	DataDir string `yaml:"data_dir"`
 }
 
 // Duration, YAML'da "30s", "5m" gibi yazılabilen süre.
@@ -117,6 +119,7 @@ func Default() Config {
 			MaxPacketsPerSecond: 50,
 			ChatCooldown:        Duration{700 * time.Millisecond},
 			DebugListen:         "127.0.0.1:7199",
+			DataDir:             "data",
 		},
 	}
 }

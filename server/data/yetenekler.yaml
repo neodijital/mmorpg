@@ -1,0 +1,151 @@
+# Skill'ler. Kurgu belgesi: "4. Skill'ler".
+# tur:   hasar | iyilestirme
+# alan:  tek (sadece hedef) | kendi_cevresi (kullananın çevresi) | hedef_cevresi (hedefin çevresi)
+# carpan: saldırı gücünün katı (1.8 = saldırının 1,8 katı). İyileştirmede iyileştirme miktarı = saldırı × carpan.
+# menzil: metre; 0 yazarsan sınıfın normal saldırı menzili kullanılır.
+# bekleme: saniye. ek_kritik: kritik şansına eklenir (0.3 = +%30).
+
+yetenekler:
+  # ---- Savaşçı ----
+  - kod: guclu_darbe
+    ad: Güçlü Darbe
+    sinif: savasci
+    seviye: 1
+    mp: 8
+    bekleme: 4
+    menzil: 0
+    tur: hasar
+    alan: tek
+    carpan: 1.8
+    aciklama: Tek hedefe sert bir vuruş.
+  - kod: yarma
+    ad: Yarma
+    sinif: savasci
+    seviye: 5
+    mp: 15
+    bekleme: 8
+    menzil: 0
+    tur: hasar
+    alan: kendi_cevresi
+    yaricap: 3
+    carpan: 1.2
+    aciklama: Çevrendeki 3 m içindeki bütün düşmanlara vurur.
+  - kod: kahraman_vurusu
+    ad: Kahraman Vuruşu
+    sinif: savasci
+    seviye: 10
+    mp: 25
+    bekleme: 15
+    menzil: 0
+    tur: hasar
+    alan: tek
+    carpan: 3.0
+    aciklama: Bütün gücünle tek bir darbe.
+
+  # ---- Çevik ----
+  - kod: hizli_bicak
+    ad: Hızlı Bıçak
+    sinif: cevik
+    seviye: 1
+    mp: 6
+    bekleme: 3
+    menzil: 0
+    tur: hasar
+    alan: tek
+    carpan: 1.5
+    aciklama: Çabuk bir bıçak darbesi.
+  - kod: zehirli_hancer
+    ad: Zehirli Hançer
+    sinif: cevik
+    seviye: 5
+    mp: 14
+    bekleme: 8
+    menzil: 0
+    tur: hasar
+    alan: tek
+    carpan: 2.2
+    aciklama: Zehirli bir hançerle derin yara açar.
+  - kod: golge_vurusu
+    ad: Gölge Vuruşu
+    sinif: cevik
+    seviye: 10
+    mp: 22
+    bekleme: 14
+    menzil: 0
+    tur: hasar
+    alan: tek
+    carpan: 2.8
+    ek_kritik: 0.30
+    aciklama: Gölgelerden gelen, kritik şansı yüksek vuruş.
+
+  # ---- Büyücü ----
+  - kod: ates_topu
+    ad: Ateş Topu
+    sinif: buyucu
+    seviye: 1
+    mp: 12
+    bekleme: 3
+    menzil: 14
+    tur: hasar
+    alan: tek
+    carpan: 1.8
+    aciklama: Hedefe bir ateş topu fırlatır.
+  - kod: buz_mizragi
+    ad: Buz Mızrağı
+    sinif: buyucu
+    seviye: 5
+    mp: 20
+    bekleme: 7
+    menzil: 14
+    tur: hasar
+    alan: tek
+    carpan: 2.4
+    aciklama: Keskin bir buz mızrağı.
+  - kod: alev_yagmuru
+    ad: Alev Yağmuru
+    sinif: buyucu
+    seviye: 10
+    mp: 35
+    bekleme: 12
+    menzil: 14
+    tur: hasar
+    alan: hedef_cevresi
+    yaricap: 5
+    carpan: 1.6
+    aciklama: Hedefin 5 m çevresine alev yağdırır.
+
+  # ---- Sağlıkçı ----
+  - kod: sifa
+    ad: Şifa
+    sinif: saglikci
+    seviye: 1
+    mp: 15
+    bekleme: 4
+    menzil: 12
+    tur: iyilestirme
+    alan: tek
+    carpan: 2.0
+    aciklama: Kendini veya dost bir oyuncuyu iyileştirir.
+  - kod: kutsal_isik
+    ad: Kutsal Işık
+    sinif: saglikci
+    seviye: 1
+    mp: 10
+    bekleme: 3
+    menzil: 12
+    tur: hasar
+    alan: tek
+    carpan: 1.6
+    aciklama: Düşmanı yakan kutsal bir ışık.
+  - kod: toplu_sifa
+    ad: Toplu Şifa
+    sinif: saglikci
+    seviye: 10
+    mp: 40
+    bekleme: 15
+    menzil: 0
+    tur: iyilestirme
+    alan: kendi_cevresi
+    yaricap: 8
+    carpan: 1.3
+    aciklama: Çevrendeki 8 m içindeki bütün dostları iyileştirir.

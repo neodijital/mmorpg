@@ -46,6 +46,17 @@ Godot 4.8'in C# sürümü .NET 10 ister.
      Yakın sohbet, konuşanın başının üstünde balon olarak da görünür.
    - **İsim etiketleri:** sen yeşil, kendi ulusun beyaz, düşman ulus kırmızı.
    - **Menü** (sağ üst): Karakter Seç / Çıkış Yap. Esc (telefonda Geri tuşu) da menüyü açar.
+   - **Dövüş:** bir canavara dokun → seçilir, karakter yürüyüp otomatik vurur. Sağ alttaki **Saldır** hedef yoksa
+     en yakın canavarı seçer. Yanındaki 3 yuvarlak buton sınıfının skill'leri (seviyesi yetmeyen kilitli, "Sv 5" yazar),
+     küçük kırmızı/mavi butonlar can ve mana iksiri. Üst ortada seçili hedefin canı görünür.
+     Bilgisayarda: **Boşluk** saldır, **1-2-3** skill, **Q/E** iksir, **Tab** hedefi bırak.
+   - **Sandık:** canavarı kesince yere senin sandığın düşer (2 dakika durur). Dokun → içindekileri gör → **Al / Hepsini Al**.
+   - **Çanta** (sağ üst, kısayol **I**): eşyaya dokun → Kullan / Tak; takılı eşyaya dokun → Çıkar.
+     Tüccarın yanındayken **Tüccara Sat**, pazarcının yanındayken **Pazara Koy** de çıkar.
+   - **Karakter** (kısayol **C**): HP/MP, saldırı, zırh ve statlar. Seviye atlayınca gelen puanları **+** ile dağıt.
+   - **Tüccar Haydar / Pazarcı Nazlı:** şehir merkezindeki NPC'lere dokun, yanlarına yürüyüp pencereyi açarsın.
+     Pazarda: **Ara** (başkalarının ilanları, satın al), **İlanlarım** (iptal), **Sat** (eşya seç, adet ve toplam fiyat yaz).
+   - **Ölünce:** ekranda **Şehirde Diril** butonu çıkar.
 5. VPS'te `bot.exe` çalışırken çevrende isim etiketli karakterler dolaşır ve "merhaba!" der.
 
 Bağlantı koparsa ekranda "yeniden bağlanılıyor" çıkar; 30 saniye içinde kendiliğinden kaldığın yerden devam eder.
@@ -92,9 +103,9 @@ dosyaları doğru isimle doğru klasöre koymak yeterli. Godot `.glb`, `.gltf` v
 | Dosya (Godot'da `res://` = `client-godot` klasörü) | Ne için |
 |---|---|
 | `Karakterler/savasci.glb` | Savaşçı |
-| `Karakterler/hirsiz.glb` | Hırsız |
+| `Karakterler/cevik.glb` | Çevik |
 | `Karakterler/buyucu.glb` | Büyücü |
-| `Karakterler/rahip.glb` | Rahip |
+| `Karakterler/saglikci.glb` | Sağlıkçı |
 | `Karakterler/varsayilan.glb` | Sınıfa özel model yoksa bu |
 | `Karakterler/Animasyonlar/idle.fbx`, `walk.fbx`, `run.fbx` | (İsteğe bağlı) Modelde animasyon yoksa ayrı animasyonlar |
 
@@ -125,7 +136,10 @@ dosyaları doğru isimle doğru klasöre koymak yeterli. Godot `.glb`, `.gltf` v
 Lisans kontrolü: CC0 = istediğin gibi kullan. CC-BY = oyunun "Emeği geçenler" kısmına yazarın adını yaz.
 
 **Harita:** Hazır bir harita sahnesi (`.tscn` veya `.glb`'den yapılmış sahne) `Harita/harita.tscn` adıyla kaydedilirse,
-şu anki damalı zemin ve yer tutucu ağaçların yerine o yüklenir. Sunucu haritası 0–1024 m (X ve Z), doğma noktası yaklaşık (500, 500).
+şu anki damalı zemin ve yer tutucu ağaçların yerine o yüklenir.
+
+**Canavarlar:** `Canavarlar/<kod>.glb` (kod `server/data/canavarlar.yaml`'daki ad, ör. `yaban_domuzu.glb`, `tepegoz.glb`)
+konursa o model kullanılır; yoksa basit kutulardan yapılmış geçici bir görünüm çıkar. Sunucu haritası 0–1024 m (X ve Z), doğma noktası yaklaşık (500, 500).
 
 ---
 
@@ -134,16 +148,17 @@ Lisans kontrolü: CC0 = istediğin gibi kullan. CC-BY = oyunun "Emeği geçenler
 | Klasör | İçerik |
 |---|---|
 | `Scripts/Net` | Ağ bağlantısı, giriş akışı, otomatik yeniden bağlanma (motordan bağımsız C#, Unity'den aynen taşındı) |
-| `Scripts/Game` | Dünya, kendi karakterin, diğer oyuncular, kamera, karakter görünümü, isim etiketleri |
-| `Scripts/UI` | Tüm ekranlar: giriş, kayıt, karakter seç/oluştur, oyun içi (joystick, sohbet, menü) |
+| `Scripts/Game` | Dünya, kendi karakterin, diğer oyuncular/canavarlar/NPC/sandıklar, dövüş (`PlayerCombat.cs`), oyun verisi (`GameDB.cs`), kamera |
+| `Scripts/UI` | Tüm ekranlar: giriş, kayıt, karakter seç/oluştur, oyun içi (joystick, sohbet, menü, saldırı/skill butonları); pencereler `GamePanels.cs` |
 | `Scripts/Main.cs` | Başlangıç: her şeyi kurar |
 | `Scripts/Settings.cs` | Varsayılan sunucu adresi, port, istemci sürümü |
 
 Görünen isimler (oyun adı, sınıf/ulus adları, hata mesajları): `Scripts/UI/GameTexts.cs`.
+Eşya, skill, canavar isimleri ve bütün sayılar istemcide yazılmaz: sunucu girişte `server/data/*.yaml`'dan gönderir.
 Renkler ve yazı boyutları: `Scripts/UI/UiKit.cs` başındaki `UiTheme`.
 
 ### Otomatik test (geliştirici için)
-Sunucular açıkken oyunu kendi kendine oynatıp ekran görüntüsü alır (kayıt → karakter → oyuna giriş → sohbet → joystick → kamera):
+Sunucular açıkken oyunu kendi kendine oynatıp ekran görüntüsü alır (kayıt → karakter → oyuna giriş → sohbet → joystick → kamera → çanta → tüccar → pazar → canavar kesme → sandık):
 ```powershell
 C:\Godot\Godot_v4.8-stable_mono_win64_console.exe --path C:\oyun\client-godot -- --oto-test --cikti=C:\oyun\ekranlar --sunucu=127.0.0.1
 ```
