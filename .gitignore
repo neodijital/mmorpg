@@ -22,3 +22,7 @@ client-unity/Assets/Packages/
 .vs/
 .idea/
 .DS_Store
+
+# Windows servisleri (WinSW, loglar) ve kurulu araçlar
+services/
+tools/
