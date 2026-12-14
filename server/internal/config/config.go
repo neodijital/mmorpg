@@ -41,6 +41,8 @@ type LoginConfig struct {
 	MaxFailedLoginsPerMinute int `yaml:"max_failed_logins_per_minute"`
 	// Bir IP'den saatte açılabilecek hesap sayısı (0 = sınırsız; bot testlerinde 0 yap).
 	MaxRegistrationsPerHour int `yaml:"max_registrations_per_hour"`
+	// Telefonların indireceği APK'ların klasörü (login portundan HTTP ile sunulur: /surum, /indir).
+	UpdateDir string `yaml:"update_dir"`
 	// Yeni karakterin doğduğu yer.
 	StartMapID int32   `yaml:"start_map_id"`
 	StartX     float32 `yaml:"start_x"`
@@ -92,6 +94,7 @@ func Default() Config {
 		Redis: RedisConfig{Addr: "127.0.0.1:6379"},
 		Login: LoginConfig{
 			Listen:                   "0.0.0.0:7000",
+			UpdateDir:                "guncelleme",
 			MaxCharacters:            3,
 			GamePublicHost:           "127.0.0.1",
 			GamePublicPort:           7100,

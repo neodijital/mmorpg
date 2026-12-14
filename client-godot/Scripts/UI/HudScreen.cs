@@ -74,8 +74,9 @@ public partial class HudScreen : UiScreen
         Inventory = AddWindow(new InventoryWindow { Name = "Canta" });
         Stats = AddWindow(new StatsWindow { Name = "Karakter" });
         Shop = AddWindow(new ShopWindow { Name = "Tuccar" });
-        Chest = AddWindow(new ChestWindow { Name = "Sandik" });
         Market = AddWindow(new MarketWindow { Name = "Pazar" });
+        Chest = new ChestWindow { Name = "Sandik" };
+        AddChild(Chest);
         Popup = new ItemPopup { Name = "EsyaDetay" };
         AddChild(Popup);
         UiKit.CenterAt(Popup, 0.5f, 0.5f);
@@ -88,6 +89,7 @@ public partial class HudScreen : UiScreen
 
         _touch.Blockers.AddRange(new Control[] { _info.GetParent<Control>(), Chat, menuBtn, _statsBtn, invBtn, _menu, _death, Popup });
         foreach (var w in _windows) _touch.Blockers.Add(w);
+        _touch.Blockers.Add(Chest);
 
         Client.OnPlayerState += _ => RefreshPanels();
         Client.OnInventory += _ => RefreshPanels();
@@ -233,6 +235,7 @@ public partial class HudScreen : UiScreen
     {
         foreach (var w in _windows) if (w != except) w.Close();
         Popup.Visible = false;
+        if (except == null) Chest.Close();
     }
 
     public void OpenShop()
