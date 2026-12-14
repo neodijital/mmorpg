@@ -151,6 +151,25 @@ Restart-Service mmo-game          # yeniden başlat
 ```
 PostgreSQL servisinin adı farklıysa: `.\scripts\install-services.ps1 -PostgresService "servis-adi"`.
 
+### 2.10 Otomatik güncelleme
+
+GitHub'da `main` dalına yeni kod birleşince VPS'in birkaç dakika içinde kendini güncellemesi için (bir kez):
+```powershell
+cd C:\oyun\server
+.\scripts\install-auto-update.ps1
+```
+Her 3 dakikada bir (ve VPS açılışında) SYSTEM hesabıyla çalışan bir zamanlanmış görev kurulur. Yeni commit varsa:
+1. Kodu ayrı bir klasörde (`C:\oyun-build`) derler ve testleri çalıştırır. **Başarısızsa çalışan sunucuya dokunmaz.**
+2. Başarılıysa servisleri durdurur (oyuncular kaydedilir), `C:\oyun`'u yeni sürüme ilerletir, yeni `.exe`'leri koyar
+   (eskileri `bin\prev`'e yedekler) ve servisleri başlatır.
+3. Servisler 30 sn içinde ayağa kalkmazsa eski `.exe`'lere geri döner.
+
+Başarısız bir commit tekrar tekrar denenmez; `main`'e yeni commit gelince yeniden denenir.
+Log: `C:\oyun\services\logs\auto-update.log` (canlı izleme: `Get-Content C:\oyun\services\logs\auto-update.log -Wait -Tail 30`).
+Elle hemen güncellemek için: `.\scripts\update.ps1`. Kaldırmak için: `.\scripts\uninstall-auto-update.ps1`.
+`C:\oyun` içinde git'in takip ettiği dosyaları elle değiştirme: güncelleme o zaman durur ve logda yazar
+(`config.yaml` takip edilmez, onu değiştirebilirsin).
+
 ---
 
 ## 3. İstemci (Godot)
