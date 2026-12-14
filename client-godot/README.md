@@ -123,6 +123,33 @@ dosyaları doğru isimle doğru klasöre koymak yeterli. Godot `.glb`, `.gltf` v
    Download → **Without Skin** → `idle.fbx`, `walk.fbx`, `run.fbx` adlarıyla `Karakterler/Animasyonlar/` klasörüne koy.
    (Ayrı animasyonlar aynı iskeleti kullanan tüm modellere uyar.)
 
+### NPC modelleri (Tüccar, Pazarcı, Demirci)
+
+Model yokken her NPC mesleğine göre renkli bir yer tutucu olarak görünür (tüccar sarıklı, pazarcı şapkalı ve sepetli,
+demirci önlüklü ve çekiçli). İsim plakasında adın altında unvanı yazar (‹Dükkân›, ‹Pazar›, ‹Eşya Yükseltme›).
+Oyuncu 7 metre yaklaşınca NPC ona döner.
+
+| Dosya | Ne için |
+|---|---|
+| `NPC/tuccar.fbx` | Tüccar: model + durma animasyonu **tek dosyada** |
+| `NPC/pazarci.fbx` | Pazarcı |
+| `NPC/demirci.fbx` | Demirci |
+| `NPC/varsayilan.fbx` | Özel modeli olmayan NPC'ler (ileride eklenecekler) |
+| `NPC/tuccar_selam.fbx` (pazarci_selam, demirci_selam) | (İsteğe bağlı) Oyuncu yaklaşınca bir kez oynar |
+
+Ad, sunucudaki NPC kodudur (`server/data/genel.yaml` → `sehir`). `.fbx` yerine `.glb` / `.gltf` / `.tscn` de olur.
+Model çok büyük/küçük gelirse (santimetre/metre farkı) kod onu kendiliğinden ~1,8 m boya getirir.
+
+**Mixamo'dan NPC indirme** (her NPC için):
+1. **Characters** sekmesinde karakteri seç.
+2. **Animations** sekmesinde durma animasyonunu ara ve seç (ör. "Idle", "Standing Idle", "Breathing Idle").
+3. **Download** → Format: **FBX Binary (.fbx)**, Skin: **With Skin**, Frames per Second: **30**, Keyframe Reduction: **none**.
+4. Dosyayı `NPC/tuccar.fbx` (veya pazarci / demirci) adıyla kaydet.
+5. (İsteğe bağlı) Aynı karakter seçiliyken bir selam animasyonu ("Waving", "Talking") → Download → **Without Skin** →
+   `NPC/tuccar_selam.fbx`.
+
+Godot açılınca dosyaları kendisi içe aktarır; kod değişikliği gerekmez.
+
 **Unity Asset Store paketleri Godot'da doğrudan kullanılamaz** (Unity'ye özel `.unitypackage` / prefab / shader).
 İçindeki FBX'ler bazen işe yarar ama malzemeleri yeniden ayarlamak gerekir. Bunun yerine Godot'ya doğrudan uyan,
 **ücretsiz ve ticari kullanıma açık (CC0)** low-poly kaynaklar:

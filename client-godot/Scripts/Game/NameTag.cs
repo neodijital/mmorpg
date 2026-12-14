@@ -6,6 +6,7 @@ public partial class NameTag : Node3D
 {
     Label3D _name;
     Label3D _bubble;
+    Label3D _title;
     double _bubbleUntil;
 
     public override void _Ready()
@@ -22,6 +23,22 @@ public partial class NameTag : Node3D
             VisibilityRangeEnd = 45f,
         };
         AddChild(_name);
+
+        // NPC unvanı ("‹Dükkân›"): adın hemen altında, küçük ve soluk.
+        _title = new Label3D
+        {
+            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+            FontSize = 34,
+            OutlineSize = 10,
+            FixedSize = true,
+            PixelSize = 0.0007f,
+            Modulate = new Color(0.95f, 0.9f, 0.75f, 0.9f),
+            OutlineModulate = new Color(0, 0, 0, 0.85f),
+            VerticalAlignment = VerticalAlignment.Top,
+            VisibilityRangeEnd = 45f,
+            Visible = false,
+        };
+        AddChild(_title);
 
         _bubble = new Label3D
         {
@@ -46,6 +63,16 @@ public partial class NameTag : Node3D
     {
         _name.Text = displayName ?? "";
         _name.Modulate = color;
+    }
+
+    /// Adın altındaki küçük unvan (NPC'ler için). Boşsa gizlenir; ad o zaman biraz yukarı kalkar.
+    public void SetTitle(string title)
+    {
+        bool on = !string.IsNullOrEmpty(title);
+        _title.Text = on ? "‹" + title + "›" : "";
+        _title.Visible = on;
+        // Ad satırı bağlantı noktasının üstünde, unvan altında durur.
+        _name.VerticalAlignment = on ? VerticalAlignment.Bottom : VerticalAlignment.Center;
     }
 
     public void SetHeight(float h) => Position = new Vector3(0, h, 0);
