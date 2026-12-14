@@ -144,8 +144,12 @@ func (w *World) updateBosses(now time.Time) {
 				w.respawnMonster(m, now)
 				bs.alive = true
 				bs.expireAt = now.Add(time.Duration(bs.cfg.KalmaSuresiDk * float64(time.Minute)))
-				w.announce(fmt.Sprintf("%s %s belirdi! (%d. seviye)", m.def.Ad,
-					direction(m.X-w.data.Genel.Sehir.X, m.Z-w.data.Genel.Sehir.Z), m.Level))
+				if h := w.data.MapAt(m.X, m.Z); h != nil && h != w.data.Maps[0] {
+					w.announce(fmt.Sprintf("%s belirdi! Yer: %s (%d. seviye)", m.def.Ad, h.Ad, m.Level))
+				} else {
+					w.announce(fmt.Sprintf("%s %s belirdi! (%d. seviye)", m.def.Ad,
+						direction(m.X-w.data.Genel.Sehir.X, m.Z-w.data.Genel.Sehir.Z), m.Level))
+				}
 				w.log.Info("boss çıktı", "boss", m.def.Ad, "sonraki", fmtTimes(bs.times))
 			}
 		}

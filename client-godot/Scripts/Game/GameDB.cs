@@ -36,6 +36,19 @@ public static class GameDB
 
     public static bool Ready => Data != null;
 
+    // ---- Haritalar (bölgeler): dünyada X ekseninde yan yana dizilir ----
+
+    public static IEnumerable<MapDef> Maps => (IEnumerable<MapDef>)Data?.Maps ?? System.Array.Empty<MapDef>();
+
+    /// Dünya koordinatının bulunduğu harita (haritalar arasındaki boşlukta null).
+    public static MapDef MapAt(float x, float z)
+    {
+        if (Data == null) return null;
+        foreach (var m in Data.Maps)
+            if (x >= m.Min.X && x <= m.Max.X && z >= m.Min.Z && z <= m.Max.Z) return m;
+        return null;
+    }
+
     public static ItemDef Item(string id) => Data != null && id != null && Items.TryGetValue(id, out var i) ? i : null;
     public static SkillDef Skill(string id) => Data != null && id != null && Skills.TryGetValue(id, out var s) ? s : null;
     public static MonsterDef Monster(string id) => Data != null && id != null && Monsters.TryGetValue(id, out var m) ? m : null;

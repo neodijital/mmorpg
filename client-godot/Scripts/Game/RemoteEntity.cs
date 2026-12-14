@@ -32,6 +32,7 @@ public partial class RemoteEntity : Node3D
 
     MonsterView _monster;
     ChestView _chest;
+    GateView _gate;
     HpBar _hp;
     SelectionRing _ring;
 
@@ -77,6 +78,11 @@ public partial class RemoteEntity : Node3D
                 _hp ??= Add(new HpBar { Name = "Can" });
                 break;
             }
+            case EntityKind.Npc when info.TypeId == GateView.TypeId:
+                _gate ??= Add(new GateView { Name = "Gecit" });
+                TopHeight = _gate.Height + 0.4f;
+                Tag.Set(info.Name, new Color(0.55f, 0.8f, 1f));
+                break;
             case EntityKind.Npc:
                 View ??= Add(new CharacterView { Name = "View" });
                 View.Setup(CharacterClass.ClassNone);

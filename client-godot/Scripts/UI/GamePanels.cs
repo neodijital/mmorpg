@@ -477,10 +477,13 @@ public partial class ShopWindow : GameWindow
         ClearChildren(_list);
         if (!_sellMode)
         {
+            var myClass = Client.World?.Character?.Class ?? CharacterClass.ClassNone;
             foreach (var id in GameDB.ShopItems)
             {
                 var it = GameDB.Item(id);
                 if (it == null) continue;
+                // Başka sınıfın silah ve zırhı listeyi kalabalıklaştırmasın.
+                if (myClass != CharacterClass.ClassNone && it.Classes.Count > 0 && !it.Classes.Contains(myClass)) continue;
                 var row = Row(_list, id, 1, $"{it.Price} Gold · {GameDB.TypeName(it.Type)} · Sv {it.Level}");
                 var iid = id;
                 SmallButton(row, "Al", () => Client.ShopBuy(iid, 1));

@@ -1,28 +1,89 @@
-# Canavarların doğduğu yerler. Harita 0-1024 × 0-1024 metre, şehir (500, 500).
-# Her satır: hangi canavar, bölgenin merkezi (x, z), yarıçapı (metre) ve aynı anda kaç tane olduğu.
+# Canavarların doğduğu yerler. Haritalar haritalar.yaml'da; her harita 0-1024 × 0-1024 metre.
+# Şehir Çayırlar haritasında (500, 500).
+# Her satır: hangi harita (yazılmazsa Çayırlar), hangi canavar, bölgenin merkezi (x, z; haritanın kendi
+# koordinatı), yarıçapı (metre) ve aynı anda kaç tane olduğu.
 # Canavar kendi bölgesinden "kovalama_mesafesi" kadar uzaklaşırsa vazgeçer ve geri döner.
 
 kovalama_mesafesi: 25
 
 bolgeler:
-  # Şehrin hemen çevresi: Yaban Domuzu (1-3)
+  # Bosslar burada değil, bosslar.yaml'da (günde belli sayıda çıkarlar).
+
+# >>> icerik_uret (otomatik üretildi, scripts/icerik_uret.py)
+  # İçerik planı Aşama 1. harita yazılmayanlar şehrin haritasında (Çayırlar).
   - { canavar: yaban_domuzu, x: 565, z: 500, yaricap: 18, adet: 8 }
   - { canavar: yaban_domuzu, x: 435, z: 500, yaricap: 18, adet: 8 }
   - { canavar: yaban_domuzu, x: 500, z: 565, yaricap: 18, adet: 8 }
   - { canavar: yaban_domuzu, x: 500, z: 435, yaricap: 18, adet: 8 }
-  # Gri Kurt (4-6)
+  - { canavar: cayir_tavsani, x: 565, z: 435, yaricap: 18, adet: 8 }
+  - { canavar: cayir_tavsani, x: 435, z: 565, yaricap: 18, adet: 8 }
+  - { canavar: sinsi_tilki, x: 630, z: 500, yaricap: 22, adet: 10 }
+  - { canavar: sinsi_tilki, x: 370, z: 500, yaricap: 22, adet: 10 }
   - { canavar: boz_kurt, x: 600, z: 600, yaricap: 25, adet: 10 }
   - { canavar: boz_kurt, x: 400, z: 400, yaricap: 25, adet: 10 }
-  # Dev Örümcek (7-9)
+  - { canavar: haydut_ciragi, x: 500, z: 650, yaricap: 25, adet: 10 }
+  - { canavar: haydut_ciragi, x: 500, z: 350, yaricap: 25, adet: 10 }
   - { canavar: dev_orumcek, x: 650, z: 420, yaricap: 25, adet: 10 }
   - { canavar: dev_orumcek, x: 350, z: 580, yaricap: 25, adet: 10 }
-  # Hortlak (10-13)
-  - { canavar: gulyabani, x: 700, z: 700, yaricap: 30, adet: 12 }
-  - { canavar: gulyabani, x: 300, z: 300, yaricap: 30, adet: 12 }
-  # Taş Dev (14-17)
-  - { canavar: tas_dev, x: 780, z: 500, yaricap: 30, adet: 10 }
-  - { canavar: tas_dev, x: 220, z: 500, yaricap: 30, adet: 10 }
-  # İblis (18-20)
-  - { canavar: karabasan, x: 500, z: 820, yaricap: 35, adet: 12 }
-  - { canavar: karabasan, x: 500, z: 180, yaricap: 35, adet: 12 }
-  # Bosslar burada değil, bosslar.yaml'da (günde belli sayıda çıkarlar).
+  - { canavar: boz_ayi, x: 730, z: 620, yaricap: 25, adet: 8 }
+  - { canavar: boz_ayi, x: 270, z: 380, yaricap: 25, adet: 8 }
+  - { canavar: suru_lideri_kurt, x: 780, z: 780, yaricap: 40, adet: 2 }
+  - { canavar: haydut_reisi, x: 240, z: 240, yaricap: 4, adet: 1 }
+  # orman
+  - { harita: orman, canavar: orman_goblini, x: 300, z: 160, yaricap: 28, adet: 10 }
+  - { harita: orman, canavar: orman_goblini, x: 724, z: 160, yaricap: 28, adet: 10 }
+  - { harita: orman, canavar: gulyabani, x: 300, z: 271, yaricap: 28, adet: 10 }
+  - { harita: orman, canavar: gulyabani, x: 724, z: 271, yaricap: 28, adet: 10 }
+  - { harita: orman, canavar: zehirli_sarmasik, x: 300, z: 383, yaricap: 28, adet: 10 }
+  - { harita: orman, canavar: zehirli_sarmasik, x: 724, z: 383, yaricap: 28, adet: 10 }
+  - { harita: orman, canavar: goblin_okcusu, x: 300, z: 494, yaricap: 28, adet: 10 }
+  - { harita: orman, canavar: goblin_okcusu, x: 724, z: 494, yaricap: 28, adet: 10 }
+  - { harita: orman, canavar: kara_ayi, x: 300, z: 606, yaricap: 28, adet: 10 }
+  - { harita: orman, canavar: kara_ayi, x: 724, z: 606, yaricap: 28, adet: 10 }
+  - { harita: orman, canavar: agac_ruhu, x: 300, z: 717, yaricap: 28, adet: 10 }
+  - { harita: orman, canavar: agac_ruhu, x: 724, z: 717, yaricap: 28, adet: 10 }
+  - { harita: orman, canavar: dev_esekarisi, x: 300, z: 829, yaricap: 28, adet: 10 }
+  - { harita: orman, canavar: dev_esekarisi, x: 724, z: 829, yaricap: 28, adet: 10 }
+  - { harita: orman, canavar: goblin_samani, x: 300, z: 940, yaricap: 28, adet: 10 }
+  - { harita: orman, canavar: goblin_samani, x: 724, z: 940, yaricap: 28, adet: 10 }
+  - { harita: orman, canavar: yasli_agac_ruhu, x: 512, z: 640, yaricap: 60, adet: 2 }
+  - { harita: orman, canavar: goblin_krali, x: 512, z: 900, yaricap: 4, adet: 1 }
+  # bataklik
+  - { harita: bataklik, canavar: bataklik_kurbagasi, x: 300, z: 160, yaricap: 28, adet: 10 }
+  - { harita: bataklik, canavar: bataklik_kurbagasi, x: 724, z: 160, yaricap: 28, adet: 10 }
+  - { harita: bataklik, canavar: suluk_yigini, x: 300, z: 271, yaricap: 28, adet: 10 }
+  - { harita: bataklik, canavar: suluk_yigini, x: 724, z: 271, yaricap: 28, adet: 10 }
+  - { harita: bataklik, canavar: kertenkele_adam, x: 300, z: 383, yaricap: 28, adet: 10 }
+  - { harita: bataklik, canavar: kertenkele_adam, x: 724, z: 383, yaricap: 28, adet: 10 }
+  - { harita: bataklik, canavar: curuk_zombi, x: 300, z: 494, yaricap: 28, adet: 10 }
+  - { harita: bataklik, canavar: curuk_zombi, x: 724, z: 494, yaricap: 28, adet: 10 }
+  - { harita: bataklik, canavar: kertenkele_savascisi, x: 300, z: 606, yaricap: 28, adet: 10 }
+  - { harita: bataklik, canavar: kertenkele_savascisi, x: 724, z: 606, yaricap: 28, adet: 10 }
+  - { harita: bataklik, canavar: bataklik_cadisi, x: 300, z: 717, yaricap: 28, adet: 10 }
+  - { harita: bataklik, canavar: bataklik_cadisi, x: 724, z: 717, yaricap: 28, adet: 10 }
+  - { harita: bataklik, canavar: su_yilani, x: 300, z: 829, yaricap: 28, adet: 10 }
+  - { harita: bataklik, canavar: su_yilani, x: 724, z: 829, yaricap: 28, adet: 10 }
+  - { harita: bataklik, canavar: bataklik_trolu, x: 300, z: 940, yaricap: 28, adet: 10 }
+  - { harita: bataklik, canavar: bataklik_trolu, x: 724, z: 940, yaricap: 28, adet: 10 }
+  - { harita: bataklik, canavar: trol_sefi, x: 512, z: 640, yaricap: 60, adet: 2 }
+  - { harita: bataklik, canavar: sis_cadisi, x: 512, z: 900, yaricap: 4, adet: 1 }
+  # kanyon
+  - { harita: kanyon, canavar: kanyon_akbabasi, x: 300, z: 160, yaricap: 28, adet: 10 }
+  - { harita: kanyon, canavar: kanyon_akbabasi, x: 724, z: 160, yaricap: 28, adet: 10 }
+  - { harita: kanyon, canavar: tas_dev, x: 300, z: 271, yaricap: 28, adet: 10 }
+  - { harita: kanyon, canavar: tas_dev, x: 724, z: 271, yaricap: 28, adet: 10 }
+  - { harita: kanyon, canavar: kum_akrebi, x: 300, z: 383, yaricap: 28, adet: 10 }
+  - { harita: kanyon, canavar: kum_akrebi, x: 724, z: 383, yaricap: 28, adet: 10 }
+  - { harita: kanyon, canavar: ork_savascisi, x: 300, z: 494, yaricap: 28, adet: 10 }
+  - { harita: kanyon, canavar: ork_savascisi, x: 724, z: 494, yaricap: 28, adet: 10 }
+  - { harita: kanyon, canavar: ork_okcusu, x: 300, z: 606, yaricap: 28, adet: 10 }
+  - { harita: kanyon, canavar: ork_okcusu, x: 724, z: 606, yaricap: 28, adet: 10 }
+  - { harita: kanyon, canavar: kum_solucani, x: 300, z: 717, yaricap: 28, adet: 10 }
+  - { harita: kanyon, canavar: kum_solucani, x: 724, z: 717, yaricap: 28, adet: 10 }
+  - { harita: kanyon, canavar: ork_buyucusu, x: 300, z: 829, yaricap: 28, adet: 10 }
+  - { harita: kanyon, canavar: ork_buyucusu, x: 724, z: 829, yaricap: 28, adet: 10 }
+  - { harita: kanyon, canavar: harpi, x: 300, z: 940, yaricap: 28, adet: 10 }
+  - { harita: kanyon, canavar: harpi, x: 724, z: 940, yaricap: 28, adet: 10 }
+  - { harita: kanyon, canavar: dev_akrep, x: 512, z: 640, yaricap: 60, adet: 2 }
+  - { harita: kanyon, canavar: ork_savas_beyi, x: 512, z: 900, yaricap: 4, adet: 1 }
+# <<< icerik_uret

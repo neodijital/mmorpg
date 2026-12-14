@@ -1,0 +1,74 @@
+# Haritalar (bölgeler). Kurgu belgesi: "13. İçerik planı".
+# Her harita boyut × boyut metredir; x ve z koordinatları haritanın KENDİ koordinatıdır (0..boyut).
+# Sunucu haritaları tek bir dünyada yan yana dizer (id'si N olan harita X ekseninde (N-1) × aralik
+# metreden başlar), bu yüzden id ve aralik değiştirilirse oyuncuların kayıtlı konumları kayar:
+# var olan bir haritanın id'sini DEĞİŞTİRME. Yeni harita eklerken yeni bir id ver.
+# İlk harita (id: 1) şehrin haritasıdır; şehir ve NPC'ler genel.yaml'da.
+#
+# seviye: bölgenin seviye bandı (geçit taşında ve duyurularda görünür).
+# giris: bu haritaya bir geçitle gelen oyuncunun çıktığı nokta.
+# gecitler: üstüne yürüyünce oyuncuyu hedef haritanın girişine ışınlayan taşlar.
+#           Taşı girişin üstüne koyma (gelen oyuncu hemen geri gider); en az 10 m uzak olsun.
+# zemin, agac, kaya, sis: geçici görünüm renkleri (gerçek harita modelleri gelene kadar).
+#           agac boş ise haritada ağaç olmaz, sadece kaya olur.
+# sik: ağaç ve kaya sıklığı (1 = normal, 2 = iki kat).
+
+boyut: 1024
+aralik: 1536
+
+haritalar:
+  - kod: cayirlar
+    id: 1
+    ad: Çayırlar
+    seviye: "1-9"
+    giris: [500, 510]
+    zemin: "#456b36"
+    agac: "#337333"
+    kaya: "#808085"
+    sis: "#8ca1b8"
+    gecitler:
+      # Şehirde, pazarın kuzeyinde yan yana duran geçit taşları
+      - { hedef: orman,    x: 488, z: 526 }
+      - { hedef: bataklik, x: 500, z: 526 }
+      - { hedef: kanyon,   x: 512, z: 526 }
+
+  - kod: orman
+    id: 2
+    ad: Fısıldayan Orman
+    seviye: "9-17"
+    giris: [512, 70]
+    zemin: "#2f4a26"
+    agac: "#1f4a24"
+    kaya: "#5a5f5a"
+    sis: "#6a7f70"
+    sik: 2.2
+    gecitler:
+      - { hedef: cayirlar, x: 512, z: 45 }
+      - { hedef: bataklik, x: 512, z: 990 }
+
+  - kod: bataklik
+    id: 3
+    ad: Sisli Bataklık
+    seviye: "17-25"
+    giris: [512, 70]
+    zemin: "#3a4a30"
+    agac: "#4a5a2a"
+    kaya: "#4a4a40"
+    sis: "#7a8a78"
+    sik: 0.8
+    gecitler:
+      - { hedef: cayirlar, x: 512, z: 45 }
+      - { hedef: kanyon,   x: 512, z: 990 }
+
+  - kod: kanyon
+    id: 4
+    ad: Kızıl Kanyon
+    seviye: "25-33"
+    giris: [512, 70]
+    zemin: "#8a4a2a"
+    agac: ""
+    kaya: "#a0583a"
+    sis: "#c0906a"
+    sik: 1.4
+    gecitler:
+      - { hedef: cayirlar, x: 512, z: 45 }

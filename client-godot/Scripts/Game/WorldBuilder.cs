@@ -1,6 +1,9 @@
 // Geçici dünya: gökyüzü, güneş, sis, 1024x1024 m zemin ve yer tutucu ağaç/kayalar.
 // Gerçek harita (glTF/tscn sahnesi) gelince res://Harita/harita.tscn olarak kaydet; bu sınıf onu yükler.
-// Sunucu haritası 0..1024 (X ve Z); doğma noktası yaklaşık (500, 500).
+// Şehrin haritası (Çayırlar) 0..1024 (X ve Z); doğma noktası yaklaşık (500, 500).
+// Diğer haritalar (bölgeler) sunucudan GameData ile gelir; dünyada X ekseninde yan yana dizilir
+// ve her biri kendi renkleriyle (server/data/haritalar.yaml) çizilir. Karakterin bulunduğu haritanın
+// sis rengi yavaşça uygulanır.
 
 using Godot;
 
@@ -10,6 +13,11 @@ public partial class WorldBuilder : Node3D
     [Export] public string MapScenePath = "res://Harita/harita.tscn";
 
     public const float MapSize = 1024f;
+
+    WorldEnvironment _env;
+    Color _fogTarget;
+    double _mapCheck;
+    readonly System.Collections.Generic.HashSet<int> _built = new System.Collections.Generic.HashSet<int> { 1 };
 
     public override void _Ready()
     {
@@ -46,7 +54,9 @@ public partial class WorldBuilder : Node3D
             FogDensity = 0.0025f,
             FogSkyAffect = 0.3f,
         };
-        AddChild(new WorldEnvironment { Environment = env });
+        _env = new WorldEnvironment { Environment = env };
+        _fogTarget = env.FogLightColor;
+        AddChild(_env);
 
         var sun = new DirectionalLight3D
         {
@@ -57,6 +67,92 @@ public partial class WorldBuilder : Node3D
         };
         AddChild(sun);
         sun.RotationDegrees = new Vector3(-50, -30, 0);
+    }
+
+    public override void _Process(double delta)
+    {
+        _mapCheck -= delta;
+        if (_mapCheck <= 0)
+        {
+            _mapCheck = 0.5;
+            if (GameDB.Ready)
+            {
+                foreach (var m in GameDB.Maps)
+                    if (_built.Add(m.Id)) BuildMap(m);
+                var me = LocalPlayer.Instance;
+                var cur = me != null ? GameDB.MapAt(me.Position.X, me.Position.Z) : null;
+                if (cur != null && !string.IsNullOrEmpty(cur.FogColor))
+                    _fogTarget = GameDB.ParseColor(cur.FogColor, _fogTarget);
+            }
+        }
+        if (_env != null)
+        {
+            var e = _env.Environment;
+            e.FogLightColor = e.FogLightColor.Lerp(_fogTarget, 1f - Mathf.Exp(-2f * (float)delta));
+        }
+    }
+
+    /// Bir bölge haritasının geçici zemini ve ağaç/kayaları (gerçek harita modeli gelene kadar).
+    void BuildMap(Mmo.Net.Proto.MapDef m)
+    {
+        float x0 = m.Min.X, z0 = m.Min.Z, w = m.Max.X - m.Min.X, h = m.Max.Z - m.Min.Z;
+        var ground = GameDB.ParseColor(m.GroundColor, new Color(0.27f, 0.42f, 0.21f));
+        var node = new Node3D { Name = "Harita" + m.Id };
+        AddChild(node);
+        node.AddChild(new MeshInstance3D
+        {
+            Name = "Zemin",
+            Mesh = new PlaneMesh { Size = new Vector2(w + 40, h + 40), Material = GroundMat(ground, (int)m.Id) },
+            Position = new Vector3(x0 + w / 2, 0, z0 + h / 2),
+        });
+        var rnd = new RandomNumberGenerator { Seed = (ulong)(1000 + m.Id) };
+        var trees = new System.Collections.Generic.List<Transform3D>();
+        var rocks = new System.Collections.Generic.List<Transform3D>();
+        bool hasTrees = !string.IsNullOrEmpty(m.TreeColor);
+        int n = (int)(320 * (m.Density > 0 ? m.Density : 1f));
+        for (int i = 0; i < n; i++)
+        {
+            float x = x0 + rnd.RandfRange(12, w - 12), z = z0 + rnd.RandfRange(12, h - 12);
+            // Giriş ve geçitlerin olduğu orta şerit (güney ve kuzey uçları) açık kalsın.
+            if (Mathf.Abs(x - (x0 + w / 2)) < 14 && (z - z0 < 120 || z0 + h - z < 60)) continue;
+            float s = rnd.RandfRange(0.7f, 1.6f);
+            var basis = new Basis(Vector3.Up, rnd.RandfRange(0, Mathf.Tau)).Scaled(new Vector3(s, s, s));
+            if (hasTrees && rnd.Randf() < 0.75f) trees.Add(new Transform3D(basis, new Vector3(x, 0, z)));
+            else rocks.Add(new Transform3D(basis, new Vector3(x, 0, z)));
+        }
+        if (trees.Count > 0)
+        {
+            AddMulti(node, "Govdeler", new CylinderMesh { TopRadius = 0.2f, BottomRadius = 0.25f, Height = 3f },
+                Mat(new Color(0.35f, 0.25f, 0.16f)), trees, new Vector3(0, 1.5f, 0));
+            AddMulti(node, "Yapraklar", new SphereMesh { Radius = 1.4f, Height = 2.6f, RadialSegments = 12, Rings = 6 },
+                Mat(GameDB.ParseColor(m.TreeColor, new Color(0.2f, 0.45f, 0.2f))), trees, new Vector3(0, 3.6f, 0));
+        }
+        if (rocks.Count > 0)
+            AddMulti(node, "Kayalar", new BoxMesh { Size = new Vector3(1.8f, 1.2f, 1.4f) },
+                Mat(GameDB.ParseColor(m.RockColor, new Color(0.5f, 0.5f, 0.52f))), rocks, new Vector3(0, 0.45f, 0));
+    }
+
+    static StandardMaterial3D GroundMat(Color a, int seed)
+    {
+        const int n = 64;
+        var img = Image.CreateEmpty(n, n, true, Image.Format.Rgb8);
+        var b = a.Darkened(0.1f);
+        var rnd = new RandomNumberGenerator { Seed = (ulong)(7 + seed) };
+        for (int y = 0; y < n; y++)
+        for (int x = 0; x < n; x++)
+        {
+            var c = ((x / 32) + (y / 32)) % 2 == 0 ? a : b;
+            float d = rnd.RandfRange(-0.025f, 0.025f);
+            img.SetPixel(x, y, new Color(c.R + d, c.G + d, c.B + d));
+        }
+        img.GenerateMipmaps();
+        return new StandardMaterial3D
+        {
+            AlbedoTexture = ImageTexture.CreateFromImage(img),
+            Uv1Scale = new Vector3(128, 128, 1),
+            Roughness = 1f,
+            TextureFilter = BaseMaterial3D.TextureFilterEnum.LinearWithMipmaps,
+        };
     }
 
     void BuildGround()
@@ -118,15 +214,15 @@ public partial class WorldBuilder : Node3D
             else rocks.Add(new Transform3D(basis, new Vector3(x, 0, z)));
         }
 
-        AddMulti("Govdeler", new CylinderMesh { TopRadius = 0.2f, BottomRadius = 0.25f, Height = 3f },
+        AddMulti(this, "Govdeler", new CylinderMesh { TopRadius = 0.2f, BottomRadius = 0.25f, Height = 3f },
             Mat(new Color(0.40f, 0.28f, 0.18f)), trees, new Vector3(0, 1.5f, 0));
-        AddMulti("Yapraklar", new SphereMesh { Radius = 1.4f, Height = 2.6f, RadialSegments = 12, Rings = 6 },
+        AddMulti(this, "Yapraklar", new SphereMesh { Radius = 1.4f, Height = 2.6f, RadialSegments = 12, Rings = 6 },
             Mat(new Color(0.20f, 0.45f, 0.20f)), trees, new Vector3(0, 3.6f, 0));
-        AddMulti("Kayalar", new BoxMesh { Size = new Vector3(1.6f, 0.9f, 1.2f) },
+        AddMulti(this, "Kayalar", new BoxMesh { Size = new Vector3(1.6f, 0.9f, 1.2f) },
             Mat(new Color(0.50f, 0.50f, 0.52f)), rocks, new Vector3(0, 0.35f, 0));
     }
 
-    void AddMulti(string name, PrimitiveMesh mesh, Material mat, System.Collections.Generic.List<Transform3D> items, Vector3 offset)
+    static void AddMulti(Node parent, string name, PrimitiveMesh mesh, Material mat, System.Collections.Generic.List<Transform3D> items, Vector3 offset)
     {
         mesh.Material = mat;
         var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = mesh, InstanceCount = items.Count };
@@ -135,7 +231,7 @@ public partial class WorldBuilder : Node3D
             var t = items[i];
             mm.SetInstanceTransform(i, new Transform3D(t.Basis, t.Origin + t.Basis * offset));
         }
-        AddChild(new MultiMeshInstance3D { Name = name, Multimesh = mm });
+        parent.AddChild(new MultiMeshInstance3D { Name = name, Multimesh = mm });
     }
 
     static StandardMaterial3D Mat(Color c) => new StandardMaterial3D { AlbedoColor = c, Roughness = 0.95f };
