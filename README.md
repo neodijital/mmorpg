@@ -1,3 +1,161 @@
-# MMORPG
+# Mobil MMORPG — sunucu ve istemci ağ kodu
 
-Mobil MMORPG projesi.
+Bu depo iki parçadan oluşur:
+
+| Klasör | Ne var |
+|---|---|
+| `server/` | Go ile yazılmış **login sunucusu**, **oyun sunucusu** ve **bot (yük testi) aracı** |
+| `client-unity/Assets/Scripts/` | Unity tarafı: ağ bağlantısı, giriş akışı, otomatik yeniden bağlanma, diğer oyuncuları gösterme, test arayüzü |
+
+Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik yoktur.
+
+---
+
+## 1. Ne hazır? (Yol haritası 1. aşama + 2. aşamanın sunucu tarafı)
+
+- **Login sunucusu (port 7000):** kayıt, giriş (şifreler bcrypt ile saklanır), karakter listesi,
+  karakter oluşturma (hesap başı 3), karakter seçince oyun sunucusuna tek kullanımlık jetonla yönlendirme.
+  Kaba kuvvet girişlerine karşı IP başına deneme sınırı var.
+- **Oyun sunucusu (port 7100):** tek harita (1024×1024 m), saniyede 10 güncelleme (ayarlanabilir),
+  harita 32 m'lik karelere bölünür ve her oyuncu sadece çevresindekileri görür (AOI).
+  Hareket sunucuda doğrulanır (hız hilesi / ışınlanma reddedilir), yakın/genel/fısıltı sohbet,
+  oyuncu verisi düzenli olarak ve çıkışta veritabanına yazılır.
+- **Mobil için yeniden bağlanma:** bağlantı koparsa karakter 30 sn oyunda bekler; istemci
+  "devam jetonu" ile geri bağlanır ve kaldığı yerden devam eder. Aynı hesapla ikinci cihazdan
+  girilirse eski bağlantı atılır.
+- **Bot aracı:** gerçek istemci gibi kayıt olur, girer, dolaşır, sohbet eder, bağlantısını koparıp
+  geri gelir. Test: 300 bot aynı bölgede, 0 hata, tüm yeniden bağlanmalar başarılı.
+- **Veritabanı:** PostgreSQL şeması (hesaplar, karakterler) sunucu ilk açıldığında otomatik kurulur.
+- **Unity:** `GameClient` (ağ + akış), `NetworkManager`, `WorldView` (diğer oyuncular),
+  `LocalPlayer` (kendi karakterin), `CameraFollow`, `DebugGameGUI` (geçici test ekranı).
+
+Kod Windows ve Linux'ta değişiklik gerekmeden çalışır.
+
+---
+
+## 2. Windows VPS kurulumu (adım adım)
+
+Komutlar **PowerShell**'de çalıştırılır (Başlat → "PowerShell" → sağ tık → Yönetici olarak çalıştır).
+
+### 2.1 Go
+1. https://go.dev/dl/ adresinden **Windows amd64 .msi** (Go 1.26.x veya daha yeni) indir, kur.
+2. Yeni bir PowerShell aç: `go version` → `go version go1.26...` yazmalı.
+
+### 2.2 Git
+https://git-scm.com/download/win → varsayılan ayarlarla kur. `git --version` ile kontrol et.
+
+### 2.3 PostgreSQL
+
+**Önerilen (VPS'te Docker genelde çalışmaz, çünkü iç içe sanallaştırma gerekir): doğrudan kurulum**
+1. https://www.postgresql.org/download/windows/ → "Download the installer" → **PostgreSQL 17**.
+2. Kurulumda `postgres` kullanıcısı için bir şifre belirle, port 5432 kalsın. Stack Builder'a gerek yok.
+3. Başlat menüsünden **SQL Shell (psql)**'i aç, Enter'larla varsayılanları geç, postgres şifresini gir, sonra:
+   ```sql
+   CREATE USER mmo WITH PASSWORD 'buraya-guclu-bir-sifre';
+   CREATE DATABASE mmo OWNER mmo;
+   \q
+   ```
+   Tabloları sunucu ilk açılışta kendisi oluşturur.
+
+**Alternatif (Docker çalışıyorsa):** `server\deploy` klasöründe `docker compose up -d`
+(PostgreSQL + Redis birlikte gelir; şifre `mmo_dev_sifre`).
+
+### 2.4 Redis (Windows için)
+
+Redis'in resmî Windows sürümü yok. İki iyi seçenek:
+
+- **Garnet** (Microsoft'un açık kaynak, Redis uyumlu sunucusu — önerilen):
+  1. https://dotnet.microsoft.com/download → **.NET 8 SDK** kur.
+  2. `dotnet tool install -g garnet-server`
+  3. Yeni PowerShell'de: `garnet-server --port 6379`
+  (Belgeler: https://microsoft.github.io/garnet/docs/getting-started)
+- **Memurai** (Redis'in Windows'a uyarlanmış hali, Developer sürümü ücretsiz): https://www.memurai.com/
+
+Sunucumuz sadece temel komutları (SET/GET/DEL/INCR/EXPIRE, MULTI) kullanır; ikisi de yeterli.
+
+### 2.5 Projeyi derle
+
+```powershell
+cd C:\oyun                      # depoyu nereye klonladıysan
+cd server
+copy config.example.yaml config.yaml
+notepad config.yaml             # aşağıdaki ayarları düzenle
+.\scripts\build.ps1
+```
+PowerShell betik çalıştırmaya izin vermezse bir kez: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
+
+`config.yaml` içinde değiştirilecekler:
+- `database.url` → şifreyi PostgreSQL'de verdiğin şifre yap.
+- `login.game_public_host` → **VPS'in genel IP adresi** (telefon buna bağlanacak).
+  Sadece VPS'in içinde bot testi yapacaksan `127.0.0.1` kalabilir.
+
+### 2.6 Çalıştır
+
+İki ayrı PowerShell penceresinde (`server` klasöründeyken):
+```powershell
+.\bin\loginserver.exe -config config.yaml
+.\bin\gameserver.exe  -config config.yaml
+```
+"login sunucusu hazır" ve "oyun sunucusu hazır" yazılarını görmelisin. Kapatmak için Ctrl+C
+(oyun sunucusu kapanırken herkesi kaydeder).
+
+### 2.7 Güvenlik duvarı
+
+Telefonların bağlanabilmesi için 7000 ve 7100 TCP portlarını aç:
+```powershell
+New-NetFirewallRule -DisplayName "MMO Login" -Direction Inbound -Protocol TCP -LocalPort 7000 -Action Allow
+New-NetFirewallRule -DisplayName "MMO Game"  -Direction Inbound -Protocol TCP -LocalPort 7100 -Action Allow
+```
+VPS sağlayıcının panelinde ayrıca bir güvenlik duvarı varsa orada da aç.
+**5432 (PostgreSQL), 6379 (Redis) ve 7199 (izleme) portlarını dışarı AÇMA.**
+
+### 2.8 Botlarla test
+
+`config.yaml` içinde `max_registrations_per_hour: 0` yap (yoksa aynı IP'den 20 hesaptan sonra kayıt kesilir),
+sunucuları yeniden başlat, sonra üçüncü bir pencerede:
+```powershell
+.\bin\bot.exe -n 50                       # 50 bot
+.\bin\bot.exe -n 300 -spread 60 -chaos 30s  # 300 bot, dar alanda, arada bağlantı koparıp geri gelir
+```
+Her 5 saniyede bir özet yazar (çevrimiçi, hata, ping...). `.\bin\bot.exe -h` tüm seçenekleri gösterir.
+Sunucu durumunu VPS içinde tarayıcıdan izle: http://127.0.0.1:7199/debug/vars
+(`players`, `tick_micros` = bir tick'in mikrosaniye cinsinden süresi; 100.000'i geçerse sunucu yetişemiyor demektir).
+
+---
+
+## 3. Unity tarafı
+
+1. Unity Hub'da yeni bir **Universal 3D** projesi aç (Unity 6 LTS).
+2. Bu depodaki `client-unity/Assets/Scripts` klasörünü Unity projesinin `Assets` klasörüne kopyala
+   (ileride Unity projesinin kendisini `client-unity/` altına taşıyacağız).
+3. **Google.Protobuf** kütüphanesi gerekli. En kolayı NuGetForUnity:
+   - Window → Package Manager → "+" → **Install package from git URL** →
+     `https://github.com/GlitchEnzo/NuGetForUnity.git?path=/src/NuGetForUnity`
+   - Üst menüde çıkan **NuGet → Manage NuGet Packages** → "Google.Protobuf" ara → Install.
+4. Sahne kurulumu (5 dakikalık iş):
+   - Boş GameObject "Network" → `NetworkManager` ve `DebugGameGUI` bileşenlerini ekle.
+     NetworkManager'da **Login Host** = VPS IP'si (editörde aynı bilgisayardaysan 127.0.0.1).
+   - Boş GameObject "World" → `WorldView` ekle.
+   - 3D Object → Plane, Position (512, 0, 512), Scale (103, 1, 103) → zemin.
+   - 3D Object → Capsule "Player" → `LocalPlayer` ekle.
+   - Main Camera → `CameraFollow` ekle, Target = Player.
+5. Play'e bas: kayıt ol → giriş → karakter oluştur → karaktere tıkla. WASD ile yürü.
+   Aynı anda `bot.exe` çalışıyorsa çevrende kapsüller dolaşır.
+6. Telefonda: File → Build Profiles → Android → Switch Platform. Player Settings →
+   Other Settings → **Internet Access = Require**. Build And Run.
+
+Sohbet: düz yazı = yakındakiler, `/g mesaj` = herkes, `/w isim mesaj` = fısıltı.
+
+---
+
+## 4. Protokol değişikliği
+
+Tüm mesajlar `server/proto/game.proto` dosyasında. Değiştirince `server\scripts\gen-proto.ps1`
+çalıştırılır (protoc gerekir). Üretilmiş Go ve C# kodu depoda olduğu için normal derleme için protoc gerekmez.
+
+## 5. Sıradaki işler
+
+- 2. aşamanın kalanı: gerçek giriş/karakter ekranları, ekran joystick'i, karakter modeli ve animasyonları
+  (Asset Store + Mixamo), isim etiketleri, sohbet arayüzü, ardından 50–100 kişilik ilk test.
+- 3. aşama: canavarlar ve yapay zekâ, saldırı, skill, HP/MP, ölüm/doğma, XP/seviye.
+- Kalabalık bölgeler için görülen oyuncu sayısına üst sınır (en yakın N oyuncu) — 7. aşamadaki yük testlerinde ayarlanacak.

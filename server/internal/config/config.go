@@ -1,0 +1,150 @@
+// Package config, sunucuların YAML ayar dosyasını okur.
+package config
+
+import (
+	"fmt"
+	"os"
+	"time"
+
+	"gopkg.in/yaml.v3"
+)
+
+type Config struct {
+	Database DatabaseConfig `yaml:"database"`
+	Redis    RedisConfig    `yaml:"redis"`
+	Login    LoginConfig    `yaml:"login"`
+	Game     GameConfig     `yaml:"game"`
+	// MinClientVersion: bundan eski istemciler reddedilir (0 = kontrol yok).
+	MinClientVersion int32 `yaml:"min_client_version"`
+}
+
+type DatabaseConfig struct {
+	// Örnek: postgres://mmo:sifre@127.0.0.1:5432/mmo?sslmode=disable
+	URL      string `yaml:"url"`
+	MaxConns int32  `yaml:"max_conns"`
+}
+
+type RedisConfig struct {
+	Addr     string `yaml:"addr"`
+	Password string `yaml:"password"`
+	DB       int    `yaml:"db"`
+}
+
+type LoginConfig struct {
+	Listen        string `yaml:"listen"`
+	MaxCharacters int    `yaml:"max_characters"`
+	// Oyun sunucusunun istemciye bildirilecek dış adresi (VPS'in genel IP'si / alan adı).
+	GamePublicHost string   `yaml:"game_public_host"`
+	GamePublicPort int32    `yaml:"game_public_port"`
+	WorldTokenTTL  Duration `yaml:"world_token_ttl"`
+	// Bir IP'den dakikada izin verilen başarısız giriş denemesi.
+	MaxFailedLoginsPerMinute int `yaml:"max_failed_logins_per_minute"`
+	// Bir IP'den saatte açılabilecek hesap sayısı (0 = sınırsız; bot testlerinde 0 yap).
+	MaxRegistrationsPerHour int `yaml:"max_registrations_per_hour"`
+	// Yeni karakterin doğduğu yer.
+	StartMapID int32   `yaml:"start_map_id"`
+	StartX     float32 `yaml:"start_x"`
+	StartZ     float32 `yaml:"start_z"`
+}
+
+type GameConfig struct {
+	Listen       string   `yaml:"listen"`
+	TickRate     int      `yaml:"tick_rate"`
+	MaxPlayers   int      `yaml:"max_players"`
+	MapID        int32    `yaml:"map_id"`
+	MapMinX      float32  `yaml:"map_min_x"`
+	MapMinZ      float32  `yaml:"map_min_z"`
+	MapMaxX      float32  `yaml:"map_max_x"`
+	MapMaxZ      float32  `yaml:"map_max_z"`
+	AOICellSize  float32  `yaml:"aoi_cell_size"`
+	MoveSpeed    float32  `yaml:"move_speed"`
+	ResumeGrace  Duration `yaml:"resume_grace"`
+	SaveInterval Duration `yaml:"save_interval"`
+	IdleTimeout  Duration `yaml:"idle_timeout"`
+	// Bağlantı başına saniyede izin verilen paket sayısı.
+	MaxPacketsPerSecond int `yaml:"max_packets_per_second"`
+	// İki sohbet mesajı arasındaki asgari süre.
+	ChatCooldown Duration `yaml:"chat_cooldown"`
+	// Pprof/metrik için yerel HTTP adresi; boşsa kapalı. Sadece 127.0.0.1 kullan.
+	DebugListen string `yaml:"debug_listen"`
+}
+
+// Duration, YAML'da "30s", "5m" gibi yazılabilen süre.
+type Duration struct{ time.Duration }
+
+func (d *Duration) UnmarshalYAML(n *yaml.Node) error {
+	v, err := time.ParseDuration(n.Value)
+	if err != nil {
+		return fmt.Errorf("geçersiz süre %q: %w", n.Value, err)
+	}
+	d.Duration = v
+	return nil
+}
+
+func Default() Config {
+	return Config{
+		Database: DatabaseConfig{
+			URL:      "postgres://mmo:mmo@127.0.0.1:5432/mmo?sslmode=disable",
+			MaxConns: 20,
+		},
+		Redis: RedisConfig{Addr: "127.0.0.1:6379"},
+		Login: LoginConfig{
+			Listen:                   "0.0.0.0:7000",
+			MaxCharacters:            3,
+			GamePublicHost:           "127.0.0.1",
+			GamePublicPort:           7100,
+			WorldTokenTTL:            Duration{60 * time.Second},
+			MaxFailedLoginsPerMinute: 10,
+			MaxRegistrationsPerHour:  20,
+			StartMapID:               1,
+			StartX:                   500,
+			StartZ:                   500,
+		},
+		Game: GameConfig{
+			Listen:              "0.0.0.0:7100",
+			TickRate:            10,
+			MaxPlayers:          3000,
+			MapID:               1,
+			MapMinX:             0,
+			MapMinZ:             0,
+			MapMaxX:             1024,
+			MapMaxZ:             1024,
+			AOICellSize:         32,
+			MoveSpeed:           6,
+			ResumeGrace:         Duration{30 * time.Second},
+			SaveInterval:        Duration{60 * time.Second},
+			IdleTimeout:         Duration{45 * time.Second},
+			MaxPacketsPerSecond: 50,
+			ChatCooldown:        Duration{700 * time.Millisecond},
+			DebugListen:         "127.0.0.1:7199",
+		},
+	}
+}
+
+// Load dosyayı okur; dosyada olmayan alanlar varsayılan değerde kalır.
+func Load(path string) (Config, error) {
+	cfg := Default()
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return cfg, fmt.Errorf("ayar dosyası okunamadı: %w", err)
+	}
+	if err := yaml.Unmarshal(b, &cfg); err != nil {
+		return cfg, fmt.Errorf("ayar dosyası hatalı: %w", err)
+	}
+	if v := os.Getenv("MMO_DATABASE_URL"); v != "" {
+		cfg.Database.URL = v
+	}
+	if v := os.Getenv("MMO_REDIS_ADDR"); v != "" {
+		cfg.Redis.Addr = v
+	}
+	if v := os.Getenv("MMO_REDIS_PASSWORD"); v != "" {
+		cfg.Redis.Password = v
+	}
+	if cfg.Game.TickRate < 1 || cfg.Game.TickRate > 60 {
+		return cfg, fmt.Errorf("game.tick_rate 1..60 arasında olmalı")
+	}
+	if cfg.Game.AOICellSize <= 0 {
+		return cfg, fmt.Errorf("game.aoi_cell_size sıfırdan büyük olmalı")
+	}
+	return cfg, nil
+}

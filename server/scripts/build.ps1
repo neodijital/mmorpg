@@ -1,0 +1,9 @@
+# Windows'ta derleme: PowerShell'de server klasöründeyken  .\scripts\build.ps1
+# Çıktı: bin\loginserver.exe, bin\gameserver.exe, bin\bot.exe
+$ErrorActionPreference = "Stop"
+Set-Location (Split-Path $PSScriptRoot -Parent)
+New-Item -ItemType Directory -Force -Path bin | Out-Null
+go vet ./...
+go test ./...
+go build -o bin\ ./cmd/...
+Write-Host "Tamam: bin klasörüne bakın." -ForegroundColor Green
