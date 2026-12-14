@@ -1,0 +1,91 @@
+# Genel kurallar. Kurgu belgesi: "3. Dövüş", "6. Ölüm", "8. Gold", "9. Envanter", "11. Pazar".
+
+dovus:
+  # Saldırı gücü = silah saldırısı + ana özellik × ana_ozellik_carpani
+  ana_ozellik_carpani: 2
+  # Zırh = ekipman zırhı + Dayanıklılık × dayaniklilik_zirh_carpani
+  dayaniklilik_zirh_carpani: 1
+  # Hasar = Saldırı × skill çarpanı × rastgele(1 - sapma, 1 + sapma) − Zırh × zirh_etkisi
+  rastgele_sapma: 0.10
+  zirh_etkisi: 0.5
+  # Hasar en az saldırının bu kadarı olur (0.15 = %15)
+  en_az_hasar_orani: 0.15
+  # Kritik şansı = kritik_taban + Çeviklik × kritik_ceviklik_basina (en fazla kritik_en_fazla)
+  kritik_taban: 0.05
+  kritik_ceviklik_basina: 0.001
+  kritik_en_fazla: 0.40
+  kritik_carpani: 2.0
+  # İsabet şansı = isabet_taban − (hedef seviyesi − saldıran seviyesi) × seviye_farki_basina
+  #                − hedefin Çevikliği × kacinma_ceviklik_basina
+  isabet_taban: 0.95
+  seviye_farki_basina: 0.03
+  kacinma_ceviklik_basina: 0.0005
+  isabet_en_az: 0.60
+  isabet_en_fazla: 0.99
+  # Canavarların Çevikliği = seviye × canavar_ceviklik_seviye_basina
+  canavar_ceviklik_seviye_basina: 2
+  # Skill'ler arası ortak bekleme (saniye): aynı anda iki skill basılamaz
+  ortak_bekleme: 0.8
+  # Menzil kontrolünde ağ gecikmesi için pay (metre)
+  menzil_payi: 1.5
+  # XP ve drop kime gider: en_cok_hasar (en çok hasar veren) veya son_vurus (son vuruşu yapan)
+  odul_kime: en_cok_hasar
+
+yenilenme:
+  # Son kaç saniyedir vurmadıysan ve vurulmadıysan "dövüş dışı" sayılırsın
+  dovus_disi_sure: 6
+  # Dövüş dışındayken her "aralik" saniyede azami HP/MP'nin bu oranı dolar
+  aralik: 3
+  hp_orani: 0.03
+  mp_orani: 0.03
+
+olum:
+  # Dirilince HP ve MP bu oranda dolu olur
+  dirilme_hp_orani: 0.5
+  dirilme_mp_orani: 0.5
+  # Bu seviyeden itibaren ölünce XP kaybı olur
+  ceza_baslangic_seviyesi: 6
+  # O seviyede gereken XP'nin bu oranı kaybedilir (seviye düşmez)
+  xp_kayip_orani: 0.03
+  # Ölünce Gold kaybı oranı (0 = yok)
+  gold_kayip_orani: 0
+
+sehir:
+  # Dirilme noktası (pazarın hemen önü)
+  x: 500
+  z: 492
+  # Bu yarıçap içinde canavar doğmaz, canavarlar buraya girmez
+  guvenli_yaricap: 40
+  # Dükkân ve pazar NPC'leri. Pazar şehrin tam ortasında.
+  pazarci: { ad: "Pazarcı Nazlı", x: 500, z: 500 }
+  tuccar: { ad: "Tüccar Haydar", x: 508, z: 500 }
+  # NPC'ye en fazla bu kadar uzaktan alışveriş yapılır (metre)
+  islem_mesafesi: 8
+
+sandik:
+  # Canavar ölünce yere sandık düşer (Gold + eşyalar). Sadece canavarı kesen açabilir.
+  # Bu kadar saniye sonra (alınmayanlarla birlikte) kaybolur.
+  sure: 120
+  # Sandığa en fazla bu kadar uzaktan dokunulup açılabilir (metre)
+  acma_mesafesi: 4
+
+envanter:
+  yuva_sayisi: 30
+  # NPC'ye satışta alış fiyatının bu oranı verilir
+  npc_satis_orani: 0.25
+  # İksirler arası bekleme (saniye)
+  iksir_bekleme: 2
+
+xp:
+  # Kendinden bu kadar ve daha fazla düşük seviyeli canavarlar daha az XP verir
+  gri_seviye_farki: 5
+  # Fazladan her seviye farkı için XP bu oranda azalır
+  gri_azalma: 0.20
+  # En az bu oranda XP verilir
+  gri_en_az: 0.10
+
+pazar:
+  vergi_yuzde: 2
+  en_fazla_ilan: 10
+  ilan_suresi_saat: 72
+  sayfa_boyu: 30

@@ -1,8 +1,10 @@
-// gameserver: harita, oyuncular, hareket, sohbet (ileride NPC ve dövüş).
+// gameserver: harita, oyuncular, hareket, sohbet, canavarlar, dövüş, eşya, pazar.
 package main
 
 import (
 	_ "expvar" // /debug/vars
+	"flag"
+	"fmt"
 	"net"
 	"net/http"
 	_ "net/http/pprof" // /debug/pprof (performans analizi)
@@ -11,13 +13,27 @@ import (
 	"mmo/internal/app"
 	"mmo/internal/db"
 	"mmo/internal/game"
+	"mmo/internal/gamedata"
 	"mmo/internal/session"
 	"mmo/internal/store"
 )
 
 func main() {
+	checkData := flag.Bool("check-data", false, "sadece oyun verisini (data klasörü) kontrol et ve çık")
 	ctx, cancel, cfg, log := app.Setup("game")
 	defer cancel()
+
+	data, err := gamedata.Load(cfg.Game.DataDir)
+	if err != nil {
+		fmt.Println("OYUN VERİSİNDE HATA (" + cfg.Game.DataDir + " klasörü):")
+		fmt.Println(err)
+		app.Fatal(log, "oyun verisi okunamadı", err)
+	}
+	if *checkData {
+		fmt.Printf("Oyun verisi sorunsuz: %d eşya, %d skill, %d canavar türü, %d bölge, en yüksek seviye %d.\n",
+			len(data.Items), len(data.Skills), len(data.Monsters), len(data.Areas), data.MaxLevel)
+		return
+	}
 
 	pool, err := db.Open(ctx, cfg.Database.URL, cfg.Database.MaxConns)
 	if err != nil {
@@ -45,7 +61,9 @@ func main() {
 		CellSize: gc.AOICellSize, TickRate: gc.TickRate, MoveSpeed: gc.MoveSpeed,
 		MaxPlayers: gc.MaxPlayers, ResumeGrace: gc.ResumeGrace.Duration,
 		SaveInterval: gc.SaveInterval.Duration, ChatCooldown: gc.ChatCooldown.Duration,
+		Data: data,
 	}, saver, stats, log)
+	world.Populate()
 
 	worldDone := make(chan struct{})
 	go func() {

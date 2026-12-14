@@ -1,0 +1,740 @@
+// Package gamedata, oyunun sayılarını (sınıflar, skill'ler, canavarlar, eşyalar, XP tablosu)
+// server/data klasöründeki YAML dosyalarından okur ve doğrular. Bu dosyalar kod bilmeden
+// düzenlensin diye anahtarlar Türkçedir.
+package gamedata
+
+import (
+	"bytes"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+
+	"gopkg.in/yaml.v3"
+
+	"mmo/internal/pb"
+)
+
+// ---------------- genel.yaml ----------------
+
+type Dovus struct {
+	AnaOzellikCarpani      float64 `yaml:"ana_ozellik_carpani"`
+	DayaniklilikZirhCarpan float64 `yaml:"dayaniklilik_zirh_carpani"`
+	RastgeleSapma          float64 `yaml:"rastgele_sapma"`
+	ZirhEtkisi             float64 `yaml:"zirh_etkisi"`
+	EnAzHasarOrani         float64 `yaml:"en_az_hasar_orani"`
+	KritikTaban            float64 `yaml:"kritik_taban"`
+	KritikCeviklikBasina   float64 `yaml:"kritik_ceviklik_basina"`
+	KritikEnFazla          float64 `yaml:"kritik_en_fazla"`
+	KritikCarpani          float64 `yaml:"kritik_carpani"`
+	IsabetTaban            float64 `yaml:"isabet_taban"`
+	SeviyeFarkiBasina      float64 `yaml:"seviye_farki_basina"`
+	KacinmaCeviklikBasina  float64 `yaml:"kacinma_ceviklik_basina"`
+	IsabetEnAz             float64 `yaml:"isabet_en_az"`
+	IsabetEnFazla          float64 `yaml:"isabet_en_fazla"`
+	CanavarCeviklik        float64 `yaml:"canavar_ceviklik_seviye_basina"`
+	OrtakBekleme           float64 `yaml:"ortak_bekleme"`
+	MenzilPayi             float64 `yaml:"menzil_payi"`
+	OdulKime               string  `yaml:"odul_kime"`
+}
+
+type Yenilenme struct {
+	DovusDisiSure float64 `yaml:"dovus_disi_sure"`
+	Aralik        float64 `yaml:"aralik"`
+	HPOrani       float64 `yaml:"hp_orani"`
+	MPOrani       float64 `yaml:"mp_orani"`
+}
+
+type Olum struct {
+	DirilmeHPOrani       float64 `yaml:"dirilme_hp_orani"`
+	DirilmeMPOrani       float64 `yaml:"dirilme_mp_orani"`
+	CezaBaslangicSeviyes int32   `yaml:"ceza_baslangic_seviyesi"`
+	XPKayipOrani         float64 `yaml:"xp_kayip_orani"`
+	GoldKayipOrani       float64 `yaml:"gold_kayip_orani"`
+}
+
+type NPC struct {
+	Ad string  `yaml:"ad"`
+	X  float32 `yaml:"x"`
+	Z  float32 `yaml:"z"`
+}
+
+type Sehir struct {
+	X              float32 `yaml:"x"`
+	Z              float32 `yaml:"z"`
+	GuvenliYaricap float32 `yaml:"guvenli_yaricap"`
+	Tuccar         NPC     `yaml:"tuccar"`
+	Pazarci        NPC     `yaml:"pazarci"`
+	IslemMesafesi  float32 `yaml:"islem_mesafesi"`
+}
+
+type Sandik struct {
+	Sure         float64 `yaml:"sure"`
+	AcmaMesafesi float32 `yaml:"acma_mesafesi"`
+}
+
+type Envanter struct {
+	YuvaSayisi    int     `yaml:"yuva_sayisi"`
+	NPCSatisOrani float64 `yaml:"npc_satis_orani"`
+	IksirBekleme  float64 `yaml:"iksir_bekleme"`
+}
+
+type XPKurali struct {
+	GriSeviyeFarki int32   `yaml:"gri_seviye_farki"`
+	GriAzalma      float64 `yaml:"gri_azalma"`
+	GriEnAz        float64 `yaml:"gri_en_az"`
+}
+
+type Pazar struct {
+	VergiYuzde     int `yaml:"vergi_yuzde"`
+	EnFazlaIlan    int `yaml:"en_fazla_ilan"`
+	IlanSuresiSaat int `yaml:"ilan_suresi_saat"`
+	SayfaBoyu      int `yaml:"sayfa_boyu"`
+}
+
+type Genel struct {
+	Dovus     Dovus     `yaml:"dovus"`
+	Yenilenme Yenilenme `yaml:"yenilenme"`
+	Olum      Olum      `yaml:"olum"`
+	Sehir     Sehir     `yaml:"sehir"`
+	Sandik    Sandik    `yaml:"sandik"`
+	Envanter  Envanter  `yaml:"envanter"`
+	XP        XPKurali  `yaml:"xp"`
+	Pazar     Pazar     `yaml:"pazar"`
+}
+
+// ---------------- siniflar.yaml ----------------
+
+// Stats: Güç, Çeviklik, Zekâ, Dayanıklılık.
+type Stats struct {
+	Guc  int32 `yaml:"guc"`
+	Cev  int32 `yaml:"cev"`
+	Zeka int32 `yaml:"zeka"`
+	Day  int32 `yaml:"day"`
+}
+
+func (s Stats) Add(o Stats) Stats {
+	return Stats{s.Guc + o.Guc, s.Cev + o.Cev, s.Zeka + o.Zeka, s.Day + o.Day}
+}
+
+func (s Stats) Scale(n int32) Stats {
+	return Stats{s.Guc * n, s.Cev * n, s.Zeka * n, s.Day * n}
+}
+
+// Get, "guc", "cev", "zeka", "day" adıyla bir özelliği döndürür.
+func (s Stats) Get(name string) int32 {
+	switch name {
+	case "guc":
+		return s.Guc
+	case "cev":
+		return s.Cev
+	case "zeka":
+		return s.Zeka
+	case "day":
+		return s.Day
+	}
+	return 0
+}
+
+type ItemCount struct {
+	Item  string
+	Count int
+}
+
+type Class struct {
+	Kod               string   `yaml:"kod"`
+	Ad                string   `yaml:"ad"`
+	Aciklama          string   `yaml:"aciklama"`
+	AnaOzellik        string   `yaml:"ana_ozellik"`
+	Menzil            float64  `yaml:"menzil"`
+	SaldiriAraligi    float64  `yaml:"saldiri_araligi"`
+	Baslangic         Stats    `yaml:"baslangic"`
+	SeviyeBasi        Stats    `yaml:"seviye_basi"`
+	HP                int32    `yaml:"hp"`
+	HPSeviyeBasi      int32    `yaml:"hp_seviye_basi"`
+	MP                int32    `yaml:"mp"`
+	MPSeviyeBasi      int32    `yaml:"mp_seviye_basi"`
+	BaslangicEsyalari []string `yaml:"baslangic_esyalari"`
+
+	Class      pb.CharacterClass `yaml:"-"`
+	StartItems []ItemCount       `yaml:"-"`
+}
+
+type classesFile struct {
+	SerbestPuan    int32   `yaml:"serbest_puan_seviye_basi"`
+	HPDayaniklilik int32   `yaml:"hp_dayaniklilik_basina"`
+	MPZeka         int32   `yaml:"mp_zeka_basina"`
+	Siniflar       []Class `yaml:"siniflar"`
+}
+
+// ---------------- yetenekler.yaml ----------------
+
+type Skill struct {
+	Kod      string  `yaml:"kod"`
+	Ad       string  `yaml:"ad"`
+	Sinif    string  `yaml:"sinif"`
+	Seviye   int32   `yaml:"seviye"`
+	MP       int32   `yaml:"mp"`
+	Bekleme  float64 `yaml:"bekleme"`
+	Menzil   float64 `yaml:"menzil"`
+	Tur      string  `yaml:"tur"`
+	Alan     string  `yaml:"alan"`
+	Yaricap  float64 `yaml:"yaricap"`
+	Carpan   float64 `yaml:"carpan"`
+	EkKritik float64 `yaml:"ek_kritik"`
+	Aciklama string  `yaml:"aciklama"`
+
+	Class pb.CharacterClass `yaml:"-"`
+}
+
+const (
+	SkillDamage = "hasar"
+	SkillHeal   = "iyilestirme"
+
+	AreaSingle       = "tek"
+	AreaAroundSelf   = "kendi_cevresi"
+	AreaAroundTarget = "hedef_cevresi"
+)
+
+// ---------------- canavarlar.yaml ----------------
+
+// LevelRange, YAML'da 25 veya "1-3" olarak yazılır.
+type LevelRange struct{ Min, Max int32 }
+
+func (l *LevelRange) UnmarshalYAML(n *yaml.Node) error {
+	v := strings.TrimSpace(n.Value)
+	if a, b, ok := strings.Cut(v, "-"); ok {
+		x, err1 := strconv.Atoi(strings.TrimSpace(a))
+		y, err2 := strconv.Atoi(strings.TrimSpace(b))
+		if err1 != nil || err2 != nil || x < 1 || y < x {
+			return fmt.Errorf("satır %d: seviye %q anlaşılmadı (örnek: 5 veya \"1-3\")", n.Line, v)
+		}
+		l.Min, l.Max = int32(x), int32(y)
+		return nil
+	}
+	x, err := strconv.Atoi(v)
+	if err != nil || x < 1 {
+		return fmt.Errorf("satır %d: seviye %q anlaşılmadı (örnek: 5 veya \"1-3\")", n.Line, v)
+	}
+	l.Min, l.Max = int32(x), int32(x)
+	return nil
+}
+
+type Drop struct {
+	Esya string  `yaml:"esya"`
+	Sans float64 `yaml:"sans"` // yüzde
+}
+
+type Monster struct {
+	Kod            string     `yaml:"kod"`
+	Ad             string     `yaml:"ad"`
+	Seviye         LevelRange `yaml:"seviye"`
+	HP             int32      `yaml:"hp"`
+	Saldiri        int32      `yaml:"saldiri"`
+	Zirh           int32      `yaml:"zirh"`
+	XP             int64      `yaml:"xp"`
+	Gold           [2]int64   `yaml:"gold"`
+	Saldirgan      bool       `yaml:"saldirgan"`
+	Gorus          float32    `yaml:"gorus"`
+	Hiz            float32    `yaml:"hiz"`
+	SaldiriAraligi float64    `yaml:"saldiri_araligi"`
+	Menzil         float32    `yaml:"menzil"`
+	YenidenDogma   float64    `yaml:"yeniden_dogma"`
+	Gorunum        string     `yaml:"gorunum"`
+	Renk           string     `yaml:"renk"`
+	Boyut          float32    `yaml:"boyut"`
+	Boss           bool       `yaml:"boss"`
+	KesinNadir     bool       `yaml:"kesin_nadir"`
+	Dusenler       []Drop     `yaml:"dusenler"`
+}
+
+type monstersFile struct {
+	SeviyeArtisi float64   `yaml:"seviye_artisi"`
+	Canavarlar   []Monster `yaml:"canavarlar"`
+}
+
+type Area struct {
+	Canavar string  `yaml:"canavar"`
+	X       float32 `yaml:"x"`
+	Z       float32 `yaml:"z"`
+	Yaricap float32 `yaml:"yaricap"`
+	Adet    int     `yaml:"adet"`
+}
+
+type areasFile struct {
+	KovalamaMesafesi float32 `yaml:"kovalama_mesafesi"`
+	Bolgeler         []Area  `yaml:"bolgeler"`
+}
+
+// ---------------- esyalar.yaml ----------------
+
+type Item struct {
+	Kod      string   `yaml:"kod"`
+	Ad       string   `yaml:"ad"`
+	Tur      string   `yaml:"tur"`
+	Siniflar []string `yaml:"siniflar"`
+	Seviye   int32    `yaml:"seviye"`
+	Saldiri  int32    `yaml:"saldiri"`
+	Zirh     int32    `yaml:"zirh"`
+	Guc      int32    `yaml:"guc"`
+	Cev      int32    `yaml:"cev"`
+	Zeka     int32    `yaml:"zeka"`
+	Day      int32    `yaml:"day"`
+	HP       int32    `yaml:"hp"`
+	MP       int32    `yaml:"mp"`
+	Fiyat    int64    `yaml:"fiyat"`
+	Dukkanda bool     `yaml:"dukkanda"`
+	Nadir    bool     `yaml:"nadir"`
+	Yigin    int      `yaml:"yigin"`
+	Renk     string   `yaml:"renk"`
+	Aciklama string   `yaml:"aciklama"`
+
+	Slot    pb.EquipSlot        `yaml:"-"`
+	Classes []pb.CharacterClass `yaml:"-"`
+}
+
+func (it *Item) Bonus() Stats { return Stats{it.Guc, it.Cev, it.Zeka, it.Day} }
+
+func (it *Item) IsPotion() bool { return it.Tur == "iksir" }
+
+// AllowedFor, sınıf bu eşyayı kullanabilir mi.
+func (it *Item) AllowedFor(c pb.CharacterClass) bool {
+	if len(it.Classes) == 0 {
+		return true
+	}
+	for _, x := range it.Classes {
+		if x == c {
+			return true
+		}
+	}
+	return false
+}
+
+type Boss struct {
+	Canavar       string  `yaml:"canavar"`
+	Gunde         int     `yaml:"gunde"`
+	X             float32 `yaml:"x"`
+	Z             float32 `yaml:"z"`
+	KalmaSuresiDk float64 `yaml:"kalma_suresi_dk"`
+}
+
+type bossesFile struct {
+	SaatAraligi [2]int `yaml:"saat_araligi"`
+	EnAzAraDk   int    `yaml:"en_az_ara_dk"`
+	Bosslar     []Boss `yaml:"bosslar"`
+}
+
+type itemsFile struct {
+	Esyalar []Item `yaml:"esyalar"`
+}
+
+type levelsFile struct {
+	GerekenXP []int64 `yaml:"gereken_xp"`
+}
+
+// ---------------- Hepsi ----------------
+
+type Data struct {
+	Genel Genel
+
+	SerbestPuan    int32
+	HPDayaniklilik int32
+	MPZeka         int32
+	Classes        map[pb.CharacterClass]*Class
+
+	Skills        map[string]*Skill
+	SkillOrder    []*Skill
+	SkillsByClass map[pb.CharacterClass][]*Skill
+
+	SeviyeArtisi float64
+	Monsters     map[string]*Monster
+	MonsterOrder []*Monster
+
+	KovalamaMesafesi float32
+	Areas            []Area
+
+	BossHours  [2]int // [başlangıç, bitiş) saat
+	BossMinGap int    // dakika
+	Bosses     []Boss
+
+	Items     map[string]*Item
+	ItemOrder []*Item
+
+	// XPForLevel[L] = L. seviyeyi bitirmek için gereken XP (L = 1..MaxLevel-1).
+	XPForLevel []int64
+	MaxLevel   int32
+}
+
+var classCodes = map[string]pb.CharacterClass{
+	"savasci":  pb.CharacterClass_CLASS_WARRIOR,
+	"cevik":    pb.CharacterClass_CLASS_ROGUE,
+	"buyucu":   pb.CharacterClass_CLASS_MAGE,
+	"saglikci": pb.CharacterClass_CLASS_PRIEST,
+}
+
+var slotByType = map[string]pb.EquipSlot{
+	"silah":   pb.EquipSlot_EQUIP_WEAPON,
+	"zirh":    pb.EquipSlot_EQUIP_ARMOR,
+	"kask":    pb.EquipSlot_EQUIP_HELMET,
+	"eldiven": pb.EquipSlot_EQUIP_GLOVES,
+	"cizme":   pb.EquipSlot_EQUIP_BOOTS,
+	"yuzuk":   pb.EquipSlot_EQUIP_RING1, // iki yuva: RING1 ve RING2
+	"kupe":    pb.EquipSlot_EQUIP_EARRING1,
+	"kemer":   pb.EquipSlot_EQUIP_BELT,
+	"kolye":   pb.EquipSlot_EQUIP_NECKLACE,
+}
+
+// EquipSlotCount, ekipman dizisinin boyu (pb.EquipSlot'un en büyük değeri + 1).
+const EquipSlotCount = int(pb.EquipSlot_EQUIP_NECKLACE) + 1
+
+// SlotsFor, eşya türünün takılabileceği yuvalar (yüzük ve küpe iki yuvaya takılır).
+func SlotsFor(s pb.EquipSlot) []pb.EquipSlot {
+	switch s {
+	case pb.EquipSlot_EQUIP_RING1:
+		return []pb.EquipSlot{pb.EquipSlot_EQUIP_RING1, pb.EquipSlot_EQUIP_RING2}
+	case pb.EquipSlot_EQUIP_EARRING1:
+		return []pb.EquipSlot{pb.EquipSlot_EQUIP_EARRING1, pb.EquipSlot_EQUIP_EARRING2}
+	case pb.EquipSlot_EQUIP_NONE:
+		return nil
+	}
+	return []pb.EquipSlot{s}
+}
+
+// ItemTypes, geçerli eşya türleri.
+var ItemTypes = []string{"iksir", "silah", "zirh", "kask", "eldiven", "cizme", "yuzuk", "kupe", "kemer", "kolye", "diger"}
+
+func readYAML(dir, name string, out any) error {
+	path := filepath.Join(dir, name)
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return fmt.Errorf("%s okunamadı: %w", name, err)
+	}
+	b = bytes.TrimPrefix(b, []byte("\xef\xbb\xbf")) // Not Defteri'nin eklediği BOM
+	dec := yaml.NewDecoder(bytes.NewReader(b))
+	dec.KnownFields(true) // yanlış yazılmış anahtarları yakala
+	if err := dec.Decode(out); err != nil {
+		return fmt.Errorf("%s: %s", name, turkishYAMLError(err))
+	}
+	return nil
+}
+
+func turkishYAMLError(err error) string {
+	s := err.Error()
+	s = strings.TrimPrefix(s, "yaml: ")
+	s = strings.ReplaceAll(s, "unmarshal errors:\n", "")
+	s = strings.ReplaceAll(s, "line ", "satır ")
+	s = strings.ReplaceAll(s, "field ", "anahtar ")
+	s = strings.ReplaceAll(s, " not found in type", " tanınmıyor (yanlış yazılmış olabilir), tür:")
+	s = strings.ReplaceAll(s, "cannot unmarshal", "okunamadı:")
+	s = strings.ReplaceAll(s, "found character that cannot start any token", "satır başında Tab olabilir; boşluk kullan")
+	return s
+}
+
+// Load, dir klasöründeki bütün veri dosyalarını okur ve doğrular. Hataların hepsini birden döndürür.
+func Load(dir string) (*Data, error) {
+	d := &Data{
+		Classes:       map[pb.CharacterClass]*Class{},
+		Skills:        map[string]*Skill{},
+		SkillsByClass: map[pb.CharacterClass][]*Skill{},
+		Monsters:      map[string]*Monster{},
+		Items:         map[string]*Item{},
+	}
+	var cf classesFile
+	var mf monstersFile
+	var af areasFile
+	var itf itemsFile
+	var lf levelsFile
+	var bf bossesFile
+	var sf struct {
+		Yetenekler []Skill `yaml:"yetenekler"`
+	}
+	var errs []error
+	for _, f := range []struct {
+		name string
+		out  any
+	}{
+		{"genel.yaml", &d.Genel}, {"siniflar.yaml", &cf}, {"yetenekler.yaml", &sf},
+		{"canavarlar.yaml", &mf}, {"bolgeler.yaml", &af}, {"esyalar.yaml", &itf}, {"seviyeler.yaml", &lf},
+		{"bosslar.yaml", &bf},
+	} {
+		if err := readYAML(dir, f.name, f.out); err != nil {
+			errs = append(errs, err)
+		}
+	}
+	if len(errs) > 0 {
+		return nil, errors.Join(errs...)
+	}
+	bad := func(format string, a ...any) { errs = append(errs, fmt.Errorf(format, a...)) }
+
+	// Eşyalar
+	for i := range itf.Esyalar {
+		it := &itf.Esyalar[i]
+		if it.Kod == "" || it.Ad == "" {
+			bad("esyalar.yaml: %d. eşyanın kod veya ad alanı boş", i+1)
+			continue
+		}
+		if d.Items[it.Kod] != nil {
+			bad("esyalar.yaml: %q kodu iki kez yazılmış", it.Kod)
+			continue
+		}
+		valid := false
+		for _, t := range ItemTypes {
+			valid = valid || t == it.Tur
+		}
+		if !valid {
+			bad("esyalar.yaml: %s: tur %q tanınmıyor (olabilecekler: %s)", it.Kod, it.Tur, strings.Join(ItemTypes, ", "))
+		}
+		it.Slot = slotByType[it.Tur]
+		for _, c := range it.Siniflar {
+			pc, ok := classCodes[c]
+			if !ok {
+				bad("esyalar.yaml: %s: sınıf %q tanınmıyor (savasci, cevik, buyucu, saglikci)", it.Kod, c)
+			}
+			it.Classes = append(it.Classes, pc)
+		}
+		if it.Seviye < 1 {
+			it.Seviye = 1
+		}
+		if it.Yigin < 1 {
+			it.Yigin = 1
+		}
+		if it.Fiyat < 0 {
+			bad("esyalar.yaml: %s: fiyat eksi olamaz", it.Kod)
+		}
+		if it.IsPotion() && it.HP <= 0 && it.MP <= 0 {
+			bad("esyalar.yaml: %s: iksirin hp veya mp değeri olmalı", it.Kod)
+		}
+		d.Items[it.Kod] = it
+		d.ItemOrder = append(d.ItemOrder, it)
+	}
+	parseItemCount := func(where, s string) (ItemCount, bool) {
+		s = strings.TrimSpace(s)
+		ic := ItemCount{Item: s, Count: 1}
+		if a, b, ok := strings.Cut(s, " x"); ok {
+			n, err := strconv.Atoi(strings.TrimSpace(b))
+			if err != nil || n < 1 {
+				bad("%s: %q anlaşılmadı (örnek: kucuk_can_iksiri x10)", where, s)
+				return ic, false
+			}
+			ic = ItemCount{Item: strings.TrimSpace(a), Count: n}
+		}
+		if d.Items[ic.Item] == nil {
+			bad("%s: %q diye bir eşya yok (esyalar.yaml'daki kodlardan biri olmalı)", where, ic.Item)
+			return ic, false
+		}
+		return ic, true
+	}
+
+	// Sınıflar
+	d.SerbestPuan, d.HPDayaniklilik, d.MPZeka = cf.SerbestPuan, cf.HPDayaniklilik, cf.MPZeka
+	for i := range cf.Siniflar {
+		c := &cf.Siniflar[i]
+		pc, ok := classCodes[c.Kod]
+		if !ok {
+			bad("siniflar.yaml: sınıf kodu %q tanınmıyor (savasci, cevik, buyucu, saglikci)", c.Kod)
+			continue
+		}
+		c.Class = pc
+		switch c.AnaOzellik {
+		case "guc", "cev", "zeka", "day":
+		default:
+			bad("siniflar.yaml: %s: ana_ozellik %q olamaz (guc, cev, zeka, day)", c.Kod, c.AnaOzellik)
+		}
+		if c.Menzil <= 0 || c.SaldiriAraligi <= 0.2 {
+			bad("siniflar.yaml: %s: menzil 0'dan, saldiri_araligi 0.2'den büyük olmalı", c.Kod)
+		}
+		if c.HP <= 0 {
+			bad("siniflar.yaml: %s: hp 0'dan büyük olmalı", c.Kod)
+		}
+		for _, s := range c.BaslangicEsyalari {
+			if ic, ok := parseItemCount("siniflar.yaml: "+c.Kod+": baslangic_esyalari", s); ok {
+				c.StartItems = append(c.StartItems, ic)
+			}
+		}
+		d.Classes[pc] = c
+	}
+	for kod, pc := range classCodes {
+		if d.Classes[pc] == nil {
+			bad("siniflar.yaml: %q sınıfı eksik", kod)
+		}
+	}
+
+	// Skill'ler
+	for i := range sf.Yetenekler {
+		s := &sf.Yetenekler[i]
+		if s.Kod == "" || d.Skills[s.Kod] != nil {
+			bad("yetenekler.yaml: %d. skill'in kodu boş veya tekrar ediyor (%q)", i+1, s.Kod)
+			continue
+		}
+		pc, ok := classCodes[s.Sinif]
+		if !ok {
+			bad("yetenekler.yaml: %s: sinif %q tanınmıyor", s.Kod, s.Sinif)
+			continue
+		}
+		s.Class = pc
+		if s.Tur != SkillDamage && s.Tur != SkillHeal {
+			bad("yetenekler.yaml: %s: tur %q olamaz (hasar veya iyilestirme)", s.Kod, s.Tur)
+		}
+		switch s.Alan {
+		case AreaSingle:
+		case AreaAroundSelf, AreaAroundTarget:
+			if s.Yaricap <= 0 {
+				bad("yetenekler.yaml: %s: alan skill'inde yaricap 0'dan büyük olmalı", s.Kod)
+			}
+		default:
+			bad("yetenekler.yaml: %s: alan %q olamaz (tek, kendi_cevresi, hedef_cevresi)", s.Kod, s.Alan)
+		}
+		if s.Carpan <= 0 || s.Bekleme < 0 || s.MP < 0 {
+			bad("yetenekler.yaml: %s: carpan 0'dan büyük, bekleme ve mp eksi olmamalı", s.Kod)
+		}
+		if s.Seviye < 1 {
+			s.Seviye = 1
+		}
+		if s.Menzil <= 0 && d.Classes[pc] != nil {
+			s.Menzil = d.Classes[pc].Menzil
+		}
+		d.Skills[s.Kod] = s
+		d.SkillOrder = append(d.SkillOrder, s)
+		d.SkillsByClass[pc] = append(d.SkillsByClass[pc], s)
+	}
+
+	// Canavarlar
+	d.SeviyeArtisi = mf.SeviyeArtisi
+	for i := range mf.Canavarlar {
+		m := &mf.Canavarlar[i]
+		if m.Kod == "" || d.Monsters[m.Kod] != nil {
+			bad("canavarlar.yaml: %d. canavarın kodu boş veya tekrar ediyor (%q)", i+1, m.Kod)
+			continue
+		}
+		if m.HP <= 0 || m.Hiz <= 0 || m.SaldiriAraligi <= 0.2 || m.Menzil <= 0 || m.YenidenDogma <= 0 {
+			bad("canavarlar.yaml: %s: hp, hiz, menzil, yeniden_dogma 0'dan; saldiri_araligi 0.2'den büyük olmalı", m.Kod)
+		}
+		if m.Seviye.Min == 0 {
+			bad("canavarlar.yaml: %s: seviye yazılmamış", m.Kod)
+		}
+		if m.Gold[1] < m.Gold[0] || m.Gold[0] < 0 {
+			bad("canavarlar.yaml: %s: gold [en az, en çok] biçiminde olmalı", m.Kod)
+		}
+		if m.Boyut <= 0 {
+			m.Boyut = 1
+		}
+		hasRare := false
+		for _, dr := range m.Dusenler {
+			it := d.Items[dr.Esya]
+			if it == nil {
+				bad("canavarlar.yaml: %s: düşen eşya %q esyalar.yaml'da yok", m.Kod, dr.Esya)
+				continue
+			}
+			if dr.Sans <= 0 || dr.Sans > 100 {
+				bad("canavarlar.yaml: %s: %s şansı 0 ile 100 arasında olmalı (yüzde)", m.Kod, dr.Esya)
+			}
+			hasRare = hasRare || it.Nadir
+		}
+		if m.KesinNadir && !hasRare {
+			bad("canavarlar.yaml: %s: kesin_nadir açık ama düşenlerde nadir eşya yok", m.Kod)
+		}
+		d.Monsters[m.Kod] = m
+		d.MonsterOrder = append(d.MonsterOrder, m)
+	}
+
+	// Bölgeler
+	d.KovalamaMesafesi = af.KovalamaMesafesi
+	if d.KovalamaMesafesi <= 0 {
+		d.KovalamaMesafesi = 25
+	}
+	for i, a := range af.Bolgeler {
+		if d.Monsters[a.Canavar] == nil {
+			bad("bolgeler.yaml: %d. bölge: canavar %q canavarlar.yaml'da yok", i+1, a.Canavar)
+			continue
+		}
+		if d.Monsters[a.Canavar].Boss {
+			bad("bolgeler.yaml: %d. bölge: %s bir boss; bosslar bosslar.yaml'a yazılır", i+1, a.Canavar)
+			continue
+		}
+		if a.Adet < 1 || a.Yaricap < 0 {
+			bad("bolgeler.yaml: %d. bölge: adet en az 1, yaricap eksi olmamalı", i+1)
+			continue
+		}
+		d.Areas = append(d.Areas, a)
+	}
+
+	// Bosslar
+	d.BossHours, d.BossMinGap = bf.SaatAraligi, bf.EnAzAraDk
+	if d.BossHours[0] < 0 || d.BossHours[1] > 24 || d.BossHours[1] <= d.BossHours[0] {
+		bad("bosslar.yaml: saat_araligi [başlangıç, bitiş] 0-24 arasında olmalı, örnek [10, 24]")
+	}
+	for i, b := range bf.Bosslar {
+		m := d.Monsters[b.Canavar]
+		switch {
+		case m == nil:
+			bad("bosslar.yaml: %d. boss: canavar %q canavarlar.yaml'da yok", i+1, b.Canavar)
+		case !m.Boss:
+			bad("bosslar.yaml: %s canavarlar.yaml'da \"boss: true\" değil", b.Canavar)
+		case b.Gunde < 1 || b.Gunde > 24:
+			bad("bosslar.yaml: %s: gunde 1 ile 24 arasında olmalı", b.Canavar)
+		case b.KalmaSuresiDk <= 0:
+			bad("bosslar.yaml: %s: kalma_suresi_dk 0'dan büyük olmalı", b.Canavar)
+		default:
+			d.Bosses = append(d.Bosses, b)
+		}
+	}
+
+	// Seviyeler
+	if len(lf.GerekenXP) < 1 {
+		bad("seviyeler.yaml: gereken_xp listesi boş")
+	}
+	d.XPForLevel = append([]int64{0}, lf.GerekenXP...)
+	d.MaxLevel = int32(len(lf.GerekenXP) + 1)
+	for i, x := range lf.GerekenXP {
+		if x <= 0 {
+			bad("seviyeler.yaml: %d. seviyenin XP'si 0'dan büyük olmalı", i+1)
+		}
+	}
+
+	// Genel
+	g := &d.Genel
+	if g.Dovus.OdulKime != "en_cok_hasar" && g.Dovus.OdulKime != "son_vurus" {
+		bad("genel.yaml: dovus.odul_kime %q olamaz (en_cok_hasar veya son_vurus)", g.Dovus.OdulKime)
+	}
+	if g.Envanter.YuvaSayisi < 5 || g.Envanter.YuvaSayisi > 200 {
+		bad("genel.yaml: envanter.yuva_sayisi 5 ile 200 arasında olmalı")
+	}
+	if g.Yenilenme.Aralik <= 0 {
+		bad("genel.yaml: yenilenme.aralik 0'dan büyük olmalı")
+	}
+	if g.Pazar.SayfaBoyu <= 0 {
+		g.Pazar.SayfaBoyu = 30
+	}
+	if g.Sandik.Sure <= 0 || g.Sandik.AcmaMesafesi <= 0 {
+		bad("genel.yaml: sandik.sure ve sandik.acma_mesafesi 0'dan büyük olmalı")
+	}
+	if g.Sehir.IslemMesafesi <= 0 {
+		g.Sehir.IslemMesafesi = 8
+	}
+
+	if len(errs) > 0 {
+		return nil, errors.Join(errs...)
+	}
+	return d, nil
+}
+
+// ---------------- Hesaplar ----------------
+
+// BaseStats, sınıfın o seviyedeki otomatik özellikleri (serbest puanlar hariç).
+func (d *Data) BaseStats(c pb.CharacterClass, level int32) Stats {
+	cl := d.Classes[c]
+	return cl.Baslangic.Add(cl.SeviyeBasi.Scale(level - 1))
+}
+
+// FreePointsTotal, o seviyeye kadar kazanılan toplam serbest puan.
+func (d *Data) FreePointsTotal(level int32) int32 { return (level - 1) * d.SerbestPuan }
+
+// XPNeeded, level seviyesini bitirmek için gereken XP (en üst seviyede 0).
+func (d *Data) XPNeeded(level int32) int64 {
+	if level < 1 || level >= d.MaxLevel {
+		return 0
+	}
+	return d.XPForLevel[level]
+}

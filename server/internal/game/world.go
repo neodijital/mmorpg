@@ -4,11 +4,13 @@ import (
 	"context"
 	"log/slog"
 	"math"
+	"math/rand/v2"
 	"strings"
 	"time"
 	"unicode"
 	"unicode/utf8"
 
+	"mmo/internal/gamedata"
 	"mmo/internal/netx"
 	"mmo/internal/pb"
 	"mmo/internal/session"
@@ -22,7 +24,7 @@ const (
 	maxChatRunes    = 200
 )
 
-// Entity, haritadaki her şeyin (oyuncu, ileride NPC/canavar) ortak kısmıdır.
+// Entity, haritadaki her şeyin (oyuncu, NPC, canavar) ortak kısmıdır.
 type Entity struct {
 	ID      uint32
 	Kind    int32
@@ -33,8 +35,14 @@ type Entity struct {
 	X, Z    float32
 	Yaw     float32
 	Moving  bool
+	HP      int32
+	MaxHP   int32
+	Dead    bool
+	TypeID  string // canavar/NPC türü
+	Owner   uint32 // sandığın sahibi (oyuncu varlık numarası)
 
 	dirty   bool // bu tick'te hareket etti mi
+	hpDirty bool // bu tick'te canı değişti mi
 	cell    int
 	cellPos int
 }
@@ -43,6 +51,7 @@ func (e *Entity) info() *pb.EntityInfo {
 	return &pb.EntityInfo{
 		EntityId: e.ID, Kind: e.Kind, Name: e.Name, Class: e.Class, Faction: e.Faction,
 		Level: e.Level, Position: &pb.Vec2{X: e.X, Z: e.Z}, Yaw: e.Yaw, Moving: e.Moving,
+		Hp: e.HP, MaxHp: e.MaxHP, TypeId: e.TypeID, Dead: e.Dead, OwnerId: e.Owner,
 	}
 }
 
@@ -58,6 +67,27 @@ type Player struct {
 	lastMove time.Time
 	lastChat time.Time
 	lastSave time.Time
+
+	// Dövüş ve eşya
+	dv          derived
+	alloc       gamedata.Stats // dağıtılmış serbest puanlar
+	exp         int64          // bu seviyedeki XP
+	gold        int64
+	MP          int32
+	inv         *Inventory
+	target      uint32
+	nextAttack  time.Time
+	lastCombat  time.Time
+	nextRegen   time.Time
+	cooldowns   map[string]time.Time
+	gcdUntil    time.Time
+	potionUntil time.Time
+
+	openChest     uint32 // açık sandık penceresi
+	needInit      bool   // GameData + durum bir sonraki tick'te gönderilecek
+	stateDirty    bool
+	invDirty      bool
+	pendingCombat []*pb.CombatEvent
 }
 
 // ---- Dünya döngüsüne gelen olaylar ----
@@ -102,6 +132,7 @@ type WorldConfig struct {
 	ResumeGrace  time.Duration
 	SaveInterval time.Duration
 	ChatCooldown time.Duration
+	Data         *gamedata.Data
 }
 
 // World, bir haritanın tüm durumudur. Tek bir goroutine'de çalışır (kilit gerekmez):
@@ -120,6 +151,13 @@ type World struct {
 	nextID    uint32
 	tick      uint32
 
+	data     *gamedata.Data
+	monsters map[uint32]*Monster
+	npcs     map[uint32]*Entity
+	chests   map[uint32]*Chest
+	bosses   []*bossState
+	rng      *rand.Rand
+
 	stats *Stats
 }
 
@@ -135,7 +173,29 @@ func NewWorld(cfg WorldConfig, saver *Saver, stats *Stats, log *slog.Logger) *Wo
 		byName:    make(map[string]*Player),
 		byResume:  make(map[string]*Player),
 		stats:     stats,
+		data:      cfg.Data,
+		monsters:  make(map[uint32]*Monster),
+		npcs:      make(map[uint32]*Entity),
+		chests:    make(map[uint32]*Chest),
+		rng:       rand.New(rand.NewPCG(uint64(time.Now().UnixNano()), 7)),
 	}
+}
+
+// Populate, NPC'leri ve canavarları haritaya yerleştirir (Run'dan önce bir kez).
+func (w *World) Populate() {
+	s := w.data.Genel.Sehir
+	for _, n := range []struct {
+		typ string
+		npc gamedata.NPC
+	}{{"tuccar", s.Tuccar}, {"pazarci", s.Pazarci}} {
+		w.nextID++
+		e := &Entity{ID: w.nextID, Kind: KindNPC, Name: n.npc.Ad, TypeID: n.typ, X: n.npc.X, Z: n.npc.Z,
+			HP: 1, MaxHP: 1, Level: 1, cell: -1}
+		w.npcs[e.ID] = e
+		w.grid.Add(e)
+	}
+	w.spawnMonsters()
+	w.setupBosses(time.Now())
 }
 
 // Post, dünya döngüsüne bir olay gönderir (her goroutine'den çağrılabilir).
@@ -221,10 +281,12 @@ func (w *World) join(e evJoin) joinResult {
 			Class: pb.CharacterClass(ch.Class), Faction: pb.Faction(ch.Faction), Level: ch.Level,
 			X: x, Z: z, Yaw: ch.Yaw, cell: -1,
 		},
-		char:     ch,
-		known:    make(map[uint32]uint32),
-		lastSave: time.Now(),
+		char:      ch,
+		known:     make(map[uint32]uint32),
+		lastSave:  time.Now(),
+		cooldowns: make(map[string]time.Time),
 	}
+	w.loadCombatState(p, ch)
 	w.players[p.ID] = p
 	w.byAccount[ch.AccountID] = p
 	w.byName[strings.ToLower(ch.Name)] = p
@@ -249,8 +311,47 @@ func (w *World) attach(p *Player, c *netx.Conn) {
 	p.resumeToken = session.NewToken()
 	w.byResume[p.resumeToken] = p
 	p.lastMove = time.Now()
+	p.needInit = true
 	// Görüş listesini sıfırla: bir sonraki tick'te çevredeki herkes yeniden gönderilir.
 	clear(p.known)
+}
+
+// loadCombatState, veritabanındaki karakterden seviye, özellik, envanter, HP/MP kurar.
+func (w *World) loadCombatState(p *Player, ch *store.Character) {
+	d := w.data
+	if d.Classes[p.Class] == nil {
+		w.log.Warn("bilinmeyen sınıf, savaşçı sayıldı", "isim", ch.Name, "sinif", ch.Class)
+		p.Class = pb.CharacterClass_CLASS_WARRIOR
+	}
+	p.Level = min(max(ch.Level, 1), d.MaxLevel)
+	p.alloc = gamedata.Stats{Guc: ch.StatStr, Cev: ch.StatDex, Zeka: ch.StatInt, Day: ch.StatVit}
+	if w.freePoints(p) < 0 { // kurgu değişip seviye başı puan azaldıysa puanlar iade edilir
+		p.alloc = gamedata.Stats{}
+	}
+	p.exp = max(ch.Exp, 0)
+	p.gold = max(ch.Gold, 0)
+	inv, fresh, dropped := LoadInventory(d, d.Genel.Envanter.YuvaSayisi, ch.Inventory, ch.Equipment)
+	p.inv = inv
+	if fresh {
+		w.giveStarterKit(p)
+	}
+	if len(dropped) > 0 {
+		w.log.Warn("veri dosyasında olmayan eşyalar envanterden düştü", "isim", ch.Name, "esyalar", dropped)
+	}
+	w.recalc(p)
+	for p.Level < d.MaxLevel && p.exp >= d.XPNeeded(p.Level) { // XP tablosu değiştiyse
+		p.exp -= d.XPNeeded(p.Level)
+		p.Level++
+	}
+	w.recalc(p)
+	p.HP = min(ch.HP, p.MaxHP)
+	p.MP = min(max(ch.MP, 0), p.dv.MaxMP)
+	if p.HP <= 0 { // ölü çıkış yapmışsa şehirde dirilir
+		o, s := d.Genel.Olum, d.Genel.Sehir
+		p.HP = max(1, int32(float64(p.MaxHP)*o.DirilmeHPOrani))
+		p.MP = int32(float64(p.dv.MaxMP) * o.DirilmeMPOrani)
+		p.X, p.Z = s.X, s.Z
+	}
 }
 
 func (w *World) enterWorldOK(p *Player) *pb.Envelope {
@@ -310,6 +411,12 @@ func (w *World) saveAsync(p *Player) {
 	p.char.X, p.char.Z, p.char.Yaw = p.X, p.Z, p.Yaw
 	p.char.MapID = w.cfg.MapID
 	p.char.Level = p.Level
+	p.char.Exp, p.char.Gold, p.char.HP, p.char.MP = p.exp, p.gold, p.HP, p.MP
+	if p.Dead {
+		p.char.HP = 0
+	}
+	p.char.StatStr, p.char.StatDex, p.char.StatInt, p.char.StatVit = p.alloc.Guc, p.alloc.Cev, p.alloc.Zeka, p.alloc.Day
+	p.char.Inventory, p.char.Equipment = p.inv.MarshalDB()
 	snapshot := *p.char
 	p.lastSave = time.Now()
 	w.saver.Save(&snapshot)
@@ -323,6 +430,26 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 		w.handleMove(p, m.MoveReq)
 	case *pb.Envelope_ChatSend:
 		w.handleChat(p, m.ChatSend)
+	case *pb.Envelope_AttackReq:
+		w.handleAttack(p, m.AttackReq)
+	case *pb.Envelope_UseSkillReq:
+		w.handleUseSkill(p, m.UseSkillReq)
+	case *pb.Envelope_UseItemReq:
+		w.handleUseItem(p, m.UseItemReq)
+	case *pb.Envelope_UnequipReq:
+		w.handleUnequip(p, m.UnequipReq)
+	case *pb.Envelope_ShopBuyReq:
+		w.handleShopBuy(p, m.ShopBuyReq)
+	case *pb.Envelope_ShopSellReq:
+		w.handleShopSell(p, m.ShopSellReq)
+	case *pb.Envelope_AddStatReq:
+		w.handleAddStat(p, m.AddStatReq)
+	case *pb.Envelope_ReviveReq:
+		w.handleRevive(p)
+	case *pb.Envelope_OpenChestReq:
+		w.handleOpenChest(p, m.OpenChestReq)
+	case *pb.Envelope_TakeChestReq:
+		w.handleTakeChest(p, m.TakeChestReq)
 	}
 }
 
@@ -339,6 +466,10 @@ func (w *World) handleMove(p *Player, req *pb.MoveRequest) {
 	nx, nz, yaw := req.Position.X, req.Position.Z, req.Yaw
 	now := time.Now()
 	if !finite(nx) || !finite(nz) || !finite(yaw) {
+		w.correct(p)
+		return
+	}
+	if p.Dead { // ölüler yürüyemez
 		w.correct(p)
 		return
 	}
@@ -438,10 +569,28 @@ func (w *World) doTick() {
 	w.tick++
 	tick := w.tick
 	now := time.Now()
+	dt := 1 / float32(w.cfg.TickRate)
+
+	for _, m := range w.monsters {
+		w.updateMonster(m, now, dt)
+	}
+	if tick%uint32(w.cfg.TickRate) == 0 { // saniyede bir
+		w.updateChests(now)
+		w.updateBosses(now)
+	}
+	for _, p := range w.players {
+		w.updatePlayerCombat(p, now)
+	}
 
 	for _, p := range w.players {
 		if p.conn == nil {
+			p.pendingCombat = p.pendingCombat[:0]
 			continue
+		}
+		if p.needInit {
+			p.needInit = false
+			p.conn.Send(w.gameDataMsg())
+			p.stateDirty, p.invDirty = true, true
 		}
 		var upd *pb.WorldUpdate
 		ensure := func() {
@@ -456,13 +605,24 @@ func (w *World) doTick() {
 			if _, seen := p.known[e.ID]; !seen {
 				ensure()
 				upd.Spawns = append(upd.Spawns, e.info())
-			} else if e.dirty {
-				ensure()
-				upd.Moves = append(upd.Moves, &pb.EntityMove{
-					EntityId: e.ID, Position: &pb.Vec2{X: e.X, Z: e.Z}, Yaw: e.Yaw, Moving: e.Moving})
+			} else {
+				if e.dirty {
+					ensure()
+					upd.Moves = append(upd.Moves, &pb.EntityMove{
+						EntityId: e.ID, Position: &pb.Vec2{X: e.X, Z: e.Z}, Yaw: e.Yaw, Moving: e.Moving})
+				}
+				if e.hpDirty {
+					ensure()
+					upd.Hps = append(upd.Hps, &pb.EntityHp{EntityId: e.ID, Hp: e.HP, MaxHp: e.MaxHP, Dead: e.Dead})
+				}
 			}
 			p.known[e.ID] = tick
 		})
+		if len(p.pendingCombat) > 0 {
+			ensure()
+			upd.Combat = p.pendingCombat
+			p.pendingCombat = nil
+		}
 		for id, t := range p.known {
 			if t != tick {
 				ensure()
@@ -473,10 +633,21 @@ func (w *World) doTick() {
 		if upd != nil {
 			p.conn.Send(&pb.Envelope{Payload: &pb.Envelope_WorldUpdate{WorldUpdate: upd}})
 		}
+		if p.invDirty {
+			p.invDirty = false
+			p.conn.Send(&pb.Envelope{Payload: &pb.Envelope_Inventory{Inventory: p.inv.toPB()}})
+		}
+		if p.stateDirty {
+			p.stateDirty = false
+			p.conn.Send(w.playerStateMsg(p))
+		}
 	}
 
+	for _, m := range w.monsters {
+		m.dirty, m.hpDirty = false, false
+	}
 	for _, p := range w.players {
-		p.dirty = false
+		p.dirty, p.hpDirty = false, false
 		if p.conn == nil && now.Sub(p.linkdeadAt) > w.cfg.ResumeGrace {
 			w.removePlayer(p, "bağlantı zaman aşımı")
 			continue

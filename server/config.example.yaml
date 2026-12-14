@@ -45,3 +45,4 @@ game:
   max_packets_per_second: 50
   chat_cooldown: "700ms"
   debug_listen: "127.0.0.1:7199"   # izleme: http://127.0.0.1:7199/debug/vars
+  data_dir: "data"         # oyun verisi (server\data): sınıflar, canavarlar, eşyalar, XP tablosu

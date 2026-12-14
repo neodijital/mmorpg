@@ -288,11 +288,12 @@ func (s *Server) createChar(ctx context.Context, st *connState, req *pb.CreateCh
 		Class:     int16(req.Class),
 		Faction:   int16(req.Faction),
 		Level:     1,
-		HP:        100,
-		MP:        50,
-		MapID:     s.cfg.Login.StartMapID,
-		X:         s.cfg.Login.StartX,
-		Z:         s.cfg.Login.StartZ,
+		// Çok büyük yazılır: oyun sunucusu ilk girişte sınıfın azami HP/MP'sine indirir (tam dolu başlar).
+		HP:    1_000_000,
+		MP:    1_000_000,
+		MapID: s.cfg.Login.StartMapID,
+		X:     s.cfg.Login.StartX,
+		Z:     s.cfg.Login.StartZ,
 	}
 	ok, err := s.store.CreateCharacter(ctx, ch, s.cfg.Login.MaxCharacters)
 	switch {

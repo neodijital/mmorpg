@@ -1,0 +1,28 @@
+# Oyun verisi (kod bilmeden düzenlenebilir)
+
+Bu klasördeki dosyalar oyunun bütün sayılarıdır: sınıflar, skill'ler, canavarlar, eşyalar, XP tablosu.
+Asıl kurgu Google Drive'daki **"Diyarlar – Oyun Kurgusu (Dövüş ve Ekonomi)"** belgesindedir;
+buradaki sayılar o belgeden aktarılır.
+
+Düzenleme kuralları:
+- Dosyalar YAML biçiminde. `#` ile başlayan satırlar açıklamadır, oyun okumaz.
+- Girintiler (satır başındaki boşluklar) önemlidir: **boşluk** kullan, Tab kullanma.
+- Ondalık sayılarda **nokta** kullan: `1.8` (virgül değil).
+- `kod:` alanları eşyanın/canavarın kimliğidir; oyuncuların envanteri bu kodla kaydedilir.
+  Var olan bir kodu **değiştirme** (adını değiştirebilirsin: `ad:`). Yeni şey eklerken yeni bir kod uydur
+  (küçük harf, Türkçe karakter ve boşluk yok: `buyuk_can_iksiri`).
+- Değişiklikten sonra oyun sunucusunu yeniden başlat. Bir hata varsa sunucu açılmaz ve hangi dosyanın
+  hangi satırında ne olduğunu Türkçe yazar.
+- Sunucuyu yeniden başlatmadan önce denemek için: `bin\gameserver.exe -config config.yaml -check-data`
+
+Dosyalar:
+| Dosya | İçinde ne var |
+|---|---|
+| `genel.yaml` | Hasar formülü sabitleri, kritik/ıskalama, can yenilenmesi, ölüm cezası, şehir, envanter, pazar |
+| `siniflar.yaml` | 4 sınıfın başlangıç özellikleri, seviye başı artış, menzil, saldırı hızı, başlangıç eşyaları |
+| `seviyeler.yaml` | Her seviye için gereken XP |
+| `yetenekler.yaml` | Skill'ler |
+| `canavarlar.yaml` | Canavar türleri ve ne düşürdükleri |
+| `bolgeler.yaml` | Canavarların haritada nerede, kaç tane doğduğu |
+| `bosslar.yaml` | Bossların günde kaç kez, nerede çıktığı |
+| `esyalar.yaml` | İksirler, silahlar, zırhlar, nadir eşyalar ve fiyatları |

@@ -1,0 +1,214 @@
+package game
+
+import (
+	"fmt"
+	"math"
+	"time"
+
+	"mmo/internal/gamedata"
+	"mmo/internal/pb"
+)
+
+func (w *World) nearNPC(p *Player, npc gamedata.NPC) bool {
+	r := w.data.Genel.Sehir.IslemMesafesi + float32(w.data.Genel.Dovus.MenzilPayi)
+	return within(p.X, p.Z, npc.X, npc.Z, r)
+}
+
+// giveStarterKit, yeni karakterin başlangıç eşyalarını verir ve silah/zırhı giydirir.
+func (w *World) giveStarterKit(p *Player) {
+	for _, ic := range w.data.Classes[p.Class].StartItems {
+		it := w.data.Items[ic.Item]
+		if it.Slot != pb.EquipSlot_EQUIP_NONE && it.AllowedFor(p.Class) {
+			if es := freeEquipSlot(p.inv, it); es != pb.EquipSlot_EQUIP_NONE && ic.Count == 1 {
+				p.inv.Equip[es] = it.Kod
+				continue
+			}
+		}
+		p.inv.Add(w.data, ic.Item, ic.Count)
+	}
+}
+
+func (w *World) handleUseItem(p *Player, req *pb.UseItemRequest) {
+	slot := int(req.Slot)
+	if slot < 0 || slot >= len(p.inv.Slots) || p.inv.Slots[slot].ID == "" {
+		return
+	}
+	it := w.data.Items[p.inv.Slots[slot].ID]
+	switch {
+	case it.IsPotion():
+		w.drinkPotion(p, slot, it)
+	case it.Slot != pb.EquipSlot_EQUIP_NONE:
+		w.equip(p, slot, it)
+	default:
+		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, it.Ad+" kullanılamaz")
+	}
+}
+
+func (w *World) drinkPotion(p *Player, slot int, it *gamedata.Item) {
+	now := time.Now()
+	if p.Dead {
+		w.sendError(p, pb.ResultCode_ERR_DEAD, "ölüyken iksir içilemez")
+		return
+	}
+	if now.Before(p.potionUntil) {
+		w.sendError(p, pb.ResultCode_ERR_COOLDOWN, "iksir henüz hazır değil")
+		return
+	}
+	if (it.HP <= 0 || p.HP >= p.MaxHP) && (it.MP <= 0 || p.MP >= p.dv.MaxMP) {
+		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "zaten dolu")
+		return
+	}
+	p.inv.Take(slot, 1)
+	p.invDirty = true
+	p.potionUntil = now.Add(time.Duration(w.data.Genel.Envanter.IksirBekleme * float64(time.Second)))
+	if it.HP > 0 {
+		p.HP = min(p.MaxHP, p.HP+it.HP)
+		p.hpDirty = true
+		w.emitCombat(p.ID, p.ID, "", it.HP, pb.CombatKind_HEAL, p.X, p.Z)
+	}
+	if it.MP > 0 {
+		p.MP = min(p.dv.MaxMP, p.MP+it.MP)
+	}
+	p.stateDirty = true
+}
+
+func (w *World) equip(p *Player, slot int, it *gamedata.Item) {
+	if !it.AllowedFor(p.Class) {
+		w.sendError(p, pb.ResultCode_ERR_WRONG_CLASS, it.Ad+" senin sınıfın için değil")
+		return
+	}
+	if p.Level < it.Seviye {
+		w.sendError(p, pb.ResultCode_ERR_LEVEL_TOO_LOW, fmt.Sprintf("%s için %d. seviye gerekli", it.Ad, it.Seviye))
+		return
+	}
+	es := freeEquipSlot(p.inv, it)
+	if es == pb.EquipSlot_EQUIP_NONE {
+		es = gamedata.SlotsFor(it.Slot)[0] // hepsi doluysa ilkinin yerine
+	}
+	old := p.inv.Equip[es]
+	p.inv.Equip[es] = it.Kod
+	p.inv.Slots[slot] = Slot{}
+	if old != "" {
+		p.inv.Slots[slot] = Slot{ID: old, Count: 1} // eskisi aynı yuvaya
+	}
+	p.invDirty = true
+	w.recalc(p)
+}
+
+// freeEquipSlot, eşyanın takılabileceği boş yuva (yoksa EQUIP_NONE).
+func freeEquipSlot(inv *Inventory, it *gamedata.Item) pb.EquipSlot {
+	for _, s := range gamedata.SlotsFor(it.Slot) {
+		if inv.Equip[s] == "" {
+			return s
+		}
+	}
+	return pb.EquipSlot_EQUIP_NONE
+}
+
+func (w *World) handleUnequip(p *Player, req *pb.UnequipRequest) {
+	es := req.EquipSlot
+	if es <= pb.EquipSlot_EQUIP_NONE || int(es) >= len(p.inv.Equip) || p.inv.Equip[es] == "" {
+		return
+	}
+	free := p.inv.FreeSlot()
+	if free < 0 {
+		w.sendError(p, pb.ResultCode_ERR_INVENTORY_FULL, "envanterin dolu")
+		return
+	}
+	p.inv.Slots[free] = Slot{ID: p.inv.Equip[es], Count: 1}
+	p.inv.Equip[es] = ""
+	p.invDirty = true
+	w.recalc(p)
+}
+
+func (w *World) handleShopBuy(p *Player, req *pb.ShopBuyRequest) {
+	it := w.data.Items[req.ItemId]
+	count := int(req.Count)
+	switch {
+	case it == nil || !it.Dukkanda:
+		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "tüccar bunu satmıyor")
+		return
+	case count < 1 || count > 1000:
+		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "geçersiz adet")
+		return
+	case !w.nearNPC(p, w.data.Genel.Sehir.Tuccar):
+		w.sendError(p, pb.ResultCode_ERR_OUT_OF_RANGE, "tüccara yaklaş")
+		return
+	}
+	cost := it.Fiyat * int64(count)
+	if p.gold < cost {
+		w.sendError(p, pb.ResultCode_ERR_NOT_ENOUGH_GOLD, "yeterli Gold yok")
+		return
+	}
+	if !p.inv.Space(w.data, []gamedata.ItemCount{{Item: it.Kod, Count: count}}) {
+		w.sendError(p, pb.ResultCode_ERR_INVENTORY_FULL, "envanterinde yer yok")
+		return
+	}
+	p.inv.Add(w.data, it.Kod, count)
+	p.gold -= cost
+	p.invDirty, p.stateDirty = true, true
+	w.sendSystem(p, fmt.Sprintf("%d × %s aldın (−%d Gold)", count, it.Ad, cost))
+}
+
+func (w *World) sellPrice(it *gamedata.Item) int64 {
+	return int64(math.Floor(float64(it.Fiyat) * w.data.Genel.Envanter.NPCSatisOrani))
+}
+
+func (w *World) handleShopSell(p *Player, req *pb.ShopSellRequest) {
+	slot, count := int(req.Slot), int(req.Count)
+	if slot < 0 || slot >= len(p.inv.Slots) || p.inv.Slots[slot].ID == "" {
+		return
+	}
+	if !w.nearNPC(p, w.data.Genel.Sehir.Tuccar) {
+		w.sendError(p, pb.ResultCode_ERR_OUT_OF_RANGE, "tüccara yaklaş")
+		return
+	}
+	it := w.data.Items[p.inv.Slots[slot].ID]
+	if count < 1 || !p.inv.Take(slot, count) {
+		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "geçersiz adet")
+		return
+	}
+	gain := w.sellPrice(it) * int64(count)
+	p.gold += gain
+	p.invDirty, p.stateDirty = true, true
+	w.sendSystem(p, fmt.Sprintf("%d × %s sattın (+%d Gold)", count, it.Ad, gain))
+}
+
+// gameDataMsg, istemciye girişte gönderilen oyun verisi (isimler, skill'ler, eşyalar).
+func (w *World) gameDataMsg() *pb.Envelope {
+	d := w.data
+	gd := &pb.GameData{
+		ShopRange:         d.Genel.Sehir.IslemMesafesi,
+		MarketTaxPercent:  int32(d.Genel.Pazar.VergiYuzde),
+		MarketMaxListings: int32(d.Genel.Pazar.EnFazlaIlan),
+	}
+	for _, it := range d.ItemOrder {
+		gd.Items = append(gd.Items, &pb.ItemDef{
+			Id: it.Kod, Name: it.Ad, Type: it.Tur, EquipSlot: it.Slot, Level: it.Seviye, Classes: it.Classes,
+			Attack: it.Saldiri, Armor: it.Zirh, Str: it.Guc, Dex: it.Cev, Int: it.Zeka, Vit: it.Day,
+			HealHp: it.HP, HealMp: it.MP, Price: it.Fiyat, SellPrice: w.sellPrice(it), Rare: it.Nadir,
+			MaxStack: int32(it.Yigin), Description: it.Aciklama, Color: it.Renk,
+		})
+		if it.Dukkanda {
+			gd.ShopItems = append(gd.ShopItems, it.Kod)
+		}
+	}
+	for _, s := range d.SkillOrder {
+		gd.Skills = append(gd.Skills, &pb.SkillDef{
+			Id: s.Kod, Name: s.Ad, Class: s.Class, Level: s.Seviye, Mp: s.MP,
+			CooldownMs: int32(s.Bekleme * 1000), Range: float32(s.Menzil), Kind: s.Tur, Area: s.Alan,
+			Radius: float32(s.Yaricap), Description: s.Aciklama,
+		})
+	}
+	for _, m := range d.MonsterOrder {
+		gd.Monsters = append(gd.Monsters, &pb.MonsterDef{
+			Id: m.Kod, Name: m.Ad, Color: m.Renk, Scale: m.Boyut, Boss: m.Boss, Shape: m.Gorunum})
+	}
+	for _, c := range []pb.CharacterClass{pb.CharacterClass_CLASS_WARRIOR, pb.CharacterClass_CLASS_ROGUE,
+		pb.CharacterClass_CLASS_MAGE, pb.CharacterClass_CLASS_PRIEST} {
+		cl := d.Classes[c]
+		gd.Classes = append(gd.Classes, &pb.ClassDef{Class: c, AttackRange: float32(cl.Menzil),
+			AttackIntervalMs: int32(cl.SaldiriAraligi * 1000), Name: cl.Ad, Description: cl.Aciklama})
+	}
+	return &pb.Envelope{Payload: &pb.Envelope_GameData{GameData: gd}}
+}

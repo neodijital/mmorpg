@@ -1,0 +1,65 @@
+# Sınıflar. Kurgu belgesi: "1. Sınıflar" ve "2. Karakter özellikleri".
+# ozellik kısaltmaları: guc = Güç, cev = Çeviklik, zeka = Zekâ, day = Dayanıklılık
+# Azami HP = hp + (seviye−1) × hp_seviye_basi + Dayanıklılık × hp_dayaniklilik_basina
+# Azami MP = mp + (seviye−1) × mp_seviye_basi + Zekâ × mp_zeka_basina
+
+serbest_puan_seviye_basi: 2
+hp_dayaniklilik_basina: 8
+mp_zeka_basina: 4
+
+siniflar:
+  - kod: savasci          # bu kodu değiştirme
+    ad: Savaşçı
+    aciklama: Ağır zırh ve kalkan. Ön safta durur, darbeleri karşılar.
+    ana_ozellik: guc
+    menzil: 2.5            # metre
+    saldiri_araligi: 1.6   # saniyede bir vuruş
+    baslangic: { guc: 14, cev: 8, zeka: 5, day: 12 }
+    seviye_basi: { guc: 2, cev: 1, zeka: 0, day: 2 }
+    hp: 160
+    hp_seviye_basi: 22
+    mp: 40
+    mp_seviye_basi: 4
+    baslangic_esyalari: [egitim_kilici, kumas_zirh, kucuk_can_iksiri x10]
+
+  - kod: cevik
+    ad: Çevik
+    aciklama: Hızlı ve sinsi. Yakın dövüşte yüksek kritik hasar verir.
+    ana_ozellik: cev
+    menzil: 2.5
+    saldiri_araligi: 1.1
+    baslangic: { guc: 9, cev: 14, zeka: 6, day: 9 }
+    seviye_basi: { guc: 1, cev: 2, zeka: 0, day: 1 }
+    hp: 130
+    hp_seviye_basi: 16
+    mp: 50
+    mp_seviye_basi: 5
+    baslangic_esyalari: [egitim_hanceri, kumas_zirh, kucuk_can_iksiri x10]
+
+  - kod: buyucu
+    ad: Büyücü
+    aciklama: Ateş ve buzla uzaktan büyük hasar, ama kırılgan.
+    ana_ozellik: zeka
+    menzil: 14
+    saldiri_araligi: 2.0
+    baslangic: { guc: 5, cev: 8, zeka: 15, day: 7 }
+    seviye_basi: { guc: 0, cev: 1, zeka: 2, day: 1 }
+    hp: 100
+    hp_seviye_basi: 11
+    mp: 120
+    mp_seviye_basi: 14
+    baslangic_esyalari: [egitim_asasi, kumas_cubbe, kucuk_can_iksiri x10, kucuk_mana_iksiri x10]
+
+  - kod: saglikci
+    ad: Sağlıkçı
+    aciklama: İyileştirir, dostlarını ayakta tutar. Orta hasar.
+    ana_ozellik: zeka
+    menzil: 12
+    saldiri_araligi: 1.8
+    baslangic: { guc: 7, cev: 7, zeka: 13, day: 10 }
+    seviye_basi: { guc: 1, cev: 0, zeka: 2, day: 1 }
+    hp: 120
+    hp_seviye_basi: 14
+    mp: 100
+    mp_seviye_basi: 12
+    baslangic_esyalari: [egitim_topuzu, kumas_cubbe, kucuk_can_iksiri x10, kucuk_mana_iksiri x10]

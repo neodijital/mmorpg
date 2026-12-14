@@ -1,0 +1,28 @@
+# Canavarların doğduğu yerler. Harita 0-1024 × 0-1024 metre, şehir (500, 500).
+# Her satır: hangi canavar, bölgenin merkezi (x, z), yarıçapı (metre) ve aynı anda kaç tane olduğu.
+# Canavar kendi bölgesinden "kovalama_mesafesi" kadar uzaklaşırsa vazgeçer ve geri döner.
+
+kovalama_mesafesi: 25
+
+bolgeler:
+  # Şehrin hemen çevresi: Yaban Domuzu (1-3)
+  - { canavar: yaban_domuzu, x: 565, z: 500, yaricap: 18, adet: 8 }
+  - { canavar: yaban_domuzu, x: 435, z: 500, yaricap: 18, adet: 8 }
+  - { canavar: yaban_domuzu, x: 500, z: 565, yaricap: 18, adet: 8 }
+  - { canavar: yaban_domuzu, x: 500, z: 435, yaricap: 18, adet: 8 }
+  # Boz Kurt (4-6)
+  - { canavar: boz_kurt, x: 600, z: 600, yaricap: 25, adet: 10 }
+  - { canavar: boz_kurt, x: 400, z: 400, yaricap: 25, adet: 10 }
+  # Dev Örümcek (7-9)
+  - { canavar: dev_orumcek, x: 650, z: 420, yaricap: 25, adet: 10 }
+  - { canavar: dev_orumcek, x: 350, z: 580, yaricap: 25, adet: 10 }
+  # Gulyabani (10-13)
+  - { canavar: gulyabani, x: 700, z: 700, yaricap: 30, adet: 12 }
+  - { canavar: gulyabani, x: 300, z: 300, yaricap: 30, adet: 12 }
+  # Taş Dev (14-17)
+  - { canavar: tas_dev, x: 780, z: 500, yaricap: 30, adet: 10 }
+  - { canavar: tas_dev, x: 220, z: 500, yaricap: 30, adet: 10 }
+  # Karabasan (18-20)
+  - { canavar: karabasan, x: 500, z: 820, yaricap: 35, adet: 12 }
+  - { canavar: karabasan, x: 500, z: 180, yaricap: 35, adet: 12 }
+  # Bosslar burada değil, bosslar.yaml'da (günde belli sayıda çıkarlar).
