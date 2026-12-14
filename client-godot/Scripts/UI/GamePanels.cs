@@ -113,6 +113,8 @@ public partial class ItemSlot : Button
     public string ItemId;
     public int Count;
     public string EmptyText = "";
+    /// 0'dan büyükse bu kare Gold'u gösterir (sandıkta ilk kare).
+    public long Gold;
 
     public ItemSlot(float size)
     {
@@ -134,6 +136,11 @@ public partial class ItemSlot : Button
     {
         var r = new Rect2(Vector2.Zero, Size);
         var font = GetThemeDefaultFont();
+        if (Gold > 0)
+        {
+            DrawGold(font);
+            return;
+        }
         if (string.IsNullOrEmpty(ItemId))
         {
             if (EmptyText != "")
@@ -168,6 +175,27 @@ public partial class ItemSlot : Button
             DrawString(font, new Vector2(Size.X - cw - 12, Size.Y - 14), c, HorizontalAlignment.Left, -1, fc, new Color(1f, 0.92f, 0.6f));
         }
     }
+    void DrawGold(Font font)
+    {
+        var gold = new Color(0.95f, 0.76f, 0.25f);
+        var inner = new Rect2(Vector2.Zero, Size).Grow(-8);
+        DrawRect(inner, new Color(0.22f, 0.17f, 0.05f));
+        DrawRect(inner, gold, false, 3);
+        // Üç üst üste para.
+        float r = Size.X * 0.13f;
+        var c = new Vector2(Size.X / 2, Size.Y * 0.42f);
+        for (int i = 2; i >= 0; i--)
+        {
+            var cc = c + new Vector2((i - 1) * r * 0.9f, i == 1 ? -r * 0.5f : 0);
+            DrawCircle(cc, r, gold.Darkened(0.35f));
+            DrawCircle(cc, r * 0.8f, gold);
+        }
+        string t = Gold.ToString("N0", new System.Globalization.CultureInfo("tr-TR"));
+        int fs = (int)(Size.Y * (t.Length > 6 ? 0.15f : 0.19f));
+        float w = font.GetStringSize(t, HorizontalAlignment.Left, -1, fs).X;
+        DrawString(font, new Vector2((Size.X - w) / 2, Size.Y - 16), t, HorizontalAlignment.Left, -1, fs, new Color(1f, 0.92f, 0.6f));
+    }
+
     static List<string> WrapName(Font font, string name, int fs, float maxW)
     {
         var lines = new List<string>();
@@ -469,20 +497,38 @@ public partial class ShopWindow : GameWindow
 
 // ---------------------------------------------------------------- Sandık
 
-public partial class ChestWindow : GameWindow
+/// Canavar kesilince düşen sandık: sandığın üstünde açılan iki sütunlu küçük ızgara.
+/// İlk kare her zaman Gold, sonra eşyalar. Bir kareye dokun = onu al. Altta "Hepsini Al".
+public partial class ChestWindow : PanelContainer
 {
     public uint ChestId { get; private set; }
+    public float SlotSize = 112;
     ChestContents _c;
-    VBoxContainer _list;
+    GridContainer _grid;
+    readonly List<ItemSlot> _slots = new List<ItemSlot>();
+    GameClient Client => NetworkManager.Instance.Client;
 
-    public ChestWindow() : base("Sandık", new Vector2(1000, 700))
+    public ChestWindow()
     {
-        _list = Scroll(Body);
-        var all = UiKit.Button(Body, "Hepsini Al", () =>
-        {
-            if (_c == null) return;
-            Client.TakeChest(ChestId, -1, true);
-        }, UiTheme.AccentDark, UiTheme.FontNormal, 90);
+        var box = UiTheme.Box(new Color(0.05f, 0.05f, 0.07f, 0.92f), 8);
+        box.BorderColor = new Color(0.55f, 0.45f, 0.25f, 0.9f);
+        box.SetBorderWidthAll(2);
+        AddThemeStyleboxOverride("panel", box);
+        var v = new VBoxContainer();
+        v.AddThemeConstantOverride("separation", 6);
+        AddChild(v);
+        _grid = new GridContainer { Columns = 2 };
+        _grid.AddThemeConstantOverride("h_separation", 4);
+        _grid.AddThemeConstantOverride("v_separation", 4);
+        v.AddChild(_grid);
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", 4);
+        v.AddChild(row);
+        var all = UiKit.Button(row, "Hepsi", () => Client.TakeChest(ChestId, -1, true), UiTheme.AccentDark, UiTheme.FontSmall - 4, 56);
+        all.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        var x = UiKit.Button(row, "X", Close, UiTheme.Danger, UiTheme.FontSmall - 4, 56);
+        x.CustomMinimumSize = new Vector2(64, 56);
+        Visible = false;
     }
 
     public void Show(ChestContents c)
@@ -494,29 +540,91 @@ public partial class ChestWindow : GameWindow
         }
         ChestId = c.ChestId;
         _c = c;
-        if (!Visible) Open();
-        else Refresh();
+        Visible = true;
+        MoveToFront();
+        Refresh();
+        Follow();
     }
 
-    public override void Refresh()
+    public void Close()
     {
-        if (!Visible || _c == null) return;
-        ClearChildren(_list);
+        Visible = false;
+        _c = null;
+    }
+
+    void Refresh()
+    {
+        if (_c == null) return;
+        // Önce Gold, sonra eşyalar; en az 2×4, hep çift sayıda kare.
+        int n = (_c.Gold > 0 ? 1 : 0) + _c.Items.Count;
+        int cells = System.Math.Max(8, n + (n % 2));
+        while (_slots.Count < cells)
+        {
+            var slot = new ItemSlot(SlotSize);
+            int idx = _slots.Count;
+            slot.Pressed += () => Take(idx);
+            _grid.AddChild(slot);
+            _slots.Add(slot);
+        }
+        for (int i = 0; i < _slots.Count; i++)
+        {
+            _slots[i].Visible = i < cells;
+            _slots[i].Set(null, 0);
+            _slots[i].Gold = 0;
+        }
+        int k = 0;
+        if (_c.Gold > 0) _slots[k++].Gold = _c.Gold;
+        foreach (var st in _c.Items) _slots[k++].Set(st.ItemId, st.Count);
+        foreach (var s in _slots) s.QueueRedraw();
+        ResetSize();
+    }
+
+    void Take(int cell)
+    {
+        if (_c == null) return;
+        int k = cell;
         if (_c.Gold > 0)
         {
-            var row = new HBoxContainer();
-            _list.AddChild(row);
-            var l = UiKit.Label(row, Gold(_c.Gold), UiTheme.FontNormal, UiTheme.Accent);
-            l.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-            SmallButton(row, "Al", () => Client.TakeChest(ChestId, -2, true));
+            if (k == 0)
+            {
+                Client.TakeChest(ChestId, -2, true);
+                return;
+            }
+            k--;
         }
-        foreach (var st in _c.Items)
+        if (k < _c.Items.Count) Client.TakeChest(ChestId, _c.Items[k].Slot, false);
+    }
+
+    public override void _Process(double delta)
+    {
+        if (Visible) Follow();
+    }
+
+    /// Sandığın ekrandaki yerinin hemen üstünde dursun; ekran dışına taşmasın. Sandık kaybolur ya da uzaklaşırsan kapanır.
+    void Follow()
+    {
+        var wv = WorldView.Instance;
+        var cam = GetViewport().GetCamera3D();
+        if (wv == null || cam == null || !wv.TryGet(ChestId, out var e))
         {
-            var row = Row(_list, st.ItemId, st.Count, GameDB.TypeName(GameDB.Item(st.ItemId)?.Type));
-            int idx = st.Slot;
-            SmallButton(row, "Al", () => Client.TakeChest(ChestId, idx, false));
+            Close();
+            return;
         }
-        if (_c.Gold == 0 && _c.Items.Count == 0) UiKit.Label(_list, "Sandık boş.", UiTheme.FontSmall, UiTheme.TextDim);
+        var me = LocalPlayer.Instance;
+        if (me != null && me.GlobalPosition.DistanceTo(e.GlobalPosition) > 10)
+        {
+            Close();
+            return;
+        }
+        var top = e.GlobalPosition + new Vector3(0, 0.8f, 0);
+        if (cam.IsPositionBehind(top)) return;
+        var p = cam.UnprojectPosition(top);
+        var vp = GetViewportRect().Size;
+        var size = Size;
+        var pos = new Vector2(p.X + 40, p.Y - size.Y * 0.6f);
+        pos.X = Mathf.Clamp(pos.X, 10, vp.X - size.X - 10);
+        pos.Y = Mathf.Clamp(pos.Y, 130, vp.Y - size.Y - 10);
+        GlobalPosition = pos;
     }
 }
 

@@ -114,6 +114,7 @@ public partial class GameUI : CanvasLayer
         _reconnect = Overlay(top, "Bağlantı koptu, yeniden bağlanılıyor...", 0.55f, out _);
         _busy = Overlay(top, "Lütfen bekle...", 0.6f, out _busyText);
         BuildMessageBox(top);
+        AddChild(new UpdateChecker { Name = "Guncelleme" });
     }
 
     T AddScreen<T>(T screen) where T : UiScreen
@@ -139,6 +140,8 @@ public partial class GameUI : CanvasLayer
         return dim;
     }
 
+    Button _msgOkBtn, _msgCancelBtn;
+
     void BuildMessageBox(Control parent)
     {
         var dim = UiKit.Fill(new ColorRect { Color = new Color(0, 0, 0, 0.6f) });
@@ -147,13 +150,18 @@ public partial class GameUI : CanvasLayer
         panel.AddThemeStyleboxOverride("panel", UiTheme.Box(UiTheme.PanelLight, 44));
         _msgTitle = UiKit.Title(v, "", UiTheme.FontLarge);
         _msgBody = UiKit.Label(v, "", UiTheme.FontNormal, null, HorizontalAlignment.Center);
-        UiKit.Button(v, "Tamam", () =>
+        _msgOkBtn = UiKit.Button(v, "Tamam", () =>
         {
             _msgBox.Visible = false;
             var cb = _msgOk;
             _msgOk = null;
             cb?.Invoke();
         }, UiTheme.AccentDark, UiTheme.FontNormal, 100);
+        _msgCancelBtn = UiKit.Button(v, "Sonra", () =>
+        {
+            _msgBox.Visible = false;
+            _msgOk = null;
+        }, null, UiTheme.FontNormal, 90);
         _msgBox = dim;
         _msgBox.Visible = false;
     }
@@ -174,8 +182,18 @@ public partial class GameUI : CanvasLayer
         GetViewport().GuiReleaseFocus();
     }
 
+    /// İki butonlu soru: "okText" basılınca onOk çalışır, "Sonra" kapatır.
+    public void ShowConfirm(string title, string body, string okText, Action onOk)
+    {
+        ShowMessage(title, body, onOk);
+        _msgOkBtn.Text = okText;
+        _msgCancelBtn.Visible = true;
+    }
+
     public void ShowMessage(string title, string body, Action onOk = null)
     {
+        _msgOkBtn.Text = "Tamam";
+        _msgCancelBtn.Visible = false;
         _msgTitle.Text = title;
         _msgBody.Text = body;
         _msgOk = onOk;

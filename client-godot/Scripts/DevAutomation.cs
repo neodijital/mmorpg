@@ -161,6 +161,13 @@ public partial class DevAutomation : Node
         for (int round = 0; round < 6 && kills < 2; round++)
         {
             var m = Nearest(EntityKind.Monster, null);
+            // Görünürde canavar yoksa şehirden dışarı doğru yürü (sırayla dört yön).
+            for (int dir = 0; m == null && dir < 4; dir++)
+            {
+                var d = new Vector3[] { new(1, 0, 0), new(0, 0, 1), new(-1, 0, 0), new(0, 0, -1) }[dir];
+                await WalkTo(LocalPlayer.Instance.GlobalPosition + d * 45, 6);
+                m = Nearest(EntityKind.Monster, null);
+            }
             if (m == null) break;
             // Uzaktaysa önce o yöne yürü (canavar görüş alanının kenarındaysa kaybolabilir).
             if (m.GlobalPosition.DistanceTo(LocalPlayer.Instance.GlobalPosition) > 25)
@@ -221,6 +228,18 @@ public partial class DevAutomation : Node
         await Shot("canta_sonra");
         ui.Hud.Inventory.Close();
         if (kills == 0) throw new Exception("hiç canavar öldürülemedi");
+    }
+
+    async Task WalkTo(Vector3 target, float stop)
+    {
+        var mark = new Node3D { Name = "Yuru" };
+        AddChild(mark);
+        mark.GlobalPosition = target;
+        LocalPlayer.Instance.AutoTarget = mark;
+        LocalPlayer.Instance.AutoStop = stop;
+        for (int i = 0; i < 120 && mark.GlobalPosition.DistanceTo(LocalPlayer.Instance.GlobalPosition) > stop + 2; i++) await Wait(0.1);
+        LocalPlayer.Instance.AutoTarget = null;
+        mark.QueueFree();
     }
 
     RemoteEntity Nearest(EntityKind kind, Func<RemoteEntity, bool> filter)

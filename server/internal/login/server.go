@@ -8,6 +8,7 @@ import (
 	"net"
 	"runtime"
 	"strings"
+	"sync"
 	"time"
 	"unicode"
 	"unicode/utf8"
@@ -33,6 +34,10 @@ type Server struct {
 	hashSem chan struct{}
 	// Var olmayan kullanıcı için de bcrypt çalıştırıp süre farkından bilgi sızmasını önler.
 	dummyHash []byte
+
+	// Güncelleme (HTTP) bağlantıları; ilk HTTP isteğinde kurulur.
+	httpOnce  sync.Once
+	httpConns *chanListener
 }
 
 func NewServer(cfg config.Config, st *store.Store, ss *session.Store, log *slog.Logger) *Server {
@@ -66,7 +71,7 @@ func (s *Server) Serve(ctx context.Context, ln net.Listener) error {
 			}
 			return err
 		}
-		go s.handleConn(ctx, netx.NewConn(nc))
+		go s.route(ctx, nc)
 	}
 }
 
