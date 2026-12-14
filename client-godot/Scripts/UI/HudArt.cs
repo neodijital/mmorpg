@@ -239,6 +239,12 @@ public static class HudArt
                 ci.DrawLine(c + new Vector2(-s * 0.1f, 0), c + new Vector2(s * 0.3f, 0), col, s * 0.09f, true);
                 Poly(ci, c + new Vector2(s * 0.3f, 0), s * 0.36f, 0, col, -0.2f, -0.8f, 0.9f, 0, -0.2f, 0.8f);
                 break;
+            case "sehir":
+                // Ev: çatı, gövde, kapı
+                Poly(ci, c, s, 0, col, -0.8f, -0.05f, 0f, -0.8f, 0.8f, -0.05f);
+                ci.DrawRect(new Rect2(c + new Vector2(-s * 0.3f, -s * 0.06f), new Vector2(s * 0.6f, s * 0.46f)), col);
+                ci.DrawRect(new Rect2(c + new Vector2(-s * 0.08f, s * 0.12f), new Vector2(s * 0.16f, s * 0.28f)), new Color(0, 0, 0, 0.45f * col.A));
+                break;
             case "degistir":
                 ci.DrawArc(c, s * 0.3f, -Mathf.Pi * 0.95f, -Mathf.Pi * 0.1f, 20, col, s * 0.08f, true);
                 ci.DrawArc(c, s * 0.3f, Mathf.Pi * 0.05f, Mathf.Pi * 0.9f, 20, col, s * 0.08f, true);

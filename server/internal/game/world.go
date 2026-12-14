@@ -66,7 +66,11 @@ type Player struct {
 	known    map[uint32]uint32 // gördüğü varlık → son görüldüğü tick
 	lastMove time.Time
 	lastChat time.Time
-	lastSave time.Time
+	// clientVer: istemcinin protokol sürümü; geçitler 2 ve üstünü ister (eski istemci başka haritada yürüyemez).
+	clientVer    int32
+	lastRecall   time.Time
+	lastGateWarn time.Time
+	lastSave     time.Time
 
 	// Dövüş ve eşya
 	dv          derived
@@ -105,6 +109,7 @@ type evJoin struct {
 	char   *store.Character
 	// Çevrimdışıyken gelen Gold/eşya (pazar satışları vb.)
 	deliveries []store.Delivery
+	clientVer  int32 // istemcinin protokol sürümü (Settings.ClientVersion)
 	reply      chan joinResult
 }
 
@@ -285,6 +290,10 @@ func (w *World) join(e evJoin) joinResult {
 	if old := w.byAccount[e.ticket.AccountID]; old != nil {
 		if old.char.ID == e.char.ID {
 			// Aynı karakter: veritabanından değil bellekteki güncel halinden devam et.
+			old.clientVer = e.clientVer
+			if e.clientVer < gateMinClient && !w.onCityMap(old.X, old.Z) {
+				w.teleport(old, w.data.Genel.Sehir.X, w.data.Genel.Sehir.Z)
+			}
 			w.attach(old, e.conn)
 			w.applyDeliveries(old, e.deliveries)
 			return joinResult{player: old, resp: w.enterWorldOK(old)}
@@ -302,7 +311,7 @@ func (w *World) join(e evJoin) joinResult {
 	ch := e.char
 	x, z := ch.X, ch.Z
 	if h := w.data.MapAt(x, z); (h == nil && len(w.data.Maps) > 0) || (h != nil && h.ID != ch.MapID) ||
-		!w.grid.InBounds(x, z) {
+		!w.grid.InBounds(x, z) || (e.clientVer < gateMinClient && !w.onCityMap(x, z)) {
 		// Kayıttaki konum haritasıyla uyuşmuyorsa (harita kaldırıldı vb.) şehirde başlat.
 		x, z = w.data.Genel.Sehir.X, w.data.Genel.Sehir.Z
 	}
@@ -313,6 +322,7 @@ func (w *World) join(e evJoin) joinResult {
 			X: x, Z: z, Yaw: ch.Yaw, cell: -1,
 		},
 		char:      ch,
+		clientVer: e.clientVer,
 		known:     make(map[uint32]uint32),
 		lastSave:  time.Now(),
 		cooldowns: make(map[string]time.Time),
@@ -568,6 +578,10 @@ func (w *World) handleChat(p *Player, req *pb.ChatSend) {
 		return
 	}
 	p.lastChat = now
+	if isRecallCommand(text) {
+		w.recall(p, now)
+		return
+	}
 	w.stats.Chats.Add(1)
 	msg := &pb.Envelope{Payload: &pb.Envelope_ChatMsg{ChatMsg: &pb.ChatMessage{
 		Channel: req.Channel, FromName: p.Name, FromEntityId: p.ID, Text: text}}}

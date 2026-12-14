@@ -140,6 +140,6 @@ func (s *Server) enterWorld(ctx context.Context, c *netx.Conn, req *pb.EnterWorl
 		deliveries = nil // girişi engelleme; sonraki girişte verilir
 	}
 	reply := make(chan joinResult, 1)
-	s.World.Post(evJoin{conn: c, ticket: ticket, char: ch, deliveries: deliveries, reply: reply})
+	s.World.Post(evJoin{conn: c, ticket: ticket, char: ch, deliveries: deliveries, clientVer: req.ClientVersion, reply: reply})
 	return <-reply
 }

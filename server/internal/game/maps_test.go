@@ -62,6 +62,17 @@ func TestGateTeleportsToOtherMap(t *testing.T) {
 	p, c := join(t, w, 1, "Gezgin", g.cfg.X, g.cfg.Z-3)
 	w.doTick()
 	c.drain()
+
+	// Eski istemci (0.4.0) geçitten geçemez: öbür haritada yürüyemezdi.
+	time.Sleep(100 * time.Millisecond)
+	w.handleMove(p, &pb.MoveRequest{Position: &pb.Vec2{X: g.cfg.X, Z: g.cfg.Z - 2}, Moving: true})
+	if !w.onCityMap(p.X, p.Z) {
+		t.Fatal("eski istemci geçitten geçmemeli")
+	}
+	w.teleport(p, g.cfg.X, g.cfg.Z-3)
+	c.drain()
+
+	p.clientVer = gateMinClient
 	time.Sleep(100 * time.Millisecond)
 	w.handleMove(p, &pb.MoveRequest{Position: &pb.Vec2{X: g.cfg.X, Z: g.cfg.Z - 2}, Moving: true})
 	ex, ez := d.MapsByKod["orman"].Entry()
@@ -87,6 +98,56 @@ func TestGateTeleportsToOtherMap(t *testing.T) {
 	w.handleMove(p, &pb.MoveRequest{Position: &pb.Vec2{X: edge - 0.3, Z: 300}, Moving: true})
 	if p.X < edge {
 		t.Fatalf("harita dışına çıkılmamalı: %.1f", p.X)
+	}
+}
+
+func TestRecallToCity(t *testing.T) {
+	w := testWorld()
+	p, c := join(t, w, 1, "Donen", 0, 0)
+	p.clientVer = gateMinClient
+	far := w.data.MapsByKod["kanyon"]
+	w.teleport(p, far.OffX+500, 500)
+	c.drain()
+	s := w.data.Genel.Sehir
+
+	// Dövüşteyken dönülmez.
+	p.lastCombat = time.Now()
+	w.handleChat(p, &pb.ChatSend{Channel: pb.ChatChannel_CHAT_LOCAL, Text: "/sehir"})
+	if w.onCityMap(p.X, p.Z) {
+		t.Fatal("dövüşteyken şehre dönülmemeli")
+	}
+	p.lastCombat = time.Time{}
+	p.lastChat = time.Time{}
+	w.handleChat(p, &pb.ChatSend{Channel: pb.ChatChannel_CHAT_LOCAL, Text: "/Şehir"})
+	if !within(p.X, p.Z, s.X, s.Z, 3) {
+		t.Fatalf("şehre dönmeliydi: (%.0f, %.0f)", p.X, p.Z)
+	}
+	var corr *pb.PositionCorrection
+	for corr == nil {
+		env := c.next(t)
+		if m := env.GetChatMsg(); m != nil && m.Text == "/Şehir" {
+			t.Fatal("komut sohbete yazılmamalı")
+		}
+		corr = env.GetCorrection()
+	}
+	// Bekleme süresi.
+	w.teleport(p, far.OffX+500, 500)
+	p.lastChat = time.Time{}
+	w.handleChat(p, &pb.ChatSend{Channel: pb.ChatChannel_CHAT_LOCAL, Text: "/sehir"})
+	if w.onCityMap(p.X, p.Z) {
+		t.Fatal("bekleme süresi dolmadan dönülmemeli")
+	}
+}
+
+func TestOldClientOnOtherMapStartsInCity(t *testing.T) {
+	w := testWorld()
+	tc := newTestClient(t)
+	h := w.data.MapsByKod["orman"]
+	res := w.join(evJoin{conn: tc.conn, ticket: session.WorldTicket{AccountID: 8, CharacterID: 8},
+		char: &store.Character{ID: 8, AccountID: 8, Name: "Eski", MapID: h.ID, X: h.OffX + 500, Z: 500, Level: 10,
+			Class: int16(pb.CharacterClass_CLASS_WARRIOR), Faction: 1, HP: 100}, clientVer: 1})
+	if res.player == nil || !w.onCityMap(res.player.X, res.player.Z) {
+		t.Fatal("eski istemci şehirde başlamalı")
 	}
 }
 

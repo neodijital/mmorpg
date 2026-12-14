@@ -69,7 +69,10 @@ public partial class HudScreen : UiScreen
         var top = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         top.AddThemeConstantOverride("separation", 14);
         AddChild(top);
-        UiKit.Corner(top, 1f, 0f, new Vector2(20, 14), new Vector2(3 * 108 + 2 * 14, 142));
+        UiKit.Corner(top, 1f, 0f, new Vector2(20, 14), new Vector2(4 * 108 + 3 * 14, 142));
+        var homeBtn = new IconButton("sehir", "Şehre Dön", 108);
+        homeBtn.Pressed += ReturnToCity;
+        top.AddChild(homeBtn);
         var invBtn = new IconButton("canta", "Çanta", 108);
         invBtn.Pressed += () => Toggle(Inventory);
         top.AddChild(invBtn);
@@ -112,6 +115,7 @@ public partial class HudScreen : UiScreen
         AddChild(_gameMenu);
         _gameMenu.OnInventory = () => Toggle(Inventory);
         _gameMenu.OnStats = () => Toggle(Stats);
+        _gameMenu.OnReturnToCity = ReturnToCity;
         _gameMenu.OnSwitchCharacter = () => Ui.BackToCharacterSelect();
         _gameMenu.OnLogout = () => Ui.ShowConfirm("Çıkış Yap", "Hesabından çıkış yapılsın mı?", "Çıkış Yap", () => Ui.Logout());
         _gameMenu.OnSmith = () =>
@@ -330,6 +334,15 @@ public partial class HudScreen : UiScreen
     }
 
     // ---------------- Ekran ----------------
+
+    /// Şehir meydanına ışınlan (sunucu dövüşte ve 30 sn içinde ikinci kez izin vermez, nedenini sohbete yazar).
+    public void PressReturnToCity() => ReturnToCity();
+
+    void ReturnToCity()
+    {
+        if (Client.Me?.Dead ?? false) return;
+        Client.SendChat(ChatChannel.ChatLocal, "/sehir");
+    }
 
     public void ToggleMenu()
     {
