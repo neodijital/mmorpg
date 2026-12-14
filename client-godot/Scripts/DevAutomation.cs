@@ -148,6 +148,10 @@ public partial class DevAutomation : Node
         await Wait(0.4);
         await Shot("menu");
         ui.Hud.ToggleMenu();
+        ui.Hud.ToggleWorldMap();
+        await Wait(0.4);
+        await Shot("harita");
+        ui.Hud.ToggleWorldMap();
 
         // Tüccar ve pazarcı şehir merkezinde: yürü ve konuş.
         if (await GoTo(pc, "tuccar"))

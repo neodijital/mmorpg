@@ -33,6 +33,8 @@ public partial class HudScreen : UiScreen
     PortraitView _portrait;
     Control _playerPanel, _topRight;
     HudMenu _gameMenu;
+    MiniMap _miniMap;
+    WorldMapWindow _worldMap;
     Control _target;
     Label _targetName;
     UiBar _targetHp;
@@ -110,12 +112,21 @@ public partial class HudScreen : UiScreen
             Market.StartSell(slot);
         };
 
+        // Sağ üst, butonların altında: küçük harita. Dokununca büyük harita.
+        _miniMap = new MiniMap { Name = "MiniHarita" };
+        AddChild(_miniMap);
+        UiKit.Corner(_miniMap, 1f, 0f, new Vector2(24, 166), new Vector2(270, 300));
+        _worldMap = UiKit.Fill(new WorldMapWindow { Name = "Harita" });
+        AddChild(_worldMap);
+        _miniMap.OnOpen = ToggleWorldMap;
+
         // Tam ekran menü en üstte dursun.
         _gameMenu = UiKit.Fill(new HudMenu { Name = "Menu" });
         AddChild(_gameMenu);
         _gameMenu.OnInventory = () => Toggle(Inventory);
         _gameMenu.OnStats = () => Toggle(Stats);
         _gameMenu.OnReturnToCity = ReturnToCity;
+        _gameMenu.OnMap = ToggleWorldMap;
         _gameMenu.OnSwitchCharacter = () => Ui.BackToCharacterSelect();
         _gameMenu.OnLogout = () => Ui.ShowConfirm("Çıkış Yap", "Hesabından çıkış yapılsın mı?", "Çıkış Yap", () => Ui.Logout());
         _gameMenu.OnSmith = () =>
@@ -129,7 +140,7 @@ public partial class HudScreen : UiScreen
             else Ui.Toast("Pazar için şehir merkezindeki Pazarcı Nazlı'ya dokun");
         };
 
-        _touch.Blockers.AddRange(new Control[] { _playerPanel, Chat, _topRight, _gameMenu, _death, Popup });
+        _touch.Blockers.AddRange(new Control[] { _playerPanel, Chat, _topRight, _miniMap, _worldMap, _gameMenu, _death, Popup });
         foreach (var w in _windows) _touch.Blockers.Add(w);
         _touch.Blockers.Add(Chest);
 
@@ -310,6 +321,7 @@ public partial class HudScreen : UiScreen
             case Key.Key3: UseSkill(2); break;
             case Key.Key4: UseSkill(3); break;
             case Key.M: ToggleMenu(); break;
+            case Key.H: ToggleWorldMap(); break;
             case Key.Q: pc?.DrinkPotion(true); break;
             case Key.E: pc?.DrinkPotion(false); break;
             case Key.I: Toggle(Inventory); break;
@@ -344,6 +356,17 @@ public partial class HudScreen : UiScreen
         Client.SendChat(ChatChannel.ChatLocal, "/sehir");
     }
 
+    /// Büyük harita (küçük haritaya dokununca, H tuşu, menüdeki Harita).
+    public void ToggleWorldMap()
+    {
+        if (!_worldMap.Visible)
+        {
+            CloseWindows();
+            _gameMenu.Close();
+        }
+        _worldMap.Toggle();
+    }
+
     public void ToggleMenu()
     {
         if (!_gameMenu.Visible) CloseWindows();
@@ -353,6 +376,7 @@ public partial class HudScreen : UiScreen
     public override void OnShow()
     {
         _gameMenu.Close();
+        _worldMap.Close();
         CloseWindows();
         _nextRefresh = 0;
         _lastLevel = -1;
@@ -473,6 +497,11 @@ public partial class HudScreen : UiScreen
 
     public override void OnBack()
     {
+        if (_worldMap.Visible)
+        {
+            _worldMap.Close();
+            return;
+        }
         if (_gameMenu.Visible)
         {
             _gameMenu.Close();

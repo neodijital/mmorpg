@@ -215,11 +215,34 @@ func (w *World) gameDataMsg() *pb.Envelope {
 			Id: m.Kod, Name: m.Ad, Color: m.Renk, Scale: m.Boyut, Boss: m.Boss, Shape: m.Gorunum})
 	}
 	for _, h := range d.Maps {
-		gd.Maps = append(gd.Maps, &pb.MapDef{
+		md := &pb.MapDef{
 			Id: h.ID, Name: h.Ad, Min: &pb.Vec2{X: h.OffX, Z: 0}, Max: &pb.Vec2{X: h.OffX + h.Size, Z: h.Size},
 			MinLevel: h.Seviye.Min, MaxLevel: h.Seviye.Max, GroundColor: h.Zemin, TreeColor: h.Agac,
 			RockColor: h.Kaya, FogColor: h.Sis, Density: h.Sik,
-		})
+		}
+		// Mini harita: sürekli doğan canavar bölgeleri (bosslar bosslar.yaml'da, burada yok), geçitler, şehir.
+		for _, a := range d.Areas {
+			if a.Harita != h.Kod {
+				continue
+			}
+			sp := &pb.MapSpawn{MonsterId: a.Canavar, Center: &pb.Vec2{X: a.X, Z: a.Z}, Radius: a.Yaricap, Count: int32(a.Adet)}
+			if m := d.Monsters[a.Canavar]; m != nil {
+				sp.MinLevel, sp.MaxLevel = m.Seviye.Min, m.Seviye.Max
+			}
+			md.Spawns = append(md.Spawns, sp)
+		}
+		for _, g := range h.Gecitler {
+			mg := &pb.MapGate{Pos: &pb.Vec2{X: h.OffX + g.X, Z: g.Z}}
+			if g.To != nil {
+				mg.TargetName, mg.TargetId = g.To.Ad, g.To.ID
+			}
+			md.Gates = append(md.Gates, mg)
+		}
+		if h.Contains(d.Genel.Sehir.X, d.Genel.Sehir.Z) {
+			md.City = &pb.Vec2{X: d.Genel.Sehir.X, Z: d.Genel.Sehir.Z}
+			md.CityRadius = d.Genel.Sehir.GuvenliYaricap
+		}
+		gd.Maps = append(gd.Maps, md)
 	}
 	for _, c := range []pb.CharacterClass{pb.CharacterClass_CLASS_WARRIOR, pb.CharacterClass_CLASS_ROGUE,
 		pb.CharacterClass_CLASS_MAGE, pb.CharacterClass_CLASS_PRIEST} {

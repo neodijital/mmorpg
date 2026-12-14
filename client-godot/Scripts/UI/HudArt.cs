@@ -299,6 +299,15 @@ public static class HudArt
                 ci.DrawLine(c + new Vector2(-s * 0.05f, -s * 0.05f), c + new Vector2(s * 0.3f, -s * 0.42f), col, s * 0.07f, true);
                 Poly(ci, c + new Vector2(-s * 0.08f, -s * 0.3f), s * 0.5f, -45, col, -0.6f, -0.25f, 0.6f, -0.25f, 0.6f, 0.25f, -0.6f, 0.25f);
                 break;
+            case "harita":
+                // Katlanmış harita ve üstünde konum iğnesi
+                Poly(ci, c, s, 0, col, -0.8f, -0.6f, -0.28f, -0.78f, -0.28f, 0.62f, -0.8f, 0.8f);
+                Poly(ci, c, s, 0, new Color(col, col.A * 0.75f), -0.22f, -0.78f, 0.25f, -0.6f, 0.25f, 0.8f, -0.22f, 0.62f);
+                Poly(ci, c, s, 0, col, 0.31f, -0.6f, 0.8f, -0.78f, 0.8f, 0.62f, 0.31f, 0.8f);
+                ci.DrawCircle(c + new Vector2(s * 0.02f, -s * 0.12f), s * 0.16f, new Color(0.9f, 0.25f, 0.2f, col.A));
+                Poly(ci, c + new Vector2(s * 0.02f, -s * 0.12f), s * 0.32f, 0, new Color(0.9f, 0.25f, 0.2f, col.A), -0.45f, 0.2f, 0.45f, 0.2f, 0, 1.0f);
+                ci.DrawCircle(c + new Vector2(s * 0.02f, -s * 0.12f), s * 0.06f, new Color(1, 1, 1, col.A));
+                break;
             case "kapat":
                 ci.DrawLine(c + new Vector2(-s * 0.28f, -s * 0.28f), c + new Vector2(s * 0.28f, s * 0.28f), col, s * 0.1f, true);
                 ci.DrawLine(c + new Vector2(s * 0.28f, -s * 0.28f), c + new Vector2(-s * 0.28f, s * 0.28f), col, s * 0.1f, true);
