@@ -1,0 +1,24 @@
+# Go
+server/bin/
+server/config.yaml
+*.exe
+*.log
+
+# Unity
+client-unity/[Ll]ibrary/
+client-unity/[Tt]emp/
+client-unity/[Oo]bj/
+client-unity/[Bb]uild/
+client-unity/[Bb]uilds/
+client-unity/[Ll]ogs/
+client-unity/[Uu]ser[Ss]ettings/
+client-unity/[Mm]emoryCaptures/
+client-unity/Assets/Packages/
+*.csproj
+*.sln
+*.apk
+*.aab
+*.keystore
+.vs/
+.idea/
+.DS_Store

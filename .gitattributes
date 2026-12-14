@@ -1,0 +1,10 @@
+* text=auto
+*.cs text eol=lf
+*.go text eol=lf
+*.proto text eol=lf
+*.ps1 text eol=crlf
+# Unity ikili dosyaları
+*.png binary
+*.fbx binary
+*.unity text eol=lf
+*.prefab text eol=lf
