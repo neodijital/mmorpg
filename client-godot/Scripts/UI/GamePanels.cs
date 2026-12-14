@@ -926,7 +926,7 @@ public partial class SmithWindow : GameWindow
     int _slot = -1;
     bool _busy;
 
-    public SmithWindow() : base("Demirci Ferhat · Yükseltme", new Vector2(1500, 900))
+    public SmithWindow() : base("Demirci · Yükseltme", new Vector2(1500, 900))
     {
         _gold = UiKit.Label(Body, "", UiTheme.FontNormal, UiTheme.Accent);
         UiKit.Label(Body, "Yükseltilecek eşyayı seç (yüzük, küpe, kolye ve kemer yükseltilmez).", UiTheme.FontSmall, UiTheme.TextDim);

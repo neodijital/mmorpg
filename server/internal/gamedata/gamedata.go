@@ -868,7 +868,7 @@ func Load(dir string) (*Data, error) {
 		g.Sehir.IslemMesafesi = 8
 	}
 	if g.Sehir.Demirci.Ad == "" {
-		bad("genel.yaml: sehir.demirci yazılmamış (örnek: { ad: \"Demirci Ferhat\", x: 492, z: 500 })")
+		bad("genel.yaml: sehir.demirci yazılmamış (örnek: { ad: \"Demirci\", x: 492, z: 500 })")
 	}
 	if g.Drop.NadirSeviyeFarki < 1 || g.Drop.NadirAzalma < 0 || g.Drop.NadirAzalma > 1 {
 		bad("genel.yaml: drop.nadir_seviye_farki en az 1, drop.nadir_azalma 0 ile 1 arasında olmalı")

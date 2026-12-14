@@ -60,7 +60,7 @@ sehir:
   pazarci: { ad: "Pazarcı Nazlı", x: 500, z: 500 }
   tuccar: { ad: "Tüccar Haydar", x: 508, z: 500 }
   # Eşya yükseltme (kurgu belgesi 10.4)
-  demirci: { ad: "Demirci Ferhat", x: 492, z: 500 }
+  demirci: { ad: "Demirci", x: 492, z: 500 }
   # NPC'ye en fazla bu kadar uzaktan alışveriş yapılır (metre)
   islem_mesafesi: 8
 
