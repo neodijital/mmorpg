@@ -121,6 +121,34 @@ Her 5 saniyede bir özet yazar (çevrimiçi, hata, ping...). `.\bin\bot.exe -h` 
 Sunucu durumunu VPS içinde tarayıcıdan izle: http://127.0.0.1:7199/debug/vars
 (`players`, `tick_micros` = bir tick'in mikrosaniye cinsinden süresi; 100.000'i geçerse sunucu yetişemiyor demektir).
 
+### 2.9 Kalıcı Windows servisi olarak çalıştırma
+
+Sunucuların pencere açık tutmadan, VPS açılınca kendiliğinden başlaması ve çökünce yeniden başlaması için:
+```powershell
+cd C:\oyun\server
+.\scripts\install-services.ps1
+```
+Betik şunları yapar: elle açılmış sunucu/Garnet pencerelerini kapatır, WinSW servis aracını indirir (SHA256 ile doğrular),
+Garnet'i `C:\oyun\tools\garnet` klasörüne kurar, üç servis oluşturur ve başlatır:
+
+| Servis | Ne | Bağımlı olduğu |
+|---|---|---|
+| `mmo-garnet` | Redis yerine Garnet (sadece 127.0.0.1:6379) | — |
+| `mmo-login` | Login sunucusu | postgresql-17, mmo-garnet |
+| `mmo-game` | Oyun sunucusu (durdururken herkesi kaydeder) | postgresql-17, mmo-garnet |
+
+Servisler yetkisi kısıtlı `LocalService` hesabıyla çalışır. Loglar: `C:\oyun\services\logs`
+(`mmo-game.out.log` vb.; 10 MB'ta yeni dosyaya geçer).
+
+Günlük kullanım:
+```powershell
+Get-Service mmo-*                 # durum
+Restart-Service mmo-game          # yeniden başlat
+.\scripts\update.ps1              # git pull + derle + servisleri yeniden başlat
+.\scripts\uninstall-services.ps1  # servisleri kaldır (kod, veri ve loglar silinmez)
+```
+PostgreSQL servisinin adı farklıysa: `.\scripts\install-services.ps1 -PostgresService "servis-adi"`.
+
 ---
 
 ## 3. Unity tarafı
