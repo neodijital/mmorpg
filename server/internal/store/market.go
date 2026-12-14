@@ -13,6 +13,7 @@ type Listing struct {
 	SellerName   string
 	ItemID       string
 	Count        int
+	Plus         int
 	Price        int64
 	CreatedAt    time.Time
 	ExpiresAt    time.Time
@@ -24,6 +25,7 @@ type Sale struct {
 	BuyerCharID  int64
 	ItemID       string
 	Count        int
+	Plus         int
 	Price        int64
 	Tax          int64
 }
@@ -33,6 +35,7 @@ type Delivery struct {
 	CharacterID int64
 	ItemID      string // boşsa sadece Gold
 	Count       int
+	Plus        int
 	Gold        int64
 	Reason      string
 }
@@ -52,9 +55,9 @@ func (s *Store) ApplyMarketOp(ctx context.Context, op *MarketOp) error {
 	return pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
 		for _, l := range op.InsertListings {
 			if _, err := tx.Exec(ctx, `INSERT INTO market_listings
-				(id, seller_char_id, seller_name, item_id, count, price, created_at, expires_at)
-				VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
-				l.ID, l.SellerCharID, l.SellerName, l.ItemID, l.Count, l.Price, l.CreatedAt, l.ExpiresAt); err != nil {
+				(id, seller_char_id, seller_name, item_id, count, price, created_at, expires_at, plus)
+				VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+				l.ID, l.SellerCharID, l.SellerName, l.ItemID, l.Count, l.Price, l.CreatedAt, l.ExpiresAt, l.Plus); err != nil {
 				return err
 			}
 		}
@@ -65,8 +68,8 @@ func (s *Store) ApplyMarketOp(ctx context.Context, op *MarketOp) error {
 		}
 		for _, sl := range op.Sales {
 			if _, err := tx.Exec(ctx, `INSERT INTO market_sales
-				(listing_id, seller_char_id, buyer_char_id, item_id, count, price, tax) VALUES ($1,$2,$3,$4,$5,$6,$7)`,
-				sl.ListingID, sl.SellerCharID, sl.BuyerCharID, sl.ItemID, sl.Count, sl.Price, sl.Tax); err != nil {
+				(listing_id, seller_char_id, buyer_char_id, item_id, count, price, tax, plus) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
+				sl.ListingID, sl.SellerCharID, sl.BuyerCharID, sl.ItemID, sl.Count, sl.Price, sl.Tax, sl.Plus); err != nil {
 				return err
 			}
 		}
@@ -75,8 +78,8 @@ func (s *Store) ApplyMarketOp(ctx context.Context, op *MarketOp) error {
 			if d.ItemID != "" {
 				item = d.ItemID
 			}
-			if _, err := tx.Exec(ctx, `INSERT INTO character_deliveries (character_id, item_id, count, gold, reason)
-				VALUES ($1,$2,$3,$4,$5)`, d.CharacterID, item, d.Count, d.Gold, d.Reason); err != nil {
+			if _, err := tx.Exec(ctx, `INSERT INTO character_deliveries (character_id, item_id, count, gold, reason, plus)
+				VALUES ($1,$2,$3,$4,$5,$6)`, d.CharacterID, item, d.Count, d.Gold, d.Reason, d.Plus); err != nil {
 				return err
 			}
 		}
@@ -96,7 +99,7 @@ func (s *Store) ApplyMarketOp(ctx context.Context, op *MarketOp) error {
 
 // LoadMarket, açık ilanları ve şimdiye kadar kullanılmış en büyük ilan numarasını okur.
 func (s *Store) LoadMarket(ctx context.Context) ([]Listing, int64, error) {
-	rows, err := s.db.Query(ctx, `SELECT id, seller_char_id, seller_name, item_id, count, price, created_at, expires_at
+	rows, err := s.db.Query(ctx, `SELECT id, seller_char_id, seller_name, item_id, count, price, created_at, expires_at, plus
 		FROM market_listings ORDER BY id`)
 	if err != nil {
 		return nil, 0, err
@@ -104,7 +107,7 @@ func (s *Store) LoadMarket(ctx context.Context) ([]Listing, int64, error) {
 	var out []Listing
 	for rows.Next() {
 		var l Listing
-		if err := rows.Scan(&l.ID, &l.SellerCharID, &l.SellerName, &l.ItemID, &l.Count, &l.Price, &l.CreatedAt, &l.ExpiresAt); err != nil {
+		if err := rows.Scan(&l.ID, &l.SellerCharID, &l.SellerName, &l.ItemID, &l.Count, &l.Price, &l.CreatedAt, &l.ExpiresAt, &l.Plus); err != nil {
 			rows.Close()
 			return nil, 0, err
 		}
@@ -122,7 +125,7 @@ func (s *Store) LoadMarket(ctx context.Context) ([]Listing, int64, error) {
 }
 
 func (s *Store) DeliveriesFor(ctx context.Context, charID int64) ([]Delivery, error) {
-	rows, err := s.db.Query(ctx, `SELECT id, character_id, COALESCE(item_id, ''), count, gold, reason
+	rows, err := s.db.Query(ctx, `SELECT id, character_id, COALESCE(item_id, ''), count, gold, reason, plus
 		FROM character_deliveries WHERE character_id = $1 ORDER BY id`, charID)
 	if err != nil {
 		return nil, err
@@ -131,7 +134,7 @@ func (s *Store) DeliveriesFor(ctx context.Context, charID int64) ([]Delivery, er
 	var out []Delivery
 	for rows.Next() {
 		var d Delivery
-		if err := rows.Scan(&d.ID, &d.CharacterID, &d.ItemID, &d.Count, &d.Gold, &d.Reason); err != nil {
+		if err := rows.Scan(&d.ID, &d.CharacterID, &d.ItemID, &d.Count, &d.Gold, &d.Reason, &d.Plus); err != nil {
 			return nil, err
 		}
 		out = append(out, d)

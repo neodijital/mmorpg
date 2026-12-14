@@ -59,6 +59,8 @@ sehir:
   # Dükkân ve pazar NPC'leri. Pazar şehrin tam ortasında.
   pazarci: { ad: "Pazarcı Nazlı", x: 500, z: 500 }
   tuccar: { ad: "Tüccar Haydar", x: 508, z: 500 }
+  # Eşya yükseltme (kurgu belgesi 10.4)
+  demirci: { ad: "Demirci", x: 492, z: 500 }
   # NPC'ye en fazla bu kadar uzaktan alışveriş yapılır (metre)
   islem_mesafesi: 8
 
@@ -91,3 +93,12 @@ pazar:
   en_fazla_ilan: 10
   ilan_suresi_saat: 72
   sayfa_boyu: 30
+
+drop:
+  # Kurgu belgesi "10.3": oyuncu canavardan bu kadar ve daha fazla yüksek seviyeliyse
+  # nadir eşya, unique eşya ve parşömen şansı azalır.
+  nadir_seviye_farki: 5
+  # Fazladan her seviye farkı için şans bu oranda azalır (5 farkta %80, 6'da %60 … 9'da hiç düşmez)
+  nadir_azalma: 0.20
+  # Bosslar bu kurala girmez
+  bosslara_uygula: false

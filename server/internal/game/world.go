@@ -204,7 +204,7 @@ func (w *World) Populate() {
 	for _, n := range []struct {
 		typ string
 		npc gamedata.NPC
-	}{{"tuccar", s.Tuccar}, {"pazarci", s.Pazarci}} {
+	}{{"tuccar", s.Tuccar}, {"pazarci", s.Pazarci}, {"demirci", s.Demirci}} {
 		w.nextID++
 		e := &Entity{ID: w.nextID, Kind: KindNPC, Name: n.npc.Ad, TypeID: n.typ, X: n.npc.X, Z: n.npc.Z,
 			HP: 1, MaxHP: 1, Level: 1, cell: -1}
@@ -474,6 +474,8 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 		w.handleMarketList(p, env.Seq, m.MarketListReq)
 	case *pb.Envelope_MarketBuyReq:
 		w.handleMarketBuy(p, env.Seq, m.MarketBuyReq)
+	case *pb.Envelope_UpgradeReq:
+		w.handleUpgrade(p, env.Seq, m.UpgradeReq)
 	case *pb.Envelope_MarketCancelReq:
 		w.handleMarketCancel(p, env.Seq, m.MarketCancelReq)
 	}

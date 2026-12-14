@@ -1,0 +1,44 @@
+# Eşya yükseltme (Demirci). Kurgu belgesi: "10.4 Eşya yükseltme".
+# Çantadaki bir eşya Demirci'nin yanında bir artı yükseltilir: gereken parşömen ve Gold ücreti harcanır,
+# sonuç ne olursa olsun.
+
+# En yüksek artı
+en_yuksek: 10
+
+# Yükseltilebilen eşya türleri (yüzük, küpe, kolye, kemer ve iksirler yükseltilmez)
+turler: [silah, zirh, kask, eldiven, cizme]
+
+# Başarı şansı (yüzde). Sırayla +1, +2, … +10 için.
+basari: [100, 100, 100, 80, 65, 50, 35, 25, 15, 10]
+
+# Bu artıdan itibaren başarısız olunca eşya yanar (kalıcı olarak silinir). Öncesinde kesin başarı.
+yanma_baslangici: 4
+
+# Her artının taban saldırıya (silah) ya da taban zırha (diğerleri) eklediği yüzde. Sırayla +1 … +10.
+# +6'ya kadar her artı %10, +7'den itibaren %15: +10 eşya tabanının %220'si eder.
+kazanc: [10, 10, 10, 10, 10, 10, 15, 15, 15, 15]
+
+# Demirci ücreti = eşyanın değeri (fiyat) × ucret_orani × hedef artı
+ucret_orani: 0.10
+
+# Bu artıya ve üstüne başarıyla çıkılınca bütün sunucuya duyurulur
+duyuru_esigi: 7
+
+# Eşya kademeleri (eşyanın seviyesine göre) ve her basamağın parşömeni.
+# parsomenler: sırayla +1, +2, … +10'a çıkmak için gereken parşömen (esyalar.yaml'daki kod).
+kademeler:
+  - kod: hafif
+    ad: Hafif
+    en_az_seviye: 1
+    parsomenler: [hafif_parsomen, hafif_parsomen, hafif_parsomen, hafif_parsomen, hafif_parsomen,
+                  hafif_parsomen, hafif_parsomen, orta_parsomen, yuce_parsomen, yuce_parsomen]
+  - kod: orta
+    ad: Orta
+    en_az_seviye: 15
+    parsomenler: [orta_parsomen, orta_parsomen, orta_parsomen, orta_parsomen, orta_parsomen,
+                  orta_parsomen, orta_parsomen, yuksek_parsomen, yuce_parsomen, yuce_parsomen]
+  - kod: yuksek
+    ad: Yüksek
+    en_az_seviye: 45
+    parsomenler: [yuksek_parsomen, yuksek_parsomen, yuksek_parsomen, yuksek_parsomen, yuksek_parsomen,
+                  yuksek_parsomen, yuksek_parsomen, yuce_parsomen, yuce_parsomen, yuce_parsomen]

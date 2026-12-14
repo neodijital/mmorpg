@@ -25,4 +25,6 @@ Dosyalar:
 | `canavarlar.yaml` | Canavar türleri ve ne düşürdükleri |
 | `bolgeler.yaml` | Canavarların haritada nerede, kaç tane doğduğu |
 | `bosslar.yaml` | Bossların günde kaç kez, nerede çıktığı |
-| `esyalar.yaml` | İksirler, silahlar, zırhlar, nadir eşyalar ve fiyatları |
+| `esyalar.yaml` | İksirler, silahlar, zırhlar, nadir ve unique eşyalar, parşömenler ve fiyatları |
+| `havuzlar.yaml` | Bossların "listeden bir" unique eşya havuzları (kademe 1-2-3) |
+| `yukseltme.yaml` | Eşya basma (+1…+10): başarı oranları, yanma, kademeler ve hangi basamakta hangi parşömenin gerektiği |

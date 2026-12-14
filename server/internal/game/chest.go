@@ -20,7 +20,7 @@ type Chest struct {
 	expireAt time.Time
 }
 
-func (w *World) dropChest(p *Player, m *Monster, gold int64, items []*gamedata.Item) {
+func (w *World) dropChest(p *Player, m *Monster, gold int64, items []gamedata.ItemCount) {
 	if gold <= 0 && len(items) == 0 {
 		return
 	}
@@ -31,9 +31,9 @@ func (w *World) dropChest(p *Player, m *Monster, gold int64, items []*gamedata.I
 		owner: p.ID, ownerChr: p.char.ID, gold: gold,
 		expireAt: time.Now().Add(time.Duration(w.data.Genel.Sandik.Sure * float64(time.Second))),
 	}
-	for _, it := range items {
-		c.items = append(c.items, gamedata.ItemCount{Item: it.Kod, Count: 1})
-		if it.Nadir {
+	for _, ic := range items {
+		c.items = append(c.items, ic)
+		if it := w.data.Items[ic.Item]; it.Nadir || it.Unique {
 			c.TypeID = "nadir_sandik" // istemci parlak gösterir
 		}
 	}

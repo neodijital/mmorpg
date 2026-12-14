@@ -43,6 +43,7 @@ enum ResultCode {
   ERR_INVALID_TARGET = 25;
   ERR_NOT_FOUND = 26;
   ERR_LIMIT_REACHED = 27;
+  ERR_MISSING_ITEM = 28;      // gereken eşya (örneğin yükseltme parşömeni) yok
 }
 
 // Sınıf ve ulus isimleri istemcide belirlenir; sunucu sadece numarayı bilir.
@@ -242,6 +243,7 @@ message ChatMessage {
   string from_name = 2;
   uint32 from_entity_id = 3;
   string text = 4;
+  string item_id = 5;   // metinde geçen eşya (istemci adını nadirliğinin renginde gösterir)
 }
 
 // ---------- Dövüş, eşya, pazar ----------
@@ -350,11 +352,13 @@ message ItemStack {
   int32 slot = 1;
   string item_id = 2;
   int32 count = 3;
+  int32 plus = 4;   // yükseltme seviyesi (+0 … +10)
 }
 
 message EquippedItem {
   EquipSlot slot = 1;
   string item_id = 2;
+  int32 plus = 3;
 }
 
 message InventoryState {
@@ -392,6 +396,8 @@ message ItemDef {
   int32 max_stack = 18;
   string description = 19;
   string color = 20;      // "#rrggbb", simge rengi
+  bool unique = 21;       // boss eşyası (adı altın renginde)
+  string tier = 22;       // yükseltilebilen eşyada kademe: hafif, orta, yuksek (değilse boş)
 }
 
 message SkillDef {
@@ -434,6 +440,39 @@ message GameData {
   float shop_range = 6;             // dükkân/pazar NPC'sine en fazla bu kadar uzaktan işlem yapılır
   int32 market_tax_percent = 7;
   int32 market_max_listings = 8;
+  UpgradeConfig upgrade = 9;
+}
+
+// ---- Eşya yükseltme (Demirci) ----
+
+message UpgradeTier {
+  string id = 1;                  // hafif, orta, yuksek
+  string name = 2;
+  int32 min_level = 3;            // bu kademeye giren en düşük eşya seviyesi
+  repeated string scrolls = 4;    // [i] = +(i+1)'e çıkmak için gereken parşömen
+}
+
+message UpgradeConfig {
+  int32 max_plus = 1;
+  repeated int32 success_percent = 2;   // [i] = +(i+1) başarı şansı
+  repeated int32 bonus_percent = 3;     // [i] = +(i+1)'in eklediği saldırı/zırh yüzdesi
+  int32 burn_from = 4;                  // bu artıdan itibaren başarısızlıkta eşya yanar
+  double fee_ratio = 5;                 // Demirci ücreti = değer × oran × hedef artı
+  repeated UpgradeTier tiers = 6;
+  repeated string types = 7;            // yükseltilebilen eşya türleri
+}
+
+// Çantadaki bir eşyayı bir artı yükselt (Demirci'nin yanında).
+message UpgradeRequest {
+  int32 slot = 1;
+}
+message UpgradeResponse {
+  ResultCode result = 1;
+  string message = 2;
+  int32 slot = 3;
+  bool success = 4;
+  bool burned = 5;
+  int32 plus = 6;     // eşyanın yeni artısı
 }
 
 // ---- Merkezi pazar ----
@@ -446,6 +485,7 @@ message MarketListing {
   string seller_name = 5;
   int64 expires_at_ms = 6;
   bool mine = 7;
+  int32 plus = 8;
 }
 
 message MarketSearchRequest {
@@ -455,6 +495,7 @@ message MarketSearchRequest {
   int32 max_level = 4;
   bool only_mine = 5;
   int32 page = 6;
+  int32 min_plus = 7;      // en az bu kadar artılı
 }
 message MarketSearchResponse {
   ResultCode result = 1;
@@ -563,6 +604,10 @@ message Envelope {
     MarketBuyResponse market_buy_resp = 65;
     MarketCancelRequest market_cancel_req = 66;
     MarketCancelResponse market_cancel_resp = 67;
+
+    // demirci
+    UpgradeRequest upgrade_req = 70;
+    UpgradeResponse upgrade_resp = 71;
 
     // ortak
     Ping ping = 90;

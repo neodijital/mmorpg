@@ -4,7 +4,13 @@
 # saldirgan: true ise yaklaşan oyuncuya kendisi saldırır (gorus metre içinde); false ise sadece vurulunca.
 # yeniden_dogma: saniye.  hiz: metre/saniye.  saldiri_araligi: saniye.  menzil: metre.
 # dusenler: eşya kodu ve şansı (yüzde: 0.3 = %0,3). Her ölümde her satır ayrı ayrı denenir.
-# kesin_nadir: true ise her ölümde "nadir" işaretli düşenlerden biri kesin düşer (boss).
+# dusenler satırında esya yerine havuz yazılabilir: { havuz: unique_k1, sans: 2 } havuzdan bir eşya verir.
+# kesin_nadir: true ise her ölümde "nadir" işaretli düşenlerden biri kesin düşer (eski kural).
+# Boss drop'u (kurgu belgesi 10.1):
+#   kesin: her ölümde kesin düşenler, adediyle.
+#   listeden_bir: secenekler (eşya ya da havuz, ağırlığıyla) arasından kesin 1 eşya;
+#                 bonus_sans yüzde şansla aynı listeden 1 eşya daha.
+# Nadir, unique ve parşömenlerin şansı, oyuncu canavardan çok yüksek seviyeliyse azalır (genel.yaml: drop).
 # Ölen canavarın yerine sandık düşer: içinde Gold ve düşen eşyalar olur, sadece canavarı kesen açabilir.
 # boss: true olanlar bolgeler.yaml'da değil, bosslar.yaml'daki zamanlamayla çıkar.
 # gorunum ve renk: eldeki geçici şekiller (gerçek 3D modeller gelene kadar).
@@ -30,6 +36,7 @@ canavarlar:
     renk: "#7a5534"
     boyut: 0.8
     dusenler:
+      - { esya: hafif_parsomen, sans: 0.3 }
       - { esya: kucuk_can_iksiri, sans: 5 }
       - { esya: domuz_derisi_eldiven, sans: 0.5 }
 
@@ -51,6 +58,7 @@ canavarlar:
     renk: "#8a8a8a"
     boyut: 0.9
     dusenler:
+      - { esya: hafif_parsomen, sans: 0.4 }
       - { esya: kucuk_can_iksiri, sans: 5 }
       - { esya: kucuk_mana_iksiri, sans: 3 }
       - { esya: kurt_postu_zirh, sans: 0.4 }
@@ -73,6 +81,7 @@ canavarlar:
     renk: "#3a2a3a"
     boyut: 1.0
     dusenler:
+      - { esya: hafif_parsomen, sans: 0.5 }
       - { esya: kucuk_can_iksiri, sans: 5 }
       - { esya: kucuk_mana_iksiri, sans: 3 }
       - { esya: ag_eldiven, sans: 0.4 }
@@ -95,6 +104,7 @@ canavarlar:
     renk: "#4b5e3c"
     boyut: 1.2
     dusenler:
+      - { esya: hafif_parsomen, sans: 0.6 }
       - { esya: orta_can_iksiri, sans: 4 }
       - { esya: orta_mana_iksiri, sans: 3 }
       - { esya: gulyabani_pencesi, sans: 0.3 }
@@ -117,6 +127,7 @@ canavarlar:
     renk: "#7d7d70"
     boyut: 1.6
     dusenler:
+      - { esya: hafif_parsomen, sans: 0.8 }
       - { esya: orta_can_iksiri, sans: 4 }
       - { esya: tas_kalkan_zirhi, sans: 0.3 }
 
@@ -138,6 +149,7 @@ canavarlar:
     renk: "#1e1e30"
     boyut: 1.3
     dusenler:
+      - { esya: hafif_parsomen, sans: 1 }
       - { esya: buyuk_can_iksiri, sans: 3 }
       - { esya: orta_mana_iksiri, sans: 3 }
       - { esya: karabasan_asasi, sans: 0.25 }
@@ -161,11 +173,16 @@ canavarlar:
     renk: "#7a8090"
     boyut: 2.5
     boss: true
-    kesin_nadir: true
     dusenler:
-      - { esya: orta_can_iksiri, sans: 50 }
-      - { esya: tulpar_nali_kolye, sans: 15 }
-      - { esya: gulyabani_pencesi, sans: 5 }
+      - { esya: yuce_parsomen, sans: 5 }
+    kesin:
+      - { esya: orta_can_iksiri, adet: 2 }
+      - { esya: hafif_parsomen, adet: 1 }
+    listeden_bir:
+      secenekler:
+        - { havuz: unique_k1, agirlik: 60 }
+        - { havuz: unique_k2, agirlik: 10 }
+      bonus_sans: 5
 
   - kod: sahmeran
     ad: Şahmeran
@@ -185,12 +202,17 @@ canavarlar:
     renk: "#c9a227"
     boyut: 2.5
     boss: true
-    kesin_nadir: true
     dusenler:
-      - { esya: buyuk_can_iksiri, sans: 50 }
-      - { esya: sahmeran_kupesi, sans: 12 }
-      - { esya: karabasan_asasi, sans: 5 }
-      - { esya: gece_hancerleri, sans: 5 }
+      - { esya: yuce_parsomen, sans: 10 }
+    kesin:
+      - { esya: buyuk_can_iksiri, adet: 3 }
+      - { esya: orta_parsomen, adet: 1 }
+    listeden_bir:
+      secenekler:
+        - { havuz: unique_k2, agirlik: 60 }
+        - { havuz: unique_k1, agirlik: 30 }
+        - { havuz: unique_k3, agirlik: 10 }
+      bonus_sans: 8
 
   - kod: tepegoz
     ad: Tepegöz
@@ -210,11 +232,13 @@ canavarlar:
     renk: "#a0703c"
     boyut: 3.0
     boss: true
-    kesin_nadir: true
     dusenler:
-      - { esya: buyuk_can_iksiri, sans: 50 }
-      - { esya: tepegoz_baltasi, sans: 10 }
-      - { esya: tepegoz_migferi, sans: 10 }
-      - { esya: tepegoz_yuzugu, sans: 10 }
-      - { esya: karabasan_asasi, sans: 5 }
-      - { esya: gece_hancerleri, sans: 5 }
+      - { esya: yuce_parsomen, sans: 20 }
+    kesin:
+      - { esya: buyuk_can_iksiri, adet: 3 }
+      - { esya: yuksek_parsomen, adet: 1 }
+    listeden_bir:
+      secenekler:
+        - { havuz: unique_k3, agirlik: 60 }
+        - { havuz: unique_k2, agirlik: 30 }
+      bonus_sans: 10

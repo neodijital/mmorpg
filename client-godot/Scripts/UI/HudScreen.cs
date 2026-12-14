@@ -22,6 +22,7 @@ public partial class HudScreen : UiScreen
     public ShopWindow Shop { get; private set; }
     public ChestWindow Chest { get; private set; }
     public MarketWindow Market { get; private set; }
+    public SmithWindow Smith { get; private set; }
 
     HudTouch _touch;
     RichTextLabel _info;
@@ -75,6 +76,7 @@ public partial class HudScreen : UiScreen
         Stats = AddWindow(new StatsWindow { Name = "Karakter" });
         Shop = AddWindow(new ShopWindow { Name = "Tuccar" });
         Market = AddWindow(new MarketWindow { Name = "Pazar" });
+        Smith = AddWindow(new SmithWindow { Name = "Demirci" });
         Chest = new ChestWindow { Name = "Sandik" };
         AddChild(Chest);
         Popup = new ItemPopup { Name = "EsyaDetay" };
@@ -244,6 +246,14 @@ public partial class HudScreen : UiScreen
         Shop.Open();
     }
 
+    /// Demirci (eşya yükseltme). slot ≥ 0 ise o eşya seçili açılır.
+    public void OpenSmith(int slot = -1)
+    {
+        CloseWindows();
+        Smith.Select(slot);
+        Smith.Open();
+    }
+
     public void OpenMarket()
     {
         CloseWindows();
@@ -409,6 +419,7 @@ public partial class HudScreen : UiScreen
         _statsBtn.Text = me != null && me.FreePoints > 0 ? $"Karakter +{me.FreePoints}" : "Karakter";
         // Dükkân/pazar penceresi açıkken uzaklaşınca kapansın.
         if (Shop.Visible) Shop.Refresh();
+        if (Smith.Visible && !(PlayerCombat.Instance?.NearNpc("demirci") ?? true)) Smith.Close();
         if (Market.Visible && !(PlayerCombat.Instance?.NearNpc("pazarci") ?? true)) Market.Close();
     }
 

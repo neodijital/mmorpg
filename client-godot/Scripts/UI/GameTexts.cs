@@ -109,6 +109,7 @@ public static class GameTexts
             case ResultCode.ErrInvalidTarget: return "Geçersiz hedef.";
             case ResultCode.ErrNotFound: return "Bulunamadı.";
             case ResultCode.ErrLimitReached: return "Sınıra ulaştın.";
+            case ResultCode.ErrMissingItem: return "Gereken eşya çantanda yok.";
             default: return "Sunucuda bir hata oluştu (" + code + ").";
         }
     }

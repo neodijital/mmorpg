@@ -57,9 +57,12 @@ func (w *World) sendSystem(p *Player, text string) {
 	}
 }
 
-func (w *World) announce(text string) {
+func (w *World) announce(text string) { w.announceItem(text, "") }
+
+// announceItem, metinde geçen eşyayı da bildirir; istemci adını nadirliğinin renginde gösterir.
+func (w *World) announceItem(text, itemID string) {
 	msg := &pb.Envelope{Payload: &pb.Envelope_ChatMsg{ChatMsg: &pb.ChatMessage{
-		Channel: pb.ChatChannel_CHAT_ANNOUNCE, Text: text}}}
+		Channel: pb.ChatChannel_CHAT_ANNOUNCE, Text: text, ItemId: itemID}}}
 	for _, op := range w.players {
 		if op.conn != nil {
 			op.conn.Send(msg)
@@ -156,31 +159,16 @@ func (w *World) rewardKill(p *Player, m *Monster) {
 	w.sendSystem(p, fmt.Sprintf("%s öldü: +%d XP", def.Ad, xp))
 	w.addXP(p, xp)
 
-	// Düşenler: her satır ayrı denenir. Boss'ta nadir eşya kesin. Hepsi Gold ile birlikte sandığa girer.
-	var got []*gamedata.Item
-	rareDropped := false
-	for _, dr := range def.Dusenler {
-		if w.rng.Float64()*100 < dr.Sans {
-			it := w.data.Items[dr.Esya]
-			got = append(got, it)
-			rareDropped = rareDropped || it.Nadir
-		}
-	}
-	if def.KesinNadir && !rareDropped {
-		var rares []*gamedata.Item
-		for _, dr := range def.Dusenler {
-			if it := w.data.Items[dr.Esya]; it.Nadir {
-				rares = append(rares, it)
+	got := w.rollDrops(p, m)
+	for _, ic := range got {
+		it := w.data.Items[ic.Item]
+		if it.Nadir || it.Unique {
+			kind := "nadir"
+			if it.Unique {
+				kind = "unique"
 			}
-		}
-		if len(rares) > 0 {
-			got = append(got, rares[w.rng.IntN(len(rares))])
-		}
-	}
-	for _, it := range got {
-		if it.Nadir {
-			w.announce(fmt.Sprintf("%s, %s'den nadir eşya düşürdü: %s!", p.Name, def.Ad, it.Ad))
-			w.log.Info("nadir eşya", "oyuncu", p.Name, "esya", it.Kod, "canavar", def.Kod)
+			w.announceItem(fmt.Sprintf("%s, %s'den %s eşya düşürdü: %s!", p.Name, def.Ad, kind, it.Ad), it.Kod)
+			w.log.Info(kind+" eşya", "oyuncu", p.Name, "esya", it.Kod, "canavar", def.Kod)
 		}
 	}
 	w.dropChest(p, m, gold, got)

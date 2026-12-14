@@ -202,6 +202,10 @@ namespace Mmo.Net
         public async Task<MarketCancelResponse> MarketCancelAsync(long id) =>
             (await GameRequest(new Envelope { MarketCancelReq = new MarketCancelRequest { ListingId = id } })).MarketCancelResp;
 
+        /// Çantadaki eşyayı Demirci'de bir artı yükseltir.
+        public async Task<UpgradeResponse> UpgradeAsync(int slot) =>
+            (await GameRequest(new Envelope { UpgradeReq = new UpgradeRequest { Slot = slot } })).UpgradeResp;
+
         // ---------------- Ana döngü ----------------
 
         /// Unity Update() içinden her karede çağır.
