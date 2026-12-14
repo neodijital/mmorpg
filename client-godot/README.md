@@ -66,9 +66,10 @@ eksikleri gösterir; indirme teklif ederse onu kullan. Teklif etmezse elle:
 
 1. **JDK 17:** https://adoptium.net → Temurin **17 LTS**, Windows x64 **.msi** → kurarken "Set JAVA_HOME" seçeneğini işaretle.
 2. **Android SDK:** https://developer.android.com/studio → Android Studio'yu kur, aç → **More Actions → SDK Manager**:
-   - *SDK Platforms:* Android 15 (API 35)
-   - *SDK Tools:* Android SDK Build-Tools 35, Android SDK Platform-Tools, Android SDK Command-line Tools (latest)
-   - Godot'nun uyarısı başka bir sürüm isterse onu da işaretle.
+   - *SDK Platforms:* **Android 16 (API 36)**
+   - *SDK Tools:* sağ altta "Show Package Details" işaretle → **Android SDK Build-Tools 36.1.0**,
+     **Android SDK Platform-Tools**, **Android SDK Command-line Tools (latest)**
+   - (Godot 4.8 tam olarak bunları arıyor; uyarısı başka bir sürüm isterse onu da işaretle.)
 3. Godot → **Editör → Editör Ayarları → Dışa Aktar → Android**:
    - **Java SDK Path:** `C:\Program Files\Eclipse Adoptium\jdk-17...`
    - **Android SDK Path:** `C:\Users\<kullanıcı-adın>\AppData\Local\Android\Sdk`
