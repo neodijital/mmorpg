@@ -6,7 +6,7 @@
 # Düşen eşyanın sınıfı tamamen rastgeledir (Yavuz kararı): her sınıfın eşyası aynı ağırlıktadır.
 
 havuzlar:
-  # 1. kademe unique (seviye 12): kemer ve küpe. Çoğunlukla Demir Tulpar düşürür.
+  # 1. kademe unique (seviye 12): kemer ve küpe. Çoğunlukla Demir Aygır düşürür.
   - kod: unique_k1
     esyalar:
       - { esya: alp_kemeri,      agirlik: 10 }
@@ -19,7 +19,7 @@ havuzlar:
       - { esya: otaci_kupesi,    agirlik: 10 }
       - { esya: tulpar_nali_kolye, agirlik: 10 }
 
-  # 2. kademe unique (seviye 18): yüzük ve kolye. Çoğunlukla Şahmeran düşürür.
+  # 2. kademe unique (seviye 18): yüzük ve kolye. Çoğunlukla Yılan Kraliçesi düşürür.
   - kod: unique_k2
     esyalar:
       - { esya: alp_yuzugu,        agirlik: 10 }
@@ -32,7 +32,7 @@ havuzlar:
       - { esya: otaci_gerdanligi,  agirlik: 10 }
       - { esya: sahmeran_kupesi,   agirlik: 10 }
 
-  # 3. kademe unique (seviye 25): silah ve zırh. Çoğunlukla Tepegöz düşürür.
+  # 3. kademe unique (seviye 25): silah ve zırh. Çoğunlukla Kiklop düşürür.
   - kod: unique_k3
     esyalar:
       - { esya: alp_kilici,      agirlik: 10 }

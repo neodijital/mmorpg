@@ -41,7 +41,7 @@ canavarlar:
       - { esya: domuz_derisi_eldiven, sans: 0.5 }
 
   - kod: boz_kurt
-    ad: Boz Kurt
+    ad: Gri Kurt
     seviye: "4-6"
     hp: 140
     saldiri: 18
@@ -87,7 +87,7 @@ canavarlar:
       - { esya: ag_eldiven, sans: 0.4 }
 
   - kod: gulyabani
-    ad: Gulyabani
+    ad: Hortlak
     seviye: "10-13"
     hp: 450
     saldiri: 46
@@ -132,7 +132,7 @@ canavarlar:
       - { esya: tas_kalkan_zirhi, sans: 0.3 }
 
   - kod: karabasan
-    ad: Karabasan
+    ad: İblis
     seviye: "18-20"
     hp: 1100
     saldiri: 85
@@ -156,7 +156,7 @@ canavarlar:
       - { esya: gece_hancerleri, sans: 0.25 }
 
   - kod: demir_tulpar
-    ad: Demir Tulpar
+    ad: Demir Aygır
     seviye: 12
     hp: 6000
     saldiri: 70
@@ -185,7 +185,7 @@ canavarlar:
       bonus_sans: 5
 
   - kod: sahmeran
-    ad: Şahmeran
+    ad: Yılan Kraliçesi
     seviye: 18
     hp: 10000
     saldiri: 110
@@ -215,7 +215,7 @@ canavarlar:
       bonus_sans: 8
 
   - kod: tepegoz
-    ad: Tepegöz
+    ad: Kiklop
     seviye: 25
     hp: 15000
     saldiri: 160

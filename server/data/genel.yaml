@@ -57,8 +57,8 @@ sehir:
   # Bu yarıçap içinde canavar doğmaz, canavarlar buraya girmez
   guvenli_yaricap: 40
   # Dükkân ve pazar NPC'leri. Pazar şehrin tam ortasında.
-  pazarci: { ad: "Pazarcı Nazlı", x: 500, z: 500 }
-  tuccar: { ad: "Tüccar Haydar", x: 508, z: 500 }
+  pazarci: { ad: "Pazarcı", x: 500, z: 500 }
+  tuccar: { ad: "Tüccar", x: 508, z: 500 }
   # Eşya yükseltme (kurgu belgesi 10.4)
   demirci: { ad: "Demirci", x: 492, z: 500 }
   # NPC'ye en fazla bu kadar uzaktan alışveriş yapılır (metre)

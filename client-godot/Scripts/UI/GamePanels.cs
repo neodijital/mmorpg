@@ -452,7 +452,7 @@ public partial class ShopWindow : GameWindow
     bool _sellMode;
     Button _tabBuy, _tabSell;
 
-    public ShopWindow() : base("Tüccar Haydar", new Vector2(1200, 860))
+    public ShopWindow() : base("Tüccar", new Vector2(1200, 860))
     {
         var tabs = new HBoxContainer();
         Body.AddChild(tabs);
@@ -660,7 +660,7 @@ public partial class MarketWindow : GameWindow
     LineEdit _count, _price;
     Label _sellInfo;
 
-    public MarketWindow() : base("Pazarcı Nazlı · Pazar", new Vector2(1500, 900))
+    public MarketWindow() : base("Pazarcı · Pazar", new Vector2(1500, 900))
     {
         var tabs = new HBoxContainer();
         Body.AddChild(tabs);

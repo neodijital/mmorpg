@@ -81,7 +81,7 @@ esyalar:
     fiyat: 800
     nadir: true
     renk: "#a0a0a0"
-    aciklama: Boz Kurt'tan nadiren düşer.
+    aciklama: Gri Kurt'tan nadiren düşer.
   - kod: ag_eldiven
     ad: Örümcek Ağı Eldiveni
     tur: eldiven
@@ -93,7 +93,7 @@ esyalar:
     renk: "#e0e0e0"
     aciklama: Dev Örümcek'ten nadiren düşer.
   - kod: gulyabani_pencesi
-    ad: Gulyabani Pençesi
+    ad: Hortlak Pençesi
     tur: silah
     siniflar: [cevik]
     seviye: 10
@@ -102,7 +102,7 @@ esyalar:
     fiyat: 3000
     nadir: true
     renk: "#6b8e23"
-    aciklama: Gulyabani'den nadiren düşer.
+    aciklama: Hortlak'tan nadiren düşer.
   - kod: tas_kalkan_zirhi
     ad: Taş Kalkan Zırhı
     tur: zirh
@@ -115,7 +115,7 @@ esyalar:
     renk: "#7d7d70"
     aciklama: Taş Dev'den nadiren düşer.
   - kod: karabasan_asasi
-    ad: Karabasan Asası
+    ad: İblis Asası
     tur: silah
     siniflar: [buyucu, saglikci]
     seviye: 18
@@ -124,7 +124,7 @@ esyalar:
     fiyat: 8000
     nadir: true
     renk: "#40206a"
-    aciklama: Karabasan'dan nadiren düşer.
+    aciklama: İblis'ten nadiren düşer.
   - kod: gece_hancerleri
     ad: Gece Hançerleri
     tur: silah
@@ -135,7 +135,7 @@ esyalar:
     fiyat: 8000
     nadir: true
     renk: "#20203a"
-    aciklama: Karabasan'dan nadiren düşer.
+    aciklama: İblis'ten nadiren düşer.
   - kod: tepegoz_baltasi
     ad: Dağ Yaran Balta
     tur: silah
@@ -203,31 +203,31 @@ esyalar:
   # ---------------- Unique boss eşyaları: her sınıfa 6 eşya (kurgu belgesi 10.5) ----------------
   # 1. kademe (seviye 12): kemer, küpe · 2. kademe (seviye 18): yüzük, kolye · 3. kademe (seviye 25): silah, zırh.
   # Hangi bossun hangi kademeden düşürdüğü canavarlar.yaml'da, kademe listeleri havuzlar.yaml'da.
-  # Alp (savasci)
-  - { kod: alp_kemeri, ad: Alp Kemeri, tur: kemer, siniflar: [savasci], seviye: 12, zirh: 5, guc: 4, day: 2, fiyat: 6000, unique: true, renk: "#d4a017" }
-  - { kod: alp_kupesi, ad: Alp Küpesi, tur: kupe, siniflar: [savasci], seviye: 12, zirh: 3, guc: 3, day: 3, fiyat: 6000, unique: true, renk: "#d4a017" }
-  - { kod: alp_yuzugu, ad: Alp Yüzüğü, tur: yuzuk, siniflar: [savasci], seviye: 18, saldiri: 8, guc: 5, fiyat: 12000, unique: true, renk: "#d4a017" }
-  - { kod: alp_gerdanligi, ad: Alp Gerdanlığı, tur: kolye, siniflar: [savasci], seviye: 18, guc: 5, day: 4, fiyat: 12000, unique: true, renk: "#d4a017" }
-  - { kod: alp_kilici, ad: Alp Kılıcı, tur: silah, siniflar: [savasci], seviye: 25, saldiri: 78, guc: 10, fiyat: 25000, unique: true, renk: "#d4a017" }
-  - { kod: alp_zirhi, ad: Alp Zırhı, tur: zirh, siniflar: [savasci], seviye: 25, zirh: 45, day: 8, fiyat: 25000, unique: true, renk: "#d4a017" }
-  # Akıncı (cevik)
-  - { kod: akinci_kemeri, ad: Akıncı Kemeri, tur: kemer, siniflar: [cevik], seviye: 12, zirh: 5, cev: 4, day: 2, fiyat: 6000, unique: true, renk: "#d4a017" }
-  - { kod: akinci_kupesi, ad: Akıncı Küpesi, tur: kupe, siniflar: [cevik], seviye: 12, zirh: 3, cev: 3, day: 3, fiyat: 6000, unique: true, renk: "#d4a017" }
-  - { kod: akinci_yuzugu, ad: Akıncı Yüzüğü, tur: yuzuk, siniflar: [cevik], seviye: 18, saldiri: 8, cev: 5, fiyat: 12000, unique: true, renk: "#d4a017" }
-  - { kod: akinci_gerdanligi, ad: Akıncı Gerdanlığı, tur: kolye, siniflar: [cevik], seviye: 18, cev: 5, day: 4, guc: 2, fiyat: 12000, unique: true, renk: "#d4a017" }
-  - { kod: akinci_hanceri, ad: Akıncı Hançeri, tur: silah, siniflar: [cevik], seviye: 25, saldiri: 72, cev: 10, fiyat: 25000, unique: true, renk: "#d4a017" }
-  - { kod: akinci_yelegi, ad: Akıncı Yeleği, tur: zirh, siniflar: [cevik], seviye: 25, zirh: 34, cev: 6, fiyat: 25000, unique: true, renk: "#d4a017" }
-  # Kam (buyucu)
-  - { kod: kam_kemeri, ad: Kam Kuşağı, tur: kemer, siniflar: [buyucu], seviye: 12, zirh: 5, zeka: 4, day: 2, fiyat: 6000, unique: true, renk: "#d4a017" }
-  - { kod: kam_kupesi, ad: Kam Küpesi, tur: kupe, siniflar: [buyucu], seviye: 12, zirh: 3, zeka: 3, day: 3, fiyat: 6000, unique: true, renk: "#d4a017" }
-  - { kod: kam_yuzugu, ad: Kam Yüzüğü, tur: yuzuk, siniflar: [buyucu], seviye: 18, saldiri: 8, zeka: 5, fiyat: 12000, unique: true, renk: "#d4a017" }
-  - { kod: kam_gerdanligi, ad: Kam Gerdanlığı, tur: kolye, siniflar: [buyucu], seviye: 18, zeka: 5, day: 4, fiyat: 12000, unique: true, renk: "#d4a017" }
-  - { kod: kam_asasi, ad: Kam Asası, tur: silah, siniflar: [buyucu], seviye: 25, saldiri: 78, zeka: 10, fiyat: 25000, unique: true, renk: "#d4a017" }
-  - { kod: kam_cubbesi, ad: Kam Cübbesi, tur: zirh, siniflar: [buyucu], seviye: 25, zirh: 28, zeka: 8, fiyat: 25000, unique: true, renk: "#d4a017" }
-  # Otacı (saglikci)
-  - { kod: otaci_kemeri, ad: Otacı Kuşağı, tur: kemer, siniflar: [saglikci], seviye: 12, zirh: 5, zeka: 4, day: 2, fiyat: 6000, unique: true, renk: "#d4a017" }
-  - { kod: otaci_kupesi, ad: Otacı Küpesi, tur: kupe, siniflar: [saglikci], seviye: 12, zirh: 3, zeka: 3, day: 3, fiyat: 6000, unique: true, renk: "#d4a017" }
-  - { kod: otaci_yuzugu, ad: Otacı Yüzüğü, tur: yuzuk, siniflar: [saglikci], seviye: 18, saldiri: 8, zeka: 5, fiyat: 12000, unique: true, renk: "#d4a017" }
-  - { kod: otaci_gerdanligi, ad: Otacı Gerdanlığı, tur: kolye, siniflar: [saglikci], seviye: 18, zeka: 5, day: 4, fiyat: 12000, unique: true, renk: "#d4a017" }
-  - { kod: otaci_topuzu, ad: Otacı Topuzu, tur: silah, siniflar: [saglikci], seviye: 25, saldiri: 72, zeka: 8, day: 4, fiyat: 25000, unique: true, renk: "#d4a017" }
-  - { kod: otaci_cubbesi, ad: Otacı Cübbesi, tur: zirh, siniflar: [saglikci], seviye: 25, zirh: 30, zeka: 6, day: 4, fiyat: 25000, unique: true, renk: "#d4a017" }
+  # Şövalye seti (savasci), kodlar alp_*
+  - { kod: alp_kemeri, ad: Şövalye Kemeri, tur: kemer, siniflar: [savasci], seviye: 12, zirh: 5, guc: 4, day: 2, fiyat: 6000, unique: true, renk: "#d4a017" }
+  - { kod: alp_kupesi, ad: Şövalye Küpesi, tur: kupe, siniflar: [savasci], seviye: 12, zirh: 3, guc: 3, day: 3, fiyat: 6000, unique: true, renk: "#d4a017" }
+  - { kod: alp_yuzugu, ad: Şövalye Yüzüğü, tur: yuzuk, siniflar: [savasci], seviye: 18, saldiri: 8, guc: 5, fiyat: 12000, unique: true, renk: "#d4a017" }
+  - { kod: alp_gerdanligi, ad: Şövalye Gerdanlığı, tur: kolye, siniflar: [savasci], seviye: 18, guc: 5, day: 4, fiyat: 12000, unique: true, renk: "#d4a017" }
+  - { kod: alp_kilici, ad: Şövalye Kılıcı, tur: silah, siniflar: [savasci], seviye: 25, saldiri: 78, guc: 10, fiyat: 25000, unique: true, renk: "#d4a017" }
+  - { kod: alp_zirhi, ad: Şövalye Zırhı, tur: zirh, siniflar: [savasci], seviye: 25, zirh: 45, day: 8, fiyat: 25000, unique: true, renk: "#d4a017" }
+  # Suikastçı seti (cevik), kodlar akinci_*
+  - { kod: akinci_kemeri, ad: Suikastçı Kemeri, tur: kemer, siniflar: [cevik], seviye: 12, zirh: 5, cev: 4, day: 2, fiyat: 6000, unique: true, renk: "#d4a017" }
+  - { kod: akinci_kupesi, ad: Suikastçı Küpesi, tur: kupe, siniflar: [cevik], seviye: 12, zirh: 3, cev: 3, day: 3, fiyat: 6000, unique: true, renk: "#d4a017" }
+  - { kod: akinci_yuzugu, ad: Suikastçı Yüzüğü, tur: yuzuk, siniflar: [cevik], seviye: 18, saldiri: 8, cev: 5, fiyat: 12000, unique: true, renk: "#d4a017" }
+  - { kod: akinci_gerdanligi, ad: Suikastçı Gerdanlığı, tur: kolye, siniflar: [cevik], seviye: 18, cev: 5, day: 4, guc: 2, fiyat: 12000, unique: true, renk: "#d4a017" }
+  - { kod: akinci_hanceri, ad: Suikastçı Hançeri, tur: silah, siniflar: [cevik], seviye: 25, saldiri: 72, cev: 10, fiyat: 25000, unique: true, renk: "#d4a017" }
+  - { kod: akinci_yelegi, ad: Suikastçı Yeleği, tur: zirh, siniflar: [cevik], seviye: 25, zirh: 34, cev: 6, fiyat: 25000, unique: true, renk: "#d4a017" }
+  # Arkan seti (buyucu), kodlar kam_*
+  - { kod: kam_kemeri, ad: Arkan Kuşağı, tur: kemer, siniflar: [buyucu], seviye: 12, zirh: 5, zeka: 4, day: 2, fiyat: 6000, unique: true, renk: "#d4a017" }
+  - { kod: kam_kupesi, ad: Arkan Küpesi, tur: kupe, siniflar: [buyucu], seviye: 12, zirh: 3, zeka: 3, day: 3, fiyat: 6000, unique: true, renk: "#d4a017" }
+  - { kod: kam_yuzugu, ad: Arkan Yüzüğü, tur: yuzuk, siniflar: [buyucu], seviye: 18, saldiri: 8, zeka: 5, fiyat: 12000, unique: true, renk: "#d4a017" }
+  - { kod: kam_gerdanligi, ad: Arkan Gerdanlığı, tur: kolye, siniflar: [buyucu], seviye: 18, zeka: 5, day: 4, fiyat: 12000, unique: true, renk: "#d4a017" }
+  - { kod: kam_asasi, ad: Arkan Asası, tur: silah, siniflar: [buyucu], seviye: 25, saldiri: 78, zeka: 10, fiyat: 25000, unique: true, renk: "#d4a017" }
+  - { kod: kam_cubbesi, ad: Arkan Cübbesi, tur: zirh, siniflar: [buyucu], seviye: 25, zirh: 28, zeka: 8, fiyat: 25000, unique: true, renk: "#d4a017" }
+  # Rahip seti (saglikci), kodlar otaci_*
+  - { kod: otaci_kemeri, ad: Rahip Kuşağı, tur: kemer, siniflar: [saglikci], seviye: 12, zirh: 5, zeka: 4, day: 2, fiyat: 6000, unique: true, renk: "#d4a017" }
+  - { kod: otaci_kupesi, ad: Rahip Küpesi, tur: kupe, siniflar: [saglikci], seviye: 12, zirh: 3, zeka: 3, day: 3, fiyat: 6000, unique: true, renk: "#d4a017" }
+  - { kod: otaci_yuzugu, ad: Rahip Yüzüğü, tur: yuzuk, siniflar: [saglikci], seviye: 18, saldiri: 8, zeka: 5, fiyat: 12000, unique: true, renk: "#d4a017" }
+  - { kod: otaci_gerdanligi, ad: Rahip Gerdanlığı, tur: kolye, siniflar: [saglikci], seviye: 18, zeka: 5, day: 4, fiyat: 12000, unique: true, renk: "#d4a017" }
+  - { kod: otaci_topuzu, ad: Rahip Topuzu, tur: silah, siniflar: [saglikci], seviye: 25, saldiri: 72, zeka: 8, day: 4, fiyat: 25000, unique: true, renk: "#d4a017" }
+  - { kod: otaci_cubbesi, ad: Rahip Cübbesi, tur: zirh, siniflar: [saglikci], seviye: 25, zirh: 30, zeka: 6, day: 4, fiyat: 25000, unique: true, renk: "#d4a017" }

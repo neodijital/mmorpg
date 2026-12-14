@@ -54,7 +54,7 @@ Godot 4.8'in C# sürümü .NET 10 ister.
    - **Çanta** (sağ üst, kısayol **I**): eşyaya dokun → Kullan / Tak; takılı eşyaya dokun → Çıkar.
      Tüccarın yanındayken **Tüccara Sat**, pazarcının yanındayken **Pazara Koy** de çıkar.
    - **Karakter** (kısayol **C**): HP/MP, saldırı, zırh ve statlar. Seviye atlayınca gelen puanları **+** ile dağıt.
-   - **Tüccar Haydar / Pazarcı Nazlı:** şehir merkezindeki NPC'lere dokun, yanlarına yürüyüp pencereyi açarsın.
+   - **Tüccar / Pazarcı:** şehir merkezindeki NPC'lere dokun, yanlarına yürüyüp pencereyi açarsın.
      Pazarda: **Ara** (başkalarının ilanları, satın al), **İlanlarım** (iptal), **Sat** (eşya seç, adet ve toplam fiyat yaz).
    - **Ölünce:** ekranda **Şehirde Diril** butonu çıkar.
 5. VPS'te `bot.exe` çalışırken çevrende isim etiketli karakterler dolaşır ve "merhaba!" der.
