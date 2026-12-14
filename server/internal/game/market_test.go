@@ -45,7 +45,7 @@ func TestMarketFlow(t *testing.T) {
 	for _, l := range w.market {
 		id = l.ID
 	}
-	for q, want := range map[string]int{"PENÇE": 1, "pençe": 1, "gulyabani": 1, "kılıç": 0} {
+	for q, want := range map[string]int{"PENÇE": 1, "pençe": 1, "hortlak": 1, "kılıç": 0} {
 		w.handleMarketSearch(buyer, 1, &pb.MarketSearchRequest{Query: q})
 		for {
 			if r := cb.next(t).GetMarketSearchResp(); r != nil {

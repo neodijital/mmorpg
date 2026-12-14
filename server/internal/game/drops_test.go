@@ -72,7 +72,7 @@ func TestBossDrops(t *testing.T) {
 			doubles++
 		}
 	}
-	// Tepegöz: 3. kademe %67, 2. kademe %33, 1. kademe hiç; bonus %10.
+	// Kiklop: 3. kademe %67, 2. kademe %33, 1. kademe hiç; bonus %10.
 	if byTier[1] != 0 || byTier[3] < byTier[2] || byTier[2] == 0 {
 		t.Errorf("kademe dağılımı yanlış: %v", byTier)
 	}

@@ -45,7 +45,7 @@ public partial class RemoteEntity : Node3D
         AddChild(Tag);
     }
 
-    /// myFaction: kendi ulusumuz. Düşman ulusun isimleri kırmızı görünür.
+    /// myFaction: kendi ırkımız. Düşman ırkın isimleri kırmızı görünür.
     public void Init(EntityInfo info, Faction myFaction, uint myId)
     {
         EntityId = info.EntityId;

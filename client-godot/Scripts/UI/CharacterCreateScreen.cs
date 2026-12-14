@@ -1,4 +1,4 @@
-// Karakter oluşturma: ad, sınıf (4) ve ulus (2) seçimi.
+// Karakter oluşturma: ad, sınıf (4) ve ırk (2) seçimi.
 
 using System.Collections.Generic;
 using Godot;
@@ -23,7 +23,7 @@ public partial class CharacterCreateScreen : UiScreen
         var title = UiKit.Title(this, "Yeni Karakter", UiTheme.FontTitle - 8);
         UiKit.Corner(title, 0.5f, 0f, new Vector2(0, 30), new Vector2(1200, 100));
 
-        // İki sütun: solda sınıf, sağda ulus + ad.
+        // İki sütun: solda sınıf, sağda ırk + ad.
         var cols = new HBoxContainer();
         cols.AddThemeConstantOverride("separation", 40);
         AddChild(cols);
@@ -55,7 +55,7 @@ public partial class CharacterCreateScreen : UiScreen
         var rv = new VBoxContainer();
         rv.AddThemeConstantOverride("separation", 12);
         right.AddChild(rv);
-        UiKit.Label(rv, "Ulus", UiTheme.FontSmall, UiTheme.TextDim);
+        UiKit.Label(rv, "Irk", UiTheme.FontSmall, UiTheme.TextDim);
         var frow = new HBoxContainer();
         rv.AddChild(frow);
         foreach (var f in Factions)
