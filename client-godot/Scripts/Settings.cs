@@ -12,8 +12,8 @@ public static class Settings
     public const int ClientVersion = 1;
     /// Uygulama sürümü. export_presets.cfg'deki version/code ve version/name ile AYNI olmalı;
     /// açılışta sunucudaki (server/guncelleme) APK'nın kodu bundan büyükse "Güncelle" sorulur.
-    public const int AppVersionCode = 3;
-    public const string AppVersionName = "0.3.0";
+    public const int AppVersionCode = 4;
+    public const string AppVersionName = "0.4.0";
 
     const string Path = "user://ayarlar.cfg";
     static ConfigFile _cfg;

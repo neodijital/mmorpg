@@ -1,6 +1,6 @@
 // Geliştirici aracı: oyunu kendi kendine oynatıp ekran görüntüsü alır (normal oyunda çalışmaz).
 // Kullanım (sunucular açıkken):
-//   godot --path client-godot -- --oto-test --cikti=/tmp/ekranlar [--sunucu=127.0.0.1]
+//   godot --path client-godot -- --oto-test --cikti=/tmp/ekranlar [--sunucu=127.0.0.1] [--sinif=1..4]
 // Akış: giriş → kayıt → karakter oluştur → karakter seç → oyuna gir → sohbet → joystick ile yürü → kamera döndür.
 
 using System;
@@ -64,7 +64,10 @@ public partial class DevAutomation : Node
         await Wait(0.3);
         await Shot("karakter_olustur");
 
-        var c = await client.CreateCharacterAsync("Deneme" + (DateTime.UtcNow.Ticks % 10000), CharacterClass.ClassMage, Faction.First);
+        var cls = CharacterClass.ClassMage;
+        foreach (var a in OS.GetCmdlineUserArgs())
+            if (a.StartsWith("--sinif=") && int.TryParse(a.Substring(8), out int n)) cls = (CharacterClass)n; // 1 savaşçı, 2 çevik, 3 büyücü, 4 rahip
+        var c = await client.CreateCharacterAsync("Deneme" + (DateTime.UtcNow.Ticks % 10000), cls, Faction.First);
         ui.SelectedCharacterId = c.Id;
         await ui.RefreshCharactersAsync();
         ui.Show(ui.CharacterSelect);
@@ -138,6 +141,10 @@ public partial class DevAutomation : Node
         await Wait(0.4);
         await Shot("karakter");
         ui.Hud.Stats.Close();
+        ui.Hud.ToggleMenu();
+        await Wait(0.4);
+        await Shot("menu");
+        ui.Hud.ToggleMenu();
 
         // Tüccar ve pazarcı şehir merkezinde: yürü ve konuş.
         if (await GoTo(pc, "tuccar"))
