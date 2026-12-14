@@ -298,7 +298,7 @@ message OpenChestRequest {
 // Sandıktan al: index -1 ise hepsini (Gold dahil), 0.. ise o eşyayı; take_gold ise sadece Gold'u.
 message TakeChestRequest {
   uint32 chest_id = 1;
-  int32 index = 2;
+  int32 index = 2;       // -1 = hepsi (Gold dahil), 0.. = o eşya, -2 = hiçbir eşya (sadece Gold için)
   bool take_gold = 3;
 }
 

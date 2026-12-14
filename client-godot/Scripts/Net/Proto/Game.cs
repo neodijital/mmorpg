@@ -9967,6 +9967,9 @@ namespace Mmo.Net.Proto {
     /// <summary>Field number for the "index" field.</summary>
     public const int IndexFieldNumber = 2;
     private int index_;
+    /// <summary>
+    /// -1 = hepsi (Gold dahil), 0.. = o eşya, -2 = hiçbir eşya (sadece Gold için)
+    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int Index {

@@ -86,6 +86,7 @@ type Player struct {
 	openChest     uint32   // açık sandık penceresi
 	pendingNotes  []string // girişte gösterilecek sistem mesajları (teslimatlar)
 	needInit      bool     // GameData + durum bir sonraki tick'te gönderilecek
+	ready         bool     // giriş yanıtı gitti; artık paket gönderilebilir
 	stateDirty    bool
 	invDirty      bool
 	pendingCombat []*pb.CombatEvent
@@ -117,6 +118,13 @@ type evPacket struct {
 	player *Player
 	conn   *netx.Conn
 	env    *pb.Envelope
+}
+
+// evReady: giriş yanıtı istemciye gönderildi; artık oyun verisi ve durum gönderilebilir
+// (yanıttan önce gitmesinler diye).
+type evReady struct {
+	player *Player
+	conn   *netx.Conn
 }
 
 type evDisconnect struct {
@@ -245,6 +253,11 @@ func (w *World) handle(ev any) {
 			return
 		}
 		w.handlePacket(e.player, e.env)
+	case evReady:
+		if e.player.conn == e.conn {
+			e.player.needInit = true
+			e.player.ready = true
+		}
 	case evDisconnect:
 		p := e.player
 		if p.conn == e.conn && p.conn != nil {
@@ -316,6 +329,7 @@ func (w *World) attach(p *Player, c *netx.Conn) {
 			Reason: pb.ResultCode_OK, Message: "başka bir cihazdan bağlanıldı"}}})
 	}
 	p.conn = c
+	p.ready = false
 	p.linkdeadAt = time.Time{}
 	if p.resumeToken != "" {
 		delete(w.byResume, p.resumeToken)
@@ -323,7 +337,6 @@ func (w *World) attach(p *Player, c *netx.Conn) {
 	p.resumeToken = session.NewToken()
 	w.byResume[p.resumeToken] = p
 	p.lastMove = time.Now()
-	p.needInit = true
 	// Görüş listesini sıfırla: bir sonraki tick'te çevredeki herkes yeniden gönderilir.
 	clear(p.known)
 }
@@ -599,7 +612,7 @@ func (w *World) doTick() {
 	}
 
 	for _, p := range w.players {
-		if p.conn == nil {
+		if p.conn == nil || !p.ready {
 			p.pendingCombat = p.pendingCombat[:0]
 			continue
 		}

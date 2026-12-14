@@ -2578,7 +2578,7 @@ func (x *OpenChestRequest) GetChestId() uint32 {
 type TakeChestRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ChestId       uint32                 `protobuf:"varint,1,opt,name=chest_id,json=chestId,proto3" json:"chest_id,omitempty"`
-	Index         int32                  `protobuf:"varint,2,opt,name=index,proto3" json:"index,omitempty"`
+	Index         int32                  `protobuf:"varint,2,opt,name=index,proto3" json:"index,omitempty"` // -1 = hepsi (Gold dahil), 0.. = o eşya, -2 = hiçbir eşya (sadece Gold için)
 	TakeGold      bool                   `protobuf:"varint,3,opt,name=take_gold,json=takeGold,proto3" json:"take_gold,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

@@ -43,6 +43,18 @@ namespace Mmo.Net
         public event Action OnSessionLost;
         public event Action<ErrorResponse> OnServerError;
 
+        // ---- Dövüş, eşya, pazar ----
+        /// Oyun verisi (eşya/skill/canavar isimleri); sunucu girişte gönderir.
+        public GameData Data { get; private set; }
+        /// Kendi karakterimin son durumu (HP, MP, XP, Gold...).
+        public PlayerState Me { get; private set; }
+        public InventoryState Inventory { get; private set; }
+        public event Action<GameData> OnGameData;
+        public event Action<PlayerState> OnPlayerState;
+        public event Action<InventoryState> OnInventory;
+        public event Action<SkillUsed> OnSkillUsed;
+        public event Action<ChestContents> OnChest;
+
         NetConnection _login;
         NetConnection _game;
         string _gameHost;
@@ -123,6 +135,8 @@ namespace Mmo.Net
             });
             Check(e.EnterWorldResp?.Result);
             World = e.EnterWorldResp;
+            Me = null;
+            Inventory = null;
             _resumeToken = World.ResumeToken;
             SetState(ClientState.InWorld);
         }
@@ -146,6 +160,47 @@ namespace Mmo.Net
                 ChatSend = new ChatSend { Channel = channel, Text = text, TargetName = whisperTo ?? "" }
             });
         }
+
+        void SendGame(Envelope env)
+        {
+            if (State != ClientState.InWorld) return;
+            _game?.Send(env);
+        }
+
+        public void Attack(uint targetId) => SendGame(new Envelope { AttackReq = new AttackRequest { TargetId = targetId } });
+        public void UseSkill(string skillId, uint targetId) =>
+            SendGame(new Envelope { UseSkillReq = new UseSkillRequest { SkillId = skillId, TargetId = targetId } });
+        public void UseItem(int slot) => SendGame(new Envelope { UseItemReq = new UseItemRequest { Slot = slot } });
+        public void Unequip(EquipSlot slot) => SendGame(new Envelope { UnequipReq = new UnequipRequest { EquipSlot = slot } });
+        public void ShopBuy(string itemId, int count) =>
+            SendGame(new Envelope { ShopBuyReq = new ShopBuyRequest { ItemId = itemId, Count = count } });
+        public void ShopSell(int slot, int count) =>
+            SendGame(new Envelope { ShopSellReq = new ShopSellRequest { Slot = slot, Count = count } });
+        public void AddStat(StatType stat, int amount) =>
+            SendGame(new Envelope { AddStatReq = new AddStatRequest { Stat = stat, Amount = amount } });
+        public void Revive() => SendGame(new Envelope { ReviveReq = new ReviveRequest() });
+        public void OpenChest(uint id) => SendGame(new Envelope { OpenChestReq = new OpenChestRequest { ChestId = id } });
+        public void TakeChest(uint id, int index, bool gold = false) =>
+            SendGame(new Envelope { TakeChestReq = new TakeChestRequest { ChestId = id, Index = index, TakeGold = gold } });
+
+        async Task<Envelope> GameRequest(Envelope env)
+        {
+            var g = _game;
+            if (State != ClientState.InWorld || g == null) throw new NetException(ResultCode.ErrNotAuthenticated);
+            return await g.RequestAsync(env);
+        }
+
+        public async Task<MarketSearchResponse> MarketSearchAsync(MarketSearchRequest req) =>
+            (await GameRequest(new Envelope { MarketSearchReq = req })).MarketSearchResp;
+
+        public async Task<MarketListResponse> MarketListAsync(int slot, int count, long price) =>
+            (await GameRequest(new Envelope { MarketListReq = new MarketListRequest { Slot = slot, Count = count, Price = price } })).MarketListResp;
+
+        public async Task<MarketBuyResponse> MarketBuyAsync(long id) =>
+            (await GameRequest(new Envelope { MarketBuyReq = new MarketBuyRequest { ListingId = id } })).MarketBuyResp;
+
+        public async Task<MarketCancelResponse> MarketCancelAsync(long id) =>
+            (await GameRequest(new Envelope { MarketCancelReq = new MarketCancelRequest { ListingId = id } })).MarketCancelResp;
 
         // ---------------- Ana döngü ----------------
 
@@ -182,6 +237,21 @@ namespace Mmo.Net
                 case Envelope.PayloadOneofCase.ChatMsg: OnChat?.Invoke(env.ChatMsg); break;
                 case Envelope.PayloadOneofCase.Pong: PingMs = (int)(NowMs() - env.Pong.ClientTimeMs); break;
                 case Envelope.PayloadOneofCase.Error: OnServerError?.Invoke(env.Error); break;
+                case Envelope.PayloadOneofCase.GameData:
+                    Data = env.GameData;
+                    OnGameData?.Invoke(Data);
+                    break;
+                case Envelope.PayloadOneofCase.PlayerState:
+                    Me = env.PlayerState;
+                    if (World?.Character != null) World.Character.Level = Me.Level;
+                    OnPlayerState?.Invoke(Me);
+                    break;
+                case Envelope.PayloadOneofCase.Inventory:
+                    Inventory = env.Inventory;
+                    OnInventory?.Invoke(Inventory);
+                    break;
+                case Envelope.PayloadOneofCase.SkillUsed: OnSkillUsed?.Invoke(env.SkillUsed); break;
+                case Envelope.PayloadOneofCase.ChestContents: OnChest?.Invoke(env.ChestContents); break;
                 case Envelope.PayloadOneofCase.Kick:
                     // Atıldıysak yeniden bağlanmaya çalışma.
                     _resumeToken = null;

@@ -101,6 +101,7 @@ func join(t *testing.T, w *World, acc int64, name string, x, z float32) (*Player
 	if res.player == nil {
 		t.Fatalf("giriş başarısız: %v", res.resp)
 	}
+	w.handle(evReady{player: res.player, conn: tc.conn})
 	return res.player, tc
 }
 

@@ -89,6 +89,7 @@ func (s *Server) handleConn(ctx context.Context, c *netx.Conn) {
 			return errDone
 		}
 		player = res.player
+		s.World.Post(evReady{player: player, conn: c})
 		return nil
 	})
 	if player != nil {

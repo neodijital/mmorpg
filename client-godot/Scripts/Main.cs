@@ -19,6 +19,7 @@ public partial class Main : Node3D
         var cam = new CameraRig { Name = "Camera", Target = player };
         AddChild(cam);
 
+        AddChild(new PlayerCombat { Name = "Dovus" });
         AddChild(new GameUI { Name = "UI" });
 
         // Geliştirici aracı: "-- --oto-test" ile başlatılırsa oyunu kendi kendine oynatır.

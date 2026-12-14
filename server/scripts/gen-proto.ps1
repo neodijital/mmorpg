@@ -6,5 +6,5 @@ $server = Split-Path $PSScriptRoot -Parent
 $root = Split-Path $server -Parent
 Set-Location $server
 protoc -I proto --go_out=. --go_opt=module=mmo proto/game.proto
-protoc -I proto --csharp_out="$root\client-unity\Assets\Scripts\Net\Proto" proto/game.proto
+protoc -I proto --csharp_out="$root\client-godot\Scripts\Net\Proto" proto/game.proto
 Write-Host "Protobuf kodu üretildi." -ForegroundColor Green

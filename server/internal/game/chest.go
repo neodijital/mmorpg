@@ -100,7 +100,7 @@ func (w *World) handleTakeChest(p *Player, req *pb.TakeChestRequest) {
 	if c == nil {
 		return
 	}
-	takeGold := req.TakeGold || req.Index < 0
+	takeGold := req.TakeGold || req.Index == -1
 	if takeGold && c.gold > 0 {
 		p.gold += c.gold
 		w.sendSystem(p, fmt.Sprintf("+%d Gold", c.gold))
@@ -120,13 +120,13 @@ func (w *World) handleTakeChest(p *Player, req *pb.TakeChestRequest) {
 	}
 	full := false
 	switch {
-	case req.Index < 0:
+	case req.Index == -1:
 		for i := range c.items {
 			if !take(i) {
 				full = true
 			}
 		}
-	case int(req.Index) < len(c.items):
+	case req.Index >= 0 && int(req.Index) < len(c.items):
 		full = !take(int(req.Index))
 	}
 	kept := c.items[:0]

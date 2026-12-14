@@ -118,6 +118,143 @@ public partial class DevAutomation : Node
         ui.Hud.Chat.StartWhisper("biri");
         await Wait(0.3);
         await Shot("fisilti_modu");
+        ui.GetViewport().GuiReleaseFocus();
+
+        await Combat(ui, client);
+    }
+
+    /// Dövüş ve ekonomi: canavara saldır, sandığı aç, çanta/karakter, tüccar ve pazar pencereleri.
+    async Task Combat(GameUI ui, GameClient client)
+    {
+        var pc = PlayerCombat.Instance;
+        for (int i = 0; i < 50 && client.Me == null; i++) await Wait(0.1);
+        if (client.Me == null) throw new Exception("karakter durumu (PlayerState) gelmedi");
+
+        ui.Hud.Inventory.Open();
+        await Wait(0.4);
+        await Shot("canta");
+        ui.Hud.Inventory.Close();
+        ui.Hud.Stats.Open();
+        await Wait(0.4);
+        await Shot("karakter");
+        ui.Hud.Stats.Close();
+
+        // Tüccar ve pazarcı şehir merkezinde: yürü ve konuş.
+        if (await GoTo(pc, "tuccar"))
+        {
+            await Wait(0.6);
+            await Shot("tuccar");
+            client.ShopBuy("kucuk_can_iksiri", 5);
+            await Wait(0.5);
+            ui.Hud.Shop.Close();
+        }
+        if (await GoTo(pc, "pazarci"))
+        {
+            await Wait(1.0);
+            await Shot("pazar");
+            ui.Hud.Market.Close();
+        }
+
+        // En yakın canavara saldır, ölene kadar bekle.
+        long exp0 = client.Me.Exp;
+        int kills = 0;
+        for (int round = 0; round < 6 && kills < 2; round++)
+        {
+            var m = Nearest(EntityKind.Monster, null);
+            if (m == null) break;
+            // Uzaktaysa önce o yöne yürü (canavar görüş alanının kenarındaysa kaybolabilir).
+            if (m.GlobalPosition.DistanceTo(LocalPlayer.Instance.GlobalPosition) > 25)
+            {
+                var mark = new Node3D { Name = "Hedefe" };
+                AddChild(mark);
+                mark.GlobalPosition = m.GlobalPosition;
+                LocalPlayer.Instance.AutoTarget = mark;
+                LocalPlayer.Instance.AutoStop = 12;
+                for (int i = 0; i < 150 && mark.GlobalPosition.DistanceTo(LocalPlayer.Instance.GlobalPosition) > 14; i++) await Wait(0.1);
+                LocalPlayer.Instance.AutoTarget = null;
+                mark.QueueFree();
+                m = Nearest(EntityKind.Monster, null);
+                if (m == null) continue;
+            }
+            GD.Print($"[OTO-TEST] hedef: {m.DisplayName} ({m.GlobalPosition.DistanceTo(LocalPlayer.Instance.GlobalPosition):0} m)");
+            pc.Select(m);
+            bool shot = false;
+            for (int i = 0; i < 400; i++)
+            {
+                await Wait(0.1);
+                if (!shot && pc.Target != null && m.Hp < m.MaxHp)
+                {
+                    pc.UseSkill(GameDB.SkillsOf(client.World.Character.Class)[0]);
+                    await Wait(0.5);
+                    await Shot("dovus");
+                    shot = true;
+                }
+                if (client.Me.Hp < client.Me.MaxHp / 3) pc.DrinkPotion(true);
+                if (!IsInstanceValid(m) || m.Dead || client.Me.Dead) break;
+            }
+            if (client.Me.Dead)
+            {
+                await Shot("oldun");
+                client.Revive();
+                await Wait(1.5);
+                continue;
+            }
+            if (IsInstanceValid(m) && m.Dead) kills++;
+        }
+        GD.Print($"[OTO-TEST] öldürülen: {kills}, kazanılan XP: {client.Me.Exp - exp0}, Gold: {client.Me.Gold}");
+
+        // Düşen sandığı aç.
+        await Wait(1.0);
+        var chest = Nearest(EntityKind.Chest, e => e.OwnerId == client.MyEntityId);
+        if (chest != null)
+        {
+            pc.Select(chest);
+            for (int i = 0; i < 100 && !ui.Hud.Chest.Visible; i++) await Wait(0.1);
+            await Wait(0.3);
+            await Shot("sandik");
+            client.TakeChest(ui.Hud.Chest.ChestId, -1, true);
+            await Wait(0.8);
+        }
+        else GD.Print("[OTO-TEST] sandık bulunamadı");
+        ui.Hud.Inventory.Open();
+        await Wait(0.4);
+        await Shot("canta_sonra");
+        ui.Hud.Inventory.Close();
+        if (kills == 0) throw new Exception("hiç canavar öldürülemedi");
+    }
+
+    RemoteEntity Nearest(EntityKind kind, Func<RemoteEntity, bool> filter)
+    {
+        RemoteEntity best = null;
+        float bestD = float.MaxValue;
+        var me = LocalPlayer.Instance.GlobalPosition;
+        foreach (var e in WorldView.Instance.Entities)
+        {
+            if (!IsInstanceValid(e) || e.Kind != kind || e.Dead) continue;
+            if (filter != null && !filter(e)) continue;
+            float d = e.GlobalPosition.DistanceTo(me);
+            if (d < bestD) { best = e; bestD = d; }
+        }
+        return best;
+    }
+
+    async Task<bool> GoTo(PlayerCombat pc, string npc)
+    {
+        var e = Nearest(EntityKind.Npc, x => x.TypeId == npc);
+        if (e == null)
+        {
+            GD.Print("[OTO-TEST] NPC görünmüyor: " + npc);
+            return false;
+        }
+        pc.Select(e);
+        var hud = GameUI.Instance.Hud;
+        for (int i = 0; i < 200; i++)
+        {
+            await Wait(0.1);
+            if (hud.Shop.Visible || hud.Market.Visible) return true;
+        }
+        GD.Print("[OTO-TEST] NPC'ye varılamadı: " + npc);
+        return false;
     }
 
     static void Touch(int index, Vector2 pos, bool pressed) =>

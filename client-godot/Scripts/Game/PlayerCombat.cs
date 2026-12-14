@@ -1,0 +1,367 @@
+// Dövüş ve etkileşim denetleyicisi: hedef seçme (dokunarak), hedefe yürüme, otomatik saldırı,
+// skill ve iksir kullanma, sandık açma, NPC (tüccar/pazarcı) ile konuşma.
+// Bütün hesaplar sunucudadır; burası sadece "şuna vur / şunu kullan" der ve sonucu gösterir.
+
+using System.Collections.Generic;
+using Godot;
+using Mmo.Net;
+using Mmo.Net.Proto;
+
+public partial class PlayerCombat : Node
+{
+    public static PlayerCombat Instance { get; private set; }
+
+    /// Seçili hedef (canavar veya oyuncu). 0 = yok.
+    public uint TargetId { get; private set; }
+
+    /// Ekranda bir varlığa dokunma yarıçapı (piksel, 1080p ölçüsünde).
+    public float PickRadius = 110f;
+
+    readonly Dictionary<string, double> _cooldownUntil = new Dictionary<string, double>();
+    readonly Dictionary<string, double> _cooldownTotal = new Dictionary<string, double>();
+    double _potionUntil;
+
+    RemoteEntity _interact;  // yürüyüp etkileşeceğimiz sandık/NPC
+    string _pendingSkill;    // menzile girince kullanılacak skill
+    double _nextChase;
+
+    GameClient Client => NetworkManager.Instance.Client;
+    static double Now => Time.GetTicksMsec() / 1000.0;
+
+    public override void _EnterTree()
+    {
+        Instance = this;
+        Client.OnSkillUsed += HandleSkillUsed;
+        Client.OnStateChanged += HandleState;
+        Client.OnPlayerState += HandlePlayerState;
+    }
+
+    public override void _ExitTree()
+    {
+        if (Instance == this) Instance = null;
+        if (NetworkManager.Instance == null) return;
+        Client.OnSkillUsed -= HandleSkillUsed;
+        Client.OnStateChanged -= HandleState;
+        Client.OnPlayerState -= HandlePlayerState;
+    }
+
+    void HandleState(ClientState s)
+    {
+        if (s != ClientState.InWorld) ClearTarget(false);
+    }
+
+    void HandlePlayerState(PlayerState ps)
+    {
+        if (ps.Dead) ClearTarget(false);
+    }
+
+    void HandleSkillUsed(SkillUsed s)
+    {
+        _cooldownUntil[s.SkillId] = Now + s.CooldownMs / 1000.0;
+        _cooldownTotal[s.SkillId] = s.CooldownMs / 1000.0;
+    }
+
+    /// Skill'in kalan bekleme oranı (0 = hazır, 1 = yeni kullanıldı).
+    public float CooldownFraction(string skillId)
+    {
+        if (!_cooldownUntil.TryGetValue(skillId, out var until)) return 0;
+        double left = until - Now;
+        if (left <= 0) return 0;
+        return (float)(left / System.Math.Max(_cooldownTotal[skillId], 0.01));
+    }
+
+    public double CooldownLeft(string skillId) =>
+        _cooldownUntil.TryGetValue(skillId, out var u) ? System.Math.Max(0, u - Now) : 0;
+
+    public RemoteEntity Target => TargetId != 0 && WorldView.Instance != null && WorldView.Instance.TryGet(TargetId, out var e) ? e : null;
+
+    bool Dead => Client.Me?.Dead ?? false;
+
+    // ---------------- Dokunma ----------------
+
+    /// Oyun alanına dokunuldu (ekran koordinatı). Bir varlığa denk geldiyse seçer.
+    public bool TapAt(Vector2 screenPos)
+    {
+        var cam = GetViewport().GetCamera3D();
+        if (cam == null || WorldView.Instance == null || Dead) return false;
+        RemoteEntity best = null;
+        float bestD = PickRadius * DisplayServer.WindowGetSize().Y / 1080f;
+        foreach (var e in WorldView.Instance.Entities)
+        {
+            if (!IsInstanceValid(e) || (e.Dead && e.Kind == EntityKind.Monster)) continue;
+            if (e.Kind == EntityKind.Chest && e.OwnerId != Client.MyEntityId) continue;
+            var mid = e.GlobalPosition + new Vector3(0, e.TopHeight * 0.5f, 0);
+            if (cam.IsPositionBehind(mid)) continue;
+            float d = cam.UnprojectPosition(mid).DistanceTo(screenPos);
+            if (d < bestD)
+            {
+                best = e;
+                bestD = d;
+            }
+        }
+        if (best == null) return false;
+        Select(best);
+        return true;
+    }
+
+    public void Select(RemoteEntity e)
+    {
+        switch (e.Kind)
+        {
+            case EntityKind.Monster:
+                SetTarget(e);
+                Client.Attack(e.EntityId);
+                Chase();
+                break;
+            case EntityKind.Player:
+                SetTarget(e); // dost oyuncuyu iyileştirmek için
+                Client.Attack(0);
+                break;
+            case EntityKind.Chest:
+            case EntityKind.Npc:
+                _interact = e;
+                break;
+        }
+    }
+
+    void SetTarget(RemoteEntity e)
+    {
+        Target?.SetSelected(false);
+        TargetId = e?.EntityId ?? 0;
+        e?.SetSelected(true);
+    }
+
+    public void ClearTarget(bool tellServer = true)
+    {
+        Target?.SetSelected(false);
+        TargetId = 0;
+        _pendingSkill = null;
+        _interact = null;
+        if (LocalPlayer.Instance != null) LocalPlayer.Instance.AutoTarget = null;
+        if (tellServer) Client.Attack(0);
+    }
+
+    // ---------------- Saldırı ve skill ----------------
+
+    float MyRange => GameDB.Class(Client.World?.Character?.Class ?? CharacterClass.ClassNone)?.AttackRange ?? 2.5f;
+
+    /// Saldır butonu: hedef yoksa en yakın canavarı seçer.
+    public void AttackButton()
+    {
+        if (Dead) return;
+        var t = Target;
+        if (t == null || t.Kind != EntityKind.Monster || t.Dead)
+        {
+            t = NearestMonster(25f);
+            if (t == null)
+            {
+                GameUI.Instance?.Toast("Yakında canavar yok");
+                return;
+            }
+            SetTarget(t);
+        }
+        Client.Attack(t.EntityId);
+        Chase();
+    }
+
+    RemoteEntity NearestMonster(float maxDist)
+    {
+        var me = LocalPlayer.Instance;
+        if (me == null || WorldView.Instance == null) return null;
+        RemoteEntity best = null;
+        float bestD = maxDist * maxDist;
+        foreach (var e in WorldView.Instance.Entities)
+        {
+            if (!IsInstanceValid(e) || e.Kind != EntityKind.Monster || e.Dead) continue;
+            float d = e.GlobalPosition.DistanceSquaredTo(me.GlobalPosition);
+            if (d < bestD)
+            {
+                best = e;
+                bestD = d;
+            }
+        }
+        return best;
+    }
+
+    public void UseSkill(SkillDef sk)
+    {
+        if (Dead || sk == null) return;
+        if (CooldownLeft(sk.Id) > 0) return;
+        var t = Target;
+        bool needsTarget = sk.Kind == "hasar" && sk.Area != "kendi_cevresi";
+        if (needsTarget && (t == null || t.Kind != EntityKind.Monster || t.Dead))
+        {
+            t = NearestMonster(sk.Range + 10);
+            if (t == null)
+            {
+                GameUI.Instance?.Toast("Önce bir hedef seç");
+                return;
+            }
+            SetTarget(t);
+            Client.Attack(t.EntityId);
+        }
+        if (needsTarget && !InRange(t, sk.Range))
+        {
+            _pendingSkill = sk.Id; // yürü, varınca kullan
+            Chase(sk.Range);
+            return;
+        }
+        Client.UseSkill(sk.Id, t?.EntityId ?? 0);
+    }
+
+    bool InRange(RemoteEntity t, float range)
+    {
+        var me = LocalPlayer.Instance;
+        if (me == null || t == null) return false;
+        var a = me.GlobalPosition; var b = t.GlobalPosition;
+        a.Y = b.Y = 0;
+        return a.DistanceTo(b) <= range + t.Radius + 0.3f;
+    }
+
+    void Chase(float range = -1)
+    {
+        var t = Target;
+        var me = LocalPlayer.Instance;
+        if (t == null || me == null) return;
+        if (range < 0) range = MyRange;
+        if (InRange(t, range)) return;
+        me.AutoTarget = t;
+        me.AutoStop = System.Math.Max(range + t.Radius - 0.6f, 1.0f);
+    }
+
+    /// İksir: tür "hp" veya "mp"; envanterdeki en küçük uygun iksiri içer.
+    public void DrinkPotion(bool hp)
+    {
+        if (Dead || Now < _potionUntil) return;
+        int slot = FindPotion(hp);
+        if (slot < 0)
+        {
+            GameUI.Instance?.Toast(hp ? "Can iksirin yok" : "Mana iksirin yok");
+            return;
+        }
+        Client.UseItem(slot);
+        _potionUntil = Now + 0.5;
+    }
+
+    public int PotionCount(bool hp)
+    {
+        int n = 0;
+        var inv = Client.Inventory;
+        if (inv == null) return 0;
+        foreach (var s in inv.Items)
+        {
+            var it = GameDB.Item(s.ItemId);
+            if (it != null && it.Type == "iksir" && (hp ? it.HealHp > 0 : it.HealMp > 0)) n += s.Count;
+        }
+        return n;
+    }
+
+    int FindPotion(bool hp)
+    {
+        var inv = Client.Inventory;
+        if (inv == null) return -1;
+        int best = -1, bestHeal = int.MaxValue;
+        foreach (var s in inv.Items)
+        {
+            var it = GameDB.Item(s.ItemId);
+            if (it == null || it.Type != "iksir") continue;
+            int heal = hp ? it.HealHp : it.HealMp;
+            if (heal > 0 && heal < bestHeal)
+            {
+                best = s.Slot;
+                bestHeal = heal;
+            }
+        }
+        return best;
+    }
+
+    // ---------------- Her kare ----------------
+
+    public override void _Process(double delta)
+    {
+        if (Client.State != ClientState.InWorld) return;
+        var me = LocalPlayer.Instance;
+        if (me == null) return;
+
+        // Hedef kayboldu/öldü.
+        if (TargetId != 0)
+        {
+            var t = Target;
+            if (t == null || (t.Kind == EntityKind.Monster && t.Dead))
+            {
+                if (t != null) t.SetSelected(false);
+                TargetId = 0;
+                _pendingSkill = null;
+                if (me.AutoTarget != null && me.AutoTarget == t) me.AutoTarget = null;
+            }
+        }
+
+        // Sandık/NPC'ye yürü ve varınca etkileş.
+        if (_interact != null)
+        {
+            if (!IsInstanceValid(_interact)) _interact = null;
+            else
+            {
+                float need = _interact.Kind == EntityKind.Chest ? 2.5f : GameDB.ShopRange - 1.5f;
+                var a = me.GlobalPosition; var b = _interact.GlobalPosition;
+                a.Y = b.Y = 0;
+                if (a.DistanceTo(b) <= need + 0.3f)
+                {
+                    me.AutoTarget = null;
+                    Interact(_interact);
+                    _interact = null;
+                }
+                else
+                {
+                    me.AutoTarget = _interact;
+                    me.AutoStop = need - 0.3f;
+                }
+            }
+        }
+
+        // Bekleyen skill: menzile girince kullan.
+        if (_pendingSkill != null && Target != null)
+        {
+            var sk = GameDB.Skill(_pendingSkill);
+            if (sk != null && InRange(Target, sk.Range))
+            {
+                Client.UseSkill(sk.Id, TargetId);
+                _pendingSkill = null;
+            }
+        }
+
+        // Hedef kaçarsa peşinden git (joystick kullanılmıyorsa).
+        if (TargetId != 0 && _interact == null && Now > _nextChase && me.MoveInput.LengthSquared() < 0.01f)
+        {
+            _nextChase = Now + 0.3;
+            var t = Target;
+            if (t != null && t.Kind == EntityKind.Monster && !InRange(t, MyRange)) Chase();
+        }
+        // Hedefe dön.
+        var tt = Target;
+        if (tt != null && tt.Kind == EntityKind.Monster && me.AutoTarget == null && me.MoveInput.LengthSquared() < 0.01f)
+            me.FaceTowards(tt.GlobalPosition);
+    }
+
+    void Interact(RemoteEntity e)
+    {
+        if (e.Kind == EntityKind.Chest) Client.OpenChest(e.EntityId);
+        else if (e.TypeId == "tuccar") GameUI.Instance?.Hud.OpenShop();
+        else if (e.TypeId == "pazarci") GameUI.Instance?.Hud.OpenMarket();
+    }
+
+    /// NPC'nin yakınında mıyız (dükkân/pazar penceresi açıkken uzaklaşınca kapansın diye).
+    public bool NearNpc(string typeId)
+    {
+        var me = LocalPlayer.Instance;
+        if (me == null || WorldView.Instance == null) return false;
+        foreach (var e in WorldView.Instance.Entities)
+        {
+            if (e.Kind != EntityKind.Npc || e.TypeId != typeId) continue;
+            var a = me.GlobalPosition; var b = e.GlobalPosition;
+            a.Y = b.Y = 0;
+            if (a.DistanceTo(b) <= GameDB.ShopRange + 1f) return true;
+        }
+        return false;
+    }
+}
