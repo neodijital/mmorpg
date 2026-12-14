@@ -24,6 +24,7 @@ func TestMarketFlow(t *testing.T) {
 	buyer, cb := join(t, w, 2, "Alici", pz.X-1, pz.Z)
 	seller.inv.Add(w.data, "gulyabani_pencesi", 1)
 	buyer.gold = 5000
+	seller.gold = 0
 
 	w.handleMarketList(seller, 7, &pb.MarketListRequest{Slot: slotOf(seller, "gulyabani_pencesi"), Count: 1, Price: 1000})
 	if len(w.market) != 1 || seller.inv.Count("gulyabani_pencesi") != 0 {

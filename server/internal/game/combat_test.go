@@ -26,6 +26,9 @@ func TestStarterKitAndStats(t *testing.T) {
 	if p.inv.Equip[pb.EquipSlot_EQUIP_WEAPON] != "egitim_kilici" || p.inv.Count("kucuk_can_iksiri") != 10 {
 		t.Fatalf("başlangıç eşyaları verilmeli: %+v", p.inv)
 	}
+	if p.gold != w.data.Genel.Envanter.BaslangicGold || p.gold != 100 {
+		t.Fatalf("başlangıç Gold'u 100 olmalı: %d", p.gold)
+	}
 	// Savaşçı 1. seviye: Güç 14 → saldırı 5 (kılıç) + 28 = 33; HP 160 + 12×8 = 256
 	if p.dv.Attack != 33 || p.MaxHP != 256 || p.HP != 256 {
 		t.Fatalf("saldırı %d, HP %d/%d", p.dv.Attack, p.HP, p.MaxHP)
@@ -69,8 +72,9 @@ func TestKillMonsterDropsChest(t *testing.T) {
 	for _, x := range w.chests {
 		c = x
 	}
+	qGold := q.gold
 	w.handleTakeChest(q, &pb.TakeChestRequest{ChestId: c.ID, Index: -1})
-	if q.gold != 0 {
+	if q.gold != qGold {
 		t.Fatal("başkasının sandığı açılmamalı")
 	}
 }

@@ -14,8 +14,9 @@ func (w *World) nearNPC(p *Player, npc gamedata.NPC) bool {
 	return within(p.X, p.Z, npc.X, npc.Z, r)
 }
 
-// giveStarterKit, yeni karakterin başlangıç eşyalarını verir ve silah/zırhı giydirir.
+// giveStarterKit, yeni karakterin başlangıç Gold'unu ve eşyalarını verir ve silah/zırhı giydirir.
 func (w *World) giveStarterKit(p *Player) {
+	p.gold += w.data.Genel.Envanter.BaslangicGold
 	for _, ic := range w.data.Classes[p.Class].StartItems {
 		it := w.data.Items[ic.Item]
 		if it.Slot != pb.EquipSlot_EQUIP_NONE && it.AllowedFor(p.Class) {

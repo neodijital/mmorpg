@@ -75,6 +75,8 @@ envanter:
   npc_satis_orani: 0.25
   # İksirler arası bekleme (saniye)
   iksir_bekleme: 2
+  # Yeni karakter bu kadar Gold ile başlar
+  baslangic_gold: 100
 
 xp:
   # Kendinden bu kadar ve daha fazla düşük seviyeli canavarlar daha az XP verir

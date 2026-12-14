@@ -79,6 +79,7 @@ type Envanter struct {
 	YuvaSayisi    int     `yaml:"yuva_sayisi"`
 	NPCSatisOrani float64 `yaml:"npc_satis_orani"`
 	IksirBekleme  float64 `yaml:"iksir_bekleme"`
+	BaslangicGold int64   `yaml:"baslangic_gold"`
 }
 
 type XPKurali struct {
@@ -697,6 +698,9 @@ func Load(dir string) (*Data, error) {
 	g := &d.Genel
 	if g.Dovus.OdulKime != "en_cok_hasar" && g.Dovus.OdulKime != "son_vurus" {
 		bad("genel.yaml: dovus.odul_kime %q olamaz (en_cok_hasar veya son_vurus)", g.Dovus.OdulKime)
+	}
+	if g.Envanter.BaslangicGold < 0 {
+		bad("genel.yaml: envanter.baslangic_gold 0 veya daha büyük olmalı")
 	}
 	if g.Envanter.YuvaSayisi < 5 || g.Envanter.YuvaSayisi > 200 {
 		bad("genel.yaml: envanter.yuva_sayisi 5 ile 200 arasında olmalı")
