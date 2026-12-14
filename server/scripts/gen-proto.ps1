@@ -1,4 +1,4 @@
-# proto\game.proto değişince Go ve C# kodunu yeniden üretir.
+﻿# proto\game.proto değişince Go ve C# kodunu yeniden üretir.
 # Gerekenler: protoc (https://github.com/protocolbuffers/protobuf/releases) PATH'te olmalı ve
 #   go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
 $ErrorActionPreference = "Stop"

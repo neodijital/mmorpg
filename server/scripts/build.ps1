@@ -1,4 +1,4 @@
-# Windows'ta derleme: PowerShell'de server klasöründeyken  .\scripts\build.ps1
+﻿# Windows'ta derleme: PowerShell'de server klasöründeyken  .\scripts\build.ps1
 # Çıktı: bin\loginserver.exe, bin\gameserver.exe, bin\bot.exe
 $ErrorActionPreference = "Stop"
 Set-Location (Split-Path $PSScriptRoot -Parent)
