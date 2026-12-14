@@ -45,11 +45,14 @@ Godot 4.8'in C# sürümü .NET 10 ister.
      Kısayollar: `/g mesaj` genel, `/y mesaj` yakın, `/w isim mesaj` fısıltı, `/r mesaj` son fısıldayana cevap.
      Yakın sohbet, konuşanın başının üstünde balon olarak da görünür.
    - **İsim etiketleri:** sen yeşil, kendi ulusun beyaz, düşman ulus kırmızı.
-   - **Menü** (sağ üst): Karakter Seç / Çıkış Yap. Esc (telefonda Geri tuşu) da menüyü açar.
-   - **Dövüş:** bir canavara dokun → seçilir, karakter yürüyüp otomatik vurur. Sağ alttaki **Saldır** hedef yoksa
-     en yakın canavarı seçer. Yanındaki 3 yuvarlak buton sınıfının skill'leri (seviyesi yetmeyen kilitli, "Sv 5" yazar),
-     küçük kırmızı/mavi butonlar can ve mana iksiri. Üst ortada seçili hedefin canı görünür.
-     Bilgisayarda: **Boşluk** saldır, **1-2-3** skill, **Q/E** iksir, **Tab** hedefi bırak.
+   - **Menü** (sağ üstteki ikonlu butonlar: Çanta, Karakter, Menü): Menü tam ekran açılır; solda karakter kartı
+     (portre, seviye, EXP), Karakter Değiştir ve Pazar, sağda ikon ızgarası (Çanta, Karakter, Demirci, Çıkış Yap...).
+     "YAKINDA" yazanlar henüz yok. Esc (telefonda Geri tuşu) veya **M** da menüyü açar.
+   - **Dövüş:** bir canavara dokun → seçilir, karakter yürüyüp otomatik vurur. Sağ alttaki büyük kılıçlı küre (**saldırı**) hedef yoksa
+     en yakın canavarı seçer. Çevresindeki numaralı yuvalar (1-4) sınıfının skill'leri: seviyesi yetmeyen kilitli ("Sv 5"),
+     mana yetmeyenin kenarı kırmızı, bekleme süresi ortada sayı olarak görünür. Dış halkadaki şişeler can (Q) ve mana (E) iksiri.
+     Ekranın en altındaki ince şerit XP. Üst ortada seçili hedefin canı görünür.
+     Bilgisayarda: **Boşluk** saldır, **1-4** skill, **Q/E** iksir, **Tab** hedefi bırak.
    - **Sandık:** canavarı kesince yere senin sandığın düşer (2 dakika durur). Dokun → içindekileri gör → **Al / Hepsini Al**.
    - **Çanta** (sağ üst, kısayol **I**): eşyaya dokun → Kullan / Tak; takılı eşyaya dokun → Çıkar.
      Tüccarın yanındayken **Tüccara Sat**, pazarcının yanındayken **Pazara Koy** de çıkar.

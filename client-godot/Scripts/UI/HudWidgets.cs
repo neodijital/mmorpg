@@ -1,14 +1,18 @@
-// Oyun ekranı parçaları: dolum çubuğu (HP/MP/XP), yuvarlak aksiyon butonu (saldırı, skill, iksir).
+// Oyun ekranı parçaları: dolum çubuğu (HP/MP), XP şeridi, portre, yuvarlak aksiyon butonu
+// (saldırı, skill yuvası, iksir), ikonlu yuvarlak buton ve menü kutucuğu.
 
 using System;
 using Godot;
+using Mmo.Net.Proto;
 
-/// Yatay dolum çubuğu ve üstünde yazı.
+/// Yatay, yuvarlak köşeli dolum çubuğu ve üstünde yazı. Değer düşünce arkasında açık renkli
+/// bir "kayıp" izi kısa süre kalır.
 public partial class UiBar : Control
 {
     public Color Fill = new Color(0.8f, 0.2f, 0.2f);
-    public Color Back = new Color(0, 0, 0, 0.55f);
-    float _value = 1f;
+    public Color Back = new Color(0, 0, 0, 0.6f);
+    float _value = 1f, _trail = 1f;
+    double _trailWait;
     Label _label;
 
     public UiBar(Color fill, float height = 34)
@@ -28,42 +32,142 @@ public partial class UiBar : Control
 
     public void Set(float value, string text)
     {
-        _value = Mathf.Clamp(value, 0, 1);
+        value = Mathf.Clamp(value, 0, 1);
+        if (value < _value) _trailWait = 0.35;
+        if (value > _trail) _trail = value;
+        if (_value != value) QueueRedraw();
+        _value = value;
         _label.Text = text;
+    }
+
+    /// Yeni hedef seçilince eski hedefin izi görünmesin.
+    public void Snap() => _trail = _value;
+
+    public override void _Process(double delta)
+    {
+        if (_trail <= _value) return;
+        if (_trailWait > 0) _trailWait -= delta;
+        else _trail = Mathf.Max(_value, _trail - (float)delta * 0.8f);
         QueueRedraw();
     }
 
     public override void _Draw()
     {
-        var r = new Rect2(Vector2.Zero, Size);
-        DrawRect(r, Back);
-        DrawRect(new Rect2(Vector2.Zero, new Vector2(Size.X * _value, Size.Y)), Fill);
-        DrawRect(r, new Color(1, 1, 1, 0.15f), false, 2);
+        float h = Size.Y;
+        int rad = (int)(h / 2);
+        var full = new Rect2(Vector2.Zero, Size);
+        HudArt.RoundRect(this, full, Back, rad);
+        float inset = Mathf.Max(2, h * 0.1f);
+        float w = Size.X - inset * 2, ih = h - inset * 2;
+        void Seg(float frac, Color col)
+        {
+            float fw = w * frac;
+            if (fw < 1) return;
+            HudArt.RoundRect(this, new Rect2(inset, inset, fw, ih), col, (int)Mathf.Min(ih / 2, fw / 2));
+        }
+        Seg(_trail, new Color(1f, 0.92f, 0.75f, 0.75f));
+        Seg(_value, Fill);
+        // Üst parlaklık ve alt gölge: çubuk düz renk yerine hafif kabarık görünsün.
+        float fwv = w * _value;
+        if (fwv > ih)
+        {
+            HudArt.RoundRect(this, new Rect2(inset + ih * 0.25f, inset + ih * 0.1f, fwv - ih * 0.5f, ih * 0.3f), new Color(1, 1, 1, 0.22f), (int)(ih * 0.15f));
+            HudArt.RoundRect(this, new Rect2(inset, inset + ih * 0.65f, fwv, ih * 0.35f), new Color(0, 0, 0, 0.18f), (int)(ih * 0.17f));
+        }
+        HudArt.RoundRect(this, full, new Color(0, 0, 0, 0), rad, new Color(HudArt.Gold, 0.35f), 2);
     }
 }
 
-/// Yuvarlak aksiyon butonu: üstünde yazı, bekleme süresinde kararır, altında küçük sayı.
+/// Ekranın en altında boydan boya ince XP şeridi; üstünde seviye ve yüzde.
+public partial class XpStrip : Control
+{
+    float _value;
+    string _text = "";
+
+    public XpStrip() => MouseFilter = MouseFilterEnum.Ignore;
+
+    public void Set(float value, string text)
+    {
+        value = Mathf.Clamp(value, 0, 1);
+        if (Mathf.IsEqualApprox(value, _value) && text == _text) return;
+        _value = value;
+        _text = text;
+        QueueRedraw();
+    }
+
+    public override void _Draw()
+    {
+        float h = 14, y = Size.Y - h;
+        DrawRect(new Rect2(0, y, Size.X, h), new Color(0, 0, 0, 0.65f));
+        float fw = Size.X * _value;
+        DrawRect(new Rect2(0, y, fw, h), new Color(0.86f, 0.62f, 0.16f));
+        DrawRect(new Rect2(0, y + 2, fw, h * 0.35f), new Color(1f, 0.92f, 0.55f, 0.55f));
+        for (int i = 1; i < 10; i++)
+        {
+            float x = Size.X * i / 10f;
+            DrawLine(new Vector2(x, y), new Vector2(x, y + h), new Color(0, 0, 0, 0.55f), 2);
+        }
+        DrawLine(new Vector2(0, y), new Vector2(Size.X, y), new Color(HudArt.Gold, 0.5f), 2);
+        if (_text != "") HudArt.Text(this, _text, new Vector2(Size.X / 2, y - 16), 22, new Color(1f, 0.93f, 0.7f), 5);
+    }
+}
+
+/// Yuvarlak sınıf portresi ve seviye rozeti.
+public partial class PortraitView : Control
+{
+    public CharacterClass Class;
+    public int Level;
+
+    public PortraitView(float size)
+    {
+        CustomMinimumSize = new Vector2(size, size);
+        MouseFilter = MouseFilterEnum.Ignore;
+    }
+
+    public PortraitView() : this(140) { }
+
+    public void Set(CharacterClass cls, int level)
+    {
+        if (cls == Class && level == Level) return;
+        Class = cls;
+        Level = level;
+        QueueRedraw();
+    }
+
+    public override void _Draw()
+    {
+        float r = Mathf.Min(Size.X, Size.Y) / 2 * 0.88f;
+        HudArt.Portrait(this, new Vector2(r * 1.02f, Size.Y / 2), r, Class, Level);
+    }
+}
+
+/// Yuvarlak aksiyon butonu: saldırı küresi, skill yuvası (boş da olabilir) veya iksir.
 public partial class ActionButton : Control
 {
+    public enum Kind { Attack, Skill, Item }
+
     public Action OnPress;
-    public Color Color = new Color(0.25f, 0.3f, 0.42f);
-    public string Text = "";
-    public string Badge = "";
-    public float Cooldown;      // 0..1 kalan bekleme oranı
+    public Kind Style = Kind.Skill;
+    public string Icon = "";
+    public string Text = "";       // ikon yoksa yazılır
+    public string Slot = "";       // sol üstteki küçük numara / tuş
+    public string Badge = "";      // alttaki küçük yazı (MP, adet, "Sv 5")
+    public float Cooldown;         // 0..1 kalan bekleme oranı
     public string CooldownText = "";
     public bool Locked;
-    float _pressedAnim;
+    public bool NoMana;
+    public bool Empty => Style == Kind.Skill && Icon == "" && Text == "";
+    float _pressedAnim, _flash, _lastCooldown;
 
-    public ActionButton(string text, Color color, float size)
+    public ActionButton(Kind style, float size)
     {
-        Text = text;
-        Color = color;
+        Style = style;
         CustomMinimumSize = new Vector2(size, size);
         Size = new Vector2(size, size);
         MouseFilter = MouseFilterEnum.Ignore;
     }
 
-    public ActionButton() : this("", new Color(0.25f, 0.3f, 0.42f), 120) { }
+    public ActionButton() : this(Kind.Skill, 120) { }
 
     /// HudTouch çağırır: dokunma butonun üstündeyse basar (çoklu dokunmada da çalışsın diye
     /// butonlar kendi girdisini değil, ham dokunmayı kullanır).
@@ -74,57 +178,227 @@ public partial class ActionButton : Control
         float rad = Mathf.Min(r.Size.X, r.Size.Y) / 2;
         if (globalPos.DistanceTo(r.GetCenter()) > rad) return false;
         _pressedAnim = 1;
-        if (!Locked) OnPress?.Invoke();
+        if (!Locked && !Empty) OnPress?.Invoke();
         return true;
     }
 
     public override void _Process(double delta)
     {
+        if (_lastCooldown > 0 && Cooldown <= 0) _flash = 1; // bekleme bitti: parla
+        _lastCooldown = Cooldown;
         if (_pressedAnim > 0) _pressedAnim = Mathf.Max(0, _pressedAnim - (float)delta * 6);
+        if (_flash > 0) _flash = Mathf.Max(0, _flash - (float)delta * 2.2f);
         QueueRedraw();
     }
 
     public override void _Draw()
     {
         var c = Size / 2;
-        float r = Mathf.Min(Size.X, Size.Y) / 2 - 2;
-        float s = 1 - 0.06f * _pressedAnim;
-        var col = Locked ? Color.Darkened(0.55f) : Color;
-        DrawCircle(c, r * s, new Color(0, 0, 0, 0.45f));
-        DrawCircle(c, r * s * 0.92f, col);
-        if (Cooldown > 0)
-        {
-            // Saat yönünde azalan karanlık dilim.
-            int n = 32;
-            var pts = new Vector2[n + 2];
-            pts[0] = c;
-            for (int i = 0; i <= n; i++)
-            {
-                float a = -Mathf.Pi / 2 + Mathf.Tau * Cooldown * i / n;
-                pts[i + 1] = c + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r * s * 0.92f;
-            }
-            DrawColoredPolygon(pts, new Color(0, 0, 0, 0.6f));
-        }
-        DrawArc(c, r * s * 0.92f, 0, Mathf.Tau, 48, new Color(1, 1, 1, 0.25f), 3);
-        var font = GetThemeDefaultFont();
-        int fs = (int)(r * (Text.Length > 8 ? 0.26f : 0.34f));
-        string label = Cooldown > 0 && CooldownText != "" ? CooldownText : Text;
-        DrawMultilineCentered(font, label, c, fs, Locked ? new Color(1, 1, 1, 0.45f) : Colors.White);
-        if (Badge != "")
-            DrawString(font, new Vector2(c.X - r * 0.6f, c.Y + r * 0.82f), Badge, HorizontalAlignment.Center, r * 1.2f,
-                (int)(r * 0.28f), new Color(1f, 0.92f, 0.6f));
+        float r = (Mathf.Min(Size.X, Size.Y) / 2 - 3) * (1 - 0.06f * _pressedAnim);
+        if (Style == Kind.Attack) DrawAttack(c, r);
+        else DrawSlot(c, r);
     }
 
-    void DrawMultilineCentered(Font font, string text, Vector2 c, int fs, Color col)
+    void DrawAttack(Vector2 c, float r)
     {
-        var lines = text.Split('\n');
-        float lh = fs * 1.1f;
-        float y = c.Y - lh * (lines.Length - 1) / 2 + fs * 0.35f;
-        foreach (var line in lines)
+        DrawCircle(c + new Vector2(0, r * 0.05f), r * 1.02f, new Color(0, 0, 0, 0.5f));
+        HudArt.Orb(this, c, r, HudArt.GoldDark.Darkened(0.3f), HudArt.Gold, 6);
+        float inner = r * 0.84f;
+        HudArt.Orb(this, c, inner, new Color(0.45f, 0.07f, 0.03f), new Color(1f, 0.62f, 0.2f), 14);
+        // Sol üstte parlak yansıma.
+        DrawCircle(c + new Vector2(-inner * 0.3f, -inner * 0.42f), inner * 0.22f, new Color(1, 1, 1, 0.16f));
+        DrawCircle(c + new Vector2(-inner * 0.34f, -inner * 0.46f), inner * 0.1f, new Color(1, 1, 1, 0.22f));
+        DrawArc(c, inner, 0, Mathf.Tau, 64, new Color(0.3f, 0.08f, 0.02f, 0.8f), 3, true);
+        HudArt.Icon(this, "kilic", c, inner * 1.15f, Colors.White, shadow: true);
+        if (_pressedAnim > 0) DrawCircle(c, inner, new Color(1, 1, 1, 0.18f * _pressedAnim));
+    }
+
+    void DrawSlot(Vector2 c, float r)
+    {
+        bool empty = Empty;
+        DrawCircle(c + new Vector2(0, r * 0.06f), r * 1.02f, new Color(0, 0, 0, empty ? 0.25f : 0.45f));
+        if (empty)
         {
-            float w = font.GetStringSize(line, HorizontalAlignment.Left, -1, fs).X;
-            DrawString(font, new Vector2(c.X - w / 2, y), line, HorizontalAlignment.Left, -1, fs, col);
-            y += lh;
+            DrawCircle(c, r, new Color(0.02f, 0.03f, 0.06f, 0.4f));
+            DrawArc(c, r, 0, Mathf.Tau, 48, new Color(HudArt.Gold, 0.35f), 3, true);
+        }
+        else
+        {
+            HudArt.Orb(this, c, r, HudArt.Navy, Style == Kind.Item ? new Color(0.22f, 0.2f, 0.26f) : HudArt.NavyLight, 8);
+            var ic = Locked ? new Color(0.6f, 0.6f, 0.65f, 0.45f) : Colors.White;
+            if (Icon != "") HudArt.Icon(this, Icon, c + new Vector2(0, Badge != "" ? -r * 0.06f : 0), r * 1.05f, ic, shadow: true, mono: Locked);
+            else HudArt.Text(this, Text, c, (int)(r * 0.3f), ic, 4);
+
+            if (Cooldown > 0)
+            {
+                // Saat yönünde azalan karanlık dilim ve ortada büyük sayı.
+                int n = 40;
+                var pts = new Vector2[n + 2];
+                pts[0] = c;
+                for (int i = 0; i <= n; i++)
+                {
+                    float a = -Mathf.Pi / 2 + Mathf.Tau * Cooldown * i / n;
+                    pts[i + 1] = c + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r * 0.97f;
+                }
+                DrawColoredPolygon(pts, new Color(0, 0, 0, 0.62f));
+                DrawCircle(c, r * 0.97f, new Color(0, 0, 0, 0.18f));
+            }
+            if (Locked)
+            {
+                DrawCircle(c, r * 0.97f, new Color(0, 0, 0, 0.35f));
+                HudArt.Icon(this, "kilit", c + new Vector2(0, -r * 0.12f), r * 0.75f, new Color(0.95f, 0.88f, 0.7f, 0.9f), shadow: true, mono: true);
+            }
+
+            var ring = NoMana && !Locked ? new Color(0.95f, 0.25f, 0.2f) : HudArt.Gold;
+            DrawArc(c, r, 0, Mathf.Tau, 56, new Color(HudArt.GoldDark, 0.9f), Mathf.Max(4, r * 0.08f), true);
+            DrawArc(c, r - 1, 0, Mathf.Tau, 56, new Color(ring, NoMana && !Locked ? 0.95f : 0.8f), Mathf.Max(2, r * 0.035f), true);
+
+            if (Cooldown > 0 && CooldownText != "")
+                HudArt.Text(this, CooldownText, c, (int)(r * 0.62f), Colors.White, 8);
+            if (Badge != "")
+                DrawPill(c + new Vector2(0, r * 0.78f), Badge, (int)Mathf.Max(18, r * 0.3f),
+                    Locked ? new Color(1f, 0.85f, 0.55f) : NoMana ? new Color(1f, 0.55f, 0.5f) : new Color(0.75f, 0.88f, 1f));
+
+            if (_flash > 0)
+            {
+                DrawCircle(c, r, new Color(1f, 0.95f, 0.75f, 0.35f * _flash));
+                DrawArc(c, r * (1.05f + 0.25f * (1 - _flash)), 0, Mathf.Tau, 56, new Color(1f, 0.9f, 0.55f, _flash), 5, true);
+            }
+        }
+
+        if (Slot != "")
+        {
+            var sc = c + new Vector2(-r * 0.78f, -r * 0.78f);
+            float sr = Mathf.Max(15, r * 0.24f);
+            DrawCircle(sc, sr, new Color(0.02f, 0.03f, 0.06f, 0.85f));
+            DrawArc(sc, sr, 0, Mathf.Tau, 24, new Color(HudArt.Gold, 0.7f), 2, true);
+            HudArt.Text(this, Slot, sc, (int)(sr * 1.05f), new Color(1f, 0.93f, 0.7f), 0);
+        }
+    }
+
+    void DrawPill(Vector2 c, string text, int fs, Color col)
+    {
+        var font = ThemeDB.FallbackFont;
+        float w = font.GetStringSize(text, HorizontalAlignment.Left, -1, fs).X + fs * 0.8f;
+        float h = fs * 1.2f;
+        HudArt.RoundRect(this, new Rect2(c.X - w / 2, c.Y - h / 2, w, h), new Color(0.02f, 0.03f, 0.06f, 0.85f), (int)(h / 2), new Color(HudArt.Gold, 0.45f), 1);
+        HudArt.Text(this, text, c, fs, col, 0);
+    }
+}
+
+/// İkonlu yuvarlak buton (sağ üst: Çanta, Karakter, Menü); altında küçük yazı, köşesinde kırmızı nokta.
+public partial class IconButton : Button
+{
+    public string IconKey;
+    public string Caption;
+    public string Dot = ""; // boş değilse köşede kırmızı nokta (içinde sayı olabilir)
+
+    public IconButton(string icon, string caption, float size)
+    {
+        IconKey = icon;
+        Caption = caption;
+        Flat = true;
+        FocusMode = FocusModeEnum.None;
+        CustomMinimumSize = new Vector2(size, size + (caption != "" ? 34 : 0));
+        AddThemeStyleboxOverride("normal", new StyleBoxEmpty());
+        AddThemeStyleboxOverride("hover", new StyleBoxEmpty());
+        AddThemeStyleboxOverride("pressed", new StyleBoxEmpty());
+        AddThemeStyleboxOverride("focus", new StyleBoxEmpty());
+    }
+
+    public IconButton() : this("menu", "", 100) { }
+
+    public void SetDot(string dot)
+    {
+        if (dot == Dot) return;
+        Dot = dot;
+        QueueRedraw();
+    }
+
+    public override void _Draw()
+    {
+        float d = Size.X;
+        float r = d / 2 - 4;
+        var c = new Vector2(Size.X / 2, r + 4);
+        bool down = ButtonPressed || GetDrawMode() == DrawMode.Pressed;
+        bool hover = GetDrawMode() == DrawMode.Hover;
+        DrawCircle(c + new Vector2(0, 3), r + 2, new Color(0, 0, 0, 0.4f));
+        HudArt.Orb(this, c, r, new Color(HudArt.Navy, 0.92f), down ? HudArt.NavyLight.Lightened(0.15f) : hover ? HudArt.NavyLight.Lightened(0.08f) : HudArt.NavyLight, 6);
+        HudArt.GoldRing(this, c, r, Mathf.Max(3, r * 0.08f));
+        HudArt.Icon(this, IconKey, c, r * 1.05f, new Color(1f, 0.93f, 0.78f), shadow: true, mono: true);
+        if (Caption != "") HudArt.Text(this, Caption, new Vector2(Size.X / 2, Size.Y - 14), 22, new Color(1f, 0.93f, 0.78f), 5);
+        if (Dot != "")
+        {
+            var dc = c + new Vector2(r * 0.72f, -r * 0.72f);
+            float dr = Dot.Length > 0 && Dot != "!" ? 16 : 11;
+            DrawCircle(dc, dr + 2, new Color(0.3f, 0, 0));
+            DrawCircle(dc, dr, new Color(0.9f, 0.15f, 0.12f));
+            if (Dot != "!") HudArt.Text(this, Dot, dc, 20, Colors.White, 0);
+        }
+    }
+}
+
+/// Menü kutucuğu: dikey (ikon üstte, yazı altta; sağdaki ızgara) veya yatay (ikon solda; soldaki kartlar).
+public partial class MenuTile : Button
+{
+    public string IconKey, Caption, Note = "";
+    public bool Horizontal, Soon, Highlight, Danger;
+
+    public MenuTile(string icon, string caption, Vector2 size, bool horizontal = false)
+    {
+        IconKey = icon;
+        Caption = caption;
+        Horizontal = horizontal;
+        Flat = true;
+        FocusMode = FocusModeEnum.None;
+        CustomMinimumSize = size;
+        foreach (var s in new[] { "normal", "hover", "pressed", "focus" })
+            AddThemeStyleboxOverride(s, new StyleBoxEmpty());
+    }
+
+    public MenuTile() : this("menu", "", new Vector2(180, 160)) { }
+
+    public override void _Draw()
+    {
+        var r = new Rect2(Vector2.Zero, Size);
+        bool down = GetDrawMode() == DrawMode.Pressed;
+        var bg = Highlight ? new Color(0.36f, 0.24f, 0.06f, 0.95f) : new Color(0.06f, 0.07f, 0.11f, 0.92f);
+        if (down) bg = bg.Lightened(0.12f);
+        var border = Highlight ? HudArt.Gold : Danger ? new Color(0.85f, 0.3f, 0.25f, 0.7f) : new Color(HudArt.Gold, 0.28f);
+        HudArt.RoundRect(this, r, bg, 14, border, Highlight ? 3 : 2);
+        // Üstte hafif parlaklık.
+        HudArt.RoundRect(this, new Rect2(3, 3, Size.X - 6, Size.Y * 0.4f), new Color(1, 1, 1, 0.035f), 12);
+
+        var ic = Soon ? new Color(0.75f, 0.75f, 0.8f, 0.35f)
+            : Danger ? new Color(1f, 0.45f, 0.4f)
+            : Highlight ? new Color(1f, 0.86f, 0.45f) : new Color(0.96f, 0.92f, 0.85f);
+        var tc = Soon ? new Color(0.8f, 0.8f, 0.85f, 0.45f) : ic;
+        if (Horizontal)
+        {
+            float s = Mathf.Min(Size.Y * 0.62f, 80);
+            HudArt.Icon(this, IconKey, new Vector2(24 + s / 2, Size.Y / 2), s, ic, shadow: true, mono: true);
+            var font = ThemeDB.FallbackFont;
+            int fs = 34;
+            float x = 24 + s + 28;
+            float y = Size.Y / 2 + fs * 0.35f - (Note != "" ? 14 : 0);
+            DrawStringOutline(font, new Vector2(x, y), Caption, HorizontalAlignment.Left, -1, fs, 5, new Color(0, 0, 0, 0.8f));
+            DrawString(font, new Vector2(x, y), Caption, HorizontalAlignment.Left, -1, fs, tc);
+            if (Note != "") DrawString(font, new Vector2(x, y + 34), Note, HorizontalAlignment.Left, -1, 22, new Color(0.8f, 0.8f, 0.85f, 0.6f));
+        }
+        else
+        {
+            float s = Mathf.Min(Size.X, Size.Y) * 0.42f;
+            HudArt.Icon(this, IconKey, new Vector2(Size.X / 2, Size.Y * 0.4f), s, ic, shadow: true, mono: true);
+            HudArt.Text(this, Caption, new Vector2(Size.X / 2, Size.Y * 0.8f), 26, tc, 5);
+        }
+        if (Soon)
+        {
+            var font = ThemeDB.FallbackFont;
+            const int fs = 18;
+            float w = font.GetStringSize("YAKINDA", HorizontalAlignment.Left, -1, fs).X + 16;
+            var pr = new Rect2(Size.X - w - 8, 8, w, 26);
+            HudArt.RoundRect(this, pr, new Color(0.25f, 0.27f, 0.33f, 0.9f), 13);
+            HudArt.Text(this, "YAKINDA", pr.GetCenter(), fs, new Color(0.85f, 0.85f, 0.9f), 0);
         }
     }
 }
