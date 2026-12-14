@@ -74,7 +74,7 @@ public abstract partial class GameWindow : PanelContainer
     }
 
     /// Bir satır: solda renkli eşya adı ve açıklama, sağda butonlar.
-    protected HBoxContainer Row(Control list, string itemId, int count, string extra)
+    protected HBoxContainer Row(Control list, string itemId, int count, string extra, int plus = 0)
     {
         var row = new HBoxContainer();
         list.AddChild(row);
@@ -86,7 +86,7 @@ public abstract partial class GameWindow : PanelContainer
             AutowrapMode = TextServer.AutowrapMode.Off,
         };
         name.AddThemeFontSizeOverride("normal_font_size", UiTheme.FontSmall + 2);
-        name.Text = $"[color=#{UiKit.Hex(GameDB.ItemColor(it))}]{UiKit.EscapeBb(GameDB.ItemName(itemId))}[/color]" +
+        name.Text = GameDB.ColoredName(itemId, plus) +
                     (count > 1 ? $" x{count}" : "") + (extra != "" ? $"\n[color=#a0a4ad]{extra}[/color]" : "");
         row.AddChild(name);
         return row;
@@ -112,6 +112,7 @@ public partial class ItemSlot : Button
 {
     public string ItemId;
     public int Count;
+    public int Plus;
     public string EmptyText = "";
     /// 0'dan büyükse bu kare Gold'u gösterir (sandıkta ilk kare).
     public long Gold;
@@ -125,10 +126,11 @@ public partial class ItemSlot : Button
 
     public ItemSlot() : this(120) { }
 
-    public void Set(string itemId, int count)
+    public void Set(string itemId, int count, int plus = 0)
     {
         ItemId = itemId;
         Count = count;
+        Plus = plus;
         QueueRedraw();
     }
 
@@ -156,7 +158,8 @@ public partial class ItemSlot : Button
         var col = GameDB.ItemColor(it);
         var inner = r.Grow(-8);
         DrawRect(inner, col.Darkened(0.55f));
-        DrawRect(inner, col, false, it != null && it.Rare ? 5 : 3);
+        DrawRect(inner, col, false, it != null && (it.Rare || it.Unique) ? 5 : 3);
+        if (it != null && it.Unique) DrawRect(inner.Grow(-6), GameDB.UniqueColor, false, 2);
         // Ad (en fazla iki satır) ortada, adet sağ altta.
         int fs = (int)(Size.Y * 0.15f);
         var lines = WrapName(font, GameDB.ItemName(ItemId), fs, Size.X - 22);
@@ -164,8 +167,14 @@ public partial class ItemSlot : Button
         foreach (var line in lines)
         {
             float w = font.GetStringSize(line, HorizontalAlignment.Left, -1, fs).X;
-            DrawString(font, new Vector2((Size.X - w) / 2, y), line, HorizontalAlignment.Left, -1, fs, Colors.White);
+            DrawString(font, new Vector2((Size.X - w) / 2, y), line, HorizontalAlignment.Left, -1, fs, GameDB.NameColor(it));
             y += fs * 1.1f;
+        }
+        if (Plus > 0)
+        {
+            int fp = (int)(Size.Y * 0.2f);
+            DrawString(font, new Vector2(14, 14 + fp * 0.8f), $"+{Plus}", HorizontalAlignment.Left, -1, fp,
+                Plus >= 7 ? GameDB.UniqueColor : new Color(1f, 0.92f, 0.6f));
         }
         if (Count > 1)
         {
@@ -241,11 +250,11 @@ public partial class ItemPopup : PanelContainer
         Visible = false;
     }
 
-    public void Show(string itemId, int count, IEnumerable<(string, Action)> actions)
+    public void Show(string itemId, int count, IEnumerable<(string, Action)> actions, int plus = 0)
     {
         var it = GameDB.Item(itemId);
-        _text.Text = $"[b][color=#{UiKit.Hex(GameDB.ItemColor(it))}]{UiKit.EscapeBb(GameDB.ItemName(itemId))}[/color][/b]" +
-                     (count > 1 ? $"  x{count}" : "") + "\n" + GameDB.Describe(it) +
+        _text.Text = $"[b]{GameDB.ColoredName(itemId, plus)}[/b]" +
+                     (count > 1 ? $"  x{count}" : "") + "\n" + GameDB.Describe(it, plus) +
                      (it != null && it.SellPrice > 0 ? $"\n[color=#a0a4ad]Tüccara satış: {it.SellPrice} Gold[/color]" : "");
         foreach (var c in _buttons.GetChildren()) c.QueueFree();
         foreach (var (label, act) in actions)
@@ -341,9 +350,9 @@ public partial class InventoryWindow : GameWindow
         if (inv != null)
         {
             foreach (var st in inv.Items)
-                if (st.Slot >= 0 && st.Slot < _slots.Count) _slots[st.Slot].Set(st.ItemId, st.Count);
+                if (st.Slot >= 0 && st.Slot < _slots.Count) _slots[st.Slot].Set(st.ItemId, st.Count, st.Plus);
             foreach (var eq in inv.Equipped)
-                if ((int)eq.Slot < _equip.Length && _equip[(int)eq.Slot] != null) _equip[(int)eq.Slot].Set(eq.ItemId, 1);
+                if ((int)eq.Slot < _equip.Length && _equip[(int)eq.Slot] != null) _equip[(int)eq.Slot].Set(eq.ItemId, 1, eq.Plus);
         }
         _gold.Text = Gold(Client.Me?.Gold ?? 0);
     }
@@ -364,14 +373,16 @@ public partial class InventoryWindow : GameWindow
             acts.Add(("Tüccara Sat", () => Client.ShopSell(idx, count)));
         }
         if (nearMarket && OnSellToMarket != null) acts.Add(("Pazara Koy", () => OnSellToMarket(idx)));
-        Popup.Show(s.ItemId, s.Count, acts);
+        bool nearSmith = PlayerCombat.Instance?.NearNpc("demirci") ?? false;
+        if (nearSmith && GameDB.Upgradable(it)) acts.Add(("Yükselt", () => GameUI.Instance?.Hud.OpenSmith(idx)));
+        Popup.Show(s.ItemId, s.Count, acts, s.Plus);
     }
 
     void EquipPressed(EquipSlot slot)
     {
         var s = _equip[(int)slot];
         if (string.IsNullOrEmpty(s.ItemId)) return;
-        Popup.Show(s.ItemId, 1, new[] { ("Çıkar", (Action)(() => Client.Unequip(slot))) });
+        Popup.Show(s.ItemId, 1, new[] { ("Çıkar", (Action)(() => Client.Unequip(slot))) }, s.Plus);
     }
 }
 
@@ -486,7 +497,7 @@ public partial class ShopWindow : GameWindow
             {
                 var it = GameDB.Item(st.ItemId);
                 if (it == null || it.SellPrice <= 0) continue;
-                var row = Row(_list, st.ItemId, st.Count, $"Tanesi {it.SellPrice} Gold");
+                var row = Row(_list, st.ItemId, st.Count, $"Tanesi {it.SellPrice} Gold", st.Plus);
                 int slot = st.Slot, cnt = st.Count;
                 SmallButton(row, "1 Sat", () => Client.ShopSell(slot, 1));
                 if (cnt > 1) SmallButton(row, "Hepsi", () => Client.ShopSell(slot, cnt));
@@ -636,7 +647,7 @@ public partial class MarketWindow : GameWindow
     Tab _tab = Tab.Search;
     readonly Button[] _tabs = new Button[3];
     HBoxContainer _searchBar;
-    LineEdit _query;
+    LineEdit _query, _minPlus;
     VBoxContainer _list;
     Label _status;
     int _page;
@@ -666,6 +677,10 @@ public partial class MarketWindow : GameWindow
         _query = UiKit.Input(_searchBar, "Eşya adı (boş = hepsi)", 40, false, UiTheme.FontNormal, 76);
         _query.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _query.TextSubmitted += _ => Search(0);
+        _minPlus = UiKit.Input(_searchBar, "En az +", 2, false, UiTheme.FontNormal, 76);
+        _minPlus.CustomMinimumSize = new Vector2(190, 76);
+        _minPlus.VirtualKeyboardType = LineEdit.VirtualKeyboardTypeEnum.Number;
+        _minPlus.TextSubmitted += _ => Search(0);
         SmallButton(_searchBar, "Ara", () => Search(0), UiTheme.AccentDark);
 
         _status = UiKit.Label(Body, "", UiTheme.FontSmall, UiTheme.TextDim);
@@ -725,6 +740,7 @@ public partial class MarketWindow : GameWindow
     {
         _tab = Tab.Search;
         _query.Text = "";
+        _minPlus.Text = "";
         Refresh();
         Search(0);
     }
@@ -739,6 +755,7 @@ public partial class MarketWindow : GameWindow
             var r = await Client.MarketSearchAsync(new MarketSearchRequest
             {
                 Query = _query.Text.Trim(),
+                MinPlus = int.TryParse(_minPlus.Text.Trim().TrimStart('+'), out int mp) ? mp : 0,
                 OnlyMine = _tab == Tab.Mine,
                 Page = page,
             });
@@ -775,10 +792,11 @@ public partial class MarketWindow : GameWindow
             var left = TimeSpan.FromMilliseconds(Math.Max(0, l.ExpiresAtMs - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()));
             string extra = $"{Gold(l.Price)}" + (l.Count > 1 ? $" (tanesi {l.Price / l.Count:N0})" : "") +
                            $" · {UiKit.EscapeBb(l.SellerName)} · {(int)left.TotalHours} sa kaldı";
-            var row = Row(_list, l.ItemId, l.Count, extra);
+            var row = Row(_list, l.ItemId, l.Count, extra, l.Plus);
             var id = l.Id;
             var item = l.ItemId;
-            SmallButton(row, "Bilgi", () => GameUI.Instance.Hud.Popup.Show(item, l.Count, new (string, Action)[0]));
+            int lplus = l.Plus;
+            SmallButton(row, "Bilgi", () => GameUI.Instance.Hud.Popup.Show(item, l.Count, new (string, Action)[0], lplus));
             if (l.Mine) SmallButton(row, "İptal", () => Cancel(id), UiTheme.Danger);
             else SmallButton(row, "Satın Al", () => Buy(id, l.Price), UiTheme.AccentDark);
         }
@@ -823,7 +841,7 @@ public partial class MarketWindow : GameWindow
         if (inv == null) return;
         foreach (var st in inv.Items)
         {
-            var row = Row(_list, st.ItemId, st.Count, GameDB.TypeName(GameDB.Item(st.ItemId)?.Type));
+            var row = Row(_list, st.ItemId, st.Count, GameDB.TypeName(GameDB.Item(st.ItemId)?.Type), st.Plus);
             int slot = st.Slot;
             SmallButton(row, _sellSlot == slot ? "Seçili" : "Seç", () => PickForSale(slot),
                 _sellSlot == slot ? UiTheme.AccentDark : (Color?)null);
@@ -861,7 +879,7 @@ public partial class MarketWindow : GameWindow
         int tax = Client.Data?.MarketTaxPercent ?? 0;
         long.TryParse(_price.Text.Trim(), out long p);
         long net = p - p * tax / 100;
-        _sellInfo.Text = $"{GameDB.ItemName(st.ItemId)} (çantada {st.Count})" + (p > 0 ? $" · eline geçecek: {Gold(net)}" : "");
+        _sellInfo.Text = $"{GameDB.ItemName(st.ItemId, st.Plus)} (çantada {st.Count})" + (p > 0 ? $" · eline geçecek: {Gold(net)}" : "");
     }
 
     void ListItem()
@@ -891,6 +909,141 @@ public partial class MarketWindow : GameWindow
             _sellSlot = -1;
             _sellForm.Visible = false;
             ShowSellList();
+        });
+    }
+}
+
+// ---------------------------------------------------------------- Demirci (eşya yükseltme)
+
+/// Kurgu belgesi "10.4 Eşya yükseltme": çantadaki silah, zırh, kask, eldiven ve çizme bir artı yükseltilir.
+/// Gereken parşömen ve Gold her denemede harcanır; +4'ten itibaren başarısızlıkta eşya yanar.
+public partial class SmithWindow : GameWindow
+{
+    VBoxContainer _list;
+    RichTextLabel _info;
+    Button _go;
+    Label _gold;
+    int _slot = -1;
+    bool _busy;
+
+    public SmithWindow() : base("Demirci Ferhat · Yükseltme", new Vector2(1500, 900))
+    {
+        _gold = UiKit.Label(Body, "", UiTheme.FontNormal, UiTheme.Accent);
+        UiKit.Label(Body, "Yükseltilecek eşyayı seç (yüzük, küpe, kolye ve kemer yükseltilmez).", UiTheme.FontSmall, UiTheme.TextDim);
+        _list = Scroll(Body, 300);
+        _info = new RichTextLabel { BbcodeEnabled = true, FitContent = true, ScrollActive = false, MouseFilter = MouseFilterEnum.Ignore };
+        _info.AddThemeFontSizeOverride("normal_font_size", UiTheme.FontSmall + 2);
+        _info.AddThemeFontSizeOverride("bold_font_size", UiTheme.FontNormal);
+        Body.AddChild(_info);
+        _go = UiKit.Button(Body, "Yükselt", DoUpgrade, UiTheme.AccentDark, UiTheme.FontNormal, 86);
+    }
+
+    public void Select(int slot) => _slot = slot;
+
+    ItemStack Find(int slot)
+    {
+        var inv = Client.Inventory;
+        if (inv == null) return null;
+        foreach (var s in inv.Items) if (s.Slot == slot) return s;
+        return null;
+    }
+
+    static int CountOf(InventoryState inv, string id)
+    {
+        int n = 0;
+        if (inv == null || id == null) return 0;
+        foreach (var s in inv.Items) if (s.ItemId == id && s.Plus == 0) n += s.Count;
+        return n;
+    }
+
+    public override void Refresh()
+    {
+        if (!Visible) return;
+        if (!(PlayerCombat.Instance?.NearNpc("demirci") ?? true))
+        {
+            Close();
+            return;
+        }
+        var inv = Client.Inventory;
+        _gold.Text = Gold(Client.Me?.Gold ?? 0);
+        ClearChildren(_list);
+        int max = GameDB.Upgrade?.MaxPlus ?? 10;
+        bool any = false;
+        if (inv != null)
+            foreach (var st in inv.Items)
+            {
+                var it = GameDB.Item(st.ItemId);
+                if (!GameDB.Upgradable(it)) continue;
+                any = true;
+                var tier = GameDB.TierOf(it);
+                var row = Row(_list, st.ItemId, 1, $"{GameDB.TypeName(it.Type)} · Sv {it.Level} · {tier?.Name} kademe", st.Plus);
+                int slot = st.Slot;
+                if (st.Plus >= max) UiKit.Label(row, "En üst", UiTheme.FontSmall, UiTheme.TextDim);
+                else SmallButton(row, _slot == slot ? "Seçili" : "Seç", () => { _slot = slot; Refresh(); },
+                    _slot == slot ? UiTheme.AccentDark : (Color?)null);
+            }
+        if (!any) UiKit.Label(_list, "Çantanda yükseltilebilecek eşya yok. Takılı eşyayı önce çıkar.", UiTheme.FontSmall, UiTheme.TextDim);
+        ShowInfo();
+    }
+
+    void ShowInfo()
+    {
+        var st = Find(_slot);
+        var it = st != null ? GameDB.Item(st.ItemId) : null;
+        int max = GameDB.Upgrade?.MaxPlus ?? 10;
+        if (it == null || !GameDB.Upgradable(it) || st.Plus >= max)
+        {
+            _slot = -1;
+            _info.Text = "[color=#a0a4ad]Bir eşya seç.[/color]";
+            _go.Disabled = true;
+            return;
+        }
+        int target = st.Plus + 1;
+        string scroll = GameDB.ScrollFor(it, target);
+        int have = CountOf(Client.Inventory, scroll);
+        long fee = GameDB.UpgradeFee(it, target);
+        long gold = Client.Me?.Gold ?? 0;
+        int chance = GameDB.SuccessPercent(target);
+        int burnFrom = GameDB.Upgrade?.BurnFrom ?? 4;
+        bool weapon = it.Type == "silah";
+        int now = weapon ? GameDB.WithPlus(it.Attack, st.Plus) : GameDB.WithPlus(it.Armor, st.Plus);
+        int next = weapon ? GameDB.WithPlus(it.Attack, target) : GameDB.WithPlus(it.Armor, target);
+        var sb = new System.Text.StringBuilder();
+        sb.Append($"[b]{GameDB.ColoredName(st.ItemId, st.Plus)}  →  +{target}[/b]\n");
+        sb.Append($"{(weapon ? "Saldırı" : "Zırh")}: {now} → [color=#8fd18f]{next}[/color]\n");
+        string hc = have > 0 ? "8fd18f" : "ff6b6b";
+        sb.Append($"Gereken: {GameDB.ColoredName(scroll)} [color=#{hc}](çantada {have})[/color]\n");
+        string gc = gold >= fee ? "e0a838" : "ff6b6b";
+        sb.Append($"Demirci ücreti: [color=#{gc}]{Gold(fee)}[/color]\n");
+        sb.Append($"Başarı şansı: %{chance}");
+        if (target >= burnFrom) sb.Append("  ·  [color=#ff6b6b]Başarısız olursa eşya YANAR (kalıcı olarak silinir)[/color]");
+        else sb.Append("  ·  kesin başarı");
+        sb.Append("\n[color=#a0a4ad]Parşömen ve Gold her denemede harcanır.[/color]");
+        _info.Text = sb.ToString();
+        _go.Disabled = _busy || have <= 0 || gold < fee;
+        _go.Text = target >= burnFrom ? $"Yükselt (+{target}, %{chance})" : $"Yükselt (+{target})";
+    }
+
+    void DoUpgrade()
+    {
+        if (_busy || _slot < 0) return;
+        int slot = _slot;
+        _busy = true;
+        _go.Disabled = true;
+        GameUI.Instance.Run(async () =>
+        {
+            try
+            {
+                var r = await Client.UpgradeAsync(slot);
+                if (r.Result != ResultCode.Ok) Fail(r.Result, r.Message);
+                else GameUI.Instance.Toast(r.Message, r.Burned ? 5 : 3);
+                if (r.Burned) _slot = -1;
+            }
+            finally
+            {
+                _busy = false;
+                Refresh();
+            }
         });
     }
 }

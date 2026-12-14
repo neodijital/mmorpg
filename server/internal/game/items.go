@@ -86,11 +86,11 @@ func (w *World) equip(p *Player, slot int, it *gamedata.Item) {
 	if es == pb.EquipSlot_EQUIP_NONE {
 		es = gamedata.SlotsFor(it.Slot)[0] // hepsi doluysa ilkinin yerine
 	}
-	old := p.inv.Equip[es]
-	p.inv.Equip[es] = it.Kod
+	old, oldPlus := p.inv.Equip[es], p.inv.EquipPlus[es]
+	p.inv.Equip[es], p.inv.EquipPlus[es] = it.Kod, p.inv.Slots[slot].Plus
 	p.inv.Slots[slot] = Slot{}
 	if old != "" {
-		p.inv.Slots[slot] = Slot{ID: old, Count: 1} // eskisi aynı yuvaya
+		p.inv.Slots[slot] = Slot{ID: old, Count: 1, Plus: oldPlus} // eskisi aynı yuvaya
 	}
 	p.invDirty = true
 	w.recalc(p)
@@ -116,8 +116,8 @@ func (w *World) handleUnequip(p *Player, req *pb.UnequipRequest) {
 		w.sendError(p, pb.ResultCode_ERR_INVENTORY_FULL, "envanterin dolu")
 		return
 	}
-	p.inv.Slots[free] = Slot{ID: p.inv.Equip[es], Count: 1}
-	p.inv.Equip[es] = ""
+	p.inv.Slots[free] = Slot{ID: p.inv.Equip[es], Count: 1, Plus: p.inv.EquipPlus[es]}
+	p.inv.Equip[es], p.inv.EquipPlus[es] = "", 0
 	p.invDirty = true
 	w.recalc(p)
 }
@@ -165,6 +165,10 @@ func (w *World) handleShopSell(p *Player, req *pb.ShopSellRequest) {
 		return
 	}
 	it := w.data.Items[p.inv.Slots[slot].ID]
+	if w.sellPrice(it) <= 0 {
+		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "tüccar "+it.Ad+" almıyor")
+		return
+	}
 	if count < 1 || !p.inv.Take(slot, count) {
 		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "geçersiz adet")
 		return
@@ -188,8 +192,13 @@ func (w *World) gameDataMsg() *pb.Envelope {
 			Id: it.Kod, Name: it.Ad, Type: it.Tur, EquipSlot: it.Slot, Level: it.Seviye, Classes: it.Classes,
 			Attack: it.Saldiri, Armor: it.Zirh, Str: it.Guc, Dex: it.Cev, Int: it.Zeka, Vit: it.Day,
 			HealHp: it.HP, HealMp: it.MP, Price: it.Fiyat, SellPrice: w.sellPrice(it), Rare: it.Nadir,
-			MaxStack: int32(it.Yigin), Description: it.Aciklama, Color: it.Renk,
+			MaxStack: int32(it.Yigin), Description: it.Aciklama, Color: it.Renk, Unique: it.Unique,
 		})
+		if d.Upgradable(it) {
+			if t := d.TierOf(it); t != nil {
+				gd.Items[len(gd.Items)-1].Tier = t.Kod
+			}
+		}
 		if it.Dukkanda {
 			gd.ShopItems = append(gd.ShopItems, it.Kod)
 		}
@@ -210,6 +219,13 @@ func (w *World) gameDataMsg() *pb.Envelope {
 		cl := d.Classes[c]
 		gd.Classes = append(gd.Classes, &pb.ClassDef{Class: c, AttackRange: float32(cl.Menzil),
 			AttackIntervalMs: int32(cl.SaldiriAraligi * 1000), Name: cl.Ad, Description: cl.Aciklama})
+	}
+	u := d.Upgrade
+	gd.Upgrade = &pb.UpgradeConfig{MaxPlus: int32(u.EnYuksek), SuccessPercent: u.Basari, BonusPercent: u.Kazanc,
+		BurnFrom: int32(u.YanmaBaslangici), FeeRatio: u.UcretOrani, Types: u.Turler}
+	for _, t := range u.Kademeler {
+		gd.Upgrade.Tiers = append(gd.Upgrade.Tiers, &pb.UpgradeTier{Id: t.Kod, Name: t.Ad, MinLevel: t.EnAzSeviye,
+			Scrolls: t.Parsomenler})
 	}
 	return &pb.Envelope{Payload: &pb.Envelope_GameData{GameData: gd}}
 }

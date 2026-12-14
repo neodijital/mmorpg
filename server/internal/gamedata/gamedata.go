@@ -67,6 +67,7 @@ type Sehir struct {
 	GuvenliYaricap float32 `yaml:"guvenli_yaricap"`
 	Tuccar         NPC     `yaml:"tuccar"`
 	Pazarci        NPC     `yaml:"pazarci"`
+	Demirci        NPC     `yaml:"demirci"`
 	IslemMesafesi  float32 `yaml:"islem_mesafesi"`
 }
 
@@ -95,15 +96,23 @@ type Pazar struct {
 	SayfaBoyu      int `yaml:"sayfa_boyu"`
 }
 
+// DropKurali: kurgu belgesi "10.3 Seviye farkında nadir drop azalır".
+type DropKurali struct {
+	NadirSeviyeFarki int32   `yaml:"nadir_seviye_farki"`
+	NadirAzalma      float64 `yaml:"nadir_azalma"`
+	BosslaraUygula   bool    `yaml:"bosslara_uygula"`
+}
+
 type Genel struct {
-	Dovus     Dovus     `yaml:"dovus"`
-	Yenilenme Yenilenme `yaml:"yenilenme"`
-	Olum      Olum      `yaml:"olum"`
-	Sehir     Sehir     `yaml:"sehir"`
-	Sandik    Sandik    `yaml:"sandik"`
-	Envanter  Envanter  `yaml:"envanter"`
-	XP        XPKurali  `yaml:"xp"`
-	Pazar     Pazar     `yaml:"pazar"`
+	Dovus     Dovus      `yaml:"dovus"`
+	Yenilenme Yenilenme  `yaml:"yenilenme"`
+	Olum      Olum       `yaml:"olum"`
+	Sehir     Sehir      `yaml:"sehir"`
+	Sandik    Sandik     `yaml:"sandik"`
+	Envanter  Envanter   `yaml:"envanter"`
+	XP        XPKurali   `yaml:"xp"`
+	Pazar     Pazar      `yaml:"pazar"`
+	Drop      DropKurali `yaml:"drop"`
 }
 
 // ---------------- siniflar.yaml ----------------
@@ -223,32 +232,95 @@ func (l *LevelRange) UnmarshalYAML(n *yaml.Node) error {
 	return nil
 }
 
+// Drop, canavarın "dusenler" satırı: ya tek bir eşya ya da bir havuzdan rastgele bir eşya.
 type Drop struct {
-	Esya string  `yaml:"esya"`
-	Sans float64 `yaml:"sans"` // yüzde
+	Esya  string  `yaml:"esya"`
+	Havuz string  `yaml:"havuz"`
+	Sans  float64 `yaml:"sans"` // yüzde
+}
+
+// KesinDrop, bossun her ölüşünde kesin düşen eşya.
+type KesinDrop struct {
+	Esya string `yaml:"esya"`
+	Adet int    `yaml:"adet"`
+}
+
+// Secenek, listeden_bir içindeki bir satır: bir eşya ya da bir havuz, ağırlığıyla.
+type Secenek struct {
+	Esya    string  `yaml:"esya"`
+	Havuz   string  `yaml:"havuz"`
+	Agirlik float64 `yaml:"agirlik"`
+}
+
+// ListedenBir: kurgu belgesi "10.1 Boss drop'u". Seçeneklerden ağırlığa göre kesin bir eşya,
+// bonus_sans yüzde şansla bir eşya daha.
+type ListedenBir struct {
+	Secenekler []Secenek `yaml:"secenekler"`
+	BonusSans  float64   `yaml:"bonus_sans"`
 }
 
 type Monster struct {
-	Kod            string     `yaml:"kod"`
-	Ad             string     `yaml:"ad"`
-	Seviye         LevelRange `yaml:"seviye"`
-	HP             int32      `yaml:"hp"`
-	Saldiri        int32      `yaml:"saldiri"`
-	Zirh           int32      `yaml:"zirh"`
-	XP             int64      `yaml:"xp"`
-	Gold           [2]int64   `yaml:"gold"`
-	Saldirgan      bool       `yaml:"saldirgan"`
-	Gorus          float32    `yaml:"gorus"`
-	Hiz            float32    `yaml:"hiz"`
-	SaldiriAraligi float64    `yaml:"saldiri_araligi"`
-	Menzil         float32    `yaml:"menzil"`
-	YenidenDogma   float64    `yaml:"yeniden_dogma"`
-	Gorunum        string     `yaml:"gorunum"`
-	Renk           string     `yaml:"renk"`
-	Boyut          float32    `yaml:"boyut"`
-	Boss           bool       `yaml:"boss"`
-	KesinNadir     bool       `yaml:"kesin_nadir"`
-	Dusenler       []Drop     `yaml:"dusenler"`
+	Kod            string       `yaml:"kod"`
+	Ad             string       `yaml:"ad"`
+	Seviye         LevelRange   `yaml:"seviye"`
+	HP             int32        `yaml:"hp"`
+	Saldiri        int32        `yaml:"saldiri"`
+	Zirh           int32        `yaml:"zirh"`
+	XP             int64        `yaml:"xp"`
+	Gold           [2]int64     `yaml:"gold"`
+	Saldirgan      bool         `yaml:"saldirgan"`
+	Gorus          float32      `yaml:"gorus"`
+	Hiz            float32      `yaml:"hiz"`
+	SaldiriAraligi float64      `yaml:"saldiri_araligi"`
+	Menzil         float32      `yaml:"menzil"`
+	YenidenDogma   float64      `yaml:"yeniden_dogma"`
+	Gorunum        string       `yaml:"gorunum"`
+	Renk           string       `yaml:"renk"`
+	Boyut          float32      `yaml:"boyut"`
+	Boss           bool         `yaml:"boss"`
+	KesinNadir     bool         `yaml:"kesin_nadir"`
+	Dusenler       []Drop       `yaml:"dusenler"`
+	Kesin          []KesinDrop  `yaml:"kesin"`
+	ListedenBir    *ListedenBir `yaml:"listeden_bir"`
+}
+
+// ---------------- havuzlar.yaml ----------------
+
+type HavuzEsya struct {
+	Esya    string  `yaml:"esya"`
+	Agirlik float64 `yaml:"agirlik"`
+}
+
+// Havuz, birden çok canavarın paylaştığı eşya grubu (kurgu belgesi "10.2 Ortak drop havuzları").
+type Havuz struct {
+	Kod     string      `yaml:"kod"`
+	Esyalar []HavuzEsya `yaml:"esyalar"`
+}
+
+type poolsFile struct {
+	Havuzlar []Havuz `yaml:"havuzlar"`
+}
+
+// ---------------- yukseltme.yaml ----------------
+
+// UpgradeTier: eşyanın seviyesine göre kademe (hafif, orta, yüksek) ve her basamağın parşömeni.
+type UpgradeTier struct {
+	Kod         string   `yaml:"kod"`
+	Ad          string   `yaml:"ad"`
+	EnAzSeviye  int32    `yaml:"en_az_seviye"`
+	Parsomenler []string `yaml:"parsomenler"`
+}
+
+// Upgrade: kurgu belgesi "10.4 Eşya yükseltme".
+type Upgrade struct {
+	EnYuksek        int           `yaml:"en_yuksek"`
+	Turler          []string      `yaml:"turler"`
+	Basari          []int32       `yaml:"basari"`
+	YanmaBaslangici int           `yaml:"yanma_baslangici"`
+	Kazanc          []int32       `yaml:"kazanc"`
+	UcretOrani      float64       `yaml:"ucret_orani"`
+	DuyuruEsigi     int           `yaml:"duyuru_esigi"`
+	Kademeler       []UpgradeTier `yaml:"kademeler"`
 }
 
 type monstersFile struct {
@@ -288,6 +360,7 @@ type Item struct {
 	Fiyat    int64    `yaml:"fiyat"`
 	Dukkanda bool     `yaml:"dukkanda"`
 	Nadir    bool     `yaml:"nadir"`
+	Unique   bool     `yaml:"unique"`
 	Yigin    int      `yaml:"yigin"`
 	Renk     string   `yaml:"renk"`
 	Aciklama string   `yaml:"aciklama"`
@@ -299,6 +372,12 @@ type Item struct {
 func (it *Item) Bonus() Stats { return Stats{it.Guc, it.Cev, it.Zeka, it.Day} }
 
 func (it *Item) IsPotion() bool { return it.Tur == "iksir" }
+
+// IsScroll, yükseltme parşömeni mi.
+func (it *Item) IsScroll() bool { return it.Tur == "parsomen" }
+
+// LevelBound, seviye farkı kuralına (10.3) giren eşya mı: nadir, unique veya parşömen.
+func (it *Item) LevelBound() bool { return it.Nadir || it.Unique || it.IsScroll() }
 
 // AllowedFor, sınıf bu eşyayı kullanabilir mi.
 func (it *Item) AllowedFor(c pb.CharacterClass) bool {
@@ -363,6 +442,9 @@ type Data struct {
 	Items     map[string]*Item
 	ItemOrder []*Item
 
+	Pools   map[string]*Havuz
+	Upgrade Upgrade
+
 	// XPForLevel[L] = L. seviyeyi bitirmek için gereken XP (L = 1..MaxLevel-1).
 	XPForLevel []int64
 	MaxLevel   int32
@@ -404,7 +486,7 @@ func SlotsFor(s pb.EquipSlot) []pb.EquipSlot {
 }
 
 // ItemTypes, geçerli eşya türleri.
-var ItemTypes = []string{"iksir", "silah", "zirh", "kask", "eldiven", "cizme", "yuzuk", "kupe", "kemer", "kolye", "diger"}
+var ItemTypes = []string{"iksir", "silah", "zirh", "kask", "eldiven", "cizme", "yuzuk", "kupe", "kemer", "kolye", "parsomen", "diger"}
 
 func readYAML(dir, name string, out any) error {
 	path := filepath.Join(dir, name)
@@ -441,6 +523,7 @@ func Load(dir string) (*Data, error) {
 		SkillsByClass: map[pb.CharacterClass][]*Skill{},
 		Monsters:      map[string]*Monster{},
 		Items:         map[string]*Item{},
+		Pools:         map[string]*Havuz{},
 	}
 	var cf classesFile
 	var mf monstersFile
@@ -448,6 +531,7 @@ func Load(dir string) (*Data, error) {
 	var itf itemsFile
 	var lf levelsFile
 	var bf bossesFile
+	var pf poolsFile
 	var sf struct {
 		Yetenekler []Skill `yaml:"yetenekler"`
 	}
@@ -458,7 +542,7 @@ func Load(dir string) (*Data, error) {
 	}{
 		{"genel.yaml", &d.Genel}, {"siniflar.yaml", &cf}, {"yetenekler.yaml", &sf},
 		{"canavarlar.yaml", &mf}, {"bolgeler.yaml", &af}, {"esyalar.yaml", &itf}, {"seviyeler.yaml", &lf},
-		{"bosslar.yaml", &bf},
+		{"bosslar.yaml", &bf}, {"havuzlar.yaml", &pf}, {"yukseltme.yaml", &d.Upgrade},
 	} {
 		if err := readYAML(dir, f.name, f.out); err != nil {
 			errs = append(errs, err)
@@ -527,6 +611,30 @@ func Load(dir string) (*Data, error) {
 		}
 		return ic, true
 	}
+
+	// Havuzlar
+	for i := range pf.Havuzlar {
+		h := &pf.Havuzlar[i]
+		if h.Kod == "" || d.Pools[h.Kod] != nil {
+			bad("havuzlar.yaml: %d. havuzun kodu boş veya tekrar ediyor (%q)", i+1, h.Kod)
+			continue
+		}
+		if len(h.Esyalar) == 0 {
+			bad("havuzlar.yaml: %s: havuzda hiç eşya yok", h.Kod)
+		}
+		for _, he := range h.Esyalar {
+			if d.Items[he.Esya] == nil {
+				bad("havuzlar.yaml: %s: eşya %q esyalar.yaml'da yok", h.Kod, he.Esya)
+			}
+			if he.Agirlik <= 0 {
+				bad("havuzlar.yaml: %s: %s ağırlığı 0'dan büyük olmalı", h.Kod, he.Esya)
+			}
+		}
+		d.Pools[h.Kod] = h
+	}
+
+	// Yükseltme
+	d.validateUpgrade(bad)
 
 	// Sınıflar
 	d.SerbestPuan, d.HPDayaniklilik, d.MPZeka = cf.SerbestPuan, cf.HPDayaniklilik, cf.MPZeka
@@ -623,18 +731,60 @@ func Load(dir string) (*Data, error) {
 		}
 		hasRare := false
 		for _, dr := range m.Dusenler {
-			it := d.Items[dr.Esya]
-			if it == nil {
-				bad("canavarlar.yaml: %s: düşen eşya %q esyalar.yaml'da yok", m.Kod, dr.Esya)
+			name := dr.Esya
+			switch {
+			case (dr.Esya == "") == (dr.Havuz == ""):
+				bad("canavarlar.yaml: %s: düşenler satırında ya esya ya havuz yazılmalı (ikisi birden değil)", m.Kod)
 				continue
+			case dr.Havuz != "":
+				name = "havuz " + dr.Havuz
+				if d.Pools[dr.Havuz] == nil {
+					bad("canavarlar.yaml: %s: havuz %q havuzlar.yaml'da yok", m.Kod, dr.Havuz)
+					continue
+				}
+			default:
+				it := d.Items[dr.Esya]
+				if it == nil {
+					bad("canavarlar.yaml: %s: düşen eşya %q esyalar.yaml'da yok", m.Kod, dr.Esya)
+					continue
+				}
+				hasRare = hasRare || it.Nadir
 			}
 			if dr.Sans <= 0 || dr.Sans > 100 {
-				bad("canavarlar.yaml: %s: %s şansı 0 ile 100 arasında olmalı (yüzde)", m.Kod, dr.Esya)
+				bad("canavarlar.yaml: %s: %s şansı 0 ile 100 arasında olmalı (yüzde)", m.Kod, name)
 			}
-			hasRare = hasRare || it.Nadir
 		}
 		if m.KesinNadir && !hasRare {
 			bad("canavarlar.yaml: %s: kesin_nadir açık ama düşenlerde nadir eşya yok", m.Kod)
+		}
+		for _, k := range m.Kesin {
+			if d.Items[k.Esya] == nil {
+				bad("canavarlar.yaml: %s: kesin eşya %q esyalar.yaml'da yok", m.Kod, k.Esya)
+			}
+			if k.Adet < 1 {
+				bad("canavarlar.yaml: %s: kesin eşya %s için adet en az 1 olmalı", m.Kod, k.Esya)
+			}
+		}
+		if lb := m.ListedenBir; lb != nil {
+			if len(lb.Secenekler) == 0 {
+				bad("canavarlar.yaml: %s: listeden_bir'de en az bir seçenek olmalı", m.Kod)
+			}
+			for _, sc := range lb.Secenekler {
+				switch {
+				case (sc.Esya == "") == (sc.Havuz == ""):
+					bad("canavarlar.yaml: %s: listeden_bir seçeneğinde ya esya ya havuz yazılmalı", m.Kod)
+				case sc.Esya != "" && d.Items[sc.Esya] == nil:
+					bad("canavarlar.yaml: %s: listeden_bir: eşya %q esyalar.yaml'da yok", m.Kod, sc.Esya)
+				case sc.Havuz != "" && d.Pools[sc.Havuz] == nil:
+					bad("canavarlar.yaml: %s: listeden_bir: havuz %q havuzlar.yaml'da yok", m.Kod, sc.Havuz)
+				}
+				if sc.Agirlik <= 0 {
+					bad("canavarlar.yaml: %s: listeden_bir'de ağırlıklar 0'dan büyük olmalı", m.Kod)
+				}
+			}
+			if lb.BonusSans < 0 || lb.BonusSans > 100 {
+				bad("canavarlar.yaml: %s: bonus_sans 0 ile 100 arasında olmalı (yüzde)", m.Kod)
+			}
 		}
 		d.Monsters[m.Kod] = m
 		d.MonsterOrder = append(d.MonsterOrder, m)
@@ -717,6 +867,12 @@ func Load(dir string) (*Data, error) {
 	if g.Sehir.IslemMesafesi <= 0 {
 		g.Sehir.IslemMesafesi = 8
 	}
+	if g.Sehir.Demirci.Ad == "" {
+		bad("genel.yaml: sehir.demirci yazılmamış (örnek: { ad: \"Demirci Ferhat\", x: 492, z: 500 })")
+	}
+	if g.Drop.NadirSeviyeFarki < 1 || g.Drop.NadirAzalma < 0 || g.Drop.NadirAzalma > 1 {
+		bad("genel.yaml: drop.nadir_seviye_farki en az 1, drop.nadir_azalma 0 ile 1 arasında olmalı")
+	}
 
 	if len(errs) > 0 {
 		return nil, errors.Join(errs...)
@@ -741,4 +897,105 @@ func (d *Data) XPNeeded(level int32) int64 {
 		return 0
 	}
 	return d.XPForLevel[level]
+}
+
+// validateUpgrade, yukseltme.yaml'ı denetler. Eşyalar okunduktan sonra çağrılır.
+func (d *Data) validateUpgrade(bad func(string, ...any)) {
+	u := &d.Upgrade
+	if u.EnYuksek < 1 || u.EnYuksek > 30 {
+		bad("yukseltme.yaml: en_yuksek 1 ile 30 arasında olmalı")
+		return
+	}
+	if len(u.Basari) != u.EnYuksek || len(u.Kazanc) != u.EnYuksek {
+		bad("yukseltme.yaml: basari ve kazanc listelerinde tam %d sayı olmalı (her artı için bir tane)", u.EnYuksek)
+	}
+	for i, b := range u.Basari {
+		if b < 1 || b > 100 {
+			bad("yukseltme.yaml: basari listesinin %d. sayısı 1 ile 100 arasında olmalı", i+1)
+		}
+	}
+	for i, k := range u.Kazanc {
+		if k < 0 {
+			bad("yukseltme.yaml: kazanc listesinin %d. sayısı eksi olamaz", i+1)
+		}
+	}
+	if u.YanmaBaslangici < 1 {
+		bad("yukseltme.yaml: yanma_baslangici en az 1 olmalı")
+	}
+	if u.UcretOrani < 0 {
+		bad("yukseltme.yaml: ucret_orani eksi olamaz")
+	}
+	for _, t := range u.Turler {
+		if _, ok := slotByType[t]; !ok {
+			bad("yukseltme.yaml: tur %q giyilebilen bir eşya türü değil", t)
+		}
+	}
+	for _, it := range d.ItemOrder {
+		if d.Upgradable(it) && it.Yigin > 1 {
+			bad("esyalar.yaml: %s: yükseltilebilen eşyalar üst üste yığılamaz (yigin 1 olmalı)", it.Kod)
+		}
+	}
+	if len(u.Kademeler) == 0 {
+		bad("yukseltme.yaml: en az bir kademe olmalı")
+		return
+	}
+	if u.Kademeler[0].EnAzSeviye > 1 {
+		bad("yukseltme.yaml: ilk kademenin en_az_seviye'si 1 olmalı")
+	}
+	for i := range u.Kademeler {
+		k := &u.Kademeler[i]
+		if k.Kod == "" || k.Ad == "" {
+			bad("yukseltme.yaml: %d. kademenin kod veya ad alanı boş", i+1)
+		}
+		if i > 0 && k.EnAzSeviye <= u.Kademeler[i-1].EnAzSeviye {
+			bad("yukseltme.yaml: kademeler en_az_seviye'ye göre artan sırada yazılmalı")
+		}
+		if len(k.Parsomenler) != u.EnYuksek {
+			bad("yukseltme.yaml: %s: parsomenler listesinde tam %d eşya olmalı (her artı için bir tane)", k.Kod, u.EnYuksek)
+		}
+		for _, p := range k.Parsomenler {
+			if it := d.Items[p]; it == nil || !it.IsScroll() {
+				bad("yukseltme.yaml: %s: %q esyalar.yaml'da \"tur: parsomen\" olan bir eşya değil", k.Kod, p)
+			}
+		}
+	}
+}
+
+// Upgradable, eşya Demirci'de yükseltilebilir mi.
+func (d *Data) Upgradable(it *Item) bool {
+	for _, t := range d.Upgrade.Turler {
+		if t == it.Tur {
+			return true
+		}
+	}
+	return false
+}
+
+// TierOf, eşyanın yükseltme kademesi (seviyesine göre).
+func (d *Data) TierOf(it *Item) *UpgradeTier {
+	var t *UpgradeTier
+	for i := range d.Upgrade.Kademeler {
+		if it.Seviye >= d.Upgrade.Kademeler[i].EnAzSeviye {
+			t = &d.Upgrade.Kademeler[i]
+		}
+	}
+	return t
+}
+
+// ScrollFor, eşyayı target artısına çıkarmak için gereken parşömen.
+func (d *Data) ScrollFor(it *Item, target int) *Item {
+	t := d.TierOf(it)
+	if t == nil || target < 1 || target > len(t.Parsomenler) {
+		return nil
+	}
+	return d.Items[t.Parsomenler[target-1]]
+}
+
+// PlusBonus, +plus eşyanın taban saldırısına/zırhına eklenen yüzde.
+func (d *Data) PlusBonus(plus int) int32 {
+	var sum int32
+	for i := 0; i < plus && i < len(d.Upgrade.Kazanc); i++ {
+		sum += d.Upgrade.Kazanc[i]
+	}
+	return sum
 }

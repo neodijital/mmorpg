@@ -1,0 +1,48 @@
+# Ortak drop havuzları. Kurgu belgesi: "10.2 Ortak drop havuzları" ve "10.5 Boss eşyaları".
+# Bir havuz, birden çok canavarın paylaştığı eşya grubudur. canavarlar.yaml'da adıyla kullanılır:
+#   dusenler içinde:      - { havuz: unique_k1, sans: 2 }
+#   listeden_bir içinde:  - { havuz: unique_k1, agirlik: 60 }
+# agirlik: havuzun içinde o eşyanın çıkma payı (yüksek olan daha sık çıkar).
+# Düşen eşyanın sınıfı tamamen rastgeledir (Yavuz kararı): her sınıfın eşyası aynı ağırlıktadır.
+
+havuzlar:
+  # 1. kademe unique (seviye 12): kemer ve küpe. Çoğunlukla Demir Tulpar düşürür.
+  - kod: unique_k1
+    esyalar:
+      - { esya: alp_kemeri,      agirlik: 10 }
+      - { esya: alp_kupesi,      agirlik: 10 }
+      - { esya: akinci_kemeri,   agirlik: 10 }
+      - { esya: akinci_kupesi,   agirlik: 10 }
+      - { esya: kam_kemeri,      agirlik: 10 }
+      - { esya: kam_kupesi,      agirlik: 10 }
+      - { esya: otaci_kemeri,    agirlik: 10 }
+      - { esya: otaci_kupesi,    agirlik: 10 }
+      - { esya: tulpar_nali_kolye, agirlik: 10 }
+
+  # 2. kademe unique (seviye 18): yüzük ve kolye. Çoğunlukla Şahmeran düşürür.
+  - kod: unique_k2
+    esyalar:
+      - { esya: alp_yuzugu,        agirlik: 10 }
+      - { esya: alp_gerdanligi,    agirlik: 10 }
+      - { esya: akinci_yuzugu,     agirlik: 10 }
+      - { esya: akinci_gerdanligi, agirlik: 10 }
+      - { esya: kam_yuzugu,        agirlik: 10 }
+      - { esya: kam_gerdanligi,    agirlik: 10 }
+      - { esya: otaci_yuzugu,      agirlik: 10 }
+      - { esya: otaci_gerdanligi,  agirlik: 10 }
+      - { esya: sahmeran_kupesi,   agirlik: 10 }
+
+  # 3. kademe unique (seviye 25): silah ve zırh. Çoğunlukla Tepegöz düşürür.
+  - kod: unique_k3
+    esyalar:
+      - { esya: alp_kilici,      agirlik: 10 }
+      - { esya: alp_zirhi,       agirlik: 10 }
+      - { esya: akinci_hanceri,  agirlik: 10 }
+      - { esya: akinci_yelegi,   agirlik: 10 }
+      - { esya: kam_asasi,       agirlik: 10 }
+      - { esya: kam_cubbesi,     agirlik: 10 }
+      - { esya: otaci_topuzu,    agirlik: 10 }
+      - { esya: otaci_cubbesi,   agirlik: 10 }
+      - { esya: tepegoz_baltasi, agirlik: 10 }
+      - { esya: tepegoz_migferi, agirlik: 10 }
+      - { esya: tepegoz_yuzugu,  agirlik: 10 }

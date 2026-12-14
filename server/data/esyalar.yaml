@@ -1,11 +1,13 @@
 # Eşyalar. Kurgu belgesi: "8. Gold ve iksirler", "9. Envanter ve ekipman", "10. Nadir eşyalar".
-# tur: iksir | silah | zirh | kask | eldiven | cizme | yuzuk | kupe | kemer | kolye | diger
+# tur: iksir | silah | zirh | kask | eldiven | cizme | yuzuk | kupe | kemer | kolye | parsomen | diger
 #      (yüzük ve küpeden ikişer tane takılır)
 # siniflar: giyebilecek sınıflar (yazmazsan herkes). seviye: gereken en düşük seviye.
 # saldiri / zirh: ekipmanın verdiği saldırı ve zırh. guc / cev / zeka / day: ek özellik puanı.
 # hp / mp: iksirin doldurduğu miktar.
 # fiyat: NPC dükkânından alış fiyatı (Gold). NPC'ye satınca bunun genel.yaml'daki oranı (%25) verilir.
 # dukkanda: true ise Tüccar satar. nadir: true ise sadece canavardan düşer, düşünce herkese duyurulur.
+# unique: true ise boss eşyasıdır (adı altın renginde görünür, düşünce herkese duyurulur).
+# Adlar: normal eşya beyaz, nadir mavi, unique altın renginde görünür (kurgu belgesi 10.5).
 # yigin: bir yuvada en fazla kaç tane üst üste durur (iksirler için).
 # renk: simge rengi (geçici; gerçek simgeler gelene kadar).
 
@@ -135,28 +137,28 @@ esyalar:
     renk: "#20203a"
     aciklama: Karabasan'dan nadiren düşer.
   - kod: tepegoz_baltasi
-    ad: Tepegöz Baltası
+    ad: Dağ Yaran Balta
     tur: silah
     siniflar: [savasci]
     seviye: 22
     saldiri: 70
     guc: 10
     fiyat: 20000
-    nadir: true
     renk: "#c08030"
-    aciklama: Tepegöz'ün iki elli baltası.
+    unique: true
+    aciklama: Bosslardan düşen unique eşya.
   - kod: tepegoz_migferi
-    ad: Tepegöz Miğferi
+    ad: Demir Kubbe Miğfer
     tur: kask
     seviye: 22
     zirh: 20
     day: 6
     fiyat: 15000
-    nadir: true
     renk: "#c08030"
-    aciklama: Tepegöz'ün tek gözlü miğferi.
+    unique: true
+    aciklama: Bosslardan düşen unique eşya.
   - kod: tulpar_nali_kolye
-    ad: Tulpar Nalı Kolye
+    ad: Gümüş Nal Kolye
     tur: kolye
     seviye: 10
     guc: 3
@@ -164,28 +166,68 @@ esyalar:
     zeka: 3
     day: 3
     fiyat: 6000
-    nadir: true
     renk: "#7a8090"
-    aciklama: Demir Tulpar'dan düşer.
+    unique: true
+    aciklama: Bosslardan düşen unique eşya.
   - kod: sahmeran_kupesi
-    ad: Şahmeran Küpesi
+    ad: Yılan Pulu Küpe
     tur: kupe
     seviye: 15
     zirh: 6
     zeka: 4
     day: 4
     fiyat: 9000
-    nadir: true
     renk: "#c9a227"
-    aciklama: Şahmeran'dan düşer.
+    unique: true
+    aciklama: Bosslardan düşen unique eşya.
   - kod: tepegoz_yuzugu
-    ad: Tepegöz Yüzüğü
+    ad: Dev Kemik Yüzük
     tur: yuzuk
     seviye: 22
     saldiri: 12
     guc: 4
     cev: 4
     fiyat: 15000
-    nadir: true
     renk: "#c08030"
-    aciklama: Tepegöz'ün parmağından çıkan dev yüzük.
+    unique: true
+    aciklama: Bosslardan düşen unique eşya.
+
+  # ---------------- Yükseltme parşömenleri (kurgu belgesi 10.4) ----------------
+  # Hangi basamakta hangisinin gerektiği yukseltme.yaml'da. Yüce parşömen satılmaz (fiyat: 0 = Tüccar almaz).
+  - { kod: hafif_parsomen,  ad: Hafif Yükseltme Parşömeni,  tur: parsomen, fiyat: 40000,   dukkanda: true, yigin: 1000, renk: "#8fd18f" }
+  - { kod: orta_parsomen,   ad: Orta Yükseltme Parşömeni,   tur: parsomen, fiyat: 200000,  dukkanda: true, yigin: 1000, renk: "#6fa8dc" }
+  - { kod: yuksek_parsomen, ad: Yüksek Yükseltme Parşömeni, tur: parsomen, fiyat: 1500000, dukkanda: true, yigin: 1000, renk: "#c27ba0" }
+  - { kod: yuce_parsomen,   ad: Yüce Yükseltme Parşömeni,   tur: parsomen, fiyat: 0, yigin: 1000, renk: "#f1c232",
+      aciklama: "Satılmaz; bosslardan düşer." }
+
+  # ---------------- Unique boss eşyaları: her sınıfa 6 eşya (kurgu belgesi 10.5) ----------------
+  # 1. kademe (seviye 12): kemer, küpe · 2. kademe (seviye 18): yüzük, kolye · 3. kademe (seviye 25): silah, zırh.
+  # Hangi bossun hangi kademeden düşürdüğü canavarlar.yaml'da, kademe listeleri havuzlar.yaml'da.
+  # Alp (savasci)
+  - { kod: alp_kemeri, ad: Alp Kemeri, tur: kemer, siniflar: [savasci], seviye: 12, zirh: 5, guc: 4, day: 2, fiyat: 6000, unique: true, renk: "#d4a017" }
+  - { kod: alp_kupesi, ad: Alp Küpesi, tur: kupe, siniflar: [savasci], seviye: 12, zirh: 3, guc: 3, day: 3, fiyat: 6000, unique: true, renk: "#d4a017" }
+  - { kod: alp_yuzugu, ad: Alp Yüzüğü, tur: yuzuk, siniflar: [savasci], seviye: 18, saldiri: 8, guc: 5, fiyat: 12000, unique: true, renk: "#d4a017" }
+  - { kod: alp_gerdanligi, ad: Alp Gerdanlığı, tur: kolye, siniflar: [savasci], seviye: 18, guc: 5, day: 4, fiyat: 12000, unique: true, renk: "#d4a017" }
+  - { kod: alp_kilici, ad: Alp Kılıcı, tur: silah, siniflar: [savasci], seviye: 25, saldiri: 78, guc: 10, fiyat: 25000, unique: true, renk: "#d4a017" }
+  - { kod: alp_zirhi, ad: Alp Zırhı, tur: zirh, siniflar: [savasci], seviye: 25, zirh: 45, day: 8, fiyat: 25000, unique: true, renk: "#d4a017" }
+  # Akıncı (cevik)
+  - { kod: akinci_kemeri, ad: Akıncı Kemeri, tur: kemer, siniflar: [cevik], seviye: 12, zirh: 5, cev: 4, day: 2, fiyat: 6000, unique: true, renk: "#d4a017" }
+  - { kod: akinci_kupesi, ad: Akıncı Küpesi, tur: kupe, siniflar: [cevik], seviye: 12, zirh: 3, cev: 3, day: 3, fiyat: 6000, unique: true, renk: "#d4a017" }
+  - { kod: akinci_yuzugu, ad: Akıncı Yüzüğü, tur: yuzuk, siniflar: [cevik], seviye: 18, saldiri: 8, cev: 5, fiyat: 12000, unique: true, renk: "#d4a017" }
+  - { kod: akinci_gerdanligi, ad: Akıncı Gerdanlığı, tur: kolye, siniflar: [cevik], seviye: 18, cev: 5, day: 4, guc: 2, fiyat: 12000, unique: true, renk: "#d4a017" }
+  - { kod: akinci_hanceri, ad: Akıncı Hançeri, tur: silah, siniflar: [cevik], seviye: 25, saldiri: 72, cev: 10, fiyat: 25000, unique: true, renk: "#d4a017" }
+  - { kod: akinci_yelegi, ad: Akıncı Yeleği, tur: zirh, siniflar: [cevik], seviye: 25, zirh: 34, cev: 6, fiyat: 25000, unique: true, renk: "#d4a017" }
+  # Kam (buyucu)
+  - { kod: kam_kemeri, ad: Kam Kuşağı, tur: kemer, siniflar: [buyucu], seviye: 12, zirh: 5, zeka: 4, day: 2, fiyat: 6000, unique: true, renk: "#d4a017" }
+  - { kod: kam_kupesi, ad: Kam Küpesi, tur: kupe, siniflar: [buyucu], seviye: 12, zirh: 3, zeka: 3, day: 3, fiyat: 6000, unique: true, renk: "#d4a017" }
+  - { kod: kam_yuzugu, ad: Kam Yüzüğü, tur: yuzuk, siniflar: [buyucu], seviye: 18, saldiri: 8, zeka: 5, fiyat: 12000, unique: true, renk: "#d4a017" }
+  - { kod: kam_gerdanligi, ad: Kam Gerdanlığı, tur: kolye, siniflar: [buyucu], seviye: 18, zeka: 5, day: 4, fiyat: 12000, unique: true, renk: "#d4a017" }
+  - { kod: kam_asasi, ad: Kam Asası, tur: silah, siniflar: [buyucu], seviye: 25, saldiri: 78, zeka: 10, fiyat: 25000, unique: true, renk: "#d4a017" }
+  - { kod: kam_cubbesi, ad: Kam Cübbesi, tur: zirh, siniflar: [buyucu], seviye: 25, zirh: 28, zeka: 8, fiyat: 25000, unique: true, renk: "#d4a017" }
+  # Otacı (saglikci)
+  - { kod: otaci_kemeri, ad: Otacı Kuşağı, tur: kemer, siniflar: [saglikci], seviye: 12, zirh: 5, zeka: 4, day: 2, fiyat: 6000, unique: true, renk: "#d4a017" }
+  - { kod: otaci_kupesi, ad: Otacı Küpesi, tur: kupe, siniflar: [saglikci], seviye: 12, zirh: 3, zeka: 3, day: 3, fiyat: 6000, unique: true, renk: "#d4a017" }
+  - { kod: otaci_yuzugu, ad: Otacı Yüzüğü, tur: yuzuk, siniflar: [saglikci], seviye: 18, saldiri: 8, zeka: 5, fiyat: 12000, unique: true, renk: "#d4a017" }
+  - { kod: otaci_gerdanligi, ad: Otacı Gerdanlığı, tur: kolye, siniflar: [saglikci], seviye: 18, zeka: 5, day: 4, fiyat: 12000, unique: true, renk: "#d4a017" }
+  - { kod: otaci_topuzu, ad: Otacı Topuzu, tur: silah, siniflar: [saglikci], seviye: 25, saldiri: 72, zeka: 8, day: 4, fiyat: 25000, unique: true, renk: "#d4a017" }
+  - { kod: otaci_cubbesi, ad: Otacı Cübbesi, tur: zirh, siniflar: [saglikci], seviye: 25, zirh: 30, zeka: 6, day: 4, fiyat: 25000, unique: true, renk: "#d4a017" }
