@@ -45,6 +45,10 @@ Godot 4.8'in C# sürümü .NET 10 ister.
      Kısayollar: `/g mesaj` genel, `/y mesaj` yakın, `/w isim mesaj` fısıltı, `/r mesaj` son fısıldayana cevap.
      Yakın sohbet, konuşanın başının üstünde balon olarak da görünür.
    - **İsim etiketleri:** sen yeşil, kendi ulusun beyaz, düşman ulus kırmızı.
+   - **Harita** (sağ üstteki küçük harita, kısayol **H**): çevrendeki canavar bölgeleri renkli daire (yeşil = seviyene uygun,
+     turuncu/kırmızı = zor, gri = kolay), geçitler mor, şehir altın, görünen canavarlar kırmızı nokta. Dokununca büyük harita
+     açılır: haritanın tamamı, diğer haritaların sekmeleri ve canavar listesi (birine dokununca yeri haritada yanıp söner).
+     Bosslar haritada yok; onlar duyuruyla çıkar.
    - **Menü** (sağ üstteki ikonlu butonlar: Çanta, Karakter, Menü): Menü tam ekran açılır; solda karakter kartı
      (portre, seviye, EXP), Karakter Değiştir ve Pazar, sağda ikon ızgarası (Çanta, Karakter, Demirci, Çıkış Yap...).
      "YAKINDA" yazanlar henüz yok. Esc (telefonda Geri tuşu) veya **M** da menüyü açar.

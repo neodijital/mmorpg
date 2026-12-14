@@ -457,6 +457,27 @@ message MapDef {
   string rock_color = 9;    // kaya rengi
   string fog_color = 10;    // sis rengi
   float density = 11;       // ağaç/kaya sıklığı (1 = normal)
+  repeated MapSpawn spawns = 12;  // sürekli doğan (boss olmayan) canavarların bölgeleri (mini harita)
+  repeated MapGate gates = 13;    // geçit taşları
+  Vec2 city = 14;                 // haritada şehir varsa merkezi (yoksa boş)
+  float city_radius = 15;         // şehrin güvenli alan yarıçapı
+}
+
+// Canavarların sürekli doğduğu bölge (bolgeler.yaml). Koordinatlar dünya koordinatıdır.
+message MapSpawn {
+  string monster_id = 1;
+  Vec2 center = 2;
+  float radius = 3;
+  int32 count = 4;      // aynı anda kaç tane
+  int32 min_level = 5;  // canavarın seviye aralığı
+  int32 max_level = 6;
+}
+
+// Haritadaki geçit taşı. Koordinat dünya koordinatıdır.
+message MapGate {
+  Vec2 pos = 1;
+  string target_name = 2;  // gidilen haritanın adı
+  int32 target_id = 3;
 }
 
 // ---- Eşya yükseltme (Demirci) ----
