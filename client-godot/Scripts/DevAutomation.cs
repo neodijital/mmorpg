@@ -1,6 +1,7 @@
 // Geliştirici aracı: oyunu kendi kendine oynatıp ekran görüntüsü alır (normal oyunda çalışmaz).
 // Kullanım (sunucular açıkken):
 //   godot --path client-godot -- --oto-test --cikti=/tmp/ekranlar [--sunucu=127.0.0.1] [--sinif=1..4]
+//   --gecit: yalnızca geçit testi (geçitten geç, öbür haritada yürü, Şehre Dön tuşu)
 // Akış: giriş → kayıt → karakter oluştur → karakter seç → oyuna gir → sohbet → joystick ile yürü → kamera döndür.
 
 using System;
@@ -79,6 +80,8 @@ public partial class DevAutomation : Node
         if (client.State != ClientState.InWorld) throw new Exception("dünyaya girilemedi");
         await Wait(2.0);
         await Shot("oyun");
+        foreach (var a in OS.GetCmdlineUserArgs())
+            if (a == "--gecit") { await Gate(ui, client); return; }
 
         client.SendChat(ChatChannel.ChatLocal, "Merhaba, burası yakın sohbet!");
         await Wait(1.2); // sunucudaki sohbet bekleme süresi (chat_cooldown) 700 ms
@@ -235,6 +238,46 @@ public partial class DevAutomation : Node
         await Shot("canta_sonra");
         ui.Hud.Inventory.Close();
         if (kills == 0) throw new Exception("hiç canavar öldürülemedi");
+    }
+
+    /// Geçit: taşa dokun, öbür haritaya geç, sonra joystick'le yürü (geçitten sonra takılma hatası için).
+    async Task Gate(GameUI ui, GameClient client)
+    {
+        var pc = PlayerCombat.Instance;
+        var g = Nearest(EntityKind.Npc, x => x.TypeId == GateView.TypeId);
+        if (g == null) throw new Exception("geçit görünmüyor");
+        GD.Print($"[OTO-TEST] geçit: {g.DisplayName} ({g.GlobalPosition.DistanceTo(LocalPlayer.Instance.GlobalPosition):0} m)");
+        float x0 = LocalPlayer.Instance.Position.X;
+        pc.Select(g);
+        for (int i = 0; i < 200 && Mathf.Abs(LocalPlayer.Instance.Position.X - x0) < 200; i++) await Wait(0.1);
+        if (Mathf.Abs(LocalPlayer.Instance.Position.X - x0) < 200) throw new Exception("geçitten geçilemedi");
+        GD.Print($"[OTO-TEST] geçildi: {LocalPlayer.Instance.Position}");
+        for (int i = 0; i < 10; i++) { await Wait(0.3); GD.Print($"[OTO-TEST] boşta {i}: {LocalPlayer.Instance.Position} auto={(LocalPlayer.Instance.AutoTarget != null)}"); }
+        await Shot("gecit_sonrasi");
+        var win = (Vector2)DisplayServer.WindowGetSize();
+        var start = new Vector2(win.X * 0.15f, win.Y * 0.78f);
+        var startPos = LocalPlayer.Instance.Position;
+        Touch(0, start, true);
+        for (int i = 1; i <= 5; i++)
+        {
+            Drag(0, start + new Vector2(0, -win.Y * 0.03f * i), new Vector2(0, -win.Y * 0.03f));
+            await Wait(0.05);
+        }
+        await Wait(2.0);
+        Touch(0, start + new Vector2(0, -win.Y * 0.15f), false);
+        await Wait(1.0);
+        float moved = LocalPlayer.Instance.Position.DistanceTo(startPos);
+        GD.Print($"[OTO-TEST] geçitten sonra joystick ile yürünen: {moved:0.0} m, konum {LocalPlayer.Instance.Position}");
+        await Shot("gecit_yuru");
+        if (moved < 3f) throw new Exception("geçitten sonra yürünemedi");
+
+        // Şehre dön tuşu (sağ üstteki ilk buton).
+        ui.Hud.PressReturnToCity();
+        for (int i = 0; i < 30 && LocalPlayer.Instance.Position.X > 1100; i++) await Wait(0.1);
+        GD.Print($"[OTO-TEST] şehre dön sonrası konum: {LocalPlayer.Instance.Position}");
+        await Wait(1.0);
+        await Shot("sehre_don");
+        if (LocalPlayer.Instance.Position.X > 1100) throw new Exception("şehre dönülmedi");
     }
 
     async Task WalkTo(Vector3 target, float stop)

@@ -2,6 +2,7 @@ package game
 
 import (
 	"fmt"
+	"strings"
 	"time"
 
 	"mmo/internal/gamedata"
@@ -15,7 +16,55 @@ import (
 const (
 	gateTypeID  = "gecit"
 	gateTrigger = 2.5 // geçit taşına bu kadar yaklaşan ışınlanır (metre)
+
+	// gateMinClient: geçitleri kullanabilen en eski istemci (Settings.ClientVersion). Daha eski
+	// istemciler (0.4.0 ve öncesi) yalnızca ilk haritayı tanır; başka haritaya geçince yürüyemez.
+	gateMinClient = 2
+
+	recallCooldown = 30 * time.Second // "Şehre dön" bekleme süresi
+	recallCombat   = 10 * time.Second // son vuruştan bu kadar sonra dönülebilir
 )
+
+// onCityMap, konum şehrin bulunduğu ilk haritada mı.
+func (w *World) onCityMap(x, z float32) bool {
+	if len(w.data.Maps) == 0 {
+		return true
+	}
+	return w.data.Maps[0].Contains(x, z)
+}
+
+// isRecallCommand, sohbete yazılan "şehre dön" komutu mu (/sehir, /şehir, /don, /dön).
+func isRecallCommand(text string) bool {
+	switch strings.ToLower(strings.TrimSpace(text)) {
+	case "/sehir", "/şehir", "/don", "/dön":
+		return true
+	}
+	return false
+}
+
+// recall, oyuncuyu şehir meydanına ışınlar ("Şehre dön" tuşu ya da /sehir).
+func (w *World) recall(p *Player, now time.Time) {
+	switch {
+	case p.Dead:
+		w.sendSystem(p, "Ölüyken şehre dönemezsin; dirilince şehirde başlarsın.")
+		return
+	case now.Sub(p.lastCombat) < recallCombat:
+		left := recallCombat - now.Sub(p.lastCombat)
+		w.sendSystem(p, fmt.Sprintf("Dövüşteyken şehre dönemezsin (%d sn).", int(left.Seconds())+1))
+		return
+	case !p.lastRecall.IsZero() && now.Sub(p.lastRecall) < recallCooldown:
+		left := recallCooldown - now.Sub(p.lastRecall)
+		w.sendSystem(p, fmt.Sprintf("Şehre dönüş %d sn sonra hazır.", int(left.Seconds())+1))
+		return
+	}
+	s := w.data.Genel.Sehir
+	p.lastRecall = now
+	p.target = 0
+	p.openChest = 0
+	w.teleport(p, s.X+float32(w.rng.Float64()*4-2), s.Z+float32(w.rng.Float64()*4-2))
+	p.stateDirty = true
+	w.sendSystem(p, "Şehre döndün.")
+}
 
 // gate, haritadaki bir geçit taşı (görünür bir NPC olarak da eklenir).
 type gate struct {
@@ -88,6 +137,13 @@ func (w *World) checkGate(p *Player) {
 			continue
 		}
 		to := g.cfg.To
+		if p.clientVer < gateMinClient {
+			if time.Since(p.lastGateWarn) > 5*time.Second {
+				p.lastGateWarn = time.Now()
+				w.sendSystem(p, "Geçitleri kullanmak için oyunu güncelle (oyunu kapatıp aç, Güncelle'ye bas).")
+			}
+			return
+		}
 		x, z := to.Entry()
 		p.target = 0
 		p.openChest = 0
