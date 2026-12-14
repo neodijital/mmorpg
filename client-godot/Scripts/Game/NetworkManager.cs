@@ -1,0 +1,42 @@
+// GameClient'ı (saf C# ağ kodu) her karede çalıştırır ve telefon uykudan dönünce bağlantıyı kontrol eder.
+// GameClient'ın olayları Poll() içinde, yani ana iş parçacığında tetiklenir.
+
+using Godot;
+using Mmo.Net;
+
+public partial class NetworkManager : Node
+{
+    public static NetworkManager Instance { get; private set; }
+
+    public GameClient Client { get; private set; }
+
+    public override void _EnterTree()
+    {
+        Instance = this;
+        ProcessPriority = -1000; // diğer düğümlerden önce çalışsın
+        Client = new GameClient
+        {
+            LoginHost = Settings.ServerHost,
+            LoginPort = Settings.LoginPort,
+            ClientVersion = Settings.ClientVersion,
+        };
+    }
+
+    public override void _Process(double delta) => Client?.Poll();
+
+    public override void _Notification(int what)
+    {
+        // Telefon arka plandan döndü: bağlantı kopmuşsa devam jetonuyla geri bağlan.
+        if (what == NotificationApplicationResumed || what == NotificationApplicationFocusIn)
+            Client?.CheckConnection();
+    }
+
+    public override void _ExitTree()
+    {
+        if (Instance == this)
+        {
+            Client?.Dispose();
+            Instance = null;
+        }
+    }
+}

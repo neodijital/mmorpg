@@ -1,0 +1,11 @@
+# Godot
+.godot/
+.import/
+/android/
+*.translation
+export_credentials.cfg
+# .NET
+bin/
+obj/
+.vs/
+*.user

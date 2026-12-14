@@ -1,5 +1,7 @@
 # Unity istemcisi — kurulum ve kullanım
 
+> **Not:** Proje Godot'a geçti (bkz. `client-godot/README.md`). Bu Unity klasörü artık kullanılmıyor; ileride silinecek.
+
 Bu klasör (`client-unity`) doğrudan bir Unity projesidir. Unity **6000.3.30f1 LTS** ile açılır.
 Arayüz, sahne ve ayarlar kodla kurulduğu için elle UI veya sahne hazırlamak gerekmez.
 

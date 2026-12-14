@@ -11,3 +11,5 @@
 *.bat text eol=crlf
 *.dll binary
 *.asset text eol=lf
+*.sln text eol=crlf
+*.uid text eol=lf

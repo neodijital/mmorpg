@@ -1,0 +1,105 @@
+// Oyun ekranındaki dokunmaları dağıtır:
+//   - Sol alt bölgede başlayan dokunma → joystick
+//   - Başka boş yerde başlayan dokunma → kamera (tek parmak döndür, iki parmak yakınlaş)
+//   - Butonlar, sohbet gibi arayüz parçalarının üstündeki dokunmalar → onlara bırakılır
+// Bilgisayarda fare de dokunma gibi çalışır (project.godot: emulate_touch_from_mouse). Tekerlek = yakınlaş.
+
+using System.Collections.Generic;
+using Godot;
+
+public partial class HudTouch : Control
+{
+    /// Joystick bölgesi (ekran oranı): sol %42, alt %50.
+    public float JoystickWidth = 0.42f, JoystickHeight = 0.5f;
+    /// Ekran genişliği boyunca sürükleyince kaç derece dönsün.
+    public float DegreesPerScreen = 300f, PitchDegreesPerScreen = 120f;
+    public float PinchZoomSpeed = 0.04f, WheelZoomStep = 1.5f;
+
+    public VirtualJoystick Joystick;
+    /// Bu kontrollerin üstüne dokunulursa joystick/kamera tepki vermez.
+    public readonly List<Control> Blockers = new List<Control>();
+
+    readonly Dictionary<int, Vector2> _camTouches = new Dictionary<int, Vector2>();
+    float _lastPinch;
+
+    public override void _Ready() => MouseFilter = MouseFilterEnum.Ignore;
+
+    bool Blocked(Vector2 globalPos)
+    {
+        foreach (var c in Blockers)
+            if (c.IsVisibleInTree() && c.GetGlobalRect().HasPoint(globalPos)) return true;
+        return false;
+    }
+
+    public override void _Input(InputEvent e)
+    {
+        if (!IsVisibleInTree() || (GameUI.Instance?.ModalOpen ?? false)) return;
+
+        if (e is InputEventScreenTouch t)
+        {
+            var local = MakeInputLocal(t) as InputEventScreenTouch;
+            var global = local.Position + GetGlobalRect().Position;
+            if (t.Pressed)
+            {
+                if (Blocked(global)) return;
+                GetViewport().GuiReleaseFocus(); // oyun alanına dokununca sohbet klavyesi kapansın
+                bool inStickZone = local.Position.X < Size.X * JoystickWidth && local.Position.Y > Size.Y * (1 - JoystickHeight);
+                if (inStickZone && !Joystick.Engaged) Joystick.Begin(t.Index, local.Position);
+                else
+                {
+                    _camTouches[t.Index] = local.Position;
+                    if (_camTouches.Count == 2) _lastPinch = PinchDistance();
+                }
+            }
+            else
+            {
+                if (t.Index == Joystick.TouchIndex) Joystick.Reset();
+                if (_camTouches.Remove(t.Index) && _camTouches.Count == 2) _lastPinch = PinchDistance();
+            }
+        }
+        else if (e is InputEventScreenDrag d)
+        {
+            var local = (InputEventScreenDrag)MakeInputLocal(d);
+            if (d.Index == Joystick.TouchIndex)
+            {
+                Joystick.Move(local.Position);
+                return;
+            }
+            if (!_camTouches.ContainsKey(d.Index)) return;
+            _camTouches[d.Index] = local.Position;
+            var cam = CameraRig.Instance;
+            if (cam == null) return;
+            if (_camTouches.Count == 1)
+            {
+                cam.Orbit(-local.Relative.X / Size.X * DegreesPerScreen, local.Relative.Y / Size.Y * PitchDegreesPerScreen);
+            }
+            else if (_camTouches.Count == 2)
+            {
+                float dist = PinchDistance();
+                cam.Zoom(-(dist - _lastPinch) * PinchZoomSpeed);
+                _lastPinch = dist;
+            }
+        }
+        else if (e is InputEventMouseButton mb && mb.Pressed &&
+                 (mb.ButtonIndex == MouseButton.WheelUp || mb.ButtonIndex == MouseButton.WheelDown))
+        {
+            var global = ((InputEventMouseButton)MakeInputLocal(mb)).Position + GetGlobalRect().Position;
+            if (Blocked(global)) return; // sohbetin üstündeyken sohbet kaysın
+            CameraRig.Instance?.Zoom(mb.ButtonIndex == MouseButton.WheelUp ? -WheelZoomStep : WheelZoomStep);
+        }
+    }
+
+    float PinchDistance()
+    {
+        var it = _camTouches.Values.GetEnumerator();
+        it.MoveNext();
+        var a = it.Current;
+        it.MoveNext();
+        return a.DistanceTo(it.Current);
+    }
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationVisibilityChanged && !IsVisibleInTree()) _camTouches.Clear();
+    }
+}

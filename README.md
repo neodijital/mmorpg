@@ -5,7 +5,8 @@ Bu depo iki parçadan oluşur:
 | Klasör | Ne var |
 |---|---|
 | `server/` | Go ile yazılmış **login sunucusu**, **oyun sunucusu** ve **bot (yük testi) aracı** |
-| `client-unity/` | Unity 6 projesi: ağ bağlantısı, giriş/karakter ekranları, joystick, sohbet, diğer oyuncuları gösterme |
+| `client-godot/` | Godot 4.8 (C#) mobil istemci: ağ bağlantısı, giriş/karakter ekranları, joystick, sohbet, diğer oyuncuları gösterme |
+| `client-unity/` | Eski Unity denemesi (kullanılmıyor) |
 
 Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik yoktur.
 
@@ -26,11 +27,9 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
 - **Bot aracı:** gerçek istemci gibi kayıt olur, girer, dolaşır, sohbet eder, bağlantısını koparıp
   geri gelir. Test: 300 bot aynı bölgede, 0 hata, tüm yeniden bağlanmalar başarılı.
 - **Veritabanı:** PostgreSQL şeması (hesaplar, karakterler) sunucu ilk açıldığında otomatik kurulur.
-- **Unity:** `GameClient` (ağ + akış), `NetworkManager`, `WorldView` (diğer oyuncular),
-  `LocalPlayer` (kendi karakterin), `CameraFollow` (döndürülebilir kamera).
-- **Unity arayüzü (2. aşama):** giriş, kayıt, karakter seçme/oluşturma ekranları, ekran joystick'i,
-  sohbet (yakın/genel/fısıltı), isim etiketleri ve konuşma balonları. Sahneyi ve Android ayarlarını
-  kuran **MMO → Kurulum** penceresi. Karakter modeli/animasyonu kod değiştirmeden eklenebilir.
+- **Godot istemcisi (2. aşama):** giriş, kayıt, karakter seçme/oluşturma ekranları, ekran joystick'i,
+  kamera döndürme/yakınlaştırma, sohbet (yakın/genel/fısıltı), isim etiketleri ve konuşma balonları,
+  otomatik yeniden bağlanma. Karakter modeli/animasyonu dosyayı klasöre koyarak eklenir.
 
 Kod Windows ve Linux'ta değişiklik gerekmeden çalışır.
 
@@ -154,15 +153,17 @@ PostgreSQL servisinin adı farklıysa: `.\scripts\install-services.ps1 -Postgres
 
 ---
 
-## 3. Unity tarafı
+## 3. İstemci (Godot)
 
-`client-unity/` klasörü doğrudan bir Unity 6000.3 LTS projesidir. Kısaca:
+İstemci **Godot 4.8 (.NET / C#)** ile yazılıyor; hesap veya lisans gerekmez. `client-godot/` klasörü doğrudan Godot projesidir. Kısaca:
 
-1. `client-unity\ProjeyiAc.bat`'a çift tıkla (Hub gerekmez).
-2. Açılan **MMO Kurulum** penceresinde **1) Sahneyi Kur** ve **2) Android Ayarlarını Yap**.
-3. Play'e bas: kayıt ol → karakter oluştur → oyuna gir. Joystick/WASD ile yürü, sohbet sol üstte.
+1. .NET 10 SDK'yı kur, Godot'nun **.NET** sürümünü zip'ten `C:\Godot`'ya çıkar.
+2. Godot → İçe Aktar → `C:\oyun\client-godot\project.godot` → F5.
+3. Kayıt ol → karakter oluştur → oyuna gir. Joystick/WASD ile yürü, sohbet sol üstte.
 
-Ayrıntılı adımlar, telefonda deneme ve karakter modeli ekleme: **[client-unity/README.md](client-unity/README.md)**.
+Ayrıntılı adımlar, Android'e çıktı alma ve karakter modeli ekleme: **[client-godot/README.md](client-godot/README.md)**.
+
+(`client-unity/` eski Unity denemesidir; artık kullanılmıyor.)
 
 ---
 

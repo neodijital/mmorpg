@@ -1,0 +1,145 @@
+// Kendi karakterimiz. Hareketi istemcide anında uygular (gecikmesiz his), konumu
+// saniyede 10 kez sunucuya bildirir. Sunucu reddederse (PositionCorrection) geri çekilir.
+//
+// Telefonda: ekran joystick'i (VirtualJoystick) MoveInput'u doldurur. Bilgisayarda: WASD / ok tuşları.
+
+using Godot;
+using Mmo.Net;
+using Mmo.Net.Proto;
+
+public partial class LocalPlayer : Node3D
+{
+    public static LocalPlayer Instance { get; private set; }
+
+    /// Ekran joystick'i buraya yazar (-1..1). Y = ileri.
+    public Vector2 MoveInput;
+
+    public float SendInterval = 0.1f;
+
+    public CharacterView View { get; private set; }
+    public NameTag Tag { get; private set; }
+    public bool Active { get; private set; }
+
+    float _speed = 5f;
+    float _sendTimer;
+    bool _wasMoving;
+    Vector2 _min, _max;
+
+    GameClient Client => NetworkManager.Instance.Client;
+
+    public override void _EnterTree()
+    {
+        Instance = this;
+        if (View == null)
+        {
+            View = new CharacterView { Name = "View" };
+            AddChild(View);
+            Tag = new NameTag { Name = "Tag" };
+            AddChild(Tag);
+        }
+        Client.OnCorrection += HandleCorrection;
+        Client.OnStateChanged += HandleState;
+    }
+
+    public override void _Ready()
+    {
+        Visible = false;
+        if (Client.State == ClientState.InWorld) Spawn();
+    }
+
+    public override void _ExitTree()
+    {
+        if (Instance == this) Instance = null;
+        if (NetworkManager.Instance == null) return;
+        Client.OnCorrection -= HandleCorrection;
+        Client.OnStateChanged -= HandleState;
+    }
+
+    void HandleState(ClientState s)
+    {
+        if (s == ClientState.InWorld && !Active) Spawn();
+        if (s == ClientState.Disconnected)
+        {
+            Active = false;
+            Visible = false;
+        }
+    }
+
+    void Spawn()
+    {
+        var w = Client.World;
+        // Sunucunun izin verdiği hızın biraz altında kal ki düzeltme yemeyelim.
+        _speed = w.MoveSpeed * 0.95f;
+        _min = new Vector2(w.MapMin.X, w.MapMin.Z);
+        _max = new Vector2(w.MapMax.X, w.MapMax.Z);
+        Position = RemoteEntity.Ground(w.Position.X, w.Position.Z);
+        Rotation = new Vector3(0, Mathf.DegToRad(w.Yaw), 0);
+        View.Setup(w.Character.Class);
+        Tag.SetHeight(View.NameTagHeight);
+        Tag.Set(w.Character.Name, new Color(0.55f, 1f, 0.55f));
+        MoveInput = Vector2.Zero;
+        _wasMoving = false;
+        Active = true;
+        Visible = true;
+        CameraRig.Instance?.SnapBehind(Rotation.Y);
+    }
+
+    void HandleCorrection(PositionCorrection c)
+    {
+        Position = RemoteEntity.Ground(c.Position.X, c.Position.Z);
+        Rotation = new Vector3(0, Mathf.DegToRad(c.Yaw), 0);
+    }
+
+    public override void _Process(double delta)
+    {
+        if (!Active || Client.State != ClientState.InWorld) return;
+        float dt = (float)delta;
+
+        Vector2 input = MoveInput;
+        if (input.LengthSquared() < 0.01f && !GameUI.IsTyping) input = KeyboardInput();
+        input = input.LimitLength(1f);
+        bool moving = input.LengthSquared() > 0.01f;
+
+        if (moving)
+        {
+            // Kameraya göre yön: joystick yukarı = kameranın baktığı yön.
+            var cam = GetViewport().GetCamera3D();
+            Vector3 fwd = Vector3.Forward, right = Vector3.Right;
+            if (cam != null)
+            {
+                var b = cam.GlobalTransform.Basis;
+                fwd = new Vector3(-b.Z.X, 0, -b.Z.Z).Normalized();
+                right = new Vector3(b.X.X, 0, b.X.Z).Normalized();
+            }
+            Vector3 dir = fwd * input.Y + right * input.X;
+            var p = Position + dir * (_speed * dt); // joystick az itilirse yavaş yürür
+            p.X = Mathf.Clamp(p.X, _min.X, _max.X);
+            p.Z = Mathf.Clamp(p.Z, _min.Y, _max.Y);
+            Position = RemoteEntity.Ground(p.X, p.Z);
+            if (dir.LengthSquared() > 0.0001f)
+            {
+                float yaw = Mathf.Atan2(dir.X, dir.Z); // +Z ileri kuralı
+                Rotation = new Vector3(0, Mathf.LerpAngle(Rotation.Y, yaw, 1f - Mathf.Exp(-20f * dt)), 0);
+            }
+        }
+
+        _sendTimer += dt;
+        // Hareket ederken 10 Hz, durunca bir kez "durdum" gönder.
+        if ((moving && _sendTimer >= SendInterval) || moving != _wasMoving)
+        {
+            _sendTimer = 0;
+            float yawDeg = Mathf.PosMod(Mathf.RadToDeg(Rotation.Y), 360f);
+            Client.SendMove(Position.X, Position.Z, yawDeg, moving);
+        }
+        _wasMoving = moving;
+    }
+
+    static Vector2 KeyboardInput()
+    {
+        float x = (Key(Godot.Key.D) || Key(Godot.Key.Right) ? 1 : 0) - (Key(Godot.Key.A) || Key(Godot.Key.Left) ? 1 : 0);
+        float y = (Key(Godot.Key.W) || Key(Godot.Key.Up) ? 1 : 0) - (Key(Godot.Key.S) || Key(Godot.Key.Down) ? 1 : 0);
+        return new Vector2(x, y);
+    }
+
+    static bool Key(Key k) => Input.IsPhysicalKeyPressed(k);
+}

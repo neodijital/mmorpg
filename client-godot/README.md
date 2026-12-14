@@ -1,0 +1,158 @@
+# Godot istemcisi — kurulum ve kullanım
+
+Bu klasör (`client-godot`) **Godot 4.8 (.NET / C#)** projesidir. Godot ücretsiz ve açık kaynaktır:
+**hesap, lisans veya giriş istemez.** Arayüz, dünya ve ayarlar kodla kurulduğu için editörde sahne hazırlamak gerekmez.
+
+> Eski `client-unity` klasörü şimdilik duruyor ama artık kullanılmıyor.
+
+---
+
+## 1. Kurulum (bir kez, ofis bilgisayarında)
+
+### 1.1 .NET 10 SDK
+Godot 4.8'in C# sürümü .NET 10 ister.
+1. https://dotnet.microsoft.com/download/dotnet/10.0 → **SDK** sütunu → **Windows x64 Installer** → indir, kur.
+2. Yeni bir PowerShell aç: `dotnet --version` → `10.0...` yazmalı.
+
+### 1.2 Godot'yu zip'ten kurma
+1. https://godotengine.org/download/windows/ → **Godot Engine - .NET** (adında `mono` geçen) → `Godot_v4.8-stable_mono_win64.zip` indir.
+   *(Düz "Godot Engine" sürümünü değil, **.NET** sürümünü indir; yoksa C# kodu çalışmaz.)*
+2. Zip'i `C:\Godot` klasörüne çıkar. İçinde `Godot_v4.8-stable_mono_win64.exe` ve `GodotSharp` klasörü olmalı (ikisi aynı yerde kalsın).
+3. `.exe`'ye sağ tık → **Gönder → Masaüstü (kısayol oluştur)**. Kurulum bu kadar.
+
+### 1.3 Projeyi açma
+1. Depoyu güncelle:
+   ```powershell
+   cd C:\oyun
+   git pull
+   ```
+2. Godot'yu aç → Proje Yöneticisi → **İçe Aktar (Import)** → `C:\oyun\client-godot\project.godot` dosyasını seç → **İçe Aktar ve Düzenle**.
+3. İlk açılış bir iki dakika sürer (C# kodu derlenir, gerekli kütüphane — Google.Protobuf — internetten otomatik iner).
+4. Sağ üstteki **▶ (F5)** ile oyunu başlat.
+
+---
+
+## 2. Bilgisayarda deneme
+
+1. Giriş ekranı gelir. Sağ alttaki **Sunucu: ...** butonu sunucu adresini gösterir (varsayılan VPS: `185.210.93.176`).
+   Sunucu aynı bilgisayardaysa `127.0.0.1` yaz. Adres cihazda saklanır.
+2. **Hesabın yok mu? Kayıt ol** → hesap açılır ve otomatik giriş yapılır.
+3. İlk girişte karakter oluşturma: sınıf, ulus, ad → **Oluştur**. Karakter kartına dokun → **Oyuna Gir**.
+4. Oyunda:
+   - **Yürü:** sol alttaki joystick (fareyle sürükle) veya **WASD / ok tuşları**.
+   - **Kamerayı döndür:** boş yerde sürükle. **Yakınlaş:** fare tekerleği (telefonda iki parmak).
+   - **Sohbet:** sol üstte. Kanal butonuyla **Yakın → Genel → Fısıltı**. Bir mesajdaki isme dokununca ona fısıltı yazarsın.
+     Kısayollar: `/g mesaj` genel, `/y mesaj` yakın, `/w isim mesaj` fısıltı, `/r mesaj` son fısıldayana cevap.
+     Yakın sohbet, konuşanın başının üstünde balon olarak da görünür.
+   - **İsim etiketleri:** sen yeşil, kendi ulusun beyaz, düşman ulus kırmızı.
+   - **Menü** (sağ üst): Karakter Seç / Çıkış Yap. Esc (telefonda Geri tuşu) da menüyü açar.
+5. VPS'te `bot.exe` çalışırken çevrende isim etiketli karakterler dolaşır ve "merhaba!" der.
+
+Bağlantı koparsa ekranda "yeniden bağlanılıyor" çıkar; 30 saniye içinde kendiliğinden kaldığın yerden devam eder.
+
+---
+
+## 3. Telefonda deneme (Android)
+
+> Godot'da C# ile Android çıktısı Godot'nun kendi deyişiyle "deneysel" ama bu proje gibi işler için kullanılabiliyor.
+> Bir sorun çıkarsa hata mesajını bana gönder.
+
+### 3.1 Dışa aktarma şablonları
+Godot → **Editör → Dışa Aktarma Şablonlarını Yönet → İndir ve Yükle**. (Bir kez; birkaç yüz MB.)
+
+### 3.2 Java (JDK 17) ve Android SDK
+Godot 4.8 editörü Android ve Java SDK'larını kendisi indirip ayarlayabiliyor: **Proje → Dışa Aktar → Android** ön ayarını seçince
+eksikleri gösterir; indirme teklif ederse onu kullan. Teklif etmezse elle:
+
+1. **JDK 17:** https://adoptium.net → Temurin **17 LTS**, Windows x64 **.msi** → kurarken "Set JAVA_HOME" seçeneğini işaretle.
+2. **Android SDK:** https://developer.android.com/studio → Android Studio'yu kur, aç → **More Actions → SDK Manager**:
+   - *SDK Platforms:* Android 15 (API 35)
+   - *SDK Tools:* Android SDK Build-Tools 35, Android SDK Platform-Tools, Android SDK Command-line Tools (latest)
+   - Godot'nun uyarısı başka bir sürüm isterse onu da işaretle.
+3. Godot → **Editör → Editör Ayarları → Dışa Aktar → Android**:
+   - **Java SDK Path:** `C:\Program Files\Eclipse Adoptium\jdk-17...`
+   - **Android SDK Path:** `C:\Users\<kullanıcı-adın>\AppData\Local\Android\Sdk`
+
+### 3.3 Telefona yükleme
+1. Telefonda: Ayarlar → Telefon hakkında → **Yapım numarasına 7 kez dokun** → Geliştirici seçenekleri → **USB hata ayıklama** aç. USB ile bağla, telefondaki izni onayla.
+2. Godot'nun sağ üstünde Android simgesi belirir → tıkla: derler, telefona yükler ve başlatır.
+3. APK dosyası istersen: **Proje → Dışa Aktar → Android → Projeyi Dışa Aktar** → `build/diyarlar.apk`.
+
+Hazır Android ön ayarı (`export_presets.cfg`): paket adı `com.neodijital.mmorpg`, ARM64, internet izni açık, yatay ekran.
+VPS'te 7000 ve 7100 portları açık olmalı (ana README 2.7).
+
+---
+
+## 4. Karakter modelleri ve animasyonları
+
+Şu an herkes sınıf renginde bir kapsül (önündeki beyaz çıkıntı baktığı yönü gösterir). Model eklemek **kod gerektirmez**:
+dosyaları doğru isimle doğru klasöre koymak yeterli. Godot `.glb`, `.gltf` ve `.fbx` dosyalarını doğrudan açar.
+
+| Dosya (Godot'da `res://` = `client-godot` klasörü) | Ne için |
+|---|---|
+| `Karakterler/savasci.glb` | Savaşçı |
+| `Karakterler/hirsiz.glb` | Hırsız |
+| `Karakterler/buyucu.glb` | Büyücü |
+| `Karakterler/rahip.glb` | Rahip |
+| `Karakterler/varsayilan.glb` | Sınıfa özel model yoksa bu |
+| `Karakterler/Animasyonlar/idle.fbx`, `walk.fbx`, `run.fbx` | (İsteğe bağlı) Modelde animasyon yoksa ayrı animasyonlar |
+
+`.glb` yerine `.gltf`, `.fbx` veya `.tscn` de olur. Kurallar:
+- Model ayak tabanı yerde, yüzü **+Z** yönüne bakacak (glTF ve Mixamo modelleri zaten böyle).
+- Animasyon adında `idle`, `walk`, `run` geçmesi yeterli (büyük/küçük harf fark etmez). Kod, karakterin hızına göre
+  durma / yürüme / koşma animasyonunu seçer ve döngüye alır.
+
+**Mixamo ile** (ücretsiz, Adobe hesabı ister — https://www.mixamo.com):
+1. Bir karakter seç → **Download** → Format: **FBX Binary**, Pose: T-pose → `savasci.fbx` olarak kaydet.
+2. Aynı karakter seçiliyken animasyonlar: "Idle", "Walking", "Running" → **In Place** kutusunu işaretle →
+   Download → **Without Skin** → `idle.fbx`, `walk.fbx`, `run.fbx` adlarıyla `Karakterler/Animasyonlar/` klasörüne koy.
+   (Ayrı animasyonlar aynı iskeleti kullanan tüm modellere uyar.)
+
+**Unity Asset Store paketleri Godot'da doğrudan kullanılamaz** (Unity'ye özel `.unitypackage` / prefab / shader).
+İçindeki FBX'ler bazen işe yarar ama malzemeleri yeniden ayarlamak gerekir. Bunun yerine Godot'ya doğrudan uyan,
+**ücretsiz ve ticari kullanıma açık (CC0)** low-poly kaynaklar:
+
+| Kaynak | Ne var |
+|---|---|
+| [KayKit Adventurers](https://kaylousberg.itch.io/kaykit-adventurers) | Şövalye, Barbar, Büyücü, Hırsız, Okçu — animasyonlu, glTF + FBX, CC0. **Dört sınıfımıza birebir uyuyor.** Godot Asset Library'de de var. |
+| [KayKit Dungeon / diğer KayKit paketleri](https://kaylousberg.itch.io/kaykit) | Zindan, silah, eşya, iskelet düşmanlar (3. aşama canavarları için) |
+| [Quaternius](https://quaternius.com) | Animasyonlu karakterler, canavarlar, doğa (ağaç, kaya), köy — glTF, CC0 |
+| [Kenney](https://kenney.nl/assets) | Binlerce CC0 model ve arayüz görseli |
+| [Poly Pizza](https://poly.pizza) | Low-poly model arama motoru (lisansı her modelde yazar: CC0 veya CC-BY) |
+| [Mixamo](https://www.mixamo.com) | Animasyonlar (ücretsiz) |
+
+Lisans kontrolü: CC0 = istediğin gibi kullan. CC-BY = oyunun "Emeği geçenler" kısmına yazarın adını yaz.
+
+**Harita:** Hazır bir harita sahnesi (`.tscn` veya `.glb`'den yapılmış sahne) `Harita/harita.tscn` adıyla kaydedilirse,
+şu anki damalı zemin ve yer tutucu ağaçların yerine o yüklenir. Sunucu haritası 0–1024 m (X ve Z), doğma noktası yaklaşık (500, 500).
+
+---
+
+## 5. Dosyalar
+
+| Klasör | İçerik |
+|---|---|
+| `Scripts/Net` | Ağ bağlantısı, giriş akışı, otomatik yeniden bağlanma (motordan bağımsız C#, Unity'den aynen taşındı) |
+| `Scripts/Game` | Dünya, kendi karakterin, diğer oyuncular, kamera, karakter görünümü, isim etiketleri |
+| `Scripts/UI` | Tüm ekranlar: giriş, kayıt, karakter seç/oluştur, oyun içi (joystick, sohbet, menü) |
+| `Scripts/Main.cs` | Başlangıç: her şeyi kurar |
+| `Scripts/Settings.cs` | Varsayılan sunucu adresi, port, istemci sürümü |
+
+Görünen isimler (oyun adı, sınıf/ulus adları, hata mesajları): `Scripts/UI/GameTexts.cs`.
+Renkler ve yazı boyutları: `Scripts/UI/UiKit.cs` başındaki `UiTheme`.
+
+### Otomatik test (geliştirici için)
+Sunucular açıkken oyunu kendi kendine oynatıp ekran görüntüsü alır (kayıt → karakter → oyuna giriş → sohbet → joystick → kamera):
+```powershell
+C:\Godot\Godot_v4.8-stable_mono_win64_console.exe --path C:\oyun\client-godot -- --oto-test --cikti=C:\oyun\ekranlar --sunucu=127.0.0.1
+```
+Sonunda `[OTO-TEST] BAŞARILI` yazmalı.
+
+---
+
+## 6. Sorun giderme
+
+- **Açılışta "Unable to load .NET runtime" / C# derlenmiyor:** .NET 10 SDK kurulu mu (`dotnet --version`)? Godot'nun **.NET** sürümünü mü indirdin?
+- **"Sunucuya bağlanılamadı":** adres doğru mu (giriş ekranı sağ alt), VPS'te `Get-Service mmo-*` çalışıyor mu, 7000/7100 portları açık mı.
+- **Android simgesi çıkmıyor:** 3.2'deki SDK yolları ve 3.1'deki şablonlar tamam mı; telefon USB hata ayıklamada mı (`adb devices`).
+- Başka bir hata: Godot'nun alttaki **Çıktı / Hata Ayıklayıcı** panelindeki kırmızı satırı bana gönder.

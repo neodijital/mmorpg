@@ -1,0 +1,37 @@
+; Godot 4.8 proje dosyası. Editörden ayar değiştirince Godot bu dosyayı kendisi günceller.
+
+config_version=5
+
+[application]
+
+config/name="Diyarlar"
+config/description="Mobil MMORPG istemcisi (prototip)"
+run/main_scene="res://Main.tscn"
+config/features=PackedStringArray("4.8", "C#", "GL Compatibility")
+config/icon="res://icon.svg"
+run/low_processor_mode=false
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+
+[dotnet]
+
+project/assembly_name="Mmorpg"
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+anti_aliasing/quality/msaa_3d=1
