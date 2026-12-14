@@ -23,8 +23,15 @@ Dosyalar:
 | `seviyeler.yaml` | Her seviye için gereken XP |
 | `yetenekler.yaml` | Skill'ler |
 | `canavarlar.yaml` | Canavar türleri ve ne düşürdükleri |
-| `bolgeler.yaml` | Canavarların haritada nerede, kaç tane doğduğu |
+| `haritalar.yaml` | Haritalar (bölgeler): seviye bandı, giriş noktası, geçit taşları, geçici renkler |
+| `bolgeler.yaml` | Canavarların hangi haritada, nerede, kaç tane doğduğu |
 | `bosslar.yaml` | Bossların günde kaç kez, nerede çıktığı |
 | `esyalar.yaml` | İksirler, silahlar, zırhlar, nadir ve unique eşyalar, parşömenler ve fiyatları |
 | `havuzlar.yaml` | Bossların "listeden bir" unique eşya havuzları (kademe 1-2-3) |
 | `yukseltme.yaml` | Eşya basma (+1…+10): başarı oranları, yanma, kademeler ve hangi basamakta hangi parşömenin gerektiği |
+
+İçerik planı (kurgu belgesi 13. bölüm): kademe eşyaları, takılar, Bölge 1-4 canavarları ve nadir
+eşyaları `scripts/icerik_uret.py` ile üretildi. Üretilen satırlar dosyaların sonunda
+`# >>> icerik_uret` ile `# <<< icerik_uret` arasında durur ve elle değiştirilebilir. Betiği yeniden
+çalıştırmak bu blokları baştan yazar (elle yapılan değişiklikler gider), o yüzden yalnızca yeni
+aşamaları üretirken kullan.

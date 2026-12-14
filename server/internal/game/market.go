@@ -32,7 +32,7 @@ func (w *World) LoadMarket(listings []store.Listing, maxID int64) {
 
 func (w *World) snapshot(p *Player) *store.Character {
 	p.char.X, p.char.Z, p.char.Yaw = p.X, p.Z, p.Yaw
-	p.char.MapID = w.cfg.MapID
+	p.char.MapID = w.mapID(p.X, p.Z)
 	p.char.Level = p.Level
 	p.char.Exp, p.char.Gold, p.char.HP, p.char.MP = p.exp, p.gold, p.HP, p.MP
 	if p.Dead {

@@ -420,7 +420,7 @@ message MonsterDef {
   string color = 3;
   float scale = 4;
   bool boss = 5;
-  string shape = 6;       // istemcide geçici görünüm: domuz, kurt, orumcek, insansi, dev
+  string shape = 6;       // istemcide geçici görünüm: domuz, kurt, orumcek, insansi, dev, kus, yilan, bocek, bitki, elemental, iskelet, ejder
 }
 
 message ClassDef {
@@ -441,6 +441,22 @@ message GameData {
   int32 market_tax_percent = 7;
   int32 market_max_listings = 8;
   UpgradeConfig upgrade = 9;
+  repeated MapDef maps = 10;        // haritalar (bölgeler); dünyada X ekseninde yan yana dizilir
+}
+
+// Bir harita (bölge). Koordinatlar dünya koordinatıdır.
+message MapDef {
+  int32 id = 1;
+  string name = 2;
+  Vec2 min = 3;
+  Vec2 max = 4;
+  int32 min_level = 5;
+  int32 max_level = 6;
+  string ground_color = 7;  // zemin rengi (#rrggbb)
+  string tree_color = 8;    // ağaç yaprak rengi
+  string rock_color = 9;    // kaya rengi
+  string fog_color = 10;    // sis rengi
+  float density = 11;       // ağaç/kaya sıklığı (1 = normal)
 }
 
 // ---- Eşya yükseltme (Demirci) ----

@@ -107,10 +107,10 @@ esyalar:
     ad: Taş Kalkan Zırhı
     tur: zirh
     siniflar: [savasci]
-    seviye: 14
-    zirh: 35
+    seviye: 26
+    zirh: 66
     day: 6
-    fiyat: 5000
+    fiyat: 16900
     nadir: true
     renk: "#7d7d70"
     aciklama: Taş Dev'den nadiren düşer.
@@ -231,3 +231,180 @@ esyalar:
   - { kod: otaci_gerdanligi, ad: Rahip Gerdanlığı, tur: kolye, siniflar: [saglikci], seviye: 18, zeka: 5, day: 4, fiyat: 12000, unique: true, renk: "#d4a017" }
   - { kod: otaci_topuzu, ad: Rahip Topuzu, tur: silah, siniflar: [saglikci], seviye: 25, saldiri: 72, zeka: 8, day: 4, fiyat: 25000, unique: true, renk: "#d4a017" }
   - { kod: otaci_cubbesi, ad: Rahip Cübbesi, tur: zirh, siniflar: [saglikci], seviye: 25, zirh: 30, zeka: 6, day: 4, fiyat: 25000, unique: true, renk: "#d4a017" }
+
+# >>> icerik_uret (otomatik üretildi, scripts/icerik_uret.py)
+  # İçerik planı Aşama 1: kademe 15-30 silah ve zırhlar, takılar, Bölge 1-4 nadir eşyaları.
+  # ---- Kademe 15: Sertleştirilmiş (canavarlar) ----
+  - { kod: sert_kilic, ad: Sertleştirilmiş Kılıç, tur: silah, siniflar: [savasci], seviye: 15, saldiri: 38, fiyat: 2700, renk: "#9aa0a8" }
+  - { kod: sert_plaka_zirh, ad: Sertleştirilmiş Plaka Zırh, tur: zirh, siniflar: [savasci], seviye: 15, zirh: 33, fiyat: 2250, renk: "#9aa0a8" }
+  - { kod: sert_migfer, ad: Sertleştirilmiş Miğfer, tur: kask, siniflar: [savasci], seviye: 15, zirh: 12, day: 2, fiyat: 1125, renk: "#9aa0a8" }
+  - { kod: sert_plaka_eldiven, ad: Sertleştirilmiş Plaka Eldiven, tur: eldiven, siniflar: [savasci], seviye: 15, zirh: 9, fiyat: 900, renk: "#9aa0a8" }
+  - { kod: sert_plaka_cizme, ad: Sertleştirilmiş Plaka Çizme, tur: cizme, siniflar: [savasci], seviye: 15, zirh: 9, fiyat: 900, renk: "#9aa0a8" }
+  - { kod: sert_hancer, ad: Sertleştirilmiş Hançer, tur: silah, siniflar: [cevik], seviye: 15, saldiri: 34, fiyat: 2700, renk: "#9aa0a8" }
+  - { kod: sert_deri_yelek, ad: Sertleştirilmiş Deri Yelek, tur: zirh, siniflar: [cevik], seviye: 15, zirh: 25, cev: 4, fiyat: 2250, renk: "#9aa0a8" }
+  - { kod: sert_baslik, ad: Sertleştirilmiş Başlık, tur: kask, siniflar: [cevik], seviye: 15, zirh: 9, fiyat: 1125, renk: "#9aa0a8" }
+  - { kod: sert_deri_eldiven, ad: Sertleştirilmiş Deri Eldiven, tur: eldiven, siniflar: [cevik], seviye: 15, zirh: 7, cev: 2, fiyat: 900, renk: "#9aa0a8" }
+  - { kod: sert_deri_cizme, ad: Sertleştirilmiş Deri Çizme, tur: cizme, siniflar: [cevik], seviye: 15, zirh: 7, fiyat: 900, renk: "#9aa0a8" }
+  - { kod: sert_asa, ad: Sertleştirilmiş Asa, tur: silah, siniflar: [buyucu], seviye: 15, saldiri: 38, fiyat: 2700, renk: "#9aa0a8" }
+  - { kod: sert_cubbe, ad: Sertleştirilmiş Cübbe, tur: zirh, siniflar: [buyucu], seviye: 15, zirh: 20, zeka: 5, fiyat: 2250, renk: "#9aa0a8" }
+  - { kod: sert_sapka, ad: Sertleştirilmiş Şapka, tur: kask, siniflar: [buyucu], seviye: 15, zirh: 7, zeka: 2, fiyat: 1125, renk: "#9aa0a8" }
+  - { kod: sert_kumas_eldiven, ad: Sertleştirilmiş Kumaş Eldiven, tur: eldiven, siniflar: [buyucu], seviye: 15, zirh: 5, fiyat: 900, renk: "#9aa0a8" }
+  - { kod: sert_sandalet, ad: Sertleştirilmiş Sandalet, tur: cizme, siniflar: [buyucu], seviye: 15, zirh: 5, fiyat: 900, renk: "#9aa0a8" }
+  - { kod: sert_topuz, ad: Sertleştirilmiş Topuz, tur: silah, siniflar: [saglikci], seviye: 15, saldiri: 34, fiyat: 2700, renk: "#9aa0a8" }
+  - { kod: sert_pullu_zirh, ad: Sertleştirilmiş Pullu Zırh, tur: zirh, siniflar: [saglikci], seviye: 15, zirh: 26, zeka: 3, fiyat: 2250, renk: "#9aa0a8" }
+  - { kod: sert_pullu_kask, ad: Sertleştirilmiş Pullu Kask, tur: kask, siniflar: [saglikci], seviye: 15, zirh: 10, zeka: 2, fiyat: 1125, renk: "#9aa0a8" }
+  - { kod: sert_pullu_eldiven, ad: Sertleştirilmiş Pullu Eldiven, tur: eldiven, siniflar: [saglikci], seviye: 15, zirh: 7, fiyat: 900, renk: "#9aa0a8" }
+  - { kod: sert_pullu_cizme, ad: Sertleştirilmiş Pullu Çizme, tur: cizme, siniflar: [saglikci], seviye: 15, zirh: 7, fiyat: 900, renk: "#9aa0a8" }
+
+  # ---- Kademe 20: Gümüş (dükkân ve canavarlar) ----
+  - { kod: gumus_kilic, ad: Gümüş Kılıç, tur: silah, siniflar: [savasci], seviye: 20, saldiri: 50, fiyat: 4800, dukkanda: true, renk: "#d0d4dc" }
+  - { kod: gumus_plaka_zirh, ad: Gümüş Plaka Zırh, tur: zirh, siniflar: [savasci], seviye: 20, zirh: 44, fiyat: 4000, dukkanda: true, renk: "#d0d4dc" }
+  - { kod: gumus_migfer, ad: Gümüş Miğfer, tur: kask, siniflar: [savasci], seviye: 20, zirh: 16, day: 2, fiyat: 2000, dukkanda: true, renk: "#d0d4dc" }
+  - { kod: gumus_plaka_eldiven, ad: Gümüş Plaka Eldiven, tur: eldiven, siniflar: [savasci], seviye: 20, zirh: 12, fiyat: 1600, dukkanda: true, renk: "#d0d4dc" }
+  - { kod: gumus_plaka_cizme, ad: Gümüş Plaka Çizme, tur: cizme, siniflar: [savasci], seviye: 20, zirh: 12, fiyat: 1600, dukkanda: true, renk: "#d0d4dc" }
+  - { kod: gumus_hancer, ad: Gümüş Hançer, tur: silah, siniflar: [cevik], seviye: 20, saldiri: 46, fiyat: 4800, dukkanda: true, renk: "#d0d4dc" }
+  - { kod: gumus_deri_yelek, ad: Gümüş Deri Yelek, tur: zirh, siniflar: [cevik], seviye: 20, zirh: 33, cev: 5, fiyat: 4000, dukkanda: true, renk: "#d0d4dc" }
+  - { kod: gumus_baslik, ad: Gümüş Başlık, tur: kask, siniflar: [cevik], seviye: 20, zirh: 12, fiyat: 2000, dukkanda: true, renk: "#d0d4dc" }
+  - { kod: gumus_deri_eldiven, ad: Gümüş Deri Eldiven, tur: eldiven, siniflar: [cevik], seviye: 20, zirh: 9, cev: 2, fiyat: 1600, dukkanda: true, renk: "#d0d4dc" }
+  - { kod: gumus_deri_cizme, ad: Gümüş Deri Çizme, tur: cizme, siniflar: [cevik], seviye: 20, zirh: 9, fiyat: 1600, dukkanda: true, renk: "#d0d4dc" }
+  - { kod: gumus_asa, ad: Gümüş Asa, tur: silah, siniflar: [buyucu], seviye: 20, saldiri: 50, fiyat: 4800, dukkanda: true, renk: "#d0d4dc" }
+  - { kod: gumus_cubbe, ad: Gümüş Cübbe, tur: zirh, siniflar: [buyucu], seviye: 20, zirh: 26, zeka: 7, fiyat: 4000, dukkanda: true, renk: "#d0d4dc" }
+  - { kod: gumus_sapka, ad: Gümüş Şapka, tur: kask, siniflar: [buyucu], seviye: 20, zirh: 10, zeka: 2, fiyat: 2000, dukkanda: true, renk: "#d0d4dc" }
+  - { kod: gumus_kumas_eldiven, ad: Gümüş Kumaş Eldiven, tur: eldiven, siniflar: [buyucu], seviye: 20, zirh: 7, fiyat: 1600, dukkanda: true, renk: "#d0d4dc" }
+  - { kod: gumus_sandalet, ad: Gümüş Sandalet, tur: cizme, siniflar: [buyucu], seviye: 20, zirh: 7, fiyat: 1600, dukkanda: true, renk: "#d0d4dc" }
+  - { kod: gumus_topuz, ad: Gümüş Topuz, tur: silah, siniflar: [saglikci], seviye: 20, saldiri: 46, fiyat: 4800, dukkanda: true, renk: "#d0d4dc" }
+  - { kod: gumus_pullu_zirh, ad: Gümüş Pullu Zırh, tur: zirh, siniflar: [saglikci], seviye: 20, zirh: 35, zeka: 4, fiyat: 4000, dukkanda: true, renk: "#d0d4dc" }
+  - { kod: gumus_pullu_kask, ad: Gümüş Pullu Kask, tur: kask, siniflar: [saglikci], seviye: 20, zirh: 13, zeka: 2, fiyat: 2000, dukkanda: true, renk: "#d0d4dc" }
+  - { kod: gumus_pullu_eldiven, ad: Gümüş Pullu Eldiven, tur: eldiven, siniflar: [saglikci], seviye: 20, zirh: 10, fiyat: 1600, dukkanda: true, renk: "#d0d4dc" }
+  - { kod: gumus_pullu_cizme, ad: Gümüş Pullu Çizme, tur: cizme, siniflar: [saglikci], seviye: 20, zirh: 10, fiyat: 1600, dukkanda: true, renk: "#d0d4dc" }
+
+  # ---- Kademe 25: Altın Kakmalı (canavarlar) ----
+  - { kod: altin_kilic, ad: Altın Kakmalı Kılıç, tur: silah, siniflar: [savasci], seviye: 25, saldiri: 62, fiyat: 7500, renk: "#d4b04a" }
+  - { kod: altin_plaka_zirh, ad: Altın Kakmalı Plaka Zırh, tur: zirh, siniflar: [savasci], seviye: 25, zirh: 55, fiyat: 6250, renk: "#d4b04a" }
+  - { kod: altin_migfer, ad: Altın Kakmalı Miğfer, tur: kask, siniflar: [savasci], seviye: 25, zirh: 20, day: 2, fiyat: 3125, renk: "#d4b04a" }
+  - { kod: altin_plaka_eldiven, ad: Altın Kakmalı Plaka Eldiven, tur: eldiven, siniflar: [savasci], seviye: 25, zirh: 15, fiyat: 2500, renk: "#d4b04a" }
+  - { kod: altin_plaka_cizme, ad: Altın Kakmalı Plaka Çizme, tur: cizme, siniflar: [savasci], seviye: 25, zirh: 15, fiyat: 2500, renk: "#d4b04a" }
+  - { kod: altin_hancer, ad: Altın Kakmalı Hançer, tur: silah, siniflar: [cevik], seviye: 25, saldiri: 58, fiyat: 7500, renk: "#d4b04a" }
+  - { kod: altin_deri_yelek, ad: Altın Kakmalı Deri Yelek, tur: zirh, siniflar: [cevik], seviye: 25, zirh: 41, cev: 6, fiyat: 6250, renk: "#d4b04a" }
+  - { kod: altin_baslik, ad: Altın Kakmalı Başlık, tur: kask, siniflar: [cevik], seviye: 25, zirh: 15, fiyat: 3125, renk: "#d4b04a" }
+  - { kod: altin_deri_eldiven, ad: Altın Kakmalı Deri Eldiven, tur: eldiven, siniflar: [cevik], seviye: 25, zirh: 11, cev: 2, fiyat: 2500, renk: "#d4b04a" }
+  - { kod: altin_deri_cizme, ad: Altın Kakmalı Deri Çizme, tur: cizme, siniflar: [cevik], seviye: 25, zirh: 11, fiyat: 2500, renk: "#d4b04a" }
+  - { kod: altin_asa, ad: Altın Kakmalı Asa, tur: silah, siniflar: [buyucu], seviye: 25, saldiri: 62, fiyat: 7500, renk: "#d4b04a" }
+  - { kod: altin_cubbe, ad: Altın Kakmalı Cübbe, tur: zirh, siniflar: [buyucu], seviye: 25, zirh: 33, zeka: 8, fiyat: 6250, renk: "#d4b04a" }
+  - { kod: altin_sapka, ad: Altın Kakmalı Şapka, tur: kask, siniflar: [buyucu], seviye: 25, zirh: 12, zeka: 2, fiyat: 3125, renk: "#d4b04a" }
+  - { kod: altin_kumas_eldiven, ad: Altın Kakmalı Kumaş Eldiven, tur: eldiven, siniflar: [buyucu], seviye: 25, zirh: 9, fiyat: 2500, renk: "#d4b04a" }
+  - { kod: altin_sandalet, ad: Altın Kakmalı Sandalet, tur: cizme, siniflar: [buyucu], seviye: 25, zirh: 9, fiyat: 2500, renk: "#d4b04a" }
+  - { kod: altin_topuz, ad: Altın Kakmalı Topuz, tur: silah, siniflar: [saglikci], seviye: 25, saldiri: 58, fiyat: 7500, renk: "#d4b04a" }
+  - { kod: altin_pullu_zirh, ad: Altın Kakmalı Pullu Zırh, tur: zirh, siniflar: [saglikci], seviye: 25, zirh: 44, zeka: 5, fiyat: 6250, renk: "#d4b04a" }
+  - { kod: altin_pullu_kask, ad: Altın Kakmalı Pullu Kask, tur: kask, siniflar: [saglikci], seviye: 25, zirh: 16, zeka: 2, fiyat: 3125, renk: "#d4b04a" }
+  - { kod: altin_pullu_eldiven, ad: Altın Kakmalı Pullu Eldiven, tur: eldiven, siniflar: [saglikci], seviye: 25, zirh: 12, fiyat: 2500, renk: "#d4b04a" }
+  - { kod: altin_pullu_cizme, ad: Altın Kakmalı Pullu Çizme, tur: cizme, siniflar: [saglikci], seviye: 25, zirh: 12, fiyat: 2500, renk: "#d4b04a" }
+
+  # ---- Kademe 30: Mithril (dükkân ve canavarlar) ----
+  - { kod: mithril_kilic, ad: Mithril Kılıç, tur: silah, siniflar: [savasci], seviye: 30, saldiri: 75, fiyat: 10800, dukkanda: true, renk: "#8fd0e0" }
+  - { kod: mithril_plaka_zirh, ad: Mithril Plaka Zırh, tur: zirh, siniflar: [savasci], seviye: 30, zirh: 66, fiyat: 9000, dukkanda: true, renk: "#8fd0e0" }
+  - { kod: mithril_migfer, ad: Mithril Miğfer, tur: kask, siniflar: [savasci], seviye: 30, zirh: 24, day: 3, fiyat: 4500, dukkanda: true, renk: "#8fd0e0" }
+  - { kod: mithril_plaka_eldiven, ad: Mithril Plaka Eldiven, tur: eldiven, siniflar: [savasci], seviye: 30, zirh: 18, fiyat: 3600, dukkanda: true, renk: "#8fd0e0" }
+  - { kod: mithril_plaka_cizme, ad: Mithril Plaka Çizme, tur: cizme, siniflar: [savasci], seviye: 30, zirh: 18, fiyat: 3600, dukkanda: true, renk: "#8fd0e0" }
+  - { kod: mithril_hancer, ad: Mithril Hançer, tur: silah, siniflar: [cevik], seviye: 30, saldiri: 69, fiyat: 10800, dukkanda: true, renk: "#8fd0e0" }
+  - { kod: mithril_deri_yelek, ad: Mithril Deri Yelek, tur: zirh, siniflar: [cevik], seviye: 30, zirh: 50, cev: 8, fiyat: 9000, dukkanda: true, renk: "#8fd0e0" }
+  - { kod: mithril_baslik, ad: Mithril Başlık, tur: kask, siniflar: [cevik], seviye: 30, zirh: 18, fiyat: 4500, dukkanda: true, renk: "#8fd0e0" }
+  - { kod: mithril_deri_eldiven, ad: Mithril Deri Eldiven, tur: eldiven, siniflar: [cevik], seviye: 30, zirh: 14, cev: 3, fiyat: 3600, dukkanda: true, renk: "#8fd0e0" }
+  - { kod: mithril_deri_cizme, ad: Mithril Deri Çizme, tur: cizme, siniflar: [cevik], seviye: 30, zirh: 14, fiyat: 3600, dukkanda: true, renk: "#8fd0e0" }
+  - { kod: mithril_asa, ad: Mithril Asa, tur: silah, siniflar: [buyucu], seviye: 30, saldiri: 75, fiyat: 10800, dukkanda: true, renk: "#8fd0e0" }
+  - { kod: mithril_cubbe, ad: Mithril Cübbe, tur: zirh, siniflar: [buyucu], seviye: 30, zirh: 40, zeka: 10, fiyat: 9000, dukkanda: true, renk: "#8fd0e0" }
+  - { kod: mithril_sapka, ad: Mithril Şapka, tur: kask, siniflar: [buyucu], seviye: 30, zirh: 14, zeka: 3, fiyat: 4500, dukkanda: true, renk: "#8fd0e0" }
+  - { kod: mithril_kumas_eldiven, ad: Mithril Kumaş Eldiven, tur: eldiven, siniflar: [buyucu], seviye: 30, zirh: 11, fiyat: 3600, dukkanda: true, renk: "#8fd0e0" }
+  - { kod: mithril_sandalet, ad: Mithril Sandalet, tur: cizme, siniflar: [buyucu], seviye: 30, zirh: 11, fiyat: 3600, dukkanda: true, renk: "#8fd0e0" }
+  - { kod: mithril_topuz, ad: Mithril Topuz, tur: silah, siniflar: [saglikci], seviye: 30, saldiri: 69, fiyat: 10800, dukkanda: true, renk: "#8fd0e0" }
+  - { kod: mithril_pullu_zirh, ad: Mithril Pullu Zırh, tur: zirh, siniflar: [saglikci], seviye: 30, zirh: 53, zeka: 6, fiyat: 9000, dukkanda: true, renk: "#8fd0e0" }
+  - { kod: mithril_pullu_kask, ad: Mithril Pullu Kask, tur: kask, siniflar: [saglikci], seviye: 30, zirh: 19, zeka: 3, fiyat: 4500, dukkanda: true, renk: "#8fd0e0" }
+  - { kod: mithril_pullu_eldiven, ad: Mithril Pullu Eldiven, tur: eldiven, siniflar: [saglikci], seviye: 30, zirh: 14, fiyat: 3600, dukkanda: true, renk: "#8fd0e0" }
+  - { kod: mithril_pullu_cizme, ad: Mithril Pullu Çizme, tur: cizme, siniflar: [saglikci], seviye: 30, zirh: 14, fiyat: 3600, dukkanda: true, renk: "#8fd0e0" }
+
+  # ---- Takılar 20: Altın (Yakut Güç, Zümrüt Çeviklik, Safir Zekâ, Kehribar Dayanıklılık) ----
+  - { kod: yakut_altin_yuzuk, ad: Yakutlu Altın Yüzük, tur: yuzuk, seviye: 20, saldiri: 4, guc: 3, fiyat: 2800, dukkanda: true, renk: "#c0303a" }
+  - { kod: zumrut_altin_yuzuk, ad: Zümrütlü Altın Yüzük, tur: yuzuk, seviye: 20, saldiri: 4, cev: 3, fiyat: 2800, dukkanda: true, renk: "#30a050" }
+  - { kod: safir_altin_yuzuk, ad: Safirli Altın Yüzük, tur: yuzuk, seviye: 20, saldiri: 4, zeka: 3, fiyat: 2800, dukkanda: true, renk: "#3050c0" }
+  - { kod: kehribar_altin_yuzuk, ad: Kehribarlı Altın Yüzük, tur: yuzuk, seviye: 20, saldiri: 4, day: 3, fiyat: 2800, dukkanda: true, renk: "#d08a20" }
+  - { kod: yakut_altin_kupe, ad: Yakutlu Altın Küpe, tur: kupe, seviye: 20, zirh: 2, guc: 3, fiyat: 2800, dukkanda: true, renk: "#c0303a" }
+  - { kod: zumrut_altin_kupe, ad: Zümrütlü Altın Küpe, tur: kupe, seviye: 20, zirh: 2, cev: 3, fiyat: 2800, dukkanda: true, renk: "#30a050" }
+  - { kod: safir_altin_kupe, ad: Safirli Altın Küpe, tur: kupe, seviye: 20, zirh: 2, zeka: 3, fiyat: 2800, dukkanda: true, renk: "#3050c0" }
+  - { kod: kehribar_altin_kupe, ad: Kehribarlı Altın Küpe, tur: kupe, seviye: 20, zirh: 2, day: 3, fiyat: 2800, dukkanda: true, renk: "#d08a20" }
+  - { kod: yakut_altin_kemer, ad: Yakutlu Altın Kemer, tur: kemer, seviye: 20, zirh: 3, guc: 2, fiyat: 2000, dukkanda: true, renk: "#c0303a" }
+  - { kod: zumrut_altin_kemer, ad: Zümrütlü Altın Kemer, tur: kemer, seviye: 20, zirh: 3, cev: 2, fiyat: 2000, dukkanda: true, renk: "#30a050" }
+  - { kod: safir_altin_kemer, ad: Safirli Altın Kemer, tur: kemer, seviye: 20, zirh: 3, zeka: 2, fiyat: 2000, dukkanda: true, renk: "#3050c0" }
+  - { kod: kehribar_altin_kemer, ad: Kehribarlı Altın Kemer, tur: kemer, seviye: 20, zirh: 3, day: 2, fiyat: 2000, dukkanda: true, renk: "#d08a20" }
+  - { kod: yakut_altin_kolye, ad: Yakutlu Altın Kolye, tur: kolye, seviye: 20, guc: 5, fiyat: 3600, dukkanda: true, renk: "#c0303a" }
+  - { kod: zumrut_altin_kolye, ad: Zümrütlü Altın Kolye, tur: kolye, seviye: 20, cev: 5, fiyat: 3600, dukkanda: true, renk: "#30a050" }
+  - { kod: safir_altin_kolye, ad: Safirli Altın Kolye, tur: kolye, seviye: 20, zeka: 5, fiyat: 3600, dukkanda: true, renk: "#3050c0" }
+  - { kod: kehribar_altin_kolye, ad: Kehribarlı Altın Kolye, tur: kolye, seviye: 20, day: 5, fiyat: 3600, dukkanda: true, renk: "#d08a20" }
+
+  # ---- Takılar 30: Platin (Yakut Güç, Zümrüt Çeviklik, Safir Zekâ, Kehribar Dayanıklılık) ----
+  - { kod: yakut_platin_yuzuk, ad: Yakutlu Platin Yüzük, tur: yuzuk, seviye: 30, saldiri: 6, guc: 4, fiyat: 6300, renk: "#c0303a" }
+  - { kod: zumrut_platin_yuzuk, ad: Zümrütlü Platin Yüzük, tur: yuzuk, seviye: 30, saldiri: 6, cev: 4, fiyat: 6300, renk: "#30a050" }
+  - { kod: safir_platin_yuzuk, ad: Safirli Platin Yüzük, tur: yuzuk, seviye: 30, saldiri: 6, zeka: 4, fiyat: 6300, renk: "#3050c0" }
+  - { kod: kehribar_platin_yuzuk, ad: Kehribarlı Platin Yüzük, tur: yuzuk, seviye: 30, saldiri: 6, day: 4, fiyat: 6300, renk: "#d08a20" }
+  - { kod: yakut_platin_kupe, ad: Yakutlu Platin Küpe, tur: kupe, seviye: 30, zirh: 3, guc: 4, fiyat: 6300, renk: "#c0303a" }
+  - { kod: zumrut_platin_kupe, ad: Zümrütlü Platin Küpe, tur: kupe, seviye: 30, zirh: 3, cev: 4, fiyat: 6300, renk: "#30a050" }
+  - { kod: safir_platin_kupe, ad: Safirli Platin Küpe, tur: kupe, seviye: 30, zirh: 3, zeka: 4, fiyat: 6300, renk: "#3050c0" }
+  - { kod: kehribar_platin_kupe, ad: Kehribarlı Platin Küpe, tur: kupe, seviye: 30, zirh: 3, day: 4, fiyat: 6300, renk: "#d08a20" }
+  - { kod: yakut_platin_kemer, ad: Yakutlu Platin Kemer, tur: kemer, seviye: 30, zirh: 5, guc: 3, fiyat: 4500, renk: "#c0303a" }
+  - { kod: zumrut_platin_kemer, ad: Zümrütlü Platin Kemer, tur: kemer, seviye: 30, zirh: 5, cev: 3, fiyat: 4500, renk: "#30a050" }
+  - { kod: safir_platin_kemer, ad: Safirli Platin Kemer, tur: kemer, seviye: 30, zirh: 5, zeka: 3, fiyat: 4500, renk: "#3050c0" }
+  - { kod: kehribar_platin_kemer, ad: Kehribarlı Platin Kemer, tur: kemer, seviye: 30, zirh: 5, day: 3, fiyat: 4500, renk: "#d08a20" }
+  - { kod: yakut_platin_kolye, ad: Yakutlu Platin Kolye, tur: kolye, seviye: 30, guc: 8, fiyat: 8100, renk: "#c0303a" }
+  - { kod: zumrut_platin_kolye, ad: Zümrütlü Platin Kolye, tur: kolye, seviye: 30, cev: 8, fiyat: 8100, renk: "#30a050" }
+  - { kod: safir_platin_kolye, ad: Safirli Platin Kolye, tur: kolye, seviye: 30, zeka: 8, fiyat: 8100, renk: "#3050c0" }
+  - { kod: kehribar_platin_kolye, ad: Kehribarlı Platin Kolye, tur: kolye, seviye: 30, day: 8, fiyat: 8100, renk: "#d08a20" }
+
+  # ---- Nadir eşyalar: cayirlar ----
+  - { kod: tavsan_kurku_cizme, ad: Tavşan Kürkü Çizme, tur: cizme, seviye: 1, zirh: 1, cev: 1, fiyat: 200, nadir: true, renk: "#4a7ad0", aciklama: "Çayır Tavşanı düşürür." }
+  - { kod: tilki_kurku_baslik, ad: Tilki Kürkü Başlık, tur: kask, seviye: 2, zirh: 1, cev: 1, fiyat: 200, nadir: true, renk: "#4a7ad0", aciklama: "Sinsi Tilki düşürür." }
+  - { kod: haydut_hanceri, ad: Haydut Hançeri, tur: silah, siniflar: [cevik], seviye: 5, saldiri: 13, cev: 2, fiyat: 625, nadir: true, renk: "#4a7ad0", aciklama: "Haydut Çırağı düşürür." }
+  - { kod: ayi_pencesi_eldiven, ad: Ayı Pençesi Eldiven, tur: eldiven, seviye: 8, zirh: 4, guc: 3, fiyat: 1600, nadir: true, renk: "#4a7ad0", aciklama: "Boz Ayı düşürür." }
+  - { kod: suru_lideri_postu, ad: Sürü Lideri Postu, tur: zirh, siniflar: [savasci, cevik], seviye: 9, zirh: 18, day: 3, fiyat: 2025, nadir: true, renk: "#4a7ad0", aciklama: "Sürü Lideri Kurt düşürür." }
+  - { kod: kurt_disi_kolye, ad: Kurt Dişi Kolye, tur: kolye, seviye: 9, guc: 2, cev: 2, fiyat: 2025, nadir: true, renk: "#4a7ad0", aciklama: "Sürü Lideri Kurt düşürür." }
+  - { kod: reis_kilici, ad: Reis Kılıcı, tur: silah, siniflar: [savasci], seviye: 10, saldiri: 29, guc: 3, fiyat: 2500, nadir: true, renk: "#4a7ad0", aciklama: "Haydut Reisi düşürür." }
+  - { kod: reis_kemeri, ad: Reis Kemeri, tur: kemer, seviye: 10, zirh: 2, day: 3, fiyat: 2500, nadir: true, renk: "#4a7ad0", aciklama: "Haydut Reisi düşürür." }
+
+  # ---- Nadir eşyalar: orman ----
+  - { kod: goblin_disi_kupe, ad: Goblin Dişi Küpe, tur: kupe, seviye: 9, zirh: 1, cev: 3, fiyat: 2025, nadir: true, renk: "#4a7ad0", aciklama: "Orman Goblini düşürür." }
+  - { kod: sarmasik_asasi, ad: Sarmaşık Asası, tur: silah, siniflar: [buyucu], seviye: 11, saldiri: 32, zeka: 3, fiyat: 3025, nadir: true, renk: "#4a7ad0", aciklama: "Zehirli Sarmaşık düşürür." }
+  - { kod: okcu_eldiveni, ad: Okçu Eldiveni, tur: eldiven, seviye: 12, zirh: 7, cev: 3, fiyat: 3600, nadir: true, renk: "#4a7ad0", aciklama: "Goblin Okçusu düşürür." }
+  - { kod: kara_ayi_postu, ad: Kara Ayı Postu, tur: zirh, siniflar: [savasci], seviye: 13, zirh: 33, day: 4, fiyat: 4225, nadir: true, renk: "#4a7ad0", aciklama: "Kara Ayı düşürür." }
+  - { kod: yasayan_dal_topuz, ad: Yaşayan Dal Topuz, tur: silah, siniflar: [saglikci], seviye: 14, saldiri: 37, zeka: 4, fiyat: 4900, nadir: true, renk: "#4a7ad0", aciklama: "Ağaç Ruhu düşürür." }
+  - { kod: ari_ignesi_yuzuk, ad: Arı İğnesi Yüzük, tur: yuzuk, seviye: 15, saldiri: 3, cev: 4, fiyat: 5625, nadir: true, renk: "#4a7ad0", aciklama: "Dev Eşekarısı düşürür." }
+  - { kod: saman_basligi, ad: Şaman Başlığı, tur: kask, siniflar: [buyucu, saglikci], seviye: 16, zirh: 12, zeka: 4, fiyat: 6400, nadir: true, renk: "#4a7ad0", aciklama: "Goblin Şamanı düşürür." }
+  - { kod: agac_kabugu_zirh, ad: Ağaç Kabuğu Zırh, tur: zirh, siniflar: [saglikci], seviye: 17, zirh: 34, zeka: 4, fiyat: 7225, nadir: true, renk: "#4a7ad0", aciklama: "Yaşlı Ağaç Ruhu düşürür." }
+  - { kod: yosun_kolye, ad: Yosun Kolye, tur: kolye, seviye: 17, zeka: 3, day: 3, fiyat: 7225, nadir: true, renk: "#4a7ad0", aciklama: "Yaşlı Ağaç Ruhu düşürür." }
+  - { kod: goblin_krali_taci, ad: Goblin Kralı Tacı, tur: kask, seviye: 18, zirh: 13, guc: 4, cev: 4, fiyat: 8100, nadir: true, renk: "#4a7ad0", aciklama: "Goblin Kralı düşürür." }
+  - { kod: kral_muhru_yuzuk, ad: Kral Mührü Yüzük, tur: yuzuk, seviye: 18, saldiri: 5, guc: 5, fiyat: 8100, nadir: true, renk: "#4a7ad0", aciklama: "Goblin Kralı düşürür." }
+
+  # ---- Nadir eşyalar: bataklik ----
+  - { kod: kurbaga_derisi_cizme, ad: Kurbağa Derisi Çizme, tur: cizme, seviye: 17, zirh: 9, cev: 4, fiyat: 7225, nadir: true, renk: "#4a7ad0", aciklama: "Bataklık Kurbağası düşürür." }
+  - { kod: kan_emici_yuzuk, ad: Kan Emici Yüzük, tur: yuzuk, seviye: 18, saldiri: 5, day: 5, fiyat: 8100, nadir: true, renk: "#4a7ad0", aciklama: "Sülük Yığını düşürür." }
+  - { kod: kertenkele_pulu_eldiven, ad: Kertenkele Pulu Eldiven, tur: eldiven, seviye: 19, zirh: 10, day: 5, fiyat: 9025, nadir: true, renk: "#4a7ad0", aciklama: "Kertenkele Adam düşürür." }
+  - { kod: zombi_bezi_cubbe, ad: Zombi Bezi Cübbe, tur: zirh, siniflar: [buyucu], seviye: 20, zirh: 30, zeka: 5, fiyat: 10000, nadir: true, renk: "#4a7ad0", aciklama: "Çürük Zombi düşürür." }
+  - { kod: kertenkele_kilici, ad: Kertenkele Kılıcı, tur: silah, siniflar: [savasci], seviye: 21, saldiri: 60, guc: 5, fiyat: 11025, nadir: true, renk: "#4a7ad0", aciklama: "Kertenkele Savaşçısı düşürür." }
+  - { kod: cadi_asasi, ad: Cadı Asası, tur: silah, siniflar: [buyucu], seviye: 22, saldiri: 63, zeka: 5, fiyat: 12100, nadir: true, renk: "#4a7ad0", aciklama: "Bataklık Cadısı düşürür." }
+  - { kod: yilan_derisi_yelek, ad: Yılan Derisi Yelek, tur: zirh, siniflar: [cevik], seviye: 23, zirh: 44, cev: 6, fiyat: 13225, nadir: true, renk: "#4a7ad0", aciklama: "Su Yılanı düşürür." }
+  - { kod: trol_derisi_kemer, ad: Trol Derisi Kemer, tur: kemer, seviye: 24, zirh: 5, day: 6, fiyat: 14400, nadir: true, renk: "#4a7ad0", aciklama: "Bataklık Trolü düşürür." }
+  - { kod: trol_sefi_topuzu, ad: Trol Şefi Topuzu, tur: silah, siniflar: [saglikci], seviye: 25, saldiri: 66, zeka: 6, fiyat: 15625, nadir: true, renk: "#4a7ad0", aciklama: "Trol Şefi düşürür." }
+  - { kod: trol_disi_kolye, ad: Trol Dişi Kolye, tur: kolye, seviye: 25, guc: 4, day: 4, fiyat: 15625, nadir: true, renk: "#4a7ad0", aciklama: "Trol Şefi düşürür." }
+  - { kod: sis_cubbesi, ad: Sis Cübbesi, tur: zirh, siniflar: [saglikci], seviye: 26, zirh: 53, zeka: 6, fiyat: 16900, nadir: true, renk: "#4a7ad0", aciklama: "Sis Cadısı düşürür." }
+  - { kod: sis_kupesi, ad: Sis Küpesi, tur: kupe, seviye: 26, zirh: 3, zeka: 6, fiyat: 16900, nadir: true, renk: "#4a7ad0", aciklama: "Sis Cadısı düşürür." }
+
+  # ---- Nadir eşyalar: kanyon ----
+  - { kod: akbaba_tuyu_baslik, ad: Akbaba Tüyü Başlık, tur: kask, siniflar: [cevik], seviye: 25, zirh: 17, cev: 6, fiyat: 15625, nadir: true, renk: "#4a7ad0", aciklama: "Kanyon Akbabası düşürür." }
+  - { kod: akrep_ignesi_hancer, ad: Akrep İğnesi Hançer, tur: silah, siniflar: [cevik], seviye: 27, saldiri: 71, cev: 6, fiyat: 18225, nadir: true, renk: "#4a7ad0", aciklama: "Kum Akrebi düşürür." }
+  - { kod: ork_kilici, ad: Ork Kılıcı, tur: silah, siniflar: [savasci], seviye: 28, saldiri: 80, guc: 7, fiyat: 19600, nadir: true, renk: "#4a7ad0", aciklama: "Ork Savaşçısı düşürür." }
+  - { kod: ork_deri_eldiven, ad: Ork Deri Eldiven, tur: eldiven, seviye: 29, zirh: 16, cev: 7, fiyat: 21025, nadir: true, renk: "#4a7ad0", aciklama: "Ork Okçusu düşürür." }
+  - { kod: solucan_derisi_cizme, ad: Solucan Derisi Çizme, tur: cizme, seviye: 30, zirh: 17, day: 7, fiyat: 22500, nadir: true, renk: "#4a7ad0", aciklama: "Kum Solucanı düşürür." }
+  - { kod: ork_totem_asasi, ad: Ork Totem Asası, tur: silah, siniflar: [buyucu], seviye: 31, saldiri: 89, zeka: 7, fiyat: 24025, nadir: true, renk: "#4a7ad0", aciklama: "Ork Büyücüsü düşürür." }
+  - { kod: harpi_tuyu_kolye, ad: Harpi Tüyü Kolye, tur: kolye, seviye: 32, cev: 5, zeka: 5, fiyat: 25600, nadir: true, renk: "#4a7ad0", aciklama: "Harpi düşürür." }
+  - { kod: akrep_kabugu_zirh, ad: Akrep Kabuğu Zırh, tur: zirh, siniflar: [savasci], seviye: 33, zirh: 83, day: 8, fiyat: 27225, nadir: true, renk: "#4a7ad0", aciklama: "Dev Akrep düşürür." }
+  - { kod: zehir_yuzugu, ad: Zehir Yüzüğü, tur: yuzuk, seviye: 33, saldiri: 8, cev: 8, fiyat: 27225, nadir: true, renk: "#4a7ad0", aciklama: "Dev Akrep düşürür." }
+  - { kod: savas_beyi_migferi, ad: Savaş Beyi Miğferi, tur: kask, siniflar: [savasci], seviye: 34, zirh: 31, guc: 8, fiyat: 28900, nadir: true, renk: "#4a7ad0", aciklama: "Ork Savaş Beyi düşürür." }
+  - { kod: savas_beyi_kemeri, ad: Savaş Beyi Kemeri, tur: kemer, seviye: 34, zirh: 7, guc: 6, day: 6, fiyat: 28900, nadir: true, renk: "#4a7ad0", aciklama: "Ork Savaş Beyi düşürür." }
+# <<< icerik_uret

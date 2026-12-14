@@ -167,6 +167,7 @@ type World struct {
 	npcs     map[uint32]*Entity
 	chests   map[uint32]*Chest
 	bosses   []*bossState
+	gates    []gate
 	byChar   map[int64]*Player
 
 	market        map[int64]*store.Listing
@@ -177,6 +178,11 @@ type World struct {
 }
 
 func NewWorld(cfg WorldConfig, saver *Saver, stats *Stats, log *slog.Logger) *World {
+	// Dünya bütün haritaları kapsamalı (haritalar.yaml).
+	if cfg.Data != nil {
+		mx, mz := cfg.Data.WorldMax()
+		cfg.MaxX, cfg.MaxZ = max(cfg.MaxX, mx), max(cfg.MaxZ, mz)
+	}
 	return &World{
 		cfg:       cfg,
 		grid:      NewGrid(cfg.MinX, cfg.MinZ, cfg.MaxX, cfg.MaxZ, cfg.CellSize),
@@ -211,6 +217,7 @@ func (w *World) Populate() {
 		w.npcs[e.ID] = e
 		w.grid.Add(e)
 	}
+	w.placeGates()
 	w.spawnMonsters()
 	w.setupBosses(time.Now())
 }
@@ -294,9 +301,10 @@ func (w *World) join(e evJoin) joinResult {
 	}
 	ch := e.char
 	x, z := ch.X, ch.Z
-	if ch.MapID != w.cfg.MapID || !w.grid.InBounds(x, z) {
-		// Başka haritadaysa (ileride çoklu harita) şimdilik bu haritanın ortasına koy.
-		x, z = (w.cfg.MinX+w.cfg.MaxX)/2, (w.cfg.MinZ+w.cfg.MaxZ)/2
+	if h := w.data.MapAt(x, z); (h == nil && len(w.data.Maps) > 0) || (h != nil && h.ID != ch.MapID) ||
+		!w.grid.InBounds(x, z) {
+		// Kayıttaki konum haritasıyla uyuşmuyorsa (harita kaldırıldı vb.) şehirde başlat.
+		x, z = w.data.Genel.Sehir.X, w.data.Genel.Sehir.Z
 	}
 	p := &Player{
 		Entity: Entity{
@@ -380,18 +388,19 @@ func (w *World) loadCombatState(p *Player, ch *store.Character) {
 }
 
 func (w *World) enterWorldOK(p *Player) *pb.Envelope {
+	minX, minZ, maxX, maxZ := w.mapBounds(p.X, p.Z)
 	return &pb.Envelope{Payload: &pb.Envelope_EnterWorldResp{EnterWorldResp: &pb.EnterWorldResponse{
 		Result:             pb.ResultCode_OK,
 		EntityId:           p.ID,
-		Character:          &pb.CharacterSummary{Id: p.char.ID, Name: p.Name, Class: p.Class, Faction: p.Faction, Level: p.Level, MapId: w.cfg.MapID},
+		Character:          &pb.CharacterSummary{Id: p.char.ID, Name: p.Name, Class: p.Class, Faction: p.Faction, Level: p.Level, MapId: w.mapID(p.X, p.Z)},
 		Position:           &pb.Vec2{X: p.X, Z: p.Z},
 		Yaw:                p.Yaw,
 		MoveSpeed:          w.cfg.MoveSpeed,
 		TickRate:           int32(w.cfg.TickRate),
 		ResumeToken:        p.resumeToken,
 		ResumeGraceSeconds: int32(w.cfg.ResumeGrace.Seconds()),
-		MapMin:             &pb.Vec2{X: w.cfg.MinX, Z: w.cfg.MinZ},
-		MapMax:             &pb.Vec2{X: w.cfg.MaxX, Z: w.cfg.MaxZ},
+		MapMin:             &pb.Vec2{X: minX, Z: minZ},
+		MapMax:             &pb.Vec2{X: maxX, Z: maxZ},
 	}}}
 }
 
@@ -505,7 +514,7 @@ func (w *World) handleMove(p *Player, req *pb.MoveRequest) {
 	allowed := w.cfg.MoveSpeed*dt*1.25 + 0.5 // ağ gecikmesi için pay
 	dx, dz := nx-p.X, nz-p.Z
 	dist := float32(math.Sqrt(float64(dx*dx + dz*dz)))
-	if dist > allowed || !w.grid.InBounds(nx, nz) {
+	if dist > allowed || !w.sameMap(p.X, p.Z, nx, nz) {
 		w.stats.Corrections.Add(1)
 		w.correct(p)
 		p.lastMove = now
@@ -516,6 +525,7 @@ func (w *World) handleMove(p *Player, req *pb.MoveRequest) {
 		p.X, p.Z, p.Yaw, p.Moving = nx, nz, yaw, req.Moving
 		p.dirty = true
 		w.grid.Moved(&p.Entity)
+		w.checkGate(p)
 	}
 }
 
