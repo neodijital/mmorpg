@@ -5,7 +5,8 @@ Bu depo iki parçadan oluşur:
 | Klasör | Ne var |
 |---|---|
 | `server/` | Go ile yazılmış **login sunucusu**, **oyun sunucusu** ve **bot (yük testi) aracı** |
-| `client-unity/Assets/Scripts/` | Unity tarafı: ağ bağlantısı, giriş akışı, otomatik yeniden bağlanma, diğer oyuncuları gösterme, test arayüzü |
+| `client-godot/` | Godot 4.8 (C#) mobil istemci: ağ bağlantısı, giriş/karakter ekranları, joystick, sohbet, diğer oyuncuları gösterme |
+| `client-unity/` | Eski Unity denemesi (kullanılmıyor) |
 
 Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik yoktur.
 
@@ -26,8 +27,9 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
 - **Bot aracı:** gerçek istemci gibi kayıt olur, girer, dolaşır, sohbet eder, bağlantısını koparıp
   geri gelir. Test: 300 bot aynı bölgede, 0 hata, tüm yeniden bağlanmalar başarılı.
 - **Veritabanı:** PostgreSQL şeması (hesaplar, karakterler) sunucu ilk açıldığında otomatik kurulur.
-- **Unity:** `GameClient` (ağ + akış), `NetworkManager`, `WorldView` (diğer oyuncular),
-  `LocalPlayer` (kendi karakterin), `CameraFollow`, `DebugGameGUI` (geçici test ekranı).
+- **Godot istemcisi (2. aşama):** giriş, kayıt, karakter seçme/oluşturma ekranları, ekran joystick'i,
+  kamera döndürme/yakınlaştırma, sohbet (yakın/genel/fısıltı), isim etiketleri ve konuşma balonları,
+  otomatik yeniden bağlanma. Karakter modeli/animasyonu dosyayı klasöre koyarak eklenir.
 
 Kod Windows ve Linux'ta değişiklik gerekmeden çalışır.
 
@@ -151,28 +153,17 @@ PostgreSQL servisinin adı farklıysa: `.\scripts\install-services.ps1 -Postgres
 
 ---
 
-## 3. Unity tarafı
+## 3. İstemci (Godot)
 
-1. Unity Hub'da yeni bir **Universal 3D** projesi aç (Unity 6 LTS).
-2. Bu depodaki `client-unity/Assets/Scripts` klasörünü Unity projesinin `Assets` klasörüne kopyala
-   (ileride Unity projesinin kendisini `client-unity/` altına taşıyacağız).
-3. **Google.Protobuf** kütüphanesi gerekli. En kolayı NuGetForUnity:
-   - Window → Package Manager → "+" → **Install package from git URL** →
-     `https://github.com/GlitchEnzo/NuGetForUnity.git?path=/src/NuGetForUnity`
-   - Üst menüde çıkan **NuGet → Manage NuGet Packages** → "Google.Protobuf" ara → Install.
-4. Sahne kurulumu (5 dakikalık iş):
-   - Boş GameObject "Network" → `NetworkManager` ve `DebugGameGUI` bileşenlerini ekle.
-     NetworkManager'da **Login Host** = VPS IP'si (editörde aynı bilgisayardaysan 127.0.0.1).
-   - Boş GameObject "World" → `WorldView` ekle.
-   - 3D Object → Plane, Position (512, 0, 512), Scale (103, 1, 103) → zemin.
-   - 3D Object → Capsule "Player" → `LocalPlayer` ekle.
-   - Main Camera → `CameraFollow` ekle, Target = Player.
-5. Play'e bas: kayıt ol → giriş → karakter oluştur → karaktere tıkla. WASD ile yürü.
-   Aynı anda `bot.exe` çalışıyorsa çevrende kapsüller dolaşır.
-6. Telefonda: File → Build Profiles → Android → Switch Platform. Player Settings →
-   Other Settings → **Internet Access = Require**. Build And Run.
+İstemci **Godot 4.8 (.NET / C#)** ile yazılıyor; hesap veya lisans gerekmez. `client-godot/` klasörü doğrudan Godot projesidir. Kısaca:
 
-Sohbet: düz yazı = yakındakiler, `/g mesaj` = herkes, `/w isim mesaj` = fısıltı.
+1. .NET 10 SDK'yı kur, Godot'nun **.NET** sürümünü zip'ten `C:\Godot`'ya çıkar.
+2. Godot → İçe Aktar → `C:\oyun\client-godot\project.godot` → F5.
+3. Kayıt ol → karakter oluştur → oyuna gir. Joystick/WASD ile yürü, sohbet sol üstte.
+
+Ayrıntılı adımlar, Android'e çıktı alma ve karakter modeli ekleme: **[client-godot/README.md](client-godot/README.md)**.
+
+(`client-unity/` eski Unity denemesidir; artık kullanılmıyor.)
 
 ---
 
@@ -183,7 +174,6 @@ Tüm mesajlar `server/proto/game.proto` dosyasında. Değiştirince `server\scri
 
 ## 5. Sıradaki işler
 
-- 2. aşamanın kalanı: gerçek giriş/karakter ekranları, ekran joystick'i, karakter modeli ve animasyonları
-  (Asset Store + Mixamo), isim etiketleri, sohbet arayüzü, ardından 50–100 kişilik ilk test.
+- 2. aşamanın kalanı: karakter modelleri ve animasyonları (Asset Store + Mixamo), ardından 50–100 kişilik ilk test.
 - 3. aşama: canavarlar ve yapay zekâ, saldırı, skill, HP/MP, ölüm/doğma, XP/seviye.
 - Kalabalık bölgeler için görülen oyuncu sayısına üst sınır (en yakın N oyuncu) — 7. aşamadaki yük testlerinde ayarlanacak.

@@ -1,0 +1,243 @@
+// Oyun içi sohbet: mesaj geçmişi, kanal seçimi (Yakın / Genel / Fısıltı), yazı kutusu.
+//  - Bir mesajdaki isme dokun = o kişiye fısıltı moduna geç.
+//  - Kısayollar: "/g mesaj" genel, "/y mesaj" yakın, "/w isim mesaj" fısıltı, "/r mesaj" son fısıldayana cevap.
+//  - Yakın sohbet mesajları konuşanın başının üstünde balon olarak da görünür.
+
+using Godot;
+using Mmo.Net;
+using Mmo.Net.Proto;
+
+public partial class ChatPanel : VBoxContainer
+{
+    public int MaxLines = 80;
+
+    static readonly Color LocalColor = new Color(0.95f, 0.95f, 0.95f);
+    static readonly Color GlobalColor = new Color(1f, 0.78f, 0.35f);
+    static readonly Color WhisperColor = new Color(1f, 0.55f, 0.95f);
+
+    ChatChannel _channel = ChatChannel.ChatLocal;
+    string _lastWhisperTo = "", _lastWhisperFrom = "";
+    int _unread, _lines;
+    bool _collapsed;
+
+    PanelContainer _logPanel;
+    RichTextLabel _log;
+    LineEdit _input, _target;
+    Button _channelBtn, _toggleBtn;
+
+    GameClient Client => NetworkManager.Instance.Client;
+
+    public override void _Ready()
+    {
+        AddThemeConstantOverride("separation", 8);
+        MouseFilter = MouseFilterEnum.Ignore;
+
+        _logPanel = new PanelContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
+        _logPanel.AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0, 0, 0, 0.45f), 14));
+        AddChild(_logPanel);
+        _log = new RichTextLabel
+        {
+            BbcodeEnabled = true,
+            ScrollFollowing = true,
+            SelectionEnabled = false,
+            MetaUnderlined = false,
+            FocusMode = FocusModeEnum.None,
+        };
+        _log.AddThemeFontSizeOverride("normal_font_size", UiTheme.FontSmall);
+        _log.AddThemeFontSizeOverride("bold_font_size", UiTheme.FontSmall);
+        _log.AddThemeConstantOverride("outline_size", 6);
+        _log.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.8f));
+        _log.MetaClicked += meta => StartWhisper(meta.AsString());
+        _logPanel.AddChild(_log);
+
+        // Alt satır: [–] [kanal] [kime] [mesaj.........] [Gönder]
+        var row = new HBoxContainer { CustomMinimumSize = new Vector2(0, 86) };
+        row.AddThemeConstantOverride("separation", 8);
+        AddChild(row);
+        _toggleBtn = UiKit.Button(row, "–", ToggleCollapsed, UiTheme.Dark, UiTheme.FontSmall, 80);
+        _toggleBtn.CustomMinimumSize = new Vector2(70, 80);
+        _channelBtn = UiKit.Button(row, "", CycleChannel, UiTheme.Dark, UiTheme.FontSmall, 80);
+        _channelBtn.CustomMinimumSize = new Vector2(130, 80);
+        _target = UiKit.Input(row, "kime?", 16, false, UiTheme.FontSmall, 80);
+        _target.CustomMinimumSize = new Vector2(160, 80);
+        _input = UiKit.Input(row, "mesaj yaz...", 200, false, UiTheme.FontSmall, 80);
+        _input.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        _input.TextSubmitted += _ => Send();
+        var send = UiKit.Button(row, "Gönder", Send, UiTheme.AccentDark, UiTheme.FontSmall, 80);
+        send.CustomMinimumSize = new Vector2(130, 80);
+
+        UpdateChannelUi();
+        Client.OnChat += HandleChat;
+    }
+
+    public override void _ExitTree()
+    {
+        if (NetworkManager.Instance != null) Client.OnChat -= HandleChat;
+    }
+
+    public void Clear()
+    {
+        _log?.Clear();
+        _lines = 0;
+        _unread = 0;
+        UpdateToggleLabel();
+    }
+
+    // ---------------- Gelen mesajlar ----------------
+
+    void HandleChat(ChatMessage m)
+    {
+        bool mine = m.FromEntityId == Client.MyEntityId;
+        string from = mine ? $"[b]{UiKit.EscapeBb(m.FromName)}[/b]" : $"[url={UiKit.EscapeBb(m.FromName)}][b]{UiKit.EscapeBb(m.FromName)}[/b][/url]";
+        string text = UiKit.EscapeBb(m.Text);
+        string line;
+        Color color;
+        switch (m.Channel)
+        {
+            case ChatChannel.ChatGlobal:
+                color = GlobalColor;
+                line = $"[Genel] {from}: {text}";
+                break;
+            case ChatChannel.ChatWhisper:
+                color = WhisperColor;
+                if (mine) line = $"[Fısıltı] → [b]{UiKit.EscapeBb(_lastWhisperTo)}[/b]: {text}";
+                else
+                {
+                    _lastWhisperFrom = m.FromName;
+                    line = $"[Fısıltı] {from}: {text}";
+                }
+                break;
+            default:
+                color = LocalColor;
+                line = $"{from}: {text}";
+                ShowBubble(m, mine);
+                break;
+        }
+        AddLine(line.Replace("[Genel]", "[lb]Genel]").Replace("[Fısıltı]", "[lb]Fısıltı]"), color);
+    }
+
+    void ShowBubble(ChatMessage m, bool mine)
+    {
+        NameTag tag = null;
+        if (mine) tag = LocalPlayer.Instance?.Tag;
+        else if (WorldView.Instance != null && WorldView.Instance.TryGet(m.FromEntityId, out var e)) tag = e.Tag;
+        tag?.ShowChat(m.Text);
+    }
+
+    public void AddSystem(string text, Color color) => AddLine("• " + UiKit.EscapeBb(text), color);
+
+    void AddLine(string bb, Color color)
+    {
+        if (_lines >= MaxLines)
+        {
+            _log.RemoveParagraph(0);
+            _lines--;
+        }
+        _log.AppendText((_lines > 0 ? "\n" : "") + $"[color=#{UiKit.Hex(color)}]{bb}[/color]");
+        _lines++;
+        if (_collapsed)
+        {
+            _unread++;
+            UpdateToggleLabel();
+        }
+    }
+
+    // ---------------- Gönderme ----------------
+
+    void Send()
+    {
+        string t = (_input.Text ?? "").Trim();
+        if (t.Length == 0) return;
+        var channel = _channel;
+        string to = (_target.Text ?? "").Trim();
+
+        if (t.StartsWith("/"))
+        {
+            var parts = t.Split(' ', 2);
+            string rest = parts.Length > 1 ? parts[1].Trim() : "";
+            switch (parts[0].ToLowerInvariant())
+            {
+                case "/g": channel = ChatChannel.ChatGlobal; t = rest; break;
+                case "/y": channel = ChatChannel.ChatLocal; t = rest; break;
+                case "/w":
+                case "/f":
+                    var p = rest.Split(' ', 2);
+                    channel = ChatChannel.ChatWhisper;
+                    to = p[0];
+                    t = p.Length > 1 ? p[1].Trim() : "";
+                    break;
+                case "/r":
+                case "/c":
+                    channel = ChatChannel.ChatWhisper;
+                    to = _lastWhisperFrom;
+                    t = rest;
+                    break;
+            }
+        }
+        if (t.Length == 0) return;
+        if (channel == ChatChannel.ChatWhisper)
+        {
+            if (to.Length == 0)
+            {
+                AddSystem("Fısıltı için kime yazacağını seç (bir isme dokun veya \"kime?\" kutusunu doldur).", UiTheme.Error);
+                return;
+            }
+            _lastWhisperTo = to;
+            _target.Text = to;
+        }
+        Client.SendChat(channel, t, channel == ChatChannel.ChatWhisper ? to : "");
+        _input.Text = "";
+        // Bilgisayarda Enter'dan sonra yazmaya devam edilebilsin.
+        if (!OS.HasFeature("mobile")) _input.CallDeferred(Control.MethodName.GrabFocus);
+    }
+
+    // ---------------- Kanal / görünüm ----------------
+
+    void CycleChannel()
+    {
+        _channel = _channel == ChatChannel.ChatLocal ? ChatChannel.ChatGlobal
+            : _channel == ChatChannel.ChatGlobal ? ChatChannel.ChatWhisper
+            : ChatChannel.ChatLocal;
+        UpdateChannelUi();
+    }
+
+    /// Bir isme dokununca çağrılır: fısıltı moduna geçer ve yazı kutusunu açar.
+    public void StartWhisper(string name)
+    {
+        _channel = ChatChannel.ChatWhisper;
+        _target.Text = name;
+        UpdateChannelUi();
+        if (_collapsed) ToggleCollapsed();
+        _input.GrabFocus();
+    }
+
+    void UpdateChannelUi()
+    {
+        string label;
+        Color c;
+        switch (_channel)
+        {
+            case ChatChannel.ChatGlobal: label = "Genel"; c = GlobalColor; break;
+            case ChatChannel.ChatWhisper: label = "Fısıltı"; c = WhisperColor; break;
+            default: label = "Yakın"; c = LocalColor; break;
+        }
+        _channelBtn.Text = label;
+        _channelBtn.AddThemeColorOverride("font_color", c);
+        _channelBtn.AddThemeColorOverride("font_hover_color", c);
+        _target.Visible = _channel == ChatChannel.ChatWhisper;
+    }
+
+    void ToggleCollapsed()
+    {
+        _collapsed = !_collapsed;
+        _logPanel.Visible = !_collapsed;
+        if (!_collapsed) _unread = 0;
+        UpdateToggleLabel();
+    }
+
+    void UpdateToggleLabel()
+    {
+        if (_toggleBtn == null) return;
+        _toggleBtn.Text = _collapsed ? (_unread > 0 ? _unread.ToString() : "+") : "–";
+    }
+}

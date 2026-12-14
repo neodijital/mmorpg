@@ -1,0 +1,363 @@
+// Oyunun tüm arayüzü: giriş, kayıt, karakter seçme/oluşturma ve oyun içi ekran (joystick, sohbet).
+// Her şeyi açılışta koddan kurar.
+//
+// Akış:  Giriş ⇄ Kayıt  →  Karakter Seç ⇄ Karakter Oluştur  →  Oyun (HUD)
+// Bağlantı koparsa "yeniden bağlanılıyor" perdesi çıkar; tamamen koparsa girişe döner.
+
+using System;
+using System.Threading.Tasks;
+using Godot;
+using Mmo.Net;
+using Mmo.Net.Proto;
+
+public partial class GameUI : CanvasLayer
+{
+    public static GameUI Instance { get; private set; }
+
+    /// Bir yazı kutusuna yazı yazılıyor mu? (Klavyedeki WASD karakteri yürütmesin diye.)
+    public static bool IsTyping => Instance != null && Instance.GetViewport().GuiGetFocusOwner() is LineEdit;
+
+    public GameClient Client => NetworkManager.Instance.Client;
+
+    // Oturum bilgileri (sadece bellekte; şifre diske yazılmaz).
+    public string Username { get; private set; } = "";
+    string _password = "";
+    public CharacterListResponse Characters { get; private set; }
+    public long SelectedCharacterId { get; set; }
+
+    Control _root;          // güvenli alan
+    UiScreen _current;
+    public LoginScreen Login { get; private set; }
+    public RegisterScreen Register { get; private set; }
+    public CharacterSelectScreen CharacterSelect { get; private set; }
+    public CharacterCreateScreen CharacterCreate { get; private set; }
+    public HudScreen Hud { get; private set; }
+
+    Control _backdrop, _busy, _reconnect, _msgBox;
+    Label _busyText, _msgTitle, _msgBody, _toast;
+    Action _msgOk;
+    double _toastUntil;
+    bool _busyFlag, _intentionalLogout;
+    ClientState _lastState;
+
+    public bool IsBusy => _busyFlag;
+    /// Mesaj kutusu veya bekleme perdesi açık mı? (Açıkken oyun alanına dokunma yok sayılır.)
+    public bool ModalOpen => _msgBox.Visible || _busy.Visible;
+
+    public override void _EnterTree()
+    {
+        Instance = this;
+        Layer = 10;
+    }
+
+    public override void _ExitTree()
+    {
+        if (Instance == this) Instance = null;
+        if (NetworkManager.Instance == null) return;
+        Client.OnStateChanged -= HandleState;
+        Client.OnKicked -= HandleKicked;
+        Client.OnSessionLost -= HandleSessionLost;
+        Client.OnServerError -= HandleServerError;
+    }
+
+    public override void _Ready()
+    {
+        Engine.MaxFps = 60;
+        DisplayServer.ScreenSetKeepOn(true);
+        // Android "geri" tuşunu kendimiz yönetelim (uygulamayı direkt kapatmasın).
+        GetTree().QuitOnGoBack = false;
+        Build();
+
+        Client.OnStateChanged += HandleState;
+        Client.OnKicked += HandleKicked;
+        Client.OnSessionLost += HandleSessionLost;
+        Client.OnServerError += HandleServerError;
+        _lastState = Client.State;
+        HandleState(Client.State);
+    }
+
+    // ---------------- Kurulum ----------------
+
+    void Build()
+    {
+        var top = new Control { Name = "Kok", Theme = UiTheme.Build(), MouseFilter = Control.MouseFilterEnum.Ignore };
+        AddChild(top);
+        UiKit.Fill(top);
+
+        // Menü ekranlarının arka planı (oyun dünyasını örter).
+        _backdrop = UiKit.Fill(new ColorRect { Name = "ArkaPlan", Color = UiTheme.Background });
+        top.AddChild(_backdrop);
+        var glow = new Panel { MouseFilter = Control.MouseFilterEnum.Ignore };
+        var gs = UiTheme.Box(new Color(UiTheme.Accent, 0.035f));
+        gs.SetCornerRadiusAll(900);
+        glow.AddThemeStyleboxOverride("panel", gs);
+        _backdrop.AddChild(UiKit.Corner(glow, 0.5f, 0.5f, Vector2.Zero, new Vector2(1600, 1600)));
+
+        // Ekranlar, çentikli telefonlarda güvenli alanın içinde.
+        _root = new SafeArea { Name = "GuvenliAlan", MouseFilter = Control.MouseFilterEnum.Ignore };
+        top.AddChild(_root);
+        UiKit.Fill(_root);
+
+        Hud = AddScreen(new HudScreen { Name = "OyunEkrani" });
+        Login = AddScreen(new LoginScreen { Name = "GirisEkrani" });
+        Register = AddScreen(new RegisterScreen { Name = "KayitEkrani" });
+        CharacterSelect = AddScreen(new CharacterSelectScreen { Name = "KarakterSecEkrani" });
+        CharacterCreate = AddScreen(new CharacterCreateScreen { Name = "KarakterOlusturEkrani" });
+
+        // Üst katmanlar: bildirim, yeniden bağlanma, bekleme, mesaj kutusu.
+        _toast = UiKit.Label(top, "", UiTheme.FontNormal, null, HorizontalAlignment.Center);
+        _toast.AddThemeConstantOverride("outline_size", 10);
+        _toast.AddThemeColorOverride("font_outline_color", Colors.Black);
+        UiKit.Corner(_toast, 0.5f, 0f, new Vector2(0, 110), new Vector2(1400, 80));
+        _toast.Visible = false;
+
+        _reconnect = Overlay(top, "Bağlantı koptu, yeniden bağlanılıyor...", 0.55f, out _);
+        _busy = Overlay(top, "Lütfen bekle...", 0.6f, out _busyText);
+        BuildMessageBox(top);
+    }
+
+    T AddScreen<T>(T screen) where T : UiScreen
+    {
+        _root.AddChild(screen);
+        UiKit.Fill(screen);
+        screen.MouseFilter = Control.MouseFilterEnum.Ignore;
+        screen.Init(this);
+        screen.Visible = false;
+        return screen;
+    }
+
+    Control Overlay(Control parent, string text, float alpha, out Label label)
+    {
+        var dim = UiKit.Fill(new ColorRect { Color = new Color(0, 0, 0, alpha) }); // altındaki her şeye dokunmayı engeller
+        parent.AddChild(dim);
+        var box = new PanelContainer { CustomMinimumSize = new Vector2(900, 180) };
+        dim.AddChild(box);
+        UiKit.CenterAt(box, 0.5f, 0.5f);
+        label = UiKit.Label(box, text, UiTheme.FontLarge - 4, null, HorizontalAlignment.Center);
+        label.VerticalAlignment = VerticalAlignment.Center;
+        dim.Visible = false;
+        return dim;
+    }
+
+    void BuildMessageBox(Control parent)
+    {
+        var dim = UiKit.Fill(new ColorRect { Color = new Color(0, 0, 0, 0.6f) });
+        parent.AddChild(dim);
+        var v = UiKit.Card(dim, 1000, out var panel);
+        panel.AddThemeStyleboxOverride("panel", UiTheme.Box(UiTheme.PanelLight, 44));
+        _msgTitle = UiKit.Title(v, "", UiTheme.FontLarge);
+        _msgBody = UiKit.Label(v, "", UiTheme.FontNormal, null, HorizontalAlignment.Center);
+        UiKit.Button(v, "Tamam", () =>
+        {
+            _msgBox.Visible = false;
+            var cb = _msgOk;
+            _msgOk = null;
+            cb?.Invoke();
+        }, UiTheme.AccentDark, UiTheme.FontNormal, 100);
+        _msgBox = dim;
+        _msgBox.Visible = false;
+    }
+
+    // ---------------- Genel yardımcılar ----------------
+
+    public void Show(UiScreen screen)
+    {
+        if (_current == screen) return;
+        if (_current != null) _current.Visible = false;
+        _current = screen;
+        if (screen != null)
+        {
+            screen.Visible = true;
+            screen.OnShow();
+        }
+        _backdrop.Visible = screen != Hud;
+        GetViewport().GuiReleaseFocus();
+    }
+
+    public void ShowMessage(string title, string body, Action onOk = null)
+    {
+        _msgTitle.Text = title;
+        _msgBody.Text = body;
+        _msgOk = onOk;
+        _msgBox.Visible = true;
+        _msgBox.MoveToFront();
+    }
+
+    public void Toast(string text, double seconds = 3)
+    {
+        _toast.Text = text;
+        _toast.Visible = true;
+        _toastUntil = Time.GetTicksMsec() / 1000.0 + seconds;
+    }
+
+    void SetBusy(bool on, string text = null)
+    {
+        _busyFlag = on;
+        _busyText.Text = text ?? "Lütfen bekle...";
+        _busy.Visible = on;
+    }
+
+    /// Sunucuya istek atan işleri çalıştırır: beklerken ekranı kilitler, hata olursa mesaj gösterir.
+    public async void Run(Func<Task> action, string busyText = null, Action<Exception> onError = null)
+    {
+        if (_busyFlag) return;
+        SetBusy(true, busyText);
+        try
+        {
+            await action();
+        }
+        catch (Exception e)
+        {
+            GD.PushWarning("[UI] " + e);
+            if (onError != null) onError(e);
+            else ShowMessage("Olmadı", GameTexts.Describe(e));
+        }
+        finally
+        {
+            SetBusy(false);
+        }
+    }
+
+    public override void _Process(double delta)
+    {
+        if (_toast.Visible && Time.GetTicksMsec() / 1000.0 > _toastUntil) _toast.Visible = false;
+        if (_busy.Visible)
+        {
+            // Bekleme kutusu hafifçe "nefes alsın": bir şeylerin olduğu belli olsun.
+            var box = (Control)_busy.GetChild(0);
+            float s = 1f + Mathf.Sin(Time.GetTicksMsec() / 250f) * 0.015f;
+            box.PivotOffset = box.Size / 2;
+            box.Scale = new Vector2(s, s);
+        }
+    }
+
+    public override void _Notification(int what)
+    {
+        // Android geri tuşu.
+        if (what == NotificationWMGoBackRequest) Back();
+    }
+
+    public override void _UnhandledKeyInput(InputEvent e)
+    {
+        if (e is InputEventKey k && k.Pressed && !k.Echo && k.Keycode == Key.Escape) Back();
+    }
+
+    void Back()
+    {
+        if (_msgBox.Visible) _msgBox.Visible = false;
+        else _current?.OnBack();
+    }
+
+    // ---------------- Oturum işlemleri ----------------
+
+    public string ServerHost => Client.LoginHost;
+
+    public void SetServerHost(string host)
+    {
+        host = (host ?? "").Trim();
+        if (host.Length == 0) return;
+        Client.Logout(); // eski adrese açık bağlantı kalmasın
+        Client.LoginHost = host;
+        Settings.ServerHost = host;
+    }
+
+    /// Giriş yapar, karakter listesini alır ve uygun ekrana geçer.
+    public async Task LoginAndListAsync(string user, string pass)
+    {
+        await Client.LoginAsync(user, pass);
+        Username = user;
+        _password = pass;
+        Settings.LastUser = user;
+        await RefreshCharactersAsync();
+        Show(Characters.Characters.Count == 0 ? CharacterCreate : CharacterSelect);
+    }
+
+    public async Task RefreshCharactersAsync()
+    {
+        Characters = await Client.GetCharactersAsync();
+        if (Characters.Characters.Count > 0 && FindCharacter(SelectedCharacterId) == null)
+            SelectedCharacterId = Characters.Characters[0].Id;
+    }
+
+    public CharacterSummary FindCharacter(long id)
+    {
+        if (Characters == null) return null;
+        foreach (var c in Characters.Characters)
+            if (c.Id == id) return c;
+        return null;
+    }
+
+    public void EnterWorld(long characterId)
+    {
+        SelectedCharacterId = characterId;
+        Run(() => Client.EnterWorldAsync(characterId), "Dünyaya giriliyor...", e =>
+            ShowMessage("Oyuna girilemedi", GameTexts.Describe(e), BackToCharacterSelect));
+    }
+
+    /// Oyundan çıkıp karakter seçme ekranına döner (bellekteki bilgilerle yeniden giriş yapar).
+    public void BackToCharacterSelect()
+    {
+        _intentionalLogout = true;
+        Client.Logout();
+        _intentionalLogout = false;
+        if (string.IsNullOrEmpty(Username) || string.IsNullOrEmpty(_password))
+        {
+            Show(Login);
+            return;
+        }
+        Run(() => LoginAndListAsync(Username, _password), "Karakterler yükleniyor...", e =>
+        {
+            Show(Login);
+            ShowMessage("Bağlantı sorunu", GameTexts.Describe(e));
+        });
+    }
+
+    public void Logout()
+    {
+        _intentionalLogout = true;
+        Client.Logout();
+        _intentionalLogout = false;
+        _password = "";
+        Characters = null;
+        Show(Login);
+    }
+
+    // ---------------- Ağ olayları ----------------
+
+    void HandleState(ClientState s)
+    {
+        _reconnect.Visible = s == ClientState.Reconnecting;
+        if (s == ClientState.InWorld)
+        {
+            // Yeniden bağlanmada (Reconnecting → InWorld) sohbet geçmişi korunur.
+            if (_lastState != ClientState.Reconnecting) Hud.ResetForNewSession();
+            Show(Hud);
+        }
+        else if (s == ClientState.Disconnected && (_lastState == ClientState.InWorld || _lastState == ClientState.Reconnecting))
+        {
+            // Oyundan düştük (atıldık / bağlantı tamamen gitti). Kasıtlı çıkışı ilgili metot yönetir.
+            if (!_intentionalLogout) Show(Login);
+        }
+        else if (_current == null)
+        {
+            Show(Login);
+        }
+        _lastState = s;
+    }
+
+    void HandleKicked(string message)
+    {
+        _password = "";
+        ShowMessage("Oyundan çıkarıldın", string.IsNullOrEmpty(message) ? "Sunucu bağlantını kapattı." : message);
+    }
+
+    void HandleSessionLost() =>
+        ShowMessage("Bağlantı koptu", "Sunucuya yeniden bağlanılamadı. Lütfen tekrar giriş yap.");
+
+    void HandleServerError(ErrorResponse e)
+    {
+        string text = string.IsNullOrEmpty(e.Message) ? GameTexts.Error(e.Result) : e.Message;
+        if (_current == Hud) Hud.Chat.AddSystem(text, UiTheme.Error);
+        else Toast(text);
+    }
+}

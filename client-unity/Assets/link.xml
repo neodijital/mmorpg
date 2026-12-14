@@ -1,0 +1,7 @@
+<!-- IL2CPP derlemesinde (Android) kod kırpma, Protobuf'un ihtiyaç duyduğu sınıfları silmesin. -->
+<linker>
+  <assembly fullname="Google.Protobuf" preserve="all" />
+  <assembly fullname="Assembly-CSharp">
+    <namespace fullname="Mmo.Net.Proto" preserve="all" />
+  </assembly>
+</linker>
