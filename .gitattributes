@@ -14,3 +14,4 @@
 *.sln text eol=crlf
 *.uid text eol=lf
 *.apk binary
+*.glb binary
