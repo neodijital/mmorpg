@@ -64,6 +64,11 @@ func main() {
 		Data: data,
 	}, saver, stats, log)
 	world.Populate()
+	listings, maxListing, err := st.LoadMarket(ctx)
+	if err != nil {
+		app.Fatal(log, "pazar okunamadı", err)
+	}
+	world.LoadMarket(listings, maxListing)
 
 	worldDone := make(chan struct{})
 	go func() {

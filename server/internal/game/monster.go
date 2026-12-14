@@ -119,7 +119,7 @@ func (w *World) respawnMonster(m *Monster, now time.Time) {
 	m.lastHit = 0
 	m.X, m.Z = w.randomPointIn(m.area)
 	m.homeX, m.homeZ = m.X, m.Z
-	m.Yaw = float32(w.rng.Float64() * 2 * math.Pi)
+	m.Yaw = float32(w.rng.Float64() * 360) // yön derece: 0 = +Z, 90 = +X
 	m.wanderAt = now.Add(time.Duration(3+w.rng.IntN(10)) * time.Second)
 	if !m.inGrid {
 		w.grid.Add(&m.Entity)
@@ -152,7 +152,7 @@ func (w *World) moveToward(m *Monster, tx, tz, step, stopAt float32) bool {
 		return false
 	}
 	m.X, m.Z = w.grid.Clamp(nx, nz)
-	m.Yaw = float32(math.Atan2(float64(dx), float64(dz)))
+	m.Yaw = yawDeg(dx, dz)
 	m.Moving = true
 	m.dirty = true
 	w.grid.Moved(&m.Entity)
@@ -160,7 +160,7 @@ func (w *World) moveToward(m *Monster, tx, tz, step, stopAt float32) bool {
 }
 
 func (w *World) faceToward(m *Monster, tx, tz float32) {
-	yaw := float32(math.Atan2(float64(tx-m.X), float64(tz-m.Z)))
+	yaw := yawDeg(tx-m.X, tz-m.Z)
 	if yaw != m.Yaw || m.Moving {
 		m.Yaw, m.Moving, m.dirty = yaw, false, true
 	}
@@ -317,4 +317,13 @@ func (w *World) killMonster(m *Monster, now time.Time) {
 		return
 	}
 	w.rewardKill(winner, m)
+}
+
+// yawDeg, (dx, dz) yönünü dereceye çevirir (0 = +Z, 90 = +X; istemciyle aynı kural).
+func yawDeg(dx, dz float32) float32 {
+	d := float32(math.Atan2(float64(dx), float64(dz)) * 180 / math.Pi)
+	if d < 0 {
+		d += 360
+	}
+	return d
 }

@@ -1,0 +1,277 @@
+package game
+
+import (
+	"fmt"
+	"math"
+	"sort"
+	"strings"
+	"time"
+
+	"golang.org/x/text/cases"
+	"golang.org/x/text/language"
+
+	"mmo/internal/gamedata"
+	"mmo/internal/pb"
+	"mmo/internal/store"
+)
+
+// Merkezi pazar (kurgu belgesi "11. Merkezi pazar"). Bütün açık ilanlar dünya döngüsünün
+// belleğindedir; her işlem anında yapılır ve veritabanına tek bir işlem olarak sırayla yazılır.
+
+var trLower = cases.Lower(language.Turkish)
+
+// LoadMarket, sunucu açılışında veritabanındaki ilanları yükler (Run'dan önce).
+func (w *World) LoadMarket(listings []store.Listing, maxID int64) {
+	for i := range listings {
+		l := listings[i]
+		w.market[l.ID] = &l
+	}
+	w.nextListingID = maxID
+	w.log.Info("pazar yüklendi", "ilan", len(w.market))
+}
+
+func (w *World) snapshot(p *Player) *store.Character {
+	p.char.X, p.char.Z, p.char.Yaw = p.X, p.Z, p.Yaw
+	p.char.MapID = w.cfg.MapID
+	p.char.Level = p.Level
+	p.char.Exp, p.char.Gold, p.char.HP, p.char.MP = p.exp, p.gold, p.HP, p.MP
+	if p.Dead {
+		p.char.HP = 0
+	}
+	p.char.StatStr, p.char.StatDex, p.char.StatInt, p.char.StatVit = p.alloc.Guc, p.alloc.Cev, p.alloc.Zeka, p.alloc.Day
+	p.char.Inventory, p.char.Equipment = p.inv.MarshalDB()
+	c := *p.char
+	return &c
+}
+
+func (w *World) marketResp(p *Player, seq uint32, env *pb.Envelope) {
+	if p.conn != nil {
+		env.Seq = seq
+		p.conn.Send(env)
+	}
+}
+
+func listResp(r pb.ResultCode, msg string) *pb.Envelope {
+	return &pb.Envelope{Payload: &pb.Envelope_MarketListResp{MarketListResp: &pb.MarketListResponse{Result: r, Message: msg}}}
+}
+func buyResp(r pb.ResultCode, msg string) *pb.Envelope {
+	return &pb.Envelope{Payload: &pb.Envelope_MarketBuyResp{MarketBuyResp: &pb.MarketBuyResponse{Result: r, Message: msg}}}
+}
+func cancelResp(r pb.ResultCode, msg string) *pb.Envelope {
+	return &pb.Envelope{Payload: &pb.Envelope_MarketCancelResp{MarketCancelResp: &pb.MarketCancelResponse{Result: r, Message: msg}}}
+}
+
+func (w *World) countListings(charID int64) int {
+	n := 0
+	for _, l := range w.market {
+		if l.SellerCharID == charID {
+			n++
+		}
+	}
+	return n
+}
+
+func (w *World) handleMarketList(p *Player, seq uint32, req *pb.MarketListRequest) {
+	slot, count := int(req.Slot), int(req.Count)
+	pz := w.data.Genel.Pazar
+	switch {
+	case !w.nearNPC(p, w.data.Genel.Sehir.Pazarci):
+		w.marketResp(p, seq, listResp(pb.ResultCode_ERR_OUT_OF_RANGE, "pazarcıya yaklaş"))
+		return
+	case slot < 0 || slot >= len(p.inv.Slots) || p.inv.Slots[slot].ID == "" || count < 1 || count > p.inv.Slots[slot].Count:
+		w.marketResp(p, seq, listResp(pb.ResultCode_ERR_BAD_REQUEST, "geçersiz eşya veya adet"))
+		return
+	case req.Price < 1 || req.Price > 1_000_000_000_000:
+		w.marketResp(p, seq, listResp(pb.ResultCode_ERR_BAD_REQUEST, "geçersiz fiyat"))
+		return
+	case w.countListings(p.char.ID) >= pz.EnFazlaIlan:
+		w.marketResp(p, seq, listResp(pb.ResultCode_ERR_LIMIT_REACHED, fmt.Sprintf("en fazla %d ilan açabilirsin", pz.EnFazlaIlan)))
+		return
+	}
+	itemID := p.inv.Slots[slot].ID
+	p.inv.Take(slot, count)
+	p.invDirty = true
+	now := time.Now()
+	w.nextListingID++
+	l := &store.Listing{
+		ID: w.nextListingID, SellerCharID: p.char.ID, SellerName: p.Name, ItemID: itemID, Count: count,
+		Price: req.Price, CreatedAt: now, ExpiresAt: now.Add(time.Duration(pz.IlanSuresiSaat) * time.Hour),
+	}
+	w.market[l.ID] = l
+	w.saver.Market(&store.MarketOp{InsertListings: []store.Listing{*l}, Chars: []*store.Character{w.snapshot(p)}})
+	p.lastSave = now
+	w.marketResp(p, seq, listResp(pb.ResultCode_OK, fmt.Sprintf("%s pazara kondu: %d Gold", w.data.Items[itemID].Ad, req.Price)))
+}
+
+func (w *World) listingPB(l *store.Listing, viewer int64) *pb.MarketListing {
+	return &pb.MarketListing{Id: l.ID, ItemId: l.ItemID, Count: int32(l.Count), Price: l.Price,
+		SellerName: l.SellerName, ExpiresAtMs: l.ExpiresAt.UnixMilli(), Mine: l.SellerCharID == viewer}
+}
+
+func (w *World) handleMarketSearch(p *Player, seq uint32, req *pb.MarketSearchRequest) {
+	q := trLower.String(strings.TrimSpace(req.Query))
+	now := time.Now()
+	var found []*store.Listing
+	for _, l := range w.market {
+		it := w.data.Items[l.ItemID]
+		if it == nil || now.After(l.ExpiresAt) {
+			continue
+		}
+		if req.OnlyMine && l.SellerCharID != p.char.ID {
+			continue
+		}
+		if req.Type != "" && it.Tur != req.Type {
+			continue
+		}
+		if (req.MinLevel > 0 && it.Seviye < req.MinLevel) || (req.MaxLevel > 0 && it.Seviye > req.MaxLevel) {
+			continue
+		}
+		if q != "" && !strings.Contains(trLower.String(it.Ad), q) {
+			continue
+		}
+		found = append(found, l)
+	}
+	// Ucuzdan pahalıya (adet başı fiyat), eşitse eskiden yeniye.
+	sort.Slice(found, func(i, j int) bool {
+		a := float64(found[i].Price) / float64(found[i].Count)
+		b := float64(found[j].Price) / float64(found[j].Count)
+		if a != b {
+			return a < b
+		}
+		return found[i].ID < found[j].ID
+	})
+	size := w.data.Genel.Pazar.SayfaBoyu
+	start := max(int(req.Page), 0) * size
+	resp := &pb.MarketSearchResponse{Result: pb.ResultCode_OK}
+	for i := start; i < len(found) && i < start+size; i++ {
+		resp.Listings = append(resp.Listings, w.listingPB(found[i], p.char.ID))
+	}
+	resp.HasMore = len(found) > start+size
+	w.marketResp(p, seq, &pb.Envelope{Payload: &pb.Envelope_MarketSearchResp{MarketSearchResp: resp}})
+}
+
+func (w *World) handleMarketBuy(p *Player, seq uint32, req *pb.MarketBuyRequest) {
+	l := w.market[req.ListingId]
+	switch {
+	case !w.nearNPC(p, w.data.Genel.Sehir.Pazarci):
+		w.marketResp(p, seq, buyResp(pb.ResultCode_ERR_OUT_OF_RANGE, "pazarcıya yaklaş"))
+		return
+	case l == nil || time.Now().After(l.ExpiresAt):
+		w.marketResp(p, seq, buyResp(pb.ResultCode_ERR_NOT_FOUND, "bu ilan artık yok"))
+		return
+	case l.SellerCharID == p.char.ID:
+		w.marketResp(p, seq, buyResp(pb.ResultCode_ERR_BAD_REQUEST, "kendi ilanını alamazsın; iptal edebilirsin"))
+		return
+	case p.gold < l.Price:
+		w.marketResp(p, seq, buyResp(pb.ResultCode_ERR_NOT_ENOUGH_GOLD, "yeterli Gold yok"))
+		return
+	case !p.inv.Space(w.data, []gamedata.ItemCount{{Item: l.ItemID, Count: l.Count}}):
+		w.marketResp(p, seq, buyResp(pb.ResultCode_ERR_INVENTORY_FULL, "envanterinde yer yok"))
+		return
+	}
+	delete(w.market, l.ID)
+	p.gold -= l.Price
+	p.inv.Add(w.data, l.ItemID, l.Count)
+	p.invDirty, p.stateDirty = true, true
+	tax := int64(math.Floor(float64(l.Price) * float64(w.data.Genel.Pazar.VergiYuzde) / 100))
+	earn := l.Price - tax
+	op := &store.MarketOp{
+		DeleteListings: []int64{l.ID},
+		Sales: []store.Sale{{ListingID: l.ID, SellerCharID: l.SellerCharID, BuyerCharID: p.char.ID,
+			ItemID: l.ItemID, Count: l.Count, Price: l.Price, Tax: tax}},
+		Chars: []*store.Character{w.snapshot(p)},
+	}
+	itemName := w.data.Items[l.ItemID].Ad
+	if seller := w.byChar[l.SellerCharID]; seller != nil {
+		seller.gold += earn
+		seller.stateDirty = true
+		op.Chars = append(op.Chars, w.snapshot(seller))
+		w.sendSystem(seller, fmt.Sprintf("Pazarda %d × %s satıldı: +%d Gold (vergi %d)", l.Count, itemName, earn, tax))
+	} else {
+		op.Deliveries = []store.Delivery{{CharacterID: l.SellerCharID, Gold: earn,
+			Reason: fmt.Sprintf("Pazarda %d × %s satıldı (vergi %d)", l.Count, itemName, tax)}}
+	}
+	w.saver.Market(op)
+	w.marketResp(p, seq, buyResp(pb.ResultCode_OK, fmt.Sprintf("%d × %s aldın (−%d Gold)", l.Count, itemName, l.Price)))
+}
+
+func (w *World) handleMarketCancel(p *Player, seq uint32, req *pb.MarketCancelRequest) {
+	l := w.market[req.ListingId]
+	switch {
+	case l == nil || l.SellerCharID != p.char.ID:
+		w.marketResp(p, seq, cancelResp(pb.ResultCode_ERR_NOT_FOUND, "ilan bulunamadı"))
+		return
+	case !w.nearNPC(p, w.data.Genel.Sehir.Pazarci):
+		w.marketResp(p, seq, cancelResp(pb.ResultCode_ERR_OUT_OF_RANGE, "pazarcıya yaklaş"))
+		return
+	case !p.inv.Space(w.data, []gamedata.ItemCount{{Item: l.ItemID, Count: l.Count}}):
+		w.marketResp(p, seq, cancelResp(pb.ResultCode_ERR_INVENTORY_FULL, "envanterinde yer yok"))
+		return
+	}
+	delete(w.market, l.ID)
+	p.inv.Add(w.data, l.ItemID, l.Count)
+	p.invDirty = true
+	w.saver.Market(&store.MarketOp{DeleteListings: []int64{l.ID}, Chars: []*store.Character{w.snapshot(p)}})
+	w.marketResp(p, seq, cancelResp(pb.ResultCode_OK, "ilan kaldırıldı, eşya envanterine döndü"))
+}
+
+// expireListings, süresi dolan ilanları sahibine geri verir (çevrimdışıysa teslimat kutusuna).
+func (w *World) expireListings(now time.Time) {
+	for id, l := range w.market {
+		if now.Before(l.ExpiresAt) {
+			continue
+		}
+		delete(w.market, id)
+		op := &store.MarketOp{DeleteListings: []int64{id}}
+		name := l.ItemID
+		if it := w.data.Items[l.ItemID]; it != nil {
+			name = it.Ad
+		}
+		seller := w.byChar[l.SellerCharID]
+		if seller != nil && w.data.Items[l.ItemID] != nil &&
+			seller.inv.Space(w.data, []gamedata.ItemCount{{Item: l.ItemID, Count: l.Count}}) {
+			seller.inv.Add(w.data, l.ItemID, l.Count)
+			seller.invDirty = true
+			op.Chars = []*store.Character{w.snapshot(seller)}
+			w.sendSystem(seller, fmt.Sprintf("Pazardaki %s satılmadı, envanterine döndü.", name))
+		} else {
+			op.Deliveries = []store.Delivery{{CharacterID: l.SellerCharID, ItemID: l.ItemID, Count: l.Count,
+				Reason: "Pazardaki " + name + " satılmadı"}}
+		}
+		w.saver.Market(op)
+	}
+}
+
+// applyDeliveries, girişte bekleyen Gold/eşyaları karaktere verir. Sığmayan eşyalar sonraki girişe kalır.
+func (w *World) applyDeliveries(p *Player, ds []store.Delivery) {
+	if len(ds) == 0 {
+		return
+	}
+	var done []int64
+	var notes []string
+	for _, d := range ds {
+		if d.ItemID != "" {
+			if w.data.Items[d.ItemID] == nil {
+				done = append(done, d.ID) // eşya veri dosyasından silinmiş
+				continue
+			}
+			if !p.inv.Space(w.data, []gamedata.ItemCount{{Item: d.ItemID, Count: d.Count}}) {
+				continue
+			}
+			p.inv.Add(w.data, d.ItemID, d.Count)
+		}
+		p.gold += d.Gold
+		done = append(done, d.ID)
+		note := d.Reason
+		if d.Gold > 0 {
+			note += fmt.Sprintf(": +%d Gold", d.Gold)
+		}
+		notes = append(notes, note)
+	}
+	if len(done) == 0 {
+		return
+	}
+	p.invDirty, p.stateDirty = true, true
+	w.saver.Market(&store.MarketOp{DeleteDeliveries: done, Chars: []*store.Character{w.snapshot(p)}})
+	p.pendingNotes = append(p.pendingNotes, notes...)
+}

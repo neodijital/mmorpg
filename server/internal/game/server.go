@@ -133,7 +133,12 @@ func (s *Server) enterWorld(ctx context.Context, c *netx.Conn, req *pb.EnterWorl
 		s.Log.Error("karakter yüklenemedi", "hata", err)
 		return joinResult{resp: enterResp(pb.ResultCode_ERR_INTERNAL)}
 	}
+	deliveries, err := s.Store.DeliveriesFor(ctx, ch.ID)
+	if err != nil {
+		s.Log.Error("teslimatlar okunamadı", "hata", err)
+		deliveries = nil // girişi engelleme; sonraki girişte verilir
+	}
 	reply := make(chan joinResult, 1)
-	s.World.Post(evJoin{conn: c, ticket: ticket, char: ch, reply: reply})
+	s.World.Post(evJoin{conn: c, ticket: ticket, char: ch, deliveries: deliveries, reply: reply})
 	return <-reply
 }

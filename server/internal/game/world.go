@@ -83,8 +83,9 @@ type Player struct {
 	gcdUntil    time.Time
 	potionUntil time.Time
 
-	openChest     uint32 // açık sandık penceresi
-	needInit      bool   // GameData + durum bir sonraki tick'te gönderilecek
+	openChest     uint32   // açık sandık penceresi
+	pendingNotes  []string // girişte gösterilecek sistem mesajları (teslimatlar)
+	needInit      bool     // GameData + durum bir sonraki tick'te gönderilecek
 	stateDirty    bool
 	invDirty      bool
 	pendingCombat []*pb.CombatEvent
@@ -101,7 +102,9 @@ type evJoin struct {
 	conn   *netx.Conn
 	ticket session.WorldTicket
 	char   *store.Character
-	reply  chan joinResult
+	// Çevrimdışıyken gelen Gold/eşya (pazar satışları vb.)
+	deliveries []store.Delivery
+	reply      chan joinResult
 }
 
 type evResume struct {
@@ -156,7 +159,11 @@ type World struct {
 	npcs     map[uint32]*Entity
 	chests   map[uint32]*Chest
 	bosses   []*bossState
-	rng      *rand.Rand
+	byChar   map[int64]*Player
+
+	market        map[int64]*store.Listing
+	nextListingID int64
+	rng           *rand.Rand
 
 	stats *Stats
 }
@@ -177,6 +184,8 @@ func NewWorld(cfg WorldConfig, saver *Saver, stats *Stats, log *slog.Logger) *Wo
 		monsters:  make(map[uint32]*Monster),
 		npcs:      make(map[uint32]*Entity),
 		chests:    make(map[uint32]*Chest),
+		byChar:    make(map[int64]*Player),
+		market:    make(map[int64]*store.Listing),
 		rng:       rand.New(rand.NewPCG(uint64(time.Now().UnixNano()), 7)),
 	}
 }
@@ -257,6 +266,7 @@ func (w *World) join(e evJoin) joinResult {
 		if old.char.ID == e.char.ID {
 			// Aynı karakter: veritabanından değil bellekteki güncel halinden devam et.
 			w.attach(old, e.conn)
+			w.applyDeliveries(old, e.deliveries)
 			return joinResult{player: old, resp: w.enterWorldOK(old)}
 		}
 		w.removePlayer(old, "aynı hesapla başka karakter girdi")
@@ -290,8 +300,10 @@ func (w *World) join(e evJoin) joinResult {
 	w.players[p.ID] = p
 	w.byAccount[ch.AccountID] = p
 	w.byName[strings.ToLower(ch.Name)] = p
+	w.byChar[ch.ID] = p
 	w.grid.Add(&p.Entity)
 	w.attach(p, e.conn)
+	w.applyDeliveries(p, e.deliveries)
 	w.stats.Players.Set(int64(len(w.players)))
 	w.log.Info("oyuncu girdi", "isim", p.Name, "varlik", p.ID, "ip", e.conn.RemoteIP, "toplam", len(w.players))
 	return joinResult{player: p, resp: w.enterWorldOK(p)}
@@ -401,6 +413,9 @@ func (w *World) removePlayer(p *Player, reason string) {
 		delete(w.byName, strings.ToLower(p.Name))
 	}
 	delete(w.byResume, p.resumeToken)
+	if w.byChar[p.char.ID] == p {
+		delete(w.byChar, p.char.ID)
+	}
 	w.saveAsync(p)
 	w.stats.Players.Set(int64(len(w.players)))
 	w.log.Info("oyuncu çıktı", "isim", p.Name, "neden", reason, "toplam", len(w.players))
@@ -408,18 +423,8 @@ func (w *World) removePlayer(p *Player, reason string) {
 }
 
 func (w *World) saveAsync(p *Player) {
-	p.char.X, p.char.Z, p.char.Yaw = p.X, p.Z, p.Yaw
-	p.char.MapID = w.cfg.MapID
-	p.char.Level = p.Level
-	p.char.Exp, p.char.Gold, p.char.HP, p.char.MP = p.exp, p.gold, p.HP, p.MP
-	if p.Dead {
-		p.char.HP = 0
-	}
-	p.char.StatStr, p.char.StatDex, p.char.StatInt, p.char.StatVit = p.alloc.Guc, p.alloc.Cev, p.alloc.Zeka, p.alloc.Day
-	p.char.Inventory, p.char.Equipment = p.inv.MarshalDB()
-	snapshot := *p.char
 	p.lastSave = time.Now()
-	w.saver.Save(&snapshot)
+	w.saver.Save(w.snapshot(p))
 }
 
 // ---- Paketler ----
@@ -450,6 +455,14 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 		w.handleOpenChest(p, m.OpenChestReq)
 	case *pb.Envelope_TakeChestReq:
 		w.handleTakeChest(p, m.TakeChestReq)
+	case *pb.Envelope_MarketSearchReq:
+		w.handleMarketSearch(p, env.Seq, m.MarketSearchReq)
+	case *pb.Envelope_MarketListReq:
+		w.handleMarketList(p, env.Seq, m.MarketListReq)
+	case *pb.Envelope_MarketBuyReq:
+		w.handleMarketBuy(p, env.Seq, m.MarketBuyReq)
+	case *pb.Envelope_MarketCancelReq:
+		w.handleMarketCancel(p, env.Seq, m.MarketCancelReq)
 	}
 }
 
@@ -578,6 +591,9 @@ func (w *World) doTick() {
 		w.updateChests(now)
 		w.updateBosses(now)
 	}
+	if tick%(uint32(w.cfg.TickRate)*60) == 0 { // dakikada bir
+		w.expireListings(now)
+	}
 	for _, p := range w.players {
 		w.updatePlayerCombat(p, now)
 	}
@@ -591,6 +607,10 @@ func (w *World) doTick() {
 			p.needInit = false
 			p.conn.Send(w.gameDataMsg())
 			p.stateDirty, p.invDirty = true, true
+			for _, n := range p.pendingNotes {
+				w.sendSystem(p, n)
+			}
+			p.pendingNotes = nil
 		}
 		var upd *pb.WorldUpdate
 		ensure := func() {
