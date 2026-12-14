@@ -164,6 +164,7 @@ Her 3 dakikada bir (ve VPS açılışında) SYSTEM hesabıyla çalışan bir zam
    (eskileri `bin\prev`'e yedekler) ve servisleri başlatır.
 3. Servisler 30 sn içinde ayağa kalkmazsa eski `.exe`'lere geri döner.
 
+İlk çalıştırmada (hangi sürümün çalıştığı henüz kayıtlı olmadığı için) bir kez derleyip yeniden başlatır.
 Başarısız bir commit tekrar tekrar denenmez; `main`'e yeni commit gelince yeniden denenir.
 Log: `C:\oyun\services\logs\auto-update.log` (canlı izleme: `Get-Content C:\oyun\services\logs\auto-update.log -Wait -Tail 30`).
 Elle hemen güncellemek için: `.\scripts\update.ps1`. Kaldırmak için: `.\scripts\uninstall-auto-update.ps1`.

@@ -21,6 +21,8 @@ $BuildDir   = "$RootDir-build"                          # C:\oyun-build
 $LogDir     = Join-Path $RootDir "services\logs"
 $LogFile    = Join-Path $LogDir "auto-update.log"
 $StateFile  = Join-Path $RootDir "services\auto-update.state"
+# Şu an çalışan .exe'lerin hangi commit'ten derlendiği. Yoksa (ilk kurulum veya elle git pull) yeniden derlenir.
+$DeployedFile = Join-Path $RootDir "services\deployed.commit"
 $Branch     = "main"
 $GameServices = @("mmo-login", "mmo-game")
 
@@ -81,7 +83,7 @@ try {
         throw "git fetch başarısız (internet / GitHub erişimi?)"
     }
     $target  = RunOut git @("-C", $BuildDir, "rev-parse", "FETCH_HEAD")
-    $current = RunOut git @("-C", $RootDir, "rev-parse", "HEAD")
+    $current = if (Test-Path $DeployedFile) { (Get-Content $DeployedFile -Raw).Trim() } else { "bilinmiyor" }
 
     if ($target -eq $current -and -not $Force) { exit 0 }   # yeni bir şey yok (log kirletme)
 
@@ -90,7 +92,7 @@ try {
 
     $short = $target.Substring(0, 7)
     $subject = RunOut git @("-C", $BuildDir, "log", "-1", "--format=%s", "FETCH_HEAD")
-    Log "=== Yeni sürüm bulundu: $short '$subject' (çalışan: $($current.Substring(0,7)))"
+    Log "=== Yeni sürüm bulundu: $short '$subject' (çalışan: $($current.Substring(0, [Math]::Min(7, $current.Length))))"
 
     if ((Run git @("-C", $BuildDir, "checkout", "--quiet", "--force", "--detach", $target)) -ne 0) { throw "checkout başarısız" }
     Run git @("-C", $BuildDir, "clean", "-fdq") -Quiet | Out-Null
@@ -154,6 +156,7 @@ try {
     }
 
     if (Test-Path $StateFile) { Remove-Item $StateFile -Force }
+    Set-Content -Path $DeployedFile -Value $target
     Log "=== Güncelleme tamam: $short çalışıyor."
 }
 catch {
