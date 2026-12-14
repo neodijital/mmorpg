@@ -1,7 +1,8 @@
 // Kendi karakterimiz. Hareketi istemcide anında uygular (gecikmesiz his), konumu
 // saniyede 10 kez sunucuya bildirir. Sunucu reddederse (PositionCorrection) geri çekilir.
 //
-// Mobilde: ekrandaki joystick MoveInput'u doldurur. Editörde: WASD / ok tuşları.
+// Mobilde: ekrandaki joystick (VirtualJoystick) MoveInput'u doldurur. Editörde: WASD / ok tuşları.
+// Görünüş CharacterView'de (sınıfa göre model), isim etiketi NameTag'de.
 
 using Mmo.Net.Proto;
 using UnityEngine;
@@ -9,8 +10,11 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 #endif
 
+[RequireComponent(typeof(CharacterView), typeof(NameTag))]
 public class LocalPlayer : MonoBehaviour
 {
+    public static LocalPlayer Instance { get; private set; }
+
     [Tooltip("Ekran joystick'i buraya yazar (-1..1)")]
     public Vector2 MoveInput;
 
@@ -24,11 +28,24 @@ public class LocalPlayer : MonoBehaviour
     bool _wasMoving;
     Vector2 _min, _max;
     bool _active;
+    CharacterView _view;
+    NameTag _tag;
+
+    public bool IsActive => _active;
 
     void Awake()
     {
+        Instance = this;
         // "Ignore Raycast" katmanı: zemin aramasında kendi gövdemize çarpmayalım.
         foreach (var t in GetComponentsInChildren<Transform>(true)) t.gameObject.layer = 2;
+        _view = GetComponent<CharacterView>();
+        _tag = GetComponent<NameTag>();
+        SetVisible(false);
+    }
+
+    void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
     }
 
     void OnEnable()
@@ -50,7 +67,11 @@ public class LocalPlayer : MonoBehaviour
     void HandleState(Mmo.Net.ClientState s)
     {
         if (s == Mmo.Net.ClientState.InWorld && !_active) Spawn();
-        if (s == Mmo.Net.ClientState.Disconnected) _active = false;
+        if (s == Mmo.Net.ClientState.Disconnected)
+        {
+            _active = false;
+            SetVisible(false);
+        }
     }
 
     void Spawn()
@@ -60,14 +81,30 @@ public class LocalPlayer : MonoBehaviour
         _speed = w.MoveSpeed * 0.95f;
         _min = new Vector2(w.MapMin.X, w.MapMin.Z);
         _max = new Vector2(w.MapMax.X, w.MapMax.Z);
-        transform.position = Ground(w.Position.X, w.Position.Z);
+        transform.position = RemoteEntity.Ground(new Vector3(w.Position.X, 0, w.Position.Z));
         transform.rotation = Quaternion.Euler(0, w.Yaw, 0);
+        _view.Setup(w.Character.Class);
+        _tag.Set(w.Character.Name, new Color(0.55f, 1f, 0.55f));
+        MoveInput = Vector2.zero;
+        _wasMoving = false;
         _active = true;
+        SetVisible(true);
+        if (CameraFollow.Instance != null)
+        {
+            CameraFollow.Instance.yaw = w.Yaw;
+            CameraFollow.Instance.Snap();
+        }
+    }
+
+    void SetVisible(bool on)
+    {
+        if (_view.Model != null) _view.Model.gameObject.SetActive(on);
+        _tag.enabled = on;
     }
 
     void HandleCorrection(PositionCorrection c)
     {
-        transform.position = Ground(c.Position.X, c.Position.Z);
+        transform.position = RemoteEntity.Ground(new Vector3(c.Position.X, 0, c.Position.Z));
         transform.rotation = Quaternion.Euler(0, c.Yaw, 0);
     }
 
@@ -77,7 +114,7 @@ public class LocalPlayer : MonoBehaviour
         if (!_active || client.State != Mmo.Net.ClientState.InWorld) return;
 
         Vector2 input = MoveInput;
-        if (input.sqrMagnitude < 0.01f) input = KeyboardInput();
+        if (input.sqrMagnitude < 0.01f && !GameUI.IsTyping) input = KeyboardInput();
         input = Vector2.ClampMagnitude(input, 1f);
         bool moving = input.sqrMagnitude > 0.01f;
 
@@ -87,11 +124,14 @@ public class LocalPlayer : MonoBehaviour
             Vector3 fwd = cam != null ? Vector3.ProjectOnPlane(cam.forward, Vector3.up).normalized : Vector3.forward;
             Vector3 right = cam != null ? Vector3.ProjectOnPlane(cam.right, Vector3.up).normalized : Vector3.right;
             Vector3 dir = fwd * input.y + right * input.x;
+            // Joystick az itilince yavaş yürü, sonuna kadar itilince tam hız.
             Vector3 p = transform.position + dir * (_speed * Time.deltaTime);
             p.x = Mathf.Clamp(p.x, _min.x, _max.x);
             p.z = Mathf.Clamp(p.z, _min.y, _max.y);
-            transform.position = Ground(p.x, p.z);
-            if (dir.sqrMagnitude > 0.0001f) transform.rotation = Quaternion.LookRotation(dir);
+            transform.position = RemoteEntity.Ground(p);
+            if (dir.sqrMagnitude > 0.0001f)
+                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(dir),
+                    1f - Mathf.Exp(-20f * Time.deltaTime));
         }
 
         _sendTimer += Time.deltaTime;
@@ -118,13 +158,5 @@ public class LocalPlayer : MonoBehaviour
 #else
         return Vector2.zero;
 #endif
-    }
-
-    Vector3 Ground(float x, float z)
-    {
-        if (Physics.Raycast(new Vector3(x, 500f, z), Vector3.down, out var hit, 1000f,
-                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-            return new Vector3(x, hit.point.y + 1f, z);
-        return new Vector3(x, 1f, z);
     }
 }

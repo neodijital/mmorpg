@@ -1,0 +1,141 @@
+// Oyundaki tüm görünen isimler ve hata mesajları tek yerde.
+// Sunucu sınıf ve ulusu sadece numara olarak bilir; isimleri burada istediğin gibi değiştirebilirsin.
+
+using System;
+using System.IO;
+using System.Net.Sockets;
+using Mmo.Net;
+using Mmo.Net.Proto;
+using UnityEngine;
+
+public static class GameTexts
+{
+    /// Giriş ekranında görünen oyun adı (henüz kesinleşmedi).
+    public const string GameTitle = "Diyarlar";
+    public const string GameSubtitle = "Mobil MMORPG — Prototip";
+
+    public static string ClassName(CharacterClass c)
+    {
+        switch (c)
+        {
+            case CharacterClass.ClassWarrior: return "Savaşçı";
+            case CharacterClass.ClassRogue: return "Hırsız";
+            case CharacterClass.ClassMage: return "Büyücü";
+            case CharacterClass.ClassPriest: return "Rahip";
+            default: return "?";
+        }
+    }
+
+    public static string ClassDescription(CharacterClass c)
+    {
+        switch (c)
+        {
+            case CharacterClass.ClassWarrior: return "Ağır zırh ve kalkan. Ön safta durur, darbeleri karşılar.";
+            case CharacterClass.ClassRogue: return "Hızlı ve sinsi. Yakın dövüşte ve okla yüksek hasar verir.";
+            case CharacterClass.ClassMage: return "Ateş, buz ve yıldırımla uzaktan büyük alan hasarı.";
+            case CharacterClass.ClassPriest: return "İyileştirir, güçlendirir. Grubun can damarı.";
+            default: return "";
+        }
+    }
+
+    public static Color ClassColor(CharacterClass c)
+    {
+        switch (c)
+        {
+            case CharacterClass.ClassWarrior: return new Color(0.75f, 0.35f, 0.25f);
+            case CharacterClass.ClassRogue: return new Color(0.35f, 0.65f, 0.35f);
+            case CharacterClass.ClassMage: return new Color(0.35f, 0.45f, 0.90f);
+            case CharacterClass.ClassPriest: return new Color(0.92f, 0.85f, 0.55f);
+            default: return Color.gray;
+        }
+    }
+
+    public static string FactionName(Faction f)
+    {
+        switch (f)
+        {
+            case Faction.First: return "Şafak Birliği";
+            case Faction.Second: return "Gece Birliği";
+            default: return "Tarafsız";
+        }
+    }
+
+    public static string FactionDescription(Faction f)
+    {
+        switch (f)
+        {
+            case Faction.First: return "Doğu dağlarının ışığa yemin etmiş halkı.";
+            case Faction.Second: return "Batı ormanlarının gölgede güçlenen halkı.";
+            default: return "";
+        }
+    }
+
+    public static Color FactionColor(Faction f)
+    {
+        switch (f)
+        {
+            case Faction.First: return new Color(0.45f, 0.70f, 1f);
+            case Faction.Second: return new Color(1f, 0.45f, 0.40f);
+            default: return Color.white;
+        }
+    }
+
+    public static string Error(ResultCode code)
+    {
+        switch (code)
+        {
+            case ResultCode.ErrVersionMismatch: return "Oyunun yeni bir sürümü var. Lütfen güncelle.";
+            case ResultCode.ErrRateLimited: return "Çok fazla deneme yaptın. Biraz bekleyip tekrar dene.";
+            case ResultCode.ErrNotAuthenticated: return "Oturum süresi doldu. Tekrar giriş yap.";
+            case ResultCode.ErrInvalidCredentials: return "Kullanıcı adı veya şifre yanlış.";
+            case ResultCode.ErrUsernameTaken: return "Bu kullanıcı adı alınmış.";
+            case ResultCode.ErrInvalidUsername: return "Kullanıcı adı 3-20 karakter olmalı; sadece İngilizce harf, rakam ve _ içerebilir.";
+            case ResultCode.ErrInvalidPassword: return "Şifre 6-64 karakter olmalı.";
+            case ResultCode.ErrAccountBanned: return "Bu hesap engellenmiş.";
+            case ResultCode.ErrNameTaken: return "Bu karakter adı alınmış.";
+            case ResultCode.ErrInvalidName: return "Karakter adı 2-16 harf/rakam olmalı, harfle başlamalı, boşluk içermemeli.";
+            case ResultCode.ErrCharacterLimit: return "Karakter sınırına ulaştın.";
+            case ResultCode.ErrCharacterNotFound: return "Karakter bulunamadı.";
+            case ResultCode.ErrInvalidToken: return "Oturum geçersiz. Tekrar giriş yap.";
+            case ResultCode.ErrServerFull: return "Sunucu dolu. Biraz sonra tekrar dene.";
+            case ResultCode.ErrBadRequest: return "Geçersiz istek.";
+            default: return "Sunucuda bir hata oluştu (" + code + ").";
+        }
+    }
+
+    /// Ağ veya sunucu hatasını oyuncunun anlayacağı cümleye çevirir.
+    public static string Describe(Exception e)
+    {
+        if (e is AggregateException ag && ag.InnerException != null) e = ag.InnerException;
+        if (e is NetException ne) return Error(ne.Code);
+        if (e is SocketException || e is TimeoutException)
+            return "Sunucuya bağlanılamadı. İnternet bağlantını ve sunucu adresini kontrol et.";
+        if (e is IOException) return "Sunucuyla bağlantı koptu. Tekrar dene.";
+        return "Beklenmeyen hata: " + e.Message;
+    }
+
+    // Sunucudaki kurallarla aynı (server/internal/login/server.go).
+    public static string CheckUsername(string u)
+    {
+        if (u.Length < 3 || u.Length > 20) return "Kullanıcı adı 3-20 karakter olmalı.";
+        foreach (char ch in u)
+            if (!(ch == '_' || (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z')))
+                return "Kullanıcı adında sadece İngilizce harf, rakam ve _ olabilir.";
+        return null;
+    }
+
+    public static string CheckPassword(string p)
+    {
+        if (p.Length < 6 || p.Length > 64) return "Şifre 6-64 karakter olmalı.";
+        return null;
+    }
+
+    public static string CheckCharacterName(string n)
+    {
+        if (n.Length < 2 || n.Length > 16) return "Karakter adı 2-16 karakter olmalı.";
+        if (!char.IsLetter(n[0])) return "Karakter adı harfle başlamalı.";
+        foreach (char ch in n)
+            if (!char.IsLetterOrDigit(ch)) return "Karakter adında boşluk veya sembol olamaz.";
+        return null;
+    }
+}

@@ -8,3 +8,6 @@
 *.fbx binary
 *.unity text eol=lf
 *.prefab text eol=lf
+*.bat text eol=crlf
+*.dll binary
+*.asset text eol=lf
