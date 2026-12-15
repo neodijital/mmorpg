@@ -18,7 +18,7 @@ public partial class MapView : Control
     public Rect2 View;          // gösterilen dünya alanı: Position = (x, z) sol üst, Size = (genişlik, yükseklik) metre
     public bool Big;            // büyük harita: yazılar ve geçit adları
     public string Highlight;    // bu canavarın bölgeleri yanıp söner
-    double _time;
+    double _time, _sinceDraw;
 
     public MapView() => MouseFilter = MouseFilterEnum.Ignore;
 
@@ -26,6 +26,10 @@ public partial class MapView : Control
     {
         if (!IsVisibleInTree()) return;
         _time += delta;
+        _sinceDraw += delta;
+        // Telefon için: küçük harita saniyede 15, büyük harita 30 kez çizilir (her karede değil).
+        if (_sinceDraw < (Big ? 1.0 / 30 : 1.0 / 15)) return;
+        _sinceDraw = 0;
         QueueRedraw();
     }
 

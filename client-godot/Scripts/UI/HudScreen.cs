@@ -40,6 +40,7 @@ public partial class HudScreen : UiScreen
     PortraitView _portrait;
     Control _playerPanel, _topRight;
     HudMenu _gameMenu;
+    SettingsPanel _settings;
     MiniMap _miniMap;
     WorldMapWindow _worldMap;
     Control _target;
@@ -182,7 +183,12 @@ public partial class HudScreen : UiScreen
         _barEditor.OnReset = () => { _bar = DefaultBar(); SaveBar(); ApplySlots(); _barEditor.Refresh(); };
         _gameMenu.OnSkills = OpenActionEditor;
 
-        _touch.Blockers.AddRange(new Control[] { _playerPanel, Chat, _topRight, _miniMap, _worldMap, _gameMenu, _death, Popup, EventInvite, _barEditor, _editBar });
+        // Ayarlar (grafik kalitesi): menüden açılır, en üstte durur.
+        _settings = UiKit.Fill(new SettingsPanel { Name = "Ayarlar" });
+        AddChild(_settings);
+        _gameMenu.OnSettings = () => { CloseWindows(); _settings.Open(); };
+
+        _touch.Blockers.AddRange(new Control[] { _playerPanel, Chat, _topRight, _miniMap, _worldMap, _gameMenu, _death, Popup, EventInvite, _barEditor, _editBar, _settings });
         foreach (var w in _windows) _touch.Blockers.Add(w);
         _touch.Blockers.Add(Chest);
 
@@ -584,6 +590,7 @@ public partial class HudScreen : UiScreen
 
     public override void OnShow()
     {
+        _settings.Close();
         _barEditor.Close();
         _gameMenu.Close();
         _worldMap.Close();
@@ -698,6 +705,11 @@ public partial class HudScreen : UiScreen
 
     public override void OnBack()
     {
+        if (_settings.Visible)
+        {
+            _settings.Close();
+            return;
+        }
         if (_barEditor.Visible)
         {
             _barEditor.Close();

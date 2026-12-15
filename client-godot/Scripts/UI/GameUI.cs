@@ -62,7 +62,7 @@ public partial class GameUI : CanvasLayer
 
     public override void _Ready()
     {
-        Engine.MaxFps = 60;
+        GraphicsQuality.Apply();   // FPS, 3D çözünürlük, gölge (Menü → Ayarlar)
         DisplayServer.ScreenSetKeepOn(true);
         // Android "geri" tuşunu kendimiz yönetelim (uygulamayı direkt kapatmasın).
         GetTree().QuitOnGoBack = false;
