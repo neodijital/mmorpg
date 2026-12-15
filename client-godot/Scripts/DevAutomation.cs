@@ -1,11 +1,13 @@
 // Geliştirici aracı: oyunu kendi kendine oynatıp ekran görüntüsü alır (normal oyunda çalışmaz).
 // Kullanım (sunucular açıkken):
-//   godot --path client-godot -- --oto-test --cikti=/tmp/ekranlar [--sunucu=127.0.0.1] [--sinif=1..4]
+//   godot --path client-godot -- --oto-test --cikti=/tmp/ekranlar [--sunucu=127.0.0.1] [--sinif=1..4] [--irk=1|2]
 //   --gecit: yalnızca geçit testi (geçitten geç, öbür haritada yürü, Dönüş tuşu bölgenin girişine getirmeli)
 //   --banka: Bankacı'ya git, bankayı aç, çantada ve bankaya sürükle bırak
 //   --vitrin=<kullanıcı>: var olan hesabın ilk karakteriyle girip çantanın ve eşya detayının görüntüsünü alır (şifre sifre123)
 //   --pazar: pazar meydanı turu (meydan, tezgâhlar, tezgâha dokunma, Pazar sohbeti, tabela, Hazinedar, menü)
 //   --manzara: her bölgenin zemin ve ağaçlarının ekran görüntüsü (şehir + her geçitten bir bölge)
+//   --karakterler: sunucusuz; 4 sınıf × 2 ırk karakter modelini yan yana dizip durma, saldırı, büyü ve ölüm
+//                  anlarının ekran görüntüsünü alır
 // Akış: giriş → kayıt → karakter oluştur → karakter seç → oyuna gir → sohbet → joystick ile yürü → kamera döndür.
 
 using System;
@@ -57,6 +59,8 @@ public partial class DevAutomation : Node
         var ui = GameUI.Instance;
         var client = NetworkManager.Instance.Client;
         if (!string.IsNullOrEmpty(host)) client.LoginHost = host;
+        foreach (var a in OS.GetCmdlineUserArgs())
+            if (a == "--karakterler") { await CharacterLineup(); return; }
         await Wait(1.0);
         await Shot("giris");
 
@@ -77,7 +81,10 @@ public partial class DevAutomation : Node
         foreach (var a in OS.GetCmdlineUserArgs())
             if (a.StartsWith("--sinif=") && int.TryParse(a.Substring(8), out int n)) cls = (CharacterClass)n; // 1 savaşçı, 2 çevik, 3 büyücü, 4 rahip
         _myName = "Deneme" + (DateTime.UtcNow.Ticks % 10000);
-        var c = await client.CreateCharacterAsync(_myName, cls, Faction.First);
+        var race = Faction.First;
+        foreach (var a in OS.GetCmdlineUserArgs())
+            if (a.StartsWith("--irk=") && int.TryParse(a.Substring(6), out int r)) race = (Faction)r; // 1 insan, 2 elf
+        var c = await client.CreateCharacterAsync(_myName, cls, race);
         ui.SelectedCharacterId = c.Id;
         await ui.RefreshCharactersAsync();
         ui.Show(ui.CharacterSelect);
@@ -213,12 +220,18 @@ public partial class DevAutomation : Node
         for (int round = 0; round < 6 && kills < 2; round++)
         {
             var m = Nearest(EntityKind.Monster, null);
-            // Görünürde canavar yoksa şehirden dışarı doğru yürü (sırayla dört yön).
+            // Görünürde canavar yoksa kapılardan birinden kalenin dışına yürü (şehir 128 m'lik surla çevrili).
+            var dirs = new Vector3[] { new(1, 0, 0), new(0, 0, 1), new(-1, 0, 0), new(0, 0, -1) };
             for (int dir = 0; m == null && dir < 4; dir++)
             {
-                var d = new Vector3[] { new(1, 0, 0), new(0, 0, 1), new(-1, 0, 0), new(0, 0, -1) }[dir];
-                await WalkTo(LocalPlayer.Instance.GlobalPosition + d * 45, 6);
-                m = Nearest(EntityKind.Monster, null);
+                await WalkTo(new Vector3(500, 0, 500), 3);
+                for (int step = 1; m == null && step <= 6; step++)
+                {
+                    var before = LocalPlayer.Instance.GlobalPosition;
+                    await WalkTo(new Vector3(500, 0, 500) + dirs[dir] * (step * 30), 4);
+                    m = Nearest(EntityKind.Monster, null);
+                    if (LocalPlayer.Instance.GlobalPosition.DistanceTo(before) < 2) break; // takıldı: başka kapı
+                }
             }
             if (m == null) break;
             // Uzaktaysa önce o yöne yürü (canavar görüş alanının kenarındaysa kaybolabilir).
@@ -764,6 +777,99 @@ public partial class DevAutomation : Node
             await Shot("vitrin_detay" + idx);
         }
         ui.Hud.Inventory.Close();
+    }
+
+    // ------------------------------------------------------------ karakter vitrini (sunucusuz)
+
+    async Task CharacterLineup()
+    {
+        await Wait(0.5);
+        GameUI.Instance.Visible = false;
+        var stage = new Node3D { Name = "Vitrin", Position = new Vector3(0, 400, 0) };
+        GetTree().Root.AddChild(stage);
+        stage.AddChild(new MeshInstance3D
+        {
+            Mesh = new PlaneMesh { Size = new Vector2(40, 20), Material = new StandardMaterial3D { AlbedoColor = new Color(0.42f, 0.55f, 0.32f) } },
+            Position = new Vector3(0, 0, -2),
+        });
+
+        var classes = new[] { CharacterClass.ClassWarrior, CharacterClass.ClassRogue, CharacterClass.ClassMage, CharacterClass.ClassPriest };
+        var views = new System.Collections.Generic.List<CharacterView>();
+        int i = 0;
+        foreach (var race in new[] { Faction.First, Faction.Second })
+        {
+            foreach (var cls in classes)
+            {
+                var v = new CharacterView { Name = $"{cls}_{race}" };
+                stage.AddChild(v);
+                v.Position = new Vector3(-7f + i * 2f, 0, 0);
+                v.Setup(cls, race);
+                var tag = new Label3D
+                {
+                    Text = $"{GameTexts.ClassName(cls)}\n{GameTexts.FactionName(race)}",
+                    FontSize = 40, PixelSize = 0.006f, Position = new Vector3(0, v.NameTagHeight, 0),
+                    Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, OutlineSize = 8,
+                };
+                v.AddChild(tag);
+                views.Add(v);
+                i++;
+            }
+        }
+        var cam = new Camera3D { Fov = 40 };
+        stage.AddChild(cam);
+        cam.Position = new Vector3(0, 2.6f, 15f);
+        cam.LookAt(stage.Position + new Vector3(0, 1.0f, 0));
+        cam.MakeCurrent();
+        await Wait(1.5);
+        foreach (var v in views)
+        {
+            var ear = v.FindChild("Sag", true, false) as Node3D;
+            var sk = v.FindChild("Skeleton3D", true, false) as Skeleton3D;
+            if (ear != null && sk != null)
+                GD.Print($"[OTO-TEST] kulak {v.Name}: {ear.GlobalPosition - v.GlobalPosition} bas={(sk.GlobalTransform * sk.GetBoneGlobalPose(sk.FindBone("Head"))).Origin - v.GlobalPosition} gorunur={ear.IsVisibleInTree()}");
+        }
+        await Shot("karakterler_durma");
+
+        foreach (var v in views) v.PlayAttack(false);
+        await Wait(0.35);
+        await Shot("karakterler_saldiri");
+        await Wait(1.2);
+        foreach (var v in views) v.PlayAttack(true);
+        await Wait(0.55);
+        await Shot("karakterler_buyu");
+
+        // Yakın plan: elf ve insan başları (kulaklar).
+        cam.Position = new Vector3(-6f, 2.0f, 3.2f);
+        cam.LookAt(stage.Position + new Vector3(-6f, 1.6f, 0));
+        await Wait(1.4);
+        await Shot("yakin_savasci");
+        cam.Position = new Vector3(2.0f, 1.9f, 3.0f);
+        cam.LookAt(stage.Position + new Vector3(2.0f, 1.5f, 0));
+        await Shot("yakin_elf_savasci");
+        cam.Position = new Vector3(4.0f, 2.1f, 4.0f);
+        cam.LookAt(stage.Position + new Vector3(4.0f, 1.3f, 0));
+        await Shot("yakin_elf_cevik");
+        cam.Position = new Vector3(5.0f, 2.0f, 3.6f);
+        cam.LookAt(stage.Position + new Vector3(5.0f, 1.4f, 0));
+        await Shot("yakin_elf_buyucu_saglikci");
+        cam.Position = new Vector3(-3.0f, 2.0f, 3.6f);
+        cam.LookAt(stage.Position + new Vector3(-3.0f, 1.4f, 0));
+        await Shot("yakin_insan_buyucu_saglikci");
+
+        cam.Position = new Vector3(0, 2.6f, 15f);
+        cam.LookAt(stage.Position + new Vector3(0, 1.0f, 0));
+        foreach (var v in views) v.SetDead(true);
+        await Wait(1.6);
+        await Shot("karakterler_olum");
+        foreach (var v in views) v.SetDead(false);
+
+        // Yürüme: sağa doğru kaydır.
+        for (int f = 0; f < 40; f++)
+        {
+            foreach (var v in views) { v.RotationDegrees = new Vector3(0, 90, 0); v.Position += new Vector3(0.05f, 0, 0); }
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
+        await Shot("karakterler_yurume");
     }
 
     async Task Shot(string name)

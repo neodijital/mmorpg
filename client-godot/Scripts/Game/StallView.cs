@@ -24,9 +24,9 @@ public partial class StallView : Node3D
     Label3D _sign;
     string _key;
 
-    public void Setup(string sellerName, CharacterClass cls, string title, int listings)
+    public void Setup(string sellerName, CharacterClass cls, string title, int listings, Faction race = Faction.First)
     {
-        string key = $"{sellerName}|{cls}|{title}|{listings}";
+        string key = $"{sellerName}|{cls}|{title}|{listings}|{race}";
         if (key == _key) return;
         _key = key;
         _props?.QueueFree();
@@ -101,7 +101,7 @@ public partial class StallView : Node3D
             Seller = new CharacterView { Name = "Satici", Position = new Vector3(0, 0, -0.15f) };
             AddChild(Seller);
         }
-        Seller.Setup(cls);
+        Seller.Setup(cls, race);
     }
 
     static uint Hash(string s)

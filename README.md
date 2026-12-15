@@ -59,6 +59,9 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   durur; iksir satar, eşya alır (`haritalar.yaml → tuccar`, `mallar` ile ne satacağı seçilir). Tüccar penceresi türlere göre
   sekmeli ve ikonlu; her eşyaya dokununca bilgi kartı açılır: saldırı, defans, ek özellikler, gereken seviye/sınıf (karşılanmıyorsa
   kırmızı), takılı olanla karşılaştırma ve fiyat. Aynı kart çantada ve pazarda da görünür.
+- **Karakter modelleri (0.15.0):** dört sınıfın insan ve elf için animasyonlu 3D modeli (Quaternius RPG Characters, CC0).
+  Elfler ince ve uzun, sivri kulaklı, kendi renkleriyle; saldırı, büyü, vurulma ve ölüm animasyonları dövüşe bağlı.
+  Ayrıntı: [client-godot/README.md](client-godot/README.md) bölüm 4.
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;
   `server/guncelleme/` klasöründe daha yeni bir APK varsa "Güncelle" der ve tarayıcıyla indirtir. Ayrıntı: [server/guncelleme/OKU.md](server/guncelleme/OKU.md).
 - **Oyun verisi `server/data/*.yaml`:** sınıflar, skill'ler, canavarlar, bölgeler, bosslar, eşyalar, XP tablosu ve genel

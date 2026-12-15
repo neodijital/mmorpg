@@ -112,6 +112,7 @@ public partial class WorldView : Node3D
     void ShowCombat(CombatEvent c, uint myId)
     {
         OnCombat?.Invoke(c);
+        AnimateCombat(c, myId);
         if (!HeadOf(c.TargetId, out var pos)) return;
         bool mine = c.AttackerId == myId;
         bool onMe = c.TargetId == myId;
@@ -131,6 +132,24 @@ public partial class WorldView : Node3D
                 FloatingText.Spawn(this, pos, c.Amount.ToString(), onMe ? new Color(1f, 0.35f, 0.3f) : Colors.White);
                 break;
         }
+    }
+
+    /// Vuranın saldırı/büyü animasyonu, vurulan oyuncunun sarsılması.
+    void AnimateCombat(CombatEvent c, uint myId)
+    {
+        bool skill = !string.IsNullOrEmpty(c.SkillId);
+        var attacker = PlayerView(c.AttackerId, myId);
+        attacker?.PlayAttack(skill);
+        if (c.Kind == CombatKind.Hit || c.Kind == CombatKind.Crit)
+        {
+            if (c.TargetId != c.AttackerId) PlayerView(c.TargetId, myId)?.PlayHit();
+        }
+    }
+
+    CharacterView PlayerView(uint id, uint myId)
+    {
+        if (id == myId) return LocalPlayer.Instance?.View;
+        return TryGet(id, out var e) && e.Kind == EntityKind.Player ? e.View : null;
     }
 
     public void Clear()
