@@ -1,0 +1,33 @@
+# Kâhya: giriş ödülü ve günlük görevler. Kurgu belgesi: "12. Görevler ve ödüller".
+# Kâhya şehirde durur (yeri genel.yaml → sehir → kahya). Ona dokununca pencere açılır.
+
+# Gün değişimi: İstanbul saatiyle bu saatte (0 = gece yarısı) giriş ödülü günü ilerler ve günlük görevler yenilenir.
+sifirlama_saati: 0
+
+# ---------------- Giriş ödülü ----------------
+# Her gün Kâhya'dan bir kez alınır. Üst üste gelirsen bir sonraki güne geçersin;
+# bir gün kaçırırsan 1. güne dönersin. 7. günden sonra yine 1. gün başlar.
+# esyalar: "kod" veya "kod xADET".
+giris_odulu:
+  - { gun: 1, gold: 100, esyalar: ["kucuk_can_iksiri x10"] }
+  - { gun: 2, gold: 150, esyalar: ["bronz_kutu"] }
+  - { gun: 3, gold: 200, esyalar: ["kucuk_mana_iksiri x10", "bronz_kutu"] }
+  - { gun: 4, gold: 300, esyalar: ["gumus_kutu"] }
+  - { gun: 5, gold: 400, esyalar: ["orta_can_iksiri x10", "bronz_kutu x2"] }
+  - { gun: 6, gold: 500, esyalar: ["gumus_kutu x2"] }
+  - { gun: 7, gold: 1000, esyalar: ["altin_kutu"] }
+
+# ---------------- Günlük görevler ----------------
+# Her gün oyuncuya, seviyesine uyan görevlerden bu kadarı rastgele verilir.
+gunluk_gorev_sayisi: 3
+# canavar: canavarlar.yaml'daki kod. adet: kaç tane kesilecek (ödülü alan sayılır).
+# seviye: "1-10" → bu seviyedeki oyunculara çıkar.
+# odul: gold, xp ve eşyalar; görev bitince Kâhya'dan "Teslim Et" ile alınır.
+gorevler:
+  - { kod: domuz_avi,     ad: Domuz Avı,         canavar: yaban_domuzu, adet: 15, seviye: "1-8",   odul: { gold: 120,  xp: 150,   esyalar: ["bronz_kutu"] } }
+  - { kod: domuz_temizligi, ad: Tarlaları Koru,  canavar: yaban_domuzu, adet: 30, seviye: "1-6",   odul: { gold: 200,  xp: 250,   esyalar: ["kucuk_can_iksiri x10"] } }
+  - { kod: kurt_surusu,   ad: Kurt Sürüsü,       canavar: boz_kurt,     adet: 20, seviye: "3-12",  odul: { gold: 300,  xp: 600,   esyalar: ["bronz_kutu"] } }
+  - { kod: ag_temizligi,  ad: Ağları Temizle,    canavar: dev_orumcek,  adet: 20, seviye: "6-15",  odul: { gold: 500,  xp: 1500,  esyalar: ["bronz_kutu x2"] } }
+  - { kod: gulyabani_avi, ad: Gece Bekçisi,      canavar: gulyabani,    adet: 20, seviye: "9-18",  odul: { gold: 800,  xp: 4000,  esyalar: ["gumus_kutu"] } }
+  - { kod: tas_kiran,     ad: Taş Kıran,         canavar: tas_dev,      adet: 15, seviye: "13-22", odul: { gold: 1200, xp: 9000,  esyalar: ["gumus_kutu"] } }
+  - { kod: kabus_sonu,    ad: Kâbusların Sonu,   canavar: karabasan,    adet: 15, seviye: "17-60", odul: { gold: 2000, xp: 18000, esyalar: ["gumus_kutu x2"] } }

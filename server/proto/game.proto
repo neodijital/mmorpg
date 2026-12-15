@@ -644,6 +644,75 @@ message ErrorResponse {
 }
 
 // Kablodaki her paket bir Envelope'tur.
+// ---- Giriş ödülü ve günlük görevler (Kâhya NPC'si) ----
+
+message LoginRewardDay {
+  int32 day = 1;
+  int64 gold = 2;
+  repeated ItemStack items = 3;
+}
+
+message QuestInfo {
+  string id = 1;
+  string name = 2;
+  string monster_id = 3;
+  int32 need = 4;
+  int32 have = 5;
+  bool claimed = 6;
+  int64 reward_gold = 7;
+  int64 reward_xp = 8;
+  repeated ItemStack reward_items = 9;
+}
+
+// Sunucu girişte ve her değişiklikte gönderir.
+message RewardState {
+  repeated LoginRewardDay login_days = 1;
+  int32 login_day = 2;      // bugün alınabilecek (ya da alınmış) gün: 1..7
+  bool login_claimed = 3;   // bugünkü ödül alındı mı
+  repeated QuestInfo quests = 4;
+  int64 next_reset_ms = 5;  // görevlerin yenileneceği an (Unix ms)
+}
+
+message ClaimLoginRewardRequest {}
+message ClaimQuestRequest {
+  string quest_id = 1;
+}
+
+// Kutu açıldı: içinden çıkanlar (açan oyuncuya).
+message BoxOpened {
+  string box_id = 1;
+  int64 gold = 2;
+  repeated ItemStack items = 3;
+}
+
+// ---- Saatli etkinlikler (etkinlikler.yaml) ----
+
+// Etkinlik saati geldi: istemci Kabul / Reddet ekranı gösterir.
+message EventInvite {
+  string event_id = 1;
+  string name = 2;
+  string description = 3;
+  string map_name = 4;
+  int64 accept_until_ms = 5; // bu ana kadar kabul edilebilir
+  int32 duration_min = 6;
+}
+
+// Davete cevap. accept=false: reddet.
+message EventReply {
+  string event_id = 1;
+  bool accept = 2;
+}
+
+// Katıldığın etkinliğin durumu (katılınca, değişince ve bitince gelir). active=false: etkinlik bitti ya da çıktın.
+message EventStatus {
+  string event_id = 1;
+  string name = 2;
+  bool active = 3;
+  int64 ends_ms = 4;
+  int32 players = 5;
+  string info = 6; // etkinliğe özel kısa bilgi (örnek: "Dalga 3/10")
+}
+
 message Envelope {
   // İstemci istek gönderirken bir sıra numarası koyar; sunucu yanıtta aynısını döner.
   // Sunucudan kendiliğinden gelen paketlerde 0'dır.
@@ -703,6 +772,15 @@ message Envelope {
     // demirci
     UpgradeRequest upgrade_req = 70;
     UpgradeResponse upgrade_resp = 71;
+    // giriş ödülü, günlük görevler, kutular
+    RewardState reward_state = 72;
+    ClaimLoginRewardRequest claim_login_req = 73;
+    ClaimQuestRequest claim_quest_req = 74;
+    BoxOpened box_opened = 75;
+    // saatli etkinlikler
+    EventInvite event_invite = 76;
+    EventReply event_reply = 77;
+    EventStatus event_status = 78;
 
     // ortak
     Ping ping = 90;

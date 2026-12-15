@@ -40,6 +40,7 @@ public partial class NpcView : Node3D
         "tuccar" => "Dükkân",
         "pazarci" => "Pazar",
         "demirci" => "Eşya Yükseltme",
+        "kahya" => "Ödüller · Görevler",
         _ => "",
     };
 
@@ -221,6 +222,7 @@ public partial class NpcView : Node3D
             "tuccar" => new Color(0.55f, 0.25f, 0.6f),
             "pazarci" => new Color(0.2f, 0.45f, 0.65f),
             "demirci" => new Color(0.35f, 0.3f, 0.28f),
+            "kahya" => new Color(0.2f, 0.5f, 0.3f),
             _ => new Color(0.5f, 0.45f, 0.3f),
         };
         var robeM = Mat.Solid(robe);
@@ -250,6 +252,12 @@ public partial class NpcView : Node3D
                     new Vector3(0, 2.0f, 0));
                 Mat.Part(root, new CylinderMesh { TopRadius = 0.22f, BottomRadius = 0.16f, Height = 0.22f }, Mat.Solid(new Color(0.6f, 0.42f, 0.2f)),
                     new Vector3(-0.42f, 0.9f, 0.2f));
+                break;
+            case "kahya": // fes + elinde tomar (görev listesi)
+                Mat.Part(root, new CylinderMesh { TopRadius = 0.15f, BottomRadius = 0.19f, Height = 0.22f }, Mat.Solid(new Color(0.7f, 0.12f, 0.12f)),
+                    new Vector3(0, 2.0f, 0));
+                Mat.Part(root, new CylinderMesh { TopRadius = 0.06f, BottomRadius = 0.06f, Height = 0.4f }, Mat.Solid(new Color(0.93f, 0.88f, 0.72f)),
+                    new Vector3(0.42f, 0.95f, 0.25f), new Vector3(0, 0, 90));
                 break;
             case "demirci": // deri önlük + çekiç
                 Mat.Part(root, new BoxMesh { Size = new Vector3(0.5f, 0.9f, 0.05f) }, Mat.Solid(new Color(0.45f, 0.28f, 0.15f)),

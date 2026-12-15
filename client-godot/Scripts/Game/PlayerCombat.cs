@@ -351,6 +351,7 @@ public partial class PlayerCombat : Node
         else if (e.TypeId == "tuccar") GameUI.Instance?.Hud.OpenShop();
         else if (e.TypeId == "pazarci") GameUI.Instance?.Hud.OpenMarket();
         else if (e.TypeId == "demirci") GameUI.Instance?.Hud.OpenSmith();
+        else if (e.TypeId == "kahya") GameUI.Instance?.Hud.OpenKahya();
     }
 
     /// NPC'nin yakınında mıyız (dükkân/pazar penceresi açıkken uzaklaşınca kapansın diye).

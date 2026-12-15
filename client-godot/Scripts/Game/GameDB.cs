@@ -160,6 +160,7 @@ public static class GameDB
             case "kemer": return "Kemer";
             case "kolye": return "Kolye";
             case "parsomen": return "Parşömen";
+            case "kutu": return "Kutu";
             default: return "Eşya";
         }
     }

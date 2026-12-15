@@ -174,6 +174,21 @@ public partial class DevAutomation : Node
             await Shot("pazar");
             ui.Hud.Market.Close();
         }
+        if (await GoTo(pc, "kahya"))
+        {
+            for (int i = 0; i < 30 && client.Rewards == null; i++) await Wait(0.1);
+            await Wait(0.6);
+            await Shot("kahya");
+            long g0 = client.Me.Gold;
+            client.ClaimLoginReward();
+            for (int i = 0; i < 30 && !(client.Rewards?.LoginClaimed ?? false); i++) await Wait(0.1);
+            await Wait(0.4);
+            await Shot("kahya_alindi");
+            GD.Print($"[OTO-TEST] giriş ödülü: {g0} → {client.Me.Gold} Gold, alındı={client.Rewards?.LoginClaimed}");
+            if (!(client.Rewards?.LoginClaimed ?? false)) throw new Exception("giriş ödülü alınamadı");
+            ui.Hud.Kahya.Close();
+        }
+        if (Array.IndexOf(OS.GetCmdlineUserArgs(), "--etkinlik") >= 0) await TimedEvent(ui);
 
         // En yakın canavara saldır, ölene kadar bekle.
         long exp0 = client.Me.Exp;
@@ -248,6 +263,22 @@ public partial class DevAutomation : Node
         await Shot("canta_sonra");
         ui.Hud.Inventory.Close();
         if (kills == 0) throw new Exception("hiç canavar öldürülemedi");
+    }
+
+    /// Saatli etkinlik: sunucu DIYARLAR_ETKINLIK_TEST ile başlatılır; davet gelince kabul et, etkinlik haritasına geç.
+    async Task TimedEvent(GameUI ui)
+    {
+        for (int i = 0; i < 600 && !ui.Hud.EventInvite.Visible; i++) await Wait(0.1);
+        if (!ui.Hud.EventInvite.Visible) throw new Exception("etkinlik daveti gelmedi");
+        await Wait(0.5);
+        await Shot("etkinlik_davet");
+        var x0 = LocalPlayer.Instance.Position.X;
+        ui.Hud.EventInvite.Reply(true);
+        for (int i = 0; i < 100 && Mathf.Abs(LocalPlayer.Instance.Position.X - x0) < 200; i++) await Wait(0.1);
+        if (Mathf.Abs(LocalPlayer.Instance.Position.X - x0) < 200) throw new Exception("etkinlik haritasına geçilemedi");
+        await Wait(2.0);
+        await Shot("etkinlik_haritasi");
+        GD.Print($"[OTO-TEST] etkinlik haritası: {LocalPlayer.Instance.Position}, şerit={ui.Hud.EventBanner.Visible}");
     }
 
     /// Geçit: taşa dokun, öbür haritaya geç, sonra joystick'le yürü (geçitten sonra takılma hatası için).
@@ -422,7 +453,7 @@ public partial class DevAutomation : Node
         for (int i = 0; i < 200; i++)
         {
             await Wait(0.1);
-            if (hud.Shop.Visible || hud.Market.Visible) return true;
+            if (hud.Shop.Visible || hud.Market.Visible || hud.Smith.Visible || hud.Kahya.Visible) return true;
         }
         GD.Print("[OTO-TEST] NPC'ye varılamadı: " + npc);
         return false;
