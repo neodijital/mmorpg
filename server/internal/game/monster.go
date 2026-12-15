@@ -48,7 +48,8 @@ type Monster struct {
 
 	dmg     map[uint32]int64 // oyuncu → verdiği hasar (ödül için)
 	lastHit uint32
-	isBoss  bool // zamanlamayı boss.go yapar; kendiliğinden yeniden doğmaz
+	isBoss  bool      // zamanlamayı boss.go yapar; kendiliğinden yeniden doğmaz
+	event   *eventRun // etkinlik canavarı: yeniden doğmaz, ölünce dünyadan silinir
 }
 
 func (m *Monster) fighter() fighter {
@@ -238,6 +239,12 @@ func (w *World) updateMonster(m *Monster, now time.Time, dt float32) {
 			w.grid.Remove(&m.Entity)
 			m.inGrid = false
 		}
+		if m.event != nil {
+			if !m.inGrid {
+				delete(w.monsters, m.ID)
+			}
+			return
+		}
 		if !m.isBoss && now.After(m.respawnAt) {
 			w.respawnMonster(m, now)
 		}
@@ -383,6 +390,9 @@ func (w *World) killMonster(m *Monster, now time.Time) {
 				winner, best = p, dmg
 			}
 		}
+	}
+	if m.event != nil {
+		w.eventKill(m)
 	}
 	clear(m.dmg)
 	if winner == nil || winner.Dead {

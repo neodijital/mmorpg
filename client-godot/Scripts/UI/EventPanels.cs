@@ -107,12 +107,44 @@ public partial class EventBanner : PanelContainer
         if (_st == null) return;
         long left = Math.Max(0, (_st.EndsMs - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()) / 1000);
         string s = $"{_st.Name} · {left / 60}:{left % 60:00} · {_st.Players} kişi";
-        if (!string.IsNullOrEmpty(_st.Info)) s += " · " + _st.Info;
+        if (!string.IsNullOrEmpty(_st.Info)) s += "\n" + _st.Info;
         _text.Text = s;
     }
 
     public override void _Process(double delta)
     {
         if (Visible) Update();
+    }
+}
+
+/// Ekranın üstünde birkaç saniye duran büyük duyuru (etkinliğe az kaldı vb.).
+public partial class EventNoticeLabel : PanelContainer
+{
+    Label _text;
+    double _until;
+
+    public EventNoticeLabel()
+    {
+        var sb = UiTheme.Box(new Color(0.1f, 0.06f, 0.02f, 0.88f), 18);
+        sb.BorderColor = UiTheme.Accent;
+        sb.SetBorderWidthAll(3);
+        sb.SetCornerRadiusAll(14);
+        AddThemeStyleboxOverride("panel", sb);
+        MouseFilter = MouseFilterEnum.Ignore;
+        _text = UiKit.Label(this, "", UiTheme.FontNormal, new Color(1f, 0.85f, 0.4f), HorizontalAlignment.Center);
+        _text.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        Visible = false;
+    }
+
+    public void Show(EventNotice n)
+    {
+        _text.Text = n.Text;
+        _until = Time.GetTicksMsec() / 1000.0 + Math.Max(3, n.Seconds);
+        Visible = true;
+    }
+
+    public override void _Process(double delta)
+    {
+        if (Visible && Time.GetTicksMsec() / 1000.0 > _until) Visible = false;
     }
 }

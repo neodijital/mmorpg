@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
 
 	"gopkg.in/yaml.v3"
 
@@ -398,12 +399,39 @@ type Event struct {
 	SureDk    int      `yaml:"sure_dk"`
 	MinSeviye int32    `yaml:"min_seviye"`
 	Acik      *bool    `yaml:"acik"` // yazılmazsa açık
+	Tur       string   `yaml:"tur"`  // dalga | hazine
+	Gunler    []string `yaml:"gunler"`
+	Odul      struct {
+		Herkes string   `yaml:"herkes"`
+		Sira   []string `yaml:"sira"`
+	} `yaml:"odul"`
+	DalgaSuresiSn int        `yaml:"dalga_suresi_sn"`
+	DogmaYaricap  float32    `yaml:"dogma_yaricap"`
+	Dalgalar      [][]string `yaml:"dalgalar"`
+	Hazine        struct {
+		Adet    int     `yaml:"adet"`
+		Yaricap float32 `yaml:"yaricap"`
+	} `yaml:"hazine"`
 
-	Map   *Harita  `yaml:"-"`
-	Times [][2]int `yaml:"-"` // [saat, dakika]
+	Map   *Harita               `yaml:"-"`
+	Times [][2]int              `yaml:"-"` // [saat, dakika]
+	Days  map[time.Weekday]bool `yaml:"-"` // boşsa her gün
+	Waves [][]MonsterCount      `yaml:"-"`
+}
+
+// MonsterCount: bir dalgadaki canavar türü ve sayısı.
+type MonsterCount struct {
+	Monster string
+	Count   int
+}
+
+var weekdays = map[string]time.Weekday{
+	"pazartesi": time.Monday, "sali": time.Tuesday, "carsamba": time.Wednesday, "persembe": time.Thursday,
+	"cuma": time.Friday, "cumartesi": time.Saturday, "pazar": time.Sunday,
 }
 
 type eventsFile struct {
+	UyariDk       int     `yaml:"uyari_dk"`
 	KabulSuresiSn int     `yaml:"kabul_suresi_sn"`
 	Etkinlikler   []Event `yaml:"etkinlikler"`
 }
@@ -576,6 +604,7 @@ type Data struct {
 	ItemOrder []*Item
 
 	Events      []*Event
+	EventWarn   int // başlamadan kaç dakika önce uyarılır
 	EventAccept int // davetin açık kaldığı saniye
 
 	Pools   map[string]*Havuz
@@ -1165,6 +1194,10 @@ func Load(dir string) (*Data, error) {
 // loadEvents, etkinlikler.yaml'ı doğrular.
 func (d *Data) loadEvents(ef *eventsFile, bad func(string, ...any)) {
 	d.EventAccept = ef.KabulSuresiSn
+	d.EventWarn = ef.UyariDk
+	if d.EventWarn < 0 || d.EventWarn > 120 {
+		bad("etkinlikler.yaml: uyari_dk 0 ile 120 arasında olmalı")
+	}
 	if d.EventAccept < 10 || d.EventAccept > 600 {
 		bad("etkinlikler.yaml: kabul_suresi_sn 10 ile 600 arasında olmalı")
 	}
@@ -1204,6 +1237,66 @@ func (d *Data) loadEvents(ef *eventsFile, bad func(string, ...any)) {
 				continue
 			}
 			e.Times = append(e.Times, [2]int{hh, mm})
+		}
+		e.Days = map[time.Weekday]bool{}
+		for _, g := range e.Gunler {
+			wd, ok := weekdays[strings.ToLower(strings.TrimSpace(g))]
+			if !ok {
+				bad("etkinlikler.yaml: %s: gün %q tanınmıyor (pazartesi, sali, carsamba, persembe, cuma, cumartesi, pazar)", e.Kod, g)
+			}
+			e.Days[wd] = true
+		}
+		for _, k := range append([]string{e.Odul.Herkes}, e.Odul.Sira...) {
+			if k != "" && d.Items[k] == nil {
+				bad("etkinlikler.yaml: %s: ödül %q esyalar.yaml'da yok", e.Kod, k)
+			}
+		}
+		if len(e.Odul.Sira) > 10 {
+			bad("etkinlikler.yaml: %s: odul.sira en fazla 10 kutu olabilir", e.Kod)
+		}
+		switch e.Tur {
+		case "dalga":
+			if len(e.Dalgalar) == 0 {
+				bad("etkinlikler.yaml: %s: dalga etkinliğinin en az bir dalgası olmalı", e.Kod)
+			}
+			if e.DalgaSuresiSn < 10 {
+				bad("etkinlikler.yaml: %s: dalga_suresi_sn en az 10 olmalı", e.Kod)
+			}
+			if e.DogmaYaricap <= 0 {
+				e.DogmaYaricap = 30
+			}
+			for wi, wave := range e.Dalgalar {
+				var mc []MonsterCount
+				for _, s := range wave {
+					kod, n := strings.TrimSpace(s), 1
+					if a, b, ok := strings.Cut(kod, " x"); ok {
+						v, err := strconv.Atoi(strings.TrimSpace(b))
+						if err != nil || v < 1 || v > 50 {
+							bad("etkinlikler.yaml: %s: %d. dalga: %q anlaşılmadı (örnek: \"gulyabani x6\", en fazla 50)", e.Kod, wi+1, s)
+							continue
+						}
+						kod, n = strings.TrimSpace(a), v
+					}
+					if d.Monsters[kod] == nil {
+						bad("etkinlikler.yaml: %s: %d. dalga: canavar %q canavarlar.yaml'da yok", e.Kod, wi+1, kod)
+						continue
+					}
+					mc = append(mc, MonsterCount{Monster: kod, Count: n})
+				}
+				if len(mc) == 0 {
+					bad("etkinlikler.yaml: %s: %d. dalga boş", e.Kod, wi+1)
+				}
+				e.Waves = append(e.Waves, mc)
+			}
+		case "hazine":
+			if e.Hazine.Adet < 1 || e.Hazine.Adet > 200 {
+				bad("etkinlikler.yaml: %s: hazine.adet 1 ile 200 arasında olmalı", e.Kod)
+			}
+			if e.Hazine.Yaricap < 10 {
+				bad("etkinlikler.yaml: %s: hazine.yaricap en az 10 olmalı", e.Kod)
+			}
+		default:
+			bad("etkinlikler.yaml: %s: tur %q tanınmıyor (dalga veya hazine)", e.Kod, e.Tur)
 		}
 		d.Events = append(d.Events, e)
 	}

@@ -11,15 +11,36 @@ import (
 
 func TestNextEventTime(t *testing.T) {
 	w := testWorld()
-	cfg := w.data.Events[0]
-	now := time.Date(2026, 12, 15, 21, 0, 0, 0, istanbul)
-	if got := nextEventTime(cfg, now); got.Hour() != 22 || got.Day() != 15 {
-		t.Fatalf("21:00'dan sonra 22:00 olmalı: %v", got)
+	dalga, hazine := w.data.Events[0], w.data.Events[1]
+	tue := time.Date(2026, 12, 15, 21, 0, 0, 0, istanbul) // salı
+	if got := nextEventTime(hazine, tue); got.Day() != 15 || got.Hour() != 23 {
+		t.Fatalf("hazine salı 23:00 olmalı: %v", got)
 	}
-	now = time.Date(2026, 12, 15, 23, 0, 0, 0, istanbul)
-	if got := nextEventTime(cfg, now); got.Hour() != 20 || got.Day() != 16 {
-		t.Fatalf("23:00'dan sonra ertesi gün 20:00 olmalı: %v", got)
+	if got := nextEventTime(dalga, tue); got.Day() != 16 || got.Hour() != 23 {
+		t.Fatalf("dalga çarşamba 23:00 olmalı: %v", got)
 	}
+	if got := nextEventTime(hazine, tue.Add(150*time.Minute)); got.Day() != 17 {
+		t.Fatalf("salı 23:30'dan sonra hazine perşembe olmalı: %v", got)
+	}
+}
+
+func TestEventWarning(t *testing.T) {
+	w := testWorld()
+	w.setupEvents(time.Now())
+	ev := w.timedEvents[0]
+	_, tc := join(t, w, 1, "Ayse", 300, 300)
+	tc.drain()
+	ev.next, ev.warned = time.Now().Add(9*time.Minute), false
+	w.updateEvents(time.Now())
+	for i := 0; i < 50; i++ {
+		if n := tc.next(t).GetEventNotice(); n != nil {
+			if !ev.warned || n.Text == "" {
+				t.Fatal("uyarı eksik")
+			}
+			return
+		}
+	}
+	t.Fatal("uyarı gelmedi")
 }
 
 func waitInvite(t *testing.T, tc *testClient) *pb.EventInvite {
@@ -74,8 +95,8 @@ func TestEventInviteJoinAndReturn(t *testing.T) {
 	// Kabul süresi biter: etkinlik başlar.
 	ev.inviteUntil = time.Now().Add(-time.Second)
 	w.updateEvents(time.Now())
-	if ev.phase != evRunning {
-		t.Fatal("etkinlik başlamalı")
+	if ev.phase != evRunning || ev.wave != 1 || len(ev.monsters) == 0 {
+		t.Fatalf("etkinlik başlamalı ve ilk dalga gelmeli: dalga %d", ev.wave)
 	}
 	w.handleEventReply(b, &pb.EventReply{EventId: ev.cfg.Kod, Accept: true})
 	if b.event != nil {
@@ -90,6 +111,12 @@ func TestEventInviteJoinAndReturn(t *testing.T) {
 	}
 	if a.X < 290 || a.X > 310 || a.Z < 290 || a.Z > 310 {
 		t.Fatalf("geldiği yere dönmeli: %v %v", a.X, a.Z)
+	}
+	if a.inv.Count("bronz_kutu") != 1 || a.inv.Count("altin_kutu") != 0 {
+		t.Fatal("sona kalan herkese bronz kutu; puansız olan ilk sıra ödülü almamalı")
+	}
+	if len(w.monsters) != 0 {
+		t.Fatalf("etkinlik canavarları kalkmalı: %d", len(w.monsters))
 	}
 	if ev.cfg.Enabled() != !ev.next.IsZero() || (!ev.next.IsZero() && !ev.next.After(time.Now())) {
 		t.Fatal("sonraki saat kurulmalı (kapalıysa kurulmamalı)")
@@ -129,5 +156,101 @@ func TestEventMapLoginGoesToCity(t *testing.T) {
 			Class: int16(pb.CharacterClass_CLASS_WARRIOR), Faction: 1, HP: 1_000_000, MP: 1_000_000}})
 	if res.player == nil || w.data.MapAt(res.player.X, res.player.Z) == h {
 		t.Fatal("etkinlik haritasında kalmış oyuncu şehirde başlamalı")
+	}
+}
+
+func startEvent(t *testing.T, w *World, ev *eventRun, ps ...*Player) {
+	t.Helper()
+	ev.next = time.Now().Add(-time.Second)
+	ev.warned = true
+	w.updateEvents(time.Now())
+	for _, p := range ps {
+		p.Level = 12
+		w.handleEventReply(p, &pb.EventReply{EventId: ev.cfg.Kod, Accept: true})
+	}
+	ev.inviteUntil = time.Now().Add(-time.Second)
+	w.updateEvents(time.Now())
+	if ev.phase != evRunning {
+		t.Fatal("etkinlik başlamalı")
+	}
+}
+
+func TestEventWavesAndRewards(t *testing.T) {
+	w := testWorld()
+	w.setupEvents(time.Now())
+	ev := w.timedEvents[0]
+	a, _ := join(t, w, 1, "Ayse", 300, 300)
+	b, _ := join(t, w, 2, "Veli", 300, 300)
+	startEvent(t, w, ev, a, b)
+	for wave := 1; wave <= len(ev.cfg.Waves); wave++ {
+		if ev.wave != wave {
+			t.Fatalf("dalga %d beklenirken %d", wave, ev.wave)
+		}
+		for _, m := range ev.monsters {
+			if !m.Dead {
+				m.dmg[a.ID] = 100
+				m.dmg[b.ID] = 10
+				w.killMonster(m, time.Now())
+			}
+		}
+		w.updateEvents(time.Now())
+	}
+	if ev.phase != evIdle {
+		t.Fatal("son dalga temizlenince etkinlik erken bitmeli")
+	}
+	if a.inv.Count("altin_kutu") != 1 || a.inv.Count("bronz_kutu") != 1 {
+		t.Fatal("birinci altın + bronz almalı")
+	}
+	if b.inv.Count("gumus_kutu") != 1 || b.inv.Count("bronz_kutu") != 1 {
+		t.Fatal("ikinci gümüş + bronz almalı")
+	}
+	if w.data.MapAt(a.X, a.Z) == ev.cfg.Map {
+		t.Fatal("bitince geri dönmeli")
+	}
+}
+
+func TestEventWaveTimeout(t *testing.T) {
+	w := testWorld()
+	w.setupEvents(time.Now())
+	ev := w.timedEvents[0]
+	a, _ := join(t, w, 1, "Ayse", 300, 300)
+	startEvent(t, w, ev, a)
+	ev.waveAt = time.Now().Add(-time.Hour)
+	w.updateEvents(time.Now())
+	if ev.wave != 2 {
+		t.Fatal("dalga süresi dolunca sonraki dalga gelmeli")
+	}
+}
+
+func TestTreasureHunt(t *testing.T) {
+	w := testWorld()
+	w.setupEvents(time.Now())
+	ev := w.eventByCode("hazine_avi")
+	a, _ := join(t, w, 1, "Ayse", 300, 300)
+	b, _ := join(t, w, 2, "Veli", 300, 300)
+	startEvent(t, w, ev, a, b)
+	if len(ev.chests) != ev.cfg.Hazine.Adet {
+		t.Fatalf("%d sandık olmalı: %d", ev.cfg.Hazine.Adet, len(ev.chests))
+	}
+	for i := 0; i < 3; i++ {
+		c := ev.chests[0]
+		w.teleport(a, c.X, c.Z)
+		w.checkTreasure(a)
+	}
+	if ev.score[a.char.ID] != 3 || len(ev.chests) != ev.cfg.Hazine.Adet {
+		t.Fatalf("3 sandık toplanmalı, yerine yenisi çıkmalı: %d", ev.score[a.char.ID])
+	}
+	ev.endAt = time.Now().Add(-time.Second)
+	w.updateEvents(time.Now())
+	if a.inv.Count("altin_kutu") != 1 || b.inv.Count("gumus_kutu") != 0 || b.inv.Count("bronz_kutu") != 1 {
+		t.Fatal("ödüller yanlış: sandık toplamayan sıra ödülü almamalı")
+	}
+	if len(ev.chests) != 0 {
+		t.Fatal("sandıklar kalkmalı")
+	}
+	for _, n := range w.npcs {
+		if n.TypeID == treasureTypeID {
+			t.Fatal("hazine NPC'si kalmamalı")
+		}
 	}
 }

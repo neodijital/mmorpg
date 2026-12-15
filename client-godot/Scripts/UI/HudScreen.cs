@@ -27,6 +27,7 @@ public partial class HudScreen : UiScreen
     public KahyaWindow Kahya { get; private set; }
     public EventInvitePanel EventInvite { get; private set; }
     public EventBanner EventBanner { get; private set; }
+    public EventNoticeLabel EventNotice { get; private set; }
 
     HudTouch _touch;
     RichTextLabel _info;
@@ -113,6 +114,9 @@ public partial class HudScreen : UiScreen
         EventBanner.AnchorTop = EventBanner.AnchorBottom = 0f;
         EventBanner.OffsetLeft = -150; EventBanner.OffsetRight = 450;
         EventBanner.OffsetTop = 24; EventBanner.OffsetBottom = 84;
+        EventNotice = new EventNoticeLabel { Name = "EtkinlikDuyurusu" };
+        AddChild(EventNotice);
+        UiKit.Corner(EventNotice, 0.5f, 0f, new Vector2(0, 230), new Vector2(1100, 0));
         EventInvite = new EventInvitePanel { Name = "EtkinlikDaveti" };
         AddChild(EventInvite);
         UiKit.CenterAt(EventInvite, 0.5f, 0.32f);
@@ -165,6 +169,7 @@ public partial class HudScreen : UiScreen
         Client.OnBoxOpened += OnBoxOpened;
         Client.OnEventInvite += inv => EventInvite.Show(inv);
         Client.OnEventStatus += st => EventBanner.Set(st);
+        Client.OnEventNotice += n => EventNotice.Show(n);
         Client.OnGameData += _ => { _lastLevel = -1; _rewardHinted = false; EventBanner.Visible = false; EventInvite.Visible = false; };
     }
 

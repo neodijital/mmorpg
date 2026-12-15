@@ -6214,6 +6214,59 @@ func (x *EventStatus) GetInfo() string {
 	return ""
 }
 
+// Herkesin ekranının üstünde birkaç saniye duran büyük duyuru (örnek: etkinliğe 10 dakika kaldı).
+type EventNotice struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Text          string                 `protobuf:"bytes,1,opt,name=text,proto3" json:"text,omitempty"`
+	Seconds       int32                  `protobuf:"varint,2,opt,name=seconds,proto3" json:"seconds,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EventNotice) Reset() {
+	*x = EventNotice{}
+	mi := &file_game_proto_msgTypes[81]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EventNotice) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EventNotice) ProtoMessage() {}
+
+func (x *EventNotice) ProtoReflect() protoreflect.Message {
+	mi := &file_game_proto_msgTypes[81]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EventNotice.ProtoReflect.Descriptor instead.
+func (*EventNotice) Descriptor() ([]byte, []int) {
+	return file_game_proto_rawDescGZIP(), []int{81}
+}
+
+func (x *EventNotice) GetText() string {
+	if x != nil {
+		return x.Text
+	}
+	return ""
+}
+
+func (x *EventNotice) GetSeconds() int32 {
+	if x != nil {
+		return x.Seconds
+	}
+	return 0
+}
+
 type Envelope struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// İstemci istek gönderirken bir sıra numarası koyar; sunucu yanıtta aynısını döner.
@@ -6272,6 +6325,7 @@ type Envelope struct {
 	//	*Envelope_EventInvite
 	//	*Envelope_EventReply
 	//	*Envelope_EventStatus
+	//	*Envelope_EventNotice
 	//	*Envelope_Ping
 	//	*Envelope_Pong
 	//	*Envelope_Kick
@@ -6283,7 +6337,7 @@ type Envelope struct {
 
 func (x *Envelope) Reset() {
 	*x = Envelope{}
-	mi := &file_game_proto_msgTypes[81]
+	mi := &file_game_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6295,7 +6349,7 @@ func (x *Envelope) String() string {
 func (*Envelope) ProtoMessage() {}
 
 func (x *Envelope) ProtoReflect() protoreflect.Message {
-	mi := &file_game_proto_msgTypes[81]
+	mi := &file_game_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6308,7 +6362,7 @@ func (x *Envelope) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Envelope.ProtoReflect.Descriptor instead.
 func (*Envelope) Descriptor() ([]byte, []int) {
-	return file_game_proto_rawDescGZIP(), []int{81}
+	return file_game_proto_rawDescGZIP(), []int{82}
 }
 
 func (x *Envelope) GetSeq() uint32 {
@@ -6784,6 +6838,15 @@ func (x *Envelope) GetEventStatus() *EventStatus {
 	return nil
 }
 
+func (x *Envelope) GetEventNotice() *EventNotice {
+	if x != nil {
+		if x, ok := x.Payload.(*Envelope_EventNotice); ok {
+			return x.EventNotice
+		}
+	}
+	return nil
+}
+
 func (x *Envelope) GetPing() *Ping {
 	if x != nil {
 		if x, ok := x.Payload.(*Envelope_Ping); ok {
@@ -7035,6 +7098,10 @@ type Envelope_EventStatus struct {
 	EventStatus *EventStatus `protobuf:"bytes,78,opt,name=event_status,json=eventStatus,proto3,oneof"`
 }
 
+type Envelope_EventNotice struct {
+	EventNotice *EventNotice `protobuf:"bytes,79,opt,name=event_notice,json=eventNotice,proto3,oneof"`
+}
+
 type Envelope_Ping struct {
 	// ortak
 	Ping *Ping `protobuf:"bytes,90,opt,name=ping,proto3,oneof"`
@@ -7153,6 +7220,8 @@ func (*Envelope_EventInvite) isEnvelope_Payload() {}
 func (*Envelope_EventReply) isEnvelope_Payload() {}
 
 func (*Envelope_EventStatus) isEnvelope_Payload() {}
+
+func (*Envelope_EventNotice) isEnvelope_Payload() {}
 
 func (*Envelope_Ping) isEnvelope_Payload() {}
 
@@ -7638,7 +7707,10 @@ const file_game_proto_rawDesc = "" +
 	"\x06active\x18\x03 \x01(\bR\x06active\x12\x17\n" +
 	"\aends_ms\x18\x04 \x01(\x03R\x06endsMs\x12\x18\n" +
 	"\aplayers\x18\x05 \x01(\x05R\aplayers\x12\x12\n" +
-	"\x04info\x18\x06 \x01(\tR\x04info\"\xaf\x19\n" +
+	"\x04info\x18\x06 \x01(\tR\x04info\";\n" +
+	"\vEventNotice\x12\x12\n" +
+	"\x04text\x18\x01 \x01(\tR\x04text\x12\x18\n" +
+	"\aseconds\x18\x02 \x01(\x05R\aseconds\"\xe6\x19\n" +
 	"\bEnvelope\x12\x10\n" +
 	"\x03seq\x18\x01 \x01(\rR\x03seq\x129\n" +
 	"\fregister_req\x18\n" +
@@ -7707,7 +7779,8 @@ const file_game_proto_rawDesc = "" +
 	"\fevent_invite\x18L \x01(\v2\x10.mmo.EventInviteH\x00R\veventInvite\x122\n" +
 	"\vevent_reply\x18M \x01(\v2\x0f.mmo.EventReplyH\x00R\n" +
 	"eventReply\x125\n" +
-	"\fevent_status\x18N \x01(\v2\x10.mmo.EventStatusH\x00R\veventStatus\x12\x1f\n" +
+	"\fevent_status\x18N \x01(\v2\x10.mmo.EventStatusH\x00R\veventStatus\x125\n" +
+	"\fevent_notice\x18O \x01(\v2\x10.mmo.EventNoticeH\x00R\veventNotice\x12\x1f\n" +
 	"\x04ping\x18Z \x01(\v2\t.mmo.PingH\x00R\x04ping\x12\x1f\n" +
 	"\x04pong\x18[ \x01(\v2\t.mmo.PongH\x00R\x04pong\x12\x1f\n" +
 	"\x04kick\x18\\ \x01(\v2\t.mmo.KickH\x00R\x04kick\x12*\n" +
@@ -7806,7 +7879,7 @@ func file_game_proto_rawDescGZIP() []byte {
 }
 
 var file_game_proto_enumTypes = make([]protoimpl.EnumInfo, 7)
-var file_game_proto_msgTypes = make([]protoimpl.MessageInfo, 82)
+var file_game_proto_msgTypes = make([]protoimpl.MessageInfo, 83)
 var file_game_proto_goTypes = []any{
 	(ResultCode)(0),                 // 0: mmo.ResultCode
 	(CharacterClass)(0),             // 1: mmo.CharacterClass
@@ -7896,7 +7969,8 @@ var file_game_proto_goTypes = []any{
 	(*EventInvite)(nil),             // 85: mmo.EventInvite
 	(*EventReply)(nil),              // 86: mmo.EventReply
 	(*EventStatus)(nil),             // 87: mmo.EventStatus
-	(*Envelope)(nil),                // 88: mmo.Envelope
+	(*EventNotice)(nil),             // 88: mmo.EventNotice
+	(*Envelope)(nil),                // 89: mmo.Envelope
 }
 var file_game_proto_depIdxs = []int32{
 	1,   // 0: mmo.CharacterSummary.class:type_name -> mmo.CharacterClass
@@ -8025,15 +8099,16 @@ var file_game_proto_depIdxs = []int32{
 	85,  // 123: mmo.Envelope.event_invite:type_name -> mmo.EventInvite
 	86,  // 124: mmo.Envelope.event_reply:type_name -> mmo.EventReply
 	87,  // 125: mmo.Envelope.event_status:type_name -> mmo.EventStatus
-	75,  // 126: mmo.Envelope.ping:type_name -> mmo.Ping
-	76,  // 127: mmo.Envelope.pong:type_name -> mmo.Pong
-	77,  // 128: mmo.Envelope.kick:type_name -> mmo.Kick
-	78,  // 129: mmo.Envelope.error:type_name -> mmo.ErrorResponse
-	130, // [130:130] is the sub-list for method output_type
-	130, // [130:130] is the sub-list for method input_type
-	130, // [130:130] is the sub-list for extension type_name
-	130, // [130:130] is the sub-list for extension extendee
-	0,   // [0:130] is the sub-list for field type_name
+	88,  // 126: mmo.Envelope.event_notice:type_name -> mmo.EventNotice
+	75,  // 127: mmo.Envelope.ping:type_name -> mmo.Ping
+	76,  // 128: mmo.Envelope.pong:type_name -> mmo.Pong
+	77,  // 129: mmo.Envelope.kick:type_name -> mmo.Kick
+	78,  // 130: mmo.Envelope.error:type_name -> mmo.ErrorResponse
+	131, // [131:131] is the sub-list for method output_type
+	131, // [131:131] is the sub-list for method input_type
+	131, // [131:131] is the sub-list for extension type_name
+	131, // [131:131] is the sub-list for extension extendee
+	0,   // [0:131] is the sub-list for field type_name
 }
 
 func init() { file_game_proto_init() }
@@ -8041,7 +8116,7 @@ func file_game_proto_init() {
 	if File_game_proto != nil {
 		return
 	}
-	file_game_proto_msgTypes[81].OneofWrappers = []any{
+	file_game_proto_msgTypes[82].OneofWrappers = []any{
 		(*Envelope_RegisterReq)(nil),
 		(*Envelope_RegisterResp)(nil),
 		(*Envelope_LoginReq)(nil),
@@ -8093,6 +8168,7 @@ func file_game_proto_init() {
 		(*Envelope_EventInvite)(nil),
 		(*Envelope_EventReply)(nil),
 		(*Envelope_EventStatus)(nil),
+		(*Envelope_EventNotice)(nil),
 		(*Envelope_Ping)(nil),
 		(*Envelope_Pong)(nil),
 		(*Envelope_Kick)(nil),
@@ -8104,7 +8180,7 @@ func file_game_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_game_proto_rawDesc), len(file_game_proto_rawDesc)),
 			NumEnums:      7,
-			NumMessages:   82,
+			NumMessages:   83,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
