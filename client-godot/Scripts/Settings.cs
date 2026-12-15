@@ -43,6 +43,17 @@ public static class Settings
         set { Cfg.SetValue("hesap", "kullanici", value); Cfg.Save(Path); }
     }
 
+    /// Grafik kalitesi (GraphicsQuality.Level): 0 pil tasarrufu, 1 dengeli (varsayılan), 2 yüksek.
+    public static int GraphicsLevel
+    {
+        get
+        {
+            var v = Cfg.GetValue("grafik", "kalite", 1);
+            return v.VariantType == Variant.Type.Int ? (int)v : 1;
+        }
+        set { Cfg.SetValue("grafik", "kalite", value); Cfg.Save(Path); }
+    }
+
     /// Karakterin skill/iksir yuvalarının dizilişi (HudScreen: "skill:ates_topu", "iksir_can", "" ...).
     /// Her karakter için ayrı saklanır; hiç kaydedilmemişse null.
     public static string[] GetActionBar(long characterId)

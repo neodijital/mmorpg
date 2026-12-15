@@ -67,6 +67,8 @@ public partial class WorldBuilder : Node3D
         };
         AddChild(sun);
         sun.RotationDegrees = new Vector3(-50, -30, 0);
+        GraphicsQuality.Sun = sun;
+        GraphicsQuality.ApplySun();
     }
 
     public override void _Process(double delta)
