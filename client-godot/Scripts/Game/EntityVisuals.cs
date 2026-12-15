@@ -1,6 +1,8 @@
 // Canavar, sandık, can çubuğu, hasar yazısı ve hedef halkası görünümleri.
-// Gerçek 3D modeller gelene kadar basit şekillerle çizilir. Canavar modeli eklemek için:
-//   res://Canavarlar/<kod>.glb  (kod: server/data/canavarlar.yaml'daki "kod", örn. boz_kurt.glb)
+// Modeli olan canavar ve sandık 3B modelle (res://Canavarlar/), olmayanlar basit şekillerle çizilir.
+// Canavar modeli eklemek için: res://Canavarlar/<kod>.glb (kod: server/data/canavarlar.yaml'daki "kod").
+// Modeller iskeletsizdir (Meshy); yürüme, saldırı, darbe ve ölüm hareketi kodla verilir (MonsterView._Process).
+// Bir modeli başka canavarlarda renk/boy farkıyla kullanmak için MonsterView.Models tablosuna satır ekle.
 
 using Godot;
 using Mmo.Net.Proto;
@@ -31,11 +33,69 @@ static class Mat
     }
 }
 
-/// Canavarın geçici görünüşü (veya res://Canavarlar/<kod>.glb).
+/// Canavarın görünüşü: 3B model (res://Canavarlar/) ya da basit şekiller, üstüne kodla verilen hareket.
 public partial class MonsterView : Node3D
 {
+    public const string ModelDir = "res://Canavarlar/";
+
+    /// Model kaydı. File: Canavarlar/ içindeki .glb (uzantısız). K: modelin dosyadaki boyuna çarpan
+    /// (yaml'daki "boyut" bunun da üstüne çarpılır). Tint: dokuya çarpılan renk (aynı modelin koyu/açık türleri).
+    /// Kind: hareket biçimi (dort: dört ayaklı, bocek: örümcek/akrep, iki: iki ayaklı).
+    record ModelInfo(string File, float K, string Kind, Color? Tint = null);
+
+    // Modellerin dosyadaki boyu (m): domuz 1,0; kurt 1,3; ayı 1,6; örümcek 0,9; goblin 1,4; taş dev 3,0.
+    static readonly System.Collections.Generic.Dictionary<string, ModelInfo> Models = new()
+    {
+        ["yaban_domuzu"] = new("yaban_domuzu", 1.0f, "dort"),
+        ["boz_kurt"] = new("boz_kurt", 0.8f, "dort", new Color(0.66f, 0.65f, 0.62f)),
+        ["suru_lideri_kurt"] = new("boz_kurt", 0.8f, "dort", new Color(0.42f, 0.4f, 0.38f)),
+        ["dev_orumcek"] = new("dev_orumcek", 1.0f, "bocek"),
+        ["boz_ayi"] = new("boz_ayi", 0.8f, "dort"),
+        ["kara_ayi"] = new("boz_ayi", 0.8f, "dort", new Color(0.38f, 0.33f, 0.32f)),
+        ["orman_goblini"] = new("orman_goblini", 1.0f, "iki"),
+        ["goblin_okcusu"] = new("orman_goblini", 1.0f, "iki", new Color(0.85f, 1f, 0.8f)),
+        ["goblin_samani"] = new("orman_goblini", 1.0f, "iki", new Color(0.85f, 0.75f, 1f)),
+        ["goblin_krali"] = new("orman_goblini", 1.0f, "iki", new Color(1.15f, 1.0f, 0.75f)),
+        ["tas_dev"] = new("tas_dev", 0.8f, "iki"),
+    };
+
+    static readonly System.Collections.Generic.Dictionary<string, PackedScene> Cache = new();
+
+    public static PackedScene LoadModel(string file)
+    {
+        if (Cache.TryGetValue(file, out var ps)) return ps;
+        string path = ModelDir + file + ".glb";
+        ps = ResourceLoader.Exists(path) ? ResourceLoader.Load<PackedScene>(path) : null;
+        Cache[file] = ps;
+        return ps;
+    }
+
+    /// Modelin bütün yüzeylerine renk çarpanı verir (malzemenin kopyasıyla; aynı modeli kullanan diğerleri etkilenmez).
+    public static void Tint(Node n, Color c)
+    {
+        if (n is MeshInstance3D mi && mi.Mesh != null)
+            for (int i = 0; i < mi.Mesh.GetSurfaceCount(); i++)
+                if (mi.Mesh.SurfaceGetMaterial(i) is BaseMaterial3D bm)
+                {
+                    var d = (BaseMaterial3D)bm.Duplicate();
+                    d.AlbedoColor = bm.AlbedoColor * c;
+                    mi.SetSurfaceOverrideMaterial(i, d);
+                }
+        foreach (var ch in n.GetChildren()) Tint(ch, c);
+    }
+
     public float Height { get; private set; } = 1.5f;
-    Node3D _body;
+    /// Geliştirici vitrini için: sunucu olmadan yürüme hareketi.
+    public bool DemoWalk;
+    Node3D _body;   // ölünce yan yatan kök
+    Node3D _pose;   // yürüme/saldırı/darbe hareketi bunun üstünde
+    string _kind = "";
+    float _len = 1f;            // gövde boyu (m): saldırı atılımı bununla ölçülür
+    double _t, _attackT = -1, _hitT = -1, _deadT = -1;
+    float _walk;                // 0..1 yürüme karışımı
+    bool _dead;
+    float _phase;
+    float _k = 1f;              // modelin ölçeği (K × boyut)
 
     public void Setup(MonsterDef def)
     {
@@ -44,15 +104,28 @@ public partial class MonsterView : Node3D
         var color = GameDB.ParseColor(def?.Color, new Color(0.5f, 0.4f, 0.3f));
         _body = new Node3D { Name = "Govde" };
         AddChild(_body);
+        _pose = new Node3D { Name = "Hareket" };
+        _body.AddChild(_pose);
+        _kind = "";
+        _phase = GD.Randf() * 10f;   // aynı sürüdekiler aynı anda adım atmasın
 
-        string path = "res://Canavarlar/" + (def?.Id ?? "") + ".glb";
-        if (def != null && ResourceLoader.Exists(path))
+        string id = def?.Id ?? "";
+        var info = Models.TryGetValue(id, out var mi) ? mi : new ModelInfo(id, 1f, def?.Shape == "insansi" || def?.Shape == "dev" ? "iki" : "dort");
+        if (def != null && LoadModel(info.File) is PackedScene ps)
         {
-            var m = ResourceLoader.Load<PackedScene>(path).Instantiate<Node3D>();
-            _body.AddChild(m);
-            Height = 2f * s;
+            var m = ps.Instantiate<Node3D>();
+            _pose.AddChild(m);
+            if (info.Tint is Color tc) Tint(m, tc);
+            var box = Bounds(m);
+            float k = info.K * s;
+            _k = k;
+            _pose.Scale = new Vector3(k, k, k);
+            Height = box.Size.Y * k;
+            _len = Mathf.Max(box.Size.Z, box.Size.X) * k;
+            _kind = info.Kind;
             return;
         }
+        _pose = _body;
         var mat = Mat.Solid(color);
         var dark = Mat.Solid(color.Darkened(0.35f));
         var eye = Mat.Solid(new Color(1f, 0.85f, 0.2f), 0.3f);
@@ -202,13 +275,138 @@ public partial class MonsterView : Node3D
                 Mat.Part(_body, new BoxMesh { Size = new Vector3(0.15f, h, 0.15f) }, m, new Vector3(x, h / 2, z));
     }
 
-    /// Ölünce yan yatar.
+    static Aabb Bounds(Node n)
+    {
+        var box = new Aabb();
+        bool any = false;
+        void Walk(Node x, Transform3D t)
+        {
+            if (x is Node3D n3) t = t * n3.Transform;
+            if (x is MeshInstance3D mi && mi.Mesh != null)
+            {
+                var b = t * mi.Mesh.GetAabb();
+                box = any ? box.Merge(b) : b;
+                any = true;
+            }
+            foreach (var c in x.GetChildren()) Walk(c, t);
+        }
+        Walk(n, Transform3D.Identity);
+        return any ? box : new Aabb(Vector3.Zero, new Vector3(1, 1.5f, 1));
+    }
+
+    /// Saldırı hareketi (öne atılma).
+    public void PlayAttack() { if (!_dead && _kind != "") _attackT = 0; }
+
+    /// Darbe alınca kısa sarsılma.
+    public void PlayHit() { if (!_dead && _kind != "") _hitT = 0; }
+
+    /// Ölünce yan yatar (modelli canavarda yavaşça devrilir).
     public void SetDead(bool dead)
     {
         if (_body == null) return;
-        _body.RotationDegrees = dead ? new Vector3(0, 0, 90) : Vector3.Zero;
-        _body.Position = dead ? new Vector3(0, 0.4f * _body.Scale.X, 0) : Vector3.Zero;
+        if (_kind == "")
+        {
+            _body.RotationDegrees = dead ? new Vector3(0, 0, 90) : Vector3.Zero;
+            _body.Position = dead ? new Vector3(0, 0.4f * _body.Scale.X, 0) : Vector3.Zero;
+            return;
+        }
+        if (dead && !_dead) _deadT = 0;
+        if (!dead) { _deadT = -1; _body.Rotation = Vector3.Zero; _body.Position = Vector3.Zero; }
+        _dead = dead;
     }
+
+    public override void _Process(double delta)
+    {
+        if (_kind == "" || _pose == null) return;
+        float dt = (float)delta;
+        _t += dt;
+        bool moving = (DemoWalk || GetParent() is RemoteEntity re && re.Moving) && !_dead;
+        _walk = Mathf.MoveToward(_walk, moving ? 1f : 0f, dt * 5f);
+
+        float h = Height / _k;   // modelin kendi ölçeğinde boy
+        float t = (float)_t + _phase;
+        var pos = Vector3.Zero;
+        var rot = Vector3.Zero;   // derece
+        var scl = Vector3.One;
+
+        // Durma: nefes alma.
+        float breathe = Mathf.Sin(t * 2.2f) * 0.012f * (1f - _walk);
+        scl.Y += breathe;
+        scl.X -= breathe * 0.4f;
+        scl.Z -= breathe * 0.4f;
+
+        // Yürüme: adım hızı büyük hayvanda yavaş.
+        float big = Mathf.Max(Height, 0.5f);
+        float f = (_kind == "bocek" ? 16f : 9f) / Mathf.Sqrt(big);
+        float step = Mathf.Sin(t * f);
+        switch (_kind)
+        {
+            case "dort":
+                pos.Y += Mathf.Abs(step) * 0.035f * h * _walk;
+                rot.X += Mathf.Sin(t * f * 2f) * 2.5f * _walk;   // baş-kıç sallanması
+                rot.Z += step * 2f * _walk;
+                break;
+            case "bocek":
+                pos.Y += Mathf.Abs(Mathf.Sin(t * f)) * 0.02f * h * _walk;
+                rot.Y += Mathf.Sin(t * f * 0.5f) * 3f * _walk;
+                break;
+            default: // iki ayaklı: yanlara yalpalama
+                pos.Y += Mathf.Abs(step) * 0.03f * h * _walk;
+                rot.Z += step * 4f * _walk;
+                rot.X += 4f * _walk;
+                rot.Y += step * 5f * _walk;
+                break;
+        }
+
+        // Saldırı: 0,5 sn; geri çekil, öne atıl, dön.
+        if (_attackT >= 0)
+        {
+            _attackT += delta;
+            float a = (float)(_attackT / 0.5);
+            if (a >= 1f) _attackT = -1;
+            else
+            {
+                float wind = a < 0.35f ? a / 0.35f : 0f;
+                float hit = a >= 0.35f ? Mathf.Sin((a - 0.35f) / 0.65f * Mathf.Pi) : 0f;
+                float back = wind * (1f - wind) * 4f;
+                pos.Z += (hit * 0.22f - back * 0.06f) * _len / _k;
+                if (_kind == "iki") { rot.X += hit * 18f - back * 10f; rot.Y += hit * 15f; }
+                else { rot.X += hit * 10f - back * 8f; pos.Y += hit * 0.05f * h; }
+            }
+        }
+
+        // Darbe: 0,25 sn geriye sarsılma.
+        if (_hitT >= 0)
+        {
+            _hitT += delta;
+            float a = (float)(_hitT / 0.25);
+            if (a >= 1f) _hitT = -1;
+            else
+            {
+                float k = Mathf.Sin(a * Mathf.Pi);
+                rot.X -= k * 8f;
+                pos.Z -= k * 0.04f * h;
+                scl *= 1f - k * 0.04f;
+            }
+        }
+
+        _pose.Position = pos;
+        _pose.RotationDegrees = rot;
+        _pose.Scale = new Vector3(_k, _k, _k) * scl;
+
+        // Ölüm: 0,6 sn'de yana devrilip yere oturur.
+        if (_deadT >= 0)
+        {
+            _deadT += delta;
+            float a = Mathf.Clamp((float)(_deadT / 0.6), 0f, 1f);
+            float e = 1f - (1f - a) * (1f - a) * (1f - a);
+            float tilt = _kind == "bocek" ? 180f : 90f;   // böcek sırtüstü döner
+            _body.RotationDegrees = new Vector3(0, 0, tilt * e);
+            float lift = _kind == "bocek" ? Height * 0.6f : Mathf.Min(_len, Height) * 0.35f;
+            _body.Position = new Vector3(0, lift * Mathf.Sin(e * Mathf.Pi * 0.5f), 0);
+        }
+    }
+
 }
 
 /// Geçit taşı: üstüne yürüyen oyuncu başka bir haritaya (bölgeye) ışınlanır.
@@ -276,19 +474,32 @@ public partial class ChestView : Node3D
     public void Setup(bool mine, bool rare)
     {
         foreach (var c in GetChildren()) c.QueueFree();
+        _glow = null;
+        // Meshy'de üretilmiş runik sandık (0,7 m, 4 bin üçgen). Nadir eşyalısı altın renge boyanır.
+        if (MonsterView.LoadModel("sandik") is PackedScene ps)
+        {
+            var m = ps.Instantiate<Node3D>();
+            m.Name = "Model";
+            AddChild(m);
+            if (rare) MonsterView.Tint(m, new Color(1.35f, 1.1f, 0.55f));
+            if (mine) AddGlow(rare);
+            return;
+        }
         var wood = Mat.Solid(rare ? new Color(0.85f, 0.65f, 0.2f) : new Color(0.45f, 0.28f, 0.14f));
         var band = Mat.Solid(new Color(0.75f, 0.72f, 0.65f), 0.4f);
         Mat.Part(this, new BoxMesh { Size = new Vector3(0.9f, 0.5f, 0.6f) }, wood, new Vector3(0, 0.25f, 0));
         Mat.Part(this, new CylinderMesh { TopRadius = 0.3f, BottomRadius = 0.3f, Height = 0.9f, RadialSegments = 12 }, wood,
             new Vector3(0, 0.5f, 0), new Vector3(0, 0, 90));
         Mat.Part(this, new BoxMesh { Size = new Vector3(0.12f, 0.12f, 0.05f) }, band, new Vector3(0, 0.45f, 0.31f));
-        if (mine)
-        {
-            var c = rare ? new Color(1f, 0.8f, 0.2f, 0.35f) : new Color(0.5f, 1f, 0.5f, 0.3f);
-            var m = new StandardMaterial3D { AlbedoColor = c, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-                Transparency = BaseMaterial3D.TransparencyEnum.Alpha };
-            _glow = Mat.Part(this, new CylinderMesh { TopRadius = 0.05f, BottomRadius = 0.7f, Height = 2.5f }, m, new Vector3(0, 1.25f, 0));
-        }
+        if (mine) AddGlow(rare);
+    }
+
+    void AddGlow(bool rare)
+    {
+        var c = rare ? new Color(1f, 0.8f, 0.2f, 0.35f) : new Color(0.5f, 1f, 0.5f, 0.3f);
+        var m = new StandardMaterial3D { AlbedoColor = c, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+            Transparency = BaseMaterial3D.TransparencyEnum.Alpha };
+        _glow = Mat.Part(this, new CylinderMesh { TopRadius = 0.05f, BottomRadius = 0.7f, Height = 2.5f }, m, new Vector3(0, 1.25f, 0));
     }
 
     public override void _Process(double delta)

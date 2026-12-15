@@ -33,6 +33,8 @@ public partial class RemoteEntity : Node3D
     public float Radius { get; private set; } = 0.5f;
 
     MonsterView _monster;
+    /// Canavarsa görünüşü (saldırı/darbe hareketi için).
+    public MonsterView Monster => _monster;
     ChestView _chest;
     GateView _gate;
     NpcView _npc;

@@ -13,7 +13,7 @@
 # Nadir, unique ve parşömenlerin şansı, oyuncu canavardan çok yüksek seviyeliyse azalır (genel.yaml: drop).
 # Ölen canavarın yerine sandık düşer: içinde Gold ve düşen eşyalar olur, sadece canavarı kesen açabilir.
 # boss: true olanlar bolgeler.yaml'da değil, bosslar.yaml'daki zamanlamayla çıkar.
-# gorunum ve renk: eldeki geçici şekiller (gerçek 3D modeller gelene kadar).
+# gorunum ve renk: 3B modeli olmayan canavarın basit şekli. Modelliler: client-godot/Canavarlar/ (KAYNAKLAR.md).
 
 seviye_artisi: 0.15
 

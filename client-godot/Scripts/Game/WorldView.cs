@@ -140,11 +140,18 @@ public partial class WorldView : Node3D
         bool skill = !string.IsNullOrEmpty(c.SkillId);
         var attacker = PlayerView(c.AttackerId, myId);
         attacker?.PlayAttack(skill);
+        MonsterView(c.AttackerId)?.PlayAttack();
         if (c.Kind == CombatKind.Hit || c.Kind == CombatKind.Crit)
         {
-            if (c.TargetId != c.AttackerId) PlayerView(c.TargetId, myId)?.PlayHit();
+            if (c.TargetId != c.AttackerId)
+            {
+                PlayerView(c.TargetId, myId)?.PlayHit();
+                MonsterView(c.TargetId)?.PlayHit();
+            }
         }
     }
+
+    MonsterView MonsterView(uint id) => TryGet(id, out var e) && e.Kind == EntityKind.Monster ? e.Monster : null;
 
     CharacterView PlayerView(uint id, uint myId)
     {

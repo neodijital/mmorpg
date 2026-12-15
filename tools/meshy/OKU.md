@@ -131,3 +131,19 @@ gerçekçi stil, 6-9 bin üçgen; 7 model 210 kredi). `export MESHY_API_KEY=...`
 `python glb_doku_kucult.py /tmp/meshy/out/ev_a.glb client-godot/Doga/Sehir/Yapi/ev_a.glb 1024`.
 Godot dokuyu `<ad>_0.jpg` olarak çıkarır; `.import`'ta `compress/mode=2` olsun. Yerleri sunucu ve istemcide aynı formül:
 `server/internal/gamedata/arazi.go → CityBuildings` ve `client-godot/Scripts/Game/CityBuildings.cs`.
+
+## Canavarlar ve ganimet sandığı (`canavar.py`)
+
+Meshy'nin hayvan/canavar modelleri iskeletsiz gelir (Meshy'nin rig API'si yalnız insan biçimli karakterleri destekler).
+Bu yüzden canavarlar animasyonsuz, tek parça modeldir; yürüme (sallanma), saldırı (öne atılma), darbe (geri sarsılma) ve
+ölüm (yana devrilme) hareketlerini `Scripts/Game/EntityVisuals.cs → MonsterView._Process` kodla verir.
+
+```
+python canavar.py -- <texture.fbx> <texture.png> boz_kurt.glb 8000 1.3 0 boz_kurt /tmp/onizleme/boz_kurt.png
+```
+
+Çıktıyı `client-godot/Canavarlar/<canavar kodu>.glb` olarak koy (kod: `server/data/canavarlar.yaml`). Bir modeli başka
+canavarlarda renk ve boy farkıyla kullanmak (ör. Kara Ayı = Boz Ayı modeli, koyu) ve modelin boyunu ayarlamak için
+`MonsterView.Models` tablosuna satır ekle. Godot dokuyu `<ad>_<ad>.jpg` olarak çıkarır; `.import`'ta `compress/mode=2` olsun.
+Kontrol: `godot --path client-godot -- --oto-test --cikti=/tmp/ekran --canavarlar` (sunucusuz vitrin).
+Ganimet sandığı aynı yolla `Canavarlar/sandik.glb` (0,7 m, 4 bin üçgen); nadir eşyalı sandık altına boyanır.

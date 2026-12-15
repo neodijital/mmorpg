@@ -8,6 +8,8 @@
 //   --manzara: her bölgenin zemin ve ağaçlarının ekran görüntüsü (şehir + her geçitten bir bölge)
 //   --karakterler: sunucusuz; 4 sınıf × 2 ırk karakter modelini yan yana dizip durma, saldırı, büyü ve ölüm
 //                  anlarının ekran görüntüsünü alır
+//   --canavarlar: sunucusuz; 3B modelli canavarları ve ganimet sandığını dizip durma, yürüme, saldırı, darbe ve
+//                 ölüm anlarının ekran görüntüsünü alır
 //   --yayla: yaylaların (Plateaus.cs, Meshy platosu) Çayırlar ve Kızıl Kanyon'dan ekran görüntüsü
 //   --ada: şehrin adası (Island.cs): şehirde oyuncu gözünden, kuş bakışı, adanın havadan görünüşü, kapıdan çıkış, büyük harita
 //   --yuvalar: skill/iksir yuvalarını sürükle-bırak ile düzenleme ve Saldır/Durdur butonu
@@ -63,7 +65,10 @@ public partial class DevAutomation : Node
         var client = NetworkManager.Instance.Client;
         if (!string.IsNullOrEmpty(host)) client.LoginHost = host;
         foreach (var a in OS.GetCmdlineUserArgs())
+        {
             if (a == "--karakterler") { await CharacterLineup(); return; }
+            if (a == "--canavarlar") { await MonsterLineup(); return; }
+        }
         await Wait(1.0);
         await Shot("giris");
 
@@ -985,6 +990,100 @@ public partial class DevAutomation : Node
     }
 
     // ------------------------------------------------------------ karakter vitrini (sunucusuz)
+
+    async Task MonsterLineup()
+    {
+        await Wait(0.5);
+        GameUI.Instance.Visible = false;
+        var stage = new Node3D { Name = "Vitrin", Position = new Vector3(0, 400, 0) };
+        GetTree().Root.AddChild(stage);
+        stage.AddChild(new MeshInstance3D
+        {
+            Mesh = new PlaneMesh { Size = new Vector2(60, 30), Material = new StandardMaterial3D { AlbedoColor = new Color(0.42f, 0.55f, 0.32f) } },
+        });
+        // canavarlar.yaml'daki boyutlarıyla.
+        var list = new (string id, string ad, float boyut)[]
+        {
+            ("yaban_domuzu", "Yaban Domuzu", 0.8f), ("boz_kurt", "Gri Kurt", 0.9f), ("suru_lideri_kurt", "Sürü Lideri", 1.3f),
+            ("dev_orumcek", "Dev Örümcek", 1.0f), ("boz_ayi", "Boz Ayı", 1.3f), ("kara_ayi", "Kara Ayı", 1.4f),
+            ("orman_goblini", "Orman Goblini", 0.8f), ("goblin_samani", "Goblin Şamanı", 0.85f), ("goblin_krali", "Goblin Kralı", 1.3f),
+            ("tas_dev", "Taş Dev", 1.6f),
+        };
+        var views = new System.Collections.Generic.List<MonsterView>();
+        float x = -13f;
+        foreach (var (id, ad, boyut) in list)
+        {
+            var v = new MonsterView { Name = id };
+            stage.AddChild(v);
+            v.Setup(new MonsterDef { Id = id, Scale = boyut });
+            float w = id == "tas_dev" ? 3.4f : id == "dev_orumcek" ? 2.4f : 2.2f;
+            x += w / 2;
+            v.Position = new Vector3(x, 0, 0);
+            x += w / 2 + 0.4f;
+            v.AddChild(new Label3D
+            {
+                Text = ad, FontSize = 40, PixelSize = 0.006f, Position = new Vector3(0, v.Height + 0.3f, 0),
+                Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, OutlineSize = 8,
+            });
+            views.Add(v);
+        }
+        var chests = new[] { (false, false, "Sandık"), (true, false, "Senin sandığın"), (true, true, "Nadir sandık") };
+        for (int i = 0; i < chests.Length; i++)
+        {
+            var c = new ChestView { Name = "Sandik" + i };
+            stage.AddChild(c);
+            c.Setup(chests[i].Item1, chests[i].Item2);
+            c.Position = new Vector3(-3f + i * 3f, 0, 4.5f);
+            c.RotationDegrees = new Vector3(0, -15 + i * 15, 0);
+        }
+        float mid = (x - 0.4f - 13f) / 2f;   // dizinin ortası
+        foreach (var v in views) v.Position -= new Vector3(mid, 0, 0);
+        var cam = new Camera3D { Fov = 45 };
+        stage.AddChild(cam);
+        cam.Position = new Vector3(0, 4.5f, 19f);
+        cam.LookAt(stage.Position + new Vector3(0, 1.0f, 0));
+        cam.MakeCurrent();
+        await Wait(1.5);
+        await Shot("canavarlar_durma");
+
+        foreach (var v in views) v.DemoWalk = true;
+        await Wait(0.9);
+        await Shot("canavarlar_yurume");
+        foreach (var v in views) v.DemoWalk = false;
+        await Wait(0.5);
+        foreach (var v in views) v.PlayAttack();
+        await Wait(0.33);
+        await Shot("canavarlar_saldiri");
+        await Wait(0.6);
+        foreach (var v in views) v.PlayHit();
+        await Wait(0.12);
+        await Shot("canavarlar_darbe");
+        await Wait(0.5);
+
+        // Yakın planlar.
+        foreach (var (id, px) in new[] { ("boz_kurt", 0), ("dev_orumcek", 0), ("orman_goblini", 0), ("tas_dev", 0) })
+        {
+            var v = views.Find(m => m.Name == id);
+            var p = v.GlobalPosition;
+            cam.GlobalPosition = p + new Vector3(0.8f, v.Height * 0.8f + 0.4f, 2.2f + v.Height * 1.2f);
+            cam.LookAt(p + new Vector3(0, v.Height * 0.5f, 0));
+            await Wait(0.4);
+            await Shot("yakin_" + id);
+        }
+        cam.Position = new Vector3(0, 3.0f, 9.5f);
+        cam.LookAt(stage.Position + new Vector3(0, 0.3f, 4.5f));
+        await Wait(0.4);
+        await Shot("sandiklar");
+
+        cam.Position = new Vector3(0, 4.5f, 19f);
+        cam.LookAt(stage.Position + new Vector3(0, 1.0f, 0));
+        foreach (var v in views) v.SetDead(true);
+        await Wait(0.25);
+        await Shot("canavarlar_olurken");
+        await Wait(0.8);
+        await Shot("canavarlar_olu");
+        GetTree().Quit();
+    }
 
     async Task CharacterLineup()
     {
