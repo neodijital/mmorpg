@@ -170,7 +170,7 @@ message PositionCorrection {
 
 message EntityInfo {
   uint32 entity_id = 1;
-  int32 kind = 2;            // 1 = oyuncu, 2 = NPC, 3 = canavar, 4 = sandık
+  int32 kind = 2;            // 1 = oyuncu, 2 = NPC, 3 = canavar, 4 = sandık, 5 = pazar tezgâhı
   string name = 3;
   CharacterClass class = 4;
   Faction faction = 5;
@@ -183,6 +183,9 @@ message EntityInfo {
   string type_id = 12;       // canavar/NPC türü (GameData'daki kod), oyuncuda boş
   bool dead = 13;
   uint32 owner_id = 14;      // sandıkta: açabilecek oyuncunun varlık numarası
+  // Pazar tezgâhında: satıcının tabelası (boşsa yazmaz). Tezgâh, satıcı oyundan çıksa da durur;
+  // name satıcının adı, class/level satıcının sınıfı ve seviyesi, hp tezgâhtaki ilan sayısı.
+  string title = 20;
 }
 
 message EntityMove {
@@ -230,6 +233,7 @@ enum ChatChannel {
   CHAT_WHISPER = 2; // tek kişiye
   CHAT_SYSTEM = 3;  // sunucudan sadece sana (XP, eşya kazandın vb.)
   CHAT_ANNOUNCE = 4; // sunucudan herkese (nadir eşya duyurusu vb.)
+  CHAT_TRADE = 5;    // Pazar kanalı: tüm sunucu, alım-satım konuşmaları ve pazar duyuruları
 }
 
 message ChatSend {
@@ -443,6 +447,18 @@ message GameData {
   UpgradeConfig upgrade = 9;
   repeated MapDef maps = 10;        // haritalar (bölgeler); dünyada X ekseninde yan yana dizilir
   int32 bank_size = 40;             // ortak bankanın yuva sayısı
+  CityDef city = 20;                // başlangıç şehri ve pazar meydanı
+}
+
+// Başlangıç şehri. Koordinatlar dünya koordinatıdır.
+message CityDef {
+  string name = 1;          // şehrin adı
+  Vec2 center = 2;
+  string bazaar_name = 3;   // pazar meydanının adı
+  Vec2 bazaar_center = 4;
+  float bazaar_width = 5;   // doğu-batı (m)
+  float bazaar_depth = 6;   // kuzey-güney (m)
+  int32 stall_title_max = 7; // tezgâh tabelası en fazla bu kadar harf
 }
 
 // Bir harita (bölge). Koordinatlar dünya koordinatıdır.
@@ -464,6 +480,7 @@ message MapDef {
   float city_radius = 15;         // şehrin güvenli alan yarıçapı
   TerrainDef terrain = 16;        // arazi (tepeler, dağlar, yaylalar); istemci 0.10.0+
   CastleDef castle = 17;          // şehrin kalesi (varsa)
+  repeated MapShop shops = 18;    // haritadaki tüccarlar (şehirdeki Tüccar dahil); istemci 0.12.0+
 }
 
 // Haritanın arazi tarifi. Koordinatlar HARİTANIN KENDİ koordinatıdır (0..size); dünya koordinatı = min.x + x.
@@ -537,6 +554,13 @@ message MapGate {
   Vec2 pos = 1;
   string target_name = 2;  // gidilen haritanın adı
   int32 target_id = 3;
+}
+
+// Bir tüccar NPC'si. Dünyada "tuccar" türünde bir NPC olarak da görünür (aynı konumda).
+message MapShop {
+  Vec2 pos = 1;
+  string name = 2;
+  repeated string types = 3;  // sattığı eşya türleri (iksir, silah, ...); boşsa dükkândaki her şey
 }
 
 // ---- Eşya yükseltme (Demirci) ----
@@ -630,6 +654,7 @@ message MarketSearchRequest {
   bool only_mine = 5;
   int32 page = 6;
   int32 min_plus = 7;      // en az bu kadar artılı
+  string seller_name = 8;  // doluysa sadece bu satıcının tezgâhı (büyük/küçük harf fark etmez)
 }
 message MarketSearchResponse {
   ResultCode result = 1;
@@ -663,6 +688,16 @@ message MarketCancelResponse {
   string message = 2;
 }
 
+// Kendi tezgâhının tabelasını yaz ("Ucuz iksir!"). Boş = tabelayı kaldır.
+message StallTitleRequest {
+  string title = 1;
+}
+message StallTitleResponse {
+  ResultCode result = 1;
+  string message = 2;
+  string title = 3;        // kaydedilen tabela
+}
+
 message Ping {
   int64 client_time_ms = 1;
 }
@@ -683,6 +718,47 @@ message ErrorResponse {
 }
 
 // Kablodaki her paket bir Envelope'tur.
+// ---- Giriş ödülü ve günlük görevler (Kâhya NPC'si) ----
+
+message LoginRewardDay {
+  int32 day = 1;
+  int64 gold = 2;
+  repeated ItemStack items = 3;
+}
+
+message QuestInfo {
+  string id = 1;
+  string name = 2;
+  string monster_id = 3;
+  int32 need = 4;
+  int32 have = 5;
+  bool claimed = 6;
+  int64 reward_gold = 7;
+  int64 reward_xp = 8;
+  repeated ItemStack reward_items = 9;
+}
+
+// Sunucu girişte ve her değişiklikte gönderir.
+message RewardState {
+  repeated LoginRewardDay login_days = 1;
+  int32 login_day = 2;      // bugün alınabilecek (ya da alınmış) gün: 1..7
+  bool login_claimed = 3;   // bugünkü ödül alındı mı
+  repeated QuestInfo quests = 4;
+  int64 next_reset_ms = 5;  // görevlerin yenileneceği an (Unix ms)
+}
+
+message ClaimLoginRewardRequest {}
+message ClaimQuestRequest {
+  string quest_id = 1;
+}
+
+// Kutu açıldı: içinden çıkanlar (açan oyuncuya).
+message BoxOpened {
+  string box_id = 1;
+  int64 gold = 2;
+  repeated ItemStack items = 3;
+}
+
 message Envelope {
   // İstemci istek gönderirken bir sıra numarası koyar; sunucu yanıtta aynısını döner.
   // Sunucudan kendiliğinden gelen paketlerde 0'dır.
@@ -742,6 +818,11 @@ message Envelope {
     // demirci
     UpgradeRequest upgrade_req = 70;
     UpgradeResponse upgrade_resp = 71;
+    // giriş ödülü, günlük görevler, kutular
+    RewardState reward_state = 72;
+    ClaimLoginRewardRequest claim_login_req = 73;
+    ClaimQuestRequest claim_quest_req = 74;
+    BoxOpened box_opened = 75;
 
     // çanta düzeni ve banka
     InventoryMoveRequest inv_move_req = 110;
@@ -756,5 +837,9 @@ message Envelope {
     Pong pong = 91;
     Kick kick = 92;
     ErrorResponse error = 93;
+
+    // Pazar tezgâhı (120'den sonrası pazar meydanına ayrıldı)
+    StallTitleRequest stall_title_req = 120;
+    StallTitleResponse stall_title_resp = 121;
   }
 }

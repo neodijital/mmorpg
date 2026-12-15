@@ -143,7 +143,7 @@ func TestUpgradeRules(t *testing.T) {
 
 func TestMarketKeepsPlus(t *testing.T) {
 	w := testWorld()
-	pz := w.data.Genel.Sehir.Pazarci
+	pz := w.data.Genel.Sehir.Hazinedar
 	seller, _ := join(t, w, 1, "Satici", pz.X+1, pz.Z)
 	buyer, _ := join(t, w, 2, "Alici", pz.X-1, pz.Z)
 	seller.inv.AddPlus(w.data, "celik_kilic", 1, 5)

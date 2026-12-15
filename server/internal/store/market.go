@@ -50,6 +50,43 @@ type MarketOp struct {
 	DeleteDeliveries []int64
 	Chars            []*Character // etkilenen çevrimiçi karakterlerin güncel hâli
 	Banks            []BankSave   // değişen ortak bankalar (bankaya koy/al karakterle aynı işlemde yazılır)
+	StallTitles      []StallTitle
+}
+
+// StallTitle: satıcının pazar meydanındaki tezgâhının tabelası.
+type StallTitle struct {
+	CharacterID int64
+	Title       string
+}
+
+// SellerBrief: tezgâhta görünen satıcı bilgisi.
+type SellerBrief struct {
+	Class, Faction int16
+	Level          int32
+	Title          string
+}
+
+// SellerBriefs, verilen karakterlerin sınıfını, ırkını, seviyesini ve tezgâh tabelasını okur.
+func (s *Store) SellerBriefs(ctx context.Context, ids []int64) (map[int64]SellerBrief, error) {
+	out := make(map[int64]SellerBrief, len(ids))
+	if len(ids) == 0 {
+		return out, nil
+	}
+	rows, err := s.db.Query(ctx, `SELECT c.id, c.class, c.faction, c.level, COALESCE(m.title, '')
+		FROM characters c LEFT JOIN market_stalls m ON m.character_id = c.id WHERE c.id = ANY($1)`, ids)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var id int64
+		var b SellerBrief
+		if err := rows.Scan(&id, &b.Class, &b.Faction, &b.Level, &b.Title); err != nil {
+			return nil, err
+		}
+		out[id] = b
+	}
+	return out, rows.Err()
 }
 
 func (s *Store) ApplyMarketOp(ctx context.Context, op *MarketOp) error {
@@ -59,6 +96,12 @@ func (s *Store) ApplyMarketOp(ctx context.Context, op *MarketOp) error {
 				(id, seller_char_id, seller_name, item_id, count, price, created_at, expires_at, plus)
 				VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
 				l.ID, l.SellerCharID, l.SellerName, l.ItemID, l.Count, l.Price, l.CreatedAt, l.ExpiresAt, l.Plus); err != nil {
+				return err
+			}
+		}
+		for _, st := range op.StallTitles {
+			if _, err := tx.Exec(ctx, `INSERT INTO market_stalls (character_id, title, updated_at) VALUES ($1, $2, now())
+				ON CONFLICT (character_id) DO UPDATE SET title = EXCLUDED.title, updated_at = now()`, st.CharacterID, st.Title); err != nil {
 				return err
 			}
 		}

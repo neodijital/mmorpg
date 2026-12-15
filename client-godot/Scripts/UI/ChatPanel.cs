@@ -1,6 +1,7 @@
-// Oyun içi sohbet: mesaj geçmişi, kanal seçimi (Yakın / Genel / Fısıltı), yazı kutusu.
+// Oyun içi sohbet: mesaj geçmişi, kanal seçimi (Yakın / Genel / Pazar / Fısıltı), yazı kutusu.
+//  - Pazar kanalı: alım-satım konuşmaları ("SAT +7 kılıç", "AL iksir") ve pazar meydanı duyuruları.
 //  - Bir mesajdaki isme dokun = o kişiye fısıltı moduna geç.
-//  - Kısayollar: "/g mesaj" genel, "/y mesaj" yakın, "/w isim mesaj" fısıltı, "/r mesaj" son fısıldayana cevap.
+//  - Kısayollar: "/p mesaj" pazar, "/g mesaj" genel, "/y mesaj" yakın, "/w isim mesaj" fısıltı, "/r mesaj" son fısıldayana cevap.
 //  - Yakın sohbet mesajları konuşanın başının üstünde balon olarak da görünür.
 
 using Godot;
@@ -16,6 +17,7 @@ public partial class ChatPanel : VBoxContainer
     static readonly Color SystemColor = new Color(0.62f, 0.85f, 0.62f);
     static readonly Color AnnounceColor = new Color(1f, 0.62f, 0.2f);
     static readonly Color WhisperColor = new Color(1f, 0.55f, 0.95f);
+    public static readonly Color TradeColor = new Color(0.45f, 0.9f, 0.85f);
 
     ChatChannel _channel = ChatChannel.ChatLocal;
     string _lastWhisperTo = "", _lastWhisperFrom = "";
@@ -117,6 +119,16 @@ public partial class ChatPanel : VBoxContainer
                 color = GlobalColor;
                 line = $"[Genel] {from}: {text}";
                 break;
+            case ChatChannel.ChatTrade:
+                color = TradeColor;
+                if (m.FromEntityId == 0)
+                {
+                    // Pazar meydanının duyurusu (sunucudan): eşya adı nadirliğinin renginde.
+                    text = ColorItem(text, GameDB.Item(m.ItemId), TradeColor);
+                    line = $"[Pazar] ⚖ {text}";
+                }
+                else line = $"[Pazar] {from}: {text}";
+                break;
             case ChatChannel.ChatWhisper:
                 color = WhisperColor;
                 if (mine) line = $"[Fısıltı] → [b]{UiKit.EscapeBb(_lastWhisperTo)}[/b]: {text}";
@@ -132,7 +144,17 @@ public partial class ChatPanel : VBoxContainer
                 ShowBubble(m, mine);
                 break;
         }
-        AddLine(line.Replace("[Genel]", "[lb]Genel]").Replace("[Fısıltı]", "[lb]Fısıltı]"), color);
+        AddLine(line.Replace("[Genel]", "[lb]Genel]").Replace("[Fısıltı]", "[lb]Fısıltı]").Replace("[Pazar]", "[lb]Pazar]"), color);
+    }
+
+    static string ColorItem(string text, ItemDef item, Color after)
+    {
+        if (item == null) return text;
+        string plain = UiKit.EscapeBb(item.Name);
+        int at = text.LastIndexOf(plain, System.StringComparison.Ordinal);
+        if (at < 0) return text;
+        return text.Substring(0, at) + $"[color=#{UiKit.Hex(GameDB.NameColor(item))}]{plain}[/color][color=#{UiKit.Hex(after)}]" +
+               text.Substring(at + plain.Length);
     }
 
     void ShowBubble(ChatMessage m, bool mine)
@@ -177,6 +199,7 @@ public partial class ChatPanel : VBoxContainer
             switch (parts[0].ToLowerInvariant())
             {
                 case "/g": channel = ChatChannel.ChatGlobal; t = rest; break;
+                case "/p": channel = ChatChannel.ChatTrade; t = rest; break;
                 case "/y": channel = ChatChannel.ChatLocal; t = rest; break;
                 case "/w":
                 case "/f":
@@ -215,9 +238,19 @@ public partial class ChatPanel : VBoxContainer
     void CycleChannel()
     {
         _channel = _channel == ChatChannel.ChatLocal ? ChatChannel.ChatGlobal
-            : _channel == ChatChannel.ChatGlobal ? ChatChannel.ChatWhisper
+            : _channel == ChatChannel.ChatGlobal ? ChatChannel.ChatTrade
+            : _channel == ChatChannel.ChatTrade ? ChatChannel.ChatWhisper
             : ChatChannel.ChatLocal;
         UpdateChannelUi();
+    }
+
+    /// Pazar kanalına geçer (pazar penceresindeki "Pazar sohbeti" butonu).
+    public void StartTrade()
+    {
+        _channel = ChatChannel.ChatTrade;
+        UpdateChannelUi();
+        if (_collapsed) ToggleCollapsed();
+        _input.GrabFocus();
     }
 
     /// Bir isme dokununca çağrılır: fısıltı moduna geçer ve yazı kutusunu açar.
@@ -238,6 +271,7 @@ public partial class ChatPanel : VBoxContainer
         {
             case ChatChannel.ChatGlobal: label = "Genel"; c = GlobalColor; break;
             case ChatChannel.ChatWhisper: label = "Fısıltı"; c = WhisperColor; break;
+            case ChatChannel.ChatTrade: label = "Pazar"; c = TradeColor; break;
             default: label = "Yakın"; c = LocalColor; break;
         }
         _channelBtn.Text = label;

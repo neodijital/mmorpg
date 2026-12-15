@@ -19,7 +19,7 @@ func slotOf(p *Player, id string) int32 {
 
 func TestMarketFlow(t *testing.T) {
 	w := testWorld()
-	pz := w.data.Genel.Sehir.Pazarci
+	pz := w.data.Genel.Sehir.Hazinedar
 	seller, cs := join(t, w, 1, "Satici", pz.X+1, pz.Z)
 	buyer, cb := join(t, w, 2, "Alici", pz.X-1, pz.Z)
 	seller.inv.Add(w.data, "gulyabani_pencesi", 1)
@@ -76,7 +76,7 @@ func TestMarketFlow(t *testing.T) {
 
 func TestMarketOfflineSellerAndExpiry(t *testing.T) {
 	w := testWorld()
-	pz := w.data.Genel.Sehir.Pazarci
+	pz := w.data.Genel.Sehir.Hazinedar
 	buyer, _ := join(t, w, 2, "Alici", pz.X, pz.Z+1)
 	buyer.gold = 500
 	now := time.Now()
@@ -107,19 +107,112 @@ func TestMarketOfflineSellerAndExpiry(t *testing.T) {
 
 func TestMarketLimits(t *testing.T) {
 	w := testWorld()
-	p, _ := join(t, w, 1, "Satici", 100, 100) // pazardan uzak
-	p.inv.Add(w.data, "bakir_yuzuk", 1)
-	w.handleMarketList(p, 1, &pb.MarketListRequest{Slot: slotOf(p, "bakir_yuzuk"), Count: 1, Price: 10})
-	if len(w.market) != 0 {
-		t.Fatal("pazarcıdan uzakken ilan açılmamalı")
-	}
-	pz := w.data.Genel.Sehir.Pazarci
-	w.teleport(p, pz.X, pz.Z)
+	p, _ := join(t, w, 1, "Satici", 100, 100) // şehirden uzak: pazar menüden her yerden açılır
 	p.inv.Add(w.data, "kucuk_can_iksiri", 100)
 	for i := 0; i < 12; i++ {
 		w.handleMarketList(p, 1, &pb.MarketListRequest{Slot: slotOf(p, "kucuk_can_iksiri"), Count: 1, Price: 10})
 	}
 	if len(w.market) != w.data.Genel.Pazar.EnFazlaIlan {
 		t.Fatalf("ilan sınırı: %d", len(w.market))
+	}
+}
+
+func TestStallsInBazaar(t *testing.T) {
+	w := testWorld()
+	pa := w.data.Genel.Pazar.Alan
+	seller, cs := join(t, w, 1, "Satıcı", 100, 100)
+	buyer, _ := join(t, w, 2, "Alıcı", pa.X, pa.Z)
+	buyer.gold = 10000
+	seller.inv.Add(w.data, "kucuk_can_iksiri", 20)
+	for i := 0; i < 2; i++ {
+		w.handleMarketList(seller, 1, &pb.MarketListRequest{Slot: slotOf(seller, "kucuk_can_iksiri"), Count: 5, Price: 50})
+	}
+	st := w.stalls[seller.char.ID]
+	if st == nil || st.HP != 2 || st.Kind != KindStall || st.Name != "Satıcı" {
+		t.Fatalf("satıcının meydanda 2 ilanlı tezgâhı olmalı: %+v", st)
+	}
+	if !pa.Contains(st.X, st.Z) {
+		t.Fatalf("tezgâh meydanın içinde olmalı: %.0f,%.0f", st.X, st.Z)
+	}
+	// Tabela
+	w.handleStallTitle(seller, 3, &pb.StallTitleRequest{Title: "Ucuz iksir!"})
+	if w.stalls[seller.char.ID].Title != "Ucuz iksir!" {
+		t.Fatal("tabela tezgâhta görünmeli")
+	}
+	for {
+		if r := cs.next(t).GetStallTitleResp(); r != nil {
+			if r.Result != pb.ResultCode_OK || r.Title != "Ucuz iksir!" {
+				t.Fatalf("tabela yanıtı: %v", r)
+			}
+			break
+		}
+	}
+	// Satıcı oyundan çıksa da tezgâh durur.
+	w.removePlayer(seller, "test")
+	if w.stalls[1] == nil {
+		t.Fatal("satıcı çıkınca tezgâh kalmalı")
+	}
+	// Tezgâha göre arama
+	w.handleMarketSearch(buyer, 1, &pb.MarketSearchRequest{SellerName: "SATICI"})
+	// Hepsini alınca tezgâh kalkar.
+	for id := range w.market {
+		w.handleMarketBuy(buyer, 1, &pb.MarketBuyRequest{ListingId: id})
+	}
+	if len(w.market) != 0 || w.stalls[1] != nil {
+		t.Fatal("malı biten tezgâh kalkmalı")
+	}
+}
+
+func TestStallSlots(t *testing.T) {
+	w := testWorld()
+	pa := w.data.Genel.Pazar.Alan
+	slots := pa.Slots()
+	if len(slots) < 20 {
+		t.Fatalf("meydanda en az 20 tezgâh yeri olmalı, %d var", len(slots))
+	}
+	seen := map[[2]float32]bool{}
+	for _, s := range slots {
+		if !pa.Contains(s.X, s.Z) {
+			t.Fatalf("yer meydanın dışında: %+v", s)
+		}
+		if d := s.X - pa.X; d > -pa.Yol/2 && d < pa.Yol/2 {
+			t.Fatalf("yolun üstüne tezgâh konmamalı: %+v", s)
+		}
+		k := [2]float32{s.X, s.Z}
+		if seen[k] {
+			t.Fatalf("aynı yere iki tezgâh: %+v", s)
+		}
+		seen[k] = true
+	}
+	// Meydan dolarsa fazlası beklemeye alınır, yer açılınca gelir.
+	now := time.Now()
+	for i := 0; i <= len(slots); i++ {
+		id := int64(1000 + i)
+		w.market[id] = &store.Listing{ID: id, SellerCharID: id, SellerName: "S", ItemID: "kucuk_can_iksiri", Count: 1,
+			Price: 10, CreatedAt: now, ExpiresAt: now.Add(time.Hour)}
+	}
+	w.syncAllStalls()
+	if len(w.stalls) != len(slots) {
+		t.Fatalf("tezgâh sayısı yer sayısını geçmemeli: %d", len(w.stalls))
+	}
+	var first int64 = -1
+	for id := range w.stalls {
+		first = id
+		break
+	}
+	for lid, l := range w.market {
+		if l.SellerCharID == first {
+			delete(w.market, lid)
+		}
+	}
+	w.syncStall(first)
+	if len(w.stalls) != len(slots) {
+		t.Fatal("boşalan yere bekleyen satıcı gelmeli")
+	}
+	// Tellal konuşur.
+	for i := 0; i < 4; i++ {
+		if w.tellalLine(now) == "" {
+			t.Fatal("tellal boş konuşmamalı")
+		}
 	}
 }

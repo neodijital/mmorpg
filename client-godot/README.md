@@ -61,7 +61,9 @@ Godot 4.8'in C# sürümü .NET 10 ister.
    - **Çanta** (sağ üst, kısayol **I**): eşyaya dokun → Kullan / Tak; takılı eşyaya dokun → Çıkar.
      Tüccarın yanındayken **Tüccara Sat**, pazarcının yanındayken **Pazara Koy** de çıkar.
    - **Karakter** (kısayol **C**): HP/MP, saldırı, zırh ve statlar. Seviye atlayınca gelen puanları **+** ile dağıt.
-   - **Tüccar / Pazarcı:** şehir merkezindeki NPC'lere dokun, yanlarına yürüyüp pencereyi açarsın.
+   - **Tüccar / Hazinedar / Demirci:** şehir merkezindeki NPC'lere dokun, yanlarına yürüyüp pencereyi açarsın.
+   - **Pazar:** Menü → Pazar her yerden açılır. İlanı olan oyuncuların tezgâhları şehrin güneyindeki pazar meydanında durur
+     (oyuncu çıksa da); bir tezgâha dokununca o satıcının malları ve "Satıcıya Fısılda" açılır. Sohbette Pazar kanalı var (`/p mesaj`).
      Pazarda: **Ara** (başkalarının ilanları, satın al), **İlanlarım** (iptal), **Sat** (eşya seç, adet ve toplam fiyat yaz).
    - **Ölünce:** ekranda **Şehirde Diril** butonu çıkar.
 5. VPS'te `bot.exe` çalışırken çevrende isim etiketli karakterler dolaşır ve "merhaba!" der.
@@ -127,7 +129,7 @@ dosyaları doğru isimle doğru klasöre koymak yeterli. Godot `.glb`, `.gltf` v
    Download → **Without Skin** → `idle.fbx`, `walk.fbx`, `run.fbx` adlarıyla `Karakterler/Animasyonlar/` klasörüne koy.
    (Ayrı animasyonlar aynı iskeleti kullanan tüm modellere uyar.)
 
-### NPC modelleri (Tüccar, Pazarcı, Demirci)
+### NPC modelleri (Tüccar, Hazinedar, Demirci, Tellal)
 
 Model yokken her NPC mesleğine göre renkli bir yer tutucu olarak görünür (tüccar sarıklı, pazarcı şapkalı ve sepetli,
 demirci önlüklü ve çekiçli). İsim plakasında adın altında unvanı yazar (‹Dükkân›, ‹Pazar›, ‹Eşya Yükseltme›).
@@ -136,7 +138,8 @@ Oyuncu 7 metre yaklaşınca NPC ona döner.
 | Dosya | Ne için |
 |---|---|
 | `NPC/tuccar.fbx` | Tüccar: model + durma animasyonu **tek dosyada** |
-| `NPC/pazarci.fbx` | Pazarcı |
+| `NPC/hazinedar.fbx` | Hazinedar (yoksa eski `pazarci.fbx` kullanılır) |
+| `NPC/tellal.fbx` | Tellal (pazar meydanındaki duyurucu) |
 | `NPC/demirci.fbx` | Demirci |
 | `NPC/varsayilan.fbx` | Özel modeli olmayan NPC'ler (ileride eklenecekler) |
 | `NPC/tuccar_selam.fbx` (pazarci_selam, demirci_selam) | (İsteğe bağlı) Oyuncu yaklaşınca bir kez oynar |

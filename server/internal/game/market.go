@@ -40,6 +40,9 @@ func (w *World) snapshot(p *Player) *store.Character {
 	}
 	p.char.StatStr, p.char.StatDex, p.char.StatInt, p.char.StatVit = p.alloc.Guc, p.alloc.Cev, p.alloc.Zeka, p.alloc.Day
 	p.char.Inventory, p.char.Equipment = p.inv.MarshalDB()
+	if p.progress != nil {
+		p.char.Progress = p.progress.marshal()
+	}
 	c := *p.char
 	return &c
 }
@@ -75,9 +78,6 @@ func (w *World) handleMarketList(p *Player, seq uint32, req *pb.MarketListReques
 	slot, count := int(req.Slot), int(req.Count)
 	pz := w.data.Genel.Pazar
 	switch {
-	case !w.nearNPC(p, w.data.Genel.Sehir.Pazarci):
-		w.marketResp(p, seq, listResp(pb.ResultCode_ERR_OUT_OF_RANGE, "pazarcıya yaklaş"))
-		return
 	case slot < 0 || slot >= len(p.inv.Slots) || p.inv.Slots[slot].ID == "" || count < 1 || count > p.inv.Slots[slot].Count:
 		w.marketResp(p, seq, listResp(pb.ResultCode_ERR_BAD_REQUEST, "geçersiz eşya veya adet"))
 		return
@@ -100,7 +100,21 @@ func (w *World) handleMarketList(p *Player, seq uint32, req *pb.MarketListReques
 	w.market[l.ID] = l
 	w.saver.Market(&store.MarketOp{InsertListings: []store.Listing{*l}, Chars: []*store.Character{w.snapshot(p)}})
 	p.lastSave = now
-	w.marketResp(p, seq, listResp(pb.ResultCode_OK, fmt.Sprintf("%s pazara kondu: %d Gold", plusName(w.data.Items[itemID].Ad, plus), req.Price)))
+	hadStall := w.stalls[p.char.ID] != nil
+	w.syncStall(p.char.ID)
+	name := plusName(w.data.Items[itemID].Ad, plus)
+	msg := fmt.Sprintf("%s pazara kondu: %d Gold", name, req.Price)
+	if !hadStall && w.stalls[p.char.ID] != nil {
+		msg += fmt.Sprintf(". Tezgâhın meydanda kuruldu (%s); oyundan çıksan da açık kalır.", w.data.Genel.Pazar.Alan.Ad)
+	}
+	if w.notable(itemID, plus) {
+		cnt := ""
+		if count > 1 {
+			cnt = fmt.Sprintf("%d × ", count)
+		}
+		w.tradeChat(w.data.Genel.Pazar.Alan.Ad, fmt.Sprintf("%s tezgâhına %s%s koydu: %s Gold", p.Name, cnt, name, groupDigits(req.Price)), itemID)
+	}
+	w.marketResp(p, seq, listResp(pb.ResultCode_OK, msg))
 }
 
 func (w *World) listingPB(l *store.Listing, viewer int64) *pb.MarketListing {
@@ -118,6 +132,9 @@ func (w *World) handleMarketSearch(p *Player, seq uint32, req *pb.MarketSearchRe
 			continue
 		}
 		if req.OnlyMine && l.SellerCharID != p.char.ID {
+			continue
+		}
+		if req.SellerName != "" && !sameName(req.SellerName, l.SellerName) {
 			continue
 		}
 		if req.Type != "" && it.Tur != req.Type {
@@ -156,9 +173,6 @@ func (w *World) handleMarketSearch(p *Player, seq uint32, req *pb.MarketSearchRe
 func (w *World) handleMarketBuy(p *Player, seq uint32, req *pb.MarketBuyRequest) {
 	l := w.market[req.ListingId]
 	switch {
-	case !w.nearNPC(p, w.data.Genel.Sehir.Pazarci):
-		w.marketResp(p, seq, buyResp(pb.ResultCode_ERR_OUT_OF_RANGE, "pazarcıya yaklaş"))
-		return
 	case l == nil || time.Now().After(l.ExpiresAt):
 		w.marketResp(p, seq, buyResp(pb.ResultCode_ERR_NOT_FOUND, "bu ilan artık yok"))
 		return
@@ -195,6 +209,10 @@ func (w *World) handleMarketBuy(p *Player, seq uint32, req *pb.MarketBuyRequest)
 			Reason: fmt.Sprintf("Pazarda %d × %s satıldı (vergi %d)", l.Count, itemName, tax)}}
 	}
 	w.saver.Market(op)
+	w.syncStall(l.SellerCharID)
+	if w.notable(l.ItemID, l.Plus) {
+		w.tradeChat(w.data.Genel.Pazar.Alan.Ad, fmt.Sprintf("%s, %s tezgâhından %s aldı!", p.Name, l.SellerName, itemName), l.ItemID)
+	}
 	w.marketResp(p, seq, buyResp(pb.ResultCode_OK, fmt.Sprintf("%d × %s aldın (−%d Gold)", l.Count, itemName, l.Price)))
 }
 
@@ -204,9 +222,6 @@ func (w *World) handleMarketCancel(p *Player, seq uint32, req *pb.MarketCancelRe
 	case l == nil || l.SellerCharID != p.char.ID:
 		w.marketResp(p, seq, cancelResp(pb.ResultCode_ERR_NOT_FOUND, "ilan bulunamadı"))
 		return
-	case !w.nearNPC(p, w.data.Genel.Sehir.Pazarci):
-		w.marketResp(p, seq, cancelResp(pb.ResultCode_ERR_OUT_OF_RANGE, "pazarcıya yaklaş"))
-		return
 	case !p.inv.Space(w.data, []gamedata.ItemCount{{Item: l.ItemID, Count: l.Count}}):
 		w.marketResp(p, seq, cancelResp(pb.ResultCode_ERR_INVENTORY_FULL, "envanterinde yer yok"))
 		return
@@ -215,6 +230,7 @@ func (w *World) handleMarketCancel(p *Player, seq uint32, req *pb.MarketCancelRe
 	p.inv.AddPlus(w.data, l.ItemID, l.Count, l.Plus)
 	p.invDirty = true
 	w.saver.Market(&store.MarketOp{DeleteListings: []int64{l.ID}, Chars: []*store.Character{w.snapshot(p)}})
+	w.syncStall(p.char.ID)
 	w.marketResp(p, seq, cancelResp(pb.ResultCode_OK, "ilan kaldırıldı, eşya envanterine döndü"))
 }
 
@@ -242,6 +258,7 @@ func (w *World) expireListings(now time.Time) {
 				Reason: "Pazardaki " + name + " satılmadı"}}
 		}
 		w.saver.Market(op)
+		w.syncStall(l.SellerCharID)
 	}
 }
 
@@ -277,6 +294,24 @@ func (w *World) applyDeliveries(p *Player, ds []store.Delivery) {
 	p.invDirty, p.stateDirty = true, true
 	w.saver.Market(&store.MarketOp{DeleteDeliveries: done, Chars: []*store.Character{w.snapshot(p)}})
 	p.pendingNotes = append(p.pendingNotes, notes...)
+}
+
+// groupDigits: 1250000 → "1.250.000"
+func groupDigits(v int64) string {
+	s := fmt.Sprint(v)
+	neg := strings.HasPrefix(s, "-")
+	s = strings.TrimPrefix(s, "-")
+	var b strings.Builder
+	for i, r := range s {
+		if i > 0 && (len(s)-i)%3 == 0 {
+			b.WriteByte('.')
+		}
+		b.WriteRune(r)
+	}
+	if neg {
+		return "-" + b.String()
+	}
+	return b.String()
 }
 
 // plusName, eşya adının başına artısını ekler: "+5 Çelik Kılıç".
