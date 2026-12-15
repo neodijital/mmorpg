@@ -174,6 +174,20 @@ public partial class DevAutomation : Node
             await Shot("pazar");
             ui.Hud.Market.Close();
         }
+        if (await GoTo(pc, "kahya"))
+        {
+            for (int i = 0; i < 30 && client.Rewards == null; i++) await Wait(0.1);
+            await Wait(0.6);
+            await Shot("kahya");
+            long g0 = client.Me.Gold;
+            client.ClaimLoginReward();
+            for (int i = 0; i < 30 && !(client.Rewards?.LoginClaimed ?? false); i++) await Wait(0.1);
+            await Wait(0.4);
+            await Shot("kahya_alindi");
+            GD.Print($"[OTO-TEST] giriş ödülü: {g0} → {client.Me.Gold} Gold, alındı={client.Rewards?.LoginClaimed}");
+            if (!(client.Rewards?.LoginClaimed ?? false)) throw new Exception("giriş ödülü alınamadı");
+            ui.Hud.Kahya.Close();
+        }
 
         // En yakın canavara saldır, ölene kadar bekle.
         long exp0 = client.Me.Exp;
@@ -422,7 +436,7 @@ public partial class DevAutomation : Node
         for (int i = 0; i < 200; i++)
         {
             await Wait(0.1);
-            if (hud.Shop.Visible || hud.Market.Visible) return true;
+            if (hud.Shop.Visible || hud.Market.Visible || hud.Smith.Visible || hud.Kahya.Visible) return true;
         }
         GD.Print("[OTO-TEST] NPC'ye varılamadı: " + npc);
         return false;
