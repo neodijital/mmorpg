@@ -88,6 +88,11 @@ public partial class DevAutomation : Node
         if (client.State != ClientState.InWorld) throw new Exception("dünyaya girilemedi");
         await Wait(2.0);
         await Shot("oyun");
+        if (Array.IndexOf(OS.GetCmdlineUserArgs(), "--etkinlik") >= 0)
+        {
+            for (int i = 0; i < 50 && !ui.Hud.EventNotice.Visible; i++) await Wait(0.1);
+            if (ui.Hud.EventNotice.Visible) await Shot("etkinlik_uyari");
+        }
         foreach (var a in OS.GetCmdlineUserArgs())
             if (a == "--gecit") { await Gate(ui, client); return; }
             else if (a == "--dukkan") { await ShopTour(ui, client); return; }
@@ -278,7 +283,10 @@ public partial class DevAutomation : Node
     /// Saatli etkinlik: sunucu DIYARLAR_ETKINLIK_TEST ile başlatılır; davet gelince kabul et, etkinlik haritasına geç.
     async Task TimedEvent(GameUI ui)
     {
-        for (int i = 0; i < 600 && !ui.Hud.EventInvite.Visible; i++) await Wait(0.1);
+        // Sunucu: DIYARLAR_ETKINLIK_TEST=kod DIYARLAR_ETKINLIK_TEST_SN=90 (uyarı hemen, davet 90 sn sonra gelir).
+        GD.Print("[OTO-TEST] etkinlik bekleniyor");
+        NetworkManager.Instance.Client.OnEventInvite += inv => GD.Print("[OTO-TEST] davet geldi: " + inv.Name);
+        for (int i = 0; i < 1200 && !ui.Hud.EventInvite.Visible; i++) await Wait(0.1);
         if (!ui.Hud.EventInvite.Visible) throw new Exception("etkinlik daveti gelmedi");
         await Wait(0.5);
         await Shot("etkinlik_davet");
@@ -286,9 +294,17 @@ public partial class DevAutomation : Node
         ui.Hud.EventInvite.Reply(true);
         for (int i = 0; i < 100 && Mathf.Abs(LocalPlayer.Instance.Position.X - x0) < 200; i++) await Wait(0.1);
         if (Mathf.Abs(LocalPlayer.Instance.Position.X - x0) < 200) throw new Exception("etkinlik haritasına geçilemedi");
-        await Wait(2.0);
-        await Shot("etkinlik_haritasi");
-        GD.Print($"[OTO-TEST] etkinlik haritası: {LocalPlayer.Instance.Position}, şerit={ui.Hud.EventBanner.Visible}");
+        // Kabul süresi (denemede 15 sn) bitince etkinlik başlar.
+        await Wait(17);
+        await Shot("etkinlik_basladi");
+        var chest = Nearest(EntityKind.Npc, x => x.TypeId == "hazine");
+        if (chest != null)
+        {
+            PlayerCombat.Instance.Select(chest);
+            await Wait(6);
+            await Shot("hazine_toplandi");
+        }
+        GD.Print($"[OTO-TEST] etkinlik: {LocalPlayer.Instance.Position}, şerit={ui.Hud.EventBanner.Visible}");
     }
 
     /// Geçit: taşa dokun, öbür haritaya geç, sonra joystick'le yürü (geçitten sonra takılma hatası için).

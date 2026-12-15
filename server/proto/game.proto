@@ -748,6 +748,12 @@ message EventStatus {
   string info = 6; // etkinliğe özel kısa bilgi (örnek: "Dalga 3/10")
 }
 
+// Herkesin ekranının üstünde birkaç saniye duran büyük duyuru (örnek: etkinliğe 10 dakika kaldı).
+message EventNotice {
+  string text = 1;
+  int32 seconds = 2;
+}
+
 message Envelope {
   // İstemci istek gönderirken bir sıra numarası koyar; sunucu yanıtta aynısını döner.
   // Sunucudan kendiliğinden gelen paketlerde 0'dır.
@@ -816,6 +822,7 @@ message Envelope {
     EventInvite event_invite = 76;
     EventReply event_reply = 77;
     EventStatus event_status = 78;
+    EventNotice event_notice = 79;
 
     // ortak
     Ping ping = 90;

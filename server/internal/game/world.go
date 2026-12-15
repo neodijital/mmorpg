@@ -574,6 +574,7 @@ func (w *World) handleMove(p *Player, req *pb.MoveRequest) {
 		p.dirty = true
 		w.grid.Moved(&p.Entity)
 		w.checkGate(p)
+		w.checkTreasure(p)
 	}
 }
 

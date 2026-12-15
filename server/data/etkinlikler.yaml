@@ -1,21 +1,54 @@
-# Saatli etkinlikler. Kurgu: Yavuz ("saati gelince kabul et ekranı çıkar, her etkinlik ayrı haritada").
-# Saat gelince en az min_seviye'deki çevrimiçi herkese Kabul / Reddet ekranı çıkar.
-# Kabul eden, etkinliğin haritasına ışınlanır. Etkinlik bitince herkes geldiği yere geri döner.
-# Saatler Türkiye saatidir ("SS:DD"). Etkinliğin haritası haritalar.yaml'da olmalı ve ona geçit olmamalı.
-# Etkinlik haritasında "Şehre dön" denirse ya da oyuncu ölürse etkinlikten çıkar.
+# Saatli etkinlikler. Kurgu: Yavuz.
+# - Saat sabittir (Türkiye saati, "SS:DD"). uyari_dk dakika önce herkesin ekranının üstünde uyarı yazısı çıkar.
+# - Saat gelince en az min_seviye'deki çevrimiçi herkese Kabul / Reddet ekranı çıkar (kabul_suresi_sn saniye).
+# - Kabul eden etkinliğin haritasına ışınlanır. Süre bitince herkes geldiği yere geri döner.
+# - gunler: hangi günler yapılır (pazartesi, sali, carsamba, persembe, cuma, cumartesi, pazar). Yazılmazsa her gün.
+# - Etkinlik haritasında "Şehre dön" denirse ya da oyuncu ölürse etkinlikten çıkar ve ödül alamaz.
+# - Ödül (sona kadar kalan herkese): herkes "herkes" kutusunu, sıralamada ilk 3'e girenler ayrıca "sira" kutularını alır.
+#   Sıralama: Canavar Dalgaları'nda canavarlara verilen toplam hasar, Hazine Avı'nda toplanan sandık sayısı.
+#   Çantada yer yoksa ödül bir sonraki girişte verilir.
+# - acik: false yazılan etkinlik hiç başlamaz.
+# - tur: dalga | hazine
+#     dalga: dalgalar sırayla gelir. Dalga temizlenince (ya da dalga_suresi_sn dolunca) sonraki gelir.
+#            Son dalga da temizlenirse etkinlik erken biter. Canavarlar girişin etrafında dogma_yaricap içinde doğar.
+#     hazine: haritaya "adet" sandık dağılır (girişten en fazla yaricap metre). Üstüne yürüyen toplar, yerine yenisi çıkar.
 
-# acik: false yazılan etkinlik hiç başlamaz (DIYARLAR_ETKINLIK_TEST ile denenebilir).
-
-# Davet ekranı kaç saniye açık kalır (bu sürede kabul edilmezse katılınamaz)
 kabul_suresi_sn: 60
+uyari_dk: 10
 
 etkinlikler:
   - kod: canavar_dalgalari
+    tur: dalga
     ad: Canavar Dalgaları
     aciklama: "Er Meydanı'na canavar dalgaları geliyor. Birlikte savaşın, her dalga bir öncekinden güçlü."
     harita: er_meydani
-    saatler: ["20:00", "22:00"]
-    sure_dk: 15
+    saatler: ["23:00"]
+    gunler: [pazartesi, carsamba, cuma, pazar]
+    sure_dk: 10
     min_seviye: 10
-    # Kuralları (dalgalar, ödüller) yazılana kadar kapalı: kapalı etkinliğin daveti çıkmaz.
-    acik: false
+    odul: { herkes: bronz_kutu, sira: [altin_kutu, gumus_kutu, gumus_kutu] }
+    dalga_suresi_sn: 60
+    dogma_yaricap: 30
+    dalgalar:
+      - ["gulyabani x6"]
+      - ["orman_goblini x8"]
+      - ["zehirli_sarmasik x8"]
+      - ["goblin_okcusu x6", "orman_goblini x4"]
+      - ["kara_ayi x6"]
+      - ["dev_esekarisi x8"]
+      - ["goblin_samani x6", "goblin_okcusu x4"]
+      - ["yasli_agac_ruhu x2", "kara_ayi x4"]
+      - ["haydut_reisi x2", "goblin_samani x4"]
+      - ["goblin_krali x1", "dev_esekarisi x6"]
+
+  - kod: hazine_avi
+    tur: hazine
+    ad: Hazine Avı
+    aciklama: "Er Meydanı'na hazine sandıkları saçıldı. En çok sandığı toplayan kazanır!"
+    harita: er_meydani
+    saatler: ["23:00"]
+    gunler: [sali, persembe, cumartesi]
+    sure_dk: 10
+    min_seviye: 10
+    odul: { herkes: bronz_kutu, sira: [altin_kutu, gumus_kutu, gumus_kutu] }
+    hazine: { adet: 25, yaricap: 110 }
