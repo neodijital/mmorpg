@@ -63,7 +63,9 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   Elfler ince ve uzun, sivri kulaklı, kendi renkleriyle; saldırı, büyü, vurulma ve ölüm animasyonları dövüşe bağlı.
   Ayrıntı: [client-godot/README.md](client-godot/README.md) bölüm 4.
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;
-  `server/guncelleme/` klasöründe daha yeni bir APK varsa "Güncelle" der ve tarayıcıyla indirtir. Ayrıntı: [server/guncelleme/OKU.md](server/guncelleme/OKU.md).
+  `server/guncelleme/` klasöründe daha yeni bir APK varsa "Güncelle" der ve tarayıcıyla indirtir. APK depoda tutulmaz
+  (GitHub 100 MB sınırı): GitHub Releases'e eklenir, sunucunun otomatik güncelleme betiği oradan kendisi indirir.
+  Ayrıntı: [server/guncelleme/OKU.md](server/guncelleme/OKU.md).
 - **Oyun verisi `server/data/*.yaml`:** sınıflar, skill'ler, canavarlar, bölgeler, bosslar, eşyalar, XP tablosu ve genel
   kurallar kodda değil bu dosyalarda. Değiştirip oyun sunucusunu yeniden başlatmak yeterli; yazım hatası varsa sunucu
   açılmaz ve hangi dosyanın hangi satırı olduğunu Türkçe söyler. Açmadan denetlemek için:
