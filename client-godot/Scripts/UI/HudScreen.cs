@@ -186,7 +186,7 @@ public partial class HudScreen : UiScreen
         // Ayarlar (grafik kalitesi): menüden açılır, en üstte durur.
         _settings = UiKit.Fill(new SettingsPanel { Name = "Ayarlar" });
         AddChild(_settings);
-        _gameMenu.OnSettings = () => { CloseWindows(); _settings.Open(); };
+        _gameMenu.OnSettings = OpenSettings;
 
         _touch.Blockers.AddRange(new Control[] { _playerPanel, Chat, _topRight, _miniMap, _worldMap, _gameMenu, _death, Popup, EventInvite, _barEditor, _editBar, _settings });
         foreach (var w in _windows) _touch.Blockers.Add(w);
@@ -581,6 +581,16 @@ public partial class HudScreen : UiScreen
         }
         _worldMap.Toggle();
     }
+
+    /// Ayarlar penceresi (Menü → Ayarlar).
+    public void OpenSettings()
+    {
+        CloseWindows();
+        _gameMenu.Close();
+        _settings.Open();
+    }
+
+    public void CloseSettings() => _settings.Close();
 
     public void ToggleMenu()
     {
