@@ -28,8 +28,22 @@ Hepsi 1024×1024, yalnızca renk (albedo) haritası; JPG kalite 85 ile yeniden k
 | `mossy_rock.jpg` | Bataklık dağ yamaçları | Mossy Rock | Rob Tuytel | https://polyhaven.com/a/mossy_rock | [CC0](https://polyhaven.com/license) |
 | `cliff_side.jpg` | Kanyon uçurumları ve yaylaların kenarı | Cliff Side | Dario Barresi, James Ray Cock, Jenelle van Heerden | https://polyhaven.com/a/cliff_side | [CC0](https://polyhaven.com/license) |
 
+
+0.24.0 ile eklenenler (1024×1024; renk JPG kalite 85, `_nor` dosyaları OpenGL yönlü normal haritası, JPG kalite 90):
+
+| Dosya | Nerede | Asıl ad | Yazar | Kaynak | Lisans |
+|---|---|---|---|---|---|
+| `leafy_grass.jpg`, `_nor` | Ada çimeni, sur dibi çimenleri | Leafy Grass | Poly Haven (yazar adı kaynak sayfasında) | https://polyhaven.com/a/leafy_grass | [CC0](https://polyhaven.com/license) |
+| `forrest_ground_03.jpg`, `_nor` | Ada toprak lekeleri | Forrest Ground 03 | Poly Haven (yazar adı kaynak sayfasında) | https://polyhaven.com/a/forrest_ground_03 | [CC0](https://polyhaven.com/license) |
+| `snow_02.jpg` | Dağ başındaki kar | Snow 02 | Poly Haven (yazar adı kaynak sayfasında) | https://polyhaven.com/a/snow_02 | [CC0](https://polyhaven.com/license) |
+| `aerial_rocks_02_nor.jpg` | Ada kaya yamaçlarının kabartısı | Aerial Rocks 02 | Poly Haven (yazar adı kaynak sayfasında) | https://polyhaven.com/a/aerial_rocks_02 | [CC0](https://polyhaven.com/license) |
+| `large_grey_tiles.jpg`, `_nor` | Şehir meydanı ve caddeler | Large Grey Tiles | Poly Haven (yazar adı kaynak sayfasında) | https://polyhaven.com/a/large_grey_tiles | [CC0](https://polyhaven.com/license) |
+| `granite_tile_04.jpg`, `_nor` | Meydanın ortası, bordürler | Granite Tile 04 | Poly Haven (yazar adı kaynak sayfasında) | https://polyhaven.com/a/granite_tile_04 | [CC0](https://polyhaven.com/license) |
+| `cobblestone_square.jpg`, `_nor` | Şehrin geri kalanı (arnavut kaldırımı) | Cobblestone Square | Poly Haven (yazar adı kaynak sayfasında) | https://polyhaven.com/a/cobblestone_square | [CC0](https://polyhaven.com/license) |
+| `castle_wall_varriation.jpg`, `_nor` | Kale surları ve kuleleri | Castle Wall Varriation | Poly Haven (yazar adı kaynak sayfasında) | https://polyhaven.com/a/castle_wall_varriation | [CC0](https://polyhaven.com/license) |
+
 Alındığı arşiv: Poly Haven dokuları `zuujis-cc0/polyhaven-textures-ground-and-terrain` (-2, -3, -4, -5),
-kaya dokuları `zuujis-cc0/polyhaven-textures-stone` ve `-stone-2`,
+kaya ve taş döşeme dokuları `zuujis-cc0/polyhaven-textures-stone` ve `-stone-2`,
 ambientCG dokuları `zuujis-cc0/ambientcg-materials-grass` ve `zuujis-cc0/ambientcg-materials-paving-stones`.
 
 ## Ağaç, bitki ve kaya modelleri (`Bitki/`)

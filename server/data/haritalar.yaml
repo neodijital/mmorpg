@@ -38,7 +38,7 @@ haritalar:
     zemin: "#456b36"
     agac: "#337333"
     kaya: "#808085"
-    sis: "#8ca1b8"
+    sis: "#bdcfde"
     # Meshy'de yapılmış uçan ada (ortasında dağ, göller, şelaleler). Arazi formülden değil dosyadan gelir:
     # server/data/arazi/aurelia.ada (istemcide client-godot/Harita/aurelia.ada, aynı dosya). Üretimi: tools/meshy/OKU.md.
     arazi: { yukseklik_haritasi: aurelia.ada }

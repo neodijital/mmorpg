@@ -174,7 +174,7 @@ public static class Nature
     static readonly Dictionary<string, Texture2D> _tex = new Dictionary<string, Texture2D>();
 
     /// Tek seferde üretilen, dikişsiz tekrar eden gri gürültü dokusu (zemindeki lekeler ve su için).
-    static Texture2D Noise()
+    public static Texture2D Noise()
     {
         if (_noise != null) return _noise;
         var fn = new FastNoiseLite

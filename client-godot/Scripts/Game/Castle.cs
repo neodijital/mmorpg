@@ -51,6 +51,21 @@ public static class Castle
         public bool Shadow = true;
     }
 
+    static ShaderMaterial _stone;
+    /// Taş duvar dokusu (Kale/sur.gdshader): modellerin gri/beyaz yüzleri gerçek taş, mavi çatılar koyu arduvaz.
+    static ShaderMaterial StoneMaterial()
+    {
+        if (_stone != null) return _stone;
+        var sh = GD.Load<Shader>(Dir + "sur.gdshader");
+        var pal = GD.Load<Texture2D>(Dir + "Textures/colormap.png");
+        if (sh == null || pal == null) return null;
+        _stone = new ShaderMaterial { Shader = sh };
+        _stone.SetShaderParameter("palette", pal);
+        _stone.SetShaderParameter("stone", Nature.Tex("castle_wall_varriation.jpg"));
+        _stone.SetShaderParameter("stone_n", Nature.Tex("castle_wall_varriation_nor.jpg"));
+        return _stone;
+    }
+
     public static void Build(Node3D parent, CastleDef c)
     {
         var root = new Node3D { Name = "Kale" };
@@ -147,6 +162,7 @@ public static class Castle
                 Multimesh = mm,
                 CastShadow = kv.Value.Shadow ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off,
                 VisibilityRangeEnd = 600f,
+                MaterialOverride = StoneMaterial(),
             });
         }
         GD.Print($"[Kale] {batches.Count} model çeşidi kuruldu");

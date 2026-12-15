@@ -34,40 +34,59 @@ public partial class WorldBuilder : Node3D
         }
     }
 
+    /// Gökyüzü, ışık ve sis. Telefon için (Compatibility çizici): SSAO, SSR, glow yok; sadece gökyüzü, mesafe sisi,
+    /// ton eşleme ve renk ayarı (bunlar zaten son geçişte yapılıyor, ek çizim maliyeti yok).
+    /// Sisin rengi ufkun rengiyle aynı: uzaktaki ada ve bulutlar gökyüzüne gri bir şerit olmadan karışır.
     void BuildEnvironment()
     {
+        var horizon = new Color(0.74f, 0.81f, 0.87f);
         var sky = new ProceduralSkyMaterial
         {
-            SkyTopColor = new Color(0.35f, 0.55f, 0.85f),
-            SkyHorizonColor = new Color(0.70f, 0.78f, 0.85f),
-            GroundBottomColor = new Color(0.25f, 0.30f, 0.25f),
-            GroundHorizonColor = new Color(0.62f, 0.70f, 0.72f),
+            SkyTopColor = new Color(0.24f, 0.45f, 0.78f),
+            SkyHorizonColor = horizon,
+            SkyCurve = 0.12f,
+            GroundBottomColor = new Color(0.64f, 0.71f, 0.79f),
+            GroundHorizonColor = horizon,
+            GroundCurve = 0.05f,
+            SunAngleMax = 25f,
         };
         var env = new Godot.Environment
         {
             BackgroundMode = Godot.Environment.BGMode.Sky,
-            Sky = new Sky { SkyMaterial = sky },
+            Sky = new Sky { SkyMaterial = sky, RadianceSize = Sky.RadianceSizeEnum.Size64 },
             AmbientLightSource = Godot.Environment.AmbientSource.Sky,
-            AmbientLightEnergy = 0.45f,
-            TonemapMode = Godot.Environment.ToneMapper.Filmic,
+            AmbientLightColor = new Color(0.60f, 0.60f, 0.58f),
+            AmbientLightSkyContribution = 0.55f,
+            AmbientLightEnergy = 0.55f,
+            ReflectedLightSource = Godot.Environment.ReflectionSource.Sky,
+            TonemapMode = Godot.Environment.ToneMapper.Aces,
+            TonemapExposure = 0.92f,
+            TonemapWhite = 6f,
             FogEnabled = true,
-            FogLightColor = new Color(0.55f, 0.63f, 0.72f),
-            FogDensity = 0.0025f,
-            FogSkyAffect = 0.3f,
+            FogLightColor = horizon,
+            FogLightEnergy = 1f,
+            FogDensity = 0.0009f,
+            FogSkyAffect = 0.12f,
+            FogAerialPerspective = 0.2f,
+            AdjustmentEnabled = true,
+            AdjustmentSaturation = 1.15f,
+            AdjustmentContrast = 1.08f,
         };
         _env = new WorldEnvironment { Environment = env };
         _fogTarget = env.FogLightColor;
         AddChild(_env);
 
+        // Güneş: öğleden sonra, sıcak renkli ve yandan; tepeler ve duvarlar gölgeli yüzüyle seçilsin.
         var sun = new DirectionalLight3D
         {
             Name = "Gunes",
-            LightEnergy = 1.0f,
+            LightEnergy = 1.3f,
+            LightColor = new Color(1.0f, 0.94f, 0.84f),
             ShadowEnabled = true,
             DirectionalShadowMaxDistance = 60f,
         };
         AddChild(sun);
-        sun.RotationDegrees = new Vector3(-50, -30, 0);
+        sun.RotationDegrees = new Vector3(-40, -38, 0);
         GraphicsQuality.Sun = sun;
         GraphicsQuality.ApplySun();
     }
@@ -117,8 +136,13 @@ public partial class WorldBuilder : Node3D
         foreach (var g in m.Gates) gates.Add(new Vector2(g.Pos.X, g.Pos.Z));
         Color? rock = string.IsNullOrEmpty(m.RockColor) ? null : GameDB.ParseColor(m.RockColor, new Color(0.5f, 0.5f, 0.52f));
         float castleHalf = m.Castle != null ? m.Castle.Half : 0f;
-        var node = BuildZone("Harita" + m.Id, th, area, m.Density, (ulong)(1000 + m.Id), rock, city, m.CityRadius, gates, terrain, castleHalf);
-        if (m.Castle != null && m.Castle.Half > 0) Castle.Build(node, m.Castle);
+        var node = BuildZone("Harita" + m.Id, th, area, m.Density, (ulong)(1000 + m.Id), rock, city, m.CityRadius, gates, terrain, castleHalf,
+            m.Castle != null && m.Castle.Gate > 0 ? m.Castle.Gate : 12f);
+        if (m.Castle != null && m.Castle.Half > 0)
+        {
+            Castle.Build(node, m.Castle);
+            CityBuildings.Build(node, m.Castle);   // evler, çeşmeler, heykeller (Meshy)
+        }
         // Sunucunun yaylalarına Meshy platosu (Plateaus.cs).
         Plateaus.Build(node, m.Id, terrain);
         // Şehirde fener direkleri (CityDecor.cs).
@@ -133,14 +157,14 @@ public partial class WorldBuilder : Node3D
     }
 
     Node3D BuildZone(string name, Nature.Theme th, Rect2 area, float density, ulong seed, Color? rock,
-        Vector2? city, float cityRadius, System.Collections.Generic.List<Vector2> gates, TerrainMap terrain, float castleHalf)
+        Vector2? city, float cityRadius, System.Collections.Generic.List<Vector2> gates, TerrainMap terrain, float castleHalf, float gateW = 12f)
     {
         var node = new Node3D { Name = name };
         AddChild(node);
         float plazaR = city.HasValue ? Mathf.Max(12f, cityRadius * 0.4f) : 0f;
         var groundMat = Nature.GroundMaterial(th, area, city, plazaR, city.HasValue);
         // Hazır modelli harita (Meshy adası, Island.cs): zemin modelin kendisi, şehrin içi kendi döşemesiyle.
-        if (terrain != null && terrain.HasHeightmap) Island.Build(node, terrain, groundMat, city, castleHalf);
+        if (terrain != null && terrain.HasHeightmap) Island.Build(node, terrain, groundMat, city, castleHalf, plazaR, gateW);
         else if (terrain != null) terrain.BuildMeshes(node, groundMat);
         else
             node.AddChild(new MeshInstance3D
@@ -177,6 +201,8 @@ public partial class WorldBuilder : Node3D
             {
                 float dc = p.DistanceTo(city.Value);
                 if (dc < plazaR + 3f) return true;                 // meydan
+                // Surların içi taş döşeli (Doga/sehir.gdshader): orada ot/çiçek bitmez.
+                if (castleHalf > 0 && Mathf.Max(Mathf.Abs(p.X - city.Value.X), Mathf.Abs(p.Y - city.Value.Y)) < castleHalf + 3f) return true;
                 if (dc < cityRadius + 4f && !d.Small) return true; // şehirde sadece çiçek/ot
             }
             // Dik yamaçta ve uçurumda ağaç/çalı olmaz (kayalar olabilir).
