@@ -3,10 +3,11 @@
 //   üst orta : seçili hedefin adı ve canı
 //   sağ üst  : ikonlu Çanta, Karakter, Menü (Menü tam ekran menüyü açar)
 //   sol alt  : joystick
-//   sağ alt  : büyük saldırı küresi, çevresinde numaralı skill yuvaları (1-4), iksirler (Q/E)
+//   sağ alt  : büyük saldırı küresi (Saldır / Durdur), çevresinde 6 yuva (1-4, Q, E). Yuvalara
+//              hangi skill'in ya da iksirin konacağını oyuncu seçer (kalem butonu / Menü → Yetenekler).
 //   en alt   : boydan boya XP şeridi
 //   boş alan : dokun = hedef seç / sandık aç / NPC ile konuş; sürükle = kamera
-// Bilgisayarda kısayollar: Boşluk saldır, 1-4 skill, Q/E iksir, I çanta, C karakter, M menü, Tab hedef bırak.
+// Bilgisayarda kısayollar: Boşluk saldır/durdur, 1-4 ve Q/E yuvalar, I çanta, C karakter, M menü, Tab hedef bırak.
 
 using System.Collections.Generic;
 using Godot;
@@ -41,9 +42,21 @@ public partial class HudScreen : UiScreen
     Control _death;
     Label _deathText;
     IconButton _statsBtn;
-    ActionButton _attack, _potHp, _potMp;
-    readonly ActionButton[] _skills = new ActionButton[4];
+    ActionButton _attack;
+    IconButton _editBar;
+    ActionBarEditor _barEditor;
+
+    // Yuva içerikleri: "skill:<id>", PotHp, PotMp ya da "" (boş). İlk 4'ü iç halka, son 2'si dış halka.
+    public const string PotHp = "iksir_can", PotMp = "iksir_mana";
+    public static string SkillAction(string id) => "skill:" + id;
+    static readonly string[] SlotKeys = { "1", "2", "3", "4", "Q", "E" };
+    readonly ActionButton[] _slots = new ActionButton[6];
+    string[] _bar = new string[6];
+    long _barChar = long.MinValue;
     List<SkillDef> _skillDefs = new List<SkillDef>();
+    public string[] ActionBar => _bar;
+    public ActionButton SlotButton(int i) => _slots[i];
+    public ActionBarEditor BarEditor => _barEditor;
     readonly List<GameWindow> _windows = new List<GameWindow>();
     double _nextRefresh;
     int _lastLevel = -1;
@@ -140,7 +153,16 @@ public partial class HudScreen : UiScreen
             else Ui.Toast("Pazar için şehir merkezindeki Pazarcı Nazlı'ya dokun");
         };
 
-        _touch.Blockers.AddRange(new Control[] { _playerPanel, Chat, _topRight, _miniMap, _worldMap, _gameMenu, _death, Popup });
+        // Yuva düzenleyici: menünün de üstünde (menüden açılır).
+        _barEditor = new ActionBarEditor { Name = "YuvaDuzenle" };
+        AddChild(_barEditor);
+        _barEditor.Slots = _slots;
+        _barEditor.GetBar = () => _bar;
+        _barEditor.SetBar = b => { _bar = b; SaveBar(); ApplySlots(); };
+        _barEditor.OnReset = () => { _bar = DefaultBar(); SaveBar(); ApplySlots(); _barEditor.Refresh(); };
+        _gameMenu.OnSkills = OpenActionEditor;
+
+        _touch.Blockers.AddRange(new Control[] { _playerPanel, Chat, _topRight, _miniMap, _worldMap, _gameMenu, _death, Popup, _barEditor, _editBar });
         foreach (var w in _windows) _touch.Blockers.Add(w);
         _touch.Blockers.Add(Chest);
 
@@ -223,19 +245,23 @@ public partial class HudScreen : UiScreen
         var center = new Vector2(box - 140, box - 140);
         Vector2 At(float deg, float r) => center + new Vector2(Mathf.Cos(Mathf.DegToRad(deg)), Mathf.Sin(Mathf.DegToRad(deg))) * r;
         _attack = Action(anchor, ActionButton.Kind.Attack, 250, center, () => PlayerCombat.Instance?.AttackButton());
+        // İç halka: 4 büyük yuva; dış halka: 2 küçük yuva. Varsayılan: skill'ler içte, iksirler dışta.
         float[] angles = { 180f, 210f, 240f, 270f };
-        for (int i = 0; i < _skills.Length; i++)
+        for (int i = 0; i < 4; i++)
         {
             int idx = i;
-            _skills[i] = Action(anchor, ActionButton.Kind.Skill, 130, At(angles[i], 268), () => UseSkill(idx));
-            _skills[i].Slot = (i + 1).ToString();
+            _slots[i] = Action(anchor, ActionButton.Kind.Skill, 130, At(angles[i], 268), () => UseSlot(idx));
         }
-        _potHp = Action(anchor, ActionButton.Kind.Item, 108, At(200, 425), () => PlayerCombat.Instance?.DrinkPotion(true));
-        _potHp.Icon = "iksir_can";
-        _potHp.Slot = "Q";
-        _potMp = Action(anchor, ActionButton.Kind.Item, 108, At(250, 425), () => PlayerCombat.Instance?.DrinkPotion(false));
-        _potMp.Icon = "iksir_mana";
-        _potMp.Slot = "E";
+        _slots[4] = Action(anchor, ActionButton.Kind.Item, 108, At(200, 425), () => UseSlot(4));
+        _slots[5] = Action(anchor, ActionButton.Kind.Item, 108, At(250, 425), () => UseSlot(5));
+        for (int i = 0; i < _slots.Length; i++) _slots[i].Slot = SlotKeys[i];
+
+        // Yuvaları düzenle: dış halkadaki iki küçük yuvanın arasında.
+        _editBar = new IconButton("yetenek", "Düzenle", 84);
+        _editBar.Pressed += OpenActionEditor;
+        anchor.AddChild(_editBar);
+        _editBar.MouseFilter = MouseFilterEnum.Stop;
+        _editBar.Position = At(226, 480) - new Vector2(42, 42);
     }
 
     ActionButton Action(Control parent, ActionButton.Kind kind, float size, Vector2 center, System.Action onPress)
@@ -316,14 +342,14 @@ public partial class HudScreen : UiScreen
         switch (k.Keycode)
         {
             case Key.Space: pc?.AttackButton(); break;
-            case Key.Key1: UseSkill(0); break;
-            case Key.Key2: UseSkill(1); break;
-            case Key.Key3: UseSkill(2); break;
-            case Key.Key4: UseSkill(3); break;
+            case Key.Key1: UseSlot(0); break;
+            case Key.Key2: UseSlot(1); break;
+            case Key.Key3: UseSlot(2); break;
+            case Key.Key4: UseSlot(3); break;
             case Key.M: ToggleMenu(); break;
             case Key.H: ToggleWorldMap(); break;
-            case Key.Q: pc?.DrinkPotion(true); break;
-            case Key.E: pc?.DrinkPotion(false); break;
+            case Key.Q: UseSlot(4); break;
+            case Key.E: UseSlot(5); break;
             case Key.I: Toggle(Inventory); break;
             case Key.C: Toggle(Stats); break;
             case Key.Tab: pc?.ClearTarget(); break;
@@ -332,10 +358,106 @@ public partial class HudScreen : UiScreen
         GetViewport().SetInputAsHandled();
     }
 
-    void UseSkill(int i)
+    // ---------------- Yuvalar ----------------
+
+    SkillDef SlotSkill(int i)
     {
-        if (i >= _skillDefs.Count) return;
-        var sk = _skillDefs[i];
+        var a = _bar[i];
+        if (a == null || !a.StartsWith("skill:")) return null;
+        string id = a.Substring(6);
+        foreach (var sk in _skillDefs) if (sk.Id == id) return sk;
+        return null;
+    }
+
+    void UseSlot(int i)
+    {
+        if (_barEditor.Visible) return;
+        var a = _bar[i];
+        if (a == PotHp) PlayerCombat.Instance?.DrinkPotion(true);
+        else if (a == PotMp) PlayerCombat.Instance?.DrinkPotion(false);
+        else UseSkill(SlotSkill(i));
+    }
+
+    string[] DefaultBar()
+    {
+        var b = new string[6];
+        for (int i = 0; i < 4; i++) b[i] = i < _skillDefs.Count ? SkillAction(_skillDefs[i].Id) : "";
+        b[4] = PotHp;
+        b[5] = PotMp;
+        return b;
+    }
+
+    /// Karakter değişince kayıtlı dizilişi yükle; sınıfa ait olmayan ya da tekrarlanan içerik boşalır.
+    void LoadBar(long charId)
+    {
+        _barChar = charId;
+        var saved = Settings.GetActionBar(charId);
+        if (saved == null || saved.Length != 6)
+        {
+            _bar = DefaultBar();
+            return;
+        }
+        var seen = new HashSet<string>();
+        for (int i = 0; i < 6; i++)
+        {
+            var a = saved[i];
+            bool ok = a == PotHp || a == PotMp;
+            if (a.StartsWith("skill:"))
+                foreach (var sk in _skillDefs) if (SkillAction(sk.Id) == a) ok = true;
+            if (!ok || !seen.Add(a)) saved[i] = "";
+        }
+        _bar = saved;
+    }
+
+    void SaveBar()
+    {
+        if (_barChar != long.MinValue) Settings.SetActionBar(_barChar, _bar);
+    }
+
+    /// Yuvaların görünüşünü içeriğe göre ayarla (ikon, kilit, MP rozeti).
+    void ApplySlots()
+    {
+        int level = Client.Me?.Level ?? Client.World?.Character?.Level ?? 1;
+        for (int i = 0; i < _slots.Length; i++)
+        {
+            var b = _slots[i];
+            var a = _bar[i] ?? "";
+            b.Cooldown = 0;
+            b.CooldownText = "";
+            b.Locked = b.NoMana = false;
+            b.Text = "";
+            if (a == PotHp || a == PotMp)
+            {
+                b.Style = ActionButton.Kind.Item;
+                b.Icon = a;
+                b.Badge = (PlayerCombat.Instance?.PotionCount(a == PotHp) ?? 0).ToString();
+                continue;
+            }
+            b.Style = ActionButton.Kind.Skill;
+            var sk = SlotSkill(i);
+            if (sk == null)
+            {
+                b.Icon = b.Badge = "";
+                continue;
+            }
+            b.Icon = HudArt.SkillIcon(sk);
+            b.Locked = level < sk.Level;
+            b.Badge = level < sk.Level ? $"Sv {sk.Level}" : $"{sk.Mp} MP";
+        }
+    }
+
+    public void OpenActionEditor()
+    {
+        if (_skillDefs.Count == 0) SetupSkills(Client.Me?.Level ?? 1);
+        CloseWindows();
+        _gameMenu.Close();
+        _worldMap.Close();
+        _barEditor.Open(_skillDefs, Client.Me?.Level ?? 1);
+    }
+
+    void UseSkill(SkillDef sk)
+    {
+        if (sk == null) return;
         int lvl = Client.Me?.Level ?? 1;
         if (lvl < sk.Level)
         {
@@ -375,6 +497,7 @@ public partial class HudScreen : UiScreen
 
     public override void OnShow()
     {
+        _barEditor.Close();
         _gameMenu.Close();
         _worldMap.Close();
         CloseWindows();
@@ -431,20 +554,22 @@ public partial class HudScreen : UiScreen
             if (newTarget) _targetHp.Snap();
         }
 
-        for (int i = 0; i < _skills.Length; i++)
+        _attack.Active = pc?.Attacking ?? false;
+        for (int i = 0; i < _slots.Length; i++)
         {
-            var b = _skills[i];
-            if (i >= _skillDefs.Count) continue; // boş yuva
-            var sk = _skillDefs[i];
+            var b = _slots[i];
+            var a = _bar[i];
+            if (pc != null && (a == PotHp || a == PotMp))
+            {
+                b.Badge = pc.PotionCount(a == PotHp).ToString();
+                continue;
+            }
+            var sk = SlotSkill(i);
+            if (sk == null) continue; // boş yuva
             double left = pc?.CooldownLeft(sk.Id) ?? 0;
             b.Cooldown = pc?.CooldownFraction(sk.Id) ?? 0;
             b.CooldownText = left <= 0 ? "" : left < 10 ? $"{left:0.0}" : $"{left:0}";
             b.NoMana = me != null && me.Mp < sk.Mp;
-        }
-        if (pc != null)
-        {
-            _potHp.Badge = pc.PotionCount(true).ToString();
-            _potMp.Badge = pc.PotionCount(false).ToString();
         }
     }
 
@@ -454,21 +579,8 @@ public partial class HudScreen : UiScreen
         if (c == null || !GameDB.Ready) return;
         _lastLevel = level;
         _skillDefs = GameDB.SkillsOf(c.Class);
-        for (int i = 0; i < _skills.Length; i++)
-        {
-            var b = _skills[i];
-            if (i >= _skillDefs.Count)
-            {
-                b.Icon = b.Text = b.Badge = "";
-                b.Locked = b.NoMana = false;
-                b.Cooldown = 0;
-                continue;
-            }
-            var sk = _skillDefs[i];
-            b.Icon = HudArt.SkillIcon(sk);
-            b.Locked = level < sk.Level;
-            b.Badge = level < sk.Level ? $"Sv {sk.Level}" : $"{sk.Mp} MP";
-        }
+        if (c.Id != _barChar) LoadBar(c.Id);
+        ApplySlots();
     }
 
     void Refresh()
@@ -497,6 +609,11 @@ public partial class HudScreen : UiScreen
 
     public override void OnBack()
     {
+        if (_barEditor.Visible)
+        {
+            _barEditor.Close();
+            return;
+        }
         if (_worldMap.Visible)
         {
             _worldMap.Close();

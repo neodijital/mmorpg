@@ -156,8 +156,10 @@ public partial class ActionButton : Control
     public string CooldownText = "";
     public bool Locked;
     public bool NoMana;
-    public bool Empty => Style == Kind.Skill && Icon == "" && Text == "";
-    float _pressedAnim, _flash, _lastCooldown;
+    public bool Active;            // saldırı küresi: saldırı sürüyor (basınca durur)
+    public bool Highlight;         // yuva düzenlerken: üstüne bırakılabilir
+    public bool Empty => Style != Kind.Attack && Icon == "" && Text == "";
+    float _pressedAnim, _flash, _lastCooldown, _pulse;
 
     public ActionButton(Kind style, float size)
     {
@@ -188,6 +190,7 @@ public partial class ActionButton : Control
         _lastCooldown = Cooldown;
         if (_pressedAnim > 0) _pressedAnim = Mathf.Max(0, _pressedAnim - (float)delta * 6);
         if (_flash > 0) _flash = Mathf.Max(0, _flash - (float)delta * 2.2f);
+        _pulse = (_pulse + (float)delta) % 1000f;
         QueueRedraw();
     }
 
@@ -197,6 +200,11 @@ public partial class ActionButton : Control
         float r = (Mathf.Min(Size.X, Size.Y) / 2 - 3) * (1 - 0.06f * _pressedAnim);
         if (Style == Kind.Attack) DrawAttack(c, r);
         else DrawSlot(c, r);
+        if (Highlight)
+        {
+            float a = 0.55f + 0.35f * Mathf.Sin(_pulse * 6f);
+            DrawArc(c, r + 6, 0, Mathf.Tau, 56, new Color(1f, 0.85f, 0.35f, a), 5, true);
+        }
     }
 
     void DrawAttack(Vector2 c, float r)
@@ -204,12 +212,24 @@ public partial class ActionButton : Control
         DrawCircle(c + new Vector2(0, r * 0.05f), r * 1.02f, new Color(0, 0, 0, 0.5f));
         HudArt.Orb(this, c, r, HudArt.GoldDark.Darkened(0.3f), HudArt.Gold, 6);
         float inner = r * 0.84f;
-        HudArt.Orb(this, c, inner, new Color(0.45f, 0.07f, 0.03f), new Color(1f, 0.62f, 0.2f), 14);
+        // Saldırırken: koyu kırmızı küre, nabız gibi atan halka, ortada "dur" karesi.
+        if (Active) HudArt.Orb(this, c, inner, new Color(0.3f, 0.03f, 0.03f), new Color(0.85f, 0.16f, 0.12f), 14);
+        else HudArt.Orb(this, c, inner, new Color(0.45f, 0.07f, 0.03f), new Color(1f, 0.62f, 0.2f), 14);
         // Sol üstte parlak yansıma.
         DrawCircle(c + new Vector2(-inner * 0.3f, -inner * 0.42f), inner * 0.22f, new Color(1, 1, 1, 0.16f));
         DrawCircle(c + new Vector2(-inner * 0.34f, -inner * 0.46f), inner * 0.1f, new Color(1, 1, 1, 0.22f));
         DrawArc(c, inner, 0, Mathf.Tau, 64, new Color(0.3f, 0.08f, 0.02f, 0.8f), 3, true);
-        HudArt.Icon(this, "kilic", c, inner * 1.15f, Colors.White, shadow: true);
+        var ic = c + new Vector2(0, -inner * 0.14f);
+        if (Active)
+        {
+            float s = inner * 0.5f;
+            HudArt.RoundRect(this, new Rect2(ic.X - s / 2 + 3, ic.Y - s / 2 + 4, s, s), new Color(0, 0, 0, 0.45f), (int)(s * 0.16f));
+            HudArt.RoundRect(this, new Rect2(ic.X - s / 2, ic.Y - s / 2, s, s), new Color(1f, 0.95f, 0.9f), (int)(s * 0.16f));
+            float a = 0.5f + 0.4f * Mathf.Sin(_pulse * 5f);
+            DrawArc(c, r + 4, 0, Mathf.Tau, 64, new Color(1f, 0.3f, 0.2f, a), 6, true);
+        }
+        else HudArt.Icon(this, "kilic", ic, inner * 0.95f, Colors.White, shadow: true);
+        HudArt.Text(this, Active ? "DURDUR" : "SALDIR", c + new Vector2(0, inner * 0.56f), (int)(inner * 0.24f), Colors.White, 6);
         if (_pressedAnim > 0) DrawCircle(c, inner, new Color(1, 1, 1, 0.18f * _pressedAnim));
     }
 

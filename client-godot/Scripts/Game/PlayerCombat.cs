@@ -14,6 +14,10 @@ public partial class PlayerCombat : Node
     /// Seçili hedef (canavar veya oyuncu). 0 = yok.
     public uint TargetId { get; private set; }
 
+    /// Seçili canavara saldırıyor muyuz (otomatik saldırı + peşinden gitme açık mı).
+    /// Saldır butonu buna göre "Saldır" / "Durdur" görünür.
+    public bool Attacking { get; private set; }
+
     /// Ekranda bir varlığa dokunma yarıçapı (piksel, 1080p ölçüsünde).
     public float PickRadius = 110f;
 
@@ -110,11 +114,11 @@ public partial class PlayerCombat : Node
         {
             case EntityKind.Monster:
                 SetTarget(e);
-                Client.Attack(e.EntityId);
-                Chase();
+                StartAttack(e);
                 break;
             case EntityKind.Player:
                 SetTarget(e); // dost oyuncuyu iyileştirmek için
+                Attacking = false;
                 Client.Attack(0);
                 break;
             case EntityKind.Chest:
@@ -135,6 +139,7 @@ public partial class PlayerCombat : Node
     {
         Target?.SetSelected(false);
         TargetId = 0;
+        Attacking = false;
         _pendingSkill = null;
         _interact = null;
         if (LocalPlayer.Instance != null) LocalPlayer.Instance.AutoTarget = null;
@@ -145,10 +150,15 @@ public partial class PlayerCombat : Node
 
     float MyRange => GameDB.Class(Client.World?.Character?.Class ?? CharacterClass.ClassNone)?.AttackRange ?? 2.5f;
 
-    /// Saldır butonu: hedef yoksa en yakın canavarı seçer.
+    /// Saldır butonu: saldırıyorsa durdurur; değilse seçili canavara (yoksa en yakınına) saldırır.
     public void AttackButton()
     {
         if (Dead) return;
+        if (Attacking)
+        {
+            StopAttack();
+            return;
+        }
         var t = Target;
         if (t == null || t.Kind != EntityKind.Monster || t.Dead)
         {
@@ -160,8 +170,24 @@ public partial class PlayerCombat : Node
             }
             SetTarget(t);
         }
+        StartAttack(t);
+    }
+
+    void StartAttack(RemoteEntity t)
+    {
+        Attacking = true;
         Client.Attack(t.EntityId);
         Chase();
+    }
+
+    /// Saldırıyı ve hedefe yürümeyi bırak; hedef seçili kalır (tekrar Saldır'a basınca devam eder).
+    public void StopAttack()
+    {
+        Attacking = false;
+        _pendingSkill = null;
+        var me = LocalPlayer.Instance;
+        if (me != null && me.AutoTarget != null && me.AutoTarget == Target) me.AutoTarget = null;
+        Client.Attack(0);
     }
 
     RemoteEntity NearestMonster(float maxDist)
@@ -198,6 +224,7 @@ public partial class PlayerCombat : Node
                 return;
             }
             SetTarget(t);
+            Attacking = true;
             Client.Attack(t.EntityId);
         }
         if (needsTarget && !InRange(t, sk.Range))
@@ -291,6 +318,7 @@ public partial class PlayerCombat : Node
             {
                 if (t != null) t.SetSelected(false);
                 TargetId = 0;
+                Attacking = false;
                 _pendingSkill = null;
                 if (me.AutoTarget != null && me.AutoTarget == t) me.AutoTarget = null;
             }
@@ -332,8 +360,8 @@ public partial class PlayerCombat : Node
             }
         }
 
-        // Hedef kaçarsa peşinden git (joystick kullanılmıyorsa).
-        if (TargetId != 0 && _interact == null && Now > _nextChase && me.MoveInput.LengthSquared() < 0.01f)
+        // Hedef kaçarsa peşinden git (saldırıyorsak ve joystick kullanılmıyorsa).
+        if (Attacking && TargetId != 0 && _interact == null && Now > _nextChase && me.MoveInput.LengthSquared() < 0.01f)
         {
             _nextChase = Now + 0.3;
             var t = Target;
@@ -341,7 +369,7 @@ public partial class PlayerCombat : Node
         }
         // Hedefe dön.
         var tt = Target;
-        if (tt != null && tt.Kind == EntityKind.Monster && me.AutoTarget == null && me.MoveInput.LengthSquared() < 0.01f)
+        if (Attacking && tt != null && tt.Kind == EntityKind.Monster && me.AutoTarget == null && me.MoveInput.LengthSquared() < 0.01f)
             me.FaceTowards(tt.GlobalPosition);
     }
 
