@@ -898,6 +898,10 @@ public partial class DevAutomation : Node
                 i++;
             }
         }
+        // Arkada geçit (Meshy modeli varsa o görünür).
+        var gate = new GateView { Name = "Gecit" };
+        stage.AddChild(gate);
+        gate.Position = new Vector3(0, 0, -7f);
         var cam = new Camera3D { Fov = 40 };
         stage.AddChild(cam);
         cam.Position = new Vector3(0, 2.6f, 15f);

@@ -9,6 +9,9 @@
 //   Sağlıkçı   Cleric             Cleric (fildişi)
 // Elfler: ince ve uzun yapı, sivri kulak, açık ten, Karakterler/Doku/*_Elf.png dokuları (tools/karakter-modelleri).
 //
+// Meshy modelleri (0.18.0): Karakterler/<sınıf>_<ırk>.glb dosyaları Meshy.ai'de üretilen 8 karakterdir; iskelet ve
+// animasyonlar Quaternius iskeletinden aktarıldı (tools/meshy/rig.py). Bu dosyalar silinirse yukarıdaki hazır modeller döner.
+//
 // KENDİ MODELİNİ KOYMAK (kod gerekmez): Karakterler/<sınıf>_<ırk>.glb (ör. savasci_elf.glb, cevik_insan.fbx)
 // veya ırktan bağımsız Karakterler/<sınıf>.glb. Bu dosyalar varsa hazır modelin yerine onlar kullanılır.
 // Animasyon adında idle / walk / run / attack / death geçmesi yeterli.
@@ -43,6 +46,7 @@ public partial class CharacterView : Node3D
     readonly List<string> _attacks = new List<string>();
     readonly List<string> _spells = new List<string>();
     int _attackIndex;
+    bool _builtIn;
     double _actionUntil;
     bool _dead;
     Vector3 _lastPos;
@@ -72,6 +76,9 @@ public partial class CharacterView : Node3D
         _spells.Clear();
         Class = cls;
         Race = race;
+        _builtIn = false;
+        NameTagHeight = 2.3f;
+        AnimWalkSpeed = 2.2f;
 
         var custom = LoadFirst(ModelDir + ClassFile(cls) + "_" + RaceFile(race)) ?? LoadFirst(ModelDir + ClassFile(cls));
         if (custom != null)
@@ -79,12 +86,15 @@ public partial class CharacterView : Node3D
             Model = custom.Instantiate<Node3D>();
             Model.Name = "Model";
             AddChild(Model);
+            // Gerçek oranlı (1,85 m) modellerde bacak daha uzun: aynı hızda adım daha yavaş oynamalı.
+            AnimWalkSpeed = 2.5f;
         }
         else if (LoadFirst(BaseDir + BaseModel(cls, IsElf)) is PackedScene built)
         {
             Model = built.Instantiate<Node3D>();
             Model.Name = "Model";
             AddChild(Model);
+            _builtIn = true;
             DressBuiltIn();
         }
         else
@@ -323,7 +333,7 @@ public partial class CharacterView : Node3D
         if (_anim == null) return;
 
         // Elf çevik (Ranger gövdesi) hançer animasyonlarını Rogue'dan alır: aynı iskelet.
-        if (Class == CharacterClass.ClassRogue && IsElf && !_anim.HasAnimationLibrary("ek"))
+        if (_builtIn && Class == CharacterClass.ClassRogue && IsElf && !_anim.HasAnimationLibrary("ek"))
         {
             var rogue = LoadFirst(BaseDir + "Rogue");
             if (rogue != null)

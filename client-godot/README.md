@@ -110,7 +110,12 @@ VPS'te 7000 ve 7100 portları açık olmalı (ana README 2.7).
 
 ## 4. Karakter modelleri ve animasyonları
 
-Her sınıfın insan ve elf için hazır 3D modeli var (Quaternius "RPG Characters", CC0; kaynaklar `Karakterler/KAYNAKLAR.md`):
+**0.18.0'dan beri oyunda Meshy.ai ile üretilmiş 8 karakter var** (`Karakterler/<sınıf>_<ırk>.glb`, gerçek oranlı, 1,85 m).
+Meshy modelleri iskeletsiz gelir; iskelet, animasyonlar ve silahlar aşağıdaki Quaternius modellerinden aktarıldı
+(`tools/meshy/OKU.md`, kaynaklar `Karakterler/KAYNAKLAR_MESHY.md`). Şehirdeki ve bölgelerdeki geçitler de Meshy'nin taş
+portalı (`Gecit/gecit.glb`). Bu dosyalar silinirse oyun aşağıdaki eski modellere döner.
+
+Eski (yedek) modeller: her sınıfın insan ve elf için hazır 3D modeli (Quaternius "RPG Characters", CC0; kaynaklar `Karakterler/KAYNAKLAR.md`):
 
 | Sınıf | İnsan | Elf |
 |---|---|---|
