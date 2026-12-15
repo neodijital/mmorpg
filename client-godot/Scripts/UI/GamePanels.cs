@@ -587,7 +587,7 @@ public partial class ShopWindow : GameWindow
             return;
         }
         if (npc != null) _shop = GameDB.ShopAt(npc.GlobalPosition.X, npc.GlobalPosition.Z);
-        TitleLabel.Text = _shop != null && !string.IsNullOrEmpty(_shop.Name) ? _shop.Name : "Tüccar";
+        TitleLabel.Text = _shop != null && !string.IsNullOrEmpty(_shop.Name) ? _shop.Name + " · Dükkân" : "Tüccar";
         UiKit.SetButtonColor(_tabBuy, _sellMode ? UiTheme.Button : UiTheme.AccentDark);
         UiKit.SetButtonColor(_tabSell, _sellMode ? UiTheme.AccentDark : UiTheme.Button);
         _gold.Text = Gold(Client.Me?.Gold ?? 0);

@@ -153,7 +153,7 @@ public partial class MapView : Control
             DrawArc(c, d * 0.62f, 0, Mathf.Tau, 24, HudArt.Gold, 2, true);
             HudArt.Icon(this, "iksir_can", c, d, HudArt.Gold, shadow: false);
             used.Add(new Rect2(c - new Vector2(d, d) * 0.62f, new Vector2(d, d) * 1.24f)); // yazılar simgenin üstüne binmesin
-            if (Big) Label(string.IsNullOrEmpty(sh.Name) ? "Tüccar" : sh.Name, c, d * 0.62f, 17, HudArt.Gold, used, false, below: false);
+            if (Big) Label(string.IsNullOrEmpty(sh.Name) ? "Tüccar" : sh.Name + " (Tüccar)", c, d * 0.62f, 17, HudArt.Gold, used, false, below: false);
         }
 
         if (Big)

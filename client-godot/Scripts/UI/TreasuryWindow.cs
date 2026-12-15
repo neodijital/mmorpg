@@ -17,7 +17,7 @@ public partial class TreasuryWindow : GameWindow
     VBoxContainer _list;
     Label _info;
 
-    public TreasuryWindow() : base("Hazinedar", new Vector2(1200, 860))
+    public TreasuryWindow() : base("Hazine · Kutu Açma", new Vector2(1200, 860))
     {
         _info = UiKit.Label(Body, "", UiTheme.FontSmall, UiTheme.TextDim);
         _info.AutowrapMode = TextServer.AutowrapMode.WordSmart;

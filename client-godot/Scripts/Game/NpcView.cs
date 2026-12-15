@@ -272,9 +272,9 @@ public partial class NpcView : Node3D
                 Mat.Part(root, new CylinderMesh { TopRadius = 0.22f, BottomRadius = 0.16f, Height = 0.22f }, Mat.Solid(new Color(0.6f, 0.42f, 0.2f)),
                     new Vector3(-0.42f, 0.9f, 0.2f));
                 break;
-            case "kahya": // fes + elinde tomar (görev listesi)
-                Mat.Part(root, new CylinderMesh { TopRadius = 0.15f, BottomRadius = 0.19f, Height = 0.22f }, Mat.Solid(new Color(0.7f, 0.12f, 0.12f)),
-                    new Vector3(0, 2.0f, 0));
+            case "kahya": // altın taç + elinde tomar (görev listesi)
+                Mat.Part(root, new CylinderMesh { TopRadius = 0.2f, BottomRadius = 0.18f, Height = 0.12f }, gold,
+                    new Vector3(0, 1.98f, 0));
                 Mat.Part(root, new CylinderMesh { TopRadius = 0.06f, BottomRadius = 0.06f, Height = 0.4f }, Mat.Solid(new Color(0.93f, 0.88f, 0.72f)),
                     new Vector3(0.42f, 0.95f, 0.25f), new Vector3(0, 0, 90));
                 break;

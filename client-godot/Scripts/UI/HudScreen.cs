@@ -316,7 +316,7 @@ public partial class HudScreen : UiScreen
         bool questReady = false;
         foreach (var q in st.Quests) if (!q.Claimed && q.Have >= q.Need) questReady = true;
         if (!st.LoginClaimed || questReady)
-            Ui.Toast("Şehirdeki Kâhya'da seni bekleyen ödül var", 5);
+            Ui.Toast("Şehirde seni bekleyen bir ödül var (Ödüller ve Görevler)", 5);
     }
 
     void OnBoxOpened(BoxOpened b)

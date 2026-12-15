@@ -51,8 +51,10 @@ olum:
   gold_kayip_orani: 0
 
 sehir:
+  # İsimler: oyun yurt dışına da çıkacağı için mitoloji, Roma, Bizans ve ortaçağdan herkesin tanıdığı isimler.
+  # NPC'nin ne iş yaptığı isminin altındaki unvanda yazar (Dükkân, Kutu Açma, Pazar Duyuruları...).
   # Başlangıç şehrinin adı: yeni karakterler burada doğar (haritada, girişte ve duyurularda görünür).
-  ad: "Altınkapı"
+  ad: "Aurelia"
   # Dirilme noktası (şehir meydanı, NPC'lerin hemen önü)
   x: 500
   z: 492
@@ -64,14 +66,14 @@ sehir:
   # Şehir NPC'leri. Pazar artık NPC'de değil: Menü → Pazar her yerden açılır, oyuncu tezgâhları
   # şehrin güneyindeki pazar meydanında durur (aşağıda pazar.alan).
   # Hazinedar: kutuları, ödülleri ve hazineleri açtırır (eski Pazarcı'nın yerinde).
-  hazinedar: { ad: "Hazinedar Ulaş", x: 500, z: 500 }
+  hazinedar: { ad: "Midas", x: 500, z: 500 }
   # Tellal: pazar meydanının başında durur, ara ara meydandaki tezgâhları ve yeni malları duyurur.
-  tellal: { ad: "Tellal Cemal", x: 514, z: 487 }
-  tuccar: { ad: "Tüccar", x: 508, z: 500 }
+  tellal: { ad: "Cassius", x: 514, z: 487 }
+  tuccar: { ad: "Hermes", x: 508, z: 500 }
   # Eşya yükseltme (kurgu belgesi 10.4)
-  demirci: { ad: "Demirci", x: 492, z: 500 }
+  demirci: { ad: "Hephaistos", x: 492, z: 500 }
   # Giriş ödülü ve günlük görevler (gorevler.yaml)
-  kahya: { ad: "Kâhya", x: 500, z: 508 }
+  kahya: { ad: "Theodora", x: 500, z: 508 }
   # NPC'ye en fazla bu kadar uzaktan alışveriş yapılır (metre)
   islem_mesafesi: 8
 
@@ -109,7 +111,7 @@ pazar:
   # x, z: meydanın ortası. genislik (doğu-batı) / derinlik (kuzey-güney) metre. aralik: yan yana iki
   # tezgâh arası, sira_arasi: iki sıra arası, yol: ortadan güney kapısına giden yolun genişliği.
   # Şehrin surları merkezden 64 m uzakta; meydan surların içinde kalmalı.
-  alan: { ad: "Kervan Meydanı", x: 500, z: 462, genislik: 84, derinlik: 34, aralik: 5, sira_arasi: 8, yol: 12 }
+  alan: { ad: "Agora", x: 500, z: 462, genislik: 84, derinlik: 34, aralik: 5, sira_arasi: 8, yol: 12 }
   # Bu artı ve üstündeki eşyalar (nadir ve unique eşyaların hepsi) pazara konunca ve satılınca Pazar sohbetinde duyurulur.
   duyuru_arti: 5
   # Tellal bu kadar saniyede bir meydandakilere seslenir (0 = susar).

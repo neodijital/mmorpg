@@ -1216,10 +1216,10 @@ func Load(dir string) (*Data, error) {
 		bad("genel.yaml: sehir.demirci yazılmamış (örnek: { ad: \"Demirci\", x: 492, z: 500 })")
 	}
 	if g.Sehir.Ad == "" {
-		bad("genel.yaml: sehir.ad (şehrin adı) yazılmamış (örnek: ad: \"Altınkapı\")")
+		bad("genel.yaml: sehir.ad (şehrin adı) yazılmamış (örnek: ad: \"Aurelia\")")
 	}
 	if g.Sehir.Hazinedar.Ad == "" {
-		bad("genel.yaml: sehir.hazinedar yazılmamış (örnek: { ad: \"Hazinedar Ulaş\", x: 500, z: 500 })")
+		bad("genel.yaml: sehir.hazinedar yazılmamış (örnek: { ad: \"Midas\", x: 500, z: 500 })")
 	}
 	pa := &g.Pazar.Alan
 	if pa.Ad == "" || pa.Genislik <= 0 || pa.Derinlik <= 0 || pa.Aralik < 2 || pa.SiraArasi < 3 {
