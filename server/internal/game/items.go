@@ -187,6 +187,7 @@ func (w *World) gameDataMsg() *pb.Envelope {
 		ShopRange:         d.Genel.Sehir.IslemMesafesi,
 		MarketTaxPercent:  int32(d.Genel.Pazar.VergiYuzde),
 		MarketMaxListings: int32(d.Genel.Pazar.EnFazlaIlan),
+		BankSize:          int32(d.Genel.Envanter.BankaYuva),
 	}
 	for _, it := range d.ItemOrder {
 		gd.Items = append(gd.Items, &pb.ItemDef{

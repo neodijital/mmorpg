@@ -1,7 +1,8 @@
 // Geliştirici aracı: oyunu kendi kendine oynatıp ekran görüntüsü alır (normal oyunda çalışmaz).
 // Kullanım (sunucular açıkken):
 //   godot --path client-godot -- --oto-test --cikti=/tmp/ekranlar [--sunucu=127.0.0.1] [--sinif=1..4] [--irk=1|2]
-//   --gecit: yalnızca geçit testi (geçitten geç, öbür haritada yürü, Şehre Dön tuşu)
+//   --gecit: yalnızca geçit testi (geçitten geç, öbür haritada yürü, Dönüş tuşu bölgenin girişine getirmeli)
+//   --banka: Bankacı'ya git, bankayı aç, çantada ve bankaya sürükle bırak
 //   --vitrin=<kullanıcı>: var olan hesabın ilk karakteriyle girip çantanın ve eşya detayının görüntüsünü alır (şifre sifre123)
 //   --manzara: her bölgenin zemin ve ağaçlarının ekran görüntüsü (şehir + her geçitten bir bölge)
 //   --karakterler: sunucusuz; 4 sınıf × 2 ırk karakter modelini yan yana dizip durma, saldırı, büyü ve ölüm
@@ -94,6 +95,7 @@ public partial class DevAutomation : Node
         await Shot("oyun");
         foreach (var a in OS.GetCmdlineUserArgs())
             if (a == "--gecit") { await Gate(ui, client); return; }
+            else if (a == "--banka") { await BankTest(ui, client, user); return; }
             else if (a.StartsWith("--manzara")) { await Scenery(ui, client); return; }
 
         client.SendChat(ChatChannel.ChatLocal, "Merhaba, burası yakın sohbet!");
@@ -275,6 +277,7 @@ public partial class DevAutomation : Node
         for (int i = 0; i < 200 && Mathf.Abs(LocalPlayer.Instance.Position.X - x0) < 200; i++) await Wait(0.1);
         if (Mathf.Abs(LocalPlayer.Instance.Position.X - x0) < 200) throw new Exception("geçitten geçilemedi");
         GD.Print($"[OTO-TEST] geçildi: {LocalPlayer.Instance.Position}");
+        var arrived = LocalPlayer.Instance.Position;
         for (int i = 0; i < 10; i++) { await Wait(0.3); GD.Print($"[OTO-TEST] boşta {i}: {LocalPlayer.Instance.Position} auto={(LocalPlayer.Instance.AutoTarget != null)}"); }
         await Shot("gecit_sonrasi");
         var win = (Vector2)DisplayServer.WindowGetSize();
@@ -294,13 +297,112 @@ public partial class DevAutomation : Node
         await Shot("gecit_yuru");
         if (moved < 3f) throw new Exception("geçitten sonra yürünemedi");
 
-        // Şehre dön tuşu (sağ üstteki ilk buton).
+        // Dönüş tuşu (sağ üstteki ilk buton): şehre değil, bu bölgenin girişine götürmeli.
         ui.Hud.PressReturnToCity();
-        for (int i = 0; i < 30 && LocalPlayer.Instance.Position.X > 1100; i++) await Wait(0.1);
-        GD.Print($"[OTO-TEST] şehre dön sonrası konum: {LocalPlayer.Instance.Position}");
+        static float Flat(Vector3 a, Vector3 b) => new Vector2(a.X - b.X, a.Z - b.Z).Length();
+        for (int i = 0; i < 30 && Flat(LocalPlayer.Instance.Position, arrived) > 6; i++) await Wait(0.1);
+        GD.Print($"[OTO-TEST] dönüş sonrası konum: {LocalPlayer.Instance.Position} (giriş {arrived})");
         await Wait(1.0);
-        await Shot("sehre_don");
-        if (LocalPlayer.Instance.Position.X > 1100) throw new Exception("şehre dönülmedi");
+        await Shot("donus");
+        if (Flat(LocalPlayer.Instance.Position, arrived) > 6) throw new Exception("bölgenin girişine dönülmedi");
+    }
+
+    /// Parmakla basılı tutup sürükleme (eşya karesinden başka bir kareye).
+    async Task HoldDrag(Control from, Control to)
+    {
+        Vector2 Center(Control c) => c.GetScreenTransform() * (c.Size / 2);
+        var a = Center(from);
+        var b = Center(to);
+        GD.Print($"[OTO-TEST] sürükle {(from as ItemSlot)?.Group}:{(from as ItemSlot)?.Index} {a} -> {(to as ItemSlot)?.Group}:{(to as ItemSlot)?.Index} {b}");
+        Touch(0, a, true);
+        await Wait(0.5); // basılı tut
+        for (int i = 1; i <= 10; i++)
+        {
+            Drag(0, a + (b - a) * i / 10f, (b - a) / 10f);
+            await Wait(0.03);
+        }
+        await Wait(0.15);
+        Touch(0, b, false);
+        await Wait(0.8); // sunucunun yanıtı
+    }
+
+    static int SlotWith(Google.Protobuf.Collections.RepeatedField<ItemStack> items, int slot)
+    {
+        foreach (var st in items) if (st.Slot == slot) return st.Count;
+        return 0;
+    }
+
+    /// Banka: Bankacı'ya yürü, bankayı aç, çantadan bankaya ve çanta içinde sürükle bırak; sonra aynı hesabın
+    /// ikinci karakteriyle girip aynı eşyayı bankada gör.
+    async Task BankTest(GameUI ui, GameClient client, string user)
+    {
+        for (int i = 0; i < 50 && client.Inventory == null; i++) await Wait(0.1);
+        var npc = Nearest(EntityKind.Npc, x => x.TypeId == "bankaci");
+        if (npc == null) throw new Exception("Bankacı görünmüyor");
+        await WalkTo(npc.GlobalPosition, 3f);
+        await Wait(1.0);
+        await Shot("bankaci");
+        ui.Hud.OpenBank();
+        for (int i = 0; i < 30 && client.Bank == null; i++) await Wait(0.1);
+        if (client.Bank == null) throw new Exception("banka açılmadı");
+        await Wait(0.5);
+        await Shot("banka_acik");
+
+        var bank = ui.Hud.Bank;
+        ItemSlot Slot(string g, int idx)
+        {
+            foreach (var n in ItemSlot.DropTargets)
+                if (n.Group == g && n.Index == idx && n.IsVisibleInTree()) return n;
+            return null;
+        }
+        var inv = client.Inventory;
+        if (inv.Items.Count < 2) throw new Exception("çantada en az iki eşya olmalı");
+        int s0 = inv.Items[0].Slot, s1 = inv.Items[1].Slot;
+        string id0 = inv.Items[0].ItemId;
+        GD.Print($"[OTO-TEST] çanta: {inv.Items.Count} eşya, ilk {id0} yuva {s0}");
+
+        // Çantadan bankanın 3. yuvasına.
+        await HoldDrag(Slot("canta", s0), Slot("banka", 2));
+        if (client.Bank.Items.Count != 1 || client.Bank.Items[0].ItemId != id0 || client.Bank.Items[0].Slot != 2)
+            throw new Exception("eşya bankaya konmadı: " + client.Bank);
+        // Çantanın içinde: ikinci eşyayı en alt yuvaya.
+        int last = client.Inventory.Size - 1;
+        await HoldDrag(Slot("canta", s1), Slot("canta", last));
+        if (SlotWith(client.Inventory.Items, last) == 0) throw new Exception("çantada yer değiştirilmedi");
+        // Bankanın içinde.
+        await HoldDrag(Slot("banka", 2), Slot("banka", 9));
+        if (client.Bank.Items[0].Slot != 9) throw new Exception("bankada yer değiştirilmedi");
+        await Shot("banka_surukle");
+
+        // Çanta penceresinde sürükle bırak.
+        ui.Hud.Bank.Close();
+        ui.Hud.Inventory.Open();
+        await Wait(0.4);
+        await HoldDrag(Slot("canta", last), Slot("canta", 0));
+        if (SlotWith(client.Inventory.Items, 0) == 0) throw new Exception("çanta penceresinde taşınmadı");
+        await Shot("canta_surukle");
+        ui.Hud.Inventory.Close();
+
+        // Aynı hesabın ikinci karakteri aynı bankayı görür.
+        ui.BackToCharacterSelect();
+        for (int i = 0; i < 50 && client.State == ClientState.InWorld; i++) await Wait(0.1);
+        await Wait(1.5);
+        var c2 = await client.CreateCharacterAsync("Ikinci" + (DateTime.UtcNow.Ticks % 10000), CharacterClass.ClassWarrior, Faction.First);
+        ui.EnterWorld(c2.Id);
+        for (int i = 0; i < 100 && client.State != ClientState.InWorld; i++) await Wait(0.1);
+        for (int i = 0; i < 50 && client.Inventory == null; i++) await Wait(0.1);
+        await Wait(1.5);
+        npc = Nearest(EntityKind.Npc, x => x.TypeId == "bankaci");
+        await WalkTo(npc.GlobalPosition, 3f);
+        ui.Hud.OpenBank();
+        for (int i = 0; i < 30 && client.Bank == null; i++) await Wait(0.1);
+        await Wait(0.6);
+        await Shot("banka_ikinci_karakter");
+        if (client.Bank == null || client.Bank.Items.Count != 1 || client.Bank.Items[0].ItemId != id0)
+            throw new Exception("ikinci karakter ortak bankayı görmedi");
+        await HoldDrag(Slot("banka", 9), Slot("canta", client.Inventory.Size - 1));
+        if (client.Bank.Items.Count != 0) throw new Exception("ikinci karakter bankadan alamadı");
+        await Shot("banka_ikinci_aldi");
     }
 
     async Task WalkTo(Vector3 target, float stop)

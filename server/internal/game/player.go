@@ -128,13 +128,13 @@ func (w *World) handleRevive(p *Player) {
 		return
 	}
 	o := w.data.Genel.Olum
-	s := w.data.Genel.Sehir
 	p.Dead = false
 	p.HP = max(1, int32(math.Round(float64(p.MaxHP)*o.DirilmeHPOrani)))
 	p.MP = int32(math.Round(float64(p.dv.MaxMP) * o.DirilmeMPOrani))
 	p.hpDirty = true
 	p.stateDirty = true
-	w.teleport(p, s.X+float32(w.rng.Float64()*4-2), s.Z+float32(w.rng.Float64()*4-2))
+	x, z := w.homePoint(p.X, p.Z) // öldüğü haritanın dönüş noktası (şehirde öldüyse şehir)
+	w.teleport(p, x+float32(w.rng.Float64()*4-2), z+float32(w.rng.Float64()*4-2))
 }
 
 func (w *World) teleport(p *Player, x, z float32) {

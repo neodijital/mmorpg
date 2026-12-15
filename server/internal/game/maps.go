@@ -46,28 +46,46 @@ func isRecallCommand(text string) bool {
 	return false
 }
 
-// recall, oyuncuyu şehir meydanına ışınlar ("Şehre dön" tuşu ya da /sehir).
+// homePoint, (x, z)'nin bulunduğu haritanın dönüş noktası: şehrin haritasında şehir meydanı, diğer
+// haritalarda haritanın girişi (geçitten gelinen yer). Ölünce ve "Dönüş" tuşunda buraya gidilir;
+// böylece bir bölgede uzun süre kalan oyuncu her seferinde şehirden yeniden yürümek zorunda kalmaz.
+func (w *World) homePoint(x, z float32) (float32, float32) {
+	if w.onCityMap(x, z) {
+		return w.data.Genel.Sehir.X, w.data.Genel.Sehir.Z
+	}
+	h := w.data.MapAt(x, z)
+	if h == nil {
+		return w.data.Genel.Sehir.X, w.data.Genel.Sehir.Z
+	}
+	return h.Entry()
+}
+
+// recall, oyuncuyu bulunduğu haritanın dönüş noktasına ışınlar ("Dönüş" tuşu ya da /sehir).
 func (w *World) recall(p *Player, now time.Time) {
 	switch {
 	case p.Dead:
-		w.sendSystem(p, "Ölüyken şehre dönemezsin; dirilince şehirde başlarsın.")
+		w.sendSystem(p, "Ölüyken dönemezsin; dirilince bu bölgenin girişinde başlarsın.")
 		return
 	case now.Sub(p.lastCombat) < recallCombat:
 		left := recallCombat - now.Sub(p.lastCombat)
-		w.sendSystem(p, fmt.Sprintf("Dövüşteyken şehre dönemezsin (%d sn).", int(left.Seconds())+1))
+		w.sendSystem(p, fmt.Sprintf("Dövüşteyken dönemezsin (%d sn).", int(left.Seconds())+1))
 		return
 	case !p.lastRecall.IsZero() && now.Sub(p.lastRecall) < recallCooldown:
 		left := recallCooldown - now.Sub(p.lastRecall)
-		w.sendSystem(p, fmt.Sprintf("Şehre dönüş %d sn sonra hazır.", int(left.Seconds())+1))
+		w.sendSystem(p, fmt.Sprintf("Dönüş %d sn sonra hazır.", int(left.Seconds())+1))
 		return
 	}
-	s := w.data.Genel.Sehir
 	p.lastRecall = now
 	p.target = 0
 	p.openChest = 0
-	w.teleport(p, s.X+float32(w.rng.Float64()*4-2), s.Z+float32(w.rng.Float64()*4-2))
+	x, z := w.homePoint(p.X, p.Z)
+	w.teleport(p, x+float32(w.rng.Float64()*4-2), z+float32(w.rng.Float64()*4-2))
 	p.stateDirty = true
-	w.sendSystem(p, "Şehre döndün.")
+	if w.onCityMap(p.X, p.Z) {
+		w.sendSystem(p, "Şehre döndün.")
+	} else {
+		w.sendSystem(p, fmt.Sprintf("%s girişine döndün.", w.mapAt(p.X, p.Z).Ad))
+	}
 }
 
 // gate, haritadaki bir geçit taşı (görünür bir NPC olarak da eklenir).

@@ -41,7 +41,7 @@ public partial class HudMenu : Control
         _card = new CharacterCard();
         _card.Pressed += () => Run(OnStats);
         lv.AddChild(_card);
-        Tile(lv, "sehir", "Şehre Dön", true, () => Run(OnReturnToCity), note: "Şehir meydanına ışınlan (dövüşte olmaz)");
+        Tile(lv, "sehir", "Dönüş", true, () => Run(OnReturnToCity), note: "Bulunduğun bölgenin girişine ışınlan (dövüşte olmaz)");
         Tile(lv, "degistir", "Karakter Değiştir", true, () => Run(OnSwitchCharacter), note: "Karakter seçme ekranına dön");
         Tile(lv, "klan", "Klan Bilgisi", true, null);
         Tile(lv, "etkinlik", "Etkinlikler", true, null);
