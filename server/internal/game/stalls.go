@@ -270,4 +270,6 @@ func (w *World) tellalLine(now time.Time) string {
 }
 
 // isStallName: aranan satıcı adı ile ilan sahibinin adı aynı mı (Türkçe küçük harfle).
-func sameName(a, b string) bool { return trLower.String(strings.TrimSpace(a)) == trLower.String(strings.TrimSpace(b)) }
+func sameName(a, b string) bool {
+	return trLower.String(strings.TrimSpace(a)) == trLower.String(strings.TrimSpace(b))
+}

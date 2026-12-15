@@ -178,8 +178,8 @@ type World struct {
 
 	market        map[int64]*store.Listing
 	nextListingID int64
-	stalls        map[int64]*Stall      // satıcı karakter → meydandaki tezgâhı
-	sellerInfo    map[int64]SellerInfo  // satıcıların sınıf/seviye/tabelası
+	stalls        map[int64]*Stall     // satıcı karakter → meydandaki tezgâhı
+	sellerInfo    map[int64]SellerInfo // satıcıların sınıf/seviye/tabelası
 	tellal        *Entity
 	tellalTurn    int
 	nextTellal    time.Time
@@ -195,25 +195,25 @@ func NewWorld(cfg WorldConfig, saver *Saver, stats *Stats, log *slog.Logger) *Wo
 		cfg.MaxX, cfg.MaxZ = max(cfg.MaxX, mx), max(cfg.MaxZ, mz)
 	}
 	return &World{
-		cfg:       cfg,
-		grid:      NewGrid(cfg.MinX, cfg.MinZ, cfg.MaxX, cfg.MaxZ, cfg.CellSize),
-		log:       log,
-		saver:     saver,
-		events:    make(chan any, 16384),
-		players:   make(map[uint32]*Player),
-		byAccount: make(map[int64]*Player),
-		byName:    make(map[string]*Player),
-		byResume:  make(map[string]*Player),
-		stats:     stats,
-		data:      cfg.Data,
-		monsters:  make(map[uint32]*Monster),
-		npcs:      make(map[uint32]*Entity),
-		chests:    make(map[uint32]*Chest),
-		byChar:    make(map[int64]*Player),
-		market:    make(map[int64]*store.Listing),
-		stalls:    make(map[int64]*Stall),
+		cfg:        cfg,
+		grid:       NewGrid(cfg.MinX, cfg.MinZ, cfg.MaxX, cfg.MaxZ, cfg.CellSize),
+		log:        log,
+		saver:      saver,
+		events:     make(chan any, 16384),
+		players:    make(map[uint32]*Player),
+		byAccount:  make(map[int64]*Player),
+		byName:     make(map[string]*Player),
+		byResume:   make(map[string]*Player),
+		stats:      stats,
+		data:       cfg.Data,
+		monsters:   make(map[uint32]*Monster),
+		npcs:       make(map[uint32]*Entity),
+		chests:     make(map[uint32]*Chest),
+		byChar:     make(map[int64]*Player),
+		market:     make(map[int64]*store.Listing),
+		stalls:     make(map[int64]*Stall),
 		sellerInfo: make(map[int64]SellerInfo),
-		rng:       rand.New(rand.NewPCG(uint64(time.Now().UnixNano()), 7)),
+		rng:        rand.New(rand.NewPCG(uint64(time.Now().UnixNano()), 7)),
 	}
 }
 

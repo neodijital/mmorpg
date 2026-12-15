@@ -73,10 +73,10 @@ type Sehir struct {
 	// Hazinedar: eski Pazarcı'nın yerinde durur; kutular/ödüller/hazineler onda açılır.
 	Hazinedar NPC `yaml:"hazinedar"`
 	// Tellal: pazar meydanında durur, ara ara meydandaki tezgâhları ve yeni malları duyurur.
-	Tellal NPC `yaml:"tellal"`
-	Demirci        NPC     `yaml:"demirci"`
-	IslemMesafesi  float32 `yaml:"islem_mesafesi"`
-	Sur            Sur     `yaml:"sur"`
+	Tellal        NPC     `yaml:"tellal"`
+	Demirci       NPC     `yaml:"demirci"`
+	IslemMesafesi float32 `yaml:"islem_mesafesi"`
+	Sur           Sur     `yaml:"sur"`
 }
 
 type Sandik struct {
