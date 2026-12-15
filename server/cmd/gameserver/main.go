@@ -73,6 +73,15 @@ func main() {
 		app.Fatal(log, "pazar okunamadı", err)
 	}
 	world.LoadMarket(listings, maxListing)
+	briefs, err := st.SellerBriefs(ctx, world.SellerIDs())
+	if err != nil {
+		app.Fatal(log, "pazar tezgâhları okunamadı", err)
+	}
+	sellers := make(map[int64]game.SellerInfo, len(briefs))
+	for id, b := range briefs {
+		sellers[id] = game.SellerInfo{Class: b.Class, Faction: b.Faction, Level: b.Level, Title: b.Title}
+	}
+	world.LoadStalls(sellers)
 
 	worldDone := make(chan struct{})
 	go func() {

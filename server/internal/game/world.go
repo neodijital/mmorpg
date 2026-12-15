@@ -40,6 +40,7 @@ type Entity struct {
 	Dead    bool
 	TypeID  string // canavar/NPC türü
 	Owner   uint32 // sandığın sahibi (oyuncu varlık numarası)
+	Title   string // pazar tezgâhının tabelası
 
 	dirty   bool // bu tick'te hareket etti mi
 	hpDirty bool // bu tick'te canı değişti mi
@@ -51,7 +52,7 @@ func (e *Entity) info() *pb.EntityInfo {
 	return &pb.EntityInfo{
 		EntityId: e.ID, Kind: e.Kind, Name: e.Name, Class: e.Class, Faction: e.Faction,
 		Level: e.Level, Position: &pb.Vec2{X: e.X, Z: e.Z}, Yaw: e.Yaw, Moving: e.Moving,
-		Hp: e.HP, MaxHp: e.MaxHP, TypeId: e.TypeID, Dead: e.Dead, OwnerId: e.Owner,
+		Hp: e.HP, MaxHp: e.MaxHP, TypeId: e.TypeID, Dead: e.Dead, OwnerId: e.Owner, Title: e.Title,
 	}
 }
 
@@ -177,6 +178,11 @@ type World struct {
 
 	market        map[int64]*store.Listing
 	nextListingID int64
+	stalls        map[int64]*Stall      // satıcı karakter → meydandaki tezgâhı
+	sellerInfo    map[int64]SellerInfo  // satıcıların sınıf/seviye/tabelası
+	tellal        *Entity
+	tellalTurn    int
+	nextTellal    time.Time
 	rng           *rand.Rand
 
 	stats *Stats
@@ -205,6 +211,8 @@ func NewWorld(cfg WorldConfig, saver *Saver, stats *Stats, log *slog.Logger) *Wo
 		chests:    make(map[uint32]*Chest),
 		byChar:    make(map[int64]*Player),
 		market:    make(map[int64]*store.Listing),
+		stalls:    make(map[int64]*Stall),
+		sellerInfo: make(map[int64]SellerInfo),
 		rng:       rand.New(rand.NewPCG(uint64(time.Now().UnixNano()), 7)),
 	}
 }
@@ -215,12 +223,19 @@ func (w *World) Populate() {
 	for _, n := range []struct {
 		typ string
 		npc gamedata.NPC
-	}{{"tuccar", s.Tuccar}, {"pazarci", s.Pazarci}, {"demirci", s.Demirci}} {
+	}{{"tuccar", s.Tuccar}, {"hazinedar", s.Hazinedar}, {"demirci", s.Demirci}, {"tellal", s.Tellal}} {
+		if n.npc.Ad == "" {
+			continue
+		}
 		w.nextID++
 		e := &Entity{ID: w.nextID, Kind: KindNPC, Name: n.npc.Ad, TypeID: n.typ, X: n.npc.X, Z: n.npc.Z,
 			HP: 1, MaxHP: 1, Level: 1, cell: -1}
 		w.npcs[e.ID] = e
 		w.grid.Add(e)
+		if n.typ == "tellal" {
+			e.Yaw = 180 // meydana (güneye) bakar
+			w.tellal = e
+		}
 	}
 	w.placeGates()
 	w.spawnMonsters()
@@ -336,6 +351,9 @@ func (w *World) join(e evJoin) joinResult {
 	w.grid.Add(&p.Entity)
 	w.attach(p, e.conn)
 	w.applyDeliveries(p, e.deliveries)
+	if w.stalls[ch.ID] != nil {
+		w.syncStall(ch.ID) // seviyesi değişmiş olabilir
+	}
 	w.stats.Players.Set(int64(len(w.players)))
 	w.log.Info("oyuncu girdi", "isim", p.Name, "varlik", p.ID, "ip", e.conn.RemoteIP, "toplam", len(w.players))
 	return joinResult{player: p, resp: w.enterWorldOK(p)}
@@ -498,6 +516,8 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 		w.handleUpgrade(p, env.Seq, m.UpgradeReq)
 	case *pb.Envelope_MarketCancelReq:
 		w.handleMarketCancel(p, env.Seq, m.MarketCancelReq)
+	case *pb.Envelope_StallTitleReq:
+		w.handleStallTitle(p, env.Seq, m.StallTitleReq)
 	}
 }
 
@@ -596,7 +616,7 @@ func (w *World) handleChat(p *Player, req *pb.ChatSend) {
 				}
 			}
 		})
-	case pb.ChatChannel_CHAT_GLOBAL:
+	case pb.ChatChannel_CHAT_GLOBAL, pb.ChatChannel_CHAT_TRADE:
 		for _, op := range w.players {
 			if op.conn != nil {
 				op.conn.Send(msg)
@@ -633,6 +653,12 @@ func (w *World) doTick() {
 	}
 	if tick%(uint32(w.cfg.TickRate)*60) == 0 { // dakikada bir
 		w.expireListings(now)
+	}
+	if iv := w.data.Genel.Pazar.TellalAraligi; iv > 0 && w.tellal != nil && now.After(w.nextTellal) {
+		if !w.nextTellal.IsZero() {
+			w.tellalShout(now)
+		}
+		w.nextTellal = now.Add(time.Duration(iv * float64(time.Second)))
 	}
 	for _, p := range w.players {
 		w.updatePlayerCombat(p, now)

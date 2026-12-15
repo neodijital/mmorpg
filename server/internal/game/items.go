@@ -188,6 +188,10 @@ func (w *World) gameDataMsg() *pb.Envelope {
 		MarketTaxPercent:  int32(d.Genel.Pazar.VergiYuzde),
 		MarketMaxListings: int32(d.Genel.Pazar.EnFazlaIlan),
 	}
+	sh, pa := d.Genel.Sehir, d.Genel.Pazar.Alan
+	gd.City = &pb.CityDef{Name: sh.Ad, Center: &pb.Vec2{X: sh.X, Z: sh.Z}, BazaarName: pa.Ad,
+		BazaarCenter: &pb.Vec2{X: pa.X, Z: pa.Z}, BazaarWidth: pa.Genislik, BazaarDepth: pa.Derinlik,
+		StallTitleMax: int32(d.Genel.Pazar.TabelaUzunlugu)}
 	for _, it := range d.ItemOrder {
 		gd.Items = append(gd.Items, &pb.ItemDef{
 			Id: it.Kod, Name: it.Ad, Type: it.Tur, EquipSlot: it.Slot, Level: it.Seviye, Classes: it.Classes,
