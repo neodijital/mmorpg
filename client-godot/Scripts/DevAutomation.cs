@@ -109,6 +109,7 @@ public partial class DevAutomation : Node
             else if (a.StartsWith("--manzara")) { await Scenery(ui, client); return; }
             else if (a == "--pazar") { await BazaarTour(ui, client); return; }
             else if (a == "--yuvalar") { await ActionBarTest(ui, client); return; }
+            else if (a == "--ayarlar") { await GraphicsTest(ui); return; }
 
         client.SendChat(ChatChannel.ChatLocal, "Merhaba, burası yakın sohbet!");
         await Wait(1.2); // sunucudaki sohbet bekleme süresi (chat_cooldown) 700 ms
@@ -897,6 +898,10 @@ public partial class DevAutomation : Node
                 i++;
             }
         }
+        // Arkada geçit (Meshy modeli varsa o görünür).
+        var gate = new GateView { Name = "Gecit" };
+        stage.AddChild(gate);
+        gate.Position = new Vector3(0, 0, -7f);
         var cam = new Camera3D { Fov = 40 };
         stage.AddChild(cam);
         cam.Position = new Vector3(0, 2.6f, 15f);
@@ -952,6 +957,31 @@ public partial class DevAutomation : Node
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
         await Shot("karakterler_yurume");
+    }
+
+    /// Menü → Ayarlar: her grafik kalitesini uygula, değerleri yaz, ekran görüntüsü al.
+    async Task GraphicsTest(GameUI ui)
+    {
+        ui.Hud.ToggleMenu();
+        await Wait(0.5);
+        await Shot("menu");
+        ui.Hud.OpenSettings();
+        await Wait(0.5);
+        await Shot("ayarlar");
+        ui.Hud.CloseSettings();
+        foreach (var lv in new[] { GraphicsQuality.Level.Yuksek, GraphicsQuality.Level.Dengeli, GraphicsQuality.Level.PilTasarrufu })
+        {
+            GraphicsQuality.Set(lv);
+            await Wait(1.0);
+            var vp = GetTree().Root;
+            var sun = GraphicsQuality.Sun;
+            GD.Print($"[OTO-TEST] grafik {lv}: fps={Engine.MaxFps} olcek={vp.Scaling3DScale} msaa={vp.Msaa3D} " +
+                $"golge={sun?.ShadowEnabled} mod={sun?.DirectionalShadowMode} fpsOlculen={Engine.GetFramesPerSecond()}");
+            await Shot("grafik_" + lv);
+        }
+        GraphicsQuality.Set(GraphicsQuality.Level.Dengeli);
+        if (Settings.GraphicsLevel != 1) throw new Exception("ayar kaydedilmedi");
+        GD.Print("[OTO-TEST] BAŞARILI");
     }
 
     async Task Shot(string name)

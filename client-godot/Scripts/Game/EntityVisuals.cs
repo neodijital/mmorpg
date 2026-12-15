@@ -215,13 +215,35 @@ public partial class MonsterView : Node3D
 public partial class GateView : Node3D
 {
     public const string TypeId = "gecit";
+    /// Meshy.ai'de üretilmiş taş geçit (5 m, 14 bin üçgen). Dosya yoksa eski basit geçit çizilir.
+    public const string ModelPath = "res://Gecit/gecit.glb";
+    static PackedScene _model;
+    static bool _modelChecked;
     MeshInstance3D _ring;
     double _t;
 
-    public float Height => 3.2f;
+    public float Height => Model() != null ? 5.0f : 3.2f;
+
+    static PackedScene Model()
+    {
+        if (!_modelChecked)
+        {
+            _modelChecked = true;
+            if (ResourceLoader.Exists(ModelPath)) _model = ResourceLoader.Load<PackedScene>(ModelPath);
+        }
+        return _model;
+    }
 
     public override void _Ready()
     {
+        if (Model() is PackedScene ps)
+        {
+            var m = ps.Instantiate<Node3D>();
+            m.Name = "Model";
+            AddChild(m);
+            return;
+        }
+
         var stone = Mat.Solid(new Color(0.45f, 0.45f, 0.5f));
         var glow = new StandardMaterial3D
         {
