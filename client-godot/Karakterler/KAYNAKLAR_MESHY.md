@@ -14,6 +14,7 @@ Yavuz'un Meshy.ai aboneliğiyle üretildi (Aralık 2026). Ücretli Meshy aboneli
 | `saglikci_insan.glb` | Human_Priest_LowPoly | Quaternius Cleric iskeleti + asası |
 | `saglikci_elf.glb` | Elf_Priest_LowPoly | aynı |
 | `../Gecit/gecit.glb` | Tuff_Ash_Portal | 2,07 milyon → 14 bin üçgen, 5 m |
+| `../Doga/Yayla/yayla.glb` | Floating_Meadow_Plateau | 757 bin → 8 bin üçgen; `yayla_kanyon.glb` aynı model, kızıla boyanmış doku |
 
 İskelet, animasyonlar ve silahlar Quaternius "RPG Characters" paketinden (CC0, `KAYNAKLAR.md`).
 Dönüştürme: `tools/meshy/` (rig.py, portal.py). Bu .glb'ler silinirse oyun eski Quaternius modellerine döner.

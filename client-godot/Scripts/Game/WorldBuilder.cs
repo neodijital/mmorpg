@@ -117,6 +117,8 @@ public partial class WorldBuilder : Node3D
         Color? rock = string.IsNullOrEmpty(m.RockColor) ? null : GameDB.ParseColor(m.RockColor, new Color(0.5f, 0.5f, 0.52f));
         var node = BuildZone("Harita" + m.Id, th, area, m.Density, (ulong)(1000 + m.Id), rock, city, m.CityRadius, gates, terrain);
         if (m.Castle != null && m.Castle.Half > 0) Castle.Build(node, m.Castle);
+        // Sunucunun yaylalarına Meshy platosu (Plateaus.cs).
+        Plateaus.Build(node, m.Id, terrain);
         // Pazar meydanı (şehrin bulunduğu haritada).
         var cityDef = NetworkManager.Instance?.Client?.Data?.City;
         if (cityDef?.BazaarCenter != null && cityDef.BazaarCenter.X >= m.Min.X && cityDef.BazaarCenter.X <= m.Max.X

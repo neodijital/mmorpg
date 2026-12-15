@@ -197,6 +197,11 @@ Hangi bölgenin hangi dokuyu ve bitkileri kullandığı, sıklıkları ve renkle
 listesinde; zemin gölgelendiricisi `Doga/zemin.gdshader`. Harita id'si 1-4 dışında yeni bir bölge eklenirse zemin rengi
 (haritalar.yaml → `zemin`) en yakın olan tema kullanılır.
 
+**Yaylalar (0.19.0):** sunucunun arazisindeki her yayla (kenarı uçurum, üstü düz tepe; `haritalar.yaml` → `arazi.yayla`)
+Meshy'nin çimenli kayalık platosuyla çizilir (`Doga/Yayla/yayla.glb`, 757 bin → 8 bin üçgen). Kızıl Kanyon'da aynı model
+kızıl kaya dokusuyla (`yayla_kanyon.glb`). Yürünebilirlik değişmez (sunucunun arazisi); kod `Scripts/Game/Plateaus.cs`.
+Şu an Çayırlar'da 3, Kızıl Kanyon'da 22 yayla var; başka bölgeye eklemek için o haritanın `arazi`sına `yayla: 4` yaz.
+
 **Harita:** Hazır bir harita sahnesi (`.tscn` veya `.glb`'den yapılmış sahne) `Harita/harita.tscn` adıyla kaydedilirse,
 şehrin haritası yerine o yüklenir.
 

@@ -8,6 +8,7 @@
 //   --manzara: her bölgenin zemin ve ağaçlarının ekran görüntüsü (şehir + her geçitten bir bölge)
 //   --karakterler: sunucusuz; 4 sınıf × 2 ırk karakter modelini yan yana dizip durma, saldırı, büyü ve ölüm
 //                  anlarının ekran görüntüsünü alır
+//   --yayla: yaylaların (Plateaus.cs, Meshy platosu) Çayırlar ve Kızıl Kanyon'dan ekran görüntüsü
 //   --yuvalar: skill/iksir yuvalarını sürükle-bırak ile düzenleme ve Saldır/Durdur butonu
 // Akış: giriş → kayıt → karakter oluştur → karakter seç → oyuna gir → sohbet → joystick ile yürü → kamera döndür.
 
@@ -110,6 +111,7 @@ public partial class DevAutomation : Node
             else if (a == "--pazar") { await BazaarTour(ui, client); return; }
             else if (a == "--yuvalar") { await ActionBarTest(ui, client); return; }
             else if (a == "--ayarlar") { await GraphicsTest(ui); return; }
+            else if (a == "--yayla") { await PlateauTour(); return; }
 
         client.SendChat(ChatChannel.ChatLocal, "Merhaba, burası yakın sohbet!");
         await Wait(1.2); // sunucudaki sohbet bekleme süresi (chat_cooldown) 700 ms
@@ -860,6 +862,47 @@ public partial class DevAutomation : Node
             await Shot("vitrin_detay" + idx);
         }
         ui.Hud.Inventory.Close();
+    }
+
+    // ------------------------------------------------------------ süs yaylaları
+
+    async Task PlateauTour()
+    {
+        await Wait(3.0);
+        var list = new System.Collections.Generic.List<Node3D>();
+        void Find(Node n)
+        {
+            if (n.Name.ToString().StartsWith("Yayla") && n.GetParent()?.Name == "Yaylalar" && n is Node3D n3) list.Add(n3);
+            foreach (var c in n.GetChildren()) Find(c);
+        }
+        Find(GetTree().Root);
+        GD.Print($"[OTO-TEST] yayla sayısı: {list.Count}");
+        if (list.Count == 0) throw new Exception("yayla yok");
+        // Çayırlar'dan (x < 1536) iki, Kızıl Kanyon'dan (4. harita) iki yayla.
+        var pick = new System.Collections.Generic.List<Node3D>();
+        foreach (var y in list) if (y.GlobalPosition.X < 1536 && pick.Count < 2) pick.Add(y);
+        foreach (var y in list) if (y.GlobalPosition.X >= 3 * 1536 && pick.Count < 4) pick.Add(y);
+        var cam = new Camera3D { Fov = 55, Far = 600 };
+        GetTree().Root.AddChild(cam);
+        for (int k = 0; k < pick.Count; k++)
+        {
+            var t = pick[k].GlobalPosition;
+            float mapX = Mathf.Floor(t.X / 1536f) * 1536f;
+            var toMid = new Vector3(mapX + 512 - t.X, 0, 512 - t.Z).Normalized();
+            // Oyuncunun göreceği yerden: yürünebilir bir noktadan, oyun kamerası yüksekliğinde.
+            var eye = t + toMid * 90f;
+            for (float d = 90f; d < 400f && !Terrain.Walkable(eye.X, eye.Z); d += 15f) eye = t + toMid * d;
+            eye.Y = Terrain.Height(eye.X, eye.Z) + 14f;
+            cam.GlobalPosition = eye;
+            cam.MakeCurrent();
+            float top = pick[k].GlobalPosition.Y + pick[k].Basis.Y.Length() * 0.6f;
+            cam.LookAt(new Vector3(t.X, top, t.Z));
+            await Wait(1.0);
+            await Shot("yayla_" + k);
+        }
+        // Oyuncunun kamerasıyla: en yakın yaylaya dönük.
+        cam.QueueFree();
+        await Wait(0.5);
     }
 
     // ------------------------------------------------------------ karakter vitrini (sunucusuz)

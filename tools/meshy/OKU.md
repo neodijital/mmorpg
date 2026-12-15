@@ -40,3 +40,9 @@ python portal.py -- <portal_texture.fbx> <portal_texture.png> gecit.glb 14000 5.
 ```
 
 Telefon için ölçü: karakter ≤ 10 bin üçgen, tek dekor ≤ 15 bin, doku 1024 px.
+
+## Yayla (arazi süsü)
+
+`portal.py` ile aynı: `python portal.py -- <plateau_texture.fbx> <plateau_texture.png> yayla.glb 8000 1.0 Yayla`
+(boy 1 m çıkar; oyun her yaylaya göre ölçekler). Kanyon sürümü için doku önce kızıla boyandı (çimen tonları turuncu-kızıl
+toprağa, genel renk kızıla kaydırıldı), sonra aynı komutla `yayla_kanyon.glb`.
