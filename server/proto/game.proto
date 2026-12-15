@@ -446,6 +446,7 @@ message GameData {
   int32 market_max_listings = 8;
   UpgradeConfig upgrade = 9;
   repeated MapDef maps = 10;        // haritalar (bölgeler); dünyada X ekseninde yan yana dizilir
+  int32 bank_size = 40;             // ortak bankanın yuva sayısı
   CityDef city = 20;                // başlangıç şehri ve pazar meydanı
 }
 
@@ -592,6 +593,44 @@ message UpgradeResponse {
   bool success = 4;
   bool burned = 5;
   int32 plus = 6;     // eşyanın yeni artısı
+}
+
+// ---- Çanta düzeni ve ortak banka ----
+
+// Çantada bir yuvadaki eşyayı başka bir yuvaya taşı (sürükle bırak). Hedef doluysa yer değiştirirler;
+// aynı eşyanın yığınlarıysa birleşir.
+message InventoryMoveRequest {
+  int32 from = 1;
+  int32 to = 2;
+}
+
+// Bankacı'nın yanında bankayı açar; sunucu BankState gönderir.
+message BankOpenRequest {}
+
+// Hesabın ortak bankası (hesaptaki bütün karakterler aynı bankayı görür).
+message BankState {
+  int32 size = 1;
+  repeated ItemStack items = 2;   // sadece dolu yuvalar
+}
+
+// Çantadaki yuvadan bankaya koy. to = -1: ilk uygun yuva (aynı eşyanın yığını varsa üstüne).
+message BankDepositRequest {
+  int32 slot = 1;
+  int32 count = 2;   // 0 = hepsi
+  int32 to = 3;
+}
+
+// Bankadaki yuvadan çantaya al. to = -1: ilk uygun yuva.
+message BankWithdrawRequest {
+  int32 slot = 1;
+  int32 count = 2;   // 0 = hepsi
+  int32 to = 3;
+}
+
+// Bankanın içinde yer değiştir (sürükle bırak).
+message BankMoveRequest {
+  int32 from = 1;
+  int32 to = 2;
 }
 
 // ---- Merkezi pazar ----
@@ -823,6 +862,14 @@ message Envelope {
     EventReply event_reply = 77;
     EventStatus event_status = 78;
     EventNotice event_notice = 79;
+
+    // çanta düzeni ve banka
+    InventoryMoveRequest inv_move_req = 110;
+    BankOpenRequest bank_open_req = 111;
+    BankState bank_state = 112;
+    BankDepositRequest bank_deposit_req = 113;
+    BankWithdrawRequest bank_withdraw_req = 114;
+    BankMoveRequest bank_move_req = 115;
 
     // ortak
     Ping ping = 90;

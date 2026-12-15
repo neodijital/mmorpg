@@ -101,26 +101,27 @@ func TestGateTeleportsToOtherMap(t *testing.T) {
 	}
 }
 
-func TestRecallToCity(t *testing.T) {
+func TestRecallToMapEntry(t *testing.T) {
 	w := testWorld()
 	p, c := join(t, w, 1, "Donen", 0, 0)
 	p.clientVer = gateMinClient
 	far := w.data.MapsByKod["kanyon"]
 	w.teleport(p, far.OffX+500, 500)
 	c.drain()
-	s := w.data.Genel.Sehir
+	ex, ez := far.Entry()
 
 	// Dövüşteyken dönülmez.
 	p.lastCombat = time.Now()
 	w.handleChat(p, &pb.ChatSend{Channel: pb.ChatChannel_CHAT_LOCAL, Text: "/sehir"})
-	if w.onCityMap(p.X, p.Z) {
-		t.Fatal("dövüşteyken şehre dönülmemeli")
+	if within(p.X, p.Z, ex, ez, 3) {
+		t.Fatal("dövüşteyken dönülmemeli")
 	}
 	p.lastCombat = time.Time{}
 	p.lastChat = time.Time{}
 	w.handleChat(p, &pb.ChatSend{Channel: pb.ChatChannel_CHAT_LOCAL, Text: "/Şehir"})
-	if !within(p.X, p.Z, s.X, s.Z, 3) {
-		t.Fatalf("şehre dönmeliydi: (%.0f, %.0f)", p.X, p.Z)
+	// Bölgedeyken şehre değil, o bölgenin girişine dönülür.
+	if !within(p.X, p.Z, ex, ez, 3) {
+		t.Fatalf("kanyonun girişine dönmeliydi: (%.0f, %.0f)", p.X, p.Z)
 	}
 	var corr *pb.PositionCorrection
 	for corr == nil {
@@ -134,8 +135,31 @@ func TestRecallToCity(t *testing.T) {
 	w.teleport(p, far.OffX+500, 500)
 	p.lastChat = time.Time{}
 	w.handleChat(p, &pb.ChatSend{Channel: pb.ChatChannel_CHAT_LOCAL, Text: "/sehir"})
-	if w.onCityMap(p.X, p.Z) {
+	if within(p.X, p.Z, ex, ez, 3) {
 		t.Fatal("bekleme süresi dolmadan dönülmemeli")
+	}
+
+	// Şehrin haritasındayken şehre dönülür.
+	s := w.data.Genel.Sehir
+	p.lastRecall, p.lastChat = time.Time{}, time.Time{}
+	w.teleport(p, s.X+200, s.Z+200)
+	w.handleChat(p, &pb.ChatSend{Channel: pb.ChatChannel_CHAT_LOCAL, Text: "/sehir"})
+	if !within(p.X, p.Z, s.X, s.Z, 3) {
+		t.Fatalf("şehre dönmeliydi: (%.0f, %.0f)", p.X, p.Z)
+	}
+}
+
+func TestReviveAtMapEntry(t *testing.T) {
+	w := testWorld()
+	p, _ := join(t, w, 1, "Olen", 0, 0)
+	p.clientVer = gateMinClient
+	orman := w.data.MapsByKod["orman"]
+	w.teleport(p, orman.OffX+300, 600)
+	w.killPlayer(p)
+	w.handleRevive(p)
+	ex, ez := orman.Entry()
+	if p.Dead || !within(p.X, p.Z, ex, ez, 3) {
+		t.Fatalf("ormanın girişinde dirilmeli: (%.0f, %.0f)", p.X, p.Z)
 	}
 }
 

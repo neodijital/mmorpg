@@ -72,6 +72,8 @@ sehir:
   tuccar: { ad: "Hermes", x: 508, z: 500 }
   # Eşya yükseltme (kurgu belgesi 10.4)
   demirci: { ad: "Hephaistos", x: 492, z: 500 }
+  # Banka: hesabın üç karakteri de buraya koyduğu eşyaları görür ve alabilir (ortak banka)
+  bankaci: { ad: "Crassus", x: 516, z: 500 }
   # Giriş ödülü ve günlük görevler (gorevler.yaml)
   kahya: { ad: "Theodora", x: 500, z: 508 }
   # NPC'ye en fazla bu kadar uzaktan alışveriş yapılır (metre)
@@ -92,6 +94,8 @@ envanter:
   iksir_bekleme: 2
   # Yeni karakter bu kadar Gold ile başlar
   baslangic_gold: 100
+  # Ortak bankanın yuva sayısı (hesaptaki bütün karakterler aynı bankayı görür)
+  banka_yuva_sayisi: 60
 
 xp:
   # Kendinden bu kadar ve daha fazla düşük seviyeli canavarlar daha az XP verir

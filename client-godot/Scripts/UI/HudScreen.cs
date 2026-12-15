@@ -25,6 +25,7 @@ public partial class HudScreen : UiScreen
     public MarketWindow Market { get; private set; }
     public TreasuryWindow Treasury { get; private set; }
     public SmithWindow Smith { get; private set; }
+    public BankWindow Bank { get; private set; }
     public KahyaWindow Kahya { get; private set; }
     public EventInvitePanel EventInvite { get; private set; }
     public EventBanner EventBanner { get; private set; }
@@ -77,7 +78,7 @@ public partial class HudScreen : UiScreen
         top.AddThemeConstantOverride("separation", 14);
         AddChild(top);
         UiKit.Corner(top, 1f, 0f, new Vector2(20, 14), new Vector2(4 * 108 + 3 * 14, 142));
-        var homeBtn = new IconButton("sehir", "Şehre Dön", 108);
+        var homeBtn = new IconButton("sehir", "Dönüş", 108);
         homeBtn.Pressed += ReturnToCity;
         top.AddChild(homeBtn);
         var invBtn = new IconButton("canta", "Çanta", 108);
@@ -106,6 +107,7 @@ public partial class HudScreen : UiScreen
         Market = AddWindow(new MarketWindow { Name = "Pazar" });
         Treasury = AddWindow(new TreasuryWindow { Name = "Hazinedar" });
         Smith = AddWindow(new SmithWindow { Name = "Demirci" });
+        Bank = AddWindow(new BankWindow { Name = "Banka" });
         Kahya = AddWindow(new KahyaWindow { Name = "Kahya" });
         Chest = new ChestWindow { Name = "Sandik" };
         AddChild(Chest);
@@ -126,6 +128,7 @@ public partial class HudScreen : UiScreen
         AddChild(Popup);
         UiKit.CenterAt(Popup, 0.5f, 0.5f);
         Inventory.Popup = Popup;
+        Bank.Popup = Popup;
         Inventory.OnSellToMarket = slot =>
         {
             Inventory.Close();
@@ -161,9 +164,13 @@ public partial class HudScreen : UiScreen
         foreach (var w in _windows) _touch.Blockers.Add(w);
         _touch.Blockers.Add(Chest);
 
+        // Eşya sürükle bırak katmanı (her şeyin üstünde çizilir, dokunuşları engellemez).
+        AddChild(UiKit.Fill(new SlotDrag { Name = "Surukle" }));
+
         Client.OnPlayerState += _ => RefreshPanels();
         Client.OnInventory += _ => RefreshPanels();
         Client.OnChest += c => Chest.Show(c);
+        Client.OnBank += _ => Bank.Refresh();
         Client.OnRewardState += OnRewards;
         Client.OnBoxOpened += OnBoxOpened;
         Client.OnEventInvite += inv => EventInvite.Show(inv);
@@ -279,7 +286,7 @@ public partial class HudScreen : UiScreen
         box.AddChild(v);
         UiKit.Title(v, "Öldün");
         _deathText = UiKit.Label(v, "", UiTheme.FontSmall, UiTheme.TextDim, HorizontalAlignment.Center);
-        UiKit.Button(v, "Şehirde Diril", () => Client.Revive(), UiTheme.AccentDark, UiTheme.FontNormal, 100);
+        UiKit.Button(v, "Dönüş Noktasında Diril", () => Client.Revive(), UiTheme.AccentDark, UiTheme.FontNormal, 100);
         _death = dim;
         _death.Visible = false;
     }
@@ -299,6 +306,7 @@ public partial class HudScreen : UiScreen
     void CloseWindows(GameWindow except = null)
     {
         foreach (var w in _windows) if (w != except) w.Close();
+        SlotDrag.Instance?.Cancel();
         Popup.Visible = false;
         if (except == null) Chest.Close();
     }
@@ -315,6 +323,13 @@ public partial class HudScreen : UiScreen
         CloseWindows();
         Smith.Select(slot);
         Smith.Open();
+    }
+
+    /// Ortak banka (Bankacı'ya dokununca).
+    public void OpenBank()
+    {
+        CloseWindows();
+        Bank.Open();
     }
 
     /// Kâhya: giriş ödülü ve günlük görevler.
@@ -419,7 +434,7 @@ public partial class HudScreen : UiScreen
 
     // ---------------- Ekran ----------------
 
-    /// Şehir meydanına ışınlan (sunucu dövüşte ve 30 sn içinde ikinci kez izin vermez, nedenini sohbete yazar).
+    /// Bulunduğun haritanın dönüş noktasına ışınlan: bölgedeysen o bölgenin girişi, şehrin haritasındaysan şehir meydanı (sunucu dövüşte ve 30 sn içinde ikinci kez izin vermez, nedenini sohbete yazar).
     public void PressReturnToCity() => ReturnToCity();
 
     void ReturnToCity()
@@ -484,7 +499,7 @@ public partial class HudScreen : UiScreen
             float xp = me.ExpNext > 0 ? (float)me.Exp / me.ExpNext : 1;
             _xp.Set(xp, $"Sv {me.Level}   EXP %{xp * 100:0.00}");
             _death.Visible = me.Dead;
-            if (me.Dead) _deathText.Text = "Şehirde dirildiğinde kaybettiğin XP geri gelmez. Dikkatli ol!";
+            if (me.Dead) _deathText.Text = "Bulunduğun bölgenin girişinde dirilirsin (şehirdeysen şehirde). Kaybettiğin XP geri gelmez.";
             if (me.Level != _lastLevel) SetupSkills(me.Level);
         }
 
@@ -564,6 +579,7 @@ public partial class HudScreen : UiScreen
         // Dükkân/pazar penceresi açıkken uzaklaşınca kapansın.
         if (Shop.Visible) Shop.Refresh();
         if (Smith.Visible && !(PlayerCombat.Instance?.NearNpc("demirci") ?? true)) Smith.Close();
+        if (Bank.Visible && !(PlayerCombat.Instance?.NearNpc("bankaci") ?? true)) Bank.Close();
         if (Treasury.Visible && !(PlayerCombat.Instance?.NearNpc("hazinedar") ?? true)) Treasury.Close();
         if (Kahya.Visible && !(PlayerCombat.Instance?.NearNpc("kahya") ?? true)) Kahya.Close();
     }

@@ -42,6 +42,7 @@ public partial class NpcView : Node3D
         "hazinedar" => "Kutu Açma",
         "tellal" => "Pazar Duyuruları",
         "demirci" => "Eşya Yükseltme",
+        "bankaci" => "Ortak Banka",
         "kahya" => "Ödüller · Görevler",
         _ => "",
     };
@@ -233,6 +234,7 @@ public partial class NpcView : Node3D
             "hazinedar" => new Color(0.2f, 0.45f, 0.65f),
             "tellal" => new Color(0.7f, 0.2f, 0.15f),
             "demirci" => new Color(0.35f, 0.3f, 0.28f),
+            "bankaci" => new Color(0.15f, 0.38f, 0.3f),
             "kahya" => new Color(0.2f, 0.5f, 0.3f),
             _ => new Color(0.5f, 0.45f, 0.3f),
         };
@@ -285,6 +287,14 @@ public partial class NpcView : Node3D
                     new Vector3(0.45f, 0.85f, 0.2f));
                 Mat.Part(root, new BoxMesh { Size = new Vector3(0.22f, 0.12f, 0.12f) }, Mat.Solid(new Color(0.6f, 0.6f, 0.65f), 0.3f),
                     new Vector3(0.45f, 1.12f, 0.2f));
+                break;
+            case "bankaci": // fes + yanında demir kasa
+                Mat.Part(root, new CylinderMesh { TopRadius = 0.13f, BottomRadius = 0.16f, Height = 0.2f }, Mat.Solid(new Color(0.65f, 0.12f, 0.12f)),
+                    new Vector3(0, 2.0f, 0));
+                Mat.Part(root, new BoxMesh { Size = new Vector3(0.6f, 0.5f, 0.45f) }, Mat.Solid(new Color(0.3f, 0.3f, 0.34f), 0.4f),
+                    new Vector3(0.75f, 0.25f, 0.1f));
+                Mat.Part(root, new BoxMesh { Size = new Vector3(0.62f, 0.06f, 0.47f) }, gold, new Vector3(0.75f, 0.4f, 0.1f));
+                Mat.Part(root, new SphereMesh { Radius = 0.06f, Height = 0.12f }, gold, new Vector3(0.75f, 0.27f, 0.34f));
                 break;
         }
         // Yüzün baktığı yön (+Z): gözler

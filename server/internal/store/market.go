@@ -49,6 +49,7 @@ type MarketOp struct {
 	Deliveries       []Delivery
 	DeleteDeliveries []int64
 	Chars            []*Character // etkilenen çevrimiçi karakterlerin güncel hâli
+	Banks            []BankSave   // değişen ortak bankalar (bankaya koy/al karakterle aynı işlemde yazılır)
 	StallTitles      []StallTitle
 }
 
@@ -133,6 +134,11 @@ func (s *Store) ApplyMarketOp(ctx context.Context, op *MarketOp) error {
 		}
 		for _, c := range op.Chars {
 			if _, err := tx.Exec(ctx, saveCharSQL, saveCharArgs(c)...); err != nil {
+				return err
+			}
+		}
+		for _, b := range op.Banks {
+			if err := saveBank(ctx, tx, b); err != nil {
 				return err
 			}
 		}

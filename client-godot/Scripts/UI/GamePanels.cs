@@ -133,11 +133,73 @@ public partial class ItemSlot : Button
     /// 0'dan büyükse bu kare Gold'u gösterir (sandıkta ilk kare).
     public long Gold;
 
+    // ---- Sürükle bırak (bkz. SlotDrag) ----
+    /// Kare hangi ızgaraya ait ("canta", "banka", "takili"); boş değilse sürüklenen eşya buraya bırakılabilir.
+    public string Group;
+    /// Izgaradaki yuva numarası.
+    public int Index;
+    /// Basılı tutunca eşya sürüklenebilir mi.
+    public bool Draggable;
+    /// Sürükleme bitince (kaynak, bırakılan kare ya da null) çağrılır.
+    public Action<ItemSlot, ItemSlot> OnDrop;
+    /// Kısa dokunuş (basılı tutup sürüklemeye geçince gelmez). Pressed yerine bunu kullan.
+    public event Action Tapped;
+
+    public static readonly List<ItemSlot> DropTargets = new List<ItemSlot>();
+    const double HoldSeconds = 0.3;
+    bool _holding, _suppressTap;
+    double _holdT;
+    Vector2 _downAt;
+
     public ItemSlot(float size)
     {
         CustomMinimumSize = new Vector2(size, size);
         FocusMode = FocusModeEnum.None;
         ClipText = true;
+        Pressed += () =>
+        {
+            if (_suppressTap) { _suppressTap = false; return; }
+            Tapped?.Invoke();
+        };
+    }
+
+    public override void _EnterTree() { if (Group != null) DropTargets.Add(this); }
+    public override void _ExitTree() => DropTargets.Remove(this);
+
+    public override void _GuiInput(InputEvent e)
+    {
+        if (e is InputEventMouseButton mb && mb.ButtonIndex == MouseButton.Left)
+        {
+            if (mb.Pressed)
+            {
+                _suppressTap = false;
+                _holding = Draggable && !string.IsNullOrEmpty(ItemId) && SlotDrag.Instance != null;
+                _holdT = 0;
+                _downAt = mb.GlobalPosition;
+            }
+            else _holding = false;
+        }
+        else if (e is InputEventMouseMotion mm && _holding && mm.GlobalPosition.DistanceTo(_downAt) > 24)
+            _holding = false; // kaydırıyor, sürüklemiyor
+    }
+
+    public override void _Process(double delta)
+    {
+        if (!_holding) return;
+        _holdT += delta;
+        if (_holdT < HoldSeconds) return;
+        _holding = false;
+        _suppressTap = true;
+        SlotDrag.Instance?.Begin(this, _downAt);
+    }
+
+    /// Kare ekranda gerçekten görünüyor mu ve nokta üstünde mi (kaydırma alanının dışında kalan kısım sayılmaz).
+    public bool Hit(Vector2 globalPoint)
+    {
+        if (!IsVisibleInTree() || !GetGlobalRect().HasPoint(globalPoint)) return false;
+        for (var n = GetParent(); n != null; n = n.GetParent())
+            if (n is ScrollContainer sc && !sc.GetGlobalRect().HasPoint(globalPoint)) return false;
+        return true;
     }
 
     public ItemSlot() : this(120) { }
@@ -373,9 +435,9 @@ public partial class InventoryWindow : GameWindow
         left.AddChild(eg);
         foreach (var s in EquipOrder)
         {
-            var slot = new ItemSlot(130) { EmptyText = GameDB.SlotName(s) };
+            var slot = new ItemSlot(130) { EmptyText = GameDB.SlotName(s), Group = "takili", Index = (int)s };
             var es = s;
-            slot.Pressed += () => EquipPressed(es);
+            slot.Tapped += () => EquipPressed(es);
             eg.AddChild(slot);
             _equip[(int)s] = slot;
         }
@@ -390,7 +452,7 @@ public partial class InventoryWindow : GameWindow
         // Sağ: çanta yuvaları.
         var right = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         h.AddChild(right);
-        UiKit.Label(right, "Çanta (dokun: kullan / tak / sat)", UiTheme.FontSmall, UiTheme.TextDim);
+        UiKit.Label(right, "Çanta (dokun: kullan / tak / sat · basılı tut ve sürükle: yerini değiştir)", UiTheme.FontSmall, UiTheme.TextDim);
         var sc = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         right.AddChild(sc);
         _grid = new GridContainer { Columns = 6 };
@@ -403,9 +465,9 @@ public partial class InventoryWindow : GameWindow
     {
         while (_slots.Count < n)
         {
-            var slot = new ItemSlot(118);
             int idx = _slots.Count;
-            slot.Pressed += () => SlotPressed(idx);
+            var slot = new ItemSlot(118) { Group = "canta", Index = idx, Draggable = true, OnDrop = Dropped };
+            slot.Tapped += () => SlotPressed(idx);
             _grid.AddChild(slot);
             _slots.Add(slot);
         }
@@ -450,6 +512,18 @@ public partial class InventoryWindow : GameWindow
         bool nearSmith = PlayerCombat.Instance?.NearNpc("demirci") ?? false;
         if (nearSmith && GameDB.Upgradable(it)) acts.Add(("Yükselt", () => GameUI.Instance?.Hud.OpenSmith(idx)));
         Popup.Show(s.ItemId, s.Count, acts, s.Plus);
+    }
+
+    /// Çantadaki eşya sürüklenip bırakıldı: başka yuvaya (yer değiştir) ya da takılı eşya yuvasına (tak).
+    void Dropped(ItemSlot src, ItemSlot to)
+    {
+        if (to == null || to == src) return;
+        if (to.Group == "canta") Client.MoveItem(src.Index, to.Index);
+        else if (to.Group == "takili")
+        {
+            var it = GameDB.Item(src.ItemId);
+            if (it != null && it.EquipSlot != EquipSlot.EquipNone) Client.UseItem(src.Index);
+        }
     }
 
     void EquipPressed(EquipSlot slot)

@@ -78,6 +78,7 @@ type Sehir struct {
 	Tellal        NPC     `yaml:"tellal"`
 	Demirci       NPC     `yaml:"demirci"`
 	Kahya         NPC     `yaml:"kahya"`
+	Bankaci       NPC     `yaml:"bankaci"` // hesabın ortak bankası
 	IslemMesafesi float32 `yaml:"islem_mesafesi"`
 	Sur           Sur     `yaml:"sur"`
 }
@@ -92,6 +93,8 @@ type Envanter struct {
 	NPCSatisOrani float64 `yaml:"npc_satis_orani"`
 	IksirBekleme  float64 `yaml:"iksir_bekleme"`
 	BaslangicGold int64   `yaml:"baslangic_gold"`
+	// BankaYuva: hesabın bütün karakterlerinin ortak kullandığı bankanın yuva sayısı.
+	BankaYuva int `yaml:"banka_yuva_sayisi"`
 }
 
 type XPKurali struct {
@@ -1255,6 +1258,12 @@ func Load(dir string) (*Data, error) {
 	if g.Envanter.YuvaSayisi < 5 || g.Envanter.YuvaSayisi > 200 {
 		bad("genel.yaml: envanter.yuva_sayisi 5 ile 200 arasında olmalı")
 	}
+	if g.Envanter.BankaYuva == 0 {
+		g.Envanter.BankaYuva = 60
+	}
+	if g.Envanter.BankaYuva < 5 || g.Envanter.BankaYuva > 300 {
+		bad("genel.yaml: envanter.banka_yuva_sayisi 5 ile 300 arasında olmalı")
+	}
 	if g.Yenilenme.Aralik <= 0 {
 		bad("genel.yaml: yenilenme.aralik 0'dan büyük olmalı")
 	}
@@ -1269,6 +1278,9 @@ func Load(dir string) (*Data, error) {
 	}
 	if g.Sehir.Demirci.Ad == "" {
 		bad("genel.yaml: sehir.demirci yazılmamış (örnek: { ad: \"Demirci\", x: 492, z: 500 })")
+	}
+	if g.Sehir.Bankaci.Ad == "" {
+		bad("genel.yaml: sehir.bankaci yazılmamış (örnek: { ad: \"Bankacı\", x: 516, z: 500 })")
 	}
 	if g.Sehir.Ad == "" {
 		bad("genel.yaml: sehir.ad (şehrin adı) yazılmamış (örnek: ad: \"Aurelia\")")

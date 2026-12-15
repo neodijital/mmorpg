@@ -355,6 +355,7 @@ public partial class PlayerCombat : Node
         else if (e.TypeId == "hazinedar") GameUI.Instance?.Hud.OpenTreasury();
         else if (e.TypeId == "tellal") GameUI.Instance?.Hud.OpenMarket();
         else if (e.TypeId == "demirci") GameUI.Instance?.Hud.OpenSmith();
+        else if (e.TypeId == "bankaci") GameUI.Instance?.Hud.OpenBank();
         else if (e.TypeId == "kahya") GameUI.Instance?.Hud.OpenKahya();
     }
 
