@@ -61,6 +61,7 @@ namespace Mmo.Net
         /// Saatli etkinlik daveti ve katıldığın etkinliğin durumu.
         public event Action<EventInvite> OnEventInvite;
         public event Action<EventStatus> OnEventStatus;
+        public event Action<EventNotice> OnEventNotice;
 
         NetConnection _login;
         NetConnection _game;
@@ -278,6 +279,7 @@ namespace Mmo.Net
                 case Envelope.PayloadOneofCase.BoxOpened: OnBoxOpened?.Invoke(env.BoxOpened); break;
                 case Envelope.PayloadOneofCase.EventInvite: OnEventInvite?.Invoke(env.EventInvite); break;
                 case Envelope.PayloadOneofCase.EventStatus: OnEventStatus?.Invoke(env.EventStatus); break;
+                case Envelope.PayloadOneofCase.EventNotice: OnEventNotice?.Invoke(env.EventNotice); break;
                 case Envelope.PayloadOneofCase.Kick:
                     // Atıldıysak yeniden bağlanmaya çalışma.
                     _resumeToken = null;

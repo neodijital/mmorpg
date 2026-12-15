@@ -1,16 +1,24 @@
 package game
 
-// Saatli etkinlikler (veri: etkinlikler.yaml). Saati gelince uygun oyunculara Kabul / Reddet daveti gider.
-// Kabul eden etkinliğin kendi haritasına ışınlanır; etkinlik bitince geldiği yere geri döner.
-// Etkinliğin kendi kuralları (dalgalar, ödüller) eventRules içinde tanımlanır.
+// Saatli etkinlikler (veri: etkinlikler.yaml; kurgu: Yavuz).
+// Sabit saatten uyari_dk önce herkesin ekranında uyarı çıkar. Saat gelince uygun oyunculara Kabul / Reddet
+// daveti gider; kabul eden etkinliğin kendi haritasına ışınlanır. Süre bitince sona kalanlar ödül alır
+// ve geldikleri yere geri döner.
+//   dalga:  canavar dalgaları sırayla gelir; sıralama canavarlara verilen toplam hasara göre.
+//   hazine: haritaya sandıklar saçılır; üstüne yürüyen toplar; sıralama toplanan sandık sayısına göre.
 
 import (
 	"fmt"
+	"math"
 	"os"
+	"sort"
+	"strconv"
+	"strings"
 	"time"
 
 	"mmo/internal/gamedata"
 	"mmo/internal/pb"
+	"mmo/internal/store"
 )
 
 const (
@@ -19,59 +27,81 @@ const (
 	evRunning
 )
 
+const (
+	treasureTypeID  = "hazine"
+	treasureTrigger = 2.5 // sandığa bu kadar yaklaşan toplar (metre)
+)
+
 type eventEntry struct {
 	p            *Player
 	backX, backZ float32 // etkinlik bitince döneceği yer
+	order        int     // katılma sırası (eşitlikte önce gelen önde)
 }
 
 type eventRun struct {
 	cfg         *gamedata.Event
 	phase       int
 	next        time.Time // sıradaki başlangıç
+	warned      bool      // bu başlangıç için uyarı yapıldı
 	inviteUntil time.Time
 	endAt       time.Time
 	joined      map[int64]*eventEntry // karakter id → katılımcı
+	score       map[int64]int64       // karakter id → hasar (dalga) ya da sandık (hazine)
 	dirty       bool                  // katılımcılara durum gönderilecek
-	info        string
-	testSoon    bool // deneme: ilk oyuncu girince 20 sn sonra başla
+	testSoon    bool                  // deneme: ilk oyuncu girince 20 sn sonra başla
+
+	// dalga
+	wave     int // gelen son dalga (1..N), 0: henüz gelmedi
+	waveAt   time.Time
+	monsters []*Monster
+
+	// hazine
+	chests []*Entity
 }
 
 // setupEvents, etkinliklerin ilk saatlerini hesaplar. Ortam değişkeni DIYARLAR_ETKINLIK_TEST=kod verilirse
-// o etkinlik ilk oyuncu girdikten 20 saniye sonra, seviye sınırı olmadan başlar (deneme için).
+// o etkinlik ilk oyuncu girdikten 20 saniye (DIYARLAR_ETKINLIK_TEST_SN) sonra, seviye sınırı olmadan ve 15 sn kabul süresiyle başlar (deneme için).
 func (w *World) setupEvents(now time.Time) {
 	test := os.Getenv("DIYARLAR_ETKINLIK_TEST")
 	for _, cfg := range w.data.Events {
-		ev := &eventRun{cfg: cfg, joined: map[int64]*eventEntry{}}
+		ev := &eventRun{cfg: cfg, joined: map[int64]*eventEntry{}, score: map[int64]int64{}}
 		if cfg.Enabled() {
 			ev.next = nextEventTime(cfg, now)
 		}
 		if test == cfg.Kod {
 			ev.testSoon, ev.next = true, time.Time{}
 			cfg.MinSeviye = 1
+			w.data.EventAccept = 15
 			w.log.Warn("DENEME: etkinlik ilk oyuncu girdikten 20 sn sonra başlayacak, seviye sınırı yok", "etkinlik", cfg.Ad)
 		}
 		w.timedEvents = append(w.timedEvents, ev)
 		if ev.next.IsZero() {
-			w.log.Info("etkinlik kapalı", "etkinlik", cfg.Ad)
+			w.log.Info("etkinlik zamanlanmadı", "etkinlik", cfg.Ad)
 		} else {
 			w.log.Info("etkinlik zamanlandı", "etkinlik", cfg.Ad, "ilk", ev.next.In(istanbul).Format("02.01 15:04"))
 		}
 	}
 }
 
-// nextEventTime, now'dan sonraki ilk başlangıç saati (Türkiye saati).
+// nextEventTime, now'dan sonraki ilk başlangıç (Türkiye saati, yalnızca etkinliğin günlerinde).
 func nextEventTime(cfg *gamedata.Event, now time.Time) time.Time {
 	l := now.In(istanbul)
-	var best time.Time
-	for dayOff := 0; dayOff < 2 && best.IsZero(); dayOff++ {
+	for dayOff := 0; dayOff < 9; dayOff++ {
+		var best time.Time
 		for _, t := range cfg.Times {
 			c := time.Date(l.Year(), l.Month(), l.Day()+dayOff, t[0], t[1], 0, 0, istanbul)
+			if len(cfg.Days) > 0 && !cfg.Days[c.Weekday()] {
+				continue
+			}
 			if c.After(now) && (best.IsZero() || c.Before(best)) {
 				best = c
 			}
 		}
+		if !best.IsZero() {
+			return best
+		}
 	}
-	return best
+	return time.Time{}
 }
 
 func (w *World) eventByCode(kod string) *eventRun {
@@ -89,14 +119,26 @@ func (w *World) updateEvents(now time.Time) {
 		switch ev.phase {
 		case evIdle:
 			if ev.testSoon && len(w.players) > 0 {
-				ev.testSoon, ev.next = false, now.Add(20*time.Second)
+				delay := 20
+				if v, err := strconv.Atoi(os.Getenv("DIYARLAR_ETKINLIK_TEST_SN")); err == nil && v > 0 {
+					delay = v
+				}
+				ev.testSoon, ev.next = false, now.Add(time.Duration(delay)*time.Second)
 			}
-			if !ev.next.IsZero() && !now.Before(ev.next) {
+			if ev.next.IsZero() {
+				continue
+			}
+			if !ev.warned && w.data.EventWarn > 0 && !now.Before(ev.next.Add(-time.Duration(w.data.EventWarn)*time.Minute)) {
+				ev.warned = true
+				w.warnEvent(ev, now)
+			}
+			if !now.Before(ev.next) {
 				w.startInvite(ev, now)
 			}
 			continue
 		case evInvite:
 			if !now.Before(ev.inviteUntil) {
+				w.pruneEvent(ev)
 				if len(ev.joined) == 0 {
 					w.announce(ev.cfg.Ad + " katılan olmadığı için yapılmadı.")
 					w.finishEvent(ev, now)
@@ -105,6 +147,11 @@ func (w *World) updateEvents(now time.Time) {
 				ev.phase = evRunning
 				ev.dirty = true
 				w.announce(fmt.Sprintf("%s başladı! %d kahraman %s'nda.", ev.cfg.Ad, len(ev.joined), ev.cfg.Map.Ad))
+				w.startRules(ev, now)
+			}
+		case evRunning:
+			if w.runRules(ev, now) {
+				continue // erken bitti
 			}
 		}
 		w.pruneEvent(ev)
@@ -122,11 +169,26 @@ func (w *World) updateEvents(now time.Time) {
 	}
 }
 
+// warnEvent, başlamadan önce herkesin ekranına uyarı yazar.
+func (w *World) warnEvent(ev *eventRun, now time.Time) {
+	mins := int(math.Ceil(ev.next.Sub(now).Minutes()))
+	text := fmt.Sprintf("%s %d dakika sonra (%s) başlıyor! Yer: %s · En az %d. seviye", ev.cfg.Ad, mins,
+		ev.next.In(istanbul).Format("15:04"), ev.cfg.Map.Ad, ev.cfg.MinSeviye)
+	env := &pb.Envelope{Payload: &pb.Envelope_EventNotice{EventNotice: &pb.EventNotice{Text: text, Seconds: 12}}}
+	for _, p := range w.players {
+		if p.conn != nil && p.ready {
+			p.conn.Send(env)
+		}
+	}
+	w.announce(text)
+}
+
 func (w *World) startInvite(ev *eventRun, now time.Time) {
 	ev.phase = evInvite
 	ev.inviteUntil = now.Add(time.Duration(w.data.EventAccept) * time.Second)
-	ev.endAt = now.Add(time.Duration(ev.cfg.SureDk) * time.Minute)
-	ev.info = ""
+	ev.endAt = now.Add(time.Duration(w.data.EventAccept)*time.Second + time.Duration(ev.cfg.SureDk)*time.Minute)
+	clear(ev.score)
+	ev.wave = 0
 	inv := &pb.EventInvite{
 		EventId: ev.cfg.Kod, Name: ev.cfg.Ad, Description: ev.cfg.Aciklama, MapName: ev.cfg.Map.Ad,
 		AcceptUntilMs: ev.inviteUntil.UnixMilli(), DurationMin: int32(ev.cfg.SureDk),
@@ -164,7 +226,7 @@ func (w *World) handleEventReply(p *Player, req *pb.EventReply) {
 		w.sendSystem(p, "Ölüyken etkinliğe katılamazsın.")
 		return
 	}
-	ev.joined[p.char.ID] = &eventEntry{p: p, backX: p.X, backZ: p.Z}
+	ev.joined[p.char.ID] = &eventEntry{p: p, backX: p.X, backZ: p.Z, order: len(ev.joined)}
 	p.event = ev
 	p.target = 0
 	p.openChest = 0
@@ -172,7 +234,8 @@ func (w *World) handleEventReply(p *Player, req *pb.EventReply) {
 	w.teleport(p, x+float32(w.rng.Float64()*12-6), z+float32(w.rng.Float64()*12-6))
 	p.stateDirty = true
 	ev.dirty = true
-	w.sendSystem(p, fmt.Sprintf("%s'na geldin. Etkinlik bitince geldiğin yere döneceksin.", ev.cfg.Map.Ad))
+	w.sendSystem(p, fmt.Sprintf("%s'na geldin. Etkinlik %s'de başlıyor; bitince geldiğin yere döneceksin.",
+		ev.cfg.Map.Ad, ev.inviteUntil.In(istanbul).Format("15:04:05")))
 }
 
 // pruneEvent, oyundan çıkan, ölüp şehre dönen ya da "Şehre dön" diyen katılımcıları etkinlikten çıkarır.
@@ -184,17 +247,38 @@ func (w *World) pruneEvent(ev *eventRun) {
 			continue
 		}
 		delete(ev.joined, id)
+		delete(ev.score, id)
 		p.event = nil
 		ev.dirty = true
 		if inWorld {
 			w.sendEventStatus(p, ev, false)
-			w.sendSystem(p, ev.cfg.Ad+" etkinliğinden ayrıldın.")
+			w.sendSystem(p, ev.cfg.Ad+" etkinliğinden ayrıldın; ödül alamazsın.")
 		}
 	}
 }
 
-// finishEvent, herkesi geldiği yere geri gönderir ve bir sonraki saati kurar.
+// ranking, katılımcıları puana göre sıralar.
+func (ev *eventRun) ranking() []*eventEntry {
+	list := make([]*eventEntry, 0, len(ev.joined))
+	for _, e := range ev.joined {
+		list = append(list, e)
+	}
+	sort.Slice(list, func(i, j int) bool {
+		si, sj := ev.score[list[i].p.char.ID], ev.score[list[j].p.char.ID]
+		if si != sj {
+			return si > sj
+		}
+		return list[i].order < list[j].order
+	})
+	return list
+}
+
+// finishEvent, ödülleri verir, herkesi geldiği yere geri gönderir ve bir sonraki saati kurar.
 func (w *World) finishEvent(ev *eventRun, now time.Time) {
+	w.clearRules(ev)
+	if ev.phase == evRunning {
+		w.rewardEvent(ev)
+	}
 	for id, e := range ev.joined {
 		p := e.p
 		delete(ev.joined, id)
@@ -207,26 +291,217 @@ func (w *World) finishEvent(ev *eventRun, now time.Time) {
 			p.target = 0
 			p.openChest = 0
 			x, z := w.unstuck(e.backX, e.backZ)
-			if w.data.MapAt(x, z) == nil || w.data.IsEventMap(w.data.MapAt(x, z)) {
+			if h := w.data.MapAt(x, z); h == nil || w.data.IsEventMap(h) {
 				x, z = w.data.Genel.Sehir.X, w.data.Genel.Sehir.Z
 			}
 			w.teleport(p, x, z)
 			p.stateDirty = true
 		}
 	}
+	clear(ev.score)
 	ev.phase = evIdle
+	ev.warned = false
 	ev.next = time.Time{}
 	if ev.cfg.Enabled() {
 		ev.next = nextEventTime(ev.cfg, now.Add(time.Minute))
 	}
 }
 
+// rewardEvent: sona kalan herkese "herkes" kutusu, puanı olan ilk sıralara "sira" kutuları.
+func (w *World) rewardEvent(ev *eventRun) {
+	var podium []string
+	for i, e := range ev.ranking() {
+		var items []gamedata.ItemCount
+		if ev.cfg.Odul.Herkes != "" {
+			items = append(items, gamedata.ItemCount{Item: ev.cfg.Odul.Herkes, Count: 1})
+		}
+		sc := ev.score[e.p.char.ID]
+		if i < len(ev.cfg.Odul.Sira) && sc > 0 {
+			items = append(items, gamedata.ItemCount{Item: ev.cfg.Odul.Sira[i], Count: 1})
+			podium = append(podium, fmt.Sprintf("%d. %s (%s)", i+1, e.p.Name, ev.scoreText(sc)))
+		}
+		if len(items) > 0 {
+			w.giveOrDeliver(e.p, items, ev.cfg.Ad+" ödülü")
+		}
+	}
+	if len(podium) > 0 {
+		w.announce(ev.cfg.Ad + " birincileri: " + strings.Join(podium, ", "))
+	}
+}
+
+func (ev *eventRun) scoreText(sc int64) string {
+	if ev.cfg.Tur == "hazine" {
+		return fmt.Sprintf("%d sandık", sc)
+	}
+	return fmt.Sprintf("%d hasar", sc)
+}
+
+// giveOrDeliver, eşyaları çantaya koyar; sığmazsa bir sonraki girişte verilmek üzere teslimat kutusuna yazar.
+func (w *World) giveOrDeliver(p *Player, items []gamedata.ItemCount, reason string) {
+	if p.inv.Space(w.data, items) {
+		for _, ic := range items {
+			p.inv.Add(w.data, ic.Item, ic.Count)
+		}
+		p.invDirty = true
+		w.sendSystem(p, reason+": "+describeReward(w.data, 0, items))
+		return
+	}
+	op := &store.MarketOp{}
+	for _, ic := range items {
+		op.Deliveries = append(op.Deliveries, store.Delivery{CharacterID: p.char.ID, ItemID: ic.Item, Count: ic.Count, Reason: reason})
+	}
+	w.saver.Market(op)
+	w.sendSystem(p, reason+" çantana sığmadı; bir sonraki girişinde verilecek.")
+}
+
 func (w *World) sendEventStatus(p *Player, ev *eventRun, active bool) {
 	if p.conn == nil {
 		return
 	}
-	p.conn.Send(&pb.Envelope{Payload: &pb.Envelope_EventStatus{EventStatus: &pb.EventStatus{
-		EventId: ev.cfg.Kod, Name: ev.cfg.Ad, Active: active, EndsMs: ev.endAt.UnixMilli(),
-		Players: int32(len(ev.joined)), Info: ev.info,
-	}}})
+	st := &pb.EventStatus{EventId: ev.cfg.Kod, Name: ev.cfg.Ad, Active: active, EndsMs: ev.endAt.UnixMilli(),
+		Players: int32(len(ev.joined))}
+	if active {
+		st.Info = w.eventInfo(p, ev)
+	}
+	p.conn.Send(&pb.Envelope{Payload: &pb.Envelope_EventStatus{EventStatus: st}})
+}
+
+// eventInfo, şeritte görünen kısa bilgi: dalga / sandık sayısı ve oyuncunun sırası.
+func (w *World) eventInfo(p *Player, ev *eventRun) string {
+	if ev.phase == evInvite {
+		return "Başlamasına " + fmt.Sprint(int(time.Until(ev.inviteUntil).Seconds())+1) + " sn"
+	}
+	rank := 0
+	for i, e := range ev.ranking() {
+		if e.p == p {
+			rank = i + 1
+		}
+	}
+	sc := ev.score[p.char.ID]
+	if ev.cfg.Tur == "hazine" {
+		return fmt.Sprintf("Sandığın %d · Sıran %d", sc, rank)
+	}
+	return fmt.Sprintf("Dalga %d/%d · Hasarın %d · Sıran %d", ev.wave, len(ev.cfg.Waves), sc, rank)
+}
+
+// ---------------- Kurallar ----------------
+
+func (w *World) startRules(ev *eventRun, now time.Time) {
+	switch ev.cfg.Tur {
+	case "dalga":
+		w.nextWave(ev, now)
+	case "hazine":
+		for range ev.cfg.Hazine.Adet {
+			w.spawnTreasure(ev)
+		}
+	}
+}
+
+// runRules saniyede bir; etkinlik erken bittiyse true.
+func (w *World) runRules(ev *eventRun, now time.Time) bool {
+	if ev.cfg.Tur != "dalga" {
+		return false
+	}
+	alive := 0
+	for _, m := range ev.monsters {
+		if !m.Dead {
+			alive++
+		}
+	}
+	timeUp := now.Sub(ev.waveAt) >= time.Duration(ev.cfg.DalgaSuresiSn)*time.Second
+	switch {
+	case ev.wave < len(ev.cfg.Waves) && (alive == 0 || timeUp):
+		w.nextWave(ev, now)
+	case ev.wave >= len(ev.cfg.Waves) && alive == 0:
+		w.pruneEvent(ev)
+		w.announce(fmt.Sprintf("%s: bütün dalgalar temizlendi! Tebrikler kahramanlar.", ev.cfg.Ad))
+		w.finishEvent(ev, now)
+		return true
+	}
+	return false
+}
+
+func (w *World) nextWave(ev *eventRun, now time.Time) {
+	ev.wave++
+	ev.waveAt = now
+	ev.dirty = true
+	cx, cz := ev.cfg.Map.Entry()
+	for _, mc := range ev.cfg.Waves[ev.wave-1] {
+		def := w.data.Monsters[mc.Monster]
+		for range mc.Count {
+			area := &gamedata.Area{Canavar: def.Kod, X: cx, Z: cz, Yaricap: ev.cfg.DogmaYaricap, Adet: 1}
+			w.nextID++
+			m := &Monster{Entity: Entity{ID: w.nextID, Kind: KindMonster, Name: def.Ad, TypeID: def.Kod, cell: -1},
+				def: def, area: area, dmg: map[uint32]int64{}, event: ev}
+			w.monsters[m.ID] = m
+			w.respawnMonster(m, now)
+			ev.monsters = append(ev.monsters, m)
+		}
+	}
+	for _, e := range ev.joined {
+		w.sendSystem(e.p, fmt.Sprintf("%d. dalga geliyor!", ev.wave))
+	}
+}
+
+// eventKill: etkinlik canavarı öldü; ona vuranların hasarı puana eklenir.
+func (w *World) eventKill(m *Monster) {
+	ev := m.event
+	for id, dmg := range m.dmg {
+		if p := w.players[id]; p != nil && p.event == ev {
+			ev.score[p.char.ID] += dmg
+		}
+	}
+	ev.dirty = true
+}
+
+func (w *World) spawnTreasure(ev *eventRun) {
+	cx, cz := ev.cfg.Map.Entry()
+	x, z := w.randomPointAround(cx, cz, ev.cfg.Hazine.Yaricap, nil, nil)
+	w.nextID++
+	e := &Entity{ID: w.nextID, Kind: KindNPC, Name: "Hazine Sandığı", TypeID: treasureTypeID,
+		X: x, Z: z, HP: 1, MaxHP: 1, Level: 1, cell: -1}
+	w.npcs[e.ID] = e
+	w.grid.Add(e)
+	ev.chests = append(ev.chests, e)
+}
+
+// checkTreasure, oyuncu bir hazine sandığının üstüne yürüdüyse toplar.
+func (w *World) checkTreasure(p *Player) {
+	ev := p.event
+	if ev == nil || ev.phase != evRunning || ev.cfg.Tur != "hazine" || p.Dead {
+		return
+	}
+	for i, c := range ev.chests {
+		if !within(p.X, p.Z, c.X, c.Z, treasureTrigger) {
+			continue
+		}
+		w.removeNPC(c)
+		ev.chests = append(ev.chests[:i], ev.chests[i+1:]...)
+		ev.score[p.char.ID]++
+		ev.dirty = true
+		w.sendSystem(p, fmt.Sprintf("Hazine sandığı topladın! (%d)", ev.score[p.char.ID]))
+		w.spawnTreasure(ev)
+		return
+	}
+}
+
+func (w *World) removeNPC(e *Entity) {
+	delete(w.npcs, e.ID)
+	w.grid.Remove(e)
+}
+
+// clearRules, etkinlik bitince canavarları ve sandıkları kaldırır.
+func (w *World) clearRules(ev *eventRun) {
+	for _, m := range ev.monsters {
+		if m.inGrid {
+			w.grid.Remove(&m.Entity)
+			m.inGrid = false
+		}
+		delete(w.monsters, m.ID)
+	}
+	ev.monsters = nil
+	for _, c := range ev.chests {
+		w.removeNPC(c)
+	}
+	ev.chests = nil
 }

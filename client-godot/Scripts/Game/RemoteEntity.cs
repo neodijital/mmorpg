@@ -84,6 +84,12 @@ public partial class RemoteEntity : Node3D
                 TopHeight = _gate.Height + 0.4f;
                 Tag.Set(info.Name, new Color(0.55f, 0.8f, 1f));
                 break;
+            case EntityKind.Npc when info.TypeId == "hazine": // etkinlik: üstüne yürüyünce toplanan hazine sandığı
+                _chest ??= Add(new ChestView { Name = "Hazine" });
+                _chest.Setup(true, true);
+                TopHeight = 1.0f;
+                Tag.Set(info.Name, new Color(1f, 0.85f, 0.3f));
+                break;
             case EntityKind.Npc:
                 _npc ??= Add(new NpcView { Name = "Npc" });
                 _npc.Setup(info.TypeId);
