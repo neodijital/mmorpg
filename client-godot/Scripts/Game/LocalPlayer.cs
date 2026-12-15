@@ -91,8 +91,14 @@ public partial class LocalPlayer : Node3D
 
     void HandleCorrection(PositionCorrection c)
     {
+        var far = new Vector2(Position.X - c.Position.X, Position.Z - c.Position.Z).Length() > 50f;
         Position = RemoteEntity.Ground(c.Position.X, c.Position.Z);
         Rotation = new Vector3(0, Mathf.DegToRad(c.Yaw), 0);
+        if (far) // geçitle başka haritaya ya da şehre ışınlandık
+        {
+            AutoTarget = null;
+            CameraRig.Instance?.SnapBehind(Rotation.Y);
+        }
     }
 
     public override void _Process(double delta)
@@ -121,9 +127,7 @@ public partial class LocalPlayer : Node3D
                 {
                     var dir = to / dist;
                     float step = Mathf.Min(_speed * dt, dist - AutoStop);
-                    var p = Position + dir * step;
-                    p.X = Mathf.Clamp(p.X, _min.X, _max.X);
-                    p.Z = Mathf.Clamp(p.Z, _min.Y, _max.Y);
+                    var p = Blocked(ClampToMap(Position + dir * step));
                     Position = RemoteEntity.Ground(p.X, p.Z);
                     float yaw = Mathf.Atan2(dir.X, dir.Z);
                     Rotation = new Vector3(0, Mathf.LerpAngle(Rotation.Y, yaw, 1f - Mathf.Exp(-20f * dt)), 0);
@@ -143,15 +147,20 @@ public partial class LocalPlayer : Node3D
                 right = new Vector3(b.X.X, 0, b.X.Z).Normalized();
             }
             Vector3 dir = fwd * input.Y + right * input.X;
-            var p = Position + dir * (_speed * dt); // joystick az itilirse yavaş yürür
-            p.X = Mathf.Clamp(p.X, _min.X, _max.X);
-            p.Z = Mathf.Clamp(p.Z, _min.Y, _max.Y);
+            var p = Blocked(ClampToMap(Position + dir * (_speed * dt))); // joystick az itilirse yavaş yürür
             Position = RemoteEntity.Ground(p.X, p.Z);
             if (dir.LengthSquared() > 0.0001f)
             {
                 float yaw = Mathf.Atan2(dir.X, dir.Z); // +Z ileri kuralı
                 Rotation = new Vector3(0, Mathf.LerpAngle(Rotation.Y, yaw, 1f - Mathf.Exp(-20f * dt)), 0);
             }
+        }
+
+        else
+        {
+            // Duruyor: arazi sonradan hesaplanınca da ayağı yere bassın.
+            float gy = WorldBuilder.GroundHeight(Position.X, Position.Z);
+            if (Mathf.Abs(Position.Y - gy) > 0.01f) Position = new Vector3(Position.X, gy, Position.Z);
         }
 
         _sendTimer += dt;
@@ -164,6 +173,33 @@ public partial class LocalPlayer : Node3D
             Client.SendMove(Position.X, Position.Z, yawDeg, moving);
         }
         _wasMoving = moving;
+    }
+
+    /// Dağın dik yamacına, uçuruma ya da sura yürünmez (sunucu da aynı hesapla denetler, Terrain.cs).
+    /// Önü kapalıysa yalnız bir eksende kayarak ilerlemeyi dener (duvar boyunca yürüme).
+    Vector3 Blocked(Vector3 p)
+    {
+        var o = Position;
+        if (!Terrain.Walkable(o.X, o.Z)) return p;                 // yürünemeyen yerde kaldıysa çıkabilsin
+        if (Terrain.PathWalkable(o.X, o.Z, p.X, p.Z)) return p;
+        if (Terrain.PathWalkable(o.X, o.Z, p.X, o.Z)) return new Vector3(p.X, p.Y, o.Z);
+        if (Terrain.PathWalkable(o.X, o.Z, o.X, p.Z)) return new Vector3(o.X, p.Y, p.Z);
+        return o;
+    }
+
+    /// Bulunduğumuz haritanın sınırları içinde tut (geçitle başka haritaya geçince sınırlar değişir).
+    Vector3 ClampToMap(Vector3 p)
+    {
+        Vector2 min = _min, max = _max;
+        var m = GameDB.MapAt(Position.X, Position.Z);
+        if (m != null)
+        {
+            min = new Vector2(m.Min.X, m.Min.Z);
+            max = new Vector2(m.Max.X, m.Max.Z);
+        }
+        p.X = Mathf.Clamp(p.X, min.X, max.X);
+        p.Z = Mathf.Clamp(p.Z, min.Y, max.Y);
+        return p;
     }
 
     /// Durduğu yerde bir noktaya dön (hedefe bakmak için).

@@ -54,13 +54,18 @@ sehir:
   # Dirilme noktası (pazarın hemen önü)
   x: 500
   z: 492
-  # Bu yarıçap içinde canavar doğmaz, canavarlar buraya girmez
-  guvenli_yaricap: 40
+  # Bu yarıçap içinde canavar doğmaz, canavarlar buraya girmez (kalenin köşelerini de kapsamalı: en az sur.yari × 1.42)
+  guvenli_yaricap: 95
+  # Şehri çeviren kale: merkezden surlara uzaklık (yari), dört yöndeki kapıların genişliği, sur kalınlığı ve
+  # yüksekliği (metre). Surlardan ve kulelerden geçilmez; kapılar yollara açılır. yari: 0 yazılırsa kale olmaz.
+  sur: { yari: 64, kapi: 12, kalinlik: 3, yukseklik: 9 }
   # Dükkân ve pazar NPC'leri. Pazar şehrin tam ortasında.
-  pazarci: { ad: "Pazarcı Nazlı", x: 500, z: 500 }
-  tuccar: { ad: "Tüccar Haydar", x: 508, z: 500 }
+  pazarci: { ad: "Pazarcı", x: 500, z: 500 }
+  tuccar: { ad: "Tüccar", x: 508, z: 500 }
+  # Eşya yükseltme (kurgu belgesi 10.4)
+  demirci: { ad: "Demirci", x: 492, z: 500 }
   # Giriş ödülü ve günlük görevler (gorevler.yaml)
-  kahya: { ad: "Kâhya Selim", x: 492, z: 500 }
+  kahya: { ad: "Kâhya", x: 500, z: 508 }
   # NPC'ye en fazla bu kadar uzaktan alışveriş yapılır (metre)
   islem_mesafesi: 8
 
@@ -93,3 +98,12 @@ pazar:
   en_fazla_ilan: 10
   ilan_suresi_saat: 72
   sayfa_boyu: 30
+
+drop:
+  # Kurgu belgesi "10.3": oyuncu canavardan bu kadar ve daha fazla yüksek seviyeliyse
+  # nadir eşya, unique eşya ve parşömen şansı azalır.
+  nadir_seviye_farki: 5
+  # Fazladan her seviye farkı için şans bu oranda azalır (5 farkta %80, 6'da %60 … 9'da hiç düşmez)
+  nadir_azalma: 0.20
+  # Bosslar bu kurala girmez
+  bosslara_uygula: false

@@ -1,11 +1,12 @@
 // Oyun içi ekran (HUD):
-//   sol üst  : karakter (ad, seviye) + HP / MP / XP çubukları + Gold, altında sohbet
+//   sol üst  : portre (sınıf, seviye) + ad, HP / MP çubukları, Gold; altında sohbet
 //   üst orta : seçili hedefin adı ve canı
-//   sağ üst  : Çanta, Karakter, Menü
+//   sağ üst  : ikonlu Çanta, Karakter, Menü (Menü tam ekran menüyü açar)
 //   sol alt  : joystick
-//   sağ alt  : saldırı, 3 skill, 2 iksir
+//   sağ alt  : büyük saldırı küresi, çevresinde numaralı skill yuvaları (1-4), iksirler (Q/E)
+//   en alt   : boydan boya XP şeridi
 //   boş alan : dokun = hedef seç / sandık aç / NPC ile konuş; sürükle = kamera
-// Bilgisayarda kısayollar: Boşluk saldır, 1-3 skill, Q/E iksir, I çanta, C karakter, Tab hedef bırak.
+// Bilgisayarda kısayollar: Boşluk saldır, 1-4 skill, Q/E iksir, I çanta, C karakter, M menü, Tab hedef bırak.
 
 using System.Collections.Generic;
 using Godot;
@@ -22,23 +23,31 @@ public partial class HudScreen : UiScreen
     public ShopWindow Shop { get; private set; }
     public ChestWindow Chest { get; private set; }
     public MarketWindow Market { get; private set; }
+    public SmithWindow Smith { get; private set; }
 
     HudTouch _touch;
     RichTextLabel _info;
     Label _ping, _gold;
-    UiBar _hp, _mp, _xp;
+    UiBar _hp, _mp;
+    XpStrip _xp;
+    PortraitView _portrait;
+    Control _playerPanel, _topRight;
+    HudMenu _gameMenu;
+    MiniMap _miniMap;
+    WorldMapWindow _worldMap;
     Control _target;
     Label _targetName;
     UiBar _targetHp;
-    Control _menu, _death;
+    Control _death;
     Label _deathText;
-    Button _statsBtn;
+    IconButton _statsBtn;
     ActionButton _attack, _potHp, _potMp;
-    readonly ActionButton[] _skills = new ActionButton[3];
+    readonly ActionButton[] _skills = new ActionButton[4];
     List<SkillDef> _skillDefs = new List<SkillDef>();
     readonly List<GameWindow> _windows = new List<GameWindow>();
     double _nextRefresh;
     int _lastLevel = -1;
+    uint _lastTargetId;
 
     GameClient Client => Ui.Client;
 
@@ -54,18 +63,33 @@ public partial class HudScreen : UiScreen
         // Sol: sohbet.
         Chat = new ChatPanel { Name = "Sohbet" };
         AddChild(Chat);
-        UiKit.Corner(Chat, 0f, 0f, new Vector2(20, 262), new Vector2(760, 330));
+        UiKit.Corner(Chat, 0f, 0f, new Vector2(20, 222), new Vector2(760, 330));
 
         BuildTarget();
 
-        // Sağ üst: menü butonları.
-        var menuBtn = UiKit.Button(this, "Menü", ToggleMenu, UiTheme.Dark, UiTheme.FontNormal, 96);
-        UiKit.Corner(menuBtn, 1f, 0f, new Vector2(20, 20), new Vector2(170, 96));
-        _statsBtn = UiKit.Button(this, "Karakter", () => Toggle(Stats), UiTheme.Dark, UiTheme.FontNormal, 96);
-        UiKit.Corner(_statsBtn, 1f, 0f, new Vector2(205, 20), new Vector2(210, 96));
-        var invBtn = UiKit.Button(this, "Çanta", () => Toggle(Inventory), UiTheme.Dark, UiTheme.FontNormal, 96);
-        UiKit.Corner(invBtn, 1f, 0f, new Vector2(430, 20), new Vector2(170, 96));
-        BuildMenu();
+        // Sağ üst: ikonlu yuvarlak butonlar.
+        var top = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        top.AddThemeConstantOverride("separation", 14);
+        AddChild(top);
+        UiKit.Corner(top, 1f, 0f, new Vector2(20, 14), new Vector2(4 * 108 + 3 * 14, 142));
+        var homeBtn = new IconButton("sehir", "Şehre Dön", 108);
+        homeBtn.Pressed += ReturnToCity;
+        top.AddChild(homeBtn);
+        var invBtn = new IconButton("canta", "Çanta", 108);
+        invBtn.Pressed += () => Toggle(Inventory);
+        top.AddChild(invBtn);
+        _statsBtn = new IconButton("kisi", "Karakter", 108);
+        _statsBtn.Pressed += () => Toggle(Stats);
+        top.AddChild(_statsBtn);
+        var menuBtn = new IconButton("menu", "Menü", 108);
+        menuBtn.Pressed += ToggleMenu;
+        top.AddChild(menuBtn);
+        _topRight = top;
+
+        _xp = new XpStrip { Name = "XP" };
+        AddChild(_xp);
+        _xp.AnchorLeft = 0; _xp.AnchorRight = 1; _xp.AnchorTop = _xp.AnchorBottom = 1;
+        _xp.OffsetLeft = 0; _xp.OffsetRight = 0; _xp.OffsetTop = -44; _xp.OffsetBottom = 0;
 
         BuildActions();
         BuildDeath();
@@ -75,6 +99,7 @@ public partial class HudScreen : UiScreen
         Stats = AddWindow(new StatsWindow { Name = "Karakter" });
         Shop = AddWindow(new ShopWindow { Name = "Tuccar" });
         Market = AddWindow(new MarketWindow { Name = "Pazar" });
+        Smith = AddWindow(new SmithWindow { Name = "Demirci" });
         Chest = new ChestWindow { Name = "Sandik" };
         AddChild(Chest);
         Popup = new ItemPopup { Name = "EsyaDetay" };
@@ -87,7 +112,35 @@ public partial class HudScreen : UiScreen
             Market.StartSell(slot);
         };
 
-        _touch.Blockers.AddRange(new Control[] { _info.GetParent<Control>(), Chat, menuBtn, _statsBtn, invBtn, _menu, _death, Popup });
+        // Sağ üst, butonların altında: küçük harita. Dokununca büyük harita.
+        _miniMap = new MiniMap { Name = "MiniHarita" };
+        AddChild(_miniMap);
+        UiKit.Corner(_miniMap, 1f, 0f, new Vector2(24, 166), new Vector2(270, 300));
+        _worldMap = UiKit.Fill(new WorldMapWindow { Name = "Harita" });
+        AddChild(_worldMap);
+        _miniMap.OnOpen = ToggleWorldMap;
+
+        // Tam ekran menü en üstte dursun.
+        _gameMenu = UiKit.Fill(new HudMenu { Name = "Menu" });
+        AddChild(_gameMenu);
+        _gameMenu.OnInventory = () => Toggle(Inventory);
+        _gameMenu.OnStats = () => Toggle(Stats);
+        _gameMenu.OnReturnToCity = ReturnToCity;
+        _gameMenu.OnMap = ToggleWorldMap;
+        _gameMenu.OnSwitchCharacter = () => Ui.BackToCharacterSelect();
+        _gameMenu.OnLogout = () => Ui.ShowConfirm("Çıkış Yap", "Hesabından çıkış yapılsın mı?", "Çıkış Yap", () => Ui.Logout());
+        _gameMenu.OnSmith = () =>
+        {
+            if (PlayerCombat.Instance?.NearNpc("demirci") ?? false) OpenSmith();
+            else Ui.Toast("Eşya yükseltmek için şehirdeki Demirci'ye dokun");
+        };
+        _gameMenu.OnMarket = () =>
+        {
+            if (PlayerCombat.Instance?.NearNpc("pazarci") ?? false) OpenMarket();
+            else Ui.Toast("Pazar için şehir merkezindeki Pazarcı Nazlı'ya dokun");
+        };
+
+        _touch.Blockers.AddRange(new Control[] { _playerPanel, Chat, _topRight, _miniMap, _worldMap, _gameMenu, _death, Popup });
         foreach (var w in _windows) _touch.Blockers.Add(w);
         _touch.Blockers.Add(Chest);
 
@@ -107,38 +160,46 @@ public partial class HudScreen : UiScreen
 
     void BuildInfo()
     {
+        // Sol üst: portre + ad satırı, HP / MP, Gold ve ping.
         var info = new PanelContainer();
-        info.AddThemeStyleboxOverride("panel", UiTheme.Box(UiTheme.Dark, 16));
+        info.AddThemeStyleboxOverride("panel", HudArt.PanelBox(12, 0.55f, 26));
         AddChild(info);
-        UiKit.Corner(info, 0f, 0f, new Vector2(20, 20), new Vector2(760, 226));
-        var iv = new VBoxContainer();
+        UiKit.Corner(info, 0f, 0f, new Vector2(20, 16), new Vector2(760, 190));
+        _playerPanel = info;
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", 14);
+        info.AddChild(row);
+        _portrait = new PortraitView(160);
+        row.AddChild(_portrait);
+        var iv = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         iv.AddThemeConstantOverride("separation", 6);
-        info.AddChild(iv);
-        _info = new RichTextLabel { BbcodeEnabled = true, FitContent = true, ScrollActive = false, MouseFilter = MouseFilterEnum.Ignore };
-        _info.AddThemeFontSizeOverride("normal_font_size", UiTheme.FontSmall + 2);
-        _info.AddThemeFontSizeOverride("bold_font_size", UiTheme.FontSmall + 2);
+        iv.Alignment = BoxContainer.AlignmentMode.Center;
+        row.AddChild(iv);
+        _info = new RichTextLabel { BbcodeEnabled = true, FitContent = true, ScrollActive = false, AutowrapMode = TextServer.AutowrapMode.Off, MouseFilter = MouseFilterEnum.Ignore };
+        _info.AddThemeFontSizeOverride("normal_font_size", UiTheme.FontSmall);
+        _info.AddThemeFontSizeOverride("bold_font_size", UiTheme.FontSmall + 4);
+        _info.AddThemeConstantOverride("outline_size", 5);
+        _info.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.8f));
         iv.AddChild(_info);
-        _hp = new UiBar(new Color(0.78f, 0.16f, 0.16f), 36);
-        _mp = new UiBar(new Color(0.18f, 0.36f, 0.86f), 30);
-        _xp = new UiBar(new Color(0.85f, 0.68f, 0.18f), 18);
+        _hp = new UiBar(new Color(0.82f, 0.16f, 0.14f), 34);
+        _mp = new UiBar(new Color(0.2f, 0.42f, 0.92f), 28);
         iv.AddChild(_hp);
         iv.AddChild(_mp);
-        iv.AddChild(_xp);
-        var row = new HBoxContainer();
-        iv.AddChild(row);
-        _gold = UiKit.Label(row, "", UiTheme.FontSmall, UiTheme.Accent);
+        var line = new HBoxContainer();
+        iv.AddChild(line);
+        _gold = UiKit.Label(line, "", UiTheme.FontSmall - 4, HudArt.Gold);
         _gold.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        _ping = UiKit.Label(row, "", UiTheme.FontSmall, UiTheme.TextDim, HorizontalAlignment.Right);
+        _ping = UiKit.Label(line, "", UiTheme.FontSmall - 6, UiTheme.TextDim, HorizontalAlignment.Right);
         _ping.AutowrapMode = TextServer.AutowrapMode.Off;
     }
 
     void BuildTarget()
     {
         var p = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore };
-        p.AddThemeStyleboxOverride("panel", UiTheme.Box(UiTheme.Dark, 14));
+        p.AddThemeStyleboxOverride("panel", HudArt.PanelBox(12, 0.6f, 18));
         AddChild(p);
         UiKit.Corner(p, 0.5f, 0f, new Vector2(0, 20), new Vector2(460, 104));
-        p.OffsetLeft += 120; p.OffsetRight += 120; // sol üst bilgi kutusu ile sağ üst butonların arasında
+        p.OffsetLeft += 140; p.OffsetRight += 140; // sol üst bilgi kutusu ile sağ üst butonların arasında
         var v = new VBoxContainer();
         v.AddThemeConstantOverride("separation", 4);
         p.AddChild(v);
@@ -150,54 +211,36 @@ public partial class HudScreen : UiScreen
         _target.Visible = false;
     }
 
-    void BuildMenu()
-    {
-        var p = new PanelContainer();
-        p.AddThemeStyleboxOverride("panel", UiTheme.Box(UiTheme.PanelLight, 24));
-        AddChild(p);
-        UiKit.Corner(p, 1f, 0f, new Vector2(20, 135), new Vector2(460, 340));
-        var v = new VBoxContainer();
-        v.AddThemeConstantOverride("separation", 14);
-        p.AddChild(v);
-        UiKit.Button(v, "Karakter Seç", () =>
-        {
-            _menu.Visible = false;
-            Ui.BackToCharacterSelect();
-        }, null, UiTheme.FontNormal, 96);
-        UiKit.Button(v, "Çıkış Yap", () =>
-        {
-            _menu.Visible = false;
-            Ui.Logout();
-        }, UiTheme.Danger, UiTheme.FontNormal, 96);
-        UiKit.Button(v, "Kapat", () => _menu.Visible = false, null, UiTheme.FontNormal, 86);
-        _menu = p;
-        _menu.Visible = false;
-    }
-
     void BuildActions()
     {
-        // Sağ alt köşe merkezli yay: büyük saldırı butonu, çevresinde skill'ler ve iksirler.
+        // Sağ alt köşe merkezli yay: büyük saldırı küresi, çevresinde numaralı skill yuvaları,
+        // dış halkada iksirler. Henüz skill'i olmayan yuvalar boş daire olarak görünür.
         var anchor = new Control { MouseFilter = MouseFilterEnum.Ignore };
         AddChild(anchor);
-        UiKit.Corner(anchor, 1f, 1f, new Vector2(30, 30), new Vector2(560, 560));
+        const float box = 600;
+        UiKit.Corner(anchor, 1f, 1f, new Vector2(26, 50), new Vector2(box, box));
 
-        _attack = Action(anchor, "Saldır", new Color(0.62f, 0.2f, 0.18f), 230, new Vector2(560 - 245, 560 - 245),
-            () => PlayerCombat.Instance?.AttackButton());
-        var center = new Vector2(560 - 130, 560 - 130);
+        var center = new Vector2(box - 140, box - 140);
         Vector2 At(float deg, float r) => center + new Vector2(Mathf.Cos(Mathf.DegToRad(deg)), Mathf.Sin(Mathf.DegToRad(deg))) * r;
-        float[] angles = { 180f, 225f, 270f };
-        for (int i = 0; i < 3; i++)
+        _attack = Action(anchor, ActionButton.Kind.Attack, 250, center, () => PlayerCombat.Instance?.AttackButton());
+        float[] angles = { 180f, 210f, 240f, 270f };
+        for (int i = 0; i < _skills.Length; i++)
         {
             int idx = i;
-            _skills[i] = Action(anchor, "", new Color(0.24f, 0.3f, 0.5f), 150, At(angles[i], 250) - new Vector2(75, 75), () => UseSkill(idx));
+            _skills[i] = Action(anchor, ActionButton.Kind.Skill, 130, At(angles[i], 268), () => UseSkill(idx));
+            _skills[i].Slot = (i + 1).ToString();
         }
-        _potHp = Action(anchor, "Can\nİksiri", new Color(0.6f, 0.15f, 0.22f), 112, At(200, 400) - new Vector2(56, 56), () => PlayerCombat.Instance?.DrinkPotion(true));
-        _potMp = Action(anchor, "Mana\nİksiri", new Color(0.17f, 0.27f, 0.62f), 112, At(250, 400) - new Vector2(56, 56), () => PlayerCombat.Instance?.DrinkPotion(false));
+        _potHp = Action(anchor, ActionButton.Kind.Item, 108, At(200, 425), () => PlayerCombat.Instance?.DrinkPotion(true));
+        _potHp.Icon = "iksir_can";
+        _potHp.Slot = "Q";
+        _potMp = Action(anchor, ActionButton.Kind.Item, 108, At(250, 425), () => PlayerCombat.Instance?.DrinkPotion(false));
+        _potMp.Icon = "iksir_mana";
+        _potMp.Slot = "E";
     }
 
-    ActionButton Action(Control parent, string text, Color color, float size, Vector2 pos, System.Action onPress)
+    ActionButton Action(Control parent, ActionButton.Kind kind, float size, Vector2 center, System.Action onPress)
     {
-        var b = new ActionButton(text, color, size) { OnPress = onPress, Position = pos };
+        var b = new ActionButton(kind, size) { OnPress = onPress, Position = center - new Vector2(size, size) / 2 };
         parent.AddChild(b);
         _touch.Buttons.Add(b);
         return b;
@@ -244,6 +287,14 @@ public partial class HudScreen : UiScreen
         Shop.Open();
     }
 
+    /// Demirci (eşya yükseltme). slot ≥ 0 ise o eşya seçili açılır.
+    public void OpenSmith(int slot = -1)
+    {
+        CloseWindows();
+        Smith.Select(slot);
+        Smith.Open();
+    }
+
     public void OpenMarket()
     {
         CloseWindows();
@@ -268,6 +319,9 @@ public partial class HudScreen : UiScreen
             case Key.Key1: UseSkill(0); break;
             case Key.Key2: UseSkill(1); break;
             case Key.Key3: UseSkill(2); break;
+            case Key.Key4: UseSkill(3); break;
+            case Key.M: ToggleMenu(); break;
+            case Key.H: ToggleWorldMap(); break;
             case Key.Q: pc?.DrinkPotion(true); break;
             case Key.E: pc?.DrinkPotion(false); break;
             case Key.I: Toggle(Inventory); break;
@@ -293,11 +347,36 @@ public partial class HudScreen : UiScreen
 
     // ---------------- Ekran ----------------
 
-    void ToggleMenu() => _menu.Visible = !_menu.Visible;
+    /// Şehir meydanına ışınlan (sunucu dövüşte ve 30 sn içinde ikinci kez izin vermez, nedenini sohbete yazar).
+    public void PressReturnToCity() => ReturnToCity();
+
+    void ReturnToCity()
+    {
+        if (Client.Me?.Dead ?? false) return;
+        Client.SendChat(ChatChannel.ChatLocal, "/sehir");
+    }
+
+    /// Büyük harita (küçük haritaya dokununca, H tuşu, menüdeki Harita).
+    public void ToggleWorldMap()
+    {
+        if (!_worldMap.Visible)
+        {
+            CloseWindows();
+            _gameMenu.Close();
+        }
+        _worldMap.Toggle();
+    }
+
+    public void ToggleMenu()
+    {
+        if (!_gameMenu.Visible) CloseWindows();
+        _gameMenu.Toggle();
+    }
 
     public override void OnShow()
     {
-        _menu.Visible = false;
+        _gameMenu.Close();
+        _worldMap.Close();
         CloseWindows();
         _nextRefresh = 0;
         _lastLevel = -1;
@@ -330,7 +409,8 @@ public partial class HudScreen : UiScreen
         {
             _hp.Set(me.MaxHp > 0 ? (float)me.Hp / me.MaxHp : 0, $"{me.Hp} / {me.MaxHp}");
             _mp.Set(me.MaxMp > 0 ? (float)me.Mp / me.MaxMp : 0, $"{me.Mp} / {me.MaxMp}");
-            _xp.Set(me.ExpNext > 0 ? (float)me.Exp / me.ExpNext : 1, "");
+            float xp = me.ExpNext > 0 ? (float)me.Exp / me.ExpNext : 1;
+            _xp.Set(xp, $"Sv {me.Level}   EXP %{xp * 100:0.00}");
             _death.Visible = me.Dead;
             if (me.Dead) _deathText.Text = "Şehirde dirildiğinde kaybettiğin XP geri gelmez. Dikkatli ol!";
             if (me.Level != _lastLevel) SetupSkills(me.Level);
@@ -339,29 +419,27 @@ public partial class HudScreen : UiScreen
         var pc = PlayerCombat.Instance;
         var t = pc?.Target;
         _target.Visible = t != null;
+        uint tid = pc?.TargetId ?? 0;
+        bool newTarget = tid != _lastTargetId;
+        _lastTargetId = tid;
         if (t != null)
         {
             string lvl = t.Level > 0 ? $"Sv {t.Level}  " : "";
             _targetName.Text = lvl + t.DisplayName;
             _targetName.AddThemeColorOverride("font_color", t.Kind == EntityKind.Monster ? new Color(1f, 0.75f, 0.6f) : UiTheme.Text);
             _targetHp.Set(t.MaxHp > 0 ? (float)t.Hp / t.MaxHp : 0, t.MaxHp > 0 ? $"{t.Hp} / {t.MaxHp}" : "");
+            if (newTarget) _targetHp.Snap();
         }
 
         for (int i = 0; i < _skills.Length; i++)
         {
             var b = _skills[i];
-            if (i >= _skillDefs.Count)
-            {
-                b.Visible = false;
-                continue;
-            }
-            b.Visible = true;
+            if (i >= _skillDefs.Count) continue; // boş yuva
             var sk = _skillDefs[i];
             double left = pc?.CooldownLeft(sk.Id) ?? 0;
             b.Cooldown = pc?.CooldownFraction(sk.Id) ?? 0;
-            b.CooldownText = left > 0 ? $"{left:0.0}" : "";
-            bool noMp = me != null && me.Mp < sk.Mp;
-            b.Color = noMp ? new Color(0.2f, 0.22f, 0.3f) : new Color(0.24f, 0.3f, 0.5f);
+            b.CooldownText = left <= 0 ? "" : left < 10 ? $"{left:0.0}" : $"{left:0}";
+            b.NoMana = me != null && me.Mp < sk.Mp;
         }
         if (pc != null)
         {
@@ -376,19 +454,21 @@ public partial class HudScreen : UiScreen
         if (c == null || !GameDB.Ready) return;
         _lastLevel = level;
         _skillDefs = GameDB.SkillsOf(c.Class);
-        for (int i = 0; i < _skills.Length && i < _skillDefs.Count; i++)
+        for (int i = 0; i < _skills.Length; i++)
         {
+            var b = _skills[i];
+            if (i >= _skillDefs.Count)
+            {
+                b.Icon = b.Text = b.Badge = "";
+                b.Locked = b.NoMana = false;
+                b.Cooldown = 0;
+                continue;
+            }
             var sk = _skillDefs[i];
-            _skills[i].Text = WrapName(sk.Name);
-            _skills[i].Locked = level < sk.Level;
-            _skills[i].Badge = level < sk.Level ? $"Sv {sk.Level}" : $"{sk.Mp} MP";
+            b.Icon = HudArt.SkillIcon(sk);
+            b.Locked = level < sk.Level;
+            b.Badge = level < sk.Level ? $"Sv {sk.Level}" : $"{sk.Mp} MP";
         }
-    }
-
-    static string WrapName(string n)
-    {
-        int sp = n.IndexOf(' ');
-        return sp > 0 ? n.Substring(0, sp) + "\n" + n.Substring(sp + 1) : n;
     }
 
     void Refresh()
@@ -398,7 +478,8 @@ public partial class HudScreen : UiScreen
         var c = w.Character;
         var me = Client.Me;
         int level = me?.Level ?? c.Level;
-        _info.Text = $"[b]{UiKit.EscapeBb(c.Name)}[/b]   Sv {level}   {GameTexts.ClassName(c.Class)}   " +
+        _portrait.Set(c.Class, level);
+        _info.Text = $"[b]{UiKit.EscapeBb(c.Name)}[/b]   {GameTexts.ClassName(c.Class)}   " +
                      $"[color=#{UiKit.Hex(GameTexts.FactionColor(c.Faction))}]{GameTexts.FactionName(c.Faction)}[/color]";
         _gold.Text = me != null ? $"{me.Gold:N0} Gold" : "";
         int ms = Client.PingMs;
@@ -406,14 +487,26 @@ public partial class HudScreen : UiScreen
         _ping.Text = $"Yakında {near} oyuncu · Ping {(ms > 0 ? ms + " ms" : "-")}";
         _ping.AddThemeColorOverride("font_color", ms <= 0 ? UiTheme.TextDim
             : ms < 120 ? new Color(0.5f, 0.88f, 0.5f) : ms < 250 ? new Color(0.88f, 0.75f, 0.38f) : UiTheme.Error);
-        _statsBtn.Text = me != null && me.FreePoints > 0 ? $"Karakter +{me.FreePoints}" : "Karakter";
+        _statsBtn.SetDot(me != null && me.FreePoints > 0 ? me.FreePoints.ToString() : "");
+        if (_gameMenu.Visible) _gameMenu.Refresh();
         // Dükkân/pazar penceresi açıkken uzaklaşınca kapansın.
         if (Shop.Visible) Shop.Refresh();
+        if (Smith.Visible && !(PlayerCombat.Instance?.NearNpc("demirci") ?? true)) Smith.Close();
         if (Market.Visible && !(PlayerCombat.Instance?.NearNpc("pazarci") ?? true)) Market.Close();
     }
 
     public override void OnBack()
     {
+        if (_worldMap.Visible)
+        {
+            _worldMap.Close();
+            return;
+        }
+        if (_gameMenu.Visible)
+        {
+            _gameMenu.Close();
+            return;
+        }
         foreach (var w in _windows)
             if (w.Visible)
             {

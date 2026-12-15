@@ -1,0 +1,221 @@
+// Tam ekran oyun menüsü (sağ üstteki Menü butonu, Esc / Geri tuşu):
+//   sol sütun : karakter kartı (portre, seviye, EXP), büyük kartlar, altta vurgulu Pazar
+//   sağ       : 3 sütunlu ikon ızgarası (Çanta, Karakter, ... , Çıkış Yap)
+//   orta      : oyun görünür kalır; boş yere dokununca menü kapanır.
+// Henüz olmayan özellikler soluk ve "YAKINDA" etiketli durur.
+
+using System;
+using System.Collections.Generic;
+using Godot;
+using Mmo.Net.Proto;
+
+public partial class HudMenu : Control
+{
+    public Action OnInventory, OnStats, OnMarket, OnSmith, OnSwitchCharacter, OnLogout, OnReturnToCity, OnMap;
+
+    CharacterCard _card;
+    IconButton _close;
+
+    public override void _Ready()
+    {
+        MouseFilter = MouseFilterEnum.Stop;
+        var dim = UiKit.Fill(new ColorRect { Color = new Color(0, 0, 0, 0.45f) });
+        AddChild(dim);
+        dim.GuiInput += e =>
+        {
+            if (e is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Left) Close();
+        };
+
+        // ---- Sol sütun ----
+        var left = new PanelContainer();
+        left.AddThemeStyleboxOverride("panel", HudArt.PanelBox(16, 0.9f));
+        AddChild(left);
+        left.AnchorLeft = left.AnchorRight = 0;
+        left.AnchorTop = 0;
+        left.AnchorBottom = 1;
+        left.OffsetLeft = 24; left.OffsetRight = 24 + 580; left.OffsetTop = 24; left.OffsetBottom = -24;
+        var lv = new VBoxContainer();
+        lv.AddThemeConstantOverride("separation", 12);
+        left.AddChild(lv);
+
+        _card = new CharacterCard();
+        _card.Pressed += () => Run(OnStats);
+        lv.AddChild(_card);
+        Tile(lv, "sehir", "Şehre Dön", true, () => Run(OnReturnToCity), note: "Şehir meydanına ışınlan (dövüşte olmaz)");
+        Tile(lv, "degistir", "Karakter Değiştir", true, () => Run(OnSwitchCharacter), note: "Karakter seçme ekranına dön");
+        Tile(lv, "klan", "Klan Bilgisi", true, null);
+        Tile(lv, "etkinlik", "Etkinlikler", true, null);
+        lv.AddChild(new Control { SizeFlagsVertical = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
+        var market = Tile(lv, "pazar", "PAZAR", true, () => Run(OnMarket), note: "Pazarcı Nazlı'nın tezgâhı");
+        market.Highlight = true;
+        market.CustomMinimumSize = new Vector2(0, 120);
+
+        // ---- Sağ: ızgara ----
+        var right = new PanelContainer();
+        right.AddThemeStyleboxOverride("panel", HudArt.PanelBox(16, 0.9f));
+        AddChild(right);
+        right.AnchorLeft = right.AnchorRight = 1;
+        right.AnchorTop = 0;
+        right.AnchorBottom = 1;
+        right.OffsetLeft = -24 - 650; right.OffsetRight = -24; right.OffsetTop = 24; right.OffsetBottom = -24;
+        var rv = new VBoxContainer();
+        rv.AddThemeConstantOverride("separation", 14);
+        right.AddChild(rv);
+
+        var head = new HBoxContainer();
+        rv.AddChild(head);
+        var title = UiKit.Label(head, "MENÜ", UiTheme.FontLarge, HudArt.Gold);
+        title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        title.VerticalAlignment = VerticalAlignment.Center;
+        title.AddThemeConstantOverride("outline_size", 6);
+        title.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.8f));
+        _close = new IconButton("kapat", "", 86);
+        _close.Pressed += Close;
+        head.AddChild(_close);
+
+        var sep = new ColorRect { Color = new Color(HudArt.Gold, 0.3f), CustomMinimumSize = new Vector2(0, 2), MouseFilter = MouseFilterEnum.Ignore };
+        rv.AddChild(sep);
+
+        var grid = new GridContainer { Columns = 3 };
+        grid.AddThemeConstantOverride("h_separation", 12);
+        grid.AddThemeConstantOverride("v_separation", 12);
+        rv.AddChild(grid);
+        var sz = new Vector2(198, 178);
+        GridTile(grid, "canta", "Çanta", sz, () => Run(OnInventory));
+        GridTile(grid, "kisi", "Karakter", sz, () => Run(OnStats));
+        GridTile(grid, "yetenek", "Yetenekler", sz, null);
+        GridTile(grid, "gorev", "Görevler", sz, null);
+        GridTile(grid, "arkadas", "Arkadaşlar", sz, null);
+        GridTile(grid, "harita", "Harita", sz, () => Run(OnMap));
+        GridTile(grid, "ors", "Demirci", sz, () => Run(OnSmith));
+        GridTile(grid, "ayarlar", "Ayarlar", sz, null);
+        var exit = GridTile(grid, "cikis", "Çıkış Yap", sz, () => Run(OnLogout));
+        exit.Danger = true;
+
+        Visible = false;
+    }
+
+    MenuTile Tile(Control parent, string icon, string caption, bool horizontal, Action onPress, string note = "")
+    {
+        var t = new MenuTile(icon, caption, new Vector2(0, 100), horizontal) { Note = note };
+        Hook(t, onPress);
+        parent.AddChild(t);
+        return t;
+    }
+
+    MenuTile GridTile(Control parent, string icon, string caption, Vector2 size, Action onPress)
+    {
+        var t = new MenuTile(icon, caption, size);
+        Hook(t, onPress);
+        parent.AddChild(t);
+        return t;
+    }
+
+    void Hook(MenuTile t, Action onPress)
+    {
+        if (onPress == null)
+        {
+            t.Soon = true;
+            t.Note = "";
+            t.Pressed += () => GameUI.Instance?.Toast($"{t.Caption}: yakında geliyor");
+        }
+        else t.Pressed += onPress;
+    }
+
+    void Run(Action a)
+    {
+        Close();
+        a?.Invoke();
+    }
+
+    public void Open()
+    {
+        Refresh();
+        Visible = true;
+    }
+
+    public void Close() => Visible = false;
+
+    public void Toggle()
+    {
+        if (Visible) Close();
+        else Open();
+    }
+
+    public void Refresh()
+    {
+        var client = NetworkManager.Instance?.Client;
+        var c = client?.World?.Character;
+        if (c == null) return;
+        var me = client.Me;
+        _card.Set(c.Name, c.Class, c.Faction, me?.Level ?? c.Level,
+            me != null && me.ExpNext > 0 ? (float)me.Exp / me.ExpNext : 0, me?.FreePoints ?? 0);
+    }
+}
+
+/// Menünün sol üstündeki karakter kartı: portre, ad, seviye, sınıf, ulus ve EXP.
+public partial class CharacterCard : Button
+{
+    string _name = "";
+    CharacterClass _class;
+    Faction _faction;
+    int _level, _points;
+    float _exp;
+
+    public CharacterCard()
+    {
+        Flat = true;
+        FocusMode = FocusModeEnum.None;
+        CustomMinimumSize = new Vector2(0, 250);
+        foreach (var s in new[] { "normal", "hover", "pressed", "focus" })
+            AddThemeStyleboxOverride(s, new StyleBoxEmpty());
+    }
+
+    public void Set(string name, CharacterClass cls, Faction faction, int level, float exp, int points)
+    {
+        _name = name; _class = cls; _faction = faction; _level = level; _exp = Mathf.Clamp(exp, 0, 1); _points = points;
+        QueueRedraw();
+    }
+
+    public override void _Draw()
+    {
+        var r = new Rect2(Vector2.Zero, Size);
+        var cc = GameTexts.ClassColor(_class);
+        bool down = GetDrawMode() == DrawMode.Pressed;
+        HudArt.RoundRect(this, r, cc.Darkened(down ? 0.6f : 0.72f), 16, new Color(HudArt.Gold, 0.6f), 2);
+        // Sağa doğru kararan perde: yazı okunaklı kalsın.
+        for (int i = 0; i < 8; i++)
+            DrawRect(new Rect2(Size.X * (0.3f + i * 0.0875f), 2, Size.X * 0.0875f + 1, Size.Y - 4), new Color(0, 0, 0, 0.06f * i));
+
+        float pr = 84;
+        HudArt.Portrait(this, new Vector2(24 + pr, 30 + pr), pr, _class, _level);
+
+        var font = ThemeDB.FallbackFont;
+        float x = 24 + pr * 2 + 28;
+        void Line(string text, float y, int fs, Color col)
+        {
+            DrawStringOutline(font, new Vector2(x, y), text, HorizontalAlignment.Left, Size.X - x - 16, fs, 5, new Color(0, 0, 0, 0.8f));
+            DrawString(font, new Vector2(x, y), text, HorizontalAlignment.Left, Size.X - x - 16, fs, col);
+        }
+        Line("KARAKTER BİLGİSİ", 50, 20, new Color(HudArt.Gold, 0.85f));
+        Line(_name, 96, 40, Colors.White);
+        Line($"Sv {_level}  ·  {GameTexts.ClassName(_class)}", 138, 28, new Color(0.9f, 0.9f, 0.92f));
+        Line(GameTexts.FactionName(_faction), 176, 26, GameTexts.FactionColor(_faction));
+
+        // EXP çubuğu
+        var bar = new Rect2(24, Size.Y - 42, Size.X - 48, 22);
+        HudArt.RoundRect(this, bar, new Color(0, 0, 0, 0.6f), 11, new Color(HudArt.Gold, 0.4f), 1);
+        if (_exp > 0.01f)
+            HudArt.RoundRect(this, new Rect2(bar.Position + new Vector2(3, 3), new Vector2((bar.Size.X - 6) * _exp, bar.Size.Y - 6)), new Color(0.86f, 0.62f, 0.16f), 8);
+        HudArt.Text(this, $"EXP %{_exp * 100:0.00}", bar.GetCenter(), 18, Colors.White, 4);
+
+        if (_points > 0)
+        {
+            string t = $"+{_points} puan";
+            float w = font.GetStringSize(t, HorizontalAlignment.Left, -1, 22).X + 24;
+            var pill = new Rect2(Size.X - w - 16, 16, w, 34);
+            HudArt.RoundRect(this, pill, new Color(0.75f, 0.15f, 0.12f), 17);
+            HudArt.Text(this, t, pill.GetCenter(), 22, Colors.White, 0);
+        }
+    }
+}

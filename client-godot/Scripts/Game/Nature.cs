@@ -1,0 +1,429 @@
+// Bölge görünümü: zemin dokuları ve ağaç/bitki/kaya çeşitleri (Doga/ klasörü; kaynak ve lisanslar Doga/KAYNAKLAR.md).
+// Her harita id'sine bir tema bağlıdır (1 Çayırlar, 2 Fısıldayan Orman, 3 Sisli Bataklık, 4 Kızıl Kanyon).
+// Yeni bir harita eklenirse ve burada teması yoksa, zemin rengi (haritalar.yaml → zemin) en yakın olan tema kullanılır.
+//
+// Telefon için: ağaçlar MultiMesh ile çizilir (bir çeşit + bir bölge parçası = tek çizim), harita 256 m'lik
+// parçalara bölünür ve uzaktaki parçalar hiç çizilmez (görünürlük mesafesi). Küçük bitkiler gölge düşürmez.
+
+using System.Collections.Generic;
+using Godot;
+
+public static class Nature
+{
+    public const string ModelDir = "res://Doga/Bitki/";
+    public const string TexDir = "res://Doga/Zemin/";
+
+    /// Bir süs çeşidi: bir veya birkaç model, ağırlık (ne sıklıkla çıktığı) ve boyut aralığı.
+    public sealed class Decor
+    {
+        public string[] Models;
+        public float Weight = 1f;
+        public float MinScale = 1f, MaxScale = 1f;
+        public bool Small;          // küçük: gölge yok, daha yakında kaybolur
+        public bool Water;          // sadece bataklıkta su kenarına (nilüfer)
+        public bool Tree;           // ağaç: korular halinde toplanır
+        public bool Rock;           // kaya: dik yamaçlara da konur
+        public Decor(float weight, float minS, float maxS, params string[] models)
+        { Weight = weight; MinScale = minS; MaxScale = maxS; Models = models; }
+    }
+
+    public sealed class Theme
+    {
+        public string Key;
+        public Color RefGround;                 // tema seçimi için (haritalar.yaml zemin rengine en yakın)
+        public string TexA, TexB, TexPath, TexPlaza;
+        public string TexRock;                  // dağ yamaçları ve uçurumlar
+        public float TileRock = 9f, RockHeight = 22f;
+        public Color RockTint = Colors.White;
+        public float TileA = 5f, TileB = 7f, TilePath = 6f;
+        public float BAmount = 0.35f, Water;
+        public Color Tint = Colors.White;
+        public float Saturation = 1f, PathBright = 1f;
+        public float PathWidth = 5f;
+        /// Malzeme adı → renk (modellerin kendi renklerinin yerine; yoksa modelin rengi kalır).
+        public Dictionary<string, Color> Palette = new Dictionary<string, Color>();
+        public Decor[] Decors;
+        public int Count = 900;                 // haritadaki toplam süs sayısı (sik = 1 iken)
+        public int Groves = 45;                 // koru (ağaç kümesi) sayısı
+        public float GroveRadius = 28f;         // bir korunun yaklaşık yarıçapı (metre)
+        public float GroveShare = 0.6f;         // ağaçların ne kadarı korularda (gerisi dağınık)
+    }
+
+    static Color C(string hex) => new Color(hex);
+
+    public static readonly Theme[] Themes =
+    {
+        new Theme
+        {
+            Key = "cayirlar", RefGround = C("#456b36"),
+            TexA = "grass004.jpg", TexB = "forrest_ground_01.jpg", TexPath = "rocky_trail.jpg", TexPlaza = "pavingstones009.jpg",
+            TexRock = "aerial_rocks_02.jpg", RockTint = new Color(0.78f, 0.78f, 0.74f), RockHeight = 20f,
+            TileA = 5f, TileB = 8f, BAmount = 0.30f, Tint = new Color(0.60f, 0.64f, 0.56f), PathWidth = 5f,
+            Palette = { ["Green"] = C("#3d6a2b"), ["DarkGreen"] = C("#2c5223") },
+            Count = 1700,
+            Decors = new[]
+            {
+                new Decor(3.0f, 2.6f, 3.6f, "CommonTree_1", "CommonTree_2", "CommonTree_3", "CommonTree_4", "CommonTree_5") { Tree = true },
+                new Decor(1.2f, 2.4f, 3.2f, "BirchTree_1", "BirchTree_2", "BirchTree_3") { Tree = true },
+                new Decor(0.4f, 2.6f, 3.4f, "CommonTree_Autumn_1", "CommonTree_Autumn_2") { Tree = true },
+                new Decor(1.6f, 1.6f, 2.4f, "Bush_1", "Bush_2", "BushBerries_1", "BushBerries_2"),
+                new Decor(2.2f, 1.2f, 1.8f, "Flowers", "Plant_5") { Small = true },
+                new Decor(2.5f, 1.3f, 2.0f, "Grass", "Grass_Short") { Small = true },
+                new Decor(0.8f, 2.0f, 4.0f, "Rock_1", "Rock_2", "Rock_3", "Rock_4", "Rock_5") { Rock = true },
+                new Decor(0.4f, 2.0f, 2.6f, "TreeStump", "WoodLog"),
+            },
+        },
+        new Theme
+        {
+            Key = "orman", RefGround = C("#2f4a26"),
+            TexA = "grass001.jpg", TexB = "brown_mud_leaves_01.jpg", TexPath = "forest_ground_04.jpg",
+            TexRock = "aerial_rocks_02.jpg", RockTint = new Color(0.62f, 0.66f, 0.58f), RockHeight = 24f,
+            TileA = 5f, TileB = 6f, BAmount = 0.50f, Tint = new Color(0.56f, 0.60f, 0.52f), PathWidth = 5f,
+            Palette = { ["Green"] = C("#2a5627"), ["DarkGreen"] = C("#1d4121") },
+            Count = 1600, Groves = 55, GroveRadius = 32f, GroveShare = 0.85f,
+            Decors = new[]
+            {
+                new Decor(4.0f, 3.0f, 4.6f, "PineTree_1", "PineTree_2", "PineTree_3", "PineTree_4", "PineTree_5") { Tree = true },
+                new Decor(2.0f, 3.0f, 4.0f, "CommonTree_1", "CommonTree_2", "CommonTree_3", "CommonTree_4") { Tree = true },
+                new Decor(0.6f, 2.8f, 3.6f, "BirchTree_2", "CommonTree_Autumn_1") { Tree = true },
+                new Decor(1.8f, 1.8f, 2.6f, "Bush_1", "Bush_2", "Plant_3") { Small = true },
+                new Decor(1.8f, 1.3f, 2.2f, "Grass_2", "Plant_2") { Small = true },
+                new Decor(1.0f, 2.0f, 3.6f, "Rock_Moss_1", "Rock_Moss_2", "Rock_Moss_3", "Rock_Moss_4") { Rock = true },
+                new Decor(0.7f, 2.0f, 2.6f, "TreeStump_Moss", "WoodLog_Moss"),
+            },
+        },
+        new Theme
+        {
+            Key = "bataklik", RefGround = C("#3a4a30"),
+            TexA = "brown_mud_02.jpg", TexB = "mud_forest.jpg", TexPath = "forest_ground_04.jpg",
+            TexRock = "mossy_rock.jpg", RockTint = new Color(0.62f, 0.64f, 0.56f), RockHeight = 18f,
+            TileA = 6f, TileB = 7f, BAmount = 0.30f, Water = 0.30f, Tint = new Color(0.66f, 0.70f, 0.62f), PathWidth = 4.5f,
+            Palette = { ["Green"] = C("#4a5628"), ["DarkGreen"] = C("#3a4423"), ["Wood"] = C("#4a3a2c") },
+            Count = 1900, Groves = 50, GroveRadius = 26f, GroveShare = 0.7f,
+            Decors = new[]
+            {
+                new Decor(2.2f, 2.8f, 3.8f, "Willow_1", "Willow_2", "Willow_3") { Tree = true },
+                new Decor(1.6f, 2.6f, 3.6f, "Willow_Dead_1", "Willow_Dead_2", "CommonTree_Dead_1", "CommonTree_Dead_2", "CommonTree_Dead_3") { Tree = true },
+                new Decor(0.6f, 2.4f, 3.2f, "BirchTree_Dead_1", "BirchTree_Dead_2") { Tree = true },
+                new Decor(2.6f, 1.4f, 2.4f, "Grass", "Grass_2", "Plant_4") { Small = true },
+                new Decor(1.6f, 1.6f, 2.4f, "Lilypad") { Small = true, Water = true },
+                new Decor(0.9f, 2.0f, 3.2f, "Rock_Moss_1", "Rock_Moss_2", "Rock_Moss_3") { Rock = true },
+                new Decor(0.7f, 2.0f, 2.6f, "WoodLog_Moss", "TreeStump_Moss"),
+            },
+        },
+        new Theme
+        {
+            Key = "kanyon", RefGround = C("#8a4a2a"),
+            TexA = "red_sand.jpg", TexB = "cracked_red_ground.jpg", TexPath = "rocky_trail.jpg", Saturation = 0.72f, PathBright = 0.72f,
+            TexRock = "cliff_side.jpg", TileRock = 12f, RockTint = new Color(0.92f, 0.78f, 0.70f), RockHeight = 14f,
+            TileA = 6f, TileB = 7f, BAmount = 0.40f, Tint = new Color(0.80f, 0.72f, 0.68f), PathWidth = 6f,
+            Palette = { ["Green"] = C("#5f7a3a"), ["Wood"] = C("#6a4a34") },
+            Count = 1100, Groves = 25, GroveRadius = 20f, GroveShare = 0.3f,
+            Decors = new[]
+            {
+                new Decor(3.0f, 2.5f, 6.5f, "Rock_1", "Rock_2", "Rock_3", "Rock_4", "Rock_5", "Rock_6", "Rock_7") { Rock = true },
+                new Decor(0.9f, 8f, 16f, "Rock_4", "Rock_6", "Rock_7", "Rock_5") { Rock = true },   // kaya kütleleri
+                new Decor(1.6f, 1.6f, 2.8f, "Cactus_1", "Cactus_2", "Cactus_3", "Cactus_4", "Cactus_5"),
+                new Decor(0.6f, 1.6f, 2.4f, "CactusFlowers_2", "CactusFlowers_3"),
+                new Decor(0.8f, 2.4f, 3.4f, "CommonTree_Dead_1", "CommonTree_Dead_3", "BirchTree_Dead_1") { Tree = true },
+                new Decor(1.4f, 1.2f, 2.0f, "Plant_1", "Grass_Short") { Small = true },
+            },
+        },
+    };
+
+    public static Theme ThemeFor(int mapId, Color ground)
+    {
+        switch (mapId)
+        {
+            case 1: return Themes[0];
+            case 2: return Themes[1];
+            case 3: return Themes[2];
+            case 4: return Themes[3];
+        }
+        Theme best = Themes[0];
+        float bd = float.MaxValue;
+        foreach (var t in Themes)
+        {
+            var g = t.RefGround;
+            float d = (g.R - ground.R) * (g.R - ground.R) + (g.G - ground.G) * (g.G - ground.G) + (g.B - ground.B) * (g.B - ground.B);
+            if (d < bd) { bd = d; best = t; }
+        }
+        return best;
+    }
+
+    // ---------------------------------------------------------------- zemin
+
+    static Shader _groundShader;
+    static ImageTexture _noise;
+    static readonly Dictionary<string, Texture2D> _tex = new Dictionary<string, Texture2D>();
+
+    /// Tek seferde üretilen, dikişsiz tekrar eden gri gürültü dokusu (zemindeki lekeler ve su için).
+    static Texture2D Noise()
+    {
+        if (_noise != null) return _noise;
+        var fn = new FastNoiseLite
+        {
+            NoiseType = FastNoiseLite.NoiseTypeEnum.SimplexSmooth,
+            Frequency = 0.006f,
+            FractalType = FastNoiseLite.FractalTypeEnum.Fbm,
+            FractalOctaves = 4,
+            Seed = 1337,
+        };
+        var img = fn.GetSeamlessImage(512, 512);
+        img.Convert(Image.Format.L8);
+        // Kontrastı aç: 0..1 aralığını kullansın.
+        float lo = 1f, hi = 0f;
+        for (int y = 0; y < 512; y++)
+        for (int x = 0; x < 512; x++) { float v = img.GetPixel(x, y).R; lo = Mathf.Min(lo, v); hi = Mathf.Max(hi, v); }
+        for (int y = 0; y < 512; y++)
+        for (int x = 0; x < 512; x++)
+        {
+            float v = (img.GetPixel(x, y).R - lo) / Mathf.Max(0.001f, hi - lo);
+            img.SetPixel(x, y, new Color(v, v, v));
+        }
+        _noiseImg = (Image)img.Duplicate();
+        img.GenerateMipmaps();
+        _noise = ImageTexture.CreateFromImage(img);
+        return _noise;
+    }
+
+    static Texture2D Tex(string file)
+    {
+        if (string.IsNullOrEmpty(file)) return null;
+        if (_tex.TryGetValue(file, out var t)) return t;
+        t = ResourceLoader.Exists(TexDir + file) ? GD.Load<Texture2D>(TexDir + file) : null;
+        _tex[file] = t;
+        return t;
+    }
+
+    public static Material GroundMaterial(Theme th, Rect2 area, Vector2? plaza, float plazaRadius, bool crossRoads)
+    {
+        _groundShader ??= GD.Load<Shader>("res://Doga/zemin.gdshader");
+        var m = new ShaderMaterial { Shader = _groundShader };
+        m.SetShaderParameter("tex_a", Tex(th.TexA));
+        m.SetShaderParameter("tex_b", Tex(th.TexB) ?? Tex(th.TexA));
+        m.SetShaderParameter("tex_path", Tex(th.TexPath) ?? Tex(th.TexA));
+        m.SetShaderParameter("tex_plaza", Tex(th.TexPlaza) ?? Tex(th.TexPath) ?? Tex(th.TexA));
+        m.SetShaderParameter("noise_tex", Noise());
+        m.SetShaderParameter("tile_a", th.TileA);
+        m.SetShaderParameter("tile_b", th.TileB);
+        m.SetShaderParameter("tile_path", th.TilePath);
+        m.SetShaderParameter("b_amount", th.BAmount);
+        m.SetShaderParameter("tint", new Vector3(th.Tint.R, th.Tint.G, th.Tint.B));
+        m.SetShaderParameter("water_amount", th.Water);
+        var rockTex = Tex(th.TexRock);
+        if (rockTex != null)
+        {
+            m.SetShaderParameter("tex_rock", rockTex);
+            m.SetShaderParameter("tile_rock", th.TileRock);
+            m.SetShaderParameter("rock_tint", new Vector3(th.RockTint.R, th.RockTint.G, th.RockTint.B));
+            m.SetShaderParameter("rock_height", th.RockHeight);
+            m.SetShaderParameter("rock_amount", 1f);
+        }
+        m.SetShaderParameter("saturation", th.Saturation);
+        m.SetShaderParameter("path_bright", th.PathBright);
+        var center = plaza ?? area.GetCenter();
+        m.SetShaderParameter("path_center", center);
+        m.SetShaderParameter("path_width", th.PathWidth);
+        m.SetShaderParameter("path_ns", 1f);
+        m.SetShaderParameter("path_ew", crossRoads ? 1f : 0f);
+        m.SetShaderParameter("path_z_range", new Vector2(area.Position.Y - 50, area.End.Y + 50));
+        if (plaza.HasValue)
+        {
+            m.SetShaderParameter("plaza_center", plaza.Value);
+            m.SetShaderParameter("plaza_radius", plazaRadius);
+        }
+        return m;
+    }
+
+    /// Gölgelendiricideki su lekeleriyle aynı yerleri bulmak için gürültü dokusu C#'ta da okunur (nilüferler).
+    static Image _noiseImg;
+    static float NoiseAt(Vector2 p, float scale, float offset)
+    {
+        if (_noiseImg == null) Noise();
+        float u = p.X * scale + offset, v = p.Y * scale + offset;
+        u -= Mathf.Floor(u); v -= Mathf.Floor(v);
+        return _noiseImg.GetPixel((int)(u * 511.99f), (int)(v * 511.99f)).R;
+    }
+
+    // ---------------------------------------------------------------- bitkiler
+
+    static readonly Dictionary<string, Mesh> _meshes = new Dictionary<string, Mesh>();
+
+    /// Modeli yükler ve malzemelerini telefona uygun (mat, tek renk) malzemelerle değiştirir. Tema paleti renkleri değiştirir.
+    static Mesh Model(string name, Theme th, Color? rock)
+    {
+        string key = th.Key + "/" + name;
+        if (_meshes.TryGetValue(key, out var cached)) return cached;
+        string path = ModelDir + name + ".obj";
+        if (!ResourceLoader.Exists(path)) { _meshes[key] = null; return null; }
+        var src = GD.Load<Mesh>(path);
+        if (src == null) { _meshes[key] = null; return null; }
+        var mesh = (Mesh)src.Duplicate();
+        for (int s = 0; s < mesh.GetSurfaceCount(); s++)
+        {
+            var old = mesh.SurfaceGetMaterial(s) as BaseMaterial3D;
+            string mname = old?.ResourceName ?? "";
+            int dot = mname.IndexOf('.');
+            if (dot > 0) mname = mname.Substring(0, dot);
+            Color c = old != null ? old.AlbedoColor.LinearToSrgb().Darkened(0.12f) : new Color(0.5f, 0.5f, 0.5f);
+            if (th.Palette.TryGetValue(mname, out var pc)) c = pc;
+            if (mname == "Rock" && rock.HasValue) c = rock.Value;
+            mesh.SurfaceSetMaterial(s, SharedMat(c));
+        }
+        _meshes[key] = mesh;
+        return mesh;
+    }
+
+    static readonly Dictionary<Color, StandardMaterial3D> _mats = new Dictionary<Color, StandardMaterial3D>();
+    static StandardMaterial3D SharedMat(Color c)
+    {
+        if (_mats.TryGetValue(c, out var m)) return m;
+        m = new StandardMaterial3D
+        {
+            AlbedoColor = c,
+            Roughness = 0.92f,
+            MetallicSpecular = 0.2f,
+            VertexColorUseAsAlbedo = true,   // MultiMesh örnek rengi (her ağaç biraz farklı ton)
+        };
+        _mats[c] = m;
+        return m;
+    }
+
+    public const float CellSize = 256f;
+
+    /// Haritaya süsleri saçar. keepOut: bu noktaya true dönen yerlere hiçbir şey konmaz (yol, geçit, şehir).
+    public static void Scatter(Node3D parent, Theme th, Rect2 area, float density, ulong seed, Color? rockColor,
+        System.Func<Vector2, Decor, bool> keepOut, IList<Vector2> extraGroves = null, TerrainMap terrain = null)
+    {
+        var rnd = new RandomNumberGenerator { Seed = seed };
+        float total = 0;
+        foreach (var d in th.Decors) total += d.Weight;
+        int n = (int)(th.Count * (density > 0 ? density : 1f));
+        int cols = Mathf.CeilToInt(area.Size.X / CellSize), rows = Mathf.CeilToInt(area.Size.Y / CellSize);
+        // (model, parça) → örnekler
+        var buckets = new Dictionary<(string, int), List<(Transform3D, Color)>>();
+        var decorOf = new Dictionary<string, Decor>();
+        int ng = Mathf.Max(1, th.Groves), ne = extraGroves?.Count ?? 0;
+        var groves = new Vector2[ng + ne];
+        for (int g = 0; g < ne; g++) groves[ng + g] = extraGroves[g];
+        for (int g = 0; g < ng; g++)
+            groves[g] = new Vector2(area.Position.X + rnd.RandfRange(40, area.Size.X - 40), area.Position.Y + rnd.RandfRange(40, area.Size.Y - 40));
+        int placed = 0;
+
+        bool Put(Vector2 p, Decor dec)
+        {
+            if (p.X < area.Position.X + 6 || p.X > area.End.X - 6 || p.Y < area.Position.Y + 6 || p.Y > area.End.Y - 6) return false;
+            if (dec.Water)
+            {
+                // Nilüfer: gölgelendiricideki su lekesiyle aynı gürültü (yaklaşık).
+                float w = NoiseAt(p, 0.0035f, 0f) * 0.55f + NoiseAt(p, 0.013f, 0.31f) * 0.45f;
+                if (terrain != null) w -= Mathf.Clamp(terrain.SurfaceLocal(p.X - terrain.OffX, p.Y), -2.5f, 3f) * 0.12f;
+                if (w < 1f - th.Water + 0.06f) return false;
+            }
+            if (keepOut(p, dec)) return false;
+            string model = dec.Models[rnd.RandiRange(0, dec.Models.Length - 1)];
+            float s = rnd.RandfRange(dec.MinScale, dec.MaxScale);
+            var basis = new Basis(Vector3.Up, rnd.RandfRange(0, Mathf.Tau)).Scaled(new Vector3(s, s, s));
+            int cell = Mathf.Clamp((int)((p.X - area.Position.X) / CellSize), 0, cols - 1)
+                       + Mathf.Clamp((int)((p.Y - area.Position.Y) / CellSize), 0, rows - 1) * cols;
+            float v = rnd.RandfRange(0.85f, 1.12f);
+            var tintC = new Color(v * rnd.RandfRange(0.96f, 1.04f), v, v * rnd.RandfRange(0.94f, 1.02f));
+            if (!buckets.TryGetValue((model, cell), out var list)) buckets[(model, cell)] = list = new List<(Transform3D, Color)>();
+            float y = dec.Water ? 0.02f : -0.05f;
+            if (terrain != null)
+            {
+                float lx = p.X - terrain.OffX;
+                y += terrain.SurfaceLocal(lx, p.Y);
+                // Yamaçta gövde havada kalmasın: en alçak köşeye otur.
+                float r = dec.Small ? 0.3f : 0.8f * s;
+                y = Mathf.Min(y, Mathf.Min(Mathf.Min(terrain.SurfaceLocal(lx - r, p.Y), terrain.SurfaceLocal(lx + r, p.Y)),
+                    Mathf.Min(terrain.SurfaceLocal(lx, p.Y - r), terrain.SurfaceLocal(lx, p.Y + r))) - 0.05f);
+                if (dec.Rock)
+                {
+                    // Kaya yamaca otursun: yüzey normaline göre eğ.
+                    var n = terrain.NormalLocal(lx, p.Y);
+                    var tilt = new Basis(new Quaternion(Vector3.Up, n));
+                    basis = tilt * basis;
+                }
+            }
+            list.Add((new Transform3D(basis, new Vector3(p.X, y, p.Y)), tintC));
+            decorOf[model] = dec;
+            return true;
+        }
+
+        for (int i = 0; i < n * 4 && placed < n; i++)
+        {
+            float r = rnd.Randf() * total;
+            Decor dec = th.Decors[0];
+            foreach (var d in th.Decors) { if (r < d.Weight) { dec = d; break; } r -= d.Weight; }
+            Vector2 p;
+            if (dec.Tree && rnd.Randf() < th.GroveShare)
+            {
+                // Koru: merkezin çevresinde (yakına daha sık).
+                var g = groves[rnd.RandiRange(0, groves.Length - 1)];
+                float ang = rnd.RandfRange(0, Mathf.Tau), rad = th.GroveRadius * Mathf.Sqrt(rnd.Randf()) * rnd.RandfRange(0.6f, 1.2f);
+                p = g + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * rad;
+            }
+            else
+                p = new Vector2(area.Position.X + rnd.RandfRange(10, area.Size.X - 10), area.Position.Y + rnd.RandfRange(10, area.Size.Y - 10));
+            if (dec.Small)
+            {
+                // Küçük bitkiler 3-5'li öbekler halinde.
+                int k = rnd.RandiRange(3, 5), ok = 0;
+                for (int j = 0; j < k; j++) if (Put(p + new Vector2(rnd.RandfRange(-2.5f, 2.5f), rnd.RandfRange(-2.5f, 2.5f)), dec)) ok++;
+                if (ok > 0) placed++;
+            }
+            else if (Put(p, dec)) placed++;
+        }
+
+        // Dağların dik yamaçlarına ve uçurumlara ek kayalar (dağlar çıplak görünmesin).
+        if (terrain != null)
+        {
+            Decor rockDec = null;
+            foreach (var d in th.Decors) if (d.Rock && (rockDec == null || d.MaxScale < rockDec.MaxScale)) rockDec = d;
+            if (rockDec != null)
+            {
+                int want = (int)(th.Count * 0.22f), got = 0;
+                for (int i = 0; i < want * 6 && got < want; i++)
+                {
+                    var p = new Vector2(area.Position.X + rnd.RandfRange(8, area.Size.X - 8), area.Position.Y + rnd.RandfRange(8, area.Size.Y - 8));
+                    if (terrain.WalkableLocal(p.X - terrain.OffX, p.Y)) continue;
+                    if (keepOut(p, rockDec)) continue;
+                    if (Put(p, rockDec)) got++;
+                }
+            }
+        }
+
+        int inst = 0;
+        foreach (var kv in buckets) inst += kv.Value.Count;
+        GD.Print($"[Doğa] {parent.Name} ({th.Key}): {placed} yerleşim, {inst} nesne, {buckets.Count} çizim grubu");
+        foreach (var kv in buckets)
+        {
+            var mesh = Model(kv.Key.Item1, th, rockColor);
+            if (mesh == null) continue;
+            var dec = decorOf[kv.Key.Item1];
+            var items = kv.Value;
+            var mm = new MultiMesh
+            {
+                TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
+                UseColors = true,
+                Mesh = mesh,
+                InstanceCount = items.Count,
+            };
+            for (int i = 0; i < items.Count; i++)
+            {
+                mm.SetInstanceTransform(i, items[i].Item1);
+                mm.SetInstanceColor(i, items[i].Item2);
+            }
+            parent.AddChild(new MultiMeshInstance3D
+            {
+                Name = kv.Key.Item1 + "_" + kv.Key.Item2,
+                Multimesh = mm,
+                CastShadow = dec.Small ? GeometryInstance3D.ShadowCastingSetting.Off : GeometryInstance3D.ShadowCastingSetting.On,
+                VisibilityRangeEnd = dec.Small ? 200f : 320f,
+                VisibilityRangeEndMargin = 10f,
+            });
+        }
+    }
+}

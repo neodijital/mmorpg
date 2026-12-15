@@ -1,6 +1,9 @@
 // Geliştirici aracı: oyunu kendi kendine oynatıp ekran görüntüsü alır (normal oyunda çalışmaz).
 // Kullanım (sunucular açıkken):
-//   godot --path client-godot -- --oto-test --cikti=/tmp/ekranlar [--sunucu=127.0.0.1]
+//   godot --path client-godot -- --oto-test --cikti=/tmp/ekranlar [--sunucu=127.0.0.1] [--sinif=1..4]
+//   --gecit: yalnızca geçit testi (geçitten geç, öbür haritada yürü, Şehre Dön tuşu)
+//   --vitrin=<kullanıcı>: var olan hesabın ilk karakteriyle girip çantanın ve eşya detayının görüntüsünü alır (şifre sifre123)
+//   --manzara: her bölgenin zemin ve ağaçlarının ekran görüntüsü (şehir + her geçitten bir bölge)
 // Akış: giriş → kayıt → karakter oluştur → karakter seç → oyuna gir → sohbet → joystick ile yürü → kamera döndür.
 
 using System;
@@ -54,6 +57,9 @@ public partial class DevAutomation : Node
         await Wait(1.0);
         await Shot("giris");
 
+        foreach (var a in OS.GetCmdlineUserArgs())
+            if (a.StartsWith("--vitrin=")) { await Showcase(ui, client, a.Substring(9)); return; }
+
         ui.Show(ui.Register);
         await Wait(0.3);
         await Shot("kayit");
@@ -64,7 +70,10 @@ public partial class DevAutomation : Node
         await Wait(0.3);
         await Shot("karakter_olustur");
 
-        var c = await client.CreateCharacterAsync("Deneme" + (DateTime.UtcNow.Ticks % 10000), CharacterClass.ClassMage, Faction.First);
+        var cls = CharacterClass.ClassMage;
+        foreach (var a in OS.GetCmdlineUserArgs())
+            if (a.StartsWith("--sinif=") && int.TryParse(a.Substring(8), out int n)) cls = (CharacterClass)n; // 1 savaşçı, 2 çevik, 3 büyücü, 4 rahip
+        var c = await client.CreateCharacterAsync("Deneme" + (DateTime.UtcNow.Ticks % 10000), cls, Faction.First);
         ui.SelectedCharacterId = c.Id;
         await ui.RefreshCharactersAsync();
         ui.Show(ui.CharacterSelect);
@@ -76,6 +85,9 @@ public partial class DevAutomation : Node
         if (client.State != ClientState.InWorld) throw new Exception("dünyaya girilemedi");
         await Wait(2.0);
         await Shot("oyun");
+        foreach (var a in OS.GetCmdlineUserArgs())
+            if (a == "--gecit") { await Gate(ui, client); return; }
+            else if (a.StartsWith("--manzara")) { await Scenery(ui, client); return; }
 
         client.SendChat(ChatChannel.ChatLocal, "Merhaba, burası yakın sohbet!");
         await Wait(1.2); // sunucudaki sohbet bekleme süresi (chat_cooldown) 700 ms
@@ -138,6 +150,14 @@ public partial class DevAutomation : Node
         await Wait(0.4);
         await Shot("karakter");
         ui.Hud.Stats.Close();
+        ui.Hud.ToggleMenu();
+        await Wait(0.4);
+        await Shot("menu");
+        ui.Hud.ToggleMenu();
+        ui.Hud.ToggleWorldMap();
+        await Wait(0.4);
+        await Shot("harita");
+        ui.Hud.ToggleWorldMap();
 
         // Tüccar ve pazarcı şehir merkezinde: yürü ve konuş.
         if (await GoTo(pc, "tuccar"))
@@ -230,6 +250,46 @@ public partial class DevAutomation : Node
         if (kills == 0) throw new Exception("hiç canavar öldürülemedi");
     }
 
+    /// Geçit: taşa dokun, öbür haritaya geç, sonra joystick'le yürü (geçitten sonra takılma hatası için).
+    async Task Gate(GameUI ui, GameClient client)
+    {
+        var pc = PlayerCombat.Instance;
+        var g = Nearest(EntityKind.Npc, x => x.TypeId == GateView.TypeId);
+        if (g == null) throw new Exception("geçit görünmüyor");
+        GD.Print($"[OTO-TEST] geçit: {g.DisplayName} ({g.GlobalPosition.DistanceTo(LocalPlayer.Instance.GlobalPosition):0} m)");
+        float x0 = LocalPlayer.Instance.Position.X;
+        pc.Select(g);
+        for (int i = 0; i < 200 && Mathf.Abs(LocalPlayer.Instance.Position.X - x0) < 200; i++) await Wait(0.1);
+        if (Mathf.Abs(LocalPlayer.Instance.Position.X - x0) < 200) throw new Exception("geçitten geçilemedi");
+        GD.Print($"[OTO-TEST] geçildi: {LocalPlayer.Instance.Position}");
+        for (int i = 0; i < 10; i++) { await Wait(0.3); GD.Print($"[OTO-TEST] boşta {i}: {LocalPlayer.Instance.Position} auto={(LocalPlayer.Instance.AutoTarget != null)}"); }
+        await Shot("gecit_sonrasi");
+        var win = (Vector2)DisplayServer.WindowGetSize();
+        var start = new Vector2(win.X * 0.15f, win.Y * 0.78f);
+        var startPos = LocalPlayer.Instance.Position;
+        Touch(0, start, true);
+        for (int i = 1; i <= 5; i++)
+        {
+            Drag(0, start + new Vector2(0, -win.Y * 0.03f * i), new Vector2(0, -win.Y * 0.03f));
+            await Wait(0.05);
+        }
+        await Wait(2.0);
+        Touch(0, start + new Vector2(0, -win.Y * 0.15f), false);
+        await Wait(1.0);
+        float moved = LocalPlayer.Instance.Position.DistanceTo(startPos);
+        GD.Print($"[OTO-TEST] geçitten sonra joystick ile yürünen: {moved:0.0} m, konum {LocalPlayer.Instance.Position}");
+        await Shot("gecit_yuru");
+        if (moved < 3f) throw new Exception("geçitten sonra yürünemedi");
+
+        // Şehre dön tuşu (sağ üstteki ilk buton).
+        ui.Hud.PressReturnToCity();
+        for (int i = 0; i < 30 && LocalPlayer.Instance.Position.X > 1100; i++) await Wait(0.1);
+        GD.Print($"[OTO-TEST] şehre dön sonrası konum: {LocalPlayer.Instance.Position}");
+        await Wait(1.0);
+        await Shot("sehre_don");
+        if (LocalPlayer.Instance.Position.X > 1100) throw new Exception("şehre dönülmedi");
+    }
+
     async Task WalkTo(Vector3 target, float stop)
     {
         var mark = new Node3D { Name = "Yuru" };
@@ -237,9 +297,101 @@ public partial class DevAutomation : Node
         mark.GlobalPosition = target;
         LocalPlayer.Instance.AutoTarget = mark;
         LocalPlayer.Instance.AutoStop = stop;
-        for (int i = 0; i < 120 && mark.GlobalPosition.DistanceTo(LocalPlayer.Instance.GlobalPosition) > stop + 2; i++) await Wait(0.1);
+        for (int i = 0; i < 300 && FlatDist(mark.GlobalPosition, LocalPlayer.Instance.GlobalPosition) > stop + 2; i++) await Wait(0.1);
         LocalPlayer.Instance.AutoTarget = null;
         mark.QueueFree();
+        GD.Print($"[OTO-TEST] yürüme hedefi {target}, varılan {LocalPlayer.Instance.GlobalPosition}");
+    }
+
+    static float FlatDist(Vector3 a, Vector3 b)
+    {
+        a.Y = b.Y = 0;
+        return a.DistanceTo(b);
+    }
+
+    /// Manzara turu: şehirde ve her geçidin götürdüğü bölgede, arayüz gizli ve açık birer görüntü.
+    async Task Scenery(GameUI ui, GameClient client)
+    {
+        var cam = CameraRig.Instance;
+        async Task Views(string tag)
+        {
+            float d0 = cam.Distance, p0 = cam.Pitch, y0 = cam.Yaw;
+            await Shot(tag);
+            ui.Hud.Visible = false;
+            cam.Distance = 26f; cam.Pitch = 28f;
+            await Wait(1.2);
+            await Shot(tag + "_genis");
+            cam.Yaw = y0 + 150f;
+            await Wait(1.2);
+            await Shot(tag + "_genis2");
+            // Kuş bakışı: dağlar, tepeler ve (şehirde) kale.
+            cam.Distance = 95f; cam.Pitch = 38f; cam.Yaw = y0 + 20f;
+            await Wait(1.5);
+            await Shot(tag + "_kus");
+            cam.Yaw = y0 + 200f;
+            await Wait(1.5);
+            await Shot(tag + "_kus2");
+            cam.Distance = d0; cam.Pitch = p0; cam.Yaw = y0;
+            ui.Hud.Visible = true;
+            await Wait(0.8);
+        }
+        await Views("sehir");
+        // Kalenin doğu kapısından çıkıp ilk canavar bölgesine yürü (seyrek canavarlar).
+        // Kalenin merkezi şehrin dirilme noktasıdır (genel.yaml → sehir: 500, 492); doğu kapısı z = 492'de.
+        await WalkTo(new Vector3(500, 0, 492), 2f);
+        await WalkTo(new Vector3(578, 0, 492), 2f);
+        await WalkTo(new Vector3(612, 0, 548), 3f);
+        await Wait(1.0);
+        {
+            float d0 = cam.Distance, p0 = cam.Pitch;
+            ui.Hud.Visible = false;
+            cam.Distance = 40f; cam.Pitch = 42f;
+            await Wait(1.5);
+            await Shot("sehir_canavarlar");
+            cam.Distance = d0; cam.Pitch = p0;
+            ui.Hud.Visible = true;
+        }
+        await WalkTo(new Vector3(578, 0, 492), 2f);
+        await WalkTo(new Vector3(505, 0, 505), 2f);
+        var pc = PlayerCombat.Instance;
+        var gates = new System.Collections.Generic.List<RemoteEntity>();
+        foreach (var e in WorldView.Instance.Entities)
+            if (IsInstanceValid(e) && e.Kind == EntityKind.Npc && e.TypeId == GateView.TypeId) gates.Add(e);
+        gates.Sort((a, b) => a.GlobalPosition.X.CompareTo(b.GlobalPosition.X));
+        var names = new[] { "orman", "bataklik", "kanyon" };
+        string only = null;
+        foreach (var a in OS.GetCmdlineUserArgs()) if (a.StartsWith("--manzara=")) only = a.Substring(10);
+        for (int k = 0; k < gates.Count && k < names.Length; k++)
+        {
+            if (only != null && names[k] != only) continue;
+            float x0 = LocalPlayer.Instance.Position.X;
+            var g = gates[k];
+            pc.Select(g);
+            for (int i = 0; i < 200 && Mathf.Abs(LocalPlayer.Instance.Position.X - x0) < 200; i++) await Wait(0.1);
+            if (Mathf.Abs(LocalPlayer.Instance.Position.X - x0) < 200) throw new Exception("geçitten geçilemedi: " + names[k]);
+            await Wait(2.5);
+            // Biraz içeri yürü (giriş yolu ağaçsız).
+            var win = (Vector2)DisplayServer.WindowGetSize();
+            var start = new Vector2(win.X * 0.15f, win.Y * 0.78f);
+            Touch(0, start, true);
+            Drag(0, start + new Vector2(win.X * 0.05f, -win.Y * 0.12f), new Vector2(win.X * 0.05f, -win.Y * 0.12f));
+            await Wait(4.0);
+            Touch(0, start, false);
+            await Wait(1.5);
+            await Views(names[k]);
+            ui.Hud.PressReturnToCity();
+            for (int i = 0; i < 40 && LocalPlayer.Instance.Position.X > 1100; i++) await Wait(0.1);
+            for (int i = 0; i < 50; i++)
+            {
+                await Wait(0.2);
+                gates.Clear();
+                foreach (var e in WorldView.Instance.Entities)
+                    if (IsInstanceValid(e) && e.Kind == EntityKind.Npc && e.TypeId == GateView.TypeId) gates.Add(e);
+                if (gates.Count >= names.Length) break;
+            }
+            GD.Print($"[OTO-TEST] şehirde görünen geçit: {gates.Count}");
+            gates.Sort((a, b) => a.GlobalPosition.X.CompareTo(b.GlobalPosition.X));
+        }
     }
 
     RemoteEntity Nearest(EntityKind kind, Func<RemoteEntity, bool> filter)
@@ -283,6 +435,28 @@ public partial class DevAutomation : Node
         Input.ParseInputEvent(new InputEventScreenDrag { Index = index, Position = pos, Relative = rel });
 
     async Task Wait(double seconds) => await ToSignal(GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
+
+    /// Eşya ikonları vitrini: çanta, birkaç eşyanın detay kutusu.
+    async Task Showcase(GameUI ui, GameClient client, string user)
+    {
+        await ui.LoginAndListAsync(user, "sifre123");
+        await Wait(0.5);
+        if (ui.Characters.Characters.Count == 0) throw new Exception("hesapta karakter yok");
+        ui.EnterWorld(ui.Characters.Characters[0].Id);
+        for (int i = 0; i < 100 && client.State != ClientState.InWorld; i++) await Wait(0.1);
+        for (int i = 0; i < 50 && client.Me == null; i++) await Wait(0.1);
+        await Wait(1.5);
+        ui.Hud.Inventory.Open();
+        await Wait(0.6);
+        await Shot("vitrin_canta");
+        foreach (var idx in new[] { 0, 3, 7 })
+        {
+            ui.Hud.Inventory.SlotPressed(idx);
+            await Wait(0.4);
+            await Shot("vitrin_detay" + idx);
+        }
+        ui.Hud.Inventory.Close();
+    }
 
     async Task Shot(string name)
     {

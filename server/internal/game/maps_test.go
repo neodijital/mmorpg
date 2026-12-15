@@ -1,0 +1,200 @@
+package game
+
+import (
+	"testing"
+	"time"
+
+	"mmo/internal/pb"
+	"mmo/internal/session"
+	"mmo/internal/store"
+)
+
+func TestMapsLayoutAndAreas(t *testing.T) {
+	d := loadTestData()
+	if len(d.Maps) < 4 || d.Maps[0].ID != 1 {
+		t.Fatalf("en az 4 harita olmalı, ilki şehrin haritası: %d", len(d.Maps))
+	}
+	orman := d.MapsByKod["orman"]
+	if orman == nil || orman.OffX != 1536 {
+		t.Fatalf("orman haritası 1536'dan başlamalı: %+v", orman)
+	}
+	if !d.Maps[0].Contains(d.Genel.Sehir.X, d.Genel.Sehir.Z) {
+		t.Fatal("şehir ilk haritada olmalı")
+	}
+	perMap := map[string]int{}
+	for _, a := range d.Areas {
+		h := d.MapAt(a.X, a.Z)
+		if h == nil || h.Kod != a.Harita {
+			t.Fatalf("%s bölgesi kendi haritasının içinde değil: %+v", a.Canavar, a)
+		}
+		perMap[a.Harita]++
+	}
+	for _, kod := range []string{"cayirlar", "orman", "bataklik", "kanyon"} {
+		if perMap[kod] < 8 {
+			t.Fatalf("%s haritasında canavar bölgesi az: %d", kod, perMap[kod])
+		}
+	}
+	for _, b := range d.Bosses {
+		if h := d.MapAt(b.X, b.Z); h == nil || h.Kod != b.Harita {
+			t.Fatalf("%s bossu kendi haritasında değil", b.Canavar)
+		}
+	}
+	for _, kod := range []string{"normal_k15", "normal_k20", "normal_k25", "normal_k30"} {
+		if p := d.Pools[kod]; p == nil || len(p.Esyalar) != 20 {
+			t.Fatalf("%s havuzunda 20 eşya olmalı", kod)
+		}
+	}
+}
+
+func TestGateTeleportsToOtherMap(t *testing.T) {
+	w := testWorld()
+	w.placeGates()
+	d := w.data
+	var g *gate
+	for i := range w.gates {
+		if w.gates[i].cfg.Hedef == "orman" && w.gates[i].from.ID == 1 {
+			g = &w.gates[i]
+		}
+	}
+	if g == nil {
+		t.Fatal("şehirde ormana giden geçit yok")
+	}
+	p, c := join(t, w, 1, "Gezgin", g.cfg.X, g.cfg.Z-3)
+	w.doTick()
+	c.drain()
+
+	// Eski istemci (0.4.0) geçitten geçemez: öbür haritada yürüyemezdi.
+	time.Sleep(100 * time.Millisecond)
+	w.handleMove(p, &pb.MoveRequest{Position: &pb.Vec2{X: g.cfg.X, Z: g.cfg.Z - 2}, Moving: true})
+	if !w.onCityMap(p.X, p.Z) {
+		t.Fatal("eski istemci geçitten geçmemeli")
+	}
+	w.teleport(p, g.cfg.X, g.cfg.Z-3)
+	c.drain()
+
+	p.clientVer = gateMinClient
+	time.Sleep(100 * time.Millisecond)
+	w.handleMove(p, &pb.MoveRequest{Position: &pb.Vec2{X: g.cfg.X, Z: g.cfg.Z - 2}, Moving: true})
+	ex, ez := d.MapsByKod["orman"].Entry()
+	if !within(p.X, p.Z, ex, ez, 3) {
+		t.Fatalf("oyuncu orman girişine ışınlanmalıydı: (%.0f, %.0f)", p.X, p.Z)
+	}
+	var corr *pb.PositionCorrection
+	for corr == nil {
+		corr = c.next(t).GetCorrection()
+	}
+	if corr.Position.X != p.X {
+		t.Fatalf("istemciye yeni konum gitmeli: %v", corr)
+	}
+	if s := w.snapshot(p); s.MapID != 2 {
+		t.Fatalf("kayıtta harita 2 olmalı: %d", s.MapID)
+	}
+
+	// Haritanın kenarından boşluğa (başka haritaya) yürünemez.
+	edge := d.MapsByKod["orman"].OffX
+	w.teleport(p, edge+0.2, 300)
+	c.drain()
+	time.Sleep(100 * time.Millisecond)
+	w.handleMove(p, &pb.MoveRequest{Position: &pb.Vec2{X: edge - 0.3, Z: 300}, Moving: true})
+	if p.X < edge {
+		t.Fatalf("harita dışına çıkılmamalı: %.1f", p.X)
+	}
+}
+
+func TestRecallToCity(t *testing.T) {
+	w := testWorld()
+	p, c := join(t, w, 1, "Donen", 0, 0)
+	p.clientVer = gateMinClient
+	far := w.data.MapsByKod["kanyon"]
+	w.teleport(p, far.OffX+500, 500)
+	c.drain()
+	s := w.data.Genel.Sehir
+
+	// Dövüşteyken dönülmez.
+	p.lastCombat = time.Now()
+	w.handleChat(p, &pb.ChatSend{Channel: pb.ChatChannel_CHAT_LOCAL, Text: "/sehir"})
+	if w.onCityMap(p.X, p.Z) {
+		t.Fatal("dövüşteyken şehre dönülmemeli")
+	}
+	p.lastCombat = time.Time{}
+	p.lastChat = time.Time{}
+	w.handleChat(p, &pb.ChatSend{Channel: pb.ChatChannel_CHAT_LOCAL, Text: "/Şehir"})
+	if !within(p.X, p.Z, s.X, s.Z, 3) {
+		t.Fatalf("şehre dönmeliydi: (%.0f, %.0f)", p.X, p.Z)
+	}
+	var corr *pb.PositionCorrection
+	for corr == nil {
+		env := c.next(t)
+		if m := env.GetChatMsg(); m != nil && m.Text == "/Şehir" {
+			t.Fatal("komut sohbete yazılmamalı")
+		}
+		corr = env.GetCorrection()
+	}
+	// Bekleme süresi.
+	w.teleport(p, far.OffX+500, 500)
+	p.lastChat = time.Time{}
+	w.handleChat(p, &pb.ChatSend{Channel: pb.ChatChannel_CHAT_LOCAL, Text: "/sehir"})
+	if w.onCityMap(p.X, p.Z) {
+		t.Fatal("bekleme süresi dolmadan dönülmemeli")
+	}
+}
+
+func TestOldClientOnOtherMapStartsInCity(t *testing.T) {
+	w := testWorld()
+	tc := newTestClient(t)
+	h := w.data.MapsByKod["orman"]
+	res := w.join(evJoin{conn: tc.conn, ticket: session.WorldTicket{AccountID: 8, CharacterID: 8},
+		char: &store.Character{ID: 8, AccountID: 8, Name: "Eski", MapID: h.ID, X: h.OffX + 500, Z: 500, Level: 10,
+			Class: int16(pb.CharacterClass_CLASS_WARRIOR), Faction: 1, HP: 100}, clientVer: 1})
+	if res.player == nil || !w.onCityMap(res.player.X, res.player.Z) {
+		t.Fatal("eski istemci şehirde başlamalı")
+	}
+}
+
+func TestJoinWithWrongMapStartsInCity(t *testing.T) {
+	w := testWorld()
+	tc := newTestClient(t)
+	// Kayıtta harita 3 yazıyor ama konum şehrin haritasında: tutarsız → şehir.
+	res := w.join(evJoin{conn: tc.conn, ticket: session.WorldTicket{AccountID: 9, CharacterID: 9},
+		char: &store.Character{ID: 9, AccountID: 9, Name: "Kayip", MapID: 3, X: 100, Z: 100, Level: 1,
+			Class: int16(pb.CharacterClass_CLASS_WARRIOR), Faction: 1, HP: 100}})
+	if res.player == nil {
+		t.Fatal("giriş başarısız")
+	}
+	s := w.data.Genel.Sehir
+	if res.player.X != s.X || res.player.Z != s.Z {
+		t.Fatalf("şehirde başlamalı: (%.0f, %.0f)", res.player.X, res.player.Z)
+	}
+	ew := res.resp.GetEnterWorldResp()
+	if ew.Character.MapId != 1 || ew.MapMax.X != 1024 {
+		t.Fatalf("şehrin haritası bildirilmeli: %v", ew)
+	}
+}
+
+func TestPopulateAllMaps(t *testing.T) {
+	w := testWorld()
+	w.data = loadTestData() // bölgelerle birlikte
+	w.Populate()
+	perMap := map[int32]int{}
+	for _, m := range w.monsters {
+		if m.isBoss {
+			continue
+		}
+		if h := w.data.MapAt(m.X, m.Z); h != nil {
+			perMap[h.ID]++
+		} else {
+			t.Fatalf("%s haritaların dışında doğdu: (%.0f, %.0f)", m.Name, m.X, m.Z)
+		}
+	}
+	for id := int32(1); id <= 4; id++ {
+		if perMap[id] < 50 {
+			t.Fatalf("%d. haritada canavar az: %d", id, perMap[id])
+		}
+	}
+	if len(w.gates) < 7 {
+		t.Fatalf("geçit taşları eksik: %d", len(w.gates))
+	}
+	for range 40 {
+		w.doTick()
+	}
+}

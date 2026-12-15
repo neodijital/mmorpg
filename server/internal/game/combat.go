@@ -27,8 +27,9 @@ func computeDerived(d *gamedata.Data, class pb.CharacterClass, level int32, allo
 	for slot := 1; slot < len(inv.Equip); slot++ {
 		if it := d.Items[inv.Equip[slot]]; it != nil {
 			st = st.Add(it.Bonus())
-			weaponAtk += it.Saldiri
-			gearArmor += it.Zirh
+			atk, arm := PlusStats(d, it, inv.EquipPlus[slot])
+			weaponAtk += atk
+			gearArmor += arm
 		}
 	}
 	r := derived{Stats: st}
@@ -86,3 +87,19 @@ func dist2(ax, az, bx, bz float32) float32 {
 }
 
 func within(ax, az, bx, bz, r float32) bool { return dist2(ax, az, bx, bz) <= r*r }
+
+// PlusStats, artılı eşyanın saldırı ve zırhı: taban × (1 + artıların toplam yüzdesi).
+// Kurgu belgesi "10.4": silahta saldırı, diğerlerinde zırh artar.
+func PlusStats(d *gamedata.Data, it *gamedata.Item, plus int) (atk, arm int32) {
+	atk, arm = it.Saldiri, it.Zirh
+	if plus <= 0 {
+		return
+	}
+	pct := float64(d.PlusBonus(plus)) / 100
+	if it.Tur == "silah" {
+		atk = int32(math.Round(float64(atk) * (1 + pct)))
+	} else {
+		arm = int32(math.Round(float64(arm) * (1 + pct)))
+	}
+	return
+}

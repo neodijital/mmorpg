@@ -1,0 +1,216 @@
+package gamedata
+
+import (
+	"fmt"
+	"math"
+	"math/rand/v2"
+
+	"mmo/internal/terrain"
+)
+
+// Arazi: haritalar.yaml'da bir haritanın engebesi (tepeler, dağlar, yaylalar). Ayrıntı: haritalar.yaml başı.
+type Arazi struct {
+	Tohum       uint32      `yaml:"tohum"`
+	Engebe      float32     `yaml:"engebe"`       // yumuşak dalgaların yüksekliği (m)
+	Dag         float32     `yaml:"dag"`          // harita kenarındaki dağların yüksekliği (m)
+	DagKalinlik float32     `yaml:"dag_kalinlik"` // kenar dağlarının içeri doğru genişliği (m)
+	Tepe        int         `yaml:"tepe"`         // rastgele yerleştirilen tepe sayısı (üstüne çıkılır)
+	IcDag       int         `yaml:"ic_dag"`       // rastgele dağ sayısı (zirvesine çıkılmaz)
+	Yayla       int         `yaml:"yayla"`        // rastgele yayla/kaya kütlesi (kenarı uçurum)
+	Cukur       int         `yaml:"cukur"`        // rastgele çukur (bataklık gölcüğü)
+	Ozel        []AraziOzel `yaml:"ozel"`         // elle konan tepe/dağ/yayla/çukur
+}
+
+// AraziOzel: elle yerleştirilen tek bir yer şekli (haritanın kendi koordinatı).
+type AraziOzel struct {
+	Tur       string  `yaml:"tur"` // tepe, dag, yayla, cukur
+	X         float32 `yaml:"x"`
+	Z         float32 `yaml:"z"`
+	Yaricap   float32 `yaml:"yaricap"`
+	Yukseklik float32 `yaml:"yukseklik"`
+}
+
+// Sur: şehrin kalesi (genel.yaml → sehir.sur). Kare; dört yönde kapı.
+type Sur struct {
+	Yari      float32 `yaml:"yari"`      // merkezden surlara uzaklık (m); 0 = kale yok
+	Kapi      float32 `yaml:"kapi"`      // kapı açıklığı (m)
+	Kalinlik  float32 `yaml:"kalinlik"`  // sur kalınlığı (m)
+	Yukseklik float32 `yaml:"yukseklik"` // sur yüksekliği (m, sadece görünüş)
+}
+
+var araziTur = map[string]int32{"tepe": terrain.KindHill, "dag": terrain.KindMount, "yayla": terrain.KindMesa, "cukur": terrain.KindHollow}
+
+// CastleBlocks, surların ve kulelerin yürünemeyen kutuları (haritanın kendi koordinatı).
+func CastleBlocks(cx, cz float32, s Sur) []terrain.Box {
+	if s.Yari <= 0 {
+		return nil
+	}
+	y, g, t := s.Yari, s.Kapi/2, s.Kalinlik/2
+	var out []terrain.Box
+	// Dört duvar, ortalarında kapı boşluğu.
+	for _, side := range [][2]float32{{0, 1}, {0, -1}, {1, 0}, {-1, 0}} {
+		if side[0] == 0 { // kuzey/güney: x boyunca uzanır
+			z := cz + side[1]*y
+			out = append(out, terrain.Box{MinX: cx - y, MinZ: z - t, MaxX: cx - g, MaxZ: z + t},
+				terrain.Box{MinX: cx + g, MinZ: z - t, MaxX: cx + y, MaxZ: z + t})
+			for _, sx := range []float32{-1, 1} { // kapı kuleleri
+				tx := cx + sx*(g+3)
+				out = append(out, terrain.Box{MinX: tx - 3, MinZ: z - 3, MaxX: tx + 3, MaxZ: z + 3})
+			}
+		} else {
+			x := cx + side[0]*y
+			out = append(out, terrain.Box{MinX: x - t, MinZ: cz - y, MaxX: x + t, MaxZ: cz - g},
+				terrain.Box{MinX: x - t, MinZ: cz + g, MaxX: x + t, MaxZ: cz + y})
+			for _, sz := range []float32{-1, 1} {
+				tz := cz + sz*(g+3)
+				out = append(out, terrain.Box{MinX: x - 3, MinZ: tz - 3, MaxX: x + 3, MaxZ: tz + 3})
+			}
+		}
+	}
+	for _, c := range [][2]float32{{-1, -1}, {1, -1}, {-1, 1}, {1, 1}} { // köşe kuleleri
+		x, z := cx+c[0]*y, cz+c[1]*y
+		out = append(out, terrain.Box{MinX: x - 4, MinZ: z - 4, MaxX: x + 4, MaxZ: z + 4})
+	}
+	return out
+}
+
+// buildTerrain, her haritanın arazi tarifini kurar ve ızgarasını hesaplar. Rastgele yer şekilleri
+// canavar bölgelerine, boss yerlerine, geçitlere, girişe ve şehre konmaz (tohum aynıysa hep aynı yere düşer).
+func (d *Data) buildTerrain(bad func(string, ...any)) {
+	s := d.Genel.Sehir
+	for _, h := range d.Maps {
+		a := h.Arazi
+		def := &terrain.Def{Seed: a.Tohum, Size: h.Size, Rough: a.Engebe, Mount: a.Dag, MountWidth: a.DagKalinlik,
+			MaxSlope: terrain.DefMaxSlope}
+		if def.Seed == 0 {
+			def.Seed = uint32(h.ID) * 1013
+		}
+		type circle struct{ x, z, r float32 }
+		var keep []circle // rastgele dağ/yayla konmayacak yerler
+		// Yollar ve düz alanlar.
+		hasCity := h.Contains(s.X, s.Z)
+		if hasCity {
+			cx, cz := s.X-h.OffX, s.Z
+			def.Roads = append(def.Roads,
+				terrain.Road{X0: cx, Z0: 0, X1: cx, Z1: h.Size, W: 6, Blend: 22},
+				terrain.Road{X0: 0, Z0: cz, X1: h.Size, Z1: cz, W: 6, Blend: 22})
+			r := s.GuvenliYaricap
+			if s.Sur.Yari > 0 {
+				r = max(r, s.Sur.Yari*1.42+6)
+				def.Blocks = CastleBlocks(cx, cz, s.Sur)
+			}
+			def.Flats = append(def.Flats, terrain.Flat{X: cx, Z: cz, R: r, Blend: 35})
+			keep = append(keep, circle{cx, cz, r + 60})
+		} else {
+			def.Roads = append(def.Roads, terrain.Road{X0: h.Size / 2, Z0: 0, X1: h.Size / 2, Z1: h.Size, W: 6, Blend: 22})
+		}
+		def.Flats = append(def.Flats, terrain.Flat{X: h.Giris[0], Z: h.Giris[1], R: 18, Blend: 20})
+		keep = append(keep, circle{h.Giris[0], h.Giris[1], 40})
+		for _, g := range h.Gecitler {
+			def.Flats = append(def.Flats, terrain.Flat{X: g.X - h.OffX, Z: g.Z, R: 8, Blend: 14})
+			keep = append(keep, circle{g.X - h.OffX, g.Z, 30})
+		}
+		for _, ar := range d.Areas {
+			if ar.Harita == h.Kod {
+				keep = append(keep, circle{ar.X - h.OffX, ar.Z, ar.Yaricap + 12})
+			}
+		}
+		for _, b := range d.Bosses {
+			if b.Harita == h.Kod {
+				keep = append(keep, circle{b.X - h.OffX, b.Z, 35})
+			}
+		}
+		for i, o := range a.Ozel {
+			k, ok := araziTur[o.Tur]
+			if !ok || o.Yaricap <= 0 {
+				bad("haritalar.yaml: %s: arazi.ozel %d: tur tepe/dag/yayla/cukur olmalı, yaricap > 0", h.Kod, i+1)
+				continue
+			}
+			def.Features = append(def.Features, terrain.Feature{Kind: k, X: o.X, Z: o.Z, R: o.Yaricap, H: o.Yukseklik})
+		}
+		rng := rand.New(rand.NewPCG(uint64(def.Seed), 77))
+		place := func(n int, kind int32, rMin, rMax, hMin, hMax float32, avoid bool) {
+			lo := max(a.DagKalinlik*0.6, 30)
+			for c := 0; c < n; c++ {
+				for try := 0; try < 300; try++ {
+					r := rMin + rng.Float32()*(rMax-rMin)
+					x := lo + rng.Float32()*(h.Size-2*lo)
+					z := lo + rng.Float32()*(h.Size-2*lo)
+					okp := true
+					if avoid {
+						for _, k := range keep {
+							if dist32(x, z, k.x, k.z) < k.r+r*1.15 {
+								okp = false
+								break
+							}
+						}
+						for _, rd := range def.Roads {
+							if segDist32(x, z, rd) < r*1.15+rd.W+8 {
+								okp = false
+								break
+							}
+						}
+						for _, f := range def.Features {
+							if f.Kind != terrain.KindHill && dist32(x, z, f.X, f.Z) < (r+f.R)*0.9 {
+								okp = false
+								break
+							}
+						}
+					}
+					if okp {
+						def.Features = append(def.Features, terrain.Feature{Kind: kind, X: x, Z: z, R: r, H: hMin + rng.Float32()*(hMax-hMin)})
+						break
+					}
+				}
+			}
+		}
+		place(a.IcDag, terrain.KindMount, 30, 65, 30, 60, true)
+		place(a.Yayla, terrain.KindMesa, 15, 40, 8, 18, true)
+		place(a.Tepe, terrain.KindHill, 40, 100, 6, 18, false)
+		place(a.Cukur, terrain.KindHollow, 18, 40, 1.2, 2.5, false)
+		h.TerrainDef = def
+		h.Terrain = terrain.Build(def)
+		// Canavar bölgelerinin merkezi, giriş ve geçitler yürünebilir olmalı.
+		chk := func(what string, x, z float32) {
+			if !h.Terrain.Walkable(x, z) {
+				bad("haritalar.yaml: %s: %s (%.0f, %.0f) arazide yürünemeyen bir yere (dağ/uçurum/sur) düştü", h.Kod, what, x, z)
+			}
+		}
+		chk("giriş", h.Giris[0], h.Giris[1])
+		for _, g := range h.Gecitler {
+			chk(g.Hedef+" geçidi", g.X-h.OffX, g.Z)
+		}
+		for _, ar := range d.Areas {
+			if ar.Harita == h.Kod {
+				chk(fmt.Sprintf("%s bölgesi", ar.Canavar), ar.X-h.OffX, ar.Z)
+			}
+		}
+		if hasCity {
+			chk("şehir (dirilme noktası)", s.X-h.OffX, s.Z)
+		}
+	}
+}
+
+func dist32(ax, az, bx, bz float32) float32 {
+	dx, dz := ax-bx, az-bz
+	return float32(math.Sqrt(float64(dx*dx + dz*dz)))
+}
+
+func segDist32(x, z float32, r terrain.Road) float32 {
+	dx, dz := r.X1-r.X0, r.Z1-r.Z0
+	l2 := dx*dx + dz*dz
+	var t float32
+	if l2 > 0 {
+		t = min(max(((x-r.X0)*dx+(z-r.Z0)*dz)/l2, 0), 1)
+	}
+	return dist32(x, z, r.X0+t*dx, r.Z0+t*dz)
+}
+
+// Walkable, dünya koordinatında (x, z) yürünebilir mi (haritası/arazisi yoksa her yer yürünür).
+func (d *Data) Walkable(x, z float32) bool {
+	h := d.MapAt(x, z)
+	if h == nil || h.Terrain == nil {
+		return true
+	}
+	return h.Terrain.Walkable(x-h.OffX, z)
+}

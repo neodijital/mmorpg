@@ -9,11 +9,11 @@ public static class Settings
     public const string DefaultServerHost = "185.210.93.176";
     public const int LoginPort = 7000;
     /// Sunucudaki min_client_version'dan küçükse giriş reddedilir.
-    public const int ClientVersion = 1;
+    public const int ClientVersion = 3; // 2: geçitler ve çoklu harita (sunucu gateMinClient); 3: arazi (sunucu terrainMinClient)
     /// Uygulama sürümü. export_presets.cfg'deki version/code ve version/name ile AYNI olmalı;
     /// açılışta sunucudaki (server/guncelleme) APK'nın kodu bundan büyükse "Güncelle" sorulur.
-    public const int AppVersionCode = 3;
-    public const string AppVersionName = "0.3.0";
+    public const int AppVersionCode = 11;
+    public const string AppVersionName = "0.10.0";
 
     const string Path = "user://ayarlar.cfg";
     static ConfigFile _cfg;

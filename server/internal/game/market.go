@@ -32,7 +32,7 @@ func (w *World) LoadMarket(listings []store.Listing, maxID int64) {
 
 func (w *World) snapshot(p *Player) *store.Character {
 	p.char.X, p.char.Z, p.char.Yaw = p.X, p.Z, p.Yaw
-	p.char.MapID = w.cfg.MapID
+	p.char.MapID = w.mapID(p.X, p.Z)
 	p.char.Level = p.Level
 	p.char.Exp, p.char.Gold, p.char.HP, p.char.MP = p.exp, p.gold, p.HP, p.MP
 	if p.Dead {
@@ -91,24 +91,24 @@ func (w *World) handleMarketList(p *Player, seq uint32, req *pb.MarketListReques
 		w.marketResp(p, seq, listResp(pb.ResultCode_ERR_LIMIT_REACHED, fmt.Sprintf("en fazla %d ilan açabilirsin", pz.EnFazlaIlan)))
 		return
 	}
-	itemID := p.inv.Slots[slot].ID
+	itemID, plus := p.inv.Slots[slot].ID, p.inv.Slots[slot].Plus
 	p.inv.Take(slot, count)
 	p.invDirty = true
 	now := time.Now()
 	w.nextListingID++
 	l := &store.Listing{
-		ID: w.nextListingID, SellerCharID: p.char.ID, SellerName: p.Name, ItemID: itemID, Count: count,
+		ID: w.nextListingID, SellerCharID: p.char.ID, SellerName: p.Name, ItemID: itemID, Count: count, Plus: plus,
 		Price: req.Price, CreatedAt: now, ExpiresAt: now.Add(time.Duration(pz.IlanSuresiSaat) * time.Hour),
 	}
 	w.market[l.ID] = l
 	w.saver.Market(&store.MarketOp{InsertListings: []store.Listing{*l}, Chars: []*store.Character{w.snapshot(p)}})
 	p.lastSave = now
-	w.marketResp(p, seq, listResp(pb.ResultCode_OK, fmt.Sprintf("%s pazara kondu: %d Gold", w.data.Items[itemID].Ad, req.Price)))
+	w.marketResp(p, seq, listResp(pb.ResultCode_OK, fmt.Sprintf("%s pazara kondu: %d Gold", plusName(w.data.Items[itemID].Ad, plus), req.Price)))
 }
 
 func (w *World) listingPB(l *store.Listing, viewer int64) *pb.MarketListing {
 	return &pb.MarketListing{Id: l.ID, ItemId: l.ItemID, Count: int32(l.Count), Price: l.Price,
-		SellerName: l.SellerName, ExpiresAtMs: l.ExpiresAt.UnixMilli(), Mine: l.SellerCharID == viewer}
+		SellerName: l.SellerName, ExpiresAtMs: l.ExpiresAt.UnixMilli(), Mine: l.SellerCharID == viewer, Plus: int32(l.Plus)}
 }
 
 func (w *World) handleMarketSearch(p *Player, seq uint32, req *pb.MarketSearchRequest) {
@@ -127,6 +127,9 @@ func (w *World) handleMarketSearch(p *Player, seq uint32, req *pb.MarketSearchRe
 			continue
 		}
 		if (req.MinLevel > 0 && it.Seviye < req.MinLevel) || (req.MaxLevel > 0 && it.Seviye > req.MaxLevel) {
+			continue
+		}
+		if req.MinPlus > 0 && l.Plus < int(req.MinPlus) {
 			continue
 		}
 		if q != "" && !strings.Contains(trLower.String(it.Ad), q) {
@@ -174,17 +177,17 @@ func (w *World) handleMarketBuy(p *Player, seq uint32, req *pb.MarketBuyRequest)
 	}
 	delete(w.market, l.ID)
 	p.gold -= l.Price
-	p.inv.Add(w.data, l.ItemID, l.Count)
+	p.inv.AddPlus(w.data, l.ItemID, l.Count, l.Plus)
 	p.invDirty, p.stateDirty = true, true
 	tax := int64(math.Floor(float64(l.Price) * float64(w.data.Genel.Pazar.VergiYuzde) / 100))
 	earn := l.Price - tax
 	op := &store.MarketOp{
 		DeleteListings: []int64{l.ID},
 		Sales: []store.Sale{{ListingID: l.ID, SellerCharID: l.SellerCharID, BuyerCharID: p.char.ID,
-			ItemID: l.ItemID, Count: l.Count, Price: l.Price, Tax: tax}},
+			ItemID: l.ItemID, Count: l.Count, Plus: l.Plus, Price: l.Price, Tax: tax}},
 		Chars: []*store.Character{w.snapshot(p)},
 	}
-	itemName := w.data.Items[l.ItemID].Ad
+	itemName := plusName(w.data.Items[l.ItemID].Ad, l.Plus)
 	if seller := w.byChar[l.SellerCharID]; seller != nil {
 		seller.gold += earn
 		seller.stateDirty = true
@@ -212,7 +215,7 @@ func (w *World) handleMarketCancel(p *Player, seq uint32, req *pb.MarketCancelRe
 		return
 	}
 	delete(w.market, l.ID)
-	p.inv.Add(w.data, l.ItemID, l.Count)
+	p.inv.AddPlus(w.data, l.ItemID, l.Count, l.Plus)
 	p.invDirty = true
 	w.saver.Market(&store.MarketOp{DeleteListings: []int64{l.ID}, Chars: []*store.Character{w.snapshot(p)}})
 	w.marketResp(p, seq, cancelResp(pb.ResultCode_OK, "ilan kaldırıldı, eşya envanterine döndü"))
@@ -228,17 +231,17 @@ func (w *World) expireListings(now time.Time) {
 		op := &store.MarketOp{DeleteListings: []int64{id}}
 		name := l.ItemID
 		if it := w.data.Items[l.ItemID]; it != nil {
-			name = it.Ad
+			name = plusName(it.Ad, l.Plus)
 		}
 		seller := w.byChar[l.SellerCharID]
 		if seller != nil && w.data.Items[l.ItemID] != nil &&
 			seller.inv.Space(w.data, []gamedata.ItemCount{{Item: l.ItemID, Count: l.Count}}) {
-			seller.inv.Add(w.data, l.ItemID, l.Count)
+			seller.inv.AddPlus(w.data, l.ItemID, l.Count, l.Plus)
 			seller.invDirty = true
 			op.Chars = []*store.Character{w.snapshot(seller)}
 			w.sendSystem(seller, fmt.Sprintf("Pazardaki %s satılmadı, envanterine döndü.", name))
 		} else {
-			op.Deliveries = []store.Delivery{{CharacterID: l.SellerCharID, ItemID: l.ItemID, Count: l.Count,
+			op.Deliveries = []store.Delivery{{CharacterID: l.SellerCharID, ItemID: l.ItemID, Count: l.Count, Plus: l.Plus,
 				Reason: "Pazardaki " + name + " satılmadı"}}
 		}
 		w.saver.Market(op)
@@ -261,7 +264,7 @@ func (w *World) applyDeliveries(p *Player, ds []store.Delivery) {
 			if !p.inv.Space(w.data, []gamedata.ItemCount{{Item: d.ItemID, Count: d.Count}}) {
 				continue
 			}
-			p.inv.Add(w.data, d.ItemID, d.Count)
+			p.inv.AddPlus(w.data, d.ItemID, d.Count, d.Plus)
 		}
 		p.gold += d.Gold
 		done = append(done, d.ID)
@@ -277,4 +280,12 @@ func (w *World) applyDeliveries(p *Player, ds []store.Delivery) {
 	p.invDirty, p.stateDirty = true, true
 	w.saver.Market(&store.MarketOp{DeleteDeliveries: done, Chars: []*store.Character{w.snapshot(p)}})
 	p.pendingNotes = append(p.pendingNotes, notes...)
+}
+
+// plusName, eşya adının başına artısını ekler: "+5 Çelik Kılıç".
+func plusName(name string, plus int) string {
+	if plus > 0 {
+		return fmt.Sprintf("+%d %s", plus, name)
+	}
+	return name
 }

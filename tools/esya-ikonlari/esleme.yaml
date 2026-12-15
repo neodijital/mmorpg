@@ -1,0 +1,275 @@
+# Eşya kodu -> game-icons.net ikonu (yazar/ad). Bkz. OKU.md.
+# Alanlar: ikon (zorunlu), renk (yoksa esyalar.yaml'daki renk), rozet (sağ alttaki küçük ikon), rozet_renk.
+# Gruplar (aşağıda) her eşyaya ayrıca yazmadan rozet verir: değerli taş ve sınıf takıları.
+
+gruplar:
+  # Değerli taş rozetleri (kod "yakut_", "zumrut_", "safir_", "kehribar_" ile başlıyorsa)
+  taslar:
+    yakut:    { rozet: lorc/cut-diamond,          rozet_renk: "#e0303c" }
+    zumrut:   { rozet: lorc/emerald,              rozet_renk: "#30c060" }
+    safir:    { rozet: lorc/saphir,               rozet_renk: "#3a6cf0" }
+    kehribar: { rozet: delapouite/amber-mosquito, rozet_renk: "#f0a020" }
+  # Metal: gövde rengi (altın / platin)
+  metaller:
+    altin:  "#e0b84a"
+    platin: "#d8e0ec"
+  # Sınıf takı setleri (kod "alp_", "akinci_", "kam_", "otaci_" ile başlıyorsa) — takılara sınıf rozeti
+  siniflar:
+    alp:    { rozet: lorc/swords-emblem, rozet_renk: "#f0d070" }
+    akinci: { rozet: lorc/cloak-dagger,  rozet_renk: "#f0d070" }
+    kam:    { rozet: lorc/crystal-ball,  rozet_renk: "#f0d070" }
+    otaci:  { rozet: lorc/holy-symbol,   rozet_renk: "#f0d070" }
+
+esyalar:
+  # ---- İksirler ve parşömenler
+  kucuk_can_iksiri:  { ikon: lorc/standing-potion }
+  orta_can_iksiri:   { ikon: delapouite/health-potion }
+  buyuk_can_iksiri:  { ikon: lorc/heart-bottle }
+  kucuk_mana_iksiri: { ikon: caro-asercion/round-potion }
+  orta_mana_iksiri:  { ikon: delapouite/magic-potion }
+  hafif_parsomen:    { ikon: lorc/scroll-unfurled }
+  orta_parsomen:     { ikon: lorc/tied-scroll }
+  yuksek_parsomen:   { ikon: delapouite/scroll-quill }
+  yuce_parsomen:     { ikon: lorc/scroll-unfurled, rozet: lorc/rainbow-star, rozet_renk: "#ffe070" }
+
+  # ---- Silahlar: Savaşçı (kılıç)
+  egitim_kilici:     { ikon: delapouite/two-handed-sword, renk: "#a88a64" }
+  celik_kilic:       { ikon: lorc/broadsword }
+  suvari_kilici:     { ikon: lorc/sparkling-sabre }
+  sert_kilic:        { ikon: lorc/piercing-sword }
+  gumus_kilic:       { ikon: lorc/shard-sword }
+  altin_kilic:       { ikon: lorc/relic-blade }
+  mithril_kilic:     { ikon: lorc/rune-sword }
+  alp_kilici:        { ikon: lorc/winged-sword }
+  reis_kilici:       { ikon: lorc/machete, renk: "#b4b8bc" }
+  kertenkele_kilici: { ikon: lorc/croc-sword, renk: "#6fae4a" }
+  ork_kilici:        { ikon: lorc/pointy-sword, renk: "#7a8a5a" }
+  tepegoz_baltasi:   { ikon: lorc/battle-axe }
+  # ---- Silahlar: Çevik (hançer)
+  egitim_hanceri:      { ikon: lorc/plain-dagger, renk: "#a88a64" }
+  celik_hancer:        { ikon: lorc/broad-dagger }
+  keskin_hancer:       { ikon: lorc/bowie-knife }
+  sert_hancer:         { ikon: skoll/trench-knife }
+  gumus_hancer:        { ikon: lorc/curvy-knife }
+  altin_hancer:        { ikon: delapouite/dagger-rose }
+  mithril_hancer:      { ikon: lorc/sacrificial-dagger }
+  akinci_hanceri:      { ikon: lorc/stiletto }
+  haydut_hanceri:      { ikon: skoll/switchblade, renk: "#a0a4a8" }
+  gece_hancerleri:     { ikon: lorc/daggers, renk: "#5a5a8a" }
+  akrep_ignesi_hancer: { ikon: lorc/dripping-knife, renk: "#c06030", rozet: lorc/scorpion-tail, rozet_renk: "#e08040" }
+  gulyabani_pencesi:   { ikon: lorc/triple-claws }
+  # ---- Silahlar: Büyücü (asa)
+  egitim_asasi:    { ikon: willdabeast/orb-wand, renk: "#a88a64" }
+  mese_asa:        { ikon: lorc/wizard-staff }
+  kristal_asa:     { ikon: lorc/crystal-wand }
+  sert_asa:        { ikon: delapouite/lunar-wand }
+  gumus_asa:       { ikon: lorc/fairy-wand }
+  altin_asa:       { ikon: delapouite/bird-scepter }
+  mithril_asa:     { ikon: delapouite/magic-trident }
+  kam_asasi:       { ikon: delapouite/winged-scepter }
+  karabasan_asasi: { ikon: delapouite/skull-staff, renk: "#8a50c0" }
+  sarmasik_asasi:  { ikon: lorc/vine-whip, renk: "#5aa040" }
+  cadi_asasi:      { ikon: delapouite/crescent-staff, renk: "#7a5ab0" }
+  ork_totem_asasi: { ikon: lorc/snake-totem, renk: "#a07040" }
+  # ---- Silahlar: Sağlıkçı (topuz)
+  egitim_topuzu:      { ikon: delapouite/wood-club, renk: "#a88a64" }
+  demir_topuz:        { ikon: lorc/spiked-mace }
+  kutsal_topuz:       { ikon: delapouite/flanged-mace }
+  sert_topuz:         { ikon: delapouite/warhammer }
+  gumus_topuz:        { ikon: delapouite/flail }
+  altin_topuz:        { ikon: delapouite/thor-hammer }
+  mithril_topuz:      { ikon: lorc/flat-hammer }
+  otaci_topuzu:       { ikon: delapouite/rod-of-asclepius }
+  yasayan_dal_topuz:  { ikon: lorc/tree-branch, renk: "#6aa04a" }
+  trol_sefi_topuzu:   { ikon: delapouite/bone-mace, renk: "#d8d0b0" }
+
+  # ---- Zırhlar
+  kumas_zirh:     { ikon: lucasms/shirt }
+  kumas_cubbe:    { ikon: delapouite/kimono }
+  deri_zirh:      { ikon: lorc/leather-vest }
+  buyulu_cubbe:   { ikon: delapouite/travel-dress }
+  zincir_zirh:    { ikon: willdabeast/chain-mail }
+  golge_yelegi:   { ikon: delapouite/ninja-armor, renk: "#4a4a66" }
+  bilge_cubbesi:  { ikon: delapouite/roman-toga }
+  kurt_postu_zirh:   { ikon: delapouite/fur-shirt }
+  tas_kalkan_zirhi:  { ikon: lorc/armoured-shell }
+  alp_zirhi:      { ikon: lorc/spiked-armor }
+  akinci_yelegi:  { ikon: lorc/armor-vest }
+  kam_cubbesi:    { ikon: lorc/angel-outfit }
+  otaci_cubbesi:  { ikon: delapouite/cape }
+  sert_plaka_zirh:    { ikon: lorc/breastplate }
+  gumus_plaka_zirh:   { ikon: delapouite/chest-armor }
+  altin_plaka_zirh:   { ikon: delapouite/abdominal-armor }
+  mithril_plaka_zirh: { ikon: lorc/layered-armor }
+  sert_deri_yelek:    { ikon: delapouite/leather-armor }
+  gumus_deri_yelek:   { ikon: lorc/lamellar }
+  altin_deri_yelek:   { ikon: delapouite/shoulder-armor }
+  mithril_deri_yelek: { ikon: delapouite/spiked-shoulder-armor }
+  sert_cubbe:     { ikon: lorc/robe }
+  gumus_cubbe:    { ikon: lucasms/cloak }
+  altin_cubbe:    { ikon: delapouite/vampire-cape }
+  mithril_cubbe:  { ikon: lorc/wing-cloak }
+  sert_pullu_zirh:    { ikon: lorc/scale-mail }
+  gumus_pullu_zirh:   { ikon: lorc/mail-shirt }
+  altin_pullu_zirh:   { ikon: delapouite/heart-armor }
+  mithril_pullu_zirh: { ikon: lorc/plastron }
+  suru_lideri_postu:  { ikon: delapouite/fur-shirt, renk: "#9a9aa6", rozet: lorc/wolf-head, rozet_renk: "#c8c8d0" }
+  kara_ayi_postu:     { ikon: delapouite/fur-shirt, renk: "#5a4030", rozet: sparker/bear-face, rozet_renk: "#a07850" }
+  agac_kabugu_zirh:   { ikon: lorc/turtle-shell, renk: "#8a6a40", rozet: lorc/oak, rozet_renk: "#70b050" }
+  zombi_bezi_cubbe:   { ikon: delapouite/poncho, renk: "#7a8a60" }
+  yilan_derisi_yelek: { ikon: lorc/leather-vest, renk: "#5a9a50", rozet: lorc/snake, rozet_renk: "#90d060" }
+  sis_cubbesi:        { ikon: darkzaitzev/hooded-figure, renk: "#a8b8c8" }
+  akrep_kabugu_zirh:  { ikon: lorc/beetle-shell, renk: "#b05a30", rozet: lorc/scorpion-tail, rozet_renk: "#e08040" }
+
+  # ---- Kasklar
+  deri_kask:   { ikon: sbed/helmet }
+  demir_kask:  { ikon: delapouite/gauls-helm }
+  tepegoz_migferi: { ikon: caro-asercion/warlord-helmet }
+  sert_migfer:    { ikon: lorc/heavy-helm }
+  gumus_migfer:   { ikon: lorc/visored-helm }
+  altin_migfer:   { ikon: lorc/crested-helmet }
+  mithril_migfer: { ikon: delapouite/black-knight-helm }
+  sert_baslik:    { ikon: lorc/hood }
+  gumus_baslik:   { ikon: delapouite/robin-hood-hat }
+  altin_baslik:   { ikon: lorc/ninja-mask }
+  mithril_baslik: { ikon: kier-heyl/elf-helmet }
+  sert_sapka:     { ikon: lorc/pointy-hat }
+  gumus_sapka:    { ikon: lorc/cowled }
+  altin_sapka:    { ikon: lorc/laurel-crown }
+  mithril_sapka:  { ikon: delapouite/tiara }
+  sert_pullu_kask:    { ikon: delapouite/centurion-helmet }
+  gumus_pullu_kask:   { ikon: delapouite/spartan-helmet }
+  altin_pullu_kask:   { ikon: delapouite/pope-crown }
+  mithril_pullu_kask: { ikon: delapouite/light-helm }
+  tilki_kurku_baslik: { ikon: lorc/fox-head, renk: "#e07a30" }
+  saman_basligi:      { ikon: delapouite/warlock-hood, renk: "#7a6a50", rozet: lorc/totem-mask, rozet_renk: "#d0a060" }
+  goblin_krali_taci:  { ikon: lorc/crown, renk: "#b0b040" }
+  akbaba_tuyu_baslik: { ikon: lorc/bird-mask, renk: "#8a7060" }
+  savas_beyi_migferi: { ikon: lorc/horned-helm, renk: "#a04030" }
+
+  # ---- Eldivenler
+  deri_eldiven:  { ikon: delapouite/gloves }
+  demir_eldiven: { ikon: delapouite/gauntlet }
+  domuz_derisi_eldiven: { ikon: delapouite/gloves, rozet: lorc/boar-tusks, rozet_renk: "#e8d8b0" }
+  ag_eldiven:    { ikon: delapouite/gloves, rozet: lorc/spider-web, rozet_renk: "#ffffff" }
+  sert_plaka_eldiven:    { ikon: lorc/mailed-fist }
+  gumus_plaka_eldiven:   { ikon: lorc/thor-fist }
+  altin_plaka_eldiven:   { ikon: skoll/bracers }
+  mithril_plaka_eldiven: { ikon: lorc/metal-hand }
+  sert_deri_eldiven:     { ikon: darkzaitzev/robber-hand }
+  gumus_deri_eldiven:    { ikon: delapouite/bracer }
+  altin_deri_eldiven:    { ikon: skoll/steel-claws }
+  mithril_deri_eldiven:  { ikon: lorc/plate-claw }
+  sert_kumas_eldiven:    { ikon: delapouite/winter-gloves }
+  gumus_kumas_eldiven:   { ikon: lorc/glowing-hands }
+  altin_kumas_eldiven:   { ikon: sbed/hand }
+  mithril_kumas_eldiven: { ikon: lorc/magic-palm }
+  sert_pullu_eldiven:    { ikon: lorc/hand }
+  gumus_pullu_eldiven:   { ikon: delapouite/hand-bandage }
+  altin_pullu_eldiven:   { ikon: lorc/fist }
+  mithril_pullu_eldiven: { ikon: delapouite/gauntlet, rozet: lorc/holy-symbol, rozet_renk: "#c0f0ff" }
+  ayi_pencesi_eldiven:     { ikon: lorc/steel-claws, renk: "#8a6040" }
+  okcu_eldiveni:           { ikon: lorc/fist, renk: "#b08050", rozet: lorc/arrowhead, rozet_renk: "#e0e0e0" }
+  kertenkele_pulu_eldiven: { ikon: lorc/evil-hand, renk: "#6aa050" }
+  ork_deri_eldiven:        { ikon: skoll/fist, renk: "#6a7a40" }
+
+  # ---- Çizmeler
+  deri_cizme:  { ikon: lorc/leather-boot }
+  demir_cizme: { ikon: lorc/boot-stomp }
+  tavsan_kurku_cizme:   { ikon: delapouite/fur-boot, renk: "#ece6da" }
+  kurbaga_derisi_cizme: { ikon: delapouite/rubber-boot, renk: "#5aa050", rozet: lorc/frog, rozet_renk: "#90e070" }
+  solucan_derisi_cizme: { ikon: delapouite/sticky-boot, renk: "#c07a80" }
+  sert_plaka_cizme:    { ikon: lorc/steeltoe-boots }
+  gumus_plaka_cizme:   { ikon: delapouite/leg-armor }
+  altin_plaka_cizme:   { ikon: delapouite/armor-cuisses }
+  mithril_plaka_cizme: { ikon: delapouite/metal-boot }
+  sert_deri_cizme:     { ikon: darkzaitzev/tabi-boot }
+  gumus_deri_cizme:    { ikon: lorc/walking-boot }
+  altin_deri_cizme:    { ikon: delapouite/cowboy-boot }
+  mithril_deri_cizme:  { ikon: delapouite/sonic-shoes }
+  sert_sandalet:    { ikon: delapouite/sandal }
+  gumus_sandalet:   { ikon: delapouite/ballerina-shoes }
+  altin_sandalet:   { ikon: lorc/winged-leg }
+  mithril_sandalet: { ikon: lorc/wingfoot }
+  sert_pullu_cizme:    { ikon: lorc/boots }
+  gumus_pullu_cizme:   { ikon: delapouite/chelsea-boot }
+  altin_pullu_cizme:   { ikon: lorc/boot-kick }
+  mithril_pullu_cizme: { ikon: delapouite/ski-boot }
+
+  # ---- Yüzükler
+  bakir_yuzuk:     { ikon: delapouite/ring }
+  gumus_yuzuk:     { ikon: lorc/swirl-ring }
+  tepegoz_yuzugu:  { ikon: lorc/skull-ring }
+  alp_yuzugu:      { ikon: delapouite/power-ring }
+  akinci_yuzugu:   { ikon: delapouite/power-ring }
+  kam_yuzugu:      { ikon: delapouite/power-ring }
+  otaci_yuzugu:    { ikon: delapouite/power-ring }
+  yakut_altin_yuzuk:     { ikon: delapouite/diamond-ring }
+  zumrut_altin_yuzuk:    { ikon: delapouite/diamond-ring }
+  safir_altin_yuzuk:     { ikon: delapouite/diamond-ring }
+  kehribar_altin_yuzuk:  { ikon: delapouite/diamond-ring }
+  yakut_platin_yuzuk:    { ikon: skoll/big-diamond-ring }
+  zumrut_platin_yuzuk:   { ikon: skoll/big-diamond-ring }
+  safir_platin_yuzuk:    { ikon: skoll/big-diamond-ring }
+  kehribar_platin_yuzuk: { ikon: skoll/big-diamond-ring }
+  ari_ignesi_yuzuk: { ikon: delapouite/ring, renk: "#e0b030", rozet: lorc/bee, rozet_renk: "#f0d040" }
+  kral_muhru_yuzuk: { ikon: lorc/wax-seal, renk: "#c04040" }
+  kan_emici_yuzuk:  { ikon: delapouite/frozen-ring, renk: "#b02030" }
+  zehir_yuzugu:     { ikon: delapouite/globe-ring, renk: "#60b040", rozet: lorc/poison-bottle, rozet_renk: "#90f060" }
+
+  # ---- Küpeler
+  bakir_kupe:      { ikon: delapouite/pearl-earring }
+  gumus_kupe:      { ikon: delapouite/heart-earrings }
+  sahmeran_kupesi: { ikon: delapouite/drop-earrings, rozet: lorc/snake, rozet_renk: "#a0e060" }
+  alp_kupesi:      { ikon: delapouite/earrings }
+  akinci_kupesi:   { ikon: delapouite/earrings }
+  kam_kupesi:      { ikon: delapouite/earrings }
+  otaci_kupesi:    { ikon: delapouite/earrings }
+  yakut_altin_kupe:     { ikon: delapouite/drop-earrings }
+  zumrut_altin_kupe:    { ikon: delapouite/drop-earrings }
+  safir_altin_kupe:     { ikon: delapouite/drop-earrings }
+  kehribar_altin_kupe:  { ikon: delapouite/drop-earrings }
+  yakut_platin_kupe:    { ikon: delapouite/crystal-earrings }
+  zumrut_platin_kupe:   { ikon: delapouite/crystal-earrings }
+  safir_platin_kupe:    { ikon: delapouite/crystal-earrings }
+  kehribar_platin_kupe: { ikon: delapouite/crystal-earrings }
+  goblin_disi_kupe: { ikon: lorc/tooth, renk: "#d8cca0" }
+  sis_kupesi:       { ikon: delapouite/pearl-earring, renk: "#b0c4d8" }
+
+  # ---- Kemerler
+  deri_kemer:  { ikon: lucasms/belt }
+  reis_kemeri: { ikon: lorc/belt-buckles, renk: "#8a5a30" }
+  alp_kemeri:    { ikon: delapouite/belt-armor }
+  akinci_kemeri: { ikon: lucasms/belt }
+  kam_kemeri:    { ikon: delapouite/black-belt }
+  otaci_kemeri:  { ikon: delapouite/black-belt }
+  yakut_altin_kemer:     { ikon: lucasms/belt }
+  zumrut_altin_kemer:    { ikon: lucasms/belt }
+  safir_altin_kemer:     { ikon: lucasms/belt }
+  kehribar_altin_kemer:  { ikon: lucasms/belt }
+  yakut_platin_kemer:    { ikon: lorc/belt-buckles }
+  zumrut_platin_kemer:   { ikon: lorc/belt-buckles }
+  safir_platin_kemer:    { ikon: lorc/belt-buckles }
+  kehribar_platin_kemer: { ikon: lorc/belt-buckles }
+  trol_derisi_kemer:  { ikon: delapouite/belt-armor, renk: "#6a8050" }
+  savas_beyi_kemeri:  { ikon: delapouite/belt-armor, renk: "#a04030", rozet: lorc/horned-helm, rozet_renk: "#e0a080" }
+
+  # ---- Kolyeler
+  bakir_kolye:       { ikon: lucasms/necklace }
+  tulpar_nali_kolye: { ikon: delapouite/horseshoe }
+  alp_gerdanligi:    { ikon: delapouite/intricate-necklace }
+  akinci_gerdanligi: { ikon: lorc/gem-pendant }
+  kam_gerdanligi:    { ikon: delapouite/pearl-necklace }
+  otaci_gerdanligi:  { ikon: lorc/ankh }
+  yakut_altin_kolye:     { ikon: lorc/gem-necklace }
+  zumrut_altin_kolye:    { ikon: lorc/gem-necklace }
+  safir_altin_kolye:     { ikon: lorc/gem-necklace }
+  kehribar_altin_kolye:  { ikon: lorc/gem-necklace }
+  yakut_platin_kolye:    { ikon: delapouite/emerald-necklace }
+  zumrut_platin_kolye:   { ikon: delapouite/emerald-necklace }
+  safir_platin_kolye:    { ikon: delapouite/emerald-necklace }
+  kehribar_platin_kolye: { ikon: delapouite/emerald-necklace }
+  kurt_disi_kolye:  { ikon: delapouite/primitive-necklace, renk: "#e0d4b8" }
+  yosun_kolye:      { ikon: delapouite/tribal-pendant, renk: "#6aa050" }
+  trol_disi_kolye:  { ikon: skoll/fangs, renk: "#d8cca0" }
+  harpi_tuyu_kolye: { ikon: delapouite/feather-necklace, renk: "#a080c0" }

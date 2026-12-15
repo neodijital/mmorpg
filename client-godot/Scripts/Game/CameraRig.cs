@@ -57,7 +57,11 @@ public partial class CameraRig : Camera3D
     {
         look = Target.GlobalPosition + Vector3.Up * LookHeight;
         var rot = Basis.FromEuler(new Vector3(Mathf.DegToRad(-Pitch), Mathf.DegToRad(Yaw), 0));
-        return look + rot * new Vector3(0, 0, Distance);
+        var p = look + rot * new Vector3(0, 0, Distance);
+        // Tepeye/yamaca gömülmesin.
+        float gy = WorldBuilder.GroundHeight(p.X, p.Z) + 1.2f;
+        if (p.Y < gy) p.Y = gy;
+        return p;
     }
 
     public override void _Process(double delta)

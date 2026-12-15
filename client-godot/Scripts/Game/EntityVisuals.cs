@@ -95,6 +95,93 @@ public partial class MonsterView : Node3D
                 Mat.Part(_body, new SphereMesh { Radius = 0.12f, Height = 0.24f }, eye, new Vector3(0, 2.0f, 0.5f));
                 Height = 2.6f;
                 break;
+            case "kus": // akbaba, harpi: gövde, açık kanatlar, gaga
+                Mat.Part(_body, new SphereMesh { Radius = 0.35f, Height = 0.8f }, mat, new Vector3(0, 1.6f, 0), new Vector3(70, 0, 0));
+                Mat.Part(_body, new SphereMesh { Radius = 0.2f, Height = 0.4f }, dark, new Vector3(0, 1.8f, 0.45f));
+                Mat.Part(_body, new PrismMesh { Size = new Vector3(0.12f, 0.25f, 0.12f) }, Mat.Solid(new Color(0.9f, 0.75f, 0.3f)),
+                    new Vector3(0, 1.78f, 0.7f), new Vector3(90, 0, 0));
+                Mat.Part(_body, new BoxMesh { Size = new Vector3(1.4f, 0.06f, 0.5f) }, dark, new Vector3(0.75f, 1.7f, 0), new Vector3(0, 0, 15));
+                Mat.Part(_body, new BoxMesh { Size = new Vector3(1.4f, 0.06f, 0.5f) }, dark, new Vector3(-0.75f, 1.7f, 0), new Vector3(0, 0, -15));
+                Mat.Part(_body, new BoxMesh { Size = new Vector3(0.06f, 1.0f, 0.06f) }, dark, new Vector3(0.12f, 0.6f, 0));
+                Mat.Part(_body, new BoxMesh { Size = new Vector3(0.06f, 1.0f, 0.06f) }, dark, new Vector3(-0.12f, 0.6f, 0));
+                Height = 2.1f;
+                break;
+            case "yilan": // yılan, sülük, solucan: yerde kıvrılan halkalar ve kalkık baş
+                for (int i = 0; i < 5; i++)
+                    Mat.Part(_body, new SphereMesh { Radius = 0.3f - i * 0.03f, Height = 0.5f - i * 0.05f }, i % 2 == 0 ? mat : dark,
+                        new Vector3(Mathf.Sin(i * 1.2f) * 0.35f, 0.22f, -i * 0.4f));
+                Mat.Part(_body, new CapsuleMesh { Radius = 0.2f, Height = 0.9f }, mat, new Vector3(0, 0.55f, 0.3f), new Vector3(30, 0, 0));
+                Mat.Part(_body, new SphereMesh { Radius = 0.24f, Height = 0.36f }, dark, new Vector3(0, 0.95f, 0.5f));
+                Mat.Part(_body, new SphereMesh { Radius = 0.05f, Height = 0.1f }, eye, new Vector3(0.1f, 1.0f, 0.7f));
+                Mat.Part(_body, new SphereMesh { Radius = 0.05f, Height = 0.1f }, eye, new Vector3(-0.1f, 1.0f, 0.7f));
+                Height = 1.3f;
+                break;
+            case "bocek": // arı, akrep: parçalı gövde, bacaklar, iğne
+                Mat.Part(_body, new SphereMesh { Radius = 0.3f, Height = 0.5f }, dark, new Vector3(0, 0.7f, 0.45f));
+                Mat.Part(_body, new SphereMesh { Radius = 0.35f, Height = 0.55f }, mat, new Vector3(0, 0.7f, 0));
+                Mat.Part(_body, new SphereMesh { Radius = 0.42f, Height = 0.7f }, mat, new Vector3(0, 0.75f, -0.55f));
+                Mat.Part(_body, new PrismMesh { Size = new Vector3(0.12f, 0.35f, 0.12f) }, dark, new Vector3(0, 1.1f, -0.95f), new Vector3(-40, 0, 0));
+                Mat.Part(_body, new SphereMesh { Radius = 0.05f, Height = 0.1f }, eye, new Vector3(0.12f, 0.8f, 0.7f));
+                Mat.Part(_body, new SphereMesh { Radius = 0.05f, Height = 0.1f }, eye, new Vector3(-0.12f, 0.8f, 0.7f));
+                for (int i = 0; i < 3; i++)
+                    foreach (int side in new[] { -1, 1 })
+                        Mat.Part(_body, new CylinderMesh { TopRadius = 0.035f, BottomRadius = 0.035f, Height = 0.8f }, dark,
+                            new Vector3(side * 0.42f, 0.4f, 0.25f - i * 0.3f), new Vector3(0, 0, side * 55));
+                Height = 1.4f;
+                break;
+            case "bitki": // sarmaşık: yerden çıkan kalın gövde ve yapraklar
+                Mat.Part(_body, new CylinderMesh { TopRadius = 0.15f, BottomRadius = 0.35f, Height = 1.6f }, dark, new Vector3(0, 0.8f, 0));
+                for (int i = 0; i < 5; i++)
+                {
+                    float a = i * Mathf.Tau / 5;
+                    Mat.Part(_body, new SphereMesh { Radius = 0.35f, Height = 0.25f }, mat,
+                        new Vector3(Mathf.Cos(a) * 0.45f, 0.6f + i * 0.22f, Mathf.Sin(a) * 0.45f));
+                }
+                Mat.Part(_body, new SphereMesh { Radius = 0.3f, Height = 0.5f }, Mat.Solid(new Color(0.75f, 0.2f, 0.35f)), new Vector3(0, 1.75f, 0));
+                Height = 2.1f;
+                break;
+            case "elemental": // buz/ateş/lav: yüzen parlak taşlar
+            {
+                var glow = new StandardMaterial3D { AlbedoColor = color, EmissionEnabled = true, Emission = color, EmissionEnergyMultiplier = 0.8f };
+                Mat.Part(_body, new SphereMesh { Radius = 0.55f, Height = 1.1f }, glow, new Vector3(0, 1.3f, 0));
+                for (int i = 0; i < 4; i++)
+                {
+                    float a = i * Mathf.Tau / 4;
+                    Mat.Part(_body, new BoxMesh { Size = new Vector3(0.35f, 0.35f, 0.35f) }, dark,
+                        new Vector3(Mathf.Cos(a) * 0.8f, 1.2f + (i % 2) * 0.4f, Mathf.Sin(a) * 0.8f), new Vector3(45, i * 30, 45));
+                }
+                Height = 2.2f;
+                break;
+            }
+            case "iskelet": // ince kemik gövde
+            {
+                var bone = Mat.Solid(color.Lightened(0.2f));
+                Mat.Part(_body, new BoxMesh { Size = new Vector3(0.12f, 0.9f, 0.12f) }, bone, new Vector3(0, 1.15f, 0));
+                for (int i = 0; i < 4; i++)
+                    Mat.Part(_body, new BoxMesh { Size = new Vector3(0.55f, 0.05f, 0.25f) }, bone, new Vector3(0, 0.95f + i * 0.13f, 0));
+                Mat.Part(_body, new SphereMesh { Radius = 0.22f, Height = 0.4f }, bone, new Vector3(0, 1.8f, 0));
+                Mat.Part(_body, new SphereMesh { Radius = 0.05f, Height = 0.1f }, eye, new Vector3(0.08f, 1.82f, 0.18f));
+                Mat.Part(_body, new SphereMesh { Radius = 0.05f, Height = 0.1f }, eye, new Vector3(-0.08f, 1.82f, 0.18f));
+                foreach (int side in new[] { -1, 1 })
+                {
+                    Mat.Part(_body, new BoxMesh { Size = new Vector3(0.07f, 0.8f, 0.07f) }, bone, new Vector3(side * 0.38f, 1.15f, 0), new Vector3(0, 0, side * 10));
+                    Mat.Part(_body, new BoxMesh { Size = new Vector3(0.08f, 0.75f, 0.08f) }, bone, new Vector3(side * 0.12f, 0.38f, 0));
+                }
+                Height = 2.1f;
+                break;
+            }
+            case "ejder": // gövde, boyun, kanatlar, kuyruk
+                Mat.Part(_body, new CapsuleMesh { Radius = 0.6f, Height = 2.4f }, mat, new Vector3(0, 1.1f, 0), new Vector3(90, 0, 0));
+                Mat.Part(_body, new CapsuleMesh { Radius = 0.25f, Height = 1.4f }, mat, new Vector3(0, 1.9f, 1.1f), new Vector3(40, 0, 0));
+                Mat.Part(_body, new BoxMesh { Size = new Vector3(0.45f, 0.4f, 0.7f) }, dark, new Vector3(0, 2.5f, 1.55f));
+                Mat.Part(_body, new SphereMesh { Radius = 0.06f, Height = 0.12f }, eye, new Vector3(0.16f, 2.6f, 1.85f));
+                Mat.Part(_body, new SphereMesh { Radius = 0.06f, Height = 0.12f }, eye, new Vector3(-0.16f, 2.6f, 1.85f));
+                Mat.Part(_body, new PrismMesh { Size = new Vector3(2.2f, 1.2f, 0.06f) }, dark, new Vector3(1.3f, 1.9f, 0), new Vector3(90, 0, -20));
+                Mat.Part(_body, new PrismMesh { Size = new Vector3(2.2f, 1.2f, 0.06f) }, dark, new Vector3(-1.3f, 1.9f, 0), new Vector3(90, 0, 20));
+                Mat.Part(_body, new CylinderMesh { TopRadius = 0.05f, BottomRadius = 0.3f, Height = 1.8f }, mat, new Vector3(0, 0.8f, -1.9f), new Vector3(-70, 0, 0));
+                Legs(dark, 0.45f, 0.6f, 0.6f);
+                Height = 3.0f;
+                break;
             default: // insansi
                 Mat.Part(_body, new CapsuleMesh { Radius = 0.4f, Height = 1.8f }, mat, new Vector3(0, 0.9f, 0));
                 Mat.Part(_body, new SphereMesh { Radius = 0.07f, Height = 0.14f }, eye, new Vector3(0.14f, 1.5f, 0.35f));
@@ -121,6 +208,40 @@ public partial class MonsterView : Node3D
         if (_body == null) return;
         _body.RotationDegrees = dead ? new Vector3(0, 0, 90) : Vector3.Zero;
         _body.Position = dead ? new Vector3(0, 0.4f * _body.Scale.X, 0) : Vector3.Zero;
+    }
+}
+
+/// Geçit taşı: üstüne yürüyen oyuncu başka bir haritaya (bölgeye) ışınlanır.
+public partial class GateView : Node3D
+{
+    public const string TypeId = "gecit";
+    MeshInstance3D _ring;
+    double _t;
+
+    public float Height => 3.2f;
+
+    public override void _Ready()
+    {
+        var stone = Mat.Solid(new Color(0.45f, 0.45f, 0.5f));
+        var glow = new StandardMaterial3D
+        {
+            AlbedoColor = new Color(0.4f, 0.7f, 1f, 0.55f),
+            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+        };
+        Mat.Part(this, new CylinderMesh { TopRadius = 1.6f, BottomRadius = 1.8f, Height = 0.2f }, stone, new Vector3(0, 0.1f, 0));
+        Mat.Part(this, new BoxMesh { Size = new Vector3(0.35f, 2.6f, 0.35f) }, stone, new Vector3(1.3f, 1.3f, 0));
+        Mat.Part(this, new BoxMesh { Size = new Vector3(0.35f, 2.6f, 0.35f) }, stone, new Vector3(-1.3f, 1.3f, 0));
+        Mat.Part(this, new BoxMesh { Size = new Vector3(3.0f, 0.35f, 0.4f) }, stone, new Vector3(0, 2.7f, 0));
+        _ring = Mat.Part(this, new TorusMesh { InnerRadius = 1.0f, OuterRadius = 1.25f, Rings = 24, RingSegments = 8 }, glow,
+            new Vector3(0, 0.25f, 0));
+        Mat.Part(this, new BoxMesh { Size = new Vector3(2.25f, 2.3f, 0.05f) }, glow, new Vector3(0, 1.3f, 0));
+    }
+
+    public override void _Process(double delta)
+    {
+        _t += delta;
+        if (_ring != null) _ring.RotationDegrees = new Vector3(0, (float)_t * 40f, 0);
     }
 }
 

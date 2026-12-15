@@ -100,6 +100,16 @@ public partial class ChatPanel : VBoxContainer
                 AddSystem(m.Text, SystemColor);
                 return;
             case ChatChannel.ChatAnnounce:
+                // Duyuruda geçen eşyanın adı nadirliğinin renginde (unique altın, nadir mavi).
+                var item = GameDB.Item(m.ItemId);
+                if (item != null)
+                {
+                    string plain = UiKit.EscapeBb(item.Name);
+                    int at = text.LastIndexOf(plain, System.StringComparison.Ordinal);
+                    if (at >= 0)
+                        text = text.Substring(0, at) + $"[color=#{UiKit.Hex(GameDB.NameColor(item))}]{plain}[/color][color=#{UiKit.Hex(AnnounceColor)}]" +
+                               text.Substring(at + plain.Length);
+                }
                 AddLine("★ " + text, AnnounceColor);
                 GameUI.Instance?.Toast(m.Text, 5);
                 return;

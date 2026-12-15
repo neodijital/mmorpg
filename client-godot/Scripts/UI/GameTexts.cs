@@ -1,5 +1,5 @@
 // Oyundaki tüm görünen isimler ve hata mesajları tek yerde.
-// Sunucu sınıf ve ulusu sadece numara olarak bilir; isimleri burada istediğin gibi değiştirebilirsin.
+// Sunucu sınıf ve ırkı sadece numara olarak bilir; isimleri burada istediğin gibi değiştirebilirsin.
 
 using System.IO;
 using System.Net.Sockets;
@@ -53,8 +53,8 @@ public static class GameTexts
     {
         switch (f)
         {
-            case Faction.First: return "Şafak Birliği";
-            case Faction.Second: return "Gece Birliği";
+            case Faction.First: return "İnsanlar";
+            case Faction.Second: return "Elfler";
             default: return "Tarafsız";
         }
     }
@@ -63,8 +63,8 @@ public static class GameTexts
     {
         switch (f)
         {
-            case Faction.First: return "Doğu dağlarının ışığa yemin etmiş halkı.";
-            case Faction.Second: return "Batı ormanlarının gölgede güçlenen halkı.";
+            case Faction.First: return "Krallıklar kuran, her yola uyum sağlayan halk.";
+            case Faction.Second: return "Kadim ormanların uzun ömürlü, büyüye yatkın halkı.";
             default: return "";
         }
     }
@@ -109,6 +109,7 @@ public static class GameTexts
             case ResultCode.ErrInvalidTarget: return "Geçersiz hedef.";
             case ResultCode.ErrNotFound: return "Bulunamadı.";
             case ResultCode.ErrLimitReached: return "Sınıra ulaştın.";
+            case ResultCode.ErrMissingItem: return "Gereken eşya çantanda yok.";
             default: return "Sunucuda bir hata oluştu (" + code + ").";
         }
     }

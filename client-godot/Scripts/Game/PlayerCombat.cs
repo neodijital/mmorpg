@@ -302,7 +302,9 @@ public partial class PlayerCombat : Node
             if (!IsInstanceValid(_interact)) _interact = null;
             else
             {
-                float need = _interact.Kind == EntityKind.Chest ? 2.5f : GameDB.ShopRange - 1.5f;
+                // Geçit taşının üstüne kadar yürü: sunucu üstüne basınca ışınlar.
+                float need = _interact.Kind == EntityKind.Chest ? 2.5f
+                    : _interact.TypeId == GateView.TypeId ? 1.0f : GameDB.ShopRange - 1.5f;
                 var a = me.GlobalPosition; var b = _interact.GlobalPosition;
                 a.Y = b.Y = 0;
                 if (a.DistanceTo(b) <= need + 0.3f)
@@ -348,6 +350,7 @@ public partial class PlayerCombat : Node
         if (e.Kind == EntityKind.Chest) Client.OpenChest(e.EntityId);
         else if (e.TypeId == "tuccar") GameUI.Instance?.Hud.OpenShop();
         else if (e.TypeId == "pazarci") GameUI.Instance?.Hud.OpenMarket();
+        else if (e.TypeId == "demirci") GameUI.Instance?.Hud.OpenSmith();
     }
 
     /// NPC'nin yakınında mıyız (dükkân/pazar penceresi açıkken uzaklaşınca kapansın diye).

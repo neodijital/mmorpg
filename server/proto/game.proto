@@ -43,6 +43,7 @@ enum ResultCode {
   ERR_INVALID_TARGET = 25;
   ERR_NOT_FOUND = 26;
   ERR_LIMIT_REACHED = 27;
+  ERR_MISSING_ITEM = 28;      // gereken eşya (örneğin yükseltme parşömeni) yok
 }
 
 // Sınıf ve ulus isimleri istemcide belirlenir; sunucu sadece numarayı bilir.
@@ -242,6 +243,7 @@ message ChatMessage {
   string from_name = 2;
   uint32 from_entity_id = 3;
   string text = 4;
+  string item_id = 5;   // metinde geçen eşya (istemci adını nadirliğinin renginde gösterir)
 }
 
 // ---------- Dövüş, eşya, pazar ----------
@@ -350,11 +352,13 @@ message ItemStack {
   int32 slot = 1;
   string item_id = 2;
   int32 count = 3;
+  int32 plus = 4;   // yükseltme seviyesi (+0 … +10)
 }
 
 message EquippedItem {
   EquipSlot slot = 1;
   string item_id = 2;
+  int32 plus = 3;
 }
 
 message InventoryState {
@@ -392,6 +396,8 @@ message ItemDef {
   int32 max_stack = 18;
   string description = 19;
   string color = 20;      // "#rrggbb", simge rengi
+  bool unique = 21;       // boss eşyası (adı altın renginde)
+  string tier = 22;       // yükseltilebilen eşyada kademe: hafif, orta, yuksek (değilse boş)
 }
 
 message SkillDef {
@@ -414,7 +420,7 @@ message MonsterDef {
   string color = 3;
   float scale = 4;
   bool boss = 5;
-  string shape = 6;       // istemcide geçici görünüm: domuz, kurt, orumcek, insansi, dev
+  string shape = 6;       // istemcide geçici görünüm: domuz, kurt, orumcek, insansi, dev, kus, yilan, bocek, bitki, elemental, iskelet, ejder
 }
 
 message ClassDef {
@@ -434,6 +440,134 @@ message GameData {
   float shop_range = 6;             // dükkân/pazar NPC'sine en fazla bu kadar uzaktan işlem yapılır
   int32 market_tax_percent = 7;
   int32 market_max_listings = 8;
+  UpgradeConfig upgrade = 9;
+  repeated MapDef maps = 10;        // haritalar (bölgeler); dünyada X ekseninde yan yana dizilir
+}
+
+// Bir harita (bölge). Koordinatlar dünya koordinatıdır.
+message MapDef {
+  int32 id = 1;
+  string name = 2;
+  Vec2 min = 3;
+  Vec2 max = 4;
+  int32 min_level = 5;
+  int32 max_level = 6;
+  string ground_color = 7;  // zemin rengi (#rrggbb)
+  string tree_color = 8;    // ağaç yaprak rengi
+  string rock_color = 9;    // kaya rengi
+  string fog_color = 10;    // sis rengi
+  float density = 11;       // ağaç/kaya sıklığı (1 = normal)
+  repeated MapSpawn spawns = 12;  // sürekli doğan (boss olmayan) canavarların bölgeleri (mini harita)
+  repeated MapGate gates = 13;    // geçit taşları
+  Vec2 city = 14;                 // haritada şehir varsa merkezi (yoksa boş)
+  float city_radius = 15;         // şehrin güvenli alan yarıçapı
+  TerrainDef terrain = 16;        // arazi (tepeler, dağlar, yaylalar); istemci 0.10.0+
+  CastleDef castle = 17;          // şehrin kalesi (varsa)
+}
+
+// Haritanın arazi tarifi. Koordinatlar HARİTANIN KENDİ koordinatıdır (0..size); dünya koordinatı = min.x + x.
+// Yükseklik ve yürünemez yerler bu tariften sunucuda ve istemcide aynı formülle hesaplanır
+// (server/internal/terrain/terrain.go ve client-godot/Scripts/Game/Terrain.cs).
+message TerrainDef {
+  uint32 seed = 1;
+  float size = 2;
+  float rough = 3;
+  float mount = 4;
+  float mount_width = 5;
+  float max_slope = 6;
+  repeated TerrainFeature features = 7;
+  repeated TerrainFlat flats = 8;
+  repeated TerrainRoad roads = 9;
+  repeated TerrainBox blocks = 10;   // yürünemeyen kutular (surlar, kuleler)
+}
+
+message TerrainFeature {
+  int32 kind = 1;   // 0 tepe, 1 dağ, 2 yayla, 3 çukur
+  float x = 2;
+  float z = 3;
+  float r = 4;
+  float h = 5;
+}
+
+message TerrainFlat {
+  float x = 1;
+  float z = 2;
+  float r = 3;
+  float blend = 4;
+}
+
+message TerrainRoad {
+  float x0 = 1;
+  float z0 = 2;
+  float x1 = 3;
+  float z1 = 4;
+  float w = 5;
+  float blend = 6;
+}
+
+message TerrainBox {
+  float min_x = 1;
+  float min_z = 2;
+  float max_x = 3;
+  float max_z = 4;
+}
+
+// Şehrin kalesi: kare surlar, dört yönde kapı. center dünya koordinatıdır.
+message CastleDef {
+  Vec2 center = 1;
+  float half = 2;          // merkezden surlara uzaklık
+  float gate = 3;          // kapı açıklığı
+  float thickness = 4;
+  float height = 5;
+}
+
+// Canavarların sürekli doğduğu bölge (bolgeler.yaml). Koordinatlar dünya koordinatıdır.
+message MapSpawn {
+  string monster_id = 1;
+  Vec2 center = 2;
+  float radius = 3;
+  int32 count = 4;      // aynı anda kaç tane
+  int32 min_level = 5;  // canavarın seviye aralığı
+  int32 max_level = 6;
+}
+
+// Haritadaki geçit taşı. Koordinat dünya koordinatıdır.
+message MapGate {
+  Vec2 pos = 1;
+  string target_name = 2;  // gidilen haritanın adı
+  int32 target_id = 3;
+}
+
+// ---- Eşya yükseltme (Demirci) ----
+
+message UpgradeTier {
+  string id = 1;                  // hafif, orta, yuksek
+  string name = 2;
+  int32 min_level = 3;            // bu kademeye giren en düşük eşya seviyesi
+  repeated string scrolls = 4;    // [i] = +(i+1)'e çıkmak için gereken parşömen
+}
+
+message UpgradeConfig {
+  int32 max_plus = 1;
+  repeated int32 success_percent = 2;   // [i] = +(i+1) başarı şansı
+  repeated int32 bonus_percent = 3;     // [i] = +(i+1)'in eklediği saldırı/zırh yüzdesi
+  int32 burn_from = 4;                  // bu artıdan itibaren başarısızlıkta eşya yanar
+  double fee_ratio = 5;                 // Demirci ücreti = değer × oran × hedef artı
+  repeated UpgradeTier tiers = 6;
+  repeated string types = 7;            // yükseltilebilen eşya türleri
+}
+
+// Çantadaki bir eşyayı bir artı yükselt (Demirci'nin yanında).
+message UpgradeRequest {
+  int32 slot = 1;
+}
+message UpgradeResponse {
+  ResultCode result = 1;
+  string message = 2;
+  int32 slot = 3;
+  bool success = 4;
+  bool burned = 5;
+  int32 plus = 6;     // eşyanın yeni artısı
 }
 
 // ---- Merkezi pazar ----
@@ -446,6 +580,7 @@ message MarketListing {
   string seller_name = 5;
   int64 expires_at_ms = 6;
   bool mine = 7;
+  int32 plus = 8;
 }
 
 message MarketSearchRequest {
@@ -455,6 +590,7 @@ message MarketSearchRequest {
   int32 max_level = 4;
   bool only_mine = 5;
   int32 page = 6;
+  int32 min_plus = 7;      // en az bu kadar artılı
 }
 message MarketSearchResponse {
   ResultCode result = 1;
@@ -605,11 +741,14 @@ message Envelope {
     MarketCancelRequest market_cancel_req = 66;
     MarketCancelResponse market_cancel_resp = 67;
 
+    // demirci
+    UpgradeRequest upgrade_req = 70;
+    UpgradeResponse upgrade_resp = 71;
     // giriş ödülü, günlük görevler, kutular
-    RewardState reward_state = 70;
-    ClaimLoginRewardRequest claim_login_req = 71;
-    ClaimQuestRequest claim_quest_req = 72;
-    BoxOpened box_opened = 73;
+    RewardState reward_state = 72;
+    ClaimLoginRewardRequest claim_login_req = 73;
+    ClaimQuestRequest claim_quest_req = 74;
+    BoxOpened box_opened = 75;
 
     // ortak
     Ping ping = 90;

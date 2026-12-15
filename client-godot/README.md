@@ -45,16 +45,23 @@ Godot 4.8'in C# sürümü .NET 10 ister.
      Kısayollar: `/g mesaj` genel, `/y mesaj` yakın, `/w isim mesaj` fısıltı, `/r mesaj` son fısıldayana cevap.
      Yakın sohbet, konuşanın başının üstünde balon olarak da görünür.
    - **İsim etiketleri:** sen yeşil, kendi ulusun beyaz, düşman ulus kırmızı.
-   - **Menü** (sağ üst): Karakter Seç / Çıkış Yap. Esc (telefonda Geri tuşu) da menüyü açar.
-   - **Dövüş:** bir canavara dokun → seçilir, karakter yürüyüp otomatik vurur. Sağ alttaki **Saldır** hedef yoksa
-     en yakın canavarı seçer. Yanındaki 3 yuvarlak buton sınıfının skill'leri (seviyesi yetmeyen kilitli, "Sv 5" yazar),
-     küçük kırmızı/mavi butonlar can ve mana iksiri. Üst ortada seçili hedefin canı görünür.
-     Bilgisayarda: **Boşluk** saldır, **1-2-3** skill, **Q/E** iksir, **Tab** hedefi bırak.
+   - **Harita** (sağ üstteki küçük harita, kısayol **H**): çevrendeki canavar bölgeleri renkli daire (yeşil = seviyene uygun,
+     turuncu/kırmızı = zor, gri = kolay), geçitler mor, şehir altın, görünen canavarlar kırmızı nokta. Dokununca büyük harita
+     açılır: haritanın tamamı, diğer haritaların sekmeleri ve canavar listesi (birine dokununca yeri haritada yanıp söner).
+     Bosslar haritada yok; onlar duyuruyla çıkar.
+   - **Menü** (sağ üstteki ikonlu butonlar: Çanta, Karakter, Menü): Menü tam ekran açılır; solda karakter kartı
+     (portre, seviye, EXP), Karakter Değiştir ve Pazar, sağda ikon ızgarası (Çanta, Karakter, Demirci, Çıkış Yap...).
+     "YAKINDA" yazanlar henüz yok. Esc (telefonda Geri tuşu) veya **M** da menüyü açar.
+   - **Dövüş:** bir canavara dokun → seçilir, karakter yürüyüp otomatik vurur. Sağ alttaki büyük kılıçlı küre (**saldırı**) hedef yoksa
+     en yakın canavarı seçer. Çevresindeki numaralı yuvalar (1-4) sınıfının skill'leri: seviyesi yetmeyen kilitli ("Sv 5"),
+     mana yetmeyenin kenarı kırmızı, bekleme süresi ortada sayı olarak görünür. Dış halkadaki şişeler can (Q) ve mana (E) iksiri.
+     Ekranın en altındaki ince şerit XP. Üst ortada seçili hedefin canı görünür.
+     Bilgisayarda: **Boşluk** saldır, **1-4** skill, **Q/E** iksir, **Tab** hedefi bırak.
    - **Sandık:** canavarı kesince yere senin sandığın düşer (2 dakika durur). Dokun → içindekileri gör → **Al / Hepsini Al**.
    - **Çanta** (sağ üst, kısayol **I**): eşyaya dokun → Kullan / Tak; takılı eşyaya dokun → Çıkar.
      Tüccarın yanındayken **Tüccara Sat**, pazarcının yanındayken **Pazara Koy** de çıkar.
    - **Karakter** (kısayol **C**): HP/MP, saldırı, zırh ve statlar. Seviye atlayınca gelen puanları **+** ile dağıt.
-   - **Tüccar Haydar / Pazarcı Nazlı:** şehir merkezindeki NPC'lere dokun, yanlarına yürüyüp pencereyi açarsın.
+   - **Tüccar / Pazarcı:** şehir merkezindeki NPC'lere dokun, yanlarına yürüyüp pencereyi açarsın.
      Pazarda: **Ara** (başkalarının ilanları, satın al), **İlanlarım** (iptal), **Sat** (eşya seç, adet ve toplam fiyat yaz).
    - **Ölünce:** ekranda **Şehirde Diril** butonu çıkar.
 5. VPS'te `bot.exe` çalışırken çevrende isim etiketli karakterler dolaşır ve "merhaba!" der.
@@ -120,6 +127,36 @@ dosyaları doğru isimle doğru klasöre koymak yeterli. Godot `.glb`, `.gltf` v
    Download → **Without Skin** → `idle.fbx`, `walk.fbx`, `run.fbx` adlarıyla `Karakterler/Animasyonlar/` klasörüne koy.
    (Ayrı animasyonlar aynı iskeleti kullanan tüm modellere uyar.)
 
+### NPC modelleri (Tüccar, Pazarcı, Demirci)
+
+Model yokken her NPC mesleğine göre renkli bir yer tutucu olarak görünür (tüccar sarıklı, pazarcı şapkalı ve sepetli,
+demirci önlüklü ve çekiçli). İsim plakasında adın altında unvanı yazar (‹Dükkân›, ‹Pazar›, ‹Eşya Yükseltme›).
+Oyuncu 7 metre yaklaşınca NPC ona döner.
+
+| Dosya | Ne için |
+|---|---|
+| `NPC/tuccar.fbx` | Tüccar: model + durma animasyonu **tek dosyada** |
+| `NPC/pazarci.fbx` | Pazarcı |
+| `NPC/demirci.fbx` | Demirci |
+| `NPC/varsayilan.fbx` | Özel modeli olmayan NPC'ler (ileride eklenecekler) |
+| `NPC/tuccar_selam.fbx` (pazarci_selam, demirci_selam) | (İsteğe bağlı) Oyuncu yaklaşınca bir kez oynar |
+
+Ad, sunucudaki NPC kodudur (`server/data/genel.yaml` → `sehir`). `.fbx` yerine `.glb` / `.gltf` / `.tscn` de olur.
+Model çok büyük/küçük gelirse (santimetre/metre farkı) kod onu kendiliğinden ~1,8 m boya getirir.
+
+**Mixamo'dan NPC indirme** (her NPC için):
+1. **Characters** sekmesinde karakteri seç.
+2. **Animations** sekmesinde durma animasyonunu ara ve seç (ör. "Idle", "Standing Idle", "Breathing Idle").
+3. **Download** → Format: **FBX Binary (.fbx)**, Skin: **With Skin**, Frames per Second: **30**, Keyframe Reduction: **none**.
+4. Dosyayı `NPC/tuccar.fbx` (veya pazarci / demirci) adıyla kaydet.
+5. (İsteğe bağlı) Aynı karakter seçiliyken bir selam animasyonu ("Waving", "Talking") → Download → **Without Skin** →
+   `NPC/tuccar_selam.fbx`.
+
+Godot açılınca dosyaları kendisi içe aktarır; kod değişikliği gerekmez.
+
+Bazı Mixamo karakterleri 4K dokularla gelir (dosya 100 MB'ı geçer: GitHub almaz, APK şişer). Öyle bir karakter, dokuları
+1024 px'e küçültülüp `.glb`'ye çevrilerek eklenir (Tüccar böyle: 116 MB FBX → 11 MB `tuccar.glb`).
+
 **Unity Asset Store paketleri Godot'da doğrudan kullanılamaz** (Unity'ye özel `.unitypackage` / prefab / shader).
 İçindeki FBX'ler bazen işe yarar ama malzemeleri yeniden ayarlamak gerekir. Bunun yerine Godot'ya doğrudan uyan,
 **ücretsiz ve ticari kullanıma açık (CC0)** low-poly kaynaklar:
@@ -135,8 +172,16 @@ dosyaları doğru isimle doğru klasöre koymak yeterli. Godot `.glb`, `.gltf` v
 
 Lisans kontrolü: CC0 = istediğin gibi kullan. CC-BY = oyunun "Emeği geçenler" kısmına yazarın adını yaz.
 
+**Zemin ve ağaçlar:** Her bölgenin kendi zemin dokuları (ana doku + lekeler + yol; şehirde taş meydan, bataklıkta su
+birikintileri) ve kendi ağaç/bitki/kaya çeşitleri var: Çayırlar'da yapraklı ağaç, huş, çalı, çiçek; Fısıldayan Orman'da çam
+ağırlıklı sık korular, yosunlu kaya ve kütükler; Sisli Bataklık'ta söğüt, kuru ağaç, saz ve nilüfer; Kızıl Kanyon'da kaya
+kütleleri, kaktüs ve kuru ağaç. Dosyalar `Doga/` klasöründe (hepsi CC0; kaynak ve yazarlar `Doga/KAYNAKLAR.md`).
+Hangi bölgenin hangi dokuyu ve bitkileri kullandığı, sıklıkları ve renkleri `Scripts/Game/Nature.cs` başındaki `Themes`
+listesinde; zemin gölgelendiricisi `Doga/zemin.gdshader`. Harita id'si 1-4 dışında yeni bir bölge eklenirse zemin rengi
+(haritalar.yaml → `zemin`) en yakın olan tema kullanılır.
+
 **Harita:** Hazır bir harita sahnesi (`.tscn` veya `.glb`'den yapılmış sahne) `Harita/harita.tscn` adıyla kaydedilirse,
-şu anki damalı zemin ve yer tutucu ağaçların yerine o yüklenir.
+şehrin haritası yerine o yüklenir.
 
 **Canavarlar:** `Canavarlar/<kod>.glb` (kod `server/data/canavarlar.yaml`'daki ad, ör. `yaban_domuzu.glb`, `tepegoz.glb`)
 konursa o model kullanılır; yoksa basit kutulardan yapılmış geçici bir görünüm çıkar. Sunucu haritası 0–1024 m (X ve Z), doğma noktası yaklaşık (500, 500).
@@ -156,6 +201,7 @@ konursa o model kullanılır; yoksa basit kutulardan yapılmış geçici bir gö
 Görünen isimler (oyun adı, sınıf/ulus adları, hata mesajları): `Scripts/UI/GameTexts.cs`.
 Eşya, skill, canavar isimleri ve bütün sayılar istemcide yazılmaz: sunucu girişte `server/data/*.yaml`'dan gönderir.
 Renkler ve yazı boyutları: `Scripts/UI/UiKit.cs` başındaki `UiTheme`.
+Eşya ikonları: `Esya/Ikon/<eşya kodu>.png` (game-icons.net, CC BY 3.0; kaynaklar `Esya/KAYNAKLAR.md`). Yeni eşyaya ikon: `tools/esya-ikonlari/OKU.md`.
 
 ### Otomatik test (geliştirici için)
 Sunucular açıkken oyunu kendi kendine oynatıp ekran görüntüsü alır (kayıt → karakter → oyuna giriş → sohbet → joystick → kamera → çanta → tüccar → pazar → canavar kesme → sandık):

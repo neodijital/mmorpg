@@ -1,0 +1,433 @@
+#!/usr/bin/env python3
+"""İçerik planı (kurgu belgesi 13. bölüm) için canavar, eşya, havuz ve bölge satırlarını üretir.
+
+Aşama 1: Bölge 1-4 (seviye 1-33). Kullanım (server klasöründe):
+    python3 scripts/icerik_uret.py
+
+Betik data/*.yaml dosyalarının sonuna "# >>> icerik_uret" ile "# <<< icerik_uret" arasına
+bir blok yazar. Blok zaten varsa yeniden üretir (bloğun içine elle yazılanlar silinir!).
+Üretildikten sonra asıl kaynak YAML dosyalarıdır; adları ve sayıları orada değiştirebilirsin.
+Aşama 2 (Bölge 5-8) bu betiğe yeni satırlar eklenerek üretilecek.
+"""
+import math
+import os
+import re
+import sys
+
+DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
+BEGIN, END = "# >>> icerik_uret (otomatik üretildi, scripts/icerik_uret.py)", "# <<< icerik_uret"
+
+# ---------------------------------------------------------------- formüller
+def mon_stats(L):
+    """Seviye L canavarının taban değerleri (kurgu belgesi 13.1)."""
+    gold = 0.1 * L * L + 1.5 * L + 3
+    return dict(hp=round(2.5 * L * L + 10 * L + 40), saldiri=round(4.6 * L + 3), zirh=round(2.2 * L),
+                xp=round(20 + 8 * L + 0.9 * L * L), gold=[max(1, math.floor(gold * .75)), math.ceil(gold * 1.25)])
+
+ROLE = {  # elit ve bölge bekçisi çarpanları
+    "normal": dict(hp=1, saldiri=1, zirh=1, xp=1, gold=1),
+    "elit": dict(hp=4, saldiri=1.5, zirh=1.2, xp=4, gold=4),
+    "bekci": dict(hp=6, saldiri=1.6, zirh=1.3, xp=6, gold=6),
+}
+
+TIERS = {15: ("sert", "Sertleştirilmiş", "#9aa0a8"), 20: ("gumus", "Gümüş", "#d0d4dc"),
+         25: ("altin", "Altın Kakmalı", "#d4b04a"), 30: ("mithril", "Mithril", "#8fd0e0")}
+SHOP_TIERS = {20, 30}
+
+# sınıf: (silah kodu, silah adı, silah çarpanı, zırh çarpanı, ana özellik,
+#         [(tür, kod, ad, zırh katsayısı)])
+CLASS_GEAR = {
+    "savasci": ("kilic", "Kılıç", 1.0, 1.0, "guc", [
+        ("zirh", "plaka_zirh", "Plaka Zırh", 2.2), ("kask", "migfer", "Miğfer", .8),
+        ("eldiven", "plaka_eldiven", "Plaka Eldiven", .6), ("cizme", "plaka_cizme", "Plaka Çizme", .6)]),
+    "cevik": ("hancer", "Hançer", .92, .75, "cev", [
+        ("zirh", "deri_yelek", "Deri Yelek", 2.2), ("kask", "baslik", "Başlık", .8),
+        ("eldiven", "deri_eldiven", "Deri Eldiven", .6), ("cizme", "deri_cizme", "Deri Çizme", .6)]),
+    "buyucu": ("asa", "Asa", 1.0, .6, "zeka", [
+        ("zirh", "cubbe", "Cübbe", 2.2), ("kask", "sapka", "Şapka", .8),
+        ("eldiven", "kumas_eldiven", "Kumaş Eldiven", .6), ("cizme", "sandalet", "Sandalet", .6)]),
+    "saglikci": ("topuz", "Topuz", .92, .8, "zeka", [
+        ("zirh", "pullu_zirh", "Pullu Zırh", 2.2), ("kask", "pullu_kask", "Pullu Kask", .8),
+        ("eldiven", "pullu_eldiven", "Pullu Eldiven", .6), ("cizme", "pullu_cizme", "Pullu Çizme", .6)]),
+}
+# zırh parçalarındaki ek özellik: (sınıf, tür) → (özellik, T'nin kaçta biri)
+GEAR_BONUS = {("savasci", "kask"): ("day", 10), ("cevik", "zirh"): ("cev", 4), ("cevik", "eldiven"): ("cev", 10),
+              ("buyucu", "zirh"): ("zeka", 3), ("buyucu", "kask"): ("zeka", 10),
+              ("saglikci", "zirh"): ("zeka", 5), ("saglikci", "kask"): ("zeka", 10)}
+PRICE = {"silah": 12, "zirh": 10, "kask": 5, "eldiven": 4, "cizme": 4, "yuzuk": 7, "kupe": 7, "kemer": 5, "kolye": 9}
+
+GEMS = [("yakut", "Yakutlu", "guc", "#c0303a"), ("zumrut", "Zümrütlü", "cev", "#30a050"),
+        ("safir", "Safirli", "zeka", "#3050c0"), ("kehribar", "Kehribarlı", "day", "#d08a20")]
+METALS = {20: ("altin", "Altın", True), 30: ("platin", "Platin", False)}
+ACC = [("yuzuk", "Yüzük"), ("kupe", "Küpe"), ("kemer", "Kemer"), ("kolye", "Kolye")]
+
+
+def weapon_atk(T, cls):
+    return round(2.5 * T * CLASS_GEAR[cls][2])
+
+
+def armor_val(T, cls, coef):
+    return round(T * coef * CLASS_GEAR[cls][3])
+
+
+def acc_stats(tur, T):
+    return {"yuzuk": dict(saldiri=round(T / 5), stat=round(T / 7)),
+            "kupe": dict(zirh=round(T / 10), stat=round(T / 7)),
+            "kemer": dict(zirh=round(T / 6), stat=round(T / 10)),
+            "kolye": dict(stat=round(T / 4))}[tur]
+
+
+# ---------------------------------------------------------------- eşya satırları
+def yitem(d):
+    order = ["kod", "ad", "tur", "siniflar", "seviye", "saldiri", "zirh", "guc", "cev", "zeka", "day", "fiyat",
+             "dukkanda", "nadir", "renk", "aciklama"]
+    parts = []
+    for k in order:
+        if k not in d or d[k] in (None, 0, False, [], ""):
+            continue
+        v = d[k]
+        if k == "siniflar":
+            v = "[" + ", ".join(v) + "]"
+        elif k in ("renk",):
+            v = '"' + v + '"'
+        elif k == "aciklama":
+            v = '"' + v + '"'
+        elif v is True:
+            v = "true"
+        parts.append(f"{k}: {v}")
+    return "  - { " + ", ".join(parts) + " }"
+
+
+def tier_items():
+    """Normal (beyaz) kademe eşyaları: tier → [eşya]."""
+    out = {}
+    for T, (mk, mad, renk) in TIERS.items():
+        lst = []
+        for cls, (wk, wad, _, _, main, parts) in CLASS_GEAR.items():
+            lst.append(dict(kod=f"{mk}_{wk}", ad=f"{mad} {wad}", tur="silah", siniflar=[cls], seviye=T,
+                            saldiri=weapon_atk(T, cls), fiyat=PRICE["silah"] * T * T, dukkanda=T in SHOP_TIERS,
+                            renk=renk))
+            for tur, pk, pad, coef in parts:
+                it = dict(kod=f"{mk}_{pk}", ad=f"{mad} {pad}", tur=tur, siniflar=[cls], seviye=T,
+                          zirh=armor_val(T, cls, coef), fiyat=PRICE[tur] * T * T, dukkanda=T in SHOP_TIERS, renk=renk)
+                b = GEAR_BONUS.get((cls, tur))
+                if b:
+                    it[b[0]] = max(1, round(T / b[1]))
+                lst.append(it)
+        out[T] = lst
+    return out
+
+
+def acc_items():
+    out = {}
+    for T, (mk, mad, shop) in METALS.items():
+        lst = []
+        for tur, tad in ACC:
+            for gk, gad, stat, renk in GEMS:
+                s = acc_stats(tur, T)
+                it = dict(kod=f"{gk}_{mk}_{tur}", ad=f"{gad} {mad} {tad}", tur=tur, seviye=T,
+                          saldiri=s.get("saldiri", 0), zirh=s.get("zirh", 0), fiyat=PRICE[tur] * T * T,
+                          dukkanda=shop, renk=renk)
+                it[stat] = s["stat"]
+                lst.append(it)
+        out[T] = lst
+    return out
+
+
+def rare_item(kod, ad, tur, siniflar, L, stats, monster_ad):
+    """Nadir eşya: aynı seviyedeki normal eşyadan ~%15 güçlü ve ek özellik puanlı."""
+    it = dict(kod=kod, ad=ad, tur=tur, siniflar=siniflar, seviye=L, fiyat=max(200, 25 * L * L), nadir=True,
+              aciklama=f"{monster_ad} düşürür.")
+    cls = siniflar[0] if siniflar else "savasci"
+    if tur == "silah":
+        it["saldiri"] = round(2.5 * max(L, 2) * CLASS_GEAR[cls][2] * 1.15)
+    elif tur in ("zirh", "kask", "eldiven", "cizme"):
+        coef = {"zirh": 2.2, "kask": .8, "eldiven": .6, "cizme": .6}[tur]
+        mul = CLASS_GEAR[cls][3] if len(siniflar) == 1 else .8
+        it["zirh"] = max(1, round(L * coef * mul * 1.15))
+    else:
+        s = acc_stats(tur, max(L, 5))
+        it["saldiri"] = round(s.get("saldiri", 0) * 1.15)
+        it["zirh"] = round(s.get("zirh", 0) * 1.15)
+    bonus = max(1, round(L / 5) + 1)
+    for st in stats:
+        it[st] = bonus if len(stats) == 1 else max(1, round(bonus * .7))
+    it["renk"] = "#4a7ad0"
+    return it
+
+
+# ---------------------------------------------------------------- canavarlar
+# (kod, ad, seviye "a-b", rol, saldırgan, görüş, hız, saldırı aralığı, menzil, görünüm, renk, boyut,
+#  nadir eşyaları [(kod, ad, tür, sınıflar, [özellikler])])
+ZONES = [
+    ("cayirlar", [
+        ("cayir_tavsani", "Çayır Tavşanı", "1-2", "normal", False, 0, 4.5, 2.0, 1.5, "domuz", "#b8a07a", .5,
+         [("tavsan_kurku_cizme", "Tavşan Kürkü Çizme", "cizme", [], ["cev"])]),
+        ("sinsi_tilki", "Sinsi Tilki", "2-4", "normal", True, 6, 5, 1.8, 2, "kurt", "#c8641e", .7,
+         [("tilki_kurku_baslik", "Tilki Kürkü Başlık", "kask", [], ["cev"])]),
+        ("haydut_ciragi", "Haydut Çırağı", "5-7", "normal", True, 8, 4.5, 1.8, 2.5, "insansi", "#6b5a40", 1.0,
+         [("haydut_hanceri", "Haydut Hançeri", "silah", ["cevik"], ["cev"])]),
+        ("boz_ayi", "Boz Ayı", "8-9", "normal", False, 0, 4, 2.2, 2.5, "domuz", "#6b4a2b", 1.3,
+         [("ayi_pencesi_eldiven", "Ayı Pençesi Eldiven", "eldiven", [], ["guc"])]),
+        ("suru_lideri_kurt", "Sürü Lideri Kurt", "9", "elit", True, 10, 5.5, 1.8, 2.5, "kurt", "#4a4a4a", 1.3,
+         [("suru_lideri_postu", "Sürü Lideri Postu", "zirh", ["savasci", "cevik"], ["day"]),
+          ("kurt_disi_kolye", "Kurt Dişi Kolye", "kolye", [], ["guc", "cev"])]),
+        ("haydut_reisi", "Haydut Reisi", "10", "bekci", True, 10, 4.5, 2.0, 2.5, "insansi", "#8b2e2e", 1.4,
+         [("reis_kilici", "Reis Kılıcı", "silah", ["savasci"], ["guc"]),
+          ("reis_kemeri", "Reis Kemeri", "kemer", [], ["day"])]),
+    ]),
+    ("orman", [
+        ("orman_goblini", "Orman Goblini", "9-11", "normal", True, 8, 4.5, 1.8, 2, "insansi", "#5a8a3a", .8,
+         [("goblin_disi_kupe", "Goblin Dişi Küpe", "kupe", [], ["cev"])]),
+        ("zehirli_sarmasik", "Zehirli Sarmaşık", "11-13", "normal", True, 5, 1, 2.0, 3.5, "bitki", "#3f7a2a", 1.1,
+         [("sarmasik_asasi", "Sarmaşık Asası", "silah", ["buyucu"], ["zeka"])]),
+        ("goblin_okcusu", "Goblin Okçusu", "12-14", "normal", True, 12, 4.5, 2.2, 10, "insansi", "#4f7a35", .85,
+         [("okcu_eldiveni", "Okçu Eldiveni", "eldiven", [], ["cev"])]),
+        ("kara_ayi", "Kara Ayı", "13-15", "normal", True, 8, 4.5, 2.2, 2.5, "domuz", "#2a2420", 1.4,
+         [("kara_ayi_postu", "Kara Ayı Postu", "zirh", ["savasci"], ["day"])]),
+        ("agac_ruhu", "Ağaç Ruhu", "14-16", "normal", False, 0, 3.5, 2.4, 3, "dev", "#6b8f4a", 1.3,
+         [("yasayan_dal_topuz", "Yaşayan Dal Topuz", "silah", ["saglikci"], ["zeka"])]),
+        ("dev_esekarisi", "Dev Eşekarısı", "15-17", "normal", True, 10, 6, 1.5, 2, "bocek", "#d8b020", .8,
+         [("ari_ignesi_yuzuk", "Arı İğnesi Yüzük", "yuzuk", [], ["cev"])]),
+        ("goblin_samani", "Goblin Şamanı", "16-17", "normal", True, 12, 4.5, 2.4, 10, "insansi", "#6a4a8a", .85,
+         [("saman_basligi", "Şaman Başlığı", "kask", ["buyucu", "saglikci"], ["zeka"])]),
+        ("yasli_agac_ruhu", "Yaşlı Ağaç Ruhu", "17", "elit", True, 8, 3.5, 2.4, 3.5, "dev", "#4a6a32", 1.8,
+         [("agac_kabugu_zirh", "Ağaç Kabuğu Zırh", "zirh", ["saglikci"], ["zeka"]),
+          ("yosun_kolye", "Yosun Kolye", "kolye", [], ["zeka", "day"])]),
+        ("goblin_krali", "Goblin Kralı", "18", "bekci", True, 10, 4.5, 2.0, 2.5, "insansi", "#7a9a2a", 1.3,
+         [("goblin_krali_taci", "Goblin Kralı Tacı", "kask", [], ["guc", "cev"]),
+          ("kral_muhru_yuzuk", "Kral Mührü Yüzük", "yuzuk", [], ["guc"])]),
+    ]),
+    ("bataklik", [
+        ("bataklik_kurbagasi", "Bataklık Kurbağası", "17-19", "normal", False, 0, 4, 2.0, 2.5, "domuz", "#4a7a3a", .7,
+         [("kurbaga_derisi_cizme", "Kurbağa Derisi Çizme", "cizme", [], ["cev"])]),
+        ("suluk_yigini", "Sülük Yığını", "18-20", "normal", True, 6, 3, 2.0, 2, "yilan", "#4a2a2a", 1.0,
+         [("kan_emici_yuzuk", "Kan Emici Yüzük", "yuzuk", [], ["day"])]),
+        ("kertenkele_adam", "Kertenkele Adam", "19-21", "normal", True, 9, 5, 1.8, 2.5, "insansi", "#5a7a4a", 1.0,
+         [("kertenkele_pulu_eldiven", "Kertenkele Pulu Eldiven", "eldiven", [], ["day"])]),
+        ("curuk_zombi", "Çürük Zombi", "20-22", "normal", True, 7, 3, 2.4, 2.5, "insansi", "#6a7a5a", 1.0,
+         [("zombi_bezi_cubbe", "Zombi Bezi Cübbe", "zirh", ["buyucu"], ["zeka"])]),
+        ("kertenkele_savascisi", "Kertenkele Savaşçısı", "21-23", "normal", True, 10, 5, 1.8, 2.5, "insansi", "#3a6a3a", 1.1,
+         [("kertenkele_kilici", "Kertenkele Kılıcı", "silah", ["savasci"], ["guc"])]),
+        ("bataklik_cadisi", "Bataklık Cadısı", "22-24", "normal", True, 12, 4.5, 2.4, 10, "insansi", "#5a3a6a", 1.0,
+         [("cadi_asasi", "Cadı Asası", "silah", ["buyucu"], ["zeka"])]),
+        ("su_yilani", "Su Yılanı", "23-25", "normal", True, 9, 5, 1.8, 3, "yilan", "#2a5a6a", 1.2,
+         [("yilan_derisi_yelek", "Yılan Derisi Yelek", "zirh", ["cevik"], ["cev"])]),
+        ("bataklik_trolu", "Bataklık Trolü", "24-25", "normal", False, 0, 4, 2.4, 3, "dev", "#5a6a4a", 1.5,
+         [("trol_derisi_kemer", "Trol Derisi Kemer", "kemer", [], ["day"])]),
+        ("trol_sefi", "Trol Şefi", "25", "elit", True, 10, 4, 2.4, 3.5, "dev", "#4a5a3a", 1.9,
+         [("trol_sefi_topuzu", "Trol Şefi Topuzu", "silah", ["saglikci"], ["zeka"]),
+          ("trol_disi_kolye", "Trol Dişi Kolye", "kolye", [], ["guc", "day"])]),
+        ("sis_cadisi", "Sis Cadısı", "26", "bekci", True, 12, 4.5, 2.2, 10, "insansi", "#8a8aa0", 1.3,
+         [("sis_cubbesi", "Sis Cübbesi", "zirh", ["saglikci"], ["zeka"]),
+          ("sis_kupesi", "Sis Küpesi", "kupe", [], ["zeka"])]),
+    ]),
+    ("kanyon", [
+        ("kanyon_akbabasi", "Kanyon Akbabası", "25-27", "normal", True, 12, 6, 1.8, 2.5, "kus", "#6a4a3a", 1.0,
+         [("akbaba_tuyu_baslik", "Akbaba Tüyü Başlık", "kask", ["cevik"], ["cev"])]),
+        ("kum_akrebi", "Kum Akrebi", "27-29", "normal", True, 8, 5, 1.8, 2.5, "bocek", "#c08a4a", 1.0,
+         [("akrep_ignesi_hancer", "Akrep İğnesi Hançer", "silah", ["cevik"], ["cev"])]),
+        ("ork_savascisi", "Ork Savaşçısı", "28-30", "normal", True, 10, 5, 2.0, 2.5, "insansi", "#6a8a4a", 1.2,
+         [("ork_kilici", "Ork Kılıcı", "silah", ["savasci"], ["guc"])]),
+        ("ork_okcusu", "Ork Okçusu", "29-31", "normal", True, 13, 5, 2.2, 11, "insansi", "#6a7a4a", 1.1,
+         [("ork_deri_eldiven", "Ork Deri Eldiven", "eldiven", [], ["cev"])]),
+        ("kum_solucani", "Kum Solucanı", "30-32", "normal", False, 0, 4, 2.4, 3.5, "yilan", "#b08a5a", 1.6,
+         [("solucan_derisi_cizme", "Solucan Derisi Çizme", "cizme", [], ["day"])]),
+        ("ork_buyucusu", "Ork Büyücüsü", "31-33", "normal", True, 13, 4.5, 2.4, 11, "insansi", "#7a4a6a", 1.1,
+         [("ork_totem_asasi", "Ork Totem Asası", "silah", ["buyucu"], ["zeka"])]),
+        ("harpi", "Harpi", "32-33", "normal", True, 12, 6, 1.6, 2.5, "kus", "#8a5a7a", 1.1,
+         [("harpi_tuyu_kolye", "Harpi Tüyü Kolye", "kolye", [], ["cev", "zeka"])]),
+        ("dev_akrep", "Dev Akrep", "33", "elit", True, 10, 5, 2.0, 3.5, "bocek", "#a0602a", 1.8,
+         [("akrep_kabugu_zirh", "Akrep Kabuğu Zırh", "zirh", ["savasci"], ["day"]),
+          ("zehir_yuzugu", "Zehir Yüzüğü", "yuzuk", [], ["cev"])]),
+        ("ork_savas_beyi", "Ork Savaş Beyi", "34", "bekci", True, 12, 5, 2.0, 3, "insansi", "#4a6a2a", 1.5,
+         [("savas_beyi_migferi", "Savaş Beyi Miğferi", "kask", ["savasci"], ["guc"]),
+          ("savas_beyi_kemeri", "Savaş Beyi Kemeri", "kemer", [], ["guc", "day"])]),
+    ]),
+]
+
+# Var olan canavarlar: yeni bölgelerdeki yerleri (kod → harita) ve yeni seviyeleri.
+EXISTING = {"yaban_domuzu": "cayirlar", "boz_kurt": "cayirlar", "dev_orumcek": "cayirlar",
+            "gulyabani": "orman", "tas_dev": "kanyon"}
+RELEVEL = {"tas_dev": "26-28", "karabasan": "50-52"}
+EXTRA_DROPS = {  # yeni bölgede düşmeye devam etsin diye nadir eşyası taşınanlar
+    "kertenkele_savascisi": ["gece_hancerleri"], "bataklik_cadisi": ["karabasan_asasi"]}
+
+# Bölge 1'de (şehrin haritası) elle seçilmiş yerler: kod → [(x, z, yarıçap, adet)]
+# Şehir (500, 500) kalesinin (surlar merkezden 64 m) çevresinde halkalar halinde; yollardan (kuzey-güney,
+# doğu-batı) uzak açılarda. Düşük seviyeler kaleye yakın, yükseklere doğru uzaklaşır. Bölgeler birbirine
+# değmez ve geniştir (kalabalık ve iç içe görünmesinler diye: bölge başına 4-5 canavar).
+def _polar(deg, dist):
+    import math
+    return (round(500 + dist * math.cos(math.radians(deg))), round(500 + dist * math.sin(math.radians(deg))))
+
+
+def _ring(angles, dist, r, n):
+    return [(*_polar(a, dist), r, n) for a in angles]
+
+
+CAYIR_AREAS = {
+    "yaban_domuzu": _ring([30, 120, 210, 300], 150, 32, 5),
+    "cayir_tavsani": _ring([60, 150, 240, 330], 150, 30, 4),
+    "sinsi_tilki": _ring([20, 110, 200, 290], 245, 35, 5),
+    "boz_kurt": _ring([50, 140, 230, 320], 245, 35, 5),
+    "haydut_ciragi": _ring([15, 105, 195, 285], 335, 38, 5),
+    "dev_orumcek": _ring([45, 135, 255, 315], 335, 38, 5),
+    "boz_ayi": _ring([30, 120, 210, 300], 400, 38, 4),
+    "suru_lideri_kurt": [(800, 800, 40, 2)],
+    "haydut_reisi": [(240, 240, 4, 1)],
+}
+EXISTING_ORDER = {"gulyabani": ("10-13", 1), "tas_dev": ("26-28", 1)}  # (seviye, bölgedeki sırası)
+
+BOSS_MAPS = {"demir_tulpar": ("orman", 512, 450), "sahmeran": ("bataklik", 512, 480),
+             "tepegoz": ("kanyon", 512, 560)}
+
+
+def lvl_range(s):
+    a, _, b = s.partition("-")
+    return int(a), int(b or a)
+
+
+def tier_for(maxL):
+    ts = [T for T in TIERS if T <= maxL + 2]
+    return max(ts) if ts else None
+
+
+def acc_tier_for(maxL):
+    ts = [T for T in METALS if T <= maxL + 2 and T >= 20]
+    return max(ts) if ts else None
+
+
+def potion(L):
+    can = "kucuk_can_iksiri" if L < 10 else "orta_can_iksiri" if L < 18 else "buyuk_can_iksiri"
+    mana = "kucuk_mana_iksiri" if L < 10 else "orta_mana_iksiri"
+    return can, mana
+
+
+def monster_yaml(m, zone):
+    kod, ad, lv, rol, sald, gorus, hiz, aralik, menzil, gor, renk, boyut, rares = m
+    lo, hi = lvl_range(lv)
+    st = mon_stats(lo)
+    r = ROLE[rol]
+    gold = [round(st["gold"][0] * r["gold"]), round(st["gold"][1] * r["gold"])]
+    respawn = {"normal": min(60, round(20 + 1.4 * lo)), "elit": 600, "bekci": 3600}[rol]
+    can, mana = potion(lo)
+    parsomen = min(1.0, round(0.3 + 0.04 * (lo - 1), 2))
+    drops = []
+    T = tier_for(hi)
+    A = acc_tier_for(hi)
+    if rol == "normal":
+        drops += [("esya", "hafif_parsomen", parsomen), ("esya", can, 5 if lo < 18 else 3), ("esya", mana, 3)]
+        drops += [("esya", rk[0], 0.4) for rk in rares]
+        drops += [("esya", x, 0.25) for x in EXTRA_DROPS.get(kod, [])]
+        if T:
+            drops.append(("havuz", f"normal_k{T}", 0.8))
+        if A:
+            drops.append(("havuz", f"aks_k{A}", 0.4))
+    else:
+        big = rol == "bekci"
+        drops += [("esya", "hafif_parsomen", 10 if big else 3), ("esya", can, 30), ("esya", mana, 20)]
+        drops += [("esya", rk[0], 20 if big else 8) for rk in rares]
+        drops.append(("havuz", f"nadir_{zone}", 30 if big else 10))
+        nt = tier_for(hi + (5 if big else 0))
+        if nt:
+            drops.append(("havuz", f"normal_k{nt}", 25 if big else 5))
+        na = acc_tier_for(hi + (5 if big else 0))
+        if na:
+            drops.append(("havuz", f"aks_k{na}", 10 if big else 2))
+    rolad = {"normal": "", "elit": "  # elit", "bekci": "  # bölge bekçisi (küçük boss)"}[rol]
+    out = [f"  - kod: {kod}{rolad}", f"    ad: {ad}", f'    seviye: "{lv}"' if lo != hi else f"    seviye: {lo}",
+           f"    hp: {round(st['hp'] * r['hp'])}", f"    saldiri: {round(st['saldiri'] * r['saldiri'])}",
+           f"    zirh: {round(st['zirh'] * r['zirh'])}", f"    xp: {round(st['xp'] * r['xp'])}",
+           f"    gold: [{gold[0]}, {gold[1]}]", f"    saldirgan: {'true' if sald else 'false'}",
+           f"    gorus: {gorus}", f"    hiz: {hiz}", f"    saldiri_araligi: {aralik}", f"    menzil: {menzil}",
+           f"    yeniden_dogma: {respawn}", f"    gorunum: {gor}", f'    renk: "{renk}"', f"    boyut: {boyut}",
+           "    dusenler:"]
+    for k, v, s in drops:
+        out.append(f"      - {{ {k}: {v}, sans: {s} }}")
+    return "\n".join(out)
+
+
+def zone_areas(zone, monsters):
+    """Bölge 2-4: canavarlar seviyesine göre girişten (güney) kuzeye dizilir."""
+    normals = [m for m in monsters if m[1] == "normal"]
+    n = len(normals)
+    lines = []
+    for i, (kod, _) in enumerate(normals):
+        # Yolun (x = 512) iki yanında, geniş ve seyrek bölgeler (yarıçap 42 m, 6 canavar).
+        z = round(170 + i * (760 / max(1, n - 1)))
+        lines += [f"  - {{ harita: {zone}, canavar: {kod}, x: 280, z: {z}, yaricap: 42, adet: 6 }}",
+                  f"  - {{ harita: {zone}, canavar: {kod}, x: 744, z: {z}, yaricap: 42, adet: 6 }}"]
+    for kod, rol in monsters:
+        if rol == "elit":
+            lines.append(f"  - {{ harita: {zone}, canavar: {kod}, x: 512, z: 640, yaricap: 60, adet: 2 }}")
+        elif rol == "bekci":
+            lines.append(f"  - {{ harita: {zone}, canavar: {kod}, x: 512, z: 900, yaricap: 4, adet: 1 }}")
+    return lines
+
+
+def write_block(name, body, header=None):
+    path = os.path.join(DATA, name)
+    s = open(path, encoding="utf-8").read() if os.path.exists(path) else ""
+    s = re.sub(r"\n*" + re.escape(BEGIN) + r".*?" + re.escape(END) + r"\n?", "\n", s, flags=re.S)
+    block = BEGIN + "\n" + (header + "\n" if header else "") + body.rstrip() + "\n" + END + "\n"
+    s = s.rstrip("\n") + "\n\n" + block
+    open(path, "w", encoding="utf-8").write(s)
+
+
+def main():
+    # ---- eşyalar
+    items, pools = [], []
+    ti = tier_items()
+    for T, lst in ti.items():
+        items.append(f"\n  # ---- Kademe {T}: {TIERS[T][1]} ({'dükkân ve ' if T in SHOP_TIERS else ''}canavarlar) ----")
+        items += [yitem(x) for x in lst]
+        pools.append(f"  - kod: normal_k{T}\n    esyalar:\n" +
+                     "\n".join(f"      - {{ esya: {x['kod']}, agirlik: 10 }}" for x in lst))
+    ai = acc_items()
+    for T, lst in ai.items():
+        items.append(f"\n  # ---- Takılar {T}: {METALS[T][1]} (Yakut Güç, Zümrüt Çeviklik, Safir Zekâ, Kehribar Dayanıklılık) ----")
+        items += [yitem(x) for x in lst]
+        pools.append(f"  - kod: aks_k{T}\n    esyalar:\n" +
+                     "\n".join(f"      - {{ esya: {x['kod']}, agirlik: 10 }}" for x in lst))
+
+    mons, areas = [], []
+    for zone, ms in ZONES:
+        zone_rares = []
+        items.append(f"\n  # ---- Nadir eşyalar: {zone} ----")
+        for m in ms:
+            lo, _ = lvl_range(m[2])
+            for kod, ad, tur, sin, stats in m[12]:
+                items.append(yitem(rare_item(kod, ad, tur, sin, lo, stats, m[1])))
+                if m[3] == "normal":
+                    zone_rares.append(kod)
+            mons.append(monster_yaml(m, zone))
+        pools.append(f"  - kod: nadir_{zone}\n    esyalar:\n" +
+                     "\n".join(f"      - {{ esya: {k}, agirlik: 10 }}" for k in zone_rares))
+        if zone == "cayirlar":
+            for kod, lst in CAYIR_AREAS.items():
+                for x, z, r, n in lst:
+                    areas.append(f"  - {{ canavar: {kod}, x: {x}, z: {z}, yaricap: {r}, adet: {n} }}")
+        else:
+            order = [(m[0], m[3]) for m in ms]
+            for kod, (lv, pos) in EXISTING_ORDER.items():
+                if EXISTING[kod] == zone:
+                    order.insert(pos, (kod, "normal"))
+            areas += [f"  # {zone}"] + zone_areas(zone, order)
+
+    write_block("esyalar.yaml", "\n".join(items).lstrip("\n"),
+                "  # İçerik planı Aşama 1: kademe 15-30 silah ve zırhlar, takılar, Bölge 1-4 nadir eşyaları.")
+    write_block("havuzlar.yaml", "\n".join(pools),
+                "  # Kademe havuzları: normal_kNN (o kademenin silah ve zırhları), aks_kNN (takılar),\n"
+                "  # nadir_<harita> (bölgedeki normal canavarların nadir eşyaları; elit ve bekçiler düşürür).")
+    write_block("canavarlar.yaml", "\n\n".join(mons),
+                "  # İçerik planı Aşama 1: Bölge 1-4 canavarları. Değerler seviye formülünden (13.1).")
+    write_block("bolgeler.yaml", "\n".join(areas),
+                "  # İçerik planı Aşama 1. harita yazılmayanlar şehrin haritasında (Çayırlar).")
+    print(f"{sum(len(v) for v in ti.values())} kademe eşyası, {sum(len(v) for v in ai.values())} takı, "
+          f"{sum(len(m[12]) for _, ms in ZONES for m in ms)} nadir eşya, "
+          f"{sum(len(ms) for _, ms in ZONES)} canavar üretildi.")
+
+
+if __name__ == "__main__":
+    main()

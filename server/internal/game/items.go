@@ -7,6 +7,7 @@ import (
 
 	"mmo/internal/gamedata"
 	"mmo/internal/pb"
+	"mmo/internal/terrain"
 )
 
 func (w *World) nearNPC(p *Player, npc gamedata.NPC) bool {
@@ -88,11 +89,11 @@ func (w *World) equip(p *Player, slot int, it *gamedata.Item) {
 	if es == pb.EquipSlot_EQUIP_NONE {
 		es = gamedata.SlotsFor(it.Slot)[0] // hepsi doluysa ilkinin yerine
 	}
-	old := p.inv.Equip[es]
-	p.inv.Equip[es] = it.Kod
+	old, oldPlus := p.inv.Equip[es], p.inv.EquipPlus[es]
+	p.inv.Equip[es], p.inv.EquipPlus[es] = it.Kod, p.inv.Slots[slot].Plus
 	p.inv.Slots[slot] = Slot{}
 	if old != "" {
-		p.inv.Slots[slot] = Slot{ID: old, Count: 1} // eskisi aynı yuvaya
+		p.inv.Slots[slot] = Slot{ID: old, Count: 1, Plus: oldPlus} // eskisi aynı yuvaya
 	}
 	p.invDirty = true
 	w.recalc(p)
@@ -118,8 +119,8 @@ func (w *World) handleUnequip(p *Player, req *pb.UnequipRequest) {
 		w.sendError(p, pb.ResultCode_ERR_INVENTORY_FULL, "envanterin dolu")
 		return
 	}
-	p.inv.Slots[free] = Slot{ID: p.inv.Equip[es], Count: 1}
-	p.inv.Equip[es] = ""
+	p.inv.Slots[free] = Slot{ID: p.inv.Equip[es], Count: 1, Plus: p.inv.EquipPlus[es]}
+	p.inv.Equip[es], p.inv.EquipPlus[es] = "", 0
 	p.invDirty = true
 	w.recalc(p)
 }
@@ -167,6 +168,10 @@ func (w *World) handleShopSell(p *Player, req *pb.ShopSellRequest) {
 		return
 	}
 	it := w.data.Items[p.inv.Slots[slot].ID]
+	if w.sellPrice(it) <= 0 {
+		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "tüccar "+it.Ad+" almıyor")
+		return
+	}
 	if count < 1 || !p.inv.Take(slot, count) {
 		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "geçersiz adet")
 		return
@@ -190,8 +195,13 @@ func (w *World) gameDataMsg() *pb.Envelope {
 			Id: it.Kod, Name: it.Ad, Type: it.Tur, EquipSlot: it.Slot, Level: it.Seviye, Classes: it.Classes,
 			Attack: it.Saldiri, Armor: it.Zirh, Str: it.Guc, Dex: it.Cev, Int: it.Zeka, Vit: it.Day,
 			HealHp: it.HP, HealMp: it.MP, Price: it.Fiyat, SellPrice: w.sellPrice(it), Rare: it.Nadir,
-			MaxStack: int32(it.Yigin), Description: it.Aciklama, Color: it.Renk,
+			MaxStack: int32(it.Yigin), Description: it.Aciklama, Color: it.Renk, Unique: it.Unique,
 		})
+		if d.Upgradable(it) {
+			if t := d.TierOf(it); t != nil {
+				gd.Items[len(gd.Items)-1].Tier = t.Kod
+			}
+		}
 		if it.Dukkanda {
 			gd.ShopItems = append(gd.ShopItems, it.Kod)
 		}
@@ -207,11 +217,74 @@ func (w *World) gameDataMsg() *pb.Envelope {
 		gd.Monsters = append(gd.Monsters, &pb.MonsterDef{
 			Id: m.Kod, Name: m.Ad, Color: m.Renk, Scale: m.Boyut, Boss: m.Boss, Shape: m.Gorunum})
 	}
+	for _, h := range d.Maps {
+		md := &pb.MapDef{
+			Id: h.ID, Name: h.Ad, Min: &pb.Vec2{X: h.OffX, Z: 0}, Max: &pb.Vec2{X: h.OffX + h.Size, Z: h.Size},
+			MinLevel: h.Seviye.Min, MaxLevel: h.Seviye.Max, GroundColor: h.Zemin, TreeColor: h.Agac,
+			RockColor: h.Kaya, FogColor: h.Sis, Density: h.Sik,
+		}
+		// Mini harita: sürekli doğan canavar bölgeleri (bosslar bosslar.yaml'da, burada yok), geçitler, şehir.
+		for _, a := range d.Areas {
+			if a.Harita != h.Kod {
+				continue
+			}
+			sp := &pb.MapSpawn{MonsterId: a.Canavar, Center: &pb.Vec2{X: a.X, Z: a.Z}, Radius: a.Yaricap, Count: int32(a.Adet)}
+			if m := d.Monsters[a.Canavar]; m != nil {
+				sp.MinLevel, sp.MaxLevel = m.Seviye.Min, m.Seviye.Max
+			}
+			md.Spawns = append(md.Spawns, sp)
+		}
+		for _, g := range h.Gecitler {
+			mg := &pb.MapGate{Pos: &pb.Vec2{X: h.OffX + g.X, Z: g.Z}}
+			if g.To != nil {
+				mg.TargetName, mg.TargetId = g.To.Ad, g.To.ID
+			}
+			md.Gates = append(md.Gates, mg)
+		}
+		if h.Contains(d.Genel.Sehir.X, d.Genel.Sehir.Z) {
+			md.City = &pb.Vec2{X: d.Genel.Sehir.X, Z: d.Genel.Sehir.Z}
+			md.CityRadius = d.Genel.Sehir.GuvenliYaricap
+			if sur := d.Genel.Sehir.Sur; sur.Yari > 0 {
+				md.Castle = &pb.CastleDef{Center: &pb.Vec2{X: d.Genel.Sehir.X, Z: d.Genel.Sehir.Z},
+					Half: sur.Yari, Gate: sur.Kapi, Thickness: sur.Kalinlik, Height: sur.Yukseklik}
+			}
+		}
+		md.Terrain = terrainProto(h.TerrainDef)
+		gd.Maps = append(gd.Maps, md)
+	}
 	for _, c := range []pb.CharacterClass{pb.CharacterClass_CLASS_WARRIOR, pb.CharacterClass_CLASS_ROGUE,
 		pb.CharacterClass_CLASS_MAGE, pb.CharacterClass_CLASS_PRIEST} {
 		cl := d.Classes[c]
 		gd.Classes = append(gd.Classes, &pb.ClassDef{Class: c, AttackRange: float32(cl.Menzil),
 			AttackIntervalMs: int32(cl.SaldiriAraligi * 1000), Name: cl.Ad, Description: cl.Aciklama})
 	}
+	u := d.Upgrade
+	gd.Upgrade = &pb.UpgradeConfig{MaxPlus: int32(u.EnYuksek), SuccessPercent: u.Basari, BonusPercent: u.Kazanc,
+		BurnFrom: int32(u.YanmaBaslangici), FeeRatio: u.UcretOrani, Types: u.Turler}
+	for _, t := range u.Kademeler {
+		gd.Upgrade.Tiers = append(gd.Upgrade.Tiers, &pb.UpgradeTier{Id: t.Kod, Name: t.Ad, MinLevel: t.EnAzSeviye,
+			Scrolls: t.Parsomenler})
+	}
 	return &pb.Envelope{Payload: &pb.Envelope_GameData{GameData: gd}}
+}
+
+// terrainProto, arazi tarifini ağ mesajına çevirir (istemci aynı tariften aynı araziyi kurar).
+func terrainProto(t *terrain.Def) *pb.TerrainDef {
+	if t == nil {
+		return nil
+	}
+	o := &pb.TerrainDef{Seed: t.Seed, Size: t.Size, Rough: t.Rough, Mount: t.Mount, MountWidth: t.MountWidth, MaxSlope: t.MaxSlope}
+	for _, f := range t.Features {
+		o.Features = append(o.Features, &pb.TerrainFeature{Kind: f.Kind, X: f.X, Z: f.Z, R: f.R, H: f.H})
+	}
+	for _, f := range t.Flats {
+		o.Flats = append(o.Flats, &pb.TerrainFlat{X: f.X, Z: f.Z, R: f.R, Blend: f.Blend})
+	}
+	for _, r := range t.Roads {
+		o.Roads = append(o.Roads, &pb.TerrainRoad{X0: r.X0, Z0: r.Z0, X1: r.X1, Z1: r.Z1, W: r.W, Blend: r.Blend})
+	}
+	for _, b := range t.Blocks {
+		o.Blocks = append(o.Blocks, &pb.TerrainBox{MinX: b.MinX, MinZ: b.MinZ, MaxX: b.MaxX, MaxZ: b.MaxZ})
+	}
+	return o
 }

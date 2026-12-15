@@ -8,6 +8,7 @@ saat_araligi: [10, 24]   # 10:00 ile 24:00 arası
 en_az_ara_dk: 120
 
 bosslar:
-  - { canavar: tepegoz,      gunde: 1, x: 640, z: 640, kalma_suresi_dk: 60 }
-  - { canavar: sahmeran,     gunde: 2, x: 360, z: 640, kalma_suresi_dk: 45 }
-  - { canavar: demir_tulpar, gunde: 3, x: 640, z: 360, kalma_suresi_dk: 30 }
+  # harita: haritalar.yaml'daki kod (yazılmazsa Çayırlar); x, z haritanın kendi koordinatı.
+  - { canavar: tepegoz,      harita: kanyon,   gunde: 1, x: 512, z: 560, kalma_suresi_dk: 60 }
+  - { canavar: sahmeran,     harita: bataklik, gunde: 2, x: 512, z: 480, kalma_suresi_dk: 45 }
+  - { canavar: demir_tulpar, harita: orman,    gunde: 3, x: 512, z: 450, kalma_suresi_dk: 30 }

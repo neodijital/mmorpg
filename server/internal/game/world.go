@@ -66,7 +66,11 @@ type Player struct {
 	known    map[uint32]uint32 // gördüğü varlık → son görüldüğü tick
 	lastMove time.Time
 	lastChat time.Time
-	lastSave time.Time
+	// clientVer: istemcinin protokol sürümü; geçitler 2 ve üstünü ister (eski istemci başka haritada yürüyemez).
+	clientVer    int32
+	lastRecall   time.Time
+	lastGateWarn time.Time
+	lastSave     time.Time
 
 	// Dövüş ve eşya
 	dv          derived
@@ -108,6 +112,7 @@ type evJoin struct {
 	char   *store.Character
 	// Çevrimdışıyken gelen Gold/eşya (pazar satışları vb.)
 	deliveries []store.Delivery
+	clientVer  int32 // istemcinin protokol sürümü (Settings.ClientVersion)
 	reply      chan joinResult
 }
 
@@ -170,6 +175,7 @@ type World struct {
 	npcs     map[uint32]*Entity
 	chests   map[uint32]*Chest
 	bosses   []*bossState
+	gates    []gate
 	byChar   map[int64]*Player
 
 	market        map[int64]*store.Listing
@@ -181,6 +187,11 @@ type World struct {
 }
 
 func NewWorld(cfg WorldConfig, saver *Saver, stats *Stats, log *slog.Logger) *World {
+	// Dünya bütün haritaları kapsamalı (haritalar.yaml).
+	if cfg.Data != nil {
+		mx, mz := cfg.Data.WorldMax()
+		cfg.MaxX, cfg.MaxZ = max(cfg.MaxX, mx), max(cfg.MaxZ, mz)
+	}
 	return &World{
 		cfg:       cfg,
 		grid:      NewGrid(cfg.MinX, cfg.MinZ, cfg.MaxX, cfg.MaxZ, cfg.CellSize),
@@ -208,13 +219,14 @@ func (w *World) Populate() {
 	for _, n := range []struct {
 		typ string
 		npc gamedata.NPC
-	}{{"tuccar", s.Tuccar}, {"pazarci", s.Pazarci}, {"kahya", s.Kahya}} {
+	}{{"tuccar", s.Tuccar}, {"pazarci", s.Pazarci}, {"demirci", s.Demirci}, {"kahya", s.Kahya}} {
 		w.nextID++
 		e := &Entity{ID: w.nextID, Kind: KindNPC, Name: n.npc.Ad, TypeID: n.typ, X: n.npc.X, Z: n.npc.Z,
 			HP: 1, MaxHP: 1, Level: 1, cell: -1}
 		w.npcs[e.ID] = e
 		w.grid.Add(e)
 	}
+	w.placeGates()
 	w.spawnMonsters()
 	w.setupBosses(time.Now())
 }
@@ -282,6 +294,10 @@ func (w *World) join(e evJoin) joinResult {
 	if old := w.byAccount[e.ticket.AccountID]; old != nil {
 		if old.char.ID == e.char.ID {
 			// Aynı karakter: veritabanından değil bellekteki güncel halinden devam et.
+			old.clientVer = e.clientVer
+			if e.clientVer < gateMinClient && !w.onCityMap(old.X, old.Z) {
+				w.teleport(old, w.data.Genel.Sehir.X, w.data.Genel.Sehir.Z)
+			}
 			w.attach(old, e.conn)
 			w.applyDeliveries(old, e.deliveries)
 			return joinResult{player: old, resp: w.enterWorldOK(old)}
@@ -298,10 +314,12 @@ func (w *World) join(e evJoin) joinResult {
 	}
 	ch := e.char
 	x, z := ch.X, ch.Z
-	if ch.MapID != w.cfg.MapID || !w.grid.InBounds(x, z) {
-		// Başka haritadaysa (ileride çoklu harita) şimdilik bu haritanın ortasına koy.
-		x, z = (w.cfg.MinX+w.cfg.MaxX)/2, (w.cfg.MinZ+w.cfg.MaxZ)/2
+	if h := w.data.MapAt(x, z); (h == nil && len(w.data.Maps) > 0) || (h != nil && h.ID != ch.MapID) ||
+		!w.grid.InBounds(x, z) || (e.clientVer < gateMinClient && !w.onCityMap(x, z)) {
+		// Kayıttaki konum haritasıyla uyuşmuyorsa (harita kaldırıldı vb.) şehirde başlat.
+		x, z = w.data.Genel.Sehir.X, w.data.Genel.Sehir.Z
 	}
+	x, z = w.unstuck(x, z)
 	p := &Player{
 		Entity: Entity{
 			ID: w.nextID, Kind: KindPlayer, Name: ch.Name,
@@ -309,6 +327,7 @@ func (w *World) join(e evJoin) joinResult {
 			X: x, Z: z, Yaw: ch.Yaw, cell: -1,
 		},
 		char:      ch,
+		clientVer: e.clientVer,
 		known:     make(map[uint32]uint32),
 		lastSave:  time.Now(),
 		cooldowns: make(map[string]time.Time),
@@ -386,18 +405,19 @@ func (w *World) loadCombatState(p *Player, ch *store.Character) {
 }
 
 func (w *World) enterWorldOK(p *Player) *pb.Envelope {
+	minX, minZ, maxX, maxZ := w.mapBounds(p.X, p.Z)
 	return &pb.Envelope{Payload: &pb.Envelope_EnterWorldResp{EnterWorldResp: &pb.EnterWorldResponse{
 		Result:             pb.ResultCode_OK,
 		EntityId:           p.ID,
-		Character:          &pb.CharacterSummary{Id: p.char.ID, Name: p.Name, Class: p.Class, Faction: p.Faction, Level: p.Level, MapId: w.cfg.MapID},
+		Character:          &pb.CharacterSummary{Id: p.char.ID, Name: p.Name, Class: p.Class, Faction: p.Faction, Level: p.Level, MapId: w.mapID(p.X, p.Z)},
 		Position:           &pb.Vec2{X: p.X, Z: p.Z},
 		Yaw:                p.Yaw,
 		MoveSpeed:          w.cfg.MoveSpeed,
 		TickRate:           int32(w.cfg.TickRate),
 		ResumeToken:        p.resumeToken,
 		ResumeGraceSeconds: int32(w.cfg.ResumeGrace.Seconds()),
-		MapMin:             &pb.Vec2{X: w.cfg.MinX, Z: w.cfg.MinZ},
-		MapMax:             &pb.Vec2{X: w.cfg.MaxX, Z: w.cfg.MaxZ},
+		MapMin:             &pb.Vec2{X: minX, Z: minZ},
+		MapMax:             &pb.Vec2{X: maxX, Z: maxZ},
 	}}}
 }
 
@@ -480,6 +500,8 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 		w.handleMarketList(p, env.Seq, m.MarketListReq)
 	case *pb.Envelope_MarketBuyReq:
 		w.handleMarketBuy(p, env.Seq, m.MarketBuyReq)
+	case *pb.Envelope_UpgradeReq:
+		w.handleUpgrade(p, env.Seq, m.UpgradeReq)
 	case *pb.Envelope_ClaimLoginReq:
 		w.handleClaimLogin(p)
 	case *pb.Envelope_ClaimQuestReq:
@@ -513,7 +535,7 @@ func (w *World) handleMove(p *Player, req *pb.MoveRequest) {
 	allowed := w.cfg.MoveSpeed*dt*1.25 + 0.5 // ağ gecikmesi için pay
 	dx, dz := nx-p.X, nz-p.Z
 	dist := float32(math.Sqrt(float64(dx*dx + dz*dz)))
-	if dist > allowed || !w.grid.InBounds(nx, nz) {
+	if dist > allowed || !w.sameMap(p.X, p.Z, nx, nz) || !w.canWalk(p, nx, nz) {
 		w.stats.Corrections.Add(1)
 		w.correct(p)
 		p.lastMove = now
@@ -524,6 +546,7 @@ func (w *World) handleMove(p *Player, req *pb.MoveRequest) {
 		p.X, p.Z, p.Yaw, p.Moving = nx, nz, yaw, req.Moving
 		p.dirty = true
 		w.grid.Moved(&p.Entity)
+		w.checkGate(p)
 	}
 }
 
@@ -566,6 +589,10 @@ func (w *World) handleChat(p *Player, req *pb.ChatSend) {
 		return
 	}
 	p.lastChat = now
+	if isRecallCommand(text) {
+		w.recall(p, now)
+		return
+	}
 	w.stats.Chats.Add(1)
 	msg := &pb.Envelope{Payload: &pb.Envelope_ChatMsg{ChatMsg: &pb.ChatMessage{
 		Channel: req.Channel, FromName: p.Name, FromEntityId: p.ID, Text: text}}}

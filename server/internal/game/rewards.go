@@ -256,8 +256,8 @@ func (w *World) openBox(p *Player, slot int, it *gamedata.Item) {
 	msg := &pb.BoxOpened{BoxId: it.Kod, Gold: gold}
 	for i, ic := range got {
 		msg.Items = append(msg.Items, &pb.ItemStack{Slot: int32(i), ItemId: ic.Item, Count: int32(ic.Count)})
-		if x := w.data.Items[ic.Item]; x.Nadir {
-			w.announce(fmt.Sprintf("%s, %s'dan nadir eşya çıkardı: %s!", p.Name, it.Ad, x.Ad))
+		if x := w.data.Items[ic.Item]; x.Nadir || x.Unique {
+			w.announce(fmt.Sprintf("%s, %s'dan değerli eşya çıkardı: %s!", p.Name, it.Ad, x.Ad))
 			w.log.Info("kutudan nadir eşya", "oyuncu", p.Name, "kutu", it.Kod, "esya", x.Kod)
 		}
 	}
