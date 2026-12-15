@@ -42,4 +42,20 @@ public static class Settings
         get => (string)Cfg.GetValue("hesap", "kullanici", "");
         set { Cfg.SetValue("hesap", "kullanici", value); Cfg.Save(Path); }
     }
+
+    /// Karakterin skill/iksir yuvalarının dizilişi (HudScreen: "skill:ates_topu", "iksir_can", "" ...).
+    /// Her karakter için ayrı saklanır; hiç kaydedilmemişse null.
+    public static string[] GetActionBar(long characterId)
+    {
+        var v = Cfg.GetValue("yuvalar", characterId.ToString(), "");
+        string s = v.VariantType == Variant.Type.String ? (string)v : "";
+        return s == "" ? null : s.Split('|');
+    }
+
+    public static void SetActionBar(long characterId, string[] slots)
+    {
+        if (slots == null) { if (Cfg.HasSectionKey("yuvalar", characterId.ToString())) Cfg.EraseSectionKey("yuvalar", characterId.ToString()); }
+        else Cfg.SetValue("yuvalar", characterId.ToString(), string.Join("|", slots));
+        Cfg.Save(Path);
+    }
 }

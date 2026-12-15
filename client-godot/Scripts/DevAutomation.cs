@@ -8,6 +8,7 @@
 //   --manzara: her bölgenin zemin ve ağaçlarının ekran görüntüsü (şehir + her geçitten bir bölge)
 //   --karakterler: sunucusuz; 4 sınıf × 2 ırk karakter modelini yan yana dizip durma, saldırı, büyü ve ölüm
 //                  anlarının ekran görüntüsünü alır
+//   --yuvalar: skill/iksir yuvalarını sürükle-bırak ile düzenleme ve Saldır/Durdur butonu
 // Akış: giriş → kayıt → karakter oluştur → karakter seç → oyuna gir → sohbet → joystick ile yürü → kamera döndür.
 
 using System;
@@ -107,6 +108,7 @@ public partial class DevAutomation : Node
             else if (a == "--dukkan") { await ShopTour(ui, client); return; }
             else if (a.StartsWith("--manzara")) { await Scenery(ui, client); return; }
             else if (a == "--pazar") { await BazaarTour(ui, client); return; }
+            else if (a == "--yuvalar") { await ActionBarTest(ui, client); return; }
 
         client.SendChat(ChatChannel.ChatLocal, "Merhaba, burası yakın sohbet!");
         await Wait(1.2); // sunucudaki sohbet bekleme süresi (chat_cooldown) 700 ms
@@ -754,6 +756,86 @@ public partial class DevAutomation : Node
 
     static void Drag(int index, Vector2 pos, Vector2 rel) =>
         Input.ParseInputEvent(new InputEventScreenDrag { Index = index, Position = pos, Relative = rel });
+
+    /// --yuvalar: yuva düzenleyicide sürükle-bırak, Saldır/Durdur butonu.
+    async Task ActionBarTest(GameUI ui, GameClient client)
+    {
+        var hud = ui.Hud;
+        var pc = PlayerCombat.Instance;
+        for (int i = 0; i < 50 && client.Me == null; i++) await Wait(0.1);
+        GD.Print("[OTO-TEST] ilk diziliş: " + string.Join(",", hud.ActionBar));
+        hud.OpenActionEditor();
+        await Wait(0.5);
+        await Shot("yuva_duzenle");
+
+        async Task DragTo(Vector2 from, Vector2 to)
+        {
+            Touch(3, from, true);
+            await Wait(0.05);
+            for (int i = 1; i <= 10; i++)
+            {
+                Drag(3, from.Lerp(to, i / 10f), (to - from) / 10f);
+                await Wait(0.03);
+            }
+            await Wait(0.2);
+        }
+        Vector2 SlotC(int i) => hud.SlotButton(i).GetGlobalRect().GetCenter();
+
+        // Can iksirini 1. yuvaya bırak (yarıda ekran görüntüsü).
+        await DragTo(hud.BarEditor.ItemCenter(HudScreen.PotHp), SlotC(0));
+        await Shot("yuva_surukle");
+        Touch(3, SlotC(0), false);
+        await Wait(0.3);
+        // 2. yuva ile 4. yuva yer değiştirsin.
+        await DragTo(SlotC(1), SlotC(3));
+        Touch(3, SlotC(3), false);
+        await Wait(0.3);
+        // 6. yuvayı (mana iksiri) dışarı at.
+        await DragTo(SlotC(5), new Vector2(900, 500));
+        Touch(3, new Vector2(900, 500), false);
+        await Wait(0.3);
+        GD.Print("[OTO-TEST] yeni diziliş: " + string.Join(",", hud.ActionBar));
+        await Shot("yuva_sonra");
+        if (hud.ActionBar[0] != HudScreen.PotHp || hud.ActionBar[5] != "") throw new Exception("sürükle-bırak çalışmadı");
+        hud.BarEditor.Close();
+        await Wait(0.3);
+        await Shot("yuva_hud");
+
+        // Saldır / Durdur.
+        RemoteEntity m = Nearest(EntityKind.Monster, null);
+        // Şehrin doğusundaki yaban domuzu bölgesine yürü.
+        foreach (var wp in new[] { new Vector3(554, 0, 520), new Vector3(560, 0, 540), new Vector3(561, 0, 555), new Vector3(540, 0, 560) })
+        {
+            if (m != null) break;
+            await WalkTo(wp, 4);
+            for (int k = 0; k < 25 && m == null; k++) { await Wait(0.2); m = Nearest(EntityKind.Monster, null); }
+        }
+        if (m == null) throw new Exception("canavar bulunamadı");
+        GD.Print($"[OTO-TEST] canavar: {m.DisplayName} {m.GlobalPosition.DistanceTo(LocalPlayer.Instance.GlobalPosition):0} m, ölü={m.Dead}");
+        pc.Select(m);
+        pc.StopAttack();
+        pc.AttackButton();
+        await Wait(0.6); // canavara doğru yürümeye başladı
+        GD.Print($"[OTO-TEST] saldır'a basıldı: Attacking={pc.Attacking}");
+        await Shot("saldiriyor_durdur_butonu");
+        if (!pc.Attacking) throw new Exception("saldırı başlamadı");
+        pc.AttackButton();
+        await Wait(0.3);
+        if (pc.Attacking) throw new Exception("durdur çalışmadı");
+        // Joystick ile geri çekil; bırakınca canavara geri dönmemeli.
+        var win = (Vector2)DisplayServer.WindowGetSize();
+        var start = new Vector2(win.X * 0.15f, win.Y * 0.78f);
+        Touch(0, start, true);
+        for (int i = 1; i <= 5; i++) { Drag(0, start + new Vector2(0, win.Y * 0.03f * i), new Vector2(0, win.Y * 0.03f)); await Wait(0.05); }
+        await Wait(1.5);
+        Touch(0, start + new Vector2(0, win.Y * 0.15f), false);
+        float d0 = IsInstanceValid(m) ? m.GlobalPosition.DistanceTo(LocalPlayer.Instance.GlobalPosition) : 0;
+        await Wait(2.0);
+        float d1 = IsInstanceValid(m) ? m.GlobalPosition.DistanceTo(LocalPlayer.Instance.GlobalPosition) : 0;
+        GD.Print($"[OTO-TEST] durdurduktan sonra uzaklık: {d0:0.0} m → 2 sn sonra {d1:0.0} m, AutoTarget={(LocalPlayer.Instance.AutoTarget != null)}");
+        await Shot("durduruldu_saldir_butonu");
+        if (LocalPlayer.Instance.AutoTarget != null) throw new Exception("durdurunca hâlâ canavara yürüyor");
+    }
 
     async Task Wait(double seconds) => await ToSignal(GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
 
