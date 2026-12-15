@@ -9,6 +9,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
+	"sort"
 	"strconv"
 	"strings"
 
@@ -63,15 +65,21 @@ type NPC struct {
 }
 
 type Sehir struct {
+	// Ad: başlangıç şehrinin adı (oyunda haritada, girişte ve duyurularda görünür).
+	Ad             string  `yaml:"ad"`
 	X              float32 `yaml:"x"`
 	Z              float32 `yaml:"z"`
 	GuvenliYaricap float32 `yaml:"guvenli_yaricap"`
 	Tuccar         NPC     `yaml:"tuccar"`
-	Pazarci        NPC     `yaml:"pazarci"`
-	Demirci        NPC     `yaml:"demirci"`
-	Bankaci        NPC     `yaml:"bankaci"` // hesabın ortak bankası
-	IslemMesafesi  float32 `yaml:"islem_mesafesi"`
-	Sur            Sur     `yaml:"sur"`
+	// Hazinedar: eski Pazarcı'nın yerinde durur; kutular/ödüller/hazineler onda açılır.
+	Hazinedar NPC `yaml:"hazinedar"`
+	// Tellal: pazar meydanında durur, ara ara meydandaki tezgâhları ve yeni malları duyurur.
+	Tellal        NPC     `yaml:"tellal"`
+	Demirci       NPC     `yaml:"demirci"`
+	Kahya         NPC     `yaml:"kahya"`
+	Bankaci       NPC     `yaml:"bankaci"` // hesabın ortak bankası
+	IslemMesafesi float32 `yaml:"islem_mesafesi"`
+	Sur           Sur     `yaml:"sur"`
 }
 
 type Sandik struct {
@@ -95,10 +103,83 @@ type XPKurali struct {
 }
 
 type Pazar struct {
-	VergiYuzde     int `yaml:"vergi_yuzde"`
-	EnFazlaIlan    int `yaml:"en_fazla_ilan"`
-	IlanSuresiSaat int `yaml:"ilan_suresi_saat"`
-	SayfaBoyu      int `yaml:"sayfa_boyu"`
+	VergiYuzde     int        `yaml:"vergi_yuzde"`
+	EnFazlaIlan    int        `yaml:"en_fazla_ilan"`
+	IlanSuresiSaat int        `yaml:"ilan_suresi_saat"`
+	SayfaBoyu      int        `yaml:"sayfa_boyu"`
+	Alan           PazarAlani `yaml:"alan"`
+	// Bu artı ve üstündeki eşyalar (ve bütün nadir/unique eşyalar) pazara konunca Pazar sohbetinde duyurulur.
+	DuyuruArti int `yaml:"duyuru_arti"`
+	// Tellal bu kadar saniyede bir meydandakilere seslenir (0 = susar).
+	TellalAraligi float64 `yaml:"tellal_araligi"`
+	// Tezgâh tabelası en fazla bu kadar harf.
+	TabelaUzunlugu int `yaml:"tabela_uzunlugu"`
+}
+
+// PazarAlani: şehirde oyuncu tezgâhlarının dizildiği meydan. Merkezi (x, z), genişliği (doğu-batı) ve
+// derinliği (kuzey-güney), metre. Tezgâhlar karşılıklı sıralar hâlinde dizilir: iki sıra bir koridora bakar.
+// aralik: yan yana iki tezgâh arası. yol: ortadan geçen yolun genişliği (tezgâh konmaz).
+type PazarAlani struct {
+	Ad        string  `yaml:"ad"`
+	X         float32 `yaml:"x"`
+	Z         float32 `yaml:"z"`
+	Genislik  float32 `yaml:"genislik"`
+	Derinlik  float32 `yaml:"derinlik"`
+	Aralik    float32 `yaml:"aralik"`
+	SiraArasi float32 `yaml:"sira_arasi"`
+	Yol       float32 `yaml:"yol"`
+}
+
+// StallSlot, bir tezgâhın yeri ve baktığı yön (derece; 0 = +Z / kuzey, 180 = güney).
+type StallSlot struct {
+	X, Z, Yaw float32
+}
+
+// Slots, meydandaki tezgâh yerlerini sırayla verir: önce meydanın yola yakın olanları (daha görünür).
+func (a PazarAlani) Slots() []StallSlot {
+	if a.Genislik <= 0 || a.Derinlik <= 0 || a.Aralik <= 0 || a.SiraArasi <= 0 {
+		return nil
+	}
+	var out []StallSlot
+	z0 := a.Z - a.Derinlik/2 + 1
+	rows := int(a.Derinlik/a.SiraArasi) + 1
+	// Sıralar ikişer ikişer koridora bakar: çift sıra kuzeye (koridor üstte), tek sıra güneye.
+	for r := 0; r < rows; r++ {
+		z := z0 + float32(r)*a.SiraArasi
+		if z > a.Z+a.Derinlik/2-1 {
+			break
+		}
+		yaw := float32(0)
+		if r%2 == 1 {
+			yaw = 180
+		}
+		var row []StallSlot
+		for off := a.Yol/2 + a.Aralik/2; off <= a.Genislik/2-1; off += a.Aralik {
+			row = append(row, StallSlot{a.X - off, z, yaw}, StallSlot{a.X + off, z, yaw})
+		}
+		out = append(out, row...)
+	}
+	// Yola yakın olanlar önce.
+	sort.SliceStable(out, func(i, j int) bool {
+		di, dj := abs32(out[i].X-a.X), abs32(out[j].X-a.X)
+		if di != dj {
+			return di < dj
+		}
+		return false
+	})
+	return out
+}
+
+func abs32(v float32) float32 {
+	if v < 0 {
+		return -v
+	}
+	return v
+}
+
+// Contains, (x, z) meydanın içinde mi.
+func (a PazarAlani) Contains(x, z float32) bool {
+	return abs32(x-a.X) <= a.Genislik/2 && abs32(z-a.Z) <= a.Derinlik/2
 }
 
 // DropKurali: kurgu belgesi "10.3 Seviye farkında nadir drop azalır".
@@ -358,6 +439,30 @@ type Gecit struct {
 	To *Harita `yaml:"-"`
 }
 
+// Dukkan, bir bölgedeki tüccar NPC'si (haritalar.yaml → tuccar). Şehirdeki ana Tüccar genel.yaml'dadır.
+type Dukkan struct {
+	Ad     string   `yaml:"ad"`
+	X      float32  `yaml:"x"`
+	Z      float32  `yaml:"z"`
+	Mallar []string `yaml:"mallar"` // sattığı eşya türleri (boşsa dükkândaki her şey)
+}
+
+// Sells, bu tüccar eşyayı satıyor mu (eşyanın dukkanda: true olması da gerekir).
+func (s *Dukkan) Sells(it *Item) bool {
+	if it == nil || !it.Dukkanda {
+		return false
+	}
+	if len(s.Mallar) == 0 {
+		return true
+	}
+	for _, t := range s.Mallar {
+		if t == it.Tur {
+			return true
+		}
+	}
+	return false
+}
+
 // Harita: kurgu belgesi "13. İçerik planı". Sunucu bütün haritaları tek bir dünyada yan yana
 // dizer (her biri kendi şeridinde); YAML'daki koordinatlar haritanın kendi koordinatıdır (0..boyut).
 type Harita struct {
@@ -372,6 +477,7 @@ type Harita struct {
 	Sis      string     `yaml:"sis"`
 	Sik      float32    `yaml:"sik"` // ağaç/kaya sıklığı (1 = normal)
 	Gecitler []Gecit    `yaml:"gecitler"`
+	Tuccar   *Dukkan    `yaml:"tuccar"` // bölgedeki tüccar (iksir vb.); yoksa nil
 	Arazi    Arazi      `yaml:"arazi"`
 
 	TerrainDef *terrain.Def  `yaml:"-"` // arazi tarifi (istemciye de gider)
@@ -387,6 +493,28 @@ func (h *Harita) Contains(x, z float32) bool {
 
 // Entry, haritanın giriş noktası (dünya koordinatı).
 func (h *Harita) Entry() (float32, float32) { return h.OffX + h.Giris[0], h.Giris[1] }
+
+// ---------------- etkinlikler.yaml ----------------
+
+// Event, saatli bir etkinlik: saati gelince davet edilir, kabul eden kendi haritasına ışınlanır.
+type Event struct {
+	Kod       string   `yaml:"kod"`
+	Ad        string   `yaml:"ad"`
+	Aciklama  string   `yaml:"aciklama"`
+	Harita    string   `yaml:"harita"`
+	Saatler   []string `yaml:"saatler"`
+	SureDk    int      `yaml:"sure_dk"`
+	MinSeviye int32    `yaml:"min_seviye"`
+	Acik      *bool    `yaml:"acik"` // yazılmazsa açık
+
+	Map   *Harita  `yaml:"-"`
+	Times [][2]int `yaml:"-"` // [saat, dakika]
+}
+
+type eventsFile struct {
+	KabulSuresiSn int     `yaml:"kabul_suresi_sn"`
+	Etkinlikler   []Event `yaml:"etkinlikler"`
+}
 
 type mapsFile struct {
 	Boyut     float32  `yaml:"boyut"`
@@ -432,6 +560,8 @@ func (it *Item) IsScroll() bool { return it.Tur == "parsomen" }
 // LevelBound, seviye farkı kuralına (10.3) giren eşya mı: nadir, unique veya parşömen.
 func (it *Item) LevelBound() bool { return it.Nadir || it.Unique || it.IsScroll() }
 
+func (it *Item) IsBox() bool { return it.Tur == "kutu" }
+
 // AllowedFor, sınıf bu eşyayı kullanabilir mi.
 func (it *Item) AllowedFor(c pb.CharacterClass) bool {
 	if len(it.Classes) == 0 {
@@ -458,6 +588,59 @@ type bossesFile struct {
 	SaatAraligi [2]int `yaml:"saat_araligi"`
 	EnAzAraDk   int    `yaml:"en_az_ara_dk"`
 	Bosslar     []Boss `yaml:"bosslar"`
+}
+
+// ---------------- kutular.yaml ----------------
+
+type BoxRoll struct {
+	Esya string  `yaml:"esya"` // "kod" veya "kod xADET"
+	Sans float64 `yaml:"sans"` // yüzde
+
+	Item ItemCount `yaml:"-"`
+}
+
+type Box struct {
+	Esya   string    `yaml:"esya"`
+	Gold   [2]int64  `yaml:"gold"`
+	Icerik []BoxRoll `yaml:"icerik"`
+}
+
+type boxesFile struct {
+	Kutular []Box `yaml:"kutular"`
+}
+
+// ---------------- gorevler.yaml ----------------
+
+type Reward struct {
+	Gold    int64    `yaml:"gold"`
+	XP      int64    `yaml:"xp"`
+	Esyalar []string `yaml:"esyalar"`
+
+	Items []ItemCount `yaml:"-"`
+}
+
+type LoginDay struct {
+	Gun     int      `yaml:"gun"`
+	Gold    int64    `yaml:"gold"`
+	Esyalar []string `yaml:"esyalar"`
+
+	Items []ItemCount `yaml:"-"`
+}
+
+type Quest struct {
+	Kod     string     `yaml:"kod"`
+	Ad      string     `yaml:"ad"`
+	Canavar string     `yaml:"canavar"`
+	Adet    int32      `yaml:"adet"`
+	Seviye  LevelRange `yaml:"seviye"`
+	Odul    Reward     `yaml:"odul"`
+}
+
+type questsFile struct {
+	SifirlamaSaati    int        `yaml:"sifirlama_saati"`
+	GirisOdulu        []LoginDay `yaml:"giris_odulu"`
+	GunlukGorevSayisi int        `yaml:"gunluk_gorev_sayisi"`
+	Gorevler          []Quest    `yaml:"gorevler"`
 }
 
 type itemsFile struct {
@@ -500,8 +683,19 @@ type Data struct {
 	Items     map[string]*Item
 	ItemOrder []*Item
 
+	Events      []*Event
+	EventAccept int // davetin açık kaldığı saniye
+
 	Pools   map[string]*Havuz
 	Upgrade Upgrade
+
+	Boxes map[string]*Box
+
+	ResetHour   int
+	LoginDays   []LoginDay
+	DailyQuests int
+	Quests      map[string]*Quest
+	QuestOrder  []*Quest
 
 	// XPForLevel[L] = L. seviyeyi bitirmek için gereken XP (L = 1..MaxLevel-1).
 	XPForLevel []int64
@@ -544,7 +738,7 @@ func SlotsFor(s pb.EquipSlot) []pb.EquipSlot {
 }
 
 // ItemTypes, geçerli eşya türleri.
-var ItemTypes = []string{"iksir", "silah", "zirh", "kask", "eldiven", "cizme", "yuzuk", "kupe", "kemer", "kolye", "parsomen", "diger"}
+var ItemTypes = []string{"iksir", "silah", "zirh", "kask", "eldiven", "cizme", "yuzuk", "kupe", "kemer", "kolye", "parsomen", "kutu", "diger"}
 
 func readYAML(dir, name string, out any) error {
 	path := filepath.Join(dir, name)
@@ -582,7 +776,11 @@ func Load(dir string) (*Data, error) {
 		Monsters:      map[string]*Monster{},
 		Items:         map[string]*Item{},
 		Pools:         map[string]*Havuz{},
+		Boxes:         map[string]*Box{},
+		Quests:        map[string]*Quest{},
 	}
+	var boxf boxesFile
+	var qf questsFile
 	var cf classesFile
 	var mf monstersFile
 	var af areasFile
@@ -591,6 +789,7 @@ func Load(dir string) (*Data, error) {
 	var bf bossesFile
 	var pf poolsFile
 	var hf mapsFile
+	var ef eventsFile
 	var sf struct {
 		Yetenekler []Skill `yaml:"yetenekler"`
 	}
@@ -602,7 +801,7 @@ func Load(dir string) (*Data, error) {
 		{"genel.yaml", &d.Genel}, {"siniflar.yaml", &cf}, {"yetenekler.yaml", &sf},
 		{"canavarlar.yaml", &mf}, {"bolgeler.yaml", &af}, {"esyalar.yaml", &itf}, {"seviyeler.yaml", &lf},
 		{"bosslar.yaml", &bf}, {"havuzlar.yaml", &pf}, {"yukseltme.yaml", &d.Upgrade},
-		{"haritalar.yaml", &hf},
+		{"haritalar.yaml", &hf}, {"kutular.yaml", &boxf}, {"gorevler.yaml", &qf}, {"etkinlikler.yaml", &ef},
 	} {
 		if err := readYAML(dir, f.name, f.out); err != nil {
 			errs = append(errs, err)
@@ -923,6 +1122,90 @@ func Load(dir string) (*Data, error) {
 		}
 	}
 
+	// Kutular
+	for i := range boxf.Kutular {
+		b := &boxf.Kutular[i]
+		it := d.Items[b.Esya]
+		switch {
+		case it == nil:
+			bad("kutular.yaml: %d. kutu: %q esyalar.yaml'da yok", i+1, b.Esya)
+			continue
+		case !it.IsBox():
+			bad("kutular.yaml: %s esyalar.yaml'da \"tur: kutu\" değil", b.Esya)
+			continue
+		case d.Boxes[b.Esya] != nil:
+			bad("kutular.yaml: %s iki kez yazılmış", b.Esya)
+			continue
+		case b.Gold[0] < 0 || b.Gold[1] < b.Gold[0]:
+			bad("kutular.yaml: %s: gold [en az, en çok] biçiminde olmalı", b.Esya)
+		}
+		for j := range b.Icerik {
+			r := &b.Icerik[j]
+			if ic, ok := parseItemCount("kutular.yaml: "+b.Esya, r.Esya); ok {
+				r.Item = ic
+			}
+			if r.Sans <= 0 || r.Sans > 100 {
+				bad("kutular.yaml: %s: %s şansı 0 ile 100 arasında olmalı (yüzde)", b.Esya, r.Esya)
+			}
+		}
+		d.Boxes[b.Esya] = b
+	}
+	for _, it := range d.ItemOrder {
+		if it.IsBox() && d.Boxes[it.Kod] == nil {
+			bad("esyalar.yaml: %s bir kutu ama kutular.yaml'da içeriği yazılmamış", it.Kod)
+		}
+	}
+
+	// Görevler ve giriş ödülü
+	d.ResetHour, d.DailyQuests = qf.SifirlamaSaati, qf.GunlukGorevSayisi
+	if d.ResetHour < 0 || d.ResetHour > 23 {
+		bad("gorevler.yaml: sifirlama_saati 0 ile 23 arasında olmalı")
+	}
+	if d.DailyQuests < 0 || d.DailyQuests > 10 {
+		bad("gorevler.yaml: gunluk_gorev_sayisi 0 ile 10 arasında olmalı")
+	}
+	for i := range qf.GirisOdulu {
+		g := &qf.GirisOdulu[i]
+		if g.Gun != i+1 {
+			bad("gorevler.yaml: giris_odulu: %d. satırın günü %d olmalı (sırayla 1, 2, 3...)", i+1, i+1)
+		}
+		if g.Gold < 0 {
+			bad("gorevler.yaml: giris_odulu: %d. gün: gold eksi olamaz", g.Gun)
+		}
+		for _, e := range g.Esyalar {
+			if ic, ok := parseItemCount(fmt.Sprintf("gorevler.yaml: giris_odulu %d. gün", g.Gun), e); ok {
+				g.Items = append(g.Items, ic)
+			}
+		}
+	}
+	d.LoginDays = qf.GirisOdulu
+	for i := range qf.Gorevler {
+		q := &qf.Gorevler[i]
+		if q.Kod == "" || q.Ad == "" || d.Quests[q.Kod] != nil {
+			bad("gorevler.yaml: %d. görevin kodu/adı boş veya kod tekrar ediyor (%q)", i+1, q.Kod)
+			continue
+		}
+		if d.Monsters[q.Canavar] == nil {
+			bad("gorevler.yaml: %s: canavar %q canavarlar.yaml'da yok", q.Kod, q.Canavar)
+		}
+		if q.Adet < 1 {
+			bad("gorevler.yaml: %s: adet en az 1 olmalı", q.Kod)
+		}
+		if q.Seviye.Min == 0 {
+			q.Seviye = LevelRange{1, 1000}
+		}
+		if q.Odul.Gold < 0 || q.Odul.XP < 0 {
+			bad("gorevler.yaml: %s: ödül eksi olamaz", q.Kod)
+		}
+		for _, e := range q.Odul.Esyalar {
+			if ic, ok := parseItemCount("gorevler.yaml: "+q.Kod, e); ok {
+				q.Odul.Items = append(q.Odul.Items, ic)
+			}
+		}
+		d.Quests[q.Kod] = q
+		d.QuestOrder = append(d.QuestOrder, q)
+	}
+
 	// Seviyeler
 	if len(lf.GerekenXP) < 1 {
 		bad("seviyeler.yaml: gereken_xp listesi boş")
@@ -970,6 +1253,23 @@ func Load(dir string) (*Data, error) {
 	if g.Sehir.Bankaci.Ad == "" {
 		bad("genel.yaml: sehir.bankaci yazılmamış (örnek: { ad: \"Bankacı\", x: 516, z: 500 })")
 	}
+	if g.Sehir.Ad == "" {
+		bad("genel.yaml: sehir.ad (şehrin adı) yazılmamış (örnek: ad: \"Altınkapı\")")
+	}
+	if g.Sehir.Hazinedar.Ad == "" {
+		bad("genel.yaml: sehir.hazinedar yazılmamış (örnek: { ad: \"Hazinedar Ulaş\", x: 500, z: 500 })")
+	}
+	pa := &g.Pazar.Alan
+	if pa.Ad == "" || pa.Genislik <= 0 || pa.Derinlik <= 0 || pa.Aralik < 2 || pa.SiraArasi < 3 {
+		bad("genel.yaml: pazar.alan eksik: ad, x, z, genislik, derinlik, aralik (en az 2) ve sira_arasi (en az 3) yazılmalı")
+	} else if len(d.Maps) > 0 && !d.Maps[0].Contains(pa.X, pa.Z) {
+		bad("genel.yaml: pazar.alan (%.0f, %.0f) ilk haritanın içinde olmalı", pa.X, pa.Z)
+	} else if len(pa.Slots()) == 0 {
+		bad("genel.yaml: pazar.alan çok küçük: hiç tezgâh sığmıyor (genişliği yol + aralik'tan büyük olmalı)")
+	}
+	if g.Pazar.TabelaUzunlugu <= 0 {
+		g.Pazar.TabelaUzunlugu = 32
+	}
 	if len(d.Maps) > 0 && !d.Maps[0].Contains(g.Sehir.X, g.Sehir.Z) {
 		bad("genel.yaml: şehir (%.0f, %.0f) ilk haritanın (%s) içinde olmalı", g.Sehir.X, g.Sehir.Z, d.Maps[0].Ad)
 	}
@@ -988,10 +1288,72 @@ func Load(dir string) (*Data, error) {
 		bad("genel.yaml: drop.nadir_seviye_farki en az 1, drop.nadir_azalma 0 ile 1 arasında olmalı")
 	}
 
+	d.loadEvents(&ef, bad)
+
 	if len(errs) > 0 {
 		return nil, errors.Join(errs...)
 	}
 	return d, nil
+}
+
+// loadEvents, etkinlikler.yaml'ı doğrular.
+func (d *Data) loadEvents(ef *eventsFile, bad func(string, ...any)) {
+	d.EventAccept = ef.KabulSuresiSn
+	if d.EventAccept < 10 || d.EventAccept > 600 {
+		bad("etkinlikler.yaml: kabul_suresi_sn 10 ile 600 arasında olmalı")
+	}
+	seen := map[string]bool{}
+	for i := range ef.Etkinlikler {
+		e := &ef.Etkinlikler[i]
+		if e.Kod == "" || e.Ad == "" || seen[e.Kod] {
+			bad("etkinlikler.yaml: %d. etkinliğin kodu/adı boş ya da kod iki kez yazılmış", i+1)
+			continue
+		}
+		seen[e.Kod] = true
+		e.Map = d.MapsByKod[e.Harita]
+		switch {
+		case e.Map == nil:
+			bad("etkinlikler.yaml: %s: harita %q haritalar.yaml'da yok", e.Kod, e.Harita)
+		case e.Map == d.Maps[0]:
+			bad("etkinlikler.yaml: %s: etkinlik şehrin haritasında olamaz", e.Kod)
+		default:
+			for _, h := range d.Maps {
+				for _, g := range h.Gecitler {
+					if g.To == e.Map {
+						bad("etkinlikler.yaml: %s: %s haritasından etkinlik haritasına (%s) geçit olmamalı", e.Kod, h.Kod, e.Map.Kod)
+					}
+				}
+			}
+		}
+		if e.SureDk < 1 || e.SureDk > 180 {
+			bad("etkinlikler.yaml: %s: sure_dk 1 ile 180 arasında olmalı", e.Kod)
+		}
+		if len(e.Saatler) == 0 {
+			bad("etkinlikler.yaml: %s: en az bir saat yazılmalı, örnek saatler: [\"20:00\"]", e.Kod)
+		}
+		for _, t := range e.Saatler {
+			var hh, mm int
+			if n, err := fmt.Sscanf(t, "%d:%d", &hh, &mm); err != nil || n != 2 || hh < 0 || hh > 23 || mm < 0 || mm > 59 {
+				bad("etkinlikler.yaml: %s: saat %q SS:DD biçiminde olmalı (örnek \"20:00\")", e.Kod, t)
+				continue
+			}
+			e.Times = append(e.Times, [2]int{hh, mm})
+		}
+		d.Events = append(d.Events, e)
+	}
+}
+
+// Enabled, etkinlik zamanında başlar mı (acik: false değilse).
+func (e *Event) Enabled() bool { return e.Acik == nil || *e.Acik }
+
+// IsEventMap, harita bir etkinlik haritası mı (oraya yalnızca etkinlikle girilir).
+func (d *Data) IsEventMap(h *Harita) bool {
+	for _, e := range d.Events {
+		if e.Map == h {
+			return true
+		}
+	}
+	return false
 }
 
 // ---------------- Hesaplar ----------------
@@ -1171,6 +1533,20 @@ func (d *Data) loadMaps(hf *mapsFile, bad func(string, ...any)) {
 				bad("haritalar.yaml: %s: %s geçidi haritanın dışında", h.Kod, g.Hedef)
 			}
 			g.X += h.OffX
+		}
+		if t := h.Tuccar; t != nil {
+			if t.Ad == "" {
+				t.Ad = "Tüccar"
+			}
+			if t.X < 0 || t.Z < 0 || t.X > h.Size || t.Z > h.Size {
+				bad("haritalar.yaml: %s: tuccar haritanın dışında", h.Kod)
+			}
+			for _, m := range t.Mallar {
+				if !slices.Contains(ItemTypes, m) {
+					bad("haritalar.yaml: %s: tuccar.mallar içindeki %q tanınmıyor (olabilecekler: %s)", h.Kod, m, strings.Join(ItemTypes, ", "))
+				}
+			}
+			t.X += h.OffX
 		}
 	}
 }

@@ -57,6 +57,13 @@ namespace Mmo.Net
         /// Hesabın ortak bankası (Bankacı'da açılınca gelir).
         public BankState Bank { get; private set; }
         public event Action<BankState> OnBank;
+        /// Kâhya: giriş ödülü serisi ve günlük görevler (sunucu değiştikçe gönderir).
+        public RewardState Rewards { get; private set; }
+        public event Action<RewardState> OnRewardState;
+        public event Action<BoxOpened> OnBoxOpened;
+        /// Saatli etkinlik daveti ve katıldığın etkinliğin durumu.
+        public event Action<EventInvite> OnEventInvite;
+        public event Action<EventStatus> OnEventStatus;
 
         NetConnection _login;
         NetConnection _game;
@@ -141,6 +148,7 @@ namespace Mmo.Net
             Me = null;
             Inventory = null;
             Bank = null;
+            Rewards = null;
             _resumeToken = World.ResumeToken;
             SetState(ClientState.InWorld);
         }
@@ -198,6 +206,12 @@ namespace Mmo.Net
             SendGame(new Envelope { BankWithdrawReq = new BankWithdrawRequest { Slot = slot, To = to, Count = count } });
         public void BankMove(int from, int to) =>
             SendGame(new Envelope { BankMoveReq = new BankMoveRequest { From = from, To = to } });
+        public void ClaimLoginReward() => SendGame(new Envelope { ClaimLoginReq = new ClaimLoginRewardRequest() });
+        public void ClaimQuest(string questId) =>
+            SendGame(new Envelope { ClaimQuestReq = new ClaimQuestRequest { QuestId = questId } });
+
+        public void ReplyEvent(string eventId, bool accept) =>
+            SendGame(new Envelope { EventReply = new EventReply { EventId = eventId, Accept = accept } });
 
         async Task<Envelope> GameRequest(Envelope env)
         {
@@ -217,6 +231,10 @@ namespace Mmo.Net
 
         public async Task<MarketCancelResponse> MarketCancelAsync(long id) =>
             (await GameRequest(new Envelope { MarketCancelReq = new MarketCancelRequest { ListingId = id } })).MarketCancelResp;
+
+        /// Pazar meydanındaki tezgâhına tabela as (boş = kaldır).
+        public async Task<StallTitleResponse> StallTitleAsync(string title) =>
+            (await GameRequest(new Envelope { StallTitleReq = new StallTitleRequest { Title = title ?? "" } })).StallTitleResp;
 
         /// Çantadaki eşyayı Demirci'de bir artı yükseltir.
         public async Task<UpgradeResponse> UpgradeAsync(int slot) =>
@@ -276,6 +294,13 @@ namespace Mmo.Net
                     Bank = env.BankState;
                     OnBank?.Invoke(Bank);
                     break;
+                case Envelope.PayloadOneofCase.RewardState:
+                    Rewards = env.RewardState;
+                    OnRewardState?.Invoke(Rewards);
+                    break;
+                case Envelope.PayloadOneofCase.BoxOpened: OnBoxOpened?.Invoke(env.BoxOpened); break;
+                case Envelope.PayloadOneofCase.EventInvite: OnEventInvite?.Invoke(env.EventInvite); break;
+                case Envelope.PayloadOneofCase.EventStatus: OnEventStatus?.Invoke(env.EventStatus); break;
                 case Envelope.PayloadOneofCase.Kick:
                     // Atıldıysak yeniden bağlanmaya çalışma.
                     _resumeToken = null;

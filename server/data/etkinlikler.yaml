@@ -1,0 +1,21 @@
+# Saatli etkinlikler. Kurgu: Yavuz ("saati gelince kabul et ekranı çıkar, her etkinlik ayrı haritada").
+# Saat gelince en az min_seviye'deki çevrimiçi herkese Kabul / Reddet ekranı çıkar.
+# Kabul eden, etkinliğin haritasına ışınlanır. Etkinlik bitince herkes geldiği yere geri döner.
+# Saatler Türkiye saatidir ("SS:DD"). Etkinliğin haritası haritalar.yaml'da olmalı ve ona geçit olmamalı.
+# Etkinlik haritasında "Şehre dön" denirse ya da oyuncu ölürse etkinlikten çıkar.
+
+# acik: false yazılan etkinlik hiç başlamaz (DIYARLAR_ETKINLIK_TEST ile denenebilir).
+
+# Davet ekranı kaç saniye açık kalır (bu sürede kabul edilmezse katılınamaz)
+kabul_suresi_sn: 60
+
+etkinlikler:
+  - kod: canavar_dalgalari
+    ad: Canavar Dalgaları
+    aciklama: "Er Meydanı'na canavar dalgaları geliyor. Birlikte savaşın, her dalga bir öncekinden güçlü."
+    harita: er_meydani
+    saatler: ["20:00", "22:00"]
+    sure_dk: 15
+    min_seviye: 10
+    # Kuralları (dalgalar, ödüller) yazılana kadar kapalı: kapalı etkinliğin daveti çıkmaz.
+    acik: false

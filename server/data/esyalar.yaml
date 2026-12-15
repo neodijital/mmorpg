@@ -1,5 +1,6 @@
 # Eşyalar. Kurgu belgesi: "8. Gold ve iksirler", "9. Envanter ve ekipman", "10. Nadir eşyalar".
-# tur: iksir | silah | zirh | kask | eldiven | cizme | yuzuk | kupe | kemer | kolye | parsomen | diger
+# tur: iksir | silah | zirh | kask | eldiven | cizme | yuzuk | kupe | kemer | kolye | parsomen | kutu | diger
+#      kutu: çantada "Aç" denir, içinden çıkanlar kutular.yaml'da yazılı
 #      (yüzük ve küpeden ikişer tane takılır)
 # siniflar: giyebilecek sınıflar (yazmazsan herkes). seviye: gereken en düşük seviye.
 # saldiri / zirh: ekipmanın verdiği saldırı ve zırh. guc / cev / zeka / day: ek özellik puanı.
@@ -408,3 +409,48 @@ esyalar:
   - { kod: savas_beyi_migferi, ad: Savaş Beyi Miğferi, tur: kask, siniflar: [savasci], seviye: 34, zirh: 31, guc: 8, fiyat: 28900, nadir: true, renk: "#4a7ad0", aciklama: "Ork Savaş Beyi düşürür." }
   - { kod: savas_beyi_kemeri, ad: Savaş Beyi Kemeri, tur: kemer, seviye: 34, zirh: 7, guc: 6, day: 6, fiyat: 28900, nadir: true, renk: "#4a7ad0", aciklama: "Ork Savaş Beyi düşürür." }
 # <<< icerik_uret
+
+  # ---------------- Ödül kutuları (giriş ödülü, günlük görev) ----------------
+  # İçlerinden ne çıkacağı kutular.yaml'da. fiyat 0: tüccara satılmaz ama pazarda satılabilir.
+  - { kod: bronz_kutu,  ad: Bronz Kutu,  tur: kutu, yigin: 100, renk: "#cd7f32", aciklama: "Aç: Gold, iksir ve küçük bir şansla nadir eşya." }
+  - { kod: gumus_kutu,  ad: Gümüş Kutu,  tur: kutu, yigin: 100, renk: "#c0c0c0", aciklama: "Aç: daha çok Gold, iyi iksirler ve nadir eşya şansı." }
+  - { kod: altin_kutu,  ad: Altın Kutu,  tur: kutu, yigin: 100, renk: "#ffd700", aciklama: "Aç: bol Gold ve çok küçük bir şansla eşsiz eşya." }
+
+  # ---------------- Eşsiz eşyalar (sadece kutulardan, çok küçük şansla) ----------------
+  - kod: yildiz_tasi_yuzugu
+    ad: Yıldız Taşı Yüzüğü
+    tur: yuzuk
+    seviye: 10
+    saldiri: 8
+    guc: 3
+    cev: 3
+    zeka: 3
+    day: 3
+    fiyat: 20000
+    unique: true
+    renk: "#9fd8ff"
+    aciklama: Gökten düşen bir taştan yapıldığı söylenir. Sadece kutulardan çıkar.
+  - kod: altin_kartal_kolyesi
+    ad: Altın Kartal Kolyesi
+    tur: kolye
+    seviye: 15
+    zirh: 6
+    guc: 5
+    cev: 5
+    zeka: 5
+    day: 5
+    fiyat: 30000
+    unique: true
+    renk: "#ffcc33"
+    aciklama: Sadece Altın Kutu'dan çıkar.
+  - kod: simurg_tuyu_kupesi
+    ad: Simurg Tüyü Küpesi
+    tur: kupe
+    seviye: 15
+    zirh: 8
+    day: 6
+    zeka: 4
+    fiyat: 30000
+    unique: true
+    renk: "#ff7a3c"
+    aciklama: Sadece Altın Kutu'dan çıkar.

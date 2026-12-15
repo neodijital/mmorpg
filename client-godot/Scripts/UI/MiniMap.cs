@@ -103,7 +103,21 @@ public partial class MapView : Control
             DrawCircle(c, r, new Color(HudArt.Gold, 0.18f));
             DrawArc(c, r, 0, Mathf.Tau, 40, new Color(HudArt.Gold, 0.8f), 2, true);
             HudArt.Icon(this, "sehir", c, Mathf.Clamp(r * 0.9f, 16, Big ? 40 : 26), HudArt.Gold, shadow: true, mono: true);
-            if (Big) Label("Şehir", c, r, 19, HudArt.Gold, used, false, below: true);
+            var city = NetworkManager.Instance?.Client?.Data?.City;
+            if (Big) Label(string.IsNullOrEmpty(city?.Name) ? "Şehir" : city.Name, c, r, 19, HudArt.Gold, used, false, below: true);
+            // Pazar meydanı: şehrin içinde turkuaz dikdörtgen.
+            if (city?.BazaarCenter != null && city.BazaarWidth > 0)
+            {
+                var ba = ToScreen(city.BazaarCenter.X - city.BazaarWidth / 2, city.BazaarCenter.Z - city.BazaarDepth / 2);
+                var bb = ToScreen(city.BazaarCenter.X + city.BazaarWidth / 2, city.BazaarCenter.Z + city.BazaarDepth / 2);
+                var rect = new Rect2(new Vector2(Mathf.Min(ba.X, bb.X), Mathf.Min(ba.Y, bb.Y)), (bb - ba).Abs());
+                if (rect.Size.X >= 4)
+                {
+                    DrawRect(rect, new Color(ChatPanel.TradeColor, 0.3f));
+                    DrawRect(rect, new Color(ChatPanel.TradeColor, 0.9f), false, 2);
+                    if (Big) Label(city.BazaarName, rect.GetCenter(), rect.Size.Y / 2, 16, ChatPanel.TradeColor, used, false, below: true);
+                }
+            }
         }
 
         // Canavar bölgeleri
@@ -129,6 +143,19 @@ public partial class MapView : Control
             DrawColoredPolygon(new[] { c + new Vector2(0, -d), c + new Vector2(d, 0), c + new Vector2(0, d), c + new Vector2(-d, 0) }, new Color(0.7f, 0.45f, 1f));
             DrawPolyline(new[] { c + new Vector2(0, -d), c + new Vector2(d, 0), c + new Vector2(0, d), c + new Vector2(-d, 0), c + new Vector2(0, -d) }, Colors.White, 2, true);
         }
+        // Bölge tüccarları (iksir alınır). Şehirdeki Tüccar şehir simgesinin içinde kalır, ayrıca çizilmez.
+        foreach (var sh in Map.Shops)
+        {
+            if (Map.City != null && new Vector2(sh.Pos.X - Map.City.X, sh.Pos.Z - Map.City.Z).Length() < Map.CityRadius) continue;
+            var c = ToScreen(sh.Pos.X, sh.Pos.Z);
+            float d = Big ? 40 : 24;
+            DrawCircle(c, d * 0.62f, new Color(0.1f, 0.08f, 0.04f, 0.75f));
+            DrawArc(c, d * 0.62f, 0, Mathf.Tau, 24, HudArt.Gold, 2, true);
+            HudArt.Icon(this, "iksir_can", c, d, HudArt.Gold, shadow: false);
+            used.Add(new Rect2(c - new Vector2(d, d) * 0.62f, new Vector2(d, d) * 1.24f)); // yazılar simgenin üstüne binmesin
+            if (Big) Label(string.IsNullOrEmpty(sh.Name) ? "Tüccar" : sh.Name, c, d * 0.62f, 17, HudArt.Gold, used, false, below: false);
+        }
+
         if (Big)
         {
             // Yan yana duran geçitler (şehirdeki gibi) tek yazıda: "Geçit → Orman / Bataklık / Kanyon".

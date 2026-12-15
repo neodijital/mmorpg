@@ -46,7 +46,7 @@ public partial class HudMenu : Control
         Tile(lv, "klan", "Klan Bilgisi", true, null);
         Tile(lv, "etkinlik", "Etkinlikler", true, null);
         lv.AddChild(new Control { SizeFlagsVertical = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
-        var market = Tile(lv, "pazar", "PAZAR", true, () => Run(OnMarket), note: "Pazarcı Nazlı'nın tezgâhı");
+        var market = Tile(lv, "pazar", "PAZAR", true, () => Run(OnMarket), note: "Her yerden al-sat · tezgâhın meydanda");
         market.Highlight = true;
         market.CustomMinimumSize = new Vector2(0, 120);
 

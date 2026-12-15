@@ -158,6 +158,7 @@ func (w *World) rewardKill(p *Player, m *Monster) {
 	gold = int64(math.Round(float64(gold) * m.goldMul))
 	w.sendSystem(p, fmt.Sprintf("%s öldü: +%d XP", def.Ad, xp))
 	w.addXP(p, xp)
+	w.questKill(p, def.Kod)
 
 	got := w.rollDrops(p, m)
 	for _, ic := range got {

@@ -23,8 +23,12 @@ public partial class HudScreen : UiScreen
     public ShopWindow Shop { get; private set; }
     public ChestWindow Chest { get; private set; }
     public MarketWindow Market { get; private set; }
+    public TreasuryWindow Treasury { get; private set; }
     public SmithWindow Smith { get; private set; }
     public BankWindow Bank { get; private set; }
+    public KahyaWindow Kahya { get; private set; }
+    public EventInvitePanel EventInvite { get; private set; }
+    public EventBanner EventBanner { get; private set; }
 
     HudTouch _touch;
     RichTextLabel _info;
@@ -100,10 +104,22 @@ public partial class HudScreen : UiScreen
         Stats = AddWindow(new StatsWindow { Name = "Karakter" });
         Shop = AddWindow(new ShopWindow { Name = "Tuccar" });
         Market = AddWindow(new MarketWindow { Name = "Pazar" });
+        Treasury = AddWindow(new TreasuryWindow { Name = "Hazinedar" });
         Smith = AddWindow(new SmithWindow { Name = "Demirci" });
         Bank = AddWindow(new BankWindow { Name = "Banka" });
+        Kahya = AddWindow(new KahyaWindow { Name = "Kahya" });
         Chest = new ChestWindow { Name = "Sandik" };
         AddChild(Chest);
+        EventBanner = new EventBanner { Name = "EtkinlikSeridi" };
+        AddChild(EventBanner);
+        // Üst ortada, sol üstteki karakter panelinin sağında.
+        EventBanner.AnchorLeft = EventBanner.AnchorRight = 0.5f;
+        EventBanner.AnchorTop = EventBanner.AnchorBottom = 0f;
+        EventBanner.OffsetLeft = -150; EventBanner.OffsetRight = 450;
+        EventBanner.OffsetTop = 24; EventBanner.OffsetBottom = 84;
+        EventInvite = new EventInvitePanel { Name = "EtkinlikDaveti" };
+        AddChild(EventInvite);
+        UiKit.CenterAt(EventInvite, 0.5f, 0.32f);
         Popup = new ItemPopup { Name = "EsyaDetay" };
         AddChild(Popup);
         UiKit.CenterAt(Popup, 0.5f, 0.5f);
@@ -137,13 +153,10 @@ public partial class HudScreen : UiScreen
             if (PlayerCombat.Instance?.NearNpc("demirci") ?? false) OpenSmith();
             else Ui.Toast("Eşya yükseltmek için şehirdeki Demirci'ye dokun");
         };
-        _gameMenu.OnMarket = () =>
-        {
-            if (PlayerCombat.Instance?.NearNpc("pazarci") ?? false) OpenMarket();
-            else Ui.Toast("Pazar için şehir merkezindeki Pazarcı Nazlı'ya dokun");
-        };
+        // Pazar her yerden açılır; oyuncu tezgâhları şehrin pazar meydanında durur.
+        _gameMenu.OnMarket = OpenMarket;
 
-        _touch.Blockers.AddRange(new Control[] { _playerPanel, Chat, _topRight, _miniMap, _worldMap, _gameMenu, _death, Popup });
+        _touch.Blockers.AddRange(new Control[] { _playerPanel, Chat, _topRight, _miniMap, _worldMap, _gameMenu, _death, Popup, EventInvite });
         foreach (var w in _windows) _touch.Blockers.Add(w);
         _touch.Blockers.Add(Chest);
 
@@ -154,7 +167,11 @@ public partial class HudScreen : UiScreen
         Client.OnInventory += _ => RefreshPanels();
         Client.OnChest += c => Chest.Show(c);
         Client.OnBank += _ => Bank.Refresh();
-        Client.OnGameData += _ => _lastLevel = -1;
+        Client.OnRewardState += OnRewards;
+        Client.OnBoxOpened += OnBoxOpened;
+        Client.OnEventInvite += inv => EventInvite.Show(inv);
+        Client.OnEventStatus += st => EventBanner.Set(st);
+        Client.OnGameData += _ => { _lastLevel = -1; _rewardHinted = false; EventBanner.Visible = false; EventInvite.Visible = false; };
     }
 
     T AddWindow<T>(T w) where T : GameWindow
@@ -310,11 +327,61 @@ public partial class HudScreen : UiScreen
         Bank.Open();
     }
 
+    /// Kâhya: giriş ödülü ve günlük görevler.
+    public void OpenKahya()
+    {
+        CloseWindows();
+        Kahya.Open();
+    }
+
+    bool _rewardHinted;
+
+    void OnRewards(RewardState st)
+    {
+        if (Kahya.Visible) Kahya.Refresh();
+        // Girişte bir kez: alınacak ödül varsa hatırlat.
+        if (_rewardHinted) return;
+        _rewardHinted = true;
+        bool questReady = false;
+        foreach (var q in st.Quests) if (!q.Claimed && q.Have >= q.Need) questReady = true;
+        if (!st.LoginClaimed || questReady)
+            Ui.Toast("Şehirdeki Kâhya'da seni bekleyen ödül var", 5);
+    }
+
+    void OnBoxOpened(BoxOpened b)
+    {
+        var parts = new List<string>();
+        if (b.Gold > 0) parts.Add($"{b.Gold} Gold");
+        bool special = false;
+        foreach (var it in b.Items)
+        {
+            var def = GameDB.Item(it.ItemId);
+            if (def != null && (def.Rare || def.Unique)) special = true;
+            parts.Add(GameDB.ItemName(it.ItemId) + (it.Count > 1 ? $" x{it.Count}" : ""));
+        }
+        Ui.Toast($"{GameDB.ItemName(b.BoxId)}: " + string.Join(", ", parts), special ? 6 : 3.5);
+    }
+
     public void OpenMarket()
     {
         CloseWindows();
         Market.Open();
         Market.OnOpened();
+    }
+
+    /// Meydandaki bir tezgâha dokunuldu: o satıcının malları.
+    public void OpenStall(string seller, string title)
+    {
+        CloseWindows();
+        Market.OpenStall(seller, title);
+    }
+
+    /// Hazinedar: kutuları/ödülleri açma.
+    public void OpenTreasury()
+    {
+        CloseWindows();
+        Treasury.Open();
+        Treasury.Refresh();
     }
 
     void RefreshPanels()
@@ -508,7 +575,8 @@ public partial class HudScreen : UiScreen
         if (Shop.Visible) Shop.Refresh();
         if (Smith.Visible && !(PlayerCombat.Instance?.NearNpc("demirci") ?? true)) Smith.Close();
         if (Bank.Visible && !(PlayerCombat.Instance?.NearNpc("bankaci") ?? true)) Bank.Close();
-        if (Market.Visible && !(PlayerCombat.Instance?.NearNpc("pazarci") ?? true)) Market.Close();
+        if (Treasury.Visible && !(PlayerCombat.Instance?.NearNpc("hazinedar") ?? true)) Treasury.Close();
+        if (Kahya.Visible && !(PlayerCombat.Instance?.NearNpc("kahya") ?? true)) Kahya.Close();
     }
 
     public override void OnBack()

@@ -1,5 +1,5 @@
 // Dövüş ve etkileşim denetleyicisi: hedef seçme (dokunarak), hedefe yürüme, otomatik saldırı,
-// skill ve iksir kullanma, sandık açma, NPC (tüccar/pazarcı) ile konuşma.
+// skill ve iksir kullanma, sandık açma, NPC (tüccar/hazinedar/demirci) ve pazar tezgâhlarıyla etkileşim.
 // Bütün hesaplar sunucudadır; burası sadece "şuna vur / şunu kullan" der ve sonucu gösterir.
 
 using System.Collections.Generic;
@@ -119,6 +119,7 @@ public partial class PlayerCombat : Node
                 break;
             case EntityKind.Chest:
             case EntityKind.Npc:
+            case EntityKind.Stall:
                 _interact = e;
                 break;
         }
@@ -304,6 +305,7 @@ public partial class PlayerCombat : Node
             {
                 // Geçit taşının üstüne kadar yürü: sunucu üstüne basınca ışınlar.
                 float need = _interact.Kind == EntityKind.Chest ? 2.5f
+                    : _interact.Kind == EntityKind.Stall ? 4.0f
                     : _interact.TypeId == GateView.TypeId ? 1.0f : GameDB.ShopRange - 1.5f;
                 var a = me.GlobalPosition; var b = _interact.GlobalPosition;
                 a.Y = b.Y = 0;
@@ -348,13 +350,34 @@ public partial class PlayerCombat : Node
     void Interact(RemoteEntity e)
     {
         if (e.Kind == EntityKind.Chest) Client.OpenChest(e.EntityId);
+        else if (e.Kind == EntityKind.Stall) GameUI.Instance?.Hud.OpenStall(e.DisplayName, e.Title);
         else if (e.TypeId == "tuccar") GameUI.Instance?.Hud.OpenShop();
-        else if (e.TypeId == "pazarci") GameUI.Instance?.Hud.OpenMarket();
+        else if (e.TypeId == "hazinedar") GameUI.Instance?.Hud.OpenTreasury();
+        else if (e.TypeId == "tellal") GameUI.Instance?.Hud.OpenMarket();
         else if (e.TypeId == "demirci") GameUI.Instance?.Hud.OpenSmith();
         else if (e.TypeId == "bankaci") GameUI.Instance?.Hud.OpenBank();
+        else if (e.TypeId == "kahya") GameUI.Instance?.Hud.OpenKahya();
     }
 
     /// NPC'nin yakınında mıyız (dükkân/pazar penceresi açıkken uzaklaşınca kapansın diye).
+    /// Menzildeki en yakın typeId türünde NPC (yoksa null).
+    public RemoteEntity NearestNpc(string typeId)
+    {
+        var me = LocalPlayer.Instance;
+        if (me == null || WorldView.Instance == null) return null;
+        RemoteEntity best = null;
+        float bd = GameDB.ShopRange + 1f;
+        foreach (var e in WorldView.Instance.Entities)
+        {
+            if (e.Kind != EntityKind.Npc || e.TypeId != typeId) continue;
+            var a = me.GlobalPosition; var b = e.GlobalPosition;
+            a.Y = b.Y = 0;
+            float d = a.DistanceTo(b);
+            if (d <= bd) { bd = d; best = e; }
+        }
+        return best;
+    }
+
     public bool NearNpc(string typeId)
     {
         var me = LocalPlayer.Instance;
