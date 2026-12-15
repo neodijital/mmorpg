@@ -94,6 +94,9 @@ type Player struct {
 	stateDirty    bool
 	invDirty      bool
 	pendingCombat []*pb.CombatEvent
+
+	progress     *Progress // giriş ödülü ve günlük görevler
+	rewardsDirty bool
 }
 
 // ---- Dünya döngüsüne gelen olaylar ----
@@ -179,6 +182,7 @@ type World struct {
 	market        map[int64]*store.Listing
 	nextListingID int64
 	rng           *rand.Rand
+	lastDay       string
 
 	stats *Stats
 }
@@ -216,7 +220,7 @@ func (w *World) Populate() {
 	for _, n := range []struct {
 		typ string
 		npc gamedata.NPC
-	}{{"tuccar", s.Tuccar}, {"pazarci", s.Pazarci}, {"demirci", s.Demirci}} {
+	}{{"tuccar", s.Tuccar}, {"pazarci", s.Pazarci}, {"demirci", s.Demirci}, {"kahya", s.Kahya}} {
 		w.nextID++
 		e := &Entity{ID: w.nextID, Kind: KindNPC, Name: n.npc.Ad, TypeID: n.typ, X: n.npc.X, Z: n.npc.Z,
 			HP: 1, MaxHP: 1, Level: 1, cell: -1}
@@ -390,6 +394,8 @@ func (w *World) loadCombatState(p *Player, ch *store.Character) {
 		p.Level++
 	}
 	w.recalc(p)
+	p.progress = loadProgress(ch.Progress)
+	w.refreshQuests(p, time.Now())
 	p.HP = min(ch.HP, p.MaxHP)
 	p.MP = min(max(ch.MP, 0), p.dv.MaxMP)
 	if p.HP <= 0 { // ölü çıkış yapmışsa şehirde dirilir
@@ -498,6 +504,10 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 		w.handleMarketBuy(p, env.Seq, m.MarketBuyReq)
 	case *pb.Envelope_UpgradeReq:
 		w.handleUpgrade(p, env.Seq, m.UpgradeReq)
+	case *pb.Envelope_ClaimLoginReq:
+		w.handleClaimLogin(p)
+	case *pb.Envelope_ClaimQuestReq:
+		w.handleClaimQuest(p, m.ClaimQuestReq)
 	case *pb.Envelope_MarketCancelReq:
 		w.handleMarketCancel(p, env.Seq, m.MarketCancelReq)
 	}
@@ -635,6 +645,7 @@ func (w *World) doTick() {
 	}
 	if tick%(uint32(w.cfg.TickRate)*60) == 0 { // dakikada bir
 		w.expireListings(now)
+		w.updateDay(now)
 	}
 	for _, p := range w.players {
 		w.updatePlayerCombat(p, now)
@@ -648,7 +659,7 @@ func (w *World) doTick() {
 		if p.needInit {
 			p.needInit = false
 			p.conn.Send(w.gameDataMsg())
-			p.stateDirty, p.invDirty = true, true
+			p.stateDirty, p.invDirty, p.rewardsDirty = true, true, true
 			for _, n := range p.pendingNotes {
 				w.sendSystem(p, n)
 			}
@@ -702,6 +713,10 @@ func (w *World) doTick() {
 		if p.stateDirty {
 			p.stateDirty = false
 			p.conn.Send(w.playerStateMsg(p))
+		}
+		if p.rewardsDirty {
+			p.rewardsDirty = false
+			p.conn.Send(w.rewardStateMsg(p, now))
 		}
 	}
 

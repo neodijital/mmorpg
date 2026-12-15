@@ -42,7 +42,7 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   (`server/internal/terrain`, `client-godot/Scripts/Game/Terrain.cs`); sunucu dik yamaçlara, uçurumlara ve surlara yürümeye
   izin vermez. Ayarlar `haritalar.yaml → arazi`. Şehir 128 m'lik bir kaleyle çevrili (dört kapı, kuleler; `genel.yaml → sehir.sur`),
   modeller Kenney Castle Kit (CC0). Canavarlar geniş bölgelere seyrek dağılır, doğarken birbirine 7 m'den yaklaşmaz.
-- **Bölge tüccarları ve eşya bilgi kartı (0.11.0):** Orman, Bataklık ve Kanyon'da ışınlanınca hemen yanında bir Gezgin Tüccar
+- **Bölge tüccarları ve eşya bilgi kartı (0.12.0):** Orman, Bataklık ve Kanyon'da ışınlanınca hemen yanında bir Gezgin Tüccar
   durur; iksir satar, eşya alır (`haritalar.yaml → tuccar`, `mallar` ile ne satacağı seçilir). Tüccar penceresi türlere göre
   sekmeli ve ikonlu; her eşyaya dokununca bilgi kartı açılır: saldırı, defans, ek özellikler, gereken seviye/sınıf (karşılanmıyorsa
   kırmızı), takılı olanla karşılaştırma ve fiyat. Aynı kart çantada ve pazarda da görünür.

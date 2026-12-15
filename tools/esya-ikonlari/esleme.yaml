@@ -273,3 +273,11 @@ esyalar:
   yosun_kolye:      { ikon: delapouite/tribal-pendant, renk: "#6aa050" }
   trol_disi_kolye:  { ikon: skoll/fangs, renk: "#d8cca0" }
   harpi_tuyu_kolye: { ikon: delapouite/feather-necklace, renk: "#a080c0" }
+
+  # ---- Ödül kutuları ve kutulardan çıkan eşsiz eşyalar
+  bronz_kutu:           { ikon: delapouite/chest }
+  gumus_kutu:           { ikon: lorc/locked-chest }
+  altin_kutu:           { ikon: skoll/open-treasure-chest }
+  yildiz_tasi_yuzugu:   { ikon: skoll/big-diamond-ring, rozet: delapouite/star-formation, rozet_renk: "#9fd8ff" }
+  altin_kartal_kolyesi: { ikon: lorc/gem-necklace, rozet: lorc/eagle-emblem, rozet_renk: "#ffcc33" }
+  simurg_tuyu_kupesi:   { ikon: delapouite/drop-earrings, rozet: lorc/feather, rozet_renk: "#ff7a3c" }

@@ -437,6 +437,7 @@ public partial class InventoryWindow : GameWindow
         var it = GameDB.Item(s.ItemId);
         var acts = new List<(string, Action)>();
         if (it != null && it.Type == "iksir") acts.Add(("Kullan", () => Client.UseItem(idx)));
+        else if (it != null && it.Type == "kutu") acts.Add(("Aç", () => Client.UseItem(idx)));
         else if (it != null && it.EquipSlot != EquipSlot.EquipNone) acts.Add(("Tak", () => Client.UseItem(idx)));
         bool nearShop = PlayerCombat.Instance?.NearNpc("tuccar") ?? false;
         bool nearMarket = PlayerCombat.Instance?.NearNpc("pazarci") ?? false;

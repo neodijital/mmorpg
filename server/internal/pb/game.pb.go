@@ -3768,7 +3768,7 @@ type MapDef struct {
 	CityRadius    float32                `protobuf:"fixed32,15,opt,name=city_radius,json=cityRadius,proto3" json:"city_radius,omitempty"` // şehrin güvenli alan yarıçapı
 	Terrain       *TerrainDef            `protobuf:"bytes,16,opt,name=terrain,proto3" json:"terrain,omitempty"`                           // arazi (tepeler, dağlar, yaylalar); istemci 0.10.0+
 	Castle        *CastleDef             `protobuf:"bytes,17,opt,name=castle,proto3" json:"castle,omitempty"`                             // şehrin kalesi (varsa)
-	Shops         []*MapShop             `protobuf:"bytes,18,rep,name=shops,proto3" json:"shops,omitempty"`                               // haritadaki tüccarlar (şehirdeki Tüccar dahil); istemci 0.11.0+
+	Shops         []*MapShop             `protobuf:"bytes,18,rep,name=shops,proto3" json:"shops,omitempty"`                               // haritadaki tüccarlar (şehirdeki Tüccar dahil); istemci 0.12.0+
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -5674,7 +5674,392 @@ func (x *ErrorResponse) GetMessage() string {
 	return ""
 }
 
-// Kablodaki her paket bir Envelope'tur.
+type LoginRewardDay struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Day           int32                  `protobuf:"varint,1,opt,name=day,proto3" json:"day,omitempty"`
+	Gold          int64                  `protobuf:"varint,2,opt,name=gold,proto3" json:"gold,omitempty"`
+	Items         []*ItemStack           `protobuf:"bytes,3,rep,name=items,proto3" json:"items,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LoginRewardDay) Reset() {
+	*x = LoginRewardDay{}
+	mi := &file_game_proto_msgTypes[73]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LoginRewardDay) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LoginRewardDay) ProtoMessage() {}
+
+func (x *LoginRewardDay) ProtoReflect() protoreflect.Message {
+	mi := &file_game_proto_msgTypes[73]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LoginRewardDay.ProtoReflect.Descriptor instead.
+func (*LoginRewardDay) Descriptor() ([]byte, []int) {
+	return file_game_proto_rawDescGZIP(), []int{73}
+}
+
+func (x *LoginRewardDay) GetDay() int32 {
+	if x != nil {
+		return x.Day
+	}
+	return 0
+}
+
+func (x *LoginRewardDay) GetGold() int64 {
+	if x != nil {
+		return x.Gold
+	}
+	return 0
+}
+
+func (x *LoginRewardDay) GetItems() []*ItemStack {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+type QuestInfo struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	MonsterId     string                 `protobuf:"bytes,3,opt,name=monster_id,json=monsterId,proto3" json:"monster_id,omitempty"`
+	Need          int32                  `protobuf:"varint,4,opt,name=need,proto3" json:"need,omitempty"`
+	Have          int32                  `protobuf:"varint,5,opt,name=have,proto3" json:"have,omitempty"`
+	Claimed       bool                   `protobuf:"varint,6,opt,name=claimed,proto3" json:"claimed,omitempty"`
+	RewardGold    int64                  `protobuf:"varint,7,opt,name=reward_gold,json=rewardGold,proto3" json:"reward_gold,omitempty"`
+	RewardXp      int64                  `protobuf:"varint,8,opt,name=reward_xp,json=rewardXp,proto3" json:"reward_xp,omitempty"`
+	RewardItems   []*ItemStack           `protobuf:"bytes,9,rep,name=reward_items,json=rewardItems,proto3" json:"reward_items,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *QuestInfo) Reset() {
+	*x = QuestInfo{}
+	mi := &file_game_proto_msgTypes[74]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *QuestInfo) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*QuestInfo) ProtoMessage() {}
+
+func (x *QuestInfo) ProtoReflect() protoreflect.Message {
+	mi := &file_game_proto_msgTypes[74]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use QuestInfo.ProtoReflect.Descriptor instead.
+func (*QuestInfo) Descriptor() ([]byte, []int) {
+	return file_game_proto_rawDescGZIP(), []int{74}
+}
+
+func (x *QuestInfo) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *QuestInfo) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *QuestInfo) GetMonsterId() string {
+	if x != nil {
+		return x.MonsterId
+	}
+	return ""
+}
+
+func (x *QuestInfo) GetNeed() int32 {
+	if x != nil {
+		return x.Need
+	}
+	return 0
+}
+
+func (x *QuestInfo) GetHave() int32 {
+	if x != nil {
+		return x.Have
+	}
+	return 0
+}
+
+func (x *QuestInfo) GetClaimed() bool {
+	if x != nil {
+		return x.Claimed
+	}
+	return false
+}
+
+func (x *QuestInfo) GetRewardGold() int64 {
+	if x != nil {
+		return x.RewardGold
+	}
+	return 0
+}
+
+func (x *QuestInfo) GetRewardXp() int64 {
+	if x != nil {
+		return x.RewardXp
+	}
+	return 0
+}
+
+func (x *QuestInfo) GetRewardItems() []*ItemStack {
+	if x != nil {
+		return x.RewardItems
+	}
+	return nil
+}
+
+// Sunucu girişte ve her değişiklikte gönderir.
+type RewardState struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	LoginDays     []*LoginRewardDay      `protobuf:"bytes,1,rep,name=login_days,json=loginDays,proto3" json:"login_days,omitempty"`
+	LoginDay      int32                  `protobuf:"varint,2,opt,name=login_day,json=loginDay,proto3" json:"login_day,omitempty"`             // bugün alınabilecek (ya da alınmış) gün: 1..7
+	LoginClaimed  bool                   `protobuf:"varint,3,opt,name=login_claimed,json=loginClaimed,proto3" json:"login_claimed,omitempty"` // bugünkü ödül alındı mı
+	Quests        []*QuestInfo           `protobuf:"bytes,4,rep,name=quests,proto3" json:"quests,omitempty"`
+	NextResetMs   int64                  `protobuf:"varint,5,opt,name=next_reset_ms,json=nextResetMs,proto3" json:"next_reset_ms,omitempty"` // görevlerin yenileneceği an (Unix ms)
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RewardState) Reset() {
+	*x = RewardState{}
+	mi := &file_game_proto_msgTypes[75]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RewardState) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RewardState) ProtoMessage() {}
+
+func (x *RewardState) ProtoReflect() protoreflect.Message {
+	mi := &file_game_proto_msgTypes[75]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RewardState.ProtoReflect.Descriptor instead.
+func (*RewardState) Descriptor() ([]byte, []int) {
+	return file_game_proto_rawDescGZIP(), []int{75}
+}
+
+func (x *RewardState) GetLoginDays() []*LoginRewardDay {
+	if x != nil {
+		return x.LoginDays
+	}
+	return nil
+}
+
+func (x *RewardState) GetLoginDay() int32 {
+	if x != nil {
+		return x.LoginDay
+	}
+	return 0
+}
+
+func (x *RewardState) GetLoginClaimed() bool {
+	if x != nil {
+		return x.LoginClaimed
+	}
+	return false
+}
+
+func (x *RewardState) GetQuests() []*QuestInfo {
+	if x != nil {
+		return x.Quests
+	}
+	return nil
+}
+
+func (x *RewardState) GetNextResetMs() int64 {
+	if x != nil {
+		return x.NextResetMs
+	}
+	return 0
+}
+
+type ClaimLoginRewardRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ClaimLoginRewardRequest) Reset() {
+	*x = ClaimLoginRewardRequest{}
+	mi := &file_game_proto_msgTypes[76]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ClaimLoginRewardRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ClaimLoginRewardRequest) ProtoMessage() {}
+
+func (x *ClaimLoginRewardRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_game_proto_msgTypes[76]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ClaimLoginRewardRequest.ProtoReflect.Descriptor instead.
+func (*ClaimLoginRewardRequest) Descriptor() ([]byte, []int) {
+	return file_game_proto_rawDescGZIP(), []int{76}
+}
+
+type ClaimQuestRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	QuestId       string                 `protobuf:"bytes,1,opt,name=quest_id,json=questId,proto3" json:"quest_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ClaimQuestRequest) Reset() {
+	*x = ClaimQuestRequest{}
+	mi := &file_game_proto_msgTypes[77]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ClaimQuestRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ClaimQuestRequest) ProtoMessage() {}
+
+func (x *ClaimQuestRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_game_proto_msgTypes[77]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ClaimQuestRequest.ProtoReflect.Descriptor instead.
+func (*ClaimQuestRequest) Descriptor() ([]byte, []int) {
+	return file_game_proto_rawDescGZIP(), []int{77}
+}
+
+func (x *ClaimQuestRequest) GetQuestId() string {
+	if x != nil {
+		return x.QuestId
+	}
+	return ""
+}
+
+// Kutu açıldı: içinden çıkanlar (açan oyuncuya).
+type BoxOpened struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	BoxId         string                 `protobuf:"bytes,1,opt,name=box_id,json=boxId,proto3" json:"box_id,omitempty"`
+	Gold          int64                  `protobuf:"varint,2,opt,name=gold,proto3" json:"gold,omitempty"`
+	Items         []*ItemStack           `protobuf:"bytes,3,rep,name=items,proto3" json:"items,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BoxOpened) Reset() {
+	*x = BoxOpened{}
+	mi := &file_game_proto_msgTypes[78]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BoxOpened) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BoxOpened) ProtoMessage() {}
+
+func (x *BoxOpened) ProtoReflect() protoreflect.Message {
+	mi := &file_game_proto_msgTypes[78]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BoxOpened.ProtoReflect.Descriptor instead.
+func (*BoxOpened) Descriptor() ([]byte, []int) {
+	return file_game_proto_rawDescGZIP(), []int{78}
+}
+
+func (x *BoxOpened) GetBoxId() string {
+	if x != nil {
+		return x.BoxId
+	}
+	return ""
+}
+
+func (x *BoxOpened) GetGold() int64 {
+	if x != nil {
+		return x.Gold
+	}
+	return 0
+}
+
+func (x *BoxOpened) GetItems() []*ItemStack {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
 type Envelope struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// İstemci istek gönderirken bir sıra numarası koyar; sunucu yanıtta aynısını döner.
@@ -5726,6 +6111,10 @@ type Envelope struct {
 	//	*Envelope_MarketCancelResp
 	//	*Envelope_UpgradeReq
 	//	*Envelope_UpgradeResp
+	//	*Envelope_RewardState
+	//	*Envelope_ClaimLoginReq
+	//	*Envelope_ClaimQuestReq
+	//	*Envelope_BoxOpened
 	//	*Envelope_Ping
 	//	*Envelope_Pong
 	//	*Envelope_Kick
@@ -5737,7 +6126,7 @@ type Envelope struct {
 
 func (x *Envelope) Reset() {
 	*x = Envelope{}
-	mi := &file_game_proto_msgTypes[73]
+	mi := &file_game_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5749,7 +6138,7 @@ func (x *Envelope) String() string {
 func (*Envelope) ProtoMessage() {}
 
 func (x *Envelope) ProtoReflect() protoreflect.Message {
-	mi := &file_game_proto_msgTypes[73]
+	mi := &file_game_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5762,7 +6151,7 @@ func (x *Envelope) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Envelope.ProtoReflect.Descriptor instead.
 func (*Envelope) Descriptor() ([]byte, []int) {
-	return file_game_proto_rawDescGZIP(), []int{73}
+	return file_game_proto_rawDescGZIP(), []int{79}
 }
 
 func (x *Envelope) GetSeq() uint32 {
@@ -6175,6 +6564,42 @@ func (x *Envelope) GetUpgradeResp() *UpgradeResponse {
 	return nil
 }
 
+func (x *Envelope) GetRewardState() *RewardState {
+	if x != nil {
+		if x, ok := x.Payload.(*Envelope_RewardState); ok {
+			return x.RewardState
+		}
+	}
+	return nil
+}
+
+func (x *Envelope) GetClaimLoginReq() *ClaimLoginRewardRequest {
+	if x != nil {
+		if x, ok := x.Payload.(*Envelope_ClaimLoginReq); ok {
+			return x.ClaimLoginReq
+		}
+	}
+	return nil
+}
+
+func (x *Envelope) GetClaimQuestReq() *ClaimQuestRequest {
+	if x != nil {
+		if x, ok := x.Payload.(*Envelope_ClaimQuestReq); ok {
+			return x.ClaimQuestReq
+		}
+	}
+	return nil
+}
+
+func (x *Envelope) GetBoxOpened() *BoxOpened {
+	if x != nil {
+		if x, ok := x.Payload.(*Envelope_BoxOpened); ok {
+			return x.BoxOpened
+		}
+	}
+	return nil
+}
+
 func (x *Envelope) GetPing() *Ping {
 	if x != nil {
 		if x, ok := x.Payload.(*Envelope_Ping); ok {
@@ -6396,6 +6821,23 @@ type Envelope_UpgradeResp struct {
 	UpgradeResp *UpgradeResponse `protobuf:"bytes,71,opt,name=upgrade_resp,json=upgradeResp,proto3,oneof"`
 }
 
+type Envelope_RewardState struct {
+	// giriş ödülü, günlük görevler, kutular
+	RewardState *RewardState `protobuf:"bytes,72,opt,name=reward_state,json=rewardState,proto3,oneof"`
+}
+
+type Envelope_ClaimLoginReq struct {
+	ClaimLoginReq *ClaimLoginRewardRequest `protobuf:"bytes,73,opt,name=claim_login_req,json=claimLoginReq,proto3,oneof"`
+}
+
+type Envelope_ClaimQuestReq struct {
+	ClaimQuestReq *ClaimQuestRequest `protobuf:"bytes,74,opt,name=claim_quest_req,json=claimQuestReq,proto3,oneof"`
+}
+
+type Envelope_BoxOpened struct {
+	BoxOpened *BoxOpened `protobuf:"bytes,75,opt,name=box_opened,json=boxOpened,proto3,oneof"`
+}
+
 type Envelope_Ping struct {
 	// ortak
 	Ping *Ping `protobuf:"bytes,90,opt,name=ping,proto3,oneof"`
@@ -6500,6 +6942,14 @@ func (*Envelope_MarketCancelResp) isEnvelope_Payload() {}
 func (*Envelope_UpgradeReq) isEnvelope_Payload() {}
 
 func (*Envelope_UpgradeResp) isEnvelope_Payload() {}
+
+func (*Envelope_RewardState) isEnvelope_Payload() {}
+
+func (*Envelope_ClaimLoginReq) isEnvelope_Payload() {}
+
+func (*Envelope_ClaimQuestReq) isEnvelope_Payload() {}
+
+func (*Envelope_BoxOpened) isEnvelope_Payload() {}
 
 func (*Envelope_Ping) isEnvelope_Payload() {}
 
@@ -6942,7 +7392,37 @@ const file_game_proto_rawDesc = "" +
 	"\amessage\x18\x02 \x01(\tR\amessage\"R\n" +
 	"\rErrorResponse\x12'\n" +
 	"\x06result\x18\x01 \x01(\x0e2\x0f.mmo.ResultCodeR\x06result\x12\x18\n" +
-	"\amessage\x18\x02 \x01(\tR\amessage\"\x9b\x16\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\"\\\n" +
+	"\x0eLoginRewardDay\x12\x10\n" +
+	"\x03day\x18\x01 \x01(\x05R\x03day\x12\x12\n" +
+	"\x04gold\x18\x02 \x01(\x03R\x04gold\x12$\n" +
+	"\x05items\x18\x03 \x03(\v2\x0e.mmo.ItemStackR\x05items\"\x81\x02\n" +
+	"\tQuestInfo\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1d\n" +
+	"\n" +
+	"monster_id\x18\x03 \x01(\tR\tmonsterId\x12\x12\n" +
+	"\x04need\x18\x04 \x01(\x05R\x04need\x12\x12\n" +
+	"\x04have\x18\x05 \x01(\x05R\x04have\x12\x18\n" +
+	"\aclaimed\x18\x06 \x01(\bR\aclaimed\x12\x1f\n" +
+	"\vreward_gold\x18\a \x01(\x03R\n" +
+	"rewardGold\x12\x1b\n" +
+	"\treward_xp\x18\b \x01(\x03R\brewardXp\x121\n" +
+	"\freward_items\x18\t \x03(\v2\x0e.mmo.ItemStackR\vrewardItems\"\xcf\x01\n" +
+	"\vRewardState\x122\n" +
+	"\n" +
+	"login_days\x18\x01 \x03(\v2\x13.mmo.LoginRewardDayR\tloginDays\x12\x1b\n" +
+	"\tlogin_day\x18\x02 \x01(\x05R\bloginDay\x12#\n" +
+	"\rlogin_claimed\x18\x03 \x01(\bR\floginClaimed\x12&\n" +
+	"\x06quests\x18\x04 \x03(\v2\x0e.mmo.QuestInfoR\x06quests\x12\"\n" +
+	"\rnext_reset_ms\x18\x05 \x01(\x03R\vnextResetMs\"\x19\n" +
+	"\x17ClaimLoginRewardRequest\".\n" +
+	"\x11ClaimQuestRequest\x12\x19\n" +
+	"\bquest_id\x18\x01 \x01(\tR\aquestId\"\\\n" +
+	"\tBoxOpened\x12\x15\n" +
+	"\x06box_id\x18\x01 \x01(\tR\x05boxId\x12\x12\n" +
+	"\x04gold\x18\x02 \x01(\x03R\x04gold\x12$\n" +
+	"\x05items\x18\x03 \x03(\v2\x0e.mmo.ItemStackR\x05items\"\x8d\x18\n" +
 	"\bEnvelope\x12\x10\n" +
 	"\x03seq\x18\x01 \x01(\rR\x03seq\x129\n" +
 	"\fregister_req\x18\n" +
@@ -7002,7 +7482,12 @@ const file_game_proto_rawDesc = "" +
 	"\x12market_cancel_resp\x18C \x01(\v2\x19.mmo.MarketCancelResponseH\x00R\x10marketCancelResp\x126\n" +
 	"\vupgrade_req\x18F \x01(\v2\x13.mmo.UpgradeRequestH\x00R\n" +
 	"upgradeReq\x129\n" +
-	"\fupgrade_resp\x18G \x01(\v2\x14.mmo.UpgradeResponseH\x00R\vupgradeResp\x12\x1f\n" +
+	"\fupgrade_resp\x18G \x01(\v2\x14.mmo.UpgradeResponseH\x00R\vupgradeResp\x125\n" +
+	"\freward_state\x18H \x01(\v2\x10.mmo.RewardStateH\x00R\vrewardState\x12F\n" +
+	"\x0fclaim_login_req\x18I \x01(\v2\x1c.mmo.ClaimLoginRewardRequestH\x00R\rclaimLoginReq\x12@\n" +
+	"\x0fclaim_quest_req\x18J \x01(\v2\x16.mmo.ClaimQuestRequestH\x00R\rclaimQuestReq\x12/\n" +
+	"\n" +
+	"box_opened\x18K \x01(\v2\x0e.mmo.BoxOpenedH\x00R\tboxOpened\x12\x1f\n" +
 	"\x04ping\x18Z \x01(\v2\t.mmo.PingH\x00R\x04ping\x12\x1f\n" +
 	"\x04pong\x18[ \x01(\v2\t.mmo.PongH\x00R\x04pong\x12\x1f\n" +
 	"\x04kick\x18\\ \x01(\v2\t.mmo.KickH\x00R\x04kick\x12*\n" +
@@ -7101,7 +7586,7 @@ func file_game_proto_rawDescGZIP() []byte {
 }
 
 var file_game_proto_enumTypes = make([]protoimpl.EnumInfo, 7)
-var file_game_proto_msgTypes = make([]protoimpl.MessageInfo, 74)
+var file_game_proto_msgTypes = make([]protoimpl.MessageInfo, 80)
 var file_game_proto_goTypes = []any{
 	(ResultCode)(0),                 // 0: mmo.ResultCode
 	(CharacterClass)(0),             // 1: mmo.CharacterClass
@@ -7183,7 +7668,13 @@ var file_game_proto_goTypes = []any{
 	(*Pong)(nil),                    // 77: mmo.Pong
 	(*Kick)(nil),                    // 78: mmo.Kick
 	(*ErrorResponse)(nil),           // 79: mmo.ErrorResponse
-	(*Envelope)(nil),                // 80: mmo.Envelope
+	(*LoginRewardDay)(nil),          // 80: mmo.LoginRewardDay
+	(*QuestInfo)(nil),               // 81: mmo.QuestInfo
+	(*RewardState)(nil),             // 82: mmo.RewardState
+	(*ClaimLoginRewardRequest)(nil), // 83: mmo.ClaimLoginRewardRequest
+	(*ClaimQuestRequest)(nil),       // 84: mmo.ClaimQuestRequest
+	(*BoxOpened)(nil),               // 85: mmo.BoxOpened
+	(*Envelope)(nil),                // 86: mmo.Envelope
 }
 var file_game_proto_depIdxs = []int32{
 	1,   // 0: mmo.CharacterSummary.class:type_name -> mmo.CharacterClass
@@ -7258,59 +7749,68 @@ var file_game_proto_depIdxs = []int32{
 	0,   // 69: mmo.MarketCancelResponse.result:type_name -> mmo.ResultCode
 	0,   // 70: mmo.Kick.reason:type_name -> mmo.ResultCode
 	0,   // 71: mmo.ErrorResponse.result:type_name -> mmo.ResultCode
-	9,   // 72: mmo.Envelope.register_req:type_name -> mmo.RegisterRequest
-	10,  // 73: mmo.Envelope.register_resp:type_name -> mmo.RegisterResponse
-	11,  // 74: mmo.Envelope.login_req:type_name -> mmo.LoginRequest
-	12,  // 75: mmo.Envelope.login_resp:type_name -> mmo.LoginResponse
-	13,  // 76: mmo.Envelope.char_list_req:type_name -> mmo.CharacterListRequest
-	14,  // 77: mmo.Envelope.char_list_resp:type_name -> mmo.CharacterListResponse
-	15,  // 78: mmo.Envelope.create_char_req:type_name -> mmo.CreateCharacterRequest
-	16,  // 79: mmo.Envelope.create_char_resp:type_name -> mmo.CreateCharacterResponse
-	17,  // 80: mmo.Envelope.select_char_req:type_name -> mmo.SelectCharacterRequest
-	18,  // 81: mmo.Envelope.select_char_resp:type_name -> mmo.SelectCharacterResponse
-	19,  // 82: mmo.Envelope.enter_world_req:type_name -> mmo.EnterWorldRequest
-	20,  // 83: mmo.Envelope.enter_world_resp:type_name -> mmo.EnterWorldResponse
-	21,  // 84: mmo.Envelope.resume_req:type_name -> mmo.ResumeRequest
-	22,  // 85: mmo.Envelope.resume_resp:type_name -> mmo.ResumeResponse
-	23,  // 86: mmo.Envelope.move_req:type_name -> mmo.MoveRequest
-	24,  // 87: mmo.Envelope.correction:type_name -> mmo.PositionCorrection
-	27,  // 88: mmo.Envelope.world_update:type_name -> mmo.WorldUpdate
-	30,  // 89: mmo.Envelope.chat_send:type_name -> mmo.ChatSend
-	31,  // 90: mmo.Envelope.chat_msg:type_name -> mmo.ChatMessage
-	32,  // 91: mmo.Envelope.attack_req:type_name -> mmo.AttackRequest
-	33,  // 92: mmo.Envelope.use_skill_req:type_name -> mmo.UseSkillRequest
-	34,  // 93: mmo.Envelope.use_item_req:type_name -> mmo.UseItemRequest
-	35,  // 94: mmo.Envelope.unequip_req:type_name -> mmo.UnequipRequest
-	36,  // 95: mmo.Envelope.shop_buy_req:type_name -> mmo.ShopBuyRequest
-	37,  // 96: mmo.Envelope.shop_sell_req:type_name -> mmo.ShopSellRequest
-	38,  // 97: mmo.Envelope.add_stat_req:type_name -> mmo.AddStatRequest
-	39,  // 98: mmo.Envelope.revive_req:type_name -> mmo.ReviveRequest
-	40,  // 99: mmo.Envelope.open_chest_req:type_name -> mmo.OpenChestRequest
-	41,  // 100: mmo.Envelope.take_chest_req:type_name -> mmo.TakeChestRequest
-	43,  // 101: mmo.Envelope.player_state:type_name -> mmo.PlayerState
-	46,  // 102: mmo.Envelope.inventory:type_name -> mmo.InventoryState
-	52,  // 103: mmo.Envelope.game_data:type_name -> mmo.GameData
-	47,  // 104: mmo.Envelope.skill_used:type_name -> mmo.SkillUsed
-	42,  // 105: mmo.Envelope.chest_contents:type_name -> mmo.ChestContents
-	68,  // 106: mmo.Envelope.market_search_req:type_name -> mmo.MarketSearchRequest
-	69,  // 107: mmo.Envelope.market_search_resp:type_name -> mmo.MarketSearchResponse
-	70,  // 108: mmo.Envelope.market_list_req:type_name -> mmo.MarketListRequest
-	71,  // 109: mmo.Envelope.market_list_resp:type_name -> mmo.MarketListResponse
-	72,  // 110: mmo.Envelope.market_buy_req:type_name -> mmo.MarketBuyRequest
-	73,  // 111: mmo.Envelope.market_buy_resp:type_name -> mmo.MarketBuyResponse
-	74,  // 112: mmo.Envelope.market_cancel_req:type_name -> mmo.MarketCancelRequest
-	75,  // 113: mmo.Envelope.market_cancel_resp:type_name -> mmo.MarketCancelResponse
-	65,  // 114: mmo.Envelope.upgrade_req:type_name -> mmo.UpgradeRequest
-	66,  // 115: mmo.Envelope.upgrade_resp:type_name -> mmo.UpgradeResponse
-	76,  // 116: mmo.Envelope.ping:type_name -> mmo.Ping
-	77,  // 117: mmo.Envelope.pong:type_name -> mmo.Pong
-	78,  // 118: mmo.Envelope.kick:type_name -> mmo.Kick
-	79,  // 119: mmo.Envelope.error:type_name -> mmo.ErrorResponse
-	120, // [120:120] is the sub-list for method output_type
-	120, // [120:120] is the sub-list for method input_type
-	120, // [120:120] is the sub-list for extension type_name
-	120, // [120:120] is the sub-list for extension extendee
-	0,   // [0:120] is the sub-list for field type_name
+	44,  // 72: mmo.LoginRewardDay.items:type_name -> mmo.ItemStack
+	44,  // 73: mmo.QuestInfo.reward_items:type_name -> mmo.ItemStack
+	80,  // 74: mmo.RewardState.login_days:type_name -> mmo.LoginRewardDay
+	81,  // 75: mmo.RewardState.quests:type_name -> mmo.QuestInfo
+	44,  // 76: mmo.BoxOpened.items:type_name -> mmo.ItemStack
+	9,   // 77: mmo.Envelope.register_req:type_name -> mmo.RegisterRequest
+	10,  // 78: mmo.Envelope.register_resp:type_name -> mmo.RegisterResponse
+	11,  // 79: mmo.Envelope.login_req:type_name -> mmo.LoginRequest
+	12,  // 80: mmo.Envelope.login_resp:type_name -> mmo.LoginResponse
+	13,  // 81: mmo.Envelope.char_list_req:type_name -> mmo.CharacterListRequest
+	14,  // 82: mmo.Envelope.char_list_resp:type_name -> mmo.CharacterListResponse
+	15,  // 83: mmo.Envelope.create_char_req:type_name -> mmo.CreateCharacterRequest
+	16,  // 84: mmo.Envelope.create_char_resp:type_name -> mmo.CreateCharacterResponse
+	17,  // 85: mmo.Envelope.select_char_req:type_name -> mmo.SelectCharacterRequest
+	18,  // 86: mmo.Envelope.select_char_resp:type_name -> mmo.SelectCharacterResponse
+	19,  // 87: mmo.Envelope.enter_world_req:type_name -> mmo.EnterWorldRequest
+	20,  // 88: mmo.Envelope.enter_world_resp:type_name -> mmo.EnterWorldResponse
+	21,  // 89: mmo.Envelope.resume_req:type_name -> mmo.ResumeRequest
+	22,  // 90: mmo.Envelope.resume_resp:type_name -> mmo.ResumeResponse
+	23,  // 91: mmo.Envelope.move_req:type_name -> mmo.MoveRequest
+	24,  // 92: mmo.Envelope.correction:type_name -> mmo.PositionCorrection
+	27,  // 93: mmo.Envelope.world_update:type_name -> mmo.WorldUpdate
+	30,  // 94: mmo.Envelope.chat_send:type_name -> mmo.ChatSend
+	31,  // 95: mmo.Envelope.chat_msg:type_name -> mmo.ChatMessage
+	32,  // 96: mmo.Envelope.attack_req:type_name -> mmo.AttackRequest
+	33,  // 97: mmo.Envelope.use_skill_req:type_name -> mmo.UseSkillRequest
+	34,  // 98: mmo.Envelope.use_item_req:type_name -> mmo.UseItemRequest
+	35,  // 99: mmo.Envelope.unequip_req:type_name -> mmo.UnequipRequest
+	36,  // 100: mmo.Envelope.shop_buy_req:type_name -> mmo.ShopBuyRequest
+	37,  // 101: mmo.Envelope.shop_sell_req:type_name -> mmo.ShopSellRequest
+	38,  // 102: mmo.Envelope.add_stat_req:type_name -> mmo.AddStatRequest
+	39,  // 103: mmo.Envelope.revive_req:type_name -> mmo.ReviveRequest
+	40,  // 104: mmo.Envelope.open_chest_req:type_name -> mmo.OpenChestRequest
+	41,  // 105: mmo.Envelope.take_chest_req:type_name -> mmo.TakeChestRequest
+	43,  // 106: mmo.Envelope.player_state:type_name -> mmo.PlayerState
+	46,  // 107: mmo.Envelope.inventory:type_name -> mmo.InventoryState
+	52,  // 108: mmo.Envelope.game_data:type_name -> mmo.GameData
+	47,  // 109: mmo.Envelope.skill_used:type_name -> mmo.SkillUsed
+	42,  // 110: mmo.Envelope.chest_contents:type_name -> mmo.ChestContents
+	68,  // 111: mmo.Envelope.market_search_req:type_name -> mmo.MarketSearchRequest
+	69,  // 112: mmo.Envelope.market_search_resp:type_name -> mmo.MarketSearchResponse
+	70,  // 113: mmo.Envelope.market_list_req:type_name -> mmo.MarketListRequest
+	71,  // 114: mmo.Envelope.market_list_resp:type_name -> mmo.MarketListResponse
+	72,  // 115: mmo.Envelope.market_buy_req:type_name -> mmo.MarketBuyRequest
+	73,  // 116: mmo.Envelope.market_buy_resp:type_name -> mmo.MarketBuyResponse
+	74,  // 117: mmo.Envelope.market_cancel_req:type_name -> mmo.MarketCancelRequest
+	75,  // 118: mmo.Envelope.market_cancel_resp:type_name -> mmo.MarketCancelResponse
+	65,  // 119: mmo.Envelope.upgrade_req:type_name -> mmo.UpgradeRequest
+	66,  // 120: mmo.Envelope.upgrade_resp:type_name -> mmo.UpgradeResponse
+	82,  // 121: mmo.Envelope.reward_state:type_name -> mmo.RewardState
+	83,  // 122: mmo.Envelope.claim_login_req:type_name -> mmo.ClaimLoginRewardRequest
+	84,  // 123: mmo.Envelope.claim_quest_req:type_name -> mmo.ClaimQuestRequest
+	85,  // 124: mmo.Envelope.box_opened:type_name -> mmo.BoxOpened
+	76,  // 125: mmo.Envelope.ping:type_name -> mmo.Ping
+	77,  // 126: mmo.Envelope.pong:type_name -> mmo.Pong
+	78,  // 127: mmo.Envelope.kick:type_name -> mmo.Kick
+	79,  // 128: mmo.Envelope.error:type_name -> mmo.ErrorResponse
+	129, // [129:129] is the sub-list for method output_type
+	129, // [129:129] is the sub-list for method input_type
+	129, // [129:129] is the sub-list for extension type_name
+	129, // [129:129] is the sub-list for extension extendee
+	0,   // [0:129] is the sub-list for field type_name
 }
 
 func init() { file_game_proto_init() }
@@ -7318,7 +7818,7 @@ func file_game_proto_init() {
 	if File_game_proto != nil {
 		return
 	}
-	file_game_proto_msgTypes[73].OneofWrappers = []any{
+	file_game_proto_msgTypes[79].OneofWrappers = []any{
 		(*Envelope_RegisterReq)(nil),
 		(*Envelope_RegisterResp)(nil),
 		(*Envelope_LoginReq)(nil),
@@ -7363,6 +7863,10 @@ func file_game_proto_init() {
 		(*Envelope_MarketCancelResp)(nil),
 		(*Envelope_UpgradeReq)(nil),
 		(*Envelope_UpgradeResp)(nil),
+		(*Envelope_RewardState)(nil),
+		(*Envelope_ClaimLoginReq)(nil),
+		(*Envelope_ClaimQuestReq)(nil),
+		(*Envelope_BoxOpened)(nil),
 		(*Envelope_Ping)(nil),
 		(*Envelope_Pong)(nil),
 		(*Envelope_Kick)(nil),
@@ -7374,7 +7878,7 @@ func file_game_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_game_proto_rawDesc), len(file_game_proto_rawDesc)),
 			NumEnums:      7,
-			NumMessages:   74,
+			NumMessages:   80,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

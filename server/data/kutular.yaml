@@ -1,0 +1,35 @@
+# Ödül kutuları: çantada "Aç" denince ne çıkar. Kurgu belgesi: "12. Görevler ve ödüller".
+# esya: esyalar.yaml'daki "tur: kutu" olan eşyanın kodu.
+# gold: [en az, en çok] — her açılışta bu aralıkta Gold çıkar.
+# icerik: her satır ayrı bir zar. sans yüzdedir (100 = her zaman, 0.1 = binde bir).
+#         "esya x5" yazılırsa 5 tane çıkar. Nadir eşya çıkınca herkese duyurulur.
+# Çanta doluysa kutu açılmaz (önce yer aç).
+
+kutular:
+  - esya: bronz_kutu
+    gold: [50, 150]
+    icerik:
+      - { esya: "kucuk_can_iksiri x10", sans: 60 }
+      - { esya: "kucuk_mana_iksiri x10", sans: 40 }
+      - { esya: "orta_can_iksiri x3", sans: 15 }
+      - { esya: domuz_derisi_eldiven, sans: 2 }
+      - { esya: yildiz_tasi_yuzugu, sans: 0.05 }
+
+  - esya: gumus_kutu
+    gold: [200, 500]
+    icerik:
+      - { esya: "orta_can_iksiri x10", sans: 60 }
+      - { esya: "orta_mana_iksiri x10", sans: 40 }
+      - { esya: "buyuk_can_iksiri x3", sans: 15 }
+      - { esya: kurt_postu_zirh, sans: 3 }
+      - { esya: yildiz_tasi_yuzugu, sans: 0.2 }
+
+  - esya: altin_kutu
+    gold: [1000, 2500]
+    icerik:
+      - { esya: "buyuk_can_iksiri x10", sans: 70 }
+      - { esya: "orta_mana_iksiri x20", sans: 50 }
+      - { esya: gumus_kutu, sans: 20 }
+      - { esya: yildiz_tasi_yuzugu, sans: 1 }
+      - { esya: altin_kartal_kolyesi, sans: 0.3 }
+      - { esya: simurg_tuyu_kupesi, sans: 0.3 }
