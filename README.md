@@ -67,6 +67,13 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   içinde; canavar bölgeleri adanın çayırlarında (zayıflar şehre yakın, güçlüler dağın kuzeyinde). Arazi formülden değil hazır yükseklik
   haritasından gelir (`haritalar.yaml → arazi.yukseklik_haritasi`, `server/data/arazi/aurelia.ada`, istemcide aynı dosya). Yeni karakterler
   genel.yaml'daki şehirde doğar. Hazırlama: [tools/meshy/OKU.md](tools/meshy/OKU.md) → "Ada haritası".
+- **Gerçekçi zemin ve şehir (0.24.0):** adanın zemini artık Meshy'nin tek bulanık dokusundan değil gerçek dokulardan: Meshy dokusu yalnız
+  "hangi yer çimen, toprak, kaya, kar, göl" haritası olarak okunur, yakındaki ayrıntı dünya koordinatıyla döşenen CC0 çimen, toprak, kaya,
+  kar dokularından ve normal haritalarından gelir; dik yamaçlar kaya, göller gökyüzünü yansıtan su (`client-godot/Doga/ada.gdshader`).
+  Modelin köşeli üçgenleri açılışta yumuşatılır. Surların içi baştan sona taş döşeli: halka halka döşenmiş meydan, ortada sekiz köşeli yıldız,
+  pirinç şeritler, kapılara giden büyük taşlı caddeler, sur diplerinde çimen (`Doga/sehir.gdshader`). Kale gerçek taş duvar dokusuyla
+  kaplı (`Kale/sur.gdshader`). Gökyüzü/ışık/sis yeniden ayarlandı (sis rengi ufukla aynı, sıcak güneş, ACES ton eşleme); telefon için
+  SSAO/SSR/glow yok. Zemin dokularına mipmap eklendi (uzakta titreme yok). Doku kaynakları: `client-godot/Doga/KAYNAKLAR.md`.
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;
   `server/guncelleme/` klasöründe daha yeni bir APK varsa "Güncelle" der ve tarayıcıyla indirtir. APK depoda tutulmaz
   (GitHub 100 MB sınırı): PR main'e birleşince GitHub Actions APK'yı derleyip GitHub Releases'e ekler, sunucunun otomatik güncelleme betiği oradan kendisi indirir.
