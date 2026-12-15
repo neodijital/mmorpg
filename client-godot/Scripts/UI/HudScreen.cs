@@ -25,6 +25,8 @@ public partial class HudScreen : UiScreen
     public MarketWindow Market { get; private set; }
     public SmithWindow Smith { get; private set; }
     public KahyaWindow Kahya { get; private set; }
+    public EventInvitePanel EventInvite { get; private set; }
+    public EventBanner EventBanner { get; private set; }
 
     HudTouch _touch;
     RichTextLabel _info;
@@ -104,6 +106,16 @@ public partial class HudScreen : UiScreen
         Kahya = AddWindow(new KahyaWindow { Name = "Kahya" });
         Chest = new ChestWindow { Name = "Sandik" };
         AddChild(Chest);
+        EventBanner = new EventBanner { Name = "EtkinlikSeridi" };
+        AddChild(EventBanner);
+        // Üst ortada, sol üstteki karakter panelinin sağında.
+        EventBanner.AnchorLeft = EventBanner.AnchorRight = 0.5f;
+        EventBanner.AnchorTop = EventBanner.AnchorBottom = 0f;
+        EventBanner.OffsetLeft = -150; EventBanner.OffsetRight = 450;
+        EventBanner.OffsetTop = 24; EventBanner.OffsetBottom = 84;
+        EventInvite = new EventInvitePanel { Name = "EtkinlikDaveti" };
+        AddChild(EventInvite);
+        UiKit.CenterAt(EventInvite, 0.5f, 0.32f);
         Popup = new ItemPopup { Name = "EsyaDetay" };
         AddChild(Popup);
         UiKit.CenterAt(Popup, 0.5f, 0.5f);
@@ -142,7 +154,7 @@ public partial class HudScreen : UiScreen
             else Ui.Toast("Pazar için şehir merkezindeki Pazarcı Nazlı'ya dokun");
         };
 
-        _touch.Blockers.AddRange(new Control[] { _playerPanel, Chat, _topRight, _miniMap, _worldMap, _gameMenu, _death, Popup });
+        _touch.Blockers.AddRange(new Control[] { _playerPanel, Chat, _topRight, _miniMap, _worldMap, _gameMenu, _death, Popup, EventInvite });
         foreach (var w in _windows) _touch.Blockers.Add(w);
         _touch.Blockers.Add(Chest);
 
@@ -151,7 +163,9 @@ public partial class HudScreen : UiScreen
         Client.OnChest += c => Chest.Show(c);
         Client.OnRewardState += OnRewards;
         Client.OnBoxOpened += OnBoxOpened;
-        Client.OnGameData += _ => { _lastLevel = -1; _rewardHinted = false; };
+        Client.OnEventInvite += inv => EventInvite.Show(inv);
+        Client.OnEventStatus += st => EventBanner.Set(st);
+        Client.OnGameData += _ => { _lastLevel = -1; _rewardHinted = false; EventBanner.Visible = false; EventInvite.Visible = false; };
     }
 
     T AddWindow<T>(T w) where T : GameWindow

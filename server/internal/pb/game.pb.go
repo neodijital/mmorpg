@@ -5991,6 +5991,229 @@ func (x *BoxOpened) GetItems() []*ItemStack {
 	return nil
 }
 
+// Etkinlik saati geldi: istemci Kabul / Reddet ekranı gösterir.
+type EventInvite struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EventId       string                 `protobuf:"bytes,1,opt,name=event_id,json=eventId,proto3" json:"event_id,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Description   string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
+	MapName       string                 `protobuf:"bytes,4,opt,name=map_name,json=mapName,proto3" json:"map_name,omitempty"`
+	AcceptUntilMs int64                  `protobuf:"varint,5,opt,name=accept_until_ms,json=acceptUntilMs,proto3" json:"accept_until_ms,omitempty"` // bu ana kadar kabul edilebilir
+	DurationMin   int32                  `protobuf:"varint,6,opt,name=duration_min,json=durationMin,proto3" json:"duration_min,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EventInvite) Reset() {
+	*x = EventInvite{}
+	mi := &file_game_proto_msgTypes[78]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EventInvite) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EventInvite) ProtoMessage() {}
+
+func (x *EventInvite) ProtoReflect() protoreflect.Message {
+	mi := &file_game_proto_msgTypes[78]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EventInvite.ProtoReflect.Descriptor instead.
+func (*EventInvite) Descriptor() ([]byte, []int) {
+	return file_game_proto_rawDescGZIP(), []int{78}
+}
+
+func (x *EventInvite) GetEventId() string {
+	if x != nil {
+		return x.EventId
+	}
+	return ""
+}
+
+func (x *EventInvite) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *EventInvite) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *EventInvite) GetMapName() string {
+	if x != nil {
+		return x.MapName
+	}
+	return ""
+}
+
+func (x *EventInvite) GetAcceptUntilMs() int64 {
+	if x != nil {
+		return x.AcceptUntilMs
+	}
+	return 0
+}
+
+func (x *EventInvite) GetDurationMin() int32 {
+	if x != nil {
+		return x.DurationMin
+	}
+	return 0
+}
+
+// Davete cevap. accept=false: reddet.
+type EventReply struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EventId       string                 `protobuf:"bytes,1,opt,name=event_id,json=eventId,proto3" json:"event_id,omitempty"`
+	Accept        bool                   `protobuf:"varint,2,opt,name=accept,proto3" json:"accept,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EventReply) Reset() {
+	*x = EventReply{}
+	mi := &file_game_proto_msgTypes[79]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EventReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EventReply) ProtoMessage() {}
+
+func (x *EventReply) ProtoReflect() protoreflect.Message {
+	mi := &file_game_proto_msgTypes[79]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EventReply.ProtoReflect.Descriptor instead.
+func (*EventReply) Descriptor() ([]byte, []int) {
+	return file_game_proto_rawDescGZIP(), []int{79}
+}
+
+func (x *EventReply) GetEventId() string {
+	if x != nil {
+		return x.EventId
+	}
+	return ""
+}
+
+func (x *EventReply) GetAccept() bool {
+	if x != nil {
+		return x.Accept
+	}
+	return false
+}
+
+// Katıldığın etkinliğin durumu (katılınca, değişince ve bitince gelir). active=false: etkinlik bitti ya da çıktın.
+type EventStatus struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EventId       string                 `protobuf:"bytes,1,opt,name=event_id,json=eventId,proto3" json:"event_id,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Active        bool                   `protobuf:"varint,3,opt,name=active,proto3" json:"active,omitempty"`
+	EndsMs        int64                  `protobuf:"varint,4,opt,name=ends_ms,json=endsMs,proto3" json:"ends_ms,omitempty"`
+	Players       int32                  `protobuf:"varint,5,opt,name=players,proto3" json:"players,omitempty"`
+	Info          string                 `protobuf:"bytes,6,opt,name=info,proto3" json:"info,omitempty"` // etkinliğe özel kısa bilgi (örnek: "Dalga 3/10")
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EventStatus) Reset() {
+	*x = EventStatus{}
+	mi := &file_game_proto_msgTypes[80]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EventStatus) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EventStatus) ProtoMessage() {}
+
+func (x *EventStatus) ProtoReflect() protoreflect.Message {
+	mi := &file_game_proto_msgTypes[80]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EventStatus.ProtoReflect.Descriptor instead.
+func (*EventStatus) Descriptor() ([]byte, []int) {
+	return file_game_proto_rawDescGZIP(), []int{80}
+}
+
+func (x *EventStatus) GetEventId() string {
+	if x != nil {
+		return x.EventId
+	}
+	return ""
+}
+
+func (x *EventStatus) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *EventStatus) GetActive() bool {
+	if x != nil {
+		return x.Active
+	}
+	return false
+}
+
+func (x *EventStatus) GetEndsMs() int64 {
+	if x != nil {
+		return x.EndsMs
+	}
+	return 0
+}
+
+func (x *EventStatus) GetPlayers() int32 {
+	if x != nil {
+		return x.Players
+	}
+	return 0
+}
+
+func (x *EventStatus) GetInfo() string {
+	if x != nil {
+		return x.Info
+	}
+	return ""
+}
+
 type Envelope struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// İstemci istek gönderirken bir sıra numarası koyar; sunucu yanıtta aynısını döner.
@@ -6046,6 +6269,9 @@ type Envelope struct {
 	//	*Envelope_ClaimLoginReq
 	//	*Envelope_ClaimQuestReq
 	//	*Envelope_BoxOpened
+	//	*Envelope_EventInvite
+	//	*Envelope_EventReply
+	//	*Envelope_EventStatus
 	//	*Envelope_Ping
 	//	*Envelope_Pong
 	//	*Envelope_Kick
@@ -6057,7 +6283,7 @@ type Envelope struct {
 
 func (x *Envelope) Reset() {
 	*x = Envelope{}
-	mi := &file_game_proto_msgTypes[78]
+	mi := &file_game_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6069,7 +6295,7 @@ func (x *Envelope) String() string {
 func (*Envelope) ProtoMessage() {}
 
 func (x *Envelope) ProtoReflect() protoreflect.Message {
-	mi := &file_game_proto_msgTypes[78]
+	mi := &file_game_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6082,7 +6308,7 @@ func (x *Envelope) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Envelope.ProtoReflect.Descriptor instead.
 func (*Envelope) Descriptor() ([]byte, []int) {
-	return file_game_proto_rawDescGZIP(), []int{78}
+	return file_game_proto_rawDescGZIP(), []int{81}
 }
 
 func (x *Envelope) GetSeq() uint32 {
@@ -6531,6 +6757,33 @@ func (x *Envelope) GetBoxOpened() *BoxOpened {
 	return nil
 }
 
+func (x *Envelope) GetEventInvite() *EventInvite {
+	if x != nil {
+		if x, ok := x.Payload.(*Envelope_EventInvite); ok {
+			return x.EventInvite
+		}
+	}
+	return nil
+}
+
+func (x *Envelope) GetEventReply() *EventReply {
+	if x != nil {
+		if x, ok := x.Payload.(*Envelope_EventReply); ok {
+			return x.EventReply
+		}
+	}
+	return nil
+}
+
+func (x *Envelope) GetEventStatus() *EventStatus {
+	if x != nil {
+		if x, ok := x.Payload.(*Envelope_EventStatus); ok {
+			return x.EventStatus
+		}
+	}
+	return nil
+}
+
 func (x *Envelope) GetPing() *Ping {
 	if x != nil {
 		if x, ok := x.Payload.(*Envelope_Ping); ok {
@@ -6769,6 +7022,19 @@ type Envelope_BoxOpened struct {
 	BoxOpened *BoxOpened `protobuf:"bytes,75,opt,name=box_opened,json=boxOpened,proto3,oneof"`
 }
 
+type Envelope_EventInvite struct {
+	// saatli etkinlikler
+	EventInvite *EventInvite `protobuf:"bytes,76,opt,name=event_invite,json=eventInvite,proto3,oneof"`
+}
+
+type Envelope_EventReply struct {
+	EventReply *EventReply `protobuf:"bytes,77,opt,name=event_reply,json=eventReply,proto3,oneof"`
+}
+
+type Envelope_EventStatus struct {
+	EventStatus *EventStatus `protobuf:"bytes,78,opt,name=event_status,json=eventStatus,proto3,oneof"`
+}
+
 type Envelope_Ping struct {
 	// ortak
 	Ping *Ping `protobuf:"bytes,90,opt,name=ping,proto3,oneof"`
@@ -6881,6 +7147,12 @@ func (*Envelope_ClaimLoginReq) isEnvelope_Payload() {}
 func (*Envelope_ClaimQuestReq) isEnvelope_Payload() {}
 
 func (*Envelope_BoxOpened) isEnvelope_Payload() {}
+
+func (*Envelope_EventInvite) isEnvelope_Payload() {}
+
+func (*Envelope_EventReply) isEnvelope_Payload() {}
+
+func (*Envelope_EventStatus) isEnvelope_Payload() {}
 
 func (*Envelope_Ping) isEnvelope_Payload() {}
 
@@ -7348,7 +7620,25 @@ const file_game_proto_rawDesc = "" +
 	"\tBoxOpened\x12\x15\n" +
 	"\x06box_id\x18\x01 \x01(\tR\x05boxId\x12\x12\n" +
 	"\x04gold\x18\x02 \x01(\x03R\x04gold\x12$\n" +
-	"\x05items\x18\x03 \x03(\v2\x0e.mmo.ItemStackR\x05items\"\x8d\x18\n" +
+	"\x05items\x18\x03 \x03(\v2\x0e.mmo.ItemStackR\x05items\"\xc4\x01\n" +
+	"\vEventInvite\x12\x19\n" +
+	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
+	"\vdescription\x18\x03 \x01(\tR\vdescription\x12\x19\n" +
+	"\bmap_name\x18\x04 \x01(\tR\amapName\x12&\n" +
+	"\x0faccept_until_ms\x18\x05 \x01(\x03R\racceptUntilMs\x12!\n" +
+	"\fduration_min\x18\x06 \x01(\x05R\vdurationMin\"?\n" +
+	"\n" +
+	"EventReply\x12\x19\n" +
+	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12\x16\n" +
+	"\x06accept\x18\x02 \x01(\bR\x06accept\"\x9b\x01\n" +
+	"\vEventStatus\x12\x19\n" +
+	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x16\n" +
+	"\x06active\x18\x03 \x01(\bR\x06active\x12\x17\n" +
+	"\aends_ms\x18\x04 \x01(\x03R\x06endsMs\x12\x18\n" +
+	"\aplayers\x18\x05 \x01(\x05R\aplayers\x12\x12\n" +
+	"\x04info\x18\x06 \x01(\tR\x04info\"\xaf\x19\n" +
 	"\bEnvelope\x12\x10\n" +
 	"\x03seq\x18\x01 \x01(\rR\x03seq\x129\n" +
 	"\fregister_req\x18\n" +
@@ -7413,7 +7703,11 @@ const file_game_proto_rawDesc = "" +
 	"\x0fclaim_login_req\x18I \x01(\v2\x1c.mmo.ClaimLoginRewardRequestH\x00R\rclaimLoginReq\x12@\n" +
 	"\x0fclaim_quest_req\x18J \x01(\v2\x16.mmo.ClaimQuestRequestH\x00R\rclaimQuestReq\x12/\n" +
 	"\n" +
-	"box_opened\x18K \x01(\v2\x0e.mmo.BoxOpenedH\x00R\tboxOpened\x12\x1f\n" +
+	"box_opened\x18K \x01(\v2\x0e.mmo.BoxOpenedH\x00R\tboxOpened\x125\n" +
+	"\fevent_invite\x18L \x01(\v2\x10.mmo.EventInviteH\x00R\veventInvite\x122\n" +
+	"\vevent_reply\x18M \x01(\v2\x0f.mmo.EventReplyH\x00R\n" +
+	"eventReply\x125\n" +
+	"\fevent_status\x18N \x01(\v2\x10.mmo.EventStatusH\x00R\veventStatus\x12\x1f\n" +
 	"\x04ping\x18Z \x01(\v2\t.mmo.PingH\x00R\x04ping\x12\x1f\n" +
 	"\x04pong\x18[ \x01(\v2\t.mmo.PongH\x00R\x04pong\x12\x1f\n" +
 	"\x04kick\x18\\ \x01(\v2\t.mmo.KickH\x00R\x04kick\x12*\n" +
@@ -7512,7 +7806,7 @@ func file_game_proto_rawDescGZIP() []byte {
 }
 
 var file_game_proto_enumTypes = make([]protoimpl.EnumInfo, 7)
-var file_game_proto_msgTypes = make([]protoimpl.MessageInfo, 79)
+var file_game_proto_msgTypes = make([]protoimpl.MessageInfo, 82)
 var file_game_proto_goTypes = []any{
 	(ResultCode)(0),                 // 0: mmo.ResultCode
 	(CharacterClass)(0),             // 1: mmo.CharacterClass
@@ -7599,7 +7893,10 @@ var file_game_proto_goTypes = []any{
 	(*ClaimLoginRewardRequest)(nil), // 82: mmo.ClaimLoginRewardRequest
 	(*ClaimQuestRequest)(nil),       // 83: mmo.ClaimQuestRequest
 	(*BoxOpened)(nil),               // 84: mmo.BoxOpened
-	(*Envelope)(nil),                // 85: mmo.Envelope
+	(*EventInvite)(nil),             // 85: mmo.EventInvite
+	(*EventReply)(nil),              // 86: mmo.EventReply
+	(*EventStatus)(nil),             // 87: mmo.EventStatus
+	(*Envelope)(nil),                // 88: mmo.Envelope
 }
 var file_game_proto_depIdxs = []int32{
 	1,   // 0: mmo.CharacterSummary.class:type_name -> mmo.CharacterClass
@@ -7725,15 +8022,18 @@ var file_game_proto_depIdxs = []int32{
 	82,  // 120: mmo.Envelope.claim_login_req:type_name -> mmo.ClaimLoginRewardRequest
 	83,  // 121: mmo.Envelope.claim_quest_req:type_name -> mmo.ClaimQuestRequest
 	84,  // 122: mmo.Envelope.box_opened:type_name -> mmo.BoxOpened
-	75,  // 123: mmo.Envelope.ping:type_name -> mmo.Ping
-	76,  // 124: mmo.Envelope.pong:type_name -> mmo.Pong
-	77,  // 125: mmo.Envelope.kick:type_name -> mmo.Kick
-	78,  // 126: mmo.Envelope.error:type_name -> mmo.ErrorResponse
-	127, // [127:127] is the sub-list for method output_type
-	127, // [127:127] is the sub-list for method input_type
-	127, // [127:127] is the sub-list for extension type_name
-	127, // [127:127] is the sub-list for extension extendee
-	0,   // [0:127] is the sub-list for field type_name
+	85,  // 123: mmo.Envelope.event_invite:type_name -> mmo.EventInvite
+	86,  // 124: mmo.Envelope.event_reply:type_name -> mmo.EventReply
+	87,  // 125: mmo.Envelope.event_status:type_name -> mmo.EventStatus
+	75,  // 126: mmo.Envelope.ping:type_name -> mmo.Ping
+	76,  // 127: mmo.Envelope.pong:type_name -> mmo.Pong
+	77,  // 128: mmo.Envelope.kick:type_name -> mmo.Kick
+	78,  // 129: mmo.Envelope.error:type_name -> mmo.ErrorResponse
+	130, // [130:130] is the sub-list for method output_type
+	130, // [130:130] is the sub-list for method input_type
+	130, // [130:130] is the sub-list for extension type_name
+	130, // [130:130] is the sub-list for extension extendee
+	0,   // [0:130] is the sub-list for field type_name
 }
 
 func init() { file_game_proto_init() }
@@ -7741,7 +8041,7 @@ func file_game_proto_init() {
 	if File_game_proto != nil {
 		return
 	}
-	file_game_proto_msgTypes[78].OneofWrappers = []any{
+	file_game_proto_msgTypes[81].OneofWrappers = []any{
 		(*Envelope_RegisterReq)(nil),
 		(*Envelope_RegisterResp)(nil),
 		(*Envelope_LoginReq)(nil),
@@ -7790,6 +8090,9 @@ func file_game_proto_init() {
 		(*Envelope_ClaimLoginReq)(nil),
 		(*Envelope_ClaimQuestReq)(nil),
 		(*Envelope_BoxOpened)(nil),
+		(*Envelope_EventInvite)(nil),
+		(*Envelope_EventReply)(nil),
+		(*Envelope_EventStatus)(nil),
 		(*Envelope_Ping)(nil),
 		(*Envelope_Pong)(nil),
 		(*Envelope_Kick)(nil),
@@ -7801,7 +8104,7 @@ func file_game_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_game_proto_rawDesc), len(file_game_proto_rawDesc)),
 			NumEnums:      7,
-			NumMessages:   79,
+			NumMessages:   82,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

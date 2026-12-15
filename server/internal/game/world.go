@@ -96,6 +96,7 @@ type Player struct {
 	pendingCombat []*pb.CombatEvent
 
 	progress     *Progress // giriş ödülü ve günlük görevler
+	event        *eventRun // katıldığı saatli etkinlik (yoksa nil)
 	rewardsDirty bool
 }
 
@@ -170,13 +171,14 @@ type World struct {
 	nextID    uint32
 	tick      uint32
 
-	data     *gamedata.Data
-	monsters map[uint32]*Monster
-	npcs     map[uint32]*Entity
-	chests   map[uint32]*Chest
-	bosses   []*bossState
-	gates    []gate
-	byChar   map[int64]*Player
+	data        *gamedata.Data
+	monsters    map[uint32]*Monster
+	npcs        map[uint32]*Entity
+	chests      map[uint32]*Chest
+	bosses      []*bossState
+	timedEvents []*eventRun
+	gates       []gate
+	byChar      map[int64]*Player
 
 	market        map[int64]*store.Listing
 	nextListingID int64
@@ -229,6 +231,7 @@ func (w *World) Populate() {
 	w.placeGates()
 	w.spawnMonsters()
 	w.setupBosses(time.Now())
+	w.setupEvents(time.Now())
 }
 
 // Post, dünya döngüsüne bir olay gönderir (her goroutine'den çağrılabilir).
@@ -314,7 +317,7 @@ func (w *World) join(e evJoin) joinResult {
 	}
 	ch := e.char
 	x, z := ch.X, ch.Z
-	if h := w.data.MapAt(x, z); (h == nil && len(w.data.Maps) > 0) || (h != nil && h.ID != ch.MapID) ||
+	if h := w.data.MapAt(x, z); (h == nil && len(w.data.Maps) > 0) || (h != nil && h.ID != ch.MapID) || w.data.IsEventMap(h) ||
 		!w.grid.InBounds(x, z) || (e.clientVer < gateMinClient && !w.onCityMap(x, z)) {
 		// Kayıttaki konum haritasıyla uyuşmuyorsa (harita kaldırıldı vb.) şehirde başlat.
 		x, z = w.data.Genel.Sehir.X, w.data.Genel.Sehir.Z
@@ -506,6 +509,8 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 		w.handleClaimLogin(p)
 	case *pb.Envelope_ClaimQuestReq:
 		w.handleClaimQuest(p, m.ClaimQuestReq)
+	case *pb.Envelope_EventReply:
+		w.handleEventReply(p, m.EventReply)
 	case *pb.Envelope_MarketCancelReq:
 		w.handleMarketCancel(p, env.Seq, m.MarketCancelReq)
 	}
@@ -640,6 +645,7 @@ func (w *World) doTick() {
 	if tick%uint32(w.cfg.TickRate) == 0 { // saniyede bir
 		w.updateChests(now)
 		w.updateBosses(now)
+		w.updateEvents(now)
 	}
 	if tick%(uint32(w.cfg.TickRate)*60) == 0 { // dakikada bir
 		w.expireListings(now)

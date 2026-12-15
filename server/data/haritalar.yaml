@@ -86,3 +86,18 @@ haritalar:
     arazi: { engebe: 5, dag: 60, dag_kalinlik: 80, tepe: 8, ic_dag: 5, yayla: 22 }
     gecitler:
       - { hedef: cayirlar, x: 512, z: 45 }
+
+  # ---------------- Etkinlik haritaları (etkinlikler.yaml) ----------------
+  # Bu haritalara geçit yoktur: oyuncu yalnızca etkinlik davetini kabul edince gelir, etkinlik bitince geri döner.
+  # Kalın dağlar oynanan alanı ortadaki ~250 m'lik bir meydana daraltır.
+  - kod: er_meydani
+    id: 5
+    ad: Er Meydanı
+    seviye: "10-60"
+    giris: [512, 512]
+    zemin: "#7a6a48"
+    agac: ""
+    kaya: "#8a7a60"
+    sis: "#b8a080"
+    sik: 0.3
+    arazi: { engebe: 2, dag: 70, dag_kalinlik: 380, tepe: 0, ic_dag: 0, yayla: 0 }
