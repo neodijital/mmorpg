@@ -40,6 +40,80 @@ public sealed class TerrainMap
         MapId = mapId;
         OffX = offX;
         _d = d;
+        if (!string.IsNullOrEmpty(d.Heightmap)) LoadHeightmap(d.Heightmap, d.HeightmapCrc);
+    }
+
+    // ------------------------------------------------------------ hazır yükseklik haritası (Go: heightmap.go)
+    // Meshy adası gibi modelden çıkarılmış .ada dosyası (tools/meshy/ada_kur.py). Sunucudakiyle AYNI dosya
+    // res://Harita/ altında durur; CRC uyuşmazsa uyarı yazılır ve düz zemine dönülür.
+
+    int _hmN;
+    ushort[] _hmRaw;
+    byte[] _hmMask;
+    public string HeightmapName { get; private set; }
+    public bool HasHeightmap => _hmRaw != null;
+
+    void LoadHeightmap(string name, uint crc)
+    {
+        var path = "res://Harita/" + name;
+        var b = Godot.FileAccess.GetFileAsBytes(path);
+        if (b == null || b.Length < 12 || b[0] != 'A' || b[1] != 'D' || b[2] != 'A' || b[3] != '1')
+        {
+            GD.PrintErr($"[Arazi] {path} yok ya da bozuk: uygulamayı güncelle");
+            return;
+        }
+        if (Crc32(b) != crc)
+        {
+            GD.PrintErr($"[Arazi] {path} sunucudakiyle aynı değil (CRC): uygulamayı güncelle");
+            return;
+        }
+        int n = (int)BitConverter.ToUInt32(b, 4), v = n + 1;
+        if (BitConverter.ToSingle(b, 8) != (float)CellSize || b.Length != 12 + v * v * 2 + n * n) return;
+        var raw = new ushort[v * v];
+        for (int i = 0; i < raw.Length; i++) raw[i] = BitConverter.ToUInt16(b, 12 + i * 2);
+        var mask = new byte[n * n];
+        Array.Copy(b, 12 + v * v * 2, mask, 0, mask.Length);
+        _hmN = n;
+        _hmRaw = raw;
+        _hmMask = mask;
+        HeightmapName = name;
+    }
+
+    static uint[] _crcTable;
+    static uint Crc32(byte[] data)
+    {
+        if (_crcTable == null)
+        {
+            var t = new uint[256];
+            for (uint i = 0; i < 256; i++)
+            {
+                uint c = i;
+                for (int k = 0; k < 8; k++) c = (c & 1) != 0 ? 0xEDB88320u ^ (c >> 1) : c >> 1;
+                t[i] = c;
+            }
+            _crcTable = t;
+        }
+        uint crc = 0xFFFFFFFFu;
+        foreach (var x in data) crc = _crcTable[(crc ^ x) & 0xFF] ^ (crc >> 8);
+        return crc ^ 0xFFFFFFFFu;
+    }
+
+    double HmAt(int i, int j) => (double)_hmRaw[j * (_hmN + 1) + i] / 50.0 - 200.0;
+
+    double HmHeight(double x, double z)
+    {
+        double gx = x / CellSize, gz = z / CellSize;
+        int i = (int)Math.Floor(gx), j = (int)Math.Floor(gz);
+        if (i < 0) i = 0;
+        else if (i > _hmN - 1) i = _hmN - 1;
+        if (j < 0) j = 0;
+        else if (j > _hmN - 1) j = _hmN - 1;
+        double fx = gx - i, fz = gz - j;
+        double a = HmAt(i, j), b = HmAt(i + 1, j);
+        double c = HmAt(i, j + 1), d = HmAt(i + 1, j + 1);
+        double ab = a + (b - a) * fx;
+        double cd = c + (d - c) * fx;
+        return ab + (cd - ab) * fz;
     }
 
     // ------------------------------------------------------------ hesap (Go ile aynı)
@@ -117,6 +191,7 @@ public sealed class TerrainMap
         else if (x > s) x = s;
         if (z < 0) z = 0;
         else if (z > s) z = s;
+        if (_hmRaw != null) return HmHeight(x, z);
         double h = (double)d.Rough * Fbm(x / 150, z / 150, d.Seed, 3);
         if (d.Mount > 0 && d.MountWidth > 0)
         {
@@ -200,6 +275,9 @@ public sealed class TerrainMap
                 if (Math.Abs(a - b) > lim || Math.Abs(c - e) > lim || Math.Abs(a - c) > lim || Math.Abs(b - e) > lim)
                     blocked[j * n + i] = true;
             }
+        if (_hmRaw != null && _hmN == n)
+            for (int k = 0; k < _hmMask.Length; k++)
+                if (_hmMask[k] != 0) blocked[k] = true;
         foreach (var bx in d.Blocks)
         {
             int i0 = (int)Math.Floor(bx.MinX / CellSize), i1 = (int)Math.Floor(bx.MaxX / CellSize);
@@ -251,6 +329,8 @@ public sealed class TerrainMap
     /// Görüntüdeki yüzeyin yüksekliği (karakterin ayağı tam üstünde dursun diye üçgenlerle aynı hesap).
     public float SurfaceLocal(float x, float z)
     {
+        // Hazır yükseklik haritasında görünen yüzey modelin kendisi; 2 m'lik ızgara ona daha yakın.
+        if (_hmRaw != null) return (float)Height(x, z);
         if (MeshH == null) return 0f;
         float gx = (x + Skirt) / MeshStep, gz = (z + Skirt) / MeshStep;
         int i = Mathf.Clamp((int)Mathf.Floor(gx), 0, MeshN - 2), j = Mathf.Clamp((int)Mathf.Floor(gz), 0, MeshN - 2);
@@ -285,11 +365,18 @@ public sealed class TerrainMap
     // ------------------------------------------------------------ mini harita
 
     ImageTexture _relief;
+    Texture2D _reliefTex;
     Color _reliefBase;
 
     /// Mini/büyük harita için gölgelendirilmiş kabartma görüntüsü (dağlar ve tepeler görünsün).
     public Texture2D Relief(Color baseColor)
     {
+        // Hazır haritada üstten çekilmiş görüntü (ada_kur.py: <ad>_harita.jpg).
+        if (_hmRaw != null)
+        {
+            var p = "res://Harita/" + System.IO.Path.GetFileNameWithoutExtension(HeightmapName) + "_harita.jpg";
+            return _reliefTex ??= ResourceLoader.Exists(p) ? ResourceLoader.Load<Texture2D>(p) : null;
+        }
         if (MeshH == null) return null;
         if (_relief != null && _reliefBase == baseColor) return _relief;
         int skirt = (int)Math.Round(Skirt / MeshStep);

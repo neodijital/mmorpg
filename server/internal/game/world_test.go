@@ -13,6 +13,7 @@ import (
 	"mmo/internal/pb"
 	"mmo/internal/session"
 	"mmo/internal/store"
+	"mmo/internal/terrain"
 )
 
 func loadTestData() *gamedata.Data {
@@ -23,11 +24,24 @@ func loadTestData() *gamedata.Data {
 	return d
 }
 
+// flatHomeMap: oyun mantığı testleri şehrin haritasının köşesinde, (100, 100) dolayında oynar. O harita artık
+// bir uçan ada (köşesi boşluk, yürünemez), bu yüzden testWorld'de arazisi düzdür (yalnız kale surları kalır).
+// Adanın kendisi TestMonstersSpreadOut ve gamedata/arazi_test.go'da denenir.
+func flatHomeMap(d *gamedata.Data) {
+	h := d.Maps[0]
+	def := &terrain.Def{Seed: 1, Size: h.Size, MaxSlope: terrain.DefMaxSlope}
+	if s := d.Genel.Sehir; h.Contains(s.X, s.Z) {
+		def.Blocks = gamedata.CastleBlocks(s.X-h.OffX, s.Z, s.Sur)
+	}
+	h.TerrainDef, h.Terrain = def, terrain.Build(def)
+}
+
 // testWorld: canavarsız dünya (canavarlı testler kendi canavarını koyar).
 func testWorld() *World {
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
 	d := loadTestData()
 	d.Areas = nil
+	flatHomeMap(d)
 	return NewWorld(WorldConfig{
 		MapID: 1, MinX: 0, MinZ: 0, MaxX: 1000, MaxZ: 1000, CellSize: 32, TickRate: 10,
 		MoveSpeed: 6, MaxPlayers: 10, ResumeGrace: time.Second, SaveInterval: time.Hour,

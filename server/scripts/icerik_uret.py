@@ -254,28 +254,19 @@ EXTRA_DROPS = {  # yeni bölgede düşmeye devam etsin diye nadir eşyası taş�
     "kertenkele_savascisi": ["gece_hancerleri"], "bataklik_cadisi": ["karabasan_asasi"]}
 
 # Bölge 1'de (şehrin haritası) elle seçilmiş yerler: kod → [(x, z, yarıçap, adet)]
-# Şehir (500, 500) kalesinin (surlar merkezden 64 m) çevresinde halkalar halinde; yollardan (kuzey-güney,
-# doğu-batı) uzak açılarda. Düşük seviyeler kaleye yakın, yükseklere doğru uzaklaşır. Bölgeler birbirine
-# değmez ve geniştir (kalabalık ve iç içe görünmesinler diye: bölge başına 4-5 canavar).
-def _polar(deg, dist):
-    import math
-    return (round(500 + dist * math.cos(math.radians(deg))), round(500 + dist * math.sin(math.radians(deg))))
-
-
-def _ring(angles, dist, r, n):
-    return [(*_polar(a, dist), r, n) for a in angles]
-
-
+# Harita Meshy'de yapılmış bir uçan ada (ortasında dağ); şehir (560, 640) dağın güney eteğinde. Yerler adanın
+# yürünebilir çayırlarından seçildi (ada dışı boşluk, uçurum ve ağaç kümeleri hariç): düşük seviyeler kaleye yakın,
+# yükseklere doğru uzaklaşır, en güçlüler dağın kuzeyinde. Bölgeler birbirine değmez (bölge başına 4-5 canavar).
 CAYIR_AREAS = {
-    "yaban_domuzu": _ring([30, 120, 210, 300], 150, 32, 5),
-    "cayir_tavsani": _ring([60, 150, 240, 330], 150, 30, 4),
-    "sinsi_tilki": _ring([20, 110, 200, 290], 245, 35, 5),
-    "boz_kurt": _ring([50, 140, 230, 320], 245, 35, 5),
-    "haydut_ciragi": _ring([15, 105, 195, 285], 335, 38, 5),
-    "dev_orumcek": _ring([45, 135, 255, 315], 335, 38, 5),
-    "boz_ayi": _ring([30, 120, 210, 300], 400, 38, 4),
-    "suru_lideri_kurt": [(800, 800, 40, 2)],
-    "haydut_reisi": [(240, 240, 4, 1)],
+    "yaban_domuzu": [(404, 500, 32, 5), (692, 612, 32, 5), (620, 796, 32, 5), (388, 740, 32, 5)],
+    "cayir_tavsani": [(404, 604, 30, 4), (676, 468, 30, 4), (732, 756, 30, 4), (500, 812, 30, 4)],
+    "sinsi_tilki": [(268, 572, 35, 5), (812, 484, 35, 5), (828, 636, 35, 5), (396, 852, 35, 5)],
+    "boz_kurt": [(308, 484, 35, 5), (740, 540, 35, 5), (708, 836, 35, 5), (284, 756, 35, 5)],
+    "haydut_ciragi": [(196, 484, 38, 5), (308, 268, 38, 5), (660, 220, 38, 5), (148, 820, 38, 5)],
+    "dev_orumcek": [(252, 364, 38, 5), (548, 196, 38, 5), (772, 252, 38, 5), (212, 668, 38, 5)],
+    "boz_ayi": [(204, 228, 38, 4), (292, 156, 38, 4), (404, 156, 38, 4), (868, 244, 38, 4)],
+    "suru_lideri_kurt": [(220, 84, 40, 2)],
+    "haydut_reisi": [(308, 68, 4, 1)],
 }
 EXISTING_ORDER = {"gulyabani": ("10-13", 1), "tas_dev": ("26-28", 1)}  # (seviye, bölgedeki sırası)
 

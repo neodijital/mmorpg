@@ -4055,17 +4055,21 @@ func (x *MapDef) GetShops() []*MapShop {
 // Yükseklik ve yürünemez yerler bu tariften sunucuda ve istemcide aynı formülle hesaplanır
 // (server/internal/terrain/terrain.go ve client-godot/Scripts/Game/Terrain.cs).
 type TerrainDef struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Seed          uint32                 `protobuf:"varint,1,opt,name=seed,proto3" json:"seed,omitempty"`
-	Size          float32                `protobuf:"fixed32,2,opt,name=size,proto3" json:"size,omitempty"`
-	Rough         float32                `protobuf:"fixed32,3,opt,name=rough,proto3" json:"rough,omitempty"`
-	Mount         float32                `protobuf:"fixed32,4,opt,name=mount,proto3" json:"mount,omitempty"`
-	MountWidth    float32                `protobuf:"fixed32,5,opt,name=mount_width,json=mountWidth,proto3" json:"mount_width,omitempty"`
-	MaxSlope      float32                `protobuf:"fixed32,6,opt,name=max_slope,json=maxSlope,proto3" json:"max_slope,omitempty"`
-	Features      []*TerrainFeature      `protobuf:"bytes,7,rep,name=features,proto3" json:"features,omitempty"`
-	Flats         []*TerrainFlat         `protobuf:"bytes,8,rep,name=flats,proto3" json:"flats,omitempty"`
-	Roads         []*TerrainRoad         `protobuf:"bytes,9,rep,name=roads,proto3" json:"roads,omitempty"`
-	Blocks        []*TerrainBox          `protobuf:"bytes,10,rep,name=blocks,proto3" json:"blocks,omitempty"` // yürünemeyen kutular (surlar, kuleler)
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	Seed       uint32                 `protobuf:"varint,1,opt,name=seed,proto3" json:"seed,omitempty"`
+	Size       float32                `protobuf:"fixed32,2,opt,name=size,proto3" json:"size,omitempty"`
+	Rough      float32                `protobuf:"fixed32,3,opt,name=rough,proto3" json:"rough,omitempty"`
+	Mount      float32                `protobuf:"fixed32,4,opt,name=mount,proto3" json:"mount,omitempty"`
+	MountWidth float32                `protobuf:"fixed32,5,opt,name=mount_width,json=mountWidth,proto3" json:"mount_width,omitempty"`
+	MaxSlope   float32                `protobuf:"fixed32,6,opt,name=max_slope,json=maxSlope,proto3" json:"max_slope,omitempty"`
+	Features   []*TerrainFeature      `protobuf:"bytes,7,rep,name=features,proto3" json:"features,omitempty"`
+	Flats      []*TerrainFlat         `protobuf:"bytes,8,rep,name=flats,proto3" json:"flats,omitempty"`
+	Roads      []*TerrainRoad         `protobuf:"bytes,9,rep,name=roads,proto3" json:"roads,omitempty"`
+	Blocks     []*TerrainBox          `protobuf:"bytes,10,rep,name=blocks,proto3" json:"blocks,omitempty"` // yürünemeyen kutular (surlar, kuleler)
+	// Hazır yükseklik haritası (ör. "aurelia.ada"): varsa yükseklik ve ulaşılamaz yerler bu dosyadan gelir,
+	// features/flats/roads boştur. İstemci dosyayı kendi içinde taşır (res://Harita/), heightmap_crc ile denetler.
+	Heightmap     string `protobuf:"bytes,11,opt,name=heightmap,proto3" json:"heightmap,omitempty"`
+	HeightmapCrc  uint32 `protobuf:"varint,12,opt,name=heightmap_crc,json=heightmapCrc,proto3" json:"heightmap_crc,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4168,6 +4172,20 @@ func (x *TerrainDef) GetBlocks() []*TerrainBox {
 		return x.Blocks
 	}
 	return nil
+}
+
+func (x *TerrainDef) GetHeightmap() string {
+	if x != nil {
+		return x.Heightmap
+	}
+	return ""
+}
+
+func (x *TerrainDef) GetHeightmapCrc() uint32 {
+	if x != nil {
+		return x.HeightmapCrc
+	}
+	return 0
 }
 
 type TerrainFeature struct {
@@ -8294,7 +8312,7 @@ const file_game_proto_rawDesc = "" +
 	"cityRadius\x12)\n" +
 	"\aterrain\x18\x10 \x01(\v2\x0f.mmo.TerrainDefR\aterrain\x12&\n" +
 	"\x06castle\x18\x11 \x01(\v2\x0e.mmo.CastleDefR\x06castle\x12\"\n" +
-	"\x05shops\x18\x12 \x03(\v2\f.mmo.MapShopR\x05shops\"\xc8\x02\n" +
+	"\x05shops\x18\x12 \x03(\v2\f.mmo.MapShopR\x05shops\"\x8b\x03\n" +
 	"\n" +
 	"TerrainDef\x12\x12\n" +
 	"\x04seed\x18\x01 \x01(\rR\x04seed\x12\x12\n" +
@@ -8308,7 +8326,9 @@ const file_game_proto_rawDesc = "" +
 	"\x05flats\x18\b \x03(\v2\x10.mmo.TerrainFlatR\x05flats\x12&\n" +
 	"\x05roads\x18\t \x03(\v2\x10.mmo.TerrainRoadR\x05roads\x12'\n" +
 	"\x06blocks\x18\n" +
-	" \x03(\v2\x0f.mmo.TerrainBoxR\x06blocks\"\\\n" +
+	" \x03(\v2\x0f.mmo.TerrainBoxR\x06blocks\x12\x1c\n" +
+	"\theightmap\x18\v \x01(\tR\theightmap\x12#\n" +
+	"\rheightmap_crc\x18\f \x01(\rR\fheightmapCrc\"\\\n" +
 	"\x0eTerrainFeature\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\x05R\x04kind\x12\f\n" +
 	"\x01x\x18\x02 \x01(\x02R\x01x\x12\f\n" +

@@ -102,8 +102,8 @@ func Default() Config {
 			MaxFailedLoginsPerMinute: 10,
 			MaxRegistrationsPerHour:  20,
 			StartMapID:               1,
-			StartX:                   500,
-			StartZ:                   500,
+			StartX:                   560,
+			StartZ:                   640,
 		},
 		Game: GameConfig{
 			Listen:              "0.0.0.0:7100",

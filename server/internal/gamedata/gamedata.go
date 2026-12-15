@@ -682,6 +682,7 @@ type levelsFile struct {
 // ---------------- Hepsi ----------------
 
 type Data struct {
+	dir   string // veri klasörü (arazi/ yükseklik haritaları buradan okunur)
 	Genel Genel
 
 	SerbestPuan    int32
@@ -807,6 +808,7 @@ func Load(dir string) (*Data, error) {
 		Pools:         map[string]*Havuz{},
 		Boxes:         map[string]*Box{},
 		Quests:        map[string]*Quest{},
+		dir:           dir,
 	}
 	var boxf boxesFile
 	var qf questsFile

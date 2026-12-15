@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"math/rand/v2"
+	"path/filepath"
 
 	"mmo/internal/terrain"
 )
@@ -19,6 +20,9 @@ type Arazi struct {
 	Yayla       int         `yaml:"yayla"`        // rastgele yayla/kaya kütlesi (kenarı uçurum)
 	Cukur       int         `yaml:"cukur"`        // rastgele çukur (bataklık gölcüğü)
 	Ozel        []AraziOzel `yaml:"ozel"`         // elle konan tepe/dağ/yayla/çukur
+	// Hazır yükseklik haritası (data/arazi/ içinde, ör. aurelia.ada; tools/meshy/ada_kur.py üretir). Yazılırsa
+	// yukarıdakilerin hepsi yok sayılır: arazi, şehrin düzlüğü dahil, dosyadan gelir. İstemcide aynı dosya olmalı.
+	YukseklikHaritasi string `yaml:"yukseklik_haritasi"`
 }
 
 // AraziOzel: elle yerleştirilen tek bir yer şekli (haritanın kendi koordinatı).
@@ -84,6 +88,25 @@ func (d *Data) buildTerrain(bad func(string, ...any)) {
 			MaxSlope: terrain.DefMaxSlope}
 		if def.Seed == 0 {
 			def.Seed = uint32(h.ID) * 1013
+		}
+		if a.YukseklikHaritasi != "" {
+			hm, err := terrain.LoadHeightmap(filepath.Join(d.dir, "arazi", a.YukseklikHaritasi), a.YukseklikHaritasi)
+			if err != nil {
+				bad("haritalar.yaml: %s: yukseklik_haritasi: %v", h.Kod, err)
+				continue
+			}
+			if float32(hm.N)*terrain.CellSize != h.Size {
+				bad("haritalar.yaml: %s: yükseklik haritası %d m, harita %.0f m", h.Kod, hm.N*terrain.CellSize, h.Size)
+				continue
+			}
+			def = &terrain.Def{Seed: def.Seed, Size: h.Size, MaxSlope: terrain.DefMaxSlope, HM: hm}
+			if h.Contains(s.X, s.Z) && s.Sur.Yari > 0 {
+				def.Blocks = CastleBlocks(s.X-h.OffX, s.Z, s.Sur)
+			}
+			h.TerrainDef = def
+			h.Terrain = terrain.Build(def)
+			d.checkTerrain(h, bad)
+			continue
 		}
 		type circle struct{ x, z, r float32 }
 		var keep []circle // rastgele dağ/yayla konmayacak yerler
@@ -174,27 +197,32 @@ func (d *Data) buildTerrain(bad func(string, ...any)) {
 		place(a.Cukur, terrain.KindHollow, 18, 40, 1.2, 2.5, false)
 		h.TerrainDef = def
 		h.Terrain = terrain.Build(def)
-		// Canavar bölgelerinin merkezi, giriş ve geçitler yürünebilir olmalı.
-		chk := func(what string, x, z float32) {
-			if !h.Terrain.Walkable(x, z) {
-				bad("haritalar.yaml: %s: %s (%.0f, %.0f) arazide yürünemeyen bir yere (dağ/uçurum/sur) düştü", h.Kod, what, x, z)
-			}
+		d.checkTerrain(h, bad)
+	}
+}
+
+// checkTerrain: canavar bölgelerinin merkezi, giriş, geçitler, tüccar ve şehir yürünebilir olmalı.
+func (d *Data) checkTerrain(h *Harita, bad func(string, ...any)) {
+	s := d.Genel.Sehir
+	chk := func(what string, x, z float32) {
+		if !h.Terrain.Walkable(x, z) {
+			bad("haritalar.yaml: %s: %s (%.0f, %.0f) arazide yürünemeyen bir yere (dağ/uçurum/sur) düştü", h.Kod, what, x, z)
 		}
-		chk("giriş", h.Giris[0], h.Giris[1])
-		for _, g := range h.Gecitler {
-			chk(g.Hedef+" geçidi", g.X-h.OffX, g.Z)
+	}
+	chk("giriş", h.Giris[0], h.Giris[1])
+	for _, g := range h.Gecitler {
+		chk(g.Hedef+" geçidi", g.X-h.OffX, g.Z)
+	}
+	for _, ar := range d.Areas {
+		if ar.Harita == h.Kod {
+			chk(fmt.Sprintf("%s bölgesi", ar.Canavar), ar.X-h.OffX, ar.Z)
 		}
-		for _, ar := range d.Areas {
-			if ar.Harita == h.Kod {
-				chk(fmt.Sprintf("%s bölgesi", ar.Canavar), ar.X-h.OffX, ar.Z)
-			}
-		}
-		if t := h.Tuccar; t != nil {
-			chk("tuccar", t.X-h.OffX, t.Z)
-		}
-		if hasCity {
-			chk("şehir (dirilme noktası)", s.X-h.OffX, s.Z)
-		}
+	}
+	if t := h.Tuccar; t != nil {
+		chk("tuccar", t.X-h.OffX, t.Z)
+	}
+	if h.Contains(s.X, s.Z) {
+		chk("şehir (dirilme noktası)", s.X-h.OffX, s.Z)
 	}
 }
 
@@ -220,4 +248,19 @@ func (d *Data) Walkable(x, z float32) bool {
 		return true
 	}
 	return h.Terrain.Walkable(x-h.OffX, z)
+}
+
+// CityPos, genel.yaml'daki şehrin dirilme noktası (login sunucusu yeni karakterleri burada doğurur;
+// böylece şehir taşınınca config.yaml'daki start_x/start_z'yi ayrıca değiştirmek gerekmez).
+func CityPos(dir string) (x, z float32, ok bool) {
+	var g struct {
+		Sehir struct {
+			X *float32 `yaml:"x"`
+			Z *float32 `yaml:"z"`
+		} `yaml:"sehir"`
+	}
+	if err := readYAML(dir, "genel.yaml", &g); err != nil || g.Sehir.X == nil || g.Sehir.Z == nil {
+		return 0, 0, false
+	}
+	return *g.Sehir.X, *g.Sehir.Z, true
 }

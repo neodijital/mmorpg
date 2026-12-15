@@ -103,3 +103,22 @@ python kitsplit.py -- <kit_texture.fbx> export <cikti> Kit_Orman <kit_texture.pn
 Birbirine değen iki nesne tek parça görünürse adaların merkezine göre bölünür: `1<0.26:Kit_BatakAgac:4000,1>0.26:Kit_KuruAgac:3000`.
 Her OBJ'nin en büyük boyu 1'dir; `Nature.cs`'teki ölçek doğrudan metre olur. Adı `Kit_` ile başlayan modeller oyunda
 dokulu gerçek 3B malzeme alır (kart değil). `.jpg.import` dosyasında `compress/mode=2` olsun.
+
+## Ada haritası (`ada_hazirla.py` + `ada_kur.py`)
+
+Aurelia'nın haritası Meshy'de yapılmış bir uçan ada ("Skyfall Peaks", 7,5 milyon üçgen, 8192 px doku). Oyunda zemin
+formülden değil bu modelden gelir; sunucu ve istemci aynı yükseklik haritasını (`.ada`) okur.
+
+1. Küçült (≈2 dk): `python ada_hazirla.py -- <texture.fbx> ada.blend 1100 1.0 240000`
+   (en geniş kenar 1100 m, 240 bin üçgen).
+2. Kur (≈30 sn): `python ada_kur.py -- ada.blend <texture.png> cikti/ aurelia 0.6 48 -128 560 640 97 30`
+   - `0.6`: yükseklik çarpanı (dağ ~130 m; yamaçlar yürünebilsin diye basık),
+   - `48 -128`: şehrin modeldeki yeri (adanın ortası 0,0; +y kuzey), `560 640`: oyundaki yeri (genel.yaml → sehir),
+   - `97 30`: şehrin dümdüz yarıçapı ve kenar geçişi (kalenin köşelerini kapsar).
+   Çıktı: `aurelia.glb` (128 m'lik 68 parça, 4096 px doku), `aurelia.ada` (2 m'lik yükseklik + şehirden ulaşılamayan
+   yerler), `aurelia_harita.jpg` (mini harita).
+3. `aurelia.ada`'yı hem `server/data/arazi/`'ye hem `client-godot/Harita/`'ya koy (aynı dosya olmalı: sunucu CRC'sini
+   gönderir, istemci tutmazsa "uygulamayı güncelle" der). `.glb` ve `_harita.jpg` → `client-godot/Harita/`.
+   Godot'da dokunun `.import` dosyasında `compress/mode=2` olsun (telefonda sıkıştırılmış doku).
+4. Şehir taşınırsa genel.yaml'daki NPC'ler, pazar.alan, haritalar.yaml'daki giriş/geçitler ve bolgeler.yaml'daki
+   canavar bölgeleri de taşınmalı; `gameserver -check-data` yürünemeyen yere düşeni söyler.

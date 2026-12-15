@@ -9,6 +9,7 @@
 //   --karakterler: sunucusuz; 4 sınıf × 2 ırk karakter modelini yan yana dizip durma, saldırı, büyü ve ölüm
 //                  anlarının ekran görüntüsünü alır
 //   --yayla: yaylaların (Plateaus.cs, Meshy platosu) Çayırlar ve Kızıl Kanyon'dan ekran görüntüsü
+//   --ada: şehrin adası (Island.cs): şehirde oyuncu gözünden, kuş bakışı, adanın havadan görünüşü, kapıdan çıkış, büyük harita
 //   --yuvalar: skill/iksir yuvalarını sürükle-bırak ile düzenleme ve Saldır/Durdur butonu
 // Akış: giriş → kayıt → karakter oluştur → karakter seç → oyuna gir → sohbet → joystick ile yürü → kamera döndür.
 
@@ -112,6 +113,7 @@ public partial class DevAutomation : Node
             else if (a == "--yuvalar") { await ActionBarTest(ui, client); return; }
             else if (a == "--ayarlar") { await GraphicsTest(ui); return; }
             else if (a == "--yayla") { await PlateauTour(); return; }
+            else if (a == "--ada") { await IslandTour(ui); return; }
 
         client.SendChat(ChatChannel.ChatLocal, "Merhaba, burası yakın sohbet!");
         await Wait(1.2); // sunucudaki sohbet bekleme süresi (chat_cooldown) 700 ms
@@ -229,11 +231,11 @@ public partial class DevAutomation : Node
             var dirs = new Vector3[] { new(1, 0, 0), new(0, 0, 1), new(-1, 0, 0), new(0, 0, -1) };
             for (int dir = 0; m == null && dir < 4; dir++)
             {
-                await WalkTo(new Vector3(500, 0, 500), 3);
+                await WalkTo(City(), 3);
                 for (int step = 1; m == null && step <= 6; step++)
                 {
                     var before = LocalPlayer.Instance.GlobalPosition;
-                    await WalkTo(new Vector3(500, 0, 500) + dirs[dir] * (step * 30), 4);
+                    await WalkTo(City() + dirs[dir] * (step * 30), 4);
                     m = Nearest(EntityKind.Monster, null);
                     if (LocalPlayer.Instance.GlobalPosition.DistanceTo(before) < 2) break; // takıldı: başka kapı
                 }
@@ -616,6 +618,13 @@ public partial class DevAutomation : Node
         GD.Print("[OTO-TEST] dükkân turu tamam");
     }
 
+    /// Şehrin dirilme noktası (sunucudan; genel.yaml → sehir).
+    static Vector3 City()
+    {
+        var c = NetworkManager.Instance?.Client?.Data?.City?.Center;
+        return c != null ? new Vector3(c.X, 0, c.Z) : new Vector3(560, 0, 640);
+    }
+
     async Task WalkTo(Vector3 target, float stop)
     {
         var mark = new Node3D { Name = "Yuru" };
@@ -663,10 +672,10 @@ public partial class DevAutomation : Node
         }
         await Views("sehir");
         // Kalenin doğu kapısından çıkıp ilk canavar bölgesine yürü (seyrek canavarlar).
-        // Kalenin merkezi şehrin dirilme noktasıdır (genel.yaml → sehir: 500, 492); doğu kapısı z = 492'de.
-        await WalkTo(new Vector3(500, 0, 492), 2f);
-        await WalkTo(new Vector3(578, 0, 492), 2f);
-        await WalkTo(new Vector3(612, 0, 548), 3f);
+        // Kalenin merkezi şehrin dirilme noktasıdır (genel.yaml → sehir); doğu kapısı merkezle aynı z'de.
+        await WalkTo(City(), 2f);
+        await WalkTo(City() + new Vector3(78, 0, 0), 2f);
+        await WalkTo(City() + new Vector3(125, 0, -25), 3f);
         await Wait(1.0);
         {
             float d0 = cam.Distance, p0 = cam.Pitch;
@@ -677,8 +686,8 @@ public partial class DevAutomation : Node
             cam.Distance = d0; cam.Pitch = p0;
             ui.Hud.Visible = true;
         }
-        await WalkTo(new Vector3(578, 0, 492), 2f);
-        await WalkTo(new Vector3(505, 0, 505), 2f);
+        await WalkTo(City() + new Vector3(78, 0, 0), 2f);
+        await WalkTo(City() + new Vector3(5, 0, 13), 2f);
         var pc = PlayerCombat.Instance;
         var gates = new System.Collections.Generic.List<RemoteEntity>();
         foreach (var e in WorldView.Instance.Entities)
@@ -903,6 +912,76 @@ public partial class DevAutomation : Node
         // Oyuncunun kamerasıyla: en yakın yaylaya dönük.
         cam.QueueFree();
         await Wait(0.5);
+    }
+
+    // ------------------------------------------------------------ şehrin adası
+
+    async Task IslandTour(GameUI ui)
+    {
+        var cam = CameraRig.Instance;
+        for (int i = 0; i < 100 && Terrain.ForMap(1) == null; i++) await Wait(0.1);
+        await Wait(3.0);
+        await Shot("ada_01_dogus");
+        ui.Hud.Visible = false;
+        float d0 = cam.Distance, p0 = cam.Pitch, y0 = cam.Yaw;
+        cam.Distance = 30f; cam.Pitch = 30f;
+        await Wait(1.2);
+        await Shot("ada_02_sehir_genis");
+        cam.Yaw = y0 + 180f;
+        await Wait(1.2);
+        await Shot("ada_03_sehir_genis2");
+        cam.Distance = 110f; cam.Pitch = 40f; cam.Yaw = y0;
+        await Wait(1.5);
+        await Shot("ada_04_sehir_kus");
+        cam.Distance = d0; cam.Pitch = p0; cam.Yaw = y0;
+
+        // Havadan: geçici kamera, uzak parçalar da çizilsin.
+        var ada = GetTree().Root.FindChild("Ada", true, false);
+        void Range(Node n, float end)
+        {
+            if (n is MeshInstance3D mi) mi.VisibilityRangeEnd = end;
+            foreach (var ch in n.GetChildren()) Range(ch, end);
+        }
+        if (ada != null) Range(ada, 0f);
+        var c = City();
+        var air = new Camera3D { Fov = 55, Far = 3000 };
+        GetTree().Root.AddChild(air);
+        var views = new (Vector3 eye, Vector3 at)[]
+        {
+            (c + new Vector3(0, 70, 170), c + new Vector3(-20, 40, -250)),     // şehir ve arkasında dağ
+            (new Vector3(512 + 650, 520, 512 + 760), new Vector3(512, 0, 470)), // adanın tamamı, güneydoğudan
+            (new Vector3(512 - 700, 380, 512 - 520), new Vector3(512, 0, 560)), // kuzeybatıdan
+            (c + new Vector3(-160, 45, 120), c),                               // şehir yakından, gölün üstünden
+        };
+        for (int k = 0; k < views.Length; k++)
+        {
+            air.GlobalPosition = views[k].eye;
+            air.MakeCurrent();
+            air.LookAt(views[k].at);
+            await Wait(1.5);
+            await Shot($"ada_{5 + k:00}_hava");
+        }
+        air.QueueFree();
+        if (ada != null) Range(ada, 620f);
+        await Wait(0.5);
+
+        // Doğu kapısından çıkıp ilk canavarlara.
+        ui.Hud.Visible = true;
+        await WalkTo(c + new Vector3(78, 0, 0), 2f);
+        await WalkTo(c + new Vector3(125, 0, -25), 3f);
+        await Wait(1.5);
+        await Shot("ada_09_kapi_disi");
+        ui.Hud.Visible = false;
+        cam.Distance = 40f; cam.Pitch = 35f; cam.Yaw = y0 + 90f;
+        await Wait(1.5);
+        await Shot("ada_10_canavarlar");
+        cam.Distance = d0; cam.Pitch = p0; cam.Yaw = y0;
+        ui.Hud.Visible = true;
+        ui.Hud.ToggleWorldMap();
+        await Wait(1.0);
+        await Shot("ada_11_buyuk_harita");
+        ui.Hud.ToggleWorldMap();
+        GD.Print("[OTO-TEST] ada turu tamam");
     }
 
     // ------------------------------------------------------------ karakter vitrini (sunucusuz)
