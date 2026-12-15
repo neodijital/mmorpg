@@ -41,6 +41,7 @@ type Entity struct {
 	TypeID  string // canavar/NPC türü
 	Owner   uint32 // sandığın sahibi (oyuncu varlık numarası)
 	Title   string // pazar tezgâhının tabelası
+	Mount   string // oyuncunun bindiği binek (boşsa yaya)
 
 	dirty   bool // bu tick'te hareket etti mi
 	hpDirty bool // bu tick'te canı değişti mi
@@ -53,6 +54,7 @@ func (e *Entity) info() *pb.EntityInfo {
 		EntityId: e.ID, Kind: e.Kind, Name: e.Name, Class: e.Class, Faction: e.Faction,
 		Level: e.Level, Position: &pb.Vec2{X: e.X, Z: e.Z}, Yaw: e.Yaw, Moving: e.Moving,
 		Hp: e.HP, MaxHp: e.MaxHP, TypeId: e.TypeID, Dead: e.Dead, OwnerId: e.Owner, Title: e.Title,
+		Mount: e.Mount,
 	}
 }
 
@@ -99,6 +101,12 @@ type Player struct {
 	progress     *Progress // giriş ödülü ve günlük görevler
 	event        *eventRun // katıldığı saatli etkinlik (yoksa nil)
 	rewardsDirty bool
+
+	// Binek (mount.go)
+	nextMount  time.Time // bir sonraki bin/in en erken
+	fastUntil  time.Time // indikten sonra hız denetimi bu ana kadar fastMul katında kalır
+	fastMul    float32
+	mountDirty bool
 }
 
 // ---- Dünya döngüsüne gelen olaylar ----
@@ -115,7 +123,7 @@ type evJoin struct {
 	// Çevrimdışıyken gelen Gold/eşya (pazar satışları vb.)
 	deliveries []store.Delivery
 	bank       []byte // hesabın ortak bankası (JSON; nil ise hiç kullanılmamış)
-	clientVer  int32 // istemcinin protokol sürümü (Settings.ClientVersion)
+	clientVer  int32  // istemcinin protokol sürümü (Settings.ClientVersion)
 	reply      chan joinResult
 }
 
@@ -549,6 +557,8 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 		w.handleBankMove(p, m.BankMoveReq)
 	case *pb.Envelope_StallTitleReq:
 		w.handleStallTitle(p, env.Seq, m.StallTitleReq)
+	case *pb.Envelope_MountToggleReq:
+		w.handleMountToggle(p, m.MountToggleReq)
 	}
 }
 
@@ -573,7 +583,7 @@ func (w *World) handleMove(p *Player, req *pb.MoveRequest) {
 		return
 	}
 	dt := float32(min(now.Sub(p.lastMove).Seconds(), 1.0))
-	allowed := w.cfg.MoveSpeed*dt*1.25 + 0.5 // ağ gecikmesi için pay
+	allowed := w.cfg.MoveSpeed*w.speedMul(p, now)*dt*1.25 + 0.5 // ağ gecikmesi için pay; binekte daha hızlı
 	dx, dz := nx-p.X, nz-p.Z
 	dist := float32(math.Sqrt(float64(dx*dx + dz*dz)))
 	if dist > allowed || !w.sameMap(p.X, p.Z, nx, nz) || !w.canWalk(p, nx, nz) {
@@ -711,6 +721,7 @@ func (w *World) doTick() {
 				w.sendSystem(p, n)
 			}
 			p.pendingNotes = nil
+			p.mountDirty = true
 		}
 		var upd *pb.WorldUpdate
 		ensure := func() {
@@ -729,7 +740,7 @@ func (w *World) doTick() {
 				if e.dirty {
 					ensure()
 					upd.Moves = append(upd.Moves, &pb.EntityMove{
-						EntityId: e.ID, Position: &pb.Vec2{X: e.X, Z: e.Z}, Yaw: e.Yaw, Moving: e.Moving})
+						EntityId: e.ID, Position: &pb.Vec2{X: e.X, Z: e.Z}, Yaw: e.Yaw, Moving: e.Moving, Mount: e.Mount})
 				}
 				if e.hpDirty {
 					ensure()
@@ -764,6 +775,10 @@ func (w *World) doTick() {
 		if p.rewardsDirty {
 			p.rewardsDirty = false
 			p.conn.Send(w.rewardStateMsg(p, now))
+		}
+		if p.mountDirty {
+			p.mountDirty = false
+			p.conn.Send(w.mountStateMsg(p, now))
 		}
 	}
 

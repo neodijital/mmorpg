@@ -89,6 +89,7 @@ func (w *World) damagePlayer(p *Player, amount int32, now time.Time) {
 		return
 	}
 	p.HP = max(0, p.HP-amount)
+	w.dismount(p, now) // hasar alan binekten iner
 	p.hpDirty = true
 	p.stateDirty = true
 	p.lastCombat = now
@@ -100,6 +101,7 @@ func (w *World) damagePlayer(p *Player, amount int32, now time.Time) {
 func (w *World) killPlayer(p *Player) {
 	o := w.data.Genel.Olum
 	p.Dead = true
+	w.dismount(p, time.Now())
 	p.Moving = false
 	p.dirty = true
 	p.target = 0
@@ -215,6 +217,7 @@ func (w *World) handleAttack(p *Player, req *pb.AttackRequest) {
 		w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, "geçersiz hedef")
 		return
 	}
+	w.dismount(p, time.Now()) // saldıran binekten iner
 	p.target = m.ID
 	p.stateDirty = true
 }
@@ -373,6 +376,7 @@ func (w *World) handleUseSkill(p *Player, req *pb.UseSkillRequest) {
 }
 
 func (w *World) spendSkill(p *Player, sk *gamedata.Skill, now time.Time) {
+	w.dismount(p, now)
 	p.MP -= sk.MP
 	cd := time.Duration(sk.Bekleme * float64(time.Second))
 	p.cooldowns[sk.Kod] = now.Add(cd)

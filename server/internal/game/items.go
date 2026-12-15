@@ -84,6 +84,8 @@ func (w *World) handleUseItem(p *Player, req *pb.UseItemRequest) {
 		w.equip(p, slot, it)
 	case it.IsBox():
 		w.openBox(p, slot, it)
+	case it.IsMountSeal():
+		w.learnMount(p, slot, it)
 	default:
 		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, it.Ad+" kullanılamaz")
 	}
@@ -232,6 +234,7 @@ func (w *World) gameDataMsg() *pb.Envelope {
 		MarketTaxPercent:  int32(d.Genel.Pazar.VergiYuzde),
 		MarketMaxListings: int32(d.Genel.Pazar.EnFazlaIlan),
 		BankSize:          int32(d.Genel.Envanter.BankaYuva),
+		Mounts:            w.mountDefs(),
 	}
 	sh, pa := d.Genel.Sehir, d.Genel.Pazar.Alan
 	gd.City = &pb.CityDef{Name: sh.Ad, Center: &pb.Vec2{X: sh.X, Z: sh.Z}, BazaarName: pa.Ad,

@@ -186,6 +186,7 @@ message EntityInfo {
   // Pazar tezgâhında: satıcının tabelası (boşsa yazmaz). Tezgâh, satıcı oyundan çıksa da durur;
   // name satıcının adı, class/level satıcının sınıfı ve seviyesi, hp tezgâhtaki ilan sayısı.
   string title = 20;
+  string mount = 25;         // oyuncuda: bindiği binek (MountDef.id; boşsa yaya)
 }
 
 message EntityMove {
@@ -193,6 +194,7 @@ message EntityMove {
   Vec2 position = 2;
   float yaw = 3;
   bool moving = 4;
+  string mount = 5;          // oyuncuda: bindiği binek (boşsa yaya); binince/inince de gelir
 }
 
 // Her tick'te tek pakette: görüş alanına girenler, çıkanlar, hareket edenler.
@@ -448,6 +450,30 @@ message GameData {
   repeated MapDef maps = 10;        // haritalar (bölgeler); dünyada X ekseninde yan yana dizilir
   int32 bank_size = 40;             // ortak bankanın yuva sayısı
   CityDef city = 20;                // başlangıç şehri ve pazar meydanı
+  repeated MountDef mounts = 60;    // binekler (binekler.yaml)
+}
+
+// Binek türü. Mühür eşyası (item_id) çantada kullanılınca binek karaktere öğrenilir.
+message MountDef {
+  string id = 1;
+  string name = 2;
+  string item_id = 3;      // bineği öğreten mühür
+  float speed = 4;         // yürüme hızının katı
+  string model = 5;        // istemcideki model adı (Binekler/<model>.glb)
+  string color = 6;        // "#rrggbb"
+  string description = 7;
+}
+
+// Karakterin binekleri: sahip oldukları ve şu an bindiği. Girişte ve değişince gelir.
+message MountState {
+  repeated string owned = 1;
+  string active = 2;           // boşsa yaya
+  int32 cooldown_ms = 3;       // bir sonraki bin/in'e kalan süre
+}
+
+// Bin (mount_id = binek) ya da in (mount_id boş veya zaten bindiği binek).
+message MountToggleRequest {
+  string mount_id = 1;
 }
 
 // Başlangıç şehri. Koordinatlar dünya koordinatıdır.
@@ -884,5 +910,9 @@ message Envelope {
     // Pazar tezgâhı (120'den sonrası pazar meydanına ayrıldı)
     StallTitleRequest stall_title_req = 120;
     StallTitleResponse stall_title_resp = 121;
+
+    // binek (140-142)
+    MountState mount_state = 140;
+    MountToggleRequest mount_toggle_req = 141;
   }
 }

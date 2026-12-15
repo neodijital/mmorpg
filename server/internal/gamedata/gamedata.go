@@ -727,6 +727,8 @@ type Data struct {
 	Quests      map[string]*Quest
 	QuestOrder  []*Quest
 
+	Binek MountData // binekler.yaml (binek.go)
+
 	// XPForLevel[L] = L. seviyeyi bitirmek için gereken XP (L = 1..MaxLevel-1).
 	XPForLevel []int64
 	MaxLevel   int32
@@ -768,7 +770,7 @@ func SlotsFor(s pb.EquipSlot) []pb.EquipSlot {
 }
 
 // ItemTypes, geçerli eşya türleri.
-var ItemTypes = []string{"iksir", "silah", "zirh", "kask", "eldiven", "cizme", "yuzuk", "kupe", "kemer", "kolye", "parsomen", "kutu", "diger"}
+var ItemTypes = []string{"iksir", "silah", "zirh", "kask", "eldiven", "cizme", "yuzuk", "kupe", "kemer", "kolye", "parsomen", "kutu", "binek", "diger"}
 
 func readYAML(dir, name string, out any) error {
 	path := filepath.Join(dir, name)
@@ -1320,6 +1322,7 @@ func Load(dir string) (*Data, error) {
 	}
 
 	d.loadEvents(&ef, bad)
+	d.loadMounts(bad)
 
 	if len(errs) > 0 {
 		return nil, errors.Join(errs...)

@@ -23,6 +23,7 @@ kutular:
       - { esya: "buyuk_can_iksiri x3", sans: 15 }
       - { esya: kurt_postu_zirh, sans: 3 }
       - { esya: yildiz_tasi_yuzugu, sans: 0.2 }
+      - { esya: at_muhru, sans: 0.5 }
 
   - esya: altin_kutu
     gold: [1000, 2500]
@@ -33,3 +34,5 @@ kutular:
       - { esya: yildiz_tasi_yuzugu, sans: 1 }
       - { esya: altin_kartal_kolyesi, sans: 0.3 }
       - { esya: simurg_tuyu_kupesi, sans: 0.3 }
+      - { esya: at_muhru, sans: 4 }
+      - { esya: ayi_muhru, sans: 1.5 }
