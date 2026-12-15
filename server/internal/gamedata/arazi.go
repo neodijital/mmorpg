@@ -78,6 +78,57 @@ func CastleBlocks(cx, cz float32, s Sur) []terrain.Box {
 	return out
 }
 
+// Şehrin içindeki yapılar (evler, çeşmeler, heykeller): istemci aynı yerlere Meshy modellerini koyar
+// (client-godot/Scripts/Game/CityBuildings.cs, AYNI formül). Yürünemez kutular haritanın kendi koordinatında.
+//   - evler: dört surun dibinde, kapının iki yanında üçer tane (11×9 m), önü şehre bakar,
+//   - iki çeşme meydanın kuzeyinde (merkezden ±22, +22), iki heykel kuzey kapısının içinde caddenin iki yanında.
+type CityBuilding struct {
+	Kind    string  // "ev", "cesme", "heykel"
+	X, Z    float32 // merkez (haritanın kendi koordinatı)
+	W, D    float32 // sura paralel genişlik, derinlik (m)
+	Yaw     float32 // derece: modelin önü (+Z) şehre baksın
+	Variant int
+}
+
+func CityBuildings(cx, cz float32, s Sur) []CityBuilding {
+	if s.Yari < 40 {
+		return nil
+	}
+	var out []CityBuilding
+	depth := s.Yari - 6.5
+	sides := []struct {
+		ox, oz, ax, az, yaw float32
+	}{{0, 1, 1, 0, 180}, {0, -1, 1, 0, 0}, {1, 0, 0, 1, 270}, {-1, 0, 0, 1, 90}}
+	i := 0
+	for _, sd := range sides {
+		for _, sgn := range []float32{-1, 1} {
+			for _, t := range []float32{20, 33.5, 47} {
+				out = append(out, CityBuilding{Kind: "ev", X: cx + sd.ox*depth + sd.ax*sgn*t, Z: cz + sd.oz*depth + sd.az*sgn*t,
+					W: 11, D: 9, Yaw: sd.yaw, Variant: (i * 2) % 5}) // komşu evler farklı çeşit
+				i++
+			}
+		}
+	}
+	for _, sx := range []float32{-1, 1} {
+		out = append(out, CityBuilding{Kind: "cesme", X: cx + sx*22, Z: cz + 22, W: 6, D: 6})
+		out = append(out, CityBuilding{Kind: "heykel", X: cx + sx*11, Z: cz + s.Yari - 20, W: 3, D: 3, Yaw: 180})
+	}
+	return out
+}
+
+// CityBuildingBlocks, yapıların yürünemez kutuları (biraz içeriden: köşelerine sürtünerek geçilebilsin).
+func CityBuildingBlocks(cx, cz float32, s Sur) []terrain.Box {
+	var out []terrain.Box
+	for _, b := range CityBuildings(cx, cz, s) {
+		w, d := b.W/2-0.4, b.D/2-0.4
+		if b.Yaw == 90 || b.Yaw == 270 {
+			w, d = d, w
+		}
+		out = append(out, terrain.Box{MinX: b.X - w, MinZ: b.Z - d, MaxX: b.X + w, MaxZ: b.Z + d})
+	}
+	return out
+}
+
 // buildTerrain, her haritanın arazi tarifini kurar ve ızgarasını hesaplar. Rastgele yer şekilleri
 // canavar bölgelerine, boss yerlerine, geçitlere, girişe ve şehre konmaz (tohum aynıysa hep aynı yere düşer).
 func (d *Data) buildTerrain(bad func(string, ...any)) {
@@ -101,7 +152,7 @@ func (d *Data) buildTerrain(bad func(string, ...any)) {
 			}
 			def = &terrain.Def{Seed: def.Seed, Size: h.Size, MaxSlope: terrain.DefMaxSlope, HM: hm}
 			if h.Contains(s.X, s.Z) && s.Sur.Yari > 0 {
-				def.Blocks = CastleBlocks(s.X-h.OffX, s.Z, s.Sur)
+				def.Blocks = append(CastleBlocks(s.X-h.OffX, s.Z, s.Sur), CityBuildingBlocks(s.X-h.OffX, s.Z, s.Sur)...)
 			}
 			h.TerrainDef = def
 			h.Terrain = terrain.Build(def)
@@ -120,7 +171,7 @@ func (d *Data) buildTerrain(bad func(string, ...any)) {
 			r := s.GuvenliYaricap
 			if s.Sur.Yari > 0 {
 				r = max(r, s.Sur.Yari*1.42+6)
-				def.Blocks = CastleBlocks(cx, cz, s.Sur)
+				def.Blocks = append(CastleBlocks(cx, cz, s.Sur), CityBuildingBlocks(cx, cz, s.Sur)...)
 			}
 			def.Flats = append(def.Flats, terrain.Flat{X: cx, Z: cz, R: r, Blend: 35})
 			keep = append(keep, circle{cx, cz, r + 60})

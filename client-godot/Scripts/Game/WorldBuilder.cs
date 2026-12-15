@@ -138,7 +138,11 @@ public partial class WorldBuilder : Node3D
         float castleHalf = m.Castle != null ? m.Castle.Half : 0f;
         var node = BuildZone("Harita" + m.Id, th, area, m.Density, (ulong)(1000 + m.Id), rock, city, m.CityRadius, gates, terrain, castleHalf,
             m.Castle != null && m.Castle.Gate > 0 ? m.Castle.Gate : 12f);
-        if (m.Castle != null && m.Castle.Half > 0) Castle.Build(node, m.Castle);
+        if (m.Castle != null && m.Castle.Half > 0)
+        {
+            Castle.Build(node, m.Castle);
+            CityBuildings.Build(node, m.Castle);   // evler, çeşmeler, heykeller (Meshy)
+        }
         // Sunucunun yaylalarına Meshy platosu (Plateaus.cs).
         Plateaus.Build(node, m.Id, terrain);
         // Şehirde fener direkleri (CityDecor.cs).

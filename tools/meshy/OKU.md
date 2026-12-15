@@ -122,3 +122,12 @@ formülden değil bu modelden gelir; sunucu ve istemci aynı yükseklik haritas�
    Godot'da dokunun `.import` dosyasında `compress/mode=2` olsun (telefonda sıkıştırılmış doku).
 4. Şehir taşınırsa genel.yaml'daki NPC'ler, pazar.alan, haritalar.yaml'daki giriş/geçitler ve bolgeler.yaml'daki
    canavar bölgeleri de taşınmalı; `gameserver -check-data` yürünemeyen yere düşeni söyler.
+
+## Şehir yapıları (`metinden_model.py` + `glb_doku_kucult.py`)
+
+Evler, dükkân, han, çeşme ve heykel Meshy'nin metinden model API'siyle yapıldı (istemler `sehir_yapilari.json`,
+gerçekçi stil, 6-9 bin üçgen; 7 model 210 kredi). `export MESHY_API_KEY=...` sonra
+`python metinden_model.py sehir_yapilari.json durum.json`, ardından her model için
+`python glb_doku_kucult.py /tmp/meshy/out/ev_a.glb client-godot/Doga/Sehir/Yapi/ev_a.glb 1024`.
+Godot dokuyu `<ad>_0.jpg` olarak çıkarır; `.import`'ta `compress/mode=2` olsun. Yerleri sunucu ve istemcide aynı formül:
+`server/internal/gamedata/arazi.go → CityBuildings` ve `client-godot/Scripts/Game/CityBuildings.cs`.
