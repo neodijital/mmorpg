@@ -5,13 +5,13 @@ Yavuz'un Meshy.ai aboneliğiyle üretildi (Aralık 2026). Ücretli Meshy aboneli
 
 | Dosya | Meshy modeli | Not |
 |---|---|---|
-| `savasci_insan.glb` | Human_Warrior_LowPoly | Quaternius Warrior iskeleti + kılıcı |
+| `savasci_insan.glb` | Human_Warrior_LowPoly | Meshy iskeleti ve animasyonları + Quaternius kılıcı |
 | `savasci_elf.glb` | Elf_Warrior_LowPoly | aynı |
-| `cevik_insan.glb` | Human_Rogue_LowPoly | Quaternius Rogue iskeleti + hançeri |
+| `cevik_insan.glb` | Human_Rogue_LowPoly | Meshy iskeleti ve animasyonları + Quaternius hançeri |
 | `cevik_elf.glb` | Elf_Rogue_LowPoly | aynı |
-| `buyucu_insan.glb` | Human_Mage_LowPoly | Quaternius Wizard iskeleti + asası |
+| `buyucu_insan.glb` | Human_Mage_LowPoly | Meshy iskeleti ve animasyonları + Quaternius asası |
 | `buyucu_elf.glb` | Elf_Mage_LowPoly | aynı (elf asa dokusu) |
-| `saglikci_insan.glb` | Human_Priest_LowPoly | Quaternius Cleric iskeleti + asası |
+| `saglikci_insan.glb` | Human_Priest_LowPoly | Meshy iskeleti ve animasyonları + Quaternius asası |
 | `saglikci_elf.glb` | Elf_Priest_LowPoly | aynı |
 | `../Gecit/gecit.glb` | Tuff_Ash_Portal | 2,07 milyon → 14 bin üçgen, 5 m |
 | `../Doga/Yayla/yayla.glb` | Floating_Meadow_Plateau | 757 bin → 8 bin üçgen; `yayla_kanyon.glb` aynı model, kızıla boyanmış doku |
@@ -22,5 +22,6 @@ Yavuz'un Meshy.ai aboneliğiyle üretildi (Aralık 2026). Ücretli Meshy aboneli
 | `../Doga/Bitki/Meshy_Cimen_Basak*` | Midnight_Grass_Bloom | başaklı çimen, fotoğraf kartı |
 | `../Doga/Sehir/fener.glb` | Rustic_Lantern_Post | → 3 bin üçgen, 3,2 m; Aurelia'nın yolları ve meydanı |
 
-İskelet, animasyonlar ve silahlar Quaternius "RPG Characters" paketinden (CC0, `KAYNAKLAR.md`).
-Dönüştürme: `tools/meshy/` (rig.py, portal.py, cards.py). Bu .glb'ler silinirse oyun eski Quaternius modellerine döner.
+Karakterlerin iskeleti ve animasyonları Meshy'nin Rigging ve Animation API'sinden (aynı abonelik, Aralık 2026);
+silahlar Quaternius "RPG Characters" paketinden (CC0, `KAYNAKLAR.md`).
+Dönüştürme: `tools/meshy/` (animasyon.py, portal.py, cards.py; eski Quaternius iskeleti için rig.py). Bu .glb'ler silinirse oyun eski Quaternius modellerine döner.
