@@ -4,7 +4,27 @@ Meshy'den inen karakterler **iskeletsiz** ve A-pozunda gelir (yalnız mesh + 204
 betikler onları telefona uygun `.glb`'ye çevirir. Blender kurmak gerekmez: Blender'ın Python modülü (`pip install bpy`,
 Python 3.13) yeterli.
 
-## Karakter (`rig.py`)
+## Karakter: Meshy iskeleti ve animasyonları (`meshy_api.sh` + `animasyon.py`)
+
+Karakterler Meshy'nin kendi Rigging ve Animation API'siyle iskelet ve animasyon alır (Meshy aboneliği, kredi harcar:
+rig 5, 9 animasyonluk paket 27 kredi). Adımlar:
+
+1. Meshy'den indirilen `*_texture.fbx` + `*_texture.png` → GLB (1024 px doku):
+   `python glb_hazirla.py -- <texture.fbx> <texture.png> karakter.glb`
+2. API anahtarını yalnız ortam değişkenine koy (`export MESHY_API_KEY=...`, dosyaya yazma), sonra
+   `./meshy_api.sh karakter.glb savasci indir/` → `rig.glb`, `walk.glb`, `run.glb` (rigging'in temel yürüme/koşusu) ve
+   `anim.glb` (kütüphaneden bekleme, savaş duruşu, darbe alma, ölüm ve sınıfa göre 3 saldırı/büyü).
+3. Birleştir, silahı sağ ele tak:
+   `python animasyon.py -- indir/rig.glb indir/walk.glb indir/run.glb indir/anim.glb <Kaynak/Warrior.fbx> Warrior_Sword <Doku/Warrior_Sword_Texture.png> savasci savasci_insan.glb`
+   Klipler oyunun beklediği adlara çevrilir (Idle, Walk, Run, Sword_Attack..., Spell1/2, RecieveHit, Death), yerinde
+   oynayacak şekilde kalça kayması alınır. Betik `ADIM_HIZI walk=.. run=..` yazar: bu değerleri
+   `Scripts/Game/CharacterView.cs`'teki `MeshyStride` tablosuna gir (animasyon hızı gerçek yürüme hızına bu sayılarla
+   eşlenir, ayak kaymaz).
+
+Sınıfa göre animasyonları değiştirmek için `meshy_api.sh`'deki kimlikleri ve `animasyon.py`'deki `CLASS_NAMES`'i
+birlikte güncelle. Kütüphanenin tamamı: `GET https://api.meshy.ai/openapi/v1/animations/library` (ücretsiz).
+
+## Eski yöntem: Quaternius iskeleti (`rig.py`)
 
 Ne yapar:
 1. Modeli ayak tabanı yerde, yüzü +Z'ye bakacak şekilde istenen boya (varsayılan 1,85 m) getirir.

@@ -31,8 +31,19 @@ public partial class CharacterView : Node3D
     const float TargetHeadHeight = 1.95f;
     const float QuaterniusHeadHeight = 2.756f;
 
-    /// Yürüme animasyonunun doğal hızı (m/sn). Bunun ~1.6 katından hızlıysa koşu animasyonu oynar.
+    /// Yürüme animasyonunun doğal hızı (m/sn): animasyon 1x oynarken ayağın yerde geriye kaydığı hız.
     public float AnimWalkSpeed = 2.2f;
+    /// Koşu animasyonunun doğal hızı (m/sn). Hız yürüme ile koşunun ortasını geçince koşu oynar.
+    public float AnimRunSpeed = 4.84f;
+
+    /// Meshy animasyonlu modellerin ölçülmüş adım hızları (tools/meshy/animasyon.py ADIM_HIZI çıktısı).
+    static readonly Dictionary<string, (float walk, float run)> MeshyStride = new Dictionary<string, (float, float)>
+    {
+        { "savasci_insan", (1.50f, 5.32f) }, { "savasci_elf", (1.59f, 5.68f) },
+        { "cevik_insan", (1.47f, 5.28f) },   { "cevik_elf", (1.56f, 5.56f) },
+        { "buyucu_insan", (1.57f, 5.57f) },  { "buyucu_elf", (1.76f, 6.25f) },
+        { "saglikci_insan", (1.51f, 5.31f) }, { "saglikci_elf", (1.50f, 5.30f) },
+    };
     /// İsim etiketinin yerden yüksekliği.
     public float NameTagHeight = 2.3f;
 
@@ -79,6 +90,7 @@ public partial class CharacterView : Node3D
         _builtIn = false;
         NameTagHeight = 2.3f;
         AnimWalkSpeed = 2.2f;
+        AnimRunSpeed = AnimWalkSpeed * 2.2f;
 
         var custom = LoadFirst(ModelDir + ClassFile(cls) + "_" + RaceFile(race)) ?? LoadFirst(ModelDir + ClassFile(cls));
         if (custom != null)
@@ -88,6 +100,12 @@ public partial class CharacterView : Node3D
             AddChild(Model);
             // Gerçek oranlı (1,85 m) modellerde bacak daha uzun: aynı hızda adım daha yavaş oynamalı.
             AnimWalkSpeed = 2.5f;
+            AnimRunSpeed = AnimWalkSpeed * 2.2f;
+            if (MeshyStride.TryGetValue(ClassFile(cls) + "_" + RaceFile(race), out var st))
+            {
+                AnimWalkSpeed = st.walk;
+                AnimRunSpeed = st.run;
+            }
         }
         else if (LoadFirst(BaseDir + BaseModel(cls, IsElf)) is PackedScene built)
         {
@@ -390,8 +408,8 @@ public partial class CharacterView : Node3D
     {
         switch (c)
         {
-            case CharacterClass.ClassWarrior: return new[] { "sword_attack", "sword_attackfast" };
-            case CharacterClass.ClassRogue: return new[] { "dagger_attack", "dagger_attack2" };
+            case CharacterClass.ClassWarrior: return new[] { "sword_attack", "sword_attackfast", "sword_attack3" };
+            case CharacterClass.ClassRogue: return new[] { "dagger_attack", "dagger_attack2", "dagger_attack3" };
             case CharacterClass.ClassMage:
             case CharacterClass.ClassPriest: return new[] { "staff_attack" };
             default: return new[] { "attack", "punch" };
@@ -521,12 +539,15 @@ public partial class CharacterView : Node3D
         if (Now < _actionUntil && !moving) return; // saldırı/vurulma bitene kadar dokunma
         if (moving && Now < _actionUntil) _actionUntil = 0; // yürümeye başladı: saldırıyı kes
 
-        if (!moving) Play(_idle);
-        else if (_speed > AnimWalkSpeed * 1.6f && _run != null) Play(_run);
-        else Play(_walk ?? _run);
-        // Animasyon hızını gerçek hıza uydur (ayak kayması azalsın).
-        if (_current == _walk) _anim.SpeedScale = Mathf.Clamp(_speed / AnimWalkSpeed, 0.5f, 1.5f);
-        else if (_current == _run) _anim.SpeedScale = Mathf.Clamp(_speed / (AnimWalkSpeed * 2.2f), 0.8f, 1.3f);
+        // Yürüme/koşu geçişi: iki doğal hızın ortası, titremesin diye küçük bir boşlukla.
+        float runAt = (AnimWalkSpeed + AnimRunSpeed) * 0.5f;
+        bool run = _run != null && (_current == _run ? _speed > runAt * 0.85f : _speed > runAt);
+        if (!moving) Play(_idle, 0.25);
+        else if (run) Play(_run, 0.25);
+        else Play(_walk ?? _run, 0.25);
+        // Animasyon hızını gerçek hıza uydur: ayak yerde kaymasın.
+        if (_current == _walk) _anim.SpeedScale = Mathf.Clamp(_speed / AnimWalkSpeed, 0.5f, 2.2f);
+        else if (_current == _run) _anim.SpeedScale = Mathf.Clamp(_speed / AnimRunSpeed, 0.6f, 1.5f);
         else _anim.SpeedScale = 1f;
     }
 }
