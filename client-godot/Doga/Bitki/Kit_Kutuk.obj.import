@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://jlo31u63pp5n"
+path="res://.godot/imported/Kit_Kutuk.obj-9dbb50791c97acd64721bb9940bb8f2b.mesh"
+
+[deps]
+
+files=["res://.godot/imported/Kit_Kutuk.obj-9dbb50791c97acd64721bb9940bb8f2b.mesh"]
+
+source_file="res://Doga/Bitki/Kit_Kutuk.obj"
+dest_files=["res://.godot/imported/Kit_Kutuk.obj-9dbb50791c97acd64721bb9940bb8f2b.mesh", "res://.godot/imported/Kit_Kutuk.obj-9dbb50791c97acd64721bb9940bb8f2b.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false
