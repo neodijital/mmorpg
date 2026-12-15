@@ -6,6 +6,7 @@ import (
 
 	"mmo/internal/app"
 	"mmo/internal/db"
+	"mmo/internal/gamedata"
 	"mmo/internal/login"
 	"mmo/internal/session"
 	"mmo/internal/store"
@@ -28,6 +29,12 @@ func main() {
 		app.Fatal(log, "redis", err)
 	}
 	defer sessions.Close()
+
+	// Yeni karakterler şehrin dirilme noktasında doğar (genel.yaml → sehir); okunamazsa config'teki start_x/start_z.
+	if x, z, ok := gamedata.CityPos(cfg.Game.DataDir); ok {
+		cfg.Login.StartX, cfg.Login.StartZ = x, z
+	}
+	log.Info("yeni karakterlerin doğduğu yer", "x", cfg.Login.StartX, "z", cfg.Login.StartZ)
 
 	ln, err := net.Listen("tcp", cfg.Login.Listen)
 	if err != nil {

@@ -1,7 +1,8 @@
 // Dünya: gökyüzü, güneş, sis, bölgelerin arazisi (tepeler, dağlar, uçurumlar: Terrain.cs), zemin dokuları,
 // ağaç/bitki/kayaları (Nature.cs, Doga/ klasörü) ve şehrin kalesi (Castle.cs, Kale/ klasörü).
+// Hazır yükseklik haritası olan bir haritanın (Aurelia'nın adası) zemini formülden değil modelden gelir (Island.cs).
 // Gerçek harita (glTF/tscn sahnesi) gelince res://Harita/harita.tscn olarak kaydet; bu sınıf onu yükler.
-// Şehrin haritası (Çayırlar) 0..1024 (X ve Z); doğma noktası yaklaşık (500, 500).
+// Şehrin haritası (Çayırlar) 0..1024 (X ve Z); doğma noktası genel.yaml → sehir (adanın ortasında, dağın eteği).
 // Diğer haritalar (bölgeler) sunucudan GameData ile gelir; dünyada X ekseninde yan yana dizilir
 // ve her biri kendi temasıyla (Nature.Themes: dokular ve bitki çeşitleri) çizilir. Karakterin bulunduğu haritanın
 // sis rengi yavaşça uygulanır.
@@ -115,7 +116,8 @@ public partial class WorldBuilder : Node3D
         var gates = new System.Collections.Generic.List<Vector2>();
         foreach (var g in m.Gates) gates.Add(new Vector2(g.Pos.X, g.Pos.Z));
         Color? rock = string.IsNullOrEmpty(m.RockColor) ? null : GameDB.ParseColor(m.RockColor, new Color(0.5f, 0.5f, 0.52f));
-        var node = BuildZone("Harita" + m.Id, th, area, m.Density, (ulong)(1000 + m.Id), rock, city, m.CityRadius, gates, terrain);
+        float castleHalf = m.Castle != null ? m.Castle.Half : 0f;
+        var node = BuildZone("Harita" + m.Id, th, area, m.Density, (ulong)(1000 + m.Id), rock, city, m.CityRadius, gates, terrain, castleHalf);
         if (m.Castle != null && m.Castle.Half > 0) Castle.Build(node, m.Castle);
         // Sunucunun yaylalarına Meshy platosu (Plateaus.cs).
         Plateaus.Build(node, m.Id, terrain);
@@ -131,13 +133,15 @@ public partial class WorldBuilder : Node3D
     }
 
     Node3D BuildZone(string name, Nature.Theme th, Rect2 area, float density, ulong seed, Color? rock,
-        Vector2? city, float cityRadius, System.Collections.Generic.List<Vector2> gates, TerrainMap terrain)
+        Vector2? city, float cityRadius, System.Collections.Generic.List<Vector2> gates, TerrainMap terrain, float castleHalf)
     {
         var node = new Node3D { Name = name };
         AddChild(node);
         float plazaR = city.HasValue ? Mathf.Max(12f, cityRadius * 0.4f) : 0f;
         var groundMat = Nature.GroundMaterial(th, area, city, plazaR, city.HasValue);
-        if (terrain != null) terrain.BuildMeshes(node, groundMat);
+        // Hazır modelli harita (Meshy adası, Island.cs): zemin modelin kendisi, şehrin içi kendi döşemesiyle.
+        if (terrain != null && terrain.HasHeightmap) Island.Build(node, terrain, groundMat, city, castleHalf);
+        else if (terrain != null) terrain.BuildMeshes(node, groundMat);
         else
             node.AddChild(new MeshInstance3D
             {

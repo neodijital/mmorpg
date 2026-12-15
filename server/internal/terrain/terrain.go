@@ -48,6 +48,7 @@ type Def struct {
 	Flats      []Flat
 	Roads      []Road
 	Blocks     []Box
+	HM         *Heightmap // varsa yükseklik buradan (heightmap.go); Features/Flats/Roads kullanılmaz
 }
 
 func hash(ix, iz int32, seed uint32) float64 {
@@ -123,6 +124,9 @@ func (d *Def) Height(x, z float64) float64 {
 		z = 0
 	} else if z > s {
 		z = s
+	}
+	if d.HM != nil {
+		return d.HM.height(x, z)
 	}
 	h := float64(d.Rough) * fbm(x/150, z/150, d.Seed, 3)
 	if d.Mount > 0 && d.MountWidth > 0 {
@@ -217,6 +221,13 @@ func Build(d *Def) *Grid {
 			c, e := hs[(j+1)*v+i], hs[(j+1)*v+i+1]
 			if math.Abs(a-b) > lim || math.Abs(c-e) > lim || math.Abs(a-c) > lim || math.Abs(b-e) > lim {
 				g.blocked[j*n+i] = true
+			}
+		}
+	}
+	if d.HM != nil && d.HM.N == n {
+		for k, m := range d.HM.Mask {
+			if m != 0 {
+				g.blocked[k] = true
 			}
 		}
 	}

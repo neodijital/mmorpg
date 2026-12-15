@@ -326,6 +326,9 @@ func terrainProto(t *terrain.Def) *pb.TerrainDef {
 		return nil
 	}
 	o := &pb.TerrainDef{Seed: t.Seed, Size: t.Size, Rough: t.Rough, Mount: t.Mount, MountWidth: t.MountWidth, MaxSlope: t.MaxSlope}
+	if t.HM != nil {
+		o.Heightmap, o.HeightmapCrc = t.HM.Name, t.HM.CRC
+	}
 	for _, f := range t.Features {
 		o.Features = append(o.Features, &pb.TerrainFeature{Kind: f.Kind, X: f.X, Z: f.Z, R: f.R, H: f.H})
 	}

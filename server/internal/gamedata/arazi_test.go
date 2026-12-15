@@ -34,7 +34,11 @@ func TestTerrainOfRepoData(t *testing.T) {
 		}
 		share := float64(blocked) / float64(g.N*g.N)
 		t.Logf("%s: %d yer şekli, en yüksek %.0f m, yürünemeyen %%%.1f", h.Kod, len(h.TerrainDef.Features), top, share*100)
-		if top < 20 || share < 0.01 || share > 0.45 {
+		maxShare := 0.45
+		if h.TerrainDef.HM != nil {
+			maxShare = 0.75 // uçan ada: dışındaki boşluk ve dağ da yürünemez
+		}
+		if top < 20 || share < 0.01 || share > maxShare {
 			t.Errorf("%s: arazi beklenmedik (yükseklik %.0f, yürünemeyen %%%.1f)", h.Kod, top, share*100)
 		}
 		for _, a := range d.Areas {

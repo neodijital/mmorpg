@@ -62,6 +62,11 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
 - **Karakter modelleri (0.15.0):** dört sınıfın insan ve elf için animasyonlu 3D modeli (Quaternius RPG Characters, CC0).
   Elfler ince ve uzun, sivri kulaklı, kendi renkleriyle; saldırı, büyü, vurulma ve ölüm animasyonları dövüşe bağlı.
   Ayrıntı: [client-godot/README.md](client-godot/README.md) bölüm 4.
+- **Aurelia'nın adası (0.22.0):** şehrin haritası (Çayırlar) artık Meshy'de yapılmış bir uçan ada: ortasında karlı dağ, göller,
+  şelaleler, kenarları boşluğa açılan uçurumlar, altında bulut denizi. Şehir (560, 640) dağın güney eteğinde, NPC'ler, Agora ve geçitler
+  içinde; canavar bölgeleri adanın çayırlarında (zayıflar şehre yakın, güçlüler dağın kuzeyinde). Arazi formülden değil hazır yükseklik
+  haritasından gelir (`haritalar.yaml → arazi.yukseklik_haritasi`, `server/data/arazi/aurelia.ada`, istemcide aynı dosya). Yeni karakterler
+  genel.yaml'daki şehirde doğar. Hazırlama: [tools/meshy/OKU.md](tools/meshy/OKU.md) → "Ada haritası".
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;
   `server/guncelleme/` klasöründe daha yeni bir APK varsa "Güncelle" der ve tarayıcıyla indirtir. APK depoda tutulmaz
   (GitHub 100 MB sınırı): PR main'e birleşince GitHub Actions APK'yı derleyip GitHub Releases'e ekler, sunucunun otomatik güncelleme betiği oradan kendisi indirir.

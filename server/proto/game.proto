@@ -497,6 +497,10 @@ message TerrainDef {
   repeated TerrainFlat flats = 8;
   repeated TerrainRoad roads = 9;
   repeated TerrainBox blocks = 10;   // yürünemeyen kutular (surlar, kuleler)
+  // Hazır yükseklik haritası (ör. "aurelia.ada"): varsa yükseklik ve ulaşılamaz yerler bu dosyadan gelir,
+  // features/flats/roads boştur. İstemci dosyayı kendi içinde taşır (res://Harita/), heightmap_crc ile denetler.
+  string heightmap = 11;
+  uint32 heightmap_crc = 12;
 }
 
 message TerrainFeature {
