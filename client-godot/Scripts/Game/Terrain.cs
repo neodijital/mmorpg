@@ -235,6 +235,9 @@ public sealed class TerrainMap
 
     public bool Ready => _blocked != null;
 
+    /// Sunucunun gönderdiği tarif (tepe/dağ/yayla listesi dahil).
+    public TerrainDef Def => _d;
+
     /// Haritanın kendi koordinatında yürünebilir mi (Go'daki Walkable ile aynı).
     public bool WalkableLocal(float x, float z)
     {
