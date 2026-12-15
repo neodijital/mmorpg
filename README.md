@@ -77,7 +77,7 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   Şehrin içinde Meshy'de yapılmış 24 ev (beş çeşit: iki katlı ev, Roma evi, dar taş ev, tenteli dükkân, han), meydanda iki mermer
   çeşme, kuzey kapısında iki heykel; sunucu bunların yerini surlar gibi yürünemez yapar (`arazi.go → CityBuildings`, istemcide
   `CityBuildings.cs`, aynı formül).
-- **Özel silahlar (0.26.0):** her sınıfa 4 özel silah: 2'si sadece bosslardan (Yılan Kraliçesi, Kiklop), 2'si sadece Gümüş/Altın
+- **Özel silahlar (0.27.0):** her sınıfa 4 özel silah: 2'si sadece bosslardan (Yılan Kraliçesi, Kiklop), 2'si sadece Gümüş/Altın
   Kutu'dan çıkar; aynı seviyedeki normal silahtan ~%15-18 güçlü. Kırmızı, pembe, mavi, yeşil, bordo tonlarda; elde Meshy'de
   üretilmiş kılıç, hançer, asa, topuz modeli o renkte parlar (`client-godot/Silahlar/`). `esyalar.yaml`'da `kaynak: boss|kutu`
   yazan eşya başka yerden düşürülürse sunucu açılmaz. Karakterin elindeki silah artık kuşanılan silaha göre değişir
