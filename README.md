@@ -42,6 +42,11 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   (`server/internal/terrain`, `client-godot/Scripts/Game/Terrain.cs`); sunucu dik yamaçlara, uçurumlara ve surlara yürümeye
   izin vermez. Ayarlar `haritalar.yaml → arazi`. Şehir 128 m'lik bir kaleyle çevrili (dört kapı, kuleler; `genel.yaml → sehir.sur`),
   modeller Kenney Castle Kit (CC0). Canavarlar geniş bölgelere seyrek dağılır, doğarken birbirine 7 m'den yaklaşmaz.
+- **Ortak banka, dönüş noktası, çanta düzeni (0.11.0):** şehirdeki Bankacı'da hesabın ortak bankası (60 yuva,
+  `genel.yaml → envanter.banka_yuva_sayisi`); hesaptaki üç karakter de aynı eşyaları görür. Bankaya koyma/alma karakterle
+  aynı veritabanı işleminde yazılır (eşya çoğalmaz, kaybolmaz). Ölünce ve "Dönüş" tuşunda oyuncu şehre değil, bulunduğu
+  haritanın girişine gider (şehrin haritasındaysa şehir meydanına). Çantada ve bankada eşyaya basılı tutup sürükleyerek
+  yeri değiştirilir, aynı eşyanın yığınları birleşir; eşya takılı eşya yuvasına sürüklenirse takılır.
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;
   `server/guncelleme/` klasöründe daha yeni bir APK varsa "Güncelle" der ve tarayıcıyla indirtir. Ayrıntı: [server/guncelleme/OKU.md](server/guncelleme/OKU.md).
 - **Oyun verisi `server/data/*.yaml`:** sınıflar, skill'ler, canavarlar, bölgeler, bosslar, eşyalar, XP tablosu ve genel

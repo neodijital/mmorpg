@@ -54,6 +54,9 @@ namespace Mmo.Net
         public event Action<InventoryState> OnInventory;
         public event Action<SkillUsed> OnSkillUsed;
         public event Action<ChestContents> OnChest;
+        /// Hesabın ortak bankası (Bankacı'da açılınca gelir).
+        public BankState Bank { get; private set; }
+        public event Action<BankState> OnBank;
 
         NetConnection _login;
         NetConnection _game;
@@ -137,6 +140,7 @@ namespace Mmo.Net
             World = e.EnterWorldResp;
             Me = null;
             Inventory = null;
+            Bank = null;
             _resumeToken = World.ResumeToken;
             SetState(ClientState.InWorld);
         }
@@ -182,6 +186,18 @@ namespace Mmo.Net
         public void OpenChest(uint id) => SendGame(new Envelope { OpenChestReq = new OpenChestRequest { ChestId = id } });
         public void TakeChest(uint id, int index, bool gold = false) =>
             SendGame(new Envelope { TakeChestReq = new TakeChestRequest { ChestId = id, Index = index, TakeGold = gold } });
+
+        /// Çantada sürükle bırak: from yuvasındaki eşyayı to yuvasına taşır (doluysa yer değiştirir).
+        public void MoveItem(int from, int to) =>
+            SendGame(new Envelope { InvMoveReq = new InventoryMoveRequest { From = from, To = to } });
+        public void BankOpen() => SendGame(new Envelope { BankOpenReq = new BankOpenRequest() });
+        /// Çantadaki yuvayı bankaya koyar. to = -1: ilk uygun yuva. count = 0: hepsi.
+        public void BankDeposit(int slot, int to = -1, int count = 0) =>
+            SendGame(new Envelope { BankDepositReq = new BankDepositRequest { Slot = slot, To = to, Count = count } });
+        public void BankWithdraw(int slot, int to = -1, int count = 0) =>
+            SendGame(new Envelope { BankWithdrawReq = new BankWithdrawRequest { Slot = slot, To = to, Count = count } });
+        public void BankMove(int from, int to) =>
+            SendGame(new Envelope { BankMoveReq = new BankMoveRequest { From = from, To = to } });
 
         async Task<Envelope> GameRequest(Envelope env)
         {
@@ -256,6 +272,10 @@ namespace Mmo.Net
                     break;
                 case Envelope.PayloadOneofCase.SkillUsed: OnSkillUsed?.Invoke(env.SkillUsed); break;
                 case Envelope.PayloadOneofCase.ChestContents: OnChest?.Invoke(env.ChestContents); break;
+                case Envelope.PayloadOneofCase.BankState:
+                    Bank = env.BankState;
+                    OnBank?.Invoke(Bank);
+                    break;
                 case Envelope.PayloadOneofCase.Kick:
                     // Atıldıysak yeniden bağlanmaya çalışma.
                     _resumeToken = null;
