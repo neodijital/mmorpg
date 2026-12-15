@@ -9,8 +9,9 @@
 # giris: bu haritaya bir geçitle gelen oyuncunun çıktığı nokta.
 # gecitler: üstüne yürüyünce oyuncuyu hedef haritanın girişine ışınlayan taşlar.
 #           Taşı girişin üstüne koyma (gelen oyuncu hemen geri gider); en az 10 m uzak olsun.
-# zemin, agac, kaya, sis: geçici görünüm renkleri (gerçek harita modelleri gelene kadar).
-#           agac boş ise haritada ağaç olmaz, sadece kaya olur.
+# sis: bölgenin sis rengi. kaya: bölgedeki kayaların rengi.
+# zemin, agac: istemci 0.8.0'dan beri her bölgeyi kendi dokuları ve ağaç çeşitleriyle çizer (client-godot/Scripts/Game/Nature.cs,
+#           id 1-4). Yeni bir haritada istemci, zemin rengi en yakın olan bölgenin görünümünü kullanır.
 # sik: ağaç ve kaya sıklığı (1 = normal, 2 = iki kat).
 
 boyut: 1024

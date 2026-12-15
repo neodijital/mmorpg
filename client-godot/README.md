@@ -172,8 +172,16 @@ Bazı Mixamo karakterleri 4K dokularla gelir (dosya 100 MB'ı geçer: GitHub alm
 
 Lisans kontrolü: CC0 = istediğin gibi kullan. CC-BY = oyunun "Emeği geçenler" kısmına yazarın adını yaz.
 
+**Zemin ve ağaçlar:** Her bölgenin kendi zemin dokuları (ana doku + lekeler + yol; şehirde taş meydan, bataklıkta su
+birikintileri) ve kendi ağaç/bitki/kaya çeşitleri var: Çayırlar'da yapraklı ağaç, huş, çalı, çiçek; Fısıldayan Orman'da çam
+ağırlıklı sık korular, yosunlu kaya ve kütükler; Sisli Bataklık'ta söğüt, kuru ağaç, saz ve nilüfer; Kızıl Kanyon'da kaya
+kütleleri, kaktüs ve kuru ağaç. Dosyalar `Doga/` klasöründe (hepsi CC0; kaynak ve yazarlar `Doga/KAYNAKLAR.md`).
+Hangi bölgenin hangi dokuyu ve bitkileri kullandığı, sıklıkları ve renkleri `Scripts/Game/Nature.cs` başındaki `Themes`
+listesinde; zemin gölgelendiricisi `Doga/zemin.gdshader`. Harita id'si 1-4 dışında yeni bir bölge eklenirse zemin rengi
+(haritalar.yaml → `zemin`) en yakın olan tema kullanılır.
+
 **Harita:** Hazır bir harita sahnesi (`.tscn` veya `.glb`'den yapılmış sahne) `Harita/harita.tscn` adıyla kaydedilirse,
-şu anki damalı zemin ve yer tutucu ağaçların yerine o yüklenir.
+şehrin haritası yerine o yüklenir.
 
 **Canavarlar:** `Canavarlar/<kod>.glb` (kod `server/data/canavarlar.yaml`'daki ad, ör. `yaban_domuzu.glb`, `tepegoz.glb`)
 konursa o model kullanılır; yoksa basit kutulardan yapılmış geçici bir görünüm çıkar. Sunucu haritası 0–1024 m (X ve Z), doğma noktası yaklaşık (500, 500).

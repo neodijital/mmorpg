@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://bu04unmrlqcx3"
+path="res://.godot/imported/Plant_5.obj-de8491d5f5c265ea9163f9a23dc87cb2.mesh"
+
+[deps]
+
+files=["res://.godot/imported/Plant_5.obj-de8491d5f5c265ea9163f9a23dc87cb2.mesh"]
+
+source_file="res://Doga/Bitki/Plant_5.obj"
+dest_files=["res://.godot/imported/Plant_5.obj-de8491d5f5c265ea9163f9a23dc87cb2.mesh", "res://.godot/imported/Plant_5.obj-de8491d5f5c265ea9163f9a23dc87cb2.mesh"]
+
+[params]
+
+generate_tangents=false
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

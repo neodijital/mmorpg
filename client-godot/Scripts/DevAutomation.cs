@@ -2,6 +2,7 @@
 // Kullanım (sunucular açıkken):
 //   godot --path client-godot -- --oto-test --cikti=/tmp/ekranlar [--sunucu=127.0.0.1] [--sinif=1..4]
 //   --gecit: yalnızca geçit testi (geçitten geç, öbür haritada yürü, Şehre Dön tuşu)
+//   --manzara: her bölgenin zemin ve ağaçlarının ekran görüntüsü (şehir + her geçitten bir bölge)
 // Akış: giriş → kayıt → karakter oluştur → karakter seç → oyuna gir → sohbet → joystick ile yürü → kamera döndür.
 
 using System;
@@ -82,6 +83,7 @@ public partial class DevAutomation : Node
         await Shot("oyun");
         foreach (var a in OS.GetCmdlineUserArgs())
             if (a == "--gecit") { await Gate(ui, client); return; }
+            else if (a.StartsWith("--manzara")) { await Scenery(ui, client); return; }
 
         client.SendChat(ChatChannel.ChatLocal, "Merhaba, burası yakın sohbet!");
         await Wait(1.2); // sunucudaki sohbet bekleme süresi (chat_cooldown) 700 ms
@@ -294,6 +296,67 @@ public partial class DevAutomation : Node
         for (int i = 0; i < 120 && mark.GlobalPosition.DistanceTo(LocalPlayer.Instance.GlobalPosition) > stop + 2; i++) await Wait(0.1);
         LocalPlayer.Instance.AutoTarget = null;
         mark.QueueFree();
+    }
+
+    /// Manzara turu: şehirde ve her geçidin götürdüğü bölgede, arayüz gizli ve açık birer görüntü.
+    async Task Scenery(GameUI ui, GameClient client)
+    {
+        var cam = CameraRig.Instance;
+        async Task Views(string tag)
+        {
+            float d0 = cam.Distance, p0 = cam.Pitch, y0 = cam.Yaw;
+            await Shot(tag);
+            ui.Hud.Visible = false;
+            cam.Distance = 26f; cam.Pitch = 28f;
+            await Wait(1.2);
+            await Shot(tag + "_genis");
+            cam.Yaw = y0 + 150f;
+            await Wait(1.2);
+            await Shot(tag + "_genis2");
+            cam.Distance = d0; cam.Pitch = p0; cam.Yaw = y0;
+            ui.Hud.Visible = true;
+            await Wait(0.8);
+        }
+        await Views("sehir");
+        var pc = PlayerCombat.Instance;
+        var gates = new System.Collections.Generic.List<RemoteEntity>();
+        foreach (var e in WorldView.Instance.Entities)
+            if (IsInstanceValid(e) && e.Kind == EntityKind.Npc && e.TypeId == GateView.TypeId) gates.Add(e);
+        gates.Sort((a, b) => a.GlobalPosition.X.CompareTo(b.GlobalPosition.X));
+        var names = new[] { "orman", "bataklik", "kanyon" };
+        string only = null;
+        foreach (var a in OS.GetCmdlineUserArgs()) if (a.StartsWith("--manzara=")) only = a.Substring(10);
+        for (int k = 0; k < gates.Count && k < names.Length; k++)
+        {
+            if (only != null && names[k] != only) continue;
+            float x0 = LocalPlayer.Instance.Position.X;
+            var g = gates[k];
+            pc.Select(g);
+            for (int i = 0; i < 200 && Mathf.Abs(LocalPlayer.Instance.Position.X - x0) < 200; i++) await Wait(0.1);
+            if (Mathf.Abs(LocalPlayer.Instance.Position.X - x0) < 200) throw new Exception("geçitten geçilemedi: " + names[k]);
+            await Wait(2.5);
+            // Biraz içeri yürü (giriş yolu ağaçsız).
+            var win = (Vector2)DisplayServer.WindowGetSize();
+            var start = new Vector2(win.X * 0.15f, win.Y * 0.78f);
+            Touch(0, start, true);
+            Drag(0, start + new Vector2(win.X * 0.05f, -win.Y * 0.12f), new Vector2(win.X * 0.05f, -win.Y * 0.12f));
+            await Wait(4.0);
+            Touch(0, start, false);
+            await Wait(1.5);
+            await Views(names[k]);
+            ui.Hud.PressReturnToCity();
+            for (int i = 0; i < 40 && LocalPlayer.Instance.Position.X > 1100; i++) await Wait(0.1);
+            for (int i = 0; i < 50; i++)
+            {
+                await Wait(0.2);
+                gates.Clear();
+                foreach (var e in WorldView.Instance.Entities)
+                    if (IsInstanceValid(e) && e.Kind == EntityKind.Npc && e.TypeId == GateView.TypeId) gates.Add(e);
+                if (gates.Count >= names.Length) break;
+            }
+            GD.Print($"[OTO-TEST] şehirde görünen geçit: {gates.Count}");
+            gates.Sort((a, b) => a.GlobalPosition.X.CompareTo(b.GlobalPosition.X));
+        }
     }
 
     RemoteEntity Nearest(EntityKind kind, Func<RemoteEntity, bool> filter)

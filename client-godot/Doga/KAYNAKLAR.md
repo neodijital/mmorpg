@@ -1,0 +1,44 @@
+# Doğa varlıkları: kaynaklar ve lisanslar
+
+Bu klasördeki her dosya **CC0 1.0 (kamu malı)** lisanslıdır: ücretli oyunda da serbestçe kullanılır, değiştirilir,
+isim vermek zorunlu değildir. Yine de yazarları aşağıda kayıtlı (oyunun "Emeği geçenler" kısmına eklemek istersek hazır).
+
+Dosyalar GitHub'daki [zuujis-cc0](https://github.com/zuujis-cc0) arşivinden alındı. Bu arşiv, aşağıdaki asıl
+kaynakların dosyalarını değiştirmeden ve her dosyanın SHA-256'sı ile (`MANIFEST.tsv`) saklıyor.
+Asıl sayfalar ve lisans metinleri "Kaynak" sütunundadır.
+
+## Zemin dokuları (`Zemin/`)
+
+Hepsi 1024×1024, yalnızca renk (albedo) haritası; JPG kalite 85 ile yeniden kaydedildi. Godot telefonda ETC2/ASTC olarak sıkıştırır.
+
+| Dosya | Nerede | Asıl ad | Yazar | Kaynak | Lisans |
+|---|---|---|---|---|---|
+| `grass004.jpg` | Çayırlar ana zemin | Grass004 | ambientCG | https://ambientcg.com/view?id=Grass004 | [CC0](https://docs.ambientcg.com/license/) |
+| `forrest_ground_01.jpg` | Çayırlar toprak lekeleri | Forrest Ground 01 | Rob Tuytel | https://polyhaven.com/a/forrest_ground_01 | [CC0](https://polyhaven.com/license) |
+| `pavingstones009.jpg` | Şehir meydanı | PavingStones009 | ambientCG | https://ambientcg.com/view?id=PavingStones009 | [CC0](https://docs.ambientcg.com/license/) |
+| `rocky_trail.jpg` | Çayırlar ve Kanyon yolları | Rocky Trail | Amal Kumar | https://polyhaven.com/a/rocky_trail | [CC0](https://polyhaven.com/license) |
+| `grass001.jpg` | Fısıldayan Orman ana zemin | Grass001 | ambientCG | https://ambientcg.com/view?id=Grass001 | [CC0](https://docs.ambientcg.com/license/) |
+| `brown_mud_leaves_01.jpg` | Orman yaprak/çamur lekeleri | Brown Mud Leaves 01 | Rob Tuytel | https://polyhaven.com/a/brown_mud_leaves_01 | [CC0](https://polyhaven.com/license) |
+| `forest_ground_04.jpg` | Orman ve Bataklık yolları | Forest Ground 04 | Rico Cilliers, Rob Tuytel | https://polyhaven.com/a/forest_ground_04 | [CC0](https://polyhaven.com/license) |
+| `brown_mud_02.jpg` | Sisli Bataklık ana zemin | Brown Mud 02 | Rob Tuytel | https://polyhaven.com/a/brown_mud_02 | [CC0](https://polyhaven.com/license) |
+| `mud_forest.jpg` | Bataklık koyu çamur lekeleri | Mud Forest | eye-candy.xyz | https://polyhaven.com/a/mud_forest | [CC0](https://polyhaven.com/license) |
+| `red_sand.jpg` | Kızıl Kanyon ana zemin | Red Sand | Rohit Seervi | https://polyhaven.com/a/red_sand | [CC0](https://polyhaven.com/license) |
+| `cracked_red_ground.jpg` | Kanyon çatlak toprak lekeleri | Cracked Red Ground | Amal Kumar | https://polyhaven.com/a/cracked_red_ground | [CC0](https://polyhaven.com/license) |
+
+Alındığı arşiv: Poly Haven dokuları `zuujis-cc0/polyhaven-textures-ground-and-terrain` (-2, -3, -4, -5),
+ambientCG dokuları `zuujis-cc0/ambientcg-materials-grass` ve `zuujis-cc0/ambientcg-materials-paving-stones`.
+
+## Ağaç, bitki ve kaya modelleri (`Bitki/`)
+
+**Ultimate Nature Pack (Haziran 2019), yazar: Quaternius** — https://quaternius.com ,
+lisans [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (paketin kendi `License.txt` dosyası).
+Alındığı arşiv: `zuujis-cc0/opengameart-quaternius-3d-art` → `low-poly-nature-pack-1` (OpenGameArt kopyası).
+Dosyalar paketteki OBJ + MTL dosyalarıdır, değiştirilmedi. Renkler oyunda kodla (Scripts/Game/Nature.cs, tema paletleri) ayarlanır.
+
+Kullanılan modeller (61 adet): BirchTree_1 BirchTree_2 BirchTree_3 BirchTree_Dead_1 BirchTree_Dead_2 BushBerries_1 BushBerries_2 Bush_1 Bush_2 CactusFlowers_2 CactusFlowers_3 Cactus_1 Cactus_2 Cactus_3 Cactus_4 Cactus_5 CommonTree_1 CommonTree_2 CommonTree_3 CommonTree_4 CommonTree_5 CommonTree_Autumn_1 CommonTree_Autumn_2 CommonTree_Dead_1 CommonTree_Dead_2 CommonTree_Dead_3 Flowers Grass Grass_2 Grass_Short Lilypad PineTree_1 PineTree_2 PineTree_3 PineTree_4 PineTree_5 Plant_1 Plant_2 Plant_3 Plant_4 Plant_5 Rock_1 Rock_2 Rock_3 Rock_4 Rock_5 Rock_6 Rock_7 Rock_Moss_1 Rock_Moss_2 Rock_Moss_3 Rock_Moss_4 TreeStump TreeStump_Moss Willow_1 Willow_2 Willow_3 Willow_Dead_1 Willow_Dead_2 WoodLog WoodLog_Moss 
+
+## Yeni varlık eklerken
+
+1. Yalnızca CC0 (tercih) veya CC-BY olanları al; CC-BY ise yazarı bu dosyaya ve oyunun emeği geçenler kısmına yaz.
+2. Bu dosyaya satır ekle: dosya, asıl ad, yazar, kaynak bağlantısı, lisans.
+3. Doku 1024 px'i geçmesin; model birkaç bin üçgeni geçmesin (telefon).
