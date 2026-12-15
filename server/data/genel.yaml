@@ -70,6 +70,8 @@ sehir:
   tuccar: { ad: "Tüccar", x: 508, z: 500 }
   # Eşya yükseltme (kurgu belgesi 10.4)
   demirci: { ad: "Demirci", x: 492, z: 500 }
+  # Giriş ödülü ve günlük görevler (gorevler.yaml)
+  kahya: { ad: "Kâhya", x: 500, z: 508 }
   # NPC'ye en fazla bu kadar uzaktan alışveriş yapılır (metre)
   islem_mesafesi: 8
 

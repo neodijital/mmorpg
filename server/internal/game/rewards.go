@@ -1,0 +1,281 @@
+package game
+
+// Kâhya: 7 günlük giriş ödülü, günlük görevler ve ödül kutuları (veri: gorevler.yaml, kutular.yaml).
+// Gün değişimi İstanbul saatiyle gorevler.yaml'daki sifirlama_saati'nde olur.
+
+import (
+	"encoding/json"
+	"fmt"
+	"time"
+
+	"mmo/internal/gamedata"
+	"mmo/internal/pb"
+)
+
+// Progress, karakterin veritabanında JSON olarak saklanan ödül/görev durumu.
+type Progress struct {
+	LoginDay  int             `json:"giris_gun"`   // en son alınan giriş ödülünün günü (1..7)
+	LoginDate string          `json:"giris_tarih"` // o ödülün alındığı oyun günü
+	QuestDate string          `json:"gorev_tarih"` // görevlerin verildiği oyun günü
+	Quests    []QuestProgress `json:"gorevler"`
+}
+
+type QuestProgress struct {
+	ID      string `json:"kod"`
+	Have    int32  `json:"sayi"`
+	Claimed bool   `json:"teslim"`
+}
+
+func loadProgress(b []byte) *Progress {
+	pr := &Progress{}
+	if len(b) > 0 {
+		_ = json.Unmarshal(b, pr)
+	}
+	return pr
+}
+
+func (pr *Progress) marshal() []byte {
+	b, _ := json.Marshal(pr)
+	return b
+}
+
+// gameDay, verilen anın oyun günü ("2006-01-02"); gün sifirlama_saati'nde değişir.
+func (w *World) gameDay(t time.Time) string {
+	return t.In(istanbul).Add(-time.Duration(w.data.ResetHour) * time.Hour).Format("2006-01-02")
+}
+
+func dayBefore(day string) string {
+	t, err := time.Parse("2006-01-02", day)
+	if err != nil {
+		return ""
+	}
+	return t.AddDate(0, 0, -1).Format("2006-01-02")
+}
+
+// nextReset, bir sonraki gün değişiminin anı.
+func (w *World) nextReset(now time.Time) time.Time {
+	l := now.In(istanbul)
+	r := time.Date(l.Year(), l.Month(), l.Day(), w.data.ResetHour, 0, 0, 0, istanbul)
+	if !r.After(l) {
+		r = r.AddDate(0, 0, 1)
+	}
+	return r
+}
+
+// loginStatus: bugün hangi günün ödülü (1..N) ve alınmış mı.
+func (w *World) loginStatus(p *Player, now time.Time) (day int, claimed bool) {
+	n := len(w.data.LoginDays)
+	if n == 0 {
+		return 0, true
+	}
+	pr, today := p.progress, w.gameDay(now)
+	switch {
+	case pr.LoginDate == today:
+		return min(max(pr.LoginDay, 1), n), true
+	case pr.LoginDate == dayBefore(today) && pr.LoginDay >= 1 && pr.LoginDay < n:
+		return pr.LoginDay + 1, false
+	default:
+		return 1, false // ilk kez, bir gün kaçırıldı ya da 7 gün tamamlandı
+	}
+}
+
+// refreshQuests, gün değiştiyse oyuncuya yeni günlük görevler verir.
+func (w *World) refreshQuests(p *Player, now time.Time) {
+	today := w.gameDay(now)
+	if p.progress.QuestDate == today {
+		return
+	}
+	var pool []*gamedata.Quest
+	for _, q := range w.data.QuestOrder {
+		if p.Level >= q.Seviye.Min && p.Level <= q.Seviye.Max {
+			pool = append(pool, q)
+		}
+	}
+	w.rng.Shuffle(len(pool), func(i, j int) { pool[i], pool[j] = pool[j], pool[i] })
+	p.progress.Quests = p.progress.Quests[:0]
+	for i := 0; i < len(pool) && i < w.data.DailyQuests; i++ {
+		p.progress.Quests = append(p.progress.Quests, QuestProgress{ID: pool[i].Kod})
+	}
+	p.progress.QuestDate = today
+	p.rewardsDirty = true
+}
+
+func itemStacks(items []gamedata.ItemCount) []*pb.ItemStack {
+	out := make([]*pb.ItemStack, 0, len(items))
+	for i, ic := range items {
+		out = append(out, &pb.ItemStack{Slot: int32(i), ItemId: ic.Item, Count: int32(ic.Count)})
+	}
+	return out
+}
+
+func (w *World) rewardStateMsg(p *Player, now time.Time) *pb.Envelope {
+	st := &pb.RewardState{NextResetMs: w.nextReset(now).UnixMilli()}
+	for _, d := range w.data.LoginDays {
+		st.LoginDays = append(st.LoginDays, &pb.LoginRewardDay{Day: int32(d.Gun), Gold: d.Gold, Items: itemStacks(d.Items)})
+	}
+	day, claimed := w.loginStatus(p, now)
+	st.LoginDay, st.LoginClaimed = int32(day), claimed
+	for _, qp := range p.progress.Quests {
+		q := w.data.Quests[qp.ID]
+		if q == nil {
+			continue
+		}
+		st.Quests = append(st.Quests, &pb.QuestInfo{
+			Id: q.Kod, Name: q.Ad, MonsterId: q.Canavar, Need: q.Adet, Have: min(qp.Have, q.Adet), Claimed: qp.Claimed,
+			RewardGold: q.Odul.Gold, RewardXp: q.Odul.XP, RewardItems: itemStacks(q.Odul.Items),
+		})
+	}
+	return &pb.Envelope{Payload: &pb.Envelope_RewardState{RewardState: st}}
+}
+
+// questKill, ödülü alan oyuncunun görev sayacını ilerletir.
+func (w *World) questKill(p *Player, monster string) {
+	for i := range p.progress.Quests {
+		qp := &p.progress.Quests[i]
+		q := w.data.Quests[qp.ID]
+		if q == nil || q.Canavar != monster || qp.Claimed || qp.Have >= q.Adet {
+			continue
+		}
+		qp.Have++
+		p.rewardsDirty = true
+		if qp.Have == q.Adet {
+			w.sendSystem(p, fmt.Sprintf("Görev tamamlandı: %s. Ödülünü %s'den al.", q.Ad, w.data.Genel.Sehir.Kahya.Ad))
+		}
+	}
+}
+
+// give, Gold ve eşyaları verir; çantada yer yoksa hiçbir şey vermez ve false döner.
+func (w *World) give(p *Player, gold int64, items []gamedata.ItemCount) bool {
+	if !p.inv.Space(w.data, items) {
+		w.sendError(p, pb.ResultCode_ERR_INVENTORY_FULL, "çantanda yer yok")
+		return false
+	}
+	for _, ic := range items {
+		p.inv.Add(w.data, ic.Item, ic.Count)
+	}
+	if len(items) > 0 {
+		p.invDirty = true
+	}
+	p.gold += gold
+	p.stateDirty = true
+	return true
+}
+
+func describeReward(d *gamedata.Data, gold int64, items []gamedata.ItemCount) string {
+	s := ""
+	if gold > 0 {
+		s = fmt.Sprintf("+%d Gold", gold)
+	}
+	for _, ic := range items {
+		if s != "" {
+			s += ", "
+		}
+		s += d.Items[ic.Item].Ad
+		if ic.Count > 1 {
+			s += fmt.Sprintf(" x%d", ic.Count)
+		}
+	}
+	return s
+}
+
+func (w *World) handleClaimLogin(p *Player) {
+	now := time.Now()
+	if !w.nearNPC(p, w.data.Genel.Sehir.Kahya) {
+		w.sendError(p, pb.ResultCode_ERR_OUT_OF_RANGE, w.data.Genel.Sehir.Kahya.Ad+"'e yaklaş")
+		return
+	}
+	day, claimed := w.loginStatus(p, now)
+	if claimed || day == 0 {
+		w.sendError(p, pb.ResultCode_ERR_LIMIT_REACHED, "bugünün ödülünü zaten aldın")
+		return
+	}
+	r := w.data.LoginDays[day-1]
+	if !w.give(p, r.Gold, r.Items) {
+		return
+	}
+	p.progress.LoginDay, p.progress.LoginDate = day, w.gameDay(now)
+	p.rewardsDirty = true
+	w.sendSystem(p, fmt.Sprintf("%d. gün giriş ödülü: %s", day, describeReward(w.data, r.Gold, r.Items)))
+}
+
+func (w *World) handleClaimQuest(p *Player, req *pb.ClaimQuestRequest) {
+	if !w.nearNPC(p, w.data.Genel.Sehir.Kahya) {
+		w.sendError(p, pb.ResultCode_ERR_OUT_OF_RANGE, w.data.Genel.Sehir.Kahya.Ad+"'e yaklaş")
+		return
+	}
+	for i := range p.progress.Quests {
+		qp := &p.progress.Quests[i]
+		q := w.data.Quests[qp.ID]
+		if qp.ID != req.QuestId || q == nil {
+			continue
+		}
+		if qp.Claimed || qp.Have < q.Adet {
+			w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "görev henüz bitmedi")
+			return
+		}
+		if !w.give(p, q.Odul.Gold, q.Odul.Items) {
+			return
+		}
+		qp.Claimed = true
+		p.rewardsDirty = true
+		w.sendSystem(p, fmt.Sprintf("%s teslim edildi: %s", q.Ad, describeReward(w.data, q.Odul.Gold, q.Odul.Items)))
+		if q.Odul.XP > 0 {
+			w.sendSystem(p, fmt.Sprintf("+%d XP", q.Odul.XP))
+			w.addXP(p, q.Odul.XP)
+		}
+		return
+	}
+	w.sendError(p, pb.ResultCode_ERR_NOT_FOUND, "böyle bir görevin yok")
+}
+
+// openBox, çantadaki bir kutuyu açar. Çantada yer yoksa açılmaz.
+func (w *World) openBox(p *Player, slot int, it *gamedata.Item) {
+	box := w.data.Boxes[it.Kod]
+	if box == nil {
+		return
+	}
+	gold := box.Gold[0]
+	if box.Gold[1] > box.Gold[0] {
+		gold += w.rng.Int64N(box.Gold[1] - box.Gold[0] + 1)
+	}
+	var got []gamedata.ItemCount
+	for _, r := range box.Icerik {
+		if w.rng.Float64()*100 < r.Sans {
+			got = append(got, r.Item)
+		}
+	}
+	// Kutunun kendisi çıkınca yer açılır: yer kontrolünü ondan sonraki duruma göre yap.
+	p.inv.Take(slot, 1)
+	if !p.inv.Space(w.data, got) {
+		p.inv.Add(w.data, it.Kod, 1)
+		w.sendError(p, pb.ResultCode_ERR_INVENTORY_FULL, "kutuyu açmak için çantanda yer aç")
+		return
+	}
+	w.give(p, gold, got)
+	p.invDirty = true
+	msg := &pb.BoxOpened{BoxId: it.Kod, Gold: gold}
+	for i, ic := range got {
+		msg.Items = append(msg.Items, &pb.ItemStack{Slot: int32(i), ItemId: ic.Item, Count: int32(ic.Count)})
+		if x := w.data.Items[ic.Item]; x.Nadir || x.Unique {
+			w.announce(fmt.Sprintf("%s, %s'dan değerli eşya çıkardı: %s!", p.Name, it.Ad, x.Ad))
+			w.log.Info("kutudan nadir eşya", "oyuncu", p.Name, "kutu", it.Kod, "esya", x.Kod)
+		}
+	}
+	if p.conn != nil {
+		p.conn.Send(&pb.Envelope{Payload: &pb.Envelope_BoxOpened{BoxOpened: msg}})
+	}
+	w.sendSystem(p, it.Ad+" açıldı: "+describeReward(w.data, gold, got))
+}
+
+// updateDay, gün değişince çevrimiçi herkese yeni görevleri ve giriş ödülünü bildirir (dakikada bir çağrılır).
+func (w *World) updateDay(now time.Time) {
+	day := w.gameDay(now)
+	if day == w.lastDay {
+		return
+	}
+	w.lastDay = day
+	for _, p := range w.players {
+		w.refreshQuests(p, now)
+		p.rewardsDirty = true
+	}
+}

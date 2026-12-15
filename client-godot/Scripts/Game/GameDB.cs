@@ -160,6 +160,7 @@ public static class GameDB
             case "kemer": return "Kemer";
             case "kolye": return "Kolye";
             case "parsomen": return "Parşömen";
+            case "kutu": return "Kutu";
             default: return "Eşya";
         }
     }
@@ -181,36 +182,140 @@ public static class GameDB
         }
     }
 
-    /// Eşyanın özelliklerini birkaç satırda anlatır (detay penceresi için).
+    const string Dim = "#a0a4ad";
+    const string Good = "#7ee07e";
+    const string Bad = "#ff6b6b";
+
+    static NetworkClientView Me => new NetworkClientView();
+
+    /// Takılı eşyanın yükseltme artısıyla saldırısı ve defansı.
+    public static (int atk, int def) Power(ItemDef it, int plus)
+    {
+        if (it == null) return (0, 0);
+        bool weapon = it.Type == "silah";
+        return (weapon ? WithPlus(it.Attack, plus) : it.Attack, weapon ? it.Armor : WithPlus(it.Armor, plus));
+    }
+
+    /// Eşyanın bilgi kartı (BBCode): tür, nadirlik, gereken seviye/sınıf (karşılanmıyorsa kırmızı), saldırı, defans,
+    /// ek özellikler, iksirin doldurduğu, açıklama. Dükkânda, çantada ve pazarda aynı kart görünür.
     public static string Describe(ItemDef it, int plus = 0)
     {
         if (it == null) return "";
         var sb = new System.Text.StringBuilder();
-        sb.Append(TypeName(it.Type));
-        if (it.Unique) sb.Append($" · [color=#{UniqueColor.ToHtml(false)}]Unique[/color]");
-        else if (it.Rare) sb.Append($" · [color=#{RareColor.ToHtml(false)}]Nadir[/color]");
-        sb.Append($" · Seviye {it.Level}");
+        sb.Append($"[color={Dim}]{TypeName(it.Type)}");
+        if (it.Unique) sb.Append($"[/color] · [color=#{UniqueColor.ToHtml(false)}]Unique[/color][color={Dim}]");
+        else if (it.Rare) sb.Append($"[/color] · [color=#{RareColor.ToHtml(false)}]Nadir[/color][color={Dim}]");
         var tier = TierOf(it);
         if (tier != null) sb.Append($" · {tier.Name} kademe");
-        sb.Append("\n");
+        sb.Append("[/color]\n");
+
+        var me = Me;
+        // Gerekenler
+        if (it.Level > 1 || it.EquipSlot != EquipSlot.EquipNone)
+        {
+            bool ok = me.Level <= 0 || me.Level >= it.Level;
+            sb.Append($"[color={(ok ? Dim : Bad)}]Gereken seviye: {it.Level}" + (ok ? "" : $" (sen {me.Level})") + "[/color]\n");
+        }
         if (it.Classes.Count > 0)
         {
             var names = new List<string>();
             foreach (var c in it.Classes) names.Add(GameTexts.ClassName(c));
-            sb.Append("Sınıf: " + string.Join(", ", names) + "\n");
+            bool ok = me.Class == CharacterClass.ClassNone || it.Classes.Contains(me.Class);
+            sb.Append($"[color={(ok ? Dim : Bad)}]Sınıf: {string.Join(", ", names)}" + (ok ? "" : " (senin sınıfın değil)") + "[/color]\n");
         }
-        if (it.HealHp > 0) sb.Append($"+{it.HealHp} HP doldurur\n");
-        if (it.HealMp > 0) sb.Append($"+{it.HealMp} MP doldurur\n");
+
+        // Özellikler
+        var stats = new List<string>();
+        if (it.HealHp > 0) stats.Add($"Can (HP) +{it.HealHp} doldurur");
+        if (it.HealMp > 0) stats.Add($"Mana (MP) +{it.HealMp} doldurur");
+        var (atk, def) = Power(it, plus);
         bool weapon = it.Type == "silah";
-        int atk = weapon ? WithPlus(it.Attack, plus) : it.Attack;
-        int arm = weapon ? it.Armor : WithPlus(it.Armor, plus);
-        if (atk > 0) sb.Append($"Saldırı +{atk}" + (weapon && plus > 0 ? $" [color=#a0a4ad](taban {it.Attack}, +%{PlusBonus(plus)})[/color]" : "") + "\n");
-        if (arm > 0) sb.Append($"Zırh +{arm}" + (!weapon && plus > 0 ? $" [color=#a0a4ad](taban {it.Armor}, +%{PlusBonus(plus)})[/color]" : "") + "\n");
-        if (it.Str > 0) sb.Append($"Güç +{it.Str}  ");
-        if (it.Dex > 0) sb.Append($"Çeviklik +{it.Dex}  ");
-        if (it.Int > 0) sb.Append($"Zekâ +{it.Int}  ");
-        if (it.Vit > 0) sb.Append($"Dayanıklılık +{it.Vit}");
-        if (!string.IsNullOrEmpty(it.Description)) sb.Append("\n[color=#a0a4ad]" + it.Description + "[/color]");
+        if (atk > 0) stats.Add($"Saldırı +{atk}" + (weapon && plus > 0 ? $" [color={Dim}](taban {it.Attack}, +%{PlusBonus(plus)})[/color]" : ""));
+        if (def > 0) stats.Add($"Defans +{def}" + (!weapon && plus > 0 ? $" [color={Dim}](taban {it.Armor}, +%{PlusBonus(plus)})[/color]" : ""));
+        if (it.Str > 0) stats.Add($"Güç +{it.Str}");
+        if (it.Dex > 0) stats.Add($"Çeviklik +{it.Dex}");
+        if (it.Int > 0) stats.Add($"Zekâ +{it.Int}");
+        if (it.Vit > 0) stats.Add($"Dayanıklılık +{it.Vit}");
+        foreach (var st in stats) sb.Append($"[color={Good}]• {st}[/color]\n");
+        if (stats.Count == 0 && it.Type == "parsomen") sb.Append($"[color={Good}]• Demirci'de eşya yükseltmekte kullanılır[/color]\n");
+        if (!string.IsNullOrEmpty(it.Description)) sb.Append($"[i][color={Dim}]{it.Description}[/color][/i]\n");
         return sb.ToString().TrimEnd();
     }
+
+    /// Giyilebilir eşyayı, aynı yuvada şu an takılı olanla karşılaştırır ("Takılı: Deri Zırh  Defans +4 ▲").
+    /// Giyilemeyen eşyada boş döner.
+    public static string CompareEquipped(ItemDef it, int plus = 0)
+    {
+        if (it == null || it.EquipSlot == EquipSlot.EquipNone) return "";
+        var inv = NetworkManager.Instance?.Client?.Inventory;
+        if (inv == null) return "";
+        // Aynı yuvaya giden takılı eşyalar (yüzük/küpe ikişer): en zayıfıyla karşılaştır.
+        EquippedItem worn = null;
+        int wornScore = int.MaxValue;
+        bool emptySlot = false;
+        var slots = SameSlots(it.EquipSlot);
+        foreach (var s in slots)
+        {
+            EquippedItem e = null;
+            foreach (var x in inv.Equipped) if (x.Slot == s && !string.IsNullOrEmpty(x.ItemId)) e = x;
+            if (e == null) { emptySlot = true; continue; }
+            var (a, d) = Power(Item(e.ItemId), e.Plus);
+            if (a + d < wornScore) { wornScore = a + d; worn = e; }
+        }
+        if (emptySlot || worn == null) return $"[color={Dim}]Bu yuvada takılı eşyan yok.[/color]";
+        var w = Item(worn.ItemId);
+        var (na, nd) = Power(it, plus);
+        var (oa, od) = Power(w, worn.Plus);
+        var parts = new List<string>();
+        void Diff(string name, int n, int o)
+        {
+            int d = n - o;
+            if (d > 0) parts.Add($"[color={Good}]{name} +{d} ▲[/color]");
+            else if (d < 0) parts.Add($"[color={Bad}]{name} {d} ▼[/color]");
+        }
+        Diff("Saldırı", na, oa);
+        Diff("Defans", nd, od);
+        Diff("Güç", it.Str, w?.Str ?? 0);
+        Diff("Çeviklik", it.Dex, w?.Dex ?? 0);
+        Diff("Zekâ", it.Int, w?.Int ?? 0);
+        Diff("Dayanıklılık", it.Vit, w?.Vit ?? 0);
+        string diff = parts.Count == 0 ? $"[color={Dim}]aynı güçte[/color]" : string.Join("  ", parts);
+        return $"[color={Dim}]Takılıya göre ({UiKit.EscapeBb(ItemName(worn.ItemId, worn.Plus))}):[/color] {diff}";
+    }
+
+    static EquipSlot[] SameSlots(EquipSlot s)
+    {
+        switch (s)
+        {
+            case EquipSlot.EquipRing1: case EquipSlot.EquipRing2: return new[] { EquipSlot.EquipRing1, EquipSlot.EquipRing2 };
+            case EquipSlot.EquipEarring1: case EquipSlot.EquipEarring2: return new[] { EquipSlot.EquipEarring1, EquipSlot.EquipEarring2 };
+            default: return new[] { s };
+        }
+    }
+
+    /// Oyuncunun seviyesi ve sınıfı (bilgi kartındaki "gereken" satırları için).
+    struct NetworkClientView
+    {
+        public int Level => NetworkManager.Instance?.Client?.Me?.Level ?? 0;
+        public CharacterClass Class => NetworkManager.Instance?.Client?.World?.Character?.Class ?? CharacterClass.ClassNone;
+    }
+
+    // ---- Tüccarlar (şehirde ve bölge girişlerinde) ----
+
+    /// Konumdaki tüccarın tanımı (sattığı türler). Bulunamazsa null: o zaman dükkândaki her şey gösterilir.
+    public static MapShop ShopAt(float x, float z)
+    {
+        if (Data == null) return null;
+        MapShop best = null;
+        float bd = 4f;
+        foreach (var m in Data.Maps)
+            foreach (var s in m.Shops)
+            {
+                float d = new Vector2(s.Pos.X - x, s.Pos.Z - z).Length();
+                if (d < bd) { bd = d; best = s; }
+            }
+        return best;
+    }
+
+    public static bool ShopSells(MapShop shop, ItemDef it) => it != null && (shop == null || shop.Types_.Count == 0 || shop.Types_.Contains(it.Type));
 }

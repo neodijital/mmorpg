@@ -25,6 +25,7 @@ public partial class HudScreen : UiScreen
     public MarketWindow Market { get; private set; }
     public TreasuryWindow Treasury { get; private set; }
     public SmithWindow Smith { get; private set; }
+    public KahyaWindow Kahya { get; private set; }
 
     HudTouch _touch;
     RichTextLabel _info;
@@ -102,6 +103,7 @@ public partial class HudScreen : UiScreen
         Market = AddWindow(new MarketWindow { Name = "Pazar" });
         Treasury = AddWindow(new TreasuryWindow { Name = "Hazinedar" });
         Smith = AddWindow(new SmithWindow { Name = "Demirci" });
+        Kahya = AddWindow(new KahyaWindow { Name = "Kahya" });
         Chest = new ChestWindow { Name = "Sandik" };
         AddChild(Chest);
         Popup = new ItemPopup { Name = "EsyaDetay" };
@@ -146,7 +148,9 @@ public partial class HudScreen : UiScreen
         Client.OnPlayerState += _ => RefreshPanels();
         Client.OnInventory += _ => RefreshPanels();
         Client.OnChest += c => Chest.Show(c);
-        Client.OnGameData += _ => _lastLevel = -1;
+        Client.OnRewardState += OnRewards;
+        Client.OnBoxOpened += OnBoxOpened;
+        Client.OnGameData += _ => { _lastLevel = -1; _rewardHinted = false; };
     }
 
     T AddWindow<T>(T w) where T : GameWindow
@@ -292,6 +296,41 @@ public partial class HudScreen : UiScreen
         CloseWindows();
         Smith.Select(slot);
         Smith.Open();
+    }
+
+    /// Kâhya: giriş ödülü ve günlük görevler.
+    public void OpenKahya()
+    {
+        CloseWindows();
+        Kahya.Open();
+    }
+
+    bool _rewardHinted;
+
+    void OnRewards(RewardState st)
+    {
+        if (Kahya.Visible) Kahya.Refresh();
+        // Girişte bir kez: alınacak ödül varsa hatırlat.
+        if (_rewardHinted) return;
+        _rewardHinted = true;
+        bool questReady = false;
+        foreach (var q in st.Quests) if (!q.Claimed && q.Have >= q.Need) questReady = true;
+        if (!st.LoginClaimed || questReady)
+            Ui.Toast("Şehirdeki Kâhya'da seni bekleyen ödül var", 5);
+    }
+
+    void OnBoxOpened(BoxOpened b)
+    {
+        var parts = new List<string>();
+        if (b.Gold > 0) parts.Add($"{b.Gold} Gold");
+        bool special = false;
+        foreach (var it in b.Items)
+        {
+            var def = GameDB.Item(it.ItemId);
+            if (def != null && (def.Rare || def.Unique)) special = true;
+            parts.Add(GameDB.ItemName(it.ItemId) + (it.Count > 1 ? $" x{it.Count}" : ""));
+        }
+        Ui.Toast($"{GameDB.ItemName(b.BoxId)}: " + string.Join(", ", parts), special ? 6 : 3.5);
     }
 
     public void OpenMarket()
@@ -507,6 +546,7 @@ public partial class HudScreen : UiScreen
         if (Shop.Visible) Shop.Refresh();
         if (Smith.Visible && !(PlayerCombat.Instance?.NearNpc("demirci") ?? true)) Smith.Close();
         if (Treasury.Visible && !(PlayerCombat.Instance?.NearNpc("hazinedar") ?? true)) Treasury.Close();
+        if (Kahya.Visible && !(PlayerCombat.Instance?.NearNpc("kahya") ?? true)) Kahya.Close();
     }
 
     public override void OnBack()

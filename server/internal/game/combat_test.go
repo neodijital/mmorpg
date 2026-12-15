@@ -241,3 +241,41 @@ func TestBossTimes(t *testing.T) {
 		t.Fatal(d)
 	}
 }
+
+func TestRegionShop(t *testing.T) {
+	w := testWorld()
+	sh := w.data.MapsByKod["orman"].Tuccar
+	if sh == nil {
+		t.Fatal("Fısıldayan Orman'da tüccar olmalı")
+	}
+	p, _ := join(t, w, 1, "Ayse", 500, 500)
+	p.X, p.Z = sh.X, sh.Z+2 // test dünyası sadece ilk haritayı kapsar; tüccar denetimi konuma bakar
+	p.gold = 1000
+	hp0, mp0 := p.inv.Count("kucuk_can_iksiri"), p.inv.Count("kucuk_mana_iksiri")
+	w.handleShopBuy(p, &pb.ShopBuyRequest{ItemId: "kucuk_can_iksiri", Count: 10})
+	w.handleShopBuy(p, &pb.ShopBuyRequest{ItemId: "kucuk_mana_iksiri", Count: 10})
+	if p.inv.Count("kucuk_can_iksiri") != hp0+10 || p.inv.Count("kucuk_mana_iksiri") != mp0+10 || p.gold != 700 {
+		t.Fatalf("bölge tüccarından iksir alınmalı (gold %d)", p.gold)
+	}
+	w.handleShopBuy(p, &pb.ShopBuyRequest{ItemId: "celik_kilic", Count: 1})
+	if p.inv.Count("celik_kilic") != 0 || p.gold != 700 {
+		t.Fatal("bölge tüccarı silah satmamalı")
+	}
+	slot := -1
+	for i, s := range p.inv.Slots {
+		if s.ID == "kucuk_can_iksiri" {
+			slot = i
+		}
+	}
+	w.handleShopSell(p, &pb.ShopSellRequest{Slot: int32(slot), Count: 4})
+	if p.inv.Count("kucuk_can_iksiri") != hp0+6 || p.gold <= 700 {
+		t.Fatal("bölge tüccarına eşya satılabilmeli")
+	}
+	// Tüccardan uzakta alışveriş olmaz.
+	p.X, p.Z = sh.X+40, sh.Z+40
+	g := p.gold
+	w.handleShopBuy(p, &pb.ShopBuyRequest{ItemId: "kucuk_can_iksiri", Count: 1})
+	if p.gold != g {
+		t.Fatal("uzaktan alışveriş olmamalı")
+	}
+}

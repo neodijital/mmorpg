@@ -54,6 +54,10 @@ namespace Mmo.Net
         public event Action<InventoryState> OnInventory;
         public event Action<SkillUsed> OnSkillUsed;
         public event Action<ChestContents> OnChest;
+        /// Kâhya: giriş ödülü serisi ve günlük görevler (sunucu değiştikçe gönderir).
+        public RewardState Rewards { get; private set; }
+        public event Action<RewardState> OnRewardState;
+        public event Action<BoxOpened> OnBoxOpened;
 
         NetConnection _login;
         NetConnection _game;
@@ -137,6 +141,7 @@ namespace Mmo.Net
             World = e.EnterWorldResp;
             Me = null;
             Inventory = null;
+            Rewards = null;
             _resumeToken = World.ResumeToken;
             SetState(ClientState.InWorld);
         }
@@ -182,6 +187,10 @@ namespace Mmo.Net
         public void OpenChest(uint id) => SendGame(new Envelope { OpenChestReq = new OpenChestRequest { ChestId = id } });
         public void TakeChest(uint id, int index, bool gold = false) =>
             SendGame(new Envelope { TakeChestReq = new TakeChestRequest { ChestId = id, Index = index, TakeGold = gold } });
+
+        public void ClaimLoginReward() => SendGame(new Envelope { ClaimLoginReq = new ClaimLoginRewardRequest() });
+        public void ClaimQuest(string questId) =>
+            SendGame(new Envelope { ClaimQuestReq = new ClaimQuestRequest { QuestId = questId } });
 
         async Task<Envelope> GameRequest(Envelope env)
         {
@@ -260,6 +269,11 @@ namespace Mmo.Net
                     break;
                 case Envelope.PayloadOneofCase.SkillUsed: OnSkillUsed?.Invoke(env.SkillUsed); break;
                 case Envelope.PayloadOneofCase.ChestContents: OnChest?.Invoke(env.ChestContents); break;
+                case Envelope.PayloadOneofCase.RewardState:
+                    Rewards = env.RewardState;
+                    OnRewardState?.Invoke(Rewards);
+                    break;
+                case Envelope.PayloadOneofCase.BoxOpened: OnBoxOpened?.Invoke(env.BoxOpened); break;
                 case Envelope.PayloadOneofCase.Kick:
                     // Atıldıysak yeniden bağlanmaya çalışma.
                     _resumeToken = null;
