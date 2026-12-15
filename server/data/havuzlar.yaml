@@ -209,3 +209,17 @@ havuzlar:
       - { esya: ork_totem_asasi, agirlik: 10 }
       - { esya: harpi_tuyu_kolye, agirlik: 10 }
 # <<< icerik_uret
+
+  # Özel boss silahları (esyalar.yaml → "Özel silahlar", kaynak: boss). Sadece boss'ların listeden_bir'inde kullanılır.
+  - kod: boss_silah_20
+    esyalar:
+      - { esya: yakut_ejder_kilici, agirlik: 10 }
+      - { esya: gece_gulu_hanceri,  agirlik: 10 }
+      - { esya: buzul_asasi,        agirlik: 10 }
+      - { esya: gul_isigi_topuzu,   agirlik: 10 }
+  - kod: boss_silah_30
+    esyalar:
+      - { esya: bordo_firtina_kilici, agirlik: 10 }
+      - { esya: kan_pencesi_hancer,   agirlik: 10 }
+      - { esya: zumrut_yildiz_asasi,  agirlik: 10 }
+      - { esya: bordo_kutsal_topuz,   agirlik: 10 }

@@ -123,6 +123,7 @@ public partial class RemoteEntity : Node3D
             {
                 View ??= Add(new CharacterView { Name = "View" });
                 View.Setup(info.Class, info.Faction);
+                View.SetWeapon(info.Weapon);
                 TopHeight = View.NameTagHeight;
                 bool enemy = myFaction != Faction.None && info.Faction != Faction.None && info.Faction != myFaction;
                 Tag.Set(info.Name, enemy ? new Color(1f, 0.4f, 0.35f) : Colors.White);
