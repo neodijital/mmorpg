@@ -13,7 +13,26 @@ Ek port açmaya gerek yok. APK'lar aynı debug anahtarıyla imzalanır, bu yüzd
 ## APK depoda tutulmaz, GitHub Releases'ten gelir
 
 APK ~100 MB'a yaklaştı; GitHub depoya 100 MB'tan büyük dosya koymaya izin vermiyor. Bu yüzden APK'lar artık
-commit edilmez (`.gitignore`'da `*.apk`). Her sürüm GitHub'da bir Release'e dosya olarak eklenir:
+commit edilmez (`.gitignore`'da `*.apk`). Her sürüm GitHub'da bir Release'e dosya olarak eklenir.
+
+### Otomatik: GitHub Actions derler ve yayımlar
+
+`client-godot/` değişen bir PR `main`'e birleşince `.github/workflows/apk.yml` çalışır: Godot 4.8 .NET ile APK'yı
+derler, debug anahtarıyla imzalar ve `apk-<sürüm>` etiketli Release'i `diyarlar-<sürüm>-<kod>.apk` dosyasıyla yayımlar
+(15–20 dakika). Sürüm `export_presets.cfg`'den okunur; o sürümün Release'i zaten varsa hiçbir şey yapmaz, yani yeni APK
+için `version/name`, `version/code` ve `Settings.cs` artırılmalı (ikisi uyuşmazsa derleme durur). İş akışı GitHub'da
+**Actions → APK derle ve yayımla** altında görünür; **Run workflow** ile elle de başlatılır.
+
+Bir kerelik ayar: imza anahtarı depoya konmaz, GitHub'a gizli ayar (secret) olarak eklenir.
+
+1. Windows'ta PowerShell'de anahtarı metne çevirip panoya kopyala:
+   `[Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\yol\diyarlar-debug.keystore")) | Set-Clipboard`
+2. GitHub → depo → **Settings → Secrets and variables → Actions → New repository secret**.
+3. Name: `DIYARLAR_DEBUG_KEYSTORE`, Secret: panodakini yapıştır → **Add secret**.
+
+Derleme betiği `.github/scripts/apk-derle.sh`; Linux'ta elle de çalıştırılabilir (gerekenler başında yazar).
+
+### Elle (yedek yol)
 
 1. GitHub → depo → **Releases** → **Draft a new release**.
 2. Etiket: `apk-<sürüm>` (ör. `apk-0.20.0`), başlık: `Diyarlar <sürüm>`.
