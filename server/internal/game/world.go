@@ -115,7 +115,7 @@ type evJoin struct {
 	// Çevrimdışıyken gelen Gold/eşya (pazar satışları vb.)
 	deliveries []store.Delivery
 	bank       []byte // hesabın ortak bankası (JSON; nil ise hiç kullanılmamış)
-	clientVer  int32 // istemcinin protokol sürümü (Settings.ClientVersion)
+	clientVer  int32  // istemcinin protokol sürümü (Settings.ClientVersion)
 	reply      chan joinResult
 }
 
@@ -170,6 +170,7 @@ type World struct {
 	byAccount map[int64]*Player
 	byName    map[string]*Player // küçük harf isim
 	byResume  map[string]*Player
+	delayed   []delayedFn // efekt bitince çalışacak işler (kutu/yükseltme duyuruları)
 	nextID    uint32
 	tick      uint32
 
@@ -674,6 +675,7 @@ func (w *World) doTick() {
 	w.tick++
 	tick := w.tick
 	now := time.Now()
+	w.runDelayed(now)
 	dt := 1 / float32(w.cfg.TickRate)
 
 	for _, m := range w.monsters {

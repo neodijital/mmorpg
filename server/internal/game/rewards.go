@@ -228,10 +228,16 @@ func (w *World) handleClaimQuest(p *Player, req *pb.ClaimQuestRequest) {
 	w.sendError(p, pb.ResultCode_ERR_NOT_FOUND, "böyle bir görevin yok")
 }
 
-// openBox, çantadaki bir kutuyu açar. Çantada yer yoksa açılmaz.
+// openBox, çantadaki bir kutuyu açar. Kutular yalnızca Hazinedar'ın yanında açılır (çantadan açılmaz).
+// Çantada yer yoksa açılmaz. Sonuç (BoxOpened) hemen gider ama istemci onu ~1,6 sn'lik açılış
+// efektinden sonra gösterir; sohbet satırı ve duyuru da efekt bitince düşsün diye geciktirilir.
 func (w *World) openBox(p *Player, slot int, it *gamedata.Item) {
 	box := w.data.Boxes[it.Kod]
 	if box == nil {
+		return
+	}
+	if !w.nearNPC(p, w.data.Genel.Sehir.Hazinedar) {
+		w.sendError(p, pb.ResultCode_ERR_OUT_OF_RANGE, "kutular Hazinedar'da açılır")
 		return
 	}
 	gold := box.Gold[0]
@@ -257,14 +263,16 @@ func (w *World) openBox(p *Player, slot int, it *gamedata.Item) {
 	for i, ic := range got {
 		msg.Items = append(msg.Items, &pb.ItemStack{Slot: int32(i), ItemId: ic.Item, Count: int32(ic.Count)})
 		if x := w.data.Items[ic.Item]; x.Nadir || x.Unique {
-			w.announce(fmt.Sprintf("%s, %s'dan değerli eşya çıkardı: %s!", p.Name, it.Ad, x.Ad))
+			text := fmt.Sprintf("%s, %s'dan değerli eşya çıkardı: %s!", p.Name, it.Ad, x.Ad)
+			w.after(revealDelay, func() { w.announce(text) })
 			w.log.Info("kutudan nadir eşya", "oyuncu", p.Name, "kutu", it.Kod, "esya", x.Kod)
 		}
 	}
 	if p.conn != nil {
 		p.conn.Send(&pb.Envelope{Payload: &pb.Envelope_BoxOpened{BoxOpened: msg}})
 	}
-	w.sendSystem(p, it.Ad+" açıldı: "+describeReward(w.data, gold, got))
+	line := it.Ad + " açıldı: " + describeReward(w.data, gold, got)
+	w.after(revealDelay, func() { w.sendSystem(p, line) })
 }
 
 // updateDay, gün değişince çevrimiçi herkese yeni görevleri ve giriş ödülünü bildirir (dakikada bir çağrılır).

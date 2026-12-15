@@ -12,6 +12,7 @@
 //                 ölüm anlarının ekran görüntüsünü alır
 //   --yayla: yaylaların (Plateaus.cs, Meshy platosu) Çayırlar ve Kızıl Kanyon'dan ekran görüntüsü
 //   --ada: şehrin adası (Island.cs): şehirde oyuncu gözünden, kuş bakışı, adanın havadan görünüşü, kapıdan çıkış, büyük harita
+//   --efekt: sunucusuz; Hazinedar'da kutu açma ve Demirci'de yükseltme (başarılı / yandı) efektinin karelerini alır
 //   --yuvalar: skill/iksir yuvalarını sürükle-bırak ile düzenleme ve Saldır/Durdur butonu
 // Akış: giriş → kayıt → karakter oluştur → karakter seç → oyuna gir → sohbet → joystick ile yürü → kamera döndür.
 
@@ -68,6 +69,7 @@ public partial class DevAutomation : Node
         {
             if (a == "--karakterler") { await CharacterLineup(); return; }
             if (a == "--canavarlar") { await MonsterLineup(); return; }
+            if (a == "--efekt") { await RevealShowcase(); return; }
         }
         await Wait(1.0);
         await Shot("giris");
@@ -852,6 +854,57 @@ public partial class DevAutomation : Node
         GD.Print($"[OTO-TEST] durdurduktan sonra uzaklık: {d0:0.0} m → 2 sn sonra {d1:0.0} m, AutoTarget={(LocalPlayer.Instance.AutoTarget != null)}");
         await Shot("durduruldu_saldir_butonu");
         if (LocalPlayer.Instance.AutoTarget != null) throw new Exception("durdurunca hâlâ canavara yürüyor");
+    }
+
+    /// Kutu açma ve yükseltme efekti (RevealFx), sunucusuz: sahte oyun verisiyle kare kare.
+    async Task RevealShowcase()
+    {
+        var data = new GameData();
+        data.Items.Add(new ItemDef { Id = "altin_kutu", Name = "Altın Kutu", Type = "kutu", Color = "#ffd700" });
+        data.Items.Add(new ItemDef { Id = "orta_can_iksiri", Name = "Orta Can İksiri", Type = "iksir", Color = "#b01e1e" });
+        data.Items.Add(new ItemDef { Id = "gulyabani_pencesi", Name = "Gulyabani Pençesi", Type = "silah", Rare = true, Attack = 30 });
+        data.Items.Add(new ItemDef { Id = "celik_kilic", Name = "Çelik Kılıç", Type = "silah", Attack = 12, Tier = "hafif" });
+        var client = NetworkManager.Instance.Client;
+        client.GetType().GetProperty("Data").GetSetMethod(true).Invoke(client, new object[] { data });
+        var ui = GameUI.Instance;
+        ui.Show(null);
+        var fx = RevealFx.Instance;
+
+        fx.PlayBox("altin_kutu");
+        await Wait(0.15);
+        var box = new BoxOpened { BoxId = "altin_kutu", Gold = 1250 };
+        box.Items.Add(new ItemStack { ItemId = "orta_can_iksiri", Count = 10 });
+        box.Items.Add(new ItemStack { ItemId = "gulyabani_pencesi", Count = 1 });
+        fx.ResolveBox(box);
+        await Wait(0.25);
+        await Shot("kutu_1_titriyor");
+        await Wait(0.45);
+        await Shot("kutu_2_isik_topluyor");
+        await Wait(0.5);
+        await Shot("kutu_3_patlama");
+        await Wait(0.9);
+        await Shot("kutu_4_sonuc");
+        fx.Cancel();
+
+        foreach (var burn in new[] { false, true })
+        {
+            var t = fx.PlayUpgrade("celik_kilic", burn ? 5 : 3, async () =>
+            {
+                await Wait(0.3);
+                return new UpgradeResponse { Result = ResultCode.Ok, Success = !burn, Burned = burn, Plus = burn ? 0 : 4 };
+            });
+            string n = burn ? "yanma" : "basari";
+            await Wait(0.2);
+            await Shot($"yukselt_{n}_1_cekic_kalkik");
+            await Wait(0.02);
+            await Shot($"yukselt_{n}_2_vurus");
+            await Wait(1.3);
+            await Shot($"yukselt_{n}_3_sonuc");
+            await t;
+            await Wait(0.8);
+            await Shot($"yukselt_{n}_4_sonuc");
+            fx.Cancel();
+        }
     }
 
     async Task Wait(double seconds) => await ToSignal(GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);

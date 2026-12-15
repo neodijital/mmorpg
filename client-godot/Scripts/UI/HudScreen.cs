@@ -201,6 +201,7 @@ public partial class HudScreen : UiScreen
         Client.OnBank += _ => Bank.Refresh();
         Client.OnRewardState += OnRewards;
         Client.OnBoxOpened += OnBoxOpened;
+        Client.OnServerError += OnBoxError;
         Client.OnEventInvite += inv => EventInvite.Show(inv);
         Client.OnEventStatus += st => EventBanner.Set(st);
         Client.OnEventNotice += n => EventNotice.Show(n);
@@ -385,8 +386,12 @@ public partial class HudScreen : UiScreen
             Ui.Toast("Şehirde seni bekleyen bir ödül var (Ödüller ve Görevler)", 5);
     }
 
+    void OnBoxError(ErrorResponse e) => RevealFx.Instance?.CancelBox();
+
     void OnBoxOpened(BoxOpened b)
     {
+        // Hazinedar'da açıldıysa sonucu efekt gösterir.
+        if (RevealFx.Instance?.ResolveBox(b) ?? false) return;
         var parts = new List<string>();
         if (b.Gold > 0) parts.Add($"{b.Gold} Gold");
         bool special = false;
