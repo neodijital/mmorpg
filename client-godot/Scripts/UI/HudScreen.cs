@@ -23,6 +23,7 @@ public partial class HudScreen : UiScreen
     public ShopWindow Shop { get; private set; }
     public ChestWindow Chest { get; private set; }
     public MarketWindow Market { get; private set; }
+    public TreasuryWindow Treasury { get; private set; }
     public SmithWindow Smith { get; private set; }
 
     HudTouch _touch;
@@ -99,6 +100,7 @@ public partial class HudScreen : UiScreen
         Stats = AddWindow(new StatsWindow { Name = "Karakter" });
         Shop = AddWindow(new ShopWindow { Name = "Tuccar" });
         Market = AddWindow(new MarketWindow { Name = "Pazar" });
+        Treasury = AddWindow(new TreasuryWindow { Name = "Hazinedar" });
         Smith = AddWindow(new SmithWindow { Name = "Demirci" });
         Chest = new ChestWindow { Name = "Sandik" };
         AddChild(Chest);
@@ -134,11 +136,8 @@ public partial class HudScreen : UiScreen
             if (PlayerCombat.Instance?.NearNpc("demirci") ?? false) OpenSmith();
             else Ui.Toast("Eşya yükseltmek için şehirdeki Demirci'ye dokun");
         };
-        _gameMenu.OnMarket = () =>
-        {
-            if (PlayerCombat.Instance?.NearNpc("pazarci") ?? false) OpenMarket();
-            else Ui.Toast("Pazar için şehir merkezindeki Pazarcı Nazlı'ya dokun");
-        };
+        // Pazar her yerden açılır; oyuncu tezgâhları şehrin pazar meydanında durur.
+        _gameMenu.OnMarket = OpenMarket;
 
         _touch.Blockers.AddRange(new Control[] { _playerPanel, Chat, _topRight, _miniMap, _worldMap, _gameMenu, _death, Popup });
         foreach (var w in _windows) _touch.Blockers.Add(w);
@@ -300,6 +299,21 @@ public partial class HudScreen : UiScreen
         CloseWindows();
         Market.Open();
         Market.OnOpened();
+    }
+
+    /// Meydandaki bir tezgâha dokunuldu: o satıcının malları.
+    public void OpenStall(string seller, string title)
+    {
+        CloseWindows();
+        Market.OpenStall(seller, title);
+    }
+
+    /// Hazinedar: kutuları/ödülleri açma.
+    public void OpenTreasury()
+    {
+        CloseWindows();
+        Treasury.Open();
+        Treasury.Refresh();
     }
 
     void RefreshPanels()
@@ -492,7 +506,7 @@ public partial class HudScreen : UiScreen
         // Dükkân/pazar penceresi açıkken uzaklaşınca kapansın.
         if (Shop.Visible) Shop.Refresh();
         if (Smith.Visible && !(PlayerCombat.Instance?.NearNpc("demirci") ?? true)) Smith.Close();
-        if (Market.Visible && !(PlayerCombat.Instance?.NearNpc("pazarci") ?? true)) Market.Close();
+        if (Treasury.Visible && !(PlayerCombat.Instance?.NearNpc("hazinedar") ?? true)) Treasury.Close();
     }
 
     public override void OnBack()

@@ -103,7 +103,21 @@ public partial class MapView : Control
             DrawCircle(c, r, new Color(HudArt.Gold, 0.18f));
             DrawArc(c, r, 0, Mathf.Tau, 40, new Color(HudArt.Gold, 0.8f), 2, true);
             HudArt.Icon(this, "sehir", c, Mathf.Clamp(r * 0.9f, 16, Big ? 40 : 26), HudArt.Gold, shadow: true, mono: true);
-            if (Big) Label("Şehir", c, r, 19, HudArt.Gold, used, false, below: true);
+            var city = NetworkManager.Instance?.Client?.Data?.City;
+            if (Big) Label(string.IsNullOrEmpty(city?.Name) ? "Şehir" : city.Name, c, r, 19, HudArt.Gold, used, false, below: true);
+            // Pazar meydanı: şehrin içinde turkuaz dikdörtgen.
+            if (city?.BazaarCenter != null && city.BazaarWidth > 0)
+            {
+                var ba = ToScreen(city.BazaarCenter.X - city.BazaarWidth / 2, city.BazaarCenter.Z - city.BazaarDepth / 2);
+                var bb = ToScreen(city.BazaarCenter.X + city.BazaarWidth / 2, city.BazaarCenter.Z + city.BazaarDepth / 2);
+                var rect = new Rect2(new Vector2(Mathf.Min(ba.X, bb.X), Mathf.Min(ba.Y, bb.Y)), (bb - ba).Abs());
+                if (rect.Size.X >= 4)
+                {
+                    DrawRect(rect, new Color(ChatPanel.TradeColor, 0.3f));
+                    DrawRect(rect, new Color(ChatPanel.TradeColor, 0.9f), false, 2);
+                    if (Big) Label(city.BazaarName, rect.GetCenter(), rect.Size.Y / 2, 16, ChatPanel.TradeColor, used, false, below: true);
+                }
+            }
         }
 
         // Canavar bölgeleri

@@ -66,7 +66,7 @@ sehir:
   # Hazinedar: kutuları, ödülleri ve hazineleri açtırır (eski Pazarcı'nın yerinde).
   hazinedar: { ad: "Hazinedar Ulaş", x: 500, z: 500 }
   # Tellal: pazar meydanının başında durur, ara ara meydandaki tezgâhları ve yeni malları duyurur.
-  tellal: { ad: "Tellal Cemal", x: 506, z: 486 }
+  tellal: { ad: "Tellal Cemal", x: 514, z: 487 }
   tuccar: { ad: "Tüccar", x: 508, z: 500 }
   # Eşya yükseltme (kurgu belgesi 10.4)
   demirci: { ad: "Demirci", x: 492, z: 500 }

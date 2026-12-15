@@ -42,6 +42,12 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   (`server/internal/terrain`, `client-godot/Scripts/Game/Terrain.cs`); sunucu dik yamaçlara, uçurumlara ve surlara yürümeye
   izin vermez. Ayarlar `haritalar.yaml → arazi`. Şehir 128 m'lik bir kaleyle çevrili (dört kapı, kuleler; `genel.yaml → sehir.sur`),
   modeller Kenney Castle Kit (CC0). Canavarlar geniş bölgelere seyrek dağılır, doğarken birbirine 7 m'den yaklaşmaz.
+- **Başlangıç şehri ve pazar meydanı (0.11.0):** şehrin adı **Altınkapı**. Pazar menüden her yerden açılır; ilanı olan her oyuncunun
+  şehrin güneyindeki **Kervan Meydanı**'nda kendi sınıfının karakteriyle bir tezgâhı durur, oyuncu oyundan çıksa da kalır
+  (Rise Online'daki pazar karakterleri gibi). Tezgâha dokununca satıcının malları açılır, satıcıya fısıldanır; satıcı tezgâhına
+  tabela asar ("Ucuz iksir!"). Sohbette **Pazar** kanalı var; değerli mallar (nadir, unique, +5 ve üstü) konunca ve satılınca orada
+  duyurulur. Meydandaki **Tellal** ara ara gerçek tezgâhları ve malları seslenir. Eski Pazarcı'nın yerinde **Hazinedar** durur:
+  kutular/ödüller orada açılır. Ayarlar `genel.yaml → sehir` ve `pazar.alan`.
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;
   `server/guncelleme/` klasöründe daha yeni bir APK varsa "Güncelle" der ve tarayıcıyla indirtir. Ayrıntı: [server/guncelleme/OKU.md](server/guncelleme/OKU.md).
 - **Oyun verisi `server/data/*.yaml`:** sınıflar, skill'ler, canavarlar, bölgeler, bosslar, eşyalar, XP tablosu ve genel

@@ -3,6 +3,7 @@
 //   godot --path client-godot -- --oto-test --cikti=/tmp/ekranlar [--sunucu=127.0.0.1] [--sinif=1..4]
 //   --gecit: yalnızca geçit testi (geçitten geç, öbür haritada yürü, Şehre Dön tuşu)
 //   --vitrin=<kullanıcı>: var olan hesabın ilk karakteriyle girip çantanın ve eşya detayının görüntüsünü alır (şifre sifre123)
+//   --pazar: pazar meydanı turu (meydan, tezgâhlar, tezgâha dokunma, Pazar sohbeti, tabela, Hazinedar, menü)
 //   --manzara: her bölgenin zemin ve ağaçlarının ekran görüntüsü (şehir + her geçitten bir bölge)
 // Akış: giriş → kayıt → karakter oluştur → karakter seç → oyuna gir → sohbet → joystick ile yürü → kamera döndür.
 
@@ -16,6 +17,7 @@ public partial class DevAutomation : Node
 {
     string _out = "user://ekranlar";
     int _shot;
+    string _myName = "";
 
     public static bool Requested(out string outDir, out string host)
     {
@@ -73,7 +75,8 @@ public partial class DevAutomation : Node
         var cls = CharacterClass.ClassMage;
         foreach (var a in OS.GetCmdlineUserArgs())
             if (a.StartsWith("--sinif=") && int.TryParse(a.Substring(8), out int n)) cls = (CharacterClass)n; // 1 savaşçı, 2 çevik, 3 büyücü, 4 rahip
-        var c = await client.CreateCharacterAsync("Deneme" + (DateTime.UtcNow.Ticks % 10000), cls, Faction.First);
+        _myName = "Deneme" + (DateTime.UtcNow.Ticks % 10000);
+        var c = await client.CreateCharacterAsync(_myName, cls, Faction.First);
         ui.SelectedCharacterId = c.Id;
         await ui.RefreshCharactersAsync();
         ui.Show(ui.CharacterSelect);
@@ -88,6 +91,7 @@ public partial class DevAutomation : Node
         foreach (var a in OS.GetCmdlineUserArgs())
             if (a == "--gecit") { await Gate(ui, client); return; }
             else if (a.StartsWith("--manzara")) { await Scenery(ui, client); return; }
+            else if (a == "--pazar") { await BazaarTour(ui, client); return; }
 
         client.SendChat(ChatChannel.ChatLocal, "Merhaba, burası yakın sohbet!");
         await Wait(1.2); // sunucudaki sohbet bekleme süresi (chat_cooldown) 700 ms
@@ -159,7 +163,7 @@ public partial class DevAutomation : Node
         await Shot("harita");
         ui.Hud.ToggleWorldMap();
 
-        // Tüccar ve pazarcı şehir merkezinde: yürü ve konuş.
+        // Tüccar ve Hazinedar şehir merkezinde: yürü ve konuş.
         if (await GoTo(pc, "tuccar"))
         {
             await Wait(0.6);
@@ -168,12 +172,17 @@ public partial class DevAutomation : Node
             await Wait(0.5);
             ui.Hud.Shop.Close();
         }
-        if (await GoTo(pc, "pazarci"))
+        if (await GoTo(pc, "hazinedar"))
         {
             await Wait(1.0);
-            await Shot("pazar");
-            ui.Hud.Market.Close();
+            await Shot("hazinedar");
+            ui.Hud.Treasury.Close();
         }
+        // Pazar menüden her yerden açılır.
+        ui.Hud.OpenMarket();
+        await Wait(1.0);
+        await Shot("pazar");
+        ui.Hud.Market.Close();
 
         // En yakın canavara saldır, ölene kadar bekle.
         long exp0 = client.Me.Exp;
@@ -288,6 +297,88 @@ public partial class DevAutomation : Node
         await Wait(1.0);
         await Shot("sehre_don");
         if (LocalPlayer.Instance.Position.X > 1100) throw new Exception("şehre dönülmedi");
+    }
+
+    /// Pazar meydanı turu.
+    async Task BazaarTour(GameUI ui, GameClient client)
+    {
+        var cam = CameraRig.Instance;
+        var pc = PlayerCombat.Instance;
+        var city = client.Data.City;
+        float bx = city.BazaarCenter.X, bz = city.BazaarCenter.Z;
+        // Meydanın girişine (kuzey kenarı, kemerin altı) yürü.
+        await WalkTo(new Vector3(bx, 0, bz + city.BazaarDepth / 2 + 4), 1.5f);
+        await Wait(1.5);
+        await Shot("meydan_giris");
+        float d0 = cam.Distance, p0 = cam.Pitch, y0 = cam.Yaw;
+        ui.Hud.Visible = false;
+        cam.Distance = 30f; cam.Pitch = 30f;
+        await Wait(1.5);
+        await Shot("meydan_genis");
+        cam.Distance = 60f; cam.Pitch = 48f;
+        await Wait(1.5);
+        await Shot("meydan_kus");
+        cam.Distance = d0; cam.Pitch = p0; cam.Yaw = y0;
+        ui.Hud.Visible = true;
+        // Koridorda yürü, tezgâhlar iki yanda.
+        await WalkTo(new Vector3(bx - 14, 0, bz - 4), 1.5f);
+        cam.Distance = 14f; cam.Pitch = 22f;
+        await Wait(1.5);
+        await Shot("koridor");
+        // En yakın tezgâha dokun.
+        var st = Nearest(EntityKind.Stall, _ => true);
+        if (st != null)
+        {
+            pc.Select(st);
+            for (int i = 0; i < 100 && !ui.Hud.Market.Visible; i++) await Wait(0.1);
+            await Wait(1.2);
+            await Shot("tezgah_mallari");
+            ui.Hud.Market.Close();
+        }
+        // Pazar sohbeti
+        client.SendChat(ChatChannel.ChatTrade, "SAT: +5 Alp Kılıcı, teklif bekliyorum!");
+        await Wait(1.2);
+        client.SendChat(ChatChannel.ChatTrade, "AL: 50 orta can iksiri, tezgâhıma uğrayın");
+        await Wait(1.0);
+        // Kendi tezgâhı: başlangıç iksirini pazara koy, tabela as.
+        int slot = -1;
+        foreach (var it in client.Inventory.Items)
+            if (GameDB.Item(it.ItemId)?.Type == "iksir") { slot = it.Slot; break; }
+        if (slot >= 0)
+        {
+            var r = await client.MarketListAsync(slot, 1, 25);
+            GD.Print("[OTO-TEST] ilan: " + r.Result + " " + r.Message);
+            var t = await client.StallTitleAsync("Ucuz iksir, buyrun!");
+            GD.Print("[OTO-TEST] tabela: " + t.Result + " " + t.Message);
+        }
+        await Wait(2.0);
+        await Shot("pazar_sohbeti");
+        ui.Hud.OpenMarket();
+        await Wait(0.5);
+        ui.Hud.Market.ShowMine();
+        await Wait(1.2);
+        await Shot("ilanlarim_tabela");
+        ui.Hud.Market.Close();
+        // Kendi tezgâhımızı bul ve bak.
+        var mine = Nearest(EntityKind.Stall, x => x.DisplayName == _myName);
+        if (mine != null)
+        {
+            await WalkTo(mine.GlobalPosition + mine.GlobalTransform.Basis.Z * 5f, 1f);
+            cam.Distance = 10f; cam.Pitch = 18f;
+            await Wait(2.0);
+            await Shot("kendi_tezgahim");
+        }
+        // Tellal'ın yanından geç, sonra Hazinedar.
+        await Wait(1.0);
+        if (await GoTo(pc, "hazinedar"))
+        {
+            await Wait(1.0);
+            await Shot("hazinedar");
+            ui.Hud.Treasury.Close();
+        }
+        ui.Hud.ToggleWorldMap();
+        await Wait(1.2);
+        await Shot("buyuk_harita");
     }
 
     async Task WalkTo(Vector3 target, float stop)
@@ -422,7 +513,7 @@ public partial class DevAutomation : Node
         for (int i = 0; i < 200; i++)
         {
             await Wait(0.1);
-            if (hud.Shop.Visible || hud.Market.Visible) return true;
+            if (hud.Shop.Visible || hud.Market.Visible || hud.Treasury.Visible) return true;
         }
         GD.Print("[OTO-TEST] NPC'ye varılamadı: " + npc);
         return false;

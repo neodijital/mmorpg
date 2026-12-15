@@ -436,13 +436,13 @@ public partial class InventoryWindow : GameWindow
         if (it != null && it.Type == "iksir") acts.Add(("Kullan", () => Client.UseItem(idx)));
         else if (it != null && it.EquipSlot != EquipSlot.EquipNone) acts.Add(("Tak", () => Client.UseItem(idx)));
         bool nearShop = PlayerCombat.Instance?.NearNpc("tuccar") ?? false;
-        bool nearMarket = PlayerCombat.Instance?.NearNpc("pazarci") ?? false;
         if (nearShop && it != null && it.SellPrice > 0)
         {
             int count = s.Count;
             acts.Add(("Tüccara Sat", () => Client.ShopSell(idx, count)));
         }
-        if (nearMarket && OnSellToMarket != null) acts.Add(("Pazara Koy", () => OnSellToMarket(idx)));
+        // Pazar her yerden açılır (Menü → Pazar); tezgâh şehrin pazar meydanında kurulur.
+        if (OnSellToMarket != null) acts.Add(("Pazara Koy", () => OnSellToMarket(idx)));
         bool nearSmith = PlayerCombat.Instance?.NearNpc("demirci") ?? false;
         if (nearSmith && GameDB.Upgradable(it)) acts.Add(("Yükselt", () => GameUI.Instance?.Hud.OpenSmith(idx)));
         Popup.Show(s.ItemId, s.Count, acts, s.Plus);
@@ -733,7 +733,15 @@ public partial class MarketWindow : GameWindow
     LineEdit _count, _price;
     Label _sellInfo;
 
-    public MarketWindow() : base("Pazarcı · Pazar", new Vector2(1500, 900))
+    // Tezgâh görünümü: meydanda bir tezgâha dokununca sadece o satıcının malları.
+    string _seller = "";
+    HBoxContainer _stallBar;
+    Label _stallLabel;
+    // İlanlarım: tezgâh tabelası
+    HBoxContainer _signBar;
+    LineEdit _sign;
+
+    public MarketWindow() : base("Pazar", new Vector2(1500, 900))
     {
         var tabs = new HBoxContainer();
         Body.AddChild(tabs);
@@ -744,6 +752,43 @@ public partial class MarketWindow : GameWindow
             _tabs[i] = UiKit.Button(tabs, names[i], () => SetTab(t), null, UiTheme.FontNormal, 76);
             _tabs[i].SizeFlagsHorizontal = SizeFlags.ExpandFill;
         }
+        // Pazar sohbeti: alım-satım konuşmaları için sohbetin Pazar kanalını açar.
+        var talk = UiKit.Button(tabs, "Pazar Sohbeti", () =>
+        {
+            Close();
+            GameUI.Instance?.Hud.Chat.StartTrade();
+        }, UiTheme.Dark, UiTheme.FontSmall, 76);
+        talk.AddThemeColorOverride("font_color", ChatPanel.TradeColor);
+        talk.CustomMinimumSize = new Vector2(250, 76);
+
+        _stallBar = new HBoxContainer();
+        Body.AddChild(_stallBar);
+        _stallLabel = UiKit.Label(_stallBar, "", UiTheme.FontNormal, ChatPanel.TradeColor);
+        _stallLabel.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        _stallLabel.VerticalAlignment = VerticalAlignment.Center;
+        _stallLabel.ClipText = true;
+        SmallButton(_stallBar, "Satıcıya Fısılda", () =>
+        {
+            string who = _seller;
+            Close();
+            GameUI.Instance?.Hud.Chat.StartWhisper(who);
+        }, UiTheme.AccentDark);
+        SmallButton(_stallBar, "Bütün Pazar", () =>
+        {
+            _seller = "";
+            Refresh();
+            Search(0);
+        });
+        _stallBar.Visible = false;
+
+        _signBar = new HBoxContainer();
+        Body.AddChild(_signBar);
+        UiKit.Label(_signBar, "Tabelan", UiTheme.FontSmall);
+        _sign = UiKit.Input(_signBar, "Tezgâhına yazı as: \"Ucuz iksir!\"", 32, false, UiTheme.FontNormal, 76);
+        _sign.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        _sign.TextSubmitted += _ => SaveSign();
+        SmallButton(_signBar, "As", SaveSign, UiTheme.AccentDark);
+        _signBar.Visible = false;
 
         _searchBar = new HBoxContainer();
         Body.AddChild(_searchBar);
@@ -777,6 +822,9 @@ public partial class MarketWindow : GameWindow
         _sellForm.Visible = false;
     }
 
+    /// İlanlarım sekmesi (tezgâh tabelası burada).
+    public void ShowMine() => SetTab(Tab.Mine);
+
     void SetTab(Tab t)
     {
         _tab = t;
@@ -797,13 +845,14 @@ public partial class MarketWindow : GameWindow
     public override void Refresh()
     {
         if (!Visible) return;
-        if (!(PlayerCombat.Instance?.NearNpc("pazarci") ?? true))
-        {
-            Close();
-            return;
-        }
+        var city = Client.Data?.City;
+        TitleLabel.Text = city != null && !string.IsNullOrEmpty(city.BazaarName) ? $"Pazar · {city.BazaarName}" : "Pazar";
         for (int i = 0; i < 3; i++) UiKit.SetButtonColor(_tabs[i], (int)_tab == i ? UiTheme.AccentDark : UiTheme.Button);
-        _searchBar.Visible = _tab == Tab.Search;
+        bool stall = _tab == Tab.Search && _seller != "";
+        _stallBar.Visible = stall;
+        _searchBar.Visible = _tab == Tab.Search && !stall;
+        _signBar.Visible = _tab == Tab.Mine;
+        if (city != null && city.StallTitleMax > 0) _sign.MaxLength = city.StallTitleMax;
         _sellForm.Visible = _tab == Tab.Sell && _sellSlot >= 0;
         if (_tab == Tab.Sell) ShowSellList();
         else ShowResults();
@@ -812,10 +861,39 @@ public partial class MarketWindow : GameWindow
     public void OnOpened()
     {
         _tab = Tab.Search;
+        _seller = "";
         _query.Text = "";
         _minPlus.Text = "";
         Refresh();
         Search(0);
+    }
+
+    /// Meydandaki bir tezgâha dokunuldu: sadece o satıcının malları.
+    public void OpenStall(string seller, string title)
+    {
+        if (!Visible) Open();
+        _tab = Tab.Search;
+        _seller = seller ?? "";
+        _query.Text = "";
+        _minPlus.Text = "";
+        _stallLabel.Text = $"Tezgâh: {_seller}" + (string.IsNullOrWhiteSpace(title) ? "" : $"  ·  “{title}”");
+        Refresh();
+        Search(0);
+    }
+
+    void SaveSign()
+    {
+        string t = (_sign.Text ?? "").Trim();
+        GameUI.Instance.Run(async () =>
+        {
+            var r = await Client.StallTitleAsync(t);
+            if (r.Result != ResultCode.Ok) Fail(r.Result, r.Message);
+            else
+            {
+                _sign.Text = r.Title;
+                GameUI.Instance.Toast(r.Message);
+            }
+        });
     }
 
     async void Search(int page)
@@ -828,8 +906,9 @@ public partial class MarketWindow : GameWindow
             var r = await Client.MarketSearchAsync(new MarketSearchRequest
             {
                 Query = _query.Text.Trim(),
-                MinPlus = int.TryParse(_minPlus.Text.Trim().TrimStart('+'), out int mp) ? mp : 0,
+                MinPlus = _seller != "" ? 0 : int.TryParse(_minPlus.Text.Trim().TrimStart('+'), out int mp) ? mp : 0,
                 OnlyMine = _tab == Tab.Mine,
+                SellerName = _tab == Tab.Search ? _seller : "",
                 Page = page,
             });
             if (r.Result != ResultCode.Ok)
@@ -858,8 +937,12 @@ public partial class MarketWindow : GameWindow
         if (_tab == Tab.Sell) return;
         ClearChildren(_list);
         int max = Client.Data?.MarketMaxListings ?? 0;
-        _status.Text = _results.Count == 0 ? (_tab == Tab.Mine ? "Hiç ilanın yok." : "Sonuç yok.")
-            : _tab == Tab.Mine ? $"{_results.Count} ilanın var (en fazla {max})." : $"{_results.Count} ilan";
+        string where = Client.Data?.City?.BazaarName ?? "pazar meydanı";
+        _status.Text = _results.Count == 0
+                ? (_tab == Tab.Mine ? $"Hiç ilanın yok. Bir eşya koyunca tezgâhın {where} içinde kurulur." :
+                   _seller != "" ? "Bu tezgâhta mal kalmamış." : "Sonuç yok.")
+            : _tab == Tab.Mine ? $"{_results.Count} ilanın var (en fazla {max}). Tezgâhın {where} içinde, oyundan çıksan da açık."
+            : _seller != "" ? $"{_results.Count} mal" : $"{_results.Count} ilan";
         foreach (var l in _results)
         {
             var left = TimeSpan.FromMilliseconds(Math.Max(0, l.ExpiresAtMs - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()));
@@ -909,7 +992,7 @@ public partial class MarketWindow : GameWindow
     {
         ClearChildren(_list);
         int tax = Client.Data?.MarketTaxPercent ?? 0;
-        _status.Text = $"Satmak istediğin eşyayı seç. Satılınca fiyattan %{tax} vergi kesilir; Gold, çevrimdışıyken bile hesabına geçer.";
+        _status.Text = $"Satmak istediğin eşyayı seç. Tezgâhın meydanda kurulur ve oyundan çıksan da açık kalır. Satılınca fiyattan %{tax} vergi kesilir; Gold, çevrimdışıyken bile hesabına geçer.";
         var inv = Client.Inventory;
         if (inv == null) return;
         foreach (var st in inv.Items)

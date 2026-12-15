@@ -1,9 +1,10 @@
-// Şehir NPC'lerinin (Tüccar, Pazarcı, Demirci...) görünüşü: 3D model + durma animasyonu.
+// Şehir NPC'lerinin (Tüccar, Hazinedar, Demirci, Tellal...) görünüşü: 3D model + durma animasyonu.
 // Oyuncu yaklaşınca ona döner ve (varsa) selam animasyonunu bir kez oynatır.
 //
 // MODEL EKLEMEK (kod gerekmez) — ayrıntı: client-godot/README.md, "NPC modelleri":
 //   res://NPC/tuccar.fbx          ← model + durma animasyonu tek dosyada (Mixamo: "With Skin")
-//   res://NPC/pazarci.fbx
+//   res://NPC/hazinedar.fbx      ← yoksa eski pazarci.fbx kullanılır (Hazinedar, eski Pazarcı'nın yerinde)
+//   res://NPC/tellal.fbx
 //   res://NPC/demirci.fbx
 //   res://NPC/varsayilan.fbx      ← o NPC'ye özel model yoksa bu kullanılır
 //   res://NPC/tuccar_selam.fbx    ← (isteğe bağlı) yaklaşınca bir kez oynar (Mixamo: "Without Skin")
@@ -38,7 +39,8 @@ public partial class NpcView : Node3D
     public static string Title(string typeId) => typeId switch
     {
         "tuccar" => "Dükkân",
-        "pazarci" => "Pazar",
+        "hazinedar" => "Kutu Açma",
+        "tellal" => "Pazar Duyuruları",
         "demirci" => "Eşya Yükseltme",
         _ => "",
     };
@@ -51,7 +53,8 @@ public partial class NpcView : Node3D
         _idle = _greet = null;
         TypeId = typeId ?? "";
 
-        var scene = LoadFirst(ModelDir + TypeId) ?? LoadFirst(ModelDir + "varsayilan");
+        var scene = LoadFirst(ModelDir + TypeId) ?? (OldModel(TypeId) is string old ? LoadFirst(ModelDir + old) : null)
+                    ?? LoadFirst(ModelDir + "varsayilan");
         if (scene != null)
         {
             _model = scene.Instantiate<Node3D>();
@@ -67,6 +70,13 @@ public partial class NpcView : Node3D
             Height = 2.0f;
         }
     }
+
+    /// NPC'nin adı değiştiyse eski model dosyası (Hazinedar = eski Pazarcı'nın modeli).
+    static string OldModel(string typeId) => typeId switch
+    {
+        "hazinedar" => "pazarci",
+        _ => null,
+    };
 
     static PackedScene LoadFirst(string basePath)
     {
@@ -219,7 +229,8 @@ public partial class NpcView : Node3D
         Color robe = typeId switch
         {
             "tuccar" => new Color(0.55f, 0.25f, 0.6f),
-            "pazarci" => new Color(0.2f, 0.45f, 0.65f),
+            "hazinedar" => new Color(0.2f, 0.45f, 0.65f),
+            "tellal" => new Color(0.7f, 0.2f, 0.15f),
             "demirci" => new Color(0.35f, 0.3f, 0.28f),
             _ => new Color(0.5f, 0.45f, 0.3f),
         };
@@ -245,7 +256,15 @@ public partial class NpcView : Node3D
                     new Vector3(0, 1.93f, 0));
                 Mat.Part(root, new SphereMesh { Radius = 0.12f, Height = 0.22f }, gold, new Vector3(0.3f, 0.95f, 0.25f));
                 break;
-            case "pazarci": // geniş şapka + sepet
+            case "tellal": // sivri külah + elinde davul
+                Mat.Part(root, new CylinderMesh { TopRadius = 0.02f, BottomRadius = 0.22f, Height = 0.45f }, Mat.Solid(new Color(0.9f, 0.75f, 0.2f)),
+                    new Vector3(0, 2.12f, 0));
+                Mat.Part(root, new CylinderMesh { TopRadius = 0.22f, BottomRadius = 0.22f, Height = 0.3f }, Mat.Solid(new Color(0.85f, 0.8f, 0.65f)),
+                    new Vector3(0.1f, 1.05f, 0.42f), new Vector3(90, 0, 0));
+                Mat.Part(root, new CylinderMesh { TopRadius = 0.23f, BottomRadius = 0.23f, Height = 0.08f }, Mat.Solid(new Color(0.6f, 0.15f, 0.1f)),
+                    new Vector3(0.1f, 1.05f, 0.42f), new Vector3(90, 0, 0));
+                break;
+            case "hazinedar": // geniş şapka + sepet
                 Mat.Part(root, new CylinderMesh { TopRadius = 0.18f, BottomRadius = 0.38f, Height = 0.18f }, Mat.Solid(new Color(0.8f, 0.68f, 0.4f)),
                     new Vector3(0, 2.0f, 0));
                 Mat.Part(root, new CylinderMesh { TopRadius = 0.22f, BottomRadius = 0.16f, Height = 0.22f }, Mat.Solid(new Color(0.6f, 0.42f, 0.2f)),
