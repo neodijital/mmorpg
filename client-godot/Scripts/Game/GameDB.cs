@@ -130,6 +130,21 @@ public static class GameDB
 
     public static Color ItemColor(ItemDef it) => it == null ? Colors.Gray : ParseColor(it.Color, Colors.Gray);
 
+    // ---- Eşya ikonları: client-godot/Esya/Ikon/<kod>.png (tools/esya-ikonlari ile üretilir) ----
+
+    static readonly Dictionary<string, Texture2D> Icons = new Dictionary<string, Texture2D>();
+
+    /// Eşyanın ikonu; dosyası yoksa null (o zaman renkli kutu ve ad çizilir).
+    public static Texture2D ItemIcon(string id)
+    {
+        if (string.IsNullOrEmpty(id)) return null;
+        if (Icons.TryGetValue(id, out var tex)) return tex;
+        string path = $"res://Esya/Ikon/{id}.png";
+        tex = ResourceLoader.Exists(path) ? ResourceLoader.Load<Texture2D>(path) : null;
+        Icons[id] = tex;
+        return tex;
+    }
+
     public static string TypeName(string t)
     {
         switch (t)

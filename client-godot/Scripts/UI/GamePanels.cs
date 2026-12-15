@@ -79,6 +79,22 @@ public abstract partial class GameWindow : PanelContainer
         var row = new HBoxContainer();
         list.AddChild(row);
         var it = GameDB.Item(itemId);
+        var icon = GameDB.ItemIcon(itemId);
+        if (icon != null)
+        {
+            var box = new Panel { CustomMinimumSize = new Vector2(84, 84), MouseFilter = MouseFilterEnum.Ignore, SizeFlagsVertical = SizeFlags.ShrinkCenter };
+            var frame = it != null && it.Unique ? GameDB.UniqueColor : it != null && it.Rare ? GameDB.RareColor : new Color(0.42f, 0.4f, 0.46f);
+            var sb = new StyleBoxFlat { BgColor = new Color(0.09f, 0.085f, 0.11f), BorderColor = frame };
+            sb.SetBorderWidthAll(it != null && (it.Rare || it.Unique) ? 3 : 2);
+            sb.SetCornerRadiusAll(6);
+            box.AddThemeStyleboxOverride("panel", sb);
+            box.AddChild(UiKit.Fill(new TextureRect
+            {
+                Texture = icon, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Ignore,
+            }));
+            row.AddChild(box);
+        }
         var name = new RichTextLabel
         {
             BbcodeEnabled = true, FitContent = true, ScrollActive = false,
@@ -157,6 +173,12 @@ public partial class ItemSlot : Button
         var it = GameDB.Item(ItemId);
         var col = GameDB.ItemColor(it);
         var inner = r.Grow(-8);
+        var icon = GameDB.ItemIcon(ItemId);
+        if (icon != null)
+        {
+            DrawIconSlot(inner, it, icon, font);
+            return;
+        }
         DrawRect(inner, col.Darkened(0.55f));
         DrawRect(inner, col, false, it != null && (it.Rare || it.Unique) ? 5 : 3);
         if (it != null && it.Unique) DrawRect(inner.Grow(-6), GameDB.UniqueColor, false, 2);
@@ -184,6 +206,35 @@ public partial class ItemSlot : Button
             DrawString(font, new Vector2(Size.X - cw - 12, Size.Y - 14), c, HorizontalAlignment.Left, -1, fc, new Color(1f, 0.92f, 0.6f));
         }
     }
+    /// İkonlu kare: koyu zemin, nadirlik renginde çerçeve, ortada ikon; artı sol üstte, adet sağ altta.
+    void DrawIconSlot(Rect2 inner, ItemDef it, Texture2D icon, Font font)
+    {
+        bool rare = it != null && it.Rare, unique = it != null && it.Unique;
+        var frame = unique ? GameDB.UniqueColor : rare ? GameDB.RareColor : new Color(0.42f, 0.4f, 0.46f);
+        DrawRect(inner, new Color(0.09f, 0.085f, 0.11f));
+        // Nadir/unique eşyada içe doğru hafif renkli parıltı.
+        if (rare || unique)
+            for (int i = 0; i < 4; i++)
+                DrawRect(inner.Grow(-2 - i * 4), new Color(frame, 0.10f - i * 0.02f), false, 4);
+        var area = inner.Grow(-Size.X * 0.04f);
+        DrawTextureRect(icon, area, false);
+        DrawRect(inner, frame, false, rare || unique ? 4 : 2);
+        if (unique) DrawRect(inner.Grow(-5), new Color(GameDB.UniqueColor, 0.55f), false, 1.5f);
+        if (Plus > 0)
+            ShadowText(font, $"+{Plus}", new Vector2(14, 14 + Size.Y * 0.16f), (int)(Size.Y * 0.2f),
+                Plus >= 7 ? GameDB.UniqueColor : new Color(1f, 0.92f, 0.6f), false);
+        if (Count > 1)
+            ShadowText(font, Count.ToString(), new Vector2(Size.X - 12, Size.Y - 14), (int)(Size.Y * 0.2f),
+                new Color(1f, 0.95f, 0.75f), true);
+    }
+
+    void ShadowText(Font font, string t, Vector2 pos, int fs, Color col, bool alignRight)
+    {
+        if (alignRight) pos.X -= font.GetStringSize(t, HorizontalAlignment.Left, -1, fs).X;
+        DrawStringOutline(font, pos, t, HorizontalAlignment.Left, -1, fs, Mathf.Max(4, fs / 5), new Color(0, 0, 0, 0.9f));
+        DrawString(font, pos, t, HorizontalAlignment.Left, -1, fs, col);
+    }
+
     void DrawGold(Font font)
     {
         var gold = new Color(0.95f, 0.76f, 0.25f);
@@ -232,6 +283,7 @@ public partial class ItemSlot : Button
 public partial class ItemPopup : PanelContainer
 {
     RichTextLabel _text;
+    TextureRect _icon;
     HBoxContainer _buttons;
 
     public ItemPopup()
@@ -240,10 +292,20 @@ public partial class ItemPopup : PanelContainer
         AddThemeStyleboxOverride("panel", UiTheme.Box(UiTheme.PanelLight, 24));
         var v = new VBoxContainer();
         AddChild(v);
-        _text = new RichTextLabel { BbcodeEnabled = true, FitContent = true, ScrollActive = false, MouseFilter = MouseFilterEnum.Ignore };
+        var top = new HBoxContainer();
+        top.AddThemeConstantOverride("separation", 16);
+        v.AddChild(top);
+        _icon = new TextureRect
+        {
+            CustomMinimumSize = new Vector2(128, 128), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Ignore,
+            SizeFlagsVertical = SizeFlags.ShrinkBegin,
+        };
+        top.AddChild(_icon);
+        _text = new RichTextLabel { BbcodeEnabled = true, FitContent = true, ScrollActive = false, MouseFilter = MouseFilterEnum.Ignore, SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(580, 0) };
         _text.AddThemeFontSizeOverride("normal_font_size", UiTheme.FontSmall);
         _text.AddThemeFontSizeOverride("bold_font_size", UiTheme.FontNormal);
-        v.AddChild(_text);
+        top.AddChild(_text);
         _buttons = new HBoxContainer();
         _buttons.AddThemeConstantOverride("separation", 10);
         v.AddChild(_buttons);
@@ -253,6 +315,8 @@ public partial class ItemPopup : PanelContainer
     public void Show(string itemId, int count, IEnumerable<(string, Action)> actions, int plus = 0)
     {
         var it = GameDB.Item(itemId);
+        _icon.Texture = GameDB.ItemIcon(itemId);
+        _icon.Visible = _icon.Texture != null;
         _text.Text = $"[b]{GameDB.ColoredName(itemId, plus)}[/b]" +
                      (count > 1 ? $"  x{count}" : "") + "\n" + GameDB.Describe(it, plus) +
                      (it != null && it.SellPrice > 0 ? $"\n[color=#a0a4ad]Tüccara satış: {it.SellPrice} Gold[/color]" : "");
@@ -313,6 +377,12 @@ public partial class InventoryWindow : GameWindow
             _equip[(int)s] = slot;
         }
         _gold = UiKit.Label(left, "", UiTheme.FontNormal, UiTheme.Accent);
+        // İkon lisansı (CC BY 3.0) yazar adı ister; ayrıntı: Esya/KAYNAKLAR.md.
+        left.AddChild(new Control { SizeFlagsVertical = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
+        var credit = UiKit.Label(left, "Eşya ikonları: Lorc, Delapouite, Skoll, Lucas, DarkZaitzev, Caro Asercion, Sbed, Willdabeast, Sparker, Kier Heyl — game-icons.net, CC BY 3.0",
+            UiTheme.FontSmall - 8, new Color(UiTheme.TextDim, 0.6f));
+        credit.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        credit.CustomMinimumSize = new Vector2(540, 0);
 
         // Sağ: çanta yuvaları.
         var right = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
@@ -357,7 +427,7 @@ public partial class InventoryWindow : GameWindow
         _gold.Text = Gold(Client.Me?.Gold ?? 0);
     }
 
-    void SlotPressed(int idx)
+    public void SlotPressed(int idx)
     {
         var s = _slots[idx];
         if (string.IsNullOrEmpty(s.ItemId)) return;

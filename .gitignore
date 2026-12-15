@@ -26,7 +26,8 @@ client-unity/Assets/Packages/
 
 # Windows servisleri (WinSW, loglar) ve kurulu araçlar
 services/
-tools/
+tools/*
+!tools/esya-ikonlari/
 
 # Godot projesinin proje/çözüm dosyaları depoda kalmalı
 !client-godot/*.csproj
