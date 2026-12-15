@@ -30,6 +30,10 @@ func main() {
 		app.Fatal(log, "oyun verisi okunamadı", err)
 	}
 	if *checkData {
+		for _, h := range data.Maps {
+			b, hs := h.Terrain.Fingerprint()
+			fmt.Printf("Arazi %d (%s): parmak izi %d %.6f\n", h.ID, h.Ad, b, hs)
+		}
 		fmt.Printf("Oyun verisi sorunsuz: %d eşya, %d skill, %d canavar türü, %d bölge, en yüksek seviye %d.\n",
 			len(data.Items), len(data.Skills), len(data.Monsters), len(data.Areas), data.MaxLevel)
 		return

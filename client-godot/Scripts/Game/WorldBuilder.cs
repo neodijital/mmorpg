@@ -1,4 +1,5 @@
-// Dünya: gökyüzü, güneş, sis, bölgelerin zemin dokuları ve ağaç/bitki/kayaları (Nature.cs, Doga/ klasörü).
+// Dünya: gökyüzü, güneş, sis, bölgelerin arazisi (tepeler, dağlar, uçurumlar: Terrain.cs), zemin dokuları,
+// ağaç/bitki/kayaları (Nature.cs, Doga/ klasörü) ve şehrin kalesi (Castle.cs, Kale/ klasörü).
 // Gerçek harita (glTF/tscn sahnesi) gelince res://Harita/harita.tscn olarak kaydet; bu sınıf onu yükler.
 // Şehrin haritası (Çayırlar) 0..1024 (X ve Z); doğma noktası yaklaşık (500, 500).
 // Diğer haritalar (bölgeler) sunucudan GameData ile gelir; dünyada X ekseninde yan yana dizilir
@@ -17,7 +18,8 @@ public partial class WorldBuilder : Node3D
     WorldEnvironment _env;
     Color _fogTarget;
     double _mapCheck;
-    readonly System.Collections.Generic.HashSet<int> _built = new System.Collections.Generic.HashSet<int> { 1 };
+    readonly System.Collections.Generic.HashSet<int> _built = new System.Collections.Generic.HashSet<int>();
+    bool _prebuilt;
 
     public override void _Ready()
     {
@@ -29,7 +31,6 @@ public partial class WorldBuilder : Node3D
             AddChild(map.Instantiate());
             return;
         }
-        BuildCityMap();
     }
 
     void BuildEnvironment()
@@ -77,12 +78,23 @@ public partial class WorldBuilder : Node3D
             if (GameDB.Ready)
             {
                 foreach (var m in GameDB.Maps)
-                    if (_built.Add(m.Id)) BuildMap(m);
+                {
+                    if (m.Terrain != null) Terrain.Start(m);          // arka planda hesaplanır, bitince kurulur
+                    else if (_built.Add(m.Id)) BuildMap(m, null);      // eski sunucu: düz zemin
+                }
                 var me = LocalPlayer.Instance;
                 var cur = me != null ? GameDB.MapAt(me.Position.X, me.Position.Z) : null;
                 if (cur != null && !string.IsNullOrEmpty(cur.FogColor))
                     _fogTarget = GameDB.ParseColor(cur.FogColor, _fogTarget);
             }
+        }
+        // Arazisi hesaplanan haritayı kur (karede bir tane: takılma olmasın).
+        if (GameDB.Ready)
+        {
+            var t = Terrain.Poll();
+            if (t != null)
+                foreach (var m in GameDB.Maps)
+                    if (m.Id == t.MapId && _built.Add(m.Id)) BuildMap(m, t);
         }
         if (_env != null)
         {
@@ -92,7 +104,7 @@ public partial class WorldBuilder : Node3D
     }
 
     /// Bir bölge haritasının zemini (bölgeye özel dokular, yol) ve ağaç/bitki/kayaları (Nature.cs).
-    void BuildMap(Mmo.Net.Proto.MapDef m)
+    void BuildMap(Mmo.Net.Proto.MapDef m, TerrainMap terrain)
     {
         var area = new Rect2(m.Min.X, m.Min.Z, m.Max.X - m.Min.X, m.Max.Z - m.Min.Z);
         var ground = GameDB.ParseColor(m.GroundColor, new Color(0.27f, 0.42f, 0.21f));
@@ -101,32 +113,27 @@ public partial class WorldBuilder : Node3D
         var gates = new System.Collections.Generic.List<Vector2>();
         foreach (var g in m.Gates) gates.Add(new Vector2(g.Pos.X, g.Pos.Z));
         Color? rock = string.IsNullOrEmpty(m.RockColor) ? null : GameDB.ParseColor(m.RockColor, new Color(0.5f, 0.5f, 0.52f));
-        BuildZone("Harita" + m.Id, th, area, m.Density, (ulong)(1000 + m.Id), rock, city, m.CityRadius, gates);
+        var node = BuildZone("Harita" + m.Id, th, area, m.Density, (ulong)(1000 + m.Id), rock, city, m.CityRadius, gates, terrain);
+        if (m.Castle != null && m.Castle.Half > 0) Castle.Build(node, m.Castle);
     }
 
-    /// Şehrin haritası (Çayırlar) oyun verisi gelmeden de görünsün diye sabit değerlerle kurulur
-    /// (server/data/genel.yaml → sehir ve haritalar.yaml → cayirlar geçitleri).
-    void BuildCityMap()
-    {
-        var gates = new System.Collections.Generic.List<Vector2> { new Vector2(488, 526), new Vector2(500, 526), new Vector2(512, 526) };
-        BuildZone("Harita1", Nature.Themes[0], new Rect2(0, 0, MapSize, MapSize), 1f, 1001, null,
-            new Vector2(500, 500), 40f, gates);
-    }
-
-    void BuildZone(string name, Nature.Theme th, Rect2 area, float density, ulong seed, Color? rock,
-        Vector2? city, float cityRadius, System.Collections.Generic.List<Vector2> gates)
+    Node3D BuildZone(string name, Nature.Theme th, Rect2 area, float density, ulong seed, Color? rock,
+        Vector2? city, float cityRadius, System.Collections.Generic.List<Vector2> gates, TerrainMap terrain)
     {
         var node = new Node3D { Name = name };
         AddChild(node);
         float plazaR = city.HasValue ? Mathf.Max(12f, cityRadius * 0.4f) : 0f;
-        node.AddChild(new MeshInstance3D
-        {
-            Name = "Zemin",
-            Mesh = new PlaneMesh { Size = area.Size + new Vector2(40, 40) },
-            MaterialOverride = Nature.GroundMaterial(th, area, city, plazaR, city.HasValue),
-            Position = new Vector3(area.GetCenter().X, 0, area.GetCenter().Y),
-            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-        });
+        var groundMat = Nature.GroundMaterial(th, area, city, plazaR, city.HasValue);
+        if (terrain != null) terrain.BuildMeshes(node, groundMat);
+        else
+            node.AddChild(new MeshInstance3D
+            {
+                Name = "Zemin",
+                Mesh = new PlaneMesh { Size = area.Size + new Vector2(40, 40) },
+                MaterialOverride = groundMat,
+                Position = new Vector3(area.GetCenter().X, 0, area.GetCenter().Y),
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            });
 
         var center = city ?? area.GetCenter();
         float pathClear = th.PathWidth * 0.5f + 5f;
@@ -155,10 +162,13 @@ public partial class WorldBuilder : Node3D
                 if (dc < plazaR + 3f) return true;                 // meydan
                 if (dc < cityRadius + 4f && !d.Small) return true; // şehirde sadece çiçek/ot
             }
+            // Dik yamaçta ve uçurumda ağaç/çalı olmaz (kayalar olabilir).
+            if (terrain != null && !terrain.WalkableLocal(p.X - area.Position.X, p.Y) && !d.Rock) return true;
             return false;
-        }, rings);
+        }, rings, terrain);
+        return node;
     }
 
-    /// Zemin yüksekliği. Şimdilik düz; harita gelince burada fizik ışını ile bakılacak.
-    public static float GroundHeight(float x, float z) => 0f;
+    /// Zemin yüksekliği (Terrain.cs: arazinin görünen yüzeyi; hazır değilse 0).
+    public static float GroundHeight(float x, float z) => Terrain.Height(x, z);
 }

@@ -13,6 +13,15 @@
 # zemin, agac: istemci 0.8.0'dan beri her bölgeyi kendi dokuları ve ağaç çeşitleriyle çizer (client-godot/Scripts/Game/Nature.cs,
 #           id 1-4). Yeni bir haritada istemci, zemin rengi en yakın olan bölgenin görünümünü kullanır.
 # sik: ağaç ve kaya sıklığı (1 = normal, 2 = iki kat).
+# arazi: haritanın engebesi (istemci 0.10.0'dan beri). Sunucu dik yamaçlara, uçurumlara ve surlara yürümeye izin vermez.
+#   engebe: her yerdeki yumuşak dalgaların yüksekliği (m).
+#   dag / dag_kalinlik: harita kenarlarını çeviren dağların yüksekliği ve içeri doğru genişliği (m).
+#   tepe / ic_dag / yayla / cukur: rastgele yerleştirilen tepe (üstüne çıkılır), dağ (zirvesine çıkılmaz),
+#     yayla (kenarları uçurum) ve çukur sayısı. Canavar bölgelerine, boss yerlerine, geçitlere, girişe,
+#     şehre ve yollara dağ/yayla konmaz. Aynı tohumla hep aynı yerlere düşerler.
+#   tohum: rastgele yerleşimi değiştirmek için başka bir sayı yaz.
+#   ozel: elle yer şekli: - { tur: dag, x: 300, z: 600, yaricap: 60, yukseklik: 40 }  (tur: tepe, dag, yayla, cukur)
+#   Yollar (şehirde dört yöne, bölgelerde güneyden kuzeye), şehir, giriş ve geçitler her zaman düzdür.
 
 boyut: 1024
 aralik: 1536
@@ -27,6 +36,7 @@ haritalar:
     agac: "#337333"
     kaya: "#808085"
     sis: "#8ca1b8"
+    arazi: { engebe: 9, dag: 55, dag_kalinlik: 90, tepe: 26, ic_dag: 8, yayla: 3 }
     gecitler:
       # Şehirde, pazarın kuzeyinde yan yana duran geçit taşları
       - { hedef: orman,    x: 488, z: 526 }
@@ -43,6 +53,7 @@ haritalar:
     kaya: "#5a5f5a"
     sis: "#6a7f70"
     sik: 2.2
+    arazi: { engebe: 10, dag: 55, dag_kalinlik: 80, tepe: 20, ic_dag: 9 }
     gecitler:
       - { hedef: cayirlar, x: 512, z: 45 }
       - { hedef: bataklik, x: 512, z: 990 }
@@ -57,6 +68,7 @@ haritalar:
     kaya: "#4a4a40"
     sis: "#7a8a78"
     sik: 0.8
+    arazi: { engebe: 3, dag: 35, dag_kalinlik: 70, tepe: 6, ic_dag: 4, cukur: 25 }
     gecitler:
       - { hedef: cayirlar, x: 512, z: 45 }
       - { hedef: kanyon,   x: 512, z: 990 }
@@ -71,5 +83,6 @@ haritalar:
     kaya: "#a0583a"
     sis: "#c0906a"
     sik: 1.4
+    arazi: { engebe: 5, dag: 60, dag_kalinlik: 80, tepe: 8, ic_dag: 5, yayla: 22 }
     gecitler:
       - { hedef: cayirlar, x: 512, z: 45 }

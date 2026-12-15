@@ -23,7 +23,7 @@ Dosyalar:
 | `seviyeler.yaml` | Her seviye için gereken XP |
 | `yetenekler.yaml` | Skill'ler |
 | `canavarlar.yaml` | Canavar türleri ve ne düşürdükleri |
-| `haritalar.yaml` | Haritalar (bölgeler): seviye bandı, giriş noktası, geçit taşları, geçici renkler |
+| `haritalar.yaml` | Haritalar (bölgeler): seviye bandı, giriş noktası, geçit taşları, renkler, arazi (tepeler, dağlar, yaylalar) |
 | `bolgeler.yaml` | Canavarların hangi haritada, nerede, kaç tane doğduğu |
 | `bosslar.yaml` | Bossların günde kaç kez, nerede çıktığı |
 | `esyalar.yaml` | İksirler, silahlar, zırhlar, nadir ve unique eşyalar, parşömenler ve fiyatları |

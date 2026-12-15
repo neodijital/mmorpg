@@ -461,6 +461,64 @@ message MapDef {
   repeated MapGate gates = 13;    // geçit taşları
   Vec2 city = 14;                 // haritada şehir varsa merkezi (yoksa boş)
   float city_radius = 15;         // şehrin güvenli alan yarıçapı
+  TerrainDef terrain = 16;        // arazi (tepeler, dağlar, yaylalar); istemci 0.10.0+
+  CastleDef castle = 17;          // şehrin kalesi (varsa)
+}
+
+// Haritanın arazi tarifi. Koordinatlar HARİTANIN KENDİ koordinatıdır (0..size); dünya koordinatı = min.x + x.
+// Yükseklik ve yürünemez yerler bu tariften sunucuda ve istemcide aynı formülle hesaplanır
+// (server/internal/terrain/terrain.go ve client-godot/Scripts/Game/Terrain.cs).
+message TerrainDef {
+  uint32 seed = 1;
+  float size = 2;
+  float rough = 3;
+  float mount = 4;
+  float mount_width = 5;
+  float max_slope = 6;
+  repeated TerrainFeature features = 7;
+  repeated TerrainFlat flats = 8;
+  repeated TerrainRoad roads = 9;
+  repeated TerrainBox blocks = 10;   // yürünemeyen kutular (surlar, kuleler)
+}
+
+message TerrainFeature {
+  int32 kind = 1;   // 0 tepe, 1 dağ, 2 yayla, 3 çukur
+  float x = 2;
+  float z = 3;
+  float r = 4;
+  float h = 5;
+}
+
+message TerrainFlat {
+  float x = 1;
+  float z = 2;
+  float r = 3;
+  float blend = 4;
+}
+
+message TerrainRoad {
+  float x0 = 1;
+  float z0 = 2;
+  float x1 = 3;
+  float z1 = 4;
+  float w = 5;
+  float blend = 6;
+}
+
+message TerrainBox {
+  float min_x = 1;
+  float min_z = 2;
+  float max_x = 3;
+  float max_z = 4;
+}
+
+// Şehrin kalesi: kare surlar, dört yönde kapı. center dünya koordinatıdır.
+message CastleDef {
+  Vec2 center = 1;
+  float half = 2;          // merkezden surlara uzaklık
+  float gate = 3;          // kapı açıklığı
+  float thickness = 4;
+  float height = 5;
 }
 
 // Canavarların sürekli doğduğu bölge (bolgeler.yaml). Koordinatlar dünya koordinatıdır.

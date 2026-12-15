@@ -22,6 +22,7 @@ public static class Nature
         public bool Small;          // küçük: gölge yok, daha yakında kaybolur
         public bool Water;          // sadece bataklıkta su kenarına (nilüfer)
         public bool Tree;           // ağaç: korular halinde toplanır
+        public bool Rock;           // kaya: dik yamaçlara da konur
         public Decor(float weight, float minS, float maxS, params string[] models)
         { Weight = weight; MinScale = minS; MaxScale = maxS; Models = models; }
     }
@@ -31,6 +32,9 @@ public static class Nature
         public string Key;
         public Color RefGround;                 // tema seçimi için (haritalar.yaml zemin rengine en yakın)
         public string TexA, TexB, TexPath, TexPlaza;
+        public string TexRock;                  // dağ yamaçları ve uçurumlar
+        public float TileRock = 9f, RockHeight = 22f;
+        public Color RockTint = Colors.White;
         public float TileA = 5f, TileB = 7f, TilePath = 6f;
         public float BAmount = 0.35f, Water;
         public Color Tint = Colors.White;
@@ -53,6 +57,7 @@ public static class Nature
         {
             Key = "cayirlar", RefGround = C("#456b36"),
             TexA = "grass004.jpg", TexB = "forrest_ground_01.jpg", TexPath = "rocky_trail.jpg", TexPlaza = "pavingstones009.jpg",
+            TexRock = "aerial_rocks_02.jpg", RockTint = new Color(0.78f, 0.78f, 0.74f), RockHeight = 20f,
             TileA = 5f, TileB = 8f, BAmount = 0.30f, Tint = new Color(0.60f, 0.64f, 0.56f), PathWidth = 5f,
             Palette = { ["Green"] = C("#3d6a2b"), ["DarkGreen"] = C("#2c5223") },
             Count = 1700,
@@ -64,7 +69,7 @@ public static class Nature
                 new Decor(1.6f, 1.6f, 2.4f, "Bush_1", "Bush_2", "BushBerries_1", "BushBerries_2"),
                 new Decor(2.2f, 1.2f, 1.8f, "Flowers", "Plant_5") { Small = true },
                 new Decor(2.5f, 1.3f, 2.0f, "Grass", "Grass_Short") { Small = true },
-                new Decor(0.8f, 2.0f, 4.0f, "Rock_1", "Rock_2", "Rock_3", "Rock_4", "Rock_5"),
+                new Decor(0.8f, 2.0f, 4.0f, "Rock_1", "Rock_2", "Rock_3", "Rock_4", "Rock_5") { Rock = true },
                 new Decor(0.4f, 2.0f, 2.6f, "TreeStump", "WoodLog"),
             },
         },
@@ -72,6 +77,7 @@ public static class Nature
         {
             Key = "orman", RefGround = C("#2f4a26"),
             TexA = "grass001.jpg", TexB = "brown_mud_leaves_01.jpg", TexPath = "forest_ground_04.jpg",
+            TexRock = "aerial_rocks_02.jpg", RockTint = new Color(0.62f, 0.66f, 0.58f), RockHeight = 24f,
             TileA = 5f, TileB = 6f, BAmount = 0.50f, Tint = new Color(0.56f, 0.60f, 0.52f), PathWidth = 5f,
             Palette = { ["Green"] = C("#2a5627"), ["DarkGreen"] = C("#1d4121") },
             Count = 1600, Groves = 55, GroveRadius = 32f, GroveShare = 0.85f,
@@ -82,7 +88,7 @@ public static class Nature
                 new Decor(0.6f, 2.8f, 3.6f, "BirchTree_2", "CommonTree_Autumn_1") { Tree = true },
                 new Decor(1.8f, 1.8f, 2.6f, "Bush_1", "Bush_2", "Plant_3") { Small = true },
                 new Decor(1.8f, 1.3f, 2.2f, "Grass_2", "Plant_2") { Small = true },
-                new Decor(1.0f, 2.0f, 3.6f, "Rock_Moss_1", "Rock_Moss_2", "Rock_Moss_3", "Rock_Moss_4"),
+                new Decor(1.0f, 2.0f, 3.6f, "Rock_Moss_1", "Rock_Moss_2", "Rock_Moss_3", "Rock_Moss_4") { Rock = true },
                 new Decor(0.7f, 2.0f, 2.6f, "TreeStump_Moss", "WoodLog_Moss"),
             },
         },
@@ -90,6 +96,7 @@ public static class Nature
         {
             Key = "bataklik", RefGround = C("#3a4a30"),
             TexA = "brown_mud_02.jpg", TexB = "mud_forest.jpg", TexPath = "forest_ground_04.jpg",
+            TexRock = "mossy_rock.jpg", RockTint = new Color(0.62f, 0.64f, 0.56f), RockHeight = 18f,
             TileA = 6f, TileB = 7f, BAmount = 0.30f, Water = 0.30f, Tint = new Color(0.66f, 0.70f, 0.62f), PathWidth = 4.5f,
             Palette = { ["Green"] = C("#4a5628"), ["DarkGreen"] = C("#3a4423"), ["Wood"] = C("#4a3a2c") },
             Count = 1900, Groves = 50, GroveRadius = 26f, GroveShare = 0.7f,
@@ -100,7 +107,7 @@ public static class Nature
                 new Decor(0.6f, 2.4f, 3.2f, "BirchTree_Dead_1", "BirchTree_Dead_2") { Tree = true },
                 new Decor(2.6f, 1.4f, 2.4f, "Grass", "Grass_2", "Plant_4") { Small = true },
                 new Decor(1.6f, 1.6f, 2.4f, "Lilypad") { Small = true, Water = true },
-                new Decor(0.9f, 2.0f, 3.2f, "Rock_Moss_1", "Rock_Moss_2", "Rock_Moss_3"),
+                new Decor(0.9f, 2.0f, 3.2f, "Rock_Moss_1", "Rock_Moss_2", "Rock_Moss_3") { Rock = true },
                 new Decor(0.7f, 2.0f, 2.6f, "WoodLog_Moss", "TreeStump_Moss"),
             },
         },
@@ -108,13 +115,14 @@ public static class Nature
         {
             Key = "kanyon", RefGround = C("#8a4a2a"),
             TexA = "red_sand.jpg", TexB = "cracked_red_ground.jpg", TexPath = "rocky_trail.jpg", Saturation = 0.72f, PathBright = 0.72f,
+            TexRock = "cliff_side.jpg", TileRock = 12f, RockTint = new Color(0.92f, 0.78f, 0.70f), RockHeight = 14f,
             TileA = 6f, TileB = 7f, BAmount = 0.40f, Tint = new Color(0.80f, 0.72f, 0.68f), PathWidth = 6f,
             Palette = { ["Green"] = C("#5f7a3a"), ["Wood"] = C("#6a4a34") },
             Count = 1100, Groves = 25, GroveRadius = 20f, GroveShare = 0.3f,
             Decors = new[]
             {
-                new Decor(3.0f, 2.5f, 6.5f, "Rock_1", "Rock_2", "Rock_3", "Rock_4", "Rock_5", "Rock_6", "Rock_7"),
-                new Decor(0.9f, 8f, 16f, "Rock_4", "Rock_6", "Rock_7", "Rock_5"),   // kaya kütleleri
+                new Decor(3.0f, 2.5f, 6.5f, "Rock_1", "Rock_2", "Rock_3", "Rock_4", "Rock_5", "Rock_6", "Rock_7") { Rock = true },
+                new Decor(0.9f, 8f, 16f, "Rock_4", "Rock_6", "Rock_7", "Rock_5") { Rock = true },   // kaya kütleleri
                 new Decor(1.6f, 1.6f, 2.8f, "Cactus_1", "Cactus_2", "Cactus_3", "Cactus_4", "Cactus_5"),
                 new Decor(0.6f, 1.6f, 2.4f, "CactusFlowers_2", "CactusFlowers_3"),
                 new Decor(0.8f, 2.4f, 3.4f, "CommonTree_Dead_1", "CommonTree_Dead_3", "BirchTree_Dead_1") { Tree = true },
@@ -203,6 +211,15 @@ public static class Nature
         m.SetShaderParameter("b_amount", th.BAmount);
         m.SetShaderParameter("tint", new Vector3(th.Tint.R, th.Tint.G, th.Tint.B));
         m.SetShaderParameter("water_amount", th.Water);
+        var rockTex = Tex(th.TexRock);
+        if (rockTex != null)
+        {
+            m.SetShaderParameter("tex_rock", rockTex);
+            m.SetShaderParameter("tile_rock", th.TileRock);
+            m.SetShaderParameter("rock_tint", new Vector3(th.RockTint.R, th.RockTint.G, th.RockTint.B));
+            m.SetShaderParameter("rock_height", th.RockHeight);
+            m.SetShaderParameter("rock_amount", 1f);
+        }
         m.SetShaderParameter("saturation", th.Saturation);
         m.SetShaderParameter("path_bright", th.PathBright);
         var center = plaza ?? area.GetCenter();
@@ -277,7 +294,7 @@ public static class Nature
 
     /// Haritaya süsleri saçar. keepOut: bu noktaya true dönen yerlere hiçbir şey konmaz (yol, geçit, şehir).
     public static void Scatter(Node3D parent, Theme th, Rect2 area, float density, ulong seed, Color? rockColor,
-        System.Func<Vector2, Decor, bool> keepOut, IList<Vector2> extraGroves = null)
+        System.Func<Vector2, Decor, bool> keepOut, IList<Vector2> extraGroves = null, TerrainMap terrain = null)
     {
         var rnd = new RandomNumberGenerator { Seed = seed };
         float total = 0;
@@ -301,6 +318,7 @@ public static class Nature
             {
                 // Nilüfer: gölgelendiricideki su lekesiyle aynı gürültü (yaklaşık).
                 float w = NoiseAt(p, 0.0035f, 0f) * 0.55f + NoiseAt(p, 0.013f, 0.31f) * 0.45f;
+                if (terrain != null) w -= Mathf.Clamp(terrain.SurfaceLocal(p.X - terrain.OffX, p.Y), -2.5f, 3f) * 0.12f;
                 if (w < 1f - th.Water + 0.06f) return false;
             }
             if (keepOut(p, dec)) return false;
@@ -312,7 +330,24 @@ public static class Nature
             float v = rnd.RandfRange(0.85f, 1.12f);
             var tintC = new Color(v * rnd.RandfRange(0.96f, 1.04f), v, v * rnd.RandfRange(0.94f, 1.02f));
             if (!buckets.TryGetValue((model, cell), out var list)) buckets[(model, cell)] = list = new List<(Transform3D, Color)>();
-            list.Add((new Transform3D(basis, new Vector3(p.X, dec.Water ? 0.02f : -0.05f, p.Y)), tintC));
+            float y = dec.Water ? 0.02f : -0.05f;
+            if (terrain != null)
+            {
+                float lx = p.X - terrain.OffX;
+                y += terrain.SurfaceLocal(lx, p.Y);
+                // Yamaçta gövde havada kalmasın: en alçak köşeye otur.
+                float r = dec.Small ? 0.3f : 0.8f * s;
+                y = Mathf.Min(y, Mathf.Min(Mathf.Min(terrain.SurfaceLocal(lx - r, p.Y), terrain.SurfaceLocal(lx + r, p.Y)),
+                    Mathf.Min(terrain.SurfaceLocal(lx, p.Y - r), terrain.SurfaceLocal(lx, p.Y + r))) - 0.05f);
+                if (dec.Rock)
+                {
+                    // Kaya yamaca otursun: yüzey normaline göre eğ.
+                    var n = terrain.NormalLocal(lx, p.Y);
+                    var tilt = new Basis(new Quaternion(Vector3.Up, n));
+                    basis = tilt * basis;
+                }
+            }
+            list.Add((new Transform3D(basis, new Vector3(p.X, y, p.Y)), tintC));
             decorOf[model] = dec;
             return true;
         }
@@ -340,6 +375,24 @@ public static class Nature
                 if (ok > 0) placed++;
             }
             else if (Put(p, dec)) placed++;
+        }
+
+        // Dağların dik yamaçlarına ve uçurumlara ek kayalar (dağlar çıplak görünmesin).
+        if (terrain != null)
+        {
+            Decor rockDec = null;
+            foreach (var d in th.Decors) if (d.Rock && (rockDec == null || d.MaxScale < rockDec.MaxScale)) rockDec = d;
+            if (rockDec != null)
+            {
+                int want = (int)(th.Count * 0.22f), got = 0;
+                for (int i = 0; i < want * 6 && got < want; i++)
+                {
+                    var p = new Vector2(area.Position.X + rnd.RandfRange(8, area.Size.X - 8), area.Position.Y + rnd.RandfRange(8, area.Size.Y - 8));
+                    if (terrain.WalkableLocal(p.X - terrain.OffX, p.Y)) continue;
+                    if (keepOut(p, rockDec)) continue;
+                    if (Put(p, rockDec)) got++;
+                }
+            }
         }
 
         int inst = 0;

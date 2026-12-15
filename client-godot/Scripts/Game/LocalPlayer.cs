@@ -127,7 +127,7 @@ public partial class LocalPlayer : Node3D
                 {
                     var dir = to / dist;
                     float step = Mathf.Min(_speed * dt, dist - AutoStop);
-                    var p = ClampToMap(Position + dir * step);
+                    var p = Blocked(ClampToMap(Position + dir * step));
                     Position = RemoteEntity.Ground(p.X, p.Z);
                     float yaw = Mathf.Atan2(dir.X, dir.Z);
                     Rotation = new Vector3(0, Mathf.LerpAngle(Rotation.Y, yaw, 1f - Mathf.Exp(-20f * dt)), 0);
@@ -147,13 +147,20 @@ public partial class LocalPlayer : Node3D
                 right = new Vector3(b.X.X, 0, b.X.Z).Normalized();
             }
             Vector3 dir = fwd * input.Y + right * input.X;
-            var p = ClampToMap(Position + dir * (_speed * dt)); // joystick az itilirse yavaş yürür
+            var p = Blocked(ClampToMap(Position + dir * (_speed * dt))); // joystick az itilirse yavaş yürür
             Position = RemoteEntity.Ground(p.X, p.Z);
             if (dir.LengthSquared() > 0.0001f)
             {
                 float yaw = Mathf.Atan2(dir.X, dir.Z); // +Z ileri kuralı
                 Rotation = new Vector3(0, Mathf.LerpAngle(Rotation.Y, yaw, 1f - Mathf.Exp(-20f * dt)), 0);
             }
+        }
+
+        else
+        {
+            // Duruyor: arazi sonradan hesaplanınca da ayağı yere bassın.
+            float gy = WorldBuilder.GroundHeight(Position.X, Position.Z);
+            if (Mathf.Abs(Position.Y - gy) > 0.01f) Position = new Vector3(Position.X, gy, Position.Z);
         }
 
         _sendTimer += dt;
@@ -166,6 +173,18 @@ public partial class LocalPlayer : Node3D
             Client.SendMove(Position.X, Position.Z, yawDeg, moving);
         }
         _wasMoving = moving;
+    }
+
+    /// Dağın dik yamacına, uçuruma ya da sura yürünmez (sunucu da aynı hesapla denetler, Terrain.cs).
+    /// Önü kapalıysa yalnız bir eksende kayarak ilerlemeyi dener (duvar boyunca yürüme).
+    Vector3 Blocked(Vector3 p)
+    {
+        var o = Position;
+        if (!Terrain.Walkable(o.X, o.Z)) return p;                 // yürünemeyen yerde kaldıysa çıkabilsin
+        if (Terrain.PathWalkable(o.X, o.Z, p.X, p.Z)) return p;
+        if (Terrain.PathWalkable(o.X, o.Z, p.X, o.Z)) return new Vector3(p.X, p.Y, o.Z);
+        if (Terrain.PathWalkable(o.X, o.Z, o.X, p.Z)) return new Vector3(o.X, p.Y, p.Z);
+        return o;
     }
 
     /// Bulunduğumuz haritanın sınırları içinde tut (geçitle başka haritaya geçince sınırlar değişir).

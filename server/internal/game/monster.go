@@ -76,18 +76,60 @@ func (w *World) spawnMonsters() {
 	w.log.Info("canavarlar doğdu", "adet", len(w.monsters))
 }
 
-func (w *World) randomPointIn(a *gamedata.Area) (float32, float32) {
-	for range 20 {
+// monsterSpacing: canavarlar doğarken ve dolaşırken birbirine bundan fazla yaklaşmaz (metre).
+// wanderRadius: dolaşırken doğduğu yerden en fazla bu kadar uzağa gider.
+const (
+	monsterSpacing = 7
+	wanderRadius   = 14
+)
+
+// randomPointIn, bölgede yürünebilir ve başka canavarlara monsterSpacing'den uzak rastgele bir nokta.
+func (w *World) randomPointIn(a *gamedata.Area, self *Monster) (float32, float32) {
+	return w.randomPointAround(a.X, a.Z, a.Yaricap, self, a)
+}
+
+// randomPointAround, (cx, cz) çevresinde r yarıçap içinde (ve varsa bölgenin içinde) uygun bir nokta.
+func (w *World) randomPointAround(cx, cz, r float32, self *Monster, a *gamedata.Area) (float32, float32) {
+	var fx, fz float32
+	found := false
+	for try := range 30 {
 		ang := w.rng.Float64() * 2 * math.Pi
-		r := float32(math.Sqrt(w.rng.Float64())) * a.Yaricap
-		x := a.X + r*float32(math.Cos(ang))
-		z := a.Z + r*float32(math.Sin(ang))
+		rr := float32(math.Sqrt(w.rng.Float64())) * r
+		x := cx + rr*float32(math.Cos(ang))
+		z := cz + rr*float32(math.Sin(ang))
 		x, z = w.grid.Clamp(x, z)
-		if !w.inSafeZone(x, z) {
+		if w.inSafeZone(x, z) || !w.walkable(x, z) {
+			continue
+		}
+		if a != nil && !within(x, z, a.X, a.Z, a.Yaricap+2) {
+			continue
+		}
+		if !found {
+			fx, fz, found = x, z, true
+		}
+		// Son denemelerde aralık şartından vazgeç (bölge çok doluysa yine de doğsun).
+		if try >= 24 || !w.crowded(x, z, self) {
 			return x, z
 		}
 	}
-	return w.grid.Clamp(a.X, a.Z)
+	if found {
+		return fx, fz
+	}
+	return w.grid.Clamp(cx, cz)
+}
+
+// crowded, (x, z)'ye monsterSpacing'den yakın başka (canlı) bir canavar var mı.
+func (w *World) crowded(x, z float32, self *Monster) bool {
+	near := false
+	w.grid.ForEachNear(x, z, 1, func(e *Entity) {
+		if near || e.Kind != KindMonster || e.Dead || (self != nil && e.ID == self.ID) {
+			return
+		}
+		if within(x, z, e.X, e.Z, monsterSpacing) {
+			near = true
+		}
+	})
+	return near
 }
 
 func (w *World) inSafeZone(x, z float32) bool {
@@ -117,7 +159,7 @@ func (w *World) respawnMonster(m *Monster, now time.Time) {
 	m.wandering = false
 	clear(m.dmg)
 	m.lastHit = 0
-	m.X, m.Z = w.randomPointIn(m.area)
+	m.X, m.Z = w.randomPointIn(m.area, m)
 	m.homeX, m.homeZ = m.X, m.Z
 	m.Yaw = float32(w.rng.Float64() * 360) // yön derece: 0 = +Z, 90 = +X
 	m.wanderAt = now.Add(time.Duration(3+w.rng.IntN(10)) * time.Second)
@@ -144,6 +186,24 @@ func (w *World) moveToward(m *Monster, tx, tz, step, stopAt float32) bool {
 	}
 	mv := min(step, d-stopAt)
 	nx, nz := m.X+dx/d*mv, m.Z+dz/d*mv
+	if !w.walkable(nx, nz) && w.walkable(m.X, m.Z) {
+		// Dik yamaç / uçurum: yalnız bir eksende kayarak geçmeyi dene.
+		switch {
+		case w.walkable(nx, m.Z):
+			nz = m.Z
+		case w.walkable(m.X, nz):
+			nx = m.X
+		default:
+			nx, nz = m.X, m.Z
+		}
+		if nx == m.X && nz == m.Z {
+			if m.Moving {
+				m.Moving = false
+				m.dirty = true
+			}
+			return false
+		}
+	}
 	if w.inSafeZone(nx, nz) { // canavarlar şehre girmez
 		if m.Moving {
 			m.Moving = false
@@ -207,11 +267,14 @@ func (w *World) updateMonster(m *Monster, now time.Time, dt float32) {
 		}
 		// Arada bir bölgesinde dolaşır.
 		if !m.wandering && now.After(m.wanderAt) {
-			m.wanderX, m.wanderZ = w.randomPointIn(m.area)
+			// Doğduğu yerin yakınında kısa bir gezinti (bölgenin bir ucundan öbürüne yürüyüp
+			// başkalarıyla üst üste binmesinler).
+			m.wanderX, m.wanderZ = w.randomPointAround(m.homeX, m.homeZ, wanderRadius, m, m.area)
 			m.wandering = true
 		}
 		if m.wandering {
-			if w.moveToward(m, m.wanderX, m.wanderZ, m.def.Hiz*0.5*dt, 0) {
+			ox, oz := m.X, m.Z
+			if w.moveToward(m, m.wanderX, m.wanderZ, m.def.Hiz*0.5*dt, 0) || (ox == m.X && oz == m.Z) {
 				m.wandering = false
 				m.wanderAt = now.Add(time.Duration(5+w.rng.IntN(12)) * time.Second)
 			}
@@ -246,7 +309,16 @@ func (w *World) updateMonster(m *Monster, now time.Time, dt float32) {
 		}
 
 	case mReturn:
-		if w.moveToward(m, m.homeX, m.homeZ, m.def.Hiz*1.5*dt, 0) {
+		ox, oz := m.X, m.Z
+		arrived := w.moveToward(m, m.homeX, m.homeZ, m.def.Hiz*1.5*dt, 0)
+		if !arrived && ox == m.X && oz == m.Z {
+			// Yolu bir yamaç/uçurum kesiyor: evine dön (ışınlanır).
+			m.X, m.Z = m.homeX, m.homeZ
+			m.dirty = true
+			w.grid.Moved(&m.Entity)
+			arrived = true
+		}
+		if arrived {
 			m.state = mIdle
 			m.wanderAt = now.Add(time.Duration(3+w.rng.IntN(8)) * time.Second)
 		}

@@ -54,8 +54,11 @@ sehir:
   # Dirilme noktası (pazarın hemen önü)
   x: 500
   z: 492
-  # Bu yarıçap içinde canavar doğmaz, canavarlar buraya girmez
-  guvenli_yaricap: 40
+  # Bu yarıçap içinde canavar doğmaz, canavarlar buraya girmez (kalenin köşelerini de kapsamalı: en az sur.yari × 1.42)
+  guvenli_yaricap: 95
+  # Şehri çeviren kale: merkezden surlara uzaklık (yari), dört yöndeki kapıların genişliği, sur kalınlığı ve
+  # yüksekliği (metre). Surlardan ve kulelerden geçilmez; kapılar yollara açılır. yari: 0 yazılırsa kale olmaz.
+  sur: { yari: 64, kapi: 12, kalinlik: 3, yukseklik: 9 }
   # Dükkân ve pazar NPC'leri. Pazar şehrin tam ortasında.
   pazarci: { ad: "Pazarcı", x: 500, z: 500 }
   tuccar: { ad: "Tüccar", x: 508, z: 500 }

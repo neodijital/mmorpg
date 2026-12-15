@@ -315,6 +315,7 @@ func (w *World) join(e evJoin) joinResult {
 		// Kayıttaki konum haritasıyla uyuşmuyorsa (harita kaldırıldı vb.) şehirde başlat.
 		x, z = w.data.Genel.Sehir.X, w.data.Genel.Sehir.Z
 	}
+	x, z = w.unstuck(x, z)
 	p := &Player{
 		Entity: Entity{
 			ID: w.nextID, Kind: KindPlayer, Name: ch.Name,
@@ -524,7 +525,7 @@ func (w *World) handleMove(p *Player, req *pb.MoveRequest) {
 	allowed := w.cfg.MoveSpeed*dt*1.25 + 0.5 // ağ gecikmesi için pay
 	dx, dz := nx-p.X, nz-p.Z
 	dist := float32(math.Sqrt(float64(dx*dx + dz*dz)))
-	if dist > allowed || !w.sameMap(p.X, p.Z, nx, nz) {
+	if dist > allowed || !w.sameMap(p.X, p.Z, nx, nz) || !w.canWalk(p, nx, nz) {
 		w.stats.Corrections.Add(1)
 		w.correct(p)
 		p.lastMove = now

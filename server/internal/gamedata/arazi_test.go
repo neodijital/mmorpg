@@ -1,0 +1,105 @@
+package gamedata
+
+import (
+	"image"
+	"image/color"
+	"image/png"
+	"math"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+)
+
+// Haritaların arazisi: şehir, giriş, geçitler ve canavar bölgelerinin çoğu yürünebilir olmalı;
+// her haritada gerçekten engebe (yüksek yerler ve yürünemeyen dik yamaçlar) olmalı.
+func TestTerrainOfRepoData(t *testing.T) {
+	t0 := time.Now()
+	d, err := Load("../../data")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("yükleme (arazi dahil) %v", time.Since(t0))
+	for _, h := range d.Maps {
+		g := h.Terrain
+		if g == nil {
+			t.Fatalf("%s: arazi yok", h.Kod)
+		}
+		blocked, _ := g.Fingerprint()
+		var top float64
+		for z := float64(0); z <= float64(h.Size); z += 8 {
+			for x := float64(0); x <= float64(h.Size); x += 8 {
+				top = math.Max(top, h.TerrainDef.Height(x, z))
+			}
+		}
+		share := float64(blocked) / float64(g.N*g.N)
+		t.Logf("%s: %d yer şekli, en yüksek %.0f m, yürünemeyen %%%.1f", h.Kod, len(h.TerrainDef.Features), top, share*100)
+		if top < 20 || share < 0.01 || share > 0.45 {
+			t.Errorf("%s: arazi beklenmedik (yükseklik %.0f, yürünemeyen %%%.1f)", h.Kod, top, share*100)
+		}
+		for _, a := range d.Areas {
+			if a.Harita != h.Kod {
+				continue
+			}
+			ok, n := 0, 0
+			for r := float32(0); r <= a.Yaricap; r += 4 {
+				for k := 0; k < 16; k++ {
+					ang := float64(k) / 16 * 2 * math.Pi
+					n++
+					if g.Walkable(a.X-h.OffX+r*float32(math.Cos(ang)), a.Z+r*float32(math.Sin(ang))) {
+						ok++
+					}
+				}
+			}
+			if float64(ok) < 0.6*float64(n) {
+				t.Errorf("%s: %s bölgesinin çoğu yürünemez (%d/%d)", h.Kod, a.Canavar, ok, n)
+			}
+		}
+		if dir := os.Getenv("ARAZI_PNG"); dir != "" {
+			writeTerrainPNG(t, filepath.Join(dir, h.Kod+".png"), d, h)
+		}
+	}
+	// Kale: surun üstü yürünemez, kapı yürünür.
+	s := d.Genel.Sehir
+	if d.Walkable(s.X+s.Sur.Yari, s.Z+20) {
+		t.Error("doğu suru yürünebilir olmamalı")
+	}
+	if !d.Walkable(s.X+s.Sur.Yari, s.Z) || !d.Walkable(s.X, s.Z-s.Sur.Yari) {
+		t.Error("kale kapıları yürünebilir olmalı")
+	}
+}
+
+// writeTerrainPNG: haritanın yükseklik görüntüsü (yürünemeyen yerler kırmızı, canavar bölgeleri mavi).
+func writeTerrainPNG(t *testing.T, path string, d *Data, h *Harita) {
+	n := h.Terrain.N
+	img := image.NewRGBA(image.Rect(0, 0, n, n))
+	for j := 0; j < n; j++ {
+		for i := 0; i < n; i++ {
+			x, z := float32(i)*2+1, float32(j)*2+1
+			v := h.TerrainDef.Height(float64(x), float64(z))
+			c := uint8(math.Max(0, math.Min(255, 40+v*3.5)))
+			col := color.RGBA{c, c, c, 255}
+			if !h.Terrain.Walkable(x, z) {
+				col = color.RGBA{200, 40, 40, 255}
+			}
+			img.Set(i, n-1-j, col)
+		}
+	}
+	for _, a := range d.Areas {
+		if a.Harita != h.Kod {
+			continue
+		}
+		for k := 0; k < 64; k++ {
+			ang := float64(k) / 64 * 2 * math.Pi
+			x := (a.X - h.OffX + a.Yaricap*float32(math.Cos(ang))) / 2
+			z := (a.Z + a.Yaricap*float32(math.Sin(ang))) / 2
+			img.Set(int(x), n-1-int(z), color.RGBA{60, 120, 255, 255})
+		}
+	}
+	f, err := os.Create(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	png.Encode(f, img)
+}

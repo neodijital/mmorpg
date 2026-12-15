@@ -158,6 +158,7 @@ public partial class RemoteEntity : Node3D
     public override void _Process(double delta)
     {
         float k = 1f - Mathf.Exp(-12f * (float)delta);
+        _target.Y = WorldBuilder.GroundHeight(_target.X, _target.Z);   // arazi sonradan hazır olabilir
         // Çok uzaktaysa (ışınlanma, düzeltme) direkt atla; yoksa yumuşakça yaklaş.
         if (Position.DistanceSquaredTo(_target) > 25f) Position = _target;
         else Position = Position.Lerp(_target, k);

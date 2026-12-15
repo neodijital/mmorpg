@@ -24,8 +24,12 @@ Hepsi 1024×1024, yalnızca renk (albedo) haritası; JPG kalite 85 ile yeniden k
 | `mud_forest.jpg` | Bataklık koyu çamur lekeleri | Mud Forest | eye-candy.xyz | https://polyhaven.com/a/mud_forest | [CC0](https://polyhaven.com/license) |
 | `red_sand.jpg` | Kızıl Kanyon ana zemin | Red Sand | Rohit Seervi | https://polyhaven.com/a/red_sand | [CC0](https://polyhaven.com/license) |
 | `cracked_red_ground.jpg` | Kanyon çatlak toprak lekeleri | Cracked Red Ground | Amal Kumar | https://polyhaven.com/a/cracked_red_ground | [CC0](https://polyhaven.com/license) |
+| `aerial_rocks_02.jpg` | Çayırlar ve Orman dağ yamaçları | Aerial Rocks 02 | Rob Tuytel | https://polyhaven.com/a/aerial_rocks_02 | [CC0](https://polyhaven.com/license) |
+| `mossy_rock.jpg` | Bataklık dağ yamaçları | Mossy Rock | Rob Tuytel | https://polyhaven.com/a/mossy_rock | [CC0](https://polyhaven.com/license) |
+| `cliff_side.jpg` | Kanyon uçurumları ve yaylaların kenarı | Cliff Side | Dario Barresi, James Ray Cock, Jenelle van Heerden | https://polyhaven.com/a/cliff_side | [CC0](https://polyhaven.com/license) |
 
 Alındığı arşiv: Poly Haven dokuları `zuujis-cc0/polyhaven-textures-ground-and-terrain` (-2, -3, -4, -5),
+kaya dokuları `zuujis-cc0/polyhaven-textures-stone` ve `-stone-2`,
 ambientCG dokuları `zuujis-cc0/ambientcg-materials-grass` ve `zuujis-cc0/ambientcg-materials-paving-stones`.
 
 ## Ağaç, bitki ve kaya modelleri (`Bitki/`)
