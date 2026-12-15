@@ -67,6 +67,7 @@ type Sehir struct {
 	GuvenliYaricap float32 `yaml:"guvenli_yaricap"`
 	Tuccar         NPC     `yaml:"tuccar"`
 	Pazarci        NPC     `yaml:"pazarci"`
+	Kahya          NPC     `yaml:"kahya"`
 	IslemMesafesi  float32 `yaml:"islem_mesafesi"`
 }
 
@@ -300,6 +301,8 @@ func (it *Item) Bonus() Stats { return Stats{it.Guc, it.Cev, it.Zeka, it.Day} }
 
 func (it *Item) IsPotion() bool { return it.Tur == "iksir" }
 
+func (it *Item) IsBox() bool { return it.Tur == "kutu" }
+
 // AllowedFor, sınıf bu eşyayı kullanabilir mi.
 func (it *Item) AllowedFor(c pb.CharacterClass) bool {
 	if len(it.Classes) == 0 {
@@ -325,6 +328,59 @@ type bossesFile struct {
 	SaatAraligi [2]int `yaml:"saat_araligi"`
 	EnAzAraDk   int    `yaml:"en_az_ara_dk"`
 	Bosslar     []Boss `yaml:"bosslar"`
+}
+
+// ---------------- kutular.yaml ----------------
+
+type BoxRoll struct {
+	Esya string  `yaml:"esya"` // "kod" veya "kod xADET"
+	Sans float64 `yaml:"sans"` // yüzde
+
+	Item ItemCount `yaml:"-"`
+}
+
+type Box struct {
+	Esya   string    `yaml:"esya"`
+	Gold   [2]int64  `yaml:"gold"`
+	Icerik []BoxRoll `yaml:"icerik"`
+}
+
+type boxesFile struct {
+	Kutular []Box `yaml:"kutular"`
+}
+
+// ---------------- gorevler.yaml ----------------
+
+type Reward struct {
+	Gold    int64    `yaml:"gold"`
+	XP      int64    `yaml:"xp"`
+	Esyalar []string `yaml:"esyalar"`
+
+	Items []ItemCount `yaml:"-"`
+}
+
+type LoginDay struct {
+	Gun     int      `yaml:"gun"`
+	Gold    int64    `yaml:"gold"`
+	Esyalar []string `yaml:"esyalar"`
+
+	Items []ItemCount `yaml:"-"`
+}
+
+type Quest struct {
+	Kod     string     `yaml:"kod"`
+	Ad      string     `yaml:"ad"`
+	Canavar string     `yaml:"canavar"`
+	Adet    int32      `yaml:"adet"`
+	Seviye  LevelRange `yaml:"seviye"`
+	Odul    Reward     `yaml:"odul"`
+}
+
+type questsFile struct {
+	SifirlamaSaati    int        `yaml:"sifirlama_saati"`
+	GirisOdulu        []LoginDay `yaml:"giris_odulu"`
+	GunlukGorevSayisi int        `yaml:"gunluk_gorev_sayisi"`
+	Gorevler          []Quest    `yaml:"gorevler"`
 }
 
 type itemsFile struct {
@@ -362,6 +418,14 @@ type Data struct {
 
 	Items     map[string]*Item
 	ItemOrder []*Item
+
+	Boxes map[string]*Box
+
+	ResetHour   int
+	LoginDays   []LoginDay
+	DailyQuests int
+	Quests      map[string]*Quest
+	QuestOrder  []*Quest
 
 	// XPForLevel[L] = L. seviyeyi bitirmek için gereken XP (L = 1..MaxLevel-1).
 	XPForLevel []int64
@@ -404,7 +468,7 @@ func SlotsFor(s pb.EquipSlot) []pb.EquipSlot {
 }
 
 // ItemTypes, geçerli eşya türleri.
-var ItemTypes = []string{"iksir", "silah", "zirh", "kask", "eldiven", "cizme", "yuzuk", "kupe", "kemer", "kolye", "diger"}
+var ItemTypes = []string{"iksir", "silah", "zirh", "kask", "eldiven", "cizme", "yuzuk", "kupe", "kemer", "kolye", "kutu", "diger"}
 
 func readYAML(dir, name string, out any) error {
 	path := filepath.Join(dir, name)
@@ -441,7 +505,11 @@ func Load(dir string) (*Data, error) {
 		SkillsByClass: map[pb.CharacterClass][]*Skill{},
 		Monsters:      map[string]*Monster{},
 		Items:         map[string]*Item{},
+		Boxes:         map[string]*Box{},
+		Quests:        map[string]*Quest{},
 	}
+	var boxf boxesFile
+	var qf questsFile
 	var cf classesFile
 	var mf monstersFile
 	var af areasFile
@@ -458,7 +526,7 @@ func Load(dir string) (*Data, error) {
 	}{
 		{"genel.yaml", &d.Genel}, {"siniflar.yaml", &cf}, {"yetenekler.yaml", &sf},
 		{"canavarlar.yaml", &mf}, {"bolgeler.yaml", &af}, {"esyalar.yaml", &itf}, {"seviyeler.yaml", &lf},
-		{"bosslar.yaml", &bf},
+		{"bosslar.yaml", &bf}, {"kutular.yaml", &boxf}, {"gorevler.yaml", &qf},
 	} {
 		if err := readYAML(dir, f.name, f.out); err != nil {
 			errs = append(errs, err)
@@ -680,6 +748,90 @@ func Load(dir string) (*Data, error) {
 		default:
 			d.Bosses = append(d.Bosses, b)
 		}
+	}
+
+	// Kutular
+	for i := range boxf.Kutular {
+		b := &boxf.Kutular[i]
+		it := d.Items[b.Esya]
+		switch {
+		case it == nil:
+			bad("kutular.yaml: %d. kutu: %q esyalar.yaml'da yok", i+1, b.Esya)
+			continue
+		case !it.IsBox():
+			bad("kutular.yaml: %s esyalar.yaml'da \"tur: kutu\" değil", b.Esya)
+			continue
+		case d.Boxes[b.Esya] != nil:
+			bad("kutular.yaml: %s iki kez yazılmış", b.Esya)
+			continue
+		case b.Gold[0] < 0 || b.Gold[1] < b.Gold[0]:
+			bad("kutular.yaml: %s: gold [en az, en çok] biçiminde olmalı", b.Esya)
+		}
+		for j := range b.Icerik {
+			r := &b.Icerik[j]
+			if ic, ok := parseItemCount("kutular.yaml: "+b.Esya, r.Esya); ok {
+				r.Item = ic
+			}
+			if r.Sans <= 0 || r.Sans > 100 {
+				bad("kutular.yaml: %s: %s şansı 0 ile 100 arasında olmalı (yüzde)", b.Esya, r.Esya)
+			}
+		}
+		d.Boxes[b.Esya] = b
+	}
+	for _, it := range d.ItemOrder {
+		if it.IsBox() && d.Boxes[it.Kod] == nil {
+			bad("esyalar.yaml: %s bir kutu ama kutular.yaml'da içeriği yazılmamış", it.Kod)
+		}
+	}
+
+	// Görevler ve giriş ödülü
+	d.ResetHour, d.DailyQuests = qf.SifirlamaSaati, qf.GunlukGorevSayisi
+	if d.ResetHour < 0 || d.ResetHour > 23 {
+		bad("gorevler.yaml: sifirlama_saati 0 ile 23 arasında olmalı")
+	}
+	if d.DailyQuests < 0 || d.DailyQuests > 10 {
+		bad("gorevler.yaml: gunluk_gorev_sayisi 0 ile 10 arasında olmalı")
+	}
+	for i := range qf.GirisOdulu {
+		g := &qf.GirisOdulu[i]
+		if g.Gun != i+1 {
+			bad("gorevler.yaml: giris_odulu: %d. satırın günü %d olmalı (sırayla 1, 2, 3...)", i+1, i+1)
+		}
+		if g.Gold < 0 {
+			bad("gorevler.yaml: giris_odulu: %d. gün: gold eksi olamaz", g.Gun)
+		}
+		for _, e := range g.Esyalar {
+			if ic, ok := parseItemCount(fmt.Sprintf("gorevler.yaml: giris_odulu %d. gün", g.Gun), e); ok {
+				g.Items = append(g.Items, ic)
+			}
+		}
+	}
+	d.LoginDays = qf.GirisOdulu
+	for i := range qf.Gorevler {
+		q := &qf.Gorevler[i]
+		if q.Kod == "" || q.Ad == "" || d.Quests[q.Kod] != nil {
+			bad("gorevler.yaml: %d. görevin kodu/adı boş veya kod tekrar ediyor (%q)", i+1, q.Kod)
+			continue
+		}
+		if d.Monsters[q.Canavar] == nil {
+			bad("gorevler.yaml: %s: canavar %q canavarlar.yaml'da yok", q.Kod, q.Canavar)
+		}
+		if q.Adet < 1 {
+			bad("gorevler.yaml: %s: adet en az 1 olmalı", q.Kod)
+		}
+		if q.Seviye.Min == 0 {
+			q.Seviye = LevelRange{1, 1000}
+		}
+		if q.Odul.Gold < 0 || q.Odul.XP < 0 {
+			bad("gorevler.yaml: %s: ödül eksi olamaz", q.Kod)
+		}
+		for _, e := range q.Odul.Esyalar {
+			if ic, ok := parseItemCount("gorevler.yaml: "+q.Kod, e); ok {
+				q.Odul.Items = append(q.Odul.Items, ic)
+			}
+		}
+		d.Quests[q.Kod] = q
+		d.QuestOrder = append(d.QuestOrder, q)
 	}
 
 	// Seviyeler

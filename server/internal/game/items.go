@@ -40,6 +40,8 @@ func (w *World) handleUseItem(p *Player, req *pb.UseItemRequest) {
 		w.drinkPotion(p, slot, it)
 	case it.Slot != pb.EquipSlot_EQUIP_NONE:
 		w.equip(p, slot, it)
+	case it.IsBox():
+		w.openBox(p, slot, it)
 	default:
 		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, it.Ad+" kullanılamaz")
 	}

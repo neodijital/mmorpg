@@ -59,6 +59,8 @@ sehir:
   # Dükkân ve pazar NPC'leri. Pazar şehrin tam ortasında.
   pazarci: { ad: "Pazarcı Nazlı", x: 500, z: 500 }
   tuccar: { ad: "Tüccar Haydar", x: 508, z: 500 }
+  # Giriş ödülü ve günlük görevler (gorevler.yaml)
+  kahya: { ad: "Kâhya Selim", x: 492, z: 500 }
   # NPC'ye en fazla bu kadar uzaktan alışveriş yapılır (metre)
   islem_mesafesi: 8
 

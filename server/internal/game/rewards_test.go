@@ -1,0 +1,137 @@
+package game
+
+import (
+	"testing"
+	"time"
+
+	"mmo/internal/gamedata"
+	"mmo/internal/pb"
+)
+
+func TestLoginRewardStreak(t *testing.T) {
+	w := testWorld()
+	k := w.data.Genel.Sehir.Kahya
+	p, _ := join(t, w, 1, "Ayse", k.X, k.Z+2)
+	now := time.Now()
+	today := w.gameDay(now)
+	if d, c := w.loginStatus(p, now); d != 1 || c {
+		t.Fatalf("ilk gün 1 olmalı: %d %v", d, c)
+	}
+	gold := p.gold
+	w.handleClaimLogin(p)
+	if p.gold != gold+w.data.LoginDays[0].Gold || p.progress.LoginDay != 1 || p.progress.LoginDate != today {
+		t.Fatalf("1. gün ödülü verilmeli: gold %d, %+v", p.gold, p.progress)
+	}
+	gold = p.gold
+	w.handleClaimLogin(p)
+	if p.gold != gold {
+		t.Fatal("aynı gün ikinci kez alınmamalı")
+	}
+	// Dün 3. günü aldıysa bugün 4. gün.
+	p.progress.LoginDay, p.progress.LoginDate = 3, dayBefore(today)
+	if d, c := w.loginStatus(p, now); d != 4 || c {
+		t.Fatalf("seri devam etmeli: %d", d)
+	}
+	w.handleClaimLogin(p)
+	if p.progress.LoginDay != 4 || p.inv.Count("gumus_kutu") != 1 {
+		t.Fatalf("4. gün gümüş kutu: %+v", p.progress)
+	}
+	// Bir gün kaçırılırsa 1'e döner; 7. günden sonra da 1'e döner.
+	p.progress.LoginDay, p.progress.LoginDate = 5, dayBefore(dayBefore(today))
+	if d, _ := w.loginStatus(p, now); d != 1 {
+		t.Fatalf("kaçırılınca 1. gün: %d", d)
+	}
+	p.progress.LoginDay, p.progress.LoginDate = 7, dayBefore(today)
+	if d, _ := w.loginStatus(p, now); d != 1 {
+		t.Fatalf("7 günden sonra baştan: %d", d)
+	}
+	// Kâhya'dan uzakta alınamaz.
+	w.teleport(p, 300, 300)
+	gold = p.gold
+	w.handleClaimLogin(p)
+	if p.gold != gold {
+		t.Fatal("uzaktan alınmamalı")
+	}
+	// Kayıt ve geri yükleme.
+	pr := loadProgress(p.progress.marshal())
+	if pr.LoginDay != 7 || pr.QuestDate != today || len(pr.Quests) != len(p.progress.Quests) {
+		t.Fatalf("ilerleme geri yüklenemedi: %+v", pr)
+	}
+}
+
+func TestDailyQuest(t *testing.T) {
+	w := testWorld()
+	k := w.data.Genel.Sehir.Kahya
+	p, _ := join(t, w, 1, "Ayse", k.X, k.Z+2)
+	if len(p.progress.Quests) == 0 || len(p.progress.Quests) > w.data.DailyQuests {
+		t.Fatalf("görev verilmeli: %+v", p.progress.Quests)
+	}
+	for _, qp := range p.progress.Quests {
+		q := w.data.Quests[qp.ID]
+		if p.Level < q.Seviye.Min || p.Level > q.Seviye.Max {
+			t.Fatalf("seviyeye uygun olmayan görev: %s", q.Kod)
+		}
+	}
+	qp := &p.progress.Quests[0]
+	q := w.data.Quests[qp.ID]
+	w.handleClaimQuest(p, &pb.ClaimQuestRequest{QuestId: q.Kod})
+	if qp.Claimed {
+		t.Fatal("bitmeden teslim edilmemeli")
+	}
+	for i := int32(0); i < q.Adet+3; i++ {
+		w.questKill(p, q.Canavar)
+	}
+	if qp.Have != q.Adet {
+		t.Fatalf("sayaç hedefte durmalı: %d", qp.Have)
+	}
+	gold, xp, lvl := p.gold, p.exp, p.Level
+	w.handleClaimQuest(p, &pb.ClaimQuestRequest{QuestId: q.Kod})
+	if !qp.Claimed || p.gold != gold+q.Odul.Gold || (p.exp == xp && p.Level == lvl) {
+		t.Fatalf("ödül verilmeli: gold %d→%d", gold, p.gold)
+	}
+	gold = p.gold
+	w.handleClaimQuest(p, &pb.ClaimQuestRequest{QuestId: q.Kod})
+	if p.gold != gold {
+		t.Fatal("iki kez teslim edilmemeli")
+	}
+	// Yeni gün: görevler yenilenir.
+	p.progress.QuestDate = "2000-01-01"
+	w.lastDay = ""
+	w.updateDay(time.Now())
+	if p.progress.QuestDate != w.gameDay(time.Now()) || p.progress.Quests[0].Claimed {
+		t.Fatalf("yeni günde görevler yenilenmeli: %+v", p.progress)
+	}
+	env := w.rewardStateMsg(p, time.Now())
+	if st := env.GetRewardState(); len(st.LoginDays) != 7 || len(st.Quests) == 0 || st.NextResetMs <= time.Now().UnixMilli() {
+		t.Fatalf("durum mesajı eksik: %+v", st)
+	}
+}
+
+func TestOpenBox(t *testing.T) {
+	w := testWorld()
+	p, _ := join(t, w, 1, "Ayse", 100, 100)
+	box := w.data.Boxes["altin_kutu"]
+	p.inv.Add(w.data, "altin_kutu", 50)
+	gold := p.gold
+	for i := 0; i < 50; i++ {
+		w.handleUseItem(p, &pb.UseItemRequest{Slot: slotOf(p, "altin_kutu")})
+	}
+	if p.inv.Count("altin_kutu") != 0 {
+		t.Fatalf("kutular açılmalı: %d kaldı", p.inv.Count("altin_kutu"))
+	}
+	if p.gold < gold+50*box.Gold[0] || p.gold > gold+50*box.Gold[1] {
+		t.Fatalf("Gold aralık dışında: %d", p.gold-gold)
+	}
+	// Çanta doluyken (kutunun açtığı tek yer iki eşyaya yetmez) kutu kaybolmamalı.
+	w2 := testWorld()
+	q, _ := join(t, w2, 2, "Veli", 100, 100)
+	q.inv.Add(w2.data, "bronz_kutu", 1)
+	for i := 0; i < 200; i++ {
+		q.inv.Add(w2.data, "domuz_derisi_eldiven", 1)
+	}
+	w2.data.Boxes["bronz_kutu"].Icerik = []gamedata.BoxRoll{{Sans: 100, Item: gamedata.ItemCount{Item: "domuz_derisi_eldiven", Count: 1}}, {Sans: 100, Item: gamedata.ItemCount{Item: "kurt_postu_zirh", Count: 1}}}
+	w2.handleUseItem(q, &pb.UseItemRequest{Slot: slotOf(q, "bronz_kutu")})
+	if q.inv.Count("bronz_kutu") != 1 {
+		t.Fatal("çanta doluyken kutu geri verilmeli")
+	}
+}

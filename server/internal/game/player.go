@@ -155,6 +155,7 @@ func (w *World) rewardKill(p *Player, m *Monster) {
 	gold = int64(math.Round(float64(gold) * m.goldMul))
 	w.sendSystem(p, fmt.Sprintf("%s öldü: +%d XP", def.Ad, xp))
 	w.addXP(p, xp)
+	w.questKill(p, def.Kod)
 
 	// Düşenler: her satır ayrı denenir. Boss'ta nadir eşya kesin. Hepsi Gold ile birlikte sandığa girer.
 	var got []*gamedata.Item
