@@ -9,7 +9,7 @@
 # unique: true ise boss eşyasıdır (adı altın renginde görünür, düşünce herkese duyurulur).
 # Adlar: normal eşya beyaz, nadir mavi, unique altın renginde görünür (kurgu belgesi 10.5).
 # yigin: bir yuvada en fazla kaç tane üst üste durur (iksirler için).
-# renk: simge rengi (geçici; gerçek simgeler gelene kadar).
+# renk: ikonun rengi (ikonlar: client-godot/Esya/Ikon, üretici: tools/esya-ikonlari).
 
 esyalar:
   # ---------------- İksirler ----------------

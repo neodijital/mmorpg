@@ -2,6 +2,7 @@
 // Kullanım (sunucular açıkken):
 //   godot --path client-godot -- --oto-test --cikti=/tmp/ekranlar [--sunucu=127.0.0.1] [--sinif=1..4]
 //   --gecit: yalnızca geçit testi (geçitten geç, öbür haritada yürü, Şehre Dön tuşu)
+//   --vitrin=<kullanıcı>: var olan hesabın ilk karakteriyle girip çantanın ve eşya detayının görüntüsünü alır (şifre sifre123)
 //   --manzara: her bölgenin zemin ve ağaçlarının ekran görüntüsü (şehir + her geçitten bir bölge)
 // Akış: giriş → kayıt → karakter oluştur → karakter seç → oyuna gir → sohbet → joystick ile yürü → kamera döndür.
 
@@ -55,6 +56,9 @@ public partial class DevAutomation : Node
         if (!string.IsNullOrEmpty(host)) client.LoginHost = host;
         await Wait(1.0);
         await Shot("giris");
+
+        foreach (var a in OS.GetCmdlineUserArgs())
+            if (a.StartsWith("--vitrin=")) { await Showcase(ui, client, a.Substring(9)); return; }
 
         ui.Show(ui.Register);
         await Wait(0.3);
@@ -400,6 +404,28 @@ public partial class DevAutomation : Node
         Input.ParseInputEvent(new InputEventScreenDrag { Index = index, Position = pos, Relative = rel });
 
     async Task Wait(double seconds) => await ToSignal(GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
+
+    /// Eşya ikonları vitrini: çanta, birkaç eşyanın detay kutusu.
+    async Task Showcase(GameUI ui, GameClient client, string user)
+    {
+        await ui.LoginAndListAsync(user, "sifre123");
+        await Wait(0.5);
+        if (ui.Characters.Characters.Count == 0) throw new Exception("hesapta karakter yok");
+        ui.EnterWorld(ui.Characters.Characters[0].Id);
+        for (int i = 0; i < 100 && client.State != ClientState.InWorld; i++) await Wait(0.1);
+        for (int i = 0; i < 50 && client.Me == null; i++) await Wait(0.1);
+        await Wait(1.5);
+        ui.Hud.Inventory.Open();
+        await Wait(0.6);
+        await Shot("vitrin_canta");
+        foreach (var idx in new[] { 0, 3, 7 })
+        {
+            ui.Hud.Inventory.SlotPressed(idx);
+            await Wait(0.4);
+            await Shot("vitrin_detay" + idx);
+        }
+        ui.Hud.Inventory.Close();
+    }
 
     async Task Shot(string name)
     {

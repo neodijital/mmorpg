@@ -201,6 +201,7 @@ konursa o model kullanılır; yoksa basit kutulardan yapılmış geçici bir gö
 Görünen isimler (oyun adı, sınıf/ulus adları, hata mesajları): `Scripts/UI/GameTexts.cs`.
 Eşya, skill, canavar isimleri ve bütün sayılar istemcide yazılmaz: sunucu girişte `server/data/*.yaml`'dan gönderir.
 Renkler ve yazı boyutları: `Scripts/UI/UiKit.cs` başındaki `UiTheme`.
+Eşya ikonları: `Esya/Ikon/<eşya kodu>.png` (game-icons.net, CC BY 3.0; kaynaklar `Esya/KAYNAKLAR.md`). Yeni eşyaya ikon: `tools/esya-ikonlari/OKU.md`.
 
 ### Otomatik test (geliştirici için)
 Sunucular açıkken oyunu kendi kendine oynatıp ekran görüntüsü alır (kayıt → karakter → oyuna giriş → sohbet → joystick → kamera → çanta → tüccar → pazar → canavar kesme → sandık):
