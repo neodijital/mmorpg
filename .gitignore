@@ -17,7 +17,7 @@ client-unity/Assets/Packages/
 *.csproj
 *.sln
 *.apk
-!server/guncelleme/*.apk
+server/guncelleme/*.part
 *.aab
 *.keystore
 .vs/

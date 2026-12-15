@@ -15,6 +15,12 @@ Yavuz'un Meshy.ai aboneliğiyle üretildi (Aralık 2026). Ücretli Meshy aboneli
 | `saglikci_elf.glb` | Elf_Priest_LowPoly | aynı |
 | `../Gecit/gecit.glb` | Tuff_Ash_Portal | 2,07 milyon → 14 bin üçgen, 5 m |
 | `../Doga/Yayla/yayla.glb` | Floating_Meadow_Plateau | 757 bin → 8 bin üçgen; `yayla_kanyon.glb` aynı model, kızıla boyanmış doku |
+| `../Doga/Bitki/Meshy_Hus*` | Silver_Birch_Majesty | huş ağacı, fotoğraf kartı (2 üçgen + 1024 px atlas) |
+| `../Doga/Bitki/Meshy_Koru*` | Emerald_Grove_Armory | yapraklı ağaç, fotoğraf kartı |
+| `../Doga/Bitki/Meshy_Cimen_Kuru*` | Desert_Grass_Oasis | kuru çimen (Bataklık, Kanyon), fotoğraf kartı |
+| `../Doga/Bitki/Meshy_Cimen_Yesil*` | Unreal_Grass_Cluster | yeşil çimen (Çayırlar, Orman), fotoğraf kartı |
+| `../Doga/Bitki/Meshy_Cimen_Basak*` | Midnight_Grass_Bloom | başaklı çimen, fotoğraf kartı |
+| `../Doga/Sehir/fener.glb` | Rustic_Lantern_Post | → 3 bin üçgen, 3,2 m; Aurelia'nın yolları ve meydanı |
 
 İskelet, animasyonlar ve silahlar Quaternius "RPG Characters" paketinden (CC0, `KAYNAKLAR.md`).
-Dönüştürme: `tools/meshy/` (rig.py, portal.py). Bu .glb'ler silinirse oyun eski Quaternius modellerine döner.
+Dönüştürme: `tools/meshy/` (rig.py, portal.py, cards.py). Bu .glb'ler silinirse oyun eski Quaternius modellerine döner.

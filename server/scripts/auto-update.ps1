@@ -9,6 +9,7 @@
 #      yeni .exe'leri kopyala (eskileri bin\prev'e yedekle), servisleri başlat.
 #   4. Servisler 30 sn içinde ayağa kalkmazsa eski .exe'lere geri dön.
 # Başarısız olan commit tekrar denenmez; main'e yeni bir commit gelince yeniden denenir.
+# Ayrıca her çalışmada GitHub'daki en yeni Release'teki telefon APK'sını server\guncelleme'ye indirir (Sync-Apk).
 # Log: C:\oyun\services\logs\auto-update.log
 
 param([switch]$Force)   # -Force: commit aynı olsa da (veya daha önce başarısız olduysa) yeniden dene
@@ -65,6 +66,48 @@ $env:GOCACHE   = Join-Path $RootDir "tools\go\cache"
 $env:GOTOOLCHAIN = "auto"
 $env:GIT_TERMINAL_PROMPT = "0"
 
+# ---------- Telefon APK'sı (GitHub Releases) ----------
+# APK'lar depoda tutulmaz (GitHub 100 MB sınırı): her sürüm GitHub'da bir "Release"e dosya olarak eklenir.
+# Bu fonksiyon her çalışmada en yeni Release'e bakar; içindeki diyarlar-<sürüm>-<kod>.apk guncelleme klasöründe
+# yoksa indirir (önce .part olarak, boyutu tutunca adını verir) ve eski APK'ları siler. Sunucu yeniden başlatılmaz:
+# login sunucusu /surum'da klasördeki en yeni APK'yı her istekte yeniden bulur. İndirme olmazsa sunucu etkilenmez.
+$ApkDir     = Join-Path $ServerDir "guncelleme"
+$ReleaseApi = "https://api.github.com/repos/neodijital/mmorpg/releases/latest"
+
+function Sync-Apk {
+    try {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+        $ProgressPreference = "SilentlyContinue"   # PowerShell 5.1'de ilerleme çubuğu indirmeyi çok yavaşlatıyor
+        $headers = @{ "User-Agent" = "diyarlar-auto-update"; "Accept" = "application/vnd.github+json" }
+        $rel = Invoke-RestMethod -Uri $ReleaseApi -Headers $headers -TimeoutSec 30
+        $asset = $rel.assets | Where-Object { $_.name -match '^diyarlar-\d+\.\d+\.\d+-\d+\.apk$' } | Select-Object -First 1
+        if (-not $asset) { return }
+        New-Item -ItemType Directory -Force -Path $ApkDir | Out-Null
+        $dest = Join-Path $ApkDir $asset.name
+        if ((Test-Path $dest) -and ((Get-Item $dest).Length -eq $asset.size)) { return }   # zaten var
+
+        Log ("APK indiriliyor: {0} ({1:N1} MB, Release {2})" -f $asset.name, ($asset.size / 1MB), $rel.tag_name)
+        $part = "$dest.part"
+        Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $part -Headers @{ "User-Agent" = "diyarlar-auto-update" } -UseBasicParsing -TimeoutSec 900
+        if ((Get-Item $part).Length -ne $asset.size) {
+            Remove-Item $part -Force
+            throw "indirilen dosyanın boyutu tutmadı"
+        }
+        Move-Item $part $dest -Force
+
+        # Eski APK'ları sil (depoda izlenen bir dosya kaldıysa ona dokunma: git merge'ü bozmasın).
+        $ErrorActionPreference = "Continue"
+        $tracked = @(& git -C $RootDir ls-files "server/guncelleme" 2>$null | ForEach-Object { Split-Path $_ -Leaf })
+        Get-ChildItem $ApkDir -File | Where-Object {
+            ($_.Name -like "diyarlar-*.apk" -or $_.Name -like "*.part") -and $_.Name -ne $asset.name -and $tracked -notcontains $_.Name
+        } | Remove-Item -Force
+        Log "APK hazır: $($asset.name) (telefonlar bir sonraki açılışta güncellemeyi görür)"
+    }
+    catch {
+        Log "!!! APK indirilemedi: $_ (bir sonraki çalışmada yeniden denenecek)"
+    }
+}
+
 # ---------- Aynı anda tek çalışma ----------
 $mutex = New-Object System.Threading.Mutex($false, "Global\mmo-auto-update")
 $locked = $false
@@ -84,6 +127,8 @@ try {
     }
     $target  = RunOut git @("-C", $BuildDir, "rev-parse", "FETCH_HEAD")
     $current = if (Test-Path $DeployedFile) { (Get-Content $DeployedFile -Raw).Trim() } else { "bilinmiyor" }
+
+    Sync-Apk   # sunucu kodu değişmese de yeni APK yayımlanmış olabilir: her çalışmada bakılır
 
     if ($target -eq $current -and -not $Force) { exit 0 }   # yeni bir şey yok (log kirletme)
 

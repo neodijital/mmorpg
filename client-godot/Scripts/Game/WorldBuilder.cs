@@ -119,6 +119,10 @@ public partial class WorldBuilder : Node3D
         if (m.Castle != null && m.Castle.Half > 0) Castle.Build(node, m.Castle);
         // Sunucunun yaylalarına Meshy platosu (Plateaus.cs).
         Plateaus.Build(node, m.Id, terrain);
+        // Şehirde fener direkleri (CityDecor.cs).
+        if (city.HasValue)
+            CityDecor.Build(node, city.Value, Mathf.Max(12f, m.CityRadius * 0.4f), th.PathWidth,
+                NetworkManager.Instance?.Client?.Data?.City, m.Castle, gates);
         // Pazar meydanı (şehrin bulunduğu haritada).
         var cityDef = NetworkManager.Instance?.Client?.Data?.City;
         if (cityDef?.BazaarCenter != null && cityDef.BazaarCenter.X >= m.Min.X && cityDef.BazaarCenter.X <= m.Max.X

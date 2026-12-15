@@ -46,3 +46,25 @@ Telefon için ölçü: karakter ≤ 10 bin üçgen, tek dekor ≤ 15 bin, doku 1
 `portal.py` ile aynı: `python portal.py -- <plateau_texture.fbx> <plateau_texture.png> yayla.glb 8000 1.0 Yayla`
 (boy 1 m çıkar; oyun her yaylaya göre ölçekler). Kanyon sürümü için doku önce kızıla boyandı (çimen tonları turuncu-kızıl
 toprağa, genel renk kızıla kaydırıldı), sonra aynı komutla `yayla_kanyon.glb`.
+
+## Ağaç ve çimen (`cards.py`)
+
+Meshy'nin bitki modelleri çok ağır (ağaç 1,5-3 milyon üçgen) ve yaprakları birbirinden kopuk olduğu için üçgen
+azaltma 60-80 binin altına inemiyor. Bunun yerine model üç açıdan fotoğraflanır (Cycles, saydam arka plan) ve oyunda
+kameraya dönen tek bir dörtgen (2 üçgen) bu fotoğrafla kaplanır:
+
+```
+python cards.py -- <agac_texture.fbx> <cikti_klasoru> Meshy_Koru agac 1024
+python cards.py -- <cimen_texture.fbx> <cikti_klasoru> Meshy_Cimen_Yesil cimen 1024
+```
+
+Çıktı: `<ad>.png` (2x2 atlas, 1024 px), `<ad>.mtl`, `<ad>_a.obj`, `<ad>_b.obj`, `<ad>_c.obj`. Hepsini
+`client-godot/Doga/Bitki/`'ye koy; `.png.import` dosyasında `compress/mode=2` ve
+`mipmaps/preserve_alpha_test_coverage=true` olsun (telefonda sıkıştırılmış doku, uzakta seyrelmeyen yaprak).
+Sonra `Scripts/Game/Nature.cs`'te bölgenin `Decors` listesine `"<ad>_a", "<ad>_b", "<ad>_c"` olarak ekle.
+Dokulu her doğa modeli kendiliğinden kart malzemesi alır (alfa kesme, Y ekseninde kameraya dönme).
+
+## Şehir dekoru
+
+Fener (`client-godot/Doga/Sehir/fener.glb`): `python portal.py -- <fener.fbx> <fener.png> fener.glb 3000 3.2 Fener`.
+Oyunda `Scripts/Game/CityDecor.cs` yollar boyunca ve meydanın çevresine dizer (tek MultiMesh).

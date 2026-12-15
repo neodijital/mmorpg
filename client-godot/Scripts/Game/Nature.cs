@@ -63,12 +63,13 @@ public static class Nature
             Count = 1700,
             Decors = new[]
             {
-                new Decor(3.0f, 2.6f, 3.6f, "CommonTree_1", "CommonTree_2", "CommonTree_3", "CommonTree_4", "CommonTree_5") { Tree = true },
-                new Decor(1.2f, 2.4f, 3.2f, "BirchTree_1", "BirchTree_2", "BirchTree_3") { Tree = true },
-                new Decor(0.4f, 2.6f, 3.4f, "CommonTree_Autumn_1", "CommonTree_Autumn_2") { Tree = true },
-                new Decor(1.6f, 1.6f, 2.4f, "Bush_1", "Bush_2", "BushBerries_1", "BushBerries_2"),
-                new Decor(2.2f, 1.2f, 1.8f, "Flowers", "Plant_5") { Small = true },
-                new Decor(2.5f, 1.3f, 2.0f, "Grass", "Grass_Short") { Small = true },
+                // Meshy fotoğraf kartları (Doga/Bitki/Meshy_*; _a/_b/_c üç farklı açıdan çekilmiş görüntü): gerçekçi huş ve
+                // yapraklı ağaç, üç çeşit çimen. Kameraya dönen tek dörtgen (2 üçgen).
+                new Decor(2.6f, 8.0f, 12.0f, "Meshy_Koru_a", "Meshy_Koru_b", "Meshy_Koru_c") { Tree = true },
+                new Decor(1.6f, 9.0f, 13.0f, "Meshy_Hus_a", "Meshy_Hus_b", "Meshy_Hus_c") { Tree = true },
+                new Decor(0.4f, 1.6f, 2.4f, "Bush_1", "Bush_2", "BushBerries_1", "BushBerries_2"),
+                new Decor(1.2f, 1.2f, 1.8f, "Flowers") { Small = true },
+                new Decor(5.0f, 0.85f, 1.3f, "Meshy_Cimen_Yesil_a", "Meshy_Cimen_Yesil_b", "Meshy_Cimen_Yesil_c", "Meshy_Cimen_Basak_a", "Meshy_Cimen_Basak_b", "Meshy_Cimen_Basak_c") { Small = true },
                 new Decor(0.8f, 2.0f, 4.0f, "Rock_1", "Rock_2", "Rock_3", "Rock_4", "Rock_5") { Rock = true },
                 new Decor(0.4f, 2.0f, 2.6f, "TreeStump", "WoodLog"),
             },
@@ -83,11 +84,11 @@ public static class Nature
             Count = 1600, Groves = 55, GroveRadius = 32f, GroveShare = 0.85f,
             Decors = new[]
             {
-                new Decor(4.0f, 3.0f, 4.6f, "PineTree_1", "PineTree_2", "PineTree_3", "PineTree_4", "PineTree_5") { Tree = true },
-                new Decor(2.0f, 3.0f, 4.0f, "CommonTree_1", "CommonTree_2", "CommonTree_3", "CommonTree_4") { Tree = true },
-                new Decor(0.6f, 2.8f, 3.6f, "BirchTree_2", "CommonTree_Autumn_1") { Tree = true },
-                new Decor(1.8f, 1.8f, 2.6f, "Bush_1", "Bush_2", "Plant_3") { Small = true },
-                new Decor(1.8f, 1.3f, 2.2f, "Grass_2", "Plant_2") { Small = true },
+                new Decor(2.2f, 3.0f, 4.6f, "PineTree_1", "PineTree_2", "PineTree_3", "PineTree_4", "PineTree_5") { Tree = true },
+                new Decor(3.4f, 10.0f, 14.0f, "Meshy_Koru_a", "Meshy_Koru_b", "Meshy_Koru_c") { Tree = true },
+                new Decor(1.2f, 10.0f, 14.0f, "Meshy_Hus_a", "Meshy_Hus_b", "Meshy_Hus_c") { Tree = true },
+                new Decor(0.5f, 1.8f, 2.6f, "Bush_1", "Bush_2", "Plant_3") { Small = true },
+                new Decor(3.6f, 0.9f, 1.35f, "Meshy_Cimen_Yesil_a", "Meshy_Cimen_Yesil_b", "Meshy_Cimen_Yesil_c", "Meshy_Cimen_Basak_a", "Meshy_Cimen_Basak_b", "Meshy_Cimen_Basak_c") { Small = true },
                 new Decor(1.0f, 2.0f, 3.6f, "Rock_Moss_1", "Rock_Moss_2", "Rock_Moss_3", "Rock_Moss_4") { Rock = true },
                 new Decor(0.7f, 2.0f, 2.6f, "TreeStump_Moss", "WoodLog_Moss"),
             },
@@ -105,7 +106,8 @@ public static class Nature
                 new Decor(2.2f, 2.8f, 3.8f, "Willow_1", "Willow_2", "Willow_3") { Tree = true },
                 new Decor(1.6f, 2.6f, 3.6f, "Willow_Dead_1", "Willow_Dead_2", "CommonTree_Dead_1", "CommonTree_Dead_2", "CommonTree_Dead_3") { Tree = true },
                 new Decor(0.6f, 2.4f, 3.2f, "BirchTree_Dead_1", "BirchTree_Dead_2") { Tree = true },
-                new Decor(2.6f, 1.4f, 2.4f, "Grass", "Grass_2", "Plant_4") { Small = true },
+                new Decor(3.2f, 1.0f, 1.5f, "Meshy_Cimen_Kuru_a", "Meshy_Cimen_Kuru_b", "Meshy_Cimen_Kuru_c", "Meshy_Cimen_Basak_a", "Meshy_Cimen_Basak_b", "Meshy_Cimen_Basak_c") { Small = true },
+                new Decor(0.8f, 1.4f, 2.4f, "Plant_4") { Small = true },
                 new Decor(1.6f, 1.6f, 2.4f, "Lilypad") { Small = true, Water = true },
                 new Decor(0.9f, 2.0f, 3.2f, "Rock_Moss_1", "Rock_Moss_2", "Rock_Moss_3") { Rock = true },
                 new Decor(0.7f, 2.0f, 2.6f, "WoodLog_Moss", "TreeStump_Moss"),
@@ -126,7 +128,8 @@ public static class Nature
                 new Decor(1.6f, 1.6f, 2.8f, "Cactus_1", "Cactus_2", "Cactus_3", "Cactus_4", "Cactus_5"),
                 new Decor(0.6f, 1.6f, 2.4f, "CactusFlowers_2", "CactusFlowers_3"),
                 new Decor(0.8f, 2.4f, 3.4f, "CommonTree_Dead_1", "CommonTree_Dead_3", "BirchTree_Dead_1") { Tree = true },
-                new Decor(1.4f, 1.2f, 2.0f, "Plant_1", "Grass_Short") { Small = true },
+                new Decor(1.4f, 0.9f, 1.3f, "Meshy_Cimen_Kuru_a", "Meshy_Cimen_Kuru_b", "Meshy_Cimen_Kuru_c") { Small = true },
+                new Decor(0.5f, 1.2f, 2.0f, "Plant_1") { Small = true },
             },
         },
     };
@@ -263,6 +266,12 @@ public static class Nature
         for (int s = 0; s < mesh.GetSurfaceCount(); s++)
         {
             var old = mesh.SurfaceGetMaterial(s) as BaseMaterial3D;
+            if (old?.AlbedoTexture != null)
+            {
+                // Fotoğraf kartı (Meshy ağaç/çimen): kendi dokusu, saydam yerler kesilir, iki yüzü de çizilir.
+                mesh.SurfaceSetMaterial(s, CardMat(old.AlbedoTexture));
+                continue;
+            }
             string mname = old?.ResourceName ?? "";
             int dot = mname.IndexOf('.');
             if (dot > 0) mname = mname.Substring(0, dot);
@@ -287,6 +296,29 @@ public static class Nature
             VertexColorUseAsAlbedo = true,   // MultiMesh örnek rengi (her ağaç biraz farklı ton)
         };
         _mats[c] = m;
+        return m;
+    }
+
+    static readonly Dictionary<Texture2D, StandardMaterial3D> _cardMats = new Dictionary<Texture2D, StandardMaterial3D>();
+    static StandardMaterial3D CardMat(Texture2D tex)
+    {
+        if (_cardMats.TryGetValue(tex, out var m)) return m;
+        m = new StandardMaterial3D
+        {
+            AlbedoTexture = tex,
+            Transparency = BaseMaterial3D.TransparencyEnum.AlphaScissor,
+            AlphaScissorThreshold = 0.45f,
+            AlphaAntialiasingMode = BaseMaterial3D.AlphaAntiAliasing.AlphaToCoverage,
+            CullMode = BaseMaterial3D.CullModeEnum.Disabled,
+            // Kart hep kameraya döner (yalnız Y ekseninde): yukarıdan bakınca da çarpı gibi görünmez.
+            BillboardMode = BaseMaterial3D.BillboardModeEnum.FixedY,
+            BillboardKeepScale = true,
+            Roughness = 1f,
+            MetallicSpecular = 0.1f,
+            VertexColorUseAsAlbedo = true,
+            TextureFilter = BaseMaterial3D.TextureFilterEnum.LinearWithMipmaps,
+        };
+        _cardMats[tex] = m;
         return m;
     }
 
@@ -336,7 +368,7 @@ public static class Nature
                 float lx = p.X - terrain.OffX;
                 y += terrain.SurfaceLocal(lx, p.Y);
                 // Yamaçta gövde havada kalmasın: en alçak köşeye otur.
-                float r = dec.Small ? 0.3f : 0.8f * s;
+                float r = dec.Small ? 0.3f : Mathf.Min(0.8f * s, 2.5f); // büyük ölçekli kart ağaçlar çok gömülmesin
                 y = Mathf.Min(y, Mathf.Min(Mathf.Min(terrain.SurfaceLocal(lx - r, p.Y), terrain.SurfaceLocal(lx + r, p.Y)),
                     Mathf.Min(terrain.SurfaceLocal(lx, p.Y - r), terrain.SurfaceLocal(lx, p.Y + r))) - 0.05f);
                 if (dec.Rock)
