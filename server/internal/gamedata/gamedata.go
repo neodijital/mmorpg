@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -355,6 +356,30 @@ type Gecit struct {
 	To *Harita `yaml:"-"`
 }
 
+// Dukkan, bir bölgedeki tüccar NPC'si (haritalar.yaml → tuccar). Şehirdeki ana Tüccar genel.yaml'dadır.
+type Dukkan struct {
+	Ad     string   `yaml:"ad"`
+	X      float32  `yaml:"x"`
+	Z      float32  `yaml:"z"`
+	Mallar []string `yaml:"mallar"` // sattığı eşya türleri (boşsa dükkândaki her şey)
+}
+
+// Sells, bu tüccar eşyayı satıyor mu (eşyanın dukkanda: true olması da gerekir).
+func (s *Dukkan) Sells(it *Item) bool {
+	if it == nil || !it.Dukkanda {
+		return false
+	}
+	if len(s.Mallar) == 0 {
+		return true
+	}
+	for _, t := range s.Mallar {
+		if t == it.Tur {
+			return true
+		}
+	}
+	return false
+}
+
 // Harita: kurgu belgesi "13. İçerik planı". Sunucu bütün haritaları tek bir dünyada yan yana
 // dizer (her biri kendi şeridinde); YAML'daki koordinatlar haritanın kendi koordinatıdır (0..boyut).
 type Harita struct {
@@ -369,6 +394,7 @@ type Harita struct {
 	Sis      string     `yaml:"sis"`
 	Sik      float32    `yaml:"sik"` // ağaç/kaya sıklığı (1 = normal)
 	Gecitler []Gecit    `yaml:"gecitler"`
+	Tuccar   *Dukkan    `yaml:"tuccar"` // bölgedeki tüccar (iksir vb.); yoksa nil
 	Arazi    Arazi      `yaml:"arazi"`
 
 	TerrainDef *terrain.Def  `yaml:"-"` // arazi tarifi (istemciye de gider)
@@ -1159,6 +1185,20 @@ func (d *Data) loadMaps(hf *mapsFile, bad func(string, ...any)) {
 				bad("haritalar.yaml: %s: %s geçidi haritanın dışında", h.Kod, g.Hedef)
 			}
 			g.X += h.OffX
+		}
+		if t := h.Tuccar; t != nil {
+			if t.Ad == "" {
+				t.Ad = "Tüccar"
+			}
+			if t.X < 0 || t.Z < 0 || t.X > h.Size || t.Z > h.Size {
+				bad("haritalar.yaml: %s: tuccar haritanın dışında", h.Kod)
+			}
+			for _, m := range t.Mallar {
+				if !slices.Contains(ItemTypes, m) {
+					bad("haritalar.yaml: %s: tuccar.mallar içindeki %q tanınmıyor (olabilecekler: %s)", h.Kod, m, strings.Join(ItemTypes, ", "))
+				}
+			}
+			t.X += h.OffX
 		}
 	}
 }

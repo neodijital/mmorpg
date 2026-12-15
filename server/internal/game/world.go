@@ -170,6 +170,7 @@ type World struct {
 	data     *gamedata.Data
 	monsters map[uint32]*Monster
 	npcs     map[uint32]*Entity
+	shops    []*gamedata.Dukkan // şehirdeki Tüccar ve bölge tüccarları
 	chests   map[uint32]*Chest
 	bosses   []*bossState
 	gates    []gate
@@ -222,6 +223,7 @@ func (w *World) Populate() {
 		w.npcs[e.ID] = e
 		w.grid.Add(e)
 	}
+	w.placeShops()
 	w.placeGates()
 	w.spawnMonsters()
 	w.setupBosses(time.Now())

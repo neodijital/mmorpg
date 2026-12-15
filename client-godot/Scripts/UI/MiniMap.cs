@@ -129,6 +129,18 @@ public partial class MapView : Control
             DrawColoredPolygon(new[] { c + new Vector2(0, -d), c + new Vector2(d, 0), c + new Vector2(0, d), c + new Vector2(-d, 0) }, new Color(0.7f, 0.45f, 1f));
             DrawPolyline(new[] { c + new Vector2(0, -d), c + new Vector2(d, 0), c + new Vector2(0, d), c + new Vector2(-d, 0), c + new Vector2(0, -d) }, Colors.White, 2, true);
         }
+        // Bölge tüccarları (iksir alınır). Şehirdeki Tüccar şehir simgesinin içinde kalır, ayrıca çizilmez.
+        foreach (var sh in Map.Shops)
+        {
+            if (Map.City != null && new Vector2(sh.Pos.X - Map.City.X, sh.Pos.Z - Map.City.Z).Length() < Map.CityRadius) continue;
+            var c = ToScreen(sh.Pos.X, sh.Pos.Z);
+            float d = Big ? 30 : 20;
+            DrawCircle(c, d * 0.62f, new Color(0.1f, 0.08f, 0.04f, 0.75f));
+            DrawArc(c, d * 0.62f, 0, Mathf.Tau, 24, HudArt.Gold, 2, true);
+            HudArt.Icon(this, "iksir_can", c, d, HudArt.Gold, shadow: false);
+            if (Big) Label(string.IsNullOrEmpty(sh.Name) ? "Tüccar" : sh.Name, c, d * 0.62f, 17, HudArt.Gold, used, false, below: false);
+        }
+
         if (Big)
         {
             // Yan yana duran geçitler (şehirdeki gibi) tek yazıda: "Geçit → Orman / Bataklık / Kanyon".

@@ -463,6 +463,7 @@ message MapDef {
   float city_radius = 15;         // şehrin güvenli alan yarıçapı
   TerrainDef terrain = 16;        // arazi (tepeler, dağlar, yaylalar); istemci 0.10.0+
   CastleDef castle = 17;          // şehrin kalesi (varsa)
+  repeated MapShop shops = 18;    // haritadaki tüccarlar (şehirdeki Tüccar dahil); istemci 0.11.0+
 }
 
 // Haritanın arazi tarifi. Koordinatlar HARİTANIN KENDİ koordinatıdır (0..size); dünya koordinatı = min.x + x.
@@ -536,6 +537,13 @@ message MapGate {
   Vec2 pos = 1;
   string target_name = 2;  // gidilen haritanın adı
   int32 target_id = 3;
+}
+
+// Bir tüccar NPC'si. Dünyada "tuccar" türünde bir NPC olarak da görünür (aynı konumda).
+message MapShop {
+  Vec2 pos = 1;
+  string name = 2;
+  repeated string types = 3;  // sattığı eşya türleri (iksir, silah, ...); boşsa dükkândaki her şey
 }
 
 // ---- Eşya yükseltme (Demirci) ----

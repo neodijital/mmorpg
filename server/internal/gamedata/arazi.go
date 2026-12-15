@@ -106,6 +106,10 @@ func (d *Data) buildTerrain(bad func(string, ...any)) {
 		}
 		def.Flats = append(def.Flats, terrain.Flat{X: h.Giris[0], Z: h.Giris[1], R: 18, Blend: 20})
 		keep = append(keep, circle{h.Giris[0], h.Giris[1], 40})
+		if t := h.Tuccar; t != nil {
+			def.Flats = append(def.Flats, terrain.Flat{X: t.X - h.OffX, Z: t.Z, R: 6, Blend: 10})
+			keep = append(keep, circle{t.X - h.OffX, t.Z, 30})
+		}
 		for _, g := range h.Gecitler {
 			def.Flats = append(def.Flats, terrain.Flat{X: g.X - h.OffX, Z: g.Z, R: 8, Blend: 14})
 			keep = append(keep, circle{g.X - h.OffX, g.Z, 30})
@@ -184,6 +188,9 @@ func (d *Data) buildTerrain(bad func(string, ...any)) {
 			if ar.Harita == h.Kod {
 				chk(fmt.Sprintf("%s bölgesi", ar.Canavar), ar.X-h.OffX, ar.Z)
 			}
+		}
+		if t := h.Tuccar; t != nil {
+			chk("tuccar", t.X-h.OffX, t.Z)
 		}
 		if hasCity {
 			chk("şehir (dirilme noktası)", s.X-h.OffX, s.Z)

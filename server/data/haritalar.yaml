@@ -9,6 +9,9 @@
 # giris: bu haritaya bir geçitle gelen oyuncunun çıktığı nokta.
 # gecitler: üstüne yürüyünce oyuncuyu hedef haritanın girişine ışınlayan taşlar.
 #           Taşı girişin üstüne koyma (gelen oyuncu hemen geri gider); en az 10 m uzak olsun.
+# tuccar: bölgedeki tüccar NPC'si (şehirdeki ana Tüccar genel.yaml'da). Işınlanınca hemen yanında durur ki oyuncu
+#         şehre dönmeden iksir alabilsin. mallar: sattığı eşya türleri (esyalar.yaml → tur; yazmazsan dükkândaki her şey).
+#         Oyuncular ona eşya da satabilir. Örnek: tuccar: { ad: "Gezgin Tüccar", x: 522, z: 78, mallar: [iksir] }
 # sis: bölgenin sis rengi. kaya: bölgedeki kayaların rengi.
 # zemin, agac: istemci 0.8.0'dan beri her bölgeyi kendi dokuları ve ağaç çeşitleriyle çizer (client-godot/Scripts/Game/Nature.cs,
 #           id 1-4). Yeni bir haritada istemci, zemin rengi en yakın olan bölgenin görünümünü kullanır.
@@ -54,6 +57,7 @@ haritalar:
     sis: "#6a7f70"
     sik: 2.2
     arazi: { engebe: 10, dag: 55, dag_kalinlik: 80, tepe: 20, ic_dag: 9 }
+    tuccar: { ad: "Gezgin Tüccar", x: 522, z: 80, mallar: [iksir] }
     gecitler:
       - { hedef: cayirlar, x: 512, z: 45 }
       - { hedef: bataklik, x: 512, z: 990 }
@@ -69,6 +73,7 @@ haritalar:
     sis: "#7a8a78"
     sik: 0.8
     arazi: { engebe: 3, dag: 35, dag_kalinlik: 70, tepe: 6, ic_dag: 4, cukur: 25 }
+    tuccar: { ad: "Gezgin Tüccar", x: 522, z: 80, mallar: [iksir] }
     gecitler:
       - { hedef: cayirlar, x: 512, z: 45 }
       - { hedef: kanyon,   x: 512, z: 990 }
@@ -84,5 +89,6 @@ haritalar:
     sis: "#c0906a"
     sik: 1.4
     arazi: { engebe: 5, dag: 60, dag_kalinlik: 80, tepe: 8, ic_dag: 5, yayla: 22 }
+    tuccar: { ad: "Gezgin Tüccar", x: 522, z: 80, mallar: [iksir] }
     gecitler:
       - { hedef: cayirlar, x: 512, z: 45 }
