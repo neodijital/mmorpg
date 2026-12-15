@@ -187,7 +187,7 @@ public static class Nature
         return _noise;
     }
 
-    static Texture2D Tex(string file)
+    public static Texture2D Tex(string file)
     {
         if (string.IsNullOrEmpty(file)) return null;
         if (_tex.TryGetValue(file, out var t)) return t;

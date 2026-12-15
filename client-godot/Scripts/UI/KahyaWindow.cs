@@ -12,7 +12,7 @@ public partial class KahyaWindow : GameWindow
     VBoxContainer _quests;
     Label _reset;
 
-    public KahyaWindow() : base("Kâhya · Ödüller ve Görevler", new Vector2(1600, 940))
+    public KahyaWindow() : base("Ödüller ve Görevler", new Vector2(1600, 940))
     {
         UiKit.Label(Body, "Giriş Ödülü: her gün gel, ödülünü al. Bir gün kaçırırsan 1. güne dönersin.", UiTheme.FontSmall, UiTheme.TextDim);
         _days = new HBoxContainer();

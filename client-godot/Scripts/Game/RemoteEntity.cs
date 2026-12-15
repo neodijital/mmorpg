@@ -6,7 +6,7 @@
 using Godot;
 using Mmo.Net.Proto;
 
-public enum EntityKind { Player = 1, Npc = 2, Monster = 3, Chest = 4 }
+public enum EntityKind { Player = 1, Npc = 2, Monster = 3, Chest = 4, Stall = 5 }
 
 public partial class RemoteEntity : Node3D
 {
@@ -22,6 +22,8 @@ public partial class RemoteEntity : Node3D
     public int MaxHp { get; private set; }
     public bool Dead { get; private set; }
     public uint OwnerId { get; private set; }
+    /// Pazar tezgâhının tabelası.
+    public string Title { get; private set; } = "";
 
     public CharacterView View { get; private set; }
     public NameTag Tag { get; private set; }
@@ -34,6 +36,7 @@ public partial class RemoteEntity : Node3D
     ChestView _chest;
     GateView _gate;
     NpcView _npc;
+    StallView _stall;
     HpBar _hp;
     SelectionRing _ring;
 
@@ -47,7 +50,7 @@ public partial class RemoteEntity : Node3D
         AddChild(Tag);
     }
 
-    /// myFaction: kendi ırkımız. Düşman ırkın isimleri kırmızı görünür.
+    /// myFaction: kendi ırkımız (Faction = ırk: İnsan / Elf). Düşman ırkın isimleri kırmızı görünür.
     public void Init(EntityInfo info, Faction myFaction, uint myId)
     {
         EntityId = info.EntityId;
@@ -58,6 +61,7 @@ public partial class RemoteEntity : Node3D
         Faction = info.Faction;
         Level = info.Level;
         OwnerId = info.OwnerId;
+        Title = info.Title;
         Name = $"{Kind}_{info.EntityId}";
         _target = Ground(info.Position.X, info.Position.Z);
         _targetYaw = Mathf.DegToRad(info.Yaw);
@@ -97,6 +101,15 @@ public partial class RemoteEntity : Node3D
                 Tag.Set(info.Name, new Color(1f, 0.85f, 0.3f));
                 Tag.SetTitle(NpcView.Title(info.TypeId));
                 break;
+            case EntityKind.Stall:
+                // Pazar tezgâhı: adı satıcının adı, hp ilan sayısı, title tabelası.
+                _stall ??= Add(new StallView { Name = "Tezgah" });
+                _stall.Setup(info.Name, info.Class, info.Title, info.Hp, info.Faction);
+                TopHeight = _stall.Height;
+                Tag.Set(info.Name, new Color(0.45f, 0.9f, 0.85f));
+                Tag.SetTitle(string.IsNullOrWhiteSpace(info.Title) ? $"Tezgâh · {info.Hp} mal" : $"{info.Title} · {info.Hp} mal");
+                Radius = 1.4f;
+                break;
             case EntityKind.Chest:
                 _chest ??= Add(new ChestView { Name = "Sandik" });
                 bool mine = info.OwnerId == myId;
@@ -107,7 +120,7 @@ public partial class RemoteEntity : Node3D
             default:
             {
                 View ??= Add(new CharacterView { Name = "View" });
-                View.Setup(info.Class);
+                View.Setup(info.Class, info.Faction);
                 TopHeight = View.NameTagHeight;
                 bool enemy = myFaction != Faction.None && info.Faction != Faction.None && info.Faction != myFaction;
                 Tag.Set(info.Name, enemy ? new Color(1f, 0.4f, 0.35f) : Colors.White);
@@ -145,7 +158,7 @@ public partial class RemoteEntity : Node3D
             _hp.Set(hp, max, Kind == EntityKind.Monster ? new Color(0.85f, 0.2f, 0.2f) : new Color(0.3f, 0.85f, 0.35f));
         }
         _monster?.SetDead(dead);
-        if (View != null && Kind == EntityKind.Player) View.RotationDegrees = dead ? new Vector3(90, 0, 0) : Vector3.Zero;
+        if (View != null && Kind == EntityKind.Player) View.SetDead(dead);
         Tag.Visible = !dead || Kind == EntityKind.Player;
     }
 

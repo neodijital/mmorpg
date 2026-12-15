@@ -15,6 +15,47 @@ func (w *World) nearNPC(p *Player, npc gamedata.NPC) bool {
 	return within(p.X, p.Z, npc.X, npc.Z, r)
 }
 
+// placeShops, bölgelerdeki tüccarları haritaya koyar ve şehirdeki Tüccar'la birlikte listeler (Populate içinde).
+// Bölge tüccarları şehirdekiyle aynı türdendir ("tuccar"), istemci aynı modeli ve dükkân penceresini kullanır.
+func (w *World) placeShops() {
+	for _, h := range w.data.Maps {
+		t := h.Tuccar
+		if t == nil {
+			continue
+		}
+		w.nextID++
+		e := &Entity{ID: w.nextID, Kind: KindNPC, Name: t.Ad, TypeID: "tuccar", X: t.X, Z: t.Z,
+			HP: 1, MaxHP: 1, Level: 1, cell: -1}
+		w.npcs[e.ID] = e
+		w.grid.Add(e)
+	}
+}
+
+// shopList, şehirdeki Tüccar ve bölge tüccarları (ilk çağrıda kurulur).
+func (w *World) shopList() []*gamedata.Dukkan {
+	if w.shops == nil {
+		c := w.data.Genel.Sehir.Tuccar
+		w.shops = []*gamedata.Dukkan{{Ad: c.Ad, X: c.X, Z: c.Z}}
+		for _, h := range w.data.Maps {
+			if h.Tuccar != nil {
+				w.shops = append(w.shops, h.Tuccar)
+			}
+		}
+	}
+	return w.shops
+}
+
+// nearShop, oyuncunun alışveriş yapabileceği kadar yakın olduğu tüccar (yoksa nil).
+func (w *World) nearShop(p *Player) *gamedata.Dukkan {
+	r := w.data.Genel.Sehir.IslemMesafesi + float32(w.data.Genel.Dovus.MenzilPayi)
+	for _, s := range w.shopList() {
+		if within(p.X, p.Z, s.X, s.Z, r) {
+			return s
+		}
+	}
+	return nil
+}
+
 // giveStarterKit, yeni karakterin başlangıç Gold'unu ve eşyalarını verir ve silah/zırhı giydirir.
 func (w *World) giveStarterKit(p *Player) {
 	p.gold += w.data.Genel.Envanter.BaslangicGold
@@ -128,15 +169,16 @@ func (w *World) handleUnequip(p *Player, req *pb.UnequipRequest) {
 func (w *World) handleShopBuy(p *Player, req *pb.ShopBuyRequest) {
 	it := w.data.Items[req.ItemId]
 	count := int(req.Count)
+	shop := w.nearShop(p)
 	switch {
-	case it == nil || !it.Dukkanda:
-		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "tüccar bunu satmıyor")
+	case shop == nil:
+		w.sendError(p, pb.ResultCode_ERR_OUT_OF_RANGE, "tüccara yaklaş")
+		return
+	case !shop.Sells(it):
+		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "bu tüccar bunu satmıyor (şehirdeki Tüccar'a bak)")
 		return
 	case count < 1 || count > 1000:
 		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "geçersiz adet")
-		return
-	case !w.nearNPC(p, w.data.Genel.Sehir.Tuccar):
-		w.sendError(p, pb.ResultCode_ERR_OUT_OF_RANGE, "tüccara yaklaş")
 		return
 	}
 	cost := it.Fiyat * int64(count)
@@ -163,7 +205,7 @@ func (w *World) handleShopSell(p *Player, req *pb.ShopSellRequest) {
 	if slot < 0 || slot >= len(p.inv.Slots) || p.inv.Slots[slot].ID == "" {
 		return
 	}
-	if !w.nearNPC(p, w.data.Genel.Sehir.Tuccar) {
+	if w.nearShop(p) == nil {
 		w.sendError(p, pb.ResultCode_ERR_OUT_OF_RANGE, "tüccara yaklaş")
 		return
 	}
@@ -189,7 +231,12 @@ func (w *World) gameDataMsg() *pb.Envelope {
 		ShopRange:         d.Genel.Sehir.IslemMesafesi,
 		MarketTaxPercent:  int32(d.Genel.Pazar.VergiYuzde),
 		MarketMaxListings: int32(d.Genel.Pazar.EnFazlaIlan),
+		BankSize:          int32(d.Genel.Envanter.BankaYuva),
 	}
+	sh, pa := d.Genel.Sehir, d.Genel.Pazar.Alan
+	gd.City = &pb.CityDef{Name: sh.Ad, Center: &pb.Vec2{X: sh.X, Z: sh.Z}, BazaarName: pa.Ad,
+		BazaarCenter: &pb.Vec2{X: pa.X, Z: pa.Z}, BazaarWidth: pa.Genislik, BazaarDepth: pa.Derinlik,
+		StallTitleMax: int32(d.Genel.Pazar.TabelaUzunlugu)}
 	for _, it := range d.ItemOrder {
 		gd.Items = append(gd.Items, &pb.ItemDef{
 			Id: it.Kod, Name: it.Ad, Type: it.Tur, EquipSlot: it.Slot, Level: it.Seviye, Classes: it.Classes,
@@ -235,7 +282,7 @@ func (w *World) gameDataMsg() *pb.Envelope {
 			md.Spawns = append(md.Spawns, sp)
 		}
 		for _, g := range h.Gecitler {
-			mg := &pb.MapGate{Pos: &pb.Vec2{X: h.OffX + g.X, Z: g.Z}}
+			mg := &pb.MapGate{Pos: &pb.Vec2{X: g.X, Z: g.Z}} // g.X zaten dünya koordinatı
 			if g.To != nil {
 				mg.TargetName, mg.TargetId = g.To.Ad, g.To.ID
 			}
@@ -247,6 +294,11 @@ func (w *World) gameDataMsg() *pb.Envelope {
 			if sur := d.Genel.Sehir.Sur; sur.Yari > 0 {
 				md.Castle = &pb.CastleDef{Center: &pb.Vec2{X: d.Genel.Sehir.X, Z: d.Genel.Sehir.Z},
 					Half: sur.Yari, Gate: sur.Kapi, Thickness: sur.Kalinlik, Height: sur.Yukseklik}
+			}
+		}
+		for _, sh := range w.shopList() {
+			if h.Contains(sh.X, sh.Z) {
+				md.Shops = append(md.Shops, &pb.MapShop{Pos: &pb.Vec2{X: sh.X, Z: sh.Z}, Name: sh.Ad, Types: sh.Mallar})
 			}
 		}
 		md.Terrain = terrainProto(h.TerrainDef)

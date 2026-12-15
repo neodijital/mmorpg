@@ -78,7 +78,7 @@ public partial class LocalPlayer : Node3D
         _max = new Vector2(w.MapMax.X, w.MapMax.Z);
         Position = RemoteEntity.Ground(w.Position.X, w.Position.Z);
         Rotation = new Vector3(0, Mathf.DegToRad(w.Yaw), 0);
-        View.Setup(w.Character.Class);
+        View.Setup(w.Character.Class, w.Character.Faction);
         Tag.SetHeight(View.NameTagHeight);
         Tag.Set(w.Character.Name, new Color(0.55f, 1f, 0.55f));
         MoveInput = Vector2.Zero;
@@ -110,6 +110,7 @@ public partial class LocalPlayer : Node3D
         if (input.LengthSquared() < 0.01f && !GameUI.IsTyping) input = KeyboardInput();
         input = input.LimitLength(1f);
         bool dead = Client.Me?.Dead ?? false;
+        View.SetDead(dead);
         if (dead) input = Vector2.Zero;
         bool moving = input.LengthSquared() > 0.01f;
         if (moving) AutoTarget = null; // oyuncu kendisi yürüyor

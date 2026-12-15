@@ -9,6 +9,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -64,15 +66,21 @@ type NPC struct {
 }
 
 type Sehir struct {
+	// Ad: başlangıç şehrinin adı (oyunda haritada, girişte ve duyurularda görünür).
+	Ad             string  `yaml:"ad"`
 	X              float32 `yaml:"x"`
 	Z              float32 `yaml:"z"`
 	GuvenliYaricap float32 `yaml:"guvenli_yaricap"`
 	Tuccar         NPC     `yaml:"tuccar"`
-	Pazarci        NPC     `yaml:"pazarci"`
-	Demirci        NPC     `yaml:"demirci"`
-	Kahya          NPC     `yaml:"kahya"`
-	IslemMesafesi  float32 `yaml:"islem_mesafesi"`
-	Sur            Sur     `yaml:"sur"`
+	// Hazinedar: eski Pazarcı'nın yerinde durur; kutular/ödüller/hazineler onda açılır.
+	Hazinedar NPC `yaml:"hazinedar"`
+	// Tellal: pazar meydanında durur, ara ara meydandaki tezgâhları ve yeni malları duyurur.
+	Tellal        NPC     `yaml:"tellal"`
+	Demirci       NPC     `yaml:"demirci"`
+	Kahya         NPC     `yaml:"kahya"`
+	Bankaci       NPC     `yaml:"bankaci"` // hesabın ortak bankası
+	IslemMesafesi float32 `yaml:"islem_mesafesi"`
+	Sur           Sur     `yaml:"sur"`
 }
 
 type Sandik struct {
@@ -85,6 +93,8 @@ type Envanter struct {
 	NPCSatisOrani float64 `yaml:"npc_satis_orani"`
 	IksirBekleme  float64 `yaml:"iksir_bekleme"`
 	BaslangicGold int64   `yaml:"baslangic_gold"`
+	// BankaYuva: hesabın bütün karakterlerinin ortak kullandığı bankanın yuva sayısı.
+	BankaYuva int `yaml:"banka_yuva_sayisi"`
 }
 
 type XPKurali struct {
@@ -94,10 +104,83 @@ type XPKurali struct {
 }
 
 type Pazar struct {
-	VergiYuzde     int `yaml:"vergi_yuzde"`
-	EnFazlaIlan    int `yaml:"en_fazla_ilan"`
-	IlanSuresiSaat int `yaml:"ilan_suresi_saat"`
-	SayfaBoyu      int `yaml:"sayfa_boyu"`
+	VergiYuzde     int        `yaml:"vergi_yuzde"`
+	EnFazlaIlan    int        `yaml:"en_fazla_ilan"`
+	IlanSuresiSaat int        `yaml:"ilan_suresi_saat"`
+	SayfaBoyu      int        `yaml:"sayfa_boyu"`
+	Alan           PazarAlani `yaml:"alan"`
+	// Bu artı ve üstündeki eşyalar (ve bütün nadir/unique eşyalar) pazara konunca Pazar sohbetinde duyurulur.
+	DuyuruArti int `yaml:"duyuru_arti"`
+	// Tellal bu kadar saniyede bir meydandakilere seslenir (0 = susar).
+	TellalAraligi float64 `yaml:"tellal_araligi"`
+	// Tezgâh tabelası en fazla bu kadar harf.
+	TabelaUzunlugu int `yaml:"tabela_uzunlugu"`
+}
+
+// PazarAlani: şehirde oyuncu tezgâhlarının dizildiği meydan. Merkezi (x, z), genişliği (doğu-batı) ve
+// derinliği (kuzey-güney), metre. Tezgâhlar karşılıklı sıralar hâlinde dizilir: iki sıra bir koridora bakar.
+// aralik: yan yana iki tezgâh arası. yol: ortadan geçen yolun genişliği (tezgâh konmaz).
+type PazarAlani struct {
+	Ad        string  `yaml:"ad"`
+	X         float32 `yaml:"x"`
+	Z         float32 `yaml:"z"`
+	Genislik  float32 `yaml:"genislik"`
+	Derinlik  float32 `yaml:"derinlik"`
+	Aralik    float32 `yaml:"aralik"`
+	SiraArasi float32 `yaml:"sira_arasi"`
+	Yol       float32 `yaml:"yol"`
+}
+
+// StallSlot, bir tezgâhın yeri ve baktığı yön (derece; 0 = +Z / kuzey, 180 = güney).
+type StallSlot struct {
+	X, Z, Yaw float32
+}
+
+// Slots, meydandaki tezgâh yerlerini sırayla verir: önce meydanın yola yakın olanları (daha görünür).
+func (a PazarAlani) Slots() []StallSlot {
+	if a.Genislik <= 0 || a.Derinlik <= 0 || a.Aralik <= 0 || a.SiraArasi <= 0 {
+		return nil
+	}
+	var out []StallSlot
+	z0 := a.Z - a.Derinlik/2 + 1
+	rows := int(a.Derinlik/a.SiraArasi) + 1
+	// Sıralar ikişer ikişer koridora bakar: çift sıra kuzeye (koridor üstte), tek sıra güneye.
+	for r := 0; r < rows; r++ {
+		z := z0 + float32(r)*a.SiraArasi
+		if z > a.Z+a.Derinlik/2-1 {
+			break
+		}
+		yaw := float32(0)
+		if r%2 == 1 {
+			yaw = 180
+		}
+		var row []StallSlot
+		for off := a.Yol/2 + a.Aralik/2; off <= a.Genislik/2-1; off += a.Aralik {
+			row = append(row, StallSlot{a.X - off, z, yaw}, StallSlot{a.X + off, z, yaw})
+		}
+		out = append(out, row...)
+	}
+	// Yola yakın olanlar önce.
+	sort.SliceStable(out, func(i, j int) bool {
+		di, dj := abs32(out[i].X-a.X), abs32(out[j].X-a.X)
+		if di != dj {
+			return di < dj
+		}
+		return false
+	})
+	return out
+}
+
+func abs32(v float32) float32 {
+	if v < 0 {
+		return -v
+	}
+	return v
+}
+
+// Contains, (x, z) meydanın içinde mi.
+func (a PazarAlani) Contains(x, z float32) bool {
+	return abs32(x-a.X) <= a.Genislik/2 && abs32(z-a.Z) <= a.Derinlik/2
 }
 
 // DropKurali: kurgu belgesi "10.3 Seviye farkında nadir drop azalır".
@@ -357,6 +440,30 @@ type Gecit struct {
 	To *Harita `yaml:"-"`
 }
 
+// Dukkan, bir bölgedeki tüccar NPC'si (haritalar.yaml → tuccar). Şehirdeki ana Tüccar genel.yaml'dadır.
+type Dukkan struct {
+	Ad     string   `yaml:"ad"`
+	X      float32  `yaml:"x"`
+	Z      float32  `yaml:"z"`
+	Mallar []string `yaml:"mallar"` // sattığı eşya türleri (boşsa dükkândaki her şey)
+}
+
+// Sells, bu tüccar eşyayı satıyor mu (eşyanın dukkanda: true olması da gerekir).
+func (s *Dukkan) Sells(it *Item) bool {
+	if it == nil || !it.Dukkanda {
+		return false
+	}
+	if len(s.Mallar) == 0 {
+		return true
+	}
+	for _, t := range s.Mallar {
+		if t == it.Tur {
+			return true
+		}
+	}
+	return false
+}
+
 // Harita: kurgu belgesi "13. İçerik planı". Sunucu bütün haritaları tek bir dünyada yan yana
 // dizer (her biri kendi şeridinde); YAML'daki koordinatlar haritanın kendi koordinatıdır (0..boyut).
 type Harita struct {
@@ -371,6 +478,7 @@ type Harita struct {
 	Sis      string     `yaml:"sis"`
 	Sik      float32    `yaml:"sik"` // ağaç/kaya sıklığı (1 = normal)
 	Gecitler []Gecit    `yaml:"gecitler"`
+	Tuccar   *Dukkan    `yaml:"tuccar"` // bölgedeki tüccar (iksir vb.); yoksa nil
 	Arazi    Arazi      `yaml:"arazi"`
 
 	TerrainDef *terrain.Def  `yaml:"-"` // arazi tarifi (istemciye de gider)
@@ -1150,6 +1258,12 @@ func Load(dir string) (*Data, error) {
 	if g.Envanter.YuvaSayisi < 5 || g.Envanter.YuvaSayisi > 200 {
 		bad("genel.yaml: envanter.yuva_sayisi 5 ile 200 arasında olmalı")
 	}
+	if g.Envanter.BankaYuva == 0 {
+		g.Envanter.BankaYuva = 60
+	}
+	if g.Envanter.BankaYuva < 5 || g.Envanter.BankaYuva > 300 {
+		bad("genel.yaml: envanter.banka_yuva_sayisi 5 ile 300 arasında olmalı")
+	}
 	if g.Yenilenme.Aralik <= 0 {
 		bad("genel.yaml: yenilenme.aralik 0'dan büyük olmalı")
 	}
@@ -1164,6 +1278,26 @@ func Load(dir string) (*Data, error) {
 	}
 	if g.Sehir.Demirci.Ad == "" {
 		bad("genel.yaml: sehir.demirci yazılmamış (örnek: { ad: \"Demirci\", x: 492, z: 500 })")
+	}
+	if g.Sehir.Bankaci.Ad == "" {
+		bad("genel.yaml: sehir.bankaci yazılmamış (örnek: { ad: \"Bankacı\", x: 516, z: 500 })")
+	}
+	if g.Sehir.Ad == "" {
+		bad("genel.yaml: sehir.ad (şehrin adı) yazılmamış (örnek: ad: \"Aurelia\")")
+	}
+	if g.Sehir.Hazinedar.Ad == "" {
+		bad("genel.yaml: sehir.hazinedar yazılmamış (örnek: { ad: \"Midas\", x: 500, z: 500 })")
+	}
+	pa := &g.Pazar.Alan
+	if pa.Ad == "" || pa.Genislik <= 0 || pa.Derinlik <= 0 || pa.Aralik < 2 || pa.SiraArasi < 3 {
+		bad("genel.yaml: pazar.alan eksik: ad, x, z, genislik, derinlik, aralik (en az 2) ve sira_arasi (en az 3) yazılmalı")
+	} else if len(d.Maps) > 0 && !d.Maps[0].Contains(pa.X, pa.Z) {
+		bad("genel.yaml: pazar.alan (%.0f, %.0f) ilk haritanın içinde olmalı", pa.X, pa.Z)
+	} else if len(pa.Slots()) == 0 {
+		bad("genel.yaml: pazar.alan çok küçük: hiç tezgâh sığmıyor (genişliği yol + aralik'tan büyük olmalı)")
+	}
+	if g.Pazar.TabelaUzunlugu <= 0 {
+		g.Pazar.TabelaUzunlugu = 32
 	}
 	if len(d.Maps) > 0 && !d.Maps[0].Contains(g.Sehir.X, g.Sehir.Z) {
 		bad("genel.yaml: şehir (%.0f, %.0f) ilk haritanın (%s) içinde olmalı", g.Sehir.X, g.Sehir.Z, d.Maps[0].Ad)
@@ -1492,6 +1626,20 @@ func (d *Data) loadMaps(hf *mapsFile, bad func(string, ...any)) {
 				bad("haritalar.yaml: %s: %s geçidi haritanın dışında", h.Kod, g.Hedef)
 			}
 			g.X += h.OffX
+		}
+		if t := h.Tuccar; t != nil {
+			if t.Ad == "" {
+				t.Ad = "Tüccar"
+			}
+			if t.X < 0 || t.Z < 0 || t.X > h.Size || t.Z > h.Size {
+				bad("haritalar.yaml: %s: tuccar haritanın dışında", h.Kod)
+			}
+			for _, m := range t.Mallar {
+				if !slices.Contains(ItemTypes, m) {
+					bad("haritalar.yaml: %s: tuccar.mallar içindeki %q tanınmıyor (olabilecekler: %s)", h.Kod, m, strings.Join(ItemTypes, ", "))
+				}
+			}
+			t.X += h.OffX
 		}
 	}
 }

@@ -11,7 +11,7 @@ using Mmo.Net.Proto;
 
 public partial class HudMenu : Control
 {
-    public Action OnInventory, OnStats, OnMarket, OnSmith, OnSwitchCharacter, OnLogout, OnReturnToCity, OnMap;
+    public Action OnInventory, OnStats, OnMarket, OnSmith, OnSwitchCharacter, OnLogout, OnReturnToCity, OnMap, OnSkills;
 
     CharacterCard _card;
     IconButton _close;
@@ -41,12 +41,12 @@ public partial class HudMenu : Control
         _card = new CharacterCard();
         _card.Pressed += () => Run(OnStats);
         lv.AddChild(_card);
-        Tile(lv, "sehir", "Şehre Dön", true, () => Run(OnReturnToCity), note: "Şehir meydanına ışınlan (dövüşte olmaz)");
+        Tile(lv, "sehir", "Dönüş", true, () => Run(OnReturnToCity), note: "Bulunduğun bölgenin girişine ışınlan (dövüşte olmaz)");
         Tile(lv, "degistir", "Karakter Değiştir", true, () => Run(OnSwitchCharacter), note: "Karakter seçme ekranına dön");
         Tile(lv, "klan", "Klan Bilgisi", true, null);
         Tile(lv, "etkinlik", "Etkinlikler", true, null);
         lv.AddChild(new Control { SizeFlagsVertical = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
-        var market = Tile(lv, "pazar", "PAZAR", true, () => Run(OnMarket), note: "Pazarcı Nazlı'nın tezgâhı");
+        var market = Tile(lv, "pazar", "PAZAR", true, () => Run(OnMarket), note: "Her yerden al-sat · tezgâhın meydanda");
         market.Highlight = true;
         market.CustomMinimumSize = new Vector2(0, 120);
 
@@ -83,7 +83,7 @@ public partial class HudMenu : Control
         var sz = new Vector2(198, 178);
         GridTile(grid, "canta", "Çanta", sz, () => Run(OnInventory));
         GridTile(grid, "kisi", "Karakter", sz, () => Run(OnStats));
-        GridTile(grid, "yetenek", "Yetenekler", sz, null);
+        GridTile(grid, "yetenek", "Yetenekler", sz, () => Run(OnSkills));
         GridTile(grid, "gorev", "Görevler", sz, null);
         GridTile(grid, "arkadas", "Arkadaşlar", sz, null);
         GridTile(grid, "harita", "Harita", sz, () => Run(OnMap));

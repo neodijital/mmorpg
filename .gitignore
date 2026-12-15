@@ -28,6 +28,7 @@ client-unity/Assets/Packages/
 services/
 tools/*
 !tools/esya-ikonlari/
+!tools/karakter-modelleri/
 
 # Godot projesinin proje/çözüm dosyaları depoda kalmalı
 !client-godot/*.csproj

@@ -1,15 +1,17 @@
-// Bir karakterin görünüşü: model (veya yer tutucu kapsül) + animasyon.
+// Bir oyuncu karakterinin görünüşü: sınıfa ve ırka göre model + animasyon.
 // Hem kendi karakterimizde hem diğer oyuncularda kullanılır. Kök düğüm ayak hizasındadır.
 //
-// MODEL EKLEMEK (kod gerekmez) — ayrıntı: client-godot/README.md, "Karakter modelleri":
-//   res://Karakterler/savasci.glb   (veya .gltf / .fbx / .tscn)
-//   res://Karakterler/cevik.glb
-//   res://Karakterler/buyucu.glb
-//   res://Karakterler/saglikci.glb
-//   res://Karakterler/varsayilan.glb   ← sınıfa özel model yoksa bu kullanılır
-// Animasyonlar modelin içinde olabilir ya da ayrı dosyalarda (aynı iskeletle, örn. Mixamo):
-//   res://Karakterler/Animasyonlar/idle.fbx, walk.fbx, run.fbx
-// Animasyon adında "idle", "walk", "run" geçmesi yeterli (büyük/küçük harf fark etmez).
+// Hazır modeller (CC0, Quaternius "RPG Characters"; kaynak: Karakterler/KAYNAKLAR.md):
+//   Sınıf      İnsan              Elf
+//   Savaşçı    Warrior            Warrior (gümüş-yeşil zırh)
+//   Çevik      Rogue (kızıl)      Ranger gövdesi + Rogue hançeri (yeşil pelerin)
+//   Büyücü     Wizard (mavi)      Wizard (zümrüt cübbe)
+//   Sağlıkçı   Cleric             Cleric (fildişi)
+// Elfler: ince ve uzun yapı, sivri kulak, açık ten, Karakterler/Doku/*_Elf.png dokuları (tools/karakter-modelleri).
+//
+// KENDİ MODELİNİ KOYMAK (kod gerekmez): Karakterler/<sınıf>_<ırk>.glb (ör. savasci_elf.glb, cevik_insan.fbx)
+// veya ırktan bağımsız Karakterler/<sınıf>.glb. Bu dosyalar varsa hazır modelin yerine onlar kullanılır.
+// Animasyon adında idle / walk / run / attack / death geçmesi yeterli.
 
 using System.Collections.Generic;
 using Godot;
@@ -18,44 +20,81 @@ using Mmo.Net.Proto;
 public partial class CharacterView : Node3D
 {
     public const string ModelDir = "res://Karakterler/";
-    public const string AnimDir = "res://Karakterler/Animasyonlar/";
+    public const string BaseDir = "res://Karakterler/Kaynak/";
+    public const string TexDir = "res://Karakterler/Doku/";
     static readonly string[] Extensions = { ".tscn", ".glb", ".gltf", ".fbx" };
 
+    /// Hazır modellerde baş tepesinin yerden yüksekliği (m). Quaternius modelleri 2,76 birim geliyor.
+    const float TargetHeadHeight = 1.95f;
+    const float QuaterniusHeadHeight = 2.756f;
+
     /// Yürüme animasyonunun doğal hızı (m/sn). Bunun ~1.6 katından hızlıysa koşu animasyonu oynar.
-    public float AnimWalkSpeed = 2.5f;
+    public float AnimWalkSpeed = 2.2f;
     /// İsim etiketinin yerden yüksekliği.
     public float NameTagHeight = 2.3f;
 
     public Node3D Model { get; private set; }
     public CharacterClass Class { get; private set; } = CharacterClass.ClassNone;
+    public Faction Race { get; private set; } = Faction.None;
+    public bool IsElf => Race == Faction.Second;
 
     AnimationPlayer _anim;
-    string _idle, _walk, _run, _current;
+    string _idle, _walk, _run, _death, _hit, _current;
+    readonly List<string> _attacks = new List<string>();
+    readonly List<string> _spells = new List<string>();
+    int _attackIndex;
+    double _actionUntil;
+    bool _dead;
     Vector3 _lastPos;
     float _speed;
 
     static readonly Dictionary<string, PackedScene> SceneCache = new Dictionary<string, PackedScene>();
+    static readonly Dictionary<string, Material> MatCache = new Dictionary<string, Material>();
 
-    public void Setup(CharacterClass cls)
+    static double Now => Time.GetTicksMsec() / 1000.0;
+
+    // ------------------------------------------------------------ kurulum
+
+    public void Setup(CharacterClass cls) => Setup(cls, Race);
+
+    public void Setup(CharacterClass cls, Faction race)
     {
-        if (Model != null && cls == Class) return;
-        Model?.QueueFree();
-        Class = cls;
-
-        var scene = FindModel(cls);
-        if (scene != null)
+        if (Model != null && cls == Class && race == Race) return;
+        if (Model != null)
         {
-            Model = scene.Instantiate<Node3D>();
+            RemoveChild(Model);
+            Model.QueueFree();
+        }
+        Model = null;
+        _anim = null;
+        _idle = _walk = _run = _death = _hit = _current = null;
+        _attacks.Clear();
+        _spells.Clear();
+        Class = cls;
+        Race = race;
+
+        var custom = LoadFirst(ModelDir + ClassFile(cls) + "_" + RaceFile(race)) ?? LoadFirst(ModelDir + ClassFile(cls));
+        if (custom != null)
+        {
+            Model = custom.Instantiate<Node3D>();
             Model.Name = "Model";
             AddChild(Model);
-            SetupAnimations();
+        }
+        else if (LoadFirst(BaseDir + BaseModel(cls, IsElf)) is PackedScene built)
+        {
+            Model = built.Instantiate<Node3D>();
+            Model.Name = "Model";
+            AddChild(Model);
+            DressBuiltIn();
         }
         else
         {
             Model = MakePlaceholder(cls);
             AddChild(Model);
         }
+        SetupAnimations();
         _lastPos = GlobalPosition;
+        if (_dead) PlayDeath(true);
     }
 
     static string ClassFile(CharacterClass c)
@@ -70,9 +109,18 @@ public partial class CharacterView : Node3D
         }
     }
 
-    static PackedScene FindModel(CharacterClass c)
+    static string RaceFile(Faction f) => f == Faction.Second ? "elf" : "insan";
+
+    /// Sınıf + ırk → hazır Quaternius modeli (Karakterler/Kaynak/<ad>.fbx).
+    static string BaseModel(CharacterClass c, bool elf)
     {
-        return LoadFirst(ModelDir + ClassFile(c)) ?? LoadFirst(ModelDir + "varsayilan");
+        switch (c)
+        {
+            case CharacterClass.ClassRogue: return elf ? "Ranger" : "Rogue";
+            case CharacterClass.ClassMage: return "Wizard";
+            case CharacterClass.ClassPriest: return "Cleric";
+            default: return "Warrior";
+        }
     }
 
     static PackedScene LoadFirst(string basePath)
@@ -89,6 +137,165 @@ public partial class CharacterView : Node3D
         return null;
     }
 
+    // ------------------------------------------------------------ hazır modeli giydirme
+
+    void DressBuiltIn()
+    {
+        float k = TargetHeadHeight / QuaterniusHeadHeight;
+        // Elf: daha ince ve biraz daha uzun.
+        Model.Scale = IsElf ? new Vector3(k * 0.86f, k * 1.05f, k * 0.86f) : new Vector3(k, k, k);
+        NameTagHeight = TargetHeadHeight * (IsElf ? 1.05f : 1f) + 0.35f;
+
+        ApplyTextures(Model, IsElf);
+
+        var skel = FindNode<Skeleton3D>(Model);
+        if (skel == null) return;
+
+        if (Class == CharacterClass.ClassRogue && IsElf)
+        {
+            // Ranger'ın yayını gizle, Rogue'un hançerini aynı kemiğe tak.
+            foreach (var c in skel.GetChildren())
+                if (c is BoneAttachment3D ba && ba.Name.ToString().Contains("Bow")) ba.Visible = false;
+            Borrow(skel, "Rogue", "Rogue_Dagger");
+        }
+
+        if (IsElf)
+        {
+            // Elfte sakal olmaz: büyücünün sakallı yüzü yerine Ranger'ın kukuletası.
+            if (Class == CharacterClass.ClassMage && FindNamed(skel, "Face") is Node3D face)
+            {
+                face.Visible = false;
+                // Büyücünün kafası biraz daha iri: kukuleta %10 büyük.
+                if (Borrow(skel, "Ranger", "Cloak") is BoneAttachment3D hood)
+                    foreach (var c in hood.GetChildren())
+                        if (c is Node3D n3) n3.Scale *= 1.1f;
+            }
+            AddElfEars(skel);
+        }
+    }
+
+    /// Başka bir hazır modelin kemiğe takılı parçasını (silah, kukuleta) bu iskelete takar. Hepsi aynı iskeleti kullanır.
+    BoneAttachment3D Borrow(Skeleton3D skel, string model, string part)
+    {
+        var scene = LoadFirst(BaseDir + model);
+        if (scene == null) return null;
+        var tmp = scene.Instantiate<Node3D>();
+        var ba = FindNamed(tmp, part) as BoneAttachment3D;
+        if (ba != null)
+        {
+            ba.GetParent().RemoveChild(ba);
+            ba.Owner = null;
+            skel.AddChild(ba);
+            ApplyTextures(ba, IsElf);
+        }
+        tmp.Free();
+        return ba;
+    }
+
+    /// FBX'teki malzeme adına (ör. "Warrior_Texture") göre Karakterler/Doku/<ad>.png dokusunu takar.
+    /// Elfte önce <ad>_Elf.png aranır.
+    static void ApplyTextures(Node n, bool elf)
+    {
+        if (n is MeshInstance3D mi && mi.Mesh != null)
+        {
+            for (int i = 0; i < mi.Mesh.GetSurfaceCount(); i++)
+            {
+                var src = mi.Mesh.SurfaceGetMaterial(i);
+                string name = src?.ResourceName;
+                if (string.IsNullOrEmpty(name)) continue;
+                var m = TextureMaterial(name, elf);
+                if (m != null) mi.SetSurfaceOverrideMaterial(i, m);
+            }
+        }
+        foreach (var c in n.GetChildren()) ApplyTextures(c, elf);
+    }
+
+    static Material TextureMaterial(string name, bool elf)
+    {
+        string path = null;
+        if (elf && ResourceLoader.Exists(TexDir + name + "_Elf.png")) path = TexDir + name + "_Elf.png";
+        else if (ResourceLoader.Exists(TexDir + name + ".png")) path = TexDir + name + ".png";
+        if (path == null) return null;
+        if (MatCache.TryGetValue(path, out var cached)) return cached;
+        var m = new StandardMaterial3D
+        {
+            AlbedoTexture = ResourceLoader.Load<Texture2D>(path),
+            Roughness = 0.85f,
+            TextureFilter = BaseMaterial3D.TextureFilterEnum.LinearWithMipmaps,
+        };
+        MatCache[path] = m;
+        return m;
+    }
+
+    static readonly Color ElfSkin = new Color(0.93f, 0.76f, 0.62f);
+
+    /// Başa (Head kemiği) iki sivri kulak. Ölçüler iskelet uzayında (Quaternius: Z yukarı, 1 birim = 1 m / 100).
+    static void AddElfEars(Skeleton3D skel)
+    {
+        int head = skel.FindBone("Head");
+        if (head < 0) return;
+        var rest = skel.GetBoneGlobalRest(head);
+        var att = new BoneAttachment3D { Name = "ElfKulak", BoneName = "Head" };
+        skel.AddChild(att);
+        var mat = new StandardMaterial3D { AlbedoColor = ElfSkin, Roughness = 0.8f, CullMode = BaseMaterial3D.CullModeEnum.Disabled };
+        var mesh = EarMesh();
+        foreach (int side in new[] { -1, 1 })
+        {
+            // Kök: başın yanı, göz hizasının biraz üstü. Uç: dışa, yukarı ve biraz geriye.
+            var root = new Vector3(side * 0.0033f, 0.0003f, 0.0236f);
+            var dir = new Vector3(side * 0.85f, 0.45f, 0.95f).Normalized();
+            var up = new Vector3(0, -1f, 0); // kulağın yassı yüzü öne baksın
+            var x = dir.Cross(up).Normalized();
+            var z = x.Cross(dir).Normalized();
+            var basis = new Basis(x, dir, z);
+            var skelXf = new Transform3D(basis, root);
+            att.AddChild(new MeshInstance3D
+            {
+                Name = side < 0 ? "Sol" : "Sag",
+                Mesh = mesh,
+                MaterialOverride = mat,
+                Transform = rest.AffineInverse() * skelXf,
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            });
+        }
+    }
+
+    static Mesh _earMesh;
+
+    /// Yaprak biçimli, uzun ve sivri kulak (Y ekseni boyunca, kökü 0'da).
+    static Mesh EarMesh()
+    {
+        if (_earMesh != null) return _earMesh;
+        const float L = 0.0037f, W = 0.0014f, T = 0.0003f;
+        var pts = new[]
+        {
+            new Vector3(0, 0, 0),
+            new Vector3(-W * 0.5f, L * 0.30f, 0),
+            new Vector3(-W * 0.35f, L * 0.65f, 0),
+            new Vector3(0, L, 0),
+            new Vector3(W * 0.55f, L * 0.55f, 0),
+            new Vector3(W * 0.45f, L * 0.18f, 0),
+        };
+        var st = new SurfaceTool();
+        st.Begin(Mesh.PrimitiveType.Triangles);
+        var front = new Vector3(0, 0, T);
+        var back = new Vector3(0, 0, -T * 0.3f);
+        var center = new Vector3(0, L * 0.45f, 0);
+        for (int i = 0; i < pts.Length; i++)
+        {
+            var a = pts[i];
+            var b = pts[(i + 1) % pts.Length];
+            // Ön yüz (hafif kabarık), arka yüz.
+            st.AddVertex(center + front); st.AddVertex(a); st.AddVertex(b);
+            st.AddVertex(center + back); st.AddVertex(b); st.AddVertex(a);
+        }
+        st.GenerateNormals();
+        _earMesh = st.Commit();
+        return _earMesh;
+    }
+
+    // ------------------------------------------------------------ yer tutucu
+
     Node3D MakePlaceholder(CharacterClass cls)
     {
         var root = new Node3D { Name = "Model" };
@@ -99,7 +306,6 @@ public partial class CharacterView : Node3D
             Mesh = new CapsuleMesh { Radius = 0.45f, Height = 2f, Material = mat },
             Position = new Vector3(0, 1f, 0),
         });
-        // Yüzün baktığı yönü gösteren beyaz "burun" (+Z ileri).
         root.AddChild(new MeshInstance3D
         {
             Name = "Yon",
@@ -109,61 +315,183 @@ public partial class CharacterView : Node3D
         return root;
     }
 
+    // ------------------------------------------------------------ animasyon
+
     void SetupAnimations()
     {
-        _anim = FindAnimationPlayer(Model);
+        _anim = FindNode<AnimationPlayer>(Model);
         if (_anim == null) return;
 
-        // Ayrı dosyalardaki animasyonları (Mixamo) modelin oynatıcısına ekle.
-        var extra = new AnimationLibrary();
-        foreach (var name in new[] { "idle", "walk", "run" })
+        // Elf çevik (Ranger gövdesi) hançer animasyonlarını Rogue'dan alır: aynı iskelet.
+        if (Class == CharacterClass.ClassRogue && IsElf && !_anim.HasAnimationLibrary("ek"))
         {
-            var s = LoadFirst(AnimDir + name);
-            if (s == null) continue;
-            var tmp = s.Instantiate();
-            var ap = FindAnimationPlayer(tmp);
-            if (ap != null)
+            var rogue = LoadFirst(BaseDir + "Rogue");
+            if (rogue != null)
             {
-                foreach (var animName in ap.GetAnimationList())
+                var tmp = rogue.Instantiate();
+                var ap = FindNode<AnimationPlayer>(tmp);
+                if (ap != null)
                 {
-                    var a = (Animation)ap.GetAnimation(animName).Duplicate();
-                    extra.AddAnimation(name, a);
-                    break;
+                    var lib = new AnimationLibrary();
+                    foreach (var n in ap.GetAnimationList())
+                    {
+                        string s = Short(n);
+                        if (s.Contains("dagger") || s.Contains("attacking_idle"))
+                            lib.AddAnimation(n.ToString().Replace("|", "_"), (Animation)ap.GetAnimation(n).Duplicate());
+                    }
+                    _anim.AddAnimationLibrary("ek", lib);
                 }
+                tmp.Free();
             }
-            tmp.Free();
         }
-        if (extra.GetAnimationList().Count > 0 && !_anim.HasAnimationLibrary("ortak"))
-            _anim.AddAnimationLibrary("ortak", extra);
 
-        foreach (var n in _anim.GetAnimationList())
+        var all = new List<string>();
+        foreach (var n in _anim.GetAnimationList()) all.Add(n);
+
+        _idle = Pick(all, "idle_weapon") ?? Pick(all, "idle");
+        _walk = Pick(all, "walk");
+        _run = Pick(all, "run_weapon") ?? Pick(all, "run");
+        _death = Pick(all, "death") ?? Pick(all, "defeat");
+        _hit = Pick(all, "recievehit") ?? Pick(all, "receivehit") ?? Pick(all, "hit");
+
+        foreach (var key in AttackNames(Class))
         {
-            string lower = n.ToLowerInvariant();
-            if (_idle == null && lower.Contains("idle")) _idle = n;
-            else if (_run == null && lower.Contains("run")) _run = n;
-            else if (_walk == null && lower.Contains("walk")) _walk = n;
+            var a = Pick(all, key);
+            if (a != null && !_attacks.Contains(a)) _attacks.Add(a);
         }
+        foreach (var n in all)
+        {
+            string s = Short(n);
+            if (_attacks.Count == 0 && (s.Contains("attack") || s.Contains("punch")) && !s.Contains("idle")) _attacks.Add(n);
+            if (s.Contains("spell")) _spells.Add(n);
+        }
+        if (_spells.Count == 0) _spells.AddRange(_attacks);
+
         foreach (var n in new[] { _idle, _walk, _run })
             if (n != null) _anim.GetAnimation(n).LoopMode = Animation.LoopModeEnum.Linear;
+        foreach (var n in new[] { _death, _hit })
+            if (n != null) _anim.GetAnimation(n).LoopMode = Animation.LoopModeEnum.None;
+        foreach (var n in _attacks) _anim.GetAnimation(n).LoopMode = Animation.LoopModeEnum.None;
+        foreach (var n in _spells) _anim.GetAnimation(n).LoopMode = Animation.LoopModeEnum.None;
         Play(_idle);
     }
 
-    static AnimationPlayer FindAnimationPlayer(Node n)
+    static string[] AttackNames(CharacterClass c)
     {
-        if (n is AnimationPlayer ap) return ap;
+        switch (c)
+        {
+            case CharacterClass.ClassWarrior: return new[] { "sword_attack", "sword_attackfast" };
+            case CharacterClass.ClassRogue: return new[] { "dagger_attack", "dagger_attack2" };
+            case CharacterClass.ClassMage:
+            case CharacterClass.ClassPriest: return new[] { "staff_attack" };
+            default: return new[] { "attack", "punch" };
+        }
+    }
+
+    /// "CharacterArmature|Sword_Attack" → "sword_attack"
+    static string Short(string n)
+    {
+        string s = n.ToLowerInvariant();
+        int i = Mathf.Max(s.LastIndexOf('|'), s.LastIndexOf('/'));
+        if (i >= 0) s = s.Substring(i + 1);
+        if (s.StartsWith("characterarmature_")) s = s.Substring("characterarmature_".Length);
+        return s;
+    }
+
+    /// Önce tam ad eşleşmesi (kısa adla), yoksa adında key geçen ilk animasyon.
+    static string Pick(List<string> all, string key)
+    {
+        foreach (var n in all)
+            if (Short(n) == key) return n;
+        foreach (var n in all)
+            if (Short(n).Contains(key)) return n;
+        return null;
+    }
+
+    static T FindNode<T>(Node n) where T : Node
+    {
+        if (n is T t) return t;
         foreach (var c in n.GetChildren())
         {
-            var r = FindAnimationPlayer(c);
+            var r = FindNode<T>(c);
             if (r != null) return r;
         }
         return null;
     }
 
-    void Play(string name)
+    static Node FindNamed(Node n, string name)
+    {
+        if (n.Name == name && n is BoneAttachment3D) return n;
+        foreach (var c in n.GetChildren())
+        {
+            var r = FindNamed(c, name);
+            if (r != null) return r;
+        }
+        return null;
+    }
+
+    void Play(string name, double blend = 0.2)
     {
         if (_anim == null || name == null || name == _current) return;
         _current = name;
-        _anim.Play(name, 0.2);
+        _anim.Play(name, blend);
+    }
+
+    void PlayOnce(string name, double blend = 0.1)
+    {
+        if (_anim == null || name == null) return;
+        _current = name;
+        _anim.Play(name, blend);
+        _anim.Seek(0, true);
+        _anim.SpeedScale = 1f;
+        _actionUntil = Now + _anim.GetAnimation(name).Length;
+    }
+
+    // ------------------------------------------------------------ dövüş olayları
+
+    /// Normal saldırı (skill = false) ya da skill/büyü (skill = true) animasyonu.
+    public void PlayAttack(bool skill)
+    {
+        if (_dead) return;
+        var list = skill ? _spells : _attacks;
+        if (list.Count == 0) return;
+        PlayOnce(list[_attackIndex++ % list.Count]);
+    }
+
+    /// Hasar alınca kısa sarsılma (saldırı oynarken kesmez).
+    public void PlayHit()
+    {
+        if (_dead || _hit == null || Now < _actionUntil) return;
+        if (_speed > 0.2f) return;
+        PlayOnce(_hit);
+    }
+
+    public void SetDead(bool dead)
+    {
+        if (dead == _dead) return;
+        _dead = dead;
+        if (dead) PlayDeath(false);
+        else
+        {
+            _actionUntil = 0;
+            _current = null;
+            if (_anim == null && Model != null) Model.RotationDegrees = Vector3.Zero;
+            Play(_idle);
+        }
+    }
+
+    void PlayDeath(bool instant)
+    {
+        if (_anim == null || _death == null)
+        {
+            // Animasyonsuz modelde yere yatır.
+            if (Model != null) Model.RotationDegrees = new Vector3(-90, 0, 0);
+            return;
+        }
+        _current = _death;
+        _anim.SpeedScale = 1f;
+        _anim.Play(_death, instant ? 0 : 0.15);
+        if (instant) _anim.Seek(_anim.GetAnimation(_death).Length, true);
     }
 
     public override void _Process(double delta)
@@ -178,12 +506,17 @@ public partial class CharacterView : Node3D
         if (instant > 30f) instant = 0; // ışınlanma/düzeltme
         _speed = Mathf.Lerp(_speed, instant, 1f - Mathf.Exp(-10f * dt));
 
-        if (_anim == null) return;
-        if (_speed < 0.2f) Play(_idle);
+        if (_anim == null || _dead) return;
+        bool moving = _speed >= 0.2f;
+        if (Now < _actionUntil && !moving) return; // saldırı/vurulma bitene kadar dokunma
+        if (moving && Now < _actionUntil) _actionUntil = 0; // yürümeye başladı: saldırıyı kes
+
+        if (!moving) Play(_idle);
         else if (_speed > AnimWalkSpeed * 1.6f && _run != null) Play(_run);
         else Play(_walk ?? _run);
         // Animasyon hızını gerçek hıza uydur (ayak kayması azalsın).
         if (_current == _walk) _anim.SpeedScale = Mathf.Clamp(_speed / AnimWalkSpeed, 0.5f, 1.5f);
+        else if (_current == _run) _anim.SpeedScale = Mathf.Clamp(_speed / (AnimWalkSpeed * 2.2f), 0.8f, 1.3f);
         else _anim.SpeedScale = 1f;
     }
 }

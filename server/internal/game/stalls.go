@@ -1,0 +1,275 @@
+package game
+
+import (
+	"fmt"
+	"sort"
+	"strings"
+	"time"
+	"unicode/utf8"
+
+	"mmo/internal/pb"
+	"mmo/internal/store"
+)
+
+// Pazar meydanı (genel.yaml → pazar.alan). Pazarda ilanı olan her oyuncunun şehrin pazar meydanında
+// bir tezgâhı (pazar karakteri) durur; oyuncu oyundan çıksa da tezgâh yerinde kalır. Tezgâha dokunan,
+// o satıcının ilanlarını görür ve alır. Pazar ayrıca menüden her yerden açılır; meydan alışverişin
+// canlı göründüğü, insanların toplandığı yerdir.
+
+// KindStall: pazar tezgâhı varlığı (EntityInfo.kind = 5).
+const KindStall = 5
+
+// Stall, bir satıcının meydandaki tezgâhı.
+type Stall struct {
+	Entity
+	charID int64
+	title  string
+	slot   int // meydandaki yerinin sırası (pazar.alan.Slots), -1 = yer yok (meydan dolu)
+	since  time.Time
+}
+
+// SellerInfo, satıcının tezgâhta görünen bilgisi (sınıf, ırk, seviye). Sunucu açılışında veritabanından,
+// sonra oyundaki karakterden gelir.
+type SellerInfo struct {
+	Class   int16
+	Faction int16
+	Level   int32
+	Title   string
+}
+
+// LoadStalls, açılışta satıcıların bilgilerini ve tabelalarını alır, tezgâhları kurar (LoadMarket'ten sonra).
+func (w *World) LoadStalls(info map[int64]SellerInfo) {
+	for id, si := range info {
+		w.sellerInfo[id] = si
+	}
+	w.syncAllStalls()
+	w.log.Info("pazar meydanı kuruldu", "tezgah", len(w.stalls), "meydan", w.data.Genel.Pazar.Alan.Ad)
+}
+
+// SellerIDs, ilanı olan bütün satıcılar (açılışta bilgilerini okumak için).
+func (w *World) SellerIDs() []int64 {
+	seen := map[int64]bool{}
+	var out []int64
+	for _, l := range w.market {
+		if !seen[l.SellerCharID] {
+			seen[l.SellerCharID] = true
+			out = append(out, l.SellerCharID)
+		}
+	}
+	return out
+}
+
+// sellerListings, satıcının süresi dolmamış ilanlarının sayısı ve ilk ilanının adı.
+func (w *World) sellerListings(charID int64) (n int, name string) {
+	now := time.Now()
+	for _, l := range w.market {
+		if l.SellerCharID == charID && now.Before(l.ExpiresAt) {
+			n++
+			if name == "" {
+				name = l.SellerName
+			}
+		}
+	}
+	return
+}
+
+// syncAllStalls, bütün satıcıların tezgâhlarını ilanlarla eşitler.
+func (w *World) syncAllStalls() {
+	ids := w.SellerIDs()
+	sort.Slice(ids, func(i, j int) bool { return ids[i] < ids[j] })
+	for _, id := range ids {
+		w.syncStall(id)
+	}
+	for id := range w.stalls {
+		w.syncStall(id)
+	}
+}
+
+// syncStall, satıcının tezgâhını ilanlarına göre kurar, günceller ya da kaldırır.
+func (w *World) syncStall(charID int64) {
+	n, name := w.sellerListings(charID)
+	st := w.stalls[charID]
+	if n == 0 {
+		if st != nil {
+			w.removeStall(st)
+		}
+		return
+	}
+	info := w.sellerInfo[charID]
+	if p := w.byChar[charID]; p != nil {
+		info.Class, info.Faction, info.Level = int16(p.Class), int16(p.Faction), p.Level
+		name = p.Name
+		w.sellerInfo[charID] = info
+	}
+	if st == nil {
+		slot := w.freeStallSlot()
+		if slot < 0 {
+			return // meydan dolu: ilanlar yine de menüdeki pazarda görünür
+		}
+		st = &Stall{charID: charID, slot: slot, since: time.Now()}
+		w.stalls[charID] = st
+	} else if st.Name == name && st.title == info.Title && st.HP == int32(n) && st.Level == info.Level {
+		return // değişen bir şey yok
+	} else {
+		// Bilgisi değişti: varlığı yeniden kur (görenler yenisini alır).
+		w.grid.Remove(&st.Entity)
+	}
+	slot := w.data.Genel.Pazar.Alan.Slots()[st.slot]
+	w.nextID++
+	st.Entity = Entity{ID: w.nextID, Kind: KindStall, Name: name, Class: pb.CharacterClass(info.Class),
+		Faction: pb.Faction(info.Faction), Level: info.Level, X: slot.X, Z: slot.Z, Yaw: slot.Yaw,
+		HP: int32(n), MaxHP: int32(n), TypeID: "tezgah", Title: info.Title, cell: -1}
+	st.title = info.Title
+	w.grid.Add(&st.Entity)
+}
+
+func (w *World) removeStall(st *Stall) {
+	w.grid.Remove(&st.Entity)
+	delete(w.stalls, st.charID)
+	// Meydan dolu olduğu için yeri olmayan bir satıcı varsa boşalan yere geçsin.
+	for _, id := range w.SellerIDs() {
+		if w.stalls[id] == nil {
+			w.syncStall(id)
+			if w.stalls[id] != nil {
+				break
+			}
+		}
+	}
+}
+
+func (w *World) freeStallSlot() int {
+	used := map[int]bool{}
+	for _, st := range w.stalls {
+		used[st.slot] = true
+	}
+	for i := range w.data.Genel.Pazar.Alan.Slots() {
+		if !used[i] {
+			return i
+		}
+	}
+	return -1
+}
+
+func stallTitleResp(r pb.ResultCode, msg, title string) *pb.Envelope {
+	return &pb.Envelope{Payload: &pb.Envelope_StallTitleResp{StallTitleResp: &pb.StallTitleResponse{Result: r, Message: msg, Title: title}}}
+}
+
+// handleStallTitle: oyuncu tezgâhının tabelasını yazar.
+func (w *World) handleStallTitle(p *Player, seq uint32, req *pb.StallTitleRequest) {
+	title := sanitizeChat(req.Title)
+	max := w.data.Genel.Pazar.TabelaUzunlugu
+	if utf8.RuneCountInString(title) > max {
+		w.marketResp(p, seq, stallTitleResp(pb.ResultCode_ERR_BAD_REQUEST, fmt.Sprintf("tabela en fazla %d harf olabilir", max), ""))
+		return
+	}
+	info := w.sellerInfo[p.char.ID]
+	info.Class, info.Faction, info.Level, info.Title = int16(p.Class), int16(p.Faction), p.Level, title
+	w.sellerInfo[p.char.ID] = info
+	w.saver.Market(&store.MarketOp{StallTitles: []store.StallTitle{{CharacterID: p.char.ID, Title: title}}})
+	w.syncStall(p.char.ID)
+	msg := "Tabelan kaldırıldı."
+	if title != "" {
+		msg = fmt.Sprintf("Tabelan: \"%s\"", title)
+		if w.stalls[p.char.ID] == nil {
+			msg += " (pazara bir eşya koyunca tezgâhın meydanda kurulur)"
+		}
+	}
+	w.marketResp(p, seq, stallTitleResp(pb.ResultCode_OK, msg, title))
+}
+
+// tradeChat, Pazar kanalına sunucudan bir duyuru yazar (herkese).
+func (w *World) tradeChat(from string, text, itemID string) {
+	msg := &pb.Envelope{Payload: &pb.Envelope_ChatMsg{ChatMsg: &pb.ChatMessage{
+		Channel: pb.ChatChannel_CHAT_TRADE, FromName: from, Text: text, ItemId: itemID}}}
+	for _, op := range w.players {
+		if op.conn != nil {
+			op.conn.Send(msg)
+		}
+	}
+}
+
+// notable: Pazar kanalında duyurulacak kadar değerli bir mal mı (nadir/unique ya da yüksek artı).
+func (w *World) notable(itemID string, plus int) bool {
+	it := w.data.Items[itemID]
+	if it == nil {
+		return false
+	}
+	da := w.data.Genel.Pazar.DuyuruArti
+	return it.Nadir || it.Unique || (da > 0 && plus >= da)
+}
+
+// ---- Tellal ----
+
+// tellalShout: tellal meydandakilere (yakın sohbet) pazarın durumunu seslenir.
+func (w *World) tellalShout(now time.Time) {
+	t := w.tellal
+	if t == nil || len(w.players) == 0 {
+		return
+	}
+	text := w.tellalLine(now)
+	if text == "" {
+		return
+	}
+	msg := &pb.Envelope{Payload: &pb.Envelope_ChatMsg{ChatMsg: &pb.ChatMessage{
+		Channel: pb.ChatChannel_CHAT_LOCAL, FromName: t.Name, FromEntityId: t.ID, Text: text}}}
+	w.grid.ForEachNear(t.X, t.Z, viewRadiusCells+1, func(e *Entity) {
+		if e.Kind == KindPlayer {
+			if op := w.players[e.ID]; op != nil && op.conn != nil {
+				op.conn.Send(msg)
+			}
+		}
+	})
+}
+
+// tellalLine: sırayla değişen tellal sözleri; içinde meydandaki gerçek tezgâhlar ve mallar geçer.
+func (w *World) tellalLine(now time.Time) string {
+	w.tellalTurn++
+	pa := w.data.Genel.Pazar.Alan
+	city := w.data.Genel.Sehir.Ad
+	n := len(w.stalls)
+	// En yeni değerli mal
+	var best *store.Listing
+	for _, l := range w.market {
+		if now.After(l.ExpiresAt) || !w.notable(l.ItemID, l.Plus) {
+			continue
+		}
+		if best == nil || l.CreatedAt.After(best.CreatedAt) {
+			best = l
+		}
+	}
+	// En kalabalık tezgâh
+	var busy *Stall
+	for _, st := range w.stalls {
+		if busy == nil || st.HP > busy.HP || (st.HP == busy.HP && st.since.Before(busy.since)) {
+			busy = st
+		}
+	}
+	switch w.tellalTurn % 4 {
+	case 0:
+		if n == 0 {
+			return fmt.Sprintf("Duyduk duymadık demeyin! %s boş kalmasın: çantandaki malı Menü → Pazar'dan sat, tezgâhın burada kurulsun!", pa.Ad)
+		}
+		return fmt.Sprintf("Duyduk duymadık demeyin! %s şenlikli: tam %d tezgâh açık, buyurun bakmaya!", pa.Ad, n)
+	case 1:
+		if best != nil {
+			return fmt.Sprintf("Meydanda %s satılıyor! Satıcısı %s, kaçıran üzülür!", plusName(w.data.Items[best.ItemID].Ad, best.Plus), best.SellerName)
+		}
+		return fmt.Sprintf("Kendi tezgâhına bir tabela as, müşteri uzaktan görsün! (Pazar → İlanlarım → Tabela)")
+	case 2:
+		if busy != nil {
+			title := ""
+			if busy.title != "" {
+				title = fmt.Sprintf(" Tabelasında \"%s\" yazıyor.", busy.title)
+			}
+			return fmt.Sprintf("En dolu tezgâh %s tezgâhı: %d çeşit mal!%s", busy.Name, busy.HP, title)
+		}
+		return fmt.Sprintf("%s kapılarını tüccara açtı! Alan da satan da kazanır.", city)
+	default:
+		return "Pazarlığı Pazar kanalında yapın, satıcıya fısıldamak için tezgâhına dokunun!"
+	}
+}
+
+// isStallName: aranan satıcı adı ile ilan sahibinin adı aynı mı (Türkçe küçük harfle).
+func sameName(a, b string) bool {
+	return trLower.String(strings.TrimSpace(a)) == trLower.String(strings.TrimSpace(b))
+}

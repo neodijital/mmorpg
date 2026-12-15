@@ -42,6 +42,26 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   (`server/internal/terrain`, `client-godot/Scripts/Game/Terrain.cs`); sunucu dik yamaçlara, uçurumlara ve surlara yürümeye
   izin vermez. Ayarlar `haritalar.yaml → arazi`. Şehir 128 m'lik bir kaleyle çevrili (dört kapı, kuleler; `genel.yaml → sehir.sur`),
   modeller Kenney Castle Kit (CC0). Canavarlar geniş bölgelere seyrek dağılır, doğarken birbirine 7 m'den yaklaşmaz.
+- **Ortak banka, dönüş noktası, çanta düzeni (0.14.0):** şehirdeki Bankacı'da hesabın ortak bankası (60 yuva,
+  `genel.yaml → envanter.banka_yuva_sayisi`); hesaptaki üç karakter de aynı eşyaları görür. Bankaya koyma/alma karakterle
+  aynı veritabanı işleminde yazılır (eşya çoğalmaz, kaybolmaz). Ölünce ve "Dönüş" tuşunda oyuncu şehre değil, bulunduğu
+  haritanın girişine gider (şehrin haritasındaysa şehir meydanına). Çantada ve bankada eşyaya basılı tutup sürükleyerek
+  yeri değiştirilir, aynı eşyanın yığınları birleşir; eşya takılı eşya yuvasına sürüklenirse takılır.
+- **Başlangıç şehri ve pazar meydanı (0.13.0):** şehrin adı **Aurelia**. Pazar menüden her yerden açılır; ilanı olan her oyuncunun
+  şehrin güneyindeki pazar meydanında (**Agora**) kendi sınıfının karakteriyle bir tezgâhı durur, oyuncu oyundan çıksa da kalır
+  (Rise Online'daki pazar karakterleri gibi). Tezgâha dokununca satıcının malları açılır, satıcıya fısıldanır; satıcı tezgâhına
+  tabela asar ("Ucuz iksir!"). Sohbette **Pazar** kanalı var; değerli mallar (nadir, unique, +5 ve üstü) konunca ve satılınca orada
+  duyurulur. Meydandaki tellal **Cassius** ara ara gerçek tezgâhları ve malları seslenir. Eski Pazarcı'nın yerinde hazinedar **Midas** durur:
+  kutular/ödüller orada açılır. NPC isimleri yurt dışına uygun olsun diye mitoloji, Roma, Bizans ve ortaçağdan
+  (Hermes, Hephaistos, Theodora, Crassus, Silvanus, Charon, Ptolemaios); ne iş yaptıkları isimlerinin altındaki unvanda yazar.
+  Ayarlar `genel.yaml → sehir` ve `pazar.alan`.
+- **Bölge tüccarları ve eşya bilgi kartı (0.12.0):** Orman, Bataklık ve Kanyon'da ışınlanınca hemen yanında bir gezgin tüccar
+  durur; iksir satar, eşya alır (`haritalar.yaml → tuccar`, `mallar` ile ne satacağı seçilir). Tüccar penceresi türlere göre
+  sekmeli ve ikonlu; her eşyaya dokununca bilgi kartı açılır: saldırı, defans, ek özellikler, gereken seviye/sınıf (karşılanmıyorsa
+  kırmızı), takılı olanla karşılaştırma ve fiyat. Aynı kart çantada ve pazarda da görünür.
+- **Karakter modelleri (0.15.0):** dört sınıfın insan ve elf için animasyonlu 3D modeli (Quaternius RPG Characters, CC0).
+  Elfler ince ve uzun, sivri kulaklı, kendi renkleriyle; saldırı, büyü, vurulma ve ölüm animasyonları dövüşe bağlı.
+  Ayrıntı: [client-godot/README.md](client-godot/README.md) bölüm 4.
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;
   `server/guncelleme/` klasöründe daha yeni bir APK varsa "Güncelle" der ve tarayıcıyla indirtir. Ayrıntı: [server/guncelleme/OKU.md](server/guncelleme/OKU.md).
 - **Oyun verisi `server/data/*.yaml`:** sınıflar, skill'ler, canavarlar, bölgeler, bosslar, eşyalar, XP tablosu ve genel

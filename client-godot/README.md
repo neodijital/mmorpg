@@ -52,16 +52,22 @@ Godot 4.8'in C# sürümü .NET 10 ister.
    - **Menü** (sağ üstteki ikonlu butonlar: Çanta, Karakter, Menü): Menü tam ekran açılır; solda karakter kartı
      (portre, seviye, EXP), Karakter Değiştir ve Pazar, sağda ikon ızgarası (Çanta, Karakter, Demirci, Çıkış Yap...).
      "YAKINDA" yazanlar henüz yok. Esc (telefonda Geri tuşu) veya **M** da menüyü açar.
-   - **Dövüş:** bir canavara dokun → seçilir, karakter yürüyüp otomatik vurur. Sağ alttaki büyük kılıçlı küre (**saldırı**) hedef yoksa
-     en yakın canavarı seçer. Çevresindeki numaralı yuvalar (1-4) sınıfının skill'leri: seviyesi yetmeyen kilitli ("Sv 5"),
-     mana yetmeyenin kenarı kırmızı, bekleme süresi ortada sayı olarak görünür. Dış halkadaki şişeler can (Q) ve mana (E) iksiri.
+   - **Dövüş:** bir canavara dokun → seçilir, karakter yürüyüp otomatik vurur. Sağ alttaki büyük küre **SALDIR** hedef yoksa
+     en yakın canavarı seçer. Saldırırken küre kırmızı olur ve **DURDUR** yazar: basınca saldırı ve canavarın peşinden gitme
+     durur (hedef seçili kalır, tekrar basınca devam eder). Çevresindeki 6 yuva (1-4, Q, E) varsayılan olarak sınıfın skill'leri
+     ve can/mana iksiri: seviyesi yetmeyen kilitli ("Sv 5"), mana yetmeyenin kenarı kırmızı, bekleme süresi ortada sayı olarak görünür.
+   - **Yuvaları düzenle:** yuvaların yanındaki **Düzenle** butonu (ya da Menü → Yetenekler). Açılan kutudan skill'i ya da iksiri
+     sürükleyip istediğin yuvaya bırak; yuvadakini başka yuvaya sürüklersen yer değiştirirler, dışarı sürüklersen yuva boşalır.
+     Diziliş her karakter için telefonda saklanır. **Varsayılan Diziliş** eski haline döndürür.
      Ekranın en altındaki ince şerit XP. Üst ortada seçili hedefin canı görünür.
-     Bilgisayarda: **Boşluk** saldır, **1-4** skill, **Q/E** iksir, **Tab** hedefi bırak.
+     Bilgisayarda: **Boşluk** saldır/durdur, **1-4, Q, E** yuvalar (yuvanın yerine göre), **Tab** hedefi bırak.
    - **Sandık:** canavarı kesince yere senin sandığın düşer (2 dakika durur). Dokun → içindekileri gör → **Al / Hepsini Al**.
    - **Çanta** (sağ üst, kısayol **I**): eşyaya dokun → Kullan / Tak; takılı eşyaya dokun → Çıkar.
      Tüccarın yanındayken **Tüccara Sat**, pazarcının yanındayken **Pazara Koy** de çıkar.
    - **Karakter** (kısayol **C**): HP/MP, saldırı, zırh ve statlar. Seviye atlayınca gelen puanları **+** ile dağıt.
-   - **Tüccar / Pazarcı:** şehir merkezindeki NPC'lere dokun, yanlarına yürüyüp pencereyi açarsın.
+   - **Tüccar / Hazinedar / Demirci:** şehir merkezindeki NPC'lere dokun, yanlarına yürüyüp pencereyi açarsın.
+   - **Pazar:** Menü → Pazar her yerden açılır. İlanı olan oyuncuların tezgâhları şehrin güneyindeki pazar meydanında durur
+     (oyuncu çıksa da); bir tezgâha dokununca o satıcının malları ve "Satıcıya Fısılda" açılır. Sohbette Pazar kanalı var (`/p mesaj`).
      Pazarda: **Ara** (başkalarının ilanları, satın al), **İlanlarım** (iptal), **Sat** (eşya seç, adet ve toplam fiyat yaz).
    - **Ölünce:** ekranda **Şehirde Diril** butonu çıkar.
 5. VPS'te `bot.exe` çalışırken çevrende isim etiketli karakterler dolaşır ve "merhaba!" der.
@@ -104,30 +110,35 @@ VPS'te 7000 ve 7100 portları açık olmalı (ana README 2.7).
 
 ## 4. Karakter modelleri ve animasyonları
 
-Şu an herkes sınıf renginde bir kapsül (önündeki beyaz çıkıntı baktığı yönü gösterir). Model eklemek **kod gerektirmez**:
-dosyaları doğru isimle doğru klasöre koymak yeterli. Godot `.glb`, `.gltf` ve `.fbx` dosyalarını doğrudan açar.
+Her sınıfın insan ve elf için hazır 3D modeli var (Quaternius "RPG Characters", CC0; kaynaklar `Karakterler/KAYNAKLAR.md`):
+
+| Sınıf | İnsan | Elf |
+|---|---|---|
+| Savaşçı | Kılıçlı, çelik zırhlı | Gümüş-yeşil zırh, sarı saç |
+| Çevik | Kızıl kukuletalı, hançerli | Yeşil kukuletalı, hançerli |
+| Büyücü | Mavi cübbeli, sakallı | Zümrüt cübbe, kukuleta |
+| Sağlıkçı | Maskeli, asalı | Fildişi-altın kıyafet |
+
+Elfler daha ince ve uzun, kulakları sivri, tenleri daha açık. Animasyonlar: durma, yürüme, koşma, saldırı (sınıfa göre
+kılıç/hançer/asa), skill (büyücü ve sağlıkçıda büyü), vurulunca sarsılma ve ölüm. Saldırı animasyonu sunucudan gelen
+vuruşla oynar, yani başka oyuncuların saldırıları da görünür.
+
+Elf dokuları `tools/karakter-modelleri/elf_doku.py` ile üretilir (renkleri değiştirmek için oradaki `PALETTE`).
+Karakterleri sunucusuz görmek için: `godot --path client-godot -- --oto-test --karakterler --cikti=C:\oyun\ekranlar`.
+
+**Kendi modelini koymak (kod gerekmez):** dosyayı şu adla koy, hazır modelin yerine o kullanılır.
+`.glb` yerine `.gltf`, `.fbx` veya `.tscn` de olur.
 
 | Dosya (Godot'da `res://` = `client-godot` klasörü) | Ne için |
 |---|---|
-| `Karakterler/savasci.glb` | Savaşçı |
-| `Karakterler/cevik.glb` | Çevik |
-| `Karakterler/buyucu.glb` | Büyücü |
-| `Karakterler/saglikci.glb` | Sağlıkçı |
-| `Karakterler/varsayilan.glb` | Sınıfa özel model yoksa bu |
-| `Karakterler/Animasyonlar/idle.fbx`, `walk.fbx`, `run.fbx` | (İsteğe bağlı) Modelde animasyon yoksa ayrı animasyonlar |
+| `Karakterler/savasci_insan.glb`, `Karakterler/savasci_elf.glb` | Savaşçı (ırka göre) |
+| `Karakterler/cevik_...`, `buyucu_...`, `saglikci_...` | Diğer sınıflar |
+| `Karakterler/savasci.glb` (cevik, buyucu, saglikci) | Irktan bağımsız |
 
-`.glb` yerine `.gltf`, `.fbx` veya `.tscn` de olur. Kurallar:
-- Model ayak tabanı yerde, yüzü **+Z** yönüne bakacak (glTF ve Mixamo modelleri zaten böyle).
-- Animasyon adında `idle`, `walk`, `run` geçmesi yeterli (büyük/küçük harf fark etmez). Kod, karakterin hızına göre
-  durma / yürüme / koşma animasyonunu seçer ve döngüye alır.
+Kurallar: model ayak tabanı yerde, yüzü **+Z** yönüne bakacak; animasyon adlarında `idle`, `walk`, `run`, `attack`,
+`death` geçmesi yeterli (büyük/küçük harf fark etmez).
 
-**Mixamo ile** (ücretsiz, Adobe hesabı ister — https://www.mixamo.com):
-1. Bir karakter seç → **Download** → Format: **FBX Binary**, Pose: T-pose → `savasci.fbx` olarak kaydet.
-2. Aynı karakter seçiliyken animasyonlar: "Idle", "Walking", "Running" → **In Place** kutusunu işaretle →
-   Download → **Without Skin** → `idle.fbx`, `walk.fbx`, `run.fbx` adlarıyla `Karakterler/Animasyonlar/` klasörüne koy.
-   (Ayrı animasyonlar aynı iskeleti kullanan tüm modellere uyar.)
-
-### NPC modelleri (Tüccar, Pazarcı, Demirci)
+### NPC modelleri (Tüccar, Hazinedar, Demirci, Tellal)
 
 Model yokken her NPC mesleğine göre renkli bir yer tutucu olarak görünür (tüccar sarıklı, pazarcı şapkalı ve sepetli,
 demirci önlüklü ve çekiçli). İsim plakasında adın altında unvanı yazar (‹Dükkân›, ‹Pazar›, ‹Eşya Yükseltme›).
@@ -136,7 +147,8 @@ Oyuncu 7 metre yaklaşınca NPC ona döner.
 | Dosya | Ne için |
 |---|---|
 | `NPC/tuccar.fbx` | Tüccar: model + durma animasyonu **tek dosyada** |
-| `NPC/pazarci.fbx` | Pazarcı |
+| `NPC/hazinedar.fbx` | Hazinedar (yoksa eski `pazarci.fbx` kullanılır) |
+| `NPC/tellal.fbx` | Tellal (pazar meydanındaki duyurucu) |
 | `NPC/demirci.fbx` | Demirci |
 | `NPC/varsayilan.fbx` | Özel modeli olmayan NPC'ler (ileride eklenecekler) |
 | `NPC/tuccar_selam.fbx` (pazarci_selam, demirci_selam) | (İsteğe bağlı) Oyuncu yaklaşınca bir kez oynar |
