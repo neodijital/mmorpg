@@ -109,6 +109,7 @@ type evJoin struct {
 	char   *store.Character
 	// Çevrimdışıyken gelen Gold/eşya (pazar satışları vb.)
 	deliveries []store.Delivery
+	bank       []byte // hesabın ortak bankası (JSON; nil ise hiç kullanılmamış)
 	clientVer  int32 // istemcinin protokol sürümü (Settings.ClientVersion)
 	reply      chan joinResult
 }
@@ -174,6 +175,7 @@ type World struct {
 	bosses   []*bossState
 	gates    []gate
 	byChar   map[int64]*Player
+	banks    map[int64]*Inventory // hesabın ortak bankası (bkz. bank.go)
 
 	market        map[int64]*store.Listing
 	nextListingID int64
@@ -204,6 +206,7 @@ func NewWorld(cfg WorldConfig, saver *Saver, stats *Stats, log *slog.Logger) *Wo
 		npcs:      make(map[uint32]*Entity),
 		chests:    make(map[uint32]*Chest),
 		byChar:    make(map[int64]*Player),
+		banks:     make(map[int64]*Inventory),
 		market:    make(map[int64]*store.Listing),
 		rng:       rand.New(rand.NewPCG(uint64(time.Now().UnixNano()), 7)),
 	}
@@ -215,7 +218,7 @@ func (w *World) Populate() {
 	for _, n := range []struct {
 		typ string
 		npc gamedata.NPC
-	}{{"tuccar", s.Tuccar}, {"pazarci", s.Pazarci}, {"demirci", s.Demirci}} {
+	}{{"tuccar", s.Tuccar}, {"pazarci", s.Pazarci}, {"demirci", s.Demirci}, {"bankaci", s.Bankaci}} {
 		w.nextID++
 		e := &Entity{ID: w.nextID, Kind: KindNPC, Name: n.npc.Ad, TypeID: n.typ, X: n.npc.X, Z: n.npc.Z,
 			HP: 1, MaxHP: 1, Level: 1, cell: -1}
@@ -329,6 +332,7 @@ func (w *World) join(e evJoin) joinResult {
 		cooldowns: make(map[string]time.Time),
 	}
 	w.loadCombatState(p, ch)
+	w.bankFor(ch.AccountID, e.bank)
 	w.players[p.ID] = p
 	w.byAccount[ch.AccountID] = p
 	w.byName[strings.ToLower(ch.Name)] = p
@@ -390,11 +394,11 @@ func (w *World) loadCombatState(p *Player, ch *store.Character) {
 	w.recalc(p)
 	p.HP = min(ch.HP, p.MaxHP)
 	p.MP = min(max(ch.MP, 0), p.dv.MaxMP)
-	if p.HP <= 0 { // ölü çıkış yapmışsa şehirde dirilir
-		o, s := d.Genel.Olum, d.Genel.Sehir
+	if p.HP <= 0 { // ölü çıkış yapmışsa bulunduğu haritanın dönüş noktasında dirilir
+		o := d.Genel.Olum
 		p.HP = max(1, int32(float64(p.MaxHP)*o.DirilmeHPOrani))
 		p.MP = int32(float64(p.dv.MaxMP) * o.DirilmeMPOrani)
-		p.X, p.Z = s.X, s.Z
+		p.X, p.Z = w.homePoint(p.X, p.Z)
 	}
 }
 
@@ -498,6 +502,16 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 		w.handleUpgrade(p, env.Seq, m.UpgradeReq)
 	case *pb.Envelope_MarketCancelReq:
 		w.handleMarketCancel(p, env.Seq, m.MarketCancelReq)
+	case *pb.Envelope_InvMoveReq:
+		w.handleInvMove(p, m.InvMoveReq)
+	case *pb.Envelope_BankOpenReq:
+		w.handleBankOpen(p)
+	case *pb.Envelope_BankDepositReq:
+		w.handleBankDeposit(p, m.BankDepositReq)
+	case *pb.Envelope_BankWithdrawReq:
+		w.handleBankWithdraw(p, m.BankWithdrawReq)
+	case *pb.Envelope_BankMoveReq:
+		w.handleBankMove(p, m.BankMoveReq)
 	}
 }
 

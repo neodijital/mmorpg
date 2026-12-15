@@ -139,7 +139,12 @@ func (s *Server) enterWorld(ctx context.Context, c *netx.Conn, req *pb.EnterWorl
 		s.Log.Error("teslimatlar okunamadı", "hata", err)
 		deliveries = nil // girişi engelleme; sonraki girişte verilir
 	}
+	bank, err := s.Store.BankFor(ctx, ticket.AccountID)
+	if err != nil {
+		s.Log.Error("banka okunamadı", "hata", err)
+		return joinResult{resp: enterResp(pb.ResultCode_ERR_INTERNAL)} // boş bankayla girip eşyaların üstüne yazmasın
+	}
 	reply := make(chan joinResult, 1)
-	s.World.Post(evJoin{conn: c, ticket: ticket, char: ch, deliveries: deliveries, clientVer: req.ClientVersion, reply: reply})
+	s.World.Post(evJoin{conn: c, ticket: ticket, char: ch, deliveries: deliveries, bank: bank, clientVer: req.ClientVersion, reply: reply})
 	return <-reply
 }
