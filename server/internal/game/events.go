@@ -42,14 +42,20 @@ func (w *World) setupEvents(now time.Time) {
 	test := os.Getenv("DIYARLAR_ETKINLIK_TEST")
 	for _, cfg := range w.data.Events {
 		ev := &eventRun{cfg: cfg, joined: map[int64]*eventEntry{}}
-		ev.next = nextEventTime(cfg, now)
+		if cfg.Enabled() {
+			ev.next = nextEventTime(cfg, now)
+		}
 		if test == cfg.Kod {
 			ev.testSoon, ev.next = true, time.Time{}
 			cfg.MinSeviye = 1
 			w.log.Warn("DENEME: etkinlik ilk oyuncu girdikten 20 sn sonra başlayacak, seviye sınırı yok", "etkinlik", cfg.Ad)
 		}
 		w.timedEvents = append(w.timedEvents, ev)
-		w.log.Info("etkinlik zamanlandı", "etkinlik", cfg.Ad, "ilk", ev.next.In(istanbul).Format("02.01 15:04"))
+		if ev.next.IsZero() {
+			w.log.Info("etkinlik kapalı", "etkinlik", cfg.Ad)
+		} else {
+			w.log.Info("etkinlik zamanlandı", "etkinlik", cfg.Ad, "ilk", ev.next.In(istanbul).Format("02.01 15:04"))
+		}
 	}
 }
 
@@ -209,7 +215,10 @@ func (w *World) finishEvent(ev *eventRun, now time.Time) {
 		}
 	}
 	ev.phase = evIdle
-	ev.next = nextEventTime(ev.cfg, now.Add(time.Minute))
+	ev.next = time.Time{}
+	if ev.cfg.Enabled() {
+		ev.next = nextEventTime(ev.cfg, now.Add(time.Minute))
+	}
 }
 
 func (w *World) sendEventStatus(p *Player, ev *eventRun, active bool) {

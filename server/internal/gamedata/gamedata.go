@@ -397,6 +397,7 @@ type Event struct {
 	Saatler   []string `yaml:"saatler"`
 	SureDk    int      `yaml:"sure_dk"`
 	MinSeviye int32    `yaml:"min_seviye"`
+	Acik      *bool    `yaml:"acik"` // yazılmazsa açık
 
 	Map   *Harita  `yaml:"-"`
 	Times [][2]int `yaml:"-"` // [saat, dakika]
@@ -1207,6 +1208,9 @@ func (d *Data) loadEvents(ef *eventsFile, bad func(string, ...any)) {
 		d.Events = append(d.Events, e)
 	}
 }
+
+// Enabled, etkinlik zamanında başlar mı (acik: false değilse).
+func (e *Event) Enabled() bool { return e.Acik == nil || *e.Acik }
 
 // IsEventMap, harita bir etkinlik haritası mı (oraya yalnızca etkinlikle girilir).
 func (d *Data) IsEventMap(h *Harita) bool {

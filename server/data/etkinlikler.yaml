@@ -4,6 +4,8 @@
 # Saatler Türkiye saatidir ("SS:DD"). Etkinliğin haritası haritalar.yaml'da olmalı ve ona geçit olmamalı.
 # Etkinlik haritasında "Şehre dön" denirse ya da oyuncu ölürse etkinlikten çıkar.
 
+# acik: false yazılan etkinlik hiç başlamaz (DIYARLAR_ETKINLIK_TEST ile denenebilir).
+
 # Davet ekranı kaç saniye açık kalır (bu sürede kabul edilmezse katılınamaz)
 kabul_suresi_sn: 60
 
@@ -15,3 +17,5 @@ etkinlikler:
     saatler: ["20:00", "22:00"]
     sure_dk: 15
     min_seviye: 10
+    # Kuralları (dalgalar, ödüller) yazılana kadar kapalı: kapalı etkinliğin daveti çıkmaz.
+    acik: false

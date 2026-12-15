@@ -91,8 +91,8 @@ func TestEventInviteJoinAndReturn(t *testing.T) {
 	if a.X < 290 || a.X > 310 || a.Z < 290 || a.Z > 310 {
 		t.Fatalf("geldiği yere dönmeli: %v %v", a.X, a.Z)
 	}
-	if !ev.next.After(time.Now()) {
-		t.Fatal("sonraki saat kurulmalı")
+	if ev.cfg.Enabled() != !ev.next.IsZero() || (!ev.next.IsZero() && !ev.next.After(time.Now())) {
+		t.Fatal("sonraki saat kurulmalı (kapalıysa kurulmamalı)")
 	}
 }
 
