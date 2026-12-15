@@ -47,7 +47,7 @@ public partial class RemoteEntity : Node3D
         AddChild(Tag);
     }
 
-    /// myFaction: kendi ırkımız. Düşman ırkın isimleri kırmızı görünür.
+    /// myFaction: kendi ırkımız (Faction = ırk: İnsan / Elf). Düşman ırkın isimleri kırmızı görünür.
     public void Init(EntityInfo info, Faction myFaction, uint myId)
     {
         EntityId = info.EntityId;
@@ -101,7 +101,7 @@ public partial class RemoteEntity : Node3D
             default:
             {
                 View ??= Add(new CharacterView { Name = "View" });
-                View.Setup(info.Class);
+                View.Setup(info.Class, info.Faction);
                 TopHeight = View.NameTagHeight;
                 bool enemy = myFaction != Faction.None && info.Faction != Faction.None && info.Faction != myFaction;
                 Tag.Set(info.Name, enemy ? new Color(1f, 0.4f, 0.35f) : Colors.White);
@@ -139,7 +139,7 @@ public partial class RemoteEntity : Node3D
             _hp.Set(hp, max, Kind == EntityKind.Monster ? new Color(0.85f, 0.2f, 0.2f) : new Color(0.3f, 0.85f, 0.35f));
         }
         _monster?.SetDead(dead);
-        if (View != null && Kind == EntityKind.Player) View.RotationDegrees = dead ? new Vector3(90, 0, 0) : Vector3.Zero;
+        if (View != null && Kind == EntityKind.Player) View.SetDead(dead);
         Tag.Visible = !dead || Kind == EntityKind.Player;
     }
 
