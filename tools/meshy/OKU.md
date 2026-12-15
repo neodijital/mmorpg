@@ -88,3 +88,18 @@ Dokulu her doğa modeli kendiliğinden kart malzemesi alır (alfa kesme, Y eksen
 
 Fener (`client-godot/Doga/Sehir/fener.glb`): `python portal.py -- <fener.fbx> <fener.png> fener.glb 3000 3.2 Fener`.
 Oyunda `Scripts/Game/CityDecor.cs` yollar boyunca ve meydanın çevresine dizer (tek MultiMesh).
+
+## Kit sayfaları (`kitsplit.py`)
+
+Bazı Meshy modelleri tek mesh'te yan yana dizilmiş birçok nesneden oluşan bir "sayfa"dır (ör. Enchanted Forest Mosaic:
+mantarlar, çiçekler, kütükler; Whispering Wetland Grove: üç ağaç ve küçük bitkiler). Betik önce parçaları listeler,
+sonra seçilenleri ayrı OBJ'lere ayırır, üçgen sayısını indirir ve hepsine ortak bir doku atlası (2048 px JPEG) verir:
+
+```
+python kitsplit.py -- <kit_texture.fbx> list
+python kitsplit.py -- <kit_texture.fbx> export <cikti> Kit_Orman <kit_texture.png> 2048 "5:Kit_MantarKirmizi:1200,13:Kit_KutukBos:2000"
+```
+
+Birbirine değen iki nesne tek parça görünürse adaların merkezine göre bölünür: `1<0.26:Kit_BatakAgac:4000,1>0.26:Kit_KuruAgac:3000`.
+Her OBJ'nin en büyük boyu 1'dir; `Nature.cs`'teki ölçek doğrudan metre olur. Adı `Kit_` ile başlayan modeller oyunda
+dokulu gerçek 3B malzeme alır (kart değil). `.jpg.import` dosyasında `compress/mode=2` olsun.

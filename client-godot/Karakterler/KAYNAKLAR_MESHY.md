@@ -20,6 +20,8 @@ Yavuz'un Meshy.ai aboneliğiyle üretildi (Aralık 2026). Ücretli Meshy aboneli
 | `../Doga/Bitki/Meshy_Cimen_Kuru*` | Desert_Grass_Oasis | kuru çimen (Bataklık, Kanyon), fotoğraf kartı |
 | `../Doga/Bitki/Meshy_Cimen_Yesil*` | Unreal_Grass_Cluster | yeşil çimen (Çayırlar, Orman), fotoğraf kartı |
 | `../Doga/Bitki/Meshy_Cimen_Basak*` | Midnight_Grass_Bloom | başaklı çimen, fotoğraf kartı |
+| `../Doga/Bitki/Kit_Sogut`, `Kit_BatakAgac`, `Kit_KuruAgac` | Whispering_Wetland_Grove | söğüt, yosunlu bataklık ağacı, kuru ağaç; 2-4 bin üçgen, ortak doku `Kit_Bataklik.jpg` |
+| `../Doga/Bitki/Kit_Mantar*`, `Kit_Egrelti`, `Kit_Lavanta`, `Kit_CicekBeyaz`, `Kit_TasYosun`, `Kit_Kutuk*` | Enchanted_Forest_Mosaic | orman tabanı süsleri, 1-2 bin üçgen, ortak doku `Kit_Orman.jpg` (kitteki 4 zemin karosu kullanılmadı: üstten bakınca dokuları bulanık) |
 | `../Doga/Sehir/fener.glb` | Rustic_Lantern_Post | → 3 bin üçgen, 3,2 m; Aurelia'nın yolları ve meydanı |
 
 Karakterlerin iskeleti ve animasyonları Meshy'nin Rigging ve Animation API'sinden (aynı abonelik, Aralık 2026);
