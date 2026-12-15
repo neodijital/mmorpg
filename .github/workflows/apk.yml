@@ -1,0 +1,129 @@
+# Telefon APK'sı: main'e birleştirilen her yeni sürümü derler ve GitHub Release olarak yayımlar.
+#
+# Ne zaman çalışır: client-godot/ değişen bir PR main'e birleşince (ya da Actions sekmesinden elle "Run workflow").
+# Sürüm client-godot/export_presets.cfg'den okunur (version/name, version/code). O sürümün Release'i
+# (etiket apk-<sürüm>) zaten varsa hiçbir şey yapmaz: yeni APK için sürüm ve kod artırılmalı.
+# Release'e diyarlar-<sürüm>-<kod>.apk eklenir; sunucudaki scripts/auto-update.ps1 onu birkaç dakika içinde indirir.
+#
+# Bir kerelik ayar: depo Settings → Secrets and variables → Actions → New repository secret
+#   Ad: DIYARLAR_DEBUG_KEYSTORE   Değer: diyarlar-debug.keystore dosyasının base64 hali
+# (Ayrıntı: server/guncelleme/OKU.md.) Böylece APK'lar hep aynı anahtarla imzalanır ve telefondakinin üstüne kurulur.
+name: APK derle ve yayımla
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "client-godot/**"
+      - ".github/workflows/apk.yml"
+      - ".github/scripts/apk-derle.sh"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk
+  cancel-in-progress: false
+
+env:
+  GODOT_VERSION: "4.8-stable"
+  ANDROID_BUILD_TOOLS: "36.1.0"
+  ANDROID_PLATFORM: "android-36"
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sürümü oku, Release zaten var mı bak
+        id: surum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SURUM=$(sed -n 's/^version\/name="\(.*\)"/\1/p' client-godot/export_presets.cfg)
+          KOD=$(sed -n 's/^version\/code=\([0-9]*\)/\1/p' client-godot/export_presets.cfg)
+          echo "surum=$SURUM" >> "$GITHUB_OUTPUT"
+          echo "kod=$KOD" >> "$GITHUB_OUTPUT"
+          if gh release view "apk-$SURUM" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::notice::apk-$SURUM Release'i zaten var, derlenmedi. Yeni APK için export_presets.cfg ve Settings.cs'te sürümü ve kodu artır."
+            echo "var=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "var=0" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: İmza anahtarını yaz
+        if: steps.surum.outputs.var == '0'
+        env:
+          KEYSTORE_B64: ${{ secrets.DIYARLAR_DEBUG_KEYSTORE }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::error::DIYARLAR_DEBUG_KEYSTORE gizli ayarı yok. Settings → Secrets and variables → Actions'tan ekle (server/guncelleme/OKU.md)."
+            exit 1
+          fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/diyarlar-debug.keystore"
+
+      - uses: actions/setup-java@v4
+        if: steps.surum.outputs.var == '0'
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: actions/setup-dotnet@v4
+        if: steps.surum.outputs.var == '0'
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Android SDK paketleri
+        if: steps.surum.outputs.var == '0'
+        run: |
+          yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
+            "platform-tools" "build-tools;$ANDROID_BUILD_TOOLS" "platforms;$ANDROID_PLATFORM" > /dev/null
+
+      - name: Godot önbelleği
+        if: steps.surum.outputs.var == '0'
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/godot-indir
+          key: godot-${{ env.GODOT_VERSION }}-mono
+
+      - name: Godot ve dışa aktarma şablonlarını indir
+        if: steps.surum.outputs.var == '0' && steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot-indir && cd ~/godot-indir
+          URL="https://github.com/godotengine/godot/releases/download/$GODOT_VERSION"
+          curl -fsSLO "$URL/Godot_v${GODOT_VERSION}_mono_linux_x86_64.zip"
+          curl -fsSLO "$URL/Godot_v${GODOT_VERSION}_mono_export_templates.tpz"
+          unzip -q "Godot_v${GODOT_VERSION}_mono_linux_x86_64.zip"
+          rm "Godot_v${GODOT_VERSION}_mono_linux_x86_64.zip"
+
+      - name: APK'yı derle
+        if: steps.surum.outputs.var == '0'
+        id: derle
+        run: |
+          export GODOT="$HOME/godot-indir/Godot_v${GODOT_VERSION}_mono_linux_x86_64/Godot_v${GODOT_VERSION}_mono_linux.x86_64"
+          export GODOT_TEMPLATES="$HOME/godot-indir/Godot_v${GODOT_VERSION}_mono_export_templates.tpz"
+          export ANDROID_SDK="$ANDROID_SDK_ROOT"
+          export JAVA_SDK="$JAVA_HOME"
+          export KEYSTORE="$RUNNER_TEMP/diyarlar-debug.keystore"
+          export CIKTI="$RUNNER_TEMP/cikti"
+          .github/scripts/apk-derle.sh
+
+      - name: Release'i yayımla
+        if: steps.surum.outputs.var == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SURUM: ${{ steps.derle.outputs.surum }}
+          KOD: ${{ steps.derle.outputs.kod }}
+          APK: ${{ steps.derle.outputs.apk }}
+        run: |
+          gh release create "apk-$SURUM" "$APK" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Diyarlar $SURUM" \
+            --notes "Android APK $SURUM (kod $KOD), commit $GITHUB_SHA. GitHub Actions derledi; sunucu birkaç dakika içinde kendisi indirir." \
+            --latest
