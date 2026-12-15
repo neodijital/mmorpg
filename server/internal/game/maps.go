@@ -21,6 +21,10 @@ const (
 	// istemciler (0.4.0 ve öncesi) yalnızca ilk haritayı tanır; başka haritaya geçince yürüyemez.
 	gateMinClient = 2
 
+	// terrainMinClient: araziyi (dağlar, uçurumlar, kale surları) bilen en eski istemci. Daha eski
+	// istemciler arazinin farkında olmadığından onlara yürüme sınırı uygulanmaz (yoksa geri çekilip dururlar).
+	terrainMinClient = 3
+
 	recallCooldown = 30 * time.Second // "Şehre dön" bekleme süresi
 	recallCombat   = 10 * time.Second // son vuruştan bu kadar sonra dönülebilir
 )
@@ -156,4 +160,36 @@ func (w *World) checkGate(p *Player) {
 		p.lastMove = time.Now()
 		return
 	}
+}
+
+// walkable, dünya koordinatında (x, z) yürünebilir mi (dağın dik yamacı, uçurum, sur değil).
+func (w *World) walkable(x, z float32) bool { return w.data.Walkable(x, z) }
+
+// canWalk, oyuncu bulunduğu yerden (nx, nz)'ye yürüyebilir mi. Yürünemeyen bir yerde kalmışsa
+// (eski kayıt, sınır payı) her yöne çıkabilsin diye serbest bırakılır.
+func (w *World) canWalk(p *Player, nx, nz float32) bool {
+	if p.clientVer < terrainMinClient {
+		return true
+	}
+	h := w.data.MapAt(p.X, p.Z)
+	if h == nil || h.Terrain == nil {
+		return true
+	}
+	if !h.Terrain.Walkable(p.X-h.OffX, p.Z) {
+		return true
+	}
+	return h.Terrain.PathWalkable(p.X-h.OffX, p.Z, nx-h.OffX, nz)
+}
+
+// unstuck, (x, z) yürünemeyen bir yerdeyse (ör. kayıtlı konum artık bir dağın üstünde) en yakın yürünebilir
+// noktayı verir; 80 m içinde yoksa şehri.
+func (w *World) unstuck(x, z float32) (float32, float32) {
+	h := w.data.MapAt(x, z)
+	if h == nil || h.Terrain == nil {
+		return x, z
+	}
+	if nx, nz, ok := h.Terrain.Nearest(x-h.OffX, z, 80); ok {
+		return nx + h.OffX, nz
+	}
+	return w.data.Genel.Sehir.X, w.data.Genel.Sehir.Z
 }

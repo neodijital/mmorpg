@@ -297,9 +297,16 @@ public partial class DevAutomation : Node
         mark.GlobalPosition = target;
         LocalPlayer.Instance.AutoTarget = mark;
         LocalPlayer.Instance.AutoStop = stop;
-        for (int i = 0; i < 120 && mark.GlobalPosition.DistanceTo(LocalPlayer.Instance.GlobalPosition) > stop + 2; i++) await Wait(0.1);
+        for (int i = 0; i < 300 && FlatDist(mark.GlobalPosition, LocalPlayer.Instance.GlobalPosition) > stop + 2; i++) await Wait(0.1);
         LocalPlayer.Instance.AutoTarget = null;
         mark.QueueFree();
+        GD.Print($"[OTO-TEST] yürüme hedefi {target}, varılan {LocalPlayer.Instance.GlobalPosition}");
+    }
+
+    static float FlatDist(Vector3 a, Vector3 b)
+    {
+        a.Y = b.Y = 0;
+        return a.DistanceTo(b);
     }
 
     /// Manzara turu: şehirde ve her geçidin götürdüğü bölgede, arayüz gizli ve açık birer görüntü.
@@ -317,11 +324,35 @@ public partial class DevAutomation : Node
             cam.Yaw = y0 + 150f;
             await Wait(1.2);
             await Shot(tag + "_genis2");
+            // Kuş bakışı: dağlar, tepeler ve (şehirde) kale.
+            cam.Distance = 95f; cam.Pitch = 38f; cam.Yaw = y0 + 20f;
+            await Wait(1.5);
+            await Shot(tag + "_kus");
+            cam.Yaw = y0 + 200f;
+            await Wait(1.5);
+            await Shot(tag + "_kus2");
             cam.Distance = d0; cam.Pitch = p0; cam.Yaw = y0;
             ui.Hud.Visible = true;
             await Wait(0.8);
         }
         await Views("sehir");
+        // Kalenin doğu kapısından çıkıp ilk canavar bölgesine yürü (seyrek canavarlar).
+        // Kalenin merkezi şehrin dirilme noktasıdır (genel.yaml → sehir: 500, 492); doğu kapısı z = 492'de.
+        await WalkTo(new Vector3(500, 0, 492), 2f);
+        await WalkTo(new Vector3(578, 0, 492), 2f);
+        await WalkTo(new Vector3(612, 0, 548), 3f);
+        await Wait(1.0);
+        {
+            float d0 = cam.Distance, p0 = cam.Pitch;
+            ui.Hud.Visible = false;
+            cam.Distance = 40f; cam.Pitch = 42f;
+            await Wait(1.5);
+            await Shot("sehir_canavarlar");
+            cam.Distance = d0; cam.Pitch = p0;
+            ui.Hud.Visible = true;
+        }
+        await WalkTo(new Vector3(578, 0, 492), 2f);
+        await WalkTo(new Vector3(505, 0, 505), 2f);
         var pc = PlayerCombat.Instance;
         var gates = new System.Collections.Generic.List<RemoteEntity>();
         foreach (var e in WorldView.Instance.Entities)

@@ -15,6 +15,7 @@ import (
 	"gopkg.in/yaml.v3"
 
 	"mmo/internal/pb"
+	"mmo/internal/terrain"
 )
 
 // ---------------- genel.yaml ----------------
@@ -69,6 +70,7 @@ type Sehir struct {
 	Pazarci        NPC     `yaml:"pazarci"`
 	Demirci        NPC     `yaml:"demirci"`
 	IslemMesafesi  float32 `yaml:"islem_mesafesi"`
+	Sur            Sur     `yaml:"sur"`
 }
 
 type Sandik struct {
@@ -367,9 +369,12 @@ type Harita struct {
 	Sis      string     `yaml:"sis"`
 	Sik      float32    `yaml:"sik"` // ağaç/kaya sıklığı (1 = normal)
 	Gecitler []Gecit    `yaml:"gecitler"`
+	Arazi    Arazi      `yaml:"arazi"`
 
-	OffX float32 `yaml:"-"` // dünyadaki başlangıcı (X); Z her zaman 0
-	Size float32 `yaml:"-"`
+	TerrainDef *terrain.Def  `yaml:"-"` // arazi tarifi (istemciye de gider)
+	Terrain    *terrain.Grid `yaml:"-"` // yürünebilirlik ızgarası
+	OffX       float32       `yaml:"-"` // dünyadaki başlangıcı (X); Z her zaman 0
+	Size       float32       `yaml:"-"`
 }
 
 // Contains, dünya koordinatı bu haritanın içinde mi.
@@ -955,6 +960,17 @@ func Load(dir string) (*Data, error) {
 	}
 	if len(d.Maps) > 0 && !d.Maps[0].Contains(g.Sehir.X, g.Sehir.Z) {
 		bad("genel.yaml: şehir (%.0f, %.0f) ilk haritanın (%s) içinde olmalı", g.Sehir.X, g.Sehir.Z, d.Maps[0].Ad)
+	}
+	if g.Sehir.Sur.Yari > 0 {
+		if g.Sehir.Sur.Kapi < 4 || g.Sehir.Sur.Kalinlik <= 0 {
+			bad("genel.yaml: sehir.sur: kapi en az 4, kalinlik 0'dan büyük olmalı")
+		}
+		if g.Sehir.GuvenliYaricap < g.Sehir.Sur.Yari*1.42 {
+			bad("genel.yaml: sehir.guvenli_yaricap kalenin köşelerini de kapsamalı (en az sur.yari × 1.42 = %.0f)", g.Sehir.Sur.Yari*1.42)
+		}
+	}
+	if len(errs) == 0 {
+		d.buildTerrain(bad)
 	}
 	if g.Drop.NadirSeviyeFarki < 1 || g.Drop.NadirAzalma < 0 || g.Drop.NadirAzalma > 1 {
 		bad("genel.yaml: drop.nadir_seviye_farki en az 1, drop.nadir_azalma 0 ile 1 arasında olmalı")

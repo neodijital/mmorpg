@@ -7,6 +7,7 @@ import (
 
 	"mmo/internal/gamedata"
 	"mmo/internal/pb"
+	"mmo/internal/terrain"
 )
 
 func (w *World) nearNPC(p *Player, npc gamedata.NPC) bool {
@@ -241,7 +242,12 @@ func (w *World) gameDataMsg() *pb.Envelope {
 		if h.Contains(d.Genel.Sehir.X, d.Genel.Sehir.Z) {
 			md.City = &pb.Vec2{X: d.Genel.Sehir.X, Z: d.Genel.Sehir.Z}
 			md.CityRadius = d.Genel.Sehir.GuvenliYaricap
+			if sur := d.Genel.Sehir.Sur; sur.Yari > 0 {
+				md.Castle = &pb.CastleDef{Center: &pb.Vec2{X: d.Genel.Sehir.X, Z: d.Genel.Sehir.Z},
+					Half: sur.Yari, Gate: sur.Kapi, Thickness: sur.Kalinlik, Height: sur.Yukseklik}
+			}
 		}
+		md.Terrain = terrainProto(h.TerrainDef)
 		gd.Maps = append(gd.Maps, md)
 	}
 	for _, c := range []pb.CharacterClass{pb.CharacterClass_CLASS_WARRIOR, pb.CharacterClass_CLASS_ROGUE,
@@ -258,4 +264,25 @@ func (w *World) gameDataMsg() *pb.Envelope {
 			Scrolls: t.Parsomenler})
 	}
 	return &pb.Envelope{Payload: &pb.Envelope_GameData{GameData: gd}}
+}
+
+// terrainProto, arazi tarifini ağ mesajına çevirir (istemci aynı tariften aynı araziyi kurar).
+func terrainProto(t *terrain.Def) *pb.TerrainDef {
+	if t == nil {
+		return nil
+	}
+	o := &pb.TerrainDef{Seed: t.Seed, Size: t.Size, Rough: t.Rough, Mount: t.Mount, MountWidth: t.MountWidth, MaxSlope: t.MaxSlope}
+	for _, f := range t.Features {
+		o.Features = append(o.Features, &pb.TerrainFeature{Kind: f.Kind, X: f.X, Z: f.Z, R: f.R, H: f.H})
+	}
+	for _, f := range t.Flats {
+		o.Flats = append(o.Flats, &pb.TerrainFlat{X: f.X, Z: f.Z, R: f.R, Blend: f.Blend})
+	}
+	for _, r := range t.Roads {
+		o.Roads = append(o.Roads, &pb.TerrainRoad{X0: r.X0, Z0: r.Z0, X1: r.X1, Z1: r.Z1, W: r.W, Blend: r.Blend})
+	}
+	for _, b := range t.Blocks {
+		o.Blocks = append(o.Blocks, &pb.TerrainBox{MinX: b.MinX, MinZ: b.MinZ, MaxX: b.MaxX, MaxZ: b.MaxZ})
+	}
+	return o
 }

@@ -254,15 +254,27 @@ EXTRA_DROPS = {  # yeni bölgede düşmeye devam etsin diye nadir eşyası taş�
     "kertenkele_savascisi": ["gece_hancerleri"], "bataklik_cadisi": ["karabasan_asasi"]}
 
 # Bölge 1'de (şehrin haritası) elle seçilmiş yerler: kod → [(x, z, yarıçap, adet)]
+# Şehir (500, 500) kalesinin (surlar merkezden 64 m) çevresinde halkalar halinde; yollardan (kuzey-güney,
+# doğu-batı) uzak açılarda. Düşük seviyeler kaleye yakın, yükseklere doğru uzaklaşır. Bölgeler birbirine
+# değmez ve geniştir (kalabalık ve iç içe görünmesinler diye: bölge başına 4-5 canavar).
+def _polar(deg, dist):
+    import math
+    return (round(500 + dist * math.cos(math.radians(deg))), round(500 + dist * math.sin(math.radians(deg))))
+
+
+def _ring(angles, dist, r, n):
+    return [(*_polar(a, dist), r, n) for a in angles]
+
+
 CAYIR_AREAS = {
-    "yaban_domuzu": [(565, 500, 18, 8), (435, 500, 18, 8), (500, 565, 18, 8), (500, 435, 18, 8)],
-    "cayir_tavsani": [(565, 435, 18, 8), (435, 565, 18, 8)],
-    "sinsi_tilki": [(630, 500, 22, 10), (370, 500, 22, 10)],
-    "boz_kurt": [(600, 600, 25, 10), (400, 400, 25, 10)],
-    "haydut_ciragi": [(500, 650, 25, 10), (500, 350, 25, 10)],
-    "dev_orumcek": [(650, 420, 25, 10), (350, 580, 25, 10)],
-    "boz_ayi": [(730, 620, 25, 8), (270, 380, 25, 8)],
-    "suru_lideri_kurt": [(780, 780, 40, 2)],
+    "yaban_domuzu": _ring([30, 120, 210, 300], 150, 32, 5),
+    "cayir_tavsani": _ring([60, 150, 240, 330], 150, 30, 4),
+    "sinsi_tilki": _ring([20, 110, 200, 290], 245, 35, 5),
+    "boz_kurt": _ring([50, 140, 230, 320], 245, 35, 5),
+    "haydut_ciragi": _ring([15, 105, 195, 285], 335, 38, 5),
+    "dev_orumcek": _ring([45, 135, 255, 315], 335, 38, 5),
+    "boz_ayi": _ring([30, 120, 210, 300], 400, 38, 4),
+    "suru_lideri_kurt": [(800, 800, 40, 2)],
     "haydut_reisi": [(240, 240, 4, 1)],
 }
 EXISTING_ORDER = {"gulyabani": ("10-13", 1), "tas_dev": ("26-28", 1)}  # (seviye, bölgedeki sırası)
@@ -342,9 +354,10 @@ def zone_areas(zone, monsters):
     n = len(normals)
     lines = []
     for i, (kod, _) in enumerate(normals):
-        z = round(160 + i * (780 / max(1, n - 1)))
-        lines += [f"  - {{ harita: {zone}, canavar: {kod}, x: 300, z: {z}, yaricap: 28, adet: 10 }}",
-                  f"  - {{ harita: {zone}, canavar: {kod}, x: 724, z: {z}, yaricap: 28, adet: 10 }}"]
+        # Yolun (x = 512) iki yanında, geniş ve seyrek bölgeler (yarıçap 42 m, 6 canavar).
+        z = round(170 + i * (760 / max(1, n - 1)))
+        lines += [f"  - {{ harita: {zone}, canavar: {kod}, x: 280, z: {z}, yaricap: 42, adet: 6 }}",
+                  f"  - {{ harita: {zone}, canavar: {kod}, x: 744, z: {z}, yaricap: 42, adet: 6 }}"]
     for kod, rol in monsters:
         if rol == "elit":
             lines.append(f"  - {{ harita: {zone}, canavar: {kod}, x: 512, z: 640, yaricap: 60, adet: 2 }}")

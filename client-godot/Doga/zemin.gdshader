@@ -1,4 +1,4 @@
-// Bölge zemini: ana doku + lekeler halinde ikinci doku + yol/meydan dokusu (+ bataklıkta su birikintileri).
+// Bölge zemini (arazi): dik yamaçlarda ve dağların yükseklerinde kaya dokusu; ana doku + lekeler halinde ikinci doku + yol/meydan dokusu (+ bataklıkta su birikintileri).
 // Dokular dünya koordinatıyla (metre) döşenir; tekrar eden desen, aynı dokunun döndürülmüş ikinci
 // örneğiyle ve büyük ölçekli parlaklık farkıyla gizlenir. Telefon için: piksel başına 6 doku okuması, normal harita yok.
 shader_type spatial;
@@ -9,6 +9,11 @@ uniform sampler2D tex_b : source_color, filter_linear_mipmap_anisotropic, repeat
 uniform sampler2D tex_path : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D tex_plaza : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
+uniform sampler2D tex_rock : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float tile_rock = 9.0;
+uniform vec3 rock_tint = vec3(1.0);
+uniform float rock_amount = 0.0;       // 0: kaya dokusu yok (düz harita)
+uniform float rock_height = 22.0;      // bu yükseklikten sonra yamaçlar kayalaşır
 
 uniform float tile_a = 5.0;      // ana dokunun bir karesi kaç metre
 uniform float tile_b = 7.0;
@@ -35,9 +40,14 @@ uniform float water_amount : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 water_color : source_color = vec3(0.07, 0.10, 0.07);
 
 varying vec2 wpos;
+varying float wy;
+varying vec3 wnorm;
 
 void vertex() {
-	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
+	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	wpos = w.xz;
+	wy = w.y;
+	wnorm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
 
 vec2 rot(vec2 p, float a) {
@@ -67,9 +77,24 @@ void fragment() {
 	float rough = 1.0;
 	float spec = 0.1;
 
-	// Su birikintileri.
+	// Kaya: dik yamaç (normal yukarı bakmıyor) ve dağın yüksek yerleri. Dik yüzde dokuyu yandan yansıt.
+	if (rock_amount > 0.0) {
+		float steep = 1.0 - smoothstep(0.62, 0.86, wnorm.y);
+		float high = smoothstep(rock_height, rock_height + 18.0, wy + (nMid - 0.5) * 10.0) * (1.0 - smoothstep(0.95, 1.0, wnorm.y) * 0.4);
+		float mr = clamp(max(steep, high * 0.85) * rock_amount, 0.0, 1.0);
+		mr = smoothstep(0.25, 0.75, mr + (nSmall - 0.5) * 0.3);
+		if (mr > 0.001) {
+			vec2 uvSide = abs(wnorm.x) > abs(wnorm.z) ? vec2(p.y, wy) : vec2(p.x, wy);
+			vec3 rTop = texture(tex_rock, p / tile_rock).rgb;
+			vec3 rSide = texture(tex_rock, uvSide / tile_rock).rgb;
+			vec3 rc = mix(rTop, rSide, smoothstep(0.35, 0.75, 1.0 - wnorm.y)) * rock_tint;
+			col = mix(col, rc, mr);
+		}
+	}
+
+	// Su birikintileri (sadece çukurlarda ve düzlükte).
 	if (water_amount > 0.0) {
-		float w = nBig * 0.55 + nMid * 0.45;
+		float w = nBig * 0.55 + nMid * 0.45 - clamp(wy, -2.5, 3.0) * 0.12;
 		float mw = smoothstep(1.0 - water_amount, 1.0 - water_amount + 0.05, w);
 		float shore = smoothstep(1.0 - water_amount - 0.07, 1.0 - water_amount, w);
 		col *= 1.0 - shore * 0.45;                        // ıslak, koyu kenar

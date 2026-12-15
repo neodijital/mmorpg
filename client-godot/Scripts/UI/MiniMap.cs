@@ -81,6 +81,9 @@ public partial class MapView : Control
         var a = ToScreen(Map.Min.X, Map.Min.Z);
         var b = ToScreen(Map.Max.X, Map.Max.Z);
         DrawRect(new Rect2(a, b - a), ground.Darkened(0.45f));
+        // Arazi kabartması (dağlar, tepeler, uçurumlar).
+        var relief = Terrain.ForMap(Map.Id)?.Relief(ground.Darkened(0.35f));
+        if (relief != null) DrawTextureRect(relief, new Rect2(a, b - a), false);
         for (float g = 128; g < Map.Max.Z - Map.Min.Z; g += 128)
         {
             var gx = ToScreen(Map.Min.X + g, 0).X;
