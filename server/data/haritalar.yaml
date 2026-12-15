@@ -92,3 +92,18 @@ haritalar:
     tuccar: { ad: "Ptolemaios", x: 528, z: 82, mallar: [iksir] }
     gecitler:
       - { hedef: cayirlar, x: 512, z: 45 }
+
+  # ---------------- Etkinlik haritaları (etkinlikler.yaml) ----------------
+  # Bu haritalara geçit yoktur: oyuncu yalnızca etkinlik davetini kabul edince gelir, etkinlik bitince geri döner.
+  # Kalın dağlar oynanan alanı ortadaki ~250 m'lik bir meydana daraltır.
+  - kod: er_meydani
+    id: 5
+    ad: Er Meydanı
+    seviye: "10-60"
+    giris: [512, 512]
+    zemin: "#7a6a48"
+    agac: ""
+    kaya: "#8a7a60"
+    sis: "#b8a080"
+    sik: 0.3
+    arazi: { engebe: 2, dag: 70, dag_kalinlik: 380, tepe: 0, ic_dag: 0, yayla: 0 }
