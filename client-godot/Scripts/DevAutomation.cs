@@ -87,6 +87,7 @@ public partial class DevAutomation : Node
         await Shot("oyun");
         foreach (var a in OS.GetCmdlineUserArgs())
             if (a == "--gecit") { await Gate(ui, client); return; }
+            else if (a == "--dukkan") { await ShopTour(ui, client); return; }
             else if (a.StartsWith("--manzara")) { await Scenery(ui, client); return; }
 
         client.SendChat(ChatChannel.ChatLocal, "Merhaba, burası yakın sohbet!");
@@ -288,6 +289,73 @@ public partial class DevAutomation : Node
         await Wait(1.0);
         await Shot("sehre_don");
         if (LocalPlayer.Instance.Position.X > 1100) throw new Exception("şehre dönülmedi");
+    }
+
+    /// Dükkân turu: şehirdeki Tüccar (sekmeler, eşya bilgi kartı), sonra geçitle Orman'a geçip girişteki Gezgin Tüccar.
+    async Task ShopTour(GameUI ui, GameClient client)
+    {
+        var pc = PlayerCombat.Instance;
+        var hud = ui.Hud;
+        if (!await GoTo(pc, "tuccar")) throw new Exception("tüccara varılamadı");
+        await Wait(0.8);
+        await Shot("tuccar_iksir");
+        hud.Shop.DevTap(0);
+        await Wait(0.4);
+        await Shot("tuccar_iksir_bilgi");
+        hud.Popup.Visible = false;
+        hud.Shop.DevSelect(false, "silah");
+        await Wait(0.4);
+        await Shot("tuccar_silah");
+        hud.Shop.DevTap(1);
+        await Wait(0.4);
+        await Shot("tuccar_silah_bilgi");
+        hud.Popup.Visible = false;
+        hud.Shop.DevSelect(false, "zirh");
+        await Wait(0.4);
+        hud.Shop.DevTap(2);
+        await Wait(0.4);
+        await Shot("tuccar_zirh_bilgi");
+        hud.Popup.Visible = false;
+        hud.Shop.DevSelect(true, null);
+        await Wait(0.4);
+        hud.Shop.DevTap(0);
+        await Wait(0.4);
+        await Shot("tuccar_sat_bilgi");
+        hud.Popup.Visible = false;
+        hud.Shop.DevSelect(false, "iksir");
+        hud.Shop.Close();
+
+        // Geçitle Orman'a.
+        var g = Nearest(EntityKind.Npc, x => x.TypeId == GateView.TypeId && x.DisplayName.Contains("Orman"));
+        g ??= Nearest(EntityKind.Npc, x => x.TypeId == GateView.TypeId);
+        if (g == null) throw new Exception("geçit görünmüyor");
+        float x0 = LocalPlayer.Instance.Position.X;
+        pc.Select(g);
+        for (int i = 0; i < 300 && Mathf.Abs(LocalPlayer.Instance.Position.X - x0) < 200; i++) await Wait(0.1);
+        if (Mathf.Abs(LocalPlayer.Instance.Position.X - x0) < 200) throw new Exception("geçitten geçilemedi");
+        await Wait(2.5);
+        await Shot("bolge_giris");
+        var t = Nearest(EntityKind.Npc, x => x.TypeId == "tuccar");
+        if (t == null) throw new Exception("bölgede tüccar görünmüyor");
+        GD.Print($"[OTO-TEST] bölge tüccarı: {t.DisplayName} {FlatDist(t.GlobalPosition, LocalPlayer.Instance.GlobalPosition):0} m");
+        if (!await GoTo(pc, "tuccar")) throw new Exception("bölge tüccarına varılamadı");
+        await Wait(0.8);
+        await Shot("bolge_tuccar");
+        hud.Shop.DevTap(3);
+        await Wait(0.4);
+        await Shot("bolge_tuccar_bilgi");
+        long g0 = client.Me.Gold;
+        client.ShopBuy("kucuk_mana_iksiri", 2);
+        await Wait(0.8);
+        GD.Print($"[OTO-TEST] bölge tüccarından alış: gold {g0} -> {client.Me.Gold}");
+        if (client.Me.Gold != g0 - 30) throw new Exception("bölge tüccarından iksir alınamadı");
+        hud.Popup.Visible = false;
+        hud.Shop.Close();
+        hud.ToggleWorldMap();
+        await Wait(0.5);
+        await Shot("bolge_harita");
+        hud.ToggleWorldMap();
+        GD.Print("[OTO-TEST] dükkân turu tamam");
     }
 
     async Task WalkTo(Vector3 target, float stop)

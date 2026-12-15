@@ -354,6 +354,24 @@ public partial class PlayerCombat : Node
     }
 
     /// NPC'nin yakınında mıyız (dükkân/pazar penceresi açıkken uzaklaşınca kapansın diye).
+    /// Menzildeki en yakın typeId türünde NPC (yoksa null).
+    public RemoteEntity NearestNpc(string typeId)
+    {
+        var me = LocalPlayer.Instance;
+        if (me == null || WorldView.Instance == null) return null;
+        RemoteEntity best = null;
+        float bd = GameDB.ShopRange + 1f;
+        foreach (var e in WorldView.Instance.Entities)
+        {
+            if (e.Kind != EntityKind.Npc || e.TypeId != typeId) continue;
+            var a = me.GlobalPosition; var b = e.GlobalPosition;
+            a.Y = b.Y = 0;
+            float d = a.DistanceTo(b);
+            if (d <= bd) { bd = d; best = e; }
+        }
+        return best;
+    }
+
     public bool NearNpc(string typeId)
     {
         var me = LocalPlayer.Instance;

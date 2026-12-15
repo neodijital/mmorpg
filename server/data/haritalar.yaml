@@ -57,7 +57,7 @@ haritalar:
     sis: "#6a7f70"
     sik: 2.2
     arazi: { engebe: 10, dag: 55, dag_kalinlik: 80, tepe: 20, ic_dag: 9 }
-    tuccar: { ad: "Gezgin Tüccar", x: 522, z: 80, mallar: [iksir] }
+    tuccar: { ad: "Gezgin Tüccar", x: 528, z: 82, mallar: [iksir] }
     gecitler:
       - { hedef: cayirlar, x: 512, z: 45 }
       - { hedef: bataklik, x: 512, z: 990 }
@@ -73,7 +73,7 @@ haritalar:
     sis: "#7a8a78"
     sik: 0.8
     arazi: { engebe: 3, dag: 35, dag_kalinlik: 70, tepe: 6, ic_dag: 4, cukur: 25 }
-    tuccar: { ad: "Gezgin Tüccar", x: 522, z: 80, mallar: [iksir] }
+    tuccar: { ad: "Gezgin Tüccar", x: 528, z: 82, mallar: [iksir] }
     gecitler:
       - { hedef: cayirlar, x: 512, z: 45 }
       - { hedef: kanyon,   x: 512, z: 990 }
@@ -89,6 +89,6 @@ haritalar:
     sis: "#c0906a"
     sik: 1.4
     arazi: { engebe: 5, dag: 60, dag_kalinlik: 80, tepe: 8, ic_dag: 5, yayla: 22 }
-    tuccar: { ad: "Gezgin Tüccar", x: 522, z: 80, mallar: [iksir] }
+    tuccar: { ad: "Gezgin Tüccar", x: 528, z: 82, mallar: [iksir] }
     gecitler:
       - { hedef: cayirlar, x: 512, z: 45 }

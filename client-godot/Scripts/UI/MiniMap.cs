@@ -134,10 +134,11 @@ public partial class MapView : Control
         {
             if (Map.City != null && new Vector2(sh.Pos.X - Map.City.X, sh.Pos.Z - Map.City.Z).Length() < Map.CityRadius) continue;
             var c = ToScreen(sh.Pos.X, sh.Pos.Z);
-            float d = Big ? 30 : 20;
+            float d = Big ? 40 : 24;
             DrawCircle(c, d * 0.62f, new Color(0.1f, 0.08f, 0.04f, 0.75f));
             DrawArc(c, d * 0.62f, 0, Mathf.Tau, 24, HudArt.Gold, 2, true);
             HudArt.Icon(this, "iksir_can", c, d, HudArt.Gold, shadow: false);
+            used.Add(new Rect2(c - new Vector2(d, d) * 0.62f, new Vector2(d, d) * 1.24f)); // yazılar simgenin üstüne binmesin
             if (Big) Label(string.IsNullOrEmpty(sh.Name) ? "Tüccar" : sh.Name, c, d * 0.62f, 17, HudArt.Gold, used, false, below: false);
         }
 
