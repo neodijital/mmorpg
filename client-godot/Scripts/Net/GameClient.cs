@@ -61,6 +61,9 @@ namespace Mmo.Net
         public RewardState Rewards { get; private set; }
         public event Action<RewardState> OnRewardState;
         public event Action<BoxOpened> OnBoxOpened;
+        /// Saatli etkinlik daveti ve katıldığın etkinliğin durumu.
+        public event Action<EventInvite> OnEventInvite;
+        public event Action<EventStatus> OnEventStatus;
 
         NetConnection _login;
         NetConnection _game;
@@ -207,6 +210,9 @@ namespace Mmo.Net
         public void ClaimQuest(string questId) =>
             SendGame(new Envelope { ClaimQuestReq = new ClaimQuestRequest { QuestId = questId } });
 
+        public void ReplyEvent(string eventId, bool accept) =>
+            SendGame(new Envelope { EventReply = new EventReply { EventId = eventId, Accept = accept } });
+
         async Task<Envelope> GameRequest(Envelope env)
         {
             var g = _game;
@@ -293,6 +299,8 @@ namespace Mmo.Net
                     OnRewardState?.Invoke(Rewards);
                     break;
                 case Envelope.PayloadOneofCase.BoxOpened: OnBoxOpened?.Invoke(env.BoxOpened); break;
+                case Envelope.PayloadOneofCase.EventInvite: OnEventInvite?.Invoke(env.EventInvite); break;
+                case Envelope.PayloadOneofCase.EventStatus: OnEventStatus?.Invoke(env.EventStatus); break;
                 case Envelope.PayloadOneofCase.Kick:
                     // Atıldıysak yeniden bağlanmaya çalışma.
                     _resumeToken = null;

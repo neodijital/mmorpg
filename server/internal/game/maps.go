@@ -54,7 +54,7 @@ func (w *World) homePoint(x, z float32) (float32, float32) {
 		return w.data.Genel.Sehir.X, w.data.Genel.Sehir.Z
 	}
 	h := w.data.MapAt(x, z)
-	if h == nil {
+	if h == nil || len(h.Gecitler) == 0 { // geçitsiz harita (etkinlik meydanı): şehre
 		return w.data.Genel.Sehir.X, w.data.Genel.Sehir.Z
 	}
 	return h.Entry()

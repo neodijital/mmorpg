@@ -494,6 +494,28 @@ func (h *Harita) Contains(x, z float32) bool {
 // Entry, haritanın giriş noktası (dünya koordinatı).
 func (h *Harita) Entry() (float32, float32) { return h.OffX + h.Giris[0], h.Giris[1] }
 
+// ---------------- etkinlikler.yaml ----------------
+
+// Event, saatli bir etkinlik: saati gelince davet edilir, kabul eden kendi haritasına ışınlanır.
+type Event struct {
+	Kod       string   `yaml:"kod"`
+	Ad        string   `yaml:"ad"`
+	Aciklama  string   `yaml:"aciklama"`
+	Harita    string   `yaml:"harita"`
+	Saatler   []string `yaml:"saatler"`
+	SureDk    int      `yaml:"sure_dk"`
+	MinSeviye int32    `yaml:"min_seviye"`
+	Acik      *bool    `yaml:"acik"` // yazılmazsa açık
+
+	Map   *Harita  `yaml:"-"`
+	Times [][2]int `yaml:"-"` // [saat, dakika]
+}
+
+type eventsFile struct {
+	KabulSuresiSn int     `yaml:"kabul_suresi_sn"`
+	Etkinlikler   []Event `yaml:"etkinlikler"`
+}
+
 type mapsFile struct {
 	Boyut     float32  `yaml:"boyut"`
 	Aralik    float32  `yaml:"aralik"`
@@ -661,6 +683,9 @@ type Data struct {
 	Items     map[string]*Item
 	ItemOrder []*Item
 
+	Events      []*Event
+	EventAccept int // davetin açık kaldığı saniye
+
 	Pools   map[string]*Havuz
 	Upgrade Upgrade
 
@@ -764,6 +789,7 @@ func Load(dir string) (*Data, error) {
 	var bf bossesFile
 	var pf poolsFile
 	var hf mapsFile
+	var ef eventsFile
 	var sf struct {
 		Yetenekler []Skill `yaml:"yetenekler"`
 	}
@@ -775,7 +801,7 @@ func Load(dir string) (*Data, error) {
 		{"genel.yaml", &d.Genel}, {"siniflar.yaml", &cf}, {"yetenekler.yaml", &sf},
 		{"canavarlar.yaml", &mf}, {"bolgeler.yaml", &af}, {"esyalar.yaml", &itf}, {"seviyeler.yaml", &lf},
 		{"bosslar.yaml", &bf}, {"havuzlar.yaml", &pf}, {"yukseltme.yaml", &d.Upgrade},
-		{"haritalar.yaml", &hf}, {"kutular.yaml", &boxf}, {"gorevler.yaml", &qf},
+		{"haritalar.yaml", &hf}, {"kutular.yaml", &boxf}, {"gorevler.yaml", &qf}, {"etkinlikler.yaml", &ef},
 	} {
 		if err := readYAML(dir, f.name, f.out); err != nil {
 			errs = append(errs, err)
@@ -1262,10 +1288,72 @@ func Load(dir string) (*Data, error) {
 		bad("genel.yaml: drop.nadir_seviye_farki en az 1, drop.nadir_azalma 0 ile 1 arasında olmalı")
 	}
 
+	d.loadEvents(&ef, bad)
+
 	if len(errs) > 0 {
 		return nil, errors.Join(errs...)
 	}
 	return d, nil
+}
+
+// loadEvents, etkinlikler.yaml'ı doğrular.
+func (d *Data) loadEvents(ef *eventsFile, bad func(string, ...any)) {
+	d.EventAccept = ef.KabulSuresiSn
+	if d.EventAccept < 10 || d.EventAccept > 600 {
+		bad("etkinlikler.yaml: kabul_suresi_sn 10 ile 600 arasında olmalı")
+	}
+	seen := map[string]bool{}
+	for i := range ef.Etkinlikler {
+		e := &ef.Etkinlikler[i]
+		if e.Kod == "" || e.Ad == "" || seen[e.Kod] {
+			bad("etkinlikler.yaml: %d. etkinliğin kodu/adı boş ya da kod iki kez yazılmış", i+1)
+			continue
+		}
+		seen[e.Kod] = true
+		e.Map = d.MapsByKod[e.Harita]
+		switch {
+		case e.Map == nil:
+			bad("etkinlikler.yaml: %s: harita %q haritalar.yaml'da yok", e.Kod, e.Harita)
+		case e.Map == d.Maps[0]:
+			bad("etkinlikler.yaml: %s: etkinlik şehrin haritasında olamaz", e.Kod)
+		default:
+			for _, h := range d.Maps {
+				for _, g := range h.Gecitler {
+					if g.To == e.Map {
+						bad("etkinlikler.yaml: %s: %s haritasından etkinlik haritasına (%s) geçit olmamalı", e.Kod, h.Kod, e.Map.Kod)
+					}
+				}
+			}
+		}
+		if e.SureDk < 1 || e.SureDk > 180 {
+			bad("etkinlikler.yaml: %s: sure_dk 1 ile 180 arasında olmalı", e.Kod)
+		}
+		if len(e.Saatler) == 0 {
+			bad("etkinlikler.yaml: %s: en az bir saat yazılmalı, örnek saatler: [\"20:00\"]", e.Kod)
+		}
+		for _, t := range e.Saatler {
+			var hh, mm int
+			if n, err := fmt.Sscanf(t, "%d:%d", &hh, &mm); err != nil || n != 2 || hh < 0 || hh > 23 || mm < 0 || mm > 59 {
+				bad("etkinlikler.yaml: %s: saat %q SS:DD biçiminde olmalı (örnek \"20:00\")", e.Kod, t)
+				continue
+			}
+			e.Times = append(e.Times, [2]int{hh, mm})
+		}
+		d.Events = append(d.Events, e)
+	}
+}
+
+// Enabled, etkinlik zamanında başlar mı (acik: false değilse).
+func (e *Event) Enabled() bool { return e.Acik == nil || *e.Acik }
+
+// IsEventMap, harita bir etkinlik haritası mı (oraya yalnızca etkinlikle girilir).
+func (d *Data) IsEventMap(h *Harita) bool {
+	for _, e := range d.Events {
+		if e.Map == h {
+			return true
+		}
+	}
+	return false
 }
 
 // ---------------- Hesaplar ----------------
