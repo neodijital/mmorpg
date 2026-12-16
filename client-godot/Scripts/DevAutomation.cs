@@ -21,6 +21,7 @@
 //   --binekler: sunucusuz; at ve ayıya binmiş karakterler: durma, yürüme, dörtnala (yandan ve arkadan)
 //   --efekt: sunucusuz; Hazinedar'da kutu açma ve Demirci'de yükseltme (başarılı / yandı) efektinin karelerini alır
 //   --yuvalar: skill/iksir yuvalarını sürükle-bırak ile düzenleme ve Saldır/Durdur butonu
+//   --gorevler: Menü → Görevler penceresi; bir yaban domuzu kesip görev sayacının ilerlediğini gösterir
 // Akış: giriş → kayıt → karakter oluştur → karakter seç → oyuna gir → sohbet → joystick ile yürü → kamera döndür.
 
 using System;
@@ -132,6 +133,7 @@ public partial class DevAutomation : Node
             else if (a.StartsWith("--manzara")) { await Scenery(ui, client); return; }
             else if (a == "--pazar") { await BazaarTour(ui, client); return; }
             else if (a == "--yuvalar") { await ActionBarTest(ui, client); return; }
+            else if (a == "--gorevler") { await QuestLogTest(ui, client); return; }
             else if (a == "--ayarlar") { await GraphicsTest(ui); return; }
             else if (a == "--parti") { await PartyTest(ui, client); return; }
             else if (a == "--yayla") { await PlateauTour(); return; }
@@ -979,6 +981,58 @@ public partial class DevAutomation : Node
         GD.Print($"[OTO-TEST] durdurduktan sonra uzaklık: {d0:0.0} m → 2 sn sonra {d1:0.0} m, AutoTarget={(LocalPlayer.Instance.AutoTarget != null)}");
         await Shot("durduruldu_saldir_butonu");
         if (LocalPlayer.Instance.AutoTarget != null) throw new Exception("durdurunca hâlâ canavara yürüyor");
+    }
+
+    /// --gorevler: menüdeki Görevler kutucuğu ve penceresi; canavar kesince sayaç ilerlemeli.
+    async Task QuestLogTest(GameUI ui, GameClient client)
+    {
+        var hud = ui.Hud;
+        var pc = PlayerCombat.Instance;
+        for (int i = 0; i < 50 && client.Rewards == null; i++) await Wait(0.1);
+        if (client.Rewards == null) throw new Exception("görev durumu gelmedi");
+        hud.ToggleMenu();
+        await Wait(0.5);
+        await Shot("menu_gorevler");
+        hud.ToggleMenu();
+        hud.Quests.Open();
+        await Wait(0.5);
+        await Shot("gorevler_once");
+        hud.Quests.Close();
+
+        string target = null;
+        foreach (var q in client.Rewards.Quests) if (!q.Claimed && q.Have < q.Need) { target = q.MonsterId; break; }
+        if (target == null) throw new Exception("açık görev yok");
+        int Have() { int n = 0; foreach (var q in client.Rewards.Quests) if (q.MonsterId == target) n += q.Have; return n; }
+        int before = Have();
+        GD.Print($"[OTO-TEST] görev canavarı: {target}, sayaç {before}");
+
+        RemoteEntity m = Nearest(EntityKind.Monster, e => e.TypeId == target && !e.Dead);
+        foreach (var wp in new[] { new Vector3(554, 0, 520), new Vector3(560, 0, 540), new Vector3(561, 0, 555), new Vector3(540, 0, 560) })
+        {
+            if (m != null) break;
+            await WalkTo(wp, 4);
+            for (int k = 0; k < 25 && m == null; k++) { await Wait(0.2); m = Nearest(EntityKind.Monster, e => e.TypeId == target && !e.Dead); }
+        }
+        if (m == null) throw new Exception("görev canavarı bulunamadı");
+        for (int tries = 0; tries < 3 && Have() == before; tries++)
+        {
+            if (!IsInstanceValid(m) || m.Dead) m = Nearest(EntityKind.Monster, e => e.TypeId == target && !e.Dead);
+            if (m == null) break;
+            pc.Select(m);
+            if (!pc.Attacking) pc.AttackButton();
+            for (int i = 0; i < 300 && Have() == before; i++) await Wait(0.1);
+        }
+        await Wait(0.5);
+        GD.Print($"[OTO-TEST] görev sayacı: {before} → {Have()}");
+        if (Have() <= before) throw new Exception("görev sayacı ilerlemedi");
+        pc.StopAttack();
+        hud.ToggleMenu();
+        await Wait(0.5);
+        await Shot("menu_gorevler_sonra");
+        hud.ToggleMenu();
+        hud.Quests.Open();
+        await Wait(0.5);
+        await Shot("gorevler_sonra");
     }
 
     /// Kutu açma ve yükseltme efekti (RevealFx), sunucusuz: sahte oyun verisiyle kare kare.
