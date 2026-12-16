@@ -138,7 +138,7 @@ public partial class WorldBuilder : Node3D
         foreach (var g in m.Gates) gates.Add(new Vector2(g.Pos.X, g.Pos.Z));
         Color? rock = string.IsNullOrEmpty(m.RockColor) ? null : GameDB.ParseColor(m.RockColor, new Color(0.5f, 0.5f, 0.52f));
         float castleHalf = m.Castle != null ? m.Castle.Half : 0f;
-        // PvP kampları (sunucu 0.43.0+): surların içine ve çevresine ağaç/kaya konmaz.
+        // PvP kampları (sunucu 0.44.0+): surların içine ve çevresine ağaç/kaya konmaz.
         _camps.Clear();
         foreach (var c in m.Camps) _camps.Add((new Vector2(c.Center.X, c.Center.Z), c.Half + 6f));
         var node = BuildZone("Harita" + m.Id, m.Id, th, area, m.Density, (ulong)(1000 + m.Id), rock, city, m.CityRadius, gates, terrain, castleHalf,

@@ -95,6 +95,7 @@ public partial class DevAutomation : Node
             if (a == "--silahlar") { await WeaponLineup(); return; }
             if (a == "--yeni-silahlar") { await NewWeaponLineup(); return; }
             if (a == "--silah-ikon") { await WeaponIcons(); return; }
+            if (a == "--isilti") { await AuraLineup(); return; }
             if (a == "--efekt") { await RevealShowcase(); return; }
             if (a == "--halka") { await RingLineup(); return; }
         }
@@ -2052,6 +2053,74 @@ public partial class DevAutomation : Node
             },
         };
         for (int i = 0; i < sets.Length; i++) await WeaponLineup(sets[i], $"yeni{i + 1}_", false);
+    }
+
+    /// Yükseltme ışıltısı vitrini (CharacterView.WeaponAura), sunucusuz: unique +0/+5/+10, nadir +8/+10,
+    /// yüksek kademe +7, orta +8 (pembe), standart silah hafif +9 (pembe) ve ışımayan hafif +7.
+    async Task AuraLineup()
+    {
+        await Wait(0.5);
+        GameUI.Instance.Visible = false;
+        var stage = new Node3D { Name = "Vitrin", Position = new Vector3(0, 400, 0) };
+        GetTree().Root.AddChild(stage);
+        stage.AddChild(new MeshInstance3D
+        {
+            Mesh = new PlaneMesh { Size = new Vector2(44, 20), Material = new StandardMaterial3D { AlbedoColor = new Color(0.22f, 0.25f, 0.2f) } },
+            Position = new Vector3(0, 0, -2),
+        });
+        var W = CharacterClass.ClassWarrior; var R = CharacterClass.ClassRogue; var M = CharacterClass.ClassMage; var P = CharacterClass.ClassPriest;
+        var H = Faction.First; var E = Faction.Second;
+        var looks = new (CharacterClass cls, Faction race, ItemDef it, int plus)[]
+        {
+            (W, H, new ItemDef { Name = "Alp Kılıcı", Type = "silah", Unique = true, Model = "kilic_sovalye", Color = "#d4a017", Tier = "orta" }, 0),
+            (W, E, new ItemDef { Name = "Yakut Ejder Kılıcı", Type = "silah", Unique = true, Model = "ozel_kilic", Color = "#e8202a", Tier = "orta" }, 5),
+            (R, H, new ItemDef { Name = "Gece Gülü Hançeri", Type = "silah", Unique = true, Model = "ozel_hancer", Color = "#ff5ab4", Tier = "orta" }, 10),
+            (R, E, new ItemDef { Name = "Kara Cam Hançeri", Type = "silah", Rare = true, Model = "hancer_kizil", Color = "#4a7ad0", Tier = "orta" }, 8),
+            (M, H, new ItemDef { Name = "Alev Özü Asası", Type = "silah", Rare = true, Model = "asa_kizil", Color = "#4a7ad0", Tier = "yuksek" }, 10),
+            (M, E, new ItemDef { Name = "Göksel Asa", Type = "silah", Model = "asa_pembe", Color = "#f0e890", Tier = "yuksek" }, 7),
+            (P, H, new ItemDef { Name = "Mithril Topuz", Type = "silah", Model = "topuz_buz", Color = "#8fd0e0", Tier = "orta" }, 8),
+            (W, H, new ItemDef { Name = "Altın Kılıç", Type = "silah", Color = "#d4b04a", Tier = "hafif" }, 9),
+            (W, E, new ItemDef { Name = "Çelik Kılıç", Type = "silah", Model = "kilic_celik", Color = "#c8c8d0", Tier = "hafif" }, 7),
+        };
+        var views = new System.Collections.Generic.List<CharacterView>();
+        for (int i = 0; i < looks.Length; i++)
+        {
+            var l = looks[i];
+            var v = new CharacterView { Name = $"Isilti{i}" };
+            stage.AddChild(v);
+            v.Position = new Vector3(-8f + i * 2f, 0, 0);
+            v.Setup(l.cls, l.race);
+            var aura = CharacterView.WeaponAura(l.it, l.plus);
+            v.SetWeaponLook(l.it.Model, GameDB.ItemColor(l.it), l.it.Unique || l.it.Rare, aura);
+            string tur = l.it.Unique ? "Unique" : l.it.Rare ? "Nadir" : l.it.Tier switch { "yuksek" => "Yüksek", "orta" => "Orta", _ => "Hafif" };
+            v.AddChild(new Label3D
+            {
+                Text = $"{l.it.Name} +{l.plus}\n{tur}{(aura == null ? " · ışıltı yok" : "")}", FontSize = 30, PixelSize = 0.006f,
+                Position = new Vector3(0, v.NameTagHeight, 0), Modulate = aura?.color ?? Colors.White,
+                Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, OutlineSize = 8,
+            });
+            views.Add(v);
+        }
+        var cam = new Camera3D { Fov = 40 };
+        stage.AddChild(cam);
+        cam.Position = new Vector3(0, 2.4f, 14.5f);
+        cam.LookAt(stage.Position + new Vector3(0, 1.0f, 0));
+        cam.MakeCurrent();
+        await Wait(1.5);
+        await Shot("isilti_genel");
+        for (int i = 0; i < views.Count; i++)
+        {
+            var p = views[i].Position;
+            cam.Position = new Vector3(p.X - 0.25f, 1.45f, 2.5f);
+            cam.LookAt(stage.Position + new Vector3(p.X - 0.25f, 1.0f, 0));
+            await Wait(0.5);
+            await Shot($"isilti_{i + 1}");
+        }
+        foreach (var v in views) v.PlayAttack(false);
+        cam.Position = new Vector3(0, 2.4f, 14.5f);
+        cam.LookAt(stage.Position + new Vector3(0, 1.0f, 0));
+        await Wait(0.35);
+        await Shot("isilti_saldiri");
     }
 
     async Task WeaponLineup() => await WeaponLineup(null, "", true);

@@ -193,6 +193,9 @@ message EntityInfo {
   // Üstündeki süreli etkiler (kurgu 4.1): sersem, don, kok, kor, yavas, gorunmez, alinan_hasar, saldiri, zirh,
   // buyu_hasari, kalkan, mana_kalkani, dayaniklilik, kontrol_bagisikligi. Değişince spawns ile yeniden gelir.
   repeated string effects = 26;
+  // Oyuncuda: kuşandığı silahın yükseltme artısı (+0 … +10). İstemci silahın ışıltısını buna göre çizer
+  // (unique her artıda, nadir +8'den, yüksek kademe +7'den, orta/hafif +8'den pembe). Değişince spawns ile yeniden gelir.
+  int32 weapon_plus = 27;
 }
 
 message EntityMove {
@@ -587,7 +590,7 @@ message MapDef {
   repeated MapShop shops = 18;    // haritadaki tüccarlar (şehirdeki Tüccar dahil); istemci 0.12.0+
   bool pvp = 19;                  // ırklar arası PvP haritası: öbür ırka saldırılır (kurgu 16.1)
   int32 pvp_min_level = 20;       // PvP haritasına giriş ve saldırı için en az seviye
-  repeated CastleDef camps = 21;  // PvP haritasında ırk kamplarının surları (haritalar.yaml → kamp_suru); istemci 0.43.0+
+  repeated CastleDef camps = 21;  // PvP haritasında ırk kamplarının surları (haritalar.yaml → kamp_suru); istemci 0.44.0+
 }
 
 // Haritanın arazi tarifi. Koordinatlar HARİTANIN KENDİ koordinatıdır (0..size); dünya koordinatı = min.x + x.

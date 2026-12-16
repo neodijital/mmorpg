@@ -63,14 +63,19 @@ public partial class LocalPlayer : Node3D
     }
 
     /// Kuşanılan silah değişince elimizdeki model de değişir.
-    void HandleInventory(InventoryState inv) => View?.SetWeapon(EquippedWeapon(inv));
-
-    static string EquippedWeapon(InventoryState inv)
+    void HandleInventory(InventoryState inv)
     {
-        if (inv == null) return "";
+        var (id, plus) = EquippedWeapon(inv);
+        View?.SetWeapon(id, plus);
+    }
+
+    /// Kuşanılan silahın kodu ve artısı (ışıltı için).
+    static (string id, int plus) EquippedWeapon(InventoryState inv)
+    {
+        if (inv == null) return ("", 0);
         foreach (var e in inv.Equipped)
-            if (e.Slot == EquipSlot.EquipWeapon) return e.ItemId;
-        return "";
+            if (e.Slot == EquipSlot.EquipWeapon) return (e.ItemId, e.Plus);
+        return ("", 0);
     }
 
     void HandleState(ClientState s)
@@ -93,7 +98,8 @@ public partial class LocalPlayer : Node3D
         Position = RemoteEntity.Ground(w.Position.X, w.Position.Z);
         Rotation = new Vector3(0, Mathf.DegToRad(w.Yaw), 0);
         View.Setup(w.Character.Class, w.Character.Faction);
-        View.SetWeapon(EquippedWeapon(Client.Inventory));
+        var (wpn, wplus) = EquippedWeapon(Client.Inventory);
+        View.SetWeapon(wpn, wplus);
         Tag.SetHeight(View.NameTagHeight);
         Tag.Set(w.Character.Name, new Color(0.55f, 1f, 0.55f));
         MoveInput = Vector2.Zero;
