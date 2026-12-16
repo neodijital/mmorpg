@@ -200,14 +200,33 @@ public partial class LocalPlayer : Node3D
     }
 
     /// Dağın dik yamacına, uçuruma ya da sura yürünmez (sunucu da aynı hesapla denetler, Terrain.cs).
-    /// Önü kapalıysa yalnız bir eksende kayarak ilerlemeyi dener (duvar boyunca yürüme).
+    /// Önü kapalıysa duvar boyunca kayar: önce iki eksende, sonra istenen yönden 25°, 50°, 75° sapan yönlerde
+    /// (o yöndeki payı kadar kısa adımla) dener. Yürünemezlik 2 m'lik karelerden geldiği için eğri duvarlar,
+    /// bina köşeleri ve çapraz yamaçlar basamak basamaktır; yalnız eksenlerde kaymak orada karakteri durduruyordu.
+    static readonly float[] SlideAngles = { 25f, -25f, 50f, -50f, 75f, -75f };
+
     Vector3 Blocked(Vector3 p)
     {
         var o = Position;
         if (!Terrain.Walkable(o.X, o.Z)) return p;                 // yürünemeyen yerde kaldıysa çıkabilsin
         if (Terrain.PathWalkable(o.X, o.Z, p.X, p.Z)) return p;
-        if (Terrain.PathWalkable(o.X, o.Z, p.X, o.Z)) return new Vector3(p.X, p.Y, o.Z);
-        if (Terrain.PathWalkable(o.X, o.Z, o.X, p.Z)) return new Vector3(o.X, p.Y, p.Z);
+        var d = new Vector2(p.X - o.X, p.Z - o.Z);
+        if (d.LengthSquared() < 1e-8f) return o;
+        // Eksenler: hangisi isteğe daha yakınsa önce o.
+        bool xFirst = Mathf.Abs(d.X) >= Mathf.Abs(d.Y);
+        for (int k = 0; k < 2; k++)
+        {
+            bool useX = (k == 0) == xFirst;
+            var q = useX ? new Vector3(p.X, p.Y, o.Z) : new Vector3(o.X, p.Y, p.Z);
+            if ((useX ? Mathf.Abs(d.X) : Mathf.Abs(d.Y)) > 0.3f * d.Length() && Terrain.PathWalkable(o.X, o.Z, q.X, q.Z)) return q;
+        }
+        foreach (float deg in SlideAngles)
+        {
+            float a = Mathf.DegToRad(deg);
+            var r = d.Rotated(a) * Mathf.Cos(a);
+            var q = new Vector3(o.X + r.X, p.Y, o.Z + r.Y);
+            if (Terrain.PathWalkable(o.X, o.Z, q.X, q.Z)) return q;
+        }
         return o;
     }
 

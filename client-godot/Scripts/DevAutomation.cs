@@ -30,6 +30,8 @@
 //           dükkânı açma, güney kapısının dışı, büyük harita
 //   --yuvalar: skill/iksir yuvalarını sürükle-bırak ile düzenleme ve Saldır/Durdur butonu
 //   --gorevler: Menü → Görevler penceresi; bir yaban domuzu kesip görev sayacının ilerlediğini gösterir
+//   --kopru: nehrin köprüleri (Bridges.cs, Harita/vadi_kopru.json): her köprü havadan, sonra batı kapısından çıkıp
+//            Batı köprüsünden yürüyerek karşıya geçer (oyuncu gözünden). --isim=<GM karakter> ile (yoldaki canavarlar)
 // Akış: giriş → kayıt → karakter oluştur → karakter seç → oyuna gir → sohbet → joystick ile yürü → kamera döndür.
 
 using System;
@@ -151,6 +153,7 @@ public partial class DevAutomation : Node
             else if (a == "--kaya") { await RockTour(); return; }
             else if (a == "--ada") { await IslandTour(ui); return; }
             else if (a == "--kale") { await CitadelTour(ui); return; }
+            else if (a == "--kopru") { await BridgeTour(ui); return; }
 
         client.SendChat(ChatChannel.ChatLocal, "Merhaba, burası yakın sohbet!");
         await Wait(1.2); // sunucudaki sohbet bekleme süresi (chat_cooldown) 700 ms
@@ -1440,6 +1443,76 @@ public partial class DevAutomation : Node
     }
 
     // ------------------------------------------------------------ hazır kale turu (--kale)
+
+    /// Köprü turu (--kopru): köprüler havadan, sonra Batı köprüsünden yürüyerek karşıya geçiş.
+    async Task BridgeTour(GameUI ui)
+    {
+        var cam = CameraRig.Instance;
+        for (int i = 0; i < 100 && Terrain.ForMap(1) == null; i++) await Wait(0.1);
+        await Wait(3.0);
+        void Range(Node n, float end)
+        {
+            if (n is GeometryInstance3D gi) gi.VisibilityRangeEnd = end;
+            foreach (var ch in n.GetChildren()) Range(ch, end);
+        }
+        var harita = GetTree().Root.FindChild("Harita1", true, false);
+        if (harita != null) Range(harita, 0f);
+        ui.Hud.Visible = false;
+        var air = new Camera3D { Fov = 55, Far = 3000 };
+        GetTree().Root.AddChild(air);
+        var data = Json.ParseString(FileAccess.GetFileAsString("res://Harita/vadi_kopru.json")).AsGodotArray();
+        int n = 1;
+        foreach (var v in data)
+        {
+            var e = v.AsGodotDictionary();
+            var pa = e["a"].AsGodotArray(); var pb = e["b"].AsGodotArray();
+            var a = new Vector3((float)pa[0], (float)pa[1], (float)pa[2]);
+            var b = new Vector3((float)pb[0], (float)pb[1], (float)pb[2]);
+            var mid = (a + b) / 2;
+            var dir = (b - a); dir.Y = 0; dir = dir.Normalized();
+            var side = new Vector3(-dir.Z, 0, dir.X);
+            air.GlobalPosition = mid + side * 55 + Vector3.Up * 22 - dir * 10;
+            air.MakeCurrent();
+            air.LookAt(mid + Vector3.Down * 3);
+            await Wait(1.5);
+            await Shot($"kopru_{n:00}_{e["ad"].AsString().Split(' ')[0].ToLowerInvariant()}");
+            if (n == 2)
+            {
+                air.GlobalPosition = a + dir * 3 + Vector3.Up * 2.6f;
+                air.LookAt(b + Vector3.Up * 1);
+                await Wait(1.2);
+                await Shot($"kopru_{n:00}_ustu");
+            }
+            n++;
+        }
+        // Bütün nehir havadan.
+        air.GlobalPosition = new Vector3(420, 330, 760);
+        air.LookAt(new Vector3(230, 0, 640));
+        await Wait(1.5);
+        await Shot("kopru_10_nehir_hava");
+        air.QueueFree();
+        if (harita != null) Range(harita, 700f);
+        ui.Hud.Visible = true;
+        cam.Distance = 16f; cam.Pitch = 28f;
+        await Wait(0.5);
+
+        // Batı kapısından çık, Batı köprüsünden yürüyerek karşıya geç.
+        var path = new[] { new Vector3(470, 0, 436), new Vector3(440, 0, 432), new Vector3(400, 0, 470), new Vector3(340, 0, 520),
+                           new Vector3(311, 0, 537), new Vector3(296, 0, 543) };
+        foreach (var p in path) await WalkTo(p, 1.5f);
+        cam.Yaw = Mathf.RadToDeg(Mathf.Atan2(-(216.6f - 288.7f), -(566f - 545.3f)));
+        await Wait(1.0);
+        await Shot("kopru_11_basinda");
+        await WalkTo(new Vector3(252, 0, 555.6f), 1.0f);
+        await Wait(0.8);
+        await Shot("kopru_12_ortasinda");
+        await WalkTo(new Vector3(205, 0, 569), 1.0f);
+        await Wait(0.8);
+        var lp = LocalPlayer.Instance.GlobalPosition;
+        GD.Print($"[OTO-TEST] köprü sonrası konum {lp} (x < 215 olmalı)");
+        await Shot("kopru_13_karsi_kiyi");
+        if (lp.X > 215) throw new Exception("köprüden karşıya geçilemedi");
+    }
 
     async Task CitadelTour(GameUI ui)
     {

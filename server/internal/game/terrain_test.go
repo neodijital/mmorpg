@@ -1,6 +1,7 @@
 package game
 
 import (
+	"math"
 	"testing"
 	"time"
 
@@ -22,10 +23,11 @@ func TestWallsBlockNewClient(t *testing.T) {
 	p, c := join(t, w, 1, "Duvarci", 618, 424.1)
 	p.clientVer = terrainMinClient
 	c.drain()
-	// Surun içinden dışına (kuzeydoğu): geçilmez.
-	walk(p, 618, 424.1, 624, 421.9)
-	if p.X > 619 {
-		t.Fatalf("surdan geçilmemeli: x=%.1f", p.X)
+	// Surun içinden dışına (kuzeydoğu): geçilmez. Sur burada iki kat (arası dar bir koridor); dışı 637'de.
+	// Köşeden dolaşan kısa yol da (Reachable) surun ardına çıkmaz. Hız sınırı karışmasın diye doğrudan canWalk.
+	w.teleport(p, 618, 424.1)
+	if w.canWalk(p, 637, 424.1) {
+		t.Fatal("surdan geçilmemeli")
 	}
 	// Doğu kapısından geçilir.
 	walk(p, 634, 452, 640, 452)
@@ -80,5 +82,32 @@ func TestJoinOnMountainIsMovedOff(t *testing.T) {
 	p, _ := join(t, w, 1, "Dagci", bx, bz)
 	if !w.walkable(p.X, p.Z) {
 		t.Fatalf("oyuncu yürünemeyen yerde başladı (%.0f, %.0f)", p.X, p.Z)
+	}
+}
+
+// Nehrin üstündeki köprüler yürünür, yanındaki su yürünmez; köprünün iki ucu birbirine yürünerek bağlı
+// (tools/meshy/vadi.json → kopruler, vadi.ada).
+func TestBridgesCrossRiver(t *testing.T) {
+	g := loadTestData().Maps[0].Terrain
+	// Kuzey köprüsü: (216.5, 450.3) → (157.4, 493.2).
+	ax, az, bx, bz := float32(216.5), float32(450.3), float32(157.4), float32(493.2)
+	mx, mz := (ax+bx)/2, (az+bz)/2
+	if !g.Walkable(mx, mz) {
+		t.Fatal("köprünün ortası yürünmeli")
+	}
+	// Köprüye dik 8 m: nehir.
+	dx, dz := bx-ax, bz-az
+	l := float32(math.Sqrt(float64(dx*dx + dz*dz)))
+	sx, sz := -dz/l, dx/l
+	if g.Walkable(mx+sx*8, mz+sz*8) || g.Walkable(mx-sx*8, mz-sz*8) {
+		t.Fatal("köprünün yanındaki su yürünmemeli")
+	}
+	// Köprü boyunca adım adım yürünür.
+	for k := 0; k < 40; k++ {
+		x0, z0 := ax+dx*float32(k)/40, az+dz*float32(k)/40
+		x1, z1 := ax+dx*float32(k+1)/40, az+dz*float32(k+1)/40
+		if !g.PathWalkable(x0, z0, x1, z1) {
+			t.Fatalf("köprüde %d. adımda takıldı (%.1f, %.1f)", k, x1, z1)
+		}
 	}
 }

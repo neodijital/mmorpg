@@ -247,3 +247,32 @@ haritada yukarı. Oyunda `x_oyun = 542 + x`, `z_oyun = 452 - y`.
 İstemcide: `Scripts/Game/Island.cs` → `BuildCitadel` (`<ad>_kale.glb` varsa kodla kurulan kare kale, evler ve fener dizisi
 kurulmaz). Kalenin malzemesi `Kale/meshy_detay.gdshader`: renk Meshy dokusundan, yakında gerçek taş döşeme/çimen/taş duvar
 ayrıntısı.
+
+
+## Yürünebilirlik ve köprüler (`vadi_yurunur.py`)
+
+`kale_kur.py`'nin yazdığı `vadi.ada` modele yalnız yukarıdan bakar (her noktada en üstteki yüzey). 0.38.0'dan beri
+`vadi.ada` bunun yerine `vadi_yurunur.py` ile, kale_kur.py'nin çıktısından (Blender gerekmez) yeniden üretilir:
+
+```
+pip install numpy scipy trimesh embreex pillow
+python vadi_yurunur.py vadi.json ../../client-godot/Harita cikti/
+```
+
+- **Katmanlı zemin:** her 2 m'de modelin bütün katmanlarına bakılır; üstünde en az `yurunur.bas_boslugu` (1,8 m) boşluk
+  olan en alçak yukarı bakan yüzey zemin olur. Ağaç taçlarının ve kaya çıkıntılarının altı yürünür (eskiden taç/çıkıntı
+  "zemin" sayıldığı için kapalıydı); gövde, kaya, duvar dik kaldığı için yine yürünmez.
+- **İnce engeller:** düz bir yerde tek başına yükselen küçük şey (fener direği, küçük heykel; ayak izi 4 m²'den küçük)
+  çevresindeki 4×4 m'yi değil, yalnız durduğu 2×2 m'lik kareleri kapatır.
+- **Su:** mini haritadaki su rengi (`vadi_harita.jpg`; `yurunur.su_en_kucuk` m²'den küçük mavi lekeler su sayılmaz) yürünemez.
+- **Köprüler (`kopruler`):** `a` ve `b` iki kıyıdaki uç (oyun koordinatı, ikisi de karada), `genislik`, `kemer` (ortadaki
+  yükselme, m). Köprünün üstü yürünür, iki yanındaki 2,5 m kapalı (sudan aşağı inilmez). Araç, her köprünün iki ucunun
+  doğuş noktasından yürünerek ulaşılabildiğini denetler. İstemci köprüyü `vadi_kopru.json`'dan kendisi kurar
+  (`Scripts/Game/Bridges.cs`: taş döşemeli tabliye, korkuluk, ayaklar).
+- Çıktı: `vadi.ada` → `server/data/arazi/` ve `client-godot/Harita/` (aynı dosya), `vadi_kopru.json` → `client-godot/Harita/`,
+  `vadi_yurunur.png` (mini harita üstünde kırmızı kapalı, mavi su, sarı köprü).
+- `kale_kur.py` yeniden çalıştırılırsa ardından bunu da çalıştır (yoksa eski usul `vadi.ada` kalır, köprüler yürünmez).
+
+Sunucu ayrıca, iki konum arasındaki düz çizgi bir duvarın köşesini kesiyorsa küçük bir ızgara araması yapar
+(`terrain.Grid.Reachable`): istemci köşede kayarak dönerken geri çekilmez. İstemci duvara çarpınca eksenlerde ve 25°/50°/75°
+sapan yönlerde kayar (`LocalPlayer.Blocked`).
