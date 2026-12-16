@@ -219,7 +219,6 @@ canavarlar:
         - { havuz: unique_k2, agirlik: 60 }
         - { havuz: unique_k1, agirlik: 30 }
         - { havuz: unique_k3, agirlik: 10 }
-        - { havuz: boss_silah_20, agirlik: 15 }  # özel boss silahı (~%13)
       bonus_sans: 8
 
   - kod: tepegoz
@@ -249,8 +248,6 @@ canavarlar:
       secenekler:
         - { havuz: unique_k3, agirlik: 60 }
         - { havuz: unique_k2, agirlik: 30 }
-        - { havuz: boss_silah_20, agirlik: 10 }  # özel boss silahları (~%20)
-        - { havuz: boss_silah_30, agirlik: 12 }
       bonus_sans: 10
 
 # >>> icerik_uret (otomatik üretildi, scripts/icerik_uret.py)

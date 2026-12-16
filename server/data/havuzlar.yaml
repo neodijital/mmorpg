@@ -3,6 +3,8 @@
 #   dusenler içinde:      - { havuz: unique_k1, sans: 2 }
 #   listeden_bir içinde:  - { havuz: unique_k1, agirlik: 60 }
 # agirlik: havuzun içinde o eşyanın çıkma payı (yüksek olan daha sık çıkar).
+# Bossa özel eşya listesi yoktur (kurgu 10.2, Yavuz kararı 16.12.2026): bütün bosslar bu kademe havuzlarından
+# (boss_unique: unique_k1, unique_k2, unique_k3) kendi kademesine 60, bir alt kademeye 30, bir üst kademeye 10 ağırlıkla seçer.
 # Düşen eşyanın sınıfı tamamen rastgeledir (Yavuz kararı): her sınıfın eşyası aynı ağırlıktadır.
 
 havuzlar:
@@ -31,6 +33,12 @@ havuzlar:
       - { esya: otaci_yuzugu,      agirlik: 10 }
       - { esya: otaci_gerdanligi,  agirlik: 10 }
       - { esya: sahmeran_kupesi,   agirlik: 10 }
+      # Seviye 20 özel boss silahları (esyalar.yaml → "Özel silahlar", kaynak: boss). Yavuz kararı 16.12.2026:
+      # bossa özel liste yok, kademe havuzuna katıldı.
+      - { esya: yakut_ejder_kilici, agirlik: 10 }
+      - { esya: gece_gulu_hanceri,  agirlik: 10 }
+      - { esya: buzul_asasi,        agirlik: 10 }
+      - { esya: gul_isigi_topuzu,   agirlik: 10 }
 
   # 3. kademe unique (seviye 25): silah ve zırh. Çoğunlukla Kiklop düşürür.
   - kod: unique_k3
@@ -46,6 +54,11 @@ havuzlar:
       - { esya: tepegoz_baltasi, agirlik: 10 }
       - { esya: tepegoz_migferi, agirlik: 10 }
       - { esya: tepegoz_yuzugu,  agirlik: 10 }
+      # Seviye 30 özel boss silahları (kaynak: boss), kademe havuzuna katıldı (Yavuz kararı 16.12.2026).
+      - { esya: bordo_firtina_kilici, agirlik: 10 }
+      - { esya: kan_pencesi_hancer,   agirlik: 10 }
+      - { esya: zumrut_yildiz_asasi,  agirlik: 10 }
+      - { esya: bordo_kutsal_topuz,   agirlik: 10 }
 
 # >>> icerik_uret (otomatik üretildi, scripts/icerik_uret.py)
   # Kademe havuzları: normal_kNN (o kademenin silah ve zırhları), aks_kNN (takılar),
@@ -892,16 +905,3 @@ havuzlar:
       - { esya: kadim_kor_yuzugu, agirlik: 10 }
 # <<< icerik_uret
 
-  # Özel boss silahları (esyalar.yaml → "Özel silahlar", kaynak: boss). Sadece boss'ların listeden_bir'inde kullanılır.
-  - kod: boss_silah_20
-    esyalar:
-      - { esya: yakut_ejder_kilici, agirlik: 10 }
-      - { esya: gece_gulu_hanceri,  agirlik: 10 }
-      - { esya: buzul_asasi,        agirlik: 10 }
-      - { esya: gul_isigi_topuzu,   agirlik: 10 }
-  - kod: boss_silah_30
-    esyalar:
-      - { esya: bordo_firtina_kilici, agirlik: 10 }
-      - { esya: kan_pencesi_hancer,   agirlik: 10 }
-      - { esya: zumrut_yildiz_asasi,  agirlik: 10 }
-      - { esya: bordo_kutsal_topuz,   agirlik: 10 }

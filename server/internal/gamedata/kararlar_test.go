@@ -125,3 +125,79 @@ func TestKarar_ElitVeBekci(t *testing.T) {
 		t.Errorf("bekçi dilimi %d saat, belge 8", d.Genel.Bekci.DilimSaat)
 	}
 }
+
+// 10.1, 10.2, 10.5: kesin iksir ve parşömen; ortak kademe havuzundan 1 eşya (kendi kademe 60, bir alt 30,
+// bir üst 10); bonus Demir Aygır %5, Yılan Kraliçesi %8, Kiklop %10; bossa özel liste yok.
+func TestKarar_BossDrop(t *testing.T) {
+	d := loadRepo(t)
+	type want struct {
+		kesin   map[string]int
+		weights map[string]float64
+		bonus   float64
+	}
+	cases := map[string]want{
+		"demir_tulpar": {map[string]int{"orta_can_iksiri": 2, "hafif_parsomen": 1},
+			map[string]float64{"unique_k1": 60, "unique_k2": 10}, 5},
+		"sahmeran": {map[string]int{"buyuk_can_iksiri": 3, "orta_parsomen": 1},
+			map[string]float64{"unique_k2": 60, "unique_k1": 30, "unique_k3": 10}, 8},
+		"tepegoz": {map[string]int{"buyuk_can_iksiri": 3, "yuksek_parsomen": 1},
+			map[string]float64{"unique_k3": 60, "unique_k2": 30}, 10},
+	}
+	for kod, w := range cases {
+		m := d.Monsters[kod]
+		got := map[string]int{}
+		for _, k := range m.Kesin {
+			got[k.Esya] += k.Adet
+		}
+		if len(got) != len(w.kesin) {
+			t.Errorf("%s: kesin %v, belge %v", kod, got, w.kesin)
+		}
+		for e, n := range w.kesin {
+			if got[e] != n {
+				t.Errorf("%s: kesin %v, belge %v", kod, got, w.kesin)
+			}
+		}
+		weights := map[string]float64{}
+		for _, sc := range m.ListedenBir.Secenekler {
+			if sc.Havuz == "" {
+				t.Errorf("%s: listeden_bir'de bossa özel eşya (%s) olmamalı", kod, sc.Esya)
+			}
+			weights[sc.Havuz] = sc.Agirlik
+		}
+		if len(weights) != len(w.weights) {
+			t.Errorf("%s: ağırlıklar %v, belge %v", kod, weights, w.weights)
+		}
+		for p, a := range w.weights {
+			if weights[p] != a {
+				t.Errorf("%s: ağırlıklar %v, belge %v", kod, weights, w.weights)
+			}
+		}
+		if m.ListedenBir.BonusSans != w.bonus {
+			t.Errorf("%s: bonus %v, belge %v", kod, m.ListedenBir.BonusSans, w.bonus)
+		}
+	}
+	// Kiklop %20 şansla Yüce Parşömen.
+	if dr := d.Monsters["tepegoz"].Dusenler; len(dr) == 0 || dr[0].Esya != "yuce_parsomen" || dr[0].Sans != 20 {
+		t.Errorf("Kiklop %%20 Yüce Parşömen düşürmeli: %+v", dr)
+	}
+	// Özel boss silahları kademe havuzunda: seviye 20'ler 2., seviye 30'lar 3. kademede.
+	inPool := func(pool, item string) bool {
+		for _, he := range d.Pools[pool].Esyalar {
+			if he.Esya == item {
+				return true
+			}
+		}
+		return false
+	}
+	for _, it := range d.ItemOrder {
+		if it.Tur == "silah" && it.Kaynak == "boss" {
+			pool := map[int32]string{20: "unique_k2", 30: "unique_k3"}[it.Seviye]
+			if pool == "" || !inPool(pool, it.Kod) {
+				t.Errorf("%s (seviye %d) kademe havuzunda olmalı", it.Kod, it.Seviye)
+			}
+		}
+	}
+	if d.Pools["boss_silah_20"] != nil || d.Pools["boss_silah_30"] != nil {
+		t.Error("bossa özel silah havuzları kaldırılmalı")
+	}
+}
