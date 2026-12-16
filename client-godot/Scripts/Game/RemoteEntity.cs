@@ -133,6 +133,7 @@ public partial class RemoteEntity : Node3D
             }
         }
         Tag.SetHeight(TopHeight);
+        Tag.SetEffects(info.Effects);
         if (_hp != null) _hp.Position = new Vector3(0, TopHeight - 0.25f, 0);
         SetHp(info.Hp, info.MaxHp, info.Dead);
     }

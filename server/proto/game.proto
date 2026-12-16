@@ -190,6 +190,9 @@ message EntityInfo {
   // Silah değişince sunucu bu varlığı spawns içinde yeniden gönderir.
   string weapon = 21;
   string mount = 25;         // oyuncuda: bindiği binek (MountDef.id; boşsa yaya)
+  // Üstündeki süreli etkiler (kurgu 4.1): sersem, don, kok, kor, yavas, gorunmez, alinan_hasar, saldiri, zirh,
+  // buyu_hasari, kalkan, mana_kalkani, dayaniklilik, kontrol_bagisikligi. Değişince spawns ile yeniden gelir.
+  repeated string effects = 26;
 }
 
 message EntityMove {
@@ -356,6 +359,7 @@ message PlayerState {
   bool dead = 16;
   uint32 target_id = 17;
   float crit_chance = 18; // 0..1
+  repeated string effects = 19; // kendi üstümdeki etkiler (EntityInfo.effects ile aynı adlar)
 }
 
 message ItemStack {
@@ -431,6 +435,9 @@ message SkillDef {
   float radius = 10;
   string description = 11;
   string element = 12;    // alev, buz, yildirim: büyü hasarı (kurgu 3.4); boşsa fiziksel
+  // Kime kullanılır: dusman (seçili düşman gerekir), dost (seçili dost oyuncu, yoksa kendin), kendi, olu_dost
+  // (ölmüş dost oyuncu: Diriltme). Alan skill'i kendi_cevresi ise hedef gerekmez.
+  string target = 13;
 }
 
 message MonsterDef {

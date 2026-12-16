@@ -7,6 +7,7 @@ public partial class NameTag : Node3D
     Label3D _name;
     Label3D _bubble;
     Label3D _title;
+    Label3D _fx;
     double _bubbleUntil;
 
     public override void _Ready()
@@ -39,6 +40,23 @@ public partial class NameTag : Node3D
             Visible = false,
         };
         AddChild(_title);
+
+        // Süreli etkiler ("Sersem · Yavaş"): adın üstünde, küçük ve sarımsı (kurgu 4.1).
+        _fx = new Label3D
+        {
+            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+            FontSize = 32,
+            OutlineSize = 10,
+            FixedSize = true,
+            PixelSize = 0.0007f,
+            Modulate = new Color(1f, 0.85f, 0.45f),
+            OutlineModulate = new Color(0, 0, 0, 0.85f),
+            VerticalAlignment = VerticalAlignment.Bottom,
+            Position = new Vector3(0, 0.22f, 0),
+            VisibilityRangeEnd = 45f,
+            Visible = false,
+        };
+        AddChild(_fx);
 
         _bubble = new Label3D
         {
@@ -73,6 +91,16 @@ public partial class NameTag : Node3D
         _title.Visible = on;
         // Ad satırı bağlantı noktasının üstünde, unvan altında durur.
         _name.VerticalAlignment = on ? VerticalAlignment.Bottom : VerticalAlignment.Center;
+    }
+
+    /// Üstündeki etkiler (sunucudaki kodlar: sersem, yavas...). Boşsa gizlenir.
+    public void SetEffects(System.Collections.Generic.IEnumerable<string> codes)
+    {
+        if (_fx == null) return;
+        var names = new System.Collections.Generic.List<string>();
+        if (codes != null) foreach (var c in codes) names.Add(GameTexts.EffectName(c));
+        _fx.Text = string.Join(" · ", names);
+        _fx.Visible = names.Count > 0;
     }
 
     public void SetHeight(float h) => Position = new Vector3(0, h, 0);

@@ -59,6 +59,34 @@ public static class GameTexts
         }
     }
 
+    /// Süreli etkinin adı (kurgu 4.1; sunucu kodu → ekranda görünen).
+    public static string EffectName(string code) => code switch
+    {
+        "sersem" => "Sersem",
+        "don" => "Donmuş",
+        "kok" => "Kafeste",
+        "kor" => "Kör",
+        "yavas" => "Yavaş",
+        "gorunmez" => "Görünmez",
+        "alinan_hasar" => "Korunuyor",
+        "saldiri" => "Saldırı",
+        "zirh" => "Zırh",
+        "buyu_hasari" => "Büyü",
+        "kalkan" => "Kalkan",
+        "mana_kalkani" => "Mana Kalkanı",
+        "dayaniklilik" => "Kutsandı",
+        "kontrol_bagisikligi" => "Bağışık",
+        _ => code,
+    };
+
+    /// Hareket edemezken (sersem, donmuş, kafeste) joystick çalışmaz.
+    public static bool Immobile(System.Collections.Generic.IEnumerable<string> codes)
+    {
+        if (codes == null) return false;
+        foreach (var c in codes) if (c == "sersem" || c == "don" || c == "kok") return true;
+        return false;
+    }
+
     public static string FactionDescription(Faction f)
     {
         switch (f)

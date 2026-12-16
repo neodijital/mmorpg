@@ -25,7 +25,8 @@ func (w *World) speedMul(p *Player, now time.Time) float32 {
 	if now.Before(p.fastUntil) {
 		mul = max(mul, p.fastMul)
 	}
-	return mul
+	// Yavaşlatma (Yer Sarsıntısı, Halsizlik): oran eksi yazılır.
+	return mul * float32(p.fx.mul(gamedata.FxSlow, now))
 }
 
 func (w *World) ownsMount(p *Player, id string) bool {

@@ -38,7 +38,8 @@ func (r resists) of(elem string) int32 {
 }
 
 // computeDerived: kurgu belgesi "2. Karakter özellikleri" ve "3.2 Hasar formülü".
-func computeDerived(d *gamedata.Data, class pb.CharacterClass, level int32, alloc gamedata.Stats, inv *Inventory) derived {
+// vitMul: Dayanıklılık çarpanı (Kutsama, kurgu 4.1); etkisizken 1.
+func computeDerived(d *gamedata.Data, class pb.CharacterClass, level int32, alloc gamedata.Stats, inv *Inventory, vitMul float64) derived {
 	cl := d.Classes[class]
 	dv := d.Genel.Dovus
 	st := d.BaseStats(class, level).Add(alloc)
@@ -56,6 +57,9 @@ func computeDerived(d *gamedata.Data, class pb.CharacterClass, level int32, allo
 			weaponAtk += atk
 			gearArmor += arm
 		}
+	}
+	if vitMul != 1 {
+		st.Day = int32(math.Round(float64(st.Day) * vitMul))
 	}
 	r.Stats = st
 	r.MaxHP = max(1, cl.HP+(level-1)*cl.HPSeviyeBasi+st.Day*d.HPDayaniklilik)
@@ -75,6 +79,9 @@ type fighter struct {
 	Crit   float64
 	Class  pb.CharacterClass // oyuncunun sınıfı (canavarda CLASS_NONE)
 	Res    resists
+	// Etkilerden: Miss saldıranın ek ıskalama şansı (körlük), SpellMul saldıranın büyü hasarı çarpanı.
+	Miss     float64
+	SpellMul float64
 }
 
 // rollHit, bir vuruşun sonucunu hesaplar. mult: skill çarpanı (normal saldırıda 1). elem: büyünün elementi
@@ -82,7 +89,7 @@ type fighter struct {
 func rollHit(d *gamedata.Data, rng *rand.Rand, att, def fighter, mult, extraCrit float64, elem string) (int32, pb.CombatKind) {
 	dv := d.Genel.Dovus
 	hit := dv.IsabetTaban - float64(def.Level-att.Level)*dv.SeviyeFarkiBasina - float64(def.Dex)*dv.KacinmaCeviklikBasina
-	hit = min(max(hit, dv.IsabetEnAz), dv.IsabetEnFazla)
+	hit = min(max(hit, dv.IsabetEnAz), dv.IsabetEnFazla) - att.Miss
 	if rng.Float64() >= hit {
 		return 0, pb.CombatKind_MISS
 	}
@@ -92,6 +99,9 @@ func rollHit(d *gamedata.Data, rng *rand.Rand, att, def fighter, mult, extraCrit
 	if elem != "" {
 		// Büyü: zırh etkilemez, hedefin o elementteki direnci azaltır.
 		dmg = atk * dv.BuyuCarpani * roll * dv.DirencOlcegi / (dv.DirencOlcegi + float64(max(0, def.Res.of(elem))))
+		if att.SpellMul > 0 {
+			dmg *= att.SpellMul // Büyü Kesen Vuruş
+		}
 	} else {
 		dmg = atk*roll - float64(def.Armor)*dv.ZirhEtkisi
 		dmg = max(dmg, atk*dv.EnAzHasarOrani)

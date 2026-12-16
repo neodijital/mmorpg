@@ -246,7 +246,24 @@ public partial class PlayerCombat : Node
         if (Dead || sk == null) return;
         if (CooldownLeft(sk.Id) > 0) return;
         var t = Target;
-        bool needsTarget = sk.Kind == "hasar" && sk.Area != "kendi_cevresi";
+        // Dost skill'leri (güçlendirme, iyileştirme) seçili dost oyuncuya, yoksa kendine; Diriltme ölmüş dosta.
+        if (sk.Target == "kendi")
+        {
+            Client.UseSkill(sk.Id, 0);
+            return;
+        }
+        if (sk.Target == "dost" || sk.Target == "olu_dost")
+        {
+            bool ally = t != null && t.Kind == EntityKind.Player && t.Faction == Client.World?.Character?.Faction;
+            if (sk.Target == "olu_dost" && (!ally || !t.Dead))
+            {
+                GameUI.Instance?.Toast("Ölmüş bir dost oyuncu seç");
+                return;
+            }
+            Client.UseSkill(sk.Id, ally ? t.EntityId : 0);
+            return;
+        }
+        bool needsTarget = sk.Area != "kendi_cevresi"; // hasar ve zayıflatma: seçili düşman
         if (needsTarget && (t == null || t.Kind != EntityKind.Monster || t.Dead))
         {
             t = NearestMonster(sk.Range + 10);

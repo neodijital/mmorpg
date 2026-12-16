@@ -1608,8 +1608,11 @@ type EntityInfo struct {
 	Title string `protobuf:"bytes,20,opt,name=title,proto3" json:"title,omitempty"`
 	// Oyuncuda: kuşandığı silahın eşya kodu (boşsa silahsız). İstemci eldeki modeli buna göre seçer.
 	// Silah değişince sunucu bu varlığı spawns içinde yeniden gönderir.
-	Weapon        string `protobuf:"bytes,21,opt,name=weapon,proto3" json:"weapon,omitempty"`
-	Mount         string `protobuf:"bytes,25,opt,name=mount,proto3" json:"mount,omitempty"` // oyuncuda: bindiği binek (MountDef.id; boşsa yaya)
+	Weapon string `protobuf:"bytes,21,opt,name=weapon,proto3" json:"weapon,omitempty"`
+	Mount  string `protobuf:"bytes,25,opt,name=mount,proto3" json:"mount,omitempty"` // oyuncuda: bindiği binek (MountDef.id; boşsa yaya)
+	// Üstündeki süreli etkiler (kurgu 4.1): sersem, don, kok, kor, yavas, gorunmez, alinan_hasar, saldiri, zirh,
+	// buyu_hasari, kalkan, mana_kalkani, dayaniklilik, kontrol_bagisikligi. Değişince spawns ile yeniden gelir.
+	Effects       []string `protobuf:"bytes,26,rep,name=effects,proto3" json:"effects,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1761,6 +1764,13 @@ func (x *EntityInfo) GetMount() string {
 		return x.Mount
 	}
 	return ""
+}
+
+func (x *EntityInfo) GetEffects() []string {
+	if x != nil {
+		return x.Effects
+	}
+	return nil
 }
 
 type EntityMove struct {
@@ -2777,6 +2787,7 @@ type PlayerState struct {
 	Dead          bool                   `protobuf:"varint,16,opt,name=dead,proto3" json:"dead,omitempty"`
 	TargetId      uint32                 `protobuf:"varint,17,opt,name=target_id,json=targetId,proto3" json:"target_id,omitempty"`
 	CritChance    float32                `protobuf:"fixed32,18,opt,name=crit_chance,json=critChance,proto3" json:"crit_chance,omitempty"` // 0..1
+	Effects       []string               `protobuf:"bytes,19,rep,name=effects,proto3" json:"effects,omitempty"`                           // kendi üstümdeki etkiler (EntityInfo.effects ile aynı adlar)
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2935,6 +2946,13 @@ func (x *PlayerState) GetCritChance() float32 {
 		return x.CritChance
 	}
 	return 0
+}
+
+func (x *PlayerState) GetEffects() []string {
+	if x != nil {
+		return x.Effects
+	}
+	return nil
 }
 
 type ItemStack struct {
@@ -3448,19 +3466,22 @@ func (x *ItemDef) GetDaggerDefense() int32 {
 }
 
 type SkillDef struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Class         CharacterClass         `protobuf:"varint,3,opt,name=class,proto3,enum=mmo.CharacterClass" json:"class,omitempty"`
-	Level         int32                  `protobuf:"varint,4,opt,name=level,proto3" json:"level,omitempty"`
-	Mp            int32                  `protobuf:"varint,5,opt,name=mp,proto3" json:"mp,omitempty"`
-	CooldownMs    int32                  `protobuf:"varint,6,opt,name=cooldown_ms,json=cooldownMs,proto3" json:"cooldown_ms,omitempty"`
-	Range         float32                `protobuf:"fixed32,7,opt,name=range,proto3" json:"range,omitempty"`
-	Kind          string                 `protobuf:"bytes,8,opt,name=kind,proto3" json:"kind,omitempty"` // hasar, iyilestirme
-	Area          string                 `protobuf:"bytes,9,opt,name=area,proto3" json:"area,omitempty"` // tek, kendi_cevresi, hedef_cevresi
-	Radius        float32                `protobuf:"fixed32,10,opt,name=radius,proto3" json:"radius,omitempty"`
-	Description   string                 `protobuf:"bytes,11,opt,name=description,proto3" json:"description,omitempty"`
-	Element       string                 `protobuf:"bytes,12,opt,name=element,proto3" json:"element,omitempty"` // alev, buz, yildirim: büyü hasarı (kurgu 3.4); boşsa fiziksel
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	Id          string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name        string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Class       CharacterClass         `protobuf:"varint,3,opt,name=class,proto3,enum=mmo.CharacterClass" json:"class,omitempty"`
+	Level       int32                  `protobuf:"varint,4,opt,name=level,proto3" json:"level,omitempty"`
+	Mp          int32                  `protobuf:"varint,5,opt,name=mp,proto3" json:"mp,omitempty"`
+	CooldownMs  int32                  `protobuf:"varint,6,opt,name=cooldown_ms,json=cooldownMs,proto3" json:"cooldown_ms,omitempty"`
+	Range       float32                `protobuf:"fixed32,7,opt,name=range,proto3" json:"range,omitempty"`
+	Kind        string                 `protobuf:"bytes,8,opt,name=kind,proto3" json:"kind,omitempty"` // hasar, iyilestirme
+	Area        string                 `protobuf:"bytes,9,opt,name=area,proto3" json:"area,omitempty"` // tek, kendi_cevresi, hedef_cevresi
+	Radius      float32                `protobuf:"fixed32,10,opt,name=radius,proto3" json:"radius,omitempty"`
+	Description string                 `protobuf:"bytes,11,opt,name=description,proto3" json:"description,omitempty"`
+	Element     string                 `protobuf:"bytes,12,opt,name=element,proto3" json:"element,omitempty"` // alev, buz, yildirim: büyü hasarı (kurgu 3.4); boşsa fiziksel
+	// Kime kullanılır: dusman (seçili düşman gerekir), dost (seçili dost oyuncu, yoksa kendin), kendi, olu_dost
+	// (ölmüş dost oyuncu: Diriltme). Alan skill'i kendi_cevresi ise hedef gerekmez.
+	Target        string `protobuf:"bytes,13,opt,name=target,proto3" json:"target,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3575,6 +3596,13 @@ func (x *SkillDef) GetDescription() string {
 func (x *SkillDef) GetElement() string {
 	if x != nil {
 		return x.Element
+	}
+	return ""
+}
+
+func (x *SkillDef) GetTarget() string {
+	if x != nil {
+		return x.Target
 	}
 	return ""
 }
@@ -9706,7 +9734,7 @@ const file_game_proto_rawDesc = "" +
 	"\x06moving\x18\x03 \x01(\bR\x06moving\"M\n" +
 	"\x12PositionCorrection\x12%\n" +
 	"\bposition\x18\x01 \x01(\v2\t.mmo.Vec2R\bposition\x12\x10\n" +
-	"\x03yaw\x18\x02 \x01(\x02R\x03yaw\"\xbe\x03\n" +
+	"\x03yaw\x18\x02 \x01(\x02R\x03yaw\"\xd8\x03\n" +
 	"\n" +
 	"EntityInfo\x12\x1b\n" +
 	"\tentity_id\x18\x01 \x01(\rR\bentityId\x12\x12\n" +
@@ -9726,7 +9754,8 @@ const file_game_proto_rawDesc = "" +
 	"\bowner_id\x18\x0e \x01(\rR\aownerId\x12\x14\n" +
 	"\x05title\x18\x14 \x01(\tR\x05title\x12\x16\n" +
 	"\x06weapon\x18\x15 \x01(\tR\x06weapon\x12\x14\n" +
-	"\x05mount\x18\x19 \x01(\tR\x05mount\"\x90\x01\n" +
+	"\x05mount\x18\x19 \x01(\tR\x05mount\x12\x18\n" +
+	"\aeffects\x18\x1a \x03(\tR\aeffects\"\x90\x01\n" +
 	"\n" +
 	"EntityMove\x12\x1b\n" +
 	"\tentity_id\x18\x01 \x01(\rR\bentityId\x12%\n" +
@@ -9794,7 +9823,7 @@ const file_game_proto_rawDesc = "" +
 	"\bchest_id\x18\x01 \x01(\rR\achestId\x12\x12\n" +
 	"\x04gold\x18\x02 \x01(\x03R\x04gold\x12$\n" +
 	"\x05items\x18\x03 \x03(\v2\x0e.mmo.ItemStackR\x05items\x12\x16\n" +
-	"\x06closed\x18\x04 \x01(\bR\x06closed\"\x9b\x03\n" +
+	"\x06closed\x18\x04 \x01(\bR\x06closed\"\xb5\x03\n" +
 	"\vPlayerState\x12\x14\n" +
 	"\x05level\x18\x01 \x01(\x05R\x05level\x12\x10\n" +
 	"\x03exp\x18\x02 \x01(\x03R\x03exp\x12\x19\n" +
@@ -9816,7 +9845,8 @@ const file_game_proto_rawDesc = "" +
 	"\x04dead\x18\x10 \x01(\bR\x04dead\x12\x1b\n" +
 	"\ttarget_id\x18\x11 \x01(\rR\btargetId\x12\x1f\n" +
 	"\vcrit_chance\x18\x12 \x01(\x02R\n" +
-	"critChance\"b\n" +
+	"critChance\x12\x18\n" +
+	"\aeffects\x18\x13 \x03(\tR\aeffects\"b\n" +
 	"\tItemStack\x12\x12\n" +
 	"\x04slot\x18\x01 \x01(\x05R\x04slot\x12\x17\n" +
 	"\aitem_id\x18\x02 \x01(\tR\x06itemId\x12\x14\n" +
@@ -9868,7 +9898,7 @@ const file_game_proto_rawDesc = "" +
 	"ice_resist\x18\x1a \x01(\x05R\ticeResist\x12)\n" +
 	"\x10lightning_resist\x18\x1b \x01(\x05R\x0flightningResist\x12#\n" +
 	"\rsword_defense\x18\x1c \x01(\x05R\fswordDefense\x12%\n" +
-	"\x0edagger_defense\x18\x1d \x01(\x05R\rdaggerDefense\"\xb2\x02\n" +
+	"\x0edagger_defense\x18\x1d \x01(\x05R\rdaggerDefense\"\xca\x02\n" +
 	"\bSkillDef\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12)\n" +
@@ -9883,7 +9913,8 @@ const file_game_proto_rawDesc = "" +
 	"\x06radius\x18\n" +
 	" \x01(\x02R\x06radius\x12 \n" +
 	"\vdescription\x18\v \x01(\tR\vdescription\x12\x18\n" +
-	"\aelement\x18\f \x01(\tR\aelement\"\x86\x01\n" +
+	"\aelement\x18\f \x01(\tR\aelement\x12\x16\n" +
+	"\x06target\x18\r \x01(\tR\x06target\"\x86\x01\n" +
 	"\n" +
 	"MonsterDef\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +

@@ -143,6 +143,34 @@ public static class HudArt
             case "sifa": return "sifa";
             case "kutsal_isik": return "kutsal";
             case "toplu_sifa": return "toplu_sifa";
+            // Kurgu 4.1 skill'leri: şimdilik var olan ikonlardan en yakını.
+            case "kalkan_durusu": return "kilit";
+            case "sersemletme_darbesi": return "darbe";
+            case "savas_narasi": return "yildiz";
+            case "atilim": return "kilic";
+            case "demir_irade": return "kilit";
+            case "yer_sarsintisi": return "yarma";
+            case "golgeye_karis": return "golge";
+            case "arkadan_vurus": return "hancer";
+            case "zayiflatan_kesik": return "zehir";
+            case "geri_sicrama": return "golge";
+            case "buyu_kesen_vurus": return "hancer";
+            case "kor_eden_toz": return "zehir";
+            case "olum_darbesi": return "golge";
+            case "donduran_dokunus": return "buz";
+            case "mana_kalkani": return "asa";
+            case "yildirim_carpmasi": return "kutsal";
+            case "isinlanma": return "asa";
+            case "zirh_eritme": return "ates";
+            case "buz_kafesi": return "buz";
+            case "meteor": return "alev_yagmuru";
+            case "kutsama": return "kutsal";
+            case "isik_kalkani": return "kutsal";
+            case "lanet": return "zehir";
+            case "arindirma": return "sifa";
+            case "halsizlik": return "zehir";
+            case "diriltme": return "sifa";
+            case "kutsal_alan": return "toplu_sifa";
         }
         return sk != null && sk.Name.ToLowerInvariant().Contains("şifa") ? "sifa" : "darbe";
     }

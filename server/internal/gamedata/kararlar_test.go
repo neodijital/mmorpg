@@ -283,3 +283,40 @@ func TestKarar_BuyuVeDirenc(t *testing.T) {
 		t.Errorf("%d takı denetlendi, 85 olmalı", checked)
 	}
 }
+
+// 4.1: yeni skill'lerin seviyeleri ve belgedeki çarpanları.
+func TestKarar_YeniSkiller(t *testing.T) {
+	d := loadRepo(t)
+	want := map[string]struct {
+		lvl  int32
+		mult float64
+	}{
+		"kalkan_durusu": {15, 0}, "sersemletme_darbesi": {20, 1.4}, "savas_narasi": {25, 0}, "atilim": {30, 1.6},
+		"demir_irade": {35, 0}, "yer_sarsintisi": {45, 1.8},
+		"golgeye_karis": {15, 0}, "arkadan_vurus": {20, 1.2}, "zayiflatan_kesik": {25, 1.3}, "geri_sicrama": {30, 0},
+		"buyu_kesen_vurus": {35, 1.2}, "kor_eden_toz": {45, 0}, "olum_darbesi": {55, 1.5},
+		"donduran_dokunus": {15, 1.2}, "mana_kalkani": {20, 0}, "yildirim_carpmasi": {25, 1.6}, "isinlanma": {30, 0},
+		"zirh_eritme": {35, 0}, "buz_kafesi": {45, 0}, "meteor": {55, 2.0},
+		"kutsama": {15, 0}, "isik_kalkani": {20, 0}, "lanet": {25, 0}, "arindirma": {30, 0}, "halsizlik": {35, 0},
+		"diriltme": {45, 0}, "kutsal_alan": {55, 0.5},
+	}
+	for kod, w := range want {
+		s := d.Skills[kod]
+		if s == nil {
+			t.Errorf("%s yok", kod)
+			continue
+		}
+		if s.Seviye != w.lvl || s.Carpan != w.mult {
+			t.Errorf("%s: seviye %d çarpan %v, belge %d / %v", kod, s.Seviye, s.Carpan, w.lvl, w.mult)
+		}
+	}
+	if s := d.Skills["olum_darbesi"]; s.DusukCanEsik != 0.3 || s.DusukCanCarpan != 2.0 {
+		t.Error("Ölüm Darbesi: canı %30'un altındaysa × 2,0")
+	}
+	if s := d.Skills["diriltme"]; s.DiriltmeSuresi != 60 || s.DiriltmeCan != 0.3 {
+		t.Error("Diriltme: son 60 sn, %30 can")
+	}
+	if d.Genel.Dovus.KontrolAzalmaPenceresi != 15 {
+		t.Error("PvP kontrol azalması penceresi 15 sn")
+	}
+}

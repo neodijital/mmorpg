@@ -1,0 +1,332 @@
+package game
+
+import (
+	"fmt"
+	"math"
+	"time"
+
+	"mmo/internal/gamedata"
+	"mmo/internal/pb"
+)
+
+// Skill kullanımı. Kurgu belgesi "4. Skill'ler" ve "4.1 Skill genişletmesi": hasar, iyileştirme, güçlendirme
+// (kendine/dosta), zayıflatma (düşmana), hareket (ileri/geri), diriltme; süreli etkiler effects.go'da.
+
+func (w *World) handleUseSkill(p *Player, req *pb.UseSkillRequest) {
+	now := time.Now()
+	sk := w.data.Skills[req.SkillId]
+	switch {
+	case p.Dead:
+		w.sendError(p, pb.ResultCode_ERR_DEAD, "ölüyken skill kullanılamaz")
+		return
+	case sk == nil || sk.Class != p.Class:
+		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "bu skill senin sınıfına ait değil")
+		return
+	case p.Level < sk.Seviye:
+		w.sendError(p, pb.ResultCode_ERR_LEVEL_TOO_LOW, fmt.Sprintf("%s için %d. seviye gerekli", sk.Ad, sk.Seviye))
+		return
+	case now.Before(p.gcdUntil) || now.Before(p.cooldowns[sk.Kod]):
+		w.sendError(p, pb.ResultCode_ERR_COOLDOWN, sk.Ad+" henüz hazır değil")
+		return
+	case p.MP < sk.MP:
+		w.sendError(p, pb.ResultCode_ERR_NOT_ENOUGH_MP, "yeterli MP yok")
+		return
+	case p.fx.stunned(now) && !(sk.Temizle && sk.TargetKind() == "kendi"):
+		// Sersemken yalnız kendindeki kontrolü kaldıran skill (Demir İrade) kullanılabilir.
+		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "sersemken skill kullanılamaz")
+		return
+	case sk.Hareket != "" && p.fx.rooted(now):
+		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "şu an hareket edemezsin")
+		return
+	}
+	targetID := req.TargetId
+	if targetID == 0 {
+		targetID = p.target
+	}
+	rng := float32(sk.Menzil + w.data.Genel.Dovus.MenzilPayi)
+
+	switch sk.Tur {
+	case gamedata.SkillDamage, gamedata.SkillDebuff:
+		w.offensiveSkill(p, sk, targetID, rng, now)
+	case gamedata.SkillHeal:
+		w.healSkill(p, sk, targetID, rng, now)
+	case gamedata.SkillBuff:
+		w.buffSkill(p, sk, targetID, rng, now)
+	case gamedata.SkillMove:
+		w.spendSkill(p, sk, now)
+		dir := float32(1)
+		if sk.Hareket == "geri" {
+			dir = -1
+		}
+		yaw := float64(p.Yaw) * math.Pi / 180
+		d := float32(sk.Mesafe) * dir
+		w.skillMove(p, p.X+d*float32(math.Sin(yaw)), p.Z+d*float32(math.Cos(yaw)))
+	case gamedata.SkillRevive:
+		w.reviveSkill(p, sk, targetID, rng, now)
+	}
+}
+
+// offensiveSkill: düşmana hasar ve/veya zayıflatma (tek hedef, kendi çevresi ya da hedefin çevresi).
+func (w *World) offensiveSkill(p *Player, sk *gamedata.Skill, targetID uint32, rng float32, now time.Time) {
+	var center *Monster
+	if sk.Alan != gamedata.AreaAroundSelf || sk.Hareket != "" {
+		center = w.monsters[targetID]
+		if center == nil || center.Dead {
+			w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, "önce bir hedef seç")
+			return
+		}
+		if !within(p.X, p.Z, center.X, center.Z, rng+center.radius()) {
+			w.sendError(p, pb.ResultCode_ERR_OUT_OF_RANGE, "hedef çok uzak")
+			return
+		}
+	}
+	w.spendSkill(p, sk, now)
+	w.breakInvisibility(p) // saldırınca görünmezlik bozulur
+
+	// Atılım: hedefe atılır. Arkadan Vuruş: hedefin arkasına geçer.
+	if center != nil && sk.Hareket != "" {
+		gap := center.radius() + 1.2
+		tx, tz := center.X, center.Z
+		switch sk.Hareket {
+		case "atil":
+			dx, dz := p.X-center.X, p.Z-center.Z
+			if l := float32(math.Hypot(float64(dx), float64(dz))); l > 0.01 {
+				tx, tz = center.X+dx/l*gap, center.Z+dz/l*gap
+			}
+		case "arkasina":
+			yaw := float64(center.Yaw) * math.Pi / 180
+			tx, tz = center.X-gap*float32(math.Sin(yaw)), center.Z-gap*float32(math.Cos(yaw))
+		}
+		w.skillMove(p, tx, tz)
+		p.Yaw = yawDeg(center.X-p.X, center.Z-p.Z)
+		p.dirty = true
+	}
+
+	hit := func(m *Monster) {
+		landed := true
+		if sk.Tur == gamedata.SkillDamage && sk.Carpan > 0 {
+			mult := sk.Carpan
+			if sk.DusukCanEsik > 0 && float64(m.HP) < float64(m.MaxHP)*sk.DusukCanEsik {
+				mult = sk.DusukCanCarpan // Ölüm Darbesi
+			}
+			amount, kind := rollHit(w.data, w.rng, p.fighter(), m.fighter(), mult, sk.EkKritik, sk.Element)
+			w.emitCombat(p.ID, m.ID, sk.Kod, amount, kind, m.X, m.Z)
+			landed = kind != pb.CombatKind_MISS
+			if landed {
+				w.damageMonster(m, p, amount, now)
+			}
+		}
+		if m.state == mIdle && !m.Dead {
+			m.state, m.target, m.wandering = mChase, p.ID, false
+		}
+		if !landed || m.Dead {
+			return
+		}
+		for _, se := range sk.Etkiler {
+			if se.Kime != "kendi" {
+				w.applyEffect(p, &m.Entity, &m.fx, se, now)
+			}
+		}
+	}
+	switch sk.Alan {
+	case gamedata.AreaSingle:
+		hit(center)
+	default:
+		cx, cz := p.X, p.Z
+		if center != nil && sk.Alan == gamedata.AreaAroundTarget {
+			cx, cz = center.X, center.Z
+		}
+		r := float32(sk.Yaricap)
+		var hits []*Monster
+		w.grid.ForEachNear(cx, cz, 1, func(e *Entity) {
+			if e.Kind == KindMonster {
+				if m := w.monsters[e.ID]; m != nil && !m.Dead && within(cx, cz, m.X, m.Z, r+m.radius()) {
+					hits = append(hits, m)
+				}
+			}
+		})
+		for _, m := range hits {
+			hit(m)
+		}
+	}
+	w.selfEffects(p, sk, now)
+	if center != nil {
+		p.target = center.ID
+		p.stateDirty = true
+	}
+}
+
+// selfEffects: skill'in kullanana koyduğu etkiler (kime: kendi).
+func (w *World) selfEffects(p *Player, sk *gamedata.Skill, now time.Time) {
+	for _, se := range sk.Etkiler {
+		if se.Kime == "kendi" {
+			w.applyEffect(p, &p.Entity, &p.fx, se, now)
+		}
+	}
+}
+
+// friendlyTarget: dost skill'inin hedefi; dost oyuncu seçili değilse kendisi.
+func (w *World) friendlyTarget(p *Player, targetID uint32, rng float32) (*Player, bool) {
+	t := w.players[targetID]
+	if t == nil || t.Dead || t.Faction != p.Faction {
+		return p, true
+	}
+	if !within(p.X, p.Z, t.X, t.Z, rng) {
+		w.sendError(p, pb.ResultCode_ERR_OUT_OF_RANGE, "hedef çok uzak")
+		return nil, false
+	}
+	return t, true
+}
+
+// alliesAround: (x, z) çevresindeki r metre içindeki, aynı ırktan, ölü olmayan oyuncular.
+func (w *World) alliesAround(p *Player, x, z, r float32) []*Player {
+	var out []*Player
+	w.grid.ForEachNear(x, z, 1, func(e *Entity) {
+		if e.Kind == KindPlayer {
+			if t := w.players[e.ID]; t != nil && !t.Dead && t.Faction == p.Faction && within(x, z, t.X, t.Z, r) {
+				out = append(out, t)
+			}
+		}
+	})
+	return out
+}
+
+func (w *World) healSkill(p *Player, sk *gamedata.Skill, targetID uint32, rng float32, now time.Time) {
+	var targets []*Player
+	if sk.Alan == gamedata.AreaSingle {
+		t, ok := w.friendlyTarget(p, targetID, rng)
+		if !ok {
+			return
+		}
+		targets = []*Player{t}
+	} else if sk.Tekrar <= 0 {
+		targets = w.alliesAround(p, p.X, p.Z, float32(sk.Yaricap))
+	}
+	w.spendSkill(p, sk, now)
+	amount := max(1, int32(math.Round(float64(p.dv.Attack)*sk.Carpan)))
+	if sk.Tekrar > 0 {
+		// Kutsal Alan: kullanıldığı yerde, süre boyunca her "tekrar" saniyede çevredeki dostlar iyileşir.
+		w.zones = append(w.zones, &healZone{owner: p, x: p.X, z: p.Z, r: float32(sk.Yaricap), amount: amount,
+			skill: sk.Kod, every: time.Duration(sk.Tekrar * float64(time.Second)), next: now,
+			until: now.Add(time.Duration(sk.Sure * float64(time.Second)))})
+		return
+	}
+	for _, t := range targets {
+		w.healPlayer(p, t, amount, sk.Kod)
+	}
+}
+
+func (w *World) healPlayer(from, t *Player, amount int32, skill string) {
+	healed := min(amount, t.MaxHP-t.HP)
+	t.HP += healed
+	t.hpDirty, t.stateDirty = true, true
+	w.emitCombat(from.ID, t.ID, skill, amount, pb.CombatKind_HEAL, t.X, t.Z)
+}
+
+// buffSkill: kendine ya da dosta güçlendirme (Kalkan Duruşu, Savaş Narası, Kutsama, Işık Kalkanı...),
+// temizle ile kontrol etkilerini kaldırma (Demir İrade, Arındırma).
+func (w *World) buffSkill(p *Player, sk *gamedata.Skill, targetID uint32, rng float32, now time.Time) {
+	var targets []*Player
+	switch {
+	case sk.Alan != gamedata.AreaSingle:
+		targets = w.alliesAround(p, p.X, p.Z, float32(sk.Yaricap))
+	case sk.TargetKind() == "kendi":
+		targets = []*Player{p}
+	default:
+		t, ok := w.friendlyTarget(p, targetID, rng)
+		if !ok {
+			return
+		}
+		targets = []*Player{t}
+	}
+	w.spendSkill(p, sk, now)
+	for _, t := range targets {
+		if sk.Temizle {
+			clearControl(&t.Entity, &t.fx)
+		}
+		vit := false
+		for _, se := range sk.Etkiler {
+			if w.applyEffect(p, &t.Entity, &t.fx, se, now) && se.Tur == gamedata.FxVitality {
+				vit = true
+			}
+		}
+		if vit {
+			hp := t.HP
+			w.recalc(t)
+			t.HP = min(t.MaxHP, hp)
+		}
+		t.stateDirty = true
+		if t != p {
+			w.sendSystem(t, fmt.Sprintf("%s sana %s uyguladı.", p.Name, sk.Ad))
+		}
+	}
+}
+
+// reviveSkill: son diriltme_suresi saniyede ölen dost oyuncuyu olduğu yerde diriltir (kaybettiği XP geri gelmez).
+func (w *World) reviveSkill(p *Player, sk *gamedata.Skill, targetID uint32, rng float32, now time.Time) {
+	t := w.players[targetID]
+	switch {
+	case t == nil || t == p || !t.Dead || t.Faction != p.Faction:
+		w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, "ölmüş bir dost oyuncu seç")
+		return
+	case now.Sub(t.diedAt) > time.Duration(sk.DiriltmeSuresi*float64(time.Second)):
+		w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, fmt.Sprintf("%s çok uzun süre önce öldü", t.Name))
+		return
+	case !within(p.X, p.Z, t.X, t.Z, rng):
+		w.sendError(p, pb.ResultCode_ERR_OUT_OF_RANGE, "hedef çok uzak")
+		return
+	}
+	w.spendSkill(p, sk, now)
+	t.Dead = false
+	t.HP = max(1, int32(math.Round(float64(t.MaxHP)*sk.DiriltmeCan)))
+	t.hpDirty, t.stateDirty = true, true
+	t.lastMove = now
+	w.emitCombat(p.ID, t.ID, sk.Kod, t.HP, pb.CombatKind_HEAL, t.X, t.Z)
+	w.sendSystem(t, p.Name+" seni diriltti.")
+}
+
+// skillMove: oyuncuyu (tx, tz)'ye doğru, yürünebilir son noktaya kadar taşır (Atılım, Işınlanma, Geri Sıçrama).
+func (w *World) skillMove(p *Player, tx, tz float32) {
+	dx, dz := tx-p.X, tz-p.Z
+	steps := int(math.Hypot(float64(dx), float64(dz))/0.5) + 1
+	lx, lz := p.X, p.Z
+	for i := 1; i <= steps; i++ {
+		f := float32(i) / float32(steps)
+		x, z := p.X+dx*f, p.Z+dz*f
+		if !w.sameMap(p.X, p.Z, x, z) || !w.canWalk(p, x, z) {
+			break
+		}
+		lx, lz = x, z
+	}
+	if lx != p.X || lz != p.Z {
+		w.dismount(p, time.Now())
+		w.teleport(p, lx, lz)
+	}
+}
+
+// healZone: Kutsal Alan (kurgu 4.1).
+type healZone struct {
+	owner       *Player
+	x, z, r     float32
+	amount      int32
+	skill       string
+	every       time.Duration
+	next, until time.Time
+}
+
+func (w *World) updateZones(now time.Time) {
+	kept := w.zones[:0]
+	for _, z := range w.zones {
+		if now.After(z.until) || w.players[z.owner.ID] != z.owner {
+			continue
+		}
+		if !now.Before(z.next) {
+			z.next = now.Add(z.every)
+			for _, t := range w.alliesAround(z.owner, z.x, z.z, z.r) {
+				w.healPlayer(z.owner, t, z.amount, z.skill)
+			}
+		}
+		kept = append(kept, z)
+	}
+	w.zones = kept
+}

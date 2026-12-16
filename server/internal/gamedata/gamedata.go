@@ -43,8 +43,10 @@ type Dovus struct {
 	MenzilPayi             float64 `yaml:"menzil_payi"`
 	OdulKime               string  `yaml:"odul_kime"`
 	// Büyü hasarı (kurgu 3.4): Saldırı × skill çarpanı × buyu_carpani × rastgele × direnc_olcegi / (direnc_olcegi + direnç).
-	BuyuCarpani  float64 `yaml:"buyu_carpani"`
-	DirencOlcegi float64 `yaml:"direnc_olcegi"`
+	BuyuCarpani float64 `yaml:"buyu_carpani"`
+	// PvP'de kontrol etkileri bu kadar saniye içinde art arda zayıflar (kurgu 4.1).
+	KontrolAzalmaPenceresi float64 `yaml:"kontrol_azalma_penceresi"`
+	DirencOlcegi           float64 `yaml:"direnc_olcegi"`
 }
 
 type Yenilenme struct {
@@ -320,12 +322,93 @@ type Skill struct {
 	Element  string  `yaml:"element"` // alev, buz, yildirim: büyü hasarı (kurgu 3.4); boşsa fiziksel
 	Aciklama string  `yaml:"aciklama"`
 
+	// Kurgu 4.1 skill genişletmesi:
+	Etkiler []SkillEffect `yaml:"etkiler"` // hedefe ya da kendine uygulanan süreli etkiler
+	// Hareket: atil (hedefe atılır), arkasina (hedefin arkasına geçer), ileri, geri (baktığı yöne göre). Mesafe metre.
+	Hareket string  `yaml:"hareket"`
+	Mesafe  float64 `yaml:"mesafe"`
+	Temizle bool    `yaml:"temizle"` // hedefteki (ya da kendindeki) kontrol etkilerini kaldırır
+	// Hedefin canı esik oranının altındaysa çarpan yerine dusuk_can_carpan kullanılır (Ölüm Darbesi).
+	DusukCanEsik   float64 `yaml:"dusuk_can_esik"`
+	DusukCanCarpan float64 `yaml:"dusuk_can_carpan"`
+	// Diriltme: son diriltme_suresi saniyede ölen dostu canının diriltme_can oranıyla diriltir.
+	DiriltmeSuresi float64 `yaml:"diriltme_suresi"`
+	DiriltmeCan    float64 `yaml:"diriltme_can"`
+	// Alan iyileştirmesi (Kutsal Alan): yaricap içindeki dostlar sure boyunca her tekrar saniyede iyileşir.
+	Sure   float64 `yaml:"sure"`
+	Tekrar float64 `yaml:"tekrar"`
+
 	Class pb.CharacterClass `yaml:"-"`
 }
+
+// SkillEffect: skill'in bıraktığı süreli etki (kurgu 4.1).
+//
+//	tur:    sersem, don, kok, kor (kontrol etkileri), yavas, gorunmez, alinan_hasar, saldiri, zirh, buyu_hasari,
+//	        kalkan, mana_kalkani, dayaniklilik, kontrol_bagisikligi
+//	sure:   saniye
+//	oran:   yüzde olarak etki (0.2 = %20; azaltanlarda eksi yazılır: alinan_hasar -0.2)
+//	carpan: kalkan: emilen hasar = saldırı × carpan
+//	kime:   hedef (varsayılan) ya da kendi
+type SkillEffect struct {
+	Tur    string  `yaml:"tur"`
+	Sure   float64 `yaml:"sure"`
+	Oran   float64 `yaml:"oran"`
+	Carpan float64 `yaml:"carpan"`
+	Kime   string  `yaml:"kime"`
+}
+
+// Etki türleri.
+const (
+	FxStun        = "sersem"
+	FxFreeze      = "don"
+	FxRoot        = "kok"
+	FxBlind       = "kor"
+	FxSlow        = "yavas"
+	FxInvisible   = "gorunmez"
+	FxDamageTaken = "alinan_hasar"
+	FxAttack      = "saldiri"
+	FxArmor       = "zirh"
+	FxSpell       = "buyu_hasari"
+	FxShield      = "kalkan"
+	FxManaShield  = "mana_kalkani"
+	FxVitality    = "dayaniklilik"
+	FxCCImmune    = "kontrol_bagisikligi"
+)
+
+var EffectTypes = []string{FxStun, FxFreeze, FxRoot, FxBlind, FxSlow, FxInvisible, FxDamageTaken, FxAttack, FxArmor,
+	FxSpell, FxShield, FxManaShield, FxVitality, FxCCImmune}
+
+// TargetKind: skill kime kullanılır (istemci hedef seçerken bakar): dusman, dost, kendi, olu_dost.
+func (s *Skill) TargetKind() string {
+	switch s.Tur {
+	case SkillDamage, SkillDebuff:
+		return "dusman"
+	case SkillRevive:
+		return "olu_dost"
+	case SkillMove:
+		return "kendi"
+	}
+	if s.Alan == AreaAroundSelf {
+		return "kendi"
+	}
+	for _, e := range s.Etkiler {
+		if e.Kime == "kendi" {
+			return "kendi"
+		}
+	}
+	return "dost"
+}
+
+// IsControl: PvP'de art arda zayıflayan, Demir İrade ve Arındırma'nın kaldırdığı kontrol etkileri (kurgu 4.1).
+func IsControl(t string) bool { return t == FxStun || t == FxFreeze || t == FxRoot || t == FxBlind }
 
 const (
 	SkillDamage = "hasar"
 	SkillHeal   = "iyilestirme"
+	SkillBuff   = "guclendirme" // kendine ya da dosta
+	SkillDebuff = "zayiflatma"  // düşmana, hasarsız
+	SkillMove   = "hareket"     // ileri, geri
+	SkillRevive = "diriltme"
 
 	AreaSingle       = "tek"
 	AreaAroundSelf   = "kendi_cevresi"
@@ -1061,8 +1144,47 @@ func Load(dir string) (*Data, error) {
 			continue
 		}
 		s.Class = pc
-		if s.Tur != SkillDamage && s.Tur != SkillHeal {
-			bad("yetenekler.yaml: %s: tur %q olamaz (hasar veya iyilestirme)", s.Kod, s.Tur)
+		switch s.Tur {
+		case SkillDamage, SkillHeal:
+			if s.Carpan <= 0 {
+				bad("yetenekler.yaml: %s: carpan 0'dan büyük olmalı", s.Kod)
+			}
+		case SkillBuff, SkillDebuff:
+			if len(s.Etkiler) == 0 && !s.Temizle {
+				bad("yetenekler.yaml: %s: %s skill'inde en az bir etki olmalı", s.Kod, s.Tur)
+			}
+		case SkillMove:
+			if s.Hareket != "ileri" && s.Hareket != "geri" {
+				bad("yetenekler.yaml: %s: hareket skill'inde hareket ileri ya da geri olmalı", s.Kod)
+			}
+		case SkillRevive:
+			if s.DiriltmeSuresi <= 0 || s.DiriltmeCan <= 0 || s.DiriltmeCan > 1 {
+				bad("yetenekler.yaml: %s: diriltme_suresi 0'dan büyük, diriltme_can 0 ile 1 arasında olmalı", s.Kod)
+			}
+		default:
+			bad("yetenekler.yaml: %s: tur %q olamaz (hasar, iyilestirme, guclendirme, zayiflatma, hareket, diriltme)", s.Kod, s.Tur)
+		}
+		for _, e := range s.Etkiler {
+			if !slices.Contains(EffectTypes, e.Tur) {
+				bad("yetenekler.yaml: %s: etki %q tanınmıyor (%s)", s.Kod, e.Tur, strings.Join(EffectTypes, ", "))
+			}
+			if e.Sure <= 0 {
+				bad("yetenekler.yaml: %s: %s etkisinin süresi 0'dan büyük olmalı", s.Kod, e.Tur)
+			}
+			if e.Kime != "" && e.Kime != "hedef" && e.Kime != "kendi" {
+				bad("yetenekler.yaml: %s: etkinin kime alanı hedef ya da kendi olmalı", s.Kod)
+			}
+		}
+		switch s.Hareket {
+		case "", "ileri", "geri", "atil", "arkasina":
+		default:
+			bad("yetenekler.yaml: %s: hareket %q olamaz (atil, arkasina, ileri, geri)", s.Kod, s.Hareket)
+		}
+		if s.Hareket != "" && s.Hareket != "atil" && s.Hareket != "arkasina" && s.Mesafe <= 0 {
+			bad("yetenekler.yaml: %s: hareket skill'inde mesafe 0'dan büyük olmalı", s.Kod)
+		}
+		if s.Tekrar < 0 || s.Sure < 0 || (s.Tekrar > 0) != (s.Sure > 0) {
+			bad("yetenekler.yaml: %s: alan iyileştirmesinde sure ve tekrar birlikte yazılmalı", s.Kod)
 		}
 		switch s.Alan {
 		case AreaSingle:
@@ -1076,8 +1198,8 @@ func Load(dir string) (*Data, error) {
 		if s.Element != "" && (s.Tur != SkillDamage || !slices.Contains(Elements, s.Element)) {
 			bad("yetenekler.yaml: %s: element %q olamaz (yalnız hasar skill'inde: alev, buz, yildirim)", s.Kod, s.Element)
 		}
-		if s.Carpan <= 0 || s.Bekleme < 0 || s.MP < 0 {
-			bad("yetenekler.yaml: %s: carpan 0'dan büyük, bekleme ve mp eksi olmamalı", s.Kod)
+		if s.Carpan < 0 || s.Bekleme < 0 || s.MP < 0 {
+			bad("yetenekler.yaml: %s: carpan, bekleme ve mp eksi olmamalı", s.Kod)
 		}
 		if s.Seviye < 1 {
 			s.Seviye = 1
@@ -1349,6 +1471,9 @@ func Load(dir string) (*Data, error) {
 
 	// Genel
 	g := &d.Genel
+	if g.Dovus.KontrolAzalmaPenceresi == 0 {
+		g.Dovus.KontrolAzalmaPenceresi = 15
+	}
 	if g.Dovus.BuyuCarpani <= 0 || g.Dovus.DirencOlcegi <= 0 {
 		bad("genel.yaml: dovus.buyu_carpani ve dovus.direnc_olcegi 0'dan büyük olmalı")
 	}

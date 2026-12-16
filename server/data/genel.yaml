@@ -34,6 +34,9 @@ dovus:
   # Fiziksel vuruşta kemerin Kılıç Savunması (Savaşçı'ya karşı) ve Hançer Savunması (Çevik'e karşı) kalan hasarı yüzde azaltır.
   buyu_carpani: 1.2
   direnc_olcegi: 100
+  # PvP'de kontrol etkileri (sersemletme, dondurma, körleştirme, kafes) bu kadar saniye içinde art arda zayıflar:
+  # ikincisi yarı sürer, üçüncüsü hiç işlemez (kurgu 4.1).
+  kontrol_azalma_penceresi: 15
   # XP ve drop kime gider: en_cok_hasar (en çok hasar veren) veya son_vurus (son vuruşu yapan)
   odul_kime: en_cok_hasar
 

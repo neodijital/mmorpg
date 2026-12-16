@@ -38,11 +38,12 @@ type Entity struct {
 	HP      int32
 	MaxHP   int32
 	Dead    bool
-	TypeID  string // canavar/NPC türü
-	Owner   uint32 // sandığın sahibi (oyuncu varlık numarası)
-	Title   string // pazar tezgâhının tabelası
-	Weapon  string // oyuncunun kuşandığı silahın kodu (başkaları elinde görsün diye)
-	Mount   string // oyuncunun bindiği binek (boşsa yaya)
+	TypeID  string   // canavar/NPC türü
+	Owner   uint32   // sandığın sahibi (oyuncu varlık numarası)
+	Title   string   // pazar tezgâhının tabelası
+	Weapon  string   // oyuncunun kuşandığı silahın kodu (başkaları elinde görsün diye)
+	Mount   string   // oyuncunun bindiği binek (boşsa yaya)
+	Effects []string // üstündeki etkiler (effects.go): sersem, gorunmez... istemci gösterir
 
 	lookDirty bool // görünüşü (silahı) değişti: görenlere spawns ile yeniden gönderilir
 	dirty     bool // bu tick'te hareket etti mi
@@ -56,8 +57,9 @@ func (e *Entity) info() *pb.EntityInfo {
 		EntityId: e.ID, Kind: e.Kind, Name: e.Name, Class: e.Class, Faction: e.Faction,
 		Level: e.Level, Position: &pb.Vec2{X: e.X, Z: e.Z}, Yaw: e.Yaw, Moving: e.Moving,
 		Hp: e.HP, MaxHp: e.MaxHP, TypeId: e.TypeID, Dead: e.Dead, OwnerId: e.Owner, Title: e.Title,
-		Weapon: e.Weapon,
-		Mount:  e.Mount,
+		Weapon:  e.Weapon,
+		Mount:   e.Mount,
+		Effects: e.Effects,
 	}
 }
 
@@ -110,6 +112,9 @@ type Player struct {
 	fastUntil  time.Time // indikten sonra hız denetimi bu ana kadar fastMul katında kalır
 	fastMul    float32
 	mountDirty bool
+
+	fx     effects   // süreli etkiler (effects.go)
+	diedAt time.Time // son ölüm anı (Diriltme için)
 
 	gm      bool            // oyun yöneticisi (gm.go)
 	gmQuery string          // son /ver araması
@@ -191,6 +196,7 @@ type World struct {
 
 	data        *gamedata.Data
 	monsters    map[uint32]*Monster
+	zones       []*healZone // Kutsal Alan gibi süreli alanlar (skills.go)
 	npcs        map[uint32]*Entity
 	shops       []*gamedata.Dukkan // şehirdeki Tüccar ve bölge tüccarları
 	chests      map[uint32]*Chest
@@ -626,7 +632,7 @@ func (w *World) handleMove(p *Player, req *pb.MoveRequest) {
 		w.correct(p)
 		return
 	}
-	if p.Dead { // ölüler yürüyemez
+	if p.Dead || p.fx.rooted(now) { // ölüler, sersemleyen, donan ve kafesteki yürüyemez
 		w.correct(p)
 		return
 	}
@@ -768,7 +774,9 @@ func (w *World) doTick() {
 		}
 		w.nextTellal = now.Add(time.Duration(iv * float64(time.Second)))
 	}
+	w.updateZones(now)
 	for _, p := range w.players {
+		w.updatePlayerEffects(p, now)
 		w.updatePlayerCombat(p, now)
 	}
 
@@ -854,7 +862,7 @@ func (w *World) doTick() {
 	}
 
 	for _, m := range w.monsters {
-		m.dirty, m.hpDirty = false, false
+		m.dirty, m.hpDirty, m.lookDirty = false, false, false
 	}
 	for _, p := range w.players {
 		p.dirty, p.hpDirty, p.lookDirty = false, false, false
