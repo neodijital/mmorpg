@@ -41,6 +41,8 @@ public static class Island
         // Hazır kale (tools/meshy/kale_kur.py → <ad>_kale.glb): surlar, şehrin kendi döşemesi, anıt ve şehir yapıları
         // modelde. Yürünemez yerleri yükseklik haritası zaten taşır; burada yalnız görüntü ve fenerler.
         HasCitadel = BuildCitadel(parent, baseName);
+        // Nehrin üstündeki köprüler (tools/meshy/vadi_yurunur.py → <ad>_kopru.json).
+        Bridges.Build(parent, "res://Harita/" + baseName + "_kopru.json", terrain.OffX);
 
         // Şehrin içi: sur hizasına kadar düz taş döşeme (ada model zaten bu dairede düzleştirildi, yükseklik 0).
         if (city.HasValue && !HasCitadel)

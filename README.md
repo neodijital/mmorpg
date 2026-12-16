@@ -151,6 +151,13 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   ve arazinin eğimine göre yatar. Renk hedefin ne olduğunu söyler: kırmızı düşman (canavar, düşman ırktan oyuncu), turuncu boss,
   yeşil parti arkadaşı, mavi dost oyuncu, altın NPC/tezgâh/sandık. NPC halkası 18 m uzaklaşınca kalkar.
   Kod: `SelectionRing` (`client-godot/Scripts/Game/EntityVisuals.cs`), `PlayerCombat.Mark`. Görmek için `--oto-test --halka`.
+- **Takılmalar ve köprüler (0.38.0):** ana haritanın yürünebilirliği modelden yeniden çıkarıldı
+  (`tools/meshy/vadi_yurunur.py`): ağaç taçlarının ve kaya çıkıntılarının altı artık yürünür (eskiden altı boş görünen yerler
+  kapalıydı), kaledeki küçük süsler çevrelerindeki 4×4 m'yi kapatmaz, nehir ve göl yürünmez. Nehrin üstünde beş taş köprü var
+  (Kuzey, Batı, Söğüt, Güney, Şelale; `client-godot/Scripts/Game/Bridges.cs`): nehrin batısındaki ve iki kolu arasındaki
+  ormanlık topraklara artık geçilir (yürünebilir alan haritanın %55'inden %70'ine çıktı). Duvar ve bina köşelerinde karakter
+  duvar boyunca kayar, sunucu köşeyi dönen oyuncuyu geri çekmez (`terrain.Grid.Reachable`). Ayrıntı:
+  [tools/meshy/OKU.md](tools/meshy/OKU.md) → "Yürünebilirlik ve köprüler". Görmek için `--oto-test --kopru`.
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;
   `server/guncelleme/` klasöründe daha yeni bir APK varsa "Güncelle" der ve tarayıcıyla indirtir. APK depoda tutulmaz
   (GitHub 100 MB sınırı): PR main'e birleşince GitHub Actions APK'yı derleyip GitHub Releases'e ekler, sunucunun otomatik güncelleme betiği oradan kendisi indirir.

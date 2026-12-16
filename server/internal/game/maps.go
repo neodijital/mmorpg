@@ -196,7 +196,11 @@ func (w *World) canWalk(p *Player, nx, nz float32) bool {
 	if !h.Terrain.Walkable(p.X-h.OffX, p.Z) {
 		return true
 	}
-	return h.Terrain.PathWalkable(p.X-h.OffX, p.Z, nx-h.OffX, nz)
+	if h.Terrain.PathWalkable(p.X-h.OffX, p.Z, nx-h.OffX, nz) {
+		return true
+	}
+	// Düz çizgi bir köşeyi kesiyor olabilir (istemci duvar boyunca kayarak döndü): kısa bir yol varsa kabul.
+	return h.Terrain.Reachable(p.X-h.OffX, p.Z, nx-h.OffX, nz)
 }
 
 // unstuck, (x, z) yürünemeyen bir yerdeyse (ör. kayıtlı konum artık bir dağın üstünde) en yakın yürünebilir

@@ -301,3 +301,59 @@ func (g *Grid) Fingerprint() (blocked int, hsum float64) {
 	}
 	return
 }
+
+// Reachable, (x0, z0)'dan (x1, z1)'e kısa bir yürüyüşle varılabilir mi: iki noktanın karelerini çevreleyen küçük bir
+// kutuda (2 kare pay) yürünebilir karelerden bir yol arar (8 yön; çapraz adımda iki yandaki kareden biri açık olmalı,
+// duvarın köşesinden çapraz sızılmaz). İstemci duvar ve bina köşesinde kayarak döner; saniyede 10 gönderilen iki konum
+// arasındaki düz çizgi köşeyi kesebilir. PathWalkable bunu reddeder, oyuncu geri çekilir ("takılma"). Bu yüzden sunucu düz
+// çizgi olmayınca buna da bakar. Kutu en fazla 24×24 kare (uzak sıçramalar zaten hız sınırına takılır).
+func (g *Grid) Reachable(x0, z0, x1, z1 float32) bool {
+	if !g.Walkable(x0, z0) || !g.Walkable(x1, z1) {
+		return false
+	}
+	si, sj := int(x0/CellSize), int(z0/CellSize)
+	ti, tj := int(x1/CellSize), int(z1/CellSize)
+	if si == ti && sj == tj {
+		return true
+	}
+	const pad = 2
+	i0, i1 := max(min(si, ti)-pad, 0), min(max(si, ti)+pad, g.N-1)
+	j0, j1 := max(min(sj, tj)-pad, 0), min(max(sj, tj)+pad, g.N-1)
+	w, h := i1-i0+1, j1-j0+1
+	if w > 24 || h > 24 {
+		return false
+	}
+	open := func(i, j int) bool { return i >= i0 && i <= i1 && j >= j0 && j <= j1 && !g.blocked[j*g.N+i] }
+	seen := make([]bool, w*h)
+	queue := make([]int32, 0, w*h)
+	queue = append(queue, int32((sj-j0)*w+(si-i0)))
+	seen[(sj-j0)*w+(si-i0)] = true
+	for k := 0; k < len(queue); k++ {
+		c := int(queue[k])
+		ci, cj := c%w+i0, c/w+j0
+		for dj := -1; dj <= 1; dj++ {
+			for di := -1; di <= 1; di++ {
+				if di == 0 && dj == 0 {
+					continue
+				}
+				ni, nj := ci+di, cj+dj
+				if !open(ni, nj) {
+					continue
+				}
+				if di != 0 && dj != 0 && !open(ci+di, cj) && !open(ci, cj+dj) {
+					continue
+				}
+				idx := (nj-j0)*w + (ni - i0)
+				if seen[idx] {
+					continue
+				}
+				if ni == ti && nj == tj {
+					return true
+				}
+				seen[idx] = true
+				queue = append(queue, int32(idx))
+			}
+		}
+	}
+	return false
+}

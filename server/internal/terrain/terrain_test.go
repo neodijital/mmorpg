@@ -46,3 +46,21 @@ const (
 	wantBlocked = 5305
 	wantHSum    = 4825.946033
 )
+
+// Köşeyi kesen düz çizgi reddedilir ama köşeden dolaşan kısa yol varsa Reachable kabul eder; duvarın ardı kabul edilmez.
+func TestReachableAroundCorner(t *testing.T) {
+	d := &Def{Size: 40, MaxSlope: 1, Blocks: []Box{{MinX: 10, MinZ: 10, MaxX: 13.9, MaxZ: 13.9}}}
+	g := Build(d)
+	// (9, 14.5) → (14.5, 9): düz çizgi kutunun köşesinden geçer.
+	if g.PathWalkable(9, 14.5, 14.5, 9) {
+		t.Fatal("düz çizgi köşeyi kesmeliydi")
+	}
+	if !g.Reachable(9, 14.5, 14.5, 9) {
+		t.Fatal("köşeden dolaşılabilmeliydi")
+	}
+	// Kalın bir duvarın öbür yanı: kutuda yol yok.
+	w := Build(&Def{Size: 40, MaxSlope: 1, Blocks: []Box{{MinX: 0, MinZ: 18, MaxX: 39.9, MaxZ: 21.9}}})
+	if w.Reachable(20, 17, 20, 23) {
+		t.Fatal("duvarın ardına geçilmemeli")
+	}
+}
