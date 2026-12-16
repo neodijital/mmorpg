@@ -1602,7 +1602,10 @@ type EntityInfo struct {
 	OwnerId  uint32                 `protobuf:"varint,14,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"` // sandıkta: açabilecek oyuncunun varlık numarası
 	// Pazar tezgâhında: satıcının tabelası (boşsa yazmaz). Tezgâh, satıcı oyundan çıksa da durur;
 	// name satıcının adı, class/level satıcının sınıfı ve seviyesi, hp tezgâhtaki ilan sayısı.
-	Title         string `protobuf:"bytes,20,opt,name=title,proto3" json:"title,omitempty"`
+	Title string `protobuf:"bytes,20,opt,name=title,proto3" json:"title,omitempty"`
+	// Oyuncuda: kuşandığı silahın eşya kodu (boşsa silahsız). İstemci eldeki modeli buna göre seçer.
+	// Silah değişince sunucu bu varlığı spawns içinde yeniden gönderir.
+	Weapon        string `protobuf:"bytes,21,opt,name=weapon,proto3" json:"weapon,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1738,6 +1741,13 @@ func (x *EntityInfo) GetOwnerId() uint32 {
 func (x *EntityInfo) GetTitle() string {
 	if x != nil {
 		return x.Title
+	}
+	return ""
+}
+
+func (x *EntityInfo) GetWeapon() string {
+	if x != nil {
+		return x.Weapon
 	}
 	return ""
 }
@@ -3173,6 +3183,8 @@ type ItemDef struct {
 	Color         string                 `protobuf:"bytes,20,opt,name=color,proto3" json:"color,omitempty"`    // "#rrggbb", simge rengi
 	Unique        bool                   `protobuf:"varint,21,opt,name=unique,proto3" json:"unique,omitempty"` // boss eşyası (adı altın renginde)
 	Tier          string                 `protobuf:"bytes,22,opt,name=tier,proto3" json:"tier,omitempty"`      // yükseltilebilen eşyada kademe: hafif, orta, yuksek (değilse boş)
+	Model         string                 `protobuf:"bytes,23,opt,name=model,proto3" json:"model,omitempty"`    // silahın elde görünen 3B modeli (client-godot/Silahlar/<model>.glb); boşsa sınıfın standart silahı
+	Source        string                 `protobuf:"bytes,24,opt,name=source,proto3" json:"source,omitempty"`  // "boss": sadece bosstan, "kutu": sadece kutudan çıkar (boşsa normal)
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3357,6 +3369,20 @@ func (x *ItemDef) GetUnique() bool {
 func (x *ItemDef) GetTier() string {
 	if x != nil {
 		return x.Tier
+	}
+	return ""
+}
+
+func (x *ItemDef) GetModel() string {
+	if x != nil {
+		return x.Model
+	}
+	return ""
+}
+
+func (x *ItemDef) GetSource() string {
+	if x != nil {
+		return x.Source
 	}
 	return ""
 }
@@ -8086,7 +8112,7 @@ const file_game_proto_rawDesc = "" +
 	"\x06moving\x18\x03 \x01(\bR\x06moving\"M\n" +
 	"\x12PositionCorrection\x12%\n" +
 	"\bposition\x18\x01 \x01(\v2\t.mmo.Vec2R\bposition\x12\x10\n" +
-	"\x03yaw\x18\x02 \x01(\x02R\x03yaw\"\x90\x03\n" +
+	"\x03yaw\x18\x02 \x01(\x02R\x03yaw\"\xa8\x03\n" +
 	"\n" +
 	"EntityInfo\x12\x1b\n" +
 	"\tentity_id\x18\x01 \x01(\rR\bentityId\x12\x12\n" +
@@ -8104,7 +8130,8 @@ const file_game_proto_rawDesc = "" +
 	"\atype_id\x18\f \x01(\tR\x06typeId\x12\x12\n" +
 	"\x04dead\x18\r \x01(\bR\x04dead\x12\x19\n" +
 	"\bowner_id\x18\x0e \x01(\rR\aownerId\x12\x14\n" +
-	"\x05title\x18\x14 \x01(\tR\x05title\"z\n" +
+	"\x05title\x18\x14 \x01(\tR\x05title\x12\x16\n" +
+	"\x06weapon\x18\x15 \x01(\tR\x06weapon\"z\n" +
 	"\n" +
 	"EntityMove\x12\x1b\n" +
 	"\tentity_id\x18\x01 \x01(\rR\bentityId\x12%\n" +
@@ -8210,7 +8237,7 @@ const file_game_proto_rawDesc = "" +
 	"\tSkillUsed\x12\x19\n" +
 	"\bskill_id\x18\x01 \x01(\tR\askillId\x12\x1f\n" +
 	"\vcooldown_ms\x18\x02 \x01(\x05R\n" +
-	"cooldownMs\"\xa7\x04\n" +
+	"cooldownMs\"\xd5\x04\n" +
 	"\aItemDef\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
@@ -8236,7 +8263,9 @@ const file_game_proto_rawDesc = "" +
 	"\vdescription\x18\x13 \x01(\tR\vdescription\x12\x14\n" +
 	"\x05color\x18\x14 \x01(\tR\x05color\x12\x16\n" +
 	"\x06unique\x18\x15 \x01(\bR\x06unique\x12\x12\n" +
-	"\x04tier\x18\x16 \x01(\tR\x04tier\"\x98\x02\n" +
+	"\x04tier\x18\x16 \x01(\tR\x04tier\x12\x14\n" +
+	"\x05model\x18\x17 \x01(\tR\x05model\x12\x16\n" +
+	"\x06source\x18\x18 \x01(\tR\x06source\"\x98\x02\n" +
 	"\bSkillDef\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12)\n" +

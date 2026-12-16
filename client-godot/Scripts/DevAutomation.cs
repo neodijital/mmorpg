@@ -10,6 +10,10 @@
 //                  anlarının ekran görüntüsünü alır
 //   --canavarlar: sunucusuz; 3B modelli canavarları ve ganimet sandığını dizip durma, yürüme, saldırı, darbe ve
 //                 ölüm anlarının ekran görüntüsünü alır
+//   --silahlar: sunucusuz; 4 sınıf × 2 ırk karakterin elinde özel silahlar (Silahlar/*.glb, renk tonlarıyla):
+//               durma, saldırı, yakın planlar ve standart silahın boyanmış hali
+//   --silah-ikon: sunucusuz; server/data/esyalar.yaml'daki "model:" yazılı her eşyanın ikonunu 3B modelinden
+//                 (eşyanın rengiyle) çizer: Esya/Ikon/<kod>.png, 128 px, şeffaf
 //   --yayla: yaylaların (Plateaus.cs, Meshy platosu) Çayırlar ve Kızıl Kanyon'dan ekran görüntüsü
 //   --ada: şehrin adası (Island.cs): şehirde oyuncu gözünden, kuş bakışı, adanın havadan görünüşü, kapıdan çıkış, büyük harita
 //   --yuvalar: skill/iksir yuvalarını sürükle-bırak ile düzenleme ve Saldır/Durdur butonu
@@ -69,6 +73,8 @@ public partial class DevAutomation : Node
         {
             if (a == "--karakterler") { await CharacterLineup(); return; }
             if (a == "--canavarlar") { await MonsterLineup(); return; }
+            if (a == "--silahlar") { await WeaponLineup(); return; }
+            if (a == "--silah-ikon") { await WeaponIcons(); return; }
         }
         await Wait(1.0);
         await Shot("giris");
@@ -1232,6 +1238,113 @@ public partial class DevAutomation : Node
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
         await Shot("karakterler_yurume");
+    }
+
+    async Task WeaponLineup()
+    {
+        await Wait(0.5);
+        GameUI.Instance.Visible = false;
+        var stage = new Node3D { Name = "Vitrin", Position = new Vector3(0, 400, 0) };
+        GetTree().Root.AddChild(stage);
+        stage.AddChild(new MeshInstance3D
+        {
+            Mesh = new PlaneMesh { Size = new Vector2(40, 20), Material = new StandardMaterial3D { AlbedoColor = new Color(0.36f, 0.42f, 0.30f) } },
+            Position = new Vector3(0, 0, -2),
+        });
+        var looks = new (CharacterClass cls, Faction race, string model, string renk, string ad)[]
+        {
+            (CharacterClass.ClassWarrior, Faction.First, "ozel_kilic", "#e8202a", "Yakut Ejder Kılıcı"),
+            (CharacterClass.ClassWarrior, Faction.Second, "ozel_kilic", "#ff5ab4", "Gül Dikeni Kılıcı"),
+            (CharacterClass.ClassRogue, Faction.First, "ozel_hancer", "#2ed06a", "Zümrüt Diş Hançer"),
+            (CharacterClass.ClassRogue, Faction.Second, "ozel_hancer", "#6a0820", "Kan Pençesi Hançer"),
+            (CharacterClass.ClassMage, Faction.First, "ozel_asa", "#3a8dff", "Buzul Asası"),
+            (CharacterClass.ClassMage, Faction.Second, "ozel_asa", "#ff5ab4", "Gül Kristali Asası"),
+            (CharacterClass.ClassPriest, Faction.First, "ozel_topuz", "#6a0820", "Bordo Kutsal Topuz"),
+            (CharacterClass.ClassPriest, Faction.Second, "ozel_topuz", "#2ed06a", "Yaprak Topuzu"),
+        };
+        var views = new System.Collections.Generic.List<CharacterView>();
+        for (int i = 0; i < looks.Length; i++)
+        {
+            var l = looks[i];
+            var v = new CharacterView { Name = $"{l.cls}_{l.race}" };
+            stage.AddChild(v);
+            v.Position = new Vector3(-7f + i * 2f, 0, 0);
+            v.Setup(l.cls, l.race);
+            v.SetWeaponLook(l.model, new Color(l.renk), true);
+            v.AddChild(new Label3D
+            {
+                Text = l.ad, FontSize = 36, PixelSize = 0.006f, Position = new Vector3(0, v.NameTagHeight, 0),
+                Modulate = new Color(l.renk).Lightened(0.3f),
+                Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, OutlineSize = 8,
+            });
+            views.Add(v);
+        }
+        var cam = new Camera3D { Fov = 40 };
+        stage.AddChild(cam);
+        cam.Position = new Vector3(0, 2.4f, 13.5f);
+        cam.LookAt(stage.Position + new Vector3(0, 1.0f, 0));
+        cam.MakeCurrent();
+        await Wait(1.5);
+        await Shot("silahlar_durma");
+        foreach (var v in views) v.PlayAttack(false);
+        await Wait(0.35);
+        await Shot("silahlar_saldiri");
+        await Wait(1.2);
+        for (int i = 0; i < views.Count; i += 2)
+        {
+            var p = views[i].Position;
+            cam.Position = new Vector3(p.X + 1.0f, 1.7f, 2.6f);
+            cam.LookAt(stage.Position + new Vector3(p.X + 1.0f, 1.1f, 0));
+            await Wait(0.4);
+            await Shot("silahlar_yakin_" + (i / 2 + 1));
+        }
+        // Standart silah: özel modeli olmayan silahlar sınıfın kendi silahını rengine boyar.
+        var std = new[] { "#b0b0b0", "#d4b04a", "#8fd0e0", "#4a7ad0", "#d4a017", "#9aa0a8", "#d0d4dc", "#4a7ad0" };
+        for (int i = 0; i < views.Count; i++) views[i].SetWeaponLook("", new Color(std[i]), false);
+        cam.Position = new Vector3(0, 2.4f, 13.5f);
+        cam.LookAt(stage.Position + new Vector3(0, 1.0f, 0));
+        await Wait(0.5);
+        await Shot("silahlar_standart");
+    }
+
+    async Task WeaponIcons()
+    {
+        GameUI.Instance.Visible = false;
+        string yaml = ProjectSettings.GlobalizePath("res://") + "../server/data/esyalar.yaml";
+        var rx = new System.Text.RegularExpressions.Regex(@"kod:\s*(\w+).*model:\s*(\w+).*renk:\s*""(#[0-9a-fA-F]{6})""");
+        var vp = new SubViewport { Size = new Vector2I(256, 256), TransparentBg = true, OwnWorld3D = true,
+            RenderTargetUpdateMode = SubViewport.UpdateMode.Always, Msaa3D = Viewport.Msaa.Msaa4X };
+        AddChild(vp);
+        var env = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.ClearColor, AmbientLightSource = Godot.Environment.AmbientSource.Color,
+            AmbientLightColor = new Color(0.8f, 0.8f, 0.85f), AmbientLightEnergy = 0.6f, TonemapMode = Godot.Environment.ToneMapper.Aces };
+        vp.AddChild(new WorldEnvironment { Environment = env });
+        vp.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-40, 30, 0), LightEnergy = 1.6f });
+        var cam = new Camera3D { Projection = Camera3D.ProjectionType.Orthogonal, Size = 1.08f, Position = new Vector3(0, 0, 3) };
+        vp.AddChild(cam);
+        cam.MakeCurrent();
+        int n = 0;
+        foreach (var line in System.IO.File.ReadAllLines(yaml))
+        {
+            var m = rx.Match(line);
+            if (!m.Success) continue;
+            string kod = m.Groups[1].Value, model = m.Groups[2].Value;
+            var scene = ResourceLoader.Load<PackedScene>(CharacterView.WeaponDir + model + ".glb");
+            if (scene == null) continue;
+            var w = scene.Instantiate<Node3D>();
+            // Model: sap y=0, uç y=1. Çapraz koy: sap sol altta, uç sağ üstte.
+            w.RotationDegrees = new Vector3(0, 0, -45);
+            w.Position = new Vector3(-0.35f, -0.35f, 0);
+            vp.AddChild(w);
+            CharacterView.PaintWeaponNode(w, new Color(m.Groups[3].Value), 1.6f);
+            await Wait(0.4);
+            var img = vp.GetTexture().GetImage();
+            img.Resize(128, 128, Image.Interpolation.Lanczos);
+            img.SavePng($"res://Esya/Ikon/{kod}.png");
+            GD.Print($"[OTO-TEST] ikon {kod}");
+            w.QueueFree();
+            n++;
+        }
+        GD.Print($"[OTO-TEST] {n} silah ikonu");
     }
 
     /// Menü → Ayarlar: her grafik kalitesini uygula, değerleri yaz, ekran görüntüsü al.
