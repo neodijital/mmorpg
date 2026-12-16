@@ -1503,8 +1503,9 @@ public partial class DevAutomation : Node
         {
             (new Vector3(ox + 512 + 650, 520, 512 + 760), new Vector3(ox + 512, 0, 480)), // adanın tamamı, güneydoğudan
             (new Vector3(ox + 512 - 700, 380, 512 - 520), new Vector3(ox + 512, 0, 560)), // kuzeybatıdan
-            (c1 + new Vector3(90, 60, 90), c1),                                            // birinci kamp
-            (c2 + new Vector3(-90, 60, -90), c2),                                          // ikinci kamp
+            (c1 + new Vector3(60, 45, 60), c1),                                            // birinci kamp ve surları
+            (c2 + new Vector3(-60, 45, -60), c2),                                          // ikinci kamp ve surları
+            (c1 + new Vector3(0, 6, 40), c1 + new Vector3(0, 3, 0)),                       // birinci kampın güney kapısı, yerden
             (new Vector3(ox + 450, 70, 659 + 120), new Vector3(ox + 450, 30, 560)),        // ortadaki göl ve çayır
         };
         for (int k = 0; k < views.Length; k++)
@@ -1519,15 +1520,15 @@ public partial class DevAutomation : Node
         Range(ada, 620f);
         await Wait(0.5);
 
-        // Kamptan ovaya doğru yürü.
+        // Kamptan güney kapısından ovaya yürü.
         ui.Hud.Visible = true;
-        await WalkTo(camp + new Vector3(30, 0, 40), 3f);
-        await WalkTo(camp + new Vector3(60, 0, 90), 3f);
+        await WalkTo(new Vector3(c1.X, 0, c1.Z), 2f);
+        await WalkTo(new Vector3(c1.X, 0, c1.Z + 32), 2f);
         await Wait(1.0);
-        await Shot("pvp_09_kamptan_cikis");
+        await Shot("pvp_10_kamptan_cikis");
         ui.Hud.ToggleWorldMap();
         await Wait(1.0);
-        await Shot("pvp_10_buyuk_harita");
+        await Shot("pvp_11_buyuk_harita");
         ui.Hud.ToggleWorldMap();
         GD.Print("[OTO-TEST] pvp turu tamam");
     }

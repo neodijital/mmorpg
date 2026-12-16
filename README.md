@@ -201,7 +201,10 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   +7'den, orta ve hafif kademede +8'den itibaren pembe. Artı yükseldikçe güçlenir. Başkalarının silahının artısı
   `EntityInfo.weapon_plus` ile gelir (eski istemci yok sayar). Kod: `CharacterWeapon.cs → WeaponAura`,
   `Silahlar/isilti*.gdshader`; vitrin: `godot --path client-godot -- --oto-test --isilti`.
-- **Karakter penceresi (0.44.0):** pencere iki sütun: solda özellikler ve "+" butonları (eşyadan gelen kısım yeşil
+- **PvP kampları (0.44.0):** Savaş Ovası'nda her ırkın kampı dört kapılı kare surla çevrili (44×44 m; şehrin eski
+  surlarının Kenney modelleri, `haritalar.yaml → kamp_suru`); surlar sunucuda yürünmez. Kampın içindeki geçidi yalnız o
+  ırk kullanır: insan elflerin, elf insanların geçidinden gidemez.
+- **Karakter penceresi (0.45.0):** pencere iki sütun: solda özellikler ve "+" butonları (eşyadan gelen kısım yeşil
   "eşyadan +N" olarak yazar), sağda savaş değerleri (HP, MP, Saldırı, Defans, Kritik) ve **Bonus Statlar**: takılı
   eşyalardan gelen Saldırı, Defans, Güç, Çeviklik, Zekâ, Dayanıklılık, Alev/Buz/Yıldırım Direnci, Kılıç/Hançer Savunması;
   üstünde süreli etki varsa "Etkin Etkiler". İki sütun kendi içinde kayar, pencere hiçbir ekranda taşmaz. Bonuslar

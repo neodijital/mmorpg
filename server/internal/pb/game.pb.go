@@ -4792,6 +4792,7 @@ type MapDef struct {
 	Shops         []*MapShop             `protobuf:"bytes,18,rep,name=shops,proto3" json:"shops,omitempty"`                                   // haritadaki tüccarlar (şehirdeki Tüccar dahil); istemci 0.12.0+
 	Pvp           bool                   `protobuf:"varint,19,opt,name=pvp,proto3" json:"pvp,omitempty"`                                      // ırklar arası PvP haritası: öbür ırka saldırılır (kurgu 16.1)
 	PvpMinLevel   int32                  `protobuf:"varint,20,opt,name=pvp_min_level,json=pvpMinLevel,proto3" json:"pvp_min_level,omitempty"` // PvP haritasına giriş ve saldırı için en az seviye
+	Camps         []*CastleDef           `protobuf:"bytes,21,rep,name=camps,proto3" json:"camps,omitempty"`                                   // PvP haritasında ırk kamplarının surları (haritalar.yaml → kamp_suru); istemci 0.44.0+
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4964,6 +4965,13 @@ func (x *MapDef) GetPvpMinLevel() int32 {
 		return x.PvpMinLevel
 	}
 	return 0
+}
+
+func (x *MapDef) GetCamps() []*CastleDef {
+	if x != nil {
+		return x.Camps
+	}
+	return nil
 }
 
 // Haritanın arazi tarifi. Koordinatlar HARİTANIN KENDİ koordinatıdır (0..size); dünya koordinatı = min.x + x.
@@ -10694,7 +10702,7 @@ const file_game_proto_rawDesc = "" +
 	"\rbazaar_center\x18\x04 \x01(\v2\t.mmo.Vec2R\fbazaarCenter\x12!\n" +
 	"\fbazaar_width\x18\x05 \x01(\x02R\vbazaarWidth\x12!\n" +
 	"\fbazaar_depth\x18\x06 \x01(\x02R\vbazaarDepth\x12&\n" +
-	"\x0fstall_title_max\x18\a \x01(\x05R\rstallTitleMax\"\xf0\x04\n" +
+	"\x0fstall_title_max\x18\a \x01(\x05R\rstallTitleMax\"\x96\x05\n" +
 	"\x06MapDef\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x05R\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1b\n" +
@@ -10719,7 +10727,8 @@ const file_game_proto_rawDesc = "" +
 	"\x06castle\x18\x11 \x01(\v2\x0e.mmo.CastleDefR\x06castle\x12\"\n" +
 	"\x05shops\x18\x12 \x03(\v2\f.mmo.MapShopR\x05shops\x12\x10\n" +
 	"\x03pvp\x18\x13 \x01(\bR\x03pvp\x12\"\n" +
-	"\rpvp_min_level\x18\x14 \x01(\x05R\vpvpMinLevel\"\x8b\x03\n" +
+	"\rpvp_min_level\x18\x14 \x01(\x05R\vpvpMinLevel\x12$\n" +
+	"\x05camps\x18\x15 \x03(\v2\x0e.mmo.CastleDefR\x05camps\"\x8b\x03\n" +
 	"\n" +
 	"TerrainDef\x12\x12\n" +
 	"\x04seed\x18\x01 \x01(\rR\x04seed\x12\x12\n" +
@@ -11421,128 +11430,129 @@ var file_game_proto_depIdxs = []int32{
 	67,  // 61: mmo.MapDef.terrain:type_name -> mmo.TerrainDef
 	72,  // 62: mmo.MapDef.castle:type_name -> mmo.CastleDef
 	75,  // 63: mmo.MapDef.shops:type_name -> mmo.MapShop
-	68,  // 64: mmo.TerrainDef.features:type_name -> mmo.TerrainFeature
-	69,  // 65: mmo.TerrainDef.flats:type_name -> mmo.TerrainFlat
-	70,  // 66: mmo.TerrainDef.roads:type_name -> mmo.TerrainRoad
-	71,  // 67: mmo.TerrainDef.blocks:type_name -> mmo.TerrainBox
-	7,   // 68: mmo.CastleDef.center:type_name -> mmo.Vec2
-	7,   // 69: mmo.MapSpawn.center:type_name -> mmo.Vec2
-	7,   // 70: mmo.MapGate.pos:type_name -> mmo.Vec2
-	7,   // 71: mmo.MapShop.pos:type_name -> mmo.Vec2
-	76,  // 72: mmo.UpgradeConfig.tiers:type_name -> mmo.UpgradeTier
-	0,   // 73: mmo.UpgradeResponse.result:type_name -> mmo.ResultCode
-	44,  // 74: mmo.BankState.items:type_name -> mmo.ItemStack
-	0,   // 75: mmo.MarketSearchResponse.result:type_name -> mmo.ResultCode
-	86,  // 76: mmo.MarketSearchResponse.listings:type_name -> mmo.MarketListing
-	0,   // 77: mmo.MarketListResponse.result:type_name -> mmo.ResultCode
-	0,   // 78: mmo.MarketBuyResponse.result:type_name -> mmo.ResultCode
-	0,   // 79: mmo.MarketCancelResponse.result:type_name -> mmo.ResultCode
-	0,   // 80: mmo.StallTitleResponse.result:type_name -> mmo.ResultCode
-	0,   // 81: mmo.Kick.reason:type_name -> mmo.ResultCode
-	0,   // 82: mmo.ErrorResponse.result:type_name -> mmo.ResultCode
-	44,  // 83: mmo.LoginRewardDay.items:type_name -> mmo.ItemStack
-	44,  // 84: mmo.QuestInfo.reward_items:type_name -> mmo.ItemStack
-	101, // 85: mmo.RewardState.login_days:type_name -> mmo.LoginRewardDay
-	102, // 86: mmo.RewardState.quests:type_name -> mmo.QuestInfo
-	44,  // 87: mmo.BoxOpened.items:type_name -> mmo.ItemStack
-	1,   // 88: mmo.PartyMember.class:type_name -> mmo.CharacterClass
-	7,   // 89: mmo.PartyMember.position:type_name -> mmo.Vec2
-	117, // 90: mmo.PartyState.members:type_name -> mmo.PartyMember
-	122, // 91: mmo.TradeSetOffer.items:type_name -> mmo.TradeOfferItem
-	44,  // 92: mmo.TradeSide.items:type_name -> mmo.ItemStack
-	126, // 93: mmo.TradeState.me:type_name -> mmo.TradeSide
-	126, // 94: mmo.TradeState.other:type_name -> mmo.TradeSide
-	9,   // 95: mmo.Envelope.register_req:type_name -> mmo.RegisterRequest
-	10,  // 96: mmo.Envelope.register_resp:type_name -> mmo.RegisterResponse
-	11,  // 97: mmo.Envelope.login_req:type_name -> mmo.LoginRequest
-	12,  // 98: mmo.Envelope.login_resp:type_name -> mmo.LoginResponse
-	13,  // 99: mmo.Envelope.char_list_req:type_name -> mmo.CharacterListRequest
-	14,  // 100: mmo.Envelope.char_list_resp:type_name -> mmo.CharacterListResponse
-	15,  // 101: mmo.Envelope.create_char_req:type_name -> mmo.CreateCharacterRequest
-	16,  // 102: mmo.Envelope.create_char_resp:type_name -> mmo.CreateCharacterResponse
-	17,  // 103: mmo.Envelope.select_char_req:type_name -> mmo.SelectCharacterRequest
-	18,  // 104: mmo.Envelope.select_char_resp:type_name -> mmo.SelectCharacterResponse
-	19,  // 105: mmo.Envelope.enter_world_req:type_name -> mmo.EnterWorldRequest
-	20,  // 106: mmo.Envelope.enter_world_resp:type_name -> mmo.EnterWorldResponse
-	21,  // 107: mmo.Envelope.resume_req:type_name -> mmo.ResumeRequest
-	22,  // 108: mmo.Envelope.resume_resp:type_name -> mmo.ResumeResponse
-	23,  // 109: mmo.Envelope.move_req:type_name -> mmo.MoveRequest
-	24,  // 110: mmo.Envelope.correction:type_name -> mmo.PositionCorrection
-	27,  // 111: mmo.Envelope.world_update:type_name -> mmo.WorldUpdate
-	30,  // 112: mmo.Envelope.chat_send:type_name -> mmo.ChatSend
-	31,  // 113: mmo.Envelope.chat_msg:type_name -> mmo.ChatMessage
-	32,  // 114: mmo.Envelope.attack_req:type_name -> mmo.AttackRequest
-	33,  // 115: mmo.Envelope.use_skill_req:type_name -> mmo.UseSkillRequest
-	34,  // 116: mmo.Envelope.use_item_req:type_name -> mmo.UseItemRequest
-	35,  // 117: mmo.Envelope.unequip_req:type_name -> mmo.UnequipRequest
-	36,  // 118: mmo.Envelope.shop_buy_req:type_name -> mmo.ShopBuyRequest
-	37,  // 119: mmo.Envelope.shop_sell_req:type_name -> mmo.ShopSellRequest
-	38,  // 120: mmo.Envelope.add_stat_req:type_name -> mmo.AddStatRequest
-	39,  // 121: mmo.Envelope.revive_req:type_name -> mmo.ReviveRequest
-	40,  // 122: mmo.Envelope.open_chest_req:type_name -> mmo.OpenChestRequest
-	41,  // 123: mmo.Envelope.take_chest_req:type_name -> mmo.TakeChestRequest
-	43,  // 124: mmo.Envelope.player_state:type_name -> mmo.PlayerState
-	46,  // 125: mmo.Envelope.inventory:type_name -> mmo.InventoryState
-	52,  // 126: mmo.Envelope.game_data:type_name -> mmo.GameData
-	47,  // 127: mmo.Envelope.skill_used:type_name -> mmo.SkillUsed
-	42,  // 128: mmo.Envelope.chest_contents:type_name -> mmo.ChestContents
-	87,  // 129: mmo.Envelope.market_search_req:type_name -> mmo.MarketSearchRequest
-	88,  // 130: mmo.Envelope.market_search_resp:type_name -> mmo.MarketSearchResponse
-	89,  // 131: mmo.Envelope.market_list_req:type_name -> mmo.MarketListRequest
-	90,  // 132: mmo.Envelope.market_list_resp:type_name -> mmo.MarketListResponse
-	91,  // 133: mmo.Envelope.market_buy_req:type_name -> mmo.MarketBuyRequest
-	92,  // 134: mmo.Envelope.market_buy_resp:type_name -> mmo.MarketBuyResponse
-	93,  // 135: mmo.Envelope.market_cancel_req:type_name -> mmo.MarketCancelRequest
-	94,  // 136: mmo.Envelope.market_cancel_resp:type_name -> mmo.MarketCancelResponse
-	78,  // 137: mmo.Envelope.upgrade_req:type_name -> mmo.UpgradeRequest
-	79,  // 138: mmo.Envelope.upgrade_resp:type_name -> mmo.UpgradeResponse
-	103, // 139: mmo.Envelope.reward_state:type_name -> mmo.RewardState
-	104, // 140: mmo.Envelope.claim_login_req:type_name -> mmo.ClaimLoginRewardRequest
-	105, // 141: mmo.Envelope.claim_quest_req:type_name -> mmo.ClaimQuestRequest
-	106, // 142: mmo.Envelope.box_opened:type_name -> mmo.BoxOpened
-	107, // 143: mmo.Envelope.event_invite:type_name -> mmo.EventInvite
-	108, // 144: mmo.Envelope.event_reply:type_name -> mmo.EventReply
-	109, // 145: mmo.Envelope.event_status:type_name -> mmo.EventStatus
-	110, // 146: mmo.Envelope.event_notice:type_name -> mmo.EventNotice
-	80,  // 147: mmo.Envelope.inv_move_req:type_name -> mmo.InventoryMoveRequest
-	81,  // 148: mmo.Envelope.bank_open_req:type_name -> mmo.BankOpenRequest
-	82,  // 149: mmo.Envelope.bank_state:type_name -> mmo.BankState
-	83,  // 150: mmo.Envelope.bank_deposit_req:type_name -> mmo.BankDepositRequest
-	84,  // 151: mmo.Envelope.bank_withdraw_req:type_name -> mmo.BankWithdrawRequest
-	85,  // 152: mmo.Envelope.bank_move_req:type_name -> mmo.BankMoveRequest
-	97,  // 153: mmo.Envelope.ping:type_name -> mmo.Ping
-	98,  // 154: mmo.Envelope.pong:type_name -> mmo.Pong
-	99,  // 155: mmo.Envelope.kick:type_name -> mmo.Kick
-	100, // 156: mmo.Envelope.error:type_name -> mmo.ErrorResponse
-	95,  // 157: mmo.Envelope.stall_title_req:type_name -> mmo.StallTitleRequest
-	96,  // 158: mmo.Envelope.stall_title_resp:type_name -> mmo.StallTitleResponse
-	111, // 159: mmo.Envelope.party_invite_req:type_name -> mmo.PartyInviteRequest
-	112, // 160: mmo.Envelope.party_invite:type_name -> mmo.PartyInvite
-	113, // 161: mmo.Envelope.party_invite_reply:type_name -> mmo.PartyInviteReply
-	114, // 162: mmo.Envelope.party_leave_req:type_name -> mmo.PartyLeaveRequest
-	115, // 163: mmo.Envelope.party_kick_req:type_name -> mmo.PartyKickRequest
-	116, // 164: mmo.Envelope.party_leader_req:type_name -> mmo.PartyLeaderRequest
-	118, // 165: mmo.Envelope.party_state:type_name -> mmo.PartyState
-	54,  // 166: mmo.Envelope.mount_state:type_name -> mmo.MountState
-	64,  // 167: mmo.Envelope.mount_toggle_req:type_name -> mmo.MountToggleRequest
-	119, // 168: mmo.Envelope.trade_req:type_name -> mmo.TradeRequest
-	120, // 169: mmo.Envelope.trade_invite:type_name -> mmo.TradeInvite
-	121, // 170: mmo.Envelope.trade_invite_reply:type_name -> mmo.TradeInviteReply
-	123, // 171: mmo.Envelope.trade_offer:type_name -> mmo.TradeSetOffer
-	124, // 172: mmo.Envelope.trade_accept:type_name -> mmo.TradeAccept
-	125, // 173: mmo.Envelope.trade_cancel:type_name -> mmo.TradeCancel
-	127, // 174: mmo.Envelope.trade_state:type_name -> mmo.TradeState
-	59,  // 175: mmo.Envelope.pvp_ranking_req:type_name -> mmo.PvpRankingRequest
-	61,  // 176: mmo.Envelope.pvp_ranking_resp:type_name -> mmo.PvpRankingResponse
-	63,  // 177: mmo.Envelope.pvp_buy_req:type_name -> mmo.PvpBuyRequest
-	55,  // 178: mmo.Envelope.gate_list_req:type_name -> mmo.GateListRequest
-	57,  // 179: mmo.Envelope.gate_list_resp:type_name -> mmo.GateListResponse
-	58,  // 180: mmo.Envelope.gate_travel_req:type_name -> mmo.GateTravelRequest
-	181, // [181:181] is the sub-list for method output_type
-	181, // [181:181] is the sub-list for method input_type
-	181, // [181:181] is the sub-list for extension type_name
-	181, // [181:181] is the sub-list for extension extendee
-	0,   // [0:181] is the sub-list for field type_name
+	72,  // 64: mmo.MapDef.camps:type_name -> mmo.CastleDef
+	68,  // 65: mmo.TerrainDef.features:type_name -> mmo.TerrainFeature
+	69,  // 66: mmo.TerrainDef.flats:type_name -> mmo.TerrainFlat
+	70,  // 67: mmo.TerrainDef.roads:type_name -> mmo.TerrainRoad
+	71,  // 68: mmo.TerrainDef.blocks:type_name -> mmo.TerrainBox
+	7,   // 69: mmo.CastleDef.center:type_name -> mmo.Vec2
+	7,   // 70: mmo.MapSpawn.center:type_name -> mmo.Vec2
+	7,   // 71: mmo.MapGate.pos:type_name -> mmo.Vec2
+	7,   // 72: mmo.MapShop.pos:type_name -> mmo.Vec2
+	76,  // 73: mmo.UpgradeConfig.tiers:type_name -> mmo.UpgradeTier
+	0,   // 74: mmo.UpgradeResponse.result:type_name -> mmo.ResultCode
+	44,  // 75: mmo.BankState.items:type_name -> mmo.ItemStack
+	0,   // 76: mmo.MarketSearchResponse.result:type_name -> mmo.ResultCode
+	86,  // 77: mmo.MarketSearchResponse.listings:type_name -> mmo.MarketListing
+	0,   // 78: mmo.MarketListResponse.result:type_name -> mmo.ResultCode
+	0,   // 79: mmo.MarketBuyResponse.result:type_name -> mmo.ResultCode
+	0,   // 80: mmo.MarketCancelResponse.result:type_name -> mmo.ResultCode
+	0,   // 81: mmo.StallTitleResponse.result:type_name -> mmo.ResultCode
+	0,   // 82: mmo.Kick.reason:type_name -> mmo.ResultCode
+	0,   // 83: mmo.ErrorResponse.result:type_name -> mmo.ResultCode
+	44,  // 84: mmo.LoginRewardDay.items:type_name -> mmo.ItemStack
+	44,  // 85: mmo.QuestInfo.reward_items:type_name -> mmo.ItemStack
+	101, // 86: mmo.RewardState.login_days:type_name -> mmo.LoginRewardDay
+	102, // 87: mmo.RewardState.quests:type_name -> mmo.QuestInfo
+	44,  // 88: mmo.BoxOpened.items:type_name -> mmo.ItemStack
+	1,   // 89: mmo.PartyMember.class:type_name -> mmo.CharacterClass
+	7,   // 90: mmo.PartyMember.position:type_name -> mmo.Vec2
+	117, // 91: mmo.PartyState.members:type_name -> mmo.PartyMember
+	122, // 92: mmo.TradeSetOffer.items:type_name -> mmo.TradeOfferItem
+	44,  // 93: mmo.TradeSide.items:type_name -> mmo.ItemStack
+	126, // 94: mmo.TradeState.me:type_name -> mmo.TradeSide
+	126, // 95: mmo.TradeState.other:type_name -> mmo.TradeSide
+	9,   // 96: mmo.Envelope.register_req:type_name -> mmo.RegisterRequest
+	10,  // 97: mmo.Envelope.register_resp:type_name -> mmo.RegisterResponse
+	11,  // 98: mmo.Envelope.login_req:type_name -> mmo.LoginRequest
+	12,  // 99: mmo.Envelope.login_resp:type_name -> mmo.LoginResponse
+	13,  // 100: mmo.Envelope.char_list_req:type_name -> mmo.CharacterListRequest
+	14,  // 101: mmo.Envelope.char_list_resp:type_name -> mmo.CharacterListResponse
+	15,  // 102: mmo.Envelope.create_char_req:type_name -> mmo.CreateCharacterRequest
+	16,  // 103: mmo.Envelope.create_char_resp:type_name -> mmo.CreateCharacterResponse
+	17,  // 104: mmo.Envelope.select_char_req:type_name -> mmo.SelectCharacterRequest
+	18,  // 105: mmo.Envelope.select_char_resp:type_name -> mmo.SelectCharacterResponse
+	19,  // 106: mmo.Envelope.enter_world_req:type_name -> mmo.EnterWorldRequest
+	20,  // 107: mmo.Envelope.enter_world_resp:type_name -> mmo.EnterWorldResponse
+	21,  // 108: mmo.Envelope.resume_req:type_name -> mmo.ResumeRequest
+	22,  // 109: mmo.Envelope.resume_resp:type_name -> mmo.ResumeResponse
+	23,  // 110: mmo.Envelope.move_req:type_name -> mmo.MoveRequest
+	24,  // 111: mmo.Envelope.correction:type_name -> mmo.PositionCorrection
+	27,  // 112: mmo.Envelope.world_update:type_name -> mmo.WorldUpdate
+	30,  // 113: mmo.Envelope.chat_send:type_name -> mmo.ChatSend
+	31,  // 114: mmo.Envelope.chat_msg:type_name -> mmo.ChatMessage
+	32,  // 115: mmo.Envelope.attack_req:type_name -> mmo.AttackRequest
+	33,  // 116: mmo.Envelope.use_skill_req:type_name -> mmo.UseSkillRequest
+	34,  // 117: mmo.Envelope.use_item_req:type_name -> mmo.UseItemRequest
+	35,  // 118: mmo.Envelope.unequip_req:type_name -> mmo.UnequipRequest
+	36,  // 119: mmo.Envelope.shop_buy_req:type_name -> mmo.ShopBuyRequest
+	37,  // 120: mmo.Envelope.shop_sell_req:type_name -> mmo.ShopSellRequest
+	38,  // 121: mmo.Envelope.add_stat_req:type_name -> mmo.AddStatRequest
+	39,  // 122: mmo.Envelope.revive_req:type_name -> mmo.ReviveRequest
+	40,  // 123: mmo.Envelope.open_chest_req:type_name -> mmo.OpenChestRequest
+	41,  // 124: mmo.Envelope.take_chest_req:type_name -> mmo.TakeChestRequest
+	43,  // 125: mmo.Envelope.player_state:type_name -> mmo.PlayerState
+	46,  // 126: mmo.Envelope.inventory:type_name -> mmo.InventoryState
+	52,  // 127: mmo.Envelope.game_data:type_name -> mmo.GameData
+	47,  // 128: mmo.Envelope.skill_used:type_name -> mmo.SkillUsed
+	42,  // 129: mmo.Envelope.chest_contents:type_name -> mmo.ChestContents
+	87,  // 130: mmo.Envelope.market_search_req:type_name -> mmo.MarketSearchRequest
+	88,  // 131: mmo.Envelope.market_search_resp:type_name -> mmo.MarketSearchResponse
+	89,  // 132: mmo.Envelope.market_list_req:type_name -> mmo.MarketListRequest
+	90,  // 133: mmo.Envelope.market_list_resp:type_name -> mmo.MarketListResponse
+	91,  // 134: mmo.Envelope.market_buy_req:type_name -> mmo.MarketBuyRequest
+	92,  // 135: mmo.Envelope.market_buy_resp:type_name -> mmo.MarketBuyResponse
+	93,  // 136: mmo.Envelope.market_cancel_req:type_name -> mmo.MarketCancelRequest
+	94,  // 137: mmo.Envelope.market_cancel_resp:type_name -> mmo.MarketCancelResponse
+	78,  // 138: mmo.Envelope.upgrade_req:type_name -> mmo.UpgradeRequest
+	79,  // 139: mmo.Envelope.upgrade_resp:type_name -> mmo.UpgradeResponse
+	103, // 140: mmo.Envelope.reward_state:type_name -> mmo.RewardState
+	104, // 141: mmo.Envelope.claim_login_req:type_name -> mmo.ClaimLoginRewardRequest
+	105, // 142: mmo.Envelope.claim_quest_req:type_name -> mmo.ClaimQuestRequest
+	106, // 143: mmo.Envelope.box_opened:type_name -> mmo.BoxOpened
+	107, // 144: mmo.Envelope.event_invite:type_name -> mmo.EventInvite
+	108, // 145: mmo.Envelope.event_reply:type_name -> mmo.EventReply
+	109, // 146: mmo.Envelope.event_status:type_name -> mmo.EventStatus
+	110, // 147: mmo.Envelope.event_notice:type_name -> mmo.EventNotice
+	80,  // 148: mmo.Envelope.inv_move_req:type_name -> mmo.InventoryMoveRequest
+	81,  // 149: mmo.Envelope.bank_open_req:type_name -> mmo.BankOpenRequest
+	82,  // 150: mmo.Envelope.bank_state:type_name -> mmo.BankState
+	83,  // 151: mmo.Envelope.bank_deposit_req:type_name -> mmo.BankDepositRequest
+	84,  // 152: mmo.Envelope.bank_withdraw_req:type_name -> mmo.BankWithdrawRequest
+	85,  // 153: mmo.Envelope.bank_move_req:type_name -> mmo.BankMoveRequest
+	97,  // 154: mmo.Envelope.ping:type_name -> mmo.Ping
+	98,  // 155: mmo.Envelope.pong:type_name -> mmo.Pong
+	99,  // 156: mmo.Envelope.kick:type_name -> mmo.Kick
+	100, // 157: mmo.Envelope.error:type_name -> mmo.ErrorResponse
+	95,  // 158: mmo.Envelope.stall_title_req:type_name -> mmo.StallTitleRequest
+	96,  // 159: mmo.Envelope.stall_title_resp:type_name -> mmo.StallTitleResponse
+	111, // 160: mmo.Envelope.party_invite_req:type_name -> mmo.PartyInviteRequest
+	112, // 161: mmo.Envelope.party_invite:type_name -> mmo.PartyInvite
+	113, // 162: mmo.Envelope.party_invite_reply:type_name -> mmo.PartyInviteReply
+	114, // 163: mmo.Envelope.party_leave_req:type_name -> mmo.PartyLeaveRequest
+	115, // 164: mmo.Envelope.party_kick_req:type_name -> mmo.PartyKickRequest
+	116, // 165: mmo.Envelope.party_leader_req:type_name -> mmo.PartyLeaderRequest
+	118, // 166: mmo.Envelope.party_state:type_name -> mmo.PartyState
+	54,  // 167: mmo.Envelope.mount_state:type_name -> mmo.MountState
+	64,  // 168: mmo.Envelope.mount_toggle_req:type_name -> mmo.MountToggleRequest
+	119, // 169: mmo.Envelope.trade_req:type_name -> mmo.TradeRequest
+	120, // 170: mmo.Envelope.trade_invite:type_name -> mmo.TradeInvite
+	121, // 171: mmo.Envelope.trade_invite_reply:type_name -> mmo.TradeInviteReply
+	123, // 172: mmo.Envelope.trade_offer:type_name -> mmo.TradeSetOffer
+	124, // 173: mmo.Envelope.trade_accept:type_name -> mmo.TradeAccept
+	125, // 174: mmo.Envelope.trade_cancel:type_name -> mmo.TradeCancel
+	127, // 175: mmo.Envelope.trade_state:type_name -> mmo.TradeState
+	59,  // 176: mmo.Envelope.pvp_ranking_req:type_name -> mmo.PvpRankingRequest
+	61,  // 177: mmo.Envelope.pvp_ranking_resp:type_name -> mmo.PvpRankingResponse
+	63,  // 178: mmo.Envelope.pvp_buy_req:type_name -> mmo.PvpBuyRequest
+	55,  // 179: mmo.Envelope.gate_list_req:type_name -> mmo.GateListRequest
+	57,  // 180: mmo.Envelope.gate_list_resp:type_name -> mmo.GateListResponse
+	58,  // 181: mmo.Envelope.gate_travel_req:type_name -> mmo.GateTravelRequest
+	182, // [182:182] is the sub-list for method output_type
+	182, // [182:182] is the sub-list for method input_type
+	182, // [182:182] is the sub-list for extension type_name
+	182, // [182:182] is the sub-list for extension extendee
+	0,   // [0:182] is the sub-list for field type_name
 }
 
 func init() { file_game_proto_init() }
