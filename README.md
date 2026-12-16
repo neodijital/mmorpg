@@ -87,6 +87,14 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   üretilmiş kılıç, hançer, asa, topuz modeli o renkte parlar (`client-godot/Silahlar/`). `esyalar.yaml`'da `kaynak: boss|kutu`
   yazan eşya başka yerden düşürülürse sunucu açılmaz. Karakterin elindeki silah artık kuşanılan silaha göre değişir
   (diğer oyuncular da görür); modeli olmayan normal silah, sınıfın kendi silahını kendi rengine boyar.
+- **Parti (0.29.0):** aynı ırktan (İnsanlar ya da Elfler) en fazla 8 oyuncu parti kurar. Davet Menü → Parti'den isimle ya da
+  oyuncuya dokunup "Partiye davet" ile yapılır; davet edilen Kabul / Reddet görür (30 sn). Sadece lider davet eder, üye çıkarır ve
+  liderliği devreder; lider ayrılırsa liderlik sıradakine geçer, tek kişi kalınca parti dağılır, oyundan çıkan üye partiden düşer.
+  Partideyken kesilen canavarın ödülü partinindir (üyelerin hasarı toplanır): **ganimet sandığa düşmez, eşyalar sırayla üyelerin
+  çantasına girer** (1. eşya sıradaki üyeye, 2. eşya ondan sonrakine...; çantası dolu ya da uzakta olan atlanır, kimsede yer yoksa
+  sandık düşer). XP ve Gold canavara 60 m yakındaki üyelere bölünür, kalabalık parti üye başına %10 fazla XP alır. HUD'da üyelerin
+  can/mana listesi (★ lider, ◆ sıradaki ganimet; satıra dokununca üye hedef alınır), sohbette **Parti** kanalı (`/pt mesaj`).
+  Ayarlar `genel.yaml → parti`. Deneme: `bot -n 3 -irk 1 -parti <isim>` botları o oyuncuyla parti kurar ve peşinden gider.
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;
   `server/guncelleme/` klasöründe daha yeni bir APK varsa "Güncelle" der ve tarayıcıyla indirtir. APK depoda tutulmaz
   (GitHub 100 MB sınırı): PR main'e birleşince GitHub Actions APK'yı derleyip GitHub Releases'e ekler, sunucunun otomatik güncelleme betiği oradan kendisi indirir.
