@@ -68,14 +68,16 @@ func (w *World) handleUseSkill(p *Player, req *pb.UseSkillRequest) {
 
 // offensiveSkill: düşmana hasar ve/veya zayıflatma (tek hedef, kendi çevresi ya da hedefin çevresi).
 func (w *World) offensiveSkill(p *Player, sk *gamedata.Skill, targetID uint32, rng float32, now time.Time) {
-	var center *Monster
+	var cf foe
+	var center *Entity
 	if sk.Alan != gamedata.AreaAroundSelf || sk.Hareket != "" {
-		center = w.monsters[targetID]
-		if center == nil || center.Dead {
+		cf = w.foeByID(p, targetID, now)
+		if !cf.ok() {
 			w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, "önce bir hedef seç")
 			return
 		}
-		if !within(p.X, p.Z, center.X, center.Z, rng+center.radius()) {
+		center = cf.ent()
+		if !within(p.X, p.Z, center.X, center.Z, rng+cf.radius()) {
 			w.sendError(p, pb.ResultCode_ERR_OUT_OF_RANGE, "hedef çok uzak")
 			return
 		}
@@ -85,7 +87,7 @@ func (w *World) offensiveSkill(p *Player, sk *gamedata.Skill, targetID uint32, r
 
 	// Atılım: hedefe atılır. Arkadan Vuruş: hedefin arkasına geçer.
 	if center != nil && sk.Hareket != "" {
-		gap := center.radius() + 1.2
+		gap := cf.radius() + 1.2
 		tx, tz := center.X, center.Z
 		switch sk.Hareket {
 		case "atil":
@@ -102,51 +104,59 @@ func (w *World) offensiveSkill(p *Player, sk *gamedata.Skill, targetID uint32, r
 		p.dirty = true
 	}
 
-	hit := func(m *Monster) {
+	hit := func(f foe) {
+		t := f.ent()
 		landed := true
 		if sk.Tur == gamedata.SkillDamage && sk.Carpan > 0 {
 			mult := sk.Carpan
-			if sk.DusukCanEsik > 0 && float64(m.HP) < float64(m.MaxHP)*sk.DusukCanEsik {
+			if sk.DusukCanEsik > 0 && float64(t.HP) < float64(t.MaxHP)*sk.DusukCanEsik {
 				mult = sk.DusukCanCarpan // Ölüm Darbesi
 			}
-			amount, kind := rollHit(w.data, w.rng, p.fighter(), m.fighter(), mult, sk.EkKritik, sk.Element)
-			w.emitCombat(p.ID, m.ID, sk.Kod, amount, kind, m.X, m.Z)
+			amount, kind := rollHit(w.data, w.rng, p.fighter(), f.fighter(), mult, sk.EkKritik, sk.Element)
+			w.emitCombat(p.ID, t.ID, sk.Kod, amount, kind, t.X, t.Z)
 			landed = kind != pb.CombatKind_MISS
 			if landed {
-				w.damageMonster(m, p, amount, now)
+				w.strike(p, f, amount, now)
 			}
 		}
-		if m.state == mIdle && !m.Dead {
-			m.state, m.target, m.wandering = mChase, p.ID, false
-		}
-		if !landed || m.Dead {
+		provoke(f, p)
+		if !landed || t.Dead {
 			return
 		}
 		for _, se := range sk.Etkiler {
 			if se.Kime != "kendi" {
-				w.applyEffect(p, &m.Entity, &m.fx, se, now)
+				w.applyEffect(p, t, f.fx(), se, now)
 			}
 		}
 	}
 	switch sk.Alan {
 	case gamedata.AreaSingle:
-		hit(center)
+		hit(cf)
 	default:
 		cx, cz := p.X, p.Z
 		if center != nil && sk.Alan == gamedata.AreaAroundTarget {
 			cx, cz = center.X, center.Z
 		}
 		r := float32(sk.Yaricap)
-		var hits []*Monster
+		var hits []foe
 		w.grid.ForEachNear(cx, cz, 1, func(e *Entity) {
-			if e.Kind == KindMonster {
-				if m := w.monsters[e.ID]; m != nil && !m.Dead && within(cx, cz, m.X, m.Z, r+m.radius()) {
-					hits = append(hits, m)
+			var f foe
+			switch e.Kind {
+			case KindMonster:
+				if m := w.monsters[e.ID]; m != nil && !m.Dead {
+					f.m = m
+				}
+			case KindPlayer:
+				if op := w.players[e.ID]; w.canHurtPlayer(p, op, now) {
+					f.p = op
 				}
 			}
+			if f.ok() && within(cx, cz, e.X, e.Z, r+f.radius()) {
+				hits = append(hits, f)
+			}
 		})
-		for _, m := range hits {
-			hit(m)
+		for _, f := range hits {
+			hit(f)
 		}
 	}
 	w.selfEffects(p, sk, now)

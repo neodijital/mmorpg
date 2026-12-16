@@ -117,6 +117,10 @@ public partial class PlayerCombat : Node
                 SetTarget(e);
                 StartAttack(e);
                 break;
+            case EntityKind.Player when Hostile(e): // PvP haritasında öbür ırk
+                SetTarget(e);
+                StartAttack(e);
+                break;
             case EntityKind.Player:
                 SetTarget(e); // dost oyuncuyu iyileştirmek için
                 Attacking = false;
@@ -180,6 +184,21 @@ public partial class PlayerCombat : Node
 
     // ---------------- Saldırı ve skill ----------------
 
+    /// Saldırılabilir mi: canavar ya da (PvP haritasında, ikimiz de yeterli seviyedeyken) öbür ırktan oyuncu.
+    /// Sunucu aynı kuralı uygular (server/internal/game/pvp.go); bu yalnız hedef seçimi için.
+    public bool Hostile(RemoteEntity e)
+    {
+        if (e == null || !IsInstanceValid(e) || e.Dead) return false;
+        if (e.Kind == EntityKind.Monster) return true;
+        if (e.Kind != EntityKind.Player) return false;
+        var my = Client.World?.Character?.Faction ?? Faction.None;
+        if (my == Faction.None || e.Faction == Faction.None || e.Faction == my) return false;
+        var me = LocalPlayer.Instance;
+        if (me == null) return false;
+        var map = GameDB.MapAt(me.Position.X, me.Position.Z);
+        return map != null && map.Pvp && (Client.Me?.Level ?? 0) >= map.PvpMinLevel;
+    }
+
     float MyRange => GameDB.Class(Client.World?.Character?.Class ?? CharacterClass.ClassNone)?.AttackRange ?? 2.5f;
 
     /// Saldır butonu: saldırıyorsa durdurur; değilse seçili canavara (yoksa en yakınına) saldırır.
@@ -192,7 +211,7 @@ public partial class PlayerCombat : Node
             return;
         }
         var t = Target;
-        if (t == null || t.Kind != EntityKind.Monster || t.Dead)
+        if (!Hostile(t))
         {
             t = NearestMonster(25f);
             if (t == null)
@@ -264,7 +283,7 @@ public partial class PlayerCombat : Node
             return;
         }
         bool needsTarget = sk.Area != "kendi_cevresi"; // hasar ve zayıflatma: seçili düşman
-        if (needsTarget && (t == null || t.Kind != EntityKind.Monster || t.Dead))
+        if (needsTarget && !Hostile(t))
         {
             t = NearestMonster(sk.Range + 10);
             if (t == null)
@@ -363,7 +382,7 @@ public partial class PlayerCombat : Node
         if (TargetId != 0)
         {
             var t = Target;
-            if (t == null || (t.Kind == EntityKind.Monster && t.Dead))
+            if (t == null || (t.Dead && (t.Kind == EntityKind.Monster || (Attacking && t.Kind == EntityKind.Player))))
             {
                 if (t != null && t == _marked) Mark(null);
                 TargetId = 0;
@@ -427,11 +446,11 @@ public partial class PlayerCombat : Node
         {
             _nextChase = Now + 0.3;
             var t = Target;
-            if (t != null && t.Kind == EntityKind.Monster && !InRange(t, MyRange)) Chase();
+            if (Hostile(t) && !InRange(t, MyRange)) Chase();
         }
         // Hedefe dön.
         var tt = Target;
-        if (Attacking && tt != null && tt.Kind == EntityKind.Monster && me.AutoTarget == null && me.MoveInput.LengthSquared() < 0.01f)
+        if (Attacking && Hostile(tt) && me.AutoTarget == null && me.MoveInput.LengthSquared() < 0.01f)
             me.FaceTowards(tt.GlobalPosition);
     }
 

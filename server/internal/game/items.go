@@ -288,6 +288,9 @@ func (w *World) gameDataMsg() *pb.Envelope {
 			}
 			md.Spawns = append(md.Spawns, sp)
 		}
+		if h.PvP {
+			md.Pvp, md.PvpMinLevel = true, d.Genel.PvP.MinSeviye
+		}
 		for _, g := range h.Gecitler {
 			mg := &pb.MapGate{Pos: &pb.Vec2{X: g.X, Z: g.Z}} // g.X zaten dünya koordinatı
 			if g.To != nil {

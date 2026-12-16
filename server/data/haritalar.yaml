@@ -24,6 +24,9 @@
 #     şehre ve yollara dağ/yayla konmaz. Aynı tohumla hep aynı yerlere düşerler.
 #   tohum: rastgele yerleşimi değiştirmek için başka bir sayı yaz.
 #   ozel: elle yer şekli: - { tur: dag, x: 300, z: 600, yaricap: 60, yukseklik: 40 }  (tur: tepe, dag, yayla, cukur)
+# pvp: true yazan harita ırklar arası PvP haritasıdır (kurgu 16.1; genel.yaml → pvp). Orada öbür ırka saldırılır,
+#   giriş için genel.yaml'daki en az seviye gerekir. kamplar: [[x, z], [x, z]] birinci ve ikinci ırkın kampı;
+#   geçitten gelen ve ölüp dirilen oyuncu kendi ırkının kampında çıkar. Hangi harita olacağı henüz belgede yok.
 #   Yollar (şehirde dört yöne, bölgelerde güneyden kuzeye), şehir, giriş ve geçitler her zaman düzdür.
 
 boyut: 1024
