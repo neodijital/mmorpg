@@ -55,7 +55,7 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   kutular/ödüller orada açılır. NPC isimleri yurt dışına uygun olsun diye mitoloji, Roma, Bizans ve ortaçağdan
   (Hermes, Hephaistos, Theodora, Crassus, Silvanus, Charon, Ptolemaios); ne iş yaptıkları isimlerinin altındaki unvanda yazar.
   Ayarlar `genel.yaml → sehir` ve `pazar.alan`.
-- **Kutu açma ve yükseltme efekti (0.26.0):** kutular yalnız şehirdeki Hazinedar **Midas**'ta açılır (çantada "Aç" yok,
+- **Kutu açma ve yükseltme efekti (0.28.0):** kutular yalnız şehirdeki Hazinedar **Midas**'ta açılır (çantada "Aç" yok,
   sunucu da Hazinedar'dan uzakta açmaz). Açınca ve Demirci'de yükseltince sonuç hemen çıkmaz: ~1,6 sn'lik efekt oynar
   (Meshy sandığı titreyip ışık toplar / çekiç örse üç kez iner), sonra parlamayla sonuç kartı açılır (nadir çıkarsa "NADİR!",
   yükseltmede "+N" veya alevler içinde "YANDI"). Sonucu ele veren sohbet satırı ve duyurular da sunucuda aynı süre geciktirilir
@@ -82,6 +82,11 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   Şehrin içinde Meshy'de yapılmış 24 ev (beş çeşit: iki katlı ev, Roma evi, dar taş ev, tenteli dükkân, han), meydanda iki mermer
   çeşme, kuzey kapısında iki heykel; sunucu bunların yerini surlar gibi yürünemez yapar (`arazi.go → CityBuildings`, istemcide
   `CityBuildings.cs`, aynı formül).
+- **Özel silahlar (0.27.0):** her sınıfa 4 özel silah: 2'si sadece bosslardan (Yılan Kraliçesi, Kiklop), 2'si sadece Gümüş/Altın
+  Kutu'dan çıkar; aynı seviyedeki normal silahtan ~%15-18 güçlü. Kırmızı, pembe, mavi, yeşil, bordo tonlarda; elde Meshy'de
+  üretilmiş kılıç, hançer, asa, topuz modeli o renkte parlar (`client-godot/Silahlar/`). `esyalar.yaml`'da `kaynak: boss|kutu`
+  yazan eşya başka yerden düşürülürse sunucu açılmaz. Karakterin elindeki silah artık kuşanılan silaha göre değişir
+  (diğer oyuncular da görür); modeli olmayan normal silah, sınıfın kendi silahını kendi rengine boyar.
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;
   `server/guncelleme/` klasöründe daha yeni bir APK varsa "Güncelle" der ve tarayıcıyla indirtir. APK depoda tutulmaz
   (GitHub 100 MB sınırı): PR main'e birleşince GitHub Actions APK'yı derleyip GitHub Releases'e ekler, sunucunun otomatik güncelleme betiği oradan kendisi indirir.

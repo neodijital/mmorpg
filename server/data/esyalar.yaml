@@ -454,3 +454,29 @@ esyalar:
     unique: true
     renk: "#ff7a3c"
     aciklama: Sadece Altın Kutu'dan çıkar.
+
+  # ---------------- Özel silahlar: sadece bosstan ya da sadece kutudan (Yavuz, Aralık 2026) ----------------
+  # Aynı seviyedeki normal silahtan ~%15-18 daha güçlü ve biraz daha fazla ek özellikli; abartısız.
+  # kaynak: boss → sadece Yılan Kraliçesi ve Kiklop düşürür (havuzlar.yaml: boss_silah_20, boss_silah_30).
+  # kaynak: kutu → sadece Gümüş ve Altın Kutu'dan çıkar (kutular.yaml).
+  # model: elde görünen 3B model (client-godot/Silahlar/<model>.glb, Meshy). renk: modelin parlama tonu ve ikon rengi.
+  # Savaşçı (kılıç)
+  - { kod: safir_kilic,      ad: Safir Kılıç,         tur: silah, siniflar: [savasci], seviye: 15, saldiri: 44, guc: 4,         fiyat: 6000,  unique: true, kaynak: kutu, model: ozel_kilic, renk: "#3a8dff", aciklama: "Sadece Gümüş ve Altın Kutu'dan çıkar." }
+  - { kod: yakut_ejder_kilici, ad: Yakut Ejder Kılıcı, tur: silah, siniflar: [savasci], seviye: 20, saldiri: 59, guc: 5, day: 2, fiyat: 12000, unique: true, kaynak: boss, model: ozel_kilic, renk: "#e8202a", aciklama: "Sadece Yılan Kraliçesi ve Kiklop düşürür." }
+  - { kod: gul_dikeni_kilici, ad: Gül Dikeni Kılıcı,  tur: silah, siniflar: [savasci], seviye: 25, saldiri: 71, guc: 6, day: 2, fiyat: 20000, unique: true, kaynak: kutu, model: ozel_kilic, renk: "#ff5ab4", aciklama: "Sadece Altın Kutu'dan çıkar." }
+  - { kod: bordo_firtina_kilici, ad: Bordo Fırtına Kılıcı, tur: silah, siniflar: [savasci], seviye: 30, saldiri: 88, guc: 8, day: 3, fiyat: 32000, unique: true, kaynak: boss, model: ozel_kilic, renk: "#6a0820", aciklama: "Sadece Kiklop düşürür." }
+  # Çevik (hançer)
+  - { kod: zumrut_dis_hancer, ad: Zümrüt Diş Hançer,  tur: silah, siniflar: [cevik], seviye: 15, saldiri: 39, cev: 4,         fiyat: 6000,  unique: true, kaynak: kutu, model: ozel_hancer, renk: "#2ed06a", aciklama: "Sadece Gümüş ve Altın Kutu'dan çıkar." }
+  - { kod: gece_gulu_hanceri, ad: Gece Gülü Hançeri,  tur: silah, siniflar: [cevik], seviye: 20, saldiri: 54, cev: 5, guc: 1, fiyat: 12000, unique: true, kaynak: boss, model: ozel_hancer, renk: "#ff5ab4", aciklama: "Sadece Yılan Kraliçesi ve Kiklop düşürür." }
+  - { kod: buz_kesen_hancer,  ad: Buz Kesen Hançer,   tur: silah, siniflar: [cevik], seviye: 25, saldiri: 67, cev: 6, guc: 2, fiyat: 20000, unique: true, kaynak: kutu, model: ozel_hancer, renk: "#3a8dff", aciklama: "Sadece Altın Kutu'dan çıkar." }
+  - { kod: kan_pencesi_hancer, ad: Kan Pençesi Hançer, tur: silah, siniflar: [cevik], seviye: 30, saldiri: 81, cev: 8, guc: 2, fiyat: 32000, unique: true, kaynak: boss, model: ozel_hancer, renk: "#6a0820", aciklama: "Sadece Kiklop düşürür." }
+  # Büyücü (asa)
+  - { kod: gul_kristali_asasi, ad: Gül Kristali Asası, tur: silah, siniflar: [buyucu], seviye: 15, saldiri: 44, zeka: 4,         fiyat: 6000,  unique: true, kaynak: kutu, model: ozel_asa, renk: "#ff5ab4", aciklama: "Sadece Gümüş ve Altın Kutu'dan çıkar." }
+  - { kod: buzul_asasi,        ad: Buzul Asası,        tur: silah, siniflar: [buyucu], seviye: 20, saldiri: 59, zeka: 5, day: 1, fiyat: 12000, unique: true, kaynak: boss, model: ozel_asa, renk: "#3a8dff", aciklama: "Sadece Yılan Kraliçesi ve Kiklop düşürür." }
+  - { kod: alev_asasi,         ad: Alev Asası,         tur: silah, siniflar: [buyucu], seviye: 25, saldiri: 71, zeka: 6, day: 2, fiyat: 20000, unique: true, kaynak: kutu, model: ozel_asa, renk: "#e8202a", aciklama: "Sadece Altın Kutu'dan çıkar." }
+  - { kod: zumrut_yildiz_asasi, ad: Zümrüt Yıldız Asası, tur: silah, siniflar: [buyucu], seviye: 30, saldiri: 88, zeka: 8, day: 2, fiyat: 32000, unique: true, kaynak: boss, model: ozel_asa, renk: "#2ed06a", aciklama: "Sadece Kiklop düşürür." }
+  # Şifacı (topuz)
+  - { kod: yaprak_topuzu,      ad: Yaprak Topuzu,      tur: silah, siniflar: [saglikci], seviye: 15, saldiri: 39, zeka: 4, day: 1, fiyat: 6000,  unique: true, kaynak: kutu, model: ozel_topuz, renk: "#2ed06a", aciklama: "Sadece Gümüş ve Altın Kutu'dan çıkar." }
+  - { kod: gul_isigi_topuzu,   ad: Gül Işığı Topuzu,   tur: silah, siniflar: [saglikci], seviye: 20, saldiri: 54, zeka: 5, day: 2, fiyat: 12000, unique: true, kaynak: boss, model: ozel_topuz, renk: "#ff5ab4", aciklama: "Sadece Yılan Kraliçesi ve Kiklop düşürür." }
+  - { kod: gok_topuzu,         ad: Gök Topuzu,         tur: silah, siniflar: [saglikci], seviye: 25, saldiri: 67, zeka: 6, day: 2, fiyat: 20000, unique: true, kaynak: kutu, model: ozel_topuz, renk: "#3a8dff", aciklama: "Sadece Altın Kutu'dan çıkar." }
+  - { kod: bordo_kutsal_topuz, ad: Bordo Kutsal Topuz, tur: silah, siniflar: [saglikci], seviye: 30, saldiri: 81, zeka: 8, day: 3, fiyat: 32000, unique: true, kaynak: boss, model: ozel_topuz, renk: "#6a0820", aciklama: "Sadece Kiklop düşürür." }

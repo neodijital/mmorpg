@@ -121,6 +121,7 @@ public partial class CharacterView : Node3D
             AddChild(Model);
         }
         SetupAnimations();
+        InitWeapon();
         _lastPos = GlobalPosition;
         if (_dead) PlayDeath(true);
     }
