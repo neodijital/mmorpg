@@ -13,6 +13,7 @@
 //   --kaya: Kızıl Kanyon'un Meshy kumtaşı sütunları ve kayaları (RockFormations.cs): beş oluşuma oyun kamerası yüksekliğinden
 //   --silahlar: sunucusuz; 4 sınıf × 2 ırk karakterin elinde özel silahlar (Silahlar/*.glb, renk tonlarıyla):
 //               durma, saldırı, yakın planlar ve standart silahın boyanmış hali
+//   --yeni-silahlar: sunucusuz; kendi renkli Meshy silahları (kilic_*, hancer_*, asa_*, topuz_*, balta_*, pala) sınıfların elinde
 //   --silah-ikon: sunucusuz; server/data/esyalar.yaml'daki "model:" yazılı her eşyanın ikonunu 3B modelinden
 //                 (eşyanın rengiyle) çizer: Esya/Ikon/<kod>.png, 128 px, şeffaf
 //   --kul: Kül Dağları turu: şehirdeki dördüncü geçitten geçer, yol boyunca dört kuşağı (Kül Etekleri, Kara Cam Sırtları,
@@ -85,6 +86,7 @@ public partial class DevAutomation : Node
             if (a == "--canavarlar") { await MonsterLineup(); return; }
             if (a == "--binekler") { await MountLineup(); return; }
             if (a == "--silahlar") { await WeaponLineup(); return; }
+            if (a == "--yeni-silahlar") { await NewWeaponLineup(); return; }
             if (a == "--silah-ikon") { await WeaponIcons(); return; }
             if (a == "--efekt") { await RevealShowcase(); return; }
         }
@@ -1535,6 +1537,7 @@ public partial class DevAutomation : Node
         await Wait(0.5);
         GameUI.Instance.Visible = false;
         var stage = new Node3D { Name = "Vitrin", Position = new Vector3(0, 400, 0) };
+        foreach (var old in GetTree().Root.GetChildren()) if (old.Name == "Vitrin") { GetTree().Root.RemoveChild(old); old.QueueFree(); }
         GetTree().Root.AddChild(stage);
         stage.AddChild(new MeshInstance3D
         {
@@ -1630,6 +1633,7 @@ public partial class DevAutomation : Node
         await Wait(0.5);
         GameUI.Instance.Visible = false;
         var stage = new Node3D { Name = "Vitrin", Position = new Vector3(0, 400, 0) };
+        foreach (var old in GetTree().Root.GetChildren()) if (old.Name == "Vitrin") { GetTree().Root.RemoveChild(old); old.QueueFree(); }
         GetTree().Root.AddChild(stage);
         stage.AddChild(new MeshInstance3D
         {
@@ -1701,6 +1705,7 @@ public partial class DevAutomation : Node
         await Wait(0.5);
         GameUI.Instance.Visible = false;
         var stage = new Node3D { Name = "Vitrin", Position = new Vector3(0, 400, 0) };
+        foreach (var old in GetTree().Root.GetChildren()) if (old.Name == "Vitrin") { GetTree().Root.RemoveChild(old); old.QueueFree(); }
         GetTree().Root.AddChild(stage);
         stage.AddChild(new MeshInstance3D
         {
@@ -1791,11 +1796,47 @@ public partial class DevAutomation : Node
         await Shot("karakterler_yurume");
     }
 
-    async Task WeaponLineup()
+    /// --yeni-silahlar: Aralık 2026'da gelen kendi renkli Meshy silahları, her biri onu kullanan sınıfın elinde
+    /// (8'erli üç sıra: durma, saldırı, yakın).
+    async Task NewWeaponLineup()
+    {
+        var W = CharacterClass.ClassWarrior; var R = CharacterClass.ClassRogue; var M = CharacterClass.ClassMage; var P = CharacterClass.ClassPriest;
+        var H = Faction.First; var E = Faction.Second;
+        var sets = new[]
+        {
+            new (CharacterClass, Faction, string, string, string)[]
+            {
+                (W, H, "kilic_celik", "#c8c8d0", "Çelik Kılıç"), (W, E, "pala", "#4a7ad0", "Ork Kılıcı"),
+                (W, H, "balta_demir", "#c08030", "Dağ Yaran Balta"), (W, E, "kilic_sovalye", "#d4a017", "Şövalye Kılıcı"),
+                (W, H, "kilic_mor", "#6a5a7a", "Obsidyen Kılıç"), (W, E, "kilic_kizil", "#4a7ad0", "Kül Kesen Kılıç"),
+                (W, H, "kilic_pembe", "#f0e890", "Göksel Kılıç"), (W, E, "balta_buz", "#3a8dff", "(Buz Balta)"),
+            },
+            new (CharacterClass, Faction, string, string, string)[]
+            {
+                (R, H, "hancer_celik", "#c8c8d0", "Çelik Hançer"), (R, E, "hancer_kukri", "#4a7ad0", "Haydut Hançeri"),
+                (R, H, "hancer_mor", "#20203a", "Gece Hançerleri"), (R, E, "hancer_buz", "#8fd0e0", "Mithril Hançer"),
+                (R, H, "hancer_kizil", "#4a7ad0", "Kara Cam Hançeri"), (R, E, "hancer_pembe", "#f0e890", "Göksel Hançer"),
+                (P, H, "topuz_buz", "#8fd0e0", "Mithril Topuz"), (P, E, "topuz_kizil", "#4a7ad0", "Magma Topuzu"),
+            },
+            new (CharacterClass, Faction, string, string, string)[]
+            {
+                (M, H, "asa_mese", "#8b5a2b", "Meşe Asa"), (M, E, "asa_buz", "#9fe0ff", "Kristal Asa"),
+                (M, H, "asa_ulu_agac", "#4a7ad0", "Sarmaşık Asası"), (M, E, "asa_demir", "#9aa0a8", "Sertleştirilmiş Asa"),
+                (P, H, "asa_mor", "#40206a", "İblis Asası"), (M, E, "asa_basbuyucu", "#d4a017", "Arkan Asası"),
+                (M, H, "asa_kizil", "#4a7ad0", "Alev Özü Asası"), (M, E, "asa_pembe", "#f0e890", "Göksel Asa"),
+            },
+        };
+        for (int i = 0; i < sets.Length; i++) await WeaponLineup(sets[i], $"yeni{i + 1}_", false);
+    }
+
+    async Task WeaponLineup() => await WeaponLineup(null, "", true);
+
+    async Task WeaponLineup((CharacterClass cls, Faction race, string model, string renk, string ad)[] custom, string prefix, bool stdShot)
     {
         await Wait(0.5);
         GameUI.Instance.Visible = false;
         var stage = new Node3D { Name = "Vitrin", Position = new Vector3(0, 400, 0) };
+        foreach (var old in GetTree().Root.GetChildren()) if (old.Name == "Vitrin") { GetTree().Root.RemoveChild(old); old.QueueFree(); }
         GetTree().Root.AddChild(stage);
         stage.AddChild(new MeshInstance3D
         {
@@ -1813,6 +1854,7 @@ public partial class DevAutomation : Node
             (CharacterClass.ClassPriest, Faction.First, "ozel_topuz", "#6a0820", "Bordo Kutsal Topuz"),
             (CharacterClass.ClassPriest, Faction.Second, "ozel_topuz", "#2ed06a", "Yaprak Topuzu"),
         };
+        if (custom != null) looks = custom;
         var views = new System.Collections.Generic.List<CharacterView>();
         for (int i = 0; i < looks.Length; i++)
         {
@@ -1836,10 +1878,10 @@ public partial class DevAutomation : Node
         cam.LookAt(stage.Position + new Vector3(0, 1.0f, 0));
         cam.MakeCurrent();
         await Wait(1.5);
-        await Shot("silahlar_durma");
+        await Shot(prefix + "silahlar_durma");
         foreach (var v in views) v.PlayAttack(false);
         await Wait(0.35);
-        await Shot("silahlar_saldiri");
+        await Shot(prefix + "silahlar_saldiri");
         await Wait(1.2);
         for (int i = 0; i < views.Count; i += 2)
         {
@@ -1847,8 +1889,9 @@ public partial class DevAutomation : Node
             cam.Position = new Vector3(p.X + 1.0f, 1.7f, 2.6f);
             cam.LookAt(stage.Position + new Vector3(p.X + 1.0f, 1.1f, 0));
             await Wait(0.4);
-            await Shot("silahlar_yakin_" + (i / 2 + 1));
+            await Shot(prefix + "silahlar_yakin_" + (i / 2 + 1));
         }
+        if (!stdShot) return;
         // Standart silah: özel modeli olmayan silahlar sınıfın kendi silahını rengine boyar.
         var std = new[] { "#b0b0b0", "#d4b04a", "#8fd0e0", "#4a7ad0", "#d4a017", "#9aa0a8", "#d0d4dc", "#4a7ad0" };
         for (int i = 0; i < views.Count; i++) views[i].SetWeaponLook("", new Color(std[i]), false);
@@ -1862,7 +1905,26 @@ public partial class DevAutomation : Node
     {
         GameUI.Instance.Visible = false;
         string yaml = ProjectSettings.GlobalizePath("res://") + "../server/data/esyalar.yaml";
-        var rx = new System.Text.RegularExpressions.Regex(@"kod:\s*(\w+).*model:\s*(\w+).*renk:\s*""(#[0-9a-fA-F]{6})""");
+        // Hem tek satırlık ({ kod: .., model: .., renk: .. }) hem çok satırlık eşyaları okur.
+        var rxKod = new System.Text.RegularExpressions.Regex(@"kod:\s*(\w+)");
+        var rxModel = new System.Text.RegularExpressions.Regex(@"model:\s*(\w+)");
+        var rxRenk = new System.Text.RegularExpressions.Regex(@"renk:\s*""(#[0-9a-fA-F]{6})""");
+        var list = new System.Collections.Generic.List<(string kod, string model, string renk)>();
+        string ck = null, cm = null, cr = null;
+        void Flush() { if (ck != null && cm != null && cr != null) list.Add((ck, cm, cr)); ck = cm = cr = null; }
+        foreach (var line in System.IO.File.ReadAllLines(yaml))
+        {
+            var mk = rxKod.Match(line);
+            if (mk.Success && line.TrimStart().StartsWith("- ")) { Flush(); ck = mk.Groups[1].Value; }
+            var mm = rxModel.Match(line);
+            if (mm.Success) cm = mm.Groups[1].Value;
+            var mr = rxRenk.Match(line);
+            if (mr.Success) cr = mr.Groups[1].Value;
+        }
+        Flush();
+        string only = null;
+        foreach (var a in OS.GetCmdlineUserArgs())
+            if (a.StartsWith("--sadece=")) only = a.Substring(9); // virgüllü model listesi: yalnız bu modellerin ikonları
         var vp = new SubViewport { Size = new Vector2I(256, 256), TransparentBg = true, OwnWorld3D = true,
             RenderTargetUpdateMode = SubViewport.UpdateMode.Always, Msaa3D = Viewport.Msaa.Msaa4X };
         AddChild(vp);
@@ -1874,11 +1936,9 @@ public partial class DevAutomation : Node
         vp.AddChild(cam);
         cam.MakeCurrent();
         int n = 0;
-        foreach (var line in System.IO.File.ReadAllLines(yaml))
+        foreach (var (kod, model, renk) in list)
         {
-            var m = rx.Match(line);
-            if (!m.Success) continue;
-            string kod = m.Groups[1].Value, model = m.Groups[2].Value;
+            if (only != null && System.Array.IndexOf(only.Split(','), model) < 0) continue;
             var scene = ResourceLoader.Load<PackedScene>(CharacterView.WeaponDir + model + ".glb");
             if (scene == null) continue;
             var w = scene.Instantiate<Node3D>();
@@ -1886,7 +1946,7 @@ public partial class DevAutomation : Node
             w.RotationDegrees = new Vector3(0, 0, -45);
             w.Position = new Vector3(-0.35f, -0.35f, 0);
             vp.AddChild(w);
-            CharacterView.PaintWeaponNode(w, new Color(m.Groups[3].Value), 1.6f);
+            CharacterView.PaintWeaponNode(w, model, new Color(renk), 1.6f);
             await Wait(0.4);
             var img = vp.GetTexture().GetImage();
             img.Resize(128, 128, Image.Interpolation.Lanczos);

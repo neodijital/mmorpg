@@ -83,9 +83,21 @@ def acc_stats(tur, T):
 
 
 # ---------------------------------------------------------------- eşya satırları
+# Elde görünen 3B silah modeli (client-godot/Silahlar/<model>.glb). Burada üretilen eşyalardan modeli olanlar;
+# dosya yeniden üretilince model alanı kaybolmasın diye. Diğer eşyaların modeli esyalar.yaml'da elle yazılı.
+SILAH_MODELI = {
+    "sert_asa": "asa_demir", "obsidyen_kilic": "kilic_mor", "mithril_hancer": "hancer_buz", "mithril_topuz": "topuz_buz",
+    "goksel_kilic": "kilic_pembe", "goksel_hancer": "hancer_pembe", "goksel_asa": "asa_pembe",
+    "ork_kilici": "pala", "kara_cam_hanceri": "hancer_kizil", "alev_ozu_asasi": "asa_kizil",
+    "kul_kesen_kilic": "kilic_kizil", "magma_topuzu": "topuz_kizil", "haydut_hanceri": "hancer_kukri", "sarmasik_asasi": "asa_ulu_agac",
+}
+
+
 def yitem(d):
     order = ["kod", "ad", "tur", "siniflar", "seviye", "saldiri", "zirh", "guc", "cev", "zeka", "day", "fiyat",
-             "dukkanda", "nadir", "unique", "renk", "aciklama"]
+             "dukkanda", "nadir", "unique", "model", "renk", "aciklama"]
+    if d.get("kod") in SILAH_MODELI:
+        d = dict(d, model=SILAH_MODELI[d["kod"]])
     parts = []
     for k in order:
         if k not in d or d[k] in (None, 0, False, [], ""):

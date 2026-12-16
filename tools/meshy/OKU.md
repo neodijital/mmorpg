@@ -184,6 +184,18 @@ Modeli `client-godot/Silahlar/`'a koy, `esyalar.yaml`'da eşyaya `model: ozel_ki
 `Scripts/Game/CharacterWeapon.cs` → `WeaponFit` (boyun oranı); yerleşim karakterin kendi silahından ölçülür.
 İstemde "isolated weapon only, no stand, no base" yaz ve kristalleri mavi iste: oyun mavi kısımları eşyanın rengine boyar.
 
+**Kendi renkli silahlar (Meshy sitesinden FBX, Aralık 2026):** Meshy'den indirilen doku paketi (`*_texture.fbx` + `*_texture.png`)
+Blender'la çevrilir, sonra aynı şekilde yönlendirilir:
+
+```
+blender -b -P silah_fbx.py -- X_texture.fbx X_texture.png ham.glb 4000
+python silah_hazirla.py ham.glb kilic_kizil.glb 1 profil   # kılıç/hançer: balçak alt yarıda; asa/topuz: baş y=1'de olmalı
+```
+
+Betik dokuya `0` adını verir (Godot onu `<model>_0.jpg` diye çıkarır). Bu modeller boyanmaz (adı `ozel_` ile
+başlamayanlar, `CharacterWeapon.cs → WeaponTinted`): kızıl, buz, pembe, mor renkleri modelin kendisinden gelir. Ele oturuşu
+`WeaponFit`'e ekle, görmek için `--oto-test --yeni-silahlar`, ikonları `--oto-test --silah-ikon --sadece=kilic_kizil,...`.
+
 ## Binekler (`binek.py`)
 
 Meshy'nin hayvan modelleri iskeletsiz gelir ve rig API'si yalnız insan biçimli karakterleri iskeletler. Binekler için iskeleti
