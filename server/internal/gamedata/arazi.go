@@ -1,10 +1,14 @@
 package gamedata
 
 import (
+	"bytes"
 	"fmt"
 	"math"
 	"math/rand/v2"
+	"os"
 	"path/filepath"
+
+	"gopkg.in/yaml.v3"
 
 	"mmo/internal/terrain"
 )
@@ -310,7 +314,12 @@ func CityPos(dir string) (x, z float32, ok bool) {
 			Z *float32 `yaml:"z"`
 		} `yaml:"sehir"`
 	}
-	if err := readYAML(dir, "genel.yaml", &g); err != nil || g.Sehir.X == nil || g.Sehir.Z == nil {
+	// Dosyanın yalnız sehir.x/z'si okunur: readYAML bilinmeyen anahtarları hata sayar (dovus, olum...), burada saymamalı.
+	b, err := os.ReadFile(filepath.Join(dir, "genel.yaml"))
+	if err != nil {
+		return 0, 0, false
+	}
+	if err := yaml.Unmarshal(bytes.TrimPrefix(b, []byte("\xef\xbb\xbf")), &g); err != nil || g.Sehir.X == nil || g.Sehir.Z == nil {
 		return 0, 0, false
 	}
 	return *g.Sehir.X, *g.Sehir.Z, true

@@ -34,19 +34,20 @@ haritalar:
     id: 1
     ad: Çayırlar
     seviye: "1-9"
-    giris: [560, 658]
+    giris: [572, 476]
     zemin: "#456b36"
     agac: "#337333"
     kaya: "#808085"
     sis: "#bdcfde"
-    # Meshy'de yapılmış uçan ada (ortasında dağ, göller, şelaleler). Arazi formülden değil dosyadan gelir:
-    # server/data/arazi/aurelia.ada (istemcide client-godot/Harita/aurelia.ada, aynı dosya). Üretimi: tools/meshy/OKU.md.
-    arazi: { yukseklik_haritasi: aurelia.ada }
+    # Meshy'de yapılmış vadi (ortasında çayır, kuzeyde şelaleli göl, batıda nehir, köşelerde dağlar ve ormanlar) ve
+    # ortasında Meshy kalesi. Arazi formülden değil dosyadan gelir: server/data/arazi/vadi.ada (istemcide
+    # client-godot/Harita/vadi.ada, aynı dosya). Üretimi: tools/meshy/OKU.md → "Kale ve ana harita".
+    arazi: { yukseklik_haritasi: vadi.ada }
     gecitler:
-      # Şehirde, pazarın kuzeyinde yan yana duran geçit taşları
-      - { hedef: orman,    x: 548, z: 674 }
-      - { hedef: bataklik, x: 560, z: 674 }
-      - { hedef: kanyon,   x: 572, z: 674 }
+      # Kalede, Agora'nın kuzeyinde yan yana duran geçit taşları
+      - { hedef: orman,    x: 562, z: 488 }
+      - { hedef: bataklik, x: 572, z: 488 }
+      - { hedef: kanyon,   x: 582, z: 488 }
 
   - kod: orman
     id: 2

@@ -1,0 +1,82 @@
+// Hazır kale (Harita/<ad>_kale.glb: Meshy kalesi, anıt, evler): Meshy'nin tek renk dokusu yakından bulanık (210 m'lik kale
+// tek 4096 px dokuda). Rengi o dokudan gelir; yakında, kameraya 60 m'ye kadar, üstüne gerçek dokunun ayrıntısı (açık-koyu
+// deseni ve kabartısı) biner: yerler yeşilse çimen, değilse taş döşeme; duvarlar taş duvar. Mavi çatılara dokunulmaz.
+// Doku dünya koordinatıyla döşenir (modelin UV'si renk için). Telefon için: piksel başına 3 doku okuması.
+shader_type spatial;
+render_mode diffuse_burley, specular_schlick_ggx, cull_back;
+
+#include "res://Doga/arazi_ortak.gdshaderinc"
+
+uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D cobble : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D cobble_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D wall : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D wall_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D grass : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D grass_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float tile_floor = 2.6;
+uniform float tile_wall = 3.2;
+uniform float tile_grass = 2.0;
+uniform float strength = 0.75;
+uniform float fade_near = 22.0;
+uniform float fade_far = 60.0;
+
+varying vec3 wpos;
+varying vec3 wnrm;
+
+void vertex() {
+	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	wnrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+}
+
+void fragment() {
+	vec3 c = texture(albedo_tex, UV).rgb;
+	vec3 wn = normalize(wnrm);
+	float d = length(wpos - CAMERA_POSITION_WORLD);
+	float fade = 1.0 - smoothstep(fade_near, fade_far, d);
+	float isBlue = smoothstep(0.06, 0.16, c.b - max(c.r, c.g));
+	float isGreen = smoothstep(0.015, 0.07, c.g - max(c.r, c.b));
+	float k = strength * fade * (1.0 - isBlue);
+	vec3 N = wn;
+	vec3 col = c;
+	if (k > 0.01) {
+		vec3 dc;
+		vec3 n;
+		float avg;
+		if (wn.y > 0.65) {
+			vec2 uvf = wpos.xz;
+			if (isGreen > 0.5) {
+				dc = texture(grass, uvf / tile_grass).rgb;
+				n = nrm_unpack(texture(grass_n, uvf / tile_grass));
+				avg = 0.30;
+			} else {
+				dc = texture(cobble, uvf / tile_floor).rgb;
+				n = nrm_unpack(texture(cobble_n, uvf / tile_floor));
+				avg = 0.42;
+			}
+			n = vec3(n.x, 0.0, -n.y);
+		} else {
+			vec3 an = abs(wn);
+			vec2 uv;
+			if (an.x > an.z) {
+				uv = vec2(wpos.z * sign(wn.x), -wpos.y) / tile_wall;
+				n = nrm_unpack(texture(wall_n, uv));
+				n = vec3(0.0, n.y, n.x * sign(wn.x));
+			} else {
+				uv = vec2(-wpos.x * sign(wn.z), -wpos.y) / tile_wall;
+				n = nrm_unpack(texture(wall_n, uv));
+				n = vec3(-n.x * sign(wn.z), n.y, 0.0);
+			}
+			dc = texture(wall, uv).rgb;
+			avg = 0.45;
+		}
+		// Ayrıntının yalnız açık-koyu deseni: Meshy'nin rengi korunur.
+		float m = clamp(luma(dc) / avg, 0.45, 1.6);
+		col = c * mix(1.0, m, k);
+		N = normalize(wn + n * 0.8 * k);
+	}
+	ALBEDO = col;
+	ROUGHNESS = 0.88;
+	SPECULAR = 0.3;
+	NORMAL = normalize((VIEW_MATRIX * vec4(N, 0.0)).xyz);
+}

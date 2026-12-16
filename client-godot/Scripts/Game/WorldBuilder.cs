@@ -145,8 +145,8 @@ public partial class WorldBuilder : Node3D
         }
         // Sunucunun yaylalarına Meshy platosu (Plateaus.cs).
         Plateaus.Build(node, m.Id, terrain);
-        // Şehirde fener direkleri (CityDecor.cs).
-        if (city.HasValue)
+        // Şehirde fener direkleri (CityDecor.cs). Hazır kalede fenerler kale_kur.py'nin yerlerinde (Island.cs).
+        if (city.HasValue && !(terrain != null && terrain.HasHeightmap && Island.HasCitadel))
             CityDecor.Build(node, city.Value, Mathf.Max(12f, m.CityRadius * 0.4f), th.PathWidth,
                 NetworkManager.Instance?.Client?.Data?.City, m.Castle, gates);
         // Pazar meydanı (şehrin bulunduğu haritada).
@@ -204,6 +204,7 @@ public partial class WorldBuilder : Node3D
                 // Surların içi taş döşeli (Doga/sehir.gdshader): orada ot/çiçek bitmez.
                 if (castleHalf > 0 && Mathf.Max(Mathf.Abs(p.X - city.Value.X), Mathf.Abs(p.Y - city.Value.Y)) < castleHalf + 3f) return true;
                 if (dc < cityRadius + 4f && !d.Small) return true; // şehirde sadece çiçek/ot
+                if (Island.HasCitadel && dc < cityRadius + 4f) return true; // hazır kalenin damlarına ot bitmesin
             }
             // Dik yamaçta ve uçurumda ağaç/çalı olmaz (kayalar olabilir).
             if (terrain != null && !terrain.WalkableLocal(p.X - area.Position.X, p.Y) && !d.Rock) return true;

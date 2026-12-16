@@ -8,34 +8,34 @@ import (
 )
 
 // Yeni istemci kale surundan geçemez, kapıdan geçer; eski istemciye sınır uygulanmaz.
+// Kale haritanın modelinde (tools/meshy/vadi.json): doğu kapısı kalenin ortasının (542, 452) 96 m doğusunda,
+// sur (kapı dışında) kuzeydoğuda; ikisi de vadi.ada'nın yükseklik haritasından yürünemez/yürünür.
 func TestWallsBlockNewClient(t *testing.T) {
 	w := testWorld()
-	s := w.data.Genel.Sehir
-	y := s.Sur.Yari
-	p, c := join(t, w, 1, "Duvarci", s.X+y-4, s.Z+20)
+	real := loadTestData().Maps[0] // testWorld şehrin haritasını düzler; burada gerçek arazi (vadi.ada)
+	w.data.Maps[0].TerrainDef, w.data.Maps[0].Terrain = real.TerrainDef, real.Terrain
+	walk := func(p *Player, fx, fz, tx, tz float32) {
+		w.teleport(p, fx, fz)
+		p.lastMove = time.Now().Add(-time.Second) // 1 sn yürümüş gibi (hız sınırı engel olmasın)
+		w.handleMove(p, &pb.MoveRequest{Position: &pb.Vec2{X: tx, Z: tz}, Moving: true})
+	}
+	p, c := join(t, w, 1, "Duvarci", 618, 424.1)
 	p.clientVer = terrainMinClient
 	c.drain()
-
-	p.lastMove = time.Now().Add(-time.Second) // 1 sn yürümüş gibi (hız sınırı engel olmasın)
-	w.handleMove(p, &pb.MoveRequest{Position: &pb.Vec2{X: s.X + y + 1, Z: s.Z + 20}, Moving: true})
-	if p.X > s.X+y-3 {
+	// Surun içinden dışına (kuzeydoğu): geçilmez.
+	walk(p, 618, 424.1, 624, 421.9)
+	if p.X > 619 {
 		t.Fatalf("surdan geçilmemeli: x=%.1f", p.X)
 	}
-	// Kapıdan (z = merkez) geçilir.
-	w.teleport(p, s.X+y-4, s.Z)
-	c.drain()
-	p.lastMove = time.Now().Add(-time.Second) // 1 sn yürümüş gibi (hız sınırı engel olmasın)
-	w.handleMove(p, &pb.MoveRequest{Position: &pb.Vec2{X: s.X + y + 1, Z: s.Z}, Moving: true})
-	if p.X < s.X+y {
+	// Doğu kapısından geçilir.
+	walk(p, 634, 452, 640, 452)
+	if p.X < 639 {
 		t.Fatalf("kapıdan geçilmeli: x=%.1f", p.X)
 	}
 	// Eski istemci (arazi bilmiyor) geri çekilmez.
 	p.clientVer = gateMinClient
-	w.teleport(p, s.X+y-4, s.Z+20)
-	c.drain()
-	p.lastMove = time.Now().Add(-time.Second) // 1 sn yürümüş gibi (hız sınırı engel olmasın)
-	w.handleMove(p, &pb.MoveRequest{Position: &pb.Vec2{X: s.X + y + 1, Z: s.Z + 20}, Moving: true})
-	if p.X < s.X+y {
+	walk(p, 618, 424.1, 624, 421.9)
+	if p.X < 623 {
 		t.Fatalf("eski istemci geri çekilmemeli: x=%.1f", p.X)
 	}
 }

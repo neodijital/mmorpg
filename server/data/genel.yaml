@@ -55,28 +55,33 @@ sehir:
   # NPC'nin ne iş yaptığı isminin altındaki unvanda yazar (Dükkân, Kutu Açma, Pazar Duyuruları...).
   # Başlangıç şehrinin adı: yeni karakterler burada doğar (haritada, girişte ve duyurularda görünür).
   ad: "Aurelia"
-  # Dirilme noktası (şehir meydanı, NPC'lerin hemen önü). Şehir Meshy adasının ortasında, dağın güney eteğinde
-  # (haritalar.yaml → cayirlar: arazi.yukseklik_haritasi). Taşınırsa ada da yeniden kurulmalı: tools/meshy/OKU.md → "Ada haritası".
-  x: 560
-  z: 640
+  # Dirilme noktası: kalenin ortasındaki meydan. Şehir Meshy vadisinin ortasındaki çayırda, kalesi Meshy'nin "Azure Citadel"i
+  # (haritalar.yaml → cayirlar: arazi.yukseklik_haritasi). Kale ve yerleri tools/meshy/vadi.json'da (plan koordinatı:
+  # kalenin ortası 542, 452; oyun_x = 542 + x, oyun_z = 452 - y). Taşınırsa harita yeniden kurulmalı: tools/meshy/OKU.md.
+  x: 524
+  z: 440
   # Bu yarıçap içinde canavar doğmaz, canavarlar buraya girmez (kalenin köşelerini de kapsamalı: en az sur.yari × 1.42)
-  guvenli_yaricap: 95
-  # Şehri çeviren kale: merkezden surlara uzaklık (yari), dört yöndeki kapıların genişliği, sur kalınlığı ve
-  # yüksekliği (metre). Surlardan ve kulelerden geçilmez; kapılar yollara açılır. yari: 0 yazılırsa kale olmaz.
-  sur: { yari: 64, kapi: 12, kalinlik: 3, yukseklik: 9 }
-  # Şehir NPC'leri. Pazar artık NPC'de değil: Menü → Pazar her yerden açılır, oyuncu tezgâhları
+  guvenli_yaricap: 125
+  # Kodla kurulan kare kale (eski): merkezden surlara uzaklık (yari), kapı genişliği, sur kalınlığı, yüksekliği.
+  # Şimdi kale haritanın modelinde (vadi_kale.glb: surlar, kapılar, anıt, evler); surlar ve binalar yükseklik haritasında
+  # yürünemez olduğu için burada kale yok (yari: 0).
+  sur: { yari: 0, kapi: 12, kalinlik: 3, yukseklik: 9 }
+  # Şehir NPC'leri kalenin içinde birbirinden uzak, her biri bir köşede (yan yana durmasınlar):
+  # Midas anıtın merdiveninin dibinde, Hermes doğu kapısının yanındaki dükkânın önünde, Hephaistos batıda,
+  # Crassus kuzeyde, Theodora çeşmeli binanın güneyinde, Cassius Agora'nın kuzey ucunda.
+  # Oyuncu yaklaşınca NPC'nin üstünde "Aç" düğmesi çıkar. Pazar artık NPC'de değil: Menü → Pazar her yerden açılır, oyuncu tezgâhları
   # şehrin güneyindeki pazar meydanında durur (aşağıda pazar.alan).
   # Hazinedar: kutuları, ödülleri ve hazineleri açtırır (eski Pazarcı'nın yerinde).
-  hazinedar: { ad: "Midas", x: 560, z: 648 }
+  hazinedar: { ad: "Midas", x: 520, z: 416 }
   # Tellal: pazar meydanının başında durur, ara ara meydandaki tezgâhları ve yeni malları duyurur.
-  tellal: { ad: "Cassius", x: 574, z: 635 }
-  tuccar: { ad: "Hermes", x: 568, z: 648 }
+  tellal: { ad: "Cassius", x: 550, z: 497 }
+  tuccar: { ad: "Hermes", x: 613, z: 444 }
   # Eşya yükseltme (kurgu belgesi 10.4)
-  demirci: { ad: "Hephaistos", x: 552, z: 648 }
+  demirci: { ad: "Hephaistos", x: 484, z: 448 }
   # Banka: hesabın üç karakteri de buraya koyduğu eşyaları görür ve alabilir (ortak banka)
-  bankaci: { ad: "Crassus", x: 576, z: 648 }
+  bankaci: { ad: "Crassus", x: 547, z: 391 }
   # Giriş ödülü ve günlük görevler (gorevler.yaml)
-  kahya: { ad: "Theodora", x: 560, z: 656 }
+  kahya: { ad: "Theodora", x: 502, z: 466 }
   # NPC'ye en fazla bu kadar uzaktan alışveriş yapılır (metre)
   islem_mesafesi: 8
 
@@ -115,8 +120,8 @@ pazar:
   # çıksa da tezgâh kalır. Tezgâhlar karşılıklı sıralar hâlinde dizilir (iki sıra bir koridora bakar).
   # x, z: meydanın ortası. genislik (doğu-batı) / derinlik (kuzey-güney) metre. aralik: yan yana iki
   # tezgâh arası, sira_arasi: iki sıra arası, yol: ortadan güney kapısına giden yolun genişliği.
-  # Şehrin surları merkezden 64 m uzakta; meydan surların içinde kalmalı.
-  alan: { ad: "Agora", x: 560, z: 610, genislik: 84, derinlik: 34, aralik: 5, sira_arasi: 8, yol: 12 }
+  # Kalenin güneyindeki arsalarda; güney kapısından girince karşıda. Meydan surların içinde kalmalı.
+  alan: { ad: "Agora", x: 550, z: 518, genislik: 54, derinlik: 30, aralik: 5, sira_arasi: 8, yol: 10 }
   # Bu artı ve üstündeki eşyalar (nadir ve unique eşyaların hepsi) pazara konunca ve satılınca Pazar sohbetinde duyurulur.
   duyuru_arti: 5
   # Tellal bu kadar saniyede bir meydandakilere seslenir (0 = susar).

@@ -147,3 +147,40 @@ canavarlarda renk ve boy farkıyla kullanmak (ör. Kara Ayı = Boz Ayı modeli, 
 `MonsterView.Models` tablosuna satır ekle. Godot dokuyu `<ad>_<ad>.jpg` olarak çıkarır; `.import`'ta `compress/mode=2` olsun.
 Kontrol: `godot --path client-godot -- --oto-test --cikti=/tmp/ekran --canavarlar` (sunucusuz vitrin).
 Ganimet sandığı aynı yolla `Canavarlar/sandik.glb` (0,7 m, 4 bin üçgen); nadir eşyalı sandık altına boyanır.
+
+## Kale ve ana harita (`kale_kur.py` + `vadi.json`)
+
+0.26.0'dan beri Aurelia'nın haritası Meshy'de yapılmış bir vadi ("main camp": ortada çayır, kuzeyde şelaleli göl, batıda
+nehir, köşelerde dağ ve ormanlar), şehir de Meshy'nin "Azure Citadel" kalesi. Kalenin büyük şatosu silinip yerine anıt
+("Floating Celestial Temple") konur; surlarda üç kapı açılır, arsalara eski Meshy evleri, dükkân ve han, anıtın merdiveninin
+iki yanına heykeller gelir. Her şeyin yeri `vadi.json`'da, **kale planı** koordinatında: kalenin ortası 0,0; x doğu, y mini
+haritada yukarı. Oyunda `x_oyun = 542 + x`, `z_oyun = 452 - y`.
+
+1. Üç modeli küçült (her biri ≈1-3 dk; kale 5 milyon üçgen, belleği tek başına doldurur, sırayla çalıştır):
+   ```
+   python ada_hazirla.py -- <main_camp_texture.fbx> camp.blend 1024 0.7 260000
+   python ada_hazirla.py -- <azure_citadel_texture.fbx> kale_m.blend 210 1.0 220000
+   python ada_hazirla.py -- <celestial_temple_texture.fbx> anit_m.blend 60 1.0 80000
+   ```
+2. `vadi.json`'daki `blend` / `doku` yollarını kendi dosyalarına göre düzelt, sonra kur (≈1 dk):
+   `python kale_kur.py -- vadi.json cikti/`
+   - `kale.donus`: kale -30° döndürülür (arsaların ızgarası eksenlere otursun, Agora'nın sıraları arsalara paralel).
+   - `kale.sil`: şatonun yeri; o noktadan başlayan, yerden 1,5 m yüksek bitişik bölge silinir.
+   - `kale.kapilar`: `aci` (plan, derece; 0 doğu, 90 yukarı) ve `genislik`. Açıklığın iki yanına `kule_kaynak`taki kule
+     kopyalanır; kulenin sura bitişik (yüzü olmayan) yanı, kulenin dış yüzünden bir şeritle kapatılır.
+   - `kale.duzle`: bu dikdörtgendeki arsa kenarları (alçak taş çerçeveler) yere yatırılır: Agora'nın tezgâhları düz yerde dursun.
+   - `anit`: merkez, dönüş (merdiven şehre baksın) ve ölçek; bahçe seviyesi yere oturur.
+   - `yapilar`: `client-godot/Doga/Sehir/Yapi/*.glb` (ev_a/b/c, dukkan, han, cesme, heykel), `w`×`d` kutusuna ya da `boy`'a göre.
+   - `fenerler`: [x, y, yön] → `vadi_fener.json` (istemci tek MultiMesh ile diker).
+   - `dogus`: yürüyerek ulaşılabilirlik buradan başlar (genel.yaml → sehir.x/z ile aynı yer olmalı).
+   Çıktı: `vadi.glb` (zemin, 128 m parçalar), `vadi_kale.glb` (kale 64 m parçalar + anıt + yapılar), `vadi.ada`,
+   `vadi_harita.jpg`, `vadi_fener.json`, `vadi_plan.png` (kalenin içi: yeşil yürünür, kırmızı kapalı).
+3. `vadi.ada` → `server/data/arazi/` ve `client-godot/Harita/` (aynı dosya); `.glb`, `_harita.jpg`, `_fener.json` →
+   `client-godot/Harita/`. Godot'nun çıkardığı `vadi_*.jpg` dokularının `.import`'unda `compress/mode=2`, `mipmaps/generate=true`.
+4. Surlar, binalar, ağaçlar yükseklik haritasında dik olduğu için kendiliğinden yürünemez; ayrıca kutu gerekmez
+   (genel.yaml → sehir.sur.yari: 0). NPC, Agora, geçit ve canavar bölgesi taşınırsa `gameserver -check-data` yürünemeyen
+   yere düşeni söyler.
+
+İstemcide: `Scripts/Game/Island.cs` → `BuildCitadel` (`<ad>_kale.glb` varsa kodla kurulan kare kale, evler ve fener dizisi
+kurulmaz). Kalenin malzemesi `Kale/meshy_detay.gdshader`: renk Meshy dokusundan, yakında gerçek taş döşeme/çimen/taş duvar
+ayrıntısı.

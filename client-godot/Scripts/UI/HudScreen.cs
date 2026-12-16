@@ -65,6 +65,7 @@ public partial class HudScreen : UiScreen
     public ActionButton SlotButton(int i) => _slots[i];
     public ActionBarEditor BarEditor => _barEditor;
     readonly List<GameWindow> _windows = new List<GameWindow>();
+    public NpcPrompt NpcPrompt { get; private set; }
     double _nextRefresh;
     int _lastLevel = -1;
     uint _lastTargetId;
@@ -113,6 +114,11 @@ public partial class HudScreen : UiScreen
 
         BuildActions();
         BuildDeath();
+
+        // NPC'nin yanına gelince üstünde "Aç" düğmesi (pencerelerin altında kalır).
+        NpcPrompt = new NpcPrompt { Name = "NpcDugmesi" };
+        AddChild(NpcPrompt);
+        NpcPrompt.Hidden = () => _windows.Exists(w => w.Visible);
 
         // Pencereler.
         Inventory = AddWindow(new InventoryWindow { Name = "Canta" });

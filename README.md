@@ -77,6 +77,15 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   Şehrin içinde Meshy'de yapılmış 24 ev (beş çeşit: iki katlı ev, Roma evi, dar taş ev, tenteli dükkân, han), meydanda iki mermer
   çeşme, kuzey kapısında iki heykel; sunucu bunların yerini surlar gibi yürünemez yapar (`arazi.go → CityBuildings`, istemcide
   `CityBuildings.cs`, aynı formül).
+- **Yeni ana harita ve kale (0.26.0):** Aurelia artık Meshy'de yapılmış bir vadinin ortasındaki çayırda; şehir Meshy'nin
+  "Azure Citadel" kalesi (210 m, oval surlar, kuleler, mavi çatılı yapılar). Kalenin büyük şatosunun yerinde anıt ("Floating
+  Celestial Temple") duruyor, merdiveni şehre bakıyor. Surlarda güney, batı ve doğu kapıları var (iki yanında kule).
+  Güney kapısından girince Agora (pazar meydanı) karşıda; doğudaki arsalarda Meshy evleri, dükkân ve han. NPC'ler yan yana
+  değil, kalenin farklı köşelerinde: Midas anıtın merdiveninde, Hermes dükkânın önünde, Hephaistos batıda, Crassus kuzeyde,
+  Theodora çeşmeli binanın güneyinde, Cassius Agora'nın başında. Oyuncu bir NPC'ye işlem mesafesinde yaklaşınca NPC'nin
+  üstünde büyük bir **"Aç"** düğmesi çıkar (`Scripts/UI/NpcPrompt.cs`); NPC'ye dokunmak gerekmez. Surlar ve binalar yükseklik
+  haritasında yürünemez (`server/data/arazi/vadi.ada`). Canavar bölgeleri vadinin çayırlarına taşındı. Kurulum:
+  [tools/meshy/OKU.md](tools/meshy/OKU.md) → "Kale ve ana harita".
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;
   `server/guncelleme/` klasöründe daha yeni bir APK varsa "Güncelle" der ve tarayıcıyla indirtir. APK depoda tutulmaz
   (GitHub 100 MB sınırı): PR main'e birleşince GitHub Actions APK'yı derleyip GitHub Releases'e ekler, sunucunun otomatik güncelleme betiği oradan kendisi indirir.
