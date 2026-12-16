@@ -158,6 +158,16 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   ormanlık topraklara artık geçilir (yürünebilir alan haritanın %55'inden %70'ine çıktı). Duvar ve bina köşelerinde karakter
   duvar boyunca kayar, sunucu köşeyi dönen oyuncuyu geri çekmez (`terrain.Grid.Reachable`). Ayrıntı:
   [tools/meshy/OKU.md](tools/meshy/OKU.md) → "Yürünebilirlik ve köprüler". Görmek için `--oto-test --kopru`.
+- **16.12.2026 tasarım kararları (0.39.0):** kurgu belgesindeki kararlar koda işlendi (değerler `server/data/*.yaml`,
+  denetimi `server/internal/gamedata/kararlar_test.go`). Yükseltmede +8 %10, +9 %5, +10 %2, Hafif Parşömen 6.000 Gold;
+  **Koruma Tılsımı** (başarısızlıkta eşya yanmaz, 1 artı düşer; bekçi %5, dünya bossu %15). Bossa özel eşya listesi yok:
+  özel boss silahları ortak kademe havuzunda, bütün bosslar 60/30/10. Elit (5 kat Gold, %3 nadir, %10 kademe, %5 parşömen,
+  %30 iksir) ve bölge bekçisi (20 kat Gold, kesin nadir + parşömen, %25 sonraki kademe, %2 Yüce) drop'u; bekçi günde 3 kez,
+  8 saatlik dilimlerde rastgele anda çıkar (`genel.yaml → bekci`). Grup üyeleri arası seviye farkı en fazla 20. Çevik saldırı
+  aralığı 1,3 sn ve yeni çarpanlar. **Büyü hasarı**: alev/buz/yıldırım skill'leri %20 fazla vurur, zırh yerine takılardan gelen
+  dirence bakar (yüzük alev, küpe buz, kolye yıldırım; kemer Kılıç/Hançer Savunması). **Yeni skill'ler**: her sınıfa 15-55.
+  seviyelerde 6-7 skill ve süreli etki sistemi (sersemletme, dondurma, kafes, körlük, yavaşlatma, görünmezlik, kalkanlar,
+  güçlendirme/zayıflatma, atılma, ışınlanma, diriltme, Kutsal Alan; `server/internal/game/effects.go`, `skills.go`).
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;
   `server/guncelleme/` klasöründe daha yeni bir APK varsa "Güncelle" der ve tarayıcıyla indirtir. APK depoda tutulmaz
   (GitHub 100 MB sınırı): PR main'e birleşince GitHub Actions APK'yı derleyip GitHub Releases'e ekler, sunucunun otomatik güncelleme betiği oradan kendisi indirir.
