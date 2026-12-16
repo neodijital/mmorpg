@@ -2,21 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://k23ivgalv5a1"
-path.s3tc="res://.godot/imported/ayi_Meshy_AI_model_20260821_texture.jpg-2671d01d0ebc0b633bbfc1b9f1121729.s3tc.ctex"
-path.etc2="res://.godot/imported/ayi_Meshy_AI_model_20260821_texture.jpg-2671d01d0ebc0b633bbfc1b9f1121729.etc2.ctex"
+uid="uid://csl3c3sl1t7jc"
+path.s3tc="res://.godot/imported/kartal_Meshy_AI_Ratite_Mount_20260414_texture.jpg-30ef054de79e1f5230dc52dd0a1f3a2c.s3tc.ctex"
+path.etc2="res://.godot/imported/kartal_Meshy_AI_Ratite_Mount_20260414_texture.jpg-30ef054de79e1f5230dc52dd0a1f3a2c.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "2f5128cc09cd5802c76f88633e37791d"
+"md5": "c2cbc51a58064d5ae44ff437937c35ff"
 }
 
 [deps]
 
-source_file="res://Binekler/ayi_Meshy_AI_model_20260821_texture.jpg"
-dest_files=["res://.godot/imported/ayi_Meshy_AI_model_20260821_texture.jpg-2671d01d0ebc0b633bbfc1b9f1121729.s3tc.ctex", "res://.godot/imported/ayi_Meshy_AI_model_20260821_texture.jpg-2671d01d0ebc0b633bbfc1b9f1121729.etc2.ctex"]
+source_file="res://Binekler/kartal_Meshy_AI_Ratite_Mount_20260414_texture.jpg"
+dest_files=["res://.godot/imported/kartal_Meshy_AI_Ratite_Mount_20260414_texture.jpg-30ef054de79e1f5230dc52dd0a1f3a2c.s3tc.ctex", "res://.godot/imported/kartal_Meshy_AI_Ratite_Mount_20260414_texture.jpg-30ef054de79e1f5230dc52dd0a1f3a2c.etc2.ctex"]
 
 [params]
 

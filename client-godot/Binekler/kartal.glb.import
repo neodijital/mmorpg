@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://6n7niyxockck"
-path="res://.godot/imported/ayi.glb-537868d4bf448c35abf7d6aa203da3e3.scn"
+uid="uid://i3f44tvenla6"
+path="res://.godot/imported/kartal.glb-71d284f45e061fd4bc5fbbfcd76258e7.scn"
 
 [deps]
 
-source_file="res://Binekler/ayi.glb"
-dest_files=["res://.godot/imported/ayi.glb-537868d4bf448c35abf7d6aa203da3e3.scn"]
+source_file="res://Binekler/kartal.glb"
+dest_files=["res://.godot/imported/kartal.glb-71d284f45e061fd4bc5fbbfcd76258e7.scn"]
 
 [params]
 

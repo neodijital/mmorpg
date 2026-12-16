@@ -714,7 +714,7 @@ esyalar:
   # ---------------- Binek mühürleri (sadece kutulardan ve etkinlik ödüllerinden) ----------------
   # Kullanınca binek karaktere kalıcı öğrenilir (binekler.yaml). fiyat 0: tüccara satılmaz, pazarda satılabilir.
   - { kod: at_muhru,  ad: Doru At Mührü,      tur: binek, nadir: true, kaynak: kutu, renk: "#b5651d", aciklama: "Bineği Öğren: Doru At bineğini öğrenirsin (Menü → Binek). Yürüme hızının 1,6 katı." }
-  - { kod: ayi_muhru, ad: Savaş Ayısı Mührü,  tur: binek, nadir: true, kaynak: kutu, renk: "#8b5a2b", aciklama: "Bineği Öğren: Savaş Ayısı bineğini öğrenirsin (Menü → Binek). Yürüme hızının 1,5 katı." }
+  - { kod: ayi_muhru, ad: Koşucu Kartal Mührü, tur: binek, nadir: true, kaynak: kutu, renk: "#8b5a2b", aciklama: "Bineği Öğren: Koşucu Kartal bineğini öğrenirsin (Menü → Binek). Yürüme hızının 1,5 katı." }
 
   # ---------------- Eşsiz eşyalar (sadece kutulardan, çok küçük şansla) ----------------
   - kod: yildiz_tasi_yuzugu
