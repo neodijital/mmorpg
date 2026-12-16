@@ -42,6 +42,9 @@ type Dovus struct {
 	OrtakBekleme           float64 `yaml:"ortak_bekleme"`
 	MenzilPayi             float64 `yaml:"menzil_payi"`
 	OdulKime               string  `yaml:"odul_kime"`
+	// Büyü hasarı (kurgu 3.4): Saldırı × skill çarpanı × buyu_carpani × rastgele × direnc_olcegi / (direnc_olcegi + direnç).
+	BuyuCarpani  float64 `yaml:"buyu_carpani"`
+	DirencOlcegi float64 `yaml:"direnc_olcegi"`
 }
 
 type Yenilenme struct {
@@ -314,6 +317,7 @@ type Skill struct {
 	Yaricap  float64 `yaml:"yaricap"`
 	Carpan   float64 `yaml:"carpan"`
 	EkKritik float64 `yaml:"ek_kritik"`
+	Element  string  `yaml:"element"` // alev, buz, yildirim: büyü hasarı (kurgu 3.4); boşsa fiziksel
 	Aciklama string  `yaml:"aciklama"`
 
 	Class pb.CharacterClass `yaml:"-"`
@@ -613,10 +617,44 @@ type Item struct {
 	// Model: silahın elde görünen 3B modeli (client-godot/Silahlar/<model>.glb). Boşsa sınıfın standart silahı,
 	// renk tonuyla boyanır.
 	Model string `yaml:"model"`
+	// Takılardan gelen dirençler (kurgu 3.4, 13.3): yüzük alev, küpe buz, kolye yıldırım; kemer Kılıç ve
+	// Hançer Savunması (yüzde, fiziksel vuruşta kalan hasarı azaltır).
+	AlevDirenci     int32 `yaml:"alev_direnci"`
+	BuzDirenci      int32 `yaml:"buz_direnci"`
+	YildirimDirenci int32 `yaml:"yildirim_direnci"`
+	KilicSavunmasi  int32 `yaml:"kilic_savunmasi"`
+	HancerSavunmasi int32 `yaml:"hancer_savunmasi"`
 
 	Slot    pb.EquipSlot        `yaml:"-"`
 	Classes []pb.CharacterClass `yaml:"-"`
 }
+
+// Resist, eşyanın elementteki direnci.
+func (it *Item) Resist(e string) int32 {
+	switch e {
+	case ElemFire:
+		return it.AlevDirenci
+	case ElemIce:
+		return it.BuzDirenci
+	case ElemLightning:
+		return it.YildirimDirenci
+	}
+	return 0
+}
+
+// IsAccessory: yüzük, küpe, kolye ya da kemer.
+func (it *Item) IsAccessory() bool {
+	return it.Tur == "yuzuk" || it.Tur == "kupe" || it.Tur == "kolye" || it.Tur == "kemer"
+}
+
+// Büyü elementleri (kurgu 3.4). Elementi olan skill büyü hasarı verir; olmayan fiziksel.
+const (
+	ElemFire      = "alev"
+	ElemIce       = "buz"
+	ElemLightning = "yildirim"
+)
+
+var Elements = []string{ElemFire, ElemIce, ElemLightning}
 
 func (it *Item) Bonus() Stats { return Stats{it.Guc, it.Cev, it.Zeka, it.Day} }
 
@@ -921,6 +959,13 @@ func Load(dir string) (*Data, error) {
 		if it.Fiyat < 0 {
 			bad("esyalar.yaml: %s: fiyat eksi olamaz", it.Kod)
 		}
+		if res := it.AlevDirenci | it.BuzDirenci | it.YildirimDirenci | it.KilicSavunmasi | it.HancerSavunmasi; res != 0 && !it.IsAccessory() {
+			bad("esyalar.yaml: %s: direnç ve savunma yalnız takılarda olur (yüzük, küpe, kolye, kemer)", it.Kod)
+		}
+		if it.AlevDirenci < 0 || it.BuzDirenci < 0 || it.YildirimDirenci < 0 || it.KilicSavunmasi < 0 || it.HancerSavunmasi < 0 ||
+			it.KilicSavunmasi > 90 || it.HancerSavunmasi > 90 {
+			bad("esyalar.yaml: %s: direnç eksi olamaz, savunma 0 ile 90 arasında olmalı (yüzde)", it.Kod)
+		}
 		if it.IsPotion() && it.HP <= 0 && it.MP <= 0 {
 			bad("esyalar.yaml: %s: iksirin hp veya mp değeri olmalı", it.Kod)
 		}
@@ -1027,6 +1072,9 @@ func Load(dir string) (*Data, error) {
 			}
 		default:
 			bad("yetenekler.yaml: %s: alan %q olamaz (tek, kendi_cevresi, hedef_cevresi)", s.Kod, s.Alan)
+		}
+		if s.Element != "" && (s.Tur != SkillDamage || !slices.Contains(Elements, s.Element)) {
+			bad("yetenekler.yaml: %s: element %q olamaz (yalnız hasar skill'inde: alev, buz, yildirim)", s.Kod, s.Element)
 		}
 		if s.Carpan <= 0 || s.Bekleme < 0 || s.MP < 0 {
 			bad("yetenekler.yaml: %s: carpan 0'dan büyük, bekleme ve mp eksi olmamalı", s.Kod)
@@ -1301,6 +1349,9 @@ func Load(dir string) (*Data, error) {
 
 	// Genel
 	g := &d.Genel
+	if g.Dovus.BuyuCarpani <= 0 || g.Dovus.DirencOlcegi <= 0 {
+		bad("genel.yaml: dovus.buyu_carpani ve dovus.direnc_olcegi 0'dan büyük olmalı")
+	}
 	if g.Dovus.OdulKime != "en_cok_hasar" && g.Dovus.OdulKime != "son_vurus" {
 		bad("genel.yaml: dovus.odul_kime %q olamaz (en_cok_hasar veya son_vurus)", g.Dovus.OdulKime)
 	}

@@ -80,6 +80,24 @@ GEMS = [("yakut", "Yakutlu", "guc", "#c0303a"), ("zumrut", "Zümrütlü", "cev",
         ("safir", "Safirli", "zeka", "#3050c0"), ("kehribar", "Kehribarlı", "day", "#d08a20")]
 METALS = {20: ("altin", "Altın", True), 30: ("platin", "Platin", False),
           40: ("mithril", "Mithril", False), 50: ("kadim", "Kadim", False), 60: ("goksel", "Göksel", False)}
+# Takı dirençleri (kurgu belgesi 3.4 ve 13.3, Yavuz kararı 16.12.2026). Kademe sırası: Bakır(5), Gümüş(10),
+# Altın(20), Platin(30), Mithril(40), Kadim(50), Göksel(60). Yüzük alev, küpe buz, kolye yıldırım (iki kat) direnci;
+# kemer Kılıç ve Hançer Savunması (yüzde). Bakır ve Gümüş takılar esyalar.yaml'da elle yazılı.
+RESIST_TIERS = [5, 10, 20, 30, 40, 50, 60]
+RESIST = {"yuzuk": ("alev_direnci", [4, 8, 15, 22, 30, 38, 45]),
+          "kupe": ("buz_direnci", [4, 8, 15, 22, 30, 38, 45]),
+          "kolye": ("yildirim_direnci", [8, 16, 30, 44, 60, 76, 90])}
+BELT_DEF = [2, 3, 5, 7, 9, 11, 13]
+
+
+def acc_resist(tur, T):
+    i = RESIST_TIERS.index(T)
+    if tur == "kemer":
+        return {"kilic_savunmasi": BELT_DEF[i], "hancer_savunmasi": BELT_DEF[i]}
+    key, vals = RESIST[tur]
+    return {key: vals[i]}
+
+
 ACC = [("yuzuk", "Yüzük"), ("kupe", "Küpe"), ("kemer", "Kemer"), ("kolye", "Kolye")]
 
 
@@ -110,7 +128,8 @@ SILAH_MODELI = {
 
 
 def yitem(d):
-    order = ["kod", "ad", "tur", "siniflar", "seviye", "saldiri", "zirh", "guc", "cev", "zeka", "day", "fiyat",
+    order = ["kod", "ad", "tur", "siniflar", "seviye", "saldiri", "zirh", "guc", "cev", "zeka", "day",
+             "alev_direnci", "buz_direnci", "yildirim_direnci", "kilic_savunmasi", "hancer_savunmasi", "fiyat",
              "dukkanda", "nadir", "unique", "model", "renk", "aciklama"]
     if d.get("kod") in SILAH_MODELI:
         d = dict(d, model=SILAH_MODELI[d["kod"]])
@@ -162,6 +181,7 @@ def acc_items():
                           saldiri=s.get("saldiri", 0), zirh=s.get("zirh", 0), fiyat=PRICE[tur] * T * T,
                           dukkanda=shop, renk=renk)
                 it[stat] = s["stat"]
+                it.update(acc_resist(tur, T))
                 lst.append(it)
         out[T] = lst
     return out

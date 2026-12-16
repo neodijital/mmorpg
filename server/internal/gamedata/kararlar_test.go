@@ -228,3 +228,58 @@ func TestKarar_KorumaTilsimi(t *testing.T) {
 		}
 	}
 }
+
+// 3.4 ve 13.3: büyüler %20 fazla, alev/buz/yıldırım; dirençler yalnız takılardan, kademe değerleri belgede.
+func TestKarar_BuyuVeDirenc(t *testing.T) {
+	d := loadRepo(t)
+	if d.Genel.Dovus.BuyuCarpani != 1.2 || d.Genel.Dovus.DirencOlcegi != 100 {
+		t.Errorf("büyü çarpanı %v, direnç ölçeği %v; belge 1.2 / 100", d.Genel.Dovus.BuyuCarpani, d.Genel.Dovus.DirencOlcegi)
+	}
+	for kod, el := range map[string]string{"ates_topu": "alev", "alev_yagmuru": "alev", "buz_mizragi": "buz", "kutsal_isik": "yildirim"} {
+		if got := d.Skills[kod].Element; got != el {
+			t.Errorf("%s elementi %q, belge %q", kod, got, el)
+		}
+	}
+	for _, s := range d.SkillOrder {
+		phys := s.Class == pb.CharacterClass_CLASS_WARRIOR || s.Class == pb.CharacterClass_CLASS_ROGUE
+		if phys && s.Element != "" {
+			t.Errorf("%s: Savaşçı ve Çevik vuruşları fiziksel kalır", s.Kod)
+		}
+		if !phys && s.Tur == SkillDamage && s.Element == "" {
+			t.Errorf("%s: Büyücü ve Sağlıkçı hasar skill'i büyü olmalı", s.Kod)
+		}
+	}
+	metal := map[int32]int{5: 0, 10: 1, 20: 2, 30: 3, 40: 4, 50: 5, 60: 6}
+	ring := []int32{4, 8, 15, 22, 30, 38, 45}
+	neck := []int32{8, 16, 30, 44, 60, 76, 90}
+	belt := []int32{2, 3, 5, 7, 9, 11, 13}
+	checked := 0
+	for _, it := range d.ItemOrder {
+		i, ok := metal[it.Seviye]
+		if it.Kod == "bakir_kolye" { // seviye 8, Bakır kademesi
+			i, ok = 0, true
+		}
+		if !ok || it.Nadir || it.Unique || !it.IsAccessory() || it.Kod == "deri_kemer" {
+			continue
+		}
+		var want [5]int32
+		switch it.Tur {
+		case "yuzuk":
+			want[0] = ring[i]
+		case "kupe":
+			want[1] = ring[i]
+		case "kolye":
+			want[2] = neck[i]
+		case "kemer":
+			want[3], want[4] = belt[i], belt[i]
+		}
+		got := [5]int32{it.AlevDirenci, it.BuzDirenci, it.YildirimDirenci, it.KilicSavunmasi, it.HancerSavunmasi}
+		if got != want {
+			t.Errorf("%s: dirençler %v, belge %v", it.Kod, got, want)
+		}
+		checked++
+	}
+	if checked != 85 { // Bakır 3 + Gümüş 2 + 5 metal × 16
+		t.Errorf("%d takı denetlendi, 85 olmalı", checked)
+	}
+}

@@ -58,12 +58,14 @@ esyalar:
   - { kod: demir_cizme,  ad: Demir Çizme,  tur: cizme,   seviye: 10, zirh: 6, fiyat: 400, dukkanda: true, renk: "#9090a0" }
 
   # ---------------- Takılar (dükkân) ----------------
-  - { kod: bakir_yuzuk,  ad: Bakır Yüzük,  tur: yuzuk, seviye: 5, saldiri: 2, fiyat: 200, dukkanda: true, renk: "#b87333" }
-  - { kod: gumus_yuzuk,  ad: Gümüş Yüzük,  tur: yuzuk, seviye: 10, saldiri: 4, cev: 1, fiyat: 700, dukkanda: true, renk: "#c0c0c0" }
-  - { kod: bakir_kupe,   ad: Bakır Küpe,   tur: kupe, seviye: 5, zirh: 1, day: 1, fiyat: 200, dukkanda: true, renk: "#b87333" }
-  - { kod: gumus_kupe,   ad: Gümüş Küpe,   tur: kupe, seviye: 10, zirh: 2, day: 2, fiyat: 700, dukkanda: true, renk: "#c0c0c0" }
-  - { kod: deri_kemer,   ad: Deri Kemer,   tur: kemer, seviye: 3, zirh: 2, fiyat: 100, dukkanda: true, renk: "#8b5a2b" }
-  - { kod: bakir_kolye,  ad: Bakır Kolye,  tur: kolye, seviye: 8, guc: 1, cev: 1, zeka: 1, day: 1, fiyat: 500, dukkanda: true, renk: "#b87333" }
+  # Dirençler (kurgu 3.4, 13.3): yüzük alev_direnci, küpe buz_direnci, kolye yildirim_direnci (iki kat), kemer
+  # kilic_savunmasi ve hancer_savunmasi (yüzde). Bakır 4/4/8/%2, Gümüş 8/8/16/%3 (deri kemer Bakır sayıldı).
+  - { kod: bakir_yuzuk,  ad: Bakır Yüzük,  tur: yuzuk, seviye: 5, saldiri: 2, alev_direnci: 4, fiyat: 200, dukkanda: true, renk: "#b87333" }
+  - { kod: gumus_yuzuk,  ad: Gümüş Yüzük,  tur: yuzuk, seviye: 10, saldiri: 4, cev: 1, alev_direnci: 8, fiyat: 700, dukkanda: true, renk: "#c0c0c0" }
+  - { kod: bakir_kupe,   ad: Bakır Küpe,   tur: kupe, seviye: 5, zirh: 1, day: 1, buz_direnci: 4, fiyat: 200, dukkanda: true, renk: "#b87333" }
+  - { kod: gumus_kupe,   ad: Gümüş Küpe,   tur: kupe, seviye: 10, zirh: 2, day: 2, buz_direnci: 8, fiyat: 700, dukkanda: true, renk: "#c0c0c0" }
+  - { kod: deri_kemer,   ad: Deri Kemer,   tur: kemer, seviye: 3, zirh: 2, kilic_savunmasi: 2, hancer_savunmasi: 2, fiyat: 100, dukkanda: true, renk: "#8b5a2b" }
+  - { kod: bakir_kolye,  ad: Bakır Kolye,  tur: kolye, seviye: 8, guc: 1, cev: 1, zeka: 1, day: 1, yildirim_direnci: 8, fiyat: 500, dukkanda: true, renk: "#b87333" }
 
   # ---------------- Nadir eşyalar (sadece canavardan düşer) ----------------
   # fiyat burada "değer"dir: NPC'ye satınca bunun %25'i verilir. Pazarda fiyatı oyuncular belirler.
@@ -470,94 +472,94 @@ esyalar:
   - { kod: goksel_pullu_cizme, ad: Göksel Pullu Çizme, tur: cizme, siniflar: [saglikci], seviye: 60, zirh: 29, fiyat: 14400, renk: "#f0e890" }
 
   # ---- Takılar 20: Altın (Yakut Güç, Zümrüt Çeviklik, Safir Zekâ, Kehribar Dayanıklılık) ----
-  - { kod: yakut_altin_yuzuk, ad: Yakutlu Altın Yüzük, tur: yuzuk, seviye: 20, saldiri: 4, guc: 3, fiyat: 2800, dukkanda: true, renk: "#c0303a" }
-  - { kod: zumrut_altin_yuzuk, ad: Zümrütlü Altın Yüzük, tur: yuzuk, seviye: 20, saldiri: 4, cev: 3, fiyat: 2800, dukkanda: true, renk: "#30a050" }
-  - { kod: safir_altin_yuzuk, ad: Safirli Altın Yüzük, tur: yuzuk, seviye: 20, saldiri: 4, zeka: 3, fiyat: 2800, dukkanda: true, renk: "#3050c0" }
-  - { kod: kehribar_altin_yuzuk, ad: Kehribarlı Altın Yüzük, tur: yuzuk, seviye: 20, saldiri: 4, day: 3, fiyat: 2800, dukkanda: true, renk: "#d08a20" }
-  - { kod: yakut_altin_kupe, ad: Yakutlu Altın Küpe, tur: kupe, seviye: 20, zirh: 2, guc: 3, fiyat: 2800, dukkanda: true, renk: "#c0303a" }
-  - { kod: zumrut_altin_kupe, ad: Zümrütlü Altın Küpe, tur: kupe, seviye: 20, zirh: 2, cev: 3, fiyat: 2800, dukkanda: true, renk: "#30a050" }
-  - { kod: safir_altin_kupe, ad: Safirli Altın Küpe, tur: kupe, seviye: 20, zirh: 2, zeka: 3, fiyat: 2800, dukkanda: true, renk: "#3050c0" }
-  - { kod: kehribar_altin_kupe, ad: Kehribarlı Altın Küpe, tur: kupe, seviye: 20, zirh: 2, day: 3, fiyat: 2800, dukkanda: true, renk: "#d08a20" }
-  - { kod: yakut_altin_kemer, ad: Yakutlu Altın Kemer, tur: kemer, seviye: 20, zirh: 3, guc: 2, fiyat: 2000, dukkanda: true, renk: "#c0303a" }
-  - { kod: zumrut_altin_kemer, ad: Zümrütlü Altın Kemer, tur: kemer, seviye: 20, zirh: 3, cev: 2, fiyat: 2000, dukkanda: true, renk: "#30a050" }
-  - { kod: safir_altin_kemer, ad: Safirli Altın Kemer, tur: kemer, seviye: 20, zirh: 3, zeka: 2, fiyat: 2000, dukkanda: true, renk: "#3050c0" }
-  - { kod: kehribar_altin_kemer, ad: Kehribarlı Altın Kemer, tur: kemer, seviye: 20, zirh: 3, day: 2, fiyat: 2000, dukkanda: true, renk: "#d08a20" }
-  - { kod: yakut_altin_kolye, ad: Yakutlu Altın Kolye, tur: kolye, seviye: 20, guc: 5, fiyat: 3600, dukkanda: true, renk: "#c0303a" }
-  - { kod: zumrut_altin_kolye, ad: Zümrütlü Altın Kolye, tur: kolye, seviye: 20, cev: 5, fiyat: 3600, dukkanda: true, renk: "#30a050" }
-  - { kod: safir_altin_kolye, ad: Safirli Altın Kolye, tur: kolye, seviye: 20, zeka: 5, fiyat: 3600, dukkanda: true, renk: "#3050c0" }
-  - { kod: kehribar_altin_kolye, ad: Kehribarlı Altın Kolye, tur: kolye, seviye: 20, day: 5, fiyat: 3600, dukkanda: true, renk: "#d08a20" }
+  - { kod: yakut_altin_yuzuk, ad: Yakutlu Altın Yüzük, tur: yuzuk, seviye: 20, saldiri: 4, guc: 3, alev_direnci: 15, fiyat: 2800, dukkanda: true, renk: "#c0303a" }
+  - { kod: zumrut_altin_yuzuk, ad: Zümrütlü Altın Yüzük, tur: yuzuk, seviye: 20, saldiri: 4, cev: 3, alev_direnci: 15, fiyat: 2800, dukkanda: true, renk: "#30a050" }
+  - { kod: safir_altin_yuzuk, ad: Safirli Altın Yüzük, tur: yuzuk, seviye: 20, saldiri: 4, zeka: 3, alev_direnci: 15, fiyat: 2800, dukkanda: true, renk: "#3050c0" }
+  - { kod: kehribar_altin_yuzuk, ad: Kehribarlı Altın Yüzük, tur: yuzuk, seviye: 20, saldiri: 4, day: 3, alev_direnci: 15, fiyat: 2800, dukkanda: true, renk: "#d08a20" }
+  - { kod: yakut_altin_kupe, ad: Yakutlu Altın Küpe, tur: kupe, seviye: 20, zirh: 2, guc: 3, buz_direnci: 15, fiyat: 2800, dukkanda: true, renk: "#c0303a" }
+  - { kod: zumrut_altin_kupe, ad: Zümrütlü Altın Küpe, tur: kupe, seviye: 20, zirh: 2, cev: 3, buz_direnci: 15, fiyat: 2800, dukkanda: true, renk: "#30a050" }
+  - { kod: safir_altin_kupe, ad: Safirli Altın Küpe, tur: kupe, seviye: 20, zirh: 2, zeka: 3, buz_direnci: 15, fiyat: 2800, dukkanda: true, renk: "#3050c0" }
+  - { kod: kehribar_altin_kupe, ad: Kehribarlı Altın Küpe, tur: kupe, seviye: 20, zirh: 2, day: 3, buz_direnci: 15, fiyat: 2800, dukkanda: true, renk: "#d08a20" }
+  - { kod: yakut_altin_kemer, ad: Yakutlu Altın Kemer, tur: kemer, seviye: 20, zirh: 3, guc: 2, kilic_savunmasi: 5, hancer_savunmasi: 5, fiyat: 2000, dukkanda: true, renk: "#c0303a" }
+  - { kod: zumrut_altin_kemer, ad: Zümrütlü Altın Kemer, tur: kemer, seviye: 20, zirh: 3, cev: 2, kilic_savunmasi: 5, hancer_savunmasi: 5, fiyat: 2000, dukkanda: true, renk: "#30a050" }
+  - { kod: safir_altin_kemer, ad: Safirli Altın Kemer, tur: kemer, seviye: 20, zirh: 3, zeka: 2, kilic_savunmasi: 5, hancer_savunmasi: 5, fiyat: 2000, dukkanda: true, renk: "#3050c0" }
+  - { kod: kehribar_altin_kemer, ad: Kehribarlı Altın Kemer, tur: kemer, seviye: 20, zirh: 3, day: 2, kilic_savunmasi: 5, hancer_savunmasi: 5, fiyat: 2000, dukkanda: true, renk: "#d08a20" }
+  - { kod: yakut_altin_kolye, ad: Yakutlu Altın Kolye, tur: kolye, seviye: 20, guc: 5, yildirim_direnci: 30, fiyat: 3600, dukkanda: true, renk: "#c0303a" }
+  - { kod: zumrut_altin_kolye, ad: Zümrütlü Altın Kolye, tur: kolye, seviye: 20, cev: 5, yildirim_direnci: 30, fiyat: 3600, dukkanda: true, renk: "#30a050" }
+  - { kod: safir_altin_kolye, ad: Safirli Altın Kolye, tur: kolye, seviye: 20, zeka: 5, yildirim_direnci: 30, fiyat: 3600, dukkanda: true, renk: "#3050c0" }
+  - { kod: kehribar_altin_kolye, ad: Kehribarlı Altın Kolye, tur: kolye, seviye: 20, day: 5, yildirim_direnci: 30, fiyat: 3600, dukkanda: true, renk: "#d08a20" }
 
   # ---- Takılar 30: Platin (Yakut Güç, Zümrüt Çeviklik, Safir Zekâ, Kehribar Dayanıklılık) ----
-  - { kod: yakut_platin_yuzuk, ad: Yakutlu Platin Yüzük, tur: yuzuk, seviye: 30, saldiri: 6, guc: 4, fiyat: 6300, renk: "#c0303a" }
-  - { kod: zumrut_platin_yuzuk, ad: Zümrütlü Platin Yüzük, tur: yuzuk, seviye: 30, saldiri: 6, cev: 4, fiyat: 6300, renk: "#30a050" }
-  - { kod: safir_platin_yuzuk, ad: Safirli Platin Yüzük, tur: yuzuk, seviye: 30, saldiri: 6, zeka: 4, fiyat: 6300, renk: "#3050c0" }
-  - { kod: kehribar_platin_yuzuk, ad: Kehribarlı Platin Yüzük, tur: yuzuk, seviye: 30, saldiri: 6, day: 4, fiyat: 6300, renk: "#d08a20" }
-  - { kod: yakut_platin_kupe, ad: Yakutlu Platin Küpe, tur: kupe, seviye: 30, zirh: 3, guc: 4, fiyat: 6300, renk: "#c0303a" }
-  - { kod: zumrut_platin_kupe, ad: Zümrütlü Platin Küpe, tur: kupe, seviye: 30, zirh: 3, cev: 4, fiyat: 6300, renk: "#30a050" }
-  - { kod: safir_platin_kupe, ad: Safirli Platin Küpe, tur: kupe, seviye: 30, zirh: 3, zeka: 4, fiyat: 6300, renk: "#3050c0" }
-  - { kod: kehribar_platin_kupe, ad: Kehribarlı Platin Küpe, tur: kupe, seviye: 30, zirh: 3, day: 4, fiyat: 6300, renk: "#d08a20" }
-  - { kod: yakut_platin_kemer, ad: Yakutlu Platin Kemer, tur: kemer, seviye: 30, zirh: 5, guc: 3, fiyat: 4500, renk: "#c0303a" }
-  - { kod: zumrut_platin_kemer, ad: Zümrütlü Platin Kemer, tur: kemer, seviye: 30, zirh: 5, cev: 3, fiyat: 4500, renk: "#30a050" }
-  - { kod: safir_platin_kemer, ad: Safirli Platin Kemer, tur: kemer, seviye: 30, zirh: 5, zeka: 3, fiyat: 4500, renk: "#3050c0" }
-  - { kod: kehribar_platin_kemer, ad: Kehribarlı Platin Kemer, tur: kemer, seviye: 30, zirh: 5, day: 3, fiyat: 4500, renk: "#d08a20" }
-  - { kod: yakut_platin_kolye, ad: Yakutlu Platin Kolye, tur: kolye, seviye: 30, guc: 8, fiyat: 8100, renk: "#c0303a" }
-  - { kod: zumrut_platin_kolye, ad: Zümrütlü Platin Kolye, tur: kolye, seviye: 30, cev: 8, fiyat: 8100, renk: "#30a050" }
-  - { kod: safir_platin_kolye, ad: Safirli Platin Kolye, tur: kolye, seviye: 30, zeka: 8, fiyat: 8100, renk: "#3050c0" }
-  - { kod: kehribar_platin_kolye, ad: Kehribarlı Platin Kolye, tur: kolye, seviye: 30, day: 8, fiyat: 8100, renk: "#d08a20" }
+  - { kod: yakut_platin_yuzuk, ad: Yakutlu Platin Yüzük, tur: yuzuk, seviye: 30, saldiri: 6, guc: 4, alev_direnci: 22, fiyat: 6300, renk: "#c0303a" }
+  - { kod: zumrut_platin_yuzuk, ad: Zümrütlü Platin Yüzük, tur: yuzuk, seviye: 30, saldiri: 6, cev: 4, alev_direnci: 22, fiyat: 6300, renk: "#30a050" }
+  - { kod: safir_platin_yuzuk, ad: Safirli Platin Yüzük, tur: yuzuk, seviye: 30, saldiri: 6, zeka: 4, alev_direnci: 22, fiyat: 6300, renk: "#3050c0" }
+  - { kod: kehribar_platin_yuzuk, ad: Kehribarlı Platin Yüzük, tur: yuzuk, seviye: 30, saldiri: 6, day: 4, alev_direnci: 22, fiyat: 6300, renk: "#d08a20" }
+  - { kod: yakut_platin_kupe, ad: Yakutlu Platin Küpe, tur: kupe, seviye: 30, zirh: 3, guc: 4, buz_direnci: 22, fiyat: 6300, renk: "#c0303a" }
+  - { kod: zumrut_platin_kupe, ad: Zümrütlü Platin Küpe, tur: kupe, seviye: 30, zirh: 3, cev: 4, buz_direnci: 22, fiyat: 6300, renk: "#30a050" }
+  - { kod: safir_platin_kupe, ad: Safirli Platin Küpe, tur: kupe, seviye: 30, zirh: 3, zeka: 4, buz_direnci: 22, fiyat: 6300, renk: "#3050c0" }
+  - { kod: kehribar_platin_kupe, ad: Kehribarlı Platin Küpe, tur: kupe, seviye: 30, zirh: 3, day: 4, buz_direnci: 22, fiyat: 6300, renk: "#d08a20" }
+  - { kod: yakut_platin_kemer, ad: Yakutlu Platin Kemer, tur: kemer, seviye: 30, zirh: 5, guc: 3, kilic_savunmasi: 7, hancer_savunmasi: 7, fiyat: 4500, renk: "#c0303a" }
+  - { kod: zumrut_platin_kemer, ad: Zümrütlü Platin Kemer, tur: kemer, seviye: 30, zirh: 5, cev: 3, kilic_savunmasi: 7, hancer_savunmasi: 7, fiyat: 4500, renk: "#30a050" }
+  - { kod: safir_platin_kemer, ad: Safirli Platin Kemer, tur: kemer, seviye: 30, zirh: 5, zeka: 3, kilic_savunmasi: 7, hancer_savunmasi: 7, fiyat: 4500, renk: "#3050c0" }
+  - { kod: kehribar_platin_kemer, ad: Kehribarlı Platin Kemer, tur: kemer, seviye: 30, zirh: 5, day: 3, kilic_savunmasi: 7, hancer_savunmasi: 7, fiyat: 4500, renk: "#d08a20" }
+  - { kod: yakut_platin_kolye, ad: Yakutlu Platin Kolye, tur: kolye, seviye: 30, guc: 8, yildirim_direnci: 44, fiyat: 8100, renk: "#c0303a" }
+  - { kod: zumrut_platin_kolye, ad: Zümrütlü Platin Kolye, tur: kolye, seviye: 30, cev: 8, yildirim_direnci: 44, fiyat: 8100, renk: "#30a050" }
+  - { kod: safir_platin_kolye, ad: Safirli Platin Kolye, tur: kolye, seviye: 30, zeka: 8, yildirim_direnci: 44, fiyat: 8100, renk: "#3050c0" }
+  - { kod: kehribar_platin_kolye, ad: Kehribarlı Platin Kolye, tur: kolye, seviye: 30, day: 8, yildirim_direnci: 44, fiyat: 8100, renk: "#d08a20" }
 
   # ---- Takılar 40: Mithril (Yakut Güç, Zümrüt Çeviklik, Safir Zekâ, Kehribar Dayanıklılık) ----
-  - { kod: yakut_mithril_yuzuk, ad: Yakutlu Mithril Yüzük, tur: yuzuk, seviye: 40, saldiri: 8, guc: 6, fiyat: 11200, renk: "#c0303a" }
-  - { kod: zumrut_mithril_yuzuk, ad: Zümrütlü Mithril Yüzük, tur: yuzuk, seviye: 40, saldiri: 8, cev: 6, fiyat: 11200, renk: "#30a050" }
-  - { kod: safir_mithril_yuzuk, ad: Safirli Mithril Yüzük, tur: yuzuk, seviye: 40, saldiri: 8, zeka: 6, fiyat: 11200, renk: "#3050c0" }
-  - { kod: kehribar_mithril_yuzuk, ad: Kehribarlı Mithril Yüzük, tur: yuzuk, seviye: 40, saldiri: 8, day: 6, fiyat: 11200, renk: "#d08a20" }
-  - { kod: yakut_mithril_kupe, ad: Yakutlu Mithril Küpe, tur: kupe, seviye: 40, zirh: 4, guc: 6, fiyat: 11200, renk: "#c0303a" }
-  - { kod: zumrut_mithril_kupe, ad: Zümrütlü Mithril Küpe, tur: kupe, seviye: 40, zirh: 4, cev: 6, fiyat: 11200, renk: "#30a050" }
-  - { kod: safir_mithril_kupe, ad: Safirli Mithril Küpe, tur: kupe, seviye: 40, zirh: 4, zeka: 6, fiyat: 11200, renk: "#3050c0" }
-  - { kod: kehribar_mithril_kupe, ad: Kehribarlı Mithril Küpe, tur: kupe, seviye: 40, zirh: 4, day: 6, fiyat: 11200, renk: "#d08a20" }
-  - { kod: yakut_mithril_kemer, ad: Yakutlu Mithril Kemer, tur: kemer, seviye: 40, zirh: 7, guc: 4, fiyat: 8000, renk: "#c0303a" }
-  - { kod: zumrut_mithril_kemer, ad: Zümrütlü Mithril Kemer, tur: kemer, seviye: 40, zirh: 7, cev: 4, fiyat: 8000, renk: "#30a050" }
-  - { kod: safir_mithril_kemer, ad: Safirli Mithril Kemer, tur: kemer, seviye: 40, zirh: 7, zeka: 4, fiyat: 8000, renk: "#3050c0" }
-  - { kod: kehribar_mithril_kemer, ad: Kehribarlı Mithril Kemer, tur: kemer, seviye: 40, zirh: 7, day: 4, fiyat: 8000, renk: "#d08a20" }
-  - { kod: yakut_mithril_kolye, ad: Yakutlu Mithril Kolye, tur: kolye, seviye: 40, guc: 10, fiyat: 14400, renk: "#c0303a" }
-  - { kod: zumrut_mithril_kolye, ad: Zümrütlü Mithril Kolye, tur: kolye, seviye: 40, cev: 10, fiyat: 14400, renk: "#30a050" }
-  - { kod: safir_mithril_kolye, ad: Safirli Mithril Kolye, tur: kolye, seviye: 40, zeka: 10, fiyat: 14400, renk: "#3050c0" }
-  - { kod: kehribar_mithril_kolye, ad: Kehribarlı Mithril Kolye, tur: kolye, seviye: 40, day: 10, fiyat: 14400, renk: "#d08a20" }
+  - { kod: yakut_mithril_yuzuk, ad: Yakutlu Mithril Yüzük, tur: yuzuk, seviye: 40, saldiri: 8, guc: 6, alev_direnci: 30, fiyat: 11200, renk: "#c0303a" }
+  - { kod: zumrut_mithril_yuzuk, ad: Zümrütlü Mithril Yüzük, tur: yuzuk, seviye: 40, saldiri: 8, cev: 6, alev_direnci: 30, fiyat: 11200, renk: "#30a050" }
+  - { kod: safir_mithril_yuzuk, ad: Safirli Mithril Yüzük, tur: yuzuk, seviye: 40, saldiri: 8, zeka: 6, alev_direnci: 30, fiyat: 11200, renk: "#3050c0" }
+  - { kod: kehribar_mithril_yuzuk, ad: Kehribarlı Mithril Yüzük, tur: yuzuk, seviye: 40, saldiri: 8, day: 6, alev_direnci: 30, fiyat: 11200, renk: "#d08a20" }
+  - { kod: yakut_mithril_kupe, ad: Yakutlu Mithril Küpe, tur: kupe, seviye: 40, zirh: 4, guc: 6, buz_direnci: 30, fiyat: 11200, renk: "#c0303a" }
+  - { kod: zumrut_mithril_kupe, ad: Zümrütlü Mithril Küpe, tur: kupe, seviye: 40, zirh: 4, cev: 6, buz_direnci: 30, fiyat: 11200, renk: "#30a050" }
+  - { kod: safir_mithril_kupe, ad: Safirli Mithril Küpe, tur: kupe, seviye: 40, zirh: 4, zeka: 6, buz_direnci: 30, fiyat: 11200, renk: "#3050c0" }
+  - { kod: kehribar_mithril_kupe, ad: Kehribarlı Mithril Küpe, tur: kupe, seviye: 40, zirh: 4, day: 6, buz_direnci: 30, fiyat: 11200, renk: "#d08a20" }
+  - { kod: yakut_mithril_kemer, ad: Yakutlu Mithril Kemer, tur: kemer, seviye: 40, zirh: 7, guc: 4, kilic_savunmasi: 9, hancer_savunmasi: 9, fiyat: 8000, renk: "#c0303a" }
+  - { kod: zumrut_mithril_kemer, ad: Zümrütlü Mithril Kemer, tur: kemer, seviye: 40, zirh: 7, cev: 4, kilic_savunmasi: 9, hancer_savunmasi: 9, fiyat: 8000, renk: "#30a050" }
+  - { kod: safir_mithril_kemer, ad: Safirli Mithril Kemer, tur: kemer, seviye: 40, zirh: 7, zeka: 4, kilic_savunmasi: 9, hancer_savunmasi: 9, fiyat: 8000, renk: "#3050c0" }
+  - { kod: kehribar_mithril_kemer, ad: Kehribarlı Mithril Kemer, tur: kemer, seviye: 40, zirh: 7, day: 4, kilic_savunmasi: 9, hancer_savunmasi: 9, fiyat: 8000, renk: "#d08a20" }
+  - { kod: yakut_mithril_kolye, ad: Yakutlu Mithril Kolye, tur: kolye, seviye: 40, guc: 10, yildirim_direnci: 60, fiyat: 14400, renk: "#c0303a" }
+  - { kod: zumrut_mithril_kolye, ad: Zümrütlü Mithril Kolye, tur: kolye, seviye: 40, cev: 10, yildirim_direnci: 60, fiyat: 14400, renk: "#30a050" }
+  - { kod: safir_mithril_kolye, ad: Safirli Mithril Kolye, tur: kolye, seviye: 40, zeka: 10, yildirim_direnci: 60, fiyat: 14400, renk: "#3050c0" }
+  - { kod: kehribar_mithril_kolye, ad: Kehribarlı Mithril Kolye, tur: kolye, seviye: 40, day: 10, yildirim_direnci: 60, fiyat: 14400, renk: "#d08a20" }
 
   # ---- Takılar 50: Kadim (Yakut Güç, Zümrüt Çeviklik, Safir Zekâ, Kehribar Dayanıklılık) ----
-  - { kod: yakut_kadim_yuzuk, ad: Yakutlu Kadim Yüzük, tur: yuzuk, seviye: 50, saldiri: 10, guc: 7, fiyat: 17500, renk: "#c0303a" }
-  - { kod: zumrut_kadim_yuzuk, ad: Zümrütlü Kadim Yüzük, tur: yuzuk, seviye: 50, saldiri: 10, cev: 7, fiyat: 17500, renk: "#30a050" }
-  - { kod: safir_kadim_yuzuk, ad: Safirli Kadim Yüzük, tur: yuzuk, seviye: 50, saldiri: 10, zeka: 7, fiyat: 17500, renk: "#3050c0" }
-  - { kod: kehribar_kadim_yuzuk, ad: Kehribarlı Kadim Yüzük, tur: yuzuk, seviye: 50, saldiri: 10, day: 7, fiyat: 17500, renk: "#d08a20" }
-  - { kod: yakut_kadim_kupe, ad: Yakutlu Kadim Küpe, tur: kupe, seviye: 50, zirh: 5, guc: 7, fiyat: 17500, renk: "#c0303a" }
-  - { kod: zumrut_kadim_kupe, ad: Zümrütlü Kadim Küpe, tur: kupe, seviye: 50, zirh: 5, cev: 7, fiyat: 17500, renk: "#30a050" }
-  - { kod: safir_kadim_kupe, ad: Safirli Kadim Küpe, tur: kupe, seviye: 50, zirh: 5, zeka: 7, fiyat: 17500, renk: "#3050c0" }
-  - { kod: kehribar_kadim_kupe, ad: Kehribarlı Kadim Küpe, tur: kupe, seviye: 50, zirh: 5, day: 7, fiyat: 17500, renk: "#d08a20" }
-  - { kod: yakut_kadim_kemer, ad: Yakutlu Kadim Kemer, tur: kemer, seviye: 50, zirh: 8, guc: 5, fiyat: 12500, renk: "#c0303a" }
-  - { kod: zumrut_kadim_kemer, ad: Zümrütlü Kadim Kemer, tur: kemer, seviye: 50, zirh: 8, cev: 5, fiyat: 12500, renk: "#30a050" }
-  - { kod: safir_kadim_kemer, ad: Safirli Kadim Kemer, tur: kemer, seviye: 50, zirh: 8, zeka: 5, fiyat: 12500, renk: "#3050c0" }
-  - { kod: kehribar_kadim_kemer, ad: Kehribarlı Kadim Kemer, tur: kemer, seviye: 50, zirh: 8, day: 5, fiyat: 12500, renk: "#d08a20" }
-  - { kod: yakut_kadim_kolye, ad: Yakutlu Kadim Kolye, tur: kolye, seviye: 50, guc: 12, fiyat: 22500, renk: "#c0303a" }
-  - { kod: zumrut_kadim_kolye, ad: Zümrütlü Kadim Kolye, tur: kolye, seviye: 50, cev: 12, fiyat: 22500, renk: "#30a050" }
-  - { kod: safir_kadim_kolye, ad: Safirli Kadim Kolye, tur: kolye, seviye: 50, zeka: 12, fiyat: 22500, renk: "#3050c0" }
-  - { kod: kehribar_kadim_kolye, ad: Kehribarlı Kadim Kolye, tur: kolye, seviye: 50, day: 12, fiyat: 22500, renk: "#d08a20" }
+  - { kod: yakut_kadim_yuzuk, ad: Yakutlu Kadim Yüzük, tur: yuzuk, seviye: 50, saldiri: 10, guc: 7, alev_direnci: 38, fiyat: 17500, renk: "#c0303a" }
+  - { kod: zumrut_kadim_yuzuk, ad: Zümrütlü Kadim Yüzük, tur: yuzuk, seviye: 50, saldiri: 10, cev: 7, alev_direnci: 38, fiyat: 17500, renk: "#30a050" }
+  - { kod: safir_kadim_yuzuk, ad: Safirli Kadim Yüzük, tur: yuzuk, seviye: 50, saldiri: 10, zeka: 7, alev_direnci: 38, fiyat: 17500, renk: "#3050c0" }
+  - { kod: kehribar_kadim_yuzuk, ad: Kehribarlı Kadim Yüzük, tur: yuzuk, seviye: 50, saldiri: 10, day: 7, alev_direnci: 38, fiyat: 17500, renk: "#d08a20" }
+  - { kod: yakut_kadim_kupe, ad: Yakutlu Kadim Küpe, tur: kupe, seviye: 50, zirh: 5, guc: 7, buz_direnci: 38, fiyat: 17500, renk: "#c0303a" }
+  - { kod: zumrut_kadim_kupe, ad: Zümrütlü Kadim Küpe, tur: kupe, seviye: 50, zirh: 5, cev: 7, buz_direnci: 38, fiyat: 17500, renk: "#30a050" }
+  - { kod: safir_kadim_kupe, ad: Safirli Kadim Küpe, tur: kupe, seviye: 50, zirh: 5, zeka: 7, buz_direnci: 38, fiyat: 17500, renk: "#3050c0" }
+  - { kod: kehribar_kadim_kupe, ad: Kehribarlı Kadim Küpe, tur: kupe, seviye: 50, zirh: 5, day: 7, buz_direnci: 38, fiyat: 17500, renk: "#d08a20" }
+  - { kod: yakut_kadim_kemer, ad: Yakutlu Kadim Kemer, tur: kemer, seviye: 50, zirh: 8, guc: 5, kilic_savunmasi: 11, hancer_savunmasi: 11, fiyat: 12500, renk: "#c0303a" }
+  - { kod: zumrut_kadim_kemer, ad: Zümrütlü Kadim Kemer, tur: kemer, seviye: 50, zirh: 8, cev: 5, kilic_savunmasi: 11, hancer_savunmasi: 11, fiyat: 12500, renk: "#30a050" }
+  - { kod: safir_kadim_kemer, ad: Safirli Kadim Kemer, tur: kemer, seviye: 50, zirh: 8, zeka: 5, kilic_savunmasi: 11, hancer_savunmasi: 11, fiyat: 12500, renk: "#3050c0" }
+  - { kod: kehribar_kadim_kemer, ad: Kehribarlı Kadim Kemer, tur: kemer, seviye: 50, zirh: 8, day: 5, kilic_savunmasi: 11, hancer_savunmasi: 11, fiyat: 12500, renk: "#d08a20" }
+  - { kod: yakut_kadim_kolye, ad: Yakutlu Kadim Kolye, tur: kolye, seviye: 50, guc: 12, yildirim_direnci: 76, fiyat: 22500, renk: "#c0303a" }
+  - { kod: zumrut_kadim_kolye, ad: Zümrütlü Kadim Kolye, tur: kolye, seviye: 50, cev: 12, yildirim_direnci: 76, fiyat: 22500, renk: "#30a050" }
+  - { kod: safir_kadim_kolye, ad: Safirli Kadim Kolye, tur: kolye, seviye: 50, zeka: 12, yildirim_direnci: 76, fiyat: 22500, renk: "#3050c0" }
+  - { kod: kehribar_kadim_kolye, ad: Kehribarlı Kadim Kolye, tur: kolye, seviye: 50, day: 12, yildirim_direnci: 76, fiyat: 22500, renk: "#d08a20" }
 
   # ---- Takılar 60: Göksel (Yakut Güç, Zümrüt Çeviklik, Safir Zekâ, Kehribar Dayanıklılık) ----
-  - { kod: yakut_goksel_yuzuk, ad: Yakutlu Göksel Yüzük, tur: yuzuk, seviye: 60, saldiri: 12, guc: 9, fiyat: 25200, renk: "#c0303a" }
-  - { kod: zumrut_goksel_yuzuk, ad: Zümrütlü Göksel Yüzük, tur: yuzuk, seviye: 60, saldiri: 12, cev: 9, fiyat: 25200, renk: "#30a050" }
-  - { kod: safir_goksel_yuzuk, ad: Safirli Göksel Yüzük, tur: yuzuk, seviye: 60, saldiri: 12, zeka: 9, fiyat: 25200, renk: "#3050c0" }
-  - { kod: kehribar_goksel_yuzuk, ad: Kehribarlı Göksel Yüzük, tur: yuzuk, seviye: 60, saldiri: 12, day: 9, fiyat: 25200, renk: "#d08a20" }
-  - { kod: yakut_goksel_kupe, ad: Yakutlu Göksel Küpe, tur: kupe, seviye: 60, zirh: 6, guc: 9, fiyat: 25200, renk: "#c0303a" }
-  - { kod: zumrut_goksel_kupe, ad: Zümrütlü Göksel Küpe, tur: kupe, seviye: 60, zirh: 6, cev: 9, fiyat: 25200, renk: "#30a050" }
-  - { kod: safir_goksel_kupe, ad: Safirli Göksel Küpe, tur: kupe, seviye: 60, zirh: 6, zeka: 9, fiyat: 25200, renk: "#3050c0" }
-  - { kod: kehribar_goksel_kupe, ad: Kehribarlı Göksel Küpe, tur: kupe, seviye: 60, zirh: 6, day: 9, fiyat: 25200, renk: "#d08a20" }
-  - { kod: yakut_goksel_kemer, ad: Yakutlu Göksel Kemer, tur: kemer, seviye: 60, zirh: 10, guc: 6, fiyat: 18000, renk: "#c0303a" }
-  - { kod: zumrut_goksel_kemer, ad: Zümrütlü Göksel Kemer, tur: kemer, seviye: 60, zirh: 10, cev: 6, fiyat: 18000, renk: "#30a050" }
-  - { kod: safir_goksel_kemer, ad: Safirli Göksel Kemer, tur: kemer, seviye: 60, zirh: 10, zeka: 6, fiyat: 18000, renk: "#3050c0" }
-  - { kod: kehribar_goksel_kemer, ad: Kehribarlı Göksel Kemer, tur: kemer, seviye: 60, zirh: 10, day: 6, fiyat: 18000, renk: "#d08a20" }
-  - { kod: yakut_goksel_kolye, ad: Yakutlu Göksel Kolye, tur: kolye, seviye: 60, guc: 15, fiyat: 32400, renk: "#c0303a" }
-  - { kod: zumrut_goksel_kolye, ad: Zümrütlü Göksel Kolye, tur: kolye, seviye: 60, cev: 15, fiyat: 32400, renk: "#30a050" }
-  - { kod: safir_goksel_kolye, ad: Safirli Göksel Kolye, tur: kolye, seviye: 60, zeka: 15, fiyat: 32400, renk: "#3050c0" }
-  - { kod: kehribar_goksel_kolye, ad: Kehribarlı Göksel Kolye, tur: kolye, seviye: 60, day: 15, fiyat: 32400, renk: "#d08a20" }
+  - { kod: yakut_goksel_yuzuk, ad: Yakutlu Göksel Yüzük, tur: yuzuk, seviye: 60, saldiri: 12, guc: 9, alev_direnci: 45, fiyat: 25200, renk: "#c0303a" }
+  - { kod: zumrut_goksel_yuzuk, ad: Zümrütlü Göksel Yüzük, tur: yuzuk, seviye: 60, saldiri: 12, cev: 9, alev_direnci: 45, fiyat: 25200, renk: "#30a050" }
+  - { kod: safir_goksel_yuzuk, ad: Safirli Göksel Yüzük, tur: yuzuk, seviye: 60, saldiri: 12, zeka: 9, alev_direnci: 45, fiyat: 25200, renk: "#3050c0" }
+  - { kod: kehribar_goksel_yuzuk, ad: Kehribarlı Göksel Yüzük, tur: yuzuk, seviye: 60, saldiri: 12, day: 9, alev_direnci: 45, fiyat: 25200, renk: "#d08a20" }
+  - { kod: yakut_goksel_kupe, ad: Yakutlu Göksel Küpe, tur: kupe, seviye: 60, zirh: 6, guc: 9, buz_direnci: 45, fiyat: 25200, renk: "#c0303a" }
+  - { kod: zumrut_goksel_kupe, ad: Zümrütlü Göksel Küpe, tur: kupe, seviye: 60, zirh: 6, cev: 9, buz_direnci: 45, fiyat: 25200, renk: "#30a050" }
+  - { kod: safir_goksel_kupe, ad: Safirli Göksel Küpe, tur: kupe, seviye: 60, zirh: 6, zeka: 9, buz_direnci: 45, fiyat: 25200, renk: "#3050c0" }
+  - { kod: kehribar_goksel_kupe, ad: Kehribarlı Göksel Küpe, tur: kupe, seviye: 60, zirh: 6, day: 9, buz_direnci: 45, fiyat: 25200, renk: "#d08a20" }
+  - { kod: yakut_goksel_kemer, ad: Yakutlu Göksel Kemer, tur: kemer, seviye: 60, zirh: 10, guc: 6, kilic_savunmasi: 13, hancer_savunmasi: 13, fiyat: 18000, renk: "#c0303a" }
+  - { kod: zumrut_goksel_kemer, ad: Zümrütlü Göksel Kemer, tur: kemer, seviye: 60, zirh: 10, cev: 6, kilic_savunmasi: 13, hancer_savunmasi: 13, fiyat: 18000, renk: "#30a050" }
+  - { kod: safir_goksel_kemer, ad: Safirli Göksel Kemer, tur: kemer, seviye: 60, zirh: 10, zeka: 6, kilic_savunmasi: 13, hancer_savunmasi: 13, fiyat: 18000, renk: "#3050c0" }
+  - { kod: kehribar_goksel_kemer, ad: Kehribarlı Göksel Kemer, tur: kemer, seviye: 60, zirh: 10, day: 6, kilic_savunmasi: 13, hancer_savunmasi: 13, fiyat: 18000, renk: "#d08a20" }
+  - { kod: yakut_goksel_kolye, ad: Yakutlu Göksel Kolye, tur: kolye, seviye: 60, guc: 15, yildirim_direnci: 90, fiyat: 32400, renk: "#c0303a" }
+  - { kod: zumrut_goksel_kolye, ad: Zümrütlü Göksel Kolye, tur: kolye, seviye: 60, cev: 15, yildirim_direnci: 90, fiyat: 32400, renk: "#30a050" }
+  - { kod: safir_goksel_kolye, ad: Safirli Göksel Kolye, tur: kolye, seviye: 60, zeka: 15, yildirim_direnci: 90, fiyat: 32400, renk: "#3050c0" }
+  - { kod: kehribar_goksel_kolye, ad: Kehribarlı Göksel Kolye, tur: kolye, seviye: 60, day: 15, yildirim_direnci: 90, fiyat: 32400, renk: "#d08a20" }
 
   # ---- Nadir eşyalar: cayirlar ----
   - { kod: tavsan_kurku_cizme, ad: Tavşan Kürkü Çizme, tur: cizme, seviye: 1, zirh: 1, cev: 1, fiyat: 200, nadir: true, renk: "#4a7ad0", aciklama: "Çayır Tavşanı düşürür." }

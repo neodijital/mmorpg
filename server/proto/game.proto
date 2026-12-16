@@ -410,6 +410,12 @@ message ItemDef {
   string tier = 22;       // yükseltilebilen eşyada kademe: hafif, orta, yuksek (değilse boş)
   string model = 23;      // silahın elde görünen 3B modeli (client-godot/Silahlar/<model>.glb); boşsa sınıfın standart silahı
   string source = 24;     // "boss": sadece bosstan, "kutu": sadece kutudan çıkar (boşsa normal)
+  // Takı dirençleri (kurgu 3.4): yüzük alev, küpe buz, kolye yıldırım; kemer Kılıç/Hançer Savunması (yüzde)
+  int32 fire_resist = 25;
+  int32 ice_resist = 26;
+  int32 lightning_resist = 27;
+  int32 sword_defense = 28;
+  int32 dagger_defense = 29;
 }
 
 message SkillDef {
@@ -424,6 +430,7 @@ message SkillDef {
   string area = 9;        // tek, kendi_cevresi, hedef_cevresi
   float radius = 10;
   string description = 11;
+  string element = 12;    // alev, buz, yildirim: büyü hasarı (kurgu 3.4); boşsa fiziksel
 }
 
 message MonsterDef {

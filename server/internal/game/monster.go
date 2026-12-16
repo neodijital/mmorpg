@@ -314,7 +314,7 @@ func (w *World) updateMonster(m *Monster, now time.Time, dt float32) {
 		w.faceToward(m, p.X, p.Z)
 		if now.After(m.nextAttack) {
 			m.nextAttack = now.Add(time.Duration(m.def.SaldiriAraligi * float64(time.Second)))
-			amount, kind := rollHit(w.data, w.rng, m.fighter(), p.fighter(), 1, 0)
+			amount, kind := rollHit(w.data, w.rng, m.fighter(), p.fighter(), 1, 0, "")
 			w.emitCombat(m.ID, p.ID, "", amount, kind, p.X, p.Z)
 			p.lastCombat = now
 			if kind != pb.CombatKind_MISS {

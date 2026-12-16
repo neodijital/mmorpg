@@ -4,6 +4,8 @@
 # carpan: saldırı gücünün katı (1.8 = saldırının 1,8 katı). İyileştirmede iyileştirme miktarı = saldırı × carpan.
 # menzil: metre; 0 yazarsan sınıfın normal saldırı menzili kullanılır.
 # bekleme: saniye. ek_kritik: kritik şansına eklenir (0.3 = +%30).
+# element: alev | buz | yildirim. Elementi olan skill büyü hasarı verir: %20 fazla vurur, zırh etkilemez, hedefin o
+#          elementteki direnci azaltır (kurgu 3.4, genel.yaml → dovus.buyu_carpani). Elementsiz skill fiziksel vurur.
 
 yetenekler:
   # ---- Savaşçı ----
@@ -89,6 +91,7 @@ yetenekler:
     tur: hasar
     alan: tek
     carpan: 1.8
+    element: alev
     aciklama: Hedefe bir ateş topu fırlatır.
   - kod: buz_mizragi
     ad: Buz Mızrağı
@@ -100,6 +103,7 @@ yetenekler:
     tur: hasar
     alan: tek
     carpan: 2.4
+    element: buz
     aciklama: Keskin bir buz mızrağı.
   - kod: alev_yagmuru
     ad: Alev Yağmuru
@@ -112,6 +116,7 @@ yetenekler:
     alan: hedef_cevresi
     yaricap: 5
     carpan: 1.6
+    element: alev
     aciklama: Hedefin 5 m çevresine alev yağdırır.
 
   # ---- Sağlıkçı ----
@@ -136,6 +141,7 @@ yetenekler:
     tur: hasar
     alan: tek
     carpan: 1.6
+    element: yildirim
     aciklama: Düşmanı yakan kutsal bir ışık.
   - kod: toplu_sifa
     ad: Toplu Şifa

@@ -28,6 +28,12 @@ dovus:
   ortak_bekleme: 0.8
   # Menzil kontrolünde ağ gecikmesi için pay (metre)
   menzil_payi: 1.5
+  # Büyü hasarı (kurgu 3.4, Yavuz kararı 16.12.2026). Elementi (alev, buz, yildirim) olan skill'ler büyüdür:
+  # Hasar = Saldırı × skill çarpanı × buyu_carpani × rastgele × direnc_olcegi / (direnc_olcegi + hedefin o elementteki direnci).
+  # Zırh büyüyü etkilemez. Dirençler yalnız takılardan gelir (esyalar.yaml: alev_direnci, buz_direnci, yildirim_direnci).
+  # Fiziksel vuruşta kemerin Kılıç Savunması (Savaşçı'ya karşı) ve Hançer Savunması (Çevik'e karşı) kalan hasarı yüzde azaltır.
+  buyu_carpani: 1.2
+  direnc_olcegi: 100
   # XP ve drop kime gider: en_cok_hasar (en çok hasar veren) veya son_vurus (son vuruşu yapan)
   odul_kime: en_cok_hasar
 

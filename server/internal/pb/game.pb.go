@@ -3179,33 +3179,39 @@ func (x *SkillUsed) GetCooldownMs() int32 {
 }
 
 type ItemDef struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Type          string                 `protobuf:"bytes,3,opt,name=type,proto3" json:"type,omitempty"` // iksir, silah, zirh, kask, eldiven, cizme, yuzuk, kupe, kemer, kolye, diger
-	EquipSlot     EquipSlot              `protobuf:"varint,4,opt,name=equip_slot,json=equipSlot,proto3,enum=mmo.EquipSlot" json:"equip_slot,omitempty"`
-	Level         int32                  `protobuf:"varint,5,opt,name=level,proto3" json:"level,omitempty"`
-	Classes       []CharacterClass       `protobuf:"varint,6,rep,packed,name=classes,proto3,enum=mmo.CharacterClass" json:"classes,omitempty"` // boşsa herkes
-	Attack        int32                  `protobuf:"varint,7,opt,name=attack,proto3" json:"attack,omitempty"`
-	Armor         int32                  `protobuf:"varint,8,opt,name=armor,proto3" json:"armor,omitempty"`
-	Str           int32                  `protobuf:"varint,9,opt,name=str,proto3" json:"str,omitempty"`
-	Dex           int32                  `protobuf:"varint,10,opt,name=dex,proto3" json:"dex,omitempty"`
-	Int           int32                  `protobuf:"varint,11,opt,name=int,proto3" json:"int,omitempty"`
-	Vit           int32                  `protobuf:"varint,12,opt,name=vit,proto3" json:"vit,omitempty"`
-	HealHp        int32                  `protobuf:"varint,13,opt,name=heal_hp,json=healHp,proto3" json:"heal_hp,omitempty"`
-	HealMp        int32                  `protobuf:"varint,14,opt,name=heal_mp,json=healMp,proto3" json:"heal_mp,omitempty"`
-	Price         int64                  `protobuf:"varint,15,opt,name=price,proto3" json:"price,omitempty"`                          // NPC'den alış fiyatı
-	SellPrice     int64                  `protobuf:"varint,16,opt,name=sell_price,json=sellPrice,proto3" json:"sell_price,omitempty"` // NPC'ye satış fiyatı
-	Rare          bool                   `protobuf:"varint,17,opt,name=rare,proto3" json:"rare,omitempty"`
-	MaxStack      int32                  `protobuf:"varint,18,opt,name=max_stack,json=maxStack,proto3" json:"max_stack,omitempty"`
-	Description   string                 `protobuf:"bytes,19,opt,name=description,proto3" json:"description,omitempty"`
-	Color         string                 `protobuf:"bytes,20,opt,name=color,proto3" json:"color,omitempty"`    // "#rrggbb", simge rengi
-	Unique        bool                   `protobuf:"varint,21,opt,name=unique,proto3" json:"unique,omitempty"` // boss eşyası (adı altın renginde)
-	Tier          string                 `protobuf:"bytes,22,opt,name=tier,proto3" json:"tier,omitempty"`      // yükseltilebilen eşyada kademe: hafif, orta, yuksek (değilse boş)
-	Model         string                 `protobuf:"bytes,23,opt,name=model,proto3" json:"model,omitempty"`    // silahın elde görünen 3B modeli (client-godot/Silahlar/<model>.glb); boşsa sınıfın standart silahı
-	Source        string                 `protobuf:"bytes,24,opt,name=source,proto3" json:"source,omitempty"`  // "boss": sadece bosstan, "kutu": sadece kutudan çıkar (boşsa normal)
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	Id          string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name        string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Type        string                 `protobuf:"bytes,3,opt,name=type,proto3" json:"type,omitempty"` // iksir, silah, zirh, kask, eldiven, cizme, yuzuk, kupe, kemer, kolye, diger
+	EquipSlot   EquipSlot              `protobuf:"varint,4,opt,name=equip_slot,json=equipSlot,proto3,enum=mmo.EquipSlot" json:"equip_slot,omitempty"`
+	Level       int32                  `protobuf:"varint,5,opt,name=level,proto3" json:"level,omitempty"`
+	Classes     []CharacterClass       `protobuf:"varint,6,rep,packed,name=classes,proto3,enum=mmo.CharacterClass" json:"classes,omitempty"` // boşsa herkes
+	Attack      int32                  `protobuf:"varint,7,opt,name=attack,proto3" json:"attack,omitempty"`
+	Armor       int32                  `protobuf:"varint,8,opt,name=armor,proto3" json:"armor,omitempty"`
+	Str         int32                  `protobuf:"varint,9,opt,name=str,proto3" json:"str,omitempty"`
+	Dex         int32                  `protobuf:"varint,10,opt,name=dex,proto3" json:"dex,omitempty"`
+	Int         int32                  `protobuf:"varint,11,opt,name=int,proto3" json:"int,omitempty"`
+	Vit         int32                  `protobuf:"varint,12,opt,name=vit,proto3" json:"vit,omitempty"`
+	HealHp      int32                  `protobuf:"varint,13,opt,name=heal_hp,json=healHp,proto3" json:"heal_hp,omitempty"`
+	HealMp      int32                  `protobuf:"varint,14,opt,name=heal_mp,json=healMp,proto3" json:"heal_mp,omitempty"`
+	Price       int64                  `protobuf:"varint,15,opt,name=price,proto3" json:"price,omitempty"`                          // NPC'den alış fiyatı
+	SellPrice   int64                  `protobuf:"varint,16,opt,name=sell_price,json=sellPrice,proto3" json:"sell_price,omitempty"` // NPC'ye satış fiyatı
+	Rare        bool                   `protobuf:"varint,17,opt,name=rare,proto3" json:"rare,omitempty"`
+	MaxStack    int32                  `protobuf:"varint,18,opt,name=max_stack,json=maxStack,proto3" json:"max_stack,omitempty"`
+	Description string                 `protobuf:"bytes,19,opt,name=description,proto3" json:"description,omitempty"`
+	Color       string                 `protobuf:"bytes,20,opt,name=color,proto3" json:"color,omitempty"`    // "#rrggbb", simge rengi
+	Unique      bool                   `protobuf:"varint,21,opt,name=unique,proto3" json:"unique,omitempty"` // boss eşyası (adı altın renginde)
+	Tier        string                 `protobuf:"bytes,22,opt,name=tier,proto3" json:"tier,omitempty"`      // yükseltilebilen eşyada kademe: hafif, orta, yuksek (değilse boş)
+	Model       string                 `protobuf:"bytes,23,opt,name=model,proto3" json:"model,omitempty"`    // silahın elde görünen 3B modeli (client-godot/Silahlar/<model>.glb); boşsa sınıfın standart silahı
+	Source      string                 `protobuf:"bytes,24,opt,name=source,proto3" json:"source,omitempty"`  // "boss": sadece bosstan, "kutu": sadece kutudan çıkar (boşsa normal)
+	// Takı dirençleri (kurgu 3.4): yüzük alev, küpe buz, kolye yıldırım; kemer Kılıç/Hançer Savunması (yüzde)
+	FireResist      int32 `protobuf:"varint,25,opt,name=fire_resist,json=fireResist,proto3" json:"fire_resist,omitempty"`
+	IceResist       int32 `protobuf:"varint,26,opt,name=ice_resist,json=iceResist,proto3" json:"ice_resist,omitempty"`
+	LightningResist int32 `protobuf:"varint,27,opt,name=lightning_resist,json=lightningResist,proto3" json:"lightning_resist,omitempty"`
+	SwordDefense    int32 `protobuf:"varint,28,opt,name=sword_defense,json=swordDefense,proto3" json:"sword_defense,omitempty"`
+	DaggerDefense   int32 `protobuf:"varint,29,opt,name=dagger_defense,json=daggerDefense,proto3" json:"dagger_defense,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *ItemDef) Reset() {
@@ -3406,6 +3412,41 @@ func (x *ItemDef) GetSource() string {
 	return ""
 }
 
+func (x *ItemDef) GetFireResist() int32 {
+	if x != nil {
+		return x.FireResist
+	}
+	return 0
+}
+
+func (x *ItemDef) GetIceResist() int32 {
+	if x != nil {
+		return x.IceResist
+	}
+	return 0
+}
+
+func (x *ItemDef) GetLightningResist() int32 {
+	if x != nil {
+		return x.LightningResist
+	}
+	return 0
+}
+
+func (x *ItemDef) GetSwordDefense() int32 {
+	if x != nil {
+		return x.SwordDefense
+	}
+	return 0
+}
+
+func (x *ItemDef) GetDaggerDefense() int32 {
+	if x != nil {
+		return x.DaggerDefense
+	}
+	return 0
+}
+
 type SkillDef struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -3419,6 +3460,7 @@ type SkillDef struct {
 	Area          string                 `protobuf:"bytes,9,opt,name=area,proto3" json:"area,omitempty"` // tek, kendi_cevresi, hedef_cevresi
 	Radius        float32                `protobuf:"fixed32,10,opt,name=radius,proto3" json:"radius,omitempty"`
 	Description   string                 `protobuf:"bytes,11,opt,name=description,proto3" json:"description,omitempty"`
+	Element       string                 `protobuf:"bytes,12,opt,name=element,proto3" json:"element,omitempty"` // alev, buz, yildirim: büyü hasarı (kurgu 3.4); boşsa fiziksel
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3526,6 +3568,13 @@ func (x *SkillDef) GetRadius() float32 {
 func (x *SkillDef) GetDescription() string {
 	if x != nil {
 		return x.Description
+	}
+	return ""
+}
+
+func (x *SkillDef) GetElement() string {
+	if x != nil {
+		return x.Element
 	}
 	return ""
 }
@@ -9784,7 +9833,7 @@ const file_game_proto_rawDesc = "" +
 	"\tSkillUsed\x12\x19\n" +
 	"\bskill_id\x18\x01 \x01(\tR\askillId\x12\x1f\n" +
 	"\vcooldown_ms\x18\x02 \x01(\x05R\n" +
-	"cooldownMs\"\xd5\x04\n" +
+	"cooldownMs\"\x8c\x06\n" +
 	"\aItemDef\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
@@ -9812,7 +9861,14 @@ const file_game_proto_rawDesc = "" +
 	"\x06unique\x18\x15 \x01(\bR\x06unique\x12\x12\n" +
 	"\x04tier\x18\x16 \x01(\tR\x04tier\x12\x14\n" +
 	"\x05model\x18\x17 \x01(\tR\x05model\x12\x16\n" +
-	"\x06source\x18\x18 \x01(\tR\x06source\"\x98\x02\n" +
+	"\x06source\x18\x18 \x01(\tR\x06source\x12\x1f\n" +
+	"\vfire_resist\x18\x19 \x01(\x05R\n" +
+	"fireResist\x12\x1d\n" +
+	"\n" +
+	"ice_resist\x18\x1a \x01(\x05R\ticeResist\x12)\n" +
+	"\x10lightning_resist\x18\x1b \x01(\x05R\x0flightningResist\x12#\n" +
+	"\rsword_defense\x18\x1c \x01(\x05R\fswordDefense\x12%\n" +
+	"\x0edagger_defense\x18\x1d \x01(\x05R\rdaggerDefense\"\xb2\x02\n" +
 	"\bSkillDef\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12)\n" +
@@ -9826,7 +9882,8 @@ const file_game_proto_rawDesc = "" +
 	"\x04area\x18\t \x01(\tR\x04area\x12\x16\n" +
 	"\x06radius\x18\n" +
 	" \x01(\x02R\x06radius\x12 \n" +
-	"\vdescription\x18\v \x01(\tR\vdescription\"\x86\x01\n" +
+	"\vdescription\x18\v \x01(\tR\vdescription\x12\x18\n" +
+	"\aelement\x18\f \x01(\tR\aelement\"\x86\x01\n" +
 	"\n" +
 	"MonsterDef\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +

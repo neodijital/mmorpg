@@ -10,7 +10,8 @@ import (
 )
 
 func (p *Player) fighter() fighter {
-	return fighter{Level: p.Level, Attack: p.dv.Attack, Armor: p.dv.Armor, Dex: p.dv.Stats.Cev, Crit: p.dv.Crit}
+	return fighter{Level: p.Level, Attack: p.dv.Attack, Armor: p.dv.Armor, Dex: p.dv.Stats.Cev, Crit: p.dv.Crit,
+		Class: p.Class, Res: p.dv.Res}
 }
 
 // recalc, seviye/özellik/ekipman değişince dövüş değerlerini yeniden hesaplar.
@@ -244,7 +245,7 @@ func (w *World) updatePlayerCombat(p *Player, now time.Time) {
 			cl := w.data.Classes[p.Class]
 			p.nextAttack = now.Add(time.Duration(cl.SaldiriAraligi * float64(time.Second)))
 			p.lastCombat = now
-			amount, kind := rollHit(w.data, w.rng, p.fighter(), m.fighter(), 1, 0)
+			amount, kind := rollHit(w.data, w.rng, p.fighter(), m.fighter(), 1, 0, "")
 			w.emitCombat(p.ID, m.ID, "", amount, kind, m.X, m.Z)
 			if kind != pb.CombatKind_MISS {
 				w.damageMonster(m, p, amount, now)
@@ -312,7 +313,7 @@ func (w *World) handleUseSkill(p *Player, req *pb.UseSkillRequest) {
 		}
 		w.spendSkill(p, sk, now)
 		hit := func(m *Monster) {
-			amount, kind := rollHit(w.data, w.rng, p.fighter(), m.fighter(), sk.Carpan, sk.EkKritik)
+			amount, kind := rollHit(w.data, w.rng, p.fighter(), m.fighter(), sk.Carpan, sk.EkKritik, sk.Element)
 			w.emitCombat(p.ID, m.ID, sk.Kod, amount, kind, m.X, m.Z)
 			if kind != pb.CombatKind_MISS {
 				w.damageMonster(m, p, amount, now)

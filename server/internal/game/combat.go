@@ -16,6 +16,25 @@ type derived struct {
 	Attack int32
 	Armor  int32
 	Crit   float64
+	Res    resists
+}
+
+// resists: takılardan gelen dirençler ve savunmalar (kurgu 3.4).
+type resists struct {
+	Fire, Ice, Lightning int32
+	Sword, Dagger        int32 // yüzde
+}
+
+func (r resists) of(elem string) int32 {
+	switch elem {
+	case gamedata.ElemFire:
+		return r.Fire
+	case gamedata.ElemIce:
+		return r.Ice
+	case gamedata.ElemLightning:
+		return r.Lightning
+	}
+	return 0
 }
 
 // computeDerived: kurgu belgesi "2. Karakter özellikleri" ve "3.2 Hasar formülü".
@@ -24,15 +43,21 @@ func computeDerived(d *gamedata.Data, class pb.CharacterClass, level int32, allo
 	dv := d.Genel.Dovus
 	st := d.BaseStats(class, level).Add(alloc)
 	var weaponAtk, gearArmor int32
+	var r derived
 	for slot := 1; slot < len(inv.Equip); slot++ {
 		if it := d.Items[inv.Equip[slot]]; it != nil {
 			st = st.Add(it.Bonus())
+			r.Res.Fire += it.AlevDirenci
+			r.Res.Ice += it.BuzDirenci
+			r.Res.Lightning += it.YildirimDirenci
+			r.Res.Sword += it.KilicSavunmasi
+			r.Res.Dagger += it.HancerSavunmasi
 			atk, arm := PlusStats(d, it, inv.EquipPlus[slot])
 			weaponAtk += atk
 			gearArmor += arm
 		}
 	}
-	r := derived{Stats: st}
+	r.Stats = st
 	r.MaxHP = max(1, cl.HP+(level-1)*cl.HPSeviyeBasi+st.Day*d.HPDayaniklilik)
 	r.MaxMP = max(0, cl.MP+(level-1)*cl.MPSeviyeBasi+st.Zeka*d.MPZeka)
 	r.Attack = max(1, weaponAtk+int32(math.Round(float64(st.Get(cl.AnaOzellik))*dv.AnaOzellikCarpani)))
@@ -48,10 +73,13 @@ type fighter struct {
 	Armor  int32
 	Dex    int32
 	Crit   float64
+	Class  pb.CharacterClass // oyuncunun sınıfı (canavarda CLASS_NONE)
+	Res    resists
 }
 
-// rollHit, bir vuruşun sonucunu hesaplar. mult: skill çarpanı (normal saldırıda 1).
-func rollHit(d *gamedata.Data, rng *rand.Rand, att, def fighter, mult, extraCrit float64) (int32, pb.CombatKind) {
+// rollHit, bir vuruşun sonucunu hesaplar. mult: skill çarpanı (normal saldırıda 1). elem: büyünün elementi
+// (alev, buz, yildirim); boşsa fiziksel vuruş. Kurgu 3.2 ve 3.4.
+func rollHit(d *gamedata.Data, rng *rand.Rand, att, def fighter, mult, extraCrit float64, elem string) (int32, pb.CombatKind) {
 	dv := d.Genel.Dovus
 	hit := dv.IsabetTaban - float64(def.Level-att.Level)*dv.SeviyeFarkiBasina - float64(def.Dex)*dv.KacinmaCeviklikBasina
 	hit = min(max(hit, dv.IsabetEnAz), dv.IsabetEnFazla)
@@ -60,8 +88,21 @@ func rollHit(d *gamedata.Data, rng *rand.Rand, att, def fighter, mult, extraCrit
 	}
 	atk := float64(att.Attack) * mult
 	roll := 1 + (rng.Float64()*2-1)*dv.RastgeleSapma
-	dmg := atk*roll - float64(def.Armor)*dv.ZirhEtkisi
-	dmg = max(dmg, atk*dv.EnAzHasarOrani)
+	var dmg float64
+	if elem != "" {
+		// Büyü: zırh etkilemez, hedefin o elementteki direnci azaltır.
+		dmg = atk * dv.BuyuCarpani * roll * dv.DirencOlcegi / (dv.DirencOlcegi + float64(max(0, def.Res.of(elem))))
+	} else {
+		dmg = atk*roll - float64(def.Armor)*dv.ZirhEtkisi
+		dmg = max(dmg, atk*dv.EnAzHasarOrani)
+		// Kılıç Savunması Savaşçı'nın, Hançer Savunması Çevik'in fiziksel vuruşunu yüzde azaltır.
+		switch att.Class {
+		case pb.CharacterClass_CLASS_WARRIOR:
+			dmg *= 1 - float64(min(def.Res.Sword, 90))/100
+		case pb.CharacterClass_CLASS_ROGUE:
+			dmg *= 1 - float64(min(def.Res.Dagger, 90))/100
+		}
+	}
 	kind := pb.CombatKind_HIT
 	if rng.Float64() < min(att.Crit+extraCrit, 1) {
 		dmg *= dv.KritikCarpani
