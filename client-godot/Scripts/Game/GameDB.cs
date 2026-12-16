@@ -250,6 +250,12 @@ public static class GameDB
         if (it.Dex > 0) stats.Add($"Çeviklik +{it.Dex}");
         if (it.Int > 0) stats.Add($"Zekâ +{it.Int}");
         if (it.Vit > 0) stats.Add($"Dayanıklılık +{it.Vit}");
+        // Takı dirençleri (kurgu 3.4)
+        if (it.FireResist > 0) stats.Add($"Alev Direnci +{it.FireResist}");
+        if (it.IceResist > 0) stats.Add($"Buz Direnci +{it.IceResist}");
+        if (it.LightningResist > 0) stats.Add($"Yıldırım Direnci +{it.LightningResist}");
+        if (it.SwordDefense > 0) stats.Add($"Kılıç Savunması %{it.SwordDefense}");
+        if (it.DaggerDefense > 0) stats.Add($"Hançer Savunması %{it.DaggerDefense}");
         foreach (var st in stats) sb.Append($"[color={Good}]• {st}[/color]\n");
         if (stats.Count == 0 && it.Type == "parsomen") sb.Append($"[color={Good}]• Demirci'de eşya yükseltmekte kullanılır[/color]\n");
         if (!string.IsNullOrEmpty(it.Description)) sb.Append($"[i][color={Dim}]{it.Description}[/color][/i]\n");
@@ -293,6 +299,11 @@ public static class GameDB
         Diff("Çeviklik", it.Dex, w?.Dex ?? 0);
         Diff("Zekâ", it.Int, w?.Int ?? 0);
         Diff("Dayanıklılık", it.Vit, w?.Vit ?? 0);
+        Diff("Alev Direnci", it.FireResist, w?.FireResist ?? 0);
+        Diff("Buz Direnci", it.IceResist, w?.IceResist ?? 0);
+        Diff("Yıldırım Direnci", it.LightningResist, w?.LightningResist ?? 0);
+        Diff("Kılıç Savunması", it.SwordDefense, w?.SwordDefense ?? 0);
+        Diff("Hançer Savunması", it.DaggerDefense, w?.DaggerDefense ?? 0);
         string diff = parts.Count == 0 ? $"[color={Dim}]aynı güçte[/color]" : string.Join("  ", parts);
         return $"[color={Dim}]Takılıya göre ({UiKit.EscapeBb(ItemName(worn.ItemId, worn.Plus))}):[/color] {diff}";
     }

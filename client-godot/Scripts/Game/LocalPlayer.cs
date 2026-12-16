@@ -13,6 +13,7 @@ public partial class LocalPlayer : Node3D
 
     /// Ekran joystick'i buraya yazar (-1..1). Y = ileri.
     public Vector2 MoveInput;
+    Google.Protobuf.Collections.RepeatedField<string> _shownFx;
 
     public float SendInterval = 0.1f;
 
@@ -123,6 +124,14 @@ public partial class LocalPlayer : Node3D
         Vector2 input = MoveInput;
         if (input.LengthSquared() < 0.01f && !GameUI.IsTyping) input = KeyboardInput();
         input = input.LimitLength(1f);
+        // Sersem, donmuş ya da kafesteyken yürünmez (sunucu da kabul etmez); etkiler adın üstünde görünür.
+        var fx = Client.Me?.Effects;
+        if (GameTexts.Immobile(fx)) input = Vector2.Zero;
+        if (fx != null && !fx.Equals(_shownFx))
+        {
+            _shownFx = fx;
+            Tag.SetEffects(fx);
+        }
         bool dead = Client.Me?.Dead ?? false;
         View.SetDead(dead);
         // Binek: sunucunun bildirdiği bineğe bin/in; binekteyken hız bineğin katı.

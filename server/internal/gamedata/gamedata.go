@@ -42,6 +42,11 @@ type Dovus struct {
 	OrtakBekleme           float64 `yaml:"ortak_bekleme"`
 	MenzilPayi             float64 `yaml:"menzil_payi"`
 	OdulKime               string  `yaml:"odul_kime"`
+	// Büyü hasarı (kurgu 3.4): Saldırı × skill çarpanı × buyu_carpani × rastgele × direnc_olcegi / (direnc_olcegi + direnç).
+	BuyuCarpani float64 `yaml:"buyu_carpani"`
+	// PvP'de kontrol etkileri bu kadar saniye içinde art arda zayıflar (kurgu 4.1).
+	KontrolAzalmaPenceresi float64 `yaml:"kontrol_azalma_penceresi"`
+	DirencOlcegi           float64 `yaml:"direnc_olcegi"`
 }
 
 type Yenilenme struct {
@@ -192,10 +197,11 @@ type DropKurali struct {
 
 // Parti: aynı ırktan oyuncular birlikte canavar keser.
 type Parti struct {
-	EnFazlaUye       int     `yaml:"en_fazla_uye"`
-	PaylasimMesafesi float64 `yaml:"paylasim_mesafesi"`
-	XPBonusUyeBasina float64 `yaml:"xp_bonus_uye_basina"`
-	DavetSuresi      float64 `yaml:"davet_suresi"`
+	EnFazlaUye         int     `yaml:"en_fazla_uye"`
+	EnFazlaSeviyeFarki int32   `yaml:"en_fazla_seviye_farki"`
+	PaylasimMesafesi   float64 `yaml:"paylasim_mesafesi"`
+	XPBonusUyeBasina   float64 `yaml:"xp_bonus_uye_basina"`
+	DavetSuresi        float64 `yaml:"davet_suresi"`
 }
 
 // Takas: iki oyuncu pazar kurmadan, yüz yüze eşya ve Gold değiş tokuşu yapar (game/trade.go).
@@ -206,18 +212,26 @@ type Takas struct {
 }
 
 type Genel struct {
-	Dovus     Dovus      `yaml:"dovus"`
-	Yenilenme Yenilenme  `yaml:"yenilenme"`
-	Olum      Olum       `yaml:"olum"`
-	Sehir     Sehir      `yaml:"sehir"`
-	Sandik    Sandik     `yaml:"sandik"`
-	Envanter  Envanter   `yaml:"envanter"`
-	XP        XPKurali   `yaml:"xp"`
-	Pazar     Pazar      `yaml:"pazar"`
-	Drop      DropKurali `yaml:"drop"`
-	Parti     Parti      `yaml:"parti"`
-	Takas     Takas      `yaml:"takas"`
-	GM        GM         `yaml:"gm"`
+	Dovus     Dovus       `yaml:"dovus"`
+	Yenilenme Yenilenme   `yaml:"yenilenme"`
+	Olum      Olum        `yaml:"olum"`
+	Sehir     Sehir       `yaml:"sehir"`
+	Sandik    Sandik      `yaml:"sandik"`
+	Envanter  Envanter    `yaml:"envanter"`
+	XP        XPKurali    `yaml:"xp"`
+	Pazar     Pazar       `yaml:"pazar"`
+	Drop      DropKurali  `yaml:"drop"`
+	Parti     Parti       `yaml:"parti"`
+	Takas     Takas       `yaml:"takas"`
+	Bekci     BekciKurali `yaml:"bekci"`
+	GM        GM          `yaml:"gm"`
+}
+
+// BekciKurali: bölge bekçilerinin çıkışı (kurgu 13.7). Gün dilim_saat'lik dilimlere ayrılır (00:00'dan
+// başlayarak, Türkiye saati); bekçi her dilimde rastgele bir anda çıkar. Kesildiği dilimden sonraki dilimde
+// yeniden çıkar: kesilmeden dilim sonunu geçerse sonraki dilimin hakkı kullanılmış sayılır.
+type BekciKurali struct {
+	DilimSaat int `yaml:"dilim_saat"`
 }
 
 // GM: oyun yöneticisi (test) karakterleri. Girişte en üst seviyeye çıkar, bütün binekleri öğrenir, her eşyayı
@@ -305,14 +319,96 @@ type Skill struct {
 	Yaricap  float64 `yaml:"yaricap"`
 	Carpan   float64 `yaml:"carpan"`
 	EkKritik float64 `yaml:"ek_kritik"`
+	Element  string  `yaml:"element"` // alev, buz, yildirim: büyü hasarı (kurgu 3.4); boşsa fiziksel
 	Aciklama string  `yaml:"aciklama"`
+
+	// Kurgu 4.1 skill genişletmesi:
+	Etkiler []SkillEffect `yaml:"etkiler"` // hedefe ya da kendine uygulanan süreli etkiler
+	// Hareket: atil (hedefe atılır), arkasina (hedefin arkasına geçer), ileri, geri (baktığı yöne göre). Mesafe metre.
+	Hareket string  `yaml:"hareket"`
+	Mesafe  float64 `yaml:"mesafe"`
+	Temizle bool    `yaml:"temizle"` // hedefteki (ya da kendindeki) kontrol etkilerini kaldırır
+	// Hedefin canı esik oranının altındaysa çarpan yerine dusuk_can_carpan kullanılır (Ölüm Darbesi).
+	DusukCanEsik   float64 `yaml:"dusuk_can_esik"`
+	DusukCanCarpan float64 `yaml:"dusuk_can_carpan"`
+	// Diriltme: son diriltme_suresi saniyede ölen dostu canının diriltme_can oranıyla diriltir.
+	DiriltmeSuresi float64 `yaml:"diriltme_suresi"`
+	DiriltmeCan    float64 `yaml:"diriltme_can"`
+	// Alan iyileştirmesi (Kutsal Alan): yaricap içindeki dostlar sure boyunca her tekrar saniyede iyileşir.
+	Sure   float64 `yaml:"sure"`
+	Tekrar float64 `yaml:"tekrar"`
 
 	Class pb.CharacterClass `yaml:"-"`
 }
 
+// SkillEffect: skill'in bıraktığı süreli etki (kurgu 4.1).
+//
+//	tur:    sersem, don, kok, kor (kontrol etkileri), yavas, gorunmez, alinan_hasar, saldiri, zirh, buyu_hasari,
+//	        kalkan, mana_kalkani, dayaniklilik, kontrol_bagisikligi
+//	sure:   saniye
+//	oran:   yüzde olarak etki (0.2 = %20; azaltanlarda eksi yazılır: alinan_hasar -0.2)
+//	carpan: kalkan: emilen hasar = saldırı × carpan
+//	kime:   hedef (varsayılan) ya da kendi
+type SkillEffect struct {
+	Tur    string  `yaml:"tur"`
+	Sure   float64 `yaml:"sure"`
+	Oran   float64 `yaml:"oran"`
+	Carpan float64 `yaml:"carpan"`
+	Kime   string  `yaml:"kime"`
+}
+
+// Etki türleri.
+const (
+	FxStun        = "sersem"
+	FxFreeze      = "don"
+	FxRoot        = "kok"
+	FxBlind       = "kor"
+	FxSlow        = "yavas"
+	FxInvisible   = "gorunmez"
+	FxDamageTaken = "alinan_hasar"
+	FxAttack      = "saldiri"
+	FxArmor       = "zirh"
+	FxSpell       = "buyu_hasari"
+	FxShield      = "kalkan"
+	FxManaShield  = "mana_kalkani"
+	FxVitality    = "dayaniklilik"
+	FxCCImmune    = "kontrol_bagisikligi"
+)
+
+var EffectTypes = []string{FxStun, FxFreeze, FxRoot, FxBlind, FxSlow, FxInvisible, FxDamageTaken, FxAttack, FxArmor,
+	FxSpell, FxShield, FxManaShield, FxVitality, FxCCImmune}
+
+// TargetKind: skill kime kullanılır (istemci hedef seçerken bakar): dusman, dost, kendi, olu_dost.
+func (s *Skill) TargetKind() string {
+	switch s.Tur {
+	case SkillDamage, SkillDebuff:
+		return "dusman"
+	case SkillRevive:
+		return "olu_dost"
+	case SkillMove:
+		return "kendi"
+	}
+	if s.Alan == AreaAroundSelf {
+		return "kendi"
+	}
+	for _, e := range s.Etkiler {
+		if e.Kime == "kendi" {
+			return "kendi"
+		}
+	}
+	return "dost"
+}
+
+// IsControl: PvP'de art arda zayıflayan, Demir İrade ve Arındırma'nın kaldırdığı kontrol etkileri (kurgu 4.1).
+func IsControl(t string) bool { return t == FxStun || t == FxFreeze || t == FxRoot || t == FxBlind }
+
 const (
 	SkillDamage = "hasar"
 	SkillHeal   = "iyilestirme"
+	SkillBuff   = "guclendirme" // kendine ya da dosta
+	SkillDebuff = "zayiflatma"  // düşmana, hasarsız
+	SkillMove   = "hareket"     // ileri, geri
+	SkillRevive = "diriltme"
 
 	AreaSingle       = "tek"
 	AreaAroundSelf   = "kendi_cevresi"
@@ -389,6 +485,7 @@ type Monster struct {
 	Renk           string       `yaml:"renk"`
 	Boyut          float32      `yaml:"boyut"`
 	Boss           bool         `yaml:"boss"`
+	Bekci          bool         `yaml:"bekci"` // bölge bekçisi: genel.yaml → bekci dilimlerinde çıkar (13.7)
 	KesinNadir     bool         `yaml:"kesin_nadir"`
 	Dusenler       []Drop       `yaml:"dusenler"`
 	Kesin          []KesinDrop  `yaml:"kesin"`
@@ -431,6 +528,7 @@ type Upgrade struct {
 	Kazanc          []int32       `yaml:"kazanc"`
 	UcretOrani      float64       `yaml:"ucret_orani"`
 	DuyuruEsigi     int           `yaml:"duyuru_esigi"`
+	KorumaTilsimi   string        `yaml:"koruma_tilsimi"` // eşya kodu (kurgu 10.7); boşsa tılsım kullanılmaz
 	Kademeler       []UpgradeTier `yaml:"kademeler"`
 }
 
@@ -602,10 +700,44 @@ type Item struct {
 	// Model: silahın elde görünen 3B modeli (client-godot/Silahlar/<model>.glb). Boşsa sınıfın standart silahı,
 	// renk tonuyla boyanır.
 	Model string `yaml:"model"`
+	// Takılardan gelen dirençler (kurgu 3.4, 13.3): yüzük alev, küpe buz, kolye yıldırım; kemer Kılıç ve
+	// Hançer Savunması (yüzde, fiziksel vuruşta kalan hasarı azaltır).
+	AlevDirenci     int32 `yaml:"alev_direnci"`
+	BuzDirenci      int32 `yaml:"buz_direnci"`
+	YildirimDirenci int32 `yaml:"yildirim_direnci"`
+	KilicSavunmasi  int32 `yaml:"kilic_savunmasi"`
+	HancerSavunmasi int32 `yaml:"hancer_savunmasi"`
 
 	Slot    pb.EquipSlot        `yaml:"-"`
 	Classes []pb.CharacterClass `yaml:"-"`
 }
+
+// Resist, eşyanın elementteki direnci.
+func (it *Item) Resist(e string) int32 {
+	switch e {
+	case ElemFire:
+		return it.AlevDirenci
+	case ElemIce:
+		return it.BuzDirenci
+	case ElemLightning:
+		return it.YildirimDirenci
+	}
+	return 0
+}
+
+// IsAccessory: yüzük, küpe, kolye ya da kemer.
+func (it *Item) IsAccessory() bool {
+	return it.Tur == "yuzuk" || it.Tur == "kupe" || it.Tur == "kolye" || it.Tur == "kemer"
+}
+
+// Büyü elementleri (kurgu 3.4). Elementi olan skill büyü hasarı verir; olmayan fiziksel.
+const (
+	ElemFire      = "alev"
+	ElemIce       = "buz"
+	ElemLightning = "yildirim"
+)
+
+var Elements = []string{ElemFire, ElemIce, ElemLightning}
 
 func (it *Item) Bonus() Stats { return Stats{it.Guc, it.Cev, it.Zeka, it.Day} }
 
@@ -910,6 +1042,13 @@ func Load(dir string) (*Data, error) {
 		if it.Fiyat < 0 {
 			bad("esyalar.yaml: %s: fiyat eksi olamaz", it.Kod)
 		}
+		if res := it.AlevDirenci | it.BuzDirenci | it.YildirimDirenci | it.KilicSavunmasi | it.HancerSavunmasi; res != 0 && !it.IsAccessory() {
+			bad("esyalar.yaml: %s: direnç ve savunma yalnız takılarda olur (yüzük, küpe, kolye, kemer)", it.Kod)
+		}
+		if it.AlevDirenci < 0 || it.BuzDirenci < 0 || it.YildirimDirenci < 0 || it.KilicSavunmasi < 0 || it.HancerSavunmasi < 0 ||
+			it.KilicSavunmasi > 90 || it.HancerSavunmasi > 90 {
+			bad("esyalar.yaml: %s: direnç eksi olamaz, savunma 0 ile 90 arasında olmalı (yüzde)", it.Kod)
+		}
 		if it.IsPotion() && it.HP <= 0 && it.MP <= 0 {
 			bad("esyalar.yaml: %s: iksirin hp veya mp değeri olmalı", it.Kod)
 		}
@@ -1005,8 +1144,47 @@ func Load(dir string) (*Data, error) {
 			continue
 		}
 		s.Class = pc
-		if s.Tur != SkillDamage && s.Tur != SkillHeal {
-			bad("yetenekler.yaml: %s: tur %q olamaz (hasar veya iyilestirme)", s.Kod, s.Tur)
+		switch s.Tur {
+		case SkillDamage, SkillHeal:
+			if s.Carpan <= 0 {
+				bad("yetenekler.yaml: %s: carpan 0'dan büyük olmalı", s.Kod)
+			}
+		case SkillBuff, SkillDebuff:
+			if len(s.Etkiler) == 0 && !s.Temizle {
+				bad("yetenekler.yaml: %s: %s skill'inde en az bir etki olmalı", s.Kod, s.Tur)
+			}
+		case SkillMove:
+			if s.Hareket != "ileri" && s.Hareket != "geri" {
+				bad("yetenekler.yaml: %s: hareket skill'inde hareket ileri ya da geri olmalı", s.Kod)
+			}
+		case SkillRevive:
+			if s.DiriltmeSuresi <= 0 || s.DiriltmeCan <= 0 || s.DiriltmeCan > 1 {
+				bad("yetenekler.yaml: %s: diriltme_suresi 0'dan büyük, diriltme_can 0 ile 1 arasında olmalı", s.Kod)
+			}
+		default:
+			bad("yetenekler.yaml: %s: tur %q olamaz (hasar, iyilestirme, guclendirme, zayiflatma, hareket, diriltme)", s.Kod, s.Tur)
+		}
+		for _, e := range s.Etkiler {
+			if !slices.Contains(EffectTypes, e.Tur) {
+				bad("yetenekler.yaml: %s: etki %q tanınmıyor (%s)", s.Kod, e.Tur, strings.Join(EffectTypes, ", "))
+			}
+			if e.Sure <= 0 {
+				bad("yetenekler.yaml: %s: %s etkisinin süresi 0'dan büyük olmalı", s.Kod, e.Tur)
+			}
+			if e.Kime != "" && e.Kime != "hedef" && e.Kime != "kendi" {
+				bad("yetenekler.yaml: %s: etkinin kime alanı hedef ya da kendi olmalı", s.Kod)
+			}
+		}
+		switch s.Hareket {
+		case "", "ileri", "geri", "atil", "arkasina":
+		default:
+			bad("yetenekler.yaml: %s: hareket %q olamaz (atil, arkasina, ileri, geri)", s.Kod, s.Hareket)
+		}
+		if s.Hareket != "" && s.Hareket != "atil" && s.Hareket != "arkasina" && s.Mesafe <= 0 {
+			bad("yetenekler.yaml: %s: hareket skill'inde mesafe 0'dan büyük olmalı", s.Kod)
+		}
+		if s.Tekrar < 0 || s.Sure < 0 || (s.Tekrar > 0) != (s.Sure > 0) {
+			bad("yetenekler.yaml: %s: alan iyileştirmesinde sure ve tekrar birlikte yazılmalı", s.Kod)
 		}
 		switch s.Alan {
 		case AreaSingle:
@@ -1017,8 +1195,11 @@ func Load(dir string) (*Data, error) {
 		default:
 			bad("yetenekler.yaml: %s: alan %q olamaz (tek, kendi_cevresi, hedef_cevresi)", s.Kod, s.Alan)
 		}
-		if s.Carpan <= 0 || s.Bekleme < 0 || s.MP < 0 {
-			bad("yetenekler.yaml: %s: carpan 0'dan büyük, bekleme ve mp eksi olmamalı", s.Kod)
+		if s.Element != "" && (s.Tur != SkillDamage || !slices.Contains(Elements, s.Element)) {
+			bad("yetenekler.yaml: %s: element %q olamaz (yalnız hasar skill'inde: alev, buz, yildirim)", s.Kod, s.Element)
+		}
+		if s.Carpan < 0 || s.Bekleme < 0 || s.MP < 0 {
+			bad("yetenekler.yaml: %s: carpan, bekleme ve mp eksi olmamalı", s.Kod)
 		}
 		if s.Seviye < 1 {
 			s.Seviye = 1
@@ -1075,6 +1256,9 @@ func Load(dir string) (*Data, error) {
 			if dr.Sans <= 0 || dr.Sans > 100 {
 				bad("canavarlar.yaml: %s: %s şansı 0 ile 100 arasında olmalı (yüzde)", m.Kod, name)
 			}
+		}
+		if m.Bekci && m.Boss {
+			bad("canavarlar.yaml: %s: bir canavar hem boss hem bekci olamaz", m.Kod)
 		}
 		if m.KesinNadir && !hasRare {
 			bad("canavarlar.yaml: %s: kesin_nadir açık ama düşenlerde nadir eşya yok", m.Kod)
@@ -1287,6 +1471,12 @@ func Load(dir string) (*Data, error) {
 
 	// Genel
 	g := &d.Genel
+	if g.Dovus.KontrolAzalmaPenceresi == 0 {
+		g.Dovus.KontrolAzalmaPenceresi = 15
+	}
+	if g.Dovus.BuyuCarpani <= 0 || g.Dovus.DirencOlcegi <= 0 {
+		bad("genel.yaml: dovus.buyu_carpani ve dovus.direnc_olcegi 0'dan büyük olmalı")
+	}
 	if g.Dovus.OdulKime != "en_cok_hasar" && g.Dovus.OdulKime != "son_vurus" {
 		bad("genel.yaml: dovus.odul_kime %q olamaz (en_cok_hasar veya son_vurus)", g.Dovus.OdulKime)
 	}
@@ -1313,6 +1503,15 @@ func Load(dir string) (*Data, error) {
 	}
 	if g.Parti.EnFazlaUye < 2 || g.Parti.EnFazlaUye > 40 {
 		bad("genel.yaml: parti.en_fazla_uye 2 ile 40 arasında olmalı")
+	}
+	if g.Bekci.DilimSaat == 0 {
+		g.Bekci.DilimSaat = 8
+	}
+	if g.Bekci.DilimSaat < 1 || 24%g.Bekci.DilimSaat != 0 {
+		bad("genel.yaml: bekci.dilim_saat 24'ü tam bölmeli (1, 2, 3, 4, 6, 8, 12 ya da 24)")
+	}
+	if g.Parti.EnFazlaSeviyeFarki < 0 {
+		bad("genel.yaml: parti.en_fazla_seviye_farki eksi olamaz (0 = sınır yok)")
 	}
 	if g.Parti.PaylasimMesafesi < 0 || g.Parti.XPBonusUyeBasina < 0 || g.Parti.DavetSuresi < 0 {
 		bad("genel.yaml: parti değerleri eksi olamaz")
@@ -1553,6 +1752,13 @@ func (d *Data) validateUpgrade(bad func(string, ...any)) {
 	for i, k := range u.Kazanc {
 		if k < 0 {
 			bad("yukseltme.yaml: kazanc listesinin %d. sayısı eksi olamaz", i+1)
+		}
+	}
+	if u.KorumaTilsimi != "" {
+		if it := d.Items[u.KorumaTilsimi]; it == nil {
+			bad("yukseltme.yaml: koruma_tilsimi %q esyalar.yaml'da yok", u.KorumaTilsimi)
+		} else if it.Fiyat != 0 || it.Dukkanda {
+			bad("yukseltme.yaml: Koruma Tılsımı NPC'de satılmaz (esyalar.yaml'da fiyat: 0 olmalı)")
 		}
 	}
 	if u.YanmaBaslangici < 1 {

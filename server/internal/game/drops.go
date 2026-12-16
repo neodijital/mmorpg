@@ -97,7 +97,13 @@ func (w *World) rollDrops(p *Player, m *Monster) []gamedata.ItemCount {
 		}
 	}
 	for _, k := range def.Kesin {
-		add(w.data.Items[k.Esya], k.Adet)
+		// Bossta kesin eşyalar her zaman düşer. Elit ve bekçide (13.7) kesin nadir ve parşömen de
+		// seviye farkı kuralına (10.3) girer: fark 9 ve üstünde hiç düşmez.
+		it := w.data.Items[k.Esya]
+		if f := dropFactor(w.data, p.Level, m.Level, def.Boss, it); f < 1 && w.rng.Float64() >= f {
+			continue
+		}
+		add(it, k.Adet)
 	}
 	if lb := def.ListedenBir; lb != nil {
 		rolls := 1

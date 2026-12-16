@@ -28,6 +28,15 @@ dovus:
   ortak_bekleme: 0.8
   # Menzil kontrolünde ağ gecikmesi için pay (metre)
   menzil_payi: 1.5
+  # Büyü hasarı (kurgu 3.4, Yavuz kararı 16.12.2026). Elementi (alev, buz, yildirim) olan skill'ler büyüdür:
+  # Hasar = Saldırı × skill çarpanı × buyu_carpani × rastgele × direnc_olcegi / (direnc_olcegi + hedefin o elementteki direnci).
+  # Zırh büyüyü etkilemez. Dirençler yalnız takılardan gelir (esyalar.yaml: alev_direnci, buz_direnci, yildirim_direnci).
+  # Fiziksel vuruşta kemerin Kılıç Savunması (Savaşçı'ya karşı) ve Hançer Savunması (Çevik'e karşı) kalan hasarı yüzde azaltır.
+  buyu_carpani: 1.2
+  direnc_olcegi: 100
+  # PvP'de kontrol etkileri (sersemletme, dondurma, körleştirme, kafes) bu kadar saniye içinde art arda zayıflar:
+  # ikincisi yarı sürer, üçüncüsü hiç işlemez (kurgu 4.1).
+  kontrol_azalma_penceresi: 15
   # XP ve drop kime gider: en_cok_hasar (en çok hasar veren) veya son_vurus (son vuruşu yapan)
   odul_kime: en_cok_hasar
 
@@ -141,6 +150,9 @@ drop:
 parti:
   # Aynı ırktan (ulustan) oyuncular parti kurup birlikte canavar keser. Bir partide en fazla bu kadar kişi olur.
   en_fazla_uye: 8
+  # Partideki en yüksek ve en düşük seviyeli üye arasındaki fark en fazla bu kadar olabilir (Yavuz kararı, 16.12.2026).
+  # Fark katılırken denetlenir. 0 = sınır yok.
+  en_fazla_seviye_farki: 20
   # Partinin kestiği canavarın XP'si, Gold'u ve ganimeti canavara bu kadar metre yakındaki (aynı haritadaki,
   # ölü olmayan) üyelere paylaşılır. Ganimet sandığa düşmez: eşyalar sırayla üyelerin çantasına girer
   # (1. eşya sıradaki üyeye, 2. eşya ondan sonrakine...). Çantası dolu üye atlanır; kimsede yer yoksa sandık düşer.
@@ -161,6 +173,13 @@ takas:
   davet_suresi: 30
   # Bir tarafın takasa koyabileceği en fazla eşya yığını
   en_fazla_esya: 12
+
+bekci:
+  # Bölge bekçileri (canavarlar.yaml'da "bekci: true"). Kurgu belgesi 13.7, Yavuz kararı 16.12.2026.
+  # Gün bu kadar saatlik dilimlere ayrılır (00-08, 08-16, 16-24; Türkiye saati), bekçi her dilimde rastgele bir
+  # anda çıkar (günde en fazla 3 kez). Kesilen bekçi bir sonraki dilimde yine rastgele bir anda çıkar. Kesilmeden
+  # dilim sonunu geçerse sonraki dilimin hakkı gider. yeniden_dogma bekçide kullanılmaz. Duyurulmaz.
+  dilim_saat: 8
 
 # Oyun yöneticisi (GM) karakterleri: test için. Girişte en üst seviyeye çıkar, bütün binekleri öğrenir,
 # her eşyayı sınıf/seviye sınırı olmadan takar. Sohbete /gm yazınca komutlar çıkar (/ver silah, /temizle...).

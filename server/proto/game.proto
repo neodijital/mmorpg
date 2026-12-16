@@ -190,6 +190,9 @@ message EntityInfo {
   // Silah değişince sunucu bu varlığı spawns içinde yeniden gönderir.
   string weapon = 21;
   string mount = 25;         // oyuncuda: bindiği binek (MountDef.id; boşsa yaya)
+  // Üstündeki süreli etkiler (kurgu 4.1): sersem, don, kok, kor, yavas, gorunmez, alinan_hasar, saldiri, zirh,
+  // buyu_hasari, kalkan, mana_kalkani, dayaniklilik, kontrol_bagisikligi. Değişince spawns ile yeniden gelir.
+  repeated string effects = 26;
 }
 
 message EntityMove {
@@ -356,6 +359,7 @@ message PlayerState {
   bool dead = 16;
   uint32 target_id = 17;
   float crit_chance = 18; // 0..1
+  repeated string effects = 19; // kendi üstümdeki etkiler (EntityInfo.effects ile aynı adlar)
 }
 
 message ItemStack {
@@ -410,6 +414,12 @@ message ItemDef {
   string tier = 22;       // yükseltilebilen eşyada kademe: hafif, orta, yuksek (değilse boş)
   string model = 23;      // silahın elde görünen 3B modeli (client-godot/Silahlar/<model>.glb); boşsa sınıfın standart silahı
   string source = 24;     // "boss": sadece bosstan, "kutu": sadece kutudan çıkar (boşsa normal)
+  // Takı dirençleri (kurgu 3.4): yüzük alev, küpe buz, kolye yıldırım; kemer Kılıç/Hançer Savunması (yüzde)
+  int32 fire_resist = 25;
+  int32 ice_resist = 26;
+  int32 lightning_resist = 27;
+  int32 sword_defense = 28;
+  int32 dagger_defense = 29;
 }
 
 message SkillDef {
@@ -424,6 +434,10 @@ message SkillDef {
   string area = 9;        // tek, kendi_cevresi, hedef_cevresi
   float radius = 10;
   string description = 11;
+  string element = 12;    // alev, buz, yildirim: büyü hasarı (kurgu 3.4); boşsa fiziksel
+  // Kime kullanılır: dusman (seçili düşman gerekir), dost (seçili dost oyuncu, yoksa kendin), kendi, olu_dost
+  // (ölmüş dost oyuncu: Diriltme). Alan skill'i kendi_cevresi ise hedef gerekmez.
+  string target = 13;
 }
 
 message MonsterDef {
@@ -616,11 +630,15 @@ message UpgradeConfig {
   double fee_ratio = 5;                 // Demirci ücreti = değer × oran × hedef artı
   repeated UpgradeTier tiers = 6;
   repeated string types = 7;            // yükseltilebilen eşya türleri
+  string charm_item = 8;                // Koruma Tılsımı'nın eşya kodu (kurgu 10.7); boşsa tılsım yok
 }
 
 // Çantadaki bir eşyayı bir artı yükselt (Demirci'nin yanında).
 message UpgradeRequest {
   int32 slot = 1;
+  // Koruma Tılsımı kullan (yanma basamaklarında): başarısız olursa eşya yanmaz, bir artı düşer.
+  // Tılsım sonuç ne olursa olsun harcanır.
+  bool use_charm = 2;
 }
 message UpgradeResponse {
   ResultCode result = 1;
@@ -629,6 +647,7 @@ message UpgradeResponse {
   bool success = 4;
   bool burned = 5;
   int32 plus = 6;     // eşyanın yeni artısı
+  bool charm_saved = 7; // başarısız oldu ama Koruma Tılsımı eşyayı kurtardı: yanmadı, plus'a düştü
 }
 
 // ---- Çanta düzeni ve ortak banka ----

@@ -182,6 +182,7 @@ canavarlar:
     boss: true
     dusenler:
       - { esya: yuce_parsomen, sans: 5 }
+      - { esya: koruma_tilsimi, sans: 15 }  # Koruma Tılsımı (kurgu 10.7)
     kesin:
       - { esya: orta_can_iksiri, adet: 2 }
       - { esya: hafif_parsomen, adet: 1 }
@@ -211,6 +212,7 @@ canavarlar:
     boss: true
     dusenler:
       - { esya: yuce_parsomen, sans: 10 }
+      - { esya: koruma_tilsimi, sans: 15 }  # Koruma Tılsımı (kurgu 10.7)
     kesin:
       - { esya: buyuk_can_iksiri, adet: 3 }
       - { esya: orta_parsomen, adet: 1 }
@@ -219,7 +221,6 @@ canavarlar:
         - { havuz: unique_k2, agirlik: 60 }
         - { havuz: unique_k1, agirlik: 30 }
         - { havuz: unique_k3, agirlik: 10 }
-        - { havuz: boss_silah_20, agirlik: 15 }  # özel boss silahı (~%13)
       bonus_sans: 8
 
   - kod: tepegoz
@@ -242,6 +243,7 @@ canavarlar:
     boss: true
     dusenler:
       - { esya: yuce_parsomen, sans: 20 }
+      - { esya: koruma_tilsimi, sans: 15 }  # Koruma Tılsımı (kurgu 10.7)
     kesin:
       - { esya: buyuk_can_iksiri, adet: 3 }
       - { esya: yuksek_parsomen, adet: 1 }
@@ -249,8 +251,6 @@ canavarlar:
       secenekler:
         - { havuz: unique_k3, agirlik: 60 }
         - { havuz: unique_k2, agirlik: 30 }
-        - { havuz: boss_silah_20, agirlik: 10 }  # özel boss silahları (~%20)
-        - { havuz: boss_silah_30, agirlik: 12 }
       bonus_sans: 10
 
 # >>> icerik_uret (otomatik üretildi, scripts/icerik_uret.py)
@@ -354,7 +354,7 @@ canavarlar:
     saldiri: 66
     zirh: 24
     xp: 660
-    gold: [72, 124]
+    gold: [90, 155]
     saldirgan: true
     gorus: 10
     hiz: 5.5
@@ -365,12 +365,9 @@ canavarlar:
     renk: "#4a4a4a"
     boyut: 1.3
     dusenler:
-      - { esya: hafif_parsomen, sans: 3 }
-      - { esya: kucuk_can_iksiri, sans: 30 }
-      - { esya: kucuk_mana_iksiri, sans: 20 }
-      - { esya: suru_lideri_postu, sans: 8 }
-      - { esya: kurt_disi_kolye, sans: 8 }
-      - { havuz: nadir_cayirlar, sans: 10 }
+      - { havuz: ozel_suru_lideri_kurt, sans: 3 }
+      - { esya: hafif_parsomen, sans: 5 }
+      - { havuz: iksir_kucuk_kucuk, sans: 30 }
 
   - kod: haydut_reisi  # bölge bekçisi (küçük boss)
     ad: Haydut Reisi
@@ -379,7 +376,7 @@ canavarlar:
     saldiri: 78
     zirh: 29
     xp: 1140
-    gold: [126, 210]
+    gold: [420, 700]
     saldirgan: true
     gorus: 10
     hiz: 4.5
@@ -389,14 +386,17 @@ canavarlar:
     gorunum: insansi
     renk: "#8b2e2e"
     boyut: 1.4
+    bekci: true
     dusenler:
-      - { esya: hafif_parsomen, sans: 10 }
-      - { esya: orta_can_iksiri, sans: 30 }
-      - { esya: orta_mana_iksiri, sans: 20 }
-      - { esya: reis_kilici, sans: 20 }
-      - { esya: reis_kemeri, sans: 20 }
-      - { havuz: nadir_cayirlar, sans: 30 }
-      - { havuz: normal_k15, sans: 25 }
+      - { havuz: kademe_15, sans: 25 }
+      - { esya: koruma_tilsimi, sans: 5 }
+      - { esya: yuce_parsomen, sans: 2 }
+    kesin:
+      - { esya: hafif_parsomen, adet: 1 }
+    listeden_bir:
+      secenekler:
+        - { havuz: ozel_haydut_reisi, agirlik: 1 }
+      bonus_sans: 0
 
   - kod: orman_goblini
     ad: Orman Goblini
@@ -572,7 +572,7 @@ canavarlar:
     saldiri: 122
     zirh: 44
     xp: 1664
-    gold: [172, 288]
+    gold: [215, 360]
     saldirgan: true
     gorus: 8
     hiz: 3.5
@@ -583,13 +583,10 @@ canavarlar:
     renk: "#4a6a32"
     boyut: 1.8
     dusenler:
-      - { esya: hafif_parsomen, sans: 3 }
-      - { esya: orta_can_iksiri, sans: 30 }
-      - { esya: orta_mana_iksiri, sans: 20 }
-      - { esya: agac_kabugu_zirh, sans: 8 }
-      - { esya: yosun_kolye, sans: 8 }
-      - { havuz: nadir_orman, sans: 10 }
-      - { havuz: normal_k15, sans: 5 }
+      - { havuz: ozel_yasli_agac_ruhu, sans: 3 }
+      - { havuz: kademe_15, sans: 10 }
+      - { esya: orta_parsomen, sans: 5 }
+      - { havuz: iksir_orta_orta, sans: 30 }
 
   - kod: goblin_krali  # bölge bekçisi (küçük boss)
     ad: Goblin Kralı
@@ -598,7 +595,7 @@ canavarlar:
     saldiri: 138
     zirh: 52
     xp: 2736
-    gold: [276, 468]
+    gold: [920, 1560]
     saldirgan: true
     gorus: 10
     hiz: 4.5
@@ -608,15 +605,17 @@ canavarlar:
     gorunum: insansi
     renk: "#7a9a2a"
     boyut: 1.3
+    bekci: true
     dusenler:
-      - { esya: hafif_parsomen, sans: 10 }
-      - { esya: buyuk_can_iksiri, sans: 30 }
-      - { esya: orta_mana_iksiri, sans: 20 }
-      - { esya: goblin_krali_taci, sans: 20 }
-      - { esya: kral_muhru_yuzuk, sans: 20 }
-      - { havuz: nadir_orman, sans: 30 }
-      - { havuz: normal_k25, sans: 25 }
-      - { havuz: aks_k20, sans: 10 }
+      - { havuz: kademe_25_20, sans: 25 }
+      - { esya: koruma_tilsimi, sans: 5 }
+      - { esya: yuce_parsomen, sans: 2 }
+    kesin:
+      - { esya: orta_parsomen, adet: 1 }
+    listeden_bir:
+      secenekler:
+        - { havuz: ozel_goblin_krali, agirlik: 1 }
+      bonus_sans: 0
 
   - kod: bataklik_kurbagasi
     ad: Bataklık Kurbağası
@@ -827,7 +826,7 @@ canavarlar:
     saldiri: 177
     zirh: 66
     xp: 3128
-    gold: [308, 516]
+    gold: [385, 645]
     saldirgan: true
     gorus: 10
     hiz: 4
@@ -838,14 +837,10 @@ canavarlar:
     renk: "#4a5a3a"
     boyut: 1.9
     dusenler:
-      - { esya: hafif_parsomen, sans: 3 }
-      - { esya: buyuk_can_iksiri, sans: 30 }
-      - { esya: orta_mana_iksiri, sans: 20 }
-      - { esya: trol_sefi_topuzu, sans: 8 }
-      - { esya: trol_disi_kolye, sans: 8 }
-      - { havuz: nadir_bataklik, sans: 10 }
-      - { havuz: normal_k25, sans: 5 }
-      - { havuz: aks_k20, sans: 2 }
+      - { havuz: ozel_trol_sefi, sans: 3 }
+      - { havuz: kademe_25_20, sans: 10 }
+      - { esya: orta_parsomen, sans: 5 }
+      - { havuz: iksir_buyuk_orta, sans: 30 }
 
   - kod: sis_cadisi  # bölge bekçisi (küçük boss)
     ad: Sis Cadısı
@@ -854,7 +849,7 @@ canavarlar:
     saldiri: 197
     zirh: 74
     xp: 5016
-    gold: [492, 822]
+    gold: [1640, 2740]
     saldirgan: true
     gorus: 12
     hiz: 4.5
@@ -864,15 +859,17 @@ canavarlar:
     gorunum: insansi
     renk: "#8a8aa0"
     boyut: 1.3
+    bekci: true
     dusenler:
-      - { esya: hafif_parsomen, sans: 10 }
-      - { esya: buyuk_can_iksiri, sans: 30 }
-      - { esya: orta_mana_iksiri, sans: 20 }
-      - { esya: sis_cubbesi, sans: 20 }
-      - { esya: sis_kupesi, sans: 20 }
-      - { havuz: nadir_bataklik, sans: 30 }
-      - { havuz: normal_k30, sans: 25 }
-      - { havuz: aks_k30, sans: 10 }
+      - { havuz: kademe_30_30, sans: 25 }
+      - { esya: koruma_tilsimi, sans: 5 }
+      - { esya: yuce_parsomen, sans: 2 }
+    kesin:
+      - { esya: orta_parsomen, adet: 1 }
+    listeden_bir:
+      secenekler:
+        - { havuz: ozel_sis_cadisi, agirlik: 1 }
+      bonus_sans: 0
 
   - kod: kanyon_akbabasi
     ad: Kanyon Akbabası
@@ -1056,7 +1053,7 @@ canavarlar:
     saldiri: 232
     zirh: 88
     xp: 5056
-    gold: [484, 808]
+    gold: [605, 1010]
     saldirgan: true
     gorus: 10
     hiz: 5
@@ -1067,14 +1064,10 @@ canavarlar:
     renk: "#a0602a"
     boyut: 1.8
     dusenler:
-      - { esya: hafif_parsomen, sans: 3 }
-      - { esya: buyuk_can_iksiri, sans: 30 }
-      - { esya: orta_mana_iksiri, sans: 20 }
-      - { esya: akrep_kabugu_zirh, sans: 8 }
-      - { esya: zehir_yuzugu, sans: 8 }
-      - { havuz: nadir_kanyon, sans: 10 }
-      - { havuz: normal_k35, sans: 5 }
-      - { havuz: aks_k30, sans: 2 }
+      - { havuz: ozel_dev_akrep, sans: 3 }
+      - { havuz: kademe_35_30, sans: 10 }
+      - { esya: orta_parsomen, sans: 5 }
+      - { havuz: iksir_buyuk_orta, sans: 30 }
 
   - kod: ork_savas_beyi  # bölge bekçisi (küçük boss)
     ad: Ork Savaş Beyi
@@ -1083,7 +1076,7 @@ canavarlar:
     saldiri: 254
     zirh: 98
     xp: 7992
-    gold: [762, 1278]
+    gold: [2540, 4260]
     saldirgan: true
     gorus: 12
     hiz: 5
@@ -1093,15 +1086,17 @@ canavarlar:
     gorunum: insansi
     renk: "#4a6a2a"
     boyut: 1.5
+    bekci: true
     dusenler:
-      - { esya: hafif_parsomen, sans: 10 }
-      - { esya: buyuk_can_iksiri, sans: 30 }
-      - { esya: orta_mana_iksiri, sans: 20 }
-      - { esya: savas_beyi_migferi, sans: 20 }
-      - { esya: savas_beyi_kemeri, sans: 20 }
-      - { havuz: nadir_kanyon, sans: 30 }
-      - { havuz: normal_k40, sans: 25 }
-      - { havuz: aks_k40, sans: 10 }
+      - { havuz: kademe_40_40, sans: 25 }
+      - { esya: koruma_tilsimi, sans: 5 }
+      - { esya: yuce_parsomen, sans: 2 }
+    kesin:
+      - { esya: orta_parsomen, adet: 1 }
+    listeden_bir:
+      secenekler:
+        - { havuz: ozel_ork_savas_beyi, agirlik: 1 }
+      bonus_sans: 0
 
   - kod: kul_kurdu
     ad: Kül Kurdu
@@ -1260,7 +1255,7 @@ canavarlar:
     saldiri: 288
     zirh: 108
     xp: 7444
-    gold: [696, 1164]
+    gold: [870, 1455]
     saldirgan: true
     gorus: 10
     hiz: 4.5
@@ -1271,14 +1266,10 @@ canavarlar:
     renk: "#e06a20"
     boyut: 1.9
     dusenler:
-      - { esya: hafif_parsomen, sans: 3 }
-      - { esya: dev_can_iksiri, sans: 30 }
-      - { esya: buyuk_mana_iksiri, sans: 20 }
-      - { esya: semender_pulu_zirh, sans: 8 }
-      - { esya: kor_tasi_kolye, sans: 8 }
-      - { havuz: nadir_kul, sans: 10 }
-      - { havuz: normal_k40, sans: 5 }
-      - { havuz: aks_k40, sans: 2 }
+      - { havuz: ozel_yasli_semender, sans: 3 }
+      - { havuz: kademe_40_40, sans: 10 }
+      - { esya: orta_parsomen, sans: 5 }
+      - { havuz: iksir_dev_buyuk, sans: 30 }
 
   - kod: lanetli_ustabasi  # bölge bekçisi (küçük boss)
     ad: Lanetli Ustabaşı
@@ -1287,7 +1278,7 @@ canavarlar:
     saldiri: 314
     zirh: 120
     xp: 11664
-    gold: [1086, 1818]
+    gold: [3620, 6060]
     saldirgan: true
     gorus: 12
     hiz: 4.5
@@ -1297,15 +1288,17 @@ canavarlar:
     gorunum: insansi
     renk: "#a04a20"
     boyut: 1.5
+    bekci: true
     dusenler:
-      - { esya: hafif_parsomen, sans: 10 }
-      - { esya: dev_can_iksiri, sans: 30 }
-      - { esya: buyuk_mana_iksiri, sans: 20 }
-      - { esya: ustabasi_migferi, sans: 20 }
-      - { esya: ocak_muhru_yuzuk, sans: 20 }
-      - { havuz: nadir_kul, sans: 30 }
-      - { havuz: normal_k45, sans: 25 }
-      - { havuz: aks_k40, sans: 10 }
+      - { havuz: kademe_45_40, sans: 25 }
+      - { esya: koruma_tilsimi, sans: 5 }
+      - { esya: yuce_parsomen, sans: 2 }
+    kesin:
+      - { esya: orta_parsomen, adet: 1 }
+    listeden_bir:
+      secenekler:
+        - { havuz: ozel_lanetli_ustabasi, agirlik: 1 }
+      bonus_sans: 0
 
   - kod: lav_golemi
     ad: Lav Golemi
@@ -1464,7 +1457,7 @@ canavarlar:
     saldiri: 342
     zirh: 130
     xp: 10292
-    gold: [948, 1584]
+    gold: [1185, 1980]
     saldirgan: true
     gorus: 10
     hiz: 4
@@ -1475,14 +1468,10 @@ canavarlar:
     renk: "#2a2030"
     boyut: 2.0
     dusenler:
-      - { esya: hafif_parsomen, sans: 3 }
-      - { esya: dev_can_iksiri, sans: 30 }
-      - { esya: buyuk_mana_iksiri, sans: 20 }
-      - { esya: kara_cam_yelek, sans: 8 }
-      - { esya: lav_damlasi_kolye, sans: 8 }
-      - { havuz: nadir_kul, sans: 10 }
-      - { havuz: normal_k50, sans: 5 }
-      - { havuz: aks_k50, sans: 2 }
+      - { havuz: ozel_kara_cam_muhafiz, sans: 3 }
+      - { havuz: kademe_50_50, sans: 10 }
+      - { esya: yuksek_parsomen, sans: 5 }
+      - { havuz: iksir_dev_buyuk, sans: 30 }
 
   - kod: kor_lordu  # bölge bekçisi (küçük boss)
     ad: Kor Lordu
@@ -1491,7 +1480,7 @@ canavarlar:
     saldiri: 373
     zirh: 143
     xp: 16020
-    gold: [1476, 2460]
+    gold: [4920, 8200]
     saldirgan: true
     gorus: 12
     hiz: 4.5
@@ -1501,15 +1490,17 @@ canavarlar:
     gorunum: elemental
     renk: "#ff4a10"
     boyut: 1.6
+    bekci: true
     dusenler:
-      - { esya: hafif_parsomen, sans: 10 }
-      - { esya: dev_can_iksiri, sans: 30 }
-      - { esya: buyuk_mana_iksiri, sans: 20 }
-      - { esya: kor_taci, sans: 20 }
-      - { esya: kor_kemeri, sans: 20 }
-      - { havuz: nadir_kul, sans: 30 }
-      - { havuz: normal_k55, sans: 25 }
-      - { havuz: aks_k50, sans: 10 }
+      - { havuz: kademe_55_50, sans: 25 }
+      - { esya: koruma_tilsimi, sans: 5 }
+      - { esya: yuce_parsomen, sans: 2 }
+    kesin:
+      - { esya: yuksek_parsomen, adet: 1 }
+    listeden_bir:
+      secenekler:
+        - { havuz: ozel_kor_lordu, agirlik: 1 }
+      bonus_sans: 0
 
   - kod: iblis_okcusu
     ad: İblis Okçusu
@@ -1618,7 +1609,7 @@ canavarlar:
     saldiri: 384
     zirh: 145
     xp: 12728
-    gold: [1164, 1940]
+    gold: [1455, 2425]
     saldirgan: true
     gorus: 12
     hiz: 5
@@ -1629,14 +1620,10 @@ canavarlar:
     renk: "#2a0a18"
     boyut: 1.5
     dusenler:
-      - { esya: hafif_parsomen, sans: 3 }
-      - { esya: dev_can_iksiri, sans: 30 }
-      - { esya: dev_mana_iksiri, sans: 20 }
-      - { esya: komutan_plaka_zirhi, sans: 8 }
-      - { esya: alev_cubbesi, sans: 8 }
-      - { havuz: nadir_kul, sans: 10 }
-      - { havuz: normal_k55, sans: 5 }
-      - { havuz: aks_k50, sans: 2 }
+      - { havuz: ozel_iblis_komutani, sans: 3 }
+      - { havuz: kademe_55_50, sans: 10 }
+      - { esya: yuksek_parsomen, sans: 5 }
+      - { havuz: iksir_dev_dev, sans: 30 }
 
   - kod: lav_devi  # bölge bekçisi (küçük boss)
     ad: Lav Devi
@@ -1645,7 +1632,7 @@ canavarlar:
     saldiri: 418
     zirh: 160
     xp: 19740
-    gold: [1800, 3006]
+    gold: [6000, 10020]
     saldirgan: true
     gorus: 12
     hiz: 4
@@ -1655,15 +1642,17 @@ canavarlar:
     gorunum: dev
     renk: "#d0400a"
     boyut: 2.2
+    bekci: true
     dusenler:
-      - { esya: hafif_parsomen, sans: 10 }
-      - { esya: dev_can_iksiri, sans: 30 }
-      - { esya: dev_mana_iksiri, sans: 20 }
-      - { esya: magma_topuzu, sans: 20 }
-      - { esya: lav_tasi_kupe, sans: 20 }
-      - { havuz: nadir_kul, sans: 30 }
-      - { havuz: normal_k60, sans: 25 }
-      - { havuz: aks_k60, sans: 10 }
+      - { havuz: kademe_60_60, sans: 25 }
+      - { esya: koruma_tilsimi, sans: 5 }
+      - { esya: yuce_parsomen, sans: 2 }
+    kesin:
+      - { esya: yuksek_parsomen, adet: 1 }
+    listeden_bir:
+      secenekler:
+        - { havuz: ozel_lav_devi, agirlik: 1 }
+      bonus_sans: 0
 
   - kod: ejder_yavrusu
     ad: Ejder Yavrusu
@@ -1797,7 +1786,7 @@ canavarlar:
     saldiri: 418
     zirh: 158
     xp: 14960
-    gold: [1356, 2268]
+    gold: [1695, 2835]
     saldirgan: true
     gorus: 12
     hiz: 5
@@ -1808,14 +1797,10 @@ canavarlar:
     renk: "#ff3a0a"
     boyut: 1.6
     dusenler:
-      - { esya: hafif_parsomen, sans: 3 }
-      - { esya: dev_can_iksiri, sans: 30 }
-      - { esya: dev_mana_iksiri, sans: 20 }
-      - { esya: general_yelegi, sans: 8 }
-      - { esya: kor_kalbi_kolye, sans: 8 }
-      - { havuz: nadir_kul, sans: 10 }
-      - { havuz: normal_k60, sans: 5 }
-      - { havuz: aks_k60, sans: 2 }
+      - { havuz: ozel_kor_generali, sans: 3 }
+      - { havuz: kademe_60_60, sans: 10 }
+      - { esya: yuksek_parsomen, sans: 5 }
+      - { havuz: iksir_dev_dev, sans: 30 }
 
   - kod: kor_bekcisi  # bölge bekçisi (küçük boss)
     ad: Kor Bekçisi
@@ -1824,7 +1809,7 @@ canavarlar:
     saldiri: 446
     zirh: 172
     xp: 22440
-    gold: [2034, 3402]
+    gold: [6780, 11340]
     saldirgan: true
     gorus: 13
     hiz: 4.5
@@ -1834,15 +1819,17 @@ canavarlar:
     gorunum: elemental
     renk: "#ffd040"
     boyut: 1.8
+    bekci: true
     dusenler:
-      - { esya: hafif_parsomen, sans: 10 }
-      - { esya: dev_can_iksiri, sans: 30 }
-      - { esya: dev_mana_iksiri, sans: 20 }
-      - { esya: kor_isigi_topuzu, sans: 20 }
-      - { esya: kadim_kor_yuzugu, sans: 20 }
-      - { havuz: nadir_kul, sans: 30 }
-      - { havuz: normal_k60, sans: 25 }
-      - { havuz: aks_k60, sans: 10 }
+      - { havuz: kademe_60_60, sans: 25 }
+      - { esya: koruma_tilsimi, sans: 5 }
+      - { esya: yuce_parsomen, sans: 2 }
+    kesin:
+      - { esya: yuksek_parsomen, adet: 1 }
+    listeden_bir:
+      secenekler:
+        - { havuz: ozel_kor_bekcisi, agirlik: 1 }
+      bonus_sans: 0
 
   # ---- Aşama 2: Kül Dağları dünya bossları (zamanlama bosslar.yaml) ----
   - kod: kara_cam_kolosu  # dünya bossu (bosslar.yaml)
@@ -1865,6 +1852,7 @@ canavarlar:
     boss: true
     dusenler:
       - { esya: yuce_parsomen, sans: 20 }
+      - { esya: koruma_tilsimi, sans: 15 }
     kesin:
       - { esya: dev_can_iksiri, adet: 3 }
       - { esya: yuksek_parsomen, adet: 1 }
@@ -1895,6 +1883,7 @@ canavarlar:
     boss: true
     dusenler:
       - { esya: yuce_parsomen, sans: 25 }
+      - { esya: koruma_tilsimi, sans: 15 }
     kesin:
       - { esya: dev_can_iksiri, adet: 5 }
       - { esya: yuksek_parsomen, adet: 1 }
@@ -1902,7 +1891,7 @@ canavarlar:
     listeden_bir:
       secenekler:
         - { havuz: unique_kahraman_3, agirlik: 60 }
-        - { havuz: unique_efsane_1, agirlik: 40 }
+        - { havuz: unique_efsane_1, agirlik: 30 }
         - { havuz: unique_efsane_2, agirlik: 10 }
       bonus_sans: 12
 
@@ -1926,6 +1915,7 @@ canavarlar:
     boss: true
     dusenler:
       - { esya: yuce_parsomen, sans: 35 }
+      - { esya: koruma_tilsimi, sans: 15 }
     kesin:
       - { esya: dev_can_iksiri, adet: 5 }
       - { esya: yuksek_parsomen, adet: 2 }

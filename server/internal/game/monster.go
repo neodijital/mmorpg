@@ -48,12 +48,18 @@ type Monster struct {
 
 	dmg     map[uint32]int64 // oyuncu → verdiği hasar (ödül için)
 	lastHit uint32
+	fx      effects   // süreli etkiler (effects.go)
 	isBoss  bool      // zamanlamayı boss.go yapar; kendiliğinden yeniden doğmaz
 	event   *eventRun // etkinlik canavarı: yeniden doğmaz, ölünce dünyadan silinir
 }
 
 func (m *Monster) fighter() fighter {
-	return fighter{Level: m.Level, Attack: m.atk, Armor: m.armor, Dex: m.dex, Crit: 0}
+	now := time.Now()
+	return fighter{Level: m.Level, Dex: m.dex, Crit: 0,
+		Attack:   int32(math.Round(float64(m.atk) * m.fx.mul(gamedata.FxAttack, now))),
+		Armor:    int32(math.Round(float64(m.armor) * m.fx.mul(gamedata.FxArmor, now))),
+		Miss:     m.fx.sum(gamedata.FxBlind, now),
+		SpellMul: m.fx.mul(gamedata.FxSpell, now)}
 }
 
 // radius, canavarın gövde yarıçapı: menzil hesabında eklenir (büyük canavara uzaktan vurulabilir).
@@ -71,6 +77,13 @@ func (w *World) spawnMonsters() {
 				dmg: map[uint32]int64{},
 			}
 			w.monsters[m.ID] = m
+			if def.Bekci {
+				// Bölge bekçisi açılışta hemen doğmaz: bu dilimin kalanında rastgele bir anda çıkar.
+				m.state, m.Dead = mDead, true
+				m.X, m.Z = a.X, a.Z
+				m.respawnAt = w.guardianSpawnTime(time.Now(), 0)
+				continue
+			}
 			w.respawnMonster(m, time.Now())
 		}
 	}
@@ -154,6 +167,8 @@ func (w *World) respawnMonster(m *Monster, now time.Time) {
 	m.xp = int64(math.Round(float64(def.XP) * f))
 	m.goldMul = f
 	m.Dead = false
+	m.fx = effects{}
+	m.Effects = nil
 	m.state = mIdle
 	m.target = 0
 	m.Moving = false
@@ -228,11 +243,20 @@ func (w *World) faceToward(m *Monster, tx, tz float32) {
 }
 
 func (w *World) validMonsterTarget(m *Monster, p *Player) bool {
-	return p != nil && !p.Dead && !w.inSafeZone(p.X, p.Z) &&
+	return p != nil && !p.Dead && !w.inSafeZone(p.X, p.Z) && !p.fx.has(gamedata.FxInvisible, time.Now()) &&
 		within(p.X, p.Z, m.homeX, m.homeZ, w.data.KovalamaMesafesi+m.area.Yaricap+m.def.Menzil+5)
 }
 
 func (w *World) updateMonster(m *Monster, now time.Time, dt float32) {
+	if len(m.fx.list) > 0 {
+		w.updateMonsterEffects(m, now)
+		if !m.Dead && m.fx.stunned(now) {
+			return // sersemleyen ya da donan canavar hiçbir şey yapamaz
+		}
+		if slow := m.fx.mul(gamedata.FxSlow, now); slow < 1 {
+			dt *= float32(slow)
+		}
+	}
 	switch m.state {
 	case mDead:
 		if m.inGrid && now.After(m.despawnAt) {
@@ -260,7 +284,7 @@ func (w *World) updateMonster(m *Monster, now time.Time, dt float32) {
 					return
 				}
 				p := w.players[e.ID]
-				if p == nil || p.Dead || p.conn == nil || w.inSafeZone(p.X, p.Z) {
+				if p == nil || p.Dead || p.conn == nil || w.inSafeZone(p.X, p.Z) || p.fx.has(gamedata.FxInvisible, now) {
 					return
 				}
 				if d := dist2(m.X, m.Z, p.X, p.Z); d <= bestD {
@@ -301,13 +325,16 @@ func (w *World) updateMonster(m *Monster, now time.Time, dt float32) {
 		}
 		reach := m.def.Menzil + 0.4
 		if !within(m.X, m.Z, p.X, p.Z, reach) {
+			if m.fx.rooted(now) {
+				return // kafesteki canavar yerinden kıpırdayamaz
+			}
 			w.moveToward(m, p.X, p.Z, m.def.Hiz*dt, m.def.Menzil*0.8)
 			return
 		}
 		w.faceToward(m, p.X, p.Z)
 		if now.After(m.nextAttack) {
 			m.nextAttack = now.Add(time.Duration(m.def.SaldiriAraligi * float64(time.Second)))
-			amount, kind := rollHit(w.data, w.rng, m.fighter(), p.fighter(), 1, 0)
+			amount, kind := rollHit(w.data, w.rng, m.fighter(), p.fighter(), 1, 0, "")
 			w.emitCombat(m.ID, p.ID, "", amount, kind, p.X, p.Z)
 			p.lastCombat = now
 			if kind != pb.CombatKind_MISS {
@@ -379,6 +406,9 @@ func (w *World) killMonster(m *Monster, now time.Time) {
 	m.target = 0
 	m.despawnAt = now.Add(3 * time.Second) // ölüm hâli istemcide biraz görünsün
 	m.respawnAt = now.Add(time.Duration(m.def.YenidenDogma * float64(time.Second)))
+	if m.def.Bekci {
+		m.respawnAt = w.guardianSpawnTime(now, 1)
+	}
 
 	// Ödül kime: partideki oyuncuların hasarı partide toplanır (parti tek kişi gibi sayılır).
 	var winner *Player

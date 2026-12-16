@@ -282,8 +282,8 @@ namespace Mmo.Net
             (await GameRequest(new Envelope { StallTitleReq = new StallTitleRequest { Title = title ?? "" } })).StallTitleResp;
 
         /// Çantadaki eşyayı Demirci'de bir artı yükseltir.
-        public async Task<UpgradeResponse> UpgradeAsync(int slot) =>
-            (await GameRequest(new Envelope { UpgradeReq = new UpgradeRequest { Slot = slot } })).UpgradeResp;
+        public async Task<UpgradeResponse> UpgradeAsync(int slot, bool useCharm = false) =>
+            (await GameRequest(new Envelope { UpgradeReq = new UpgradeRequest { Slot = slot, UseCharm = useCharm } })).UpgradeResp;
 
         // ---------------- Ana döngü ----------------
 

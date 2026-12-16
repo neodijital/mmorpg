@@ -279,3 +279,27 @@ func TestPartyLootTurnOrderAndFullBag(t *testing.T) {
 }
 
 func gameItem(id string, n int) gamedata.ItemCount { return gamedata.ItemCount{Item: id, Count: n} }
+
+// Kurgu 12: üyeler arasındaki seviye farkı en fazla 20 (genel.yaml → parti.en_fazla_seviye_farki).
+func TestPartyLevelGapLimit(t *testing.T) {
+	w := testWorld()
+	w.cfg.MaxPlayers = 20
+	lead, _ := joinFaction(t, w, 1, "Lider", 1, 100, 100)
+	mid, _ := joinFaction(t, w, 2, "Orta", 1, 100, 100)
+	far, _ := joinFaction(t, w, 3, "Uzak", 1, 100, 100)
+	lead.Level, mid.Level, far.Level = 30, 50, 51
+	makeParty(t, w, lead, mid) // fark tam 20: girer
+	w.handlePartyInvite(lead, &pb.PartyInviteRequest{TargetName: "Uzak"})
+	w.handlePartyInviteReply(far, &pb.PartyInviteReply{FromName: "Lider", Accept: true})
+	if w.partyOf(far) != nil {
+		t.Fatal("30 ile 51 aynı partide olmamalı (fark 21)")
+	}
+	// Davet gittikten sonra seviye değişse de katılırken yeniden denetlenir.
+	far.Level = 45
+	w.handlePartyInvite(lead, &pb.PartyInviteRequest{TargetName: "Uzak"})
+	far.Level = 60
+	w.handlePartyInviteReply(far, &pb.PartyInviteReply{FromName: "Lider", Accept: true})
+	if w.partyOf(far) != nil {
+		t.Fatal("katılırken fark yeniden denetlenmeli")
+	}
+}

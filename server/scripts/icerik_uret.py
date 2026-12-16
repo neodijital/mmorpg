@@ -26,9 +26,25 @@ def mon_stats(L):
 
 ROLE = {  # elit ve bölge bekçisi çarpanları
     "normal": dict(hp=1, saldiri=1, zirh=1, xp=1, gold=1),
-    "elit": dict(hp=4, saldiri=1.5, zirh=1.2, xp=4, gold=4),
-    "bekci": dict(hp=6, saldiri=1.6, zirh=1.3, xp=6, gold=6),
+    # Gold: elit 5 kat, bekçi 20 kat (kurgu belgesi 13.7, Yavuz kararı 16.12.2026)
+    "elit": dict(hp=4, saldiri=1.5, zirh=1.2, xp=4, gold=5),
+    "bekci": dict(hp=6, saldiri=1.6, zirh=1.3, xp=6, gold=20),
 }
+
+# Dünya bosslarının Koruma Tılsımı şansı (kurgu belgesi 10.7, yüzde)
+BOSS_TILSIM = 15
+
+# Elit ve bölge bekçisi drop oranları (kurgu belgesi 13.7, yüzde).
+ELIT_DROP = dict(nadir=3, kademe=10, parsomen=5, iksir=30)
+BEKCI_DROP = dict(sonraki_kademe=25, tilsim=5, yuce=2)  # + kesin 1 nadir ve 1 parşömen
+
+# Elit ve bekçi drop'unun kullandığı, canavarlar üretilirken eklenen havuzlar (kod → eşya listesi).
+EXTRA_POOLS = {}
+
+
+def level_scroll(L):
+    """Seviyesine uygun Yükseltme Parşömeni (10.4'teki eşya sınıfları: 1-14 hafif, 15-44 orta, 45+ yüksek)."""
+    return "hafif_parsomen" if L < 15 else "orta_parsomen" if L < 45 else "yuksek_parsomen"
 
 TIERS = {15: ("sert", "Sertleştirilmiş", "#9aa0a8"), 20: ("gumus", "Gümüş", "#d0d4dc"),
          25: ("altin", "Altın Kakmalı", "#d4b04a"), 30: ("mithril", "Mithril", "#8fd0e0"),
@@ -64,6 +80,24 @@ GEMS = [("yakut", "Yakutlu", "guc", "#c0303a"), ("zumrut", "Zümrütlü", "cev",
         ("safir", "Safirli", "zeka", "#3050c0"), ("kehribar", "Kehribarlı", "day", "#d08a20")]
 METALS = {20: ("altin", "Altın", True), 30: ("platin", "Platin", False),
           40: ("mithril", "Mithril", False), 50: ("kadim", "Kadim", False), 60: ("goksel", "Göksel", False)}
+# Takı dirençleri (kurgu belgesi 3.4 ve 13.3, Yavuz kararı 16.12.2026). Kademe sırası: Bakır(5), Gümüş(10),
+# Altın(20), Platin(30), Mithril(40), Kadim(50), Göksel(60). Yüzük alev, küpe buz, kolye yıldırım (iki kat) direnci;
+# kemer Kılıç ve Hançer Savunması (yüzde). Bakır ve Gümüş takılar esyalar.yaml'da elle yazılı.
+RESIST_TIERS = [5, 10, 20, 30, 40, 50, 60]
+RESIST = {"yuzuk": ("alev_direnci", [4, 8, 15, 22, 30, 38, 45]),
+          "kupe": ("buz_direnci", [4, 8, 15, 22, 30, 38, 45]),
+          "kolye": ("yildirim_direnci", [8, 16, 30, 44, 60, 76, 90])}
+BELT_DEF = [2, 3, 5, 7, 9, 11, 13]
+
+
+def acc_resist(tur, T):
+    i = RESIST_TIERS.index(T)
+    if tur == "kemer":
+        return {"kilic_savunmasi": BELT_DEF[i], "hancer_savunmasi": BELT_DEF[i]}
+    key, vals = RESIST[tur]
+    return {key: vals[i]}
+
+
 ACC = [("yuzuk", "Yüzük"), ("kupe", "Küpe"), ("kemer", "Kemer"), ("kolye", "Kolye")]
 
 
@@ -94,7 +128,8 @@ SILAH_MODELI = {
 
 
 def yitem(d):
-    order = ["kod", "ad", "tur", "siniflar", "seviye", "saldiri", "zirh", "guc", "cev", "zeka", "day", "fiyat",
+    order = ["kod", "ad", "tur", "siniflar", "seviye", "saldiri", "zirh", "guc", "cev", "zeka", "day",
+             "alev_direnci", "buz_direnci", "yildirim_direnci", "kilic_savunmasi", "hancer_savunmasi", "fiyat",
              "dukkanda", "nadir", "unique", "model", "renk", "aciklama"]
     if d.get("kod") in SILAH_MODELI:
         d = dict(d, model=SILAH_MODELI[d["kod"]])
@@ -146,6 +181,7 @@ def acc_items():
                           saldiri=s.get("saldiri", 0), zirh=s.get("zirh", 0), fiyat=PRICE[tur] * T * T,
                           dukkanda=shop, renk=renk)
                 it[stat] = s["stat"]
+                it.update(acc_resist(tur, T))
                 lst.append(it)
         out[T] = lst
     return out
@@ -375,7 +411,7 @@ BOSSES = [
      [("unique_kahraman_2", 60), ("unique_kahraman_1", 30), ("unique_kahraman_3", 10)], 10, 20),
     ("lav_titani", "Lav Titanı", 52, "dev", "#e0400a", 3.6,
      [("dev_can_iksiri", 5), ("yuksek_parsomen", 1), ("buyuk_mana_iksiri", 3)],
-     [("unique_kahraman_3", 60), ("unique_efsane_1", 40), ("unique_efsane_2", 10)], 12, 25),
+     [("unique_kahraman_3", 60), ("unique_efsane_1", 30), ("unique_efsane_2", 10)], 12, 25),  # 60/30/10 (Yavuz, 16.12.2026)
     ("kul_ejderi", "Kül Ejderi", 60, "ejder", "#3a3434", 4.0,
      [("dev_can_iksiri", 5), ("yuksek_parsomen", 2), ("dev_mana_iksiri", 3)],
      [("unique_efsane_3", 60), ("unique_efsane_2", 30), ("unique_efsane_1", 10)], 15, 35),
@@ -392,7 +428,8 @@ def boss_yaml(b):
            f"    gold: [{round(st['gold'][0] * BOSS_MUL['gold'])}, {round(st['gold'][1] * BOSS_MUL['gold'])}]",
            "    saldirgan: true", "    gorus: 15", "    hiz: 4.5", "    saldiri_araligi: 2.4", "    menzil: 4",
            "    yeniden_dogma: 60", f"    gorunum: {gor}", f'    renk: "{renk}"', f"    boyut: {boyut}", "    boss: true",
-           "    dusenler:", f"      - {{ esya: yuce_parsomen, sans: {yuce} }}", "    kesin:"]
+           "    dusenler:", f"      - {{ esya: yuce_parsomen, sans: {yuce} }}",
+           f"      - {{ esya: koruma_tilsimi, sans: {BOSS_TILSIM} }}", "    kesin:"]
     out += [f"      - {{ esya: {e}, adet: {n} }}" for e, n in kesin]
     out += ["    listeden_bir:", "      secenekler:"]
     out += [f"        - {{ havuz: {h}, agirlik: {w} }}" for h, w in liste]
@@ -516,16 +553,25 @@ def monster_yaml(m, zone):
         if A:
             drops.append(("havuz", f"aks_k{A}", 0.4))
     else:
+        # 13.7: kendine özgü nadir eşyaları (ozel_<kod>) "bölgeye özel nadir"; kademe eşyası o kademenin
+        # silah, zırh ve takılarıdır (kademe_<T>[_<A>] havuzu). Seviye farkı kuralı (10.3) bunlara da uygulanır.
         big = rol == "bekci"
-        drops += [("esya", "hafif_parsomen", 10 if big else 3), ("esya", can, 30), ("esya", mana, 20)]
-        drops += [("esya", rk[0], 20 if big else 8) for rk in rares]
-        drops.append(("havuz", f"nadir_{zone}", 30 if big else 10))
-        nt = tier_for(hi + (5 if big else 0))
-        if nt:
-            drops.append(("havuz", f"normal_k{nt}", 25 if big else 5))
-        na = acc_tier_for(hi + (5 if big else 0))
-        if na:
-            drops.append(("havuz", f"aks_k{na}", 10 if big else 2))
+        EXTRA_POOLS[f"ozel_{kod}"] = [rk[0] for rk in rares]
+        kp = kademe_pool(tier_for(hi + (5 if big else 0)), acc_tier_for(hi + (5 if big else 0)))
+        if big:
+            kesin = [(level_scroll(lo), 1)]
+            listeden = f"ozel_{kod}"
+            if kp:
+                drops.append(("havuz", kp, BEKCI_DROP["sonraki_kademe"]))
+            drops.append(("esya", "koruma_tilsimi", BEKCI_DROP["tilsim"]))
+            drops.append(("esya", "yuce_parsomen", BEKCI_DROP["yuce"]))
+        else:
+            ip = f"iksir_{can.split('_')[0]}_{mana.split('_')[0]}"
+            EXTRA_POOLS[ip] = [can, mana]
+            drops.append(("havuz", f"ozel_{kod}", ELIT_DROP["nadir"]))
+            if kp:
+                drops.append(("havuz", kp, ELIT_DROP["kademe"]))
+            drops += [("esya", level_scroll(lo), ELIT_DROP["parsomen"]), ("havuz", ip, ELIT_DROP["iksir"])]
     rolad = {"normal": "", "elit": "  # elit", "bekci": "  # bölge bekçisi (küçük boss)"}[rol]
     out = [f"  - kod: {kod}{rolad}", f"    ad: {ad}", f'    seviye: "{lv}"' if lo != hi else f"    seviye: {lo}",
            f"    hp: {round(st['hp'] * r['hp'])}", f"    saldiri: {round(st['saldiri'] * r['saldiri'])}",
@@ -536,7 +582,24 @@ def monster_yaml(m, zone):
            "    dusenler:"]
     for k, v, s in drops:
         out.append(f"      - {{ {k}: {v}, sans: {s} }}")
+    if rol == "bekci":
+        out[out.index("    dusenler:"):out.index("    dusenler:")] = ["    bekci: true"]
+        out.append("    kesin:")
+        out += [f"      - {{ esya: {e}, adet: {n} }}" for e, n in kesin]
+        out += ["    listeden_bir:", "      secenekler:", f"        - {{ havuz: {listeden}, agirlik: 1 }}",
+                "      bonus_sans: 0"]
     return "\n".join(out)
+
+
+def kademe_pool(T, A):
+    """Bir kademenin silah, zırh ve takılarını birlikte tutan havuz (elit ve bekçi için)."""
+    if not T and not A:
+        return None
+    kod = "kademe_" + "_".join(str(x) for x in (T, A) if x)
+    if kod not in EXTRA_POOLS:
+        EXTRA_POOLS[kod] = ([x["kod"] for x in tier_items()[T]] if T else []) + \
+                           ([x["kod"] for x in acc_items()[A]] if A else [])
+    return kod
 
 
 def zone_areas(zone, monsters):
@@ -624,12 +687,16 @@ def main():
     items += [yitem(x) for x in uitems]
     for kod, lst in upools.items():
         pools.append(f"  - kod: {kod}\n    esyalar:\n" + "\n".join(f"      - {{ esya: {x}, agirlik: 10 }}" for x in lst))
+    for kod, lst in EXTRA_POOLS.items():
+        pools.append(f"  - kod: {kod}\n    esyalar:\n" + "\n".join(f"      - {{ esya: {x}, agirlik: 10 }}" for x in lst))
     write_block("esyalar.yaml", "\n".join(items).lstrip("\n"),
                 "  # İçerik planı Aşama 1 ve 2: kademe 15-60 silah ve zırhlar, takılar, bölgelerin nadir eşyaları,\n"
                 "  # Kahraman ve Efsane unique setleri.")
     write_block("havuzlar.yaml", "\n".join(pools),
                 "  # Kademe havuzları: normal_kNN (o kademenin silah ve zırhları), aks_kNN (takılar),\n"
-                "  # nadir_<harita> (bölgedeki normal canavarların nadir eşyaları; elit ve bekçiler düşürür).")
+                "  # nadir_<harita> (bölgedeki normal canavarların nadir eşyaları),\n"
+                "  # ozel_<canavar> (elit ve bekçinin kendi nadirleri), kademe_<T>_<A> (elit ve bekçinin kademe eşyası:\n"
+                "  # silah, zırh ve takılar), iksir_<can>_<mana> (elitin iksiri). Kurgu belgesi 13.7.")
     write_block("canavarlar.yaml", "\n\n".join(mons),
                 "  # İçerik planı Aşama 1 (Bölge 1-4) ve Aşama 2 (Kül Dağları). Değerler seviye formülünden (13.1).")
     write_block("bolgeler.yaml", "\n".join(areas),

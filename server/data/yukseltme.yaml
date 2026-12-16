@@ -8,8 +8,8 @@ en_yuksek: 10
 # Yükseltilebilen eşya türleri (yüzük, küpe, kolye, kemer ve iksirler yükseltilmez)
 turler: [silah, zirh, kask, eldiven, cizme]
 
-# Başarı şansı (yüzde). Sırayla +1, +2, … +10 için.
-basari: [100, 100, 100, 80, 65, 50, 35, 25, 15, 10]
+# Başarı şansı (yüzde). Sırayla +1, +2, … +10 için. +8 %10, +9 %5, +10 %2 (Yavuz kararı, 16.12.2026).
+basari: [100, 100, 100, 80, 65, 50, 35, 10, 5, 2]
 
 # Bu artıdan itibaren başarısız olunca eşya yanar (kalıcı olarak silinir). Öncesinde kesin başarı.
 yanma_baslangici: 4
@@ -17,6 +17,11 @@ yanma_baslangici: 4
 # Her artının taban saldırıya (silah) ya da taban zırha (diğerleri) eklediği yüzde. Sırayla +1 … +10.
 # +6'ya kadar her artı %10, +7'den itibaren %15: +10 eşya tabanının %220'si eder.
 kazanc: [10, 10, 10, 10, 10, 10, 15, 15, 15, 15]
+
+# Koruma Tılsımı (kurgu 10.7, Yavuz kararı 16.12.2026): yanma basamaklarında (+4 ve üstü) parşömenle birlikte
+# kullanılırsa başarısızlıkta eşya yanmaz, 1 artı düşer (+7 iken +6). Parşömen ve tılsım her durumda harcanır.
+# Eşya: esyalar.yaml'daki kod. Bekçiler %5, dünya bossları %15 düşürür; PvP tüccarında PvP puanıyla satılır.
+koruma_tilsimi: koruma_tilsimi
 
 # Demirci ücreti = eşyanın değeri (fiyat) × ucret_orani × hedef artı
 ucret_orani: 0.10

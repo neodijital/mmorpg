@@ -3,6 +3,8 @@ package game
 import (
 	"math/rand/v2"
 	"testing"
+
+	"mmo/internal/gamedata"
 )
 
 func TestDropFactorLevelGap(t *testing.T) {
@@ -100,5 +102,41 @@ func TestHighLevelNoRareFromLowMonster(t *testing.T) {
 	}
 	if potions == 0 {
 		t.Fatal("iksir düşmeye devam etmeli")
+	}
+}
+
+// 10.3 ve 13.7: bekçinin kesin nadir eşyası ve parşömeni de seviye farkı kuralına girer
+// (fark 4'e kadar her zaman, 9 ve üstünde hiç). İksir her zaman düşer.
+func TestGuardianSureDropsObeyLevelGap(t *testing.T) {
+	w := testWorld()
+	w.rng = rand.New(rand.NewPCG(5, 6))
+	def := *w.data.Monsters["haydut_reisi"]
+	def.Dusenler, def.ListedenBir = nil, nil
+	def.Kesin = []gamedata.KesinDrop{{Esya: "hafif_parsomen", Adet: 1}, {Esya: "kucuk_can_iksiri", Adet: 2}}
+	w.data.Monsters["test_bekci"] = &def
+	p, _ := join(t, w, 1, "Ayse", 100, 100)
+	m := testMonster(w, "test_bekci", 101, 100)
+	count := func(level int32) (scrolls, potions int) {
+		p.Level = level
+		for range 500 {
+			for _, ic := range w.rollDrops(p, m) {
+				switch ic.Item {
+				case "hafif_parsomen":
+					scrolls += ic.Count
+				case "kucuk_can_iksiri":
+					potions += ic.Count
+				}
+			}
+		}
+		return
+	}
+	if s, pt := count(m.Level + 4); s != 500 || pt != 1000 {
+		t.Errorf("fark 4: parşömen %d/500, iksir %d/1000", s, pt)
+	}
+	if s, pt := count(m.Level + 9); s != 0 || pt != 1000 {
+		t.Errorf("fark 9: parşömen %d (hiç düşmemeli), iksir %d/1000", s, pt)
+	}
+	if s, _ := count(m.Level + 7); s < 150 || s > 250 { // %40
+		t.Errorf("fark 7: parşömen %d/500, %%40 civarı olmalı", s)
 	}
 }

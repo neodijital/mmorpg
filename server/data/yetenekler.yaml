@@ -1,9 +1,11 @@
 # Skill'ler. Kurgu belgesi: "4. Skill'ler".
-# tur:   hasar | iyilestirme
+# tur:   hasar | iyilestirme | guclendirme (kendine/dosta) | zayiflatma (düşmana, hasarsız) | hareket | diriltme
 # alan:  tek (sadece hedef) | kendi_cevresi (kullananın çevresi) | hedef_cevresi (hedefin çevresi)
 # carpan: saldırı gücünün katı (1.8 = saldırının 1,8 katı). İyileştirmede iyileştirme miktarı = saldırı × carpan.
 # menzil: metre; 0 yazarsan sınıfın normal saldırı menzili kullanılır.
 # bekleme: saniye. ek_kritik: kritik şansına eklenir (0.3 = +%30).
+# element: alev | buz | yildirim. Elementi olan skill büyü hasarı verir: %20 fazla vurur, zırh etkilemez, hedefin o
+#          elementteki direnci azaltır (kurgu 3.4, genel.yaml → dovus.buyu_carpani). Elementsiz skill fiziksel vurur.
 
 yetenekler:
   # ---- Savaşçı ----
@@ -42,7 +44,7 @@ yetenekler:
     carpan: 3.0
     aciklama: Bütün gücünle tek bir darbe.
 
-  # ---- Çevik ----
+  # ---- Çevik ----  (çarpanlar 1,35 / 2,0 / 2,5: Yavuz kararı, 16.12.2026)
   - kod: hizli_bicak
     ad: Hızlı Bıçak
     sinif: cevik
@@ -52,7 +54,7 @@ yetenekler:
     menzil: 0
     tur: hasar
     alan: tek
-    carpan: 1.5
+    carpan: 1.35
     aciklama: Çabuk bir bıçak darbesi.
   - kod: zehirli_hancer
     ad: Zehirli Hançer
@@ -63,7 +65,7 @@ yetenekler:
     menzil: 0
     tur: hasar
     alan: tek
-    carpan: 2.2
+    carpan: 2.0
     aciklama: Zehirli bir hançerle derin yara açar.
   - kod: golge_vurusu
     ad: Gölge Vuruşu
@@ -74,7 +76,7 @@ yetenekler:
     menzil: 0
     tur: hasar
     alan: tek
-    carpan: 2.8
+    carpan: 2.5
     ek_kritik: 0.30
     aciklama: Gölgelerden gelen, kritik şansı yüksek vuruş.
 
@@ -89,6 +91,7 @@ yetenekler:
     tur: hasar
     alan: tek
     carpan: 1.8
+    element: alev
     aciklama: Hedefe bir ateş topu fırlatır.
   - kod: buz_mizragi
     ad: Buz Mızrağı
@@ -100,6 +103,7 @@ yetenekler:
     tur: hasar
     alan: tek
     carpan: 2.4
+    element: buz
     aciklama: Keskin bir buz mızrağı.
   - kod: alev_yagmuru
     ad: Alev Yağmuru
@@ -112,6 +116,7 @@ yetenekler:
     alan: hedef_cevresi
     yaricap: 5
     carpan: 1.6
+    element: alev
     aciklama: Hedefin 5 m çevresine alev yağdırır.
 
   # ---- Sağlıkçı ----
@@ -136,6 +141,7 @@ yetenekler:
     tur: hasar
     alan: tek
     carpan: 1.6
+    element: yildirim
     aciklama: Düşmanı yakan kutsal bir ışık.
   - kod: toplu_sifa
     ad: Toplu Şifa
@@ -149,3 +155,368 @@ yetenekler:
     yaricap: 8
     carpan: 1.3
     aciklama: Çevrendeki 8 m içindeki bütün dostları iyileştirir.
+
+  # ======== Kurgu 4.1 skill genişletmesi (Yavuz onayı, 16.12.2026): 15, 20, 25, 30, 35, 45, 55. seviye ========
+  # MP ve bekleme süreleri belgenin dediği gibi kodlamada tablonun düzenine göre konuldu; değiştirilebilir.
+  # etkiler: { tur, sure (sn), oran, carpan, kime: hedef|kendi } (tür listesi gamedata.go → SkillEffect)
+  # hareket: atil (hedefe atılır), arkasina (hedefin arkasına geçer), ileri / geri (mesafe metre)
+  # ---- Savaşçı (4.1; Son Direniş iptal edildi: 9 skill) ----
+  - kod: kalkan_durusu
+    ad: Kalkan Duruşu
+    sinif: savasci
+    seviye: 15
+    mp: 20
+    bekleme: 25
+    menzil: 0
+    tur: guclendirme
+    alan: tek
+    carpan: 0
+    etkiler:
+      - { tur: alinan_hasar, oran: -0.2, sure: 8, kime: kendi }
+    aciklama: "8 sn boyunca aldığın hasar %20 azalır."
+  - kod: sersemletme_darbesi
+    ad: Sersemletme Darbesi
+    sinif: savasci
+    seviye: 20
+    mp: 25
+    bekleme: 18
+    menzil: 0
+    tur: hasar
+    alan: tek
+    carpan: 1.4
+    etkiler:
+      - { tur: sersem, sure: 2 }
+    aciklama: "Saldırı × 1,4; hedef 2 sn sersemler."
+  - kod: savas_narasi
+    ad: Savaş Narası
+    sinif: savasci
+    seviye: 25
+    mp: 30
+    bekleme: 45
+    menzil: 0
+    tur: guclendirme
+    alan: kendi_cevresi
+    yaricap: 8
+    carpan: 0
+    etkiler:
+      - { tur: saldiri, oran: 0.1, sure: 20 }
+    aciklama: "8 m içindeki dostların saldırısı 20 sn %10 artar."
+  - kod: atilim
+    ad: Atılım
+    sinif: savasci
+    seviye: 30
+    mp: 25
+    bekleme: 15
+    menzil: 10
+    tur: hasar
+    alan: tek
+    carpan: 1.6
+    hareket: atil
+    aciklama: "10 m içindeki hedefe atılır, saldırı × 1,6."
+  - kod: demir_irade
+    ad: Demir İrade
+    sinif: savasci
+    seviye: 35
+    mp: 30
+    bekleme: 40
+    menzil: 0
+    tur: guclendirme
+    alan: tek
+    carpan: 0
+    temizle: true
+    etkiler:
+      - { tur: kontrol_bagisikligi, sure: 4, kime: kendi }
+    aciklama: "Üstündeki kontrol etkilerini kaldırır, 4 sn yenilerinden korunur. Sersemken de kullanılır."
+  - kod: yer_sarsintisi
+    ad: Yer Sarsıntısı
+    sinif: savasci
+    seviye: 45
+    mp: 45
+    bekleme: 20
+    menzil: 0
+    tur: hasar
+    alan: kendi_cevresi
+    yaricap: 5
+    carpan: 1.8
+    etkiler:
+      - { tur: yavas, oran: -0.3, sure: 2 }
+    aciklama: "5 m içindeki düşmanlara saldırı × 1,8; 2 sn yavaşlatır."
+
+  # ---- Çevik (4.1) ----
+  - kod: golgeye_karis
+    ad: Gölgeye Karış
+    sinif: cevik
+    seviye: 15
+    mp: 25
+    bekleme: 40
+    menzil: 0
+    tur: guclendirme
+    alan: tek
+    carpan: 0
+    etkiler:
+      - { tur: gorunmez, sure: 15, kime: kendi }
+    aciklama: "15 sn görünmez olursun; canavarlar seni fark etmez. Saldırınca bozulur."
+  - kod: arkadan_vurus
+    ad: Arkadan Vuruş
+    sinif: cevik
+    seviye: 20
+    mp: 20
+    bekleme: 10
+    menzil: 8
+    tur: hasar
+    alan: tek
+    carpan: 1.2
+    hareket: arkasina
+    aciklama: "Hedefin arkasına geçip vurur: saldırı × 1,2."
+  - kod: zayiflatan_kesik
+    ad: Zayıflatan Kesik
+    sinif: cevik
+    seviye: 25
+    mp: 25
+    bekleme: 15
+    menzil: 0
+    tur: hasar
+    alan: tek
+    carpan: 1.3
+    etkiler:
+      - { tur: zirh, oran: -0.2, sure: 8 }
+    aciklama: "Saldırı × 1,3; hedefin zırhı 8 sn %20 azalır."
+  - kod: geri_sicrama
+    ad: Geri Sıçrama
+    sinif: cevik
+    seviye: 30
+    mp: 15
+    bekleme: 15
+    menzil: 0
+    tur: hareket
+    alan: tek
+    carpan: 0
+    hareket: geri
+    mesafe: 6
+    aciklama: "6 m geri sıçrar."
+  - kod: buyu_kesen_vurus
+    ad: Büyü Kesen Vuruş
+    sinif: cevik
+    seviye: 35
+    mp: 25
+    bekleme: 15
+    menzil: 0
+    tur: hasar
+    alan: tek
+    carpan: 1.2
+    etkiler:
+      - { tur: buyu_hasari, oran: -0.1, sure: 3 }
+    aciklama: "Saldırı × 1,2; hedefin büyü hasarı 3 sn %10 azalır."
+  - kod: kor_eden_toz
+    ad: Kör Eden Toz
+    sinif: cevik
+    seviye: 45
+    mp: 35
+    bekleme: 25
+    menzil: 5
+    tur: zayiflatma
+    alan: tek
+    carpan: 0
+    etkiler:
+      - { tur: kor, oran: 0.3, sure: 3 }
+    aciklama: "Hedef 3 sn boyunca vuruşlarının %30'unu ıskalar."
+  - kod: olum_darbesi
+    ad: Ölüm Darbesi
+    sinif: cevik
+    seviye: 55
+    mp: 40
+    bekleme: 20
+    menzil: 0
+    tur: hasar
+    alan: tek
+    carpan: 1.5
+    dusuk_can_esik: 0.3
+    dusuk_can_carpan: 2.0
+    aciklama: "Saldırı × 1,5; hedefin canı %30'un altındaysa × 2,0."
+
+  # ---- Büyücü (4.1) ----
+  - kod: donduran_dokunus
+    ad: Donduran Dokunuş
+    sinif: buyucu
+    seviye: 15
+    mp: 25
+    bekleme: 15
+    menzil: 0
+    tur: hasar
+    alan: tek
+    carpan: 1.2
+    element: buz
+    etkiler:
+      - { tur: don, sure: 2 }
+    aciklama: "Saldırı × 1,2 buz; hedef 2 sn donar."
+  - kod: mana_kalkani
+    ad: Mana Kalkanı
+    sinif: buyucu
+    seviye: 20
+    mp: 30
+    bekleme: 40
+    menzil: 0
+    tur: guclendirme
+    alan: tek
+    carpan: 0
+    etkiler:
+      - { tur: mana_kalkani, oran: 0.5, sure: 10, kime: kendi }
+    aciklama: "10 sn boyunca aldığın hasarın yarısı MP'nden düşer."
+  - kod: yildirim_carpmasi
+    ad: Yıldırım Çarpması
+    sinif: buyucu
+    seviye: 25
+    mp: 35
+    bekleme: 8
+    menzil: 0
+    tur: hasar
+    alan: tek
+    carpan: 1.6
+    element: yildirim
+    aciklama: "Saldırı × 1,6 yıldırım."
+  - kod: isinlanma
+    ad: Işınlanma
+    sinif: buyucu
+    seviye: 30
+    mp: 30
+    bekleme: 20
+    menzil: 0
+    tur: hareket
+    alan: tek
+    carpan: 0
+    hareket: ileri
+    mesafe: 10
+    aciklama: "Baktığın yöne 10 m ışınlanırsın."
+  - kod: zirh_eritme
+    ad: Zırh Eritme
+    sinif: buyucu
+    seviye: 35
+    mp: 35
+    bekleme: 20
+    menzil: 0
+    tur: zayiflatma
+    alan: tek
+    carpan: 0
+    etkiler:
+      - { tur: zirh, oran: -0.1, sure: 10 }
+    aciklama: "Hedefin zırhı 10 sn %10 azalır."
+  - kod: buz_kafesi
+    ad: Buz Kafesi
+    sinif: buyucu
+    seviye: 45
+    mp: 50
+    bekleme: 30
+    menzil: 0
+    tur: zayiflatma
+    alan: hedef_cevresi
+    yaricap: 6
+    carpan: 0
+    etkiler:
+      - { tur: kok, sure: 3 }
+    aciklama: "Hedefin 6 m çevresindeki düşmanlar 3 sn hareket edemez."
+  - kod: meteor
+    ad: Meteor
+    sinif: buyucu
+    seviye: 55
+    mp: 70
+    bekleme: 25
+    menzil: 0
+    tur: hasar
+    alan: hedef_cevresi
+    yaricap: 6
+    carpan: 2.0
+    element: alev
+    aciklama: "Hedefin 6 m çevresine saldırı × 2,0 alev."
+
+  # ---- Sağlıkçı (4.1) ----
+  - kod: kutsama
+    ad: Kutsama
+    sinif: saglikci
+    seviye: 15
+    mp: 30
+    bekleme: 10
+    menzil: 0
+    tur: guclendirme
+    alan: tek
+    carpan: 0
+    etkiler:
+      - { tur: dayaniklilik, oran: 0.1, sure: 1800 }
+    aciklama: "Bir dostun (ya da kendinin) Dayanıklılığı 30 dk %10 artar."
+  - kod: isik_kalkani
+    ad: Işık Kalkanı
+    sinif: saglikci
+    seviye: 20
+    mp: 35
+    bekleme: 20
+    menzil: 0
+    tur: guclendirme
+    alan: tek
+    carpan: 0
+    etkiler:
+      - { tur: kalkan, carpan: 2, sure: 10 }
+    aciklama: "Bir dosta 10 sn boyunca saldırı × 2 kadar hasar emen kalkan."
+  - kod: lanet
+    ad: Lanet
+    sinif: saglikci
+    seviye: 25
+    mp: 30
+    bekleme: 20
+    menzil: 0
+    tur: zayiflatma
+    alan: tek
+    carpan: 0
+    etkiler:
+      - { tur: saldiri, oran: -0.15, sure: 10 }
+    aciklama: "Düşmanın saldırısı 10 sn %15 azalır."
+  - kod: arindirma
+    ad: Arındırma
+    sinif: saglikci
+    seviye: 30
+    mp: 25
+    bekleme: 12
+    menzil: 0
+    tur: guclendirme
+    alan: tek
+    carpan: 0
+    temizle: true
+    aciklama: "Bir dostun (ya da kendinin) üzerindeki kontrol etkilerini kaldırır."
+  - kod: halsizlik
+    ad: Halsizlik
+    sinif: saglikci
+    seviye: 35
+    mp: 30
+    bekleme: 20
+    menzil: 0
+    tur: zayiflatma
+    alan: tek
+    carpan: 0
+    etkiler:
+      - { tur: yavas, oran: -0.3, sure: 6 }
+    aciklama: "Düşman 6 sn %30 yavaşlar."
+  - kod: diriltme
+    ad: Diriltme
+    sinif: saglikci
+    seviye: 45
+    mp: 80
+    bekleme: 60
+    menzil: 0
+    tur: diriltme
+    alan: tek
+    carpan: 0
+    diriltme_suresi: 60
+    diriltme_can: 0.3
+    aciklama: "Son 60 sn içinde ölen dostu %30 canla diriltir; kaybedilen XP geri gelmez."
+  - kod: kutsal_alan
+    ad: Kutsal Alan
+    sinif: saglikci
+    seviye: 55
+    mp: 80
+    bekleme: 45
+    menzil: 0
+    tur: iyilestirme
+    alan: kendi_cevresi
+    yaricap: 8
+    carpan: 0.5
+    sure: 10
+    tekrar: 2
+    aciklama: "8 m alandaki dostlar 10 sn boyunca 2 sn'de bir saldırı × 0,5 iyileşir."

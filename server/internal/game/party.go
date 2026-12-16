@@ -65,6 +65,9 @@ func (w *World) handlePartyInvite(p *Player, req *pb.PartyInviteRequest) {
 	case w.partyOf(t) != nil:
 		w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, t.Name+" zaten bir partide")
 		return
+	case !w.partyLevelOK(pt, p, t):
+		w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, fmt.Sprintf("parti üyeleri arasındaki seviye farkı en fazla %d olabilir", w.partyCfg().EnFazlaSeviyeFarki))
+		return
 	}
 	exp := time.Now().Add(time.Duration(w.partyCfg().DavetSuresi * float64(time.Second)))
 	w.partyInvites[t.char.ID] = partyInvite{from: p.char.ID, expires: exp}
@@ -75,6 +78,24 @@ func (w *World) handlePartyInvite(p *Player, req *pb.PartyInviteRequest) {
 	t.conn.Send(&pb.Envelope{Payload: &pb.Envelope_PartyInvite{PartyInvite: &pb.PartyInvite{
 		FromName: p.Name, FromId: p.ID, ExpiresMs: exp.UnixMilli(), Members: n}}})
 	w.sendSystem(p, t.Name+" partiye davet edildi.")
+}
+
+// partyLevelOK: yeni üye katılınca partideki en yüksek ve en düşük seviye arasındaki fark
+// genel.yaml → parti.en_fazla_seviye_farki'yi geçmemeli (kurgu 12). pt nil ise parti henüz kurulmamıştır.
+func (w *World) partyLevelOK(pt *Party, leader, joiner *Player) bool {
+	limit := w.partyCfg().EnFazlaSeviyeFarki
+	if limit <= 0 {
+		return true
+	}
+	lo, hi := min(leader.Level, joiner.Level), max(leader.Level, joiner.Level)
+	if pt != nil {
+		for _, id := range pt.members {
+			if m := w.byChar[id]; m != nil {
+				lo, hi = min(lo, m.Level), max(hi, m.Level)
+			}
+		}
+	}
+	return hi-lo <= limit
 }
 
 func (w *World) handlePartyInviteReply(p *Player, req *pb.PartyInviteReply) {
@@ -111,6 +132,10 @@ func (w *World) handlePartyInviteReply(p *Player, req *pb.PartyInviteReply) {
 	}
 	if len(pt.members) >= w.partyCfg().EnFazlaUye {
 		w.sendError(p, pb.ResultCode_ERR_LIMIT_REACHED, "parti dolu")
+		return
+	}
+	if !w.partyLevelOK(pt, from, p) {
+		w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, fmt.Sprintf("parti üyeleri arasındaki seviye farkı en fazla %d olabilir", w.partyCfg().EnFazlaSeviyeFarki))
 		return
 	}
 	pt.members = append(pt.members, p.char.ID)

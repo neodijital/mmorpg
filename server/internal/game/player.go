@@ -10,12 +10,17 @@ import (
 )
 
 func (p *Player) fighter() fighter {
-	return fighter{Level: p.Level, Attack: p.dv.Attack, Armor: p.dv.Armor, Dex: p.dv.Stats.Cev, Crit: p.dv.Crit}
+	now := time.Now()
+	return fighter{Level: p.Level, Dex: p.dv.Stats.Cev, Crit: p.dv.Crit, Class: p.Class, Res: p.dv.Res,
+		Attack:   int32(math.Round(float64(p.dv.Attack) * p.fx.mul(gamedata.FxAttack, now))),
+		Armor:    int32(math.Round(float64(p.dv.Armor) * p.fx.mul(gamedata.FxArmor, now))),
+		Miss:     p.fx.sum(gamedata.FxBlind, now),
+		SpellMul: p.fx.mul(gamedata.FxSpell, now)}
 }
 
 // recalc, seviye/özellik/ekipman değişince dövüş değerlerini yeniden hesaplar.
 func (w *World) recalc(p *Player) {
-	p.dv = computeDerived(w.data, p.Class, p.Level, p.alloc, p.inv)
+	p.dv = computeDerived(w.data, p.Class, p.Level, p.alloc, p.inv, p.fx.mul(gamedata.FxVitality, time.Now()))
 	if p.MaxHP != p.dv.MaxHP {
 		p.MaxHP = p.dv.MaxHP
 		p.hpDirty = true
@@ -44,7 +49,7 @@ func (w *World) playerStateMsg(p *Player) *pb.Envelope {
 		Hp: p.HP, MaxHp: p.MaxHP, Mp: p.MP, MaxMp: p.dv.MaxMP, Gold: p.gold,
 		Str: p.dv.Stats.Guc, Dex: p.dv.Stats.Cev, Int: p.dv.Stats.Zeka, Vit: p.dv.Stats.Day,
 		FreePoints: w.freePoints(p), Attack: p.dv.Attack, Armor: p.dv.Armor, Dead: p.Dead,
-		TargetId: p.target, CritChance: float32(p.dv.Crit),
+		TargetId: p.target, CritChance: float32(p.dv.Crit), Effects: p.Effects,
 	}}}
 }
 
@@ -92,6 +97,7 @@ func (w *World) damagePlayer(p *Player, amount int32, now time.Time) {
 	if p.Dead {
 		return
 	}
+	amount = w.absorbDamage(p, amount, now)
 	p.HP = max(0, p.HP-amount)
 	w.dismount(p, now) // hasar alan binekten iner
 	p.hpDirty = true
@@ -105,6 +111,14 @@ func (w *World) damagePlayer(p *Player, amount int32, now time.Time) {
 func (w *World) killPlayer(p *Player) {
 	o := w.data.Genel.Olum
 	p.Dead = true
+	p.diedAt = time.Now()
+	hadVit := p.fx.has(gamedata.FxVitality, p.diedAt)
+	p.fx = effects{}
+	p.Effects = nil
+	p.lookDirty = true
+	if hadVit {
+		w.recalc(p)
+	}
 	w.dismount(p, time.Now())
 	p.Moving = false
 	p.dirty = true
@@ -240,11 +254,12 @@ func (w *World) updatePlayerCombat(p *Player, now time.Time) {
 		if m == nil || m.Dead {
 			p.target = 0
 			p.stateDirty = true
-		} else if now.After(p.nextAttack) && within(p.X, p.Z, m.X, m.Z, w.attackRange(p, w.data.Classes[p.Class].Menzil, m)) {
+		} else if now.After(p.nextAttack) && !p.fx.stunned(now) && within(p.X, p.Z, m.X, m.Z, w.attackRange(p, w.data.Classes[p.Class].Menzil, m)) {
 			cl := w.data.Classes[p.Class]
 			p.nextAttack = now.Add(time.Duration(cl.SaldiriAraligi * float64(time.Second)))
 			p.lastCombat = now
-			amount, kind := rollHit(w.data, w.rng, p.fighter(), m.fighter(), 1, 0)
+			w.breakInvisibility(p)
+			amount, kind := rollHit(w.data, w.rng, p.fighter(), m.fighter(), 1, 0, "")
 			w.emitCombat(p.ID, m.ID, "", amount, kind, m.X, m.Z)
 			if kind != pb.CombatKind_MISS {
 				w.damageMonster(m, p, amount, now)
@@ -269,115 +284,6 @@ func (w *World) updatePlayerCombat(p *Player, now time.Time) {
 }
 
 // ---- Skill ----
-
-func (w *World) handleUseSkill(p *Player, req *pb.UseSkillRequest) {
-	now := time.Now()
-	sk := w.data.Skills[req.SkillId]
-	switch {
-	case p.Dead:
-		w.sendError(p, pb.ResultCode_ERR_DEAD, "ölüyken skill kullanılamaz")
-		return
-	case sk == nil || sk.Class != p.Class:
-		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "bu skill senin sınıfına ait değil")
-		return
-	case p.Level < sk.Seviye:
-		w.sendError(p, pb.ResultCode_ERR_LEVEL_TOO_LOW, fmt.Sprintf("%s için %d. seviye gerekli", sk.Ad, sk.Seviye))
-		return
-	case now.Before(p.gcdUntil) || now.Before(p.cooldowns[sk.Kod]):
-		w.sendError(p, pb.ResultCode_ERR_COOLDOWN, sk.Ad+" henüz hazır değil")
-		return
-	case p.MP < sk.MP:
-		w.sendError(p, pb.ResultCode_ERR_NOT_ENOUGH_MP, "yeterli MP yok")
-		return
-	}
-	targetID := req.TargetId
-	if targetID == 0 {
-		targetID = p.target
-	}
-	rng := float32(sk.Menzil + w.data.Genel.Dovus.MenzilPayi)
-
-	switch sk.Tur {
-	case gamedata.SkillDamage:
-		var center *Monster
-		if sk.Alan != gamedata.AreaAroundSelf {
-			center = w.monsters[targetID]
-			if center == nil || center.Dead {
-				w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, "önce bir hedef seç")
-				return
-			}
-			if !within(p.X, p.Z, center.X, center.Z, rng+center.radius()) {
-				w.sendError(p, pb.ResultCode_ERR_OUT_OF_RANGE, "hedef çok uzak")
-				return
-			}
-		}
-		w.spendSkill(p, sk, now)
-		hit := func(m *Monster) {
-			amount, kind := rollHit(w.data, w.rng, p.fighter(), m.fighter(), sk.Carpan, sk.EkKritik)
-			w.emitCombat(p.ID, m.ID, sk.Kod, amount, kind, m.X, m.Z)
-			if kind != pb.CombatKind_MISS {
-				w.damageMonster(m, p, amount, now)
-			} else if m.state == mIdle {
-				m.state, m.target = mChase, p.ID
-			}
-		}
-		switch sk.Alan {
-		case gamedata.AreaSingle:
-			hit(center)
-		default:
-			cx, cz := p.X, p.Z
-			if center != nil {
-				cx, cz = center.X, center.Z
-			}
-			r := float32(sk.Yaricap)
-			var hits []*Monster
-			w.grid.ForEachNear(cx, cz, 1, func(e *Entity) {
-				if e.Kind == KindMonster {
-					if m := w.monsters[e.ID]; m != nil && !m.Dead && within(cx, cz, m.X, m.Z, r+m.radius()) {
-						hits = append(hits, m)
-					}
-				}
-			})
-			for _, m := range hits {
-				hit(m)
-			}
-		}
-		if center != nil {
-			p.target = center.ID
-			p.stateDirty = true
-		}
-
-	case gamedata.SkillHeal:
-		var targets []*Player
-		if sk.Alan == gamedata.AreaSingle {
-			t := w.players[targetID]
-			if t == nil || t.Dead || t.Faction != p.Faction {
-				t = p // hedef dost oyuncu değilse kendini iyileştirir
-			}
-			if !within(p.X, p.Z, t.X, t.Z, rng) {
-				w.sendError(p, pb.ResultCode_ERR_OUT_OF_RANGE, "hedef çok uzak")
-				return
-			}
-			targets = []*Player{t}
-		} else {
-			r := float32(sk.Yaricap)
-			w.grid.ForEachNear(p.X, p.Z, 1, func(e *Entity) {
-				if e.Kind == KindPlayer {
-					if t := w.players[e.ID]; t != nil && !t.Dead && t.Faction == p.Faction && within(p.X, p.Z, t.X, t.Z, r) {
-						targets = append(targets, t)
-					}
-				}
-			})
-		}
-		w.spendSkill(p, sk, now)
-		amount := max(1, int32(math.Round(float64(p.dv.Attack)*sk.Carpan)))
-		for _, t := range targets {
-			healed := min(amount, t.MaxHP-t.HP)
-			t.HP += healed
-			t.hpDirty, t.stateDirty = true, true
-			w.emitCombat(p.ID, t.ID, sk.Kod, amount, pb.CombatKind_HEAL, t.X, t.Z)
-		}
-	}
-}
 
 func (w *World) spendSkill(p *Player, sk *gamedata.Skill, now time.Time) {
 	w.dismount(p, now)

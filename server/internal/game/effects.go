@@ -1,0 +1,203 @@
+package game
+
+import (
+	"math"
+	"slices"
+	"time"
+
+	"mmo/internal/gamedata"
+)
+
+// Süreli etkiler (kurgu 4.1): sersemletme, dondurma, kök, körlük, yavaşlatma, görünmezlik, güçlendirme ve
+// zayıflatmalar, kalkanlar. Oyuncu ve canavar aynı yapıyı kullanır.
+
+type effect struct {
+	kind   string
+	until  time.Time
+	value  float64 // oran (0.2 = %20) ya da kalkanda kalan emilecek hasar
+	source uint32
+}
+
+type effects struct {
+	list []effect
+	// PvP'de kontrol etkilerinin art arda zayıflaması (kurgu 4.1): son kontrol etkilerinin geliş anları.
+	ccHist []time.Time
+}
+
+// active, türün süresi dolmamış etkileri üzerinde f'yi çağırır.
+func (fx *effects) has(kind string, now time.Time) bool {
+	for _, e := range fx.list {
+		if e.kind == kind && now.Before(e.until) {
+			return true
+		}
+	}
+	return false
+}
+
+// sum, türün etkilerindeki oranların toplamı (aynı türden birden çok etki üst üste biner).
+func (fx *effects) sum(kind string, now time.Time) float64 {
+	var s float64
+	for _, e := range fx.list {
+		if e.kind == kind && now.Before(e.until) {
+			s += e.value
+		}
+	}
+	return s
+}
+
+// add, etkiyi ekler; aynı kaynaktan aynı tür varsa yeniler (üst üste binmez).
+func (fx *effects) add(e effect) {
+	for i := range fx.list {
+		if fx.list[i].kind == e.kind && fx.list[i].source == e.source {
+			fx.list[i] = e
+			return
+		}
+	}
+	fx.list = append(fx.list, e)
+}
+
+func (fx *effects) remove(pred func(kind string) bool) bool {
+	n := len(fx.list)
+	fx.list = slices.DeleteFunc(fx.list, func(e effect) bool { return pred(e.kind) })
+	return len(fx.list) != n
+}
+
+// expire, süresi dolanları atar; bir şey değiştiyse true.
+func (fx *effects) expire(now time.Time) bool {
+	n := len(fx.list)
+	fx.list = slices.DeleteFunc(fx.list, func(e effect) bool { return !now.Before(e.until) || (e.kind == gamedata.FxShield && e.value <= 0) })
+	return len(fx.list) != n
+}
+
+// names, istemciye gönderilen etkin etki adları (sıralı, tekrarsız).
+func (fx *effects) names(now time.Time) []string {
+	var out []string
+	for _, e := range fx.list {
+		if now.Before(e.until) && !slices.Contains(out, e.kind) {
+			out = append(out, e.kind)
+		}
+	}
+	slices.Sort(out)
+	return out
+}
+
+func (fx *effects) stunned(now time.Time) bool {
+	return fx.has(gamedata.FxStun, now) || fx.has(gamedata.FxFreeze, now)
+}
+
+func (fx *effects) rooted(now time.Time) bool { return fx.stunned(now) || fx.has(gamedata.FxRoot, now) }
+
+// mul, 1 + oranların toplamı (en az 0).
+func (fx *effects) mul(kind string, now time.Time) float64 { return max(0, 1+fx.sum(kind, now)) }
+
+// ccDuration, kontrol etkisinin gerçek süresi. PvP'de (oyuncu oyuncuya) 15 sn içinde ikinci etki yarı sürer,
+// üçüncüsü hiç işlemez (genel.yaml → dovus.kontrol_azalma_penceresi). 0 dönerse etki işlemez.
+func (fx *effects) ccDuration(d time.Duration, pvp bool, window time.Duration, now time.Time) time.Duration {
+	if !pvp {
+		return d
+	}
+	fx.ccHist = slices.DeleteFunc(fx.ccHist, func(t time.Time) bool { return now.Sub(t) >= window })
+	n := len(fx.ccHist)
+	if n >= 2 {
+		return 0
+	}
+	fx.ccHist = append(fx.ccHist, now)
+	if n == 1 {
+		return d / 2
+	}
+	return d
+}
+
+// ---- Oyuncu ve canavara uygulama ----
+
+// applyEffect, skill etkisini hedefe koyar. Kontrol etkisine bağışıklık (Demir İrade) ve PvP azalması burada.
+// caster: etkiyi koyan oyuncu (kalkanın gücü onun saldırısından). Etki tuttuysa true.
+func (w *World) applyEffect(caster *Player, target *Entity, fx *effects, se gamedata.SkillEffect, now time.Time) bool {
+	d := time.Duration(se.Sure * float64(time.Second))
+	if gamedata.IsControl(se.Tur) {
+		if fx.has(gamedata.FxCCImmune, now) {
+			return false
+		}
+		pvp := target.Kind == KindPlayer && caster != nil && caster.ID != target.ID
+		if d = fx.ccDuration(d, pvp, time.Duration(w.data.Genel.Dovus.KontrolAzalmaPenceresi*float64(time.Second)), now); d <= 0 {
+			return false
+		}
+	}
+	e := effect{kind: se.Tur, until: now.Add(d), value: se.Oran}
+	if caster != nil {
+		e.source = caster.ID
+		if se.Tur == gamedata.FxShield {
+			e.value = float64(caster.dv.Attack) * se.Carpan
+		}
+	}
+	fx.add(e)
+	if se.Tur == gamedata.FxStun || se.Tur == gamedata.FxFreeze || se.Tur == gamedata.FxRoot {
+		target.Moving = false
+		target.dirty = true
+	}
+	syncFx(target, fx, now)
+	return true
+}
+
+// syncFx: varlığın istemciye giden etki listesini yeniler (değiştiyse görenlere yeniden gönderilir).
+func syncFx(e *Entity, fx *effects, now time.Time) {
+	names := fx.names(now)
+	if !slices.Equal(names, e.Effects) {
+		e.Effects = names
+		e.lookDirty = true
+	}
+}
+
+// clearControl, kontrol etkilerini kaldırır (Demir İrade, Arındırma).
+func clearControl(e *Entity, fx *effects) {
+	if fx.remove(gamedata.IsControl) {
+		syncFx(e, fx, time.Now())
+	}
+}
+
+// breakInvisibility: saldırınca görünmezlik bozulur (Gölgeye Karış).
+func (w *World) breakInvisibility(p *Player) {
+	if p.fx.remove(func(k string) bool { return k == gamedata.FxInvisible }) {
+		syncFx(&p.Entity, &p.fx, time.Now())
+		p.stateDirty = true
+	}
+}
+
+// updateEffects: süresi dolan etkileri atar (her tick).
+func (w *World) updatePlayerEffects(p *Player, now time.Time) {
+	vit := p.fx.has(gamedata.FxVitality, now)
+	if p.fx.expire(now) {
+		syncFx(&p.Entity, &p.fx, now)
+		p.stateDirty = true
+		if vit != p.fx.has(gamedata.FxVitality, now) {
+			w.recalc(p)
+		}
+	}
+}
+
+func (w *World) updateMonsterEffects(m *Monster, now time.Time) {
+	if m.fx.expire(now) {
+		syncFx(&m.Entity, &m.fx, now)
+	}
+}
+
+// absorbDamage: oyuncuya gelen hasara güçlendirmeler uygulanır: alınan hasar azalması (Kalkan Duruşu),
+// emici kalkan (Işık Kalkanı), Mana Kalkanı (hasarın bir kısmı MP'den düşer). HP'ye düşecek kalanı döner.
+func (w *World) absorbDamage(p *Player, amount int32, now time.Time) int32 {
+	dmg := float64(amount) * p.fx.mul(gamedata.FxDamageTaken, now)
+	for i := range p.fx.list {
+		e := &p.fx.list[i]
+		if e.kind == gamedata.FxShield && now.Before(e.until) && e.value > 0 && dmg > 0 {
+			took := min(e.value, dmg)
+			e.value -= took
+			dmg -= took
+		}
+	}
+	if share := p.fx.sum(gamedata.FxManaShield, now); share > 0 && dmg > 0 && p.MP > 0 {
+		fromMP := min(float64(p.MP), dmg*min(share, 1))
+		p.MP -= int32(math.Round(fromMP))
+		dmg -= fromMP
+		p.stateDirty = true
+	}
+	return int32(math.Round(max(0, dmg)))
+}

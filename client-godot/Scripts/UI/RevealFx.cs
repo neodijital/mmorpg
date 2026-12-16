@@ -451,6 +451,22 @@ public partial class RevealFx : Control
                 ResultRow(null, $"{(weapon ? "Saldırı" : "Zırh")}: {now}  →  {nxt}", UiTheme.Text);
             }
         }
+        else if (r.CharmSaved)
+        {
+            // Koruma Tılsımı eşyayı kurtardı: yanmadı, bir artı düştü.
+            var teal = new Color(0.5f, 0.88f, 0.82f);
+            _flash.Color = new Color(0.6f, 0.95f, 0.9f, 0.6f);
+            _fx.Glow = teal;
+            _fx.Burst(_fx.Center, 60, teal, 550, 0.8f, 200);
+            _fx.Rays = 0.4f;
+            _fx.GlowRadius = 240;
+            _big.Text = $"+{r.Plus}";
+            _big.AddThemeColorOverride("font_color", teal);
+            _cardTitle.Text = "Başarısız · Tılsım korudu";
+            _cardTitle.AddThemeColorOverride("font_color", teal);
+            ResultRow(_itemId, GameDB.ItemName(_itemId, r.Plus), GameDB.NameColor(GameDB.Item(_itemId)));
+            ResultRow(null, $"Eşya yanmadı: +{_plus} → +{r.Plus}", UiTheme.TextDim);
+        }
         else
         {
             var fire = new Color(1f, 0.35f, 0.1f);
@@ -480,7 +496,7 @@ public partial class RevealFx : Control
         _big.Scale = _big.Scale.Lerp(Vector2.One, Mathf.Clamp(dt * 12, 0, 1));
         _fx.Rays = Mathf.Max(0.35f, _fx.Rays - dt * 0.6f);
         _fx.RaySpin = 0.35f;
-        if (_mode == Mode.Upgrade && _up != null && !_up.Success)
+        if (_mode == Mode.Upgrade && _up != null && !_up.Success && !_up.CharmSaved)
         {
             // Yanan eşya kararır, küçülür ve kaybolur.
             float a = Mathf.Clamp(1f - (float)(_t - _revealAt) / 1.1f, 0, 1);

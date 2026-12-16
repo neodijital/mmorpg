@@ -1608,8 +1608,11 @@ type EntityInfo struct {
 	Title string `protobuf:"bytes,20,opt,name=title,proto3" json:"title,omitempty"`
 	// Oyuncuda: kuşandığı silahın eşya kodu (boşsa silahsız). İstemci eldeki modeli buna göre seçer.
 	// Silah değişince sunucu bu varlığı spawns içinde yeniden gönderir.
-	Weapon        string `protobuf:"bytes,21,opt,name=weapon,proto3" json:"weapon,omitempty"`
-	Mount         string `protobuf:"bytes,25,opt,name=mount,proto3" json:"mount,omitempty"` // oyuncuda: bindiği binek (MountDef.id; boşsa yaya)
+	Weapon string `protobuf:"bytes,21,opt,name=weapon,proto3" json:"weapon,omitempty"`
+	Mount  string `protobuf:"bytes,25,opt,name=mount,proto3" json:"mount,omitempty"` // oyuncuda: bindiği binek (MountDef.id; boşsa yaya)
+	// Üstündeki süreli etkiler (kurgu 4.1): sersem, don, kok, kor, yavas, gorunmez, alinan_hasar, saldiri, zirh,
+	// buyu_hasari, kalkan, mana_kalkani, dayaniklilik, kontrol_bagisikligi. Değişince spawns ile yeniden gelir.
+	Effects       []string `protobuf:"bytes,26,rep,name=effects,proto3" json:"effects,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1761,6 +1764,13 @@ func (x *EntityInfo) GetMount() string {
 		return x.Mount
 	}
 	return ""
+}
+
+func (x *EntityInfo) GetEffects() []string {
+	if x != nil {
+		return x.Effects
+	}
+	return nil
 }
 
 type EntityMove struct {
@@ -2777,6 +2787,7 @@ type PlayerState struct {
 	Dead          bool                   `protobuf:"varint,16,opt,name=dead,proto3" json:"dead,omitempty"`
 	TargetId      uint32                 `protobuf:"varint,17,opt,name=target_id,json=targetId,proto3" json:"target_id,omitempty"`
 	CritChance    float32                `protobuf:"fixed32,18,opt,name=crit_chance,json=critChance,proto3" json:"crit_chance,omitempty"` // 0..1
+	Effects       []string               `protobuf:"bytes,19,rep,name=effects,proto3" json:"effects,omitempty"`                           // kendi üstümdeki etkiler (EntityInfo.effects ile aynı adlar)
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2935,6 +2946,13 @@ func (x *PlayerState) GetCritChance() float32 {
 		return x.CritChance
 	}
 	return 0
+}
+
+func (x *PlayerState) GetEffects() []string {
+	if x != nil {
+		return x.Effects
+	}
+	return nil
 }
 
 type ItemStack struct {
@@ -3179,33 +3197,39 @@ func (x *SkillUsed) GetCooldownMs() int32 {
 }
 
 type ItemDef struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Type          string                 `protobuf:"bytes,3,opt,name=type,proto3" json:"type,omitempty"` // iksir, silah, zirh, kask, eldiven, cizme, yuzuk, kupe, kemer, kolye, diger
-	EquipSlot     EquipSlot              `protobuf:"varint,4,opt,name=equip_slot,json=equipSlot,proto3,enum=mmo.EquipSlot" json:"equip_slot,omitempty"`
-	Level         int32                  `protobuf:"varint,5,opt,name=level,proto3" json:"level,omitempty"`
-	Classes       []CharacterClass       `protobuf:"varint,6,rep,packed,name=classes,proto3,enum=mmo.CharacterClass" json:"classes,omitempty"` // boşsa herkes
-	Attack        int32                  `protobuf:"varint,7,opt,name=attack,proto3" json:"attack,omitempty"`
-	Armor         int32                  `protobuf:"varint,8,opt,name=armor,proto3" json:"armor,omitempty"`
-	Str           int32                  `protobuf:"varint,9,opt,name=str,proto3" json:"str,omitempty"`
-	Dex           int32                  `protobuf:"varint,10,opt,name=dex,proto3" json:"dex,omitempty"`
-	Int           int32                  `protobuf:"varint,11,opt,name=int,proto3" json:"int,omitempty"`
-	Vit           int32                  `protobuf:"varint,12,opt,name=vit,proto3" json:"vit,omitempty"`
-	HealHp        int32                  `protobuf:"varint,13,opt,name=heal_hp,json=healHp,proto3" json:"heal_hp,omitempty"`
-	HealMp        int32                  `protobuf:"varint,14,opt,name=heal_mp,json=healMp,proto3" json:"heal_mp,omitempty"`
-	Price         int64                  `protobuf:"varint,15,opt,name=price,proto3" json:"price,omitempty"`                          // NPC'den alış fiyatı
-	SellPrice     int64                  `protobuf:"varint,16,opt,name=sell_price,json=sellPrice,proto3" json:"sell_price,omitempty"` // NPC'ye satış fiyatı
-	Rare          bool                   `protobuf:"varint,17,opt,name=rare,proto3" json:"rare,omitempty"`
-	MaxStack      int32                  `protobuf:"varint,18,opt,name=max_stack,json=maxStack,proto3" json:"max_stack,omitempty"`
-	Description   string                 `protobuf:"bytes,19,opt,name=description,proto3" json:"description,omitempty"`
-	Color         string                 `protobuf:"bytes,20,opt,name=color,proto3" json:"color,omitempty"`    // "#rrggbb", simge rengi
-	Unique        bool                   `protobuf:"varint,21,opt,name=unique,proto3" json:"unique,omitempty"` // boss eşyası (adı altın renginde)
-	Tier          string                 `protobuf:"bytes,22,opt,name=tier,proto3" json:"tier,omitempty"`      // yükseltilebilen eşyada kademe: hafif, orta, yuksek (değilse boş)
-	Model         string                 `protobuf:"bytes,23,opt,name=model,proto3" json:"model,omitempty"`    // silahın elde görünen 3B modeli (client-godot/Silahlar/<model>.glb); boşsa sınıfın standart silahı
-	Source        string                 `protobuf:"bytes,24,opt,name=source,proto3" json:"source,omitempty"`  // "boss": sadece bosstan, "kutu": sadece kutudan çıkar (boşsa normal)
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	Id          string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name        string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Type        string                 `protobuf:"bytes,3,opt,name=type,proto3" json:"type,omitempty"` // iksir, silah, zirh, kask, eldiven, cizme, yuzuk, kupe, kemer, kolye, diger
+	EquipSlot   EquipSlot              `protobuf:"varint,4,opt,name=equip_slot,json=equipSlot,proto3,enum=mmo.EquipSlot" json:"equip_slot,omitempty"`
+	Level       int32                  `protobuf:"varint,5,opt,name=level,proto3" json:"level,omitempty"`
+	Classes     []CharacterClass       `protobuf:"varint,6,rep,packed,name=classes,proto3,enum=mmo.CharacterClass" json:"classes,omitempty"` // boşsa herkes
+	Attack      int32                  `protobuf:"varint,7,opt,name=attack,proto3" json:"attack,omitempty"`
+	Armor       int32                  `protobuf:"varint,8,opt,name=armor,proto3" json:"armor,omitempty"`
+	Str         int32                  `protobuf:"varint,9,opt,name=str,proto3" json:"str,omitempty"`
+	Dex         int32                  `protobuf:"varint,10,opt,name=dex,proto3" json:"dex,omitempty"`
+	Int         int32                  `protobuf:"varint,11,opt,name=int,proto3" json:"int,omitempty"`
+	Vit         int32                  `protobuf:"varint,12,opt,name=vit,proto3" json:"vit,omitempty"`
+	HealHp      int32                  `protobuf:"varint,13,opt,name=heal_hp,json=healHp,proto3" json:"heal_hp,omitempty"`
+	HealMp      int32                  `protobuf:"varint,14,opt,name=heal_mp,json=healMp,proto3" json:"heal_mp,omitempty"`
+	Price       int64                  `protobuf:"varint,15,opt,name=price,proto3" json:"price,omitempty"`                          // NPC'den alış fiyatı
+	SellPrice   int64                  `protobuf:"varint,16,opt,name=sell_price,json=sellPrice,proto3" json:"sell_price,omitempty"` // NPC'ye satış fiyatı
+	Rare        bool                   `protobuf:"varint,17,opt,name=rare,proto3" json:"rare,omitempty"`
+	MaxStack    int32                  `protobuf:"varint,18,opt,name=max_stack,json=maxStack,proto3" json:"max_stack,omitempty"`
+	Description string                 `protobuf:"bytes,19,opt,name=description,proto3" json:"description,omitempty"`
+	Color       string                 `protobuf:"bytes,20,opt,name=color,proto3" json:"color,omitempty"`    // "#rrggbb", simge rengi
+	Unique      bool                   `protobuf:"varint,21,opt,name=unique,proto3" json:"unique,omitempty"` // boss eşyası (adı altın renginde)
+	Tier        string                 `protobuf:"bytes,22,opt,name=tier,proto3" json:"tier,omitempty"`      // yükseltilebilen eşyada kademe: hafif, orta, yuksek (değilse boş)
+	Model       string                 `protobuf:"bytes,23,opt,name=model,proto3" json:"model,omitempty"`    // silahın elde görünen 3B modeli (client-godot/Silahlar/<model>.glb); boşsa sınıfın standart silahı
+	Source      string                 `protobuf:"bytes,24,opt,name=source,proto3" json:"source,omitempty"`  // "boss": sadece bosstan, "kutu": sadece kutudan çıkar (boşsa normal)
+	// Takı dirençleri (kurgu 3.4): yüzük alev, küpe buz, kolye yıldırım; kemer Kılıç/Hançer Savunması (yüzde)
+	FireResist      int32 `protobuf:"varint,25,opt,name=fire_resist,json=fireResist,proto3" json:"fire_resist,omitempty"`
+	IceResist       int32 `protobuf:"varint,26,opt,name=ice_resist,json=iceResist,proto3" json:"ice_resist,omitempty"`
+	LightningResist int32 `protobuf:"varint,27,opt,name=lightning_resist,json=lightningResist,proto3" json:"lightning_resist,omitempty"`
+	SwordDefense    int32 `protobuf:"varint,28,opt,name=sword_defense,json=swordDefense,proto3" json:"sword_defense,omitempty"`
+	DaggerDefense   int32 `protobuf:"varint,29,opt,name=dagger_defense,json=daggerDefense,proto3" json:"dagger_defense,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *ItemDef) Reset() {
@@ -3406,19 +3430,58 @@ func (x *ItemDef) GetSource() string {
 	return ""
 }
 
+func (x *ItemDef) GetFireResist() int32 {
+	if x != nil {
+		return x.FireResist
+	}
+	return 0
+}
+
+func (x *ItemDef) GetIceResist() int32 {
+	if x != nil {
+		return x.IceResist
+	}
+	return 0
+}
+
+func (x *ItemDef) GetLightningResist() int32 {
+	if x != nil {
+		return x.LightningResist
+	}
+	return 0
+}
+
+func (x *ItemDef) GetSwordDefense() int32 {
+	if x != nil {
+		return x.SwordDefense
+	}
+	return 0
+}
+
+func (x *ItemDef) GetDaggerDefense() int32 {
+	if x != nil {
+		return x.DaggerDefense
+	}
+	return 0
+}
+
 type SkillDef struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Class         CharacterClass         `protobuf:"varint,3,opt,name=class,proto3,enum=mmo.CharacterClass" json:"class,omitempty"`
-	Level         int32                  `protobuf:"varint,4,opt,name=level,proto3" json:"level,omitempty"`
-	Mp            int32                  `protobuf:"varint,5,opt,name=mp,proto3" json:"mp,omitempty"`
-	CooldownMs    int32                  `protobuf:"varint,6,opt,name=cooldown_ms,json=cooldownMs,proto3" json:"cooldown_ms,omitempty"`
-	Range         float32                `protobuf:"fixed32,7,opt,name=range,proto3" json:"range,omitempty"`
-	Kind          string                 `protobuf:"bytes,8,opt,name=kind,proto3" json:"kind,omitempty"` // hasar, iyilestirme
-	Area          string                 `protobuf:"bytes,9,opt,name=area,proto3" json:"area,omitempty"` // tek, kendi_cevresi, hedef_cevresi
-	Radius        float32                `protobuf:"fixed32,10,opt,name=radius,proto3" json:"radius,omitempty"`
-	Description   string                 `protobuf:"bytes,11,opt,name=description,proto3" json:"description,omitempty"`
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	Id          string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name        string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Class       CharacterClass         `protobuf:"varint,3,opt,name=class,proto3,enum=mmo.CharacterClass" json:"class,omitempty"`
+	Level       int32                  `protobuf:"varint,4,opt,name=level,proto3" json:"level,omitempty"`
+	Mp          int32                  `protobuf:"varint,5,opt,name=mp,proto3" json:"mp,omitempty"`
+	CooldownMs  int32                  `protobuf:"varint,6,opt,name=cooldown_ms,json=cooldownMs,proto3" json:"cooldown_ms,omitempty"`
+	Range       float32                `protobuf:"fixed32,7,opt,name=range,proto3" json:"range,omitempty"`
+	Kind        string                 `protobuf:"bytes,8,opt,name=kind,proto3" json:"kind,omitempty"` // hasar, iyilestirme
+	Area        string                 `protobuf:"bytes,9,opt,name=area,proto3" json:"area,omitempty"` // tek, kendi_cevresi, hedef_cevresi
+	Radius      float32                `protobuf:"fixed32,10,opt,name=radius,proto3" json:"radius,omitempty"`
+	Description string                 `protobuf:"bytes,11,opt,name=description,proto3" json:"description,omitempty"`
+	Element     string                 `protobuf:"bytes,12,opt,name=element,proto3" json:"element,omitempty"` // alev, buz, yildirim: büyü hasarı (kurgu 3.4); boşsa fiziksel
+	// Kime kullanılır: dusman (seçili düşman gerekir), dost (seçili dost oyuncu, yoksa kendin), kendi, olu_dost
+	// (ölmüş dost oyuncu: Diriltme). Alan skill'i kendi_cevresi ise hedef gerekmez.
+	Target        string `protobuf:"bytes,13,opt,name=target,proto3" json:"target,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3526,6 +3589,20 @@ func (x *SkillDef) GetRadius() float32 {
 func (x *SkillDef) GetDescription() string {
 	if x != nil {
 		return x.Description
+	}
+	return ""
+}
+
+func (x *SkillDef) GetElement() string {
+	if x != nil {
+		return x.Element
+	}
+	return ""
+}
+
+func (x *SkillDef) GetTarget() string {
+	if x != nil {
+		return x.Target
 	}
 	return ""
 }
@@ -5096,7 +5173,8 @@ type UpgradeConfig struct {
 	BurnFrom       int32                  `protobuf:"varint,4,opt,name=burn_from,json=burnFrom,proto3" json:"burn_from,omitempty"`                          // bu artıdan itibaren başarısızlıkta eşya yanar
 	FeeRatio       float64                `protobuf:"fixed64,5,opt,name=fee_ratio,json=feeRatio,proto3" json:"fee_ratio,omitempty"`                         // Demirci ücreti = değer × oran × hedef artı
 	Tiers          []*UpgradeTier         `protobuf:"bytes,6,rep,name=tiers,proto3" json:"tiers,omitempty"`
-	Types          []string               `protobuf:"bytes,7,rep,name=types,proto3" json:"types,omitempty"` // yükseltilebilen eşya türleri
+	Types          []string               `protobuf:"bytes,7,rep,name=types,proto3" json:"types,omitempty"`                          // yükseltilebilen eşya türleri
+	CharmItem      string                 `protobuf:"bytes,8,opt,name=charm_item,json=charmItem,proto3" json:"charm_item,omitempty"` // Koruma Tılsımı'nın eşya kodu (kurgu 10.7); boşsa tılsım yok
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -5180,10 +5258,20 @@ func (x *UpgradeConfig) GetTypes() []string {
 	return nil
 }
 
+func (x *UpgradeConfig) GetCharmItem() string {
+	if x != nil {
+		return x.CharmItem
+	}
+	return ""
+}
+
 // Çantadaki bir eşyayı bir artı yükselt (Demirci'nin yanında).
 type UpgradeRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Slot          int32                  `protobuf:"varint,1,opt,name=slot,proto3" json:"slot,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Slot  int32                  `protobuf:"varint,1,opt,name=slot,proto3" json:"slot,omitempty"`
+	// Koruma Tılsımı kullan (yanma basamaklarında): başarısız olursa eşya yanmaz, bir artı düşer.
+	// Tılsım sonuç ne olursa olsun harcanır.
+	UseCharm      bool `protobuf:"varint,2,opt,name=use_charm,json=useCharm,proto3" json:"use_charm,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -5225,6 +5313,13 @@ func (x *UpgradeRequest) GetSlot() int32 {
 	return 0
 }
 
+func (x *UpgradeRequest) GetUseCharm() bool {
+	if x != nil {
+		return x.UseCharm
+	}
+	return false
+}
+
 type UpgradeResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Result        ResultCode             `protobuf:"varint,1,opt,name=result,proto3,enum=mmo.ResultCode" json:"result,omitempty"`
@@ -5232,7 +5327,8 @@ type UpgradeResponse struct {
 	Slot          int32                  `protobuf:"varint,3,opt,name=slot,proto3" json:"slot,omitempty"`
 	Success       bool                   `protobuf:"varint,4,opt,name=success,proto3" json:"success,omitempty"`
 	Burned        bool                   `protobuf:"varint,5,opt,name=burned,proto3" json:"burned,omitempty"`
-	Plus          int32                  `protobuf:"varint,6,opt,name=plus,proto3" json:"plus,omitempty"` // eşyanın yeni artısı
+	Plus          int32                  `protobuf:"varint,6,opt,name=plus,proto3" json:"plus,omitempty"`                               // eşyanın yeni artısı
+	CharmSaved    bool                   `protobuf:"varint,7,opt,name=charm_saved,json=charmSaved,proto3" json:"charm_saved,omitempty"` // başarısız oldu ama Koruma Tılsımı eşyayı kurtardı: yanmadı, plus'a düştü
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -5307,6 +5403,13 @@ func (x *UpgradeResponse) GetPlus() int32 {
 		return x.Plus
 	}
 	return 0
+}
+
+func (x *UpgradeResponse) GetCharmSaved() bool {
+	if x != nil {
+		return x.CharmSaved
+	}
+	return false
 }
 
 // Çantada bir yuvadaki eşyayı başka bir yuvaya taşı (sürükle bırak). Hedef doluysa yer değiştirirler;
@@ -9631,7 +9734,7 @@ const file_game_proto_rawDesc = "" +
 	"\x06moving\x18\x03 \x01(\bR\x06moving\"M\n" +
 	"\x12PositionCorrection\x12%\n" +
 	"\bposition\x18\x01 \x01(\v2\t.mmo.Vec2R\bposition\x12\x10\n" +
-	"\x03yaw\x18\x02 \x01(\x02R\x03yaw\"\xbe\x03\n" +
+	"\x03yaw\x18\x02 \x01(\x02R\x03yaw\"\xd8\x03\n" +
 	"\n" +
 	"EntityInfo\x12\x1b\n" +
 	"\tentity_id\x18\x01 \x01(\rR\bentityId\x12\x12\n" +
@@ -9651,7 +9754,8 @@ const file_game_proto_rawDesc = "" +
 	"\bowner_id\x18\x0e \x01(\rR\aownerId\x12\x14\n" +
 	"\x05title\x18\x14 \x01(\tR\x05title\x12\x16\n" +
 	"\x06weapon\x18\x15 \x01(\tR\x06weapon\x12\x14\n" +
-	"\x05mount\x18\x19 \x01(\tR\x05mount\"\x90\x01\n" +
+	"\x05mount\x18\x19 \x01(\tR\x05mount\x12\x18\n" +
+	"\aeffects\x18\x1a \x03(\tR\aeffects\"\x90\x01\n" +
 	"\n" +
 	"EntityMove\x12\x1b\n" +
 	"\tentity_id\x18\x01 \x01(\rR\bentityId\x12%\n" +
@@ -9719,7 +9823,7 @@ const file_game_proto_rawDesc = "" +
 	"\bchest_id\x18\x01 \x01(\rR\achestId\x12\x12\n" +
 	"\x04gold\x18\x02 \x01(\x03R\x04gold\x12$\n" +
 	"\x05items\x18\x03 \x03(\v2\x0e.mmo.ItemStackR\x05items\x12\x16\n" +
-	"\x06closed\x18\x04 \x01(\bR\x06closed\"\x9b\x03\n" +
+	"\x06closed\x18\x04 \x01(\bR\x06closed\"\xb5\x03\n" +
 	"\vPlayerState\x12\x14\n" +
 	"\x05level\x18\x01 \x01(\x05R\x05level\x12\x10\n" +
 	"\x03exp\x18\x02 \x01(\x03R\x03exp\x12\x19\n" +
@@ -9741,7 +9845,8 @@ const file_game_proto_rawDesc = "" +
 	"\x04dead\x18\x10 \x01(\bR\x04dead\x12\x1b\n" +
 	"\ttarget_id\x18\x11 \x01(\rR\btargetId\x12\x1f\n" +
 	"\vcrit_chance\x18\x12 \x01(\x02R\n" +
-	"critChance\"b\n" +
+	"critChance\x12\x18\n" +
+	"\aeffects\x18\x13 \x03(\tR\aeffects\"b\n" +
 	"\tItemStack\x12\x12\n" +
 	"\x04slot\x18\x01 \x01(\x05R\x04slot\x12\x17\n" +
 	"\aitem_id\x18\x02 \x01(\tR\x06itemId\x12\x14\n" +
@@ -9758,7 +9863,7 @@ const file_game_proto_rawDesc = "" +
 	"\tSkillUsed\x12\x19\n" +
 	"\bskill_id\x18\x01 \x01(\tR\askillId\x12\x1f\n" +
 	"\vcooldown_ms\x18\x02 \x01(\x05R\n" +
-	"cooldownMs\"\xd5\x04\n" +
+	"cooldownMs\"\x8c\x06\n" +
 	"\aItemDef\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
@@ -9786,7 +9891,14 @@ const file_game_proto_rawDesc = "" +
 	"\x06unique\x18\x15 \x01(\bR\x06unique\x12\x12\n" +
 	"\x04tier\x18\x16 \x01(\tR\x04tier\x12\x14\n" +
 	"\x05model\x18\x17 \x01(\tR\x05model\x12\x16\n" +
-	"\x06source\x18\x18 \x01(\tR\x06source\"\x98\x02\n" +
+	"\x06source\x18\x18 \x01(\tR\x06source\x12\x1f\n" +
+	"\vfire_resist\x18\x19 \x01(\x05R\n" +
+	"fireResist\x12\x1d\n" +
+	"\n" +
+	"ice_resist\x18\x1a \x01(\x05R\ticeResist\x12)\n" +
+	"\x10lightning_resist\x18\x1b \x01(\x05R\x0flightningResist\x12#\n" +
+	"\rsword_defense\x18\x1c \x01(\x05R\fswordDefense\x12%\n" +
+	"\x0edagger_defense\x18\x1d \x01(\x05R\rdaggerDefense\"\xca\x02\n" +
 	"\bSkillDef\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12)\n" +
@@ -9800,7 +9912,9 @@ const file_game_proto_rawDesc = "" +
 	"\x04area\x18\t \x01(\tR\x04area\x12\x16\n" +
 	"\x06radius\x18\n" +
 	" \x01(\x02R\x06radius\x12 \n" +
-	"\vdescription\x18\v \x01(\tR\vdescription\"\x86\x01\n" +
+	"\vdescription\x18\v \x01(\tR\vdescription\x12\x18\n" +
+	"\aelement\x18\f \x01(\tR\aelement\x12\x16\n" +
+	"\x06target\x18\r \x01(\tR\x06target\"\x86\x01\n" +
 	"\n" +
 	"MonsterDef\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
@@ -9947,7 +10061,7 @@ const file_game_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1b\n" +
 	"\tmin_level\x18\x03 \x01(\x05R\bminLevel\x12\x18\n" +
-	"\ascrolls\x18\x04 \x03(\tR\ascrolls\"\xf0\x01\n" +
+	"\ascrolls\x18\x04 \x03(\tR\ascrolls\"\x8f\x02\n" +
 	"\rUpgradeConfig\x12\x19\n" +
 	"\bmax_plus\x18\x01 \x01(\x05R\amaxPlus\x12'\n" +
 	"\x0fsuccess_percent\x18\x02 \x03(\x05R\x0esuccessPercent\x12#\n" +
@@ -9955,16 +10069,21 @@ const file_game_proto_rawDesc = "" +
 	"\tburn_from\x18\x04 \x01(\x05R\bburnFrom\x12\x1b\n" +
 	"\tfee_ratio\x18\x05 \x01(\x01R\bfeeRatio\x12&\n" +
 	"\x05tiers\x18\x06 \x03(\v2\x10.mmo.UpgradeTierR\x05tiers\x12\x14\n" +
-	"\x05types\x18\a \x03(\tR\x05types\"$\n" +
+	"\x05types\x18\a \x03(\tR\x05types\x12\x1d\n" +
+	"\n" +
+	"charm_item\x18\b \x01(\tR\tcharmItem\"A\n" +
 	"\x0eUpgradeRequest\x12\x12\n" +
-	"\x04slot\x18\x01 \x01(\x05R\x04slot\"\xae\x01\n" +
+	"\x04slot\x18\x01 \x01(\x05R\x04slot\x12\x1b\n" +
+	"\tuse_charm\x18\x02 \x01(\bR\buseCharm\"\xcf\x01\n" +
 	"\x0fUpgradeResponse\x12'\n" +
 	"\x06result\x18\x01 \x01(\x0e2\x0f.mmo.ResultCodeR\x06result\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x12\x12\n" +
 	"\x04slot\x18\x03 \x01(\x05R\x04slot\x12\x18\n" +
 	"\asuccess\x18\x04 \x01(\bR\asuccess\x12\x16\n" +
 	"\x06burned\x18\x05 \x01(\bR\x06burned\x12\x12\n" +
-	"\x04plus\x18\x06 \x01(\x05R\x04plus\":\n" +
+	"\x04plus\x18\x06 \x01(\x05R\x04plus\x12\x1f\n" +
+	"\vcharm_saved\x18\a \x01(\bR\n" +
+	"charmSaved\":\n" +
 	"\x14InventoryMoveRequest\x12\x12\n" +
 	"\x04from\x18\x01 \x01(\x05R\x04from\x12\x0e\n" +
 	"\x02to\x18\x02 \x01(\x05R\x02to\"\x11\n" +
