@@ -19,10 +19,12 @@ binekler:
     model: at
     renk: "#b5651d"
     aciklama: "Eyerli, hızlı ve sadık bir savaş atı. Yürüme hızının 1,6 katı."
+  # İkinci binek eskiden Savaş Ayısı'ydı; model kartal başlı koşucu kuşla değişti (16.12.2026, Yavuz). Kod ve mühür kodu
+  # "ayi" kaldı: bineği öğrenmiş karakterler ve çantadaki mühürler kaybolmasın.
   - kod: ayi
-    ad: Savaş Ayısı
+    ad: Koşucu Kartal
     esya: ayi_muhru
     hiz: 1.5
-    model: ayi
+    model: kartal
     renk: "#8b5a2b"
-    aciklama: "Dağların boz ayısı, sırtında taşır. Yürüme hızının 1,5 katı."
+    aciklama: "Kartal başlı, iki ayaklı koşucu kuş; eyerli. Yürüme hızının 1,5 katı."

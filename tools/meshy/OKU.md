@@ -276,3 +276,13 @@ python vadi_yurunur.py vadi.json ../../client-godot/Harita cikti/
 Sunucu ayrıca, iki konum arasındaki düz çizgi bir duvarın köşesini kesiyorsa küçük bir ızgara araması yapar
 (`terrain.Grid.Reachable`): istemci köşede kayarak dönerken geri çekilmez. İstemci duvara çarpınca eksenlerde ve 25°/50°/75°
 sapan yönlerde kayar (`LocalPlayer.Blocked`).
+## İki ayaklı binek kuşu (`binek_kus.py`)
+
+`binek.py`'nin iki ayaklı sürümü: iki bacağı (uyluk, inik, ayak), gövde, boyun, baş, kuyruk ve iki kanadı iskeletler;
+Idle (baş çevirme, kanat kıpırdatma), Walk (kuş gibi boyun öne arkaya) ve Run (iki ayaklı koşu) yazar.
+
+```
+python binek_kus.py -- <texture.fbx> <texture.png> kartal.glb 9000 2.4 0 KosucuKartal [onizleme.png]
+```
+
+Çıktıdaki `EYER` ve `ADIM_HIZI` değerlerini `Scripts/Game/MountView.cs`'teki `Specs` tablosuna gir.

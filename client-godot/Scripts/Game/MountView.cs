@@ -1,9 +1,9 @@
-// Binek görünüşü: iskeletli, animasyonlu binek modeli (Binekler/<model>.glb; tools/meshy/binek.py) ve üstünde oturan binici.
+// Binek görünüşü: iskeletli, animasyonlu binek modeli (Binekler/<model>.glb; tools/meshy/binek.py, kuş için binek_kus.py) ve üstünde oturan binici.
 //
 //   - Binek, hızına göre Idle / Walk / Run oynar; animasyon hızı gerçek hıza eşlenir (toynak yerde kaymaz).
 //   - Binici modeli bineğin gövde kemiğine (Govde) bağlanır: dörtnalda gövdeyle birlikte iner kalkar.
 //   - Binicinin bacakları RidePose ile eyere oturur (uyluklar öne ve yana, baldırlar aşağı); üst gövde Idle oynar.
-//   - Eyersiz bineklere (ayı) basit bir eyer örtüsü konur.
+//   - Eyersiz bineklere (Spec.Blanket) basit bir eyer örtüsü konur.
 
 using System.Collections.Generic;
 using Godot;
@@ -29,7 +29,7 @@ public partial class MountView : Node3D
     static readonly Dictionary<string, Spec> Specs = new Dictionary<string, Spec>
     {
         ["at"] = new Spec(new Vector3(0.024f, 1.752f, -0.414f), 1.86f, 7.45f),
-        ["ayi"] = new Spec(new Vector3(0.004f, 1.824f, 0.019f), 1.56f, 6.22f, blanket: true, spread: 1.0f),
+        ["kartal"] = new Spec(new Vector3(0f, 1.873f, 0.197f), 2.41f, 8.02f, spread: 0.55f), // binek_kus.py, iki ayaklı
     };
 
     static readonly Dictionary<string, PackedScene> Cache = new Dictionary<string, PackedScene>();

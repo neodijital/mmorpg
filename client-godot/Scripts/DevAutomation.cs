@@ -23,7 +23,7 @@
 //   --ada: şehrin adası (Island.cs): şehirde oyuncu gözünden, kuş bakışı, adanın havadan görünüşü, kapıdan çıkış, büyük harita
 //   --binek=<kullanıcı>: var olan hesabın ilk karakteriyle girer; çantadaki binek mühürlerini öğrenir, Menü → Binek,
 //                bine, koş (hız ölçülür), bineği yuvaya koy ve yuvadan in (şifre sifre123)
-//   --binekler: sunucusuz; at ve ayıya binmiş karakterler: durma, yürüme, dörtnala (yandan ve arkadan)
+//   --binekler: sunucusuz; at ve kartala binmiş karakterler: durma, yürüme, dörtnala (yandan ve arkadan)
 //   --halka: sunucusuz; seçim halkası renkleri: canavar, boss, düşman ırk, parti arkadaşı, dost oyuncu, NPC, tezgâh
 //   --efekt: sunucusuz; Hazinedar'da kutu açma ve Demirci'de yükseltme (başarılı / yandı) efektinin karelerini alır
 //   --kale: hazır kale (vadi_kale.glb): doğuş, havadan kale/anıt/Agora/kapı, her NPC'nin yanında "Aç" düğmesi, düğmeyle
@@ -1770,8 +1770,8 @@ public partial class DevAutomation : Node
             Mesh = new PlaneMesh { Size = new Vector2(400, 40), Material = new StandardMaterial3D { AlbedoColor = new Color(0.42f, 0.55f, 0.32f) } },
             Position = new Vector3(150, 0, 0),
         });
-        var riders = new[] { (CharacterClass.ClassWarrior, Faction.First, "at"), (CharacterClass.ClassMage, Faction.Second, "ayi"),
-                             (CharacterClass.ClassRogue, Faction.Second, "at"), (CharacterClass.ClassPriest, Faction.First, "ayi") };
+        var riders = new[] { (CharacterClass.ClassWarrior, Faction.First, "at"), (CharacterClass.ClassMage, Faction.Second, "kartal"),
+                             (CharacterClass.ClassRogue, Faction.Second, "at"), (CharacterClass.ClassPriest, Faction.First, "kartal") };
         var views = new System.Collections.Generic.List<CharacterView>();
         for (int i = 0; i < riders.Length; i++)
         {
@@ -1796,7 +1796,7 @@ public partial class DevAutomation : Node
         await Shot("binek_yakin_at");
         cam.Position = new Vector3(-2f + 2.8f, 2.6f, 3.6f);
         cam.LookAt(stage.Position + new Vector3(-2f, 1.8f, 0));
-        await Shot("binek_yakin_ayi");
+        await Shot("binek_yakin_kartal");
 
         // Yürüme (2 m/sn) ve dörtnala (9,6 m/sn): sağa doğru, kamera yandan izler.
         foreach (var (speed, name) in new[] { (2f, "yurume"), (9.6f, "dortnala") })
