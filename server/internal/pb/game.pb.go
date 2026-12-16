@@ -7678,6 +7678,522 @@ func (x *PartyState) GetShareRange() float32 {
 	return 0
 }
 
+// Bir oyuncuya takas iste (dokunduğun oyuncunun varlık numarasıyla ya da isimle).
+type TradeRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TargetId      uint32                 `protobuf:"varint,1,opt,name=target_id,json=targetId,proto3" json:"target_id,omitempty"`
+	TargetName    string                 `protobuf:"bytes,2,opt,name=target_name,json=targetName,proto3" json:"target_name,omitempty"` // target_id 0 ise kullanılır
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TradeRequest) Reset() {
+	*x = TradeRequest{}
+	mi := &file_game_proto_msgTypes[103]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TradeRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TradeRequest) ProtoMessage() {}
+
+func (x *TradeRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_game_proto_msgTypes[103]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TradeRequest.ProtoReflect.Descriptor instead.
+func (*TradeRequest) Descriptor() ([]byte, []int) {
+	return file_game_proto_rawDescGZIP(), []int{103}
+}
+
+func (x *TradeRequest) GetTargetId() uint32 {
+	if x != nil {
+		return x.TargetId
+	}
+	return 0
+}
+
+func (x *TradeRequest) GetTargetName() string {
+	if x != nil {
+		return x.TargetName
+	}
+	return ""
+}
+
+// Sana gelen takas isteği: istemci Kabul / Reddet gösterir.
+type TradeInvite struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	FromName      string                 `protobuf:"bytes,1,opt,name=from_name,json=fromName,proto3" json:"from_name,omitempty"`
+	FromId        uint32                 `protobuf:"varint,2,opt,name=from_id,json=fromId,proto3" json:"from_id,omitempty"`
+	ExpiresMs     int64                  `protobuf:"varint,3,opt,name=expires_ms,json=expiresMs,proto3" json:"expires_ms,omitempty"` // bu ana kadar cevap verilebilir (Unix ms)
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TradeInvite) Reset() {
+	*x = TradeInvite{}
+	mi := &file_game_proto_msgTypes[104]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TradeInvite) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TradeInvite) ProtoMessage() {}
+
+func (x *TradeInvite) ProtoReflect() protoreflect.Message {
+	mi := &file_game_proto_msgTypes[104]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TradeInvite.ProtoReflect.Descriptor instead.
+func (*TradeInvite) Descriptor() ([]byte, []int) {
+	return file_game_proto_rawDescGZIP(), []int{104}
+}
+
+func (x *TradeInvite) GetFromName() string {
+	if x != nil {
+		return x.FromName
+	}
+	return ""
+}
+
+func (x *TradeInvite) GetFromId() uint32 {
+	if x != nil {
+		return x.FromId
+	}
+	return 0
+}
+
+func (x *TradeInvite) GetExpiresMs() int64 {
+	if x != nil {
+		return x.ExpiresMs
+	}
+	return 0
+}
+
+type TradeInviteReply struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	FromName      string                 `protobuf:"bytes,1,opt,name=from_name,json=fromName,proto3" json:"from_name,omitempty"`
+	Accept        bool                   `protobuf:"varint,2,opt,name=accept,proto3" json:"accept,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TradeInviteReply) Reset() {
+	*x = TradeInviteReply{}
+	mi := &file_game_proto_msgTypes[105]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TradeInviteReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TradeInviteReply) ProtoMessage() {}
+
+func (x *TradeInviteReply) ProtoReflect() protoreflect.Message {
+	mi := &file_game_proto_msgTypes[105]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TradeInviteReply.ProtoReflect.Descriptor instead.
+func (*TradeInviteReply) Descriptor() ([]byte, []int) {
+	return file_game_proto_rawDescGZIP(), []int{105}
+}
+
+func (x *TradeInviteReply) GetFromName() string {
+	if x != nil {
+		return x.FromName
+	}
+	return ""
+}
+
+func (x *TradeInviteReply) GetAccept() bool {
+	if x != nil {
+		return x.Accept
+	}
+	return false
+}
+
+// Çantadaki bir yuvadan konan eşya.
+type TradeOfferItem struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Slot          int32                  `protobuf:"varint,1,opt,name=slot,proto3" json:"slot,omitempty"`   // kendi çantandaki yuva
+	Count         int32                  `protobuf:"varint,2,opt,name=count,proto3" json:"count,omitempty"` // 0 ya da fazlaysa yığının tamamı
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TradeOfferItem) Reset() {
+	*x = TradeOfferItem{}
+	mi := &file_game_proto_msgTypes[106]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TradeOfferItem) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TradeOfferItem) ProtoMessage() {}
+
+func (x *TradeOfferItem) ProtoReflect() protoreflect.Message {
+	mi := &file_game_proto_msgTypes[106]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TradeOfferItem.ProtoReflect.Descriptor instead.
+func (*TradeOfferItem) Descriptor() ([]byte, []int) {
+	return file_game_proto_rawDescGZIP(), []int{106}
+}
+
+func (x *TradeOfferItem) GetSlot() int32 {
+	if x != nil {
+		return x.Slot
+	}
+	return 0
+}
+
+func (x *TradeOfferItem) GetCount() int32 {
+	if x != nil {
+		return x.Count
+	}
+	return 0
+}
+
+// Kendi teklifinin tamamı (her değişiklikte baştan gönderilir).
+type TradeSetOffer struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Items         []*TradeOfferItem      `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	Gold          int64                  `protobuf:"varint,2,opt,name=gold,proto3" json:"gold,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TradeSetOffer) Reset() {
+	*x = TradeSetOffer{}
+	mi := &file_game_proto_msgTypes[107]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TradeSetOffer) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TradeSetOffer) ProtoMessage() {}
+
+func (x *TradeSetOffer) ProtoReflect() protoreflect.Message {
+	mi := &file_game_proto_msgTypes[107]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TradeSetOffer.ProtoReflect.Descriptor instead.
+func (*TradeSetOffer) Descriptor() ([]byte, []int) {
+	return file_game_proto_rawDescGZIP(), []int{107}
+}
+
+func (x *TradeSetOffer) GetItems() []*TradeOfferItem {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+func (x *TradeSetOffer) GetGold() int64 {
+	if x != nil {
+		return x.Gold
+	}
+	return 0
+}
+
+// "Kabul ediyorum" (accept = true) ya da kabulü geri al.
+type TradeAccept struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Accept        bool                   `protobuf:"varint,1,opt,name=accept,proto3" json:"accept,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TradeAccept) Reset() {
+	*x = TradeAccept{}
+	mi := &file_game_proto_msgTypes[108]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TradeAccept) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TradeAccept) ProtoMessage() {}
+
+func (x *TradeAccept) ProtoReflect() protoreflect.Message {
+	mi := &file_game_proto_msgTypes[108]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TradeAccept.ProtoReflect.Descriptor instead.
+func (*TradeAccept) Descriptor() ([]byte, []int) {
+	return file_game_proto_rawDescGZIP(), []int{108}
+}
+
+func (x *TradeAccept) GetAccept() bool {
+	if x != nil {
+		return x.Accept
+	}
+	return false
+}
+
+type TradeCancel struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TradeCancel) Reset() {
+	*x = TradeCancel{}
+	mi := &file_game_proto_msgTypes[109]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TradeCancel) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TradeCancel) ProtoMessage() {}
+
+func (x *TradeCancel) ProtoReflect() protoreflect.Message {
+	mi := &file_game_proto_msgTypes[109]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TradeCancel.ProtoReflect.Descriptor instead.
+func (*TradeCancel) Descriptor() ([]byte, []int) {
+	return file_game_proto_rawDescGZIP(), []int{109}
+}
+
+// Takasın bir tarafı. Kendi tarafında items[].slot çantadaki yuvadır; karşı tarafta sıra numarasıdır.
+type TradeSide struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	EntityId      uint32                 `protobuf:"varint,2,opt,name=entity_id,json=entityId,proto3" json:"entity_id,omitempty"`
+	Items         []*ItemStack           `protobuf:"bytes,3,rep,name=items,proto3" json:"items,omitempty"`
+	Gold          int64                  `protobuf:"varint,4,opt,name=gold,proto3" json:"gold,omitempty"`
+	Accepted      bool                   `protobuf:"varint,5,opt,name=accepted,proto3" json:"accepted,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TradeSide) Reset() {
+	*x = TradeSide{}
+	mi := &file_game_proto_msgTypes[110]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TradeSide) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TradeSide) ProtoMessage() {}
+
+func (x *TradeSide) ProtoReflect() protoreflect.Message {
+	mi := &file_game_proto_msgTypes[110]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TradeSide.ProtoReflect.Descriptor instead.
+func (*TradeSide) Descriptor() ([]byte, []int) {
+	return file_game_proto_rawDescGZIP(), []int{110}
+}
+
+func (x *TradeSide) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *TradeSide) GetEntityId() uint32 {
+	if x != nil {
+		return x.EntityId
+	}
+	return 0
+}
+
+func (x *TradeSide) GetItems() []*ItemStack {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+func (x *TradeSide) GetGold() int64 {
+	if x != nil {
+		return x.Gold
+	}
+	return 0
+}
+
+func (x *TradeSide) GetAccepted() bool {
+	if x != nil {
+		return x.Accepted
+	}
+	return false
+}
+
+// Takas penceresinin durumu: her değişiklikte ikisine de gelir. open = false ise pencere kapanır
+// (message: neden kapandı; done = true ise takas tamamlandı).
+type TradeState struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Open          bool                   `protobuf:"varint,1,opt,name=open,proto3" json:"open,omitempty"`
+	Me            *TradeSide             `protobuf:"bytes,2,opt,name=me,proto3" json:"me,omitempty"`
+	Other         *TradeSide             `protobuf:"bytes,3,opt,name=other,proto3" json:"other,omitempty"`
+	Message       string                 `protobuf:"bytes,4,opt,name=message,proto3" json:"message,omitempty"`
+	Done          bool                   `protobuf:"varint,5,opt,name=done,proto3" json:"done,omitempty"`
+	MaxItems      int32                  `protobuf:"varint,6,opt,name=max_items,json=maxItems,proto3" json:"max_items,omitempty"` // bir tarafın koyabileceği en fazla eşya yığını
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TradeState) Reset() {
+	*x = TradeState{}
+	mi := &file_game_proto_msgTypes[111]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TradeState) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TradeState) ProtoMessage() {}
+
+func (x *TradeState) ProtoReflect() protoreflect.Message {
+	mi := &file_game_proto_msgTypes[111]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TradeState.ProtoReflect.Descriptor instead.
+func (*TradeState) Descriptor() ([]byte, []int) {
+	return file_game_proto_rawDescGZIP(), []int{111}
+}
+
+func (x *TradeState) GetOpen() bool {
+	if x != nil {
+		return x.Open
+	}
+	return false
+}
+
+func (x *TradeState) GetMe() *TradeSide {
+	if x != nil {
+		return x.Me
+	}
+	return nil
+}
+
+func (x *TradeState) GetOther() *TradeSide {
+	if x != nil {
+		return x.Other
+	}
+	return nil
+}
+
+func (x *TradeState) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+func (x *TradeState) GetDone() bool {
+	if x != nil {
+		return x.Done
+	}
+	return false
+}
+
+func (x *TradeState) GetMaxItems() int32 {
+	if x != nil {
+		return x.MaxItems
+	}
+	return 0
+}
+
 type Envelope struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// İstemci istek gönderirken bir sıra numarası koyar; sunucu yanıtta aynısını döner.
@@ -7758,6 +8274,13 @@ type Envelope struct {
 	//	*Envelope_PartyState
 	//	*Envelope_MountState
 	//	*Envelope_MountToggleReq
+	//	*Envelope_TradeReq
+	//	*Envelope_TradeInvite
+	//	*Envelope_TradeInviteReply
+	//	*Envelope_TradeOffer
+	//	*Envelope_TradeAccept
+	//	*Envelope_TradeCancel
+	//	*Envelope_TradeState
 	Payload       isEnvelope_Payload `protobuf_oneof:"payload"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -7765,7 +8288,7 @@ type Envelope struct {
 
 func (x *Envelope) Reset() {
 	*x = Envelope{}
-	mi := &file_game_proto_msgTypes[103]
+	mi := &file_game_proto_msgTypes[112]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7777,7 +8300,7 @@ func (x *Envelope) String() string {
 func (*Envelope) ProtoMessage() {}
 
 func (x *Envelope) ProtoReflect() protoreflect.Message {
-	mi := &file_game_proto_msgTypes[103]
+	mi := &file_game_proto_msgTypes[112]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7790,7 +8313,7 @@ func (x *Envelope) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Envelope.ProtoReflect.Descriptor instead.
 func (*Envelope) Descriptor() ([]byte, []int) {
-	return file_game_proto_rawDescGZIP(), []int{103}
+	return file_game_proto_rawDescGZIP(), []int{112}
 }
 
 func (x *Envelope) GetSeq() uint32 {
@@ -8464,6 +8987,69 @@ func (x *Envelope) GetMountToggleReq() *MountToggleRequest {
 	return nil
 }
 
+func (x *Envelope) GetTradeReq() *TradeRequest {
+	if x != nil {
+		if x, ok := x.Payload.(*Envelope_TradeReq); ok {
+			return x.TradeReq
+		}
+	}
+	return nil
+}
+
+func (x *Envelope) GetTradeInvite() *TradeInvite {
+	if x != nil {
+		if x, ok := x.Payload.(*Envelope_TradeInvite); ok {
+			return x.TradeInvite
+		}
+	}
+	return nil
+}
+
+func (x *Envelope) GetTradeInviteReply() *TradeInviteReply {
+	if x != nil {
+		if x, ok := x.Payload.(*Envelope_TradeInviteReply); ok {
+			return x.TradeInviteReply
+		}
+	}
+	return nil
+}
+
+func (x *Envelope) GetTradeOffer() *TradeSetOffer {
+	if x != nil {
+		if x, ok := x.Payload.(*Envelope_TradeOffer); ok {
+			return x.TradeOffer
+		}
+	}
+	return nil
+}
+
+func (x *Envelope) GetTradeAccept() *TradeAccept {
+	if x != nil {
+		if x, ok := x.Payload.(*Envelope_TradeAccept); ok {
+			return x.TradeAccept
+		}
+	}
+	return nil
+}
+
+func (x *Envelope) GetTradeCancel() *TradeCancel {
+	if x != nil {
+		if x, ok := x.Payload.(*Envelope_TradeCancel); ok {
+			return x.TradeCancel
+		}
+	}
+	return nil
+}
+
+func (x *Envelope) GetTradeState() *TradeState {
+	if x != nil {
+		if x, ok := x.Payload.(*Envelope_TradeState); ok {
+			return x.TradeState
+		}
+	}
+	return nil
+}
+
 type isEnvelope_Payload interface {
 	isEnvelope_Payload()
 }
@@ -8772,6 +9358,35 @@ type Envelope_MountToggleReq struct {
 	MountToggleReq *MountToggleRequest `protobuf:"bytes,141,opt,name=mount_toggle_req,json=mountToggleReq,proto3,oneof"`
 }
 
+type Envelope_TradeReq struct {
+	// takas (150-159)
+	TradeReq *TradeRequest `protobuf:"bytes,150,opt,name=trade_req,json=tradeReq,proto3,oneof"`
+}
+
+type Envelope_TradeInvite struct {
+	TradeInvite *TradeInvite `protobuf:"bytes,151,opt,name=trade_invite,json=tradeInvite,proto3,oneof"`
+}
+
+type Envelope_TradeInviteReply struct {
+	TradeInviteReply *TradeInviteReply `protobuf:"bytes,152,opt,name=trade_invite_reply,json=tradeInviteReply,proto3,oneof"`
+}
+
+type Envelope_TradeOffer struct {
+	TradeOffer *TradeSetOffer `protobuf:"bytes,153,opt,name=trade_offer,json=tradeOffer,proto3,oneof"`
+}
+
+type Envelope_TradeAccept struct {
+	TradeAccept *TradeAccept `protobuf:"bytes,154,opt,name=trade_accept,json=tradeAccept,proto3,oneof"`
+}
+
+type Envelope_TradeCancel struct {
+	TradeCancel *TradeCancel `protobuf:"bytes,155,opt,name=trade_cancel,json=tradeCancel,proto3,oneof"`
+}
+
+type Envelope_TradeState struct {
+	TradeState *TradeState `protobuf:"bytes,156,opt,name=trade_state,json=tradeState,proto3,oneof"`
+}
+
 func (*Envelope_RegisterReq) isEnvelope_Payload() {}
 
 func (*Envelope_RegisterResp) isEnvelope_Payload() {}
@@ -8917,6 +9532,20 @@ func (*Envelope_PartyState) isEnvelope_Payload() {}
 func (*Envelope_MountState) isEnvelope_Payload() {}
 
 func (*Envelope_MountToggleReq) isEnvelope_Payload() {}
+
+func (*Envelope_TradeReq) isEnvelope_Payload() {}
+
+func (*Envelope_TradeInvite) isEnvelope_Payload() {}
+
+func (*Envelope_TradeInviteReply) isEnvelope_Payload() {}
+
+func (*Envelope_TradeOffer) isEnvelope_Payload() {}
+
+func (*Envelope_TradeAccept) isEnvelope_Payload() {}
+
+func (*Envelope_TradeCancel) isEnvelope_Payload() {}
+
+func (*Envelope_TradeState) isEnvelope_Payload() {}
 
 var File_game_proto protoreflect.FileDescriptor
 
@@ -9506,7 +10135,42 @@ const file_game_proto_rawDesc = "" +
 	"\vmax_members\x18\x02 \x01(\x05R\n" +
 	"maxMembers\x12\x1f\n" +
 	"\vshare_range\x18\x03 \x01(\x02R\n" +
-	"shareRange\"\xa1\"\n" +
+	"shareRange\"L\n" +
+	"\fTradeRequest\x12\x1b\n" +
+	"\ttarget_id\x18\x01 \x01(\rR\btargetId\x12\x1f\n" +
+	"\vtarget_name\x18\x02 \x01(\tR\n" +
+	"targetName\"b\n" +
+	"\vTradeInvite\x12\x1b\n" +
+	"\tfrom_name\x18\x01 \x01(\tR\bfromName\x12\x17\n" +
+	"\afrom_id\x18\x02 \x01(\rR\x06fromId\x12\x1d\n" +
+	"\n" +
+	"expires_ms\x18\x03 \x01(\x03R\texpiresMs\"G\n" +
+	"\x10TradeInviteReply\x12\x1b\n" +
+	"\tfrom_name\x18\x01 \x01(\tR\bfromName\x12\x16\n" +
+	"\x06accept\x18\x02 \x01(\bR\x06accept\":\n" +
+	"\x0eTradeOfferItem\x12\x12\n" +
+	"\x04slot\x18\x01 \x01(\x05R\x04slot\x12\x14\n" +
+	"\x05count\x18\x02 \x01(\x05R\x05count\"N\n" +
+	"\rTradeSetOffer\x12)\n" +
+	"\x05items\x18\x01 \x03(\v2\x13.mmo.TradeOfferItemR\x05items\x12\x12\n" +
+	"\x04gold\x18\x02 \x01(\x03R\x04gold\"%\n" +
+	"\vTradeAccept\x12\x16\n" +
+	"\x06accept\x18\x01 \x01(\bR\x06accept\"\r\n" +
+	"\vTradeCancel\"\x92\x01\n" +
+	"\tTradeSide\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1b\n" +
+	"\tentity_id\x18\x02 \x01(\rR\bentityId\x12$\n" +
+	"\x05items\x18\x03 \x03(\v2\x0e.mmo.ItemStackR\x05items\x12\x12\n" +
+	"\x04gold\x18\x04 \x01(\x03R\x04gold\x12\x1a\n" +
+	"\baccepted\x18\x05 \x01(\bR\baccepted\"\xb1\x01\n" +
+	"\n" +
+	"TradeState\x12\x12\n" +
+	"\x04open\x18\x01 \x01(\bR\x04open\x12\x1e\n" +
+	"\x02me\x18\x02 \x01(\v2\x0e.mmo.TradeSideR\x02me\x12$\n" +
+	"\x05other\x18\x03 \x01(\v2\x0e.mmo.TradeSideR\x05other\x12\x18\n" +
+	"\amessage\x18\x04 \x01(\tR\amessage\x12\x12\n" +
+	"\x04done\x18\x05 \x01(\bR\x04done\x12\x1b\n" +
+	"\tmax_items\x18\x06 \x01(\x05R\bmaxItems\"\xb1%\n" +
 	"\bEnvelope\x12\x10\n" +
 	"\x03seq\x18\x01 \x01(\rR\x03seq\x129\n" +
 	"\fregister_req\x18\n" +
@@ -9601,7 +10265,16 @@ const file_game_proto_rawDesc = "" +
 	"partyState\x123\n" +
 	"\vmount_state\x18\x8c\x01 \x01(\v2\x0f.mmo.MountStateH\x00R\n" +
 	"mountState\x12D\n" +
-	"\x10mount_toggle_req\x18\x8d\x01 \x01(\v2\x17.mmo.MountToggleRequestH\x00R\x0emountToggleReqB\t\n" +
+	"\x10mount_toggle_req\x18\x8d\x01 \x01(\v2\x17.mmo.MountToggleRequestH\x00R\x0emountToggleReq\x121\n" +
+	"\ttrade_req\x18\x96\x01 \x01(\v2\x11.mmo.TradeRequestH\x00R\btradeReq\x126\n" +
+	"\ftrade_invite\x18\x97\x01 \x01(\v2\x10.mmo.TradeInviteH\x00R\vtradeInvite\x12F\n" +
+	"\x12trade_invite_reply\x18\x98\x01 \x01(\v2\x15.mmo.TradeInviteReplyH\x00R\x10tradeInviteReply\x126\n" +
+	"\vtrade_offer\x18\x99\x01 \x01(\v2\x12.mmo.TradeSetOfferH\x00R\n" +
+	"tradeOffer\x126\n" +
+	"\ftrade_accept\x18\x9a\x01 \x01(\v2\x10.mmo.TradeAcceptH\x00R\vtradeAccept\x126\n" +
+	"\ftrade_cancel\x18\x9b\x01 \x01(\v2\x10.mmo.TradeCancelH\x00R\vtradeCancel\x123\n" +
+	"\vtrade_state\x18\x9c\x01 \x01(\v2\x0f.mmo.TradeStateH\x00R\n" +
+	"tradeStateB\t\n" +
 	"\apayload*\x95\x05\n" +
 	"\n" +
 	"ResultCode\x12\x06\n" +
@@ -9700,7 +10373,7 @@ func file_game_proto_rawDescGZIP() []byte {
 }
 
 var file_game_proto_enumTypes = make([]protoimpl.EnumInfo, 7)
-var file_game_proto_msgTypes = make([]protoimpl.MessageInfo, 104)
+var file_game_proto_msgTypes = make([]protoimpl.MessageInfo, 113)
 var file_game_proto_goTypes = []any{
 	(ResultCode)(0),                 // 0: mmo.ResultCode
 	(CharacterClass)(0),             // 1: mmo.CharacterClass
@@ -9812,7 +10485,16 @@ var file_game_proto_goTypes = []any{
 	(*PartyLeaderRequest)(nil),      // 107: mmo.PartyLeaderRequest
 	(*PartyMember)(nil),             // 108: mmo.PartyMember
 	(*PartyState)(nil),              // 109: mmo.PartyState
-	(*Envelope)(nil),                // 110: mmo.Envelope
+	(*TradeRequest)(nil),            // 110: mmo.TradeRequest
+	(*TradeInvite)(nil),             // 111: mmo.TradeInvite
+	(*TradeInviteReply)(nil),        // 112: mmo.TradeInviteReply
+	(*TradeOfferItem)(nil),          // 113: mmo.TradeOfferItem
+	(*TradeSetOffer)(nil),           // 114: mmo.TradeSetOffer
+	(*TradeAccept)(nil),             // 115: mmo.TradeAccept
+	(*TradeCancel)(nil),             // 116: mmo.TradeCancel
+	(*TradeSide)(nil),               // 117: mmo.TradeSide
+	(*TradeState)(nil),              // 118: mmo.TradeState
+	(*Envelope)(nil),                // 119: mmo.Envelope
 }
 var file_game_proto_depIdxs = []int32{
 	1,   // 0: mmo.CharacterSummary.class:type_name -> mmo.CharacterClass
@@ -9901,84 +10583,95 @@ var file_game_proto_depIdxs = []int32{
 	1,   // 83: mmo.PartyMember.class:type_name -> mmo.CharacterClass
 	7,   // 84: mmo.PartyMember.position:type_name -> mmo.Vec2
 	108, // 85: mmo.PartyState.members:type_name -> mmo.PartyMember
-	9,   // 86: mmo.Envelope.register_req:type_name -> mmo.RegisterRequest
-	10,  // 87: mmo.Envelope.register_resp:type_name -> mmo.RegisterResponse
-	11,  // 88: mmo.Envelope.login_req:type_name -> mmo.LoginRequest
-	12,  // 89: mmo.Envelope.login_resp:type_name -> mmo.LoginResponse
-	13,  // 90: mmo.Envelope.char_list_req:type_name -> mmo.CharacterListRequest
-	14,  // 91: mmo.Envelope.char_list_resp:type_name -> mmo.CharacterListResponse
-	15,  // 92: mmo.Envelope.create_char_req:type_name -> mmo.CreateCharacterRequest
-	16,  // 93: mmo.Envelope.create_char_resp:type_name -> mmo.CreateCharacterResponse
-	17,  // 94: mmo.Envelope.select_char_req:type_name -> mmo.SelectCharacterRequest
-	18,  // 95: mmo.Envelope.select_char_resp:type_name -> mmo.SelectCharacterResponse
-	19,  // 96: mmo.Envelope.enter_world_req:type_name -> mmo.EnterWorldRequest
-	20,  // 97: mmo.Envelope.enter_world_resp:type_name -> mmo.EnterWorldResponse
-	21,  // 98: mmo.Envelope.resume_req:type_name -> mmo.ResumeRequest
-	22,  // 99: mmo.Envelope.resume_resp:type_name -> mmo.ResumeResponse
-	23,  // 100: mmo.Envelope.move_req:type_name -> mmo.MoveRequest
-	24,  // 101: mmo.Envelope.correction:type_name -> mmo.PositionCorrection
-	27,  // 102: mmo.Envelope.world_update:type_name -> mmo.WorldUpdate
-	30,  // 103: mmo.Envelope.chat_send:type_name -> mmo.ChatSend
-	31,  // 104: mmo.Envelope.chat_msg:type_name -> mmo.ChatMessage
-	32,  // 105: mmo.Envelope.attack_req:type_name -> mmo.AttackRequest
-	33,  // 106: mmo.Envelope.use_skill_req:type_name -> mmo.UseSkillRequest
-	34,  // 107: mmo.Envelope.use_item_req:type_name -> mmo.UseItemRequest
-	35,  // 108: mmo.Envelope.unequip_req:type_name -> mmo.UnequipRequest
-	36,  // 109: mmo.Envelope.shop_buy_req:type_name -> mmo.ShopBuyRequest
-	37,  // 110: mmo.Envelope.shop_sell_req:type_name -> mmo.ShopSellRequest
-	38,  // 111: mmo.Envelope.add_stat_req:type_name -> mmo.AddStatRequest
-	39,  // 112: mmo.Envelope.revive_req:type_name -> mmo.ReviveRequest
-	40,  // 113: mmo.Envelope.open_chest_req:type_name -> mmo.OpenChestRequest
-	41,  // 114: mmo.Envelope.take_chest_req:type_name -> mmo.TakeChestRequest
-	43,  // 115: mmo.Envelope.player_state:type_name -> mmo.PlayerState
-	46,  // 116: mmo.Envelope.inventory:type_name -> mmo.InventoryState
-	52,  // 117: mmo.Envelope.game_data:type_name -> mmo.GameData
-	47,  // 118: mmo.Envelope.skill_used:type_name -> mmo.SkillUsed
-	42,  // 119: mmo.Envelope.chest_contents:type_name -> mmo.ChestContents
-	78,  // 120: mmo.Envelope.market_search_req:type_name -> mmo.MarketSearchRequest
-	79,  // 121: mmo.Envelope.market_search_resp:type_name -> mmo.MarketSearchResponse
-	80,  // 122: mmo.Envelope.market_list_req:type_name -> mmo.MarketListRequest
-	81,  // 123: mmo.Envelope.market_list_resp:type_name -> mmo.MarketListResponse
-	82,  // 124: mmo.Envelope.market_buy_req:type_name -> mmo.MarketBuyRequest
-	83,  // 125: mmo.Envelope.market_buy_resp:type_name -> mmo.MarketBuyResponse
-	84,  // 126: mmo.Envelope.market_cancel_req:type_name -> mmo.MarketCancelRequest
-	85,  // 127: mmo.Envelope.market_cancel_resp:type_name -> mmo.MarketCancelResponse
-	69,  // 128: mmo.Envelope.upgrade_req:type_name -> mmo.UpgradeRequest
-	70,  // 129: mmo.Envelope.upgrade_resp:type_name -> mmo.UpgradeResponse
-	94,  // 130: mmo.Envelope.reward_state:type_name -> mmo.RewardState
-	95,  // 131: mmo.Envelope.claim_login_req:type_name -> mmo.ClaimLoginRewardRequest
-	96,  // 132: mmo.Envelope.claim_quest_req:type_name -> mmo.ClaimQuestRequest
-	97,  // 133: mmo.Envelope.box_opened:type_name -> mmo.BoxOpened
-	98,  // 134: mmo.Envelope.event_invite:type_name -> mmo.EventInvite
-	99,  // 135: mmo.Envelope.event_reply:type_name -> mmo.EventReply
-	100, // 136: mmo.Envelope.event_status:type_name -> mmo.EventStatus
-	101, // 137: mmo.Envelope.event_notice:type_name -> mmo.EventNotice
-	71,  // 138: mmo.Envelope.inv_move_req:type_name -> mmo.InventoryMoveRequest
-	72,  // 139: mmo.Envelope.bank_open_req:type_name -> mmo.BankOpenRequest
-	73,  // 140: mmo.Envelope.bank_state:type_name -> mmo.BankState
-	74,  // 141: mmo.Envelope.bank_deposit_req:type_name -> mmo.BankDepositRequest
-	75,  // 142: mmo.Envelope.bank_withdraw_req:type_name -> mmo.BankWithdrawRequest
-	76,  // 143: mmo.Envelope.bank_move_req:type_name -> mmo.BankMoveRequest
-	88,  // 144: mmo.Envelope.ping:type_name -> mmo.Ping
-	89,  // 145: mmo.Envelope.pong:type_name -> mmo.Pong
-	90,  // 146: mmo.Envelope.kick:type_name -> mmo.Kick
-	91,  // 147: mmo.Envelope.error:type_name -> mmo.ErrorResponse
-	86,  // 148: mmo.Envelope.stall_title_req:type_name -> mmo.StallTitleRequest
-	87,  // 149: mmo.Envelope.stall_title_resp:type_name -> mmo.StallTitleResponse
-	102, // 150: mmo.Envelope.party_invite_req:type_name -> mmo.PartyInviteRequest
-	103, // 151: mmo.Envelope.party_invite:type_name -> mmo.PartyInvite
-	104, // 152: mmo.Envelope.party_invite_reply:type_name -> mmo.PartyInviteReply
-	105, // 153: mmo.Envelope.party_leave_req:type_name -> mmo.PartyLeaveRequest
-	106, // 154: mmo.Envelope.party_kick_req:type_name -> mmo.PartyKickRequest
-	107, // 155: mmo.Envelope.party_leader_req:type_name -> mmo.PartyLeaderRequest
-	109, // 156: mmo.Envelope.party_state:type_name -> mmo.PartyState
-	54,  // 157: mmo.Envelope.mount_state:type_name -> mmo.MountState
-	55,  // 158: mmo.Envelope.mount_toggle_req:type_name -> mmo.MountToggleRequest
-	159, // [159:159] is the sub-list for method output_type
-	159, // [159:159] is the sub-list for method input_type
-	159, // [159:159] is the sub-list for extension type_name
-	159, // [159:159] is the sub-list for extension extendee
-	0,   // [0:159] is the sub-list for field type_name
+	113, // 86: mmo.TradeSetOffer.items:type_name -> mmo.TradeOfferItem
+	44,  // 87: mmo.TradeSide.items:type_name -> mmo.ItemStack
+	117, // 88: mmo.TradeState.me:type_name -> mmo.TradeSide
+	117, // 89: mmo.TradeState.other:type_name -> mmo.TradeSide
+	9,   // 90: mmo.Envelope.register_req:type_name -> mmo.RegisterRequest
+	10,  // 91: mmo.Envelope.register_resp:type_name -> mmo.RegisterResponse
+	11,  // 92: mmo.Envelope.login_req:type_name -> mmo.LoginRequest
+	12,  // 93: mmo.Envelope.login_resp:type_name -> mmo.LoginResponse
+	13,  // 94: mmo.Envelope.char_list_req:type_name -> mmo.CharacterListRequest
+	14,  // 95: mmo.Envelope.char_list_resp:type_name -> mmo.CharacterListResponse
+	15,  // 96: mmo.Envelope.create_char_req:type_name -> mmo.CreateCharacterRequest
+	16,  // 97: mmo.Envelope.create_char_resp:type_name -> mmo.CreateCharacterResponse
+	17,  // 98: mmo.Envelope.select_char_req:type_name -> mmo.SelectCharacterRequest
+	18,  // 99: mmo.Envelope.select_char_resp:type_name -> mmo.SelectCharacterResponse
+	19,  // 100: mmo.Envelope.enter_world_req:type_name -> mmo.EnterWorldRequest
+	20,  // 101: mmo.Envelope.enter_world_resp:type_name -> mmo.EnterWorldResponse
+	21,  // 102: mmo.Envelope.resume_req:type_name -> mmo.ResumeRequest
+	22,  // 103: mmo.Envelope.resume_resp:type_name -> mmo.ResumeResponse
+	23,  // 104: mmo.Envelope.move_req:type_name -> mmo.MoveRequest
+	24,  // 105: mmo.Envelope.correction:type_name -> mmo.PositionCorrection
+	27,  // 106: mmo.Envelope.world_update:type_name -> mmo.WorldUpdate
+	30,  // 107: mmo.Envelope.chat_send:type_name -> mmo.ChatSend
+	31,  // 108: mmo.Envelope.chat_msg:type_name -> mmo.ChatMessage
+	32,  // 109: mmo.Envelope.attack_req:type_name -> mmo.AttackRequest
+	33,  // 110: mmo.Envelope.use_skill_req:type_name -> mmo.UseSkillRequest
+	34,  // 111: mmo.Envelope.use_item_req:type_name -> mmo.UseItemRequest
+	35,  // 112: mmo.Envelope.unequip_req:type_name -> mmo.UnequipRequest
+	36,  // 113: mmo.Envelope.shop_buy_req:type_name -> mmo.ShopBuyRequest
+	37,  // 114: mmo.Envelope.shop_sell_req:type_name -> mmo.ShopSellRequest
+	38,  // 115: mmo.Envelope.add_stat_req:type_name -> mmo.AddStatRequest
+	39,  // 116: mmo.Envelope.revive_req:type_name -> mmo.ReviveRequest
+	40,  // 117: mmo.Envelope.open_chest_req:type_name -> mmo.OpenChestRequest
+	41,  // 118: mmo.Envelope.take_chest_req:type_name -> mmo.TakeChestRequest
+	43,  // 119: mmo.Envelope.player_state:type_name -> mmo.PlayerState
+	46,  // 120: mmo.Envelope.inventory:type_name -> mmo.InventoryState
+	52,  // 121: mmo.Envelope.game_data:type_name -> mmo.GameData
+	47,  // 122: mmo.Envelope.skill_used:type_name -> mmo.SkillUsed
+	42,  // 123: mmo.Envelope.chest_contents:type_name -> mmo.ChestContents
+	78,  // 124: mmo.Envelope.market_search_req:type_name -> mmo.MarketSearchRequest
+	79,  // 125: mmo.Envelope.market_search_resp:type_name -> mmo.MarketSearchResponse
+	80,  // 126: mmo.Envelope.market_list_req:type_name -> mmo.MarketListRequest
+	81,  // 127: mmo.Envelope.market_list_resp:type_name -> mmo.MarketListResponse
+	82,  // 128: mmo.Envelope.market_buy_req:type_name -> mmo.MarketBuyRequest
+	83,  // 129: mmo.Envelope.market_buy_resp:type_name -> mmo.MarketBuyResponse
+	84,  // 130: mmo.Envelope.market_cancel_req:type_name -> mmo.MarketCancelRequest
+	85,  // 131: mmo.Envelope.market_cancel_resp:type_name -> mmo.MarketCancelResponse
+	69,  // 132: mmo.Envelope.upgrade_req:type_name -> mmo.UpgradeRequest
+	70,  // 133: mmo.Envelope.upgrade_resp:type_name -> mmo.UpgradeResponse
+	94,  // 134: mmo.Envelope.reward_state:type_name -> mmo.RewardState
+	95,  // 135: mmo.Envelope.claim_login_req:type_name -> mmo.ClaimLoginRewardRequest
+	96,  // 136: mmo.Envelope.claim_quest_req:type_name -> mmo.ClaimQuestRequest
+	97,  // 137: mmo.Envelope.box_opened:type_name -> mmo.BoxOpened
+	98,  // 138: mmo.Envelope.event_invite:type_name -> mmo.EventInvite
+	99,  // 139: mmo.Envelope.event_reply:type_name -> mmo.EventReply
+	100, // 140: mmo.Envelope.event_status:type_name -> mmo.EventStatus
+	101, // 141: mmo.Envelope.event_notice:type_name -> mmo.EventNotice
+	71,  // 142: mmo.Envelope.inv_move_req:type_name -> mmo.InventoryMoveRequest
+	72,  // 143: mmo.Envelope.bank_open_req:type_name -> mmo.BankOpenRequest
+	73,  // 144: mmo.Envelope.bank_state:type_name -> mmo.BankState
+	74,  // 145: mmo.Envelope.bank_deposit_req:type_name -> mmo.BankDepositRequest
+	75,  // 146: mmo.Envelope.bank_withdraw_req:type_name -> mmo.BankWithdrawRequest
+	76,  // 147: mmo.Envelope.bank_move_req:type_name -> mmo.BankMoveRequest
+	88,  // 148: mmo.Envelope.ping:type_name -> mmo.Ping
+	89,  // 149: mmo.Envelope.pong:type_name -> mmo.Pong
+	90,  // 150: mmo.Envelope.kick:type_name -> mmo.Kick
+	91,  // 151: mmo.Envelope.error:type_name -> mmo.ErrorResponse
+	86,  // 152: mmo.Envelope.stall_title_req:type_name -> mmo.StallTitleRequest
+	87,  // 153: mmo.Envelope.stall_title_resp:type_name -> mmo.StallTitleResponse
+	102, // 154: mmo.Envelope.party_invite_req:type_name -> mmo.PartyInviteRequest
+	103, // 155: mmo.Envelope.party_invite:type_name -> mmo.PartyInvite
+	104, // 156: mmo.Envelope.party_invite_reply:type_name -> mmo.PartyInviteReply
+	105, // 157: mmo.Envelope.party_leave_req:type_name -> mmo.PartyLeaveRequest
+	106, // 158: mmo.Envelope.party_kick_req:type_name -> mmo.PartyKickRequest
+	107, // 159: mmo.Envelope.party_leader_req:type_name -> mmo.PartyLeaderRequest
+	109, // 160: mmo.Envelope.party_state:type_name -> mmo.PartyState
+	54,  // 161: mmo.Envelope.mount_state:type_name -> mmo.MountState
+	55,  // 162: mmo.Envelope.mount_toggle_req:type_name -> mmo.MountToggleRequest
+	110, // 163: mmo.Envelope.trade_req:type_name -> mmo.TradeRequest
+	111, // 164: mmo.Envelope.trade_invite:type_name -> mmo.TradeInvite
+	112, // 165: mmo.Envelope.trade_invite_reply:type_name -> mmo.TradeInviteReply
+	114, // 166: mmo.Envelope.trade_offer:type_name -> mmo.TradeSetOffer
+	115, // 167: mmo.Envelope.trade_accept:type_name -> mmo.TradeAccept
+	116, // 168: mmo.Envelope.trade_cancel:type_name -> mmo.TradeCancel
+	118, // 169: mmo.Envelope.trade_state:type_name -> mmo.TradeState
+	170, // [170:170] is the sub-list for method output_type
+	170, // [170:170] is the sub-list for method input_type
+	170, // [170:170] is the sub-list for extension type_name
+	170, // [170:170] is the sub-list for extension extendee
+	0,   // [0:170] is the sub-list for field type_name
 }
 
 func init() { file_game_proto_init() }
@@ -9986,7 +10679,7 @@ func file_game_proto_init() {
 	if File_game_proto != nil {
 		return
 	}
-	file_game_proto_msgTypes[103].OneofWrappers = []any{
+	file_game_proto_msgTypes[112].OneofWrappers = []any{
 		(*Envelope_RegisterReq)(nil),
 		(*Envelope_RegisterResp)(nil),
 		(*Envelope_LoginReq)(nil),
@@ -10060,6 +10753,13 @@ func file_game_proto_init() {
 		(*Envelope_PartyState)(nil),
 		(*Envelope_MountState)(nil),
 		(*Envelope_MountToggleReq)(nil),
+		(*Envelope_TradeReq)(nil),
+		(*Envelope_TradeInvite)(nil),
+		(*Envelope_TradeInviteReply)(nil),
+		(*Envelope_TradeOffer)(nil),
+		(*Envelope_TradeAccept)(nil),
+		(*Envelope_TradeCancel)(nil),
+		(*Envelope_TradeState)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
@@ -10067,7 +10767,7 @@ func file_game_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_game_proto_rawDesc), len(file_game_proto_rawDesc)),
 			NumEnums:      7,
-			NumMessages:   104,
+			NumMessages:   113,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

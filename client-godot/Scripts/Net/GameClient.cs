@@ -71,6 +71,12 @@ namespace Mmo.Net
         public event Action<PartyInvite> OnPartyInvite;
         public bool InParty => Party != null && Party.Members.Count > 0;
 
+        /// Takas: açık takasın son durumu (Trade null ya da Open false = takasta değilsin).
+        public TradeState Trade { get; private set; }
+        public event Action<TradeState> OnTradeState;
+        public event Action<TradeInvite> OnTradeInvite;
+        public bool InTrade => Trade != null && Trade.Open;
+
         /// Binekler: sahip olunanlar ve şu an binilen (girişte ve değişince gelir).
         public MountState Mounts { get; private set; }
         public event Action<MountState> OnMountState;
@@ -230,6 +236,19 @@ namespace Mmo.Net
             SendGame(new Envelope { PartyInviteReq = new PartyInviteRequest { TargetId = entityId } });
         public void ReplyParty(string fromName, bool accept) =>
             SendGame(new Envelope { PartyInviteReply = new PartyInviteReply { FromName = fromName ?? "", Accept = accept } });
+        public void TradeRequestById(uint entityId) =>
+            SendGame(new Envelope { TradeReq = new TradeRequest { TargetId = entityId } });
+        public void TradeReply(string fromName, bool accept) =>
+            SendGame(new Envelope { TradeInviteReply = new TradeInviteReply { FromName = fromName ?? "", Accept = accept } });
+        /// Teklifin tamamı: (çanta yuvası, adet) listesi ve Gold.
+        public void TradeSetOffer(System.Collections.Generic.IEnumerable<(int slot, int count)> items, long gold)
+        {
+            var o = new TradeSetOffer { Gold = gold };
+            foreach (var (slot, count) in items) o.Items.Add(new TradeOfferItem { Slot = slot, Count = count });
+            SendGame(new Envelope { TradeOffer = o });
+        }
+        public void TradeAccept(bool accept) => SendGame(new Envelope { TradeAccept = new TradeAccept { Accept = accept } });
+        public void TradeCancel() => SendGame(new Envelope { TradeCancel = new TradeCancel() });
         public void PartyLeave() => SendGame(new Envelope { PartyLeaveReq = new PartyLeaveRequest() });
         public void PartyKick(long characterId) =>
             SendGame(new Envelope { PartyKickReq = new PartyKickRequest { CharacterId = characterId } });
@@ -305,6 +324,8 @@ namespace Mmo.Net
                     // Yeni giriş: partideysek sunucu hemen ardından PartyState gönderir.
                     Party = null;
                     OnPartyState?.Invoke(null);
+                    Trade = null; // yeni girişte açık takas kalmaz
+                    OnTradeState?.Invoke(null);
                     Data = env.GameData;
                     OnGameData?.Invoke(Data);
                     break;
@@ -340,6 +361,11 @@ namespace Mmo.Net
                     OnPartyState?.Invoke(Party);
                     break;
                 case Envelope.PayloadOneofCase.PartyInvite: OnPartyInvite?.Invoke(env.PartyInvite); break;
+                case Envelope.PayloadOneofCase.TradeInvite: OnTradeInvite?.Invoke(env.TradeInvite); break;
+                case Envelope.PayloadOneofCase.TradeState:
+                    Trade = env.TradeState;
+                    OnTradeState?.Invoke(Trade);
+                    break;
                 case Envelope.PayloadOneofCase.Kick:
                     // Atıldıysak yeniden bağlanmaya çalışma.
                     _resumeToken = null;
