@@ -537,40 +537,132 @@ public partial class InventoryWindow : GameWindow
 
 // ---------------------------------------------------------------- Karakter (statlar)
 
+/// Karakter penceresi: üstte ad/sınıf/seviye, XP ve Gold; solda dağıtılan özellikler (+ butonları),
+/// sağda savaş değerleri ve takılı eşyalardan gelen bonuslar (özellikler, dirençler, savunmalar) ile etkin etkiler.
+/// İki sütun da kendi içinde kayar; pencere hiçbir ekranda taşmaz.
 public partial class StatsWindow : GameWindow
 {
+    const string Good = "#7ee07e";
+    const string Dim = "#a0a4ad";
+    const string Head = "#e0a838";
+
     RichTextLabel _info;
+    RichTextLabel _side;
     Label _free;
-    readonly Dictionary<StatType, Label> _values = new Dictionary<StatType, Label>();
+    readonly Dictionary<StatType, RichTextLabel> _values = new Dictionary<StatType, RichTextLabel>();
     readonly List<Button> _plus = new List<Button>();
 
-    public StatsWindow() : base("Karakter", new Vector2(1000, 820))
+    public StatsWindow() : base("Karakter", new Vector2(1640, 800))
     {
         _info = new RichTextLabel { BbcodeEnabled = true, FitContent = true, ScrollActive = false, MouseFilter = MouseFilterEnum.Ignore };
         _info.AddThemeFontSizeOverride("normal_font_size", UiTheme.FontSmall + 2);
+        _info.AddThemeFontSizeOverride("bold_font_size", UiTheme.FontSmall + 4);
         Body.AddChild(_info);
-        _free = UiKit.Label(Body, "", UiTheme.FontNormal, UiTheme.Accent);
-        AddStatRow(StatType.StatStr, "Güç", "Savaşçı ve Çevik vuruşu");
-        AddStatRow(StatType.StatDex, "Çeviklik", "Kritik ve isabet");
-        AddStatRow(StatType.StatInt, "Zekâ", "Büyü gücü ve MP");
-        AddStatRow(StatType.StatVit, "Dayanıklılık", "HP");
+
+        var cols = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
+        cols.AddThemeConstantOverride("separation", 24);
+        Body.AddChild(cols);
+
+        // Sol: özellikler
+        var left = Column(cols, 0.9f);
+        _free = UiKit.Label(left, "", UiTheme.FontSmall + 2, UiTheme.Accent);
+        AddStatRow(left, StatType.StatStr, "Güç", "Savaşçı ve Çevik vuruşu");
+        AddStatRow(left, StatType.StatDex, "Çeviklik", "Kritik ve isabet");
+        AddStatRow(left, StatType.StatInt, "Zekâ", "Büyü gücü ve MP");
+        AddStatRow(left, StatType.StatVit, "Dayanıklılık", "HP ve defans");
+
+        // Sağ: savaş değerleri ve bonuslar
+        var right = Column(cols, 1f);
+        _side = new RichTextLabel
+        {
+            BbcodeEnabled = true, FitContent = true, ScrollActive = false, MouseFilter = MouseFilterEnum.Ignore,
+            SizeFlagsHorizontal = SizeFlags.ExpandFill,
+        };
+        _side.AddThemeFontSizeOverride("normal_font_size", UiTheme.FontSmall + 2);
+        _side.AddThemeFontSizeOverride("bold_font_size", UiTheme.FontSmall + 4);
+        _side.AddThemeConstantOverride("table_h_separation", 24);
+        _side.AddThemeConstantOverride("table_v_separation", 4);
+        right.AddChild(_side);
     }
 
-    void AddStatRow(StatType st, string name, string hint)
+    /// Koyu zeminli, kendi içinde dikey kayan bir sütun.
+    VBoxContainer Column(Control parent, float ratio)
+    {
+        var panel = new PanelContainer
+        {
+            SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill, SizeFlagsStretchRatio = ratio,
+        };
+        var sb = new StyleBoxFlat { BgColor = new Color(0, 0, 0, 0.22f) };
+        sb.SetCornerRadiusAll(14);
+        sb.SetContentMarginAll(16);
+        panel.AddThemeStyleboxOverride("panel", sb);
+        parent.AddChild(panel);
+        var sc = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        panel.AddChild(sc);
+        var list = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        list.AddThemeConstantOverride("separation", 10);
+        sc.AddChild(list);
+        return list;
+    }
+
+    void AddStatRow(Control parent, StatType st, string name, string hint)
     {
         var row = new HBoxContainer();
-        Body.AddChild(row);
-        var l = UiKit.Label(row, name, UiTheme.FontNormal);
-        l.CustomMinimumSize = new Vector2(280, 0);
-        var val = UiKit.Label(row, "0", UiTheme.FontNormal, UiTheme.Accent);
-        val.CustomMinimumSize = new Vector2(110, 0);
-        var h = UiKit.Label(row, hint, UiTheme.FontSmall, UiTheme.TextDim);
-        h.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        var b = UiKit.Button(row, "+", () => Client.AddStat(st, 1), UiTheme.AccentDark, UiTheme.FontLarge, 80);
-        b.CustomMinimumSize = new Vector2(100, 80);
+        row.AddThemeConstantOverride("separation", 12);
+        parent.AddChild(row);
+        var col = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        col.AddThemeConstantOverride("separation", 0);
+        row.AddChild(col);
+        var top = new HBoxContainer();
+        col.AddChild(top);
+        var l = UiKit.Label(top, name, UiTheme.FontNormal);
+        l.CustomMinimumSize = new Vector2(230, 0);
+        l.AutowrapMode = TextServer.AutowrapMode.Off;
+        var val = new RichTextLabel
+        {
+            BbcodeEnabled = true, FitContent = true, ScrollActive = false, MouseFilter = MouseFilterEnum.Ignore,
+            AutowrapMode = TextServer.AutowrapMode.Off, SizeFlagsHorizontal = SizeFlags.ExpandFill,
+            SizeFlagsVertical = SizeFlags.ShrinkCenter,
+        };
+        val.AddThemeFontSizeOverride("normal_font_size", UiTheme.FontNormal);
+        val.AddThemeColorOverride("default_color", UiTheme.Accent);
+        top.AddChild(val);
+        UiKit.Label(col, hint, UiTheme.FontSmall - 4, UiTheme.TextDim);
+        var b = UiKit.Button(row, "+", () => Client.AddStat(st, 1), UiTheme.AccentDark, UiTheme.FontLarge, 76);
+        b.CustomMinimumSize = new Vector2(96, 76);
+        b.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         _values[st] = val;
         _plus.Add(b);
     }
+
+    /// Takılı eşyalardan gelen toplam bonuslar.
+    struct Gear
+    {
+        public int Str, Dex, Int, Vit, Atk, Def, Fire, Ice, Lightning, Sword, Dagger;
+    }
+
+    Gear SumGear()
+    {
+        var g = new Gear();
+        var inv = Client.Inventory;
+        if (inv == null) return g;
+        foreach (var e in inv.Equipped)
+        {
+            if (string.IsNullOrEmpty(e.ItemId)) continue;
+            var it = GameDB.Item(e.ItemId);
+            if (it == null) continue;
+            var (a, d) = GameDB.Power(it, e.Plus);
+            g.Atk += a; g.Def += d;
+            g.Str += it.Str; g.Dex += it.Dex; g.Int += it.Int; g.Vit += it.Vit;
+            g.Fire += it.FireResist; g.Ice += it.IceResist; g.Lightning += it.LightningResist;
+            g.Sword += it.SwordDefense; g.Dagger += it.DaggerDefense;
+        }
+        return g;
+    }
+
+    static string Cell(string a, string b) => $"[cell]{a}[/cell][cell padding=0,0,28,0]{b}[/cell]";
+    static string Bonus(int v, string prefix = "+", string suffix = "") =>
+        v > 0 ? $"[color={Good}]{prefix}{v}{suffix}[/color]" : v < 0 ? $"[color=#e06060]{v}{suffix}[/color]" : $"[color={Dim}]—[/color]";
 
     public override void Refresh()
     {
@@ -578,17 +670,53 @@ public partial class StatsWindow : GameWindow
         var me = Client.Me;
         var c = Client.World?.Character;
         if (me == null || c == null) return;
+        var g = SumGear();
+
         string xp = me.ExpNext > 0 ? $"{me.Exp:N0} / {me.ExpNext:N0}" : "en üst seviye";
         _info.Text = $"[b]{UiKit.EscapeBb(c.Name)}[/b]  ·  {GameTexts.ClassName(c.Class)}  ·  Seviye {me.Level}\n" +
-                     $"HP {me.Hp}/{me.MaxHp}   MP {me.Mp}/{me.MaxMp}\n" +
-                     $"Saldırı {me.Attack}   Defans {me.Armor}   Kritik %{me.CritChance * 100:0}\n" +
-                     $"XP {xp}\n[color=#e0a838]{Gold(me.Gold)}[/color]";
-        _values[StatType.StatStr].Text = me.Str.ToString();
-        _values[StatType.StatDex].Text = me.Dex.ToString();
-        _values[StatType.StatInt].Text = me.Int.ToString();
-        _values[StatType.StatVit].Text = me.Vit.ToString();
+                     $"[color={Dim}]XP[/color] {xp}     [color={Head}]{Gold(me.Gold)}[/color]";
+
+        void SetStat(StatType st, int total, int gear) =>
+            _values[st].Text = gear != 0 ? $"{total}  [color={Good}][font_size={UiTheme.FontSmall - 2}](eşyadan +{gear})[/font_size][/color]" : total.ToString();
+        SetStat(StatType.StatStr, me.Str, g.Str);
+        SetStat(StatType.StatDex, me.Dex, g.Dex);
+        SetStat(StatType.StatInt, me.Int, g.Int);
+        SetStat(StatType.StatVit, me.Vit, g.Vit);
         _free.Text = me.FreePoints > 0 ? $"Dağıtılacak puan: {me.FreePoints}" : "Dağıtılacak puan yok (her seviyede gelir)";
         foreach (var b in _plus) b.Disabled = me.FreePoints <= 0;
+
+        var sb = new System.Text.StringBuilder();
+        sb.Append($"[b][color={Head}]Savaş Değerleri[/color][/b]\n[table=4]");
+        sb.Append(Cell("Can (HP)", $"{me.Hp} / {me.MaxHp}"));
+        sb.Append(Cell("Mana (MP)", $"{me.Mp} / {me.MaxMp}"));
+        sb.Append(Cell("Saldırı", me.Attack.ToString()));
+        sb.Append(Cell("Defans", me.Armor.ToString()));
+        sb.Append(Cell("Kritik", $"%{me.CritChance * 100:0}"));
+        sb.Append(Cell("", ""));
+        sb.Append("[/table]\n\n");
+
+        sb.Append($"[b][color={Head}]Bonus Statlar[/color][/b]  [color={Dim}](takılı eşyalardan)[/color]\n[table=4]");
+        sb.Append(Cell("Saldırı", Bonus(g.Atk)));
+        sb.Append(Cell("Defans", Bonus(g.Def)));
+        sb.Append(Cell("Güç", Bonus(g.Str)));
+        sb.Append(Cell("Çeviklik", Bonus(g.Dex)));
+        sb.Append(Cell("Zekâ", Bonus(g.Int)));
+        sb.Append(Cell("Dayanıklılık", Bonus(g.Vit)));
+        sb.Append(Cell("Alev Direnci", Bonus(g.Fire)));
+        sb.Append(Cell("Buz Direnci", Bonus(g.Ice)));
+        sb.Append(Cell("Yıldırım Direnci", Bonus(g.Lightning)));
+        sb.Append(Cell("Kılıç Savunması", Bonus(g.Sword, "%")));
+        sb.Append(Cell("Hançer Savunması", Bonus(g.Dagger, "%")));
+        sb.Append(Cell("", ""));
+        sb.Append("[/table]");
+
+        if (me.Effects.Count > 0)
+        {
+            var names = new List<string>();
+            foreach (var e in me.Effects) names.Add(GameTexts.EffectName(e));
+            sb.Append($"\n\n[b][color={Head}]Etkin Etkiler[/color][/b]\n{string.Join(", ", names)}");
+        }
+        _side.Text = sb.ToString();
     }
 }
 

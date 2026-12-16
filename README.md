@@ -204,6 +204,11 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
 - **PvP kampları (0.44.0):** Savaş Ovası'nda her ırkın kampı dört kapılı kare surla çevrili (44×44 m; şehrin eski
   surlarının Kenney modelleri, `haritalar.yaml → kamp_suru`); surlar sunucuda yürünmez. Kampın içindeki geçidi yalnız o
   ırk kullanır: insan elflerin, elf insanların geçidinden gidemez.
+- **Karakter penceresi (0.45.0):** pencere iki sütun: solda özellikler ve "+" butonları (eşyadan gelen kısım yeşil
+  "eşyadan +N" olarak yazar), sağda savaş değerleri (HP, MP, Saldırı, Defans, Kritik) ve **Bonus Statlar**: takılı
+  eşyalardan gelen Saldırı, Defans, Güç, Çeviklik, Zekâ, Dayanıklılık, Alev/Buz/Yıldırım Direnci, Kılıç/Hançer Savunması;
+  üstünde süreli etki varsa "Etkin Etkiler". İki sütun kendi içinde kayar, pencere hiçbir ekranda taşmaz. Bonuslar
+  istemcide takılı eşyalardan toplanır (sunucuda değişiklik yok). Kod: `GamePanels.cs → StatsWindow`.
 - **Boss ve nadir takı dirençleri:** aynı seviyedeki kademe takısının biraz üstü (boss ×1,1, nadir ×1,2;
   `scripts/icerik_uret.py → acc_resist_at`).
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;
