@@ -1,6 +1,6 @@
 // Yaylalar: sunucunun arazisindeki her "yayla"nın (kenarları uçurum, üstü düz tepe; haritalar.yaml → arazi.yayla)
 // yerine Meshy'nin çimenli kayalık platosu çizilir (Doga/Yayla/yayla.glb, 8 bin üçgen). Kızıl Kanyon'da aynı model
-// kızıl kaya dokusuyla (yayla_kanyon.glb). Oyun kuralı değişmez: yürünebilirlik hâlâ sunucunun arazisinden gelir;
+// kızıl kaya dokusuyla (yayla_kanyon.glb), Kül Dağları'nda aynı kızıl model karartılıp kara bazalta döner. Oyun kuralı değişmez: yürünebilirlik hâlâ sunucunun arazisinden gelir;
 // model, uçurumun tabanıyla üst düzlüğün arasını kaplayacak boyda konur, üstü yaylanın üst yüzeyiyle aynı hizadadır.
 
 using System.Collections.Generic;
@@ -11,6 +11,20 @@ public static class Plateaus
     public const string ModelPath = "res://Doga/Yayla/yayla.glb";
     public const string CanyonModelPath = "res://Doga/Yayla/yayla_kanyon.glb";
     const int KindPlateau = 2; // TerrainFeature.kind: 0 tepe, 1 dağ, 2 yayla, 3 çukur
+    const int AshMapId = 6;    // Kül Dağları
+    static readonly Color AshTint = new Color(0.36f, 0.32f, 0.31f);
+    static readonly Dictionary<Material, Material> AshMats = new Dictionary<Material, Material>();
+
+    /// Kızıl kanyon malzemesinin karartılmış kopyası (doku aynı, renk çarpanı koyu).
+    static Material Ash(Material src)
+    {
+        if (src is not BaseMaterial3D bm) return src;
+        if (AshMats.TryGetValue(src, out var m)) return m;
+        var d = (BaseMaterial3D)bm.Duplicate();
+        d.AlbedoColor = bm.AlbedoColor * AshTint;
+        AshMats[src] = d;
+        return d;
+    }
 
     static readonly Dictionary<string, (PackedScene scene, Aabb box)> Cache = new Dictionary<string, (PackedScene, Aabb)>();
 
@@ -32,7 +46,7 @@ public static class Plateaus
     public static void Build(Node3D parent, int mapId, TerrainMap terrain)
     {
         if (terrain == null || !terrain.Ready) return;
-        var (scene, box) = Load(mapId == 4 ? CanyonModelPath : ModelPath);
+        var (scene, box) = Load(mapId == 4 || mapId == AshMapId ? CanyonModelPath : ModelPath);
         if (scene == null || box.Size.X <= 0) return;
 
         // Modelin ayak izinin merkezden en uzak noktası (dönük dikdörtgenin köşesi).
@@ -75,6 +89,9 @@ public static class Plateaus
             {
                 mi.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
                 mi.VisibilityRangeEnd = 450f;
+                if (mapId == AshMapId && mi.Mesh != null)
+                    for (int si = 0; si < mi.Mesh.GetSurfaceCount(); si++)
+                        mi.SetSurfaceOverrideMaterial(si, Ash(mi.GetActiveMaterial(si)));
             }
         }
         if (n > 0) GD.Print($"[Yayla] harita {mapId}: {n}");

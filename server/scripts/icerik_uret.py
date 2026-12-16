@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """İçerik planı (kurgu belgesi 13. bölüm) için canavar, eşya, havuz ve bölge satırlarını üretir.
 
-Aşama 1: Bölge 1-4 (seviye 1-33). Kullanım (server klasöründe):
+Aşama 1: Bölge 1-4 (seviye 1-33). Aşama 2: Kül Dağları (seviye 34-60, kurgu belgesi 14. bölüm).
+Kullanım (server klasöründe):
     python3 scripts/icerik_uret.py
 
 Betik data/*.yaml dosyalarının sonuna "# >>> icerik_uret" ile "# <<< icerik_uret" arasına
-bir blok yazar. Blok zaten varsa yeniden üretir (bloğun içine elle yazılanlar silinir!).
+bir blok yazar. Blok zaten varsa yerinde yeniden üretir (bloğun içine elle yazılanlar silinir!).
 Üretildikten sonra asıl kaynak YAML dosyalarıdır; adları ve sayıları orada değiştirebilirsin.
-Aşama 2 (Bölge 5-8) bu betiğe yeni satırlar eklenerek üretilecek.
 """
 import math
 import os
@@ -31,8 +31,12 @@ ROLE = {  # elit ve bölge bekçisi çarpanları
 }
 
 TIERS = {15: ("sert", "Sertleştirilmiş", "#9aa0a8"), 20: ("gumus", "Gümüş", "#d0d4dc"),
-         25: ("altin", "Altın Kakmalı", "#d4b04a"), 30: ("mithril", "Mithril", "#8fd0e0")}
-SHOP_TIERS = {20, 30}
+         25: ("altin", "Altın Kakmalı", "#d4b04a"), 30: ("mithril", "Mithril", "#8fd0e0"),
+         # Aşama 2 (Kül Dağları, kurgu belgesi 13.2 ve 14)
+         35: ("obsidyen", "Obsidyen", "#6a5a7a"), 40: ("runlu", "Rünlü", "#6a8ae0"),
+         45: ("ejderkemigi", "Ejderkemiği", "#e8dcc0"), 50: ("yildiz", "Yıldız Çeliği", "#b0c8ff"),
+         55: ("kadim", "Kadim", "#c08a40"), 60: ("goksel", "Göksel", "#f0e890")}
+SHOP_TIERS = {20, 30, 40}
 
 # sınıf: (silah kodu, silah adı, silah çarpanı, zırh çarpanı, ana özellik,
 #         [(tür, kod, ad, zırh katsayısı)])
@@ -58,7 +62,8 @@ PRICE = {"silah": 12, "zirh": 10, "kask": 5, "eldiven": 4, "cizme": 4, "yuzuk": 
 
 GEMS = [("yakut", "Yakutlu", "guc", "#c0303a"), ("zumrut", "Zümrütlü", "cev", "#30a050"),
         ("safir", "Safirli", "zeka", "#3050c0"), ("kehribar", "Kehribarlı", "day", "#d08a20")]
-METALS = {20: ("altin", "Altın", True), 30: ("platin", "Platin", False)}
+METALS = {20: ("altin", "Altın", True), 30: ("platin", "Platin", False),
+          40: ("mithril", "Mithril", False), 50: ("kadim", "Kadim", False), 60: ("goksel", "Göksel", False)}
 ACC = [("yuzuk", "Yüzük"), ("kupe", "Küpe"), ("kemer", "Kemer"), ("kolye", "Kolye")]
 
 
@@ -80,7 +85,7 @@ def acc_stats(tur, T):
 # ---------------------------------------------------------------- eşya satırları
 def yitem(d):
     order = ["kod", "ad", "tur", "siniflar", "seviye", "saldiri", "zirh", "guc", "cev", "zeka", "day", "fiyat",
-             "dukkanda", "nadir", "renk", "aciklama"]
+             "dukkanda", "nadir", "unique", "renk", "aciklama"]
     parts = []
     for k in order:
         if k not in d or d[k] in (None, 0, False, [], ""):
@@ -246,6 +251,185 @@ ZONES = [
     ]),
 ]
 
+# ---------------------------------------------------------------- Aşama 2: Kül Dağları (34-60)
+# Kurgu belgesi 14. bölüm. Tek harita, güneyden kuzeye dört kuşak; her kuşağın sonunda elit ve bölge bekçisi.
+KUL = ("kul", [
+    # 1. kuşak: Kül Etekleri (34-41)
+    ("kul_kurdu", "Kül Kurdu", "34-36", "normal", True, 10, 5.5, 1.8, 2.5, "kurt", "#5a5550", 1.0,
+     [("kul_postu_cizme", "Kül Postu Çizme", "cizme", [], ["cev"])]),
+    ("ates_semenderi", "Ateş Semenderi", "35-37", "normal", True, 8, 4.5, 2.0, 3, "yilan", "#d0501a", 1.2,
+     [("semender_derisi_eldiven", "Semender Derisi Eldiven", "eldiven", [], ["day"])]),
+    ("kukurt_bocegi", "Kükürt Böceği", "36-38", "normal", True, 8, 5, 1.8, 2.5, "bocek", "#c8b830", 1.0,
+     [("kukurt_yuzugu", "Kükürt Yüzüğü", "yuzuk", [], ["zeka"])]),
+    ("komur_golemi", "Kömür Golemi", "37-39", "normal", False, 0, 3.5, 2.4, 3, "dev", "#2a2826", 1.5,
+     [("komur_tasi_kemer", "Kömür Taşı Kemer", "kemer", [], ["day"])]),
+    ("kul_yarasasi", "Kül Yarasası", "38-40", "normal", True, 12, 6.5, 1.6, 2.5, "kus", "#3a3236", 0.9,
+     [("gece_kanadi_kupe", "Gece Kanadı Küpe", "kupe", [], ["cev"])]),
+    ("ocak_hortlagi", "Ocak Hortlağı", "39-41", "normal", True, 10, 4.5, 2.0, 2.5, "insansi", "#8a6a50", 1.1,
+     [("usta_cekici_topuz", "Usta Çekici Topuz", "silah", ["saglikci"], ["zeka"])]),
+    ("yasli_semender", "Yaşlı Semender", "41", "elit", True, 10, 4.5, 2.0, 3.5, "yilan", "#e06a20", 1.9,
+     [("semender_pulu_zirh", "Semender Pulu Zırh", "zirh", ["savasci"], ["day"]),
+      ("kor_tasi_kolye", "Kor Taşı Kolye", "kolye", [], ["guc", "zeka"])]),
+    ("lanetli_ustabasi", "Lanetli Ustabaşı", "42", "bekci", True, 12, 4.5, 2.0, 3, "insansi", "#a04a20", 1.5,
+     [("ustabasi_migferi", "Ustabaşı Miğferi", "kask", ["savasci"], ["guc"]),
+      ("ocak_muhru_yuzuk", "Ocak Mührü Yüzük", "yuzuk", [], ["guc", "day"])]),
+    # 2. kuşak: Kara Cam Sırtları (42-49)
+    ("lav_golemi", "Lav Golemi", "42-44", "normal", False, 0, 3.5, 2.4, 3, "dev", "#c04010", 1.6,
+     [("magma_kabugu_zirh", "Magma Kabuğu Zırh", "zirh", ["saglikci"], ["zeka"])]),
+    ("kara_cam_akrebi", "Kara Cam Akrebi", "43-45", "normal", True, 8, 5, 1.8, 2.5, "bocek", "#1a1420", 1.1,
+     [("kara_cam_hanceri", "Kara Cam Hançeri", "silah", ["cevik"], ["cev"])]),
+    ("cehennem_tazisi", "Cehennem Tazısı", "44-46", "normal", True, 12, 6, 1.7, 2.5, "kurt", "#6a1a10", 1.1,
+     [("tazi_disi_kupe", "Tazı Dişi Küpe", "kupe", [], ["guc"])]),
+    ("ates_elementali", "Ateş Elementali", "45-47", "normal", True, 10, 4.5, 2.2, 8, "elemental", "#ff7a20", 1.2,
+     [("alev_ozu_asasi", "Alev Özü Asası", "silah", ["buyucu"], ["zeka"])]),
+    ("kul_cadisi", "Kül Cadısı", "46-48", "normal", True, 13, 4.5, 2.4, 11, "insansi", "#5a4a5a", 1.0,
+     [("kul_cadisi_sapkasi", "Kül Cadısı Şapkası", "kask", ["buyucu", "saglikci"], ["zeka"])]),
+    ("magma_solucani", "Magma Solucanı", "47-49", "normal", False, 0, 4, 2.4, 3.5, "yilan", "#e0501a", 1.7,
+     [("magma_derisi_cizme", "Magma Derisi Çizme", "cizme", [], ["day"])]),
+    ("kara_cam_muhafiz", "Kara Cam Muhafız", "49", "elit", True, 10, 4, 2.4, 3.5, "dev", "#2a2030", 2.0,
+     [("kara_cam_yelek", "Kara Cam Yelek", "zirh", ["cevik"], ["cev"]),
+      ("lav_damlasi_kolye", "Lav Damlası Kolye", "kolye", [], ["day", "zeka"])]),
+    ("kor_lordu", "Kor Lordu", "50", "bekci", True, 12, 4.5, 2.2, 9, "elemental", "#ff4a10", 1.6,
+     [("kor_taci", "Kor Tacı", "kask", ["buyucu"], ["zeka"]),
+      ("kor_kemeri", "Kor Kemeri", "kemer", [], ["guc", "cev"])]),
+    # 3. kuşak: İblis Kapısı (50-55). İblis (karabasan) elle yazılı kısımda, buraya sırasıyla eklenir.
+    ("iblis_okcusu", "İblis Okçusu", "51-53", "normal", True, 14, 5, 2.2, 11, "insansi", "#4a1020", 1.1,
+     [("alev_oku_eldiveni", "Alev Oku Eldiveni", "eldiven", [], ["cev"])]),
+    ("alev_cini", "Alev Cini", "52-54", "normal", True, 12, 5.5, 2.0, 8, "elemental", "#ffb020", 1.1,
+     [("cin_atesi_yuzugu", "Cin Ateşi Yüzüğü", "yuzuk", [], ["zeka"])]),
+    ("kanatli_iblis", "Kanatlı İblis", "53-55", "normal", True, 13, 6.5, 1.6, 2.5, "kus", "#5a0a14", 1.2,
+     [("kara_kanat_kolye", "Kara Kanat Kolye", "kolye", [], ["guc", "cev"])]),
+    ("kul_devi", "Kül Devi", "54-55", "normal", False, 0, 3.5, 2.6, 3.5, "dev", "#4a4440", 1.9,
+     [("kul_kesen_kilic", "Kül Kesen Kılıç", "silah", ["savasci"], ["guc"])]),
+    ("iblis_komutani", "İblis Komutanı", "55", "elit", True, 12, 5, 2.0, 3, "insansi", "#2a0a18", 1.5,
+     [("komutan_plaka_zirhi", "Komutan Plaka Zırhı", "zirh", ["savasci"], ["guc"]),
+      ("alev_cubbesi", "Alev Cübbesi", "zirh", ["buyucu"], ["zeka"])]),
+    ("lav_devi", "Lav Devi", "56", "bekci", True, 12, 4, 2.4, 3.5, "dev", "#d0400a", 2.2,
+     [("magma_topuzu", "Magma Topuzu", "silah", ["saglikci"], ["zeka"]),
+      ("lav_tasi_kupe", "Lav Taşı Küpe", "kupe", [], ["day"])]),
+    # 4. kuşak: Kor Zirvesi (55-60)
+    ("ejder_yavrusu", "Ejder Yavrusu", "55-57", "normal", True, 12, 5.5, 2.0, 3, "ejder", "#c03018", 1.3,
+     [("yavru_pulu_eldiven", "Yavru Pulu Eldiven", "eldiven", [], ["day"])]),
+    ("kor_sovalyesi", "Kor Şövalyesi", "56-58", "normal", True, 11, 5, 2.0, 2.5, "insansi", "#7a2a14", 1.2,
+     [("kor_migferi", "Kor Miğferi", "kask", ["savasci"], ["guc"])]),
+    ("ruh_yakan", "Ruh Yakan", "57-59", "normal", True, 13, 4.5, 2.4, 11, "elemental", "#8a4aff", 1.1,
+     [("ruh_atesi_asasi", "Ruh Ateşi Asası", "silah", ["buyucu"], ["zeka"])]),
+    ("alev_kartali", "Alev Kartalı", "58-60", "normal", True, 13, 7, 1.6, 2.5, "kus", "#ff6a1a", 1.3,
+     [("alev_tuyu_baslik", "Alev Tüyü Başlık", "kask", ["cevik"], ["cev"])]),
+    ("volkan_devi", "Volkan Devi", "58-60", "normal", False, 0, 3.5, 2.6, 3.5, "dev", "#3a2018", 2.2,
+     [("volkan_kemeri", "Volkan Kemeri", "kemer", [], ["guc", "day"])]),
+    ("kor_generali", "Kor Generali", "60", "elit", True, 12, 5, 2.0, 3, "insansi", "#ff3a0a", 1.6,
+     [("general_yelegi", "General Yeleği", "zirh", ["cevik"], ["cev"]),
+      ("kor_kalbi_kolye", "Kor Kalbi Kolye", "kolye", [], ["guc", "cev", "zeka"])]),
+    ("kor_bekcisi", "Kor Bekçisi", "60", "bekci", True, 13, 4.5, 2.2, 9, "elemental", "#ffd040", 1.8,
+     [("kor_isigi_topuzu", "Kor Işığı Topuzu", "silah", ["saglikci"], ["zeka"]),
+      ("kadim_kor_yuzugu", "Kadim Kor Yüzüğü", "yuzuk", [], ["guc", "zeka"])]),
+])
+ZONES.append(KUL)
+
+# Elle yazılı (eski) canavarların bu bölgede düşürdüğü yeni nadir eşyalar: bölgenin nadir havuzuna da girer.
+EXISTING_RARES = {"karabasan": ("kul", "İblis", 50, [("iblis_boynuzu_kupe", "İblis Boynuzu Küpe", "kupe", [], ["guc", "cev"])])}
+
+# Kül Dağları yerleşimi: kuşaklar güneyden (giriş, z 70) kuzeye. Her normal canavarın yolun (x = 512) iki
+# yanında birer bölgesi var; elit kuşağın ortasında yolda, bekçi kuşağın sonunda yolun üstünde.
+KUL_BANDS = [  # (ilk sıranın z'si, normal canavarlar sırayla, elit, bekçi)
+    (150, ["kul_kurdu", "ates_semenderi", "kukurt_bocegi", "komur_golemi", "kul_yarasasi", "ocak_hortlagi"],
+     "yasli_semender", "lanetli_ustabasi"),
+    (345, ["lav_golemi", "kara_cam_akrebi", "cehennem_tazisi", "ates_elementali", "kul_cadisi", "magma_solucani"],
+     "kara_cam_muhafiz", "kor_lordu"),
+    (540, ["karabasan", "iblis_okcusu", "alev_cini", "kanatli_iblis", "kul_devi"], "iblis_komutani", "lav_devi"),
+    (735, ["ejder_yavrusu", "kor_sovalyesi", "ruh_yakan", "alev_kartali", "volkan_devi"], "kor_generali", "kor_bekcisi"),
+]
+
+
+def kul_areas():
+    lines = ["  # kul (Kül Dağları): kurgu belgesi 14. bölüm"]
+    pairs = [(200, 640), (384, 828)]
+    for z0, normals, elit, bekci in KUL_BANDS:
+        for i, kod in enumerate(normals):
+            z = z0 + (i // 2) * 62
+            for x in pairs[i % 2]:
+                lines.append(f"  - {{ harita: kul, canavar: {kod}, x: {x}, z: {z}, yaricap: 34, adet: 5 }}")
+        lines.append(f"  - {{ harita: kul, canavar: {elit}, x: 512, z: {z0 + 62}, yaricap: 45, adet: 2 }}")
+        lines.append(f"  - {{ harita: kul, canavar: {bekci}, x: 512, z: {z0 + 170}, yaricap: 4, adet: 1 }}")
+    return lines
+
+
+# Dünya bossları (bosslar.yaml'daki zamanlamayla çıkarlar). Değerler aynı seviyedeki normal canavarın katları.
+# (kod, ad, seviye, görünüm, renk, boyut, kesin [(eşya, adet)], listeden_bir [(havuz, ağırlık)], bonus, yüce şansı)
+BOSSES = [
+    ("kara_cam_kolosu", "Kara Cam Kolosu", 42, "dev", "#241c2c", 3.2,
+     [("dev_can_iksiri", 3), ("yuksek_parsomen", 1)],
+     [("unique_kahraman_2", 60), ("unique_kahraman_1", 30), ("unique_kahraman_3", 10)], 10, 20),
+    ("lav_titani", "Lav Titanı", 52, "dev", "#e0400a", 3.6,
+     [("dev_can_iksiri", 5), ("yuksek_parsomen", 1), ("buyuk_mana_iksiri", 3)],
+     [("unique_kahraman_3", 60), ("unique_efsane_1", 40), ("unique_efsane_2", 10)], 12, 25),
+    ("kul_ejderi", "Kül Ejderi", 60, "ejder", "#3a3434", 4.0,
+     [("dev_can_iksiri", 5), ("yuksek_parsomen", 2), ("dev_mana_iksiri", 3)],
+     [("unique_efsane_3", 60), ("unique_efsane_2", 30), ("unique_efsane_1", 10)], 15, 35),
+]
+BOSS_MUL = dict(hp=8, saldiri=1.4, zirh=1.3, xp=8, gold=10)
+
+
+def boss_yaml(b):
+    kod, ad, L, gor, renk, boyut, kesin, liste, bonus, yuce = b
+    st = mon_stats(L)
+    out = [f"  - kod: {kod}  # dünya bossu (bosslar.yaml)", f"    ad: {ad}", f"    seviye: {L}",
+           f"    hp: {round(st['hp'] * BOSS_MUL['hp'])}", f"    saldiri: {round(st['saldiri'] * BOSS_MUL['saldiri'])}",
+           f"    zirh: {round(st['zirh'] * BOSS_MUL['zirh'])}", f"    xp: {round(st['xp'] * BOSS_MUL['xp'])}",
+           f"    gold: [{round(st['gold'][0] * BOSS_MUL['gold'])}, {round(st['gold'][1] * BOSS_MUL['gold'])}]",
+           "    saldirgan: true", "    gorus: 15", "    hiz: 4.5", "    saldiri_araligi: 2.4", "    menzil: 4",
+           "    yeniden_dogma: 60", f"    gorunum: {gor}", f'    renk: "{renk}"', f"    boyut: {boyut}", "    boss: true",
+           "    dusenler:", f"      - {{ esya: yuce_parsomen, sans: {yuce} }}", "    kesin:"]
+    out += [f"      - {{ esya: {e}, adet: {n} }}" for e, n in kesin]
+    out += ["    listeden_bir:", "      secenekler:"]
+    out += [f"        - {{ havuz: {h}, agirlik: {w} }}" for h, w in liste]
+    out.append(f"      bonus_sans: {bonus}")
+    return "\n".join(out)
+
+
+# Unique setler (kurgu belgesi 13.4): Kahraman (Kara Cam Kolosu, Lav Titanı) ve Efsane (Lav Titanı, Kül Ejderi).
+# Her set 4 sınıf × 6 parça; 3 kademe: kemer ve küpe, yüzük ve kolye, silah ve zırh.
+USETS = [("kahraman", "Kahraman", (38, 42, 46), "#d4a017"), ("efsane", "Efsane", (50, 55, 60), "#ff5a1a")]
+UCLS = {  # sınıf: (kod öneki, set adı, kemer adı, silah adı, zırh adı, silah çarpanı, (zırh çarpanı, zırh özellikleri))
+    "savasci": ("alp", "Şövalye", "Kemeri", "Kılıcı", "Zırhı", 3.12, (1.8, {"day": 3.1})),
+    "cevik": ("akinci", "Suikastçı", "Kemeri", "Hançeri", "Yeleği", 2.88, (1.36, {"cev": 4.2})),
+    "buyucu": ("kam", "Arkan", "Kuşağı", "Asası", "Cübbesi", 3.12, (1.12, {"zeka": 3.1})),
+    "saglikci": ("otaci", "Rahip", "Kuşağı", "Topuzu", "Cübbesi", 2.88, (1.2, {"zeka": 4.2, "day": 6.2})),
+}
+MAIN = {"savasci": "guc", "cevik": "cev", "buyucu": "zeka", "saglikci": "zeka"}
+
+
+def unique_sets():
+    """→ (eşyalar, havuzlar {havuz kodu: [eşya kodları]})"""
+    items, pools = [], {}
+    for sk, sad, (l1, l2, l3), renk in USETS:
+        for k in (1, 2, 3):
+            pools[f"unique_{sk}_{k}"] = []
+        for cls, (pre, cad, kemer, silah, zirh, wmul, (amul, astats)) in UCLS.items():
+            m = MAIN[cls]
+            def add(kademe, kod, ad, tur, L, **st):
+                it = dict(kod=kod, ad=ad, tur=tur, siniflar=[cls], seviye=L, fiyat=40 * L * L, renk=renk,
+                          aciklama=f"Unique {sad} seti. Bosslardan düşer.")
+                it.update({k: v for k, v in st.items() if v})
+                it["unique"] = True
+                items.append(it)
+                pools[f"unique_{sk}_{kademe}"].append(kod)
+            add(1, f"{sk}_{pre}_kemeri", f"{sad} {cad} {kemer}", "kemer", l1,
+                zirh=round(l1 / 2.4), **{m: round(l1 / 3)}, day=round(l1 / 6))
+            add(1, f"{sk}_{pre}_kupesi", f"{sad} {cad} Küpesi", "kupe", l1,
+                zirh=round(l1 / 4), **{m: round(l1 / 4)}, day=round(l1 / 4))
+            add(2, f"{sk}_{pre}_yuzugu", f"{sad} {cad} Yüzüğü", "yuzuk", l2,
+                saldiri=round(l2 / 2.25), **{m: round(l2 / 3.6)})
+            add(2, f"{sk}_{pre}_gerdanligi", f"{sad} {cad} Gerdanlığı", "kolye", l2,
+                **{m: round(l2 / 3.6)}, day=round(l2 / 4.5))
+            add(3, f"{sk}_{pre}_silahi", f"{sad} {cad} {silah}", "silah", l3,
+                saldiri=round(wmul * l3), **{m: round(l3 / 2.5)})
+            add(3, f"{sk}_{pre}_zirhi", f"{sad} {cad} {zirh}", "zirh", l3,
+                zirh=round(amul * l3), **{k: round(l3 / d) for k, d in astats.items()})
+    return items, pools
+
+
 # Var olan canavarlar: yeni bölgelerdeki yerleri (kod → harita) ve yeni seviyeleri.
 EXISTING = {"yaban_domuzu": "cayirlar", "boz_kurt": "cayirlar", "dev_orumcek": "cayirlar",
             "gulyabani": "orman", "tas_dev": "kanyon"}
@@ -290,8 +474,10 @@ def acc_tier_for(maxL):
 
 
 def potion(L):
-    can = "kucuk_can_iksiri" if L < 10 else "orta_can_iksiri" if L < 18 else "buyuk_can_iksiri"
-    mana = "kucuk_mana_iksiri" if L < 10 else "orta_mana_iksiri"
+    can = "kucuk_can_iksiri" if L < 10 else "orta_can_iksiri" if L < 18 else "buyuk_can_iksiri" if L < 40 \
+        else "dev_can_iksiri"
+    mana = "kucuk_mana_iksiri" if L < 10 else "orta_mana_iksiri" if L < 40 else "buyuk_mana_iksiri" if L < 55 \
+        else "dev_mana_iksiri"
     return can, mana
 
 
@@ -360,9 +546,13 @@ def zone_areas(zone, monsters):
 def write_block(name, body, header=None):
     path = os.path.join(DATA, name)
     s = open(path, encoding="utf-8").read() if os.path.exists(path) else ""
-    s = re.sub(r"\n*" + re.escape(BEGIN) + r".*?" + re.escape(END) + r"\n?", "\n", s, flags=re.S)
     block = BEGIN + "\n" + (header + "\n" if header else "") + body.rstrip() + "\n" + END + "\n"
-    s = s.rstrip("\n") + "\n\n" + block
+    pat = re.compile(re.escape(BEGIN) + r".*?" + re.escape(END) + r"\n?", flags=re.S)
+    if pat.search(s):
+        # Blok varsa yerinde yenilenir (arkasına elle eklenenler yerinde kalır).
+        s = pat.sub(lambda _: block, s, count=1)
+    else:
+        s = s.rstrip("\n") + "\n\n" + block
     open(path, "w", encoding="utf-8").write(s)
 
 
@@ -393,12 +583,19 @@ def main():
                 if m[3] == "normal":
                     zone_rares.append(kod)
             mons.append(monster_yaml(m, zone))
+        for ekod, (ez, ead, eL, erares) in EXISTING_RARES.items():
+            if ez == zone:
+                for kod, ad, tur, sin, stats in erares:
+                    items.append(yitem(rare_item(kod, ad, tur, sin, eL, stats, ead)))
+                    zone_rares.append(kod)
         pools.append(f"  - kod: nadir_{zone}\n    esyalar:\n" +
                      "\n".join(f"      - {{ esya: {k}, agirlik: 10 }}" for k in zone_rares))
         if zone == "cayirlar":
             for kod, lst in CAYIR_AREAS.items():
                 for x, z, r, n in lst:
                     areas.append(f"  - {{ canavar: {kod}, x: {x}, z: {z}, yaricap: {r}, adet: {n} }}")
+        elif zone == "kul":
+            areas += kul_areas()
         else:
             order = [(m[0], m[3]) for m in ms]
             for kod, (lv, pos) in EXISTING_ORDER.items():
@@ -406,13 +603,21 @@ def main():
                     order.insert(pos, (kod, "normal"))
             areas += [f"  # {zone}"] + zone_areas(zone, order)
 
+    mons.append("  # ---- Aşama 2: Kül Dağları dünya bossları (zamanlama bosslar.yaml) ----\n" +
+                "\n\n".join(boss_yaml(b) for b in BOSSES))
+    uitems, upools = unique_sets()
+    items.append("\n  # ---- Unique setler: Kahraman (seviye 38-46) ve Efsane (seviye 50-60); Kül Dağları bossları ----")
+    items += [yitem(x) for x in uitems]
+    for kod, lst in upools.items():
+        pools.append(f"  - kod: {kod}\n    esyalar:\n" + "\n".join(f"      - {{ esya: {x}, agirlik: 10 }}" for x in lst))
     write_block("esyalar.yaml", "\n".join(items).lstrip("\n"),
-                "  # İçerik planı Aşama 1: kademe 15-30 silah ve zırhlar, takılar, Bölge 1-4 nadir eşyaları.")
+                "  # İçerik planı Aşama 1 ve 2: kademe 15-60 silah ve zırhlar, takılar, bölgelerin nadir eşyaları,\n"
+                "  # Kahraman ve Efsane unique setleri.")
     write_block("havuzlar.yaml", "\n".join(pools),
                 "  # Kademe havuzları: normal_kNN (o kademenin silah ve zırhları), aks_kNN (takılar),\n"
                 "  # nadir_<harita> (bölgedeki normal canavarların nadir eşyaları; elit ve bekçiler düşürür).")
     write_block("canavarlar.yaml", "\n\n".join(mons),
-                "  # İçerik planı Aşama 1: Bölge 1-4 canavarları. Değerler seviye formülünden (13.1).")
+                "  # İçerik planı Aşama 1 (Bölge 1-4) ve Aşama 2 (Kül Dağları). Değerler seviye formülünden (13.1).")
     write_block("bolgeler.yaml", "\n".join(areas),
                 "  # İçerik planı Aşama 1. harita yazılmayanlar şehrin haritasında (Çayırlar).")
     print(f"{sum(len(v) for v in ti.values())} kademe eşyası, {sum(len(v) for v in ai.values())} takı, "

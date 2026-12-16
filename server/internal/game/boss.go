@@ -11,6 +11,7 @@ import (
 )
 
 // Bosslar her gün "gunde" kez, saat aralığında rastgele saatlerde çıkar (kurgu: Yavuz, 4B).
+// "haftada" yazılan bosslar ise haftanın (Pazartesi başlar) rastgele, ayrı günlerinde birer kez çıkar.
 
 var istanbul = func() *time.Location {
 	if loc, err := time.LoadLocation("Europe/Istanbul"); err == nil {
@@ -23,7 +24,7 @@ type bossState struct {
 	cfg      gamedata.Boss
 	monster  *Monster
 	times    []time.Time // bugünün (ve gerekirse yarının) kalan çıkış saatleri
-	dayKey   string      // times hangi gün için üretildi
+	dayKey   string      // times hangi gün (haftalıkta hafta) için üretildi
 	expireAt time.Time
 	alive    bool
 }
@@ -61,6 +62,10 @@ func fmtTimes(ts []time.Time) string {
 // planBossDay, bugünün kalan çıkış saatlerini üretir; bugün kalmadıysa yarınınkini.
 func (w *World) planBossDay(bs *bossState, now time.Time) {
 	local := now.In(istanbul)
+	if bs.cfg.Haftada > 0 {
+		w.planBossWeek(bs, local, now)
+		return
+	}
 	for dayOffset := 0; dayOffset < 2; dayOffset++ {
 		day := time.Date(local.Year(), local.Month(), local.Day()+dayOffset, 0, 0, 0, 0, istanbul)
 		key := day.Format("2006-01-02")
@@ -78,6 +83,54 @@ func (w *World) planBossDay(bs *bossState, now time.Time) {
 		}
 	}
 	bs.times = nil
+}
+
+// planBossWeek, bu haftanın kalan çıkış saatlerini üretir; bu hafta kalmadıysa gelecek haftanınkini.
+func (w *World) planBossWeek(bs *bossState, local, now time.Time) {
+	monday := time.Date(local.Year(), local.Month(), local.Day()-(int(local.Weekday())+6)%7, 0, 0, 0, 0, istanbul)
+	for weekOffset := 0; weekOffset < 2; weekOffset++ {
+		start := monday.AddDate(0, 0, 7*weekOffset)
+		var future []time.Time
+		for _, t := range w.rollBossWeek(start, bs.cfg.Haftada) {
+			if t.After(now) {
+				future = append(future, t)
+			}
+		}
+		bs.dayKey = "hafta " + start.Format("2006-01-02")
+		if len(future) > 0 {
+			bs.times = future
+			return
+		}
+	}
+	bs.times = nil
+}
+
+// rollBossWeek, haftanın n ayrı gününe birer rastgele saat koyar. Günler arasında
+// mümkünse en az bir boş gün bırakır (haftada 2: örneğin Salı ve Cuma).
+func (w *World) rollBossWeek(monday time.Time, n int) []time.Time {
+	n = min(max(n, 1), 7)
+	var days []int
+	for range 200 {
+		perm := w.rng.Perm(7)[:n]
+		sort.Ints(perm)
+		ok := true
+		for i := 1; i < n && 2*n <= 7; i++ {
+			ok = ok && perm[i]-perm[i-1] >= 2
+		}
+		if ok {
+			days = perm
+			break
+		}
+	}
+	if days == nil {
+		days = w.rng.Perm(7)[:n]
+		sort.Ints(days)
+	}
+	ts := make([]time.Time, 0, n)
+	for _, d := range days {
+		ts = append(ts, w.rollBossTimes(monday.AddDate(0, 0, d), 1)...)
+	}
+	return ts
 }
 
 // rollBossTimes, gün içinde saat aralığına n rastgele saat dağıtır (aralarında en az en_az_ara_dk).

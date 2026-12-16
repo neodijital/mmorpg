@@ -2,7 +2,9 @@
 
 Kullanım (depo kökünden):
   git clone --depth 1 https://github.com/game-icons/icons /tmp/game-icons
-  python3 tools/esya-ikonlari/uret.py /tmp/game-icons
+  python3 tools/esya-ikonlari/uret.py /tmp/game-icons [--eksik]
+  --eksik: yalnız PNG'si olmayan eşyaları çizer (var olanlara dokunmaz).
+Eşlemesi olmayan eşya atlanır ve uyarı yazılır (özel silahların ikonu 3B modelden çizilir: DevAutomation --silah-ikon).
 Gerekenler: Python 3 + PyYAML + Pillow, Node.js + Playwright (Chromium).
 """
 import json, os, subprocess, sys, tempfile
@@ -29,7 +31,7 @@ AUTHORS = {
 }
 
 
-def main(icon_dir):
+def main(icon_dir, only_missing=False):
     esleme = yaml.safe_load(open(os.path.join(HERE, 'esleme.yaml'), encoding='utf-8'))
     gr = esleme['gruplar']
     items = yaml.safe_load(open(os.path.join(ROOT, 'server', 'data', 'esyalar.yaml'), encoding='utf-8'))['esyalar']
@@ -38,7 +40,9 @@ def main(icon_dir):
         kod = it['kod']
         m = esleme['esyalar'].get(kod)
         if not m:
-            sys.exit(f'esleme.yaml: "{kod}" için ikon yok')
+            if not os.path.exists(os.path.join(OUT, kod + '.png')):
+                print(f'UYARI: esleme.yaml: "{kod}" için ikon yok (atlandı)')
+            continue
         j = {'kod': kod, 'ikon': m['ikon'], 'renk': m.get('renk') or it.get('renk') or '#b0b0b0'}
         parts = kod.split('_')
         if parts[0] in gr['taslar']:  # yakut_altin_yuzuk: gövde metal renginde, rozet taş
@@ -51,17 +55,18 @@ def main(icon_dir):
                 j[k] = m[k]
         jobs.append(j)
     os.makedirs(OUT, exist_ok=True)
+    draw = [j for j in jobs if not (only_missing and os.path.exists(os.path.join(OUT, j['kod'] + '.png')))]
     with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False) as f:
-        json.dump(jobs, f)
+        json.dump(draw, f)
     subprocess.run(['node', os.path.join(HERE, 'ciz.js'), f.name, icon_dir, OUT, '128'], check=True)
     # Telefon için küçült: 256 renkli paletli PNG (görünür fark yok, dosya ~3 kat küçük).
     total = 0
-    for j in jobs:
+    for j in draw:
         p = os.path.join(OUT, j['kod'] + '.png')
         im = Image.open(p).convert('RGBA')
         im.quantize(colors=256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(p, optimize=True)
         total += os.path.getsize(p)
-    print(f'{len(jobs)} ikon, toplam {total // 1024} KB -> {OUT}')
+    print(f'{len(draw)} ikon, toplam {total // 1024} KB -> {OUT}')
     write_sources(jobs, {it['kod']: it['ad'] for it in items})
 
 
@@ -106,4 +111,5 @@ def write_sources(jobs, names):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1] if len(sys.argv) > 1 else '/tmp/game-icons')
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    main(args[0] if args else '/tmp/game-icons', '--eksik' in sys.argv)

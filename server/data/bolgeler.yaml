@@ -98,4 +98,57 @@ bolgeler:
   - { harita: kanyon, canavar: harpi, x: 744, z: 930, yaricap: 42, adet: 6 }
   - { harita: kanyon, canavar: dev_akrep, x: 512, z: 640, yaricap: 60, adet: 2 }
   - { harita: kanyon, canavar: ork_savas_beyi, x: 512, z: 900, yaricap: 4, adet: 1 }
+  # kul (Kül Dağları): kurgu belgesi 14. bölüm
+  - { harita: kul, canavar: kul_kurdu, x: 200, z: 150, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: kul_kurdu, x: 640, z: 150, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: ates_semenderi, x: 384, z: 150, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: ates_semenderi, x: 828, z: 150, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: kukurt_bocegi, x: 200, z: 212, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: kukurt_bocegi, x: 640, z: 212, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: komur_golemi, x: 384, z: 212, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: komur_golemi, x: 828, z: 212, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: kul_yarasasi, x: 200, z: 274, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: kul_yarasasi, x: 640, z: 274, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: ocak_hortlagi, x: 384, z: 274, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: ocak_hortlagi, x: 828, z: 274, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: yasli_semender, x: 512, z: 212, yaricap: 45, adet: 2 }
+  - { harita: kul, canavar: lanetli_ustabasi, x: 512, z: 320, yaricap: 4, adet: 1 }
+  - { harita: kul, canavar: lav_golemi, x: 200, z: 345, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: lav_golemi, x: 640, z: 345, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: kara_cam_akrebi, x: 384, z: 345, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: kara_cam_akrebi, x: 828, z: 345, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: cehennem_tazisi, x: 200, z: 407, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: cehennem_tazisi, x: 640, z: 407, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: ates_elementali, x: 384, z: 407, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: ates_elementali, x: 828, z: 407, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: kul_cadisi, x: 200, z: 469, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: kul_cadisi, x: 640, z: 469, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: magma_solucani, x: 384, z: 469, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: magma_solucani, x: 828, z: 469, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: kara_cam_muhafiz, x: 512, z: 407, yaricap: 45, adet: 2 }
+  - { harita: kul, canavar: kor_lordu, x: 512, z: 515, yaricap: 4, adet: 1 }
+  - { harita: kul, canavar: karabasan, x: 200, z: 540, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: karabasan, x: 640, z: 540, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: iblis_okcusu, x: 384, z: 540, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: iblis_okcusu, x: 828, z: 540, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: alev_cini, x: 200, z: 602, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: alev_cini, x: 640, z: 602, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: kanatli_iblis, x: 384, z: 602, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: kanatli_iblis, x: 828, z: 602, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: kul_devi, x: 200, z: 664, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: kul_devi, x: 640, z: 664, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: iblis_komutani, x: 512, z: 602, yaricap: 45, adet: 2 }
+  - { harita: kul, canavar: lav_devi, x: 512, z: 710, yaricap: 4, adet: 1 }
+  - { harita: kul, canavar: ejder_yavrusu, x: 200, z: 735, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: ejder_yavrusu, x: 640, z: 735, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: kor_sovalyesi, x: 384, z: 735, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: kor_sovalyesi, x: 828, z: 735, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: ruh_yakan, x: 200, z: 797, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: ruh_yakan, x: 640, z: 797, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: alev_kartali, x: 384, z: 797, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: alev_kartali, x: 828, z: 797, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: volkan_devi, x: 200, z: 859, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: volkan_devi, x: 640, z: 859, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: kor_generali, x: 512, z: 797, yaricap: 45, adet: 2 }
+  - { harita: kul, canavar: kor_bekcisi, x: 512, z: 905, yaricap: 4, adet: 1 }
 # <<< icerik_uret
