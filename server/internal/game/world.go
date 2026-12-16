@@ -41,11 +41,13 @@ type Entity struct {
 	TypeID  string // canavar/NPC türü
 	Owner   uint32 // sandığın sahibi (oyuncu varlık numarası)
 	Title   string // pazar tezgâhının tabelası
+	Weapon  string // oyuncunun kuşandığı silahın kodu (başkaları elinde görsün diye)
 
-	dirty   bool // bu tick'te hareket etti mi
-	hpDirty bool // bu tick'te canı değişti mi
-	cell    int
-	cellPos int
+	lookDirty bool // görünüşü (silahı) değişti: görenlere spawns ile yeniden gönderilir
+	dirty     bool // bu tick'te hareket etti mi
+	hpDirty   bool // bu tick'te canı değişti mi
+	cell      int
+	cellPos   int
 }
 
 func (e *Entity) info() *pb.EntityInfo {
@@ -53,6 +55,7 @@ func (e *Entity) info() *pb.EntityInfo {
 		EntityId: e.ID, Kind: e.Kind, Name: e.Name, Class: e.Class, Faction: e.Faction,
 		Level: e.Level, Position: &pb.Vec2{X: e.X, Z: e.Z}, Yaw: e.Yaw, Moving: e.Moving,
 		Hp: e.HP, MaxHp: e.MaxHP, TypeId: e.TypeID, Dead: e.Dead, OwnerId: e.Owner, Title: e.Title,
+		Weapon: e.Weapon,
 	}
 }
 
@@ -115,7 +118,7 @@ type evJoin struct {
 	// Çevrimdışıyken gelen Gold/eşya (pazar satışları vb.)
 	deliveries []store.Delivery
 	bank       []byte // hesabın ortak bankası (JSON; nil ise hiç kullanılmamış)
-	clientVer  int32 // istemcinin protokol sürümü (Settings.ClientVersion)
+	clientVer  int32  // istemcinin protokol sürümü (Settings.ClientVersion)
 	reply      chan joinResult
 }
 
@@ -726,6 +729,10 @@ func (w *World) doTick() {
 				ensure()
 				upd.Spawns = append(upd.Spawns, e.info())
 			} else {
+				if e.lookDirty {
+					ensure()
+					upd.Spawns = append(upd.Spawns, e.info())
+				}
 				if e.dirty {
 					ensure()
 					upd.Moves = append(upd.Moves, &pb.EntityMove{
@@ -771,7 +778,7 @@ func (w *World) doTick() {
 		m.dirty, m.hpDirty = false, false
 	}
 	for _, p := range w.players {
-		p.dirty, p.hpDirty = false, false
+		p.dirty, p.hpDirty, p.lookDirty = false, false, false
 		if p.conn == nil && now.Sub(p.linkdeadAt) > w.cfg.ResumeGrace {
 			w.removePlayer(p, "bağlantı zaman aşımı")
 			continue

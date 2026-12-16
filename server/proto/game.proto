@@ -186,6 +186,9 @@ message EntityInfo {
   // Pazar tezgâhında: satıcının tabelası (boşsa yazmaz). Tezgâh, satıcı oyundan çıksa da durur;
   // name satıcının adı, class/level satıcının sınıfı ve seviyesi, hp tezgâhtaki ilan sayısı.
   string title = 20;
+  // Oyuncuda: kuşandığı silahın eşya kodu (boşsa silahsız). İstemci eldeki modeli buna göre seçer.
+  // Silah değişince sunucu bu varlığı spawns içinde yeniden gönderir.
+  string weapon = 21;
 }
 
 message EntityMove {
@@ -402,6 +405,8 @@ message ItemDef {
   string color = 20;      // "#rrggbb", simge rengi
   bool unique = 21;       // boss eşyası (adı altın renginde)
   string tier = 22;       // yükseltilebilen eşyada kademe: hafif, orta, yuksek (değilse boş)
+  string model = 23;      // silahın elde görünen 3B modeli (client-godot/Silahlar/<model>.glb); boşsa sınıfın standart silahı
+  string source = 24;     // "boss": sadece bosstan, "kutu": sadece kutudan çıkar (boşsa normal)
 }
 
 message SkillDef {

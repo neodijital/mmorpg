@@ -208,6 +208,12 @@ public static class GameDB
         var tier = TierOf(it);
         if (tier != null) sb.Append($" · {tier.Name} kademe");
         sb.Append("[/color]\n");
+        // Özel silah: renk tonu ve nereden çıktığı (esyalar.yaml → kaynak).
+        if (it.Source == "boss" || it.Source == "kutu")
+        {
+            string where = it.Source == "boss" ? "Sadece bosslardan düşer" : "Sadece kutulardan çıkar";
+            sb.Append($"[color=#{ItemColor(it).Lightened(0.25f).ToHtml(false)}]◆ Özel silah · {where}[/color]\n");
+        }
 
         var me = Me;
         // Gerekenler
