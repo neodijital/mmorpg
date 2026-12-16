@@ -26,24 +26,25 @@ const (
 
 // Entity, haritadaki her şeyin (oyuncu, NPC, canavar) ortak kısmıdır.
 type Entity struct {
-	ID      uint32
-	Kind    int32
-	Name    string
-	Class   pb.CharacterClass
-	Faction pb.Faction
-	Level   int32
-	X, Z    float32
-	Yaw     float32
-	Moving  bool
-	HP      int32
-	MaxHP   int32
-	Dead    bool
-	TypeID  string   // canavar/NPC türü
-	Owner   uint32   // sandığın sahibi (oyuncu varlık numarası)
-	Title   string   // pazar tezgâhının tabelası
-	Weapon  string   // oyuncunun kuşandığı silahın kodu (başkaları elinde görsün diye)
-	Mount   string   // oyuncunun bindiği binek (boşsa yaya)
-	Effects []string // üstündeki etkiler (effects.go): sersem, gorunmez... istemci gösterir
+	ID         uint32
+	Kind       int32
+	Name       string
+	Class      pb.CharacterClass
+	Faction    pb.Faction
+	Level      int32
+	X, Z       float32
+	Yaw        float32
+	Moving     bool
+	HP         int32
+	MaxHP      int32
+	Dead       bool
+	TypeID     string   // canavar/NPC türü
+	Owner      uint32   // sandığın sahibi (oyuncu varlık numarası)
+	Title      string   // pazar tezgâhının tabelası
+	Weapon     string   // oyuncunun kuşandığı silahın kodu (başkaları elinde görsün diye)
+	WeaponPlus int32    // o silahın artısı (istemci ışıltıyı buna göre çizer)
+	Mount      string   // oyuncunun bindiği binek (boşsa yaya)
+	Effects    []string // üstündeki etkiler (effects.go): sersem, gorunmez... istemci gösterir
 
 	lookDirty bool // görünüşü (silahı) değişti: görenlere spawns ile yeniden gönderilir
 	dirty     bool // bu tick'te hareket etti mi
@@ -57,7 +58,7 @@ func (e *Entity) info() *pb.EntityInfo {
 		EntityId: e.ID, Kind: e.Kind, Name: e.Name, Class: e.Class, Faction: e.Faction,
 		Level: e.Level, Position: &pb.Vec2{X: e.X, Z: e.Z}, Yaw: e.Yaw, Moving: e.Moving,
 		Hp: e.HP, MaxHp: e.MaxHP, TypeId: e.TypeID, Dead: e.Dead, OwnerId: e.Owner, Title: e.Title,
-		Weapon:  e.Weapon,
+		Weapon: e.Weapon, WeaponPlus: e.WeaponPlus,
 		Mount:   e.Mount,
 		Effects: e.Effects,
 	}

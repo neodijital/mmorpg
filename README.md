@@ -195,6 +195,12 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   yürünemeyen kaya yığınları, ortada göl. Irk kampları adanın kuzeybatı ve güneydoğu çayırlarında (aralarında ≈730 m),
   her kampın yanında geçit. Arazi `server/data/arazi/savas.ada`'dan gelir. Kurulum: [tools/meshy/OKU.md](tools/meshy/OKU.md)
   → "PvP haritası".
+- **Silah yükseltme ışıltısı (0.43.0):** elde tutulan silahın etrafında artısına göre renkli bir ışık (silahın üstünde
+  parıltı, sapdan uca akan ışık, yanıp sönen yıldızlar, çevresinde yumuşak hale). Unique silah +0'da bile beyaz-altın
+  hafif ışır, +1'den itibaren kendi renginde; nadir silah +8'den itibaren kendi renginde; diğerleri yüksek kademede
+  +7'den, orta ve hafif kademede +8'den itibaren pembe. Artı yükseldikçe güçlenir. Başkalarının silahının artısı
+  `EntityInfo.weapon_plus` ile gelir (eski istemci yok sayar). Kod: `CharacterWeapon.cs → WeaponAura`,
+  `Silahlar/isilti*.gdshader`; vitrin: `godot --path client-godot -- --oto-test --isilti`.
 - **Boss ve nadir takı dirençleri:** aynı seviyedeki kademe takısının biraz üstü (boss ×1,1, nadir ×1,2;
   `scripts/icerik_uret.py → acc_resist_at`).
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;

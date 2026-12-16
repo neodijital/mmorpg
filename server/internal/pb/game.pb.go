@@ -1612,7 +1612,10 @@ type EntityInfo struct {
 	Mount  string `protobuf:"bytes,25,opt,name=mount,proto3" json:"mount,omitempty"` // oyuncuda: bindiği binek (MountDef.id; boşsa yaya)
 	// Üstündeki süreli etkiler (kurgu 4.1): sersem, don, kok, kor, yavas, gorunmez, alinan_hasar, saldiri, zirh,
 	// buyu_hasari, kalkan, mana_kalkani, dayaniklilik, kontrol_bagisikligi. Değişince spawns ile yeniden gelir.
-	Effects       []string `protobuf:"bytes,26,rep,name=effects,proto3" json:"effects,omitempty"`
+	Effects []string `protobuf:"bytes,26,rep,name=effects,proto3" json:"effects,omitempty"`
+	// Oyuncuda: kuşandığı silahın yükseltme artısı (+0 … +10). İstemci silahın ışıltısını buna göre çizer
+	// (unique her artıda, nadir +8'den, yüksek kademe +7'den, orta/hafif +8'den pembe). Değişince spawns ile yeniden gelir.
+	WeaponPlus    int32 `protobuf:"varint,27,opt,name=weapon_plus,json=weaponPlus,proto3" json:"weapon_plus,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1771,6 +1774,13 @@ func (x *EntityInfo) GetEffects() []string {
 		return x.Effects
 	}
 	return nil
+}
+
+func (x *EntityInfo) GetWeaponPlus() int32 {
+	if x != nil {
+		return x.WeaponPlus
+	}
+	return 0
 }
 
 type EntityMove struct {
@@ -10408,7 +10418,7 @@ const file_game_proto_rawDesc = "" +
 	"\x06moving\x18\x03 \x01(\bR\x06moving\"M\n" +
 	"\x12PositionCorrection\x12%\n" +
 	"\bposition\x18\x01 \x01(\v2\t.mmo.Vec2R\bposition\x12\x10\n" +
-	"\x03yaw\x18\x02 \x01(\x02R\x03yaw\"\xd8\x03\n" +
+	"\x03yaw\x18\x02 \x01(\x02R\x03yaw\"\xf9\x03\n" +
 	"\n" +
 	"EntityInfo\x12\x1b\n" +
 	"\tentity_id\x18\x01 \x01(\rR\bentityId\x12\x12\n" +
@@ -10429,7 +10439,9 @@ const file_game_proto_rawDesc = "" +
 	"\x05title\x18\x14 \x01(\tR\x05title\x12\x16\n" +
 	"\x06weapon\x18\x15 \x01(\tR\x06weapon\x12\x14\n" +
 	"\x05mount\x18\x19 \x01(\tR\x05mount\x12\x18\n" +
-	"\aeffects\x18\x1a \x03(\tR\aeffects\"\x90\x01\n" +
+	"\aeffects\x18\x1a \x03(\tR\aeffects\x12\x1f\n" +
+	"\vweapon_plus\x18\x1b \x01(\x05R\n" +
+	"weaponPlus\"\x90\x01\n" +
 	"\n" +
 	"EntityMove\x12\x1b\n" +
 	"\tentity_id\x18\x01 \x01(\rR\bentityId\x12%\n" +

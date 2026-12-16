@@ -134,7 +134,7 @@ public partial class RemoteEntity : Node3D
             {
                 View ??= Add(new CharacterView { Name = "View" });
                 View.Setup(info.Class, info.Faction);
-                View.SetWeapon(info.Weapon);
+                View.SetWeapon(info.Weapon, info.WeaponPlus);
                 View.SetMount(GameDB.Mount(info.Mount)?.Model);
                 TopHeight = View.NameTagHeight + View.MountLift;
                 bool enemy = myFaction != Faction.None && info.Faction != Faction.None && info.Faction != myFaction;
