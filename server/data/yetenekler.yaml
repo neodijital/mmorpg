@@ -42,7 +42,7 @@ yetenekler:
     carpan: 3.0
     aciklama: Bütün gücünle tek bir darbe.
 
-  # ---- Çevik ----
+  # ---- Çevik ----  (çarpanlar 1,35 / 2,0 / 2,5: Yavuz kararı, 16.12.2026)
   - kod: hizli_bicak
     ad: Hızlı Bıçak
     sinif: cevik
@@ -52,7 +52,7 @@ yetenekler:
     menzil: 0
     tur: hasar
     alan: tek
-    carpan: 1.5
+    carpan: 1.35
     aciklama: Çabuk bir bıçak darbesi.
   - kod: zehirli_hancer
     ad: Zehirli Hançer
@@ -63,7 +63,7 @@ yetenekler:
     menzil: 0
     tur: hasar
     alan: tek
-    carpan: 2.2
+    carpan: 2.0
     aciklama: Zehirli bir hançerle derin yara açar.
   - kod: golge_vurusu
     ad: Gölge Vuruşu
@@ -74,7 +74,7 @@ yetenekler:
     menzil: 0
     tur: hasar
     alan: tek
-    carpan: 2.8
+    carpan: 2.5
     ek_kritik: 0.30
     aciklama: Gölgelerden gelen, kritik şansı yüksek vuruş.
 

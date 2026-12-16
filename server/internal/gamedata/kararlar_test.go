@@ -3,6 +3,8 @@ package gamedata
 import (
 	"slices"
 	"testing"
+
+	"mmo/internal/pb"
 )
 
 // Yavuz'un 16.12.2026 kararları ("Diyarlar – Oyun Kurgusu" belgesi). Bu testler veri dosyalarındaki
@@ -31,5 +33,18 @@ func TestKarar_Yukseltme(t *testing.T) {
 	}
 	if it := d.Items["yuce_parsomen"]; it.Fiyat != 0 || it.Dukkanda {
 		t.Error("Yüce parşömen NPC'de satılmaz")
+	}
+}
+
+// 1 ve 4: Çevik saldırı aralığı 1,3 sn; Hızlı Bıçak 1,35×, Zehirli Hançer 2,0×, Gölge Vuruşu 2,5×.
+func TestKarar_CevikDengesi(t *testing.T) {
+	d := loadRepo(t)
+	if got := d.Classes[pb.CharacterClass_CLASS_ROGUE].SaldiriAraligi; got != 1.3 {
+		t.Errorf("Çevik saldırı aralığı %v, belge 1.3", got)
+	}
+	for kod, want := range map[string]float64{"hizli_bicak": 1.35, "zehirli_hancer": 2.0, "golge_vurusu": 2.5} {
+		if got := d.Skills[kod].Carpan; got != want {
+			t.Errorf("%s çarpanı %v, belge %v", kod, got, want)
+		}
 	}
 }
