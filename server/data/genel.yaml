@@ -150,3 +150,8 @@ parti:
   xp_bonus_uye_basina: 0.10
   # Davet bu kadar saniye içinde kabul edilmezse düşer
   davet_suresi: 30
+
+# Oyun yöneticisi (GM) karakterleri: test için. Girişte en üst seviyeye çıkar, bütün binekleri öğrenir,
+# her eşyayı sınıf/seviye sınırı olmadan takar. Sohbete /gm yazınca komutlar çıkar (/ver silah, /temizle...).
+gm:
+  karakterler: [Yavuz]

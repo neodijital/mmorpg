@@ -1,0 +1,176 @@
+package game
+
+// Oyun yöneticisi (GM) karakterleri, test için (genel.yaml → gm.karakterler):
+//   - girişte en üst seviyeye çıkar ve bütün binekleri öğrenir,
+//   - her eşyayı sınıf ve seviye sınırına bakmadan takabilir,
+//   - sohbette /gm komutlarını kullanır (komutlar sohbete gitmez, yalnız GM'e yanıt döner).
+// GM olmayan biri bu komutları yazarsa normal sohbet satırı gibi gider.
+
+import (
+	"fmt"
+	"slices"
+	"strconv"
+	"strings"
+
+	"mmo/internal/gamedata"
+)
+
+// trFold, Türkçe harfleri sadeleştirip küçültür: "Kılıç" → "kilic". Aramada büyük harf ve şapka/nokta farkı olmasın.
+var trFolder = strings.NewReplacer(
+	"İ", "i", "I", "i", "ı", "i", "Ş", "s", "ş", "s", "Ğ", "g", "ğ", "g",
+	"Ü", "u", "ü", "u", "Ö", "o", "ö", "o", "Ç", "c", "ç", "c", "Â", "a", "â", "a", "Î", "i", "î", "i", "Û", "u", "û", "u")
+
+func trFold(s string) string { return strings.ToLower(trFolder.Replace(s)) }
+
+func (w *World) isGMName(name string) bool {
+	n := trFold(name)
+	for _, g := range w.data.Genel.GM.Karakterler {
+		if trFold(g) == n {
+			return true
+		}
+	}
+	return false
+}
+
+// applyGM, GM karakterini girişte en üst seviyeye çıkarır ve bütün binekleri öğretir.
+func (w *World) applyGM(p *Player) {
+	if !p.gm {
+		return
+	}
+	if p.Level < w.data.MaxLevel {
+		p.Level = w.data.MaxLevel
+		p.exp = 0
+		w.recalc(p)
+		p.HP, p.MP = p.MaxHP, p.dv.MaxMP
+	}
+	for _, m := range w.data.Binek.Order {
+		if !w.ownsMount(p, m.Kod) {
+			p.progress.Mounts = append(p.progress.Mounts, m.Kod)
+		}
+	}
+	p.dirty, p.stateDirty, p.mountDirty = true, true, true
+	w.log.Info("GM girdi", "isim", p.Name, "seviye", p.Level)
+}
+
+const gmHelp = `GM komutları:
+/ver silah — bütün silahlar (çanta dolunca /temizle yazıp tekrarla, sıradakiler gelir)
+/ver silah buyucu — bir sınıfın silahları (savasci, cevik, buyucu, saglikci)
+/ver unique — boss/kutu silahları ve eşyaları
+/ver zirh | kask | eldiven | cizme | yuzuk | kupe | kemer | kolye
+/ver ejder — adında "ejder" geçenler; /ver can iksiri 100 — sona sayı yazılırsa adet
+/temizle — çantayı boşaltır (takılı eşyalar kalır)
+/gold 1000000 — Gold'u ayarlar
+/full — can ve manayı doldurur`
+
+// handleGMCommand, GM'in sohbet komutunu işler. Komut değilse ya da oyuncu GM değilse false döner.
+func (w *World) handleGMCommand(p *Player, text string) bool {
+	if !p.gm || !strings.HasPrefix(text, "/") {
+		return false
+	}
+	fields := strings.Fields(trFold(text))
+	cmd, args := fields[0], fields[1:]
+	switch cmd {
+	case "/gm", "/yardim":
+		w.sendSystem(p, gmHelp)
+	case "/ver":
+		w.gmGive(p, args)
+	case "/temizle":
+		n := 0
+		for i := range p.inv.Slots {
+			if p.inv.Slots[i].ID != "" {
+				p.inv.Slots[i] = Slot{}
+				n++
+			}
+		}
+		p.invDirty = true
+		w.sendSystem(p, fmt.Sprintf("Çanta boşaltıldı (%d yuva).", n))
+	case "/gold":
+		if len(args) != 1 {
+			w.sendSystem(p, "Kullanım: /gold 1000000")
+			return true
+		}
+		g, err := strconv.ParseInt(args[0], 10, 64)
+		if err != nil || g < 0 {
+			w.sendSystem(p, "Geçersiz miktar.")
+			return true
+		}
+		p.gold = min(g, 2_000_000_000)
+		p.stateDirty = true
+		w.sendSystem(p, fmt.Sprintf("Gold: %d", p.gold))
+	case "/full":
+		p.HP, p.MP = p.MaxHP, p.dv.MaxMP
+		p.hpDirty, p.stateDirty = true, true
+	default:
+		return false
+	}
+	w.log.Info("GM komutu", "isim", p.Name, "komut", text)
+	return true
+}
+
+// gmMatch, eşya aranan kelimelerin hepsine uyuyor mu. Bir kelime şunlardan birine uyar: eşya türü (silah, zirh...),
+// sınıf (savasci, cevik, buyucu, saglikci), "unique"/"boss", "nadir", ya da eşyanın kodunda/adında geçen parça.
+func gmMatch(it *gamedata.Item, words []string) bool {
+	name, kod := trFold(it.Ad), trFold(it.Kod)
+	for _, wd := range words {
+		ok := wd == it.Tur || slices.Contains(it.Siniflar, wd) ||
+			((wd == "unique" || wd == "boss") && (it.Unique || it.Kaynak != "")) ||
+			(wd == "nadir" && it.Nadir) ||
+			strings.Contains(name, wd) || strings.Contains(kod, wd)
+		if !ok {
+			return false
+		}
+	}
+	return true
+}
+
+func (w *World) gmGive(p *Player, args []string) {
+	if len(args) == 0 {
+		w.sendSystem(p, gmHelp)
+		return
+	}
+	count := 1
+	if n, err := strconv.Atoi(args[len(args)-1]); err == nil && len(args) > 1 {
+		count, args = min(max(n, 1), 10000), args[:len(args)-1]
+	}
+	var found []*gamedata.Item
+	for _, it := range w.data.ItemOrder {
+		if trFold(it.Kod) == strings.Join(args, "_") { // tam kod yazıldıysa yalnız o
+			found = []*gamedata.Item{it}
+			break
+		}
+		if gmMatch(it, args) {
+			found = append(found, it)
+		}
+	}
+	if len(found) == 0 {
+		w.sendSystem(p, "Eşya bulunamadı: "+strings.Join(args, " "))
+		return
+	}
+	// Birden çok eşya bulunduysa aynı arama tekrarlanınca daha önce verilenler atlanır: çanta dolunca
+	// /temizle + aynı komut sıradakileri getirir. Hepsi verildiyse baştan başlar.
+	q := strings.Join(args, " ")
+	if q != p.gmQuery || len(found) == 1 {
+		p.gmQuery, p.gmGiven = q, map[string]bool{}
+	}
+	if !slices.ContainsFunc(found, func(it *gamedata.Item) bool { return !p.gmGiven[it.Kod] }) {
+		clear(p.gmGiven)
+	}
+	given, left := 0, 0
+	for _, it := range found {
+		if p.gmGiven[it.Kod] {
+			continue
+		}
+		if p.inv.Add(w.data, it.Kod, count) > 0 {
+			given++
+			p.gmGiven[it.Kod] = true
+		} else {
+			left++
+		}
+	}
+	p.invDirty = true
+	msg := fmt.Sprintf("%d eşya verildi (bulunan: %d)", given, len(found))
+	if left > 0 {
+		msg += fmt.Sprintf(". %d tanesi sığmadı: /temizle yazıp komutu tekrarla, sıradakiler gelir", left)
+	}
+	w.sendSystem(p, msg+".")
+}

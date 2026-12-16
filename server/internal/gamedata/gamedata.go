@@ -209,6 +209,13 @@ type Genel struct {
 	Pazar     Pazar      `yaml:"pazar"`
 	Drop      DropKurali `yaml:"drop"`
 	Parti     Parti      `yaml:"parti"`
+	GM        GM         `yaml:"gm"`
+}
+
+// GM: oyun yöneticisi (test) karakterleri. Girişte en üst seviyeye çıkar, bütün binekleri öğrenir, her eşyayı
+// sınıf ve seviye sınırı olmadan takabilir, sohbette /gm komutlarını kullanır (game/gm.go).
+type GM struct {
+	Karakterler []string `yaml:"karakterler"` // karakter adları (büyük/küçük harf fark etmez)
 }
 
 // ---------------- siniflar.yaml ----------------

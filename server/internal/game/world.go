@@ -110,6 +110,10 @@ type Player struct {
 	fastUntil  time.Time // indikten sonra hız denetimi bu ana kadar fastMul katında kalır
 	fastMul    float32
 	mountDirty bool
+
+	gm      bool            // oyun yöneticisi (gm.go)
+	gmQuery string          // son /ver araması
+	gmGiven map[string]bool // o aramayla verilmiş eşyalar (aynı komut sıradakileri getirir)
 }
 
 // ---- Dünya döngüsüne gelen olaylar ----
@@ -374,8 +378,10 @@ func (w *World) join(e evJoin) joinResult {
 		known:     make(map[uint32]uint32),
 		lastSave:  time.Now(),
 		cooldowns: make(map[string]time.Time),
+		gm:        w.isGMName(ch.Name),
 	}
 	w.loadCombatState(p, ch)
+	w.applyGM(p)
 	w.bankFor(ch.AccountID, e.bank)
 	w.players[p.ID] = p
 	w.byAccount[ch.AccountID] = p
@@ -664,6 +670,9 @@ func (w *World) handleChat(p *Player, req *pb.ChatSend) {
 		return
 	}
 	p.lastChat = now
+	if w.handleGMCommand(p, text) {
+		return
+	}
 	if isRecallCommand(text) {
 		w.recall(p, now)
 		return
