@@ -9,6 +9,14 @@
 // - Model yoksa sınıfın standart silahı (karakter .glb'sindeki "Silah") kalır, eşyanın rengine doğru hafifçe boyanır
 //   (gümüş, altın kakmalı, mithril, nadir mavi...).
 //
+// - Yükseltme ışıltısı (WeaponAura, Yavuz kararı 16.12.2026): silahın etrafında artıya göre renkli bir parıltı ve hale.
+//   Unique silah +0'da bile beyaz-altın hafif ışır, +1'den itibaren kendi renginde; nadir silah +8'den itibaren kendi
+//   renginde; diğerleri yüksek kademede +7'den itibaren kendi renginde, orta ve hafif kademede +8'den itibaren pembe.
+//   Artı arttıkça güçlenir (+10 en parlak). İki parça: Silahlar/isilti.gdshader silahın yüzeyinde parıltı, akan ışık ve
+//   yıldızlar (özel modelde her yüzeyin malzemesine ek geçiş, standart silahta deri bağsız bir kopya); isilti_hale.gdshader
+//   silahın etrafında, kalınlığını izleyen yumuşak bir ışık şeridi (AuraHalo).
+//   Başkalarının silahının artısı sunucudan EntityInfo.weapon_plus ile gelir.
+//
 // Silahlar/<model>.glb biçimi (tools/meshy/silah_hazirla.py): uzun eksen +Y, sap ucu y=0, baş/uç y=1 (boy 1 birim),
 // bıçağın geniş yüzü X ekseninde. Elde tutulan yer GripAt tablosunda (boyun oranı).
 // Yeni modelin yeri, karakterdeki standart silahtan ölçülür: onun uzun ekseni, el kemiğine yakın ucu ve geniş yüzü.
@@ -71,34 +79,199 @@ public partial class CharacterView
     float _fitLen;
     string _fitBone;
 
-    /// Elde görünecek silahı ayarlar (eşya kodu; boşsa sınıfın standart silahı).
-    public void SetWeapon(string itemId)
+    /// Elde görünecek silahı ayarlar (eşya kodu; boşsa sınıfın standart silahı) ve yükseltme artısı (ışıltı için).
+    public void SetWeapon(string itemId, int plus = 0)
     {
         itemId ??= "";
-        if (itemId == _weaponId) return;
+        if (itemId == _weaponId && plus == _weaponPlus) return;
         _weaponId = itemId;
+        _weaponPlus = plus;
         var item = GameDB.Item(itemId);
         if (item == null) SetWeaponLook("", null, false);
-        else SetWeaponLook(item.Model, GameDB.ItemColor(item), item.Unique || item.Rare);
+        else SetWeaponLook(item.Model, GameDB.ItemColor(item), item.Unique || item.Rare, WeaponAura(item, plus));
     }
 
+    int _weaponPlus;
     string _wModel = "";
     Color? _wColor;
     bool _wGlow;
+    (Color color, float power)? _wAura;
 
-    /// Görünüşü doğrudan ayarlar: model (Silahlar/<model>.glb, boşsa standart silah), renk (null: boyasız).
-    public void SetWeaponLook(string model, Color? color, bool glow)
+    /// Görünüşü doğrudan ayarlar: model (Silahlar/<model>.glb, boşsa standart silah), renk (null: boyasız),
+    /// ışıltı (null: yok; WeaponAura).
+    public void SetWeaponLook(string model, Color? color, bool glow, (Color color, float power)? aura = null)
     {
         _wModel = model ?? "";
         _wColor = color;
         _wGlow = glow;
+        _wAura = aura;
         ApplyWeapon();
+    }
+
+    // ------------------------------------------------------------ yükseltme ışıltısı
+
+    /// Orta ve hafif kademe silahların +8'den itibaren ışıltısı.
+    public static readonly Color AuraPink = new Color(1f, 0.42f, 0.78f);
+    /// Unique silahın +0'daki ışıltısı (kendi rengi +1'den itibaren).
+    public static readonly Color AuraUniqueBase = new Color(1f, 0.93f, 0.78f);
+
+    /// Silahın yükseltme ışıltısı (renk, güç 0..1); ışımıyorsa null. Kurallar dosyanın başında.
+    public static (Color color, float power)? WeaponAura(Mmo.Net.Proto.ItemDef it, int plus)
+    {
+        if (it == null || it.Type != "silah") return null;
+        plus = Mathf.Clamp(plus, 0, 10);
+        if (it.Unique)
+        {
+            if (plus == 0) return (AuraUniqueBase, 0.32f);
+            return (AuraColor(GameDB.ItemColor(it)), 0.45f + 0.055f * plus); // +1: 0.5 … +10: 1.0
+        }
+        if (it.Rare)
+            return plus >= 8 ? (AuraColor(GameDB.ItemColor(it)), 0.6f + 0.2f * (plus - 8)) : null;
+        if (it.Tier == "yuksek")
+            return plus >= 7 ? (AuraColor(GameDB.ItemColor(it)), 0.5f + 0.5f / 3f * (plus - 7)) : null;
+        return plus >= 8 ? (AuraPink, 0.6f + 0.2f * (plus - 8)) : null;
+    }
+
+    /// Eşya rengini ışıltıya uygun yapar: soluk/gri renkler biraz doygunlaşır, koyu renkler aydınlanır
+    /// (toplamalı ışıkta koyu renk görünmez).
+    static Color AuraColor(Color c)
+    {
+        float s = Mathf.Max(c.S, 0.35f);
+        return Color.FromHsv(c.H, s, Mathf.Max(c.V, 0.95f));
+    }
+
+    static Shader _auraShader, _haloShader;
+    MeshInstance3D _auraStd; // standart silahta ışıltı kopyası
+
+    /// Yüzey ışıltısının malzemesi (silah malzemesinin ek geçişi). Eksen model uzayında.
+    static ShaderMaterial AuraMaterial((Color color, float power) aura, Vector3 origin, Vector3 dir, float len)
+    {
+        _auraShader ??= ResourceLoader.Load<Shader>(WeaponDir + "isilti.gdshader");
+        if (_auraShader == null) return null;
+        var col = new Vector3(aura.color.R, aura.color.G, aura.color.B);
+        var m = new ShaderMaterial { Shader = _auraShader };
+        m.SetShaderParameter("aura_color", col);
+        m.SetShaderParameter("power", aura.power);
+        m.SetShaderParameter("axis_origin", origin);
+        m.SetShaderParameter("axis_dir", dir);
+        m.SetShaderParameter("axis_len", len);
+        return m;
+    }
+
+    static ArrayMesh _haloMesh;
+    const int HaloBins = 12;
+
+    /// Dış hale: silahın ekseni boyunca kameraya dönen şerit. parent'ın uzayı = silahın model uzayı; meshes o uzayda
+    /// (köşe, dönüşüm) ölçülür: eksendeki uzunluk ve sapdan uca 12 noktada kalınlık (şerit bu profili izler).
+    static MeshInstance3D AuraHalo((Color color, float power) aura, Vector3 origin, Vector3 dir, float len,
+        List<(Vector3[] verts, Transform3D xf)> meshes)
+    {
+        _haloShader ??= ResourceLoader.Load<Shader>(WeaponDir + "isilti_hale.gdshader");
+        if (_haloShader == null || meshes.Count == 0) return null;
+        float tMin = float.MaxValue, tMax = float.MinValue;
+        foreach (var (verts, xf) in meshes)
+            foreach (var v0 in verts)
+            {
+                float t = (xf * v0 - origin).Dot(dir);
+                tMin = Mathf.Min(tMin, t);
+                tMax = Mathf.Max(tMax, t);
+            }
+        if (tMax - tMin < 1e-4f) return null;
+        var prof = new float[HaloBins];
+        foreach (var (verts, xf) in meshes)
+            foreach (var v0 in verts)
+            {
+                var v = xf * v0 - origin;
+                float t = v.Dot(dir);
+                float r = (v - dir * t).Length();
+                int b = Mathf.Clamp((int)((t - tMin) / (tMax - tMin) * HaloBins), 0, HaloBins - 1);
+                prof[b] = Mathf.Max(prof[b], r);
+            }
+        // Kalınlığın tamamı değil, ~%70'i: ince uçlar/çıkıntılar haleyi şişirmesin.
+        for (int i = 0; i < HaloBins; i++) prof[i] *= 0.7f;
+
+        if (_haloMesh == null)
+        {
+            const int n = 24;
+            var vs = new Vector3[(n + 1) * 2];
+            var idx = new int[n * 6];
+            for (int i = 0; i <= n; i++)
+            {
+                vs[i * 2] = new Vector3(-1, (float)i / n, 0);
+                vs[i * 2 + 1] = new Vector3(1, (float)i / n, 0);
+            }
+            for (int i = 0; i < n; i++)
+            {
+                int a = i * 2;
+                idx[i * 6] = a; idx[i * 6 + 1] = a + 2; idx[i * 6 + 2] = a + 1;
+                idx[i * 6 + 3] = a + 1; idx[i * 6 + 4] = a + 2; idx[i * 6 + 5] = a + 3;
+            }
+            var arr = new Godot.Collections.Array();
+            arr.Resize((int)Mesh.ArrayType.Max);
+            arr[(int)Mesh.ArrayType.Vertex] = vs;
+            arr[(int)Mesh.ArrayType.Index] = idx;
+            _haloMesh = new ArrayMesh();
+            _haloMesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr);
+        }
+        float grow = (0.05f + 0.07f * aura.power) * len;
+        var m = new ShaderMaterial { Shader = _haloShader };
+        m.SetShaderParameter("aura_color", new Vector3(aura.color.R, aura.color.G, aura.color.B));
+        m.SetShaderParameter("power", aura.power);
+        m.SetShaderParameter("axis_origin", origin);
+        m.SetShaderParameter("axis_dir", dir);
+        m.SetShaderParameter("t_min", tMin);
+        m.SetShaderParameter("t_max", tMax);
+        m.SetShaderParameter("grow_abs", grow);
+        m.SetShaderParameter("prof", prof);
+        float maxR = 0;
+        foreach (var p in prof) maxR = Mathf.Max(maxR, p);
+        float ext = Mathf.Max(maxR + grow, (tMax - tMin) * 0.5f + grow);
+        var mid = origin + dir * ((tMin + tMax) * 0.5f);
+        return new MeshInstance3D
+        {
+            Name = "Hale", Mesh = _haloMesh, MaterialOverride = m,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            CustomAabb = new Aabb(mid - Vector3.One * ext, Vector3.One * ext * 2),
+        };
+    }
+
+    /// node altındaki mesh'lerin köşeleri ve root'a göre dönüşümleri (hale ölçüsü için).
+    static void CollectMeshes(Node n, Transform3D xf, List<(Vector3[] verts, Transform3D xf)> list)
+    {
+        if (n is MeshInstance3D mi && mi.Mesh != null)
+            for (int s = 0; s < mi.Mesh.GetSurfaceCount(); s++)
+                list.Add((mi.Mesh.SurfaceGetArrays(s)[(int)Mesh.ArrayType.Vertex].AsVector3Array(), xf));
+        foreach (var c in n.GetChildren())
+            if (c is Node3D c3) CollectMeshes(c3, xf * c3.Transform, list);
+    }
+
+    /// Standart silaha ışıltı: silahın deri bağlı mesh'inin sabit bir kopyası el kemiğine takılır (dinlenme pozunda
+    /// model uzayı sabit kalsın, yıldızlar ve dalga animasyonla kaymasın), yalnız ışıltı malzemesiyle çizilir.
+    void AttachStdAura((Color color, float power) aura)
+    {
+        var skel = _stdWeapon.GetNodeOrNull<Skeleton3D>(_stdWeapon.Skeleton) ?? FindNode<Skeleton3D>(Model);
+        if (skel == null || _stdWeapon.Mesh == null) return;
+        var mat = AuraMaterial(aura, _fitHand, _fitAxis, _fitLen);
+        if (mat == null) return;
+        var att = new BoneAttachment3D { Name = "SilahIsilti", BoneName = _fitBone };
+        skel.AddChild(att);
+        _auraStd = new MeshInstance3D
+        {
+            Mesh = _stdWeapon.Mesh, MaterialOverride = mat, Transform = _fitBind,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+        };
+        att.AddChild(_auraStd);
+        var meshes = new List<(Vector3[] verts, Transform3D xf)>();
+        CollectMeshes(_auraStd, Transform3D.Identity, meshes);
+        var halo = AuraHalo(aura, _fitHand, _fitAxis, _fitLen, meshes);
+        if (halo != null) _auraStd.AddChild(halo);
     }
 
     /// Model kurulunca (Setup) çağrılır: standart silahı bul, ölç, seçili silahı tak.
     void InitWeapon()
     {
         _weaponNode = null; // eski model Model ile birlikte silindi
+        _auraStd = null;
         _stdWeapon = null;
         _stdWeaponMat = null;
         _fitReady = false;
@@ -131,15 +304,23 @@ public partial class CharacterView
             _weaponNode.QueueFree();
         }
         _weaponNode = null;
+        if (_auraStd != null && IsInstanceValid(_auraStd))
+        {
+            var att = _auraStd.GetParent();
+            att?.GetParent()?.RemoveChild(att);
+            att?.QueueFree();
+        }
+        _auraStd = null;
         if (_stdWeapon == null) return;
 
-        if (_wModel != "" && _fitReady && AttachModel(_wModel, _wColor ?? Colors.White, _wGlow))
+        if (_wModel != "" && _fitReady && AttachModel(_wModel, _wColor ?? Colors.White, _wGlow, _wAura))
         {
             _stdWeapon.Visible = false;
             return;
         }
         _stdWeapon.Visible = true;
         TintStd(_wColor);
+        if (_wAura != null && _fitReady) AttachStdAura(_wAura.Value);
     }
 
     // ------------------------------------------------------------ standart silah
@@ -251,7 +432,7 @@ public partial class CharacterView
 
     // ------------------------------------------------------------ özel model
 
-    bool AttachModel(string model, Color color, bool glowing)
+    bool AttachModel(string model, Color color, bool glowing, (Color color, float power)? aura)
     {
         var scene = LoadFirst(WeaponDir + model);
         if (scene == null) return false;
@@ -273,15 +454,24 @@ public partial class CharacterView
         var inst = scene.Instantiate<Node3D>();
         inst.Transform = _fitBind * meshXf;
         att.AddChild(inst);
-        PaintWeapon(inst, color, glowing ? 1.6f : 1.0f, WeaponTinted(model));
+        // Meshy modeli: sap y=0, uç y=1, boy 1 birim.
+        var auraMat = aura == null ? null : AuraMaterial(aura.Value, Vector3.Zero, Vector3.Up, 1f);
+        PaintWeapon(inst, color, glowing ? 1.6f : 1.0f, WeaponTinted(model), auraMat);
+        if (aura != null)
+        {
+            var meshes = new List<(Vector3[] verts, Transform3D xf)>();
+            CollectMeshes(inst, Transform3D.Identity, meshes);
+            var halo = AuraHalo(aura.Value, Vector3.Zero, Vector3.Up, 1f, meshes);
+            if (halo != null) inst.AddChild(halo);
+        }
         _weaponNode = att;
         return true;
     }
 
     /// Geliştirici aracı (ikon çizimi) için: bir silah modelini eşya rengiyle boyar.
-    public static void PaintWeaponNode(Node n, string model, Color color, float glow) => PaintWeapon(n, color, glow, WeaponTinted(model));
+    public static void PaintWeaponNode(Node n, string model, Color color, float glow) => PaintWeapon(n, color, glow, WeaponTinted(model), null);
 
-    static void PaintWeapon(Node n, Color color, float glow, bool tinted)
+    static void PaintWeapon(Node n, Color color, float glow, bool tinted, Material aura)
     {
         if (n is MeshInstance3D mi && mi.Mesh != null)
         {
@@ -296,9 +486,10 @@ public partial class CharacterView
                 m.SetShaderParameter("tint", color);
                 m.SetShaderParameter("glow", glow);
                 m.SetShaderParameter("tint_mix", tinted ? 1.0f : 0.0f);
+                if (aura != null) m.NextPass = aura;
                 mi.SetSurfaceOverrideMaterial(i, m);
             }
         }
-        foreach (var c in n.GetChildren()) PaintWeapon(c, color, glow, tinted);
+        foreach (var c in n.GetChildren()) PaintWeapon(c, color, glow, tinted, aura);
     }
 }
