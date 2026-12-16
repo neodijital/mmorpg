@@ -912,15 +912,7 @@ public partial class DevAutomation : Node
         for (int i = 0; i < 30 && client.Mounts.Active != id; i++) await Wait(0.1);
         await Wait(1.0);
         await Shot("binekte");
-        var lp = LocalPlayer.Instance;
-        var p0 = lp.Position;
-        lp.MoveInput = new Vector2(0, 1);
-        await Wait(1.5);
-        await Shot("binekte_kosu");
-        await Wait(1.0);
-        lp.MoveInput = Vector2.Zero;
-        float speed = new Vector2(lp.Position.X - p0.X, lp.Position.Z - p0.Z).Length() / 2.5f;
-        GD.Print($"[OTO-TEST] binekte hız {speed:0.0} m/sn (yaya {client.World.MoveSpeed})");
+        var (dRide, tRide) = await JoystickRun("binekte_kosu");
         await Wait(1.0);
 
         // 4) Bineği 4. yuvaya koy ve yuvadan in.
@@ -939,6 +931,33 @@ public partial class DevAutomation : Node
         await Shot("yuvadan_indi");
         GD.Print($"[OTO-TEST] indikten sonra binek: '{client.Mounts.Active}'");
         if (client.Mounts.Active != "") throw new Exception("yuvadan inilemedi");
+        await Wait(2.5); // inince hız payı bitsin
+        var (dWalk, tWalk) = await JoystickRun(null);
+        float ratio = (dRide / tRide) / Mathf.Max(0.01f, dWalk / tWalk);
+        GD.Print($"[OTO-TEST] binekte {dRide:0.0} m / {tRide:0.0} sn, yaya {dWalk:0.0} m / {tWalk:0.0} sn, oran {ratio:0.00}");
+    }
+
+    /// Joystick'i yukarı itip ~2 sn yürü: (yürünen mesafe, geçen süre).
+    async Task<(float, float)> JoystickRun(string shot)
+    {
+        var lp = LocalPlayer.Instance;
+        var win = (Vector2)DisplayServer.WindowGetSize();
+        var start = new Vector2(win.X * 0.15f, win.Y * 0.78f);
+        var q0 = lp.Position;
+        Touch(0, start, true);
+        for (int i = 1; i <= 5; i++)
+        {
+            Drag(0, start + new Vector2(0, -win.Y * 0.03f * i), new Vector2(0, -win.Y * 0.03f));
+            await Wait(0.05);
+        }
+        ulong t0 = Time.GetTicksMsec();
+        await Wait(1.0);
+        if (shot != null) await Shot(shot);
+        await Wait(1.0);
+        float secs = (Time.GetTicksMsec() - t0) / 1000f;
+        float d = new Vector2(lp.Position.X - q0.X, lp.Position.Z - q0.Z).Length();
+        Touch(0, start + new Vector2(0, -win.Y * 0.15f), false);
+        return (d, secs);
     }
 
     async Task Showcase(GameUI ui, GameClient client, string user)
