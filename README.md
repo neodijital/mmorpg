@@ -146,6 +146,11 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   Kristal, Sarmaşık, İblis, Arkan, Alev Özü asaları, Magma Topuzu...). Bu modeller eski "ozel_*" modeller gibi eşyanın rengine
   boyanmaz, renkleri kendinden gelir (`Silahlar/silah.gdshader → tint_mix`); ikonları da modelden çizildi. Liste:
   [client-godot/Silahlar/KAYNAKLAR.md](client-godot/Silahlar/KAYNAKLAR.md). Görmek için `--oto-test --yeni-silahlar`.
+- **Seçim halkası (0.37.0):** dokunarak seçilen canavarın, oyuncunun, NPC'nin, tezgâhın ya da sandığın ayağının altında
+  yere yatık, hafifçe nabız atan bir halka çıkar; dışında yavaşça dönen üç yay var, seçilince küçük bir oturma hareketiyle belirir
+  ve arazinin eğimine göre yatar. Renk hedefin ne olduğunu söyler: kırmızı düşman (canavar, düşman ırktan oyuncu), turuncu boss,
+  yeşil parti arkadaşı, mavi dost oyuncu, altın NPC/tezgâh/sandık. NPC halkası 18 m uzaklaşınca kalkar.
+  Kod: `SelectionRing` (`client-godot/Scripts/Game/EntityVisuals.cs`), `PlayerCombat.Mark`. Görmek için `--oto-test --halka`.
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;
   `server/guncelleme/` klasöründe daha yeni bir APK varsa "Güncelle" der ve tarayıcıyla indirtir. APK depoda tutulmaz
   (GitHub 100 MB sınırı): PR main'e birleşince GitHub Actions APK'yı derleyip GitHub Releases'e ekler, sunucunun otomatik güncelleme betiği oradan kendisi indirir.
