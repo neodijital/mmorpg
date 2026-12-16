@@ -141,6 +141,9 @@ drop:
 parti:
   # Aynı ırktan (ulustan) oyuncular parti kurup birlikte canavar keser. Bir partide en fazla bu kadar kişi olur.
   en_fazla_uye: 8
+  # Partideki en yüksek ve en düşük seviyeli üye arasındaki fark en fazla bu kadar olabilir (Yavuz kararı, 16.12.2026).
+  # Fark katılırken denetlenir. 0 = sınır yok.
+  en_fazla_seviye_farki: 20
   # Partinin kestiği canavarın XP'si, Gold'u ve ganimeti canavara bu kadar metre yakındaki (aynı haritadaki,
   # ölü olmayan) üyelere paylaşılır. Ganimet sandığa düşmez: eşyalar sırayla üyelerin çantasına girer
   # (1. eşya sıradaki üyeye, 2. eşya ondan sonrakine...). Çantası dolu üye atlanır; kimsede yer yoksa sandık düşer.

@@ -56,3 +56,11 @@ func TestKarar_SeviyeFarkiDrop(t *testing.T) {
 		t.Errorf("drop ayarı %+v, belge: 5 / 0.20 / bosslara uygulanmaz", dr)
 	}
 }
+
+// 12: grup en fazla 8 kişi, seviye farkı en fazla 20, her ek üyeye %10 XP bonusu.
+func TestKarar_Grup(t *testing.T) {
+	pt := loadRepo(t).Genel.Parti
+	if pt.EnFazlaUye != 8 || pt.EnFazlaSeviyeFarki != 20 || pt.XPBonusUyeBasina != 0.10 {
+		t.Errorf("parti ayarı %+v, belge: 8 kişi / 20 seviye / %%10", pt)
+	}
+}

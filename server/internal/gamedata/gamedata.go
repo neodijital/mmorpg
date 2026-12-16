@@ -192,10 +192,11 @@ type DropKurali struct {
 
 // Parti: aynı ırktan oyuncular birlikte canavar keser.
 type Parti struct {
-	EnFazlaUye       int     `yaml:"en_fazla_uye"`
-	PaylasimMesafesi float64 `yaml:"paylasim_mesafesi"`
-	XPBonusUyeBasina float64 `yaml:"xp_bonus_uye_basina"`
-	DavetSuresi      float64 `yaml:"davet_suresi"`
+	EnFazlaUye         int     `yaml:"en_fazla_uye"`
+	EnFazlaSeviyeFarki int32   `yaml:"en_fazla_seviye_farki"`
+	PaylasimMesafesi   float64 `yaml:"paylasim_mesafesi"`
+	XPBonusUyeBasina   float64 `yaml:"xp_bonus_uye_basina"`
+	DavetSuresi        float64 `yaml:"davet_suresi"`
 }
 
 // Takas: iki oyuncu pazar kurmadan, yüz yüze eşya ve Gold değiş tokuşu yapar (game/trade.go).
@@ -1313,6 +1314,9 @@ func Load(dir string) (*Data, error) {
 	}
 	if g.Parti.EnFazlaUye < 2 || g.Parti.EnFazlaUye > 40 {
 		bad("genel.yaml: parti.en_fazla_uye 2 ile 40 arasında olmalı")
+	}
+	if g.Parti.EnFazlaSeviyeFarki < 0 {
+		bad("genel.yaml: parti.en_fazla_seviye_farki eksi olamaz (0 = sınır yok)")
 	}
 	if g.Parti.PaylasimMesafesi < 0 || g.Parti.XPBonusUyeBasina < 0 || g.Parti.DavetSuresi < 0 {
 		bad("genel.yaml: parti değerleri eksi olamaz")
