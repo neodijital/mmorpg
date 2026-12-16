@@ -55,7 +55,7 @@ public partial class ActionBarEditor : Control
         var title = UiKit.Label(v, "YETENEK YUVALARI", UiTheme.FontLarge, HudArt.Gold);
         title.AddThemeConstantOverride("outline_size", 6);
         title.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.8f));
-        var hint = UiKit.Label(v, "Skill'i ya da iksiri sürükleyip sağ alttaki istediğin yuvaya bırak. " +
+        var hint = UiKit.Label(v, "Skill'i, iksiri ya da bineği sürükleyip sağ alttaki istediğin yuvaya bırak. " +
             "Yuvadakini başka yuvaya sürüklersen yer değiştirirler; dışarı sürüklersen yuva boşalır.",
             UiTheme.FontSmall - 4, UiTheme.TextDim);
         hint.AutowrapMode = TextServer.AutowrapMode.WordSmart;
@@ -89,6 +89,12 @@ public partial class ActionBarEditor : Control
             });
         _items.Add(new PaletteItem { Action = HudScreen.PotHp, Icon = "iksir_can", Name = "Can İksiri", IsItem = true });
         _items.Add(new PaletteItem { Action = HudScreen.PotMp, Icon = "iksir_mana", Name = "Mana İksiri", IsItem = true });
+        // Sahip olunan binekler: yuvaya konunca skill gibi basılıp binilir.
+        var ms = NetworkManager.Instance?.Client?.Mounts;
+        if (ms != null)
+            foreach (var m in GameDB.AllMounts)
+                if (ms.Owned.Contains(m.Id))
+                    _items.Add(new PaletteItem { Action = HudScreen.MountAction(m.Id), Icon = "binek", Name = m.Name, Note = $"Hız ×{m.Speed:0.0#}" });
         CancelDrag();
         Visible = true;
         SetHighlight(true);

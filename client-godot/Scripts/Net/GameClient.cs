@@ -66,6 +66,10 @@ namespace Mmo.Net
         public event Action<EventStatus> OnEventStatus;
         public event Action<EventNotice> OnEventNotice;
 
+        /// Binekler: sahip olunanlar ve şu an binilen (girişte ve değişince gelir).
+        public MountState Mounts { get; private set; }
+        public event Action<MountState> OnMountState;
+
         NetConnection _login;
         NetConnection _game;
         string _gameHost;
@@ -150,6 +154,7 @@ namespace Mmo.Net
             Inventory = null;
             Bank = null;
             Rewards = null;
+            Mounts = null;
             _resumeToken = World.ResumeToken;
             SetState(ClientState.InWorld);
         }
@@ -207,6 +212,9 @@ namespace Mmo.Net
             SendGame(new Envelope { BankWithdrawReq = new BankWithdrawRequest { Slot = slot, To = to, Count = count } });
         public void BankMove(int from, int to) =>
             SendGame(new Envelope { BankMoveReq = new BankMoveRequest { From = from, To = to } });
+        /// Bineğe bin; zaten bindiği bineği ya da boş verirsen in.
+        public void ToggleMount(string mountId) =>
+            SendGame(new Envelope { MountToggleReq = new MountToggleRequest { MountId = mountId ?? "" } });
         public void ClaimLoginReward() => SendGame(new Envelope { ClaimLoginReq = new ClaimLoginRewardRequest() });
         public void ClaimQuest(string questId) =>
             SendGame(new Envelope { ClaimQuestReq = new ClaimQuestRequest { QuestId = questId } });
@@ -300,6 +308,10 @@ namespace Mmo.Net
                     OnRewardState?.Invoke(Rewards);
                     break;
                 case Envelope.PayloadOneofCase.BoxOpened: OnBoxOpened?.Invoke(env.BoxOpened); break;
+                case Envelope.PayloadOneofCase.MountState:
+                    Mounts = env.MountState;
+                    OnMountState?.Invoke(Mounts);
+                    break;
                 case Envelope.PayloadOneofCase.EventInvite: OnEventInvite?.Invoke(env.EventInvite); break;
                 case Envelope.PayloadOneofCase.EventStatus: OnEventStatus?.Invoke(env.EventStatus); break;
                 case Envelope.PayloadOneofCase.EventNotice: OnEventNotice?.Invoke(env.EventNotice); break;

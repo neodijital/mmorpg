@@ -123,7 +123,8 @@ public partial class RemoteEntity : Node3D
             {
                 View ??= Add(new CharacterView { Name = "View" });
                 View.Setup(info.Class, info.Faction);
-                TopHeight = View.NameTagHeight;
+                View.SetMount(GameDB.Mount(info.Mount)?.Model);
+                TopHeight = View.NameTagHeight + View.MountLift;
                 bool enemy = myFaction != Faction.None && info.Faction != Faction.None && info.Faction != myFaction;
                 Tag.Set(info.Name, enemy ? new Color(1f, 0.4f, 0.35f) : Colors.White);
                 _hp ??= Add(new HpBar { Name = "Can" });
@@ -146,6 +147,18 @@ public partial class RemoteEntity : Node3D
         _target = Ground(x, z);
         _targetYaw = Mathf.DegToRad(yawDeg);
         Moving = moving;
+    }
+
+    /// Oyuncu bineğe bindi/indi (EntityMove.mount).
+    public void SetMount(string mountId)
+    {
+        if (View == null || Kind != EntityKind.Player) return;
+        string model = GameDB.Mount(mountId)?.Model;
+        if (model == View.MountModel || (string.IsNullOrEmpty(model) && View.MountModel == null)) return;
+        View.SetMount(model);
+        TopHeight = View.NameTagHeight + View.MountLift;
+        Tag.SetHeight(TopHeight);
+        if (_hp != null) _hp.Position = new Vector3(0, TopHeight - 0.25f, 0);
     }
 
     public void SetHp(int hp, int max, bool dead)

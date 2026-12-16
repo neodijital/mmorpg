@@ -500,6 +500,7 @@ public partial class InventoryWindow : GameWindow
         var acts = new List<(string, Action)>();
         if (it != null && it.Type == "iksir") acts.Add(("Kullan", () => Client.UseItem(idx)));
         else if (it != null && it.Type == "kutu") acts.Add(("Aç", () => Client.UseItem(idx)));
+        else if (it != null && it.Type == "binek") acts.Add(("Bineği Öğren", () => Client.UseItem(idx)));
         else if (it != null && it.EquipSlot != EquipSlot.EquipNone) acts.Add(("Tak", () => Client.UseItem(idx)));
         bool nearShop = PlayerCombat.Instance?.NearNpc("tuccar") ?? false;
         if (nearShop && it != null && it.SellPrice > 0)

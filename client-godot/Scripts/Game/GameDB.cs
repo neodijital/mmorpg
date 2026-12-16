@@ -12,6 +12,7 @@ public static class GameDB
     static readonly Dictionary<string, SkillDef> Skills = new Dictionary<string, SkillDef>();
     static readonly Dictionary<string, MonsterDef> Monsters = new Dictionary<string, MonsterDef>();
     static readonly Dictionary<CharacterClass, ClassDef> Classes = new Dictionary<CharacterClass, ClassDef>();
+    static readonly Dictionary<string, MountDef> Mounts = new Dictionary<string, MountDef>();
 
     static GameData Data
     {
@@ -26,13 +27,19 @@ public static class GameDB
     static void Rebuild(GameData d)
     {
         _src = d;
-        Items.Clear(); Skills.Clear(); Monsters.Clear(); Classes.Clear();
+        Items.Clear(); Skills.Clear(); Monsters.Clear(); Classes.Clear(); Mounts.Clear();
         if (d == null) return;
         foreach (var i in d.Items) Items[i.Id] = i;
         foreach (var s in d.Skills) Skills[s.Id] = s;
         foreach (var m in d.Monsters) Monsters[m.Id] = m;
         foreach (var c in d.Classes) Classes[c.Class] = c;
+        foreach (var m in d.Mounts) Mounts[m.Id] = m;
     }
+
+    /// Binek türü (binekler.yaml); yoksa null.
+    public static MountDef Mount(string id) => Data != null && !string.IsNullOrEmpty(id) && Mounts.TryGetValue(id, out var m) ? m : null;
+    /// Bütün binekler, verideki sırayla.
+    public static IEnumerable<MountDef> AllMounts => (IEnumerable<MountDef>)Data?.Mounts ?? System.Array.Empty<MountDef>();
 
     public static bool Ready => Data != null;
 
@@ -161,6 +168,7 @@ public static class GameDB
             case "kolye": return "Kolye";
             case "parsomen": return "Parşömen";
             case "kutu": return "Kutu";
+            case "binek": return "Binek Mührü";
             default: return "Eşya";
         }
     }

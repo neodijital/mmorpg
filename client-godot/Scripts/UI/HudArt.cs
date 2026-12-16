@@ -308,6 +308,14 @@ public static class HudArt
                 Poly(ci, c + new Vector2(s * 0.02f, -s * 0.12f), s * 0.32f, 0, new Color(0.9f, 0.25f, 0.2f, col.A), -0.45f, 0.2f, 0.45f, 0.2f, 0, 1.0f);
                 ci.DrawCircle(c + new Vector2(s * 0.02f, -s * 0.12f), s * 0.06f, new Color(1, 1, 1, col.A));
                 break;
+            case "binek":
+                // At başı (sola bakan): boyun, alın, burun; koyu yele ve göz
+                Poly(ci, c, s, 0, col, 0.1f, -0.85f, 0.25f, -0.6f, 0.55f, -0.4f, 0.75f, 0.15f, 0.7f, 0.85f, 0.05f, 0.85f,
+                    0f, 0.25f, -0.35f, 0.25f, -0.7f, 0.15f, -0.78f, -0.05f, -0.4f, -0.45f, -0.05f, -0.62f);
+                Poly(ci, c, s, 0, new Color(0, 0, 0, 0.35f * col.A), 0.25f, -0.6f, 0.55f, -0.4f, 0.75f, 0.15f, 0.7f, 0.6f, 0.52f, 0.1f, 0.35f, -0.35f);
+                ci.DrawCircle(c + new Vector2(-s * 0.1f, -s * 0.15f), s * 0.05f, new Color(0, 0, 0, 0.7f * col.A));
+                ci.DrawCircle(c + new Vector2(-s * 0.33f, s * 0.04f), s * 0.03f, new Color(0, 0, 0, 0.5f * col.A));
+                break;
             case "kapat":
                 ci.DrawLine(c + new Vector2(-s * 0.28f, -s * 0.28f), c + new Vector2(s * 0.28f, s * 0.28f), col, s * 0.1f, true);
                 ci.DrawLine(c + new Vector2(s * 0.28f, -s * 0.28f), c + new Vector2(-s * 0.28f, s * 0.28f), col, s * 0.1f, true);

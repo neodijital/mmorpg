@@ -25,6 +25,7 @@ public partial class HudScreen : UiScreen
     public ChestWindow Chest { get; private set; }
     public MarketWindow Market { get; private set; }
     public TreasuryWindow Treasury { get; private set; }
+    public MountWindow Mounts { get; private set; }
     public SmithWindow Smith { get; private set; }
     public BankWindow Bank { get; private set; }
     public KahyaWindow Kahya { get; private set; }
@@ -56,6 +57,8 @@ public partial class HudScreen : UiScreen
     // Yuva içerikleri: "skill:<id>", PotHp, PotMp ya da "" (boş). İlk 4'ü iç halka, son 2'si dış halka.
     public const string PotHp = "iksir_can", PotMp = "iksir_mana";
     public static string SkillAction(string id) => "skill:" + id;
+    /// Yuvaya konan binek: basınca biner, binekteyken basınca iner.
+    public static string MountAction(string id) => "binek:" + id;
     static readonly string[] SlotKeys = { "1", "2", "3", "4", "Q", "E" };
     readonly ActionButton[] _slots = new ActionButton[6];
     string[] _bar = new string[6];
@@ -123,6 +126,7 @@ public partial class HudScreen : UiScreen
         Smith = AddWindow(new SmithWindow { Name = "Demirci" });
         Bank = AddWindow(new BankWindow { Name = "Banka" });
         Kahya = AddWindow(new KahyaWindow { Name = "Kahya" });
+        Mounts = AddWindow(new MountWindow { Name = "Binek" });
         Chest = new ChestWindow { Name = "Sandik" };
         AddChild(Chest);
         EventBanner = new EventBanner { Name = "EtkinlikSeridi" };
@@ -182,6 +186,9 @@ public partial class HudScreen : UiScreen
         _barEditor.SetBar = b => { _bar = b; SaveBar(); ApplySlots(); };
         _barEditor.OnReset = () => { _bar = DefaultBar(); SaveBar(); ApplySlots(); _barEditor.Refresh(); };
         _gameMenu.OnSkills = OpenActionEditor;
+        _gameMenu.OnMounts = () => Toggle(Mounts);
+        Mounts.OnPlaceInBar = OpenActionEditor;
+        Client.OnMountState += _ => ApplySlots();
 
         // Ayarlar (grafik kalitesi): menüden açılır, en üstte durur.
         _settings = UiKit.Fill(new SettingsPanel { Name = "Ayarlar" });
@@ -468,6 +475,7 @@ public partial class HudScreen : UiScreen
         var a = _bar[i];
         if (a == PotHp) PlayerCombat.Instance?.DrinkPotion(true);
         else if (a == PotMp) PlayerCombat.Instance?.DrinkPotion(false);
+        else if (a != null && a.StartsWith("binek:")) ToggleMount(a.Substring(6));
         else UseSkill(SlotSkill(i));
     }
 
@@ -494,7 +502,7 @@ public partial class HudScreen : UiScreen
         for (int i = 0; i < 6; i++)
         {
             var a = saved[i];
-            bool ok = a == PotHp || a == PotMp;
+            bool ok = a == PotHp || a == PotMp || a.StartsWith("binek:");
             if (a.StartsWith("skill:"))
                 foreach (var sk in _skillDefs) if (SkillAction(sk.Id) == a) ok = true;
             if (!ok || !seen.Add(a)) saved[i] = "";
@@ -527,6 +535,16 @@ public partial class HudScreen : UiScreen
                 continue;
             }
             b.Style = ActionButton.Kind.Skill;
+            if (a.StartsWith("binek:"))
+            {
+                string mid = a.Substring(6);
+                var ms = Client.Mounts;
+                bool have = ms != null && ms.Owned.Contains(mid);
+                b.Icon = "binek";
+                b.Locked = ms != null && !have;
+                b.Badge = !have ? "Yok" : ms.Active == mid ? "İn" : "Bin";
+                continue;
+            }
             var sk = SlotSkill(i);
             if (sk == null)
             {
@@ -546,6 +564,21 @@ public partial class HudScreen : UiScreen
         _gameMenu.Close();
         _worldMap.Close();
         _barEditor.Open(_skillDefs, Client.Me?.Level ?? 1);
+    }
+
+    /// Yuvadaki bineğe bas: binekteysen in, değilsen bin (sunucu dövüşte izin vermez, nedenini söyler).
+    void ToggleMount(string id)
+    {
+        var ms = Client.Mounts;
+        var def = GameDB.Mount(id);
+        if (ms == null || def == null) return;
+        if (!ms.Owned.Contains(id))
+        {
+            Ui.Toast($"{def.Name} sende yok: mührü kutulardan ve etkinlik ödüllerinden çıkar");
+            return;
+        }
+        if (Client.Me?.Dead ?? false) return;
+        Client.ToggleMount(ms.Active == id ? "" : id);
     }
 
     void UseSkill(SkillDef sk)

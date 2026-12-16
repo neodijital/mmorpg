@@ -111,6 +111,15 @@ public partial class LocalPlayer : Node3D
         input = input.LimitLength(1f);
         bool dead = Client.Me?.Dead ?? false;
         View.SetDead(dead);
+        // Binek: sunucunun bildirdiği bineğe bin/in; binekteyken hız bineğin katı.
+        var mount = dead ? null : GameDB.Mount(Client.Mounts?.Active);
+        View.SetMount(mount?.Model);
+        if (View.MountModel != _shownMount)
+        {
+            _shownMount = View.MountModel;
+            Tag.SetHeight(View.NameTagHeight + View.MountLift);
+        }
+        float speed = _speed * (mount != null && mount.Speed > 1f ? mount.Speed : 1f);
         if (dead) input = Vector2.Zero;
         bool moving = input.LengthSquared() > 0.01f;
         if (moving) AutoTarget = null; // oyuncu kendisi yürüyor
@@ -127,7 +136,7 @@ public partial class LocalPlayer : Node3D
                 else
                 {
                     var dir = to / dist;
-                    float step = Mathf.Min(_speed * dt, dist - AutoStop);
+                    float step = Mathf.Min(speed * dt, dist - AutoStop);
                     var p = Blocked(ClampToMap(Position + dir * step));
                     Position = RemoteEntity.Ground(p.X, p.Z);
                     float yaw = Mathf.Atan2(dir.X, dir.Z);
@@ -148,7 +157,7 @@ public partial class LocalPlayer : Node3D
                 right = new Vector3(b.X.X, 0, b.X.Z).Normalized();
             }
             Vector3 dir = fwd * input.Y + right * input.X;
-            var p = Blocked(ClampToMap(Position + dir * (_speed * dt))); // joystick az itilirse yavaş yürür
+            var p = Blocked(ClampToMap(Position + dir * (speed * dt))); // joystick az itilirse yavaş yürür
             Position = RemoteEntity.Ground(p.X, p.Z);
             if (dir.LengthSquared() > 0.0001f)
             {
@@ -217,6 +226,7 @@ public partial class LocalPlayer : Node3D
     }
 
     bool _yawDirty;
+    string _shownMount;
 
     static Vector2 KeyboardInput()
     {
