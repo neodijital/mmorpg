@@ -499,7 +499,7 @@ public partial class InventoryWindow : GameWindow
         var it = GameDB.Item(s.ItemId);
         var acts = new List<(string, Action)>();
         if (it != null && it.Type == "iksir") acts.Add(("Kullan", () => Client.UseItem(idx)));
-        else if (it != null && it.Type == "kutu") acts.Add(("Aç", () => Client.UseItem(idx)));
+        // Kutular çantadan açılmaz: Hazinedar'a götürülür (TreasuryWindow).
         else if (it != null && it.EquipSlot != EquipSlot.EquipNone) acts.Add(("Tak", () => Client.UseItem(idx)));
         bool nearShop = PlayerCombat.Instance?.NearNpc("tuccar") ?? false;
         if (nearShop && it != null && it.SellPrice > 0)
@@ -1393,20 +1393,33 @@ public partial class SmithWindow : GameWindow
         int slot = _slot;
         _busy = true;
         _go.Disabled = true;
-        GameUI.Instance.Run(async () =>
+        var st = Find(slot);
+        string id = st?.ItemId;
+        int plus = st?.Plus ?? 0;
+        Go();
+
+        // Sonuç hemen çıkmaz: demirci çekici üç kez iner (~1,6 sn), sonra başarı/yanma gösterilir (RevealFx).
+        async void Go()
         {
             try
             {
-                var r = await Client.UpgradeAsync(slot);
+                var fx = RevealFx.Instance;
+                var r = fx != null && id != null
+                    ? await fx.PlayUpgrade(id, plus, () => Client.UpgradeAsync(slot))
+                    : await Client.UpgradeAsync(slot);
                 if (r.Result != ResultCode.Ok) Fail(r.Result, r.Message);
-                else GameUI.Instance.Toast(r.Message, r.Burned ? 5 : 3);
+                else if (fx == null) GameUI.Instance.Toast(r.Message, r.Burned ? 5 : 3);
                 if (r.Burned) _slot = -1;
+            }
+            catch (Exception e)
+            {
+                GameUI.Instance.ShowMessage("Olmadı", GameTexts.Describe(e));
             }
             finally
             {
                 _busy = false;
                 Refresh();
             }
-        });
+        }
     }
 }

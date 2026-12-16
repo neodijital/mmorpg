@@ -243,6 +243,7 @@ func (w *World) gameDataMsg() *pb.Envelope {
 			Attack: it.Saldiri, Armor: it.Zirh, Str: it.Guc, Dex: it.Cev, Int: it.Zeka, Vit: it.Day,
 			HealHp: it.HP, HealMp: it.MP, Price: it.Fiyat, SellPrice: w.sellPrice(it), Rare: it.Nadir,
 			MaxStack: int32(it.Yigin), Description: it.Aciklama, Color: it.Renk, Unique: it.Unique,
+			Model: it.Model, Source: it.Kaynak,
 		})
 		if d.Upgradable(it) {
 			if t := d.TierOf(it); t != nil {

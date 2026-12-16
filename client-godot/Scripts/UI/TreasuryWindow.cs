@@ -1,7 +1,8 @@
 // Hazinedar penceresi: şehrin ortasındaki Hazinedar'a (eski Pazarcı'nın yeri) dokununca açılır.
 // Çantadaki kutular (bronz/gümüş/altın kutu, ödül sandıkları, hazineler) burada listelenir ve "Aç" ile
-// açılır. Açma isteği çantadaki "Aç" ile aynıdır (UseItemRequest); kutunun içinden ne çıkacağına sunucu
-// karar verir (server/data/kutular.yaml) ve sonucu sohbete/ekrana yazar.
+// açılır. Kutular yalnız burada açılır (çantada "Aç" yok; sunucu da Hazinedar'dan uzakta açmaz).
+// Açınca sonuç hemen çıkmaz: RevealFx kutuyu ~1,6 sn titretip ışık toplatır, sonra içinden çıkanları gösterir.
+// Kutunun içinden ne çıkacağına sunucu karar verir (server/data/kutular.yaml).
 
 using System.Collections.Generic;
 using Godot;
@@ -43,10 +44,22 @@ public partial class TreasuryWindow : GameWindow
                 n++;
                 var row = Row(_list, st.ItemId, st.Count, it.Description ?? "", st.Plus);
                 int slot = st.Slot;
-                SmallButton(row, "Aç", () => Client.UseItem(slot), UiTheme.AccentDark);
+                string id = st.ItemId;
+                SmallButton(row, "Aç", () => OpenBox(slot, id), UiTheme.AccentDark);
             }
         _info.Text = n > 0
             ? "Kutularını, ödül sandıklarını ve hazinelerini burada aç. İçinden ne çıkarsa çantana konur; çok nadir bir şey çıkarsa bütün şehir duyar!"
             : "Çantanda açılacak kutu yok. Canavarlardan, görevlerden ve giriş ödüllerinden kutu kazanırsın; kazandıklarını bana getir, birlikte açalım.";
+    }
+
+    void OpenBox(int slot, string id)
+    {
+        var fx = RevealFx.Instance;
+        if (fx != null)
+        {
+            if (fx.Busy) return;
+            fx.PlayBox(id);
+        }
+        Client.UseItem(slot);
     }
 }

@@ -11,8 +11,13 @@
 //   --canavarlar: sunucusuz; 3B modelli canavarları ve ganimet sandığını dizip durma, yürüme, saldırı, darbe ve
 //                 ölüm anlarının ekran görüntüsünü alır
 //   --kaya: Kızıl Kanyon'un Meshy kumtaşı sütunları ve kayaları (RockFormations.cs): beş oluşuma oyun kamerası yüksekliğinden
+//   --silahlar: sunucusuz; 4 sınıf × 2 ırk karakterin elinde özel silahlar (Silahlar/*.glb, renk tonlarıyla):
+//               durma, saldırı, yakın planlar ve standart silahın boyanmış hali
+//   --silah-ikon: sunucusuz; server/data/esyalar.yaml'daki "model:" yazılı her eşyanın ikonunu 3B modelinden
+//                 (eşyanın rengiyle) çizer: Esya/Ikon/<kod>.png, 128 px, şeffaf
 //   --yayla: yaylaların (Plateaus.cs, Meshy platosu) Çayırlar ve Kızıl Kanyon'dan ekran görüntüsü
 //   --ada: şehrin adası (Island.cs): şehirde oyuncu gözünden, kuş bakışı, adanın havadan görünüşü, kapıdan çıkış, büyük harita
+//   --efekt: sunucusuz; Hazinedar'da kutu açma ve Demirci'de yükseltme (başarılı / yandı) efektinin karelerini alır
 //   --yuvalar: skill/iksir yuvalarını sürükle-bırak ile düzenleme ve Saldır/Durdur butonu
 // Akış: giriş → kayıt → karakter oluştur → karakter seç → oyuna gir → sohbet → joystick ile yürü → kamera döndür.
 
@@ -69,6 +74,9 @@ public partial class DevAutomation : Node
         {
             if (a == "--karakterler") { await CharacterLineup(); return; }
             if (a == "--canavarlar") { await MonsterLineup(); return; }
+            if (a == "--silahlar") { await WeaponLineup(); return; }
+            if (a == "--silah-ikon") { await WeaponIcons(); return; }
+            if (a == "--efekt") { await RevealShowcase(); return; }
         }
         await Wait(1.0);
         await Shot("giris");
@@ -90,6 +98,8 @@ public partial class DevAutomation : Node
         foreach (var a in OS.GetCmdlineUserArgs())
             if (a.StartsWith("--sinif=") && int.TryParse(a.Substring(8), out int n)) cls = (CharacterClass)n; // 1 savaşçı, 2 çevik, 3 büyücü, 4 rahip
         _myName = "Deneme" + (DateTime.UtcNow.Ticks % 10000);
+        foreach (var a in OS.GetCmdlineUserArgs())
+            if (a.StartsWith("--isim=")) _myName = a.Substring(7); // parti denemesinde botlar bu ismi davet eder
         var race = Faction.First;
         foreach (var a in OS.GetCmdlineUserArgs())
             if (a.StartsWith("--irk=") && int.TryParse(a.Substring(6), out int r)) race = (Faction)r; // 1 insan, 2 elf
@@ -118,6 +128,7 @@ public partial class DevAutomation : Node
             else if (a == "--pazar") { await BazaarTour(ui, client); return; }
             else if (a == "--yuvalar") { await ActionBarTest(ui, client); return; }
             else if (a == "--ayarlar") { await GraphicsTest(ui); return; }
+            else if (a == "--parti") { await PartyTest(ui, client); return; }
             else if (a == "--yayla") { await PlateauTour(); return; }
             else if (a == "--kaya") { await RockTour(); return; }
             else if (a == "--ada") { await IslandTour(ui); return; }
@@ -625,6 +636,116 @@ public partial class DevAutomation : Node
         GD.Print("[OTO-TEST] dükkân turu tamam");
     }
 
+    /// Parti: sunucuda botlar (bot -n 3 -irk 1 -parti <isim>) davet eder. Davet ekranı, kabul, HUD'daki parti listesi,
+    /// parti penceresi, parti sohbeti; sonra birlikte canavar kesilir ve ganimetin çantalara sırayla düştüğü görülür.
+    async Task PartyTest(GameUI ui, GameClient client)
+    {
+        var pc = PlayerCombat.Instance;
+        var hud = ui.Hud;
+        for (int i = 0; i < 50 && client.Me == null; i++) await Wait(0.1);
+        // Bir bota dokun: hedef çerçevesinin altında "Partiye davet" çıkar.
+        RemoteEntity bot = null;
+        for (int i = 0; i < 150 && bot == null; i++)
+        {
+            await Wait(0.2);
+            bot = Nearest(EntityKind.Player, e => e.Faction == client.World.Character.Faction);
+        }
+        if (bot != null && !hud.PartyInvite.Visible)
+        {
+            pc.Select(bot);
+            await Wait(0.5);
+            await Shot("parti_oyuncu_hedef");
+            pc.ClearTarget();
+        }
+        for (int i = 0; i < 300 && !hud.PartyInvite.Visible; i++) await Wait(0.1);
+        if (!hud.PartyInvite.Visible) throw new Exception("parti daveti gelmedi");
+        await Wait(0.3);
+        await Shot("parti_davet");
+        hud.PartyInvite.Reply(true);
+        for (int i = 0; i < 100 && !(client.InParty && client.Party.Members.Count >= 2); i++) await Wait(0.1);
+        if (!client.InParty) throw new Exception("partiye girilemedi");
+        await Wait(3.0); // diğer botlar da katılsın, peşimizden gelsin
+        GD.Print($"[OTO-TEST] parti: {client.Party.Members.Count} kişi");
+        client.SendChat(ChatChannel.ChatParty, "Selam parti, hadi canavar kesmeye!");
+        await Wait(1.0);
+        await Shot("parti_hud");
+        hud.Party.Open();
+        await Wait(0.5);
+        await Shot("parti_pencere");
+        hud.Party.Close();
+        hud.ToggleMenu();
+        await Wait(0.4);
+        await Shot("parti_menu");
+        hud.ToggleMenu();
+
+        client.OnChat += m =>
+        {
+            if (m.Channel == ChatChannel.ChatSystem && (m.Text.Contains("parti") || m.Text.Contains(" aldı: ") || m.Text.Contains("Gold")))
+                GD.Print("[OTO-TEST] sohbet: " + m.Text);
+        };
+        // Birlikte canavar kes: kapıdan çık, en yakın canavara saldır.
+        int items0 = client.Inventory?.Items.Count ?? 0;
+        long gold0 = client.Me.Gold;
+        int kills = 0;
+        var dirs = new Vector3[] { new(1, 0, 0), new(0, 0, 1), new(-1, 0, 0), new(0, 0, -1) };
+        for (int round = 0; round < 10 && kills < 3; round++)
+        {
+            var m = Nearest(EntityKind.Monster, e => !e.Dead);
+            for (int dir = 0; m == null && dir < 4; dir++)
+            {
+                await WalkTo(City(), 3);
+                for (int step = 1; m == null && step <= 6; step++)
+                {
+                    var before = LocalPlayer.Instance.GlobalPosition;
+                    await WalkTo(City() + dirs[dir] * (step * 30), 4);
+                    m = Nearest(EntityKind.Monster, e => !e.Dead);
+                    if (LocalPlayer.Instance.GlobalPosition.DistanceTo(before) < 2) break;
+                }
+            }
+            if (m == null) break;
+            pc.Select(m);
+            for (int i = 0; i < 400; i++)
+            {
+                await Wait(0.1);
+                if (client.Me.Hp < client.Me.MaxHp / 3) pc.DrinkPotion(true);
+                if (!IsInstanceValid(m) || m.Dead || client.Me.Dead) break;
+            }
+            if (client.Me.Dead)
+            {
+                client.Revive();
+                await Wait(1.5);
+                continue;
+            }
+            if (IsInstanceValid(m) && m.Dead) kills++;
+            await Wait(1.0);
+            if (kills == 1) await Shot("parti_dovus");
+        }
+        await Wait(1.0);
+        await Shot("parti_ganimet");
+        var chest = Nearest(EntityKind.Chest, e => e.OwnerId == client.MyEntityId);
+        GD.Print($"[OTO-TEST] parti: öldürülen {kills}, çanta {items0} → {client.Inventory?.Items.Count}, Gold {gold0} → {client.Me.Gold}, sandık={(chest != null)}");
+        hud.Inventory.Open();
+        await Wait(0.4);
+        await Shot("parti_canta");
+        hud.Inventory.Close();
+        if (kills == 0) throw new Exception("partiyle canavar kesilemedi");
+        if (chest != null) throw new Exception("partideyken sandık düşmemeli");
+        client.PartyLeave();
+        for (int i = 0; i < 30 && client.InParty; i++) await Wait(0.1);
+        await Wait(0.5);
+        await Shot("parti_ayrildi");
+        if (client.InParty) throw new Exception("partiden ayrılınamadı");
+        // Partide değilken kendi ırkından bir oyuncuya dokun: "Partiye davet" butonu çıkar.
+        var mate = Nearest(EntityKind.Player, e => e.Faction == client.World.Character.Faction);
+        if (mate != null)
+        {
+            hud.PartyInvite.Reply(false);
+            pc.Select(mate);
+            await Wait(0.5);
+            await Shot("parti_oyuncu_hedef");
+        }
+    }
+
     /// Şehrin dirilme noktası (sunucudan; genel.yaml → sehir).
     static Vector3 City()
     {
@@ -854,6 +975,57 @@ public partial class DevAutomation : Node
         GD.Print($"[OTO-TEST] durdurduktan sonra uzaklık: {d0:0.0} m → 2 sn sonra {d1:0.0} m, AutoTarget={(LocalPlayer.Instance.AutoTarget != null)}");
         await Shot("durduruldu_saldir_butonu");
         if (LocalPlayer.Instance.AutoTarget != null) throw new Exception("durdurunca hâlâ canavara yürüyor");
+    }
+
+    /// Kutu açma ve yükseltme efekti (RevealFx), sunucusuz: sahte oyun verisiyle kare kare.
+    async Task RevealShowcase()
+    {
+        var data = new GameData();
+        data.Items.Add(new ItemDef { Id = "altin_kutu", Name = "Altın Kutu", Type = "kutu", Color = "#ffd700" });
+        data.Items.Add(new ItemDef { Id = "orta_can_iksiri", Name = "Orta Can İksiri", Type = "iksir", Color = "#b01e1e" });
+        data.Items.Add(new ItemDef { Id = "gulyabani_pencesi", Name = "Gulyabani Pençesi", Type = "silah", Rare = true, Attack = 30 });
+        data.Items.Add(new ItemDef { Id = "celik_kilic", Name = "Çelik Kılıç", Type = "silah", Attack = 12, Tier = "hafif" });
+        var client = NetworkManager.Instance.Client;
+        client.GetType().GetProperty("Data").GetSetMethod(true).Invoke(client, new object[] { data });
+        var ui = GameUI.Instance;
+        ui.Show(null);
+        var fx = RevealFx.Instance;
+
+        fx.PlayBox("altin_kutu");
+        await Wait(0.15);
+        var box = new BoxOpened { BoxId = "altin_kutu", Gold = 1250 };
+        box.Items.Add(new ItemStack { ItemId = "orta_can_iksiri", Count = 10 });
+        box.Items.Add(new ItemStack { ItemId = "gulyabani_pencesi", Count = 1 });
+        fx.ResolveBox(box);
+        await Wait(0.25);
+        await Shot("kutu_1_titriyor");
+        await Wait(0.45);
+        await Shot("kutu_2_isik_topluyor");
+        await Wait(0.5);
+        await Shot("kutu_3_patlama");
+        await Wait(0.9);
+        await Shot("kutu_4_sonuc");
+        fx.Cancel();
+
+        foreach (var burn in new[] { false, true })
+        {
+            var t = fx.PlayUpgrade("celik_kilic", burn ? 5 : 3, async () =>
+            {
+                await Wait(0.3);
+                return new UpgradeResponse { Result = ResultCode.Ok, Success = !burn, Burned = burn, Plus = burn ? 0 : 4 };
+            });
+            string n = burn ? "yanma" : "basari";
+            await Wait(0.2);
+            await Shot($"yukselt_{n}_1_cekic_kalkik");
+            await Wait(0.02);
+            await Shot($"yukselt_{n}_2_vurus");
+            await Wait(1.3);
+            await Shot($"yukselt_{n}_3_sonuc");
+            await t;
+            await Wait(0.8);
+            await Shot($"yukselt_{n}_4_sonuc");
+            fx.Cancel();
+        }
     }
 
     async Task Wait(double seconds) => await ToSignal(GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
@@ -1232,6 +1404,113 @@ public partial class DevAutomation : Node
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
         await Shot("karakterler_yurume");
+    }
+
+    async Task WeaponLineup()
+    {
+        await Wait(0.5);
+        GameUI.Instance.Visible = false;
+        var stage = new Node3D { Name = "Vitrin", Position = new Vector3(0, 400, 0) };
+        GetTree().Root.AddChild(stage);
+        stage.AddChild(new MeshInstance3D
+        {
+            Mesh = new PlaneMesh { Size = new Vector2(40, 20), Material = new StandardMaterial3D { AlbedoColor = new Color(0.36f, 0.42f, 0.30f) } },
+            Position = new Vector3(0, 0, -2),
+        });
+        var looks = new (CharacterClass cls, Faction race, string model, string renk, string ad)[]
+        {
+            (CharacterClass.ClassWarrior, Faction.First, "ozel_kilic", "#e8202a", "Yakut Ejder Kılıcı"),
+            (CharacterClass.ClassWarrior, Faction.Second, "ozel_kilic", "#ff5ab4", "Gül Dikeni Kılıcı"),
+            (CharacterClass.ClassRogue, Faction.First, "ozel_hancer", "#2ed06a", "Zümrüt Diş Hançer"),
+            (CharacterClass.ClassRogue, Faction.Second, "ozel_hancer", "#6a0820", "Kan Pençesi Hançer"),
+            (CharacterClass.ClassMage, Faction.First, "ozel_asa", "#3a8dff", "Buzul Asası"),
+            (CharacterClass.ClassMage, Faction.Second, "ozel_asa", "#ff5ab4", "Gül Kristali Asası"),
+            (CharacterClass.ClassPriest, Faction.First, "ozel_topuz", "#6a0820", "Bordo Kutsal Topuz"),
+            (CharacterClass.ClassPriest, Faction.Second, "ozel_topuz", "#2ed06a", "Yaprak Topuzu"),
+        };
+        var views = new System.Collections.Generic.List<CharacterView>();
+        for (int i = 0; i < looks.Length; i++)
+        {
+            var l = looks[i];
+            var v = new CharacterView { Name = $"{l.cls}_{l.race}" };
+            stage.AddChild(v);
+            v.Position = new Vector3(-7f + i * 2f, 0, 0);
+            v.Setup(l.cls, l.race);
+            v.SetWeaponLook(l.model, new Color(l.renk), true);
+            v.AddChild(new Label3D
+            {
+                Text = l.ad, FontSize = 36, PixelSize = 0.006f, Position = new Vector3(0, v.NameTagHeight, 0),
+                Modulate = new Color(l.renk).Lightened(0.3f),
+                Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, OutlineSize = 8,
+            });
+            views.Add(v);
+        }
+        var cam = new Camera3D { Fov = 40 };
+        stage.AddChild(cam);
+        cam.Position = new Vector3(0, 2.4f, 13.5f);
+        cam.LookAt(stage.Position + new Vector3(0, 1.0f, 0));
+        cam.MakeCurrent();
+        await Wait(1.5);
+        await Shot("silahlar_durma");
+        foreach (var v in views) v.PlayAttack(false);
+        await Wait(0.35);
+        await Shot("silahlar_saldiri");
+        await Wait(1.2);
+        for (int i = 0; i < views.Count; i += 2)
+        {
+            var p = views[i].Position;
+            cam.Position = new Vector3(p.X + 1.0f, 1.7f, 2.6f);
+            cam.LookAt(stage.Position + new Vector3(p.X + 1.0f, 1.1f, 0));
+            await Wait(0.4);
+            await Shot("silahlar_yakin_" + (i / 2 + 1));
+        }
+        // Standart silah: özel modeli olmayan silahlar sınıfın kendi silahını rengine boyar.
+        var std = new[] { "#b0b0b0", "#d4b04a", "#8fd0e0", "#4a7ad0", "#d4a017", "#9aa0a8", "#d0d4dc", "#4a7ad0" };
+        for (int i = 0; i < views.Count; i++) views[i].SetWeaponLook("", new Color(std[i]), false);
+        cam.Position = new Vector3(0, 2.4f, 13.5f);
+        cam.LookAt(stage.Position + new Vector3(0, 1.0f, 0));
+        await Wait(0.5);
+        await Shot("silahlar_standart");
+    }
+
+    async Task WeaponIcons()
+    {
+        GameUI.Instance.Visible = false;
+        string yaml = ProjectSettings.GlobalizePath("res://") + "../server/data/esyalar.yaml";
+        var rx = new System.Text.RegularExpressions.Regex(@"kod:\s*(\w+).*model:\s*(\w+).*renk:\s*""(#[0-9a-fA-F]{6})""");
+        var vp = new SubViewport { Size = new Vector2I(256, 256), TransparentBg = true, OwnWorld3D = true,
+            RenderTargetUpdateMode = SubViewport.UpdateMode.Always, Msaa3D = Viewport.Msaa.Msaa4X };
+        AddChild(vp);
+        var env = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.ClearColor, AmbientLightSource = Godot.Environment.AmbientSource.Color,
+            AmbientLightColor = new Color(0.8f, 0.8f, 0.85f), AmbientLightEnergy = 0.6f, TonemapMode = Godot.Environment.ToneMapper.Aces };
+        vp.AddChild(new WorldEnvironment { Environment = env });
+        vp.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-40, 30, 0), LightEnergy = 1.6f });
+        var cam = new Camera3D { Projection = Camera3D.ProjectionType.Orthogonal, Size = 1.08f, Position = new Vector3(0, 0, 3) };
+        vp.AddChild(cam);
+        cam.MakeCurrent();
+        int n = 0;
+        foreach (var line in System.IO.File.ReadAllLines(yaml))
+        {
+            var m = rx.Match(line);
+            if (!m.Success) continue;
+            string kod = m.Groups[1].Value, model = m.Groups[2].Value;
+            var scene = ResourceLoader.Load<PackedScene>(CharacterView.WeaponDir + model + ".glb");
+            if (scene == null) continue;
+            var w = scene.Instantiate<Node3D>();
+            // Model: sap y=0, uç y=1. Çapraz koy: sap sol altta, uç sağ üstte.
+            w.RotationDegrees = new Vector3(0, 0, -45);
+            w.Position = new Vector3(-0.35f, -0.35f, 0);
+            vp.AddChild(w);
+            CharacterView.PaintWeaponNode(w, new Color(m.Groups[3].Value), 1.6f);
+            await Wait(0.4);
+            var img = vp.GetTexture().GetImage();
+            img.Resize(128, 128, Image.Interpolation.Lanczos);
+            img.SavePng($"res://Esya/Ikon/{kod}.png");
+            GD.Print($"[OTO-TEST] ikon {kod}");
+            w.QueueFree();
+            n++;
+        }
+        GD.Print($"[OTO-TEST] {n} silah ikonu");
     }
 
     /// Menü → Ayarlar: her grafik kalitesini uygula, değerleri yaz, ekran görüntüsü al.

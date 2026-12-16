@@ -321,6 +321,7 @@ const (
 	ChatChannel_CHAT_SYSTEM   ChatChannel = 3 // sunucudan sadece sana (XP, eşya kazandın vb.)
 	ChatChannel_CHAT_ANNOUNCE ChatChannel = 4 // sunucudan herkese (nadir eşya duyurusu vb.)
 	ChatChannel_CHAT_TRADE    ChatChannel = 5 // Pazar kanalı: tüm sunucu, alım-satım konuşmaları ve pazar duyuruları
+	ChatChannel_CHAT_PARTY    ChatChannel = 6 // partideki herkes (partide değilsen gönderilemez)
 )
 
 // Enum value maps for ChatChannel.
@@ -332,6 +333,7 @@ var (
 		3: "CHAT_SYSTEM",
 		4: "CHAT_ANNOUNCE",
 		5: "CHAT_TRADE",
+		6: "CHAT_PARTY",
 	}
 	ChatChannel_value = map[string]int32{
 		"CHAT_LOCAL":    0,
@@ -340,6 +342,7 @@ var (
 		"CHAT_SYSTEM":   3,
 		"CHAT_ANNOUNCE": 4,
 		"CHAT_TRADE":    5,
+		"CHAT_PARTY":    6,
 	}
 )
 
@@ -1602,7 +1605,10 @@ type EntityInfo struct {
 	OwnerId  uint32                 `protobuf:"varint,14,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"` // sandıkta: açabilecek oyuncunun varlık numarası
 	// Pazar tezgâhında: satıcının tabelası (boşsa yazmaz). Tezgâh, satıcı oyundan çıksa da durur;
 	// name satıcının adı, class/level satıcının sınıfı ve seviyesi, hp tezgâhtaki ilan sayısı.
-	Title         string `protobuf:"bytes,20,opt,name=title,proto3" json:"title,omitempty"`
+	Title string `protobuf:"bytes,20,opt,name=title,proto3" json:"title,omitempty"`
+	// Oyuncuda: kuşandığı silahın eşya kodu (boşsa silahsız). İstemci eldeki modeli buna göre seçer.
+	// Silah değişince sunucu bu varlığı spawns içinde yeniden gönderir.
+	Weapon        string `protobuf:"bytes,21,opt,name=weapon,proto3" json:"weapon,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1738,6 +1744,13 @@ func (x *EntityInfo) GetOwnerId() uint32 {
 func (x *EntityInfo) GetTitle() string {
 	if x != nil {
 		return x.Title
+	}
+	return ""
+}
+
+func (x *EntityInfo) GetWeapon() string {
+	if x != nil {
+		return x.Weapon
 	}
 	return ""
 }
@@ -3173,6 +3186,8 @@ type ItemDef struct {
 	Color         string                 `protobuf:"bytes,20,opt,name=color,proto3" json:"color,omitempty"`    // "#rrggbb", simge rengi
 	Unique        bool                   `protobuf:"varint,21,opt,name=unique,proto3" json:"unique,omitempty"` // boss eşyası (adı altın renginde)
 	Tier          string                 `protobuf:"bytes,22,opt,name=tier,proto3" json:"tier,omitempty"`      // yükseltilebilen eşyada kademe: hafif, orta, yuksek (değilse boş)
+	Model         string                 `protobuf:"bytes,23,opt,name=model,proto3" json:"model,omitempty"`    // silahın elde görünen 3B modeli (client-godot/Silahlar/<model>.glb); boşsa sınıfın standart silahı
+	Source        string                 `protobuf:"bytes,24,opt,name=source,proto3" json:"source,omitempty"`  // "boss": sadece bosstan, "kutu": sadece kutudan çıkar (boşsa normal)
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3357,6 +3372,20 @@ func (x *ItemDef) GetUnique() bool {
 func (x *ItemDef) GetTier() string {
 	if x != nil {
 		return x.Tier
+	}
+	return ""
+}
+
+func (x *ItemDef) GetModel() string {
+	if x != nil {
+		return x.Model
+	}
+	return ""
+}
+
+func (x *ItemDef) GetSource() string {
+	if x != nil {
+		return x.Source
 	}
 	return ""
 }
@@ -6908,6 +6937,524 @@ func (x *EventNotice) GetSeconds() int32 {
 	return 0
 }
 
+// Bir oyuncuyu partiye davet et (isimle ya da dokunduğun oyuncunun varlık numarasıyla).
+// Partin yoksa davet kabul edilince parti kurulur; varsa sadece lider davet edebilir.
+type PartyInviteRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TargetName    string                 `protobuf:"bytes,1,opt,name=target_name,json=targetName,proto3" json:"target_name,omitempty"`
+	TargetId      uint32                 `protobuf:"varint,2,opt,name=target_id,json=targetId,proto3" json:"target_id,omitempty"` // 0 ise target_name kullanılır
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PartyInviteRequest) Reset() {
+	*x = PartyInviteRequest{}
+	mi := &file_game_proto_msgTypes[92]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PartyInviteRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PartyInviteRequest) ProtoMessage() {}
+
+func (x *PartyInviteRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_game_proto_msgTypes[92]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PartyInviteRequest.ProtoReflect.Descriptor instead.
+func (*PartyInviteRequest) Descriptor() ([]byte, []int) {
+	return file_game_proto_rawDescGZIP(), []int{92}
+}
+
+func (x *PartyInviteRequest) GetTargetName() string {
+	if x != nil {
+		return x.TargetName
+	}
+	return ""
+}
+
+func (x *PartyInviteRequest) GetTargetId() uint32 {
+	if x != nil {
+		return x.TargetId
+	}
+	return 0
+}
+
+// Sana gelen davet: istemci Kabul / Reddet gösterir.
+type PartyInvite struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	FromName      string                 `protobuf:"bytes,1,opt,name=from_name,json=fromName,proto3" json:"from_name,omitempty"`
+	FromId        uint32                 `protobuf:"varint,2,opt,name=from_id,json=fromId,proto3" json:"from_id,omitempty"`
+	ExpiresMs     int64                  `protobuf:"varint,3,opt,name=expires_ms,json=expiresMs,proto3" json:"expires_ms,omitempty"` // bu ana kadar cevap verilebilir (Unix ms)
+	Members       int32                  `protobuf:"varint,4,opt,name=members,proto3" json:"members,omitempty"`                      // davet edenin partisindeki kişi sayısı (partisi yoksa 1)
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PartyInvite) Reset() {
+	*x = PartyInvite{}
+	mi := &file_game_proto_msgTypes[93]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PartyInvite) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PartyInvite) ProtoMessage() {}
+
+func (x *PartyInvite) ProtoReflect() protoreflect.Message {
+	mi := &file_game_proto_msgTypes[93]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PartyInvite.ProtoReflect.Descriptor instead.
+func (*PartyInvite) Descriptor() ([]byte, []int) {
+	return file_game_proto_rawDescGZIP(), []int{93}
+}
+
+func (x *PartyInvite) GetFromName() string {
+	if x != nil {
+		return x.FromName
+	}
+	return ""
+}
+
+func (x *PartyInvite) GetFromId() uint32 {
+	if x != nil {
+		return x.FromId
+	}
+	return 0
+}
+
+func (x *PartyInvite) GetExpiresMs() int64 {
+	if x != nil {
+		return x.ExpiresMs
+	}
+	return 0
+}
+
+func (x *PartyInvite) GetMembers() int32 {
+	if x != nil {
+		return x.Members
+	}
+	return 0
+}
+
+type PartyInviteReply struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	FromName      string                 `protobuf:"bytes,1,opt,name=from_name,json=fromName,proto3" json:"from_name,omitempty"`
+	Accept        bool                   `protobuf:"varint,2,opt,name=accept,proto3" json:"accept,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PartyInviteReply) Reset() {
+	*x = PartyInviteReply{}
+	mi := &file_game_proto_msgTypes[94]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PartyInviteReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PartyInviteReply) ProtoMessage() {}
+
+func (x *PartyInviteReply) ProtoReflect() protoreflect.Message {
+	mi := &file_game_proto_msgTypes[94]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PartyInviteReply.ProtoReflect.Descriptor instead.
+func (*PartyInviteReply) Descriptor() ([]byte, []int) {
+	return file_game_proto_rawDescGZIP(), []int{94}
+}
+
+func (x *PartyInviteReply) GetFromName() string {
+	if x != nil {
+		return x.FromName
+	}
+	return ""
+}
+
+func (x *PartyInviteReply) GetAccept() bool {
+	if x != nil {
+		return x.Accept
+	}
+	return false
+}
+
+type PartyLeaveRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PartyLeaveRequest) Reset() {
+	*x = PartyLeaveRequest{}
+	mi := &file_game_proto_msgTypes[95]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PartyLeaveRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PartyLeaveRequest) ProtoMessage() {}
+
+func (x *PartyLeaveRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_game_proto_msgTypes[95]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PartyLeaveRequest.ProtoReflect.Descriptor instead.
+func (*PartyLeaveRequest) Descriptor() ([]byte, []int) {
+	return file_game_proto_rawDescGZIP(), []int{95}
+}
+
+// Lider bir üyeyi partiden çıkarır.
+type PartyKickRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	CharacterId   int64                  `protobuf:"varint,1,opt,name=character_id,json=characterId,proto3" json:"character_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PartyKickRequest) Reset() {
+	*x = PartyKickRequest{}
+	mi := &file_game_proto_msgTypes[96]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PartyKickRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PartyKickRequest) ProtoMessage() {}
+
+func (x *PartyKickRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_game_proto_msgTypes[96]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PartyKickRequest.ProtoReflect.Descriptor instead.
+func (*PartyKickRequest) Descriptor() ([]byte, []int) {
+	return file_game_proto_rawDescGZIP(), []int{96}
+}
+
+func (x *PartyKickRequest) GetCharacterId() int64 {
+	if x != nil {
+		return x.CharacterId
+	}
+	return 0
+}
+
+// Lider liderliği başka üyeye verir.
+type PartyLeaderRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	CharacterId   int64                  `protobuf:"varint,1,opt,name=character_id,json=characterId,proto3" json:"character_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PartyLeaderRequest) Reset() {
+	*x = PartyLeaderRequest{}
+	mi := &file_game_proto_msgTypes[97]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PartyLeaderRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PartyLeaderRequest) ProtoMessage() {}
+
+func (x *PartyLeaderRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_game_proto_msgTypes[97]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PartyLeaderRequest.ProtoReflect.Descriptor instead.
+func (*PartyLeaderRequest) Descriptor() ([]byte, []int) {
+	return file_game_proto_rawDescGZIP(), []int{97}
+}
+
+func (x *PartyLeaderRequest) GetCharacterId() int64 {
+	if x != nil {
+		return x.CharacterId
+	}
+	return 0
+}
+
+type PartyMember struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	CharacterId   int64                  `protobuf:"varint,1,opt,name=character_id,json=characterId,proto3" json:"character_id,omitempty"`
+	EntityId      uint32                 `protobuf:"varint,2,opt,name=entity_id,json=entityId,proto3" json:"entity_id,omitempty"`
+	Name          string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	Class         CharacterClass         `protobuf:"varint,4,opt,name=class,proto3,enum=mmo.CharacterClass" json:"class,omitempty"`
+	Level         int32                  `protobuf:"varint,5,opt,name=level,proto3" json:"level,omitempty"`
+	Hp            int32                  `protobuf:"varint,6,opt,name=hp,proto3" json:"hp,omitempty"`
+	MaxHp         int32                  `protobuf:"varint,7,opt,name=max_hp,json=maxHp,proto3" json:"max_hp,omitempty"`
+	Mp            int32                  `protobuf:"varint,8,opt,name=mp,proto3" json:"mp,omitempty"`
+	MaxMp         int32                  `protobuf:"varint,9,opt,name=max_mp,json=maxMp,proto3" json:"max_mp,omitempty"`
+	Leader        bool                   `protobuf:"varint,10,opt,name=leader,proto3" json:"leader,omitempty"`
+	Online        bool                   `protobuf:"varint,11,opt,name=online,proto3" json:"online,omitempty"` // bağlantısı kopmuşsa false (30 sn bekler)
+	Dead          bool                   `protobuf:"varint,12,opt,name=dead,proto3" json:"dead,omitempty"`
+	MapId         int32                  `protobuf:"varint,13,opt,name=map_id,json=mapId,proto3" json:"map_id,omitempty"`
+	Position      *Vec2                  `protobuf:"bytes,14,opt,name=position,proto3" json:"position,omitempty"`
+	NextLoot      bool                   `protobuf:"varint,15,opt,name=next_loot,json=nextLoot,proto3" json:"next_loot,omitempty"` // sıradaki ganimet bu üyeye düşecek
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PartyMember) Reset() {
+	*x = PartyMember{}
+	mi := &file_game_proto_msgTypes[98]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PartyMember) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PartyMember) ProtoMessage() {}
+
+func (x *PartyMember) ProtoReflect() protoreflect.Message {
+	mi := &file_game_proto_msgTypes[98]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PartyMember.ProtoReflect.Descriptor instead.
+func (*PartyMember) Descriptor() ([]byte, []int) {
+	return file_game_proto_rawDescGZIP(), []int{98}
+}
+
+func (x *PartyMember) GetCharacterId() int64 {
+	if x != nil {
+		return x.CharacterId
+	}
+	return 0
+}
+
+func (x *PartyMember) GetEntityId() uint32 {
+	if x != nil {
+		return x.EntityId
+	}
+	return 0
+}
+
+func (x *PartyMember) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *PartyMember) GetClass() CharacterClass {
+	if x != nil {
+		return x.Class
+	}
+	return CharacterClass_CLASS_NONE
+}
+
+func (x *PartyMember) GetLevel() int32 {
+	if x != nil {
+		return x.Level
+	}
+	return 0
+}
+
+func (x *PartyMember) GetHp() int32 {
+	if x != nil {
+		return x.Hp
+	}
+	return 0
+}
+
+func (x *PartyMember) GetMaxHp() int32 {
+	if x != nil {
+		return x.MaxHp
+	}
+	return 0
+}
+
+func (x *PartyMember) GetMp() int32 {
+	if x != nil {
+		return x.Mp
+	}
+	return 0
+}
+
+func (x *PartyMember) GetMaxMp() int32 {
+	if x != nil {
+		return x.MaxMp
+	}
+	return 0
+}
+
+func (x *PartyMember) GetLeader() bool {
+	if x != nil {
+		return x.Leader
+	}
+	return false
+}
+
+func (x *PartyMember) GetOnline() bool {
+	if x != nil {
+		return x.Online
+	}
+	return false
+}
+
+func (x *PartyMember) GetDead() bool {
+	if x != nil {
+		return x.Dead
+	}
+	return false
+}
+
+func (x *PartyMember) GetMapId() int32 {
+	if x != nil {
+		return x.MapId
+	}
+	return 0
+}
+
+func (x *PartyMember) GetPosition() *Vec2 {
+	if x != nil {
+		return x.Position
+	}
+	return nil
+}
+
+func (x *PartyMember) GetNextLoot() bool {
+	if x != nil {
+		return x.NextLoot
+	}
+	return false
+}
+
+// Partinin durumu: değişince ve saniyede bir (can/konum için) gelir. members boşsa partide değilsin.
+type PartyState struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Members       []*PartyMember         `protobuf:"bytes,1,rep,name=members,proto3" json:"members,omitempty"`
+	MaxMembers    int32                  `protobuf:"varint,2,opt,name=max_members,json=maxMembers,proto3" json:"max_members,omitempty"`
+	ShareRange    float32                `protobuf:"fixed32,3,opt,name=share_range,json=shareRange,proto3" json:"share_range,omitempty"` // XP/Gold/ganimet bu mesafedeki üyelere paylaşılır (m)
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PartyState) Reset() {
+	*x = PartyState{}
+	mi := &file_game_proto_msgTypes[99]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PartyState) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PartyState) ProtoMessage() {}
+
+func (x *PartyState) ProtoReflect() protoreflect.Message {
+	mi := &file_game_proto_msgTypes[99]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PartyState.ProtoReflect.Descriptor instead.
+func (*PartyState) Descriptor() ([]byte, []int) {
+	return file_game_proto_rawDescGZIP(), []int{99}
+}
+
+func (x *PartyState) GetMembers() []*PartyMember {
+	if x != nil {
+		return x.Members
+	}
+	return nil
+}
+
+func (x *PartyState) GetMaxMembers() int32 {
+	if x != nil {
+		return x.MaxMembers
+	}
+	return 0
+}
+
+func (x *PartyState) GetShareRange() float32 {
+	if x != nil {
+		return x.ShareRange
+	}
+	return 0
+}
+
 type Envelope struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// İstemci istek gönderirken bir sıra numarası koyar; sunucu yanıtta aynısını döner.
@@ -6979,6 +7526,13 @@ type Envelope struct {
 	//	*Envelope_Error
 	//	*Envelope_StallTitleReq
 	//	*Envelope_StallTitleResp
+	//	*Envelope_PartyInviteReq
+	//	*Envelope_PartyInvite
+	//	*Envelope_PartyInviteReply
+	//	*Envelope_PartyLeaveReq
+	//	*Envelope_PartyKickReq
+	//	*Envelope_PartyLeaderReq
+	//	*Envelope_PartyState
 	Payload       isEnvelope_Payload `protobuf_oneof:"payload"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -6986,7 +7540,7 @@ type Envelope struct {
 
 func (x *Envelope) Reset() {
 	*x = Envelope{}
-	mi := &file_game_proto_msgTypes[92]
+	mi := &file_game_proto_msgTypes[100]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6998,7 +7552,7 @@ func (x *Envelope) String() string {
 func (*Envelope) ProtoMessage() {}
 
 func (x *Envelope) ProtoReflect() protoreflect.Message {
-	mi := &file_game_proto_msgTypes[92]
+	mi := &file_game_proto_msgTypes[100]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7011,7 +7565,7 @@ func (x *Envelope) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Envelope.ProtoReflect.Descriptor instead.
 func (*Envelope) Descriptor() ([]byte, []int) {
-	return file_game_proto_rawDescGZIP(), []int{92}
+	return file_game_proto_rawDescGZIP(), []int{100}
 }
 
 func (x *Envelope) GetSeq() uint32 {
@@ -7604,6 +8158,69 @@ func (x *Envelope) GetStallTitleResp() *StallTitleResponse {
 	return nil
 }
 
+func (x *Envelope) GetPartyInviteReq() *PartyInviteRequest {
+	if x != nil {
+		if x, ok := x.Payload.(*Envelope_PartyInviteReq); ok {
+			return x.PartyInviteReq
+		}
+	}
+	return nil
+}
+
+func (x *Envelope) GetPartyInvite() *PartyInvite {
+	if x != nil {
+		if x, ok := x.Payload.(*Envelope_PartyInvite); ok {
+			return x.PartyInvite
+		}
+	}
+	return nil
+}
+
+func (x *Envelope) GetPartyInviteReply() *PartyInviteReply {
+	if x != nil {
+		if x, ok := x.Payload.(*Envelope_PartyInviteReply); ok {
+			return x.PartyInviteReply
+		}
+	}
+	return nil
+}
+
+func (x *Envelope) GetPartyLeaveReq() *PartyLeaveRequest {
+	if x != nil {
+		if x, ok := x.Payload.(*Envelope_PartyLeaveReq); ok {
+			return x.PartyLeaveReq
+		}
+	}
+	return nil
+}
+
+func (x *Envelope) GetPartyKickReq() *PartyKickRequest {
+	if x != nil {
+		if x, ok := x.Payload.(*Envelope_PartyKickReq); ok {
+			return x.PartyKickReq
+		}
+	}
+	return nil
+}
+
+func (x *Envelope) GetPartyLeaderReq() *PartyLeaderRequest {
+	if x != nil {
+		if x, ok := x.Payload.(*Envelope_PartyLeaderReq); ok {
+			return x.PartyLeaderReq
+		}
+	}
+	return nil
+}
+
+func (x *Envelope) GetPartyState() *PartyState {
+	if x != nil {
+		if x, ok := x.Payload.(*Envelope_PartyState); ok {
+			return x.PartyState
+		}
+	}
+	return nil
+}
+
 type isEnvelope_Payload interface {
 	isEnvelope_Payload()
 }
@@ -7874,6 +8491,35 @@ type Envelope_StallTitleResp struct {
 	StallTitleResp *StallTitleResponse `protobuf:"bytes,121,opt,name=stall_title_resp,json=stallTitleResp,proto3,oneof"`
 }
 
+type Envelope_PartyInviteReq struct {
+	// parti (130-139)
+	PartyInviteReq *PartyInviteRequest `protobuf:"bytes,130,opt,name=party_invite_req,json=partyInviteReq,proto3,oneof"`
+}
+
+type Envelope_PartyInvite struct {
+	PartyInvite *PartyInvite `protobuf:"bytes,131,opt,name=party_invite,json=partyInvite,proto3,oneof"`
+}
+
+type Envelope_PartyInviteReply struct {
+	PartyInviteReply *PartyInviteReply `protobuf:"bytes,132,opt,name=party_invite_reply,json=partyInviteReply,proto3,oneof"`
+}
+
+type Envelope_PartyLeaveReq struct {
+	PartyLeaveReq *PartyLeaveRequest `protobuf:"bytes,133,opt,name=party_leave_req,json=partyLeaveReq,proto3,oneof"`
+}
+
+type Envelope_PartyKickReq struct {
+	PartyKickReq *PartyKickRequest `protobuf:"bytes,134,opt,name=party_kick_req,json=partyKickReq,proto3,oneof"`
+}
+
+type Envelope_PartyLeaderReq struct {
+	PartyLeaderReq *PartyLeaderRequest `protobuf:"bytes,135,opt,name=party_leader_req,json=partyLeaderReq,proto3,oneof"`
+}
+
+type Envelope_PartyState struct {
+	PartyState *PartyState `protobuf:"bytes,136,opt,name=party_state,json=partyState,proto3,oneof"`
+}
+
 func (*Envelope_RegisterReq) isEnvelope_Payload() {}
 
 func (*Envelope_RegisterResp) isEnvelope_Payload() {}
@@ -8002,6 +8648,20 @@ func (*Envelope_StallTitleReq) isEnvelope_Payload() {}
 
 func (*Envelope_StallTitleResp) isEnvelope_Payload() {}
 
+func (*Envelope_PartyInviteReq) isEnvelope_Payload() {}
+
+func (*Envelope_PartyInvite) isEnvelope_Payload() {}
+
+func (*Envelope_PartyInviteReply) isEnvelope_Payload() {}
+
+func (*Envelope_PartyLeaveReq) isEnvelope_Payload() {}
+
+func (*Envelope_PartyKickReq) isEnvelope_Payload() {}
+
+func (*Envelope_PartyLeaderReq) isEnvelope_Payload() {}
+
+func (*Envelope_PartyState) isEnvelope_Payload() {}
+
 var File_game_proto protoreflect.FileDescriptor
 
 const file_game_proto_rawDesc = "" +
@@ -8086,7 +8746,7 @@ const file_game_proto_rawDesc = "" +
 	"\x06moving\x18\x03 \x01(\bR\x06moving\"M\n" +
 	"\x12PositionCorrection\x12%\n" +
 	"\bposition\x18\x01 \x01(\v2\t.mmo.Vec2R\bposition\x12\x10\n" +
-	"\x03yaw\x18\x02 \x01(\x02R\x03yaw\"\x90\x03\n" +
+	"\x03yaw\x18\x02 \x01(\x02R\x03yaw\"\xa8\x03\n" +
 	"\n" +
 	"EntityInfo\x12\x1b\n" +
 	"\tentity_id\x18\x01 \x01(\rR\bentityId\x12\x12\n" +
@@ -8104,7 +8764,8 @@ const file_game_proto_rawDesc = "" +
 	"\atype_id\x18\f \x01(\tR\x06typeId\x12\x12\n" +
 	"\x04dead\x18\r \x01(\bR\x04dead\x12\x19\n" +
 	"\bowner_id\x18\x0e \x01(\rR\aownerId\x12\x14\n" +
-	"\x05title\x18\x14 \x01(\tR\x05title\"z\n" +
+	"\x05title\x18\x14 \x01(\tR\x05title\x12\x16\n" +
+	"\x06weapon\x18\x15 \x01(\tR\x06weapon\"z\n" +
 	"\n" +
 	"EntityMove\x12\x1b\n" +
 	"\tentity_id\x18\x01 \x01(\rR\bentityId\x12%\n" +
@@ -8210,7 +8871,7 @@ const file_game_proto_rawDesc = "" +
 	"\tSkillUsed\x12\x19\n" +
 	"\bskill_id\x18\x01 \x01(\tR\askillId\x12\x1f\n" +
 	"\vcooldown_ms\x18\x02 \x01(\x05R\n" +
-	"cooldownMs\"\xa7\x04\n" +
+	"cooldownMs\"\xd5\x04\n" +
 	"\aItemDef\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
@@ -8236,7 +8897,9 @@ const file_game_proto_rawDesc = "" +
 	"\vdescription\x18\x13 \x01(\tR\vdescription\x12\x14\n" +
 	"\x05color\x18\x14 \x01(\tR\x05color\x12\x16\n" +
 	"\x06unique\x18\x15 \x01(\bR\x06unique\x12\x12\n" +
-	"\x04tier\x18\x16 \x01(\tR\x04tier\"\x98\x02\n" +
+	"\x04tier\x18\x16 \x01(\tR\x04tier\x12\x14\n" +
+	"\x05model\x18\x17 \x01(\tR\x05model\x12\x16\n" +
+	"\x06source\x18\x18 \x01(\tR\x06source\"\x98\x02\n" +
 	"\bSkillDef\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12)\n" +
@@ -8526,7 +9189,49 @@ const file_game_proto_rawDesc = "" +
 	"\x04info\x18\x06 \x01(\tR\x04info\";\n" +
 	"\vEventNotice\x12\x12\n" +
 	"\x04text\x18\x01 \x01(\tR\x04text\x12\x18\n" +
-	"\aseconds\x18\x02 \x01(\x05R\aseconds\"\xe2\x1d\n" +
+	"\aseconds\x18\x02 \x01(\x05R\aseconds\"R\n" +
+	"\x12PartyInviteRequest\x12\x1f\n" +
+	"\vtarget_name\x18\x01 \x01(\tR\n" +
+	"targetName\x12\x1b\n" +
+	"\ttarget_id\x18\x02 \x01(\rR\btargetId\"|\n" +
+	"\vPartyInvite\x12\x1b\n" +
+	"\tfrom_name\x18\x01 \x01(\tR\bfromName\x12\x17\n" +
+	"\afrom_id\x18\x02 \x01(\rR\x06fromId\x12\x1d\n" +
+	"\n" +
+	"expires_ms\x18\x03 \x01(\x03R\texpiresMs\x12\x18\n" +
+	"\amembers\x18\x04 \x01(\x05R\amembers\"G\n" +
+	"\x10PartyInviteReply\x12\x1b\n" +
+	"\tfrom_name\x18\x01 \x01(\tR\bfromName\x12\x16\n" +
+	"\x06accept\x18\x02 \x01(\bR\x06accept\"\x13\n" +
+	"\x11PartyLeaveRequest\"5\n" +
+	"\x10PartyKickRequest\x12!\n" +
+	"\fcharacter_id\x18\x01 \x01(\x03R\vcharacterId\"7\n" +
+	"\x12PartyLeaderRequest\x12!\n" +
+	"\fcharacter_id\x18\x01 \x01(\x03R\vcharacterId\"\x8f\x03\n" +
+	"\vPartyMember\x12!\n" +
+	"\fcharacter_id\x18\x01 \x01(\x03R\vcharacterId\x12\x1b\n" +
+	"\tentity_id\x18\x02 \x01(\rR\bentityId\x12\x12\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name\x12)\n" +
+	"\x05class\x18\x04 \x01(\x0e2\x13.mmo.CharacterClassR\x05class\x12\x14\n" +
+	"\x05level\x18\x05 \x01(\x05R\x05level\x12\x0e\n" +
+	"\x02hp\x18\x06 \x01(\x05R\x02hp\x12\x15\n" +
+	"\x06max_hp\x18\a \x01(\x05R\x05maxHp\x12\x0e\n" +
+	"\x02mp\x18\b \x01(\x05R\x02mp\x12\x15\n" +
+	"\x06max_mp\x18\t \x01(\x05R\x05maxMp\x12\x16\n" +
+	"\x06leader\x18\n" +
+	" \x01(\bR\x06leader\x12\x16\n" +
+	"\x06online\x18\v \x01(\bR\x06online\x12\x12\n" +
+	"\x04dead\x18\f \x01(\bR\x04dead\x12\x15\n" +
+	"\x06map_id\x18\r \x01(\x05R\x05mapId\x12%\n" +
+	"\bposition\x18\x0e \x01(\v2\t.mmo.Vec2R\bposition\x12\x1b\n" +
+	"\tnext_loot\x18\x0f \x01(\bR\bnextLoot\"z\n" +
+	"\n" +
+	"PartyState\x12*\n" +
+	"\amembers\x18\x01 \x03(\v2\x10.mmo.PartyMemberR\amembers\x12\x1f\n" +
+	"\vmax_members\x18\x02 \x01(\x05R\n" +
+	"maxMembers\x12\x1f\n" +
+	"\vshare_range\x18\x03 \x01(\x02R\n" +
+	"shareRange\"\xa6!\n" +
 	"\bEnvelope\x12\x10\n" +
 	"\x03seq\x18\x01 \x01(\rR\x03seq\x129\n" +
 	"\fregister_req\x18\n" +
@@ -8610,7 +9315,15 @@ const file_game_proto_rawDesc = "" +
 	"\x04kick\x18\\ \x01(\v2\t.mmo.KickH\x00R\x04kick\x12*\n" +
 	"\x05error\x18] \x01(\v2\x12.mmo.ErrorResponseH\x00R\x05error\x12@\n" +
 	"\x0fstall_title_req\x18x \x01(\v2\x16.mmo.StallTitleRequestH\x00R\rstallTitleReq\x12C\n" +
-	"\x10stall_title_resp\x18y \x01(\v2\x17.mmo.StallTitleResponseH\x00R\x0estallTitleRespB\t\n" +
+	"\x10stall_title_resp\x18y \x01(\v2\x17.mmo.StallTitleResponseH\x00R\x0estallTitleResp\x12D\n" +
+	"\x10party_invite_req\x18\x82\x01 \x01(\v2\x17.mmo.PartyInviteRequestH\x00R\x0epartyInviteReq\x126\n" +
+	"\fparty_invite\x18\x83\x01 \x01(\v2\x10.mmo.PartyInviteH\x00R\vpartyInvite\x12F\n" +
+	"\x12party_invite_reply\x18\x84\x01 \x01(\v2\x15.mmo.PartyInviteReplyH\x00R\x10partyInviteReply\x12A\n" +
+	"\x0fparty_leave_req\x18\x85\x01 \x01(\v2\x16.mmo.PartyLeaveRequestH\x00R\rpartyLeaveReq\x12>\n" +
+	"\x0eparty_kick_req\x18\x86\x01 \x01(\v2\x15.mmo.PartyKickRequestH\x00R\fpartyKickReq\x12D\n" +
+	"\x10party_leader_req\x18\x87\x01 \x01(\v2\x17.mmo.PartyLeaderRequestH\x00R\x0epartyLeaderReq\x123\n" +
+	"\vparty_state\x18\x88\x01 \x01(\v2\x0f.mmo.PartyStateH\x00R\n" +
+	"partyStateB\t\n" +
 	"\apayload*\x95\x05\n" +
 	"\n" +
 	"ResultCode\x12\x06\n" +
@@ -8661,7 +9374,7 @@ const file_game_proto_rawDesc = "" +
 	"\x03HIT\x10\x00\x12\b\n" +
 	"\x04CRIT\x10\x01\x12\b\n" +
 	"\x04MISS\x10\x02\x12\b\n" +
-	"\x04HEAL\x10\x03*t\n" +
+	"\x04HEAL\x10\x03*\x84\x01\n" +
 	"\vChatChannel\x12\x0e\n" +
 	"\n" +
 	"CHAT_LOCAL\x10\x00\x12\x0f\n" +
@@ -8670,7 +9383,9 @@ const file_game_proto_rawDesc = "" +
 	"\vCHAT_SYSTEM\x10\x03\x12\x11\n" +
 	"\rCHAT_ANNOUNCE\x10\x04\x12\x0e\n" +
 	"\n" +
-	"CHAT_TRADE\x10\x05*Q\n" +
+	"CHAT_TRADE\x10\x05\x12\x0e\n" +
+	"\n" +
+	"CHAT_PARTY\x10\x06*Q\n" +
 	"\bStatType\x12\r\n" +
 	"\tSTAT_NONE\x10\x00\x12\f\n" +
 	"\bSTAT_STR\x10\x01\x12\f\n" +
@@ -8707,7 +9422,7 @@ func file_game_proto_rawDescGZIP() []byte {
 }
 
 var file_game_proto_enumTypes = make([]protoimpl.EnumInfo, 7)
-var file_game_proto_msgTypes = make([]protoimpl.MessageInfo, 93)
+var file_game_proto_msgTypes = make([]protoimpl.MessageInfo, 101)
 var file_game_proto_goTypes = []any{
 	(ResultCode)(0),                 // 0: mmo.ResultCode
 	(CharacterClass)(0),             // 1: mmo.CharacterClass
@@ -8808,7 +9523,15 @@ var file_game_proto_goTypes = []any{
 	(*EventReply)(nil),              // 96: mmo.EventReply
 	(*EventStatus)(nil),             // 97: mmo.EventStatus
 	(*EventNotice)(nil),             // 98: mmo.EventNotice
-	(*Envelope)(nil),                // 99: mmo.Envelope
+	(*PartyInviteRequest)(nil),      // 99: mmo.PartyInviteRequest
+	(*PartyInvite)(nil),             // 100: mmo.PartyInvite
+	(*PartyInviteReply)(nil),        // 101: mmo.PartyInviteReply
+	(*PartyLeaveRequest)(nil),       // 102: mmo.PartyLeaveRequest
+	(*PartyKickRequest)(nil),        // 103: mmo.PartyKickRequest
+	(*PartyLeaderRequest)(nil),      // 104: mmo.PartyLeaderRequest
+	(*PartyMember)(nil),             // 105: mmo.PartyMember
+	(*PartyState)(nil),              // 106: mmo.PartyState
+	(*Envelope)(nil),                // 107: mmo.Envelope
 }
 var file_game_proto_depIdxs = []int32{
 	1,   // 0: mmo.CharacterSummary.class:type_name -> mmo.CharacterClass
@@ -8893,75 +9616,85 @@ var file_game_proto_depIdxs = []int32{
 	89,  // 79: mmo.RewardState.login_days:type_name -> mmo.LoginRewardDay
 	90,  // 80: mmo.RewardState.quests:type_name -> mmo.QuestInfo
 	44,  // 81: mmo.BoxOpened.items:type_name -> mmo.ItemStack
-	9,   // 82: mmo.Envelope.register_req:type_name -> mmo.RegisterRequest
-	10,  // 83: mmo.Envelope.register_resp:type_name -> mmo.RegisterResponse
-	11,  // 84: mmo.Envelope.login_req:type_name -> mmo.LoginRequest
-	12,  // 85: mmo.Envelope.login_resp:type_name -> mmo.LoginResponse
-	13,  // 86: mmo.Envelope.char_list_req:type_name -> mmo.CharacterListRequest
-	14,  // 87: mmo.Envelope.char_list_resp:type_name -> mmo.CharacterListResponse
-	15,  // 88: mmo.Envelope.create_char_req:type_name -> mmo.CreateCharacterRequest
-	16,  // 89: mmo.Envelope.create_char_resp:type_name -> mmo.CreateCharacterResponse
-	17,  // 90: mmo.Envelope.select_char_req:type_name -> mmo.SelectCharacterRequest
-	18,  // 91: mmo.Envelope.select_char_resp:type_name -> mmo.SelectCharacterResponse
-	19,  // 92: mmo.Envelope.enter_world_req:type_name -> mmo.EnterWorldRequest
-	20,  // 93: mmo.Envelope.enter_world_resp:type_name -> mmo.EnterWorldResponse
-	21,  // 94: mmo.Envelope.resume_req:type_name -> mmo.ResumeRequest
-	22,  // 95: mmo.Envelope.resume_resp:type_name -> mmo.ResumeResponse
-	23,  // 96: mmo.Envelope.move_req:type_name -> mmo.MoveRequest
-	24,  // 97: mmo.Envelope.correction:type_name -> mmo.PositionCorrection
-	27,  // 98: mmo.Envelope.world_update:type_name -> mmo.WorldUpdate
-	30,  // 99: mmo.Envelope.chat_send:type_name -> mmo.ChatSend
-	31,  // 100: mmo.Envelope.chat_msg:type_name -> mmo.ChatMessage
-	32,  // 101: mmo.Envelope.attack_req:type_name -> mmo.AttackRequest
-	33,  // 102: mmo.Envelope.use_skill_req:type_name -> mmo.UseSkillRequest
-	34,  // 103: mmo.Envelope.use_item_req:type_name -> mmo.UseItemRequest
-	35,  // 104: mmo.Envelope.unequip_req:type_name -> mmo.UnequipRequest
-	36,  // 105: mmo.Envelope.shop_buy_req:type_name -> mmo.ShopBuyRequest
-	37,  // 106: mmo.Envelope.shop_sell_req:type_name -> mmo.ShopSellRequest
-	38,  // 107: mmo.Envelope.add_stat_req:type_name -> mmo.AddStatRequest
-	39,  // 108: mmo.Envelope.revive_req:type_name -> mmo.ReviveRequest
-	40,  // 109: mmo.Envelope.open_chest_req:type_name -> mmo.OpenChestRequest
-	41,  // 110: mmo.Envelope.take_chest_req:type_name -> mmo.TakeChestRequest
-	43,  // 111: mmo.Envelope.player_state:type_name -> mmo.PlayerState
-	46,  // 112: mmo.Envelope.inventory:type_name -> mmo.InventoryState
-	52,  // 113: mmo.Envelope.game_data:type_name -> mmo.GameData
-	47,  // 114: mmo.Envelope.skill_used:type_name -> mmo.SkillUsed
-	42,  // 115: mmo.Envelope.chest_contents:type_name -> mmo.ChestContents
-	75,  // 116: mmo.Envelope.market_search_req:type_name -> mmo.MarketSearchRequest
-	76,  // 117: mmo.Envelope.market_search_resp:type_name -> mmo.MarketSearchResponse
-	77,  // 118: mmo.Envelope.market_list_req:type_name -> mmo.MarketListRequest
-	78,  // 119: mmo.Envelope.market_list_resp:type_name -> mmo.MarketListResponse
-	79,  // 120: mmo.Envelope.market_buy_req:type_name -> mmo.MarketBuyRequest
-	80,  // 121: mmo.Envelope.market_buy_resp:type_name -> mmo.MarketBuyResponse
-	81,  // 122: mmo.Envelope.market_cancel_req:type_name -> mmo.MarketCancelRequest
-	82,  // 123: mmo.Envelope.market_cancel_resp:type_name -> mmo.MarketCancelResponse
-	66,  // 124: mmo.Envelope.upgrade_req:type_name -> mmo.UpgradeRequest
-	67,  // 125: mmo.Envelope.upgrade_resp:type_name -> mmo.UpgradeResponse
-	91,  // 126: mmo.Envelope.reward_state:type_name -> mmo.RewardState
-	92,  // 127: mmo.Envelope.claim_login_req:type_name -> mmo.ClaimLoginRewardRequest
-	93,  // 128: mmo.Envelope.claim_quest_req:type_name -> mmo.ClaimQuestRequest
-	94,  // 129: mmo.Envelope.box_opened:type_name -> mmo.BoxOpened
-	95,  // 130: mmo.Envelope.event_invite:type_name -> mmo.EventInvite
-	96,  // 131: mmo.Envelope.event_reply:type_name -> mmo.EventReply
-	97,  // 132: mmo.Envelope.event_status:type_name -> mmo.EventStatus
-	98,  // 133: mmo.Envelope.event_notice:type_name -> mmo.EventNotice
-	68,  // 134: mmo.Envelope.inv_move_req:type_name -> mmo.InventoryMoveRequest
-	69,  // 135: mmo.Envelope.bank_open_req:type_name -> mmo.BankOpenRequest
-	70,  // 136: mmo.Envelope.bank_state:type_name -> mmo.BankState
-	71,  // 137: mmo.Envelope.bank_deposit_req:type_name -> mmo.BankDepositRequest
-	72,  // 138: mmo.Envelope.bank_withdraw_req:type_name -> mmo.BankWithdrawRequest
-	73,  // 139: mmo.Envelope.bank_move_req:type_name -> mmo.BankMoveRequest
-	85,  // 140: mmo.Envelope.ping:type_name -> mmo.Ping
-	86,  // 141: mmo.Envelope.pong:type_name -> mmo.Pong
-	87,  // 142: mmo.Envelope.kick:type_name -> mmo.Kick
-	88,  // 143: mmo.Envelope.error:type_name -> mmo.ErrorResponse
-	83,  // 144: mmo.Envelope.stall_title_req:type_name -> mmo.StallTitleRequest
-	84,  // 145: mmo.Envelope.stall_title_resp:type_name -> mmo.StallTitleResponse
-	146, // [146:146] is the sub-list for method output_type
-	146, // [146:146] is the sub-list for method input_type
-	146, // [146:146] is the sub-list for extension type_name
-	146, // [146:146] is the sub-list for extension extendee
-	0,   // [0:146] is the sub-list for field type_name
+	1,   // 82: mmo.PartyMember.class:type_name -> mmo.CharacterClass
+	7,   // 83: mmo.PartyMember.position:type_name -> mmo.Vec2
+	105, // 84: mmo.PartyState.members:type_name -> mmo.PartyMember
+	9,   // 85: mmo.Envelope.register_req:type_name -> mmo.RegisterRequest
+	10,  // 86: mmo.Envelope.register_resp:type_name -> mmo.RegisterResponse
+	11,  // 87: mmo.Envelope.login_req:type_name -> mmo.LoginRequest
+	12,  // 88: mmo.Envelope.login_resp:type_name -> mmo.LoginResponse
+	13,  // 89: mmo.Envelope.char_list_req:type_name -> mmo.CharacterListRequest
+	14,  // 90: mmo.Envelope.char_list_resp:type_name -> mmo.CharacterListResponse
+	15,  // 91: mmo.Envelope.create_char_req:type_name -> mmo.CreateCharacterRequest
+	16,  // 92: mmo.Envelope.create_char_resp:type_name -> mmo.CreateCharacterResponse
+	17,  // 93: mmo.Envelope.select_char_req:type_name -> mmo.SelectCharacterRequest
+	18,  // 94: mmo.Envelope.select_char_resp:type_name -> mmo.SelectCharacterResponse
+	19,  // 95: mmo.Envelope.enter_world_req:type_name -> mmo.EnterWorldRequest
+	20,  // 96: mmo.Envelope.enter_world_resp:type_name -> mmo.EnterWorldResponse
+	21,  // 97: mmo.Envelope.resume_req:type_name -> mmo.ResumeRequest
+	22,  // 98: mmo.Envelope.resume_resp:type_name -> mmo.ResumeResponse
+	23,  // 99: mmo.Envelope.move_req:type_name -> mmo.MoveRequest
+	24,  // 100: mmo.Envelope.correction:type_name -> mmo.PositionCorrection
+	27,  // 101: mmo.Envelope.world_update:type_name -> mmo.WorldUpdate
+	30,  // 102: mmo.Envelope.chat_send:type_name -> mmo.ChatSend
+	31,  // 103: mmo.Envelope.chat_msg:type_name -> mmo.ChatMessage
+	32,  // 104: mmo.Envelope.attack_req:type_name -> mmo.AttackRequest
+	33,  // 105: mmo.Envelope.use_skill_req:type_name -> mmo.UseSkillRequest
+	34,  // 106: mmo.Envelope.use_item_req:type_name -> mmo.UseItemRequest
+	35,  // 107: mmo.Envelope.unequip_req:type_name -> mmo.UnequipRequest
+	36,  // 108: mmo.Envelope.shop_buy_req:type_name -> mmo.ShopBuyRequest
+	37,  // 109: mmo.Envelope.shop_sell_req:type_name -> mmo.ShopSellRequest
+	38,  // 110: mmo.Envelope.add_stat_req:type_name -> mmo.AddStatRequest
+	39,  // 111: mmo.Envelope.revive_req:type_name -> mmo.ReviveRequest
+	40,  // 112: mmo.Envelope.open_chest_req:type_name -> mmo.OpenChestRequest
+	41,  // 113: mmo.Envelope.take_chest_req:type_name -> mmo.TakeChestRequest
+	43,  // 114: mmo.Envelope.player_state:type_name -> mmo.PlayerState
+	46,  // 115: mmo.Envelope.inventory:type_name -> mmo.InventoryState
+	52,  // 116: mmo.Envelope.game_data:type_name -> mmo.GameData
+	47,  // 117: mmo.Envelope.skill_used:type_name -> mmo.SkillUsed
+	42,  // 118: mmo.Envelope.chest_contents:type_name -> mmo.ChestContents
+	75,  // 119: mmo.Envelope.market_search_req:type_name -> mmo.MarketSearchRequest
+	76,  // 120: mmo.Envelope.market_search_resp:type_name -> mmo.MarketSearchResponse
+	77,  // 121: mmo.Envelope.market_list_req:type_name -> mmo.MarketListRequest
+	78,  // 122: mmo.Envelope.market_list_resp:type_name -> mmo.MarketListResponse
+	79,  // 123: mmo.Envelope.market_buy_req:type_name -> mmo.MarketBuyRequest
+	80,  // 124: mmo.Envelope.market_buy_resp:type_name -> mmo.MarketBuyResponse
+	81,  // 125: mmo.Envelope.market_cancel_req:type_name -> mmo.MarketCancelRequest
+	82,  // 126: mmo.Envelope.market_cancel_resp:type_name -> mmo.MarketCancelResponse
+	66,  // 127: mmo.Envelope.upgrade_req:type_name -> mmo.UpgradeRequest
+	67,  // 128: mmo.Envelope.upgrade_resp:type_name -> mmo.UpgradeResponse
+	91,  // 129: mmo.Envelope.reward_state:type_name -> mmo.RewardState
+	92,  // 130: mmo.Envelope.claim_login_req:type_name -> mmo.ClaimLoginRewardRequest
+	93,  // 131: mmo.Envelope.claim_quest_req:type_name -> mmo.ClaimQuestRequest
+	94,  // 132: mmo.Envelope.box_opened:type_name -> mmo.BoxOpened
+	95,  // 133: mmo.Envelope.event_invite:type_name -> mmo.EventInvite
+	96,  // 134: mmo.Envelope.event_reply:type_name -> mmo.EventReply
+	97,  // 135: mmo.Envelope.event_status:type_name -> mmo.EventStatus
+	98,  // 136: mmo.Envelope.event_notice:type_name -> mmo.EventNotice
+	68,  // 137: mmo.Envelope.inv_move_req:type_name -> mmo.InventoryMoveRequest
+	69,  // 138: mmo.Envelope.bank_open_req:type_name -> mmo.BankOpenRequest
+	70,  // 139: mmo.Envelope.bank_state:type_name -> mmo.BankState
+	71,  // 140: mmo.Envelope.bank_deposit_req:type_name -> mmo.BankDepositRequest
+	72,  // 141: mmo.Envelope.bank_withdraw_req:type_name -> mmo.BankWithdrawRequest
+	73,  // 142: mmo.Envelope.bank_move_req:type_name -> mmo.BankMoveRequest
+	85,  // 143: mmo.Envelope.ping:type_name -> mmo.Ping
+	86,  // 144: mmo.Envelope.pong:type_name -> mmo.Pong
+	87,  // 145: mmo.Envelope.kick:type_name -> mmo.Kick
+	88,  // 146: mmo.Envelope.error:type_name -> mmo.ErrorResponse
+	83,  // 147: mmo.Envelope.stall_title_req:type_name -> mmo.StallTitleRequest
+	84,  // 148: mmo.Envelope.stall_title_resp:type_name -> mmo.StallTitleResponse
+	99,  // 149: mmo.Envelope.party_invite_req:type_name -> mmo.PartyInviteRequest
+	100, // 150: mmo.Envelope.party_invite:type_name -> mmo.PartyInvite
+	101, // 151: mmo.Envelope.party_invite_reply:type_name -> mmo.PartyInviteReply
+	102, // 152: mmo.Envelope.party_leave_req:type_name -> mmo.PartyLeaveRequest
+	103, // 153: mmo.Envelope.party_kick_req:type_name -> mmo.PartyKickRequest
+	104, // 154: mmo.Envelope.party_leader_req:type_name -> mmo.PartyLeaderRequest
+	106, // 155: mmo.Envelope.party_state:type_name -> mmo.PartyState
+	156, // [156:156] is the sub-list for method output_type
+	156, // [156:156] is the sub-list for method input_type
+	156, // [156:156] is the sub-list for extension type_name
+	156, // [156:156] is the sub-list for extension extendee
+	0,   // [0:156] is the sub-list for field type_name
 }
 
 func init() { file_game_proto_init() }
@@ -8969,7 +9702,7 @@ func file_game_proto_init() {
 	if File_game_proto != nil {
 		return
 	}
-	file_game_proto_msgTypes[92].OneofWrappers = []any{
+	file_game_proto_msgTypes[100].OneofWrappers = []any{
 		(*Envelope_RegisterReq)(nil),
 		(*Envelope_RegisterResp)(nil),
 		(*Envelope_LoginReq)(nil),
@@ -9034,6 +9767,13 @@ func file_game_proto_init() {
 		(*Envelope_Error)(nil),
 		(*Envelope_StallTitleReq)(nil),
 		(*Envelope_StallTitleResp)(nil),
+		(*Envelope_PartyInviteReq)(nil),
+		(*Envelope_PartyInvite)(nil),
+		(*Envelope_PartyInviteReply)(nil),
+		(*Envelope_PartyLeaveReq)(nil),
+		(*Envelope_PartyKickReq)(nil),
+		(*Envelope_PartyLeaderReq)(nil),
+		(*Envelope_PartyState)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
@@ -9041,7 +9781,7 @@ func file_game_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_game_proto_rawDesc), len(file_game_proto_rawDesc)),
 			NumEnums:      7,
-			NumMessages:   93,
+			NumMessages:   101,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

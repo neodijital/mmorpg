@@ -65,6 +65,11 @@ namespace Mmo.Net
         public event Action<EventInvite> OnEventInvite;
         public event Action<EventStatus> OnEventStatus;
         public event Action<EventNotice> OnEventNotice;
+        /// Parti: aynı ırktan en fazla 8 kişi. Party null ya da üyesiz = partide değilsin.
+        public PartyState Party { get; private set; }
+        public event Action<PartyState> OnPartyState;
+        public event Action<PartyInvite> OnPartyInvite;
+        public bool InParty => Party != null && Party.Members.Count > 0;
 
         NetConnection _login;
         NetConnection _game;
@@ -211,6 +216,18 @@ namespace Mmo.Net
         public void ClaimQuest(string questId) =>
             SendGame(new Envelope { ClaimQuestReq = new ClaimQuestRequest { QuestId = questId } });
 
+        public void PartyInviteByName(string name) =>
+            SendGame(new Envelope { PartyInviteReq = new PartyInviteRequest { TargetName = name ?? "" } });
+        public void PartyInviteById(uint entityId) =>
+            SendGame(new Envelope { PartyInviteReq = new PartyInviteRequest { TargetId = entityId } });
+        public void ReplyParty(string fromName, bool accept) =>
+            SendGame(new Envelope { PartyInviteReply = new PartyInviteReply { FromName = fromName ?? "", Accept = accept } });
+        public void PartyLeave() => SendGame(new Envelope { PartyLeaveReq = new PartyLeaveRequest() });
+        public void PartyKick(long characterId) =>
+            SendGame(new Envelope { PartyKickReq = new PartyKickRequest { CharacterId = characterId } });
+        public void PartyMakeLeader(long characterId) =>
+            SendGame(new Envelope { PartyLeaderReq = new PartyLeaderRequest { CharacterId = characterId } });
+
         public void ReplyEvent(string eventId, bool accept) =>
             SendGame(new Envelope { EventReply = new EventReply { EventId = eventId, Accept = accept } });
 
@@ -277,6 +294,9 @@ namespace Mmo.Net
                 case Envelope.PayloadOneofCase.Pong: PingMs = (int)(NowMs() - env.Pong.ClientTimeMs); break;
                 case Envelope.PayloadOneofCase.Error: OnServerError?.Invoke(env.Error); break;
                 case Envelope.PayloadOneofCase.GameData:
+                    // Yeni giriş: partideysek sunucu hemen ardından PartyState gönderir.
+                    Party = null;
+                    OnPartyState?.Invoke(null);
                     Data = env.GameData;
                     OnGameData?.Invoke(Data);
                     break;
@@ -303,6 +323,11 @@ namespace Mmo.Net
                 case Envelope.PayloadOneofCase.EventInvite: OnEventInvite?.Invoke(env.EventInvite); break;
                 case Envelope.PayloadOneofCase.EventStatus: OnEventStatus?.Invoke(env.EventStatus); break;
                 case Envelope.PayloadOneofCase.EventNotice: OnEventNotice?.Invoke(env.EventNotice); break;
+                case Envelope.PayloadOneofCase.PartyState:
+                    Party = env.PartyState;
+                    OnPartyState?.Invoke(Party);
+                    break;
+                case Envelope.PayloadOneofCase.PartyInvite: OnPartyInvite?.Invoke(env.PartyInvite); break;
                 case Envelope.PayloadOneofCase.Kick:
                     // Atıldıysak yeniden bağlanmaya çalışma.
                     _resumeToken = null;

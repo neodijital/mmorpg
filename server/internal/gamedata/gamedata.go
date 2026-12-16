@@ -190,6 +190,14 @@ type DropKurali struct {
 	BosslaraUygula   bool    `yaml:"bosslara_uygula"`
 }
 
+// Parti: aynı ırktan oyuncular birlikte canavar keser.
+type Parti struct {
+	EnFazlaUye       int     `yaml:"en_fazla_uye"`
+	PaylasimMesafesi float64 `yaml:"paylasim_mesafesi"`
+	XPBonusUyeBasina float64 `yaml:"xp_bonus_uye_basina"`
+	DavetSuresi      float64 `yaml:"davet_suresi"`
+}
+
 type Genel struct {
 	Dovus     Dovus      `yaml:"dovus"`
 	Yenilenme Yenilenme  `yaml:"yenilenme"`
@@ -200,6 +208,7 @@ type Genel struct {
 	XP        XPKurali   `yaml:"xp"`
 	Pazar     Pazar      `yaml:"pazar"`
 	Drop      DropKurali `yaml:"drop"`
+	Parti     Parti      `yaml:"parti"`
 }
 
 // ---------------- siniflar.yaml ----------------
@@ -573,6 +582,11 @@ type Item struct {
 	Yigin    int      `yaml:"yigin"`
 	Renk     string   `yaml:"renk"`
 	Aciklama string   `yaml:"aciklama"`
+	// Kaynak: "boss" ise sadece bosslardan, "kutu" ise sadece kutulardan çıkar (doğrulamada denetlenir).
+	Kaynak string `yaml:"kaynak"`
+	// Model: silahın elde görünen 3B modeli (client-godot/Silahlar/<model>.glb). Boşsa sınıfın standart silahı,
+	// renk tonuyla boyanır.
+	Model string `yaml:"model"`
 
 	Slot    pb.EquipSlot        `yaml:"-"`
 	Classes []pb.CharacterClass `yaml:"-"`
@@ -1266,6 +1280,21 @@ func Load(dir string) (*Data, error) {
 	if g.Envanter.BankaYuva < 5 || g.Envanter.BankaYuva > 300 {
 		bad("genel.yaml: envanter.banka_yuva_sayisi 5 ile 300 arasında olmalı")
 	}
+	if g.Parti.EnFazlaUye == 0 {
+		g.Parti.EnFazlaUye = 8
+	}
+	if g.Parti.PaylasimMesafesi == 0 {
+		g.Parti.PaylasimMesafesi = 60
+	}
+	if g.Parti.DavetSuresi == 0 {
+		g.Parti.DavetSuresi = 30
+	}
+	if g.Parti.EnFazlaUye < 2 || g.Parti.EnFazlaUye > 40 {
+		bad("genel.yaml: parti.en_fazla_uye 2 ile 40 arasında olmalı")
+	}
+	if g.Parti.PaylasimMesafesi < 0 || g.Parti.XPBonusUyeBasina < 0 || g.Parti.DavetSuresi < 0 {
+		bad("genel.yaml: parti değerleri eksi olamaz")
+	}
 	if g.Yenilenme.Aralik <= 0 {
 		bad("genel.yaml: yenilenme.aralik 0'dan büyük olmalı")
 	}
@@ -1320,6 +1349,7 @@ func Load(dir string) (*Data, error) {
 	}
 
 	d.loadEvents(&ef, bad)
+	d.validateSources(bad)
 
 	if len(errs) > 0 {
 		return nil, errors.Join(errs...)
@@ -1664,4 +1694,68 @@ func (d *Data) WorldMax() (float32, float32) {
 		mz = max(mz, h.Size)
 	}
 	return mx, mz
+}
+
+// validateSources, "kaynak" yazılı eşyaların sadece kendi kaynağından çıktığını denetler:
+// kaynak: boss olan eşya sadece boss canavarlardan, kaynak: kutu olan sadece kutulardan düşebilir; ikisi de dükkânda satılmaz.
+func (d *Data) validateSources(bad func(string, ...any)) {
+	for _, it := range d.ItemOrder {
+		switch it.Kaynak {
+		case "", "boss", "kutu":
+		default:
+			bad("esyalar.yaml: %s: kaynak %q olamaz (boss veya kutu)", it.Kod, it.Kaynak)
+		}
+		if it.Kaynak != "" && it.Dukkanda {
+			bad("esyalar.yaml: %s: kaynak: %s olan eşya dükkânda satılamaz", it.Kod, it.Kaynak)
+		}
+	}
+	// check, canavardan düşen bir eşyayı denetler.
+	check := func(where string, boss bool, id string) {
+		it := d.Items[id]
+		if it == nil {
+			return
+		}
+		switch {
+		case it.Kaynak == "boss" && !boss:
+			bad("%s: %s sadece bosslardan düşmeli (kaynak: boss)", where, id)
+		case it.Kaynak == "kutu":
+			bad("%s: %s sadece kutulardan çıkmalı (kaynak: kutu)", where, id)
+		}
+	}
+	pool := func(where string, boss bool, kod string) {
+		if h := d.Pools[kod]; h != nil {
+			for _, he := range h.Esyalar {
+				check(where+" (havuz "+kod+")", boss, he.Esya)
+			}
+		}
+	}
+	for _, m := range d.MonsterOrder {
+		where := "canavarlar.yaml: " + m.Kod
+		for _, dr := range m.Dusenler {
+			if dr.Havuz != "" {
+				pool(where, m.Boss, dr.Havuz)
+			} else {
+				check(where, m.Boss, dr.Esya)
+			}
+		}
+		for _, k := range m.Kesin {
+			check(where, m.Boss, k.Esya)
+		}
+		if m.ListedenBir != nil {
+			for _, sc := range m.ListedenBir.Secenekler {
+				if sc.Havuz != "" {
+					pool(where, m.Boss, sc.Havuz)
+				} else {
+					check(where, m.Boss, sc.Esya)
+				}
+			}
+		}
+	}
+	for _, b := range d.Boxes {
+		for _, r := range b.Icerik {
+			if it := d.Items[r.Item.Item]; it != nil && it.Kaynak == "boss" {
+				bad("kutular.yaml: %s: %s sadece bosslardan düşmeli (kaynak: boss)", b.Esya, it.Kod)
+			}
+		}
+	}
 }
