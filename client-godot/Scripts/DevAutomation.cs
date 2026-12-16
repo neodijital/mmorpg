@@ -10,6 +10,7 @@
 //                  anlarının ekran görüntüsünü alır
 //   --canavarlar: sunucusuz; 3B modelli canavarları ve ganimet sandığını dizip durma, yürüme, saldırı, darbe ve
 //                 ölüm anlarının ekran görüntüsünü alır
+//   --kaya: Kızıl Kanyon'un Meshy kumtaşı sütunları ve kayaları (RockFormations.cs): beş oluşuma oyun kamerası yüksekliğinden
 //   --yayla: yaylaların (Plateaus.cs, Meshy platosu) Çayırlar ve Kızıl Kanyon'dan ekran görüntüsü
 //   --ada: şehrin adası (Island.cs): şehirde oyuncu gözünden, kuş bakışı, adanın havadan görünüşü, kapıdan çıkış, büyük harita
 //   --yuvalar: skill/iksir yuvalarını sürükle-bırak ile düzenleme ve Saldır/Durdur butonu
@@ -118,6 +119,7 @@ public partial class DevAutomation : Node
             else if (a == "--yuvalar") { await ActionBarTest(ui, client); return; }
             else if (a == "--ayarlar") { await GraphicsTest(ui); return; }
             else if (a == "--yayla") { await PlateauTour(); return; }
+            else if (a == "--kaya") { await RockTour(); return; }
             else if (a == "--ada") { await IslandTour(ui); return; }
 
         client.SendChat(ChatChannel.ChatLocal, "Merhaba, burası yakın sohbet!");
@@ -916,6 +918,58 @@ public partial class DevAutomation : Node
         }
         // Oyuncunun kamerasıyla: en yakın yaylaya dönük.
         cam.QueueFree();
+        await Wait(0.5);
+    }
+
+    /// --kaya: Kızıl Kanyon'daki kaya oluşumlarına (RockFormations.cs) yürünebilir yerden, oyun kamerası yüksekliğinden bakar.
+    async Task RockTour()
+    {
+        await Wait(3.0);
+        // Kızıl Kanyon (4. harita); Er Meydanı da aynı temayı kullanır.
+        var root = GetTree().Root.FindChild("Harita4", true, false)?.FindChild("KayaOlusumlari", false, false) as Node3D;
+        if (root == null) throw new Exception("kaya oluşumu yok");
+        var big = new System.Collections.Generic.List<Vector3>();
+        foreach (var ch in root.GetChildren())
+        {
+            if (ch is not MultiMeshInstance3D mmi) continue;
+            string n = mmi.Name;
+            if (!(n.StartsWith("Kit_KizilKule") || n.StartsWith("Kit_KizilSivri"))) continue;
+            for (int i = 0; i < mmi.Multimesh.InstanceCount; i++) big.Add(mmi.Multimesh.GetInstanceTransform(i).Origin);
+        }
+        GD.Print($"[OTO-TEST] büyük kaya oluşumu: {big.Count}");
+        if (big.Count == 0) throw new Exception("büyük kaya yok");
+        var cam = new Camera3D { Fov = 55, Far = 900 };
+        GetTree().Root.AddChild(cam);
+        GameUI.Instance.Hud.Visible = false;
+        // Harita ortasına yakın, birbirinden uzak beş oluşum.
+        float mapX = Mathf.Floor(big[0].X / 1536f) * 1536f;
+        var mid = new Vector3(mapX + 512, 0, 512);
+        big.Sort((a, b) => a.DistanceSquaredTo(mid).CompareTo(b.DistanceSquaredTo(mid)));
+        var pick = new System.Collections.Generic.List<Vector3>();
+        foreach (var b in big)
+        {
+            bool far = true;
+            foreach (var q in pick) if (q.DistanceTo(b) < 140f) far = false;
+            if (far) pick.Add(b);
+            if (pick.Count >= 5) break;
+        }
+        for (int k = 0; k < pick.Count; k++)
+        {
+            var t = pick[k];
+            var toMid = new Vector3(mid.X - t.X, 0, mid.Z - t.Z);
+            if (toMid.LengthSquared() < 1f) toMid = new Vector3(0, 0, 1);
+            toMid = toMid.Normalized().Rotated(Vector3.Up, 0.5f);
+            var eye = t + toMid * 45f;
+            for (float d = 45f; d < 300f && !Terrain.Walkable(eye.X, eye.Z); d += 10f) eye = t + toMid * d;
+            eye.Y = Terrain.Height(eye.X, eye.Z) + 12f;
+            cam.GlobalPosition = eye;
+            cam.MakeCurrent();
+            cam.LookAt(new Vector3(t.X, t.Y + 6f, t.Z));
+            await Wait(1.0);
+            await Shot("kaya_" + k);
+        }
+        cam.QueueFree();
+        GameUI.Instance.Hud.Visible = true;
         await Wait(0.5);
     }
 

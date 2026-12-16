@@ -136,7 +136,7 @@ public partial class WorldBuilder : Node3D
         foreach (var g in m.Gates) gates.Add(new Vector2(g.Pos.X, g.Pos.Z));
         Color? rock = string.IsNullOrEmpty(m.RockColor) ? null : GameDB.ParseColor(m.RockColor, new Color(0.5f, 0.5f, 0.52f));
         float castleHalf = m.Castle != null ? m.Castle.Half : 0f;
-        var node = BuildZone("Harita" + m.Id, th, area, m.Density, (ulong)(1000 + m.Id), rock, city, m.CityRadius, gates, terrain, castleHalf,
+        var node = BuildZone("Harita" + m.Id, m.Id, th, area, m.Density, (ulong)(1000 + m.Id), rock, city, m.CityRadius, gates, terrain, castleHalf,
             m.Castle != null && m.Castle.Gate > 0 ? m.Castle.Gate : 12f);
         if (m.Castle != null && m.Castle.Half > 0)
         {
@@ -156,7 +156,7 @@ public partial class WorldBuilder : Node3D
             Bazaar.Build(node, cityDef);
     }
 
-    Node3D BuildZone(string name, Nature.Theme th, Rect2 area, float density, ulong seed, Color? rock,
+    Node3D BuildZone(string name, int mapId, Nature.Theme th, Rect2 area, float density, ulong seed, Color? rock,
         Vector2? city, float cityRadius, System.Collections.Generic.List<Vector2> gates, TerrainMap terrain, float castleHalf, float gateW = 12f)
     {
         var node = new Node3D { Name = name };
@@ -190,7 +190,7 @@ public partial class WorldBuilder : Node3D
                 rings.Add(city.Value + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * rad);
             }
         }
-        Nature.Scatter(node, th, area, density, seed, rock, (p, d) =>
+        bool Blocked(Vector2 p, Nature.Decor d)
         {
             // Yollar (şehirde dört yöne, bölgelerde güneyden kuzeye) ve geçitler açık kalsın.
             if (Mathf.Abs(p.X - center.X) < pathClear) return true;
@@ -208,7 +208,11 @@ public partial class WorldBuilder : Node3D
             // Dik yamaçta ve uçurumda ağaç/çalı olmaz (kayalar olabilir).
             if (terrain != null && !terrain.WalkableLocal(p.X - area.Position.X, p.Y) && !d.Rock) return true;
             return false;
-        }, rings, terrain);
+        }
+        Nature.Scatter(node, th, area, density, seed, rock, Blocked, rings, terrain);
+        // Kızıl Kanyon: yaylaların ve kanyon duvarlarının dibine Meshy kumtaşı sütunları ve kayaları (RockFormations.cs).
+        var rockDecor = new Nature.Decor(1f, 1f, 1f) { Rock = true };
+        RockFormations.Build(node, mapId, th, area, seed, terrain, p => Blocked(p, rockDecor));
         return node;
     }
 

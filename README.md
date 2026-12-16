@@ -77,6 +77,12 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   Şehrin içinde Meshy'de yapılmış 24 ev (beş çeşit: iki katlı ev, Roma evi, dar taş ev, tenteli dükkân, han), meydanda iki mermer
   çeşme, kuzey kapısında iki heykel; sunucu bunların yerini surlar gibi yürünemez yapar (`arazi.go → CityBuildings`, istemcide
   `CityBuildings.cs`, aynı formül).
+- **Kızıl Kanyon'un kayaları (0.26.0):** eski basit, tek renkli kayaların yerine Meshy'nin kumtaşı modelleri ve onlardan türetilen
+  yedi çeşit: katmanlı kumtaşı sütunu, sütunun üst kısmından kemer, inceltilmiş sivri kule, dikili taş (yatan kayraktan),
+  cevherli kaya, basık kaya ve kayrak. Büyük parçalar rastgele saçılmaz: yaylaların uçurum dibine, kanyon duvarlarının eteğine, iç
+  dağların eteğine ve düzlükte seyrek kule öbekleri halinde; düzlükte ara sıra küçük taş bahçeleri. Kod
+  `client-godot/Scripts/Game/RockFormations.cs`, modeller `client-godot/Doga/Bitki/Kit_Kizil*`, hazırlama
+  [tools/meshy/OKU.md](tools/meshy/OKU.md) → "Kızıl Kanyon kayaları". Yürünebilirlik değişmedi (sunucunun arazisi).
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;
   `server/guncelleme/` klasöründe daha yeni bir APK varsa "Güncelle" der ve tarayıcıyla indirtir. APK depoda tutulmaz
   (GitHub 100 MB sınırı): PR main'e birleşince GitHub Actions APK'yı derleyip GitHub Releases'e ekler, sunucunun otomatik güncelleme betiği oradan kendisi indirir.
