@@ -279,6 +279,17 @@ public static class HudArt
                 ci.DrawRect(new Rect2(c + new Vector2(s * 0.16f, s * 0.08f), new Vector2(s * 0.24f, s * 0.27f)), col);
                 Text(ci, "1", c + new Vector2(0, -s * 0.1f), (int)(s * 0.24f), new Color(0, 0, 0, 0.6f * col.A), 0);
                 break;
+            case "parti":
+                // Üç kişi: ortadaki önde.
+                foreach (float dx in new[] { -0.3f, 0.3f })
+                {
+                    var sc = new Color(col, col.A * 0.65f);
+                    ci.DrawCircle(c + new Vector2(s * dx, -s * 0.2f), s * 0.13f, sc);
+                    Poly(ci, c + new Vector2(s * dx, -s * 0.02f), s * 0.6f, 0, sc, -0.7f, 0.85f, -0.62f, 0.3f, -0.35f, 0.1f, 0.35f, 0.1f, 0.62f, 0.3f, 0.7f, 0.85f);
+                }
+                ci.DrawCircle(c + new Vector2(0, -s * 0.14f), s * 0.17f, col);
+                Poly(ci, c + new Vector2(0, s * 0.1f), s * 0.75f, 0, col, -0.7f, 0.85f, -0.62f, 0.3f, -0.35f, 0.1f, 0.35f, 0.1f, 0.62f, 0.3f, 0.7f, 0.85f);
+                break;
             case "arkadas":
                 ci.DrawCircle(c + new Vector2(s * 0.16f, -s * 0.22f), s * 0.15f, new Color(col, col.A * 0.7f));
                 Poly(ci, c + new Vector2(s * 0.16f, 0), s * 0.75f, 0, new Color(col, col.A * 0.7f), -0.7f, 0.85f, -0.62f, 0.3f, -0.35f, 0.1f, 0.35f, 0.1f, 0.62f, 0.3f, 0.7f, 0.85f);

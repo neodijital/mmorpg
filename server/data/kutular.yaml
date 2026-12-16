@@ -22,6 +22,11 @@ kutular:
       - { esya: "orta_mana_iksiri x10", sans: 40 }
       - { esya: "buyuk_can_iksiri x3", sans: 15 }
       - { esya: kurt_postu_zirh, sans: 3 }
+      # özel kutu silahları (kaynak: kutu): her biri ayrı zar, toplam ~%2
+      - { esya: safir_kilic, sans: 0.5 }
+      - { esya: zumrut_dis_hancer, sans: 0.5 }
+      - { esya: gul_kristali_asasi, sans: 0.5 }
+      - { esya: yaprak_topuzu, sans: 0.5 }
       - { esya: yildiz_tasi_yuzugu, sans: 0.2 }
 
   - esya: altin_kutu
@@ -33,3 +38,12 @@ kutular:
       - { esya: yildiz_tasi_yuzugu, sans: 1 }
       - { esya: altin_kartal_kolyesi, sans: 0.3 }
       - { esya: simurg_tuyu_kupesi, sans: 0.3 }
+      # özel kutu silahları (kaynak: kutu)
+      - { esya: safir_kilic, sans: 1 }
+      - { esya: zumrut_dis_hancer, sans: 1 }
+      - { esya: gul_kristali_asasi, sans: 1 }
+      - { esya: yaprak_topuzu, sans: 1 }
+      - { esya: gul_dikeni_kilici, sans: 0.5 }
+      - { esya: buz_kesen_hancer, sans: 0.5 }
+      - { esya: alev_asasi, sans: 0.5 }
+      - { esya: gok_topuzu, sans: 0.5 }

@@ -104,6 +104,9 @@ public partial class GameUI : CanvasLayer
         CharacterSelect = AddScreen(new CharacterSelectScreen { Name = "KarakterSecEkrani" });
         CharacterCreate = AddScreen(new CharacterCreateScreen { Name = "KarakterOlusturEkrani" });
 
+        // Kutu açma / yükseltme efekti (oyun ekranının ve pencerelerin üstünde, bildirimlerin altında).
+        top.AddChild(UiKit.Fill(new RevealFx { Name = "Efekt" }));
+
         // Üst katmanlar: bildirim, yeniden bağlanma, bekleme, mesaj kutusu.
         _toast = UiKit.Label(top, "", UiTheme.FontNormal, null, HorizontalAlignment.Center);
         _toast.AddThemeConstantOverride("outline_size", 10);

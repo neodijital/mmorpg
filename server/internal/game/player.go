@@ -26,6 +26,10 @@ func (w *World) recalc(p *Player) {
 	}
 	p.MP = min(p.MP, p.dv.MaxMP)
 	p.stateDirty = true
+	if wpn := p.inv.Equip[pb.EquipSlot_EQUIP_WEAPON]; wpn != p.Weapon {
+		p.Weapon = wpn
+		p.lookDirty = true
+	}
 }
 
 // freePoints, dağıtılmamış serbest puan.

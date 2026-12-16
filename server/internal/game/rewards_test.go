@@ -109,7 +109,15 @@ func TestDailyQuest(t *testing.T) {
 
 func TestOpenBox(t *testing.T) {
 	w := testWorld()
-	p, _ := join(t, w, 1, "Ayse", 100, 100)
+	h := w.data.Genel.Sehir.Hazinedar
+	// Hazinedar'dan uzakta kutu açılmaz.
+	far, _ := join(t, w, 3, "Uzak", 100, 100)
+	far.inv.Add(w.data, "bronz_kutu", 1)
+	w.handleUseItem(far, &pb.UseItemRequest{Slot: slotOf(far, "bronz_kutu")})
+	if far.inv.Count("bronz_kutu") != 1 {
+		t.Fatal("kutu Hazinedar'dan uzakta açılmamalı")
+	}
+	p, _ := join(t, w, 1, "Ayse", h.X, h.Z+2)
 	box := w.data.Boxes["altin_kutu"]
 	p.inv.Add(w.data, "altin_kutu", 50)
 	gold := p.gold
@@ -124,7 +132,7 @@ func TestOpenBox(t *testing.T) {
 	}
 	// Çanta doluyken (kutunun açtığı tek yer iki eşyaya yetmez) kutu kaybolmamalı.
 	w2 := testWorld()
-	q, _ := join(t, w2, 2, "Veli", 100, 100)
+	q, _ := join(t, w2, 2, "Veli", h.X, h.Z+2)
 	q.inv.Add(w2.data, "bronz_kutu", 1)
 	for i := 0; i < 200; i++ {
 		q.inv.Add(w2.data, "domuz_derisi_eldiven", 1)
@@ -133,5 +141,20 @@ func TestOpenBox(t *testing.T) {
 	w2.handleUseItem(q, &pb.UseItemRequest{Slot: slotOf(q, "bronz_kutu")})
 	if q.inv.Count("bronz_kutu") != 1 {
 		t.Fatal("çanta doluyken kutu geri verilmeli")
+	}
+}
+
+func TestDelayedRuns(t *testing.T) {
+	w := testWorld()
+	n := 0
+	w.after(time.Hour, func() { n += 10 })
+	w.after(0, func() { n++ })
+	w.runDelayed(time.Now())
+	if n != 1 || len(w.delayed) != 1 {
+		t.Fatalf("yalnız zamanı gelen çalışmalı: n=%d kalan=%d", n, len(w.delayed))
+	}
+	w.runDelayed(time.Now().Add(2 * time.Hour))
+	if n != 11 || len(w.delayed) != 0 {
+		t.Fatalf("hepsi çalışmalı: n=%d", n)
 	}
 }
