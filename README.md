@@ -168,6 +168,11 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   dirence bakar (yüzük alev, küpe buz, kolye yıldırım; kemer Kılıç/Hançer Savunması). **Yeni skill'ler**: her sınıfa 15-55.
   seviyelerde 6-7 skill ve süreli etki sistemi (sersemletme, dondurma, kafes, körlük, yavaşlatma, görünmezlik, kalkanlar,
   güçlendirme/zayıflatma, atılma, ışınlanma, diriltme, Kutsal Alan; `server/internal/game/effects.go`, `skills.go`).
+- **İkinci canavar model paketi:** Meshy'de yapılan 7 yeni yaratık, modeli olmayan (basit şekille çizilen) canavarlara bağlandı;
+  renk ve boy farkıyla 13 canavar artık 3B modelli: Bataklık Trolü ve Trol Şefi (kalkanlı dev), Ork Savaşçısı ve Ork Savaş Beyi
+  (zırhlı ork), Ork Okçusu (hobgoblin okçu), Harpi ve Kanyon Akbabası (karga-adam), Alev Kartalı (ateş kuşu), Kara Cam Akrebi,
+  Kum Akrebi ve Dev Akrep (lav akrebi), Ateş Semenderi ve Yaşlı Semender (kertenkele). Liste:
+  [client-godot/Canavarlar/KAYNAKLAR.md](client-godot/Canavarlar/KAYNAKLAR.md). Görmek için `--oto-test --canavarlar2`.
 - **Irklar arası PvP (0.40.0-0.41.0, kurgu 16):** şehir ve bölgeler güvenli; öbür ırka yalnız `pvp: true` haritalarda
   (**Savaş Ovası** ve War Camp Area), iki taraf da en az 35. seviyeyken saldırılır. Irk kampları karşılıklı köşelerde,
   ölen kendi kampında korumasız doğar. Öldürmek 10 puan (5'ten fazla seviye farkında yarı ya da 1,5 kat; aynı oyuncu 10

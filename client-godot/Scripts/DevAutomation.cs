@@ -10,6 +10,7 @@
 //                  anlarının ekran görüntüsünü alır
 //   --canavarlar: sunucusuz; 3B modelli canavarları ve ganimet sandığını dizip durma, yürüme, saldırı, darbe ve
 //                 ölüm anlarının ekran görüntüsünü alır
+//   --canavarlar2: aynısı, ikinci model paketiyle (ork, trol, harpi/akbaba, akrepler, semenderler, alev kartalı)
 //   --kaya: Kızıl Kanyon'un Meshy kumtaşı sütunları ve kayaları (RockFormations.cs): beş oluşuma oyun kamerası yüksekliğinden
 //   --silahlar: sunucusuz; 4 sınıf × 2 ırk karakterin elinde özel silahlar (Silahlar/*.glb, renk tonlarıyla):
 //               durma, saldırı, yakın planlar ve standart silahın boyanmış hali
@@ -86,7 +87,8 @@ public partial class DevAutomation : Node
         foreach (var a in OS.GetCmdlineUserArgs())
         {
             if (a == "--karakterler") { await CharacterLineup(); return; }
-            if (a == "--canavarlar") { await MonsterLineup(); return; }
+            if (a == "--canavarlar") { await MonsterLineup(false); return; }
+            if (a == "--canavarlar2") { await MonsterLineup(true); return; }
             if (a == "--binekler") { await MountLineup(); return; }
             if (a == "--silahlar") { await WeaponLineup(); return; }
             if (a == "--yeni-silahlar") { await NewWeaponLineup(); return; }
@@ -1662,7 +1664,7 @@ public partial class DevAutomation : Node
         await Shot("halka_yakin");
     }
 
-    async Task MonsterLineup()
+    async Task MonsterLineup(bool yeni)
     {
         await Wait(0.5);
         GameUI.Instance.Visible = false;
@@ -1681,6 +1683,14 @@ public partial class DevAutomation : Node
             ("orman_goblini", "Orman Goblini", 0.8f), ("goblin_samani", "Goblin Şamanı", 0.85f), ("goblin_krali", "Goblin Kralı", 1.3f),
             ("tas_dev", "Taş Dev", 1.6f),
         };
+        if (yeni) list = new (string id, string ad, float boyut)[]
+        {
+            ("bataklik_trolu", "Bataklık Trolü", 1.5f), ("trol_sefi", "Trol Şefi", 1.9f),
+            ("ork_savascisi", "Ork Savaşçısı", 1.2f), ("ork_okcusu", "Ork Okçusu", 1.1f), ("ork_savas_beyi", "Ork Savaş Beyi", 1.5f),
+            ("kanyon_akbabasi", "Kanyon Akbabası", 1.0f), ("harpi", "Harpi", 1.1f), ("alev_kartali", "Alev Kartalı", 1.3f),
+            ("kum_akrebi", "Kum Akrebi", 1.0f), ("dev_akrep", "Dev Akrep", 1.8f), ("kara_cam_akrebi", "Kara Cam Akrebi", 1.1f),
+            ("ates_semenderi", "Ateş Semenderi", 1.2f), ("yasli_semender", "Yaşlı Semender", 1.9f),
+        };
         var views = new System.Collections.Generic.List<MonsterView>();
         float x = -13f;
         foreach (var (id, ad, boyut) in list)
@@ -1688,7 +1698,7 @@ public partial class DevAutomation : Node
             var v = new MonsterView { Name = id };
             stage.AddChild(v);
             v.Setup(new MonsterDef { Id = id, Scale = boyut });
-            float w = id == "tas_dev" ? 3.4f : id == "dev_orumcek" ? 2.4f : 2.2f;
+            float w = id == "tas_dev" ? 3.4f : id == "dev_orumcek" ? 2.4f : id is "trol_sefi" or "dev_akrep" ? 3.6f : 2.2f;
             x += w / 2;
             v.Position = new Vector3(x, 0, 0);
             x += w / 2 + 0.4f;
@@ -1712,7 +1722,8 @@ public partial class DevAutomation : Node
         foreach (var v in views) v.Position -= new Vector3(mid, 0, 0);
         var cam = new Camera3D { Fov = 45 };
         stage.AddChild(cam);
-        cam.Position = new Vector3(0, 4.5f, 19f);
+        float camZ = Mathf.Max(19f, (x + 13f) * 0.75f);   // dizi uzunsa kamera geri çekilir
+        cam.Position = new Vector3(0, 4.5f, camZ);
         cam.LookAt(stage.Position + new Vector3(0, 1.0f, 0));
         cam.MakeCurrent();
         await Wait(1.5);
@@ -1733,7 +1744,10 @@ public partial class DevAutomation : Node
         await Wait(0.5);
 
         // Yakın planlar.
-        foreach (var (id, px) in new[] { ("boz_kurt", 0), ("dev_orumcek", 0), ("orman_goblini", 0), ("tas_dev", 0) })
+        var yakin = yeni
+            ? new[] { "bataklik_trolu", "ork_savascisi", "ork_okcusu", "harpi", "alev_kartali", "kara_cam_akrebi", "ates_semenderi" }
+            : new[] { "boz_kurt", "dev_orumcek", "orman_goblini", "tas_dev" };
+        foreach (var id in yakin)
         {
             var v = views.Find(m => m.Name == id);
             var p = v.GlobalPosition;
@@ -1747,7 +1761,7 @@ public partial class DevAutomation : Node
         await Wait(0.4);
         await Shot("sandiklar");
 
-        cam.Position = new Vector3(0, 4.5f, 19f);
+        cam.Position = new Vector3(0, 4.5f, camZ);
         cam.LookAt(stage.Position + new Vector3(0, 1.0f, 0));
         foreach (var v in views) v.SetDead(true);
         await Wait(0.25);
