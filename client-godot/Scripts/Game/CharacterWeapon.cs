@@ -4,6 +4,8 @@
 // - Eşyanın "model" alanı doluysa (esyalar.yaml → model: ozel_kilic) Silahlar/<model>.glb sağ ele takılır ve
 //   eşyanın rengiyle boyanır: Meshy modellerindeki mavi kristaller o renge döner ve parlar, kenarlarda aynı renkte
 //   hafif bir hale olur (Silahlar/silah.gdshader). Böylece aynı kılıç modeli pembe, mavi, yeşil, kırmızı, bordo olur.
+//   Bu boyama yalnız "ozel_*" modellerde; kilic_*, hancer_*, asa_*, topuz_*, balta_*, pala kendi renkleriyle görünür
+//   (WeaponTinted), parlak/doygun kısımları hafifçe ışır, nadir/unique eşyada kenarda eşyanın rengi belirir.
 // - Model yoksa sınıfın standart silahı (karakter .glb'sindeki "Silah") kalır, eşyanın rengine doğru hafifçe boyanır
 //   (gümüş, altın kakmalı, mithril, nadir mavi...).
 //
@@ -26,7 +28,36 @@ public partial class CharacterView
         { "ozel_hancer", (0.14f, 1.2f, false) },
         { "ozel_asa", (0.40f, 1.05f, true) },
         { "ozel_topuz", (0.30f, 1.0f, true) },
+        // Kendi renkleriyle gelen modeller (Aralık 2026, Meshy): boyanmaz, eşyanın rengi yalnız kenar halesinde görünür.
+        { "kilic_celik", (0.10f, 1.1f, false) },
+        { "kilic_kizil", (0.14f, 1.15f, false) },
+        { "kilic_mor", (0.14f, 1.15f, false) },
+        { "kilic_pembe", (0.12f, 1.15f, false) },
+        { "kilic_sovalye", (0.17f, 1.2f, false) },
+        { "pala", (0.14f, 1.1f, false) },
+        { "balta_demir", (0.12f, 1.1f, false) },
+        { "balta_buz", (0.12f, 1.1f, false) },
+        { "hancer_celik", (0.17f, 1.2f, false) },
+        { "hancer_buz", (0.20f, 1.25f, false) },
+        { "hancer_kizil", (0.14f, 1.2f, false) },
+        { "hancer_kukri", (0.14f, 1.2f, false) },
+        { "hancer_mor", (0.17f, 1.2f, false) },
+        { "hancer_pembe", (0.20f, 1.25f, false) },
+        { "asa_mese", (0.40f, 1.05f, true) },
+        { "asa_demir", (0.40f, 1.05f, true) },
+        { "asa_buz", (0.40f, 1.05f, true) },
+        { "asa_kizil", (0.40f, 1.05f, true) },
+        { "asa_mor", (0.40f, 1.05f, true) },
+        { "asa_pembe", (0.40f, 1.05f, true) },
+        { "asa_ulu_agac", (0.40f, 1.05f, true) },
+        { "asa_basbuyucu", (0.40f, 1.05f, true) },
+        { "topuz_buz", (0.30f, 1.0f, true) },
+        { "topuz_kizil", (0.30f, 1.0f, true) },
     };
+
+    /// Model eşyanın rengine boyanır mı: yalnız eski "ozel_*" modeller (mavi kristalleri eşyanın rengine döner).
+    /// Diğerleri Meshy'de kendi renkleriyle üretildi (kızıl, buz, pembe, mor...), dokuları olduğu gibi kalır.
+    public static bool WeaponTinted(string model) => model != null && model.StartsWith("ozel_");
 
     static Shader _weaponShader;
 
@@ -242,15 +273,15 @@ public partial class CharacterView
         var inst = scene.Instantiate<Node3D>();
         inst.Transform = _fitBind * meshXf;
         att.AddChild(inst);
-        PaintWeapon(inst, color, glowing ? 1.6f : 1.0f);
+        PaintWeapon(inst, color, glowing ? 1.6f : 1.0f, WeaponTinted(model));
         _weaponNode = att;
         return true;
     }
 
     /// Geliştirici aracı (ikon çizimi) için: bir silah modelini eşya rengiyle boyar.
-    public static void PaintWeaponNode(Node n, Color color, float glow) => PaintWeapon(n, color, glow);
+    public static void PaintWeaponNode(Node n, string model, Color color, float glow) => PaintWeapon(n, color, glow, WeaponTinted(model));
 
-    static void PaintWeapon(Node n, Color color, float glow)
+    static void PaintWeapon(Node n, Color color, float glow, bool tinted)
     {
         if (n is MeshInstance3D mi && mi.Mesh != null)
         {
@@ -264,9 +295,10 @@ public partial class CharacterView
                 if (tex != null) m.SetShaderParameter("albedo_tex", tex);
                 m.SetShaderParameter("tint", color);
                 m.SetShaderParameter("glow", glow);
+                m.SetShaderParameter("tint_mix", tinted ? 1.0f : 0.0f);
                 mi.SetSurfaceOverrideMaterial(i, m);
             }
         }
-        foreach (var c in n.GetChildren()) PaintWeapon(c, color, glow);
+        foreach (var c in n.GetChildren()) PaintWeapon(c, color, glow, tinted);
     }
 }

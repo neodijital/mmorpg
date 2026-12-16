@@ -140,6 +140,12 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   haritalarda, ırk fark etmeden yapılır; etkinlik haritalarında, ölüyken, 12 m'den uzakta olmaz. Uzaklaşan, ölen, bağlantısı
   kopan olursa takas kapanır, kimseden bir şey eksilmez. Ayarlar `genel.yaml → takas` (`mesafe`, `davet_suresi`,
   `en_fazla_esya`). Kod: `server/internal/game/trade.go`, `client-godot/Scripts/UI/TradeWindow.cs`.
+- **Kendi renkli silah modelleri (0.36.0):** Meshy'de üretilen 24 yeni silah (8 asa, 5 kılıç, pala, 2 balta, 6 hançer,
+  2 topuz) sınıfların silahlarına bağlandı: 26 eşya artık elde kendi 3B modeliyle görünür (Eğitim/Çelik silahları, Ork Kılıcı,
+  Dağ Yaran Balta, Şövalye Kılıcı, Obsidyen, Kül Kesen, Göksel kademesi, Gece Hançerleri, Kara Cam, Mithril hançer/topuz,
+  Kristal, Sarmaşık, İblis, Arkan, Alev Özü asaları, Magma Topuzu...). Bu modeller eski "ozel_*" modeller gibi eşyanın rengine
+  boyanmaz, renkleri kendinden gelir (`Silahlar/silah.gdshader → tint_mix`); ikonları da modelden çizildi. Liste:
+  [client-godot/Silahlar/KAYNAKLAR.md](client-godot/Silahlar/KAYNAKLAR.md). Görmek için `--oto-test --yeni-silahlar`.
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;
   `server/guncelleme/` klasöründe daha yeni bir APK varsa "Güncelle" der ve tarayıcıyla indirtir. APK depoda tutulmaz
   (GitHub 100 MB sınırı): PR main'e birleşince GitHub Actions APK'yı derleyip GitHub Releases'e ekler, sunucunun otomatik güncelleme betiği oradan kendisi indirir.

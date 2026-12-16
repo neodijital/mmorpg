@@ -7,6 +7,10 @@ render_mode cull_disabled;
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec3 tint : source_color = vec3(1.0);
 uniform float glow = 1.0;
+// 1: eski "ozel_*" modeller, mavi kristaller eşyanın rengine döner. 0: model kendi renkleriyle (kızıl, buz, pembe...)
+// görünür; parlak ve doygun kısımları (kristal, run, alev) kendi renginde ışır, eşyanın rengi yalnız nadir/unique'te
+// kenar halesinde belirir.
+uniform float tint_mix = 1.0;
 
 void fragment() {
 	vec3 c = texture(albedo_tex, UV).rgb;
@@ -19,10 +23,15 @@ void fragment() {
 	float lum = dot(c, vec3(0.299, 0.587, 0.114));
 	vec3 gem = tint * (0.45 + lum * 1.2);
 	vec3 metal = c * mix(vec3(1.0), tint, 0.45);
-	ALBEDO = mix(metal, gem, m);
-	METALLIC = 0.55 * (1.0 - m);
-	ROUGHNESS = mix(0.38, 0.18, m);
 	float pulse = 0.75 + 0.25 * sin(TIME * 2.4);
 	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
-	EMISSION = tint * (m * 1.4 * pulse + rim * 0.6) * glow;
+	// Kendi renkli modelde ışıyan yerler: doygun ve parlak pikseller.
+	float own = smoothstep(0.4, 0.75, sat) * smoothstep(0.35, 0.8, mx);
+	vec3 albedo_t = mix(metal, gem, m);
+	vec3 emis_t = tint * (m * 1.4 * pulse + rim * 0.6) * glow;
+	vec3 emis_o = c * own * 0.9 * pulse * glow + tint * rim * 0.9 * max(glow - 1.0, 0.0);
+	ALBEDO = mix(c, albedo_t, tint_mix);
+	METALLIC = mix(0.45 * (1.0 - own), 0.55 * (1.0 - m), tint_mix);
+	ROUGHNESS = mix(mix(0.5, 0.25, own), mix(0.38, 0.18, m), tint_mix);
+	EMISSION = mix(emis_o, emis_t, tint_mix);
 }
