@@ -320,3 +320,17 @@ func TestKarar_YeniSkiller(t *testing.T) {
 		t.Error("PvP kontrol azalması penceresi 15 sn")
 	}
 }
+
+// 10.2: Kül Dağları bossları da kendi kademesine 60, bir alt/üst kademeye 30 ve 10 verir (Lav Titanı 40 → 30).
+func TestKarar_KulBosslariAgirlik(t *testing.T) {
+	d := loadRepo(t)
+	for _, kod := range []string{"kara_cam_kolosu", "lav_titani", "kul_ejderi"} {
+		var ws []float64
+		for _, sc := range d.Monsters[kod].ListedenBir.Secenekler {
+			ws = append(ws, sc.Agirlik)
+		}
+		if !slices.Equal(ws, []float64{60, 30, 10}) {
+			t.Errorf("%s ağırlıkları %v, belge 60/30/10", kod, ws)
+		}
+	}
+}

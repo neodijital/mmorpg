@@ -411,7 +411,7 @@ BOSSES = [
      [("unique_kahraman_2", 60), ("unique_kahraman_1", 30), ("unique_kahraman_3", 10)], 10, 20),
     ("lav_titani", "Lav Titanı", 52, "dev", "#e0400a", 3.6,
      [("dev_can_iksiri", 5), ("yuksek_parsomen", 1), ("buyuk_mana_iksiri", 3)],
-     [("unique_kahraman_3", 60), ("unique_efsane_1", 40), ("unique_efsane_2", 10)], 12, 25),
+     [("unique_kahraman_3", 60), ("unique_efsane_1", 30), ("unique_efsane_2", 10)], 12, 25),  # 60/30/10 (Yavuz, 16.12.2026)
     ("kul_ejderi", "Kül Ejderi", 60, "ejder", "#3a3434", 4.0,
      [("dev_can_iksiri", 5), ("yuksek_parsomen", 2), ("dev_mana_iksiri", 3)],
      [("unique_efsane_3", 60), ("unique_efsane_2", 30), ("unique_efsane_1", 10)], 15, 35),

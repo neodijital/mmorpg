@@ -1891,7 +1891,7 @@ canavarlar:
     listeden_bir:
       secenekler:
         - { havuz: unique_kahraman_3, agirlik: 60 }
-        - { havuz: unique_efsane_1, agirlik: 40 }
+        - { havuz: unique_efsane_1, agirlik: 30 }
         - { havuz: unique_efsane_2, agirlik: 10 }
       bonus_sans: 12
 
