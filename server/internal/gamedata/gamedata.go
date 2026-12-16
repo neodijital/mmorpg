@@ -207,18 +207,26 @@ type Takas struct {
 }
 
 type Genel struct {
-	Dovus     Dovus      `yaml:"dovus"`
-	Yenilenme Yenilenme  `yaml:"yenilenme"`
-	Olum      Olum       `yaml:"olum"`
-	Sehir     Sehir      `yaml:"sehir"`
-	Sandik    Sandik     `yaml:"sandik"`
-	Envanter  Envanter   `yaml:"envanter"`
-	XP        XPKurali   `yaml:"xp"`
-	Pazar     Pazar      `yaml:"pazar"`
-	Drop      DropKurali `yaml:"drop"`
-	Parti     Parti      `yaml:"parti"`
-	Takas     Takas      `yaml:"takas"`
-	GM        GM         `yaml:"gm"`
+	Dovus     Dovus       `yaml:"dovus"`
+	Yenilenme Yenilenme   `yaml:"yenilenme"`
+	Olum      Olum        `yaml:"olum"`
+	Sehir     Sehir       `yaml:"sehir"`
+	Sandik    Sandik      `yaml:"sandik"`
+	Envanter  Envanter    `yaml:"envanter"`
+	XP        XPKurali    `yaml:"xp"`
+	Pazar     Pazar       `yaml:"pazar"`
+	Drop      DropKurali  `yaml:"drop"`
+	Parti     Parti       `yaml:"parti"`
+	Takas     Takas       `yaml:"takas"`
+	Bekci     BekciKurali `yaml:"bekci"`
+	GM        GM          `yaml:"gm"`
+}
+
+// BekciKurali: bölge bekçilerinin çıkışı (kurgu 13.7). Gün dilim_saat'lik dilimlere ayrılır (00:00'dan
+// başlayarak, Türkiye saati); bekçi her dilimde rastgele bir anda çıkar. Kesildiği dilimden sonraki dilimde
+// yeniden çıkar: kesilmeden dilim sonunu geçerse sonraki dilimin hakkı kullanılmış sayılır.
+type BekciKurali struct {
+	DilimSaat int `yaml:"dilim_saat"`
 }
 
 // GM: oyun yöneticisi (test) karakterleri. Girişte en üst seviyeye çıkar, bütün binekleri öğrenir, her eşyayı
@@ -390,6 +398,7 @@ type Monster struct {
 	Renk           string       `yaml:"renk"`
 	Boyut          float32      `yaml:"boyut"`
 	Boss           bool         `yaml:"boss"`
+	Bekci          bool         `yaml:"bekci"` // bölge bekçisi: genel.yaml → bekci dilimlerinde çıkar (13.7)
 	KesinNadir     bool         `yaml:"kesin_nadir"`
 	Dusenler       []Drop       `yaml:"dusenler"`
 	Kesin          []KesinDrop  `yaml:"kesin"`
@@ -1077,6 +1086,9 @@ func Load(dir string) (*Data, error) {
 				bad("canavarlar.yaml: %s: %s şansı 0 ile 100 arasında olmalı (yüzde)", m.Kod, name)
 			}
 		}
+		if m.Bekci && m.Boss {
+			bad("canavarlar.yaml: %s: bir canavar hem boss hem bekci olamaz", m.Kod)
+		}
 		if m.KesinNadir && !hasRare {
 			bad("canavarlar.yaml: %s: kesin_nadir açık ama düşenlerde nadir eşya yok", m.Kod)
 		}
@@ -1314,6 +1326,12 @@ func Load(dir string) (*Data, error) {
 	}
 	if g.Parti.EnFazlaUye < 2 || g.Parti.EnFazlaUye > 40 {
 		bad("genel.yaml: parti.en_fazla_uye 2 ile 40 arasında olmalı")
+	}
+	if g.Bekci.DilimSaat == 0 {
+		g.Bekci.DilimSaat = 8
+	}
+	if g.Bekci.DilimSaat < 1 || 24%g.Bekci.DilimSaat != 0 {
+		bad("genel.yaml: bekci.dilim_saat 24'ü tam bölmeli (1, 2, 3, 4, 6, 8, 12 ya da 24)")
 	}
 	if g.Parti.EnFazlaSeviyeFarki < 0 {
 		bad("genel.yaml: parti.en_fazla_seviye_farki eksi olamaz (0 = sınır yok)")

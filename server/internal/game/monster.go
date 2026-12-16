@@ -71,6 +71,13 @@ func (w *World) spawnMonsters() {
 				dmg: map[uint32]int64{},
 			}
 			w.monsters[m.ID] = m
+			if def.Bekci {
+				// Bölge bekçisi açılışta hemen doğmaz: bu dilimin kalanında rastgele bir anda çıkar.
+				m.state, m.Dead = mDead, true
+				m.X, m.Z = a.X, a.Z
+				m.respawnAt = w.guardianSpawnTime(time.Now(), 0)
+				continue
+			}
 			w.respawnMonster(m, time.Now())
 		}
 	}
@@ -379,6 +386,9 @@ func (w *World) killMonster(m *Monster, now time.Time) {
 	m.target = 0
 	m.despawnAt = now.Add(3 * time.Second) // ölüm hâli istemcide biraz görünsün
 	m.respawnAt = now.Add(time.Duration(m.def.YenidenDogma * float64(time.Second)))
+	if m.def.Bekci {
+		m.respawnAt = w.guardianSpawnTime(now, 1)
+	}
 
 	// Ödül kime: partideki oyuncuların hasarı partide toplanır (parti tek kişi gibi sayılır).
 	var winner *Player

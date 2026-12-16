@@ -49,8 +49,8 @@ func TestMonstersSpreadOut(t *testing.T) {
 	w.Populate()
 	close, total := 0, 0
 	for _, m := range w.monsters {
-		if m.isBoss {
-			continue
+		if m.isBoss || m.def.Bekci {
+			continue // bekçi açılışta doğmaz, dilimin içinde rastgele bir anda çıkar
 		}
 		total++
 		if !w.walkable(m.X, m.Z) {

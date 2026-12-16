@@ -165,6 +165,13 @@ takas:
   # Bir tarafın takasa koyabileceği en fazla eşya yığını
   en_fazla_esya: 12
 
+bekci:
+  # Bölge bekçileri (canavarlar.yaml'da "bekci: true"). Kurgu belgesi 13.7, Yavuz kararı 16.12.2026.
+  # Gün bu kadar saatlik dilimlere ayrılır (00-08, 08-16, 16-24; Türkiye saati), bekçi her dilimde rastgele bir
+  # anda çıkar (günde en fazla 3 kez). Kesilen bekçi bir sonraki dilimde yine rastgele bir anda çıkar. Kesilmeden
+  # dilim sonunu geçerse sonraki dilimin hakkı gider. yeniden_dogma bekçide kullanılmaz. Duyurulmaz.
+  dilim_saat: 8
+
 # Oyun yöneticisi (GM) karakterleri: test için. Girişte en üst seviyeye çıkar, bütün binekleri öğrenir,
 # her eşyayı sınıf/seviye sınırı olmadan takar. Sohbete /gm yazınca komutlar çıkar (/ver silah, /temizle...).
 gm:

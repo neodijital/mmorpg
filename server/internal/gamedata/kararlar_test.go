@@ -64,3 +64,64 @@ func TestKarar_Grup(t *testing.T) {
 		t.Errorf("parti ayarı %+v, belge: 8 kişi / 20 seviye / %%10", pt)
 	}
 }
+
+// 13.7: bekçi kesin 1 nadir + 1 seviyesine uygun parşömen, %25 sonraki kademe, %2 Yüce Parşömen;
+// elit %3 nadir, %10 kademe, %5 parşömen, %30 iksir.
+func TestKarar_ElitVeBekci(t *testing.T) {
+	d := loadRepo(t)
+	scroll := func(l int32) string {
+		switch {
+		case l < 15:
+			return "hafif_parsomen"
+		case l < 45:
+			return "orta_parsomen"
+		}
+		return "yuksek_parsomen"
+	}
+	rates := func(m *Monster) map[string]float64 {
+		r := map[string]float64{}
+		for _, dr := range m.Dusenler {
+			key := dr.Esya
+			switch {
+			case len(dr.Havuz) > 5 && dr.Havuz[:5] == "ozel_":
+				key = "nadir"
+			case len(dr.Havuz) > 7 && dr.Havuz[:7] == "kademe_":
+				key = "kademe"
+			case len(dr.Havuz) > 6 && dr.Havuz[:6] == "iksir_":
+				key = "iksir"
+			case dr.Esya == scroll(m.Seviye.Min):
+				key = "parsomen"
+			}
+			r[key] = dr.Sans
+		}
+		return r
+	}
+	bekci, elit := 0, 0
+	for _, m := range d.MonsterOrder {
+		r := rates(m)
+		switch {
+		case m.Bekci:
+			bekci++
+			if len(m.Kesin) != 1 || m.Kesin[0].Esya != scroll(m.Seviye.Min) || m.Kesin[0].Adet != 1 {
+				t.Errorf("%s: kesin 1 seviyesine uygun parşömen olmalı: %+v", m.Kod, m.Kesin)
+			}
+			if lb := m.ListedenBir; lb == nil || len(lb.Secenekler) != 1 || lb.Secenekler[0].Havuz != "ozel_"+m.Kod || lb.BonusSans != 0 {
+				t.Errorf("%s: kesin 1 bölgeye özel nadir olmalı", m.Kod)
+			}
+			if r["yuce_parsomen"] != 2 || (r["kademe"] != 25 && m.Seviye.Max < 58) {
+				t.Errorf("%s: drop oranları %v", m.Kod, r)
+			}
+		case r["nadir"] > 0:
+			elit++
+			if r["nadir"] != 3 || r["parsomen"] != 5 || r["iksir"] != 30 || (r["kademe"] != 10 && m.Seviye.Max > 12) {
+				t.Errorf("%s (elit): drop oranları %v", m.Kod, r)
+			}
+		}
+	}
+	if bekci != 8 || elit != 8 {
+		t.Errorf("8 bekçi ve 8 elit olmalı: %d, %d", bekci, elit)
+	}
+	if d.Genel.Bekci.DilimSaat != 8 {
+		t.Errorf("bekçi dilimi %d saat, belge 8", d.Genel.Bekci.DilimSaat)
+	}
+}

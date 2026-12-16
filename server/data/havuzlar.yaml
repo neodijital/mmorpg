@@ -49,7 +49,9 @@ havuzlar:
 
 # >>> icerik_uret (otomatik üretildi, scripts/icerik_uret.py)
   # Kademe havuzları: normal_kNN (o kademenin silah ve zırhları), aks_kNN (takılar),
-  # nadir_<harita> (bölgedeki normal canavarların nadir eşyaları; elit ve bekçiler düşürür).
+  # nadir_<harita> (bölgedeki normal canavarların nadir eşyaları),
+  # ozel_<canavar> (elit ve bekçinin kendi nadirleri), kademe_<T>_<A> (elit ve bekçinin kademe eşyası:
+  # silah, zırh ve takılar), iksir_<can>_<mana> (elitin iksiri). Kurgu belgesi 13.7.
   - kod: normal_k15
     esyalar:
       - { esya: sert_kilic, agirlik: 10 }
@@ -478,6 +480,416 @@ havuzlar:
       - { esya: efsane_kam_zirhi, agirlik: 10 }
       - { esya: efsane_otaci_silahi, agirlik: 10 }
       - { esya: efsane_otaci_zirhi, agirlik: 10 }
+  - kod: ozel_suru_lideri_kurt
+    esyalar:
+      - { esya: suru_lideri_postu, agirlik: 10 }
+      - { esya: kurt_disi_kolye, agirlik: 10 }
+  - kod: iksir_kucuk_kucuk
+    esyalar:
+      - { esya: kucuk_can_iksiri, agirlik: 10 }
+      - { esya: kucuk_mana_iksiri, agirlik: 10 }
+  - kod: ozel_haydut_reisi
+    esyalar:
+      - { esya: reis_kilici, agirlik: 10 }
+      - { esya: reis_kemeri, agirlik: 10 }
+  - kod: kademe_15
+    esyalar:
+      - { esya: sert_kilic, agirlik: 10 }
+      - { esya: sert_plaka_zirh, agirlik: 10 }
+      - { esya: sert_migfer, agirlik: 10 }
+      - { esya: sert_plaka_eldiven, agirlik: 10 }
+      - { esya: sert_plaka_cizme, agirlik: 10 }
+      - { esya: sert_hancer, agirlik: 10 }
+      - { esya: sert_deri_yelek, agirlik: 10 }
+      - { esya: sert_baslik, agirlik: 10 }
+      - { esya: sert_deri_eldiven, agirlik: 10 }
+      - { esya: sert_deri_cizme, agirlik: 10 }
+      - { esya: sert_asa, agirlik: 10 }
+      - { esya: sert_cubbe, agirlik: 10 }
+      - { esya: sert_sapka, agirlik: 10 }
+      - { esya: sert_kumas_eldiven, agirlik: 10 }
+      - { esya: sert_sandalet, agirlik: 10 }
+      - { esya: sert_topuz, agirlik: 10 }
+      - { esya: sert_pullu_zirh, agirlik: 10 }
+      - { esya: sert_pullu_kask, agirlik: 10 }
+      - { esya: sert_pullu_eldiven, agirlik: 10 }
+      - { esya: sert_pullu_cizme, agirlik: 10 }
+  - kod: ozel_yasli_agac_ruhu
+    esyalar:
+      - { esya: agac_kabugu_zirh, agirlik: 10 }
+      - { esya: yosun_kolye, agirlik: 10 }
+  - kod: iksir_orta_orta
+    esyalar:
+      - { esya: orta_can_iksiri, agirlik: 10 }
+      - { esya: orta_mana_iksiri, agirlik: 10 }
+  - kod: ozel_goblin_krali
+    esyalar:
+      - { esya: goblin_krali_taci, agirlik: 10 }
+      - { esya: kral_muhru_yuzuk, agirlik: 10 }
+  - kod: kademe_25_20
+    esyalar:
+      - { esya: altin_kilic, agirlik: 10 }
+      - { esya: altin_plaka_zirh, agirlik: 10 }
+      - { esya: altin_migfer, agirlik: 10 }
+      - { esya: altin_plaka_eldiven, agirlik: 10 }
+      - { esya: altin_plaka_cizme, agirlik: 10 }
+      - { esya: altin_hancer, agirlik: 10 }
+      - { esya: altin_deri_yelek, agirlik: 10 }
+      - { esya: altin_baslik, agirlik: 10 }
+      - { esya: altin_deri_eldiven, agirlik: 10 }
+      - { esya: altin_deri_cizme, agirlik: 10 }
+      - { esya: altin_asa, agirlik: 10 }
+      - { esya: altin_cubbe, agirlik: 10 }
+      - { esya: altin_sapka, agirlik: 10 }
+      - { esya: altin_kumas_eldiven, agirlik: 10 }
+      - { esya: altin_sandalet, agirlik: 10 }
+      - { esya: altin_topuz, agirlik: 10 }
+      - { esya: altin_pullu_zirh, agirlik: 10 }
+      - { esya: altin_pullu_kask, agirlik: 10 }
+      - { esya: altin_pullu_eldiven, agirlik: 10 }
+      - { esya: altin_pullu_cizme, agirlik: 10 }
+      - { esya: yakut_altin_yuzuk, agirlik: 10 }
+      - { esya: zumrut_altin_yuzuk, agirlik: 10 }
+      - { esya: safir_altin_yuzuk, agirlik: 10 }
+      - { esya: kehribar_altin_yuzuk, agirlik: 10 }
+      - { esya: yakut_altin_kupe, agirlik: 10 }
+      - { esya: zumrut_altin_kupe, agirlik: 10 }
+      - { esya: safir_altin_kupe, agirlik: 10 }
+      - { esya: kehribar_altin_kupe, agirlik: 10 }
+      - { esya: yakut_altin_kemer, agirlik: 10 }
+      - { esya: zumrut_altin_kemer, agirlik: 10 }
+      - { esya: safir_altin_kemer, agirlik: 10 }
+      - { esya: kehribar_altin_kemer, agirlik: 10 }
+      - { esya: yakut_altin_kolye, agirlik: 10 }
+      - { esya: zumrut_altin_kolye, agirlik: 10 }
+      - { esya: safir_altin_kolye, agirlik: 10 }
+      - { esya: kehribar_altin_kolye, agirlik: 10 }
+  - kod: ozel_trol_sefi
+    esyalar:
+      - { esya: trol_sefi_topuzu, agirlik: 10 }
+      - { esya: trol_disi_kolye, agirlik: 10 }
+  - kod: iksir_buyuk_orta
+    esyalar:
+      - { esya: buyuk_can_iksiri, agirlik: 10 }
+      - { esya: orta_mana_iksiri, agirlik: 10 }
+  - kod: ozel_sis_cadisi
+    esyalar:
+      - { esya: sis_cubbesi, agirlik: 10 }
+      - { esya: sis_kupesi, agirlik: 10 }
+  - kod: kademe_30_30
+    esyalar:
+      - { esya: mithril_kilic, agirlik: 10 }
+      - { esya: mithril_plaka_zirh, agirlik: 10 }
+      - { esya: mithril_migfer, agirlik: 10 }
+      - { esya: mithril_plaka_eldiven, agirlik: 10 }
+      - { esya: mithril_plaka_cizme, agirlik: 10 }
+      - { esya: mithril_hancer, agirlik: 10 }
+      - { esya: mithril_deri_yelek, agirlik: 10 }
+      - { esya: mithril_baslik, agirlik: 10 }
+      - { esya: mithril_deri_eldiven, agirlik: 10 }
+      - { esya: mithril_deri_cizme, agirlik: 10 }
+      - { esya: mithril_asa, agirlik: 10 }
+      - { esya: mithril_cubbe, agirlik: 10 }
+      - { esya: mithril_sapka, agirlik: 10 }
+      - { esya: mithril_kumas_eldiven, agirlik: 10 }
+      - { esya: mithril_sandalet, agirlik: 10 }
+      - { esya: mithril_topuz, agirlik: 10 }
+      - { esya: mithril_pullu_zirh, agirlik: 10 }
+      - { esya: mithril_pullu_kask, agirlik: 10 }
+      - { esya: mithril_pullu_eldiven, agirlik: 10 }
+      - { esya: mithril_pullu_cizme, agirlik: 10 }
+      - { esya: yakut_platin_yuzuk, agirlik: 10 }
+      - { esya: zumrut_platin_yuzuk, agirlik: 10 }
+      - { esya: safir_platin_yuzuk, agirlik: 10 }
+      - { esya: kehribar_platin_yuzuk, agirlik: 10 }
+      - { esya: yakut_platin_kupe, agirlik: 10 }
+      - { esya: zumrut_platin_kupe, agirlik: 10 }
+      - { esya: safir_platin_kupe, agirlik: 10 }
+      - { esya: kehribar_platin_kupe, agirlik: 10 }
+      - { esya: yakut_platin_kemer, agirlik: 10 }
+      - { esya: zumrut_platin_kemer, agirlik: 10 }
+      - { esya: safir_platin_kemer, agirlik: 10 }
+      - { esya: kehribar_platin_kemer, agirlik: 10 }
+      - { esya: yakut_platin_kolye, agirlik: 10 }
+      - { esya: zumrut_platin_kolye, agirlik: 10 }
+      - { esya: safir_platin_kolye, agirlik: 10 }
+      - { esya: kehribar_platin_kolye, agirlik: 10 }
+  - kod: ozel_dev_akrep
+    esyalar:
+      - { esya: akrep_kabugu_zirh, agirlik: 10 }
+      - { esya: zehir_yuzugu, agirlik: 10 }
+  - kod: kademe_35_30
+    esyalar:
+      - { esya: obsidyen_kilic, agirlik: 10 }
+      - { esya: obsidyen_plaka_zirh, agirlik: 10 }
+      - { esya: obsidyen_migfer, agirlik: 10 }
+      - { esya: obsidyen_plaka_eldiven, agirlik: 10 }
+      - { esya: obsidyen_plaka_cizme, agirlik: 10 }
+      - { esya: obsidyen_hancer, agirlik: 10 }
+      - { esya: obsidyen_deri_yelek, agirlik: 10 }
+      - { esya: obsidyen_baslik, agirlik: 10 }
+      - { esya: obsidyen_deri_eldiven, agirlik: 10 }
+      - { esya: obsidyen_deri_cizme, agirlik: 10 }
+      - { esya: obsidyen_asa, agirlik: 10 }
+      - { esya: obsidyen_cubbe, agirlik: 10 }
+      - { esya: obsidyen_sapka, agirlik: 10 }
+      - { esya: obsidyen_kumas_eldiven, agirlik: 10 }
+      - { esya: obsidyen_sandalet, agirlik: 10 }
+      - { esya: obsidyen_topuz, agirlik: 10 }
+      - { esya: obsidyen_pullu_zirh, agirlik: 10 }
+      - { esya: obsidyen_pullu_kask, agirlik: 10 }
+      - { esya: obsidyen_pullu_eldiven, agirlik: 10 }
+      - { esya: obsidyen_pullu_cizme, agirlik: 10 }
+      - { esya: yakut_platin_yuzuk, agirlik: 10 }
+      - { esya: zumrut_platin_yuzuk, agirlik: 10 }
+      - { esya: safir_platin_yuzuk, agirlik: 10 }
+      - { esya: kehribar_platin_yuzuk, agirlik: 10 }
+      - { esya: yakut_platin_kupe, agirlik: 10 }
+      - { esya: zumrut_platin_kupe, agirlik: 10 }
+      - { esya: safir_platin_kupe, agirlik: 10 }
+      - { esya: kehribar_platin_kupe, agirlik: 10 }
+      - { esya: yakut_platin_kemer, agirlik: 10 }
+      - { esya: zumrut_platin_kemer, agirlik: 10 }
+      - { esya: safir_platin_kemer, agirlik: 10 }
+      - { esya: kehribar_platin_kemer, agirlik: 10 }
+      - { esya: yakut_platin_kolye, agirlik: 10 }
+      - { esya: zumrut_platin_kolye, agirlik: 10 }
+      - { esya: safir_platin_kolye, agirlik: 10 }
+      - { esya: kehribar_platin_kolye, agirlik: 10 }
+  - kod: ozel_ork_savas_beyi
+    esyalar:
+      - { esya: savas_beyi_migferi, agirlik: 10 }
+      - { esya: savas_beyi_kemeri, agirlik: 10 }
+  - kod: kademe_40_40
+    esyalar:
+      - { esya: runlu_kilic, agirlik: 10 }
+      - { esya: runlu_plaka_zirh, agirlik: 10 }
+      - { esya: runlu_migfer, agirlik: 10 }
+      - { esya: runlu_plaka_eldiven, agirlik: 10 }
+      - { esya: runlu_plaka_cizme, agirlik: 10 }
+      - { esya: runlu_hancer, agirlik: 10 }
+      - { esya: runlu_deri_yelek, agirlik: 10 }
+      - { esya: runlu_baslik, agirlik: 10 }
+      - { esya: runlu_deri_eldiven, agirlik: 10 }
+      - { esya: runlu_deri_cizme, agirlik: 10 }
+      - { esya: runlu_asa, agirlik: 10 }
+      - { esya: runlu_cubbe, agirlik: 10 }
+      - { esya: runlu_sapka, agirlik: 10 }
+      - { esya: runlu_kumas_eldiven, agirlik: 10 }
+      - { esya: runlu_sandalet, agirlik: 10 }
+      - { esya: runlu_topuz, agirlik: 10 }
+      - { esya: runlu_pullu_zirh, agirlik: 10 }
+      - { esya: runlu_pullu_kask, agirlik: 10 }
+      - { esya: runlu_pullu_eldiven, agirlik: 10 }
+      - { esya: runlu_pullu_cizme, agirlik: 10 }
+      - { esya: yakut_mithril_yuzuk, agirlik: 10 }
+      - { esya: zumrut_mithril_yuzuk, agirlik: 10 }
+      - { esya: safir_mithril_yuzuk, agirlik: 10 }
+      - { esya: kehribar_mithril_yuzuk, agirlik: 10 }
+      - { esya: yakut_mithril_kupe, agirlik: 10 }
+      - { esya: zumrut_mithril_kupe, agirlik: 10 }
+      - { esya: safir_mithril_kupe, agirlik: 10 }
+      - { esya: kehribar_mithril_kupe, agirlik: 10 }
+      - { esya: yakut_mithril_kemer, agirlik: 10 }
+      - { esya: zumrut_mithril_kemer, agirlik: 10 }
+      - { esya: safir_mithril_kemer, agirlik: 10 }
+      - { esya: kehribar_mithril_kemer, agirlik: 10 }
+      - { esya: yakut_mithril_kolye, agirlik: 10 }
+      - { esya: zumrut_mithril_kolye, agirlik: 10 }
+      - { esya: safir_mithril_kolye, agirlik: 10 }
+      - { esya: kehribar_mithril_kolye, agirlik: 10 }
+  - kod: ozel_yasli_semender
+    esyalar:
+      - { esya: semender_pulu_zirh, agirlik: 10 }
+      - { esya: kor_tasi_kolye, agirlik: 10 }
+  - kod: iksir_dev_buyuk
+    esyalar:
+      - { esya: dev_can_iksiri, agirlik: 10 }
+      - { esya: buyuk_mana_iksiri, agirlik: 10 }
+  - kod: ozel_lanetli_ustabasi
+    esyalar:
+      - { esya: ustabasi_migferi, agirlik: 10 }
+      - { esya: ocak_muhru_yuzuk, agirlik: 10 }
+  - kod: kademe_45_40
+    esyalar:
+      - { esya: ejderkemigi_kilic, agirlik: 10 }
+      - { esya: ejderkemigi_plaka_zirh, agirlik: 10 }
+      - { esya: ejderkemigi_migfer, agirlik: 10 }
+      - { esya: ejderkemigi_plaka_eldiven, agirlik: 10 }
+      - { esya: ejderkemigi_plaka_cizme, agirlik: 10 }
+      - { esya: ejderkemigi_hancer, agirlik: 10 }
+      - { esya: ejderkemigi_deri_yelek, agirlik: 10 }
+      - { esya: ejderkemigi_baslik, agirlik: 10 }
+      - { esya: ejderkemigi_deri_eldiven, agirlik: 10 }
+      - { esya: ejderkemigi_deri_cizme, agirlik: 10 }
+      - { esya: ejderkemigi_asa, agirlik: 10 }
+      - { esya: ejderkemigi_cubbe, agirlik: 10 }
+      - { esya: ejderkemigi_sapka, agirlik: 10 }
+      - { esya: ejderkemigi_kumas_eldiven, agirlik: 10 }
+      - { esya: ejderkemigi_sandalet, agirlik: 10 }
+      - { esya: ejderkemigi_topuz, agirlik: 10 }
+      - { esya: ejderkemigi_pullu_zirh, agirlik: 10 }
+      - { esya: ejderkemigi_pullu_kask, agirlik: 10 }
+      - { esya: ejderkemigi_pullu_eldiven, agirlik: 10 }
+      - { esya: ejderkemigi_pullu_cizme, agirlik: 10 }
+      - { esya: yakut_mithril_yuzuk, agirlik: 10 }
+      - { esya: zumrut_mithril_yuzuk, agirlik: 10 }
+      - { esya: safir_mithril_yuzuk, agirlik: 10 }
+      - { esya: kehribar_mithril_yuzuk, agirlik: 10 }
+      - { esya: yakut_mithril_kupe, agirlik: 10 }
+      - { esya: zumrut_mithril_kupe, agirlik: 10 }
+      - { esya: safir_mithril_kupe, agirlik: 10 }
+      - { esya: kehribar_mithril_kupe, agirlik: 10 }
+      - { esya: yakut_mithril_kemer, agirlik: 10 }
+      - { esya: zumrut_mithril_kemer, agirlik: 10 }
+      - { esya: safir_mithril_kemer, agirlik: 10 }
+      - { esya: kehribar_mithril_kemer, agirlik: 10 }
+      - { esya: yakut_mithril_kolye, agirlik: 10 }
+      - { esya: zumrut_mithril_kolye, agirlik: 10 }
+      - { esya: safir_mithril_kolye, agirlik: 10 }
+      - { esya: kehribar_mithril_kolye, agirlik: 10 }
+  - kod: ozel_kara_cam_muhafiz
+    esyalar:
+      - { esya: kara_cam_yelek, agirlik: 10 }
+      - { esya: lav_damlasi_kolye, agirlik: 10 }
+  - kod: kademe_50_50
+    esyalar:
+      - { esya: yildiz_kilic, agirlik: 10 }
+      - { esya: yildiz_plaka_zirh, agirlik: 10 }
+      - { esya: yildiz_migfer, agirlik: 10 }
+      - { esya: yildiz_plaka_eldiven, agirlik: 10 }
+      - { esya: yildiz_plaka_cizme, agirlik: 10 }
+      - { esya: yildiz_hancer, agirlik: 10 }
+      - { esya: yildiz_deri_yelek, agirlik: 10 }
+      - { esya: yildiz_baslik, agirlik: 10 }
+      - { esya: yildiz_deri_eldiven, agirlik: 10 }
+      - { esya: yildiz_deri_cizme, agirlik: 10 }
+      - { esya: yildiz_asa, agirlik: 10 }
+      - { esya: yildiz_cubbe, agirlik: 10 }
+      - { esya: yildiz_sapka, agirlik: 10 }
+      - { esya: yildiz_kumas_eldiven, agirlik: 10 }
+      - { esya: yildiz_sandalet, agirlik: 10 }
+      - { esya: yildiz_topuz, agirlik: 10 }
+      - { esya: yildiz_pullu_zirh, agirlik: 10 }
+      - { esya: yildiz_pullu_kask, agirlik: 10 }
+      - { esya: yildiz_pullu_eldiven, agirlik: 10 }
+      - { esya: yildiz_pullu_cizme, agirlik: 10 }
+      - { esya: yakut_kadim_yuzuk, agirlik: 10 }
+      - { esya: zumrut_kadim_yuzuk, agirlik: 10 }
+      - { esya: safir_kadim_yuzuk, agirlik: 10 }
+      - { esya: kehribar_kadim_yuzuk, agirlik: 10 }
+      - { esya: yakut_kadim_kupe, agirlik: 10 }
+      - { esya: zumrut_kadim_kupe, agirlik: 10 }
+      - { esya: safir_kadim_kupe, agirlik: 10 }
+      - { esya: kehribar_kadim_kupe, agirlik: 10 }
+      - { esya: yakut_kadim_kemer, agirlik: 10 }
+      - { esya: zumrut_kadim_kemer, agirlik: 10 }
+      - { esya: safir_kadim_kemer, agirlik: 10 }
+      - { esya: kehribar_kadim_kemer, agirlik: 10 }
+      - { esya: yakut_kadim_kolye, agirlik: 10 }
+      - { esya: zumrut_kadim_kolye, agirlik: 10 }
+      - { esya: safir_kadim_kolye, agirlik: 10 }
+      - { esya: kehribar_kadim_kolye, agirlik: 10 }
+  - kod: ozel_kor_lordu
+    esyalar:
+      - { esya: kor_taci, agirlik: 10 }
+      - { esya: kor_kemeri, agirlik: 10 }
+  - kod: kademe_55_50
+    esyalar:
+      - { esya: kadim_kilic, agirlik: 10 }
+      - { esya: kadim_plaka_zirh, agirlik: 10 }
+      - { esya: kadim_migfer, agirlik: 10 }
+      - { esya: kadim_plaka_eldiven, agirlik: 10 }
+      - { esya: kadim_plaka_cizme, agirlik: 10 }
+      - { esya: kadim_hancer, agirlik: 10 }
+      - { esya: kadim_deri_yelek, agirlik: 10 }
+      - { esya: kadim_baslik, agirlik: 10 }
+      - { esya: kadim_deri_eldiven, agirlik: 10 }
+      - { esya: kadim_deri_cizme, agirlik: 10 }
+      - { esya: kadim_asa, agirlik: 10 }
+      - { esya: kadim_cubbe, agirlik: 10 }
+      - { esya: kadim_sapka, agirlik: 10 }
+      - { esya: kadim_kumas_eldiven, agirlik: 10 }
+      - { esya: kadim_sandalet, agirlik: 10 }
+      - { esya: kadim_topuz, agirlik: 10 }
+      - { esya: kadim_pullu_zirh, agirlik: 10 }
+      - { esya: kadim_pullu_kask, agirlik: 10 }
+      - { esya: kadim_pullu_eldiven, agirlik: 10 }
+      - { esya: kadim_pullu_cizme, agirlik: 10 }
+      - { esya: yakut_kadim_yuzuk, agirlik: 10 }
+      - { esya: zumrut_kadim_yuzuk, agirlik: 10 }
+      - { esya: safir_kadim_yuzuk, agirlik: 10 }
+      - { esya: kehribar_kadim_yuzuk, agirlik: 10 }
+      - { esya: yakut_kadim_kupe, agirlik: 10 }
+      - { esya: zumrut_kadim_kupe, agirlik: 10 }
+      - { esya: safir_kadim_kupe, agirlik: 10 }
+      - { esya: kehribar_kadim_kupe, agirlik: 10 }
+      - { esya: yakut_kadim_kemer, agirlik: 10 }
+      - { esya: zumrut_kadim_kemer, agirlik: 10 }
+      - { esya: safir_kadim_kemer, agirlik: 10 }
+      - { esya: kehribar_kadim_kemer, agirlik: 10 }
+      - { esya: yakut_kadim_kolye, agirlik: 10 }
+      - { esya: zumrut_kadim_kolye, agirlik: 10 }
+      - { esya: safir_kadim_kolye, agirlik: 10 }
+      - { esya: kehribar_kadim_kolye, agirlik: 10 }
+  - kod: ozel_iblis_komutani
+    esyalar:
+      - { esya: komutan_plaka_zirhi, agirlik: 10 }
+      - { esya: alev_cubbesi, agirlik: 10 }
+  - kod: iksir_dev_dev
+    esyalar:
+      - { esya: dev_can_iksiri, agirlik: 10 }
+      - { esya: dev_mana_iksiri, agirlik: 10 }
+  - kod: ozel_lav_devi
+    esyalar:
+      - { esya: magma_topuzu, agirlik: 10 }
+      - { esya: lav_tasi_kupe, agirlik: 10 }
+  - kod: kademe_60_60
+    esyalar:
+      - { esya: goksel_kilic, agirlik: 10 }
+      - { esya: goksel_plaka_zirh, agirlik: 10 }
+      - { esya: goksel_migfer, agirlik: 10 }
+      - { esya: goksel_plaka_eldiven, agirlik: 10 }
+      - { esya: goksel_plaka_cizme, agirlik: 10 }
+      - { esya: goksel_hancer, agirlik: 10 }
+      - { esya: goksel_deri_yelek, agirlik: 10 }
+      - { esya: goksel_baslik, agirlik: 10 }
+      - { esya: goksel_deri_eldiven, agirlik: 10 }
+      - { esya: goksel_deri_cizme, agirlik: 10 }
+      - { esya: goksel_asa, agirlik: 10 }
+      - { esya: goksel_cubbe, agirlik: 10 }
+      - { esya: goksel_sapka, agirlik: 10 }
+      - { esya: goksel_kumas_eldiven, agirlik: 10 }
+      - { esya: goksel_sandalet, agirlik: 10 }
+      - { esya: goksel_topuz, agirlik: 10 }
+      - { esya: goksel_pullu_zirh, agirlik: 10 }
+      - { esya: goksel_pullu_kask, agirlik: 10 }
+      - { esya: goksel_pullu_eldiven, agirlik: 10 }
+      - { esya: goksel_pullu_cizme, agirlik: 10 }
+      - { esya: yakut_goksel_yuzuk, agirlik: 10 }
+      - { esya: zumrut_goksel_yuzuk, agirlik: 10 }
+      - { esya: safir_goksel_yuzuk, agirlik: 10 }
+      - { esya: kehribar_goksel_yuzuk, agirlik: 10 }
+      - { esya: yakut_goksel_kupe, agirlik: 10 }
+      - { esya: zumrut_goksel_kupe, agirlik: 10 }
+      - { esya: safir_goksel_kupe, agirlik: 10 }
+      - { esya: kehribar_goksel_kupe, agirlik: 10 }
+      - { esya: yakut_goksel_kemer, agirlik: 10 }
+      - { esya: zumrut_goksel_kemer, agirlik: 10 }
+      - { esya: safir_goksel_kemer, agirlik: 10 }
+      - { esya: kehribar_goksel_kemer, agirlik: 10 }
+      - { esya: yakut_goksel_kolye, agirlik: 10 }
+      - { esya: zumrut_goksel_kolye, agirlik: 10 }
+      - { esya: safir_goksel_kolye, agirlik: 10 }
+      - { esya: kehribar_goksel_kolye, agirlik: 10 }
+  - kod: ozel_kor_generali
+    esyalar:
+      - { esya: general_yelegi, agirlik: 10 }
+      - { esya: kor_kalbi_kolye, agirlik: 10 }
+  - kod: ozel_kor_bekcisi
+    esyalar:
+      - { esya: kor_isigi_topuzu, agirlik: 10 }
+      - { esya: kadim_kor_yuzugu, agirlik: 10 }
 # <<< icerik_uret
 
   # Özel boss silahları (esyalar.yaml → "Özel silahlar", kaynak: boss). Sadece boss'ların listeden_bir'inde kullanılır.
