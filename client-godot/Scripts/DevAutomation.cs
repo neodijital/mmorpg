@@ -3,7 +3,8 @@
 //   godot --path client-godot -- --oto-test --cikti=/tmp/ekranlar [--sunucu=127.0.0.1] [--sinif=1..4] [--irk=1|2]
 //   --gecit: yalnızca geçit testi (geçitten geç, öbür haritada yürü, Dönüş tuşu bölgenin girişine getirmeli)
 //   --banka: Bankacı'ya git, bankayı aç, çantada ve bankaya sürükle bırak
-//   --vitrin=<kullanıcı>: var olan hesabın ilk karakteriyle girip çantanın ve eşya detayının görüntüsünü alır (şifre sifre123)
+//   --vitrin=<kullanıcı>: var olan hesabın ilk karakteriyle girip çantanın ve eşya detayının ve Karakter penceresinin
+//                         görüntüsünü alır (şifre sifre123)
 //   --pazar: pazar meydanı turu (meydan, tezgâhlar, tezgâha dokunma, Pazar sohbeti, tabela, Hazinedar, menü)
 //   --manzara: her bölgenin zemin ve ağaçlarının ekran görüntüsü (şehir + her geçitten bir bölge)
 //   --karakterler: sunucusuz; 4 sınıf × 2 ırk karakter modelini yan yana dizip durma, saldırı, büyü ve ölüm
@@ -217,6 +218,7 @@ public partial class DevAutomation : Node
         ui.Hud.Inventory.Open();
         await Wait(0.4);
         await Shot("canta");
+        ui.Hud.Popup.Visible = false;
         ui.Hud.Inventory.Close();
         ui.Hud.Stats.Open();
         await Wait(0.4);
@@ -1282,7 +1284,12 @@ public partial class DevAutomation : Node
             await Wait(0.4);
             await Shot("vitrin_detay" + idx);
         }
+        ui.Hud.Popup.Visible = false;
         ui.Hud.Inventory.Close();
+        ui.Hud.Stats.Open();
+        await Wait(0.6);
+        await Shot("vitrin_karakter");
+        ui.Hud.Stats.Close();
     }
 
     // ------------------------------------------------------------ süs yaylaları

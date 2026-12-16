@@ -201,6 +201,11 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   +7'den, orta ve hafif kademede +8'den itibaren pembe. Artı yükseldikçe güçlenir. Başkalarının silahının artısı
   `EntityInfo.weapon_plus` ile gelir (eski istemci yok sayar). Kod: `CharacterWeapon.cs → WeaponAura`,
   `Silahlar/isilti*.gdshader`; vitrin: `godot --path client-godot -- --oto-test --isilti`.
+- **Karakter penceresi (0.44.0):** pencere iki sütun: solda özellikler ve "+" butonları (eşyadan gelen kısım yeşil
+  "eşyadan +N" olarak yazar), sağda savaş değerleri (HP, MP, Saldırı, Defans, Kritik) ve **Bonus Statlar**: takılı
+  eşyalardan gelen Saldırı, Defans, Güç, Çeviklik, Zekâ, Dayanıklılık, Alev/Buz/Yıldırım Direnci, Kılıç/Hançer Savunması;
+  üstünde süreli etki varsa "Etkin Etkiler". İki sütun kendi içinde kayar, pencere hiçbir ekranda taşmaz. Bonuslar
+  istemcide takılı eşyalardan toplanır (sunucuda değişiklik yok). Kod: `GamePanels.cs → StatsWindow`.
 - **Boss ve nadir takı dirençleri:** aynı seviyedeki kademe takısının biraz üstü (boss ×1,1, nadir ×1,2;
   `scripts/icerik_uret.py → acc_resist_at`).
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;
