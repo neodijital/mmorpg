@@ -48,3 +48,11 @@ func TestKarar_CevikDengesi(t *testing.T) {
 		}
 	}
 }
+
+// 10.3: fark 5'te %80, her ek seviye %20 az (9 ve üstünde hiç); bosslar kurala girmez.
+func TestKarar_SeviyeFarkiDrop(t *testing.T) {
+	dr := loadRepo(t).Genel.Drop
+	if dr.NadirSeviyeFarki != 5 || dr.NadirAzalma != 0.20 || dr.BosslaraUygula {
+		t.Errorf("drop ayarı %+v, belge: 5 / 0.20 / bosslara uygulanmaz", dr)
+	}
+}
