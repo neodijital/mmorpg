@@ -98,6 +98,30 @@ def acc_resist(tur, T):
     return {key: vals[i]}
 
 
+# Boss (unique) ve nadir takıların direnci (Yavuz kararı 16.12.2026): aynı seviyedeki kademe takısının
+# ortalama değerinin çok az üstü (boss ×1,1), nadirlerde onun da biraz üstü (×1,2). Ara seviyeler doğrusal.
+BOSS_RESIST, NADIR_RESIST = 1.1, 1.2
+
+
+def acc_resist_at(tur, L, mul):
+    """Seviye L'deki takının direnci: kademe tablosundan doğrusal ara değer × mul (kademe değerinden en az 1 fazla)."""
+    if tur == "kemer":
+        vals = BELT_DEF
+    else:
+        key, vals = RESIST[tur]
+    xs = [0] + RESIST_TIERS
+    ys = [0] + vals
+    L = min(max(L, 0), xs[-1])
+    for i in range(1, len(xs)):
+        if L <= xs[i]:
+            base = ys[i - 1] + (ys[i] - ys[i - 1]) * (L - xs[i - 1]) / (xs[i] - xs[i - 1])
+            break
+    v = max(round(base * mul), round(base) + 1)
+    if tur == "kemer":
+        return {"kilic_savunmasi": v, "hancer_savunmasi": v}
+    return {key: v}
+
+
 ACC = [("yuzuk", "Yüzük"), ("kupe", "Küpe"), ("kemer", "Kemer"), ("kolye", "Kolye")]
 
 
@@ -202,6 +226,7 @@ def rare_item(kod, ad, tur, siniflar, L, stats, monster_ad):
         s = acc_stats(tur, max(L, 5))
         it["saldiri"] = round(s.get("saldiri", 0) * 1.15)
         it["zirh"] = round(s.get("zirh", 0) * 1.15)
+        it.update(acc_resist_at(tur, L, NADIR_RESIST))
     bonus = max(1, round(L / 5) + 1)
     for st in stats:
         it[st] = bonus if len(stats) == 1 else max(1, round(bonus * .7))
@@ -461,6 +486,8 @@ def unique_sets():
                 it = dict(kod=kod, ad=ad, tur=tur, siniflar=[cls], seviye=L, fiyat=40 * L * L, renk=renk,
                           aciklama=f"Unique {sad} seti. Bosslardan düşer.")
                 it.update({k: v for k, v in st.items() if v})
+                if tur in ("yuzuk", "kupe", "kolye", "kemer"):
+                    it.update(acc_resist_at(tur, L, BOSS_RESIST))
                 it["unique"] = True
                 items.append(it)
                 pools[f"unique_{sk}_{kademe}"].append(kod)
