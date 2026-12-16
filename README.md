@@ -67,6 +67,11 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
 - **Karakter modelleri (0.15.0):** dört sınıfın insan ve elf için animasyonlu 3D modeli (Quaternius RPG Characters, CC0).
   Elfler ince ve uzun, sivri kulaklı, kendi renkleriyle; saldırı, büyü, vurulma ve ölüm animasyonları dövüşe bağlı.
   Ayrıntı: [client-godot/README.md](client-godot/README.md) bölüm 4.
+- **Görevler menüde:** Menü → **Görevler** penceresi günlük görevleri her yerden gösterir: hangi canavardan kaç tane
+  kesildi, kaç tane kaldı (ilerleme çubuğuyla), canavar hangi bölgede ve hangi seviyede doğuyor, ödül ne. Sayaç her kesişte
+  canlı güncellenir. Menüdeki Görevler kutucuğunda "1/3" (teslim edilen/toplam) ya da "2 hazır" rozeti, teslime hazır görev
+  varsa Menü butonunda kırmızı nokta durur. Ödül yine Kâhya'dan alınır; Kâhya'nın yanındaysan pencerede "Teslim Et" çıkar
+  (`client-godot/Scripts/UI/QuestLogWindow.cs`).
 - **Aurelia'nın adası (0.23.0):** şehrin haritası (Çayırlar) artık Meshy'de yapılmış bir uçan ada: ortasında karlı dağ, göller,
   şelaleler, kenarları boşluğa açılan uçurumlar, altında bulut denizi. Şehir (560, 640) dağın güney eteğinde, NPC'ler, Agora ve geçitler
   içinde; canavar bölgeleri adanın çayırlarında (zayıflar şehre yakın, güçlüler dağın kuzeyinde). Arazi formülden değil hazır yükseklik
@@ -95,6 +100,19 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   sandık düşer). XP ve Gold canavara 60 m yakındaki üyelere bölünür, kalabalık parti üye başına %10 fazla XP alır. HUD'da üyelerin
   can/mana listesi (★ lider, ◆ sıradaki ganimet; satıra dokununca üye hedef alınır), sohbette **Parti** kanalı (`/pt mesaj`).
   Ayarlar `genel.yaml → parti`. Deneme: `bot -n 3 -irk 1 -parti <isim>` botları o oyuncuyla parti kurar ve peşinden gider.
+- **Binekler (0.31.0):** Doru At (yürüme hızının 1,6 katı) ve Savaş Ayısı (1,5 katı). Bineğe sahip olmak için mührü gerekir;
+  mühürler yalnız Gümüş/Altın Kutu'dan (Hazinedar'da açılır) ve etkinlik ödüllerinden çıkar (satın alma ileride güç mağazasıyla gelecek). Mühür çantada
+  "Bineği Öğren" ile kullanılır, binek karaktere kalıcı öğrenilir. Menü → Binek'ten ya da yetenek yuvasına konup skill gibi basılarak
+  binilir, aynı tuşla inilir. Saldırınca, skill kullanınca, hasar alınca ya da ölünce binekten inilir; dövüşten 5 sn sonra binilir.
+  Hız sunucuda denetlenir. Modeller Meshy'den; dört ayaklılar için iskelet ve yürüme/dörtnala/bekleme animasyonlarını
+  `tools/meshy/binek.py` kurar (Meshy'nin rig API'si yalnız insan biçimlileri iskeletler). Binici eyere oturur (bacaklar kodla bükülür).
+  Ayarlar `server/data/binekler.yaml`; yeni binek (ör. Anka kuşu) için oraya bir satır, `esyalar.yaml`'a mührü, `kutular.yaml`'a şansı.
+- **Kızıl Kanyon'un kayaları (0.32.0):** eski basit, tek renkli kayaların yerine Meshy'nin kumtaşı modelleri ve onlardan türetilen
+  yedi çeşit: katmanlı kumtaşı sütunu, sütunun üst kısmından kemer, inceltilmiş sivri kule, dikili taş (yatan kayraktan),
+  cevherli kaya, basık kaya ve kayrak. Büyük parçalar rastgele saçılmaz: yaylaların uçurum dibine, kanyon duvarlarının eteğine, iç
+  dağların eteğine ve düzlükte seyrek kule öbekleri halinde; düzlükte ara sıra küçük taş bahçeleri. Kod
+  `client-godot/Scripts/Game/RockFormations.cs`, modeller `client-godot/Doga/Bitki/Kit_Kizil*`, hazırlama
+  [tools/meshy/OKU.md](tools/meshy/OKU.md) → "Kızıl Kanyon kayaları". Yürünebilirlik değişmedi (sunucunun arazisi).
 - **Yeni ana harita ve kale (0.33.0):** Aurelia artık Meshy'de yapılmış bir vadinin ortasındaki çayırda; şehir Meshy'nin
   "Azure Citadel" kalesi (210 m, oval surlar, kuleler, mavi çatılı yapılar). Kalenin büyük şatosunun yerinde anıt ("Floating
   Celestial Temple") duruyor, merdiveni şehre bakıyor. Surlarda güney, batı ve doğu kapıları var (iki yanında kule).

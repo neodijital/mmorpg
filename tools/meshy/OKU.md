@@ -67,6 +67,27 @@ Telefon için ölçü: karakter ≤ 10 bin üçgen, tek dekor ≤ 15 bin, doku 1
 (boy 1 m çıkar; oyun her yaylaya göre ölçekler). Kanyon sürümü için doku önce kızıla boyandı (çimen tonları turuncu-kızıl
 toprağa, genel renk kızıla kaydırıldı), sonra aynı komutla `yayla_kanyon.glb`.
 
+## Kızıl Kanyon kayaları (`kizil_kaya.py`)
+
+Kızıl Kanyon'un kayaları üç Meshy modelinden gelir: kumtaşı kanyon ucu (sütun, 5 milyon üçgen), bakır cevheri kümesi
+(15 bin) ve kumtaşı kayrak köprüsü (2 milyon). Betik üçgeni azaltır, isteğe göre keser/ölçekler/döndürür (türevler),
+dokuyu 1024 px yapıp kanyon zeminiyle aynı tona çeker ve `Doga/Bitki/` biçiminde OBJ yazar (`Kit_` adı → dokulu 3B malzeme):
+
+```
+python kizil_kaya.py -- <kanyon_ucu.fbx> <png> cikti Kit_KizilKule 3000 doku=Kit_KizilSutun renk=0.9,0.68,0.55
+python kizil_kaya.py -- <kanyon_ucu.fbx> <png> cikti Kit_KizilKuleAlcak 2000 ust=0.42 doku=Kit_KizilSutun   # kemer
+python kizil_kaya.py -- <kanyon_ucu.fbx> <png> cikti Kit_KizilSivri 2400 olcek=0.55,0.55,1.25 doku=Kit_KizilSutun
+python kizil_kaya.py -- <cevher.fbx> <png> cikti Kit_KizilKaya 1500 doku=Kit_KizilCevher renk=1.08,0.72
+python kizil_kaya.py -- <cevher.fbx> <png> cikti Kit_KizilKayaYassi 1200 olcek=1.25,1.1,0.5 doku=Kit_KizilCevher
+python kizil_kaya.py -- <kayrak.fbx> <png> cikti Kit_KizilKayrak 1500 doku=Kit_KizilKayrak renk=1.08,0.8
+python kizil_kaya.py -- <kayrak.fbx> <png> cikti Kit_KizilDikili 1500 dik doku=Kit_KizilKayrak
+```
+
+Aynı dokuyu paylaşan türevlerde doku bir kez (ilk komutta) yazılır; `renk=` ilk komutta verilir. Betik dokuyu yüksek kaliteyle
+kaydeder, depoya koymadan önce `quality=85` JPEG'e küçült (PIL). `.jpg.import`'ta `compress/mode=2` ve `mipmaps/generate=true`.
+Nereye konduklarını `Scripts/Game/RockFormations.cs` seçer (yalnız 4. harita); küçük kayalar ayrıca `Nature.cs`'teki kanyon
+temasının `Decors` listesinde. Kontrol: `godot --path client-godot -- --oto-test --cikti=/tmp/ekran --kaya` (sunucu açıkken).
+
 ## Ağaç ve çimen (`cards.py`)
 
 Meshy'nin bitki modelleri çok ağır (ağaç 1,5-3 milyon üçgen) ve yaprakları birbirinden kopuk olduğu için üçgen
@@ -162,6 +183,22 @@ python silah_hazirla.py kucuk.glb ozel_kilic.glb 1 profil  # profilde balçak/kr
 Modeli `client-godot/Silahlar/`'a koy, `esyalar.yaml`'da eşyaya `model: ozel_kilic` yaz. Elde tutulan yer
 `Scripts/Game/CharacterWeapon.cs` → `WeaponFit` (boyun oranı); yerleşim karakterin kendi silahından ölçülür.
 İstemde "isolated weapon only, no stand, no base" yaz ve kristalleri mavi iste: oyun mavi kısımları eşyanın rengine boyar.
+
+## Binekler (`binek.py`)
+
+Meshy'nin hayvan modelleri iskeletsiz gelir ve rig API'si yalnız insan biçimli karakterleri iskeletler. Binekler için iskeleti
+bu betik kurar: bacakları mesh'ten bulur (yere değen dört küme), gövde/boyun/baş/kuyruk ve her bacağa iki kemik koyar,
+ağırlıkları "bone heat" ile verir, Idle (soluma), Walk (dört vuruşlu yürüyüş) ve Run (dörtnala) döngülerini yazar.
+
+```
+python binek.py -- <texture.fbx> <texture.png> at.glb 9000 2.2 0 at /tmp/onizleme/at.png
+python binek.py -- <ayi_texture.fbx> <ayi_texture.png> ayi.glb 8000 1.9 0 ayi /tmp/onizleme/ayi.png
+```
+
+Çıktıyı `client-godot/Binekler/<model>.glb` olarak koy (`binekler.yaml → model`). Betiğin yazdığı `EYER x y z` ve
+`ADIM_HIZI walk=.. run=..` değerlerini `Scripts/Game/MountView.cs → Specs` tablosuna gir (binicinin oturduğu yer,
+animasyon hızının gerçek hıza eşlenmesi). Önizleme dosyaları dörtnala ve yürüyüşten dörder kare gösterir.
+Kontrol: `godot --path client-godot -- --oto-test --cikti=/tmp/ekran --binekler` (sunucusuz vitrin).
 ## Kale ve ana harita (`kale_kur.py` + `vadi.json`)
 
 0.33.0'dan beri Aurelia'nın haritası Meshy'de yapılmış bir vadi ("main camp": ortada çayır, kuzeyde şelaleli göl, batıda

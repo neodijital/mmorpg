@@ -28,6 +28,7 @@ kutular:
       - { esya: gul_kristali_asasi, sans: 0.5 }
       - { esya: yaprak_topuzu, sans: 0.5 }
       - { esya: yildiz_tasi_yuzugu, sans: 0.2 }
+      - { esya: at_muhru, sans: 0.5 }
 
   - esya: altin_kutu
     gold: [1000, 2500]
@@ -38,6 +39,8 @@ kutular:
       - { esya: yildiz_tasi_yuzugu, sans: 1 }
       - { esya: altin_kartal_kolyesi, sans: 0.3 }
       - { esya: simurg_tuyu_kupesi, sans: 0.3 }
+      - { esya: at_muhru, sans: 4 }
+      - { esya: ayi_muhru, sans: 1.5 }
       # özel kutu silahları (kaynak: kutu)
       - { esya: safir_kilic, sans: 1 }
       - { esya: zumrut_dis_hancer, sans: 1 }

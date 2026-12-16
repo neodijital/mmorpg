@@ -191,8 +191,8 @@ Lisans kontrolü: CC0 = istediğin gibi kullan. CC-BY = oyunun "Emeği geçenler
 
 **Zemin ve ağaçlar:** Her bölgenin kendi zemin dokuları (ana doku + lekeler + yol; şehirde taş meydan, bataklıkta su
 birikintileri) ve kendi ağaç/bitki/kaya çeşitleri var: Çayırlar'da yapraklı ağaç, huş, çalı, çiçek; Fısıldayan Orman'da çam
-ağırlıklı sık korular, yosunlu kaya ve kütükler; Sisli Bataklık'ta söğüt, kuru ağaç, saz ve nilüfer; Kızıl Kanyon'da kaya
-kütleleri, kaktüs ve kuru ağaç. Dosyalar `Doga/` klasöründe (hepsi CC0; kaynak ve yazarlar `Doga/KAYNAKLAR.md`).
+ağırlıklı sık korular, yosunlu kaya ve kütükler; Sisli Bataklık'ta söğüt, kuru ağaç, saz ve nilüfer; Kızıl Kanyon'da Meshy kumtaşı
+sütunları, kemerler, dikili taşlar ve kayalar (`Scripts/Game/RockFormations.cs`), kaktüs ve kuru ağaç. Dosyalar `Doga/` klasöründe (hepsi CC0; kaynak ve yazarlar `Doga/KAYNAKLAR.md`).
 Hangi bölgenin hangi dokuyu ve bitkileri kullandığı, sıklıkları ve renkleri `Scripts/Game/Nature.cs` başındaki `Themes`
 listesinde; zemin gölgelendiricisi `Doga/zemin.gdshader`. Harita id'si 1-4 dışında yeni bir bölge eklenirse zemin rengi
 (haritalar.yaml → `zemin`) en yakın olan tema kullanılır.

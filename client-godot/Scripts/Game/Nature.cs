@@ -136,8 +136,11 @@ public static class Nature
             Count = 1100, Groves = 25, GroveRadius = 20f, GroveShare = 0.3f,
             Decors = new[]
             {
-                new Decor(3.0f, 2.5f, 6.5f, "Rock_1", "Rock_2", "Rock_3", "Rock_4", "Rock_5", "Rock_6", "Rock_7") { Rock = true },
-                new Decor(0.9f, 8f, 16f, "Rock_4", "Rock_6", "Rock_7", "Rock_5") { Rock = true },   // kaya kütleleri
+                // Meshy kumtaşı kayaları (Doga/Bitki/Kit_Kizil*; tools/meshy/kizil_kaya.py). Büyük sütunlar, kemerler ve
+                // dikili taşlar rastgele değil, yaylaların ve kanyon duvarlarının dibine kümeler halinde: RockFormations.cs.
+                new Decor(2.0f, 1.4f, 3.4f, "Kit_KizilKaya", "Kit_KizilKayaYassi") { Rock = true },
+                new Decor(0.7f, 2.4f, 4.6f, "Kit_KizilKayrak"),   // kayrak uçuruma konmaz (dik durur), yalnız düzlükte
+                new Decor(0.5f, 3.5f, 6.0f, "Kit_KizilKaya") { Rock = true },
                 new Decor(1.6f, 1.6f, 2.8f, "Cactus_1", "Cactus_2", "Cactus_3", "Cactus_4", "Cactus_5"),
                 new Decor(0.6f, 1.6f, 2.4f, "CactusFlowers_2", "CactusFlowers_3"),
                 new Decor(0.8f, 6.0f, 9.0f, "Kit_KuruAgac") { Tree = true },
@@ -267,7 +270,7 @@ public static class Nature
     static readonly Dictionary<string, Mesh> _meshes = new Dictionary<string, Mesh>();
 
     /// Modeli yükler ve malzemelerini telefona uygun (mat, tek renk) malzemelerle değiştirir. Tema paleti renkleri değiştirir.
-    static Mesh Model(string name, Theme th, Color? rock)
+    public static Mesh Model(string name, Theme th, Color? rock)
     {
         string key = th.Key + "/" + name;
         if (_meshes.TryGetValue(key, out var cached)) return cached;
