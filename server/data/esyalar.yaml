@@ -36,7 +36,7 @@ esyalar:
   - { kod: mese_asa,     ad: Meşe Asa,     tur: silah, siniflar: [buyucu],  seviye: 5, saldiri: 12, fiyat: 300, dukkanda: true, model: asa_mese, renk: "#8b5a2b" }
   - { kod: demir_topuz,  ad: Demir Topuz,  tur: silah, siniflar: [saglikci],   seviye: 5, saldiri: 11, fiyat: 300, dukkanda: true, renk: "#8c8c8c" }
 
-  - { kod: suvari_kilici,  ad: Süvari Kılıcı,  tur: silah, siniflar: [savasci], seviye: 10, saldiri: 25, fiyat: 1200, dukkanda: true, renk: "#e0e0f0" }
+  - { kod: suvari_kilici,  ad: Süvari Kılıcı,  tur: silah, siniflar: [savasci], seviye: 10, saldiri: 25, fiyat: 1200, dukkanda: true, model: kilic_suvari, renk: "#e0e0f0" }
   - { kod: keskin_hancer,  ad: Keskin Hançer,  tur: silah, siniflar: [cevik],  seviye: 10, saldiri: 23, fiyat: 1200, dukkanda: true, renk: "#e0e0f0" }
   - { kod: kristal_asa,    ad: Kristal Asa,    tur: silah, siniflar: [buyucu],  seviye: 10, saldiri: 25, fiyat: 1200, dukkanda: true, model: asa_buz, renk: "#9fe0ff" }
   - { kod: kutsal_topuz,   ad: Kutsal Topuz,   tur: silah, siniflar: [saglikci],   seviye: 10, saldiri: 23, fiyat: 1200, dukkanda: true, renk: "#ffe08a" }

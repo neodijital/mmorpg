@@ -2042,7 +2042,7 @@ public partial class DevAutomation : Node
                 (W, H, "kilic_celik", "#c8c8d0", "Çelik Kılıç"), (W, E, "pala", "#4a7ad0", "Ork Kılıcı"),
                 (W, H, "balta_demir", "#c08030", "Dağ Yaran Balta"), (W, E, "kilic_sovalye", "#d4a017", "Şövalye Kılıcı"),
                 (W, H, "kilic_mor", "#6a5a7a", "Obsidyen Kılıç"), (W, E, "kilic_kizil", "#4a7ad0", "Kül Kesen Kılıç"),
-                (W, H, "kilic_pembe", "#f0e890", "Göksel Kılıç"), (W, E, "balta_buz", "#3a8dff", "(Buz Balta)"),
+                (W, H, "kilic_pembe", "#f0e890", "Göksel Kılıç"), (W, E, "kilic_suvari", "#e0e0f0", "Süvari Kılıcı"),
             },
             new (CharacterClass, Faction, string, string, string)[]
             {

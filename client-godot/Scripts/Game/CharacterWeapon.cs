@@ -42,6 +42,7 @@ public partial class CharacterView
         { "kilic_mor", (0.14f, 1.15f, false) },
         { "kilic_pembe", (0.12f, 1.15f, false) },
         { "kilic_sovalye", (0.17f, 1.2f, false) },
+        { "kilic_suvari", (0.30f, 1.45f, false) }, // uzun saplı pala (Doomthorn Reaver): sapın ortasından tutulur
         { "pala", (0.14f, 1.1f, false) },
         { "balta_demir", (0.12f, 1.1f, false) },
         { "balta_buz", (0.12f, 1.1f, false) },
