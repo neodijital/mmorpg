@@ -19,6 +19,7 @@ type Progress struct {
 	QuestDate string          `json:"gorev_tarih"` // görevlerin verildiği oyun günü
 	Quests    []QuestProgress `json:"gorevler"`
 	Mounts    []string        `json:"binekler,omitempty"` // öğrenilmiş binekler (mount.go)
+	PvP       *PvPProgress    `json:"pvp,omitempty"`      // PvP puanı (pvp.go)
 }
 
 type QuestProgress struct {

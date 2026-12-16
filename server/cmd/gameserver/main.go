@@ -82,6 +82,12 @@ func main() {
 		sellers[id] = game.SellerInfo{Class: b.Class, Faction: b.Faction, Level: b.Level, Title: b.Title}
 	}
 	world.LoadStalls(sellers)
+	week := game.PvPWeek(time.Now())
+	pvp, err := st.PvPWeek(ctx, week)
+	if err != nil {
+		app.Fatal(log, "PvP sıralaması okunamadı", err)
+	}
+	world.LoadPvPRanking(week, pvp)
 
 	worldDone := make(chan struct{})
 	go func() {

@@ -166,7 +166,13 @@ func (w *World) checkGate(p *Player) {
 			}
 			return
 		}
+		if w.pvpGateBlocked(p, to) {
+			return
+		}
 		x, z := to.Entry()
+		if to.PvP {
+			x, z = to.Camp(int32(p.Faction)) // PvP haritasında ırkının kampında çıkar
+		}
 		p.target = 0
 		p.openChest = 0
 		w.teleport(p, x+float32(w.rng.Float64()*4-2), z+float32(w.rng.Float64()*4-2))

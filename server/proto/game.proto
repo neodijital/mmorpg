@@ -360,6 +360,8 @@ message PlayerState {
   uint32 target_id = 17;
   float crit_chance = 18; // 0..1
   repeated string effects = 19; // kendi üstümdeki etkiler (EntityInfo.effects ile aynı adlar)
+  int64 pvp_week = 20;          // bu haftanın PvP puanı (pazartesi sıfırlanır; kurgu 16.3)
+  int64 pvp_total = 21;         // harcanabilir toplam PvP puanı
 }
 
 message ItemStack {
@@ -491,6 +493,26 @@ message MountState {
   int32 cooldown_ms = 3;       // bir sonraki bin/in'e kalan süre
 }
 
+// Haftalık PvP sıralaması (kurgu 16.3): ilk 10 ve benim puanım.
+message PvpRankingRequest {}
+
+message PvpRankEntry {
+  int32 rank = 1;
+  string name = 2;
+  CharacterClass class = 3;
+  Faction faction = 4;
+  int32 level = 5;
+  int64 points = 6;
+}
+
+message PvpRankingResponse {
+  string week = 1;                 // haftanın pazartesi günü (YYYY-AA-GG, Türkiye saati)
+  repeated PvpRankEntry top = 2;
+  int32 my_rank = 3;               // 0: sıralamada değilim (bu hafta puanım yok)
+  int64 my_week = 4;
+  int64 my_total = 5;
+}
+
 // Bin (mount_id = binek) ya da in (mount_id boş veya zaten bindiği binek).
 message MountToggleRequest {
   string mount_id = 1;
@@ -527,6 +549,8 @@ message MapDef {
   TerrainDef terrain = 16;        // arazi (tepeler, dağlar, yaylalar); istemci 0.10.0+
   CastleDef castle = 17;          // şehrin kalesi (varsa)
   repeated MapShop shops = 18;    // haritadaki tüccarlar (şehirdeki Tüccar dahil); istemci 0.12.0+
+  bool pvp = 19;                  // ırklar arası PvP haritası: öbür ırka saldırılır (kurgu 16.1)
+  int32 pvp_min_level = 20;       // PvP haritasına giriş ve saldırı için en az seviye
 }
 
 // Haritanın arazi tarifi. Koordinatlar HARİTANIN KENDİ koordinatıdır (0..size); dünya koordinatı = min.x + x.
@@ -1079,5 +1103,8 @@ message Envelope {
     TradeAccept trade_accept = 154;
     TradeCancel trade_cancel = 155;
     TradeState trade_state = 156;
+    // PvP (160-169)
+    PvpRankingRequest pvp_ranking_req = 160;
+    PvpRankingResponse pvp_ranking_resp = 161;
   }
 }

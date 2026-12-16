@@ -44,7 +44,15 @@ func (w *World) freePoints(p *Player) int32 {
 }
 
 func (w *World) playerStateMsg(p *Player) *pb.Envelope {
+	var pvpWeekPts, pvpTotal int64
+	if p.progress != nil && p.progress.PvP != nil {
+		if p.progress.PvP.Week == PvPWeek(time.Now()) {
+			pvpWeekPts = p.progress.PvP.WeekPoints
+		}
+		pvpTotal = p.progress.PvP.Total
+	}
 	return &pb.Envelope{Payload: &pb.Envelope_PlayerState{PlayerState: &pb.PlayerState{
+		PvpWeek: pvpWeekPts, PvpTotal: pvpTotal,
 		Level: p.Level, Exp: p.exp, ExpNext: w.data.XPNeeded(p.Level),
 		Hp: p.HP, MaxHp: p.MaxHP, Mp: p.MP, MaxMp: p.dv.MaxMP, Gold: p.gold,
 		Str: p.dv.Stats.Guc, Dex: p.dv.Stats.Cev, Int: p.dv.Stats.Zeka, Vit: p.dv.Stats.Day,
@@ -112,6 +120,8 @@ func (w *World) killPlayer(p *Player) {
 	o := w.data.Genel.Olum
 	p.Dead = true
 	p.diedAt = time.Now()
+	killer := p.pvpKiller
+	p.pvpKiller = nil
 	hadVit := p.fx.has(gamedata.FxVitality, p.diedAt)
 	p.fx = effects{}
 	p.Effects = nil
@@ -124,6 +134,11 @@ func (w *World) killPlayer(p *Player) {
 	p.dirty = true
 	p.target = 0
 	p.stateDirty = true
+	if killer != nil {
+		// Başka oyuncu öldürdü: XP, Gold ya da eşya kaybı yok; yalnız PvP puanı (kurgu 16.5).
+		w.pvpDeath(killer, p, p.diedAt)
+		return
+	}
 	msg := "Öldün."
 	if p.Level >= o.CezaBaslangicSeviyes && o.XPKayipOrani > 0 {
 		loss := int64(math.Round(float64(w.data.XPNeeded(p.Level)) * o.XPKayipOrani))
@@ -153,6 +168,9 @@ func (w *World) handleRevive(p *Player) {
 	p.MP = int32(math.Round(float64(p.dv.MaxMP) * o.DirilmeMPOrani))
 	p.hpDirty = true
 	p.stateDirty = true
+	if w.pvpRevive(p, time.Now()) { // PvP haritasında ırkının kampında, korumalı
+		return
+	}
 	x, z := w.homePoint(p.X, p.Z) // öldüğü haritanın dönüş noktası (şehirde öldüyse şehir)
 	w.teleport(p, x+float32(w.rng.Float64()*4-2), z+float32(w.rng.Float64()*4-2))
 }
@@ -230,18 +248,18 @@ func (w *World) handleAttack(p *Player, req *pb.AttackRequest) {
 		p.stateDirty = true
 		return
 	}
-	m := w.monsters[req.TargetId]
-	if m == nil || m.Dead {
+	f := w.foeByID(p, req.TargetId, time.Now())
+	if !f.ok() {
 		w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, "geçersiz hedef")
 		return
 	}
 	w.dismount(p, time.Now()) // saldıran binekten iner
-	p.target = m.ID
+	p.target = f.ent().ID
 	p.stateDirty = true
 }
 
-func (w *World) attackRange(p *Player, base float64, m *Monster) float32 {
-	return float32(base+w.data.Genel.Dovus.MenzilPayi) + m.radius()
+func (w *World) attackRange(p *Player, base float64, f foe) float32 {
+	return float32(base+w.data.Genel.Dovus.MenzilPayi) + f.radius()
 }
 
 // updatePlayerCombat: otomatik saldırı ve yenilenme (her tick).
@@ -250,21 +268,21 @@ func (w *World) updatePlayerCombat(p *Player, now time.Time) {
 		return
 	}
 	if p.target != 0 {
-		m := w.monsters[p.target]
-		if m == nil || m.Dead {
+		f := w.foeByID(p, p.target, now)
+		if !f.ok() {
 			p.target = 0
 			p.stateDirty = true
-		} else if now.After(p.nextAttack) && !p.fx.stunned(now) && within(p.X, p.Z, m.X, m.Z, w.attackRange(p, w.data.Classes[p.Class].Menzil, m)) {
+		} else if t := f.ent(); now.After(p.nextAttack) && !p.fx.stunned(now) && within(p.X, p.Z, t.X, t.Z, w.attackRange(p, w.data.Classes[p.Class].Menzil, f)) {
 			cl := w.data.Classes[p.Class]
 			p.nextAttack = now.Add(time.Duration(cl.SaldiriAraligi * float64(time.Second)))
 			p.lastCombat = now
 			w.breakInvisibility(p)
-			amount, kind := rollHit(w.data, w.rng, p.fighter(), m.fighter(), 1, 0, "")
-			w.emitCombat(p.ID, m.ID, "", amount, kind, m.X, m.Z)
+			amount, kind := rollHit(w.data, w.rng, p.fighter(), f.fighter(), 1, 0, "")
+			w.emitCombat(p.ID, t.ID, "", amount, kind, t.X, t.Z)
 			if kind != pb.CombatKind_MISS {
-				w.damageMonster(m, p, amount, now)
-			} else if m.state == mIdle {
-				m.state, m.target = mChase, p.ID
+				w.strike(p, f, amount, now)
+			} else {
+				provoke(f, p)
 			}
 		}
 	}

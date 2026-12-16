@@ -116,6 +116,11 @@ type Player struct {
 	fx     effects   // süreli etkiler (effects.go)
 	diedAt time.Time // son ölüm anı (Diriltme için)
 
+	// PvP (pvp.go)
+	pvpKiller    *Player               // şu an vuran oyuncu (damagePlayer'ın içinde; ölümü PvP sayar)
+	pvpSafeUntil time.Time             // PvP haritasında dirilince öbür ırktan hasar almaz
+	pvpKills     map[int64][]time.Time // öldürdüğü karakter → puan aldığı anlar (aynı hedef sınırı)
+
 	gm      bool            // oyun yöneticisi (gm.go)
 	gmQuery string          // son /ver araması
 	gmGiven map[string]bool // o aramayla verilmiş eşyalar (aynı komut sıradakileri getirir)
@@ -224,6 +229,9 @@ type World struct {
 	rng           *rand.Rand
 	lastDay       string
 
+	pvpRank     map[int64]*pvpRankEntry // bu haftanın PvP puanları (pvp.go)
+	pvpRankWeek string
+
 	stats *Stats
 }
 
@@ -258,6 +266,7 @@ func NewWorld(cfg WorldConfig, saver *Saver, stats *Stats, log *slog.Logger) *Wo
 		market:       make(map[int64]*store.Listing),
 		stalls:       make(map[int64]*Stall),
 		sellerInfo:   make(map[int64]SellerInfo),
+		pvpRank:      make(map[int64]*pvpRankEntry),
 		rng:          rand.New(rand.NewPCG(uint64(time.Now().UnixNano()), 7)),
 	}
 }
@@ -559,6 +568,8 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 		w.handleAddStat(p, m.AddStatReq)
 	case *pb.Envelope_ReviveReq:
 		w.handleRevive(p)
+	case *pb.Envelope_PvpRankingReq:
+		w.handlePvpRanking(p, env.Seq)
 	case *pb.Envelope_OpenChestReq:
 		w.handleOpenChest(p, m.OpenChestReq)
 	case *pb.Envelope_TakeChestReq:
@@ -700,6 +711,10 @@ func (w *World) handleChat(p *Player, req *pb.ChatSend) {
 	}
 	if isRecallCommand(text) {
 		w.recall(p, now)
+		return
+	}
+	if isPvPCommand(text) {
+		w.pvpRankingChat(p)
 		return
 	}
 	if name, ok := isTradeCommand(text); ok {

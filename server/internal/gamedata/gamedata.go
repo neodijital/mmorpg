@@ -224,6 +224,7 @@ type Genel struct {
 	Parti     Parti       `yaml:"parti"`
 	Takas     Takas       `yaml:"takas"`
 	Bekci     BekciKurali `yaml:"bekci"`
+	PvP       PvPKurali   `yaml:"pvp"`
 	GM        GM          `yaml:"gm"`
 }
 
@@ -232,6 +233,19 @@ type Genel struct {
 // yeniden çıkar: kesilmeden dilim sonunu geçerse sonraki dilimin hakkı kullanılmış sayılır.
 type BekciKurali struct {
 	DilimSaat int `yaml:"dilim_saat"`
+}
+
+// PvPKurali: ırklar arası PvP (kurgu 16). Açıklamalar genel.yaml → pvp.
+type PvPKurali struct {
+	MinSeviye          int32   `yaml:"min_seviye"`
+	OldurmePuani       int64   `yaml:"oldurme_puani"`
+	OlumPuani          int64   `yaml:"olum_puani"`
+	SeviyeFarki        int32   `yaml:"seviye_farki"`
+	DusukCarpan        float64 `yaml:"dusuk_carpan"`
+	YuksekCarpan       float64 `yaml:"yuksek_carpan"`
+	AyniHedefSinir     int     `yaml:"ayni_hedef_sinir"`
+	AyniHedefPencereDk float64 `yaml:"ayni_hedef_pencere_dk"`
+	DogmaKorumasiSn    float64 `yaml:"dogma_korumasi_sn"`
 }
 
 // GM: oyun yöneticisi (test) karakterleri. Girişte en üst seviyeye çıkar, bütün binekleri öğrenir, her eşyayı
@@ -589,19 +603,21 @@ func (s *Dukkan) Sells(it *Item) bool {
 // Harita: kurgu belgesi "13. İçerik planı". Sunucu bütün haritaları tek bir dünyada yan yana
 // dizer (her biri kendi şeridinde); YAML'daki koordinatlar haritanın kendi koordinatıdır (0..boyut).
 type Harita struct {
-	Kod      string     `yaml:"kod"`
-	ID       int32      `yaml:"id"`
-	Ad       string     `yaml:"ad"`
-	Seviye   LevelRange `yaml:"seviye"`
-	Giris    [2]float32 `yaml:"giris"`
-	Zemin    string     `yaml:"zemin"`
-	Agac     string     `yaml:"agac"`
-	Kaya     string     `yaml:"kaya"`
-	Sis      string     `yaml:"sis"`
-	Sik      float32    `yaml:"sik"` // ağaç/kaya sıklığı (1 = normal)
-	Gecitler []Gecit    `yaml:"gecitler"`
-	Tuccar   *Dukkan    `yaml:"tuccar"` // bölgedeki tüccar (iksir vb.); yoksa nil
-	Arazi    Arazi      `yaml:"arazi"`
+	Kod      string       `yaml:"kod"`
+	ID       int32        `yaml:"id"`
+	Ad       string       `yaml:"ad"`
+	Seviye   LevelRange   `yaml:"seviye"`
+	Giris    [2]float32   `yaml:"giris"`
+	Zemin    string       `yaml:"zemin"`
+	Agac     string       `yaml:"agac"`
+	Kaya     string       `yaml:"kaya"`
+	Sis      string       `yaml:"sis"`
+	Sik      float32      `yaml:"sik"` // ağaç/kaya sıklığı (1 = normal)
+	Gecitler []Gecit      `yaml:"gecitler"`
+	Tuccar   *Dukkan      `yaml:"tuccar"` // bölgedeki tüccar (iksir vb.); yoksa nil
+	Arazi    Arazi        `yaml:"arazi"`
+	PvP      bool         `yaml:"pvp"`     // ırklar arası PvP haritası (kurgu 16.1; genel.yaml → pvp)
+	Kamplar  [][2]float32 `yaml:"kamplar"` // PvP haritasında birinci ve ikinci ırkın kampı (haritanın kendi koordinatı)
 
 	TerrainDef *terrain.Def  `yaml:"-"` // arazi tarifi (istemciye de gider)
 	Terrain    *terrain.Grid `yaml:"-"` // yürünebilirlik ızgarası
@@ -612,6 +628,14 @@ type Harita struct {
 // Contains, dünya koordinatı bu haritanın içinde mi.
 func (h *Harita) Contains(x, z float32) bool {
 	return x >= h.OffX && x <= h.OffX+h.Size && z >= 0 && z <= h.Size
+}
+
+// Camp, PvP haritasında ırkın (1 birinci, 2 ikinci) kampı (dünya koordinatı); kamp yoksa giriş.
+func (h *Harita) Camp(faction int32) (float32, float32) {
+	if i := int(faction) - 1; i >= 0 && i < len(h.Kamplar) {
+		return h.OffX + h.Kamplar[i][0], h.Kamplar[i][1]
+	}
+	return h.Entry()
 }
 
 // Entry, haritanın giriş noktası (dünya koordinatı).
@@ -1510,6 +1534,10 @@ func Load(dir string) (*Data, error) {
 	if g.Bekci.DilimSaat < 1 || 24%g.Bekci.DilimSaat != 0 {
 		bad("genel.yaml: bekci.dilim_saat 24'ü tam bölmeli (1, 2, 3, 4, 6, 8, 12 ya da 24)")
 	}
+	if v := g.PvP; v.MinSeviye < 0 || v.OldurmePuani < 0 || v.OlumPuani < 0 || v.SeviyeFarki < 0 || v.DusukCarpan < 0 ||
+		v.YuksekCarpan < 0 || v.AyniHedefSinir < 0 || v.AyniHedefPencereDk < 0 || v.DogmaKorumasiSn < 0 {
+		bad("genel.yaml: pvp değerleri eksi olamaz")
+	}
 	if g.Parti.EnFazlaSeviyeFarki < 0 {
 		bad("genel.yaml: parti.en_fazla_seviye_farki eksi olamaz (0 = sınır yok)")
 	}
@@ -1899,6 +1927,17 @@ func (d *Data) loadMaps(hf *mapsFile, bad func(string, ...any)) {
 				bad("haritalar.yaml: %s: %s geçidi haritanın dışında", h.Kod, g.Hedef)
 			}
 			g.X += h.OffX
+		}
+		if h.PvP && len(h.Kamplar) != 2 {
+			bad("haritalar.yaml: %s: PvP haritasının iki ırk kampı olmalı (kamplar: [[x, z], [x, z]])", h.Kod)
+		}
+		if !h.PvP && len(h.Kamplar) > 0 {
+			bad("haritalar.yaml: %s: kamplar yalnız pvp: true haritada yazılır", h.Kod)
+		}
+		for _, c := range h.Kamplar {
+			if c[0] < 0 || c[1] < 0 || c[0] > h.Size || c[1] > h.Size {
+				bad("haritalar.yaml: %s: kamp haritanın dışında", h.Kod)
+			}
 		}
 		if t := h.Tuccar; t != nil {
 			if t.Ad == "" {

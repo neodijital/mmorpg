@@ -168,6 +168,13 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   dirence bakar (yüzük alev, küpe buz, kolye yıldırım; kemer Kılıç/Hançer Savunması). **Yeni skill'ler**: her sınıfa 15-55.
   seviyelerde 6-7 skill ve süreli etki sistemi (sersemletme, dondurma, kafes, körlük, yavaşlatma, görünmezlik, kalkanlar,
   güçlendirme/zayıflatma, atılma, ışınlanma, diriltme, Kutsal Alan; `server/internal/game/effects.go`, `skills.go`).
+- **Irklar arası PvP çekirdeği (0.40.0, kurgu 16):** şehir ve bölgeler güvenli; öbür ırka yalnız `haritalar.yaml`'da
+  `pvp: true` yazan haritada, iki taraf da en az 35. seviyeyken saldırılır (otomatik saldırı ve skill'ler). Öldürmek 10 puan
+  (5'ten fazla seviye farkında yarı ya da 1,5 kat; aynı oyuncu 10 dakikada en fazla 3 kez), ölmek -5 (0'ın altına düşmez);
+  PvP ölümünde XP/Gold kaybı yok, ölen ırkının kampında 10 sn korumalı doğar. Haftalık sıralama pazartesi sıfırlanır, toplam
+  puan ayrı saklanır (karakterin `progress` JSON'unda); sohbete `/pvp` yazınca görünür. Değerler `genel.yaml → pvp`, kod
+  `server/internal/game/pvp.go`. Belgede henüz olmadığı için yok: hangi haritanın PvP haritası olacağı ve kampları, PvP
+  tüccarı, haftanın ilk 10'unun ödülü/unvanı, Sınır Savaşı (War Camp Area, bayraklar).
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;
   `server/guncelleme/` klasöründe daha yeni bir APK varsa "Güncelle" der ve tarayıcıyla indirtir. APK depoda tutulmaz
   (GitHub 100 MB sınırı): PR main'e birleşince GitHub Actions APK'yı derleyip GitHub Releases'e ekler, sunucunun otomatik güncelleme betiği oradan kendisi indirir.

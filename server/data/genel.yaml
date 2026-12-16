@@ -181,6 +181,27 @@ bekci:
   # dilim sonunu geçerse sonraki dilimin hakkı gider. yeniden_dogma bekçide kullanılmaz. Duyurulmaz.
   dilim_saat: 8
 
+pvp:
+  # Irklar arası PvP (kurgu 16, Yavuz kararı 16.12.2026). Şehir ve bütün bölgeler güvenlidir; öbür ırka yalnız
+  # haritalar.yaml'da "pvp: true" yazan haritada saldırılır (aynı ırk orada da saldıramaz). Hangi haritanın PvP
+  # haritası olacağı ve ırk kampları henüz belgede yok: pvp: true olan harita yokken PvP kapalıdır.
+  # Haritaya girmek (geçit) ve orada saldırmak için en az bu seviye gerekir.
+  min_seviye: 35
+  # Öbür ırktan birini öldürmek bu kadar puan verir; ölen bu kadar kaybeder (0'ın altına düşmez).
+  oldurme_puani: 10
+  olum_puani: 5
+  # Hedef senden seviye_farki'ndan FAZLA düşükse puan × dusuk_carpan, fazla yüksekse × yuksek_carpan.
+  seviye_farki: 5
+  dusuk_carpan: 0.5
+  yuksek_carpan: 1.5
+  # Aynı oyuncuyu ayni_hedef_pencere_dk dakika içinde ayni_hedef_sinir'dan fazla öldürmek puan vermez.
+  ayni_hedef_sinir: 3
+  ayni_hedef_pencere_dk: 10
+  # PvP haritasında ölen oyuncu ırkının kampında doğar ve bu kadar saniye öbür ırktan hasar almaz.
+  dogma_korumasi_sn: 10
+  # Haftalık sıralama pazartesi 00:00'da (Türkiye saati) sıfırlanır; toplam puan (harcanabilir) ayrıca saklanır.
+  # PvP tüccarı, haftanın ilk 10'unun Gold'u ve unvanı belgede henüz yazılmadı (kodda yok).
+
 # Oyun yöneticisi (GM) karakterleri: test için. Girişte en üst seviyeye çıkar, bütün binekleri öğrenir,
 # her eşyayı sınıf/seviye sınırı olmadan takar. Sohbete /gm yazınca komutlar çıkar (/ver silah, /temizle...).
 gm:
