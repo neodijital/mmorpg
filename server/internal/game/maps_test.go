@@ -29,7 +29,7 @@ func TestMapsLayoutAndAreas(t *testing.T) {
 		}
 		perMap[a.Harita]++
 	}
-	for _, kod := range []string{"cayirlar", "orman", "bataklik", "kanyon"} {
+	for _, kod := range []string{"cayirlar", "orman", "bataklik", "kanyon", "kul"} {
 		if perMap[kod] < 8 {
 			t.Fatalf("%s haritasında canavar bölgesi az: %d", kod, perMap[kod])
 		}
@@ -39,9 +39,41 @@ func TestMapsLayoutAndAreas(t *testing.T) {
 			t.Fatalf("%s bossu kendi haritasında değil", b.Canavar)
 		}
 	}
-	for _, kod := range []string{"normal_k15", "normal_k20", "normal_k25", "normal_k30"} {
+	for _, kod := range []string{"normal_k15", "normal_k20", "normal_k25", "normal_k30",
+		"normal_k35", "normal_k40", "normal_k45", "normal_k50", "normal_k55", "normal_k60"} {
 		if p := d.Pools[kod]; p == nil || len(p.Esyalar) != 20 {
 			t.Fatalf("%s havuzunda 20 eşya olmalı", kod)
+		}
+	}
+	// Kül Dağları (34-60): şehirden ve Kanyon'un sonundan geçit, üç dünya bossu, iki unique set.
+	kul := d.MapsByKod["kul"]
+	if kul == nil || kul.Seviye.Min != 34 || kul.Seviye.Max != 60 {
+		t.Fatalf("Kül Dağları haritası yok ya da seviyesi yanlış: %+v", kul)
+	}
+	gecitVar := func(from, to string) bool {
+		for _, g := range d.MapsByKod[from].Gecitler {
+			if g.Hedef == to {
+				return true
+			}
+		}
+		return false
+	}
+	if !gecitVar("cayirlar", "kul") || !gecitVar("kanyon", "kul") || !gecitVar("kul", "cayirlar") {
+		t.Fatal("Kül Dağları'na şehirden ve Kanyon'dan geçit, oradan şehre dönüş geçidi olmalı")
+	}
+	kulBoss := 0
+	for _, b := range d.Bosses {
+		if b.Harita == "kul" {
+			kulBoss++
+		}
+	}
+	if kulBoss != 3 {
+		t.Fatalf("Kül Dağları'nda 3 dünya bossu olmalı: %d", kulBoss)
+	}
+	for _, kod := range []string{"unique_kahraman_1", "unique_kahraman_2", "unique_kahraman_3",
+		"unique_efsane_1", "unique_efsane_2", "unique_efsane_3"} {
+		if p := d.Pools[kod]; p == nil || len(p.Esyalar) != 8 {
+			t.Fatalf("%s havuzunda 8 eşya (4 sınıf × 2) olmalı", kod)
 		}
 	}
 }

@@ -48,6 +48,7 @@ haritalar:
       - { hedef: orman,    x: 562, z: 488 }
       - { hedef: bataklik, x: 572, z: 488 }
       - { hedef: kanyon,   x: 582, z: 488 }
+      - { hedef: kul,      x: 592, z: 488 }
 
   - kod: orman
     id: 2
@@ -95,6 +96,26 @@ haritalar:
     tuccar: { ad: "Ptolemaios", x: 528, z: 82, mallar: [iksir] }
     gecitler:
       - { hedef: cayirlar, x: 512, z: 45 }
+      - { hedef: kul,      x: 512, z: 990 }
+
+  # Kül Dağları (kurgu belgesi 14. bölüm): 34-60 tek bölge, güneyden kuzeye dört kuşak (Kül Etekleri 34-41,
+  # Kara Cam Sırtları 42-49, İblis Kapısı 50-55, Kor Zirvesi 55-60). Çukurlar lav gölüdür (istemci 0.34.0+).
+  # id 5 Er Meydanı'nın; bu yüzden 6.
+  - kod: kul
+    id: 6
+    ad: Kül Dağları
+    seviye: "34-60"
+    giris: [512, 70]
+    zemin: "#3a3430"
+    agac: "#2a2420"
+    kaya: "#2c2826"
+    sis: "#6a5048"
+    sik: 1.0
+    arazi: { engebe: 7, dag: 80, dag_kalinlik: 85, tepe: 12, ic_dag: 9, yayla: 10, cukur: 22, tohum: 34 }
+    tuccar: { ad: "Vulcanus", x: 528, z: 82, mallar: [iksir] }
+    gecitler:
+      - { hedef: cayirlar, x: 512, z: 45 }
+      - { hedef: kanyon,   x: 496, z: 45 }
 
   # ---------------- Etkinlik haritaları (etkinlikler.yaml) ----------------
   # Bu haritalara geçit yoktur: oyuncu yalnızca etkinlik davetini kabul edince gelir, etkinlik bitince geri döner.

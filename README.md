@@ -122,6 +122,15 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   üstünde büyük bir **"Aç"** düğmesi çıkar (`Scripts/UI/NpcPrompt.cs`); NPC'ye dokunmak gerekmez. Surlar ve binalar yükseklik
   haritasında yürünemez (`server/data/arazi/vadi.ada`). Canavar bölgeleri vadinin çayırlarına taşındı. Kurulum:
   [tools/meshy/OKU.md](tools/meshy/OKU.md) → "Kale ve ana harita".
+- **Kül Dağları, seviye 34-60 (0.34.0):** son bölge (kurgu belgesi 14. bölüm). Şehirdeki geçit taşlarının en doğudakisi ve
+  Kızıl Kanyon'un kuzey ucu buraya getirir; girişte tüccar Vulcanus. Güneyden kuzeye dört kuşak: Kül Etekleri (34-41), Kara Cam
+  Sırtları (42-49), İblis Kapısı (50-55), Kor Zirvesi (55-60); her kuşağın ortasında bir elit, sonunda bir bölge bekçisi. 21 yeni
+  canavar (+ İblis buraya taşındı), 4 elit, 4 bekçi, 3 dünya bossu (Kara Cam Kolosu günde 2, Lav Titanı ve Kül Ejderi günde 1).
+  Eşyalar: Obsidyen, Rünlü, Ejderkemiği, Yıldız Çeliği, Kadim ve Göksel kademeleri (35-60), Mithril/Kadim/Göksel taşlı takılar,
+  38 nadir eşya, Kahraman ve Efsane unique setleri (24'er), Dev Can / Büyük Mana / Dev Mana iksirleri, 6 günlük görev. Hepsi
+  `server/scripts/icerik_uret.py` ile üretilir. İstemcide kül kaplı koyu zemin, kömürleşmiş ağaçlar ve çukurlarda parlayan lav
+  gölleri (`Doga/zemin.gdshader` → `water_glow`, `Scripts/Game/Nature.cs` → "kul" teması); lav şimdilik yalnız görüntüdür.
+  Turu: `--oto-test --kul --isim=<GM karakter>`.
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;
   `server/guncelleme/` klasöründe daha yeni bir APK varsa "Güncelle" der ve tarayıcıyla indirtir. APK depoda tutulmaz
   (GitHub 100 MB sınırı): PR main'e birleşince GitHub Actions APK'yı derleyip GitHub Releases'e ekler, sunucunun otomatik güncelleme betiği oradan kendisi indirir.

@@ -135,7 +135,7 @@ canavarlar:
       - { havuz: normal_k30, sans: 0.8 }
       - { havuz: aks_k30, sans: 0.4 }
 
-  - kod: karabasan  # İçerik planı: Kül Dağları'na taşındı (18-20 → 50-52); Aşama 2'de doğacak
+  - kod: karabasan  # Kül Dağları, 3. kuşak İblis Kapısı (18-20 → 50-52); yeri bolgeler.yaml
     ad: İblis
     seviye: "50-52"
     hp: 6790
@@ -154,10 +154,13 @@ canavarlar:
     boyut: 1.3
     dusenler:
       - { esya: hafif_parsomen, sans: 1 }
-      - { esya: buyuk_can_iksiri, sans: 3 }
-      - { esya: orta_mana_iksiri, sans: 3 }
+      - { esya: dev_can_iksiri, sans: 3 }
+      - { esya: buyuk_mana_iksiri, sans: 3 }
+      - { esya: iblis_boynuzu_kupe, sans: 0.4 }
       - { esya: karabasan_asasi, sans: 0.25 }
       - { esya: gece_hancerleri, sans: 0.25 }
+      - { havuz: normal_k50, sans: 0.8 }
+      - { havuz: aks_k50, sans: 0.4 }
 
   - kod: demir_tulpar
     ad: Demir Aygır
@@ -251,7 +254,7 @@ canavarlar:
       bonus_sans: 10
 
 # >>> icerik_uret (otomatik üretildi, scripts/icerik_uret.py)
-  # İçerik planı Aşama 1: Bölge 1-4 canavarları. Değerler seviye formülünden (13.1).
+  # İçerik planı Aşama 1 (Bölge 1-4) ve Aşama 2 (Kül Dağları). Değerler seviye formülünden (13.1).
   - kod: cayir_tavsani
     ad: Çayır Tavşanı
     seviye: "1-2"
@@ -1018,7 +1021,7 @@ canavarlar:
       - { esya: buyuk_can_iksiri, sans: 3 }
       - { esya: orta_mana_iksiri, sans: 3 }
       - { esya: ork_totem_asasi, sans: 0.4 }
-      - { havuz: normal_k30, sans: 0.8 }
+      - { havuz: normal_k35, sans: 0.8 }
       - { havuz: aks_k30, sans: 0.4 }
 
   - kod: harpi
@@ -1043,7 +1046,7 @@ canavarlar:
       - { esya: buyuk_can_iksiri, sans: 3 }
       - { esya: orta_mana_iksiri, sans: 3 }
       - { esya: harpi_tuyu_kolye, sans: 0.4 }
-      - { havuz: normal_k30, sans: 0.8 }
+      - { havuz: normal_k35, sans: 0.8 }
       - { havuz: aks_k30, sans: 0.4 }
 
   - kod: dev_akrep  # elit
@@ -1070,7 +1073,7 @@ canavarlar:
       - { esya: akrep_kabugu_zirh, sans: 8 }
       - { esya: zehir_yuzugu, sans: 8 }
       - { havuz: nadir_kanyon, sans: 10 }
-      - { havuz: normal_k30, sans: 5 }
+      - { havuz: normal_k35, sans: 5 }
       - { havuz: aks_k30, sans: 2 }
 
   - kod: ork_savas_beyi  # bölge bekçisi (küçük boss)
@@ -1097,6 +1100,840 @@ canavarlar:
       - { esya: savas_beyi_migferi, sans: 20 }
       - { esya: savas_beyi_kemeri, sans: 20 }
       - { havuz: nadir_kanyon, sans: 30 }
-      - { havuz: normal_k30, sans: 25 }
-      - { havuz: aks_k30, sans: 10 }
+      - { havuz: normal_k40, sans: 25 }
+      - { havuz: aks_k40, sans: 10 }
+
+  - kod: kul_kurdu
+    ad: Kül Kurdu
+    seviye: "34-36"
+    hp: 3270
+    saldiri: 159
+    zirh: 75
+    xp: 1332
+    gold: [127, 213]
+    saldirgan: true
+    gorus: 10
+    hiz: 5.5
+    saldiri_araligi: 1.8
+    menzil: 2.5
+    yeniden_dogma: 60
+    gorunum: kurt
+    renk: "#5a5550"
+    boyut: 1.0
+    dusenler:
+      - { esya: hafif_parsomen, sans: 1.0 }
+      - { esya: buyuk_can_iksiri, sans: 3 }
+      - { esya: orta_mana_iksiri, sans: 3 }
+      - { esya: kul_postu_cizme, sans: 0.4 }
+      - { havuz: normal_k35, sans: 0.8 }
+      - { havuz: aks_k30, sans: 0.4 }
+
+  - kod: ates_semenderi
+    ad: Ateş Semenderi
+    seviye: "35-37"
+    hp: 3452
+    saldiri: 164
+    zirh: 77
+    xp: 1402
+    gold: [133, 223]
+    saldirgan: true
+    gorus: 8
+    hiz: 4.5
+    saldiri_araligi: 2.0
+    menzil: 3
+    yeniden_dogma: 60
+    gorunum: yilan
+    renk: "#d0501a"
+    boyut: 1.2
+    dusenler:
+      - { esya: hafif_parsomen, sans: 1.0 }
+      - { esya: buyuk_can_iksiri, sans: 3 }
+      - { esya: orta_mana_iksiri, sans: 3 }
+      - { esya: semender_derisi_eldiven, sans: 0.4 }
+      - { havuz: normal_k35, sans: 0.8 }
+      - { havuz: aks_k30, sans: 0.4 }
+
+  - kod: kukurt_bocegi
+    ad: Kükürt Böceği
+    seviye: "36-38"
+    hp: 3640
+    saldiri: 169
+    zirh: 79
+    xp: 1474
+    gold: [139, 234]
+    saldirgan: true
+    gorus: 8
+    hiz: 5
+    saldiri_araligi: 1.8
+    menzil: 2.5
+    yeniden_dogma: 60
+    gorunum: bocek
+    renk: "#c8b830"
+    boyut: 1.0
+    dusenler:
+      - { esya: hafif_parsomen, sans: 1.0 }
+      - { esya: buyuk_can_iksiri, sans: 3 }
+      - { esya: orta_mana_iksiri, sans: 3 }
+      - { esya: kukurt_yuzugu, sans: 0.4 }
+      - { havuz: normal_k40, sans: 0.8 }
+      - { havuz: aks_k40, sans: 0.4 }
+
+  - kod: komur_golemi
+    ad: Kömür Golemi
+    seviye: "37-39"
+    hp: 3832
+    saldiri: 173
+    zirh: 81
+    xp: 1548
+    gold: [146, 245]
+    saldirgan: false
+    gorus: 0
+    hiz: 3.5
+    saldiri_araligi: 2.4
+    menzil: 3
+    yeniden_dogma: 60
+    gorunum: dev
+    renk: "#2a2826"
+    boyut: 1.5
+    dusenler:
+      - { esya: hafif_parsomen, sans: 1.0 }
+      - { esya: buyuk_can_iksiri, sans: 3 }
+      - { esya: orta_mana_iksiri, sans: 3 }
+      - { esya: komur_tasi_kemer, sans: 0.4 }
+      - { havuz: normal_k40, sans: 0.8 }
+      - { havuz: aks_k40, sans: 0.4 }
+
+  - kod: kul_yarasasi
+    ad: Kül Yarasası
+    seviye: "38-40"
+    hp: 4030
+    saldiri: 178
+    zirh: 84
+    xp: 1624
+    gold: [153, 256]
+    saldirgan: true
+    gorus: 12
+    hiz: 6.5
+    saldiri_araligi: 1.6
+    menzil: 2.5
+    yeniden_dogma: 60
+    gorunum: kus
+    renk: "#3a3236"
+    boyut: 0.9
+    dusenler:
+      - { esya: hafif_parsomen, sans: 1.0 }
+      - { esya: buyuk_can_iksiri, sans: 3 }
+      - { esya: orta_mana_iksiri, sans: 3 }
+      - { esya: gece_kanadi_kupe, sans: 0.4 }
+      - { havuz: normal_k40, sans: 0.8 }
+      - { havuz: aks_k40, sans: 0.4 }
+
+  - kod: ocak_hortlagi
+    ad: Ocak Hortlağı
+    seviye: "39-41"
+    hp: 4232
+    saldiri: 182
+    zirh: 86
+    xp: 1701
+    gold: [160, 267]
+    saldirgan: true
+    gorus: 10
+    hiz: 4.5
+    saldiri_araligi: 2.0
+    menzil: 2.5
+    yeniden_dogma: 60
+    gorunum: insansi
+    renk: "#8a6a50"
+    boyut: 1.1
+    dusenler:
+      - { esya: hafif_parsomen, sans: 1.0 }
+      - { esya: buyuk_can_iksiri, sans: 3 }
+      - { esya: orta_mana_iksiri, sans: 3 }
+      - { esya: usta_cekici_topuz, sans: 0.4 }
+      - { havuz: normal_k40, sans: 0.8 }
+      - { havuz: aks_k40, sans: 0.4 }
+
+  - kod: yasli_semender  # elit
+    ad: Yaşlı Semender
+    seviye: 41
+    hp: 18608
+    saldiri: 288
+    zirh: 108
+    xp: 7444
+    gold: [696, 1164]
+    saldirgan: true
+    gorus: 10
+    hiz: 4.5
+    saldiri_araligi: 2.0
+    menzil: 3.5
+    yeniden_dogma: 600
+    gorunum: yilan
+    renk: "#e06a20"
+    boyut: 1.9
+    dusenler:
+      - { esya: hafif_parsomen, sans: 3 }
+      - { esya: dev_can_iksiri, sans: 30 }
+      - { esya: buyuk_mana_iksiri, sans: 20 }
+      - { esya: semender_pulu_zirh, sans: 8 }
+      - { esya: kor_tasi_kolye, sans: 8 }
+      - { havuz: nadir_kul, sans: 10 }
+      - { havuz: normal_k40, sans: 5 }
+      - { havuz: aks_k40, sans: 2 }
+
+  - kod: lanetli_ustabasi  # bölge bekçisi (küçük boss)
+    ad: Lanetli Ustabaşı
+    seviye: 42
+    hp: 29220
+    saldiri: 314
+    zirh: 120
+    xp: 11664
+    gold: [1086, 1818]
+    saldirgan: true
+    gorus: 12
+    hiz: 4.5
+    saldiri_araligi: 2.0
+    menzil: 3
+    yeniden_dogma: 3600
+    gorunum: insansi
+    renk: "#a04a20"
+    boyut: 1.5
+    dusenler:
+      - { esya: hafif_parsomen, sans: 10 }
+      - { esya: dev_can_iksiri, sans: 30 }
+      - { esya: buyuk_mana_iksiri, sans: 20 }
+      - { esya: ustabasi_migferi, sans: 20 }
+      - { esya: ocak_muhru_yuzuk, sans: 20 }
+      - { havuz: nadir_kul, sans: 30 }
+      - { havuz: normal_k45, sans: 25 }
+      - { havuz: aks_k40, sans: 10 }
+
+  - kod: lav_golemi
+    ad: Lav Golemi
+    seviye: "42-44"
+    hp: 4870
+    saldiri: 196
+    zirh: 92
+    xp: 1944
+    gold: [181, 303]
+    saldirgan: false
+    gorus: 0
+    hiz: 3.5
+    saldiri_araligi: 2.4
+    menzil: 3
+    yeniden_dogma: 60
+    gorunum: dev
+    renk: "#c04010"
+    boyut: 1.6
+    dusenler:
+      - { esya: hafif_parsomen, sans: 1.0 }
+      - { esya: dev_can_iksiri, sans: 3 }
+      - { esya: buyuk_mana_iksiri, sans: 3 }
+      - { esya: magma_kabugu_zirh, sans: 0.4 }
+      - { havuz: normal_k45, sans: 0.8 }
+      - { havuz: aks_k40, sans: 0.4 }
+
+  - kod: kara_cam_akrebi
+    ad: Kara Cam Akrebi
+    seviye: "43-45"
+    hp: 5092
+    saldiri: 201
+    zirh: 95
+    xp: 2028
+    gold: [189, 316]
+    saldirgan: true
+    gorus: 8
+    hiz: 5
+    saldiri_araligi: 1.8
+    menzil: 2.5
+    yeniden_dogma: 60
+    gorunum: bocek
+    renk: "#1a1420"
+    boyut: 1.1
+    dusenler:
+      - { esya: hafif_parsomen, sans: 1.0 }
+      - { esya: dev_can_iksiri, sans: 3 }
+      - { esya: buyuk_mana_iksiri, sans: 3 }
+      - { esya: kara_cam_hanceri, sans: 0.4 }
+      - { havuz: normal_k45, sans: 0.8 }
+      - { havuz: aks_k40, sans: 0.4 }
+
+  - kod: cehennem_tazisi
+    ad: Cehennem Tazısı
+    seviye: "44-46"
+    hp: 5320
+    saldiri: 205
+    zirh: 97
+    xp: 2114
+    gold: [196, 329]
+    saldirgan: true
+    gorus: 12
+    hiz: 6
+    saldiri_araligi: 1.7
+    menzil: 2.5
+    yeniden_dogma: 60
+    gorunum: kurt
+    renk: "#6a1a10"
+    boyut: 1.1
+    dusenler:
+      - { esya: hafif_parsomen, sans: 1.0 }
+      - { esya: dev_can_iksiri, sans: 3 }
+      - { esya: buyuk_mana_iksiri, sans: 3 }
+      - { esya: tazi_disi_kupe, sans: 0.4 }
+      - { havuz: normal_k45, sans: 0.8 }
+      - { havuz: aks_k40, sans: 0.4 }
+
+  - kod: ates_elementali
+    ad: Ateş Elementali
+    seviye: "45-47"
+    hp: 5552
+    saldiri: 210
+    zirh: 99
+    xp: 2202
+    gold: [204, 342]
+    saldirgan: true
+    gorus: 10
+    hiz: 4.5
+    saldiri_araligi: 2.2
+    menzil: 8
+    yeniden_dogma: 60
+    gorunum: elemental
+    renk: "#ff7a20"
+    boyut: 1.2
+    dusenler:
+      - { esya: hafif_parsomen, sans: 1.0 }
+      - { esya: dev_can_iksiri, sans: 3 }
+      - { esya: buyuk_mana_iksiri, sans: 3 }
+      - { esya: alev_ozu_asasi, sans: 0.4 }
+      - { havuz: normal_k45, sans: 0.8 }
+      - { havuz: aks_k40, sans: 0.4 }
+
+  - kod: kul_cadisi
+    ad: Kül Cadısı
+    seviye: "46-48"
+    hp: 5790
+    saldiri: 215
+    zirh: 101
+    xp: 2292
+    gold: [212, 355]
+    saldirgan: true
+    gorus: 13
+    hiz: 4.5
+    saldiri_araligi: 2.4
+    menzil: 11
+    yeniden_dogma: 60
+    gorunum: insansi
+    renk: "#5a4a5a"
+    boyut: 1.0
+    dusenler:
+      - { esya: hafif_parsomen, sans: 1.0 }
+      - { esya: dev_can_iksiri, sans: 3 }
+      - { esya: buyuk_mana_iksiri, sans: 3 }
+      - { esya: kul_cadisi_sapkasi, sans: 0.4 }
+      - { havuz: normal_k50, sans: 0.8 }
+      - { havuz: aks_k50, sans: 0.4 }
+
+  - kod: magma_solucani
+    ad: Magma Solucanı
+    seviye: "47-49"
+    hp: 6032
+    saldiri: 219
+    zirh: 103
+    xp: 2384
+    gold: [220, 368]
+    saldirgan: false
+    gorus: 0
+    hiz: 4
+    saldiri_araligi: 2.4
+    menzil: 3.5
+    yeniden_dogma: 60
+    gorunum: yilan
+    renk: "#e0501a"
+    boyut: 1.7
+    dusenler:
+      - { esya: hafif_parsomen, sans: 1.0 }
+      - { esya: dev_can_iksiri, sans: 3 }
+      - { esya: buyuk_mana_iksiri, sans: 3 }
+      - { esya: magma_derisi_cizme, sans: 0.4 }
+      - { havuz: normal_k50, sans: 0.8 }
+      - { havuz: aks_k50, sans: 0.4 }
+
+  - kod: kara_cam_muhafiz  # elit
+    ad: Kara Cam Muhafız
+    seviye: 49
+    hp: 26128
+    saldiri: 342
+    zirh: 130
+    xp: 10292
+    gold: [948, 1584]
+    saldirgan: true
+    gorus: 10
+    hiz: 4
+    saldiri_araligi: 2.4
+    menzil: 3.5
+    yeniden_dogma: 600
+    gorunum: dev
+    renk: "#2a2030"
+    boyut: 2.0
+    dusenler:
+      - { esya: hafif_parsomen, sans: 3 }
+      - { esya: dev_can_iksiri, sans: 30 }
+      - { esya: buyuk_mana_iksiri, sans: 20 }
+      - { esya: kara_cam_yelek, sans: 8 }
+      - { esya: lav_damlasi_kolye, sans: 8 }
+      - { havuz: nadir_kul, sans: 10 }
+      - { havuz: normal_k50, sans: 5 }
+      - { havuz: aks_k50, sans: 2 }
+
+  - kod: kor_lordu  # bölge bekçisi (küçük boss)
+    ad: Kor Lordu
+    seviye: 50
+    hp: 40740
+    saldiri: 373
+    zirh: 143
+    xp: 16020
+    gold: [1476, 2460]
+    saldirgan: true
+    gorus: 12
+    hiz: 4.5
+    saldiri_araligi: 2.2
+    menzil: 9
+    yeniden_dogma: 3600
+    gorunum: elemental
+    renk: "#ff4a10"
+    boyut: 1.6
+    dusenler:
+      - { esya: hafif_parsomen, sans: 10 }
+      - { esya: dev_can_iksiri, sans: 30 }
+      - { esya: buyuk_mana_iksiri, sans: 20 }
+      - { esya: kor_taci, sans: 20 }
+      - { esya: kor_kemeri, sans: 20 }
+      - { havuz: nadir_kul, sans: 30 }
+      - { havuz: normal_k55, sans: 25 }
+      - { havuz: aks_k50, sans: 10 }
+
+  - kod: iblis_okcusu
+    ad: İblis Okçusu
+    seviye: "51-53"
+    hp: 7052
+    saldiri: 238
+    zirh: 112
+    xp: 2769
+    gold: [254, 425]
+    saldirgan: true
+    gorus: 14
+    hiz: 5
+    saldiri_araligi: 2.2
+    menzil: 11
+    yeniden_dogma: 60
+    gorunum: insansi
+    renk: "#4a1020"
+    boyut: 1.1
+    dusenler:
+      - { esya: hafif_parsomen, sans: 1.0 }
+      - { esya: dev_can_iksiri, sans: 3 }
+      - { esya: buyuk_mana_iksiri, sans: 3 }
+      - { esya: alev_oku_eldiveni, sans: 0.4 }
+      - { havuz: normal_k55, sans: 0.8 }
+      - { havuz: aks_k50, sans: 0.4 }
+
+  - kod: alev_cini
+    ad: Alev Cini
+    seviye: "52-54"
+    hp: 7320
+    saldiri: 242
+    zirh: 114
+    xp: 2870
+    gold: [263, 440]
+    saldirgan: true
+    gorus: 12
+    hiz: 5.5
+    saldiri_araligi: 2.0
+    menzil: 8
+    yeniden_dogma: 60
+    gorunum: elemental
+    renk: "#ffb020"
+    boyut: 1.1
+    dusenler:
+      - { esya: hafif_parsomen, sans: 1.0 }
+      - { esya: dev_can_iksiri, sans: 3 }
+      - { esya: buyuk_mana_iksiri, sans: 3 }
+      - { esya: cin_atesi_yuzugu, sans: 0.4 }
+      - { havuz: normal_k55, sans: 0.8 }
+      - { havuz: aks_k50, sans: 0.4 }
+
+  - kod: kanatli_iblis
+    ad: Kanatlı İblis
+    seviye: "53-55"
+    hp: 7592
+    saldiri: 247
+    zirh: 117
+    xp: 2972
+    gold: [272, 455]
+    saldirgan: true
+    gorus: 13
+    hiz: 6.5
+    saldiri_araligi: 1.6
+    menzil: 2.5
+    yeniden_dogma: 60
+    gorunum: kus
+    renk: "#5a0a14"
+    boyut: 1.2
+    dusenler:
+      - { esya: hafif_parsomen, sans: 1.0 }
+      - { esya: dev_can_iksiri, sans: 3 }
+      - { esya: buyuk_mana_iksiri, sans: 3 }
+      - { esya: kara_kanat_kolye, sans: 0.4 }
+      - { havuz: normal_k55, sans: 0.8 }
+      - { havuz: aks_k50, sans: 0.4 }
+
+  - kod: kul_devi
+    ad: Kül Devi
+    seviye: "54-55"
+    hp: 7870
+    saldiri: 251
+    zirh: 119
+    xp: 3076
+    gold: [281, 470]
+    saldirgan: false
+    gorus: 0
+    hiz: 3.5
+    saldiri_araligi: 2.6
+    menzil: 3.5
+    yeniden_dogma: 60
+    gorunum: dev
+    renk: "#4a4440"
+    boyut: 1.9
+    dusenler:
+      - { esya: hafif_parsomen, sans: 1.0 }
+      - { esya: dev_can_iksiri, sans: 3 }
+      - { esya: buyuk_mana_iksiri, sans: 3 }
+      - { esya: kul_kesen_kilic, sans: 0.4 }
+      - { havuz: normal_k55, sans: 0.8 }
+      - { havuz: aks_k50, sans: 0.4 }
+
+  - kod: iblis_komutani  # elit
+    ad: İblis Komutanı
+    seviye: 55
+    hp: 32608
+    saldiri: 384
+    zirh: 145
+    xp: 12728
+    gold: [1164, 1940]
+    saldirgan: true
+    gorus: 12
+    hiz: 5
+    saldiri_araligi: 2.0
+    menzil: 3
+    yeniden_dogma: 600
+    gorunum: insansi
+    renk: "#2a0a18"
+    boyut: 1.5
+    dusenler:
+      - { esya: hafif_parsomen, sans: 3 }
+      - { esya: dev_can_iksiri, sans: 30 }
+      - { esya: dev_mana_iksiri, sans: 20 }
+      - { esya: komutan_plaka_zirhi, sans: 8 }
+      - { esya: alev_cubbesi, sans: 8 }
+      - { havuz: nadir_kul, sans: 10 }
+      - { havuz: normal_k55, sans: 5 }
+      - { havuz: aks_k50, sans: 2 }
+
+  - kod: lav_devi  # bölge bekçisi (küçük boss)
+    ad: Lav Devi
+    seviye: 56
+    hp: 50640
+    saldiri: 418
+    zirh: 160
+    xp: 19740
+    gold: [1800, 3006]
+    saldirgan: true
+    gorus: 12
+    hiz: 4
+    saldiri_araligi: 2.4
+    menzil: 3.5
+    yeniden_dogma: 3600
+    gorunum: dev
+    renk: "#d0400a"
+    boyut: 2.2
+    dusenler:
+      - { esya: hafif_parsomen, sans: 10 }
+      - { esya: dev_can_iksiri, sans: 30 }
+      - { esya: dev_mana_iksiri, sans: 20 }
+      - { esya: magma_topuzu, sans: 20 }
+      - { esya: lav_tasi_kupe, sans: 20 }
+      - { havuz: nadir_kul, sans: 30 }
+      - { havuz: normal_k60, sans: 25 }
+      - { havuz: aks_k60, sans: 10 }
+
+  - kod: ejder_yavrusu
+    ad: Ejder Yavrusu
+    seviye: "55-57"
+    hp: 8152
+    saldiri: 256
+    zirh: 121
+    xp: 3182
+    gold: [291, 485]
+    saldirgan: true
+    gorus: 12
+    hiz: 5.5
+    saldiri_araligi: 2.0
+    menzil: 3
+    yeniden_dogma: 60
+    gorunum: ejder
+    renk: "#c03018"
+    boyut: 1.3
+    dusenler:
+      - { esya: hafif_parsomen, sans: 1.0 }
+      - { esya: dev_can_iksiri, sans: 3 }
+      - { esya: dev_mana_iksiri, sans: 3 }
+      - { esya: yavru_pulu_eldiven, sans: 0.4 }
+      - { havuz: normal_k55, sans: 0.8 }
+      - { havuz: aks_k50, sans: 0.4 }
+
+  - kod: kor_sovalyesi
+    ad: Kor Şövalyesi
+    seviye: "56-58"
+    hp: 8440
+    saldiri: 261
+    zirh: 123
+    xp: 3290
+    gold: [300, 501]
+    saldirgan: true
+    gorus: 11
+    hiz: 5
+    saldiri_araligi: 2.0
+    menzil: 2.5
+    yeniden_dogma: 60
+    gorunum: insansi
+    renk: "#7a2a14"
+    boyut: 1.2
+    dusenler:
+      - { esya: hafif_parsomen, sans: 1.0 }
+      - { esya: dev_can_iksiri, sans: 3 }
+      - { esya: dev_mana_iksiri, sans: 3 }
+      - { esya: kor_migferi, sans: 0.4 }
+      - { havuz: normal_k60, sans: 0.8 }
+      - { havuz: aks_k60, sans: 0.4 }
+
+  - kod: ruh_yakan
+    ad: Ruh Yakan
+    seviye: "57-59"
+    hp: 8732
+    saldiri: 265
+    zirh: 125
+    xp: 3400
+    gold: [310, 517]
+    saldirgan: true
+    gorus: 13
+    hiz: 4.5
+    saldiri_araligi: 2.4
+    menzil: 11
+    yeniden_dogma: 60
+    gorunum: elemental
+    renk: "#8a4aff"
+    boyut: 1.1
+    dusenler:
+      - { esya: hafif_parsomen, sans: 1.0 }
+      - { esya: dev_can_iksiri, sans: 3 }
+      - { esya: dev_mana_iksiri, sans: 3 }
+      - { esya: ruh_atesi_asasi, sans: 0.4 }
+      - { havuz: normal_k60, sans: 0.8 }
+      - { havuz: aks_k60, sans: 0.4 }
+
+  - kod: alev_kartali
+    ad: Alev Kartalı
+    seviye: "58-60"
+    hp: 9030
+    saldiri: 270
+    zirh: 128
+    xp: 3512
+    gold: [319, 533]
+    saldirgan: true
+    gorus: 13
+    hiz: 7
+    saldiri_araligi: 1.6
+    menzil: 2.5
+    yeniden_dogma: 60
+    gorunum: kus
+    renk: "#ff6a1a"
+    boyut: 1.3
+    dusenler:
+      - { esya: hafif_parsomen, sans: 1.0 }
+      - { esya: dev_can_iksiri, sans: 3 }
+      - { esya: dev_mana_iksiri, sans: 3 }
+      - { esya: alev_tuyu_baslik, sans: 0.4 }
+      - { havuz: normal_k60, sans: 0.8 }
+      - { havuz: aks_k60, sans: 0.4 }
+
+  - kod: volkan_devi
+    ad: Volkan Devi
+    seviye: "58-60"
+    hp: 9030
+    saldiri: 270
+    zirh: 128
+    xp: 3512
+    gold: [319, 533]
+    saldirgan: false
+    gorus: 0
+    hiz: 3.5
+    saldiri_araligi: 2.6
+    menzil: 3.5
+    yeniden_dogma: 60
+    gorunum: dev
+    renk: "#3a2018"
+    boyut: 2.2
+    dusenler:
+      - { esya: hafif_parsomen, sans: 1.0 }
+      - { esya: dev_can_iksiri, sans: 3 }
+      - { esya: dev_mana_iksiri, sans: 3 }
+      - { esya: volkan_kemeri, sans: 0.4 }
+      - { havuz: normal_k60, sans: 0.8 }
+      - { havuz: aks_k60, sans: 0.4 }
+
+  - kod: kor_generali  # elit
+    ad: Kor Generali
+    seviye: 60
+    hp: 38560
+    saldiri: 418
+    zirh: 158
+    xp: 14960
+    gold: [1356, 2268]
+    saldirgan: true
+    gorus: 12
+    hiz: 5
+    saldiri_araligi: 2.0
+    menzil: 3
+    yeniden_dogma: 600
+    gorunum: insansi
+    renk: "#ff3a0a"
+    boyut: 1.6
+    dusenler:
+      - { esya: hafif_parsomen, sans: 3 }
+      - { esya: dev_can_iksiri, sans: 30 }
+      - { esya: dev_mana_iksiri, sans: 20 }
+      - { esya: general_yelegi, sans: 8 }
+      - { esya: kor_kalbi_kolye, sans: 8 }
+      - { havuz: nadir_kul, sans: 10 }
+      - { havuz: normal_k60, sans: 5 }
+      - { havuz: aks_k60, sans: 2 }
+
+  - kod: kor_bekcisi  # bölge bekçisi (küçük boss)
+    ad: Kor Bekçisi
+    seviye: 60
+    hp: 57840
+    saldiri: 446
+    zirh: 172
+    xp: 22440
+    gold: [2034, 3402]
+    saldirgan: true
+    gorus: 13
+    hiz: 4.5
+    saldiri_araligi: 2.2
+    menzil: 9
+    yeniden_dogma: 3600
+    gorunum: elemental
+    renk: "#ffd040"
+    boyut: 1.8
+    dusenler:
+      - { esya: hafif_parsomen, sans: 10 }
+      - { esya: dev_can_iksiri, sans: 30 }
+      - { esya: dev_mana_iksiri, sans: 20 }
+      - { esya: kor_isigi_topuzu, sans: 20 }
+      - { esya: kadim_kor_yuzugu, sans: 20 }
+      - { havuz: nadir_kul, sans: 30 }
+      - { havuz: normal_k60, sans: 25 }
+      - { havuz: aks_k60, sans: 10 }
+
+  # ---- Aşama 2: Kül Dağları dünya bossları (zamanlama bosslar.yaml) ----
+  - kod: kara_cam_kolosu  # dünya bossu (bosslar.yaml)
+    ad: Kara Cam Kolosu
+    seviye: 42
+    hp: 38960
+    saldiri: 274
+    zirh: 120
+    xp: 15552
+    gold: [1810, 3030]
+    saldirgan: true
+    gorus: 15
+    hiz: 4.5
+    saldiri_araligi: 2.4
+    menzil: 4
+    yeniden_dogma: 60
+    gorunum: dev
+    renk: "#241c2c"
+    boyut: 3.2
+    boss: true
+    dusenler:
+      - { esya: yuce_parsomen, sans: 20 }
+    kesin:
+      - { esya: dev_can_iksiri, adet: 3 }
+      - { esya: yuksek_parsomen, adet: 1 }
+    listeden_bir:
+      secenekler:
+        - { havuz: unique_kahraman_2, agirlik: 60 }
+        - { havuz: unique_kahraman_1, agirlik: 30 }
+        - { havuz: unique_kahraman_3, agirlik: 10 }
+      bonus_sans: 10
+
+  - kod: lav_titani  # dünya bossu (bosslar.yaml)
+    ad: Lav Titanı
+    seviye: 52
+    hp: 58560
+    saldiri: 339
+    zirh: 148
+    xp: 22960
+    gold: [2630, 4400]
+    saldirgan: true
+    gorus: 15
+    hiz: 4.5
+    saldiri_araligi: 2.4
+    menzil: 4
+    yeniden_dogma: 60
+    gorunum: dev
+    renk: "#e0400a"
+    boyut: 3.6
+    boss: true
+    dusenler:
+      - { esya: yuce_parsomen, sans: 25 }
+    kesin:
+      - { esya: dev_can_iksiri, adet: 5 }
+      - { esya: yuksek_parsomen, adet: 1 }
+      - { esya: buyuk_mana_iksiri, adet: 3 }
+    listeden_bir:
+      secenekler:
+        - { havuz: unique_kahraman_3, agirlik: 60 }
+        - { havuz: unique_efsane_1, agirlik: 40 }
+        - { havuz: unique_efsane_2, agirlik: 10 }
+      bonus_sans: 12
+
+  - kod: kul_ejderi  # dünya bossu (bosslar.yaml)
+    ad: Kül Ejderi
+    seviye: 60
+    hp: 77120
+    saldiri: 391
+    zirh: 172
+    xp: 29920
+    gold: [3390, 5670]
+    saldirgan: true
+    gorus: 15
+    hiz: 4.5
+    saldiri_araligi: 2.4
+    menzil: 4
+    yeniden_dogma: 60
+    gorunum: ejder
+    renk: "#3a3434"
+    boyut: 4.0
+    boss: true
+    dusenler:
+      - { esya: yuce_parsomen, sans: 35 }
+    kesin:
+      - { esya: dev_can_iksiri, adet: 5 }
+      - { esya: yuksek_parsomen, adet: 2 }
+      - { esya: dev_mana_iksiri, adet: 3 }
+    listeden_bir:
+      secenekler:
+        - { havuz: unique_efsane_3, agirlik: 60 }
+        - { havuz: unique_efsane_2, agirlik: 30 }
+        - { havuz: unique_efsane_1, agirlik: 10 }
+      bonus_sans: 15
 # <<< icerik_uret

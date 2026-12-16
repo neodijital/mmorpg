@@ -15,6 +15,9 @@
 //               durma, saldırı, yakın planlar ve standart silahın boyanmış hali
 //   --silah-ikon: sunucusuz; server/data/esyalar.yaml'daki "model:" yazılı her eşyanın ikonunu 3B modelinden
 //                 (eşyanın rengiyle) çizer: Esya/Ikon/<kod>.png, 128 px, şeffaf
+//   --kul: Kül Dağları turu: şehirdeki dördüncü geçitten geçer, yol boyunca dört kuşağı (Kül Etekleri, Kara Cam Sırtları,
+//          İblis Kapısı, Kor Zirvesi) yürür ve her birinde oyuncu gözünden ve havadan görüntü alır. Karakter GM olmalı
+//          (genel.yaml → gm.karakterler, --isim=) yoksa yoldaki canavarlar onu öldürür.
 //   --yayla: yaylaların (Plateaus.cs, Meshy platosu) Çayırlar ve Kızıl Kanyon'dan ekran görüntüsü
 //   --ada: şehrin adası (Island.cs): şehirde oyuncu gözünden, kuş bakışı, adanın havadan görünüşü, kapıdan çıkış, büyük harita
 //   --binek=<kullanıcı>: var olan hesabın ilk karakteriyle girer; çantadaki binek mühürlerini öğrenir, Menü → Binek,
@@ -140,6 +143,7 @@ public partial class DevAutomation : Node
             else if (a == "--ayarlar") { await GraphicsTest(ui); return; }
             else if (a == "--parti") { await PartyTest(ui, client); return; }
             else if (a == "--yayla") { await PlateauTour(); return; }
+            else if (a == "--kul") { await AshTour(ui); return; }
             else if (a == "--kaya") { await RockTour(); return; }
             else if (a == "--ada") { await IslandTour(ui); return; }
             else if (a == "--kale") { await CitadelTour(ui); return; }
@@ -781,6 +785,62 @@ public partial class DevAutomation : Node
     {
         a.Y = b.Y = 0;
         return a.DistanceTo(b);
+    }
+
+    /// Kül Dağları turu (--kul): şehirden geçitle Kül Dağları'na gidip yol boyunca her kuşağı çeker.
+    async Task AshTour(GameUI ui)
+    {
+        var cam = CameraRig.Instance;
+        // Geçit taşları Agora'nın kuzeyinde yan yana; Kül Dağları'nınki en doğuda. Yanına git (görüş alanına girsin).
+        await WalkTo(City() + new Vector3(5, 0, 13), 2f);
+        await WalkTo(City() + new Vector3(62, 0, 40), 2f);
+        RemoteEntity gate = null;
+        for (int i = 0; i < 50 && gate == null; i++)
+        {
+            await Wait(0.2);
+            foreach (var e in WorldView.Instance.Entities)
+                if (IsInstanceValid(e) && e.Kind == EntityKind.Npc && e.TypeId == GateView.TypeId
+                    && (e.DisplayName ?? "").Contains("Kül")) gate = e;
+        }
+        if (gate == null) throw new Exception("şehirde geçit yok");
+        float x0 = LocalPlayer.Instance.Position.X;
+        PlayerCombat.Instance.Select(gate);
+        for (int i = 0; i < 300 && Mathf.Abs(LocalPlayer.Instance.Position.X - x0) < 1000; i++) await Wait(0.1);
+        if (Mathf.Abs(LocalPlayer.Instance.Position.X - x0) < 1000) throw new Exception("Kül Dağları'na geçilemedi");
+        await Wait(4.0);
+        var p0 = LocalPlayer.Instance.Position;
+        // Yolun (x = 512) kendisinde kuşakların elitleri duruyor (bolgeler.yaml); onlara takılmamak için yolun 63 m doğusundan.
+        float rx = p0.X + 63f;
+        await WalkTo(new Vector3(rx, 0, p0.Z + 30), 2f);
+        async Task Views(string tag, float yaw)
+        {
+            float d0 = cam.Distance, pi0 = cam.Pitch, y0 = cam.Yaw;
+            ui.Hud.Visible = false;
+            cam.Yaw = yaw;
+            cam.Distance = 24f; cam.Pitch = 22f;
+            await Wait(1.5);
+            await Shot(tag + "_yakin");
+            cam.Distance = 70f; cam.Pitch = 34f;
+            await Wait(1.5);
+            await Shot(tag + "_genis");
+            cam.Distance = 150f; cam.Pitch = 48f;
+            await Wait(2.0);
+            await Shot(tag + "_kus");
+            cam.Distance = d0; cam.Pitch = pi0; cam.Yaw = y0;
+            ui.Hud.Visible = true;
+            await Wait(0.5);
+        }
+        await Shot("kul_giris");
+        await Views("kul_0_giris", 180f);
+        var stops = new (float z, string tag)[] { (230, "kul_1_etekler"), (430, "kul_2_karacam"), (620, "kul_3_iblis"), (820, "kul_4_zirve") };
+        foreach (var (z, tag) in stops)
+        {
+            for (int k = 0; k < 6 && LocalPlayer.Instance.Position.Z < z - 6; k++)
+                await WalkTo(new Vector3(rx, 0, Mathf.Min(z, LocalPlayer.Instance.Position.Z + 150)), 2f);
+            await Wait(1.0);
+            await Shot(tag);
+            await Views(tag, 180f + 35f);
+        }
     }
 
     /// Manzara turu: şehirde ve her geçidin götürdüğü bölgede, arayüz gizli ve açık birer görüntü.

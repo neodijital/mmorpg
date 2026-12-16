@@ -1,5 +1,5 @@
 // Bölge görünümü: zemin dokuları ve ağaç/bitki/kaya çeşitleri (Doga/ klasörü; kaynak ve lisanslar Doga/KAYNAKLAR.md).
-// Her harita id'sine bir tema bağlıdır (1 Çayırlar, 2 Fısıldayan Orman, 3 Sisli Bataklık, 4 Kızıl Kanyon).
+// Her harita id'sine bir tema bağlıdır (1 Çayırlar, 2 Fısıldayan Orman, 3 Sisli Bataklık, 4 Kızıl Kanyon, 6 Kül Dağları).
 // Yeni bir harita eklenirse ve burada teması yoksa, zemin rengi (haritalar.yaml → zemin) en yakın olan tema kullanılır.
 //
 // Telefon için: ağaçlar MultiMesh ile çizilir (bir çeşit + bir bölge parçası = tek çizim), harita 256 m'lik
@@ -37,6 +37,9 @@ public static class Nature
         public Color RockTint = Colors.White;
         public float TileA = 5f, TileB = 7f, TilePath = 6f;
         public float BAmount = 0.35f, Water;
+        public Color? WaterColor;               // su lekelerinin rengi (yoksa bataklık suyu)
+        public float WaterGlow;                 // > 0: su değil kendi ışığıyla parlayan lav (Kül Dağları)
+        public Color DecorTint = Colors.White;  // bütün süslerin (ağaç, kaya, Meshy kit parçaları) renk çarpanı
         public Color Tint = Colors.White;
         public float Saturation = 1f, PathBright = 1f;
         public float PathWidth = 5f;
@@ -148,6 +151,34 @@ public static class Nature
                 new Decor(0.5f, 1.2f, 2.0f, "Plant_1") { Small = true },
             },
         },
+        new Theme
+        {
+            // Kül Dağları (id 6, seviye 34-60): kül kaplı kara toprak, kömürleşmiş ağaçlar, kara bazalt kayalar,
+            // çukurlarda akkor lav gölleri (zemin.gdshader water_glow). Dokular var olanların soldurulup karartılmışı.
+            Key = "kul", RefGround = C("#3a3430"),
+            TexA = "brown_mud_02.jpg", TexB = "cracked_red_ground.jpg", TexPath = "rocky_trail.jpg",
+            Saturation = 0.22f, PathBright = 0.62f,
+            TexRock = "cliff_side.jpg", TileRock = 11f, RockTint = new Color(0.36f, 0.33f, 0.32f), RockHeight = 12f,
+            TileA = 7f, TileB = 8f, BAmount = 0.35f, Tint = new Color(0.58f, 0.54f, 0.51f), PathWidth = 6f,
+            Water = 0.36f, WaterColor = new Color(1.0f, 0.36f, 0.06f), WaterGlow = 2.6f,
+            DecorTint = new Color(0.30f, 0.27f, 0.26f),
+            Palette = { ["Wood"] = C("#2a2220"), ["Green"] = C("#3a3530"), ["DarkGreen"] = C("#2c2824"), ["Rock"] = C("#2c2826") },
+            Count = 1000, Groves = 22, GroveRadius = 22f, GroveShare = 0.45f,
+            Decors = new[]
+            {
+                // Kanyonun Meshy kayaları ve kayrakları DecorTint ile kara bazalta döner.
+                new Decor(2.2f, 1.4f, 3.6f, "Kit_KizilKaya", "Kit_KizilKayaYassi") { Rock = true },
+                new Decor(0.8f, 2.4f, 4.6f, "Kit_KizilKayrak"),
+                new Decor(0.6f, 3.5f, 6.5f, "Kit_KizilKaya") { Rock = true },
+                new Decor(0.5f, 2.2f, 3.6f, "Kit_KizilSivri") { Rock = true },
+                new Decor(1.2f, 2.0f, 4.0f, "Rock_1", "Rock_2", "Rock_3", "Rock_4", "Rock_5", "Rock_6", "Rock_7") { Rock = true },
+                // Yanmış orman: kuru Meshy ağacı ve kömürleşmiş gövdeler.
+                new Decor(1.4f, 6.0f, 9.5f, "Kit_KuruAgac") { Tree = true },
+                new Decor(0.8f, 2.6f, 3.8f, "CommonTree_Dead_1", "CommonTree_Dead_2", "CommonTree_Dead_3", "BirchTree_Dead_1", "BirchTree_Dead_2") { Tree = true },
+                new Decor(0.7f, 1.6f, 3.0f, "Kit_Kutuk", "Kit_KutukBos", "TreeStump", "WoodLog"),
+                new Decor(0.9f, 0.8f, 1.2f, "Meshy_Cimen_Kuru_a", "Meshy_Cimen_Kuru_b", "Meshy_Cimen_Kuru_c") { Small = true },
+            },
+        },
     };
 
     public static Theme ThemeFor(int mapId, Color ground)
@@ -158,6 +189,7 @@ public static class Nature
             case 2: return Themes[1];
             case 3: return Themes[2];
             case 4: return Themes[3];
+            case 6: return Themes[4];
         }
         Theme best = Themes[0];
         float bd = float.MaxValue;
@@ -230,6 +262,12 @@ public static class Nature
         m.SetShaderParameter("b_amount", th.BAmount);
         m.SetShaderParameter("tint", new Vector3(th.Tint.R, th.Tint.G, th.Tint.B));
         m.SetShaderParameter("water_amount", th.Water);
+        if (th.WaterColor.HasValue)
+        {
+            var wc = th.WaterColor.Value;
+            m.SetShaderParameter("water_color", new Vector3(wc.R, wc.G, wc.B));
+        }
+        m.SetShaderParameter("water_glow", th.WaterGlow);
         var rockTex = Tex(th.TexRock);
         if (rockTex != null)
         {
@@ -384,12 +422,13 @@ public static class Nature
         bool Put(Vector2 p, Decor dec)
         {
             if (p.X < area.Position.X + 6 || p.X > area.End.X - 6 || p.Y < area.Position.Y + 6 || p.Y > area.End.Y - 6) return false;
-            if (dec.Water)
+            if (dec.Water || th.WaterGlow > 0f)
             {
-                // Nilüfer: gölgelendiricideki su lekesiyle aynı gürültü (yaklaşık).
+                // Nilüfer: gölgelendiricideki su lekesiyle aynı gürültü (yaklaşık). Lavın içine ise hiçbir şey konmaz.
                 float w = NoiseAt(p, 0.0035f, 0f) * 0.55f + NoiseAt(p, 0.013f, 0.31f) * 0.45f;
                 if (terrain != null) w -= Mathf.Clamp(terrain.SurfaceLocal(p.X - terrain.OffX, p.Y), -2.5f, 3f) * 0.12f;
-                if (w < 1f - th.Water + 0.06f) return false;
+                if (dec.Water && w < 1f - th.Water + 0.06f) return false;
+                if (!dec.Water && w > 1f - th.Water - 0.08f) return false;
             }
             if (keepOut(p, dec)) return false;
             string model = dec.Models[rnd.RandiRange(0, dec.Models.Length - 1)];
@@ -398,7 +437,7 @@ public static class Nature
             int cell = Mathf.Clamp((int)((p.X - area.Position.X) / CellSize), 0, cols - 1)
                        + Mathf.Clamp((int)((p.Y - area.Position.Y) / CellSize), 0, rows - 1) * cols;
             float v = rnd.RandfRange(0.85f, 1.12f);
-            var tintC = new Color(v * rnd.RandfRange(0.96f, 1.04f), v, v * rnd.RandfRange(0.94f, 1.02f));
+            var tintC = new Color(v * rnd.RandfRange(0.96f, 1.04f), v, v * rnd.RandfRange(0.94f, 1.02f)) * th.DecorTint;
             if (!buckets.TryGetValue((model, cell), out var list)) buckets[(model, cell)] = list = new List<(Transform3D, Color)>();
             float y = dec.Water ? 0.02f : -0.05f;
             if (terrain != null)

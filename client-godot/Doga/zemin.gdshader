@@ -38,6 +38,8 @@ uniform float plaza_radius = 0.0;        // 0: meydan yok
 // Su birikintileri (bataklık).
 uniform float water_amount : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 water_color : source_color = vec3(0.07, 0.10, 0.07);
+// > 0 ise su değil lav: renk kendi ışığıyla parlar (Kül Dağları) ve bölgenin soluk renginden etkilenmez.
+uniform float water_glow = 0.0;
 
 varying vec2 wpos;
 varying float wy;
@@ -92,13 +94,15 @@ void fragment() {
 		}
 	}
 
-	// Su birikintileri (sadece çukurlarda ve düzlükte).
+	// Su birikintileri (sadece çukurlarda ve düzlükte). water_glow > 0 ise lav gölü.
+	float lava = 0.0;
 	if (water_amount > 0.0) {
 		float w = nBig * 0.55 + nMid * 0.45 - clamp(wy, -2.5, 3.0) * 0.12;
 		float mw = smoothstep(1.0 - water_amount, 1.0 - water_amount + 0.05, w);
 		float shore = smoothstep(1.0 - water_amount - 0.07, 1.0 - water_amount, w);
 		col *= 1.0 - shore * 0.45;                        // ıslak, koyu kenar
 		col = mix(col, water_color * (0.9 + nSmall * 0.2), mw);
+		if (water_glow > 0.0) lava = mw;
 		rough = mix(rough, 0.45, mw * mw);
 		spec = mix(spec, 0.15, mw * mw);
 	}
@@ -113,6 +117,7 @@ void fragment() {
 		float mp = 1.0 - smoothstep(path_width * 0.5 - 0.8 + wedge, path_width * 0.5 + 0.8 + wedge, d);
 		vec3 pc = texture(tex_path, p / tile_path).rgb * tint * path_bright;
 		col = mix(col, pc, mp);
+		lava *= 1.0 - mp;                                  // yol lavın üstünden geçer
 		rough = mix(rough, 1.0, mp);
 		spec = mix(spec, 0.1, mp);
 	}
@@ -122,10 +127,18 @@ void fragment() {
 		float d = distance(p, plaza_center) + (nSmall - 0.5) * 3.0;
 		float mq = 1.0 - smoothstep(plaza_radius - 1.0, plaza_radius + 0.5, d);
 		col = mix(col, texture(tex_plaza, p / tile_plaza).rgb * plaza_bright, mq);
+		lava *= 1.0 - mq;
 		rough = mix(rough, 0.9, mq);
 	}
 
 	ALBEDO = mix(vec3(dot(col, vec3(0.299, 0.587, 0.114))), col, saturation);
 	ROUGHNESS = rough;
 	SPECULAR = spec;
+	if (lava > 0.0) {
+		// Lavın üstünde soğumuş kabuk lekeleri; aralarından akkor parlar.
+		float crust = smoothstep(0.55, 0.75, nSmall);
+		ALBEDO = mix(ALBEDO, water_color * mix(0.7, 0.12, crust), lava);
+		EMISSION = water_color * water_glow * lava * (1.0 - crust * 0.85) * (0.8 + nMid * 0.4);
+		ROUGHNESS = mix(rough, 0.6, lava);
+	}
 }
