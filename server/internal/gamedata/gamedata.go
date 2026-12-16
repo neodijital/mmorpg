@@ -625,6 +625,7 @@ type Harita struct {
 	Arazi    Arazi        `yaml:"arazi"`
 	PvP      bool         `yaml:"pvp"`     // ırklar arası PvP haritası (kurgu 16.1; genel.yaml → pvp)
 	Kamplar  [][2]float32 `yaml:"kamplar"` // PvP haritasında birinci ve ikinci ırkın kampı (haritanın kendi koordinatı)
+	KampSuru Sur          `yaml:"kamp_suru"` // kampların çevresindeki kare surlar (dört yönde kapı); yari 0 = sur yok
 
 	TerrainDef *terrain.Def  `yaml:"-"` // arazi tarifi (istemciye de gider)
 	Terrain    *terrain.Grid `yaml:"-"` // yürünebilirlik ızgarası

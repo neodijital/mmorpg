@@ -27,7 +27,9 @@
 #   ozel: elle yer şekli: - { tur: dag, x: 300, z: 600, yaricap: 60, yukseklik: 40 }  (tur: tepe, dag, yayla, cukur)
 # pvp: true yazan harita ırklar arası PvP haritasıdır (kurgu 16.1; genel.yaml → pvp). Orada öbür ırka saldırılır,
 #   giriş için genel.yaml'daki en az seviye gerekir. kamplar: [[x, z], [x, z]] birinci ve ikinci ırkın kampı;
-#   geçitten gelen ve ölüp dirilen oyuncu kendi ırkının kampında çıkar. Hangi harita olacağı henüz belgede yok.
+#   geçitten gelen ve ölüp dirilen oyuncu kendi ırkının kampında çıkar. gecitler'de i. geçit i. kampındır ve yalnız o
+#   ırk kullanır. kamp_suru: { yari, kapi, kalinlik, yukseklik } kampların çevresine dört kapılı kare sur (sunucuda
+#   yürünmez, istemcide şehrin eski surlarının modelleri).
 #   Yollar (şehirde dört yöne, bölgelerde güneyden kuzeye), şehir, giriş ve geçitler her zaman düzdür.
 
 boyut: 1024
@@ -133,9 +135,13 @@ haritalar:
     arazi: { yukseklik_haritasi: savas.ada }
     pvp: true
     kamplar: [[326, 147], [577, 817]]
+    # Kampların çevresinde kare sur (Kenney kale modelleri, şehrin eski surlarıyla aynı), dört yönde kapı.
+    # Yavuz kararı 16.12.2026. Kamp dairesi yükseklik haritasında düzlendi (savas.json → duzler, yarıçap 28 m).
+    kamp_suru: { yari: 22, kapi: 8, kalinlik: 2, yukseklik: 7 }
+    # i. geçit i. kampın: insan elflerin kampındaki geçidi, elf insanlarınkini kullanamaz (Yavuz kararı 16.12.2026).
     gecitler:
-      - { x: 344, z: 147 }
-      - { x: 595, z: 817 }
+      - { x: 336, z: 137 }
+      - { x: 587, z: 807 }
 
   # ---------------- Etkinlik haritaları (etkinlikler.yaml) ----------------
   # Bu haritalara geçit yoktur: oyuncu yalnızca etkinlik davetini kabul edince gelir, etkinlik bitince geri döner.

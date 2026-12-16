@@ -201,6 +201,9 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   +7'den, orta ve hafif kademede +8'den itibaren pembe. Artı yükseldikçe güçlenir. Başkalarının silahının artısı
   `EntityInfo.weapon_plus` ile gelir (eski istemci yok sayar). Kod: `CharacterWeapon.cs → WeaponAura`,
   `Silahlar/isilti*.gdshader`; vitrin: `godot --path client-godot -- --oto-test --isilti`.
+- **PvP kampları (0.44.0):** Savaş Ovası'nda her ırkın kampı dört kapılı kare surla çevrili (44×44 m; şehrin eski
+  surlarının Kenney modelleri, `haritalar.yaml → kamp_suru`); surlar sunucuda yürünmez. Kampın içindeki geçidi yalnız o
+  ırk kullanır: insan elflerin, elf insanların geçidinden gidemez.
 - **Boss ve nadir takı dirençleri:** aynı seviyedeki kademe takısının biraz üstü (boss ×1,1, nadir ×1,2;
   `scripts/icerik_uret.py → acc_resist_at`).
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;

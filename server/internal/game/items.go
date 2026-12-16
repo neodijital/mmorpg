@@ -291,6 +291,12 @@ func (w *World) gameDataMsg() *pb.Envelope {
 		if h.PvP {
 			md.Pvp, md.PvpMinLevel = true, d.Genel.PvP.MinSeviye
 		}
+		if s := h.KampSuru; s.Yari > 0 {
+			for _, k := range h.Kamplar {
+				md.Camps = append(md.Camps, &pb.CastleDef{Center: &pb.Vec2{X: h.OffX + k[0], Z: k[1]},
+					Half: s.Yari, Gate: s.Kapi, Thickness: s.Kalinlik, Height: s.Yukseklik})
+			}
+		}
 		for _, g := range h.Gecitler {
 			mg := &pb.MapGate{Pos: &pb.Vec2{X: g.X, Z: g.Z}, TargetName: "Geçit"} // g.X zaten dünya koordinatı; liste açar
 			md.Gates = append(md.Gates, mg)

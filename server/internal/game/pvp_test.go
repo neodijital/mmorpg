@@ -352,3 +352,51 @@ func TestPvPMapThroughGate(t *testing.T) {
 		t.Fatal("kampın yanında dönüş geçidi olmalı")
 	}
 }
+
+// Savaş Ovası'nda her kampın geçidi yalnız o ırkındır; kampların çevresinde dört kapılı sur var (Yavuz kararı 16.12.2026).
+func TestPvPCampGatesAndWalls(t *testing.T) {
+	w := testWorld()
+	w.placeGates()
+	so := w.data.MapsByKod["savas_ovasi"]
+	if so.KampSuru.Yari <= 0 {
+		t.Fatal("kampların suru olmalı")
+	}
+	city := w.data.MapsByID[1]
+	for i, g := range so.Gecitler {
+		own := pb.Faction(i + 1)
+		other := pb.Faction(2 - i)
+		// Öbür ırk bu geçitten şehre dönemez.
+		foe := pvpPlayer(t, w, int64(10+i), fmt.Sprintf("Yabanci%d", i), int16(other), 40, g.X, g.Z-1)
+		foe.clientVer = gateListMinClient
+		w.teleport(foe, g.X, g.Z-1) // düşük seviyede girişte şehre alınır; 40 olunca kampa
+		w.handleGateTravel(foe, &pb.GateTravelRequest{MapId: city.ID})
+		if w.data.MapAt(foe.X, foe.Z) != so {
+			t.Fatalf("%v ırkı %d. kampın geçidini kullanmamalı", other, i+1)
+		}
+		// Kendi ırkı kullanır.
+		me := pvpPlayer(t, w, int64(20+i), fmt.Sprintf("Yerli%d", i), int16(own), 40, g.X, g.Z-1)
+		me.clientVer = gateListMinClient
+		w.teleport(me, g.X, g.Z-1)
+		if w.gateBlockedFor(me) != "" {
+			t.Fatalf("%v ırkı kendi kampının geçidini kullanabilmeli", own)
+		}
+		w.handleGateTravel(me, &pb.GateTravelRequest{MapId: city.ID})
+		if w.data.MapAt(me.X, me.Z) != city {
+			t.Fatalf("%v ırkı kendi geçidinden şehre dönmeli", own)
+		}
+		// Sur: duvarın ortası (kapı ile köşe arası) yürünmez, dört kapı açık ve dışı yürünür.
+		k, s := so.Kamplar[i], so.KampSuru
+		mid := (s.Yari + s.Kapi/2 + 3) / 2
+		mid = (mid + s.Yari) / 2
+		for _, d := range [][2]float32{{0, 1}, {0, -1}, {1, 0}, {-1, 0}} {
+			gx, gz := k[0]+d[0]*s.Yari, k[1]+d[1]*s.Yari
+			if !so.Terrain.Walkable(gx, gz) || !so.Terrain.Walkable(k[0]+d[0]*(s.Yari+6), k[1]+d[1]*(s.Yari+6)) {
+				t.Fatalf("%d. kampın (%v) kapısı yürünebilir olmalı", i+1, d)
+			}
+			wx, wz := gx+d[1]*mid, gz+d[0]*mid
+			if so.Terrain.Walkable(wx, wz) {
+				t.Fatalf("%d. kampın suru (%.0f, %.0f) yürünmemeli", i+1, wx, wz)
+			}
+		}
+	}
+}
