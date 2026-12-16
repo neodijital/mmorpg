@@ -62,6 +62,11 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
 - **Karakter modelleri (0.15.0):** dört sınıfın insan ve elf için animasyonlu 3D modeli (Quaternius RPG Characters, CC0).
   Elfler ince ve uzun, sivri kulaklı, kendi renkleriyle; saldırı, büyü, vurulma ve ölüm animasyonları dövüşe bağlı.
   Ayrıntı: [client-godot/README.md](client-godot/README.md) bölüm 4.
+- **Görevler menüde:** Menü → **Görevler** penceresi günlük görevleri her yerden gösterir: hangi canavardan kaç tane
+  kesildi, kaç tane kaldı (ilerleme çubuğuyla), canavar hangi bölgede ve hangi seviyede doğuyor, ödül ne. Sayaç her kesişte
+  canlı güncellenir. Menüdeki Görevler kutucuğunda "1/3" (teslim edilen/toplam) ya da "2 hazır" rozeti, teslime hazır görev
+  varsa Menü butonunda kırmızı nokta durur. Ödül yine Kâhya'dan alınır; Kâhya'nın yanındaysan pencerede "Teslim Et" çıkar
+  (`client-godot/Scripts/UI/QuestLogWindow.cs`).
 - **Aurelia'nın adası (0.23.0):** şehrin haritası (Çayırlar) artık Meshy'de yapılmış bir uçan ada: ortasında karlı dağ, göller,
   şelaleler, kenarları boşluğa açılan uçurumlar, altında bulut denizi. Şehir (560, 640) dağın güney eteğinde, NPC'ler, Agora ve geçitler
   içinde; canavar bölgeleri adanın çayırlarında (zayıflar şehre yakın, güçlüler dağın kuzeyinde). Arazi formülden değil hazır yükseklik

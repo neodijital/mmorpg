@@ -28,6 +28,7 @@ public partial class HudScreen : UiScreen
     public SmithWindow Smith { get; private set; }
     public BankWindow Bank { get; private set; }
     public KahyaWindow Kahya { get; private set; }
+    public QuestLogWindow Quests { get; private set; }
     public EventInvitePanel EventInvite { get; private set; }
     public EventBanner EventBanner { get; private set; }
     public EventNoticeLabel EventNotice { get; private set; }
@@ -39,6 +40,7 @@ public partial class HudScreen : UiScreen
     XpStrip _xp;
     PortraitView _portrait;
     Control _playerPanel, _topRight;
+    IconButton _menuBtn;
     HudMenu _gameMenu;
     SettingsPanel _settings;
     MiniMap _miniMap;
@@ -101,7 +103,7 @@ public partial class HudScreen : UiScreen
         _statsBtn = new IconButton("kisi", "Karakter", 108);
         _statsBtn.Pressed += () => Toggle(Stats);
         top.AddChild(_statsBtn);
-        var menuBtn = new IconButton("menu", "Menü", 108);
+        var menuBtn = _menuBtn = new IconButton("menu", "Menü", 108);
         menuBtn.Pressed += ToggleMenu;
         top.AddChild(menuBtn);
         _topRight = top;
@@ -123,6 +125,7 @@ public partial class HudScreen : UiScreen
         Smith = AddWindow(new SmithWindow { Name = "Demirci" });
         Bank = AddWindow(new BankWindow { Name = "Banka" });
         Kahya = AddWindow(new KahyaWindow { Name = "Kahya" });
+        Quests = AddWindow(new QuestLogWindow { Name = "Gorevler" });
         Chest = new ChestWindow { Name = "Sandik" };
         AddChild(Chest);
         EventBanner = new EventBanner { Name = "EtkinlikSeridi" };
@@ -164,6 +167,7 @@ public partial class HudScreen : UiScreen
         _gameMenu.OnStats = () => Toggle(Stats);
         _gameMenu.OnReturnToCity = ReturnToCity;
         _gameMenu.OnMap = ToggleWorldMap;
+        _gameMenu.OnQuests = () => Toggle(Quests);
         _gameMenu.OnSwitchCharacter = () => Ui.BackToCharacterSelect();
         _gameMenu.OnLogout = () => Ui.ShowConfirm("Çıkış Yap", "Hesabından çıkış yapılsın mı?", "Çıkış Yap", () => Ui.Logout());
         _gameMenu.OnSmith = () =>
@@ -376,6 +380,10 @@ public partial class HudScreen : UiScreen
     void OnRewards(RewardState st)
     {
         if (Kahya.Visible) Kahya.Refresh();
+        if (Quests.Visible) Quests.Refresh();
+        // Teslime hazır görev varsa Menü butonunda nokta.
+        _menuBtn.SetDot(QuestLogWindow.ReadyCount(st) > 0 ? "!" : "");
+        if (_gameMenu.Visible) _gameMenu.Refresh();
         // Girişte bir kez: alınacak ödül varsa hatırlat.
         if (_rewardHinted) return;
         _rewardHinted = true;
@@ -711,6 +719,7 @@ public partial class HudScreen : UiScreen
         if (Bank.Visible && !(PlayerCombat.Instance?.NearNpc("bankaci") ?? true)) Bank.Close();
         if (Treasury.Visible && !(PlayerCombat.Instance?.NearNpc("hazinedar") ?? true)) Treasury.Close();
         if (Kahya.Visible && !(PlayerCombat.Instance?.NearNpc("kahya") ?? true)) Kahya.Close();
+        Quests.CheckNear();
     }
 
     public override void OnBack()

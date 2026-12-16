@@ -11,9 +11,10 @@ using Mmo.Net.Proto;
 
 public partial class HudMenu : Control
 {
-    public Action OnInventory, OnStats, OnMarket, OnSmith, OnSwitchCharacter, OnLogout, OnReturnToCity, OnMap, OnSkills, OnSettings;
+    public Action OnInventory, OnStats, OnMarket, OnSmith, OnSwitchCharacter, OnLogout, OnReturnToCity, OnMap, OnSkills, OnSettings, OnQuests;
 
     CharacterCard _card;
+    MenuTile _quests;
     IconButton _close;
 
     public override void _Ready()
@@ -84,7 +85,7 @@ public partial class HudMenu : Control
         GridTile(grid, "canta", "Çanta", sz, () => Run(OnInventory));
         GridTile(grid, "kisi", "Karakter", sz, () => Run(OnStats));
         GridTile(grid, "yetenek", "Yetenekler", sz, () => Run(OnSkills));
-        GridTile(grid, "gorev", "Görevler", sz, null);
+        _quests = GridTile(grid, "gorev", "Görevler", sz, () => Run(OnQuests));
         GridTile(grid, "arkadas", "Arkadaşlar", sz, null);
         GridTile(grid, "harita", "Harita", sz, () => Run(OnMap));
         GridTile(grid, "ors", "Demirci", sz, () => Run(OnSmith));
@@ -150,6 +151,8 @@ public partial class HudMenu : Control
         var me = client.Me;
         _card.Set(c.Name, c.Class, c.Faction, me?.Level ?? c.Level,
             me != null && me.ExpNext > 0 ? (float)me.Exp / me.ExpNext : 0, me?.FreePoints ?? 0);
+        int ready = QuestLogWindow.ReadyCount(client.Rewards);
+        _quests.SetBadge(ready > 0 ? $"{ready} hazır" : QuestLogWindow.Summary(client.Rewards), ready > 0);
     }
 }
 
