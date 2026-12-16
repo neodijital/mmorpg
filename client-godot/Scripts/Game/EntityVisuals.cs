@@ -43,7 +43,8 @@ public partial class MonsterView : Node3D
     /// Kind: hareket biçimi (dort: dört ayaklı, bocek: örümcek/akrep, iki: iki ayaklı).
     record ModelInfo(string File, float K, string Kind, Color? Tint = null);
 
-    // Modellerin dosyadaki boyu (m): domuz 1,0; kurt 1,3; ayı 1,6; örümcek 0,9; goblin 1,4; taş dev 3,0.
+    // Modellerin dosyadaki boyu (m): domuz 1,0; kurt 1,3; ayı 1,6; örümcek 0,9; goblin 1,4; taş dev 3,0;
+    // alev kartalı 1,6; kara cam akrebi 0,9; harpi 1,8; ateş semenderi 0,7; trol 2,0; ork savaşçısı 1,8; ork okçusu 1,7.
     static readonly System.Collections.Generic.Dictionary<string, ModelInfo> Models = new()
     {
         ["yaban_domuzu"] = new("yaban_domuzu", 1.0f, "dort"),
@@ -57,6 +58,20 @@ public partial class MonsterView : Node3D
         ["goblin_samani"] = new("orman_goblini", 1.0f, "iki", new Color(0.85f, 0.75f, 1f)),
         ["goblin_krali"] = new("orman_goblini", 1.0f, "iki", new Color(1.15f, 1.0f, 0.75f)),
         ["tas_dev"] = new("tas_dev", 0.8f, "iki"),
+        // Aralık 2026'nın ikinci model paketi (modeller dosyada son boylarında, K = 1):
+        ["alev_kartali"] = new("alev_kartali", 1.0f, "iki"),
+        ["kara_cam_akrebi"] = new("kara_cam_akrebi", 1.0f, "bocek"),
+        ["kum_akrebi"] = new("kara_cam_akrebi", 1.0f, "bocek", new Color(0.95f, 0.8f, 0.6f)),
+        ["dev_akrep"] = new("kara_cam_akrebi", 1.0f, "bocek", new Color(1.3f, 0.9f, 0.65f)),
+        ["harpi"] = new("harpi", 1.0f, "iki", new Color(1.1f, 0.95f, 1.1f)),
+        ["kanyon_akbabasi"] = new("harpi", 1.0f, "iki", new Color(1.5f, 1.15f, 0.9f)),
+        ["ates_semenderi"] = new("ates_semenderi", 1.0f, "dort", new Color(1.35f, 0.75f, 0.45f)),
+        ["yasli_semender"] = new("ates_semenderi", 1.0f, "dort", new Color(1.2f, 0.55f, 0.35f)),
+        ["bataklik_trolu"] = new("bataklik_trolu", 1.0f, "iki", new Color(0.85f, 1.0f, 0.8f)),
+        ["trol_sefi"] = new("bataklik_trolu", 1.0f, "iki", new Color(0.7f, 0.78f, 0.62f)),
+        ["ork_savascisi"] = new("ork_savascisi", 1.0f, "iki"),
+        ["ork_savas_beyi"] = new("ork_savascisi", 1.0f, "iki", new Color(1.15f, 1.0f, 0.75f)),
+        ["ork_okcusu"] = new("ork_okcusu", 1.0f, "iki"),
     };
 
     static readonly System.Collections.Generic.Dictionary<string, PackedScene> Cache = new();

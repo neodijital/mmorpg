@@ -27,7 +27,7 @@ cx=(min(xs)+max(xs))/2; cy=(min(ys)+max(ys))/2; s=H/(zmax-zmin)
 for v in me.vertices: v.co=((v.co.x-cx)*s,(v.co.y-cy)*s,(v.co.z-zmin)*s)
 me.update()
 for p in me.polygons: p.use_smooth=True
-img=bpy.data.images.load(albedo); img.scale(1024,1024)
+img=bpy.data.images.load(albedo); img.scale(1024,1024); img.name=name  # Godot dokuyu <ad>_<ad>.jpg çıkarır
 mat=bpy.data.materials.new(name); mat.use_nodes=True
 b=mat.node_tree.nodes['Principled BSDF']; t=mat.node_tree.nodes.new('ShaderNodeTexImage'); t.image=img
 mat.node_tree.links.new(t.outputs['Color'], b.inputs['Base Color']); b.inputs['Roughness'].default_value=0.85
