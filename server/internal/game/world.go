@@ -205,6 +205,9 @@ type World struct {
 	partyInvites map[int64]partyInvite // davet edilen karakter → bekleyen davet
 	nextPartyID  int64
 
+	trades       map[int64]*Trade      // karakter → içinde olduğu takas (bkz. trade.go)
+	tradeInvites map[int64]tradeInvite // istek gelen karakter → bekleyen takas isteği
+
 	market        map[int64]*store.Listing
 	nextListingID int64
 	stalls        map[int64]*Stall     // satıcı karakter → meydandaki tezgâhı
@@ -244,6 +247,8 @@ func NewWorld(cfg WorldConfig, saver *Saver, stats *Stats, log *slog.Logger) *Wo
 		parties:      make(map[int64]*Party),
 		partyByChar:  make(map[int64]*Party),
 		partyInvites: make(map[int64]partyInvite),
+		trades:       make(map[int64]*Trade),
+		tradeInvites: make(map[int64]tradeInvite),
 		market:       make(map[int64]*store.Listing),
 		stalls:       make(map[int64]*Stall),
 		sellerInfo:   make(map[int64]SellerInfo),
@@ -328,6 +333,9 @@ func (w *World) handle(ev any) {
 			p.linkdeadAt = time.Now()
 			p.Moving = false
 			p.dirty = true
+			if tr := w.tradeOf(p); tr != nil {
+				w.closeTrade(tr, p.Name+" adlı oyuncunun bağlantısı koptu; takas iptal edildi.", false)
+			}
 		}
 	}
 }
@@ -497,6 +505,7 @@ func (w *World) removePlayer(p *Player, reason string) {
 		p.conn = nil
 	}
 	w.partyOnRemove(p)
+	w.tradeOnRemove(p)
 	w.grid.Remove(&p.Entity)
 	delete(w.players, p.ID)
 	if w.byAccount[p.char.AccountID] == p {
@@ -588,6 +597,16 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 		w.handlePartyLeader(p, m.PartyLeaderReq)
 	case *pb.Envelope_MountToggleReq:
 		w.handleMountToggle(p, m.MountToggleReq)
+	case *pb.Envelope_TradeReq:
+		w.handleTradeRequest(p, m.TradeReq)
+	case *pb.Envelope_TradeInviteReply:
+		w.handleTradeInviteReply(p, m.TradeInviteReply)
+	case *pb.Envelope_TradeOffer:
+		w.handleTradeOffer(p, m.TradeOffer)
+	case *pb.Envelope_TradeAccept:
+		w.handleTradeAccept(p, m.TradeAccept)
+	case *pb.Envelope_TradeCancel:
+		w.handleTradeCancel(p)
 	}
 }
 
@@ -677,6 +696,14 @@ func (w *World) handleChat(p *Player, req *pb.ChatSend) {
 		w.recall(p, now)
 		return
 	}
+	if name, ok := isTradeCommand(text); ok {
+		if name == "" {
+			w.sendSystem(p, "Takas için: /takas OyuncuAdı (ya da oyuncuya dokunup Takas'a bas).")
+			return
+		}
+		w.handleTradeRequest(p, &pb.TradeRequest{TargetName: name})
+		return
+	}
 	w.stats.Chats.Add(1)
 	msg := &pb.Envelope{Payload: &pb.Envelope_ChatMsg{ChatMsg: &pb.ChatMessage{
 		Channel: req.Channel, FromName: p.Name, FromEntityId: p.ID, Text: text}}}
@@ -729,6 +756,7 @@ func (w *World) doTick() {
 		w.updateBosses(now)
 		w.updateEvents(now)
 		w.updateParties(now)
+		w.updateTrades(now)
 	}
 	if tick%(uint32(w.cfg.TickRate)*60) == 0 { // dakikada bir
 		w.expireListings(now)

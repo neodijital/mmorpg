@@ -252,114 +252,134 @@ namespace Mmo.Net.Proto {
             "IAEoCBIOCgZtYXBfaWQYDSABKAUSGwoIcG9zaXRpb24YDiABKAsyCS5tbW8u",
             "VmVjMhIRCgluZXh0X2xvb3QYDyABKAgiWQoKUGFydHlTdGF0ZRIhCgdtZW1i",
             "ZXJzGAEgAygLMhAubW1vLlBhcnR5TWVtYmVyEhMKC21heF9tZW1iZXJzGAIg",
-            "ASgFEhMKC3NoYXJlX3JhbmdlGAMgASgCIt4aCghFbnZlbG9wZRILCgNzZXEY",
-            "ASABKA0SLAoMcmVnaXN0ZXJfcmVxGAogASgLMhQubW1vLlJlZ2lzdGVyUmVx",
-            "dWVzdEgAEi4KDXJlZ2lzdGVyX3Jlc3AYCyABKAsyFS5tbW8uUmVnaXN0ZXJS",
-            "ZXNwb25zZUgAEiYKCWxvZ2luX3JlcRgMIAEoCzIRLm1tby5Mb2dpblJlcXVl",
-            "c3RIABIoCgpsb2dpbl9yZXNwGA0gASgLMhIubW1vLkxvZ2luUmVzcG9uc2VI",
-            "ABIyCg1jaGFyX2xpc3RfcmVxGA4gASgLMhkubW1vLkNoYXJhY3Rlckxpc3RS",
-            "ZXF1ZXN0SAASNAoOY2hhcl9saXN0X3Jlc3AYDyABKAsyGi5tbW8uQ2hhcmFj",
-            "dGVyTGlzdFJlc3BvbnNlSAASNgoPY3JlYXRlX2NoYXJfcmVxGBAgASgLMhsu",
-            "bW1vLkNyZWF0ZUNoYXJhY3RlclJlcXVlc3RIABI4ChBjcmVhdGVfY2hhcl9y",
-            "ZXNwGBEgASgLMhwubW1vLkNyZWF0ZUNoYXJhY3RlclJlc3BvbnNlSAASNgoP",
-            "c2VsZWN0X2NoYXJfcmVxGBIgASgLMhsubW1vLlNlbGVjdENoYXJhY3RlclJl",
-            "cXVlc3RIABI4ChBzZWxlY3RfY2hhcl9yZXNwGBMgASgLMhwubW1vLlNlbGVj",
-            "dENoYXJhY3RlclJlc3BvbnNlSAASMQoPZW50ZXJfd29ybGRfcmVxGB4gASgL",
-            "MhYubW1vLkVudGVyV29ybGRSZXF1ZXN0SAASMwoQZW50ZXJfd29ybGRfcmVz",
-            "cBgfIAEoCzIXLm1tby5FbnRlcldvcmxkUmVzcG9uc2VIABIoCgpyZXN1bWVf",
-            "cmVxGCAgASgLMhIubW1vLlJlc3VtZVJlcXVlc3RIABIqCgtyZXN1bWVfcmVz",
-            "cBghIAEoCzITLm1tby5SZXN1bWVSZXNwb25zZUgAEiQKCG1vdmVfcmVxGCIg",
-            "ASgLMhAubW1vLk1vdmVSZXF1ZXN0SAASLQoKY29ycmVjdGlvbhgjIAEoCzIX",
-            "Lm1tby5Qb3NpdGlvbkNvcnJlY3Rpb25IABIoCgx3b3JsZF91cGRhdGUYJCAB",
-            "KAsyEC5tbW8uV29ybGRVcGRhdGVIABIiCgljaGF0X3NlbmQYJSABKAsyDS5t",
-            "bW8uQ2hhdFNlbmRIABIkCghjaGF0X21zZxgmIAEoCzIQLm1tby5DaGF0TWVz",
-            "c2FnZUgAEigKCmF0dGFja19yZXEYKCABKAsyEi5tbW8uQXR0YWNrUmVxdWVz",
-            "dEgAEi0KDXVzZV9za2lsbF9yZXEYKSABKAsyFC5tbW8uVXNlU2tpbGxSZXF1",
-            "ZXN0SAASKwoMdXNlX2l0ZW1fcmVxGCogASgLMhMubW1vLlVzZUl0ZW1SZXF1",
-            "ZXN0SAASKgoLdW5lcXVpcF9yZXEYKyABKAsyEy5tbW8uVW5lcXVpcFJlcXVl",
-            "c3RIABIrCgxzaG9wX2J1eV9yZXEYLCABKAsyEy5tbW8uU2hvcEJ1eVJlcXVl",
-            "c3RIABItCg1zaG9wX3NlbGxfcmVxGC0gASgLMhQubW1vLlNob3BTZWxsUmVx",
-            "dWVzdEgAEisKDGFkZF9zdGF0X3JlcRguIAEoCzITLm1tby5BZGRTdGF0UmVx",
-            "dWVzdEgAEigKCnJldml2ZV9yZXEYLyABKAsyEi5tbW8uUmV2aXZlUmVxdWVz",
-            "dEgAEi8KDm9wZW5fY2hlc3RfcmVxGDAgASgLMhUubW1vLk9wZW5DaGVzdFJl",
-            "cXVlc3RIABIvCg50YWtlX2NoZXN0X3JlcRgxIAEoCzIVLm1tby5UYWtlQ2hl",
-            "c3RSZXF1ZXN0SAASKAoMcGxheWVyX3N0YXRlGDIgASgLMhAubW1vLlBsYXll",
-            "clN0YXRlSAASKAoJaW52ZW50b3J5GDMgASgLMhMubW1vLkludmVudG9yeVN0",
-            "YXRlSAASIgoJZ2FtZV9kYXRhGDQgASgLMg0ubW1vLkdhbWVEYXRhSAASJAoK",
-            "c2tpbGxfdXNlZBg1IAEoCzIOLm1tby5Ta2lsbFVzZWRIABIsCg5jaGVzdF9j",
-            "b250ZW50cxg2IAEoCzISLm1tby5DaGVzdENvbnRlbnRzSAASNQoRbWFya2V0",
-            "X3NlYXJjaF9yZXEYPCABKAsyGC5tbW8uTWFya2V0U2VhcmNoUmVxdWVzdEgA",
-            "EjcKEm1hcmtldF9zZWFyY2hfcmVzcBg9IAEoCzIZLm1tby5NYXJrZXRTZWFy",
-            "Y2hSZXNwb25zZUgAEjEKD21hcmtldF9saXN0X3JlcRg+IAEoCzIWLm1tby5N",
-            "YXJrZXRMaXN0UmVxdWVzdEgAEjMKEG1hcmtldF9saXN0X3Jlc3AYPyABKAsy",
-            "Fy5tbW8uTWFya2V0TGlzdFJlc3BvbnNlSAASLwoObWFya2V0X2J1eV9yZXEY",
-            "QCABKAsyFS5tbW8uTWFya2V0QnV5UmVxdWVzdEgAEjEKD21hcmtldF9idXlf",
-            "cmVzcBhBIAEoCzIWLm1tby5NYXJrZXRCdXlSZXNwb25zZUgAEjUKEW1hcmtl",
-            "dF9jYW5jZWxfcmVxGEIgASgLMhgubW1vLk1hcmtldENhbmNlbFJlcXVlc3RI",
-            "ABI3ChJtYXJrZXRfY2FuY2VsX3Jlc3AYQyABKAsyGS5tbW8uTWFya2V0Q2Fu",
-            "Y2VsUmVzcG9uc2VIABIqCgt1cGdyYWRlX3JlcRhGIAEoCzITLm1tby5VcGdy",
-            "YWRlUmVxdWVzdEgAEiwKDHVwZ3JhZGVfcmVzcBhHIAEoCzIULm1tby5VcGdy",
-            "YWRlUmVzcG9uc2VIABIoCgxyZXdhcmRfc3RhdGUYSCABKAsyEC5tbW8uUmV3",
-            "YXJkU3RhdGVIABI3Cg9jbGFpbV9sb2dpbl9yZXEYSSABKAsyHC5tbW8uQ2xh",
-            "aW1Mb2dpblJld2FyZFJlcXVlc3RIABIxCg9jbGFpbV9xdWVzdF9yZXEYSiAB",
-            "KAsyFi5tbW8uQ2xhaW1RdWVzdFJlcXVlc3RIABIkCgpib3hfb3BlbmVkGEsg",
-            "ASgLMg4ubW1vLkJveE9wZW5lZEgAEigKDGV2ZW50X2ludml0ZRhMIAEoCzIQ",
-            "Lm1tby5FdmVudEludml0ZUgAEiYKC2V2ZW50X3JlcGx5GE0gASgLMg8ubW1v",
-            "LkV2ZW50UmVwbHlIABIoCgxldmVudF9zdGF0dXMYTiABKAsyEC5tbW8uRXZl",
-            "bnRTdGF0dXNIABIoCgxldmVudF9ub3RpY2UYTyABKAsyEC5tbW8uRXZlbnRO",
-            "b3RpY2VIABIxCgxpbnZfbW92ZV9yZXEYbiABKAsyGS5tbW8uSW52ZW50b3J5",
-            "TW92ZVJlcXVlc3RIABItCg1iYW5rX29wZW5fcmVxGG8gASgLMhQubW1vLkJh",
-            "bmtPcGVuUmVxdWVzdEgAEiQKCmJhbmtfc3RhdGUYcCABKAsyDi5tbW8uQmFu",
-            "a1N0YXRlSAASMwoQYmFua19kZXBvc2l0X3JlcRhxIAEoCzIXLm1tby5CYW5r",
-            "RGVwb3NpdFJlcXVlc3RIABI1ChFiYW5rX3dpdGhkcmF3X3JlcRhyIAEoCzIY",
-            "Lm1tby5CYW5rV2l0aGRyYXdSZXF1ZXN0SAASLQoNYmFua19tb3ZlX3JlcRhz",
-            "IAEoCzIULm1tby5CYW5rTW92ZVJlcXVlc3RIABIZCgRwaW5nGFogASgLMgku",
-            "bW1vLlBpbmdIABIZCgRwb25nGFsgASgLMgkubW1vLlBvbmdIABIZCgRraWNr",
-            "GFwgASgLMgkubW1vLktpY2tIABIjCgVlcnJvchhdIAEoCzISLm1tby5FcnJv",
-            "clJlc3BvbnNlSAASMQoPc3RhbGxfdGl0bGVfcmVxGHggASgLMhYubW1vLlN0",
-            "YWxsVGl0bGVSZXF1ZXN0SAASMwoQc3RhbGxfdGl0bGVfcmVzcBh5IAEoCzIX",
-            "Lm1tby5TdGFsbFRpdGxlUmVzcG9uc2VIABI0ChBwYXJ0eV9pbnZpdGVfcmVx",
-            "GIIBIAEoCzIXLm1tby5QYXJ0eUludml0ZVJlcXVlc3RIABIpCgxwYXJ0eV9p",
-            "bnZpdGUYgwEgASgLMhAubW1vLlBhcnR5SW52aXRlSAASNAoScGFydHlfaW52",
-            "aXRlX3JlcGx5GIQBIAEoCzIVLm1tby5QYXJ0eUludml0ZVJlcGx5SAASMgoP",
-            "cGFydHlfbGVhdmVfcmVxGIUBIAEoCzIWLm1tby5QYXJ0eUxlYXZlUmVxdWVz",
-            "dEgAEjAKDnBhcnR5X2tpY2tfcmVxGIYBIAEoCzIVLm1tby5QYXJ0eUtpY2tS",
-            "ZXF1ZXN0SAASNAoQcGFydHlfbGVhZGVyX3JlcRiHASABKAsyFy5tbW8uUGFy",
-            "dHlMZWFkZXJSZXF1ZXN0SAASJwoLcGFydHlfc3RhdGUYiAEgASgLMg8ubW1v",
-            "LlBhcnR5U3RhdGVIABInCgttb3VudF9zdGF0ZRiMASABKAsyDy5tbW8uTW91",
-            "bnRTdGF0ZUgAEjQKEG1vdW50X3RvZ2dsZV9yZXEYjQEgASgLMhcubW1vLk1v",
-            "dW50VG9nZ2xlUmVxdWVzdEgAQgkKB3BheWxvYWQqlQUKClJlc3VsdENvZGUS",
-            "BgoCT0sQABIQCgxFUlJfSU5URVJOQUwQARITCg9FUlJfQkFEX1JFUVVFU1QQ",
-            "AhIYChRFUlJfVkVSU0lPTl9NSVNNQVRDSBADEhQKEEVSUl9SQVRFX0xJTUlU",
-            "RUQQBBIZChVFUlJfTk9UX0FVVEhFTlRJQ0FURUQQBRIbChdFUlJfSU5WQUxJ",
-            "RF9DUkVERU5USUFMUxAGEhYKEkVSUl9VU0VSTkFNRV9UQUtFThAHEhgKFEVS",
-            "Ul9JTlZBTElEX1VTRVJOQU1FEAgSGAoURVJSX0lOVkFMSURfUEFTU1dPUkQQ",
-            "CRIWChJFUlJfQUNDT1VOVF9CQU5ORUQQChISCg5FUlJfTkFNRV9UQUtFThAL",
-            "EhQKEEVSUl9JTlZBTElEX05BTUUQDBIXChNFUlJfQ0hBUkFDVEVSX0xJTUlU",
-            "EA0SGwoXRVJSX0NIQVJBQ1RFUl9OT1RfRk9VTkQQDhIVChFFUlJfSU5WQUxJ",
-            "RF9UT0tFThAPEhMKD0VSUl9TRVJWRVJfRlVMTBAQEhUKEUVSUl9OT1RfRU5P",
-            "VUdIX01QEBESEAoMRVJSX0NPT0xET1dOEBISFAoQRVJSX09VVF9PRl9SQU5H",
-            "RRATEhcKE0VSUl9OT1RfRU5PVUdIX0dPTEQQFBIWChJFUlJfSU5WRU5UT1JZ",
-            "X0ZVTEwQFRIMCghFUlJfREVBRBAWEhUKEUVSUl9MRVZFTF9UT09fTE9XEBcS",
-            "EwoPRVJSX1dST05HX0NMQVNTEBgSFgoSRVJSX0lOVkFMSURfVEFSR0VUEBkS",
-            "EQoNRVJSX05PVF9GT1VORBAaEhUKEUVSUl9MSU1JVF9SRUFDSEVEEBsSFAoQ",
-            "RVJSX01JU1NJTkdfSVRFTRAcKmYKDkNoYXJhY3RlckNsYXNzEg4KCkNMQVNT",
-            "X05PTkUQABIRCg1DTEFTU19XQVJSSU9SEAESDwoLQ0xBU1NfUk9HVUUQAhIO",
-            "CgpDTEFTU19NQUdFEAMSEAoMQ0xBU1NfUFJJRVNUEAQqQgoHRmFjdGlvbhIQ",
-            "CgxGQUNUSU9OX05PTkUQABIRCg1GQUNUSU9OX0ZJUlNUEAESEgoORkFDVElP",
-            "Tl9TRUNPTkQQAiozCgpDb21iYXRLaW5kEgcKA0hJVBAAEggKBENSSVQQARII",
-            "CgRNSVNTEAISCAoESEVBTBADKoQBCgtDaGF0Q2hhbm5lbBIOCgpDSEFUX0xP",
-            "Q0FMEAASDwoLQ0hBVF9HTE9CQUwQARIQCgxDSEFUX1dISVNQRVIQAhIPCgtD",
-            "SEFUX1NZU1RFTRADEhEKDUNIQVRfQU5OT1VOQ0UQBBIOCgpDSEFUX1RSQURF",
-            "EAUSDgoKQ0hBVF9QQVJUWRAGKlEKCFN0YXRUeXBlEg0KCVNUQVRfTk9ORRAA",
-            "EgwKCFNUQVRfU1RSEAESDAoIU1RBVF9ERVgQAhIMCghTVEFUX0lOVBADEgwK",
-            "CFNUQVRfVklUEAQq4QEKCUVxdWlwU2xvdBIOCgpFUVVJUF9OT05FEAASEAoM",
-            "RVFVSVBfV0VBUE9OEAESDwoLRVFVSVBfQVJNT1IQAhIQCgxFUVVJUF9IRUxN",
-            "RVQQAxIQCgxFUVVJUF9HTE9WRVMQBBIPCgtFUVVJUF9CT09UUxAFEg8KC0VR",
-            "VUlQX1JJTkcxEAYSDwoLRVFVSVBfUklORzIQBxISCg5FUVVJUF9FQVJSSU5H",
-            "MRAIEhIKDkVRVUlQX0VBUlJJTkcyEAkSDgoKRVFVSVBfQkVMVBAKEhIKDkVR",
-            "VUlQX05FQ0tMQUNFEAtCIVoPbW1vL2ludGVybmFsL3BiqgINTW1vLk5ldC5Q",
-            "cm90b2IGcHJvdG8z"));
+            "ASgFEhMKC3NoYXJlX3JhbmdlGAMgASgCIjYKDFRyYWRlUmVxdWVzdBIRCgl0",
+            "YXJnZXRfaWQYASABKA0SEwoLdGFyZ2V0X25hbWUYAiABKAkiRQoLVHJhZGVJ",
+            "bnZpdGUSEQoJZnJvbV9uYW1lGAEgASgJEg8KB2Zyb21faWQYAiABKA0SEgoK",
+            "ZXhwaXJlc19tcxgDIAEoAyI1ChBUcmFkZUludml0ZVJlcGx5EhEKCWZyb21f",
+            "bmFtZRgBIAEoCRIOCgZhY2NlcHQYAiABKAgiLQoOVHJhZGVPZmZlckl0ZW0S",
+            "DAoEc2xvdBgBIAEoBRINCgVjb3VudBgCIAEoBSJBCg1UcmFkZVNldE9mZmVy",
+            "EiIKBWl0ZW1zGAEgAygLMhMubW1vLlRyYWRlT2ZmZXJJdGVtEgwKBGdvbGQY",
+            "AiABKAMiHQoLVHJhZGVBY2NlcHQSDgoGYWNjZXB0GAEgASgIIg0KC1RyYWRl",
+            "Q2FuY2VsImsKCVRyYWRlU2lkZRIMCgRuYW1lGAEgASgJEhEKCWVudGl0eV9p",
+            "ZBgCIAEoDRIdCgVpdGVtcxgDIAMoCzIOLm1tby5JdGVtU3RhY2sSDAoEZ29s",
+            "ZBgEIAEoAxIQCghhY2NlcHRlZBgFIAEoCCKHAQoKVHJhZGVTdGF0ZRIMCgRv",
+            "cGVuGAEgASgIEhoKAm1lGAIgASgLMg4ubW1vLlRyYWRlU2lkZRIdCgVvdGhl",
+            "chgDIAEoCzIOLm1tby5UcmFkZVNpZGUSDwoHbWVzc2FnZRgEIAEoCRIMCgRk",
+            "b25lGAUgASgIEhEKCW1heF9pdGVtcxgGIAEoBSKTHQoIRW52ZWxvcGUSCwoD",
+            "c2VxGAEgASgNEiwKDHJlZ2lzdGVyX3JlcRgKIAEoCzIULm1tby5SZWdpc3Rl",
+            "clJlcXVlc3RIABIuCg1yZWdpc3Rlcl9yZXNwGAsgASgLMhUubW1vLlJlZ2lz",
+            "dGVyUmVzcG9uc2VIABImCglsb2dpbl9yZXEYDCABKAsyES5tbW8uTG9naW5S",
+            "ZXF1ZXN0SAASKAoKbG9naW5fcmVzcBgNIAEoCzISLm1tby5Mb2dpblJlc3Bv",
+            "bnNlSAASMgoNY2hhcl9saXN0X3JlcRgOIAEoCzIZLm1tby5DaGFyYWN0ZXJM",
+            "aXN0UmVxdWVzdEgAEjQKDmNoYXJfbGlzdF9yZXNwGA8gASgLMhoubW1vLkNo",
+            "YXJhY3Rlckxpc3RSZXNwb25zZUgAEjYKD2NyZWF0ZV9jaGFyX3JlcRgQIAEo",
+            "CzIbLm1tby5DcmVhdGVDaGFyYWN0ZXJSZXF1ZXN0SAASOAoQY3JlYXRlX2No",
+            "YXJfcmVzcBgRIAEoCzIcLm1tby5DcmVhdGVDaGFyYWN0ZXJSZXNwb25zZUgA",
+            "EjYKD3NlbGVjdF9jaGFyX3JlcRgSIAEoCzIbLm1tby5TZWxlY3RDaGFyYWN0",
+            "ZXJSZXF1ZXN0SAASOAoQc2VsZWN0X2NoYXJfcmVzcBgTIAEoCzIcLm1tby5T",
+            "ZWxlY3RDaGFyYWN0ZXJSZXNwb25zZUgAEjEKD2VudGVyX3dvcmxkX3JlcRge",
+            "IAEoCzIWLm1tby5FbnRlcldvcmxkUmVxdWVzdEgAEjMKEGVudGVyX3dvcmxk",
+            "X3Jlc3AYHyABKAsyFy5tbW8uRW50ZXJXb3JsZFJlc3BvbnNlSAASKAoKcmVz",
+            "dW1lX3JlcRggIAEoCzISLm1tby5SZXN1bWVSZXF1ZXN0SAASKgoLcmVzdW1l",
+            "X3Jlc3AYISABKAsyEy5tbW8uUmVzdW1lUmVzcG9uc2VIABIkCghtb3ZlX3Jl",
+            "cRgiIAEoCzIQLm1tby5Nb3ZlUmVxdWVzdEgAEi0KCmNvcnJlY3Rpb24YIyAB",
+            "KAsyFy5tbW8uUG9zaXRpb25Db3JyZWN0aW9uSAASKAoMd29ybGRfdXBkYXRl",
+            "GCQgASgLMhAubW1vLldvcmxkVXBkYXRlSAASIgoJY2hhdF9zZW5kGCUgASgL",
+            "Mg0ubW1vLkNoYXRTZW5kSAASJAoIY2hhdF9tc2cYJiABKAsyEC5tbW8uQ2hh",
+            "dE1lc3NhZ2VIABIoCgphdHRhY2tfcmVxGCggASgLMhIubW1vLkF0dGFja1Jl",
+            "cXVlc3RIABItCg11c2Vfc2tpbGxfcmVxGCkgASgLMhQubW1vLlVzZVNraWxs",
+            "UmVxdWVzdEgAEisKDHVzZV9pdGVtX3JlcRgqIAEoCzITLm1tby5Vc2VJdGVt",
+            "UmVxdWVzdEgAEioKC3VuZXF1aXBfcmVxGCsgASgLMhMubW1vLlVuZXF1aXBS",
+            "ZXF1ZXN0SAASKwoMc2hvcF9idXlfcmVxGCwgASgLMhMubW1vLlNob3BCdXlS",
+            "ZXF1ZXN0SAASLQoNc2hvcF9zZWxsX3JlcRgtIAEoCzIULm1tby5TaG9wU2Vs",
+            "bFJlcXVlc3RIABIrCgxhZGRfc3RhdF9yZXEYLiABKAsyEy5tbW8uQWRkU3Rh",
+            "dFJlcXVlc3RIABIoCgpyZXZpdmVfcmVxGC8gASgLMhIubW1vLlJldml2ZVJl",
+            "cXVlc3RIABIvCg5vcGVuX2NoZXN0X3JlcRgwIAEoCzIVLm1tby5PcGVuQ2hl",
+            "c3RSZXF1ZXN0SAASLwoOdGFrZV9jaGVzdF9yZXEYMSABKAsyFS5tbW8uVGFr",
+            "ZUNoZXN0UmVxdWVzdEgAEigKDHBsYXllcl9zdGF0ZRgyIAEoCzIQLm1tby5Q",
+            "bGF5ZXJTdGF0ZUgAEigKCWludmVudG9yeRgzIAEoCzITLm1tby5JbnZlbnRv",
+            "cnlTdGF0ZUgAEiIKCWdhbWVfZGF0YRg0IAEoCzINLm1tby5HYW1lRGF0YUgA",
+            "EiQKCnNraWxsX3VzZWQYNSABKAsyDi5tbW8uU2tpbGxVc2VkSAASLAoOY2hl",
+            "c3RfY29udGVudHMYNiABKAsyEi5tbW8uQ2hlc3RDb250ZW50c0gAEjUKEW1h",
+            "cmtldF9zZWFyY2hfcmVxGDwgASgLMhgubW1vLk1hcmtldFNlYXJjaFJlcXVl",
+            "c3RIABI3ChJtYXJrZXRfc2VhcmNoX3Jlc3AYPSABKAsyGS5tbW8uTWFya2V0",
+            "U2VhcmNoUmVzcG9uc2VIABIxCg9tYXJrZXRfbGlzdF9yZXEYPiABKAsyFi5t",
+            "bW8uTWFya2V0TGlzdFJlcXVlc3RIABIzChBtYXJrZXRfbGlzdF9yZXNwGD8g",
+            "ASgLMhcubW1vLk1hcmtldExpc3RSZXNwb25zZUgAEi8KDm1hcmtldF9idXlf",
+            "cmVxGEAgASgLMhUubW1vLk1hcmtldEJ1eVJlcXVlc3RIABIxCg9tYXJrZXRf",
+            "YnV5X3Jlc3AYQSABKAsyFi5tbW8uTWFya2V0QnV5UmVzcG9uc2VIABI1ChFt",
+            "YXJrZXRfY2FuY2VsX3JlcRhCIAEoCzIYLm1tby5NYXJrZXRDYW5jZWxSZXF1",
+            "ZXN0SAASNwoSbWFya2V0X2NhbmNlbF9yZXNwGEMgASgLMhkubW1vLk1hcmtl",
+            "dENhbmNlbFJlc3BvbnNlSAASKgoLdXBncmFkZV9yZXEYRiABKAsyEy5tbW8u",
+            "VXBncmFkZVJlcXVlc3RIABIsCgx1cGdyYWRlX3Jlc3AYRyABKAsyFC5tbW8u",
+            "VXBncmFkZVJlc3BvbnNlSAASKAoMcmV3YXJkX3N0YXRlGEggASgLMhAubW1v",
+            "LlJld2FyZFN0YXRlSAASNwoPY2xhaW1fbG9naW5fcmVxGEkgASgLMhwubW1v",
+            "LkNsYWltTG9naW5SZXdhcmRSZXF1ZXN0SAASMQoPY2xhaW1fcXVlc3RfcmVx",
+            "GEogASgLMhYubW1vLkNsYWltUXVlc3RSZXF1ZXN0SAASJAoKYm94X29wZW5l",
+            "ZBhLIAEoCzIOLm1tby5Cb3hPcGVuZWRIABIoCgxldmVudF9pbnZpdGUYTCAB",
+            "KAsyEC5tbW8uRXZlbnRJbnZpdGVIABImCgtldmVudF9yZXBseRhNIAEoCzIP",
+            "Lm1tby5FdmVudFJlcGx5SAASKAoMZXZlbnRfc3RhdHVzGE4gASgLMhAubW1v",
+            "LkV2ZW50U3RhdHVzSAASKAoMZXZlbnRfbm90aWNlGE8gASgLMhAubW1vLkV2",
+            "ZW50Tm90aWNlSAASMQoMaW52X21vdmVfcmVxGG4gASgLMhkubW1vLkludmVu",
+            "dG9yeU1vdmVSZXF1ZXN0SAASLQoNYmFua19vcGVuX3JlcRhvIAEoCzIULm1t",
+            "by5CYW5rT3BlblJlcXVlc3RIABIkCgpiYW5rX3N0YXRlGHAgASgLMg4ubW1v",
+            "LkJhbmtTdGF0ZUgAEjMKEGJhbmtfZGVwb3NpdF9yZXEYcSABKAsyFy5tbW8u",
+            "QmFua0RlcG9zaXRSZXF1ZXN0SAASNQoRYmFua193aXRoZHJhd19yZXEYciAB",
+            "KAsyGC5tbW8uQmFua1dpdGhkcmF3UmVxdWVzdEgAEi0KDWJhbmtfbW92ZV9y",
+            "ZXEYcyABKAsyFC5tbW8uQmFua01vdmVSZXF1ZXN0SAASGQoEcGluZxhaIAEo",
+            "CzIJLm1tby5QaW5nSAASGQoEcG9uZxhbIAEoCzIJLm1tby5Qb25nSAASGQoE",
+            "a2ljaxhcIAEoCzIJLm1tby5LaWNrSAASIwoFZXJyb3IYXSABKAsyEi5tbW8u",
+            "RXJyb3JSZXNwb25zZUgAEjEKD3N0YWxsX3RpdGxlX3JlcRh4IAEoCzIWLm1t",
+            "by5TdGFsbFRpdGxlUmVxdWVzdEgAEjMKEHN0YWxsX3RpdGxlX3Jlc3AYeSAB",
+            "KAsyFy5tbW8uU3RhbGxUaXRsZVJlc3BvbnNlSAASNAoQcGFydHlfaW52aXRl",
+            "X3JlcRiCASABKAsyFy5tbW8uUGFydHlJbnZpdGVSZXF1ZXN0SAASKQoMcGFy",
+            "dHlfaW52aXRlGIMBIAEoCzIQLm1tby5QYXJ0eUludml0ZUgAEjQKEnBhcnR5",
+            "X2ludml0ZV9yZXBseRiEASABKAsyFS5tbW8uUGFydHlJbnZpdGVSZXBseUgA",
+            "EjIKD3BhcnR5X2xlYXZlX3JlcRiFASABKAsyFi5tbW8uUGFydHlMZWF2ZVJl",
+            "cXVlc3RIABIwCg5wYXJ0eV9raWNrX3JlcRiGASABKAsyFS5tbW8uUGFydHlL",
+            "aWNrUmVxdWVzdEgAEjQKEHBhcnR5X2xlYWRlcl9yZXEYhwEgASgLMhcubW1v",
+            "LlBhcnR5TGVhZGVyUmVxdWVzdEgAEicKC3BhcnR5X3N0YXRlGIgBIAEoCzIP",
+            "Lm1tby5QYXJ0eVN0YXRlSAASJwoLbW91bnRfc3RhdGUYjAEgASgLMg8ubW1v",
+            "Lk1vdW50U3RhdGVIABI0ChBtb3VudF90b2dnbGVfcmVxGI0BIAEoCzIXLm1t",
+            "by5Nb3VudFRvZ2dsZVJlcXVlc3RIABInCgl0cmFkZV9yZXEYlgEgASgLMhEu",
+            "bW1vLlRyYWRlUmVxdWVzdEgAEikKDHRyYWRlX2ludml0ZRiXASABKAsyEC5t",
+            "bW8uVHJhZGVJbnZpdGVIABI0ChJ0cmFkZV9pbnZpdGVfcmVwbHkYmAEgASgL",
+            "MhUubW1vLlRyYWRlSW52aXRlUmVwbHlIABIqCgt0cmFkZV9vZmZlchiZASAB",
+            "KAsyEi5tbW8uVHJhZGVTZXRPZmZlckgAEikKDHRyYWRlX2FjY2VwdBiaASAB",
+            "KAsyEC5tbW8uVHJhZGVBY2NlcHRIABIpCgx0cmFkZV9jYW5jZWwYmwEgASgL",
+            "MhAubW1vLlRyYWRlQ2FuY2VsSAASJwoLdHJhZGVfc3RhdGUYnAEgASgLMg8u",
+            "bW1vLlRyYWRlU3RhdGVIAEIJCgdwYXlsb2FkKpUFCgpSZXN1bHRDb2RlEgYK",
+            "Ak9LEAASEAoMRVJSX0lOVEVSTkFMEAESEwoPRVJSX0JBRF9SRVFVRVNUEAIS",
+            "GAoURVJSX1ZFUlNJT05fTUlTTUFUQ0gQAxIUChBFUlJfUkFURV9MSU1JVEVE",
+            "EAQSGQoVRVJSX05PVF9BVVRIRU5USUNBVEVEEAUSGwoXRVJSX0lOVkFMSURf",
+            "Q1JFREVOVElBTFMQBhIWChJFUlJfVVNFUk5BTUVfVEFLRU4QBxIYChRFUlJf",
+            "SU5WQUxJRF9VU0VSTkFNRRAIEhgKFEVSUl9JTlZBTElEX1BBU1NXT1JEEAkS",
+            "FgoSRVJSX0FDQ09VTlRfQkFOTkVEEAoSEgoORVJSX05BTUVfVEFLRU4QCxIU",
+            "ChBFUlJfSU5WQUxJRF9OQU1FEAwSFwoTRVJSX0NIQVJBQ1RFUl9MSU1JVBAN",
+            "EhsKF0VSUl9DSEFSQUNURVJfTk9UX0ZPVU5EEA4SFQoRRVJSX0lOVkFMSURf",
+            "VE9LRU4QDxITCg9FUlJfU0VSVkVSX0ZVTEwQEBIVChFFUlJfTk9UX0VOT1VH",
+            "SF9NUBAREhAKDEVSUl9DT09MRE9XThASEhQKEEVSUl9PVVRfT0ZfUkFOR0UQ",
+            "ExIXChNFUlJfTk9UX0VOT1VHSF9HT0xEEBQSFgoSRVJSX0lOVkVOVE9SWV9G",
+            "VUxMEBUSDAoIRVJSX0RFQUQQFhIVChFFUlJfTEVWRUxfVE9PX0xPVxAXEhMK",
+            "D0VSUl9XUk9OR19DTEFTUxAYEhYKEkVSUl9JTlZBTElEX1RBUkdFVBAZEhEK",
+            "DUVSUl9OT1RfRk9VTkQQGhIVChFFUlJfTElNSVRfUkVBQ0hFRBAbEhQKEEVS",
+            "Ul9NSVNTSU5HX0lURU0QHCpmCg5DaGFyYWN0ZXJDbGFzcxIOCgpDTEFTU19O",
+            "T05FEAASEQoNQ0xBU1NfV0FSUklPUhABEg8KC0NMQVNTX1JPR1VFEAISDgoK",
+            "Q0xBU1NfTUFHRRADEhAKDENMQVNTX1BSSUVTVBAEKkIKB0ZhY3Rpb24SEAoM",
+            "RkFDVElPTl9OT05FEAASEQoNRkFDVElPTl9GSVJTVBABEhIKDkZBQ1RJT05f",
+            "U0VDT05EEAIqMwoKQ29tYmF0S2luZBIHCgNISVQQABIICgRDUklUEAESCAoE",
+            "TUlTUxACEggKBEhFQUwQAyqEAQoLQ2hhdENoYW5uZWwSDgoKQ0hBVF9MT0NB",
+            "TBAAEg8KC0NIQVRfR0xPQkFMEAESEAoMQ0hBVF9XSElTUEVSEAISDwoLQ0hB",
+            "VF9TWVNURU0QAxIRCg1DSEFUX0FOTk9VTkNFEAQSDgoKQ0hBVF9UUkFERRAF",
+            "Eg4KCkNIQVRfUEFSVFkQBipRCghTdGF0VHlwZRINCglTVEFUX05PTkUQABIM",
+            "CghTVEFUX1NUUhABEgwKCFNUQVRfREVYEAISDAoIU1RBVF9JTlQQAxIMCghT",
+            "VEFUX1ZJVBAEKuEBCglFcXVpcFNsb3QSDgoKRVFVSVBfTk9ORRAAEhAKDEVR",
+            "VUlQX1dFQVBPThABEg8KC0VRVUlQX0FSTU9SEAISEAoMRVFVSVBfSEVMTUVU",
+            "EAMSEAoMRVFVSVBfR0xPVkVTEAQSDwoLRVFVSVBfQk9PVFMQBRIPCgtFUVVJ",
+            "UF9SSU5HMRAGEg8KC0VRVUlQX1JJTkcyEAcSEgoORVFVSVBfRUFSUklORzEQ",
+            "CBISCg5FUVVJUF9FQVJSSU5HMhAJEg4KCkVRVUlQX0JFTFQQChISCg5FUVVJ",
+            "UF9ORUNLTEFDRRALQiFaD21tby9pbnRlcm5hbC9wYqoCDU1tby5OZXQuUHJv",
+            "dG9iBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Mmo.Net.Proto.ResultCode), typeof(global::Mmo.Net.Proto.CharacterClass), typeof(global::Mmo.Net.Proto.Faction), typeof(global::Mmo.Net.Proto.CombatKind), typeof(global::Mmo.Net.Proto.ChatChannel), typeof(global::Mmo.Net.Proto.StatType), typeof(global::Mmo.Net.Proto.EquipSlot), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -466,7 +486,16 @@ namespace Mmo.Net.Proto {
             new pbr::GeneratedClrTypeInfo(typeof(global::Mmo.Net.Proto.PartyLeaderRequest), global::Mmo.Net.Proto.PartyLeaderRequest.Parser, new[]{ "CharacterId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Mmo.Net.Proto.PartyMember), global::Mmo.Net.Proto.PartyMember.Parser, new[]{ "CharacterId", "EntityId", "Name", "Class", "Level", "Hp", "MaxHp", "Mp", "MaxMp", "Leader", "Online", "Dead", "MapId", "Position", "NextLoot" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Mmo.Net.Proto.PartyState), global::Mmo.Net.Proto.PartyState.Parser, new[]{ "Members", "MaxMembers", "ShareRange" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Mmo.Net.Proto.Envelope), global::Mmo.Net.Proto.Envelope.Parser, new[]{ "Seq", "RegisterReq", "RegisterResp", "LoginReq", "LoginResp", "CharListReq", "CharListResp", "CreateCharReq", "CreateCharResp", "SelectCharReq", "SelectCharResp", "EnterWorldReq", "EnterWorldResp", "ResumeReq", "ResumeResp", "MoveReq", "Correction", "WorldUpdate", "ChatSend", "ChatMsg", "AttackReq", "UseSkillReq", "UseItemReq", "UnequipReq", "ShopBuyReq", "ShopSellReq", "AddStatReq", "ReviveReq", "OpenChestReq", "TakeChestReq", "PlayerState", "Inventory", "GameData", "SkillUsed", "ChestContents", "MarketSearchReq", "MarketSearchResp", "MarketListReq", "MarketListResp", "MarketBuyReq", "MarketBuyResp", "MarketCancelReq", "MarketCancelResp", "UpgradeReq", "UpgradeResp", "RewardState", "ClaimLoginReq", "ClaimQuestReq", "BoxOpened", "EventInvite", "EventReply", "EventStatus", "EventNotice", "InvMoveReq", "BankOpenReq", "BankState", "BankDepositReq", "BankWithdrawReq", "BankMoveReq", "Ping", "Pong", "Kick", "Error", "StallTitleReq", "StallTitleResp", "PartyInviteReq", "PartyInvite", "PartyInviteReply", "PartyLeaveReq", "PartyKickReq", "PartyLeaderReq", "PartyState", "MountState", "MountToggleReq" }, new[]{ "Payload" }, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Mmo.Net.Proto.TradeRequest), global::Mmo.Net.Proto.TradeRequest.Parser, new[]{ "TargetId", "TargetName" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Mmo.Net.Proto.TradeInvite), global::Mmo.Net.Proto.TradeInvite.Parser, new[]{ "FromName", "FromId", "ExpiresMs" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Mmo.Net.Proto.TradeInviteReply), global::Mmo.Net.Proto.TradeInviteReply.Parser, new[]{ "FromName", "Accept" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Mmo.Net.Proto.TradeOfferItem), global::Mmo.Net.Proto.TradeOfferItem.Parser, new[]{ "Slot", "Count" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Mmo.Net.Proto.TradeSetOffer), global::Mmo.Net.Proto.TradeSetOffer.Parser, new[]{ "Items", "Gold" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Mmo.Net.Proto.TradeAccept), global::Mmo.Net.Proto.TradeAccept.Parser, new[]{ "Accept" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Mmo.Net.Proto.TradeCancel), global::Mmo.Net.Proto.TradeCancel.Parser, null, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Mmo.Net.Proto.TradeSide), global::Mmo.Net.Proto.TradeSide.Parser, new[]{ "Name", "EntityId", "Items", "Gold", "Accepted" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Mmo.Net.Proto.TradeState), global::Mmo.Net.Proto.TradeState.Parser, new[]{ "Open", "Me", "Other", "Message", "Done", "MaxItems" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Mmo.Net.Proto.Envelope), global::Mmo.Net.Proto.Envelope.Parser, new[]{ "Seq", "RegisterReq", "RegisterResp", "LoginReq", "LoginResp", "CharListReq", "CharListResp", "CreateCharReq", "CreateCharResp", "SelectCharReq", "SelectCharResp", "EnterWorldReq", "EnterWorldResp", "ResumeReq", "ResumeResp", "MoveReq", "Correction", "WorldUpdate", "ChatSend", "ChatMsg", "AttackReq", "UseSkillReq", "UseItemReq", "UnequipReq", "ShopBuyReq", "ShopSellReq", "AddStatReq", "ReviveReq", "OpenChestReq", "TakeChestReq", "PlayerState", "Inventory", "GameData", "SkillUsed", "ChestContents", "MarketSearchReq", "MarketSearchResp", "MarketListReq", "MarketListResp", "MarketBuyReq", "MarketBuyResp", "MarketCancelReq", "MarketCancelResp", "UpgradeReq", "UpgradeResp", "RewardState", "ClaimLoginReq", "ClaimQuestReq", "BoxOpened", "EventInvite", "EventReply", "EventStatus", "EventNotice", "InvMoveReq", "BankOpenReq", "BankState", "BankDepositReq", "BankWithdrawReq", "BankMoveReq", "Ping", "Pong", "Kick", "Error", "StallTitleReq", "StallTitleResp", "PartyInviteReq", "PartyInvite", "PartyInviteReply", "PartyLeaveReq", "PartyKickReq", "PartyLeaderReq", "PartyState", "MountState", "MountToggleReq", "TradeReq", "TradeInvite", "TradeInviteReply", "TradeOffer", "TradeAccept", "TradeCancel", "TradeState" }, new[]{ "Payload" }, null, null, null)
           }));
     }
     #endregion
@@ -33223,6 +33252,2339 @@ namespace Mmo.Net.Proto {
 
   }
 
+  /// <summary>
+  /// Bir oyuncuya takas iste (dokunduğun oyuncunun varlık numarasıyla ya da isimle).
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class TradeRequest : pb::IMessage<TradeRequest>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<TradeRequest> _parser = new pb::MessageParser<TradeRequest>(() => new TradeRequest());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<TradeRequest> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Mmo.Net.Proto.GameReflection.Descriptor.MessageTypes[103]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public TradeRequest() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public TradeRequest(TradeRequest other) : this() {
+      targetId_ = other.targetId_;
+      targetName_ = other.targetName_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public TradeRequest Clone() {
+      return new TradeRequest(this);
+    }
+
+    /// <summary>Field number for the "target_id" field.</summary>
+    public const int TargetIdFieldNumber = 1;
+    private uint targetId_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint TargetId {
+      get { return targetId_; }
+      set {
+        targetId_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "target_name" field.</summary>
+    public const int TargetNameFieldNumber = 2;
+    private string targetName_ = "";
+    /// <summary>
+    /// target_id 0 ise kullanılır
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string TargetName {
+      get { return targetName_; }
+      set {
+        targetName_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as TradeRequest);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(TradeRequest other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (TargetId != other.TargetId) return false;
+      if (TargetName != other.TargetName) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (TargetId != 0) hash ^= TargetId.GetHashCode();
+      if (TargetName.Length != 0) hash ^= TargetName.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (TargetId != 0) {
+        output.WriteRawTag(8);
+        output.WriteUInt32(TargetId);
+      }
+      if (TargetName.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(TargetName);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (TargetId != 0) {
+        output.WriteRawTag(8);
+        output.WriteUInt32(TargetId);
+      }
+      if (TargetName.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(TargetName);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (TargetId != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(TargetId);
+      }
+      if (TargetName.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(TargetName);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(TradeRequest other) {
+      if (other == null) {
+        return;
+      }
+      if (other.TargetId != 0) {
+        TargetId = other.TargetId;
+      }
+      if (other.TargetName.Length != 0) {
+        TargetName = other.TargetName;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 8: {
+            TargetId = input.ReadUInt32();
+            break;
+          }
+          case 18: {
+            TargetName = input.ReadString();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 8: {
+            TargetId = input.ReadUInt32();
+            break;
+          }
+          case 18: {
+            TargetName = input.ReadString();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /// <summary>
+  /// Sana gelen takas isteği: istemci Kabul / Reddet gösterir.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class TradeInvite : pb::IMessage<TradeInvite>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<TradeInvite> _parser = new pb::MessageParser<TradeInvite>(() => new TradeInvite());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<TradeInvite> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Mmo.Net.Proto.GameReflection.Descriptor.MessageTypes[104]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public TradeInvite() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public TradeInvite(TradeInvite other) : this() {
+      fromName_ = other.fromName_;
+      fromId_ = other.fromId_;
+      expiresMs_ = other.expiresMs_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public TradeInvite Clone() {
+      return new TradeInvite(this);
+    }
+
+    /// <summary>Field number for the "from_name" field.</summary>
+    public const int FromNameFieldNumber = 1;
+    private string fromName_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string FromName {
+      get { return fromName_; }
+      set {
+        fromName_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "from_id" field.</summary>
+    public const int FromIdFieldNumber = 2;
+    private uint fromId_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint FromId {
+      get { return fromId_; }
+      set {
+        fromId_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "expires_ms" field.</summary>
+    public const int ExpiresMsFieldNumber = 3;
+    private long expiresMs_;
+    /// <summary>
+    /// bu ana kadar cevap verilebilir (Unix ms)
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public long ExpiresMs {
+      get { return expiresMs_; }
+      set {
+        expiresMs_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as TradeInvite);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(TradeInvite other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (FromName != other.FromName) return false;
+      if (FromId != other.FromId) return false;
+      if (ExpiresMs != other.ExpiresMs) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (FromName.Length != 0) hash ^= FromName.GetHashCode();
+      if (FromId != 0) hash ^= FromId.GetHashCode();
+      if (ExpiresMs != 0L) hash ^= ExpiresMs.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (FromName.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(FromName);
+      }
+      if (FromId != 0) {
+        output.WriteRawTag(16);
+        output.WriteUInt32(FromId);
+      }
+      if (ExpiresMs != 0L) {
+        output.WriteRawTag(24);
+        output.WriteInt64(ExpiresMs);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (FromName.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(FromName);
+      }
+      if (FromId != 0) {
+        output.WriteRawTag(16);
+        output.WriteUInt32(FromId);
+      }
+      if (ExpiresMs != 0L) {
+        output.WriteRawTag(24);
+        output.WriteInt64(ExpiresMs);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (FromName.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(FromName);
+      }
+      if (FromId != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(FromId);
+      }
+      if (ExpiresMs != 0L) {
+        size += 1 + pb::CodedOutputStream.ComputeInt64Size(ExpiresMs);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(TradeInvite other) {
+      if (other == null) {
+        return;
+      }
+      if (other.FromName.Length != 0) {
+        FromName = other.FromName;
+      }
+      if (other.FromId != 0) {
+        FromId = other.FromId;
+      }
+      if (other.ExpiresMs != 0L) {
+        ExpiresMs = other.ExpiresMs;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            FromName = input.ReadString();
+            break;
+          }
+          case 16: {
+            FromId = input.ReadUInt32();
+            break;
+          }
+          case 24: {
+            ExpiresMs = input.ReadInt64();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            FromName = input.ReadString();
+            break;
+          }
+          case 16: {
+            FromId = input.ReadUInt32();
+            break;
+          }
+          case 24: {
+            ExpiresMs = input.ReadInt64();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class TradeInviteReply : pb::IMessage<TradeInviteReply>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<TradeInviteReply> _parser = new pb::MessageParser<TradeInviteReply>(() => new TradeInviteReply());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<TradeInviteReply> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Mmo.Net.Proto.GameReflection.Descriptor.MessageTypes[105]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public TradeInviteReply() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public TradeInviteReply(TradeInviteReply other) : this() {
+      fromName_ = other.fromName_;
+      accept_ = other.accept_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public TradeInviteReply Clone() {
+      return new TradeInviteReply(this);
+    }
+
+    /// <summary>Field number for the "from_name" field.</summary>
+    public const int FromNameFieldNumber = 1;
+    private string fromName_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string FromName {
+      get { return fromName_; }
+      set {
+        fromName_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "accept" field.</summary>
+    public const int AcceptFieldNumber = 2;
+    private bool accept_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Accept {
+      get { return accept_; }
+      set {
+        accept_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as TradeInviteReply);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(TradeInviteReply other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (FromName != other.FromName) return false;
+      if (Accept != other.Accept) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (FromName.Length != 0) hash ^= FromName.GetHashCode();
+      if (Accept != false) hash ^= Accept.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (FromName.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(FromName);
+      }
+      if (Accept != false) {
+        output.WriteRawTag(16);
+        output.WriteBool(Accept);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (FromName.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(FromName);
+      }
+      if (Accept != false) {
+        output.WriteRawTag(16);
+        output.WriteBool(Accept);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (FromName.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(FromName);
+      }
+      if (Accept != false) {
+        size += 1 + 1;
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(TradeInviteReply other) {
+      if (other == null) {
+        return;
+      }
+      if (other.FromName.Length != 0) {
+        FromName = other.FromName;
+      }
+      if (other.Accept != false) {
+        Accept = other.Accept;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            FromName = input.ReadString();
+            break;
+          }
+          case 16: {
+            Accept = input.ReadBool();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            FromName = input.ReadString();
+            break;
+          }
+          case 16: {
+            Accept = input.ReadBool();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /// <summary>
+  /// Çantadaki bir yuvadan konan eşya.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class TradeOfferItem : pb::IMessage<TradeOfferItem>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<TradeOfferItem> _parser = new pb::MessageParser<TradeOfferItem>(() => new TradeOfferItem());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<TradeOfferItem> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Mmo.Net.Proto.GameReflection.Descriptor.MessageTypes[106]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public TradeOfferItem() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public TradeOfferItem(TradeOfferItem other) : this() {
+      slot_ = other.slot_;
+      count_ = other.count_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public TradeOfferItem Clone() {
+      return new TradeOfferItem(this);
+    }
+
+    /// <summary>Field number for the "slot" field.</summary>
+    public const int SlotFieldNumber = 1;
+    private int slot_;
+    /// <summary>
+    /// kendi çantandaki yuva
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int Slot {
+      get { return slot_; }
+      set {
+        slot_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "count" field.</summary>
+    public const int CountFieldNumber = 2;
+    private int count_;
+    /// <summary>
+    /// 0 ya da fazlaysa yığının tamamı
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int Count {
+      get { return count_; }
+      set {
+        count_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as TradeOfferItem);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(TradeOfferItem other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (Slot != other.Slot) return false;
+      if (Count != other.Count) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (Slot != 0) hash ^= Slot.GetHashCode();
+      if (Count != 0) hash ^= Count.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (Slot != 0) {
+        output.WriteRawTag(8);
+        output.WriteInt32(Slot);
+      }
+      if (Count != 0) {
+        output.WriteRawTag(16);
+        output.WriteInt32(Count);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (Slot != 0) {
+        output.WriteRawTag(8);
+        output.WriteInt32(Slot);
+      }
+      if (Count != 0) {
+        output.WriteRawTag(16);
+        output.WriteInt32(Count);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (Slot != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(Slot);
+      }
+      if (Count != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(Count);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(TradeOfferItem other) {
+      if (other == null) {
+        return;
+      }
+      if (other.Slot != 0) {
+        Slot = other.Slot;
+      }
+      if (other.Count != 0) {
+        Count = other.Count;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 8: {
+            Slot = input.ReadInt32();
+            break;
+          }
+          case 16: {
+            Count = input.ReadInt32();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 8: {
+            Slot = input.ReadInt32();
+            break;
+          }
+          case 16: {
+            Count = input.ReadInt32();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /// <summary>
+  /// Kendi teklifinin tamamı (her değişiklikte baştan gönderilir).
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class TradeSetOffer : pb::IMessage<TradeSetOffer>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<TradeSetOffer> _parser = new pb::MessageParser<TradeSetOffer>(() => new TradeSetOffer());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<TradeSetOffer> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Mmo.Net.Proto.GameReflection.Descriptor.MessageTypes[107]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public TradeSetOffer() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public TradeSetOffer(TradeSetOffer other) : this() {
+      items_ = other.items_.Clone();
+      gold_ = other.gold_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public TradeSetOffer Clone() {
+      return new TradeSetOffer(this);
+    }
+
+    /// <summary>Field number for the "items" field.</summary>
+    public const int ItemsFieldNumber = 1;
+    private static readonly pb::FieldCodec<global::Mmo.Net.Proto.TradeOfferItem> _repeated_items_codec
+        = pb::FieldCodec.ForMessage(10, global::Mmo.Net.Proto.TradeOfferItem.Parser);
+    private readonly pbc::RepeatedField<global::Mmo.Net.Proto.TradeOfferItem> items_ = new pbc::RepeatedField<global::Mmo.Net.Proto.TradeOfferItem>();
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<global::Mmo.Net.Proto.TradeOfferItem> Items {
+      get { return items_; }
+    }
+
+    /// <summary>Field number for the "gold" field.</summary>
+    public const int GoldFieldNumber = 2;
+    private long gold_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public long Gold {
+      get { return gold_; }
+      set {
+        gold_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as TradeSetOffer);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(TradeSetOffer other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if(!items_.Equals(other.items_)) return false;
+      if (Gold != other.Gold) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      hash ^= items_.GetHashCode();
+      if (Gold != 0L) hash ^= Gold.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      items_.WriteTo(output, _repeated_items_codec);
+      if (Gold != 0L) {
+        output.WriteRawTag(16);
+        output.WriteInt64(Gold);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      items_.WriteTo(ref output, _repeated_items_codec);
+      if (Gold != 0L) {
+        output.WriteRawTag(16);
+        output.WriteInt64(Gold);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      size += items_.CalculateSize(_repeated_items_codec);
+      if (Gold != 0L) {
+        size += 1 + pb::CodedOutputStream.ComputeInt64Size(Gold);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(TradeSetOffer other) {
+      if (other == null) {
+        return;
+      }
+      items_.Add(other.items_);
+      if (other.Gold != 0L) {
+        Gold = other.Gold;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            items_.AddEntriesFrom(input, _repeated_items_codec);
+            break;
+          }
+          case 16: {
+            Gold = input.ReadInt64();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            items_.AddEntriesFrom(ref input, _repeated_items_codec);
+            break;
+          }
+          case 16: {
+            Gold = input.ReadInt64();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /// <summary>
+  /// "Kabul ediyorum" (accept = true) ya da kabulü geri al.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class TradeAccept : pb::IMessage<TradeAccept>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<TradeAccept> _parser = new pb::MessageParser<TradeAccept>(() => new TradeAccept());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<TradeAccept> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Mmo.Net.Proto.GameReflection.Descriptor.MessageTypes[108]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public TradeAccept() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public TradeAccept(TradeAccept other) : this() {
+      accept_ = other.accept_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public TradeAccept Clone() {
+      return new TradeAccept(this);
+    }
+
+    /// <summary>Field number for the "accept" field.</summary>
+    public const int AcceptFieldNumber = 1;
+    private bool accept_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Accept {
+      get { return accept_; }
+      set {
+        accept_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as TradeAccept);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(TradeAccept other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (Accept != other.Accept) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (Accept != false) hash ^= Accept.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (Accept != false) {
+        output.WriteRawTag(8);
+        output.WriteBool(Accept);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (Accept != false) {
+        output.WriteRawTag(8);
+        output.WriteBool(Accept);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (Accept != false) {
+        size += 1 + 1;
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(TradeAccept other) {
+      if (other == null) {
+        return;
+      }
+      if (other.Accept != false) {
+        Accept = other.Accept;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 8: {
+            Accept = input.ReadBool();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 8: {
+            Accept = input.ReadBool();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class TradeCancel : pb::IMessage<TradeCancel>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<TradeCancel> _parser = new pb::MessageParser<TradeCancel>(() => new TradeCancel());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<TradeCancel> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Mmo.Net.Proto.GameReflection.Descriptor.MessageTypes[109]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public TradeCancel() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public TradeCancel(TradeCancel other) : this() {
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public TradeCancel Clone() {
+      return new TradeCancel(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as TradeCancel);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(TradeCancel other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(TradeCancel other) {
+      if (other == null) {
+        return;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /// <summary>
+  /// Takasın bir tarafı. Kendi tarafında items[].slot çantadaki yuvadır; karşı tarafta sıra numarasıdır.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class TradeSide : pb::IMessage<TradeSide>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<TradeSide> _parser = new pb::MessageParser<TradeSide>(() => new TradeSide());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<TradeSide> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Mmo.Net.Proto.GameReflection.Descriptor.MessageTypes[110]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public TradeSide() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public TradeSide(TradeSide other) : this() {
+      name_ = other.name_;
+      entityId_ = other.entityId_;
+      items_ = other.items_.Clone();
+      gold_ = other.gold_;
+      accepted_ = other.accepted_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public TradeSide Clone() {
+      return new TradeSide(this);
+    }
+
+    /// <summary>Field number for the "name" field.</summary>
+    public const int NameFieldNumber = 1;
+    private string name_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Name {
+      get { return name_; }
+      set {
+        name_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "entity_id" field.</summary>
+    public const int EntityIdFieldNumber = 2;
+    private uint entityId_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint EntityId {
+      get { return entityId_; }
+      set {
+        entityId_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "items" field.</summary>
+    public const int ItemsFieldNumber = 3;
+    private static readonly pb::FieldCodec<global::Mmo.Net.Proto.ItemStack> _repeated_items_codec
+        = pb::FieldCodec.ForMessage(26, global::Mmo.Net.Proto.ItemStack.Parser);
+    private readonly pbc::RepeatedField<global::Mmo.Net.Proto.ItemStack> items_ = new pbc::RepeatedField<global::Mmo.Net.Proto.ItemStack>();
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<global::Mmo.Net.Proto.ItemStack> Items {
+      get { return items_; }
+    }
+
+    /// <summary>Field number for the "gold" field.</summary>
+    public const int GoldFieldNumber = 4;
+    private long gold_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public long Gold {
+      get { return gold_; }
+      set {
+        gold_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "accepted" field.</summary>
+    public const int AcceptedFieldNumber = 5;
+    private bool accepted_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Accepted {
+      get { return accepted_; }
+      set {
+        accepted_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as TradeSide);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(TradeSide other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (Name != other.Name) return false;
+      if (EntityId != other.EntityId) return false;
+      if(!items_.Equals(other.items_)) return false;
+      if (Gold != other.Gold) return false;
+      if (Accepted != other.Accepted) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (Name.Length != 0) hash ^= Name.GetHashCode();
+      if (EntityId != 0) hash ^= EntityId.GetHashCode();
+      hash ^= items_.GetHashCode();
+      if (Gold != 0L) hash ^= Gold.GetHashCode();
+      if (Accepted != false) hash ^= Accepted.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (Name.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(Name);
+      }
+      if (EntityId != 0) {
+        output.WriteRawTag(16);
+        output.WriteUInt32(EntityId);
+      }
+      items_.WriteTo(output, _repeated_items_codec);
+      if (Gold != 0L) {
+        output.WriteRawTag(32);
+        output.WriteInt64(Gold);
+      }
+      if (Accepted != false) {
+        output.WriteRawTag(40);
+        output.WriteBool(Accepted);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (Name.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(Name);
+      }
+      if (EntityId != 0) {
+        output.WriteRawTag(16);
+        output.WriteUInt32(EntityId);
+      }
+      items_.WriteTo(ref output, _repeated_items_codec);
+      if (Gold != 0L) {
+        output.WriteRawTag(32);
+        output.WriteInt64(Gold);
+      }
+      if (Accepted != false) {
+        output.WriteRawTag(40);
+        output.WriteBool(Accepted);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (Name.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Name);
+      }
+      if (EntityId != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(EntityId);
+      }
+      size += items_.CalculateSize(_repeated_items_codec);
+      if (Gold != 0L) {
+        size += 1 + pb::CodedOutputStream.ComputeInt64Size(Gold);
+      }
+      if (Accepted != false) {
+        size += 1 + 1;
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(TradeSide other) {
+      if (other == null) {
+        return;
+      }
+      if (other.Name.Length != 0) {
+        Name = other.Name;
+      }
+      if (other.EntityId != 0) {
+        EntityId = other.EntityId;
+      }
+      items_.Add(other.items_);
+      if (other.Gold != 0L) {
+        Gold = other.Gold;
+      }
+      if (other.Accepted != false) {
+        Accepted = other.Accepted;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            Name = input.ReadString();
+            break;
+          }
+          case 16: {
+            EntityId = input.ReadUInt32();
+            break;
+          }
+          case 26: {
+            items_.AddEntriesFrom(input, _repeated_items_codec);
+            break;
+          }
+          case 32: {
+            Gold = input.ReadInt64();
+            break;
+          }
+          case 40: {
+            Accepted = input.ReadBool();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            Name = input.ReadString();
+            break;
+          }
+          case 16: {
+            EntityId = input.ReadUInt32();
+            break;
+          }
+          case 26: {
+            items_.AddEntriesFrom(ref input, _repeated_items_codec);
+            break;
+          }
+          case 32: {
+            Gold = input.ReadInt64();
+            break;
+          }
+          case 40: {
+            Accepted = input.ReadBool();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /// <summary>
+  /// Takas penceresinin durumu: her değişiklikte ikisine de gelir. open = false ise pencere kapanır
+  /// (message: neden kapandı; done = true ise takas tamamlandı).
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class TradeState : pb::IMessage<TradeState>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<TradeState> _parser = new pb::MessageParser<TradeState>(() => new TradeState());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<TradeState> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Mmo.Net.Proto.GameReflection.Descriptor.MessageTypes[111]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public TradeState() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public TradeState(TradeState other) : this() {
+      open_ = other.open_;
+      me_ = other.me_ != null ? other.me_.Clone() : null;
+      other_ = other.other_ != null ? other.other_.Clone() : null;
+      message_ = other.message_;
+      done_ = other.done_;
+      maxItems_ = other.maxItems_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public TradeState Clone() {
+      return new TradeState(this);
+    }
+
+    /// <summary>Field number for the "open" field.</summary>
+    public const int OpenFieldNumber = 1;
+    private bool open_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Open {
+      get { return open_; }
+      set {
+        open_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "me" field.</summary>
+    public const int MeFieldNumber = 2;
+    private global::Mmo.Net.Proto.TradeSide me_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Mmo.Net.Proto.TradeSide Me {
+      get { return me_; }
+      set {
+        me_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "other" field.</summary>
+    public const int OtherFieldNumber = 3;
+    private global::Mmo.Net.Proto.TradeSide other_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Mmo.Net.Proto.TradeSide Other {
+      get { return other_; }
+      set {
+        other_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "message" field.</summary>
+    public const int MessageFieldNumber = 4;
+    private string message_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Message {
+      get { return message_; }
+      set {
+        message_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "done" field.</summary>
+    public const int DoneFieldNumber = 5;
+    private bool done_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Done {
+      get { return done_; }
+      set {
+        done_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "max_items" field.</summary>
+    public const int MaxItemsFieldNumber = 6;
+    private int maxItems_;
+    /// <summary>
+    /// bir tarafın koyabileceği en fazla eşya yığını
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int MaxItems {
+      get { return maxItems_; }
+      set {
+        maxItems_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as TradeState);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(TradeState other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (Open != other.Open) return false;
+      if (!object.Equals(Me, other.Me)) return false;
+      if (!object.Equals(Other, other.Other)) return false;
+      if (Message != other.Message) return false;
+      if (Done != other.Done) return false;
+      if (MaxItems != other.MaxItems) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (Open != false) hash ^= Open.GetHashCode();
+      if (me_ != null) hash ^= Me.GetHashCode();
+      if (other_ != null) hash ^= Other.GetHashCode();
+      if (Message.Length != 0) hash ^= Message.GetHashCode();
+      if (Done != false) hash ^= Done.GetHashCode();
+      if (MaxItems != 0) hash ^= MaxItems.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (Open != false) {
+        output.WriteRawTag(8);
+        output.WriteBool(Open);
+      }
+      if (me_ != null) {
+        output.WriteRawTag(18);
+        output.WriteMessage(Me);
+      }
+      if (other_ != null) {
+        output.WriteRawTag(26);
+        output.WriteMessage(Other);
+      }
+      if (Message.Length != 0) {
+        output.WriteRawTag(34);
+        output.WriteString(Message);
+      }
+      if (Done != false) {
+        output.WriteRawTag(40);
+        output.WriteBool(Done);
+      }
+      if (MaxItems != 0) {
+        output.WriteRawTag(48);
+        output.WriteInt32(MaxItems);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (Open != false) {
+        output.WriteRawTag(8);
+        output.WriteBool(Open);
+      }
+      if (me_ != null) {
+        output.WriteRawTag(18);
+        output.WriteMessage(Me);
+      }
+      if (other_ != null) {
+        output.WriteRawTag(26);
+        output.WriteMessage(Other);
+      }
+      if (Message.Length != 0) {
+        output.WriteRawTag(34);
+        output.WriteString(Message);
+      }
+      if (Done != false) {
+        output.WriteRawTag(40);
+        output.WriteBool(Done);
+      }
+      if (MaxItems != 0) {
+        output.WriteRawTag(48);
+        output.WriteInt32(MaxItems);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (Open != false) {
+        size += 1 + 1;
+      }
+      if (me_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Me);
+      }
+      if (other_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Other);
+      }
+      if (Message.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Message);
+      }
+      if (Done != false) {
+        size += 1 + 1;
+      }
+      if (MaxItems != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(MaxItems);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(TradeState other) {
+      if (other == null) {
+        return;
+      }
+      if (other.Open != false) {
+        Open = other.Open;
+      }
+      if (other.me_ != null) {
+        if (me_ == null) {
+          Me = new global::Mmo.Net.Proto.TradeSide();
+        }
+        Me.MergeFrom(other.Me);
+      }
+      if (other.other_ != null) {
+        if (other_ == null) {
+          Other = new global::Mmo.Net.Proto.TradeSide();
+        }
+        Other.MergeFrom(other.Other);
+      }
+      if (other.Message.Length != 0) {
+        Message = other.Message;
+      }
+      if (other.Done != false) {
+        Done = other.Done;
+      }
+      if (other.MaxItems != 0) {
+        MaxItems = other.MaxItems;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 8: {
+            Open = input.ReadBool();
+            break;
+          }
+          case 18: {
+            if (me_ == null) {
+              Me = new global::Mmo.Net.Proto.TradeSide();
+            }
+            input.ReadMessage(Me);
+            break;
+          }
+          case 26: {
+            if (other_ == null) {
+              Other = new global::Mmo.Net.Proto.TradeSide();
+            }
+            input.ReadMessage(Other);
+            break;
+          }
+          case 34: {
+            Message = input.ReadString();
+            break;
+          }
+          case 40: {
+            Done = input.ReadBool();
+            break;
+          }
+          case 48: {
+            MaxItems = input.ReadInt32();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 8: {
+            Open = input.ReadBool();
+            break;
+          }
+          case 18: {
+            if (me_ == null) {
+              Me = new global::Mmo.Net.Proto.TradeSide();
+            }
+            input.ReadMessage(Me);
+            break;
+          }
+          case 26: {
+            if (other_ == null) {
+              Other = new global::Mmo.Net.Proto.TradeSide();
+            }
+            input.ReadMessage(Other);
+            break;
+          }
+          case 34: {
+            Message = input.ReadString();
+            break;
+          }
+          case 40: {
+            Done = input.ReadBool();
+            break;
+          }
+          case 48: {
+            MaxItems = input.ReadInt32();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Envelope : pb::IMessage<Envelope>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -33238,7 +35600,7 @@ namespace Mmo.Net.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Mmo.Net.Proto.GameReflection.Descriptor.MessageTypes[103]; }
+      get { return global::Mmo.Net.Proto.GameReflection.Descriptor.MessageTypes[112]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -33478,6 +35840,27 @@ namespace Mmo.Net.Proto {
           break;
         case PayloadOneofCase.MountToggleReq:
           MountToggleReq = other.MountToggleReq.Clone();
+          break;
+        case PayloadOneofCase.TradeReq:
+          TradeReq = other.TradeReq.Clone();
+          break;
+        case PayloadOneofCase.TradeInvite:
+          TradeInvite = other.TradeInvite.Clone();
+          break;
+        case PayloadOneofCase.TradeInviteReply:
+          TradeInviteReply = other.TradeInviteReply.Clone();
+          break;
+        case PayloadOneofCase.TradeOffer:
+          TradeOffer = other.TradeOffer.Clone();
+          break;
+        case PayloadOneofCase.TradeAccept:
+          TradeAccept = other.TradeAccept.Clone();
+          break;
+        case PayloadOneofCase.TradeCancel:
+          TradeCancel = other.TradeCancel.Clone();
+          break;
+        case PayloadOneofCase.TradeState:
+          TradeState = other.TradeState.Clone();
           break;
       }
 
@@ -34418,6 +36801,93 @@ namespace Mmo.Net.Proto {
       }
     }
 
+    /// <summary>Field number for the "trade_req" field.</summary>
+    public const int TradeReqFieldNumber = 150;
+    /// <summary>
+    /// takas (150-159)
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Mmo.Net.Proto.TradeRequest TradeReq {
+      get { return payloadCase_ == PayloadOneofCase.TradeReq ? (global::Mmo.Net.Proto.TradeRequest) payload_ : null; }
+      set {
+        payload_ = value;
+        payloadCase_ = value == null ? PayloadOneofCase.None : PayloadOneofCase.TradeReq;
+      }
+    }
+
+    /// <summary>Field number for the "trade_invite" field.</summary>
+    public const int TradeInviteFieldNumber = 151;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Mmo.Net.Proto.TradeInvite TradeInvite {
+      get { return payloadCase_ == PayloadOneofCase.TradeInvite ? (global::Mmo.Net.Proto.TradeInvite) payload_ : null; }
+      set {
+        payload_ = value;
+        payloadCase_ = value == null ? PayloadOneofCase.None : PayloadOneofCase.TradeInvite;
+      }
+    }
+
+    /// <summary>Field number for the "trade_invite_reply" field.</summary>
+    public const int TradeInviteReplyFieldNumber = 152;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Mmo.Net.Proto.TradeInviteReply TradeInviteReply {
+      get { return payloadCase_ == PayloadOneofCase.TradeInviteReply ? (global::Mmo.Net.Proto.TradeInviteReply) payload_ : null; }
+      set {
+        payload_ = value;
+        payloadCase_ = value == null ? PayloadOneofCase.None : PayloadOneofCase.TradeInviteReply;
+      }
+    }
+
+    /// <summary>Field number for the "trade_offer" field.</summary>
+    public const int TradeOfferFieldNumber = 153;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Mmo.Net.Proto.TradeSetOffer TradeOffer {
+      get { return payloadCase_ == PayloadOneofCase.TradeOffer ? (global::Mmo.Net.Proto.TradeSetOffer) payload_ : null; }
+      set {
+        payload_ = value;
+        payloadCase_ = value == null ? PayloadOneofCase.None : PayloadOneofCase.TradeOffer;
+      }
+    }
+
+    /// <summary>Field number for the "trade_accept" field.</summary>
+    public const int TradeAcceptFieldNumber = 154;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Mmo.Net.Proto.TradeAccept TradeAccept {
+      get { return payloadCase_ == PayloadOneofCase.TradeAccept ? (global::Mmo.Net.Proto.TradeAccept) payload_ : null; }
+      set {
+        payload_ = value;
+        payloadCase_ = value == null ? PayloadOneofCase.None : PayloadOneofCase.TradeAccept;
+      }
+    }
+
+    /// <summary>Field number for the "trade_cancel" field.</summary>
+    public const int TradeCancelFieldNumber = 155;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Mmo.Net.Proto.TradeCancel TradeCancel {
+      get { return payloadCase_ == PayloadOneofCase.TradeCancel ? (global::Mmo.Net.Proto.TradeCancel) payload_ : null; }
+      set {
+        payload_ = value;
+        payloadCase_ = value == null ? PayloadOneofCase.None : PayloadOneofCase.TradeCancel;
+      }
+    }
+
+    /// <summary>Field number for the "trade_state" field.</summary>
+    public const int TradeStateFieldNumber = 156;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Mmo.Net.Proto.TradeState TradeState {
+      get { return payloadCase_ == PayloadOneofCase.TradeState ? (global::Mmo.Net.Proto.TradeState) payload_ : null; }
+      set {
+        payload_ = value;
+        payloadCase_ = value == null ? PayloadOneofCase.None : PayloadOneofCase.TradeState;
+      }
+    }
+
     private object payload_;
     /// <summary>Enum of possible cases for the "payload" oneof.</summary>
     public enum PayloadOneofCase {
@@ -34495,6 +36965,13 @@ namespace Mmo.Net.Proto {
       PartyState = 136,
       MountState = 140,
       MountToggleReq = 141,
+      TradeReq = 150,
+      TradeInvite = 151,
+      TradeInviteReply = 152,
+      TradeOffer = 153,
+      TradeAccept = 154,
+      TradeCancel = 155,
+      TradeState = 156,
     }
     private PayloadOneofCase payloadCase_ = PayloadOneofCase.None;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -34599,6 +37076,13 @@ namespace Mmo.Net.Proto {
       if (!object.Equals(PartyState, other.PartyState)) return false;
       if (!object.Equals(MountState, other.MountState)) return false;
       if (!object.Equals(MountToggleReq, other.MountToggleReq)) return false;
+      if (!object.Equals(TradeReq, other.TradeReq)) return false;
+      if (!object.Equals(TradeInvite, other.TradeInvite)) return false;
+      if (!object.Equals(TradeInviteReply, other.TradeInviteReply)) return false;
+      if (!object.Equals(TradeOffer, other.TradeOffer)) return false;
+      if (!object.Equals(TradeAccept, other.TradeAccept)) return false;
+      if (!object.Equals(TradeCancel, other.TradeCancel)) return false;
+      if (!object.Equals(TradeState, other.TradeState)) return false;
       if (PayloadCase != other.PayloadCase) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
@@ -34681,6 +37165,13 @@ namespace Mmo.Net.Proto {
       if (payloadCase_ == PayloadOneofCase.PartyState) hash ^= PartyState.GetHashCode();
       if (payloadCase_ == PayloadOneofCase.MountState) hash ^= MountState.GetHashCode();
       if (payloadCase_ == PayloadOneofCase.MountToggleReq) hash ^= MountToggleReq.GetHashCode();
+      if (payloadCase_ == PayloadOneofCase.TradeReq) hash ^= TradeReq.GetHashCode();
+      if (payloadCase_ == PayloadOneofCase.TradeInvite) hash ^= TradeInvite.GetHashCode();
+      if (payloadCase_ == PayloadOneofCase.TradeInviteReply) hash ^= TradeInviteReply.GetHashCode();
+      if (payloadCase_ == PayloadOneofCase.TradeOffer) hash ^= TradeOffer.GetHashCode();
+      if (payloadCase_ == PayloadOneofCase.TradeAccept) hash ^= TradeAccept.GetHashCode();
+      if (payloadCase_ == PayloadOneofCase.TradeCancel) hash ^= TradeCancel.GetHashCode();
+      if (payloadCase_ == PayloadOneofCase.TradeState) hash ^= TradeState.GetHashCode();
       hash ^= (int) payloadCase_;
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
@@ -34996,6 +37487,34 @@ namespace Mmo.Net.Proto {
         output.WriteRawTag(234, 8);
         output.WriteMessage(MountToggleReq);
       }
+      if (payloadCase_ == PayloadOneofCase.TradeReq) {
+        output.WriteRawTag(178, 9);
+        output.WriteMessage(TradeReq);
+      }
+      if (payloadCase_ == PayloadOneofCase.TradeInvite) {
+        output.WriteRawTag(186, 9);
+        output.WriteMessage(TradeInvite);
+      }
+      if (payloadCase_ == PayloadOneofCase.TradeInviteReply) {
+        output.WriteRawTag(194, 9);
+        output.WriteMessage(TradeInviteReply);
+      }
+      if (payloadCase_ == PayloadOneofCase.TradeOffer) {
+        output.WriteRawTag(202, 9);
+        output.WriteMessage(TradeOffer);
+      }
+      if (payloadCase_ == PayloadOneofCase.TradeAccept) {
+        output.WriteRawTag(210, 9);
+        output.WriteMessage(TradeAccept);
+      }
+      if (payloadCase_ == PayloadOneofCase.TradeCancel) {
+        output.WriteRawTag(218, 9);
+        output.WriteMessage(TradeCancel);
+      }
+      if (payloadCase_ == PayloadOneofCase.TradeState) {
+        output.WriteRawTag(226, 9);
+        output.WriteMessage(TradeState);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -35302,6 +37821,34 @@ namespace Mmo.Net.Proto {
         output.WriteRawTag(234, 8);
         output.WriteMessage(MountToggleReq);
       }
+      if (payloadCase_ == PayloadOneofCase.TradeReq) {
+        output.WriteRawTag(178, 9);
+        output.WriteMessage(TradeReq);
+      }
+      if (payloadCase_ == PayloadOneofCase.TradeInvite) {
+        output.WriteRawTag(186, 9);
+        output.WriteMessage(TradeInvite);
+      }
+      if (payloadCase_ == PayloadOneofCase.TradeInviteReply) {
+        output.WriteRawTag(194, 9);
+        output.WriteMessage(TradeInviteReply);
+      }
+      if (payloadCase_ == PayloadOneofCase.TradeOffer) {
+        output.WriteRawTag(202, 9);
+        output.WriteMessage(TradeOffer);
+      }
+      if (payloadCase_ == PayloadOneofCase.TradeAccept) {
+        output.WriteRawTag(210, 9);
+        output.WriteMessage(TradeAccept);
+      }
+      if (payloadCase_ == PayloadOneofCase.TradeCancel) {
+        output.WriteRawTag(218, 9);
+        output.WriteMessage(TradeCancel);
+      }
+      if (payloadCase_ == PayloadOneofCase.TradeState) {
+        output.WriteRawTag(226, 9);
+        output.WriteMessage(TradeState);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -35533,6 +38080,27 @@ namespace Mmo.Net.Proto {
       }
       if (payloadCase_ == PayloadOneofCase.MountToggleReq) {
         size += 2 + pb::CodedOutputStream.ComputeMessageSize(MountToggleReq);
+      }
+      if (payloadCase_ == PayloadOneofCase.TradeReq) {
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(TradeReq);
+      }
+      if (payloadCase_ == PayloadOneofCase.TradeInvite) {
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(TradeInvite);
+      }
+      if (payloadCase_ == PayloadOneofCase.TradeInviteReply) {
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(TradeInviteReply);
+      }
+      if (payloadCase_ == PayloadOneofCase.TradeOffer) {
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(TradeOffer);
+      }
+      if (payloadCase_ == PayloadOneofCase.TradeAccept) {
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(TradeAccept);
+      }
+      if (payloadCase_ == PayloadOneofCase.TradeCancel) {
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(TradeCancel);
+      }
+      if (payloadCase_ == PayloadOneofCase.TradeState) {
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(TradeState);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -35987,6 +38555,48 @@ namespace Mmo.Net.Proto {
             MountToggleReq = new global::Mmo.Net.Proto.MountToggleRequest();
           }
           MountToggleReq.MergeFrom(other.MountToggleReq);
+          break;
+        case PayloadOneofCase.TradeReq:
+          if (TradeReq == null) {
+            TradeReq = new global::Mmo.Net.Proto.TradeRequest();
+          }
+          TradeReq.MergeFrom(other.TradeReq);
+          break;
+        case PayloadOneofCase.TradeInvite:
+          if (TradeInvite == null) {
+            TradeInvite = new global::Mmo.Net.Proto.TradeInvite();
+          }
+          TradeInvite.MergeFrom(other.TradeInvite);
+          break;
+        case PayloadOneofCase.TradeInviteReply:
+          if (TradeInviteReply == null) {
+            TradeInviteReply = new global::Mmo.Net.Proto.TradeInviteReply();
+          }
+          TradeInviteReply.MergeFrom(other.TradeInviteReply);
+          break;
+        case PayloadOneofCase.TradeOffer:
+          if (TradeOffer == null) {
+            TradeOffer = new global::Mmo.Net.Proto.TradeSetOffer();
+          }
+          TradeOffer.MergeFrom(other.TradeOffer);
+          break;
+        case PayloadOneofCase.TradeAccept:
+          if (TradeAccept == null) {
+            TradeAccept = new global::Mmo.Net.Proto.TradeAccept();
+          }
+          TradeAccept.MergeFrom(other.TradeAccept);
+          break;
+        case PayloadOneofCase.TradeCancel:
+          if (TradeCancel == null) {
+            TradeCancel = new global::Mmo.Net.Proto.TradeCancel();
+          }
+          TradeCancel.MergeFrom(other.TradeCancel);
+          break;
+        case PayloadOneofCase.TradeState:
+          if (TradeState == null) {
+            TradeState = new global::Mmo.Net.Proto.TradeState();
+          }
+          TradeState.MergeFrom(other.TradeState);
           break;
       }
 
@@ -36670,6 +39280,69 @@ namespace Mmo.Net.Proto {
             MountToggleReq = subBuilder;
             break;
           }
+          case 1202: {
+            global::Mmo.Net.Proto.TradeRequest subBuilder = new global::Mmo.Net.Proto.TradeRequest();
+            if (payloadCase_ == PayloadOneofCase.TradeReq) {
+              subBuilder.MergeFrom(TradeReq);
+            }
+            input.ReadMessage(subBuilder);
+            TradeReq = subBuilder;
+            break;
+          }
+          case 1210: {
+            global::Mmo.Net.Proto.TradeInvite subBuilder = new global::Mmo.Net.Proto.TradeInvite();
+            if (payloadCase_ == PayloadOneofCase.TradeInvite) {
+              subBuilder.MergeFrom(TradeInvite);
+            }
+            input.ReadMessage(subBuilder);
+            TradeInvite = subBuilder;
+            break;
+          }
+          case 1218: {
+            global::Mmo.Net.Proto.TradeInviteReply subBuilder = new global::Mmo.Net.Proto.TradeInviteReply();
+            if (payloadCase_ == PayloadOneofCase.TradeInviteReply) {
+              subBuilder.MergeFrom(TradeInviteReply);
+            }
+            input.ReadMessage(subBuilder);
+            TradeInviteReply = subBuilder;
+            break;
+          }
+          case 1226: {
+            global::Mmo.Net.Proto.TradeSetOffer subBuilder = new global::Mmo.Net.Proto.TradeSetOffer();
+            if (payloadCase_ == PayloadOneofCase.TradeOffer) {
+              subBuilder.MergeFrom(TradeOffer);
+            }
+            input.ReadMessage(subBuilder);
+            TradeOffer = subBuilder;
+            break;
+          }
+          case 1234: {
+            global::Mmo.Net.Proto.TradeAccept subBuilder = new global::Mmo.Net.Proto.TradeAccept();
+            if (payloadCase_ == PayloadOneofCase.TradeAccept) {
+              subBuilder.MergeFrom(TradeAccept);
+            }
+            input.ReadMessage(subBuilder);
+            TradeAccept = subBuilder;
+            break;
+          }
+          case 1242: {
+            global::Mmo.Net.Proto.TradeCancel subBuilder = new global::Mmo.Net.Proto.TradeCancel();
+            if (payloadCase_ == PayloadOneofCase.TradeCancel) {
+              subBuilder.MergeFrom(TradeCancel);
+            }
+            input.ReadMessage(subBuilder);
+            TradeCancel = subBuilder;
+            break;
+          }
+          case 1250: {
+            global::Mmo.Net.Proto.TradeState subBuilder = new global::Mmo.Net.Proto.TradeState();
+            if (payloadCase_ == PayloadOneofCase.TradeState) {
+              subBuilder.MergeFrom(TradeState);
+            }
+            input.ReadMessage(subBuilder);
+            TradeState = subBuilder;
+            break;
+          }
         }
       }
     #endif
@@ -37348,6 +40021,69 @@ namespace Mmo.Net.Proto {
             }
             input.ReadMessage(subBuilder);
             MountToggleReq = subBuilder;
+            break;
+          }
+          case 1202: {
+            global::Mmo.Net.Proto.TradeRequest subBuilder = new global::Mmo.Net.Proto.TradeRequest();
+            if (payloadCase_ == PayloadOneofCase.TradeReq) {
+              subBuilder.MergeFrom(TradeReq);
+            }
+            input.ReadMessage(subBuilder);
+            TradeReq = subBuilder;
+            break;
+          }
+          case 1210: {
+            global::Mmo.Net.Proto.TradeInvite subBuilder = new global::Mmo.Net.Proto.TradeInvite();
+            if (payloadCase_ == PayloadOneofCase.TradeInvite) {
+              subBuilder.MergeFrom(TradeInvite);
+            }
+            input.ReadMessage(subBuilder);
+            TradeInvite = subBuilder;
+            break;
+          }
+          case 1218: {
+            global::Mmo.Net.Proto.TradeInviteReply subBuilder = new global::Mmo.Net.Proto.TradeInviteReply();
+            if (payloadCase_ == PayloadOneofCase.TradeInviteReply) {
+              subBuilder.MergeFrom(TradeInviteReply);
+            }
+            input.ReadMessage(subBuilder);
+            TradeInviteReply = subBuilder;
+            break;
+          }
+          case 1226: {
+            global::Mmo.Net.Proto.TradeSetOffer subBuilder = new global::Mmo.Net.Proto.TradeSetOffer();
+            if (payloadCase_ == PayloadOneofCase.TradeOffer) {
+              subBuilder.MergeFrom(TradeOffer);
+            }
+            input.ReadMessage(subBuilder);
+            TradeOffer = subBuilder;
+            break;
+          }
+          case 1234: {
+            global::Mmo.Net.Proto.TradeAccept subBuilder = new global::Mmo.Net.Proto.TradeAccept();
+            if (payloadCase_ == PayloadOneofCase.TradeAccept) {
+              subBuilder.MergeFrom(TradeAccept);
+            }
+            input.ReadMessage(subBuilder);
+            TradeAccept = subBuilder;
+            break;
+          }
+          case 1242: {
+            global::Mmo.Net.Proto.TradeCancel subBuilder = new global::Mmo.Net.Proto.TradeCancel();
+            if (payloadCase_ == PayloadOneofCase.TradeCancel) {
+              subBuilder.MergeFrom(TradeCancel);
+            }
+            input.ReadMessage(subBuilder);
+            TradeCancel = subBuilder;
+            break;
+          }
+          case 1250: {
+            global::Mmo.Net.Proto.TradeState subBuilder = new global::Mmo.Net.Proto.TradeState();
+            if (payloadCase_ == PayloadOneofCase.TradeState) {
+              subBuilder.MergeFrom(TradeState);
+            }
+            input.ReadMessage(subBuilder);
+            TradeState = subBuilder;
             break;
           }
         }

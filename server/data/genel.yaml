@@ -151,6 +151,17 @@ parti:
   # Davet bu kadar saniye içinde kabul edilmezse düşer
   davet_suresi: 30
 
+takas:
+  # Oyuncular arası takas: bir oyuncuya dokunup "Takas"a basınca istek gider; ikisi de çantasından eşya ve Gold
+  # koyup "Kabul ediyorum" deyince takas olur (pazar kurmadan, vergisiz). Ana şehirde ve geçitle gidilen
+  # haritalarda yapılır; etkinlik haritalarında yapılmaz. İki oyuncu en fazla bu kadar metre uzakta olabilir
+  # (uzaklaşan olursa takas kapanır).
+  mesafe: 12
+  # İstek bu kadar saniye içinde kabul edilmezse düşer
+  davet_suresi: 30
+  # Bir tarafın takasa koyabileceği en fazla eşya yığını
+  en_fazla_esya: 12
+
 # Oyun yöneticisi (GM) karakterleri: test için. Girişte en üst seviyeye çıkar, bütün binekleri öğrenir,
 # her eşyayı sınıf/seviye sınırı olmadan takar. Sohbete /gm yazınca komutlar çıkar (/ver silah, /temizle...).
 gm:

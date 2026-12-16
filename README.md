@@ -131,6 +131,15 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   `server/scripts/icerik_uret.py` ile üretilir. İstemcide kül kaplı koyu zemin, kömürleşmiş ağaçlar ve çukurlarda parlayan lav
   gölleri (`Doga/zemin.gdshader` → `water_glow`, `Scripts/Game/Nature.cs` → "kul" teması); lav şimdilik yalnız görüntüdür.
   Turu: `--oto-test --kul --isim=<GM karakter>`.
+- **Oyuncular arası takas (0.35.0):** pazar kurmadan, yüz yüze eşya ve Gold değiş tokuşu. Bir oyuncuya dokunup
+  **Takas**'a bas (ya da sohbete `/takas Ad` yaz); karşı tarafa istek gider, kabul edince ikisinde de takas penceresi açılır.
+  Her biri çantasından eşya (yığının tamamı, 1 ya da 10 tane) ve Gold koyar, sonra **Kabul Ediyorum** der. Teklif her
+  değiştiğinde iki tarafın kabulü de düşer (son anda eşya değiştirme kandırmacası olmaz); ikisi de kabul edince takas sunucuda
+  tek seferde yapılır ve iki karakter aynı veritabanı işleminde yazılır (eşya çoğalmaz, kaybolmaz; vergi yok). Çantada yer
+  yoksa ya da teklif edilen eşya çantada değiştiyse takas olmaz, pencere açık kalır. Ana şehirde ve geçitle gidilen bütün
+  haritalarda, ırk fark etmeden yapılır; etkinlik haritalarında, ölüyken, 12 m'den uzakta olmaz. Uzaklaşan, ölen, bağlantısı
+  kopan olursa takas kapanır, kimseden bir şey eksilmez. Ayarlar `genel.yaml → takas` (`mesafe`, `davet_suresi`,
+  `en_fazla_esya`). Kod: `server/internal/game/trade.go`, `client-godot/Scripts/UI/TradeWindow.cs`.
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;
   `server/guncelleme/` klasöründe daha yeni bir APK varsa "Güncelle" der ve tarayıcıyla indirtir. APK depoda tutulmaz
   (GitHub 100 MB sınırı): PR main'e birleşince GitHub Actions APK'yı derleyip GitHub Releases'e ekler, sunucunun otomatik güncelleme betiği oradan kendisi indirir.

@@ -36,6 +36,8 @@ public partial class HudScreen : UiScreen
     public PartyFrame PartyFrame { get; private set; }
     public PartyInvitePanel PartyInvite { get; private set; }
     public PartyWindow Party { get; private set; }
+    public TradeWindow Trade { get; private set; }
+    public TradeInvitePanel TradeInvite { get; private set; }
 
     HudTouch _touch;
     RichTextLabel _info;
@@ -52,7 +54,7 @@ public partial class HudScreen : UiScreen
     Control _target;
     Label _targetName;
     UiBar _targetHp;
-    Button _partyInviteBtn;
+    Button _partyInviteBtn, _tradeBtn;
     Control _death;
     Label _deathText;
     IconButton _statsBtn;
@@ -145,6 +147,7 @@ public partial class HudScreen : UiScreen
         AddChild(PartyFrame);
         UiKit.Corner(PartyFrame, 0f, 0f, new Vector2(796, 222), new Vector2(300, 0)); // boyu satır sayısına göre uzar (boş yer dokunmayı engellemesin)
         Mounts = AddWindow(new MountWindow { Name = "Binek" });
+        Trade = AddWindow(new TradeWindow { Name = "Takas" });
         Chest = new ChestWindow { Name = "Sandik" };
         AddChild(Chest);
         EventBanner = new EventBanner { Name = "EtkinlikSeridi" };
@@ -163,11 +166,15 @@ public partial class HudScreen : UiScreen
         PartyInvite = new PartyInvitePanel { Name = "PartiDaveti" };
         AddChild(PartyInvite);
         UiKit.CenterAt(PartyInvite, 0.5f, 0.3f);
+        TradeInvite = new TradeInvitePanel { Name = "TakasIstegi" };
+        AddChild(TradeInvite);
+        UiKit.CenterAt(TradeInvite, 0.5f, 0.3f);
         Popup = new ItemPopup { Name = "EsyaDetay" };
         AddChild(Popup);
         UiKit.CenterAt(Popup, 0.5f, 0.5f);
         Inventory.Popup = Popup;
         Bank.Popup = Popup;
+        Trade.Popup = Popup;
         Inventory.OnSellToMarket = slot =>
         {
             Inventory.Close();
@@ -218,7 +225,7 @@ public partial class HudScreen : UiScreen
         AddChild(_settings);
         _gameMenu.OnSettings = OpenSettings;
 
-        _touch.Blockers.AddRange(new Control[] { _playerPanel, Chat, _topRight, _miniMap, _worldMap, _gameMenu, _death, Popup, EventInvite, _barEditor, _editBar, _settings, PartyInvite, _partyInviteBtn });
+        _touch.Blockers.AddRange(new Control[] { _playerPanel, Chat, _topRight, _miniMap, _worldMap, _gameMenu, _death, Popup, EventInvite, _barEditor, _editBar, _settings, PartyInvite, _partyInviteBtn, TradeInvite, _tradeBtn });
         _touch.Blockers.Add(PartyFrame);
         foreach (var w in _windows) _touch.Blockers.Add(w);
         _touch.Blockers.Add(Chest);
@@ -237,12 +244,18 @@ public partial class HudScreen : UiScreen
         Client.OnEventStatus += st => EventBanner.Set(st);
         Client.OnEventNotice += n => EventNotice.Show(n);
         Client.OnPartyInvite += inv => PartyInvite.Show(inv);
+        Client.OnTradeInvite += inv => TradeInvite.Show(inv);
+        Client.OnTradeState += st =>
+        {
+            if (st != null && st.Open) TradeInvite.Visible = false;
+            Trade.OnState(st);
+        };
         Client.OnPartyState += st =>
         {
             PartyFrame.Set(st);
             if (Party.Visible) Party.Refresh();
         };
-        Client.OnGameData += _ => { _lastLevel = -1; _rewardHinted = false; EventBanner.Visible = false; EventInvite.Visible = false; PartyInvite.Visible = false; };
+        Client.OnGameData += _ => { _lastLevel = -1; _rewardHinted = false; EventBanner.Visible = false; EventInvite.Visible = false; PartyInvite.Visible = false; TradeInvite.Visible = false; };
     }
 
     T AddWindow<T>(T w) where T : GameWindow
@@ -310,6 +323,12 @@ public partial class HudScreen : UiScreen
         UiKit.Corner(_partyInviteBtn, 0.5f, 0f, new Vector2(0, 132), new Vector2(300, 64));
         _partyInviteBtn.OffsetLeft += 140; _partyInviteBtn.OffsetRight += 140;
         _partyInviteBtn.Visible = false;
+
+        // Dokunduğun herhangi bir oyuncuyla (ırkı fark etmez): "Takas".
+        _tradeBtn = UiKit.Button(this, "Takas", TradeTarget, new Color(0.5f, 0.38f, 0.12f), UiTheme.FontSmall, 64);
+        UiKit.Corner(_tradeBtn, 0.5f, 0f, new Vector2(0, 132), new Vector2(300, 64));
+        _tradeBtn.OffsetLeft += 140; _tradeBtn.OffsetRight += 140;
+        _tradeBtn.Visible = false;
     }
 
     void BuildActions()
@@ -737,6 +756,10 @@ public partial class HudScreen : UiScreen
         }
 
         _partyInviteBtn.Visible = CanInvite(t);
+        _tradeBtn.Visible = t != null && t.Kind == EntityKind.Player && t.EntityId != Client.MyEntityId && !Client.InTrade;
+        // "Partiye davet" görünüyorsa Takas onun altına iner.
+        float ty = _partyInviteBtn.Visible ? 204 : 132;
+        _tradeBtn.OffsetTop = ty; _tradeBtn.OffsetBottom = ty + 64;
 
         _attack.Active = pc?.Attacking ?? false;
         for (int i = 0; i < _slots.Length; i++)
@@ -770,6 +793,13 @@ public partial class HudScreen : UiScreen
             if (m.Leader && m.CharacterId == c.Id) iLead = true;
         }
         return iLead && st.Members.Count < PartyFrame.MaxMembers;
+    }
+
+    void TradeTarget()
+    {
+        var t = PlayerCombat.Instance?.Target;
+        if (t == null) return;
+        Client.TradeRequestById(t.EntityId);
     }
 
     void InviteTarget()

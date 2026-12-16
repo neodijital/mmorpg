@@ -888,6 +888,71 @@ message PartyState {
   float share_range = 3;    // XP/Gold/ganimet bu mesafedeki üyelere paylaşılır (m)
 }
 
+
+// ---- Takas (oyuncular arası, pazar kurmadan; genel.yaml → takas) ----
+// Akış: A, B'ye takas ister (TradeRequest) → B'ye TradeInvite gelir → B kabul eder (TradeInviteReply) →
+// ikisine de TradeState (open) gelir. Her biri çantasından eşya ve Gold koyar (TradeSetOffer, teklifin tamamı),
+// sonra "Kabul ediyorum" der (TradeAccept). Teklif değişince iki tarafın kabulü de düşer. İkisi de kabul edince
+// takas sunucuda tek seferde yapılır ve iki karakter aynı veritabanı işleminde yazılır.
+// Ana şehirde ve geçitle gidilen haritalarda olur; etkinlik haritalarında, ölüyken ve uzaktayken olmaz.
+
+// Bir oyuncuya takas iste (dokunduğun oyuncunun varlık numarasıyla ya da isimle).
+message TradeRequest {
+  uint32 target_id = 1;
+  string target_name = 2;   // target_id 0 ise kullanılır
+}
+
+// Sana gelen takas isteği: istemci Kabul / Reddet gösterir.
+message TradeInvite {
+  string from_name = 1;
+  uint32 from_id = 2;
+  int64 expires_ms = 3;     // bu ana kadar cevap verilebilir (Unix ms)
+}
+
+message TradeInviteReply {
+  string from_name = 1;
+  bool accept = 2;
+}
+
+// Çantadaki bir yuvadan konan eşya.
+message TradeOfferItem {
+  int32 slot = 1;           // kendi çantandaki yuva
+  int32 count = 2;          // 0 ya da fazlaysa yığının tamamı
+}
+
+// Kendi teklifinin tamamı (her değişiklikte baştan gönderilir).
+message TradeSetOffer {
+  repeated TradeOfferItem items = 1;
+  int64 gold = 2;
+}
+
+// "Kabul ediyorum" (accept = true) ya da kabulü geri al.
+message TradeAccept {
+  bool accept = 1;
+}
+
+message TradeCancel {}
+
+// Takasın bir tarafı. Kendi tarafında items[].slot çantadaki yuvadır; karşı tarafta sıra numarasıdır.
+message TradeSide {
+  string name = 1;
+  uint32 entity_id = 2;
+  repeated ItemStack items = 3;
+  int64 gold = 4;
+  bool accepted = 5;
+}
+
+// Takas penceresinin durumu: her değişiklikte ikisine de gelir. open = false ise pencere kapanır
+// (message: neden kapandı; done = true ise takas tamamlandı).
+message TradeState {
+  bool open = 1;
+  TradeSide me = 2;
+  TradeSide other = 3;
+  string message = 4;
+  bool done = 5;
+  int32 max_items = 6;      // bir tarafın koyabileceği en fazla eşya yığını
+}
+
 message Envelope {
   // İstemci istek gönderirken bir sıra numarası koyar; sunucu yanıtta aynısını döner.
   // Sunucudan kendiliğinden gelen paketlerde 0'dır.
@@ -987,5 +1052,13 @@ message Envelope {
     // binek (140-142)
     MountState mount_state = 140;
     MountToggleRequest mount_toggle_req = 141;
+    // takas (150-159)
+    TradeRequest trade_req = 150;
+    TradeInvite trade_invite = 151;
+    TradeInviteReply trade_invite_reply = 152;
+    TradeSetOffer trade_offer = 153;
+    TradeAccept trade_accept = 154;
+    TradeCancel trade_cancel = 155;
+    TradeState trade_state = 156;
   }
 }

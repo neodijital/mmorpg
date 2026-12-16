@@ -198,6 +198,13 @@ type Parti struct {
 	DavetSuresi      float64 `yaml:"davet_suresi"`
 }
 
+// Takas: iki oyuncu pazar kurmadan, yüz yüze eşya ve Gold değiş tokuşu yapar (game/trade.go).
+type Takas struct {
+	Mesafe      float64 `yaml:"mesafe"`        // iki oyuncu en fazla bu kadar metre uzakta olabilir
+	DavetSuresi float64 `yaml:"davet_suresi"`  // istek bu kadar saniyede kabul edilmezse düşer
+	EnFazlaEsya int     `yaml:"en_fazla_esya"` // bir tarafın koyabileceği en fazla eşya yığını
+}
+
 type Genel struct {
 	Dovus     Dovus      `yaml:"dovus"`
 	Yenilenme Yenilenme  `yaml:"yenilenme"`
@@ -209,6 +216,7 @@ type Genel struct {
 	Pazar     Pazar      `yaml:"pazar"`
 	Drop      DropKurali `yaml:"drop"`
 	Parti     Parti      `yaml:"parti"`
+	Takas     Takas      `yaml:"takas"`
 	GM        GM         `yaml:"gm"`
 }
 
@@ -1308,6 +1316,18 @@ func Load(dir string) (*Data, error) {
 	}
 	if g.Parti.PaylasimMesafesi < 0 || g.Parti.XPBonusUyeBasina < 0 || g.Parti.DavetSuresi < 0 {
 		bad("genel.yaml: parti değerleri eksi olamaz")
+	}
+	if g.Takas.Mesafe == 0 {
+		g.Takas.Mesafe = 12
+	}
+	if g.Takas.DavetSuresi == 0 {
+		g.Takas.DavetSuresi = 30
+	}
+	if g.Takas.EnFazlaEsya == 0 {
+		g.Takas.EnFazlaEsya = 12
+	}
+	if g.Takas.Mesafe < 0 || g.Takas.DavetSuresi < 0 || g.Takas.EnFazlaEsya < 1 || g.Takas.EnFazlaEsya > 30 {
+		bad("genel.yaml: takas değerleri eksi olamaz, en_fazla_esya 1 ile 30 arasında olmalı")
 	}
 	if g.Yenilenme.Aralik <= 0 {
 		bad("genel.yaml: yenilenme.aralik 0'dan büyük olmalı")
