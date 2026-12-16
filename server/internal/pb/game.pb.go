@@ -5096,7 +5096,8 @@ type UpgradeConfig struct {
 	BurnFrom       int32                  `protobuf:"varint,4,opt,name=burn_from,json=burnFrom,proto3" json:"burn_from,omitempty"`                          // bu artıdan itibaren başarısızlıkta eşya yanar
 	FeeRatio       float64                `protobuf:"fixed64,5,opt,name=fee_ratio,json=feeRatio,proto3" json:"fee_ratio,omitempty"`                         // Demirci ücreti = değer × oran × hedef artı
 	Tiers          []*UpgradeTier         `protobuf:"bytes,6,rep,name=tiers,proto3" json:"tiers,omitempty"`
-	Types          []string               `protobuf:"bytes,7,rep,name=types,proto3" json:"types,omitempty"` // yükseltilebilen eşya türleri
+	Types          []string               `protobuf:"bytes,7,rep,name=types,proto3" json:"types,omitempty"`                          // yükseltilebilen eşya türleri
+	CharmItem      string                 `protobuf:"bytes,8,opt,name=charm_item,json=charmItem,proto3" json:"charm_item,omitempty"` // Koruma Tılsımı'nın eşya kodu (kurgu 10.7); boşsa tılsım yok
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -5180,10 +5181,20 @@ func (x *UpgradeConfig) GetTypes() []string {
 	return nil
 }
 
+func (x *UpgradeConfig) GetCharmItem() string {
+	if x != nil {
+		return x.CharmItem
+	}
+	return ""
+}
+
 // Çantadaki bir eşyayı bir artı yükselt (Demirci'nin yanında).
 type UpgradeRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Slot          int32                  `protobuf:"varint,1,opt,name=slot,proto3" json:"slot,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Slot  int32                  `protobuf:"varint,1,opt,name=slot,proto3" json:"slot,omitempty"`
+	// Koruma Tılsımı kullan (yanma basamaklarında): başarısız olursa eşya yanmaz, bir artı düşer.
+	// Tılsım sonuç ne olursa olsun harcanır.
+	UseCharm      bool `protobuf:"varint,2,opt,name=use_charm,json=useCharm,proto3" json:"use_charm,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -5225,6 +5236,13 @@ func (x *UpgradeRequest) GetSlot() int32 {
 	return 0
 }
 
+func (x *UpgradeRequest) GetUseCharm() bool {
+	if x != nil {
+		return x.UseCharm
+	}
+	return false
+}
+
 type UpgradeResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Result        ResultCode             `protobuf:"varint,1,opt,name=result,proto3,enum=mmo.ResultCode" json:"result,omitempty"`
@@ -5232,7 +5250,8 @@ type UpgradeResponse struct {
 	Slot          int32                  `protobuf:"varint,3,opt,name=slot,proto3" json:"slot,omitempty"`
 	Success       bool                   `protobuf:"varint,4,opt,name=success,proto3" json:"success,omitempty"`
 	Burned        bool                   `protobuf:"varint,5,opt,name=burned,proto3" json:"burned,omitempty"`
-	Plus          int32                  `protobuf:"varint,6,opt,name=plus,proto3" json:"plus,omitempty"` // eşyanın yeni artısı
+	Plus          int32                  `protobuf:"varint,6,opt,name=plus,proto3" json:"plus,omitempty"`                               // eşyanın yeni artısı
+	CharmSaved    bool                   `protobuf:"varint,7,opt,name=charm_saved,json=charmSaved,proto3" json:"charm_saved,omitempty"` // başarısız oldu ama Koruma Tılsımı eşyayı kurtardı: yanmadı, plus'a düştü
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -5307,6 +5326,13 @@ func (x *UpgradeResponse) GetPlus() int32 {
 		return x.Plus
 	}
 	return 0
+}
+
+func (x *UpgradeResponse) GetCharmSaved() bool {
+	if x != nil {
+		return x.CharmSaved
+	}
+	return false
 }
 
 // Çantada bir yuvadaki eşyayı başka bir yuvaya taşı (sürükle bırak). Hedef doluysa yer değiştirirler;
@@ -9947,7 +9973,7 @@ const file_game_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1b\n" +
 	"\tmin_level\x18\x03 \x01(\x05R\bminLevel\x12\x18\n" +
-	"\ascrolls\x18\x04 \x03(\tR\ascrolls\"\xf0\x01\n" +
+	"\ascrolls\x18\x04 \x03(\tR\ascrolls\"\x8f\x02\n" +
 	"\rUpgradeConfig\x12\x19\n" +
 	"\bmax_plus\x18\x01 \x01(\x05R\amaxPlus\x12'\n" +
 	"\x0fsuccess_percent\x18\x02 \x03(\x05R\x0esuccessPercent\x12#\n" +
@@ -9955,16 +9981,21 @@ const file_game_proto_rawDesc = "" +
 	"\tburn_from\x18\x04 \x01(\x05R\bburnFrom\x12\x1b\n" +
 	"\tfee_ratio\x18\x05 \x01(\x01R\bfeeRatio\x12&\n" +
 	"\x05tiers\x18\x06 \x03(\v2\x10.mmo.UpgradeTierR\x05tiers\x12\x14\n" +
-	"\x05types\x18\a \x03(\tR\x05types\"$\n" +
+	"\x05types\x18\a \x03(\tR\x05types\x12\x1d\n" +
+	"\n" +
+	"charm_item\x18\b \x01(\tR\tcharmItem\"A\n" +
 	"\x0eUpgradeRequest\x12\x12\n" +
-	"\x04slot\x18\x01 \x01(\x05R\x04slot\"\xae\x01\n" +
+	"\x04slot\x18\x01 \x01(\x05R\x04slot\x12\x1b\n" +
+	"\tuse_charm\x18\x02 \x01(\bR\buseCharm\"\xcf\x01\n" +
 	"\x0fUpgradeResponse\x12'\n" +
 	"\x06result\x18\x01 \x01(\x0e2\x0f.mmo.ResultCodeR\x06result\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x12\x12\n" +
 	"\x04slot\x18\x03 \x01(\x05R\x04slot\x12\x18\n" +
 	"\asuccess\x18\x04 \x01(\bR\asuccess\x12\x16\n" +
 	"\x06burned\x18\x05 \x01(\bR\x06burned\x12\x12\n" +
-	"\x04plus\x18\x06 \x01(\x05R\x04plus\":\n" +
+	"\x04plus\x18\x06 \x01(\x05R\x04plus\x12\x1f\n" +
+	"\vcharm_saved\x18\a \x01(\bR\n" +
+	"charmSaved\":\n" +
 	"\x14InventoryMoveRequest\x12\x12\n" +
 	"\x04from\x18\x01 \x01(\x05R\x04from\x12\x0e\n" +
 	"\x02to\x18\x02 \x01(\x05R\x02to\"\x11\n" +

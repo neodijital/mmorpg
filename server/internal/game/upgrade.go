@@ -69,14 +69,29 @@ func (w *World) handleUpgrade(p *Player, seq uint32, req *pb.UpgradeRequest) {
 		fail(pb.ResultCode_ERR_MISSING_ITEM, fmt.Sprintf("+%d için %s gerekli", target, name))
 		return
 	}
+	// Koruma Tılsımı (kurgu 10.7): yalnız yanma basamaklarında işe yarar.
+	cs := -1
+	if req.UseCharm && target >= u.YanmaBaslangici {
+		if u.KorumaTilsimi == "" {
+			fail(pb.ResultCode_ERR_BAD_REQUEST, "Koruma Tılsımı kullanılamıyor")
+			return
+		}
+		if cs = scrollSlot(p.inv, u.KorumaTilsimi); cs < 0 {
+			fail(pb.ResultCode_ERR_MISSING_ITEM, w.data.Items[u.KorumaTilsimi].Ad+" çantada yok")
+			return
+		}
+	}
 	fee := UpgradeFee(w.data, it, target)
 	if p.gold < fee {
 		fail(pb.ResultCode_ERR_NOT_ENOUGH_GOLD, fmt.Sprintf("yeterli Gold yok (ücret %d)", fee))
 		return
 	}
 
-	// Parşömen ve Gold her denemede harcanır.
+	// Parşömen, Gold ve (kullanıldıysa) tılsım her denemede harcanır.
 	p.inv.Take(ss, 1)
+	if cs >= 0 {
+		p.inv.Take(cs, 1)
+	}
 	p.gold -= fee
 	p.invDirty, p.stateDirty = true, true
 	resp := &pb.UpgradeResponse{Result: pb.ResultCode_OK, Slot: int32(slot)}
@@ -89,12 +104,16 @@ func (w *World) handleUpgrade(p *Player, seq uint32, req *pb.UpgradeRequest) {
 			text, kod := fmt.Sprintf("%s, %s eşyasını +%d yaptı!", p.Name, it.Ad, target), it.Kod
 			w.after(revealDelay, func() { w.announceItem(text, kod) })
 		}
+	} else if cs >= 0 {
+		s.Plus = max(0, s.Plus-1)
+		resp.CharmSaved, resp.Plus = true, int32(s.Plus)
+		resp.Message = fmt.Sprintf("Başarısız: Koruma Tılsımı %s eşyasını kurtardı, +%d oldu", it.Ad, s.Plus)
 	} else {
 		resp.Burned = true
 		resp.Message = fmt.Sprintf("Başarısız: +%d %s yandı", s.Plus, it.Ad)
 		*s = Slot{}
 	}
-	w.log.Info("yükseltme", "oyuncu", p.Name, "esya", it.Kod, "hedef", target, "basari", resp.Success)
+	w.log.Info("yükseltme", "oyuncu", p.Name, "esya", it.Kod, "hedef", target, "basari", resp.Success, "tilsim", cs >= 0)
 	// Yanan eşya ve harcanan parşömen hemen kaydedilir (sunucu kapanırsa geri gelmesin).
 	w.saveAsync(p)
 	w.marketResp(p, seq, &pb.Envelope{Payload: &pb.Envelope_UpgradeResp{UpgradeResp: resp}})

@@ -182,6 +182,7 @@ canavarlar:
     boss: true
     dusenler:
       - { esya: yuce_parsomen, sans: 5 }
+      - { esya: koruma_tilsimi, sans: 15 }  # Koruma Tılsımı (kurgu 10.7)
     kesin:
       - { esya: orta_can_iksiri, adet: 2 }
       - { esya: hafif_parsomen, adet: 1 }
@@ -211,6 +212,7 @@ canavarlar:
     boss: true
     dusenler:
       - { esya: yuce_parsomen, sans: 10 }
+      - { esya: koruma_tilsimi, sans: 15 }  # Koruma Tılsımı (kurgu 10.7)
     kesin:
       - { esya: buyuk_can_iksiri, adet: 3 }
       - { esya: orta_parsomen, adet: 1 }
@@ -241,6 +243,7 @@ canavarlar:
     boss: true
     dusenler:
       - { esya: yuce_parsomen, sans: 20 }
+      - { esya: koruma_tilsimi, sans: 15 }  # Koruma Tılsımı (kurgu 10.7)
     kesin:
       - { esya: buyuk_can_iksiri, adet: 3 }
       - { esya: yuksek_parsomen, adet: 1 }
@@ -386,6 +389,7 @@ canavarlar:
     bekci: true
     dusenler:
       - { havuz: kademe_15, sans: 25 }
+      - { esya: koruma_tilsimi, sans: 5 }
       - { esya: yuce_parsomen, sans: 2 }
     kesin:
       - { esya: hafif_parsomen, adet: 1 }
@@ -604,6 +608,7 @@ canavarlar:
     bekci: true
     dusenler:
       - { havuz: kademe_25_20, sans: 25 }
+      - { esya: koruma_tilsimi, sans: 5 }
       - { esya: yuce_parsomen, sans: 2 }
     kesin:
       - { esya: orta_parsomen, adet: 1 }
@@ -857,6 +862,7 @@ canavarlar:
     bekci: true
     dusenler:
       - { havuz: kademe_30_30, sans: 25 }
+      - { esya: koruma_tilsimi, sans: 5 }
       - { esya: yuce_parsomen, sans: 2 }
     kesin:
       - { esya: orta_parsomen, adet: 1 }
@@ -1083,6 +1089,7 @@ canavarlar:
     bekci: true
     dusenler:
       - { havuz: kademe_40_40, sans: 25 }
+      - { esya: koruma_tilsimi, sans: 5 }
       - { esya: yuce_parsomen, sans: 2 }
     kesin:
       - { esya: orta_parsomen, adet: 1 }
@@ -1284,6 +1291,7 @@ canavarlar:
     bekci: true
     dusenler:
       - { havuz: kademe_45_40, sans: 25 }
+      - { esya: koruma_tilsimi, sans: 5 }
       - { esya: yuce_parsomen, sans: 2 }
     kesin:
       - { esya: orta_parsomen, adet: 1 }
@@ -1485,6 +1493,7 @@ canavarlar:
     bekci: true
     dusenler:
       - { havuz: kademe_55_50, sans: 25 }
+      - { esya: koruma_tilsimi, sans: 5 }
       - { esya: yuce_parsomen, sans: 2 }
     kesin:
       - { esya: yuksek_parsomen, adet: 1 }
@@ -1636,6 +1645,7 @@ canavarlar:
     bekci: true
     dusenler:
       - { havuz: kademe_60_60, sans: 25 }
+      - { esya: koruma_tilsimi, sans: 5 }
       - { esya: yuce_parsomen, sans: 2 }
     kesin:
       - { esya: yuksek_parsomen, adet: 1 }
@@ -1812,6 +1822,7 @@ canavarlar:
     bekci: true
     dusenler:
       - { havuz: kademe_60_60, sans: 25 }
+      - { esya: koruma_tilsimi, sans: 5 }
       - { esya: yuce_parsomen, sans: 2 }
     kesin:
       - { esya: yuksek_parsomen, adet: 1 }
@@ -1841,6 +1852,7 @@ canavarlar:
     boss: true
     dusenler:
       - { esya: yuce_parsomen, sans: 20 }
+      - { esya: koruma_tilsimi, sans: 15 }
     kesin:
       - { esya: dev_can_iksiri, adet: 3 }
       - { esya: yuksek_parsomen, adet: 1 }
@@ -1871,6 +1883,7 @@ canavarlar:
     boss: true
     dusenler:
       - { esya: yuce_parsomen, sans: 25 }
+      - { esya: koruma_tilsimi, sans: 15 }
     kesin:
       - { esya: dev_can_iksiri, adet: 5 }
       - { esya: yuksek_parsomen, adet: 1 }
@@ -1902,6 +1915,7 @@ canavarlar:
     boss: true
     dusenler:
       - { esya: yuce_parsomen, sans: 35 }
+      - { esya: koruma_tilsimi, sans: 15 }
     kesin:
       - { esya: dev_can_iksiri, adet: 5 }
       - { esya: yuksek_parsomen, adet: 2 }

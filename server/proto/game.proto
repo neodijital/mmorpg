@@ -616,11 +616,15 @@ message UpgradeConfig {
   double fee_ratio = 5;                 // Demirci ücreti = değer × oran × hedef artı
   repeated UpgradeTier tiers = 6;
   repeated string types = 7;            // yükseltilebilen eşya türleri
+  string charm_item = 8;                // Koruma Tılsımı'nın eşya kodu (kurgu 10.7); boşsa tılsım yok
 }
 
 // Çantadaki bir eşyayı bir artı yükselt (Demirci'nin yanında).
 message UpgradeRequest {
   int32 slot = 1;
+  // Koruma Tılsımı kullan (yanma basamaklarında): başarısız olursa eşya yanmaz, bir artı düşer.
+  // Tılsım sonuç ne olursa olsun harcanır.
+  bool use_charm = 2;
 }
 message UpgradeResponse {
   ResultCode result = 1;
@@ -629,6 +633,7 @@ message UpgradeResponse {
   bool success = 4;
   bool burned = 5;
   int32 plus = 6;     // eşyanın yeni artısı
+  bool charm_saved = 7; // başarısız oldu ama Koruma Tılsımı eşyayı kurtardı: yanmadı, plus'a düştü
 }
 
 // ---- Çanta düzeni ve ortak banka ----

@@ -441,6 +441,7 @@ type Upgrade struct {
 	Kazanc          []int32       `yaml:"kazanc"`
 	UcretOrani      float64       `yaml:"ucret_orani"`
 	DuyuruEsigi     int           `yaml:"duyuru_esigi"`
+	KorumaTilsimi   string        `yaml:"koruma_tilsimi"` // eşya kodu (kurgu 10.7); boşsa tılsım kullanılmaz
 	Kademeler       []UpgradeTier `yaml:"kademeler"`
 }
 
@@ -1575,6 +1576,13 @@ func (d *Data) validateUpgrade(bad func(string, ...any)) {
 	for i, k := range u.Kazanc {
 		if k < 0 {
 			bad("yukseltme.yaml: kazanc listesinin %d. sayısı eksi olamaz", i+1)
+		}
+	}
+	if u.KorumaTilsimi != "" {
+		if it := d.Items[u.KorumaTilsimi]; it == nil {
+			bad("yukseltme.yaml: koruma_tilsimi %q esyalar.yaml'da yok", u.KorumaTilsimi)
+		} else if it.Fiyat != 0 || it.Dukkanda {
+			bad("yukseltme.yaml: Koruma Tılsımı NPC'de satılmaz (esyalar.yaml'da fiyat: 0 olmalı)")
 		}
 	}
 	if u.YanmaBaslangici < 1 {

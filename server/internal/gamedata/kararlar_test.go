@@ -201,3 +201,30 @@ func TestKarar_BossDrop(t *testing.T) {
 		t.Error("bossa özel silah havuzları kaldırılmalı")
 	}
 }
+
+// 10.7: Koruma Tılsımı NPC'de satılmaz, yığılır; bekçi %5, dünya bossu %15 düşürür.
+func TestKarar_KorumaTilsimi(t *testing.T) {
+	d := loadRepo(t)
+	it := d.Items[d.Upgrade.KorumaTilsimi]
+	if it == nil || it.Fiyat != 0 || it.Dukkanda || it.Yigin < 2 {
+		t.Fatalf("Koruma Tılsımı: %+v", it)
+	}
+	chance := func(m *Monster) float64 {
+		for _, dr := range m.Dusenler {
+			if dr.Esya == it.Kod {
+				return dr.Sans
+			}
+		}
+		return 0
+	}
+	for _, b := range d.Bosses {
+		if c := chance(d.Monsters[b.Canavar]); c != 15 {
+			t.Errorf("dünya bossu %s: tılsım şansı %v, belge 15", b.Canavar, c)
+		}
+	}
+	for _, m := range d.MonsterOrder {
+		if m.Bekci && chance(m) != 5 {
+			t.Errorf("bekçi %s: tılsım şansı %v, belge 5", m.Kod, chance(m))
+		}
+	}
+}

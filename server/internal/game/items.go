@@ -316,7 +316,8 @@ func (w *World) gameDataMsg() *pb.Envelope {
 	}
 	u := d.Upgrade
 	gd.Upgrade = &pb.UpgradeConfig{MaxPlus: int32(u.EnYuksek), SuccessPercent: u.Basari, BonusPercent: u.Kazanc,
-		BurnFrom: int32(u.YanmaBaslangici), FeeRatio: u.UcretOrani, Types: u.Turler}
+		BurnFrom: int32(u.YanmaBaslangici), FeeRatio: u.UcretOrani, Types: u.Turler,
+		CharmItem: u.KorumaTilsimi}
 	for _, t := range u.Kademeler {
 		gd.Upgrade.Tiers = append(gd.Upgrade.Tiers, &pb.UpgradeTier{Id: t.Kod, Name: t.Ad, MinLevel: t.EnAzSeviye,
 			Scrolls: t.Parsomenler})

@@ -31,6 +31,9 @@ ROLE = {  # elit ve bölge bekçisi çarpanları
     "bekci": dict(hp=6, saldiri=1.6, zirh=1.3, xp=6, gold=20),
 }
 
+# Dünya bosslarının Koruma Tılsımı şansı (kurgu belgesi 10.7, yüzde)
+BOSS_TILSIM = 15
+
 # Elit ve bölge bekçisi drop oranları (kurgu belgesi 13.7, yüzde).
 ELIT_DROP = dict(nadir=3, kademe=10, parsomen=5, iksir=30)
 BEKCI_DROP = dict(sonraki_kademe=25, tilsim=5, yuce=2)  # + kesin 1 nadir ve 1 parşömen
@@ -405,7 +408,8 @@ def boss_yaml(b):
            f"    gold: [{round(st['gold'][0] * BOSS_MUL['gold'])}, {round(st['gold'][1] * BOSS_MUL['gold'])}]",
            "    saldirgan: true", "    gorus: 15", "    hiz: 4.5", "    saldiri_araligi: 2.4", "    menzil: 4",
            "    yeniden_dogma: 60", f"    gorunum: {gor}", f'    renk: "{renk}"', f"    boyut: {boyut}", "    boss: true",
-           "    dusenler:", f"      - {{ esya: yuce_parsomen, sans: {yuce} }}", "    kesin:"]
+           "    dusenler:", f"      - {{ esya: yuce_parsomen, sans: {yuce} }}",
+           f"      - {{ esya: koruma_tilsimi, sans: {BOSS_TILSIM} }}", "    kesin:"]
     out += [f"      - {{ esya: {e}, adet: {n} }}" for e, n in kesin]
     out += ["    listeden_bir:", "      secenekler:"]
     out += [f"        - {{ havuz: {h}, agirlik: {w} }}" for h, w in liste]
@@ -539,6 +543,7 @@ def monster_yaml(m, zone):
             listeden = f"ozel_{kod}"
             if kp:
                 drops.append(("havuz", kp, BEKCI_DROP["sonraki_kademe"]))
+            drops.append(("esya", "koruma_tilsimi", BEKCI_DROP["tilsim"]))
             drops.append(("esya", "yuce_parsomen", BEKCI_DROP["yuce"]))
         else:
             ip = f"iksir_{can.split('_')[0]}_{mana.split('_')[0]}"

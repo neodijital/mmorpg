@@ -18,6 +18,11 @@ yanma_baslangici: 4
 # +6'ya kadar her artı %10, +7'den itibaren %15: +10 eşya tabanının %220'si eder.
 kazanc: [10, 10, 10, 10, 10, 10, 15, 15, 15, 15]
 
+# Koruma Tılsımı (kurgu 10.7, Yavuz kararı 16.12.2026): yanma basamaklarında (+4 ve üstü) parşömenle birlikte
+# kullanılırsa başarısızlıkta eşya yanmaz, 1 artı düşer (+7 iken +6). Parşömen ve tılsım her durumda harcanır.
+# Eşya: esyalar.yaml'daki kod. Bekçiler %5, dünya bossları %15 düşürür; PvP tüccarında PvP puanıyla satılır.
+koruma_tilsimi: koruma_tilsimi
+
 # Demirci ücreti = eşyanın değeri (fiyat) × ucret_orani × hedef artı
 ucret_orani: 0.10
 

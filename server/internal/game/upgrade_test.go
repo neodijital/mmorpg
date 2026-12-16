@@ -162,3 +162,59 @@ func TestMarketKeepsPlus(t *testing.T) {
 		t.Fatalf("alınan eşya +5 olmalı: %+v", s)
 	}
 }
+
+// Kurgu 10.7: Koruma Tılsımı ile başarısız yükseltmede eşya yanmaz, 1 artı düşer; parşömen ve tılsım
+// her durumda harcanır. Tılsım NPC'ye satılmaz.
+func TestUpgradeCharm(t *testing.T) {
+	w := testWorld()
+	w.rng = rand.New(rand.NewPCG(9, 10))
+	p, tc := nearSmith(t, w)
+	p.gold = 10_000_000
+	saved, ok := 0, 0
+	for range 300 {
+		p.inv = NewInventory(30)
+		p.inv.AddPlus(w.data, "celik_kilic", 1, 7) // +7 → +8: %10
+		p.inv.Add(w.data, "orta_parsomen", 1)
+		p.inv.Add(w.data, "koruma_tilsimi", 1)
+		w.handleUpgrade(p, 1, &pb.UpgradeRequest{Slot: slotOf(p, "celik_kilic"), UseCharm: true})
+		r := upgradeReply(t, tc)
+		if p.inv.Count("koruma_tilsimi") != 0 || p.inv.Count("orta_parsomen") != 0 {
+			t.Fatalf("parşömen ve tılsım harcanmalı: %v", r)
+		}
+		switch {
+		case r.Success && r.Plus == 8:
+			ok++
+		case r.CharmSaved && !r.Burned && r.Plus == 6 && p.inv.Slots[slotOf(p, "celik_kilic")].Plus == 6:
+			saved++
+		default:
+			t.Fatalf("beklenmeyen sonuç: %v", r)
+		}
+	}
+	if saved < 240 || ok == 0 {
+		t.Fatalf("+8 yaklaşık %%10 başarılı, kalanı tılsımla kurtulmalı: %d başarı, %d kurtuldu", ok, saved)
+	}
+	// Tılsım çantada yoksa istek reddedilir, hiçbir şey harcanmaz.
+	p.inv = NewInventory(30)
+	p.inv.AddPlus(w.data, "celik_kilic", 1, 5)
+	p.inv.Add(w.data, "hafif_parsomen", 1)
+	w.handleUpgrade(p, 1, &pb.UpgradeRequest{Slot: slotOf(p, "celik_kilic"), UseCharm: true})
+	if r := upgradeReply(t, tc); r.Result != pb.ResultCode_ERR_MISSING_ITEM || p.inv.Count("hafif_parsomen") != 1 {
+		t.Fatalf("tılsımsız istek reddedilmeli: %v", r)
+	}
+	// +1..+3 kesin başarılı basamaklarda tılsım harcanmaz.
+	p.inv = NewInventory(30)
+	p.inv.Add(w.data, "celik_kilic", 1)
+	p.inv.Add(w.data, "hafif_parsomen", 1)
+	p.inv.Add(w.data, "koruma_tilsimi", 1)
+	w.handleUpgrade(p, 1, &pb.UpgradeRequest{Slot: slotOf(p, "celik_kilic"), UseCharm: true})
+	if r := upgradeReply(t, tc); !r.Success || p.inv.Count("koruma_tilsimi") != 1 {
+		t.Fatalf("kesin basamakta tılsım harcanmamalı: %v", r)
+	}
+	// Tüccara satılmaz.
+	tcr := w.data.Genel.Sehir.Tuccar
+	p.X, p.Z = tcr.X, tcr.Z
+	w.handleShopSell(p, &pb.ShopSellRequest{Slot: slotOf(p, "koruma_tilsimi"), Count: 1})
+	if p.inv.Count("koruma_tilsimi") != 1 {
+		t.Fatal("Koruma Tılsımı tüccara satılmamalı")
+	}
+}
