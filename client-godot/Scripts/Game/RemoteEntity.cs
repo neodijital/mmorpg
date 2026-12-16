@@ -178,17 +178,35 @@ public partial class RemoteEntity : Node3D
         Tag.Visible = !dead || Kind == EntityKind.Player;
     }
 
-    public void SetSelected(bool on)
+    /// Ayak altı seçim halkası. color: hedefin türüne göre (SelectionRing renkleri).
+    public void SetSelected(bool on, Color color = default)
     {
         if (on && _ring == null)
         {
             _ring = new SelectionRing { Name = "Halka" };
             AddChild(_ring);
-            _ring.Scale = new Vector3(Mathf.Max(Radius * 1.6f, 0.8f), 0.1f, Mathf.Max(Radius * 1.6f, 0.8f));
-            if (Kind != EntityKind.Monster) _ring.SetColor(new Color(0.4f, 0.9f, 1f, 0.85f));
         }
-        if (_ring != null) _ring.Visible = on;
+        if (_ring == null) return;
+        if (on)
+        {
+            _ring.Setup(RingRadius, color == default ? SelectionRing.Enemy : color);
+            if (!_ring.Visible || !Selected) _ring.Pop();
+        }
+        _ring.Visible = on;
+        Selected = on;
     }
+
+    public bool Selected { get; private set; }
+
+    /// Halkanın yarıçapı: gövdeyi biraz aşsın; tezgâh gibi büyük şeylerde de taşmasın.
+    float RingRadius => Kind switch
+    {
+        EntityKind.Monster => Mathf.Clamp(Radius * 1.5f, 0.7f, 3.5f),
+        EntityKind.Stall => 1.6f,
+        EntityKind.Chest => 0.75f,
+        EntityKind.Npc when _gate != null => 1.4f,
+        _ => 0.75f,
+    };
 
     public override void _Process(double delta)
     {

@@ -26,6 +26,7 @@ public partial class PlayerCombat : Node
     double _potionUntil;
 
     RemoteEntity _interact;  // yürüyüp etkileşeceğimiz sandık/NPC
+    RemoteEntity _marked;    // ayağının altında seçim halkası olan (hedef ya da dokunulan NPC/tezgâh/sandık)
     string _pendingSkill;    // menzile girince kullanılacak skill
     double _nextChase;
 
@@ -125,20 +126,50 @@ public partial class PlayerCombat : Node
             case EntityKind.Npc:
             case EntityKind.Stall:
                 _interact = e;
+                Mark(e);
                 break;
         }
     }
 
     void SetTarget(RemoteEntity e)
     {
-        Target?.SetSelected(false);
         TargetId = e?.EntityId ?? 0;
-        e?.SetSelected(true);
+        Mark(e);
+    }
+
+    /// Seçim halkasını bu varlığa taşır (null: halkayı kaldırır).
+    void Mark(RemoteEntity e)
+    {
+        if (_marked != null && _marked != e && IsInstanceValid(_marked)) _marked.SetSelected(false);
+        _marked = e;
+        e?.SetSelected(true, RingColor(e));
+    }
+
+    /// Halka rengi: kırmızı düşman (canavar, düşman ırk; boss turuncu), yeşil parti arkadaşı,
+    /// mavi dost oyuncu, altın NPC/tezgâh/sandık.
+    Color RingColor(RemoteEntity e)
+    {
+        switch (e.Kind)
+        {
+            case EntityKind.Monster:
+                return GameDB.Monster(e.TypeId)?.Boss == true ? SelectionRing.Boss : SelectionRing.Enemy;
+            case EntityKind.Player:
+            {
+                var my = Client.World?.Character?.Faction ?? Faction.None;
+                if (my != Faction.None && e.Faction != Faction.None && e.Faction != my) return SelectionRing.Enemy;
+                if (Client.InParty)
+                    foreach (var m in Client.Party.Members)
+                        if (m.EntityId == e.EntityId) return SelectionRing.Party;
+                return SelectionRing.Friend;
+            }
+            default:
+                return SelectionRing.Npc;
+        }
     }
 
     public void ClearTarget(bool tellServer = true)
     {
-        Target?.SetSelected(false);
+        Mark(null);
         TargetId = 0;
         Attacking = false;
         _pendingSkill = null;
@@ -317,11 +348,23 @@ public partial class PlayerCombat : Node
             var t = Target;
             if (t == null || (t.Kind == EntityKind.Monster && t.Dead))
             {
-                if (t != null) t.SetSelected(false);
+                if (t != null && t == _marked) Mark(null);
                 TargetId = 0;
                 Attacking = false;
                 _pendingSkill = null;
                 if (me.AutoTarget != null && me.AutoTarget == t) me.AutoTarget = null;
+            }
+        }
+
+        // NPC/tezgâh/sandık halkası: kaybolunca ya da uzaklaşınca kalksın.
+        if (_marked != null && TargetId == 0)
+        {
+            if (!IsInstanceValid(_marked)) _marked = null;
+            else if (_interact == null)
+            {
+                var a = me.GlobalPosition; var b = _marked.GlobalPosition;
+                a.Y = b.Y = 0;
+                if (a.DistanceSquaredTo(b) > 18f * 18f) Mark(null);
             }
         }
 

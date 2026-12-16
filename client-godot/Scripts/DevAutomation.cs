@@ -24,6 +24,7 @@
 //   --binek=<kullanıcı>: var olan hesabın ilk karakteriyle girer; çantadaki binek mühürlerini öğrenir, Menü → Binek,
 //                bine, koş (hız ölçülür), bineği yuvaya koy ve yuvadan in (şifre sifre123)
 //   --binekler: sunucusuz; at ve ayıya binmiş karakterler: durma, yürüme, dörtnala (yandan ve arkadan)
+//   --halka: sunucusuz; seçim halkası renkleri: canavar, boss, düşman ırk, parti arkadaşı, dost oyuncu, NPC, tezgâh
 //   --efekt: sunucusuz; Hazinedar'da kutu açma ve Demirci'de yükseltme (başarılı / yandı) efektinin karelerini alır
 //   --kale: hazır kale (vadi_kale.glb): doğuş, havadan kale/anıt/Agora/kapı, her NPC'nin yanında "Aç" düğmesi, düğmeyle
 //           dükkânı açma, güney kapısının dışı, büyük harita
@@ -89,6 +90,7 @@ public partial class DevAutomation : Node
             if (a == "--yeni-silahlar") { await NewWeaponLineup(); return; }
             if (a == "--silah-ikon") { await WeaponIcons(); return; }
             if (a == "--efekt") { await RevealShowcase(); return; }
+            if (a == "--halka") { await RingLineup(); return; }
         }
         await Wait(1.0);
         await Shot("giris");
@@ -1531,6 +1533,61 @@ public partial class DevAutomation : Node
     }
 
     // ------------------------------------------------------------ karakter vitrini (sunucusuz)
+
+    async Task RingLineup()
+    {
+        await Wait(0.5);
+        GameUI.Instance.Visible = false;
+        var stage = new Node3D { Name = "Vitrin", Position = new Vector3(0, 400, 0) };
+        GetTree().Root.AddChild(stage);
+        stage.AddChild(new MeshInstance3D
+        {
+            Mesh = new PlaneMesh { Size = new Vector2(80, 40), Material = new StandardMaterial3D { AlbedoColor = new Color(0.36f, 0.48f, 0.27f) } },
+        });
+        Node3D Put(Node3D view, float x, float z, string ad, float radius, Color c, float h)
+        {
+            var n = new Node3D { Name = view.Name + "_yer" };   // oyundaki RemoteEntity gibi: halka görünümün kardeşi
+            stage.AddChild(n);
+            n.AddChild(view);
+            n.Position = new Vector3(x, 0, z);
+            var r = new SelectionRing { Name = "Halka" };
+            n.AddChild(r);
+            r.Setup(radius, c);
+            n.AddChild(new Label3D
+            {
+                Text = ad, FontSize = 40, PixelSize = 0.006f, Position = new Vector3(0, h + 0.3f, 0),
+                Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, OutlineSize = 8,
+            });
+            return n;
+        }
+        var kurt = new MonsterView { Name = "kurt" };
+        Put(kurt, -9f, 0, "Canavar", 0.7f, SelectionRing.Enemy, 1.2f); kurt.Setup(new MonsterDef { Id = "boz_kurt", Scale = 0.9f });
+        var dev = new MonsterView { Name = "dev" };
+        Put(dev, -4.5f, 0, "Boss", 1.3f, SelectionRing.Boss, 2.6f); dev.Setup(new MonsterDef { Id = "tas_dev", Scale = 1.6f });
+        var c1 = new CharacterView { Name = "dusman" };
+        Put(c1, -0.5f, 0, "Düşman ırk", 0.75f, SelectionRing.Enemy, 2f); c1.Setup(CharacterClass.ClassWarrior, Faction.Second);
+        var c2 = new CharacterView { Name = "parti" };
+        Put(c2, 2.5f, 0, "Parti", 0.75f, SelectionRing.Party, 2f); c2.Setup(CharacterClass.ClassMage, Faction.First);
+        var c3 = new CharacterView { Name = "dost" };
+        Put(c3, 5.5f, 0, "Dost", 0.75f, SelectionRing.Friend, 2f); c3.Setup(CharacterClass.ClassPriest, Faction.First);
+        var npc = new NpcView { Name = "npc" };
+        Put(npc, 8.5f, 0, "NPC", 0.75f, SelectionRing.Npc, 2f); npc.Setup("tuccar");
+        var cam = new Camera3D { Fov = 45 };
+        stage.AddChild(cam);
+        cam.Position = new Vector3(0, 7.5f, 15f);
+        cam.LookAt(stage.Position + new Vector3(0, 0.6f, 0));
+        cam.MakeCurrent();
+        await Wait(2.0);
+        await Shot("halka_renkler");
+        foreach (var r in stage.FindChildren("Halka", "", true, false)) ((SelectionRing)r).Pop();
+        await Wait(0.05);
+        await Shot("halka_secilince");
+        await Wait(0.5);
+        cam.Position = new Vector3(1.5f, 3.2f, 5.5f);
+        cam.LookAt(stage.Position + new Vector3(1.5f, 0.8f, 0));
+        await Wait(0.3);
+        await Shot("halka_yakin");
+    }
 
     async Task MonsterLineup()
     {
