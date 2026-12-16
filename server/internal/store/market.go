@@ -51,6 +51,13 @@ type MarketOp struct {
 	Chars            []*Character // etkilenen çevrimiçi karakterlerin güncel hâli
 	Banks            []BankSave   // değişen ortak bankalar (bankaya koy/al karakterle aynı işlemde yazılır)
 	StallTitles      []StallTitle
+	WorldState       []WorldKV // kalıcı dünya durumu (world_state tablosu)
+}
+
+// WorldKV: world_state tablosunda bir anahtar ve JSON değeri.
+type WorldKV struct {
+	Key   string
+	Value []byte
 }
 
 // StallTitle: satıcının pazar meydanındaki tezgâhının tabelası.
@@ -134,6 +141,12 @@ func (s *Store) ApplyMarketOp(ctx context.Context, op *MarketOp) error {
 		}
 		for _, c := range op.Chars {
 			if _, err := tx.Exec(ctx, saveCharSQL, saveCharArgs(c)...); err != nil {
+				return err
+			}
+		}
+		for _, kv := range op.WorldState {
+			if _, err := tx.Exec(ctx, `INSERT INTO world_state (key, value, updated_at) VALUES ($1, $2, now())
+				ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`, kv.Key, string(kv.Value)); err != nil {
 				return err
 			}
 		}

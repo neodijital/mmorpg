@@ -87,6 +87,8 @@ sehir:
   tuccar: { ad: "Hermes", x: 613, z: 444 }
   # Eşya yükseltme (kurgu belgesi 10.4)
   demirci: { ad: "Hephaistos", x: 484, z: 448 }
+  # PvP tüccarı: PvP puanıyla Koruma Tılsımı ve Yüce Parşömen satar, haftalık PvP sıralamasını gösterir (kurgu 16.4)
+  pvp_tuccar: { ad: "Ares", x: 570, z: 420 }
   # Banka: hesabın üç karakteri de buraya koyduğu eşyaları görür ve alabilir (ortak banka)
   bankaci: { ad: "Crassus", x: 547, z: 391 }
   # Giriş ödülü ve günlük görevler (gorevler.yaml)
@@ -183,8 +185,8 @@ bekci:
 
 pvp:
   # Irklar arası PvP (kurgu 16, Yavuz kararı 16.12.2026). Şehir ve bütün bölgeler güvenlidir; öbür ırka yalnız
-  # haritalar.yaml'da "pvp: true" yazan haritada saldırılır (aynı ırk orada da saldıramaz). Hangi haritanın PvP
-  # haritası olacağı ve ırk kampları henüz belgede yok: pvp: true olan harita yokken PvP kapalıdır.
+  # haritalar.yaml'da "pvp: true" yazan haritada saldırılır (aynı ırk orada da saldıramaz): Savaş Ovası
+  # ve Sınır Savaşı'nın haritası War Camp Area.
   # Haritaya girmek (geçit) ve orada saldırmak için en az bu seviye gerekir.
   min_seviye: 35
   # Öbür ırktan birini öldürmek bu kadar puan verir; ölen bu kadar kaybeder (0'ın altına düşmez).
@@ -198,9 +200,21 @@ pvp:
   ayni_hedef_sinir: 3
   ayni_hedef_pencere_dk: 10
   # PvP haritasında ölen oyuncu ırkının kampında doğar ve bu kadar saniye öbür ırktan hasar almaz.
-  dogma_korumasi_sn: 10
+  # Yavuz kararı 16.12.2026: koruma yok, doğduğu gibi başlar (0).
+  dogma_korumasi_sn: 0
   # Haftalık sıralama pazartesi 00:00'da (Türkiye saati) sıfırlanır; toplam puan (harcanabilir) ayrıca saklanır.
-  # PvP tüccarı, haftanın ilk 10'unun Gold'u ve unvanı belgede henüz yazılmadı (kodda yok).
+  # Biten haftanın ilk 10'u Gold alır (çevrimdışıysa teslimat kutusuna) ve bir hafta adının altında unvan taşır.
+  # haftalik_odul: 1., 2., ... oyuncunun Gold'u (Yavuz kararı 16.12.2026, "şimdilik").
+  haftalik_odul: [10000000, 3000000, 2000000, 1000000, 1000000, 1000000, 1000000, 500000, 500000, 500000]
+  # unvanlar: 1., 2., ... sıranın unvanı; liste kısaysa sonuncusu sonraki sıralara da verilir.
+  unvanlar: ["Savaş Şampiyonu", "Savaş Kahramanı"]
+  # PvP tüccarı (şehirde, sehir.pvp_tuccar): toplam PvP puanıyla satar (kurgu 16.4). Fiyatlar Claude'un önerisi
+  # (Yavuz: "sen değer koy, sonra bakarız"): bir öldürme 10 puan; Tılsım ~30 öldürme, Yüce Parşömen ~100 öldürme.
+  # Gold'la satılmadıkları ve yalnız puanla alındıkları için Gold enflasyonunu etkilemezler; puanı oyundan çeker.
+  # Görünüm eşyaları oyunda henüz yok (görünüm sistemi gelince buraya eklenir).
+  tuccar:
+    - { esya: koruma_tilsimi, puan: 300 }
+    - { esya: yuce_parsomen,  puan: 1000 }
 
 # Oyun yöneticisi (GM) karakterleri: test için. Girişte en üst seviyeye çıkar, bütün binekleri öğrenir,
 # her eşyayı sınıf/seviye sınırı olmadan takar. Sohbete /gm yazınca komutlar çıkar (/ver silah, /temizle...).

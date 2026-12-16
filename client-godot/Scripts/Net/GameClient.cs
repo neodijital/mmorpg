@@ -80,6 +80,8 @@ namespace Mmo.Net
         /// Binekler: sahip olunanlar ve şu an binilen (girişte ve değişince gelir).
         public MountState Mounts { get; private set; }
         public event Action<MountState> OnMountState;
+        public event Action<GateListResponse> OnGateList;
+        public event Action<PvpRankingResponse> OnPvpRanking;
 
         NetConnection _login;
         NetConnection _game;
@@ -285,6 +287,19 @@ namespace Mmo.Net
         public async Task<UpgradeResponse> UpgradeAsync(int slot, bool useCharm = false) =>
             (await GameRequest(new Envelope { UpgradeReq = new UpgradeRequest { Slot = slot, UseCharm = useCharm } })).UpgradeResp;
 
+        /// Geçit taşının listesini iste (yanıt OnGateList).
+        public void GateList() => SendGame(new Envelope { GateListReq = new GateListRequest() });
+
+        /// Listeden seçilen haritaya git (geçidin yanında).
+        public void GateTravel(int mapId) => SendGame(new Envelope { GateTravelReq = new GateTravelRequest { MapId = mapId } });
+
+        /// PvP sıralaması, puanım ve PvP tüccarının malları (yanıt OnPvpRanking).
+        public void PvpRanking() => SendGame(new Envelope { PvpRankingReq = new PvpRankingRequest() });
+
+        /// PvP tüccarından al; başarılıysa güncel puan OnPvpRanking ile gelir, olmazsa hata mesajı.
+        public void PvpBuy(string itemId, int count) =>
+            SendGame(new Envelope { PvpBuyReq = new PvpBuyRequest { ItemId = itemId, Count = count } });
+
         // ---------------- Ana döngü ----------------
 
         /// Unity Update() içinden her karede çağır.
@@ -354,6 +369,8 @@ namespace Mmo.Net
                     OnMountState?.Invoke(Mounts);
                     break;
                 case Envelope.PayloadOneofCase.EventInvite: OnEventInvite?.Invoke(env.EventInvite); break;
+                case Envelope.PayloadOneofCase.GateListResp: OnGateList?.Invoke(env.GateListResp); break;
+                case Envelope.PayloadOneofCase.PvpRankingResp: OnPvpRanking?.Invoke(env.PvpRankingResp); break;
                 case Envelope.PayloadOneofCase.EventStatus: OnEventStatus?.Invoke(env.EventStatus); break;
                 case Envelope.PayloadOneofCase.EventNotice: OnEventNotice?.Invoke(env.EventNotice); break;
                 case Envelope.PayloadOneofCase.PartyState:

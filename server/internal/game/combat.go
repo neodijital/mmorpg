@@ -25,6 +25,15 @@ type resists struct {
 	Sword, Dagger        int32 // yüzde
 }
 
+// scaled: bütün dirençler k katı (Sınır Savaşı savunma bonusu).
+func (r resists) scaled(k float64) resists {
+	if k == 1 {
+		return r
+	}
+	f := func(v int32) int32 { return int32(math.Round(float64(v) * k)) }
+	return resists{f(r.Fire), f(r.Ice), f(r.Lightning), f(r.Sword), f(r.Dagger)}
+}
+
 func (r resists) of(elem string) int32 {
 	switch elem {
 	case gamedata.ElemFire:

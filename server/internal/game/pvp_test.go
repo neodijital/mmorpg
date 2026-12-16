@@ -1,6 +1,7 @@
 package game
 
 import (
+	"fmt"
 	"testing"
 	"time"
 
@@ -136,7 +137,8 @@ func TestPvPSameTargetLimit(t *testing.T) {
 	}
 }
 
-func TestPvPReviveAtCampWithProtection(t *testing.T) {
+// Ölen ırkının kampında doğar; koruma yok, doğduğu gibi başlar (Yavuz kararı 16.12.2026).
+func TestPvPReviveAtCampNoProtection(t *testing.T) {
 	w := pvpWorld()
 	a := pvpPlayer(t, w, 1, "Ali", 1, 40, 500, 500)
 	b := pvpPlayer(t, w, 2, "Elif", 2, 40, 501, 500)
@@ -147,12 +149,8 @@ func TestPvPReviveAtCampWithProtection(t *testing.T) {
 		t.Fatalf("ırkının kampında doğmalı: (%.0f, %.0f), kamp (%.0f, %.0f)", b.X, b.Z, cx, cz)
 	}
 	a.X, a.Z = b.X+1, b.Z
-	now := time.Now()
-	if w.canHurtPlayer(a, b, now) {
-		t.Fatal("doğunca 10 sn korunmalı")
-	}
-	if !w.canHurtPlayer(a, b, now.Add(11*time.Second)) {
-		t.Fatal("koruma 10 sn sonra bitmeli")
+	if !w.canHurtPlayer(a, b, time.Now()) {
+		t.Fatal("doğma koruması olmamalı")
 	}
 }
 
@@ -259,5 +257,97 @@ func TestPvPAreaSkill(t *testing.T) {
 	}
 	if friend.HP != fh {
 		t.Fatal("aynı ırka vurmamalı")
+	}
+}
+
+// Hafta bitince ilk 10 Gold (10M, 3M, 2M, 1M ×4, 500K ×3) ve unvan alır; çevrimdışıya teslimat.
+func TestPvPWeeklyAwards(t *testing.T) {
+	w := pvpWorld()
+	online := pvpPlayer(t, w, 1, "Ali", 1, 40, 100, 100)
+	gold := online.gold
+	prev := "2026-12-07"
+	w.pvpRankWeek = prev
+	w.pvpRank[online.char.ID] = &pvpRankEntry{charID: online.char.ID, name: "Ali", points: 500}
+	for i := int64(0); i < 11; i++ {
+		id := 100 + i
+		w.pvpRank[id] = &pvpRankEntry{charID: id, name: fmt.Sprintf("Oyuncu%02d", i), points: 400 - i}
+	}
+	now := time.Date(2026, 12, 14, 0, 1, 0, 0, istanbul)
+	w.rollPvPWeek(now)
+	if online.gold-gold != 10_000_000 || online.Title != "Savaş Şampiyonu" {
+		t.Fatalf("birinci 10M Gold ve unvan almalı: +%d %q", online.gold-gold, online.Title)
+	}
+	if w.pvpRankWeek != "2026-12-14" || len(w.pvpRank) != 0 {
+		t.Fatal("yeni haftada sıralama sıfırlanmalı")
+	}
+	if w.pvpAwards.Week != prev || len(w.pvpAwards.Titles) != 10 || w.pvpAwards.Titles[100] != "Savaş Kahramanı" {
+		t.Fatalf("ilk 10'a unvan: %+v", w.pvpAwards)
+	}
+	if _, ok := w.pvpAwards.Titles[110]; ok {
+		t.Fatal("11. oyuncu ödül almamalı")
+	}
+	// Aynı hafta ikinci kez verilmez.
+	before := online.gold
+	w.awardPvPWeek(prev, []*pvpRankEntry{{charID: online.char.ID, name: "Ali", points: 1}}, now)
+	if online.gold != before {
+		t.Fatal("aynı haftanın ödülü iki kez verilmemeli")
+	}
+	// Unvan bir hafta sonra düşer.
+	w.rollPvPWeek(now.Add(7*24*time.Hour + time.Hour))
+	if online.Title != "" {
+		t.Fatal("unvan bir hafta sonra düşmeli")
+	}
+	want := []int64{10_000_000, 3_000_000, 2_000_000, 1_000_000, 1_000_000, 1_000_000, 1_000_000, 500_000, 500_000, 500_000}
+	if got := w.data.Genel.PvP.HaftalikOdul; fmt.Sprint(got) != fmt.Sprint(want) {
+		t.Fatalf("haftalık ödül Yavuz'un kararından farklı: %v", got)
+	}
+}
+
+func TestPvPMerchant(t *testing.T) {
+	w := pvpWorld()
+	w.Populate()
+	n := w.data.Genel.Sehir.PvPTuccar
+	p := pvpPlayer(t, w, 1, "Ali", 1, 40, n.X+1, n.Z)
+	p.progress.PvP = &PvPProgress{Week: PvPWeek(time.Now()), WeekPoints: 50, Total: 350}
+	w.handlePvpBuy(p, 1, &pb.PvpBuyRequest{ItemId: "yuce_parsomen", Count: 1})
+	if p.inv.Count("yuce_parsomen") != 0 || p.progress.PvP.Total != 350 {
+		t.Fatal("puan yetmezse alınmamalı")
+	}
+	w.handlePvpBuy(p, 1, &pb.PvpBuyRequest{ItemId: "koruma_tilsimi", Count: 1})
+	if p.inv.Count("koruma_tilsimi") != 1 || p.progress.PvP.Total != 50 || p.progress.PvP.WeekPoints != 50 {
+		t.Fatalf("Tılsım 300 puan, toplamdan düşer (haftalık sıralama değişmez): %+v", p.progress.PvP)
+	}
+	w.handlePvpBuy(p, 1, &pb.PvpBuyRequest{ItemId: "hafif_parsomen", Count: 1})
+	if p.inv.Count("hafif_parsomen") != 0 {
+		t.Fatal("tüccarda olmayan eşya alınmamalı")
+	}
+	w.teleport(p, n.X+30, n.Z)
+	p.progress.PvP.Total = 1000
+	w.handlePvpBuy(p, 1, &pb.PvpBuyRequest{ItemId: "koruma_tilsimi", Count: 1})
+	if p.inv.Count("koruma_tilsimi") != 1 {
+		t.Fatal("tüccardan uzakta alınmamalı")
+	}
+}
+
+// Gerçek veride PvP haritası Savaş Ovası: geçitten ırkının kampına gidilir.
+func TestPvPMapThroughGate(t *testing.T) {
+	w := testWorld()
+	w.placeGates()
+	so := w.data.MapsByKod["savas_ovasi"]
+	if so == nil || !so.PvP || len(so.Kamplar) != 2 || len(so.Gecitler) != 2 {
+		t.Fatal("Savaş Ovası PvP haritası, iki kamp ve her kampta geçit olmalı")
+	}
+	c1, c2 := so.Kamplar[0], so.Kamplar[1]
+	if c1[0] > so.Size/4 || c1[1] > so.Size/4 || c2[0] < so.Size*3/4 || c2[1] < so.Size*3/4 {
+		t.Fatalf("kamplar karşılıklı köşelerde olmalı: %v %v", c1, c2)
+	}
+	p := cityGatePlayer(t, w, 1, "Elif", 2, 35)
+	w.handleGateTravel(p, &pb.GateTravelRequest{MapId: so.ID})
+	cx, cz := so.Camp(2)
+	if !within(p.X, p.Z, cx, cz, 4) {
+		t.Fatalf("elf kendi kampında çıkmalı: (%.0f, %.0f)", p.X, p.Z)
+	}
+	if !w.nearGate(p, 30) {
+		t.Fatal("kampın yanında dönüş geçidi olmalı")
 	}
 }

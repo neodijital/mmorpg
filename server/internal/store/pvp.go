@@ -32,3 +32,22 @@ func (s *Store) PvPWeek(ctx context.Context, week string) ([]PvPEntry, error) {
 	}
 	return out, rows.Err()
 }
+
+// LoadWorldState, kalıcı dünya durumunu okur (açılışta).
+func (s *Store) LoadWorldState(ctx context.Context) (map[string][]byte, error) {
+	rows, err := s.db.Query(ctx, `SELECT key, value FROM world_state`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[string][]byte{}
+	for rows.Next() {
+		var k string
+		var v []byte
+		if err := rows.Scan(&k, &v); err != nil {
+			return nil, err
+		}
+		out[k] = v
+	}
+	return out, rows.Err()
+}

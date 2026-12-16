@@ -292,10 +292,7 @@ func (w *World) gameDataMsg() *pb.Envelope {
 			md.Pvp, md.PvpMinLevel = true, d.Genel.PvP.MinSeviye
 		}
 		for _, g := range h.Gecitler {
-			mg := &pb.MapGate{Pos: &pb.Vec2{X: g.X, Z: g.Z}} // g.X zaten dünya koordinatı
-			if g.To != nil {
-				mg.TargetName, mg.TargetId = g.To.Ad, g.To.ID
-			}
+			mg := &pb.MapGate{Pos: &pb.Vec2{X: g.X, Z: g.Z}, TargetName: "Geçit"} // g.X zaten dünya koordinatı; liste açar
 			md.Gates = append(md.Gates, mg)
 		}
 		if h.Contains(d.Genel.Sehir.X, d.Genel.Sehir.Z) {

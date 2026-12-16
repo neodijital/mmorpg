@@ -16,6 +16,7 @@ public partial class NpcPrompt : Control
         "demirci" => "Eşya Yükseltme",
         "bankaci" => "Banka",
         "kahya" => "Ödüller · Görevler",
+        "pvp_tuccar" => "PvP Tüccarı",
         _ => "",
     };
 

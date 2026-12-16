@@ -50,16 +50,14 @@ func TestMapsLayoutAndAreas(t *testing.T) {
 	if kul == nil || kul.Seviye.Min != 34 || kul.Seviye.Max != 60 {
 		t.Fatalf("Kül Dağları haritası yok ya da seviyesi yanlış: %+v", kul)
 	}
-	gecitVar := func(from, to string) bool {
-		for _, g := range d.MapsByKod[from].Gecitler {
-			if g.Hedef == to {
-				return true
-			}
+	// Her (etkinlik dışı) haritada geçit taşı var; taşa dokununca bütün haritaların listesi açılır.
+	for _, h := range d.Maps {
+		if !d.IsEventMap(h) && len(h.Gecitler) == 0 {
+			t.Fatalf("%s haritasında geçit yok", h.Ad)
 		}
-		return false
-	}
-	if !gecitVar("cayirlar", "kul") || !gecitVar("kanyon", "kul") || !gecitVar("kul", "cayirlar") {
-		t.Fatal("Kül Dağları'na şehirden ve Kanyon'dan geçit, oradan şehre dönüş geçidi olmalı")
+		if !h.PvP && len(h.Gecitler) > 1 {
+			t.Fatalf("%s haritasında tek geçit olmalı", h.Ad)
+		}
 	}
 	kulBoss := 0
 	for _, b := range d.Bosses {
@@ -84,29 +82,56 @@ func TestGateTeleportsToOtherMap(t *testing.T) {
 	d := w.data
 	var g *gate
 	for i := range w.gates {
-		if w.gates[i].cfg.Hedef == "orman" && w.gates[i].from.ID == 1 {
+		if w.gates[i].from.ID == 1 {
 			g = &w.gates[i]
 		}
 	}
 	if g == nil {
-		t.Fatal("şehirde ormana giden geçit yok")
+		t.Fatal("şehirde geçit yok")
 	}
 	p, c := join(t, w, 1, "Gezgin", g.cfg.X, g.cfg.Z-3)
 	w.doTick()
 	c.drain()
 
-	// Eski istemci (0.4.0) geçitten geçemez: öbür haritada yürüyemezdi.
+	// Eski istemci (0.40.0 ve öncesi) listeyi bilmez: taşa gelince güncelleme uyarısı alır, ışınlanmaz.
 	time.Sleep(100 * time.Millisecond)
-	w.handleMove(p, &pb.MoveRequest{Position: &pb.Vec2{X: g.cfg.X, Z: g.cfg.Z - 2}, Moving: true})
+	w.handleMove(p, &pb.MoveRequest{Position: &pb.Vec2{X: g.cfg.X, Z: g.cfg.Z - 1}, Moving: true})
 	if !w.onCityMap(p.X, p.Z) {
 		t.Fatal("eski istemci geçitten geçmemeli")
 	}
-	w.teleport(p, g.cfg.X, g.cfg.Z-3)
 	c.drain()
 
-	p.clientVer = gateMinClient
-	time.Sleep(100 * time.Millisecond)
-	w.handleMove(p, &pb.MoveRequest{Position: &pb.Vec2{X: g.cfg.X, Z: g.cfg.Z - 2}, Moving: true})
+	// Liste: bulunulan harita dışındaki haritalar; etkinlik haritaları (savaş yokken) listede değil.
+	p.clientVer = gateListMinClient
+	w.handleGateList(p, 3)
+	var list *pb.GateListResponse
+	for list == nil {
+		list = c.next(t).GetGateListResp()
+	}
+	names := map[string]*pb.GateListEntry{}
+	for _, e := range list.Entries {
+		names[e.Name] = e
+	}
+	if names["Çayırlar"] != nil || names["Fısıldayan Orman"] == nil || names["Kül Dağları"] == nil {
+		t.Fatalf("liste yanlış: %v", list.Entries)
+	}
+	if names["Er Meydanı"] != nil || names["War Camp Area"] != nil {
+		t.Fatal("etkinlik haritaları listede olmamalı")
+	}
+	if e := names["Savaş Ovası"]; e == nil || !e.Pvp || e.Available {
+		t.Fatalf("PvP haritası 35 altına kapalı görünmeli: %v", e)
+	}
+
+	// Taştan uzakta liste açılmaz.
+	w.teleport(p, g.cfg.X+20, g.cfg.Z)
+	c.drain()
+	w.handleGateTravel(p, &pb.GateTravelRequest{MapId: 2})
+	if !w.onCityMap(p.X, p.Z) {
+		t.Fatal("taştan uzakta gidilmemeli")
+	}
+	w.teleport(p, g.cfg.X, g.cfg.Z-3)
+	c.drain()
+	w.handleGateTravel(p, &pb.GateTravelRequest{MapId: 2})
 	ex, ez := d.MapsByKod["orman"].Entry()
 	if !within(p.X, p.Z, ex, ez, 3) {
 		t.Fatalf("oyuncu orman girişine ışınlanmalıydı: (%.0f, %.0f)", p.X, p.Z)

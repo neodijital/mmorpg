@@ -82,7 +82,21 @@ func main() {
 		sellers[id] = game.SellerInfo{Class: b.Class, Faction: b.Faction, Level: b.Level, Title: b.Title}
 	}
 	world.LoadStalls(sellers)
-	week := game.PvPWeek(time.Now())
+	ws, err := st.LoadWorldState(ctx)
+	if err != nil {
+		app.Fatal(log, "dünya durumu okunamadı", err)
+	}
+	world.LoadWorldState(ws)
+	now := time.Now()
+	week := game.PvPWeek(now)
+	// Sunucu pazartesi 00:00'da kapalıydıysa geçen haftanın PvP ödülü şimdi verilir.
+	if prev := game.PvPWeek(now.AddDate(0, 0, -7)); world.PvPAwardedWeek() != prev && world.PvPAwardedWeek() != week {
+		last, err := st.PvPWeek(ctx, prev)
+		if err != nil {
+			app.Fatal(log, "geçen haftanın PvP sıralaması okunamadı", err)
+		}
+		world.AwardPvPWeek(prev, last, now)
+	}
 	pvp, err := st.PvPWeek(ctx, week)
 	if err != nil {
 		app.Fatal(log, "PvP sıralaması okunamadı", err)

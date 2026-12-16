@@ -337,7 +337,7 @@ func (w *World) rewardPartyKill(pt *Party, killer *Player, m *Monster) {
 	total := float64(m.xp) * (1 + cfg.XPBonusUyeBasina*float64(n-1))
 	each := int64(math.Round(total / float64(n)))
 	for _, p := range share {
-		xp := greyXP(w.data, each, p.Level, m.Level)
+		xp := w.xpWithBonus(p, greyXP(w.data, each, p.Level, m.Level), time.Now())
 		w.sendSystem(p, fmt.Sprintf("%s öldü (parti, %d kişi): +%d XP", def.Ad, n, xp))
 		w.addXP(p, xp)
 		w.questKill(p, def.Kod)

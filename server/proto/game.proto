@@ -493,6 +493,30 @@ message MountState {
   int32 cooldown_ms = 3;       // bir sonraki bin/in'e kalan süre
 }
 
+// Geçit taşı (istemci 0.41.0+, protokol 4): her haritada bir geçit; dokununca gidilebilecek haritaların listesi açılır.
+// Sınır Savaşı açıkken listede War Camp Area da görünür.
+message GateListRequest {}
+
+message GateListEntry {
+  int32 map_id = 1;
+  string name = 2;
+  int32 min_level = 3;      // haritanın seviye bandı (0: yok)
+  int32 max_level = 4;
+  bool available = 5;       // şu an gidilebilir mi
+  string note = 6;          // gidilemiyorsa nedeni ya da kısa bilgi ("PvP · en az 35. seviye", "Sınır Savaşı sürüyor")
+  bool pvp = 7;
+  bool event = 8;           // etkinlik (Sınır Savaşı) haritası
+}
+
+message GateListResponse {
+  repeated GateListEntry entries = 1;
+  string error = 2;         // boş değilse liste açılmaz (geçidin yanında değilsin vb.)
+}
+
+message GateTravelRequest {
+  int32 map_id = 1;
+}
+
 // Haftalık PvP sıralaması (kurgu 16.3): ilk 10 ve benim puanım.
 message PvpRankingRequest {}
 
@@ -511,6 +535,18 @@ message PvpRankingResponse {
   int32 my_rank = 3;               // 0: sıralamada değilim (bu hafta puanım yok)
   int64 my_week = 4;
   int64 my_total = 5;
+  repeated PvpShopItem shop = 6;   // PvP tüccarının malları (toplam puanla alınır)
+}
+
+message PvpShopItem {
+  string item_id = 1;
+  int64 price = 2;   // PvP puanı
+}
+
+// PvP tüccarından al (Ares'in yanında). Yanıt: güncel PvpRankingResponse + sistem mesajı.
+message PvpBuyRequest {
+  string item_id = 1;
+  int32 count = 2;
 }
 
 // Bin (mount_id = binek) ya da in (mount_id boş veya zaten bindiği binek).
@@ -1106,5 +1142,10 @@ message Envelope {
     // PvP (160-169)
     PvpRankingRequest pvp_ranking_req = 160;
     PvpRankingResponse pvp_ranking_resp = 161;
+    PvpBuyRequest pvp_buy_req = 162;
+    // geçit (170-172)
+    GateListRequest gate_list_req = 170;
+    GateListResponse gate_list_resp = 171;
+    GateTravelRequest gate_travel_req = 172;
   }
 }

@@ -82,6 +82,7 @@ type Sehir struct {
 	// Tellal: pazar meydanında durur, ara ara meydandaki tezgâhları ve yeni malları duyurur.
 	Tellal        NPC     `yaml:"tellal"`
 	Demirci       NPC     `yaml:"demirci"`
+	PvPTuccar     NPC     `yaml:"pvp_tuccar"` // PvP puanıyla satan tüccar (kurgu 16.4; mallar genel.yaml → pvp.tuccar)
 	Kahya         NPC     `yaml:"kahya"`
 	Bankaci       NPC     `yaml:"bankaci"` // hesabın ortak bankası
 	IslemMesafesi float32 `yaml:"islem_mesafesi"`
@@ -237,15 +238,24 @@ type BekciKurali struct {
 
 // PvPKurali: ırklar arası PvP (kurgu 16). Açıklamalar genel.yaml → pvp.
 type PvPKurali struct {
-	MinSeviye          int32   `yaml:"min_seviye"`
-	OldurmePuani       int64   `yaml:"oldurme_puani"`
-	OlumPuani          int64   `yaml:"olum_puani"`
-	SeviyeFarki        int32   `yaml:"seviye_farki"`
-	DusukCarpan        float64 `yaml:"dusuk_carpan"`
-	YuksekCarpan       float64 `yaml:"yuksek_carpan"`
-	AyniHedefSinir     int     `yaml:"ayni_hedef_sinir"`
-	AyniHedefPencereDk float64 `yaml:"ayni_hedef_pencere_dk"`
-	DogmaKorumasiSn    float64 `yaml:"dogma_korumasi_sn"`
+	MinSeviye          int32    `yaml:"min_seviye"`
+	OldurmePuani       int64    `yaml:"oldurme_puani"`
+	OlumPuani          int64    `yaml:"olum_puani"`
+	SeviyeFarki        int32    `yaml:"seviye_farki"`
+	DusukCarpan        float64  `yaml:"dusuk_carpan"`
+	YuksekCarpan       float64  `yaml:"yuksek_carpan"`
+	AyniHedefSinir     int      `yaml:"ayni_hedef_sinir"`
+	AyniHedefPencereDk float64  `yaml:"ayni_hedef_pencere_dk"`
+	DogmaKorumasiSn    float64  `yaml:"dogma_korumasi_sn"`
+	HaftalikOdul       []int64  `yaml:"haftalik_odul"` // haftanın 1., 2., ... oyuncusunun Gold'u (en fazla 10)
+	Unvanlar           []string `yaml:"unvanlar"`      // 1., 2., ... sıranın unvanı; liste kısaysa sonuncusu sonrakilere
+	Tuccar             []PvPMal `yaml:"tuccar"`        // PvP tüccarının malları
+}
+
+// PvPMal: PvP tüccarında bir eşya ve PvP puanı fiyatı.
+type PvPMal struct {
+	Esya string `yaml:"esya"`
+	Puan int64  `yaml:"puan"`
 }
 
 // GM: oyun yöneticisi (test) karakterleri. Girişte en üst seviyeye çıkar, bütün binekleri öğrenir, her eşyayı
@@ -567,13 +577,10 @@ type areasFile struct {
 
 // ---------------- haritalar.yaml ----------------
 
-// Gecit, haritadaki bir ışınlanma taşı: üstüne yürüyen oyuncu hedef haritanın girişine geçer.
+// Gecit, haritadaki bir geçit taşı: dokununca gidilebilecek haritaların listesi açılır (game/maps.go).
 type Gecit struct {
-	Hedef string  `yaml:"hedef"`
-	X     float32 `yaml:"x"`
-	Z     float32 `yaml:"z"`
-
-	To *Harita `yaml:"-"`
+	X float32 `yaml:"x"`
+	Z float32 `yaml:"z"`
 }
 
 // Dukkan, bir bölgedeki tüccar NPC'si (haritalar.yaml → tuccar). Şehirdeki ana Tüccar genel.yaml'dadır.
@@ -653,7 +660,7 @@ type Event struct {
 	SureDk    int      `yaml:"sure_dk"`
 	MinSeviye int32    `yaml:"min_seviye"`
 	Acik      *bool    `yaml:"acik"` // yazılmazsa açık
-	Tur       string   `yaml:"tur"`  // dalga | hazine
+	Tur       string   `yaml:"tur"`  // dalga | hazine | sinir
 	Gunler    []string `yaml:"gunler"`
 	Odul      struct {
 		Herkes string   `yaml:"herkes"`
@@ -666,11 +673,30 @@ type Event struct {
 		Adet    int     `yaml:"adet"`
 		Yaricap float32 `yaml:"yaricap"`
 	} `yaml:"hazine"`
+	Sinir SinirSavasi `yaml:"sinir"`
 
 	Map   *Harita               `yaml:"-"`
 	Times [][2]int              `yaml:"-"` // [saat, dakika]
 	Days  map[time.Weekday]bool `yaml:"-"` // boşsa her gün
 	Waves [][]MonsterCount      `yaml:"-"`
+}
+
+// SinirSavasi: haftalık Sınır Savaşı'nın kuralları (kurgu 16.2; etkinlikler.yaml → tur: sinir).
+type SinirSavasi struct {
+	Bayraklar        []Bayrak `yaml:"bayraklar"`
+	BayrakYaricap    float32  `yaml:"bayrak_yaricap"`     // bayrağı tutmak için bu kadar yakın durulur (m)
+	EleGecirmeSn     int      `yaml:"ele_gecirme_sn"`     // bayrağın yanında yalnız bir ırk bu kadar durunca bayrak onun olur
+	DakikaPuani      int64    `yaml:"dakika_puani"`       // tutulan her bayrak ırkına dakikada bu kadar puan verir
+	KazananXPBonusu  float64  `yaml:"kazanan_xp_bonusu"`  // kazanan ırk bu oranda fazla XP alır
+	KazananBonusSaat float64  `yaml:"kazanan_bonus_saat"` // ... bu kadar saat
+	AzIrkSavunma     float64  `yaml:"az_irk_savunma"`     // savaşta sayıca az olan ırkın savunma bonusu
+}
+
+// Bayrak: Sınır Savaşı haritasındaki bir bayrak (haritanın kendi koordinatı).
+type Bayrak struct {
+	Ad string  `yaml:"ad"`
+	X  float32 `yaml:"x"`
+	Z  float32 `yaml:"z"`
 }
 
 // MonsterCount: bir dalgadaki canavar türü ve sayısı.
@@ -1538,6 +1564,19 @@ func Load(dir string) (*Data, error) {
 		v.YuksekCarpan < 0 || v.AyniHedefSinir < 0 || v.AyniHedefPencereDk < 0 || v.DogmaKorumasiSn < 0 {
 		bad("genel.yaml: pvp değerleri eksi olamaz")
 	}
+	for _, m := range g.PvP.Tuccar {
+		if m.Puan <= 0 {
+			bad("genel.yaml: pvp.tuccar: %s fiyatı 0'dan büyük olmalı", m.Esya)
+		}
+	}
+	if len(g.PvP.HaftalikOdul) > 10 {
+		bad("genel.yaml: pvp.haftalik_odul en fazla 10 sıra")
+	}
+	for _, v := range g.PvP.HaftalikOdul {
+		if v < 0 {
+			bad("genel.yaml: pvp.haftalik_odul eksi olamaz")
+		}
+	}
 	if g.Parti.EnFazlaSeviyeFarki < 0 {
 		bad("genel.yaml: parti.en_fazla_seviye_farki eksi olamaz (0 = sınır yok)")
 	}
@@ -1644,12 +1683,8 @@ func (d *Data) loadEvents(ef *eventsFile, bad func(string, ...any)) {
 		case e.Map == d.Maps[0]:
 			bad("etkinlikler.yaml: %s: etkinlik şehrin haritasında olamaz", e.Kod)
 		default:
-			for _, h := range d.Maps {
-				for _, g := range h.Gecitler {
-					if g.To == e.Map {
-						bad("etkinlikler.yaml: %s: %s haritasından etkinlik haritasına (%s) geçit olmamalı", e.Kod, h.Kod, e.Map.Kod)
-					}
-				}
+			if len(e.Map.Gecitler) > 0 {
+				bad("etkinlikler.yaml: %s: etkinlik haritasında (%s) geçit olmamalı", e.Kod, e.Map.Kod)
 			}
 		}
 		if e.SureDk < 1 || e.SureDk > 180 {
@@ -1723,8 +1758,26 @@ func (d *Data) loadEvents(ef *eventsFile, bad func(string, ...any)) {
 			if e.Hazine.Yaricap < 10 {
 				bad("etkinlikler.yaml: %s: hazine.yaricap en az 10 olmalı", e.Kod)
 			}
+		case "sinir":
+			sv := &e.Sinir
+			if e.Map != nil && (!e.Map.PvP || len(e.Map.Kamplar) != 2) {
+				bad("etkinlikler.yaml: %s: Sınır Savaşı haritası pvp: true olmalı ve iki ırk kampı olmalı", e.Kod)
+			}
+			if len(sv.Bayraklar) == 0 {
+				bad("etkinlikler.yaml: %s: Sınır Savaşı'nda en az bir bayrak olmalı", e.Kod)
+			}
+			for i := range sv.Bayraklar {
+				b := &sv.Bayraklar[i]
+				if e.Map != nil && (b.X < 0 || b.Z < 0 || b.X > e.Map.Size || b.Z > e.Map.Size) {
+					bad("etkinlikler.yaml: %s: %s haritanın dışında", e.Kod, b.Ad)
+				}
+			}
+			if sv.BayrakYaricap <= 0 || sv.EleGecirmeSn < 1 || sv.DakikaPuani < 0 || sv.KazananXPBonusu < 0 ||
+				sv.KazananBonusSaat < 0 || sv.AzIrkSavunma < 0 {
+				bad("etkinlikler.yaml: %s: sinir değerleri eksik ya da eksi", e.Kod)
+			}
 		default:
-			bad("etkinlikler.yaml: %s: tur %q tanınmıyor (dalga veya hazine)", e.Kod, e.Tur)
+			bad("etkinlikler.yaml: %s: tur %q tanınmıyor (dalga, hazine veya sinir)", e.Kod, e.Tur)
 		}
 		d.Events = append(d.Events, e)
 	}
@@ -1787,6 +1840,11 @@ func (d *Data) validateUpgrade(bad func(string, ...any)) {
 			bad("yukseltme.yaml: koruma_tilsimi %q esyalar.yaml'da yok", u.KorumaTilsimi)
 		} else if it.Fiyat != 0 || it.Dukkanda {
 			bad("yukseltme.yaml: Koruma Tılsımı NPC'de satılmaz (esyalar.yaml'da fiyat: 0 olmalı)")
+		}
+	}
+	for _, m := range d.Genel.PvP.Tuccar {
+		if d.Items[m.Esya] == nil {
+			bad("genel.yaml: pvp.tuccar: %q esyalar.yaml'da yok", m.Esya)
 		}
 	}
 	if u.YanmaBaslangici < 1 {
@@ -1917,14 +1975,8 @@ func (d *Data) loadMaps(hf *mapsFile, bad func(string, ...any)) {
 	for _, h := range d.Maps {
 		for j := range h.Gecitler {
 			g := &h.Gecitler[j]
-			g.To = d.MapsByKod[g.Hedef]
-			switch {
-			case g.To == nil:
-				bad("haritalar.yaml: %s: geçit hedefi %q yok", h.Kod, g.Hedef)
-			case g.To == h:
-				bad("haritalar.yaml: %s: geçit kendi haritasına gidemez", h.Kod)
-			case g.X < 0 || g.Z < 0 || g.X > h.Size || g.Z > h.Size:
-				bad("haritalar.yaml: %s: %s geçidi haritanın dışında", h.Kod, g.Hedef)
+			if g.X < 0 || g.Z < 0 || g.X > h.Size || g.Z > h.Size {
+				bad("haritalar.yaml: %s: geçit haritanın dışında", h.Kod)
 			}
 			g.X += h.OffX
 		}

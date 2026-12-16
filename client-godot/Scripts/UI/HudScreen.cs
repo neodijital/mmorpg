@@ -26,6 +26,8 @@ public partial class HudScreen : UiScreen
     public MarketWindow Market { get; private set; }
     public TreasuryWindow Treasury { get; private set; }
     public MountWindow Mounts { get; private set; }
+    public GateWindow Gates { get; private set; }
+    public PvpWindow Pvp { get; private set; }
     public SmithWindow Smith { get; private set; }
     public BankWindow Bank { get; private set; }
     public KahyaWindow Kahya { get; private set; }
@@ -147,6 +149,8 @@ public partial class HudScreen : UiScreen
         AddChild(PartyFrame);
         UiKit.Corner(PartyFrame, 0f, 0f, new Vector2(796, 222), new Vector2(300, 0)); // boyu satır sayısına göre uzar (boş yer dokunmayı engellemesin)
         Mounts = AddWindow(new MountWindow { Name = "Binek" });
+        Gates = AddWindow(new GateWindow { Name = "Gecit" });
+        Pvp = AddWindow(new PvpWindow { Name = "PvP" });
         Trade = AddWindow(new TradeWindow { Name = "Takas" });
         Chest = new ChestWindow { Name = "Sandik" };
         AddChild(Chest);
@@ -482,6 +486,20 @@ public partial class HudScreen : UiScreen
     {
         CloseWindows();
         Market.OpenStall(seller, title);
+    }
+
+    /// Geçit taşı: gidilebilecek haritaların listesi.
+    public void OpenGates()
+    {
+        CloseWindows();
+        Gates.Request();
+    }
+
+    /// PvP tüccarı: sıralama, puanım ve puanla alınan mallar.
+    public void OpenPvp()
+    {
+        CloseWindows();
+        Pvp.Request();
     }
 
     /// Hazinedar: kutuları/ödülleri açma.
@@ -842,6 +860,8 @@ public partial class HudScreen : UiScreen
         if (Smith.Visible && !(PlayerCombat.Instance?.NearNpc("demirci") ?? true)) Smith.Close();
         if (Bank.Visible && !(PlayerCombat.Instance?.NearNpc("bankaci") ?? true)) Bank.Close();
         if (Treasury.Visible && !(PlayerCombat.Instance?.NearNpc("hazinedar") ?? true)) Treasury.Close();
+        if (Pvp.Visible && !(PlayerCombat.Instance?.NearNpc("pvp_tuccar") ?? true)) Pvp.Close();
+        if (Gates.Visible && !(PlayerCombat.Instance?.NearNpc(GateView.TypeId) ?? true)) Gates.Close();
         if (Kahya.Visible && !(PlayerCombat.Instance?.NearNpc("kahya") ?? true)) Kahya.Close();
         Quests.CheckNear();
     }

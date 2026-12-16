@@ -6,16 +6,23 @@ import (
 	"time"
 
 	"mmo/internal/gamedata"
+	"mmo/internal/pb"
 )
 
 // Çoklu harita (kurgu belgesi "13. İçerik planı"): bütün haritalar tek bir dünyada, X ekseninde
 // yan yana ve aralarında boşluk olacak şekilde dizilir. Görüş alanı (AOI) haritalar arası
 // boşluktan çok küçük olduğu için oyuncular yalnızca kendi haritasındakileri görür.
-// Haritalar arası geçiş, haritalar.yaml'daki geçit taşlarıyla olur.
+// Haritalar arası geçiş, haritalar.yaml'daki geçit taşlarıyla olur: her haritada bir geçit (PvP haritasında her
+// kampta bir), dokununca gidilebilecek haritaların listesi açılır (Yavuz kararı 16.12.2026).
 
 const (
-	gateTypeID  = "gecit"
-	gateTrigger = 2.5 // geçit taşına bu kadar yaklaşan ışınlanır (metre)
+	gateTypeID = "gecit"
+	gateUse    = 6.0 // geçit listesini açmak ve gitmek için taşa en fazla bu kadar yakın olmalı (metre)
+	gateWarn   = 2.5 // liste bilmeyen eski istemci taşın bu kadar yakınına gelince güncelleme uyarısı
+
+	// gateListMinClient: geçit listesini bilen en eski istemci (0.41.0). Eskiler taşın üstüne yürüyünce
+	// "oyunu güncelle" uyarısı alır.
+	gateListMinClient = 4
 
 	// gateMinClient: geçitleri kullanabilen en eski istemci (Settings.ClientVersion). Daha eski
 	// istemciler (0.4.0 ve öncesi) yalnızca ilk haritayı tanır; başka haritaya geçince yürüyemez.
@@ -60,6 +67,14 @@ func (w *World) homePoint(x, z float32) (float32, float32) {
 	return h.Entry()
 }
 
+// playerHome, oyuncunun dönüş noktası: PvP haritasında ırkının kampı (etkinlik haritası değilse), yoksa homePoint.
+func (w *World) playerHome(p *Player) (float32, float32) {
+	if h := w.pvpMap(p.X, p.Z); h != nil && !w.data.IsEventMap(h) {
+		return h.Camp(int32(p.Faction))
+	}
+	return w.homePoint(p.X, p.Z)
+}
+
 // recall, oyuncuyu bulunduğu haritanın dönüş noktasına ışınlar ("Dönüş" tuşu ya da /sehir).
 func (w *World) recall(p *Player, now time.Time) {
 	switch {
@@ -78,7 +93,7 @@ func (w *World) recall(p *Player, now time.Time) {
 	p.lastRecall = now
 	p.target = 0
 	p.openChest = 0
-	x, z := w.homePoint(p.X, p.Z)
+	x, z := w.playerHome(p)
 	w.teleport(p, x+float32(w.rng.Float64()*4-2), z+float32(w.rng.Float64()*4-2))
 	p.stateDirty = true
 	if w.onCityMap(p.X, p.Z) {
@@ -143,7 +158,7 @@ func (w *World) placeGates() {
 		for i := range h.Gecitler {
 			g := &h.Gecitler[i]
 			w.nextID++
-			e := &Entity{ID: w.nextID, Kind: KindNPC, Name: "Geçit: " + gateName(g.To), TypeID: gateTypeID,
+			e := &Entity{ID: w.nextID, Kind: KindNPC, Name: "Geçit", TypeID: gateTypeID,
 				X: g.X, Z: g.Z, HP: 1, MaxHP: 1, Level: 1, cell: -1}
 			w.npcs[e.ID] = e
 			w.grid.Add(e)
@@ -152,37 +167,118 @@ func (w *World) placeGates() {
 	}
 }
 
-// checkGate, oyuncu bir geçit taşının üstüne geldiyse hedef haritanın girişine ışınlar.
-func (w *World) checkGate(p *Player) {
+// nearGate, oyuncu bir geçit taşının r metre yakınında mı.
+func (w *World) nearGate(p *Player, r float32) bool {
 	for _, g := range w.gates {
-		if !within(p.X, p.Z, g.cfg.X, g.cfg.Z, gateTrigger) {
+		if within(p.X, p.Z, g.cfg.X, g.cfg.Z, r) {
+			return true
+		}
+	}
+	return false
+}
+
+// checkGate: geçit listesini bilmeyen eski istemci taşın üstüne gelince güncelleme uyarısı alır.
+func (w *World) checkGate(p *Player) {
+	if p.clientVer >= gateListMinClient || !w.nearGate(p, gateWarn) {
+		return
+	}
+	if time.Since(p.lastGateWarn) > 5*time.Second {
+		p.lastGateWarn = time.Now()
+		w.sendSystem(p, "Geçitleri kullanmak için oyunu güncelle (oyunu kapatıp aç, Güncelle'ye bas).")
+	}
+}
+
+// gateEntries, geçit listesi: bulunulan harita dışındaki bütün haritalar (etkinlik haritaları yalnız
+// Sınır Savaşı sürerken). Sıra haritalar.yaml'daki sıra.
+func (w *World) gateEntries(p *Player) []*pb.GateListEntry {
+	here := w.data.MapAt(p.X, p.Z)
+	var out []*pb.GateListEntry
+	for _, h := range w.data.Maps {
+		if h == here {
 			continue
 		}
-		to := g.cfg.To
-		if p.clientVer < gateMinClient {
-			if time.Since(p.lastGateWarn) > 5*time.Second {
-				p.lastGateWarn = time.Now()
-				w.sendSystem(p, "Geçitleri kullanmak için oyunu güncelle (oyunu kapatıp aç, Güncelle'ye bas).")
+		e := &pb.GateListEntry{MapId: h.ID, Name: h.Ad, MinLevel: h.Seviye.Min, MaxLevel: h.Seviye.Max, Pvp: h.PvP, Available: true}
+		if w.data.IsEventMap(h) {
+			ev := w.borderEventFor(h)
+			if ev == nil || ev.phase != evRunning {
+				continue // Sınır Savaşı açık değilken listede yok
 			}
-			return
+			e.Event = true
+			e.Note = fmt.Sprintf("%s sürüyor · en az %d. seviye", ev.cfg.Ad, ev.cfg.MinSeviye)
+			if p.Level < ev.cfg.MinSeviye {
+				e.Available = false
+			}
+		} else if h.PvP {
+			e.Note = fmt.Sprintf("PvP · en az %d. seviye", w.data.Genel.PvP.MinSeviye)
+			if p.Level < w.data.Genel.PvP.MinSeviye {
+				e.Available = false
+			}
 		}
-		if w.pvpGateBlocked(p, to) {
-			return
-		}
-		x, z := to.Entry()
-		if to.PvP {
-			x, z = to.Camp(int32(p.Faction)) // PvP haritasında ırkının kampında çıkar
-		}
-		p.target = 0
-		p.openChest = 0
-		w.teleport(p, x+float32(w.rng.Float64()*4-2), z+float32(w.rng.Float64()*4-2))
-		p.stateDirty = true
-		w.sendSystem(p, fmt.Sprintf("%s bölgesine geçtin.", gateName(to)))
-		if to.Seviye.Min > 0 && p.Level < to.Seviye.Min {
-			w.sendSystem(p, fmt.Sprintf("Dikkat: buradaki canavarlar %d. seviyeden başlıyor.", to.Seviye.Min))
-		}
-		p.lastMove = time.Now()
+		out = append(out, e)
+	}
+	return out
+}
+
+// handleGateList: geçide dokunan oyuncuya liste.
+func (w *World) handleGateList(p *Player, seq uint32) {
+	resp := &pb.GateListResponse{}
+	switch {
+	case p.Dead:
+		resp.Error = "Ölüyken geçit kullanılamaz."
+	case !w.nearGate(p, gateUse):
+		resp.Error = "Geçit taşının yanına git."
+	default:
+		resp.Entries = w.gateEntries(p)
+	}
+	if p.conn != nil {
+		p.conn.Send(&pb.Envelope{Seq: seq, Payload: &pb.Envelope_GateListResp{GateListResp: resp}})
+	}
+}
+
+// handleGateTravel: listeden seçilen haritaya ışınlar. PvP haritasında ve Sınır Savaşı'nda ırkının kampında çıkar.
+func (w *World) handleGateTravel(p *Player, req *pb.GateTravelRequest) {
+	to := w.data.MapsByID[req.MapId]
+	switch {
+	case p.Dead:
+		w.sendSystem(p, "Ölüyken geçit kullanılamaz.")
 		return
+	case !w.nearGate(p, gateUse):
+		w.sendSystem(p, "Geçit taşının yanına git.")
+		return
+	case to == nil || to == w.data.MapAt(p.X, p.Z):
+		return
+	}
+	gx, gz := p.X, p.Z
+	var ev *eventRun
+	if w.data.IsEventMap(to) {
+		ev = w.borderEventFor(to)
+		if ev == nil || ev.phase != evRunning {
+			w.sendSystem(p, "Bu savaş şu an açık değil.")
+			return
+		}
+		if p.Level < ev.cfg.MinSeviye {
+			w.sendSystem(p, fmt.Sprintf("%s için en az %d. seviye olmalısın.", ev.cfg.Ad, ev.cfg.MinSeviye))
+			return
+		}
+	} else if w.pvpGateBlocked(p, to) {
+		return
+	}
+	x, z := to.Entry()
+	if to.PvP {
+		x, z = to.Camp(int32(p.Faction)) // ırkının kampında çıkar
+	}
+	p.target = 0
+	p.openChest = 0
+	w.teleport(p, x+float32(w.rng.Float64()*4-2), z+float32(w.rng.Float64()*4-2))
+	p.stateDirty = true
+	p.lastMove = time.Now()
+	if ev != nil {
+		w.joinBorder(p, ev, gx, gz)
+		return
+	}
+	w.sendSystem(p, fmt.Sprintf("%s bölgesine geçtin.", gateName(to)))
+	if to.Seviye.Min > 0 && p.Level < to.Seviye.Min {
+		w.sendSystem(p, fmt.Sprintf("Dikkat: buradaki canavarlar %d. seviyeden başlıyor.", to.Seviye.Min))
 	}
 }
 

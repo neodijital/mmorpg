@@ -192,6 +192,10 @@ func (d *Data) buildTerrain(bad func(string, ...any)) {
 			def.Flats = append(def.Flats, terrain.Flat{X: g.X - h.OffX, Z: g.Z, R: 8, Blend: 14})
 			keep = append(keep, circle{g.X - h.OffX, g.Z, 30})
 		}
+		for _, c := range h.Kamplar { // PvP ırk kampları
+			def.Flats = append(def.Flats, terrain.Flat{X: c[0], Z: c[1], R: 20, Blend: 20})
+			keep = append(keep, circle{c[0], c[1], 50})
+		}
 		for _, ar := range d.Areas {
 			if ar.Harita == h.Kod {
 				keep = append(keep, circle{ar.X - h.OffX, ar.Z, ar.Yaricap + 12})
@@ -265,8 +269,11 @@ func (d *Data) checkTerrain(h *Harita, bad func(string, ...any)) {
 		}
 	}
 	chk("giriş", h.Giris[0], h.Giris[1])
+	for _, c := range h.Kamplar {
+		chk("kamp", c[0], c[1])
+	}
 	for _, g := range h.Gecitler {
-		chk(g.Hedef+" geçidi", g.X-h.OffX, g.Z)
+		chk("geçit", g.X-h.OffX, g.Z)
 	}
 	for _, ar := range d.Areas {
 		if ar.Harita == h.Kod {
