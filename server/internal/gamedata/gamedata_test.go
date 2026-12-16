@@ -37,3 +37,62 @@ func TestTypoReported(t *testing.T) {
 		t.Fatalf("yanlış yazılmış anahtar yakalanmadı: %v", err)
 	}
 }
+
+// Özel silahlar: kaynak: boss olan sadece bosstan, kaynak: kutu olan sadece kutudan çıkabilir.
+func TestSpecialWeaponSources(t *testing.T) {
+	d, err := Load("../../data")
+	if err != nil {
+		t.Fatal(err)
+	}
+	boss, kutu := 0, 0
+	for _, it := range d.ItemOrder {
+		if it.Tur == "silah" && it.Kaynak == "boss" {
+			boss++
+		}
+		if it.Tur == "silah" && it.Kaynak == "kutu" {
+			kutu++
+		}
+	}
+	if boss != 8 || kutu != 8 {
+		t.Fatalf("özel silah sayısı: boss %d, kutu %d (her sınıfa 2+2 olmalı)", boss, kutu)
+	}
+	try := func(file, old, new, want string) {
+		t.Helper()
+		dir := t.TempDir()
+		ents, _ := os.ReadDir("../../data")
+		for _, e := range ents {
+			src := filepath.Join("../../data", e.Name())
+			if e.IsDir() {
+				os.Symlink(mustAbs(t, src), filepath.Join(dir, e.Name()))
+				continue
+			}
+			b, _ := os.ReadFile(src)
+			if e.Name() == file {
+				if !strings.Contains(string(b), old) {
+					t.Fatalf("%s içinde %q yok", file, old)
+				}
+				b = []byte(strings.Replace(string(b), old, new, 1))
+			}
+			os.WriteFile(filepath.Join(dir, e.Name()), b, 0o644)
+		}
+		if _, err := Load(dir); err == nil || !strings.Contains(err.Error(), want) {
+			t.Fatalf("%s: hata yakalanmadı: %v", want, err)
+		}
+	}
+	// Boss silahı normal canavardan düşemez.
+	try("canavarlar.yaml", "      - { esya: gece_hancerleri, sans: 0.25 }",
+		"      - { esya: gece_hancerleri, sans: 0.25 }\n      - { esya: yakut_ejder_kilici, sans: 1 }", "sadece bosslardan")
+	// Kutu silahı bosstan da düşemez.
+	try("havuzlar.yaml", "      - { esya: bordo_kutsal_topuz,   agirlik: 10 }",
+		"      - { esya: bordo_kutsal_topuz,   agirlik: 10 }\n      - { esya: safir_kilic, agirlik: 10 }", "sadece kutulardan")
+	// Boss silahı kutudan çıkamaz.
+	try("kutular.yaml", "      - { esya: safir_kilic, sans: 0.5 }", "      - { esya: buzul_asasi, sans: 0.5 }", "sadece bosslardan")
+}
+
+func mustAbs(t *testing.T, p string) string {
+	a, err := filepath.Abs(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return a
+}

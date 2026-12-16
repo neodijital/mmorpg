@@ -148,6 +148,21 @@ canavarlarda renk ve boy farkıyla kullanmak (ör. Kara Ayı = Boz Ayı modeli, 
 Kontrol: `godot --path client-godot -- --oto-test --cikti=/tmp/ekran --canavarlar` (sunucusuz vitrin).
 Ganimet sandığı aynı yolla `Canavarlar/sandik.glb` (0,7 m, 4 bin üçgen); nadir eşyalı sandık altına boyanır.
 
+## Silahlar (`metinden_model.py` + `silah_hazirla.py`)
+
+Özel silah modelleri (`client-godot/Silahlar/`) Meshy'nin metinden 3B servisiyle üretildi (model başına ~30 kredi):
+
+```
+export MESHY_API_KEY=...            # dosyaya yazma
+python metinden_model.py silahlar.json durum.json        # {"ozel_kilic": ["a single ornate fantasy longsword ...", 4000]}
+python glb_doku_kucult.py /tmp/meshy/out/ozel_kilic.glb kucuk.glb 512
+python silah_hazirla.py kucuk.glb ozel_kilic.glb 1 profil  # profilde balçak/kristal y=1 tarafında değilse -1 ile tekrar
+```
+
+Modeli `client-godot/Silahlar/`'a koy, `esyalar.yaml`'da eşyaya `model: ozel_kilic` yaz. Elde tutulan yer
+`Scripts/Game/CharacterWeapon.cs` → `WeaponFit` (boyun oranı); yerleşim karakterin kendi silahından ölçülür.
+İstemde "isolated weapon only, no stand, no base" yaz ve kristalleri mavi iste: oyun mavi kısımları eşyanın rengine boyar.
+
 ## Binekler (`binek.py`)
 
 Meshy'nin hayvan modelleri iskeletsiz gelir ve rig API'si yalnız insan biçimli karakterleri iskeletler. Binekler için iskeleti

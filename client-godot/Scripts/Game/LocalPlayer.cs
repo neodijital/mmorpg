@@ -43,6 +43,7 @@ public partial class LocalPlayer : Node3D
         }
         Client.OnCorrection += HandleCorrection;
         Client.OnStateChanged += HandleState;
+        Client.OnInventory += HandleInventory;
     }
 
     public override void _Ready()
@@ -57,6 +58,18 @@ public partial class LocalPlayer : Node3D
         if (NetworkManager.Instance == null) return;
         Client.OnCorrection -= HandleCorrection;
         Client.OnStateChanged -= HandleState;
+        Client.OnInventory -= HandleInventory;
+    }
+
+    /// Kuşanılan silah değişince elimizdeki model de değişir.
+    void HandleInventory(InventoryState inv) => View?.SetWeapon(EquippedWeapon(inv));
+
+    static string EquippedWeapon(InventoryState inv)
+    {
+        if (inv == null) return "";
+        foreach (var e in inv.Equipped)
+            if (e.Slot == EquipSlot.EquipWeapon) return e.ItemId;
+        return "";
     }
 
     void HandleState(ClientState s)
@@ -79,6 +92,7 @@ public partial class LocalPlayer : Node3D
         Position = RemoteEntity.Ground(w.Position.X, w.Position.Z);
         Rotation = new Vector3(0, Mathf.DegToRad(w.Yaw), 0);
         View.Setup(w.Character.Class, w.Character.Faction);
+        View.SetWeapon(EquippedWeapon(Client.Inventory));
         Tag.SetHeight(View.NameTagHeight);
         Tag.Set(w.Character.Name, new Color(0.55f, 1f, 0.55f));
         MoveInput = Vector2.Zero;

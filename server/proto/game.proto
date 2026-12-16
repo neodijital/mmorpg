@@ -186,6 +186,9 @@ message EntityInfo {
   // Pazar tezgâhında: satıcının tabelası (boşsa yazmaz). Tezgâh, satıcı oyundan çıksa da durur;
   // name satıcının adı, class/level satıcının sınıfı ve seviyesi, hp tezgâhtaki ilan sayısı.
   string title = 20;
+  // Oyuncuda: kuşandığı silahın eşya kodu (boşsa silahsız). İstemci eldeki modeli buna göre seçer.
+  // Silah değişince sunucu bu varlığı spawns içinde yeniden gönderir.
+  string weapon = 21;
   string mount = 25;         // oyuncuda: bindiği binek (MountDef.id; boşsa yaya)
 }
 
@@ -236,6 +239,7 @@ enum ChatChannel {
   CHAT_SYSTEM = 3;  // sunucudan sadece sana (XP, eşya kazandın vb.)
   CHAT_ANNOUNCE = 4; // sunucudan herkese (nadir eşya duyurusu vb.)
   CHAT_TRADE = 5;    // Pazar kanalı: tüm sunucu, alım-satım konuşmaları ve pazar duyuruları
+  CHAT_PARTY = 6;    // partideki herkes (partide değilsen gönderilemez)
 }
 
 message ChatSend {
@@ -404,6 +408,8 @@ message ItemDef {
   string color = 20;      // "#rrggbb", simge rengi
   bool unique = 21;       // boss eşyası (adı altın renginde)
   string tier = 22;       // yükseltilebilen eşyada kademe: hafif, orta, yuksek (değilse boş)
+  string model = 23;      // silahın elde görünen 3B modeli (client-godot/Silahlar/<model>.glb); boşsa sınıfın standart silahı
+  string source = 24;     // "boss": sadece bosstan, "kutu": sadece kutudan çıkar (boşsa normal)
 }
 
 message SkillDef {
@@ -823,6 +829,65 @@ message EventNotice {
   int32 seconds = 2;
 }
 
+// ---- Parti (aynı ırktan en fazla 8 kişi; genel.yaml → parti) ----
+
+// Bir oyuncuyu partiye davet et (isimle ya da dokunduğun oyuncunun varlık numarasıyla).
+// Partin yoksa davet kabul edilince parti kurulur; varsa sadece lider davet edebilir.
+message PartyInviteRequest {
+  string target_name = 1;
+  uint32 target_id = 2;     // 0 ise target_name kullanılır
+}
+
+// Sana gelen davet: istemci Kabul / Reddet gösterir.
+message PartyInvite {
+  string from_name = 1;
+  uint32 from_id = 2;
+  int64 expires_ms = 3;     // bu ana kadar cevap verilebilir (Unix ms)
+  int32 members = 4;        // davet edenin partisindeki kişi sayısı (partisi yoksa 1)
+}
+
+message PartyInviteReply {
+  string from_name = 1;
+  bool accept = 2;
+}
+
+message PartyLeaveRequest {}
+
+// Lider bir üyeyi partiden çıkarır.
+message PartyKickRequest {
+  int64 character_id = 1;
+}
+
+// Lider liderliği başka üyeye verir.
+message PartyLeaderRequest {
+  int64 character_id = 1;
+}
+
+message PartyMember {
+  int64 character_id = 1;
+  uint32 entity_id = 2;
+  string name = 3;
+  CharacterClass class = 4;
+  int32 level = 5;
+  int32 hp = 6;
+  int32 max_hp = 7;
+  int32 mp = 8;
+  int32 max_mp = 9;
+  bool leader = 10;
+  bool online = 11;         // bağlantısı kopmuşsa false (30 sn bekler)
+  bool dead = 12;
+  int32 map_id = 13;
+  Vec2 position = 14;
+  bool next_loot = 15;      // sıradaki ganimet bu üyeye düşecek
+}
+
+// Partinin durumu: değişince ve saniyede bir (can/konum için) gelir. members boşsa partide değilsin.
+message PartyState {
+  repeated PartyMember members = 1;
+  int32 max_members = 2;
+  float share_range = 3;    // XP/Gold/ganimet bu mesafedeki üyelere paylaşılır (m)
+}
+
 message Envelope {
   // İstemci istek gönderirken bir sıra numarası koyar; sunucu yanıtta aynısını döner.
   // Sunucudan kendiliğinden gelen paketlerde 0'dır.
@@ -911,6 +976,14 @@ message Envelope {
     StallTitleRequest stall_title_req = 120;
     StallTitleResponse stall_title_resp = 121;
 
+    // parti (130-139)
+    PartyInviteRequest party_invite_req = 130;
+    PartyInvite party_invite = 131;
+    PartyInviteReply party_invite_reply = 132;
+    PartyLeaveRequest party_leave_req = 133;
+    PartyKickRequest party_kick_req = 134;
+    PartyLeaderRequest party_leader_req = 135;
+    PartyState party_state = 136;
     // binek (140-142)
     MountState mount_state = 140;
     MountToggleRequest mount_toggle_req = 141;

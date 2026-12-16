@@ -55,6 +55,11 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   kutular/ödüller orada açılır. NPC isimleri yurt dışına uygun olsun diye mitoloji, Roma, Bizans ve ortaçağdan
   (Hermes, Hephaistos, Theodora, Crassus, Silvanus, Charon, Ptolemaios); ne iş yaptıkları isimlerinin altındaki unvanda yazar.
   Ayarlar `genel.yaml → sehir` ve `pazar.alan`.
+- **Kutu açma ve yükseltme efekti (0.28.0):** kutular yalnız şehirdeki Hazinedar **Midas**'ta açılır (çantada "Aç" yok,
+  sunucu da Hazinedar'dan uzakta açmaz). Açınca ve Demirci'de yükseltince sonuç hemen çıkmaz: ~1,6 sn'lik efekt oynar
+  (Meshy sandığı titreyip ışık toplar / çekiç örse üç kez iner), sonra parlamayla sonuç kartı açılır (nadir çıkarsa "NADİR!",
+  yükseltmede "+N" veya alevler içinde "YANDI"). Sonucu ele veren sohbet satırı ve duyurular da sunucuda aynı süre geciktirilir
+  (`server/internal/game/delayed.go`). Efekt: `client-godot/Scripts/UI/RevealFx.cs`; sunucusuz önizleme `--oto-test --efekt`.
 - **Bölge tüccarları ve eşya bilgi kartı (0.12.0):** Orman, Bataklık ve Kanyon'da ışınlanınca hemen yanında bir gezgin tüccar
   durur; iksir satar, eşya alır (`haritalar.yaml → tuccar`, `mallar` ile ne satacağı seçilir). Tüccar penceresi türlere göre
   sekmeli ve ikonlu; her eşyaya dokununca bilgi kartı açılır: saldırı, defans, ek özellikler, gereken seviye/sınıf (karşılanmıyorsa
@@ -77,8 +82,21 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   Şehrin içinde Meshy'de yapılmış 24 ev (beş çeşit: iki katlı ev, Roma evi, dar taş ev, tenteli dükkân, han), meydanda iki mermer
   çeşme, kuzey kapısında iki heykel; sunucu bunların yerini surlar gibi yürünemez yapar (`arazi.go → CityBuildings`, istemcide
   `CityBuildings.cs`, aynı formül).
-- **Binekler (0.26.0):** Doru At (yürüme hızının 1,6 katı) ve Savaş Ayısı (1,5 katı). Bineğe sahip olmak için mührü gerekir;
-  mühürler yalnız Gümüş/Altın Kutu'dan ve etkinlik ödüllerinden çıkar (satın alma ileride güç mağazasıyla gelecek). Mühür çantada
+- **Özel silahlar (0.27.0):** her sınıfa 4 özel silah: 2'si sadece bosslardan (Yılan Kraliçesi, Kiklop), 2'si sadece Gümüş/Altın
+  Kutu'dan çıkar; aynı seviyedeki normal silahtan ~%15-18 güçlü. Kırmızı, pembe, mavi, yeşil, bordo tonlarda; elde Meshy'de
+  üretilmiş kılıç, hançer, asa, topuz modeli o renkte parlar (`client-godot/Silahlar/`). `esyalar.yaml`'da `kaynak: boss|kutu`
+  yazan eşya başka yerden düşürülürse sunucu açılmaz. Karakterin elindeki silah artık kuşanılan silaha göre değişir
+  (diğer oyuncular da görür); modeli olmayan normal silah, sınıfın kendi silahını kendi rengine boyar.
+- **Parti (0.29.0):** aynı ırktan (İnsanlar ya da Elfler) en fazla 8 oyuncu parti kurar. Davet Menü → Parti'den isimle ya da
+  oyuncuya dokunup "Partiye davet" ile yapılır; davet edilen Kabul / Reddet görür (30 sn). Sadece lider davet eder, üye çıkarır ve
+  liderliği devreder; lider ayrılırsa liderlik sıradakine geçer, tek kişi kalınca parti dağılır, oyundan çıkan üye partiden düşer.
+  Partideyken kesilen canavarın ödülü partinindir (üyelerin hasarı toplanır): **ganimet sandığa düşmez, eşyalar sırayla üyelerin
+  çantasına girer** (1. eşya sıradaki üyeye, 2. eşya ondan sonrakine...; çantası dolu ya da uzakta olan atlanır, kimsede yer yoksa
+  sandık düşer). XP ve Gold canavara 60 m yakındaki üyelere bölünür, kalabalık parti üye başına %10 fazla XP alır. HUD'da üyelerin
+  can/mana listesi (★ lider, ◆ sıradaki ganimet; satıra dokununca üye hedef alınır), sohbette **Parti** kanalı (`/pt mesaj`).
+  Ayarlar `genel.yaml → parti`. Deneme: `bot -n 3 -irk 1 -parti <isim>` botları o oyuncuyla parti kurar ve peşinden gider.
+- **Binekler (0.31.0):** Doru At (yürüme hızının 1,6 katı) ve Savaş Ayısı (1,5 katı). Bineğe sahip olmak için mührü gerekir;
+  mühürler yalnız Gümüş/Altın Kutu'dan (Hazinedar'da açılır) ve etkinlik ödüllerinden çıkar (satın alma ileride güç mağazasıyla gelecek). Mühür çantada
   "Bineği Öğren" ile kullanılır, binek karaktere kalıcı öğrenilir. Menü → Binek'ten ya da yetenek yuvasına konup skill gibi basılarak
   binilir, aynı tuşla inilir. Saldırınca, skill kullanınca, hasar alınca ya da ölünce binekten inilir; dövüşten 5 sn sonra binilir.
   Hız sunucuda denetlenir. Modeller Meshy'den; dört ayaklılar için iskelet ve yürüme/dörtnala/bekleme animasyonlarını

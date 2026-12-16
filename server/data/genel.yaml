@@ -132,3 +132,16 @@ drop:
   nadir_azalma: 0.20
   # Bosslar bu kurala girmez
   bosslara_uygula: false
+
+parti:
+  # Aynı ırktan (ulustan) oyuncular parti kurup birlikte canavar keser. Bir partide en fazla bu kadar kişi olur.
+  en_fazla_uye: 8
+  # Partinin kestiği canavarın XP'si, Gold'u ve ganimeti canavara bu kadar metre yakındaki (aynı haritadaki,
+  # ölü olmayan) üyelere paylaşılır. Ganimet sandığa düşmez: eşyalar sırayla üyelerin çantasına girer
+  # (1. eşya sıradaki üyeye, 2. eşya ondan sonrakine...). Çantası dolu üye atlanır; kimsede yer yoksa sandık düşer.
+  paylasim_mesafesi: 60
+  # Toplam XP = canavarın XP'si × (1 + bu oran × (yakındaki üye sayısı − 1)); üyeler eşit böler.
+  # 0.10 ile 8 kişilik partide toplam %170 XP çıkar, kişi başı %21.
+  xp_bonus_uye_basina: 0.10
+  # Davet bu kadar saniye içinde kabul edilmezse düşer
+  davet_suresi: 30

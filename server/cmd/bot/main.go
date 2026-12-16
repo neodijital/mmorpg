@@ -3,6 +3,11 @@
 // canavar kes (-fight), sandık topla, ölünce diril, canı azalınca iksir iç.
 //
 // Örnek: bot -n 200 -login 127.0.0.1:7000
+//
+// Parti denemesi: bot -n 3 -prefix Yoldas -irk 1 -parti Oyuncu
+//
+//	Yoldas0 parti kurar, diğer botları ve "Oyuncu"yu davet eder (Oyuncu kabul edene kadar 5 sn'de bir);
+//	botlar davetleri kabul eder, Oyuncu'nun peşinden gider ve yanındaki canavarlara saldırır.
 package main
 
 import (
@@ -37,6 +42,8 @@ var (
 	flagVersion = flag.Int("version", 1, "istemci sürümü")
 	flagVerbose = flag.Bool("v", false, "her botun hatasını yaz")
 	flagFight   = flag.Bool("fight", true, "canavarlarla dövüş (kapalıysa sadece dolaşır)")
+	flagRace    = flag.Int("irk", 0, "yeni karakterlerin ırkı: 1 insan, 2 elf (0 = rastgele)")
+	flagParty   = flag.String("parti", "", "bu oyuncuyla parti kur ve peşinden git (boş = parti yok)")
 )
 
 type counters struct {
@@ -220,7 +227,7 @@ func loginFlow(name string) (*ticket, error) {
 		r, err = c.call(&pb.Envelope{Payload: &pb.Envelope_CreateCharReq{CreateCharReq: &pb.CreateCharacterRequest{
 			Name:    name,
 			Class:   pb.CharacterClass(1 + rand.IntN(4)),
-			Faction: pb.Faction(1 + rand.IntN(2)),
+			Faction: botFaction(),
 		}}})
 		if err != nil {
 			return nil, err
@@ -241,6 +248,13 @@ func loginFlow(name string) (*ticket, error) {
 		return nil, fmt.Errorf("karakter seçimi: %v", sr.GetResult())
 	}
 	return &ticket{host: sr.GameHost, port: sr.GamePort, token: sr.WorldToken}, nil
+}
+
+func botFaction() pb.Faction {
+	if *flagRace == 1 || *flagRace == 2 {
+		return pb.Faction(*flagRace)
+	}
+	return pb.Faction(1 + rand.IntN(2))
 }
 
 // ---- Oyun aşaması ----
@@ -266,9 +280,17 @@ type botState struct {
 	rng     float32
 	lastAtk time.Time
 	lastAct time.Time
+
+	// parti (-parti)
+	index       int
+	partyN      int // partideki kişi sayısı
+	friendIn    bool
+	lastInvite  time.Time
+	partyInvite string // kabul edilecek davetin sahibi
 }
 
 type botEnt struct {
+	name  string
 	kind  int32
 	x, z  float32
 	dead  bool
@@ -303,7 +325,7 @@ func playSession(ctx context.Context, i int, name string) error {
 		minX: ew.MapMin.X, minZ: ew.MapMin.Z, maxX: ew.MapMax.X, maxZ: ew.MapMax.Z,
 		resumeToken: ew.ResumeToken,
 		myID:        ew.EntityId, class: ew.Character.GetClass(), ents: map[uint32]*botEnt{},
-		inv: map[string]int32{}, rng: 2,
+		inv: map[string]int32{}, rng: 2, index: i,
 	}
 	// Botları harita ortasında belli bir bölgeye dağıt (ilk girişte yürüyerek gitmek yerine
 	// sadece hedef seç: sunucu ışınlanmaya izin vermez).
@@ -402,6 +424,20 @@ func playConn(ctx context.Context, c *client, st *botState, tx, tz *float32) err
 				st.mu.Unlock()
 			case *pb.Envelope_SkillUsed:
 				stats.skills.Add(1)
+			case *pb.Envelope_PartyInvite:
+				st.mu.Lock()
+				st.partyInvite = m.PartyInvite.FromName
+				st.mu.Unlock()
+			case *pb.Envelope_PartyState:
+				st.mu.Lock()
+				st.partyN = len(m.PartyState.Members)
+				st.friendIn = false
+				for _, pm := range m.PartyState.Members {
+					if pm.Name == *flagParty {
+						st.friendIn = true
+					}
+				}
+				st.mu.Unlock()
 			case *pb.Envelope_Error:
 				if stats.gameErrors.Add(1) <= 20 && *flagVerbose {
 					log.Printf("sunucu uyarısı: %v %s", m.Error.Result, m.Error.Message)
@@ -452,6 +488,13 @@ func playConn(ctx context.Context, c *client, st *botState, tx, tz *float32) err
 		case now := <-moveTick.C:
 			dt := float32(now.Sub(last).Seconds())
 			last = now
+			if *flagParty != "" {
+				for _, a := range st.partyActs(now) {
+					if err := c.send(a); err != nil {
+						return err
+					}
+				}
+			}
 			st.mu.Lock()
 			if *flagFight {
 				acts, stop := st.fight(now, tx, tz)
@@ -468,6 +511,21 @@ func playConn(ctx context.Context, c *client, st *botState, tx, tz *float32) err
 			}
 			dx, dz := *tx-st.x, *tz-st.z
 			d := float32(math.Sqrt(float64(dx*dx + dz*dz)))
+			if *flagParty != "" && st.target == 0 {
+				// Partideki oyuncunun peşinden git (görüş alanındaysa).
+				for _, e := range st.ents {
+					if e.kind == 1 && e.name == *flagParty {
+						ox, oz := float32(st.index%3-1)*3, float32(st.index/3%3)*3+3
+						*tx, *tz = e.x+ox, e.z+oz
+						dx, dz = *tx-st.x, *tz-st.z
+						d = float32(math.Sqrt(float64(dx*dx + dz*dz)))
+					}
+				}
+				if d < 1.5 {
+					st.mu.Unlock()
+					continue
+				}
+			}
 			if d < 1 {
 				// Yeni rastgele hedef: yakın bir nokta.
 				*tx = clamp(st.x+(rand.Float32()*2-1)*40, st.minX+1, st.maxX-1)
@@ -514,7 +572,7 @@ func (st *botState) applyUpdate(u *pb.WorldUpdate) {
 	st.mu.Lock()
 	defer st.mu.Unlock()
 	for _, e := range u.Spawns {
-		st.ents[e.EntityId] = &botEnt{kind: e.Kind, x: e.Position.X, z: e.Position.Z, dead: e.Dead, owner: e.OwnerId}
+		st.ents[e.EntityId] = &botEnt{name: e.Name, kind: e.Kind, x: e.Position.X, z: e.Position.Z, dead: e.Dead, owner: e.OwnerId}
 	}
 	for _, id := range u.Despawns {
 		delete(st.ents, id)
@@ -612,4 +670,31 @@ func (st *botState) fight(now time.Time, tx, tz *float32) ([]*pb.Envelope, bool)
 	}
 	*tx, *tz = st.x, st.z
 	return out, true
+}
+
+// partyActs: davetleri kabul et; ilk bot partiyi kurar, diğer botları ve -parti oyuncusunu davet eder.
+func (st *botState) partyActs(now time.Time) []*pb.Envelope {
+	st.mu.Lock()
+	defer st.mu.Unlock()
+	var out []*pb.Envelope
+	if st.partyInvite != "" {
+		out = append(out, &pb.Envelope{Payload: &pb.Envelope_PartyInviteReply{PartyInviteReply: &pb.PartyInviteReply{
+			FromName: st.partyInvite, Accept: true}}})
+		st.partyInvite = ""
+	}
+	if st.index != 0 || now.Sub(st.lastInvite) < 5*time.Second {
+		return out
+	}
+	st.lastInvite = now
+	if st.partyN < *flagN {
+		for i := 1; i < *flagN; i++ {
+			out = append(out, &pb.Envelope{Payload: &pb.Envelope_PartyInviteReq{PartyInviteReq: &pb.PartyInviteRequest{
+				TargetName: fmt.Sprintf("%s%d", *flagPrefix, i)}}})
+		}
+	}
+	if !st.friendIn {
+		out = append(out, &pb.Envelope{Payload: &pb.Envelope_PartyInviteReq{PartyInviteReq: &pb.PartyInviteRequest{
+			TargetName: *flagParty}}})
+	}
+	return out
 }
