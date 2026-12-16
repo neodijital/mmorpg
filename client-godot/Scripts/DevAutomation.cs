@@ -89,6 +89,8 @@ public partial class DevAutomation : Node
         foreach (var a in OS.GetCmdlineUserArgs())
             if (a.StartsWith("--sinif=") && int.TryParse(a.Substring(8), out int n)) cls = (CharacterClass)n; // 1 savaşçı, 2 çevik, 3 büyücü, 4 rahip
         _myName = "Deneme" + (DateTime.UtcNow.Ticks % 10000);
+        foreach (var a in OS.GetCmdlineUserArgs())
+            if (a.StartsWith("--isim=")) _myName = a.Substring(7); // parti denemesinde botlar bu ismi davet eder
         var race = Faction.First;
         foreach (var a in OS.GetCmdlineUserArgs())
             if (a.StartsWith("--irk=") && int.TryParse(a.Substring(6), out int r)) race = (Faction)r; // 1 insan, 2 elf
@@ -117,6 +119,7 @@ public partial class DevAutomation : Node
             else if (a == "--pazar") { await BazaarTour(ui, client); return; }
             else if (a == "--yuvalar") { await ActionBarTest(ui, client); return; }
             else if (a == "--ayarlar") { await GraphicsTest(ui); return; }
+            else if (a == "--parti") { await PartyTest(ui, client); return; }
             else if (a == "--yayla") { await PlateauTour(); return; }
             else if (a == "--ada") { await IslandTour(ui); return; }
 
@@ -621,6 +624,116 @@ public partial class DevAutomation : Node
         await Shot("bolge_harita");
         hud.ToggleWorldMap();
         GD.Print("[OTO-TEST] dükkân turu tamam");
+    }
+
+    /// Parti: sunucuda botlar (bot -n 3 -irk 1 -parti <isim>) davet eder. Davet ekranı, kabul, HUD'daki parti listesi,
+    /// parti penceresi, parti sohbeti; sonra birlikte canavar kesilir ve ganimetin çantalara sırayla düştüğü görülür.
+    async Task PartyTest(GameUI ui, GameClient client)
+    {
+        var pc = PlayerCombat.Instance;
+        var hud = ui.Hud;
+        for (int i = 0; i < 50 && client.Me == null; i++) await Wait(0.1);
+        // Bir bota dokun: hedef çerçevesinin altında "Partiye davet" çıkar.
+        RemoteEntity bot = null;
+        for (int i = 0; i < 150 && bot == null; i++)
+        {
+            await Wait(0.2);
+            bot = Nearest(EntityKind.Player, e => e.Faction == client.World.Character.Faction);
+        }
+        if (bot != null && !hud.PartyInvite.Visible)
+        {
+            pc.Select(bot);
+            await Wait(0.5);
+            await Shot("parti_oyuncu_hedef");
+            pc.ClearTarget();
+        }
+        for (int i = 0; i < 300 && !hud.PartyInvite.Visible; i++) await Wait(0.1);
+        if (!hud.PartyInvite.Visible) throw new Exception("parti daveti gelmedi");
+        await Wait(0.3);
+        await Shot("parti_davet");
+        hud.PartyInvite.Reply(true);
+        for (int i = 0; i < 100 && !(client.InParty && client.Party.Members.Count >= 2); i++) await Wait(0.1);
+        if (!client.InParty) throw new Exception("partiye girilemedi");
+        await Wait(3.0); // diğer botlar da katılsın, peşimizden gelsin
+        GD.Print($"[OTO-TEST] parti: {client.Party.Members.Count} kişi");
+        client.SendChat(ChatChannel.ChatParty, "Selam parti, hadi canavar kesmeye!");
+        await Wait(1.0);
+        await Shot("parti_hud");
+        hud.Party.Open();
+        await Wait(0.5);
+        await Shot("parti_pencere");
+        hud.Party.Close();
+        hud.ToggleMenu();
+        await Wait(0.4);
+        await Shot("parti_menu");
+        hud.ToggleMenu();
+
+        client.OnChat += m =>
+        {
+            if (m.Channel == ChatChannel.ChatSystem && (m.Text.Contains("parti") || m.Text.Contains(" aldı: ") || m.Text.Contains("Gold")))
+                GD.Print("[OTO-TEST] sohbet: " + m.Text);
+        };
+        // Birlikte canavar kes: kapıdan çık, en yakın canavara saldır.
+        int items0 = client.Inventory?.Items.Count ?? 0;
+        long gold0 = client.Me.Gold;
+        int kills = 0;
+        var dirs = new Vector3[] { new(1, 0, 0), new(0, 0, 1), new(-1, 0, 0), new(0, 0, -1) };
+        for (int round = 0; round < 10 && kills < 3; round++)
+        {
+            var m = Nearest(EntityKind.Monster, e => !e.Dead);
+            for (int dir = 0; m == null && dir < 4; dir++)
+            {
+                await WalkTo(City(), 3);
+                for (int step = 1; m == null && step <= 6; step++)
+                {
+                    var before = LocalPlayer.Instance.GlobalPosition;
+                    await WalkTo(City() + dirs[dir] * (step * 30), 4);
+                    m = Nearest(EntityKind.Monster, e => !e.Dead);
+                    if (LocalPlayer.Instance.GlobalPosition.DistanceTo(before) < 2) break;
+                }
+            }
+            if (m == null) break;
+            pc.Select(m);
+            for (int i = 0; i < 400; i++)
+            {
+                await Wait(0.1);
+                if (client.Me.Hp < client.Me.MaxHp / 3) pc.DrinkPotion(true);
+                if (!IsInstanceValid(m) || m.Dead || client.Me.Dead) break;
+            }
+            if (client.Me.Dead)
+            {
+                client.Revive();
+                await Wait(1.5);
+                continue;
+            }
+            if (IsInstanceValid(m) && m.Dead) kills++;
+            await Wait(1.0);
+            if (kills == 1) await Shot("parti_dovus");
+        }
+        await Wait(1.0);
+        await Shot("parti_ganimet");
+        var chest = Nearest(EntityKind.Chest, e => e.OwnerId == client.MyEntityId);
+        GD.Print($"[OTO-TEST] parti: öldürülen {kills}, çanta {items0} → {client.Inventory?.Items.Count}, Gold {gold0} → {client.Me.Gold}, sandık={(chest != null)}");
+        hud.Inventory.Open();
+        await Wait(0.4);
+        await Shot("parti_canta");
+        hud.Inventory.Close();
+        if (kills == 0) throw new Exception("partiyle canavar kesilemedi");
+        if (chest != null) throw new Exception("partideyken sandık düşmemeli");
+        client.PartyLeave();
+        for (int i = 0; i < 30 && client.InParty; i++) await Wait(0.1);
+        await Wait(0.5);
+        await Shot("parti_ayrildi");
+        if (client.InParty) throw new Exception("partiden ayrılınamadı");
+        // Partide değilken kendi ırkından bir oyuncuya dokun: "Partiye davet" butonu çıkar.
+        var mate = Nearest(EntityKind.Player, e => e.Faction == client.World.Character.Faction);
+        if (mate != null)
+        {
+            hud.PartyInvite.Reply(false);
+            pc.Select(mate);
+            await Wait(0.5);
+            await Shot("parti_oyuncu_hedef");
+        }
     }
 
     /// Şehrin dirilme noktası (sunucudan; genel.yaml → sehir).
