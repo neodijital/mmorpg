@@ -32,7 +32,7 @@ public static class Island
                 mi.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
                 mi.VisibilityRangeEnd = 620f;
                 mi.VisibilityRangeEndMargin = 30f;
-                mat ??= IslandMaterial(mi);
+                mat ??= IslandMaterial(mi, baseName);
                 if (mat != null) mi.MaterialOverride = mat;
             }
         }
@@ -234,7 +234,8 @@ public static class Island
         }
     }
 
-    static ShaderMaterial IslandMaterial(MeshInstance3D mi)
+    /// Haritanın zemin ayarları: res://Harita/<ad>_zemin.json, ör. {"kar": 0} (Meshy'nin açık gri kayaları kar sanılmasın).
+    static ShaderMaterial IslandMaterial(MeshInstance3D mi, string baseName)
     {
         var src = mi.Mesh.SurfaceGetMaterial(0) as BaseMaterial3D;
         var macro = src?.AlbedoTexture;
@@ -250,6 +251,12 @@ public static class Island
         m.SetShaderParameter("rock", Nature.Tex("aerial_rocks_02.jpg"));
         m.SetShaderParameter("rock_n", Nature.Tex("aerial_rocks_02_nor.jpg"));
         m.SetShaderParameter("snow", Nature.Tex("snow_02.jpg"));
+        var cfgPath = "res://Harita/" + baseName + "_zemin.json";
+        if (FileAccess.FileExists(cfgPath))
+        {
+            var cfg = Json.ParseString(FileAccess.GetFileAsString(cfgPath)).AsGodotDictionary();
+            if (cfg.TryGetValue("kar", out var kar)) m.SetShaderParameter("snow_amount", (float)kar.AsDouble());
+        }
         return m;
     }
 

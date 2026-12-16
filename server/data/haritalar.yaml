@@ -121,18 +121,21 @@ haritalar:
     id: 7
     ad: Savaş Ovası
     seviye: "35-60"
-    giris: [512, 512]
-    zemin: "#5a5238"
-    agac: "#3a4a28"
-    kaya: "#6a6458"
-    sis: "#a89878"
-    sik: 0.6
-    arazi: { engebe: 5, dag: 60, dag_kalinlik: 80, tepe: 14, ic_dag: 4, yayla: 4, cukur: 0, tohum: 77 }
+    giris: [450, 659]
+    zemin: "#456b36"
+    agac: "#337333"
+    kaya: "#808085"
+    sis: "#a8b8a0"
+    sik: 0.35
+    # Meshy'de yapılmış ada ("Emerald Crag Isle"): çayırlar, kaya yığınları, ortada göl. Arazi dosyadan gelir:
+    # server/data/arazi/savas.ada (istemcide client-godot/Harita/savas.ada, aynı dosya). Üretimi:
+    # tools/meshy/OKU.md → "PvP haritası" (savas.json). Kamplar adanın kuzeybatı ve güneydoğu çayırlarında, düzlenmiş.
+    arazi: { yukseklik_haritasi: savas.ada }
     pvp: true
-    kamplar: [[150, 150], [874, 874]]
+    kamplar: [[326, 147], [577, 817]]
     gecitler:
-      - { x: 168, z: 150 }
-      - { x: 856, z: 874 }
+      - { x: 344, z: 147 }
+      - { x: 595, z: 817 }
 
   # ---------------- Etkinlik haritaları (etkinlikler.yaml) ----------------
   # Bu haritalara geçit yoktur: oyuncu yalnızca etkinlik davetini kabul edince gelir, etkinlik bitince geri döner.
