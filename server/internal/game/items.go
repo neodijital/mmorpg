@@ -120,11 +120,11 @@ func (w *World) drinkPotion(p *Player, slot int, it *gamedata.Item) {
 }
 
 func (w *World) equip(p *Player, slot int, it *gamedata.Item) {
-	if !it.AllowedFor(p.Class) {
+	if !it.AllowedFor(p.Class) && !p.gm { // GM her şeyi takar (gm.go)
 		w.sendError(p, pb.ResultCode_ERR_WRONG_CLASS, it.Ad+" senin sınıfın için değil")
 		return
 	}
-	if p.Level < it.Seviye {
+	if p.Level < it.Seviye && !p.gm {
 		w.sendError(p, pb.ResultCode_ERR_LEVEL_TOO_LOW, fmt.Sprintf("%s için %d. seviye gerekli", it.Ad, it.Seviye))
 		return
 	}
