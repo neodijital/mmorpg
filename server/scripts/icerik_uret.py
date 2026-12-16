@@ -453,15 +453,17 @@ EXTRA_DROPS = {  # yeni bölgede düşmeye devam etsin diye nadir eşyası taş�
 # Harita Meshy'de yapılmış bir vadi; kale (542, 452) ortadaki çayırda. Yerler vadinin yürünebilir çayırlarından seçildi
 # (orman kümeleri, nehir, göl ve dik kayalar hariç; tools/meshy/kale_kur.py'nin yükseklik haritasıyla): düşük seviyeler
 # kaleye yakın (175-185 m), yükseklere doğru uzaklaşır, en güçlüler köşelerde. Bölgeler birbirine değmez.
+# Nehrin batısındaki ve iki kolu arasındaki topraklar (0.38.0'dan beri köprülerle geçilir; tools/meshy/vadi_yurunur.py):
+# kaleden uzak olduğu için Çayırlar'ın üst seviyeleri (5-9), en güneybatı köşede elit Sürü Lideri.
 CAYIR_AREAS = {
     "yaban_domuzu": [(716, 452, 32, 5), (544, 628, 32, 5), (368, 452, 32, 5), (544, 276, 32, 5)],
     "cayir_tavsani": [(672, 584, 30, 4), (412, 584, 30, 4), (412, 320, 30, 4), (672, 320, 30, 4)],
     "sinsi_tilki": [(788, 540, 35, 5), (588, 724, 35, 5), (296, 364, 35, 5), (604, 200, 35, 5)],
-    "boz_kurt": [(708, 672, 35, 5), (268, 484, 35, 5), (508, 180, 35, 5), (808, 392, 35, 5)],
-    "haydut_ciragi": [(900, 440, 38, 5), (480, 796, 38, 5), (356, 72, 38, 5), (604, 108, 38, 5)],
-    "dev_orumcek": [(716, 768, 38, 5), (576, 820, 38, 5), (504, 36, 38, 5), (872, 312, 38, 5)],
-    "boz_ayi": [(952, 584, 38, 4), (676, 860, 38, 4), (168, 36, 38, 4), (676, 44, 38, 4)],
-    "suru_lideri_kurt": [(952, 920, 40, 2)],
+    "boz_kurt": [(708, 672, 35, 5), (268, 484, 35, 5), (508, 180, 35, 5), (808, 392, 35, 5), (281, 827, 35, 5)],
+    "haydut_ciragi": [(900, 440, 38, 5), (480, 796, 38, 5), (356, 72, 38, 5), (604, 108, 38, 5), (123, 693, 32, 5), (247, 749, 30, 5)],
+    "dev_orumcek": [(716, 768, 38, 5), (576, 820, 38, 5), (504, 36, 38, 5), (872, 312, 38, 5), (99, 541, 35, 5), (225, 953, 35, 5)],
+    "boz_ayi": [(952, 584, 38, 4), (676, 860, 38, 4), (168, 36, 38, 4), (676, 44, 38, 4), (175, 585, 35, 4), (143, 835, 35, 4)],
+    "suru_lideri_kurt": [(952, 920, 40, 2), (35, 951, 35, 2)],
     "haydut_reisi": [(748, 28, 4, 1)],
 }
 EXISTING_ORDER = {"gulyabani": ("10-13", 1), "tas_dev": ("26-28", 1)}  # (seviye, bölgedeki sırası)
