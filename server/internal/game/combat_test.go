@@ -237,6 +237,23 @@ func TestBossTimes(t *testing.T) {
 			t.Fatalf("aralar çok yakın: %v", ts)
 		}
 	}
+	monday := time.Date(2026, 12, 14, 0, 0, 0, 0, istanbul) // Pazartesi
+	for range 50 {
+		wk := w.rollBossWeek(monday, 2)
+		if len(wk) != 2 || wk[0].YearDay() == wk[1].YearDay() || wk[1].Sub(wk[0]) < 24*time.Hour {
+			t.Fatalf("haftada 2: ayrı ve arada boş gün olan iki gün olmalı: %v", wk)
+		}
+		for _, x := range wk {
+			if x.Before(monday) || !x.Before(monday.AddDate(0, 0, 7)) {
+				t.Fatalf("hafta dışında: %v", x)
+			}
+		}
+	}
+	bs := &bossState{cfg: gamedata.Boss{Haftada: 2}}
+	w.planBossDay(bs, time.Date(2026, 12, 20, 23, 59, 0, 0, istanbul)) // Pazar gecesi
+	if len(bs.times) == 0 || bs.times[0].Before(time.Date(2026, 12, 21, 0, 0, 0, 0, istanbul)) {
+		t.Fatalf("hafta bitince gelecek haftaya planlanmalı: %v", bs.times)
+	}
 	if d := direction(0, 200); d != "şehrin kuzeyinde" {
 		t.Fatal(d)
 	}

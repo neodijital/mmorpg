@@ -1,5 +1,6 @@
 # Bosslar. Kurgu belgesi: "0. Temel oyun döngüsü" (Yavuz: günde 1, 2, 3 kez çıkan bosslar).
 # Her boss günde "gunde" kez, saat_araligi içinde RASTGELE saatlerde çıkar (oyuncular önceden bilemez).
+# "gunde" yerine "haftada" yazılırsa boss haftada o kadar kez, ayrı günlerde çıkar (hafta Pazartesi başlar).
 # Saatler Türkiye saatidir. Aynı bossun iki çıkışı arasında en az en_az_ara_dk dakika olur.
 # Çıkınca bütün sunucuya duyurulur. kalma_suresi_dk içinde kesilmezse kaybolur.
 # canavar: canavarlar.yaml'daki kod (orada "boss: true" olmalı).
@@ -10,7 +11,7 @@ en_az_ara_dk: 120
 bosslar:
   # harita: haritalar.yaml'daki kod (yazılmazsa Çayırlar); x, z haritanın kendi koordinatı.
   # Kül Dağları (kurgu belgesi 14. bölüm)
-  - { canavar: kul_ejderi,      harita: kul, gunde: 1, x: 512, z: 840, kalma_suresi_dk: 60 }
+  - { canavar: kul_ejderi,      harita: kul, haftada: 2, x: 512, z: 840, kalma_suresi_dk: 60 }
   - { canavar: lav_titani,      harita: kul, gunde: 1, x: 292, z: 650, kalma_suresi_dk: 60 }
   - { canavar: kara_cam_kolosu, harita: kul, gunde: 2, x: 734, z: 440, kalma_suresi_dk: 45 }
   - { canavar: tepegoz,      harita: kanyon,   gunde: 1, x: 512, z: 560, kalma_suresi_dk: 60 }

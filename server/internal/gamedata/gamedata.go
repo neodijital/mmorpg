@@ -626,8 +626,9 @@ func (it *Item) AllowedFor(c pb.CharacterClass) bool {
 
 type Boss struct {
 	Canavar       string  `yaml:"canavar"`
-	Harita        string  `yaml:"harita"` // boşsa şehrin haritası
-	Gunde         int     `yaml:"gunde"`
+	Harita        string  `yaml:"harita"`  // boşsa şehrin haritası
+	Gunde         int     `yaml:"gunde"`   // her gün kaç kez (haftada yazılırsa boş kalır)
+	Haftada       int     `yaml:"haftada"` // haftada kaç kez, ayrı günlerde (gunde yerine)
 	X             float32 `yaml:"x"`
 	Z             float32 `yaml:"z"`
 	KalmaSuresiDk float64 `yaml:"kalma_suresi_dk"`
@@ -1163,8 +1164,12 @@ func Load(dir string) (*Data, error) {
 			bad("bosslar.yaml: %d. boss: canavar %q canavarlar.yaml'da yok", i+1, b.Canavar)
 		case !m.Boss:
 			bad("bosslar.yaml: %s canavarlar.yaml'da \"boss: true\" değil", b.Canavar)
-		case b.Gunde < 1 || b.Gunde > 24:
-			bad("bosslar.yaml: %s: gunde 1 ile 24 arasında olmalı", b.Canavar)
+		case b.Gunde > 0 && b.Haftada > 0:
+			bad("bosslar.yaml: %s: gunde ve haftada birlikte yazılamaz", b.Canavar)
+		case b.Haftada == 0 && (b.Gunde < 1 || b.Gunde > 24):
+			bad("bosslar.yaml: %s: gunde 1 ile 24 arasında olmalı (ya da haftada 1-7)", b.Canavar)
+		case b.Haftada < 0 || b.Haftada > 7:
+			bad("bosslar.yaml: %s: haftada 1 ile 7 arasında olmalı", b.Canavar)
 		case b.KalmaSuresiDk <= 0:
 			bad("bosslar.yaml: %s: kalma_suresi_dk 0'dan büyük olmalı", b.Canavar)
 		default:
