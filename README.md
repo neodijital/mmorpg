@@ -168,6 +168,11 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   dirence bakar (yüzük alev, küpe buz, kolye yıldırım; kemer Kılıç/Hançer Savunması). **Yeni skill'ler**: her sınıfa 15-55.
   seviyelerde 6-7 skill ve süreli etki sistemi (sersemletme, dondurma, kafes, körlük, yavaşlatma, görünmezlik, kalkanlar,
   güçlendirme/zayıflatma, atılma, ışınlanma, diriltme, Kutsal Alan; `server/internal/game/effects.go`, `skills.go`).
+- **Yeni karakter ve NPC modelleri:** insan savaşçı (Viking), elf büyücü ve elf sağlıkçı Meshy'de yapılan yeni modellerle,
+  Kâhya (görevler/ödüller) ve Demirci de kendi Meshy modelleriyle değişti. Kredi harcamadan, oyundaki karakterlerin Meshy iskeleti
+  ve animasyonları yeni modellere aktarıldı (`tools/meshy/iskelet_aktar.py`, [OKU.md](tools/meshy/OKU.md) → "Kredisiz").
+  Büyücünün kendi asası ve sağlıkçının elindeki kitap modelden çıkarıldı: eldeki silah kuşanılan silaha göre değişiyor.
+  Görmek için `--oto-test --karakterler`.
 - **İkinci canavar model paketi:** Meshy'de yapılan 7 yeni yaratık, modeli olmayan (basit şekille çizilen) canavarlara bağlandı;
   renk ve boy farkıyla 13 canavar artık 3B modelli: Bataklık Trolü ve Trol Şefi (kalkanlı dev), Ork Savaşçısı ve Ork Savaş Beyi
   (zırhlı ork), Ork Okçusu (hobgoblin okçu), Harpi ve Kanyon Akbabası (karga-adam), Alev Kartalı (ateş kuşu), Kara Cam Akrebi,

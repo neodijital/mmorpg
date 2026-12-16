@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dr6vqexaivm8y"
-path="res://.godot/imported/demirci.fbx-a6b2aa2ebdbc3a48b80f40f7914a78ca.scn"
+uid="uid://bce7y606s5ktw"
+path="res://.godot/imported/kahya.glb-e903cb188761615ab04ebe37b14144bf.scn"
 
 [deps]
 
-source_file="res://NPC/demirci.fbx"
-dest_files=["res://.godot/imported/demirci.fbx-a6b2aa2ebdbc3a48b80f40f7914a78ca.scn"]
+source_file="res://NPC/kahya.glb"
+dest_files=["res://.godot/imported/kahya.glb-e903cb188761615ab04ebe37b14144bf.scn"]
 
 [params]
 
@@ -33,7 +33,7 @@ meshes/force_disable_compression=false
 skins/use_named_skins=true
 animation/import=true
 animation/fps=30
-animation/trimming=true
+animation/trimming=false
 animation/remove_immutable_tracks=true
 animation/import_rest_as_RESET=false
 import_script/path=""
@@ -41,7 +41,6 @@ materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
 _subresources={}
-fbx/importer=0
-fbx/allow_geometry_helper_nodes=false
-fbx/embedded_image_handling=1
-fbx/naming_version=2
+gltf/naming_version=2
+gltf/embedded_image_handling=1
+gltf/texture_map_mode=1

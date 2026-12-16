@@ -5,14 +5,16 @@ Yavuz'un Meshy.ai aboneliğiyle üretildi (Aralık 2026). Ücretli Meshy aboneli
 
 | Dosya | Meshy modeli | Not |
 |---|---|---|
-| `savasci_insan.glb` | Human_Warrior_LowPoly | Meshy iskeleti ve animasyonları + Quaternius kılıcı |
+| `savasci_insan.glb` | viking_warrior_character (Aralık 2026, 5 milyon → 9,5 bin üçgen) | eski modelin Meshy iskeleti ve animasyonları aktarıldı (`iskelet_aktar.py`) + Quaternius kılıcı |
 | `savasci_elf.glb` | Elf_Warrior_LowPoly | aynı |
 | `cevik_insan.glb` | Human_Rogue_LowPoly | Meshy iskeleti ve animasyonları + Quaternius hançeri |
 | `cevik_elf.glb` | Elf_Rogue_LowPoly | aynı |
 | `buyucu_insan.glb` | Human_Mage_LowPoly | Meshy iskeleti ve animasyonları + Quaternius asası |
-| `buyucu_elf.glb` | Elf_Mage_LowPoly | aynı (elf asa dokusu) |
+| `buyucu_elf.glb` | Male_Elf_Divination_Wizard (2 milyon → 9,5 bin üçgen) | eski modelin iskeleti/animasyonları aktarıldı; modelin kendi asası silindi, eldeki asa oyundan (elf asa dokusu) |
 | `saglikci_insan.glb` | Human_Priest_LowPoly | Meshy iskeleti ve animasyonları + Quaternius asası |
-| `saglikci_elf.glb` | Elf_Priest_LowPoly | aynı |
+| `saglikci_elf.glb` | Emerald_Enchanter_Wyrdwood_Creations (4 milyon → 9,5 bin üçgen) | eski modelin iskeleti/animasyonları aktarıldı; elindeki kitap silindi, eldeki asa oyundan |
+| `../NPC/kahya.glb` | Hooded_Monk_Character_Reference | Kâhya (ödüller/görevler NPC'si); sağlıkçının iskeleti ve bekleme animasyonu |
+| `../NPC/demirci.glb` | The_Armored_Blacksmith | Demirci; sağlıkçının iskeleti ve bekleme animasyonu |
 | `../Gecit/gecit.glb` | Tuff_Ash_Portal | 2,07 milyon → 14 bin üçgen, 5 m |
 | `../Doga/Yayla/yayla.glb` | Floating_Meadow_Plateau | 757 bin → 8 bin üçgen; `yayla_kanyon.glb` aynı model, kızıla boyanmış doku |
 | `../Doga/Bitki/Meshy_Hus*` | Silver_Birch_Majesty | huş ağacı, fotoğraf kartı (2 üçgen + 1024 px atlas) |

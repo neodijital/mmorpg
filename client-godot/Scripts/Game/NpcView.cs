@@ -5,7 +5,8 @@
 //   res://NPC/tuccar.fbx          ← model + durma animasyonu tek dosyada (Mixamo: "With Skin")
 //   res://NPC/hazinedar.fbx      ← yoksa eski pazarci.fbx kullanılır (Hazinedar, eski Pazarcı'nın yerinde)
 //   res://NPC/tellal.fbx
-//   res://NPC/demirci.fbx
+//   res://NPC/demirci.glb         ← Meshy modeli + bekleme animasyonu (tools/meshy/iskelet_aktar.py)
+//   res://NPC/kahya.glb
 //   res://NPC/varsayilan.fbx      ← o NPC'ye özel model yoksa bu kullanılır
 //   res://NPC/tuccar_selam.fbx    ← (isteğe bağlı) yaklaşınca bir kez oynar (Mixamo: "Without Skin")
 // .fbx yerine .glb / .gltf / .tscn de olur. Ad, sunucudaki NPC kodudur (server/data/genel.yaml → sehir).

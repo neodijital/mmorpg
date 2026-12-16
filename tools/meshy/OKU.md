@@ -24,6 +24,26 @@ rig 5, 9 animasyonluk paket 27 kredi). Adımlar:
 Sınıfa göre animasyonları değiştirmek için `meshy_api.sh`'deki kimlikleri ve `animasyon.py`'deki `CLASS_NAMES`'i
 birlikte güncelle. Kütüphanenin tamamı: `GET https://api.meshy.ai/openapi/v1/animations/library` (ücretsiz).
 
+## Kredisiz: oyundaki iskeleti yeni modele aktarma (`karakter_kucult.py` + `iskelet_aktar.py`)
+
+Meshy API'si kullanılmadan, oyundaki bir karakterin (Meshy iskeletli, animasyonlu `.glb`) iskeleti ve bütün klipleri yeni
+bir modele oturtulur. Model A/T-pozunda olmak zorunda değil (kolları aşağıda, elinde kitap olan modeller de olur):
+eklemlerin yeri elle verilir, uzuvlar eski modelin dinlenme pozuna çevrilir, kemik yönelimleri eskiyle birebir aynı yapılır;
+böylece eski klipler (bekleme, yürüme, koşu, saldırı/büyü, darbe, ölüm) aynen oynar. Aralık 2026'da insan savaşçı, elf büyücü,
+elf sağlıkçı, Kâhya ve Demirci böyle yapıldı.
+
+1. Küçült (milyonlarca üçgen → 9.500, 1,85 m, ayak yerde, 1024 px doku):
+   `python karakter_kucult.py -- <texture.fbx> <texture.png> yeni.glb 9500 1.85 0.0004`
+2. Eklemleri yaz (`eklemler/*.json`, örnekler orada): önden bakışta (x sağ/sol, z yukarı; modelin solu +x) omuz,
+   dirsek, bilek, parmak ucu, kalça, diz, ayak bileği; kalça/boyun/baş yüksekliği. Derinlik (y) modelden ölçülür.
+   Modelin içindeki fazlalık (asa, kitap) `sil` kutularıyla ya da `sil_cizgi` (eğik çubuk) ile silinir, `koru` kutusu eli korur;
+   gövde ortada değilse `kaydir`.
+3. Aktar: `python iskelet_aktar.py -- <eski.glb> yeni.glb eklemler/x.json cikti.glb [hepsi|Idle] [silah 1|0]`
+   Betik `ADIM_HIZI walk=.. run=..` yazar: `CharacterView.cs → MeshyStride`. NPC'ler için `Idle 0` (yalnız bekleme, silahsız).
+
+Deri ağırlıkları: Meshy modelleri kopuk parçalardan oluşur, bone heat doğrudan çalışmaz; betik kapalı bir vekil (voxel remesh)
+üzerinde bone heat hesaplar, en yakın yüzeyden modele aktarır; vekilde olmayan ince yerler (kol, pelerin) kemiğe uzaklıkla ağırlık alır.
+
 ## Eski yöntem: Quaternius iskeleti (`rig.py`)
 
 Ne yapar:
