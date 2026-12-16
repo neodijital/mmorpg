@@ -1,6 +1,6 @@
 # Eşyalar. Kurgu belgesi: "8. Gold ve iksirler", "9. Envanter ve ekipman", "10. Nadir eşyalar".
 # tur: iksir | silah | zirh | kask | eldiven | cizme | yuzuk | kupe | kemer | kolye | parsomen | kutu | diger
-#      kutu: çantada "Aç" denir, içinden çıkanlar kutular.yaml'da yazılı
+#      kutu: yalnız şehirdeki Hazinedar'da açılır (çantada "Aç" yok), içinden çıkanlar kutular.yaml'da yazılı
 #      (yüzük ve küpeden ikişer tane takılır)
 # siniflar: giyebilecek sınıflar (yazmazsan herkes). seviye: gereken en düşük seviye.
 # saldiri / zirh: ekipmanın verdiği saldırı ve zırh. guc / cev / zeka / day: ek özellik puanı.
@@ -412,9 +412,9 @@ esyalar:
 
   # ---------------- Ödül kutuları (giriş ödülü, günlük görev) ----------------
   # İçlerinden ne çıkacağı kutular.yaml'da. fiyat 0: tüccara satılmaz ama pazarda satılabilir.
-  - { kod: bronz_kutu,  ad: Bronz Kutu,  tur: kutu, yigin: 100, renk: "#cd7f32", aciklama: "Aç: Gold, iksir ve küçük bir şansla nadir eşya." }
-  - { kod: gumus_kutu,  ad: Gümüş Kutu,  tur: kutu, yigin: 100, renk: "#c0c0c0", aciklama: "Aç: daha çok Gold, iyi iksirler ve nadir eşya şansı." }
-  - { kod: altin_kutu,  ad: Altın Kutu,  tur: kutu, yigin: 100, renk: "#ffd700", aciklama: "Aç: bol Gold ve çok küçük bir şansla eşsiz eşya." }
+  - { kod: bronz_kutu,  ad: Bronz Kutu,  tur: kutu, yigin: 100, renk: "#cd7f32", aciklama: "Hazinedar'da aç: Gold, iksir ve küçük bir şansla nadir eşya." }
+  - { kod: gumus_kutu,  ad: Gümüş Kutu,  tur: kutu, yigin: 100, renk: "#c0c0c0", aciklama: "Hazinedar'da aç: daha çok Gold, iyi iksirler ve nadir eşya şansı." }
+  - { kod: altin_kutu,  ad: Altın Kutu,  tur: kutu, yigin: 100, renk: "#ffd700", aciklama: "Hazinedar'da aç: bol Gold ve çok küçük bir şansla eşsiz eşya." }
 
   # ---------------- Eşsiz eşyalar (sadece kutulardan, çok küçük şansla) ----------------
   - kod: yildiz_tasi_yuzugu

@@ -55,6 +55,11 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   kutular/ödüller orada açılır. NPC isimleri yurt dışına uygun olsun diye mitoloji, Roma, Bizans ve ortaçağdan
   (Hermes, Hephaistos, Theodora, Crassus, Silvanus, Charon, Ptolemaios); ne iş yaptıkları isimlerinin altındaki unvanda yazar.
   Ayarlar `genel.yaml → sehir` ve `pazar.alan`.
+- **Kutu açma ve yükseltme efekti (0.28.0):** kutular yalnız şehirdeki Hazinedar **Midas**'ta açılır (çantada "Aç" yok,
+  sunucu da Hazinedar'dan uzakta açmaz). Açınca ve Demirci'de yükseltince sonuç hemen çıkmaz: ~1,6 sn'lik efekt oynar
+  (Meshy sandığı titreyip ışık toplar / çekiç örse üç kez iner), sonra parlamayla sonuç kartı açılır (nadir çıkarsa "NADİR!",
+  yükseltmede "+N" veya alevler içinde "YANDI"). Sonucu ele veren sohbet satırı ve duyurular da sunucuda aynı süre geciktirilir
+  (`server/internal/game/delayed.go`). Efekt: `client-godot/Scripts/UI/RevealFx.cs`; sunucusuz önizleme `--oto-test --efekt`.
 - **Bölge tüccarları ve eşya bilgi kartı (0.12.0):** Orman, Bataklık ve Kanyon'da ışınlanınca hemen yanında bir gezgin tüccar
   durur; iksir satar, eşya alır (`haritalar.yaml → tuccar`, `mallar` ile ne satacağı seçilir). Tüccar penceresi türlere göre
   sekmeli ve ikonlu; her eşyaya dokununca bilgi kartı açılır: saldırı, defans, ek özellikler, gereken seviye/sınıf (karşılanmıyorsa
