@@ -17,8 +17,12 @@
 //                 (eşyanın rengiyle) çizer: Esya/Ikon/<kod>.png, 128 px, şeffaf
 //   --yayla: yaylaların (Plateaus.cs, Meshy platosu) Çayırlar ve Kızıl Kanyon'dan ekran görüntüsü
 //   --ada: şehrin adası (Island.cs): şehirde oyuncu gözünden, kuş bakışı, adanın havadan görünüşü, kapıdan çıkış, büyük harita
+//   --binek=<kullanıcı>: var olan hesabın ilk karakteriyle girer; çantadaki binek mühürlerini öğrenir, Menü → Binek,
+//                bine, koş (hız ölçülür), bineği yuvaya koy ve yuvadan in (şifre sifre123)
+//   --binekler: sunucusuz; at ve ayıya binmiş karakterler: durma, yürüme, dörtnala (yandan ve arkadan)
 //   --efekt: sunucusuz; Hazinedar'da kutu açma ve Demirci'de yükseltme (başarılı / yandı) efektinin karelerini alır
 //   --yuvalar: skill/iksir yuvalarını sürükle-bırak ile düzenleme ve Saldır/Durdur butonu
+//   --gorevler: Menü → Görevler penceresi; bir yaban domuzu kesip görev sayacının ilerlediğini gösterir
 // Akış: giriş → kayıt → karakter oluştur → karakter seç → oyuna gir → sohbet → joystick ile yürü → kamera döndür.
 
 using System;
@@ -74,6 +78,7 @@ public partial class DevAutomation : Node
         {
             if (a == "--karakterler") { await CharacterLineup(); return; }
             if (a == "--canavarlar") { await MonsterLineup(); return; }
+            if (a == "--binekler") { await MountLineup(); return; }
             if (a == "--silahlar") { await WeaponLineup(); return; }
             if (a == "--silah-ikon") { await WeaponIcons(); return; }
             if (a == "--efekt") { await RevealShowcase(); return; }
@@ -83,6 +88,8 @@ public partial class DevAutomation : Node
 
         foreach (var a in OS.GetCmdlineUserArgs())
             if (a.StartsWith("--vitrin=")) { await Showcase(ui, client, a.Substring(9)); return; }
+        foreach (var a in OS.GetCmdlineUserArgs())
+            if (a.StartsWith("--binek=")) { await MountTest(ui, client, a.Substring(8)); return; }
 
         ui.Show(ui.Register);
         await Wait(0.3);
@@ -127,6 +134,7 @@ public partial class DevAutomation : Node
             else if (a.StartsWith("--manzara")) { await Scenery(ui, client); return; }
             else if (a == "--pazar") { await BazaarTour(ui, client); return; }
             else if (a == "--yuvalar") { await ActionBarTest(ui, client); return; }
+            else if (a == "--gorevler") { await QuestLogTest(ui, client); return; }
             else if (a == "--ayarlar") { await GraphicsTest(ui); return; }
             else if (a == "--parti") { await PartyTest(ui, client); return; }
             else if (a == "--yayla") { await PlateauTour(); return; }
@@ -977,6 +985,58 @@ public partial class DevAutomation : Node
         if (LocalPlayer.Instance.AutoTarget != null) throw new Exception("durdurunca hâlâ canavara yürüyor");
     }
 
+    /// --gorevler: menüdeki Görevler kutucuğu ve penceresi; canavar kesince sayaç ilerlemeli.
+    async Task QuestLogTest(GameUI ui, GameClient client)
+    {
+        var hud = ui.Hud;
+        var pc = PlayerCombat.Instance;
+        for (int i = 0; i < 50 && client.Rewards == null; i++) await Wait(0.1);
+        if (client.Rewards == null) throw new Exception("görev durumu gelmedi");
+        hud.ToggleMenu();
+        await Wait(0.5);
+        await Shot("menu_gorevler");
+        hud.ToggleMenu();
+        hud.Quests.Open();
+        await Wait(0.5);
+        await Shot("gorevler_once");
+        hud.Quests.Close();
+
+        string target = null;
+        foreach (var q in client.Rewards.Quests) if (!q.Claimed && q.Have < q.Need) { target = q.MonsterId; break; }
+        if (target == null) throw new Exception("açık görev yok");
+        int Have() { int n = 0; foreach (var q in client.Rewards.Quests) if (q.MonsterId == target) n += q.Have; return n; }
+        int before = Have();
+        GD.Print($"[OTO-TEST] görev canavarı: {target}, sayaç {before}");
+
+        RemoteEntity m = Nearest(EntityKind.Monster, e => e.TypeId == target && !e.Dead);
+        foreach (var wp in new[] { new Vector3(554, 0, 520), new Vector3(560, 0, 540), new Vector3(561, 0, 555), new Vector3(540, 0, 560) })
+        {
+            if (m != null) break;
+            await WalkTo(wp, 4);
+            for (int k = 0; k < 25 && m == null; k++) { await Wait(0.2); m = Nearest(EntityKind.Monster, e => e.TypeId == target && !e.Dead); }
+        }
+        if (m == null) throw new Exception("görev canavarı bulunamadı");
+        for (int tries = 0; tries < 3 && Have() == before; tries++)
+        {
+            if (!IsInstanceValid(m) || m.Dead) m = Nearest(EntityKind.Monster, e => e.TypeId == target && !e.Dead);
+            if (m == null) break;
+            pc.Select(m);
+            if (!pc.Attacking) pc.AttackButton();
+            for (int i = 0; i < 300 && Have() == before; i++) await Wait(0.1);
+        }
+        await Wait(0.5);
+        GD.Print($"[OTO-TEST] görev sayacı: {before} → {Have()}");
+        if (Have() <= before) throw new Exception("görev sayacı ilerlemedi");
+        pc.StopAttack();
+        hud.ToggleMenu();
+        await Wait(0.5);
+        await Shot("menu_gorevler_sonra");
+        hud.ToggleMenu();
+        hud.Quests.Open();
+        await Wait(0.5);
+        await Shot("gorevler_sonra");
+    }
+
     /// Kutu açma ve yükseltme efekti (RevealFx), sunucusuz: sahte oyun verisiyle kare kare.
     async Task RevealShowcase()
     {
@@ -1031,6 +1091,103 @@ public partial class DevAutomation : Node
     async Task Wait(double seconds) => await ToSignal(GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
 
     /// Eşya ikonları vitrini: çanta, birkaç eşyanın detay kutusu.
+    /// --binek=<kullanıcı>: mühürden bineği öğren, menü, bin, koş, yuvadan in.
+    async Task MountTest(GameUI ui, GameClient client, string user)
+    {
+        await ui.LoginAndListAsync(user, "sifre123");
+        await Wait(0.5);
+        if (ui.Characters.Characters.Count == 0) throw new Exception("hesapta karakter yok");
+        ui.EnterWorld(ui.Characters.Characters[0].Id);
+        for (int i = 0; i < 100 && client.State != ClientState.InWorld; i++) await Wait(0.1);
+        for (int i = 0; i < 50 && (client.Me == null || client.Mounts == null); i++) await Wait(0.1);
+        await Wait(1.5);
+        var hud = ui.Hud;
+
+        // 1) Çantadaki mühürler: detay, sonra "Bineği Öğren".
+        hud.Inventory.Open();
+        await Wait(0.5);
+        var seals = new System.Collections.Generic.List<int>();
+        foreach (var st in client.Inventory.Items)
+            if (GameDB.Item(st.ItemId)?.Type == "binek") seals.Add(st.Slot);
+        GD.Print($"[OTO-TEST] mühür sayısı {seals.Count}, binekler önce: {string.Join(",", client.Mounts.Owned)}");
+        if (seals.Count > 0)
+        {
+            hud.Inventory.SlotPressed(seals[0]);
+            await Wait(0.5);
+            await Shot("binek_muhur_detay");
+            hud.Popup.Visible = false;
+        }
+        foreach (var s in seals) { client.UseItem(s); await Wait(0.4); }
+        hud.Inventory.Close();
+        await Wait(0.8);
+        await Shot("binek_ogrenildi");
+        GD.Print($"[OTO-TEST] binekler sonra: {string.Join(",", client.Mounts.Owned)}");
+        if (client.Mounts.Owned.Count == 0) throw new Exception("binek öğrenilmedi");
+
+        // 2) Menü ve Binek penceresi.
+        hud.ToggleMenu();
+        await Wait(0.5);
+        await Shot("menu_binek");
+        hud.ToggleMenu();
+        hud.Mounts.Open();
+        await Wait(0.5);
+        await Shot("binek_penceresi");
+        hud.Mounts.Close();
+
+        // 3) Bin ve koş: hız ölçülür.
+        string id = client.Mounts.Owned[0];
+        client.ToggleMount(id);
+        for (int i = 0; i < 30 && client.Mounts.Active != id; i++) await Wait(0.1);
+        await Wait(1.0);
+        await Shot("binekte");
+        var (dRide, tRide) = await JoystickRun("binekte_kosu");
+        await Wait(1.0);
+
+        // 4) Bineği 4. yuvaya koy ve yuvadan in.
+        hud.OpenActionEditor();
+        await Wait(0.5);
+        await Shot("yuva_binek_paleti");
+        var bar = (string[])hud.ActionBar.Clone();
+        bar[3] = HudScreen.MountAction(id);
+        hud.BarEditor.SetBar(bar);
+        hud.BarEditor.Close();
+        await Wait(0.4);
+        await Shot("yuvada_binek");
+        Input.ParseInputEvent(new InputEventKey { Keycode = Key.Key4, PhysicalKeycode = Key.Key4, Pressed = true });
+        for (int i = 0; i < 30 && client.Mounts.Active != ""; i++) await Wait(0.1);
+        await Wait(1.0);
+        await Shot("yuvadan_indi");
+        GD.Print($"[OTO-TEST] indikten sonra binek: '{client.Mounts.Active}'");
+        if (client.Mounts.Active != "") throw new Exception("yuvadan inilemedi");
+        await Wait(2.5); // inince hız payı bitsin
+        var (dWalk, tWalk) = await JoystickRun(null);
+        float ratio = (dRide / tRide) / Mathf.Max(0.01f, dWalk / tWalk);
+        GD.Print($"[OTO-TEST] binekte {dRide:0.0} m / {tRide:0.0} sn, yaya {dWalk:0.0} m / {tWalk:0.0} sn, oran {ratio:0.00}");
+    }
+
+    /// Joystick'i yukarı itip ~2 sn yürü: (yürünen mesafe, geçen süre).
+    async Task<(float, float)> JoystickRun(string shot)
+    {
+        var lp = LocalPlayer.Instance;
+        var win = (Vector2)DisplayServer.WindowGetSize();
+        var start = new Vector2(win.X * 0.15f, win.Y * 0.78f);
+        var q0 = lp.Position;
+        Touch(0, start, true);
+        for (int i = 1; i <= 5; i++)
+        {
+            Drag(0, start + new Vector2(0, -win.Y * 0.03f * i), new Vector2(0, -win.Y * 0.03f));
+            await Wait(0.05);
+        }
+        ulong t0 = Time.GetTicksMsec();
+        await Wait(1.0);
+        if (shot != null) await Shot(shot);
+        await Wait(1.0);
+        float secs = (Time.GetTicksMsec() - t0) / 1000f;
+        float d = new Vector2(lp.Position.X - q0.X, lp.Position.Z - q0.Z).Length();
+        Touch(0, start + new Vector2(0, -win.Y * 0.15f), false);
+        return (d, secs);
+    }
+
     async Task Showcase(GameUI ui, GameClient client, string user)
     {
         await ui.LoginAndListAsync(user, "sifre123");
@@ -1308,6 +1465,78 @@ public partial class DevAutomation : Node
         await Shot("canavarlar_olurken");
         await Wait(0.8);
         await Shot("canavarlar_olu");
+        GetTree().Quit();
+    }
+
+    /// --binekler: binekli karakterler (sunucusuz vitrin).
+    async Task MountLineup()
+    {
+        await Wait(0.5);
+        GameUI.Instance.Visible = false;
+        var stage = new Node3D { Name = "Vitrin", Position = new Vector3(0, 400, 0) };
+        GetTree().Root.AddChild(stage);
+        stage.AddChild(new MeshInstance3D
+        {
+            Mesh = new PlaneMesh { Size = new Vector2(400, 40), Material = new StandardMaterial3D { AlbedoColor = new Color(0.42f, 0.55f, 0.32f) } },
+            Position = new Vector3(150, 0, 0),
+        });
+        var riders = new[] { (CharacterClass.ClassWarrior, Faction.First, "at"), (CharacterClass.ClassMage, Faction.Second, "ayi"),
+                             (CharacterClass.ClassRogue, Faction.Second, "at"), (CharacterClass.ClassPriest, Faction.First, "ayi") };
+        var views = new System.Collections.Generic.List<CharacterView>();
+        for (int i = 0; i < riders.Length; i++)
+        {
+            var (cls, race, mount) = riders[i];
+            var v = new CharacterView { Name = $"{cls}_{race}_{mount}" };
+            stage.AddChild(v);
+            v.Position = new Vector3(-6f + i * 4f, 0, 0);
+            v.Setup(cls, race);
+            v.SetMount(mount);
+            views.Add(v);
+        }
+        var cam = new Camera3D { Fov = 40 };
+        stage.AddChild(cam);
+        cam.Position = new Vector3(0, 3.2f, 14f);
+        cam.LookAt(stage.Position + new Vector3(0, 1.4f, 0));
+        cam.MakeCurrent();
+        await Wait(1.5);
+        GD.Print($"[OTO-TEST] binek yuksekligi {views[0].MountLift:0.00} {views[1].MountLift:0.00}");
+        await Shot("binekler_durma");
+        cam.Position = new Vector3(-6f + 2.6f, 2.4f, 3.2f);
+        cam.LookAt(stage.Position + new Vector3(-6f, 1.7f, 0));
+        await Shot("binek_yakin_at");
+        cam.Position = new Vector3(-2f + 2.8f, 2.6f, 3.6f);
+        cam.LookAt(stage.Position + new Vector3(-2f, 1.8f, 0));
+        await Shot("binek_yakin_ayi");
+
+        // Yürüme (2 m/sn) ve dörtnala (9,6 m/sn): sağa doğru, kamera yandan izler.
+        foreach (var (speed, name) in new[] { (2f, "yurume"), (9.6f, "dortnala") })
+        {
+            foreach (var v in views) v.RotationDegrees = new Vector3(0, 90, 0);
+            for (int f = 0; f < 90; f++)
+            {
+                float dt = (float)GetProcessDeltaTime();
+                foreach (var v in views) v.Position += new Vector3(speed * Mathf.Max(dt, 0.016f), 0, 0);
+                var mid = (views[0].Position + views[3].Position) / 2;
+                cam.Position = mid + new Vector3(0, 3.2f, 14f);
+                cam.LookAt(stage.ToGlobal(mid + new Vector3(0, 1.4f, 0)));
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                if (f == 60) await Shot($"binekler_{name}");
+            }
+        }
+        // Arkadan (oyuncunun kamerası gibi).
+        var last = views[0].Position;
+        for (int f = 0; f < 40; f++)
+        {
+            float dt = (float)GetProcessDeltaTime();
+            foreach (var v in views) v.Position += new Vector3(9.6f * Mathf.Max(dt, 0.016f), 0, 0);
+            cam.Position = views[0].Position + new Vector3(-7f, 3.5f, 0);
+            cam.LookAt(stage.ToGlobal(views[0].Position + new Vector3(0, 1.8f, 0)));
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
+        await Shot("binek_arkadan");
+        foreach (var v in views) v.SetMount(null);
+        await Wait(0.5);
+        await Shot("binekten_indi");
         GetTree().Quit();
     }
 

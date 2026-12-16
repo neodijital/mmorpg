@@ -183,3 +183,19 @@ python silah_hazirla.py kucuk.glb ozel_kilic.glb 1 profil  # profilde balçak/kr
 Modeli `client-godot/Silahlar/`'a koy, `esyalar.yaml`'da eşyaya `model: ozel_kilic` yaz. Elde tutulan yer
 `Scripts/Game/CharacterWeapon.cs` → `WeaponFit` (boyun oranı); yerleşim karakterin kendi silahından ölçülür.
 İstemde "isolated weapon only, no stand, no base" yaz ve kristalleri mavi iste: oyun mavi kısımları eşyanın rengine boyar.
+
+## Binekler (`binek.py`)
+
+Meshy'nin hayvan modelleri iskeletsiz gelir ve rig API'si yalnız insan biçimli karakterleri iskeletler. Binekler için iskeleti
+bu betik kurar: bacakları mesh'ten bulur (yere değen dört küme), gövde/boyun/baş/kuyruk ve her bacağa iki kemik koyar,
+ağırlıkları "bone heat" ile verir, Idle (soluma), Walk (dört vuruşlu yürüyüş) ve Run (dörtnala) döngülerini yazar.
+
+```
+python binek.py -- <texture.fbx> <texture.png> at.glb 9000 2.2 0 at /tmp/onizleme/at.png
+python binek.py -- <ayi_texture.fbx> <ayi_texture.png> ayi.glb 8000 1.9 0 ayi /tmp/onizleme/ayi.png
+```
+
+Çıktıyı `client-godot/Binekler/<model>.glb` olarak koy (`binekler.yaml → model`). Betiğin yazdığı `EYER x y z` ve
+`ADIM_HIZI walk=.. run=..` değerlerini `Scripts/Game/MountView.cs → Specs` tablosuna gir (binicinin oturduğu yer,
+animasyon hızının gerçek hıza eşlenmesi). Önizleme dosyaları dörtnala ve yürüyüşten dörder kare gösterir.
+Kontrol: `godot --path client-godot -- --oto-test --cikti=/tmp/ekran --binekler` (sunucusuz vitrin).

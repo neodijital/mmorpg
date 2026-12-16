@@ -1,0 +1,28 @@
+# Binekler. Kurgu: Yavuz.
+# - Bineğe sahip olmak için o bineğin mührü (esyalar.yaml, "tur: binek") çantada "Kullan" denir; mühür gider, binek
+#   karaktere kalıcı olarak öğrenilir (Menü → Binek). Mühürler yalnız kutulardan ve etkinlik ödüllerinden çıkar
+#   (kutular.yaml). Satın alma (güç mağazası) ileride eklenecek.
+# - Menü → Binek'ten ya da yetenek yuvasına konup skill gibi basılarak binilir, aynı tuşla inilir.
+# - Binekteyken yürüme hızı "hiz" katına çıkar. Saldırınca, skill kullanınca, hasar alınca ya da ölünce binekten inilir.
+#   Son vuruştan dovus_sonrasi_sn saniye geçmeden binilemez.
+# - model: client-godot/Binekler/<model>.glb (iskeletli, Idle/Walk/Run animasyonlu; tools/meshy/binek.py).
+# - Yeni binek (ör. Anka kuşu): buraya bir satır, esyalar.yaml'a mührü, kutular.yaml'a hangi kutudan çıkacağı.
+
+binme_bekleme: 2
+dovus_sonrasi_sn: 5
+
+binekler:
+  - kod: at
+    ad: Doru At
+    esya: at_muhru
+    hiz: 1.6
+    model: at
+    renk: "#b5651d"
+    aciklama: "Eyerli, hızlı ve sadık bir savaş atı. Yürüme hızının 1,6 katı."
+  - kod: ayi
+    ad: Savaş Ayısı
+    esya: ayi_muhru
+    hiz: 1.5
+    model: ayi
+    renk: "#8b5a2b"
+    aciklama: "Dağların boz ayısı, sırtında taşır. Yürüme hızının 1,5 katı."

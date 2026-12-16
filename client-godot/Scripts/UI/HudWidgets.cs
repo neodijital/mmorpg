@@ -363,6 +363,17 @@ public partial class MenuTile : Button
 {
     public string IconKey, Caption, Note = "";
     public bool Horizontal, Soon, Highlight, Danger;
+    /// Sağ üstte küçük rozet (örnek: Görevler "1/3"); BadgeHot ise altın renkte (teslime hazır görev var).
+    public string Badge = "";
+    public bool BadgeHot;
+
+    public void SetBadge(string badge, bool hot)
+    {
+        if (badge == Badge && hot == BadgeHot) return;
+        Badge = badge;
+        BadgeHot = hot;
+        QueueRedraw();
+    }
 
     public MenuTile(string icon, string caption, Vector2 size, bool horizontal = false)
     {
@@ -419,6 +430,16 @@ public partial class MenuTile : Button
             var pr = new Rect2(Size.X - w - 8, 8, w, 26);
             HudArt.RoundRect(this, pr, new Color(0.25f, 0.27f, 0.33f, 0.9f), 13);
             HudArt.Text(this, "YAKINDA", pr.GetCenter(), fs, new Color(0.85f, 0.85f, 0.9f), 0);
+        }
+        else if (Badge != "")
+        {
+            var font = ThemeDB.FallbackFont;
+            const int fs = 22;
+            float w = font.GetStringSize(Badge, HorizontalAlignment.Left, -1, fs).X + 20;
+            var pr = new Rect2(Size.X - w - 8, 8, w, 32);
+            HudArt.RoundRect(this, pr, BadgeHot ? new Color(0.85f, 0.55f, 0.1f, 0.95f) : new Color(0.25f, 0.27f, 0.33f, 0.9f), 16,
+                BadgeHot ? new Color(1f, 0.9f, 0.5f) : new Color(HudArt.Gold, 0.4f), 1);
+            HudArt.Text(this, Badge, pr.GetCenter(), fs, Colors.White, 0);
         }
     }
 }
