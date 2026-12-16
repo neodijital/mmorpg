@@ -23,6 +23,7 @@ uniform float tile_grass = 4.0;
 uniform float tile_dirt = 5.0;
 uniform float tile_rock = 10.0;
 uniform float tile_snow = 8.0;
+uniform float snow_amount = 1.0;         // 0: haritada kar yok, açık gri yerler kaya olur (Harita/<ad>_zemin.json → kar)
 uniform float normal_strength = 0.9;
 uniform float macro_tint = 0.55;          // Meshy haritasının renk farklarını (orman koyuluğu vb.) ne kadar taşısın
 uniform float dirt_patches = 0.55;        // haritada olmayan yerlerde de doğal toprak lekeleri
@@ -53,7 +54,7 @@ void fragment() {
 
 	// Haritadan katmanlar.
 	float wWater = smoothstep(0.10, 0.20, m.b - m.r) * smoothstep(0.80, 0.95, up);
-	float wSnow = smoothstep(0.50, 0.68, lum) * (1.0 - smoothstep(0.10, 0.22, sat));
+	float wSnow = smoothstep(0.50, 0.68, lum) * (1.0 - smoothstep(0.10, 0.22, sat)) * snow_amount;
 	float steep = 1.0 - smoothstep(0.58, 0.82, up);
 	float wRock = max(steep, (1.0 - smoothstep(0.08, 0.18, sat)) * (1.0 - wSnow) * smoothstep(0.30, 0.45, lum) * 0.8);
 	wRock = smoothstep(0.3, 0.7, wRock + (nMid - 0.5) * 0.25);

@@ -31,6 +31,8 @@
 //           dükkânı açma, güney kapısının dışı, büyük harita
 //   --yuvalar: skill/iksir yuvalarını sürükle-bırak ile düzenleme ve Saldır/Durdur butonu
 //   --gorevler: Menü → Görevler penceresi; bir yaban domuzu kesip görev sayacının ilerlediğini gösterir
+//   --pvp: PvP haritası (Savaş Ovası, Harita/savas.glb): şehirdeki geçitten Savaş Ovası'na geçer, kampta oyuncu gözünden,
+//          kamptan çıkış, havadan ada, iki kamp ve büyük harita. Karakter genel.yaml → pvp.min_seviye'de olmalı.
 //   --kopru: nehrin köprüleri (Bridges.cs, Harita/vadi_kopru.json): her köprü havadan, sonra batı kapısından çıkıp
 //            Batı köprüsünden yürüyerek karşıya geçer (oyuncu gözünden). --isim=<GM karakter> ile (yoldaki canavarlar)
 // Akış: giriş → kayıt → karakter oluştur → karakter seç → oyuna gir → sohbet → joystick ile yürü → kamera döndür.
@@ -156,6 +158,7 @@ public partial class DevAutomation : Node
             else if (a == "--ada") { await IslandTour(ui); return; }
             else if (a == "--kale") { await CitadelTour(ui); return; }
             else if (a == "--kopru") { await BridgeTour(ui); return; }
+            else if (a == "--pvp") { await PvpTour(ui, client); return; }
 
         client.SendChat(ChatChannel.ChatLocal, "Merhaba, burası yakın sohbet!");
         await Wait(1.2); // sunucudaki sohbet bekleme süresi (chat_cooldown) 700 ms
@@ -1442,6 +1445,83 @@ public partial class DevAutomation : Node
         await Shot("ada_11_buyuk_harita");
         ui.Hud.ToggleWorldMap();
         GD.Print("[OTO-TEST] ada turu tamam");
+    }
+
+    // ------------------------------------------------------------ PvP haritası turu (--pvp)
+
+    async Task PvpTour(GameUI ui, GameClient client)
+    {
+        var cam = CameraRig.Instance;
+        for (int i = 0; i < 100 && Terrain.ForMap(1) == null; i++) await Wait(0.1);
+        await Wait(2.0);
+        await WalkTo(new Vector3(577, 0, 492), 3f); // Çayırlar'ın geçidi (haritalar.yaml), Agora'nın kuzeyinde
+        var g = Nearest(EntityKind.Npc, x => x.TypeId == GateView.TypeId);
+        if (g == null) throw new Exception("geçit görünmüyor");
+        await WalkTo(g.GlobalPosition, 3f);
+        await Wait(0.5);
+        float x0 = LocalPlayer.Instance.Position.X;
+        client.GateTravel(7);
+        for (int i = 0; i < 100 && Mathf.Abs(LocalPlayer.Instance.Position.X - x0) < 200; i++) await Wait(0.1);
+        if (Mathf.Abs(LocalPlayer.Instance.Position.X - x0) < 200) throw new Exception("Savaş Ovası'na geçilemedi");
+        for (int i = 0; i < 100 && Terrain.ForMap(7) == null; i++) await Wait(0.1);
+        await Wait(3.0);
+        var camp = LocalPlayer.Instance.Position;
+        GD.Print($"[OTO-TEST] Savaş Ovası kampı: {camp}");
+        await Shot("pvp_01_kamp");
+        ui.Hud.Visible = false;
+        float d0 = cam.Distance, p0 = cam.Pitch, y0 = cam.Yaw;
+        cam.Distance = 32f; cam.Pitch = 28f;
+        await Wait(1.2);
+        await Shot("pvp_02_kamp_genis");
+        cam.Yaw = y0 + 180f;
+        await Wait(1.2);
+        await Shot("pvp_03_kamp_genis2");
+        cam.Distance = d0; cam.Pitch = p0; cam.Yaw = y0;
+
+        // Havadan: geçici kamera, uzak parçalar da çizilsin.
+        var ada = GetTree().Root.FindChild("Harita7", true, false) ?? GetTree().Root;
+        void Range(Node n, float end)
+        {
+            if (n is GeometryInstance3D gi) gi.VisibilityRangeEnd = end;
+            foreach (var ch in n.GetChildren()) Range(ch, end);
+        }
+        Range(ada, 0f);
+        float ox = (7 - 1) * 1536f; // haritanın başı (dünya koordinatı; haritalar.yaml → aralik)
+        var c1 = new Vector3(ox + 326, 0, 147);
+        var c2 = new Vector3(ox + 577, 0, 817);
+        var air = new Camera3D { Fov = 55, Far = 3000 };
+        GetTree().Root.AddChild(air);
+        var views = new (Vector3 eye, Vector3 at)[]
+        {
+            (new Vector3(ox + 512 + 650, 520, 512 + 760), new Vector3(ox + 512, 0, 480)), // adanın tamamı, güneydoğudan
+            (new Vector3(ox + 512 - 700, 380, 512 - 520), new Vector3(ox + 512, 0, 560)), // kuzeybatıdan
+            (c1 + new Vector3(90, 60, 90), c1),                                            // birinci kamp
+            (c2 + new Vector3(-90, 60, -90), c2),                                          // ikinci kamp
+            (new Vector3(ox + 450, 70, 659 + 120), new Vector3(ox + 450, 30, 560)),        // ortadaki göl ve çayır
+        };
+        for (int k = 0; k < views.Length; k++)
+        {
+            air.GlobalPosition = views[k].eye;
+            air.MakeCurrent();
+            air.LookAt(views[k].at);
+            await Wait(1.5);
+            await Shot($"pvp_{4 + k:00}_hava");
+        }
+        air.QueueFree();
+        Range(ada, 620f);
+        await Wait(0.5);
+
+        // Kamptan ovaya doğru yürü.
+        ui.Hud.Visible = true;
+        await WalkTo(camp + new Vector3(30, 0, 40), 3f);
+        await WalkTo(camp + new Vector3(60, 0, 90), 3f);
+        await Wait(1.0);
+        await Shot("pvp_09_kamptan_cikis");
+        ui.Hud.ToggleWorldMap();
+        await Wait(1.0);
+        await Shot("pvp_10_buyuk_harita");
+        ui.Hud.ToggleWorldMap();
+        GD.Print("[OTO-TEST] pvp turu tamam");
     }
 
     // ------------------------------------------------------------ hazır kale turu (--kale)

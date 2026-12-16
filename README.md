@@ -191,6 +191,10 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   `server/internal/game/border.go`. Kazanan bonusu ve unvanlar `world_state` tablosunda (göç 0008).
 - **Geçitler (0.41.0):** her haritada bir geçit taşı (Savaş Ovası'nda her kampta bir); dokununca gidilebilecek bütün
   haritaların listesi açılır. Eski istemci taşa gelince güncelleme uyarısı alır (protokol 4).
+- **Yeni PvP haritası (0.42.0):** Savaş Ovası artık Meshy'de yapılmış bir ada (Emerald Crag Isle): çayırlar, aralarda
+  yürünemeyen kaya yığınları, ortada göl. Irk kampları adanın kuzeybatı ve güneydoğu çayırlarında (aralarında ≈730 m),
+  her kampın yanında geçit. Arazi `server/data/arazi/savas.ada`'dan gelir. Kurulum: [tools/meshy/OKU.md](tools/meshy/OKU.md)
+  → "PvP haritası".
 - **Boss ve nadir takı dirençleri:** aynı seviyedeki kademe takısının biraz üstü (boss ×1,1, nadir ×1,2;
   `scripts/icerik_uret.py → acc_resist_at`).
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;

@@ -1,0 +1,64 @@
+{
+  "ad": "savas",
+  "blend": "/tmp/is/pvp_ham.blend",
+  "doku": "/tmp/ham/pvp/Meshy_AI_Emerald_Crag_Isle_20261126_texture_fbx/Meshy_AI_Emerald_Crag_Isle_20261126_texture.png",
+  "doku_px": 4096,
+  "dikey": 0.7,
+  "boyut": 1024,
+  "model_merkez": [
+    0,
+    0
+  ],
+  "oyun_merkez": [
+    512,
+    512
+  ],
+  "duzler": [
+    {
+      "x": 326,
+      "z": 147,
+      "yaricap": 8,
+      "gecis": 12
+    },
+    {
+      "x": 344,
+      "z": 147,
+      "yaricap": 4,
+      "gecis": 8
+    },
+    {
+      "x": 577,
+      "z": 817,
+      "yaricap": 8,
+      "gecis": 12
+    },
+    {
+      "x": 595,
+      "z": 817,
+      "yaricap": 4,
+      "gecis": 8
+    }
+  ],
+  "ulasilmali": [
+    [
+      326,
+      147
+    ],
+    [
+      344,
+      147
+    ],
+    [
+      577,
+      817
+    ],
+    [
+      595,
+      817
+    ],
+    [
+      450,
+      659
+    ]
+  ]
+}

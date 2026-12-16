@@ -338,8 +338,9 @@ func TestPvPMapThroughGate(t *testing.T) {
 		t.Fatal("Savaş Ovası PvP haritası, iki kamp ve her kampta geçit olmalı")
 	}
 	c1, c2 := so.Kamplar[0], so.Kamplar[1]
-	if c1[0] > so.Size/4 || c1[1] > so.Size/4 || c2[0] < so.Size*3/4 || c2[1] < so.Size*3/4 {
-		t.Fatalf("kamplar karşılıklı köşelerde olmalı: %v %v", c1, c2)
+	// Kamplar adanın karşılıklı iki ucunda (Meshy adası; köşeler boşluk ya da kaya olduğu için tam köşede değil).
+	if dx, dz := c2[0]-c1[0], c2[1]-c1[1]; dx*dx+dz*dz < (so.Size/2)*(so.Size/2) {
+		t.Fatalf("kamplar birbirinden uzak olmalı: %v %v", c1, c2)
 	}
 	p := cityGatePlayer(t, w, 1, "Elif", 2, 35)
 	w.handleGateTravel(p, &pb.GateTravelRequest{MapId: so.ID})
