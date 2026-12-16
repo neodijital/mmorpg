@@ -380,14 +380,35 @@ func (w *World) killMonster(m *Monster, now time.Time) {
 	m.despawnAt = now.Add(3 * time.Second) // ölüm hâli istemcide biraz görünsün
 	m.respawnAt = now.Add(time.Duration(m.def.YenidenDogma * float64(time.Second)))
 
+	// Ödül kime: partideki oyuncuların hasarı partide toplanır (parti tek kişi gibi sayılır).
 	var winner *Player
+	var winParty *Party
 	if w.data.Genel.Dovus.OdulKime == "son_vurus" {
 		winner = w.players[m.lastHit]
+		winParty = w.partyOf(winner)
 	} else {
 		var best int64
+		partyDmg := map[*Party]int64{}
+		partyTop := map[*Party]*Player{}
 		for id, dmg := range m.dmg {
-			if p := w.players[id]; p != nil && dmg > best {
-				winner, best = p, dmg
+			p := w.players[id]
+			if p == nil {
+				continue
+			}
+			if pt := w.partyOf(p); pt != nil {
+				partyDmg[pt] += dmg
+				if t := partyTop[pt]; t == nil || m.dmg[t.ID] < dmg {
+					partyTop[pt] = p
+				}
+				continue
+			}
+			if dmg > best {
+				winner, winParty, best = p, nil, dmg
+			}
+		}
+		for pt, dmg := range partyDmg {
+			if dmg > best {
+				winner, winParty, best = partyTop[pt], pt, dmg
 			}
 		}
 	}
@@ -395,7 +416,14 @@ func (w *World) killMonster(m *Monster, now time.Time) {
 		w.eventKill(m)
 	}
 	clear(m.dmg)
-	if winner == nil || winner.Dead {
+	if winner == nil {
+		return
+	}
+	if winParty != nil {
+		w.rewardPartyKill(winParty, winner, m)
+		return
+	}
+	if winner.Dead {
 		return
 	}
 	w.rewardKill(winner, m)

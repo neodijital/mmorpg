@@ -173,6 +173,7 @@ type World struct {
 	byAccount map[int64]*Player
 	byName    map[string]*Player // küçük harf isim
 	byResume  map[string]*Player
+	delayed   []delayedFn // efekt bitince çalışacak işler (kutu/yükseltme duyuruları)
 	nextID    uint32
 	tick      uint32
 
@@ -186,6 +187,11 @@ type World struct {
 	gates       []gate
 	byChar      map[int64]*Player
 	banks       map[int64]*Inventory // hesabın ortak bankası (bkz. bank.go)
+
+	parties      map[int64]*Party      // parti numarası → parti (bkz. party.go)
+	partyByChar  map[int64]*Party      // karakter → partisi
+	partyInvites map[int64]partyInvite // davet edilen karakter → bekleyen davet
+	nextPartyID  int64
 
 	market        map[int64]*store.Listing
 	nextListingID int64
@@ -207,26 +213,29 @@ func NewWorld(cfg WorldConfig, saver *Saver, stats *Stats, log *slog.Logger) *Wo
 		cfg.MaxX, cfg.MaxZ = max(cfg.MaxX, mx), max(cfg.MaxZ, mz)
 	}
 	return &World{
-		cfg:        cfg,
-		grid:       NewGrid(cfg.MinX, cfg.MinZ, cfg.MaxX, cfg.MaxZ, cfg.CellSize),
-		log:        log,
-		saver:      saver,
-		events:     make(chan any, 16384),
-		players:    make(map[uint32]*Player),
-		byAccount:  make(map[int64]*Player),
-		byName:     make(map[string]*Player),
-		byResume:   make(map[string]*Player),
-		stats:      stats,
-		data:       cfg.Data,
-		monsters:   make(map[uint32]*Monster),
-		npcs:       make(map[uint32]*Entity),
-		chests:     make(map[uint32]*Chest),
-		byChar:     make(map[int64]*Player),
-		banks:      make(map[int64]*Inventory),
-		market:     make(map[int64]*store.Listing),
-		stalls:     make(map[int64]*Stall),
-		sellerInfo: make(map[int64]SellerInfo),
-		rng:        rand.New(rand.NewPCG(uint64(time.Now().UnixNano()), 7)),
+		cfg:          cfg,
+		grid:         NewGrid(cfg.MinX, cfg.MinZ, cfg.MaxX, cfg.MaxZ, cfg.CellSize),
+		log:          log,
+		saver:        saver,
+		events:       make(chan any, 16384),
+		players:      make(map[uint32]*Player),
+		byAccount:    make(map[int64]*Player),
+		byName:       make(map[string]*Player),
+		byResume:     make(map[string]*Player),
+		stats:        stats,
+		data:         cfg.Data,
+		monsters:     make(map[uint32]*Monster),
+		npcs:         make(map[uint32]*Entity),
+		chests:       make(map[uint32]*Chest),
+		byChar:       make(map[int64]*Player),
+		banks:        make(map[int64]*Inventory),
+		parties:      make(map[int64]*Party),
+		partyByChar:  make(map[int64]*Party),
+		partyInvites: make(map[int64]partyInvite),
+		market:       make(map[int64]*store.Listing),
+		stalls:       make(map[int64]*Stall),
+		sellerInfo:   make(map[int64]SellerInfo),
+		rng:          rand.New(rand.NewPCG(uint64(time.Now().UnixNano()), 7)),
 	}
 }
 
@@ -473,6 +482,7 @@ func (w *World) removePlayer(p *Player, reason string) {
 		p.conn.SendAndClose(&pb.Envelope{Payload: &pb.Envelope_Kick{Kick: &pb.Kick{Message: reason}}})
 		p.conn = nil
 	}
+	w.partyOnRemove(p)
 	w.grid.Remove(&p.Entity)
 	delete(w.players, p.ID)
 	if w.byAccount[p.char.AccountID] == p {
@@ -552,6 +562,16 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 		w.handleBankMove(p, m.BankMoveReq)
 	case *pb.Envelope_StallTitleReq:
 		w.handleStallTitle(p, env.Seq, m.StallTitleReq)
+	case *pb.Envelope_PartyInviteReq:
+		w.handlePartyInvite(p, m.PartyInviteReq)
+	case *pb.Envelope_PartyInviteReply:
+		w.handlePartyInviteReply(p, m.PartyInviteReply)
+	case *pb.Envelope_PartyLeaveReq:
+		w.handlePartyLeave(p)
+	case *pb.Envelope_PartyKickReq:
+		w.handlePartyKick(p, m.PartyKickReq)
+	case *pb.Envelope_PartyLeaderReq:
+		w.handlePartyLeader(p, m.PartyLeaderReq)
 	}
 }
 
@@ -668,6 +688,8 @@ func (w *World) handleChat(p *Player, req *pb.ChatSend) {
 		if target != p {
 			p.conn.Send(msg) // gönderen de kendi fısıltısını görsün
 		}
+	case pb.ChatChannel_CHAT_PARTY:
+		w.partyChat(p, msg)
 	}
 }
 
@@ -677,6 +699,7 @@ func (w *World) doTick() {
 	w.tick++
 	tick := w.tick
 	now := time.Now()
+	w.runDelayed(now)
 	dt := 1 / float32(w.cfg.TickRate)
 
 	for _, m := range w.monsters {
@@ -686,6 +709,7 @@ func (w *World) doTick() {
 		w.updateChests(now)
 		w.updateBosses(now)
 		w.updateEvents(now)
+		w.updateParties(now)
 	}
 	if tick%(uint32(w.cfg.TickRate)*60) == 0 { // dakikada bir
 		w.expireListings(now)
@@ -714,6 +738,9 @@ func (w *World) doTick() {
 				w.sendSystem(p, n)
 			}
 			p.pendingNotes = nil
+			if pt := w.partyOf(p); pt != nil {
+				w.sendPartyStateTo(p, w.partyStateMsg(pt)) // yeniden bağlanınca partiyi görsün
+			}
 		}
 		var upd *pb.WorldUpdate
 		ensure := func() {

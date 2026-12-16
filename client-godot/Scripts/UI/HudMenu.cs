@@ -11,7 +11,7 @@ using Mmo.Net.Proto;
 
 public partial class HudMenu : Control
 {
-    public Action OnInventory, OnStats, OnMarket, OnSmith, OnSwitchCharacter, OnLogout, OnReturnToCity, OnMap, OnSkills, OnSettings, OnQuests;
+    public Action OnInventory, OnStats, OnMarket, OnSmith, OnSwitchCharacter, OnLogout, OnReturnToCity, OnMap, OnSkills, OnSettings, OnQuests, OnParty;
 
     CharacterCard _card;
     MenuTile _quests;
@@ -86,6 +86,7 @@ public partial class HudMenu : Control
         GridTile(grid, "kisi", "Karakter", sz, () => Run(OnStats));
         GridTile(grid, "yetenek", "Yetenekler", sz, () => Run(OnSkills));
         _quests = GridTile(grid, "gorev", "Görevler", sz, () => Run(OnQuests));
+        GridTile(grid, "parti", "Parti", sz, () => Run(OnParty));
         GridTile(grid, "arkadas", "Arkadaşlar", sz, null);
         GridTile(grid, "harita", "Harita", sz, () => Run(OnMap));
         GridTile(grid, "ors", "Demirci", sz, () => Run(OnSmith));

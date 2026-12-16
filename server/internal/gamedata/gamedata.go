@@ -190,6 +190,14 @@ type DropKurali struct {
 	BosslaraUygula   bool    `yaml:"bosslara_uygula"`
 }
 
+// Parti: aynı ırktan oyuncular birlikte canavar keser.
+type Parti struct {
+	EnFazlaUye       int     `yaml:"en_fazla_uye"`
+	PaylasimMesafesi float64 `yaml:"paylasim_mesafesi"`
+	XPBonusUyeBasina float64 `yaml:"xp_bonus_uye_basina"`
+	DavetSuresi      float64 `yaml:"davet_suresi"`
+}
+
 type Genel struct {
 	Dovus     Dovus      `yaml:"dovus"`
 	Yenilenme Yenilenme  `yaml:"yenilenme"`
@@ -200,6 +208,7 @@ type Genel struct {
 	XP        XPKurali   `yaml:"xp"`
 	Pazar     Pazar      `yaml:"pazar"`
 	Drop      DropKurali `yaml:"drop"`
+	Parti     Parti      `yaml:"parti"`
 }
 
 // ---------------- siniflar.yaml ----------------
@@ -1270,6 +1279,21 @@ func Load(dir string) (*Data, error) {
 	}
 	if g.Envanter.BankaYuva < 5 || g.Envanter.BankaYuva > 300 {
 		bad("genel.yaml: envanter.banka_yuva_sayisi 5 ile 300 arasında olmalı")
+	}
+	if g.Parti.EnFazlaUye == 0 {
+		g.Parti.EnFazlaUye = 8
+	}
+	if g.Parti.PaylasimMesafesi == 0 {
+		g.Parti.PaylasimMesafesi = 60
+	}
+	if g.Parti.DavetSuresi == 0 {
+		g.Parti.DavetSuresi = 30
+	}
+	if g.Parti.EnFazlaUye < 2 || g.Parti.EnFazlaUye > 40 {
+		bad("genel.yaml: parti.en_fazla_uye 2 ile 40 arasında olmalı")
+	}
+	if g.Parti.PaylasimMesafesi < 0 || g.Parti.XPBonusUyeBasina < 0 || g.Parti.DavetSuresi < 0 {
+		bad("genel.yaml: parti değerleri eksi olamaz")
 	}
 	if g.Yenilenme.Aralik <= 0 {
 		bad("genel.yaml: yenilenme.aralik 0'dan büyük olmalı")

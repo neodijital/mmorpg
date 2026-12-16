@@ -32,6 +32,9 @@ public partial class HudScreen : UiScreen
     public EventInvitePanel EventInvite { get; private set; }
     public EventBanner EventBanner { get; private set; }
     public EventNoticeLabel EventNotice { get; private set; }
+    public PartyFrame PartyFrame { get; private set; }
+    public PartyInvitePanel PartyInvite { get; private set; }
+    public PartyWindow Party { get; private set; }
 
     HudTouch _touch;
     RichTextLabel _info;
@@ -48,6 +51,7 @@ public partial class HudScreen : UiScreen
     Control _target;
     Label _targetName;
     UiBar _targetHp;
+    Button _partyInviteBtn;
     Control _death;
     Label _deathText;
     IconButton _statsBtn;
@@ -126,6 +130,11 @@ public partial class HudScreen : UiScreen
         Bank = AddWindow(new BankWindow { Name = "Banka" });
         Kahya = AddWindow(new KahyaWindow { Name = "Kahya" });
         Quests = AddWindow(new QuestLogWindow { Name = "Gorevler" });
+        Party = AddWindow(new PartyWindow { Name = "Parti" });
+        // Parti listesi: sohbetin sağında, üst üste en fazla 8 satır.
+        PartyFrame = new PartyFrame { Name = "PartiListesi" };
+        AddChild(PartyFrame);
+        UiKit.Corner(PartyFrame, 0f, 0f, new Vector2(796, 222), new Vector2(300, 0)); // boyu satır sayısına göre uzar (boş yer dokunmayı engellemesin)
         Chest = new ChestWindow { Name = "Sandik" };
         AddChild(Chest);
         EventBanner = new EventBanner { Name = "EtkinlikSeridi" };
@@ -141,6 +150,9 @@ public partial class HudScreen : UiScreen
         EventInvite = new EventInvitePanel { Name = "EtkinlikDaveti" };
         AddChild(EventInvite);
         UiKit.CenterAt(EventInvite, 0.5f, 0.32f);
+        PartyInvite = new PartyInvitePanel { Name = "PartiDaveti" };
+        AddChild(PartyInvite);
+        UiKit.CenterAt(PartyInvite, 0.5f, 0.3f);
         Popup = new ItemPopup { Name = "EsyaDetay" };
         AddChild(Popup);
         UiKit.CenterAt(Popup, 0.5f, 0.5f);
@@ -186,13 +198,15 @@ public partial class HudScreen : UiScreen
         _barEditor.SetBar = b => { _bar = b; SaveBar(); ApplySlots(); };
         _barEditor.OnReset = () => { _bar = DefaultBar(); SaveBar(); ApplySlots(); _barEditor.Refresh(); };
         _gameMenu.OnSkills = OpenActionEditor;
+        _gameMenu.OnParty = () => Toggle(Party);
 
         // Ayarlar (grafik kalitesi): menüden açılır, en üstte durur.
         _settings = UiKit.Fill(new SettingsPanel { Name = "Ayarlar" });
         AddChild(_settings);
         _gameMenu.OnSettings = OpenSettings;
 
-        _touch.Blockers.AddRange(new Control[] { _playerPanel, Chat, _topRight, _miniMap, _worldMap, _gameMenu, _death, Popup, EventInvite, _barEditor, _editBar, _settings });
+        _touch.Blockers.AddRange(new Control[] { _playerPanel, Chat, _topRight, _miniMap, _worldMap, _gameMenu, _death, Popup, EventInvite, _barEditor, _editBar, _settings, PartyInvite, _partyInviteBtn });
+        _touch.Blockers.Add(PartyFrame);
         foreach (var w in _windows) _touch.Blockers.Add(w);
         _touch.Blockers.Add(Chest);
 
@@ -205,10 +219,17 @@ public partial class HudScreen : UiScreen
         Client.OnBank += _ => Bank.Refresh();
         Client.OnRewardState += OnRewards;
         Client.OnBoxOpened += OnBoxOpened;
+        Client.OnServerError += OnBoxError;
         Client.OnEventInvite += inv => EventInvite.Show(inv);
         Client.OnEventStatus += st => EventBanner.Set(st);
         Client.OnEventNotice += n => EventNotice.Show(n);
-        Client.OnGameData += _ => { _lastLevel = -1; _rewardHinted = false; EventBanner.Visible = false; EventInvite.Visible = false; };
+        Client.OnPartyInvite += inv => PartyInvite.Show(inv);
+        Client.OnPartyState += st =>
+        {
+            PartyFrame.Set(st);
+            if (Party.Visible) Party.Refresh();
+        };
+        Client.OnGameData += _ => { _lastLevel = -1; _rewardHinted = false; EventBanner.Visible = false; EventInvite.Visible = false; PartyInvite.Visible = false; };
     }
 
     T AddWindow<T>(T w) where T : GameWindow
@@ -270,6 +291,12 @@ public partial class HudScreen : UiScreen
         v.AddChild(_targetHp);
         _target = p;
         _target.Visible = false;
+
+        // Dokunduğun oyuncu kendi ırkındansa ve partinde değilse: "Partiye davet".
+        _partyInviteBtn = UiKit.Button(this, "Partiye davet", InviteTarget, new Color(0.16f, 0.36f, 0.5f), UiTheme.FontSmall, 64);
+        UiKit.Corner(_partyInviteBtn, 0.5f, 0f, new Vector2(0, 132), new Vector2(300, 64));
+        _partyInviteBtn.OffsetLeft += 140; _partyInviteBtn.OffsetRight += 140;
+        _partyInviteBtn.Visible = false;
     }
 
     void BuildActions()
@@ -393,8 +420,12 @@ public partial class HudScreen : UiScreen
             Ui.Toast("Şehirde seni bekleyen bir ödül var (Ödüller ve Görevler)", 5);
     }
 
+    void OnBoxError(ErrorResponse e) => RevealFx.Instance?.CancelBox();
+
     void OnBoxOpened(BoxOpened b)
     {
+        // Hazinedar'da açıldıysa sonucu efekt gösterir.
+        if (RevealFx.Instance?.ResolveBox(b) ?? false) return;
         var parts = new List<string>();
         if (b.Gold > 0) parts.Add($"{b.Gold} Gold");
         bool special = false;
@@ -666,6 +697,8 @@ public partial class HudScreen : UiScreen
             if (newTarget) _targetHp.Snap();
         }
 
+        _partyInviteBtn.Visible = CanInvite(t);
+
         _attack.Active = pc?.Attacking ?? false;
         for (int i = 0; i < _slots.Length; i++)
         {
@@ -683,6 +716,28 @@ public partial class HudScreen : UiScreen
             b.CooldownText = left <= 0 ? "" : left < 10 ? $"{left:0.0}" : $"{left:0}";
             b.NoMana = me != null && me.Mp < sk.Mp;
         }
+    }
+
+    bool CanInvite(RemoteEntity t)
+    {
+        var c = Client.World?.Character;
+        if (t == null || c == null || t.Kind != EntityKind.Player || t.Faction != c.Faction) return false;
+        var st = Client.Party;
+        if (st == null || st.Members.Count == 0) return true;
+        bool iLead = false;
+        foreach (var m in st.Members)
+        {
+            if (m.EntityId == t.EntityId) return false; // zaten partide
+            if (m.Leader && m.CharacterId == c.Id) iLead = true;
+        }
+        return iLead && st.Members.Count < PartyFrame.MaxMembers;
+    }
+
+    void InviteTarget()
+    {
+        var t = PlayerCombat.Instance?.Target;
+        if (t == null) return;
+        Client.PartyInviteById(t.EntityId);
     }
 
     void SetupSkills(int level)

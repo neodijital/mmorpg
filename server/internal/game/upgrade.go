@@ -86,7 +86,8 @@ func (w *World) handleUpgrade(p *Player, seq uint32, req *pb.UpgradeRequest) {
 		resp.Success, resp.Plus = true, int32(target)
 		resp.Message = fmt.Sprintf("Başarılı! %s artık +%d", it.Ad, target)
 		if target >= u.DuyuruEsigi {
-			w.announceItem(fmt.Sprintf("%s, %s eşyasını +%d yaptı!", p.Name, it.Ad, target), it.Kod)
+			text, kod := fmt.Sprintf("%s, %s eşyasını +%d yaptı!", p.Name, it.Ad, target), it.Kod
+			w.after(revealDelay, func() { w.announceItem(text, kod) })
 		}
 	} else {
 		resp.Burned = true
