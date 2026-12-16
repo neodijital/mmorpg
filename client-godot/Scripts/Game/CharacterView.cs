@@ -75,6 +75,8 @@ public partial class CharacterView : Node3D
     public void Setup(CharacterClass cls, Faction race)
     {
         if (Model != null && cls == Class && race == Race) return;
+        string mount = _mountModel;
+        SetMount(null);
         if (Model != null)
         {
             RemoveChild(Model);
@@ -124,6 +126,40 @@ public partial class CharacterView : Node3D
         InitWeapon();
         _lastPos = GlobalPosition;
         if (_dead) PlayDeath(true);
+        if (mount != null) SetMount(mount);
+    }
+
+    // ------------------------------------------------------------ binek
+
+    MountView _mount;
+    string _mountModel;
+
+    /// Bindiği bineğin modeli (Binekler/<model>.glb); boşsa yaya.
+    public string MountModel => _mountModel;
+    /// Binekteyken binicinin yükseldiği miktar (isim etiketi bu kadar yukarı çıkar).
+    public float MountLift => _mount?.RiderLift ?? 0f;
+
+    /// Bineğe bin (model adı) ya da in (null/boş).
+    public void SetMount(string model)
+    {
+        if (string.IsNullOrEmpty(model)) model = null;
+        if (model == _mountModel) return;
+        _mountModel = model;
+        if (_mount != null)
+        {
+            _mount.Unseat();
+            RemoveChild(_mount);
+            _mount.QueueFree();
+            _mount = null;
+        }
+        if (model == null || Model == null) return;
+        _mount = MountView.Create(model);
+        if (_mount == null) return;
+        AddChild(_mount);
+        _mount.Seat(Model);
+        _actionUntil = 0;
+        _current = null;
+        Play(_idle, 0.1);
     }
 
     static string ClassFile(CharacterClass c)
@@ -535,6 +571,16 @@ public partial class CharacterView : Node3D
         if (instant > 30f) instant = 0; // ışınlanma/düzeltme
         _speed = Mathf.Lerp(_speed, instant, 1f - Mathf.Exp(-10f * dt));
 
+        if (_mount != null)
+        {
+            _mount.Drive(_speed);
+            if (_anim != null && !_dead && Now >= _actionUntil)
+            {
+                Play(_idle, 0.25); // binekteyken üst gövde bekleme oynar, bacaklar eyerde (RidePose)
+                _anim.SpeedScale = 1f;
+            }
+            return;
+        }
         if (_anim == null || _dead) return;
         bool moving = _speed >= 0.2f;
         if (Now < _actionUntil && !moving) return; // saldırı/vurulma bitene kadar dokunma

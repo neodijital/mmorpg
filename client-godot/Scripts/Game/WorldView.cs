@@ -82,7 +82,10 @@ public partial class WorldView : Node3D
         foreach (var m in u.Moves)
         {
             if (_entities.TryGetValue(m.EntityId, out var e) && IsInstanceValid(e))
+            {
                 e.SetTarget(m.Position.X, m.Position.Z, m.Yaw, m.Moving);
+                e.SetMount(m.Mount);
+            }
         }
         foreach (var h in u.Hps)
         {
