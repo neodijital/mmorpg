@@ -27,19 +27,27 @@ bolgeler:
   - { canavar: boz_kurt, x: 268, z: 484, yaricap: 35, adet: 5 }
   - { canavar: boz_kurt, x: 508, z: 180, yaricap: 35, adet: 5 }
   - { canavar: boz_kurt, x: 808, z: 392, yaricap: 35, adet: 5 }
+  - { canavar: boz_kurt, x: 281, z: 827, yaricap: 35, adet: 5 }
   - { canavar: haydut_ciragi, x: 900, z: 440, yaricap: 38, adet: 5 }
   - { canavar: haydut_ciragi, x: 480, z: 796, yaricap: 38, adet: 5 }
   - { canavar: haydut_ciragi, x: 356, z: 72, yaricap: 38, adet: 5 }
   - { canavar: haydut_ciragi, x: 604, z: 108, yaricap: 38, adet: 5 }
+  - { canavar: haydut_ciragi, x: 123, z: 693, yaricap: 32, adet: 5 }
+  - { canavar: haydut_ciragi, x: 247, z: 749, yaricap: 30, adet: 5 }
   - { canavar: dev_orumcek, x: 716, z: 768, yaricap: 38, adet: 5 }
   - { canavar: dev_orumcek, x: 576, z: 820, yaricap: 38, adet: 5 }
   - { canavar: dev_orumcek, x: 504, z: 36, yaricap: 38, adet: 5 }
   - { canavar: dev_orumcek, x: 872, z: 312, yaricap: 38, adet: 5 }
+  - { canavar: dev_orumcek, x: 99, z: 541, yaricap: 35, adet: 5 }
+  - { canavar: dev_orumcek, x: 225, z: 953, yaricap: 35, adet: 5 }
   - { canavar: boz_ayi, x: 952, z: 584, yaricap: 38, adet: 4 }
   - { canavar: boz_ayi, x: 676, z: 860, yaricap: 38, adet: 4 }
   - { canavar: boz_ayi, x: 168, z: 36, yaricap: 38, adet: 4 }
   - { canavar: boz_ayi, x: 676, z: 44, yaricap: 38, adet: 4 }
+  - { canavar: boz_ayi, x: 175, z: 585, yaricap: 35, adet: 4 }
+  - { canavar: boz_ayi, x: 143, z: 835, yaricap: 35, adet: 4 }
   - { canavar: suru_lideri_kurt, x: 952, z: 920, yaricap: 40, adet: 2 }
+  - { canavar: suru_lideri_kurt, x: 35, z: 951, yaricap: 35, adet: 2 }
   - { canavar: haydut_reisi, x: 748, z: 28, yaricap: 4, adet: 1 }
   # orman
   - { harita: orman, canavar: orman_goblini, x: 280, z: 170, yaricap: 42, adet: 6 }
