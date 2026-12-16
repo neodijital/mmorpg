@@ -202,8 +202,8 @@ esyalar:
     aciklama: Bosslardan düşen unique eşya.
 
   # ---------------- Yükseltme parşömenleri (kurgu belgesi 10.4) ----------------
-  # Hangi basamakta hangisinin gerektiği yukseltme.yaml'da. Yüce parşömen satılmaz (fiyat: 0 = Tüccar almaz).
-  - { kod: hafif_parsomen,  ad: Hafif Yükseltme Parşömeni,  tur: parsomen, fiyat: 40000,   dukkanda: true, yigin: 1000, renk: "#8fd18f" }
+  # Hangi basamakta hangisinin gerektiği yukseltme.yaml'da. Hafif parşömen 6.000 Gold (Yavuz kararı, 16.12.2026). Yüce parşömen satılmaz (fiyat: 0 = Tüccar almaz).
+  - { kod: hafif_parsomen,  ad: Hafif Yükseltme Parşömeni,  tur: parsomen, fiyat: 6000,    dukkanda: true, yigin: 1000, renk: "#8fd18f" }
   - { kod: orta_parsomen,   ad: Orta Yükseltme Parşömeni,   tur: parsomen, fiyat: 200000,  dukkanda: true, yigin: 1000, renk: "#6fa8dc" }
   - { kod: yuksek_parsomen, ad: Yüksek Yükseltme Parşömeni, tur: parsomen, fiyat: 1500000, dukkanda: true, yigin: 1000, renk: "#c27ba0" }
   - { kod: yuce_parsomen,   ad: Yüce Yükseltme Parşömeni,   tur: parsomen, fiyat: 0, yigin: 1000, renk: "#f1c232",

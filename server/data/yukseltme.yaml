@@ -8,8 +8,8 @@ en_yuksek: 10
 # Yükseltilebilen eşya türleri (yüzük, küpe, kolye, kemer ve iksirler yükseltilmez)
 turler: [silah, zirh, kask, eldiven, cizme]
 
-# Başarı şansı (yüzde). Sırayla +1, +2, … +10 için.
-basari: [100, 100, 100, 80, 65, 50, 35, 25, 15, 10]
+# Başarı şansı (yüzde). Sırayla +1, +2, … +10 için. +8 %10, +9 %5, +10 %2 (Yavuz kararı, 16.12.2026).
+basari: [100, 100, 100, 80, 65, 50, 35, 10, 5, 2]
 
 # Bu artıdan itibaren başarısız olunca eşya yanar (kalıcı olarak silinir). Öncesinde kesin başarı.
 yanma_baslangici: 4
