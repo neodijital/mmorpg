@@ -57,6 +57,12 @@ type eventRun struct {
 
 	// hazine
 	chests []*Entity
+
+	// sinir (border.go)
+	flags      []*borderFlag
+	raceScore  [3]int64 // ırk (pb.Faction) → puan
+	nextMinute time.Time
+	minority   pb.Faction // sayıca az olan ırk (savunma bonusu)
 }
 
 // setupEvents, etkinliklerin ilk saatlerini hesaplar. Ortam değişkeni DIYARLAR_ETKINLIK_TEST=kod verilirse
@@ -184,6 +190,10 @@ func (w *World) warnEvent(ev *eventRun, now time.Time) {
 }
 
 func (w *World) startInvite(ev *eventRun, now time.Time) {
+	if ev.cfg.Tur == "sinir" {
+		w.startBorder(ev, now) // davetsiz: geçit listesinden girilir
+		return
+	}
 	ev.phase = evInvite
 	ev.inviteUntil = now.Add(time.Duration(w.data.EventAccept) * time.Second)
 	ev.endAt = now.Add(time.Duration(w.data.EventAccept)*time.Second + time.Duration(ev.cfg.SureDk)*time.Minute)
@@ -277,7 +287,11 @@ func (ev *eventRun) ranking() []*eventEntry {
 func (w *World) finishEvent(ev *eventRun, now time.Time) {
 	w.clearRules(ev)
 	if ev.phase == evRunning {
-		w.rewardEvent(ev)
+		if ev.cfg.Tur == "sinir" {
+			w.finishBorder(ev, now)
+		} else {
+			w.rewardEvent(ev)
+		}
 	}
 	for id, e := range ev.joined {
 		p := e.p
@@ -368,6 +382,9 @@ func (w *World) sendEventStatus(p *Player, ev *eventRun, active bool) {
 
 // eventInfo, şeritte görünen kısa bilgi: dalga / sandık sayısı ve oyuncunun sırası.
 func (w *World) eventInfo(p *Player, ev *eventRun) string {
+	if ev.cfg.Tur == "sinir" {
+		return w.borderInfo(p, ev)
+	}
 	if ev.phase == evInvite {
 		return "Başlamasına " + fmt.Sprint(int(time.Until(ev.inviteUntil).Seconds())+1) + " sn"
 	}
@@ -399,6 +416,10 @@ func (w *World) startRules(ev *eventRun, now time.Time) {
 
 // runRules saniyede bir; etkinlik erken bittiyse true.
 func (w *World) runRules(ev *eventRun, now time.Time) bool {
+	if ev.cfg.Tur == "sinir" {
+		w.runBorder(ev, now)
+		return false
+	}
 	if ev.cfg.Tur != "dalga" {
 		return false
 	}

@@ -334,3 +334,41 @@ func TestKarar_KulBosslariAgirlik(t *testing.T) {
 		}
 	}
 }
+
+// Boss ve nadir takıların da direnci var (Yavuz kararı 16.12.2026): aynı seviyedeki kademe takısının biraz üstü,
+// nadirde bossunkinden de biraz üstü.
+func TestKarar_BossNadirTakiDirenci(t *testing.T) {
+	d := loadRepo(t)
+	res := func(it *Item) int32 {
+		return it.AlevDirenci + it.BuzDirenci + it.YildirimDirenci + it.KilicSavunmasi + it.HancerSavunmasi
+	}
+	// Kademe takısı: aynı türde, seviyesi en yakın (altında ya da eşit) olan normal takı.
+	tier := func(tur string, L int32) int32 {
+		var best *Item
+		for _, it := range d.ItemOrder {
+			if it.Tur == tur && !it.Nadir && !it.Unique && it.Seviye <= L && res(it) > 0 && (best == nil || it.Seviye > best.Seviye) {
+				best = it
+			}
+		}
+		if best == nil {
+			return 0
+		}
+		return res(best)
+	}
+	for _, it := range d.ItemOrder {
+		if !it.IsAccessory() || !(it.Nadir || it.Unique) {
+			continue
+		}
+		if res(it) <= 0 {
+			t.Errorf("%s (%s) direnç yok", it.Kod, it.Ad)
+			continue
+		}
+		if b := tier(it.Tur, it.Seviye); res(it) <= b {
+			t.Errorf("%s: direnç %d, kademe takısı %d; biraz üstünde olmalı", it.Kod, res(it), b)
+		}
+	}
+	// Aynı seviyede nadir, boss takısından biraz yüksek: Kül Dağları'nda 50. seviye kemer (nadir) ve Efsane kemer (boss).
+	if n, b := d.Items["kor_kemeri"], d.Items["efsane_alp_kemeri"]; n == nil || b == nil || res(n) <= res(b) {
+		t.Errorf("nadir takı bossunkinden biraz üstte olmalı")
+	}
+}

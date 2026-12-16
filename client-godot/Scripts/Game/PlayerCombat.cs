@@ -413,7 +413,8 @@ public partial class PlayerCombat : Node
                 // Geçit taşının üstüne kadar yürü: sunucu üstüne basınca ışınlar.
                 float need = _interact.Kind == EntityKind.Chest ? 2.5f
                     : _interact.Kind == EntityKind.Stall ? 4.0f
-                    : _interact.TypeId == GateView.TypeId || _interact.TypeId == "hazine" ? 1.0f : GameDB.ShopRange - 1.5f;
+                    : _interact.TypeId == "hazine" ? 1.0f
+                    : _interact.TypeId == GateView.TypeId ? 3.0f : GameDB.ShopRange - 1.5f;
                 var a = me.GlobalPosition; var b = _interact.GlobalPosition;
                 a.Y = b.Y = 0;
                 if (a.DistanceTo(b) <= need + 0.3f)
@@ -462,6 +463,8 @@ public partial class PlayerCombat : Node
         else if (e.TypeId == "hazinedar") GameUI.Instance?.Hud.OpenTreasury();
         else if (e.TypeId == "tellal") GameUI.Instance?.Hud.OpenMarket();
         else if (e.TypeId == "demirci") GameUI.Instance?.Hud.OpenSmith();
+        else if (e.TypeId == GateView.TypeId) GameUI.Instance?.Hud.OpenGates();
+        else if (e.TypeId == "pvp_tuccar") GameUI.Instance?.Hud.OpenPvp();
         else if (e.TypeId == "bankaci") GameUI.Instance?.Hud.OpenBank();
         else if (e.TypeId == "kahya") GameUI.Instance?.Hud.OpenKahya();
     }

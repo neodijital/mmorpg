@@ -52,3 +52,35 @@ etkinlikler:
     min_seviye: 10
     odul: { herkes: bronz_kutu, sira: [altin_kutu, gumus_kutu, gumus_kutu] }
     hazine: { adet: 25, yaricap: 110 }
+
+  # Haftalık Sınır Savaşı (kurgu 16.2, Yavuz kararı 16.12.2026). Davet yok: başlayınca geçit listesinde
+  # War Camp Area çıkar, girmek isteyen girer (en az 35. seviye) ve ırkının kampında başlar. Harita PvP
+  # haritasıdır; öldürme/ölme PvP puanı da verir. Bitince herkes girdiği geçide döner.
+  # sinir:
+  #   bayraklar: haritadaki bayraklar (haritanın kendi koordinatı).
+  #   bayrak_yaricap / ele_gecirme_sn: bayrağın bayrak_yaricap metre yakınında yalnız bir ırkın oyuncuları
+  #     ele_gecirme_sn saniye durunca bayrak o ırkın olur (öbür ırk da gelirse sayaç durur).
+  #   dakika_puani: tutulan her bayrak ırkına dakikada bu kadar puan verir. Süre bitince puanı yüksek ırk kazanır.
+  #   kazanan_xp_bonusu / kazanan_bonus_saat: kazanan ırk bu kadar saat bu oranda fazla XP alır.
+  #   az_irk_savunma: savaşta sayıca az olan ırkın oyuncuları bu oranda fazla savunma (zırh ve direnç) alır.
+  - kod: sinir_savasi
+    tur: sinir
+    ad: Sınır Savaşı
+    aciklama: "Irklar War Camp Area'da üç bayrak için savaşıyor. Geçitten War Camp Area'yı seç."
+    harita: war_camp
+    saatler: ["21:00"]
+    gunler: [cumartesi]
+    sure_dk: 45
+    min_seviye: 35
+    sinir:
+      bayraklar:
+        - { ad: "Batı Bayrağı", x: 300, z: 724 }
+        - { ad: "Orta Bayrak",  x: 512, z: 512 }
+        - { ad: "Doğu Bayrağı", x: 724, z: 300 }
+      bayrak_yaricap: 8
+      ele_gecirme_sn: 10
+      dakika_puani: 100
+      kazanan_xp_bonusu: 0.10
+      kazanan_bonus_saat: 24
+      az_irk_savunma: 0.10
+

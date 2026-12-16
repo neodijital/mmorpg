@@ -70,10 +70,7 @@ func (w *World) pvpOf(p *Player, now time.Time) *PvPProgress {
 
 // rankFor, sıralamayı bu haftaya getirir ve oyuncunun satırını günceller (puanı yoksa siler).
 func (w *World) rankFor(p *Player, pv *PvPProgress, now time.Time) {
-	if wk := PvPWeek(now); w.pvpRankWeek != wk {
-		w.pvpRankWeek = wk
-		clear(w.pvpRank)
-	}
+	w.rollPvPWeek(now)
 	if p.char == nil {
 		return
 	}
@@ -238,6 +235,9 @@ func (w *World) pvpRanking(p *Player) *pb.PvpRankingResponse {
 		return list[i].name < list[j].name
 	})
 	resp := &pb.PvpRankingResponse{Week: w.pvpRankWeek, MyWeek: pv.WeekPoints, MyTotal: pv.Total}
+	for _, m := range w.data.Genel.PvP.Tuccar {
+		resp.Shop = append(resp.Shop, &pb.PvpShopItem{ItemId: m.Esya, Price: m.Puan})
+	}
 	for i, e := range list {
 		if i < 10 {
 			resp.Top = append(resp.Top, &pb.PvpRankEntry{Rank: int32(i + 1), Name: e.name, Class: e.class,
@@ -329,4 +329,41 @@ func provoke(f foe, p *Player) {
 	if m := f.m; m != nil && m.state == mIdle && !m.Dead {
 		m.state, m.target, m.wandering = mChase, p.ID, false
 	}
+}
+
+// handlePvpBuy: PvP tüccarından toplam PvP puanıyla eşya alır.
+func (w *World) handlePvpBuy(p *Player, seq uint32, req *pb.PvpBuyRequest) {
+	var mal *gamedata.PvPMal
+	for i := range w.data.Genel.PvP.Tuccar {
+		if w.data.Genel.PvP.Tuccar[i].Esya == req.ItemId {
+			mal = &w.data.Genel.PvP.Tuccar[i]
+		}
+	}
+	n := max(1, req.Count)
+	now := time.Now()
+	pv := w.pvpOf(p, now)
+	switch {
+	case p.Dead:
+		return
+	case !w.nearNPC(p, w.data.Genel.Sehir.PvPTuccar):
+		w.sendError(p, pb.ResultCode_ERR_OUT_OF_RANGE, "PvP tüccarının yanına git")
+		return
+	case mal == nil || n > 100:
+		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "bu eşya satılmıyor")
+		return
+	case pv.Total < mal.Puan*int64(n):
+		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, fmt.Sprintf("yeterli PvP puanın yok (%d gerekli)", mal.Puan*int64(n)))
+		return
+	}
+	items := []gamedata.ItemCount{{Item: mal.Esya, Count: int(n)}}
+	if !p.inv.Space(w.data, items) {
+		w.sendError(p, pb.ResultCode_ERR_INVENTORY_FULL, "çantada yer yok")
+		return
+	}
+	pv.Total -= mal.Puan * int64(n)
+	p.inv.Add(w.data, mal.Esya, int(n))
+	p.invDirty, p.stateDirty = true, true
+	w.sendSystem(p, fmt.Sprintf("%d %s aldın (-%d PvP puanı).", n, w.data.Items[mal.Esya].Ad, mal.Puan*int64(n)))
+	w.saveAsync(p)
+	w.handlePvpRanking(p, seq)
 }

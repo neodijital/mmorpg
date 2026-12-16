@@ -11,9 +11,10 @@ import (
 
 func (p *Player) fighter() fighter {
 	now := time.Now()
-	return fighter{Level: p.Level, Dex: p.dv.Stats.Cev, Crit: p.dv.Crit, Class: p.Class, Res: p.dv.Res,
+	def := p.borderDefense() // Sınır Savaşı'nda sayıca az olan ırk
+	return fighter{Level: p.Level, Dex: p.dv.Stats.Cev, Crit: p.dv.Crit, Class: p.Class, Res: p.dv.Res.scaled(def),
 		Attack:   int32(math.Round(float64(p.dv.Attack) * p.fx.mul(gamedata.FxAttack, now))),
-		Armor:    int32(math.Round(float64(p.dv.Armor) * p.fx.mul(gamedata.FxArmor, now))),
+		Armor:    int32(math.Round(float64(p.dv.Armor) * p.fx.mul(gamedata.FxArmor, now) * def)),
 		Miss:     p.fx.sum(gamedata.FxBlind, now),
 		SpellMul: p.fx.mul(gamedata.FxSpell, now)}
 }
@@ -188,7 +189,7 @@ func (w *World) teleport(p *Player, x, z float32) {
 
 func (w *World) rewardKill(p *Player, m *Monster) {
 	def := m.def
-	xp := greyXP(w.data, m.xp, p.Level, m.Level)
+	xp := w.xpWithBonus(p, greyXP(w.data, m.xp, p.Level, m.Level), time.Now())
 	gold := def.Gold[0]
 	if def.Gold[1] > def.Gold[0] {
 		gold += w.rng.Int64N(def.Gold[1] - def.Gold[0] + 1)

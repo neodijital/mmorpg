@@ -231,6 +231,8 @@ type World struct {
 
 	pvpRank     map[int64]*pvpRankEntry // bu haftanın PvP puanları (pvp.go)
 	pvpRankWeek string
+	pvpAwards   pvpAwards // haftanın ilk 10'una verilen unvanlar (pvp_awards.go)
+	raceBonus   raceBonus // Sınır Savaşı'nı kazanan ırkın XP bonusu (border.go)
 
 	stats *Stats
 }
@@ -277,7 +279,7 @@ func (w *World) Populate() {
 	for _, n := range []struct {
 		typ string
 		npc gamedata.NPC
-	}{{"tuccar", s.Tuccar}, {"hazinedar", s.Hazinedar}, {"demirci", s.Demirci}, {"kahya", s.Kahya}, {"tellal", s.Tellal}, {"bankaci", s.Bankaci}} {
+	}{{"tuccar", s.Tuccar}, {"hazinedar", s.Hazinedar}, {"demirci", s.Demirci}, {"kahya", s.Kahya}, {"tellal", s.Tellal}, {"bankaci", s.Bankaci}, {"pvp_tuccar", s.PvPTuccar}} {
 		if n.npc.Ad == "" {
 			continue
 		}
@@ -469,6 +471,7 @@ func (w *World) loadCombatState(p *Player, ch *store.Character) {
 	}
 	w.recalc(p)
 	p.progress = loadProgress(ch.Progress)
+	w.applyPvPTitle(p, time.Now())
 	w.refreshQuests(p, time.Now())
 	p.HP = min(ch.HP, p.MaxHP)
 	p.MP = min(max(ch.MP, 0), p.dv.MaxMP)
@@ -476,7 +479,7 @@ func (w *World) loadCombatState(p *Player, ch *store.Character) {
 		o := d.Genel.Olum
 		p.HP = max(1, int32(float64(p.MaxHP)*o.DirilmeHPOrani))
 		p.MP = int32(float64(p.dv.MaxMP) * o.DirilmeMPOrani)
-		p.X, p.Z = w.homePoint(p.X, p.Z)
+		p.X, p.Z = w.playerHome(p)
 	}
 }
 
@@ -570,6 +573,12 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 		w.handleRevive(p)
 	case *pb.Envelope_PvpRankingReq:
 		w.handlePvpRanking(p, env.Seq)
+	case *pb.Envelope_PvpBuyReq:
+		w.handlePvpBuy(p, env.Seq, m.PvpBuyReq)
+	case *pb.Envelope_GateListReq:
+		w.handleGateList(p, env.Seq)
+	case *pb.Envelope_GateTravelReq:
+		w.handleGateTravel(p, m.GateTravelReq)
 	case *pb.Envelope_OpenChestReq:
 		w.handleOpenChest(p, m.OpenChestReq)
 	case *pb.Envelope_TakeChestReq:
@@ -782,6 +791,7 @@ func (w *World) doTick() {
 	if tick%(uint32(w.cfg.TickRate)*60) == 0 { // dakikada bir
 		w.expireListings(now)
 		w.updateDay(now)
+		w.rollPvPWeek(now)
 	}
 	if iv := w.data.Genel.Pazar.TellalAraligi; iv > 0 && w.tellal != nil && now.After(w.nextTellal) {
 		if !w.nextTellal.IsZero() {
@@ -878,6 +888,11 @@ func (w *World) doTick() {
 
 	for _, m := range w.monsters {
 		m.dirty, m.hpDirty, m.lookDirty = false, false, false
+	}
+	for _, ev := range w.timedEvents {
+		for _, f := range ev.flags {
+			f.ent.lookDirty = false
+		}
 	}
 	for _, p := range w.players {
 		p.dirty, p.hpDirty, p.lookDirty = false, false, false

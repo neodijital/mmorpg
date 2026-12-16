@@ -44,6 +44,8 @@ public partial class NpcView : Node3D
         "demirci" => "Eşya Yükseltme",
         "bankaci" => "Ortak Banka",
         "kahya" => "Ödüller · Görevler",
+        "pvp_tuccar" => "PvP Tüccarı",
+        "bayrak" => "Sınır Savaşı Bayrağı",
         _ => "",
     };
 

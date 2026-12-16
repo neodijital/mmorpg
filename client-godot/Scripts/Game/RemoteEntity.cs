@@ -37,6 +37,7 @@ public partial class RemoteEntity : Node3D
     public MonsterView Monster => _monster;
     ChestView _chest;
     GateView _gate;
+    FlagView _flag;
     NpcView _npc;
     StallView _stall;
     HpBar _hp;
@@ -90,6 +91,16 @@ public partial class RemoteEntity : Node3D
                 TopHeight = _gate.Height + 0.4f;
                 Tag.Set(info.Name, new Color(0.55f, 0.8f, 1f));
                 break;
+            case EntityKind.Npc when info.TypeId == FlagView.TypeId: // Sınır Savaşı bayrağı; faction = tutan ırk
+                if (_flag == null)
+                {
+                    _flag = Add(new FlagView { Name = "Bayrak" });
+                }
+                _flag.SetOwner(info.Faction);
+                TopHeight = FlagView.Height + 0.4f;
+                Tag.Set(info.Name, new Color(1f, 0.75f, 0.4f));
+                Tag.SetTitle("Sınır Savaşı Bayrağı");
+                break;
             case EntityKind.Npc when info.TypeId == "hazine": // etkinlik: üstüne yürüyünce toplanan hazine sandığı
                 _chest ??= Add(new ChestView { Name = "Hazine" });
                 _chest.Setup(true, true);
@@ -128,6 +139,7 @@ public partial class RemoteEntity : Node3D
                 TopHeight = View.NameTagHeight + View.MountLift;
                 bool enemy = myFaction != Faction.None && info.Faction != Faction.None && info.Faction != myFaction;
                 Tag.Set(info.Name, enemy ? new Color(1f, 0.4f, 0.35f) : Colors.White);
+                Tag.SetTitle(info.Title); // haftanın PvP unvanı (yoksa boş)
                 _hp ??= Add(new HpBar { Name = "Can" });
                 break;
             }

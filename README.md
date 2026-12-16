@@ -168,13 +168,21 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   dirence bakar (yüzük alev, küpe buz, kolye yıldırım; kemer Kılıç/Hançer Savunması). **Yeni skill'ler**: her sınıfa 15-55.
   seviyelerde 6-7 skill ve süreli etki sistemi (sersemletme, dondurma, kafes, körlük, yavaşlatma, görünmezlik, kalkanlar,
   güçlendirme/zayıflatma, atılma, ışınlanma, diriltme, Kutsal Alan; `server/internal/game/effects.go`, `skills.go`).
-- **Irklar arası PvP çekirdeği (0.40.0, kurgu 16):** şehir ve bölgeler güvenli; öbür ırka yalnız `haritalar.yaml`'da
-  `pvp: true` yazan haritada, iki taraf da en az 35. seviyeyken saldırılır (otomatik saldırı ve skill'ler). Öldürmek 10 puan
-  (5'ten fazla seviye farkında yarı ya da 1,5 kat; aynı oyuncu 10 dakikada en fazla 3 kez), ölmek -5 (0'ın altına düşmez);
-  PvP ölümünde XP/Gold kaybı yok, ölen ırkının kampında 10 sn korumalı doğar. Haftalık sıralama pazartesi sıfırlanır, toplam
-  puan ayrı saklanır (karakterin `progress` JSON'unda); sohbete `/pvp` yazınca görünür. Değerler `genel.yaml → pvp`, kod
-  `server/internal/game/pvp.go`. Belgede henüz olmadığı için yok: hangi haritanın PvP haritası olacağı ve kampları, PvP
-  tüccarı, haftanın ilk 10'unun ödülü/unvanı, Sınır Savaşı (War Camp Area, bayraklar).
+- **Irklar arası PvP (0.40.0-0.41.0, kurgu 16):** şehir ve bölgeler güvenli; öbür ırka yalnız `pvp: true` haritalarda
+  (**Savaş Ovası** ve War Camp Area), iki taraf da en az 35. seviyeyken saldırılır. Irk kampları karşılıklı köşelerde,
+  ölen kendi kampında korumasız doğar. Öldürmek 10 puan (5'ten fazla seviye farkında yarı ya da 1,5 kat; aynı oyuncu 10
+  dakikada en fazla 3 kez), ölmek -5 (haftalıktan ve toplamdan; 0'ın altına düşmez); PvP ölümünde XP/Gold kaybı yok.
+  Haftalık sıralama pazartesi sıfırlanır; biten haftanın ilk 10'u Gold (10M, 3M, 2M, 4×1M, 3×500K) ve bir haftalık unvan
+  alır. Şehirdeki **PvP tüccarı Ares** sıralamayı gösterir, toplam puanla Koruma Tılsımı (300) ve Yüce Parşömen (1000)
+  satar. Değerler `genel.yaml → pvp`, kod `server/internal/game/pvp.go`, `pvp_awards.go`.
+- **Sınır Savaşı (0.41.0, kurgu 16.2):** cumartesi 21.00, 45 dk, 35+. Davet yok: savaş sürerken geçit listesinde War Camp
+  Area çıkar. Üç bayrak: yanında 10 sn tek başına duran ırk alır, tutulan bayrak dakikada 100 puan verir; kazanan ırk 24
+  saat %10 fazla XP alır, sayıca az olan ırk savaşta %10 fazla savunma alır. `etkinlikler.yaml → sinir_savasi`,
+  `server/internal/game/border.go`. Kazanan bonusu ve unvanlar `world_state` tablosunda (göç 0008).
+- **Geçitler (0.41.0):** her haritada bir geçit taşı (Savaş Ovası'nda her kampta bir); dokununca gidilebilecek bütün
+  haritaların listesi açılır. Eski istemci taşa gelince güncelleme uyarısı alır (protokol 4).
+- **Boss ve nadir takı dirençleri:** aynı seviyedeki kademe takısının biraz üstü (boss ×1,1, nadir ×1,2;
+  `scripts/icerik_uret.py → acc_resist_at`).
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;
   `server/guncelleme/` klasöründe daha yeni bir APK varsa "Güncelle" der ve tarayıcıyla indirtir. APK depoda tutulmaz
   (GitHub 100 MB sınırı): PR main'e birleşince GitHub Actions APK'yı derleyip GitHub Releases'e ekler, sunucunun otomatik güncelleme betiği oradan kendisi indirir.
