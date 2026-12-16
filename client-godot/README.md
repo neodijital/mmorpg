@@ -154,7 +154,8 @@ Oyuncu 7 metre yaklaşınca NPC ona döner.
 | `NPC/tuccar.fbx` | Tüccar: model + durma animasyonu **tek dosyada** |
 | `NPC/hazinedar.fbx` | Hazinedar (yoksa eski `pazarci.fbx` kullanılır) |
 | `NPC/tellal.fbx` | Tellal (pazar meydanındaki duyurucu) |
-| `NPC/demirci.fbx` | Demirci |
+| `NPC/demirci.glb` | Demirci (Meshy modeli, `tools/meshy/iskelet_aktar.py`) |
+| `NPC/kahya.glb` | Kâhya: ödüller ve görevler (Meshy modeli, aynı yolla) |
 | `NPC/varsayilan.fbx` | Özel modeli olmayan NPC'ler (ileride eklenecekler) |
 | `NPC/tuccar_selam.fbx` (pazarci_selam, demirci_selam) | (İsteğe bağlı) Oyuncu yaklaşınca bir kez oynar |
 

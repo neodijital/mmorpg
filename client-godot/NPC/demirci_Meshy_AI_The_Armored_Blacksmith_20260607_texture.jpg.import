@@ -2,25 +2,23 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b8xg1pol28w78"
-path.s3tc="res://.godot/imported/buyucu_elf_Meshy_AI_Elf_Mage_LowPoly_20261215_texture.jpg-825299b4b5d718316f48fdde24669966.s3tc.ctex"
-path.etc2="res://.godot/imported/buyucu_elf_Meshy_AI_Elf_Mage_LowPoly_20261215_texture.jpg-825299b4b5d718316f48fdde24669966.etc2.ctex"
+uid="uid://j3ewltur5tbd"
+path="res://.godot/imported/demirci_Meshy_AI_The_Armored_Blacksmith_20260607_texture.jpg-39470bb43c204ca883da1096c1c0e65c.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
-"md5": "980ac8303484a83a3cb1327b8baa6cf4"
+"md5": "612e8890acd35e45f19cfca538e43e41"
 }
 
 [deps]
 
-source_file="res://Karakterler/buyucu_elf_Meshy_AI_Elf_Mage_LowPoly_20261215_texture.jpg"
-dest_files=["res://.godot/imported/buyucu_elf_Meshy_AI_Elf_Mage_LowPoly_20261215_texture.jpg-825299b4b5d718316f48fdde24669966.s3tc.ctex", "res://.godot/imported/buyucu_elf_Meshy_AI_Elf_Mage_LowPoly_20261215_texture.jpg-825299b4b5d718316f48fdde24669966.etc2.ctex"]
+source_file="res://NPC/demirci_Meshy_AI_The_Armored_Blacksmith_20260607_texture.jpg"
+dest_files=["res://.godot/imported/demirci_Meshy_AI_The_Armored_Blacksmith_20260607_texture.jpg-39470bb43c204ca883da1096c1c0e65c.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

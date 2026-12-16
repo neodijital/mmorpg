@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d4njkvalfdjp"
-path="res://.godot/imported/demirci_2.png-18fcd0f336025b5c0c3fa621599c1ad7.ctex"
+uid="uid://cyehq02qyitxc"
+path="res://.godot/imported/savasci_insan_Meshy_AI_viking_warrior_character_20260926_image-to-3d-texture.jpg-16d06904802d7c5fe879630acd61d487.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "16d2ed20714fd916290f48d68a233060"
+"md5": "5c012be489837e6fc68a385d823164d4"
 }
 
 [deps]
 
-source_file="res://NPC/demirci_2.png"
-dest_files=["res://.godot/imported/demirci_2.png-18fcd0f336025b5c0c3fa621599c1ad7.ctex"]
+source_file="res://Karakterler/savasci_insan_Meshy_AI_viking_warrior_character_20260926_image-to-3d-texture.jpg"
+dest_files=["res://.godot/imported/savasci_insan_Meshy_AI_viking_warrior_character_20260926_image-to-3d-texture.jpg-16d06904802d7c5fe879630acd61d487.ctex"]
 
 [params]
 

@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cobyslyxsl7d3"
-path="res://.godot/imported/demirci_1.png-ae91b5c24b97ecb04531f4a98f7c2efd.ctex"
+uid="uid://d3qvoe3ys0o4b"
+path="res://.godot/imported/kahya_Meshy_AI_Hooded_Monk_Character_Reference_20261115_texture.jpg-ba5210416ce0b1818113ec5ce9f5392d.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "4201468097ebb1a15961ee25c2d64310"
+"md5": "b08849acb3e176287eb03e9426916244"
 }
 
 [deps]
 
-source_file="res://NPC/demirci_1.png"
-dest_files=["res://.godot/imported/demirci_1.png-ae91b5c24b97ecb04531f4a98f7c2efd.ctex"]
+source_file="res://NPC/kahya_Meshy_AI_Hooded_Monk_Character_Reference_20261115_texture.jpg"
+dest_files=["res://.godot/imported/kahya_Meshy_AI_Hooded_Monk_Character_Reference_20261115_texture.jpg-ba5210416ce0b1818113ec5ce9f5392d.ctex"]
 
 [params]
 
