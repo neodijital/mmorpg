@@ -21,6 +21,8 @@
 //                bine, koş (hız ölçülür), bineği yuvaya koy ve yuvadan in (şifre sifre123)
 //   --binekler: sunucusuz; at ve ayıya binmiş karakterler: durma, yürüme, dörtnala (yandan ve arkadan)
 //   --efekt: sunucusuz; Hazinedar'da kutu açma ve Demirci'de yükseltme (başarılı / yandı) efektinin karelerini alır
+//   --kale: hazır kale (vadi_kale.glb): doğuş, havadan kale/anıt/Agora/kapı, her NPC'nin yanında "Aç" düğmesi, düğmeyle
+//           dükkânı açma, güney kapısının dışı, büyük harita
 //   --yuvalar: skill/iksir yuvalarını sürükle-bırak ile düzenleme ve Saldır/Durdur butonu
 //   --gorevler: Menü → Görevler penceresi; bir yaban domuzu kesip görev sayacının ilerlediğini gösterir
 // Akış: giriş → kayıt → karakter oluştur → karakter seç → oyuna gir → sohbet → joystick ile yürü → kamera döndür.
@@ -140,6 +142,7 @@ public partial class DevAutomation : Node
             else if (a == "--yayla") { await PlateauTour(); return; }
             else if (a == "--kaya") { await RockTour(); return; }
             else if (a == "--ada") { await IslandTour(ui); return; }
+            else if (a == "--kale") { await CitadelTour(ui); return; }
 
         client.SendChat(ChatChannel.ChatLocal, "Merhaba, burası yakın sohbet!");
         await Wait(1.2); // sunucudaki sohbet bekleme süresi (chat_cooldown) 700 ms
@@ -1370,6 +1373,99 @@ public partial class DevAutomation : Node
         await Shot("ada_11_buyuk_harita");
         ui.Hud.ToggleWorldMap();
         GD.Print("[OTO-TEST] ada turu tamam");
+    }
+
+    // ------------------------------------------------------------ hazır kale turu (--kale)
+
+    async Task CitadelTour(GameUI ui)
+    {
+        var cam = CameraRig.Instance;
+        for (int i = 0; i < 100 && Terrain.ForMap(1) == null; i++) await Wait(0.1);
+        await Wait(3.0);
+        await Shot("kale_01_dogus");
+        float d0 = cam.Distance, p0 = cam.Pitch, y0 = cam.Yaw;
+
+        // Havadan: geçici kamera, uzak parçalar da çizilsin.
+        void Range(Node n, float end)
+        {
+            if (n is GeometryInstance3D gi) gi.VisibilityRangeEnd = end;
+            foreach (var ch in n.GetChildren()) Range(ch, end);
+        }
+        var harita = GetTree().Root.FindChild("Harita1", true, false);
+        if (harita != null) Range(harita, 0f);
+        ui.Hud.Visible = false;
+        var c = new Vector3(542, 0, 452); // kalenin ortası (tools/meshy/vadi.json)
+        var air = new Camera3D { Fov = 55, Far = 3000 };
+        GetTree().Root.AddChild(air);
+        var views = new (string name, Vector3 eye, Vector3 at)[]
+        {
+            ("kale_02_hava_guney", c + new Vector3(0, 120, 250), c + new Vector3(0, 0, -10)),
+            ("kale_03_hava_vadi", c + new Vector3(-420, 330, 420), c + new Vector3(40, 0, -60)),
+            ("kale_04_anit", c + new Vector3(-8, 22, -18), c + new Vector3(-30, 8, -70)),
+            ("kale_05_agora", c + new Vector3(8, 30, -20), c + new Vector3(8, 0, 66)),
+            ("kale_06_guney_kapisi", c + new Vector3(-7, 9, 150), c + new Vector3(-7, 6, 100)),
+            ("kale_07_meydan", c + new Vector3(30, 18, 20), c + new Vector3(-30, 4, -10)),
+        };
+        foreach (var v in views)
+        {
+            air.GlobalPosition = v.eye;
+            air.MakeCurrent();
+            air.LookAt(v.at);
+            await Wait(1.5);
+            await Shot(v.name);
+        }
+        air.QueueFree();
+        if (harita != null) Range(harita, 700f);
+        ui.Hud.Visible = true;
+        cam.Distance = d0; cam.Pitch = p0; cam.Yaw = y0;
+        await Wait(0.5);
+
+        // NPC'leri gez: yanına gelince başının üstünde "Aç" düğmesi.
+        var route = new (string npc, Vector3[] path)[]
+        {
+            ("hazinedar", new[] { new Vector3(521, 0, 417) }),
+            ("bankaci", new[] { new Vector3(527, 0, 415), new Vector3(531, 0, 411), new Vector3(539, 0, 399), new Vector3(547, 0, 391) }),
+            ("tuccar", new[] { new Vector3(549, 0, 395), new Vector3(553, 0, 399), new Vector3(587, 0, 397), new Vector3(597, 0, 405), new Vector3(609, 0, 417), new Vector3(613, 0, 445) }),
+            ("tellal", new[] { new Vector3(605, 0, 470), new Vector3(596, 0, 500), new Vector3(551, 0, 499) }), // geçit taşlarının güneyinden
+            ("kahya", new[] { new Vector3(521, 0, 499), new Vector3(511, 0, 489), new Vector3(505, 0, 481), new Vector3(503, 0, 467) }),
+            ("demirci", new[] { new Vector3(485, 0, 449) }),
+        };
+        int n = 8;
+        foreach (var (npc, path) in route)
+        {
+            for (int k = 0; k < path.Length; k++) await WalkTo(path[k], k == path.Length - 1 ? 4.5f : 1.5f);
+            // Kamera NPC'ye baksın (ileri = -Z, Yaw ile döner).
+            var np = ui.Hud.NpcPrompt.Npc ?? Nearest(EntityKind.Npc, x => x.TypeId == npc);
+            if (np != null)
+            {
+                var dv = np.GlobalPosition - LocalPlayer.Instance.GlobalPosition;
+                cam.Yaw = Mathf.RadToDeg(Mathf.Atan2(-dv.X, -dv.Z)) + 25f;
+            }
+            await Wait(1.2);
+            var shown = ui.Hud.NpcPrompt.Npc;
+            GD.Print($"[OTO-TEST] {npc}: düğme {(ui.Hud.NpcPrompt.Visible ? "görünüyor" : "YOK")} ({shown?.TypeId})");
+            await Shot($"kale_{n++:00}_npc_{npc}");
+            if (npc == "tuccar")
+            {
+                // Düğmeye bas: dükkân açılmalı.
+                ui.Hud.NpcPrompt.GetChild(0).GetChild<Button>(0).EmitSignal(Button.SignalName.Pressed);
+                await Wait(2.0);
+                await Shot($"kale_{n++:00}_dugme_dukkan");
+                ui.Hud.Shop.Close();
+                await Wait(0.3);
+            }
+        }
+        foreach (var p in new[] { new Vector3(503, 0, 479), new Vector3(535, 0, 551), new Vector3(535, 0, 573) }) await WalkTo(p, 1.5f);
+        await Wait(1.0);
+        cam.Yaw = y0 + 180f;
+        await Wait(1.2);
+        await Shot($"kale_{n++:00}_guney_kapisi_disi");
+        cam.Yaw = y0;
+        ui.Hud.ToggleWorldMap();
+        await Wait(1.0);
+        await Shot($"kale_{n++:00}_buyuk_harita");
+        ui.Hud.ToggleWorldMap();
+        GD.Print("[OTO-TEST] kale turu tamam");
     }
 
     // ------------------------------------------------------------ karakter vitrini (sunucusuz)

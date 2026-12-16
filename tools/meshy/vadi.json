@@ -1,0 +1,211 @@
+{
+  "ad": "vadi",
+  "boyut": 1024,
+  "sehir_model": [
+    30,
+    60
+  ],
+  "kale_oyun": [
+    542,
+    452
+  ],
+  "duz_yaricap": 116,
+  "duz_gecis": 50,
+  "dogus": [
+    -18,
+    12
+  ],
+  "yapi_klasoru": "../../client-godot/Doga/Sehir/Yapi",
+  "zemin": {
+    "blend": "/tmp/is/camp.blend",
+    "doku": "/tmp/ham/camp/Meshy_AI_Create_a_large_explorable_open_world_20261101_texture_fbx/Meshy_AI_Create_a_large_explorable_open_world_20261101_texture.png",
+    "doku_px": 4096
+  },
+  "kale": {
+    "blend": "/tmp/is/kale_m.blend",
+    "doku": "/tmp/ham/castle/Meshy_AI_Azure_Citadel_20261202_texture_fbx/Meshy_AI_Azure_Citadel_20261202_texture.png",
+    "doku_px": 4096,
+    "olcek": 1.00704,
+    "donus": -30,
+    "sil": {
+      "merkez": [
+        -31,
+        73
+      ],
+      "esik": 1.5,
+      "pay": 4.0
+    },
+    "kapilar": [
+      {
+        "ad": "güney",
+        "aci": 266,
+        "genislik": 12
+      },
+      {
+        "ad": "batı",
+        "aci": 166.5,
+        "genislik": 10
+      },
+      {
+        "ad": "doğu",
+        "aci": 357,
+        "genislik": 12
+      }
+    ],
+    "duzle": [
+      {
+        "alan": [
+          -16,
+          -95,
+          75,
+          -40
+        ],
+        "en_fazla": 2.2
+      }
+    ],
+    "kule_kaynak": [
+      16.7,
+      -106.9
+    ],
+    "kule_yari": 3.2,
+    "kule_derin": 6.0,
+    "kule_ust_yari": 4.4,
+    "sur_boy": 10.5
+  },
+  "anit": {
+    "blend": "/tmp/is/anit_m.blend",
+    "doku": "/tmp/ham/anit/Meshy_AI_Floating_Celestial_Temple_20261107_image-to-3d-texture_fbx/Meshy_AI_Floating_Celestial_Temple_20261107_image-to-3d-texture.png",
+    "doku_px": 2048,
+    "olcek": 0.9333,
+    "donus": 15,
+    "merkez": [
+      -30,
+      70
+    ]
+  },
+  "yapilar": [
+    {
+      "model": "han",
+      "x": 77,
+      "y": 33,
+      "yaw": 270,
+      "w": 11,
+      "d": 9
+    },
+    {
+      "model": "dukkan",
+      "x": 82,
+      "y": 8,
+      "yaw": 270,
+      "w": 11,
+      "d": 9
+    },
+    {
+      "model": "ev_a",
+      "x": 67,
+      "y": -61,
+      "yaw": 270,
+      "w": 11,
+      "d": 9
+    },
+    {
+      "model": "ev_b",
+      "x": 53,
+      "y": -22,
+      "yaw": 270,
+      "w": 11,
+      "d": 9
+    },
+    {
+      "model": "ev_c",
+      "x": 75,
+      "y": -36,
+      "yaw": 270,
+      "w": 11,
+      "d": 9
+    },
+    {
+      "model": "heykel",
+      "x": -28.8,
+      "y": 38.3,
+      "yaw": 15,
+      "boy": 4.6
+    },
+    {
+      "model": "heykel",
+      "x": -16.0,
+      "y": 41.9,
+      "yaw": 15,
+      "boy": 4.6
+    },
+    {
+      "model": "cesme",
+      "x": 62,
+      "y": -6,
+      "w": 6,
+      "d": 6
+    }
+  ],
+  "fenerler": [
+    [
+      -15,
+      -94,
+      90
+    ],
+    [
+      -80,
+      14,
+      0
+    ],
+    [
+      -80,
+      30,
+      0
+    ],
+    [
+      86,
+      -14,
+      180
+    ],
+    [
+      86,
+      4,
+      180
+    ],
+    [
+      -35,
+      33,
+      0
+    ],
+    [
+      -10,
+      38,
+      180
+    ],
+    [
+      -6,
+      2,
+      0
+    ],
+    [
+      66,
+      16,
+      0
+    ],
+    [
+      -34,
+      -20,
+      0
+    ],
+    [
+      54,
+      -6,
+      0
+    ],
+    [
+      70,
+      -6,
+      180
+    ]
+  ]
+}

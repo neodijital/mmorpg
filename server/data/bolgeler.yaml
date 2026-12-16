@@ -1,5 +1,5 @@
 # Canavarların doğduğu yerler. Haritalar haritalar.yaml'da; her harita 0-1024 × 0-1024 metre.
-# Şehir Çayırlar haritasında (560, 640): Meshy adasının ortası, dağın güney eteği.
+# Şehir Çayırlar haritasında (542, 452): Meshy vadisinin ortasındaki çayırda, kalenin içi.
 # Her satır: hangi harita (yazılmazsa Çayırlar), hangi canavar, bölgenin merkezi (x, z; haritanın kendi
 # koordinatı), yarıçapı (metre) ve aynı anda kaç tane olduğu.
 # Canavar kendi bölgesinden "kovalama_mesafesi" kadar uzaklaşırsa vazgeçer ve geri döner.
@@ -11,36 +11,36 @@ bolgeler:
 
 # >>> icerik_uret (otomatik üretildi, scripts/icerik_uret.py)
   # İçerik planı Aşama 1. harita yazılmayanlar şehrin haritasında (Çayırlar).
-  - { canavar: yaban_domuzu, x: 404, z: 500, yaricap: 32, adet: 5 }
-  - { canavar: yaban_domuzu, x: 692, z: 612, yaricap: 32, adet: 5 }
-  - { canavar: yaban_domuzu, x: 620, z: 796, yaricap: 32, adet: 5 }
-  - { canavar: yaban_domuzu, x: 388, z: 740, yaricap: 32, adet: 5 }
-  - { canavar: cayir_tavsani, x: 404, z: 604, yaricap: 30, adet: 4 }
-  - { canavar: cayir_tavsani, x: 676, z: 468, yaricap: 30, adet: 4 }
-  - { canavar: cayir_tavsani, x: 732, z: 756, yaricap: 30, adet: 4 }
-  - { canavar: cayir_tavsani, x: 500, z: 812, yaricap: 30, adet: 4 }
-  - { canavar: sinsi_tilki, x: 268, z: 572, yaricap: 35, adet: 5 }
-  - { canavar: sinsi_tilki, x: 812, z: 484, yaricap: 35, adet: 5 }
-  - { canavar: sinsi_tilki, x: 828, z: 636, yaricap: 35, adet: 5 }
-  - { canavar: sinsi_tilki, x: 396, z: 852, yaricap: 35, adet: 5 }
-  - { canavar: boz_kurt, x: 308, z: 484, yaricap: 35, adet: 5 }
-  - { canavar: boz_kurt, x: 740, z: 540, yaricap: 35, adet: 5 }
-  - { canavar: boz_kurt, x: 708, z: 836, yaricap: 35, adet: 5 }
-  - { canavar: boz_kurt, x: 284, z: 756, yaricap: 35, adet: 5 }
-  - { canavar: haydut_ciragi, x: 196, z: 484, yaricap: 38, adet: 5 }
-  - { canavar: haydut_ciragi, x: 308, z: 268, yaricap: 38, adet: 5 }
-  - { canavar: haydut_ciragi, x: 660, z: 220, yaricap: 38, adet: 5 }
-  - { canavar: haydut_ciragi, x: 148, z: 820, yaricap: 38, adet: 5 }
-  - { canavar: dev_orumcek, x: 252, z: 364, yaricap: 38, adet: 5 }
-  - { canavar: dev_orumcek, x: 548, z: 196, yaricap: 38, adet: 5 }
-  - { canavar: dev_orumcek, x: 772, z: 252, yaricap: 38, adet: 5 }
-  - { canavar: dev_orumcek, x: 212, z: 668, yaricap: 38, adet: 5 }
-  - { canavar: boz_ayi, x: 204, z: 228, yaricap: 38, adet: 4 }
-  - { canavar: boz_ayi, x: 292, z: 156, yaricap: 38, adet: 4 }
-  - { canavar: boz_ayi, x: 404, z: 156, yaricap: 38, adet: 4 }
-  - { canavar: boz_ayi, x: 868, z: 244, yaricap: 38, adet: 4 }
-  - { canavar: suru_lideri_kurt, x: 220, z: 84, yaricap: 40, adet: 2 }
-  - { canavar: haydut_reisi, x: 308, z: 68, yaricap: 4, adet: 1 }
+  - { canavar: yaban_domuzu, x: 716, z: 452, yaricap: 32, adet: 5 }
+  - { canavar: yaban_domuzu, x: 544, z: 628, yaricap: 32, adet: 5 }
+  - { canavar: yaban_domuzu, x: 368, z: 452, yaricap: 32, adet: 5 }
+  - { canavar: yaban_domuzu, x: 544, z: 276, yaricap: 32, adet: 5 }
+  - { canavar: cayir_tavsani, x: 672, z: 584, yaricap: 30, adet: 4 }
+  - { canavar: cayir_tavsani, x: 412, z: 584, yaricap: 30, adet: 4 }
+  - { canavar: cayir_tavsani, x: 412, z: 320, yaricap: 30, adet: 4 }
+  - { canavar: cayir_tavsani, x: 672, z: 320, yaricap: 30, adet: 4 }
+  - { canavar: sinsi_tilki, x: 788, z: 540, yaricap: 35, adet: 5 }
+  - { canavar: sinsi_tilki, x: 588, z: 724, yaricap: 35, adet: 5 }
+  - { canavar: sinsi_tilki, x: 296, z: 364, yaricap: 35, adet: 5 }
+  - { canavar: sinsi_tilki, x: 604, z: 200, yaricap: 35, adet: 5 }
+  - { canavar: boz_kurt, x: 708, z: 672, yaricap: 35, adet: 5 }
+  - { canavar: boz_kurt, x: 268, z: 484, yaricap: 35, adet: 5 }
+  - { canavar: boz_kurt, x: 508, z: 180, yaricap: 35, adet: 5 }
+  - { canavar: boz_kurt, x: 808, z: 392, yaricap: 35, adet: 5 }
+  - { canavar: haydut_ciragi, x: 900, z: 440, yaricap: 38, adet: 5 }
+  - { canavar: haydut_ciragi, x: 480, z: 796, yaricap: 38, adet: 5 }
+  - { canavar: haydut_ciragi, x: 356, z: 72, yaricap: 38, adet: 5 }
+  - { canavar: haydut_ciragi, x: 604, z: 108, yaricap: 38, adet: 5 }
+  - { canavar: dev_orumcek, x: 716, z: 768, yaricap: 38, adet: 5 }
+  - { canavar: dev_orumcek, x: 576, z: 820, yaricap: 38, adet: 5 }
+  - { canavar: dev_orumcek, x: 504, z: 36, yaricap: 38, adet: 5 }
+  - { canavar: dev_orumcek, x: 872, z: 312, yaricap: 38, adet: 5 }
+  - { canavar: boz_ayi, x: 952, z: 584, yaricap: 38, adet: 4 }
+  - { canavar: boz_ayi, x: 676, z: 860, yaricap: 38, adet: 4 }
+  - { canavar: boz_ayi, x: 168, z: 36, yaricap: 38, adet: 4 }
+  - { canavar: boz_ayi, x: 676, z: 44, yaricap: 38, adet: 4 }
+  - { canavar: suru_lideri_kurt, x: 952, z: 920, yaricap: 40, adet: 2 }
+  - { canavar: haydut_reisi, x: 748, z: 28, yaricap: 4, adet: 1 }
   # orman
   - { harita: orman, canavar: orman_goblini, x: 280, z: 170, yaricap: 42, adet: 6 }
   - { harita: orman, canavar: orman_goblini, x: 744, z: 170, yaricap: 42, adet: 6 }

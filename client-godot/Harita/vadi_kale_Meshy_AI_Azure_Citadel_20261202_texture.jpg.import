@@ -2,21 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://n70nedeengdx"
-path.s3tc="res://.godot/imported/aurelia_Meshy_AI_Skyfall_Peaks_20261128_texture.jpg-593d868838ca8bd4806b54165355d98e.s3tc.ctex"
-path.etc2="res://.godot/imported/aurelia_Meshy_AI_Skyfall_Peaks_20261128_texture.jpg-593d868838ca8bd4806b54165355d98e.etc2.ctex"
+uid="uid://dsa6746dbjin"
+path.s3tc="res://.godot/imported/vadi_kale_Meshy_AI_Azure_Citadel_20261202_texture.jpg-85994ec4d41ecd5b151d15c6ec00638e.s3tc.ctex"
+path.etc2="res://.godot/imported/vadi_kale_Meshy_AI_Azure_Citadel_20261202_texture.jpg-85994ec4d41ecd5b151d15c6ec00638e.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "e557816b3a9a58389c90fccb9e638b41"
+"md5": "de2eaf00e983f2ac129e0c3089326619"
 }
 
 [deps]
 
-source_file="res://Harita/aurelia_Meshy_AI_Skyfall_Peaks_20261128_texture.jpg"
-dest_files=["res://.godot/imported/aurelia_Meshy_AI_Skyfall_Peaks_20261128_texture.jpg-593d868838ca8bd4806b54165355d98e.s3tc.ctex", "res://.godot/imported/aurelia_Meshy_AI_Skyfall_Peaks_20261128_texture.jpg-593d868838ca8bd4806b54165355d98e.etc2.ctex"]
+source_file="res://Harita/vadi_kale_Meshy_AI_Azure_Citadel_20261202_texture.jpg"
+dest_files=["res://.godot/imported/vadi_kale_Meshy_AI_Azure_Citadel_20261202_texture.jpg-85994ec4d41ecd5b151d15c6ec00638e.s3tc.ctex", "res://.godot/imported/vadi_kale_Meshy_AI_Azure_Citadel_20261202_texture.jpg-85994ec4d41ecd5b151d15c6ec00638e.etc2.ctex"]
 
 [params]
 

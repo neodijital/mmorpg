@@ -113,6 +113,15 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   dağların eteğine ve düzlükte seyrek kule öbekleri halinde; düzlükte ara sıra küçük taş bahçeleri. Kod
   `client-godot/Scripts/Game/RockFormations.cs`, modeller `client-godot/Doga/Bitki/Kit_Kizil*`, hazırlama
   [tools/meshy/OKU.md](tools/meshy/OKU.md) → "Kızıl Kanyon kayaları". Yürünebilirlik değişmedi (sunucunun arazisi).
+- **Yeni ana harita ve kale (0.33.0):** Aurelia artık Meshy'de yapılmış bir vadinin ortasındaki çayırda; şehir Meshy'nin
+  "Azure Citadel" kalesi (210 m, oval surlar, kuleler, mavi çatılı yapılar). Kalenin büyük şatosunun yerinde anıt ("Floating
+  Celestial Temple") duruyor, merdiveni şehre bakıyor. Surlarda güney, batı ve doğu kapıları var (iki yanında kule).
+  Güney kapısından girince Agora (pazar meydanı) karşıda; doğudaki arsalarda Meshy evleri, dükkân ve han. NPC'ler yan yana
+  değil, kalenin farklı köşelerinde: Midas anıtın merdiveninde, Hermes dükkânın önünde, Hephaistos batıda, Crassus kuzeyde,
+  Theodora çeşmeli binanın güneyinde, Cassius Agora'nın başında. Oyuncu bir NPC'ye işlem mesafesinde yaklaşınca NPC'nin
+  üstünde büyük bir **"Aç"** düğmesi çıkar (`Scripts/UI/NpcPrompt.cs`); NPC'ye dokunmak gerekmez. Surlar ve binalar yükseklik
+  haritasında yürünemez (`server/data/arazi/vadi.ada`). Canavar bölgeleri vadinin çayırlarına taşındı. Kurulum:
+  [tools/meshy/OKU.md](tools/meshy/OKU.md) → "Kale ve ana harita".
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;
   `server/guncelleme/` klasöründe daha yeni bir APK varsa "Güncelle" der ve tarayıcıyla indirtir. APK depoda tutulmaz
   (GitHub 100 MB sınırı): PR main'e birleşince GitHub Actions APK'yı derleyip GitHub Releases'e ekler, sunucunun otomatik güncelleme betiği oradan kendisi indirir.

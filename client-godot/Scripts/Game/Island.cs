@@ -1,4 +1,4 @@
-// Hazır modelli harita: Meshy'de yapılmış uçan ada (Aurelia'nın haritası, res://Harita/aurelia.glb).
+// Hazır modelli harita: Meshy'de yapılmış harita (Aurelia'nın vadisi, res://Harita/vadi.glb) ve hazır kalesi (vadi_kale.glb).
 //
 // Sunucu haritanın arazisini bir yükseklik haritası dosyasıyla tarif eder (haritalar.yaml → arazi.yukseklik_haritasi);
 // aynı dosya res://Harita/ altında durur ve karakterlerin ayağı, yürünemez yerler ve mini harita ondan gelir
@@ -38,8 +38,12 @@ public static class Island
         }
         else GD.PrintErr($"[Ada] {path} yok");
 
+        // Hazır kale (tools/meshy/kale_kur.py → <ad>_kale.glb): surlar, şehrin kendi döşemesi, anıt ve şehir yapıları
+        // modelde. Yürünemez yerleri yükseklik haritası zaten taşır; burada yalnız görüntü ve fenerler.
+        HasCitadel = BuildCitadel(parent, baseName);
+
         // Şehrin içi: sur hizasına kadar düz taş döşeme (ada model zaten bu dairede düzleştirildi, yükseklik 0).
-        if (city.HasValue)
+        if (city.HasValue && !HasCitadel)
         {
             float half = castleHalf > 0 ? castleHalf + 1f : 70f;
             parent.AddChild(new MeshInstance3D
@@ -77,6 +81,91 @@ public static class Island
             },
             Position = new Vector3(cx, -140f, cz),
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+        });
+    }
+
+    /// Haritada hazır kale var mı (Island.Build kurduysa). Varsa eski kare surlar, evler ve fener dizisi kurulmaz.
+    public static bool HasCitadel;
+
+    static bool BuildCitadel(Node3D parent, string baseName)
+    {
+        var path = "res://Harita/" + baseName + "_kale.glb";
+        if (!ResourceLoader.Exists(path)) return false;
+        var model = ResourceLoader.Load<PackedScene>(path).Instantiate<Node3D>();
+        model.Name = "Kale";
+        parent.AddChild(model);
+        var meshes = new List<MeshInstance3D>();
+        Collect(model, meshes);
+        var mats = new Dictionary<Material, Material>();
+        foreach (var mi in meshes)
+        {
+            bool small = mi.Name.ToString().StartsWith("Yapi_");
+            // Kale parçaları 64 m, anıt ve yapılar tek parça: uzaktakiler çizilmez, gölgeyi yalnız yakındakiler atar.
+            mi.VisibilityRangeEnd = small ? 420f : 760f;
+            mi.VisibilityRangeEndMargin = 30f;
+            mi.CastShadow = GeometryInstance3D.ShadowCastingSetting.On;
+            for (int s = 0; s < mi.Mesh.GetSurfaceCount(); s++)
+            {
+                var src = mi.Mesh.SurfaceGetMaterial(s);
+                if (src == null) continue;
+                if (!mats.TryGetValue(src, out var dst)) mats[src] = dst = DetailMaterial(src);
+                mi.SetSurfaceOverrideMaterial(s, dst);
+            }
+        }
+        BuildLanterns(parent, "res://Harita/" + baseName + "_fener.json");
+        GD.Print($"[Kale] {path}: {meshes.Count} parça");
+        return true;
+    }
+
+    /// Meshy dokusu + yakında gerçek taş/çimen ayrıntısı (Kale/meshy_detay.gdshader). Gölgelendirici yoksa düz malzeme.
+    static Material DetailMaterial(Material src)
+    {
+        var bm = src as BaseMaterial3D;
+        var sh = GD.Load<Shader>("res://Kale/meshy_detay.gdshader");
+        if (bm?.AlbedoTexture == null || sh == null)
+        {
+            if (bm != null) { bm.Metallic = 0f; bm.MetallicSpecular = 0.3f; bm.Roughness = 0.88f; }
+            return src;
+        }
+        var m = new ShaderMaterial { Shader = sh };
+        m.SetShaderParameter("albedo_tex", bm.AlbedoTexture);
+        m.SetShaderParameter("cobble", Nature.Tex("cobblestone_square.jpg"));
+        m.SetShaderParameter("cobble_n", Nature.Tex("cobblestone_square_nor.jpg"));
+        m.SetShaderParameter("wall", Nature.Tex("castle_wall_varriation.jpg"));
+        m.SetShaderParameter("wall_n", Nature.Tex("castle_wall_varriation_nor.jpg"));
+        m.SetShaderParameter("grass", Nature.Tex("leafy_grass.jpg"));
+        m.SetShaderParameter("grass_n", Nature.Tex("leafy_grass_nor.jpg"));
+        return m;
+    }
+
+    /// Fener direkleri: [[x, z, yön derece], ...] (kale_kur.py). Tek MultiMesh.
+    static void BuildLanterns(Node3D parent, string jsonPath)
+    {
+        if (!FileAccess.FileExists(jsonPath) || !ResourceLoader.Exists(CityDecor.LanternPath)) return;
+        var data = Json.ParseString(FileAccess.GetFileAsString(jsonPath)).AsGodotArray();
+        var tmp = ResourceLoader.Load<PackedScene>(CityDecor.LanternPath).Instantiate<Node3D>();
+        var list = new List<MeshInstance3D>();
+        Collect(tmp, list);
+        var mi = list.Count > 0 ? list[0] : null;
+        var mesh = mi?.Mesh;
+        var local = Transform3D.Identity;
+        for (Node c = mi; c != null && c != tmp; c = c.GetParent())
+            if (c is Node3D c3) local = c3.Transform * local;
+        tmp.Free();
+        if (mesh == null || data.Count == 0) return;
+        var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = mesh, InstanceCount = data.Count };
+        for (int i = 0; i < data.Count; i++)
+        {
+            var e = data[i].AsGodotArray();
+            float x = (float)e[0].AsDouble(), z = (float)e[1].AsDouble(), yaw = Mathf.DegToRad((float)e[2].AsDouble());
+            mm.SetInstanceTransform(i, new Transform3D(new Basis(Vector3.Up, yaw), new Vector3(x, Terrain.Height(x, z) - 0.05f, z)) * local);
+        }
+        parent.AddChild(new MultiMeshInstance3D
+        {
+            Name = "KaleFenerleri",
+            Multimesh = mm,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            VisibilityRangeEnd = 260f,
         });
     }
 

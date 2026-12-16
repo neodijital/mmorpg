@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://celku3ddqlftt"
-path="res://.godot/imported/aurelia.glb-0b3276ae5d4688e2e80b27f8786f98ad.scn"
+uid="uid://dsg3php5dptch"
+path="res://.godot/imported/vadi_kale.glb-d03d8fa565735200e6e36f8d59c58734.scn"
 
 [deps]
 
-source_file="res://Harita/aurelia.glb"
-dest_files=["res://.godot/imported/aurelia.glb-0b3276ae5d4688e2e80b27f8786f98ad.scn"]
+source_file="res://Harita/vadi_kale.glb"
+dest_files=["res://.godot/imported/vadi_kale.glb-d03d8fa565735200e6e36f8d59c58734.scn"]
 
 [params]
 
