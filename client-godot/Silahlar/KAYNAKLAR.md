@@ -26,6 +26,7 @@ nadir/unique eşyada kenarda eşyanın rengi belirir.
 | `pala.glb` | Warrior Falchion | Savaşçı | Ork Kılıcı |
 | `balta_demir.glb` | Warrior Axe Iron | Savaşçı | Dağ Yaran Balta |
 | `kilic_sovalye.glb` | Warrior Sword Knight | Savaşçı | Şövalye Kılıcı |
+| `kilic_suvari.glb` | Doomthorn Reaver (uzun saplı pala) | Savaşçı | Süvari Kılıcı |
 | `kilic_mor.glb` | Warrior Sword Purple | Savaşçı | Obsidyen Kılıç |
 | `kilic_kizil.glb` | Warrior Sword Red | Savaşçı | Kül Kesen Kılıç |
 | `kilic_pembe.glb` | Warrior Sword Pink | Savaşçı | Göksel Kılıç |
