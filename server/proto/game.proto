@@ -587,6 +587,7 @@ message MapDef {
   repeated MapShop shops = 18;    // haritadaki tüccarlar (şehirdeki Tüccar dahil); istemci 0.12.0+
   bool pvp = 19;                  // ırklar arası PvP haritası: öbür ırka saldırılır (kurgu 16.1)
   int32 pvp_min_level = 20;       // PvP haritasına giriş ve saldırı için en az seviye
+  repeated CastleDef camps = 21;  // PvP haritasında ırk kamplarının surları (haritalar.yaml → kamp_suru); istemci 0.43.0+
 }
 
 // Haritanın arazi tarifi. Koordinatlar HARİTANIN KENDİ koordinatıdır (0..size); dünya koordinatı = min.x + x.

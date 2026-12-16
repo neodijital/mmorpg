@@ -125,6 +125,8 @@ public partial class WorldBuilder : Node3D
         }
     }
 
+    readonly System.Collections.Generic.List<(Vector2 c, float half)> _camps = new();
+
     /// Bir bölge haritasının zemini (bölgeye özel dokular, yol) ve ağaç/bitki/kayaları (Nature.cs).
     void BuildMap(Mmo.Net.Proto.MapDef m, TerrainMap terrain)
     {
@@ -136,6 +138,9 @@ public partial class WorldBuilder : Node3D
         foreach (var g in m.Gates) gates.Add(new Vector2(g.Pos.X, g.Pos.Z));
         Color? rock = string.IsNullOrEmpty(m.RockColor) ? null : GameDB.ParseColor(m.RockColor, new Color(0.5f, 0.5f, 0.52f));
         float castleHalf = m.Castle != null ? m.Castle.Half : 0f;
+        // PvP kampları (sunucu 0.43.0+): surların içine ve çevresine ağaç/kaya konmaz.
+        _camps.Clear();
+        foreach (var c in m.Camps) _camps.Add((new Vector2(c.Center.X, c.Center.Z), c.Half + 6f));
         var node = BuildZone("Harita" + m.Id, m.Id, th, area, m.Density, (ulong)(1000 + m.Id), rock, city, m.CityRadius, gates, terrain, castleHalf,
             m.Castle != null && m.Castle.Gate > 0 ? m.Castle.Gate : 12f);
         if (m.Castle != null && m.Castle.Half > 0)
@@ -143,6 +148,9 @@ public partial class WorldBuilder : Node3D
             Castle.Build(node, m.Castle);
             CityBuildings.Build(node, m.Castle);   // evler, çeşmeler, heykeller (Meshy)
         }
+        // PvP haritasında ırk kamplarının surları: şehrin eski kalesiyle aynı modeller (Kenney Castle Kit), dört kapı.
+        foreach (var c in m.Camps)
+            if (c.Half > 0) Castle.Build(node, c);
         // Sunucunun yaylalarına Meshy platosu (Plateaus.cs).
         Plateaus.Build(node, m.Id, terrain);
         // Şehirde fener direkleri (CityDecor.cs). Hazır kalede fenerler kale_kur.py'nin yerlerinde (Island.cs).
@@ -196,6 +204,7 @@ public partial class WorldBuilder : Node3D
             if (Mathf.Abs(p.X - center.X) < pathClear) return true;
             if (city.HasValue && Mathf.Abs(p.Y - center.Y) < pathClear) return true;
             foreach (var g in gates) if (p.DistanceSquaredTo(g) < 12f * 12f) return true;
+            foreach (var (cc, cr) in _camps) if (Mathf.Max(Mathf.Abs(p.X - cc.X), Mathf.Abs(p.Y - cc.Y)) < cr) return true;
             if (!city.HasValue && p.DistanceSquaredTo(entry) < 18f * 18f) return true;
             if (city.HasValue)
             {

@@ -107,6 +107,9 @@ func (w *World) recall(p *Player, now time.Time) {
 type gate struct {
 	from *gamedata.Harita
 	cfg  *gamedata.Gecit
+	// PvP haritasında geçidin ait olduğu ırk (haritalar.yaml'da i. geçit i. kampın; Yavuz kararı 16.12.2026):
+	// öbür ırk bu geçidi kullanamaz. Başka haritalarda FACTION_NONE (herkes kullanır).
+	owner pb.Faction
 }
 
 // mapAt, konumun haritası; boşluktaysa şehrin haritası (eski kayıtlar için güvenli varsayılan).
@@ -162,7 +165,11 @@ func (w *World) placeGates() {
 				X: g.X, Z: g.Z, HP: 1, MaxHP: 1, Level: 1, cell: -1}
 			w.npcs[e.ID] = e
 			w.grid.Add(e)
-			w.gates = append(w.gates, gate{from: h, cfg: g})
+			gt := gate{from: h, cfg: g}
+			if h.PvP && i < len(h.Kamplar) {
+				gt.owner = pb.Faction(i + 1)
+			}
+			w.gates = append(w.gates, gt)
 		}
 	}
 }
@@ -175,6 +182,26 @@ func (w *World) nearGate(p *Player, r float32) bool {
 		}
 	}
 	return false
+}
+
+// gateBlockedFor: oyuncunun yanındaki geçit öbür ırkın kampının geçidiyse kullanamaz (mesaj döner).
+func (w *World) gateBlockedFor(p *Player) string {
+	for _, g := range w.gates {
+		if within(p.X, p.Z, g.cfg.X, g.cfg.Z, gateUse) && g.owner != pb.Faction_FACTION_NONE && g.owner != p.Faction {
+			return fmt.Sprintf("Bu geçit %s kampına ait. Kendi kampındaki geçidi kullan.", factionGenitive(g.owner))
+		}
+	}
+	return ""
+}
+
+func factionGenitive(f pb.Faction) string {
+	switch f {
+	case pb.Faction_FACTION_FIRST:
+		return "İnsanların"
+	case pb.Faction_FACTION_SECOND:
+		return "Elflerin"
+	}
+	return "öbür ırkın"
 }
 
 // checkGate: geçit listesini bilmeyen eski istemci taşın üstüne gelince güncelleme uyarısı alır.
@@ -227,6 +254,8 @@ func (w *World) handleGateList(p *Player, seq uint32) {
 		resp.Error = "Ölüyken geçit kullanılamaz."
 	case !w.nearGate(p, gateUse):
 		resp.Error = "Geçit taşının yanına git."
+	case w.gateBlockedFor(p) != "":
+		resp.Error = w.gateBlockedFor(p)
 	default:
 		resp.Entries = w.gateEntries(p)
 	}
@@ -244,6 +273,9 @@ func (w *World) handleGateTravel(p *Player, req *pb.GateTravelRequest) {
 		return
 	case !w.nearGate(p, gateUse):
 		w.sendSystem(p, "Geçit taşının yanına git.")
+		return
+	case w.gateBlockedFor(p) != "":
+		w.sendSystem(p, w.gateBlockedFor(p))
 		return
 	case to == nil || to == w.data.MapAt(p.X, p.Z):
 		return

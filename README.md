@@ -195,6 +195,9 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   yürünemeyen kaya yığınları, ortada göl. Irk kampları adanın kuzeybatı ve güneydoğu çayırlarında (aralarında ≈730 m),
   her kampın yanında geçit. Arazi `server/data/arazi/savas.ada`'dan gelir. Kurulum: [tools/meshy/OKU.md](tools/meshy/OKU.md)
   → "PvP haritası".
+- **PvP kampları (0.43.0):** Savaş Ovası'nda her ırkın kampı dört kapılı kare surla çevrili (44×44 m; şehrin eski
+  surlarının Kenney modelleri, `haritalar.yaml → kamp_suru`); surlar sunucuda yürünmez. Kampın içindeki geçidi yalnız o
+  ırk kullanır: insan elflerin, elf insanların geçidinden gidemez.
 - **Boss ve nadir takı dirençleri:** aynı seviyedeki kademe takısının biraz üstü (boss ×1,1, nadir ×1,2;
   `scripts/icerik_uret.py → acc_resist_at`).
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;

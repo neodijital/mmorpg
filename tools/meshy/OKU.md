@@ -281,7 +281,9 @@ ve ayarlar bir JSON dosyasında.
    - `model_merkez` → `oyun_merkez`: modelin ortası haritanın ortasına (512, 512) gelir.
    - `duzler`: kampların ve geçitlerin yeri, küçük daireler (yarıçap 4-8 m). Yalnız üst yüzey düzlenir (uçan adanın alt
      yüzü yukarı çekilmez). İlk dairenin yüksekliği 0; ulaşılabilirlik oradan başlar.
-   - `ulasilmali`: ilk kamptan yürünerek ulaşılamazsa betik durur (öbür kamp, geçitler, giriş).
+   - `ulasilmali`: ilk kamptan yürünerek ulaşılamazsa betik durur (öbür kamp, geçitler, giriş, kamp surlarının
+     dört kapısının dışı).
+   - 0.43.0'dan beri kamplar 28 m yarıçapla düzlenir: üstlerine `haritalar.yaml → kamp_suru` (yarı 22 m) surları oturur.
    Çıktı: `savas.glb` (128 m'lik 59 parça), `savas.ada`, `savas_harita.jpg`.
 3. `savas.ada` → `server/data/arazi/` ve `client-godot/Harita/` (aynı dosya); `.glb` ve `_harita.jpg` → `client-godot/Harita/`.
    Godot'nun çıkardığı `savas_*_texture.jpg`'nin `.import`'unda `compress/mode=2`, `mipmaps/generate=true`.

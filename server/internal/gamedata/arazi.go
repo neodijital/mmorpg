@@ -82,6 +82,15 @@ func CastleBlocks(cx, cz float32, s Sur) []terrain.Box {
 	return out
 }
 
+// campBlocks, PvP kamplarının surları (haritalar.yaml → kamp_suru; haritanın kendi koordinatı).
+func campBlocks(h *Harita) []terrain.Box {
+	var out []terrain.Box
+	for _, k := range h.Kamplar {
+		out = append(out, CastleBlocks(k[0], k[1], h.KampSuru)...)
+	}
+	return out
+}
+
 // Şehrin içindeki yapılar (evler, çeşmeler, heykeller): istemci aynı yerlere Meshy modellerini koyar
 // (client-godot/Scripts/Game/CityBuildings.cs, AYNI formül). Yürünemez kutular haritanın kendi koordinatında.
 //   - evler: dört surun dibinde, kapının iki yanında üçer tane (11×9 m), önü şehre bakar,
@@ -158,6 +167,7 @@ func (d *Data) buildTerrain(bad func(string, ...any)) {
 			if h.Contains(s.X, s.Z) && s.Sur.Yari > 0 {
 				def.Blocks = append(CastleBlocks(s.X-h.OffX, s.Z, s.Sur), CityBuildingBlocks(s.X-h.OffX, s.Z, s.Sur)...)
 			}
+			def.Blocks = append(def.Blocks, campBlocks(h)...)
 			h.TerrainDef = def
 			h.Terrain = terrain.Build(def)
 			d.checkTerrain(h, bad)
@@ -254,6 +264,7 @@ func (d *Data) buildTerrain(bad func(string, ...any)) {
 		place(a.Yayla, terrain.KindMesa, 15, 40, 8, 18, true)
 		place(a.Tepe, terrain.KindHill, 40, 100, 6, 18, false)
 		place(a.Cukur, terrain.KindHollow, 18, 40, 1.2, 2.5, false)
+		def.Blocks = append(def.Blocks, campBlocks(h)...)
 		h.TerrainDef = def
 		h.Terrain = terrain.Build(def)
 		d.checkTerrain(h, bad)
