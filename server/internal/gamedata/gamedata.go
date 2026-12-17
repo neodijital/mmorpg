@@ -305,7 +305,23 @@ type PvPMal struct {
 // GM: oyun yöneticisi (test) karakterleri. Girişte en üst seviyeye çıkar, bütün binekleri öğrenir, her eşyayı
 // sınıf ve seviye sınırı olmadan takabilir, sohbette /gm komutlarını kullanır (game/gm.go).
 type GM struct {
-	Karakterler []string `yaml:"karakterler"` // karakter adları (büyük/küçük harf fark etmez)
+	Karakterler []string    `yaml:"karakterler"` // karakter adları (büyük/küçük harf fark etmez)
+	TestBotlari TestBotlari `yaml:"test_botlari"`
+}
+
+// TestBotlari: GM'in PvP haritasında /bot ile çağırdığı sunucu içi sahte oyuncular (game/testbots.go).
+// Veritabanına yazılmazlar; /bot sil, GM'in oyundan çıkması ya da sunucunun yeniden açılması onları kaldırır.
+type TestBotlari struct {
+	Acik              bool    `yaml:"acik"`                // false: /bot çalışmaz (canlıda kapalı)
+	Seviye            int32   `yaml:"seviye"`              // 0 = en üst seviye
+	DostHerSiniftan   int     `yaml:"dost_her_siniftan"`   // GM'in ırkından her sınıftan kaç bot
+	DusmanHerSiniftan int     `yaml:"dusman_her_siniftan"` // öbür ırktan her sınıftan kaç bot
+	EsyaSeviyesi      int32   `yaml:"esya_seviyesi"`       // her yuvaya bu seviyeye kadarki en iyi normal eşya
+	Arti              int     `yaml:"arti"`                // yükseltilebilen eşyaların artısı
+	Iksir             int     `yaml:"iksir"`               // en büyük can (büyücü ve sağlıkçıda mana) iksirinden kaç tane
+	Gorus             float64 `yaml:"gorus"`               // düşmanı bu kadar metreden fark eder
+	DirilmeSn         float64 `yaml:"dirilme_sn"`          // ölünce bu kadar saniye sonra kampında dirilir
+	DusmanUzaklik     float64 `yaml:"dusman_uzaklik"`      // düşman botlar GM'in bu kadar metre önünde doğar
 }
 
 // ---------------- siniflar.yaml ----------------

@@ -273,6 +273,14 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   PvP dizilişi ilk seferde Normal'in kopyasıyla başlar. Menü → Yetenekler penceresinin başlığında da aynı seçim var:
   hangi mod seçiliyse onun dizilişi düzenlenir. Sunucuda değişiklik yok. Kod: `HudScreen.SetPvpMode`, `ModeSwitch`
   (`HudWidgets.cs`), `Settings.GetActionBar(id, pvp)`. Test: `--oto-test --yuva-modu`.
+- **PvP test botları (GM):** GM karakteriyle PvP haritasında (Savaş Ovası, War Camp Area) sohbete **`/bot`** yazınca
+  yanına kendi ırkından her sınıftan 1, karşısına öbür ırktan her sınıftan 2 bot gelir (60. seviye, 55. seviye Kadim seti
+  +5, Kadim takılar, iksir). Botlar sunucunun içinde yaşar: gerçek oyuncu gibi yürür (kaya yığınlarını ve kamp surlarını
+  dolaşır), hedef seçer, otomatik saldırır, skill ve iksir kullanır, sağlıkçı dostlarını iyileştirip diriltir; ölünce
+  kampında dirilip bineğe binerek savaşa döner. Veritabanına yazılmaz, PvP puanı vermez/almaz, sıralamaya girmez.
+  `/bot sil` kaldırır (GM oyundan çıkınca da kalkar), `/bot dur` / `/bot devam` dondurur, `/bot durum` canlarını yazar.
+  Sayılar, seviye, eşya kademesi ve artı `genel.yaml → gm.test_botlari`'nda; **canlıya geçerken `acik: false`**.
+  Kod: `server/internal/game/testbots.go`, yol bulma `server/internal/terrain/path.go`. İstemcide değişiklik yok.
 - **Boss ve nadir takı dirençleri:** aynı seviyedeki kademe takısının biraz üstü (boss ×1,1, nadir ×1,2;
   `scripts/icerik_uret.py → acc_resist_at`).
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;

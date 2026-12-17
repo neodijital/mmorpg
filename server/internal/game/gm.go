@@ -67,7 +67,8 @@ const gmHelp = `GM komutları:
 /temizle — çantayı boşaltır (takılı eşyalar kalır)
 /gold 1000000 — Gold'u ayarlar
 /full — can ve manayı doldurur
-/sandik — önüne senin bir sandık düşürür (peri toplamasını denemek için)`
+/sandik — önüne senin bir sandık düşürür (peri toplamasını denemek için)
+/bot — PvP haritasında 60. seviye test botları (/bot yardim)`
 
 // handleGMCommand, GM'in sohbet komutunu işler. Komut değilse ya da oyuncu GM değilse false döner.
 func (w *World) handleGMCommand(p *Player, text string) bool {
@@ -81,6 +82,10 @@ func (w *World) handleGMCommand(p *Player, text string) bool {
 		w.sendSystem(p, gmHelp)
 	case "/ver":
 		w.gmGive(p, args)
+	case "/bot", "/botlar":
+		w.handleBotCommand(p, args)
+	case "/botsil":
+		w.handleBotCommand(p, []string{"sil"})
 	case "/temizle":
 		n := 0
 		for i := range p.inv.Slots {
