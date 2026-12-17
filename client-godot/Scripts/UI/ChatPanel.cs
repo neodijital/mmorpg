@@ -4,6 +4,8 @@
 //  - Parti kanalı (partideyken): sadece parti üyeleri görür, uzakta olsalar da.
 //  - Kısayollar: "/pt mesaj" parti, "/p mesaj" pazar, "/g mesaj" genel, "/y mesaj" yakın, "/w isim mesaj" fısıltı, "/r mesaj" son fısıldayana cevap.
 //  - Yakın sohbet mesajları konuşanın başının üstünde balon olarak da görünür.
+//  - PvP haritasında kim kimi yendi (sunucu: CHAT_KILL): adlar ırk renginde, seviyeleriyle.
+//  - Ekranın sol altında durur: küçültünce yazı satırı altta kalır, üstü boşalır.
 
 using Godot;
 using Mmo.Net;
@@ -23,11 +25,13 @@ public partial class ChatPanel : VBoxContainer
     static readonly Color WhisperColor = new Color(1f, 0.55f, 0.95f);
     public static readonly Color TradeColor = new Color(0.45f, 0.9f, 0.85f);
     public static readonly Color PartyColor = new Color(0.55f, 0.8f, 1f);
+    static readonly Color KillColor = new Color(0.85f, 0.85f, 0.85f);
 
     ChatChannel _channel = ChatChannel.ChatLocal;
     string _lastWhisperTo = "", _lastWhisperFrom = "";
     int _unread, _lines;
     bool _collapsed;
+    float? _openTop;
 
     PanelContainer _logPanel;
     RichTextLabel _log;
@@ -40,6 +44,7 @@ public partial class ChatPanel : VBoxContainer
     {
         AddThemeConstantOverride("separation", 6);
         MouseFilter = MouseFilterEnum.Ignore;
+        Alignment = AlignmentMode.End;
 
         _logPanel = new PanelContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
         _logPanel.AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0, 0, 0, 0.45f), 10));
@@ -106,6 +111,9 @@ public partial class ChatPanel : VBoxContainer
             case ChatChannel.ChatSystem:
                 AddSystem(m.Text, SystemColor);
                 return;
+            case ChatChannel.ChatKill:
+                AddKill(m);
+                return;
             case ChatChannel.ChatAnnounce:
                 // Duyuruda geçen eşyanın adı nadirliğinin renginde (unique altın, nadir mavi).
                 var item = GameDB.Item(m.ItemId);
@@ -154,6 +162,24 @@ public partial class ChatPanel : VBoxContainer
                 break;
         }
         AddLine(line.Replace("[Genel]", "[lb]Genel]").Replace("[Fısıltı]", "[lb]Fısıltı]").Replace("[Pazar]", "[lb]Pazar]").Replace("[Parti]", "[lb]Parti]"), color);
+    }
+
+    /// "⚔ Ali (45) yendi → Elif (40)": öldüren ve ölen ırk renginde; içinde sen varsan satır kalın.
+    void AddKill(ChatMessage m)
+    {
+        var k = m.Kill;
+        if (k == null)
+        {
+            AddLine("⚔ " + UiKit.EscapeBb(m.Text), KillColor);
+            return;
+        }
+        var my = Client.World?.Character?.Faction ?? Faction.None;
+        string Who(string name, Faction f, int lvl) =>
+            $"[color=#{UiKit.Hex(Irk.AdRengi(f, my))}]{UiKit.EscapeBb(name)}[/color]" + (lvl > 0 ? $" ({lvl})" : "");
+        string myName = Client.World?.Character?.Name ?? "";
+        bool me = k.Killer == myName || k.Victim == myName;
+        string line = $"⚔ {Who(k.Killer, k.KillerFaction, k.KillerLevel)} yendi → {Who(k.Victim, k.VictimFaction, k.VictimLevel)}";
+        AddLine(me ? $"[b]{line}[/b]" : line, KillColor);
     }
 
     static string ColorItem(string text, ItemDef item, Color after)
@@ -296,6 +322,13 @@ public partial class ChatPanel : VBoxContainer
     {
         _collapsed = !_collapsed;
         _logPanel.Visible = !_collapsed;
+        // Alta yaslı: küçülünce kutunun üst kenarı yazı satırına iner (boş yer dokunmayı engellemesin).
+        if (_collapsed)
+        {
+            _openTop = OffsetTop;
+            OffsetTop = OffsetBottom - (RowH + 4);
+        }
+        else if (_openTop.HasValue) OffsetTop = _openTop.Value;
         if (!_collapsed) _unread = 0;
         UpdateToggleLabel();
     }

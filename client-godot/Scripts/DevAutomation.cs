@@ -174,6 +174,7 @@ public partial class DevAutomation : Node
             else if (a == "--meydan") { await PlazaTour(ui); return; }
             else if (a == "--kopru") { await BridgeTour(ui); return; }
             else if (a == "--pvp") { await PvpTour(ui, client); return; }
+            else if (a == "--pvp-arayuz") { await PvpHudTest(ui, client); return; }
 
         client.SendChat(ChatChannel.ChatLocal, "Merhaba, burası yakın sohbet!");
         await Wait(1.2); // sunucudaki sohbet bekleme süresi (chat_cooldown) 700 ms
@@ -1871,6 +1872,74 @@ public partial class DevAutomation : Node
         await Shot("pvp_11_buyuk_harita");
         ui.Hud.ToggleWorldMap();
         GD.Print("[OTO-TEST] pvp turu tamam");
+    }
+
+    // ------------------------------------------------------------ PvP arayüzü (--pvp-arayuz)
+
+    /// PvP arayüzü (--pvp-arayuz, GM ile: --isim=Yavuz): Savaş Ovası'na geç, /bot ile 4'e 4 botlar, dövüş.
+    /// Ekranlar: sol alt sohbette kim kimi yendi ve yanında dövüş kaydı, sol üst küçük oyuncu kutusu, seçilen
+    /// düşmanın canı sayısız çubuk, sağda skill bölümünün üstünde parti listesi.
+    async Task PvpHudTest(GameUI ui, GameClient client)
+    {
+        var pc = PlayerCombat.Instance;
+        var hud = ui.Hud;
+        for (int i = 0; i < 100 && Terrain.ForMap(1) == null; i++) await Wait(0.1);
+        await Wait(2.0);
+        await WalkTo(new Vector3(577, 0, 492), 3f);
+        var g = Nearest(EntityKind.Npc, x => x.TypeId == GateView.TypeId);
+        if (g == null) throw new Exception("geçit görünmüyor");
+        await WalkTo(g.GlobalPosition, 3f);
+        await Wait(0.5);
+        float x0 = LocalPlayer.Instance.Position.X;
+        client.GateTravel(7);
+        for (int i = 0; i < 100 && Mathf.Abs(LocalPlayer.Instance.Position.X - x0) < 200; i++) await Wait(0.1);
+        if (Mathf.Abs(LocalPlayer.Instance.Position.X - x0) < 200) throw new Exception("Savaş Ovası'na geçilemedi");
+        for (int i = 0; i < 100 && Terrain.ForMap(7) == null; i++) await Wait(0.1);
+        await Wait(2.0);
+        var camp = LocalPlayer.Instance.Position;
+        await WalkTo(new Vector3(camp.X, 0, camp.Z + 40), 2f); // kamptan ovaya
+        await Wait(1.0);
+        client.SendChat(ChatChannel.ChatLocal, "/bot");
+        var my = client.World.Character.Faction;
+        await Wait(4.0);
+        await Shot("pvp_arayuz_00_botlar");
+
+        // Düşmana saldır, skill kullan: dövüş kaydı dolsun; botlar birbirini yensin: sohbete öldürme satırları düşsün.
+        var skills = GameDB.SkillsOf(client.World.Character.Class);
+        double end = Time.GetTicksMsec() / 1000.0 + 45;
+        int shots = 0;
+        while (Time.GetTicksMsec() / 1000.0 < end)
+        {
+            var foe = Nearest(EntityKind.Player, e => e.Faction != my && !e.Dead);
+            if (foe != null && pc.Target != foe) { pc.Select(foe); pc.AttackButton(); }
+            foreach (var sk in skills)
+                if (sk.Level <= (client.Me?.Level ?? 1) && pc.CooldownLeft(sk.Id) <= 0) { pc.UseSkill(sk); break; }
+            if ((client.Me?.Hp ?? 1) < (client.Me?.MaxHp ?? 1) / 3) pc.DrinkPotion(true);
+            if (client.Me?.Dead ?? false) client.Revive();
+            await Wait(0.8);
+            if (shots == 0 && Time.GetTicksMsec() / 1000.0 > end - 25) { await Shot("pvp_arayuz_01_dovus"); shots++; }
+        }
+        // Seçili düşman: kutuda ve başının üstünde can sadece çubuk.
+        var t = Nearest(EntityKind.Player, e => e.Faction != my && !e.Dead);
+        if (t != null) pc.Select(t);
+        await Wait(1.0);
+        GD.Print($"[OTO-TEST] hedef: {t?.DisplayName} {t?.Hp}/{t?.MaxHp}");
+        await Shot("pvp_arayuz_02_hedef");
+
+        // Parti listesi: botlar partiye giremez; görünüş için dost botlarla yerel bir parti durumu çizilir.
+        var st = new PartyState { MaxMembers = 8 };
+        var me = client.Me;
+        st.Members.Add(new PartyMember { Name = client.World.Character.Name, Class = client.World.Character.Class, Level = me.Level,
+            Hp = me.Hp, MaxHp = me.MaxHp, Mp = me.Mp, MaxMp = me.MaxMp, Leader = true, Online = true, EntityId = client.MyEntityId });
+        foreach (var e in WorldView.Instance.Entities)
+            if (e.Kind == EntityKind.Player && e.Faction == my && st.Members.Count < 4)
+                st.Members.Add(new PartyMember { Name = e.DisplayName, Class = e.Class, Level = e.Level, Hp = e.Hp, MaxHp = e.MaxHp,
+                    Mp = 700, MaxMp = 1000, Online = true, Dead = e.Dead, EntityId = e.EntityId });
+        hud.PartyFrame.Set(st);
+        pc.ClearTarget();
+        await Wait(1.0);
+        await Shot("pvp_arayuz_03_parti");
+        GD.Print("[OTO-TEST] pvp arayüzü tamam");
     }
 
     // ------------------------------------------------------------ hazır kale turu (--kale)

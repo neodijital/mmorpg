@@ -273,6 +273,13 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   PvP dizilişi ilk seferde Normal'in kopyasıyla başlar. Menü → Yetenekler penceresinin başlığında da aynı seçim var:
   hangi mod seçiliyse onun dizilişi düzenlenir. Sunucuda değişiklik yok. Kod: `HudScreen.SetPvpMode`, `ModeSwitch`
   (`HudWidgets.cs`), `Settings.GetActionBar(id, pvp)`. Test: `--oto-test --yuva-modu`.
+- **PvP arayüzü (0.53.0):** sol üstte küçük oyuncu kutusu (ad, HP / MP çubuğu, Gold), altında sıradaki görev; sol altta
+  sohbet ve sağında dövüş kaydı (kullandığın skill ve MP'si, verdiğin / aldığın hasar, iyileştirmeler; dokunmayı geçirir);
+  parti listesi sağda, küçük haritanın solunda, skill bölümünün üstünde (daha ince satırlar). PvP haritasında biri birini
+  yenince o haritadaki herkesin sohbetine "⚔ Ali (45) yendi → Elif (40)" satırı düşer, adlar ırk renginde
+  (`CHAT_KILL`, `ChatMessage.kill`; eski istemci düz metin görür). Başka oyuncuların canı (ırkı ne olursa olsun) sadece
+  dokunup seçince görünür: baş üstünde ve hedef kutusunda sayısız çubuk (canavarda sayı kalır). Kod: `HudScreen.Build`,
+  `CombatLog.cs`, `ChatPanel.AddKill`, `RemoteEntity.SetHp`, sunucuda `World.killFeed`. Test: `--oto-test --pvp-arayuz --isim=Yavuz`.
 - **PvP test botları (GM):** GM karakteriyle PvP haritasında (Savaş Ovası, War Camp Area) sohbete **`/bot`** yazınca
   yanına kendi ırkından her sınıftan 1, karşısına öbür ırktan her sınıftan 1 bot gelir (4'e 4; 60. seviye, 55. seviye Kadim seti
   +5, Kadim takılar, iksir). Botlar sunucunun içinde yaşar: gerçek oyuncu gibi yürür (kaya yığınlarını ve kamp surlarını

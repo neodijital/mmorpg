@@ -1,5 +1,8 @@
 // Oyun içi ekran (HUD):
-//   sol üst  : portre (sınıf, seviye) + ad, HP / MP çubukları, Gold; altında sohbet
+//   sol üst  : küçük oyuncu kutusu (portre, ad, HP / MP çubukları, Gold); altında sıradaki görev
+//   sol alt  : sohbet (PvP'de kim kimi yendi de buraya düşer), sağında dövüş kaydı (kullandığın skill'ler, hasar)
+//   sağ      : küçük haritanın solunda, skill bölümünün üstünde parti üyeleri (ad, HP / MP çubuğu)
+//   başka oyuncuların canı sadece dokunup seçince, sayısız çubuk olarak görünür (hedef kutusu ve baş üstü)
 //   üst orta : seçili hedefin adı ve canı
 //   sağ üst  : ikonlu Çanta, Karakter, Menü (Menü tam ekran menüyü açar)
 //   sol alt  : joystick
@@ -17,6 +20,7 @@ using Mmo.Net.Proto;
 public partial class HudScreen : UiScreen
 {
     public ChatPanel Chat { get; private set; }
+    public CombatLog CombatLog { get; private set; }
     public VirtualJoystick Joystick { get; private set; }
     public ItemPopup Popup { get; private set; }
     public InventoryWindow Inventory { get; private set; }
@@ -106,10 +110,15 @@ public partial class HudScreen : UiScreen
 
         BuildInfo();
 
-        // Sol: sohbet.
+        // Sol alt: sohbet (XP şeridinin hemen üstünde), sağında dövüş kaydı.
         Chat = new ChatPanel { Name = "Sohbet" };
         AddChild(Chat);
-        UiKit.Corner(Chat, 0f, 0f, new Vector2(20, 222), new Vector2(620, 270));
+        UiKit.Corner(Chat, 0f, 1f, new Vector2(20, ChatBottom), new Vector2(ChatW, ChatH));
+        CombatLog = new CombatLog { Name = "DovusKaydi" };
+        AddChild(CombatLog);
+        UiKit.Corner(CombatLog, 0f, 1f, new Vector2(20 + ChatW + 10, ChatBottom), new Vector2(LogW, ChatH - 76));
+        // Joystick'in duruş yeri sohbetin üstüne çıksın (parmak nereye değerse orada belirir).
+        Joystick.RestBottom = ChatBottom + ChatH + 40;
 
         BuildTarget();
 
@@ -140,11 +149,11 @@ public partial class HudScreen : UiScreen
         BuildActions();
         BuildDeath();
 
-        // Küçük haritanın solunda: sıradaki harita görevi. Dokununca Görevler (Harita Görevleri).
+        // Sol üst, oyuncu kutusunun altında: sıradaki harita görevi. Dokununca Görevler (Harita Görevleri).
         // NPC düğmesinden, pencerelerden ve büyük haritadan önce eklenir: onların altında kalır.
         _questTracker = new QuestTracker { Name = "GorevTakip" };
         AddChild(_questTracker);
-        UiKit.Corner(_questTracker, 1f, 0f, new Vector2(24 + 270 + 12, 166), new Vector2(400, 0));
+        UiKit.Corner(_questTracker, 0f, 0f, new Vector2(20, 16 + InfoH + 10), new Vector2(InfoW, 0));
         _questTracker.OnOpen = () => { CloseWindows(); Quests.OpenMap(); };
 
         // NPC'nin yanına gelince üstünde "Aç" düğmesi (pencerelerin altında kalır).
@@ -163,10 +172,10 @@ public partial class HudScreen : UiScreen
         Kahya = AddWindow(new KahyaWindow { Name = "Kahya" });
         Quests = AddWindow(new QuestLogWindow { Name = "Gorevler" });
         Party = AddWindow(new PartyWindow { Name = "Parti" });
-        // Parti listesi: sohbetin sağında, üst üste en fazla 8 satır.
+        // Parti listesi: sağda, küçük haritanın solunda (skill bölümünün üstü), üst üste en fazla 8 satır.
         PartyFrame = new PartyFrame { Name = "PartiListesi" };
         AddChild(PartyFrame);
-        UiKit.Corner(PartyFrame, 0f, 0f, new Vector2(796, 222), new Vector2(300, 0)); // boyu satır sayısına göre uzar (boş yer dokunmayı engellemesin)
+        UiKit.Corner(PartyFrame, 1f, 0f, new Vector2(24 + 270 + 12, 166), new Vector2(PartyRow.Width, 0)); // boyu satır sayısına göre uzar (boş yer dokunmayı engellemesin)
         Mounts = AddWindow(new MountWindow { Name = "Binek" });
         Gates = AddWindow(new GateWindow { Name = "Gecit" });
         Pvp = AddWindow(new PvpWindow { Name = "PvP" });
@@ -283,6 +292,10 @@ public partial class HudScreen : UiScreen
         Client.OnGameData += _ => { _lastLevel = -1; _rewardHinted = false; EventBanner.Visible = false; EventInvite.Visible = false; PartyInvite.Visible = false; TradeInvite.Visible = false; };
     }
 
+    // Sol üst oyuncu kutusu ve sol alt sohbet / dövüş kaydı ölçüleri.
+    const float InfoW = 520, InfoH = 128;
+    const float ChatW = 600, ChatH = 300, LogW = 440, ChatBottom = 52; // ChatBottom: XP şeridinin (44) üstü
+
     T AddWindow<T>(T w) where T : GameWindow
     {
         AddChild(w);
@@ -295,34 +308,34 @@ public partial class HudScreen : UiScreen
     {
         // Sol üst: portre + ad satırı, HP / MP, Gold ve ping.
         var info = new PanelContainer();
-        info.AddThemeStyleboxOverride("panel", HudArt.PanelBox(12, 0.55f, 26));
+        info.AddThemeStyleboxOverride("panel", HudArt.PanelBox(8, 0.55f, 18));
         AddChild(info);
-        UiKit.Corner(info, 0f, 0f, new Vector2(20, 16), new Vector2(760, 190));
+        UiKit.Corner(info, 0f, 0f, new Vector2(20, 16), new Vector2(InfoW, InfoH));
         _playerPanel = info;
         var row = new HBoxContainer();
-        row.AddThemeConstantOverride("separation", 14);
+        row.AddThemeConstantOverride("separation", 10);
         info.AddChild(row);
-        _portrait = new PortraitView(160);
+        _portrait = new PortraitView(104);
         row.AddChild(_portrait);
         var iv = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        iv.AddThemeConstantOverride("separation", 6);
+        iv.AddThemeConstantOverride("separation", 3);
         iv.Alignment = BoxContainer.AlignmentMode.Center;
         row.AddChild(iv);
         _info = new RichTextLabel { BbcodeEnabled = true, FitContent = true, ScrollActive = false, AutowrapMode = TextServer.AutowrapMode.Off, MouseFilter = MouseFilterEnum.Ignore };
-        _info.AddThemeFontSizeOverride("normal_font_size", UiTheme.FontSmall);
-        _info.AddThemeFontSizeOverride("bold_font_size", UiTheme.FontSmall + 4);
+        _info.AddThemeFontSizeOverride("normal_font_size", UiTheme.FontSmall - 8);
+        _info.AddThemeFontSizeOverride("bold_font_size", UiTheme.FontSmall - 4);
         _info.AddThemeConstantOverride("outline_size", 5);
         _info.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.8f));
         iv.AddChild(_info);
-        _hp = new UiBar(new Color(0.82f, 0.16f, 0.14f), 34);
-        _mp = new UiBar(new Color(0.2f, 0.42f, 0.92f), 28);
+        _hp = new UiBar(new Color(0.82f, 0.16f, 0.14f), 24);
+        _mp = new UiBar(new Color(0.2f, 0.42f, 0.92f), 20);
         iv.AddChild(_hp);
         iv.AddChild(_mp);
         var line = new HBoxContainer();
         iv.AddChild(line);
-        _gold = UiKit.Label(line, "", UiTheme.FontSmall - 4, HudArt.Gold);
+        _gold = UiKit.Label(line, "", UiTheme.FontSmall - 10, HudArt.Gold);
         _gold.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        _ping = UiKit.Label(line, "", UiTheme.FontSmall - 6, UiTheme.TextDim, HorizontalAlignment.Right);
+        _ping = UiKit.Label(line, "", UiTheme.FontSmall - 12, UiTheme.TextDim, HorizontalAlignment.Right);
         _ping.AutowrapMode = TextServer.AutowrapMode.Off;
     }
 
@@ -829,6 +842,7 @@ public partial class HudScreen : UiScreen
     public void ResetForNewSession()
     {
         Chat.Clear();
+        CombatLog.Clear();
         CloseWindows();
         _lastLevel = -1;
     }
@@ -869,7 +883,9 @@ public partial class HudScreen : UiScreen
             string lvl = t.Level > 0 ? $"Sv {t.Level}  " : "";
             _targetName.Text = lvl + t.DisplayName;
             _targetName.AddThemeColorOverride("font_color", t.Kind == EntityKind.Monster ? new Color(1f, 0.75f, 0.6f) : UiTheme.Text);
-            _targetHp.Set(t.MaxHp > 0 ? (float)t.Hp / t.MaxHp : 0, t.MaxHp > 0 ? $"{t.Hp} / {t.MaxHp}" : "");
+            // Oyuncunun canı sayıyla yazılmaz: sadece çubuğun doluluğu (canavarda sayı kalır).
+            bool sayi = t.MaxHp > 0 && t.Kind != EntityKind.Player;
+            _targetHp.Set(t.MaxHp > 0 ? (float)t.Hp / t.MaxHp : 0, sayi ? $"{t.Hp} / {t.MaxHp}" : "");
             if (newTarget) _targetHp.Snap();
             _targetCc.Set(t.Effects, t.Sureler);
         }

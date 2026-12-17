@@ -133,6 +133,7 @@ func pvpKillPoints(c gamedata.PvPKurali, killerLv, victimLv int32) int64 {
 // pvpDeath, killPlayer'dan: PvP ölümünde puanları dağıtır (XP/Gold kaybı yoktur).
 func (w *World) pvpDeath(killer, v *Player, now time.Time) {
 	c := w.data.Genel.PvP
+	w.killFeed(killer, v)
 	if killer.bot != nil || v.bot != nil {
 		// Test botu (testbots.go): puan verilmez, alınmaz; sıralamaya girmez.
 		w.sendSystem(killer, fmt.Sprintf("%s'i yendin (test botu: puan yazılmaz).", v.Name))
@@ -183,6 +184,27 @@ func (w *World) pvpDeath(killer, v *Player, now time.Time) {
 		msg += fmt.Sprintf(" %d PvP puanı kaybettin.", lost)
 	}
 	w.sendSystem(v, msg)
+}
+
+// killFeed: PvP haritasındaki herkesin sohbetine "kim kimi yendi" satırı (CHAT_KILL). Ölen haritanın içindeyse
+// o haritadakilere gider; harita bulunamazsa (sınırda) yalnız ikisine.
+func (w *World) killFeed(killer, v *Player) {
+	text := fmt.Sprintf("%s, %s'i yendi.", killer.Name, v.Name)
+	msg := &pb.Envelope{Payload: &pb.Envelope_ChatMsg{ChatMsg: &pb.ChatMessage{
+		Channel: pb.ChatChannel_CHAT_KILL, FromName: "PvP", Text: text,
+		Kill: &pb.KillInfo{
+			Killer: killer.Name, KillerFaction: killer.Faction, KillerLevel: killer.Level,
+			Victim: v.Name, VictimFaction: v.Faction, VictimLevel: v.Level,
+		}}}}
+	h := w.pvpMap(v.X, v.Z)
+	for _, op := range w.players {
+		if op.conn == nil {
+			continue
+		}
+		if op == killer || op == v || (h != nil && h.Contains(op.X, op.Z)) {
+			op.conn.Send(msg)
+		}
+	}
 }
 
 // pvpRevive: PvP haritasında ölen ırkının kampında, korumalı doğar. Harita PvP değilse false.

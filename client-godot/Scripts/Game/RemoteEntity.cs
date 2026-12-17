@@ -213,8 +213,8 @@ public partial class RemoteEntity : Node3D
             _companion = CompanionView.Sync(this, _companion, dead ? null : _companionId, View, () => View?.MountLift ?? 0f, false);
         if (_hp != null)
         {
-            // Oyuncularda can çubuğu sadece yaralıyken görünür.
-            _hp.Visible = !dead && (Kind == EntityKind.Monster || hp < max);
+            // Oyuncuların canı (ırkı ne olursa olsun) sadece dokunup seçince görünür; sayı yok, çubuğun doluluğu.
+            _hp.Visible = !dead && (Kind == EntityKind.Monster || Selected);
             _hp.Set(hp, max, Kind == EntityKind.Monster ? new Color(0.85f, 0.2f, 0.2f) : new Color(0.3f, 0.85f, 0.35f));
         }
         _monster?.SetDead(dead);
@@ -238,6 +238,7 @@ public partial class RemoteEntity : Node3D
         }
         _ring.Visible = on;
         Selected = on;
+        if (Kind == EntityKind.Player && _hp != null) _hp.Visible = on && !Dead;
     }
 
     public bool Selected { get; private set; }
