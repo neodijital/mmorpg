@@ -112,10 +112,64 @@ func (w *World) canHurtPlayer(a, b *Player, now time.Time) bool {
 
 // pvpDamage, oyuncunun oyuncuya vuruşu. Ölürse ölüm PvP sayılır (killPlayer → pvpDeath).
 func (w *World) pvpDamage(att, v *Player, amount int32, now time.Time) {
+	f := &v.pvpFight
+	if f.start.IsZero() || now.Sub(f.last) >= w.combatOut() { // yeni dövüş
+		*f = pvpFight{start: now, by: map[string]int32{}}
+	}
+	f.last = now
+	f.hits++
+	f.raw += int64(amount)
+	hp := v.HP
+	f.hpBefore = hp
+	f.by[att.Name] += amount
 	v.pvpKiller = att
-	w.damagePlayer(v, amount, now)
+	w.damagePlayer(v, amount, now) // ölürse killPlayer → pvpDeath ölüm logunu yazar
 	v.pvpKiller = nil
+	if !v.Dead {
+		f.lost += int64(hp - v.HP)
+	}
 	att.lastCombat = now
+}
+
+// pvpFight: oyuncunun içinde olduğu PvP dövüşünün özeti (dövüş dışı süre geçince sıfırlanır). Ölünce sunucu
+// loguna "PvP ölüm" satırı olarak yazılır: kim kimi öldürdü, dövüş kaç saniye sürdü, toplam hasar.
+type pvpFight struct {
+	start, last time.Time
+	hits        int
+	hpBefore    int32            // son vuruştan önceki can (öldüren vuruşun candan götürdüğü)
+	raw         int64            // vuruşların toplamı (kalkan emmeden önce)
+	lost        int64            // candan giden (kalkan emdikten sonra; öldüren vuruş hariç, logda eklenir)
+	healed      int64            // dövüş sırasında aldığı iyileştirme (iksir dahil)
+	by          map[string]int32 // vuran → vuruşlarının toplamı
+}
+
+// logPvPDeath: killPlayer'dan, PvP ölümünde. Süre ilk vuruştan öldüren vuruşa kadardır (v.HP 0, öldüren vuruş dahil hasar pvpDamage'da sayıldı).
+func (w *World) logPvPDeath(killer, v *Player, lastHP int32) {
+	f := &v.pvpFight
+	if f.start.IsZero() {
+		return
+	}
+	f.lost += int64(lastHP)
+	var by []string
+	for n, d := range f.by {
+		by = append(by, fmt.Sprintf("%s:%d", n, d))
+	}
+	sort.Strings(by)
+	w.log.Info("PvP ölüm",
+		"olduren", killer.Name, "olduren_sinif", w.data.Classes[killer.Class].Kod, "olduren_seviye", killer.Level,
+		"olduren_can", fmt.Sprintf("%d/%d", killer.HP, killer.MaxHP), "olduren_bot", killer.bot != nil,
+		"olen", v.Name, "olen_sinif", w.data.Classes[v.Class].Kod, "olen_seviye", v.Level, "olen_azami_can", v.MaxHP,
+		"olen_bot", v.bot != nil,
+		"sure_sn", fmt.Sprintf("%.1f", f.last.Sub(f.start).Seconds()), "vurus", f.hits,
+		"toplam_hasar", f.raw, "candan_giden", f.lost, "iyilestirme", f.healed, "vuranlar", strings.Join(by, " "))
+	*f = pvpFight{}
+}
+
+// pvpHealed: PvP dövüşündeki oyuncunun aldığı iyileştirme (ölüm logu için).
+func (w *World) pvpHealed(t *Player, amount int32, now time.Time) {
+	if f := &t.pvpFight; !f.start.IsZero() && now.Sub(f.last) < w.combatOut() && amount > 0 {
+		f.healed += int64(amount)
+	}
 }
 
 // pvpKillPoints, öldürenin alacağı puan (seviye farkına göre).

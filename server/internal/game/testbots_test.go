@@ -1,6 +1,11 @@
 package game
 
 import (
+	"bytes"
+	"fmt"
+	"log/slog"
+	"math"
+	"math/rand/v2"
 	"strings"
 	"testing"
 	"time"
@@ -135,4 +140,67 @@ func TestBotsFight(t *testing.T) {
 		t.Fatalf("botlar dövüşmeli: yaralanan %v, ölen %v, dirilen %v, yürüyen %d", hurt, died, revived, moved)
 	}
 	t.Log(w.botStatus())
+}
+
+// Botlara vurulan ve botların vurduğu hasara pvp.hasar_carpani uygulanır (otomatik saldırı ve skill aynı yoldan).
+func TestBotDamageUsesPvPMultiplier(t *testing.T) {
+	hit := func(k float64, botAttacks, skill bool) int32 {
+		w, gm := botWorld(t)
+		w.data.Genel.PvP.HasarCarpani = k
+		w.data.Genel.GM.TestBotlari.DusmanHerSiniftan = 1
+		w.handleBotCommand(gm, nil)
+		foe := w.byName[strings.ToLower("Düşman Savaşçı")]
+		foe.bot.owner = nil
+		w.teleport(foe, gm.X+1, gm.Z)
+		att, vic := gm, foe
+		if botAttacks {
+			att, vic = foe, gm
+		}
+		att.Class = pb.CharacterClass_CLASS_WARRIOR
+		w.rng = rand.New(rand.NewPCG(1, 2))
+		hp := vic.HP
+		if skill {
+			w.handleUseSkill(att, &pb.UseSkillRequest{SkillId: "guclu_darbe", TargetId: vic.ID})
+		} else {
+			w.handleAttack(att, &pb.AttackRequest{TargetId: vic.ID})
+			att.nextAttack = time.Time{}
+			w.updatePlayerCombat(att, time.Now())
+		}
+		return hp - vic.HP
+	}
+	for _, c := range []struct{ bot, skill bool }{{false, false}, {false, true}, {true, false}, {true, true}} {
+		full, scaled := hit(1, c.bot, c.skill), hit(0.35, c.bot, c.skill)
+		if full <= 0 {
+			t.Fatalf("%+v: vuruş isabet etmeli (%d)", c, full)
+		}
+		if want := int32(math.Round(float64(full) * 0.35)); scaled != want {
+			t.Fatalf("%+v: çarpan uygulanmalı: tam %d, çarpanlı %d, beklenen %d", c, full, scaled, want)
+		}
+	}
+}
+
+// PvP ölümü sunucu loguna yazılır: öldüren, ölen, süre, toplam hasar.
+func TestPvPDeathLog(t *testing.T) {
+	w := pvpWorld()
+	var buf bytes.Buffer
+	w.log = slog.New(slog.NewTextHandler(&buf, nil))
+	a := pvpPlayer(t, w, 1, "Ali", 1, 60, 100, 100)
+	b := pvpPlayer(t, w, 2, "Elif", 2, 60, 101, 100)
+	c := pvpPlayer(t, w, 3, "Can", 1, 60, 102, 100)
+	now := time.Now()
+	w.pvpDamage(c, b, 100, now)
+	hp := b.HP
+	w.healPlayer(b, b, 40, "")
+	healed := b.HP - hp
+	w.pvpDamage(a, b, b.HP, now.Add(1500*time.Millisecond))
+	out := buf.String()
+	for _, want := range []string{`msg="PvP ölüm"`, "olduren=Ali", "olen=Elif", "sure_sn=1.5", "vurus=2",
+		fmt.Sprintf("iyilestirme=%d", healed), fmt.Sprintf("candan_giden=%d", b.MaxHP+healed), `vuranlar="Ali:`} {
+		if !strings.Contains(out, want) {
+			t.Fatalf("logda %q yok: %s", want, out)
+		}
+	}
+	if b.pvpFight.hits != 0 {
+		t.Fatal("ölünce dövüş özeti sıfırlanmalı")
+	}
 }

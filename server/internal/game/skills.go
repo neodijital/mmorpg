@@ -293,6 +293,7 @@ func (w *World) healPlayer(from, t *Player, amount int32, skill string) {
 	}
 	healed := min(amount, t.MaxHP-t.HP)
 	t.HP += healed
+	w.pvpHealed(t, healed, now)
 	t.hpDirty, t.stateDirty = true, true
 	w.emitCombat(from.ID, t.ID, skill, amount, pb.CombatKind_HEAL, t.X, t.Z)
 }

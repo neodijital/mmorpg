@@ -129,6 +129,7 @@ type Player struct {
 	pvpKiller    *Player               // şu an vuran oyuncu (damagePlayer'ın içinde; ölümü PvP sayar)
 	pvpSafeUntil time.Time             // PvP haritasında dirilince öbür ırktan hasar almaz
 	pvpKills     map[int64][]time.Time // öldürdüğü karakter → puan aldığı anlar (aynı hedef sınırı)
+	pvpFight     pvpFight              // son PvP dövüşünde yediği hasar (ölüm logu, pvp.go)
 
 	gm      bool            // oyun yöneticisi (gm.go)
 	gmQuery string          // son /ver araması

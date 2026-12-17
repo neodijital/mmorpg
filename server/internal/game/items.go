@@ -109,6 +109,7 @@ func (w *World) drinkPotion(p *Player, slot int, it *gamedata.Item) {
 	p.invDirty = true
 	p.potionUntil = now.Add(time.Duration(w.data.Genel.Envanter.IksirBekleme * float64(time.Second)))
 	if it.HP > 0 {
+		w.pvpHealed(p, min(it.HP, p.MaxHP-p.HP), now)
 		p.HP = min(p.MaxHP, p.HP+it.HP)
 		p.hpDirty = true
 		w.emitCombat(p.ID, p.ID, "", it.HP, pb.CombatKind_HEAL, p.X, p.Z)
