@@ -12,8 +12,8 @@ public static class Settings
     public const int ClientVersion = 4; // 2: geçitler ve çoklu harita (sunucu gateMinClient); 3: arazi (sunucu terrainMinClient); 4: geçit listesi (gateListMinClient)
     /// Uygulama sürümü. export_presets.cfg'deki version/code ve version/name ile AYNI olmalı;
     /// açılışta sunucudaki (server/guncelleme) APK'nın kodu bundan büyükse "Güncelle" sorulur.
-    public const int AppVersionCode = 48;
-    public const string AppVersionName = "0.47.0";
+    public const int AppVersionCode = 49;
+    public const string AppVersionName = "0.48.0";
 
     const string Path = "user://ayarlar.cfg";
     static ConfigFile _cfg;
@@ -55,18 +55,35 @@ public static class Settings
     }
 
     /// Karakterin skill/iksir yuvalarının dizilişi (HudScreen: "skill:ates_topu", "iksir_can", "" ...).
-    /// Her karakter için ayrı saklanır; hiç kaydedilmemişse null.
-    public static string[] GetActionBar(long characterId)
+    /// Her karakter ve her mod (Normal / PvP) için ayrı saklanır; hiç kaydedilmemişse null.
+    public static string[] GetActionBar(long characterId, bool pvp = false)
     {
-        var v = Cfg.GetValue("yuvalar", characterId.ToString(), "");
+        var v = Cfg.GetValue("yuvalar", BarKey(characterId, pvp), "");
         string s = v.VariantType == Variant.Type.String ? (string)v : "";
         return s == "" ? null : s.Split('|');
     }
 
-    public static void SetActionBar(long characterId, string[] slots)
+    public static void SetActionBar(long characterId, string[] slots, bool pvp = false)
     {
-        if (slots == null) { if (Cfg.HasSectionKey("yuvalar", characterId.ToString())) Cfg.EraseSectionKey("yuvalar", characterId.ToString()); }
-        else Cfg.SetValue("yuvalar", characterId.ToString(), string.Join("|", slots));
+        string key = BarKey(characterId, pvp);
+        if (slots == null) { if (Cfg.HasSectionKey("yuvalar", key)) Cfg.EraseSectionKey("yuvalar", key); }
+        else Cfg.SetValue("yuvalar", key, string.Join("|", slots));
+        Cfg.Save(Path);
+    }
+
+    // Normal modun anahtarı eskisiyle aynı (karakter no): önceki sürümlerde kaydedilen diziliş kaybolmaz.
+    static string BarKey(long characterId, bool pvp) => pvp ? characterId + "_pvp" : characterId.ToString();
+
+    /// Karakter en son hangi moddaydı (skill barının solundaki Normal / PvP seçimi).
+    public static bool GetPvpMode(long characterId)
+    {
+        var v = Cfg.GetValue("yuva_modu", characterId.ToString(), false);
+        return v.VariantType == Variant.Type.Bool && (bool)v;
+    }
+
+    public static void SetPvpMode(long characterId, bool pvp)
+    {
+        Cfg.SetValue("yuva_modu", characterId.ToString(), pvp);
         Cfg.Save(Path);
     }
 }
