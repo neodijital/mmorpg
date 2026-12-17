@@ -223,8 +223,8 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   `client-godot/Stil/toon*.gdshader`'a çevrilir (3 bantlı yumuşak ışık, ince kenar ışığı, bölge paletine çeken renk
   tonu); gökyüzü, sis, güneş ve ortam ışığı tek yerden (`Scripts/Game/Stil.cs → StilOrtam`), haritaya göre
   `Stil/bolge_paletleri.json`'dan 2 sn'de geçer (Kül Dağları turuncu-kül, bataklık yeşil-gri sis). (2) PvP okunabilirliği
-  (`Scripts/Game/Okunurluk.cs`): öbür ırkın adı ırk renginde (İnsan mavi-altın, Elf yeşil-gümüş), adın yanında sınıf
-  simgesi, PvP haritasında ayak altında ırk halkası ve omuzda ırk rengi; hedef halkası düşman kırmızı, dost yeşil,
+  (`Scripts/Game/Okunurluk.cs`): öbür ırkın adı kırmızı, kendi ırkın mavi, parti üyeleri sarı, öbür ırkın başında 90 m'den görünen küçük kırmızı üçgen, adın yanında sınıf
+  simgesi, PvP haritasında omuzda ırk rengi (ayak altında sürekli halka yok); hedef halkası öbür ırk kırmızı, kendi ırk mavi,
   canavar sarı, 14 m'den uzaksa sönük; kontrol etkileri (sersem, don, kök, kör, susturma, yavaş) baş üstünde ve HUD'da
   kalan süreyle (`EntityInfo/PlayerState.effect_ms`); hasar sayıları element renginde, kritik büyük, iyileştirme yeşil,
   direnç yüksekse kalkanlı (`CombatEvent.resisted`, `genel.yaml → direnc_gosterge_orani`). (3) Canavar animasyonları:
@@ -273,11 +273,18 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   PvP dizilişi ilk seferde Normal'in kopyasıyla başlar. Menü → Yetenekler penceresinin başlığında da aynı seçim var:
   hangi mod seçiliyse onun dizilişi düzenlenir. Sunucuda değişiklik yok. Kod: `HudScreen.SetPvpMode`, `ModeSwitch`
   (`HudWidgets.cs`), `Settings.GetActionBar(id, pvp)`. Test: `--oto-test --yuva-modu`.
+- **10 yuvalı skill barı (0.52.0):** saldırı küresinin çevresindeki yay yerine L biçiminde dizilim: kürenin üstünde 4'lü sıra,
+  solunda 2 sütun × 3 sıra, toplam 10 eşit boy yuva. Tuşlar 1-4 küreye en yakın yuvalar, Q/E en alt sıra (varsayılan iksirler),
+  5-8 dış köşe ve dış sütun. Düzenle butonu kürenin altında, NORMAL | PvP seçimi en alt sıranın solunda. Eski 6 yuvalı
+  kayıtlar olduğu gibi okunur, yeni dört yuva boş gelir; varsayılan dizilişte 4'ten fazla skill'i olan sınıfın fazlası 5-8'e konur.
+  Kod: `HudScreen.BuildActions`.
 - **PvP arayüzü (0.53.0):** sol üstte küçük oyuncu kutusu (ad, HP / MP çubuğu, Gold), altında sıradaki görev; sol altta
   sohbet ve sağında dövüş kaydı (kullandığın skill ve MP'si, verdiğin / aldığın hasar, iyileştirmeler; dokunmayı geçirir);
   parti listesi sağda, küçük haritanın solunda, skill bölümünün üstünde (daha ince satırlar). PvP haritasında biri birini
-  yenince o haritadaki herkesin sohbetine "⚔ Ali (45) yendi → Elif (40)" satırı düşer, adlar ırk renginde
-  (`CHAT_KILL`, `ChatMessage.kill`; eski istemci düz metin görür). Başka oyuncuların canı (ırkı ne olursa olsun) sadece
+  yenince o haritadaki herkesin sohbetine "Ali yendi: Elif (326, 204)" satırı düşer: kendi ırkın mavi, öbür ırk kırmızı,
+  parantezde ölenin yeri (küçük haritadaki koordinat; `CHAT_KILL`, `ChatMessage.kill`; eski istemci düz metin görür).
+  PvP haritasında sohbete yalnız oyuncuların yazdıkları ve bu satırlar düşer: "seni yendi / yendin / puan" satırları
+  gönderilmez (puan PvP penceresinde), diriltme ve hata gibi bilgi satırları dövüş kaydına gider. Başka oyuncuların canı (ırkı ne olursa olsun) sadece
   dokunup seçince görünür: baş üstünde ve hedef kutusunda sayısız çubuk (canavarda sayı kalır). Kod: `HudScreen.Build`,
   `CombatLog.cs`, `ChatPanel.AddKill`, `RemoteEntity.SetHp`, sunucuda `World.killFeed`. Test: `--oto-test --pvp-arayuz --isim=Yavuz`.
 - **PvP test botları (GM):** GM karakteriyle PvP haritasında (Savaş Ovası, War Camp Area) sohbete **`/bot`** yazınca

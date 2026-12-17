@@ -116,7 +116,7 @@ public partial class LocalPlayer : Node3D
         var (wpn, wplus) = EquippedWeapon(Client.Inventory);
         View.SetWeapon(wpn, wplus);
         Tag.SetHeight(View.NameTagHeight);
-        Tag.Set(w.Character.Name, new Color(0.55f, 1f, 0.55f));
+        Tag.Set(w.Character.Name, Irk.DostAdi);   // kendi ırkımız mavi
         Tag.SetClassIcon(Simge.Sinif(w.Character.Class), new Color(0.85f, 1f, 0.85f));
         if (_pvp == null) { _pvp = new PvpIsaret { Name = "PvpIsaret" }; AddChild(_pvp); }
         _pvp.Setup(View, w.Character.Faction);

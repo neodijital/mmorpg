@@ -6,11 +6,12 @@
 //   üst orta : seçili hedefin adı ve canı
 //   sağ üst  : ikonlu Çanta, Karakter, Menü (Menü tam ekran menüyü açar)
 //   sol alt  : joystick
-//   sağ alt  : büyük saldırı küresi (Saldır / Durdur), çevresinde 6 yuva (1-4, Q, E). Yuvalara
+//   sağ alt  : büyük saldırı küresi (Saldır / Durdur), üstünde ve solunda L biçiminde 10 yuva
+//              (1-8, Q, E): üstte 4'lü sıra, solda 2 sütun × 3 sıra. Yuvalara
 //              hangi skill'in ya da iksirin konacağını oyuncu seçer (kalem butonu / Menü → Yetenekler).
 //   en alt   : boydan boya XP şeridi
 //   boş alan : dokun = hedef seç / sandık aç / NPC ile konuş; sürükle = kamera
-// Bilgisayarda kısayollar: Boşluk saldır/durdur, 1-4 ve Q/E yuvalar, I çanta, C karakter, M menü, Tab hedef bırak.
+// Bilgisayarda kısayollar: Boşluk saldır/durdur, 1-8 ve Q/E yuvalar, I çanta, C karakter, M menü, Tab hedef bırak.
 
 using System.Collections.Generic;
 using Godot;
@@ -72,18 +73,20 @@ public partial class HudScreen : UiScreen
     PanelContainer _aimBar;  // yere atılan büyüde nişan alırken: ne yapılacağı ve İptal
     Label _aimText;
 
-    // Yuva içerikleri: "skill:<id>", PotHp, PotMp ya da "" (boş). İlk 4'ü iç halka, son 2'si dış halka.
+    // Yuva içerikleri: "skill:<id>", PotHp, PotMp ya da "" (boş). Sıra: 0-3 = 1-4, 4-5 = Q/E, 6-9 = 5-8
+    // (eski 6 yuvalı kayıtlar olduğu gibi okunur, yeni dört yuva boş eklenir).
     public const string PotHp = "iksir_can", PotMp = "iksir_mana";
     public static string SkillAction(string id) => "skill:" + id;
     /// Yuvaya konan binek: basınca biner, binekteyken basınca iner.
     public static string MountAction(string id) => "binek:" + id;
     /// Yuvaya konan yardımcı (peri): basınca çağrılır, yanındayken basınca gider.
     public static string CompanionAction(string id) => "yardimci:" + id;
-    static readonly string[] SlotKeys = { "1", "2", "3", "4", "Q", "E" };
-    readonly ActionButton[] _slots = new ActionButton[6];
-    string[] _bar = new string[6];
+    public const int SlotCount = 10;
+    static readonly string[] SlotKeys = { "1", "2", "3", "4", "Q", "E", "5", "6", "7", "8" };
+    readonly ActionButton[] _slots = new ActionButton[SlotCount];
+    string[] _bar = new string[SlotCount];
     // İki ayrı diziliş: canavar keserken (Normal) ve karşı ırka saldırırken (PvP). _bar seçili olanı gösterir.
-    string[] _barNormal = new string[6], _barPvp = new string[6];
+    string[] _barNormal = new string[SlotCount], _barPvp = new string[SlotCount];
     bool _pvpMode;
     ModeSwitch _modeSwitch;
     long _barChar = long.MinValue;
@@ -117,6 +120,7 @@ public partial class HudScreen : UiScreen
         CombatLog = new CombatLog { Name = "DovusKaydi" };
         AddChild(CombatLog);
         UiKit.Corner(CombatLog, 0f, 1f, new Vector2(20 + ChatW + 10, ChatBottom), new Vector2(LogW, ChatH - 76));
+        Chat.SystemSink = CombatLog.AddInfo;
         // Joystick'in duruş yeri sohbetin üstüne çıksın (parmak nereye değerse orada belirir).
         Joystick.RestBottom = ChatBottom + ChatH + 40;
 
@@ -378,40 +382,59 @@ public partial class HudScreen : UiScreen
 
     void BuildActions()
     {
-        // Sağ alt köşe merkezli yay: büyük saldırı küresi, çevresinde numaralı skill yuvaları,
-        // dış halkada iksirler. Henüz skill'i olmayan yuvalar boş daire olarak görünür.
+        // Sağ alt: büyük saldırı küresi; üstünde 4'lü sıra, solunda 2 sütun × 3 sıra = L biçiminde 10 yuva.
+        // Hepsi aynı boyda. Henüz skill'i olmayan yuvalar boş daire olarak görünür.
+        //
+        //   6  5  3  4
+        //   7  2  [Saldır]
+        //   8  1  [      ]
+        //   E  Q   Düzenle
         var anchor = new Control { MouseFilter = MouseFilterEnum.Ignore };
         AddChild(anchor);
-        const float box = 600;
-        UiKit.Corner(anchor, 1f, 1f, new Vector2(26, 50), new Vector2(box, box));
+        const float boxW = 520, boxH = 520;
+        UiKit.Corner(anchor, 1f, 1f, new Vector2(24, 44), new Vector2(boxW, boxH));
 
-        var center = new Vector2(box - 140, box - 140);
-        Vector2 At(float deg, float r) => center + new Vector2(Mathf.Cos(Mathf.DegToRad(deg)), Mathf.Sin(Mathf.DegToRad(deg))) * r;
-        _attack = Action(anchor, ActionButton.Kind.Attack, 250, center, () => PlayerCombat.Instance?.AttackButton());
-        // İç halka: 4 büyük yuva; dış halka: 2 küçük yuva. Varsayılan: skill'ler içte, iksirler dışta.
-        float[] angles = { 180f, 210f, 240f, 270f };
-        for (int i = 0; i < 4; i++)
+        const float attack = 228, slot = 108, gap = 18, pitch = slot + 26;
+        var center = new Vector2(boxW - 140, boxH - 270);
+        float inner = attack / 2 + gap + slot / 2; // saldırı küresine bitişik sütun/sıra
+        float outer = inner + pitch;
+        Vector2 At(float x, float y) => center + new Vector2(x, y);
+        _attack = Action(anchor, ActionButton.Kind.Attack, attack, center, () => PlayerCombat.Instance?.AttackButton());
+        // Yuva sırası SlotKeys ile aynı: 1-4 küreye en yakın dört yuva (soldan yukarı doğru), Q/E en alt sıra
+        // (varsayılan iksirler), 5-8 dış köşe ve dış sütun.
+        Vector2[] pos =
+        {
+            At(-inner, -inner + 2 * pitch), // 1
+            At(-inner, -inner + pitch),     // 2
+            At(-inner + pitch, -inner),     // 3
+            At(-inner + 2 * pitch, -inner), // 4
+            At(-inner, -inner + 3 * pitch), // Q
+            At(-outer, -inner + 3 * pitch), // E
+            At(-inner, -inner),             // 5
+            At(-outer, -inner),             // 6
+            At(-outer, -inner + pitch),     // 7
+            At(-outer, -inner + 2 * pitch), // 8
+        };
+        for (int i = 0; i < SlotCount; i++)
         {
             int idx = i;
-            _slots[i] = Action(anchor, ActionButton.Kind.Skill, 130, At(angles[i], 268), () => UseSlot(idx));
+            _slots[i] = Action(anchor, i == 4 || i == 5 ? ActionButton.Kind.Item : ActionButton.Kind.Skill, slot, pos[i], () => UseSlot(idx));
+            _slots[i].Slot = SlotKeys[i];
         }
-        _slots[4] = Action(anchor, ActionButton.Kind.Item, 108, At(200, 425), () => UseSlot(4));
-        _slots[5] = Action(anchor, ActionButton.Kind.Item, 108, At(250, 425), () => UseSlot(5));
-        for (int i = 0; i < _slots.Length; i++) _slots[i].Slot = SlotKeys[i];
 
-        // Yuvaları düzenle: dış halkadaki iki küçük yuvanın arasında.
-        _editBar = new IconButton("yetenek", "Düzenle", 84);
+        // Yuvaları düzenle: saldırı küresinin altında, Q yuvasının sağında.
+        _editBar = new IconButton("yetenek", "Düzenle", 80);
         _editBar.Pressed += OpenActionEditor;
         anchor.AddChild(_editBar);
         _editBar.MouseFilter = MouseFilterEnum.Stop;
-        _editBar.Position = At(226, 480) - new Vector2(42, 42);
+        _editBar.Position = new Vector2(center.X + 10, pos[4].Y - 57);
 
-        // Skill bölümünün sol altı: Normal / PvP seçimi. Her modun yuva dizilişi ayrı saklanır.
-        _modeSwitch = new ModeSwitch(new Vector2(260, 72)) { Name = "YuvaModu" };
+        // Skill bölümünün sol altı (E yuvasının solu): Normal / PvP seçimi. Her modun yuva dizilişi ayrı saklanır.
+        _modeSwitch = new ModeSwitch(new Vector2(240, 72)) { Name = "YuvaModu" };
         _modeSwitch.MouseFilter = MouseFilterEnum.Stop;
         _modeSwitch.OnChange = p => SetPvpMode(p, true);
         anchor.AddChild(_modeSwitch);
-        _modeSwitch.Position = new Vector2(-120, box - 66);
+        _modeSwitch.Position = new Vector2(pos[5].X - slot / 2 - 18 - 240, pos[5].Y - 36);
 
         // Yere atılan büyü (Meteor...): nişan alırken üstte ne yapılacağı ve İptal.
         _aimBar = new PanelContainer { Visible = false };
@@ -594,6 +617,10 @@ public partial class HudScreen : UiScreen
             case Key.Key2: UseSlot(1); break;
             case Key.Key3: UseSlot(2); break;
             case Key.Key4: UseSlot(3); break;
+            case Key.Key5: UseSlot(6); break;
+            case Key.Key6: UseSlot(7); break;
+            case Key.Key7: UseSlot(8); break;
+            case Key.Key8: UseSlot(9); break;
             case Key.M: ToggleMenu(); break;
             case Key.H: ToggleWorldMap(); break;
             case Key.Q: UseSlot(4); break;
@@ -631,8 +658,10 @@ public partial class HudScreen : UiScreen
 
     string[] DefaultBar()
     {
-        var b = new string[6];
-        for (int i = 0; i < 4; i++) b[i] = i < _skillDefs.Count ? SkillAction(_skillDefs[i].Id) : "";
+        var b = new string[SlotCount];
+        // Skill'ler önce 1-4'e, fazlası 5-8'e; iksirler Q/E'ye.
+        int[] order = { 0, 1, 2, 3, 6, 7, 8, 9 };
+        for (int i = 0; i < order.Length; i++) b[order[i]] = i < _skillDefs.Count ? SkillAction(_skillDefs[i].Id) : "";
         b[4] = PotHp;
         b[5] = PotMp;
         return b;
@@ -666,9 +695,16 @@ public partial class HudScreen : UiScreen
     /// Kayıtlı dizilişi denetle: sınıfa ait olmayan ya da tekrarlanan içerik boşalır. Bozuksa null.
     string[] ValidBar(string[] saved)
     {
-        if (saved == null || saved.Length != 6) return null;
+        if (saved == null || (saved.Length != 6 && saved.Length != SlotCount)) return null;
+        // 6 yuvalı eski kayıt: aynı yerlerinde kalır, yeni 5-8 yuvaları boş eklenir.
+        if (saved.Length != SlotCount)
+        {
+            var grown = new string[SlotCount];
+            for (int i = 0; i < SlotCount; i++) grown[i] = i < saved.Length ? saved[i] : "";
+            saved = grown;
+        }
         var seen = new HashSet<string>();
-        for (int i = 0; i < 6; i++)
+        for (int i = 0; i < SlotCount; i++)
         {
             var a = saved[i];
             bool ok = a == PotHp || a == PotMp || a.StartsWith("binek:") || a.StartsWith("yardimci:");

@@ -2343,6 +2343,10 @@ type KillInfo struct {
 	Victim        string                 `protobuf:"bytes,4,opt,name=victim,proto3" json:"victim,omitempty"`
 	VictimFaction Faction                `protobuf:"varint,5,opt,name=victim_faction,json=victimFaction,proto3,enum=mmo.Faction" json:"victim_faction,omitempty"`
 	VictimLevel   int32                  `protobuf:"varint,6,opt,name=victim_level,json=victimLevel,proto3" json:"victim_level,omitempty"`
+	// Ölenin düştüğü yer, haritanın içinde (küçük haritadaki koordinat gibi). has_pos false ise bilinmiyor.
+	X             int32 `protobuf:"varint,7,opt,name=x,proto3" json:"x,omitempty"`
+	Z             int32 `protobuf:"varint,8,opt,name=z,proto3" json:"z,omitempty"`
+	HasPos        bool  `protobuf:"varint,9,opt,name=has_pos,json=hasPos,proto3" json:"has_pos,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2417,6 +2421,27 @@ func (x *KillInfo) GetVictimLevel() int32 {
 		return x.VictimLevel
 	}
 	return 0
+}
+
+func (x *KillInfo) GetX() int32 {
+	if x != nil {
+		return x.X
+	}
+	return 0
+}
+
+func (x *KillInfo) GetZ() int32 {
+	if x != nil {
+		return x.Z
+	}
+	return 0
+}
+
+func (x *KillInfo) GetHasPos() bool {
+	if x != nil {
+		return x.HasPos
+	}
+	return false
 }
 
 // Hedef seç ve otomatik saldır (0 = saldırıyı bırak).
@@ -11283,14 +11308,17 @@ const file_game_proto_rawDesc = "" +
 	"\x0efrom_entity_id\x18\x03 \x01(\rR\ffromEntityId\x12\x12\n" +
 	"\x04text\x18\x04 \x01(\tR\x04text\x12\x17\n" +
 	"\aitem_id\x18\x05 \x01(\tR\x06itemId\x12!\n" +
-	"\x04kill\x18\x06 \x01(\v2\r.mmo.KillInfoR\x04kill\"\xea\x01\n" +
+	"\x04kill\x18\x06 \x01(\v2\r.mmo.KillInfoR\x04kill\"\x9f\x02\n" +
 	"\bKillInfo\x12\x16\n" +
 	"\x06killer\x18\x01 \x01(\tR\x06killer\x123\n" +
 	"\x0ekiller_faction\x18\x02 \x01(\x0e2\f.mmo.FactionR\rkillerFaction\x12!\n" +
 	"\fkiller_level\x18\x03 \x01(\x05R\vkillerLevel\x12\x16\n" +
 	"\x06victim\x18\x04 \x01(\tR\x06victim\x123\n" +
 	"\x0evictim_faction\x18\x05 \x01(\x0e2\f.mmo.FactionR\rvictimFaction\x12!\n" +
-	"\fvictim_level\x18\x06 \x01(\x05R\vvictimLevel\",\n" +
+	"\fvictim_level\x18\x06 \x01(\x05R\vvictimLevel\x12\f\n" +
+	"\x01x\x18\a \x01(\x05R\x01x\x12\f\n" +
+	"\x01z\x18\b \x01(\x05R\x01z\x12\x17\n" +
+	"\ahas_pos\x18\t \x01(\bR\x06hasPos\",\n" +
 	"\rAttackRequest\x12\x1b\n" +
 	"\ttarget_id\x18\x01 \x01(\rR\btargetId\"j\n" +
 	"\x0fUseSkillRequest\x12\x19\n" +

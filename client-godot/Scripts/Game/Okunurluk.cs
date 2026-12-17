@@ -1,8 +1,9 @@
 // PvP'de okunabilirlik: ırk renkleri, sınıf ve kontrol simgeleri (game-icons.net, CC BY 3.0; yazarlar jenerikte),
-// PvP haritasında ayak altındaki ırk halkası ve omuzlukları, etkilerin kalan süresi.
-//   İnsan: mavi-altın, Elf: yeşil-gümüş. Öbür ırktan oyuncunun adı ırkının renginde, kendi ırkın beyaz (NameTag).
-//   PvP haritasında (haritalar.yaml → pvp: true) her oyuncunun ayağının altında ırk renginde ince bir halka, omuzlarında
-//   ırk renginde omuzluk ve kenar parlaklığı ırk renginde (PvpIsaret).
+// PvP haritasında omuzluklar, etkilerin kalan süresi.
+//   Adlar (Yavuz 17.12.2026): öbür ırktan oyuncunun adı kırmızı, kendi ırkın mavi, parti üyeleri sarı (NameTag). Oyuncuların ayak altında
+//   sürekli halka yok; yalnız seçilen hedefin halkası var: öbür ırk kırmızı, kendi ırk mavi (SelectionRing).
+//   İnsan: mavi-altın, Elf: yeşil-gümüş. PvP haritasında (haritalar.yaml → pvp: true) omuzlarda ırk renginde omuzluk
+//   ve kenar parlaklığı ırk renginde (PvpIsaret).
 //   Kontrol etkileri (sersem, don, kok/kafes, kor, yavas, susturma) başın üstünde ve HUD'da simge + kalan süre.
 
 using System.Collections.Generic;
@@ -20,14 +21,27 @@ public static class Irk
     public static Color Ana(Faction f) => f == Faction.Second ? ElfAna : InsanAna;
     public static Color Ikinci(Faction f) => f == Faction.Second ? ElfIkinci : InsanIkinci;
 
-    /// Ad etiketinin rengi: öbür ırk kendi ırk renginde, kendi ırkın (ya da ırk bilinmiyorsa) beyaz.
-    public static Color AdRengi(Faction kisi, Faction ben) =>
-        ben != Faction.None && kisi != Faction.None && kisi != ben ? Ana(kisi) : Colors.White;
+    /// Öbür ırkın adı kırmızı, kendi ırkın mavi (hedef halkasıyla aynı renkler).
+    public static readonly Color DusmanAdi = new(1f, 0.32f, 0.26f);
+    public static readonly Color DostAdi = new(0.45f, 0.72f, 1f);
+    /// Parti üyelerinin adı sarı (kalabalıkta kendi partini bul).
+    public static readonly Color PartiAdi = new(1f, 0.86f, 0.25f);
 
-    /// Ad etiketinin dış çizgisi: öbür ırkta ırkın ikinci rengi (altın / gümüş), koyulaştırılmış.
-    public static Color AdCizgi(Faction kisi, Faction ben) =>
-        ben != Faction.None && kisi != Faction.None && kisi != ben
-            ? Ikinci(kisi).Darkened(0.55f) with { A = 0.95f } : new Color(0, 0, 0, 0.85f);
+    /// Parti üyesi mi (entity id; partide değilsen hep false).
+    public static bool PartideMi(uint entityId)
+    {
+        var p = NetworkManager.Instance?.Client?.Party;
+        if (p == null || entityId == 0) return false;
+        foreach (var m in p.Members) if (m.EntityId == entityId) return true;
+        return false;
+    }
+
+    /// Ad etiketinin rengi: öbür ırk kırmızı, kendi ırkın mavi; ırk bilinmiyorsa beyaz.
+    public static Color AdRengi(Faction kisi, Faction ben) =>
+        ben == Faction.None || kisi == Faction.None ? Colors.White : kisi != ben ? DusmanAdi : DostAdi;
+
+    /// Ad etiketinin dış çizgisi: koyu (renkli ad her zeminde okunsun).
+    public static Color AdCizgi(Faction kisi, Faction ben) => new(0, 0, 0, 0.85f);
 
     /// Bulunduğu yer PvP haritası mı.
     public static bool PvpHaritasi(Vector3 p) => GameDB.Ready && GameDB.MapAt(p.X, p.Z) is { Pvp: true };
@@ -104,30 +118,14 @@ public class EtkiSureleri
     public static string Yazi(double s) => s < 0 ? "" : s >= 10 ? ((int)System.Math.Ceiling(s)).ToString() : s.ToString("0.0");
 }
 
-/// PvP haritasında oyuncunun ırk işaretleri: ayak altında ince ırk halkası, omuzlarda ırk renginde omuzluk,
-/// kenar parlaklığı ırk renginde. Haritadan çıkınca kalkar. Oyuncunun (kendimiz dahil) kök düğümüne eklenir.
+/// PvP haritasında oyuncunun ırk işaretleri: omuzlarda ırk renginde omuzluk, kenar parlaklığı ırk renginde.
+/// (Ayak altındaki sürekli ırk halkası Yavuz'un isteğiyle kaldırıldı: kafa karıştırıyordu.) Haritadan çıkınca kalkar. Oyuncunun (kendimiz dahil) kök düğümüne eklenir.
 public partial class PvpIsaret : Node3D
 {
-    static Shader _ringShader;
-    const string RingCode = @"
-shader_type spatial;
-render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, blend_mix, fog_disabled;
-uniform vec4 col : source_color = vec4(0.3, 0.55, 1.0, 1.0);
-uniform vec4 col2 : source_color = vec4(0.95, 0.75, 0.3, 1.0);
-void fragment() {
-    vec2 p = UV * 2.0 - 1.0;
-    float r = length(p);
-    float ring = smoothstep(0.06, 0.0, abs(r - 0.82));
-    float edge = smoothstep(0.025, 0.0, abs(r - 0.92));
-    ALBEDO = mix(col.rgb, col2.rgb, edge);
-    ALPHA = clamp(ring * 0.85 + edge * 0.7, 0.0, 1.0) * smoothstep(1.0, 0.96, r);
-}";
-
     /// Geliştirici vitrini için: harita bilgisi olmadan da PvP işaretlerini göster.
     public bool Zorla;
     CharacterView _view;
     Faction _race = Faction.None;
-    MeshInstance3D _ring;
     readonly List<Node3D> _pads = new();
     bool _on;
     double _check;
@@ -155,19 +153,6 @@ void fragment() {
     {
         var ana = Irk.Ana(_race);
         var ikinci = Irk.Ikinci(_race);
-        _ringShader ??= new Shader { Code = RingCode };
-        var m = new ShaderMaterial { Shader = _ringShader, RenderPriority = 0 };
-        m.SetShaderParameter("col", ana);
-        m.SetShaderParameter("col2", ikinci);
-        _ring = new MeshInstance3D
-        {
-            Name = "IrkHalkasi",
-            Mesh = new PlaneMesh { Size = new Vector2(1.5f, 1.5f) },
-            MaterialOverride = m,
-            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-            Position = new Vector3(0, 0.05f, 0),
-        };
-        AddChild(_ring);
         if (_view?.Model == null) return;
         _padModel = _view.Model;
         // Kenar parlaklığı ırkın ikinci renginde (altın / gümüş), modele hafif ırk tonu.
@@ -196,8 +181,6 @@ void fragment() {
 
     void Kaldir()
     {
-        _ring?.QueueFree();
-        _ring = null;
         foreach (var p in _pads) if (IsInstanceValid(p)) p.QueueFree();
         _pads.Clear();
         if (_view?.Model != null && IsInstanceValid(_view.Model)) Stil.Ton(_view.Model, Colors.White, 0f, Colors.White, 1f);

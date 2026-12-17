@@ -289,6 +289,10 @@ message KillInfo {
   string victim = 4;
   Faction victim_faction = 5;
   int32 victim_level = 6;
+  // Ölenin düştüğü yer, haritanın içinde (küçük haritadaki koordinat gibi). has_pos false ise bilinmiyor.
+  int32 x = 7;
+  int32 z = 8;
+  bool has_pos = 9;
 }
 
 // ---------- Dövüş, eşya, pazar ----------

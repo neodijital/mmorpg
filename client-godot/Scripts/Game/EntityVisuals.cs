@@ -876,14 +876,15 @@ public partial class SelectionRing : MeshInstance3D
     double _pop;
     bool _far;
 
-    /// Renkler: düşman oyuncu kırmızı, dost oyuncu (ve parti arkadaşı) yeşil, canavar sarı (boss turuncu),
-    /// NPC/tezgâh/sandık açık mavi. Hedef 14 m'den uzaksa halka sönük (Far).
+    /// Renkler: düşman oyuncu kırmızı, kendi ırkından oyuncu (ve parti arkadaşı) mavi, canavar sarı (boss turuncu),
+    /// NPC/tezgâh/sandık açık krem. Hedef 14 m'den uzaksa halka sönük (Far).
     public static readonly Color Enemy = new(1f, 0.2f, 0.15f);
     public static readonly Color Monster = new(1f, 0.85f, 0.2f);
     public static readonly Color Boss = new(1f, 0.5f, 0.1f);
-    public static readonly Color Party = new(0.3f, 1f, 0.55f);
-    public static readonly Color Friend = new(0.35f, 0.95f, 0.4f);
-    public static readonly Color Npc = new(0.6f, 0.85f, 1f);
+    // Kendi ırkından oyuncu (parti dahil) mavi, öbür ırk kırmızı (Yavuz 17.12.2026). NPC mavisiyle karışmasın: NPC açık krem.
+    public static readonly Color Party = new(0.3f, 0.6f, 1f);
+    public static readonly Color Friend = new(0.3f, 0.6f, 1f);
+    public static readonly Color Npc = new(0.95f, 0.92f, 0.8f);
     /// Bu uzaklıktan (m) ötedeki hedefin halkası sönük çizilir (menzil dışı olduğu ilk bakışta anlaşılsın).
     public const float FarDistance = 14f;
 

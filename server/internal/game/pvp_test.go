@@ -419,6 +419,9 @@ func TestPvPKillFeedToMap(t *testing.T) {
 			k.KillerFaction != a.Faction || k.VictimFaction != b.Faction {
 			t.Fatalf("öldürme satırı yanlış: %+v", m)
 		}
+		if !k.HasPos || k.X != int32(b.X-w.data.Maps[0].OffX) || k.Z != int32(b.Z) {
+			t.Fatalf("öldürme satırında ölenin yeri olmalı: %+v", k)
+		}
 		if m.Text == "" {
 			t.Fatal("eski istemci için düz metin de olmalı")
 		}

@@ -16,6 +16,7 @@ public partial class CombatLog : PanelContainer
     static readonly Color TakeColor = new Color(1f, 0.5f, 0.45f);
     static readonly Color HealColor = new Color(0.5f, 1f, 0.55f);
     static readonly Color MissColor = new Color(0.7f, 0.7f, 0.7f);
+    static readonly Color InfoColor = new Color(0.62f, 0.85f, 0.62f);
 
     RichTextLabel _log;
     int _lines;
@@ -100,6 +101,9 @@ public partial class CombatLog : PanelContainer
                 break;
         }
     }
+
+    /// Sunucunun bilgi satırı (PvP haritasında sohbet yerine buraya gelir).
+    public void AddInfo(string text) => Add("• " + UiKit.EscapeBb(text), InfoColor);
 
     static string NameOf(uint id)
     {

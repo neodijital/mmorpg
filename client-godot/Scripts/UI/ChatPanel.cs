@@ -4,7 +4,9 @@
 //  - Parti kanalı (partideyken): sadece parti üyeleri görür, uzakta olsalar da.
 //  - Kısayollar: "/pt mesaj" parti, "/p mesaj" pazar, "/g mesaj" genel, "/y mesaj" yakın, "/w isim mesaj" fısıltı, "/r mesaj" son fısıldayana cevap.
 //  - Yakın sohbet mesajları konuşanın başının üstünde balon olarak da görünür.
-//  - PvP haritasında kim kimi yendi (sunucu: CHAT_KILL): adlar ırk renginde, seviyeleriyle.
+//  - PvP haritasında kim kimi yendi (sunucu: CHAT_KILL): "Yavuz yendi: Elif (326, 204)", kendi ırkın mavi, öbür ırk kırmızı.
+//    PvP haritasında sohbete yalnız oyuncuların yazdıkları ve öldürme satırları düşer; sunucunun bilgi satırları
+//    (diriltti, hata...) yanındaki dövüş kaydına gider (SystemSink).
 //  - Ekranın sol altında durur: küçültünce yazı satırı altta kalır, üstü boşalır.
 
 using Godot;
@@ -31,6 +33,8 @@ public partial class ChatPanel : VBoxContainer
     string _lastWhisperTo = "", _lastWhisperFrom = "";
     int _unread, _lines;
     bool _collapsed;
+    /// PvP haritasındayken sunucunun bilgi satırları buraya gider (HudScreen: dövüş kaydı).
+    public System.Action<string> SystemSink;
     float? _openTop;
 
     PanelContainer _logPanel;
@@ -109,7 +113,9 @@ public partial class ChatPanel : VBoxContainer
         switch (m.Channel)
         {
             case ChatChannel.ChatSystem:
-                AddSystem(m.Text, SystemColor);
+                var lp = LocalPlayer.Instance;
+                if (SystemSink != null && lp != null && Irk.PvpHaritasi(lp.GlobalPosition)) SystemSink(m.Text);
+                else AddSystem(m.Text, SystemColor);
                 return;
             case ChatChannel.ChatKill:
                 AddKill(m);
@@ -164,7 +170,8 @@ public partial class ChatPanel : VBoxContainer
         AddLine(line.Replace("[Genel]", "[lb]Genel]").Replace("[Fısıltı]", "[lb]Fısıltı]").Replace("[Pazar]", "[lb]Pazar]").Replace("[Parti]", "[lb]Parti]"), color);
     }
 
-    /// "⚔ Ali (45) yendi → Elif (40)": öldüren ve ölen ırk renginde; içinde sen varsan satır kalın.
+    /// "Yavuz yendi: Elif (326, 204)": kendi ırkın mavi, öbür ırk kırmızı; parantezde ölenin yeri (küçük haritadaki
+    /// koordinat). İçinde sen varsan satır kalın.
     void AddKill(ChatMessage m)
     {
         var k = m.Kill;
@@ -174,11 +181,10 @@ public partial class ChatPanel : VBoxContainer
             return;
         }
         var my = Client.World?.Character?.Faction ?? Faction.None;
-        string Who(string name, Faction f, int lvl) =>
-            $"[color=#{UiKit.Hex(Irk.AdRengi(f, my))}]{UiKit.EscapeBb(name)}[/color]" + (lvl > 0 ? $" ({lvl})" : "");
+        string Who(string name, Faction f) => $"[color=#{UiKit.Hex(Irk.AdRengi(f, my))}]{UiKit.EscapeBb(name)}[/color]";
         string myName = Client.World?.Character?.Name ?? "";
         bool me = k.Killer == myName || k.Victim == myName;
-        string line = $"⚔ {Who(k.Killer, k.KillerFaction, k.KillerLevel)} yendi → {Who(k.Victim, k.VictimFaction, k.VictimLevel)}";
+        string line = $"{Who(k.Killer, k.KillerFaction)} yendi: {Who(k.Victim, k.VictimFaction)}" + (k.HasPos ? $" ({k.X}, {k.Z})" : "");
         AddLine(me ? $"[b]{line}[/b]" : line, KillColor);
     }
 
