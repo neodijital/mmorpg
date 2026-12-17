@@ -201,6 +201,16 @@ message EntityInfo {
   // effects ile aynı sırada: her etkinin bu paket gönderilirken kalan süresi (ms). İstemci başın üstündeki kontrol
   // simgesinin yanında geri sayar. Süre tazelenince (aynı etki yeniden gelince) de spawns ile yeniden gelir. 0.51.0+
   repeated int32 effect_ms = 29;
+  // Pazar tezgâhında: tezgâhta satılan ilk 4 malın vitrini (en eski ilan önce). İstemci tezgâhın üstünde,
+  // oyuncu yaklaşınca ikonlarını gösterir. İlanlar değişince spawns ile yeniden gelir. 0.56.0+
+  repeated StallWare stall_wares = 30;
+}
+
+// Tezgâh vitrinindeki bir mal.
+message StallWare {
+  string item_id = 1;
+  int32 count = 2;
+  int32 plus = 3;
 }
 
 message EntityMove {

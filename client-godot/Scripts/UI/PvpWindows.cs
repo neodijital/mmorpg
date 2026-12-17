@@ -77,6 +77,7 @@ public partial class GateWindow : GameWindow
 
 public partial class PvpWindow : GameWindow
 {
+    public ItemPopup Popup;
     VBoxContainer _list;
     Label _info;
     PvpRankingResponse _last;
@@ -130,7 +131,15 @@ public partial class PvpWindow : GameWindow
                 text.Text = $"{GameDB.ColoredName(m.ItemId)}  [color=#9fd8ff]{m.Price} puan[/color]";
                 row.AddChild(text);
                 string id = m.ItemId;
-                var b = SmallButton(row, "Al", () => Client.PvpBuy(id, 1), UiTheme.AccentDark);
+                long unit = m.Price, have = r.MyTotal;
+                var def = GameDB.Item(id);
+                // Yığılan eşyada (tılsım, parşömen...) adet sorulur.
+                var b = SmallButton(row, "Al", () =>
+                {
+                    if (def != null && def.MaxStack > 1 && Popup != null)
+                        Popup.ShowCount(id, unit, have, "puan", 100, n => Client.PvpBuy(id, n));
+                    else Client.PvpBuy(id, 1);
+                }, UiTheme.AccentDark);
                 b.Disabled = r.MyTotal < m.Price;
             }
         }

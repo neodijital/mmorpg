@@ -3,6 +3,7 @@
 // Görünüş: satıcının kendi sınıfındaki karakteri tezgâhın arkasında durur, önünde tahta tezgâh ve üstünde
 // mallar, tepede renkli tente (renk satıcının adından: her tezgâh kendi renginde), önde tabela.
 // Tezgâha dokununca o satıcının malları açılır (HudScreen.OpenStall).
+// Vitrin: oyuncu tezgâha yaklaşınca tezgâhın üstünde satılan ilk 4 malın ikonları belirir (StallShowcase).
 
 using Godot;
 using Mmo.Net.Proto;
@@ -23,6 +24,18 @@ public partial class StallView : Node3D
     Node3D _props;
     Label3D _sign;
     string _key;
+    StallShowcase _showcase;
+
+    /// Tezgâhın üstündeki vitrini (satılan ilk 4 mal) günceller. Boşsa vitrin gizlenir.
+    public void SetWares(System.Collections.Generic.IList<StallWare> wares)
+    {
+        if (_showcase == null)
+        {
+            _showcase = new StallShowcase { Name = "Vitrin", Position = new Vector3(0, Height + 0.8f, 0.3f) };
+            AddChild(_showcase);
+        }
+        _showcase.Set(wares);
+    }
 
     public void Setup(string sellerName, CharacterClass cls, string title, int listings, Faction race = Faction.First)
     {
@@ -109,6 +122,110 @@ public partial class StallView : Node3D
         uint h = 2166136261;
         foreach (char ch in s ?? "") h = (h ^ ch) * 16777619;
         return h;
+    }
+}
+
+/// Tezgâhın üstünde (ad etiketinin üstünde), oyuncu yaklaşınca beliren vitrin: satılan ilk 4 malın ikonu (çanta karesi görünüşünde,
+/// artı sol üstte, adet sağ altta). İkonlar bir kez SubViewport'a çizilir, sonra kameraya dönük tek bir resim olarak durur.
+public partial class StallShowcase : Node3D
+{
+    const int Cell = 128, Pad = 12, Gap = 8;
+    /// Bu kadar metreden yakına gelince görünür; dışında yavaşça kaybolur.
+    const float Near = 14f, Fade = 3f;
+
+    SubViewport _vp;
+    HBoxContainer _row;
+    Sprite3D _sprite;
+    string _key;
+    int _renderFrames;
+    float _alpha;
+
+    public StallShowcase()
+    {
+        _vp = new SubViewport
+        {
+            TransparentBg = true, Disable3D = true, GuiDisableInput = true,
+            RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled,
+        };
+        AddChild(_vp);
+        var panel = new PanelContainer();
+        var box = UiTheme.Box(new Color(0.06f, 0.05f, 0.07f, 0.86f), Pad);
+        box.BorderColor = new Color(0.85f, 0.68f, 0.32f, 0.9f);
+        box.SetBorderWidthAll(3);
+        panel.AddThemeStyleboxOverride("panel", box);
+        _vp.AddChild(panel);
+        _row = new HBoxContainer();
+        _row.AddThemeConstantOverride("separation", Gap);
+        panel.AddChild(_row);
+
+        _sprite = new Sprite3D
+        {
+            Texture = _vp.GetTexture(),
+            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+            Shaded = false,
+            DoubleSided = false,
+            FixedSize = true,      // ad etiketleri gibi: uzaklıktan bağımsız, ekranda hep aynı boyda
+            PixelSize = 0.0011f,
+            AlphaCut = SpriteBase3D.AlphaCutMode.Disabled,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            Visible = false,
+        };
+        AddChild(_sprite);
+    }
+
+    public void Set(System.Collections.Generic.IList<StallWare> wares)
+    {
+        var sb = new System.Text.StringBuilder();
+        int n = 0;
+        if (wares != null)
+            foreach (var w in wares)
+            {
+                if (n == 4) break;
+                sb.Append(w.ItemId).Append('|').Append(w.Count).Append('|').Append(w.Plus).Append(';');
+                n++;
+            }
+        string key = sb.ToString();
+        if (key == _key) return;
+        _key = key;
+        foreach (var c in _row.GetChildren()) { _row.RemoveChild(c); c.QueueFree(); }
+        if (n == 0)
+        {
+            _sprite.Visible = false;
+            return;
+        }
+        int i = 0;
+        foreach (var w in wares)
+        {
+            if (i++ == 4) break;
+            var slot = new ItemSlot(Cell) { MouseFilter = Control.MouseFilterEnum.Ignore };
+            slot.Set(w.ItemId, w.Count, w.Plus);
+            _row.AddChild(slot);
+        }
+        _vp.Size = new Vector2I(n * Cell + (n - 1) * Gap + 2 * Pad, Cell + 2 * Pad);
+        // Alt kenarı bu noktada dursun (altındaki ad etiketinin üstünde): resmi yarı boyu kadar yukarı kaydır.
+        _sprite.Offset = new Vector2(0, _vp.Size.Y / 2f + 6);
+        // Birkaç kare çiz (yerleşim bir karede oturur), sonra çizimi durdur: resim değişmez.
+        _renderFrames = 3;
+        _vp.RenderTargetUpdateMode = SubViewport.UpdateMode.Always;
+    }
+
+    public override void _Process(double delta)
+    {
+        if (_renderFrames > 0 && --_renderFrames == 0)
+            _vp.RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled;
+        if (string.IsNullOrEmpty(_key)) return;
+        // Yakınlık: kendi karakterine göre (yoksa kameraya göre).
+        Vector3? from = LocalPlayer.Instance != null && LocalPlayer.Instance.IsInsideTree() ? LocalPlayer.Instance.GlobalPosition
+            : GetViewport().GetCamera3D()?.GlobalPosition;
+        float target = 0;
+        if (from is Vector3 f)
+        {
+            var d = new Vector2(f.X - GlobalPosition.X, f.Z - GlobalPosition.Z).Length();
+            target = Mathf.Clamp((Near + Fade - d) / Fade, 0, 1);
+        }
+        _alpha = Mathf.MoveToward(_alpha, target, (float)delta * 4f);
+        _sprite.Visible = _alpha > 0.01f;
+        _sprite.Modulate = new Color(1, 1, 1, _alpha);
     }
 }
 

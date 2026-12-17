@@ -5,6 +5,7 @@
 //   --banka: Bankacı'ya git, bankayı aç, çantada ve bankaya sürükle bırak
 //   --vitrin=<kullanıcı>: var olan hesabın ilk karakteriyle girip çantanın ve eşya detayının ve Karakter penceresinin
 //                         görüntüsünü alır (şifre sifre123)
+//   --tezgah-vitrin: GM ile /ver ... x30, 4 mal pazara, tezgâh vitrini uzak/yakın ve tüccarın adet kutusu
 //   --pazar: pazar meydanı turu (meydan, tezgâhlar, tezgâha dokunma, Pazar sohbeti, tabela, Hazinedar, menü)
 //   --manzara: her bölgenin zemin ve ağaçlarının ekran görüntüsü (şehir + her geçitten bir bölge)
 //   --karakterler: sunucusuz; 4 sınıf × 2 ırk karakter modelini yan yana dizip durma, saldırı, büyü ve ölüm
@@ -162,6 +163,7 @@ public partial class DevAutomation : Node
             else if (a == "--dukkan") { await ShopTour(ui, client); return; }
             else if (a.StartsWith("--manzara")) { await Scenery(ui, client); return; }
             else if (a == "--pazar") { await BazaarTour(ui, client); return; }
+            else if (a == "--tezgah-vitrin") { await StallShowcaseTest(ui, client); return; }
             else if (a == "--yuvalar") { await ActionBarTest(ui, client); return; }
             else if (a == "--yuva-modu") { await BarModeTest(ui, client); return; }
             else if (a == "--yer-buyu") { await GroundSpellTest(ui, client); return; }
@@ -537,6 +539,69 @@ public partial class DevAutomation : Node
         await HoldDrag(Slot("banka", 9), Slot("canta", client.Inventory.Size - 1));
         if (client.Bank.Items.Count != 0) throw new Exception("ikinci karakter bankadan alamadı");
         await Shot("banka_ikinci_aldi");
+    }
+
+    /// Tezgâh vitrini ve adetli alım (GM ile): /ver tılsım x30, 4 mal pazara konur, kendi tezgâhına
+    /// uzaktan ve yakından bakılır (vitrin yaklaşınca belirir), sonra tüccarın adet kutusu.
+    async Task StallShowcaseTest(GameUI ui, GameClient client)
+    {
+        var cam = CameraRig.Instance;
+        for (int i = 0; i < 50 && client.Me == null; i++) await Wait(0.1);
+        client.SendChat(ChatChannel.ChatLocal, "/temizle");
+        await Wait(0.8);
+        client.SendChat(ChatChannel.ChatLocal, "/ver koruma tilsimi x30");
+        await Wait(0.8);
+        int tilsim = 0;
+        foreach (var it in client.Inventory.Items) if (it.ItemId == "koruma_tilsimi") tilsim += it.Count;
+        GD.Print($"[OTO-TEST] /ver koruma tilsimi x30 → çantada {tilsim} tılsım");
+        client.SendChat(ChatChannel.ChatLocal, "/ver parsomen x20");
+        await Wait(0.8);
+        client.SendChat(ChatChannel.ChatLocal, "/ver ejder");
+        await Wait(1.0);
+        int listed = 0;
+        var used = new System.Collections.Generic.HashSet<string>();
+        var stock = new System.Collections.Generic.List<ItemStack>(client.Inventory.Items);
+        // İkonu olanlar önce (vitrinde görünsün), ilk mal tılsım kalsın.
+        stock.Sort((a, b) => (a.ItemId == "koruma_tilsimi" ? 0 : GameDB.ItemIcon(a.ItemId) != null ? 1 : 2)
+            .CompareTo(b.ItemId == "koruma_tilsimi" ? 0 : GameDB.ItemIcon(b.ItemId) != null ? 1 : 2));
+        foreach (var it in stock)
+        {
+            if (listed == 4 || !used.Add(it.ItemId)) continue;
+            var r = await client.MarketListAsync(it.Slot, Math.Min(it.Count, 10), 1000 + listed * 2500);
+            GD.Print($"[OTO-TEST] ilan {it.ItemId} x{Math.Min(it.Count, 10)}: {r.Result} {r.Message}");
+            if (r.Result == ResultCode.Ok) listed++;
+            await Wait(0.3);
+        }
+        await client.StallTitleAsync("Parşömen burada");
+        await Wait(1.5);
+        RemoteEntity mine = null;
+        for (int i = 0; i < 30 && mine == null; i++) { mine = Nearest(EntityKind.Stall, x => x.DisplayName == _myName); await Wait(0.2); }
+        if (mine == null) throw new Exception("kendi tezgâhı bulunamadı");
+        var front = mine.GlobalTransform.Basis.Z;
+        // Uzaktan: vitrin görünmemeli.
+        await WalkTo(mine.GlobalPosition + front * 24f, 1f);
+        GD.Print($"[OTO-TEST] tezgâh {mine.GlobalPosition}, önü {front}");
+        // Kamera oyuncunun arkasında, tezgâha bakar.
+        cam.Yaw = Mathf.RadToDeg(Mathf.Atan2(front.X, front.Z));
+        cam.Distance = 12f; cam.Pitch = 18f;
+        await Wait(2.0);
+        await Shot("tezgah_uzak");
+        // Önüne gel: vitrin belirir.
+        await WalkTo(mine.GlobalPosition + front * 5f, 0.8f);
+        cam.Yaw = Mathf.RadToDeg(Mathf.Atan2(front.X, front.Z));
+        await Wait(2.0);
+        await Shot("tezgah_yakin");
+        cam.Distance = 9f; cam.Pitch = 14f;
+        await Wait(1.0);
+        await Shot("tezgah_vitrin_yakin");
+        // Tüccarın adet kutusu (yığılan eşyada).
+        ui.Hud.Popup.ShowCount("kucuk_can_iksiri", 25, client.Me?.Gold ?? 0, "Gold", 1000, n => client.ShopBuy("kucuk_can_iksiri", n));
+        await Wait(0.6);
+        await Shot("adet_kutusu");
+        ui.Hud.Popup.ShowCount("koruma_tilsimi", 60, 1500, "puan", 100, _ => { });
+        await Wait(0.6);
+        await Shot("adet_kutusu_pvp");
+        ui.Hud.Popup.Visible = false;
     }
 
     /// Pazar meydanı turu.

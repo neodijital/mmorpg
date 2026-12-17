@@ -59,18 +59,40 @@ func (w *World) SellerIDs() []int64 {
 	return out
 }
 
-// sellerListings, satıcının süresi dolmamış ilanlarının sayısı ve ilk ilanının adı.
-func (w *World) sellerListings(charID int64) (n int, name string) {
+// stallShowcase: tezgâhın üstünde gösterilen mal sayısı (vitrin).
+const stallShowcase = 4
+
+// sellerListings, satıcının süresi dolmamış ilanlarının sayısı, ilk ilanının adı (satıcının adı) ve
+// vitrini: en eski ilk 4 ilanın malı.
+func (w *World) sellerListings(charID int64) (n int, name string, wares []*pb.StallWare) {
 	now := time.Now()
+	var live []*store.Listing
 	for _, l := range w.market {
 		if l.SellerCharID == charID && now.Before(l.ExpiresAt) {
 			n++
 			if name == "" {
 				name = l.SellerName
 			}
+			live = append(live, l)
 		}
 	}
+	sort.Slice(live, func(i, j int) bool { return live[i].ID < live[j].ID })
+	for _, l := range live[:min(len(live), stallShowcase)] {
+		wares = append(wares, &pb.StallWare{ItemId: l.ItemID, Count: int32(l.Count), Plus: int32(l.Plus)})
+	}
 	return
+}
+
+func sameWares(a, b []*pb.StallWare) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i].ItemId != b[i].ItemId || a[i].Count != b[i].Count || a[i].Plus != b[i].Plus {
+			return false
+		}
+	}
+	return true
 }
 
 // syncAllStalls, bütün satıcıların tezgâhlarını ilanlarla eşitler.
@@ -87,7 +109,7 @@ func (w *World) syncAllStalls() {
 
 // syncStall, satıcının tezgâhını ilanlarına göre kurar, günceller ya da kaldırır.
 func (w *World) syncStall(charID int64) {
-	n, name := w.sellerListings(charID)
+	n, name, wares := w.sellerListings(charID)
 	st := w.stalls[charID]
 	if n == 0 {
 		if st != nil {
@@ -108,7 +130,8 @@ func (w *World) syncStall(charID int64) {
 		}
 		st = &Stall{charID: charID, slot: slot, since: time.Now()}
 		w.stalls[charID] = st
-	} else if st.Name == name && st.title == info.Title && st.HP == int32(n) && st.Level == info.Level {
+	} else if st.Name == name && st.title == info.Title && st.HP == int32(n) && st.Level == info.Level &&
+		sameWares(st.Wares, wares) {
 		return // değişen bir şey yok
 	} else {
 		// Bilgisi değişti: varlığı yeniden kur (görenler yenisini alır).
@@ -118,7 +141,7 @@ func (w *World) syncStall(charID int64) {
 	w.nextID++
 	st.Entity = Entity{ID: w.nextID, Kind: KindStall, Name: name, Class: pb.CharacterClass(info.Class),
 		Faction: pb.Faction(info.Faction), Level: info.Level, X: slot.X, Z: slot.Z, Yaw: slot.Yaw,
-		HP: int32(n), MaxHP: int32(n), TypeID: "tezgah", Title: info.Title, cell: -1}
+		HP: int32(n), MaxHP: int32(n), TypeID: "tezgah", Title: info.Title, Wares: wares, cell: -1}
 	st.title = info.Title
 	w.grid.Add(&st.Entity)
 }
