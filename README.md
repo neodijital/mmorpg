@@ -200,7 +200,7 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   de çıkabilir, taş değerlendikçe şansı artar (`gameserver -check-data` seviye aralıklarını yazar). Ayarlar
   `etkinlikler.yaml → jungle`, `kutular.yaml → jungle_tasi_*`, harita `haritalar.yaml → jungle`; kod
   `server/internal/game/jungle.go`. Deneme: `DIYARLAR_ETKINLIK_TEST=jungle`.
-- **7 günlük binek ve peri yardımcısı (0.48.0, Yavuz 17.12.2026):** Kâhya'nın giriş ödülünün 1. günü 7 günlük Doru At ve
+- **7 günlük binek ve peri yardımcısı (0.50.0, Yavuz 17.12.2026):** Kâhya'nın giriş ödülünün 1. günü 7 günlük Doru At ve
   7 günlük **Işık Perisi** verir (`gorevler.yaml → giris_odulu → binek: "at 7", yardimci: "peri 7"`). Süre alındığı andan
   başlar; yeniden alınınca birikmez, "şimdi + 7 gün"e uzar. Süre dolunca binekten inilir, peri gider. Peri binek gibi
   çağrılır (Menü → Binek ya da yetenek yuvası, `yardimci:<kod>`), oyuncunun omzunun yanında küçük (≈0,3 m) uçar ve
