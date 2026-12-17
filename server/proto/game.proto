@@ -272,6 +272,9 @@ message AttackRequest {
 message UseSkillRequest {
   string skill_id = 1;
   uint32 target_id = 2;  // 0 ise mevcut hedef (iyileştirmede kendin)
+  // Yere atılan alan skill'i (alan: yer; Meteor, Alev Yağmuru...): oyuncunun işaretlediği dairenin merkezi.
+  // Menzilden uzaksa sunucu reddeder. Boşsa (eski istemci) seçili hedefin bulunduğu yer kullanılır.
+  Vec2 point = 3;
 }
 
 // Envanterdeki eşyayı kullan: iksirse içer, ekipmansa giyer.
@@ -436,12 +439,12 @@ message SkillDef {
   int32 cooldown_ms = 6;
   float range = 7;
   string kind = 8;        // hasar, iyilestirme
-  string area = 9;        // tek, kendi_cevresi, hedef_cevresi
+  string area = 9;        // tek, kendi_cevresi, hedef_cevresi, yer (oyuncunun işaretlediği yer)
   float radius = 10;
   string description = 11;
   string element = 12;    // alev, buz, yildirim: büyü hasarı (kurgu 3.4); boşsa fiziksel
   // Kime kullanılır: dusman (seçili düşman gerekir), dost (seçili dost oyuncu, yoksa kendin), kendi, olu_dost
-  // (ölmüş dost oyuncu: Diriltme). Alan skill'i kendi_cevresi ise hedef gerekmez.
+  // (ölmüş dost oyuncu: Diriltme), yer (hedef gerekmez, oyuncu yere daire çizer). Alan skill'i kendi_cevresi ise hedef gerekmez.
   string target = 13;
 }
 

@@ -63,6 +63,8 @@ public partial class HudScreen : UiScreen
     ActionButton _attack;
     IconButton _editBar;
     ActionBarEditor _barEditor;
+    PanelContainer _aimBar;  // yere atılan büyüde nişan alırken: ne yapılacağı ve İptal
+    Label _aimText;
 
     // Yuva içerikleri: "skill:<id>", PotHp, PotMp ya da "" (boş). İlk 4'ü iç halka, son 2'si dış halka.
     public const string PotHp = "iksir_can", PotMp = "iksir_mana";
@@ -364,6 +366,24 @@ public partial class HudScreen : UiScreen
         anchor.AddChild(_editBar);
         _editBar.MouseFilter = MouseFilterEnum.Stop;
         _editBar.Position = At(226, 480) - new Vector2(42, 42);
+
+        // Yere atılan büyü (Meteor...): nişan alırken üstte ne yapılacağı ve İptal.
+        _aimBar = new PanelContainer { Visible = false };
+        _aimBar.AddThemeStyleboxOverride("panel", HudArt.PanelBox(16, 0.88f));
+        AddChild(_aimBar);
+        // Oyuncu çerçevesiyle sağ üstteki butonların arasında (hedef çerçevesi nişan alırken gizlenir).
+        UiKit.Corner(_aimBar, 0.5f, 0f, new Vector2(0, 18), new Vector2(620, 0));
+        _aimBar.OffsetLeft += 140; _aimBar.OffsetRight += 140;
+        var ah = new HBoxContainer();
+        ah.AddThemeConstantOverride("separation", 18);
+        _aimBar.AddChild(ah);
+        _aimText = UiKit.Label(ah, "", UiTheme.FontSmall - 4, UiTheme.Text);
+        _aimText.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _aimText.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        _aimText.VerticalAlignment = VerticalAlignment.Center;
+        var cancel = UiKit.Button(ah, "İptal", () => PlayerCombat.Instance?.CancelAim(), UiTheme.Danger, UiTheme.FontSmall, 76);
+        cancel.CustomMinimumSize = new Vector2(150, 76);
+        _touch.Blockers.Add(_aimBar);
     }
 
     ActionButton Action(Control parent, ActionButton.Kind kind, float size, Vector2 center, System.Action onPress)
@@ -641,6 +661,7 @@ public partial class HudScreen : UiScreen
 
     public void OpenActionEditor()
     {
+        PlayerCombat.Instance?.CancelAim();
         if (_skillDefs.Count == 0) SetupSkills(Client.Me?.Level ?? 1);
         CloseWindows();
         _gameMenu.Close();
@@ -760,7 +781,7 @@ public partial class HudScreen : UiScreen
 
         var pc = PlayerCombat.Instance;
         var t = pc?.Target;
-        _target.Visible = t != null;
+        _target.Visible = t != null && pc.Aiming == null;
         uint tid = pc?.TargetId ?? 0;
         bool newTarget = tid != _lastTargetId;
         _lastTargetId = tid;
@@ -780,10 +801,20 @@ public partial class HudScreen : UiScreen
         _tradeBtn.OffsetTop = ty; _tradeBtn.OffsetBottom = ty + 64;
 
         _attack.Active = pc?.Attacking ?? false;
+        var aiming = pc?.Aiming;
+        _aimBar.Visible = aiming != null;
+        if (aiming != null)
+        {
+            _aimText.Text = pc.AimInRange
+                ? $"{aiming.Name}: daireyi sürükle, atmak için skill'e tekrar bas."
+                : $"{aiming.Name}: menzil dışı (en fazla {aiming.Range:0} m). Daireyi beyaz halkanın içine çek.";
+            _aimText.AddThemeColorOverride("font_color", pc.AimInRange ? UiTheme.Text : new Color(1f, 0.55f, 0.5f));
+        }
         for (int i = 0; i < _slots.Length; i++)
         {
             var b = _slots[i];
             var a = _bar[i];
+            if (!_barEditor.Visible) b.Highlight = aiming != null && a == SkillAction(aiming.Id);
             if (pc != null && (a == PotHp || a == PotMp))
             {
                 b.Badge = pc.PotionCount(a == PotHp).ToString();
@@ -876,6 +907,11 @@ public partial class HudScreen : UiScreen
         if (_barEditor.Visible)
         {
             _barEditor.Close();
+            return;
+        }
+        if (PlayerCombat.Instance?.Aiming != null)
+        {
+            PlayerCombat.Instance.CancelAim();
             return;
         }
         if (_worldMap.Visible)

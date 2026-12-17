@@ -1,6 +1,7 @@
 # Skill'ler. Kurgu belgesi: "4. Skill'ler".
 # tur:   hasar | iyilestirme | guclendirme (kendine/dosta) | zayiflatma (düşmana, hasarsız) | hareket | diriltme
 # alan:  tek (sadece hedef) | kendi_cevresi (kullananın çevresi) | hedef_cevresi (hedefin çevresi)
+#        | yer (oyuncu yere yaricap büyüklüğünde bir daire çizer; dairenin merkezi menzilden uzaksa atılamaz)
 # carpan: saldırı gücünün katı (1.8 = saldırının 1,8 katı). İyileştirmede iyileştirme miktarı = saldırı × carpan.
 # menzil: metre; 0 yazarsan sınıfın normal saldırı menzili kullanılır.
 # bekleme: saniye. ek_kritik: kritik şansına eklenir (0.3 = +%30).
@@ -113,11 +114,11 @@ yetenekler:
     bekleme: 12
     menzil: 14
     tur: hasar
-    alan: hedef_cevresi
+    alan: yer
     yaricap: 5
     carpan: 1.6
     element: alev
-    aciklama: Hedefin 5 m çevresine alev yağdırır.
+    aciklama: Seçtiğin yerin 5 m çevresine alev yağdırır.
 
   # ---- Sağlıkçı ----
   - kod: sifa
@@ -408,12 +409,12 @@ yetenekler:
     bekleme: 30
     menzil: 0
     tur: zayiflatma
-    alan: hedef_cevresi
+    alan: yer
     yaricap: 6
     carpan: 0
     etkiler:
       - { tur: kok, sure: 3 }
-    aciklama: "Hedefin 6 m çevresindeki düşmanlar 3 sn hareket edemez."
+    aciklama: "Seçtiğin yerin 6 m çevresindeki düşmanlar 3 sn hareket edemez."
   - kod: meteor
     ad: Meteor
     sinif: buyucu
@@ -422,11 +423,11 @@ yetenekler:
     bekleme: 25
     menzil: 0
     tur: hasar
-    alan: hedef_cevresi
+    alan: yer
     yaricap: 6
     carpan: 2.0
     element: alev
-    aciklama: "Hedefin 6 m çevresine saldırı × 2,0 alev."
+    aciklama: "Seçtiğin yere meteor düşer: 6 m çevresine saldırı × 2,0 alev."
 
   # ---- Sağlıkçı (4.1) ----
   - kod: kutsama

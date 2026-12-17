@@ -209,6 +209,14 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   eşyalardan gelen Saldırı, Defans, Güç, Çeviklik, Zekâ, Dayanıklılık, Alev/Buz/Yıldırım Direnci, Kılıç/Hançer Savunması;
   üstünde süreli etki varsa "Etkin Etkiler". İki sütun kendi içinde kayar, pencere hiçbir ekranda taşmaz. Bonuslar
   istemcide takılı eşyalardan toplanır (sunucuda değişiklik yok). Kod: `GamePanels.cs → StatsWindow`.
+- **Yetenekler penceresi ve yere atılan büyüler (0.46.0):** Menü → Yetenekler ekranın solunda yukarıdan aşağı durur,
+  hepsi sığmazsa parmakla kaydırılır. Bir yeteneğe (iksire, bineğe) dokununca alttaki bilgi kartında ne işe yaradığı,
+  MP'si, bekleme süresi, menzili ve alanı yazar; sürükleyince eskisi gibi yuvaya konur. Büyücünün Alev Yağmuru, Buz Kafesi
+  ve Meteor'u artık yere atılır (`yetenekler.yaml → alan: yer`): skill'e basınca oyuncunun çevresinde beyaz menzil
+  halkası, yerde büyünün yarıçapı kadar bir daire çıkar; daire parmakla sürüklenir, skill'e tekrar basınca atılır.
+  Daire menzil dışındaysa kırmızı olur ve büyü atılmaz; sunucu da aynı sınırı uygular (`UseSkillRequest.point`; nokta
+  gelmezse eski istemci için seçili hedefin yerine düşer). Kod: `GroundAim.cs`, `PlayerCombat.cs → BeginAim`,
+  `ActionBarEditor.cs`, `server/internal/game/skills.go → groundSkill`; deneme: `--oto-test --yer-buyu --isim=<GM adı>`.
 - **Boss ve nadir takı dirençleri:** aynı seviyedeki kademe takısının biraz üstü (boss ×1,1, nadir ×1,2;
   `scripts/icerik_uret.py → acc_resist_at`).
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;

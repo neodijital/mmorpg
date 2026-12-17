@@ -406,6 +406,9 @@ var EffectTypes = []string{FxStun, FxFreeze, FxRoot, FxBlind, FxSlow, FxInvisibl
 func (s *Skill) TargetKind() string {
 	switch s.Tur {
 	case SkillDamage, SkillDebuff:
+		if s.Alan == AreaGround {
+			return "yer"
+		}
 		return "dusman"
 	case SkillRevive:
 		return "olu_dost"
@@ -437,6 +440,7 @@ const (
 	AreaSingle       = "tek"
 	AreaAroundSelf   = "kendi_cevresi"
 	AreaAroundTarget = "hedef_cevresi"
+	AreaGround       = "yer" // oyuncunun yere çizdiği daire (Meteor, Alev Yağmuru, Buz Kafesi)
 )
 
 // ---------------- canavarlar.yaml ----------------
@@ -1239,12 +1243,15 @@ func Load(dir string) (*Data, error) {
 		}
 		switch s.Alan {
 		case AreaSingle:
-		case AreaAroundSelf, AreaAroundTarget:
+		case AreaAroundSelf, AreaAroundTarget, AreaGround:
 			if s.Yaricap <= 0 {
 				bad("yetenekler.yaml: %s: alan skill'inde yaricap 0'dan büyük olmalı", s.Kod)
 			}
+			if s.Alan == AreaGround && ((s.Tur != SkillDamage && s.Tur != SkillDebuff) || s.Hareket != "") {
+				bad("yetenekler.yaml: %s: alan yer yalnız hasar ve zayıflatma skill'inde olur", s.Kod)
+			}
 		default:
-			bad("yetenekler.yaml: %s: alan %q olamaz (tek, kendi_cevresi, hedef_cevresi)", s.Kod, s.Alan)
+			bad("yetenekler.yaml: %s: alan %q olamaz (tek, kendi_cevresi, hedef_cevresi, yer)", s.Kod, s.Alan)
 		}
 		if s.Element != "" && (s.Tur != SkillDamage || !slices.Contains(Elements, s.Element)) {
 			bad("yetenekler.yaml: %s: element %q olamaz (yalnız hasar skill'inde: alev, buz, yildirim)", s.Kod, s.Element)
