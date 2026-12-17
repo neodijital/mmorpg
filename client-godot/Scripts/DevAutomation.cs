@@ -153,6 +153,7 @@ public partial class DevAutomation : Node
             else if (a == "--yuvalar") { await ActionBarTest(ui, client); return; }
             else if (a == "--yer-buyu") { await GroundSpellTest(ui, client); return; }
             else if (a == "--gorevler") { await QuestLogTest(ui, client); return; }
+            else if (a == "--harita-gorevleri") { await MapQuestTest(ui, client); return; }
             else if (a == "--ayarlar") { await GraphicsTest(ui); return; }
             else if (a == "--parti") { await PartyTest(ui, client); return; }
             else if (a == "--yayla") { await PlateauTour(); return; }
@@ -1166,6 +1167,41 @@ public partial class DevAutomation : Node
         await Shot("meteor_atildi");
         GD.Print($"[OTO-TEST] atıldı: bekleme {pc.CooldownLeft("meteor"):0.0} sn, nişan={(pc.Aiming != null)}");
         if (pc.CooldownLeft("meteor") <= 0 || pc.Aiming != null) throw new Exception("meteor atılmadı");
+    }
+
+    /// --harita-gorevleri: ekrandaki görev takipçisi, Görevler → Harita Görevleri sekmesi, büyük haritadaki "!"
+    /// işaretleri; Kâhya'ya yürüyünce ilk görev kendiliğinden bitmeli ve sıradaki açılmalı.
+    async Task MapQuestTest(GameUI ui, GameClient client)
+    {
+        var hud = ui.Hud;
+        for (int i = 0; i < 50 && (client.Rewards == null || client.Rewards.MapQuests.Count == 0); i++) await Wait(0.1);
+        if (client.Rewards == null || client.Rewards.MapQuests.Count == 0) throw new Exception("harita görevleri gelmedi");
+        await Wait(1.0);
+        await Shot("hg_takipci");
+        hud.Quests.OpenMap();
+        await Wait(0.5);
+        await Shot("hg_pencere");
+        hud.Quests.Close();
+        hud.ToggleWorldMap();
+        await Wait(0.8);
+        await Shot("hg_buyuk_harita");
+        hud.ToggleWorldMap();
+
+        var first = client.Rewards.MapQuests[0];
+        string firstId = first.Id;
+        GD.Print($"[OTO-TEST] ilk görev: {first.ChainName} {first.Step}/{first.Steps} {first.Name}");
+        if (!first.HasTarget) throw new Exception("ilk görevin hedefi yok");
+        await WalkTo(new Vector3(first.Target.X, 0, first.Target.Z), 3);
+        for (int i = 0; i < 40 && client.Rewards.MapQuests[0].Id == firstId; i++) await Wait(0.1);
+        var next = client.Rewards.MapQuests[0];
+        GD.Print($"[OTO-TEST] sıradaki: {next.Step}/{next.Steps} {next.Name}");
+        if (next.Id == firstId) throw new Exception("görev bitmedi");
+        await Wait(1.0);
+        await Shot("hg_bitti");
+        hud.Quests.OpenMap();
+        await Wait(0.5);
+        await Shot("hg_pencere_sonra");
+        hud.Quests.Close();
     }
 
     /// --gorevler: menüdeki Görevler kutucuğu ve penceresi; canavar kesince sayaç ilerlemeli.
