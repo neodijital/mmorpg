@@ -1836,6 +1836,7 @@ type StallWare struct {
 	ItemId        string                 `protobuf:"bytes,1,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"`
 	Count         int32                  `protobuf:"varint,2,opt,name=count,proto3" json:"count,omitempty"`
 	Plus          int32                  `protobuf:"varint,3,opt,name=plus,proto3" json:"plus,omitempty"`
+	Price         int64                  `protobuf:"varint,4,opt,name=price,proto3" json:"price,omitempty"` // ilanın toplam fiyatı (Gold). 0.60.0+
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1887,6 +1888,13 @@ func (x *StallWare) GetCount() int32 {
 func (x *StallWare) GetPlus() int32 {
 	if x != nil {
 		return x.Plus
+	}
+	return 0
+}
+
+func (x *StallWare) GetPrice() int64 {
+	if x != nil {
+		return x.Price
 	}
 	return 0
 }
@@ -11475,11 +11483,12 @@ const file_game_proto_rawDesc = "" +
 	"\teffect_ms\x18\x1d \x03(\x05R\beffectMs\x12/\n" +
 	"\vstall_wares\x18\x1e \x03(\v2\x0e.mmo.StallWareR\n" +
 	"stallWares\x12%\n" +
-	"\x04gear\x18\x1f \x03(\v2\x11.mmo.EquippedItemR\x04gear\"N\n" +
+	"\x04gear\x18\x1f \x03(\v2\x11.mmo.EquippedItemR\x04gear\"d\n" +
 	"\tStallWare\x12\x17\n" +
 	"\aitem_id\x18\x01 \x01(\tR\x06itemId\x12\x14\n" +
 	"\x05count\x18\x02 \x01(\x05R\x05count\x12\x12\n" +
-	"\x04plus\x18\x03 \x01(\x05R\x04plus\"\x90\x01\n" +
+	"\x04plus\x18\x03 \x01(\x05R\x04plus\x12\x14\n" +
+	"\x05price\x18\x04 \x01(\x03R\x05price\"\x90\x01\n" +
 	"\n" +
 	"EntityMove\x12\x1b\n" +
 	"\tentity_id\x18\x01 \x01(\rR\bentityId\x12%\n" +

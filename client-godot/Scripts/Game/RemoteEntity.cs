@@ -145,7 +145,7 @@ public partial class RemoteEntity : Node3D
                 // Pazar tezgâhı: adı satıcının adı, hp ilan sayısı, title tabelası.
                 _stall ??= Add(new StallView { Name = "Tezgah" });
                 _stall.Setup(info.Name, info.Class, info.Title, info.Hp, info.Faction);
-                _stall.SetWares(info.StallWares);
+                _stall.SetWares(info.StallWares, info.Name, info.Title);
                 TopHeight = _stall.Height;
                 Tag.Set(info.Name, new Color(0.45f, 0.9f, 0.85f));
                 Tag.SetTitle(string.IsNullOrWhiteSpace(info.Title) ? $"Tezgâh · {info.Hp} mal" : $"{info.Title} · {info.Hp} mal");
