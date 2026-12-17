@@ -7,8 +7,8 @@ Değişiklik: siyah arka plan kaldırıldı, simge beyaza boyandı (oyunda Modul
 
 | Dosya | game-icons.net adı | Yazar |
 |---|---|---|
-| sinif/savasci.svg | broadsword | Lorc |
-| sinif/cevik.svg | plain-dagger | Lorc |
+| sinif/savasci.svg | battle-axe | Lorc |
+| sinif/cevik.svg | bowie-knife | Lorc |
 | sinif/buyucu.svg | pointy-hat | Lorc |
 | sinif/saglikci.svg | healing | Delapouite |
 | kontrol/sersem.svg | star-swirl | Lorc |

@@ -183,8 +183,10 @@ public partial class PartyRow : Button
         string name = (m.Leader ? "★ " : "") + m.Name;
         string lvl = $"Sv {m.Level}";
         var nameCol = new Color(m.Leader ? HudArt.Gold : Colors.White, dim);
-        DrawStringOutline(font, new Vector2(18, 20), name, HorizontalAlignment.Left, Size.X - 110, 18, 4, new Color(0, 0, 0, 0.8f));
-        DrawString(font, new Vector2(18, 20), name, HorizontalAlignment.Left, Size.X - 110, 18, nameCol);
+        // Adın başında sınıf simgesi (balta savaşçı, bıçak çevik, şapka büyücü, şifa sağlıkçı).
+        Simge.SinifRozeti(this, m.Class, new Vector2(26, 13), 20, dim);
+        DrawStringOutline(font, new Vector2(40, 20), name, HorizontalAlignment.Left, Size.X - 132, 18, 4, new Color(0, 0, 0, 0.8f));
+        DrawString(font, new Vector2(40, 20), name, HorizontalAlignment.Left, Size.X - 132, 18, nameCol);
         string status = off ? "bağlantı yok" : dead ? "ölü" : far ? "uzakta" : lvl;
         var stCol = off || dead ? UiTheme.Error : far ? new Color(0.9f, 0.75f, 0.4f) : UiTheme.TextDim;
         DrawString(font, new Vector2(Size.X - 104, 20), status, HorizontalAlignment.Right, 92, 16, stCol);
@@ -283,6 +285,13 @@ public partial class PartyWindow : GameWindow
         h.AddThemeConstantOverride("separation", 12);
         card.AddChild(h);
         string state = !m.Online ? " · bağlantı yok" : m.Dead ? " · ölü" : "";
+        if (Simge.Sinif(m.Class) is Texture2D sinif)
+            h.AddChild(new TextureRect
+            {
+                Texture = sinif, CustomMinimumSize = new Vector2(44, 44), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, SizeFlagsVertical = SizeFlags.ShrinkCenter,
+                Modulate = GameTexts.ClassColor(m.Class).Lightened(0.25f), MouseFilter = MouseFilterEnum.Ignore,
+            });
         var l = UiKit.Label(h, $"{(m.Leader ? "★ " : "")}{m.Name}   Sv {m.Level} {GameTexts.ClassName(m.Class)}{state}{(m.NextLoot ? "   ◆ sıradaki ganimet" : "")}",
             UiTheme.FontSmall, m.Leader ? HudArt.Gold : UiTheme.Text);
         l.SizeFlagsHorizontal = SizeFlags.ExpandFill;
