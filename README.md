@@ -310,6 +310,12 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   karakterin iskeletine bağlanıp gövdenin yerine geçer. Soketler her karakter modelinde kendiliğinden ölçülür. Diğer oyuncular
   da görür (sunucu `EntityInfo.gear`). Henüz `Giyim/` modeli olan eşya yok; modeller geldikçe yalnız yaml'a `model:` yazılır.
   Ayrıntı: `client-godot/Giyim/OKU.md`; sunucusuz soket denemesi `--oto-test --giyim-soket`.
+- **Yeni insan Savaşçı ve Çevik, üç canavar modeli (0.60.0):** İnsan Savaşçı zırhlı, ak sakallı bir şövalye; İnsan Çevik
+  kukuletalı bir suikastçı (Tripo3D modelleri, Yavuz). Modellerin elindeki balta ve hançerler silindi, oyunun silah sistemi
+  sağ ele kendi silahını takar; iskelet ve animasyonlar elf savaşçı/çevikten aktarıldı (`tools/meshy/tripo_karakter.py` +
+  `iskelet_aktar.py`, çevikte bacak düzeltmeli `ayak_yere`). Canavarlar: Orman Goblini çekiçli Tripo goblini, Çürük Zombi
+  şişko et yığını (Meshy "Corpulent Fiend"), Kara Cam Muhafız ve Kara Cam Kolosu kristal pençeli mutant (Mixamo, kollar
+  aşağı indirilip iskeletsiz yapıldı: `tools/meshy/mixamo_statik.py`). Kaynaklar `Karakterler/KAYNAKLAR_MESHY.md`, `Canavarlar/KAYNAKLAR.md`.
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;
   `server/guncelleme/` klasöründe daha yeni bir APK varsa "Güncelle" der ve tarayıcıyla indirtir. APK depoda tutulmaz
   (GitHub 100 MB sınırı): PR main'e birleşince GitHub Actions APK'yı derleyip GitHub Releases'e ekler, sunucunun otomatik güncelleme betiği oradan kendisi indirir.

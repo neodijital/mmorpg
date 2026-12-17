@@ -74,3 +74,16 @@ Yavuz 17.12.2026: Mixamo ve elle indirme şimdilik yok. Kendimizin indirebildiğ
 
 İsteğe bağlı: Mixamo ile animasyon eklenirse `Canavarlar/mixamo/<model>/model.fbx` + `bekle/yuru/kos/saldiri/darbe/olum.fbx`
 konduğunda oyun kendiliğinden kullanır (kod hazır, `MonsterView.MixamoYukle`). Şu an kullanılmıyor.
+
+## Aralık 2026 üçüncü paket (istemci 0.60.0, Yavuz'un yüklediği modeller)
+
+| Dosya | Kaynak | Üçgen | Kullanan canavarlar |
+|---|---|---|---|
+| `goblin_cekicli.glb` | Tripo3D "orman goblini" (Yavuz'un Tripo hesabı) | 50 bin → 8 bin, 1,2 m | Orman Goblini (okçu, şaman, kral eski goblinde) |
+| `curuk_zombi.glb` | Meshy "Corpulent Fiend" (Yavuz'un Meshy aboneliği) | 740 bin → 8 bin, 2,0 m; yerdeki kan lekeleri silindi (`kopuk_temizle.py`) | Çürük Zombi |
+| `kara_cam_muhafiz.glb` | Mixamo "Mutant" (Adobe Mixamo; Mixamo karakterleri oyunlarda telifsiz kullanılabilir, ham dosya ayrıca dağıtılmaz) | 11 bin, 1,9 m; T-pozdan kollar aşağı (`mixamo_statik.py`), iskeletsiz | Kara Cam Muhafız, Kara Cam Kolosu (mora çalan) |
+
+Hepsi iskeletsiz; hareket `MonsterView` kodundan ("iki"). Komutlar:
+`python canavar.py -- <fbx> <basecolor.png> goblin_cekicli.glb 8000 1.2 0 goblin_cekicli`,
+`python canavar.py -- <Corpulent_Fiend.fbx> <png> fiend.glb 8000 2.0 0 sisko_iblis` + `python kopuk_temizle.py -- fiend.glb curuk_zombi.glb 0.1`,
+`python mixamo_statik.py -- Mutant.fbx kara_cam_muhafiz.glb 1.9 kara_cam_muhafiz`.

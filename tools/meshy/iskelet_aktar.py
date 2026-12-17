@@ -94,8 +94,8 @@ def ymid(x, z, r=0.05, rx=None):
     if not pts: return 0.0
     return (min(pts) + max(pts)) / 2
 
-def P(xz, r=0.05, rx=None):
-    return Vector((xz[0], ymid(xz[0], xz[1], r, rx), xz[1]))
+def P(xz, r=0.05, rx=None):  # [x, z] (derinlik modelden ölçülür) ya da [x, z, y] (öne/arkaya bükük kolda derinlik elle)
+    return Vector((xz[0], xz[2] if len(xz) > 2 else ymid(xz[0], xz[1], r, rx), xz[1]))
 
 # ---------------------------------------------------------------- eklemler
 top = max(p.z for p in V)
@@ -128,6 +128,12 @@ kh = (top - H['Head'].z) / (SB['head_end'][0].z - SB['Head'][0].z)
 H['head_end'] = H['Head'] + (SB['head_end'][0] - SB['Head'][0]) * kh * 0.92
 H['headfront'] = H['Head'] + (SB['headfront'][0] - SB['Head'][0]) * kh
 kleg = H['LeftUpLeg'].z / SB['LeftUpLeg'][0].z
+# Çömelik/bacakları açık modeller (Tripo çevik): ölçek bacak boyundan; dinlenme pozunda bacaklar düzelince ayaklar
+# yerin altına iner, model sonradan yukarı kaydırılır (ayak_yere).
+def leglen(D, S='Left'): return (D[S + 'UpLeg'] - D[S + 'Leg']).length + (D[S + 'Leg'] - D[S + 'Foot']).length
+if J.get('ayak_yere'):
+    kleg = (leglen(H) + leglen(H, 'Right')) / 2 / leglen({k: v[0] for k, v in SB.items()})
+    print('BACAK_OLCEK', round(kleg, 3))
 
 # ---------------------------------------------------------------- yeni iskelet (eskiyle aynı ad/hiyerarşi)
 ad = bpy.data.armatures.new('CharacterArmature')
@@ -251,6 +257,17 @@ for e in ad.edit_bones:  # yönelim (roll dahil) eskiyle birebir: klipler aynen 
     L = e.length; hd = e.head.copy()
     e.matrix = Matrix.Translation(hd) @ SL[e.name][2].to_4x4()
     e.length = L
+if J.get('ayak_yere'):
+    want = SB['LeftFoot'][0].z * kleg
+    cur = min((arm.matrix_world @ ad.edit_bones[n].head).z for n in ('LeftFoot', 'RightFoot'))
+    dz = want - cur
+    d_loc = arm.matrix_world.inverted().to_3x3() @ Vector((0, 0, dz))
+    for e in ad.edit_bones: e.head += d_loc; e.tail += d_loc
+    bpy.ops.object.mode_set(mode='OBJECT')
+    d_m = body.matrix_world.inverted().to_3x3() @ Vector((0, 0, dz))
+    for v in me.vertices: v.co += d_m
+    me.update()
+    print('YUKARI', round(dz, 3))
 bpy.ops.object.mode_set(mode='OBJECT')
 body.parent = arm; body.matrix_parent_inverse = arm.matrix_world.inverted()
 m = body.modifiers.new('Armature', 'ARMATURE'); m.object = arm

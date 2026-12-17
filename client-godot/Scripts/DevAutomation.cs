@@ -102,6 +102,7 @@ public partial class DevAutomation : Node
             if (a == "--canavarlar") { await MonsterLineup(false); return; }
             if (a == "--canavarlar2") { await MonsterLineup(true); return; }
             if (a == "--canavarlar3") { await MonsterLineup(false, true); return; }
+            if (a == "--canavarlar4") { await MonsterLineup(false, false, true); return; }   // 0.60.0 modelleri
             if (a == "--binekler") { await MountLineup(); return; }
             if (a == "--silahlar") { await WeaponLineup(); return; }
             if (a == "--yeni-silahlar") { await NewWeaponLineup(); return; }
@@ -2816,7 +2817,7 @@ public partial class DevAutomation : Node
         GetTree().Quit();
     }
 
-    async Task MonsterLineup(bool yeni, bool animli = false)
+    async Task MonsterLineup(bool yeni, bool animli = false, bool dorduncu = false)
     {
         await Wait(0.5);
         GameUI.Instance.Visible = false;
@@ -2851,6 +2852,12 @@ public partial class DevAutomation : Node
             ("sinsi_tilki", "Sinsi Tilki", 0.7f), ("kul_yarasasi", "Kül Yarasası", 0.9f), ("ejder_yavrusu", "Ejder Yavrusu", 1.3f),
             ("orman_goblini", "Orman Goblini", 0.8f),
         };
+        if (dorduncu) list = new (string id, string ad, float boyut)[]
+        {
+            // 0.60.0: Tripo goblini, Corpulent Fiend (zombi), Mixamo Mutant (kara cam); karşılaştırma için eski goblin şamanı.
+            ("orman_goblini", "Orman Goblini", 0.8f), ("goblin_samani", "Goblin Şamanı", 0.85f), ("curuk_zombi", "Çürük Zombi", 1.0f),
+            ("kara_cam_muhafiz", "Kara Cam Muhafız", 2.0f), ("kara_cam_kolosu", "Kara Cam Kolosu", 3.2f),
+        };
         var views = new System.Collections.Generic.List<MonsterView>();
         float x = -13f;
         foreach (var (id, ad, boyut) in list)
@@ -2858,7 +2865,7 @@ public partial class DevAutomation : Node
             var v = new MonsterView { Name = id };
             stage.AddChild(v);
             v.Setup(new MonsterDef { Id = id, Scale = boyut });
-            float w = id == "tas_dev" ? 3.4f : id == "dev_orumcek" ? 2.4f : id is "trol_sefi" or "dev_akrep" ? 3.6f : 2.2f;
+            float w = id == "kara_cam_kolosu" ? 5.5f : id == "kara_cam_muhafiz" ? 3.6f : id == "tas_dev" ? 3.4f : id == "dev_orumcek" ? 2.4f : id is "trol_sefi" or "dev_akrep" ? 3.6f : 2.2f;
             x += w / 2;
             v.Position = new Vector3(x, 0, 0);
             x += w / 2 + 0.4f;
@@ -2904,7 +2911,7 @@ public partial class DevAutomation : Node
         await Wait(0.5);
 
         // Yakın planlar.
-        var yakin = animli ? new[] { "haydut_reisi", "gulyabani", "lanetli_ustabasi", "sinsi_tilki", "kul_yarasasi", "ejder_yavrusu" } : yeni
+        var yakin = dorduncu ? new[] { "orman_goblini", "curuk_zombi", "kara_cam_muhafiz" } : animli ? new[] { "haydut_reisi", "gulyabani", "lanetli_ustabasi", "sinsi_tilki", "kul_yarasasi", "ejder_yavrusu" } : yeni
             ? new[] { "bataklik_trolu", "ork_savascisi", "ork_okcusu", "harpi", "alev_kartali", "kara_cam_akrebi", "ates_semenderi" }
             : new[] { "boz_kurt", "dev_orumcek", "orman_goblini", "tas_dev" };
         foreach (var id in yakin)

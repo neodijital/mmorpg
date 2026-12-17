@@ -54,7 +54,7 @@ public partial class MonsterView : Node3D
     record ModelInfo(string File, float K, string Kind, Color? Tint = null, float Wide = 1f,
         float Boy = 0f, string Yol = null, bool Doku = false);
 
-    // Modellerin dosyadaki boyu (m): domuz 1,0; kurt 1,3; ayı 1,6; örümcek 0,9; goblin 1,4; taş dev 3,0;
+    // Modellerin dosyadaki boyu (m): domuz 1,0; çekiçli goblin 1,2; çürük zombi 2,0; kara cam muhafız 1,9; kurt 1,3; ayı 1,6; örümcek 0,9; goblin 1,4; taş dev 3,0;
     // alev kartalı 1,6; kara cam akrebi 0,9; harpi 1,8; ateş semenderi 0,7; trol 2,0; ork savaşçısı 1,8; ork okçusu 1,7.
     static readonly System.Collections.Generic.Dictionary<string, ModelInfo> Models = new()
     {
@@ -64,7 +64,8 @@ public partial class MonsterView : Node3D
         ["dev_orumcek"] = new("dev_orumcek", 1.0f, "bocek"),
         ["boz_ayi"] = new("boz_ayi", 0.8f, "dort"),
         ["kara_ayi"] = new("boz_ayi", 0.8f, "dort", new Color(0.38f, 0.33f, 0.32f)),
-        ["orman_goblini"] = new("orman_goblini", 1.0f, "iki"),
+        // Orman Goblini 0.60.0'dan beri Tripo modeli (çekiçli, 1,2 m); goblin okçusu, şamanı ve kralı eski Meshy goblinini kullanır.
+        ["orman_goblini"] = new("goblin_cekicli", 1.0f, "iki"),
         ["goblin_okcusu"] = new("orman_goblini", 1.0f, "iki", new Color(0.85f, 1f, 0.8f)),
         ["goblin_samani"] = new("orman_goblini", 1.0f, "iki", new Color(0.85f, 0.75f, 1f)),
         ["goblin_krali"] = new("orman_goblini", 1.0f, "iki", new Color(1.15f, 1.0f, 0.75f)),
@@ -83,6 +84,11 @@ public partial class MonsterView : Node3D
         ["ork_savascisi"] = new("ork_savascisi", 1.0f, "iki"),
         ["ork_savas_beyi"] = new("ork_savascisi", 1.0f, "iki", new Color(1.15f, 1.0f, 0.75f)),
         ["ork_okcusu"] = new("ork_okcusu", 1.0f, "iki"),
+        // Aralık 2026 üçüncü paket (Yavuz'un yüklediği modeller, istemci 0.60.0):
+        // Çürük Zombi: Meshy "Corpulent Fiend" (dosyada 2,0 m); Kara Cam Muhafız ve Kolosu: Mixamo "Mutant" (1,9 m, camgöbeği kristal pençeler).
+        ["curuk_zombi"] = new("curuk_zombi", 0.95f, "iki"),
+        ["kara_cam_muhafiz"] = new("kara_cam_muhafiz", 0.85f, "iki"),
+        ["kara_cam_kolosu"] = new("kara_cam_muhafiz", 0.85f, "iki", new Color(0.8f, 0.75f, 0.95f)),
         // Jungle etkinliğinin yaratıkları (istemci 0.47.0): var olan modeller orman/çamur tonlarında.
         ["jungle_kertenkele"] = new("ates_semenderi", 1.4f, "dort", new Color(0.55f, 1.15f, 0.5f)),
         ["jungle_orumcek"] = new("dev_orumcek", 1.0f, "bocek", new Color(0.6f, 1.1f, 0.55f)),
