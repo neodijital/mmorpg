@@ -105,7 +105,7 @@ public partial class HudScreen : UiScreen
         // Sol: sohbet.
         Chat = new ChatPanel { Name = "Sohbet" };
         AddChild(Chat);
-        UiKit.Corner(Chat, 0f, 0f, new Vector2(20, 222), new Vector2(760, 330));
+        UiKit.Corner(Chat, 0f, 0f, new Vector2(20, 222), new Vector2(620, 270));
 
         BuildTarget();
 
