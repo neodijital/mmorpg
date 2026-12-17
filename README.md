@@ -217,6 +217,12 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   Daire menzil dışındaysa kırmızı olur ve büyü atılmaz; sunucu da aynı sınırı uygular (`UseSkillRequest.point`; nokta
   gelmezse eski istemci için seçili hedefin yerine düşer). Kod: `GroundAim.cs`, `PlayerCombat.cs → BeginAim`,
   `ActionBarEditor.cs`, `server/internal/game/skills.go → groundSkill`; deneme: `--oto-test --yer-buyu --isim=<GM adı>`.
+- **Normal / PvP skill dizilişi (0.47.0):** canavar keserken ve karşı ırka saldırırken farklı skill'ler gerektiği için
+  skill barının sol altında **NORMAL | PvP** seçimi var. Dokununca öbür moda geçilir ve yuvalar o modun dizilişine döner
+  (bilgisayarda `P` tuşu). İki modun dizilişi ayrı ayrı, her karakter için cihazda saklanır; son seçilen mod da hatırlanır.
+  PvP dizilişi ilk seferde Normal'in kopyasıyla başlar. Menü → Yetenekler penceresinin başlığında da aynı seçim var:
+  hangi mod seçiliyse onun dizilişi düzenlenir. Sunucuda değişiklik yok. Kod: `HudScreen.SetPvpMode`, `ModeSwitch`
+  (`HudWidgets.cs`), `Settings.GetActionBar(id, pvp)`. Test: `--oto-test --yuva-modu`.
 - **Boss ve nadir takı dirençleri:** aynı seviyedeki kademe takısının biraz üstü (boss ×1,1, nadir ×1,2;
   `scripts/icerik_uret.py → acc_resist_at`).
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;

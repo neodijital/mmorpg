@@ -3,7 +3,8 @@
 //   - Birine dokununca alttaki bilgi kartında ne işe yaradığı yazar (MP, bekleme, menzil, alan...).
 //   - Birini parmakla sürükleyip sağ alttaki yuvarlak yuvalardan istediğine bırakırsın.
 //   - Yuvadaki bir şeyi başka yuvaya sürüklersen ikisi yer değiştirir; yuvalardan dışarı sürüklersen yuva boşalır.
-// Diziliş her karakter için cihazda saklanır (Settings.SetActionBar).
+//   - Başlıktaki Normal / PvP seçimiyle iki dizilişten hangisinin düzenleneceği seçilir.
+// Diziliş her karakter ve her mod için ayrı cihazda saklanır (Settings.SetActionBar).
 
 using System;
 using System.Collections.Generic;
@@ -17,6 +18,10 @@ public partial class ActionBarEditor : Control
     public Func<string[]> GetBar;
     public Action<string[]> SetBar;
     public Action OnReset;
+    /// Hangi modun (Normal / PvP) dizilişi düzenleniyor; pencerenin başlığındaki seçimle değişir.
+    public Func<bool> GetPvp;
+    public Action<bool> SetPvp;
+    ModeSwitch _mode;
 
     const float ItemSize = 116, ItemGap = 30, RowGap = 66;
 
@@ -78,6 +83,9 @@ public partial class ActionBarEditor : Control
         title.AutowrapMode = TextServer.AutowrapMode.Off;
         title.AddThemeConstantOverride("outline_size", 6);
         title.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.8f));
+        _mode = new ModeSwitch(new Vector2(240, 66)) { SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        _mode.OnChange = p => SetPvp?.Invoke(p);
+        head.AddChild(_mode);
         var hint = UiKit.Label(head, "Dokun: ne işe yarar. Sürükle: sağ alttaki yuvaya koy.",
             UiTheme.FontSmall - 6, UiTheme.TextDim);
         hint.SizeFlagsHorizontal = SizeFlags.ExpandFill;
@@ -134,6 +142,7 @@ public partial class ActionBarEditor : Control
                     _items.Add(new PaletteItem { Action = HudScreen.MountAction(m.Id), Icon = "binek", Name = m.Name, Mount = m, Note = $"Hız ×{m.Speed:0.0#}" });
         CancelDrag();
         _info.ShowHint();
+        _mode.Set(GetPvp?.Invoke() ?? false);
         Visible = true;
         SetHighlight(true);
         _palette.QueueRedraw();
@@ -436,7 +445,14 @@ public partial class ActionBarEditor : Control
         _palette.QueueRedraw();
     }
 
-    public void Refresh() => _palette?.QueueRedraw();
+    public void Refresh()
+    {
+        _palette?.QueueRedraw();
+        _mode?.Set(GetPvp?.Invoke() ?? false);
+    }
+
+    /// Otomatik test için: başlıktaki Normal / PvP seçimi.
+    public ModeSwitch ModeButton => _mode;
 
     /// Otomatik test için: palettedeki bir içeriğin ekrandaki merkezi.
     public Vector2 ItemCenter(string action)
