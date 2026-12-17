@@ -106,6 +106,51 @@ public partial class MonsterView : Node3D
             Yol: "res://Canavarlar/quaternius/yarasa.fbx"),
         ["ejder_yavrusu"] = new("quaternius/ejder", 1f, "dort", new Color(1.15f, 0.7f, 0.6f), Boy: 1.6f,
             Yol: "res://Canavarlar/quaternius/ejder.fbx"),
+        // Tripo3D ile üretilen modeller (Aralık 2026, tools/tripo/; Canavarlar/KAYNAKLAR.md). Dosya yoksa basit şekil çizilir.
+        // İskeletli olanlar (biped) animasyonla, diğerleri kodla oynar. Boy: temel boy (m), yaml'daki boyut üstüne çarpılır.
+        ["karabasan"] = new("tripo/karabasan", 1f, "iki", null, Boy: 1.9f),
+        ["demir_tulpar"] = new("tripo/demir_tulpar", 1f, "dort", null, Boy: 1f),
+        ["sahmeran"] = new("tripo/sahmeran", 1f, "iki", null, Boy: 1f),
+        ["tepegoz"] = new("tripo/tepegoz", 1f, "iki", null, Boy: 1.8f),
+        ["cayir_tavsani"] = new("tripo/cayir_tavsani", 1f, "dort", null, Boy: 0.6f),
+        ["zehirli_sarmasik"] = new("tripo/zehirli_sarmasik", 1f, "iki", null, Boy: 1.6f),
+        ["agac_ruhu"] = new("tripo/agac_ruhu", 1f, "iki", null, Boy: 1.9f),
+        ["dev_esekarisi"] = new("tripo/dev_esekarisi", 1f, "bocek", null, Boy: 0.9f),
+        ["yasli_agac_ruhu"] = new("tripo/yasli_agac_ruhu", 1f, "iki", null, Boy: 2f),
+        ["bataklik_kurbagasi"] = new("tripo/bataklik_kurbagasi", 1f, "dort", null, Boy: 0.8f),
+        ["suluk_yigini"] = new("tripo/suluk_yigini", 1f, "bocek", null, Boy: 1f),
+        ["kertenkele_adam"] = new("tripo/kertenkele_adam", 1f, "iki", null, Boy: 1.8f),
+        ["curuk_zombi"] = new("tripo/curuk_zombi", 1f, "iki", null, Boy: 1.8f),
+        ["kertenkele_savascisi"] = new("tripo/kertenkele_savascisi", 1f, "iki", null, Boy: 1.9f),
+        ["bataklik_cadisi"] = new("tripo/bataklik_cadisi", 1f, "iki", null, Boy: 1.7f),
+        ["su_yilani"] = new("tripo/su_yilani", 1f, "bocek", null, Boy: 0.8f),
+        ["sis_cadisi"] = new("tripo/sis_cadisi", 1f, "iki", null, Boy: 1.8f),
+        ["kum_solucani"] = new("tripo/kum_solucani", 1f, "bocek", null, Boy: 1.2f),
+        ["ork_buyucusu"] = new("tripo/ork_buyucusu", 1f, "iki", null, Boy: 1.8f),
+        ["kul_kurdu"] = new("tripo/kul_kurdu", 1f, "dort", null, Boy: 1.2f),
+        ["kukurt_bocegi"] = new("tripo/kukurt_bocegi", 1f, "bocek", null, Boy: 0.8f),
+        ["komur_golemi"] = new("tripo/komur_golemi", 1f, "iki", null, Boy: 2f),
+        ["lav_golemi"] = new("tripo/lav_golemi", 1f, "iki", null, Boy: 2f),
+        ["cehennem_tazisi"] = new("tripo/cehennem_tazisi", 1f, "dort", null, Boy: 1.2f),
+        ["ates_elementali"] = new("tripo/ates_elementali", 1f, "iki", null, Boy: 1.8f),
+        ["kul_cadisi"] = new("tripo/kul_cadisi", 1f, "iki", null, Boy: 1.7f),
+        ["magma_solucani"] = new("tripo/magma_solucani", 1f, "bocek", null, Boy: 1.2f),
+        ["kara_cam_muhafiz"] = new("tripo/kara_cam_muhafiz", 1f, "iki", null, Boy: 2f),
+        ["kor_lordu"] = new("tripo/kor_lordu", 1f, "iki", null, Boy: 2f),
+        ["iblis_okcusu"] = new("tripo/iblis_okcusu", 1f, "iki", null, Boy: 1.8f),
+        ["alev_cini"] = new("tripo/alev_cini", 1f, "iki", null, Boy: 1.8f),
+        ["kanatli_iblis"] = new("tripo/kanatli_iblis", 1f, "iki", null, Boy: 1.8f),
+        ["kul_devi"] = new("tripo/kul_devi", 1f, "iki", null, Boy: 2f),
+        ["iblis_komutani"] = new("tripo/iblis_komutani", 1f, "iki", null, Boy: 2f),
+        ["lav_devi"] = new("tripo/lav_devi", 1f, "iki", null, Boy: 2f),
+        ["kor_sovalyesi"] = new("tripo/kor_sovalyesi", 1f, "iki", null, Boy: 1.9f),
+        ["ruh_yakan"] = new("tripo/ruh_yakan", 1f, "iki", null, Boy: 1.8f),
+        ["volkan_devi"] = new("tripo/volkan_devi", 1f, "iki", null, Boy: 2f),
+        ["kor_generali"] = new("tripo/kor_generali", 1f, "iki", null, Boy: 2f),
+        ["kor_bekcisi"] = new("tripo/kor_bekcisi", 1f, "iki", null, Boy: 2f),
+        ["kara_cam_kolosu"] = new("tripo/kara_cam_kolosu", 1f, "iki", null, Boy: 2f),
+        ["lav_titani"] = new("tripo/lav_titani", 1f, "iki", null, Boy: 2f),
+        ["kul_ejderi"] = new("tripo/kul_ejderi", 1f, "dort", null, Boy: 1.6f),
         ["haydut_ciragi"] = new("Rogue", 1f, "iki", null, Boy: 1.75f, Yol: "res://Karakterler/Kaynak/Rogue.fbx", Doku: true),
         ["haydut_reisi"] = new("Rogue", 1f, "iki", new Color(1.2f, 1.05f, 0.8f), 1.15f, Boy: 1.6f,
             Yol: "res://Karakterler/Kaynak/Rogue.fbx", Doku: true),
@@ -119,8 +164,8 @@ public partial class MonsterView : Node3D
         ("walk", new[] { "walk", "walking_a", "walking", "walk_forward", "fly", "flying", "yuru" }),
         ("run", new[] { "run", "running_a", "running", "gallop", "run_forward", "kos" }),
         ("attack", new[] { "attack", "1h_melee_attack_chop", "dagger_attack", "unarmed_melee_attack_punch_a", "bite_front",
-            "bite", "punch", "sword_attack", "headbutt", "kick", "attack_1", "saldiri" }),
-        ("hit", new[] { "hit", "hit_a", "hitreact", "hit_reaction", "recievehit", "receivehit", "hitrecieve", "damage", "darbe" }),
+            "bite", "punch", "sword_attack", "slash", "headbutt", "kick", "attack_1", "saldiri" }),
+        ("hit", new[] { "hit", "hit_a", "hitreact", "hit_reaction", "recievehit", "receivehit", "hitrecieve", "damage", "hurt", "darbe" }),
         ("death", new[] { "death", "death_a", "die", "dead", "dying", "olum" }),
     };
 
@@ -441,7 +486,7 @@ public partial class MonsterView : Node3D
         {
             string tam = n.ToString();
             string kisa = tam;
-            int bar = kisa.LastIndexOfAny(new[] { '|', '/' });
+            int bar = kisa.LastIndexOfAny(new[] { '|', '/', ':' });   // Tripo: "preset:idle"
             if (bar >= 0) kisa = kisa[(bar + 1)..];
             adlar.TryAdd(kisa.ToLowerInvariant(), tam);
             // "Bat_Flying", "Dragon_Attack": modelin adıyla başlayan adlar önekisiz de aranır.
