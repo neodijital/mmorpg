@@ -41,7 +41,8 @@ public partial class MonsterView : Node3D
     /// Model kaydı. File: Canavarlar/ içindeki .glb (uzantısız). K: modelin dosyadaki boyuna çarpan
     /// (yaml'daki "boyut" bunun da üstüne çarpılır). Tint: dokuya çarpılan renk (aynı modelin koyu/açık türleri).
     /// Kind: hareket biçimi (dort: dört ayaklı, bocek: örümcek/akrep, iki: iki ayaklı).
-    record ModelInfo(string File, float K, string Kind, Color? Tint = null);
+    /// Wide: modeli yana (X ve Z) bu kadar genişletir (şişko boss).
+    record ModelInfo(string File, float K, string Kind, Color? Tint = null, float Wide = 1f);
 
     // Modellerin dosyadaki boyu (m): domuz 1,0; kurt 1,3; ayı 1,6; örümcek 0,9; goblin 1,4; taş dev 3,0;
     // alev kartalı 1,6; kara cam akrebi 0,9; harpi 1,8; ateş semenderi 0,7; trol 2,0; ork savaşçısı 1,8; ork okçusu 1,7.
@@ -72,6 +73,18 @@ public partial class MonsterView : Node3D
         ["ork_savascisi"] = new("ork_savascisi", 1.0f, "iki"),
         ["ork_savas_beyi"] = new("ork_savascisi", 1.0f, "iki", new Color(1.15f, 1.0f, 0.75f)),
         ["ork_okcusu"] = new("ork_okcusu", 1.0f, "iki"),
+        // Jungle etkinliğinin yaratıkları (istemci 0.47.0): var olan modeller orman/çamur tonlarında.
+        ["jungle_kertenkele"] = new("ates_semenderi", 1.4f, "dort", new Color(0.55f, 1.15f, 0.5f)),
+        ["jungle_orumcek"] = new("dev_orumcek", 1.0f, "bocek", new Color(0.6f, 1.1f, 0.55f)),
+        ["jungle_trol"] = new("bataklik_trolu", 1.0f, "iki", new Color(0.85f, 0.75f, 0.5f)),
+        ["jungle_akrep"] = new("kara_cam_akrebi", 1.0f, "bocek", new Color(1.6f, 1.9f, 0.7f)),
+        ["jungle_tas_muhafiz"] = new("tas_dev", 0.8f, "iki", new Color(0.7f, 1.0f, 0.62f)),
+        ["jungle_harpi"] = new("harpi", 1.0f, "iki", new Color(0.7f, 1.15f, 1.0f)),
+        ["kabile_savascisi"] = new("ork_savascisi", 1.0f, "iki", new Color(0.9f, 0.75f, 0.6f)),
+        ["kabile_okcusu"] = new("ork_okcusu", 1.0f, "iki", new Color(0.9f, 0.8f, 0.65f)),
+        ["kabile_sefi"] = new("ork_savascisi", 1.0f, "iki", new Color(1.25f, 0.7f, 0.5f)),
+        // Jungle Fat Warrior: trol modeli, yana 1,7 kat geniş (şişko), boyut 3,2 ile ~6,4 m.
+        ["jungle_fat_warrior"] = new("bataklik_trolu", 1.0f, "iki", new Color(0.9f, 0.85f, 0.6f), 1.7f),
     };
 
     static readonly System.Collections.Generic.Dictionary<string, PackedScene> Cache = new();
@@ -111,6 +124,7 @@ public partial class MonsterView : Node3D
     bool _dead;
     float _phase;
     float _k = 1f;              // modelin ölçeği (K × boyut)
+    float _wide = 1f;           // yana genişlik çarpanı (ModelInfo.Wide)
 
     public void Setup(MonsterDef def)
     {
@@ -126,6 +140,7 @@ public partial class MonsterView : Node3D
 
         string id = def?.Id ?? "";
         var info = Models.TryGetValue(id, out var mi) ? mi : new ModelInfo(id, 1f, def?.Shape == "insansi" || def?.Shape == "dev" ? "iki" : "dort");
+        _wide = info.Wide;
         if (def != null && LoadModel(info.File) is PackedScene ps)
         {
             var m = ps.Instantiate<Node3D>();
@@ -134,9 +149,9 @@ public partial class MonsterView : Node3D
             var box = Bounds(m);
             float k = info.K * s;
             _k = k;
-            _pose.Scale = new Vector3(k, k, k);
+            _pose.Scale = new Vector3(k * _wide, k, k * _wide);
             Height = box.Size.Y * k;
-            _len = Mathf.Max(box.Size.Z, box.Size.X) * k;
+            _len = Mathf.Max(box.Size.Z, box.Size.X) * k * _wide;
             _kind = info.Kind;
             return;
         }
@@ -407,7 +422,7 @@ public partial class MonsterView : Node3D
 
         _pose.Position = pos;
         _pose.RotationDegrees = rot;
-        _pose.Scale = new Vector3(_k, _k, _k) * scl;
+        _pose.Scale = new Vector3(_k * _wide, _k, _k * _wide) * scl;
 
         // Ölüm: 0,6 sn'de yana devrilip yere oturur.
         if (_deadT >= 0)
@@ -477,6 +492,66 @@ public partial class GateView : Node3D
     {
         _t += delta;
         if (_ring != null) _ring.RotationDegrees = new Vector3(0, (float)_t * 40f, 0);
+    }
+}
+
+/// Jungle'da aşamalar arasındaki sarmaşık kapısı: koridoru boydan boya kesen kazık çit ve parlayan yeşil sarmaşık
+/// perdesi. Aşamanın yaratıkları ölünce sunucu kapıyı kaldırır. Eni (m) EntityInfo.hp'de gelir.
+public partial class JungleGateView : Node3D
+{
+    public const string TypeId = "jungle_kapi";
+    public const float Height = 5f;
+    float _width = 80f;
+    readonly System.Collections.Generic.List<MeshInstance3D> _stakes = new();
+    MeshInstance3D _curtain;
+    StandardMaterial3D _glow;
+    bool _placed;
+    double _t;
+
+    public void Setup(int width) => _width = width > 4 ? width : 80f;
+
+    public override void _Ready()
+    {
+        var wood = Mat.Solid(new Color(0.36f, 0.25f, 0.15f));
+        var vine = Mat.Solid(new Color(0.18f, 0.42f, 0.16f));
+        _glow = new StandardMaterial3D
+        {
+            AlbedoColor = new Color(0.35f, 1f, 0.4f, 0.28f),
+            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+            CullMode = BaseMaterial3D.CullModeEnum.Disabled,
+        };
+        int n = Mathf.Max(2, (int)(_width / 2.5f));
+        for (int i = 0; i <= n; i++)
+        {
+            float x = -_width / 2 + _width * i / n;
+            float h = 4.2f + (i % 3) * 0.5f;
+            var st = Mat.Part(this, new CylinderMesh { TopRadius = 0.12f, BottomRadius = 0.28f, Height = h + 4f, RadialSegments = 6 },
+                wood, new Vector3(x, h / 2 - 2f, 0), new Vector3(0, 0, (i % 2 == 0 ? 4 : -4)));
+            _stakes.Add(st);
+        }
+        // Kazıkların arasında iki sıra sarmaşık ve önünde parlayan perde.
+        Mat.Part(this, new BoxMesh { Size = new Vector3(_width, 0.25f, 0.25f) }, vine, new Vector3(0, 1.4f, 0));
+        Mat.Part(this, new BoxMesh { Size = new Vector3(_width, 0.25f, 0.25f) }, vine, new Vector3(0, 3.0f, 0));
+        _curtain = Mat.Part(this, new BoxMesh { Size = new Vector3(_width, 5.5f, 0.1f) }, _glow, new Vector3(0, 1.75f, 0));
+    }
+
+    public override void _Process(double delta)
+    {
+        _t += delta;
+        if (_glow != null) _glow.AlbedoColor = new Color(0.35f, 1f, 0.4f, 0.2f + 0.1f * Mathf.Sin((float)_t * 2.5f));
+        // Kazıkları arazinin yüksekliğine oturt (koridorun kenarları dağ eteğine çıkar).
+        if (!_placed && IsInsideTree() && Terrain.At(GlobalPosition.X, GlobalPosition.Z) is TerrainMap tm && tm.Ready)
+        {
+            _placed = true;
+            float baseY = WorldBuilder.GroundHeight(GlobalPosition.X, GlobalPosition.Z);
+            foreach (var st in _stakes)
+            {
+                var g = st.GlobalPosition;
+                float dy = WorldBuilder.GroundHeight(g.X, g.Z) - baseY;
+                st.Position += new Vector3(0, dy, 0);
+            }
+        }
     }
 }
 

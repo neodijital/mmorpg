@@ -34,6 +34,27 @@ func main() {
 			b, hs := h.Terrain.Fingerprint()
 			fmt.Printf("Arazi %d (%s): parmak izi %d %.6f\n", h.ID, h.Ad, b, hs)
 		}
+		for _, it := range data.ItemOrder { // Jungle taşları: hangi seviyeden ne kadar şans
+			b := data.Boxes[it.Kod]
+			if b == nil || b.Rastgele == nil {
+				continue
+			}
+			r := b.Rastgele
+			var band [4]float64
+			var nadir, uniq float64
+			for i, x := range r.Items {
+				p := r.Weights[i] / r.Total * 100
+				band[min(max(int(x.Seviye)-1, 0)/15, 3)] += p
+				if x.Nadir {
+					nadir += p
+				}
+				if x.Unique {
+					uniq += p
+				}
+			}
+			fmt.Printf("%s (%d eşya): seviye 1-15 %%%.1f, 16-30 %%%.1f, 31-45 %%%.1f, 46-60 %%%.1f · nadir %%%.2f · unique %%%.2f\n",
+				it.Ad, len(r.Items), band[0], band[1], band[2], band[3], nadir, uniq)
+		}
 		fmt.Printf("Oyun verisi sorunsuz: %d eşya, %d skill, %d canavar türü, %d bölge, en yüksek seviye %d.\n",
 			len(data.Items), len(data.Skills), len(data.Monsters), len(data.Areas), data.MaxLevel)
 		return

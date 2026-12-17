@@ -661,7 +661,7 @@ func (w *World) handleMove(p *Player, req *pb.MoveRequest) {
 	allowed := w.cfg.MoveSpeed*w.speedMul(p, now)*dt*1.25 + 0.5 // ağ gecikmesi için pay; binekte daha hızlı
 	dx, dz := nx-p.X, nz-p.Z
 	dist := float32(math.Sqrt(float64(dx*dx + dz*dz)))
-	if dist > allowed || !w.sameMap(p.X, p.Z, nx, nz) || !w.canWalk(p, nx, nz) {
+	if dist > allowed || !w.sameMap(p.X, p.Z, nx, nz) || !w.canWalk(p, nx, nz) || !w.jungleAllows(p, nx, nz) {
 		w.stats.Corrections.Add(1)
 		w.correct(p)
 		p.lastMove = now

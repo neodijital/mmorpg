@@ -173,3 +173,105 @@ haritalar:
     arazi: { engebe: 3, dag: 70, dag_kalinlik: 90, tepe: 6, ic_dag: 0, yayla: 0, cukur: 0, tohum: 88 }
     pvp: true
     kamplar: [[150, 150], [874, 874]]
+
+  # Jungle (Yavuz kurgusu 17.12.2026; etkinlikler.yaml → jungle): günde iki kez, ırk başına bir parti.
+  # Her ırkın kendi koridoru var (insanlar güneyden, elfler kuzeyden): kamp → 4 aşama → ortadaki engelsiz arena.
+  # Koridorları ve arenayı dağ zincirleri çevirir (ozel); arena "duz" ile düzlenir, istemci içine ağaç/kaya koymaz.
+  # Aşamaların sınırları ve kapıları etkinlikler.yaml'da; sunucu kapalı kapıdan öteye yürümeye izin vermez.
+  - kod: jungle
+    id: 9
+    ad: Jungle
+    seviye: "35-60"
+    giris: [512, 120]
+    zemin: "#2a4a1e"
+    agac: "#1a5a20"
+    kaya: "#4a5a40"
+    sis: "#5a7a58"
+    sik: 2.4
+    pvp: true
+    kamplar: [[512, 120], [512, 904]]
+    arazi:
+      engebe: 4
+      dag: 70
+      dag_kalinlik: 90
+      tepe: 0
+      ic_dag: 0
+      yayla: 0
+      cukur: 0
+      tohum: 77
+      ozel:
+        # arena (5. aşama): engelsiz düz alan
+        - { tur: duz, x: 512, z: 512, yaricap: 62 }
+        # koridorların iki yanındaki dağlar ve arenayı çeviren halka (kapı yerleri açık)
+        - { tur: dag, x: 512, z: 50, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 434, z: 36, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 434, z: 66, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 434, z: 96, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 434, z: 126, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 434, z: 156, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 434, z: 186, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 434, z: 216, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 434, z: 246, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 434, z: 276, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 434, z: 306, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 434, z: 336, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 434, z: 366, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 434, z: 396, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 434, z: 426, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 590, z: 36, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 590, z: 66, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 590, z: 96, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 590, z: 126, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 590, z: 156, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 590, z: 186, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 590, z: 216, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 590, z: 246, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 590, z: 276, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 590, z: 306, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 590, z: 336, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 590, z: 366, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 590, z: 396, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 590, z: 426, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 512, z: 974, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 434, z: 988, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 434, z: 958, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 434, z: 928, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 434, z: 898, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 434, z: 868, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 434, z: 838, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 434, z: 808, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 434, z: 778, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 434, z: 748, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 434, z: 718, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 434, z: 688, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 434, z: 658, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 434, z: 628, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 434, z: 598, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 590, z: 988, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 590, z: 958, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 590, z: 928, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 590, z: 898, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 590, z: 868, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 590, z: 838, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 590, z: 808, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 590, z: 778, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 590, z: 748, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 590, z: 718, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 590, z: 688, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 590, z: 658, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 590, z: 628, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 590, z: 598, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 612, z: 512, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 609, z: 538, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 599, z: 562, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 583, z: 583, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 441, z: 583, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 425, z: 562, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 415, z: 538, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 412, z: 512, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 415, z: 486, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 425, z: 462, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 441, z: 441, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 583, z: 441, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 599, z: 462, yaricap: 42, yukseklik: 90 }
+        - { tur: dag, x: 609, z: 486, yaricap: 42, yukseklik: 90 }

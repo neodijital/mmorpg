@@ -8,7 +8,7 @@
 #   Sıralama: Canavar Dalgaları'nda canavarlara verilen toplam hasar, Hazine Avı'nda toplanan sandık sayısı.
 #   Çantada yer yoksa ödül bir sonraki girişte verilir.
 # - acik: false yazılan etkinlik hiç başlamaz.
-# - tur: dalga | hazine
+# - tur: dalga | hazine | sinir | jungle
 #     dalga: dalgalar sırayla gelir. Dalga temizlenince (ya da dalga_suresi_sn dolunca) sonraki gelir.
 #            Son dalga da temizlenirse etkinlik erken biter. Canavarlar girişin etrafında dogma_yaricap içinde doğar.
 #     hazine: haritaya "adet" sandık dağılır (girişten en fazla yaricap metre). Üstüne yürüyen toplar, yerine yenisi çıkar.
@@ -84,3 +84,44 @@ etkinlikler:
       kazanan_bonus_saat: 24
       az_irk_savunma: 0.10
 
+  # Jungle (Yavuz kurgusu 17.12.2026). Günde iki kez, 14.00 ve 01.00. Davet yalnız parti liderlerine gider
+  # (partide en az en_az_uye kişi). Her ırktan daveti İLK kabul eden liderin partisi girer (ırk başına tek parti);
+  # partinin çevrimiçi ve en az min_seviye'deki üyeleri ırkının kampına ışınlanır. Harita PvP haritasıdır
+  # (ölen kendi kampında dirilir, temizlediği aşamalardan yürüyerek döner).
+  # Her ırkın kendi koridoru var: kamp → 1. → 2. → 3. → 4. aşama → arena (5. aşama). Aşamalar arasında sarmaşık
+  # kapıları durur: bir aşamanın yaratıklarının hepsi ölmeden sonraki kapı açılmaz. 4. aşamadan sonra iki ırkın
+  # karşılaştığı engelsiz arena açılır; ortasındaki boss'u ilk kesen parti kazanır, etkinlik hemen biter.
+  # jungle:
+  #   en_az_uye: partide en az kaç kişi olmalı.  koridor_genislik: aşamaların koridorunun eni (m).
+  #   arena: { x, z, yaricap } 5. aşamanın yeri (haritanın kendi koordinatı).  boss: canavarlar.yaml kodu.
+  #   asamalar: birinci ırkın (kampı güneyde) koridoru; z: [başlangıç, bitiş]. İkinci ırkınki arenanın
+  #     ortasından aynalanır. Son aşama arenanın kenarında bitmeli. canavarlar: "kod xADET".
+  # odul: herkes: sona kalan herkese; kazanan: boss'u kesen partinin her üyesine.
+  # İlk 4 aşamanın yaratıklarından Jungle taşları düşer (canavarlar.yaml, kutular.yaml).
+  - kod: jungle
+    tur: jungle
+    ad: Jungle
+    aciklama: "Irk başına bir parti! Dört aşamayı sırayla temizle, arenada Jungle Fat Warrior'ı rakip ırktan önce kes. Yaratıklardan Jungle taşları düşer."
+    harita: jungle
+    saatler: ["14:00", "01:00"]
+    sure_dk: 30
+    min_seviye: 35
+    odul: { herkes: bronz_kutu, kazanan: [altin_kutu] }
+    jungle:
+      en_az_uye: 2
+      koridor_genislik: 80
+      arena: { x: 512, z: 512, yaricap: 60 }
+      boss: jungle_fat_warrior
+      asamalar:
+        - ad: Sarmaşık Yolu
+          z: [150, 230]
+          canavarlar: ["jungle_kertenkele x5", "jungle_orumcek x4"]
+        - ad: Çamur Bataklığı
+          z: [230, 310]
+          canavarlar: ["jungle_trol x4", "jungle_akrep x5"]
+        - ad: Yıkık Tapınak
+          z: [310, 390]
+          canavarlar: ["jungle_tas_muhafiz x4", "jungle_harpi x5"]
+        - ad: Kabile Kampı
+          z: [390, 452]
+          canavarlar: ["kabile_savascisi x5", "kabile_okcusu x3", "kabile_sefi x1"]

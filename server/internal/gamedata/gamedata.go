@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"slices"
@@ -627,8 +628,8 @@ type Harita struct {
 	Gecitler []Gecit      `yaml:"gecitler"`
 	Tuccar   *Dukkan      `yaml:"tuccar"` // bölgedeki tüccar (iksir vb.); yoksa nil
 	Arazi    Arazi        `yaml:"arazi"`
-	PvP      bool         `yaml:"pvp"`     // ırklar arası PvP haritası (kurgu 16.1; genel.yaml → pvp)
-	Kamplar  [][2]float32 `yaml:"kamplar"` // PvP haritasında birinci ve ikinci ırkın kampı (haritanın kendi koordinatı)
+	PvP      bool         `yaml:"pvp"`       // ırklar arası PvP haritası (kurgu 16.1; genel.yaml → pvp)
+	Kamplar  [][2]float32 `yaml:"kamplar"`   // PvP haritasında birinci ve ikinci ırkın kampı (haritanın kendi koordinatı)
 	KampSuru Sur          `yaml:"kamp_suru"` // kampların çevresindeki kare surlar (dört yönde kapı); yari 0 = sur yok
 
 	TerrainDef *terrain.Def  `yaml:"-"` // arazi tarifi (istemciye de gider)
@@ -665,11 +666,12 @@ type Event struct {
 	SureDk    int      `yaml:"sure_dk"`
 	MinSeviye int32    `yaml:"min_seviye"`
 	Acik      *bool    `yaml:"acik"` // yazılmazsa açık
-	Tur       string   `yaml:"tur"`  // dalga | hazine | sinir
+	Tur       string   `yaml:"tur"`  // dalga | hazine | sinir | jungle
 	Gunler    []string `yaml:"gunler"`
 	Odul      struct {
-		Herkes string   `yaml:"herkes"`
-		Sira   []string `yaml:"sira"`
+		Herkes  string   `yaml:"herkes"`
+		Sira    []string `yaml:"sira"`
+		Kazanan []string `yaml:"kazanan"` // jungle: boss'u kesen partinin her üyesine
 	} `yaml:"odul"`
 	DalgaSuresiSn int        `yaml:"dalga_suresi_sn"`
 	DogmaYaricap  float32    `yaml:"dogma_yaricap"`
@@ -678,7 +680,8 @@ type Event struct {
 		Adet    int     `yaml:"adet"`
 		Yaricap float32 `yaml:"yaricap"`
 	} `yaml:"hazine"`
-	Sinir SinirSavasi `yaml:"sinir"`
+	Sinir  SinirSavasi  `yaml:"sinir"`
+	Jungle JungleKurali `yaml:"jungle"`
 
 	Map   *Harita               `yaml:"-"`
 	Times [][2]int              `yaml:"-"` // [saat, dakika]
@@ -695,6 +698,36 @@ type SinirSavasi struct {
 	KazananXPBonusu  float64  `yaml:"kazanan_xp_bonusu"`  // kazanan ırk bu oranda fazla XP alır
 	KazananBonusSaat float64  `yaml:"kazanan_bonus_saat"` // ... bu kadar saat
 	AzIrkSavunma     float64  `yaml:"az_irk_savunma"`     // savaşta sayıca az olan ırkın savunma bonusu
+}
+
+// JungleKurali: Jungle etkinliğinin kuralları (Yavuz kurgusu 17.12.2026; etkinlikler.yaml → tur: jungle).
+// Koordinatlar haritanın kendi koordinatıdır. Aşamalar birinci ırkın (kampı güneyde) koridorunu tarif eder;
+// ikinci ırkınki arenanın ortasından aynalanır (z' = 2 × arena.z - z).
+type JungleKurali struct {
+	EnAzUye         int           `yaml:"en_az_uye"`        // partide en az bu kadar kişi olmalı
+	KoridorGenislik float32       `yaml:"koridor_genislik"` // aşamaların geçtiği koridorun genişliği (m)
+	Arena           JungleArena   `yaml:"arena"`
+	Boss            string        `yaml:"boss"` // canavarlar.yaml kodu
+	Asamalar        []JungleAsama `yaml:"asamalar"`
+
+	BossDef *Monster  `yaml:"-"`
+	Gates   []float32 `yaml:"-"` // birinci ırkın kapılarının z'si: kamp→1. aşama, ..., 4. aşama→arena
+}
+
+// JungleArena: 5. aşama, ırkların karşılaştığı engelsiz yuvarlak alan.
+type JungleArena struct {
+	X       float32 `yaml:"x"`
+	Z       float32 `yaml:"z"`
+	Yaricap float32 `yaml:"yaricap"`
+}
+
+// JungleAsama: koridordaki bir aşama (birinci ırk için z aralığı) ve yaratıkları.
+type JungleAsama struct {
+	Ad         string     `yaml:"ad"`
+	Z          [2]float32 `yaml:"z"`
+	Canavarlar []string   `yaml:"canavarlar"` // "kod xADET"
+
+	Mobs []MonsterCount `yaml:"-"`
 }
 
 // Bayrak: Sınır Savaşı haritasındaki bir bayrak (haritanın kendi koordinatı).
@@ -845,9 +878,34 @@ type BoxRoll struct {
 }
 
 type Box struct {
-	Esya   string    `yaml:"esya"`
-	Gold   [2]int64  `yaml:"gold"`
-	Icerik []BoxRoll `yaml:"icerik"`
+	Esya     string       `yaml:"esya"`
+	Gold     [2]int64     `yaml:"gold"`
+	Icerik   []BoxRoll    `yaml:"icerik"`
+	Rastgele *BoxRastgele `yaml:"rastgele"` // varsa ayrıca eşya listesinden kesin 1 eşya (Jungle taşları)
+}
+
+// BoxRastgele: kutudan (taştan) esyalar.yaml'daki belli türlerden kesin bir eşya çıkar. Eşyanın şansı
+// seviyesi her "yarilanma" kadar artınca yarıya iner (yüksek seviye en düşük olasılık); nadir ve unique
+// eşyaların şansı ayrıca çarpanla küçülür. "kaynak: boss" eşyalar (sadece bosstan) hiç çıkmaz.
+type BoxRastgele struct {
+	Turler    []string `yaml:"turler"`    // silah, yuzuk, kupe, kolye, kemer...
+	Yarilanma float64  `yaml:"yarilanma"` // seviye
+	Nadir     float64  `yaml:"nadir"`     // nadir eşyaların şans çarpanı
+	Unique    float64  `yaml:"unique"`    // unique eşyaların şans çarpanı
+
+	Items   []*Item   `yaml:"-"`
+	Weights []float64 `yaml:"-"`
+	Total   float64   `yaml:"-"`
+}
+
+// Chance, eşyanın bu kutudan çıkma olasılığı (0..1); kutuda yoksa 0.
+func (r *BoxRastgele) Chance(kod string) float64 {
+	for i, it := range r.Items {
+		if it.Kod == kod {
+			return r.Weights[i] / r.Total
+		}
+	}
+	return 0
 }
 
 type boxesFile struct {
@@ -1457,6 +1515,9 @@ func Load(dir string) (*Data, error) {
 				bad("kutular.yaml: %s: %s şansı 0 ile 100 arasında olmalı (yüzde)", b.Esya, r.Esya)
 			}
 		}
+		if r := b.Rastgele; r != nil {
+			d.buildBoxRandom(b, r, bad)
+		}
 		d.Boxes[b.Esya] = b
 	}
 	for _, it := range d.ItemOrder {
@@ -1717,7 +1778,7 @@ func (d *Data) loadEvents(ef *eventsFile, bad func(string, ...any)) {
 			}
 			e.Days[wd] = true
 		}
-		for _, k := range append([]string{e.Odul.Herkes}, e.Odul.Sira...) {
+		for _, k := range append(append([]string{e.Odul.Herkes}, e.Odul.Sira...), e.Odul.Kazanan...) {
 			if k != "" && d.Items[k] == nil {
 				bad("etkinlikler.yaml: %s: ödül %q esyalar.yaml'da yok", e.Kod, k)
 			}
@@ -1737,23 +1798,7 @@ func (d *Data) loadEvents(ef *eventsFile, bad func(string, ...any)) {
 				e.DogmaYaricap = 30
 			}
 			for wi, wave := range e.Dalgalar {
-				var mc []MonsterCount
-				for _, s := range wave {
-					kod, n := strings.TrimSpace(s), 1
-					if a, b, ok := strings.Cut(kod, " x"); ok {
-						v, err := strconv.Atoi(strings.TrimSpace(b))
-						if err != nil || v < 1 || v > 50 {
-							bad("etkinlikler.yaml: %s: %d. dalga: %q anlaşılmadı (örnek: \"gulyabani x6\", en fazla 50)", e.Kod, wi+1, s)
-							continue
-						}
-						kod, n = strings.TrimSpace(a), v
-					}
-					if d.Monsters[kod] == nil {
-						bad("etkinlikler.yaml: %s: %d. dalga: canavar %q canavarlar.yaml'da yok", e.Kod, wi+1, kod)
-						continue
-					}
-					mc = append(mc, MonsterCount{Monster: kod, Count: n})
-				}
+				mc := d.parseMonsterCounts(fmt.Sprintf("etkinlikler.yaml: %s: %d. dalga", e.Kod, wi+1), wave, bad)
 				if len(mc) == 0 {
 					bad("etkinlikler.yaml: %s: %d. dalga boş", e.Kod, wi+1)
 				}
@@ -1784,10 +1829,120 @@ func (d *Data) loadEvents(ef *eventsFile, bad func(string, ...any)) {
 				sv.KazananBonusSaat < 0 || sv.AzIrkSavunma < 0 {
 				bad("etkinlikler.yaml: %s: sinir değerleri eksik ya da eksi", e.Kod)
 			}
+		case "jungle":
+			d.checkJungle(e, bad)
 		default:
-			bad("etkinlikler.yaml: %s: tur %q tanınmıyor (dalga, hazine veya sinir)", e.Kod, e.Tur)
+			bad("etkinlikler.yaml: %s: tur %q tanınmıyor (dalga, hazine, sinir veya jungle)", e.Kod, e.Tur)
 		}
 		d.Events = append(d.Events, e)
+	}
+}
+
+// buildBoxRandom, rastgele kutunun eşya listesini ve ağırlıklarını hazırlar.
+func (d *Data) buildBoxRandom(b *Box, r *BoxRastgele, bad func(string, ...any)) {
+	if len(r.Turler) == 0 || r.Yarilanma <= 0 || r.Nadir < 0 || r.Unique < 0 {
+		bad("kutular.yaml: %s: rastgele: turler boş olamaz, yarilanma > 0, nadir/unique eksi olamaz", b.Esya)
+		return
+	}
+	turler := map[string]bool{}
+	for _, t := range r.Turler {
+		turler[t] = true
+	}
+	r.Items, r.Weights, r.Total = nil, nil, 0
+	for _, it := range d.ItemOrder {
+		if !turler[it.Tur] || it.Kaynak == "boss" || it.IsBox() {
+			continue
+		}
+		wgt := math.Pow(0.5, float64(max(it.Seviye, 1)-1)/r.Yarilanma)
+		switch {
+		case it.Unique:
+			wgt *= r.Unique
+		case it.Nadir:
+			wgt *= r.Nadir
+		}
+		if wgt <= 0 {
+			continue
+		}
+		r.Items = append(r.Items, it)
+		r.Weights = append(r.Weights, wgt)
+		r.Total += wgt
+	}
+	if len(r.Items) == 0 {
+		bad("kutular.yaml: %s: rastgele: bu türlerde eşya yok", b.Esya)
+	}
+}
+
+// parseMonsterCounts, ["gulyabani x6", "kara_ayi"] gibi bir listeyi okur.
+func (d *Data) parseMonsterCounts(where string, list []string, bad func(string, ...any)) []MonsterCount {
+	var mc []MonsterCount
+	for _, s := range list {
+		kod, n := strings.TrimSpace(s), 1
+		if a, b, ok := strings.Cut(kod, " x"); ok {
+			v, err := strconv.Atoi(strings.TrimSpace(b))
+			if err != nil || v < 1 || v > 50 {
+				bad("%s: %q anlaşılmadı (örnek: \"gulyabani x6\", en fazla 50)", where, s)
+				continue
+			}
+			kod, n = strings.TrimSpace(a), v
+		}
+		if d.Monsters[kod] == nil {
+			bad("%s: canavar %q canavarlar.yaml'da yok", where, kod)
+			continue
+		}
+		mc = append(mc, MonsterCount{Monster: kod, Count: n})
+	}
+	return mc
+}
+
+// checkJungle, Jungle etkinliğinin haritasını, aşamalarını ve boss'unu doğrular.
+func (d *Data) checkJungle(e *Event, bad func(string, ...any)) {
+	j := &e.Jungle
+	if e.Map != nil && (!e.Map.PvP || len(e.Map.Kamplar) != 2) {
+		bad("etkinlikler.yaml: %s: Jungle haritası pvp: true olmalı ve iki ırk kampı olmalı", e.Kod)
+	}
+	if j.EnAzUye < 1 {
+		j.EnAzUye = 1
+	}
+	if j.KoridorGenislik < 20 {
+		bad("etkinlikler.yaml: %s: jungle.koridor_genislik en az 20 olmalı", e.Kod)
+	}
+	if j.Arena.Yaricap < 15 {
+		bad("etkinlikler.yaml: %s: jungle.arena.yaricap en az 15 olmalı", e.Kod)
+	}
+	if j.BossDef = d.Monsters[j.Boss]; j.BossDef == nil {
+		bad("etkinlikler.yaml: %s: jungle.boss %q canavarlar.yaml'da yok", e.Kod, j.Boss)
+	}
+	if len(j.Asamalar) == 0 {
+		bad("etkinlikler.yaml: %s: Jungle'da en az bir aşama olmalı", e.Kod)
+		return
+	}
+	j.Gates = nil
+	prev := float32(-1)
+	for i := range j.Asamalar {
+		a := &j.Asamalar[i]
+		if a.Z[1] <= a.Z[0] || (prev >= 0 && a.Z[0] != prev) {
+			bad("etkinlikler.yaml: %s: %d. aşama: z [başlangıç, bitiş] artan olmalı ve önceki aşamanın bittiği yerden başlamalı", e.Kod, i+1)
+		}
+		prev = a.Z[1]
+		j.Gates = append(j.Gates, a.Z[0])
+		a.Mobs = d.parseMonsterCounts(fmt.Sprintf("etkinlikler.yaml: %s: %d. aşama", e.Kod, i+1), a.Canavarlar, bad)
+		if len(a.Mobs) == 0 {
+			bad("etkinlikler.yaml: %s: %d. aşamada yaratık yok", e.Kod, i+1)
+		}
+	}
+	j.Gates = append(j.Gates, prev)
+	if prev >= j.Arena.Z || prev < j.Arena.Z-j.Arena.Yaricap-5 {
+		bad("etkinlikler.yaml: %s: son aşama arenanın kenarında (z ≈ %.0f) bitmeli", e.Kod, j.Arena.Z-j.Arena.Yaricap)
+	}
+	if h := e.Map; h != nil && len(h.Kamplar) == 2 {
+		k1, k2 := h.Kamplar[0], h.Kamplar[1]
+		if k1[1] >= j.Gates[0] || 2*j.Arena.Z-k2[1] >= j.Gates[0] ||
+			abs32(k1[0]-j.Arena.X) > j.KoridorGenislik/2 || abs32(k2[0]-j.Arena.X) > j.KoridorGenislik/2 {
+			bad("etkinlikler.yaml: %s: ırk kampları koridorda, 1. aşamanın önünde olmalı", e.Kod)
+		}
+		if 2*j.Arena.Z-j.Gates[0] > h.Size {
+			bad("etkinlikler.yaml: %s: ikinci ırkın koridoru haritaya sığmıyor", e.Kod)
+		}
 	}
 }
 
