@@ -326,6 +326,18 @@ public static partial class HudArt
                 ci.DrawLine(c + new Vector2(-s * 0.3f, -s * 0.42f), c + new Vector2(-s * 0.3f, s * 0.42f), col, s * 0.07f, true);
                 Poly(ci, c, s, 0, col, -0.55f, -0.8f, 0.7f, -0.55f, -0.55f, -0.05f);
                 break;
+            case "store":
+                // Alışveriş çantası ve üstünde değerli taş (tek renkte taş, çantadan oyulmuş gibi görünür)
+                Poly(ci, c, s, 0, col, -0.62f, -0.28f, 0.62f, -0.28f, 0.72f, 0.82f, -0.72f, 0.82f);
+                ci.DrawArc(c + new Vector2(0, -s * 0.14f), s * 0.17f, Mathf.Pi, Mathf.Tau, 16, col, s * 0.06f, true);
+                {
+                    var gem = mono ? new Color(0.06f, 0.07f, 0.11f, col.A) : new Color(0.2f, 0.75f, 0.95f, col.A);
+                    var facet = mono ? new Color(col, col.A * 0.45f) : new Color(0.75f, 0.95f, 1f, col.A);
+                    var gc = c + new Vector2(0, s * 0.15f);
+                    Poly(ci, gc, s * 0.4f, 0, gem, 0, -0.9f, 0.75f, -0.25f, 0, 0.95f, -0.75f, -0.25f);
+                    Poly(ci, gc, s * 0.4f, 0, facet, 0, -0.9f, 0.3f, -0.25f, -0.3f, -0.25f);
+                }
+                break;
             case "ors":
                 // Örs ve çekiç
                 Poly(ci, c, s, 0, col, -0.75f, 0.1f, 0.75f, 0.1f, 0.45f, 0.35f, 0.25f, 0.35f, 0.3f, 0.7f, -0.3f, 0.7f, -0.25f, 0.35f, -0.45f, 0.35f);
