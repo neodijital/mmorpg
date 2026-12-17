@@ -679,13 +679,18 @@ public partial class SelectionRing : MeshInstance3D
     ShaderMaterial _mat;
     float _radius = 0.8f;
     double _pop;
+    bool _far;
 
-    /// Renkler: düşman (canavar, düşman ırktan oyuncu), parti arkadaşı, dost oyuncu, NPC/tezgâh/sandık.
-    public static readonly Color Enemy = new(1f, 0.22f, 0.16f);
+    /// Renkler: düşman oyuncu kırmızı, dost oyuncu (ve parti arkadaşı) yeşil, canavar sarı (boss turuncu),
+    /// NPC/tezgâh/sandık açık mavi. Hedef 14 m'den uzaksa halka sönük (Far).
+    public static readonly Color Enemy = new(1f, 0.2f, 0.15f);
+    public static readonly Color Monster = new(1f, 0.85f, 0.2f);
     public static readonly Color Boss = new(1f, 0.5f, 0.1f);
-    public static readonly Color Party = new(0.35f, 1f, 0.45f);
-    public static readonly Color Friend = new(0.35f, 0.75f, 1f);
-    public static readonly Color Npc = new(1f, 0.82f, 0.3f);
+    public static readonly Color Party = new(0.3f, 1f, 0.55f);
+    public static readonly Color Friend = new(0.35f, 0.95f, 0.4f);
+    public static readonly Color Npc = new(0.6f, 0.85f, 1f);
+    /// Bu uzaklıktan (m) ötedeki hedefin halkası sönük çizilir (menzil dışı olduğu ilk bakışta anlaşılsın).
+    public const float FarDistance = 14f;
 
     const string Code = @"
 shader_type spatial;
@@ -733,6 +738,9 @@ void fragment() {
 
     public void SetColor(Color c) => _mat?.SetShaderParameter("col", c);
 
+    /// Halkayı sönük/parlak çizer (oyunda uzaklığa göre kendisi ayarlar; vitrin için).
+    public void SetDim(bool dim) { _far = dim; _mat?.SetShaderParameter("glow", dim ? 0.35f : 1f); }
+
     /// Seçilince kısa bir büyükten küçülme hareketi.
     public void Pop() => _pop = 0.18;
 
@@ -756,19 +764,34 @@ void fragment() {
             k = 1f + 0.35f * (float)Mathf.Max(_pop / 0.18, 0);
         }
         float s = _radius / 0.70f * k; // shader'da çember UV yarıçapı 0.70
+        // Uzaktaki hedef: halka sönük (yarı saydam, nabızsız gibi).
+        if (LocalPlayer.Instance is { } me && me != owner)
+        {
+            bool far = me.GlobalPosition.DistanceTo(o) > FarDistance;
+            if (far != _far) { _far = far; _mat?.SetShaderParameter("glow", far ? 0.35f : 1f); }
+        }
         float y = Mathf.Max(o.Y, WorldBuilder.GroundHeight(o.X, o.Z)) + 0.06f;
         GlobalTransform = new Transform3D(new Basis(x * s, n * s, z * s), new Vector3(o.X, y, o.Z));
     }
 }
 
-/// Yükselip kaybolan hasar/iyileştirme yazısı.
+/// Yükselip kaybolan hasar/iyileştirme yazısı. Kalabalıkta üst üste binmesin diye ekranda küçük rastgele kaydırma
+/// alır ve aynı hedefe art arda gelenler bir satır yukarıdan başlar. Dirençli büyüde yanında küçük kalkan simgesi.
 public partial class FloatingText : Label3D
 {
     double _life;
     const double Duration = 1.1;
     Vector3 _start;
+    uint _target;
+    int _slot, _span = 1;
 
-    public static void Spawn(Node parent, Vector3 pos, string text, Color color, float size = 1f)
+    // Hedef başına son yazılar: yeni gelen, henüz yükselmemiş olanın üstüne binmesin.
+    static readonly System.Collections.Generic.Dictionary<uint, System.Collections.Generic.List<FloatingText>> Live = new();
+
+    public static void Spawn(Node parent, Vector3 pos, string text, Color color, float size = 1f) =>
+        Spawn(parent, 0, pos, text, color, size);
+
+    public static void Spawn(Node parent, uint target, Vector3 pos, string text, Color color, float size = 1f, Texture2D icon = null)
     {
         var t = new FloatingText
         {
@@ -783,8 +806,38 @@ public partial class FloatingText : Label3D
             NoDepthTest = true,
             RenderPriority = 20,
         };
+        // Aynı hedefin yazıları: ilk boş satır (0, 1, 2...; satır ekranda ~60 px yukarı). Büyük yazı (kritik) iki satır kaplar.
+        int span = size > 1.2f ? 2 : 1;
+        int slot = 0;
+        if (target != 0)
+        {
+            if (!Live.TryGetValue(target, out var list)) Live[target] = list = new();
+            list.RemoveAll(x => !IsInstanceValid(x) || x._life > 0.5);
+            bool Busy(int s) => list.Exists(x => s >= x._slot && s < x._slot + x._span);
+            while (slot < 6 && (Busy(slot) || (span == 2 && Busy(slot + 1)))) slot++;
+            list.Add(t);
+        }
+        t._target = target;
+        t._slot = slot;
+        t._span = span;
+        // Ekranda rastgele kaydırma (piksel; FixedSize olduğu için uzaklıktan bağımsız). Offset yazının kendi pikseliyle:
+        // büyük yazıda aynı ekran mesafesi için size'a bölünür.
+        float y = (slot + (span - 1) * 0.5f) * 60f + (float)GD.RandRange(-6, 6);
+        t.Offset = new Vector2((float)GD.RandRange(-34, 34) / size, y / size);
+        if (icon != null)
+        {
+            var font = t.Font ?? ThemeDB.FallbackFont;
+            float w = font.GetStringSize(text, HorizontalAlignment.Left, -1, t.FontSize).X;
+            t.AddChild(new Sprite3D
+            {
+                Texture = icon, Modulate = new Color(0.85f, 0.9f, 1f), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+                FixedSize = true, PixelSize = 0.0009f * size * 44f / 128f, Shaded = false, NoDepthTest = true, RenderPriority = 21,
+                AlphaCut = SpriteBase3D.AlphaCutMode.Discard,
+                Offset = new Vector2((t.Offset.X + w * 0.5f + 28f) * 128f / 44f, t.Offset.Y * 128f / 44f),
+            });
+        }
         parent.AddChild(t);
-        t._start = pos + new Vector3((float)GD.RandRange(-0.3, 0.3), 0, (float)GD.RandRange(-0.3, 0.3));
+        t._start = pos + new Vector3((float)GD.RandRange(-0.15, 0.15), 0, (float)GD.RandRange(-0.15, 0.15));
         t.GlobalPosition = t._start;
     }
 
@@ -796,6 +849,16 @@ public partial class FloatingText : Label3D
         var m = Modulate;
         m.A = 1 - k * k;
         Modulate = m;
+        foreach (var c in GetChildren()) if (c is Sprite3D sp) sp.Modulate = sp.Modulate with { A = m.A };
         if (_life >= Duration) QueueFree();
+    }
+
+    public override void _ExitTree()
+    {
+        if (_target != 0 && Live.TryGetValue(_target, out var list))
+        {
+            list.Remove(this);
+            if (list.Count == 0) Live.Remove(_target);
+        }
     }
 }

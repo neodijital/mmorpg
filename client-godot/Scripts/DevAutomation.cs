@@ -101,6 +101,7 @@ public partial class DevAutomation : Node
             if (a == "--isilti") { await AuraLineup(); return; }
             if (a == "--efekt") { await RevealShowcase(); return; }
             if (a == "--halka") { await RingLineup(); return; }
+            if (a == "--okunurluk") { await ReadabilityShowcase(); return; }
         }
         await Wait(1.0);
         await Shot("giris");
@@ -2040,7 +2041,7 @@ public partial class DevAutomation : Node
             return n;
         }
         var kurt = new MonsterView { Name = "kurt" };
-        Put(kurt, -9f, 0, "Canavar", 0.7f, SelectionRing.Enemy, 1.2f); kurt.Setup(new MonsterDef { Id = "boz_kurt", Scale = 0.9f });
+        Put(kurt, -9f, 0, "Canavar", 0.7f, SelectionRing.Monster, 1.2f); kurt.Setup(new MonsterDef { Id = "boz_kurt", Scale = 0.9f });
         var dev = new MonsterView { Name = "dev" };
         Put(dev, -4.5f, 0, "Boss", 1.3f, SelectionRing.Boss, 2.6f); dev.Setup(new MonsterDef { Id = "tas_dev", Scale = 1.6f });
         var c1 = new CharacterView { Name = "dusman" };
@@ -2066,6 +2067,103 @@ public partial class DevAutomation : Node
         cam.LookAt(stage.Position + new Vector3(1.5f, 0.8f, 0));
         await Wait(0.3);
         await Shot("halka_yakin");
+    }
+
+    /// Sunucusuz PvP okunabilirlik vitrini (Okunurluk.cs): ırk renkli adlar ve sınıf simgeleri (kendi ırkımız İnsan),
+    /// PvP halkası ve omuzluklar, kontrol simgeleri ve kalan süre (başın üstünde ve HUD'da), hedef halkası renkleri
+    /// (yakın / 14 m'den uzak sönük), element renkli hasar sayıları, kritik, iyileştirme, dirençli büyüde kalkan.
+    async Task ReadabilityShowcase()
+    {
+        await Wait(0.5);
+        GameUI.Instance.Visible = false;
+        var stage = new Node3D { Name = "Vitrin", Position = new Vector3(0, 400, 0) };
+        GetTree().Root.AddChild(stage);
+        stage.AddChild(new MeshInstance3D
+        {
+            Mesh = new PlaneMesh { Size = new Vector2(120, 60), Material = new StandardMaterial3D { AlbedoColor = new Color(0.36f, 0.48f, 0.27f) } },
+        });
+        var me = Faction.First;
+        var tags = new System.Collections.Generic.List<(NameTag tag, Node3D at)>();
+        Node3D Char(CharacterClass cls, Faction race, string ad, float x, float z, string[] fx, int[] ms, Color? ring = null, bool dim = false)
+        {
+            var n = new Node3D { Name = ad };
+            stage.AddChild(n);
+            n.Position = new Vector3(x, 0, z);
+            var v = new CharacterView { Name = "View" };
+            n.AddChild(v);
+            v.Setup(cls, race);
+            var tag = new NameTag { Name = "Tag" };
+            n.AddChild(tag);
+            tag.SetHeight(v.NameTagHeight);
+            tag.Set(ad, Irk.AdRengi(race, me));
+            tag.SetOutline(Irk.AdCizgi(race, me));
+            tag.SetClassIcon(Simge.Sinif(cls), race != me ? Irk.Ikinci(race) : new Color(0.9f, 0.9f, 0.9f));
+            var sure = new EtkiSureleri();
+            sure.Guncelle(new object(), fx, ms);
+            tag.SetEffects(fx, sure);
+            var pvp = new PvpIsaret { Name = "PvpIsaret", Zorla = true };
+            n.AddChild(pvp);
+            pvp.Setup(v, race);
+            if (ring is Color rc)
+            {
+                var r = new SelectionRing { Name = "Halka" };
+                n.AddChild(r);
+                r.Setup(0.75f, rc);
+                r.SetDim(dim);
+            }
+            return n;
+        }
+        Char(CharacterClass.ClassWarrior, Faction.First, "Arslan", -6f, 0, new[] { "don" }, new[] { 9400 }, SelectionRing.Friend);
+        Char(CharacterClass.ClassMage, Faction.First, "Meltem", -2.5f, 1.5f, new string[0], new int[0]);
+        Char(CharacterClass.ClassRogue, Faction.Second, "Sylvar", 1.5f, 0, new[] { "sersem", "yavas" }, new[] { 7800, 15200 }, SelectionRing.Enemy);
+        Char(CharacterClass.ClassPriest, Faction.Second, "Elowen", 5f, 1.5f, new[] { "kok", "susturma" }, new[] { 8600, 12100 });
+        Char(CharacterClass.ClassWarrior, Faction.Second, "Thalor", 9f, -13f, new[] { "kor" }, new[] { 9900 }, SelectionRing.Enemy, true);
+        var mn = new Node3D { Name = "kurt" };
+        stage.AddChild(mn);
+        mn.Position = new Vector3(-10f, 0, -4f);
+        var kurt = new MonsterView { Name = "Canavar" };
+        mn.AddChild(kurt);
+        kurt.Setup(new MonsterDef { Id = "boz_kurt", Scale = 1f });
+        var mr = new SelectionRing { Name = "Halka" };
+        mn.AddChild(mr);
+        mr.Setup(0.9f, SelectionRing.Monster);
+
+        // HUD'daki kontrol satırları (kendi karakterin ve hedefin).
+        var layer = new CanvasLayer { Layer = 5 };
+        stage.AddChild(layer);
+        var hudSure = new EtkiSureleri();
+        hudSure.Guncelle(new object(), new[] { "sersem", "yavas" }, new[] { 7800, 15200 });
+        var myRow = new KontrolSatiri(60);
+        layer.AddChild(myRow);
+        UiKit.Corner(myRow, 0.5f, 0.92f, Vector2.Zero, new Vector2(520, 90));
+        myRow.Set(new[] { "sersem", "yavas" }, hudSure);
+
+        var cam = new Camera3D { Fov = 42 };
+        stage.AddChild(cam);
+        cam.Position = new Vector3(0, 5.5f, 15f);
+        cam.LookAt(stage.Position + new Vector3(0, 1.2f, -1f));
+        cam.MakeCurrent();
+        await Wait(2.0);
+        await Shot("okunurluk_genel");
+
+        // Hasar sayıları: kurdun üstüne art arda (kalabalıkta üst üste binmesin), element renkleri, kritik, iyileştirme.
+        var head = mn.GlobalPosition + new Vector3(0, 1.8f, 0);
+        var shield = Simge.Al("durum/direnc");
+        FloatingText.Spawn(stage, 77, head, "124", Element.Alev);
+        FloatingText.Spawn(stage, 77, head, "96", Element.Buz, 1f, shield);
+        FloatingText.Spawn(stage, 77, head, "412!", Element.Yildirim.Lightened(0.15f), 1.6f);
+        FloatingText.Spawn(stage, 77, head, "58", Colors.White);
+        var head2 = stage.GlobalPosition + new Vector3(-6f, 2.4f, 0);
+        FloatingText.Spawn(stage, 78, head2, "+230", new Color(0.4f, 1f, 0.45f));
+        await Wait(0.2);
+        cam.Position = new Vector3(-6f, 3.6f, 7.5f);
+        cam.LookAt(stage.Position + new Vector3(-5f, 1.4f, -2f));
+        await Wait(0.15);
+        await Shot("okunurluk_hasar");
+        cam.Position = new Vector3(3.2f, 2.6f, 5.2f);
+        cam.LookAt(stage.Position + new Vector3(3.2f, 1.5f, 0.5f));
+        await Wait(0.8);
+        await Shot("okunurluk_yakin");
     }
 
     async Task MonsterLineup(bool yeni)

@@ -120,19 +120,25 @@ public partial class WorldView : Node3D
         bool mine = c.AttackerId == myId;
         bool onMe = c.TargetId == myId;
         if (!mine && !onMe) return; // başkalarının vuruşları ekranı doldurmasın
+        // Büyü hasarı elementinin renginde (ateş turuncu, buz camgöbeği, yıldırım mor), kritik daha büyük,
+        // iyileştirme yeşil. Hedefin direnci yüksekse sayının yanında küçük kalkan (sunucu: CombatEvent.resisted).
+        var elem = Element.OfSkill(c.SkillId);
+        var shield = c.Resisted ? Simge.Al("durum/direnc") : null;
         switch (c.Kind)
         {
             case CombatKind.Miss:
-                FloatingText.Spawn(this, pos, "Iska", new Color(0.8f, 0.8f, 0.8f), 0.8f);
+                FloatingText.Spawn(this, c.TargetId, pos, "Iska", new Color(0.8f, 0.8f, 0.8f), 0.8f);
                 break;
             case CombatKind.Heal:
-                FloatingText.Spawn(this, pos, "+" + c.Amount, new Color(0.4f, 1f, 0.45f));
+                FloatingText.Spawn(this, c.TargetId, pos, "+" + c.Amount, new Color(0.4f, 1f, 0.45f));
                 break;
             case CombatKind.Crit:
-                FloatingText.Spawn(this, pos, c.Amount + "!", new Color(1f, 0.85f, 0.2f), 1.5f);
+                FloatingText.Spawn(this, c.TargetId, pos, c.Amount + "!",
+                    elem != Elem.Yok ? Element.Renk(elem).Lightened(0.15f) : new Color(1f, 0.85f, 0.2f), 1.6f, shield);
                 break;
             default:
-                FloatingText.Spawn(this, pos, c.Amount.ToString(), onMe ? new Color(1f, 0.35f, 0.3f) : Colors.White);
+                var col = elem != Elem.Yok ? Element.Renk(elem) : onMe ? new Color(1f, 0.35f, 0.3f) : Colors.White;
+                FloatingText.Spawn(this, c.TargetId, pos, c.Amount.ToString(), col, 1f, shield);
                 break;
         }
     }

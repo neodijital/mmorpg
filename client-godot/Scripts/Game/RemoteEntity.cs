@@ -22,6 +22,10 @@ public partial class RemoteEntity : Node3D
     public int MaxHp { get; private set; }
     public bool Dead { get; private set; }
     public uint OwnerId { get; private set; }
+    /// Üstündeki etkiler ve bitiş zamanları (başın üstünde ve hedef çerçevesinde kalan süre).
+    public Google.Protobuf.Collections.RepeatedField<string> Effects { get; private set; }
+    public readonly EtkiSureleri Sureler = new();
+    PvpIsaret _pvp;
     /// Pazar tezgâhının tabelası.
     public string Title { get; private set; } = "";
 
@@ -153,15 +157,22 @@ public partial class RemoteEntity : Node3D
                 TopHeight = View.NameTagHeight + View.MountLift;
                 _companionId = info.Companion ?? "";
                 _companion = CompanionView.Sync(this, _companion, info.Dead ? null : _companionId, View, () => View?.MountLift ?? 0f, false);
+                // Öbür ırkın adı ırk renginde (İnsan mavi-altın, Elf yeşil-gümüş), kendi ırkın beyaz; solunda sınıf simgesi.
                 bool enemy = myFaction != Faction.None && info.Faction != Faction.None && info.Faction != myFaction;
-                Tag.Set(info.Name, enemy ? new Color(1f, 0.4f, 0.35f) : Colors.White);
+                Tag.Set(info.Name, Irk.AdRengi(info.Faction, myFaction));
+                Tag.SetOutline(Irk.AdCizgi(info.Faction, myFaction));
+                Tag.SetClassIcon(Simge.Sinif(info.Class), enemy ? Irk.Ikinci(info.Faction) : new Color(0.9f, 0.9f, 0.9f));
+                if (_pvp == null) { _pvp = new PvpIsaret { Name = "PvpIsaret" }; AddChild(_pvp); }
+                _pvp.Setup(View, info.Faction);
                 Tag.SetTitle(info.Title); // haftanın PvP unvanı (yoksa boş)
                 _hp ??= Add(new HpBar { Name = "Can" });
                 break;
             }
         }
         Tag.SetHeight(TopHeight);
-        Tag.SetEffects(info.Effects);
+        Effects = info.Effects;
+        Sureler.Guncelle(info, info.Effects, info.EffectMs);
+        Tag.SetEffects(info.Effects, Sureler);
         if (_hp != null) _hp.Position = new Vector3(0, TopHeight - 0.25f, 0);
         SetHp(info.Hp, info.MaxHp, info.Dead);
     }

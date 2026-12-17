@@ -1611,13 +1611,16 @@ type EntityInfo struct {
 	Weapon string `protobuf:"bytes,21,opt,name=weapon,proto3" json:"weapon,omitempty"`
 	Mount  string `protobuf:"bytes,25,opt,name=mount,proto3" json:"mount,omitempty"` // oyuncuda: bindiği binek (MountDef.id; boşsa yaya)
 	// Üstündeki süreli etkiler (kurgu 4.1): sersem, don, kok, kor, yavas, gorunmez, alinan_hasar, saldiri, zirh,
-	// buyu_hasari, kalkan, mana_kalkani, dayaniklilik, kontrol_bagisikligi. Değişince spawns ile yeniden gelir.
+	// buyu_hasari, kalkan, mana_kalkani, dayaniklilik, kontrol_bagisikligi, susturma, iyilestirme_azaltma. Değişince spawns ile yeniden gelir.
 	Effects []string `protobuf:"bytes,26,rep,name=effects,proto3" json:"effects,omitempty"`
 	// Oyuncuda: kuşandığı silahın yükseltme artısı (+0 … +10). İstemci silahın ışıltısını buna göre çizer
 	// (unique her artıda, nadir +8'den, yüksek kademe +7'den, orta/hafif +8'den pembe). Değişince spawns ile yeniden gelir.
 	WeaponPlus int32 `protobuf:"varint,27,opt,name=weapon_plus,json=weaponPlus,proto3" json:"weapon_plus,omitempty"`
 	// Oyuncuda: yanında uçan yardımcısı (CompanionDef.id; boşsa yok). Çağırınca/gönderince spawns ile yeniden gelir.
-	Companion     string `protobuf:"bytes,28,opt,name=companion,proto3" json:"companion,omitempty"`
+	Companion string `protobuf:"bytes,28,opt,name=companion,proto3" json:"companion,omitempty"`
+	// effects ile aynı sırada: her etkinin bu paket gönderilirken kalan süresi (ms). İstemci başın üstündeki kontrol
+	// simgesinin yanında geri sayar. Süre tazelenince (aynı etki yeniden gelince) de spawns ile yeniden gelir. 0.51.0+
+	EffectMs      []int32 `protobuf:"varint,29,rep,packed,name=effect_ms,json=effectMs,proto3" json:"effect_ms,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1790,6 +1793,13 @@ func (x *EntityInfo) GetCompanion() string {
 		return x.Companion
 	}
 	return ""
+}
+
+func (x *EntityInfo) GetEffectMs() []int32 {
+	if x != nil {
+		return x.EffectMs
+	}
+	return nil
 }
 
 type EntityMove struct {
@@ -2022,12 +2032,15 @@ func (x *EntityHp) GetDead() bool {
 }
 
 type CombatEvent struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	AttackerId    uint32                 `protobuf:"varint,1,opt,name=attacker_id,json=attackerId,proto3" json:"attacker_id,omitempty"`
-	TargetId      uint32                 `protobuf:"varint,2,opt,name=target_id,json=targetId,proto3" json:"target_id,omitempty"`
-	SkillId       string                 `protobuf:"bytes,3,opt,name=skill_id,json=skillId,proto3" json:"skill_id,omitempty"` // boşsa normal saldırı
-	Amount        int32                  `protobuf:"varint,4,opt,name=amount,proto3" json:"amount,omitempty"`
-	Kind          CombatKind             `protobuf:"varint,5,opt,name=kind,proto3,enum=mmo.CombatKind" json:"kind,omitempty"`
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	AttackerId uint32                 `protobuf:"varint,1,opt,name=attacker_id,json=attackerId,proto3" json:"attacker_id,omitempty"`
+	TargetId   uint32                 `protobuf:"varint,2,opt,name=target_id,json=targetId,proto3" json:"target_id,omitempty"`
+	SkillId    string                 `protobuf:"bytes,3,opt,name=skill_id,json=skillId,proto3" json:"skill_id,omitempty"` // boşsa normal saldırı
+	Amount     int32                  `protobuf:"varint,4,opt,name=amount,proto3" json:"amount,omitempty"`
+	Kind       CombatKind             `protobuf:"varint,5,opt,name=kind,proto3,enum=mmo.CombatKind" json:"kind,omitempty"`
+	// Büyü hasarında hedefin o elementteki direnci yüksekti (hasarın en az direnc_gosterge_orani kadarı emildi):
+	// istemci çarpma efektini sönük çizer, hasar sayısının yanına kalkan koyar. 0.51.0+
+	Resisted      bool `protobuf:"varint,6,opt,name=resisted,proto3" json:"resisted,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2095,6 +2108,13 @@ func (x *CombatEvent) GetKind() CombatKind {
 		return x.Kind
 	}
 	return CombatKind_HIT
+}
+
+func (x *CombatEvent) GetResisted() bool {
+	if x != nil {
+		return x.Resisted
+	}
+	return false
 }
 
 type ChatSend struct {
@@ -2819,6 +2839,7 @@ type PlayerState struct {
 	Effects       []string               `protobuf:"bytes,19,rep,name=effects,proto3" json:"effects,omitempty"`                           // kendi üstümdeki etkiler (EntityInfo.effects ile aynı adlar)
 	PvpWeek       int64                  `protobuf:"varint,20,opt,name=pvp_week,json=pvpWeek,proto3" json:"pvp_week,omitempty"`           // bu haftanın PvP puanı (pazartesi sıfırlanır; kurgu 16.3)
 	PvpTotal      int64                  `protobuf:"varint,21,opt,name=pvp_total,json=pvpTotal,proto3" json:"pvp_total,omitempty"`        // harcanabilir toplam PvP puanı
+	EffectMs      []int32                `protobuf:"varint,22,rep,packed,name=effect_ms,json=effectMs,proto3" json:"effect_ms,omitempty"` // effects ile aynı sırada, her etkinin kalan süresi (ms); 0.51.0+
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2998,6 +3019,13 @@ func (x *PlayerState) GetPvpTotal() int64 {
 		return x.PvpTotal
 	}
 	return 0
+}
+
+func (x *PlayerState) GetEffectMs() []int32 {
+	if x != nil {
+		return x.EffectMs
+	}
+	return nil
 }
 
 type ItemStack struct {
@@ -11020,7 +11048,7 @@ const file_game_proto_rawDesc = "" +
 	"\x06moving\x18\x03 \x01(\bR\x06moving\"M\n" +
 	"\x12PositionCorrection\x12%\n" +
 	"\bposition\x18\x01 \x01(\v2\t.mmo.Vec2R\bposition\x12\x10\n" +
-	"\x03yaw\x18\x02 \x01(\x02R\x03yaw\"\x97\x04\n" +
+	"\x03yaw\x18\x02 \x01(\x02R\x03yaw\"\xb4\x04\n" +
 	"\n" +
 	"EntityInfo\x12\x1b\n" +
 	"\tentity_id\x18\x01 \x01(\rR\bentityId\x12\x12\n" +
@@ -11044,7 +11072,8 @@ const file_game_proto_rawDesc = "" +
 	"\aeffects\x18\x1a \x03(\tR\aeffects\x12\x1f\n" +
 	"\vweapon_plus\x18\x1b \x01(\x05R\n" +
 	"weaponPlus\x12\x1c\n" +
-	"\tcompanion\x18\x1c \x01(\tR\tcompanion\"\x90\x01\n" +
+	"\tcompanion\x18\x1c \x01(\tR\tcompanion\x12\x1b\n" +
+	"\teffect_ms\x18\x1d \x03(\x05R\beffectMs\"\x90\x01\n" +
 	"\n" +
 	"EntityMove\x12\x1b\n" +
 	"\tentity_id\x18\x01 \x01(\rR\bentityId\x12%\n" +
@@ -11063,14 +11092,15 @@ const file_game_proto_rawDesc = "" +
 	"\tentity_id\x18\x01 \x01(\rR\bentityId\x12\x0e\n" +
 	"\x02hp\x18\x02 \x01(\x05R\x02hp\x12\x15\n" +
 	"\x06max_hp\x18\x03 \x01(\x05R\x05maxHp\x12\x12\n" +
-	"\x04dead\x18\x04 \x01(\bR\x04dead\"\xa3\x01\n" +
+	"\x04dead\x18\x04 \x01(\bR\x04dead\"\xbf\x01\n" +
 	"\vCombatEvent\x12\x1f\n" +
 	"\vattacker_id\x18\x01 \x01(\rR\n" +
 	"attackerId\x12\x1b\n" +
 	"\ttarget_id\x18\x02 \x01(\rR\btargetId\x12\x19\n" +
 	"\bskill_id\x18\x03 \x01(\tR\askillId\x12\x16\n" +
 	"\x06amount\x18\x04 \x01(\x05R\x06amount\x12#\n" +
-	"\x04kind\x18\x05 \x01(\x0e2\x0f.mmo.CombatKindR\x04kind\"k\n" +
+	"\x04kind\x18\x05 \x01(\x0e2\x0f.mmo.CombatKindR\x04kind\x12\x1a\n" +
+	"\bresisted\x18\x06 \x01(\bR\bresisted\"k\n" +
 	"\bChatSend\x12*\n" +
 	"\achannel\x18\x01 \x01(\x0e2\x10.mmo.ChatChannelR\achannel\x12\x12\n" +
 	"\x04text\x18\x02 \x01(\tR\x04text\x12\x1f\n" +
@@ -11113,7 +11143,7 @@ const file_game_proto_rawDesc = "" +
 	"\bchest_id\x18\x01 \x01(\rR\achestId\x12\x12\n" +
 	"\x04gold\x18\x02 \x01(\x03R\x04gold\x12$\n" +
 	"\x05items\x18\x03 \x03(\v2\x0e.mmo.ItemStackR\x05items\x12\x16\n" +
-	"\x06closed\x18\x04 \x01(\bR\x06closed\"\xed\x03\n" +
+	"\x06closed\x18\x04 \x01(\bR\x06closed\"\x8a\x04\n" +
 	"\vPlayerState\x12\x14\n" +
 	"\x05level\x18\x01 \x01(\x05R\x05level\x12\x10\n" +
 	"\x03exp\x18\x02 \x01(\x03R\x03exp\x12\x19\n" +
@@ -11138,7 +11168,8 @@ const file_game_proto_rawDesc = "" +
 	"critChance\x12\x18\n" +
 	"\aeffects\x18\x13 \x03(\tR\aeffects\x12\x19\n" +
 	"\bpvp_week\x18\x14 \x01(\x03R\apvpWeek\x12\x1b\n" +
-	"\tpvp_total\x18\x15 \x01(\x03R\bpvpTotal\"b\n" +
+	"\tpvp_total\x18\x15 \x01(\x03R\bpvpTotal\x12\x1b\n" +
+	"\teffect_ms\x18\x16 \x03(\x05R\beffectMs\"b\n" +
 	"\tItemStack\x12\x12\n" +
 	"\x04slot\x18\x01 \x01(\x05R\x04slot\x12\x17\n" +
 	"\aitem_id\x18\x02 \x01(\tR\x06itemId\x12\x14\n" +

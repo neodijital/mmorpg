@@ -82,6 +82,46 @@ func (fx *effects) names(now time.Time) []string {
 	return out
 }
 
+// ends: names ile aynı sırada her etkinin bitiş zamanı (aynı türden birkaç kaynak varsa en geç biteni).
+func (fx *effects) ends(names []string, now time.Time) []time.Time {
+	out := make([]time.Time, len(names))
+	for _, e := range fx.list {
+		if !now.Before(e.until) {
+			continue
+		}
+		if i := slices.Index(names, e.kind); i >= 0 && e.until.After(out[i]) {
+			out[i] = e.until
+		}
+	}
+	return out
+}
+
+// endsMoved: bitiş zamanlarından biri çeyrek saniyeden çok değişti mi (etki tazelendi).
+func endsMoved(a, b []time.Time) bool {
+	if len(a) != len(b) {
+		return true
+	}
+	for i := range a {
+		if d := a[i].Sub(b[i]); d > 250*time.Millisecond || d < -250*time.Millisecond {
+			return true
+		}
+	}
+	return false
+}
+
+// msLeft: bitiş zamanlarından şimdiye kalan süreler (ms), istemciye gider (EntityInfo/PlayerState.effect_ms).
+func msLeft(ends []time.Time) []int32 {
+	if len(ends) == 0 {
+		return nil
+	}
+	now := time.Now()
+	out := make([]int32, len(ends))
+	for i, t := range ends {
+		out[i] = int32(max(0, t.Sub(now).Milliseconds()))
+	}
+	return out
+}
+
 func (fx *effects) stunned(now time.Time) bool {
 	return fx.has(gamedata.FxStun, now) || fx.has(gamedata.FxFreeze, now)
 }
@@ -153,8 +193,10 @@ func (w *World) applyEffect(caster *Player, target *Entity, fx *effects, se game
 // syncFx: varlığın istemciye giden etki listesini yeniler (değiştiyse görenlere yeniden gönderilir).
 func syncFx(e *Entity, fx *effects, now time.Time) {
 	names := fx.names(now)
-	if !slices.Equal(names, e.Effects) {
+	ends := fx.ends(names, now)
+	if !slices.Equal(names, e.Effects) || endsMoved(ends, e.EffectEnds) {
 		e.Effects = names
+		e.EffectEnds = ends
 		e.lookDirty = true
 	}
 }

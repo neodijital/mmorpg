@@ -51,6 +51,7 @@ type Dovus struct {
 	// Boşsa DefaultKontrolKategorileri.
 	KontrolAzalmaKategorileri [][]string `yaml:"kontrol_azalma_kategorileri"`
 	DirencOlcegi              float64    `yaml:"direnc_olcegi"`
+	DirencGostergeOrani       float64    `yaml:"direnc_gosterge_orani"` // istemcide "dirençli" kalkanı bu orandan çok emilince
 }
 
 // DefaultKontrolKategorileri: (a) sersemletme, dondurma, susturma; (b) kök (kafes); (c) körleştirme, yavaşlatma.

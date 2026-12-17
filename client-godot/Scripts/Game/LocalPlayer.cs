@@ -14,6 +14,10 @@ public partial class LocalPlayer : Node3D
     /// Ekran joystick'i buraya yazar (-1..1). Y = ileri.
     public Vector2 MoveInput;
     Google.Protobuf.Collections.RepeatedField<string> _shownFx;
+    PlayerState _shownState;
+    PvpIsaret _pvp;
+    /// Kendi etkilerimizin bitiş zamanları (başın üstünde ve HUD'da kalan süre).
+    public readonly EtkiSureleri Sureler = new();
 
     public float SendInterval = 0.1f;
 
@@ -113,6 +117,9 @@ public partial class LocalPlayer : Node3D
         View.SetWeapon(wpn, wplus);
         Tag.SetHeight(View.NameTagHeight);
         Tag.Set(w.Character.Name, new Color(0.55f, 1f, 0.55f));
+        Tag.SetClassIcon(Simge.Sinif(w.Character.Class), new Color(0.85f, 1f, 0.85f));
+        if (_pvp == null) { _pvp = new PvpIsaret { Name = "PvpIsaret" }; AddChild(_pvp); }
+        _pvp.Setup(View, w.Character.Faction);
         MoveInput = Vector2.Zero;
         AutoTarget = null;
         _wasMoving = false;
@@ -144,10 +151,15 @@ public partial class LocalPlayer : Node3D
         // Sersem, donmuş ya da kafesteyken yürünmez (sunucu da kabul etmez); etkiler adın üstünde görünür.
         var fx = Client.Me?.Effects;
         if (GameTexts.Immobile(fx)) input = Vector2.Zero;
+        if (Client.Me != null && Client.Me != _shownState)
+        {
+            _shownState = Client.Me;
+            Sureler.Guncelle(Client.Me, Client.Me.Effects, Client.Me.EffectMs);
+        }
         if (fx != null && !fx.Equals(_shownFx))
         {
             _shownFx = fx;
-            Tag.SetEffects(fx);
+            Tag.SetEffects(fx, Sureler);
         }
         bool dead = Client.Me?.Dead ?? false;
         View.SetDead(dead);

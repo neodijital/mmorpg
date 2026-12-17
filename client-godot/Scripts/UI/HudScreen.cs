@@ -57,6 +57,7 @@ public partial class HudScreen : UiScreen
     Control _target;
     Label _targetName;
     UiBar _targetHp;
+    KontrolSatiri _targetCc, _myCc;
     Button _partyInviteBtn, _tradeBtn;
     Control _death;
     Label _deathText;
@@ -339,7 +340,14 @@ public partial class HudScreen : UiScreen
         _targetName.AutowrapMode = TextServer.AutowrapMode.Off;
         _targetHp = new UiBar(new Color(0.75f, 0.18f, 0.16f), 30);
         v.AddChild(_targetHp);
+        // Hedefin kontrol etkileri (simge + kalan süre).
+        _targetCc = new KontrolSatiri(40) { Visible = false };
+        v.AddChild(_targetCc);
         _target = p;
+        // Kendi kontrol etkilerin: ekranın ortasında, karakterin hemen altında.
+        _myCc = new KontrolSatiri(60) { Visible = false };
+        AddChild(_myCc);
+        UiKit.Corner(_myCc, 0.5f, 0.64f, new Vector2(0, 0), new Vector2(520, 90));
         _target.Visible = false;
 
         // Dokunduğun oyuncu kendi ırkındansa ve partinde değilse: "Partiye davet".
@@ -862,7 +870,9 @@ public partial class HudScreen : UiScreen
             _targetName.AddThemeColorOverride("font_color", t.Kind == EntityKind.Monster ? new Color(1f, 0.75f, 0.6f) : UiTheme.Text);
             _targetHp.Set(t.MaxHp > 0 ? (float)t.Hp / t.MaxHp : 0, t.MaxHp > 0 ? $"{t.Hp} / {t.MaxHp}" : "");
             if (newTarget) _targetHp.Snap();
+            _targetCc.Set(t.Effects, t.Sureler);
         }
+        _myCc.Set(me?.Effects, LocalPlayer.Instance?.Sureler);
 
         _partyInviteBtn.Visible = CanInvite(t);
         _tradeBtn.Visible = t != null && t.Kind == EntityKind.Player && t.EntityId != Client.MyEntityId && !Client.InTrade;

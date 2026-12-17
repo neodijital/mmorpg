@@ -46,6 +46,7 @@ type Entity struct {
 	Mount      string   // oyuncunun bindiği binek (boşsa yaya)
 	Companion  string   // oyuncunun yanındaki yardımcı (peri; boşsa yok)
 	Effects    []string // üstündeki etkiler (effects.go): sersem, gorunmez... istemci gösterir
+	EffectEnds []time.Time // Effects ile aynı sırada bitiş zamanları (istemciye kalan ms olarak gider)
 
 	lookDirty bool // görünüşü (silahı) değişti: görenlere spawns ile yeniden gönderilir
 	dirty     bool // bu tick'te hareket etti mi
@@ -63,6 +64,7 @@ func (e *Entity) info() *pb.EntityInfo {
 		Mount:     e.Mount,
 		Companion: e.Companion,
 		Effects:   e.Effects,
+		EffectMs:  msLeft(e.EffectEnds),
 	}
 }
 
@@ -892,6 +894,9 @@ func (w *World) doTick() {
 		if p.invDirty {
 			p.invDirty = false
 			p.conn.Send(&pb.Envelope{Payload: &pb.Envelope_Inventory{Inventory: p.inv.toPB()}})
+		}
+		if p.lookDirty {
+			p.stateDirty = true // kendi etkileri (kalan süreleriyle) PlayerState'te gider
 		}
 		if p.stateDirty {
 			p.stateDirty = false
