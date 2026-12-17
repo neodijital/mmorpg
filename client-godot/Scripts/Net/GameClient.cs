@@ -223,6 +223,9 @@ namespace Mmo.Net
         /// Çantada sürükle bırak: from yuvasındaki eşyayı to yuvasına taşır (doluysa yer değiştirir).
         public void MoveItem(int from, int to) =>
             SendGame(new Envelope { InvMoveReq = new InventoryMoveRequest { From = from, To = to } });
+        /// Çantadaki yuvadaki eşyayı kalıcı olarak siler (çöp kutusu). count = 0: bütün yığın.
+        public void DeleteItem(int slot, int count = 0) =>
+            SendGame(new Envelope { InvDeleteReq = new InventoryDeleteRequest { Slot = slot, Count = count } });
         public void BankOpen() => SendGame(new Envelope { BankOpenReq = new BankOpenRequest() });
         /// Çantadaki yuvayı bankaya koyar. to = -1: ilk uygun yuva. count = 0: hepsi.
         public void BankDeposit(int slot, int to = -1, int count = 0) =>

@@ -26,6 +26,8 @@
 //          (genel.yaml → gm.karakterler, --isim=) yoksa yoldaki canavarlar onu öldürür.
 //   --yayla: yaylaların (Plateaus.cs, Meshy platosu) Çayırlar ve Kızıl Kanyon'dan ekran görüntüsü
 //   --ada: şehrin adası (Island.cs): şehirde oyuncu gözünden, kuş bakışı, adanın havadan görünüşü, kapıdan çıkış, büyük harita
+//   --sil=<kullanıcı>: var olan hesabın ilk karakteriyle girer; çantadaki ilk eşyayı çöp kutusuna sürükler (kutu kızarır),
+//                onay penceresi çıkar, "Sil"e basınca eşya çantadan gider (şifre sifre123)
 //   --binek=<kullanıcı>: var olan hesabın ilk karakteriyle girer; çantadaki binek mühürlerini öğrenir, Menü → Binek,
 //                bine, koş (hız ölçülür), bineği yuvaya koy ve yuvadan in (şifre sifre123)
 //   --binekler: sunucusuz; at ve kartala binmiş karakterler: durma, yürüme, dörtnala (yandan ve arkadan)
@@ -114,6 +116,8 @@ public partial class DevAutomation : Node
 
         foreach (var a in OS.GetCmdlineUserArgs())
             if (a.StartsWith("--vitrin=")) { await Showcase(ui, client, a.Substring(9)); return; }
+        foreach (var a in OS.GetCmdlineUserArgs())
+            if (a.StartsWith("--sil=")) { await DeleteTest(ui, client, a.Substring(6)); return; }
         foreach (var a in OS.GetCmdlineUserArgs())
             if (a.StartsWith("--binek=")) { await MountTest(ui, client, a.Substring(8)); return; }
 
@@ -1780,6 +1784,57 @@ public partial class DevAutomation : Node
         await Wait(0.6);
         await Shot("vitrin_karakter");
         ui.Hud.Stats.Close();
+    }
+
+    /// Çantadaki çöp kutusu: ilk eşyayı kutuya sürükle, onay penceresinde Sil'e bas, eşya çantadan gitmeli.
+    async Task DeleteTest(GameUI ui, GameClient client, string user)
+    {
+        await ui.LoginAndListAsync(user, "sifre123");
+        await Wait(0.5);
+        if (ui.Characters.Characters.Count == 0) throw new Exception("hesapta karakter yok");
+        ui.EnterWorld(ui.Characters.Characters[0].Id);
+        for (int i = 0; i < 100 && client.State != ClientState.InWorld; i++) await Wait(0.1);
+        for (int i = 0; i < 50 && client.Inventory == null; i++) await Wait(0.1);
+        await Wait(1.5);
+        var inv = client.Inventory;
+        if (inv == null || inv.Items.Count == 0) throw new Exception("çantada eşya yok");
+        int slot = inv.Items[0].Slot;
+        string id = inv.Items[0].ItemId;
+        int before = inv.Items.Count;
+        ui.Hud.Inventory.Open();
+        await Wait(0.6);
+        await Shot("sil_1_canta");
+
+        ItemSlot from = null, trash = null;
+        foreach (var n in ItemSlot.DropTargets)
+        {
+            if (!n.IsVisibleInTree()) continue;
+            if (n.Group == "canta" && n.Index == slot) from = n;
+            if (n.Group == TrashSlot.GroupName) trash = n;
+        }
+        if (from == null || trash == null) throw new Exception("yuva ya da çöp kutusu bulunamadı");
+        // Arayüz koordinatı → pencere pikseli (pencere tasarım çözünürlüğünden küçükse ölçeklenir).
+        var k = (Vector2)DisplayServer.WindowGetSize() / GetViewport().GetVisibleRect().Size;
+        Vector2 Center(Control c) => c.GetScreenTransform() * (c.Size / 2) * k;
+        Vector2 a = Center(from), b = Center(trash);
+        Touch(0, a, true);
+        await Wait(0.5);
+        for (int i = 1; i <= 10; i++)
+        {
+            Drag(0, a + (b - a) * i / 10f, (b - a) / 10f);
+            await Wait(0.03);
+        }
+        await Wait(0.3);
+        await Shot("sil_2_surukle");
+        Touch(0, b, false);
+        await Wait(0.5);
+        await Shot("sil_3_onay");
+        ui.PressMessageOk();
+        await Wait(1.0);
+        await Shot("sil_4_silindi");
+        if (client.Inventory.Items.Count != before - 1 || SlotWith(client.Inventory.Items, slot) != 0)
+            throw new Exception($"eşya silinmedi ({id}, yuva {slot})");
+        GD.Print($"[OTO-TEST] silindi: {id} yuva {slot}");
     }
 
     // ------------------------------------------------------------ süs yaylaları

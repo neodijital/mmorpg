@@ -37,6 +37,45 @@ func TestInventoryMove(t *testing.T) {
 	}
 }
 
+func TestInventoryDelete(t *testing.T) {
+	w := testWorld()
+	p, _ := join(t, w, 1, "Silen", 100, 100)
+	p.inv = NewInventory(30)
+	p.inv.Slots[0] = Slot{ID: "kucuk_can_iksiri", Count: 5}
+	p.inv.Slots[1] = Slot{ID: "gulyabani_pencesi", Count: 1, Plus: 3}
+
+	// Yığının bir kısmı.
+	w.handleInvDelete(p, &pb.InventoryDeleteRequest{Slot: 0, Count: 2})
+	if p.inv.Slots[0].Count != 3 {
+		t.Fatalf("2 adet silinmeli: %+v", p.inv.Slots[0])
+	}
+	// count 0: bütün yığın.
+	w.handleInvDelete(p, &pb.InventoryDeleteRequest{Slot: 0})
+	if p.inv.Slots[0].ID != "" {
+		t.Fatalf("yığın tümden silinmeli: %+v", p.inv.Slots[0])
+	}
+	// Boş ya da geçersiz yuva hiçbir şeyi bozmaz.
+	w.handleInvDelete(p, &pb.InventoryDeleteRequest{Slot: 0})
+	w.handleInvDelete(p, &pb.InventoryDeleteRequest{Slot: -1})
+	w.handleInvDelete(p, &pb.InventoryDeleteRequest{Slot: 300})
+	if p.inv.Count("gulyabani_pencesi") != 1 {
+		t.Fatal("başka eşyaya dokunulmamalı")
+	}
+	// Takasa konmuş eşya silinmez.
+	tr := &Trade{chars: [2]int64{p.char.ID, 999}}
+	tr.offers[0] = []tradeOffer{{slot: 1, id: "gulyabani_pencesi", count: 1, plus: 3}}
+	w.trades[p.char.ID] = tr
+	w.handleInvDelete(p, &pb.InventoryDeleteRequest{Slot: 1})
+	if p.inv.Count("gulyabani_pencesi") != 1 {
+		t.Fatal("takastaki eşya silinmemeli")
+	}
+	delete(w.trades, p.char.ID)
+	w.handleInvDelete(p, &pb.InventoryDeleteRequest{Slot: 1})
+	if p.inv.Slots[1].ID != "" {
+		t.Fatal("takas bitince silinebilmeli")
+	}
+}
+
 func TestSharedBank(t *testing.T) {
 	w := testWorld()
 	bk := w.data.Genel.Sehir.Bankaci

@@ -635,6 +635,8 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 		w.handleMarketCancel(p, env.Seq, m.MarketCancelReq)
 	case *pb.Envelope_InvMoveReq:
 		w.handleInvMove(p, m.InvMoveReq)
+	case *pb.Envelope_InvDeleteReq:
+		w.handleInvDelete(p, m.InvDeleteReq)
 	case *pb.Envelope_BankOpenReq:
 		w.handleBankOpen(p)
 	case *pb.Envelope_BankDepositReq:

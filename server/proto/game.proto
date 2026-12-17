@@ -816,6 +816,13 @@ message InventoryMoveRequest {
   int32 to = 2;
 }
 
+// Çantadaki bir yuvadaki eşyayı kalıcı olarak siler (çantadaki çöp kutusuna sürükle bırak).
+// count 0 ya da yığından fazlaysa bütün yığın silinir. Geri alınamaz; istemci önce onay sorar.
+message InventoryDeleteRequest {
+  int32 slot = 1;
+  int32 count = 2;
+}
+
 // Bankacı'nın yanında bankayı açar; sunucu BankState gönderir.
 message BankOpenRequest {}
 
@@ -1235,6 +1242,7 @@ message Envelope {
     BankDepositRequest bank_deposit_req = 113;
     BankWithdrawRequest bank_withdraw_req = 114;
     BankMoveRequest bank_move_req = 115;
+    InventoryDeleteRequest inv_delete_req = 116;
 
     // ortak
     Ping ping = 90;

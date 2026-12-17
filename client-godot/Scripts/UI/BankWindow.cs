@@ -107,7 +107,8 @@ public partial class SlotDrag : Control
         if (_hover != null && _hover != _src)
         {
             var hr = _hover.GetGlobalRect();
-            DrawRect(new Rect2(hr.Position - GetGlobalPosition(), hr.Size).Grow(2), new Color(1f, 0.85f, 0.35f), false, 5);
+            var hc = _hover.Group == TrashSlot.GroupName ? new Color(1f, 0.35f, 0.3f) : new Color(1f, 0.85f, 0.35f);
+            DrawRect(new Rect2(hr.Position - GetGlobalPosition(), hr.Size).Grow(2), hc, false, 5);
         }
         float s = _src.Size.X * 1.05f;
         var rect = new Rect2(local - new Vector2(s / 2, s * 0.75f), new Vector2(s, s));
