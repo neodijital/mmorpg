@@ -24,6 +24,8 @@ public partial class LocalPlayer : Node3D
     public CharacterView View { get; private set; }
     public NameTag Tag { get; private set; }
     public bool Active { get; private set; }
+    /// Çağrılmış yardımcı (peri); yoksa null.
+    public CompanionView Companion { get; private set; }
 
     float _speed = 5f;
     float _sendTimer;
@@ -45,6 +47,14 @@ public partial class LocalPlayer : Node3D
         Client.OnCorrection += HandleCorrection;
         Client.OnStateChanged += HandleState;
         Client.OnInventory += HandleInventory;
+        Client.OnCompanionPickup += HandlePickup;
+    }
+
+    /// Peri sandığı topladı: sandığa uçup ışık saçar.
+    void HandlePickup(CompanionPickup p)
+    {
+        if (Companion == null || p.Position == null) return;
+        Companion.FlyTo(new Vector3(p.Position.X, Terrain.Height(p.Position.X, p.Position.Z), p.Position.Z));
     }
 
     public override void _Ready()
@@ -60,6 +70,7 @@ public partial class LocalPlayer : Node3D
         Client.OnCorrection -= HandleCorrection;
         Client.OnStateChanged -= HandleState;
         Client.OnInventory -= HandleInventory;
+        Client.OnCompanionPickup -= HandlePickup;
     }
 
     /// Kuşanılan silah değişince elimizdeki model de değişir.
@@ -143,6 +154,8 @@ public partial class LocalPlayer : Node3D
         // Binek: sunucunun bildirdiği bineğe bin/in; binekteyken hız bineğin katı.
         var mount = dead ? null : GameDB.Mount(Client.Mounts?.Active);
         View.SetMount(mount?.Model);
+        // Yardımcı (peri): çağrılıysa omzunun yanında uçar; ölünce görünmez.
+        Companion = CompanionView.Sync(this, Companion, dead ? null : Client.Mounts?.Companion, View, () => View.MountLift, true);
         if (View.MountModel != _shownMount)
         {
             _shownMount = View.MountModel;

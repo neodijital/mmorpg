@@ -156,6 +156,7 @@ public partial class DevAutomation : Node
             else if (a == "--yuva-modu") { await BarModeTest(ui, client); return; }
             else if (a == "--yer-buyu") { await GroundSpellTest(ui, client); return; }
             else if (a == "--gorevler") { await QuestLogTest(ui, client); return; }
+            else if (a == "--peri") { await PeriTest(ui, client); return; }
             else if (a == "--harita-gorevleri") { await MapQuestTest(ui, client); return; }
             else if (a == "--ayarlar") { await GraphicsTest(ui); return; }
             else if (a == "--parti") { await PartyTest(ui, client); return; }
@@ -1264,6 +1265,62 @@ public partial class DevAutomation : Node
         await Wait(0.5);
         await Shot("hg_pencere_sonra");
         hud.Quests.Close();
+    }
+
+    /// --peri (GM adıyla: --isim=Yavuz): Kâhya'dan 1. günün ödülü (7 günlük at + peri), Binek penceresinde son aktif
+    /// tarih, periyi çağır, /sandik ile düşen sandıkları perinin toplaması, binekte peri.
+    async Task PeriTest(GameUI ui, GameClient client)
+    {
+        var hud = ui.Hud;
+        var pc = PlayerCombat.Instance;
+        for (int i = 0; i < 50 && (client.Rewards == null || client.Mounts == null); i++) await Wait(0.1);
+        if (!await GoTo(pc, "kahya")) throw new Exception("Kâhya'ya varılamadı");
+        await Wait(0.8);
+        await Shot("kahya_once");
+        client.ClaimLoginReward();
+        for (int i = 0; i < 30 && client.Mounts.Timed.Count == 0; i++) await Wait(0.1);
+        await Wait(0.6);
+        await Shot("kahya_alindi");
+        GD.Print($"[OTO-TEST] süreli: {string.Join(", ", client.Mounts.Timed)}");
+        if (!client.Mounts.Companions.Contains("peri") || !client.Mounts.Owned.Contains("at")) throw new Exception("7 günlük binek ve peri gelmedi");
+        hud.Kahya.Close();
+
+        hud.Mounts.Open();
+        await Wait(0.5);
+        await Shot("binek_penceresi");
+        hud.Mounts.ShowUntil("binek", "at");
+        hud.Mounts.ShowUntil("yardimci", "peri");
+        await Wait(0.4);
+        await Shot("binek_penceresi_son_aktif");
+        hud.Mounts.Close();
+
+        client.ToggleCompanion("peri");
+        for (int i = 0; i < 30 && client.Mounts.Companion != "peri"; i++) await Wait(0.1);
+        if (client.Mounts.Companion != "peri") throw new Exception("peri çağrılamadı");
+        var cam = CameraRig.Instance;
+        float d0 = cam.Distance;
+        cam.Distance = cam.MinDistance;
+        await Wait(2.0);
+        await Shot("peri_yaninda");
+        cam.Yaw += 140;
+        await Wait(1.5);
+        await Shot("peri_yaninda_2");
+        cam.Yaw -= 140;
+
+        // GM ise önüne sandık düşür: peri uçup toplar.
+        client.SendChat(ChatChannel.ChatLocal, "/sandik");
+        await Wait(0.75);
+        await Shot("peri_sandikta");
+        await Wait(1.5);
+        await Shot("peri_topladi");
+
+        cam.Distance = d0;
+        client.ToggleMount("at");
+        for (int i = 0; i < 30 && client.Mounts.Active != "at"; i++) await Wait(0.1);
+        await Wait(1.2);
+        await Shot("binekte_peri");
+        var (dist, time) = await JoystickRun("binekte_peri_kosu");
+        GD.Print($"[OTO-TEST] binekte peri ile {dist:0.0} m / {time:0.0} sn");
     }
 
     /// --gorevler: menüdeki Görevler kutucuğu ve penceresi; canavar kesince sayaç ilerlemeli.

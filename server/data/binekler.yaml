@@ -28,3 +28,18 @@ binekler:
     model: kartal
     renk: "#8b5a2b"
     aciklama: "Kartal başlı, iki ayaklı koşucu kuş; eyerli. Yürüme hızının 1,5 katı."
+
+# ---------------- Yardımcılar ----------------
+# Binek gibi çağrılır (Menü → Binek ya da yetenek yuvası), aynı tuşla gönderilir. Çağrılıyken oyuncunun omzunun
+# yanında küçük bir peri olarak uçar ve sahibinin toplama_mesafesi (metre) içindeki sandıklarını kendiliğinden toplar
+# (Gold + eşya; çanta doluysa eşyalar sandıkta kalır). Şimdilik yalnız günlük giriş ödülünden süreli gelir
+# (gorevler.yaml → giris_odulu → yardimci: "peri 7").
+# model: istemcideki görünüş; "peri" kodla çizilir (client-godot/Scripts/Game/CompanionView.cs). Yavuz'un 3B modeli
+# gelince client-godot/Yardimcilar/<model>.glb olarak konur, aynı ad kullanılır.
+yardimcilar:
+  - kod: peri
+    ad: Işık Perisi
+    model: peri
+    renk: "#9fe8ff"
+    toplama_mesafesi: 14
+    aciklama: "Omzunun yanında uçan küçük bir peri. Çağrılıyken 14 m içindeki sandıklarını senin yerine toplar."

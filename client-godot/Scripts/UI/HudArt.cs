@@ -16,6 +16,19 @@ public static class HudArt
     // ---------------- Yardımcılar ----------------
 
     /// Birim koordinatlı (-1..1) noktaları döndürüp ölçekleyerek çokgen çizer.
+    /// Döndürülmüş elips (peri kanadı).
+    static void WingShape(CanvasItem ci, Vector2 c, float rx, float ry, float rotDeg, Color col)
+    {
+        var pts = new Vector2[20];
+        float r = Mathf.DegToRad(rotDeg);
+        for (int i = 0; i < pts.Length; i++)
+        {
+            float a = Mathf.Tau * i / pts.Length;
+            pts[i] = c + new Vector2(Mathf.Cos(a) * rx, Mathf.Sin(a) * ry).Rotated(r);
+        }
+        ci.DrawColoredPolygon(pts, col);
+    }
+
     static void Poly(CanvasItem ci, Vector2 c, float s, float rotDeg, Color col, params float[] xy)
     {
         var pts = new Vector2[xy.Length / 2];
@@ -355,6 +368,24 @@ public static class HudArt
                 ci.DrawCircle(c + new Vector2(-s * 0.1f, -s * 0.15f), s * 0.05f, new Color(0, 0, 0, 0.7f * col.A));
                 ci.DrawCircle(c + new Vector2(-s * 0.33f, s * 0.04f), s * 0.03f, new Color(0, 0, 0, 0.5f * col.A));
                 break;
+            case "peri":
+            {
+                // Peri: iki çift yarı saydam kanat, parlayan küçük gövde, baş ve ışık tozu.
+                var wing = Tint(new Color(0.7f, 0.92f, 1f, 0.75f), col, mono);
+                var wing2 = Tint(new Color(0.95f, 0.75f, 1f, 0.7f), col, mono);
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    WingShape(ci, c + new Vector2(side * s * 0.24f, -s * 0.14f), s * 0.3f, s * 0.17f, side * -35f, wing);
+                    WingShape(ci, c + new Vector2(side * s * 0.19f, s * 0.12f), s * 0.2f, s * 0.11f, side * 35f, wing2);
+                }
+                ci.DrawCircle(c, s * 0.2f, Tint(new Color(1f, 0.95f, 0.7f, 0.25f), col, mono));
+                Poly(ci, c, s, 0, Tint(new Color(0.55f, 0.85f, 1f), col, mono), 0f, -0.08f, 0.14f, 0.36f, -0.14f, 0.36f);
+                ci.DrawCircle(c + new Vector2(0, -s * 0.16f), s * 0.1f, Tint(new Color(1f, 0.9f, 0.8f), col, mono));
+                ci.DrawCircle(c + new Vector2(0, -s * 0.21f), s * 0.07f, Tint(new Color(1f, 0.82f, 0.4f), col, mono));
+                foreach (var (dx, dy, r) in new[] { (0.36f, -0.38f, 0.035f), (-0.4f, 0.3f, 0.03f), (0.3f, 0.36f, 0.025f) })
+                    ci.DrawCircle(c + new Vector2(dx * s, dy * s), r * s, Tint(new Color(1f, 1f, 0.85f), col, mono));
+                break;
+            }
             case "kapat":
                 ci.DrawLine(c + new Vector2(-s * 0.28f, -s * 0.28f), c + new Vector2(s * 0.28f, s * 0.28f), col, s * 0.1f, true);
                 ci.DrawLine(c + new Vector2(s * 0.28f, -s * 0.28f), c + new Vector2(-s * 0.28f, s * 0.28f), col, s * 0.1f, true);

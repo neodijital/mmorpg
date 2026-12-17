@@ -209,6 +209,16 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   de çıkabilir, taş değerlendikçe şansı artar (`gameserver -check-data` seviye aralıklarını yazar). Ayarlar
   `etkinlikler.yaml → jungle`, `kutular.yaml → jungle_tasi_*`, harita `haritalar.yaml → jungle`; kod
   `server/internal/game/jungle.go`. Deneme: `DIYARLAR_ETKINLIK_TEST=jungle`.
+- **7 günlük binek ve peri yardımcısı (0.50.0, Yavuz 17.12.2026):** Kâhya'nın giriş ödülünün 1. günü 7 günlük Doru At ve
+  7 günlük **Işık Perisi** verir (`gorevler.yaml → giris_odulu → binek: "at 7", yardimci: "peri 7"`). Süre alındığı andan
+  başlar; yeniden alınınca birikmez, "şimdi + 7 gün"e uzar. Süre dolunca binekten inilir, peri gider. Peri binek gibi
+  çağrılır (Menü → Binek ya da yetenek yuvası, `yardimci:<kod>`), oyuncunun omzunun yanında küçük (≈0,3 m) uçar ve
+  sahibinin 14 m içindeki sandıklarını kendisi toplar (Gold + eşya; çanta doluysa eşyalar sandıkta kalır), toplarken
+  sandığa uçup ışık saçar. Çağrılı peri kaydedilir, oyuna girince yine yanındadır. Binek penceresinde süreli kartlarda kum
+  saati rozeti var; karta dokununca son aktif tarih ve saat yazar. Kâhya'da bir günün kartına dokununca o günün ödülleri
+  ve sende olanın son aktif anı yazar. Peri kodla çizilir (`Scripts/Game/CompanionView.cs`); 3B modeli
+  `client-godot/Yardimcilar/peri.glb` olarak konunca kendiliğinden o kullanılır. Ayarlar `binekler.yaml → yardimcilar`, kod
+  `server/internal/game/companion.go`. Deneme: GM karakteriyle `--oto-test --isim=Yavuz --peri`; GM komutu `/sandik`.
 - **Geçitler (0.41.0):** her haritada bir geçit taşı (Savaş Ovası'nda her kampta bir); dokununca gidilebilecek bütün
   haritaların listesi açılır. Eski istemci taşa gelince güncelleme uyarısı alır (protokol 4).
 - **Yeni PvP haritası (0.42.0):** Savaş Ovası artık Meshy'de yapılmış bir ada (Emerald Crag Isle): çayırlar, aralarda

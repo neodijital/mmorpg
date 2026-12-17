@@ -29,8 +29,12 @@ func (w *World) speedMul(p *Player, now time.Time) float32 {
 	return mul * float32(p.fx.mul(gamedata.FxSlow, now))
 }
 
+// ownsMount: kalıcı olarak öğrenilmiş ya da süresi dolmamış (günlük giriş ödülü) binek.
 func (w *World) ownsMount(p *Player, id string) bool {
-	return p.progress != nil && slices.Contains(p.progress.Mounts, id)
+	if p.progress == nil {
+		return false
+	}
+	return slices.Contains(p.progress.Mounts, id) || !w.timedUntil(p, timedMount, id, time.Now()).IsZero()
 }
 
 // learnMount: çantadaki mühür kullanıldı.
@@ -101,9 +105,27 @@ func (w *World) dismount(p *Player, now time.Time) {
 }
 
 func (w *World) mountStateMsg(p *Player, now time.Time) *pb.Envelope {
-	st := &pb.MountState{Active: p.Mount}
+	st := &pb.MountState{Active: p.Mount, Companion: p.Companion}
 	if p.progress != nil {
 		st.Owned = append(st.Owned, p.progress.Mounts...)
+		st.Companions = append(st.Companions, p.progress.Yardimcilar...)
+		// Süreli olanlar: kalıcısı yoksa listeye girer; istemci karta son aktif anı yazar.
+		for _, m := range w.data.Binek.Order {
+			if t := w.timedUntil(p, timedMount, m.Kod, now); !t.IsZero() {
+				st.Timed = append(st.Timed, &pb.TimedOwn{Kind: timedMount, Id: m.Kod, ExpiresMs: t.UnixMilli()})
+				if !slices.Contains(st.Owned, m.Kod) {
+					st.Owned = append(st.Owned, m.Kod)
+				}
+			}
+		}
+		for _, c := range w.data.Binek.CompOrder {
+			if t := w.timedUntil(p, timedComp, c.Kod, now); !t.IsZero() {
+				st.Timed = append(st.Timed, &pb.TimedOwn{Kind: timedComp, Id: c.Kod, ExpiresMs: t.UnixMilli()})
+				if !slices.Contains(st.Companions, c.Kod) {
+					st.Companions = append(st.Companions, c.Kod)
+				}
+			}
+		}
 	}
 	if d := p.nextMount.Sub(now); d > 0 {
 		st.CooldownMs = int32(d.Milliseconds())

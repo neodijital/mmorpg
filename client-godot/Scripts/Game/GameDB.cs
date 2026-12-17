@@ -13,6 +13,7 @@ public static class GameDB
     static readonly Dictionary<string, MonsterDef> Monsters = new Dictionary<string, MonsterDef>();
     static readonly Dictionary<CharacterClass, ClassDef> Classes = new Dictionary<CharacterClass, ClassDef>();
     static readonly Dictionary<string, MountDef> Mounts = new Dictionary<string, MountDef>();
+    static readonly Dictionary<string, CompanionDef> Companions = new Dictionary<string, CompanionDef>();
 
     static GameData Data
     {
@@ -27,19 +28,43 @@ public static class GameDB
     static void Rebuild(GameData d)
     {
         _src = d;
-        Items.Clear(); Skills.Clear(); Monsters.Clear(); Classes.Clear(); Mounts.Clear();
+        Items.Clear(); Skills.Clear(); Monsters.Clear(); Classes.Clear(); Mounts.Clear(); Companions.Clear();
         if (d == null) return;
         foreach (var i in d.Items) Items[i.Id] = i;
         foreach (var s in d.Skills) Skills[s.Id] = s;
         foreach (var m in d.Monsters) Monsters[m.Id] = m;
         foreach (var c in d.Classes) Classes[c.Class] = c;
         foreach (var m in d.Mounts) Mounts[m.Id] = m;
+        foreach (var c in d.Companions) Companions[c.Id] = c;
     }
 
     /// Binek türü (binekler.yaml); yoksa null.
     public static MountDef Mount(string id) => Data != null && !string.IsNullOrEmpty(id) && Mounts.TryGetValue(id, out var m) ? m : null;
     /// Bütün binekler, verideki sırayla.
     public static IEnumerable<MountDef> AllMounts => (IEnumerable<MountDef>)Data?.Mounts ?? System.Array.Empty<MountDef>();
+    /// Yardımcı türü (peri; binekler.yaml → yardimcilar); yoksa null.
+    public static CompanionDef Companion(string id) => Data != null && !string.IsNullOrEmpty(id) && Companions.TryGetValue(id, out var c) ? c : null;
+    public static IEnumerable<CompanionDef> AllCompanions => (IEnumerable<CompanionDef>)Data?.Companions ?? System.Array.Empty<CompanionDef>();
+
+    /// Süreli sahipliğin son aktif anı (günlük giriş ödülünden gelen binek/yardımcı); süreli değilse null.
+    public static System.DateTimeOffset? TimedUntil(MountState st, string kind, string id)
+    {
+        if (st == null) return null;
+        foreach (var t in st.Timed)
+            if (t.Kind == kind && t.Id == id) return System.DateTimeOffset.FromUnixTimeMilliseconds(t.ExpiresMs).ToLocalTime();
+        return null;
+    }
+
+    /// "24.12.2026 01:30 (6 gün 23 saat kaldı)"
+    public static string UntilText(System.DateTimeOffset until)
+    {
+        var left = until - System.DateTimeOffset.Now;
+        string rest = left.TotalSeconds <= 0 ? "süresi doldu"
+            : left.TotalDays >= 1 ? $"{(int)left.TotalDays} gün {left.Hours} saat kaldı"
+            : left.TotalHours >= 1 ? $"{(int)left.TotalHours} saat {left.Minutes} dk kaldı"
+            : $"{System.Math.Max(1, (int)left.TotalMinutes)} dk kaldı";
+        return $"{until:dd.MM.yyyy HH:mm} ({rest})";
+    }
 
     public static bool Ready => Data != null;
 

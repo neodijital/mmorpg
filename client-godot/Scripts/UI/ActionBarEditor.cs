@@ -31,6 +31,7 @@ public partial class ActionBarEditor : Control
         public bool Locked, IsItem;
         public SkillDef Skill;
         public MountDef Mount;
+        public CompanionDef Companion;
         public Rect2 Rect; // global
     }
 
@@ -140,6 +141,11 @@ public partial class ActionBarEditor : Control
             foreach (var m in GameDB.AllMounts)
                 if (ms.Owned.Contains(m.Id))
                     _items.Add(new PaletteItem { Action = HudScreen.MountAction(m.Id), Icon = "binek", Name = m.Name, Mount = m, Note = $"Hız ×{m.Speed:0.0#}" });
+        // Sahip olunan yardımcılar (peri): yuvaya konunca basılıp çağrılır / gönderilir.
+        if (ms != null)
+            foreach (var c in GameDB.AllCompanions)
+                if (ms.Companions.Contains(c.Id))
+                    _items.Add(new PaletteItem { Action = HudScreen.CompanionAction(c.Id), Icon = "peri", Name = c.Name, Companion = c, Note = "Yardımcı" });
         CancelDrag();
         _info.ShowHint();
         _mode.Set(GetPvp?.Invoke() ?? false);
@@ -380,6 +386,7 @@ public partial class ActionBarEditor : Control
         var it = _items[i];
         if (it.Skill != null) _info.ShowSkill(it.Skill, _level, it.Icon);
         else if (it.Mount != null) _info.ShowMount(it.Mount);
+        else if (it.Companion != null) _info.ShowCompanion(it.Companion);
         else _info.ShowPotion(it.Action == HudScreen.PotHp, it.Icon);
         _palette.QueueRedraw();
     }
@@ -556,6 +563,16 @@ public partial class SkillInfoCard : PanelContainer
         _meta.Text = $"Çantanda {n} adet";
         _desc.Text = hp ? "Basınca çantandaki en küçük can iksirini içersin; canın hemen dolar."
                         : "Basınca çantandaki en küçük mana iksirini içersin; MP'n hemen dolar.";
+        _desc.AddThemeColorOverride("font_color", UiTheme.Text);
+    }
+
+    public void ShowCompanion(CompanionDef c)
+    {
+        _icon.Set("peri", false, false);
+        _name.Text = c.Name;
+        _meta.Text = $"Yardımcı  ·  Sandık toplar ({c.PickupRange:0} m)";
+        string d = string.IsNullOrEmpty(c.Description) ? "" : c.Description + "\n";
+        _desc.Text = d + "Yuvaya koyunca basıp çağırırsın, tekrar basınca gönderirsin.";
         _desc.AddThemeColorOverride("font_color", UiTheme.Text);
     }
 

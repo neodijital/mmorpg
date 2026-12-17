@@ -1,4 +1,6 @@
 // Kâhya penceresi: 7 günlük giriş ödülü ve günlük görevler.
+// Bir günün kartına dokununca altında o günün ödülleri yazar; süreli binek/peri varsa ne kadar kullanılacağı ve
+// sende olanın son aktif tarih ve saati de.
 // Ödüller ve görevler sunucudaki gorevler.yaml'dan gelir; burada yalnızca gösterilir ve "al / teslim et" istenir.
 
 using System;
@@ -8,6 +10,8 @@ using Mmo.Net.Proto;
 public partial class KahyaWindow : GameWindow
 {
     HBoxContainer _days;
+    RichTextLabel _dayInfo;
+    int _picked; // dokunulan günün kartı (0: bugünün)
     Button _claim;
     VBoxContainer _quests;
     Label _reset;
@@ -18,11 +22,15 @@ public partial class KahyaWindow : GameWindow
         _days = new HBoxContainer();
         _days.AddThemeConstantOverride("separation", 10);
         Body.AddChild(_days);
+        _dayInfo = new RichTextLabel { BbcodeEnabled = true, FitContent = true, ScrollActive = false, MouseFilter = MouseFilterEnum.Ignore };
+        _dayInfo.AddThemeFontSizeOverride("normal_font_size", UiTheme.FontSmall - 2);
+        Body.AddChild(_dayInfo);
         _claim = UiKit.Button(Body, "Bugünün ödülünü al", () => Client.ClaimLoginReward(), UiTheme.AccentDark, UiTheme.FontNormal, 80);
 
         UiKit.Label(Body, "Günlük Görevler", UiTheme.FontNormal, UiTheme.Accent);
         _quests = Scroll(Body, 260);
         _reset = UiKit.Label(Body, "", UiTheme.FontSmall, UiTheme.TextDim);
+        Client.OnMountState += _ => Refresh(); // süreli binek/peri gelince son aktif an yazılsın
     }
 
     public override void Refresh()
@@ -44,6 +52,7 @@ public partial class KahyaWindow : GameWindow
         }
 
         foreach (var d in st.LoginDays) _days.AddChild(DayCard(d, st));
+        ShowDayInfo(st);
         _claim.Disabled = st.LoginClaimed;
         _claim.Text = st.LoginClaimed ? "Bugünün ödülü alındı · yarın tekrar gel" : $"{st.LoginDay}. günün ödülünü al";
 
@@ -59,10 +68,20 @@ public partial class KahyaWindow : GameWindow
     {
         bool done = d.Day < st.LoginDay || (d.Day == st.LoginDay && st.LoginClaimed);
         bool today = d.Day == st.LoginDay && !st.LoginClaimed;
+        bool picked = d.Day == (_picked > 0 ? _picked : st.LoginDay);
         var card = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 250) };
         var sb = UiTheme.Box(today ? new Color(0.32f, 0.24f, 0.08f, 0.97f) : UiTheme.PanelLight, 12);
-        sb.BorderColor = today ? UiTheme.Accent : done ? new Color(0.35f, 0.6f, 0.35f) : new Color(0.3f, 0.32f, 0.38f);
-        sb.SetBorderWidthAll(today ? 4 : 2);
+        sb.BorderColor = picked ? new Color(0.62f, 0.9f, 1f) : today ? UiTheme.Accent : done ? new Color(0.35f, 0.6f, 0.35f) : new Color(0.3f, 0.32f, 0.38f);
+        sb.SetBorderWidthAll(today || picked ? 4 : 2);
+        int day = d.Day;
+        card.GuiInput += e =>
+        {
+            if (e is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false })
+            {
+                _picked = day;
+                Refresh();
+            }
+        };
         sb.SetCornerRadiusAll(10);
         card.AddThemeStyleboxOverride("panel", sb);
         var v = new VBoxContainer();
@@ -81,6 +100,17 @@ public partial class KahyaWindow : GameWindow
                 StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Ignore,
             });
         }
+        // Süreli binek ve peri: küçük rozet (kum saatli).
+        foreach (var t in d.Timed)
+        {
+            bool comp = t.Kind == "yardimci";
+            string color = comp ? GameDB.Companion(t.Id)?.Color : GameDB.Mount(t.Id)?.Color;
+            icons.AddChild(new MountBadge
+            {
+                Color = GameDB.ParseColor(color, HudArt.Gold), Owned = true, Timed = true, Icon = comp ? "peri" : "binek",
+                CustomMinimumSize = new Vector2(60, 60),
+            });
+        }
         var txt = new RichTextLabel
         {
             BbcodeEnabled = true, FitContent = true, ScrollActive = false, MouseFilter = MouseFilterEnum.Ignore,
@@ -90,10 +120,47 @@ public partial class KahyaWindow : GameWindow
         var s = d.Gold > 0 ? $"[color=#e0a838]{d.Gold} Gold[/color]" : "";
         foreach (var it in d.Items)
             s += (s != "" ? "\n" : "") + GameDB.ColoredName(it.ItemId) + (it.Count > 1 ? $" x{it.Count}" : "");
+        foreach (var t in d.Timed)
+            s += (s != "" ? "\n" : "") + $"[color=#9fe8ff]{TimedName(t)}[/color] [color=#ffd27a]· {t.Days} gün[/color]";
         txt.Text = s;
         v.AddChild(txt);
         if (done) UiKit.Label(v, "✓ Alındı", UiTheme.FontSmall - 4, new Color(0.55f, 0.85f, 0.55f), HorizontalAlignment.Center);
         return card;
+    }
+
+    static string TimedName(TimedReward t) =>
+        t.Kind == "yardimci" ? GameDB.Companion(t.Id)?.Name ?? t.Id : GameDB.Mount(t.Id)?.Name ?? t.Id;
+
+    /// Dokunulan (yoksa bugünün) günün ödülleri; süreli binek/peri için süre ve sendekinin son aktif anı.
+    void ShowDayInfo(RewardState st)
+    {
+        int n = _picked > 0 ? _picked : st.LoginDay;
+        LoginRewardDay d = null;
+        foreach (var x in st.LoginDays) if (x.Day == n) d = x;
+        if (d == null)
+        {
+            _dayInfo.Text = "";
+            return;
+        }
+        var parts = new System.Collections.Generic.List<string>();
+        if (d.Gold > 0) parts.Add($"{d.Gold} Gold");
+        foreach (var it in d.Items) parts.Add(GameDB.ColoredName(it.ItemId) + (it.Count > 1 ? $" x{it.Count}" : ""));
+        foreach (var t in d.Timed) parts.Add($"{t.Days} günlük {TimedName(t)}");
+        string s = $"[color=#ffe3a0]{d.Day}. gün:[/color] {string.Join(", ", parts)}";
+        foreach (var t in d.Timed)
+        {
+            string name = TimedName(t);
+            string what = t.Kind == "yardimci" ? "Binek gibi çağrılır, yanında uçar ve sandıklarını kendisi toplar." : "Menü → Binek'ten binilir.";
+            var until = GameDB.TimedUntil(Client.Mounts, t.Kind, t.Id);
+            bool permanent = t.Kind == "yardimci" ? Client.Mounts?.Companions.Contains(t.Id) == true && until == null
+                                                    : Client.Mounts?.Owned.Contains(t.Id) == true && until == null;
+            string state = until != null ? $"[color=#8fe388]Sende, son aktif: {GameDB.UntilText(until.Value)}[/color]"
+                : permanent ? "[color=#8fe388]Sende kalıcı olarak var.[/color]"
+                : $"[color=#a0a4ad]Alınca {t.Days} gün kullanılır.[/color]";
+            s += $"\n[color=#9fe8ff]{name}[/color] ({t.Days} gün): {what} {state}";
+        }
+        if (_picked == 0 && d.Timed.Count == 0) s += "  [color=#8a8d96](Bir güne dokun: o günün ödülleri yazar.)[/color]";
+        _dayInfo.Text = s;
     }
 
     void QuestRow(QuestInfo q)

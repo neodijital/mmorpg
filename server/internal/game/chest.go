@@ -18,6 +18,8 @@ type Chest struct {
 	gold     int64
 	items    []gamedata.ItemCount
 	expireAt time.Time
+	// compWarned: yardımcı "çantan dolu" uyarısını bu sandık için bir kez yazdı (companion.go).
+	compWarned bool
 }
 
 func (w *World) dropChest(p *Player, m *Monster, gold int64, items []gamedata.ItemCount) {

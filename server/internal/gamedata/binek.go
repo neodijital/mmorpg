@@ -1,5 +1,7 @@
 package gamedata
 
+import "fmt"
+
 // binekler.yaml: binekler (at, ayı...). Bineğe sahip olmak için "tur: binek" olan mühür eşyası çantada kullanılır;
 // mühür yalnız kutulardan ve etkinlik ödüllerinden çıkar (kutular.yaml). Bir kez öğrenilen binek karakterde kalır.
 
@@ -14,6 +16,24 @@ type Mount struct {
 	Aciklama string  `yaml:"aciklama"`
 }
 
+// Companion, bir yardımcı türü (peri). Binek gibi çağrılır; çağrılıyken oyuncunun yanında uçar ve sahibinin
+// sandıklarını toplama_mesafesi içindeyse kendiliğinden toplar. Şimdilik yalnız günlük giriş ödülünden süreli gelir.
+type Companion struct {
+	Kod      string  `yaml:"kod"`
+	Ad       string  `yaml:"ad"`
+	Model    string  `yaml:"model"` // istemcideki görünüş ("peri": kodla çizilir)
+	Renk     string  `yaml:"renk"`
+	Aciklama string  `yaml:"aciklama"`
+	Toplama  float32 `yaml:"toplama_mesafesi"` // metre
+}
+
+// TimedReward, giriş ödülündeki süreli binek/yardımcı ("at 7" → 7 günlük Doru At).
+type TimedReward struct {
+	Kind string // "binek" ya da "yardimci"
+	ID   string
+	Days int
+}
+
 // MountData, binekler.yaml'ın tamamı.
 type MountData struct {
 	BinmeBekleme float64           `yaml:"binme_bekleme"`    // bin/in arasında en az kaç saniye
@@ -22,6 +42,10 @@ type MountData struct {
 	ByKod        map[string]*Mount `yaml:"-"`
 	BySeal       map[string]*Mount `yaml:"-"` // mühür eşyası → binek
 	Order        []*Mount          `yaml:"-"`
+
+	Yardimcilar []Companion           `yaml:"yardimcilar"`
+	CompByKod   map[string]*Companion `yaml:"-"`
+	CompOrder   []*Companion          `yaml:"-"`
 }
 
 // IsMountSeal, bineği öğreten mühür mü.
@@ -71,5 +95,46 @@ func (d *Data) loadMounts(bad func(string, ...any)) {
 		if it.IsMountSeal() && m.BySeal[it.Kod] == nil {
 			bad("esyalar.yaml: %s bir binek mührü ama binekler.yaml'da hangi bineği verdiği yazılmamış", it.Kod)
 		}
+	}
+	m.CompByKod = map[string]*Companion{}
+	for i := range m.Yardimcilar {
+		c := &m.Yardimcilar[i]
+		switch {
+		case c.Kod == "" || c.Ad == "":
+			bad("binekler.yaml: yardimcilar: %d. yardımcının kod veya ad alanı boş", i+1)
+			continue
+		case m.CompByKod[c.Kod] != nil || m.ByKod[c.Kod] != nil:
+			bad("binekler.yaml: yardimcilar: %q kodu iki kez yazılmış (binek kodlarıyla da çakışmamalı)", c.Kod)
+			continue
+		case c.Toplama < 0 || c.Toplama > 40:
+			bad("binekler.yaml: yardimcilar: %s: toplama_mesafesi 0 ile 40 metre arasında olmalı", c.Kod)
+		}
+		if c.Model == "" {
+			c.Model = c.Kod
+		}
+		m.CompByKod[c.Kod] = c
+		m.CompOrder = append(m.CompOrder, c)
+	}
+	// Giriş ödülündeki süreli binek/yardımcı (gorevler.yaml → giris_odulu: binek: "at 7", yardimci: "peri 7").
+	for i := range d.LoginDays {
+		g := &d.LoginDays[i]
+		parse := func(kind, v string, ok func(string) bool) {
+			if v == "" {
+				return
+			}
+			var id string
+			var days int
+			if n, _ := fmt.Sscanf(v, "%s %d", &id, &days); n != 2 || days < 1 || days > 365 {
+				bad("gorevler.yaml: giris_odulu %d. gün: %s %q \"kod GÜN\" biçiminde olmalı (ör. \"at 7\")", g.Gun, kind, v)
+				return
+			}
+			if !ok(id) {
+				bad("gorevler.yaml: giris_odulu %d. gün: %s %q binekler.yaml'da yok", g.Gun, kind, id)
+				return
+			}
+			g.Timed = append(g.Timed, TimedReward{Kind: kind, ID: id, Days: days})
+		}
+		parse("binek", g.Binek, func(id string) bool { return m.ByKod[id] != nil })
+		parse("yardimci", g.Yardimci, func(id string) bool { return m.CompByKod[id] != nil })
 	}
 }
