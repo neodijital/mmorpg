@@ -181,7 +181,7 @@ haritalar:
   - kod: jungle
     id: 9
     ad: Jungle
-    seviye: "35-60"
+    seviye: "50-60"
     giris: [512, 120]
     zemin: "#2a4a1e"
     agac: "#1a5a20"
