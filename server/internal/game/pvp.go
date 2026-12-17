@@ -96,7 +96,7 @@ func (w *World) canHurtPlayer(a, b *Player, now time.Time) bool {
 	if a == nil || b == nil || a == b || a.Dead || b.Dead {
 		return false
 	}
-	if a.Faction == pb.Faction_FACTION_NONE || b.Faction == pb.Faction_FACTION_NONE || a.Faction == b.Faction {
+	if a.Faction == pb.Faction_FACTION_NONE || b.Faction == pb.Faction_FACTION_NONE || a.Faction == b.Faction || a.inst != b.inst {
 		return false
 	}
 	h := w.pvpMap(a.X, a.Z)
@@ -249,7 +249,7 @@ func (w *World) killFeed(killer, v *Player) {
 		if op.conn == nil {
 			continue
 		}
-		if op == killer || op == v || (h != nil && h.Contains(op.X, op.Z)) {
+		if op == killer || op == v || (h != nil && h.Contains(op.X, op.Z) && op.inst == v.inst) {
 			op.conn.Send(msg)
 		}
 	}
@@ -382,7 +382,7 @@ func (f foe) dead() bool { return f.ent().Dead }
 
 // foeByID, p'nin saldırabileceği hedef (yoksa boş foe).
 func (w *World) foeByID(p *Player, id uint32, now time.Time) foe {
-	if m := w.monsters[id]; m != nil && !m.Dead {
+	if m := w.monsters[id]; m != nil && !m.Dead && m.inst == p.inst {
 		return foe{m: m}
 	}
 	if op := w.players[id]; op != nil && w.canHurtPlayer(p, op, now) {

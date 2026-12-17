@@ -307,22 +307,44 @@ func TestPvPMerchant(t *testing.T) {
 	w := pvpWorld()
 	w.Populate()
 	n := w.data.Genel.Sehir.PvPTuccar
+	price := map[string]int64{}
+	for _, m := range w.data.Genel.PvP.Tuccar {
+		price[m.Esya] = m.Puan
+	}
+	if price["koruma_tilsimi"] != 3500 || price["yuce_parsomen"] != 1000 || len(price) != 2 {
+		t.Fatalf("Ares: Koruma Tılsımı 3500, Yüce Parşömen 1000 olmalı (Yavuz kararı 17.12.2026): %v", price)
+	}
 	p := pvpPlayer(t, w, 1, "Ali", 1, 40, n.X+1, n.Z)
-	p.progress.PvP = &PvPProgress{Week: PvPWeek(time.Now()), WeekPoints: 50, Total: 350}
+	p.progress.PvP = &PvPProgress{Week: PvPWeek(time.Now()), WeekPoints: 50, Total: 999}
 	w.handlePvpBuy(p, 1, &pb.PvpBuyRequest{ItemId: "yuce_parsomen", Count: 1})
-	if p.inv.Count("yuce_parsomen") != 0 || p.progress.PvP.Total != 350 {
+	if p.inv.Count("yuce_parsomen") != 0 || p.progress.PvP.Total != 999 {
 		t.Fatal("puan yetmezse alınmamalı")
 	}
+	// 3499 puanla Tılsım alınamaz, 3500 ile alınır.
+	p.progress.PvP.Total = 3499
 	w.handlePvpBuy(p, 1, &pb.PvpBuyRequest{ItemId: "koruma_tilsimi", Count: 1})
-	if p.inv.Count("koruma_tilsimi") != 1 || p.progress.PvP.Total != 50 || p.progress.PvP.WeekPoints != 50 {
-		t.Fatalf("Tılsım 300 puan, toplamdan düşer (haftalık sıralama değişmez): %+v", p.progress.PvP)
+	if p.inv.Count("koruma_tilsimi") != 0 || p.progress.PvP.Total != 3499 {
+		t.Fatal("3499 puanla Koruma Tılsımı alınmamalı")
+	}
+	t.Log("3499 puan: Koruma Tılsımı alımı reddedildi")
+	p.progress.PvP.Total = 3500
+	w.handlePvpBuy(p, 1, &pb.PvpBuyRequest{ItemId: "koruma_tilsimi", Count: 1})
+	if p.inv.Count("koruma_tilsimi") != 1 || p.progress.PvP.Total != 0 || p.progress.PvP.WeekPoints != 50 {
+		t.Fatalf("Tılsım 3500 puan, toplamdan düşer (haftalık sıralama değişmez): %+v", p.progress.PvP)
+	}
+	t.Log("3500 puan: Koruma Tılsımı alındı, kalan puan 0")
+	// Pencere fiyatı sunucudan gelir (istemcide sabit yazılmaz).
+	for _, it := range w.pvpRanking(p).Shop {
+		if it.ItemId == "koruma_tilsimi" && it.Price != 3500 {
+			t.Fatalf("Ares penceresine giden fiyat 3500 olmalı: %d", it.Price)
+		}
 	}
 	w.handlePvpBuy(p, 1, &pb.PvpBuyRequest{ItemId: "hafif_parsomen", Count: 1})
 	if p.inv.Count("hafif_parsomen") != 0 {
 		t.Fatal("tüccarda olmayan eşya alınmamalı")
 	}
 	w.teleport(p, n.X+30, n.Z)
-	p.progress.PvP.Total = 1000
+	p.progress.PvP.Total = 5000
 	w.handlePvpBuy(p, 1, &pb.PvpBuyRequest{ItemId: "koruma_tilsimi", Count: 1})
 	if p.inv.Count("koruma_tilsimi") != 1 {
 		t.Fatal("tüccardan uzakta alınmamalı")

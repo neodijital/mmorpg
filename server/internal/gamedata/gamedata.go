@@ -770,7 +770,9 @@ type SinirSavasi struct {
 // Koordinatlar haritanın kendi koordinatıdır. Aşamalar birinci ırkın (kampı güneyde) koridorunu tarif eder;
 // ikinci ırkınki arenanın ortasından aynalanır (z' = 2 × arena.z - z).
 type JungleKurali struct {
-	EnAzUye         int           `yaml:"en_az_uye"`        // partide en az bu kadar kişi olmalı
+	PartiBoyu       int           `yaml:"parti_boyu"`       // başvuranlar bu kadar kişilik partilere bölünür
+	EnFazlaSeviye   int32         `yaml:"en_fazla_seviye"`  // davet ve başvuru için en yüksek seviye (0: sınırsız)
+	EnFazlaOda      int           `yaml:"en_fazla_oda"`     // aynı anda açılabilecek oda (0: sınırsız)
 	KoridorGenislik float32       `yaml:"koridor_genislik"` // aşamaların geçtiği koridorun genişliği (m)
 	Arena           JungleArena   `yaml:"arena"`
 	Boss            string        `yaml:"boss"` // canavarlar.yaml kodu
@@ -1995,8 +1997,14 @@ func (d *Data) checkJungle(e *Event, bad func(string, ...any)) {
 	if e.Map != nil && (!e.Map.PvP || len(e.Map.Kamplar) != 2) {
 		bad("etkinlikler.yaml: %s: Jungle haritası pvp: true olmalı ve iki ırk kampı olmalı", e.Kod)
 	}
-	if j.EnAzUye < 1 {
-		j.EnAzUye = 1
+	if j.PartiBoyu < 1 || (d.Genel.Parti.EnFazlaUye > 0 && j.PartiBoyu > d.Genel.Parti.EnFazlaUye) {
+		bad("etkinlikler.yaml: %s: jungle.parti_boyu 1 ile genel.yaml → parti.en_fazla_uye arasında olmalı", e.Kod)
+	}
+	if j.EnFazlaSeviye != 0 && j.EnFazlaSeviye < e.MinSeviye {
+		bad("etkinlikler.yaml: %s: jungle.en_fazla_seviye min_seviye'den küçük olamaz", e.Kod)
+	}
+	if j.EnFazlaOda < 0 {
+		bad("etkinlikler.yaml: %s: jungle.en_fazla_oda 0 (sınırsız) ya da artı olmalı", e.Kod)
 	}
 	if j.KoridorGenislik < 20 {
 		bad("etkinlikler.yaml: %s: jungle.koridor_genislik en az 20 olmalı", e.Kod)

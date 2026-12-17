@@ -135,7 +135,11 @@ func (w *World) randomPointAround(cx, cz, r float32, self *Monster, a *gamedata.
 // crowded, (x, z)'ye monsterSpacing'den yakın başka (canlı) bir canavar var mı.
 func (w *World) crowded(x, z float32, self *Monster) bool {
 	near := false
-	w.grid.ForEachNear(x, z, 1, func(e *Entity) {
+	inst := int32(0)
+	if self != nil {
+		inst = self.inst
+	}
+	w.grid.ForEachNear(inst, x, z, 1, func(e *Entity) {
 		if near || e.Kind != KindMonster || e.Dead || (self != nil && e.ID == self.ID) {
 			return
 		}
@@ -243,7 +247,7 @@ func (w *World) faceToward(m *Monster, tx, tz float32) {
 }
 
 func (w *World) validMonsterTarget(m *Monster, p *Player) bool {
-	return p != nil && !p.Dead && !w.inSafeZone(p.X, p.Z) && !p.fx.has(gamedata.FxInvisible, time.Now()) &&
+	return p != nil && p.inst == m.inst && !p.Dead && !w.inSafeZone(p.X, p.Z) && !p.fx.has(gamedata.FxInvisible, time.Now()) &&
 		within(p.X, p.Z, m.homeX, m.homeZ, w.data.KovalamaMesafesi+m.area.Yaricap+m.def.Menzil+5)
 }
 
@@ -279,7 +283,7 @@ func (w *World) updateMonster(m *Monster, now time.Time, dt float32) {
 			m.nextScan = now.Add(500 * time.Millisecond)
 			var best *Player
 			bestD := m.def.Gorus * m.def.Gorus
-			w.grid.ForEachNear(m.X, m.Z, 1, func(e *Entity) {
+			w.grid.ForEachNear(m.inst, m.X, m.Z, 1, func(e *Entity) {
 				if e.Kind != KindPlayer {
 					return
 				}

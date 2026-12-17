@@ -219,11 +219,11 @@ pvp:
   # unvanlar: 1., 2., ... sıranın unvanı; liste kısaysa sonuncusu sonraki sıralara da verilir.
   unvanlar: ["Savaş Şampiyonu", "Savaş Kahramanı"]
   # PvP tüccarı (şehirde, sehir.pvp_tuccar): toplam PvP puanıyla satar (kurgu 16.4). Fiyatlar Claude'un önerisi
-  # (Yavuz: "sen değer koy, sonra bakarız"): bir öldürme 10 puan; Tılsım ~30 öldürme, Yüce Parşömen ~100 öldürme.
+  # (Yavuz: "sen değer koy, sonra bakarız"): bir öldürme 10 puan; Tılsım ~350 öldürme (Yavuz kararı 17.12.2026), Yüce Parşömen ~100 öldürme.
   # Gold'la satılmadıkları ve yalnız puanla alındıkları için Gold enflasyonunu etkilemezler; puanı oyundan çeker.
   # Görünüm eşyaları oyunda henüz yok (görünüm sistemi gelince buraya eklenir).
   tuccar:
-    - { esya: koruma_tilsimi, puan: 300 }
+    - { esya: koruma_tilsimi, puan: 3500 }  # Yavuz kararı 17.12.2026 (eskiden 300; ~350 öldürme)
     - { esya: yuce_parsomen,  puan: 1000 }
   # PvP dengesi (17.12.2026 rakip ve denge raporu, basit düello modeli): 60. seviyede eşit ekipmanlı 1'e 1 dövüş
   # 10-30 sn sürsün, eşleşme başına kazanma oranı %40-60 olsun. Canavarlara (PvE) karşı hiçbir şey değişmez.

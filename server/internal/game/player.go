@@ -96,7 +96,11 @@ func (w *World) emitCombat(attacker, target uint32, skill string, amount int32, 
 
 // emitCombatEv, hazır vuruş olayını (ör. resisted işaretli büyü) çevredekilere kaydeder.
 func (w *World) emitCombatEv(ev *pb.CombatEvent, x, z float32) {
-	w.grid.ForEachNear(x, z, viewRadiusCells, func(e *Entity) {
+	inst := w.instOf(ev.AttackerId)
+	if inst == 0 {
+		inst = w.instOf(ev.TargetId)
+	}
+	w.grid.ForEachNear(inst, x, z, viewRadiusCells, func(e *Entity) {
 		if e.Kind == KindPlayer {
 			if op := w.players[e.ID]; op != nil && op.conn != nil {
 				op.pendingCombat = append(op.pendingCombat, ev)
@@ -108,7 +112,7 @@ func (w *World) emitCombatEv(ev *pb.CombatEvent, x, z float32) {
 // emitArea, yere atılan alan skill'ini (efekt için) çevredeki oyunculara bu tick'in sonunda gönderir.
 func (w *World) emitArea(caster uint32, skill string, x, z float32) {
 	ev := &pb.AreaCast{CasterId: caster, SkillId: skill, Center: &pb.Vec2{X: x, Z: z}}
-	w.grid.ForEachNear(x, z, viewRadiusCells, func(e *Entity) {
+	w.grid.ForEachNear(w.instOf(caster), x, z, viewRadiusCells, func(e *Entity) {
 		if e.Kind == KindPlayer {
 			if op := w.players[e.ID]; op != nil && op.conn != nil {
 				op.pendingAreas = append(op.pendingAreas, ev)
@@ -200,6 +204,9 @@ func (w *World) handleRevive(p *Player) {
 }
 
 func (w *World) teleport(p *Player, x, z float32) {
+	if p.inst != 0 && (p.event == nil || !p.event.cfg.Map.Contains(x, z)) {
+		w.setInst(&p.Entity, 0) // örnekten (Jungle odasından) çıktı: ana dünyaya döner
+	}
 	p.X, p.Z = w.grid.Clamp(x, z)
 	p.Moving = false
 	p.dirty = true

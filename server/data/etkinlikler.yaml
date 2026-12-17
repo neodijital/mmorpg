@@ -84,31 +84,42 @@ etkinlikler:
       kazanan_bonus_saat: 24
       az_irk_savunma: 0.10
 
-  # Jungle (Yavuz kurgusu 17.12.2026). Günde iki kez, 14.00 ve 01.00. Davet yalnız parti liderlerine gider
-  # (partide en az en_az_uye kişi). Her ırktan daveti İLK kabul eden liderin partisi girer (ırk başına tek parti);
-  # partinin çevrimiçi ve en az min_seviye'deki üyeleri ırkının kampına ışınlanır. Harita PvP haritasıdır
-  # (ölen kendi kampında dirilir, temizlediği aşamalardan yürüyerek döner).
+  # Jungle (Yavuz kurgusu 17.12.2026; çok odalı eşleştirme: Yavuz kararı 17.12.2026). Günde iki kez, 14.00 ve 01.00.
+  # Davet min_seviye–jungle.en_fazla_seviye arasındaki her çevrimiçi oyuncuya gider (60 sn Kabul / Reddet). Kurulu
+  # partiler başvurmaz, herkes tek tek başvurur; başvuru sayısında sınır yok. Başvuru bitince her ırkın başvuranları
+  # seviyeye göre sıralanıp parti_boyu kişilik partilere bölünür (bir partide seviye farkı olabildiğince küçük).
+  # Oda sayısı = az parti çıkaran ırkın parti sayısı; her odaya bir insan ve bir elf partisi girer, partiler seviye
+  # ortalaması en yakın olanla eşleşir. Örnek: 50 insan + 48 elf → 6 oda, 2 insan bu tura giremez.
+  # Artanlar "Bu turda eşleşme bulunamadı, bir sonraki Jungle'da önceliklisin" mesajını görür; bir sonraki Jungle'da
+  # partilere ilk onlar yerleştirilir (öncelik bellekte tutulur, sunucu yeniden açılınca sıfırlanır).
+  # Her oda haritanın ayrı bir örneğidir: kendi koridorları, aşama yaratıkları, kapıları ve boss'u; bir odadakiler
+  # başka odayı görmez. Harita PvP haritasıdır (ölen kendi kampında dirilir, temizlediği aşamalardan yürüyerek döner).
   # Her ırkın kendi koridoru var: kamp → 1. → 2. → 3. → 4. aşama → arena (5. aşama). Aşamalar arasında sarmaşık
   # kapıları durur: bir aşamanın yaratıklarının hepsi ölmeden sonraki kapı açılmaz. 4. aşamadan sonra iki ırkın
-  # karşılaştığı engelsiz arena açılır; ortasındaki boss'u ilk kesen parti kazanır, etkinlik hemen biter.
+  # karşılaştığı engelsiz arena açılır; ortasındaki boss'u ilk kesen parti o odayı kazanır ve o oda hemen biter
+  # (öbür odalar sürer). Süre dolunca açık kalan odalar biter (boss kesilmediyse kazanan yok).
   # jungle:
-  #   en_az_uye: partide en az kaç kişi olmalı.  koridor_genislik: aşamaların koridorunun eni (m).
+  #   parti_boyu: başvuranlar kaç kişilik partilere bölünür.  en_fazla_seviye: davet için en yüksek seviye.
+  #   en_fazla_oda: aynı anda açılabilecek en çok oda (0: sınırsız); fazlası artan sayılır ve öncelik kazanır.
+  #   koridor_genislik: aşamaların koridorunun eni (m).
   #   arena: { x, z, yaricap } 5. aşamanın yeri (haritanın kendi koordinatı).  boss: canavarlar.yaml kodu.
   #   asamalar: birinci ırkın (kampı güneyde) koridoru; z: [başlangıç, bitiş]. İkinci ırkınki arenanın
   #     ortasından aynalanır. Son aşama arenanın kenarında bitmeli. canavarlar: "kod xADET".
-  # odul: herkes: sona kalan herkese; kazanan: boss'u kesen partinin her üyesine.
+  # odul: her odada ayrı: herkes: odada sona kalan herkese; kazanan: o odada boss'u kesen partinin her üyesine.
   # İlk 4 aşamanın yaratıklarından Jungle taşları düşer (canavarlar.yaml, kutular.yaml).
   - kod: jungle
     tur: jungle
     ad: Jungle
-    aciklama: "Irk başına bir parti! Dört aşamayı sırayla temizle, arenada Jungle Fat Warrior'ı rakip ırktan önce kes. Yaratıklardan Jungle taşları düşer."
+    aciklama: "Tek başına başvur! Seviyene göre 8 kişilik partilere bölünüp kendi odanda rakip ırkın bir partisiyle yarışırsın. Dört aşamayı temizle, arenada Jungle Fat Warrior'ı rakipten önce kes. Yaratıklardan Jungle taşları düşer."
     harita: jungle
     saatler: ["14:00", "01:00"]
     sure_dk: 30
-    min_seviye: 35
+    min_seviye: 50  # Yavuz kararı 17.12.2026: giriş 50–60. seviye
     odul: { herkes: bronz_kutu, kazanan: [altin_kutu] }
     jungle:
-      en_az_uye: 2
+      parti_boyu: 8         # Yavuz kararı 17.12.2026
+      en_fazla_seviye: 60   # Yavuz kararı 17.12.2026
+      en_fazla_oda: 30      # Claude önerisi 17.12.2026, iç testte ayarlanacak (sunucu yükü için üst sınır)
       koridor_genislik: 80
       arena: { x: 512, z: 512, yaricap: 60 }
       boss: jungle_fat_warrior

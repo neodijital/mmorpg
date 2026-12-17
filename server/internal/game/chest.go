@@ -39,6 +39,7 @@ func (w *World) dropChest(p *Player, m *Monster, gold int64, items []gamedata.It
 			c.TypeID = "nadir_sandik" // istemci parlak gösterir
 		}
 	}
+	c.inst = m.inst
 	w.chests[c.ID] = c
 	w.grid.Add(&c.Entity)
 }
