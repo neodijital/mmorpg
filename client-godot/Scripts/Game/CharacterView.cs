@@ -260,7 +260,7 @@ public partial class CharacterView : Node3D
 
     /// FBX'teki malzeme adına (ör. "Warrior_Texture") göre Karakterler/Doku/<ad>.png dokusunu takar.
     /// Elfte önce <ad>_Elf.png aranır.
-    static void ApplyTextures(Node n, bool elf)
+    internal static void ApplyTextures(Node n, bool elf)
     {
         if (n is MeshInstance3D mi && mi.Mesh != null)
         {

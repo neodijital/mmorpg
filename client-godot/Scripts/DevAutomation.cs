@@ -12,6 +12,7 @@
 //   --canavarlar: sunucusuz; 3B modelli canavarları ve ganimet sandığını dizip durma, yürüme, saldırı, darbe ve
 //                 ölüm anlarının ekran görüntüsünü alır
 //   --canavarlar2: aynısı, ikinci model paketiyle (ork, trol, harpi/akbaba, akrepler, semenderler, alev kartalı)
+//   --canavarlar3: animasyonlu hazır modeller (haydutlar, iskeletler) ve karşılaştırma için iki eski model
 //   --kaya: Kızıl Kanyon'un Meshy kumtaşı sütunları ve kayaları (RockFormations.cs): beş oluşuma oyun kamerası yüksekliğinden
 //   --silahlar: sunucusuz; 4 sınıf × 2 ırk karakterin elinde özel silahlar (Silahlar/*.glb, renk tonlarıyla):
 //               durma, saldırı, yakın planlar ve standart silahın boyanmış hali
@@ -94,6 +95,7 @@ public partial class DevAutomation : Node
             if (a == "--karakterler") { await CharacterLineup(); return; }
             if (a == "--canavarlar") { await MonsterLineup(false); return; }
             if (a == "--canavarlar2") { await MonsterLineup(true); return; }
+            if (a == "--canavarlar3") { await MonsterLineup(false, true); return; }
             if (a == "--binekler") { await MountLineup(); return; }
             if (a == "--silahlar") { await WeaponLineup(); return; }
             if (a == "--yeni-silahlar") { await NewWeaponLineup(); return; }
@@ -2166,7 +2168,7 @@ public partial class DevAutomation : Node
         await Shot("okunurluk_yakin");
     }
 
-    async Task MonsterLineup(bool yeni)
+    async Task MonsterLineup(bool yeni, bool animli = false)
     {
         await Wait(0.5);
         GameUI.Instance.Visible = false;
@@ -2192,6 +2194,13 @@ public partial class DevAutomation : Node
             ("kanyon_akbabasi", "Kanyon Akbabası", 1.0f), ("harpi", "Harpi", 1.1f), ("alev_kartali", "Alev Kartalı", 1.3f),
             ("kum_akrebi", "Kum Akrebi", 1.0f), ("dev_akrep", "Dev Akrep", 1.8f), ("kara_cam_akrebi", "Kara Cam Akrebi", 1.1f),
             ("ates_semenderi", "Ateş Semenderi", 1.2f), ("yasli_semender", "Yaşlı Semender", 1.9f),
+        };
+        if (animli) list = new (string id, string ad, float boyut)[]
+        {
+            // Animasyonlu hazır modeller (Adım 3) ve karşılaştırma için kodla oynatılan iki eski model.
+            ("haydut_ciragi", "Haydut Çırağı", 1.0f), ("haydut_reisi", "Haydut Reisi", 1.4f), ("gulyabani", "Hortlak", 1.2f),
+            ("ocak_hortlagi", "Ocak Hortlağı", 1.1f), ("lanetli_ustabasi", "Lanetli Ustabaşı", 1.5f),
+            ("orman_goblini", "Orman Goblini", 0.8f), ("boz_kurt", "Gri Kurt", 0.9f),
         };
         var views = new System.Collections.Generic.List<MonsterView>();
         float x = -13f;
@@ -2246,7 +2255,7 @@ public partial class DevAutomation : Node
         await Wait(0.5);
 
         // Yakın planlar.
-        var yakin = yeni
+        var yakin = animli ? new[] { "haydut_reisi", "gulyabani", "lanetli_ustabasi" } : yeni
             ? new[] { "bataklik_trolu", "ork_savascisi", "ork_okcusu", "harpi", "alev_kartali", "kara_cam_akrebi", "ates_semenderi" }
             : new[] { "boz_kurt", "dev_orumcek", "orman_goblini", "tas_dev" };
         foreach (var id in yakin)
