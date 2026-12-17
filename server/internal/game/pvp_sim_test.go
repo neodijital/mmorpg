@@ -43,6 +43,14 @@ type simResult struct {
 // runSim: A tarafı (ırk 1) ile B tarafı (ırk 2) 8 m arayla dizilir ve dövüşür. limit: en uzun süre.
 func runSim(t *testing.T, hasar, iyil float64, a, b simSide, limit time.Duration) simResult {
 	w := pvpWorld()
+	// PVP_SIM_IKSIR_DEGER: iksirlerin can değeri, ör. "dev_can_iksiri=700,buyuk_can_iksiri=450" (veri dosyası değişmez).
+	for _, kv := range strings.Split(os.Getenv("PVP_SIM_IKSIR_DEGER"), ",") {
+		if k, v, ok := strings.Cut(strings.TrimSpace(kv), "="); ok {
+			if n, err := strconv.Atoi(v); err == nil && w.data.Items[k] != nil {
+				w.data.Items[k].HP = int32(n)
+			}
+		}
+	}
 	if v, err := strconv.ParseFloat(os.Getenv("PVP_SIM_IKSIR_BEKLEME"), 64); err == nil && v > 0 {
 		w.data.Genel.Envanter.IksirBekleme = v // iksir bekleme süresi (sn)
 	}
@@ -240,6 +248,10 @@ func TestPvPSim(t *testing.T) {
 					for _, cb := range all[i:] {
 						n := d.Classes[ca].Kod + "-" + d.Classes[cb].Kod
 						one := func(c pb.CharacterClass) []pb.CharacterClass { return []pb.CharacterClass{c} }
+						if os.Getenv("PVP_SIM_YALNIZ_BUFFLI") != "" { // yalnız iki tarafı da buff'lı 1'e 1'ler
+							jobs = append(jobs, job{"1v1 buff'lı " + n, k, simSide{one(ca), true}, simSide{one(cb), true}, 3 * time.Minute})
+							continue
+						}
 						jobs = append(jobs,
 							job{"1v1 buff'lı " + n, k, simSide{one(ca), true}, simSide{one(cb), true}, 3 * time.Minute},
 							job{"1v1 A buff'lı " + n, k, simSide{one(ca), true}, simSide{one(cb), false}, 3 * time.Minute},
