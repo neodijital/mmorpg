@@ -803,6 +803,7 @@ func (w *World) doTick() {
 		w.updateEvents(now)
 		w.updateParties(now)
 		w.updateTrades(now)
+		w.updateMapQuests()
 	}
 	if tick%(uint32(w.cfg.TickRate)*60) == 0 { // dakikada bir
 		w.expireListings(now)

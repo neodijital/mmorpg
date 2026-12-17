@@ -67,6 +67,15 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
 - **Karakter modelleri (0.15.0):** dört sınıfın insan ve elf için animasyonlu 3D modeli (Quaternius RPG Characters, CC0).
   Elfler ince ve uzun, sivri kulaklı, kendi renkleriyle; saldırı, büyü, vurulma ve ölüm animasyonları dövüşe bağlı.
   Ayrıntı: [client-godot/README.md](client-godot/README.md) bölüm 4.
+- **Harita görevleri (0.49.0):** günlük görevlerin yanında her haritanın tek seferlik görev zinciri
+  (`gorevler.yaml → harita_gorevleri`): Aurelia turu (Kâhya, Tüccar, Demirci, Hazinedar, Bankacı, Agora, geçit taşı),
+  Çayırlar, Fısıldayan Orman, Sisli Bataklık, Kızıl Kanyon, Kül Dağları'nın dört kuşağı ve Savaş Ovası; toplam 95 görev.
+  Görevler bölüm içinde sırayla açılır, seviyesi yetmeyen görev kilitli görünür. Türleri: canavar kes, NPC'ye / pazar
+  meydanına / geçit taşına git, haritaya var. Bitince ödül (XP, bazen biraz Gold) Kâhya'ya gitmeden hemen verilir.
+  Görevlerin hepsini yapan oyuncu Kara Cam bölümünün sonunda 50. seviyeye ulaşır, sonrakiler ~57'ye taşır, 60 kasılır
+  (`server/internal/game/mapquest_test.go` bunu sınar; ödül hesabı `tools/gorev-dengesi/denge.py`).
+  İstemcide: Menü → Görevler'de **Harita Görevleri** sekmesi, küçük haritanın solunda sıradaki görevi gösteren takipçi
+  (dokununca pencere açılır), haritada gidilecek yer ve kesilecek canavarın bölgeleri altın **!** ile işaretli.
 - **Görevler menüde:** Menü → **Görevler** penceresi günlük görevleri her yerden gösterir: hangi canavardan kaç tane
   kesildi, kaç tane kaldı (ilerleme çubuğuyla), canavar hangi bölgede ve hangi seviyede doğuyor, ödül ne. Sayaç her kesişte
   canlı güncellenir. Menüdeki Görevler kutucuğunda "1/3" (teslim edilen/toplam) ya da "2 hazır" rozeti, teslime hazır görev

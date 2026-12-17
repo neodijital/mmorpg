@@ -41,3 +41,236 @@ gorevler:
   - { kod: cadi_avi_kul,  ad: Küllerin Cadısı,   canavar: kul_cadisi,      adet: 20, seviye: "44-52", odul: { gold: 5000, xp: 120000, esyalar: ["gumus_kutu x2"] } }
   - { kod: cin_sondur,    ad: Cinleri Söndür,    canavar: alev_cini,       adet: 20, seviye: "50-58", odul: { gold: 7000, xp: 180000, esyalar: ["gumus_kutu x2"] } }
   - { kod: kor_yemini,    ad: Kor Yemini,        canavar: kor_sovalyesi,   adet: 20, seviye: "54-60", odul: { gold: 9000, xp: 250000, esyalar: ["altin_kutu"] } }
+
+# ---------------- Harita görevleri (tek seferlik) ----------------
+# Her haritanın kendi görev zinciri (bölüm). Görevler bölüm içinde sırayla yapılır; biri bitince ödülü
+# (XP, bazen biraz Gold) hemen verilir ve sıradakisi açılır. Kâhya'ya gitmek gerekmez. Bir görev bir kez yapılır.
+# Amaç: oyuncuyu haritaları gezdirerek ve oyunu öğreterek seviye atlatmak. Görevlerin hepsini yapan oyuncu
+# Kül Dağları · Kara Cam bölümünün sonunda 50. seviyeye ulaşır (yalnız görevlerin kesimleri ve ödülleri sayılırsa;
+# günlük görevler ve yoldaki fazladan kesimler bunu hızlandırır). 50'den sonra görevler 57-58'e kadar taşır, 60'ı
+# oyuncu kendisi kasar. Bu denge server/internal/game/mapquest_test.go'da sınanır: ödülleri ya da adetleri
+# değiştirince "go test ./internal/game -run HaritaGorev" çalıştır.
+# Hesap: tools/gorev-dengesi/denge.py (her görevin ödülünü seviye hedefine göre hesaplar).
+#
+# Bir görevin alanları:
+#   kod: kalıcı kimlik (oyuncunun kaydında tutulur; değiştirilirse o görev yeniden yapılabilir hâle gelir).
+#   ad, aciklama: oyuncuya görünen ad ve ipucu (harita, NPC ya da oyunun bir özelliğini öğretir).
+#   seviye: görev bu seviyeden önce ilerlemez.
+#   Türü (yalnız biri):
+#     canavar + adet          o canavardan bu kadar kes (ganimeti alan; partide payı olan herkes sayılır)
+#     npc: kahya | tuccar | demirci | hazinedar | bankaci | tellal | pvp_tuccar   şehirdeki NPC'nin yanına git
+#     npc: bolge_tuccar | gecit   bölümün haritasındaki gezgin tüccarın / geçit taşının yanına git
+#     yer: agora              şehrin pazar meydanına git
+#     varis: true             bölümün haritasına gir
+#   odul: { xp: N, gold: N }  eşya verilmez (ödül kendiliğinden verilir, çanta dolu olabilir).
+harita_gorevleri:
+  - kod: aurelia
+    bolum: "Aurelia'ya Hoş Geldin"
+    harita: cayirlar
+    gorevler:
+      - { kod: aurelia_kahya, ad: "Kâhya ile Tanış", seviye: 1, npc: kahya, odul: { xp: 120 },
+          aciklama: "Çeşmeli binanın önündeki Kâhya Theodora'yı bul. Giriş ödülünü ve günlük görevlerini her gün ondan alırsın." }
+      - { kod: aurelia_tuccar, ad: "Tüccarın Dükkânı", seviye: 1, npc: tuccar, odul: { xp: 81, gold: 100 },
+          aciklama: "Doğu kapısının yanındaki Tüccar Hermes'e uğra. İksir ve eşya buradan alınır, ganimet buraya satılır." }
+      - { kod: aurelia_demirci, ad: "Demircinin Örsü", seviye: 1, npc: demirci, odul: { xp: 86 },
+          aciklama: "Batıdaki Demirci Hephaistos'u bul. Eşyalarını burada yükseltirsin (+1, +2...)." }
+      - { kod: aurelia_hazinedar, ad: "Hazinedarın Sandığı", seviye: 1, npc: hazinedar, odul: { xp: 120 },
+          aciklama: "Anıtın merdiveninin dibindeki Hazinedar Midas'a git. Kutular yalnız onun yanında açılır." }
+      - { kod: aurelia_bankaci, ad: "Ortak Banka", seviye: 1, npc: bankaci, odul: { xp: 130 },
+          aciklama: "Kuzeydeki Bankacı Crassus'u ziyaret et. Bankaya koyduğunu hesabındaki üç karakter de görür." }
+      - { kod: aurelia_agora, ad: "Agora Meydanı", seviye: 1, yer: agora, odul: { xp: 120 },
+          aciklama: "Şehrin güneyindeki pazar meydanı Agora'ya in. Oyuncuların tezgâhları burada durur; Menü → Pazar her yerden açılır." }
+      - { kod: aurelia_gecit, ad: "Geçit Taşı", seviye: 1, npc: gecit, odul: { xp: 150 },
+          aciklama: "Şehrin geçit taşına dokun. Diğer haritalara buradan gidilir; her haritada bir geçit taşı vardır." }
+  - kod: cayirlar
+    bolum: "Çayırlar"
+    harita: cayirlar
+    gorevler:
+      - { kod: cayirlar_cayir_tavsani, ad: "Tavşan Avı", seviye: 2, canavar: cayir_tavsani, adet: 10, odul: { xp: 220 },
+          aciklama: "Şehir surlarının hemen dışındaki çayırlarda tavşanlar otlar. Canavara dokun, karakterin kendisi saldırır." }
+      - { kod: cayirlar_yaban_domuzu, ad: "Tarla Bekçisi", seviye: 2, canavar: yaban_domuzu, adet: 12, odul: { xp: 370, gold: 37 },
+          aciklama: "Yaban domuzları tarlaları eşiyor. Düşen sandığa dokun, içindeki Gold ve eşya senin." }
+      - { kod: cayirlar_sinsi_tilki, ad: "Sinsi Tilkiler", seviye: 3, canavar: sinsi_tilki, adet: 12, odul: { xp: 440 },
+          aciklama: "Tilkiler saldırgandır, yaklaşınca kendileri saldırır. Canın azalırsa iksir iç." }
+      - { kod: cayirlar_boz_kurt, ad: "Gri Kurtlar", seviye: 4, canavar: boz_kurt, adet: 15, odul: { xp: 310 },
+          aciklama: "Gri Kurtlar sürüyle gezer. Yeteneklerini (skill) kullan, dövüş kısalır." }
+      - { kod: cayirlar_haydut_ciragi, ad: "Haydut Çırakları", seviye: 5, canavar: haydut_ciragi, adet: 15, odul: { xp: 380, gold: 130 },
+          aciklama: "Haydut kampları adanın kenarlarında. Seviye atlayınca Karakter penceresinden stat puanı dağıt." }
+      - { kod: cayirlar_dev_orumcek, ad: "Ağları Yak", seviye: 6, canavar: dev_orumcek, adet: 15, odul: { xp: 460 },
+          aciklama: "Dev Örümcekler adanın dış kıyılarında. Düşen eşyaları Çanta'dan takabilirsin." }
+      - { kod: cayirlar_boz_ayi, ad: "Ayı Postu", seviye: 7, canavar: boz_ayi, adet: 12, odul: { xp: 1200 },
+          aciklama: "Boz Ayılar adanın uzak köşelerinde. Mini haritada canavar bölgeleri görünür." }
+      - { kod: cayirlar_suru_lideri_kurt, ad: "Sürünün Lideri", seviye: 7, canavar: suru_lideri_kurt, adet: 1, odul: { xp: 2200, gold: 590 },
+          aciklama: "Sürü Lideri Kurt güçlüdür (elit). Gerekirse bir parti kur: parti üyeleri de görevi sayar." }
+      - { kod: cayirlar_haydut_reisi, ad: "Haydut Reisi", seviye: 8, canavar: haydut_reisi, adet: 1, odul: { xp: 2000, gold: 2700 },
+          aciklama: "Haydutların reisi adanın kuzeyinde, saatte bir çıkar. Onu yenen Fısıldayan Orman'a hazırdır." }
+  - kod: orman
+    bolum: "Fısıldayan Orman"
+    harita: orman
+    gorevler:
+      - { kod: orman_giris, ad: "Ormana Adım", seviye: 9, varis: true, odul: { xp: 1800 },
+          aciklama: "Şehirdeki geçit taşından Fısıldayan Orman'a geç." }
+      - { kod: orman_tuccar, ad: "Gezgin Tüccar", seviye: 9, npc: bolge_tuccar, odul: { xp: 1800 },
+          aciklama: "Girişin yanındaki gezgin tüccar Silvanus'la konuş. Şehre dönmeden iksir alırsın." }
+      - { kod: orman_orman_goblini, ad: "Goblin Akını", seviye: 9, canavar: orman_goblini, adet: 20, odul: { xp: 2400 },
+          aciklama: "Orman Goblinleri girişin iki yanında. Ölürsen bu haritanın girişinde dirilirsin." }
+      - { kod: orman_gulyabani, ad: "Hortlak Gecesi", seviye: 10, canavar: gulyabani, adet: 20, odul: { xp: 2800 },
+          aciklama: "Hortlaklar ormanın derinliklerinde dolaşır." }
+      - { kod: orman_zehirli_sarmasik, ad: "Zehirli Sarmaşık", seviye: 11, canavar: zehirli_sarmasik, adet: 20, odul: { xp: 3800, gold: 430 },
+          aciklama: "Sarmaşıklar yerinden kıpırdamaz ama zehirler. Uzaktan vuranlar için kolay av." }
+      - { kod: orman_goblin_okcusu, ad: "Okçuları Sustur", seviye: 12, canavar: goblin_okcusu, adet: 20, odul: { xp: 5400 },
+          aciklama: "Goblin okçuları uzaktan vurur; yakına koş." }
+      - { kod: orman_kara_ayi, ad: "Kara Ayı", seviye: 12, canavar: kara_ayi, adet: 20, odul: { xp: 7200 },
+          aciklama: "Kara Ayılar ormanın ortasında. Dönüş düğmesi seni haritanın girişine götürür." }
+      - { kod: orman_agac_ruhu, ad: "Ağaç Ruhları", seviye: 13, canavar: agac_ruhu, adet: 20, odul: { xp: 9200, gold: 600 },
+          aciklama: "Ağaç Ruhları sen vurmadıkça saldırmaz." }
+      - { kod: orman_dev_esekarisi, ad: "Eşekarısı Yuvası", seviye: 14, canavar: dev_esekarisi, adet: 20, odul: { xp: 11000 },
+          aciklama: "Dev Eşekarıları hızlı ve saldırgandır." }
+      - { kod: orman_goblin_samani, ad: "Şamanın Büyüsü", seviye: 15, canavar: goblin_samani, adet: 20, odul: { xp: 14000 },
+          aciklama: "Goblin Şamanları ormanın güney ucunda." }
+      - { kod: orman_yasli_agac_ruhu, ad: "Yaşlı Ağaç Ruhu", seviye: 15, canavar: yasli_agac_ruhu, adet: 1, odul: { xp: 18000, gold: 1400 },
+          aciklama: "Ormanın kalbindeki Yaşlı Ağaç Ruhu elittir; parti kurmak iyi olur." }
+      - { kod: orman_goblin_krali, ad: "Goblin Kralı", seviye: 16, canavar: goblin_krali, adet: 1, odul: { xp: 16000, gold: 6000 },
+          aciklama: "Goblin Kralı ormanın en güneyinde, saatte bir çıkar." }
+  - kod: bataklik
+    bolum: "Sisli Bataklık"
+    harita: bataklik
+    gorevler:
+      - { kod: bataklik_giris, ad: "Sisin İçine", seviye: 17, varis: true, odul: { xp: 12000 },
+          aciklama: "Geçit taşından Sisli Bataklık'a geç." }
+      - { kod: bataklik_tuccar, ad: "Kayıkçı", seviye: 17, npc: bolge_tuccar, odul: { xp: 11000 },
+          aciklama: "Girişteki gezgin tüccar Charon'u bul." }
+      - { kod: bataklik_bataklik_kurbagasi, ad: "Kurbağa Vakti", seviye: 17, canavar: bataklik_kurbagasi, adet: 25, odul: { xp: 25000 },
+          aciklama: "Bataklık Kurbağaları girişe yakın." }
+      - { kod: bataklik_suluk_yigini, ad: "Sülükler", seviye: 18, canavar: suluk_yigini, adet: 25, odul: { xp: 28000 },
+          aciklama: "Sülük Yığınları kanını emer; iksirini hazır tut." }
+      - { kod: bataklik_kertenkele_adam, ad: "Pullu Gözcüler", seviye: 19, canavar: kertenkele_adam, adet: 25, odul: { xp: 33000, gold: 1200 },
+          aciklama: "Kertenkele Adamlar bataklığın yollarını tutar." }
+      - { kod: bataklik_curuk_zombi, ad: "Çürük Zombiler", seviye: 20, canavar: curuk_zombi, adet: 25, odul: { xp: 40000 },
+          aciklama: "Çürük Zombiler bataklığın ortalarında dolaşır." }
+      - { kod: bataklik_kertenkele_savascisi, ad: "Pullu Savaşçılar", seviye: 20, canavar: kertenkele_savascisi, adet: 25, odul: { xp: 47000 },
+          aciklama: "Kertenkele Savaşçıları sert vurur." }
+      - { kod: bataklik_bataklik_cadisi, ad: "Cadı Kulübesi", seviye: 21, canavar: bataklik_cadisi, adet: 25, odul: { xp: 53000, gold: 1500 },
+          aciklama: "Bataklık Cadıları büyü yapar; önce onları indir." }
+      - { kod: bataklik_su_yilani, ad: "Su Yılanları", seviye: 22, canavar: su_yilani, adet: 25, odul: { xp: 60000 },
+          aciklama: "Su Yılanları güneydeki sularda." }
+      - { kod: bataklik_bataklik_trolu, ad: "Trol Avı", seviye: 23, canavar: bataklik_trolu, adet: 25, odul: { xp: 67000 },
+          aciklama: "Bataklık Trolleri sen vurmadıkça saldırmaz." }
+      - { kod: bataklik_trol_sefi, ad: "Trol Şefi", seviye: 23, canavar: trol_sefi, adet: 1, odul: { xp: 69000, gold: 2500 },
+          aciklama: "Trol Şefi elittir; bataklığın ortasında gezer." }
+      - { kod: bataklik_sis_cadisi, ad: "Sis Cadısı", seviye: 24, canavar: sis_cadisi, adet: 1, odul: { xp: 69000, gold: 11000 },
+          aciklama: "Sis Cadısı bataklığın en güneyinde, saatte bir çıkar." }
+  - kod: kanyon
+    bolum: "Kızıl Kanyon"
+    harita: kanyon
+    gorevler:
+      - { kod: kanyon_giris, ad: "Kızıl Topraklar", seviye: 25, varis: true, odul: { xp: 42000 },
+          aciklama: "Geçit taşından Kızıl Kanyon'a geç." }
+      - { kod: kanyon_tuccar, ad: "Çöl Tüccarı", seviye: 25, npc: bolge_tuccar, odul: { xp: 41000 },
+          aciklama: "Girişteki gezgin tüccar Ptolemaios'u bul." }
+      - { kod: kanyon_kanyon_akbabasi, ad: "Akbabalar", seviye: 25, canavar: kanyon_akbabasi, adet: 25, odul: { xp: 110000 },
+          aciklama: "Kanyon Akbabaları girişin iki yanında." }
+      - { kod: kanyon_tas_dev, ad: "Taş Kıran", seviye: 26, canavar: tas_dev, adet: 25, odul: { xp: 110000 },
+          aciklama: "Taş Devler sen vurmadıkça saldırmaz. Kanyonun yaylalarına dik yamaçlardan çıkılamaz, yolu bul." }
+      - { kod: kanyon_kum_akrebi, ad: "Kum Akrepleri", seviye: 27, canavar: kum_akrebi, adet: 25, odul: { xp: 140000, gold: 2000 },
+          aciklama: "Kum Akrepleri kumların içinden çıkar." }
+      - { kod: kanyon_ork_savascisi, ad: "Ork Savaşçıları", seviye: 28, canavar: ork_savascisi, adet: 25, odul: { xp: 140000 },
+          aciklama: "Ork kampları kanyonun ortasında." }
+      - { kod: kanyon_ork_okcusu, ad: "Ork Okçuları", seviye: 28, canavar: ork_okcusu, adet: 25, odul: { xp: 170000 },
+          aciklama: "Ork Okçuları savaşçıların hemen ötesinde." }
+      - { kod: kanyon_kum_solucani, ad: "Kum Solucanı", seviye: 29, canavar: kum_solucani, adet: 25, odul: { xp: 180000, gold: 2400 },
+          aciklama: "Kum Solucanları sen vurmadıkça saldırmaz." }
+      - { kod: kanyon_ork_buyucusu, ad: "Ork Büyücüleri", seviye: 30, canavar: ork_buyucusu, adet: 25, odul: { xp: 190000 },
+          aciklama: "Ork Büyücüleri güneydeki kampta." }
+      - { kod: kanyon_harpi, ad: "Harpi Yuvası", seviye: 31, canavar: harpi, adet: 25, odul: { xp: 230000 },
+          aciklama: "Harpiler kanyonun en güney ucunda." }
+      - { kod: kanyon_dev_akrep, ad: "Dev Akrep", seviye: 32, canavar: dev_akrep, adet: 1, odul: { xp: 190000, gold: 3900 },
+          aciklama: "Dev Akrep elittir; kanyonun ortasında gezer." }
+      - { kod: kanyon_ork_savas_beyi, ad: "Ork Savaş Beyi", seviye: 32, canavar: ork_savas_beyi, adet: 1, odul: { xp: 200000, gold: 16000 },
+          aciklama: "Ork Savaş Beyi kanyonun en güneyinde, saatte bir çıkar." }
+  - kod: kul_etekler
+    bolum: "Kül Dağları · Etekler"
+    harita: kul
+    gorevler:
+      - { kod: kul_etekler_giris, ad: "Külün Eşiği", seviye: 33, varis: true, odul: { xp: 130000 },
+          aciklama: "Geçit taşından Kül Dağları'na geç. Dağ kuşak kuşak yükselir; her kuşağın canavarı bir öncekinden güçlü." }
+      - { kod: kul_etekler_tuccar, ad: "Ocakbaşı", seviye: 33, npc: bolge_tuccar, odul: { xp: 140000 },
+          aciklama: "Girişteki gezgin tüccar Vulcanus'u bul." }
+      - { kod: kul_etekler_kul_kurdu, ad: "Kül Kurtları", seviye: 33, canavar: kul_kurdu, adet: 30, odul: { xp: 380000 },
+          aciklama: "Kül Kurtları girişe en yakın sırada." }
+      - { kod: kul_etekler_ates_semenderi, ad: "Semender Avı", seviye: 34, canavar: ates_semenderi, adet: 30, odul: { xp: 430000 },
+          aciklama: "Ateş Semenderleri de ilk sırada, kurtların yanında." }
+      - { kod: kul_etekler_kukurt_bocegi, ad: "Kükürt Böcekleri", seviye: 35, canavar: kukurt_bocegi, adet: 30, odul: { xp: 470000, gold: 3900 },
+          aciklama: "Kükürt Böcekleri ikinci sırada." }
+      - { kod: kul_etekler_komur_golemi, ad: "Kömür Golemleri", seviye: 36, canavar: komur_golemi, adet: 30, odul: { xp: 530000 },
+          aciklama: "Kömür Golemleri sen vurmadıkça saldırmaz." }
+      - { kod: kul_etekler_kul_yarasasi, ad: "Kül Yarasaları", seviye: 37, canavar: kul_yarasasi, adet: 30, odul: { xp: 580000 },
+          aciklama: "Kül Yarasaları üçüncü sırada." }
+      - { kod: kul_etekler_ocak_hortlagi, ad: "Ocaklar Sönsün", seviye: 38, canavar: ocak_hortlagi, adet: 30, odul: { xp: 650000, gold: 4400 },
+          aciklama: "Ocak Hortlakları da üçüncü sırada; Etekler'in son durağı." }
+      - { kod: kul_etekler_yasli_semender, ad: "Yaşlı Semender", seviye: 39, canavar: yasli_semender, adet: 1, odul: { xp: 520000, gold: 5600 },
+          aciklama: "Yaşlı Semender elittir; eteklerin ortasında." }
+      - { kod: kul_etekler_lanetli_ustabasi, ad: "Lanetli Ustabaşı", seviye: 40, canavar: lanetli_ustabasi, adet: 1, odul: { xp: 550000, gold: 23000 },
+          aciklama: "Lanetli Ustabaşı Etekler'in bittiği yerde, saatte bir çıkar." }
+  - kod: savas_ovasi
+    bolum: "Savaş Ovası"
+    harita: savas_ovasi
+    gorevler:
+      - { kod: savas_ovasi_giris, ad: "Ovaya Bakış", seviye: 36, varis: true, odul: { xp: 60000, gold: 2000 },
+          aciklama: "Geçit taşından Savaş Ovası'na geç. Burası iki ırkın savaştığı PvP haritası: öbür ırkın oyuncuları sana saldırabilir. Ölünce kendi kampında dirilirsin." }
+  - kod: kul_karacam
+    bolum: "Kül Dağları · Kara Cam"
+    harita: kul
+    gorevler:
+      - { kod: kul_karacam_lav_golemi, ad: "Lav Golemleri", seviye: 41, canavar: lav_golemi, adet: 30, odul: { xp: 840000 },
+          aciklama: "Kara Cam kuşağı Etekler'in ardında, girişten daha uzakta. Lav Golemleri sen vurmadıkça saldırmaz." }
+      - { kod: kul_karacam_kara_cam_akrebi, ad: "Kara Cam Akrepleri", seviye: 42, canavar: kara_cam_akrebi, adet: 30, odul: { xp: 980000, gold: 5200 },
+          aciklama: "Kara Cam Akrepleri golemlerin yanında." }
+      - { kod: kul_karacam_cehennem_tazisi, ad: "Cehennem Tazıları", seviye: 43, canavar: cehennem_tazisi, adet: 30, odul: { xp: 1000000 },
+          aciklama: "Cehennem Tazıları sürüyle saldırır." }
+      - { kod: kul_karacam_ates_elementali, ad: "Ateş Elementalleri", seviye: 44, canavar: ates_elementali, adet: 30, odul: { xp: 1200000 },
+          aciklama: "Ateş Elementalleri bu kuşağın ortasında." }
+      - { kod: kul_karacam_kul_cadisi, ad: "Küllerin Cadısı", seviye: 45, canavar: kul_cadisi, adet: 30, odul: { xp: 1300000, gold: 5900 },
+          aciklama: "Kül Cadıları bu kuşağın son sırasında." }
+      - { kod: kul_karacam_magma_solucani, ad: "Magma Solucanları", seviye: 46, canavar: magma_solucani, adet: 30, odul: { xp: 1400000 },
+          aciklama: "Magma Solucanları sen vurmadıkça saldırmaz." }
+      - { kod: kul_karacam_kara_cam_muhafiz, ad: "Kara Cam Muhafız", seviye: 47, canavar: kara_cam_muhafiz, adet: 1, odul: { xp: 1200000, gold: 7600 },
+          aciklama: "Kara Cam Muhafızları elittir; kuşağın ortasında." }
+      - { kod: kul_karacam_kor_lordu, ad: "Kor Lordu", seviye: 48, canavar: kor_lordu, adet: 1, odul: { xp: 1200000, gold: 31000 },
+          aciklama: "Kor Lordu kuşağın sonunda, saatte bir çıkar. Onu yenen 50. seviyeyi görür." }
+  - kod: kul_iblis
+    bolum: "Kül Dağları · İblis Kapısı"
+    harita: kul
+    gorevler:
+      - { kod: kul_iblis_karabasan, ad: "İblis Kapısı", seviye: 48, canavar: karabasan, adet: 30, odul: { xp: 1100000 },
+          aciklama: "İblisler Kapı'nın önünde nöbet tutar." }
+      - { kod: kul_iblis_iblis_okcusu, ad: "İblis Okçuları", seviye: 48, canavar: iblis_okcusu, adet: 30, odul: { xp: 1100000, gold: 7000 },
+          aciklama: "İblis Okçuları uzaktan vurur." }
+      - { kod: kul_iblis_alev_cini, ad: "Cinleri Söndür", seviye: 49, canavar: alev_cini, adet: 30, odul: { xp: 1200000 },
+          aciklama: "Alev Cinleri iblislerin ardında." }
+      - { kod: kul_iblis_kanatli_iblis, ad: "Kanatlı İblisler", seviye: 50, canavar: kanatli_iblis, adet: 30, odul: { xp: 1300000 },
+          aciklama: "Kanatlı İblisler cinlerin yanında." }
+      - { kod: kul_iblis_kul_devi, ad: "Kül Devleri", seviye: 50, canavar: kul_devi, adet: 30, odul: { xp: 1400000, gold: 7300 },
+          aciklama: "Kül Devleri sen vurmadıkça saldırmaz." }
+      - { kod: kul_iblis_iblis_komutani, ad: "İblis Komutanı", seviye: 51, canavar: iblis_komutani, adet: 1, odul: { xp: 1000000, gold: 9300 },
+          aciklama: "İblis Komutanları elittir." }
+      - { kod: kul_iblis_lav_devi, ad: "Lav Devi", seviye: 52, canavar: lav_devi, adet: 1, odul: { xp: 1200000, gold: 38000 },
+          aciklama: "Lav Devi kuşağın sonunda, saatte bir çıkar." }
+  - kod: kul_zirve
+    bolum: "Kül Dağları · Zirve"
+    harita: kul
+    gorevler:
+      - { kod: kul_zirve_ejder_yavrusu, ad: "Ejder Yavruları", seviye: 52, canavar: ejder_yavrusu, adet: 30, odul: { xp: 1900000 },
+          aciklama: "Zirveye çıkan yol ejder yavrularının yuvasından geçer." }
+      - { kod: kul_zirve_kor_sovalyesi, ad: "Kor Yemini", seviye: 53, canavar: kor_sovalyesi, adet: 30, odul: { xp: 870000, gold: 8300 },
+          aciklama: "Kor Şövalyeleri zirvenin muhafızları." }
+      - { kod: kul_zirve_ruh_yakan, ad: "Ruh Yakanlar", seviye: 53, canavar: ruh_yakan, adet: 30, odul: { xp: 870000 },
+          aciklama: "Ruh Yakanlar şövalyelerin ardında." }
+      - { kod: kul_zirve_alev_kartali, ad: "Alev Kartalları", seviye: 54, canavar: alev_kartali, adet: 30, odul: { xp: 900000 },
+          aciklama: "Alev Kartalları ruh yakanların yanında." }
+      - { kod: kul_zirve_volkan_devi, ad: "Volkan Devleri", seviye: 54, canavar: volkan_devi, adet: 30, odul: { xp: 900000, gold: 8800 },
+          aciklama: "Volkan Devleri sen vurmadıkça saldırmaz." }
+      - { kod: kul_zirve_kor_generali, ad: "Kor Generali", seviye: 55, canavar: kor_generali, adet: 1, odul: { xp: 750000, gold: 11000 },
+          aciklama: "Kor Generalleri elittir." }
+      - { kod: kul_zirve_kor_bekcisi, ad: "Kor Bekçisi", seviye: 55, canavar: kor_bekcisi, adet: 1, odul: { xp: 750000, gold: 43000 },
+          aciklama: "Kor Bekçisi dağın en uç noktasında, saatte bir çıkar. Onu yenen Kül Dağları'nın efendisidir." }

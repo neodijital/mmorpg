@@ -20,10 +20,11 @@ type Progress struct {
 	Quests    []QuestProgress `json:"gorevler"`
 	Mounts    []string        `json:"binekler,omitempty"` // öğrenilmiş binekler (mount.go)
 	// Süreli binek/yardımcı: "binek:at" / "yardimci:peri" → son aktif an (Unix ms) (companion.go).
-	Sureli      map[string]int64 `json:"sureli,omitempty"`
-	Yardimcilar []string         `json:"yardimcilar,omitempty"` // kalıcı yardımcılar (şimdilik yalnız GM)
-	Yardimci    string           `json:"yardimci,omitempty"`    // çağrılı yardımcı (girişte yine yanında olur)
-	PvP         *PvPProgress     `json:"pvp,omitempty"`         // PvP puanı (pvp.go)
+	Sureli      map[string]int64  `json:"sureli,omitempty"`
+	Yardimcilar []string          `json:"yardimcilar,omitempty"`  // kalıcı yardımcılar (şimdilik yalnız GM)
+	Yardimci    string            `json:"yardimci,omitempty"`     // çağrılı yardımcı (girişte yine yanında olur)
+	PvP         *PvPProgress      `json:"pvp,omitempty"`          // PvP puanı (pvp.go)
+	MapQuests   *MapQuestProgress `json:"harita_gorev,omitempty"` // tek seferlik harita görevleri (mapquest.go)
 }
 
 type QuestProgress struct {
@@ -132,11 +133,13 @@ func (w *World) rewardStateMsg(p *Player, now time.Time) *pb.Envelope {
 			RewardGold: q.Odul.Gold, RewardXp: q.Odul.XP, RewardItems: itemStacks(q.Odul.Items),
 		})
 	}
+	st.MapQuests = w.mapQuestInfos(p)
 	return &pb.Envelope{Payload: &pb.Envelope_RewardState{RewardState: st}}
 }
 
 // questKill, ödülü alan oyuncunun görev sayacını ilerletir.
 func (w *World) questKill(p *Player, monster string) {
+	w.mapQuestKill(p, monster)
 	for i := range p.progress.Quests {
 		qp := &p.progress.Quests[i]
 		q := w.data.Quests[qp.ID]
