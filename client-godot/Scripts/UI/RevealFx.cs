@@ -666,14 +666,16 @@ public partial class FxCanvas : Control
 public partial class ToolCanvas : Control
 {
     public FxCanvas Fx;
+    /// Yalnız örsü ya da yalnız çekici çizmek için (Demirci penceresinde örs eşyanın arkasında, çekiç önünde).
+    public bool ShowAnvil = true, ShowHammer = true;
 
     public override void _Process(double delta) => QueueRedraw();
 
     public override void _Draw()
     {
         if (Fx == null) return;
-        if (Fx.Anvil) DrawAnvil();
-        if (Fx.Hammer >= 0) DrawHammer();
+        if (Fx.Anvil && ShowAnvil) DrawAnvil();
+        if (Fx.Hammer >= 0 && ShowHammer) DrawHammer();
     }
 
     Vector2 Center => Fx.Center;

@@ -43,6 +43,10 @@ public partial class GameUI : CanvasLayer
     public bool IsBusy => _busyFlag;
     /// Mesaj kutusu veya bekleme perdesi açık mı? (Açıkken oyun alanına dokunma yok sayılır.)
     public bool ModalOpen => _msgBox.Visible || _busy.Visible;
+    /// Açık mesaj kutusunun başlığı (kapalıysa boş). Otomatik test için.
+    public string MessageTitle => _msgBox.Visible ? _msgTitle.Text : "";
+    /// Mesaj kutusunun onay düğmesine bas (otomatik test).
+    public void PressMessageOk() => _msgOkBtn.EmitSignal(BaseButton.SignalName.Pressed);
 
     public override void _EnterTree()
     {
