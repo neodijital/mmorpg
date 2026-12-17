@@ -115,11 +115,11 @@ func (w *World) inviteJungle(ev *eventRun, inv *pb.EventInvite) int {
 		}
 		p.conn.Send(&pb.Envelope{Payload: &pb.Envelope_EventInvite{EventInvite: inv}})
 		if w.junglePrio[p.char.ID] {
-			w.sendSystem(p, ev.cfg.Ad+": geçen turda eşleşme bulamadığın için bu tur önceliklisin. Daveti kabul et!")
+			w.sendSystem(p, ev.cfg.Ad+": geçen turda eşleşme bulamadığın için bu tur önceliklisin. Başvurmayı unutma!")
 		}
 		n++
 	}
-	w.announce(fmt.Sprintf("%s başlıyor! %s her oyuncu %d saniye içinde daveti kabul edip tek başına başvurabilir. "+
+	w.eventAnnounce(ev, fmt.Sprintf("%s başlıyor! %s her oyuncu %d saniye içinde tek başına başvurabilir. "+
 		"Başvuranlar seviyeye göre %d kişilik partilere bölünüp rakip ırkın bir partisiyle ayrı bir odada eşleşecek.",
 		ev.cfg.Ad, jungleLevelText(ev.cfg), w.data.EventAccept, ev.cfg.Jungle.PartiBoyu))
 	return n
@@ -262,16 +262,16 @@ func (w *World) matchJungle(ev *eventRun, now time.Time) bool {
 	}
 	if len(pairs) == 0 {
 		if total == 0 {
-			w.announce(cfg.Ad + " başvuran olmadığı için yapılmadı.")
+			w.eventAnnounce(ev, cfg.Ad+" başvuran olmadığı için yapılmadı.")
 		} else {
-			w.announce(fmt.Sprintf("%s yapılmadı: iki ırktan da en az %d kişilik birer parti çıkmadı.", cfg.Ad, j.PartiBoyu))
+			w.eventAnnounce(ev, fmt.Sprintf("%s yapılmadı: iki ırktan da en az %d kişilik birer parti çıkmadı.", cfg.Ad, j.PartiBoyu))
 		}
 		return false
 	}
 	for i, pair := range pairs {
 		w.openJungleRoom(ev, i+1, pair, now)
 	}
-	w.announce(fmt.Sprintf("%s: %d oda açıldı (%d kahraman). Her odada bir insan ve bir elf partisi yarışıyor.",
+	w.eventAnnounce(ev, fmt.Sprintf("%s: %d oda açıldı (%d kahraman). Her odada bir insan ve bir elf partisi yarışıyor.",
 		cfg.Ad, len(pairs), len(pairs)*2*j.PartiBoyu))
 	return true
 }
@@ -461,7 +461,7 @@ func (w *World) runJungle(ev *eventRun, now time.Time) bool {
 	}
 	if open == 0 {
 		w.log.Info("jungle bitti: bütün odalar kapandı", "oda", len(jr.rooms))
-		w.announce(fmt.Sprintf("%s sona erdi: bütün odalar bitti.", ev.cfg.Ad))
+		w.eventAnnounce(ev, fmt.Sprintf("%s sona erdi: bütün odalar bitti.", ev.cfg.Ad))
 		w.finishEvent(ev, now)
 		return true
 	}
@@ -503,10 +503,10 @@ func (w *World) finishJungleRoom(ev *eventRun, room *jungleRoom, now time.Time) 
 	if room.boss != nil && room.boss.Dead {
 		name := room.boss.def.Ad
 		if jungleFaction(room.winner) {
-			w.announce(fmt.Sprintf("%s %d. oda bitti: %s'ı %s (lider %s'in partisi) kesti ve kazandı!",
+			w.eventAnnounce(ev, fmt.Sprintf("%s %d. oda bitti: %s'ı %s (lider %s'in partisi) kesti ve kazandı!",
 				cfg.Ad, room.no, name, factionName(room.winner), room.lanes[room.winner].leader))
 		} else {
-			w.announce(fmt.Sprintf("%s %d. oda bitti: %s kesildi.", cfg.Ad, room.no, name))
+			w.eventAnnounce(ev, fmt.Sprintf("%s %d. oda bitti: %s kesildi.", cfg.Ad, room.no, name))
 		}
 	}
 	w.log.Info("jungle odası bitti", "oda", room.no, "kazanan", factionName(room.winner),

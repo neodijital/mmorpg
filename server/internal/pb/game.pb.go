@@ -323,6 +323,7 @@ const (
 	ChatChannel_CHAT_TRADE    ChatChannel = 5 // Pazar kanalı: tüm sunucu, alım-satım konuşmaları ve pazar duyuruları
 	ChatChannel_CHAT_PARTY    ChatChannel = 6 // partideki herkes (partide değilsen gönderilemez)
 	ChatChannel_CHAT_KILL     ChatChannel = 7 // PvP haritasında kim kimi yendi: o haritadaki herkese (ChatMessage.kill). 0.53.0+
+	ChatChannel_CHAT_EVENT    ChatChannel = 8 // Etkinlik duyurusu (sunucudan herkese): sohbette sarı [Duyuru] satırı + ekranın üstünde kayan yazı.
 )
 
 // Enum value maps for ChatChannel.
@@ -336,6 +337,7 @@ var (
 		5: "CHAT_TRADE",
 		6: "CHAT_PARTY",
 		7: "CHAT_KILL",
+		8: "CHAT_EVENT",
 	}
 	ChatChannel_value = map[string]int32{
 		"CHAT_LOCAL":    0,
@@ -346,6 +348,7 @@ var (
 		"CHAT_TRADE":    5,
 		"CHAT_PARTY":    6,
 		"CHAT_KILL":     7,
+		"CHAT_EVENT":    8,
 	}
 )
 
@@ -2256,8 +2259,9 @@ type ChatMessage struct {
 	FromName      string                 `protobuf:"bytes,2,opt,name=from_name,json=fromName,proto3" json:"from_name,omitempty"`
 	FromEntityId  uint32                 `protobuf:"varint,3,opt,name=from_entity_id,json=fromEntityId,proto3" json:"from_entity_id,omitempty"`
 	Text          string                 `protobuf:"bytes,4,opt,name=text,proto3" json:"text,omitempty"`
-	ItemId        string                 `protobuf:"bytes,5,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"` // metinde geçen eşya (istemci adını nadirliğinin renginde gösterir)
-	Kill          *KillInfo              `protobuf:"bytes,6,opt,name=kill,proto3" json:"kill,omitempty"`                   // CHAT_KILL: kim kimi yendi (eski istemci text'i düz satır olarak yazar)
+	ItemId        string                 `protobuf:"bytes,5,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"`    // metinde geçen eşya (istemci adını nadirliğinin renginde gösterir)
+	Kill          *KillInfo              `protobuf:"bytes,6,opt,name=kill,proto3" json:"kill,omitempty"`                      // CHAT_KILL: kim kimi yendi (eski istemci text'i düz satır olarak yazar)
+	EventId       string                 `protobuf:"bytes,7,opt,name=event_id,json=eventId,proto3" json:"event_id,omitempty"` // CHAT_EVENT: duyurunun etkinliği (davet süresindeyse [Katıl] bağlantısı için)
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2332,6 +2336,13 @@ func (x *ChatMessage) GetKill() *KillInfo {
 		return x.Kill
 	}
 	return nil
+}
+
+func (x *ChatMessage) GetEventId() string {
+	if x != nil {
+		return x.EventId
+	}
+	return ""
 }
 
 // PvP öldürme satırı: adlar ırk renginde, seviyeleriyle.
@@ -11344,14 +11355,15 @@ const file_game_proto_rawDesc = "" +
 	"\achannel\x18\x01 \x01(\x0e2\x10.mmo.ChatChannelR\achannel\x12\x12\n" +
 	"\x04text\x18\x02 \x01(\tR\x04text\x12\x1f\n" +
 	"\vtarget_name\x18\x03 \x01(\tR\n" +
-	"targetName\"\xcc\x01\n" +
+	"targetName\"\xe7\x01\n" +
 	"\vChatMessage\x12*\n" +
 	"\achannel\x18\x01 \x01(\x0e2\x10.mmo.ChatChannelR\achannel\x12\x1b\n" +
 	"\tfrom_name\x18\x02 \x01(\tR\bfromName\x12$\n" +
 	"\x0efrom_entity_id\x18\x03 \x01(\rR\ffromEntityId\x12\x12\n" +
 	"\x04text\x18\x04 \x01(\tR\x04text\x12\x17\n" +
 	"\aitem_id\x18\x05 \x01(\tR\x06itemId\x12!\n" +
-	"\x04kill\x18\x06 \x01(\v2\r.mmo.KillInfoR\x04kill\"\x9f\x02\n" +
+	"\x04kill\x18\x06 \x01(\v2\r.mmo.KillInfoR\x04kill\x12\x19\n" +
+	"\bevent_id\x18\a \x01(\tR\aeventId\"\x9f\x02\n" +
 	"\bKillInfo\x12\x16\n" +
 	"\x06killer\x18\x01 \x01(\tR\x06killer\x123\n" +
 	"\x0ekiller_faction\x18\x02 \x01(\x0e2\f.mmo.FactionR\rkillerFaction\x12!\n" +
@@ -12129,7 +12141,7 @@ const file_game_proto_rawDesc = "" +
 	"\x03HIT\x10\x00\x12\b\n" +
 	"\x04CRIT\x10\x01\x12\b\n" +
 	"\x04MISS\x10\x02\x12\b\n" +
-	"\x04HEAL\x10\x03*\x93\x01\n" +
+	"\x04HEAL\x10\x03*\xa3\x01\n" +
 	"\vChatChannel\x12\x0e\n" +
 	"\n" +
 	"CHAT_LOCAL\x10\x00\x12\x0f\n" +
@@ -12141,7 +12153,9 @@ const file_game_proto_rawDesc = "" +
 	"CHAT_TRADE\x10\x05\x12\x0e\n" +
 	"\n" +
 	"CHAT_PARTY\x10\x06\x12\r\n" +
-	"\tCHAT_KILL\x10\a*Q\n" +
+	"\tCHAT_KILL\x10\a\x12\x0e\n" +
+	"\n" +
+	"CHAT_EVENT\x10\b*Q\n" +
 	"\bStatType\x12\r\n" +
 	"\tSTAT_NONE\x10\x00\x12\f\n" +
 	"\bSTAT_STR\x10\x01\x12\f\n" +

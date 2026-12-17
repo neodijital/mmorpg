@@ -149,8 +149,8 @@ public partial class DevAutomation : Node
         await Shot("oyun");
         if (Array.IndexOf(OS.GetCmdlineUserArgs(), "--etkinlik") >= 0)
         {
-            for (int i = 0; i < 50 && !ui.Hud.EventNotice.Visible; i++) await Wait(0.1);
-            if (ui.Hud.EventNotice.Visible) await Shot("etkinlik_uyari");
+            for (int i = 0; i < 50 && !ui.Hud.Ticker.Visible; i++) await Wait(0.1);
+            if (ui.Hud.Ticker.Visible) await Shot("etkinlik_uyari");
         }
         foreach (var a in OS.GetCmdlineUserArgs())
             if (a == "--gecit") { await Gate(ui, client); return; }
@@ -176,6 +176,7 @@ public partial class DevAutomation : Node
             else if (a == "--kopru") { await BridgeTour(ui); return; }
             else if (a == "--pvp") { await PvpTour(ui, client); return; }
             else if (a == "--pvp-arayuz") { await PvpHudTest(ui, client); return; }
+            else if (a.StartsWith("--duyuru=")) { await AnnounceTest(ui, client, a.Substring(9)); return; }
             else if (a == "--demirci") { await SmithTest(ui, client); return; }
             else if (a == "--skill-ikon") { await SkillIconTest(ui, client); return; }
 
@@ -373,12 +374,12 @@ public partial class DevAutomation : Node
         // Sunucu: DIYARLAR_ETKINLIK_TEST=kod DIYARLAR_ETKINLIK_TEST_SN=90 (uyarı hemen, davet 90 sn sonra gelir).
         GD.Print("[OTO-TEST] etkinlik bekleniyor");
         NetworkManager.Instance.Client.OnEventInvite += inv => GD.Print("[OTO-TEST] davet geldi: " + inv.Name);
-        for (int i = 0; i < 1200 && !ui.Hud.EventInvite.Visible; i++) await Wait(0.1);
-        if (!ui.Hud.EventInvite.Visible) throw new Exception("etkinlik daveti gelmedi");
+        for (int i = 0; i < 1200 && ui.Hud.EventJoin.Count == 0; i++) await Wait(0.1);
+        if (ui.Hud.EventJoin.Count == 0) throw new Exception("etkinlik daveti gelmedi");
         await Wait(0.5);
         await Shot("etkinlik_davet");
         var x0 = LocalPlayer.Instance.Position.X;
-        ui.Hud.EventInvite.Reply(true);
+        foreach (var id in new[] { "canavar_dalgalari", "hazine_avi", "jungle" }) ui.Hud.EventJoin.Join(id);
         for (int i = 0; i < 100 && Mathf.Abs(LocalPlayer.Instance.Position.X - x0) < 200; i++) await Wait(0.1);
         if (Mathf.Abs(LocalPlayer.Instance.Position.X - x0) < 200) throw new Exception("etkinlik haritasına geçilemedi");
         // Kabul süresi (denemede 15 sn) bitince etkinlik başlar.
@@ -996,6 +997,17 @@ public partial class DevAutomation : Node
 
     static void Touch(int index, Vector2 pos, bool pressed) =>
         Input.ParseInputEvent(new InputEventScreenTouch { Index = index, Position = pos, Pressed = pressed });
+
+    /// Parmakla dokunma (ilk parmak: Godot bunu fareye de çevirir, butonlar basılır).
+    /// pos: arayüz (viewport) koordinatı; pencere pikseline çevrilir.
+    async Task Tap(Vector2 pos)
+    {
+        pos *= (Vector2)DisplayServer.WindowGetSize() / GetViewport().GetVisibleRect().Size;
+        Touch(0, pos, true);
+        await Wait(0.08);
+        Touch(0, pos, false);
+        await Wait(0.1);
+    }
 
     static void Drag(int index, Vector2 pos, Vector2 rel) =>
         Input.ParseInputEvent(new InputEventScreenDrag { Index = index, Position = pos, Relative = rel });
@@ -2014,6 +2026,196 @@ public partial class DevAutomation : Node
         await Wait(1.0);
         await Shot("pvp_arayuz_03_parti");
         GD.Print("[OTO-TEST] pvp arayüzü tamam");
+    }
+
+    // ------------------------------------------------------------ etkinlik duyurusu (--duyuru=...)
+
+    /// Etkinlik duyurusu oyunu bölmez. Sunucu: DIYARLAR_ETKINLIK_TEST=<kodlar> (virgüllü), _KABUL_SN=60, _SEVIYE.
+    ///   pvp-sure : Savaş Ovası'nda botlarla dövüşürken Jungle (+ Canavar Dalgaları) duyurusu: kayan yazı sırası, sarı
+    ///              sohbet satırı, kenar simgesi; ortada pencere yok, saldırı/yürüme sürer; simgeye dokunulmaz, 60 sn
+    ///              sonra kaybolur ve başvurulmamış olur. Karakter GM olmalı (/bot, /etkinlik).
+    ///   pvp-simge: aynı dövüşte simgeye dokunup "Jungle'a katıl" ile başvurur.
+    ///   sohbet   : şehirde Canavar Dalgaları; sohbetteki [Katıl] ile başvurur.
+    ///   seviye   : seviyesi yetmeyen oyuncu: kayan yazı ve sohbet satırı gelir, simge çıkmaz.
+    async Task AnnounceTest(GameUI ui, GameClient client, string mode)
+    {
+        var pc = PlayerCombat.Instance;
+        var hud = ui.Hud;
+        for (int i = 0; i < 100 && Terrain.ForMap(1) == null; i++) await Wait(0.1);
+        await Wait(2.0);
+        var events = new System.Collections.Generic.List<string>();
+        bool applied = false;
+        client.OnChat += m =>
+        {
+            if (m.Channel == ChatChannel.ChatEvent) { events.Add(m.Text); GD.Print("[OTO-TEST] duyuru: " + m.Text); }
+            else if (m.Channel == ChatChannel.ChatSystem)
+            {
+                GD.Print("[OTO-TEST] sistem: " + m.Text);
+                if (m.Text.Contains("başvurun alındı")) applied = true;
+            }
+        };
+        double inviteAt = 0;
+        client.OnEventInvite += inv => { if (inviteAt == 0) inviteAt = Time.GetTicksMsec() / 1000.0; GD.Print($"[OTO-TEST] davet (kenar simgesi): {inv.Name}, süre {(inv.AcceptUntilMs - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()) / 1000} sn"); };
+
+        // Ekranın ortasında açık bir şey var mı (pencere, davet, mesaj kutusu)?
+        string CenterOpen()
+        {
+            if (ui.ModalOpen) return "mesaj kutusu";
+            foreach (var n in hud.GetChildren())
+                if (n is Control c && c.Visible && c is GameWindow) return c.Name;
+            if (hud.PartyInvite.Visible) return "parti daveti";
+            if (hud.TradeInvite.Visible) return "takas isteği";
+            if (hud.Popup.Visible) return "eşya detayı";
+            return null;
+        }
+
+        bool pvp = mode.StartsWith("pvp");
+        Faction my = client.World.Character.Faction;
+        if (pvp)
+        {
+            await WalkTo(new Vector3(577, 0, 492), 3f);
+            var g = Nearest(EntityKind.Npc, x => x.TypeId == GateView.TypeId);
+            if (g == null) throw new Exception("geçit görünmüyor");
+            await WalkTo(g.GlobalPosition, 3f);
+            await Wait(0.5);
+            float x0 = LocalPlayer.Instance.Position.X;
+            client.GateTravel(7);
+            for (int i = 0; i < 100 && Mathf.Abs(LocalPlayer.Instance.Position.X - x0) < 200; i++) await Wait(0.1);
+            if (Mathf.Abs(LocalPlayer.Instance.Position.X - x0) < 200) throw new Exception("Savaş Ovası'na geçilemedi");
+            for (int i = 0; i < 100 && Terrain.ForMap(7) == null; i++) await Wait(0.1);
+            await Wait(2.0);
+            var camp = LocalPlayer.Instance.Position;
+            await WalkTo(new Vector3(camp.X, 0, camp.Z + 40), 2f);
+            client.SendChat(ChatChannel.ChatLocal, "/bot");
+            await Wait(1.5);
+            // Botları dondur: dost botlar düşmanı hemen bitirmesin, dövüş (bizim saldırımız) uzun sürsün.
+            client.SendChat(ChatChannel.ChatLocal, "/bot dur");
+            await Wait(1.0);
+        }
+
+        // Dövüş: en yakın düşmana saldır, skill kullan, gerekirse iksir/diril. Duyuru gelene kadar ve sonra da sürer.
+        var skills = GameDB.SkillsOf(client.World.Character.Class);
+        int attacks = 0, hits = 0;
+        client.OnWorldUpdate += u => { foreach (var ce in u.Combat) if (ce.AttackerId == client.MyEntityId && ce.Amount > 0) hits++; };
+        void FightStep()
+        {
+            if (!pvp) return;
+            var foe = Nearest(EntityKind.Player, e => e.Faction != my && !e.Dead);
+            if (foe != null && pc.Target != foe) { pc.Select(foe); pc.AttackButton(); attacks++; }
+            foreach (var sk in skills)
+                if (sk.Level <= (client.Me?.Level ?? 1) && pc.CooldownLeft(sk.Id) <= 0) { pc.UseSkill(sk); break; }
+            if ((client.Me?.Hp ?? 1) < (client.Me?.MaxHp ?? 1) / 3) pc.DrinkPotion(true);
+            if (client.Me?.Dead ?? false) client.Revive();
+        }
+
+        // Dövüşe gir (ilk isabet), sonra GM komutuyla etkinliği başlat (seviye denemesinde sunucu kendi başlatır).
+        if (pvp)
+        {
+            int h0 = hits;
+            for (int i = 0; i < 60 && hits == h0; i++) { FightStep(); await Wait(0.5); }
+            GD.Print($"[OTO-TEST] dövüşte: isabet {hits - h0}");
+        }
+        if (mode == "pvp-sure") { client.SendChat(ChatChannel.ChatLocal, "/etkinlik jungle 3"); await Wait(1.0); client.SendChat(ChatChannel.ChatLocal, "/etkinlik canavar_dalgalari 4"); }
+        else if (mode == "pvp-simge") client.SendChat(ChatChannel.ChatLocal, "/etkinlik jungle 3");
+        else if (mode == "sohbet") client.SendChat(ChatChannel.ChatLocal, "/etkinlik canavar_dalgalari 5");
+        // Duyuru bekle.
+        for (int i = 0; i < 200 && !hud.Ticker.Visible; i++) { FightStep(); await Wait(0.5); }
+        if (!hud.Ticker.Visible) throw new Exception("kayan duyuru gelmedi");
+        GD.Print($"[OTO-TEST] kayan yazı: '{hud.Ticker.Current}' sırada {hud.Ticker.Pending}");
+        await Shot("duyuru_01_uyari_kayan_yazi");
+        // Davet (başlangıç) bekle; seviye denemesinde gelmemeli.
+        double until = Time.GetTicksMsec() / 1000.0 + 45;
+        while (Time.GetTicksMsec() / 1000.0 < until && !events.Exists(t => t.Contains("başvur"))) { FightStep(); await Wait(0.5); }
+        if (!events.Exists(t => t.Contains("başvur"))) throw new Exception("başlangıç duyurusu gelmedi");
+        for (int i = 0; i < 10 && hud.EventJoin.Count == 0; i++) { FightStep(); await Wait(0.5); }
+        if (pvp) for (int i = 0; i < 10 && !hud.EventJoin.Has("jungle"); i++) { FightStep(); await Wait(0.5); }
+        GD.Print($"[OTO-TEST] simge sayısı: {hud.EventJoin.Count} (jungle={hud.EventJoin.Has("jungle")}), ortada açık: {CenterOpen() ?? "yok"}");
+        if (pvp && !hud.EventJoin.Has("jungle")) throw new Exception("Jungle simgesi çıkmadı");
+
+        if (mode == "seviye")
+        {
+            await Wait(2.0);
+            await Shot("duyuru_02_seviye_yetmiyor");
+            if (hud.EventJoin.Count != 0) throw new Exception("seviyesi yetmeyene simge çıkmamalı");
+            GD.Print("[OTO-TEST] seviye: simge yok, duyuru var — tamam");
+            return;
+        }
+        if (hud.EventJoin.Count == 0) throw new Exception("başvuru simgesi çıkmadı");
+
+        // Dövüş sürerken kareler (kayıt): saldırı ve yürüme kesilmemeli, ortada pencere açılmamalı.
+        if (pvp)
+        {
+            int hits0 = hits;
+            var p0 = LocalPlayer.Instance.GlobalPosition;
+            float moved = 0;
+            var win = (Vector2)DisplayServer.WindowGetSize();
+            for (int f = 0; f < 16; f++)
+            {
+                if (f < 8 || f >= 12) FightStep();
+                if (f == 8)
+                {
+                    // Joystick ile yürü (duyuru ekrandayken): saldırıyı bırakıp sola-yukarı.
+                    pc.ClearTarget();
+                    var start = new Vector2(win.X * 0.15f, win.Y * 0.6f);
+                    p0 = LocalPlayer.Instance.GlobalPosition;
+                    Touch(1, start, true);
+                    for (int k = 1; k <= 5; k++) { Drag(1, start + new Vector2(0, -win.Y * 0.03f * k), new Vector2(0, -win.Y * 0.03f)); await Wait(0.05); }
+                }
+                if (f == 12) { Touch(1, new Vector2(win.X * 0.15f, win.Y * 0.45f), false); moved = LocalPlayer.Instance.GlobalPosition.DistanceTo(p0); }
+                if (f >= 8 && f < 12) { await Wait(0.35); await Shot($"kayit_{f:00}"); continue; }
+                await Wait(0.35);
+                await Shot($"kayit_{f:00}");
+                var open = CenterOpen();
+                if (open != null) throw new Exception("dövüşte ortada açıldı: " + open);
+            }
+            GD.Print($"[OTO-TEST] duyuru ekrandayken: isabet {hits - hits0}, saldırı komutu {attacks}, yürünen {moved:0.0} m, kayan yazı={hud.Ticker.Visible}, simge={hud.EventJoin.Count}");
+            if (hits - hits0 == 0) throw new Exception("duyuru sırasında saldırı kesildi (isabet yok)");
+            if (moved < 2) throw new Exception("duyuru sırasında joystick ile yürünemedi");
+        }
+        await Shot("duyuru_03_simge_ve_sohbet");
+
+        if (mode == "pvp-sure")
+        {
+            // Simgeye dokunma: süre bitince sessizce kaybolmalı.
+            double t0 = Time.GetTicksMsec() / 1000.0;
+            while (hud.EventJoin.Count > 0 && Time.GetTicksMsec() / 1000.0 - t0 < 90) { FightStep(); await Wait(0.5); }
+            GD.Print($"[OTO-TEST] simge davetten {Time.GetTicksMsec() / 1000.0 - inviteAt:0} sn sonra kayboldu (kalan {hud.EventJoin.Count})");
+            if (hud.EventJoin.Count > 0) throw new Exception("simge süre bitince kaybolmadı");
+            await Wait(1.0);
+            await Shot("duyuru_04_sure_bitti_simge_yok");
+            if (hud.EventBanner.Visible) throw new Exception("başvurmadan etkinliğe girilmiş");
+            GD.Print($"[OTO-TEST] başvurulmadı: etkinlik şeridi={hud.EventBanner.Visible}, ortada açık: {CenterOpen() ?? "yok"}");
+            return;
+        }
+
+        var before = LocalPlayer.Instance.Position;
+        if (mode == "pvp-simge")
+        {
+            // Simgeye dokun → küçük kutu → "Jungle'a katıl".
+            var icon = hud.EventJoin.IconRect(hud.EventJoin.IndexOf("jungle"));
+            var c = icon.GetCenter();
+            await Tap(c);
+            for (int i = 0; i < 20 && !hud.EventJoin.BoxOpen; i++) await Wait(0.1);
+            if (!hud.EventJoin.BoxOpen) throw new Exception("simgeye dokununca kutu açılmadı");
+            FightStep();
+            await Wait(0.3);
+            await Shot("duyuru_05_simge_kutusu");
+            var jb = hud.EventJoin.JoinButtonRect.GetCenter();
+            await Tap(jb);
+        }
+        else
+        {
+            // Sohbetteki [Katıl]'a dokun.
+            await Shot("duyuru_05_sohbet_katil");
+            hud.Chat.ClickMeta("katil:" + hud.EventJoin.FirstId);
+        }
+        // Jungle: başvuru yazılır (eşleşme süre bitince); diğerleri: etkinlik haritasına ışınlanır.
+        bool Applied() => applied || LocalPlayer.Instance.Position.DistanceTo(before) > 100;
+        for (int i = 0; i < 100 && !Applied(); i++) await Wait(0.1);
+        if (!Applied()) throw new Exception("başvuru yapılamadı");
+        await Wait(2.5);
+        await Shot("duyuru_06_basvuru_tamam");
+        GD.Print($"[OTO-TEST] başvuru tamam: {before} → {LocalPlayer.Instance.Position}, simge={hud.EventJoin.Count}");
     }
 
     // ------------------------------------------------------------ hazır kale turu (--kale)

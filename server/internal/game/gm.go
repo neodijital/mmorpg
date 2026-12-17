@@ -12,6 +12,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 
 	"mmo/internal/gamedata"
 )
@@ -69,7 +70,8 @@ const gmHelp = `GM komutları:
 /gold 1000000 — Gold'u ayarlar
 /full — can ve manayı doldurur
 /sandik — önüne senin bir sandık düşürür (peri toplamasını denemek için)
-/bot — PvP haritasında 60. seviye test botları (/bot yardim)`
+/bot — PvP haritasında 60. seviye test botları (/bot yardim)
+/etkinlik jungle 20 — etkinliği (kodu: etkinlikler.yaml) 20 sn sonra başlatır; duyuru hemen gider`
 
 // handleGMCommand, GM'in sohbet komutunu işler. Komut değilse ya da oyuncu GM değilse false döner.
 func (w *World) handleGMCommand(p *Player, text string) bool {
@@ -85,6 +87,8 @@ func (w *World) handleGMCommand(p *Player, text string) bool {
 		w.gmGive(p, args)
 	case "/bot", "/botlar":
 		w.handleBotCommand(p, args)
+	case "/etkinlik":
+		w.gmStartEvent(p, args)
 	case "/botsil":
 		w.handleBotCommand(p, []string{"sil"})
 	case "/temizle":
@@ -191,4 +195,30 @@ func (w *World) gmGive(p *Player, args []string) {
 		msg += fmt.Sprintf(". %d tanesi sığmadı: /temizle yazıp komutu tekrarla, sıradakiler gelir", left)
 	}
 	w.sendSystem(p, msg+".")
+}
+
+// gmStartEvent: "/etkinlik <kod> [sn]": saatini beklemeden etkinliği sn saniye sonra (varsayılan 20) başlatır.
+func (w *World) gmStartEvent(p *Player, args []string) {
+	if len(args) == 0 {
+		w.sendSystem(p, "Kullanım: /etkinlik jungle 20")
+		return
+	}
+	ev := w.eventByCode(args[0])
+	if ev == nil {
+		w.sendSystem(p, "Böyle bir etkinlik yok: "+args[0])
+		return
+	}
+	if ev.phase != evIdle {
+		w.sendSystem(p, ev.cfg.Ad+" zaten sürüyor.")
+		return
+	}
+	sec := 20
+	if len(args) > 1 {
+		if v, err := strconv.Atoi(args[1]); err == nil && v >= 0 {
+			sec = v
+		}
+	}
+	ev.testSoon, ev.warned = false, false
+	ev.next = time.Now().Add(time.Duration(sec) * time.Second)
+	w.sendSystem(p, fmt.Sprintf("%s %d sn sonra başlayacak.", ev.cfg.Ad, sec))
 }

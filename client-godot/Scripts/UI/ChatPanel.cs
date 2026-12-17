@@ -7,6 +7,10 @@
 //  - PvP haritasında kim kimi yendi (sunucu: CHAT_KILL): "Yavuz yendi: Elif (326, 204)", kendi ırkın mavi, öbür ırk kırmızı.
 //    PvP haritasında sohbete yalnız oyuncuların yazdıkları ve öldürme satırları düşer; sunucunun bilgi satırları
 //    (diriltti, hata...) yanındaki dövüş kaydına gider (SystemSink).
+//  - Etkinlik duyuruları (sunucu: CHAT_EVENT) sarı, kalın "[Duyuru] ..." satırı; bu sarı oyuncuların kanal
+//    renklerinin hiçbirine yakın değildir ve oyuncu yazıları BBCode'dan arındırıldığı için taklit edilemez. Oyuncunun
+//    o etkinliğe daveti varsa satırın sonunda [Katıl] çıkar: dokununca başvurur (HudScreen → EventJoinDock).
+//    PvP haritasında da sohbete düşer.
 //  - Ekranın sol altında durur: küçültünce yazı satırı altta kalır, üstü boşalır.
 
 using Godot;
@@ -21,7 +25,11 @@ public partial class ChatPanel : VBoxContainer
     const float RowH = 66;
 
     static readonly Color LocalColor = new Color(0.95f, 0.95f, 0.95f);
-    static readonly Color GlobalColor = new Color(1f, 0.78f, 0.35f);
+    // Genel kanal turuncuya yakın altın: etkinlik duyurusunun sarısından (EventColor) belirgin şekilde ayrı dursun.
+    static readonly Color GlobalColor = new Color(1f, 0.7f, 0.4f);
+    /// Etkinlik duyurusu: limon sarısı, yalnız sunucu kullanır (oyuncu kanallarının hiçbiri bu renkte değil).
+    public static readonly Color EventColor = new Color(1f, 0.95f, 0.18f);
+    static readonly Color JoinLinkColor = new Color(0.45f, 1f, 0.45f);
     static readonly Color SystemColor = new Color(0.62f, 0.85f, 0.62f);
     static readonly Color AnnounceColor = new Color(1f, 0.62f, 0.2f);
     static readonly Color WhisperColor = new Color(1f, 0.55f, 0.95f);
@@ -35,6 +43,9 @@ public partial class ChatPanel : VBoxContainer
     bool _collapsed;
     /// PvP haritasındayken sunucunun bilgi satırları buraya gider (HudScreen: dövüş kaydı).
     public System.Action<string> SystemSink;
+    /// [Katıl] bağlantısı: oyuncunun bu etkinliğe açık daveti var mı / başvur (süre dolduysa false).
+    public System.Func<string, bool> CanJoinEvent, JoinEvent;
+    const string JoinMeta = "katil:";
     float? _openTop;
 
     PanelContainer _logPanel;
@@ -65,7 +76,7 @@ public partial class ChatPanel : VBoxContainer
         _log.AddThemeFontSizeOverride("bold_font_size", ChatFont);
         _log.AddThemeConstantOverride("outline_size", 5);
         _log.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.8f));
-        _log.MetaClicked += meta => StartWhisper(meta.AsString());
+        _log.MetaClicked += meta => OnMeta(meta.AsString());
         _logPanel.AddChild(_log);
 
         // Alt satır: [–] [kanal] [kime] [mesaj.........] [Gönder]
@@ -119,6 +130,9 @@ public partial class ChatPanel : VBoxContainer
                 return;
             case ChatChannel.ChatKill:
                 AddKill(m);
+                return;
+            case ChatChannel.ChatEvent:
+                AddEvent(m);
                 return;
             case ChatChannel.ChatAnnounce:
                 // Duyuruda geçen eşyanın adı nadirliğinin renginde (unique altın, nadir mavi).
@@ -186,6 +200,29 @@ public partial class ChatPanel : VBoxContainer
         bool me = k.Killer == myName || k.Victim == myName;
         string line = $"{Who(k.Killer, k.KillerFaction)} yendi: {Who(k.Victim, k.VictimFaction)}" + (k.HasPos ? $" ({k.X}, {k.Z})" : "");
         AddLine(me ? $"[b]{line}[/b]" : line, KillColor);
+    }
+
+    /// "[Duyuru] Jungle başlıyor! ... [Katıl]": sarı ve kalın; [Katıl] yalnız daveti olan oyuncuda.
+    void AddEvent(ChatMessage m)
+    {
+        string line = $"[b][lb]Duyuru] {UiKit.EscapeBb(m.Text)}[/b]";
+        if (!string.IsNullOrEmpty(m.EventId) && (CanJoinEvent?.Invoke(m.EventId) ?? false))
+            line += $"  [url={JoinMeta}{UiKit.EscapeBb(m.EventId)}][color=#{UiKit.Hex(JoinLinkColor)}][b][u][lb]Katıl][/u][/b][/color][/url]";
+        AddLine(line, EventColor);
+    }
+
+    /// Satırdaki bağlantıya dokunmuş gibi (deneme aracı).
+    public void ClickMeta(string meta) => OnMeta(meta);
+
+    void OnMeta(string meta)
+    {
+        if (meta.StartsWith(JoinMeta))
+        {
+            if (!(JoinEvent?.Invoke(meta.Substring(JoinMeta.Length)) ?? false))
+                AddSystem("Bu etkinliğe başvuru süresi doldu.", UiTheme.TextDim);
+            return;
+        }
+        StartWhisper(meta);
     }
 
     static string ColorItem(string text, ItemDef item, Color after)

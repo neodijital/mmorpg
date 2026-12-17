@@ -1,6 +1,7 @@
 package game
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -252,5 +253,62 @@ func TestTreasureHunt(t *testing.T) {
 		if n.TypeID == treasureTypeID {
 			t.Fatal("hazine NPC'si kalmamalı")
 		}
+	}
+}
+
+// Etkinlik duyurusu: yeni istemci CHAT_EVENT (etkinlik kodlu, ortada pencere açan EventNotice yok), eski istemci
+// CHAT_ANNOUNCE + EventNotice alır. Davet duyurudan önce gelir (istemci [Katıl]'ı buna göre ekler).
+func TestEventAnnounceNewAndOldClient(t *testing.T) {
+	w := testWorld()
+	w.setupEvents(time.Now())
+	ev := w.timedEvents[0]
+	yeni, ty := join(t, w, 1, "Yeni", 300, 300)
+	eski, te := join(t, w, 2, "Eski", 310, 300)
+	yeni.clientVer, eski.clientVer = duyuruMinClient, duyuruMinClient-1
+	yeni.Level, eski.Level = 12, 12
+	ty.drain()
+	te.drain()
+
+	ev.next, ev.warned = time.Now().Add(9*time.Minute), false
+	w.updateEvents(time.Now())
+	ev.next = time.Now().Add(-time.Second)
+	w.updateEvents(time.Now())
+
+	collect := func(tc *testClient) (notices, events, announces, invites int, inviteBeforeJoinable bool) {
+		for {
+			select {
+			case env := <-tc.in:
+				if env.GetEventNotice() != nil {
+					notices++
+				}
+				if env.GetEventInvite() != nil {
+					invites++
+				}
+				if m := env.GetChatMsg(); m != nil {
+					switch m.Channel {
+					case pb.ChatChannel_CHAT_EVENT:
+						if m.EventId != ev.cfg.Kod {
+							t.Fatalf("duyuruda etkinlik kodu olmalı: %+v", m)
+						}
+						if strings.Contains(m.Text, "başvur") && invites > 0 {
+							inviteBeforeJoinable = true
+						}
+						events++
+					case pb.ChatChannel_CHAT_ANNOUNCE:
+						announces++
+					}
+				}
+			case <-time.After(50 * time.Millisecond):
+				return
+			}
+		}
+	}
+	n, e, a, i, order := collect(ty)
+	if n != 0 || a != 0 || e != 2 || i != 1 || !order {
+		t.Fatalf("yeni istemci: notice %d, duyuru %d, eski duyuru %d, davet %d, sıra %v", n, e, a, i, order)
+	}
+	n, e, a, i, _ = collect(te)
+	if n != 1 || e != 0 || a != 2 || i != 1 {
+		t.Fatalf("eski istemci: notice %d, duyuru %d, eski duyuru %d, davet %d", n, e, a, i)
 	}
 }
