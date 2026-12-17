@@ -219,6 +219,15 @@ message WorldUpdate {
   repeated EntityMove moves = 4;
   repeated EntityHp hps = 5;          // canı değişenler
   repeated CombatEvent combat = 6;    // bu tick'teki vuruşlar (hasar yazıları için)
+  repeated AreaCast areas = 7;        // bu tick'te yere atılan alan skill'leri (efekt için); istemci 0.51.0+
+}
+
+// Yere atılan alan skill'i (alan: yer; Alev Yağmuru, Meteor, Buz Kafesi): istemci dairede element efektini çizer.
+// Vuruşlar ayrıca CombatEvent olarak gelir; hasarsız skill'de (Buz Kafesi) yalnız bu gelir.
+message AreaCast {
+  uint32 caster_id = 1;
+  string skill_id = 2;
+  Vec2 center = 3;
 }
 
 message EntityHp {

@@ -60,12 +60,10 @@ public partial class GroundAim : Node3D
     }
 
     /// Büyünün elementine göre daire rengi.
-    public static Color ElementColor(string element) => element switch
+    public static Color ElementColor(string element) => Element.Parse(element) switch
     {
-        "alev" => new Color(1f, 0.55f, 0.15f, 0.95f),
-        "buz" => new Color(0.45f, 0.85f, 1f, 0.95f),
-        "yildirim" => new Color(0.75f, 0.6f, 1f, 0.95f),
-        _ => new Color(1f, 0.85f, 0.35f, 0.95f),
+        Elem.Yok => new Color(1f, 0.85f, 0.35f, 0.95f),
+        var e => Element.Renk(e) with { A = 0.95f },   // ortak element renkleri (Element.cs)
     };
 }
 

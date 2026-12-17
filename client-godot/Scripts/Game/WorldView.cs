@@ -93,6 +93,34 @@ public partial class WorldView : Node3D
                 e.SetHp(h.Hp, h.MaxHp, h.Dead);
         }
         foreach (var c in u.Combat) ShowCombat(c, myId);
+        // Yere atılan alan büyüleri (Alev Yağmuru, Meteor, Buz Kafesi): element efekti dairede.
+        foreach (var a in u.Areas)
+        {
+            if (a.Center == null) continue;
+            var merkez = new Vector3(a.Center.X, WorldBuilder.GroundHeight(a.Center.X, a.Center.Z), a.Center.Z);
+            Vector3? kaynak = Govde(a.CasterId, myId, out var n, out _) ? n.GlobalPosition : null;
+            ElementFx.Alan(this, a.SkillId, merkez, kaynak);
+        }
+    }
+
+    /// Varlığın gövdesi (kendimiz dahil) ve boyu: efektler buna bağlanır.
+    public bool Govde(uint id, uint myId, out Node3D node, out float boy)
+    {
+        if (id == myId && LocalPlayer.Instance != null)
+        {
+            node = LocalPlayer.Instance;
+            boy = LocalPlayer.Instance.View.NameTagHeight - 0.35f;
+            return true;
+        }
+        if (TryGet(id, out var e))
+        {
+            node = e;
+            boy = e.TopHeight - 0.35f;
+            return true;
+        }
+        node = null;
+        boy = 0;
+        return false;
     }
 
     /// Varlığın başının üstündeki nokta (kendimiz dahil).
@@ -147,6 +175,7 @@ public partial class WorldView : Node3D
     void AnimateCombat(CombatEvent c, uint myId)
     {
         bool skill = !string.IsNullOrEmpty(c.SkillId);
+        ElementVurus(c, myId);
         var attacker = PlayerView(c.AttackerId, myId);
         attacker?.PlayAttack(skill);
         MonsterView(c.AttackerId)?.PlayAttack();
@@ -158,6 +187,22 @@ public partial class WorldView : Node3D
                 MonsterView(c.TargetId)?.PlayHit();
             }
         }
+    }
+
+    /// Element büyüsünün efekti: menzilli tek hedef büyüde mermi/şimşek, hedefte çarpma ve durum (yanma, kırağı,
+    /// elektrik). Alan büyülerinde hedefte yalnız çarpma; alanın kendisi WorldUpdate.areas ile çizilir.
+    /// Hedefin direnci yüksekse (resisted) çarpma sönük.
+    void ElementVurus(CombatEvent c, uint myId)
+    {
+        if (c.Kind != CombatKind.Hit && c.Kind != CombatKind.Crit) return;
+        var elem = Element.OfSkill(c.SkillId);
+        if (elem == Elem.Yok || !Govde(c.TargetId, myId, out var hedef, out float boy)) return;
+        var sk = GameDB.Skill(c.SkillId);
+        bool menzilli = sk != null && sk.Area == "tek" && sk.Range > 4f && c.AttackerId != c.TargetId;
+        System.Func<Vector3> kaynak = null;
+        if (menzilli && Govde(c.AttackerId, myId, out var vuran, out float vboy))
+            kaynak = () => IsInstanceValid(vuran) ? vuran.GlobalPosition + Vector3.Up * vboy * 0.7f : hedef.GlobalPosition;
+        ElementFx.Vurus(this, kaynak, hedef, boy, elem, menzilli && kaynak != null, c.Resisted, c.Kind == CombatKind.Crit);
     }
 
     MonsterView MonsterView(uint id) => TryGet(id, out var e) && e.Kind == EntityKind.Monster ? e.Monster : null;

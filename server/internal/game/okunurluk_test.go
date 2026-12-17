@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"mmo/internal/gamedata"
+	"mmo/internal/pb"
 )
 
 // Etkilerin kalan süresi (EntityInfo/PlayerState.effect_ms) ve tazelenince yeniden gönderilmesi.
@@ -58,5 +59,33 @@ func TestResistShown(t *testing.T) {
 		if got := resistShown(d, c.res); got != c.want {
 			t.Errorf("direnç %d: %v, beklenen %v", c.res, got, c.want)
 		}
+	}
+}
+
+// Yere atılan alan skill'i çevredeki oyunculara AreaCast olarak gider (istemci element efektini dairede çizer).
+func TestAreaCastEmitted(t *testing.T) {
+	w := testWorld()
+	p := skillUser(t, w, 1, "Ayse", pb.CharacterClass_CLASS_MAGE, 100, 100)
+	o := skillUser(t, w, 2, "Mert", pb.CharacterClass_CLASS_WARRIOR, 104, 100)
+	p.pendingAreas, o.pendingAreas = nil, nil
+	clear(p.cooldowns)
+	p.gcdUntil = time.Time{}
+	w.handleUseSkill(p, &pb.UseSkillRequest{SkillId: "meteor", Point: &pb.Vec2{X: 108, Z: 100}})
+	for _, x := range []*Player{p, o} {
+		if len(x.pendingAreas) != 1 {
+			t.Fatalf("%s: %d alan olayı, beklenen 1", x.Name, len(x.pendingAreas))
+		}
+		a := x.pendingAreas[0]
+		if a.SkillId != "meteor" || a.CasterId != p.ID || a.Center.X != 108 || a.Center.Z != 100 {
+			t.Errorf("%s: yanlış alan olayı %v", x.Name, a)
+		}
+	}
+	// Menzil dışı atış efekt göndermez.
+	p.pendingAreas = nil
+	clear(p.cooldowns)
+	p.gcdUntil = time.Time{}
+	w.handleUseSkill(p, &pb.UseSkillRequest{SkillId: "meteor", Point: &pb.Vec2{X: 400, Z: 100}})
+	if len(p.pendingAreas) != 0 {
+		t.Error("atılamayan skill efekt göndermemeli")
 	}
 }

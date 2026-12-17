@@ -12,6 +12,7 @@
 //   --canavarlar: sunucusuz; 3B modelli canavarları ve ganimet sandığını dizip durma, yürüme, saldırı, darbe ve
 //                 ölüm anlarının ekran görüntüsünü alır
 //   --canavarlar2: aynısı, ikinci model paketiyle (ork, trol, harpi/akbaba, akrepler, semenderler, alev kartalı)
+//   --elementler: sunucusuz; ateş/buz/yıldırım mermi, çarpma, durum, dirençli çarpma, Alev Yağmuru, Meteor, Buz Kafesi
 //   --canavarlar3: animasyonlu hazır modeller (haydutlar, iskeletler) ve karşılaştırma için iki eski model
 //   --kaya: Kızıl Kanyon'un Meshy kumtaşı sütunları ve kayaları (RockFormations.cs): beş oluşuma oyun kamerası yüksekliğinden
 //   --silahlar: sunucusuz; 4 sınıf × 2 ırk karakterin elinde özel silahlar (Silahlar/*.glb, renk tonlarıyla):
@@ -104,6 +105,7 @@ public partial class DevAutomation : Node
             if (a == "--efekt") { await RevealShowcase(); return; }
             if (a == "--halka") { await RingLineup(); return; }
             if (a == "--okunurluk") { await ReadabilityShowcase(); return; }
+            if (a == "--elementler") { await ElementShowcase(); return; }
         }
         await Wait(1.0);
         await Shot("giris");
@@ -158,6 +160,7 @@ public partial class DevAutomation : Node
             else if (a == "--yuvalar") { await ActionBarTest(ui, client); return; }
             else if (a == "--yuva-modu") { await BarModeTest(ui, client); return; }
             else if (a == "--yer-buyu") { await GroundSpellTest(ui, client); return; }
+            else if (a == "--alan-efekt") { await AreaFxTest(ui, client); return; }
             else if (a == "--gorevler") { await QuestLogTest(ui, client); return; }
             else if (a == "--peri") { await PeriTest(ui, client); return; }
             else if (a == "--harita-gorevleri") { await MapQuestTest(ui, client); return; }
@@ -1233,6 +1236,80 @@ public partial class DevAutomation : Node
         await Shot("meteor_atildi");
         GD.Print($"[OTO-TEST] atıldı: bekleme {pc.CooldownLeft("meteor"):0.0} sn, nişan={(pc.Aiming != null)}");
         if (pc.CooldownLeft("meteor") <= 0 || pc.Aiming != null) throw new Exception("meteor atılmadı");
+        // Sunucu alan olayını (WorldUpdate.areas) gönderir; meteor efekti dünyada çizilir (ElementFx).
+        bool efekt = false;
+        for (int i = 0; i < 20 && !efekt; i++)
+        {
+            foreach (var n in WorldView.Instance.GetChildren())
+                if (n.Name.ToString().StartsWith("Meteor")) efekt = true;
+            if (!efekt) await Wait(0.05);
+        }
+        GD.Print($"[OTO-TEST] meteor efekti: {efekt}");
+        if (!efekt) throw new Exception("meteor efekti çizilmedi (WorldUpdate.areas)");
+        await Wait(0.4);
+        await Shot("meteor_efekt");
+    }
+
+    /// --alan-efekt (büyücü, LEVEL=60): Meteor, Alev Yağmuru, Buz Kafesi sunucuya gerçekten atılır; sunucunun alan olayı
+    /// (WorldUpdate.areas) gelince element efekti dünyada çizilmeli. Yakındaki canavara Ateş Topu/Buz Mızrağı/Yıldırım.
+    async Task AreaFxTest(GameUI ui, GameClient client)
+    {
+        ui.Hud.Visible = false;
+        var me = LocalPlayer.Instance;
+        CameraRig.Instance?.Zoom(7);
+        await Wait(1.5);
+        var cam = GetViewport().GetCamera3D();
+        Vector3 Ahead(float dist)
+        {
+            var f = -cam.GlobalBasis.Z; f.Y = 0; f = f.Normalized();
+            return me.GlobalPosition + f * dist;
+        }
+        bool Var(string ad)
+        {
+            foreach (var n in WorldView.Instance.GetChildren())
+                if (n.Name.ToString().StartsWith(ad)) return true;
+            return false;
+        }
+        // Tek hedef: her büyü başka bir canlı canavara (önce, alan büyüleri onları öldürmeden).
+        var vurulan = new System.Collections.Generic.HashSet<uint>();
+        float menzil = GameDB.Skill("ates_topu")?.Range ?? 15f;
+        for (int i = 0; i < 80; i++)
+        {
+            bool yakin = false;
+            foreach (var e in WorldView.Instance.Entities)
+                if (e.Kind == EntityKind.Monster && !e.Dead && FlatDist(e.GlobalPosition, me.GlobalPosition) < menzil) yakin = true;
+            if (yakin) break;
+            await Wait(0.1);
+        }
+        foreach (var skill in new[] { "ates_topu", "buz_mizragi", "yildirim_carpmasi" })
+        {
+            RemoteEntity hedef = null;
+            float best = 40f;
+            foreach (var e in WorldView.Instance.Entities)
+                if (e.Kind == EntityKind.Monster && !e.Dead && !vurulan.Contains(e.EntityId)
+                    && FlatDist(e.GlobalPosition, me.GlobalPosition) < best)
+                { best = FlatDist(e.GlobalPosition, me.GlobalPosition); hedef = e; }
+            if (hedef == null) { GD.Print("[OTO-TEST] yakında canavar yok: " + skill + " atlandı"); continue; }
+            vurulan.Add(hedef.EntityId);
+            if (best > menzil - 2f) await WalkTo(hedef.GlobalPosition, menzil - 4f);   // menzile yürü
+            me.FaceTowards(hedef.GlobalPosition);
+            client.UseSkill(skill, hedef.EntityId);
+            await Wait(skill == "yildirim_carpmasi" ? 0.12 : 0.22);
+            await Shot("tek_" + skill);
+            await Wait(1.6);
+        }
+        foreach (var (skill, node, bekle) in new[] { ("meteor", "Meteor", 0.75), ("alev_yagmuru", "AlevYagmuru", 0.7), ("buz_kafesi", "BuzKafesi", 0.8) })
+        {
+            var p = Ahead(8f);
+            client.UseSkillAt(skill, p.X, p.Z);
+            bool ok = false;
+            for (int i = 0; i < 20 && !ok; i++) { ok = Var(node); if (!ok) await Wait(0.05); }
+            GD.Print($"[OTO-TEST] {skill} efekti: {ok}");
+            if (!ok) throw new Exception(skill + " efekti çizilmedi (WorldUpdate.areas)");
+            await Wait(bekle);
+            await Shot("alan_" + skill);
+            await Wait(2.5);
+        }
     }
 
     /// --harita-gorevleri: ekrandaki görev takipçisi, Görevler → Harita Görevleri sekmesi, büyük haritadaki "!"
@@ -2166,6 +2243,110 @@ public partial class DevAutomation : Node
         cam.LookAt(stage.Position + new Vector3(3.2f, 1.5f, 0.5f));
         await Wait(0.8);
         await Shot("okunurluk_yakin");
+    }
+
+    /// --elementler: sunucusuz; ateş/buz/yıldırım mermileri, çarpma ve durum efektleri, dirençli (sönük) çarpma,
+    /// Alev Yağmuru, Meteor, Buz Kafesi ve donmuş hedefte buz kabuğu (ElementFx.cs).
+    async Task ElementShowcase()
+    {
+        await Wait(0.5);
+        GameUI.Instance.Visible = false;
+        var stage = new Node3D { Name = "Vitrin" };
+        GetTree().Root.AddChild(stage);
+        stage.AddChild(new MeshInstance3D
+        {
+            Mesh = new PlaneMesh { Size = new Vector2(120, 60), Material = new StandardMaterial3D { AlbedoColor = new Color(0.36f, 0.48f, 0.27f) } },
+        });
+        var buyucu = new Node3D { Name = "Buyucu", Position = new Vector3(-7f, 0, 1f) };
+        stage.AddChild(buyucu);
+        var bv = new CharacterView { Name = "View" };
+        buyucu.AddChild(bv);
+        bv.Setup(CharacterClass.ClassMage, Faction.First);
+        buyucu.RotationDegrees = new Vector3(0, 90, 0);
+        var hedefler = new System.Collections.Generic.List<(Node3D n, float boy)>();
+        foreach (var (id, z) in new[] { ("boz_kurt", -3.5f), ("orman_goblini", 0f), ("gulyabani", 3.5f) })
+        {
+            var n = new Node3D { Name = id, Position = new Vector3(5f, 0, z) };
+            stage.AddChild(n);
+            var mv = new MonsterView { Name = "Canavar" };
+            n.AddChild(mv);
+            mv.Setup(new MonsterDef { Id = id, Scale = 1f });
+            n.RotationDegrees = new Vector3(0, -90, 0);
+            hedefler.Add((n, mv.Height));
+        }
+        var cam = new Camera3D { Fov = 45 };
+        stage.AddChild(cam);
+        cam.Position = new Vector3(-1f, 5.5f, 13f);
+        cam.LookAt(new Vector3(-0.5f, 1.2f, 0f));
+        cam.MakeCurrent();
+        await Wait(1.5);
+
+        var elems = new[] { Elem.Alev, Elem.Buz, Elem.Yildirim };
+        Vector3 El() => buyucu.GlobalPosition + new Vector3(0.4f, bv.NameTagHeight * 0.7f, 0);
+        void Atis(bool direnc)
+        {
+            bv.PlayAttack(true);
+            for (int i = 0; i < 3; i++)
+            {
+                var (n, boy) = hedefler[i];
+                ElementFx.Vurus(stage, El, n, boy, elems[i], true, direnc, false);
+            }
+        }
+        Atis(false);
+        await Wait(0.12);
+        await Shot("element_mermi");
+        await Wait(0.38);
+        foreach (var (n, boy) in hedefler)
+        {
+            var mv = n.GetNode<MonsterView>("Canavar");
+            mv.PlayHit();
+        }
+        await Wait(0.05);
+        await Shot("element_carpma");
+        await Wait(0.5);
+        await Shot("element_durum");
+        await Wait(1.6);
+
+        // Dirençli hedef: sönük, küçük çarpma; sayının yanında kalkan.
+        Atis(true);
+        await Wait(0.5);
+        var kalkan = Simge.Al("durum/direnc");
+        for (int i = 0; i < 3; i++)
+        {
+            var (n, boy) = hedefler[i];
+            FloatingText.Spawn(stage, (uint)(90 + i), n.GlobalPosition + Vector3.Up * (boy + 0.3f), (31 + i * 7).ToString(),
+                Element.Renk(elems[i]), 1f, kalkan);
+        }
+        await Wait(0.05);
+        await Shot("element_direnc");
+        await Wait(2.0);
+
+        // Alan büyüleri.
+        cam.Position = new Vector3(0f, 9f, 15f);
+        cam.LookAt(new Vector3(0f, 0.5f, -1f));
+        ElementFx.Alan(stage, "alev_yagmuru", new Vector3(-4f, 0, -1f), buyucu.GlobalPosition);
+        await Wait(0.7);
+        await Shot("alev_yagmuru");
+        await Wait(1.6);
+        cam.Position = new Vector3(0f, 5f, 17f);
+        cam.LookAt(new Vector3(0f, 4f, -2f));
+        ElementFx.Alan(stage, "meteor", new Vector3(1f, 0, -2f), buyucu.GlobalPosition);
+        await Wait(0.3);
+        await Shot("meteor_dusus");
+        await Wait(0.42);
+        await Shot("meteor_patlama");
+        await Wait(1.6);
+        cam.Position = new Vector3(0f, 9f, 15f);
+        cam.LookAt(new Vector3(0f, 0.5f, -1f));
+        ElementFx.Alan(stage, "buz_kafesi", new Vector3(5f, 0, 0f), buyucu.GlobalPosition);
+        ElementFx.DonKabugu(hedefler[1].n, true, hedefler[1].boy);
+        await Wait(0.8);
+        await Shot("buz_kafesi");
+        cam.Position = new Vector3(3f, 3.2f, 6.5f);
+        cam.LookAt(new Vector3(5f, 1f, 0f));
+        await Wait(0.3);
+        await Shot("buz_kabugu");
+        GetTree().Quit();
     }
 
     async Task MonsterLineup(bool yeni, bool animli = false)

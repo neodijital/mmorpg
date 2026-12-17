@@ -108,6 +108,7 @@ type Player struct {
 	stateDirty    bool
 	invDirty      bool
 	pendingCombat []*pb.CombatEvent
+	pendingAreas  []*pb.AreaCast
 
 	progress     *Progress // giriş ödülü ve günlük görevler
 	event        *eventRun // katıldığı saatli etkinlik (yoksa nil)
@@ -831,6 +832,7 @@ func (w *World) doTick() {
 	for _, p := range w.players {
 		if p.conn == nil || !p.ready {
 			p.pendingCombat = p.pendingCombat[:0]
+			p.pendingAreas = p.pendingAreas[:0]
 			continue
 		}
 		if p.needInit {
@@ -880,6 +882,11 @@ func (w *World) doTick() {
 			ensure()
 			upd.Combat = p.pendingCombat
 			p.pendingCombat = nil
+		}
+		if len(p.pendingAreas) > 0 {
+			ensure()
+			upd.Areas = p.pendingAreas
+			p.pendingAreas = nil
 		}
 		for id, t := range p.known {
 			if t != tick {

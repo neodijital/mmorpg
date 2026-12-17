@@ -149,6 +149,7 @@ func (w *World) groundSkill(p *Player, sk *gamedata.Skill, pt *pb.Vec2, targetID
 		p.Yaw = yawDeg(x-p.X, z-p.Z)
 		p.dirty = true
 	}
+	w.emitArea(p.ID, sk.Kod, x, z)
 	w.hitAt(p, sk, x, z, now)
 	w.selfEffects(p, sk, now)
 }

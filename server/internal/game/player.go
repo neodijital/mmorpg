@@ -105,6 +105,18 @@ func (w *World) emitCombatEv(ev *pb.CombatEvent, x, z float32) {
 	})
 }
 
+// emitArea, yere atılan alan skill'ini (efekt için) çevredeki oyunculara bu tick'in sonunda gönderir.
+func (w *World) emitArea(caster uint32, skill string, x, z float32) {
+	ev := &pb.AreaCast{CasterId: caster, SkillId: skill, Center: &pb.Vec2{X: x, Z: z}}
+	w.grid.ForEachNear(x, z, viewRadiusCells, func(e *Entity) {
+		if e.Kind == KindPlayer {
+			if op := w.players[e.ID]; op != nil && op.conn != nil {
+				op.pendingAreas = append(op.pendingAreas, ev)
+			}
+		}
+	})
+}
+
 // ---- Can, ölüm, dirilme ----
 
 func (w *World) damagePlayer(p *Player, amount int32, now time.Time) {
