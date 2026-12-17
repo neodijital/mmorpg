@@ -254,7 +254,7 @@ gm:
     acik: true
     seviye: 60
     dost_her_siniftan: 1
-    dusman_her_siniftan: 2
+    dusman_her_siniftan: 1  # Yavuz isteği 17.12.2026: 4'e 4 (önce 2)
     # "Orta-yüksek" eşya: 55. seviyenin normal seti (Kadim; en üstte 60. seviye Göksel ve nadir/unique'ler var)
     # +5 yükseltilmiş, takılar 50. seviye Kadim. Daha güçlü botlar için esya_seviyesi: 60, arti: 7 gibi.
     esya_seviyesi: 55
