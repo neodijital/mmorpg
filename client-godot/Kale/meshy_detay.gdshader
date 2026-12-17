@@ -1,13 +1,15 @@
 // Hazır kale (Harita/<ad>_kale.glb: Meshy kalesi, anıt, evler): Meshy'nin tek renk dokusu yakından bulanık (210 m'lik kale
 // tek 4096 px dokuda). Rengi o dokudan gelir; yakında, kameraya 60 m'ye kadar, üstüne gerçek dokunun ayrıntısı (açık-koyu
 // deseni ve kabartısı) biner: yerler yeşilse çimen, değilse taş döşeme; duvarlar taş duvar. Mavi çatılara dokunulmaz.
-// Doku dünya koordinatıyla döşenir (modelin UV'si renk için). Telefon için: piksel başına 3 doku okuması.
+// Doku dünya koordinatıyla döşenir (modelin UV'si renk için; ortak kısım Kale/tas_ortak.gdshaderinc, sur.gdshader da
+// kullanır). Telefon için: piksel başına 3 doku okuması.
 // Işık: ortak toon stili (Stil/toon_ortak.gdshaderinc: 3 kademeli yumuşak bant, bölge paleti).
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx, cull_back;
 
 #include "res://Doga/arazi_ortak.gdshaderinc"
 #include "res://Stil/toon_ortak.gdshaderinc"
+#include "res://Kale/tas_ortak.gdshaderinc"
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D cobble : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -22,14 +24,6 @@ uniform float tile_grass = 2.0;
 uniform float strength = 0.75;
 uniform float fade_near = 22.0;
 uniform float fade_far = 60.0;
-
-varying vec3 wpos;
-varying vec3 wnrm;
-
-void vertex() {
-	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	wnrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
-}
 
 void fragment() {
 	vec3 c = texture(albedo_tex, UV).rgb;
@@ -56,19 +50,10 @@ void fragment() {
 				n = nrm_unpack(texture(cobble_n, uvf / tile_floor));
 				avg = 0.42;
 			}
-			n = vec3(n.x, 0.0, -n.y);
+			n = tas_zemin_n(n);
 		} else {
-			vec3 an = abs(wn);
-			vec2 uv;
-			if (an.x > an.z) {
-				uv = vec2(wpos.z * sign(wn.x), -wpos.y) / tile_wall;
-				n = nrm_unpack(texture(wall_n, uv));
-				n = vec3(0.0, n.y, n.x * sign(wn.x));
-			} else {
-				uv = vec2(-wpos.x * sign(wn.z), -wpos.y) / tile_wall;
-				n = nrm_unpack(texture(wall_n, uv));
-				n = vec3(-n.x * sign(wn.z), n.y, 0.0);
-			}
+			vec2 uv = tas_duvar_uv(wpos, wn, tile_wall);
+			n = tas_duvar_n(nrm_unpack(texture(wall_n, uv)), wn);
 			dc = texture(wall, uv).rgb;
 			avg = 0.45;
 		}

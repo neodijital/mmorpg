@@ -1,7 +1,8 @@
 // Kale (Castle.cs): Kenney modellerinin düz gri/beyaz yüzeyleri gerçek taş duvar dokusuyla kaplanır.
 // Modelin kendi renk paletinden (colormap.png) hangi yüzün taş, hangisinin çatı/bayrak olduğu anlaşılır:
 // gri ve beyazlar taş olur (paletteki koyuluğu korunur), maviler koyu arduvaz çatı olur, diğer renkler kalır.
-// Doku dünya koordinatıyla, yüzeyin baktığı eksene göre döşenir (modellerin UV'si palet için, taş için değil).
+// Doku dünya koordinatıyla, yüzeyin baktığı eksene göre döşenir (modellerin UV'si palet için, taş için değil; ortak kısım
+// Kale/tas_ortak.gdshaderinc, meshy_detay.gdshader da kullanır).
 // Telefon için: piksel başına 3 doku okuması.
 // Işık: ortak toon stili (Stil/toon_ortak.gdshaderinc: 3 kademeli yumuşak bant, bölge paleti).
 shader_type spatial;
@@ -9,6 +10,7 @@ render_mode diffuse_burley, specular_schlick_ggx, cull_disabled;
 
 #include "res://Doga/arazi_ortak.gdshaderinc"
 #include "res://Stil/toon_ortak.gdshaderinc"
+#include "res://Kale/tas_ortak.gdshaderinc"
 
 uniform sampler2D palette : source_color, filter_nearest, repeat_disable;
 uniform sampler2D stone : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -16,14 +18,6 @@ uniform sampler2D stone_n : hint_normal, filter_linear_mipmap_anisotropic, repea
 uniform float tile = 3.2;
 uniform vec3 stone_tint = vec3(1.05, 0.98, 0.88);
 uniform vec3 roof_color : source_color = vec3(0.20, 0.27, 0.40);
-
-varying vec3 wpos;
-varying vec3 wnrm;
-
-void vertex() {
-	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	wnrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
-}
 
 void fragment() {
 	vec3 c = texture(palette, UV).rgb;
@@ -43,16 +37,10 @@ void fragment() {
 		vec3 n;
 		if (an.y > an.x && an.y > an.z) {
 			uv = wpos.xz / tile;
-			n = nrm_unpack(texture(stone_n, uv));
-			n = vec3(n.x, 0.0, -n.y);
-		} else if (an.x > an.z) {
-			uv = vec2(wpos.z * sign(wn.x), -wpos.y) / tile;
-			n = nrm_unpack(texture(stone_n, uv));
-			n = vec3(0.0, n.y, n.x * sign(wn.x));
+			n = tas_zemin_n(nrm_unpack(texture(stone_n, uv)));
 		} else {
-			uv = vec2(-wpos.x * sign(wn.z), -wpos.y) / tile;
-			n = nrm_unpack(texture(stone_n, uv));
-			n = vec3(-n.x * sign(wn.z), n.y, 0.0);
+			uv = tas_duvar_uv(wpos, wn, tile);
+			n = tas_duvar_n(nrm_unpack(texture(stone_n, uv)), wn);
 		}
 		vec3 s = texture(stone, uv).rgb * stone_tint * (0.55 + 0.65 * l);
 		col = mix(col, s, isStone);
