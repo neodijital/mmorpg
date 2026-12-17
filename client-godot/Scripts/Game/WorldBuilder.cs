@@ -198,8 +198,14 @@ public partial class WorldBuilder : Node3D
                 rings.Add(city.Value + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * rad);
             }
         }
+        // Elle düzlenen büyük alanlar (haritalar.yaml → ozel: duz; ör. Jungle arenası): içine hiçbir şey konmaz.
+        var bigFlats = new System.Collections.Generic.List<(Vector2 c, float r)>();
+        if (!city.HasValue && terrain?.Def != null && !terrain.HasHeightmap)
+            foreach (var f in terrain.Def.Flats)
+                if (f.R >= 40f) bigFlats.Add((new Vector2(area.Position.X + f.X, f.Z), f.R + f.Blend));
         bool Blocked(Vector2 p, Nature.Decor d)
         {
+            foreach (var (fc, fr) in bigFlats) if (p.DistanceSquaredTo(fc) < fr * fr) return true;
             // Yollar (şehirde dört yöne, bölgelerde güneyden kuzeye) ve geçitler açık kalsın.
             if (Mathf.Abs(p.X - center.X) < pathClear) return true;
             if (city.HasValue && Mathf.Abs(p.Y - center.Y) < pathClear) return true;

@@ -252,6 +252,9 @@ func (w *World) openBox(p *Player, slot int, it *gamedata.Item) {
 			got = append(got, r.Item)
 		}
 	}
+	if r := box.Rastgele; r != nil && r.Total > 0 { // Jungle taşları: listeden kesin bir eşya
+		got = append(got, gamedata.ItemCount{Item: w.pickWeighted(r).Kod, Count: 1})
+	}
 	// Kutunun kendisi çıkınca yer açılır: yer kontrolünü ondan sonraki duruma göre yap.
 	p.inv.Take(slot, 1)
 	if !p.inv.Space(w.data, got) {
@@ -273,7 +276,11 @@ func (w *World) openBox(p *Player, slot int, it *gamedata.Item) {
 	if p.conn != nil {
 		p.conn.Send(&pb.Envelope{Payload: &pb.Envelope_BoxOpened{BoxOpened: msg}})
 	}
-	line := it.Ad + " açıldı: " + describeReward(w.data, gold, got)
+	verb := " açıldı: "
+	if box.Rastgele != nil {
+		verb = " kırıldı: "
+	}
+	line := it.Ad + verb + describeReward(w.data, gold, got)
 	w.after(revealDelay, func() { w.sendSystem(p, line) })
 }
 
@@ -288,4 +295,16 @@ func (w *World) updateDay(now time.Time) {
 		w.refreshQuests(p, now)
 		p.rewardsDirty = true
 	}
+}
+
+// pickWeighted, rastgele kutunun listesinden ağırlığına göre bir eşya seçer.
+func (w *World) pickWeighted(r *gamedata.BoxRastgele) *gamedata.Item {
+	x := w.rng.Float64() * r.Total
+	for i, wgt := range r.Weights {
+		if x < wgt {
+			return r.Items[i]
+		}
+		x -= wgt
+	}
+	return r.Items[len(r.Items)-1]
 }

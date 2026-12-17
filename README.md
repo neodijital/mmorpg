@@ -189,6 +189,17 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   Area çıkar. Üç bayrak: yanında 10 sn tek başına duran ırk alır, tutulan bayrak dakikada 100 puan verir; kazanan ırk 24
   saat %10 fazla XP alır, sayıca az olan ırk savaşta %10 fazla savunma alır. `etkinlikler.yaml → sinir_savasi`,
   `server/internal/game/border.go`. Kazanan bonusu ve unvanlar `world_state` tablosunda (göç 0008).
+- **Jungle etkinliği (0.47.0, Yavuz kurgusu 17.12.2026):** her gün 14.00 ve 01.00, 30 dk, 35+. Davet yalnız parti
+  liderlerine gider (en az 2 kişilik parti); her ırktan daveti ilk kabul eden liderin partisi girer (ırk başına tek parti).
+  Her partinin kendi koridoru var: kamp → 4 aşama (Sarmaşık Yolu, Çamur Bataklığı, Yıkık Tapınak, Kabile Kampı) → iki
+  ırkın karşılaştığı engelsiz arena. Aşamalar arasında sarmaşık kapıları durur; bir aşamanın yaratıklarının hepsi ölmeden
+  sonraki kapı açılmaz (sunucu kapıdan öteye yürütmez). Arenadaki **Jungle Fat Warrior**'ı (şişko dev boss) ilk kesen
+  parti kazanır (altın kutu), etkinlik hemen biter; sona kalan herkes bronz kutu alır. Harita PvP haritasıdır, ölen kendi
+  kampında dirilir. İlk 4 aşamanın yaratıklarından **Jungle taşları** düşer (sıklık siyah > mavi > kırmızı > silver);
+  taş Hazinedar'da kırılır ve içinden kesin bir silah ya da takı çıkar: yüksek seviye en düşük olasılık, nadir ve unique
+  de çıkabilir, taş değerlendikçe şansı artar (`gameserver -check-data` seviye aralıklarını yazar). Ayarlar
+  `etkinlikler.yaml → jungle`, `kutular.yaml → jungle_tasi_*`, harita `haritalar.yaml → jungle`; kod
+  `server/internal/game/jungle.go`. Deneme: `DIYARLAR_ETKINLIK_TEST=jungle`.
 - **Geçitler (0.41.0):** her haritada bir geçit taşı (Savaş Ovası'nda her kampta bir); dokununca gidilebilecek bütün
   haritaların listesi açılır. Eski istemci taşa gelince güncelleme uyarısı alır (protokol 4).
 - **Yeni PvP haritası (0.42.0):** Savaş Ovası artık Meshy'de yapılmış bir ada (Emerald Crag Isle): çayırlar, aralarda

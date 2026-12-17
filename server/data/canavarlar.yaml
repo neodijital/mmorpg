@@ -1927,3 +1927,262 @@ canavarlar:
         - { havuz: unique_efsane_1, agirlik: 10 }
       bonus_sans: 15
 # <<< icerik_uret
+
+# ---------------- Jungle etkinliğinin yaratıkları (etkinlikler.yaml → jungle; Yavuz kurgusu 17.12.2026) ----------------
+# Yalnız Jungle'da doğarlar (bölgelerde yok), yeniden doğmazlar. İlk 4 aşamanın yaratıklarından Jungle taşları düşer;
+# taşların sıklığı siyah > mavi > kırmızı > silver (Yavuz kararı). Taşlar Hazinedar'da kırılır (kutular.yaml).
+# Görünüş: istemci 0.47.0+ var olan modelleri yeşil/çamur tonlarıyla kullanır (EntityVisuals.cs → Models).
+
+  - kod: jungle_kertenkele  # Jungle 1. aşama
+    ad: Zehirli Kertenkele
+    seviye: "38-40"
+    hp: 4100
+    saldiri: 176
+    zirh: 82
+    xp: 1580
+    gold: [160, 270]
+    saldirgan: true
+    gorus: 9
+    hiz: 5
+    saldiri_araligi: 1.8
+    menzil: 2.5
+    yeniden_dogma: 60
+    gorunum: kurt
+    renk: "#4a8a2a"
+    boyut: 1.1
+    dusenler:
+      - { esya: jungle_tasi_siyah, sans: 30 }
+      - { esya: jungle_tasi_mavi, sans: 12 }
+      - { esya: jungle_tasi_kirmizi, sans: 4 }
+      - { esya: jungle_tasi_silver, sans: 1 }
+      - { esya: dev_can_iksiri, sans: 3 }
+      - { esya: buyuk_mana_iksiri, sans: 3 }
+
+  - kod: jungle_orumcek  # Jungle 1. aşama
+    ad: Sarmaşık Örümceği
+    seviye: "38-40"
+    hp: 3900
+    saldiri: 182
+    zirh: 78
+    xp: 1580
+    gold: [160, 270]
+    saldirgan: true
+    gorus: 9
+    hiz: 5
+    saldiri_araligi: 1.8
+    menzil: 2.5
+    yeniden_dogma: 60
+    gorunum: orumcek
+    renk: "#2f6a2a"
+    boyut: 1.2
+    dusenler:
+      - { esya: jungle_tasi_siyah, sans: 30 }
+      - { esya: jungle_tasi_mavi, sans: 12 }
+      - { esya: jungle_tasi_kirmizi, sans: 4 }
+      - { esya: jungle_tasi_silver, sans: 1 }
+      - { esya: dev_can_iksiri, sans: 3 }
+      - { esya: buyuk_mana_iksiri, sans: 3 }
+
+  - kod: jungle_trol  # Jungle 2. aşama
+    ad: Çamur Trolü
+    seviye: "42-44"
+    hp: 5300
+    saldiri: 196
+    zirh: 94
+    xp: 1960
+    gold: [185, 310]
+    saldirgan: true
+    gorus: 9
+    hiz: 4.5
+    saldiri_araligi: 2.2
+    menzil: 3
+    yeniden_dogma: 60
+    gorunum: insansi
+    renk: "#5a5a2a"
+    boyut: 1.4
+    dusenler:
+      - { esya: jungle_tasi_siyah, sans: 32 }
+      - { esya: jungle_tasi_mavi, sans: 14 }
+      - { esya: jungle_tasi_kirmizi, sans: 5 }
+      - { esya: jungle_tasi_silver, sans: 1.5 }
+      - { esya: dev_can_iksiri, sans: 3 }
+      - { esya: buyuk_mana_iksiri, sans: 3 }
+
+  - kod: jungle_akrep  # Jungle 2. aşama
+    ad: Zehir Akrebi
+    seviye: "42-44"
+    hp: 4900
+    saldiri: 204
+    zirh: 92
+    xp: 1960
+    gold: [185, 310]
+    saldirgan: true
+    gorus: 9
+    hiz: 5
+    saldiri_araligi: 1.8
+    menzil: 2.5
+    yeniden_dogma: 60
+    gorunum: bocek
+    renk: "#8aa02a"
+    boyut: 1.2
+    dusenler:
+      - { esya: jungle_tasi_siyah, sans: 32 }
+      - { esya: jungle_tasi_mavi, sans: 14 }
+      - { esya: jungle_tasi_kirmizi, sans: 5 }
+      - { esya: jungle_tasi_silver, sans: 1.5 }
+      - { esya: dev_can_iksiri, sans: 3 }
+      - { esya: buyuk_mana_iksiri, sans: 3 }
+
+  - kod: jungle_tas_muhafiz  # Jungle 3. aşama
+    ad: Yosunlu Taş Muhafız
+    seviye: "46-48"
+    hp: 6200
+    saldiri: 212
+    zirh: 104
+    xp: 2300
+    gold: [210, 350]
+    saldirgan: true
+    gorus: 9
+    hiz: 4
+    saldiri_araligi: 2.4
+    menzil: 3
+    yeniden_dogma: 60
+    gorunum: dev
+    renk: "#5a7a4a"
+    boyut: 1.2
+    dusenler:
+      - { esya: jungle_tasi_siyah, sans: 34 }
+      - { esya: jungle_tasi_mavi, sans: 16 }
+      - { esya: jungle_tasi_kirmizi, sans: 6 }
+      - { esya: jungle_tasi_silver, sans: 2 }
+      - { esya: dev_can_iksiri, sans: 4 }
+      - { esya: buyuk_mana_iksiri, sans: 3 }
+
+  - kod: jungle_harpi  # Jungle 3. aşama
+    ad: Tapınak Harpisi
+    seviye: "46-48"
+    hp: 5400
+    saldiri: 222
+    zirh: 96
+    xp: 2300
+    gold: [210, 350]
+    saldirgan: true
+    gorus: 10
+    hiz: 5.5
+    saldiri_araligi: 1.8
+    menzil: 3
+    yeniden_dogma: 60
+    gorunum: kus
+    renk: "#2a8a7a"
+    boyut: 1.0
+    dusenler:
+      - { esya: jungle_tasi_siyah, sans: 34 }
+      - { esya: jungle_tasi_mavi, sans: 16 }
+      - { esya: jungle_tasi_kirmizi, sans: 6 }
+      - { esya: jungle_tasi_silver, sans: 2 }
+      - { esya: dev_can_iksiri, sans: 4 }
+      - { esya: buyuk_mana_iksiri, sans: 3 }
+
+  - kod: kabile_savascisi  # Jungle 4. aşama
+    ad: Kabile Savaşçısı
+    seviye: "50-52"
+    hp: 6900
+    saldiri: 234
+    zirh: 110
+    xp: 2700
+    gold: [240, 400]
+    saldirgan: true
+    gorus: 10
+    hiz: 5
+    saldiri_araligi: 2.0
+    menzil: 2.5
+    yeniden_dogma: 60
+    gorunum: insansi
+    renk: "#6a3a1a"
+    boyut: 1.1
+    dusenler:
+      - { esya: jungle_tasi_siyah, sans: 36 }
+      - { esya: jungle_tasi_mavi, sans: 18 }
+      - { esya: jungle_tasi_kirmizi, sans: 7 }
+      - { esya: jungle_tasi_silver, sans: 2.5 }
+      - { esya: dev_can_iksiri, sans: 4 }
+      - { esya: buyuk_mana_iksiri, sans: 3 }
+
+  - kod: kabile_okcusu  # Jungle 4. aşama
+    ad: Kabile Okçusu
+    seviye: "50-52"
+    hp: 5900
+    saldiri: 240
+    zirh: 102
+    xp: 2700
+    gold: [240, 400]
+    saldirgan: true
+    gorus: 14
+    hiz: 4.5
+    saldiri_araligi: 2.2
+    menzil: 12
+    yeniden_dogma: 60
+    gorunum: insansi
+    renk: "#7a4a2a"
+    boyut: 1.0
+    dusenler:
+      - { esya: jungle_tasi_siyah, sans: 36 }
+      - { esya: jungle_tasi_mavi, sans: 18 }
+      - { esya: jungle_tasi_kirmizi, sans: 7 }
+      - { esya: jungle_tasi_silver, sans: 2.5 }
+      - { esya: dev_can_iksiri, sans: 4 }
+      - { esya: buyuk_mana_iksiri, sans: 3 }
+
+  - kod: kabile_sefi  # Jungle 4. aşamanın şefi (aşamanın elit yaratığı)
+    ad: Kabile Şefi
+    seviye: "53"
+    hp: 24000
+    saldiri: 300
+    zirh: 128
+    xp: 9800
+    gold: [900, 1500]
+    saldirgan: true
+    gorus: 12
+    hiz: 4.5
+    saldiri_araligi: 2.2
+    menzil: 3
+    yeniden_dogma: 60
+    gorunum: insansi
+    renk: "#8a2a1a"
+    boyut: 1.5
+    dusenler:
+      - { esya: jungle_tasi_siyah, sans: 36 }
+      - { esya: jungle_tasi_mavi, sans: 18 }
+      - { esya: jungle_tasi_kirmizi, sans: 7 }
+      - { esya: jungle_tasi_silver, sans: 2.5 }
+      - { esya: dev_can_iksiri, sans: 4 }
+      - { esya: buyuk_mana_iksiri, sans: 3 }
+    kesin:
+      - { esya: jungle_tasi_siyah, adet: 2 }
+      - { esya: jungle_tasi_mavi, adet: 1 }
+
+  - kod: jungle_fat_warrior  # Jungle 5. aşama (arena) boss'u: şişko, dev bir savaşçı
+    ad: Jungle Fat Warrior
+    seviye: 56
+    hp: 92000
+    saldiri: 430
+    zirh: 165
+    xp: 26000
+    gold: [3000, 5000]
+    saldirgan: true
+    gorus: 14
+    hiz: 3.6
+    saldiri_araligi: 2.6
+    menzil: 4.5
+    yeniden_dogma: 60
+    gorunum: dev
+    renk: "#6a7a3a"
+    boyut: 3.2
+    dusenler:
+      - { esya: yuce_parsomen, sans: 25 }
+      - { esya: koruma_tilsimi, sans: 15 }
+    kesin:
+      - { esya: jungle_tasi_kirmizi, adet: 2 }
+      - { esya: jungle_tasi_silver, adet: 1 }
+      - { esya: dev_can_iksiri, adet: 5 }
+      - { esya: dev_mana_iksiri, adet: 3 }
