@@ -118,6 +118,13 @@ public partial class PlayerCombat : Node
     {
         var cam = GetViewport().GetCamera3D();
         if (cam == null || WorldView.Instance == null || Dead) return false;
+        // Tezgâh vitrinindeki bir ikona dokunduysa: pazarı açmadan o malın özellikleri.
+        foreach (var sc in StallShowcase.Shown)
+            if (sc.HitWare(cam, screenPos) is StallWare w)
+            {
+                ShowStallWare(sc, w);
+                return true;
+            }
         RemoteEntity best = null;
         float bestD = PickRadius * DisplayServer.WindowGetSize().Y / 1080f;
         foreach (var e in WorldView.Instance.Entities)
@@ -136,6 +143,22 @@ public partial class PlayerCombat : Node
         if (best == null) return false;
         Select(best);
         return true;
+    }
+
+    /// Vitrindeki malın kartı: özellikleri, takılıyla karşılaştırma, fiyat; "Tezgâhı Aç" ile o satıcının pazarı.
+    static void ShowStallWare(StallShowcase sc, StallWare w)
+    {
+        var hud = GameUI.Instance?.Hud;
+        if (hud?.Popup == null) return;
+        string seller = sc.Seller, title = sc.Title;
+        var tr = new System.Globalization.CultureInfo("tr-TR");
+        string price = w.Price > 0
+            ? $"[color=#e0a838]Fiyat: {w.Price.ToString("N0", tr)} Gold[/color]" +
+              (w.Count > 1 ? $"[color=#a0a4ad]  (tanesi {(w.Price / w.Count).ToString("N0", tr)})[/color]" : "") +
+              $"\n[color=#a0a4ad]Satıcı: {seller}[/color]"
+            : $"[color=#a0a4ad]Satıcı: {seller}[/color]";
+        hud.Popup.Show(w.ItemId, w.Count, new System.Collections.Generic.List<(string, System.Action)>
+            { ("Tezgâhı Aç", () => hud.OpenStall(seller, title)) }, w.Plus, price);
     }
 
     public void Select(RemoteEntity e)

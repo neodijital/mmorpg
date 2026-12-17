@@ -27,13 +27,15 @@ public partial class StallView : Node3D
     StallShowcase _showcase;
 
     /// Tezgâhın üstündeki vitrini (satılan ilk 4 mal) günceller. Boşsa vitrin gizlenir.
-    public void SetWares(System.Collections.Generic.IList<StallWare> wares)
+    public void SetWares(System.Collections.Generic.IList<StallWare> wares, string seller, string title)
     {
         if (_showcase == null)
         {
             _showcase = new StallShowcase { Name = "Vitrin", Position = new Vector3(0, Height + 0.8f, 0.3f) };
             AddChild(_showcase);
         }
+        _showcase.Seller = seller;
+        _showcase.Title = title;
         _showcase.Set(wares);
     }
 
@@ -127,11 +129,20 @@ public partial class StallView : Node3D
 
 /// Tezgâhın üstünde (ad etiketinin üstünde), oyuncu yaklaşınca beliren vitrin: satılan ilk 4 malın ikonu (çanta karesi görünüşünde,
 /// artı sol üstte, adet sağ altta). İkonlar bir kez SubViewport'a çizilir, sonra kameraya dönük tek bir resim olarak durur.
+/// Bir ikona dokununca pazar açılmadan o eşyanın özellikleri ve fiyatı çıkar (PlayerCombat.TapAt → HitWare).
 public partial class StallShowcase : Node3D
 {
     const int Cell = 128, Pad = 12, Gap = 8;
-    /// Bu kadar metreden yakına gelince görünür; dışında yavaşça kaybolur.
-    const float Near = 14f, Fade = 3f;
+    /// Ekranda boyu (FixedSize): bir doku pikseli = PixelSize. 0.60.0'da yarıdan fazla küçültüldü (0.0011 → 0.0005).
+    const float Px = 0.0005f;
+    /// Bu kadar metreden yakına gelince görünür (tezgâhın önüne gelince); dışında hızla kaybolur.
+    const float Near = 7f, Fade = 1.5f;
+
+    /// Görünen vitrinler (dokunmayı yakalamak için).
+    public static readonly System.Collections.Generic.List<StallShowcase> Shown = new();
+
+    public string Seller = "", Title = "";
+    readonly System.Collections.Generic.List<StallWare> _wares = new();
 
     SubViewport _vp;
     HBoxContainer _row;
@@ -165,7 +176,7 @@ public partial class StallShowcase : Node3D
             Shaded = false,
             DoubleSided = false,
             FixedSize = true,      // ad etiketleri gibi: uzaklıktan bağımsız, ekranda hep aynı boyda
-            PixelSize = 0.0011f,
+            PixelSize = Px,
             AlphaCut = SpriteBase3D.AlphaCutMode.Disabled,
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
             Visible = false,
@@ -188,6 +199,7 @@ public partial class StallShowcase : Node3D
         if (key == _key) return;
         _key = key;
         foreach (var c in _row.GetChildren()) { _row.RemoveChild(c); c.QueueFree(); }
+        _wares.Clear();
         if (n == 0)
         {
             _sprite.Visible = false;
@@ -200,6 +212,7 @@ public partial class StallShowcase : Node3D
             var slot = new ItemSlot(Cell) { MouseFilter = Control.MouseFilterEnum.Ignore };
             slot.Set(w.ItemId, w.Count, w.Plus);
             _row.AddChild(slot);
+            _wares.Add(w);
         }
         _vp.Size = new Vector2I(n * Cell + (n - 1) * Gap + 2 * Pad, Cell + 2 * Pad);
         // Alt kenarı bu noktada dursun (altındaki ad etiketinin üstünde): resmi yarı boyu kadar yukarı kaydır.
@@ -226,6 +239,27 @@ public partial class StallShowcase : Node3D
         _alpha = Mathf.MoveToward(_alpha, target, (float)delta * 4f);
         _sprite.Visible = _alpha > 0.01f;
         _sprite.Modulate = new Color(1, 1, 1, _alpha);
+        bool shown = _alpha > 0.5f && IsVisibleInTree();
+        if (shown && !Shown.Contains(this)) Shown.Add(this);
+        else if (!shown) Shown.Remove(this);
+    }
+
+    public override void _ExitTree() => Shown.Remove(this);
+
+    /// Ekrandaki nokta bir ikonun üstündeyse o malı döndürür. FixedSize resimde bir doku pikseli ekranda
+    /// PixelSize·H / (2·tan(fov/2)) piksel tutar (uzaklıktan bağımsız).
+    public StallWare HitWare(Camera3D cam, Vector2 screenPos)
+    {
+        if (_wares.Count == 0 || cam == null || cam.IsPositionBehind(_sprite.GlobalPosition)) return null;
+        float h = GetViewport().GetVisibleRect().Size.Y;
+        float k = Px * h / (2f * Mathf.Tan(Mathf.DegToRad(cam.Fov) / 2f));
+        var size = new Vector2(_vp.Size.X, _vp.Size.Y) * k;
+        var center = cam.UnprojectPosition(_sprite.GlobalPosition) - new Vector2(0, _sprite.Offset.Y * k);
+        var local = screenPos - (center - size / 2f);
+        if (local.X < 0 || local.Y < 0 || local.X > size.X || local.Y > size.Y) return null;
+        // Kare küçük: kenar boşluğuna ve aralığa dokunan en yakın kareyi alsın.
+        int i = Mathf.Clamp((int)((local.X / k - Pad + Gap / 2f) / (Cell + Gap)), 0, _wares.Count - 1);
+        return _wares[i];
     }
 }
 

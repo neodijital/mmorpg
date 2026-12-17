@@ -78,7 +78,7 @@ func (w *World) sellerListings(charID int64) (n int, name string, wares []*pb.St
 	}
 	sort.Slice(live, func(i, j int) bool { return live[i].ID < live[j].ID })
 	for _, l := range live[:min(len(live), stallShowcase)] {
-		wares = append(wares, &pb.StallWare{ItemId: l.ItemID, Count: int32(l.Count), Plus: int32(l.Plus)})
+		wares = append(wares, &pb.StallWare{ItemId: l.ItemID, Count: int32(l.Count), Plus: int32(l.Plus), Price: l.Price})
 	}
 	return
 }
@@ -88,7 +88,7 @@ func sameWares(a, b []*pb.StallWare) bool {
 		return false
 	}
 	for i := range a {
-		if a[i].ItemId != b[i].ItemId || a[i].Count != b[i].Count || a[i].Plus != b[i].Plus {
+		if a[i].ItemId != b[i].ItemId || a[i].Count != b[i].Count || a[i].Plus != b[i].Plus || a[i].Price != b[i].Price {
 			return false
 		}
 	}

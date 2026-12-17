@@ -587,14 +587,39 @@ public partial class DevAutomation : Node
         cam.Distance = 12f; cam.Pitch = 18f;
         await Wait(2.0);
         await Shot("tezgah_uzak");
+        // 12 m: vitrin hâlâ görünmemeli.
+        await WalkTo(mine.GlobalPosition + front * 12f, 0.8f);
+        await Wait(1.5);
+        await Shot("tezgah_12m");
         // Önüne gel: vitrin belirir.
-        await WalkTo(mine.GlobalPosition + front * 5f, 0.8f);
+        await WalkTo(mine.GlobalPosition + front * 4f, 0.8f);
         cam.Yaw = Mathf.RadToDeg(Mathf.Atan2(front.X, front.Z));
         await Wait(2.0);
         await Shot("tezgah_yakin");
         cam.Distance = 9f; cam.Pitch = 14f;
         await Wait(1.0);
         await Shot("tezgah_vitrin_yakin");
+        // Vitrindeki ikona dokun: pazar açılmadan eşyanın kartı çıkmalı. İkonu ekranda tarayarak bul (2. ikon).
+        {
+            var c3 = GetViewport().GetCamera3D();
+            var vs = GetViewport().GetVisibleRect().Size;
+            StallShowcase sc = StallShowcase.Shown.Count > 0 ? StallShowcase.Shown[0] : null;
+            Vector2? hit = null;
+            int seen = 0;
+            for (float y = 0; y < vs.Y * 0.6f && sc != null; y += 4)
+                for (float x = 0; x < vs.X; x += 4)
+                    if (sc.HitWare(c3, new Vector2(x, y)) is StallWare w && w.ItemId != "koruma_tilsimi" && seen++ > 20) { hit = new Vector2(x, y); goto found; }
+            found:
+            GD.Print($"[OTO-TEST] vitrin sayısı {StallShowcase.Shown.Count}, dokunulacak nokta {hit}");
+            if (hit is Vector2 hp)
+            {
+                PlayerCombat.Instance.TapAt(hp);
+                await Wait(0.6);
+                GD.Print($"[OTO-TEST] kart açık: {ui.Hud.Popup.Visible}, pazar açık: {ui.Hud.Market.Visible}");
+                await Shot("vitrin_dokun_kart");
+                ui.Hud.Popup.Visible = false;
+            }
+        }
         // Tüccarın adet kutusu (yığılan eşyada).
         ui.Hud.Popup.ShowCount("kucuk_can_iksiri", 25, client.Me?.Gold ?? 0, "Gold", 1000, n => client.ShopBuy("kucuk_can_iksiri", n));
         await Wait(0.6);
