@@ -263,6 +263,7 @@ enum ChatChannel {
   CHAT_ANNOUNCE = 4; // sunucudan herkese (nadir eşya duyurusu vb.)
   CHAT_TRADE = 5;    // Pazar kanalı: tüm sunucu, alım-satım konuşmaları ve pazar duyuruları
   CHAT_PARTY = 6;    // partideki herkes (partide değilsen gönderilemez)
+  CHAT_KILL = 7;     // PvP haritasında kim kimi yendi: o haritadaki herkese (ChatMessage.kill). 0.53.0+
 }
 
 message ChatSend {
@@ -277,6 +278,21 @@ message ChatMessage {
   uint32 from_entity_id = 3;
   string text = 4;
   string item_id = 5;   // metinde geçen eşya (istemci adını nadirliğinin renginde gösterir)
+  KillInfo kill = 6;    // CHAT_KILL: kim kimi yendi (eski istemci text'i düz satır olarak yazar)
+}
+
+// PvP öldürme satırı: adlar ırk renginde, seviyeleriyle.
+message KillInfo {
+  string killer = 1;
+  Faction killer_faction = 2;
+  int32 killer_level = 3;
+  string victim = 4;
+  Faction victim_faction = 5;
+  int32 victim_level = 6;
+  // Ölenin düştüğü yer, haritanın içinde (küçük haritadaki koordinat gibi). has_pos false ise bilinmiyor.
+  int32 x = 7;
+  int32 z = 8;
+  bool has_pos = 9;
 }
 
 // ---------- Dövüş, eşya, pazar ----------

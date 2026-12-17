@@ -17,7 +17,10 @@ public partial class VirtualJoystick : Control
 
     Vector2 _base, _handle;
 
-    Vector2 RestPos => new Vector2(Radius + 150, Size.Y - Radius - 130);
+    /// Duruş yerinin ekranın altından uzaklığı (altında sohbet varsa onun üstü).
+    public float RestBottom = 130f;
+
+    Vector2 RestPos => new Vector2(Radius + 150, Size.Y - Radius - RestBottom);
 
     public override void _Ready()
     {

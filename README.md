@@ -278,6 +278,15 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   5-8 dış köşe ve dış sütun. Düzenle butonu kürenin altında, NORMAL | PvP seçimi en alt sıranın solunda. Eski 6 yuvalı
   kayıtlar olduğu gibi okunur, yeni dört yuva boş gelir; varsayılan dizilişte 4'ten fazla skill'i olan sınıfın fazlası 5-8'e konur.
   Kod: `HudScreen.BuildActions`.
+- **PvP arayüzü (0.53.0):** sol üstte küçük oyuncu kutusu (ad, HP / MP çubuğu, Gold), altında sıradaki görev; sol altta
+  sohbet ve sağında dövüş kaydı (kullandığın skill ve MP'si, verdiğin / aldığın hasar, iyileştirmeler; dokunmayı geçirir);
+  parti listesi sağda, küçük haritanın solunda, skill bölümünün üstünde (daha ince satırlar). PvP haritasında biri birini
+  yenince o haritadaki herkesin sohbetine "Ali yendi: Elif (326, 204)" satırı düşer: kendi ırkın mavi, öbür ırk kırmızı,
+  parantezde ölenin yeri (küçük haritadaki koordinat; `CHAT_KILL`, `ChatMessage.kill`; eski istemci düz metin görür).
+  PvP haritasında sohbete yalnız oyuncuların yazdıkları ve bu satırlar düşer: "seni yendi / yendin / puan" satırları
+  gönderilmez (puan PvP penceresinde), diriltme ve hata gibi bilgi satırları dövüş kaydına gider. Başka oyuncuların canı (ırkı ne olursa olsun) sadece
+  dokunup seçince görünür: baş üstünde ve hedef kutusunda sayısız çubuk (canavarda sayı kalır). Kod: `HudScreen.Build`,
+  `CombatLog.cs`, `ChatPanel.AddKill`, `RemoteEntity.SetHp`, sunucuda `World.killFeed`. Test: `--oto-test --pvp-arayuz --isim=Yavuz`.
 - **PvP test botları (GM):** GM karakteriyle PvP haritasında (Savaş Ovası, War Camp Area) sohbete **`/bot`** yazınca
   yanına kendi ırkından her sınıftan 1, karşısına öbür ırktan her sınıftan 1 bot gelir (4'e 4; 60. seviye, 55. seviye Kadim seti
   +5, Kadim takılar, iksir). Botlar sunucunun içinde yaşar: gerçek oyuncu gibi yürür (kaya yığınlarını ve kamp surlarını
