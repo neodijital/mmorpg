@@ -400,3 +400,31 @@ func TestPvPCampGatesAndWalls(t *testing.T) {
 		}
 	}
 }
+
+// Öldürme satırı: PvP haritasındaki herkese (seyirci dahil) kim kimi yendiği, ırk ve seviyeyle.
+func TestPvPKillFeedToMap(t *testing.T) {
+	w := pvpWorld()
+	a := pvpPlayer(t, w, 1, "Ali", 1, 45, 100, 100)
+	b := pvpPlayer(t, w, 2, "Elif", 2, 40, 101, 100)
+	_, seyirci := joinFaction(t, w, 3, "Can", 2, 300, 300)
+	seyirci.drain()
+	pvpKill(w, a, b, time.Now())
+	for {
+		m := seyirci.next(t).GetChatMsg()
+		if m == nil || m.Channel != pb.ChatChannel_CHAT_KILL {
+			continue
+		}
+		k := m.Kill
+		if k == nil || k.Killer != "Ali" || k.Victim != "Elif" || k.KillerLevel != 45 || k.VictimLevel != 40 ||
+			k.KillerFaction != a.Faction || k.VictimFaction != b.Faction {
+			t.Fatalf("öldürme satırı yanlış: %+v", m)
+		}
+		if !k.HasPos || k.X != int32(b.X-w.data.Maps[0].OffX) || k.Z != int32(b.Z) {
+			t.Fatalf("öldürme satırında ölenin yeri olmalı: %+v", k)
+		}
+		if m.Text == "" {
+			t.Fatal("eski istemci için düz metin de olmalı")
+		}
+		return
+	}
+}

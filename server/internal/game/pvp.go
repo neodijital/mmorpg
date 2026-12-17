@@ -133,10 +133,11 @@ func pvpKillPoints(c gamedata.PvPKurali, killerLv, victimLv int32) int64 {
 // pvpDeath, killPlayer'dan: PvP ölümünde puanları dağıtır (XP/Gold kaybı yoktur).
 func (w *World) pvpDeath(killer, v *Player, now time.Time) {
 	c := w.data.Genel.PvP
+	w.killFeed(killer, v)
+	// Sohbete "seni yendi / yendin / puan" satırı yazılmaz (Yavuz isteği 17.12.2026): herkes öldürme satırını
+	// (killFeed) görür, puan PvP penceresinde.
 	if killer.bot != nil || v.bot != nil {
 		// Test botu (testbots.go): puan verilmez, alınmaz; sıralamaya girmez.
-		w.sendSystem(killer, fmt.Sprintf("%s'i yendin (test botu: puan yazılmaz).", v.Name))
-		w.sendSystem(v, fmt.Sprintf("%s seni yendi (test botu: puan değişmedi).", killer.Name))
 		return
 	}
 
@@ -173,16 +174,31 @@ func (w *World) pvpDeath(killer, v *Player, now time.Time) {
 	w.rankFor(killer, kp, now)
 	killer.stateDirty = true
 
-	if pts > 0 {
-		w.sendSystem(killer, fmt.Sprintf("%s'i yendin: +%d PvP puanı.", v.Name, pts))
-	} else {
-		w.sendSystem(killer, fmt.Sprintf("%s'i yendin. Aynı oyuncuyu kısa sürede çok yendiğin için puan almadın.", v.Name))
+}
+
+// killFeed: PvP haritasındaki herkesin sohbetine "kim kimi yendi" satırı (CHAT_KILL). Ölen haritanın içindeyse
+// o haritadakilere gider; harita bulunamazsa (sınırda) yalnız ikisine.
+func (w *World) killFeed(killer, v *Player) {
+	text := fmt.Sprintf("%s, %s'i yendi.", killer.Name, v.Name)
+	msg := &pb.Envelope{Payload: &pb.Envelope_ChatMsg{ChatMsg: &pb.ChatMessage{
+		Channel: pb.ChatChannel_CHAT_KILL, FromName: "PvP", Text: text,
+		Kill: &pb.KillInfo{
+			Killer: killer.Name, KillerFaction: killer.Faction, KillerLevel: killer.Level,
+			Victim: v.Name, VictimFaction: v.Faction, VictimLevel: v.Level,
+		}}}}
+	h := w.pvpMap(v.X, v.Z)
+	if h != nil {
+		k := msg.GetChatMsg().Kill
+		k.X, k.Z, k.HasPos = int32(v.X-h.OffX), int32(v.Z), true
 	}
-	msg := fmt.Sprintf("%s seni yendi.", killer.Name)
-	if lost > 0 {
-		msg += fmt.Sprintf(" %d PvP puanı kaybettin.", lost)
+	for _, op := range w.players {
+		if op.conn == nil {
+			continue
+		}
+		if op == killer || op == v || (h != nil && h.Contains(op.X, op.Z)) {
+			op.conn.Send(msg)
+		}
 	}
-	w.sendSystem(v, msg)
 }
 
 // pvpRevive: PvP haritasında ölen ırkının kampında, korumalı doğar. Harita PvP değilse false.
