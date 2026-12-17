@@ -157,6 +157,10 @@ func (w *World) updateEvents(now time.Time) {
 			continue
 		case evInvite:
 			if !now.Before(ev.inviteUntil) {
+				if ev.cfg.Tur == "jungle" && !w.matchJungle(ev, now) {
+					w.finishEvent(ev, now)
+					continue
+				}
 				w.pruneEvent(ev)
 				if len(ev.joined) == 0 {
 					w.eventAnnounce(ev, ev.cfg.Ad+" katılan olmadığı için yapılmadı.")
@@ -237,33 +241,25 @@ func (w *World) startInvite(ev *eventRun, now time.Time) {
 	ev.endAt = now.Add(time.Duration(w.data.EventAccept)*time.Second + time.Duration(ev.cfg.SureDk)*time.Minute)
 	clear(ev.score)
 	ev.wave = 0
-	jungle := ev.cfg.Tur == "jungle"
-	if jungle {
-		w.setupJungle(ev, now)
-	}
 	inv := &pb.EventInvite{
 		EventId: ev.cfg.Kod, Name: ev.cfg.Ad, Description: ev.cfg.Aciklama, MapName: ev.cfg.Map.Ad,
 		AcceptUntilMs: ev.inviteUntil.UnixMilli(), DurationMin: int32(ev.cfg.SureDk),
+	}
+	if ev.cfg.Tur == "jungle" {
+		n := w.inviteJungle(ev, inv)
+		w.log.Info("etkinlik daveti", "etkinlik", ev.cfg.Ad, "davet", n)
+		return
 	}
 	n := 0
 	for _, p := range w.players {
 		if p.conn == nil || !p.ready || p.Level < ev.cfg.MinSeviye || p.event != nil {
 			continue
 		}
-		if jungle && !w.jungleCanLead(p, ev) {
-			if pt := w.partyOf(p); pt != nil && len(pt.members) >= ev.cfg.Jungle.EnAzUye {
-				w.sendSystem(p, ev.cfg.Ad+" başlıyor: parti liderin daveti kabul ederse partinle birlikte ışınlanacaksın.")
-			}
-			continue
-		}
 		p.conn.Send(&pb.Envelope{Payload: &pb.Envelope_EventInvite{EventInvite: inv}})
 		n++
 	}
 	// Davet önce gider, duyuru sonra: istemci duyuru satırına [Katıl]'ı davetini aldıysa ekler.
-	if jungle {
-		w.eventAnnounce(ev, fmt.Sprintf("%s başlıyor! Parti liderleri %d saniye içinde başvursun: her ırktan ilk başvuran parti girer (en az %d kişi, %d. seviye).",
-			ev.cfg.Ad, w.data.EventAccept, ev.cfg.Jungle.EnAzUye, ev.cfg.MinSeviye))
-	} else {
+	{
 		w.eventAnnounce(ev, fmt.Sprintf("%s başlıyor! Katılmak için %d saniye içinde başvur (en az %d. seviye).",
 			ev.cfg.Ad, w.data.EventAccept, ev.cfg.MinSeviye))
 	}
@@ -291,7 +287,7 @@ func (w *World) handleEventReply(p *Player, req *pb.EventReply) {
 		return
 	}
 	if ev.cfg.Tur == "jungle" {
-		w.joinJungle(p, ev)
+		w.applyJungle(p, ev)
 		return
 	}
 	x, z := ev.cfg.Map.Entry()
@@ -311,6 +307,9 @@ func (w *World) enterEvent(p *Player, ev *eventRun, x, z float32) {
 	w.teleport(p, x+float32(w.rng.Float64()*2*r-r), z+float32(w.rng.Float64()*2*r-r))
 	p.stateDirty = true
 	ev.dirty = true
+	if ev.cfg.Tur == "jungle" {
+		return // jungle.go kendi mesajını yazar
+	}
 	w.sendSystem(p, fmt.Sprintf("%s'na geldin. Etkinlik %s'de başlıyor; bitince geldiğin yere döneceksin.",
 		ev.cfg.Map.Ad, ev.inviteUntil.In(istanbul).Format("15:04:05")))
 }
@@ -326,6 +325,7 @@ func (w *World) pruneEvent(ev *eventRun) {
 		delete(ev.joined, id)
 		delete(ev.score, id)
 		p.event = nil
+		w.setInst(&p.Entity, 0)
 		ev.dirty = true
 		if inWorld {
 			w.sendEventStatus(p, ev, false)
@@ -368,19 +368,11 @@ func (w *World) finishEvent(ev *eventRun, now time.Time) {
 		delete(ev.joined, id)
 		p.event = nil
 		if w.players[p.ID] != p {
+			w.setInst(&p.Entity, 0)
 			continue
 		}
 		w.sendEventStatus(p, ev, false)
-		if w.data.MapAt(p.X, p.Z) == ev.cfg.Map {
-			p.target = 0
-			p.openChest = 0
-			x, z := w.unstuck(e.backX, e.backZ)
-			if h := w.data.MapAt(x, z); h == nil || w.data.IsEventMap(h) {
-				x, z = w.data.Genel.Sehir.X, w.data.Genel.Sehir.Z
-			}
-			w.teleport(p, x, z)
-			p.stateDirty = true
-		}
+		w.sendBack(ev.cfg.Map, e)
 	}
 	clear(ev.score)
 	w.clearJungle(ev)
@@ -390,6 +382,23 @@ func (w *World) finishEvent(ev *eventRun, now time.Time) {
 	if ev.cfg.Enabled() {
 		ev.next = nextEventTime(ev.cfg, now.Add(time.Minute))
 	}
+}
+
+// sendBack: etkinlikten çıkan (p.event artık nil) oyuncuyu ana dünyaya ve geldiği yere gönderir.
+func (w *World) sendBack(h *gamedata.Harita, e *eventEntry) {
+	p := e.p
+	w.setInst(&p.Entity, 0)
+	if w.players[p.ID] != p || w.data.MapAt(p.X, p.Z) != h {
+		return
+	}
+	p.target = 0
+	p.openChest = 0
+	x, z := w.unstuck(e.backX, e.backZ)
+	if h := w.data.MapAt(x, z); h == nil || w.data.IsEventMap(h) {
+		x, z = w.data.Genel.Sehir.X, w.data.Genel.Sehir.Z
+	}
+	w.teleport(p, x, z)
+	p.stateDirty = true
 }
 
 // rewardEvent: sona kalan herkese "herkes" kutusu, puanı olan ilk sıralara "sira" kutuları.
@@ -601,4 +610,22 @@ func (w *World) clearRules(ev *eventRun) {
 		w.removeNPC(c)
 	}
 	ev.chests = nil
+}
+
+// spawnEventMonster: etkinlik canavarı doğurur (yeniden doğmaz, etkinlik bitince silinir).
+func (w *World) spawnEventMonster(ev *eventRun, def *gamedata.Monster, cx, cz, r float32, now time.Time) *Monster {
+	m := w.newEventMonster(ev, def, cx, cz, r, 0)
+	w.respawnMonster(m, now)
+	return m
+}
+
+// newEventMonster: etkinlik canavarını inst örneğinde kurar; doğması için respawnMonster çağrılmalı.
+func (w *World) newEventMonster(ev *eventRun, def *gamedata.Monster, cx, cz, r float32, inst int32) *Monster {
+	area := &gamedata.Area{Canavar: def.Kod, X: cx, Z: cz, Yaricap: r, Adet: 1}
+	w.nextID++
+	m := &Monster{Entity: Entity{ID: w.nextID, Kind: KindMonster, Name: def.Ad, TypeID: def.Kod, cell: -1, inst: inst},
+		def: def, area: area, dmg: map[uint32]int64{}, event: ev}
+	w.monsters[m.ID] = m
+	ev.monsters = append(ev.monsters, m)
+	return m
 }

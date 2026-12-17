@@ -2,6 +2,7 @@
 # ozellik kısaltmaları: guc = Güç, cev = Çeviklik, zeka = Zekâ, day = Dayanıklılık
 # Azami HP = hp + (seviye−1) × hp_seviye_basi + Dayanıklılık × hp_dayaniklilik_basina
 # Azami MP = mp + (seviye−1) × mp_seviye_basi + Zekâ × mp_zeka_basina
+# Zırh = (eşya zırhı + Dayanıklılık zırhı) × zirh_carpani (yazılmazsa 1) + buff Defans'ı
 
 serbest_puan_seviye_basi: 2
 hp_dayaniklilik_basina: 8
@@ -31,7 +32,8 @@ siniflar:
     baslangic: { guc: 9, cev: 14, zeka: 6, day: 9 }
     seviye_basi: { guc: 1, cev: 2, zeka: 0, day: 1 }
     hp: 130
-    hp_seviye_basi: 16
+    hp_seviye_basi: 19   # Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 16)
+    zirh_carpani: 1.10   # Claude önerisi 17.12.2026, iç testte ayarlanacak: eşya + Dayanıklılık zırhına %10 (60. sv Göksel +7: 460 → 506)
     mp: 50
     mp_seviye_basi: 5
     baslangic_esyalari: [egitim_hanceri, kumas_zirh, kucuk_can_iksiri x10]

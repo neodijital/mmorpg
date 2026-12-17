@@ -483,6 +483,14 @@ message SkillDef {
   // Kime kullanılır: dusman (seçili düşman gerekir), dost (seçili dost oyuncu, yoksa kendin), kendi, olu_dost
   // (ölmüş dost oyuncu: Diriltme), yer (hedef gerekmez, oyuncu yere daire çizer). Alan skill'i kendi_cevresi ise hedef gerekmez.
   string target = 13;
+  // İkon (Yavuz isteği 17.12.2026): ikon_tipi (hasar, iyilestirme, parti_buff, dusman_debuff, kontrol, savunma, hareket)
+  // rengi ve çerçeve biçimini, icon ortadaki sembolü (game-icons.net "yazar/ad"; istemcide Simgeler/skill/<ad>.svg) seçer.
+  string icon_type = 14;
+  string icon = 15;
+  // Hasar skill'inin güç çentiği (1-3; sınıfın hasar skill'leri arasında), hasar skill'i değilse 0.
+  int32 power_tier = 16;
+  float multiplier = 17;      // carpan (saldırının katı)
+  float pvp_multiplier = 18;  // oyunculara karşı çarpan (0: multiplier)
 }
 
 message MonsterDef {

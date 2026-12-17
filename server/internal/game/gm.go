@@ -65,6 +65,7 @@ const gmHelp = `GM komutları:
 /ver unique — boss/kutu silahları ve eşyaları
 /ver zirh | kask | eldiven | cizme | yuzuk | kupe | kemer | kolye
 /ver ejder — adında "ejder" geçenler; /ver can iksiri 100 — sona sayı yazılırsa adet
+/ver sc 100 — Atak, Defans ve Can SC (buff parşömeni) 100'er tane
 /temizle — çantayı boşaltır (takılı eşyalar kalır)
 /gold 1000000 — Gold'u ayarlar
 /full — can ve manayı doldurur

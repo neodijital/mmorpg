@@ -53,6 +53,9 @@ func (w *World) handlePartyInvite(p *Player, req *pb.PartyInviteRequest) {
 	case t == p:
 		w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, "kendini davet edemezsin")
 		return
+	case inJungle(p) || inJungle(t):
+		w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, "Jungle sürerken parti değiştirilemez")
+		return
 	case t.Faction != p.Faction:
 		w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, "sadece kendi ırkından oyuncularla parti kurabilirsin")
 		return
@@ -115,6 +118,10 @@ func (w *World) handlePartyInviteReply(p *Player, req *pb.PartyInviteReply) {
 	}
 	if w.partyOf(p) != nil {
 		w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, "zaten bir partidesin")
+		return
+	}
+	if inJungle(p) || inJungle(from) {
+		w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, "Jungle sürerken parti değiştirilemez")
 		return
 	}
 	if from.Faction != p.Faction {
@@ -311,7 +318,7 @@ func (w *World) partyShareMembers(pt *Party, m *Monster) []*Player {
 	var out []*Player
 	for _, id := range pt.members {
 		p := w.byChar[id]
-		if p != nil && !p.Dead && w.mapID(p.X, p.Z) == mapID && within(p.X, p.Z, m.X, m.Z, r) {
+		if p != nil && !p.Dead && p.inst == m.inst && w.mapID(p.X, p.Z) == mapID && within(p.X, p.Z, m.X, m.Z, r) {
 			out = append(out, p)
 		}
 	}

@@ -43,6 +43,7 @@
 // Akış: giriş → kayıt → karakter oluştur → karakter seç → oyuna gir → sohbet → joystick ile yürü → kamera döndür.
 
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 using Mmo.Net;
@@ -176,6 +177,7 @@ public partial class DevAutomation : Node
             else if (a == "--pvp") { await PvpTour(ui, client); return; }
             else if (a == "--pvp-arayuz") { await PvpHudTest(ui, client); return; }
             else if (a.StartsWith("--duyuru=")) { await AnnounceTest(ui, client, a.Substring(9)); return; }
+            else if (a == "--skill-ikon") { await SkillIconTest(ui, client); return; }
 
         client.SendChat(ChatChannel.ChatLocal, "Merhaba, burası yakın sohbet!");
         await Wait(1.2); // sunucudaki sohbet bekleme süresi (chat_cooldown) 700 ms
@@ -1519,6 +1521,75 @@ public partial class DevAutomation : Node
         }
     }
 
+    /// --skill-ikon (Yavuz isteği 17.12.2026): GM karakteriyle (60. seviye) girer. Önce bütün sınıfların skill
+    /// ikonları vitrini (eski yuvarlak ikonlar / yeni şablon, 64 ve 48 px), sonra kendi sınıfının HUD'u: SC'ler
+    /// okunmuş (Şifacı kendine Kutsama ve Koruma Duası da atar) buff çubuğu, bekleme göstergesi, uzun basma kutusu.
+    async Task SkillIconTest(GameUI ui, GameClient client)
+    {
+        var hud = ui.Hud;
+        for (int i = 0; i < 50 && client.Me == null; i++) await Wait(0.1);
+        await Wait(1.0);
+
+        // 1) Vitrin.
+        var layer = new CanvasLayer { Layer = 90 };
+        AddChild(layer);
+        var bg = UiKit.Fill(new ColorRect { Color = new Color(0.1f, 0.11f, 0.15f) });
+        layer.AddChild(bg);
+        var board = UiKit.Fill(new SkillBoard());
+        layer.AddChild(board);
+        foreach (var mode in new[] { SkillBoard.Mode.Old, SkillBoard.Mode.New, SkillBoard.Mode.Legend })
+        {
+            board.Show = mode;
+            board.QueueRedraw();
+            await Wait(0.3);
+            await Shot(mode switch { SkillBoard.Mode.Old => "ikon_once", SkillBoard.Mode.New => "ikon_sonra", _ => "ikon_aciklama" });
+        }
+        layer.QueueFree();
+        await Wait(0.3);
+
+        // 2) HUD: buff'lar.
+        client.SendChat(ChatChannel.ChatLocal, "/ver sc 3");
+        for (int i = 0; i < 30; i++)
+        {
+            await Wait(0.2);
+            if (client.Inventory != null && client.Inventory.Items.Any(it => GameDB.Item(it.ItemId)?.Type == "sc")) break;
+        }
+        if (client.Inventory != null)
+            foreach (var it in client.Inventory.Items.Where(it => GameDB.Item(it.ItemId)?.Type == "sc").ToList())
+            {
+                client.UseItem(it.Slot);
+                await Wait(0.4);
+            }
+        var me = client.Me;
+        if (client.World.Character.Class == CharacterClass.ClassPriest && me != null)
+        {
+            client.UseSkill("koruma_duasi", client.MyEntityId);
+            await Wait(1.6);
+            client.UseSkill("kutsama", client.MyEntityId);
+            await Wait(1.6);
+        }
+        await Wait(1.0);
+        await Shot("hud_buffli");
+
+        // 3) Bekleme göstergesi: hedef gerekmeyen bir skill kullan (kendine / çevresine).
+        var cd = GameDB.SkillsOf(client.World.Character.Class)
+            .FirstOrDefault(sk => sk.Level <= (me?.Level ?? 1) && sk.CooldownMs >= 8000 && (sk.Target == "kendi" || sk.Area == "kendi_cevresi"));
+        if (cd != null)
+        {
+            PlayerCombat.Instance?.UseSkill(cd);
+            await Wait(1.5);
+            await Shot("hud_bekleme");
+        }
+
+        // 4) Uzun basma: 1. yuvaya basılı tut.
+        var c0 = hud.SlotButton(0).GetGlobalRect().GetCenter();
+        Touch(5, c0, true);
+        await Wait(0.8);
+        await Shot("hud_uzun_basma");
+        Touch(5, c0, false);
+        await Wait(0.3);
+    }
+
     async Task Wait(double seconds) => await ToSignal(GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
 
     /// Eşya ikonları vitrini: çanta, birkaç eşyanın detay kutusu.
@@ -1961,7 +2032,7 @@ public partial class DevAutomation : Node
     /// Etkinlik duyurusu oyunu bölmez. Sunucu: DIYARLAR_ETKINLIK_TEST=<kodlar> (virgüllü), _KABUL_SN=60, _SEVIYE.
     ///   pvp-sure : Savaş Ovası'nda botlarla dövüşürken Jungle (+ Canavar Dalgaları) duyurusu: kayan yazı sırası, sarı
     ///              sohbet satırı, kenar simgesi; ortada pencere yok, saldırı/yürüme sürer; simgeye dokunulmaz, 60 sn
-    ///              sonra kaybolur ve başvurulmamış olur. Jungle için partide bir bot (cmd/bot, -prefix Yoldas) olmalı.
+    ///              sonra kaybolur ve başvurulmamış olur. Karakter GM olmalı (/bot, /etkinlik).
     ///   pvp-simge: aynı dövüşte simgeye dokunup "Jungle'a katıl" ile başvurur.
     ///   sohbet   : şehirde Canavar Dalgaları; sohbetteki [Katıl] ile başvurur.
     ///   seviye   : seviyesi yetmeyen oyuncu: kayan yazı ve sohbet satırı gelir, simge çıkmaz.
@@ -1972,10 +2043,15 @@ public partial class DevAutomation : Node
         for (int i = 0; i < 100 && Terrain.ForMap(1) == null; i++) await Wait(0.1);
         await Wait(2.0);
         var events = new System.Collections.Generic.List<string>();
+        bool applied = false;
         client.OnChat += m =>
         {
             if (m.Channel == ChatChannel.ChatEvent) { events.Add(m.Text); GD.Print("[OTO-TEST] duyuru: " + m.Text); }
-            else if (m.Channel == ChatChannel.ChatSystem) GD.Print("[OTO-TEST] sistem: " + m.Text);
+            else if (m.Channel == ChatChannel.ChatSystem)
+            {
+                GD.Print("[OTO-TEST] sistem: " + m.Text);
+                if (m.Text.Contains("başvurun alındı")) applied = true;
+            }
         };
         double inviteAt = 0;
         client.OnEventInvite += inv => { if (inviteAt == 0) inviteAt = Time.GetTicksMsec() / 1000.0; GD.Print($"[OTO-TEST] davet (kenar simgesi): {inv.Name}, süre {(inv.AcceptUntilMs - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()) / 1000} sn"); };
@@ -1996,13 +2072,6 @@ public partial class DevAutomation : Node
         Faction my = client.World.Character.Faction;
         if (pvp)
         {
-            // Partiye bot (Jungle yalnız en az 2 kişilik partinin liderine gelir).
-            for (int i = 0; i < 40 && !client.InParty; i++)
-            {
-                if (i % 10 == 0) client.PartyInviteByName("Yoldas0");
-                await Wait(0.5);
-            }
-            GD.Print($"[OTO-TEST] parti: {client.Party?.Members.Count ?? 0} kişi");
             await WalkTo(new Vector3(577, 0, 492), 3f);
             var g = Nearest(EntityKind.Npc, x => x.TypeId == GateView.TypeId);
             if (g == null) throw new Exception("geçit görünmüyor");
@@ -2139,8 +2208,10 @@ public partial class DevAutomation : Node
             await Shot("duyuru_05_sohbet_katil");
             hud.Chat.ClickMeta("katil:" + hud.EventJoin.FirstId);
         }
-        for (int i = 0; i < 100 && LocalPlayer.Instance.Position.DistanceTo(before) < 100; i++) await Wait(0.1);
-        if (LocalPlayer.Instance.Position.DistanceTo(before) < 100) throw new Exception("başvuru sonrası etkinlik haritasına geçilmedi");
+        // Jungle: başvuru yazılır (eşleşme süre bitince); diğerleri: etkinlik haritasına ışınlanır.
+        bool Applied() => applied || LocalPlayer.Instance.Position.DistanceTo(before) > 100;
+        for (int i = 0; i < 100 && !Applied(); i++) await Wait(0.1);
+        if (!Applied()) throw new Exception("başvuru yapılamadı");
         await Wait(2.5);
         await Shot("duyuru_06_basvuru_tamam");
         GD.Print($"[OTO-TEST] başvuru tamam: {before} → {LocalPlayer.Instance.Position}, simge={hud.EventJoin.Count}");
@@ -3172,5 +3243,103 @@ public partial class DevAutomation : Node
         string path = $"{_out}/{++_shot:00}_{name}.png";
         img.SavePng(path);
         GD.Print("[OTO-TEST] ekran: " + path);
+    }
+}
+
+
+/// Skill ikonları vitrini (--skill-ikon): her sınıfın skill'leri, eski ve yeni ikonla, 64 ve 48 px.
+public partial class SkillBoard : Control
+{
+    public enum Mode { Old, New, Legend }
+    public Mode Show = Mode.New;
+
+    /// 17.12.2026'dan önceki ikon eşlemesi (karşılaştırma görüntüsü için; oyunda kullanılmaz).
+    static string OldIcon(string id) => id switch
+    {
+        "guclu_darbe" => "darbe", "yarma" => "yarma", "kahraman_vurusu" => "yildiz", "hizli_bicak" => "hancer",
+        "zehirli_hancer" => "zehir", "golge_vurusu" => "golge", "ates_topu" => "ates", "buz_mizragi" => "buz",
+        "alev_yagmuru" => "alev_yagmuru", "sifa" => "sifa", "kutsal_isik" => "kutsal", "toplu_sifa" => "toplu_sifa",
+        "kalkan_durusu" => "kilit", "sersemletme_darbesi" => "darbe", "savas_narasi" => "yildiz", "atilim" => "kilic",
+        "demir_irade" => "kilit", "yer_sarsintisi" => "yarma", "golgeye_karis" => "golge", "arkadan_vurus" => "hancer",
+        "zayiflatan_kesik" => "zehir", "geri_sicrama" => "golge", "buyu_kesen_vurus" => "hancer", "kor_eden_toz" => "zehir",
+        "olum_darbesi" => "golge", "donduran_dokunus" => "buz", "mana_kalkani" => "asa", "yildirim_carpmasi" => "kutsal",
+        "isinlanma" => "asa", "zirh_eritme" => "ates", "buz_kafesi" => "buz", "meteor" => "alev_yagmuru",
+        "kutsama" => "sifaci_can", "koruma_duasi" => "sifaci_defans", "isik_kalkani" => "kutsal", "lanet" => "zehir",
+        "arindirma" => "sifa", "halsizlik" => "zehir", "diriltme" => "sifa", "kutsal_alan" => "toplu_sifa",
+        _ => "darbe",
+    };
+
+    public override void _Draw()
+    {
+        var font = ThemeDB.FallbackFont;
+        if (Show == Mode.Legend)
+        {
+            DrawLegend(font);
+            return;
+        }
+        HudArt.Text(this, Show == Mode.Old ? "ÖNCE: eski skill ikonları (64 px üstte, 48 px altta)" : "SONRA: yeni skill ikonları (64 px üstte, 48 px altta)",
+            new Vector2(Size.X / 2, 34), 30, HudArt.Gold, 5);
+        var classes = new[] { CharacterClass.ClassWarrior, CharacterClass.ClassRogue, CharacterClass.ClassMage, CharacterClass.ClassPriest };
+        float y = 80;
+        foreach (var cls in classes)
+        {
+            var list = GameDB.SkillsOf(cls);
+            DrawString(font, new Vector2(24, y + 40), GameTexts.ClassName(cls), HorizontalAlignment.Left, -1, 26, Colors.White);
+            float x = 190;
+            foreach (var sk in list)
+            {
+                float step = 150;
+                var c64 = new Vector2(x + step / 2, y + 40);
+                var c48 = new Vector2(x + step / 2, y + 112);
+                Draw(sk, c64, 32);
+                Draw(sk, c48, 24);
+                string name = sk.Name;
+                float w = font.GetStringSize(name, HorizontalAlignment.Left, -1, 15).X;
+                DrawString(font, new Vector2(c64.X - w / 2, y + 156), name, HorizontalAlignment.Left, -1, 15, new Color(0.85f, 0.85f, 0.9f));
+                x += step;
+            }
+            y += 245;
+        }
+    }
+
+    void Draw(SkillDef sk, Vector2 c, float r)
+    {
+        if (Show == Mode.Old) HudArt.SlotIcon(this, OldIcon(sk.Id), c, r, false, false);
+        else HudArt.SlotIcon(this, HudArt.SkillIcon(sk), c, r, false, false);
+    }
+
+    void DrawLegend(Font font)
+    {
+        HudArt.Text(this, "Çerçeve = tip, renk = tip, köşe = element, alt çentik = güç (sınıf içinde)", new Vector2(Size.X / 2, 34), 30, HudArt.Gold, 5);
+        float x = 120;
+        foreach (var t in SkillArt.Types)
+        {
+            SkillArt.Tile(this, new Vector2(x, 150), 48, t, "", "", 0);
+            SkillArt.Tile(this, new Vector2(x, 270), 48, t, "", "", 0, dim: true); // renk görmeyen için: gri
+            string n = SkillArt.TypeName(t);
+            float w = font.GetStringSize(n, HorizontalAlignment.Left, -1, 20).X;
+            DrawString(font, new Vector2(x - w / 2, 345), n, HorizontalAlignment.Left, -1, 20, Colors.White);
+            x += 250;
+        }
+        DrawString(font, new Vector2(40, 400), "Üst sıra renkli, alt sıra gri (çerçeve biçimi tek başına yetiyor mu?)", HorizontalAlignment.Left, -1, 22, new Color(0.8f, 0.8f, 0.85f));
+        // Element köşeleri ve güç çentikleri.
+        x = 120;
+        foreach (var (el, tier, label) in new[] { ("alev", 1, "Alev, güç 1"), ("buz", 2, "Buz, güç 2"), ("yildirim", 3, "Yıldırım, güç 3"), ("", 3, "Fiziksel, güç 3") })
+        {
+            SkillArt.Tile(this, new Vector2(x, 520), 48, "hasar", el == "alev" ? "lorc/fireball" : el == "buz" ? "lorc/ice-bolt" : el == "yildirim" ? "lorc/focused-lightning" : "lorc/battle-axe", el, tier);
+            float w = font.GetStringSize(label, HorizontalAlignment.Left, -1, 20).X;
+            DrawString(font, new Vector2(x - w / 2, 600), label, HorizontalAlignment.Left, -1, 20, Colors.White);
+            x += 250;
+        }
+        // Buff simgeleri: SC'ler ve Şifacı buff'ları.
+        x = 120;
+        foreach (var (fx, label) in new[] { ("sc_atak", "Atak SC"), ("sc_defans", "Defans SC"), ("sc_can", "Can SC"), ("sifaci_can", "Şifacı Can"), ("sifaci_defans", "Şifacı Defans") })
+        {
+            DrawCircle(new Vector2(x, 740), 50, new Color(0.02f, 0.03f, 0.06f, 0.8f));
+            HudArt.Icon(this, fx, new Vector2(x, 740), 96, Colors.White);
+            float w = font.GetStringSize(label, HorizontalAlignment.Left, -1, 20).X;
+            DrawString(font, new Vector2(x - w / 2, 820), label, HorizontalAlignment.Left, -1, 20, Colors.White);
+            x += 250;
+        }
     }
 }

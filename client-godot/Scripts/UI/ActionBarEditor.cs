@@ -221,12 +221,7 @@ public partial class ActionBarEditor : Control
             }
             bool dragging = _dragFrom < 0 && _dragAction == it.Action;
             float alpha = dragging ? 0.35f : 1f;
-            _palette.DrawCircle(c + new Vector2(0, r * 0.06f), r * 1.02f, new Color(0, 0, 0, 0.45f * alpha));
-            HudArt.Orb(_palette, c, r, HudArt.Navy, it.IsItem ? new Color(0.22f, 0.2f, 0.26f) : HudArt.NavyLight, 8);
-            var ic = it.Locked ? new Color(0.6f, 0.6f, 0.65f, 0.5f * alpha) : new Color(1, 1, 1, alpha);
-            HudArt.Icon(_palette, it.Icon, c, r * 1.05f, ic, shadow: true, mono: it.Locked);
-            _palette.DrawArc(c, r, 0, Mathf.Tau, 56, new Color(HudArt.GoldDark, 0.9f), Mathf.Max(4, r * 0.08f), true);
-            _palette.DrawArc(c, r - 1, 0, Mathf.Tau, 56, new Color(HudArt.Gold, 0.8f), Mathf.Max(2, r * 0.035f), true);
+            HudArt.SlotIcon(_palette, it.Icon, c, r, it.Locked, it.IsItem, alpha);
             if (it.Locked) HudArt.Icon(_palette, "kilit", c + new Vector2(r * 0.6f, r * 0.6f), r * 0.5f, new Color(0.95f, 0.88f, 0.7f), shadow: true, mono: true);
 
             // Şu an hangi yuvada duruyor: köşede yuvanın tuşu.
@@ -490,10 +485,8 @@ public partial class DragGhost : Control
         // Parmak ikonu kapatmasın: biraz yukarıda çiz.
         var c = _pos + new Vector2(0, -70);
         float r = 62;
-        DrawCircle(c + new Vector2(0, 6), r, new Color(0, 0, 0, 0.4f));
-        HudArt.Orb(this, c, r, HudArt.Navy, HudArt.NavyLight, 8);
-        HudArt.Icon(this, _icon, c, r * 1.05f, Colors.White, shadow: true);
-        DrawArc(c, r, 0, Mathf.Tau, 48, _over ? new Color(0.5f, 1f, 0.5f) : HudArt.Gold, 5, true);
+        HudArt.SlotIcon(this, _icon, c, r, false, false);
+        DrawArc(c, r + 8, 0, Mathf.Tau, 48, _over ? new Color(0.5f, 1f, 0.5f) : new Color(HudArt.Gold, 0.6f), 4, true);
     }
 }
 
@@ -538,9 +531,10 @@ public partial class SkillInfoCard : PanelContainer
     {
         _icon.Set(icon, level < sk.Level, false);
         _name.Text = sk.Name;
-        var parts = new List<string> { KindName(sk.Kind) };
+        var parts = new List<string> { SkillArt.Has(sk) ? SkillArt.TypeName(sk.IconType) : KindName(sk.Kind) };
         string el = ElementName(sk.Element);
         if (el != "") parts.Add(el);
+        if (sk.Multiplier > 0) parts.Add(SkillArt.EffectLine(sk) + (sk.PowerTier > 0 ? $" (güç: {SkillArt.TierName(sk.PowerTier)})" : ""));
         parts.Add(AreaText(sk));
         if (sk.Target != "kendi" && sk.Area != "kendi_cevresi" && sk.Range > 0) parts.Add($"Menzil {sk.Range:0.#} m");
         if (sk.Mp > 0) parts.Add($"{sk.Mp} MP");
@@ -638,10 +632,6 @@ public partial class SkillIconView : Control
     {
         var c = Size / 2;
         float r = Mathf.Min(Size.X, Size.Y) / 2 - 4;
-        DrawCircle(c + new Vector2(0, r * 0.06f), r * 1.02f, new Color(0, 0, 0, 0.45f));
-        HudArt.Orb(this, c, r, HudArt.Navy, _item ? new Color(0.22f, 0.2f, 0.26f) : HudArt.NavyLight, 8);
-        HudArt.Icon(this, _key, c, r * 1.05f, _locked ? new Color(0.6f, 0.6f, 0.65f, 0.5f) : Colors.White, shadow: true, mono: _locked);
-        DrawArc(c, r, 0, Mathf.Tau, 56, new Color(HudArt.GoldDark, 0.9f), Mathf.Max(4, r * 0.08f), true);
-        DrawArc(c, r - 1, 0, Mathf.Tau, 56, new Color(HudArt.Gold, 0.8f), Mathf.Max(2, r * 0.035f), true);
+        HudArt.SlotIcon(this, _key, c, r, _locked, _item);
     }
 }

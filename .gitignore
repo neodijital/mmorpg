@@ -36,3 +36,4 @@ tools/*
 # Godot projesinin proje/çözüm dosyaları depoda kalmalı
 !client-godot/*.csproj
 !client-godot/*.sln
+dump.rdb

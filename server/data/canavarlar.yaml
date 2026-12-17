@@ -1935,11 +1935,11 @@ canavarlar:
 
   - kod: jungle_kertenkele  # Jungle 1. aşama
     ad: Zehirli Kertenkele
-    seviye: "38-40"
-    hp: 4100
-    saldiri: 176
-    zirh: 82
-    xp: 1580
+    seviye: "45-47"  # Yavuz kararı 17.12.2026 (eskiden "38-40")
+    hp: 5649  # Claude önerisi 17.12.2026, iç testte ayarlanacak (hp/saldiri/zirh/xp seviye formülüyle)
+    saldiri: 208
+    zirh: 97
+    xp: 2143
     gold: [160, 270]
     saldirgan: true
     gorus: 9
@@ -1960,11 +1960,11 @@ canavarlar:
 
   - kod: jungle_orumcek  # Jungle 1. aşama
     ad: Sarmaşık Örümceği
-    seviye: "38-40"
-    hp: 3900
-    saldiri: 182
-    zirh: 78
-    xp: 1580
+    seviye: "45-47"  # Yavuz kararı 17.12.2026 (eskiden "38-40")
+    hp: 5373  # Claude önerisi 17.12.2026, iç testte ayarlanacak (hp/saldiri/zirh/xp seviye formülüyle)
+    saldiri: 215
+    zirh: 92
+    xp: 2143
     gold: [160, 270]
     saldirgan: true
     gorus: 9
@@ -1985,11 +1985,11 @@ canavarlar:
 
   - kod: jungle_trol  # Jungle 2. aşama
     ad: Çamur Trolü
-    seviye: "42-44"
-    hp: 5300
-    saldiri: 196
-    zirh: 94
-    xp: 1960
+    seviye: "50-52"  # Yavuz kararı 17.12.2026 (eskiden "42-44")
+    hp: 7390  # Claude önerisi 17.12.2026, iç testte ayarlanacak (hp/saldiri/zirh/xp seviye formülüyle)
+    saldiri: 233
+    zirh: 112
+    xp: 2693
     gold: [185, 310]
     saldirgan: true
     gorus: 9
@@ -2010,11 +2010,11 @@ canavarlar:
 
   - kod: jungle_akrep  # Jungle 2. aşama
     ad: Zehir Akrebi
-    seviye: "42-44"
-    hp: 4900
-    saldiri: 204
-    zirh: 92
-    xp: 1960
+    seviye: "50-52"  # Yavuz kararı 17.12.2026 (eskiden "42-44")
+    hp: 6832  # Claude önerisi 17.12.2026, iç testte ayarlanacak (hp/saldiri/zirh/xp seviye formülüyle)
+    saldiri: 242
+    zirh: 110
+    xp: 2693
     gold: [185, 310]
     saldirgan: true
     gorus: 9
@@ -2035,11 +2035,11 @@ canavarlar:
 
   - kod: jungle_tas_muhafiz  # Jungle 3. aşama
     ad: Yosunlu Taş Muhafız
-    seviye: "46-48"
-    hp: 6200
-    saldiri: 212
-    zirh: 104
-    xp: 2300
+    seviye: "53-55"  # Yavuz kararı 17.12.2026 (eskiden "46-48")
+    hp: 8130  # Claude önerisi 17.12.2026, iç testte ayarlanacak (hp/saldiri/zirh/xp seviye formülüyle)
+    saldiri: 244
+    zirh: 120
+    xp: 2982
     gold: [210, 350]
     saldirgan: true
     gorus: 9
@@ -2060,11 +2060,11 @@ canavarlar:
 
   - kod: jungle_harpi  # Jungle 3. aşama
     ad: Tapınak Harpisi
-    seviye: "46-48"
-    hp: 5400
-    saldiri: 222
-    zirh: 96
-    xp: 2300
+    seviye: "53-55"  # Yavuz kararı 17.12.2026 (eskiden "46-48")
+    hp: 7081  # Claude önerisi 17.12.2026, iç testte ayarlanacak (hp/saldiri/zirh/xp seviye formülüyle)
+    saldiri: 255
+    zirh: 111
+    xp: 2982
     gold: [210, 350]
     saldirgan: true
     gorus: 10
@@ -2085,11 +2085,11 @@ canavarlar:
 
   - kod: kabile_savascisi  # Jungle 4. aşama
     ad: Kabile Savaşçısı
-    seviye: "50-52"
-    hp: 6900
-    saldiri: 234
-    zirh: 110
-    xp: 2700
+    seviye: "56-58"  # Yavuz kararı 17.12.2026 (eskiden "50-52")
+    hp: 8577  # Claude önerisi 17.12.2026, iç testte ayarlanacak (hp/saldiri/zirh/xp seviye formülüyle)
+    saldiri: 262
+    zirh: 123
+    xp: 3327
     gold: [240, 400]
     saldirgan: true
     gorus: 10
@@ -2110,11 +2110,11 @@ canavarlar:
 
   - kod: kabile_okcusu  # Jungle 4. aşama
     ad: Kabile Okçusu
-    seviye: "50-52"
-    hp: 5900
-    saldiri: 240
-    zirh: 102
-    xp: 2700
+    seviye: "56-58"  # Yavuz kararı 17.12.2026 (eskiden "50-52")
+    hp: 7334  # Claude önerisi 17.12.2026, iç testte ayarlanacak (hp/saldiri/zirh/xp seviye formülüyle)
+    saldiri: 268
+    zirh: 114
+    xp: 3327
     gold: [240, 400]
     saldirgan: true
     gorus: 14
@@ -2135,11 +2135,11 @@ canavarlar:
 
   - kod: kabile_sefi  # Jungle 4. aşamanın şefi (aşamanın elit yaratığı)
     ad: Kabile Şefi
-    seviye: "53"
-    hp: 24000
-    saldiri: 300
-    zirh: 128
-    xp: 9800
+    seviye: "59"  # Yavuz kararı 17.12.2026 (eskiden "53")
+    hp: 29500  # Claude önerisi 17.12.2026, iç testte ayarlanacak (hp/saldiri/zirh/xp seviye formülüyle)
+    saldiri: 334
+    zirh: 142
+    xp: 11952
     gold: [900, 1500]
     saldirgan: true
     gorus: 12
@@ -2163,10 +2163,11 @@ canavarlar:
 
   - kod: jungle_fat_warrior  # Jungle 5. aşama (arena) boss'u: şişko, dev bir savaşçı
     ad: Jungle Fat Warrior
-    seviye: 56
-    hp: 92000
-    saldiri: 430
-    zirh: 165
+    # Yavuz kararı 17.12.2026 (Claude simülasyonu: 8 kişilik 58. sv parti ~3 dk; eskiden 56. sv, 92.000 can, 430, 165)
+    seviye: 60
+    hp: 1000000
+    saldiri: 1900
+    zirh: 260
     xp: 26000
     gold: [3000, 5000]
     saldirgan: true

@@ -117,8 +117,8 @@ envanter:
   yuva_sayisi: 30
   # NPC'ye satışta alış fiyatının bu oranı verilir
   npc_satis_orani: 0.25
-  # İksirler arası bekleme (saniye)
-  iksir_bekleme: 2
+  # İksirler arası bekleme (saniye), her yerde aynı
+  iksir_bekleme: 3  # Yavuz kararı 17.12.2026 (önce 2): buff'lı 1'e 1 bot testinde 2 sn ile dövüşlerin çoğu bitmiyordu
   # Yeni karakter bu kadar Gold ile başlar
   baslangic_gold: 100
   # Ortak bankanın yuva sayısı (hesaptaki bütün karakterler aynı bankayı görür)
@@ -219,11 +219,11 @@ pvp:
   # unvanlar: 1., 2., ... sıranın unvanı; liste kısaysa sonuncusu sonraki sıralara da verilir.
   unvanlar: ["Savaş Şampiyonu", "Savaş Kahramanı"]
   # PvP tüccarı (şehirde, sehir.pvp_tuccar): toplam PvP puanıyla satar (kurgu 16.4). Fiyatlar Claude'un önerisi
-  # (Yavuz: "sen değer koy, sonra bakarız"): bir öldürme 10 puan; Tılsım ~30 öldürme, Yüce Parşömen ~100 öldürme.
+  # (Yavuz: "sen değer koy, sonra bakarız"): bir öldürme 10 puan; Tılsım ~350 öldürme (Yavuz kararı 17.12.2026), Yüce Parşömen ~100 öldürme.
   # Gold'la satılmadıkları ve yalnız puanla alındıkları için Gold enflasyonunu etkilemezler; puanı oyundan çeker.
   # Görünüm eşyaları oyunda henüz yok (görünüm sistemi gelince buraya eklenir).
   tuccar:
-    - { esya: koruma_tilsimi, puan: 300 }
+    - { esya: koruma_tilsimi, puan: 3500 }  # Yavuz kararı 17.12.2026 (eskiden 300; ~350 öldürme)
     - { esya: yuce_parsomen,  puan: 1000 }
   # PvP dengesi (17.12.2026 rakip ve denge raporu, basit düello modeli): 60. seviyede eşit ekipmanlı 1'e 1 dövüş
   # 10-30 sn sürsün, eşleşme başına kazanma oranı %40-60 olsun. Canavarlara (PvE) karşı hiçbir şey değişmez.
@@ -238,6 +238,23 @@ pvp:
   iyilestirme_azalmasi:
     baslangic_dk: 2      # Claude önerisi 17.12.2026, iç testte ayarlanacak
     dakika_basina: 0.06  # Claude önerisi 17.12.2026, iç testte ayarlanacak
+
+# Buff katmanı (Yavuz isteği 17.12.2026, Rise/Knight Online tarzı). Üç buff parşömeni (SC) var: Atak, Defans, Can;
+# üçü aynı anda kullanılabilir. Şifacı parti üyelerine yalnız Can ve Defans buff'ı verir (yetenekler.yaml: kutsama,
+# koruma_duasi). Can SC ile Şifacı'nın Can buff'ı aynı tiptir, Defans SC ile Defans buff'ı aynı tiptir: aynı tipten
+# biri üstündeyken öbürü eklenmez (en yüksek olan kalır, eşitse yenisi süreyi yeniler). Atak SC her zaman tek başına.
+# Ölünce hepsi düşer. Değerler seviyeye göre değişmez. SC'ler şimdilik yalnız GM /ver sc ile verilir.
+# Kaynak: 60. seviye, test botlarının donanımı (Kadim +5, Kadim takılar): ortalama can 1966, defans 417.
+buff:
+  sure: 600         # saniye (10 dk) — Yavuz isteği 17.12.2026
+  # Atak SC: fiziksel saldırı bu oranda artar (normal vuruş ve elementsiz skill'ler: Savaşçı, Çevik).
+  # Büyü hasarını (elementli skill'ler) artırmaz.
+  atak_orani: 0.10  # Claude önerisi 17.12.2026, iç testte ayarlanacak
+  # Can SC ve Şifacı Can buff'ı: azami cana eklenir (ortalama 60'lık canın ~%92'si). Buff gelince can da bu kadar artar.
+  can: 1800         # Claude önerisi 17.12.2026, iç testte ayarlanacak (Yavuz onayı: 1800)
+  # Defans SC ve Şifacı Defans buff'ı: defansa (zırh) eklenir (ortalama 60'lık defansın ~%36'sı). Defans yalnız fiziksel
+  # vuruşu azaltır (puan başına 0,5); büyüyü etkilemez.
+  defans: 150       # Claude önerisi 17.12.2026, iç testte ayarlanacak (Yavuz onayı: 150)
 
 # Oyun yöneticisi (GM) karakterleri: test için. Girişte en üst seviyeye çıkar, bütün binekleri öğrenir,
 # her eşyayı sınıf/seviye sınırı olmadan takar. Sohbete /gm yazınca komutlar çıkar (/ver silah, /temizle...).
@@ -263,3 +280,6 @@ gm:
     gorus: 50
     dirilme_sn: 5
     dusman_uzaklik: 40
+    # true: botlar Atak/Defans/Can SC okur, Şifacı botu dostlarına Can ve Defans buff'ı verir. Oyunda /bot buffli ve
+    # /bot buffsuz ile değiştirilir (Yavuz isteği 17.12.2026).
+    buff: true

@@ -66,6 +66,7 @@ public partial class HudScreen : UiScreen
     Label _targetName;
     UiBar _targetHp;
     KontrolSatiri _targetCc, _myCc;
+    BuffSatiri _myBuffs;
     Button _partyInviteBtn, _tradeBtn;
     Control _death;
     Label _deathText;
@@ -285,6 +286,10 @@ public partial class HudScreen : UiScreen
         _touch.HitBlockers.Add(EventJoin.HitTest);
         _touch.Blockers.Add(Chest);
 
+        // Skill yuvasına uzun basınca açılan bilgi kutusu.
+        ActionButton.Tip = new SkillTip { Name = "SkillBilgi" };
+        AddChild(ActionButton.Tip);
+
         // Eşya sürükle bırak katmanı (her şeyin üstünde çizilir, dokunuşları engellemez).
         AddChild(UiKit.Fill(new SlotDrag { Name = "Surukle" }));
 
@@ -404,6 +409,10 @@ public partial class HudScreen : UiScreen
         _myCc = new KontrolSatiri(60) { Visible = false };
         AddChild(_myCc);
         UiKit.Corner(_myCc, 0.5f, 0.64f, new Vector2(0, 0), new Vector2(520, 90));
+        // Buff çubuğu: sol üstteki oyuncu kutusunun sağında (SC'ler, Şifacı buff'ları; üstlerinde kalan süre).
+        _myBuffs = new BuffSatiri(62) { Visible = false };
+        AddChild(_myBuffs);
+        UiKit.Corner(_myBuffs, 0f, 0f, new Vector2(20 + InfoW + 10, 22), new Vector2(330, 62));
         _target.Visible = false;
 
         // Dokunduğun oyuncu kendi ırkındansa ve partinde değilse: "Partiye davet".
@@ -965,6 +974,7 @@ public partial class HudScreen : UiScreen
             _targetCc.Set(t.Effects, t.Sureler);
         }
         _myCc.Set(me?.Effects, LocalPlayer.Instance?.Sureler);
+        _myBuffs.Set(me?.Effects, LocalPlayer.Instance?.Sureler);
 
         _partyInviteBtn.Visible = CanInvite(t);
         _tradeBtn.Visible = t != null && t.Kind == EntityKind.Player && t.EntityId != Client.MyEntityId && !Client.InTrade;

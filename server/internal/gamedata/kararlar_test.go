@@ -299,7 +299,7 @@ func TestKarar_YeniSkiller(t *testing.T) {
 		"buyu_kesen_vurus": {35, 1.2}, "kor_eden_toz": {45, 0}, "olum_darbesi": {55, 1.5},
 		"donduran_dokunus": {15, 1.2}, "mana_kalkani": {20, 0}, "yildirim_carpmasi": {25, 1.6}, "isinlanma": {30, 0},
 		"zirh_eritme": {35, 0}, "buz_kafesi": {45, 0}, "meteor": {55, 2.0},
-		"kutsama": {15, 0}, "isik_kalkani": {20, 0}, "lanet": {25, 0}, "arindirma": {30, 0}, "halsizlik": {35, 0},
+		"kutsama": {15, 0}, "koruma_duasi": {20, 0}, "isik_kalkani": {20, 0}, "lanet": {25, 0}, "arindirma": {30, 0}, "halsizlik": {35, 0},
 		"diriltme": {45, 0}, "kutsal_alan": {55, 0.5},
 	}
 	for kod, w := range want {
@@ -416,8 +416,8 @@ func TestKarar_PvPDengesi(t *testing.T) {
 	if e := effect("zehirli_hancer", FxHealTaken); e.Oran != -0.3 || e.Sure != 8 {
 		t.Errorf("Zehirli Hançer: iyileştirme 8 sn %%30 azalır: %+v", e)
 	}
-	if e := effect("zayiflatan_kesik", FxArmor); e.Oran != -0.4 || e.Sure != 8 {
-		t.Errorf("Zayıflatan Kesik: zırh 8 sn -0.4: %+v", e)
+	if e := effect("zayiflatan_kesik", FxArmor); e.Oran != -0.4 || e.PvpOran != -0.25 || e.Sure != 8 {
+		t.Errorf("Zayıflatan Kesik: zırh 8 sn, canavara -0.4, oyuncuya -0.25: %+v", e)
 	}
 	if e := effect("buyu_kesen_vurus", FxSilence); e.Sure != 2 {
 		t.Errorf("Büyü Kesen Vuruş: 2 sn susturma: %+v", e)
@@ -438,5 +438,35 @@ func TestKarar_PvPDengesi(t *testing.T) {
 	}
 	if it := d.Items["kehribar_goksel_kemer"]; it != nil && (it.KilicSavunmasi != 13 || it.HancerSavunmasi != 13) {
 		t.Errorf("kemerin kılıç/hançer savunması değişmemeli: %+v", it)
+	}
+}
+
+// Çevik PvP dengesi (Yavuz isteği 17.12.2026): Gölge Vuruşu oyunculara 2,0; Çevik can/sv 19, zırh × 1,10.
+func TestKarar_CevikPvPDengesi(t *testing.T) {
+	d := loadRepo(t)
+	if s := d.Skills["golge_vurusu"]; s.Carpan != 2.5 || s.PvpCarpan != 2.0 {
+		t.Errorf("Gölge Vuruşu: canavara 2.5, oyuncuya 2.0: %v / %v", s.Carpan, s.PvpCarpan)
+	}
+	c := d.Classes[pb.CharacterClass_CLASS_ROGUE]
+	if c.HPSeviyeBasi != 19 || c.ZirhCarpani != 1.10 {
+		t.Errorf("Çevik: hp_seviye_basi 19, zirh_carpani 1.10: %d / %v", c.HPSeviyeBasi, c.ZirhCarpani)
+	}
+	for _, k := range []pb.CharacterClass{pb.CharacterClass_CLASS_WARRIOR, pb.CharacterClass_CLASS_MAGE, pb.CharacterClass_CLASS_PRIEST} {
+		if d.Classes[k].ZirhCarpani != 0 {
+			t.Errorf("%s'in zırh çarpanı olmamalı", d.Classes[k].Ad)
+		}
+	}
+}
+
+// İksirler (Yavuz kararı 17.12.2026): can iksirleri 60 / 175 / 450 / 700, bekleme her yerde 3 sn.
+func TestKarar_Iksirler(t *testing.T) {
+	d := loadRepo(t)
+	for kod, hp := range map[string]int32{"kucuk_can_iksiri": 60, "orta_can_iksiri": 175, "buyuk_can_iksiri": 450, "dev_can_iksiri": 700} {
+		if it := d.Items[kod]; it == nil || it.HP != hp {
+			t.Errorf("%s %d can doldurmalı", kod, hp)
+		}
+	}
+	if b := d.Genel.Envanter.IksirBekleme; b != 3 {
+		t.Errorf("iksir_bekleme 3 sn olmalı: %v", b)
 	}
 }

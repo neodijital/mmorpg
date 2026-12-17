@@ -304,3 +304,63 @@ func TestIceCageGroundRange(t *testing.T) {
 		t.Fatal("17 m'deki nokta menzil dışı olmalı")
 	}
 }
+
+// Çevik PvP dengesi (17.12.2026): Gölge Vuruşu oyuncuya 2,0 (× 0,35), canavara 2,5 ve değişmez; Zayıflatan Kesik
+// oyuncunun zırhını %25, canavarınkini %40 düşürür.
+func TestRogueBalancePvPOnly(t *testing.T) {
+	w := detPvPWorld()
+	rog := fighterOf(t, w, 1, "Hancer", 1, pb.CharacterClass_CLASS_ROGUE, 100, 100)
+	foeP := fighterOf(t, w, 2, "Elif", 2, pb.CharacterClass_CLASS_MAGE, 101.5, 100)
+	foeP.HP, foeP.MaxHP = 1_000_000, 1_000_000
+	m := testMonster(w, "kara_ayi", 98.5, 100)
+	m.HP, m.MaxHP = 1_000_000, 1_000_000
+	sk := w.data.Skills["golge_vurusu"]
+
+	// Gölge Vuruşu'nun ek kritiği kapansın ki hasar kesin olsun.
+	ek := sk.EkKritik
+	sk.EkKritik = 0
+	defer func() { sk.EkKritik = ek }()
+
+	raw, _ := rollHit(w.data, w.rng, rog.fighter(), foe{p: foeP}.fighter(), 2.0, 0, "")
+	hp := foeP.HP
+	cast(w, rog, "golge_vurusu", foeP.ID)
+	if got, want := hp-foeP.HP, round35(w, raw); got != want {
+		t.Fatalf("Gölge Vuruşu oyuncuya %d vurmalı (2.0 × 0.35), vurdu %d", want, got)
+	}
+	raw, _ = rollHit(w.data, w.rng, rog.fighter(), foe{m: m}.fighter(), 2.5, 0, "")
+	mhp := m.HP
+	cast(w, rog, "golge_vurusu", m.ID)
+	if got := mhp - m.HP; got != raw {
+		t.Fatalf("Gölge Vuruşu canavara değişmeden %d (2.5) vurmalı, vurdu %d", raw, got)
+	}
+	t.Logf("Gölge Vuruşu: canavara %d (saldırı %d × 2,5 − zırh %d × 0,5), oyuncuya %d", raw, rog.dv.Attack, m.armor, hp-foeP.HP)
+
+	now := time.Now()
+	cast(w, rog, "zayiflatan_kesik", foeP.ID)
+	cast(w, rog, "zayiflatan_kesik", m.ID)
+	if v := foeP.fx.sum(gamedata.FxArmor, now); math.Abs(v+0.25) > 1e-9 {
+		t.Fatalf("Zayıflatan Kesik oyuncunun zırhını %%25 düşürmeli: %v", v)
+	}
+	if v := m.fx.sum(gamedata.FxArmor, now); math.Abs(v+0.4) > 1e-9 {
+		t.Fatalf("Zayıflatan Kesik canavarın zırhını %%40 düşürmeli: %v", v)
+	}
+}
+
+// Çevik zırhı: eşya + Dayanıklılık zırhı × 1,10; buff Defans'ı çarpılmaz.
+func TestRogueArmorMultiplier(t *testing.T) {
+	w := pvpWorld()
+	p := pvpPlayer(t, w, 1, "Hancer", 1, 60, 100, 100)
+	p.Class = pb.CharacterClass_CLASS_ROGUE
+	w.equipBotGear(p, 60, 7)
+	w.recalc(p)
+	with := p.dv.Armor
+	w.data.Classes[pb.CharacterClass_CLASS_ROGUE].ZirhCarpani = 0
+	w.recalc(p)
+	base := p.dv.Armor
+	if want := int32(math.Round(float64(base) * 1.1)); with != want {
+		t.Fatalf("Çevik zırhı %d × 1,10 = %d olmalı: %d", base, want, with)
+	}
+	if lv := w.data.Classes[pb.CharacterClass_CLASS_ROGUE]; p.MaxHP != lv.HP+59*19+p.dv.Stats.Day*w.data.HPDayaniklilik {
+		t.Fatalf("Çevik canı seviye başı 19: %d", p.MaxHP)
+	}
+}

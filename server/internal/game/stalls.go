@@ -212,7 +212,7 @@ func (w *World) tellalShout(now time.Time) {
 	}
 	msg := &pb.Envelope{Payload: &pb.Envelope_ChatMsg{ChatMsg: &pb.ChatMessage{
 		Channel: pb.ChatChannel_CHAT_LOCAL, FromName: t.Name, FromEntityId: t.ID, Text: text}}}
-	w.grid.ForEachNear(t.X, t.Z, viewRadiusCells+1, func(e *Entity) {
+	w.grid.ForEachNear(t.inst, t.X, t.Z, viewRadiusCells+1, func(e *Entity) {
 		if e.Kind == KindPlayer {
 			if op := w.players[e.ID]; op != nil && op.conn != nil {
 				op.conn.Send(msg)

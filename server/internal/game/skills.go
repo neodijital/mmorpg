@@ -171,7 +171,7 @@ func (w *World) hitArea(p *Player, sk *gamedata.Skill, cf foe, center *Entity, n
 func (w *World) hitAt(p *Player, sk *gamedata.Skill, cx, cz float32, now time.Time) {
 	r := float32(sk.Yaricap)
 	var hits []foe
-	w.grid.ForEachNear(cx, cz, 1, func(e *Entity) {
+	w.grid.ForEachNear(p.inst, cx, cz, 1, func(e *Entity) {
 		var f foe
 		switch e.Kind {
 		case KindMonster:
@@ -238,7 +238,7 @@ func (w *World) selfEffects(p *Player, sk *gamedata.Skill, now time.Time) {
 // friendlyTarget: dost skill'inin hedefi; dost oyuncu seçili değilse kendisi.
 func (w *World) friendlyTarget(p *Player, targetID uint32, rng float32) (*Player, bool) {
 	t := w.players[targetID]
-	if t == nil || t.Dead || t.Faction != p.Faction {
+	if t == nil || t.Dead || t.Faction != p.Faction || t.inst != p.inst {
 		return p, true
 	}
 	if !within(p.X, p.Z, t.X, t.Z, rng) {
@@ -251,7 +251,7 @@ func (w *World) friendlyTarget(p *Player, targetID uint32, rng float32) (*Player
 // alliesAround: (x, z) çevresindeki r metre içindeki, aynı ırktan, ölü olmayan oyuncular.
 func (w *World) alliesAround(p *Player, x, z, r float32) []*Player {
 	var out []*Player
-	w.grid.ForEachNear(x, z, 1, func(e *Entity) {
+	w.grid.ForEachNear(p.inst, x, z, 1, func(e *Entity) {
 		if e.Kind == KindPlayer {
 			if t := w.players[e.ID]; t != nil && !t.Dead && t.Faction == p.Faction && within(x, z, t.X, t.Z, r) {
 				out = append(out, t)
@@ -319,18 +319,22 @@ func (w *World) buffSkill(p *Player, sk *gamedata.Skill, targetID uint32, rng fl
 		if sk.Temizle {
 			clearControl(&t.Entity, &t.fx)
 		}
-		vit := false
+		stat, refused := false, false
 		for _, se := range sk.Etkiler {
-			if w.applyEffect(p, &t.Entity, &t.fx, se, now) && se.Tur == gamedata.FxVitality {
-				vit = true
+			if w.applyEffect(p, &t.Entity, &t.fx, se, now) {
+				stat = stat || statFx(se.Tur)
+			} else if gamedata.BuffGroup(se.Tur) != "" {
+				refused = true
 			}
 		}
-		if vit {
-			hp := t.HP
-			w.recalc(t)
-			t.HP = min(t.MaxHP, hp)
+		if stat {
+			w.buffStatsChanged(t)
 		}
 		t.stateDirty = true
+		if refused {
+			w.sendSystem(p, fmt.Sprintf("%s üstünde daha güçlü bir aynı tip buff var; %s eklenmedi.", t.Name, sk.Ad))
+			continue
+		}
 		if t != p {
 			w.sendSystem(t, fmt.Sprintf("%s sana %s uyguladı.", p.Name, sk.Ad))
 		}
@@ -341,7 +345,7 @@ func (w *World) buffSkill(p *Player, sk *gamedata.Skill, targetID uint32, rng fl
 func (w *World) reviveSkill(p *Player, sk *gamedata.Skill, targetID uint32, rng float32, now time.Time) {
 	t := w.players[targetID]
 	switch {
-	case t == nil || t == p || !t.Dead || t.Faction != p.Faction:
+	case t == nil || t == p || !t.Dead || t.Faction != p.Faction || t.inst != p.inst:
 		w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, "ölmüş bir dost oyuncu seç")
 		return
 	case now.Sub(t.diedAt) > time.Duration(sk.DiriltmeSuresi*float64(time.Second)):
