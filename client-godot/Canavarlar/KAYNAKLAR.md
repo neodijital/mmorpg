@@ -35,6 +35,9 @@ kodla oynar. Görmek için `--oto-test --canavarlar3`.
 | `kaykit/iskelet_minion.glb` | KayKit Character Pack: Skeletons 1.0, Skeleton_Minion — Kay Lousberg, https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0 (commit 15b62b9) | CC0 1.0 (`kaykit/LICENSE.txt`) | 17.12.2026 | Hortlak (gulyabani, yeşile çalan) |
 | `kaykit/iskelet_rogue.glb` | aynı paket, Skeleton_Rogue | CC0 1.0 | 17.12.2026 | Ocak Hortlağı (köz tonlu) |
 | `kaykit/iskelet_warrior.glb` | aynı paket, Skeleton_Warrior | CC0 1.0 | 17.12.2026 | Lanetli Ustabaşı (boss) |
+| `quaternius/yarasa.fbx` | Quaternius "LowPoly Animated Monsters", Bat — OpenGameArt kopyası: https://github.com/zuujis-cc0/opengameart-quaternius-3d-art (`lowpoly-animated-monsters`), asıl sayfa https://opengameart.org/content/lowpoly-animated-monsters | CC0 1.0 (`quaternius/License.txt`) | 17.12.2026 | Kül Yarasası (küle çalan) |
+| `quaternius/ejder.fbx` | aynı paket, Dragon | CC0 1.0 | 17.12.2026 | Ejder Yavrusu (kızıla çalan) |
+| `quaternius/kurt.fbx` | Quaternius "Animated Animales Low Poly" (Animal Pack Vol.2), Wolf — aynı arşiv (`animated-animales-low-poly`), asıl sayfa https://opengameart.org/content/animated-animales-low-poly | CC0 1.0 (arşivin `LICENSE` dosyası) | 17.12.2026 | Sinsi Tilki (küçük, turuncuya boyalı; paketteki tilki animasyonsuz ve yan yatık olduğu için) |
 | `res://Karakterler/Kaynak/Rogue.fbx` (zaten projede) | Quaternius RPG Characters, Rogue | CC0 1.0 (`Karakterler/Kaynak/License.txt`) | — | Haydut Çırağı, Haydut Reisi (yana geniş, altın tonlu) |
 
 Lisans sayfası indirmeden önce okundu: paketin `LICENSE.txt` dosyası "Creative Commons Zero, CC0 … free to use in personal,
@@ -51,57 +54,23 @@ Hazırlama (`tools/canavar-modelleri/glb_kirp.py`): paketin 70+ animasyonundan y
 | 2 | Haydut Çırağı (`haydut_ciragi`) | 30 | **yeni: Quaternius Rogue** | **animasyon** |
 | 3 | Gri Kurt (`boz_kurt`) | 25 | Meshy | kod |
 | 4 | Boz Ayı (`boz_ayi`) | 24 | Meshy | kod |
-| 5 | Sinsi Tilki (`sinsi_tilki`) | 20 | **yok** (basit şekil) | kod |
+| 5 | Sinsi Tilki (`sinsi_tilki`) | 20 | **yeni: Quaternius kurdu, turuncu** | **animasyon** |
 | 6 | Yaban Domuzu (`yaban_domuzu`) | 20 | Meshy | kod |
 | 7 | Çayır Tavşanı (`cayir_tavsani`) | 16 | **yok** (basit şekil) | kod |
 | 8 | Orman Goblini (`orman_goblini`) | 12 | Meshy | kod |
 | 9 | Hortlak (`gulyabani`) | 12 | **yeni: KayKit iskelet** | **animasyon** |
 | 10 | Goblin Okçusu (`goblin_okcusu`) | 12 | Meshy (goblin) | kod |
 
-Önceden 10'un 4'ünün modeli yoktu (haydut çırağı, sinsi tilki, çayır tavşanı, hortlak); şimdi 2'sinin yok.
+Önceden 10'un 4'ünün modeli yoktu (haydut çırağı, sinsi tilki, çayır tavşanı, hortlak); şimdi yalnız çayır tavşanının yok.
 Modelsiz kalan diğerleri: haydut reisi (artık var), ağaç ruhu, dev eşekarısı, zehirli sarmaşık ve daha üst bölgelerdeki pek çoğu.
 
-## Senin indirmen gerekenler (bu ortamdan quaternius.com / itch.io açılamıyor)
+## İleride eklenebilecekler
 
-Hepsi CC0; indirmeden önce sayfadaki lisans yazısını kontrol et. Sadece ücretsiz "Standard" sürümleri al (Pro değil).
-Dosyaları `Canavarlar/indirilen/<paket>/` altına koy, ben (ya da bir sonraki iş) GLB'ye çevirip 8 bin üçgen / 512 px'e indiririm.
+Yavuz 17.12.2026: Mixamo ve elle indirme şimdilik yok. Kendimizin indirebildiği CC0 kaynaklar:
+- https://github.com/zuujis-cc0/opengameart-quaternius-3d-art (Quaternius'un OpenGameArt paketleri, CC0): örn.
+  `lowpoly-animated-farm-animal-pack` (inek, at, domuz, koyun), `animated-human-low-poly`, `lowpoly-animated-knight`.
+- KayKit paketleri GitHub'da (https://github.com/KayKit-Game-Assets), CC0.
+Çayır Tavşanı için bu arşivlerde uygun model yok; şimdilik basit şekil.
 
-| Canavar | Önerilen model | Paket |
-|---|---|---|
-| Sinsi Tilki | Fox | Quaternius "Ultimate Animated Animal Pack" |
-| Çayır Tavşanı | Bunny | Quaternius "Ultimate Monsters" |
-| Gri Kurt, Sürü Lideri (animasyonlu) | Wolf | Quaternius "Ultimate Animated Animal Pack" |
-| Dev Eşekarısı | Bee / Wasp | Quaternius "Animated Enemies" ya da "Ultimate Monsters" |
-| Su Yılanı | Snake | Quaternius "Ultimate Monsters" |
-| Bataklık Kurbağası | Frog | Quaternius "Ultimate Animated Animal Pack" |
-| Çürük Zombi | Zombie | Quaternius "Animated Zombie" |
-| Ağaç Ruhu, hayaletler | Ghost / Tree monster | Quaternius "Ultimate Monsters" |
-| Ortak animasyonlar (insansı) | — | Quaternius "Universal Animation Library" (Standard) |
-
-Hepsi https://quaternius.com sitesinde paket adıyla bulunur (bu ortamdan site açılamadığı için alt sayfa adresleri doğrulanamadı). Sketchfab'daki CC BY
-kopyalarını kullanma.
-
-## Mixamo'ya gidecek Meshy modelleri (bunları sen indir)
-
-Mixamo yalnız insansı (iki kol, iki bacak) gövdeyi otomatik iskeletler. Meshy'den modeli **FBX** olarak dışa aktar,
-https://www.mixamo.com 'a yükle, işaretleri (çene, bilekler, dirsekler, dizler, kasık) yerleştir. Sonra:
-
-1. Kostümlü modeli **FBX Binary, With Skin, T-pose** olarak indir → `Canavarlar/mixamo/<model>/model.fbx`
-2. Her animasyonu **FBX Binary, Without Skin, In Place işaretli, 30 fps** olarak indir ve şu adlarla aynı klasöre koy:
-   `bekle.fbx`, `yuru.fbx`, `kos.fbx`, `saldiri.fbx`, `darbe.fbx`, `olum.fbx`
-
-Klasör varsa oyun Meshy modeli yerine onu yükler, asıl modelin boyuna ölçekler, animasyonları kendisi bağlar; kod değişikliği
-gerekmez. `<model>` aşağıdaki dosya adıdır (o modeli kullanan bütün canavarlar birden animasyon kazanır).
-
-| `<model>` | Kullanan canavarlar | Önerilen Mixamo animasyonları |
-|---|---|---|
-| `orman_goblini` | Orman Goblini, Goblin Okçusu, Goblin Şamanı, Goblin Kralı | Idle (bekle), Walking (yuru), Running (kos), Punching veya Sword And Shield Slash (saldiri), Hit Reaction (darbe), Dying (olum) |
-| `ork_savascisi` | Ork Savaşçısı, Ork Savaş Beyi, Kabile Savaşçısı, Kabile Şefi | Great Sword Idle, Great Sword Walk, Great Sword Run, Great Sword Slash, Great Sword Impact, Two Handed Sword Death |
-| `ork_okcusu` | Ork Okçusu, Kabile Okçusu | Standing Aim Idle, Standing Walk Forward (yay), Standing Run Forward, Standing Draw Arrow + Standing Aim Recoil (saldiri), Standing React Small From Front, Standing Death Backward |
-| `bataklik_trolu` | Bataklık Trolü, Trol Şefi, Jungle Trolü, Jungle Fat Warrior | Mutant Idle, Mutant Walking, Mutant Run, Mutant Punch, Mutant Hit Reaction (veya Hit Reaction), Mutant Dying |
-| `tas_dev` | Taş Dev, Jungle Taş Muhafız | Mutant Idle, Mutant Walking, Mutant Run, Mutant Swiping, Big Hit To Head, Mutant Dying |
-
-Kertenkele Adam / Kertenkele Savaşçısı, Bataklık Cadısı, Sis Cadısı, Kül Cadısı ve Ork Büyücüsü'nün henüz Meshy modeli yok;
-önce Meshy'de insansı (T-pozda, kolları açık) üretilirse aynı yolla Mixamo'ya gider. Cadılar için: Standing Idle (bekle),
-Walking (yuru), Running (kos), Standing 1H Magic Attack 01 (saldiri), Hit Reaction (darbe), Dying (olum). Kertenkeleler için:
-Ork savaşçısının listesi uyar.
+İsteğe bağlı: Mixamo ile animasyon eklenirse `Canavarlar/mixamo/<model>/model.fbx` + `bekle/yuru/kos/saldiri/darbe/olum.fbx`
+konduğunda oyun kendiliğinden kullanır (kod hazır, `MonsterView.MixamoYukle`). Şu an kullanılmıyor.

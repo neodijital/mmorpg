@@ -99,6 +99,13 @@ public partial class MonsterView : Node3D
         ["gulyabani"] = new("kaykit/iskelet_minion", 1f, "iki", new Color(0.78f, 0.95f, 0.8f), Boy: 1.7f),
         ["ocak_hortlagi"] = new("kaykit/iskelet_rogue", 1f, "iki", new Color(1.15f, 0.78f, 0.6f), Boy: 1.9f),
         ["lanetli_ustabasi"] = new("kaykit/iskelet_warrior", 1f, "iki", new Color(0.95f, 0.8f, 0.75f), Boy: 1.9f),
+        // Sinsi Tilki: Quaternius'un animasyonlu kurdu, küçük ve turuncuya boyalı (paketteki tilki animasyonsuz ve yan yatık).
+        ["sinsi_tilki"] = new("quaternius/kurt", 1f, "dort", new Color(1.35f, 0.5f, 0.18f), Boy: 1.3f,
+            Yol: "res://Canavarlar/quaternius/kurt.fbx"),
+        ["kul_yarasasi"] = new("quaternius/yarasa", 1f, "iki", new Color(0.65f, 0.55f, 0.55f), Boy: 1.2f,
+            Yol: "res://Canavarlar/quaternius/yarasa.fbx"),
+        ["ejder_yavrusu"] = new("quaternius/ejder", 1f, "dort", new Color(1.15f, 0.7f, 0.6f), Boy: 1.6f,
+            Yol: "res://Canavarlar/quaternius/ejder.fbx"),
         ["haydut_ciragi"] = new("Rogue", 1f, "iki", null, Boy: 1.75f, Yol: "res://Karakterler/Kaynak/Rogue.fbx", Doku: true),
         ["haydut_reisi"] = new("Rogue", 1f, "iki", new Color(1.2f, 1.05f, 0.8f), 1.15f, Boy: 1.6f,
             Yol: "res://Karakterler/Kaynak/Rogue.fbx", Doku: true),
@@ -189,6 +196,9 @@ public partial class MonsterView : Node3D
         if (def != null && (mixamo != null || LoadModel(info.Yol ?? info.File) is PackedScene))
         {
             var m = mixamo ?? LoadModel(info.Yol ?? info.File).Instantiate<Node3D>();
+            // Blender'dan gelen FBX'lerde sahnenin ışığı ve kamerası da olabilir: oyuna girmesin.
+            foreach (var x in m.FindChildren("*", "", true, false))
+                if (x is Light3D or Camera3D) x.Free();
             _pose.AddChild(m);
             if (info.Doku) CharacterView.ApplyTextures(m, false);
             Stil.Uygula(m, Stil.Tur.Canavar, info.Tint);   // ortak toon stili + türün renk tonu
@@ -434,11 +444,16 @@ public partial class MonsterView : Node3D
             int bar = kisa.LastIndexOfAny(new[] { '|', '/' });
             if (bar >= 0) kisa = kisa[(bar + 1)..];
             adlar.TryAdd(kisa.ToLowerInvariant(), tam);
+            // "Bat_Flying", "Dragon_Attack": modelin adıyla başlayan adlar önekisiz de aranır.
+            int alt = kisa.IndexOf('_');
+            if (alt > 0) adlar.TryAdd(kisa[(alt + 1)..].ToLowerInvariant(), tam);
         }
         foreach (var (rol, liste) in AnimAdlari)
             foreach (var a in liste)
                 if (adlar.TryGetValue(a, out var tam)) { _roller[rol] = tam; break; }
         if (!_roller.ContainsKey("walk") && _roller.TryGetValue("run", out var r)) _roller["walk"] = r;
+        // Uçan yaratıkta (yarasa, ejder) ayrı bekleme yok: havada kanat çırpması hem bekleme hem yürüme.
+        if (!_roller.ContainsKey("idle") && _roller.TryGetValue("walk", out var w)) _roller["idle"] = w;
         if (!_roller.ContainsKey("idle") || !_roller.ContainsKey("walk")) { _roller.Clear(); return; }
         foreach (var rol in new[] { "idle", "walk", "run" })
             if (_roller.TryGetValue(rol, out var ad) && ap.GetAnimation(ad) is Animation an)
@@ -516,8 +531,17 @@ public partial class MonsterView : Node3D
         }
         if (_anim != null && _deadT < 0)
         {
-            // Animasyonlu modelde yalnız darbe sarsılması (saldırı sırasında gelen darbe) kodla.
+            // Animasyonlu modelde yalnız darbe sarsılması ve (saldırı animasyonu yoksa) öne atılma kodla.
             var sc = Vector3.One;
+            var ileri = Vector3.Zero;
+            if (_attackT >= 0)
+            {
+                _attackT += delta;
+                float a = (float)(_attackT / 0.5);
+                if (a >= 1f) _attackT = -1;
+                else ileri.Z = Mathf.Sin(a * Mathf.Pi) * 0.2f * _len / _k;
+            }
+            _pose.Position = ileri;
             if (_hitT >= 0)
             {
                 _hitT += delta;

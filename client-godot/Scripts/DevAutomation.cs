@@ -2381,7 +2381,8 @@ public partial class DevAutomation : Node
             // Animasyonlu hazır modeller (Adım 3) ve karşılaştırma için kodla oynatılan iki eski model.
             ("haydut_ciragi", "Haydut Çırağı", 1.0f), ("haydut_reisi", "Haydut Reisi", 1.4f), ("gulyabani", "Hortlak", 1.2f),
             ("ocak_hortlagi", "Ocak Hortlağı", 1.1f), ("lanetli_ustabasi", "Lanetli Ustabaşı", 1.5f),
-            ("orman_goblini", "Orman Goblini", 0.8f), ("boz_kurt", "Gri Kurt", 0.9f),
+            ("sinsi_tilki", "Sinsi Tilki", 0.7f), ("kul_yarasasi", "Kül Yarasası", 0.9f), ("ejder_yavrusu", "Ejder Yavrusu", 1.3f),
+            ("orman_goblini", "Orman Goblini", 0.8f),
         };
         var views = new System.Collections.Generic.List<MonsterView>();
         float x = -13f;
@@ -2436,7 +2437,7 @@ public partial class DevAutomation : Node
         await Wait(0.5);
 
         // Yakın planlar.
-        var yakin = animli ? new[] { "haydut_reisi", "gulyabani", "lanetli_ustabasi" } : yeni
+        var yakin = animli ? new[] { "haydut_reisi", "gulyabani", "lanetli_ustabasi", "sinsi_tilki", "kul_yarasasi", "ejder_yavrusu" } : yeni
             ? new[] { "bataklik_trolu", "ork_savascisi", "ork_okcusu", "harpi", "alev_kartali", "kara_cam_akrebi", "ates_semenderi" }
             : new[] { "boz_kurt", "dev_orumcek", "orman_goblini", "tas_dev" };
         foreach (var id in yakin)

@@ -16,7 +16,7 @@ public partial class SettingsPanel : Control
         "Lorc, Delapouite, Skoll, Lucas, DarkZaitzev, Caro Asercion, Sbed, Willdabeast, Sparker, Kier Heyl\n" +
         "(eşya ikonları; sınıf, kontrol ve durum simgeleri: Lorc ve Delapouite)\n\n" +
         "3B MODELLER — lisans CC0 (kamu malı)\n" +
-        "Quaternius: RPG Characters (oyuncu karakterleri, haydutlar)\n" +
+        "Quaternius: RPG Characters (oyuncu karakterleri, haydutlar), Animated Monsters (yarasa, ejder), Animal Pack Vol.2 (tilki)\n" +
         "Kay Lousberg (KayKit): Character Pack Skeletons (hortlaklar, iskeletler)\n" +
         "Kenney: Castle Kit (kale ve surlar)\n\n" +
         "DOKULAR — lisans CC0\n" +
