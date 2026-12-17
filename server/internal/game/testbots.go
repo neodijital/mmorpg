@@ -41,6 +41,7 @@ type testBot struct {
 	hpPotion  string
 	mpPotion  string
 	mount     string // uzun yolda (kamptan savaşa dönerken) bindiği binek
+	noBuff    bool   // buff'lı modda bile SC okumaz, Şifacı ise buff vermez (karışık dövüş testleri)
 }
 
 const (
@@ -465,7 +466,7 @@ func (w *World) botBuffsOn() bool {
 
 // botScrolls: üstünde olmayan tipin SC'sini okur (çantada varsa).
 func (w *World) botScrolls(p *Player) {
-	if p.Dead {
+	if p.Dead || p.bot.noBuff {
 		return
 	}
 	now := time.Now()
@@ -667,7 +668,7 @@ func (w *World) botSupport(p *Player, h *gamedata.Harita, now time.Time) bool {
 // botBuffAllies: buff'lı modda Şifacı botu, Can ya da Defans buff'ı olmayan dostuna (kendisi dahil) Kutsama ve
 // Koruma Duası verir. Bir şey yaptıysa true.
 func (w *World) botBuffAllies(p *Player, h *gamedata.Harita, now time.Time) bool {
-	if !w.botBuffsOn() || p.fx.stunned(now) || p.fx.has(gamedata.FxSilence, now) {
+	if !w.botBuffsOn() || p.bot.noBuff || p.fx.stunned(now) || p.fx.has(gamedata.FxSilence, now) {
 		return false
 	}
 	for _, sk := range p.bot.skills {
