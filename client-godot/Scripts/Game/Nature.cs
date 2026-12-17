@@ -70,10 +70,7 @@ public static class Nature
                 // yapraklı ağaç, üç çeşit çimen. Kameraya dönen tek dörtgen (2 üçgen).
                 new Decor(2.6f, 8.0f, 12.0f, "Meshy_Koru_a", "Meshy_Koru_b", "Meshy_Koru_c") { Tree = true },
                 new Decor(1.6f, 9.0f, 13.0f, "Meshy_Hus_a", "Meshy_Hus_b", "Meshy_Hus_c") { Tree = true },
-                new Decor(0.4f, 1.6f, 2.4f, "Bush_1", "Bush_2", "BushBerries_1", "BushBerries_2"),
-                new Decor(1.2f, 1.2f, 1.8f, "Flowers") { Small = true },
                 new Decor(5.0f, 0.85f, 1.3f, "Meshy_Cimen_Yesil_a", "Meshy_Cimen_Yesil_b", "Meshy_Cimen_Yesil_c", "Meshy_Cimen_Basak_a", "Meshy_Cimen_Basak_b", "Meshy_Cimen_Basak_c") { Small = true },
-                new Decor(0.8f, 2.0f, 4.0f, "Rock_1", "Rock_2", "Rock_3", "Rock_4", "Rock_5") { Rock = true },
                 new Decor(0.4f, 1.6f, 2.4f, "Kit_KutukBos", "Kit_Kutuk"),
                 new Decor(0.8f, 0.7f, 1.1f, "Kit_Lavanta", "Kit_CicekBeyaz") { Small = true },
             },
@@ -88,15 +85,12 @@ public static class Nature
             Count = 1600, Groves = 55, GroveRadius = 32f, GroveShare = 0.85f,
             Decors = new[]
             {
-                new Decor(1.0f, 3.0f, 4.6f, "PineTree_1", "PineTree_2", "PineTree_3", "PineTree_4", "PineTree_5") { Tree = true },
                 new Decor(3.4f, 10.0f, 14.0f, "Meshy_Koru_a", "Meshy_Koru_b", "Meshy_Koru_c") { Tree = true },
                 new Decor(1.2f, 10.0f, 14.0f, "Meshy_Hus_a", "Meshy_Hus_b", "Meshy_Hus_c") { Tree = true },
                 // Meshy "Whispering Wetland Grove" ağaçları (gerçek 3B, dokulu): yosunlu yaşlı ağaç, kuru ağaç.
                 new Decor(0.9f, 11.0f, 15.0f, "Kit_BatakAgac") { Tree = true },
                 new Decor(0.3f, 8.0f, 11.0f, "Kit_KuruAgac") { Tree = true },
-                new Decor(0.5f, 1.8f, 2.6f, "Bush_1", "Bush_2", "Plant_3") { Small = true },
                 new Decor(3.6f, 0.9f, 1.35f, "Meshy_Cimen_Yesil_a", "Meshy_Cimen_Yesil_b", "Meshy_Cimen_Yesil_c", "Meshy_Cimen_Basak_a", "Meshy_Cimen_Basak_b", "Meshy_Cimen_Basak_c") { Small = true },
-                new Decor(0.6f, 2.0f, 3.6f, "Rock_Moss_1", "Rock_Moss_2", "Rock_Moss_3", "Rock_Moss_4") { Rock = true },
                 // Meshy "Enchanted Forest Mosaic" orman tabanı süsleri (dokulu 3B): mantarlar, eğrelti, çiçekler, yosunlu taş, kütükler.
                 new Decor(0.6f, 1.6f, 2.6f, "Kit_TasYosun") { Rock = true },
                 new Decor(0.8f, 1.6f, 3.2f, "Kit_Kutuk", "Kit_KutukBos"),
@@ -119,11 +113,7 @@ public static class Nature
                 new Decor(2.0f, 9.0f, 12.0f, "Kit_Sogut") { Tree = true },
                 new Decor(1.4f, 11.0f, 15.0f, "Kit_BatakAgac") { Tree = true },
                 new Decor(1.2f, 7.0f, 10.0f, "Kit_KuruAgac") { Tree = true },
-                new Decor(0.4f, 2.6f, 3.6f, "Willow_Dead_1", "Willow_Dead_2") { Tree = true },
                 new Decor(3.2f, 1.0f, 1.5f, "Meshy_Cimen_Kuru_a", "Meshy_Cimen_Kuru_b", "Meshy_Cimen_Kuru_c", "Meshy_Cimen_Basak_a", "Meshy_Cimen_Basak_b", "Meshy_Cimen_Basak_c") { Small = true },
-                new Decor(0.8f, 1.4f, 2.4f, "Plant_4") { Small = true },
-                new Decor(1.6f, 1.6f, 2.4f, "Lilypad") { Small = true, Water = true },
-                new Decor(0.9f, 2.0f, 3.2f, "Rock_Moss_1", "Rock_Moss_2", "Rock_Moss_3") { Rock = true },
                 new Decor(0.8f, 1.6f, 3.2f, "Kit_Kutuk", "Kit_KutukBos"),
                 new Decor(0.8f, 0.6f, 1.0f, "Kit_MantarKirmizi", "Kit_MantarMor", "Kit_MantarTuruncu") { Small = true },
                 new Decor(0.6f, 1.0f, 1.4f, "Kit_Egrelti") { Small = true },
@@ -144,11 +134,8 @@ public static class Nature
                 new Decor(2.0f, 1.4f, 3.4f, "Kit_KizilKaya", "Kit_KizilKayaYassi") { Rock = true },
                 new Decor(0.7f, 2.4f, 4.6f, "Kit_KizilKayrak"),   // kayrak uçuruma konmaz (dik durur), yalnız düzlükte
                 new Decor(0.5f, 3.5f, 6.0f, "Kit_KizilKaya") { Rock = true },
-                new Decor(1.6f, 1.6f, 2.8f, "Cactus_1", "Cactus_2", "Cactus_3", "Cactus_4", "Cactus_5"),
-                new Decor(0.6f, 1.6f, 2.4f, "CactusFlowers_2", "CactusFlowers_3"),
                 new Decor(0.8f, 6.0f, 9.0f, "Kit_KuruAgac") { Tree = true },
                 new Decor(1.4f, 0.9f, 1.3f, "Meshy_Cimen_Kuru_a", "Meshy_Cimen_Kuru_b", "Meshy_Cimen_Kuru_c") { Small = true },
-                new Decor(0.5f, 1.2f, 2.0f, "Plant_1") { Small = true },
             },
         },
         new Theme
@@ -171,11 +158,9 @@ public static class Nature
                 new Decor(0.8f, 2.4f, 4.6f, "Kit_KizilKayrak"),
                 new Decor(0.6f, 3.5f, 6.5f, "Kit_KizilKaya") { Rock = true },
                 new Decor(0.5f, 2.2f, 3.6f, "Kit_KizilSivri") { Rock = true },
-                new Decor(1.2f, 2.0f, 4.0f, "Rock_1", "Rock_2", "Rock_3", "Rock_4", "Rock_5", "Rock_6", "Rock_7") { Rock = true },
                 // Yanmış orman: kuru Meshy ağacı ve kömürleşmiş gövdeler.
                 new Decor(1.4f, 6.0f, 9.5f, "Kit_KuruAgac") { Tree = true },
-                new Decor(0.8f, 2.6f, 3.8f, "CommonTree_Dead_1", "CommonTree_Dead_2", "CommonTree_Dead_3", "BirchTree_Dead_1", "BirchTree_Dead_2") { Tree = true },
-                new Decor(0.7f, 1.6f, 3.0f, "Kit_Kutuk", "Kit_KutukBos", "TreeStump", "WoodLog"),
+                new Decor(0.7f, 1.6f, 3.0f, "Kit_Kutuk", "Kit_KutukBos"),
                 new Decor(0.9f, 0.8f, 1.2f, "Meshy_Cimen_Kuru_a", "Meshy_Cimen_Kuru_b", "Meshy_Cimen_Kuru_c") { Small = true },
             },
         },
@@ -317,6 +302,15 @@ public static class Nature
         if (!ResourceLoader.Exists(path)) { _meshes[key] = null; return null; }
         var src = GD.Load<Mesh>(path);
         if (src == null) { _meshes[key] = null; return null; }
+        // Dokusuz (düz renkli, low-poly) süs haritaya konmaz: Yavuz'un kararı, 17.12.2026. Haritada yalnız Meshy
+        // dokulu modeller durur; dokusuz kalabilecek tek şey yaratıklardır (EntityVisuals.cs).
+        for (int s = 0; s < src.GetSurfaceCount(); s++)
+            if ((src.SurfaceGetMaterial(s) as BaseMaterial3D)?.AlbedoTexture == null)
+            {
+                GD.PrintErr($"[Doğa] dokusuz model haritaya konmadı: {name}");
+                _meshes[key] = null;
+                return null;
+            }
         var mesh = (Mesh)src.Duplicate();
         for (int s = 0; s < mesh.GetSurfaceCount(); s++)
         {
