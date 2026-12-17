@@ -216,3 +216,30 @@ func TestStallSlots(t *testing.T) {
 		}
 	}
 }
+
+// Tezgâhın vitrini: en eski ilk 4 ilan gider, ilan değişince güncellenir.
+func TestStallWares(t *testing.T) {
+	w := testWorld()
+	now := time.Now()
+	items := []string{"kucuk_can_iksiri", "kucuk_mana_iksiri", "koruma_tilsimi", "kucuk_can_iksiri", "kucuk_mana_iksiri"}
+	for i, it := range items {
+		id := int64(10 + i)
+		w.market[id] = &store.Listing{ID: id, SellerCharID: 7, SellerName: "S", ItemID: it, Count: i + 1, Plus: 0,
+			Price: 10, CreatedAt: now, ExpiresAt: now.Add(time.Hour)}
+	}
+	w.syncStall(7)
+	st := w.stalls[7]
+	if st == nil {
+		t.Fatal("tezgâh kurulmalı")
+	}
+	wares := st.info().StallWares
+	if len(wares) != 4 || wares[0].ItemId != "kucuk_can_iksiri" || wares[2].ItemId != "koruma_tilsimi" || wares[3].Count != 4 {
+		t.Fatalf("vitrin ilk 4 ilan olmalı: %v", wares)
+	}
+	oldID := st.ID
+	delete(w.market, 10)
+	w.syncStall(7)
+	if st.ID == oldID || st.info().StallWares[0].ItemId != "kucuk_mana_iksiri" {
+		t.Fatalf("ilan satılınca vitrin güncellenmeli: %v", st.info().StallWares)
+	}
+}

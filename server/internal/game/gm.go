@@ -64,7 +64,7 @@ const gmHelp = `GM komutları:
 /ver silah buyucu — bir sınıfın silahları (savasci, cevik, buyucu, saglikci)
 /ver unique — boss/kutu silahları ve eşyaları
 /ver zirh | kask | eldiven | cizme | yuzuk | kupe | kemer | kolye
-/ver ejder — adında "ejder" geçenler; /ver can iksiri 100 — sona sayı yazılırsa adet
+/ver ejder — adında "ejder" geçenler; /ver can iksiri 100 ya da /ver tılsım x30 — sona adet yazılırsa o kadar verir
 /ver sc 100 — Atak, Defans ve Can SC (buff parşömeni) 100'er tane
 /temizle — çantayı boşaltır (takılı eşyalar kalır)
 /gold 1000000 — Gold'u ayarlar
@@ -145,14 +145,36 @@ func gmMatch(it *gamedata.Item, words []string) bool {
 	return true
 }
 
+// gmCount, /ver komutunun sonundaki adedi ayırır: "30", "x30", "30x", "×30", "*30" ya da "x 30".
+// Adetten önce en az bir arama kelimesi kalmalı. Adet 1..10000 arasına çekilir.
+func gmCount(args []string) (int, []string, bool) {
+	if len(args) < 2 {
+		return 0, args, false
+	}
+	last := args[len(args)-1]
+	rest := args[:len(args)-1]
+	if len(args) >= 3 && slices.Contains([]string{"x", "×", "*"}, args[len(args)-2]) {
+		rest = args[:len(args)-2]
+	}
+	for _, pre := range []string{"x", "×", "*"} {
+		last = strings.TrimPrefix(last, pre)
+		last = strings.TrimSuffix(last, pre)
+	}
+	n, err := strconv.Atoi(last)
+	if err != nil {
+		return 0, args, false
+	}
+	return min(max(n, 1), 10000), rest, true
+}
+
 func (w *World) gmGive(p *Player, args []string) {
 	if len(args) == 0 {
 		w.sendSystem(p, gmHelp)
 		return
 	}
 	count := 1
-	if n, err := strconv.Atoi(args[len(args)-1]); err == nil && len(args) > 1 {
-		count, args = min(max(n, 1), 10000), args[:len(args)-1]
+	if n, rest, ok := gmCount(args); ok {
+		count, args = n, rest
 	}
 	var found []*gamedata.Item
 	for _, it := range w.data.ItemOrder {
@@ -191,6 +213,9 @@ func (w *World) gmGive(p *Player, args []string) {
 	}
 	p.invDirty = true
 	msg := fmt.Sprintf("%d eşya verildi (bulunan: %d)", given, len(found))
+	if count > 1 {
+		msg = fmt.Sprintf("%d eşya, her birinden %d tane verildi (bulunan: %d)", given, count, len(found))
+	}
 	if left > 0 {
 		msg += fmt.Sprintf(". %d tanesi sığmadı: /temizle yazıp komutu tekrarla, sıradakiler gelir", left)
 	}
