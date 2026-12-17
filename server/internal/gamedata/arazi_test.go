@@ -65,6 +65,25 @@ func TestTerrainOfRepoData(t *testing.T) {
 	}
 	// Kale: surun üstü yürünemez, kapı yürünür.
 	s := d.Genel.Sehir
+	if s.Sur.Yari <= 0 {
+		// Kale haritanın modelinde (vadi_kale.glb): dirilme noktası ve çevresi (kalenin ortasındaki meydan) yürünür,
+		// kuzeye giden yol 120 m içinde surlara çarpar.
+		for _, o := range [][2]float32{{0, 0}, {20, 0}, {0, 20}, {0, -20}, {40, 15}} {
+			if !d.Walkable(s.X+o[0], s.Z+o[1]) {
+				t.Errorf("şehrin ortasındaki meydan yürünebilir olmalı (%.0f, %.0f)", s.X+o[0], s.Z+o[1])
+			}
+		}
+		wall := false
+		for r := float32(60); r <= 120; r += 2 {
+			if !d.Walkable(s.X, s.Z-r) {
+				wall = true
+			}
+		}
+		if !wall {
+			t.Error("kuzey suru yürünebilir olmamalı")
+		}
+		return
+	}
 	if d.Walkable(s.X+s.Sur.Yari, s.Z+20) {
 		t.Error("doğu suru yürünebilir olmamalı")
 	}

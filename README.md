@@ -48,7 +48,7 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   haritanın girişine gider (şehrin haritasındaysa şehir meydanına). Çantada ve bankada eşyaya basılı tutup sürükleyerek
   yeri değiştirilir, aynı eşyanın yığınları birleşir; eşya takılı eşya yuvasına sürüklenirse takılır.
 - **Başlangıç şehri ve pazar meydanı (0.13.0):** şehrin adı **Aurelia**. Pazar menüden her yerden açılır; ilanı olan her oyuncunun
-  şehrin güneyindeki pazar meydanında (**Agora**) kendi sınıfının karakteriyle bir tezgâhı durur, oyuncu oyundan çıksa da kalır
+  şehrin ortasındaki pazar meydanında (**Agora**) kendi sınıfının karakteriyle bir tezgâhı durur, oyuncu oyundan çıksa da kalır
   (Rise Online'daki pazar karakterleri gibi). Tezgâha dokununca satıcının malları açılır, satıcıya fısıldanır; satıcı tezgâhına
   tabela asar ("Ucuz iksir!"). Sohbette **Pazar** kanalı var; değerli mallar (nadir, unique, +5 ve üstü) konunca ve satılınca orada
   duyurulur. Meydandaki tellal **Cassius** ara ara gerçek tezgâhları ve malları seslenir. Eski Pazarcı'nın yerinde hazinedar **Midas** durur:
@@ -116,7 +116,7 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
 - **Yeni ana harita ve kale (0.33.0):** Aurelia artık Meshy'de yapılmış bir vadinin ortasındaki çayırda; şehir Meshy'nin
   "Azure Citadel" kalesi (210 m, oval surlar, kuleler, mavi çatılı yapılar). Kalenin büyük şatosunun yerinde anıt ("Floating
   Celestial Temple") duruyor, merdiveni şehre bakıyor. Surlarda güney, batı ve doğu kapıları var (iki yanında kule).
-  Güney kapısından girince Agora (pazar meydanı) karşıda; doğudaki arsalarda Meshy evleri, dükkân ve han. NPC'ler yan yana
+  Agora (pazar meydanı) kalenin tam ortasındaki açık meydanda (aşağıda "Şehrin ortasında meydan"); doğudaki arsalarda Meshy evleri, dükkân ve han. NPC'ler yan yana
   değil, kalenin farklı köşelerinde: Midas anıtın merdiveninde, Hermes dükkânın önünde, Hephaistos batıda, Crassus kuzeyde,
   Theodora çeşmeli binanın güneyinde, Cassius Agora'nın başında. Oyuncu bir NPC'ye işlem mesafesinde yaklaşınca NPC'nin
   üstünde büyük bir **"Aç"** düğmesi çıkar (`Scripts/UI/NpcPrompt.cs`); NPC'ye dokunmak gerekmez. Surlar ve binalar yükseklik
@@ -217,6 +217,12 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   Daire menzil dışındaysa kırmızı olur ve büyü atılmaz; sunucu da aynı sınırı uygular (`UseSkillRequest.point`; nokta
   gelmezse eski istemci için seçili hedefin yerine düşer). Kod: `GroundAim.cs`, `PlayerCombat.cs → BeginAim`,
   `ActionBarEditor.cs`, `server/internal/game/skills.go → groundSkill`; deneme: `--oto-test --yer-buyu --isim=<GM adı>`.
+- **Şehrin ortasında meydan ve pazar:** Aurelia'nın kalesinin ortasındaki mavi çatılı üç iç şato, arena ve aradaki bahçeler
+  kaldırıldı; yerinde ~6.000 m²'lik düz, taş döşeli bir meydan var. Pazar (Agora, 46×42 m, 36 tezgâh yeri) bu meydanın tam
+  ortasına taşındı; dirilme noktası (520, 440) ve Tellal Cassius meydanın kuzeyinde. Surlar, anıt ve kenardaki yapılar aynı.
+  Pazardaki düz renkli flamalar, tahta kemer ve dokusuz sandık/fıçı yığınları kaldırıldı, çevresine dokulu Meshy fener
+  direkleri kondu. Model, yürünebilirlik (`vadi.ada`) ve mini harita birlikte güncellendi: [tools/meshy/OKU.md](tools/meshy/OKU.md)
+  → "Kalenin ortasındaki meydan". Görmek için `--oto-test --meydan`.
 - **Boss ve nadir takı dirençleri:** aynı seviyedeki kademe takısının biraz üstü (boss ×1,1, nadir ×1,2;
   `scripts/icerik_uret.py → acc_resist_at`).
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;

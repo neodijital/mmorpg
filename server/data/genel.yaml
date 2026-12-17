@@ -64,10 +64,10 @@ sehir:
   # NPC'nin ne iş yaptığı isminin altındaki unvanda yazar (Dükkân, Kutu Açma, Pazar Duyuruları...).
   # Başlangıç şehrinin adı: yeni karakterler burada doğar (haritada, girişte ve duyurularda görünür).
   ad: "Aurelia"
-  # Dirilme noktası: kalenin ortasındaki meydan. Şehir Meshy vadisinin ortasındaki çayırda, kalesi Meshy'nin "Azure Citadel"i
+  # Dirilme noktası: kalenin ortasındaki açık meydanın batısı (pazarın yanı). Şehir Meshy vadisinin ortasındaki çayırda, kalesi Meshy'nin "Azure Citadel"i
   # (haritalar.yaml → cayirlar: arazi.yukseklik_haritasi). Kale ve yerleri tools/meshy/vadi.json'da (plan koordinatı:
   # kalenin ortası 542, 452; oyun_x = 542 + x, oyun_z = 452 - y). Taşınırsa harita yeniden kurulmalı: tools/meshy/OKU.md.
-  x: 524
+  x: 520
   z: 440
   # Bu yarıçap içinde canavar doğmaz, canavarlar buraya girmez (kalenin köşelerini de kapsamalı: en az sur.yari × 1.42)
   guvenli_yaricap: 125
@@ -77,13 +77,15 @@ sehir:
   sur: { yari: 0, kapi: 12, kalinlik: 3, yukseklik: 9 }
   # Şehir NPC'leri kalenin içinde birbirinden uzak, her biri bir köşede (yan yana durmasınlar):
   # Midas anıtın merdiveninin dibinde, Hermes doğu kapısının yanındaki dükkânın önünde, Hephaistos batıda,
-  # Crassus kuzeyde, Theodora çeşmeli binanın güneyinde, Cassius Agora'nın kuzey ucunda.
+  # Crassus kuzeyde, Theodora çeşmeli binanın güneyinde, Cassius Agora'nın kuzey girişinde.
+  # Kalenin ortasındaki iç şatolar ve arena Aralık 2026'da kaldırıldı (tools/meshy/kale_meydan.py): orası geniş bir taş
+  # meydan, pazar (Agora) da onun ortasında.
   # Oyuncu yaklaşınca NPC'nin üstünde "Aç" düğmesi çıkar. Pazar artık NPC'de değil: Menü → Pazar her yerden açılır, oyuncu tezgâhları
-  # şehrin güneyindeki pazar meydanında durur (aşağıda pazar.alan).
+  # şehrin ortasındaki pazar meydanında durur (aşağıda pazar.alan).
   # Hazinedar: kutuları, ödülleri ve hazineleri açtırır (eski Pazarcı'nın yerinde).
   hazinedar: { ad: "Midas", x: 520, z: 416 }
   # Tellal: pazar meydanının başında durur, ara ara meydandaki tezgâhları ve yeni malları duyurur.
-  tellal: { ad: "Cassius", x: 550, z: 497 }
+  tellal: { ad: "Cassius", x: 551, z: 431 }
   tuccar: { ad: "Hermes", x: 613, z: 444 }
   # Eşya yükseltme (kurgu belgesi 10.4)
   demirci: { ad: "Hephaistos", x: 484, z: 448 }
@@ -131,8 +133,8 @@ pazar:
   # çıksa da tezgâh kalır. Tezgâhlar karşılıklı sıralar hâlinde dizilir (iki sıra bir koridora bakar).
   # x, z: meydanın ortası. genislik (doğu-batı) / derinlik (kuzey-güney) metre. aralik: yan yana iki
   # tezgâh arası, sira_arasi: iki sıra arası, yol: ortadan güney kapısına giden yolun genişliği.
-  # Kalenin güneyindeki arsalarda; güney kapısından girince karşıda. Meydan surların içinde kalmalı.
-  alan: { ad: "Agora", x: 550, z: 518, genislik: 54, derinlik: 30, aralik: 5, sira_arasi: 8, yol: 10 }
+  # Kalenin tam ortasındaki açık meydanda (vadi.json → meydan.cokgen); pazar o çokgenin içinde kalmalı.
+  alan: { ad: "Agora", x: 551, z: 457, genislik: 46, derinlik: 42, aralik: 5, sira_arasi: 8, yol: 10 }
   # Bu artı ve üstündeki eşyalar (nadir ve unique eşyaların hepsi) pazara konunca ve satılınca Pazar sohbetinde duyurulur.
   duyuru_arti: 5
   # Tellal bu kadar saniyede bir meydandakilere seslenir (0 = susar).
