@@ -12,6 +12,9 @@ using Mmo.Net.Proto;
 public partial class ChatPanel : VBoxContainer
 {
     public int MaxLines = 80;
+    /// Sohbet yazı boyu: genel küçük yazıdan (28) biraz küçük, pencere az yer kaplasın.
+    public const int ChatFont = 24;
+    const float RowH = 66;
 
     static readonly Color LocalColor = new Color(0.95f, 0.95f, 0.95f);
     static readonly Color GlobalColor = new Color(1f, 0.78f, 0.35f);
@@ -35,11 +38,11 @@ public partial class ChatPanel : VBoxContainer
 
     public override void _Ready()
     {
-        AddThemeConstantOverride("separation", 8);
+        AddThemeConstantOverride("separation", 6);
         MouseFilter = MouseFilterEnum.Ignore;
 
         _logPanel = new PanelContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
-        _logPanel.AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0, 0, 0, 0.45f), 14));
+        _logPanel.AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0, 0, 0, 0.45f), 10));
         AddChild(_logPanel);
         _log = new RichTextLabel
         {
@@ -49,28 +52,28 @@ public partial class ChatPanel : VBoxContainer
             MetaUnderlined = false,
             FocusMode = FocusModeEnum.None,
         };
-        _log.AddThemeFontSizeOverride("normal_font_size", UiTheme.FontSmall);
-        _log.AddThemeFontSizeOverride("bold_font_size", UiTheme.FontSmall);
-        _log.AddThemeConstantOverride("outline_size", 6);
+        _log.AddThemeFontSizeOverride("normal_font_size", ChatFont);
+        _log.AddThemeFontSizeOverride("bold_font_size", ChatFont);
+        _log.AddThemeConstantOverride("outline_size", 5);
         _log.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.8f));
         _log.MetaClicked += meta => StartWhisper(meta.AsString());
         _logPanel.AddChild(_log);
 
         // Alt satır: [–] [kanal] [kime] [mesaj.........] [Gönder]
-        var row = new HBoxContainer { CustomMinimumSize = new Vector2(0, 86) };
-        row.AddThemeConstantOverride("separation", 8);
+        var row = new HBoxContainer { CustomMinimumSize = new Vector2(0, RowH + 4) };
+        row.AddThemeConstantOverride("separation", 6);
         AddChild(row);
-        _toggleBtn = UiKit.Button(row, "–", ToggleCollapsed, UiTheme.Dark, UiTheme.FontSmall, 80);
-        _toggleBtn.CustomMinimumSize = new Vector2(70, 80);
-        _channelBtn = UiKit.Button(row, "", CycleChannel, UiTheme.Dark, UiTheme.FontSmall, 80);
-        _channelBtn.CustomMinimumSize = new Vector2(130, 80);
-        _target = UiKit.Input(row, "kime?", 16, false, UiTheme.FontSmall, 80);
-        _target.CustomMinimumSize = new Vector2(160, 80);
-        _input = UiKit.Input(row, "mesaj yaz...", 200, false, UiTheme.FontSmall, 80);
+        _toggleBtn = UiKit.Button(row, "–", ToggleCollapsed, UiTheme.Dark, ChatFont, RowH);
+        _toggleBtn.CustomMinimumSize = new Vector2(60, RowH);
+        _channelBtn = UiKit.Button(row, "", CycleChannel, UiTheme.Dark, ChatFont, RowH);
+        _channelBtn.CustomMinimumSize = new Vector2(108, RowH);
+        _target = UiKit.Input(row, "kime?", 16, false, ChatFont, RowH);
+        _target.CustomMinimumSize = new Vector2(130, RowH);
+        _input = UiKit.Input(row, "mesaj yaz...", 200, false, ChatFont, RowH);
         _input.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _input.TextSubmitted += _ => Send();
-        var send = UiKit.Button(row, "Gönder", Send, UiTheme.AccentDark, UiTheme.FontSmall, 80);
-        send.CustomMinimumSize = new Vector2(130, 80);
+        var send = UiKit.Button(row, "Gönder", Send, UiTheme.AccentDark, ChatFont, RowH);
+        send.CustomMinimumSize = new Vector2(112, RowH);
 
         UpdateChannelUi();
         Client.OnChat += HandleChat;
