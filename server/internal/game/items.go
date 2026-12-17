@@ -86,6 +86,8 @@ func (w *World) handleUseItem(p *Player, req *pb.UseItemRequest) {
 		w.openBox(p, slot, it)
 	case it.IsMountSeal():
 		w.learnMount(p, slot, it)
+	case it.IsBuffScroll():
+		w.useBuffScroll(p, slot, it)
 	default:
 		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, it.Ad+" kullanılamaz")
 	}
@@ -116,6 +118,27 @@ func (w *World) drinkPotion(p *Player, slot int, it *gamedata.Item) {
 	}
 	if it.MP > 0 {
 		p.MP = min(p.dv.MaxMP, p.MP+it.MP)
+	}
+	p.stateDirty = true
+}
+
+// useBuffScroll: buff parşömeni (SC) okunur: genel.yaml → buff süresince Atak, Defans ya da Can buff'ı. Üç tip
+// aynı anda olur; aynı tipten daha güçlü bir buff (ör. Şifacı'nınki) üstündeyse parşömen harcanmaz.
+func (w *World) useBuffScroll(p *Player, slot int, it *gamedata.Item) {
+	if p.Dead {
+		w.sendError(p, pb.ResultCode_ERR_DEAD, "ölüyken parşömen okunamaz")
+		return
+	}
+	now := time.Now()
+	se := gamedata.SkillEffect{Tur: it.Buff, Sure: w.data.Genel.Buff.Sure}
+	if !w.applyEffect(p, &p.Entity, &p.fx, se, now) {
+		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "üstünde daha güçlü bir aynı tip buff var")
+		return
+	}
+	p.inv.Take(slot, 1)
+	p.invDirty = true
+	if statFx(it.Buff) {
+		w.buffStatsChanged(p)
 	}
 	p.stateDirty = true
 }

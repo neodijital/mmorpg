@@ -319,18 +319,22 @@ func (w *World) buffSkill(p *Player, sk *gamedata.Skill, targetID uint32, rng fl
 		if sk.Temizle {
 			clearControl(&t.Entity, &t.fx)
 		}
-		vit := false
+		stat, refused := false, false
 		for _, se := range sk.Etkiler {
-			if w.applyEffect(p, &t.Entity, &t.fx, se, now) && se.Tur == gamedata.FxVitality {
-				vit = true
+			if w.applyEffect(p, &t.Entity, &t.fx, se, now) {
+				stat = stat || statFx(se.Tur)
+			} else if gamedata.BuffGroup(se.Tur) != "" {
+				refused = true
 			}
 		}
-		if vit {
-			hp := t.HP
-			w.recalc(t)
-			t.HP = min(t.MaxHP, hp)
+		if stat {
+			w.buffStatsChanged(t)
 		}
 		t.stateDirty = true
+		if refused {
+			w.sendSystem(p, fmt.Sprintf("%s üstünde daha güçlü bir aynı tip buff var; %s eklenmedi.", t.Name, sk.Ad))
+			continue
+		}
 		if t != p {
 			w.sendSystem(t, fmt.Sprintf("%s sana %s uyguladı.", p.Name, sk.Ad))
 		}

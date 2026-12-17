@@ -78,6 +78,11 @@ public static class GameTexts
         "kontrol_bagisikligi" => "Bağışık",
         "susturma" => "Susturuldu",
         "iyilestirme_azaltma" => "Zehirli",
+        "sc_atak" => "Atak SC",
+        "sc_defans" => "Defans SC",
+        "sc_can" => "Can SC",
+        "sifaci_can" => "Can Buff'ı",
+        "sifaci_defans" => "Defans Buff'ı",
         _ => code,
     };
 

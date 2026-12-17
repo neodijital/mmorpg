@@ -249,6 +249,28 @@ type Genel struct {
 	Bekci     BekciKurali `yaml:"bekci"`
 	PvP       PvPKurali   `yaml:"pvp"`
 	GM        GM          `yaml:"gm"`
+	Buff      BuffKurali  `yaml:"buff"`
+}
+
+// BuffKurali: buff parşömenleri (SC) ve Şifacı'nın Can/Defans buff'ları. Açıklamalar genel.yaml → buff.
+type BuffKurali struct {
+	Sure      float64 `yaml:"sure"`       // saniye; SC'ler ve Şifacı buff'ları
+	AtakOrani float64 `yaml:"atak_orani"` // Atak SC: fiziksel saldırı bu oranda artar (0.10 = %10)
+	Can       int32   `yaml:"can"`        // Can SC ve Şifacı Can buff'ı: azami cana eklenen
+	Defans    int32   `yaml:"defans"`     // Defans SC ve Şifacı Defans buff'ı: defansa (zırh) eklenen
+}
+
+// Value: buff etkisinin değeri (oran ya da sabit).
+func (b BuffKurali) Value(fx string) float64 {
+	switch BuffGroup(fx) {
+	case BuffAtak:
+		return b.AtakOrani
+	case BuffCan:
+		return float64(b.Can)
+	case BuffDefans:
+		return float64(b.Defans)
+	}
+	return 0
 }
 
 // BekciKurali: bölge bekçilerinin çıkışı (kurgu 13.7). Gün dilim_saat'lik dilimlere ayrılır (00:00'dan
@@ -462,10 +484,51 @@ const (
 	FxCCImmune    = "kontrol_bagisikligi"
 	FxSilence     = "susturma"            // skill kullanılamaz (Büyü Kesen Vuruş)
 	FxHealTaken   = "iyilestirme_azaltma" // alınan iyileştirme oranı (Zehirli Hançer: -0.3)
+
+	// Buff katmanı (Yavuz isteği 17.12.2026; genel.yaml → buff): değerleri genel.yaml'dan gelir.
+	FxScAtak       = "sc_atak"       // Atak SC: fiziksel saldırı +%
+	FxScCan        = "sc_can"        // Can SC: azami can +sabit
+	FxScDefans     = "sc_defans"     // Defans SC: defans (zırh) +sabit
+	FxSifaciCan    = "sifaci_can"    // Şifacı'nın Can buff'ı (Can SC ile aynı tip)
+	FxSifaciDefans = "sifaci_defans" // Şifacı'nın Defans buff'ı (Defans SC ile aynı tip)
 )
 
 var EffectTypes = []string{FxStun, FxFreeze, FxRoot, FxBlind, FxSlow, FxInvisible, FxDamageTaken, FxAttack, FxArmor,
-	FxSpell, FxShield, FxManaShield, FxVitality, FxCCImmune, FxSilence, FxHealTaken}
+	FxSpell, FxShield, FxManaShield, FxVitality, FxCCImmune, FxSilence, FxHealTaken,
+	FxScAtak, FxScCan, FxScDefans, FxSifaciCan, FxSifaciDefans}
+
+// Buff tipleri: aynı tipteki buff'lar üst üste binmez (en yüksek olan kalır, eşitse yenisi süreyi yeniler).
+const (
+	BuffAtak   = "atak"
+	BuffCan    = "can"
+	BuffDefans = "defans"
+)
+
+// BuffGroup: etkinin buff tipi (atak, can, defans); buff değilse "".
+func BuffGroup(fx string) string {
+	switch fx {
+	case FxScAtak:
+		return BuffAtak
+	case FxScCan, FxSifaciCan:
+		return BuffCan
+	case FxScDefans, FxSifaciDefans:
+		return BuffDefans
+	}
+	return ""
+}
+
+// BuffKinds: bir tipin etkileri.
+func BuffKinds(group string) []string {
+	switch group {
+	case BuffAtak:
+		return []string{FxScAtak}
+	case BuffCan:
+		return []string{FxScCan, FxSifaciCan}
+	case BuffDefans:
+		return []string{FxScDefans, FxSifaciDefans}
+	}
+	return nil
+}
 
 // TargetKind: skill kime kullanılır (istemci hedef seçerken bakar): dusman, dost, kendi, olu_dost.
 func (s *Skill) TargetKind() string {
@@ -861,6 +924,8 @@ type Item struct {
 	YildirimDirenci int32 `yaml:"yildirim_direnci"`
 	KilicSavunmasi  int32 `yaml:"kilic_savunmasi"`
 	HancerSavunmasi int32 `yaml:"hancer_savunmasi"`
+	// Buff: tur "sc" (buff parşömeni) olan eşyanın kullanılınca koyduğu etki (sc_atak, sc_can, sc_defans).
+	Buff string `yaml:"buff"`
 
 	Slot    pb.EquipSlot        `yaml:"-"`
 	Classes []pb.CharacterClass `yaml:"-"`
@@ -904,6 +969,9 @@ func (it *Item) IsScroll() bool { return it.Tur == "parsomen" }
 func (it *Item) LevelBound() bool { return it.Nadir || it.Unique || it.IsScroll() }
 
 func (it *Item) IsBox() bool { return it.Tur == "kutu" }
+
+// IsBuffScroll: buff parşömeni (SC): kullanılınca genel.yaml → buff süresince buff verir.
+func (it *Item) IsBuffScroll() bool { return it.Tur == "sc" }
 
 // AllowedFor, sınıf bu eşyayı kullanabilir mi.
 func (it *Item) AllowedFor(c pb.CharacterClass) bool {
@@ -1120,7 +1188,7 @@ func SlotsFor(s pb.EquipSlot) []pb.EquipSlot {
 }
 
 // ItemTypes, geçerli eşya türleri.
-var ItemTypes = []string{"iksir", "silah", "zirh", "kask", "eldiven", "cizme", "yuzuk", "kupe", "kemer", "kolye", "parsomen", "kutu", "binek", "diger"}
+var ItemTypes = []string{"iksir", "silah", "zirh", "kask", "eldiven", "cizme", "yuzuk", "kupe", "kemer", "kolye", "parsomen", "kutu", "binek", "sc", "diger"}
 
 func readYAML(dir, name string, out any) error {
 	path := filepath.Join(dir, name)
@@ -1229,6 +1297,11 @@ func Load(dir string) (*Data, error) {
 		}
 		if it.Fiyat < 0 {
 			bad("esyalar.yaml: %s: fiyat eksi olamaz", it.Kod)
+		}
+		if it.IsBuffScroll() != (it.Buff != "") {
+			bad("esyalar.yaml: %s: buff alanı yalnız tur sc olan eşyada (ve orada mutlaka) yazılır", it.Kod)
+		} else if it.IsBuffScroll() && it.Buff != FxScAtak && it.Buff != FxScCan && it.Buff != FxScDefans {
+			bad("esyalar.yaml: %s: buff %q olamaz (sc_atak, sc_can, sc_defans)", it.Kod, it.Buff)
 		}
 		if res := it.AlevDirenci | it.BuzDirenci | it.YildirimDirenci | it.KilicSavunmasi | it.HancerSavunmasi; res != 0 && !it.IsAccessory() {
 			bad("esyalar.yaml: %s: direnç ve savunma yalnız takılarda olur (yüzük, küpe, kolye, kemer)", it.Kod)
@@ -1680,6 +1753,9 @@ func Load(dir string) (*Data, error) {
 	}
 	if g.PvP.HasarCarpani == 0 {
 		g.PvP.HasarCarpani = 1
+	}
+	if g.Buff.Sure <= 0 || g.Buff.AtakOrani < 0 || g.Buff.Can < 0 || g.Buff.Defans < 0 {
+		bad("genel.yaml: buff: sure 0'dan büyük, atak_orani, can ve defans eksi olmamalı")
 	}
 	if g.PvP.IyilestirmeCarpani == 0 {
 		g.PvP.IyilestirmeCarpani = 1

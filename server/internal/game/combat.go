@@ -48,7 +48,14 @@ func (r resists) of(elem string) int32 {
 
 // computeDerived: kurgu belgesi "2. Karakter özellikleri" ve "3.2 Hasar formülü".
 // vitMul: Dayanıklılık çarpanı (Kutsama, kurgu 4.1); etkisizken 1.
-func computeDerived(d *gamedata.Data, class pb.CharacterClass, level int32, alloc gamedata.Stats, inv *Inventory, vitMul float64) derived {
+// statMods: etkilerden gelen değişiklikler: Dayanıklılık çarpanı (Kutsama), Can ve Defans buff'ları (sabit).
+type statMods struct {
+	vitMul          float64
+	hpAdd, armorAdd int32
+}
+
+func computeDerived(d *gamedata.Data, class pb.CharacterClass, level int32, alloc gamedata.Stats, inv *Inventory, mods statMods) derived {
+	vitMul := mods.vitMul
 	cl := d.Classes[class]
 	dv := d.Genel.Dovus
 	st := d.BaseStats(class, level).Add(alloc)
@@ -71,10 +78,10 @@ func computeDerived(d *gamedata.Data, class pb.CharacterClass, level int32, allo
 		st.Day = int32(math.Round(float64(st.Day) * vitMul))
 	}
 	r.Stats = st
-	r.MaxHP = max(1, cl.HP+(level-1)*cl.HPSeviyeBasi+st.Day*d.HPDayaniklilik)
+	r.MaxHP = max(1, cl.HP+(level-1)*cl.HPSeviyeBasi+st.Day*d.HPDayaniklilik+mods.hpAdd)
 	r.MaxMP = max(0, cl.MP+(level-1)*cl.MPSeviyeBasi+st.Zeka*d.MPZeka)
 	r.Attack = max(1, weaponAtk+int32(math.Round(float64(st.Get(cl.AnaOzellik))*dv.AnaOzellikCarpani)))
-	r.Armor = max(0, gearArmor+int32(math.Round(float64(st.Day)*dv.DayaniklilikZirhCarpan)))
+	r.Armor = max(0, gearArmor+int32(math.Round(float64(st.Day)*dv.DayaniklilikZirhCarpan))+mods.armorAdd)
 	r.Crit = min(dv.KritikTaban+float64(st.Cev)*dv.KritikCeviklikBasina, dv.KritikEnFazla)
 	return r
 }
@@ -91,6 +98,8 @@ type fighter struct {
 	// Etkilerden: Miss saldıranın ek ıskalama şansı (körlük), SpellMul saldıranın büyü hasarı çarpanı.
 	Miss     float64
 	SpellMul float64
+	// PhysMul: fiziksel vuruşun saldırı çarpanı (Atak SC: 1.10). Büyüye etki etmez. 0 = 1.
+	PhysMul float64
 }
 
 // rollHit, bir vuruşun sonucunu hesaplar. mult: skill çarpanı (normal saldırıda 1). elem: büyünün elementi
@@ -112,6 +121,9 @@ func rollHit(d *gamedata.Data, rng *rand.Rand, att, def fighter, mult, extraCrit
 			dmg *= att.SpellMul // Büyü Kesen Vuruş
 		}
 	} else {
+		if att.PhysMul > 0 {
+			atk *= att.PhysMul // Atak SC yalnız fiziksel saldırıyı artırır
+		}
 		dmg = atk*roll - float64(def.Armor)*dv.ZirhEtkisi
 		dmg = max(dmg, atk*dv.EnAzHasarOrani)
 		// Kılıç Savunması Savaşçı'nın, Hançer Savunması Çevik'in fiziksel vuruşunu yüzde azaltır.

@@ -14,6 +14,7 @@ func (p *Player) fighter() fighter {
 	def := p.borderDefense() // Sınır Savaşı'nda sayıca az olan ırk
 	return fighter{Level: p.Level, Dex: p.dv.Stats.Cev, Crit: p.dv.Crit, Class: p.Class, Res: p.dv.Res.scaled(def),
 		Attack:   int32(math.Round(float64(p.dv.Attack) * p.fx.mul(gamedata.FxAttack, now))),
+		PhysMul:  1 + p.fx.buffSum(gamedata.BuffAtak, now),
 		Armor:    int32(math.Round(float64(p.dv.Armor) * p.fx.mul(gamedata.FxArmor, now) * def)),
 		Miss:     p.fx.sum(gamedata.FxBlind, now),
 		SpellMul: p.fx.mul(gamedata.FxSpell, now)}
@@ -21,7 +22,12 @@ func (p *Player) fighter() fighter {
 
 // recalc, seviye/özellik/ekipman değişince dövüş değerlerini yeniden hesaplar.
 func (w *World) recalc(p *Player) {
-	p.dv = computeDerived(w.data, p.Class, p.Level, p.alloc, p.inv, p.fx.mul(gamedata.FxVitality, time.Now()))
+	now := time.Now()
+	p.dv = computeDerived(w.data, p.Class, p.Level, p.alloc, p.inv, statMods{
+		vitMul:   p.fx.mul(gamedata.FxVitality, now),
+		hpAdd:    int32(math.Round(p.fx.buffSum(gamedata.BuffCan, now))),
+		armorAdd: int32(math.Round(p.fx.buffSum(gamedata.BuffDefans, now))),
+	})
 	if p.MaxHP != p.dv.MaxHP {
 		p.MaxHP = p.dv.MaxHP
 		p.hpDirty = true
@@ -146,11 +152,12 @@ func (w *World) killPlayer(p *Player) {
 	} else {
 		p.pvpFight = pvpFight{}
 	}
-	hadVit := p.fx.has(gamedata.FxVitality, p.diedAt)
+	// Ölünce bütün etkiler düşer: SC'ler ve Şifacı buff'ları da (Yavuz isteği 17.12.2026).
+	hadStat := p.fx.statSig() != [3]float64{}
 	p.fx = effects{}
 	p.Effects, p.EffectEnds = nil, nil
 	p.lookDirty = true
-	if hadVit {
+	if hadStat {
 		w.recalc(p)
 	}
 	w.dismount(p, time.Now())

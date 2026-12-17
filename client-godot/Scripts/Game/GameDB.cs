@@ -194,6 +194,7 @@ public static class GameDB
             case "parsomen": return "Parşömen";
             case "kutu": return "Kutu";
             case "binek": return "Binek Mührü";
+            case "sc": return "Buff Parşömeni";
             default: return "Eşya";
         }
     }

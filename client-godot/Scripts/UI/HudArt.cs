@@ -6,7 +6,7 @@ using System;
 using Godot;
 using Mmo.Net.Proto;
 
-public static class HudArt
+public static partial class HudArt
 {
     public static readonly Color Gold = new Color(0.93f, 0.76f, 0.38f);
     public static readonly Color GoldDark = new Color(0.52f, 0.37f, 0.14f);
@@ -391,6 +391,7 @@ public static class HudArt
                 ci.DrawLine(c + new Vector2(s * 0.28f, -s * 0.28f), c + new Vector2(-s * 0.28f, s * 0.28f), col, s * 0.1f, true);
                 break;
             default:
+                if (DrawBuffIcon(ci, key, c, s, col, mono)) break;
                 ci.DrawCircle(c, s * 0.3f, col);
                 break;
         }
