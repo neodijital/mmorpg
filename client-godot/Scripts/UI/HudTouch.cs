@@ -1,7 +1,8 @@
 // Oyun ekranındaki dokunmaları dağıtır:
 //   - Sol alt bölgede başlayan dokunma → joystick
 //   - Başka boş yerde başlayan dokunma → kamera (tek parmak döndür, iki parmak yakınlaş)
-//   - Butonlar, sohbet gibi arayüz parçalarının üstündeki dokunmalar → onlara bırakılır
+//   - Butonlar, sohbet gibi arayüz parçalarının üstündeki dokunmalar → onlara bırakılır (skill yuvası parmak
+//     kalkınca çalışır; uzun basınca bilgi kutusu açılır, skill çalışmaz)
 //   - Yere atılan büyüde (Meteor...) nişan alırken: oyun alanındaki ilk parmak daireyi taşır
 // Bilgisayarda fare de dokunma gibi çalışır (project.godot: emulate_touch_from_mouse). Tekerlek = yakınlaş.
 
@@ -51,7 +52,7 @@ public partial class HudTouch : Control
             {
                 if (Blocked(global)) return; // açık pencere/sohbet önce gelir
                 foreach (var b in Buttons)
-                    if (b.TryPress(global))
+                    if (b.TryPress(global, t.Index))
                     {
                         GetViewport().SetInputAsHandled();
                         return;
@@ -75,6 +76,12 @@ public partial class HudTouch : Control
             }
             else
             {
+                foreach (var b in Buttons)
+                    if (b.Release(t.Index))
+                    {
+                        GetViewport().SetInputAsHandled();
+                        return;
+                    }
                 if (t.Index == _aimTouch)
                 {
                     _aimTouch = -1;
@@ -146,6 +153,7 @@ public partial class HudTouch : Control
         {
             _camTouches.Clear();
             _tapStart.Clear();
+            foreach (var b in Buttons) b.CancelHold();
             _aimTouch = -1;
         }
     }

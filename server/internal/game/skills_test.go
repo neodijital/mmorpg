@@ -35,10 +35,10 @@ func TestNewSkillCounts(t *testing.T) {
 		levels[s.Class] = append(levels[s.Class], s.Seviye)
 	}
 	want := map[pb.CharacterClass]int{pb.CharacterClass_CLASS_WARRIOR: 9, pb.CharacterClass_CLASS_ROGUE: 10,
-		pb.CharacterClass_CLASS_MAGE: 10, pb.CharacterClass_CLASS_PRIEST: 10}
+		pb.CharacterClass_CLASS_MAGE: 10, pb.CharacterClass_CLASS_PRIEST: 11} // Şifacı +Koruma Duası (Yavuz isteği 17.12.2026)
 	for c, n := range want {
 		if count[c] != n {
-			t.Errorf("%v: %d skill, belge %d (Savaşçı'da Son Direniş yok)", c, count[c], n)
+			t.Errorf("%v: %d skill, beklenen %d (Savaşçı'da Son Direniş yok, Şifacı'da Koruma Duası var)", c, count[c], n)
 		}
 	}
 	if d.Skills["son_direnis"] != nil {
@@ -200,15 +200,15 @@ func TestRevive(t *testing.T) {
 	}
 }
 
-// Kutsama Dayanıklılığı %10 artırır (azami can artar); Kutsal Alan süre boyunca 2 sn'de bir iyileştirir.
+// Kutsama Can buff'ı verir (azami can +1800, genel.yaml → buff); Kutsal Alan süre boyunca 2 sn'de bir iyileştirir.
 func TestPriestBuffs(t *testing.T) {
 	w := testWorld()
 	priest := skillUser(t, w, 1, "Rahip", pb.CharacterClass_CLASS_PRIEST, 100, 100)
 	ally := skillUser(t, w, 2, "Dost", pb.CharacterClass_CLASS_WARRIOR, 103, 100)
-	day, hp := ally.dv.Stats.Day, ally.MaxHP
+	hp := ally.MaxHP
 	cast(w, priest, "kutsama", ally.ID)
-	if ally.dv.Stats.Day <= day || ally.MaxHP <= hp {
-		t.Fatalf("Kutsama Dayanıklılığı artırmalı: %d → %d", day, ally.dv.Stats.Day)
+	if ally.MaxHP != hp+w.data.Genel.Buff.Can {
+		t.Fatalf("Kutsama azami canı %d artırmalı: %d → %d", w.data.Genel.Buff.Can, hp, ally.MaxHP)
 	}
 	ally.HP = 10
 	cast(w, priest, "kutsal_alan", 0)

@@ -252,6 +252,7 @@ type World struct {
 
 	testBots   []*Player // GM'in /bot ile çağırdığı PvP test botları (testbots.go)
 	botsPaused bool      // /bot dur
+	botBuffs   *bool     // /bot buffli | buffsuz (nil: genel.yaml gm.test_botlari.buff)
 
 	stats *Stats
 }

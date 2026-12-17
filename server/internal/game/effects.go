@@ -57,6 +57,52 @@ func (fx *effects) add(e effect) {
 	fx.list = append(fx.list, e)
 }
 
+// addBuff: buff tipi (atak, can, defans) olan etkiyi ekler. Aynı tipten bir buff varken (SC ya da Şifacı'nınki)
+// üst üste binmez: üstteki daha yüksekse yenisi eklenmez (false), değilse yenisi onun yerine geçer (eşitse süre yenilenir).
+func (fx *effects) addBuff(e effect, now time.Time) bool {
+	g := gamedata.BuffGroup(e.kind)
+	for _, o := range fx.list {
+		if now.Before(o.until) && gamedata.BuffGroup(o.kind) == g && o.value > e.value {
+			return false
+		}
+	}
+	fx.list = slices.DeleteFunc(fx.list, func(o effect) bool { return gamedata.BuffGroup(o.kind) == g })
+	fx.list = append(fx.list, e)
+	return true
+}
+
+// buffSum: bir buff tipinin üstteki değeri (tip başına en fazla bir buff olur).
+func (fx *effects) buffSum(group string, now time.Time) float64 {
+	var s float64
+	for _, k := range gamedata.BuffKinds(group) {
+		s += fx.sum(k, now)
+	}
+	return s
+}
+
+// statSig: listedeki (süresi dolmuş olsa da) azami can ve defansı değiştiren etkilerin özeti (Kutsama'nın
+// Dayanıklılık'ı, Can ve Defans buff'ları). expire'dan önce ve sonra farklıysa recalc gerekir.
+func (fx *effects) statSig() [3]float64 {
+	var s [3]float64
+	for _, e := range fx.list {
+		switch {
+		case e.kind == gamedata.FxVitality:
+			s[0] += e.value
+		case gamedata.BuffGroup(e.kind) == gamedata.BuffCan:
+			s[1] += e.value
+		case gamedata.BuffGroup(e.kind) == gamedata.BuffDefans:
+			s[2] += e.value
+		}
+	}
+	return s
+}
+
+// statFx: tür azami canı ya da defansı değiştirir mi (recalc gerekir).
+func statFx(kind string) bool {
+	g := gamedata.BuffGroup(kind)
+	return kind == gamedata.FxVitality || g == gamedata.BuffCan || g == gamedata.BuffDefans
+}
+
 func (fx *effects) remove(pred func(kind string) bool) bool {
 	n := len(fx.list)
 	fx.list = slices.DeleteFunc(fx.list, func(e effect) bool { return pred(e.kind) })
@@ -172,6 +218,21 @@ func (w *World) applyEffect(caster *Player, target *Entity, fx *effects, se game
 		}
 	}
 	e := effect{kind: se.Tur, until: now.Add(d), value: se.Oran}
+	if se.PvpOran != 0 && target.Kind == KindPlayer && caster != nil && caster.ID != target.ID {
+		e.value = se.PvpOran // oyuncuya karşı ayrı oran (Zayıflatan Kesik)
+	}
+	if gamedata.BuffGroup(se.Tur) != "" {
+		// SC ve Şifacı buff'ları: değer genel.yaml → buff'tan; aynı tipten olanlar üst üste binmez.
+		e.value = w.data.Genel.Buff.Value(se.Tur)
+		if caster != nil {
+			e.source = caster.ID
+		}
+		if !fx.addBuff(e, now) {
+			return false
+		}
+		syncFx(target, fx, now)
+		return true
+	}
 	if caster != nil {
 		e.source = caster.ID
 		if se.Tur == gamedata.FxShield {
@@ -218,14 +279,26 @@ func (w *World) breakInvisibility(p *Player) {
 
 // updateEffects: süresi dolan etkileri atar (her tick).
 func (w *World) updatePlayerEffects(p *Player, now time.Time) {
-	vit := p.fx.has(gamedata.FxVitality, now)
+	sig := p.fx.statSig()
 	if p.fx.expire(now) {
 		syncFx(&p.Entity, &p.fx, now)
 		p.stateDirty = true
-		if vit != p.fx.has(gamedata.FxVitality, now) {
+		if sig != p.fx.statSig() {
 			w.recalc(p)
 		}
 	}
+}
+
+// buffStatsChanged: azami can/defans buff'ı geldi ya da gitti. Azami can artınca can da o kadar artar (buff canı
+// "ekler"); azalınca can yeni azamiye kırpılır.
+func (w *World) buffStatsChanged(p *Player) {
+	old, hp := p.MaxHP, p.HP
+	w.recalc(p)
+	if p.MaxHP > old && !p.Dead {
+		p.HP = min(p.MaxHP, hp+(p.MaxHP-old))
+		p.hpDirty = true
+	}
+	p.stateDirty = true
 }
 
 func (w *World) updateMonsterEffects(m *Monster, now time.Time) {
