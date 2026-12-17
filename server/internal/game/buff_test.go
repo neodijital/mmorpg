@@ -177,3 +177,82 @@ func TestGMGivesScrolls(t *testing.T) {
 		}
 	}
 }
+
+// Şifacı: Kutsama (Can buff'ı) ve Koruma Duası (Defans buff'ı) SC'lerle aynı değerde, aynı tipte üst üste binmez.
+func TestPriestBuffsMatchScrolls(t *testing.T) {
+	w := detPvPWorld()
+	pr := fighterOf(t, w, 1, "Rahip", 1, pb.CharacterClass_CLASS_PRIEST, 100, 100)
+	ally := fighterOf(t, w, 2, "Dost", 1, pb.CharacterClass_CLASS_WARRIOR, 103, 100)
+	b := w.data.Genel.Buff
+	for kod, fx := range map[string]string{"kutsama": gamedata.FxSifaciCan, "koruma_duasi": gamedata.FxSifaciDefans} {
+		sk := w.data.Skills[kod]
+		if sk == nil || sk.Class != pb.CharacterClass_CLASS_PRIEST || len(sk.Etkiler) != 1 || sk.Etkiler[0].Tur != fx ||
+			sk.Etkiler[0].Sure != b.Sure || sk.TargetKind() != "dost" {
+			t.Fatalf("%s: Şifacı'nın dosta %s buff'ı (%v sn) olmalı: %+v", kod, fx, b.Sure, sk)
+		}
+	}
+	// Şifacı'nın atak buff'ı yok.
+	for _, sk := range w.data.SkillsByClass[pb.CharacterClass_CLASS_PRIEST] {
+		for _, e := range sk.Etkiler {
+			if e.Tur == gamedata.FxScAtak || (e.Tur == gamedata.FxAttack && e.Oran > 0) {
+				t.Fatalf("Şifacı atak buff'ı veremez: %s", sk.Kod)
+			}
+		}
+	}
+
+	max0, arm0 := ally.MaxHP, ally.dv.Armor
+	readScroll(t, w, ally, "can_sc")
+	cast(w, pr, "kutsama", ally.ID)
+	if ally.MaxHP != max0+b.Can || ally.fx.has(gamedata.FxScCan, time.Now()) || !ally.fx.has(gamedata.FxSifaciCan, time.Now()) {
+		t.Fatalf("Can SC + Kutsama binmemeli (eşit: yenisi kalır): azami %d → %d, %v", max0, ally.MaxHP, ally.Effects)
+	}
+	clear(pr.cooldowns)
+	pr.gcdUntil = time.Time{}
+	cast(w, pr, "koruma_duasi", ally.ID)
+	readScroll(t, w, ally, "defans_sc")
+	if ally.dv.Armor != arm0+b.Defans || !ally.fx.has(gamedata.FxScDefans, time.Now()) || ally.fx.has(gamedata.FxSifaciDefans, time.Now()) {
+		t.Fatalf("Koruma Duası + Defans SC binmemeli: defans %d → %d, %v", arm0, ally.dv.Armor, ally.Effects)
+	}
+	readScroll(t, w, ally, "atak_sc")
+	if len(ally.Effects) != 3 {
+		t.Fatalf("üç tip birlikte durmalı: %v", ally.Effects)
+	}
+}
+
+// Test botları: buff'lı modda SC okur, Şifacı botu dostlarına Can/Defans buff'ı verir; buff'sız modda hiçbiri.
+func TestBotsBuffMode(t *testing.T) {
+	w, gm := botWorld(t)
+	w.data.Genel.GM.TestBotlari.Buff = true
+	w.handleBotCommand(gm, []string{"buffli"})
+	now := time.Now()
+	for _, b := range w.testBots {
+		if b.fx.buffSum(gamedata.BuffAtak, now) == 0 || b.fx.buffSum(gamedata.BuffCan, now) == 0 || b.fx.buffSum(gamedata.BuffDefans, now) == 0 {
+			t.Fatalf("%s üç SC'yi de okumalı: %v", b.Name, b.Effects)
+		}
+	}
+	// Şifacı botu SC'si olmayan dosta Can buff'ı verir.
+	var pr *Player
+	for _, b := range w.testBots {
+		if b.bot.friendly && b.Class == pb.CharacterClass_CLASS_PRIEST {
+			pr = b
+		}
+	}
+	gm.X, gm.Z = pr.X+2, pr.Z
+	w.botsPaused = false
+	h := w.pvpMap(pr.X, pr.Z)
+	if !w.botBuffAllies(pr, h, time.Now()) || !gm.fx.has(gamedata.FxSifaciCan, time.Now()) {
+		t.Fatalf("Şifacı botu GM'e Can buff'ı vermeli: %v", gm.Effects)
+	}
+
+	w.handleBotCommand(gm, []string{"buffsuz"})
+	for _, b := range w.testBots {
+		if len(b.fx.list) != 0 || countItem(b, "can_sc") != 0 {
+			t.Fatalf("buff'sız botta buff/SC olmamalı: %s %v", b.Name, b.Effects)
+		}
+	}
+	for _, b := range w.testBots {
+		if b.Class == pb.CharacterClass_CLASS_PRIEST && w.botBuffAllies(b, h, time.Now()) {
+			t.Fatal("buff'sız modda Şifacı botu buff vermemeli")
+		}
+	}
+}

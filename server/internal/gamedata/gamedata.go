@@ -344,6 +344,7 @@ type TestBotlari struct {
 	Gorus             float64 `yaml:"gorus"`               // düşmanı bu kadar metreden fark eder
 	DirilmeSn         float64 `yaml:"dirilme_sn"`          // ölünce bu kadar saniye sonra kampında dirilir
 	DusmanUzaklik     float64 `yaml:"dusman_uzaklik"`      // düşman botlar GM'in bu kadar metre önünde doğar
+	Buff              bool    `yaml:"buff"`                // true: botlar SC okur, Şifacı botu dostlarına buff verir
 }
 
 // ---------------- siniflar.yaml ----------------

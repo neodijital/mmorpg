@@ -280,3 +280,6 @@ gm:
     gorus: 50
     dirilme_sn: 5
     dusman_uzaklik: 40
+    # true: botlar Atak/Defans/Can SC okur, Şifacı botu dostlarına Can ve Defans buff'ı verir. Oyunda /bot buffli ve
+    # /bot buffsuz ile değiştirilir (Yavuz isteği 17.12.2026).
+    buff: true

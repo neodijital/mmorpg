@@ -439,19 +439,34 @@ yetenekler:
     aciklama: "Seçtiğin yere meteor düşer: 6 m çevresine saldırı × 2,0 alev."
 
   # ---- Sağlıkçı (4.1) ----
+  # Şifacı'nın buff'ları (Yavuz isteği 17.12.2026): yalnız Can ve Defans; değerleri Can SC / Defans SC ile aynı
+  # (genel.yaml → buff), Can SC ile Can buff'ı, Defans SC ile Defans buff'ı üst üste binmez.
   - kod: kutsama
     ad: Kutsama
     sinif: saglikci
     seviye: 15
     mp: 30
-    bekleme: 10
+    bekleme: 2  # Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 10; partiyi tek tek buff'lamak için kısa)
     menzil: 0
     tur: guclendirme
     alan: tek
     carpan: 0
     etkiler:
-      - { tur: dayaniklilik, oran: 0.1, sure: 1800 }
-    aciklama: "Bir dostun (ya da kendinin) Dayanıklılığı 30 dk %10 artar."
+      - { tur: sifaci_can, sure: 600 }  # Claude önerisi 17.12.2026, iç testte ayarlanacak (önce Dayanıklılık +%10, 30 dk)
+    aciklama: "Can buff'ı: bir dostun (ya da kendinin) azami canı 10 dk +1800. Can SC ile üst üste binmez."
+  - kod: koruma_duasi
+    ad: Koruma Duası
+    sinif: saglikci
+    seviye: 20  # Claude önerisi 17.12.2026, iç testte ayarlanacak (yeni skill)
+    mp: 30      # Claude önerisi 17.12.2026, iç testte ayarlanacak
+    bekleme: 2  # Claude önerisi 17.12.2026, iç testte ayarlanacak
+    menzil: 0
+    tur: guclendirme
+    alan: tek
+    carpan: 0
+    etkiler:
+      - { tur: sifaci_defans, sure: 600 }  # Claude önerisi 17.12.2026, iç testte ayarlanacak
+    aciklama: "Defans buff'ı: bir dostun (ya da kendinin) defansı 10 dk +150. Defans SC ile üst üste binmez."
   - kod: isik_kalkani
     ad: Işık Kalkanı
     sinif: saglikci

@@ -299,7 +299,7 @@ func TestKarar_YeniSkiller(t *testing.T) {
 		"buyu_kesen_vurus": {35, 1.2}, "kor_eden_toz": {45, 0}, "olum_darbesi": {55, 1.5},
 		"donduran_dokunus": {15, 1.2}, "mana_kalkani": {20, 0}, "yildirim_carpmasi": {25, 1.6}, "isinlanma": {30, 0},
 		"zirh_eritme": {35, 0}, "buz_kafesi": {45, 0}, "meteor": {55, 2.0},
-		"kutsama": {15, 0}, "isik_kalkani": {20, 0}, "lanet": {25, 0}, "arindirma": {30, 0}, "halsizlik": {35, 0},
+		"kutsama": {15, 0}, "koruma_duasi": {20, 0}, "isik_kalkani": {20, 0}, "lanet": {25, 0}, "arindirma": {30, 0}, "halsizlik": {35, 0},
 		"diriltme": {45, 0}, "kutsal_alan": {55, 0.5},
 	}
 	for kod, w := range want {

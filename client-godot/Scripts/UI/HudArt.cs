@@ -177,7 +177,8 @@ public static partial class HudArt
             case "zirh_eritme": return "ates";
             case "buz_kafesi": return "buz";
             case "meteor": return "alev_yagmuru";
-            case "kutsama": return "kutsal";
+            case "kutsama": return "sifaci_can";
+            case "koruma_duasi": return "sifaci_defans";
             case "isik_kalkani": return "kutsal";
             case "lanet": return "zehir";
             case "arindirma": return "sifa";

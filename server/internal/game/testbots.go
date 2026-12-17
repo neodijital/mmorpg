@@ -59,7 +59,9 @@ const botHelp = `PvP test botları (yalnız PvP haritasında):
 /bot — yanına kendi ırkından, karşına öbür ırktan 60. seviye botlar çağırır (varsa yenilenir)
 /bot sil — bütün botları kaldırır
 /bot dur — botları dondurur (saldırmaz, yürümez); /bot devam — sürdürür
-/bot durum — botların canı ve kaç kez öldükleri`
+/bot durum — botların canı ve kaç kez öldükleri
+/bot buffli — botlar SC okur, Şifacı botu dostlarına Can/Defans buff'ı verir (varsayılan: genel.yaml gm.test_botlari.buff)
+/bot buffsuz — SC yok, Şifacı buff'ı yok (botlar yeniden çağrılır)`
 
 // handleBotCommand: GM'in /bot komutu.
 func (w *World) handleBotCommand(p *Player, args []string) {
@@ -90,6 +92,9 @@ func (w *World) handleBotCommand(p *Player, args []string) {
 	case "yardim", "?":
 		w.sendSystem(p, botHelp)
 		return
+	case "buffli", "buffsuz":
+		on := sub == "buffli"
+		w.botBuffs = &on
 	case "":
 	default:
 		w.sendSystem(p, botHelp)
@@ -142,8 +147,12 @@ func (w *World) handleBotCommand(p *Player, args []string) {
 		}
 	}
 	w.log.Info("test botları çağrıldı", "gm", p.Name, "dost", nf, "dusman", ne)
-	w.sendSystem(p, fmt.Sprintf("%d dost ve %d düşman test botu geldi (%d. seviye, +%d %d. seviye eşya). "+
-		"Puan yazılmaz. /bot sil ile kaldır, /bot dur ile dondur.", nf, ne, level, cfg.Arti, cfg.EsyaSeviyesi))
+	buffs := "buff'sız"
+	if w.botBuffsOn() {
+		buffs = "buff'lı (SC + Şifacı)"
+	}
+	w.sendSystem(p, fmt.Sprintf("%d dost ve %d düşman test botu geldi (%d. seviye, +%d %d. seviye eşya, %s). "+
+		"Puan yazılmaz. /bot sil ile kaldır, /bot dur ile dondur.", nf, ne, level, cfg.Arti, cfg.EsyaSeviyesi, buffs))
 }
 
 // botFrontSpot: düşmanların toplanacağı yer: GM'in dist metre önü. Orası kaya/göl ise ya da oraya ancak uzun bir
@@ -245,6 +254,13 @@ func (w *World) spawnTestBot(owner *Player, friendly bool, index int, class pb.C
 	if cfg.Iksir > 0 && b.mpPotion != "" && (class == pb.CharacterClass_CLASS_MAGE || class == pb.CharacterClass_CLASS_PRIEST) {
 		p.inv.Add(d, b.mpPotion, cfg.Iksir)
 	}
+	if w.botBuffsOn() {
+		for _, it := range d.ItemOrder {
+			if it.IsBuffScroll() {
+				p.inv.Add(d, it.Kod, 20)
+			}
+		}
+	}
 	if len(d.Binek.Order) > 0 { // ilk (en sıradan) binek
 		b.mount = d.Binek.Order[0].Kod
 		p.progress.Mounts = []string{b.mount}
@@ -266,6 +282,7 @@ func (w *World) spawnTestBot(owner *Player, friendly bool, index int, class pb.C
 	})
 	w.recalc(p)
 	p.HP, p.MP = p.MaxHP, p.dv.MaxMP
+	w.botScrolls(p)
 
 	w.players[p.ID] = p
 	w.byName[strings.ToLower(name)] = p
@@ -410,6 +427,7 @@ func (w *World) botTick(p *Player, now time.Time, dt float32) {
 	}
 	w.botPotions(p, now)
 	if !now.Before(b.nextThink) {
+		w.botScrolls(p)
 		b.nextThink = now.Add(botThinkEvery)
 		w.botThink(p, now)
 	}
@@ -434,6 +452,29 @@ func (w *World) botPotions(p *Player, now time.Time) {
 		use(b.hpPotion)
 	case p.dv.MaxMP > 0 && float64(p.MP) < float64(p.dv.MaxMP)*0.25 && b.mpPotion != "":
 		use(b.mpPotion)
+	}
+}
+
+// botBuffsOn: botlar SC okur ve Şifacı botu buff verir mi (/bot buffli|buffsuz, yoksa genel.yaml).
+func (w *World) botBuffsOn() bool {
+	if w.botBuffs != nil {
+		return *w.botBuffs
+	}
+	return w.data.Genel.GM.TestBotlari.Buff
+}
+
+// botScrolls: üstünde olmayan tipin SC'sini okur (çantada varsa).
+func (w *World) botScrolls(p *Player) {
+	if p.Dead {
+		return
+	}
+	now := time.Now()
+	for i, s := range p.inv.Slots {
+		it := w.data.Items[s.ID]
+		if it == nil || !it.IsBuffScroll() || s.Count <= 0 || p.fx.buffSum(gamedata.BuffGroup(it.Buff), now) > 0 {
+			continue
+		}
+		w.useBuffScroll(p, i, it)
 	}
 }
 
@@ -523,7 +564,7 @@ func (w *World) botThink(p *Player, now time.Time) {
 				}
 			case gamedata.SkillBuff:
 				if sk.Temizle || d > 20 || slices.ContainsFunc(sk.Etkiler, func(e gamedata.SkillEffect) bool {
-					return e.Tur == gamedata.FxInvisible
+					return e.Tur == gamedata.FxInvisible || gamedata.BuffGroup(e.Tur) != "" // Can/Defans buff'ı botSupport'ta
 				}) {
 					continue
 				}
@@ -566,7 +607,7 @@ func (w *World) botSupport(p *Player, h *gamedata.Harita, now time.Time) bool {
 		}
 	}
 	if len(heal) == 0 && len(revive) == 0 {
-		return false
+		return w.botBuffAllies(p, h, now)
 	}
 	if p.fx.stunned(now) || p.fx.has(gamedata.FxSilence, now) {
 		return false
@@ -595,7 +636,7 @@ func (w *World) botSupport(p *Player, h *gamedata.Harita, now time.Time) bool {
 		}
 	}
 	if hurt == nil {
-		return false
+		return w.botBuffAllies(p, h, now)
 	}
 	for _, sk := range heal {
 		if !w.skillReady(p, sk, now) {
@@ -617,6 +658,33 @@ func (w *World) botSupport(p *Player, h *gamedata.Harita, now time.Time) bool {
 	for _, sk := range heal {
 		if w.skillReady(p, sk, now) && !within(p.X, p.Z, hurt.X, hurt.Z, w.skillRange(p, sk)*0.8) {
 			b.goal = &[2]float32{hurt.X, hurt.Z}
+			return true
+		}
+	}
+	return false
+}
+
+// botBuffAllies: buff'lı modda Şifacı botu, Can ya da Defans buff'ı olmayan dostuna (kendisi dahil) Kutsama ve
+// Koruma Duası verir. Bir şey yaptıysa true.
+func (w *World) botBuffAllies(p *Player, h *gamedata.Harita, now time.Time) bool {
+	if !w.botBuffsOn() || p.fx.stunned(now) || p.fx.has(gamedata.FxSilence, now) {
+		return false
+	}
+	for _, sk := range p.bot.skills {
+		if sk.Tur != gamedata.SkillBuff || len(sk.Etkiler) == 0 || !w.skillReady(p, sk, now) {
+			continue
+		}
+		g := gamedata.BuffGroup(sk.Etkiler[0].Tur)
+		if g == "" {
+			continue
+		}
+		rng := w.skillRange(p, sk)
+		for _, op := range w.players {
+			if op.Dead || op.Faction != p.Faction || !h.Contains(op.X, op.Z) || !within(p.X, p.Z, op.X, op.Z, rng) ||
+				op.fx.buffSum(g, now) >= w.data.Genel.Buff.Value(sk.Etkiler[0].Tur) {
+				continue
+			}
+			w.castBot(p, sk, op.ID, nil)
 			return true
 		}
 	}
