@@ -320,6 +320,30 @@ python vadi_yurunur.py vadi.json ../../client-godot/Harita cikti/
 Sunucu ayrıca, iki konum arasındaki düz çizgi bir duvarın köşesini kesiyorsa küçük bir ızgara araması yapar
 (`terrain.Grid.Reachable`): istemci köşede kayarak dönerken geri çekilmez. İstemci duvara çarpınca eksenlerde ve 25°/50°/75°
 sapan yönlerde kayar (`LocalPlayer.Blocked`).
+## Kalenin ortasındaki meydan (`kale_meydan.py` + `meydan_harita.py`)
+
+Aralık 2026'da kalenin ortasındaki Meshy yapıları (mavi çatılı üç iç şato, arena, aradaki bahçeler ve ağaçlar) kaldırıldı;
+yerinde ~6.000 m²'lik düz taş meydan var, pazar (Agora) onun ortasında. Surlar, anıt ve kenardaki yapılar aynı.
+`kale_kur.py`'nin kaynak dosyaları (Meshy blend'leri) gerekmez: araç var olan `vadi_kale.glb`'yi düzenler.
+
+```
+pip install bpy numpy scipy matplotlib pillow trimesh embreex
+git show <eski sürüm>:client-godot/Harita/vadi_kale.glb > eski_kale.glb       # meydan açılmamış kale
+python kale_meydan.py -- vadi.json eski_kale.glb yeni/vadi_kale.glb [maske.png]
+python meydan_harita.py -- vadi.json <vadi.glb + yeni/vadi_kale.glb + eski vadi_harita.jpg olan klasör> yeni/vadi_kale.glb.maske.npy
+python vadi_yurunur.py vadi.json <aynı klasör> cikti/
+```
+
+- Alan `vadi.json → meydan.cokgen` (kale planı koordinatı). İçinde ortası kalan her yüksek yapı (1 m'den yüksek bitişik
+  bölge) taşan kısmıyla birlikte silinir; ortası dışarıda kalan yapı (sur, anıt, kenardaki şato, çeşmeli meydan) korunur.
+- Silinen yere tek parça "Meydan" zemini (y = 0,04) gelir; istemci onu `Doga/sehir.gdshader` ile arnavut kaldırımı çizer
+  (`Island.cs → BuildCitadel`). Kesik kenarda kalan bahçe/kaldırım meydandan 0,3-0,9 m yüksek: kenarından meydana dik bir
+  taş "etek" iner (havada kâğıt gibi durmasın).
+- `meydan_harita.py` mini haritanın (`vadi_harita.jpg`) yalnız meydan kısmını yeniden çizer; `vadi_yurunur.py` `vadi.ada`'yı
+  yeniden üretir (meydan dışında hiçbir hücre değişmez). Çıktıları `client-godot/Harita/` ve `server/data/arazi/` altına koy.
+- Pazar meydanı `genel.yaml → pazar.alan` çokgenin içinde kalmalı; Tellal ve dirilme noktası da orada (`sehir`).
+- Görmek için: `godot --path client-godot -- --oto-test --meydan --sunucu=127.0.0.1`.
+
 ## İki ayaklı binek kuşu (`binek_kus.py`)
 
 `binek.py`'nin iki ayaklı sürümü: iki bacağı (uyluk, inik, ayak), gövde, boyun, baş, kuyruk ve iki kanadı iskeletler;

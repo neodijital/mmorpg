@@ -101,6 +101,17 @@ public static class Island
         var mats = new Dictionary<Material, Material>();
         foreach (var mi in meshes)
         {
+            // Kalenin ortasındaki meydan (tools/meshy/kale_meydan.py): ortadaki yapıların yerine düz zemin, taş döşeme
+            // gölgelendiricisiyle (her yer arnavut kaldırımı; pazar meydanının döşemesi üstünde, Bazaar.cs).
+            if (mi.Name.ToString().StartsWith("Meydan"))
+            {
+                var aabb = mi.GetAabb();
+                var c = new Vector2(aabb.GetCenter().X, aabb.GetCenter().Z);
+                mi.MaterialOverride = CityMaterial(c, 4000f, 0f, -10f);   // halka meydan ve cadde yok: düz kaldırım
+                mi.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+                mi.VisibilityRangeEnd = 420f;
+                continue;
+            }
             bool small = mi.Name.ToString().StartsWith("Yapi_");
             // Kale parçaları 64 m, anıt ve yapılar tek parça: uzaktakiler çizilmez, gölgeyi yalnız yakındakiler atar.
             mi.VisibilityRangeEnd = small ? 420f : 760f;
@@ -143,8 +154,21 @@ public static class Island
     /// Fener direkleri: [[x, z, yön derece], ...] (kale_kur.py). Tek MultiMesh.
     static void BuildLanterns(Node3D parent, string jsonPath)
     {
-        if (!FileAccess.FileExists(jsonPath) || !ResourceLoader.Exists(CityDecor.LanternPath)) return;
+        if (!FileAccess.FileExists(jsonPath)) return;
         var data = Json.ParseString(FileAccess.GetFileAsString(jsonPath)).AsGodotArray();
+        var spots = new List<Vector3>();
+        for (int i = 0; i < data.Count; i++)
+        {
+            var e = data[i].AsGodotArray();
+            spots.Add(new Vector3((float)e[0].AsDouble(), (float)e[1].AsDouble(), (float)e[2].AsDouble()));
+        }
+        Lanterns(parent, "KaleFenerleri", spots);
+    }
+
+    /// Meshy fener direkleri (Doga/Sehir/fener.glb) tek MultiMesh olarak: her biri (x, z, yön derece; kolun baktığı yön).
+    public static void Lanterns(Node3D parent, string name, List<Vector3> spots)
+    {
+        if (spots.Count == 0 || !ResourceLoader.Exists(CityDecor.LanternPath)) return;
         var tmp = ResourceLoader.Load<PackedScene>(CityDecor.LanternPath).Instantiate<Node3D>();
         var list = new List<MeshInstance3D>();
         Collect(tmp, list);
@@ -154,17 +178,16 @@ public static class Island
         for (Node c = mi; c != null && c != tmp; c = c.GetParent())
             if (c is Node3D c3) local = c3.Transform * local;
         tmp.Free();
-        if (mesh == null || data.Count == 0) return;
-        var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = mesh, InstanceCount = data.Count };
-        for (int i = 0; i < data.Count; i++)
+        if (mesh == null) return;
+        var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = mesh, InstanceCount = spots.Count };
+        for (int i = 0; i < spots.Count; i++)
         {
-            var e = data[i].AsGodotArray();
-            float x = (float)e[0].AsDouble(), z = (float)e[1].AsDouble(), yaw = Mathf.DegToRad((float)e[2].AsDouble());
+            float x = spots[i].X, z = spots[i].Y, yaw = Mathf.DegToRad(spots[i].Z);
             mm.SetInstanceTransform(i, new Transform3D(new Basis(Vector3.Up, yaw), new Vector3(x, Terrain.Height(x, z) - 0.05f, z)) * local);
         }
         parent.AddChild(new MultiMeshInstance3D
         {
-            Name = "KaleFenerleri",
+            Name = name,
             Multimesh = mm,
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
             VisibilityRangeEnd = 260f,
