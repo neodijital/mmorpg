@@ -89,6 +89,8 @@ public partial class WorldBuilder : Node3D
             if (c.Half > 0) Castle.Build(node, c);
         // Sunucunun yaylalarına Meshy platosu (Plateaus.cs).
         Plateaus.Build(node, m.Id, terrain);
+        // Haritaya konan hazır model (Düello Arenası; MapModels.cs).
+        if (m.Model != null) MapModels.Build(node, m.Model, terrain);
         // Şehirde fener direkleri (CityDecor.cs). Hazır kalede fenerler kale_kur.py'nin yerlerinde (Island.cs).
         if (city.HasValue && !(terrain != null && terrain.HasHeightmap && Island.HasCitadel))
             CityDecor.Build(node, city.Value, Mathf.Max(12f, m.CityRadius * 0.4f), th.PathWidth,

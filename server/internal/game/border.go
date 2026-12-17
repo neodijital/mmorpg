@@ -254,4 +254,5 @@ func (w *World) LoadWorldState(kv map[string][]byte) {
 		_ = json.Unmarshal(v, &w.raceBonus)
 	}
 	w.loadPvPAwards(kv)
+	w.loadDuel(kv)
 }

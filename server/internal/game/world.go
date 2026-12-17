@@ -140,6 +140,11 @@ type Player struct {
 	gmQuery string          // son /ver araması
 	gmGiven map[string]bool // o aramayla verilmiş eşyalar (aynı komut sıradakileri getirir)
 
+	// Düello Sezonu (duel.go): açık maçı ve maçtan önceki hâli (maç bitince geri yüklenir).
+	duel      *duelLive
+	duelSaved *duelSaved
+	duelLevel int32 // maçtaki seviye (duello.yaml → degerler.seviye)
+
 	bot *testBot // PvP test botu ise yapay zekâsı (testbots.go); gerçek oyuncuda nil
 }
 
@@ -257,6 +262,8 @@ type World struct {
 	testBots   []*Player // GM'in /bot ile çağırdığı PvP test botları (testbots.go)
 	botsPaused bool      // /bot dur
 	botBuffs   *bool     // /bot buffli | buffsuz (nil: genel.yaml gm.test_botlari.buff)
+
+	duel duelRuntime // Düello Sezonu (duel.go)
 
 	stats *Stats
 }
@@ -557,6 +564,7 @@ func (w *World) removePlayer(p *Player, reason string) {
 	}
 	w.partyOnRemove(p)
 	w.tradeOnRemove(p)
+	w.duelOnRemove(p) // maçtaysa maçı bırakır, maçtan önceki hâline döner (kaydedilmeden önce)
 	w.grid.Remove(&p.Entity)
 	delete(w.players, p.ID)
 	if w.byAccount[p.char.AccountID] == p {
@@ -661,6 +669,12 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 		w.handlePartyLeader(p, m.PartyLeaderReq)
 	case *pb.Envelope_MountToggleReq:
 		w.handleMountToggle(p, m.MountToggleReq)
+	case *pb.Envelope_DuelInfoReq:
+		w.handleDuelInfo(p)
+	case *pb.Envelope_DuelRegisterReq:
+		w.handleDuelRegister(p)
+	case *pb.Envelope_EventListReq:
+		w.handleEventList(p)
 	case *pb.Envelope_CompanionToggleReq:
 		w.handleCompanionToggle(p, m.CompanionToggleReq)
 	case *pb.Envelope_TradeReq:
@@ -700,7 +714,7 @@ func (w *World) handleMove(p *Player, req *pb.MoveRequest) {
 	allowed := w.cfg.MoveSpeed*w.speedMul(p, now)*dt*1.25 + 0.5 // ağ gecikmesi için pay; binekte daha hızlı
 	dx, dz := nx-p.X, nz-p.Z
 	dist := float32(math.Sqrt(float64(dx*dx + dz*dz)))
-	if dist > allowed || !w.sameMap(p.X, p.Z, nx, nz) || !w.canWalk(p, nx, nz) || !w.jungleAllows(p, nx, nz) {
+	if dist > allowed || !w.sameMap(p.X, p.Z, nx, nz) || !w.canWalk(p, nx, nz) || !w.jungleAllows(p, nx, nz) || !w.duelAllows(p, nx, nz) {
 		w.stats.Corrections.Add(1)
 		w.correct(p)
 		p.lastMove = now
@@ -756,6 +770,10 @@ func (w *World) handleChat(p *Player, req *pb.ChatSend) {
 	}
 	p.lastChat = now
 	if w.handleGMCommand(p, text) {
+		return
+	}
+	if isRecallCommand(text) && p.duel != nil {
+		w.sendSystem(p, "Düello maçında dönüş kullanılamaz; maç bitince geldiğin yere dönersin.")
 		return
 	}
 	if isRecallCommand(text) {
@@ -828,6 +846,7 @@ func (w *World) doTick() {
 		w.updateChests(now)
 		w.updateBosses(now)
 		w.updateEvents(now)
+		w.updateDuel(now)
 		w.updateParties(now)
 		w.updateTrades(now)
 		w.updateMapQuests()
@@ -872,6 +891,11 @@ func (w *World) doTick() {
 				w.sendPartyStateTo(p, w.partyStateMsg(pt)) // yeniden bağlanınca partiyi görsün
 			}
 			p.mountDirty = true
+			if p.duel == nil {
+				w.duelLoginNote(p)
+			} else if p.duel != nil {
+				w.sendDuelState(p.duel) // yeniden bağlandı
+			}
 		}
 		var upd *pb.WorldUpdate
 		ensure := func() {

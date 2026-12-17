@@ -320,6 +320,19 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   eşyanın "Yükselt" düğmesiyle açılmaya devam eder). Yerine gerçek parayla alınacak eşyalar için **Store** kutucuğu geldi;
   şimdilik "YAKINDA" rozetli ve basınca "Store: yakında geliyor" der. Satış Google Play Billing ve App Store (StoreKit 2)
   üzerinden yapılacak, satın alma sunucuda doğrulanıp eşya sunucudan verilecek. Deneme: `--oto-test --store`.
+- **Düello Sezonu ve Etkinlikler penceresi (0.64.0, Yavuz kurgusu 17.12.2026):** haftalık 1'e 1 eleme turnuvası
+  ([server/data/duello.yaml](server/data/duello.yaml)). Kayıt Pazartesi 00:00 – Salı 18:00 (en az 35. sv, hesap başı bir
+  karakter), Salı 18:00'de kura; turlar Salı–Cuma akşamları, yarı final Cumartesi, final ve 3.lük maçı Pazar. Her turun iki
+  saati var; eşleşmeden sonra sistem her maça bu saatlerden birini verir (oyuncu seçmez), saat sohbette, menü → Etkinlikler →
+  Düello'da yazar. Maç saatinde davet gelir; 3 dk içinde gelmeyen elenir (ikisi de gelmezse ikisi de; final/3.lükte rastgele).
+  Maçta sınıf yok: herkes aynı turnuva değerleriyle (60 sv, 9000 can, 400 saldırı, 200 zırh) ve aynı 6 skill'le dövüşür
+  (Düello Vuruşu, Atılış, Sersemletme, Kalkan, İyileştirme, Ani Hasar); kendi ekipmanı, buff'ları, iksir/SC/binek kapalı.
+  Maç en çok 3 dk; süre dolarsa can yüzdesi yüksek olan, eşitse çok hasar veren, o da eşitse rastgele kazanır. Arena:
+  Yavuz'un gönderdiği Tripo modelinden (`tools/meshy/arena_hazirla.py` → `client-godot/Harita/duello_arena.glb`), her maç
+  ayrı örnek. Ödül: her galibiyet Düello Can SC (+1000 can) + Düello Defans SC (+100 zırh); sezon sonu 1. 5, 2. 2, 3. 1
+  Koruma Tılsımı (çevrimdışıysa teslimata). Menüdeki **Etkinlikler** penceresi bütün etkinlikleri listeler: önce
+  katıldıkların, sonra yaklaşanlar en yakından itibaren (saatler İstanbul saati). Hızlı deneme: sunucu
+  `DIYARLAR_DUELLO_TEST=1` (+`_KAYIT_SN`, `_TUR_SN`), rakip `bot -n 1 -version 6 -fight=false -duello`, istemci `--oto-test --duello`.
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;
   `server/guncelleme/` klasöründe daha yeni bir APK varsa "Güncelle" der ve tarayıcıyla indirtir. APK depoda tutulmaz
   (GitHub 100 MB sınırı): PR main'e birleşince GitHub Actions APK'yı derleyip GitHub Releases'e ekler, sunucunun otomatik güncelleme betiği oradan kendisi indirir.

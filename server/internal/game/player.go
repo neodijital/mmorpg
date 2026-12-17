@@ -12,7 +12,11 @@ import (
 func (p *Player) fighter() fighter {
 	now := time.Now()
 	def := p.borderDefense() // Sınır Savaşı'nda sayıca az olan ırk
-	return fighter{Level: p.Level, Dex: p.dv.Stats.Cev, Crit: p.dv.Crit, Class: p.Class, Res: p.dv.Res.scaled(def),
+	lv, class := p.Level, p.Class
+	if p.duel != nil { // Düello Sezonu: sınıfsız, herkes aynı seviyede (duel.go)
+		lv, class = p.duelLevel, pb.CharacterClass_CLASS_NONE
+	}
+	return fighter{Level: lv, Dex: p.dv.Stats.Cev, Crit: p.dv.Crit, Class: class, Res: p.dv.Res.scaled(def),
 		Attack:   int32(math.Round(float64(p.dv.Attack) * p.fx.mul(gamedata.FxAttack, now))),
 		PhysMul:  1 + p.fx.buffSum(gamedata.BuffAtak, now),
 		Armor:    int32(math.Round(float64(p.dv.Armor) * p.fx.mul(gamedata.FxArmor, now) * def)),
@@ -28,6 +32,13 @@ func (w *World) recalc(p *Player) {
 		hpAdd:    int32(math.Round(p.fx.buffSum(gamedata.BuffCan, now))),
 		armorAdd: int32(math.Round(p.fx.buffSum(gamedata.BuffDefans, now))),
 	})
+	if p.duel != nil {
+		// Düello Sezonu: karakterin sınıfı, seviyesi, ekipmanı ve buff'ları yok sayılır; herkes duello.yaml →
+		// degerler ile dövüşür (görünüşü değişmez).
+		s := w.data.Duel.Degerler
+		p.dv = derived{Stats: gamedata.Stats{Cev: s.Ceviklik}, MaxHP: s.Can, MaxMP: s.MP, Attack: s.Saldiri, Armor: s.Zirh, Crit: s.Kritik}
+		p.duelLevel = s.Seviye
+	}
 	if p.MaxHP != p.dv.MaxHP {
 		p.MaxHP = p.dv.MaxHP
 		p.hpDirty = true
@@ -167,6 +178,10 @@ func (w *World) damagePlayer(p *Player, amount int32, now time.Time) {
 	p.hpDirty = true
 	p.stateDirty = true
 	p.lastCombat = now
+	if p.HP == 0 && p.duel != nil {
+		w.duelKO(p) // Düello Sezonu: maç biter; ölüm cezası, PvP puanı yok
+		return
+	}
 	if p.HP == 0 {
 		w.killPlayer(p)
 	}
@@ -222,7 +237,7 @@ func (w *World) killPlayer(p *Player) {
 }
 
 func (w *World) handleRevive(p *Player) {
-	if !p.Dead {
+	if !p.Dead || p.duel != nil { // maçta yenilen, maç bitince eski hâliyle döner
 		return
 	}
 	o := w.data.Genel.Olum
@@ -239,7 +254,7 @@ func (w *World) handleRevive(p *Player) {
 }
 
 func (w *World) teleport(p *Player, x, z float32) {
-	if p.inst != 0 && (p.event == nil || !p.event.cfg.Map.Contains(x, z)) {
+	if p.inst != 0 && (p.event == nil || !p.event.cfg.Map.Contains(x, z)) && (p.duel == nil || !w.data.Duel.Map.Contains(x, z)) {
 		w.setInst(&p.Entity, 0) // örnekten (Jungle odasından) çıktı: ana dünyaya döner
 	}
 	p.X, p.Z = w.grid.Clamp(x, z)
@@ -324,6 +339,21 @@ func (w *World) handleAttack(p *Player, req *pb.AttackRequest) {
 	p.stateDirty = true
 }
 
+// meleeRange / attackInterval: normal saldırının menzili ve aralığı (sınıftan; Düello maçında duello.yaml'dan).
+func (w *World) meleeRange(p *Player) float64 {
+	if p.duel != nil {
+		return w.data.Duel.Degerler.Menzil
+	}
+	return w.data.Classes[p.Class].Menzil
+}
+
+func (w *World) attackInterval(p *Player) float64 {
+	if p.duel != nil {
+		return w.data.Duel.Degerler.SaldiriAraligi
+	}
+	return w.data.Classes[p.Class].SaldiriAraligi
+}
+
 func (w *World) attackRange(p *Player, base float64, f foe) float32 {
 	return float32(base+w.data.Genel.Dovus.MenzilPayi) + f.radius()
 }
@@ -339,9 +369,8 @@ func (w *World) updatePlayerCombat(p *Player, now time.Time) {
 		if !f.ok() {
 			p.target = 0
 			p.stateDirty = true
-		} else if t := f.ent(); now.After(p.nextAttack) && !p.fx.stunned(now) && within(p.X, p.Z, t.X, t.Z, w.attackRange(p, w.data.Classes[p.Class].Menzil, f)) {
-			cl := w.data.Classes[p.Class]
-			p.nextAttack = now.Add(time.Duration(cl.SaldiriAraligi * float64(time.Second)))
+		} else if t := f.ent(); now.After(p.nextAttack) && !p.fx.stunned(now) && within(p.X, p.Z, t.X, t.Z, w.attackRange(p, w.meleeRange(p), f)) {
+			p.nextAttack = now.Add(time.Duration(w.attackInterval(p) * float64(time.Second)))
 			p.lastCombat = now
 			w.breakInvisibility(p)
 			amount, kind := rollHit(w.data, w.rng, p.fighter(), f.fighter(), 1, 0, "")

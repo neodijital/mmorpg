@@ -36,6 +36,10 @@ public partial class HudScreen : UiScreen
     public MountWindow Mounts { get; private set; }
     public GateWindow Gates { get; private set; }
     public PvpWindow Pvp { get; private set; }
+    public EventsWindow Events { get; private set; }
+    public DuelWindow DuelWin { get; private set; }
+    public DuelBanner DuelBanner { get; private set; }
+    bool _duelBar; // Düello maçında: skill barı turnuvanın ortak skill'leri (kaydedilmez)
     public SmithWindow Smith { get; private set; }
     public BankWindow Bank { get; private set; }
     public KahyaWindow Kahya { get; private set; }
@@ -186,12 +190,22 @@ public partial class HudScreen : UiScreen
         UiKit.Corner(PartyFrame, 1f, 0f, new Vector2(24 + 270 + 12, 166), new Vector2(PartyRow.Width, 0)); // boyu satır sayısına göre uzar (boş yer dokunmayı engellemesin)
         Mounts = AddWindow(new MountWindow { Name = "Binek" });
         Gates = AddWindow(new GateWindow { Name = "Gecit" });
+        Events = AddWindow(new EventsWindow { Name = "Etkinlikler" });
+        DuelWin = AddWindow(new DuelWindow { Name = "Duello" });
+        Events.OnOpenDuel = () => { Events.Close(); DuelWin.Request(); };
         Pvp = AddWindow(new PvpWindow { Name = "PvP" });
         Trade = AddWindow(new TradeWindow { Name = "Takas" });
         Chest = new ChestWindow { Name = "Sandik" };
         AddChild(Chest);
         EventBanner = new EventBanner { Name = "EtkinlikSeridi" };
         AddChild(EventBanner);
+        // Düello maçının şeridi: etkinlik şeridiyle aynı yerde (maçtayken etkinlikte olunmaz).
+        DuelBanner = new DuelBanner { Name = "DuelloSeridi" };
+        AddChild(DuelBanner);
+        DuelBanner.AnchorLeft = DuelBanner.AnchorRight = 0.5f;
+        DuelBanner.AnchorTop = DuelBanner.AnchorBottom = 0f;
+        DuelBanner.OffsetLeft = -150; DuelBanner.OffsetRight = 450;
+        DuelBanner.OffsetTop = 24; DuelBanner.OffsetBottom = 110;
         // Üst ortada, sol üstteki karakter panelinin sağında.
         EventBanner.AnchorLeft = EventBanner.AnchorRight = 0.5f;
         EventBanner.AnchorTop = EventBanner.AnchorBottom = 0f;
@@ -300,6 +314,12 @@ public partial class HudScreen : UiScreen
         // Etkinlik daveti ortada pencere açmaz: kenarda yanıp sönen simge (PvP'de, dövüşte de aynı).
         Client.OnEventInvite += inv => EventJoin.Add(inv);
         Client.OnEventStatus += st => EventBanner.Set(st);
+        Client.OnDuelState += st =>
+        {
+            DuelBanner.Set(st);
+            if (st.Active != _duelBar || st.Active) SetupSkills(Client.Me?.Level ?? 1);
+        };
+        _gameMenu.OnEvents = () => { CloseWindows(); Events.Request(); };
         Client.OnEventNotice += n => Ticker.Enqueue(n.Text); // eski sunucu
         Client.OnChat += m => { if (m.Channel == ChatChannel.ChatEvent) Ticker.Enqueue(m.Text); };
         Chat.CanJoinEvent = EventJoin.Has;
@@ -764,6 +784,7 @@ public partial class HudScreen : UiScreen
 
     void SaveBar()
     {
+        if (_duelBar) return;
         if (_barChar != long.MinValue) Settings.SetActionBar(_barChar, _bar, _pvpMode);
     }
 
@@ -821,6 +842,11 @@ public partial class HudScreen : UiScreen
 
     public void OpenActionEditor()
     {
+        if (_duelBar)
+        {
+            Ui.Toast("Düello maçında skill barı değiştirilemez.");
+            return;
+        }
         PlayerCombat.Instance?.CancelAim();
         if (_skillDefs.Count == 0) SetupSkills(Client.Me?.Level ?? 1);
         CloseWindows();
@@ -950,7 +976,7 @@ public partial class HudScreen : UiScreen
             _mp.Set(me.MaxMp > 0 ? (float)me.Mp / me.MaxMp : 0, $"{me.Mp} / {me.MaxMp}");
             float xp = me.ExpNext > 0 ? (float)me.Exp / me.ExpNext : 1;
             _xp.Set(xp, $"Sv {me.Level}   EXP %{xp * 100:0.00}");
-            _death.Visible = me.Dead;
+            _death.Visible = me.Dead && !Client.InDuel; // maçta yenilen dirilmez, maç bitince eski hâliyle döner
             if (me.Dead) _deathText.Text = "Bulunduğun bölgenin girişinde dirilirsin (şehirdeysen şehirde). Kaybettiğin XP geri gelmez.";
             if (me.Level != _lastLevel) SetupSkills(me.Level);
         }
@@ -975,8 +1001,9 @@ public partial class HudScreen : UiScreen
         _myCc.Set(me?.Effects, LocalPlayer.Instance?.Sureler);
         _myBuffs.Set(me?.Effects, LocalPlayer.Instance?.Sureler);
 
-        _partyInviteBtn.Visible = CanInvite(t);
-        _tradeBtn.Visible = t != null && t.Kind == EntityKind.Player && t.EntityId != Client.MyEntityId && !Client.InTrade;
+        _partyInviteBtn.Visible = CanInvite(t) && !Client.InDuel;
+        _tradeBtn.Visible = t != null && t.Kind == EntityKind.Player && t.EntityId != Client.MyEntityId && !Client.InTrade && !Client.InDuel;
+        _modeSwitch.Visible = !Client.InDuel; // maçta yuva modu yok: bar turnuvanın ortak skill'leri
         // "Partiye davet" görünüyorsa Takas onun altına iner.
         float ty = _partyInviteBtn.Visible ? 204 : 132;
         _tradeBtn.OffsetTop = ty; _tradeBtn.OffsetBottom = ty + 64;
@@ -1044,8 +1071,23 @@ public partial class HudScreen : UiScreen
         var c = Client.World?.Character;
         if (c == null || !GameDB.Ready) return;
         _lastLevel = level;
+        if (Client.InDuel)
+        {
+            // Düello maçı: sınıf skill'leri yerine turnuvanın ortak seti, sunucunun verdiği sırayla 1-4 ve 5-8'e.
+            _skillDefs = new List<SkillDef>();
+            foreach (var id in Client.Duel.Skills)
+                if (GameDB.Skill(id) is SkillDef s) _skillDefs.Add(s);
+            _duelBar = true;
+            _bar = DefaultBar();
+            _bar[4] = _bar[5] = ""; // maçta iksir yok
+            _barEditor.Close();
+            ApplySlots();
+            return;
+        }
+        bool wasDuel = _duelBar;
+        _duelBar = false;
         _skillDefs = GameDB.SkillsOf(c.Class);
-        if (c.Id != _barChar) LoadBar(c.Id);
+        if (c.Id != _barChar || wasDuel) LoadBar(c.Id);
         ApplySlots();
     }
 

@@ -43,6 +43,10 @@ func (w *World) snapshot(p *Player) *store.Character {
 	if p.progress != nil {
 		p.char.Progress = p.progress.marshal()
 	}
+	if s := p.duelSaved; s != nil { // Düello maçındayken maçtan önceki yeri ve canı kaydedilir
+		p.char.X, p.char.Z, p.char.MapID = s.x, s.z, w.mapID(s.x, s.z)
+		p.char.HP, p.char.MP = s.hp, s.mp
+	}
 	c := *p.char
 	return &c
 }

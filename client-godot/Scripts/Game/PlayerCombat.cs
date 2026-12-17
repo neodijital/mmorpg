@@ -241,6 +241,8 @@ public partial class PlayerCombat : Node
     public bool Hostile(RemoteEntity e)
     {
         if (e == null || !IsInstanceValid(e) || e.Dead) return false;
+        // Düello maçında yalnız rakip (ırkı ve haritanın PvP ayarı fark etmez); arenada canavar yok.
+        if (Client.InDuel) return e.Kind == EntityKind.Player && e.EntityId == Client.Duel.OpponentId;
         if (e.Kind == EntityKind.Monster) return true;
         if (e.Kind != EntityKind.Player) return false;
         var my = Client.World?.Character?.Faction ?? Faction.None;
@@ -301,7 +303,8 @@ public partial class PlayerCombat : Node
         float bestD = maxDist * maxDist;
         foreach (var e in WorldView.Instance.Entities)
         {
-            if (!IsInstanceValid(e) || e.Kind != EntityKind.Monster || e.Dead) continue;
+            if (!IsInstanceValid(e) || e.Dead) continue;
+            if (Client.InDuel ? !Hostile(e) : e.Kind != EntityKind.Monster) continue; // düelloda kendiliğinden rakibe
             float d = e.GlobalPosition.DistanceSquaredTo(me.GlobalPosition);
             if (d < bestD)
             {

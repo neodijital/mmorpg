@@ -19,10 +19,19 @@ func (w *World) handleUseSkill(p *Player, req *pb.UseSkillRequest) {
 	case p.Dead:
 		w.sendError(p, pb.ResultCode_ERR_DEAD, "ölüyken skill kullanılamaz")
 		return
-	case sk == nil || sk.Class != p.Class:
+	case sk != nil && p.duel != nil && !sk.Duel:
+		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "düello maçında yalnız turnuvanın skill'leri kullanılır")
+		return
+	case sk != nil && sk.Duel && p.duel == nil:
+		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "bu skill yalnız düello maçında kullanılır")
+		return
+	case sk != nil && sk.Duel && p.duel.phase != "dovus":
+		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "dövüş henüz başlamadı")
+		return
+	case sk == nil || (sk.Class != p.Class && !sk.Duel):
 		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "bu skill senin sınıfına ait değil")
 		return
-	case p.Level < sk.Seviye:
+	case p.Level < sk.Seviye && !sk.Duel:
 		w.sendError(p, pb.ResultCode_ERR_LEVEL_TOO_LOW, fmt.Sprintf("%s için %d. seviye gerekli", sk.Ad, sk.Seviye))
 		return
 	case now.Before(p.gcdUntil) || now.Before(p.cooldowns[sk.Kod]):
@@ -237,6 +246,9 @@ func (w *World) selfEffects(p *Player, sk *gamedata.Skill, now time.Time) {
 
 // friendlyTarget: dost skill'inin hedefi; dost oyuncu seçili değilse kendisi.
 func (w *World) friendlyTarget(p *Player, targetID uint32, rng float32) (*Player, bool) {
+	if p.duel != nil {
+		return p, true // düelloda dost yok: iyileştirme ve kalkan hep kendine
+	}
 	t := w.players[targetID]
 	if t == nil || t.Dead || t.Faction != p.Faction || t.inst != p.inst {
 		return p, true
@@ -250,6 +262,9 @@ func (w *World) friendlyTarget(p *Player, targetID uint32, rng float32) (*Player
 
 // alliesAround: (x, z) çevresindeki r metre içindeki, aynı ırktan, ölü olmayan oyuncular.
 func (w *World) alliesAround(p *Player, x, z, r float32) []*Player {
+	if p.duel != nil {
+		return []*Player{p}
+	}
 	var out []*Player
 	w.grid.ForEachNear(p.inst, x, z, 1, func(e *Entity) {
 		if e.Kind == KindPlayer {
@@ -372,7 +387,7 @@ func (w *World) skillMove(p *Player, tx, tz float32) {
 	for i := 1; i <= steps; i++ {
 		f := float32(i) / float32(steps)
 		x, z := p.X+dx*f, p.Z+dz*f
-		if !w.sameMap(p.X, p.Z, x, z) || !w.canWalk(p, x, z) || !w.jungleAllows(p, x, z) {
+		if !w.sameMap(p.X, p.Z, x, z) || !w.canWalk(p, x, z) || !w.jungleAllows(p, x, z) || !w.duelAllows(p, x, z) {
 			break
 		}
 		lx, lz = x, z

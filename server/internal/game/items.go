@@ -77,6 +77,10 @@ func (w *World) handleUseItem(p *Player, req *pb.UseItemRequest) {
 		return
 	}
 	it := w.data.Items[p.inv.Slots[slot].ID]
+	if p.duel != nil && (it.IsPotion() || it.IsBuffScroll() || it.Slot != pb.EquipSlot_EQUIP_NONE || it.IsMountSeal() || it.IsBox()) {
+		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "düello maçında eşya kullanılamaz")
+		return
+	}
 	switch {
 	case it.IsPotion():
 		w.drinkPotion(p, slot, it)
@@ -130,7 +134,7 @@ func (w *World) useBuffScroll(p *Player, slot int, it *gamedata.Item) {
 		return
 	}
 	now := time.Now()
-	se := gamedata.SkillEffect{Tur: it.Buff, Sure: w.data.Genel.Buff.Sure}
+	se := gamedata.SkillEffect{Tur: it.Buff, Sure: w.data.Genel.Buff.Sure, Oran: it.Deger} // Deger 0: genel.yaml → buff
 	if !w.applyEffect(p, &p.Entity, &p.fx, se, now) {
 		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "üstünde daha güçlü bir aynı tip buff var")
 		return
@@ -290,7 +294,7 @@ func (w *World) gameDataMsg() *pb.Envelope {
 			CooldownMs: int32(s.Bekleme * 1000), Range: float32(s.Menzil), Kind: s.Tur, Area: s.Alan,
 			Radius: float32(s.Yaricap), Description: s.Aciklama, Element: s.Element,
 			Target: s.TargetKind(), IconType: s.IkonTipi, Icon: s.Ikon, PowerTier: s.GucCentigi,
-			Multiplier: float32(s.Carpan), PvpMultiplier: float32(s.PvpCarpan),
+			Multiplier: float32(s.Carpan), PvpMultiplier: float32(s.PvpCarpan), Duel: s.Duel,
 		})
 	}
 	for _, m := range d.MonsterOrder {
@@ -316,6 +320,9 @@ func (w *World) gameDataMsg() *pb.Envelope {
 		}
 		if h.PvP {
 			md.Pvp, md.PvpMinLevel = true, d.Genel.PvP.MinSeviye
+		}
+		if m := h.Model; m != nil {
+			md.Model = &pb.MapModel{Name: m.Ad, Pos: &pb.Vec2{X: h.OffX + m.X, Z: m.Z}, Y: m.Y}
 		}
 		if s := h.KampSuru; s.Yari > 0 {
 			for _, k := range h.Kamplar {

@@ -241,6 +241,9 @@ func TestKarar_BuyuVeDirenc(t *testing.T) {
 		}
 	}
 	for _, s := range d.SkillOrder {
+		if s.Duel {
+			continue // Düello Sezonu'nun sınıfsız ortak skill'leri (fiziksel)
+		}
 		phys := s.Class == pb.CharacterClass_CLASS_WARRIOR || s.Class == pb.CharacterClass_CLASS_ROGUE
 		if phys && s.Element != "" {
 			t.Errorf("%s: Savaşçı ve Çevik vuruşları fiziksel kalır", s.Kod)

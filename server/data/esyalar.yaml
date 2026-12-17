@@ -223,6 +223,12 @@ esyalar:
   - { kod: atak_sc,   ad: Atak SC,   tur: sc, buff: sc_atak,   fiyat: 0, yigin: 1000, renk: "#e04040", aciklama: "10 dk fiziksel saldırı +%10. Büyü hasarını artırmaz." }
   - { kod: defans_sc, ad: Defans SC, tur: sc, buff: sc_defans, fiyat: 0, yigin: 1000, renk: "#e0b030", aciklama: "10 dk defans +150. Şifacı'nın Defans buff'ıyla üst üste binmez." }
   - { kod: can_sc,    ad: Can SC,    tur: sc, buff: sc_can,    fiyat: 0, yigin: 1000, renk: "#40c050", aciklama: "10 dk azami can +1800. Şifacı'nın Can buff'ıyla üst üste binmez." }
+  # Düello Sezonu'nda her maç galibiyetinin ödülü (duello.yaml → odul.galibiyet; Yavuz kurgusu 17.12.2026).
+  # deger: buff'ın değeri (genel.yaml → buff yerine bu kullanılır). Aynı tipteki buff'lar üst üste binmez, en yüksek kalır.
+  - { kod: duello_can_sc,    ad: Düello Can SC,    tur: sc, buff: sc_can,    deger: 1000, fiyat: 0, yigin: 1000, renk: "#70d080",
+      aciklama: "10 dk azami can +1000. Düello Sezonu galibiyet ödülü. Can SC ve Şifacı'nın Can buff'ıyla üst üste binmez." }
+  - { kod: duello_defans_sc, ad: Düello Defans SC, tur: sc, buff: sc_defans, deger: 100,  fiyat: 0, yigin: 1000, renk: "#e8c860",
+      aciklama: "10 dk defans +100. Düello Sezonu galibiyet ödülü. Defans SC ve Şifacı'nın Defans buff'ıyla üst üste binmez." }
 
   # Koruma Tılsımı (kurgu 10.7): yükseltme başarısız olursa eşya yanmaz, 1 artı düşer. NPC'de ve gerçek parayla
   # satılmaz (fiyat: 0); bekçi, dünya bossu ve PvP tüccarından gelir. Üst üste yığılır, pazarda satılır.
