@@ -30,6 +30,7 @@ tools/*
 !tools/esya-ikonlari/
 !tools/karakter-modelleri/
 !tools/meshy/
+!tools/gorev-dengesi/
 
 # Godot projesinin proje/çözüm dosyaları depoda kalmalı
 !client-godot/*.csproj

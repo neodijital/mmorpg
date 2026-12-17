@@ -52,6 +52,7 @@ public partial class HudScreen : UiScreen
     HudMenu _gameMenu;
     SettingsPanel _settings;
     MiniMap _miniMap;
+    QuestTracker _questTracker;
     WorldMapWindow _worldMap;
     Control _target;
     Label _targetName;
@@ -135,6 +136,13 @@ public partial class HudScreen : UiScreen
 
         BuildActions();
         BuildDeath();
+
+        // Küçük haritanın solunda: sıradaki harita görevi. Dokununca Görevler (Harita Görevleri).
+        // NPC düğmesinden, pencerelerden ve büyük haritadan önce eklenir: onların altında kalır.
+        _questTracker = new QuestTracker { Name = "GorevTakip" };
+        AddChild(_questTracker);
+        UiKit.Corner(_questTracker, 1f, 0f, new Vector2(24 + 270 + 12, 166), new Vector2(400, 0));
+        _questTracker.OnOpen = () => { CloseWindows(); Quests.OpenMap(); };
 
         // NPC'nin yanına gelince üstünde "Aç" düğmesi (pencerelerin altında kalır).
         NpcPrompt = new NpcPrompt { Name = "NpcDugmesi" };
@@ -239,7 +247,7 @@ public partial class HudScreen : UiScreen
         AddChild(_settings);
         _gameMenu.OnSettings = OpenSettings;
 
-        _touch.Blockers.AddRange(new Control[] { _playerPanel, Chat, _topRight, _miniMap, _worldMap, _gameMenu, _death, Popup, EventInvite, _barEditor, _editBar, _modeSwitch, _settings, PartyInvite, _partyInviteBtn, TradeInvite, _tradeBtn });
+        _touch.Blockers.AddRange(new Control[] { _playerPanel, Chat, _topRight, _miniMap, _questTracker, _worldMap, _gameMenu, _death, Popup, EventInvite, _barEditor, _editBar, _modeSwitch, _settings, PartyInvite, _partyInviteBtn, TradeInvite, _tradeBtn });
         _touch.Blockers.Add(PartyFrame);
         foreach (var w in _windows) _touch.Blockers.Add(w);
         _touch.Blockers.Add(Chest);

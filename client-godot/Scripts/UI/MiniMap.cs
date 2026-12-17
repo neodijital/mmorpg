@@ -2,6 +2,7 @@
 //   - Renkli daireler: canavarların sürekli doğduğu bölgeler (bosslar hariç; sunucu GameData'da gönderir).
 //     Renk oyuncunun seviyesine göre: yeşil = seviyene uygun, turuncu/kırmızı = zor, gri = kolay.
 //   - Mor elmas: geçit taşı (nereye gittiği yazar). Altın daire: şehir.
+//   - Altın "!": harita görevinin gidilecek yeri ya da kesilecek canavarının bölgeleri.
 //   - Noktalar: görünürdeki canavarlar (kırmızı), NPC'ler (sarı), oyuncular (mavi). Ok: sen ve kameranın baktığı yön.
 // Büyük haritada sağdaki listeden bir canavara dokununca bölgesi haritada yanıp söner; üstteki sekmelerle
 // diğer haritalara bakılabilir. Harita kuzey yukarı çizilir (dünyada -Z yönü yukarı).
@@ -42,6 +43,34 @@ public partial class MapView : Control
         if (level < s.MinLevel) return new Color(0.98f, 0.6f, 0.15f);        // biraz zor
         if (level > s.MaxLevel + 2) return new Color(0.62f, 0.66f, 0.72f);   // kolay (az XP)
         return new Color(0.35f, 0.9f, 0.35f);                                // tam seviyene göre
+    }
+
+    /// Harita görevleri: açık görevin gidilecek yeri ve kesilecek canavarının bölgeleri altın "!" ile.
+    void DrawQuestMarks(int level, float pulse)
+    {
+        var st = NetworkManager.Instance?.Client?.Rewards;
+        if (st == null) return;
+        foreach (var q in st.MapQuests)
+        {
+            if (!QuestLogWindow.IsOpen(q, level)) continue;
+            if (q.HasTarget && q.Target != null)
+            {
+                if (q.Target.X >= Map.Min.X && q.Target.X <= Map.Max.X && q.Target.Z >= Map.Min.Z && q.Target.Z <= Map.Max.Z)
+                    QuestMark(ToScreen(q.Target.X, q.Target.Z), pulse);
+            }
+            else if (q.MonsterId != "" && q.MapId == Map.Id)
+                foreach (var s in Map.Spawns)
+                    if (s.MonsterId == q.MonsterId) QuestMark(ToScreen(s.Center.X, s.Center.Z), pulse);
+        }
+    }
+
+    void QuestMark(Vector2 c, float pulse)
+    {
+        float r = Big ? 19 : 10;
+        DrawCircle(c, r + 4 * pulse, new Color(HudArt.Gold, 0.25f));
+        DrawCircle(c, r, new Color(0.12f, 0.09f, 0.03f, 0.92f));
+        DrawArc(c, r, 0, Mathf.Tau, 24, HudArt.Gold, 2, true);
+        HudArt.Text(this, "!", c, Big ? 30 : 17, HudArt.Gold, 0);
     }
 
     /// Arka planlı yazı; dolu yerlere denk gelmesin diye birkaç konum dener.
@@ -159,6 +188,7 @@ public partial class MapView : Control
             used.Add(new Rect2(c - new Vector2(d, d) * 0.62f, new Vector2(d, d) * 1.24f)); // yazılar simgenin üstüne binmesin
             if (Big) Label(string.IsNullOrEmpty(sh.Name) ? "Tüccar" : sh.Name + " (Tüccar)", c, d * 0.62f, 17, HudArt.Gold, used, false, below: false);
         }
+        DrawQuestMarks(level, pulse);
 
         if (Big)
         {

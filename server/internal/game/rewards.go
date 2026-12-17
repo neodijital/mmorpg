@@ -14,12 +14,13 @@ import (
 
 // Progress, karakterin veritabanında JSON olarak saklanan ödül/görev durumu.
 type Progress struct {
-	LoginDay  int             `json:"giris_gun"`   // en son alınan giriş ödülünün günü (1..7)
-	LoginDate string          `json:"giris_tarih"` // o ödülün alındığı oyun günü
-	QuestDate string          `json:"gorev_tarih"` // görevlerin verildiği oyun günü
-	Quests    []QuestProgress `json:"gorevler"`
-	Mounts    []string        `json:"binekler,omitempty"` // öğrenilmiş binekler (mount.go)
-	PvP       *PvPProgress    `json:"pvp,omitempty"`      // PvP puanı (pvp.go)
+	LoginDay  int               `json:"giris_gun"`   // en son alınan giriş ödülünün günü (1..7)
+	LoginDate string            `json:"giris_tarih"` // o ödülün alındığı oyun günü
+	QuestDate string            `json:"gorev_tarih"` // görevlerin verildiği oyun günü
+	Quests    []QuestProgress   `json:"gorevler"`
+	Mounts    []string          `json:"binekler,omitempty"`     // öğrenilmiş binekler (mount.go)
+	PvP       *PvPProgress      `json:"pvp,omitempty"`          // PvP puanı (pvp.go)
+	MapQuests *MapQuestProgress `json:"harita_gorev,omitempty"` // tek seferlik harita görevleri (mapquest.go)
 }
 
 type QuestProgress struct {
@@ -127,11 +128,13 @@ func (w *World) rewardStateMsg(p *Player, now time.Time) *pb.Envelope {
 			RewardGold: q.Odul.Gold, RewardXp: q.Odul.XP, RewardItems: itemStacks(q.Odul.Items),
 		})
 	}
+	st.MapQuests = w.mapQuestInfos(p)
 	return &pb.Envelope{Payload: &pb.Envelope_RewardState{RewardState: st}}
 }
 
 // questKill, ödülü alan oyuncunun görev sayacını ilerletir.
 func (w *World) questKill(p *Player, monster string) {
+	w.mapQuestKill(p, monster)
 	for i := range p.progress.Quests {
 		qp := &p.progress.Quests[i]
 		q := w.data.Quests[qp.ID]
