@@ -2180,6 +2180,7 @@ public partial class DevAutomation : Node
             var sure = new EtkiSureleri();
             sure.Guncelle(new object(), fx, ms);
             tag.SetEffects(fx, sure);
+            tag.SetEnemy(race != me);
             var pvp = new PvpIsaret { Name = "PvpIsaret", Zorla = true };
             n.AddChild(pvp);
             pvp.Setup(v, race);

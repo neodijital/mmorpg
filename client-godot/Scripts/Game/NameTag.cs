@@ -1,6 +1,8 @@
 // Karakterin başının üstündeki isim etiketi ve konuşma balonu (her zaman kameraya döner).
 // Oyuncularda adın solunda küçük sınıf simgesi; adın üstünde kontrol etkileri (sersem, don, kafes, kör, susturma,
 // yavaş) simge ve kalan süreyle (Okunurluk.cs), diğer etkiler yazıyla.
+// Öbür ırktan oyuncuda en üstte küçük kırmızı üçgen (Yavuz 17.12.2026): adlar görünmeyecek kadar uzaktan da
+// tıklamadan düşman olduğu anlaşılsın.
 
 using Godot;
 
@@ -11,6 +13,8 @@ public partial class NameTag : Node3D
     Label3D _title;
     Label3D _fx;
     Sprite3D _classIcon;
+    Sprite3D _enemy;
+    static ImageTexture _enemyTex;
     Node3D _ccRow;
     readonly System.Collections.Generic.List<(string code, Sprite3D icon, Label3D time)> _cc = new();
     EtkiSureleri _sure;
@@ -80,6 +84,21 @@ public partial class NameTag : Node3D
             AlphaCut = SpriteBase3D.AlphaCutMode.Discard,
         };
         AddChild(_classIcon);
+        _enemy = new Sprite3D
+        {
+            Name = "DusmanIsareti",
+            Texture = DusmanUcgeni(),
+            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+            FixedSize = true,
+            PixelSize = LabelPx * EnemyPx / EnemyTexPx,
+            Shaded = false,
+            NoDepthTest = true,
+            RenderPriority = 11,
+            AlphaCut = SpriteBase3D.AlphaCutMode.Discard,
+            VisibilityRangeEnd = 90f,   // adlardan (45 m) uzağa da görünür
+            Visible = false,
+        };
+        AddChild(_enemy);
         _ccRow = new Node3D { Name = "Kontrol", Visible = false };
         AddChild(_ccRow);
 
@@ -107,6 +126,64 @@ public partial class NameTag : Node3D
         _name.Text = displayName ?? "";
         _name.Modulate = color;
         PlaceClassIcon();
+    }
+
+    const float EnemyPx = 40f;      // üçgenin ekrandaki boyu (etiket pikseli)
+    const int EnemyTexPx = 64;
+
+    /// Öbür ırktan oyuncu: başın en üstünde küçük kırmızı üçgen.
+    public void SetEnemy(bool on)
+    {
+        _enemy.Visible = on;
+        PlaceEnemy();
+    }
+
+    /// Üçgen adın üstünde; kontrol simgeleri ya da yazılı etkiler varsa onların da üstünde.
+    void PlaceEnemy()
+    {
+        if (_enemy == null || !_enemy.Visible) return;
+        float y = _ccRow.Visible ? 124f : 62f;
+        _enemy.Position = _ccRow.Position;
+        _enemy.Offset = new Vector2(0, y * EnemyTexPx / EnemyPx);
+    }
+
+    /// Aşağı bakan kırmızı üçgen, koyu kenarlı (kodla çizilir, bir kez; 4x4 örnekle yumuşak kenar).
+    static ImageTexture DusmanUcgeni()
+    {
+        if (_enemyTex != null) return _enemyTex;
+        int n = EnemyTexPx;
+        var img = Image.CreateEmpty(n, n, false, Image.Format.Rgba8);
+        var a = new Vector2(4, 8); var b = new Vector2(n - 4, 8); var c = new Vector2(n * 0.5f, n - 6);
+        float Kenar(Vector2 p) // üçgenin içinde kenara uzaklık (dışarıda negatif)
+        {
+            float d = float.MaxValue;
+            foreach (var (u, v) in new[] { (a, b), (b, c), (c, a) })
+            {
+                var e = v - u; var nn = new Vector2(e.Y, -e.X).Normalized();
+                d = Mathf.Min(d, (p - u).Dot(nn));
+            }
+            return d;
+        }
+        if (Kenar((a + b + c) / 3f) < 0) { (a, b) = (b, a); }   // kenar yönü içeriyi pozitif yapsın
+        var dolgu = Irk.DusmanAdi; var ust = new Color(1f, 0.62f, 0.55f); var cizgi = new Color(0.08f, 0.02f, 0.02f);
+        for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float ic = 0, kn = 0;
+                for (int sy = 0; sy < 4; sy++)
+                    for (int sx = 0; sx < 4; sx++)
+                    {
+                        float d = Kenar(new Vector2(x + (sx + 0.5f) / 4f, y + (sy + 0.5f) / 4f));
+                        if (d >= 5f) ic += 1f / 16f; else if (d >= 0f) kn += 1f / 16f;
+                    }
+                float al = ic + kn;
+                if (al <= 0) { img.SetPixel(x, y, new Color(0, 0, 0, 0)); continue; }
+                var renk = dolgu.Lerp(ust, Mathf.Clamp(1f - (y - 8f) / (n * 0.6f), 0f, 1f) * 0.45f);
+                var px = cizgi.Lerp(renk, ic / al);
+                px.A = al;
+                img.SetPixel(x, y, px);
+            }
+        return _enemyTex = ImageTexture.CreateFromImage(img);
     }
 
     /// Adın dış çizgisinin rengi (öbür ırkta altın / gümüş; Irk.AdCizgi).
@@ -184,6 +261,7 @@ public partial class NameTag : Node3D
         }
         _ccRow.Visible = cc.Count > 0;
         _ccTick = 0;
+        PlaceEnemy();
     }
 
     public void SetHeight(float h) => Position = new Vector3(0, h, 0);

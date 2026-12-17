@@ -157,11 +157,12 @@ public partial class RemoteEntity : Node3D
                 TopHeight = View.NameTagHeight + View.MountLift;
                 _companionId = info.Companion ?? "";
                 _companion = CompanionView.Sync(this, _companion, info.Dead ? null : _companionId, View, () => View?.MountLift ?? 0f, false);
-                // Öbür ırkın adı ırk renginde (İnsan mavi-altın, Elf yeşil-gümüş), kendi ırkın beyaz; solunda sınıf simgesi.
+                // Öbür ırkın adı kırmızı, kendi ırkın mavi; solunda sınıf simgesi.
                 bool enemy = myFaction != Faction.None && info.Faction != Faction.None && info.Faction != myFaction;
                 Tag.Set(info.Name, Irk.AdRengi(info.Faction, myFaction));
                 Tag.SetOutline(Irk.AdCizgi(info.Faction, myFaction));
                 Tag.SetClassIcon(Simge.Sinif(info.Class), enemy ? Irk.Ikinci(info.Faction) : new Color(0.9f, 0.9f, 0.9f));
+                Tag.SetEnemy(enemy);   // öbür ırk: başın üstünde kırmızı üçgen (uzaktan da)
                 if (_pvp == null) { _pvp = new PvpIsaret { Name = "PvpIsaret" }; AddChild(_pvp); }
                 _pvp.Setup(View, info.Faction);
                 Tag.SetTitle(info.Title); // haftanın PvP unvanı (yoksa boş)
