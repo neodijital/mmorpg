@@ -2163,7 +2163,7 @@ public partial class DevAutomation : Node
         });
         var me = Faction.First;
         var tags = new System.Collections.Generic.List<(NameTag tag, Node3D at)>();
-        Node3D Char(CharacterClass cls, Faction race, string ad, float x, float z, string[] fx, int[] ms, Color? ring = null, bool dim = false)
+        Node3D Char(CharacterClass cls, Faction race, string ad, float x, float z, string[] fx, int[] ms, Color? ring = null, bool dim = false, bool parti = false)
         {
             var n = new Node3D { Name = ad };
             stage.AddChild(n);
@@ -2174,12 +2174,13 @@ public partial class DevAutomation : Node
             var tag = new NameTag { Name = "Tag" };
             n.AddChild(tag);
             tag.SetHeight(v.NameTagHeight);
-            tag.Set(ad, Irk.AdRengi(race, me));
+            tag.Set(ad, parti ? Irk.PartiAdi : Irk.AdRengi(race, me));
             tag.SetOutline(Irk.AdCizgi(race, me));
             tag.SetClassIcon(Simge.Sinif(cls), race != me ? Irk.Ikinci(race) : new Color(0.9f, 0.9f, 0.9f));
             var sure = new EtkiSureleri();
             sure.Guncelle(new object(), fx, ms);
             tag.SetEffects(fx, sure);
+            tag.SetEnemy(race != me);
             var pvp = new PvpIsaret { Name = "PvpIsaret", Zorla = true };
             n.AddChild(pvp);
             pvp.Setup(v, race);
@@ -2193,7 +2194,7 @@ public partial class DevAutomation : Node
             return n;
         }
         Char(CharacterClass.ClassWarrior, Faction.First, "Arslan", -6f, 0, new[] { "don" }, new[] { 9400 }, SelectionRing.Friend);
-        Char(CharacterClass.ClassMage, Faction.First, "Meltem", -2.5f, 1.5f, new string[0], new int[0]);
+        Char(CharacterClass.ClassMage, Faction.First, "Meltem", -2.5f, 1.5f, new string[0], new int[0], parti: true);
         Char(CharacterClass.ClassRogue, Faction.Second, "Sylvar", 1.5f, 0, new[] { "sersem", "yavas" }, new[] { 7800, 15200 }, SelectionRing.Enemy);
         Char(CharacterClass.ClassPriest, Faction.Second, "Elowen", 5f, 1.5f, new[] { "kok", "susturma" }, new[] { 8600, 12100 });
         Char(CharacterClass.ClassWarrior, Faction.Second, "Thalor", 9f, -13f, new[] { "kor" }, new[] { 9900 }, SelectionRing.Enemy, true);

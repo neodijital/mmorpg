@@ -1,6 +1,6 @@
 // PvP'de okunabilirlik: ırk renkleri, sınıf ve kontrol simgeleri (game-icons.net, CC BY 3.0; yazarlar jenerikte),
 // PvP haritasında omuzluklar, etkilerin kalan süresi.
-//   Adlar (Yavuz 17.12.2026): öbür ırktan oyuncunun adı kırmızı, kendi ırkın mavi (NameTag). Oyuncuların ayak altında
+//   Adlar (Yavuz 17.12.2026): öbür ırktan oyuncunun adı kırmızı, kendi ırkın mavi, parti üyeleri sarı (NameTag). Oyuncuların ayak altında
 //   sürekli halka yok; yalnız seçilen hedefin halkası var: öbür ırk kırmızı, kendi ırk mavi (SelectionRing).
 //   İnsan: mavi-altın, Elf: yeşil-gümüş. PvP haritasında (haritalar.yaml → pvp: true) omuzlarda ırk renginde omuzluk
 //   ve kenar parlaklığı ırk renginde (PvpIsaret).
@@ -24,6 +24,17 @@ public static class Irk
     /// Öbür ırkın adı kırmızı, kendi ırkın mavi (hedef halkasıyla aynı renkler).
     public static readonly Color DusmanAdi = new(1f, 0.32f, 0.26f);
     public static readonly Color DostAdi = new(0.45f, 0.72f, 1f);
+    /// Parti üyelerinin adı sarı (kalabalıkta kendi partini bul).
+    public static readonly Color PartiAdi = new(1f, 0.86f, 0.25f);
+
+    /// Parti üyesi mi (entity id; partide değilsen hep false).
+    public static bool PartideMi(uint entityId)
+    {
+        var p = NetworkManager.Instance?.Client?.Party;
+        if (p == null || entityId == 0) return false;
+        foreach (var m in p.Members) if (m.EntityId == entityId) return true;
+        return false;
+    }
 
     /// Ad etiketinin rengi: öbür ırk kırmızı, kendi ırkın mavi; ırk bilinmiyorsa beyaz.
     public static Color AdRengi(Faction kisi, Faction ben) =>

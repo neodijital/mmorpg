@@ -27,6 +27,13 @@ public partial class WorldView : Node3D
         Instance = this;
         Client.OnWorldUpdate += HandleUpdate;
         Client.OnStateChanged += HandleState;
+        Client.OnPartyState += HandleParty;
+    }
+
+    /// Partiye girilip çıkılınca ad renkleri (parti üyesi sarı).
+    void HandleParty(PartyState _)
+    {
+        foreach (var e in _entities.Values) if (IsInstanceValid(e)) e.PartiGuncelle();
     }
 
     public override void _ExitTree()
@@ -35,6 +42,7 @@ public partial class WorldView : Node3D
         if (NetworkManager.Instance == null) return;
         Client.OnWorldUpdate -= HandleUpdate;
         Client.OnStateChanged -= HandleState;
+        Client.OnPartyState -= HandleParty;
     }
 
     void HandleState(ClientState s)
