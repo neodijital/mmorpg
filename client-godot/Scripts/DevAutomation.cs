@@ -98,6 +98,7 @@ public partial class DevAutomation : Node
         foreach (var a in OS.GetCmdlineUserArgs())
         {
             if (a == "--karakterler") { await CharacterLineup(); return; }
+            if (a == "--giyim-soket") { await GearSocketLineup(); return; }
             if (a == "--canavarlar") { await MonsterLineup(false); return; }
             if (a == "--canavarlar2") { await MonsterLineup(true); return; }
             if (a == "--canavarlar3") { await MonsterLineup(false, true); return; }
@@ -3097,6 +3098,101 @@ public partial class DevAutomation : Node
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
         await Shot("karakterler_yurume");
+    }
+
+    /// --giyim-soket: sunucusuz; 8 karakterde giyilen eşya soketlerine renkli deneme işaretleri takar (kask, küpeler,
+    /// kolye, zırh, eldivenler, yüzükler, kemer, çizmeler) ve önden, yandan, yakından çeker. İşaretler yalnız bu
+    /// testte var; oyunda eşyanın Giyim/<model>.glb modeli takılır.
+    async Task GearSocketLineup()
+    {
+        await Wait(0.5);
+        GameUI.Instance.Visible = false;
+        var stage = new Node3D { Name = "Vitrin", Position = new Vector3(0, 400, 0) };
+        GetTree().Root.AddChild(stage);
+        stage.AddChild(new MeshInstance3D
+        {
+            Mesh = new PlaneMesh { Size = new Vector2(40, 20), Material = new StandardMaterial3D { AlbedoColor = new Color(0.36f, 0.4f, 0.36f) } },
+            Position = new Vector3(0, 0, -2),
+        });
+        PackedScene Marker(Mesh mesh, Color c, Vector3 at, Vector3 rotDeg = default)
+        {
+            var root = new Node3D { Name = "Isaret" };
+            var mi = new MeshInstance3D
+            {
+                Name = "Mesh", Mesh = mesh, Position = at, RotationDegrees = rotDeg,
+                MaterialOverride = new StandardMaterial3D
+                {
+                    AlbedoColor = c, Transparency = c.A < 1 ? BaseMaterial3D.TransparencyEnum.Alpha : BaseMaterial3D.TransparencyEnum.Disabled,
+                    ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, NoDepthTest = c.A >= 1,
+                },
+            };
+            root.AddChild(mi);
+            mi.Owner = root;
+            var ps = new PackedScene();
+            ps.Pack(root);
+            root.Free();
+            return ps;
+        }
+        var gold = new Color(1f, 0.82f, 0.2f);
+        var markers = new (EquipSlot slot, PackedScene scene)[]
+        {
+            (EquipSlot.EquipHelmet, Marker(new SphereMesh { Radius = 0.13f, Height = 0.2f }, new Color(0.3f, 0.6f, 1f, 0.45f), new Vector3(0, 0.05f, 0))),
+            (EquipSlot.EquipEarring1, Marker(new SphereMesh { Radius = 0.018f, Height = 0.036f }, gold, Vector3.Zero)),
+            (EquipSlot.EquipEarring2, Marker(new SphereMesh { Radius = 0.018f, Height = 0.036f }, gold, Vector3.Zero)),
+            (EquipSlot.EquipNecklace, Marker(new TorusMesh { InnerRadius = 0.075f, OuterRadius = 0.09f }, new Color(0.9f, 0.3f, 1f), Vector3.Zero, new Vector3(-25, 0, 0))),
+            (EquipSlot.EquipArmor, Marker(new BoxMesh { Size = new Vector3(0.36f, 0.32f, 0.22f) }, new Color(1f, 0.35f, 0.25f, 0.4f), Vector3.Zero)),
+            (EquipSlot.EquipGloves, Marker(new SphereMesh { Radius = 0.06f, Height = 0.12f }, new Color(0.3f, 1f, 0.4f, 0.55f), Vector3.Zero)),
+            (EquipSlot.EquipRing1, Marker(new TorusMesh { InnerRadius = 0.012f, OuterRadius = 0.02f }, gold, Vector3.Zero, new Vector3(0, 0, 90))),
+            (EquipSlot.EquipRing2, Marker(new TorusMesh { InnerRadius = 0.012f, OuterRadius = 0.02f }, gold, Vector3.Zero, new Vector3(0, 0, 90))),
+            (EquipSlot.EquipBelt, Marker(new TorusMesh { InnerRadius = 0.15f, OuterRadius = 0.17f }, new Color(0.75f, 0.45f, 0.2f), Vector3.Zero)),
+            (EquipSlot.EquipBoots, Marker(new BoxMesh { Size = new Vector3(0.11f, 0.12f, 0.26f) }, new Color(0.2f, 0.9f, 1f, 0.5f), new Vector3(0, 0.06f, -0.04f))),
+        };
+        var classes = new[] { CharacterClass.ClassWarrior, CharacterClass.ClassRogue, CharacterClass.ClassMage, CharacterClass.ClassPriest };
+        var views = new System.Collections.Generic.List<CharacterView>();
+        int i = 0;
+        foreach (var race in new[] { Faction.First, Faction.Second })
+            foreach (var cls in classes)
+            {
+                var v = new CharacterView { Name = $"{cls}_{race}" };
+                stage.AddChild(v);
+                v.Position = new Vector3(-7f + i * 2f, 0, 0);
+                v.Setup(cls, race);
+                foreach (var (slot, scene) in markers) v.DevAttachGear(slot, scene);
+                foreach (var (name, bone, xf) in v.DebugSockets()) GD.Print($"[OTO-TEST] soket {v.Name} {name} kemik={bone} yer={xf.Origin}");
+                views.Add(v);
+                i++;
+            }
+        var cam = new Camera3D { Fov = 40 };
+        stage.AddChild(cam);
+        cam.Position = new Vector3(0, 2.2f, 15f);
+        cam.LookAt(stage.Position + new Vector3(0, 1.0f, 0));
+        cam.MakeCurrent();
+        await Wait(1.5);
+        // Karakter kameraya (+Z) bakar: önde olan soketin z'si artı, sağ taraftakinin x'i eksi olmalı.
+        foreach (var v in views)
+            foreach (var c in v.FindChildren("Giyim_*", "BoneAttachment3D", true, false))
+                if (c is Node3D n && n.GetChildCount() > 0 && n.GetChild(0) is Node3D m)
+                    GD.Print($"[OTO-TEST] dünya {v.Name} {n.Name}: {m.GlobalPosition - v.GlobalPosition}");
+        await Shot("giyim_soket_onden");
+        foreach (var v in views) v.PlayAttack(false);
+        await Wait(0.35);
+        await Shot("giyim_soket_saldiri");
+        await Wait(1.5);
+        // Yakın: üç karakter önden ve yandan (yan çekimde karakter döner, komşular kadraja girmesin).
+        foreach (var (idx, name) in new[] { (0, "savasci_insan"), (6, "buyucu_elf"), (3, "saglikci_insan") })
+        {
+            var v = views[idx];
+            float x = v.Position.X;
+            cam.Position = new Vector3(x, 1.3f, 2.6f);
+            cam.LookAt(stage.Position + new Vector3(x, 1.0f, 0));
+            await Wait(0.5);
+            await Shot("giyim_soket_yakin_" + name);
+            v.RotationDegrees = new Vector3(0, 90, 0);
+            await Wait(0.3);
+            await Shot("giyim_soket_yan_" + name);
+            v.RotationDegrees = Vector3.Zero;
+        }
+        GetTree().Quit();
     }
 
     /// --yeni-silahlar: Aralık 2026'da gelen kendi renkli Meshy silahları, her biri onu kullanan sınıfın elinde

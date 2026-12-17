@@ -38,16 +38,17 @@ type Entity struct {
 	HP         int32
 	MaxHP      int32
 	Dead       bool
-	TypeID     string          // canavar/NPC türü
-	Owner      uint32          // sandığın sahibi (oyuncu varlık numarası)
-	Title      string          // pazar tezgâhının tabelası
-	Weapon     string          // oyuncunun kuşandığı silahın kodu (başkaları elinde görsün diye)
-	WeaponPlus int32           // o silahın artısı (istemci ışıltıyı buna göre çizer)
-	Mount      string          // oyuncunun bindiği binek (boşsa yaya)
-	Companion  string          // oyuncunun yanındaki yardımcı (peri; boşsa yok)
-	Effects    []string        // üstündeki etkiler (effects.go): sersem, gorunmez... istemci gösterir
-	EffectEnds []time.Time     // Effects ile aynı sırada bitiş zamanları (istemciye kalan ms olarak gider)
-	Wares      []*pb.StallWare // pazar tezgâhının vitrini: satılan ilk 4 mal (stalls.go)
+	TypeID     string             // canavar/NPC türü
+	Owner      uint32             // sandığın sahibi (oyuncu varlık numarası)
+	Title      string             // pazar tezgâhının tabelası
+	Weapon     string             // oyuncunun kuşandığı silahın kodu (başkaları elinde görsün diye)
+	WeaponPlus int32              // o silahın artısı (istemci ışıltıyı buna göre çizer)
+	Gear       []*pb.EquippedItem // oyuncunun silah dışındaki takılı eşyaları (başkaları karakterin üstünde görsün diye)
+	Mount      string             // oyuncunun bindiği binek (boşsa yaya)
+	Companion  string             // oyuncunun yanındaki yardımcı (peri; boşsa yok)
+	Effects    []string           // üstündeki etkiler (effects.go): sersem, gorunmez... istemci gösterir
+	EffectEnds []time.Time        // Effects ile aynı sırada bitiş zamanları (istemciye kalan ms olarak gider)
+	Wares      []*pb.StallWare    // pazar tezgâhının vitrini: satılan ilk 4 mal (stalls.go)
 
 	lookDirty bool // görünüşü (silahı) değişti: görenlere spawns ile yeniden gönderilir
 	dirty     bool // bu tick'te hareket etti mi
@@ -63,7 +64,7 @@ func (e *Entity) info() *pb.EntityInfo {
 		EntityId: e.ID, Kind: e.Kind, Name: e.Name, Class: e.Class, Faction: e.Faction,
 		Level: e.Level, Position: &pb.Vec2{X: e.X, Z: e.Z}, Yaw: e.Yaw, Moving: e.Moving,
 		Hp: e.HP, MaxHp: e.MaxHP, TypeId: e.TypeID, Dead: e.Dead, OwnerId: e.Owner, Title: e.Title,
-		Weapon: e.Weapon, WeaponPlus: e.WeaponPlus,
+		Weapon: e.Weapon, WeaponPlus: e.WeaponPlus, Gear: e.Gear,
 		Mount:      e.Mount,
 		Companion:  e.Companion,
 		Effects:    e.Effects,

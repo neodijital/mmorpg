@@ -204,6 +204,11 @@ message EntityInfo {
   // Pazar tezgâhında: tezgâhta satılan ilk 4 malın vitrini (en eski ilan önce). İstemci tezgâhın üstünde,
   // oyuncu yaklaşınca ikonlarını gösterir. İlanlar değişince spawns ile yeniden gelir. 0.56.0+
   repeated StallWare stall_wares = 30;
+  // Oyuncuda: silah dışındaki takılı eşyaları (kask, zırh, eldiven, çizme, yüzük, küpe, kemer, kolye) ve artıları.
+  // İstemci bunları karakterin üstünde, vücuttaki yerlerinde gösterir (client-godot/Scripts/Game/CharacterGear.cs):
+  // eşyanın modeli (ItemDef.model → Giyim/<model>.glb) varsa takılır. Silah weapon/weapon_plus alanlarında kalır.
+  // Bir eşya takılıp çıkınca spawns ile yeniden gelir. 0.59.0+
+  repeated EquippedItem gear = 31;
 }
 
 // Tezgâh vitrinindeki bir mal.
@@ -467,7 +472,8 @@ message ItemDef {
   string color = 20;      // "#rrggbb", simge rengi
   bool unique = 21;       // boss eşyası (adı altın renginde)
   string tier = 22;       // yükseltilebilen eşyada kademe: hafif, orta, yuksek (değilse boş)
-  string model = 23;      // silahın elde görünen 3B modeli (client-godot/Silahlar/<model>.glb); boşsa sınıfın standart silahı
+  string model = 23;      // karakterin üstünde görünen 3B modeli. Silahta client-godot/Silahlar/<model>.glb (boşsa sınıfın standart silahı);
+                          // kask, zırh, eldiven, çizme, yüzük, küpe, kemer, kolyede client-godot/Giyim/<model>.glb (boşsa görünmez; 0.59.0+)
   string source = 24;     // "boss": sadece bosstan, "kutu": sadece kutudan çıkar (boşsa normal)
   // Takı dirençleri (kurgu 3.4): yüzük alev, küpe buz, kolye yıldırım; kemer Kılıç/Hançer Savunması (yüzde)
   int32 fire_resist = 25;

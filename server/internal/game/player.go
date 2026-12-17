@@ -43,6 +43,34 @@ func (w *World) recalc(p *Player) {
 		p.Weapon, p.WeaponPlus = wpn, plus
 		p.lookDirty = true
 	}
+	if gear := gearLook(p.inv); !sameGear(gear, p.Gear) {
+		p.Gear = gear
+		p.lookDirty = true
+	}
+}
+
+// gearLook, silah dışındaki takılı eşyaların görünüş listesi (EntityInfo.gear); hiçbiri yoksa nil.
+func gearLook(inv *Inventory) []*pb.EquippedItem {
+	var out []*pb.EquippedItem
+	for slot := pb.EquipSlot(1); int(slot) < len(inv.Equip); slot++ {
+		if slot == pb.EquipSlot_EQUIP_WEAPON || inv.Equip[slot] == "" {
+			continue
+		}
+		out = append(out, &pb.EquippedItem{Slot: slot, ItemId: inv.Equip[slot], Plus: int32(inv.EquipPlus[slot])})
+	}
+	return out
+}
+
+func sameGear(a, b []*pb.EquippedItem) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i].Slot != b[i].Slot || a[i].ItemId != b[i].ItemId || a[i].Plus != b[i].Plus {
+			return false
+		}
+	}
+	return true
 }
 
 // freePoints, dağıtılmamış serbest puan.

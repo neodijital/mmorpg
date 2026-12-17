@@ -958,8 +958,9 @@ type Item struct {
 	Aciklama string   `yaml:"aciklama"`
 	// Kaynak: "boss" ise sadece bosslardan, "kutu" ise sadece kutulardan çıkar (doğrulamada denetlenir).
 	Kaynak string `yaml:"kaynak"`
-	// Model: silahın elde görünen 3B modeli (client-godot/Silahlar/<model>.glb). Boşsa sınıfın standart silahı,
-	// renk tonuyla boyanır.
+	// Model: eşyanın karakterin üstünde görünen 3B modeli. Silahta client-godot/Silahlar/<model>.glb (boşsa sınıfın
+	// standart silahı, renk tonuyla boyanır); kask, zırh, eldiven, çizme, yüzük, küpe, kemer ve kolyede
+	// client-godot/Giyim/<model>.glb (boşsa görünmez; yerleşim: client-godot/Giyim/OKU.md).
 	Model string `yaml:"model"`
 	// Takılardan gelen dirençler (kurgu 3.4, 13.3): yüzük alev, küpe buz, kolye yıldırım; kemer Kılıç ve
 	// Hançer Savunması (yüzde, fiziksel vuruşta kalan hasarı azaltır).
