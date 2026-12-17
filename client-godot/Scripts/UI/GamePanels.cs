@@ -93,6 +93,8 @@ public abstract partial class GameWindow : PanelContainer
                 Texture = icon, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
                 StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Ignore,
             }));
+            if (it != null && it.Classes.Count > 0 && it.Classes.Count < 4)
+                box.AddChild(UiKit.Fill(new SinifKosesi { Item = it }));
             row.AddChild(box);
         }
         var name = new RichTextLabel
@@ -121,6 +123,14 @@ public abstract partial class GameWindow : PanelContainer
     {
         GameUI.Instance?.Toast(string.IsNullOrEmpty(message) ? GameTexts.Error(code) : message);
     }
+}
+
+/// Eşya kutusunun sol alt köşesinde giyebilecek sınıfların simgeleri (listelerdeki küçük kutular için).
+public partial class SinifKosesi : Control
+{
+    public ItemDef Item;
+    public SinifKosesi() { MouseFilter = MouseFilterEnum.Ignore; }
+    public override void _Draw() => Simge.EsyaSiniflari(this, Item, new Rect2(Vector2.Zero, Size).Grow(-3));
 }
 
 /// Envanterde/takılı bir yuvayı gösteren kare buton.
@@ -267,6 +277,7 @@ public partial class ItemSlot : Button
             float cw = font.GetStringSize(c, HorizontalAlignment.Left, -1, fc).X;
             DrawString(font, new Vector2(Size.X - cw - 12, Size.Y - 14), c, HorizontalAlignment.Left, -1, fc, new Color(1f, 0.92f, 0.6f));
         }
+        Simge.EsyaSiniflari(this, it, inner);
     }
     /// İkonlu kare: koyu zemin, nadirlik renginde çerçeve, ortada ikon; artı sol üstte, adet sağ altta.
     void DrawIconSlot(Rect2 inner, ItemDef it, Texture2D icon, Font font)
@@ -282,6 +293,7 @@ public partial class ItemSlot : Button
         DrawTextureRect(icon, area, false);
         DrawRect(inner, frame, false, rare || unique ? 4 : 2);
         if (unique) DrawRect(inner.Grow(-5), new Color(GameDB.UniqueColor, 0.55f), false, 1.5f);
+        Simge.EsyaSiniflari(this, it, inner);
         if (Plus > 0)
             ShadowText(font, $"+{Plus}", new Vector2(14, 14 + Size.Y * 0.16f), (int)(Size.Y * 0.2f),
                 Plus >= 7 ? GameDB.UniqueColor : new Color(1f, 0.92f, 0.6f), false);

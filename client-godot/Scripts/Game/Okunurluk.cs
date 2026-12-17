@@ -72,6 +72,33 @@ public static class Simge
         _ => null,
     };
 
+    /// Sınıf simgesini (sınıf renginde) koyu yuvarlak zeminle çizer: parti listesi ve eşya kareleri için.
+    public static void SinifRozeti(CanvasItem ci, CharacterClass c, Vector2 merkez, float cap, float alpha = 1f)
+    {
+        var tex = Sinif(c);
+        if (tex == null) return;
+        ci.DrawCircle(merkez, cap / 2f, new Color(0.03f, 0.03f, 0.05f, 0.82f * alpha));
+        ci.DrawArc(merkez, cap / 2f - 0.75f, 0, Mathf.Tau, 24, new Color(GameTexts.ClassColor(c), 0.9f * alpha), 1.5f, true);
+        float s = cap * 0.72f;
+        ci.DrawTextureRect(tex, new Rect2(merkez - new Vector2(s, s) / 2f, new Vector2(s, s)), false,
+            new Color(GameTexts.ClassColor(c).Lightened(0.25f), alpha));
+    }
+
+    /// Eşyanın sol alt köşesine giyebilecek sınıfların küçük simgeleri (herkese açık eşyada çizilmez).
+    /// alan: eşya resminin kaplandığı dikdörtgen.
+    public static void EsyaSiniflari(CanvasItem ci, ItemDef it, Rect2 alan)
+    {
+        if (it == null || it.Classes.Count == 0 || it.Classes.Count >= 4) return;
+        float cap = Mathf.Max(16f, alan.Size.Y * 0.30f);
+        float pad = Mathf.Max(2f, alan.Size.Y * 0.03f);
+        var m = new Vector2(alan.Position.X + pad + cap / 2f, alan.End.Y - pad - cap / 2f);
+        foreach (var c in it.Classes)
+        {
+            SinifRozeti(ci, c, m, cap);
+            m.X += cap * 0.92f;
+        }
+    }
+
     /// Kontrol etkileri: simgeli gösterilenler (sırası ekrandaki sıra).
     public static readonly string[] Kontroller = { "sersem", "don", "kok", "kor", "susturma", "yavas" };
 
