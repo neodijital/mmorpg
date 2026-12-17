@@ -940,10 +940,11 @@ type Quest struct {
 }
 
 type questsFile struct {
-	SifirlamaSaati    int        `yaml:"sifirlama_saati"`
-	GirisOdulu        []LoginDay `yaml:"giris_odulu"`
-	GunlukGorevSayisi int        `yaml:"gunluk_gorev_sayisi"`
-	Gorevler          []Quest    `yaml:"gorevler"`
+	SifirlamaSaati    int             `yaml:"sifirlama_saati"`
+	GirisOdulu        []LoginDay      `yaml:"giris_odulu"`
+	GunlukGorevSayisi int             `yaml:"gunluk_gorev_sayisi"`
+	Gorevler          []Quest         `yaml:"gorevler"`
+	HaritaGorevleri   []MapQuestChain `yaml:"harita_gorevleri"` // harita_gorev.go
 }
 
 type itemsFile struct {
@@ -1001,6 +1002,10 @@ type Data struct {
 	DailyQuests int
 	Quests      map[string]*Quest
 	QuestOrder  []*Quest
+
+	// Haritaların tek seferlik görev zincirleri (harita_gorev.go).
+	MapQuestChains []*MapQuestChain
+	MapQuests      map[string]*MapQuest
 
 	Binek MountData // binekler.yaml (binek.go)
 
@@ -1720,6 +1725,7 @@ func Load(dir string) (*Data, error) {
 	d.loadEvents(&ef, bad)
 	d.validateSources(bad)
 	d.loadMounts(bad)
+	d.loadMapQuests(qf.HaritaGorevleri, bad)
 
 	if len(errs) > 0 {
 		return nil, errors.Join(errs...)

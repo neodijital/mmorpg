@@ -867,6 +867,28 @@ message RewardState {
   bool login_claimed = 3;   // bugünkü ödül alındı mı
   repeated QuestInfo quests = 4;
   int64 next_reset_ms = 5;  // görevlerin yenileneceği an (Unix ms)
+  repeated MapQuestInfo map_quests = 6; // her bölümün sıradaki tek seferlik görevi (istemci 0.48.0+)
+}
+
+// Harita görevi (gorevler.yaml → harita_gorevleri): her bölümün o anki görevi ya da bölüm bittiyse done.
+message MapQuestInfo {
+  string chain_id = 1;      // bölümün kodu
+  string chain_name = 2;    // "Fısıldayan Orman", "Kül Dağları · Etekler"
+  int32 map_id = 3;         // bölümün haritası (MapDef.id)
+  int32 step = 4;           // kaçıncı görev (1'den); done ise toplam
+  int32 steps = 5;          // bölümdeki görev sayısı
+  bool done = 6;            // bölümün bütün görevleri bitti
+  string id = 7;            // görevin kodu
+  string name = 8;
+  string description = 9;   // ipucu
+  string monster_id = 10;   // kesme görevi; boşsa gitme görevi
+  int32 need = 11;
+  int32 have = 12;
+  int32 min_level = 13;     // oyuncu bu seviyenin altındaysa görev kilitli
+  int64 reward_xp = 14;
+  int64 reward_gold = 15;
+  bool has_target = 16;     // gidilecek bir yer var (target, dünya koordinatı)
+  Vec2 target = 17;
 }
 
 message ClaimLoginRewardRequest {}
