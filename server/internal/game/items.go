@@ -235,6 +235,7 @@ func (w *World) gameDataMsg() *pb.Envelope {
 		MarketMaxListings: int32(d.Genel.Pazar.EnFazlaIlan),
 		BankSize:          int32(d.Genel.Envanter.BankaYuva),
 		Mounts:            w.mountDefs(),
+		Companions:        w.companionDefs(),
 	}
 	sh, pa := d.Genel.Sehir, d.Genel.Pazar.Alan
 	gd.City = &pb.CityDef{Name: sh.Ad, Center: &pb.Vec2{X: sh.X, Z: sh.Z}, BazaarName: pa.Ad,

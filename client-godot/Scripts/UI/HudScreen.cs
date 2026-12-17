@@ -71,6 +71,8 @@ public partial class HudScreen : UiScreen
     public static string SkillAction(string id) => "skill:" + id;
     /// Yuvaya konan binek: basınca biner, binekteyken basınca iner.
     public static string MountAction(string id) => "binek:" + id;
+    /// Yuvaya konan yardımcı (peri): basınca çağrılır, yanındayken basınca gider.
+    public static string CompanionAction(string id) => "yardimci:" + id;
     static readonly string[] SlotKeys = { "1", "2", "3", "4", "Q", "E" };
     readonly ActionButton[] _slots = new ActionButton[6];
     string[] _bar = new string[6];
@@ -578,6 +580,7 @@ public partial class HudScreen : UiScreen
         if (a == PotHp) PlayerCombat.Instance?.DrinkPotion(true);
         else if (a == PotMp) PlayerCombat.Instance?.DrinkPotion(false);
         else if (a != null && a.StartsWith("binek:")) ToggleMount(a.Substring(6));
+        else if (a != null && a.StartsWith("yardimci:")) ToggleCompanion(a.Substring(9));
         else UseSkill(SlotSkill(i));
     }
 
@@ -604,7 +607,7 @@ public partial class HudScreen : UiScreen
         for (int i = 0; i < 6; i++)
         {
             var a = saved[i];
-            bool ok = a == PotHp || a == PotMp || a.StartsWith("binek:");
+            bool ok = a == PotHp || a == PotMp || a.StartsWith("binek:") || a.StartsWith("yardimci:");
             if (a.StartsWith("skill:"))
                 foreach (var sk in _skillDefs) if (SkillAction(sk.Id) == a) ok = true;
             if (!ok || !seen.Add(a)) saved[i] = "";
@@ -647,6 +650,16 @@ public partial class HudScreen : UiScreen
                 b.Badge = !have ? "Yok" : ms.Active == mid ? "İn" : "Bin";
                 continue;
             }
+            if (a.StartsWith("yardimci:"))
+            {
+                string cid = a.Substring(9);
+                var ms = Client.Mounts;
+                bool have = ms != null && ms.Companions.Contains(cid);
+                b.Icon = "peri";
+                b.Locked = ms != null && !have;
+                b.Badge = !have ? "Yok" : ms.Companion == cid ? "Gönder" : "Çağır";
+                continue;
+            }
             var sk = SlotSkill(i);
             if (sk == null)
             {
@@ -682,6 +695,20 @@ public partial class HudScreen : UiScreen
         }
         if (Client.Me?.Dead ?? false) return;
         Client.ToggleMount(ms.Active == id ? "" : id);
+    }
+
+    /// Yuvadaki periye bas: yanındaysa gider, değilse çağrılır.
+    void ToggleCompanion(string id)
+    {
+        var ms = Client.Mounts;
+        var def = GameDB.Companion(id);
+        if (ms == null || def == null) return;
+        if (!ms.Companions.Contains(id))
+        {
+            Ui.Toast($"{def.Name} sende yok: günlük giriş ödülünden 7 günlük gelir");
+            return;
+        }
+        Client.ToggleCompanion(ms.Companion == id ? "" : id);
     }
 
     void UseSkill(SkillDef sk)

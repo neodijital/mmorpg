@@ -196,6 +196,8 @@ message EntityInfo {
   // Oyuncuda: kuşandığı silahın yükseltme artısı (+0 … +10). İstemci silahın ışıltısını buna göre çizer
   // (unique her artıda, nadir +8'den, yüksek kademe +7'den, orta/hafif +8'den pembe). Değişince spawns ile yeniden gelir.
   int32 weapon_plus = 27;
+  // Oyuncuda: yanında uçan yardımcısı (CompanionDef.id; boşsa yok). Çağırınca/gönderince spawns ile yeniden gelir.
+  string companion = 28;
 }
 
 message EntityMove {
@@ -479,6 +481,24 @@ message GameData {
   int32 bank_size = 40;             // ortak bankanın yuva sayısı
   CityDef city = 20;                // başlangıç şehri ve pazar meydanı
   repeated MountDef mounts = 60;    // binekler (binekler.yaml)
+  repeated CompanionDef companions = 61; // yardımcılar (binekler.yaml → yardimcilar)
+}
+
+// Yardımcı türü (peri): binek gibi çağrılır, oyuncunun yanında uçar, sahibinin sandıklarını kendiliğinden toplar.
+message CompanionDef {
+  string id = 1;
+  string name = 2;
+  string model = 3;          // istemcideki görünüş (şimdilik "peri": kodla çizilir)
+  string color = 4;          // "#rrggbb"
+  string description = 5;
+  float pickup_range = 6;    // sahibinin sandıklarını bu kadar metreden toplar
+}
+
+// Süreli sahiplik (günlük giriş ödülünden gelen 7 günlük binek/yardımcı).
+message TimedOwn {
+  string kind = 1;           // "binek" ya da "yardimci"
+  string id = 2;
+  int64 expires_ms = 3;      // son aktif an (Unix ms); bu andan sonra kullanılamaz
 }
 
 // Binek türü. Mühür eşyası (item_id) çantada kullanılınca binek karaktere öğrenilir.
@@ -497,6 +517,23 @@ message MountState {
   repeated string owned = 1;
   string active = 2;           // boşsa yaya
   int32 cooldown_ms = 3;       // bir sonraki bin/in'e kalan süre
+  // Süreli olanlar (owned/companions içinde de yazar) ve ne zamana dek kullanılabilecekleri.
+  repeated TimedOwn timed = 4;
+  repeated string companions = 5; // sahip olunan yardımcılar (CompanionDef.id)
+  string companion = 6;            // çağrılmış yardımcı (boşsa yok)
+}
+
+// Yardımcıyı çağır (companion_id) ya da gönder (boş veya zaten çağrılmış olan).
+message CompanionToggleRequest {
+  string companion_id = 1;
+}
+
+// Yardımcı sahibinin bir sandığını topladı (sadece sahibine): istemci periyi sandığa uçurur.
+message CompanionPickup {
+  uint32 chest_id = 1;
+  Vec2 position = 2;
+  int64 gold = 3;
+  repeated ItemStack items = 4;
 }
 
 // Geçit taşı (istemci 0.41.0+, protokol 4): her haritada bir geçit; dokununca gidilebilecek haritaların listesi açılır.
@@ -846,6 +883,13 @@ message LoginRewardDay {
   int32 day = 1;
   int64 gold = 2;
   repeated ItemStack items = 3;
+  repeated TimedReward timed = 4; // süreli binek/yardımcı (ör. 7 günlük Doru At)
+}
+
+message TimedReward {
+  string kind = 1;           // "binek" ya da "yardimci"
+  string id = 2;             // MountDef.id / CompanionDef.id
+  int32 days = 3;
 }
 
 message QuestInfo {
@@ -1154,5 +1198,8 @@ message Envelope {
     GateListRequest gate_list_req = 170;
     GateListResponse gate_list_resp = 171;
     GateTravelRequest gate_travel_req = 172;
+    // yardımcı / peri (190-191)
+    CompanionToggleRequest companion_toggle_req = 190;
+    CompanionPickup companion_pickup = 191;
   }
 }

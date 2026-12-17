@@ -43,6 +43,8 @@ public partial class RemoteEntity : Node3D
     StallView _stall;
     HpBar _hp;
     SelectionRing _ring;
+    CompanionView _companion;
+    string _companionId = "";
 
     Vector3 _target;
     float _targetYaw;
@@ -149,6 +151,8 @@ public partial class RemoteEntity : Node3D
                 View.SetWeapon(info.Weapon, info.WeaponPlus);
                 View.SetMount(GameDB.Mount(info.Mount)?.Model);
                 TopHeight = View.NameTagHeight + View.MountLift;
+                _companionId = info.Companion ?? "";
+                _companion = CompanionView.Sync(this, _companion, info.Dead ? null : _companionId, View, () => View?.MountLift ?? 0f, false);
                 bool enemy = myFaction != Faction.None && info.Faction != Faction.None && info.Faction != myFaction;
                 Tag.Set(info.Name, enemy ? new Color(1f, 0.4f, 0.35f) : Colors.White);
                 Tag.SetTitle(info.Title); // haftanın PvP unvanı (yoksa boş)
@@ -192,6 +196,9 @@ public partial class RemoteEntity : Node3D
         Hp = hp;
         MaxHp = max;
         Dead = dead;
+        // Ölen oyuncunun perisi görünmez, dirilince geri gelir.
+        if (Kind == EntityKind.Player && View != null && (_companion == null) != (dead || _companionId == ""))
+            _companion = CompanionView.Sync(this, _companion, dead ? null : _companionId, View, () => View?.MountLift ?? 0f, false);
         if (_hp != null)
         {
             // Oyuncularda can çubuğu sadece yaralıyken görünür.

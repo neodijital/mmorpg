@@ -80,6 +80,8 @@ namespace Mmo.Net
         /// Binekler: sahip olunanlar ve şu an binilen (girişte ve değişince gelir).
         public MountState Mounts { get; private set; }
         public event Action<MountState> OnMountState;
+        /// Yardımcı (peri) sahibinin bir sandığını topladı: peri sandığa uçar.
+        public event Action<CompanionPickup> OnCompanionPickup;
         public event Action<GateListResponse> OnGateList;
         public event Action<PvpRankingResponse> OnPvpRanking;
 
@@ -232,6 +234,9 @@ namespace Mmo.Net
         /// Bineğe bin; zaten bindiği bineği ya da boş verirsen in.
         public void ToggleMount(string mountId) =>
             SendGame(new Envelope { MountToggleReq = new MountToggleRequest { MountId = mountId ?? "" } });
+        /// Yardımcıyı (periyi) çağır; zaten yanındakini ya da boş verirsen gönder.
+        public void ToggleCompanion(string id) =>
+            SendGame(new Envelope { CompanionToggleReq = new CompanionToggleRequest { CompanionId = id ?? "" } });
         public void ClaimLoginReward() => SendGame(new Envelope { ClaimLoginReq = new ClaimLoginRewardRequest() });
         public void ClaimQuest(string questId) =>
             SendGame(new Envelope { ClaimQuestReq = new ClaimQuestRequest { QuestId = questId } });
@@ -372,6 +377,7 @@ namespace Mmo.Net
                     Mounts = env.MountState;
                     OnMountState?.Invoke(Mounts);
                     break;
+                case Envelope.PayloadOneofCase.CompanionPickup: OnCompanionPickup?.Invoke(env.CompanionPickup); break;
                 case Envelope.PayloadOneofCase.EventInvite: OnEventInvite?.Invoke(env.EventInvite); break;
                 case Envelope.PayloadOneofCase.GateListResp: OnGateList?.Invoke(env.GateListResp); break;
                 case Envelope.PayloadOneofCase.PvpRankingResp: OnPvpRanking?.Invoke(env.PvpRankingResp); break;

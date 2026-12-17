@@ -926,8 +926,12 @@ type LoginDay struct {
 	Gun     int      `yaml:"gun"`
 	Gold    int64    `yaml:"gold"`
 	Esyalar []string `yaml:"esyalar"`
+	// Süreli binek ve yardımcı: "kod GÜN" (ör. "at 7"). Alınınca o kadar gün kullanılır (binekler.yaml).
+	Binek    string `yaml:"binek"`
+	Yardimci string `yaml:"yardimci"`
 
-	Items []ItemCount `yaml:"-"`
+	Items []ItemCount   `yaml:"-"`
+	Timed []TimedReward `yaml:"-"`
 }
 
 type Quest struct {

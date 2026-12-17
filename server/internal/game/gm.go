@@ -8,6 +8,7 @@ package game
 
 import (
 	"fmt"
+	"math"
 	"slices"
 	"strconv"
 	"strings"
@@ -44,8 +45,13 @@ func (w *World) applyGM(p *Player) {
 		p.HP, p.MP = p.MaxHP, p.dv.MaxMP
 	}
 	for _, m := range w.data.Binek.Order {
-		if !w.ownsMount(p, m.Kod) {
+		if !slices.Contains(p.progress.Mounts, m.Kod) {
 			p.progress.Mounts = append(p.progress.Mounts, m.Kod)
+		}
+	}
+	for _, c := range w.data.Binek.CompOrder {
+		if !slices.Contains(p.progress.Yardimcilar, c.Kod) {
+			p.progress.Yardimcilar = append(p.progress.Yardimcilar, c.Kod)
 		}
 	}
 	p.dirty, p.stateDirty, p.mountDirty = true, true, true
@@ -60,7 +66,8 @@ const gmHelp = `GM komutları:
 /ver ejder — adında "ejder" geçenler; /ver can iksiri 100 — sona sayı yazılırsa adet
 /temizle — çantayı boşaltır (takılı eşyalar kalır)
 /gold 1000000 — Gold'u ayarlar
-/full — can ve manayı doldurur`
+/full — can ve manayı doldurur
+/sandik — önüne senin bir sandık düşürür (peri toplamasını denemek için)`
 
 // handleGMCommand, GM'in sohbet komutunu işler. Komut değilse ya da oyuncu GM değilse false döner.
 func (w *World) handleGMCommand(p *Player, text string) bool {
@@ -100,6 +107,11 @@ func (w *World) handleGMCommand(p *Player, text string) bool {
 	case "/full":
 		p.HP, p.MP = p.MaxHP, p.dv.MaxMP
 		p.hpDirty, p.stateDirty = true, true
+	case "/sandik":
+		// Önünde 6 m'de, içinde biraz Gold ve iksir olan kendi sandığı.
+		yaw := float64(p.Yaw) * math.Pi / 180
+		m := &Monster{Entity: Entity{X: p.X + float32(math.Sin(yaw))*6, Z: p.Z + float32(math.Cos(yaw))*6, Yaw: p.Yaw}}
+		w.dropChest(p, m, 25+w.rng.Int64N(50), []gamedata.ItemCount{{Item: "kucuk_can_iksiri", Count: 2}})
 	default:
 		return false
 	}

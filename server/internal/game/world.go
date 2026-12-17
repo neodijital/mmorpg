@@ -44,6 +44,7 @@ type Entity struct {
 	Weapon     string   // oyuncunun kuşandığı silahın kodu (başkaları elinde görsün diye)
 	WeaponPlus int32    // o silahın artısı (istemci ışıltıyı buna göre çizer)
 	Mount      string   // oyuncunun bindiği binek (boşsa yaya)
+	Companion  string   // oyuncunun yanındaki yardımcı (peri; boşsa yok)
 	Effects    []string // üstündeki etkiler (effects.go): sersem, gorunmez... istemci gösterir
 
 	lookDirty bool // görünüşü (silahı) değişti: görenlere spawns ile yeniden gönderilir
@@ -59,8 +60,9 @@ func (e *Entity) info() *pb.EntityInfo {
 		Level: e.Level, Position: &pb.Vec2{X: e.X, Z: e.Z}, Yaw: e.Yaw, Moving: e.Moving,
 		Hp: e.HP, MaxHp: e.MaxHP, TypeId: e.TypeID, Dead: e.Dead, OwnerId: e.Owner, Title: e.Title,
 		Weapon: e.Weapon, WeaponPlus: e.WeaponPlus,
-		Mount:   e.Mount,
-		Effects: e.Effects,
+		Mount:     e.Mount,
+		Companion: e.Companion,
+		Effects:   e.Effects,
 	}
 }
 
@@ -113,6 +115,8 @@ type Player struct {
 	fastUntil  time.Time // indikten sonra hız denetimi bu ana kadar fastMul katında kalır
 	fastMul    float32
 	mountDirty bool
+
+	nextCompanion time.Time // yardımcıyı çağır/gönder en erken (companion.go)
 
 	fx     effects   // süreli etkiler (effects.go)
 	diedAt time.Time // son ölüm anı (Diriltme için)
@@ -474,6 +478,12 @@ func (w *World) loadCombatState(p *Player, ch *store.Character) {
 	p.progress = loadProgress(ch.Progress)
 	w.applyPvPTitle(p, time.Now())
 	w.refreshQuests(p, time.Now())
+	w.expireTimed(p, time.Now())
+	if c := p.progress.Yardimci; c != "" && w.ownsCompanion(p, c) { // çağrılı yardımcı yine yanında
+		p.Companion = c
+	} else {
+		p.progress.Yardimci = ""
+	}
 	p.HP = min(ch.HP, p.MaxHP)
 	p.MP = min(max(ch.MP, 0), p.dv.MaxMP)
 	if p.HP <= 0 { // ölü çıkış yapmışsa bulunduğu haritanın dönüş noktasında dirilir
@@ -624,6 +634,8 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 		w.handlePartyLeader(p, m.PartyLeaderReq)
 	case *pb.Envelope_MountToggleReq:
 		w.handleMountToggle(p, m.MountToggleReq)
+	case *pb.Envelope_CompanionToggleReq:
+		w.handleCompanionToggle(p, m.CompanionToggleReq)
 	case *pb.Envelope_TradeReq:
 		w.handleTradeRequest(p, m.TradeReq)
 	case *pb.Envelope_TradeInviteReply:
@@ -782,6 +794,9 @@ func (w *World) doTick() {
 	for _, m := range w.monsters {
 		w.updateMonster(m, now, dt)
 	}
+	if tick%companionSweep == 0 {
+		w.updateCompanions()
+	}
 	if tick%uint32(w.cfg.TickRate) == 0 { // saniyede bir
 		w.updateChests(now)
 		w.updateBosses(now)
@@ -793,6 +808,9 @@ func (w *World) doTick() {
 		w.expireListings(now)
 		w.updateDay(now)
 		w.rollPvPWeek(now)
+		for _, p := range w.players {
+			w.expireTimed(p, now)
+		}
 	}
 	if iv := w.data.Genel.Pazar.TellalAraligi; iv > 0 && w.tellal != nil && now.After(w.nextTellal) {
 		if !w.nextTellal.IsZero() {
