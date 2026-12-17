@@ -60,6 +60,15 @@ public partial class RemoteEntity : Node3D
         AddChild(Tag);
     }
 
+    Color _adRengi = Colors.White;
+    bool _oyuncu;
+
+    /// Parti değişince adın rengi: parti üyesi sarı, değilse ırk rengi (WorldView çağırır).
+    public void PartiGuncelle()
+    {
+        if (_oyuncu && Tag != null) Tag.Set(DisplayName, Irk.PartideMi(EntityId) ? Irk.PartiAdi : _adRengi);
+    }
+
     /// myFaction: kendi ırkımız (Faction = ırk: İnsan / Elf). Düşman ırkın isimleri kırmızı görünür.
     public void Init(EntityInfo info, Faction myFaction, uint myId)
     {
@@ -157,9 +166,11 @@ public partial class RemoteEntity : Node3D
                 TopHeight = View.NameTagHeight + View.MountLift;
                 _companionId = info.Companion ?? "";
                 _companion = CompanionView.Sync(this, _companion, info.Dead ? null : _companionId, View, () => View?.MountLift ?? 0f, false);
-                // Öbür ırkın adı kırmızı, kendi ırkın mavi; solunda sınıf simgesi.
+                // Öbür ırkın adı kırmızı, kendi ırkın mavi, parti üyesi sarı; solunda sınıf simgesi.
                 bool enemy = myFaction != Faction.None && info.Faction != Faction.None && info.Faction != myFaction;
-                Tag.Set(info.Name, Irk.AdRengi(info.Faction, myFaction));
+                _adRengi = Irk.AdRengi(info.Faction, myFaction);
+                _oyuncu = true;
+                Tag.Set(info.Name, Irk.PartideMi(info.EntityId) ? Irk.PartiAdi : _adRengi);
                 Tag.SetOutline(Irk.AdCizgi(info.Faction, myFaction));
                 Tag.SetClassIcon(Simge.Sinif(info.Class), enemy ? Irk.Ikinci(info.Faction) : new Color(0.9f, 0.9f, 0.9f));
                 Tag.SetEnemy(enemy);   // öbür ırk: başın üstünde kırmızı üçgen (uzaktan da)

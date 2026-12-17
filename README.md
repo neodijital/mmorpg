@@ -223,7 +223,7 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   `client-godot/Stil/toon*.gdshader`'a çevrilir (3 bantlı yumuşak ışık, ince kenar ışığı, bölge paletine çeken renk
   tonu); gökyüzü, sis, güneş ve ortam ışığı tek yerden (`Scripts/Game/Stil.cs → StilOrtam`), haritaya göre
   `Stil/bolge_paletleri.json`'dan 2 sn'de geçer (Kül Dağları turuncu-kül, bataklık yeşil-gri sis). (2) PvP okunabilirliği
-  (`Scripts/Game/Okunurluk.cs`): öbür ırkın adı kırmızı, kendi ırkın mavi, öbür ırkın başında 90 m'den görünen küçük kırmızı üçgen, adın yanında sınıf
+  (`Scripts/Game/Okunurluk.cs`): öbür ırkın adı kırmızı, kendi ırkın mavi, parti üyeleri sarı, öbür ırkın başında 90 m'den görünen küçük kırmızı üçgen, adın yanında sınıf
   simgesi, PvP haritasında omuzda ırk rengi (ayak altında sürekli halka yok); hedef halkası öbür ırk kırmızı, kendi ırk mavi,
   canavar sarı, 14 m'den uzaksa sönük; kontrol etkileri (sersem, don, kök, kör, susturma, yavaş) baş üstünde ve HUD'da
   kalan süreyle (`EntityInfo/PlayerState.effect_ms`); hasar sayıları element renginde, kritik büyük, iyileştirme yeşil,
