@@ -245,6 +245,7 @@ type World struct {
 	tellal        *Entity
 	tellalTurn    int
 	nextTellal    time.Time
+	stallsLoaded  bool // LoadStalls bitti (sonraki tezgâhlar kurulunca tabelası hemen duyurulur)
 	rng           *rand.Rand
 	lastDay       string
 
@@ -830,6 +831,7 @@ func (w *World) doTick() {
 		w.updateParties(now)
 		w.updateTrades(now)
 		w.updateMapQuests()
+		w.stallAds(now)
 	}
 	if tick%(uint32(w.cfg.TickRate)*60) == 0 { // dakikada bir
 		w.expireListings(now)

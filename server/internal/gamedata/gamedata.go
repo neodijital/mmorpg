@@ -143,6 +143,8 @@ type Pazar struct {
 	TellalAraligi float64 `yaml:"tellal_araligi"`
 	// Tezgâh tabelası en fazla bu kadar harf.
 	TabelaUzunlugu int `yaml:"tabela_uzunlugu"`
+	// Tabelası olan her tezgâhın tabelası bu kadar dakikada bir Pazar sohbetinde, tezgâhın koordinatıyla duyurulur (0 = duyurulmaz).
+	TabelaDuyuruDk float64 `yaml:"tabela_duyuru_dk"`
 }
 
 // PazarAlani: şehirde oyuncu tezgâhlarının dizildiği meydan. Merkezi (x, z), genişliği (doğu-batı) ve
