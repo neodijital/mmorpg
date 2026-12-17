@@ -131,6 +131,39 @@ func (w *World) handleInvMove(p *Player, req *pb.InventoryMoveRequest) {
 	p.invDirty = true
 }
 
+// handleInvDelete, çantadaki çöp kutusu: yuvadaki eşyayı (count 0 ya da fazlaysa bütün yığını) kalıcı olarak siler.
+// Tüccara gidemeyen oyuncu çantasını boşaltabilsin diye her yerde yapılır. Takasa konmuş eşya silinmez
+// (takas bitince yuvada olmazsa takas zaten bozulur, ama oyuncu ne olduğunu anlamaz).
+func (w *World) handleInvDelete(p *Player, req *pb.InventoryDeleteRequest) {
+	slot, count := int(req.Slot), int(req.Count)
+	if slot < 0 || slot >= len(p.inv.Slots) || p.inv.Slots[slot].ID == "" {
+		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "O yuva boş.")
+		return
+	}
+	if tr := w.tradeOf(p); tr != nil {
+		for _, o := range tr.offers[tr.side(p.char.ID)] {
+			if o.slot == slot {
+				w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "Takasa koyduğun eşya silinemez.")
+				return
+			}
+		}
+	}
+	s := p.inv.Slots[slot]
+	if count <= 0 || count > s.Count {
+		count = s.Count
+	}
+	p.inv.Take(slot, count)
+	p.invDirty = true
+	name := s.ID
+	if it := w.data.Items[s.ID]; it != nil {
+		name = it.Ad
+	}
+	if s.Plus > 0 {
+		name = fmt.Sprintf("+%d %s", s.Plus, name)
+	}
+	w.sendSystem(p, fmt.Sprintf("%d × %s silindi.", count, name))
+}
+
 // transfer, src'nin si yuvasından count adet eşyayı dst'ye taşır (count 0 ya da fazlaysa hepsi).
 //   - di < 0: önce aynı eşyanın yığınlarına, sonra boş yuvalara (sığdığı kadar).
 //   - di boşsa oraya konur; aynı eşyanın (artısız, yığılabilen) yığınıysa birleşir;
