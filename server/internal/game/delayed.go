@@ -2,9 +2,13 @@ package game
 
 import "time"
 
-// revealDelay: kutu açma ve yükseltmede istemcinin oynattığı efektin süresi (+ küçük pay).
+// revealDelay: kutu açmada istemcinin oynattığı efektin süresi (+ küçük pay).
 // Sonucu ele veren sohbet satırları ve duyurular bu kadar sonra gönderilir.
 const revealDelay = 1800 * time.Millisecond
+
+// upgradeRevealDelay: Demirci penceresindeki örs animasyonu (~3 sn, istemcide SmithWindow.AnimSeconds) + pay.
+// Yükseltme duyurusu bundan önce gelirse sonucu animasyon bitmeden ele verir.
+const upgradeRevealDelay = 3600 * time.Millisecond
 
 type delayedFn struct {
 	at time.Time

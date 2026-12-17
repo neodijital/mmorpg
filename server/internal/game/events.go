@@ -208,7 +208,7 @@ func (w *World) warnEvent(ev *eventRun, now time.Time) {
 }
 
 // duyuruMinClient: etkinlik duyurusunu (CHAT_EVENT: kayan yazı + sarı [Duyuru] satırı + kenar simgesi) bilen en
-// eski istemci (0.54.0). Eskiler duyuruyu CHAT_ANNOUNCE olarak alır.
+// eski istemci (0.55.0). Eskiler duyuruyu CHAT_ANNOUNCE olarak alır.
 const duyuruMinClient = 5
 
 // eventAnnounce: etkinlik duyurusu herkese. Yeni istemci bunu ekranın üstünde kayan yazı ve sohbette sarı

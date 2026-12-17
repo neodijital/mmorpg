@@ -265,7 +265,7 @@ enum ChatChannel {
   CHAT_PARTY = 6;    // partideki herkes (partide değilsen gönderilemez)
   CHAT_KILL = 7;     // PvP haritasında kim kimi yendi: o haritadaki herkese (ChatMessage.kill). 0.53.0+
   CHAT_EVENT = 8;    // Etkinlik duyurusu (sunucudan herkese): sohbette sarı [Duyuru] satırı + ekranın üstünde kayan yazı.
-                     // event_id doluysa ve oyuncunun o etkinliğe daveti varsa satırda [Katıl] çıkar. İstemci 5+ (0.54.0)
+                     // event_id doluysa ve oyuncunun o etkinliğe daveti varsa satırda [Katıl] çıkar. İstemci 5+ (0.55.0)
 }
 
 message ChatSend {
