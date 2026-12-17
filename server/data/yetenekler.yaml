@@ -83,8 +83,9 @@ yetenekler:
     tur: hasar
     alan: tek
     carpan: 2.5
+    pvp_carpan: 2.0  # Claude önerisi 17.12.2026, iç testte ayarlanacak (Çevik PvP dengesi; canavara karşı 2.5 kalır)
     ek_kritik: 0.30
-    aciklama: Gölgelerden gelen, kritik şansı yüksek vuruş.
+    aciklama: "Gölgelerden gelen, kritik şansı yüksek vuruş: saldırı × 2,5 (oyunculara × 2,0)."
 
   # ---- Büyücü ----
   - kod: ates_topu
@@ -165,7 +166,8 @@ yetenekler:
 
   # ======== Kurgu 4.1 skill genişletmesi (Yavuz onayı, 16.12.2026): 15, 20, 25, 30, 35, 45, 55. seviye ========
   # MP ve bekleme süreleri belgenin dediği gibi kodlamada tablonun düzenine göre konuldu; değiştirilebilir.
-  # etkiler: { tur, sure (sn), oran, carpan, kime: hedef|kendi } (tür listesi gamedata.go → SkillEffect)
+  # etkiler: { tur, sure (sn), oran, pvp_oran, carpan, kime: hedef|kendi } (tür listesi gamedata.go → SkillEffect);
+  # pvp_oran: hedef başka bir oyuncuysa oran yerine bu (yazılmazsa oran)
   # hareket: atil (hedefe atılır), arkasina (hedefin arkasına geçer), ileri / geri (mesafe metre)
   # ---- Savaşçı (4.1; Son Direniş iptal edildi: 9 skill) ----
   - kod: kalkan_durusu
@@ -286,8 +288,9 @@ yetenekler:
     alan: tek
     carpan: 1.3
     etkiler:
-      - { tur: zirh, oran: -0.4, sure: 8 }  # Claude önerisi 17.12.2026, iç testte ayarlanacak (önce -0.2)
-    aciklama: "Saldırı × 1,3; hedefin zırhı 8 sn %40 azalır."
+      # Claude önerisi 17.12.2026, iç testte ayarlanacak: canavara -0.4 (önce -0.2), oyuncuya pvp_oran -0.25 (önce -0.4)
+      - { tur: zirh, oran: -0.4, pvp_oran: -0.25, sure: 8 }
+    aciklama: "Saldırı × 1,3; hedefin zırhı 8 sn %40 (oyuncularda %25) azalır."
   - kod: geri_sicrama
     ad: Geri Sıçrama
     sinif: cevik

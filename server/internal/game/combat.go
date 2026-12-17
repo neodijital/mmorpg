@@ -81,7 +81,11 @@ func computeDerived(d *gamedata.Data, class pb.CharacterClass, level int32, allo
 	r.MaxHP = max(1, cl.HP+(level-1)*cl.HPSeviyeBasi+st.Day*d.HPDayaniklilik+mods.hpAdd)
 	r.MaxMP = max(0, cl.MP+(level-1)*cl.MPSeviyeBasi+st.Zeka*d.MPZeka)
 	r.Attack = max(1, weaponAtk+int32(math.Round(float64(st.Get(cl.AnaOzellik))*dv.AnaOzellikCarpani)))
-	r.Armor = max(0, gearArmor+int32(math.Round(float64(st.Day)*dv.DayaniklilikZirhCarpan))+mods.armorAdd)
+	armor := float64(gearArmor) + math.Round(float64(st.Day)*dv.DayaniklilikZirhCarpan)
+	if cl.ZirhCarpani > 0 {
+		armor *= cl.ZirhCarpani // Çevik: hafif defans
+	}
+	r.Armor = max(0, int32(math.Round(armor))+mods.armorAdd)
 	r.Crit = min(dv.KritikTaban+float64(st.Cev)*dv.KritikCeviklikBasina, dv.KritikEnFazla)
 	return r
 }

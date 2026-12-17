@@ -218,6 +218,9 @@ func (w *World) applyEffect(caster *Player, target *Entity, fx *effects, se game
 		}
 	}
 	e := effect{kind: se.Tur, until: now.Add(d), value: se.Oran}
+	if se.PvpOran != 0 && target.Kind == KindPlayer && caster != nil && caster.ID != target.ID {
+		e.value = se.PvpOran // oyuncuya karşı ayrı oran (Zayıflatan Kesik)
+	}
 	if gamedata.BuffGroup(se.Tur) != "" {
 		// SC ve Şifacı buff'ları: değer genel.yaml → buff'tan; aynı tipten olanlar üst üste binmez.
 		e.value = w.data.Genel.Buff.Value(se.Tur)

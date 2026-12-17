@@ -386,18 +386,21 @@ type ItemCount struct {
 }
 
 type Class struct {
-	Kod               string   `yaml:"kod"`
-	Ad                string   `yaml:"ad"`
-	Aciklama          string   `yaml:"aciklama"`
-	AnaOzellik        string   `yaml:"ana_ozellik"`
-	Menzil            float64  `yaml:"menzil"`
-	SaldiriAraligi    float64  `yaml:"saldiri_araligi"`
-	Baslangic         Stats    `yaml:"baslangic"`
-	SeviyeBasi        Stats    `yaml:"seviye_basi"`
-	HP                int32    `yaml:"hp"`
-	HPSeviyeBasi      int32    `yaml:"hp_seviye_basi"`
-	MP                int32    `yaml:"mp"`
-	MPSeviyeBasi      int32    `yaml:"mp_seviye_basi"`
+	Kod            string  `yaml:"kod"`
+	Ad             string  `yaml:"ad"`
+	Aciklama       string  `yaml:"aciklama"`
+	AnaOzellik     string  `yaml:"ana_ozellik"`
+	Menzil         float64 `yaml:"menzil"`
+	SaldiriAraligi float64 `yaml:"saldiri_araligi"`
+	Baslangic      Stats   `yaml:"baslangic"`
+	SeviyeBasi     Stats   `yaml:"seviye_basi"`
+	HP             int32   `yaml:"hp"`
+	HPSeviyeBasi   int32   `yaml:"hp_seviye_basi"`
+	MP             int32   `yaml:"mp"`
+	MPSeviyeBasi   int32   `yaml:"mp_seviye_basi"`
+	// ZirhCarpani: eşyadan ve Dayanıklılık'tan gelen zırhın sınıf çarpanı (0 = 1; Çevik 1.10). Buff'ın düz
+	// Defans'ı buna girmez.
+	ZirhCarpani       float64  `yaml:"zirh_carpani"`
 	BaslangicEsyalari []string `yaml:"baslangic_esyalari"`
 
 	Class      pb.CharacterClass `yaml:"-"`
@@ -460,11 +463,13 @@ type Skill struct {
 //	carpan: kalkan: emilen hasar = saldırı × carpan
 //	kime:   hedef (varsayılan) ya da kendi
 type SkillEffect struct {
-	Tur    string  `yaml:"tur"`
-	Sure   float64 `yaml:"sure"`
-	Oran   float64 `yaml:"oran"`
-	Carpan float64 `yaml:"carpan"`
-	Kime   string  `yaml:"kime"`
+	Tur  string  `yaml:"tur"`
+	Sure float64 `yaml:"sure"`
+	Oran float64 `yaml:"oran"`
+	// PvpOran: hedef başka bir oyuncuysa oran yerine bu (0 = oran). Canavara karşı oran kalır.
+	PvpOran float64 `yaml:"pvp_oran"`
+	Carpan  float64 `yaml:"carpan"`
+	Kime    string  `yaml:"kime"`
 }
 
 // Etki türleri.
@@ -1380,6 +1385,9 @@ func Load(dir string) (*Data, error) {
 		if c.HP <= 0 {
 			bad("siniflar.yaml: %s: hp 0'dan büyük olmalı", c.Kod)
 		}
+		if c.ZirhCarpani < 0 {
+			bad("siniflar.yaml: %s: zirh_carpani eksi olamaz", c.Kod)
+		}
 		for _, s := range c.BaslangicEsyalari {
 			if ic, ok := parseItemCount("siniflar.yaml: "+c.Kod+": baslangic_esyalari", s); ok {
 				c.StartItems = append(c.StartItems, ic)
@@ -1435,6 +1443,9 @@ func Load(dir string) (*Data, error) {
 			}
 			if e.Kime != "" && e.Kime != "hedef" && e.Kime != "kendi" {
 				bad("yetenekler.yaml: %s: etkinin kime alanı hedef ya da kendi olmalı", s.Kod)
+			}
+			if e.PvpOran != 0 && (e.Oran == 0 || (e.PvpOran > 0) != (e.Oran > 0)) {
+				bad("yetenekler.yaml: %s: %s etkisinin pvp_oran'ı oran ile aynı işaretli olmalı", s.Kod, e.Tur)
 			}
 		}
 		switch s.Hareket {
