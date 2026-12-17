@@ -187,6 +187,7 @@ public partial class DevAutomation : Node
             else if (a.StartsWith("--duyuru=")) { await AnnounceTest(ui, client, a.Substring(9)); return; }
             else if (a == "--demirci") { await SmithTest(ui, client); return; }
             else if (a == "--skill-ikon") { await SkillIconTest(ui, client); return; }
+            else if (a == "--store") { await StoreMenuTest(ui); return; }
 
         client.SendChat(ChatChannel.ChatLocal, "Merhaba, burası yakın sohbet!");
         await Wait(1.2); // sunucudaki sohbet bekleme süresi (chat_cooldown) 700 ms
@@ -1537,6 +1538,23 @@ public partial class DevAutomation : Node
     }
 
     /// --gorevler: menüdeki Görevler kutucuğu ve penceresi; canavar kesince sayaç ilerlemeli.
+    /// Menüde Demirci yerine Store (YAKINDA) kutucuğu: menüyü aç, Store'a bas, "yakında" bildirimini çek.
+    async Task StoreMenuTest(GameUI ui)
+    {
+        ui.Hud.ToggleMenu();
+        await Wait(0.5);
+        await Shot("menu_store");
+        MenuTile store = null, smith = null;
+        foreach (var n in ui.Hud.FindChildren("*", "", true, false))
+            if (n is MenuTile t) { if (t.Caption == "Store") store = t; else if (t.Caption == "Demirci") smith = t; }
+        if (store == null) throw new Exception("menüde Store yok");
+        if (smith != null) throw new Exception("menüde hâlâ Demirci var");
+        if (!store.Soon) throw new Exception("Store YAKINDA değil");
+        store.EmitSignal(BaseButton.SignalName.Pressed);
+        await Wait(0.4);
+        await Shot("menu_store_yakinda");
+    }
+
     async Task QuestLogTest(GameUI ui, GameClient client)
     {
         var hud = ui.Hud;

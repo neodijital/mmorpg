@@ -254,11 +254,6 @@ public partial class HudScreen : UiScreen
         _gameMenu.OnQuests = () => Toggle(Quests);
         _gameMenu.OnSwitchCharacter = () => Ui.BackToCharacterSelect();
         _gameMenu.OnLogout = () => Ui.ShowConfirm("Çıkış Yap", "Hesabından çıkış yapılsın mı?", "Çıkış Yap", () => Ui.Logout());
-        _gameMenu.OnSmith = () =>
-        {
-            if (PlayerCombat.Instance?.NearNpc("demirci") ?? false) OpenSmith();
-            else Ui.Toast("Eşya yükseltmek için şehirdeki Demirci'ye dokun");
-        };
         // Pazar her yerden açılır; oyuncu tezgâhları şehrin pazar meydanında durur.
         _gameMenu.OnMarket = OpenMarket;
 
