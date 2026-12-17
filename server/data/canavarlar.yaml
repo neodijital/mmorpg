@@ -2163,10 +2163,11 @@ canavarlar:
 
   - kod: jungle_fat_warrior  # Jungle 5. aşama (arena) boss'u: şişko, dev bir savaşçı
     ad: Jungle Fat Warrior
-    seviye: 56
-    hp: 92000
-    saldiri: 430
-    zirh: 165
+    # Yavuz kararı 17.12.2026 (Claude simülasyonu: 8 kişilik 58. sv parti ~3 dk; eskiden 56. sv, 92.000 can, 430, 165)
+    seviye: 60
+    hp: 1000000
+    saldiri: 1900
+    zirh: 260
     xp: 26000
     gold: [3000, 5000]
     saldirgan: true

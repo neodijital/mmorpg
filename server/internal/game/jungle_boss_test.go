@@ -18,7 +18,7 @@ import (
 //	JUNGLE_BOSS=1 go test -run TestJungleBossSim -v ./internal/game
 //
 // Ayarlar (ortam değişkeni; yazılmazsa canavarlar.yaml'daki değer): JUNGLE_BOSS_SV, _HP, _ATK, _ZIRH;
-// JUNGLE_BOSS_PARTI_SV (58), _ESYA_SV (55), _ARTI (3), _SN (60). Parti: 2 Savaşçı, 2 Çevik, 2 Büyücü, 2 Şifacı;
+// JUNGLE_BOSS_PARTI_SV (58), _ESYA_SV (55), _ARTI (3), _SN (60). Parti: JUNGLE_BOSS_DIZILIM (varsayılan 2 Savaşçı, 2 Çevik, 2 Büyücü, 2 Şifacı);
 // test botlarının serbest puan dağılımı ve iksirleri; SC buff'ları açık (Atak %10 fiziksel, Defans +150,
 // Can +1800). Boss'u ilk Savaşçı çeker; yakın dövüşçüler dibinde, uzaktakiler menzilinde durur. Şifacılar canı
 // %70'in altına düşen dosta iyileştirme atar, yoksa vurur. HP verilmezse boss ölmesin diye çok büyük tutulur ve
@@ -55,11 +55,20 @@ func TestJungleBossSim(t *testing.T) {
 
 	bx, bz := float32(600), float32(600)
 	gm := pvpPlayer(t, w, 1, "GM", 1, 60, 300, 300)
-	order := []pb.CharacterClass{pb.CharacterClass_CLASS_WARRIOR, pb.CharacterClass_CLASS_WARRIOR, pb.CharacterClass_CLASS_ROGUE,
-		pb.CharacterClass_CLASS_ROGUE, pb.CharacterClass_CLASS_MAGE, pb.CharacterClass_CLASS_MAGE, pb.CharacterClass_CLASS_PRIEST, pb.CharacterClass_CLASS_PRIEST}
+	// JUNGLE_BOSS_DIZILIM: S Savaşçı, C Çevik, B Büyücü, H Şifacı (ilk harf tanktır); varsayılan SSCCBBHH.
+	dz := os.Getenv("JUNGLE_BOSS_DIZILIM")
+	if dz == "" {
+		dz = "SSCCBBHH"
+	}
+	letter := map[rune]pb.CharacterClass{'S': pb.CharacterClass_CLASS_WARRIOR, 'C': pb.CharacterClass_CLASS_ROGUE,
+		'B': pb.CharacterClass_CLASS_MAGE, 'H': pb.CharacterClass_CLASS_PRIEST}
+	var order []pb.CharacterClass
+	for _, r := range dz {
+		order = append(order, letter[r])
+	}
 	var ps []*Player
 	for i, c := range order {
-		p := w.spawnTestBot(gm, true, i, c, pb.Faction_FACTION_FIRST, lvl, bx-10, bz+float32(i), i, 8)
+		p := w.spawnTestBot(gm, true, i, c, pb.Faction_FACTION_FIRST, lvl, bx-10, bz+float32(i), i, len(order))
 		// SC buff'ları (genel.yaml → buff, Yavuz onayı 17.12.2026).
 		p.dv.MaxHP += 1800
 		p.MaxHP = p.dv.MaxHP
@@ -100,6 +109,9 @@ func TestJungleBossSim(t *testing.T) {
 	low := map[*Player]bool{}
 	deathAt := map[*Player]time.Duration{}
 	var bossDeadAt time.Duration
+	var dealt float64
+	resets := 0
+	prevBoss := boss.HP
 	start := time.Now()
 	tick := time.NewTicker(100 * time.Millisecond)
 	defer tick.Stop()
@@ -113,7 +125,10 @@ func TestJungleBossSim(t *testing.T) {
 			if k > 0 && n < 5 { // önce tank çeksin
 				continue
 			}
-			place(p, k)
+			// Menzildeyse yerinde durur (boss'u sürüklemesin); değilse boss'un çevresindeki yerine geçer.
+			if !within(p.X, p.Z, boss.X, boss.Z, reach(p)+1) {
+				place(p, k)
+			}
 			if p.target != boss.ID {
 				w.handleAttack(p, &pb.AttackRequest{TargetId: boss.ID})
 			}
@@ -177,15 +192,29 @@ func TestJungleBossSim(t *testing.T) {
 				deathAt[p] = el
 			}
 		}
+		switch {
+		case boss.HP < prevBoss:
+			dealt += float64(prevBoss - boss.HP)
+		case boss.HP > prevBoss:
+			resets++ // kovalama sınırından eve döndü, canı doldu
+			alive := 0
+			for _, p := range ps {
+				if !p.Dead {
+					alive++
+				}
+			}
+			if os.Getenv("JUNGLE_BOSS_IZ") != "" {
+				t.Logf("  %s: boss evine döndü (evinden %.0f m uzaktaydı), ayakta %d", el.Round(time.Second),
+					math.Sqrt(float64(dist2(boss.X, boss.Z, boss.homeX, boss.homeZ))), alive)
+			}
+		}
+		prevBoss = boss.HP
 		if boss.Dead {
 			bossDeadAt = el
 		}
 	}
 	el := time.Since(start).Seconds()
-	dealt := float64(startHP - boss.HP)
-	if boss.Dead {
-		dealt = float64(startHP)
-	}
+	_ = startHP
 	dps := dealt / el
 	t.Logf("süre %.0f sn · boss'a hasar %.0f · parti DPS %.0f", el, dealt, dps)
 	if bossDeadAt > 0 {
@@ -202,5 +231,12 @@ func TestJungleBossSim(t *testing.T) {
 		}
 		t.Logf("  %-8s aldığı hasar %6d (%.0f/sn) · en düşük can %%%.0f%s", w.data.Classes[p.Class].Ad, taken[p], float64(taken[p])/el, minPct[p]*100, d)
 	}
+	dead := 0
+	for _, p := range ps {
+		if p.Dead {
+			dead++
+		}
+	}
+	t.Logf("ölen %d/%d · boss'un canı dolarak sıfırlanması %d · boss'ta kalan can %d", dead, len(ps), resets, boss.HP)
 	t.Logf("tehlike anı (can %%30'un altına indi): %d", dangers)
 }
