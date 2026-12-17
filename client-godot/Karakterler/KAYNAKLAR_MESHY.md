@@ -5,9 +5,9 @@ Yavuz'un Meshy.ai aboneliğiyle üretildi (Aralık 2026). Ücretli Meshy aboneli
 
 | Dosya | Meshy modeli | Not |
 |---|---|---|
-| `savasci_insan.glb` | viking_warrior_character (Aralık 2026, 5 milyon → 9,5 bin üçgen) | eski modelin Meshy iskeleti ve animasyonları aktarıldı (`iskelet_aktar.py`) + Quaternius kılıcı |
+| `savasci_insan.glb` | **Tripo3D** medieval_knight (0.60.0, 50 bin → 9,5 bin üçgen) | elindeki teberi silindi (`tripo_karakter.py`); elf savaşçının iskeleti ve animasyonları aktarıldı (`iskelet_aktar.py`, `eklemler/savasci_tripo.json`) + Quaternius kılıcı |
 | `savasci_elf.glb` | Elf_Warrior_LowPoly | aynı |
-| `cevik_insan.glb` | Human_Rogue_LowPoly | Meshy iskeleti ve animasyonları + Quaternius hançeri |
+| `cevik_insan.glb` | **Tripo3D** assassin_warrior (0.60.0, 50 bin → 9,5 bin üçgen) | çömelik dövüş pozunda geldi: hançerler silindi, eski çevikin iskeleti aktarılıp bacaklar düzeltildi (`eklemler/cevik_tripo.json`, `ayak_yere`); gövde hafif öne eğik kalır + Quaternius hançeri |
 | `cevik_elf.glb` | Elf_Rogue_LowPoly | aynı |
 | `buyucu_insan.glb` | Human_Mage_LowPoly | Meshy iskeleti ve animasyonları + Quaternius asası |
 | `buyucu_elf.glb` | Male_Elf_Divination_Wizard (2 milyon → 9,5 bin üçgen) | eski modelin iskeleti/animasyonları aktarıldı; modelin kendi asası silindi, eldeki asa oyundan (elf asa dokusu) |
@@ -29,3 +29,5 @@ Yavuz'un Meshy.ai aboneliğiyle üretildi (Aralık 2026). Ücretli Meshy aboneli
 Karakterlerin iskeleti ve animasyonları Meshy'nin Rigging ve Animation API'sinden (aynı abonelik, Aralık 2026);
 silahlar Quaternius "RPG Characters" paketinden (CC0, `KAYNAKLAR.md`).
 Dönüştürme: `tools/meshy/` (animasyon.py, portal.py, cards.py; eski Quaternius iskeleti için rig.py). Bu .glb'ler silinirse oyun eski Quaternius modellerine döner.
+
+Tripo3D modelleri (0.60.0) Yavuz'un Tripo hesabıyla üretildi; ücretli planla üretilen modeller ticari kullanılabilir.

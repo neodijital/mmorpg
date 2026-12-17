@@ -44,6 +44,16 @@ elf sağlıkçı, Kâhya ve Demirci böyle yapıldı.
 Deri ağırlıkları: Meshy modelleri kopuk parçalardan oluşur, bone heat doğrudan çalışmaz; betik kapalı bir vekil (voxel remesh)
 üzerinde bone heat hesaplar, en yakın yüzeyden modele aktarır; vekilde olmayan ince yerler (kol, pelerin) kemiğe uzaklıkla ağırlık alır.
 
+## Tripo3D karakterleri (`tripo_karakter.py`)
+
+Tripo'dan inen karakter FBX'i 50 bin üçgen, 1 birim boyda ve dokular yanındaki `.fbm` klasöründe gelir; modelin elinde
+silah (balta, hançer) olabilir. `tripo_karakter.py` silahı ölçeklemeden önce siler (kutu/eğik çubuk, kaynak koordinatında),
+küçültür, boyu ayarlar: `python tripo_karakter.py -- <tripo.fbx> <..._basecolor.png> statik.glb 9500 1.85 sil.json`.
+Sonra `iskelet_aktar.py` ile iskelet aktarılır (kaynak olarak `head_end` kemiği olan özgün Meshy karakteri ver: ör. `savasci_elf.glb`).
+Eklemlerde üçüncü sayı derinliktir (`[x, z, y]`): öne/arkaya bükük kollarda elle verilir. Model çömelik/geniş duruşluysa json'a
+`"ayak_yere": true` yaz: ölçek bacak boyundan alınır, bacaklar düzelince model yere oturtulur (çevikte boy 1,75 ile verildi).
+Örnekler: `eklemler/savasci_tripo.json`, `eklemler/cevik_tripo.json`.
+
 ## Eski yöntem: Quaternius iskeleti (`rig.py`)
 
 Ne yapar:

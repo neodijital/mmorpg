@@ -2,21 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://j1r03nouv1po"
-path.s3tc="res://.godot/imported/cevik_insan_Meshy_AI_Human_Rogue_LowPoly_20261215_texture.jpg-f5e6aa33a377045be2f4118f47c5dcdd.s3tc.ctex"
-path.etc2="res://.godot/imported/cevik_insan_Meshy_AI_Human_Rogue_LowPoly_20261215_texture.jpg-f5e6aa33a377045be2f4118f47c5dcdd.etc2.ctex"
+uid="uid://c2p4xpd2kn005"
+path.s3tc="res://.godot/imported/goblin_cekicli_orman_goblini_3d_model_basecolor.jpg-29e0606d2bd3d393a4013830a94c465f.s3tc.ctex"
+path.etc2="res://.godot/imported/goblin_cekicli_orman_goblini_3d_model_basecolor.jpg-29e0606d2bd3d393a4013830a94c465f.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "cb3bb8a380def1015d32921e231a3748"
+"md5": "c87b0057c16e1ae3a31244d154ee57d2"
 }
 
 [deps]
 
-source_file="res://Karakterler/cevik_insan_Meshy_AI_Human_Rogue_LowPoly_20261215_texture.jpg"
-dest_files=["res://.godot/imported/cevik_insan_Meshy_AI_Human_Rogue_LowPoly_20261215_texture.jpg-f5e6aa33a377045be2f4118f47c5dcdd.s3tc.ctex", "res://.godot/imported/cevik_insan_Meshy_AI_Human_Rogue_LowPoly_20261215_texture.jpg-f5e6aa33a377045be2f4118f47c5dcdd.etc2.ctex"]
+source_file="res://Canavarlar/goblin_cekicli_orman_goblini_3d_model_basecolor.jpg"
+dest_files=["res://.godot/imported/goblin_cekicli_orman_goblini_3d_model_basecolor.jpg-29e0606d2bd3d393a4013830a94c465f.s3tc.ctex", "res://.godot/imported/goblin_cekicli_orman_goblini_3d_model_basecolor.jpg-29e0606d2bd3d393a4013830a94c465f.etc2.ctex"]
 
 [params]
 
