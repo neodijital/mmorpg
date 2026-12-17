@@ -38,14 +38,14 @@ type Entity struct {
 	HP         int32
 	MaxHP      int32
 	Dead       bool
-	TypeID     string   // canavar/NPC türü
-	Owner      uint32   // sandığın sahibi (oyuncu varlık numarası)
-	Title      string   // pazar tezgâhının tabelası
-	Weapon     string   // oyuncunun kuşandığı silahın kodu (başkaları elinde görsün diye)
-	WeaponPlus int32    // o silahın artısı (istemci ışıltıyı buna göre çizer)
-	Mount      string   // oyuncunun bindiği binek (boşsa yaya)
-	Companion  string   // oyuncunun yanındaki yardımcı (peri; boşsa yok)
-	Effects    []string // üstündeki etkiler (effects.go): sersem, gorunmez... istemci gösterir
+	TypeID     string      // canavar/NPC türü
+	Owner      uint32      // sandığın sahibi (oyuncu varlık numarası)
+	Title      string      // pazar tezgâhının tabelası
+	Weapon     string      // oyuncunun kuşandığı silahın kodu (başkaları elinde görsün diye)
+	WeaponPlus int32       // o silahın artısı (istemci ışıltıyı buna göre çizer)
+	Mount      string      // oyuncunun bindiği binek (boşsa yaya)
+	Companion  string      // oyuncunun yanındaki yardımcı (peri; boşsa yok)
+	Effects    []string    // üstündeki etkiler (effects.go): sersem, gorunmez... istemci gösterir
 	EffectEnds []time.Time // Effects ile aynı sırada bitiş zamanları (istemciye kalan ms olarak gider)
 
 	lookDirty bool // görünüşü (silahı) değişti: görenlere spawns ile yeniden gönderilir
@@ -133,6 +133,8 @@ type Player struct {
 	gm      bool            // oyun yöneticisi (gm.go)
 	gmQuery string          // son /ver araması
 	gmGiven map[string]bool // o aramayla verilmiş eşyalar (aynı komut sıradakileri getirir)
+
+	bot *testBot // PvP test botu ise yapay zekâsı (testbots.go); gerçek oyuncuda nil
 }
 
 // ---- Dünya döngüsüne gelen olaylar ----
@@ -242,6 +244,9 @@ type World struct {
 	pvpRankWeek string
 	pvpAwards   pvpAwards // haftanın ilk 10'una verilen unvanlar (pvp_awards.go)
 	raceBonus   raceBonus // Sınır Savaşı'nı kazanan ırkın XP bonusu (border.go)
+
+	testBots   []*Player // GM'in /bot ile çağırdığı PvP test botları (testbots.go)
+	botsPaused bool      // /bot dur
 
 	stats *Stats
 }
@@ -533,6 +538,9 @@ func (w *World) resume(e evResume) joinResult {
 }
 
 func (w *World) removePlayer(p *Player, reason string) {
+	if p.bot == nil && len(w.testBots) > 0 {
+		w.removeTestBots(p) // GM çıkınca çağırdığı botlar da gider
+	}
 	if p.conn != nil {
 		p.conn.SendAndClose(&pb.Envelope{Payload: &pb.Envelope_Kick{Kick: &pb.Kick{Message: reason}}})
 		p.conn = nil
@@ -559,6 +567,9 @@ func (w *World) removePlayer(p *Player, reason string) {
 
 func (w *World) saveAsync(p *Player) {
 	p.lastSave = time.Now()
+	if p.bot != nil { // test botları veritabanına yazılmaz
+		return
+	}
 	w.saver.Save(w.snapshot(p))
 }
 
@@ -824,6 +835,7 @@ func (w *World) doTick() {
 		w.nextTellal = now.Add(time.Duration(iv * float64(time.Second)))
 	}
 	w.updateZones(now)
+	w.updateTestBots(now)
 	for _, p := range w.players {
 		w.updatePlayerEffects(p, now)
 		w.updatePlayerCombat(p, now)
@@ -929,7 +941,7 @@ func (w *World) doTick() {
 	}
 	for _, p := range w.players {
 		p.dirty, p.hpDirty, p.lookDirty = false, false, false
-		if p.conn == nil && now.Sub(p.linkdeadAt) > w.cfg.ResumeGrace {
+		if p.conn == nil && p.bot == nil && now.Sub(p.linkdeadAt) > w.cfg.ResumeGrace {
 			w.removePlayer(p, "bağlantı zaman aşımı")
 			continue
 		}

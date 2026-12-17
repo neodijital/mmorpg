@@ -243,3 +243,23 @@ pvp:
 # her eşyayı sınıf/seviye sınırı olmadan takar. Sohbete /gm yazınca komutlar çıkar (/ver silah, /temizle...).
 gm:
   karakterler: [Yavuz]
+  # PvP test botları (Yavuz isteği 17.12.2026): GM, PvP haritasında (Savaş Ovası, War Camp Area) sohbete /bot yazınca
+  # yanına kendi ırkından her sınıftan dost_her_siniftan, karşısına öbür ırktan her sınıftan dusman_her_siniftan bot
+  # gelir. Botlar sunucunun içinde yaşar: veritabanına yazılmaz, PvP puanı vermez/almaz, sıralamaya girmez.
+  # Dostlar GM'in peşinden gelir, düşmanlar GM'e doğru yürür; görüş içindeki öbür ırka saldırır, skill ve iksir
+  # kullanır, sağlıkçı dostlarını iyileştirir; ölünce kampında dirilip savaşa döner. /bot sil hepsini kaldırır;
+  # GM oyundan çıkınca da kalkarlar. /bot dur ve /bot devam botları dondurur/çözer.
+  # CANLIYA GEÇERKEN: acik: false yap (ya da gm.karakterler'i boşalt). Botlar kayıt bırakmadığı için silinecek veri yok.
+  test_botlari:
+    acik: true
+    seviye: 60
+    dost_her_siniftan: 1
+    dusman_her_siniftan: 2
+    # "Orta-yüksek" eşya: 55. seviyenin normal seti (Kadim; en üstte 60. seviye Göksel ve nadir/unique'ler var)
+    # +5 yükseltilmiş, takılar 50. seviye Kadim. Daha güçlü botlar için esya_seviyesi: 60, arti: 7 gibi.
+    esya_seviyesi: 55
+    arti: 5
+    iksir: 50
+    gorus: 50
+    dirilme_sn: 5
+    dusman_uzaklik: 40

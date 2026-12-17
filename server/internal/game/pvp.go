@@ -133,6 +133,12 @@ func pvpKillPoints(c gamedata.PvPKurali, killerLv, victimLv int32) int64 {
 // pvpDeath, killPlayer'dan: PvP ölümünde puanları dağıtır (XP/Gold kaybı yoktur).
 func (w *World) pvpDeath(killer, v *Player, now time.Time) {
 	c := w.data.Genel.PvP
+	if killer.bot != nil || v.bot != nil {
+		// Test botu (testbots.go): puan verilmez, alınmaz; sıralamaya girmez.
+		w.sendSystem(killer, fmt.Sprintf("%s'i yendin (test botu: puan yazılmaz).", v.Name))
+		w.sendSystem(v, fmt.Sprintf("%s seni yendi (test botu: puan değişmedi).", killer.Name))
+		return
+	}
 
 	// Ölen puan kaybeder (haftalık ve toplam; 0'ın altına düşmez).
 	vp := w.pvpOf(v, now)
