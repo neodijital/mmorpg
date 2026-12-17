@@ -161,7 +161,7 @@ func (w *World) joinJungle(p *Player, ev *eventRun) {
 		msg += " Katılamayanlar: " + strings.Join(skipped, ", ") + "."
 	}
 	w.partyNotice(pt, msg)
-	w.announce(fmt.Sprintf("%s: %s adına %s'in partisi girdi.", ev.cfg.Ad, factionName(p.Faction), p.Name))
+	w.eventAnnounce(ev, fmt.Sprintf("%s: %s adına %s'in partisi girdi.", ev.cfg.Ad, factionName(p.Faction), p.Name))
 }
 
 // startJungle: davet süresi bitti; partisi olan koridorların ilk kapısı açılır.
@@ -229,9 +229,9 @@ func (w *World) runJungle(ev *eventRun, now time.Time) bool {
 			if l := jr.lanes[jr.winner]; l != nil {
 				leader = l.leader
 			}
-			w.announce(fmt.Sprintf("%s bitti: %s'ı %s (lider %s'in partisi) kesti ve kazandı!", ev.cfg.Ad, name, factionName(jr.winner), leader))
+			w.eventAnnounce(ev, fmt.Sprintf("%s bitti: %s'ı %s (lider %s'in partisi) kesti ve kazandı!", ev.cfg.Ad, name, factionName(jr.winner), leader))
 		} else {
-			w.announce(fmt.Sprintf("%s bitti: %s kesildi.", ev.cfg.Ad, name))
+			w.eventAnnounce(ev, fmt.Sprintf("%s bitti: %s kesildi.", ev.cfg.Ad, name))
 		}
 		w.finishEvent(ev, now)
 		return true

@@ -78,7 +78,7 @@ func (w *World) startBorder(ev *eventRun, now time.Time) {
 		ev.flags = append(ev.flags, &borderFlag{cfg: b, ent: e})
 	}
 	ev.dirty = true
-	w.announce(fmt.Sprintf("%s başladı! Katılmak için bir geçide dokun ve %s'yı seç (en az %d. seviye). %d dakika sürecek.",
+	w.eventAnnounce(ev, fmt.Sprintf("%s başladı! Katılmak için bir geçide dokun ve %s'yı seç (en az %d. seviye). %d dakika sürecek.",
 		ev.cfg.Ad, ev.cfg.Map.Ad, ev.cfg.MinSeviye, ev.cfg.SureDk))
 	w.log.Info("sınır savaşı başladı", "etkinlik", ev.cfg.Ad)
 }
@@ -218,9 +218,9 @@ func (w *World) finishBorder(ev *eventRun, now time.Time) {
 		win = pb.Faction_FACTION_SECOND
 	}
 	if win == pb.Faction_FACTION_NONE {
-		w.announce(fmt.Sprintf("%s berabere bitti (%d - %d).", ev.cfg.Ad, a, b))
+		w.eventAnnounce(ev, fmt.Sprintf("%s berabere bitti (%d - %d).", ev.cfg.Ad, a, b))
 	} else {
-		w.announce(fmt.Sprintf("%s'nı %s kazandı (İnsanlar %d - Elfler %d)! %s %d saat %%%d fazla XP alacak.",
+		w.eventAnnounce(ev, fmt.Sprintf("%s'nı %s kazandı (İnsanlar %d - Elfler %d)! %s %d saat %%%d fazla XP alacak.",
 			ev.cfg.Ad, factionName(win), a, b, factionName(win), int(sv.KazananBonusSaat), int(math.Round(sv.KazananXPBonusu*100))))
 		w.setRaceBonus(raceBonus{Faction: int32(win), Rate: sv.KazananXPBonusu,
 			Until: now.Add(time.Duration(sv.KazananBonusSaat * float64(time.Hour)))})

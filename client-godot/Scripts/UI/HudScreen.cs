@@ -3,7 +3,10 @@
 //   sol alt  : sohbet (PvP'de kim kimi yendi de buraya düşer), sağında dövüş kaydı (kullandığın skill'ler, hasar)
 //   sağ      : küçük haritanın solunda, skill bölümünün üstünde parti üyeleri (ad, HP / MP çubuğu)
 //   başka oyuncuların canı sadece dokunup seçince, sayısız çubuk olarak görünür (hedef kutusu ve baş üstü)
+//   en üst   : etkinlik duyurusu kayan yazı (EventTicker; dokunmayı engellemez, görünürken üst ortadakiler aşağı kayar)
 //   üst orta : seçili hedefin adı ve canı
+//   sağ      : küçük haritanın solunda etkinlik başvuru simgesi (EventJoinDock; parti listesi altına kayar);
+//              ortada etkinlik penceresi açılmaz
 //   sağ üst  : ikonlu Çanta, Karakter, Menü (Menü tam ekran menüyü açar)
 //   sol alt  : joystick
 //   sağ alt  : büyük saldırı küresi (Saldır / Durdur), üstünde ve solunda L biçiminde 10 yuva
@@ -37,9 +40,9 @@ public partial class HudScreen : UiScreen
     public BankWindow Bank { get; private set; }
     public KahyaWindow Kahya { get; private set; }
     public QuestLogWindow Quests { get; private set; }
-    public EventInvitePanel EventInvite { get; private set; }
+    public EventJoinDock EventJoin { get; private set; }
     public EventBanner EventBanner { get; private set; }
-    public EventNoticeLabel EventNotice { get; private set; }
+    public EventTicker Ticker { get; private set; }
     public PartyFrame PartyFrame { get; private set; }
     public PartyInvitePanel PartyInvite { get; private set; }
     public PartyWindow Party { get; private set; }
@@ -130,7 +133,7 @@ public partial class HudScreen : UiScreen
         var top = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         top.AddThemeConstantOverride("separation", 14);
         AddChild(top);
-        UiKit.Corner(top, 1f, 0f, new Vector2(20, 14), new Vector2(4 * 108 + 3 * 14, 142));
+        UiKit.Corner(top, 1f, 0f, new Vector2(20, 14), new Vector2(TopRightW, 142));
         var homeBtn = new IconButton("sehir", "Dönüş", 108);
         homeBtn.Pressed += ReturnToCity;
         top.AddChild(homeBtn);
@@ -193,12 +196,25 @@ public partial class HudScreen : UiScreen
         EventBanner.AnchorTop = EventBanner.AnchorBottom = 0f;
         EventBanner.OffsetLeft = -150; EventBanner.OffsetRight = 450;
         EventBanner.OffsetTop = 24; EventBanner.OffsetBottom = 84;
-        EventNotice = new EventNoticeLabel { Name = "EtkinlikDuyurusu" };
-        AddChild(EventNotice);
-        UiKit.Corner(EventNotice, 0.5f, 0f, new Vector2(0, 230), new Vector2(1100, 0));
-        EventInvite = new EventInvitePanel { Name = "EtkinlikDaveti" };
-        AddChild(EventInvite);
-        UiKit.CenterAt(EventInvite, 0.5f, 0.32f);
+        // Kayan duyuru: en üstte, oyuncu kutusu ile sağ üst butonların arasındaki boşlukta, ince şerit.
+        Ticker = new EventTicker { Name = "KayanDuyuru" };
+        AddChild(Ticker);
+        Ticker.AnchorLeft = 0; Ticker.AnchorRight = 1; Ticker.AnchorTop = Ticker.AnchorBottom = 0;
+        Ticker.OffsetLeft = 20 + InfoW + 16; Ticker.OffsetRight = -(20 + TopRightW + 16);
+        Ticker.OffsetTop = 0; Ticker.OffsetBottom = EventTicker.H;
+        Ticker.OnShown = ShiftTopCenter;
+        // Başvuru simgesi: sağ kenarda, küçük haritanın hemen solunda (birden çok etkinlik yan yana, sağdan sola).
+        // Simge varken parti listesi simgenin altına kayar.
+        EventJoin = new EventJoinDock { Name = "EtkinlikBasvuru" };
+        AddChild(EventJoin);
+        UiKit.Corner(EventJoin, 1f, 0f, new Vector2(24 + 270 + 12, 166), new Vector2(700, EventJoinDock.Icon));
+        EventJoin.OnCountChanged = n =>
+        {
+            float top = 166 + (n > 0 ? EventJoinDock.Icon + 10 : 0);
+            float d = top - PartyFrame.OffsetTop;
+            PartyFrame.OffsetTop += d;
+            PartyFrame.OffsetBottom += d;
+        };
         PartyInvite = new PartyInvitePanel { Name = "PartiDaveti" };
         AddChild(PartyInvite);
         UiKit.CenterAt(PartyInvite, 0.5f, 0.3f);
@@ -263,9 +279,10 @@ public partial class HudScreen : UiScreen
         AddChild(_settings);
         _gameMenu.OnSettings = OpenSettings;
 
-        _touch.Blockers.AddRange(new Control[] { _playerPanel, Chat, _topRight, _miniMap, _questTracker, _worldMap, _gameMenu, _death, Popup, EventInvite, _barEditor, _editBar, _modeSwitch, _settings, PartyInvite, _partyInviteBtn, TradeInvite, _tradeBtn });
+        _touch.Blockers.AddRange(new Control[] { _playerPanel, Chat, _topRight, _miniMap, _questTracker, _worldMap, _gameMenu, _death, Popup, _barEditor, _editBar, _modeSwitch, _settings, PartyInvite, _partyInviteBtn, TradeInvite, _tradeBtn });
         _touch.Blockers.Add(PartyFrame);
         foreach (var w in _windows) _touch.Blockers.Add(w);
+        _touch.HitBlockers.Add(EventJoin.HitTest);
         _touch.Blockers.Add(Chest);
 
         // Eşya sürükle bırak katmanı (her şeyin üstünde çizilir, dokunuşları engellemez).
@@ -278,9 +295,13 @@ public partial class HudScreen : UiScreen
         Client.OnRewardState += OnRewards;
         Client.OnBoxOpened += OnBoxOpened;
         Client.OnServerError += OnBoxError;
-        Client.OnEventInvite += inv => EventInvite.Show(inv);
+        // Etkinlik daveti ortada pencere açmaz: kenarda yanıp sönen simge (PvP'de, dövüşte de aynı).
+        Client.OnEventInvite += inv => EventJoin.Add(inv);
         Client.OnEventStatus += st => EventBanner.Set(st);
-        Client.OnEventNotice += n => EventNotice.Show(n);
+        Client.OnEventNotice += n => Ticker.Enqueue(n.Text); // eski sunucu
+        Client.OnChat += m => { if (m.Channel == ChatChannel.ChatEvent) Ticker.Enqueue(m.Text); };
+        Chat.CanJoinEvent = EventJoin.Has;
+        Chat.JoinEvent = EventJoin.Join;
         Client.OnPartyInvite += inv => PartyInvite.Show(inv);
         Client.OnTradeInvite += inv => TradeInvite.Show(inv);
         Client.OnTradeState += st =>
@@ -293,11 +314,12 @@ public partial class HudScreen : UiScreen
             PartyFrame.Set(st);
             if (Party.Visible) Party.Refresh();
         };
-        Client.OnGameData += _ => { _lastLevel = -1; _rewardHinted = false; EventBanner.Visible = false; EventInvite.Visible = false; PartyInvite.Visible = false; TradeInvite.Visible = false; };
+        Client.OnGameData += _ => { _lastLevel = -1; _rewardHinted = false; EventBanner.Visible = false; EventJoin.Clear(); Ticker.Clear(); PartyInvite.Visible = false; TradeInvite.Visible = false; };
     }
 
     // Sol üst oyuncu kutusu ve sol alt sohbet / dövüş kaydı ölçüleri.
     const float InfoW = 520, InfoH = 128;
+    const float TopRightW = 4 * 108 + 3 * 14;
     const float ChatW = 600, ChatH = 300, LogW = 440, ChatBottom = 52; // ChatBottom: XP şeridinin (44) üstü
 
     T AddWindow<T>(T w) where T : GameWindow
@@ -341,6 +363,23 @@ public partial class HudScreen : UiScreen
         _gold.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _ping = UiKit.Label(line, "", UiTheme.FontSmall - 12, UiTheme.TextDim, HorizontalAlignment.Right);
         _ping.AutowrapMode = TextServer.AutowrapMode.Off;
+    }
+
+    /// Kayan duyuru görünürken üst ortadakiler (hedef kutusu, etkinlik şeridi, hedef butonları, nişan çubuğu)
+    /// şeridin altına kayar: duyuru hiçbir arayüzün üstüne binmesin.
+    float _topShift;
+    void ShiftTopCenter(bool tickerOn)
+    {
+        float want = tickerOn ? EventTicker.H - 14 : 0;
+        float d = want - _topShift;
+        if (d == 0) return;
+        _topShift = want;
+        foreach (var c in new Control[] { _target, EventBanner, _partyInviteBtn, _tradeBtn, _aimBar })
+        {
+            if (c == null) continue;
+            c.OffsetTop += d;
+            c.OffsetBottom += d;
+        }
     }
 
     void BuildTarget()

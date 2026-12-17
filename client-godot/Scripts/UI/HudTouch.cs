@@ -19,6 +19,8 @@ public partial class HudTouch : Control
     public VirtualJoystick Joystick;
     /// Bu kontrollerin üstüne dokunulursa joystick/kamera tepki vermez.
     public readonly List<Control> Blockers = new List<Control>();
+    /// Dikdörtgeninin tamamı değil, yalnız görünen parçaları dokunuşu tutan kontroller (ör. etkinlik başvuru simgesi).
+    public readonly List<System.Func<Vector2, bool>> HitBlockers = new List<System.Func<Vector2, bool>>();
     /// Saldırı/skill/iksir butonları (her parmakla basılabilsin).
     public readonly List<ActionButton> Buttons = new List<ActionButton>();
 
@@ -36,6 +38,8 @@ public partial class HudTouch : Control
     {
         foreach (var c in Blockers)
             if (c.IsVisibleInTree() && c.GetGlobalRect().HasPoint(globalPos)) return true;
+        foreach (var h in HitBlockers)
+            if (h(globalPos)) return true;
         return false;
     }
 

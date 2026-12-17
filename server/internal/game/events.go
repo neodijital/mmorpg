@@ -1,8 +1,10 @@
 package game
 
 // Saatli etkinlikler (veri: etkinlikler.yaml; kurgu: Yavuz).
-// Sabit saatten uyari_dk önce herkesin ekranında uyarı çıkar. Saat gelince uygun oyunculara Kabul / Reddet
-// daveti gider; kabul eden etkinliğin kendi haritasına ışınlanır. Süre bitince sona kalanlar ödül alır
+// Sabit saatten uyari_dk önce herkese duyuru gider. Saat gelince uygun oyunculara davet (EventInvite) gider;
+// istemci bunu ortada pencere açmadan ekranın kenarında yanıp sönen simge olarak gösterir (oyunu bölmez),
+// başvuran etkinliğin kendi haritasına ışınlanır. Bütün etkinlik duyuruları eventAnnounce ile gider: yeni
+// istemcide ekranın üstünde kayan yazı + sohbette sarı [Duyuru] satırı (davet süresinde [Katıl] bağlantılı). Süre bitince sona kalanlar ödül alır
 // ve geldikleri yere geri döner.
 //   dalga:  canavar dalgaları sırayla gelir; sıralama canavarlara verilen toplam hasara göre.
 //   hazine: haritaya sandıklar saçılır; üstüne yürüyen toplar; sıralama toplanan sandık sayısına göre.
@@ -70,18 +72,25 @@ type eventRun struct {
 }
 
 // setupEvents, etkinliklerin ilk saatlerini hesaplar. Ortam değişkeni DIYARLAR_ETKINLIK_TEST=kod verilirse
-// o etkinlik ilk oyuncu girdikten 20 saniye (DIYARLAR_ETKINLIK_TEST_SN) sonra, seviye sınırı olmadan ve 15 sn kabul süresiyle başlar (deneme için).
+// o etkinlik ilk oyuncu girdikten 20 saniye (DIYARLAR_ETKINLIK_TEST_SN) sonra, seviye sınırı olmadan ve 15 sn
+// (DIYARLAR_ETKINLIK_TEST_KABUL_SN) kabul süresiyle başlar (DIYARLAR_ETKINLIK_TEST_SEVIYE: seviye sınırı) (deneme için). Virgülle birden çok kod verilebilir.
 func (w *World) setupEvents(now time.Time) {
-	test := os.Getenv("DIYARLAR_ETKINLIK_TEST")
+	test := "," + strings.ReplaceAll(os.Getenv("DIYARLAR_ETKINLIK_TEST"), " ", "") + ","
 	for _, cfg := range w.data.Events {
 		ev := &eventRun{cfg: cfg, joined: map[int64]*eventEntry{}, score: map[int64]int64{}}
 		if cfg.Enabled() {
 			ev.next = nextEventTime(cfg, now)
 		}
-		if test == cfg.Kod {
+		if strings.Contains(test, ","+cfg.Kod+",") {
 			ev.testSoon, ev.next = true, time.Time{}
 			cfg.MinSeviye = 1
+			if v, err := strconv.Atoi(os.Getenv("DIYARLAR_ETKINLIK_TEST_SEVIYE")); err == nil && v > 0 {
+				cfg.MinSeviye = int32(v) // seviye sınırını denemek için
+			}
 			w.data.EventAccept = 15
+			if v, err := strconv.Atoi(os.Getenv("DIYARLAR_ETKINLIK_TEST_KABUL_SN")); err == nil && v >= 10 {
+				w.data.EventAccept = v
+			}
 			w.log.Warn("DENEME: etkinlik ilk oyuncu girdikten 20 sn sonra başlayacak, seviye sınırı yok", "etkinlik", cfg.Ad)
 		}
 		w.timedEvents = append(w.timedEvents, ev)
@@ -150,13 +159,13 @@ func (w *World) updateEvents(now time.Time) {
 			if !now.Before(ev.inviteUntil) {
 				w.pruneEvent(ev)
 				if len(ev.joined) == 0 {
-					w.announce(ev.cfg.Ad + " katılan olmadığı için yapılmadı.")
+					w.eventAnnounce(ev, ev.cfg.Ad+" katılan olmadığı için yapılmadı.")
 					w.finishEvent(ev, now)
 					continue
 				}
 				ev.phase = evRunning
 				ev.dirty = true
-				w.announce(fmt.Sprintf("%s başladı! %d kahraman %s'nda.", ev.cfg.Ad, len(ev.joined), ev.cfg.Map.Ad))
+				w.eventAnnounce(ev, fmt.Sprintf("%s başladı! %d kahraman %s'nda.", ev.cfg.Ad, len(ev.joined), ev.cfg.Map.Ad))
 				w.startRules(ev, now)
 			}
 		case evRunning:
@@ -166,7 +175,7 @@ func (w *World) updateEvents(now time.Time) {
 		}
 		w.pruneEvent(ev)
 		if !now.Before(ev.endAt) {
-			w.announce(ev.cfg.Ad + " sona erdi.")
+			w.eventAnnounce(ev, ev.cfg.Ad+" sona erdi.")
 			w.finishEvent(ev, now)
 			continue
 		}
@@ -179,18 +188,43 @@ func (w *World) updateEvents(now time.Time) {
 	}
 }
 
-// warnEvent, başlamadan önce herkesin ekranına uyarı yazar.
+// warnEvent, başlamadan önce herkese duyurur.
 func (w *World) warnEvent(ev *eventRun, now time.Time) {
 	mins := int(math.Ceil(ev.next.Sub(now).Minutes()))
 	text := fmt.Sprintf("%s %d dakika sonra (%s) başlıyor! Yer: %s · En az %d. seviye", ev.cfg.Ad, mins,
 		ev.next.In(istanbul).Format("15:04"), ev.cfg.Map.Ad, ev.cfg.MinSeviye)
+	// Eski istemci (duyuruMinClient öncesi) ekranın ortasındaki büyük yazıyı (EventNotice) görür.
 	env := &pb.Envelope{Payload: &pb.Envelope_EventNotice{EventNotice: &pb.EventNotice{Text: text, Seconds: 12}}}
 	for _, p := range w.players {
-		if p.conn != nil && p.ready {
+		if p.conn != nil && p.ready && p.clientVer < duyuruMinClient {
 			p.conn.Send(env)
 		}
 	}
-	w.announce(text)
+	w.eventAnnounce(ev, text)
+}
+
+// duyuruMinClient: etkinlik duyurusunu (CHAT_EVENT: kayan yazı + sarı [Duyuru] satırı + kenar simgesi) bilen en
+// eski istemci (0.54.0). Eskiler duyuruyu CHAT_ANNOUNCE olarak alır.
+const duyuruMinClient = 5
+
+// eventAnnounce: etkinlik duyurusu herkese. Yeni istemci bunu ekranın üstünde kayan yazı ve sohbette sarı
+// [Duyuru] satırı olarak gösterir; event_id ile, daveti olan oyuncunun satırına [Katıl] bağlantısı ekler.
+// Duyuru hiçbir zaman ekranın ortasında pencere açmaz (PvP'de oyuncuyu engellemesin).
+func (w *World) eventAnnounce(ev *eventRun, text string) {
+	msg := &pb.Envelope{Payload: &pb.Envelope_ChatMsg{ChatMsg: &pb.ChatMessage{
+		Channel: pb.ChatChannel_CHAT_EVENT, Text: text, EventId: ev.cfg.Kod}}}
+	old := &pb.Envelope{Payload: &pb.Envelope_ChatMsg{ChatMsg: &pb.ChatMessage{
+		Channel: pb.ChatChannel_CHAT_ANNOUNCE, Text: text}}}
+	for _, op := range w.players {
+		if op.conn == nil {
+			continue
+		}
+		if op.clientVer >= duyuruMinClient {
+			op.conn.Send(msg)
+		} else {
+			op.conn.Send(old)
+		}
+	}
 }
 
 func (w *World) startInvite(ev *eventRun, now time.Time) {
@@ -225,11 +259,12 @@ func (w *World) startInvite(ev *eventRun, now time.Time) {
 		p.conn.Send(&pb.Envelope{Payload: &pb.Envelope_EventInvite{EventInvite: inv}})
 		n++
 	}
+	// Davet önce gider, duyuru sonra: istemci duyuru satırına [Katıl]'ı davetini aldıysa ekler.
 	if jungle {
-		w.announce(fmt.Sprintf("%s başlıyor! Parti liderleri %d saniye içinde daveti kabul etsin: her ırktan ilk kabul eden parti girer (en az %d kişi, %d. seviye).",
+		w.eventAnnounce(ev, fmt.Sprintf("%s başlıyor! Parti liderleri %d saniye içinde başvursun: her ırktan ilk başvuran parti girer (en az %d kişi, %d. seviye).",
 			ev.cfg.Ad, w.data.EventAccept, ev.cfg.Jungle.EnAzUye, ev.cfg.MinSeviye))
 	} else {
-		w.announce(fmt.Sprintf("%s başlıyor! Katılmak için %d saniye içinde daveti kabul et (en az %d. seviye).",
+		w.eventAnnounce(ev, fmt.Sprintf("%s başlıyor! Katılmak için %d saniye içinde başvur (en az %d. seviye).",
 			ev.cfg.Ad, w.data.EventAccept, ev.cfg.MinSeviye))
 	}
 	w.log.Info("etkinlik daveti", "etkinlik", ev.cfg.Ad, "davet", n)
@@ -375,7 +410,7 @@ func (w *World) rewardEvent(ev *eventRun) {
 		}
 	}
 	if len(podium) > 0 {
-		w.announce(ev.cfg.Ad + " birincileri: " + strings.Join(podium, ", "))
+		w.eventAnnounce(ev, ev.cfg.Ad+" birincileri: "+strings.Join(podium, ", "))
 	}
 }
 
@@ -479,7 +514,7 @@ func (w *World) runRules(ev *eventRun, now time.Time) bool {
 		w.nextWave(ev, now)
 	case ev.wave >= len(ev.cfg.Waves) && alive == 0:
 		w.pruneEvent(ev)
-		w.announce(fmt.Sprintf("%s: bütün dalgalar temizlendi! Tebrikler kahramanlar.", ev.cfg.Ad))
+		w.eventAnnounce(ev, fmt.Sprintf("%s: bütün dalgalar temizlendi! Tebrikler kahramanlar.", ev.cfg.Ad))
 		w.finishEvent(ev, now)
 		return true
 	}
