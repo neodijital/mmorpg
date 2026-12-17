@@ -50,3 +50,24 @@ kutular:
       - { esya: buz_kesen_hancer, sans: 0.5 }
       - { esya: alev_asasi, sans: 0.5 }
       - { esya: gok_topuzu, sans: 0.5 }
+
+  # ---------------- Jungle taşları (Yavuz kurgusu 17.12.2026) ----------------
+  # rastgele: esyalar.yaml'daki silah ve takılardan (yüzük, küpe, kolye, kemer) KESİN bir eşya çıkar.
+  #   yarilanma: eşyanın seviyesi bu kadar artınca şansı yarıya iner (yüksek seviye en düşük olasılık).
+  #   nadir / unique: nadir ve unique eşyaların şans çarpanı. "kaynak: boss" eşyalar (sadece bosstan) çıkmaz.
+  #   Yeni silah ya da takı eklenince taşlara kendiliğinden girer. Şansları görmek: gameserver -check-data (her taş için seviye aralıklarını yazar)
+  - esya: jungle_tasi_siyah
+    gold: [0, 0]
+    rastgele: { turler: [silah, yuzuk, kupe, kolye, kemer], yarilanma: 6, nadir: 0.15, unique: 0.01 }
+
+  - esya: jungle_tasi_mavi
+    gold: [0, 0]
+    rastgele: { turler: [silah, yuzuk, kupe, kolye, kemer], yarilanma: 10, nadir: 0.3, unique: 0.03 }
+
+  - esya: jungle_tasi_kirmizi
+    gold: [0, 0]
+    rastgele: { turler: [silah, yuzuk, kupe, kolye, kemer], yarilanma: 16, nadir: 0.5, unique: 0.08 }
+
+  - esya: jungle_tasi_silver
+    gold: [0, 0]
+    rastgele: { turler: [silah, yuzuk, kupe, kolye, kemer], yarilanma: 26, nadir: 0.8, unique: 0.2 }

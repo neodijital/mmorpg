@@ -16,7 +16,7 @@ bazılarına köşede küçük bir ikinci ikon (rozet) kondu. Üretim aracı ve 
 | DarkZaitzev | http://darkzaitzev.deviantart.com | 3 |
 | Delapouite | https://delapouite.com | 80 |
 | Kier Heyl | — | 1 |
-| Lorc | https://lorcblog.blogspot.com | 111 |
+| Lorc | https://lorcblog.blogspot.com | 112 |
 | Lucas | — | 4 |
 | Sbed | https://opengameart.org/content/95-game-icons | 2 |
 | Skoll | — | 8 |
@@ -519,6 +519,10 @@ Lisans metni: https://creativecommons.org/licenses/by/3.0/legalcode
 | Bronz Kutu | `bronz_kutu.png` | [chest](https://game-icons.net/1x1/delapouite/chest.html) (Delapouite) |  |
 | Gümüş Kutu | `gumus_kutu.png` | [locked-chest](https://game-icons.net/1x1/lorc/locked-chest.html) (Lorc) |  |
 | Altın Kutu | `altin_kutu.png` | [open-treasure-chest](https://game-icons.net/1x1/skoll/open-treasure-chest.html) (Skoll) |  |
+| Siyah Jungle Taşı | `jungle_tasi_siyah.png` | [rune-stone](https://game-icons.net/1x1/lorc/rune-stone.html) (Lorc) |  |
+| Mavi Jungle Taşı | `jungle_tasi_mavi.png` | [rune-stone](https://game-icons.net/1x1/lorc/rune-stone.html) (Lorc) |  |
+| Kırmızı Jungle Taşı | `jungle_tasi_kirmizi.png` | [rune-stone](https://game-icons.net/1x1/lorc/rune-stone.html) (Lorc) |  |
+| Silver Jungle Taşı | `jungle_tasi_silver.png` | [rune-stone](https://game-icons.net/1x1/lorc/rune-stone.html) (Lorc) | [rainbow-star](https://game-icons.net/1x1/lorc/rainbow-star.html) (Lorc) |
 | Yıldız Taşı Yüzüğü | `yildiz_tasi_yuzugu.png` | [big-diamond-ring](https://game-icons.net/1x1/skoll/big-diamond-ring.html) (Skoll) | [star-formation](https://game-icons.net/1x1/delapouite/star-formation.html) (Delapouite) |
 | Altın Kartal Kolyesi | `altin_kartal_kolyesi.png` | [gem-necklace](https://game-icons.net/1x1/lorc/gem-necklace.html) (Lorc) | [eagle-emblem](https://game-icons.net/1x1/lorc/eagle-emblem.html) (Lorc) |
 | Simurg Tüyü Küpesi | `simurg_tuyu_kupesi.png` | [drop-earrings](https://game-icons.net/1x1/delapouite/drop-earrings.html) (Delapouite) | [feather](https://game-icons.net/1x1/lorc/feather.html) (Lorc) |

@@ -45,7 +45,8 @@ public partial class TreasuryWindow : GameWindow
                 var row = Row(_list, st.ItemId, st.Count, it.Description ?? "", st.Plus);
                 int slot = st.Slot;
                 string id = st.ItemId;
-                SmallButton(row, "Aç", () => OpenBox(slot, id), UiTheme.AccentDark);
+                // Jungle taşları "kırılır" (sunucuda kutu gibi açılır).
+                SmallButton(row, id.StartsWith("jungle_tasi") ? "Kır" : "Aç", () => OpenBox(slot, id), UiTheme.AccentDark);
             }
         _info.Text = n > 0
             ? "Kutularını, ödül sandıklarını ve hazinelerini burada aç. İçinden ne çıkarsa çantana konur; çok nadir bir şey çıkarsa bütün şehir duyar!"
