@@ -229,6 +229,7 @@ public partial class HudScreen : UiScreen
         Bank.Popup = Popup;
         Smith.Popup = Popup;
         Trade.Popup = Popup;
+        Pvp.Popup = Popup;
         Inventory.OnSellToMarket = slot =>
         {
             Inventory.Close();
