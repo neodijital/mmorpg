@@ -175,6 +175,7 @@ public partial class DevAutomation : Node
             else if (a == "--kopru") { await BridgeTour(ui); return; }
             else if (a == "--pvp") { await PvpTour(ui, client); return; }
             else if (a == "--pvp-arayuz") { await PvpHudTest(ui, client); return; }
+            else if (a == "--demirci") { await SmithTest(ui, client); return; }
 
         client.SendChat(ChatChannel.ChatLocal, "Merhaba, burası yakın sohbet!");
         await Wait(1.2); // sunucudaki sohbet bekleme süresi (chat_cooldown) 700 ms
@@ -2961,6 +2962,212 @@ public partial class DevAutomation : Node
         GraphicsQuality.Set(GraphicsQuality.Level.Dengeli);
         if (Settings.GraphicsLevel != 1) throw new Exception("ayar kaydedilmedi");
         GD.Print("[OTO-TEST] BAŞARILI");
+    }
+
+    // ------------------------------------------------------------ Demirci (yuvalı yükseltme penceresi)
+
+    /// Demirci: GM karakteriyle (--isim=Yavuz) eşya, parşömen, tılsım ve Gold alır; yuvalara koyar; yanlış parşömen,
+    /// yetersiz Gold, tılsımsız +4 onayı ve başarı/düşme/yanma sonuçlarını dener. Her basışta animasyon boyunca
+    /// pencerenin hiç değişmediğini (sunucunun yeni çantası gelmiş olsa bile) denetler.
+    async Task SmithTest(GameUI ui, GameClient client)
+    {
+        for (int i = 0; i < 50 && client.Inventory == null; i++) await Wait(0.1);
+        async Task Gm(string cmd) { client.SendChat(ChatChannel.ChatLocal, cmd); await Wait(1.0); }
+        await Gm("/temizle");
+        await Gm("/gold 50000000");
+        for (int i = 0; i < 3; i++) await Gm("/ver celik_kilic");
+        await Gm("/ver hafif_parsomen 300");
+        await Gm("/ver orta_parsomen 5");
+        await Gm("/ver koruma_tilsimi 40");
+        await Gm("/ver can iksiri 20");
+        var npc = Nearest(EntityKind.Npc, x => x.TypeId == "demirci");
+        if (npc == null) throw new Exception("Demirci görünmüyor");
+        await WalkTo(npc.GlobalPosition, 3f);
+        // Meydandaki çeşme yolu kesebilir: kuzeyden ya da güneyden dolaş.
+        foreach (var dz in new[] { 24f, -24f, 40f, -40f })
+        {
+            if (PlayerCombat.Instance.NearNpc("demirci")) break;
+            await WalkTo(LocalPlayer.Instance.GlobalPosition + new Vector3(0, 0, dz), 2f);
+            await WalkTo(npc.GlobalPosition + new Vector3(0, 0, dz), 2f);
+            await WalkTo(npc.GlobalPosition, 3f);
+        }
+        await Wait(1.0);
+        // NPC'ye dokununca açılan yol: PlayerCombat → Hud.OpenSmith().
+        ui.Hud.OpenSmith();
+        var smith = ui.Hud.Smith;
+        await Wait(0.6);
+        if (!smith.Visible) throw new Exception("Demirci penceresi açılmadı");
+        await Shot("demirci_acik");
+
+        int Bag(string id, int minPlus = 0)
+        {
+            foreach (var st in client.Inventory.Items) if (st.ItemId == id && st.Plus >= minPlus) return st.Slot;
+            return -1;
+        }
+        int Fresh()
+        {
+            foreach (var st in client.Inventory.Items) if (st.ItemId == "celik_kilic" && st.Plus == 0) return st.Slot;
+            return -1;
+        }
+        string Inv()
+        {
+            var sb = new System.Text.StringBuilder();
+            foreach (var st in client.Inventory.Items) sb.Append($"{st.Slot}:{st.ItemId}+{st.Plus}x{st.Count};");
+            return sb.ToString();
+        }
+        void Check(bool ok, string what)
+        {
+            GD.Print($"[OTO-TEST] {(ok ? "TAMAM" : "HATA ")} {what}");
+            if (!ok) throw new Exception(what);
+        }
+
+        // Yanlış eşya yuvaya girmez: iksiri Eşya yuvasına sürükle.
+        await HoldDrag(smith.BagSlot(Bag("kucuk_can_iksiri")), smith.SlotOf(SmithWindow.SlotKind.Item));
+        Check(string.IsNullOrEmpty(smith.SlotOf(SmithWindow.SlotKind.Item).ItemId), "iksir Eşya yuvasına girmedi");
+        // Kılıcı sürükle, Orta parşömeni (yanlış) Parşömen yuvasına sürükle.
+        int sword = Bag("celik_kilic");
+        await HoldDrag(smith.BagSlot(sword), smith.SlotOf(SmithWindow.SlotKind.Item));
+        Check(smith.SlotOf(SmithWindow.SlotKind.Item).ItemId == "celik_kilic", "kılıç sürükleyerek Eşya yuvasına kondu");
+        await HoldDrag(smith.BagSlot(Bag("orta_parsomen")), smith.SlotOf(SmithWindow.SlotKind.Scroll));
+        await Wait(0.3);
+        Check(smith.ScrollFrameRed && smith.Hint.Contains("Hafif") && smith.UpgradeButton.Disabled,
+            $"yanlış parşömen: yuva kırmızı, yazı \"{smith.Hint}\", Yükselt kapalı");
+        await Shot("yanlis_parsomen");
+        // Kılıcı Parşömen yuvasına sürüklemek reddedilir.
+        await HoldDrag(smith.BagSlot(Bag("koruma_tilsimi")), smith.SlotOf(SmithWindow.SlotKind.Scroll));
+        Check(smith.SlotOf(SmithWindow.SlotKind.Scroll).ItemId == "orta_parsomen", "tılsım Parşömen yuvasına girmedi");
+        // Ek yuvalar kilitli.
+        // Doğru parşömene dokun: Parşömen yuvasındakinin yerine geçer.
+        smith.TapBag(Bag("hafif_parsomen"));
+        await Wait(0.3);
+        Check(!smith.ScrollFrameRed && !smith.UpgradeButton.Disabled, "Hafif parşömen konunca Yükselt açık");
+
+        // Gold yetmiyor.
+        await Gm("/gold 3");
+        await Wait(0.5);
+        Check(smith.UpgradeButton.Disabled && smith.InfoText.Contains("Gold yetmiyor") && smith.InfoText.Contains("ff6b6b"),
+            "Gold yetmeyince ücret kırmızı, Yükselt kapalı");
+        await Shot("gold_yetmiyor");
+        await Gm("/gold 50000000");
+        await Wait(0.5);
+        Check(!smith.UpgradeButton.Disabled, "Gold gelince Yükselt yeniden açık");
+        await Shot("hazir");
+
+        void Put(SmithWindow.SlotKind k, string id)
+        {
+            if (string.IsNullOrEmpty(smith.SlotOf(k).ItemId)) smith.TapBag(Bag(id));
+        }
+        var seen = new System.Collections.Generic.HashSet<string>();
+        int shotsDuring = 0;
+
+        // Bir basış: animasyon boyunca pencerenin parmak izi sabit kalmalı. Sonuç: "basari" | "dustu" | "yandi".
+        async Task<string> Attempt(string tag)
+        {
+            string inv0 = Inv();
+            var fpBefore = smith.Fingerprint();
+            smith.PressUpgrade();
+            await Wait(0.05);
+            if (ui.MessageTitle != "")
+            {
+                Check(ui.MessageTitle == "Eşya yanabilir", "tılsımsız +4 ve üstünde onay soruldu");
+                if (!seen.Contains("onay")) { seen.Add("onay"); await Shot("tilsimsiz_onay"); }
+                ui.PressMessageOk();
+                await Wait(0.05);
+            }
+            Check(smith.Busy, "animasyon başladı");
+            string fp0 = smith.Fingerprint();
+            bool serverDone = false;
+            double t = 0;
+            ulong t0 = Time.GetTicksMsec();
+            bool shot = false;
+            while (smith.Busy)
+            {
+                await Wait(0.1);
+                t = (Time.GetTicksMsec() - t0) / 1000.0;
+                if (!smith.Busy) break;
+                if (Inv() != inv0) serverDone = true;
+                if (smith.Fingerprint() != fp0) throw new Exception($"animasyon sırasında ({t:0.0} sn) pencere değişti");
+                // Kapatma ve geri tuşu işe yaramamalı.
+                smith.Close();
+                ui.Hud.OnBack();
+                if (!smith.Visible) throw new Exception("animasyon sırasında pencere kapandı");
+                if (!shot && t >= 1.5 && shotsDuring < 3) { shot = true; shotsDuring++; await Shot($"{tag}_animasyon"); }
+            }
+            GD.Print($"[OTO-TEST] animasyon {smith.LastAnimSeconds:0.0} sn (gerçek {t:0.0} sn), sunucu sonucu animasyon bitmeden geldi: {serverDone}");
+            Check(smith.LastAnimSeconds >= SmithWindow.AnimSeconds, $"animasyon ~3 sn sürdü ({smith.LastAnimSeconds:0.0})");
+            Check(serverDone, "sunucu sonucu animasyon sırasında geldi ama pencere değişmedi");
+            string b = smith.BannerText;
+            string r = b.StartsWith("Başarılı") ? "basari" : b.Contains("düştü") ? "dustu" : b.Contains("yandı") ? "yandi" : "?";
+            GD.Print($"[OTO-TEST] sonuç: {b}");
+            return r;
+        }
+
+        // +1..+3 kesin başarı; parşömen her seferinde yeniden konur.
+        for (int i = 0; i < 3; i++)
+        {
+            Put(SmithWindow.SlotKind.Scroll, "hafif_parsomen");
+            await Wait(0.2);
+            string r = await Attempt($"arti{i + 1}");
+            Check(r == "basari", $"+{i + 1} kesin başarı");
+            Check(smith.SlotOf(SmithWindow.SlotKind.Item).Plus == i + 1, $"eşya yuvada +{i + 1} olarak kaldı");
+            Check(string.IsNullOrEmpty(smith.SlotOf(SmithWindow.SlotKind.Scroll).ItemId), "parşömen yuvası boşaldı");
+            if (i == 0) await Shot("sonuc_basari_arti1");
+            if (i == 0 && Array.IndexOf(OS.GetCmdlineUserArgs(), "--kisa") >= 0)
+            {
+                GD.Print("[OTO-TEST] DEMİRCİ BAŞARILI (kısa)");
+                return;
+            }
+        }
+
+        // +4 ve üstü: başarı, tılsımla düşme ve yanmayı görene kadar dene.
+        for (int n = 0; n < 60 && !(seen.Contains("basari4") && seen.Contains("dustu") && seen.Contains("yandi")); n++)
+        {
+            var item = smith.SlotOf(SmithWindow.SlotKind.Item);
+            if (string.IsNullOrEmpty(item.ItemId))
+            {
+                // Yandı: yeni kılıç, +3'e kadar çıkar.
+                if (Fresh() < 0) await Gm("/ver celik_kilic");
+                int s2 = Fresh();
+                smith.TapBag(s2);
+                for (int i = 0; i < 3; i++)
+                {
+                    Put(SmithWindow.SlotKind.Scroll, "hafif_parsomen");
+                    smith.PressUpgrade();
+                    while (smith.Busy) await Wait(0.1);
+                }
+                await Wait(0.3);
+                continue;
+            }
+            if (item.Plus >= 7)
+            {
+                // +8 Orta parşömen ister ve şansı düşük: yeni kılıçla devam.
+                if (Fresh() < 0) await Gm("/ver celik_kilic");
+                smith.TapBag(Fresh());
+                continue;
+            }
+            bool charm = !seen.Contains("dustu") && (seen.Contains("yandi") || n % 2 == 1);
+            Put(SmithWindow.SlotKind.Scroll, "hafif_parsomen");
+            if (charm) Put(SmithWindow.SlotKind.Charm, "koruma_tilsimi");
+            await Wait(0.3);
+            int plus = item.Plus;
+            if (charm && !seen.Contains("bilgi_tilsim")) { seen.Add("bilgi_tilsim"); await Shot("bilgi_tilsimli"); }
+            if (!charm && !seen.Contains("bilgi_tilsimsiz")) { seen.Add("bilgi_tilsimsiz"); await Shot("bilgi_tilsimsiz"); }
+            string r = await Attempt($"arti{plus + 1}{(charm ? "_tilsim" : "")}");
+            string key = r == "basari" ? "basari4" : r;
+            if (!seen.Contains(key))
+            {
+                seen.Add(key);
+                await Shot("sonuc_" + key);
+            }
+            if (r == "dustu") Check(smith.SlotOf(SmithWindow.SlotKind.Item).Plus == plus - 1, $"tılsım: eşya +{plus - 1}'e düştü, yuvada kaldı");
+            if (r == "yandi") Check(string.IsNullOrEmpty(smith.SlotOf(SmithWindow.SlotKind.Item).ItemId), "yanan eşya yuvadan ve çantadan gitti");
+            if (r == "basari") Check(smith.SlotOf(SmithWindow.SlotKind.Item).Plus == plus + 1, $"başarı: yuvada +{plus + 1}");
+            await Wait(0.4);
+        }
+        Check(seen.Contains("basari4") && seen.Contains("dustu") && seen.Contains("yandi") && seen.Contains("onay"), "bütün sonuçlar görüldü");
+        await Wait(3.5);
+        await Shot("son_durum");
+        GD.Print("[OTO-TEST] DEMİRCİ BAŞARILI");
     }
 
     async Task Shot(string name)

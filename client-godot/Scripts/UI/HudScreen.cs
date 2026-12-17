@@ -210,6 +210,7 @@ public partial class HudScreen : UiScreen
         UiKit.CenterAt(Popup, 0.5f, 0.5f);
         Inventory.Popup = Popup;
         Bank.Popup = Popup;
+        Smith.Popup = Popup;
         Trade.Popup = Popup;
         Inventory.OnSellToMarket = slot =>
         {
@@ -505,9 +506,10 @@ public partial class HudScreen : UiScreen
         Shop.Open();
     }
 
-    /// Demirci (eşya yükseltme). slot ≥ 0 ise o eşya seçili açılır.
+    /// Demirci (eşya yükseltme): yuvalı pencere ve yanında çanta. slot ≥ 0 ise o eşya Eşya yuvasına konmuş açılır.
     public void OpenSmith(int slot = -1)
     {
+        if (Smith.Busy) return;
         CloseWindows();
         Smith.Select(slot);
         Smith.Open();
@@ -609,6 +611,7 @@ public partial class HudScreen : UiScreen
     public override void _UnhandledKeyInput(InputEvent e)
     {
         if (!Visible || GameUI.IsTyping || e is not InputEventKey k || !k.Pressed || k.Echo) return;
+        if (Smith.Busy) return; // Demirci animasyonu sürerken kısayollar (çanta, harita…) açılmaz
         var pc = PlayerCombat.Instance;
         switch (k.Keycode)
         {
@@ -1022,6 +1025,7 @@ public partial class HudScreen : UiScreen
         // Dükkân/pazar penceresi açıkken uzaklaşınca kapansın.
         if (Shop.Visible) Shop.Refresh();
         if (Smith.Visible && !(PlayerCombat.Instance?.NearNpc("demirci") ?? true)) Smith.Close();
+        if (Smith.Visible && me != null) Smith.GoldChanged(me.Gold);
         if (Bank.Visible && !(PlayerCombat.Instance?.NearNpc("bankaci") ?? true)) Bank.Close();
         if (Treasury.Visible && !(PlayerCombat.Instance?.NearNpc("hazinedar") ?? true)) Treasury.Close();
         if (Pvp.Visible && !(PlayerCombat.Instance?.NearNpc("pvp_tuccar") ?? true)) Pvp.Close();
@@ -1032,6 +1036,8 @@ public partial class HudScreen : UiScreen
 
     public override void OnBack()
     {
+        // Demirci'de örs animasyonu sürerken geri tuşu bir şey yapmaz (sonuç gelmeden pencere kapanmasın).
+        if (Smith.Busy) return;
         if (_settings.Visible)
         {
             _settings.Close();

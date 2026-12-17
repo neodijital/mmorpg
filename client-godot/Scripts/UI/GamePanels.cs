@@ -45,12 +45,15 @@ public abstract partial class GameWindow : PanelContainer
 
     public void Close()
     {
-        if (!Visible) return;
+        if (!Visible || !CanClose()) return;
         Visible = false;
         Closed?.Invoke();
     }
 
     public abstract void Refresh();
+
+    /// false dönerse pencere kapanmaz (ör. Demirci'de yükseltme animasyonu sürerken).
+    protected virtual bool CanClose() => true;
 
     /// Kaydırılabilir liste alanı.
     protected VBoxContainer Scroll(Control parent, float minHeight = 0)
@@ -1417,166 +1420,4 @@ public partial class MarketWindow : GameWindow
     }
 }
 
-// ---------------------------------------------------------------- Demirci (eşya yükseltme)
-
-/// Kurgu belgesi "10.4 Eşya yükseltme": çantadaki silah, zırh, kask, eldiven ve çizme bir artı yükseltilir.
-/// Gereken parşömen ve Gold her denemede harcanır; +4'ten itibaren başarısızlıkta eşya yanar.
-public partial class SmithWindow : GameWindow
-{
-    VBoxContainer _list;
-    RichTextLabel _info;
-    Button _go;
-    Button _charm;
-    Label _gold;
-    int _slot = -1;
-    bool _busy;
-    bool _useCharm;
-
-    public SmithWindow() : base("Demirci · Yükseltme", new Vector2(1500, 900))
-    {
-        _gold = UiKit.Label(Body, "", UiTheme.FontNormal, UiTheme.Accent);
-        UiKit.Label(Body, "Yükseltilecek eşyayı seç (yüzük, küpe, kolye ve kemer yükseltilmez).", UiTheme.FontSmall, UiTheme.TextDim);
-        _list = Scroll(Body, 300);
-        _info = new RichTextLabel { BbcodeEnabled = true, FitContent = true, ScrollActive = false, MouseFilter = MouseFilterEnum.Ignore };
-        _info.AddThemeFontSizeOverride("normal_font_size", UiTheme.FontSmall + 2);
-        _info.AddThemeFontSizeOverride("bold_font_size", UiTheme.FontNormal);
-        Body.AddChild(_info);
-        // Koruma Tılsımı (kurgu 10.7): yanma basamaklarında başarısızlıkta eşya yanmaz, 1 artı düşer.
-        _charm = UiKit.Button(Body, "", () => { _useCharm = !_useCharm; ShowInfo(); }, null, UiTheme.FontSmall + 2, 64);
-        _go = UiKit.Button(Body, "Yükselt", DoUpgrade, UiTheme.AccentDark, UiTheme.FontNormal, 86);
-    }
-
-    public void Select(int slot) => _slot = slot;
-
-    ItemStack Find(int slot)
-    {
-        var inv = Client.Inventory;
-        if (inv == null) return null;
-        foreach (var s in inv.Items) if (s.Slot == slot) return s;
-        return null;
-    }
-
-    static int CountOf(InventoryState inv, string id)
-    {
-        int n = 0;
-        if (inv == null || id == null) return 0;
-        foreach (var s in inv.Items) if (s.ItemId == id && s.Plus == 0) n += s.Count;
-        return n;
-    }
-
-    public override void Refresh()
-    {
-        if (!Visible) return;
-        if (!(PlayerCombat.Instance?.NearNpc("demirci") ?? true))
-        {
-            Close();
-            return;
-        }
-        var inv = Client.Inventory;
-        _gold.Text = Gold(Client.Me?.Gold ?? 0);
-        ClearChildren(_list);
-        int max = GameDB.Upgrade?.MaxPlus ?? 10;
-        bool any = false;
-        if (inv != null)
-            foreach (var st in inv.Items)
-            {
-                var it = GameDB.Item(st.ItemId);
-                if (!GameDB.Upgradable(it)) continue;
-                any = true;
-                var tier = GameDB.TierOf(it);
-                var row = Row(_list, st.ItemId, 1, $"{GameDB.TypeName(it.Type)} · Sv {it.Level} · {tier?.Name} kademe", st.Plus);
-                int slot = st.Slot;
-                if (st.Plus >= max) UiKit.Label(row, "En üst", UiTheme.FontSmall, UiTheme.TextDim);
-                else SmallButton(row, _slot == slot ? "Seçili" : "Seç", () => { _slot = slot; Refresh(); },
-                    _slot == slot ? UiTheme.AccentDark : (Color?)null);
-            }
-        if (!any) UiKit.Label(_list, "Çantanda yükseltilebilecek eşya yok. Takılı eşyayı önce çıkar.", UiTheme.FontSmall, UiTheme.TextDim);
-        ShowInfo();
-    }
-
-    void ShowInfo()
-    {
-        var st = Find(_slot);
-        var it = st != null ? GameDB.Item(st.ItemId) : null;
-        int max = GameDB.Upgrade?.MaxPlus ?? 10;
-        if (it == null || !GameDB.Upgradable(it) || st.Plus >= max)
-        {
-            _slot = -1;
-            _info.Text = "[color=#a0a4ad]Bir eşya seç.[/color]";
-            _go.Disabled = true;
-            _charm.Visible = false;
-            return;
-        }
-        int target = st.Plus + 1;
-        string scroll = GameDB.ScrollFor(it, target);
-        int have = CountOf(Client.Inventory, scroll);
-        long fee = GameDB.UpgradeFee(it, target);
-        long gold = Client.Me?.Gold ?? 0;
-        int chance = GameDB.SuccessPercent(target);
-        int burnFrom = GameDB.Upgrade?.BurnFrom ?? 4;
-        bool weapon = it.Type == "silah";
-        int now = weapon ? GameDB.WithPlus(it.Attack, st.Plus) : GameDB.WithPlus(it.Armor, st.Plus);
-        int next = weapon ? GameDB.WithPlus(it.Attack, target) : GameDB.WithPlus(it.Armor, target);
-        var sb = new System.Text.StringBuilder();
-        sb.Append($"[b]{GameDB.ColoredName(st.ItemId, st.Plus)}  →  +{target}[/b]\n");
-        sb.Append($"{(weapon ? "Saldırı" : "Zırh")}: {now} → [color=#8fd18f]{next}[/color]\n");
-        string hc = have > 0 ? "8fd18f" : "ff6b6b";
-        sb.Append($"Gereken: {GameDB.ColoredName(scroll)} [color=#{hc}](çantada {have})[/color]\n");
-        string gc = gold >= fee ? "e0a838" : "ff6b6b";
-        sb.Append($"Demirci ücreti: [color=#{gc}]{Gold(fee)}[/color]\n");
-        string charmId = GameDB.Upgrade?.CharmItem ?? "";
-        int charms = CountOf(Client.Inventory, charmId);
-        bool canCharm = target >= burnFrom && charmId != "";
-        if (!canCharm || charms <= 0) _useCharm = false;
-        _charm.Visible = canCharm;
-        _charm.Disabled = charms <= 0;
-        _charm.Text = (_useCharm ? "[X] " : "[  ] ") + $"{GameDB.ItemName(charmId)} kullan (çantada {charms})";
-        sb.Append($"Başarı şansı: %{chance}");
-        if (target >= burnFrom && _useCharm) sb.Append("  ·  [color=#7fe0d0]Başarısız olursa eşya yanmaz, +" + (target - 2) + " olur[/color]");
-        else if (target >= burnFrom) sb.Append("  ·  [color=#ff6b6b]Başarısız olursa eşya YANAR (kalıcı olarak silinir)[/color]");
-        else sb.Append("  ·  kesin başarı");
-        sb.Append(_useCharm
-            ? "\n[color=#a0a4ad]Parşömen, tılsım ve Gold her denemede harcanır.[/color]"
-            : "\n[color=#a0a4ad]Parşömen ve Gold her denemede harcanır.[/color]");
-        _info.Text = sb.ToString();
-        _go.Disabled = _busy || have <= 0 || gold < fee;
-        _go.Text = target >= burnFrom ? $"Yükselt (+{target}, %{chance})" : $"Yükselt (+{target})";
-    }
-
-    void DoUpgrade()
-    {
-        if (_busy || _slot < 0) return;
-        int slot = _slot;
-        _busy = true;
-        _go.Disabled = true;
-        var st = Find(slot);
-        string id = st?.ItemId;
-        int plus = st?.Plus ?? 0;
-        bool charm = _useCharm && _charm.Visible;
-        Go();
-
-        // Sonuç hemen çıkmaz: demirci çekici üç kez iner (~1,6 sn), sonra başarı/yanma gösterilir (RevealFx).
-        async void Go()
-        {
-            try
-            {
-                var fx = RevealFx.Instance;
-                var r = fx != null && id != null
-                    ? await fx.PlayUpgrade(id, plus, () => Client.UpgradeAsync(slot, charm))
-                    : await Client.UpgradeAsync(slot, charm);
-                if (r.Result != ResultCode.Ok) Fail(r.Result, r.Message);
-                else if (fx == null) GameUI.Instance.Toast(r.Message, r.Burned ? 5 : 3);
-                if (r.Burned) _slot = -1;
-            }
-            catch (Exception e)
-            {
-                GameUI.Instance.ShowMessage("Olmadı", GameTexts.Describe(e));
-            }
-            finally
-            {
-                _busy = false;
-                Refresh();
-            }
-        }
-    }
-}
+// Demirci (eşya yükseltme) penceresi: SmithWindow.cs

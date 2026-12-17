@@ -102,7 +102,7 @@ func (w *World) handleUpgrade(p *Player, seq uint32, req *pb.UpgradeRequest) {
 		resp.Message = fmt.Sprintf("Başarılı! %s artık +%d", it.Ad, target)
 		if target >= u.DuyuruEsigi {
 			text, kod := fmt.Sprintf("%s, %s eşyasını +%d yaptı!", p.Name, it.Ad, target), it.Kod
-			w.after(revealDelay, func() { w.announceItem(text, kod) })
+			w.after(upgradeRevealDelay, func() { w.announceItem(text, kod) })
 		}
 	} else if cs >= 0 {
 		s.Plus = max(0, s.Plus-1)
