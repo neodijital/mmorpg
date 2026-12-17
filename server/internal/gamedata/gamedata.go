@@ -450,8 +450,44 @@ type Skill struct {
 	// Alan iyileştirmesi (Kutsal Alan): yaricap içindeki dostlar sure boyunca her tekrar saniyede iyileşir.
 	Sure   float64 `yaml:"sure"`
 	Tekrar float64 `yaml:"tekrar"`
+	// İkon (Yavuz isteği 17.12.2026): ikon_tipi rengi ve çerçeveyi, ikon ortadaki game-icons.net sembolünü seçer.
+	IkonTipi string `yaml:"ikon_tipi"`
+	Ikon     string `yaml:"ikon"`
 
 	Class pb.CharacterClass `yaml:"-"`
+	// GucCentigi: hasar skill'inin ikonundaki güç çentiği (1-3), sınıfın hasar skill'leri arasında (DamageTiers).
+	GucCentigi int32 `yaml:"-"`
+}
+
+// İkon tipleri (yetenekler.yaml → ikon_tipi).
+var IconTypes = []string{"hasar", "iyilestirme", "parti_buff", "dusman_debuff", "kontrol", "savunma", "hareket"}
+
+// DamageTiers: sınıfın hasar skill'lerinin (tur hasar, carpan > 0) güç çentiği eşikleri: en düşük ile en yüksek
+// çarpan arası üçe bölünür. carpan < lo → 1, lo ≤ carpan < hi → 2, hi ≤ carpan → 3.
+func DamageTiers(skills []*Skill) (lo, hi float64) {
+	mn, mx := math.Inf(1), math.Inf(-1)
+	for _, s := range skills {
+		if s.Tur == SkillDamage && s.Carpan > 0 {
+			mn, mx = min(mn, s.Carpan), max(mx, s.Carpan)
+		}
+	}
+	if mn > mx {
+		return 0, 0
+	}
+	return mn + (mx-mn)/3, mn + 2*(mx-mn)/3
+}
+
+// DamageTier: çarpanın çentiği (1-3); hasar skill'i değilse 0.
+func DamageTier(s *Skill, lo, hi float64) int32 {
+	switch {
+	case s.Tur != SkillDamage || s.Carpan <= 0:
+		return 0
+	case s.Carpan >= hi-1e-9:
+		return 3
+	case s.Carpan >= lo-1e-9:
+		return 2
+	}
+	return 1
 }
 
 // SkillEffect: skill'in bıraktığı süreli etki (kurgu 4.1).
@@ -1486,9 +1522,26 @@ func Load(dir string) (*Data, error) {
 		if s.Menzil <= 0 && d.Classes[pc] != nil {
 			s.Menzil = d.Classes[pc].Menzil
 		}
+		if !slices.Contains(IconTypes, s.IkonTipi) {
+			bad("yetenekler.yaml: %s: ikon_tipi %q olamaz (%s)", s.Kod, s.IkonTipi, strings.Join(IconTypes, ", "))
+		}
+		if s.Ikon == "" || strings.Count(s.Ikon, "/") != 1 {
+			bad("yetenekler.yaml: %s: ikon game-icons.net'teki yazar/ad olmalı (ör. lorc/broadsword)", s.Kod)
+		}
+		for _, o := range d.SkillsByClass[pc] {
+			if o.Ikon == s.Ikon {
+				bad("yetenekler.yaml: %s ile %s aynı sınıfta aynı ikonu (%s) kullanıyor", o.Kod, s.Kod, s.Ikon)
+			}
+		}
 		d.Skills[s.Kod] = s
 		d.SkillOrder = append(d.SkillOrder, s)
 		d.SkillsByClass[pc] = append(d.SkillsByClass[pc], s)
+	}
+	for _, list := range d.SkillsByClass {
+		lo, hi := DamageTiers(list)
+		for _, s := range list {
+			s.GucCentigi = DamageTier(s, lo, hi)
+		}
 	}
 
 	// Canavarlar

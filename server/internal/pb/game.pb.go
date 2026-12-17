@@ -3745,7 +3745,15 @@ type SkillDef struct {
 	Element     string                 `protobuf:"bytes,12,opt,name=element,proto3" json:"element,omitempty"` // alev, buz, yildirim: büyü hasarı (kurgu 3.4); boşsa fiziksel
 	// Kime kullanılır: dusman (seçili düşman gerekir), dost (seçili dost oyuncu, yoksa kendin), kendi, olu_dost
 	// (ölmüş dost oyuncu: Diriltme), yer (hedef gerekmez, oyuncu yere daire çizer). Alan skill'i kendi_cevresi ise hedef gerekmez.
-	Target        string `protobuf:"bytes,13,opt,name=target,proto3" json:"target,omitempty"`
+	Target string `protobuf:"bytes,13,opt,name=target,proto3" json:"target,omitempty"`
+	// İkon (Yavuz isteği 17.12.2026): ikon_tipi (hasar, iyilestirme, parti_buff, dusman_debuff, kontrol, savunma, hareket)
+	// rengi ve çerçeve biçimini, icon ortadaki sembolü (game-icons.net "yazar/ad"; istemcide Simgeler/skill/<ad>.svg) seçer.
+	IconType string `protobuf:"bytes,14,opt,name=icon_type,json=iconType,proto3" json:"icon_type,omitempty"`
+	Icon     string `protobuf:"bytes,15,opt,name=icon,proto3" json:"icon,omitempty"`
+	// Hasar skill'inin güç çentiği (1-3; sınıfın hasar skill'leri arasında), hasar skill'i değilse 0.
+	PowerTier     int32   `protobuf:"varint,16,opt,name=power_tier,json=powerTier,proto3" json:"power_tier,omitempty"`
+	Multiplier    float32 `protobuf:"fixed32,17,opt,name=multiplier,proto3" json:"multiplier,omitempty"`                            // carpan (saldırının katı)
+	PvpMultiplier float32 `protobuf:"fixed32,18,opt,name=pvp_multiplier,json=pvpMultiplier,proto3" json:"pvp_multiplier,omitempty"` // oyunculara karşı çarpan (0: multiplier)
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3869,6 +3877,41 @@ func (x *SkillDef) GetTarget() string {
 		return x.Target
 	}
 	return ""
+}
+
+func (x *SkillDef) GetIconType() string {
+	if x != nil {
+		return x.IconType
+	}
+	return ""
+}
+
+func (x *SkillDef) GetIcon() string {
+	if x != nil {
+		return x.Icon
+	}
+	return ""
+}
+
+func (x *SkillDef) GetPowerTier() int32 {
+	if x != nil {
+		return x.PowerTier
+	}
+	return 0
+}
+
+func (x *SkillDef) GetMultiplier() float32 {
+	if x != nil {
+		return x.Multiplier
+	}
+	return 0
+}
+
+func (x *SkillDef) GetPvpMultiplier() float32 {
+	if x != nil {
+		return x.PvpMultiplier
+	}
+	return 0
 }
 
 type MonsterDef struct {
@@ -11428,7 +11471,7 @@ const file_game_proto_rawDesc = "" +
 	"ice_resist\x18\x1a \x01(\x05R\ticeResist\x12)\n" +
 	"\x10lightning_resist\x18\x1b \x01(\x05R\x0flightningResist\x12#\n" +
 	"\rsword_defense\x18\x1c \x01(\x05R\fswordDefense\x12%\n" +
-	"\x0edagger_defense\x18\x1d \x01(\x05R\rdaggerDefense\"\xca\x02\n" +
+	"\x0edagger_defense\x18\x1d \x01(\x05R\rdaggerDefense\"\xe1\x03\n" +
 	"\bSkillDef\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12)\n" +
@@ -11444,7 +11487,15 @@ const file_game_proto_rawDesc = "" +
 	" \x01(\x02R\x06radius\x12 \n" +
 	"\vdescription\x18\v \x01(\tR\vdescription\x12\x18\n" +
 	"\aelement\x18\f \x01(\tR\aelement\x12\x16\n" +
-	"\x06target\x18\r \x01(\tR\x06target\"\x86\x01\n" +
+	"\x06target\x18\r \x01(\tR\x06target\x12\x1b\n" +
+	"\ticon_type\x18\x0e \x01(\tR\biconType\x12\x12\n" +
+	"\x04icon\x18\x0f \x01(\tR\x04icon\x12\x1d\n" +
+	"\n" +
+	"power_tier\x18\x10 \x01(\x05R\tpowerTier\x12\x1e\n" +
+	"\n" +
+	"multiplier\x18\x11 \x01(\x02R\n" +
+	"multiplier\x12%\n" +
+	"\x0epvp_multiplier\x18\x12 \x01(\x02R\rpvpMultiplier\"\x86\x01\n" +
 	"\n" +
 	"MonsterDef\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +

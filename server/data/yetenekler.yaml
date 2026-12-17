@@ -7,6 +7,12 @@
 # bekleme: saniye. ek_kritik: kritik şansına eklenir (0.3 = +%30).
 # pvp_carpan: hedef öbür ırktan bir oyuncuysa carpan yerine bu kullanılır (yazılmazsa carpan). genel.yaml →
 #            pvp.hasar_carpani bunun üstüne ayrıca uygulanır. Canavara karşı her zaman carpan.
+# ikon_tipi: skill ikonunun rengi ve çerçeve biçimi (Yavuz isteği 17.12.2026; renk körleri için biçim tek başına da anlatır):
+#   hasar kırmızı kare · iyilestirme yeşil yuvarlak · parti_buff mavi yuvarlak · dusman_debuff mor kırık kenarlı
+#   kontrol turuncu altıgen · savunma altın kalkan biçimli · hareket camgöbeği ok uçlu
+# ikon: ortadaki sembol, game-icons.net'teki "yazar/ad" (CC BY 3.0; client-godot/Simgeler/skill/, CREDITS.md).
+#   Aynı sınıfta iki skill aynı sembolü almaz. Hasar skill'lerinde alt kenarda 1-3 güç çentiği: carpan, sınıfın hasar
+#   skill'lerinin en düşük-en yüksek çarpan aralığının üçte birlerine göre (gamedata.go → DamageTier).
 # element: alev | buz | yildirim. Elementi olan skill büyü hasarı verir: %20 fazla vurur, zırh etkilemez, hedefin o
 #          elementteki direnci azaltır (kurgu 3.4, genel.yaml → dovus.buyu_carpani). Elementsiz skill fiziksel vurur.
 
@@ -20,6 +26,8 @@ yetenekler:
     bekleme: 4
     menzil: 0
     tur: hasar
+    ikon_tipi: hasar
+    ikon: lorc/broadsword
     alan: tek
     carpan: 1.8
     aciklama: Tek hedefe sert bir vuruş.
@@ -31,6 +39,8 @@ yetenekler:
     bekleme: 8
     menzil: 0
     tur: hasar
+    ikon_tipi: hasar
+    ikon: lorc/crossed-swords
     alan: kendi_cevresi
     yaricap: 3
     carpan: 1.2
@@ -43,6 +53,8 @@ yetenekler:
     bekleme: 15
     menzil: 0
     tur: hasar
+    ikon_tipi: hasar
+    ikon: lorc/battle-axe
     alan: tek
     carpan: 3.0
     pvp_carpan: 2.2  # Claude önerisi 17.12.2026, iç testte ayarlanacak (oyunculara karşı; canavarlara 3.0)
@@ -57,6 +69,8 @@ yetenekler:
     bekleme: 3
     menzil: 0
     tur: hasar
+    ikon_tipi: hasar
+    ikon: lorc/broad-dagger
     alan: tek
     carpan: 1.35
     aciklama: Çabuk bir bıçak darbesi.
@@ -68,6 +82,8 @@ yetenekler:
     bekleme: 8
     menzil: 0
     tur: hasar
+    ikon_tipi: hasar
+    ikon: lorc/dripping-knife
     alan: tek
     carpan: 2.0
     etkiler:
@@ -81,6 +97,8 @@ yetenekler:
     bekleme: 14
     menzil: 0
     tur: hasar
+    ikon_tipi: hasar
+    ikon: lorc/daggers
     alan: tek
     carpan: 2.5
     pvp_carpan: 2.0  # Claude önerisi 17.12.2026, iç testte ayarlanacak (Çevik PvP dengesi; canavara karşı 2.5 kalır)
@@ -96,6 +114,8 @@ yetenekler:
     bekleme: 3
     menzil: 14
     tur: hasar
+    ikon_tipi: hasar
+    ikon: lorc/fireball
     alan: tek
     carpan: 1.8
     element: alev
@@ -108,6 +128,8 @@ yetenekler:
     bekleme: 7
     menzil: 14
     tur: hasar
+    ikon_tipi: hasar
+    ikon: lorc/ice-bolt
     alan: tek
     carpan: 2.4
     element: buz
@@ -120,6 +142,8 @@ yetenekler:
     bekleme: 12
     menzil: 14
     tur: hasar
+    ikon_tipi: hasar
+    ikon: lorc/fire-zone
     alan: yer
     yaricap: 5
     carpan: 1.6
@@ -135,6 +159,8 @@ yetenekler:
     bekleme: 4
     menzil: 12
     tur: iyilestirme
+    ikon_tipi: iyilestirme
+    ikon: lorc/magic-palm
     alan: tek
     carpan: 2.0
     aciklama: Kendini veya dost bir oyuncuyu iyileştirir.
@@ -146,6 +172,8 @@ yetenekler:
     bekleme: 3
     menzil: 12
     tur: hasar
+    ikon_tipi: hasar
+    ikon: lorc/sunbeams
     alan: tek
     carpan: 1.6
     pvp_carpan: 2.0  # Claude önerisi 17.12.2026, iç testte ayarlanacak (oyunculara karşı; canavarlara 1.6)
@@ -159,6 +187,8 @@ yetenekler:
     bekleme: 15
     menzil: 0
     tur: iyilestirme
+    ikon_tipi: iyilestirme
+    ikon: delapouite/healing
     alan: kendi_cevresi
     yaricap: 8
     carpan: 1.3
@@ -178,6 +208,8 @@ yetenekler:
     bekleme: 25
     menzil: 0
     tur: guclendirme
+    ikon_tipi: savunma
+    ikon: lorc/checked-shield
     alan: tek
     carpan: 0
     etkiler:
@@ -191,6 +223,8 @@ yetenekler:
     bekleme: 18
     menzil: 0
     tur: hasar
+    ikon_tipi: kontrol
+    ikon: delapouite/shield-bash
     alan: tek
     carpan: 1.4
     etkiler:
@@ -204,6 +238,8 @@ yetenekler:
     bekleme: 45
     menzil: 0
     tur: guclendirme
+    ikon_tipi: parti_buff
+    ikon: lorc/shouting
     alan: kendi_cevresi
     yaricap: 8
     carpan: 0
@@ -218,6 +254,8 @@ yetenekler:
     bekleme: 25  # Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 15)
     menzil: 10
     tur: hasar
+    ikon_tipi: hareket
+    ikon: delapouite/charging
     alan: tek
     carpan: 1.6
     hareket: atil
@@ -230,6 +268,8 @@ yetenekler:
     bekleme: 45  # Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 40)
     menzil: 0
     tur: guclendirme
+    ikon_tipi: savunma
+    ikon: lorc/aura
     alan: tek
     carpan: 0
     temizle: true
@@ -244,6 +284,8 @@ yetenekler:
     bekleme: 20
     menzil: 0
     tur: hasar
+    ikon_tipi: hasar
+    ikon: lorc/groundbreaker
     alan: kendi_cevresi
     yaricap: 5
     carpan: 1.8
@@ -260,6 +302,8 @@ yetenekler:
     bekleme: 40
     menzil: 0
     tur: guclendirme
+    ikon_tipi: savunma
+    ikon: delapouite/invisible
     alan: tek
     carpan: 0
     etkiler:
@@ -273,6 +317,8 @@ yetenekler:
     bekleme: 10
     menzil: 8
     tur: hasar
+    ikon_tipi: hareket
+    ikon: lorc/backstab
     alan: tek
     carpan: 1.2
     hareket: arkasina
@@ -285,6 +331,8 @@ yetenekler:
     bekleme: 15
     menzil: 0
     tur: hasar
+    ikon_tipi: dusman_debuff
+    ikon: lorc/broken-shield
     alan: tek
     carpan: 1.3
     etkiler:
@@ -299,6 +347,8 @@ yetenekler:
     bekleme: 15
     menzil: 0
     tur: hareket
+    ikon_tipi: hareket
+    ikon: felbrigg/dodge
     alan: tek
     carpan: 0
     hareket: geri
@@ -312,6 +362,8 @@ yetenekler:
     bekleme: 15
     menzil: 0
     tur: hasar
+    ikon_tipi: kontrol
+    ikon: delapouite/silenced
     alan: tek
     carpan: 1.2
     etkiler:
@@ -326,6 +378,8 @@ yetenekler:
     bekleme: 25
     menzil: 5
     tur: zayiflatma
+    ikon_tipi: kontrol
+    ikon: delapouite/blindfold
     alan: tek
     carpan: 0
     etkiler:
@@ -339,6 +393,8 @@ yetenekler:
     bekleme: 20
     menzil: 0
     tur: hasar
+    ikon_tipi: hasar
+    ikon: lorc/bleeding-wound
     alan: tek
     carpan: 1.5
     dusuk_can_esik: 0.3
@@ -354,6 +410,8 @@ yetenekler:
     bekleme: 15
     menzil: 0
     tur: hasar
+    ikon_tipi: kontrol
+    ikon: lorc/snowflake-2
     alan: tek
     carpan: 1.2
     element: buz
@@ -368,6 +426,8 @@ yetenekler:
     bekleme: 40
     menzil: 0
     tur: guclendirme
+    ikon_tipi: savunma
+    ikon: lorc/magic-shield
     alan: tek
     carpan: 0
     etkiler:
@@ -381,6 +441,8 @@ yetenekler:
     bekleme: 8
     menzil: 0
     tur: hasar
+    ikon_tipi: hasar
+    ikon: lorc/focused-lightning
     alan: tek
     carpan: 1.6
     element: yildirim
@@ -393,6 +455,8 @@ yetenekler:
     bekleme: 15  # Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 20)
     menzil: 0
     tur: hareket
+    ikon_tipi: hareket
+    ikon: lorc/teleport
     alan: tek
     carpan: 0
     hareket: ileri
@@ -406,6 +470,8 @@ yetenekler:
     bekleme: 20
     menzil: 0
     tur: zayiflatma
+    ikon_tipi: dusman_debuff
+    ikon: delapouite/melting-metal
     alan: tek
     carpan: 0
     etkiler:
@@ -421,6 +487,8 @@ yetenekler:
     # menzili (Büyücü 14 m) demek olduğu için davranış aynı, artık açıkça yazılı (Claude önerisi 17.12.2026, iç testte ayarlanacak).
     menzil: 14
     tur: zayiflatma
+    ikon_tipi: kontrol
+    ikon: lorc/ice-cube
     alan: yer
     yaricap: 6
     carpan: 0
@@ -435,6 +503,8 @@ yetenekler:
     bekleme: 25
     menzil: 0
     tur: hasar
+    ikon_tipi: hasar
+    ikon: lorc/meteor-impact
     alan: yer
     yaricap: 6
     carpan: 2.0
@@ -452,6 +522,8 @@ yetenekler:
     bekleme: 2  # Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 10; partiyi tek tek buff'lamak için kısa)
     menzil: 0
     tur: guclendirme
+    ikon_tipi: parti_buff
+    ikon: zeromancer/heart-plus
     alan: tek
     carpan: 0
     etkiler:
@@ -465,6 +537,8 @@ yetenekler:
     bekleme: 2  # Claude önerisi 17.12.2026, iç testte ayarlanacak
     menzil: 0
     tur: guclendirme
+    ikon_tipi: parti_buff
+    ikon: delapouite/cross-shield
     alan: tek
     carpan: 0
     etkiler:
@@ -478,6 +552,8 @@ yetenekler:
     bekleme: 20
     menzil: 0
     tur: guclendirme
+    ikon_tipi: savunma
+    ikon: lorc/shield-echoes
     alan: tek
     carpan: 0
     etkiler:
@@ -491,6 +567,8 @@ yetenekler:
     bekleme: 20
     menzil: 0
     tur: zayiflatma
+    ikon_tipi: dusman_debuff
+    ikon: lorc/cursed-star
     alan: tek
     carpan: 0
     etkiler:
@@ -504,6 +582,8 @@ yetenekler:
     bekleme: 12
     menzil: 0
     tur: guclendirme
+    ikon_tipi: parti_buff
+    ikon: delapouite/sparkles
     alan: tek
     carpan: 0
     temizle: true
@@ -516,6 +596,8 @@ yetenekler:
     bekleme: 20
     menzil: 0
     tur: zayiflatma
+    ikon_tipi: dusman_debuff
+    ikon: lorc/snail
     alan: tek
     carpan: 0
     etkiler:
@@ -529,6 +611,8 @@ yetenekler:
     bekleme: 60
     menzil: 0
     tur: diriltme
+    ikon_tipi: iyilestirme
+    ikon: lorc/ankh
     alan: tek
     carpan: 0
     diriltme_suresi: 60
@@ -542,6 +626,8 @@ yetenekler:
     bekleme: 45
     menzil: 0
     tur: iyilestirme
+    ikon_tipi: iyilestirme
+    ikon: lorc/holy-symbol
     alan: kendi_cevresi
     yaricap: 8
     carpan: 0.5
