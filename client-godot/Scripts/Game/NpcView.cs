@@ -65,6 +65,7 @@ public partial class NpcView : Node3D
             _model = scene.Instantiate<Node3D>();
             _model.Name = "Model";
             AddChild(_model);
+            Stil.Uygula(_model, Stil.Tur.Npc);
             FitHeight();
             SetupAnimations();
         }
@@ -72,6 +73,7 @@ public partial class NpcView : Node3D
         {
             _model = MakePlaceholder(TypeId);
             AddChild(_model);
+            Stil.Uygula(_model, Stil.Tur.Npc);
             Height = 2.0f;
         }
     }

@@ -130,6 +130,19 @@ func rollHit(d *gamedata.Data, rng *rand.Rand, att, def fighter, mult, extraCrit
 	return max(1, int32(math.Round(dmg))), kind
 }
 
+// resistShown: büyünün hasarının en az direnc_gosterge_orani kadarı dirençle emildi mi (istemci kalkan gösterir).
+func resistShown(d *gamedata.Data, res int32) bool {
+	dv := d.Genel.Dovus
+	if res <= 0 || dv.DirencOlcegi <= 0 {
+		return false
+	}
+	k := dv.DirencGostergeOrani
+	if k <= 0 {
+		k = 0.2
+	}
+	return float64(res)/(dv.DirencOlcegi+float64(res)) >= k
+}
+
 // greyXP: kendinden çok düşük seviyeli canavarlar daha az XP verir.
 func greyXP(d *gamedata.Data, xp int64, playerLevel, monsterLevel int32) int64 {
 	k := d.Genel.XP

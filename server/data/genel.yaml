@@ -34,6 +34,9 @@ dovus:
   # Fiziksel vuruşta kemerin Kılıç Savunması (Savaşçı'ya karşı) ve Hançer Savunması (Çevik'e karşı) kalan hasarı yüzde azaltır.
   buyu_carpani: 1.2
   direnc_olcegi: 100
+  # İstemci büyünün çarpma efektini sönük çizer ve hasar sayısının yanına küçük kalkan koyar, hedefin direnci hasarın en az
+  # bu kadarını emdiyse (0,2: direnç ≥ direnc_olcegi/4). Yalnız görünüş; hasara etkisi yok.
+  direnc_gosterge_orani: 0.2
   # PvP'de kontrol etkileri bu kadar saniye içinde art arda zayıflar: ikincisi yarı sürer, üçüncüsü hiç işlemez (kurgu 4.1).
   kontrol_azalma_penceresi: 15
   # Azalma kategorilere ayrı sayılır: bir kategorideki kontrol öbürünün hakkını yemez (Claude önerisi 17.12.2026, iç testte ayarlanacak).

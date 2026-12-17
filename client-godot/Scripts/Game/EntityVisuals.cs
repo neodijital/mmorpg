@@ -1,7 +1,11 @@
 // Canavar, sandık, can çubuğu, hasar yazısı ve hedef halkası görünümleri.
 // Modeli olan canavar ve sandık 3B modelle (res://Canavarlar/), olmayanlar basit şekillerle çizilir.
 // Canavar modeli eklemek için: res://Canavarlar/<kod>.glb (kod: server/data/canavarlar.yaml'daki "kod").
-// Modeller iskeletsizdir (Meshy); yürüme, saldırı, darbe ve ölüm hareketi kodla verilir (MonsterView._Process).
+// Meshy modelleri iskeletsizdir: yürüme, saldırı, darbe ve ölüm hareketi kodla verilir (MonsterView._Process).
+// Modelde AnimationPlayer varsa (KayKit, Quaternius, Mixamo) hareketler onun animasyonlarıyla oynatılır;
+// animasyon adları MonsterView.AnimAdlari tablosuyla eşlenir. Kaynaklar ve lisanslar: Canavarlar/KAYNAKLAR.md.
+// Mixamo'dan alınan animasyonlar Canavarlar/mixamo/<model>/ klasöründen okunur (MonsterView.MixamoYukle).
+// Bütün modeller yüklenirken ortak toon stiline çevrilir (Stil.cs).
 // Bir modeli başka canavarlarda renk/boy farkıyla kullanmak için MonsterView.Models tablosuna satır ekle.
 
 using Godot;
@@ -9,6 +13,9 @@ using Mmo.Net.Proto;
 
 static class Mat
 {
+    /// Modeli ortak toon stiline çevirir (Stil.Uygula'nın kısayolu): canavar, karakter, NPC, bina, doğa hep buradan.
+    public static void Toon(Node model, Stil.Tur tur, Color? tint = null) => Stil.Uygula(model, tur, tint);
+
     public static StandardMaterial3D Solid(Color c, float rough = 0.8f) =>
         new StandardMaterial3D { AlbedoColor = c, Roughness = rough };
 
@@ -42,7 +49,10 @@ public partial class MonsterView : Node3D
     /// (yaml'daki "boyut" bunun da üstüne çarpılır). Tint: dokuya çarpılan renk (aynı modelin koyu/açık türleri).
     /// Kind: hareket biçimi (dort: dört ayaklı, bocek: örümcek/akrep, iki: iki ayaklı).
     /// Wide: modeli yana (X ve Z) bu kadar genişletir (şişko boss).
-    record ModelInfo(string File, float K, string Kind, Color? Tint = null, float Wide = 1f);
+    /// Boy: 0 değilse model K yerine bu boya (m) ölçeklenir (dosyadaki ölçeği farklı hazır paketler için).
+    /// Yol: Canavarlar/ dışındaki tam yol (ör. karakter paketi). Doku: Quaternius karakter dokusu takılsın.
+    record ModelInfo(string File, float K, string Kind, Color? Tint = null, float Wide = 1f,
+        float Boy = 0f, string Yol = null, bool Doku = false);
 
     // Modellerin dosyadaki boyu (m): domuz 1,0; kurt 1,3; ayı 1,6; örümcek 0,9; goblin 1,4; taş dev 3,0;
     // alev kartalı 1,6; kara cam akrebi 0,9; harpi 1,8; ateş semenderi 0,7; trol 2,0; ork savaşçısı 1,8; ork okçusu 1,7.
@@ -85,14 +95,46 @@ public partial class MonsterView : Node3D
         ["kabile_sefi"] = new("ork_savascisi", 1.0f, "iki", new Color(1.25f, 0.7f, 0.5f)),
         // Jungle Fat Warrior: trol modeli, yana 1,7 kat geniş (şişko), boyut 3,2 ile ~6,4 m.
         ["jungle_fat_warrior"] = new("bataklik_trolu", 1.0f, "iki", new Color(0.9f, 0.85f, 0.6f), 1.7f),
+        // Animasyonlu hazır modeller (Adım 3, CC0; Canavarlar/KAYNAKLAR.md). Boyları yaml'daki "boyut" ile çarpılır.
+        ["gulyabani"] = new("kaykit/iskelet_minion", 1f, "iki", new Color(0.78f, 0.95f, 0.8f), Boy: 1.7f),
+        ["ocak_hortlagi"] = new("kaykit/iskelet_rogue", 1f, "iki", new Color(1.15f, 0.78f, 0.6f), Boy: 1.9f),
+        ["lanetli_ustabasi"] = new("kaykit/iskelet_warrior", 1f, "iki", new Color(0.95f, 0.8f, 0.75f), Boy: 1.9f),
+        // Sinsi Tilki: Quaternius'un animasyonlu kurdu, küçük ve turuncuya boyalı (paketteki tilki animasyonsuz ve yan yatık).
+        ["sinsi_tilki"] = new("quaternius/kurt", 1f, "dort", new Color(1.35f, 0.5f, 0.18f), Boy: 1.3f,
+            Yol: "res://Canavarlar/quaternius/kurt.fbx"),
+        ["kul_yarasasi"] = new("quaternius/yarasa", 1f, "iki", new Color(0.65f, 0.55f, 0.55f), Boy: 1.2f,
+            Yol: "res://Canavarlar/quaternius/yarasa.fbx"),
+        ["ejder_yavrusu"] = new("quaternius/ejder", 1f, "dort", new Color(1.15f, 0.7f, 0.6f), Boy: 1.6f,
+            Yol: "res://Canavarlar/quaternius/ejder.fbx"),
+        ["haydut_ciragi"] = new("Rogue", 1f, "iki", null, Boy: 1.75f, Yol: "res://Karakterler/Kaynak/Rogue.fbx", Doku: true),
+        ["haydut_reisi"] = new("Rogue", 1f, "iki", new Color(1.2f, 1.05f, 0.8f), 1.15f, Boy: 1.6f,
+            Yol: "res://Karakterler/Kaynak/Rogue.fbx", Doku: true),
     };
+
+    /// Animasyon adı eşleme tablosu: hangi paketin hangi adı hangi harekete karşılık gelir. "Armature|Idle" gibi
+    /// önekler atılır, büyük/küçük harf bakılmaz; ilk bulunan kullanılır. Yeni paket gelince buraya ad eklemek yeter.
+    static readonly (string Rol, string[] Adlar)[] AnimAdlari =
+    {
+        ("idle", new[] { "idle", "idle_a", "idle_b", "unarmed_idle", "flying_idle", "idle_combat", "attacking_idle", "bekle" }),
+        ("walk", new[] { "walk", "walking_a", "walking", "walk_forward", "fly", "flying", "yuru" }),
+        ("run", new[] { "run", "running_a", "running", "gallop", "run_forward", "kos" }),
+        ("attack", new[] { "attack", "1h_melee_attack_chop", "dagger_attack", "unarmed_melee_attack_punch_a", "bite_front",
+            "bite", "punch", "sword_attack", "headbutt", "kick", "attack_1", "saldiri" }),
+        ("hit", new[] { "hit", "hit_a", "hitreact", "hit_reaction", "recievehit", "receivehit", "hitrecieve", "damage", "darbe" }),
+        ("death", new[] { "death", "death_a", "die", "dead", "dying", "olum" }),
+    };
+
+    /// Mixamo klasörü: Canavarlar/mixamo/<model>/model.fbx (kostümlü, "With Skin") ve aynı klasörde
+    /// bekle/yuru/kos/saldiri/darbe/olum.fbx ("Without Skin"). Hepsi aynı Mixamo iskeletini kullanır.
+    public const string MixamoDir = "res://Canavarlar/mixamo/";
+    static readonly string[] MixamoAnimlar = { "bekle", "yuru", "kos", "saldiri", "darbe", "olum" };
 
     static readonly System.Collections.Generic.Dictionary<string, PackedScene> Cache = new();
 
     public static PackedScene LoadModel(string file)
     {
         if (Cache.TryGetValue(file, out var ps)) return ps;
-        string path = ModelDir + file + ".glb";
+        string path = file.StartsWith("res://") ? file : ModelDir + file + ".glb";
         ps = ResourceLoader.Exists(path) ? ResourceLoader.Load<PackedScene>(path) : null;
         Cache[file] = ps;
         return ps;
@@ -125,6 +167,12 @@ public partial class MonsterView : Node3D
     float _phase;
     float _k = 1f;              // modelin ölçeği (K × boyut)
     float _wide = 1f;           // yana genişlik çarpanı (ModelInfo.Wide)
+    AnimationPlayer _anim;      // modelin kendi animasyonları (yoksa hareket kodla)
+    readonly System.Collections.Generic.Dictionary<string, string> _roller = new();
+    double _actionUntil;        // saldırı/darbe animasyonu bitene kadar yürüme/bekleme beklesin
+    string _loco;
+    /// Hareketi modelin animasyonlarıyla mı oynatıyor (vitrin ve test için).
+    public bool Animasyonlu => _anim != null;
 
     public void Setup(MonsterDef def)
     {
@@ -141,18 +189,35 @@ public partial class MonsterView : Node3D
         string id = def?.Id ?? "";
         var info = Models.TryGetValue(id, out var mi) ? mi : new ModelInfo(id, 1f, def?.Shape == "insansi" || def?.Shape == "dev" ? "iki" : "dort");
         _wide = info.Wide;
-        if (def != null && LoadModel(info.File) is PackedScene ps)
+        _anim = null;
+        _roller.Clear();
+        _loco = null;
+        var mixamo = def != null ? MixamoYukle(info.File) : null;
+        if (def != null && (mixamo != null || LoadModel(info.Yol ?? info.File) is PackedScene))
         {
-            var m = ps.Instantiate<Node3D>();
+            var m = mixamo ?? LoadModel(info.Yol ?? info.File).Instantiate<Node3D>();
+            // Blender'dan gelen FBX'lerde sahnenin ışığı ve kamerası da olabilir: oyuna girmesin.
+            foreach (var x in m.FindChildren("*", "", true, false))
+                if (x is Light3D or Camera3D) x.Free();
             _pose.AddChild(m);
-            if (info.Tint is Color tc) Tint(m, tc);
+            if (info.Doku) CharacterView.ApplyTextures(m, false);
+            Stil.Uygula(m, Stil.Tur.Canavar, info.Tint);   // ortak toon stili + türün renk tonu
             var box = Bounds(m);
             float k = info.K * s;
+            if (info.Boy > 0) k = info.Boy * s / Mathf.Max(box.Size.Y, 0.01f);
+            else if (mixamo != null && LoadModel(info.File) is PackedScene asil)
+            {
+                // Mixamo'nun FBX'i başka ölçekte gelir: asıl (Meshy) modelin boyuna getir.
+                var t = asil.Instantiate<Node3D>();
+                k = Bounds(t).Size.Y * info.K * s / Mathf.Max(box.Size.Y, 0.01f);
+                t.Free();
+            }
             _k = k;
             _pose.Scale = new Vector3(k * _wide, k, k * _wide);
             Height = box.Size.Y * k;
             _len = Mathf.Max(box.Size.Z, box.Size.X) * k * _wide;
             _kind = info.Kind;
+            AnimHazirla(m);
             return;
         }
         _pose = _body;
@@ -296,6 +361,7 @@ public partial class MonsterView : Node3D
         }
         _body.Scale = new Vector3(s, s, s);
         Height *= s;
+        Stil.Uygula(_body, Stil.Tur.Canavar);
     }
 
     void Legs(Material m, float halfW, float halfL, float h)
@@ -324,11 +390,110 @@ public partial class MonsterView : Node3D
         return any ? box : new Aabb(Vector3.Zero, new Vector3(1, 1.5f, 1));
     }
 
+    static T Bul<T>(Node n) where T : Node
+    {
+        if (n is T t) return t;
+        foreach (var c in n.GetChildren())
+            if (Bul<T>(c) is T r) return r;
+        return null;
+    }
+
+    /// Mixamo'dan indirilen model ve animasyonlar (Canavarlar/mixamo/<model>/). Yoksa null.
+    static readonly System.Collections.Generic.Dictionary<string, AnimationLibrary> MixamoCache = new();
+
+    static Node3D MixamoYukle(string file)
+    {
+        string dir = MixamoDir + file + "/";
+        if (LoadModel(dir + "model.fbx") is not PackedScene ps) return null;
+        var m = ps.Instantiate<Node3D>();
+        var ap = Bul<AnimationPlayer>(m);
+        if (ap == null) { ap = new AnimationPlayer { Name = "AnimationPlayer" }; m.AddChild(ap); }
+        if (MixamoCache.TryGetValue(file, out var hazir)) { ap.AddAnimationLibrary("mixamo", hazir); return m; }
+        var lib = new AnimationLibrary();
+        foreach (var ad in MixamoAnimlar)
+        {
+            if (LoadModel(dir + ad + ".fbx") is not PackedScene a) continue;
+            var tmp = a.Instantiate<Node3D>();
+            var src = Bul<AnimationPlayer>(tmp);
+            if (src != null)
+                foreach (var n in src.GetAnimationList())
+                {
+                    if (n.ToString().ToLowerInvariant().Contains("rest")) continue;   // T-poz kaydı
+                    lib.AddAnimation(ad, (Animation)src.GetAnimation(n).Duplicate());
+                    break;
+                }
+            tmp.Free();
+        }
+        // Her FBX aynı biçimde içe aktarıldığından iz yolları (Skeleton3D:mixamorig_Hips) birbirine uyar.
+        MixamoCache[file] = lib;
+        ap.AddAnimationLibrary("mixamo", lib);
+        return m;
+    }
+
+    /// Modelin AnimationPlayer'ı varsa animasyonları rollere (bekle, yürü, koş, saldırı, darbe, ölüm) eşler.
+    /// Beklemesi ya da yürümesi olmayan modelde hareket kodla verilmeye devam eder.
+    void AnimHazirla(Node m)
+    {
+        var ap = Bul<AnimationPlayer>(m);
+        if (ap == null) return;
+        var adlar = new System.Collections.Generic.Dictionary<string, string>();
+        foreach (var n in ap.GetAnimationList())
+        {
+            string tam = n.ToString();
+            string kisa = tam;
+            int bar = kisa.LastIndexOfAny(new[] { '|', '/' });
+            if (bar >= 0) kisa = kisa[(bar + 1)..];
+            adlar.TryAdd(kisa.ToLowerInvariant(), tam);
+            // "Bat_Flying", "Dragon_Attack": modelin adıyla başlayan adlar önekisiz de aranır.
+            int alt = kisa.IndexOf('_');
+            if (alt > 0) adlar.TryAdd(kisa[(alt + 1)..].ToLowerInvariant(), tam);
+        }
+        foreach (var (rol, liste) in AnimAdlari)
+            foreach (var a in liste)
+                if (adlar.TryGetValue(a, out var tam)) { _roller[rol] = tam; break; }
+        if (!_roller.ContainsKey("walk") && _roller.TryGetValue("run", out var r)) _roller["walk"] = r;
+        // Uçan yaratıkta (yarasa, ejder) ayrı bekleme yok: havada kanat çırpması hem bekleme hem yürüme.
+        if (!_roller.ContainsKey("idle") && _roller.TryGetValue("walk", out var w)) _roller["idle"] = w;
+        if (!_roller.ContainsKey("idle") || !_roller.ContainsKey("walk")) { _roller.Clear(); return; }
+        foreach (var rol in new[] { "idle", "walk", "run" })
+            if (_roller.TryGetValue(rol, out var ad) && ap.GetAnimation(ad) is Animation an)
+                an.LoopMode = Animation.LoopModeEnum.Linear;
+        foreach (var rol in new[] { "attack", "hit", "death" })
+            if (_roller.TryGetValue(rol, out var ad) && ap.GetAnimation(ad) is Animation an)
+                an.LoopMode = Animation.LoopModeEnum.None;
+        _anim = ap;
+        _anim.Play(_roller["idle"]);
+        _anim.Seek(GD.Randf() * 0.8f, true);   // sürüdekiler aynı anda kıpırdamasın
+        _loco = "idle";
+    }
+
+    /// Bir kerelik animasyon (saldırı, darbe); bitene kadar yürüme/bekleme beklemeye alınır.
+    bool Oynat(string rol, double karisim = 0.12)
+    {
+        if (_anim == null || !_roller.TryGetValue(rol, out var ad)) return false;
+        _anim.Play(ad, karisim);
+        _anim.Seek(0, true);
+        _actionUntil = _t + _anim.CurrentAnimationLength - karisim;
+        _loco = null;
+        return true;
+    }
+
     /// Saldırı hareketi (öne atılma).
-    public void PlayAttack() { if (!_dead && _kind != "") _attackT = 0; }
+    public void PlayAttack()
+    {
+        if (_dead || _kind == "") return;
+        if (_anim != null) { if (Oynat("attack")) return; }
+        _attackT = 0;
+    }
 
     /// Darbe alınca kısa sarsılma.
-    public void PlayHit() { if (!_dead && _kind != "") _hitT = 0; }
+    public void PlayHit()
+    {
+        if (_dead || _kind == "") return;
+        // Saldırı animasyonu darbeyle kesilmesin: o sırada yalnız kodla kısa sarsılma.
+        if (_anim != null && _t >= _actionUntil && Oynat("hit", 0.05)) return;
+        _hitT = 0;
+    }
 
     /// Ölünce yan yatar (modelli canavarda yavaşça devrilir).
     public void SetDead(bool dead)
@@ -338,6 +503,13 @@ public partial class MonsterView : Node3D
         {
             _body.RotationDegrees = dead ? new Vector3(0, 0, 90) : Vector3.Zero;
             _body.Position = dead ? new Vector3(0, 0.4f * _body.Scale.X, 0) : Vector3.Zero;
+            return;
+        }
+        if (_anim != null && _roller.ContainsKey("death"))
+        {
+            if (dead && !_dead) Oynat("death", 0.1);   // son karede kalır (döngüsüz)
+            if (!dead && _dead) { _actionUntil = 0; _loco = null; }
+            _dead = dead;
             return;
         }
         if (dead && !_dead) _deadT = 0;
@@ -352,6 +524,34 @@ public partial class MonsterView : Node3D
         _t += dt;
         bool moving = (DemoWalk || GetParent() is RemoteEntity re && re.Moving) && !_dead;
         _walk = Mathf.MoveToward(_walk, moving ? 1f : 0f, dt * 5f);
+        if (_anim != null && !_dead && _t >= _actionUntil)
+        {
+            string rol = moving ? "walk" : "idle";
+            if (rol != _loco) { _anim.Play(_roller[rol], 0.2); _loco = rol; }
+        }
+        if (_anim != null && _deadT < 0)
+        {
+            // Animasyonlu modelde yalnız darbe sarsılması ve (saldırı animasyonu yoksa) öne atılma kodla.
+            var sc = Vector3.One;
+            var ileri = Vector3.Zero;
+            if (_attackT >= 0)
+            {
+                _attackT += delta;
+                float a = (float)(_attackT / 0.5);
+                if (a >= 1f) _attackT = -1;
+                else ileri.Z = Mathf.Sin(a * Mathf.Pi) * 0.2f * _len / _k;
+            }
+            _pose.Position = ileri;
+            if (_hitT >= 0)
+            {
+                _hitT += delta;
+                float a = (float)(_hitT / 0.25);
+                if (a >= 1f) _hitT = -1;
+                else sc *= 1f - Mathf.Sin(a * Mathf.Pi) * 0.04f;
+            }
+            _pose.Scale = new Vector3(_k * _wide, _k, _k * _wide) * sc;
+            return;
+        }
 
         float h = Height / _k;   // modelin kendi ölçeğinde boy
         float t = (float)_t + _phase;
@@ -469,6 +669,7 @@ public partial class GateView : Node3D
             var m = ps.Instantiate<Node3D>();
             m.Name = "Model";
             AddChild(m);
+            Stil.Uygula(m, Stil.Tur.Bina);
             return;
         }
 
@@ -611,7 +812,7 @@ public partial class ChestView : Node3D
             var m = ps.Instantiate<Node3D>();
             m.Name = "Model";
             AddChild(m);
-            if (rare) MonsterView.Tint(m, new Color(1.35f, 1.1f, 0.55f));
+            Stil.Uygula(m, Stil.Tur.Bina, rare ? new Color(1.35f, 1.1f, 0.55f) : null);
             if (mine) AddGlow(rare);
             return;
         }
@@ -673,19 +874,24 @@ public partial class SelectionRing : MeshInstance3D
     ShaderMaterial _mat;
     float _radius = 0.8f;
     double _pop;
+    bool _far;
 
-    /// Renkler: düşman (canavar, düşman ırktan oyuncu), parti arkadaşı, dost oyuncu, NPC/tezgâh/sandık.
-    public static readonly Color Enemy = new(1f, 0.22f, 0.16f);
+    /// Renkler: düşman oyuncu kırmızı, dost oyuncu (ve parti arkadaşı) yeşil, canavar sarı (boss turuncu),
+    /// NPC/tezgâh/sandık açık mavi. Hedef 14 m'den uzaksa halka sönük (Far).
+    public static readonly Color Enemy = new(1f, 0.2f, 0.15f);
+    public static readonly Color Monster = new(1f, 0.85f, 0.2f);
     public static readonly Color Boss = new(1f, 0.5f, 0.1f);
-    public static readonly Color Party = new(0.35f, 1f, 0.45f);
-    public static readonly Color Friend = new(0.35f, 0.75f, 1f);
-    public static readonly Color Npc = new(1f, 0.82f, 0.3f);
+    public static readonly Color Party = new(0.3f, 1f, 0.55f);
+    public static readonly Color Friend = new(0.35f, 0.95f, 0.4f);
+    public static readonly Color Npc = new(0.6f, 0.85f, 1f);
+    /// Bu uzaklıktan (m) ötedeki hedefin halkası sönük çizilir (menzil dışı olduğu ilk bakışta anlaşılsın).
+    public const float FarDistance = 14f;
 
     const string Code = @"
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, blend_mix;
 uniform vec4 col : source_color = vec4(1.0, 0.25, 0.2, 1.0);
-uniform float glow = 1.0;
+uniform float glow = 1.3;
 void fragment() {
     vec2 p = UV * 2.0 - 1.0;
     float r = length(p);
@@ -702,7 +908,8 @@ void fragment() {
     float arc = smoothstep(0.035, 0.0, abs(r - 0.88)) * arcMask;
     float alpha = (core * pulse + halo * pulse + fill + arc * 0.9) * glow;
     alpha *= smoothstep(1.0, 0.95, r);
-    vec3 c = mix(col.rgb, vec3(1.0), core * 0.35);
+    // Toon sahnesinin sıcak ışığında ve sisinde de doygun kalsın: çekirdek beyaza az kaçar.
+    vec3 c = mix(col.rgb, vec3(1.0), core * 0.15);
     ALBEDO = c;
     ALPHA = clamp(alpha, 0.0, 1.0) * col.a;
 }";
@@ -727,6 +934,9 @@ void fragment() {
 
     public void SetColor(Color c) => _mat?.SetShaderParameter("col", c);
 
+    /// Halkayı sönük/parlak çizer (oyunda uzaklığa göre kendisi ayarlar; vitrin için).
+    public void SetDim(bool dim) { _far = dim; _mat?.SetShaderParameter("glow", dim ? 0.4f : 1.3f); }
+
     /// Seçilince kısa bir büyükten küçülme hareketi.
     public void Pop() => _pop = 0.18;
 
@@ -750,19 +960,34 @@ void fragment() {
             k = 1f + 0.35f * (float)Mathf.Max(_pop / 0.18, 0);
         }
         float s = _radius / 0.70f * k; // shader'da çember UV yarıçapı 0.70
+        // Uzaktaki hedef: halka sönük (yarı saydam, nabızsız gibi).
+        if (LocalPlayer.Instance is { } me && me != owner)
+        {
+            bool far = me.GlobalPosition.DistanceTo(o) > FarDistance;
+            if (far != _far) { _far = far; _mat?.SetShaderParameter("glow", far ? 0.4f : 1.3f); }
+        }
         float y = Mathf.Max(o.Y, WorldBuilder.GroundHeight(o.X, o.Z)) + 0.06f;
         GlobalTransform = new Transform3D(new Basis(x * s, n * s, z * s), new Vector3(o.X, y, o.Z));
     }
 }
 
-/// Yükselip kaybolan hasar/iyileştirme yazısı.
+/// Yükselip kaybolan hasar/iyileştirme yazısı. Kalabalıkta üst üste binmesin diye ekranda küçük rastgele kaydırma
+/// alır ve aynı hedefe art arda gelenler bir satır yukarıdan başlar. Dirençli büyüde yanında küçük kalkan simgesi.
 public partial class FloatingText : Label3D
 {
     double _life;
     const double Duration = 1.1;
     Vector3 _start;
+    uint _target;
+    int _slot, _span = 1;
 
-    public static void Spawn(Node parent, Vector3 pos, string text, Color color, float size = 1f)
+    // Hedef başına son yazılar: yeni gelen, henüz yükselmemiş olanın üstüne binmesin.
+    static readonly System.Collections.Generic.Dictionary<uint, System.Collections.Generic.List<FloatingText>> Live = new();
+
+    public static void Spawn(Node parent, Vector3 pos, string text, Color color, float size = 1f) =>
+        Spawn(parent, 0, pos, text, color, size);
+
+    public static void Spawn(Node parent, uint target, Vector3 pos, string text, Color color, float size = 1f, Texture2D icon = null)
     {
         var t = new FloatingText
         {
@@ -777,8 +1002,38 @@ public partial class FloatingText : Label3D
             NoDepthTest = true,
             RenderPriority = 20,
         };
+        // Aynı hedefin yazıları: ilk boş satır (0, 1, 2...; satır ekranda ~60 px yukarı). Büyük yazı (kritik) iki satır kaplar.
+        int span = size > 1.2f ? 2 : 1;
+        int slot = 0;
+        if (target != 0)
+        {
+            if (!Live.TryGetValue(target, out var list)) Live[target] = list = new();
+            list.RemoveAll(x => !IsInstanceValid(x) || x._life > 0.5);
+            bool Busy(int s) => list.Exists(x => s >= x._slot && s < x._slot + x._span);
+            while (slot < 6 && (Busy(slot) || (span == 2 && Busy(slot + 1)))) slot++;
+            list.Add(t);
+        }
+        t._target = target;
+        t._slot = slot;
+        t._span = span;
+        // Ekranda rastgele kaydırma (piksel; FixedSize olduğu için uzaklıktan bağımsız). Offset yazının kendi pikseliyle:
+        // büyük yazıda aynı ekran mesafesi için size'a bölünür.
+        float y = (slot + (span - 1) * 0.5f) * 60f + (float)GD.RandRange(-6, 6);
+        t.Offset = new Vector2((float)GD.RandRange(-34, 34) / size, y / size);
+        if (icon != null)
+        {
+            var font = t.Font ?? ThemeDB.FallbackFont;
+            float w = font.GetStringSize(text, HorizontalAlignment.Left, -1, t.FontSize).X;
+            t.AddChild(new Sprite3D
+            {
+                Texture = icon, Modulate = new Color(0.85f, 0.9f, 1f), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+                FixedSize = true, PixelSize = 0.0009f * size * 44f / 128f, Shaded = false, NoDepthTest = true, RenderPriority = 21,
+                AlphaCut = SpriteBase3D.AlphaCutMode.Discard,
+                Offset = new Vector2((t.Offset.X + w * 0.5f + 28f) * 128f / 44f, t.Offset.Y * 128f / 44f),
+            });
+        }
         parent.AddChild(t);
-        t._start = pos + new Vector3((float)GD.RandRange(-0.3, 0.3), 0, (float)GD.RandRange(-0.3, 0.3));
+        t._start = pos + new Vector3((float)GD.RandRange(-0.15, 0.15), 0, (float)GD.RandRange(-0.15, 0.15));
         t.GlobalPosition = t._start;
     }
 
@@ -790,6 +1045,16 @@ public partial class FloatingText : Label3D
         var m = Modulate;
         m.A = 1 - k * k;
         Modulate = m;
+        foreach (var c in GetChildren()) if (c is Sprite3D sp) sp.Modulate = sp.Modulate with { A = m.A };
         if (_life >= Duration) QueueFree();
+    }
+
+    public override void _ExitTree()
+    {
+        if (_target != 0 && Live.TryGetValue(_target, out var list))
+        {
+            list.Remove(this);
+            if (list.Count == 0) Live.Remove(_target);
+        }
     }
 }

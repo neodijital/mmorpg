@@ -1,11 +1,11 @@
 // Dünya: gökyüzü, güneş, sis, bölgelerin arazisi (tepeler, dağlar, uçurumlar: Terrain.cs), zemin dokuları,
-// ağaç/bitki/kayaları (Nature.cs, Doga/ klasörü) ve şehrin kalesi (Castle.cs, Kale/ klasörü).
+// ağaç/bitki/kayaları (Nature.cs, Doga/ klasörü) ve şehrin kalesi (Castle.cs, Kale/ klasörü). Gökyüzü, ışık ve sis Stil.cs'te.
 // Hazır yükseklik haritası olan bir haritanın (Aurelia'nın adası) zemini formülden değil modelden gelir (Island.cs).
 // Gerçek harita (glTF/tscn sahnesi) gelince res://Harita/harita.tscn olarak kaydet; bu sınıf onu yükler.
 // Şehrin haritası (Çayırlar) 0..1024 (X ve Z); doğma noktası genel.yaml → sehir (adanın ortasında, dağın eteği).
 // Diğer haritalar (bölgeler) sunucudan GameData ile gelir; dünyada X ekseninde yan yana dizilir
 // ve her biri kendi temasıyla (Nature.Themes: dokular ve bitki çeşitleri) çizilir. Karakterin bulunduğu haritanın
-// sis rengi yavaşça uygulanır.
+// paleti (gökyüzü, sis, güneş, model renkleri) StilOrtam'da yumuşakça uygulanır.
 
 using Godot;
 
@@ -16,8 +16,6 @@ public partial class WorldBuilder : Node3D
 
     public const float MapSize = 1024f;
 
-    WorldEnvironment _env;
-    Color _fogTarget;
     double _mapCheck;
     readonly System.Collections.Generic.HashSet<int> _built = new System.Collections.Generic.HashSet<int>();
     bool _prebuilt;
@@ -34,62 +32,9 @@ public partial class WorldBuilder : Node3D
         }
     }
 
-    /// Gökyüzü, ışık ve sis. Telefon için (Compatibility çizici): SSAO, SSR, glow yok; sadece gökyüzü, mesafe sisi,
-    /// ton eşleme ve renk ayarı (bunlar zaten son geçişte yapılıyor, ek çizim maliyeti yok).
-    /// Sisin rengi ufkun rengiyle aynı: uzaktaki ada ve bulutlar gökyüzüne gri bir şerit olmadan karışır.
-    void BuildEnvironment()
-    {
-        var horizon = new Color(0.74f, 0.81f, 0.87f);
-        var sky = new ProceduralSkyMaterial
-        {
-            SkyTopColor = new Color(0.24f, 0.45f, 0.78f),
-            SkyHorizonColor = horizon,
-            SkyCurve = 0.12f,
-            GroundBottomColor = new Color(0.64f, 0.71f, 0.79f),
-            GroundHorizonColor = horizon,
-            GroundCurve = 0.05f,
-            SunAngleMax = 25f,
-        };
-        var env = new Godot.Environment
-        {
-            BackgroundMode = Godot.Environment.BGMode.Sky,
-            Sky = new Sky { SkyMaterial = sky, RadianceSize = Sky.RadianceSizeEnum.Size64 },
-            AmbientLightSource = Godot.Environment.AmbientSource.Sky,
-            AmbientLightColor = new Color(0.60f, 0.60f, 0.58f),
-            AmbientLightSkyContribution = 0.55f,
-            AmbientLightEnergy = 0.55f,
-            ReflectedLightSource = Godot.Environment.ReflectionSource.Sky,
-            TonemapMode = Godot.Environment.ToneMapper.Aces,
-            TonemapExposure = 0.92f,
-            TonemapWhite = 6f,
-            FogEnabled = true,
-            FogLightColor = horizon,
-            FogLightEnergy = 1f,
-            FogDensity = 0.0009f,
-            FogSkyAffect = 0.12f,
-            FogAerialPerspective = 0.2f,
-            AdjustmentEnabled = true,
-            AdjustmentSaturation = 1.15f,
-            AdjustmentContrast = 1.08f,
-        };
-        _env = new WorldEnvironment { Environment = env };
-        _fogTarget = env.FogLightColor;
-        AddChild(_env);
-
-        // Güneş: öğleden sonra, sıcak renkli ve yandan; tepeler ve duvarlar gölgeli yüzüyle seçilsin.
-        var sun = new DirectionalLight3D
-        {
-            Name = "Gunes",
-            LightEnergy = 1.3f,
-            LightColor = new Color(1.0f, 0.94f, 0.84f),
-            ShadowEnabled = true,
-            DirectionalShadowMaxDistance = 60f,
-        };
-        AddChild(sun);
-        sun.RotationDegrees = new Vector3(-40, -38, 0);
-        GraphicsQuality.Sun = sun;
-        GraphicsQuality.ApplySun();
-    }
+    /// Gökyüzü, güneş, sis ve ortam ışığı tek yerden (Stil.cs → StilOrtam): her bölgenin paleti
+    /// Stil/bolge_paletleri.json'da, karakter başka haritaya geçince 2 sn'de yumuşakça değişir.
+    void BuildEnvironment() => AddChild(new StilOrtam { Name = "Stil" });
 
     public override void _Process(double delta)
     {
@@ -104,10 +49,6 @@ public partial class WorldBuilder : Node3D
                     if (m.Terrain != null) Terrain.Start(m);          // arka planda hesaplanır, bitince kurulur
                     else if (_built.Add(m.Id)) BuildMap(m, null);      // eski sunucu: düz zemin
                 }
-                var me = LocalPlayer.Instance;
-                var cur = me != null ? GameDB.MapAt(me.Position.X, me.Position.Z) : null;
-                if (cur != null && !string.IsNullOrEmpty(cur.FogColor))
-                    _fogTarget = GameDB.ParseColor(cur.FogColor, _fogTarget);
             }
         }
         // Arazisi hesaplanan haritayı kur (karede bir tane: takılma olmasın).
@@ -117,11 +58,6 @@ public partial class WorldBuilder : Node3D
             if (t != null)
                 foreach (var m in GameDB.Maps)
                     if (m.Id == t.MapId && _built.Add(m.Id)) BuildMap(m, t);
-        }
-        if (_env != null)
-        {
-            var e = _env.Environment;
-            e.FogLightColor = e.FogLightColor.Lerp(_fogTarget, 1f - Mathf.Exp(-2f * (float)delta));
         }
     }
 

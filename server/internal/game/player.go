@@ -59,7 +59,7 @@ func (w *World) playerStateMsg(p *Player) *pb.Envelope {
 		Hp: p.HP, MaxHp: p.MaxHP, Mp: p.MP, MaxMp: p.dv.MaxMP, Gold: p.gold,
 		Str: p.dv.Stats.Guc, Dex: p.dv.Stats.Cev, Int: p.dv.Stats.Zeka, Vit: p.dv.Stats.Day,
 		FreePoints: w.freePoints(p), Attack: p.dv.Attack, Armor: p.dv.Armor, Dead: p.Dead,
-		TargetId: p.target, CritChance: float32(p.dv.Crit), Effects: p.Effects,
+		TargetId: p.target, CritChance: float32(p.dv.Crit), Effects: p.Effects, EffectMs: msLeft(p.EffectEnds),
 	}}}
 }
 
@@ -91,11 +91,27 @@ func (w *World) announceItem(text, itemID string) {
 
 // emitCombat, bir vuruşu (x, z) çevresindeki oyunculara bu tick'in sonunda gönderilmek üzere kaydeder.
 func (w *World) emitCombat(attacker, target uint32, skill string, amount int32, kind pb.CombatKind, x, z float32) {
-	ev := &pb.CombatEvent{AttackerId: attacker, TargetId: target, SkillId: skill, Amount: amount, Kind: kind}
+	w.emitCombatEv(&pb.CombatEvent{AttackerId: attacker, TargetId: target, SkillId: skill, Amount: amount, Kind: kind}, x, z)
+}
+
+// emitCombatEv, hazır vuruş olayını (ör. resisted işaretli büyü) çevredekilere kaydeder.
+func (w *World) emitCombatEv(ev *pb.CombatEvent, x, z float32) {
 	w.grid.ForEachNear(x, z, viewRadiusCells, func(e *Entity) {
 		if e.Kind == KindPlayer {
 			if op := w.players[e.ID]; op != nil && op.conn != nil {
 				op.pendingCombat = append(op.pendingCombat, ev)
+			}
+		}
+	})
+}
+
+// emitArea, yere atılan alan skill'ini (efekt için) çevredeki oyunculara bu tick'in sonunda gönderir.
+func (w *World) emitArea(caster uint32, skill string, x, z float32) {
+	ev := &pb.AreaCast{CasterId: caster, SkillId: skill, Center: &pb.Vec2{X: x, Z: z}}
+	w.grid.ForEachNear(x, z, viewRadiusCells, func(e *Entity) {
+		if e.Kind == KindPlayer {
+			if op := w.players[e.ID]; op != nil && op.conn != nil {
+				op.pendingAreas = append(op.pendingAreas, ev)
 			}
 		}
 	})
@@ -126,7 +142,7 @@ func (w *World) killPlayer(p *Player) {
 	p.pvpKiller = nil
 	hadVit := p.fx.has(gamedata.FxVitality, p.diedAt)
 	p.fx = effects{}
-	p.Effects = nil
+	p.Effects, p.EffectEnds = nil, nil
 	p.lookDirty = true
 	if hadVit {
 		w.recalc(p)

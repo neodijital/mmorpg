@@ -308,6 +308,7 @@ public static class Nature
     static readonly Dictionary<string, Mesh> _meshes = new Dictionary<string, Mesh>();
 
     /// Modeli yükler ve malzemelerini telefona uygun (mat, tek renk) malzemelerle değiştirir. Tema paleti renkleri değiştirir.
+    /// Sonra hepsi ortak toon stiline çevrilir (Stil.cs; MultiMesh örnek rengi korunur).
     public static Mesh Model(string name, Theme th, Color? rock)
     {
         string key = th.Key + "/" + name;
@@ -323,13 +324,13 @@ public static class Nature
             if (old?.AlbedoTexture != null && name.StartsWith("Kit_"))
             {
                 // Meshy kit parçası (Doga/Bitki/Kit_*): gerçek 3B, ortak doku atlası; kart değil.
-                mesh.SurfaceSetMaterial(s, KitMat(old.AlbedoTexture));
+                mesh.SurfaceSetMaterial(s, Stil.Cevir(KitMat(old.AlbedoTexture), Stil.Tur.Doga));
                 continue;
             }
             if (old?.AlbedoTexture != null)
             {
                 // Fotoğraf kartı (Meshy ağaç/çimen): kendi dokusu, saydam yerler kesilir, iki yüzü de çizilir.
-                mesh.SurfaceSetMaterial(s, CardMat(old.AlbedoTexture));
+                mesh.SurfaceSetMaterial(s, Stil.Cevir(CardMat(old.AlbedoTexture), Stil.Tur.Doga));
                 continue;
             }
             string mname = old?.ResourceName ?? "";
@@ -338,7 +339,7 @@ public static class Nature
             Color c = old != null ? old.AlbedoColor.LinearToSrgb().Darkened(0.12f) : new Color(0.5f, 0.5f, 0.5f);
             if (th.Palette.TryGetValue(mname, out var pc)) c = pc;
             if (mname == "Rock" && rock.HasValue) c = rock.Value;
-            mesh.SurfaceSetMaterial(s, SharedMat(c));
+            mesh.SurfaceSetMaterial(s, Stil.Cevir(SharedMat(c), Stil.Tur.Doga));
         }
         _meshes[key] = mesh;
         return mesh;

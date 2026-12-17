@@ -1,8 +1,12 @@
 // Bölge zemini (arazi): dik yamaçlarda ve dağların yükseklerinde kaya dokusu; ana doku + lekeler halinde ikinci doku + yol/meydan dokusu (+ bataklıkta su birikintileri).
 // Dokular dünya koordinatıyla (metre) döşenir; tekrar eden desen, aynı dokunun döndürülmüş ikinci
 // örneğiyle ve büyük ölçekli parlaklık farkıyla gizlenir. Telefon için: piksel başına 6 doku okuması, normal harita yok.
+// Işık: ortak toon stili, arazi için geniş bant geçişli (Stil/toon_ortak.gdshaderinc, TOON_YUMUSAK).
 shader_type spatial;
 render_mode diffuse_lambert, specular_schlick_ggx;
+
+#define TOON_YUMUSAK
+#include "res://Stil/toon_ortak.gdshaderinc"
 
 uniform sampler2D tex_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D tex_b : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -131,7 +135,7 @@ void fragment() {
 		rough = mix(rough, 0.9, mq);
 	}
 
-	ALBEDO = mix(vec3(dot(col, vec3(0.299, 0.587, 0.114))), col, saturation);
+	ALBEDO = stil_renk(mix(vec3(dot(col, vec3(0.299, 0.587, 0.114))), col, saturation), 0.12);
 	ROUGHNESS = rough;
 	SPECULAR = spec;
 	if (lava > 0.0) {

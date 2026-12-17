@@ -23,3 +23,54 @@ Hepsi iskeletsiz; hareketleri kod verir (`Scripts/Game/EntityVisuals.cs → Mons
 Hepsi `canavar.py` ile 8 bin üçgene indirildi, dosyada son boylarında (trol 2,0 m, ork 1,8, okçu 1,7, harpi 1,8, kartal 1,6,
 akrep 0,9, semender 0,7; yaml'daki `boyut` bunun üstüne çarpılır). Gömülü dokunun adı model adına çevrildi ki Godot
 `<ad>_<ad>.jpg` olarak çıkarsın. Görmek için `--oto-test --canavarlar2`.
+
+# Animasyonlu hazır modeller (Adım 3, 17 Aralık 2026)
+
+Modelin içinde `AnimationPlayer` varsa `MonsterView` hareketleri onunla oynatır (bekle, yürü, koş, saldırı, darbe, ölüm);
+paketlerin farklı animasyon adları `MonsterView.AnimAdlari` tablosuyla eşlenir. Animasyonu olmayan modeller eskisi gibi
+kodla oynar. Görmek için `--oto-test --canavarlar3`.
+
+| Dosya | Kaynak | Lisans | İndirme | Kullanan canavarlar |
+|---|---|---|---|---|
+| `kaykit/iskelet_minion.glb` | KayKit Character Pack: Skeletons 1.0, Skeleton_Minion — Kay Lousberg, https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0 (commit 15b62b9) | CC0 1.0 (`kaykit/LICENSE.txt`) | 17.12.2026 | Hortlak (gulyabani, yeşile çalan) |
+| `kaykit/iskelet_rogue.glb` | aynı paket, Skeleton_Rogue | CC0 1.0 | 17.12.2026 | Ocak Hortlağı (köz tonlu) |
+| `kaykit/iskelet_warrior.glb` | aynı paket, Skeleton_Warrior | CC0 1.0 | 17.12.2026 | Lanetli Ustabaşı (boss) |
+| `quaternius/yarasa.fbx` | Quaternius "LowPoly Animated Monsters", Bat — OpenGameArt kopyası: https://github.com/zuujis-cc0/opengameart-quaternius-3d-art (`lowpoly-animated-monsters`), asıl sayfa https://opengameart.org/content/lowpoly-animated-monsters | CC0 1.0 (`quaternius/License.txt`) | 17.12.2026 | Kül Yarasası (küle çalan) |
+| `quaternius/ejder.fbx` | aynı paket, Dragon | CC0 1.0 | 17.12.2026 | Ejder Yavrusu (kızıla çalan) |
+| `quaternius/kurt.fbx` | Quaternius "Animated Animales Low Poly" (Animal Pack Vol.2), Wolf — aynı arşiv (`animated-animales-low-poly`), asıl sayfa https://opengameart.org/content/animated-animales-low-poly | CC0 1.0 (arşivin `LICENSE` dosyası) | 17.12.2026 | Sinsi Tilki (küçük, turuncuya boyalı; paketteki tilki animasyonsuz ve yan yatık olduğu için) |
+| `res://Karakterler/Kaynak/Rogue.fbx` (zaten projede) | Quaternius RPG Characters, Rogue | CC0 1.0 (`Karakterler/Kaynak/License.txt`) | — | Haydut Çırağı, Haydut Reisi (yana geniş, altın tonlu) |
+
+Lisans sayfası indirmeden önce okundu: paketin `LICENSE.txt` dosyası "Creative Commons Zero, CC0 … free to use in personal,
+educational and commercial projects" diyor (atıf zorunlu değil; yine de Teşekkürler ekranında anılıyor).
+Hazırlama (`tools/canavar-modelleri/glb_kirp.py`): paketin 70+ animasyonundan yalnız Idle, Walking_A, Running_A,
+1H_Melee_Attack_Chop, Unarmed_Melee_Attack_Punch_A, Hit_A, Death_A tutuldu; 1024 px doku 512 px'e indirildi.
+Üçgen: ~5,3 bin (sınır 8 bin), dosya 0,6 MB.
+
+## En çok görülen 10 canavar (bölgelerdeki doğma noktası sayısına göre)
+
+| # | Canavar | Doğma noktası | Model | Hareket |
+|---|---|---|---|---|
+| 1 | Dev Örümcek (`dev_orumcek`) | 30 | Meshy | kod |
+| 2 | Haydut Çırağı (`haydut_ciragi`) | 30 | **yeni: Quaternius Rogue** | **animasyon** |
+| 3 | Gri Kurt (`boz_kurt`) | 25 | Meshy | kod |
+| 4 | Boz Ayı (`boz_ayi`) | 24 | Meshy | kod |
+| 5 | Sinsi Tilki (`sinsi_tilki`) | 20 | **yeni: Quaternius kurdu, turuncu** | **animasyon** |
+| 6 | Yaban Domuzu (`yaban_domuzu`) | 20 | Meshy | kod |
+| 7 | Çayır Tavşanı (`cayir_tavsani`) | 16 | **yok** (basit şekil) | kod |
+| 8 | Orman Goblini (`orman_goblini`) | 12 | Meshy | kod |
+| 9 | Hortlak (`gulyabani`) | 12 | **yeni: KayKit iskelet** | **animasyon** |
+| 10 | Goblin Okçusu (`goblin_okcusu`) | 12 | Meshy (goblin) | kod |
+
+Önceden 10'un 4'ünün modeli yoktu (haydut çırağı, sinsi tilki, çayır tavşanı, hortlak); şimdi yalnız çayır tavşanının yok.
+Modelsiz kalan diğerleri: haydut reisi (artık var), ağaç ruhu, dev eşekarısı, zehirli sarmaşık ve daha üst bölgelerdeki pek çoğu.
+
+## İleride eklenebilecekler
+
+Yavuz 17.12.2026: Mixamo ve elle indirme şimdilik yok. Kendimizin indirebildiği CC0 kaynaklar:
+- https://github.com/zuujis-cc0/opengameart-quaternius-3d-art (Quaternius'un OpenGameArt paketleri, CC0): örn.
+  `lowpoly-animated-farm-animal-pack` (inek, at, domuz, koyun), `animated-human-low-poly`, `lowpoly-animated-knight`.
+- KayKit paketleri GitHub'da (https://github.com/KayKit-Game-Assets), CC0.
+Çayır Tavşanı için bu arşivlerde uygun model yok; şimdilik basit şekil.
+
+İsteğe bağlı: Mixamo ile animasyon eklenirse `Canavarlar/mixamo/<model>/model.fbx` + `bekle/yuru/kos/saldiri/darbe/olum.fbx`
+konduğunda oyun kendiliğinden kullanır (kod hazır, `MonsterView.MixamoYukle`). Şu an kullanılmıyor.

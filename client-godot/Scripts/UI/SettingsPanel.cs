@@ -1,10 +1,28 @@
-// Ayarlar (Menü → Ayarlar): şimdilik grafik kalitesi. Seçim hemen uygulanır ve cihazda saklanır.
+// Ayarlar (Menü → Ayarlar): grafik kalitesi (seçim hemen uygulanır ve cihazda saklanır) ve Teşekkürler: oyunda
+// kullanılan hazır varlıkların yazarları. CC BY lisanslı her şeyin yazarı burada anılmak zorunda (lisans şartı);
+// CC0 olanlar zorunlu değil ama yine de anılıyor. Kaynak listeleri: */KAYNAKLAR.md.
 
 using Godot;
 
 public partial class SettingsPanel : Control
 {
     readonly MenuTile[] _tiles = new MenuTile[3];
+    Control _ayarlar, _tesekkur;
+    Label _baslik;
+
+    /// Teşekkürler ekranının metni. Yeni CC BY varlık eklenince yazarını buraya da yaz.
+    public const string TesekkurMetni =
+        "SİMGELER — game-icons.net, lisans CC BY 3.0 (creativecommons.org/licenses/by/3.0)\n" +
+        "Lorc, Delapouite, Skoll, Lucas, DarkZaitzev, Caro Asercion, Sbed, Willdabeast, Sparker, Kier Heyl\n" +
+        "(eşya ikonları; sınıf, kontrol ve durum simgeleri: Lorc ve Delapouite)\n\n" +
+        "3B MODELLER — lisans CC0 (kamu malı)\n" +
+        "Quaternius: RPG Characters (oyuncu karakterleri, haydutlar), Animated Monsters (yarasa, ejder), Animal Pack Vol.2 (tilki)\n" +
+        "Kay Lousberg (KayKit): Character Pack Skeletons (hortlaklar, iskeletler)\n" +
+        "Kenney: Castle Kit (kale ve surlar)\n\n" +
+        "DOKULAR — lisans CC0\n" +
+        "ambientCG; Poly Haven: Rob Tuytel, Rico Cilliers, Dario Barresi, James Ray Cock, Jenelle van Heerden, " +
+        "Amal Kumar, Rohit Seervi; eye-candy.xyz\n\n" +
+        "Canavar, binek ve özel silah modellerinin bir kısmı Meshy.ai ile üretildi.";
 
     public override void _Ready()
     {
@@ -29,10 +47,17 @@ public partial class SettingsPanel : Control
         var title = UiKit.Label(head, "AYARLAR", UiTheme.FontLarge, HudArt.Gold);
         title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         title.VerticalAlignment = VerticalAlignment.Center;
+        _baslik = title;
         var close = new IconButton("kapat", "", 86);
         close.Pressed += Close;
         head.AddChild(close);
 
+        var ana = v;
+        var ayar = new VBoxContainer();
+        ayar.AddThemeConstantOverride("separation", 14);
+        ana.AddChild(ayar);
+        _ayarlar = ayar;
+        v = ayar;
         UiKit.Label(v, "Grafik kalitesi", UiTheme.FontNormal, UiTheme.Text);
         UiKit.Label(v, "Telefon ısınıyorsa veya pil çabuk bitiyorsa Dengeli ya da Pil Tasarrufu seç.",
             UiTheme.FontSmall, UiTheme.TextDim);
@@ -50,8 +75,33 @@ public partial class SettingsPanel : Control
             v.AddChild(t);
             _tiles[i] = t;
         }
+        UiKit.Button(v, "Teşekkürler", () => Goster(true), UiTheme.Button, UiTheme.FontNormal, 80);
+
+        // Teşekkürler: kaydırılabilir yazar listesi.
+        var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(0, 560), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        ana.AddChild(scroll);
+        var tv = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        tv.AddThemeConstantOverride("separation", 10);
+        scroll.AddChild(tv);
+        UiKit.Label(tv, "Diyarlar'da kullanılan hazır varlıkların yazarlarına teşekkürler.", UiTheme.FontNormal, UiTheme.Text);
+        UiKit.Label(tv, TesekkurMetni, UiTheme.FontSmall, UiTheme.TextDim);
+        UiKit.Button(ana, "Geri", () => Goster(false), UiTheme.Button, UiTheme.FontNormal, 80);
+        _tesekkur = scroll;
+        _geri = (Button)ana.GetChild(ana.GetChildCount() - 1);
+        Goster(false);
 
         Visible = false;
+    }
+
+    Button _geri;
+
+    /// Ayarlar ile Teşekkürler arasında geçiş.
+    public void Goster(bool tesekkur)
+    {
+        _ayarlar.Visible = !tesekkur;
+        _tesekkur.Visible = tesekkur;
+        _geri.Visible = tesekkur;
+        _baslik.Text = tesekkur ? "TEŞEKKÜRLER" : "AYARLAR";
     }
 
     void Refresh()
@@ -67,6 +117,7 @@ public partial class SettingsPanel : Control
     public void Open()
     {
         Refresh();
+        Goster(false);
         Visible = true;
         MoveToFront();
     }

@@ -198,6 +198,9 @@ message EntityInfo {
   int32 weapon_plus = 27;
   // Oyuncuda: yanında uçan yardımcısı (CompanionDef.id; boşsa yok). Çağırınca/gönderince spawns ile yeniden gelir.
   string companion = 28;
+  // effects ile aynı sırada: her etkinin bu paket gönderilirken kalan süresi (ms). İstemci başın üstündeki kontrol
+  // simgesinin yanında geri sayar. Süre tazelenince (aynı etki yeniden gelince) de spawns ile yeniden gelir. 0.51.0+
+  repeated int32 effect_ms = 29;
 }
 
 message EntityMove {
@@ -216,6 +219,15 @@ message WorldUpdate {
   repeated EntityMove moves = 4;
   repeated EntityHp hps = 5;          // canı değişenler
   repeated CombatEvent combat = 6;    // bu tick'teki vuruşlar (hasar yazıları için)
+  repeated AreaCast areas = 7;        // bu tick'te yere atılan alan skill'leri (efekt için); istemci 0.51.0+
+}
+
+// Yere atılan alan skill'i (alan: yer; Alev Yağmuru, Meteor, Buz Kafesi): istemci dairede element efektini çizer.
+// Vuruşlar ayrıca CombatEvent olarak gelir; hasarsız skill'de (Buz Kafesi) yalnız bu gelir.
+message AreaCast {
+  uint32 caster_id = 1;
+  string skill_id = 2;
+  Vec2 center = 3;
 }
 
 message EntityHp {
@@ -238,6 +250,9 @@ message CombatEvent {
   string skill_id = 3;   // boşsa normal saldırı
   int32 amount = 4;
   CombatKind kind = 5;
+  // Büyü hasarında hedefin o elementteki direnci yüksekti (hasarın en az direnc_gosterge_orani kadarı emildi):
+  // istemci çarpma efektini sönük çizer, hasar sayısının yanına kalkan koyar. 0.51.0+
+  bool resisted = 6;
 }
 
 enum ChatChannel {
@@ -370,6 +385,7 @@ message PlayerState {
   repeated string effects = 19; // kendi üstümdeki etkiler (EntityInfo.effects ile aynı adlar)
   int64 pvp_week = 20;          // bu haftanın PvP puanı (pazartesi sıfırlanır; kurgu 16.3)
   int64 pvp_total = 21;         // harcanabilir toplam PvP puanı
+  repeated int32 effect_ms = 22; // effects ile aynı sırada, her etkinin kalan süresi (ms); 0.51.0+
 }
 
 message ItemStack {

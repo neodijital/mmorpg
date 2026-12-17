@@ -93,6 +93,34 @@ public partial class WorldView : Node3D
                 e.SetHp(h.Hp, h.MaxHp, h.Dead);
         }
         foreach (var c in u.Combat) ShowCombat(c, myId);
+        // Yere atılan alan büyüleri (Alev Yağmuru, Meteor, Buz Kafesi): element efekti dairede.
+        foreach (var a in u.Areas)
+        {
+            if (a.Center == null) continue;
+            var merkez = new Vector3(a.Center.X, WorldBuilder.GroundHeight(a.Center.X, a.Center.Z), a.Center.Z);
+            Vector3? kaynak = Govde(a.CasterId, myId, out var n, out _) ? n.GlobalPosition : null;
+            ElementFx.Alan(this, a.SkillId, merkez, kaynak);
+        }
+    }
+
+    /// Varlığın gövdesi (kendimiz dahil) ve boyu: efektler buna bağlanır.
+    public bool Govde(uint id, uint myId, out Node3D node, out float boy)
+    {
+        if (id == myId && LocalPlayer.Instance != null)
+        {
+            node = LocalPlayer.Instance;
+            boy = LocalPlayer.Instance.View.NameTagHeight - 0.35f;
+            return true;
+        }
+        if (TryGet(id, out var e))
+        {
+            node = e;
+            boy = e.TopHeight - 0.35f;
+            return true;
+        }
+        node = null;
+        boy = 0;
+        return false;
     }
 
     /// Varlığın başının üstündeki nokta (kendimiz dahil).
@@ -120,19 +148,25 @@ public partial class WorldView : Node3D
         bool mine = c.AttackerId == myId;
         bool onMe = c.TargetId == myId;
         if (!mine && !onMe) return; // başkalarının vuruşları ekranı doldurmasın
+        // Büyü hasarı elementinin renginde (ateş turuncu, buz camgöbeği, yıldırım mor), kritik daha büyük,
+        // iyileştirme yeşil. Hedefin direnci yüksekse sayının yanında küçük kalkan (sunucu: CombatEvent.resisted).
+        var elem = Element.OfSkill(c.SkillId);
+        var shield = c.Resisted ? Simge.Al("durum/direnc") : null;
         switch (c.Kind)
         {
             case CombatKind.Miss:
-                FloatingText.Spawn(this, pos, "Iska", new Color(0.8f, 0.8f, 0.8f), 0.8f);
+                FloatingText.Spawn(this, c.TargetId, pos, "Iska", new Color(0.8f, 0.8f, 0.8f), 0.8f);
                 break;
             case CombatKind.Heal:
-                FloatingText.Spawn(this, pos, "+" + c.Amount, new Color(0.4f, 1f, 0.45f));
+                FloatingText.Spawn(this, c.TargetId, pos, "+" + c.Amount, new Color(0.4f, 1f, 0.45f));
                 break;
             case CombatKind.Crit:
-                FloatingText.Spawn(this, pos, c.Amount + "!", new Color(1f, 0.85f, 0.2f), 1.5f);
+                FloatingText.Spawn(this, c.TargetId, pos, c.Amount + "!",
+                    elem != Elem.Yok ? Element.Renk(elem).Lightened(0.15f) : new Color(1f, 0.85f, 0.2f), 1.6f, shield);
                 break;
             default:
-                FloatingText.Spawn(this, pos, c.Amount.ToString(), onMe ? new Color(1f, 0.35f, 0.3f) : Colors.White);
+                var col = elem != Elem.Yok ? Element.Renk(elem) : onMe ? new Color(1f, 0.35f, 0.3f) : Colors.White;
+                FloatingText.Spawn(this, c.TargetId, pos, c.Amount.ToString(), col, 1f, shield);
                 break;
         }
     }
@@ -141,6 +175,7 @@ public partial class WorldView : Node3D
     void AnimateCombat(CombatEvent c, uint myId)
     {
         bool skill = !string.IsNullOrEmpty(c.SkillId);
+        ElementVurus(c, myId);
         var attacker = PlayerView(c.AttackerId, myId);
         attacker?.PlayAttack(skill);
         MonsterView(c.AttackerId)?.PlayAttack();
@@ -152,6 +187,22 @@ public partial class WorldView : Node3D
                 MonsterView(c.TargetId)?.PlayHit();
             }
         }
+    }
+
+    /// Element büyüsünün efekti: menzilli tek hedef büyüde mermi/şimşek, hedefte çarpma ve durum (yanma, kırağı,
+    /// elektrik). Alan büyülerinde hedefte yalnız çarpma; alanın kendisi WorldUpdate.areas ile çizilir.
+    /// Hedefin direnci yüksekse (resisted) çarpma sönük.
+    void ElementVurus(CombatEvent c, uint myId)
+    {
+        if (c.Kind != CombatKind.Hit && c.Kind != CombatKind.Crit) return;
+        var elem = Element.OfSkill(c.SkillId);
+        if (elem == Elem.Yok || !Govde(c.TargetId, myId, out var hedef, out float boy)) return;
+        var sk = GameDB.Skill(c.SkillId);
+        bool menzilli = sk != null && sk.Area == "tek" && sk.Range > 4f && c.AttackerId != c.TargetId;
+        System.Func<Vector3> kaynak = null;
+        if (menzilli && Govde(c.AttackerId, myId, out var vuran, out float vboy))
+            kaynak = () => IsInstanceValid(vuran) ? vuran.GlobalPosition + Vector3.Up * vboy * 0.7f : hedef.GlobalPosition;
+        ElementFx.Vurus(this, kaynak, hedef, boy, elem, menzilli && kaynak != null, c.Resisted, c.Kind == CombatKind.Crit);
     }
 
     MonsterView MonsterView(uint id) => TryGet(id, out var e) && e.Kind == EntityKind.Monster ? e.Monster : null;

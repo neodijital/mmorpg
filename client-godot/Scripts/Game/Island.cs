@@ -179,6 +179,8 @@ public static class Island
             if (c is Node3D c3) local = c3.Transform * local;
         tmp.Free();
         if (mesh == null) return;
+        mesh = (Mesh)mesh.Duplicate();
+        Stil.UygulaMesh(mesh, Stil.Tur.Bina);
         var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = mesh, InstanceCount = spots.Count };
         for (int i = 0; i < spots.Count; i++)
         {

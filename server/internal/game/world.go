@@ -46,6 +46,7 @@ type Entity struct {
 	Mount      string   // oyuncunun bindiği binek (boşsa yaya)
 	Companion  string   // oyuncunun yanındaki yardımcı (peri; boşsa yok)
 	Effects    []string // üstündeki etkiler (effects.go): sersem, gorunmez... istemci gösterir
+	EffectEnds []time.Time // Effects ile aynı sırada bitiş zamanları (istemciye kalan ms olarak gider)
 
 	lookDirty bool // görünüşü (silahı) değişti: görenlere spawns ile yeniden gönderilir
 	dirty     bool // bu tick'te hareket etti mi
@@ -63,6 +64,7 @@ func (e *Entity) info() *pb.EntityInfo {
 		Mount:     e.Mount,
 		Companion: e.Companion,
 		Effects:   e.Effects,
+		EffectMs:  msLeft(e.EffectEnds),
 	}
 }
 
@@ -106,6 +108,7 @@ type Player struct {
 	stateDirty    bool
 	invDirty      bool
 	pendingCombat []*pb.CombatEvent
+	pendingAreas  []*pb.AreaCast
 
 	progress     *Progress // giriş ödülü ve günlük görevler
 	event        *eventRun // katıldığı saatli etkinlik (yoksa nil)
@@ -829,6 +832,7 @@ func (w *World) doTick() {
 	for _, p := range w.players {
 		if p.conn == nil || !p.ready {
 			p.pendingCombat = p.pendingCombat[:0]
+			p.pendingAreas = p.pendingAreas[:0]
 			continue
 		}
 		if p.needInit {
@@ -879,6 +883,11 @@ func (w *World) doTick() {
 			upd.Combat = p.pendingCombat
 			p.pendingCombat = nil
 		}
+		if len(p.pendingAreas) > 0 {
+			ensure()
+			upd.Areas = p.pendingAreas
+			p.pendingAreas = nil
+		}
 		for id, t := range p.known {
 			if t != tick {
 				ensure()
@@ -892,6 +901,9 @@ func (w *World) doTick() {
 		if p.invDirty {
 			p.invDirty = false
 			p.conn.Send(&pb.Envelope{Payload: &pb.Envelope_Inventory{Inventory: p.inv.toPB()}})
+		}
+		if p.lookDirty {
+			p.stateDirty = true // kendi etkileri (kalan süreleriyle) PlayerState'te gider
 		}
 		if p.stateDirty {
 			p.stateDirty = false

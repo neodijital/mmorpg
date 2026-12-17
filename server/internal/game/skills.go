@@ -149,6 +149,7 @@ func (w *World) groundSkill(p *Player, sk *gamedata.Skill, pt *pb.Vec2, targetID
 		p.Yaw = yawDeg(x-p.X, z-p.Z)
 		p.dirty = true
 	}
+	w.emitArea(p.ID, sk.Kod, x, z)
 	w.hitAt(p, sk, x, z, now)
 	w.selfEffects(p, sk, now)
 }
@@ -203,9 +204,11 @@ func (w *World) skillHit(p *Player, sk *gamedata.Skill, f foe, now time.Time) {
 		if sk.DusukCanEsik > 0 && float64(t.HP) < float64(t.MaxHP)*sk.DusukCanEsik {
 			mult = sk.DusukCanCarpan // Ölüm Darbesi
 		}
-		amount, kind := rollHit(w.data, w.rng, p.fighter(), f.fighter(), mult, sk.EkKritik, sk.Element)
+		def := f.fighter()
+		amount, kind := rollHit(w.data, w.rng, p.fighter(), def, mult, sk.EkKritik, sk.Element)
 		amount = w.pvpScale(f, amount)
-		w.emitCombat(p.ID, t.ID, sk.Kod, amount, kind, t.X, t.Z)
+		w.emitCombatEv(&pb.CombatEvent{AttackerId: p.ID, TargetId: t.ID, SkillId: sk.Kod, Amount: amount, Kind: kind,
+			Resisted: kind != pb.CombatKind_MISS && resistShown(w.data, def.Res.of(sk.Element))}, t.X, t.Z)
 		landed = kind != pb.CombatKind_MISS
 		if landed {
 			w.strike(p, f, amount, now)

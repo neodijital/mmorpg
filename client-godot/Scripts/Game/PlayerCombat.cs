@@ -178,14 +178,14 @@ public partial class PlayerCombat : Node
         e?.SetSelected(true, RingColor(e));
     }
 
-    /// Halka rengi: kırmızı düşman (canavar, düşman ırk; boss turuncu), yeşil parti arkadaşı,
-    /// mavi dost oyuncu, altın NPC/tezgâh/sandık.
+    /// Halka rengi: kırmızı düşman ırktan oyuncu, yeşil dost oyuncu ve parti arkadaşı, sarı canavar (boss turuncu),
+    /// açık mavi NPC/tezgâh/sandık. 14 m'den uzaktaki hedefin halkası sönük (SelectionRing).
     Color RingColor(RemoteEntity e)
     {
         switch (e.Kind)
         {
             case EntityKind.Monster:
-                return GameDB.Monster(e.TypeId)?.Boss == true ? SelectionRing.Boss : SelectionRing.Enemy;
+                return GameDB.Monster(e.TypeId)?.Boss == true ? SelectionRing.Boss : SelectionRing.Monster;
             case EntityKind.Player:
             {
                 var my = Client.World?.Character?.Faction ?? Faction.None;
