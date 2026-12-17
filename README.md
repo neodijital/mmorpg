@@ -273,6 +273,11 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   PvP dizilişi ilk seferde Normal'in kopyasıyla başlar. Menü → Yetenekler penceresinin başlığında da aynı seçim var:
   hangi mod seçiliyse onun dizilişi düzenlenir. Sunucuda değişiklik yok. Kod: `HudScreen.SetPvpMode`, `ModeSwitch`
   (`HudWidgets.cs`), `Settings.GetActionBar(id, pvp)`. Test: `--oto-test --yuva-modu`.
+- **10 yuvalı skill barı (0.52.0):** saldırı küresinin çevresindeki yay yerine L biçiminde dizilim: kürenin üstünde 4'lü sıra,
+  solunda 2 sütun × 3 sıra, toplam 10 eşit boy yuva. Tuşlar 1-4 küreye en yakın yuvalar, Q/E en alt sıra (varsayılan iksirler),
+  5-8 dış köşe ve dış sütun. Düzenle butonu kürenin altında, NORMAL | PvP seçimi en alt sıranın solunda. Eski 6 yuvalı
+  kayıtlar olduğu gibi okunur, yeni dört yuva boş gelir; varsayılan dizilişte 4'ten fazla skill'i olan sınıfın fazlası 5-8'e konur.
+  Kod: `HudScreen.BuildActions`.
 - **PvP test botları (GM):** GM karakteriyle PvP haritasında (Savaş Ovası, War Camp Area) sohbete **`/bot`** yazınca
   yanına kendi ırkından her sınıftan 1, karşısına öbür ırktan her sınıftan 1 bot gelir (4'e 4; 60. seviye, 55. seviye Kadim seti
   +5, Kadim takılar, iksir). Botlar sunucunun içinde yaşar: gerçek oyuncu gibi yürür (kaya yığınlarını ve kamp surlarını

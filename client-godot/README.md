@@ -54,13 +54,13 @@ Godot 4.8'in C# sürümü .NET 10 ister.
      "YAKINDA" yazanlar henüz yok. Esc (telefonda Geri tuşu) veya **M** da menüyü açar.
    - **Dövüş:** bir canavara dokun → seçilir, karakter yürüyüp otomatik vurur. Sağ alttaki büyük küre **SALDIR** hedef yoksa
      en yakın canavarı seçer. Saldırırken küre kırmızı olur ve **DURDUR** yazar: basınca saldırı ve canavarın peşinden gitme
-     durur (hedef seçili kalır, tekrar basınca devam eder). Çevresindeki 6 yuva (1-4, Q, E) varsayılan olarak sınıfın skill'leri
+     durur (hedef seçili kalır, tekrar basınca devam eder). Üstünde 4'lü bir sıra ve solunda 2 sütun × 3 sıra, L biçiminde 10 yuva (1-8, Q, E) var; varsayılan olarak sınıfın skill'leri
      ve can/mana iksiri: seviyesi yetmeyen kilitli ("Sv 5"), mana yetmeyenin kenarı kırmızı, bekleme süresi ortada sayı olarak görünür.
    - **Yuvaları düzenle:** yuvaların yanındaki **Düzenle** butonu (ya da Menü → Yetenekler). Açılan kutudan skill'i ya da iksiri
      sürükleyip istediğin yuvaya bırak; yuvadakini başka yuvaya sürüklersen yer değiştirirler, dışarı sürüklersen yuva boşalır.
      Diziliş her karakter için telefonda saklanır. **Varsayılan Diziliş** eski haline döndürür.
      Ekranın en altındaki ince şerit XP. Üst ortada seçili hedefin canı görünür.
-     Bilgisayarda: **Boşluk** saldır/durdur, **1-4, Q, E** yuvalar (yuvanın yerine göre), **Tab** hedefi bırak.
+     Bilgisayarda: **Boşluk** saldır/durdur, **1-8, Q, E** yuvalar (yuvanın yerine göre), **Tab** hedefi bırak.
    - **Sandık:** canavarı kesince yere senin sandığın düşer (2 dakika durur). Dokun → içindekileri gör → **Al / Hepsini Al**.
    - **Çanta** (sağ üst, kısayol **I**): eşyaya dokun → Kullan / Tak; takılı eşyaya dokun → Çıkar.
      Tüccarın yanındayken **Tüccara Sat**, pazarcının yanındayken **Pazara Koy** de çıkar.
