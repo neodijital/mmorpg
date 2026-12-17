@@ -805,6 +805,7 @@ public partial class HudScreen : UiScreen
     }
 
     public void CloseSettings() => _settings.Close();
+    public SettingsPanel SettingsView => _settings;
 
     public void ToggleMenu()
     {

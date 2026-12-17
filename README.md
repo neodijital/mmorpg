@@ -219,6 +219,20 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   ve sende olanın son aktif anı yazar. Peri kodla çizilir (`Scripts/Game/CompanionView.cs`); 3B modeli
   `client-godot/Yardimcilar/peri.glb` olarak konunca kendiliğinden o kullanılır. Ayarlar `binekler.yaml → yardimcilar`, kod
   `server/internal/game/companion.go`. Deneme: GM karakteriyle `--oto-test --isim=Yavuz --peri`; GM komutu `/sandik`.
+- **Görsel iyileştirmeler (0.51.0, 17.12.2026):** (1) Ortak toon stili: bütün modeller yüklenirken
+  `client-godot/Stil/toon*.gdshader`'a çevrilir (3 bantlı yumuşak ışık, ince kenar ışığı, bölge paletine çeken renk
+  tonu); gökyüzü, sis, güneş ve ortam ışığı tek yerden (`Scripts/Game/Stil.cs → StilOrtam`), haritaya göre
+  `Stil/bolge_paletleri.json`'dan 2 sn'de geçer (Kül Dağları turuncu-kül, bataklık yeşil-gri sis). (2) PvP okunabilirliği
+  (`Scripts/Game/Okunurluk.cs`): öbür ırkın adı ırk renginde (İnsan mavi-altın, Elf yeşil-gümüş), adın yanında sınıf
+  simgesi, PvP haritasında ayak altında ırk halkası ve omuzda ırk rengi; hedef halkası düşman kırmızı, dost yeşil,
+  canavar sarı, 14 m'den uzaksa sönük; kontrol etkileri (sersem, don, kök, kör, susturma, yavaş) baş üstünde ve HUD'da
+  kalan süreyle (`EntityInfo/PlayerState.effect_ms`); hasar sayıları element renginde, kritik büyük, iyileştirme yeşil,
+  direnç yüksekse kalkanlı (`CombatEvent.resisted`, `genel.yaml → direnc_gosterge_orani`). (3) Canavar animasyonları:
+  modelde AnimationPlayer varsa `MonsterView` onu oynatır (ad eşleme tablosu), Mixamo klasörü desteği; kaynaklar
+  `Canavarlar/KAYNAKLAR.md`. (4) Element efektleri (`Scripts/Game/ElementFx.cs`): mermi, şimşek, çarpma, yanma/kırağı/
+  elektrik, Alev Yağmuru, Meteor, Buz Kafesi (`WorldUpdate.areas`), donmuş hedefte buz kabuğu; Pil tasarrufunda yarı
+  parçacık. Ayarlar → Teşekkürler'de yazarlar. Deneme: `--oto-test --okunurluk`, `--canavarlar3`, `--elementler`,
+  `--alan-efekt` (büyücü, LEVEL=60).
 - **Geçitler (0.41.0):** her haritada bir geçit taşı (Savaş Ovası'nda her kampta bir); dokununca gidilebilecek bütün
   haritaların listesi açılır. Eski istemci taşa gelince güncelleme uyarısı alır (protokol 4).
 - **Yeni PvP haritası (0.42.0):** Savaş Ovası artık Meshy'de yapılmış bir ada (Emerald Crag Isle): çayırlar, aralarda

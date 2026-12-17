@@ -2871,6 +2871,9 @@ public partial class DevAutomation : Node
         ui.Hud.OpenSettings();
         await Wait(0.5);
         await Shot("ayarlar");
+        ui.Hud.SettingsView.Goster(true);
+        await Wait(0.3);
+        await Shot("tesekkurler");
         ui.Hud.CloseSettings();
         foreach (var lv in new[] { GraphicsQuality.Level.Yuksek, GraphicsQuality.Level.Dengeli, GraphicsQuality.Level.PilTasarrufu })
         {
