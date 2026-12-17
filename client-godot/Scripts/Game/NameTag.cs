@@ -219,7 +219,7 @@ public partial class NameTag : Node3D
     }
 
     /// Üstündeki etkiler (sunucudaki kodlar: sersem, yavas...). Kontrol etkileri simge + kalan süre (sure: bitiş
-    /// zamanları; null ya da eski sunucuda süresiz), diğerleri yazıyla. Boşsa gizlenir.
+    /// zamanları; null ya da eski sunucuda süresiz), buff'lar hiç (buff çubuğunda), diğerleri yazıyla. Boşsa gizlenir.
     public void SetEffects(System.Collections.Generic.IEnumerable<string> codes, EtkiSureleri sure = null)
     {
         if (_fx == null) return;
@@ -229,7 +229,9 @@ public partial class NameTag : Node3D
         if (codes != null)
             foreach (var c in codes)
                 if (Simge.KontrolMu(c) && Simge.Kontrol(c) != null) cc.Add(c);
-                else names.Add(GameTexts.EffectName(c));
+                else if (HudArt.BuffIcon(c) == "") names.Add(GameTexts.EffectName(c));
+                // Buff'lar (SC, Şifacı buff'ları, skill güçlendirmeleri) adın üstünde yazılmaz: buff çubuğunda
+                // simgeleriyle görünüyor (Yavuz isteği 17.12.2026).
         cc.Sort((a, b) => System.Array.IndexOf(Simge.Kontroller, a).CompareTo(System.Array.IndexOf(Simge.Kontroller, b)));
         _fx.Text = string.Join(" · ", names);
         _fx.Visible = names.Count > 0;
