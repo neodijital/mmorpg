@@ -30,8 +30,24 @@ public partial class PlayerCombat : Node
     string _pendingSkill;    // menzile girince kullanılacak skill
     double _nextChase;
 
+    /// Yere atılan alan büyüsü için nişan alınıyor mu (Meteor, Alev Yağmuru...): seçili büyü, yoksa null.
+    /// Oyun alanına dokunup sürükleyince daire oraya gider; skill'e tekrar basınca atılır.
+    public SkillDef Aiming { get; private set; }
+    /// Dairenin merkezi (dünya koordinatı) ve menzilde mi.
+    public Vector3 AimPoint { get; private set; }
+    public bool AimInRange { get; private set; }
+    GroundAim _aim;
+    SkillDef _castSkill;     // sunucuya gönderilen son yer büyüsü (onaylanınca daire parlar)
+    Vector3 _castPoint;
+
     GameClient Client => NetworkManager.Instance.Client;
     static double Now => Time.GetTicksMsec() / 1000.0;
+
+    public override void _Ready()
+    {
+        _aim = new GroundAim { Name = "YerNisan" };
+        AddChild(_aim);
+    }
 
     public override void _EnterTree()
     {
@@ -52,16 +68,29 @@ public partial class PlayerCombat : Node
 
     void HandleState(ClientState s)
     {
-        if (s != ClientState.InWorld) ClearTarget(false);
+        if (s != ClientState.InWorld)
+        {
+            ClearTarget(false);
+            CancelAim();
+        }
     }
 
     void HandlePlayerState(PlayerState ps)
     {
-        if (ps.Dead) ClearTarget(false);
+        if (ps.Dead)
+        {
+            ClearTarget(false);
+            CancelAim();
+        }
     }
 
     void HandleSkillUsed(SkillUsed s)
     {
+        if (_castSkill != null && s.SkillId == _castSkill.Id)
+        {
+            _aim?.Flash(_castPoint, _castSkill.Radius, GroundAim.ElementColor(_castSkill.Element));
+            _castSkill = null;
+        }
         _cooldownUntil[s.SkillId] = Now + s.CooldownMs / 1000.0;
         _cooldownTotal[s.SkillId] = s.CooldownMs / 1000.0;
     }
@@ -263,6 +292,14 @@ public partial class PlayerCombat : Node
     public void UseSkill(SkillDef sk)
     {
         if (Dead || sk == null) return;
+        if (sk.Target == "yer" || sk.Area == "yer")
+        {
+            // Yere atılan büyü: ilk basış nişan alır, ikinci basış atar.
+            if (Aiming != null && Aiming.Id == sk.Id) ConfirmAim();
+            else BeginAim(sk);
+            return;
+        }
+        if (Aiming != null) CancelAim();
         if (CooldownLeft(sk.Id) > 0) return;
         var t = Target;
         // Dost skill'leri (güçlendirme, iyileştirme) seçili dost oyuncuya, yoksa kendine; Diriltme ölmüş dosta.
@@ -303,6 +340,124 @@ public partial class PlayerCombat : Node
         }
         Client.UseSkill(sk.Id, t?.EntityId ?? 0);
     }
+
+    // ---------------- Yere atılan büyüler ----------------
+
+    /// Nişan almaya başla: daire önce seçili düşmanın (yoksa menzildeki en yakın canavarın) üstüne,
+    /// o da yoksa kameranın baktığı yöne konur.
+    public void BeginAim(SkillDef sk)
+    {
+        var me = LocalPlayer.Instance;
+        if (me == null || Dead) return;
+        double left = CooldownLeft(sk.Id);
+        if (left > 0)
+        {
+            GameUI.Instance?.Toast($"{sk.Name} {left:0.#} sn sonra hazır");
+            return;
+        }
+        _pendingSkill = null;
+        Aiming = sk;
+        var p = me.GlobalPosition;
+        var t = Target;
+        if (!Hostile(t) || !InRange(t, sk.Range)) t = NearestMonster(sk.Range);
+        if (t != null && InRange(t, sk.Range)) AimPoint = t.GlobalPosition;
+        else
+        {
+            var fwd = Vector3.Forward;
+            var cam = GetViewport().GetCamera3D();
+            if (cam != null) fwd = -cam.GlobalBasis.Z;
+            fwd.Y = 0;
+            fwd = fwd.LengthSquared() > 0.001f ? fwd.Normalized() : Vector3.Forward;
+            var q = p + fwd * Mathf.Min(sk.Range * 0.6f, 8f);
+            AimPoint = new Vector3(q.X, WorldBuilder.GroundHeight(q.X, q.Z), q.Z);
+        }
+        UpdateAim();
+    }
+
+    public void CancelAim()
+    {
+        Aiming = null;
+        _aim?.HideAim();
+    }
+
+    /// Ekrandaki noktanın altındaki yere daireyi taşı. Yere denk gelmezse false.
+    public bool AimAt(Vector2 screenPos)
+    {
+        if (Aiming == null) return false;
+        var cam = GetViewport().GetCamera3D();
+        if (cam == null) return false;
+        if (!GroundUnder(cam, screenPos, out var hit)) return false;
+        AimPoint = hit;
+        UpdateAim();
+        return true;
+    }
+
+    /// Daire menzildeyse büyüyü at; değilse uyar ve nişanda kal.
+    public void ConfirmAim()
+    {
+        var sk = Aiming;
+        if (sk == null) return;
+        UpdateAim();
+        if (!AimInRange)
+        {
+            GameUI.Instance?.Toast($"Çok uzak: {sk.Name} en fazla {sk.Range:0} m uzağa atılır");
+            return;
+        }
+        if (CooldownLeft(sk.Id) > 0) return;
+        Client.UseSkillAt(sk.Id, AimPoint.X, AimPoint.Z);
+        LocalPlayer.Instance?.FaceTowards(AimPoint);
+        _castSkill = sk;
+        _castPoint = AimPoint;
+        CancelAim();
+    }
+
+    /// Yatay uzaklık (yükseklik sayılmaz; sunucu da öyle ölçer).
+    float AimDistance()
+    {
+        var me = LocalPlayer.Instance;
+        if (me == null) return float.MaxValue;
+        var a = me.GlobalPosition; var b = AimPoint;
+        return new Vector2(a.X - b.X, a.Z - b.Z).Length();
+    }
+
+    void UpdateAim()
+    {
+        var me = LocalPlayer.Instance;
+        if (Aiming == null || me == null || _aim == null) return;
+        AimInRange = AimDistance() <= Aiming.Range;
+        _aim.ShowAim(me.GlobalPosition, Aiming.Range, AimPoint, Aiming.Radius, GroundAim.ElementColor(Aiming.Element), AimInRange);
+    }
+
+    /// Kameradan ekran noktasına giden ışının araziye değdiği yer.
+    static bool GroundUnder(Camera3D cam, Vector2 screenPos, out Vector3 hit)
+    {
+        var from = cam.ProjectRayOrigin(screenPos);
+        var dir = cam.ProjectRayNormal(screenPos);
+        hit = Vector3.Zero;
+        float step = 0.5f, prev = 0f;
+        for (float d = 0; d < 300f; d += step)
+        {
+            var q = from + dir * d;
+            if (q.Y <= WorldBuilder.GroundHeight(q.X, q.Z))
+            {
+                float lo = prev, hi = d;
+                for (int i = 0; i < 12; i++)
+                {
+                    float mid = (lo + hi) / 2;
+                    var m = from + dir * mid;
+                    if (m.Y <= WorldBuilder.GroundHeight(m.X, m.Z)) hi = mid; else lo = mid;
+                }
+                hit = from + dir * hi;
+                return true;
+            }
+            prev = d;
+            if (d > 40f) step = 1f;
+        }
+        return false;
+    }
+
+    /// Otomatik test için: dünyadaki bir noktayı ekranda göster.
+    public Vector2 ScreenOf(Vector3 world) => GetViewport().GetCamera3D()?.UnprojectPosition(world) ?? Vector2.Zero;
 
     bool InRange(RemoteEntity t, float range)
     {
@@ -377,6 +532,7 @@ public partial class PlayerCombat : Node
         if (Client.State != ClientState.InWorld) return;
         var me = LocalPlayer.Instance;
         if (me == null) return;
+        if (Aiming != null) UpdateAim(); // oyuncu yürürken menzil halkası da gelsin
 
         // Hedef kayboldu/öldü.
         if (TargetId != 0)

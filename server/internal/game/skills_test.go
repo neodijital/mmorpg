@@ -247,3 +247,57 @@ func TestExecute(t *testing.T) {
 		t.Fatalf("düşük canda saldırı × 2,0 vurmalı (1,5'e göre 4/3 kat): %d ve %d", full, low)
 	}
 }
+
+// Meteor (alan: yer): oyuncunun işaretlediği dairenin içindeki düşmanlara vurur; menzil dışına atılamaz.
+func TestGroundSkill(t *testing.T) {
+	w := testWorld()
+	w.rng = rand.New(rand.NewPCG(1, 2))
+	w.data.Genel.Dovus.IsabetEnAz, w.data.Genel.Dovus.IsabetEnFazla = 1, 1
+	sk := w.data.Skills["meteor"]
+	if sk.Alan != "yer" || sk.TargetKind() != "yer" {
+		t.Fatalf("meteor yere atılmalı: alan %q, hedef %q", sk.Alan, sk.TargetKind())
+	}
+	p := skillUser(t, w, 1, "Ayse", pb.CharacterClass_CLASS_MAGE, 100, 100)
+	near := testMonster(w, "kara_ayi", 110, 100) // dairenin içinde
+	far := testMonster(w, "kara_ayi", 120, 100)  // dairenin dışında
+	for _, m := range []*Monster{near, far} {
+		m.HP, m.MaxHP = 1_000_000, 1_000_000
+	}
+
+	use := func(x, z float32) {
+		clear(p.cooldowns)
+		p.gcdUntil = time.Time{}
+		w.handleUseSkill(p, &pb.UseSkillRequest{SkillId: "meteor", Point: &pb.Vec2{X: x, Z: z}})
+	}
+	use(111, 100)
+	if near.HP == near.MaxHP {
+		t.Error("dairedeki canavar vurulmalı")
+	}
+	if far.HP != far.MaxHP {
+		t.Error("dairenin dışındaki canavar vurulmamalı")
+	}
+	if p.target != 0 {
+		t.Error("yere atılan skill hedef seçmemeli")
+	}
+
+	// Menzil dışı: MP ve bekleme harcanmaz, kimse vurulmaz.
+	mp, hp := p.MP, far.HP
+	limit := float32(sk.Menzil + w.data.Genel.Dovus.MenzilPayi)
+	use(100+limit+0.5, 100)
+	if p.MP != mp || far.HP != hp || !p.cooldowns["meteor"].IsZero() {
+		t.Error("menzil dışına atılmamalı")
+	}
+	use(100+limit-0.5, 100)
+	if p.MP == mp {
+		t.Error("menzilin içine atılabilmeli")
+	}
+
+	// Eski istemci (nokta yok): seçili hedefin yerine düşer.
+	hp = near.HP
+	clear(p.cooldowns)
+	p.gcdUntil = time.Time{}
+	w.handleUseSkill(p, &pb.UseSkillRequest{SkillId: "meteor", TargetId: near.ID})
+	if near.HP == hp {
+		t.Error("nokta gelmezse hedefin yerine düşmeli")
+	}
+}

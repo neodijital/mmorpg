@@ -2,6 +2,7 @@
 //   - Sol alt bölgede başlayan dokunma → joystick
 //   - Başka boş yerde başlayan dokunma → kamera (tek parmak döndür, iki parmak yakınlaş)
 //   - Butonlar, sohbet gibi arayüz parçalarının üstündeki dokunmalar → onlara bırakılır
+//   - Yere atılan büyüde (Meteor...) nişan alırken: oyun alanındaki ilk parmak daireyi taşır
 // Bilgisayarda fare de dokunma gibi çalışır (project.godot: emulate_touch_from_mouse). Tekerlek = yakınlaş.
 
 using System.Collections.Generic;
@@ -27,6 +28,7 @@ public partial class HudTouch : Control
 
     readonly Dictionary<int, Vector2> _camTouches = new Dictionary<int, Vector2>();
     float _lastPinch;
+    int _aimTouch = -1; // daireyi taşıyan parmak
 
     public override void _Ready() => MouseFilter = MouseFilterEnum.Ignore;
 
@@ -56,7 +58,13 @@ public partial class HudTouch : Control
                     }
                 GetViewport().GuiReleaseFocus(); // oyun alanına dokununca sohbet klavyesi kapansın
                 bool inStickZone = local.Position.X < Size.X * JoystickWidth && local.Position.Y > Size.Y * (1 - JoystickHeight);
+                var pc = PlayerCombat.Instance;
                 if (inStickZone && !Joystick.Engaged) Joystick.Begin(t.Index, local.Position);
+                else if (pc?.Aiming != null && _aimTouch < 0 && _camTouches.Count == 0 && pc.AimAt(t.Position))
+                {
+                    _aimTouch = t.Index;
+                    GetViewport().SetInputAsHandled();
+                }
                 else
                 {
                     _camTouches[t.Index] = local.Position;
@@ -67,6 +75,11 @@ public partial class HudTouch : Control
             }
             else
             {
+                if (t.Index == _aimTouch)
+                {
+                    _aimTouch = -1;
+                    return;
+                }
                 if (_tapStart.TryGetValue(t.Index, out var start))
                 {
                     _tapStart.Remove(t.Index);
@@ -85,6 +98,13 @@ public partial class HudTouch : Control
             if (d.Index == Joystick.TouchIndex)
             {
                 Joystick.Move(local.Position);
+                return;
+            }
+            if (d.Index == _aimTouch)
+            {
+                if (PlayerCombat.Instance?.Aiming == null) _aimTouch = -1;
+                else PlayerCombat.Instance.AimAt(d.Position);
+                GetViewport().SetInputAsHandled();
                 return;
             }
             if (!_camTouches.ContainsKey(d.Index)) return;
@@ -126,6 +146,7 @@ public partial class HudTouch : Control
         {
             _camTouches.Clear();
             _tapStart.Clear();
+            _aimTouch = -1;
         }
     }
 }

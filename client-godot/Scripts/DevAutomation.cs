@@ -151,6 +151,7 @@ public partial class DevAutomation : Node
             else if (a.StartsWith("--manzara")) { await Scenery(ui, client); return; }
             else if (a == "--pazar") { await BazaarTour(ui, client); return; }
             else if (a == "--yuvalar") { await ActionBarTest(ui, client); return; }
+            else if (a == "--yer-buyu") { await GroundSpellTest(ui, client); return; }
             else if (a == "--gorevler") { await QuestLogTest(ui, client); return; }
             else if (a == "--ayarlar") { await GraphicsTest(ui); return; }
             else if (a == "--parti") { await PartyTest(ui, client); return; }
@@ -1061,6 +1062,110 @@ public partial class DevAutomation : Node
         GD.Print($"[OTO-TEST] durdurduktan sonra uzaklık: {d0:0.0} m → 2 sn sonra {d1:0.0} m, AutoTarget={(LocalPlayer.Instance.AutoTarget != null)}");
         await Shot("durduruldu_saldir_butonu");
         if (LocalPlayer.Instance.AutoTarget != null) throw new Exception("durdurunca hâlâ canavara yürüyor");
+    }
+
+    /// --yer-buyu (büyücü, GM ile en üst seviye: --isim=<genel.yaml → gm>): yetenekler penceresi ekrana sığar ve
+    /// kayar, dokununca bilgi kartı; Meteor'da yere daire, menzil dışına atılmaz, içine atılınca canavar vurulur.
+    async Task GroundSpellTest(GameUI ui, GameClient client)
+    {
+        var hud = ui.Hud;
+        var pc = PlayerCombat.Instance;
+        for (int i = 0; i < 50 && client.Me == null; i++) await Wait(0.1);
+        GD.Print($"[OTO-TEST] seviye {client.Me?.Level}");
+
+        hud.OpenActionEditor();
+        await Wait(0.5);
+        await Shot("yetenekler_pencere");
+        var ed = hud.BarEditor;
+        // Gerçek dokunuşla bilgi kartı.
+        var at = ed.ItemCenter(HudScreen.SkillAction("ates_topu"));
+        Touch(4, at, true);
+        await Wait(0.05);
+        Touch(4, at, false);
+        await Wait(0.3);
+        await Shot("yetenek_bilgi_ates_topu");
+        ed.SelectAction(HudScreen.SkillAction("meteor"));
+        await Wait(0.2);
+        await Shot("yetenek_bilgi_meteor");
+        // Parmakla yukarı kaydır.
+        var top = ed.ItemCenter(HudScreen.SkillAction("ates_topu"));
+        var from = top + new Vector2(0, 300);
+        Touch(4, from, true);
+        for (int i = 1; i <= 8; i++) { Drag(4, from - new Vector2(0, 40 * i), new Vector2(0, -40)); await Wait(0.03); }
+        Touch(4, from - new Vector2(0, 320), false);
+        await Wait(0.3);
+        var top2 = ed.ItemCenter(HudScreen.SkillAction("ates_topu"));
+        GD.Print($"[OTO-TEST] kaydırma: ilk yuvarlak {top.Y:0} → {top2.Y:0}");
+        await Shot("yetenekler_kaydirildi");
+        ed.SelectAction(HudScreen.PotHp);
+        await Wait(0.2);
+        await Shot("yetenek_bilgi_iksir");
+
+        // Meteor'u parmakla 1. yuvaya sürükle.
+        ed.ScrollTo(false);
+        await Wait(0.2);
+        var mFrom = ed.ItemCenter(HudScreen.SkillAction("meteor"));
+        var mTo = hud.SlotButton(0).GetGlobalRect().GetCenter();
+        Touch(4, mFrom, true);
+        await Wait(0.05);
+        for (int i = 1; i <= 10; i++) { Drag(4, mFrom.Lerp(mTo, i / 10f), (mTo - mFrom) / 10f); await Wait(0.03); }
+        Touch(4, mTo, false);
+        await Wait(0.3);
+        GD.Print("[OTO-TEST] diziliş: " + string.Join(",", hud.ActionBar));
+        if (hud.ActionBar[0] != HudScreen.SkillAction("meteor")) throw new Exception("meteor yuvaya sürüklenemedi");
+        ed.Close();
+        await Wait(0.3);
+
+        // Şehrin dışında boş yerde dene (canavara vuruşu sunucu testi denetler: TestGroundSkill).
+        var sk = GameDB.Skill("meteor");
+        var me = LocalPlayer.Instance;
+        var cam = GetViewport().GetCamera3D();
+        Vector2 SlotC(int i) => hud.SlotButton(i).GetGlobalRect().GetCenter();
+        async Task Press(int i) { Touch(5, SlotC(i), true); await Wait(0.05); Touch(5, SlotC(i), false); await Wait(0.3); }
+        Vector2 Ahead(float dist)
+        {
+            var f = -cam.GlobalBasis.Z; f.Y = 0; f = f.Normalized();
+            var w = me.GlobalPosition + f * dist;
+            w.Y = WorldBuilder.GroundHeight(w.X, w.Z);
+            return cam.UnprojectPosition(w);
+        }
+        CameraRig.Instance?.Zoom(8); // menzil halkası tümüyle görünsün
+
+        await Press(0);
+        if (pc.Aiming?.Id != "meteor") throw new Exception("meteor nişanı açılmadı");
+        await Wait(0.5);
+        await Shot("meteor_nisan");
+
+        // Daireyi parmakla menzilin dışına sürükle.
+        var a0 = Ahead(6);
+        var a1 = Ahead(sk.Range + 6);
+        Touch(6, a0, true);
+        await Wait(0.05);
+        for (int i = 1; i <= 8; i++) { Drag(6, a0.Lerp(a1, i / 8f), (a1 - a0) / 8f); await Wait(0.05); }
+        await Wait(0.3);
+        Touch(6, a1, false);
+        GD.Print($"[OTO-TEST] uzak nokta: {FlatDist(pc.AimPoint, me.GlobalPosition):0.0} m, menzilde={pc.AimInRange}");
+        await Shot("meteor_menzil_disi");
+        if (pc.AimInRange) throw new Exception("uzak nokta menzilde sayıldı");
+        await Press(0);
+        await Wait(0.8);
+        await Shot("meteor_atilamadi");
+        if (pc.Aiming == null || pc.CooldownLeft("meteor") > 0) throw new Exception("menzil dışına atıldı");
+
+        // Menzilin içine dokun ve at.
+        var a2 = Ahead(sk.Range * 0.6f);
+        Touch(6, a2, true);
+        await Wait(0.05);
+        Touch(6, a2, false);
+        await Wait(0.3);
+        GD.Print($"[OTO-TEST] yakın nokta: {FlatDist(pc.AimPoint, me.GlobalPosition):0.0} m, menzilde={pc.AimInRange}");
+        await Shot("meteor_menzilde");
+        int mp0 = client.Me.Mp;
+        await Press(0);
+        for (int i = 0; i < 30 && pc.CooldownLeft("meteor") <= 0; i++) await Wait(0.1);
+        await Shot("meteor_atildi");
+        GD.Print($"[OTO-TEST] atıldı: bekleme {pc.CooldownLeft("meteor"):0.0} sn, nişan={(pc.Aiming != null)}");
+        if (pc.CooldownLeft("meteor") <= 0 || pc.Aiming != null) throw new Exception("meteor atılmadı");
     }
 
     /// --gorevler: menüdeki Görevler kutucuğu ve penceresi; canavar kesince sayaç ilerlemeli.

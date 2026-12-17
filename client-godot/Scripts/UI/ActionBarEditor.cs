@@ -1,5 +1,6 @@
 // Skill / iksir yuvalarını düzenleme ekranı (Menü → Yetenekler, ya da saldırı küresinin yanındaki kalem).
-//   - Soldaki kutuda karakterin bütün skill'leri ve iki iksir durur.
+//   - Soldaki kutuda karakterin bütün skill'leri, iki iksir ve binekler durur. Sığmazsa yukarı-aşağı kaydırılır.
+//   - Birine dokununca alttaki bilgi kartında ne işe yaradığı yazar (MP, bekleme, menzil, alan...).
 //   - Birini parmakla sürükleyip sağ alttaki yuvarlak yuvalardan istediğine bırakırsın.
 //   - Yuvadaki bir şeyi başka yuvaya sürüklersen ikisi yer değiştirir; yuvalardan dışarı sürüklersen yuva boşalır.
 // Diziliş her karakter için cihazda saklanır (Settings.SetActionBar).
@@ -17,12 +18,14 @@ public partial class ActionBarEditor : Control
     public Action<string[]> SetBar;
     public Action OnReset;
 
-    const float ItemSize = 128, ItemGap = 34;
+    const float ItemSize = 116, ItemGap = 30, RowGap = 66;
 
     struct PaletteItem
     {
         public string Action, Icon, Name, Note;
         public bool Locked, IsItem;
+        public SkillDef Skill;
+        public MountDef Mount;
         public Rect2 Rect; // global
     }
 
@@ -30,6 +33,16 @@ public partial class ActionBarEditor : Control
     PanelContainer _panel;
     Control _palette;
     DragGhost _ghost;
+    SkillInfoCard _info;
+    int _level = 1;
+
+    // Kaydırma: palette sığmazsa parmakla yukarı-aşağı.
+    float _scroll, _contentH;
+    int _pressTouch = -1;   // palette basılmış, henüz sürükleme mi kaydırma mı belli değil
+    int _pressItem = -1;
+    Vector2 _pressPos;
+    bool _scrolling;
+    int _selected = -1;     // bilgi kartında gösterilen
 
     int _dragTouch = -1;
     string _dragAction;   // sürüklenen içerik
@@ -44,25 +57,46 @@ public partial class ActionBarEditor : Control
         var dim = UiKit.Fill(new ColorRect { Color = new Color(0, 0, 0, 0.35f), MouseFilter = MouseFilterEnum.Ignore });
         AddChild(dim);
 
+        // Ekranın sol tarafında, yukarıdan aşağı: sağ alttaki yuvalar açıkta kalsın diye sağa taşmaz.
         _panel = new PanelContainer();
-        _panel.AddThemeStyleboxOverride("panel", HudArt.PanelBox(22, 0.92f));
+        _panel.AddThemeStyleboxOverride("panel", HudArt.PanelBox(20, 0.93f));
         AddChild(_panel);
-        UiKit.Corner(_panel, 0f, 0.5f, new Vector2(40, 0), new Vector2(940, 600));
-        _panel.OffsetTop -= 60; _panel.OffsetBottom -= 60;
+        _panel.AnchorLeft = _panel.AnchorRight = 0;
+        _panel.AnchorTop = 0;
+        _panel.AnchorBottom = 1;
+        _panel.OffsetLeft = 36;
+        _panel.OffsetRight = 36 + 960;
+        _panel.OffsetTop = 24;
+        _panel.OffsetBottom = -24;
         var v = new VBoxContainer();
-        v.AddThemeConstantOverride("separation", 14);
+        v.AddThemeConstantOverride("separation", 10);
         _panel.AddChild(v);
-        var title = UiKit.Label(v, "YETENEK YUVALARI", UiTheme.FontLarge, HudArt.Gold);
+        var head = new HBoxContainer();
+        head.AddThemeConstantOverride("separation", 18);
+        v.AddChild(head);
+        var title = UiKit.Label(head, "YETENEKLER", UiTheme.FontLarge, HudArt.Gold);
+        title.AutowrapMode = TextServer.AutowrapMode.Off;
         title.AddThemeConstantOverride("outline_size", 6);
         title.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.8f));
-        var hint = UiKit.Label(v, "Skill'i, iksiri ya da bineği sürükleyip sağ alttaki istediğin yuvaya bırak. " +
-            "Yuvadakini başka yuvaya sürüklersen yer değiştirirler; dışarı sürüklersen yuva boşalır.",
-            UiTheme.FontSmall - 4, UiTheme.TextDim);
-        hint.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        var hint = UiKit.Label(head, "Dokun: ne işe yarar. Sürükle: sağ alttaki yuvaya koy.",
+            UiTheme.FontSmall - 6, UiTheme.TextDim);
+        hint.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        hint.HorizontalAlignment = HorizontalAlignment.Right;
+        hint.VerticalAlignment = VerticalAlignment.Center;
 
-        _palette = new Control { CustomMinimumSize = new Vector2(0, ItemSize * 2 + 120), MouseFilter = MouseFilterEnum.Ignore };
+        _palette = new Control
+        {
+            CustomMinimumSize = new Vector2(0, ItemSize + RowGap),
+            SizeFlagsVertical = SizeFlags.ExpandFill,
+            ClipContents = true,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
         _palette.Draw += DrawPalette;
+        _palette.Resized += () => { ClampScroll(); _palette.QueueRedraw(); };
         v.AddChild(_palette);
+
+        _info = new SkillInfoCard();
+        v.AddChild(_info);
 
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 16);
@@ -81,10 +115,13 @@ public partial class ActionBarEditor : Control
     public void Open(List<SkillDef> skills, int level)
     {
         _items.Clear();
+        _level = level;
+        _scroll = 0;
+        _selected = -1;
         foreach (var sk in skills)
             _items.Add(new PaletteItem
             {
-                Action = HudScreen.SkillAction(sk.Id), Icon = HudArt.SkillIcon(sk), Name = sk.Name,
+                Action = HudScreen.SkillAction(sk.Id), Icon = HudArt.SkillIcon(sk), Name = sk.Name, Skill = sk,
                 Locked = level < sk.Level, Note = level < sk.Level ? $"Sv {sk.Level}" : $"{sk.Mp} MP",
             });
         _items.Add(new PaletteItem { Action = HudScreen.PotHp, Icon = "iksir_can", Name = "Can İksiri", IsItem = true });
@@ -94,8 +131,9 @@ public partial class ActionBarEditor : Control
         if (ms != null)
             foreach (var m in GameDB.AllMounts)
                 if (ms.Owned.Contains(m.Id))
-                    _items.Add(new PaletteItem { Action = HudScreen.MountAction(m.Id), Icon = "binek", Name = m.Name, Note = $"Hız ×{m.Speed:0.0#}" });
+                    _items.Add(new PaletteItem { Action = HudScreen.MountAction(m.Id), Icon = "binek", Name = m.Name, Mount = m, Note = $"Hız ×{m.Speed:0.0#}" });
         CancelDrag();
+        _info.ShowHint();
         Visible = true;
         SetHighlight(true);
         _palette.QueueRedraw();
@@ -116,6 +154,9 @@ public partial class ActionBarEditor : Control
 
     void CancelDrag()
     {
+        _pressTouch = -1;
+        _pressItem = -1;
+        _scrolling = false;
         _dragTouch = -1;
         _dragAction = null;
         _dragFrom = -1;
@@ -125,22 +166,44 @@ public partial class ActionBarEditor : Control
 
     // ---------------- Çizim ----------------
 
+    int Cols => Mathf.Max(1, (int)((_palette.Size.X - 16 + ItemGap) / (ItemSize + ItemGap)));
+
+    float ContentHeight() => (_items.Count + Cols - 1) / Cols * (ItemSize + RowGap) - RowGap + 40;
+
+    float MaxScroll => Mathf.Max(0, _contentH - _palette.Size.Y);
+
+    void ClampScroll()
+    {
+        _contentH = ContentHeight();
+        _scroll = Mathf.Clamp(_scroll, 0, MaxScroll);
+    }
+
     void DrawPalette()
     {
-        int cols = Mathf.Max(1, (int)((_palette.Size.X + ItemGap) / (ItemSize + ItemGap)));
+        ClampScroll();
+        int cols = Cols;
         var bar = GetBar?.Invoke();
         var origin = _palette.GetGlobalRect().Position;
+        // Sütunları ortala: sağda kaydırma çubuğuna yer kalsın.
+        float used = cols * ItemSize + (cols - 1) * ItemGap;
+        float left = Mathf.Max(0, (_palette.Size.X - 16 - used) / 2);
         for (int i = 0; i < _items.Count; i++)
         {
             var it = _items[i];
             int cx = i % cols, cy = i / cols;
-            var pos = new Vector2(cx * (ItemSize + ItemGap), cy * (ItemSize + 60));
+            var pos = new Vector2(left + cx * (ItemSize + ItemGap), 4 + cy * (ItemSize + RowGap) - _scroll);
             var rect = new Rect2(pos, new Vector2(ItemSize, ItemSize));
             it.Rect = new Rect2(origin + pos, rect.Size);
             _items[i] = it;
+            if (pos.Y > _palette.Size.Y || pos.Y + ItemSize + RowGap < 0) continue; // görünmüyor
 
             var c = rect.GetCenter();
             float r = ItemSize / 2 - 4;
+            if (i == _selected)
+            {
+                _palette.DrawCircle(c, r + 12, new Color(1f, 0.85f, 0.35f, 0.18f));
+                _palette.DrawArc(c, r + 9, 0, Mathf.Tau, 56, new Color(1f, 0.88f, 0.4f, 0.95f), 4, true);
+            }
             bool dragging = _dragFrom < 0 && _dragAction == it.Action;
             float alpha = dragging ? 0.35f : 1f;
             _palette.DrawCircle(c + new Vector2(0, r * 0.06f), r * 1.02f, new Color(0, 0, 0, 0.45f * alpha));
@@ -160,11 +223,27 @@ public partial class ActionBarEditor : Control
                 _palette.DrawArc(sc, 20, 0, Mathf.Tau, 24, new Color(HudArt.Gold, 0.8f), 2, true);
                 HudArt.Text(_palette, Slots[at].Slot, sc, 22, Colors.White, 0);
             }
-            HudArt.Text(_palette, it.Name, c + new Vector2(0, r + 26), 22, new Color(1f, 0.93f, 0.78f), 5);
+            HudArt.Text(_palette, Short(it.Name), c + new Vector2(0, r + 24), it.Name.Length > 10 ? 18 : 21, new Color(1f, 0.93f, 0.78f), 5);
             if (!string.IsNullOrEmpty(it.Note))
-                HudArt.Text(_palette, it.Note, c + new Vector2(0, r + 52), 18, it.Locked ? new Color(1f, 0.85f, 0.55f) : new Color(0.75f, 0.88f, 1f), 4);
+                HudArt.Text(_palette, it.Note, c + new Vector2(0, r + 49), 18, it.Locked ? new Color(1f, 0.85f, 0.55f) : new Color(0.75f, 0.88f, 1f), 4);
+        }
+        // Kaydırma çubuğu: hepsi sığmıyorsa sağda.
+        if (MaxScroll > 1)
+        {
+            float h = _palette.Size.Y, x = _palette.Size.X - 8;
+            float th = Mathf.Max(60, h * h / _contentH);
+            float ty = (h - th) * _scroll / MaxScroll;
+            HudArt.RoundRect(_palette, new Rect2(x - 4, 4, 8, h - 8), new Color(1, 1, 1, 0.08f), 4);
+            HudArt.RoundRect(_palette, new Rect2(x - 4, ty, 8, th), new Color(HudArt.Gold, 0.75f), 4);
+            // Altta daha var: hafif karartma.
+            if (_scroll < MaxScroll - 1)
+                for (int k = 0; k < 6; k++)
+                    _palette.DrawRect(new Rect2(0, h - 36 + k * 6, x - 10, 6), new Color(0.02f, 0.03f, 0.06f, 0.08f * (k + 1)));
         }
     }
+
+    /// Uzun isimler yuvarlağın altına sığsın.
+    static string Short(string name) => name.Length <= 13 ? name : name.Substring(0, 11).TrimEnd() + "…";
 
     // ---------------- Sürükle-bırak ----------------
 
@@ -180,10 +259,18 @@ public partial class ActionBarEditor : Control
         return -1;
     }
 
+    bool InPalette(Vector2 global) => _palette.IsVisibleInTree() && _palette.GetGlobalRect().HasPoint(global);
+
     int ItemAt(Vector2 global)
     {
+        if (!InPalette(global)) return -1; // kaydırılıp görünmeyen yuvarlaklar sayılmaz
         for (int i = 0; i < _items.Count; i++)
-            if (global.DistanceTo(_items[i].Rect.GetCenter()) <= ItemSize / 2) return i;
+        {
+            var rc = _items[i].Rect;
+            // Yuvarlak ve altındaki isim birlikte dokunulabilir.
+            var hit = new Rect2(rc.Position - new Vector2(ItemGap / 2, 4), rc.Size + new Vector2(ItemGap, RowGap - 4));
+            if (hit.HasPoint(global)) return i;
+        }
         return -1;
     }
 
@@ -196,17 +283,24 @@ public partial class ActionBarEditor : Control
     public override void _Input(InputEvent e)
     {
         if (!Visible) return;
+        float slop = 18f * GetViewportRect().Size.Y / 1080f;
         if (e is InputEventScreenTouch t)
         {
             var pos = t.Position;
             if (t.Pressed)
             {
-                if (_dragTouch >= 0) return;
-                int item = ItemAt(pos);
-                int slot = item < 0 ? SlotAt(pos) : -1;
+                if (_dragTouch >= 0 || _pressTouch >= 0) return;
+                int slot = SlotAt(pos);
                 var bar = GetBar?.Invoke();
-                if (item >= 0) StartDrag(t.Index, _items[item].Action, -1, pos);
-                else if (slot >= 0 && bar != null && slot < bar.Length && bar[slot] != "") StartDrag(t.Index, bar[slot], slot, pos);
+                if (slot >= 0 && bar != null && slot < bar.Length && bar[slot] != "") StartDrag(t.Index, bar[slot], slot, pos);
+                else if (InPalette(pos))
+                {
+                    // Dokunma mı, kaydırma mı, sürükleme mi: parmak kımıldayınca belli olur.
+                    _pressTouch = t.Index;
+                    _pressItem = ItemAt(pos);
+                    _pressPos = pos;
+                    _scrolling = false;
+                }
                 else return;
                 GetViewport().SetInputAsHandled();
             }
@@ -215,14 +309,85 @@ public partial class ActionBarEditor : Control
                 Drop(pos);
                 GetViewport().SetInputAsHandled();
             }
+            else if (t.Index == _pressTouch)
+            {
+                if (!_scrolling && _pressItem >= 0) Select(_pressItem); // kısa dokunma: bilgi kartı
+                _pressTouch = -1;
+                _pressItem = -1;
+                _scrolling = false;
+                GetViewport().SetInputAsHandled();
+            }
         }
-        else if (e is InputEventScreenDrag d && d.Index == _dragTouch)
+        else if (e is InputEventScreenDrag d)
         {
-            _dragPos = d.Position;
-            _hover = SlotAt(_dragPos);
-            _ghost.Set(IconOf(_dragAction), _dragPos, _hover >= 0);
+            if (d.Index == _dragTouch)
+            {
+                _dragPos = d.Position;
+                _hover = SlotAt(_dragPos);
+                _ghost.Set(IconOf(_dragAction), _dragPos, _hover >= 0);
+                GetViewport().SetInputAsHandled();
+            }
+            else if (d.Index == _pressTouch)
+            {
+                var moved = d.Position - _pressPos;
+                if (!_scrolling && moved.Length() > slop)
+                {
+                    // Dikine çekiş ve kaydırılacak yer var: kaydır. Yoksa yuvarlağı sürükle.
+                    bool vertical = Mathf.Abs(moved.Y) > Mathf.Abs(moved.X) * 1.2f;
+                    if ((vertical && MaxScroll > 1) || _pressItem < 0) _scrolling = true;
+                    else
+                    {
+                        int item = _pressItem;
+                        _pressTouch = -1;
+                        _pressItem = -1;
+                        Select(item);
+                        StartDrag(d.Index, _items[item].Action, -1, d.Position);
+                        GetViewport().SetInputAsHandled();
+                        return;
+                    }
+                }
+                if (_scrolling)
+                {
+                    _scroll = Mathf.Clamp(_scroll - d.Relative.Y, 0, MaxScroll);
+                    _palette.QueueRedraw();
+                }
+                GetViewport().SetInputAsHandled();
+            }
+        }
+        else if (e is InputEventMouseButton mb && mb.Pressed && InPalette(mb.Position) &&
+                 (mb.ButtonIndex == MouseButton.WheelUp || mb.ButtonIndex == MouseButton.WheelDown))
+        {
+            _scroll = Mathf.Clamp(_scroll + (mb.ButtonIndex == MouseButton.WheelDown ? 80 : -80), 0, MaxScroll);
+            _palette.QueueRedraw();
             GetViewport().SetInputAsHandled();
         }
+    }
+
+    /// Palettedeki bir içeriği seç: bilgi kartında göster.
+    void Select(int i)
+    {
+        if (i < 0 || i >= _items.Count) return;
+        _selected = i;
+        var it = _items[i];
+        if (it.Skill != null) _info.ShowSkill(it.Skill, _level, it.Icon);
+        else if (it.Mount != null) _info.ShowMount(it.Mount);
+        else _info.ShowPotion(it.Action == HudScreen.PotHp, it.Icon);
+        _palette.QueueRedraw();
+    }
+
+    /// Otomatik test için: palettedeki içeriğe dokunmuş gibi seç.
+    public void SelectAction(string action)
+    {
+        for (int i = 0; i < _items.Count; i++)
+            if (_items[i].Action == action) Select(i);
+    }
+
+    /// Otomatik test için: paleti en alta kaydır (true) ya da en üste.
+    public void ScrollTo(bool bottom)
+    {
+        ClampScroll();
+        _scroll = bottom ? MaxScroll : 0;
+        _palette.QueueRedraw();
     }
 
     void StartDrag(int touch, string action, int from, Vector2 pos)
@@ -306,5 +471,144 @@ public partial class DragGhost : Control
         HudArt.Orb(this, c, r, HudArt.Navy, HudArt.NavyLight, 8);
         HudArt.Icon(this, _icon, c, r * 1.05f, Colors.White, shadow: true);
         DrawArc(c, r, 0, Mathf.Tau, 48, _over ? new Color(0.5f, 1f, 0.5f) : HudArt.Gold, 5, true);
+    }
+}
+
+/// Yetenekler penceresinin altındaki bilgi kartı: dokunulan skill'in (iksirin, bineğin) ne işe yaradığı.
+public partial class SkillInfoCard : PanelContainer
+{
+    Label _name, _meta, _desc;
+    SkillIconView _icon;
+
+    public override void _Ready()
+    {
+        CustomMinimumSize = new Vector2(0, 196);
+        AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0.05f, 0.06f, 0.1f, 0.85f), 16));
+        var h = new HBoxContainer();
+        h.AddThemeConstantOverride("separation", 20);
+        AddChild(h);
+        _icon = new SkillIconView { CustomMinimumSize = new Vector2(120, 120), SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        h.AddChild(_icon);
+        var v = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        v.AddThemeConstantOverride("separation", 4);
+        h.AddChild(v);
+        _name = UiKit.Label(v, "", UiTheme.FontNormal, HudArt.Gold);
+        _meta = UiKit.Label(v, "", UiTheme.FontSmall - 6, new Color(0.75f, 0.88f, 1f));
+        _meta.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _desc = UiKit.Label(v, "", UiTheme.FontSmall - 3, UiTheme.Text);
+        _desc.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        ShowHint();
+    }
+
+    public void ShowHint()
+    {
+        if (_name == null) return;
+        _icon.Set("yetenek", false, false);
+        _name.Text = "Bir yeteneğe dokun";
+        _meta.Text = "";
+        _desc.Text = "Ne işe yaradığı, MP'si, bekleme süresi ve menzili burada yazar. " +
+            "Yuvaya koymak için sürükleyip sağ alttaki yuvaya bırak; yuvadakini dışarı sürüklersen yuva boşalır.";
+        _desc.AddThemeColorOverride("font_color", UiTheme.TextDim);
+    }
+
+    public void ShowSkill(SkillDef sk, int level, string icon)
+    {
+        _icon.Set(icon, level < sk.Level, false);
+        _name.Text = sk.Name;
+        var parts = new List<string> { KindName(sk.Kind) };
+        string el = ElementName(sk.Element);
+        if (el != "") parts.Add(el);
+        parts.Add(AreaText(sk));
+        if (sk.Target != "kendi" && sk.Area != "kendi_cevresi" && sk.Range > 0) parts.Add($"Menzil {sk.Range:0.#} m");
+        if (sk.Mp > 0) parts.Add($"{sk.Mp} MP");
+        if (sk.CooldownMs > 0) parts.Add($"Bekleme {sk.CooldownMs / 1000f:0.#} sn");
+        parts.Add(level < sk.Level ? $"Seviye {sk.Level}'de açılır" : $"Seviye {sk.Level}");
+        _meta.Text = string.Join("  ·  ", parts);
+        string d = string.IsNullOrEmpty(sk.Description) ? "" : sk.Description;
+        if (sk.Area == "yer" || sk.Target == "yer")
+            d += $"\nKullanış: skill'e bas, yere çıkan daireyi parmağınla istediğin yere sürükle, atmak için tekrar bas. " +
+                 $"Daire {sk.Range:0} m'den uzaktaysa kırmızı olur ve atılmaz.";
+        _desc.Text = d.Trim();
+        _desc.AddThemeColorOverride("font_color", UiTheme.Text);
+    }
+
+    public void ShowPotion(bool hp, string icon)
+    {
+        int n = PlayerCombat.Instance?.PotionCount(hp) ?? 0;
+        _icon.Set(icon, false, true);
+        _name.Text = hp ? "Can İksiri" : "Mana İksiri";
+        _meta.Text = $"Çantanda {n} adet";
+        _desc.Text = hp ? "Basınca çantandaki en küçük can iksirini içersin; canın hemen dolar."
+                        : "Basınca çantandaki en küçük mana iksirini içersin; MP'n hemen dolar.";
+        _desc.AddThemeColorOverride("font_color", UiTheme.Text);
+    }
+
+    public void ShowMount(MountDef m)
+    {
+        _icon.Set("binek", false, false);
+        _name.Text = m.Name;
+        _meta.Text = $"Binek  ·  Hız ×{m.Speed:0.0#}";
+        string d = string.IsNullOrEmpty(m.Description) ? "" : m.Description + "\n";
+        _desc.Text = d + "Yuvaya koyunca basıp binersin, tekrar basınca inersin. Dövüşteyken binilmez.";
+        _desc.AddThemeColorOverride("font_color", UiTheme.Text);
+    }
+
+    static string KindName(string kind) => kind switch
+    {
+        "hasar" => "Hasar",
+        "iyilestirme" => "İyileştirme",
+        "guclendirme" => "Güçlendirme",
+        "zayiflatma" => "Zayıflatma",
+        "hareket" => "Hareket",
+        "diriltme" => "Diriltme",
+        _ => "Yetenek",
+    };
+
+    static string ElementName(string el) => el switch
+    {
+        "alev" => "Alev büyüsü",
+        "buz" => "Buz büyüsü",
+        "yildirim" => "Yıldırım büyüsü",
+        _ => "",
+    };
+
+    static string AreaText(SkillDef sk) => sk.Area switch
+    {
+        "kendi_cevresi" => $"Çevrendeki {sk.Radius:0.#} m",
+        "hedef_cevresi" => $"Hedefin {sk.Radius:0.#} m çevresi",
+        "yer" => $"Yere atılır: {sk.Radius:0.#} m daire",
+        _ => sk.Target switch
+        {
+            "kendi" => "Kendine",
+            "dost" => "Dost oyuncuya ya da kendine",
+            "olu_dost" => "Ölmüş dost oyuncuya",
+            _ => "Tek hedef",
+        },
+    };
+}
+
+/// Kartın solundaki yuvarlak ikon.
+public partial class SkillIconView : Control
+{
+    string _key = "";
+    bool _locked, _item;
+
+    public void Set(string key, bool locked, bool item)
+    {
+        _key = key;
+        _locked = locked;
+        _item = item;
+        QueueRedraw();
+    }
+
+    public override void _Draw()
+    {
+        var c = Size / 2;
+        float r = Mathf.Min(Size.X, Size.Y) / 2 - 4;
+        DrawCircle(c + new Vector2(0, r * 0.06f), r * 1.02f, new Color(0, 0, 0, 0.45f));
+        HudArt.Orb(this, c, r, HudArt.Navy, _item ? new Color(0.22f, 0.2f, 0.26f) : HudArt.NavyLight, 8);
+        HudArt.Icon(this, _key, c, r * 1.05f, _locked ? new Color(0.6f, 0.6f, 0.65f, 0.5f) : Colors.White, shadow: true, mono: _locked);
+        DrawArc(c, r, 0, Mathf.Tau, 56, new Color(HudArt.GoldDark, 0.9f), Mathf.Max(4, r * 0.08f), true);
+        DrawArc(c, r - 1, 0, Mathf.Tau, 56, new Color(HudArt.Gold, 0.8f), Mathf.Max(2, r * 0.035f), true);
     }
 }

@@ -47,6 +47,10 @@ func (w *World) handleUseSkill(p *Player, req *pb.UseSkillRequest) {
 
 	switch sk.Tur {
 	case gamedata.SkillDamage, gamedata.SkillDebuff:
+		if sk.Alan == gamedata.AreaGround {
+			w.groundSkill(p, sk, req.Point, targetID, rng, now)
+			return
+		}
 		w.offensiveSkill(p, sk, targetID, rng, now)
 	case gamedata.SkillHeal:
 		w.healSkill(p, sk, targetID, rng, now)
@@ -104,65 +108,109 @@ func (w *World) offensiveSkill(p *Player, sk *gamedata.Skill, targetID uint32, r
 		p.dirty = true
 	}
 
-	hit := func(f foe) {
-		t := f.ent()
-		landed := true
-		if sk.Tur == gamedata.SkillDamage && sk.Carpan > 0 {
-			mult := sk.Carpan
-			if sk.DusukCanEsik > 0 && float64(t.HP) < float64(t.MaxHP)*sk.DusukCanEsik {
-				mult = sk.DusukCanCarpan // Ölüm Darbesi
-			}
-			amount, kind := rollHit(w.data, w.rng, p.fighter(), f.fighter(), mult, sk.EkKritik, sk.Element)
-			w.emitCombat(p.ID, t.ID, sk.Kod, amount, kind, t.X, t.Z)
-			landed = kind != pb.CombatKind_MISS
-			if landed {
-				w.strike(p, f, amount, now)
-			}
-		}
-		provoke(f, p)
-		if !landed || t.Dead {
-			return
-		}
-		for _, se := range sk.Etkiler {
-			if se.Kime != "kendi" {
-				w.applyEffect(p, t, f.fx(), se, now)
-			}
-		}
-	}
-	switch sk.Alan {
-	case gamedata.AreaSingle:
-		hit(cf)
-	default:
-		cx, cz := p.X, p.Z
-		if center != nil && sk.Alan == gamedata.AreaAroundTarget {
-			cx, cz = center.X, center.Z
-		}
-		r := float32(sk.Yaricap)
-		var hits []foe
-		w.grid.ForEachNear(cx, cz, 1, func(e *Entity) {
-			var f foe
-			switch e.Kind {
-			case KindMonster:
-				if m := w.monsters[e.ID]; m != nil && !m.Dead {
-					f.m = m
-				}
-			case KindPlayer:
-				if op := w.players[e.ID]; w.canHurtPlayer(p, op, now) {
-					f.p = op
-				}
-			}
-			if f.ok() && within(cx, cz, e.X, e.Z, r+f.radius()) {
-				hits = append(hits, f)
-			}
-		})
-		for _, f := range hits {
-			hit(f)
-		}
-	}
+	w.hitArea(p, sk, cf, center, now)
 	w.selfEffects(p, sk, now)
 	if center != nil {
 		p.target = center.ID
 		p.stateDirty = true
+	}
+}
+
+// groundSkill: oyuncunun yere işaretlediği dairenin içindeki düşmanlara vurur (alan: yer). Dairenin merkezi
+// menzilden uzaksa skill atılmaz (MP ve bekleme harcanmaz). Nokta gelmezse (eski istemci) seçili hedefin yeri.
+func (w *World) groundSkill(p *Player, sk *gamedata.Skill, pt *pb.Vec2, targetID uint32, rng float32, now time.Time) {
+	var x, z float32
+	if pt != nil {
+		x, z = pt.X, pt.Z
+		if math.IsNaN(float64(x)) || math.IsNaN(float64(z)) || math.IsInf(float64(x), 0) || math.IsInf(float64(z), 0) {
+			w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "geçersiz yer")
+			return
+		}
+	} else {
+		cf := w.foeByID(p, targetID, now)
+		if !cf.ok() {
+			w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, "önce bir yer seç")
+			return
+		}
+		x, z = cf.ent().X, cf.ent().Z
+		rng += cf.radius()
+	}
+	if !within(p.X, p.Z, x, z, rng) {
+		w.sendError(p, pb.ResultCode_ERR_OUT_OF_RANGE, fmt.Sprintf("%s için seçtiğin yer çok uzak (en fazla %.0f m)", sk.Ad, sk.Menzil))
+		return
+	}
+	w.spendSkill(p, sk, now)
+	w.breakInvisibility(p)
+	if x != p.X || z != p.Z {
+		p.Yaw = yawDeg(x-p.X, z-p.Z)
+		p.dirty = true
+	}
+	w.hitAt(p, sk, x, z, now)
+	w.selfEffects(p, sk, now)
+}
+
+// hitArea: tek hedefe ya da alana (kendi çevresi / hedefin çevresi) vurur.
+func (w *World) hitArea(p *Player, sk *gamedata.Skill, cf foe, center *Entity, now time.Time) {
+	if sk.Alan == gamedata.AreaSingle {
+		w.skillHit(p, sk, cf, now)
+		return
+	}
+	cx, cz := p.X, p.Z
+	if center != nil && sk.Alan == gamedata.AreaAroundTarget {
+		cx, cz = center.X, center.Z
+	}
+	w.hitAt(p, sk, cx, cz, now)
+}
+
+// hitAt: (cx, cz) çevresindeki skill yarıçapı içindeki bütün düşmanlara vurur.
+func (w *World) hitAt(p *Player, sk *gamedata.Skill, cx, cz float32, now time.Time) {
+	r := float32(sk.Yaricap)
+	var hits []foe
+	w.grid.ForEachNear(cx, cz, 1, func(e *Entity) {
+		var f foe
+		switch e.Kind {
+		case KindMonster:
+			if m := w.monsters[e.ID]; m != nil && !m.Dead {
+				f.m = m
+			}
+		case KindPlayer:
+			if op := w.players[e.ID]; w.canHurtPlayer(p, op, now) {
+				f.p = op
+			}
+		}
+		if f.ok() && within(cx, cz, e.X, e.Z, r+f.radius()) {
+			hits = append(hits, f)
+		}
+	})
+	for _, f := range hits {
+		w.skillHit(p, sk, f, now)
+	}
+}
+
+// skillHit: skill'in tek bir düşmana vuruşu (hasar, sonra zayıflatma etkileri).
+func (w *World) skillHit(p *Player, sk *gamedata.Skill, f foe, now time.Time) {
+	t := f.ent()
+	landed := true
+	if sk.Tur == gamedata.SkillDamage && sk.Carpan > 0 {
+		mult := sk.Carpan
+		if sk.DusukCanEsik > 0 && float64(t.HP) < float64(t.MaxHP)*sk.DusukCanEsik {
+			mult = sk.DusukCanCarpan // Ölüm Darbesi
+		}
+		amount, kind := rollHit(w.data, w.rng, p.fighter(), f.fighter(), mult, sk.EkKritik, sk.Element)
+		w.emitCombat(p.ID, t.ID, sk.Kod, amount, kind, t.X, t.Z)
+		landed = kind != pb.CombatKind_MISS
+		if landed {
+			w.strike(p, f, amount, now)
+		}
+	}
+	provoke(f, p)
+	if !landed || t.Dead {
+		return
+	}
+	for _, se := range sk.Etkiler {
+		if se.Kime != "kendi" {
+			w.applyEffect(p, t, f.fx(), se, now)
+		}
 	}
 }
 

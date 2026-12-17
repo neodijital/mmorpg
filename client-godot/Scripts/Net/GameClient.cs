@@ -201,6 +201,10 @@ namespace Mmo.Net
         public void Attack(uint targetId) => SendGame(new Envelope { AttackReq = new AttackRequest { TargetId = targetId } });
         public void UseSkill(string skillId, uint targetId) =>
             SendGame(new Envelope { UseSkillReq = new UseSkillRequest { SkillId = skillId, TargetId = targetId } });
+
+        /// Yere atılan alan skill'i (Meteor, Alev Yağmuru...): işaretlenen dairenin merkezi (dünya x, z).
+        public void UseSkillAt(string skillId, float x, float z) =>
+            SendGame(new Envelope { UseSkillReq = new UseSkillRequest { SkillId = skillId, Point = new Vec2 { X = x, Z = z } } });
         public void UseItem(int slot) => SendGame(new Envelope { UseItemReq = new UseItemRequest { Slot = slot } });
         public void Unequip(EquipSlot slot) => SendGame(new Envelope { UnequipReq = new UnequipRequest { EquipSlot = slot } });
         public void ShopBuy(string itemId, int count) =>
