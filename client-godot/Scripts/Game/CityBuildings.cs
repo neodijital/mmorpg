@@ -113,7 +113,7 @@ public static class CityBuildings
                     mat.Roughness = 0.85f;
                     mat.Metallic = 0f;
                 }
-                am.SurfaceSetMaterial(s, mat);
+                am.SurfaceSetMaterial(s, mat != null ? Stil.Cevir(mat, Stil.Tur.Bina) : null);
             }
             mesh = am;
             box = am.GetAabb();

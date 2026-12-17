@@ -21,6 +21,8 @@ public static class CityDecor
         var local = mi != null ? RelativeTo(tmp, mi) : Transform3D.Identity;
         tmp.Free();
         if (mesh == null) return;
+        mesh = (Mesh)mesh.Duplicate();
+        Stil.UygulaMesh(mesh, Stil.Tur.Bina);
 
         var keep = new List<Vector2>(gates);
         Rect2? bazaar = null;

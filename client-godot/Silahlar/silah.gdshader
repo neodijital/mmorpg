@@ -4,6 +4,9 @@
 shader_type spatial;
 render_mode cull_disabled;
 
+// Işık: ortak toon stili (karakterle aynı bantlar); metal kısımda küçük sert parlama. Renk paletine çekilmez (nadirlik rengi).
+#include "res://Stil/toon_ortak.gdshaderinc"
+
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec3 tint : source_color = vec3(1.0);
 uniform float glow = 1.0;

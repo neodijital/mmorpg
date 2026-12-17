@@ -4,10 +4,13 @@
 //   - ortada daire meydan: taşlar halka halka döşeli, ortada sekiz köşeli yıldız, aralarında pirinç (altın sarısı) şeritler,
 //   - surların dibinde çimen şeritleri (taş kenarlı); kapıların önü açık.
 // Telefon için: piksel başına en çok 5 doku okuması (yalnız o yerdeki katman okunur).
+// Işık: ortak toon stili, arazi için geniş bant geçişli (Stil/toon_ortak.gdshaderinc, TOON_YUMUSAK).
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 
 #include "res://Doga/arazi_ortak.gdshaderinc"
+#define TOON_YUMUSAK
+#include "res://Stil/toon_ortak.gdshaderinc"
 
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 uniform sampler2D cobble : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -144,7 +147,7 @@ void fragment() {
 	col *= mix(0.78, 1.0, smoothstep(0.0, 4.0, edgeIn));
 
 	vec3 N = nrm_top(nT, vec3(0.0, 1.0, 0.0), 1.0);
-	ALBEDO = col;
+	ALBEDO = stil_renk(col, 0.12);
 	ROUGHNESS = rough;
 	SPECULAR = spec;
 	METALLIC = metal;

@@ -92,6 +92,7 @@ public static class Plateaus
                 if (mapId == AshMapId && mi.Mesh != null)
                     for (int si = 0; si < mi.Mesh.GetSurfaceCount(); si++)
                         mi.SetSurfaceOverrideMaterial(si, Ash(mi.GetActiveMaterial(si)));
+                Stil.Uygula(mi, Stil.Tur.Bina);
             }
         }
         if (n > 0) GD.Print($"[Yayla] harita {mapId}: {n}");

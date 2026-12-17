@@ -47,6 +47,7 @@ public partial class CompanionView : Node3D
         if (ResourceLoader.Exists(path) && GD.Load<PackedScene>(path)?.Instantiate() is Node3D m)
         {
             _body.AddChild(m);
+            Stil.Uygula(m, Stil.Tur.Npc);
             var box = MeshBounds(m);
             if (box.Size.Y > 0.001f)
             {

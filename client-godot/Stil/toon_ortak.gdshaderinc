@@ -1,0 +1,86 @@
+// Diyarlar'ın ortak görünümü (Stil/toon.gdshader, Kale/*.gdshader, Doga/*.gdshader, Silahlar/silah.gdshader bunu içerir).
+// Meshy (dokulu), Quaternius (düz renkli) ve Kenney (palet dokulu) modeller aynı ışıkla ve aynı renk ailesiyle çizilsin diye:
+//   - Işık üç kademeli yumuşak bant: gölge, ara ton, aydınlık. Bantların arası yumuşak geçer (sert çizgi yok).
+//     Gölge bandı bölgenin "gölge rengi"ne (stil_golge) bürünür: Kül Dağları'nda kızıl-kahve, bataklıkta yeşil-gri.
+//   - İnce kenar parlaklığı (rim): ışığa bakan kenarda ince bir çizgi; karakterler uzaktan seçilsin. TOON_RIM tanımlıysa.
+//   - Renk tonu (stil_renk): dokunun açık-koyu deseni korunur, rengi bölgenin 6 renklik paletine doğru çekilir.
+// Değerler global uniform'dur (project.godot → shader_globals); Scripts/Game/Stil.cs bölge değişince 2 sn'de geçirir.
+// Compatibility (GLES3) çizicide çalışır: custom light(), global uniform, döngü 6 adım. Düşük grafikte (stil_kalite = 0)
+// rim ve palet çekme atlanır.
+//
+// İçeren gölgelendirici isteğe bağlı olarak önce şunları tanımlar:
+//   #define TOON_RIM        kenar parlaklığı (rim_guc, rim_renk uniform'larıyla)
+//   #define TOON_YUMUSAK    arazi için daha geniş bant geçişi (tepeler basamaklı görünmesin)
+
+global uniform vec3 stil_palet_0;
+global uniform vec3 stil_palet_1;
+global uniform vec3 stil_palet_2;
+global uniform vec3 stil_palet_3;
+global uniform vec3 stil_palet_4;
+global uniform vec3 stil_palet_5;
+global uniform float stil_palet_guc;     // bölgenin genel çekme gücü (malzemenin palet_guc'u ile çarpılır)
+global uniform float stil_doygunluk;     // 1: dokunun kendi doygunluğu
+global uniform vec3 stil_golge;          // gölge bandının rengi (ışığın çarpanı)
+global uniform float stil_rim;           // kenar parlaklığının genel gücü
+global uniform float stil_kalite;        // 0: düşük grafik (ağır kısımlar kapalı), 1: açık
+
+#ifdef TOON_RIM
+uniform float rim_guc = 1.0;
+uniform vec3 rim_renk : source_color = vec3(1.0);
+#endif
+
+float stil_luma(vec3 c) {
+	return dot(c, vec3(0.299, 0.587, 0.114));
+}
+
+// Dokunun parlaklığını koruyarak rengini paletteki en yakın tona doğru çeker. guc: malzemeye özel (0..1).
+vec3 stil_renk(vec3 c, float guc) {
+	float L = stil_luma(c);
+	c = mix(vec3(L), c, stil_doygunluk);
+	float k = guc * stil_palet_guc;
+	if (stil_kalite < 0.5 || k <= 0.001) return c;
+	vec3 cn = c / max(L, 0.03);              // renk (parlaklıktan bağımsız)
+	vec3 best = c;
+	float bd = 1e6;
+	vec3 pal[6] = vec3[6](stil_palet_0, stil_palet_1, stil_palet_2, stil_palet_3, stil_palet_4, stil_palet_5);
+	for (int i = 0; i < 6; i++) {
+		float lp = max(stil_luma(pal[i]), 0.03);
+		vec3 pn = pal[i] / lp;
+		vec3 dv = cn - pn;
+		float d = dot(dv, dv);
+		if (d < bd) { bd = d; best = pn; }
+	}
+	vec3 target = min(best * L, vec3(1.2));
+	return mix(c, target, k);
+}
+
+void light() {
+	float ndl = dot(NORMAL, LIGHT);
+	float hl = ndl * 0.5 + 0.5;                      // yarım Lambert: gölgeli yüz de biçimini korur
+	float sh = LIGHT_IS_DIRECTIONAL ? ATTENUATION : 1.0;
+	float x = hl * (0.45 + 0.55 * sh);               // gölgede kalan yüz bir bant aşağı iner
+#ifdef TOON_YUMUSAK
+	float s = 0.16;
+#else
+	float s = 0.06;
+#endif
+	float b = 0.5 * smoothstep(0.55 - s, 0.55 + s, x) + 0.5 * smoothstep(0.80 - s, 0.80 + s, x);
+	vec3 band = mix(stil_golge * 0.15, vec3(0.85), b);   // gölge / ara ton / aydınlık (stil_golge: gölge bandının ışığı)
+	float att = LIGHT_IS_DIRECTIONAL ? 1.0 : ATTENUATION * clamp(ndl * 2.0 + 0.5, 0.0, 1.0);
+	DIFFUSE_LIGHT += band * LIGHT_COLOR * att / PI;
+
+	// Küçük, sert parlama (metal silah, ıslak taş): ROUGHNESS düşük, SPECULAR_AMOUNT yüksekse.
+	float spec = (1.0 - ROUGHNESS) * SPECULAR_AMOUNT;
+	if (spec > 0.01) {
+		vec3 H = normalize(LIGHT + VIEW);
+		float hs = smoothstep(0.955, 0.975, dot(NORMAL, H)) * sh * att;
+		SPECULAR_LIGHT += LIGHT_COLOR * hs * spec * mix(vec3(1.0), ALBEDO, METALLIC) * 0.6;
+	}
+#ifdef TOON_RIM
+	if (stil_kalite > 0.5 && LIGHT_IS_DIRECTIONAL) {
+		float r = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
+		r = smoothstep(0.66, 0.86, r) * smoothstep(0.35, 0.70, hl) * (0.35 + 0.65 * sh) * 0.7;
+		SPECULAR_LIGHT += rim_renk * LIGHT_COLOR * r * rim_guc * stil_rim / PI;
+	}
+#endif
+}

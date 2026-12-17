@@ -2,6 +2,7 @@
 // Modeli olan canavar ve sandık 3B modelle (res://Canavarlar/), olmayanlar basit şekillerle çizilir.
 // Canavar modeli eklemek için: res://Canavarlar/<kod>.glb (kod: server/data/canavarlar.yaml'daki "kod").
 // Modeller iskeletsizdir (Meshy); yürüme, saldırı, darbe ve ölüm hareketi kodla verilir (MonsterView._Process).
+// Bütün modeller yüklenirken ortak toon stiline çevrilir (Stil.cs).
 // Bir modeli başka canavarlarda renk/boy farkıyla kullanmak için MonsterView.Models tablosuna satır ekle.
 
 using Godot;
@@ -9,6 +10,9 @@ using Mmo.Net.Proto;
 
 static class Mat
 {
+    /// Modeli ortak toon stiline çevirir (Stil.Uygula'nın kısayolu): canavar, karakter, NPC, bina, doğa hep buradan.
+    public static void Toon(Node model, Stil.Tur tur, Color? tint = null) => Stil.Uygula(model, tur, tint);
+
     public static StandardMaterial3D Solid(Color c, float rough = 0.8f) =>
         new StandardMaterial3D { AlbedoColor = c, Roughness = rough };
 
@@ -145,7 +149,7 @@ public partial class MonsterView : Node3D
         {
             var m = ps.Instantiate<Node3D>();
             _pose.AddChild(m);
-            if (info.Tint is Color tc) Tint(m, tc);
+            Stil.Uygula(m, Stil.Tur.Canavar, info.Tint);   // ortak toon stili + türün renk tonu
             var box = Bounds(m);
             float k = info.K * s;
             _k = k;
@@ -296,6 +300,7 @@ public partial class MonsterView : Node3D
         }
         _body.Scale = new Vector3(s, s, s);
         Height *= s;
+        Stil.Uygula(_body, Stil.Tur.Canavar);
     }
 
     void Legs(Material m, float halfW, float halfL, float h)
@@ -469,6 +474,7 @@ public partial class GateView : Node3D
             var m = ps.Instantiate<Node3D>();
             m.Name = "Model";
             AddChild(m);
+            Stil.Uygula(m, Stil.Tur.Bina);
             return;
         }
 
@@ -611,7 +617,7 @@ public partial class ChestView : Node3D
             var m = ps.Instantiate<Node3D>();
             m.Name = "Model";
             AddChild(m);
-            if (rare) MonsterView.Tint(m, new Color(1.35f, 1.1f, 0.55f));
+            Stil.Uygula(m, Stil.Tur.Bina, rare ? new Color(1.35f, 1.1f, 0.55f) : null);
             if (mine) AddGlow(rare);
             return;
         }

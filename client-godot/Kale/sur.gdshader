@@ -3,10 +3,12 @@
 // gri ve beyazlar taş olur (paletteki koyuluğu korunur), maviler koyu arduvaz çatı olur, diğer renkler kalır.
 // Doku dünya koordinatıyla, yüzeyin baktığı eksene göre döşenir (modellerin UV'si palet için, taş için değil).
 // Telefon için: piksel başına 3 doku okuması.
+// Işık: ortak toon stili (Stil/toon_ortak.gdshaderinc: 3 kademeli yumuşak bant, bölge paleti).
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx, cull_disabled;
 
 #include "res://Doga/arazi_ortak.gdshaderinc"
+#include "res://Stil/toon_ortak.gdshaderinc"
 
 uniform sampler2D palette : source_color, filter_nearest, repeat_disable;
 uniform sampler2D stone : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -59,7 +61,7 @@ void fragment() {
 	}
 	col = mix(col, roof_color * (0.7 + l * 0.6), isRoof);
 
-	ALBEDO = col;
+	ALBEDO = stil_renk(col, 0.25);
 	ROUGHNESS = rough;
 	SPECULAR = 0.3;
 	NORMAL = normalize((VIEW_MATRIX * vec4(N, 0.0)).xyz);

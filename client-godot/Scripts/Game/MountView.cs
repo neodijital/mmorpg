@@ -63,6 +63,7 @@ public partial class MountView : Node3D
         v._spec = Specs.TryGetValue(model, out var s) ? s : new Spec(new Vector3(0, 1.6f, 0), 1.8f, 7f);
         v._body = scene.Instantiate<Node3D>();
         v.AddChild(v._body);
+        Stil.Uygula(v._body, Stil.Tur.Binek);
         return v;
     }
 

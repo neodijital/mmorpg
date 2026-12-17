@@ -3,10 +3,13 @@
 // Yakından görünen ayrıntı dünya koordinatıyla döşenen gerçek dokulardan (Doga/Zemin, CC0) gelir:
 // çimen (iki doku karışık), toprak lekeleri, dik yamaçta kaya, dağ başında kar, göllerde parlak su.
 // Telefon için: düz çimende 6 doku okuması; toprak/kaya/kar/su yalnız gereken yerde okunur (dallanma).
+// Işık: ortak toon stili, arazi için geniş bant geçişli (Stil/toon_ortak.gdshaderinc, TOON_YUMUSAK).
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx, cull_disabled;
 
 #include "res://Doga/arazi_ortak.gdshaderinc"
+#define TOON_YUMUSAK
+#include "res://Stil/toon_ortak.gdshaderinc"
 
 uniform sampler2D macro_tex : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
@@ -132,7 +135,7 @@ void fragment() {
 	float far = smoothstep(140.0, 420.0, length(CAMERA_POSITION_WORLD - wpos));
 	col = mix(col, m * 0.92, far * 0.55);
 
-	ALBEDO = col;
+	ALBEDO = stil_renk(col, 0.12);
 	ROUGHNESS = rough;
 	SPECULAR = spec;
 	NORMAL = normalize((VIEW_MATRIX * vec4(N, 0.0)).xyz);

@@ -2,6 +2,7 @@
 //   - Güneş gölgesi: Godot'nun varsayılanı 4 parçalı (PSSM4) gölge; sahne her karede gölge için 4 kez daha çizilir.
 //   - 3D çözünürlük: telefon ekranının tam çözünürlüğü (S24 FE: 2340×1080) + MSAA.
 //   - Kare hızı (FPS).
+//   - Ortak toon stilinin ağır kısımları (kenar parlaklığı, palet çekme; Stil.cs) ve efekt parçacıkları (ElementFx.cs).
 // Arayüz (yazılar, butonlar) her zaman tam çözünürlükte çizilir; sadece 3D dünya küçültülür.
 
 using System;
@@ -14,12 +15,12 @@ public static class GraphicsQuality
     public static readonly string[] Names = { "Pil Tasarrufu", "Dengeli", "Yüksek" };
     public static readonly string[] Notes =
     {
-        "30 FPS · gölge yok · 3D çözünürlük %67. En serin ve en az pil.",
+        "30 FPS · gölge yok · 3D çözünürlük %67 · sade efekt. En serin ve en az pil.",
         "60 FPS · basit gölge · 3D çözünürlük %80. Önerilen.",
         "60 FPS · ayrıntılı gölge · tam çözünürlük. Telefon daha çok ısınır.",
     };
 
-    /// WorldBuilder güneşi kurunca buraya bırakır; ayar değişince gölgesi buradan güncellenir.
+    /// StilOrtam güneşi kurunca buraya bırakır; ayar değişince gölgesi buradan güncellenir.
     public static DirectionalLight3D Sun;
 
     public static Level Current => (Level)Mathf.Clamp(Settings.GraphicsLevel, 0, 2);
@@ -44,6 +45,8 @@ public static class GraphicsQuality
         }
 
         RenderingServer.DirectionalShadowAtlasSetSize(q == Level.Yuksek ? 4096 : 2048, true);
+        // Ortak toon gölgelendiricide kenar parlaklığı ve palet çekme (Stil.cs) düşük ayarda kapalı.
+        Stil.KaliteUygula(q == Level.PilTasarrufu);
         ApplySun();
     }
 

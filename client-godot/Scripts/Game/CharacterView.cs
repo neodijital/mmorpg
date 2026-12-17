@@ -122,6 +122,7 @@ public partial class CharacterView : Node3D
             Model = MakePlaceholder(cls);
             AddChild(Model);
         }
+        Stil.Uygula(Model, Stil.Tur.Karakter);   // ortak toon stili (silah kendi gölgelendiricisiyle sonra takılır)
         SetupAnimations();
         InitWeapon();
         _lastPos = GlobalPosition;

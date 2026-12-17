@@ -2,10 +2,12 @@
 // tek 4096 px dokuda). Rengi o dokudan gelir; yakında, kameraya 60 m'ye kadar, üstüne gerçek dokunun ayrıntısı (açık-koyu
 // deseni ve kabartısı) biner: yerler yeşilse çimen, değilse taş döşeme; duvarlar taş duvar. Mavi çatılara dokunulmaz.
 // Doku dünya koordinatıyla döşenir (modelin UV'si renk için). Telefon için: piksel başına 3 doku okuması.
+// Işık: ortak toon stili (Stil/toon_ortak.gdshaderinc: 3 kademeli yumuşak bant, bölge paleti).
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx, cull_back;
 
 #include "res://Doga/arazi_ortak.gdshaderinc"
+#include "res://Stil/toon_ortak.gdshaderinc"
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D cobble : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -75,7 +77,7 @@ void fragment() {
 		col = c * mix(1.0, m, k);
 		N = normalize(wn + n * 0.8 * k);
 	}
-	ALBEDO = col;
+	ALBEDO = stil_renk(col, 0.25);
 	ROUGHNESS = 0.88;
 	SPECULAR = 0.3;
 	NORMAL = normalize((VIEW_MATRIX * vec4(N, 0.0)).xyz);
