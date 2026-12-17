@@ -1,6 +1,6 @@
 // Karakterin üstünde görünen takılı eşyalar (silah dışında): kask, zırh, eldiven, çizme, yüzük, küpe, kemer, kolye.
 // Silah ayrı sistemde (CharacterWeapon.cs). Kendi karakterimizde envanterden, diğer oyuncularda sunucunun gönderdiği
-// EntityInfo.gear listesinden gelir (0.57.0+).
+// EntityInfo.gear listesinden gelir (0.59.0+).
 //
 // Eşyanın "model" alanı doluysa (esyalar.yaml → model: kask_demir) Giyim/<model>.glb karakterin vücudundaki yerine
 // takılır; boşsa eşya karakterde görünmez (yalnız pencerede ikonu). Yerleşim ve model biçimi: Giyim/OKU.md.

@@ -207,7 +207,7 @@ message EntityInfo {
   // Oyuncuda: silah dışındaki takılı eşyaları (kask, zırh, eldiven, çizme, yüzük, küpe, kemer, kolye) ve artıları.
   // İstemci bunları karakterin üstünde, vücuttaki yerlerinde gösterir (client-godot/Scripts/Game/CharacterGear.cs):
   // eşyanın modeli (ItemDef.model → Giyim/<model>.glb) varsa takılır. Silah weapon/weapon_plus alanlarında kalır.
-  // Bir eşya takılıp çıkınca spawns ile yeniden gelir. 0.57.0+
+  // Bir eşya takılıp çıkınca spawns ile yeniden gelir. 0.59.0+
   repeated EquippedItem gear = 31;
 }
 
@@ -473,7 +473,7 @@ message ItemDef {
   bool unique = 21;       // boss eşyası (adı altın renginde)
   string tier = 22;       // yükseltilebilen eşyada kademe: hafif, orta, yuksek (değilse boş)
   string model = 23;      // karakterin üstünde görünen 3B modeli. Silahta client-godot/Silahlar/<model>.glb (boşsa sınıfın standart silahı);
-                          // kask, zırh, eldiven, çizme, yüzük, küpe, kemer, kolyede client-godot/Giyim/<model>.glb (boşsa görünmez; 0.57.0+)
+                          // kask, zırh, eldiven, çizme, yüzük, küpe, kemer, kolyede client-godot/Giyim/<model>.glb (boşsa görünmez; 0.59.0+)
   string source = 24;     // "boss": sadece bosstan, "kutu": sadece kutudan çıkar (boşsa normal)
   // Takı dirençleri (kurgu 3.4): yüzük alev, küpe buz, kolye yıldırım; kemer Kılıç/Hançer Savunması (yüzde)
   int32 fire_resist = 25;
@@ -820,6 +820,13 @@ message UpgradeResponse {
 message InventoryMoveRequest {
   int32 from = 1;
   int32 to = 2;
+}
+
+// Çantadaki bir yuvadaki eşyayı kalıcı olarak siler (çantadaki çöp kutusuna sürükle bırak).
+// count 0 ya da yığından fazlaysa bütün yığın silinir. Geri alınamaz; istemci önce onay sorar.
+message InventoryDeleteRequest {
+  int32 slot = 1;
+  int32 count = 2;
 }
 
 // Bankacı'nın yanında bankayı açar; sunucu BankState gönderir.
@@ -1241,6 +1248,7 @@ message Envelope {
     BankDepositRequest bank_deposit_req = 113;
     BankWithdrawRequest bank_withdraw_req = 114;
     BankMoveRequest bank_move_req = 115;
+    InventoryDeleteRequest inv_delete_req = 116;
 
     // ortak
     Ping ping = 90;

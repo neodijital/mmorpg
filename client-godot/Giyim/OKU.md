@@ -7,7 +7,7 @@ Kask, zırh, eldiven, çizme, yüzük, küpe, kemer ve kolyenin karakterde gör�
 2. Eşyaya yaz: `server/data/esyalar.yaml` → `model: kask_demir`.
 
 Model yoksa ya da `model:` boşsa eşya karakterde görünmez (pencerede yalnız ikonu durur). Aynı modeli birden çok eşya
-kullanabilir. Diğer oyuncular da görür: sunucu takılı eşyaları `EntityInfo.gear` ile yollar (0.57.0+).
+kullanabilir. Diğer oyuncular da görür: sunucu takılı eşyaları `EntityInfo.gear` ile yollar (0.59.0+).
 
 ## Nereye takılır (soketler)
 

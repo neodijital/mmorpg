@@ -301,7 +301,7 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   kadar vuruş gelmeyince sıfırlanır. Oyun içi sohbete bir şey yazmaz. Kod: `pvp.go → logPvPDeath`.
 - **Boss ve nadir takı dirençleri:** aynı seviyedeki kademe takısının biraz üstü (boss ×1,1, nadir ×1,2;
   `scripts/icerik_uret.py → acc_resist_at`).
-- **Karakter penceresinde ekipman ve giyilen eşya altyapısı (0.57.0):** Karakter penceresinin solunda karakterin 3B modeli
+- **Karakter penceresinde ekipman ve giyilen eşya altyapısı (0.59.0):** Karakter penceresinin solunda karakterin 3B modeli
   durur (parmakla çevrilir), takılı eşya yuvaları vücuttaki yerlerine göre dizilidir: kask başın üstünde, küpeler baş hizasında,
   kolye ve zırh boyun/göğüs hizasında, silah ve kemer el/bel hizasında, yüzükler parmak hizasında, eldiven ve çizme altta.
   Yuvaya dokununca bilgi ve "Çıkar"; çantadan sürüklenen eşya bu yuvalara bırakılınca takılır. Eşyanın `model:` alanı
