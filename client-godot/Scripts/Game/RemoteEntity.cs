@@ -38,6 +38,7 @@ public partial class RemoteEntity : Node3D
     ChestView _chest;
     GateView _gate;
     FlagView _flag;
+    JungleGateView _jgate;
     NpcView _npc;
     StallView _stall;
     HpBar _hp;
@@ -100,6 +101,17 @@ public partial class RemoteEntity : Node3D
                 TopHeight = FlagView.Height + 0.4f;
                 Tag.Set(info.Name, new Color(1f, 0.75f, 0.4f));
                 Tag.SetTitle("Sınır Savaşı Bayrağı");
+                break;
+            case EntityKind.Npc when info.TypeId == JungleGateView.TypeId: // Jungle: aşamalar arasındaki kapı
+                if (_jgate == null)
+                {
+                    _jgate = new JungleGateView { Name = "JungleKapi" };
+                    _jgate.Setup(info.Hp);
+                    AddChild(_jgate);
+                }
+                TopHeight = JungleGateView.Height + 0.6f;
+                Tag.Set(info.Name, new Color(0.55f, 1f, 0.5f));
+                Tag.SetTitle("Aşamanın yaratıklarını kes, kapı açılsın");
                 break;
             case EntityKind.Npc when info.TypeId == "hazine": // etkinlik: üstüne yürüyünce toplanan hazine sandığı
                 _chest ??= Add(new ChestView { Name = "Hazine" });

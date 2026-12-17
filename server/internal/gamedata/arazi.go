@@ -31,7 +31,7 @@ type Arazi struct {
 
 // AraziOzel: elle yerleştirilen tek bir yer şekli (haritanın kendi koordinatı).
 type AraziOzel struct {
-	Tur       string  `yaml:"tur"` // tepe, dag, yayla, cukur
+	Tur       string  `yaml:"tur"` // tepe, dag, yayla, cukur, duz (düzlenen alan; istemci içine ağaç/kaya koymaz)
 	X         float32 `yaml:"x"`
 	Z         float32 `yaml:"z"`
 	Yaricap   float32 `yaml:"yaricap"`
@@ -217,6 +217,14 @@ func (d *Data) buildTerrain(bad func(string, ...any)) {
 			}
 		}
 		for i, o := range a.Ozel {
+			if o.Tur == "duz" { // elle düzlenen yuvarlak alan (ör. Jungle arenası): engelsiz, ağaçsız
+				if o.Yaricap <= 0 {
+					bad("haritalar.yaml: %s: arazi.ozel %d: duz için yaricap > 0 olmalı", h.Kod, i+1)
+					continue
+				}
+				def.Flats = append(def.Flats, terrain.Flat{X: o.X, Z: o.Z, R: o.Yaricap, Blend: 12})
+				continue
+			}
 			k, ok := araziTur[o.Tur]
 			if !ok || o.Yaricap <= 0 {
 				bad("haritalar.yaml: %s: arazi.ozel %d: tur tepe/dag/yayla/cukur olmalı, yaricap > 0", h.Kod, i+1)

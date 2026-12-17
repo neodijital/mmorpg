@@ -418,7 +418,7 @@ public partial class RevealFx : Control
         _caption.Text = "";
         _big.Text = special ? "NADİR!" : "";
         _big.AddThemeColorOverride("font_color", GameDB.UniqueColor);
-        _cardTitle.Text = $"{GameDB.ItemName(b.BoxId)} açıldı";
+        _cardTitle.Text = $"{GameDB.ItemName(b.BoxId)} {(b.BoxId.StartsWith("jungle_tasi") ? "kırıldı" : "açıldı")}";
         if (b.Gold > 0) ResultRow(null, $"{b.Gold} Gold", UiTheme.Accent);
         foreach (var it in b.Items)
             ResultRow(it.ItemId, GameDB.ItemName(it.ItemId) + (it.Count > 1 ? $"  x{it.Count}" : ""), GameDB.NameColor(GameDB.Item(it.ItemId)));

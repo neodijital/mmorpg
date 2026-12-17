@@ -443,7 +443,7 @@ func (w *World) killMonster(m *Monster, now time.Time) {
 		}
 	}
 	if m.event != nil {
-		w.eventKill(m)
+		w.eventKill(m, winner)
 	}
 	clear(m.dmg)
 	if winner == nil {

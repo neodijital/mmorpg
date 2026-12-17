@@ -281,6 +281,11 @@ esyalar:
   bronz_kutu:           { ikon: delapouite/chest }
   gumus_kutu:           { ikon: lorc/locked-chest }
   altin_kutu:           { ikon: skoll/open-treasure-chest }
+  # ---- Jungle taşları (Jungle etkinliği; Hazinedar'da kırılır)
+  jungle_tasi_siyah:    { ikon: lorc/rune-stone }
+  jungle_tasi_mavi:     { ikon: lorc/rune-stone }
+  jungle_tasi_kirmizi:  { ikon: lorc/rune-stone }
+  jungle_tasi_silver:   { ikon: lorc/rune-stone, rozet: lorc/rainbow-star, rozet_renk: "#ffffff" }
   yildiz_tasi_yuzugu:   { ikon: skoll/big-diamond-ring, rozet: delapouite/star-formation, rozet_renk: "#9fd8ff" }
   altin_kartal_kolyesi: { ikon: lorc/gem-necklace, rozet: lorc/eagle-emblem, rozet_renk: "#ffcc33" }
   simurg_tuyu_kupesi:   { ikon: delapouite/drop-earrings, rozet: lorc/feather, rozet_renk: "#ff7a3c" }

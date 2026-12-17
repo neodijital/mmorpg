@@ -711,6 +711,14 @@ esyalar:
   - { kod: gumus_kutu,  ad: Gümüş Kutu,  tur: kutu, yigin: 100, renk: "#c0c0c0", aciklama: "Hazinedar'da aç: daha çok Gold, iyi iksirler ve nadir eşya şansı." }
   - { kod: altin_kutu,  ad: Altın Kutu,  tur: kutu, yigin: 100, renk: "#ffd700", aciklama: "Hazinedar'da aç: bol Gold ve çok küçük bir şansla eşsiz eşya." }
 
+  # ---------------- Jungle taşları (Jungle etkinliğinin ilk 4 aşamasındaki yaratıklardan düşer) ----------------
+  # Kırılabilir taş: Hazinedar'da kırılınca içinden kesin bir silah ya da takı çıkar (kutular.yaml → rastgele).
+  # Düşme sıklığı siyah > mavi > kırmızı > silver; taş ne kadar değerliyse yüksek seviye, nadir ve unique şansı o kadar yüksek.
+  - { kod: jungle_tasi_siyah,   ad: Siyah Jungle Taşı,   tur: kutu, yigin: 100, renk: "#34343a", aciklama: "Hazinedar'da kır: içinden bir silah ya da takı çıkar. Çoğunlukla düşük seviye." }
+  - { kod: jungle_tasi_mavi,    ad: Mavi Jungle Taşı,    tur: kutu, yigin: 100, renk: "#3a6ae0", aciklama: "Hazinedar'da kır: içinden bir silah ya da takı çıkar. Siyah taştan daha iyi." }
+  - { kod: jungle_tasi_kirmizi, ad: Kırmızı Jungle Taşı, tur: kutu, yigin: 100, renk: "#d0302a", aciklama: "Hazinedar'da kır: içinden bir silah ya da takı çıkar. Nadir ve eşsiz eşya şansı yüksek." }
+  - { kod: jungle_tasi_silver,  ad: Silver Jungle Taşı,  tur: kutu, yigin: 100, renk: "#d8dce4", aciklama: "Hazinedar'da kır: içinden bir silah ya da takı çıkar. En değerli taş: yüksek seviye, nadir ve eşsiz eşya şansı en yüksek." }
+
   # ---------------- Binek mühürleri (sadece kutulardan ve etkinlik ödüllerinden) ----------------
   # Kullanınca binek karaktere kalıcı öğrenilir (binekler.yaml). fiyat 0: tüccara satılmaz, pazarda satılabilir.
   - { kod: at_muhru,  ad: Doru At Mührü,      tur: binek, nadir: true, kaynak: kutu, renk: "#b5651d", aciklama: "Bineği Öğren: Doru At bineğini öğrenirsin (Menü → Binek). Yürüme hızının 1,6 katı." }
