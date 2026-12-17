@@ -457,3 +457,16 @@ func TestKarar_CevikPvPDengesi(t *testing.T) {
 		}
 	}
 }
+
+// İksirler (Yavuz kararı 17.12.2026): can iksirleri 60 / 175 / 450 / 700, bekleme her yerde 3 sn.
+func TestKarar_Iksirler(t *testing.T) {
+	d := loadRepo(t)
+	for kod, hp := range map[string]int32{"kucuk_can_iksiri": 60, "orta_can_iksiri": 175, "buyuk_can_iksiri": 450, "dev_can_iksiri": 700} {
+		if it := d.Items[kod]; it == nil || it.HP != hp {
+			t.Errorf("%s %d can doldurmalı", kod, hp)
+		}
+	}
+	if b := d.Genel.Envanter.IksirBekleme; b != 3 {
+		t.Errorf("iksir_bekleme 3 sn olmalı: %v", b)
+	}
+}
