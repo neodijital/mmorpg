@@ -17,7 +17,7 @@ siniflar:
     baslangic: { guc: 14, cev: 8, zeka: 5, day: 12 }
     seviye_basi: { guc: 2, cev: 1, zeka: 0, day: 2 }
     hp: 160
-    hp_seviye_basi: 22
+    hp_seviye_basi: 16   # Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 22; PvP dengesi)
     mp: 40
     mp_seviye_basi: 4
     baslangic_esyalari: [egitim_kilici, kumas_zirh, kucuk_can_iksiri x10]

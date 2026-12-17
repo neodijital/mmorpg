@@ -76,6 +76,8 @@ public static class GameTexts
         "mana_kalkani" => "Mana Kalkanı",
         "dayaniklilik" => "Kutsandı",
         "kontrol_bagisikligi" => "Bağışık",
+        "susturma" => "Susturuldu",
+        "iyilestirme_azaltma" => "Zehirli",
         _ => code,
     };
 

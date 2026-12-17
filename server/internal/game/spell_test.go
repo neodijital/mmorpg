@@ -64,7 +64,8 @@ func TestResistFromAccessories(t *testing.T) {
 		p.inv.Equip[slot] = id
 	}
 	w.recalc(p)
-	if r := p.dv.Res; r.Fire != 60 || r.Ice != 60 || r.Lightning != 60 || r.Sword != 9 || r.Dagger != 9 {
-		t.Fatalf("tam Mithril takı: her elementte 60, savunma %%9 olmalı: %+v", r)
+	// Takı dirençleri PvP dengesi için 0,55 katı (Claude önerisi 17.12.2026): yüzük/küpe 30 → 17, kolye 60 → 33.
+	if r := p.dv.Res; r.Fire != 34 || r.Ice != 34 || r.Lightning != 33 || r.Sword != 9 || r.Dagger != 9 {
+		t.Fatalf("tam Mithril takı: alev 34, buz 34, yıldırım 33, savunma %%9 olmalı: %+v", r)
 	}
 }

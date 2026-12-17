@@ -35,6 +35,10 @@ func (w *World) handleUseSkill(p *Player, req *pb.UseSkillRequest) {
 		// Sersemken yalnız kendindeki kontrolü kaldıran skill (Demir İrade) kullanılabilir.
 		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "sersemken skill kullanılamaz")
 		return
+	case p.fx.has(gamedata.FxSilence, now) && !(sk.Temizle && sk.TargetKind() == "kendi"):
+		// Susturulmuşken (Büyü Kesen Vuruş) skill kullanılamaz; normal saldırı ve iksir serbest.
+		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "susturulmuşken skill kullanılamaz")
+		return
 	case sk.Hareket != "" && p.fx.rooted(now):
 		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "şu an hareket edemezsin")
 		return
@@ -193,10 +197,14 @@ func (w *World) skillHit(p *Player, sk *gamedata.Skill, f foe, now time.Time) {
 	landed := true
 	if sk.Tur == gamedata.SkillDamage && sk.Carpan > 0 {
 		mult := sk.Carpan
+		if f.p != nil && sk.PvpCarpan > 0 {
+			mult = sk.PvpCarpan // oyuncuya karşı ayrı çarpan (Kahraman Vuruşu, Kutsal Işık)
+		}
 		if sk.DusukCanEsik > 0 && float64(t.HP) < float64(t.MaxHP)*sk.DusukCanEsik {
 			mult = sk.DusukCanCarpan // Ölüm Darbesi
 		}
 		amount, kind := rollHit(w.data, w.rng, p.fighter(), f.fighter(), mult, sk.EkKritik, sk.Element)
+		amount = w.pvpScale(f, amount)
 		w.emitCombat(p.ID, t.ID, sk.Kod, amount, kind, t.X, t.Z)
 		landed = kind != pb.CombatKind_MISS
 		if landed {
@@ -208,9 +216,10 @@ func (w *World) skillHit(p *Player, sk *gamedata.Skill, f foe, now time.Time) {
 		return
 	}
 	for _, se := range sk.Etkiler {
-		if se.Kime != "kendi" {
-			w.applyEffect(p, t, f.fx(), se, now)
+		if se.Kime == "kendi" || (f.m != nil && !monsterEffect(se.Tur)) {
+			continue
 		}
+		w.applyEffect(p, t, f.fx(), se, now)
 	}
 }
 
@@ -275,6 +284,10 @@ func (w *World) healSkill(p *Player, sk *gamedata.Skill, targetID uint32, rng fl
 }
 
 func (w *World) healPlayer(from, t *Player, amount int32, skill string) {
+	now := time.Now()
+	if k := w.pvpHealMul(t, now) * t.fx.mul(gamedata.FxHealTaken, now); k != 1 {
+		amount = max(0, int32(math.Round(float64(amount)*k)))
+	}
 	healed := min(amount, t.MaxHP-t.HP)
 	t.HP += healed
 	t.hpDirty, t.stateDirty = true, true

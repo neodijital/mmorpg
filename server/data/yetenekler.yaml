@@ -5,6 +5,8 @@
 # carpan: saldırı gücünün katı (1.8 = saldırının 1,8 katı). İyileştirmede iyileştirme miktarı = saldırı × carpan.
 # menzil: metre; 0 yazarsan sınıfın normal saldırı menzili kullanılır.
 # bekleme: saniye. ek_kritik: kritik şansına eklenir (0.3 = +%30).
+# pvp_carpan: hedef öbür ırktan bir oyuncuysa carpan yerine bu kullanılır (yazılmazsa carpan). genel.yaml →
+#            pvp.hasar_carpani bunun üstüne ayrıca uygulanır. Canavara karşı her zaman carpan.
 # element: alev | buz | yildirim. Elementi olan skill büyü hasarı verir: %20 fazla vurur, zırh etkilemez, hedefin o
 #          elementteki direnci azaltır (kurgu 3.4, genel.yaml → dovus.buyu_carpani). Elementsiz skill fiziksel vurur.
 
@@ -43,7 +45,8 @@ yetenekler:
     tur: hasar
     alan: tek
     carpan: 3.0
-    aciklama: Bütün gücünle tek bir darbe.
+    pvp_carpan: 2.2  # Claude önerisi 17.12.2026, iç testte ayarlanacak (oyunculara karşı; canavarlara 3.0)
+    aciklama: "Bütün gücünle tek bir darbe: saldırı × 3,0 (oyunculara × 2,2)."
 
   # ---- Çevik ----  (çarpanlar 1,35 / 2,0 / 2,5: Yavuz kararı, 16.12.2026)
   - kod: hizli_bicak
@@ -67,7 +70,9 @@ yetenekler:
     tur: hasar
     alan: tek
     carpan: 2.0
-    aciklama: Zehirli bir hançerle derin yara açar.
+    etkiler:
+      - { tur: iyilestirme_azaltma, oran: -0.3, sure: 8 }  # Claude önerisi 17.12.2026, iç testte ayarlanacak (yeni)
+    aciklama: "Zehirli bir hançerle derin yara açar; hedefin aldığı iyileştirme 8 sn %30 azalır."
   - kod: golge_vurusu
     ad: Gölge Vuruşu
     sinif: cevik
@@ -142,8 +147,9 @@ yetenekler:
     tur: hasar
     alan: tek
     carpan: 1.6
+    pvp_carpan: 2.0  # Claude önerisi 17.12.2026, iç testte ayarlanacak (oyunculara karşı; canavarlara 1.6)
     element: yildirim
-    aciklama: Düşmanı yakan kutsal bir ışık.
+    aciklama: "Düşmanı yakan kutsal bir ışık: saldırı × 1,6 yıldırım (oyunculara × 2,0)."
   - kod: toplu_sifa
     ad: Toplu Şifa
     sinif: saglikci
@@ -207,7 +213,7 @@ yetenekler:
     sinif: savasci
     seviye: 30
     mp: 25
-    bekleme: 15
+    bekleme: 25  # Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 15)
     menzil: 10
     tur: hasar
     alan: tek
@@ -219,7 +225,7 @@ yetenekler:
     sinif: savasci
     seviye: 35
     mp: 30
-    bekleme: 40
+    bekleme: 45  # Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 40)
     menzil: 0
     tur: guclendirme
     alan: tek
@@ -280,8 +286,8 @@ yetenekler:
     alan: tek
     carpan: 1.3
     etkiler:
-      - { tur: zirh, oran: -0.2, sure: 8 }
-    aciklama: "Saldırı × 1,3; hedefin zırhı 8 sn %20 azalır."
+      - { tur: zirh, oran: -0.4, sure: 8 }  # Claude önerisi 17.12.2026, iç testte ayarlanacak (önce -0.2)
+    aciklama: "Saldırı × 1,3; hedefin zırhı 8 sn %40 azalır."
   - kod: geri_sicrama
     ad: Geri Sıçrama
     sinif: cevik
@@ -307,7 +313,8 @@ yetenekler:
     carpan: 1.2
     etkiler:
       - { tur: buyu_hasari, oran: -0.1, sure: 3 }
-    aciklama: "Saldırı × 1,2; hedefin büyü hasarı 3 sn %10 azalır."
+      - { tur: susturma, sure: 2 }  # Claude önerisi 17.12.2026, iç testte ayarlanacak (yeni; PvP'de kontrol etkisi, canavarlara işlemez)
+    aciklama: "Saldırı × 1,2; hedefin büyü hasarı 3 sn %10 azalır, 2 sn skill kullanamaz (susturma)."
   - kod: kor_eden_toz
     ad: Kör Eden Toz
     sinif: cevik
@@ -380,7 +387,7 @@ yetenekler:
     sinif: buyucu
     seviye: 30
     mp: 30
-    bekleme: 20
+    bekleme: 15  # Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 20)
     menzil: 0
     tur: hareket
     alan: tek
@@ -407,14 +414,16 @@ yetenekler:
     seviye: 45
     mp: 50
     bekleme: 30
-    menzil: 0
+    # Yer hedefli: oyuncu kafesi kendinden en fazla bu kadar uzağa koyar. Önce 0 yazıyordu: 0 sınıfın saldırı
+    # menzili (Büyücü 14 m) demek olduğu için davranış aynı, artık açıkça yazılı (Claude önerisi 17.12.2026, iç testte ayarlanacak).
+    menzil: 14
     tur: zayiflatma
     alan: yer
     yaricap: 6
     carpan: 0
     etkiler:
       - { tur: kok, sure: 3 }
-    aciklama: "Seçtiğin yerin 6 m çevresindeki düşmanlar 3 sn hareket edemez."
+    aciklama: "14 m'ye kadar uzakta seçtiğin yerin 6 m çevresindeki düşmanlar 3 sn hareket edemez."
   - kod: meteor
     ad: Meteor
     sinif: buyucu
@@ -492,8 +501,8 @@ yetenekler:
     alan: tek
     carpan: 0
     etkiler:
-      - { tur: yavas, oran: -0.3, sure: 6 }
-    aciklama: "Düşman 6 sn %30 yavaşlar."
+      - { tur: yavas, oran: -0.4, sure: 6 }  # Claude önerisi 17.12.2026, iç testte ayarlanacak (önce -0.3)
+    aciklama: "Düşman 6 sn %40 yavaşlar."
   - kod: diriltme
     ad: Diriltme
     sinif: saglikci
