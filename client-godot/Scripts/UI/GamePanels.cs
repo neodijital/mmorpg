@@ -646,8 +646,8 @@ public partial class InventoryWindow : GameWindow
 
 // ---------------------------------------------------------------- Karakter (statlar)
 
-/// Karakter penceresi: üstte ad/sınıf/seviye, XP ve Gold; solda dağıtılan özellikler (+ butonları),
-/// sağda savaş değerleri ve takılı eşyalardan gelen bonuslar (özellikler, dirençler, savunmalar) ile etkin etkiler.
+/// Karakter penceresi: üstte ad/sınıf/seviye, XP ve Gold; en solda ekipman (ortada karakterin 3B modeli, takılı eşya
+/// yuvaları vücuttaki yerlerinde: EquipDoll), ortada dağıtılan özellikler (+ butonları), sağda savaş değerleri ve takılı eşyalardan gelen bonuslar (özellikler, dirençler, savunmalar) ile etkin etkiler.
 /// İki sütun da kendi içinde kayar; pencere hiçbir ekranda taşmaz.
 public partial class StatsWindow : GameWindow
 {
@@ -660,8 +660,9 @@ public partial class StatsWindow : GameWindow
     Label _free;
     readonly Dictionary<StatType, RichTextLabel> _values = new Dictionary<StatType, RichTextLabel>();
     readonly List<Button> _plus = new List<Button>();
+    EquipDoll _doll;
 
-    public StatsWindow() : base("Karakter", new Vector2(1640, 800))
+    public StatsWindow() : base("Karakter", new Vector2(1880, 840))
     {
         _info = new RichTextLabel { BbcodeEnabled = true, FitContent = true, ScrollActive = false, MouseFilter = MouseFilterEnum.Ignore };
         _info.AddThemeFontSizeOverride("normal_font_size", UiTheme.FontSmall + 2);
@@ -672,8 +673,12 @@ public partial class StatsWindow : GameWindow
         cols.AddThemeConstantOverride("separation", 24);
         Body.AddChild(cols);
 
-        // Sol: özellikler
-        var left = Column(cols, 0.9f);
+        // En sol: ekipman (karakter ve takılı eşyalar)
+        _doll = new EquipDoll();
+        cols.AddChild(_doll);
+
+        // Orta: özellikler
+        var left = Column(cols, 0.72f);
         _free = UiKit.Label(left, "", UiTheme.FontSmall + 2, UiTheme.Accent);
         AddStatRow(left, StatType.StatStr, "Güç", "Savaşçı ve Çevik vuruşu");
         AddStatRow(left, StatType.StatDex, "Çeviklik", "Kritik ve isabet");
@@ -687,9 +692,10 @@ public partial class StatsWindow : GameWindow
             BbcodeEnabled = true, FitContent = true, ScrollActive = false, MouseFilter = MouseFilterEnum.Ignore,
             SizeFlagsHorizontal = SizeFlags.ExpandFill,
         };
-        _side.AddThemeFontSizeOverride("normal_font_size", UiTheme.FontSmall + 2);
-        _side.AddThemeFontSizeOverride("bold_font_size", UiTheme.FontSmall + 4);
-        _side.AddThemeConstantOverride("table_h_separation", 24);
+        // Sol tarafta ekipman bölümü de olduğu için bu sütun biraz dar: yazı bir boy küçük (adlar tek satıra sığsın).
+        _side.AddThemeFontSizeOverride("normal_font_size", UiTheme.FontSmall - 2);
+        _side.AddThemeFontSizeOverride("bold_font_size", UiTheme.FontSmall + 2);
+        _side.AddThemeConstantOverride("table_h_separation", 12);
         _side.AddThemeConstantOverride("table_v_separation", 4);
         right.AddChild(_side);
     }
@@ -725,7 +731,7 @@ public partial class StatsWindow : GameWindow
         var top = new HBoxContainer();
         col.AddChild(top);
         var l = UiKit.Label(top, name, UiTheme.FontNormal);
-        l.CustomMinimumSize = new Vector2(230, 0);
+        l.CustomMinimumSize = new Vector2(170, 0);
         l.AutowrapMode = TextServer.AutowrapMode.Off;
         var val = new RichTextLabel
         {
@@ -738,7 +744,7 @@ public partial class StatsWindow : GameWindow
         top.AddChild(val);
         UiKit.Label(col, hint, UiTheme.FontSmall - 4, UiTheme.TextDim);
         var b = UiKit.Button(row, "+", () => Client.AddStat(st, 1), UiTheme.AccentDark, UiTheme.FontLarge, 76);
-        b.CustomMinimumSize = new Vector2(96, 76);
+        b.CustomMinimumSize = new Vector2(84, 76);
         b.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         _values[st] = val;
         _plus.Add(b);
@@ -769,7 +775,7 @@ public partial class StatsWindow : GameWindow
         return g;
     }
 
-    static string Cell(string a, string b) => $"[cell]{a}[/cell][cell padding=0,0,28,0]{b}[/cell]";
+    static string Cell(string a, string b) => $"[cell]{a}[/cell][cell padding=0,0,18,0]{b}[/cell]";
     static string Bonus(int v, string prefix = "+", string suffix = "") =>
         v > 0 ? $"[color={Good}]{prefix}{v}{suffix}[/color]" : v < 0 ? $"[color=#e06060]{v}{suffix}[/color]" : $"[color={Dim}]—[/color]";
 
@@ -779,6 +785,7 @@ public partial class StatsWindow : GameWindow
         var me = Client.Me;
         var c = Client.World?.Character;
         if (me == null || c == null) return;
+        _doll.Refresh();
         var g = SumGear();
 
         string xp = me.ExpNext > 0 ? $"{me.Exp:N0} / {me.ExpNext:N0}" : "en üst seviye";

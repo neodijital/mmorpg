@@ -301,6 +301,15 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   kadar vuruş gelmeyince sıfırlanır. Oyun içi sohbete bir şey yazmaz. Kod: `pvp.go → logPvPDeath`.
 - **Boss ve nadir takı dirençleri:** aynı seviyedeki kademe takısının biraz üstü (boss ×1,1, nadir ×1,2;
   `scripts/icerik_uret.py → acc_resist_at`).
+- **Karakter penceresinde ekipman ve giyilen eşya altyapısı (0.57.0):** Karakter penceresinin solunda karakterin 3B modeli
+  durur (parmakla çevrilir), takılı eşya yuvaları vücuttaki yerlerine göre dizilidir: kask başın üstünde, küpeler baş hizasında,
+  kolye ve zırh boyun/göğüs hizasında, silah ve kemer el/bel hizasında, yüzükler parmak hizasında, eldiven ve çizme altta.
+  Yuvaya dokununca bilgi ve "Çıkar"; çantadan sürüklenen eşya bu yuvalara bırakılınca takılır. Eşyanın `model:` alanı
+  doluysa (`client-godot/Giyim/<model>.glb`) model karakterin vücudunda anatomik yerine takılır: kask başa, küpeler kulaklara,
+  kolye boyna, yüzükler parmaklara, eldiven/çizme iki ele/ayağa (sol taraf aynalanır), kemer bele; tam zırh modeli
+  karakterin iskeletine bağlanıp gövdenin yerine geçer. Soketler her karakter modelinde kendiliğinden ölçülür. Diğer oyuncular
+  da görür (sunucu `EntityInfo.gear`). Henüz `Giyim/` modeli olan eşya yok; modeller geldikçe yalnız yaml'a `model:` yazılır.
+  Ayrıntı: `client-godot/Giyim/OKU.md`; sunucusuz soket denemesi `--oto-test --giyim-soket`.
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;
   `server/guncelleme/` klasöründe daha yeni bir APK varsa "Güncelle" der ve tarayıcıyla indirtir. APK depoda tutulmaz
   (GitHub 100 MB sınırı): PR main'e birleşince GitHub Actions APK'yı derleyip GitHub Releases'e ekler, sunucunun otomatik güncelleme betiği oradan kendisi indirir.

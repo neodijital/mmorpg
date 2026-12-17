@@ -125,6 +125,7 @@ public partial class CharacterView : Node3D
         Stil.Uygula(Model, Stil.Tur.Karakter);   // ortak toon stili (silah kendi gölgelendiricisiyle sonra takılır)
         SetupAnimations();
         InitWeapon();
+        InitGear();
         _lastPos = GlobalPosition;
         if (_dead) PlayDeath(true);
         if (mount != null) SetMount(mount);
