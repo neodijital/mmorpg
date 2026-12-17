@@ -117,8 +117,8 @@ envanter:
   yuva_sayisi: 30
   # NPC'ye satışta alış fiyatının bu oranı verilir
   npc_satis_orani: 0.25
-  # İksirler arası bekleme (saniye)
-  iksir_bekleme: 2
+  # İksirler arası bekleme (saniye), her yerde aynı
+  iksir_bekleme: 3  # Yavuz kararı 17.12.2026 (önce 2): buff'lı 1'e 1 bot testinde 2 sn ile dövüşlerin çoğu bitmiyordu
   # Yeni karakter bu kadar Gold ile başlar
   baslangic_gold: 100
   # Ortak bankanın yuva sayısı (hesaptaki bütün karakterler aynı bankayı görür)

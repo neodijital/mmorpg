@@ -154,11 +154,12 @@ func TestSkillsAndPotion(t *testing.T) {
 		}
 	}
 	w.handleUseItem(p, &pb.UseItemRequest{Slot: int32(slot)})
-	if p.HP != 130 || p.inv.Count("kucuk_can_iksiri") != 9 {
+	if p.HP != min(130, 10+w.data.Items["kucuk_can_iksiri"].HP) || p.inv.Count("kucuk_can_iksiri") != 9 {
 		t.Fatalf("iksir: hp %d", p.HP)
 	}
+	hp := p.HP
 	w.handleUseItem(p, &pb.UseItemRequest{Slot: int32(slot)})
-	if p.HP != 130 {
+	if p.HP != hp || p.inv.Count("kucuk_can_iksiri") != 9 {
 		t.Fatal("iksir beklemesi olmalı")
 	}
 }

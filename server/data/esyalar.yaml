@@ -16,13 +16,13 @@
 
 esyalar:
   # ---------------- İksirler ----------------
-  - { kod: kucuk_can_iksiri,  ad: Küçük Can İksiri,  tur: iksir, hp: 120, fiyat: 15,  dukkanda: true, yigin: 1000, renk: "#d23c3c" }
-  - { kod: orta_can_iksiri,   ad: Orta Can İksiri,   tur: iksir, hp: 350, fiyat: 50,  dukkanda: true, yigin: 1000, renk: "#b01e1e" }
-  - { kod: buyuk_can_iksiri,  ad: Büyük Can İksiri,  tur: iksir, hp: 900, fiyat: 140, dukkanda: true, yigin: 1000, renk: "#8a0a0a" }
+  - { kod: kucuk_can_iksiri,  ad: Küçük Can İksiri,  tur: iksir, hp: 60, fiyat: 15,  dukkanda: true, yigin: 1000, renk: "#d23c3c" }  # Yavuz kararı 17.12.2026 (önce 120)
+  - { kod: orta_can_iksiri,   ad: Orta Can İksiri,   tur: iksir, hp: 175, fiyat: 50,  dukkanda: true, yigin: 1000, renk: "#b01e1e" }  # Yavuz kararı 17.12.2026 (önce 350)
+  - { kod: buyuk_can_iksiri,  ad: Büyük Can İksiri,  tur: iksir, hp: 450, fiyat: 140, dukkanda: true, yigin: 1000, renk: "#8a0a0a" }  # Yavuz kararı 17.12.2026 (önce 900)
   - { kod: kucuk_mana_iksiri, ad: Küçük Mana İksiri, tur: iksir, mp: 80,  fiyat: 15,  dukkanda: true, yigin: 1000, renk: "#3c64d2" }
   - { kod: orta_mana_iksiri,  ad: Orta Mana İksiri,  tur: iksir, mp: 250, fiyat: 50,  dukkanda: true, yigin: 1000, renk: "#1e3cb0" }
   # Kurgu belgesi 13.4 ve 14: 40. seviye için Dev Can ve Büyük Mana, 55. seviye için Dev Mana (Kül Dağları).
-  - { kod: dev_can_iksiri,    ad: Dev Can İksiri,    tur: iksir, hp: 2000, fiyat: 350, dukkanda: true, yigin: 1000, renk: "#6a0000" }
+  - { kod: dev_can_iksiri,    ad: Dev Can İksiri,    tur: iksir, hp: 700, fiyat: 350, dukkanda: true, yigin: 1000, renk: "#6a0000" }  # Yavuz kararı 17.12.2026 (önce 2000)
   - { kod: buyuk_mana_iksiri, ad: Büyük Mana İksiri, tur: iksir, mp: 600,  fiyat: 140, dukkanda: true, yigin: 1000, renk: "#0a2a8a" }
   - { kod: dev_mana_iksiri,   ad: Dev Mana İksiri,   tur: iksir, mp: 1200, fiyat: 320, dukkanda: true, yigin: 1000, renk: "#06185a" }
 
