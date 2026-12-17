@@ -30,7 +30,9 @@
 //   --efekt: sunucusuz; Hazinedar'da kutu açma ve Demirci'de yükseltme (başarılı / yandı) efektinin karelerini alır
 //   --kale: hazır kale (vadi_kale.glb): doğuş, havadan kale/anıt/Agora/kapı, her NPC'nin yanında "Aç" düğmesi, düğmeyle
 //           dükkânı açma, güney kapısının dışı, büyük harita
+//   --meydan: kalenin ortasındaki açık meydan ve pazar (kale_meydan.py): havadan, kuş bakışı, pazarın içinden, doğuş, büyük harita
 //   --yuvalar: skill/iksir yuvalarını sürükle-bırak ile düzenleme ve Saldır/Durdur butonu
+//   --yuva-modu: skill barının sol altındaki Normal / PvP seçimi; iki modun yuva dizilişi ayrı saklanır
 //   --gorevler: Menü → Görevler penceresi; bir yaban domuzu kesip görev sayacının ilerlediğini gösterir
 //   --pvp: PvP haritası (Savaş Ovası, Harita/savas.glb): şehirdeki geçitten Savaş Ovası'na geçer, kampta oyuncu gözünden,
 //          kamptan çıkış, havadan ada, iki kamp ve büyük harita. Karakter genel.yaml → pvp.min_seviye'de olmalı.
@@ -151,6 +153,7 @@ public partial class DevAutomation : Node
             else if (a.StartsWith("--manzara")) { await Scenery(ui, client); return; }
             else if (a == "--pazar") { await BazaarTour(ui, client); return; }
             else if (a == "--yuvalar") { await ActionBarTest(ui, client); return; }
+            else if (a == "--yuva-modu") { await BarModeTest(ui, client); return; }
             else if (a == "--yer-buyu") { await GroundSpellTest(ui, client); return; }
             else if (a == "--gorevler") { await QuestLogTest(ui, client); return; }
             else if (a == "--harita-gorevleri") { await MapQuestTest(ui, client); return; }
@@ -161,6 +164,7 @@ public partial class DevAutomation : Node
             else if (a == "--kaya") { await RockTour(); return; }
             else if (a == "--ada") { await IslandTour(ui); return; }
             else if (a == "--kale") { await CitadelTour(ui); return; }
+            else if (a == "--meydan") { await PlazaTour(ui); return; }
             else if (a == "--kopru") { await BridgeTour(ui); return; }
             else if (a == "--pvp") { await PvpTour(ui, client); return; }
 
@@ -1065,6 +1069,64 @@ public partial class DevAutomation : Node
         if (LocalPlayer.Instance.AutoTarget != null) throw new Exception("durdurunca hâlâ canavara yürüyor");
     }
 
+    /// --yuva-modu: Normal / PvP seçimi. PvP'de dizilişi değiştir, Normal'e dön: Normal'inki aynı kalmalı;
+    /// tekrar PvP'ye geçince PvP dizilişi geri gelmeli. Seçim ve dizilişler kayıttan da aynı yüklenmeli.
+    async Task BarModeTest(GameUI ui, GameClient client)
+    {
+        var hud = ui.Hud;
+        for (int i = 0; i < 50 && client.Me == null; i++) await Wait(0.1);
+        async Task Tap(Control c)
+        {
+            var p = c.GetGlobalRect().GetCenter();
+            Touch(4, p, true);
+            await Wait(0.08);
+            Touch(4, p, false);
+            await Wait(0.4);
+        }
+        if (hud.PvpMode) { hud.SetPvpMode(false, false); await Wait(0.3); }
+        var normal = (string[])hud.ActionBar.Clone();
+        GD.Print("[OTO-TEST] Normal diziliş: " + string.Join(",", normal));
+        await Shot("mod_normal");
+
+        await Tap(hud.ModeSwitchButton);
+        GD.Print($"[OTO-TEST] dokunuştan sonra PvP={hud.PvpMode}");
+        if (!hud.PvpMode) throw new Exception("seçime dokununca PvP'ye geçmedi");
+        await Shot("mod_pvp_ilk");
+
+        // PvP dizilişini yetenekler penceresinde değiştir: 1. ve 3. yuva yer değiştirsin, 4. yuva boşalsın.
+        hud.OpenActionEditor();
+        await Wait(0.5);
+        await Shot("mod_pvp_duzenle");
+        var bar = (string[])hud.ActionBar.Clone();
+        (bar[0], bar[2]) = (bar[2], bar[0]);
+        bar[3] = "";
+        hud.BarEditor.SetBar(bar);
+        await Wait(0.2);
+        // Penceredeki seçimle Normal'e dön, sonra tekrar PvP.
+        await Tap(hud.BarEditor.ModeButton);
+        if (hud.PvpMode) throw new Exception("penceredeki seçim Normal'e geçirmedi");
+        if (string.Join(",", hud.ActionBar) != string.Join(",", normal)) throw new Exception("Normal diziliş PvP'deki değişiklikten etkilendi");
+        await Shot("mod_duzenle_normal");
+        await Tap(hud.BarEditor.ModeButton);
+        hud.BarEditor.Close();
+        await Wait(0.3);
+        var pvp = (string[])hud.ActionBar.Clone();
+        GD.Print("[OTO-TEST] PvP diziliş: " + string.Join(",", pvp));
+        if (string.Join(",", pvp) != string.Join(",", bar)) throw new Exception("PvP dizilişi saklanmadı");
+        await Shot("mod_pvp_sonra");
+
+        // Kayıttan okuma: Settings'te iki ayrı anahtar ve son mod.
+        long id = client.World.Character.Id;
+        if (string.Join(",", Settings.GetActionBar(id, true)) != string.Join(",", bar)) throw new Exception("PvP kaydı yanlış");
+        if (Settings.GetActionBar(id, false) is string[] sn && string.Join(",", sn) != string.Join(",", normal)) throw new Exception("Normal kaydı yanlış");
+        if (!Settings.GetPvpMode(id)) throw new Exception("mod kaydedilmedi");
+
+        await Tap(hud.ModeSwitchButton);
+        if (hud.PvpMode || string.Join(",", hud.ActionBar) != string.Join(",", normal)) throw new Exception("Normal'e dönüş yanlış");
+        await Shot("mod_normal_geri");
+        GD.Print("[OTO-TEST] yuva modu testi tamam");
+    }
+
     /// --yer-buyu (büyücü, GM ile en üst seviye: --isim=<genel.yaml → gm>): yetenekler penceresi ekrana sığar ve
     /// kayar, dokununca bilgi kartı; Meteor'da yere daire, menzil dışına atılmaz, içine atılınca canavar vurulur.
     async Task GroundSpellTest(GameUI ui, GameClient client)
@@ -1746,6 +1808,61 @@ public partial class DevAutomation : Node
         if (lp.X > 215) throw new Exception("köprüden karşıya geçilemedi");
     }
 
+    async Task PlazaTour(GameUI ui)
+    {
+        for (int i = 0; i < 100 && Terrain.ForMap(1) == null; i++) await Wait(0.1);
+        await Wait(3.0);
+        await Shot("meydan_01_dogus");
+        var cam = CameraRig.Instance;
+        float y0 = cam.Yaw;
+        cam.Yaw = y0 + 120f;
+        await Wait(1.0);
+        await Shot("meydan_02_dogus_pazara");
+        cam.Yaw = y0;
+        void Range(Node n, float end)
+        {
+            if (n is GeometryInstance3D gi) gi.VisibilityRangeEnd = end;
+            foreach (var ch in n.GetChildren()) Range(ch, end);
+        }
+        var harita = GetTree().Root.FindChild("Harita1", true, false);
+        if (harita != null) Range(harita, 0f);
+        ui.Hud.Visible = false;
+        var city = NetworkManager.Instance.Client.Data.City;
+        var b = new Vector3(city.BazaarCenter.X, 0, city.BazaarCenter.Z);
+        var c = new Vector3(542, 0, 452);
+        var air = new Camera3D { Fov = 55, Far = 3000 };
+        GetTree().Root.AddChild(air);
+        var views = new (string name, Vector3 eye, Vector3 at)[]
+        {
+            ("meydan_03_hava_guney", c + new Vector3(0, 120, 250), c + new Vector3(0, 0, -10)),
+            ("meydan_04_kus_bakisi", b + new Vector3(0, 120, 45), b),
+            ("meydan_05_pazar_guneyden", b + new Vector3(0, 16, 48), b + new Vector3(0, 0, -10)),
+            ("meydan_06_pazar_kuzeybatidan", b + new Vector3(-40, 14, -36), b + new Vector3(5, 0, 5)),
+            ("meydan_07_pazar_ici", b + new Vector3(-3, 2.2f, 22), b + new Vector3(-3, 1.6f, -10)),
+        };
+        foreach (var v in views)
+        {
+            air.GlobalPosition = v.eye;
+            air.MakeCurrent();
+            air.LookAt(v.at);
+            await Wait(1.5);
+            await Shot(v.name);
+        }
+        air.QueueFree();
+        if (harita != null) Range(harita, 700f);
+        ui.Hud.Visible = true;
+        await Wait(0.5);
+        await WalkTo(new Vector3(b.X - 4, 0, b.Z - city.BazaarDepth / 2 - 6), 1.5f);
+        await WalkTo(new Vector3(b.X, 0, b.Z), 1.5f);
+        cam.Yaw = y0 + 180f;
+        await Wait(1.2);
+        await Shot("meydan_08_pazarda_yuruyus");
+        ui.Hud.ToggleWorldMap();
+        await Wait(1.0);
+        await Shot("meydan_09_buyuk_harita");
+        ui.Hud.ToggleWorldMap();
+    }
+
     async Task CitadelTour(GameUI ui)
     {
         var cam = CameraRig.Instance;
@@ -1771,7 +1888,7 @@ public partial class DevAutomation : Node
             ("kale_02_hava_guney", c + new Vector3(0, 120, 250), c + new Vector3(0, 0, -10)),
             ("kale_03_hava_vadi", c + new Vector3(-420, 330, 420), c + new Vector3(40, 0, -60)),
             ("kale_04_anit", c + new Vector3(-8, 22, -18), c + new Vector3(-30, 8, -70)),
-            ("kale_05_agora", c + new Vector3(8, 30, -20), c + new Vector3(8, 0, 66)),
+            ("kale_05_agora", c + new Vector3(9, 30, 55), c + new Vector3(9, 0, 5)),   // şehrin ortasındaki pazar
             ("kale_06_guney_kapisi", c + new Vector3(-7, 9, 150), c + new Vector3(-7, 6, 100)),
             ("kale_07_meydan", c + new Vector3(30, 18, 20), c + new Vector3(-30, 4, -10)),
         };
@@ -1795,7 +1912,7 @@ public partial class DevAutomation : Node
             ("hazinedar", new[] { new Vector3(521, 0, 417) }),
             ("bankaci", new[] { new Vector3(527, 0, 415), new Vector3(531, 0, 411), new Vector3(539, 0, 399), new Vector3(547, 0, 391) }),
             ("tuccar", new[] { new Vector3(549, 0, 395), new Vector3(553, 0, 399), new Vector3(587, 0, 397), new Vector3(597, 0, 405), new Vector3(609, 0, 417), new Vector3(613, 0, 445) }),
-            ("tellal", new[] { new Vector3(605, 0, 470), new Vector3(596, 0, 500), new Vector3(551, 0, 499) }), // geçit taşlarının güneyinden
+            ("tellal", new[] { new Vector3(596, 0, 440), new Vector3(570, 0, 432), new Vector3(553, 0, 433) }), // Agora'nın kuzey girişi
             ("kahya", new[] { new Vector3(521, 0, 499), new Vector3(511, 0, 489), new Vector3(505, 0, 481), new Vector3(503, 0, 467) }),
             ("demirci", new[] { new Vector3(485, 0, 449) }),
         };

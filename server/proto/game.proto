@@ -867,7 +867,7 @@ message RewardState {
   bool login_claimed = 3;   // bugünkü ödül alındı mı
   repeated QuestInfo quests = 4;
   int64 next_reset_ms = 5;  // görevlerin yenileneceği an (Unix ms)
-  repeated MapQuestInfo map_quests = 6; // her bölümün sıradaki tek seferlik görevi (istemci 0.48.0+)
+  repeated MapQuestInfo map_quests = 6; // her bölümün sıradaki tek seferlik görevi (istemci 0.49.0+)
 }
 
 // Harita görevi (gorevler.yaml → harita_gorevleri): her bölümün o anki görevi ya da bölüm bittiyse done.

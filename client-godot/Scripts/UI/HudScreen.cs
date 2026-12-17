@@ -75,11 +75,17 @@ public partial class HudScreen : UiScreen
     static readonly string[] SlotKeys = { "1", "2", "3", "4", "Q", "E" };
     readonly ActionButton[] _slots = new ActionButton[6];
     string[] _bar = new string[6];
+    // İki ayrı diziliş: canavar keserken (Normal) ve karşı ırka saldırırken (PvP). _bar seçili olanı gösterir.
+    string[] _barNormal = new string[6], _barPvp = new string[6];
+    bool _pvpMode;
+    ModeSwitch _modeSwitch;
     long _barChar = long.MinValue;
     List<SkillDef> _skillDefs = new List<SkillDef>();
     public string[] ActionBar => _bar;
     public ActionButton SlotButton(int i) => _slots[i];
     public ActionBarEditor BarEditor => _barEditor;
+    public bool PvpMode => _pvpMode;
+    public ModeSwitch ModeSwitchButton => _modeSwitch;
     readonly List<GameWindow> _windows = new List<GameWindow>();
     public NpcPrompt NpcPrompt { get; private set; }
     double _nextRefresh;
@@ -100,7 +106,7 @@ public partial class HudScreen : UiScreen
         // Sol: sohbet.
         Chat = new ChatPanel { Name = "Sohbet" };
         AddChild(Chat);
-        UiKit.Corner(Chat, 0f, 0f, new Vector2(20, 222), new Vector2(760, 330));
+        UiKit.Corner(Chat, 0f, 0f, new Vector2(20, 222), new Vector2(620, 270));
 
         BuildTarget();
 
@@ -226,8 +232,10 @@ public partial class HudScreen : UiScreen
         AddChild(_barEditor);
         _barEditor.Slots = _slots;
         _barEditor.GetBar = () => _bar;
-        _barEditor.SetBar = b => { _bar = b; SaveBar(); ApplySlots(); };
-        _barEditor.OnReset = () => { _bar = DefaultBar(); SaveBar(); ApplySlots(); _barEditor.Refresh(); };
+        _barEditor.SetBar = b => { _bar = b; if (_pvpMode) _barPvp = b; else _barNormal = b; SaveBar(); ApplySlots(); };
+        _barEditor.OnReset = () => { _barEditor.SetBar(DefaultBar()); _barEditor.Refresh(); };
+        _barEditor.GetPvp = () => _pvpMode;
+        _barEditor.SetPvp = p => SetPvpMode(p, false);
         _gameMenu.OnSkills = OpenActionEditor;
         _gameMenu.OnParty = () => Toggle(Party);
         _gameMenu.OnMounts = () => Toggle(Mounts);
@@ -239,7 +247,7 @@ public partial class HudScreen : UiScreen
         AddChild(_settings);
         _gameMenu.OnSettings = OpenSettings;
 
-        _touch.Blockers.AddRange(new Control[] { _playerPanel, Chat, _topRight, _miniMap, _questTracker, _worldMap, _gameMenu, _death, Popup, EventInvite, _barEditor, _editBar, _settings, PartyInvite, _partyInviteBtn, TradeInvite, _tradeBtn });
+        _touch.Blockers.AddRange(new Control[] { _playerPanel, Chat, _topRight, _miniMap, _questTracker, _worldMap, _gameMenu, _death, Popup, EventInvite, _barEditor, _editBar, _modeSwitch, _settings, PartyInvite, _partyInviteBtn, TradeInvite, _tradeBtn });
         _touch.Blockers.Add(PartyFrame);
         foreach (var w in _windows) _touch.Blockers.Add(w);
         _touch.Blockers.Add(Chest);
@@ -374,6 +382,13 @@ public partial class HudScreen : UiScreen
         anchor.AddChild(_editBar);
         _editBar.MouseFilter = MouseFilterEnum.Stop;
         _editBar.Position = At(226, 480) - new Vector2(42, 42);
+
+        // Skill bölümünün sol altı: Normal / PvP seçimi. Her modun yuva dizilişi ayrı saklanır.
+        _modeSwitch = new ModeSwitch(new Vector2(260, 72)) { Name = "YuvaModu" };
+        _modeSwitch.MouseFilter = MouseFilterEnum.Stop;
+        _modeSwitch.OnChange = p => SetPvpMode(p, true);
+        anchor.AddChild(_modeSwitch);
+        _modeSwitch.Position = new Vector2(-120, box - 66);
 
         // Yere atılan büyü (Meteor...): nişan alırken üstte ne yapılacağı ve İptal.
         _aimBar = new PanelContainer { Visible = false };
@@ -563,6 +578,7 @@ public partial class HudScreen : UiScreen
             case Key.I: Toggle(Inventory); break;
             case Key.C: Toggle(Stats); break;
             case Key.Tab: pc?.ClearTarget(); break;
+            case Key.P: SetPvpMode(!_pvpMode, true); break;
             default: return;
         }
         GetViewport().SetInputAsHandled();
@@ -598,16 +614,35 @@ public partial class HudScreen : UiScreen
         return b;
     }
 
-    /// Karakter değişince kayıtlı dizilişi yükle; sınıfa ait olmayan ya da tekrarlanan içerik boşalır.
+    /// Karakter değişince iki modun kayıtlı dizilişini ve son seçili modu yükle.
     void LoadBar(long charId)
     {
         _barChar = charId;
-        var saved = Settings.GetActionBar(charId);
-        if (saved == null || saved.Length != 6)
-        {
-            _bar = DefaultBar();
-            return;
-        }
+        _barNormal = ValidBar(Settings.GetActionBar(charId, false)) ?? DefaultBar();
+        // PvP dizilişi hiç kaydedilmemişse Normal'in kopyasıyla başlar.
+        _barPvp = ValidBar(Settings.GetActionBar(charId, true)) ?? (string[])_barNormal.Clone();
+        _pvpMode = Settings.GetPvpMode(charId);
+        _bar = _pvpMode ? _barPvp : _barNormal;
+        _modeSwitch?.Set(_pvpMode);
+    }
+
+    /// Normal / PvP arasında geçiş. Yuvalar o modun dizilişine döner; seçim karakter başına saklanır.
+    public void SetPvpMode(bool pvp, bool toast)
+    {
+        PlayerCombat.Instance?.CancelAim();
+        _pvpMode = pvp;
+        _bar = pvp ? _barPvp : _barNormal;
+        _modeSwitch?.Set(pvp);
+        if (_barChar != long.MinValue) Settings.SetPvpMode(_barChar, pvp);
+        ApplySlots();
+        if (_barEditor.Visible) _barEditor.Refresh();
+        if (toast) Ui.Toast(pvp ? "PvP modu: karşı ırka karşı skill dizilişi" : "Normal mod: canavar avı skill dizilişi");
+    }
+
+    /// Kayıtlı dizilişi denetle: sınıfa ait olmayan ya da tekrarlanan içerik boşalır. Bozuksa null.
+    string[] ValidBar(string[] saved)
+    {
+        if (saved == null || saved.Length != 6) return null;
         var seen = new HashSet<string>();
         for (int i = 0; i < 6; i++)
         {
@@ -617,12 +652,12 @@ public partial class HudScreen : UiScreen
                 foreach (var sk in _skillDefs) if (SkillAction(sk.Id) == a) ok = true;
             if (!ok || !seen.Add(a)) saved[i] = "";
         }
-        _bar = saved;
+        return saved;
     }
 
     void SaveBar()
     {
-        if (_barChar != long.MinValue) Settings.SetActionBar(_barChar, _bar);
+        if (_barChar != long.MinValue) Settings.SetActionBar(_barChar, _bar, _pvpMode);
     }
 
     /// Yuvaların görünüşünü içeriğe göre ayarla (ikon, kilit, MP rozeti).

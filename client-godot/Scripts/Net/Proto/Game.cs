@@ -32038,7 +32038,7 @@ namespace Mmo.Net.Proto {
         = pb::FieldCodec.ForMessage(50, global::Mmo.Net.Proto.MapQuestInfo.Parser);
     private readonly pbc::RepeatedField<global::Mmo.Net.Proto.MapQuestInfo> mapQuests_ = new pbc::RepeatedField<global::Mmo.Net.Proto.MapQuestInfo>();
     /// <summary>
-    /// her bölümün sıradaki tek seferlik görevi (istemci 0.48.0+)
+    /// her bölümün sıradaki tek seferlik görevi (istemci 0.49.0+)
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]

@@ -7381,7 +7381,7 @@ type RewardState struct {
 	LoginClaimed  bool                   `protobuf:"varint,3,opt,name=login_claimed,json=loginClaimed,proto3" json:"login_claimed,omitempty"` // bugünkü ödül alındı mı
 	Quests        []*QuestInfo           `protobuf:"bytes,4,rep,name=quests,proto3" json:"quests,omitempty"`
 	NextResetMs   int64                  `protobuf:"varint,5,opt,name=next_reset_ms,json=nextResetMs,proto3" json:"next_reset_ms,omitempty"` // görevlerin yenileneceği an (Unix ms)
-	MapQuests     []*MapQuestInfo        `protobuf:"bytes,6,rep,name=map_quests,json=mapQuests,proto3" json:"map_quests,omitempty"`          // her bölümün sıradaki tek seferlik görevi (istemci 0.48.0+)
+	MapQuests     []*MapQuestInfo        `protobuf:"bytes,6,rep,name=map_quests,json=mapQuests,proto3" json:"map_quests,omitempty"`          // her bölümün sıradaki tek seferlik görevi (istemci 0.49.0+)
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }

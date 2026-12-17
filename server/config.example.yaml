@@ -26,7 +26,7 @@ login:
   max_registrations_per_hour: 20   # bir IP'den; botla test ederken 0 (sınırsız) yap
   start_map_id: 1
   # Yeni karakterler şehrin dirilme noktasında doğar (data/genel.yaml → sehir.x/z); bu ikisi yalnız o dosya okunamazsa kullanılır.
-  start_x: 524
+  start_x: 520
   start_z: 440
 
 game:
