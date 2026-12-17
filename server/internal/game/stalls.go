@@ -2,6 +2,7 @@ package game
 
 import (
 	"fmt"
+	"math"
 	"sort"
 	"strings"
 	"time"
@@ -26,6 +27,7 @@ type Stall struct {
 	title  string
 	slot   int // meydandaki yerinin sırası (pazar.alan.Slots), -1 = yer yok (meydan dolu)
 	since  time.Time
+	nextAd time.Time // tabelasının Pazar sohbetinde bir sonraki duyurusu (sıfır: ilk fırsatta)
 }
 
 // SellerInfo, satıcının tezgâhta görünen bilgisi (sınıf, ırk, seviye). Sunucu açılışında veritabanından,
@@ -43,6 +45,7 @@ func (w *World) LoadStalls(info map[int64]SellerInfo) {
 		w.sellerInfo[id] = si
 	}
 	w.syncAllStalls()
+	w.stallsLoaded = true
 	w.log.Info("pazar meydanı kuruldu", "tezgah", len(w.stalls), "meydan", w.data.Genel.Pazar.Alan.Ad)
 }
 
@@ -129,6 +132,12 @@ func (w *World) syncStall(charID int64) {
 			return // meydan dolu: ilanlar yine de menüdeki pazarda görünür
 		}
 		st = &Stall{charID: charID, slot: slot, since: time.Now()}
+		if !w.stallsLoaded {
+			// Açılışta bütün tezgâhlar aynı anda duyurulmasın: ilk duyuruları aralığa yayılır.
+			if iv := w.stallAdInterval(); iv > 0 {
+				st.nextAd = st.since.Add(time.Duration(w.rng.Int64N(int64(iv))))
+			}
+		}
 		w.stalls[charID] = st
 	} else if st.Name == name && st.title == info.Title && st.HP == int32(n) && st.Level == info.Level &&
 		sameWares(st.Wares, wares) {
@@ -190,11 +199,16 @@ func (w *World) handleStallTitle(p *Player, seq uint32, req *pb.StallTitleReques
 	w.sellerInfo[p.char.ID] = info
 	w.saver.Market(&store.MarketOp{StallTitles: []store.StallTitle{{CharacterID: p.char.ID, Title: title}}})
 	w.syncStall(p.char.ID)
+	if st := w.stalls[p.char.ID]; st != nil && title != "" {
+		st.nextAd = time.Time{} // yeni tabela hemen duyurulsun
+	}
 	msg := "Tabelan kaldırıldı."
 	if title != "" {
 		msg = fmt.Sprintf("Tabelan: \"%s\"", title)
 		if w.stalls[p.char.ID] == nil {
 			msg += " (pazara bir eşya koyunca tezgâhın meydanda kurulur)"
+		} else if w.stallAdInterval() > 0 {
+			msg += fmt.Sprintf(" · Pazar sohbetinde %g dakikada bir, tezgâhının yeriyle duyurulur.", w.data.Genel.Pazar.TabelaDuyuruDk)
 		}
 	}
 	w.marketResp(p, seq, stallTitleResp(pb.ResultCode_OK, msg, title))
@@ -295,4 +309,41 @@ func (w *World) tellalLine(now time.Time) string {
 // isStallName: aranan satıcı adı ile ilan sahibinin adı aynı mı (Türkçe küçük harfle).
 func sameName(a, b string) bool {
 	return trLower.String(strings.TrimSpace(a)) == trLower.String(strings.TrimSpace(b))
+}
+
+func (w *World) stallAdInterval() time.Duration {
+	return time.Duration(w.data.Genel.Pazar.TabelaDuyuruDk * float64(time.Minute))
+}
+
+// stallAdText: tezgâhın Pazar sohbetindeki duyurusu: satıcı, tabelası, meydanın adı ve koordinatı.
+func (w *World) stallAdText(st *Stall) string {
+	return fmt.Sprintf("%s tezgâhı: \"%s\" · %s (%d, %d)", st.Name, st.title, w.data.Genel.Pazar.Alan.Ad,
+		int(math.Round(float64(st.X))), int(math.Round(float64(st.Z))))
+}
+
+// stallAds: tabelası olan tezgâhların tabelasını sırası gelince Pazar sohbetine yazar (meydanın duyurusu olarak).
+// Satıcı oyunda olmasa da tezgâhı durduğu sürece duyurulur. Bir tikte en fazla 3 duyuru (sohbet taşmasın).
+func (w *World) stallAds(now time.Time) {
+	iv := w.stallAdInterval()
+	if iv <= 0 {
+		return
+	}
+	ids := make([]int64, 0, len(w.stalls))
+	for id := range w.stalls {
+		ids = append(ids, id)
+	}
+	sort.Slice(ids, func(i, j int) bool { return w.stalls[ids[i]].nextAd.Before(w.stalls[ids[j]].nextAd) })
+	sent := 0
+	for _, id := range ids {
+		st := w.stalls[id]
+		if st.title == "" || now.Before(st.nextAd) {
+			continue
+		}
+		if sent == 3 {
+			break
+		}
+		w.tradeChat(w.data.Genel.Pazar.Alan.Ad, w.stallAdText(st), "")
+		st.nextAd = now.Add(iv)
+		sent++
+	}
 }

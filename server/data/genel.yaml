@@ -149,6 +149,9 @@ pazar:
   tellal_araligi: 50
   # Tezgâh tabelası en fazla bu kadar harf.
   tabela_uzunlugu: 32
+  # Tezgâhın üstünde yazı yok: tabelası (ilan yazısı) bu kadar dakikada bir Pazar sohbetinde koordinatıyla duyurulur.
+  # Tabela yazılınca hemen bir kez duyurulur (Yavuz kararı, 17.12.2026). 0 = duyurulmaz.
+  tabela_duyuru_dk: 5
 
 drop:
   # Kurgu belgesi "10.3": oyuncu canavardan bu kadar ve daha fazla yüksek seviyeliyse

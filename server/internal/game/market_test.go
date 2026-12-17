@@ -1,6 +1,9 @@
 package game
 
 import (
+	"fmt"
+	"math"
+	"strings"
 	"testing"
 	"time"
 
@@ -241,5 +244,42 @@ func TestStallWares(t *testing.T) {
 	w.syncStall(7)
 	if st.ID == oldID || st.info().StallWares[0].ItemId != "kucuk_mana_iksiri" {
 		t.Fatalf("ilan satılınca vitrin güncellenmeli: %v", st.info().StallWares)
+	}
+}
+
+// Tabela, tezgâhın koordinatıyla Pazar sohbetinde duyurulur: yazılınca hemen, sonra aralıkla.
+func TestStallAds(t *testing.T) {
+	w := testWorld()
+	w.data.Genel.Pazar.TabelaDuyuruDk = 5
+	seller, cs := join(t, w, 1, "Satıcı", 100, 100)
+	seller.inv.Add(w.data, "kucuk_can_iksiri", 5)
+	w.handleMarketList(seller, 1, &pb.MarketListRequest{Slot: slotOf(seller, "kucuk_can_iksiri"), Count: 5, Price: 50})
+	w.handleStallTitle(seller, 2, &pb.StallTitleRequest{Title: "Ucuz iksir!"})
+	st := w.stalls[seller.char.ID]
+	now := time.Now()
+	ads := func(at time.Time) (out []string) {
+		w.stallAds(at)
+		for {
+			var env *pb.Envelope
+			select {
+			case env = <-cs.in:
+			case <-time.After(50 * time.Millisecond):
+				return
+			}
+			if m := env.GetChatMsg(); m != nil && m.Channel == pb.ChatChannel_CHAT_TRADE && strings.Contains(m.Text, "tezgâhı:") {
+				out = append(out, m.Text)
+			}
+		}
+	}
+	got := ads(now)
+	want := fmt.Sprintf("Satıcı tezgâhı: \"Ucuz iksir!\" · %s (%d, %d)", w.data.Genel.Pazar.Alan.Ad, int(math.Round(float64(st.X))), int(math.Round(float64(st.Z))))
+	if len(got) != 1 || got[0] != want {
+		t.Fatalf("tabela hemen duyurulmalı: %q, beklenen %q", got, want)
+	}
+	if got := ads(now.Add(4 * time.Minute)); len(got) != 0 {
+		t.Fatalf("5 dakika dolmadan tekrar duyurulmamalı: %q", got)
+	}
+	if got := ads(now.Add(5*time.Minute + time.Second)); len(got) != 1 {
+		t.Fatalf("5 dakikada bir duyurulmalı: %q", got)
 	}
 }

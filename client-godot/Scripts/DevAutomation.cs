@@ -574,8 +574,10 @@ public partial class DevAutomation : Node
             if (r.Result == ResultCode.Ok) listed++;
             await Wait(0.3);
         }
-        await client.StallTitleAsync("Parşömen burada");
-        await Wait(1.5);
+        var tr = await client.StallTitleAsync("Parşömen burada");
+        GD.Print("[OTO-TEST] tabela: " + tr.Message);
+        await Wait(2.5);
+        await Shot("pazar_duyurusu");
         RemoteEntity mine = null;
         for (int i = 0; i < 30 && mine == null; i++) { mine = Nearest(EntityKind.Stall, x => x.DisplayName == _myName); await Wait(0.2); }
         if (mine == null) throw new Exception("kendi tezgâhı bulunamadı");
@@ -600,6 +602,25 @@ public partial class DevAutomation : Node
         cam.Distance = 9f; cam.Pitch = 14f;
         await Wait(1.0);
         await Shot("tezgah_vitrin_yakin");
+        // Yeni masa modeli: kamera tezgâhın kendisine, çapraz önden.
+        {
+            var me = LocalPlayer.Instance;
+            var keep = cam.Target;
+            var focus = new Node3D();
+            mine.AddChild(focus);
+            focus.Position = new Vector3(0, 0, 0.5f);
+            cam.Target = focus;
+            float y0 = cam.Yaw;
+            cam.Yaw = Mathf.RadToDeg(Mathf.Atan2(front.X, front.Z)) + 30f;
+            cam.Distance = 5.5f; cam.Pitch = 22f;
+            ui.Hud.Visible = false;
+            await Wait(1.5);
+            await Shot("tezgah_model");
+            ui.Hud.Visible = true;
+            cam.Target = keep; cam.Yaw = y0; cam.Distance = 9f; cam.Pitch = 14f;
+            focus.QueueFree();
+            await Wait(0.5);
+        }
         // Vitrindeki ikona dokun: pazar açılmadan eşyanın kartı çıkmalı. İkonu ekranda tarayarak bul (2. ikon).
         {
             var c3 = GetViewport().GetCamera3D();

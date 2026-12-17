@@ -147,8 +147,9 @@ public partial class RemoteEntity : Node3D
                 _stall.Setup(info.Name, info.Class, info.Title, info.Hp, info.Faction);
                 _stall.SetWares(info.StallWares, info.Name, info.Title);
                 TopHeight = _stall.Height;
-                Tag.Set(info.Name, new Color(0.45f, 0.9f, 0.85f));
-                Tag.SetTitle(string.IsNullOrWhiteSpace(info.Title) ? $"Tezgâh · {info.Hp} mal" : $"{info.Title} · {info.Hp} mal");
+                // Üstünde yazı yok (Yavuz, 17.12.2026): tabela Pazar sohbetinde koordinatıyla duyurulur.
+                Tag.Set("", new Color(0.45f, 0.9f, 0.85f));
+                Tag.SetTitle("");
                 Radius = 1.4f;
                 break;
             case EntityKind.Chest:
