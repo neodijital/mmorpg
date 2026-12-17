@@ -75,7 +75,7 @@ Yavuz 17.12.2026: Mixamo ve elle indirme şimdilik yok. Kendimizin indirebildiğ
 İsteğe bağlı: Mixamo ile animasyon eklenirse `Canavarlar/mixamo/<model>/model.fbx` + `bekle/yuru/kos/saldiri/darbe/olum.fbx`
 konduğunda oyun kendiliğinden kullanır (kod hazır, `MonsterView.MixamoYukle`). Şu an kullanılmıyor.
 
-## Aralık 2026 üçüncü paket (istemci 0.60.0, Yavuz'un yüklediği modeller)
+## Aralık 2026 üçüncü paket (istemci 0.61.0, Yavuz'un yüklediği modeller)
 
 | Dosya | Kaynak | Üçgen | Kullanan canavarlar |
 |---|---|---|---|

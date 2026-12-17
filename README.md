@@ -310,7 +310,7 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   karakterin iskeletine bağlanıp gövdenin yerine geçer. Soketler her karakter modelinde kendiliğinden ölçülür. Diğer oyuncular
   da görür (sunucu `EntityInfo.gear`). Henüz `Giyim/` modeli olan eşya yok; modeller geldikçe yalnız yaml'a `model:` yazılır.
   Ayrıntı: `client-godot/Giyim/OKU.md`; sunucusuz soket denemesi `--oto-test --giyim-soket`.
-- **Yeni insan Savaşçı ve Çevik, üç canavar modeli (0.60.0):** İnsan Savaşçı zırhlı, ak sakallı bir şövalye; İnsan Çevik
+- **Yeni insan Savaşçı ve Çevik, üç canavar modeli (0.61.0):** İnsan Savaşçı zırhlı, ak sakallı bir şövalye; İnsan Çevik
   kukuletalı bir suikastçı (Tripo3D modelleri, Yavuz). Modellerin elindeki balta ve hançerler silindi, oyunun silah sistemi
   sağ ele kendi silahını takar; iskelet ve animasyonlar elf savaşçı/çevikten aktarıldı (`tools/meshy/tripo_karakter.py` +
   `iskelet_aktar.py`, çevikte bacak düzeltmeli `ayak_yere`). Canavarlar: Orman Goblini çekiçli Tripo goblini, Çürük Zombi
