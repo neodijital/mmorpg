@@ -295,6 +295,10 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   `/bot sil` kaldırır (GM oyundan çıkınca da kalkar), `/bot dur` / `/bot devam` dondurur, `/bot durum` canlarını yazar.
   Sayılar, seviye, eşya kademesi ve artı `genel.yaml → gm.test_botlari`'nda; **canlıya geçerken `acik: false`**.
   Kod: `server/internal/game/testbots.go`, yol bulma `server/internal/terrain/path.go`. İstemcide değişiklik yok.
+- **PvP ölüm logu:** her PvP ölümünde oyun sunucusunun loguna bir `PvP ölüm` satırı düşer: öldüren ve ölen (sınıf,
+  seviye, bot mu), dövüşün süresi (ilk vuruştan öldüren vuruşa, `sure_sn`), vuruş sayısı, toplam hasar (`toplam_hasar`
+  kalkan öncesi, `candan_giden` sonrası), dövüşte alınan iyileştirme ve kimin ne kadar vurduğu. Dövüş, `yenilenme.dovus_disi_sure`
+  kadar vuruş gelmeyince sıfırlanır. Oyun içi sohbete bir şey yazmaz. Kod: `pvp.go → logPvPDeath`.
 - **Boss ve nadir takı dirençleri:** aynı seviyedeki kademe takısının biraz üstü (boss ×1,1, nadir ×1,2;
   `scripts/icerik_uret.py → acc_resist_at`).
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;

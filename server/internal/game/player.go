@@ -136,10 +136,16 @@ func (w *World) damagePlayer(p *Player, amount int32, now time.Time) {
 
 func (w *World) killPlayer(p *Player) {
 	o := w.data.Genel.Olum
+	lastHP := p.pvpFight.hpBefore
 	p.Dead = true
 	p.diedAt = time.Now()
 	killer := p.pvpKiller
 	p.pvpKiller = nil
+	if killer != nil {
+		w.logPvPDeath(killer, p, lastHP)
+	} else {
+		p.pvpFight = pvpFight{}
+	}
 	hadVit := p.fx.has(gamedata.FxVitality, p.diedAt)
 	p.fx = effects{}
 	p.Effects, p.EffectEnds = nil, nil
