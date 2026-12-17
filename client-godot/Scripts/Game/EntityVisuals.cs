@@ -867,7 +867,7 @@ public partial class SelectionRing : MeshInstance3D
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, blend_mix;
 uniform vec4 col : source_color = vec4(1.0, 0.25, 0.2, 1.0);
-uniform float glow = 1.0;
+uniform float glow = 1.3;
 void fragment() {
     vec2 p = UV * 2.0 - 1.0;
     float r = length(p);
@@ -884,7 +884,8 @@ void fragment() {
     float arc = smoothstep(0.035, 0.0, abs(r - 0.88)) * arcMask;
     float alpha = (core * pulse + halo * pulse + fill + arc * 0.9) * glow;
     alpha *= smoothstep(1.0, 0.95, r);
-    vec3 c = mix(col.rgb, vec3(1.0), core * 0.35);
+    // Toon sahnesinin sıcak ışığında ve sisinde de doygun kalsın: çekirdek beyaza az kaçar.
+    vec3 c = mix(col.rgb, vec3(1.0), core * 0.15);
     ALBEDO = c;
     ALPHA = clamp(alpha, 0.0, 1.0) * col.a;
 }";
@@ -910,7 +911,7 @@ void fragment() {
     public void SetColor(Color c) => _mat?.SetShaderParameter("col", c);
 
     /// Halkayı sönük/parlak çizer (oyunda uzaklığa göre kendisi ayarlar; vitrin için).
-    public void SetDim(bool dim) { _far = dim; _mat?.SetShaderParameter("glow", dim ? 0.35f : 1f); }
+    public void SetDim(bool dim) { _far = dim; _mat?.SetShaderParameter("glow", dim ? 0.4f : 1.3f); }
 
     /// Seçilince kısa bir büyükten küçülme hareketi.
     public void Pop() => _pop = 0.18;
@@ -939,7 +940,7 @@ void fragment() {
         if (LocalPlayer.Instance is { } me && me != owner)
         {
             bool far = me.GlobalPosition.DistanceTo(o) > FarDistance;
-            if (far != _far) { _far = far; _mat?.SetShaderParameter("glow", far ? 0.35f : 1f); }
+            if (far != _far) { _far = far; _mat?.SetShaderParameter("glow", far ? 0.4f : 1.3f); }
         }
         float y = Mathf.Max(o.Y, WorldBuilder.GroundHeight(o.X, o.Z)) + 0.06f;
         GlobalTransform = new Transform3D(new Basis(x * s, n * s, z * s), new Vector3(o.X, y, o.Z));
