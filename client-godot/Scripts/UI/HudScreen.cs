@@ -370,7 +370,7 @@ public partial class HudScreen : UiScreen
         _ping.AutowrapMode = TextServer.AutowrapMode.Off;
     }
 
-    /// Kayan duyuru görünürken üst ortadakiler (hedef kutusu, etkinlik şeridi, hedef butonları, nişan çubuğu)
+    /// Kayan duyuru görünürken üst ortadakiler (hedef kutusu, etkinlik şeridi, hedef butonları, nişan çubuğu, buff çubuğu)
     /// şeridin altına kayar: duyuru hiçbir arayüzün üstüne binmesin.
     float _topShift;
     void ShiftTopCenter(bool tickerOn)
@@ -379,7 +379,7 @@ public partial class HudScreen : UiScreen
         float d = want - _topShift;
         if (d == 0) return;
         _topShift = want;
-        foreach (var c in new Control[] { _target, EventBanner, _partyInviteBtn, _tradeBtn, _aimBar })
+        foreach (var c in new Control[] { _target, EventBanner, _partyInviteBtn, _tradeBtn, _aimBar, _myBuffs })
         {
             if (c == null) continue;
             c.OffsetTop += d;
