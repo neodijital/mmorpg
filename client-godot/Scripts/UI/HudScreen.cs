@@ -131,6 +131,13 @@ public partial class HudScreen : UiScreen
         BuildActions();
         BuildDeath();
 
+        // Küçük haritanın solunda: sıradaki harita görevi. Dokununca Görevler (Harita Görevleri).
+        // NPC düğmesinden, pencerelerden ve büyük haritadan önce eklenir: onların altında kalır.
+        _questTracker = new QuestTracker { Name = "GorevTakip" };
+        AddChild(_questTracker);
+        UiKit.Corner(_questTracker, 1f, 0f, new Vector2(24 + 270 + 12, 166), new Vector2(400, 0));
+        _questTracker.OnOpen = () => { CloseWindows(); Quests.OpenMap(); };
+
         // NPC'nin yanına gelince üstünde "Aç" düğmesi (pencerelerin altında kalır).
         NpcPrompt = new NpcPrompt { Name = "NpcDugmesi" };
         AddChild(NpcPrompt);
@@ -195,11 +202,6 @@ public partial class HudScreen : UiScreen
         _worldMap = UiKit.Fill(new WorldMapWindow { Name = "Harita" });
         AddChild(_worldMap);
         _miniMap.OnOpen = ToggleWorldMap;
-        // Küçük haritanın solunda: sıradaki harita görevi. Dokununca Görevler (Harita Görevleri).
-        _questTracker = new QuestTracker { Name = "GorevTakip" };
-        AddChild(_questTracker);
-        UiKit.Corner(_questTracker, 1f, 0f, new Vector2(24 + 270 + 12, 166), new Vector2(400, 0));
-        _questTracker.OnOpen = () => { CloseWindows(); Quests.OpenMap(); };
 
         // Tam ekran menü en üstte dursun.
         _gameMenu = UiKit.Fill(new HudMenu { Name = "Menu" });

@@ -66,11 +66,11 @@ public partial class MapView : Control
 
     void QuestMark(Vector2 c, float pulse)
     {
-        float r = Big ? 15 : 10;
+        float r = Big ? 19 : 10;
         DrawCircle(c, r + 4 * pulse, new Color(HudArt.Gold, 0.25f));
         DrawCircle(c, r, new Color(0.12f, 0.09f, 0.03f, 0.92f));
         DrawArc(c, r, 0, Mathf.Tau, 24, HudArt.Gold, 2, true);
-        HudArt.Text(this, "!", c, Big ? 24 : 17, HudArt.Gold, 0);
+        HudArt.Text(this, "!", c, Big ? 30 : 17, HudArt.Gold, 0);
     }
 
     /// Arka planlı yazı; dolu yerlere denk gelmesin diye birkaç konum dener.

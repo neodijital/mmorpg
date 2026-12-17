@@ -267,6 +267,7 @@ public partial class QuestLogWindow : GameWindow
         step.AutowrapMode = TextServer.AutowrapMode.Off;
 
         UiKit.Label(v, q.Name, UiTheme.FontNormal, UiTheme.Text);
+        if (isLocked) return card; // kilitli görev kısa: bölüm, ad ve açılacağı seviye
         if (q.Description != "") UiKit.Label(v, q.Description, UiTheme.FontSmall - 4, UiTheme.TextDim);
 
         UiKit.Label(v, GoalText(q), UiTheme.FontSmall + 2, UiTheme.Text);
