@@ -249,6 +249,28 @@ type Genel struct {
 	Bekci     BekciKurali `yaml:"bekci"`
 	PvP       PvPKurali   `yaml:"pvp"`
 	GM        GM          `yaml:"gm"`
+	Buff      BuffKurali  `yaml:"buff"`
+}
+
+// BuffKurali: buff parşömenleri (SC) ve Şifacı'nın Can/Defans buff'ları. Açıklamalar genel.yaml → buff.
+type BuffKurali struct {
+	Sure      float64 `yaml:"sure"`       // saniye; SC'ler ve Şifacı buff'ları
+	AtakOrani float64 `yaml:"atak_orani"` // Atak SC: fiziksel saldırı bu oranda artar (0.10 = %10)
+	Can       int32   `yaml:"can"`        // Can SC ve Şifacı Can buff'ı: azami cana eklenen
+	Defans    int32   `yaml:"defans"`     // Defans SC ve Şifacı Defans buff'ı: defansa (zırh) eklenen
+}
+
+// Value: buff etkisinin değeri (oran ya da sabit).
+func (b BuffKurali) Value(fx string) float64 {
+	switch BuffGroup(fx) {
+	case BuffAtak:
+		return b.AtakOrani
+	case BuffCan:
+		return float64(b.Can)
+	case BuffDefans:
+		return float64(b.Defans)
+	}
+	return 0
 }
 
 // BekciKurali: bölge bekçilerinin çıkışı (kurgu 13.7). Gün dilim_saat'lik dilimlere ayrılır (00:00'dan
@@ -322,6 +344,7 @@ type TestBotlari struct {
 	Gorus             float64 `yaml:"gorus"`               // düşmanı bu kadar metreden fark eder
 	DirilmeSn         float64 `yaml:"dirilme_sn"`          // ölünce bu kadar saniye sonra kampında dirilir
 	DusmanUzaklik     float64 `yaml:"dusman_uzaklik"`      // düşman botlar GM'in bu kadar metre önünde doğar
+	Buff              bool    `yaml:"buff"`                // true: botlar SC okur, Şifacı botu dostlarına buff verir
 }
 
 // ---------------- siniflar.yaml ----------------
@@ -363,18 +386,21 @@ type ItemCount struct {
 }
 
 type Class struct {
-	Kod               string   `yaml:"kod"`
-	Ad                string   `yaml:"ad"`
-	Aciklama          string   `yaml:"aciklama"`
-	AnaOzellik        string   `yaml:"ana_ozellik"`
-	Menzil            float64  `yaml:"menzil"`
-	SaldiriAraligi    float64  `yaml:"saldiri_araligi"`
-	Baslangic         Stats    `yaml:"baslangic"`
-	SeviyeBasi        Stats    `yaml:"seviye_basi"`
-	HP                int32    `yaml:"hp"`
-	HPSeviyeBasi      int32    `yaml:"hp_seviye_basi"`
-	MP                int32    `yaml:"mp"`
-	MPSeviyeBasi      int32    `yaml:"mp_seviye_basi"`
+	Kod            string  `yaml:"kod"`
+	Ad             string  `yaml:"ad"`
+	Aciklama       string  `yaml:"aciklama"`
+	AnaOzellik     string  `yaml:"ana_ozellik"`
+	Menzil         float64 `yaml:"menzil"`
+	SaldiriAraligi float64 `yaml:"saldiri_araligi"`
+	Baslangic      Stats   `yaml:"baslangic"`
+	SeviyeBasi     Stats   `yaml:"seviye_basi"`
+	HP             int32   `yaml:"hp"`
+	HPSeviyeBasi   int32   `yaml:"hp_seviye_basi"`
+	MP             int32   `yaml:"mp"`
+	MPSeviyeBasi   int32   `yaml:"mp_seviye_basi"`
+	// ZirhCarpani: eşyadan ve Dayanıklılık'tan gelen zırhın sınıf çarpanı (0 = 1; Çevik 1.10). Buff'ın düz
+	// Defans'ı buna girmez.
+	ZirhCarpani       float64  `yaml:"zirh_carpani"`
 	BaslangicEsyalari []string `yaml:"baslangic_esyalari"`
 
 	Class      pb.CharacterClass `yaml:"-"`
@@ -424,8 +450,44 @@ type Skill struct {
 	// Alan iyileştirmesi (Kutsal Alan): yaricap içindeki dostlar sure boyunca her tekrar saniyede iyileşir.
 	Sure   float64 `yaml:"sure"`
 	Tekrar float64 `yaml:"tekrar"`
+	// İkon (Yavuz isteği 17.12.2026): ikon_tipi rengi ve çerçeveyi, ikon ortadaki game-icons.net sembolünü seçer.
+	IkonTipi string `yaml:"ikon_tipi"`
+	Ikon     string `yaml:"ikon"`
 
 	Class pb.CharacterClass `yaml:"-"`
+	// GucCentigi: hasar skill'inin ikonundaki güç çentiği (1-3), sınıfın hasar skill'leri arasında (DamageTiers).
+	GucCentigi int32 `yaml:"-"`
+}
+
+// İkon tipleri (yetenekler.yaml → ikon_tipi).
+var IconTypes = []string{"hasar", "iyilestirme", "parti_buff", "dusman_debuff", "kontrol", "savunma", "hareket"}
+
+// DamageTiers: sınıfın hasar skill'lerinin (tur hasar, carpan > 0) güç çentiği eşikleri: en düşük ile en yüksek
+// çarpan arası üçe bölünür. carpan < lo → 1, lo ≤ carpan < hi → 2, hi ≤ carpan → 3.
+func DamageTiers(skills []*Skill) (lo, hi float64) {
+	mn, mx := math.Inf(1), math.Inf(-1)
+	for _, s := range skills {
+		if s.Tur == SkillDamage && s.Carpan > 0 {
+			mn, mx = min(mn, s.Carpan), max(mx, s.Carpan)
+		}
+	}
+	if mn > mx {
+		return 0, 0
+	}
+	return mn + (mx-mn)/3, mn + 2*(mx-mn)/3
+}
+
+// DamageTier: çarpanın çentiği (1-3); hasar skill'i değilse 0.
+func DamageTier(s *Skill, lo, hi float64) int32 {
+	switch {
+	case s.Tur != SkillDamage || s.Carpan <= 0:
+		return 0
+	case s.Carpan >= hi-1e-9:
+		return 3
+	case s.Carpan >= lo-1e-9:
+		return 2
+	}
+	return 1
 }
 
 // SkillEffect: skill'in bıraktığı süreli etki (kurgu 4.1).
@@ -437,11 +499,13 @@ type Skill struct {
 //	carpan: kalkan: emilen hasar = saldırı × carpan
 //	kime:   hedef (varsayılan) ya da kendi
 type SkillEffect struct {
-	Tur    string  `yaml:"tur"`
-	Sure   float64 `yaml:"sure"`
-	Oran   float64 `yaml:"oran"`
-	Carpan float64 `yaml:"carpan"`
-	Kime   string  `yaml:"kime"`
+	Tur  string  `yaml:"tur"`
+	Sure float64 `yaml:"sure"`
+	Oran float64 `yaml:"oran"`
+	// PvpOran: hedef başka bir oyuncuysa oran yerine bu (0 = oran). Canavara karşı oran kalır.
+	PvpOran float64 `yaml:"pvp_oran"`
+	Carpan  float64 `yaml:"carpan"`
+	Kime    string  `yaml:"kime"`
 }
 
 // Etki türleri.
@@ -462,10 +526,51 @@ const (
 	FxCCImmune    = "kontrol_bagisikligi"
 	FxSilence     = "susturma"            // skill kullanılamaz (Büyü Kesen Vuruş)
 	FxHealTaken   = "iyilestirme_azaltma" // alınan iyileştirme oranı (Zehirli Hançer: -0.3)
+
+	// Buff katmanı (Yavuz isteği 17.12.2026; genel.yaml → buff): değerleri genel.yaml'dan gelir.
+	FxScAtak       = "sc_atak"       // Atak SC: fiziksel saldırı +%
+	FxScCan        = "sc_can"        // Can SC: azami can +sabit
+	FxScDefans     = "sc_defans"     // Defans SC: defans (zırh) +sabit
+	FxSifaciCan    = "sifaci_can"    // Şifacı'nın Can buff'ı (Can SC ile aynı tip)
+	FxSifaciDefans = "sifaci_defans" // Şifacı'nın Defans buff'ı (Defans SC ile aynı tip)
 )
 
 var EffectTypes = []string{FxStun, FxFreeze, FxRoot, FxBlind, FxSlow, FxInvisible, FxDamageTaken, FxAttack, FxArmor,
-	FxSpell, FxShield, FxManaShield, FxVitality, FxCCImmune, FxSilence, FxHealTaken}
+	FxSpell, FxShield, FxManaShield, FxVitality, FxCCImmune, FxSilence, FxHealTaken,
+	FxScAtak, FxScCan, FxScDefans, FxSifaciCan, FxSifaciDefans}
+
+// Buff tipleri: aynı tipteki buff'lar üst üste binmez (en yüksek olan kalır, eşitse yenisi süreyi yeniler).
+const (
+	BuffAtak   = "atak"
+	BuffCan    = "can"
+	BuffDefans = "defans"
+)
+
+// BuffGroup: etkinin buff tipi (atak, can, defans); buff değilse "".
+func BuffGroup(fx string) string {
+	switch fx {
+	case FxScAtak:
+		return BuffAtak
+	case FxScCan, FxSifaciCan:
+		return BuffCan
+	case FxScDefans, FxSifaciDefans:
+		return BuffDefans
+	}
+	return ""
+}
+
+// BuffKinds: bir tipin etkileri.
+func BuffKinds(group string) []string {
+	switch group {
+	case BuffAtak:
+		return []string{FxScAtak}
+	case BuffCan:
+		return []string{FxScCan, FxSifaciCan}
+	case BuffDefans:
+		return []string{FxScDefans, FxSifaciDefans}
+	}
+	return nil
+}
 
 // TargetKind: skill kime kullanılır (istemci hedef seçerken bakar): dusman, dost, kendi, olu_dost.
 func (s *Skill) TargetKind() string {
@@ -770,7 +875,9 @@ type SinirSavasi struct {
 // Koordinatlar haritanın kendi koordinatıdır. Aşamalar birinci ırkın (kampı güneyde) koridorunu tarif eder;
 // ikinci ırkınki arenanın ortasından aynalanır (z' = 2 × arena.z - z).
 type JungleKurali struct {
-	EnAzUye         int           `yaml:"en_az_uye"`        // partide en az bu kadar kişi olmalı
+	PartiBoyu       int           `yaml:"parti_boyu"`       // başvuranlar bu kadar kişilik partilere bölünür
+	EnFazlaSeviye   int32         `yaml:"en_fazla_seviye"`  // davet ve başvuru için en yüksek seviye (0: sınırsız)
+	EnFazlaOda      int           `yaml:"en_fazla_oda"`     // aynı anda açılabilecek oda (0: sınırsız)
 	KoridorGenislik float32       `yaml:"koridor_genislik"` // aşamaların geçtiği koridorun genişliği (m)
 	Arena           JungleArena   `yaml:"arena"`
 	Boss            string        `yaml:"boss"` // canavarlar.yaml kodu
@@ -861,6 +968,8 @@ type Item struct {
 	YildirimDirenci int32 `yaml:"yildirim_direnci"`
 	KilicSavunmasi  int32 `yaml:"kilic_savunmasi"`
 	HancerSavunmasi int32 `yaml:"hancer_savunmasi"`
+	// Buff: tur "sc" (buff parşömeni) olan eşyanın kullanılınca koyduğu etki (sc_atak, sc_can, sc_defans).
+	Buff string `yaml:"buff"`
 
 	Slot    pb.EquipSlot        `yaml:"-"`
 	Classes []pb.CharacterClass `yaml:"-"`
@@ -904,6 +1013,9 @@ func (it *Item) IsScroll() bool { return it.Tur == "parsomen" }
 func (it *Item) LevelBound() bool { return it.Nadir || it.Unique || it.IsScroll() }
 
 func (it *Item) IsBox() bool { return it.Tur == "kutu" }
+
+// IsBuffScroll: buff parşömeni (SC): kullanılınca genel.yaml → buff süresince buff verir.
+func (it *Item) IsBuffScroll() bool { return it.Tur == "sc" }
 
 // AllowedFor, sınıf bu eşyayı kullanabilir mi.
 func (it *Item) AllowedFor(c pb.CharacterClass) bool {
@@ -1120,7 +1232,7 @@ func SlotsFor(s pb.EquipSlot) []pb.EquipSlot {
 }
 
 // ItemTypes, geçerli eşya türleri.
-var ItemTypes = []string{"iksir", "silah", "zirh", "kask", "eldiven", "cizme", "yuzuk", "kupe", "kemer", "kolye", "parsomen", "kutu", "binek", "diger"}
+var ItemTypes = []string{"iksir", "silah", "zirh", "kask", "eldiven", "cizme", "yuzuk", "kupe", "kemer", "kolye", "parsomen", "kutu", "binek", "sc", "diger"}
 
 func readYAML(dir, name string, out any) error {
 	path := filepath.Join(dir, name)
@@ -1230,6 +1342,11 @@ func Load(dir string) (*Data, error) {
 		if it.Fiyat < 0 {
 			bad("esyalar.yaml: %s: fiyat eksi olamaz", it.Kod)
 		}
+		if it.IsBuffScroll() != (it.Buff != "") {
+			bad("esyalar.yaml: %s: buff alanı yalnız tur sc olan eşyada (ve orada mutlaka) yazılır", it.Kod)
+		} else if it.IsBuffScroll() && it.Buff != FxScAtak && it.Buff != FxScCan && it.Buff != FxScDefans {
+			bad("esyalar.yaml: %s: buff %q olamaz (sc_atak, sc_can, sc_defans)", it.Kod, it.Buff)
+		}
 		if res := it.AlevDirenci | it.BuzDirenci | it.YildirimDirenci | it.KilicSavunmasi | it.HancerSavunmasi; res != 0 && !it.IsAccessory() {
 			bad("esyalar.yaml: %s: direnç ve savunma yalnız takılarda olur (yüzük, küpe, kolye, kemer)", it.Kod)
 		}
@@ -1306,6 +1423,9 @@ func Load(dir string) (*Data, error) {
 		if c.HP <= 0 {
 			bad("siniflar.yaml: %s: hp 0'dan büyük olmalı", c.Kod)
 		}
+		if c.ZirhCarpani < 0 {
+			bad("siniflar.yaml: %s: zirh_carpani eksi olamaz", c.Kod)
+		}
 		for _, s := range c.BaslangicEsyalari {
 			if ic, ok := parseItemCount("siniflar.yaml: "+c.Kod+": baslangic_esyalari", s); ok {
 				c.StartItems = append(c.StartItems, ic)
@@ -1362,6 +1482,9 @@ func Load(dir string) (*Data, error) {
 			if e.Kime != "" && e.Kime != "hedef" && e.Kime != "kendi" {
 				bad("yetenekler.yaml: %s: etkinin kime alanı hedef ya da kendi olmalı", s.Kod)
 			}
+			if e.PvpOran != 0 && (e.Oran == 0 || (e.PvpOran > 0) != (e.Oran > 0)) {
+				bad("yetenekler.yaml: %s: %s etkisinin pvp_oran'ı oran ile aynı işaretli olmalı", s.Kod, e.Tur)
+			}
 		}
 		switch s.Hareket {
 		case "", "ileri", "geri", "atil", "arkasina":
@@ -1401,9 +1524,26 @@ func Load(dir string) (*Data, error) {
 		if s.Menzil <= 0 && d.Classes[pc] != nil {
 			s.Menzil = d.Classes[pc].Menzil
 		}
+		if !slices.Contains(IconTypes, s.IkonTipi) {
+			bad("yetenekler.yaml: %s: ikon_tipi %q olamaz (%s)", s.Kod, s.IkonTipi, strings.Join(IconTypes, ", "))
+		}
+		if s.Ikon == "" || strings.Count(s.Ikon, "/") != 1 {
+			bad("yetenekler.yaml: %s: ikon game-icons.net'teki yazar/ad olmalı (ör. lorc/broadsword)", s.Kod)
+		}
+		for _, o := range d.SkillsByClass[pc] {
+			if o.Ikon == s.Ikon {
+				bad("yetenekler.yaml: %s ile %s aynı sınıfta aynı ikonu (%s) kullanıyor", o.Kod, s.Kod, s.Ikon)
+			}
+		}
 		d.Skills[s.Kod] = s
 		d.SkillOrder = append(d.SkillOrder, s)
 		d.SkillsByClass[pc] = append(d.SkillsByClass[pc], s)
+	}
+	for _, list := range d.SkillsByClass {
+		lo, hi := DamageTiers(list)
+		for _, s := range list {
+			s.GucCentigi = DamageTier(s, lo, hi)
+		}
 	}
 
 	// Canavarlar
@@ -1680,6 +1820,9 @@ func Load(dir string) (*Data, error) {
 	}
 	if g.PvP.HasarCarpani == 0 {
 		g.PvP.HasarCarpani = 1
+	}
+	if g.Buff.Sure <= 0 || g.Buff.AtakOrani < 0 || g.Buff.Can < 0 || g.Buff.Defans < 0 {
+		bad("genel.yaml: buff: sure 0'dan büyük, atak_orani, can ve defans eksi olmamalı")
 	}
 	if g.PvP.IyilestirmeCarpani == 0 {
 		g.PvP.IyilestirmeCarpani = 1
@@ -1995,8 +2138,14 @@ func (d *Data) checkJungle(e *Event, bad func(string, ...any)) {
 	if e.Map != nil && (!e.Map.PvP || len(e.Map.Kamplar) != 2) {
 		bad("etkinlikler.yaml: %s: Jungle haritası pvp: true olmalı ve iki ırk kampı olmalı", e.Kod)
 	}
-	if j.EnAzUye < 1 {
-		j.EnAzUye = 1
+	if j.PartiBoyu < 1 || (d.Genel.Parti.EnFazlaUye > 0 && j.PartiBoyu > d.Genel.Parti.EnFazlaUye) {
+		bad("etkinlikler.yaml: %s: jungle.parti_boyu 1 ile genel.yaml → parti.en_fazla_uye arasında olmalı", e.Kod)
+	}
+	if j.EnFazlaSeviye != 0 && j.EnFazlaSeviye < e.MinSeviye {
+		bad("etkinlikler.yaml: %s: jungle.en_fazla_seviye min_seviye'den küçük olamaz", e.Kod)
+	}
+	if j.EnFazlaOda < 0 {
+		bad("etkinlikler.yaml: %s: jungle.en_fazla_oda 0 (sınırsız) ya da artı olmalı", e.Kod)
 	}
 	if j.KoridorGenislik < 20 {
 		bad("etkinlikler.yaml: %s: jungle.koridor_genislik en az 20 olmalı", e.Kod)

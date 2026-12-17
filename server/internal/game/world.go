@@ -53,6 +53,8 @@ type Entity struct {
 	hpDirty   bool // bu tick'te canı değişti mi
 	cell      int
 	cellPos   int
+	cellGrid  *Grid // eklendiği AOI katmanı (aoi.go)
+	inst      int32 // örnek (instance) numarası: 0 ana dünya; Jungle odaları kendi numarasıyla (jungle.go)
 }
 
 func (e *Entity) info() *pb.EntityInfo {
@@ -219,6 +221,8 @@ type World struct {
 	chests      map[uint32]*Chest
 	bosses      []*bossState
 	timedEvents []*eventRun
+	junglePrio  map[int64]bool // karakter → geçen Jungle'da eşleşme bulamadı, bir sonrakinde öncelikli (jungle.go)
+	nextInst    int32          // son açılan örnek (instance) numarası
 	gates       []gate
 	byChar      map[int64]*Player
 	banks       map[int64]*Inventory // hesabın ortak bankası (bkz. bank.go)
@@ -248,6 +252,7 @@ type World struct {
 
 	testBots   []*Player // GM'in /bot ile çağırdığı PvP test botları (testbots.go)
 	botsPaused bool      // /bot dur
+	botBuffs   *bool     // /bot buffli | buffsuz (nil: genel.yaml gm.test_botlari.buff)
 
 	stats *Stats
 }
@@ -769,7 +774,7 @@ func (w *World) handleChat(p *Player, req *pb.ChatSend) {
 
 	switch req.Channel {
 	case pb.ChatChannel_CHAT_LOCAL:
-		w.grid.ForEachNear(p.X, p.Z, viewRadiusCells, func(e *Entity) {
+		w.grid.ForEachNear(p.inst, p.X, p.Z, viewRadiusCells, func(e *Entity) {
 			if e.Kind == KindPlayer {
 				if op := w.players[e.ID]; op != nil && op.conn != nil {
 					op.conn.Send(msg)
@@ -867,7 +872,7 @@ func (w *World) doTick() {
 				upd = &pb.WorldUpdate{Tick: tick}
 			}
 		}
-		w.grid.ForEachNear(p.X, p.Z, viewRadiusCells, func(e *Entity) {
+		w.grid.ForEachNear(p.inst, p.X, p.Z, viewRadiusCells, func(e *Entity) {
 			if e.ID == p.ID {
 				return
 			}

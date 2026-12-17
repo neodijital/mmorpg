@@ -1,5 +1,6 @@
 # Eşyalar. Kurgu belgesi: "8. Gold ve iksirler", "9. Envanter ve ekipman", "10. Nadir eşyalar".
-# tur: iksir | silah | zirh | kask | eldiven | cizme | yuzuk | kupe | kemer | kolye | parsomen | kutu | binek | diger
+# tur: iksir | silah | zirh | kask | eldiven | cizme | yuzuk | kupe | kemer | kolye | parsomen | kutu | binek | sc | diger
+#      sc: buff parşömeni; buff alanı verdiği etkiyi yazar (sc_atak, sc_defans, sc_can; değerler genel.yaml → buff)
 #      kutu: yalnız şehirdeki Hazinedar'da açılır (çantada "Aç" yok), içinden çıkanlar kutular.yaml'da yazılı
 #      binek: bineğin mührü; çantada "Bineği Öğren" denince binek karaktere öğrenilir (binekler.yaml)
 #      (yüzük ve küpeden ikişer tane takılır)
@@ -15,13 +16,13 @@
 
 esyalar:
   # ---------------- İksirler ----------------
-  - { kod: kucuk_can_iksiri,  ad: Küçük Can İksiri,  tur: iksir, hp: 120, fiyat: 15,  dukkanda: true, yigin: 1000, renk: "#d23c3c" }
-  - { kod: orta_can_iksiri,   ad: Orta Can İksiri,   tur: iksir, hp: 350, fiyat: 50,  dukkanda: true, yigin: 1000, renk: "#b01e1e" }
-  - { kod: buyuk_can_iksiri,  ad: Büyük Can İksiri,  tur: iksir, hp: 900, fiyat: 140, dukkanda: true, yigin: 1000, renk: "#8a0a0a" }
+  - { kod: kucuk_can_iksiri,  ad: Küçük Can İksiri,  tur: iksir, hp: 60, fiyat: 15,  dukkanda: true, yigin: 1000, renk: "#d23c3c" }  # Yavuz kararı 17.12.2026 (önce 120)
+  - { kod: orta_can_iksiri,   ad: Orta Can İksiri,   tur: iksir, hp: 175, fiyat: 50,  dukkanda: true, yigin: 1000, renk: "#b01e1e" }  # Yavuz kararı 17.12.2026 (önce 350)
+  - { kod: buyuk_can_iksiri,  ad: Büyük Can İksiri,  tur: iksir, hp: 450, fiyat: 140, dukkanda: true, yigin: 1000, renk: "#8a0a0a" }  # Yavuz kararı 17.12.2026 (önce 900)
   - { kod: kucuk_mana_iksiri, ad: Küçük Mana İksiri, tur: iksir, mp: 80,  fiyat: 15,  dukkanda: true, yigin: 1000, renk: "#3c64d2" }
   - { kod: orta_mana_iksiri,  ad: Orta Mana İksiri,  tur: iksir, mp: 250, fiyat: 50,  dukkanda: true, yigin: 1000, renk: "#1e3cb0" }
   # Kurgu belgesi 13.4 ve 14: 40. seviye için Dev Can ve Büyük Mana, 55. seviye için Dev Mana (Kül Dağları).
-  - { kod: dev_can_iksiri,    ad: Dev Can İksiri,    tur: iksir, hp: 2000, fiyat: 350, dukkanda: true, yigin: 1000, renk: "#6a0000" }
+  - { kod: dev_can_iksiri,    ad: Dev Can İksiri,    tur: iksir, hp: 700, fiyat: 350, dukkanda: true, yigin: 1000, renk: "#6a0000" }  # Yavuz kararı 17.12.2026 (önce 2000)
   - { kod: buyuk_mana_iksiri, ad: Büyük Mana İksiri, tur: iksir, mp: 600,  fiyat: 140, dukkanda: true, yigin: 1000, renk: "#0a2a8a" }
   - { kod: dev_mana_iksiri,   ad: Dev Mana İksiri,   tur: iksir, mp: 1200, fiyat: 320, dukkanda: true, yigin: 1000, renk: "#06185a" }
 
@@ -216,6 +217,12 @@ esyalar:
   - { kod: yuksek_parsomen, ad: Yüksek Yükseltme Parşömeni, tur: parsomen, fiyat: 1500000, dukkanda: true, yigin: 1000, renk: "#c27ba0" }
   - { kod: yuce_parsomen,   ad: Yüce Yükseltme Parşömeni,   tur: parsomen, fiyat: 0, yigin: 1000, renk: "#f1c232",
       aciklama: "Satılmaz; bosslardan düşer." }
+
+  # Buff parşömenleri (SC; genel.yaml → buff). Kullanınca 10 dk buff verir, çantada yığılır. Nereden çıkacakları
+  # sonra kararlaştırılacak (Yavuz, 17.12.2026); şimdilik yalnız GM /ver sc ile verilir: dükkânda yok, fiyatı 0.
+  - { kod: atak_sc,   ad: Atak SC,   tur: sc, buff: sc_atak,   fiyat: 0, yigin: 1000, renk: "#e04040", aciklama: "10 dk fiziksel saldırı +%10. Büyü hasarını artırmaz." }
+  - { kod: defans_sc, ad: Defans SC, tur: sc, buff: sc_defans, fiyat: 0, yigin: 1000, renk: "#e0b030", aciklama: "10 dk defans +150. Şifacı'nın Defans buff'ıyla üst üste binmez." }
+  - { kod: can_sc,    ad: Can SC,    tur: sc, buff: sc_can,    fiyat: 0, yigin: 1000, renk: "#40c050", aciklama: "10 dk azami can +1800. Şifacı'nın Can buff'ıyla üst üste binmez." }
 
   # Koruma Tılsımı (kurgu 10.7): yükseltme başarısız olursa eşya yanmaz, 1 artı düşer. NPC'de ve gerçek parayla
   # satılmaz (fiyat: 0); bekçi, dünya bossu ve PvP tüccarından gelir. Üst üste yığılır, pazarda satılır.

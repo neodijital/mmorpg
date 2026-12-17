@@ -13,7 +13,7 @@ func TestGridAddMoveRemove(t *testing.T) {
 
 	near := func(x, z float32) map[uint32]bool {
 		m := map[uint32]bool{}
-		g.ForEachNear(x, z, 1, func(e *Entity) { m[e.ID] = true })
+		g.ForEachNear(0, x, z, 1, func(e *Entity) { m[e.ID] = true })
 		return m
 	}
 	if got := near(5, 5); !got[1] || !got[2] || got[3] {
@@ -38,7 +38,7 @@ func TestGridClampEdges(t *testing.T) {
 	e := &Entity{ID: 1, X: 100, Z: 100, cell: -1}
 	g.Add(e) // tam sınırda olmalı, panik olmamalı
 	n := 0
-	g.ForEachNear(-50, 500, 1, func(*Entity) { n++ })
+	g.ForEachNear(0, -50, 500, 1, func(*Entity) { n++ })
 	if n != 0 {
 		t.Fatalf("uzak köşede varlık görülmemeli")
 	}
