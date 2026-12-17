@@ -102,7 +102,7 @@ public partial class DevAutomation : Node
             if (a == "--canavarlar") { await MonsterLineup(false); return; }
             if (a == "--canavarlar2") { await MonsterLineup(true); return; }
             if (a == "--canavarlar3") { await MonsterLineup(false, true); return; }
-            if (a == "--canavarlar4") { await MonsterLineup(false, false, true); return; }   // 0.60.0 modelleri
+            if (a == "--canavarlar4") { await MonsterLineup(false, false, true); return; }   // 0.61.0 modelleri
             if (a == "--binekler") { await MountLineup(); return; }
             if (a == "--silahlar") { await WeaponLineup(); return; }
             if (a == "--yeni-silahlar") { await NewWeaponLineup(); return; }
@@ -2879,7 +2879,7 @@ public partial class DevAutomation : Node
         };
         if (dorduncu) list = new (string id, string ad, float boyut)[]
         {
-            // 0.60.0: Tripo goblini, Corpulent Fiend (zombi), Mixamo Mutant (kara cam); karşılaştırma için eski goblin şamanı.
+            // 0.61.0: Tripo goblini, Corpulent Fiend (zombi), Mixamo Mutant (kara cam); karşılaştırma için eski goblin şamanı.
             ("orman_goblini", "Orman Goblini", 0.8f), ("goblin_samani", "Goblin Şamanı", 0.85f), ("curuk_zombi", "Çürük Zombi", 1.0f),
             ("kara_cam_muhafiz", "Kara Cam Muhafız", 2.0f), ("kara_cam_kolosu", "Kara Cam Kolosu", 3.2f),
         };
