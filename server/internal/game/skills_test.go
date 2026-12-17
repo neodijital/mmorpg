@@ -77,21 +77,21 @@ func TestControlDiminishingInPvP(t *testing.T) {
 	var fx effects
 	now := time.Now()
 	win := 15 * time.Second
-	if d := fx.ccDuration(2*time.Second, true, win, now); d != 2*time.Second {
+	if d := fx.ccDuration(0, 2*time.Second, true, win, now); d != 2*time.Second {
 		t.Fatalf("ilk etki tam sürmeli: %v", d)
 	}
-	if d := fx.ccDuration(2*time.Second, true, win, now.Add(3*time.Second)); d != time.Second {
+	if d := fx.ccDuration(0, 2*time.Second, true, win, now.Add(3*time.Second)); d != time.Second {
 		t.Fatalf("ikinci etki yarı sürmeli: %v", d)
 	}
-	if d := fx.ccDuration(2*time.Second, true, win, now.Add(6*time.Second)); d != 0 {
+	if d := fx.ccDuration(0, 2*time.Second, true, win, now.Add(6*time.Second)); d != 0 {
 		t.Fatalf("üçüncü etki işlememeli: %v", d)
 	}
-	if d := fx.ccDuration(2*time.Second, true, win, now.Add(16*time.Second)); d != time.Second {
+	if d := fx.ccDuration(0, 2*time.Second, true, win, now.Add(16*time.Second)); d != time.Second {
 		t.Fatalf("ilk etki pencereden çıkınca ikinci sayılmalı: %v", d)
 	}
 	var mon effects
 	for range 5 {
-		if d := mon.ccDuration(2*time.Second, false, win, now); d != 2*time.Second {
+		if d := mon.ccDuration(0, 2*time.Second, false, win, now); d != 2*time.Second {
 			t.Fatal("canavarlarda (PvP dışı) azalma olmamalı")
 		}
 	}

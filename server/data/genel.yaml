@@ -34,9 +34,14 @@ dovus:
   # Fiziksel vuruşta kemerin Kılıç Savunması (Savaşçı'ya karşı) ve Hançer Savunması (Çevik'e karşı) kalan hasarı yüzde azaltır.
   buyu_carpani: 1.2
   direnc_olcegi: 100
-  # PvP'de kontrol etkileri (sersemletme, dondurma, körleştirme, kafes) bu kadar saniye içinde art arda zayıflar:
-  # ikincisi yarı sürer, üçüncüsü hiç işlemez (kurgu 4.1).
+  # PvP'de kontrol etkileri bu kadar saniye içinde art arda zayıflar: ikincisi yarı sürer, üçüncüsü hiç işlemez (kurgu 4.1).
   kontrol_azalma_penceresi: 15
+  # Azalma kategorilere ayrı sayılır: bir kategorideki kontrol öbürünün hakkını yemez (Claude önerisi 17.12.2026, iç testte ayarlanacak).
+  # (a) sersemletme, dondurma, susturma; (b) kök ve kafes; (c) körleştirme ve yavaşlatma.
+  kontrol_azalma_kategorileri:
+    - [sersem, don, susturma]
+    - [kok]
+    - [kor, yavas]
   # XP ve drop kime gider: en_cok_hasar (en çok hasar veren) veya son_vurus (son vuruşu yapan)
   odul_kime: en_cok_hasar
 
@@ -217,6 +222,19 @@ pvp:
   tuccar:
     - { esya: koruma_tilsimi, puan: 300 }
     - { esya: yuce_parsomen,  puan: 1000 }
+  # PvP dengesi (17.12.2026 rakip ve denge raporu, basit düello modeli): 60. seviyede eşit ekipmanlı 1'e 1 dövüş
+  # 10-30 sn sürsün, eşleşme başına kazanma oranı %40-60 olsun. Canavarlara (PvE) karşı hiçbir şey değişmez.
+  # Oyuncunun öbür ırktan oyuncuya verdiği her hasar (fiziksel ve büyü) bununla çarpılır.
+  hasar_carpani: 0.35  # Claude önerisi 17.12.2026, iç testte ayarlanacak
+  # PvP haritasında oyunculara yapılan iyileştirme (skill'ler, Kutsal Alan) ve kalkanlar (Işık Kalkanı) bununla
+  # çarpılır. İksirler bu kurala girmez.
+  iyilestirme_carpani: 0.45  # Claude önerisi 17.12.2026, iç testte ayarlanacak
+  # Uzun dövüşte iyileştirme azalması (PvP haritasında, iyileştirme ve kalkanlara): dövüşün baslangic_dk'sı
+  # dolunca dakika_basina kadar azalır, sonraki her tam dakikada bir o kadar daha (2. dk %6, 3. dk %12...;
+  # en fazla %100). Dövüş dışına çıkınca (yenilenme.dovus_disi_sure) sıfırlanır.
+  iyilestirme_azalmasi:
+    baslangic_dk: 2      # Claude önerisi 17.12.2026, iç testte ayarlanacak
+    dakika_basina: 0.06  # Claude önerisi 17.12.2026, iç testte ayarlanacak
 
 # Oyun yöneticisi (GM) karakterleri: test için. Girişte en üst seviyeye çıkar, bütün binekleri öğrenir,
 # her eşyayı sınıf/seviye sınırı olmadan takar. Sohbete /gm yazınca komutlar çıkar (/ver silah, /temizle...).

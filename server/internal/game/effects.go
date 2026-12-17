@@ -20,8 +20,9 @@ type effect struct {
 
 type effects struct {
 	list []effect
-	// PvP'de kontrol etkilerinin art arda zayıflaması (kurgu 4.1): son kontrol etkilerinin geliş anları.
-	ccHist []time.Time
+	// PvP'de kontrol etkilerinin art arda zayıflaması (kurgu 4.1): her kategoride son kontrol etkilerinin geliş
+	// anları (genel.yaml → dovus.kontrol_azalma_kategorileri).
+	ccHist map[int][]time.Time
 }
 
 // active, türün süresi dolmamış etkileri üzerinde f'yi çağırır.
@@ -90,18 +91,23 @@ func (fx *effects) rooted(now time.Time) bool { return fx.stunned(now) || fx.has
 // mul, 1 + oranların toplamı (en az 0).
 func (fx *effects) mul(kind string, now time.Time) float64 { return max(0, 1+fx.sum(kind, now)) }
 
-// ccDuration, kontrol etkisinin gerçek süresi. PvP'de (oyuncu oyuncuya) 15 sn içinde ikinci etki yarı sürer,
-// üçüncüsü hiç işlemez (genel.yaml → dovus.kontrol_azalma_penceresi). 0 dönerse etki işlemez.
-func (fx *effects) ccDuration(d time.Duration, pvp bool, window time.Duration, now time.Time) time.Duration {
-	if !pvp {
+// ccDuration, kontrol etkisinin gerçek süresi. PvP'de (oyuncu oyuncuya) aynı kategoride 15 sn içinde ikinci etki
+// yarı sürer, üçüncüsü hiç işlemez (genel.yaml → dovus.kontrol_azalma_penceresi, kontrol_azalma_kategorileri).
+// Kategoriler birbirinden ayrı sayılır: sersemletme körleştirmenin hakkını yemez. 0 dönerse etki işlemez.
+func (fx *effects) ccDuration(cat int, d time.Duration, pvp bool, window time.Duration, now time.Time) time.Duration {
+	if !pvp || cat < 0 {
 		return d
 	}
-	fx.ccHist = slices.DeleteFunc(fx.ccHist, func(t time.Time) bool { return now.Sub(t) >= window })
-	n := len(fx.ccHist)
+	if fx.ccHist == nil {
+		fx.ccHist = map[int][]time.Time{}
+	}
+	h := slices.DeleteFunc(fx.ccHist[cat], func(t time.Time) bool { return now.Sub(t) >= window })
+	n := len(h)
 	if n >= 2 {
+		fx.ccHist[cat] = h
 		return 0
 	}
-	fx.ccHist = append(fx.ccHist, now)
+	fx.ccHist[cat] = append(h, now)
 	if n == 1 {
 		return d / 2
 	}
@@ -114,12 +120,14 @@ func (fx *effects) ccDuration(d time.Duration, pvp bool, window time.Duration, n
 // caster: etkiyi koyan oyuncu (kalkanın gücü onun saldırısından). Etki tuttuysa true.
 func (w *World) applyEffect(caster *Player, target *Entity, fx *effects, se gamedata.SkillEffect, now time.Time) bool {
 	d := time.Duration(se.Sure * float64(time.Second))
-	if gamedata.IsControl(se.Tur) {
-		if fx.has(gamedata.FxCCImmune, now) {
-			return false
-		}
+	if gamedata.IsControl(se.Tur) && fx.has(gamedata.FxCCImmune, now) {
+		return false
+	}
+	// PvP azalması: kontrol etkileri ve yavaşlatma, kendi kategorisinde sayılır.
+	dv := &w.data.Genel.Dovus
+	if cat := dv.ControlCategory(se.Tur); cat >= 0 {
 		pvp := target.Kind == KindPlayer && caster != nil && caster.ID != target.ID
-		if d = fx.ccDuration(d, pvp, time.Duration(w.data.Genel.Dovus.KontrolAzalmaPenceresi*float64(time.Second)), now); d <= 0 {
+		if d = fx.ccDuration(cat, d, pvp, time.Duration(dv.KontrolAzalmaPenceresi*float64(time.Second)), now); d <= 0 {
 			return false
 		}
 	}
@@ -128,6 +136,9 @@ func (w *World) applyEffect(caster *Player, target *Entity, fx *effects, se game
 		e.source = caster.ID
 		if se.Tur == gamedata.FxShield {
 			e.value = float64(caster.dv.Attack) * se.Carpan
+			if t := w.players[target.ID]; t != nil && target.Kind == KindPlayer {
+				e.value *= w.pvpHealMul(t, now) // PvP haritasında kalkanlar da zayıf
+			}
 		}
 	}
 	fx.add(e)

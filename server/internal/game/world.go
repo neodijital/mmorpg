@@ -93,6 +93,7 @@ type Player struct {
 	target      uint32
 	nextAttack  time.Time
 	lastCombat  time.Time
+	combatSince time.Time // bu dövüşün başladığı an (dövüş dışındayken sıfır; PvP iyileştirme azalması)
 	nextRegen   time.Time
 	cooldowns   map[string]time.Time
 	gcdUntil    time.Time

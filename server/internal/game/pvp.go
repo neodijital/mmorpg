@@ -367,3 +367,54 @@ func (w *World) handlePvpBuy(p *Player, seq uint32, req *pb.PvpBuyRequest) {
 	w.saveAsync(p)
 	w.handlePvpRanking(p, seq)
 }
+
+// ---- PvP dengesi (Claude önerisi 17.12.2026; değerler genel.yaml → pvp) ----
+
+// pvpScale: oyuncunun öbür ırktan oyuncuya vuruşu pvp.hasar_carpani ile çarpılır (fiziksel ve büyü).
+// Canavara vuruş değişmez.
+func (w *World) pvpScale(f foe, amount int32) int32 {
+	k := w.data.Genel.PvP.HasarCarpani
+	if f.p == nil || amount <= 0 || k == 1 {
+		return amount
+	}
+	return max(1, int32(math.Round(float64(amount)*k)))
+}
+
+// pvpHealMul: PvP haritasındaki oyuncuya yapılan iyileştirmenin ve kalkanın çarpanı: pvp.iyilestirme_carpani ×
+// (1 − uzun dövüş azalması). PvP haritası dışında 1.
+func (w *World) pvpHealMul(t *Player, now time.Time) float64 {
+	if t == nil || w.pvpMap(t.X, t.Z) == nil {
+		return 1
+	}
+	c := w.data.Genel.PvP
+	return c.IyilestirmeCarpani * (1 - c.IyilestirmeAzalmasi.Oran(w.combatElapsed(t, now)))
+}
+
+// combatOut: bu kadar süredir vurmayan ve vurulmayan dövüş dışı sayılır (genel.yaml → yenilenme.dovus_disi_sure).
+func (w *World) combatOut() time.Duration {
+	return time.Duration(w.data.Genel.Yenilenme.DovusDisiSure * float64(time.Second))
+}
+
+// trackCombat (her tick): dövüşün başladığı anı tutar; dövüş dışına çıkınca sıfırlar.
+func (w *World) trackCombat(p *Player, now time.Time) {
+	switch {
+	case p.lastCombat.IsZero() || now.Sub(p.lastCombat) >= w.combatOut():
+		p.combatSince = time.Time{}
+	case p.combatSince.IsZero():
+		p.combatSince = p.lastCombat
+	}
+}
+
+// combatElapsed: oyuncu ne zamandır dövüşte (dövüş dışındaysa 0).
+func (w *World) combatElapsed(p *Player, now time.Time) time.Duration {
+	if p.combatSince.IsZero() || p.lastCombat.IsZero() || now.Sub(p.lastCombat) >= w.combatOut() {
+		return 0
+	}
+	return now.Sub(p.combatSince)
+}
+
+// monsterEffect: canavara konabilen etki mi. Susturma ve iyileştirme azaltma yalnız oyunculara işler
+// (canavarlar skill kullanmaz ve iyileşmez; PvE değişmesin diye konmaz).
+func monsterEffect(kind string) bool {
+	return kind != gamedata.FxSilence && kind != gamedata.FxHealTaken
+}

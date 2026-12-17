@@ -47,7 +47,27 @@ type Dovus struct {
 	BuyuCarpani float64 `yaml:"buyu_carpani"`
 	// PvP'de kontrol etkileri bu kadar saniye içinde art arda zayıflar (kurgu 4.1).
 	KontrolAzalmaPenceresi float64 `yaml:"kontrol_azalma_penceresi"`
-	DirencOlcegi           float64 `yaml:"direnc_olcegi"`
+	// Kontrol azalmasının kategorileri: her kategori kendi içinde sayılır, birindeki etki öbürünün hakkını yemez.
+	// Boşsa DefaultKontrolKategorileri.
+	KontrolAzalmaKategorileri [][]string `yaml:"kontrol_azalma_kategorileri"`
+	DirencOlcegi              float64    `yaml:"direnc_olcegi"`
+}
+
+// DefaultKontrolKategorileri: (a) sersemletme, dondurma, susturma; (b) kök (kafes); (c) körleştirme, yavaşlatma.
+var DefaultKontrolKategorileri = [][]string{{FxStun, FxFreeze, FxSilence}, {FxRoot}, {FxBlind, FxSlow}}
+
+// ControlCategory: etki türünün PvP kontrol azalması kategorisi (0'dan); azalmaya girmiyorsa -1.
+func (dv *Dovus) ControlCategory(t string) int {
+	cats := dv.KontrolAzalmaKategorileri
+	if len(cats) == 0 {
+		cats = DefaultKontrolKategorileri
+	}
+	for i, c := range cats {
+		if slices.Contains(c, t) {
+			return i
+		}
+	}
+	return -1
 }
 
 type Yenilenme struct {
@@ -251,6 +271,28 @@ type PvPKurali struct {
 	HaftalikOdul       []int64  `yaml:"haftalik_odul"` // haftanın 1., 2., ... oyuncusunun Gold'u (en fazla 10)
 	Unvanlar           []string `yaml:"unvanlar"`      // 1., 2., ... sıranın unvanı; liste kısaysa sonuncusu sonrakilere
 	Tuccar             []PvPMal `yaml:"tuccar"`        // PvP tüccarının malları
+	// Oyuncunun öbür ırktan oyuncuya verdiği her hasar (fiziksel ve büyü) bununla çarpılır. Yazılmazsa 1.
+	HasarCarpani float64 `yaml:"hasar_carpani"`
+	// PvP haritasında oyunculara yapılan iyileştirme ve kalkanlar bununla çarpılır. Yazılmazsa 1.
+	IyilestirmeCarpani float64 `yaml:"iyilestirme_carpani"`
+	// Uzun dövüşte iyileştirme azalması (PvP haritasında).
+	IyilestirmeAzalmasi IyilestirmeAzalmasi `yaml:"iyilestirme_azalmasi"`
+}
+
+// IyilestirmeAzalmasi: dövüş baslangic_dk dakikayı geçince iyileştirme ve kalkanlar dakika_basina oranında azalır,
+// sonra her tam dakikada bir o kadar daha (en fazla %100). Dövüş dışına çıkınca (yenilenme.dovus_disi_sure) sıfırlanır.
+type IyilestirmeAzalmasi struct {
+	BaslangicDk  float64 `yaml:"baslangic_dk"`
+	DakikaBasina float64 `yaml:"dakika_basina"`
+}
+
+// Oran: dövüş elapsed süredir sürüyorsa iyileştirmeden düşülecek oran (0 ile 1 arası).
+func (a IyilestirmeAzalmasi) Oran(elapsed time.Duration) float64 {
+	if a.DakikaBasina <= 0 || elapsed.Minutes() < a.BaslangicDk {
+		return 0
+	}
+	steps := math.Floor(elapsed.Minutes()-a.BaslangicDk) + 1
+	return min(1, steps*a.DakikaBasina)
 }
 
 // PvPMal: PvP tüccarında bir eşya ve PvP puanı fiyatı.
@@ -346,6 +388,9 @@ type Skill struct {
 	EkKritik float64 `yaml:"ek_kritik"`
 	Element  string  `yaml:"element"` // alev, buz, yildirim: büyü hasarı (kurgu 3.4); boşsa fiziksel
 	Aciklama string  `yaml:"aciklama"`
+	// PvpCarpan: hedef öbür ırktan bir oyuncuysa carpan yerine bu kullanılır (0 = carpan). PvP hasar çarpanı
+	// (genel.yaml → pvp.hasar_carpani) bunun üstüne ayrıca uygulanır.
+	PvpCarpan float64 `yaml:"pvp_carpan"`
 
 	// Kurgu 4.1 skill genişletmesi:
 	Etkiler []SkillEffect `yaml:"etkiler"` // hedefe ya da kendine uygulanan süreli etkiler
@@ -368,8 +413,8 @@ type Skill struct {
 
 // SkillEffect: skill'in bıraktığı süreli etki (kurgu 4.1).
 //
-//	tur:    sersem, don, kok, kor (kontrol etkileri), yavas, gorunmez, alinan_hasar, saldiri, zirh, buyu_hasari,
-//	        kalkan, mana_kalkani, dayaniklilik, kontrol_bagisikligi
+//	tur:    sersem, don, kok, kor, susturma (kontrol etkileri), yavas, gorunmez, alinan_hasar, saldiri, zirh, buyu_hasari,
+//	        kalkan, mana_kalkani, dayaniklilik, kontrol_bagisikligi, iyilestirme_azaltma
 //	sure:   saniye
 //	oran:   yüzde olarak etki (0.2 = %20; azaltanlarda eksi yazılır: alinan_hasar -0.2)
 //	carpan: kalkan: emilen hasar = saldırı × carpan
@@ -398,10 +443,12 @@ const (
 	FxManaShield  = "mana_kalkani"
 	FxVitality    = "dayaniklilik"
 	FxCCImmune    = "kontrol_bagisikligi"
+	FxSilence     = "susturma"            // skill kullanılamaz (Büyü Kesen Vuruş)
+	FxHealTaken   = "iyilestirme_azaltma" // alınan iyileştirme oranı (Zehirli Hançer: -0.3)
 )
 
 var EffectTypes = []string{FxStun, FxFreeze, FxRoot, FxBlind, FxSlow, FxInvisible, FxDamageTaken, FxAttack, FxArmor,
-	FxSpell, FxShield, FxManaShield, FxVitality, FxCCImmune}
+	FxSpell, FxShield, FxManaShield, FxVitality, FxCCImmune, FxSilence, FxHealTaken}
 
 // TargetKind: skill kime kullanılır (istemci hedef seçerken bakar): dusman, dost, kendi, olu_dost.
 func (s *Skill) TargetKind() string {
@@ -428,7 +475,9 @@ func (s *Skill) TargetKind() string {
 }
 
 // IsControl: PvP'de art arda zayıflayan, Demir İrade ve Arındırma'nın kaldırdığı kontrol etkileri (kurgu 4.1).
-func IsControl(t string) bool { return t == FxStun || t == FxFreeze || t == FxRoot || t == FxBlind }
+func IsControl(t string) bool {
+	return t == FxStun || t == FxFreeze || t == FxRoot || t == FxBlind || t == FxSilence
+}
 
 const (
 	SkillDamage = "hasar"
@@ -1323,6 +1372,9 @@ func Load(dir string) (*Data, error) {
 		if s.Element != "" && (s.Tur != SkillDamage || !slices.Contains(Elements, s.Element)) {
 			bad("yetenekler.yaml: %s: element %q olamaz (yalnız hasar skill'inde: alev, buz, yildirim)", s.Kod, s.Element)
 		}
+		if s.PvpCarpan < 0 || (s.PvpCarpan > 0 && s.Tur != SkillDamage) {
+			bad("yetenekler.yaml: %s: pvp_carpan yalnız hasar skill'inde ve 0'dan büyük olur", s.Kod)
+		}
 		if s.Carpan < 0 || s.Bekleme < 0 || s.MP < 0 {
 			bad("yetenekler.yaml: %s: carpan, bekleme ve mp eksi olmamalı", s.Kod)
 		}
@@ -1601,6 +1653,22 @@ func Load(dir string) (*Data, error) {
 	g := &d.Genel
 	if g.Dovus.KontrolAzalmaPenceresi == 0 {
 		g.Dovus.KontrolAzalmaPenceresi = 15
+	}
+	for _, c := range g.Dovus.KontrolAzalmaKategorileri {
+		for _, t := range c {
+			if !slices.Contains(EffectTypes, t) {
+				bad("genel.yaml: dovus.kontrol_azalma_kategorileri: etki %q tanınmıyor", t)
+			}
+		}
+	}
+	if g.PvP.HasarCarpani == 0 {
+		g.PvP.HasarCarpani = 1
+	}
+	if g.PvP.IyilestirmeCarpani == 0 {
+		g.PvP.IyilestirmeCarpani = 1
+	}
+	if a := g.PvP.IyilestirmeAzalmasi; g.PvP.HasarCarpani < 0 || g.PvP.IyilestirmeCarpani < 0 || a.BaslangicDk < 0 || a.DakikaBasina < 0 {
+		bad("genel.yaml: pvp.hasar_carpani, pvp.iyilestirme_carpani ve pvp.iyilestirme_azalmasi eksi olamaz")
 	}
 	if g.Dovus.BuyuCarpani <= 0 || g.Dovus.DirencOlcegi <= 0 {
 		bad("genel.yaml: dovus.buyu_carpani ve dovus.direnc_olcegi 0'dan büyük olmalı")

@@ -191,7 +191,7 @@ message EntityInfo {
   string weapon = 21;
   string mount = 25;         // oyuncuda: bindiği binek (MountDef.id; boşsa yaya)
   // Üstündeki süreli etkiler (kurgu 4.1): sersem, don, kok, kor, yavas, gorunmez, alinan_hasar, saldiri, zirh,
-  // buyu_hasari, kalkan, mana_kalkani, dayaniklilik, kontrol_bagisikligi. Değişince spawns ile yeniden gelir.
+  // buyu_hasari, kalkan, mana_kalkani, dayaniklilik, kontrol_bagisikligi, susturma, iyilestirme_azaltma. Değişince spawns ile yeniden gelir.
   repeated string effects = 26;
   // Oyuncuda: kuşandığı silahın yükseltme artısı (+0 … +10). İstemci silahın ışıltısını buna göre çizer
   // (unique her artıda, nadir +8'den, yüksek kademe +7'den, orta/hafif +8'den pembe). Değişince spawns ile yeniden gelir.

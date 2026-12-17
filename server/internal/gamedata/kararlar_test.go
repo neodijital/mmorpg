@@ -250,8 +250,10 @@ func TestKarar_BuyuVeDirenc(t *testing.T) {
 		}
 	}
 	metal := map[int32]int{5: 0, 10: 1, 20: 2, 30: 3, 40: 4, 50: 5, 60: 6}
-	ring := []int32{4, 8, 15, 22, 30, 38, 45}
-	neck := []int32{8, 16, 30, 44, 60, 76, 90}
+	// Yüzük, küpe ve kolye dirençleri PvP dengesi için belgedekinin 0,55 katı, yuvarlanmış (Claude önerisi 17.12.2026,
+	// iç testte ayarlanacak). Belgedeki değerler: yüzük/küpe 4, 8, 15, 22, 30, 38, 45; kolye 8, 16, 30, 44, 60, 76, 90.
+	ring := []int32{2, 4, 8, 12, 17, 21, 25}
+	neck := []int32{4, 9, 17, 24, 33, 42, 50}
 	belt := []int32{2, 3, 5, 7, 9, 11, 13}
 	checked := 0
 	for _, it := range d.ItemOrder {
@@ -370,5 +372,71 @@ func TestKarar_BossNadirTakiDirenci(t *testing.T) {
 	// Aynı seviyede nadir, boss takısından biraz yüksek: Kül Dağları'nda 50. seviye kemer (nadir) ve Efsane kemer (boss).
 	if n, b := d.Items["kor_kemeri"], d.Items["efsane_alp_kemeri"]; n == nil || b == nil || res(n) <= res(b) {
 		t.Errorf("nadir takı bossunkinden biraz üstte olmalı")
+	}
+}
+
+// PvP dengesi (17.12.2026 rakip ve denge raporu; Claude önerisi, iç testte ayarlanacak).
+func TestKarar_PvPDengesi(t *testing.T) {
+	d := loadRepo(t)
+	pv := d.Genel.PvP
+	if pv.HasarCarpani != 0.35 || pv.IyilestirmeCarpani != 0.45 ||
+		pv.IyilestirmeAzalmasi != (IyilestirmeAzalmasi{BaslangicDk: 2, DakikaBasina: 0.06}) {
+		t.Errorf("pvp: hasar 0.35, iyileştirme 0.45, azalma 2 dk / 0.06 olmalı: %+v", pv)
+	}
+	if d.Genel.Dovus.KontrolAzalmaPenceresi != 15 || len(d.Genel.Dovus.KontrolAzalmaKategorileri) != 3 {
+		t.Error("kontrol azalması: 15 sn, 3 kategori")
+	}
+	if c := d.Classes[pb.CharacterClass_CLASS_WARRIOR]; c.HPSeviyeBasi != 16 {
+		t.Errorf("Savaşçı hp_seviye_basi 16 olmalı: %d", c.HPSeviyeBasi)
+	}
+	sk := d.Skills
+	if s := sk["kahraman_vurusu"]; s.Carpan != 3.0 || s.PvpCarpan != 2.2 {
+		t.Errorf("Kahraman Vuruşu: canavara 3.0, PvP 2.2: %v / %v", s.Carpan, s.PvpCarpan)
+	}
+	if s := sk["kutsal_isik"]; s.Carpan != 1.6 || s.PvpCarpan != 2.0 {
+		t.Errorf("Kutsal Işık: canavara 1.6, PvP 2.0: %v / %v", s.Carpan, s.PvpCarpan)
+	}
+	for kod, cd := range map[string]float64{"atilim": 25, "demir_irade": 45, "isinlanma": 15, "buz_kafesi": 30} {
+		if sk[kod].Bekleme != cd {
+			t.Errorf("%s bekleme %v olmalı: %v", kod, cd, sk[kod].Bekleme)
+		}
+	}
+	if s := sk["buz_kafesi"]; s.Menzil != 14 || s.Yaricap != 6 || s.Alan != AreaGround {
+		t.Errorf("Buz Kafesi: yer hedefli, 14 m menzil, 6 m yarıçap: %+v", s)
+	}
+	effect := func(kod, tur string) *SkillEffect {
+		for i, e := range sk[kod].Etkiler {
+			if e.Tur == tur {
+				return &sk[kod].Etkiler[i]
+			}
+		}
+		t.Errorf("%s: %s etkisi yok", kod, tur)
+		return &SkillEffect{}
+	}
+	if e := effect("zehirli_hancer", FxHealTaken); e.Oran != -0.3 || e.Sure != 8 {
+		t.Errorf("Zehirli Hançer: iyileştirme 8 sn %%30 azalır: %+v", e)
+	}
+	if e := effect("zayiflatan_kesik", FxArmor); e.Oran != -0.4 || e.Sure != 8 {
+		t.Errorf("Zayıflatan Kesik: zırh 8 sn -0.4: %+v", e)
+	}
+	if e := effect("buyu_kesen_vurus", FxSilence); e.Sure != 2 {
+		t.Errorf("Büyü Kesen Vuruş: 2 sn susturma: %+v", e)
+	}
+	if e := effect("buyu_kesen_vurus", FxSpell); e.Oran != -0.1 || e.Sure != 3 {
+		t.Errorf("Büyü Kesen Vuruş: önceki etki kalmalı: %+v", e)
+	}
+	if e := effect("halsizlik", FxSlow); e.Oran != -0.4 || e.Sure != 6 {
+		t.Errorf("Halsizlik: 6 sn -0.4: %+v", e)
+	}
+	// Takı dirençleri belgedekinin 0,55 katı; Göksel örnekleri.
+	for kod, want := range map[string][3]int32{"yakut_goksel_yuzuk": {25, 0, 0}, "safir_goksel_kupe": {0, 25, 0},
+		"kehribar_goksel_kolye": {0, 0, 50}} {
+		it := d.Items[kod]
+		if got := [3]int32{it.AlevDirenci, it.BuzDirenci, it.YildirimDirenci}; got != want {
+			t.Errorf("%s dirençleri %v olmalı: %v", kod, want, got)
+		}
+	}
+	if it := d.Items["kehribar_goksel_kemer"]; it != nil && (it.KilicSavunmasi != 13 || it.HancerSavunmasi != 13) {
+		t.Errorf("kemerin kılıç/hançer savunması değişmemeli: %+v", it)
 	}
 }

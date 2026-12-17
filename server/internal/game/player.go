@@ -266,6 +266,7 @@ func (w *World) attackRange(p *Player, base float64, f foe) float32 {
 
 // updatePlayerCombat: otomatik saldırı ve yenilenme (her tick).
 func (w *World) updatePlayerCombat(p *Player, now time.Time) {
+	w.trackCombat(p, now)
 	if p.Dead {
 		return
 	}
@@ -280,6 +281,7 @@ func (w *World) updatePlayerCombat(p *Player, now time.Time) {
 			p.lastCombat = now
 			w.breakInvisibility(p)
 			amount, kind := rollHit(w.data, w.rng, p.fighter(), f.fighter(), 1, 0, "")
+			amount = w.pvpScale(f, amount)
 			w.emitCombat(p.ID, t.ID, "", amount, kind, t.X, t.Z)
 			if kind != pb.CombatKind_MISS {
 				w.strike(p, f, amount, now)
