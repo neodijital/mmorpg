@@ -269,6 +269,10 @@ public partial class HudScreen : UiScreen
         foreach (var w in _windows) _touch.Blockers.Add(w);
         _touch.Blockers.Add(Chest);
 
+        // Skill yuvasına uzun basınca açılan bilgi kutusu.
+        ActionButton.Tip = new SkillTip { Name = "SkillBilgi" };
+        AddChild(ActionButton.Tip);
+
         // Eşya sürükle bırak katmanı (her şeyin üstünde çizilir, dokunuşları engellemez).
         AddChild(UiKit.Fill(new SlotDrag { Name = "Surukle" }));
 

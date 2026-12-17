@@ -1,7 +1,8 @@
 // Buff simgeleri: buff parşömenleri (SC) ve Şifacı'nın Can/Defans buff'ları; buff çubuğunda ve eşya ikonunda aynı
-// simge görünür (Yavuz isteği 17.12.2026). Koddan çizilir.
+// simge görünür (Yavuz isteği 17.12.2026).
 //   Atak SC: kırmızı kılıç + yukarı ok   Defans SC: altın kalkan + yukarı ok   Can SC: yeşil kalp + yukarı ok
-//   Şifacı Can buff'ı: kalp + artı       Şifacı Defans buff'ı: kalkan + artı
+//   Şifacı Can buff'ı: kalp + artı       Şifacı Defans buff'ı: kalkan + artı (Kutsama ve Koruma Duası'nın skill ikonu)
+// Semboller game-icons.net (CC BY 3.0, client-godot/CREDITS.md).
 
 using Godot;
 
@@ -15,13 +16,14 @@ public static partial class HudArt
         "sc_can" => "sc_can",
         "sifaci_can" => "sifaci_can",
         "sifaci_defans" => "sifaci_defans",
-        "saldiri" => "yildiz",
-        "alinan_hasar" => "kilit",
-        "kalkan" => "kutsal",
-        "mana_kalkani" => "asa",
+        // Skill'lerin koyduğu buff'lar: o skill'in ikonu (SkillArt şablonu).
+        "saldiri" => "skill:savas_narasi",
+        "alinan_hasar" => "skill:kalkan_durusu",
+        "kalkan" => "skill:isik_kalkani",
+        "mana_kalkani" => "skill:mana_kalkani",
         "dayaniklilik" => "sifaci_can",
-        "kontrol_bagisikligi" => "kilit",
-        "gorunmez" => "golge",
+        "kontrol_bagisikligi" => "skill:demir_irade",
+        "gorunmez" => "skill:golgeye_karis",
         _ => "",
     };
 
@@ -35,50 +37,42 @@ public static partial class HudArt
         Color T(Color own) => Tint(own, col, mono);
         switch (key)
         {
-            case "sc_atak":
-                Sword(ci, c + new Vector2(-s * 0.06f, s * 0.06f), s * 0.92f, -45, 1f, T(new Color(1f, 0.45f, 0.4f)), T(new Color(0.75f, 0.12f, 0.12f)));
-                Arrow(ci, c + new Vector2(s * 0.27f, s * 0.2f), s * 0.42f, true, T(new Color(1f, 0.95f, 0.85f)));
-                break;
-            case "sc_defans":
-                Shield(ci, c + new Vector2(-s * 0.06f, 0), s * 0.82f, T(new Color(0.95f, 0.75f, 0.3f)), T(new Color(1f, 0.93f, 0.65f)));
-                Arrow(ci, c + new Vector2(s * 0.27f, s * 0.2f), s * 0.42f, true, T(new Color(1f, 0.95f, 0.85f)));
-                break;
-            case "sc_can":
-                Heart(ci, c + new Vector2(-s * 0.06f, -s * 0.02f), s * 0.8f, T(new Color(0.35f, 0.85f, 0.4f)));
-                Arrow(ci, c + new Vector2(s * 0.27f, s * 0.2f), s * 0.42f, true, T(new Color(1f, 0.95f, 0.85f)));
-                break;
-            case "sifaci_can":
-                Heart(ci, c + new Vector2(-s * 0.04f, -s * 0.02f), s * 0.8f, T(new Color(0.9f, 0.3f, 0.35f)));
-                Cross(ci, c + new Vector2(s * 0.26f, s * 0.24f), s * 0.36f, T(new Color(0.45f, 0.95f, 0.5f)), T(Colors.White));
-                break;
-            case "sifaci_defans":
-                Shield(ci, c + new Vector2(-s * 0.04f, 0), s * 0.8f, T(new Color(0.55f, 0.62f, 0.78f)), T(Gold));
-                Cross(ci, c + new Vector2(s * 0.26f, s * 0.24f), s * 0.36f, T(new Color(0.45f, 0.95f, 0.5f)), T(Colors.White));
-                break;
+            case "sc_atak": ScSymbol(ci, "lorc/broadsword", new Color(0.92f, 0.22f, 0.2f), c, s, col, mono); break;
+            case "sc_defans": ScSymbol(ci, "lorc/checked-shield", new Color(0.95f, 0.74f, 0.22f), c, s, col, mono); break;
+            case "sc_can": ScSymbol(ci, "lorc/heart-organ", new Color(0.3f, 0.85f, 0.38f), c, s, col, mono); break;
+            // Şifacı buff'ları: skill'in kendi ikonu (Kutsama, Koruma Duası).
+            case "sifaci_can": BuffSkillTile(ci, "kutsama", "zeromancer/heart-plus", c, s, col, mono); break;
+            case "sifaci_defans": BuffSkillTile(ci, "koruma_duasi", "delapouite/cross-shield", c, s, col, mono); break;
             default:
                 return false;
         }
         return true;
     }
 
+    /// SC simgesi: renkli game-icons.net sembolü + sağ altta beyaz yukarı ok. Sembol yoksa kodla çizilen eski simge.
+    static void ScSymbol(CanvasItem ci, string icon, Color own, Vector2 c, float s, Color col, bool mono)
+    {
+        var tex = SkillArt.Symbol(icon);
+        var tint = Tint(own, col, mono);
+        float z = s * 0.92f;
+        var rect = new Rect2(c - new Vector2(z, z) / 2 + new Vector2(-s * 0.06f, -s * 0.02f), new Vector2(z, z));
+        if (tex != null)
+        {
+            if (!mono) ci.DrawTextureRect(tex, new Rect2(rect.Position + new Vector2(s * 0.03f, s * 0.04f), rect.Size), false, new Color(0, 0, 0, 0.6f * col.A));
+            ci.DrawTextureRect(tex, rect, false, tint);
+        }
+        Arrow(ci, c + new Vector2(s * 0.27f, s * 0.2f), s * 0.42f, true, Tint(new Color(1f, 0.95f, 0.85f), col, mono));
+    }
+
+    /// Şifacı buff'ı: skill'in kendi şablon ikonu (sunucudan gelmediyse aynı sembol parti_buff çerçevesinde).
+    static void BuffSkillTile(CanvasItem ci, string skill, string icon, Vector2 c, float s, Color col, bool mono)
+    {
+        var sk = GameDB.Skill(skill);
+        if (SkillArt.Has(sk)) SkillArt.Tile(ci, c, s * 0.46f, sk, mono, col.A);
+        else SkillArt.Tile(ci, c, s * 0.46f, "parti_buff", icon, "", 0, mono, col.A);
+    }
+
     // ---- Şekiller ----
-
-    /// Kalkan: üstü düz, altı sivri; ortasında açık renk şerit.
-    static void Shield(CanvasItem ci, Vector2 c, float s, Color body, Color rim)
-    {
-        Poly(ci, c, s, 0, rim, -0.78f, -0.85f, 0.78f, -0.85f, 0.78f, 0.05f, 0, 0.95f, -0.78f, 0.05f);
-        Poly(ci, c, s, 0, body, -0.64f, -0.72f, 0.64f, -0.72f, 0.64f, 0.02f, 0, 0.78f, -0.64f, 0.02f);
-        Poly(ci, c, s, 0, new Color(1, 1, 1, 0.28f * body.A), -0.1f, -0.72f, 0.1f, -0.72f, 0.1f, 0.68f, 0, 0.78f, -0.1f, 0.68f);
-    }
-
-    /// Kalp.
-    static void Heart(CanvasItem ci, Vector2 c, float s, Color col)
-    {
-        ci.DrawCircle(c + new Vector2(-s * 0.2f, -s * 0.12f), s * 0.24f, col);
-        ci.DrawCircle(c + new Vector2(s * 0.2f, -s * 0.12f), s * 0.24f, col);
-        Poly(ci, c, s, 0, col, -0.88f, -0.12f, 0.88f, -0.12f, 0, 0.8f);
-        ci.DrawCircle(c + new Vector2(-s * 0.24f, -s * 0.2f), s * 0.07f, new Color(1, 1, 1, 0.5f * col.A));
-    }
 
     /// Ok (yukarı ya da aşağı): koyu kenarlı küçük rozet.
     static void Arrow(CanvasItem ci, Vector2 c, float s, bool up, Color col)

@@ -139,60 +139,41 @@ public static partial class HudArt
 
     // ---------------- Skill ikonları ----------------
 
-    /// Skill koduna göre ikon (renkli). Bilinmeyen skill: türüne göre genel ikon.
-    public static string SkillIcon(SkillDef sk)
+    /// Skill'in ikon anahtarı: "skill:<kod>" (SkillArt şablonuyla çizilir; tipi, sembolü ve gücü sunucudan gelir).
+    /// Eski sunucu ikon bilgisi göndermezse genel kılıç ikonu.
+    public static string SkillIcon(SkillDef sk) => SkillArt.Has(sk) ? "skill:" + sk.Id : "darbe";
+
+    public static bool IsSkillKey(string key) => key != null && key.StartsWith("skill:");
+
+    /// "skill:<kod>" anahtarının skill'i (değilse null).
+    public static SkillDef SkillOfKey(string key) => IsSkillKey(key) ? GameDB.Skill(key.Substring(6)) : null;
+
+    /// Yuva ikonu: skill ise şablon (kendi çerçevesiyle), değilse lacivert küre + ikon + altın halka.
+    public static void SlotIcon(CanvasItem ci, string key, Vector2 c, float r, bool locked, bool item, float alpha = 1f)
     {
-        switch (sk?.Id)
+        var sk = SkillOfKey(key);
+        if (sk != null)
         {
-            case "guclu_darbe": return "darbe";
-            case "yarma": return "yarma";
-            case "kahraman_vurusu": return "yildiz";
-            case "hizli_bicak": return "hancer";
-            case "zehirli_hancer": return "zehir";
-            case "golge_vurusu": return "golge";
-            case "ates_topu": return "ates";
-            case "buz_mizragi": return "buz";
-            case "alev_yagmuru": return "alev_yagmuru";
-            case "sifa": return "sifa";
-            case "kutsal_isik": return "kutsal";
-            case "toplu_sifa": return "toplu_sifa";
-            // Kurgu 4.1 skill'leri: şimdilik var olan ikonlardan en yakını.
-            case "kalkan_durusu": return "kilit";
-            case "sersemletme_darbesi": return "darbe";
-            case "savas_narasi": return "yildiz";
-            case "atilim": return "kilic";
-            case "demir_irade": return "kilit";
-            case "yer_sarsintisi": return "yarma";
-            case "golgeye_karis": return "golge";
-            case "arkadan_vurus": return "hancer";
-            case "zayiflatan_kesik": return "zehir";
-            case "geri_sicrama": return "golge";
-            case "buyu_kesen_vurus": return "hancer";
-            case "kor_eden_toz": return "zehir";
-            case "olum_darbesi": return "golge";
-            case "donduran_dokunus": return "buz";
-            case "mana_kalkani": return "asa";
-            case "yildirim_carpmasi": return "kutsal";
-            case "isinlanma": return "asa";
-            case "zirh_eritme": return "ates";
-            case "buz_kafesi": return "buz";
-            case "meteor": return "alev_yagmuru";
-            case "kutsama": return "sifaci_can";
-            case "koruma_duasi": return "sifaci_defans";
-            case "isik_kalkani": return "kutsal";
-            case "lanet": return "zehir";
-            case "arindirma": return "sifa";
-            case "halsizlik": return "zehir";
-            case "diriltme": return "sifa";
-            case "kutsal_alan": return "toplu_sifa";
+            SkillArt.Tile(ci, c, r * 0.95f, sk, locked, alpha);
+            return;
         }
-        return sk != null && sk.Name.ToLowerInvariant().Contains("şifa") ? "sifa" : "darbe";
+        ci.DrawCircle(c + new Vector2(0, r * 0.06f), r * 1.02f, new Color(0, 0, 0, 0.45f * alpha));
+        Orb(ci, c, r, Navy, item ? new Color(0.22f, 0.2f, 0.26f) : NavyLight, 8);
+        var ic = locked ? new Color(0.6f, 0.6f, 0.65f, 0.5f * alpha) : new Color(1, 1, 1, alpha);
+        Icon(ci, key, c, r * 1.05f, ic, shadow: true, mono: locked);
+        ci.DrawArc(c, r, 0, Mathf.Tau, 56, new Color(GoldDark, 0.9f * alpha), Mathf.Max(4, r * 0.08f), true);
+        ci.DrawArc(c, r - 1, 0, Mathf.Tau, 56, new Color(Gold, 0.8f * alpha), Mathf.Max(2, r * 0.035f), true);
     }
 
     /// İkon çizer. col: tek renkli ikonların rengi; renkli ikonlar (ateş, buz...) kendi rengini kullanır
     /// ama col'un saydamlığını alır. shadow: arkasına koyu gölge.
     public static void Icon(CanvasItem ci, string key, Vector2 c, float s, Color col, bool shadow = false, bool mono = false)
     {
+        if (SkillOfKey(key) is SkillDef sk)
+        {
+            SkillArt.Tile(ci, c, s * 0.47f, sk, mono, col.A);
+            return;
+        }
         if (shadow) DrawIcon(ci, key, c + new Vector2(s * 0.03f, s * 0.04f), s, new Color(0, 0, 0, 0.55f * col.A), true);
         DrawIcon(ci, key, c, s, col, mono);
     }

@@ -171,22 +171,67 @@ public partial class ActionButton : Control
 
     public ActionButton() : this(Kind.Skill, 120) { }
 
+    /// Uzun basma: bu kadar basılı tutulunca skill'in bilgi kutusu açılır (skill kullanılmaz).
+    public const float HoldSeconds = 0.4f;
+    /// Bilgi kutusu (HudScreen kurar).
+    public static SkillTip Tip;
+    int _holdIndex = -1;
+    double _holdLeft;
+    bool _tipShown;
+
     /// HudTouch çağırır: dokunma butonun üstündeyse basar (çoklu dokunmada da çalışsın diye
-    /// butonlar kendi girdisini değil, ham dokunmayı kullanır).
-    public bool TryPress(Vector2 globalPos)
+    /// butonlar kendi girdisini değil, ham dokunmayı kullanır). Skill yuvası basınca değil, bırakınca çalışır:
+    /// uzun basılırsa (HoldSeconds) çalışmaz, bilgi kutusu açılır.
+    public bool TryPress(Vector2 globalPos, int index = 0)
     {
         if (!IsVisibleInTree()) return false;
         var r = GetGlobalRect();
         float rad = Mathf.Min(r.Size.X, r.Size.Y) / 2;
         if (globalPos.DistanceTo(r.GetCenter()) > rad) return false;
         _pressedAnim = 1;
+        if (HudArt.SkillOfKey(Icon) != null)
+        {
+            _holdIndex = index;
+            _holdLeft = HoldSeconds;
+            _tipShown = false;
+            return true;
+        }
         if (!Locked && !Empty) OnPress?.Invoke();
         return true;
     }
 
+    /// HudTouch çağırır: parmak kalktı. Bu butona basan parmaksa true.
+    public bool Release(int index)
+    {
+        if (_holdIndex < 0 || index != _holdIndex) return false;
+        _holdIndex = -1;
+        if (_tipShown) Tip?.HideFor(this);
+        else if (!Locked && !Empty) OnPress?.Invoke();
+        _tipShown = false;
+        return true;
+    }
+
+    /// Dokunma iptal (pencere açıldı, HUD gizlendi): basılı tutma unutulur, skill çalışmaz.
+    public void CancelHold()
+    {
+        if (_tipShown) Tip?.HideFor(this);
+        _holdIndex = -1;
+        _tipShown = false;
+    }
+
     public override void _Process(double delta)
     {
-        if (_lastCooldown > 0 && Cooldown <= 0) _flash = 1; // bekleme bitti: parla
+        if (_holdIndex >= 0 && !_tipShown)
+        {
+            _holdLeft -= delta;
+            _pressedAnim = 1;
+            if (_holdLeft <= 0 && HudArt.SkillOfKey(Icon) is SkillDef hs)
+            {
+                _tipShown = true;
+                Tip?.ShowFor(this, hs, Locked);
+            }
+        }
+                if (_lastCooldown > 0 && Cooldown <= 0) _flash = 1; // bekleme bitti: parla
         _lastCooldown = Cooldown;
         if (_pressedAnim > 0) _pressedAnim = Mathf.Max(0, _pressedAnim - (float)delta * 6);
         if (_flash > 0) _flash = Mathf.Max(0, _flash - (float)delta * 2.2f);
@@ -242,6 +287,8 @@ public partial class ActionButton : Control
             DrawCircle(c, r, new Color(0.02f, 0.03f, 0.06f, 0.4f));
             DrawArc(c, r, 0, Mathf.Tau, 48, new Color(HudArt.Gold, 0.35f), 3, true);
         }
+        else if (HudArt.SkillOfKey(Icon) is SkillDef sk)
+            DrawSkillSlot(c, r, sk);
         else
         {
             HudArt.Orb(this, c, r, HudArt.Navy, Style == Kind.Item ? new Color(0.22f, 0.2f, 0.26f) : HudArt.NavyLight, 8);
@@ -293,6 +340,29 @@ public partial class ActionButton : Control
             DrawCircle(sc, sr, new Color(0.02f, 0.03f, 0.06f, 0.85f));
             DrawArc(sc, sr, 0, Mathf.Tau, 24, new Color(HudArt.Gold, 0.7f), 2, true);
             HudArt.Text(this, Slot, sc, (int)(sr * 1.05f), new Color(1f, 0.93f, 0.7f), 0);
+        }
+    }
+
+    /// Skill yuvası: SkillArt şablonu (tipin çerçevesi, sembol, güç çentikleri); bekleme çerçevenin içinde saat
+    /// yönünde azalan karanlık dilim ve saniye. MP rozeti yalnız kilitliyken (seviye) ya da MP yetmezken görünür:
+    /// MP ve bekleme uzun basınca açılan kutuda yazar.
+    void DrawSkillSlot(Vector2 c, float r, SkillDef sk)
+    {
+        float tr = r * 0.95f;
+        SkillArt.Tile(this, c, tr, sk, Locked);
+        if (Cooldown > 0) SkillArt.Cooldown(this, c, tr, sk.IconType, Cooldown);
+        if (Locked)
+            HudArt.Icon(this, "kilit", c + new Vector2(0, -r * 0.12f), r * 0.75f, new Color(0.95f, 0.88f, 0.7f, 0.9f), shadow: true, mono: true);
+        else if (NoMana)
+            SkillArt.Outline(this, c, tr, sk.IconType, new Color(0.95f, 0.25f, 0.2f, 0.95f), Mathf.Max(3, r * 0.08f));
+        if (Cooldown > 0 && CooldownText != "")
+            HudArt.Text(this, CooldownText, c, (int)(r * 0.62f), Colors.White, 8);
+        if (Badge != "" && (Locked || NoMana))
+            DrawPill(c + new Vector2(0, r * 0.82f), Badge, (int)Mathf.Max(18, r * 0.3f),
+                Locked ? new Color(1f, 0.85f, 0.55f) : new Color(1f, 0.55f, 0.5f));
+        if (_flash > 0)
+        {
+            SkillArt.Outline(this, c, tr * (1.04f + 0.2f * (1 - _flash)), sk.IconType, new Color(1f, 0.9f, 0.55f, _flash), 5);
         }
     }
 
