@@ -13,6 +13,9 @@ using Godot;
 
 public static class Island
 {
+    /// Son kurulan adanın zemin malzemesi (yakın çimen aynı ayarlarla örnekler: YakinCimen.cs).
+    public static ShaderMaterial ZeminMalzemesi;
+
     public static void Build(Node3D parent, TerrainMap terrain, Material groundMat, Vector2? city, float castleHalf, float plazaR, float avenueW)
     {
         var baseName = System.IO.Path.GetFileNameWithoutExtension(terrain.HeightmapName);
@@ -33,6 +36,7 @@ public static class Island
                 mi.VisibilityRangeEnd = 620f;
                 mi.VisibilityRangeEndMargin = 30f;
                 mat ??= IslandMaterial(mi, baseName);
+                ZeminMalzemesi = mat as ShaderMaterial;
                 if (mat != null) mi.MaterialOverride = mat;
             }
         }
