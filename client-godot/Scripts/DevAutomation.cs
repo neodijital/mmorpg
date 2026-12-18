@@ -22,6 +22,7 @@
 //   --kaya: Kızıl Kanyon'un Meshy kumtaşı sütunları ve kayaları (RockFormations.cs): beş oluşuma oyun kamerası yüksekliğinden
 //   --silahlar: sunucusuz; 4 sınıf × 2 ırk karakterin elinde özel silahlar (Silahlar/*.glb, renk tonlarıyla):
 //               durma, saldırı, yakın planlar ve standart silahın boyanmış hali
+//   --yaylar: sunucusuz; Okçu yolunun yer tutucu yayı (Silahlar/yay_yer_tutucu.glb) Çeviklerin elinde (0.75.0)
 //   --yeni-silahlar: sunucusuz; kendi renkli Meshy silahları (kilic_*, hancer_*, asa_*, topuz_*, balta_*, pala) sınıfların elinde
 //   --silah-ikon: sunucusuz; server/data/esyalar.yaml'daki "model:" yazılı her eşyanın ikonunu 3B modelinden
 //                 (eşyanın rengiyle) çizer: Esya/Ikon/<kod>.png, 128 px, şeffaf
@@ -117,6 +118,7 @@ public partial class DevAutomation : Node
             if (a == "--binekler") { await MountLineup(); return; }
             if (a == "--silahlar") { await WeaponLineup(); return; }
             if (a == "--yeni-silahlar") { await NewWeaponLineup(); return; }
+            if (a == "--yaylar") { await BowLineup(); return; }
             if (a == "--silah-ikon") { await WeaponIcons(); return; }
             if (a == "--isilti") { await AuraLineup(); return; }
             if (a == "--efekt") { await RevealShowcase(); return; }
@@ -3395,6 +3397,17 @@ public partial class DevAutomation : Node
             v.RotationDegrees = Vector3.Zero;
         }
         GetTree().Quit();
+    }
+
+    /// --yaylar: Okçu yolunun yer tutucu yayı, iki ırkın Çevik'inin elinde (durma, saldırı, yakın).
+    async Task BowLineup()
+    {
+        var R = CharacterClass.ClassRogue;
+        await WeaponLineup(new (CharacterClass, Faction, string, string, string)[]
+        {
+            (R, Faction.First, "yay_yer_tutucu", "#b0b0b0", "Twigbow"), (R, Faction.Second, "yay_yer_tutucu", "#f0e890", "Skypiercer"),
+            (R, Faction.First, "hancer_celik", "#c8c8d0", "Stinger (kıyas)"),
+        }, "yay_", false);
     }
 
     /// --yeni-silahlar: Aralık 2026'da gelen kendi renkli Meshy silahları, her biri onu kullanan sınıfın elinde

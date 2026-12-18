@@ -65,3 +65,9 @@ Tripo3D'de Yavuz'un hesabıyla üretildi. "fantasy weapon" altı silahlık tek b
 | `asa_yesil.glb` | ak kristalli kara asa | Büyücü | Hexwand |
 
 Rogue Bow Hunter ve Rogue Bow Noble (yaylar) eklenmedi: oyunda yay kullanan sınıf ve yay eşyası yok.
+
+## Yer tutucu yay (Okçu yolu, 18.12.2026, istemci 0.75.0)
+
+`yay_yer_tutucu.glb`: `tools/meshy/yay_yer_tutucu.py` ile koddan üretildi (ahşap kollar, deri sap, kiriş; 312 üçgen,
+dokusuz). Yavuz'un yay modelleri (Rogue Bow Hunter / Noble) depoya gelince bütün yaylar (`*_yay`, `egitim_yayi`,
+`avci_yayi`) onlarla değişecek. Kullanan eşyalar: Twigbow, Huntbow, Ashbow, Hawkstring, Galebow, Starshot, Skypiercer.

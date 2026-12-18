@@ -14,9 +14,9 @@ bazılarına köşede küçük bir ikinci ikon (rozet) kondu. Üretim aracı ve 
 |---|---|---|
 | Caro Asercion | — | 2 |
 | DarkZaitzev | http://darkzaitzev.deviantart.com | 3 |
-| Delapouite | https://delapouite.com | 75 |
+| Delapouite | https://delapouite.com | 76 |
 | Kier Heyl | — | 1 |
-| Lorc | https://lorcblog.blogspot.com | 106 |
+| Lorc | https://lorcblog.blogspot.com | 109 |
 | Lucas | — | 4 |
 | Sbed | https://opengameart.org/content/95-game-icons | 2 |
 | Skoll | — | 7 |
@@ -39,10 +39,12 @@ Lisans metni: https://creativecommons.org/licenses/by/3.0/legalcode
 | Dev Mana İksiri | `dev_mana_iksiri.png` | [fizzing-flask](https://game-icons.net/1x1/lorc/fizzing-flask.html) (Lorc) |  |
 | Shortblade | `egitim_kilici.png` | [two-handed-sword](https://game-icons.net/1x1/delapouite/two-handed-sword.html) (Delapouite) |  |
 | Stinger | `egitim_hanceri.png` | [plain-dagger](https://game-icons.net/1x1/lorc/plain-dagger.html) (Lorc) |  |
+| Twigbow | `egitim_yayi.png` | [pocket-bow](https://game-icons.net/1x1/lorc/pocket-bow.html) (Lorc) |  |
 | Oakwand | `egitim_asasi.png` | [orb-wand](https://game-icons.net/1x1/willdabeast/orb-wand.html) (Willdabeast) |  |
 | Cudgel | `egitim_topuzu.png` | [wood-club](https://game-icons.net/1x1/delapouite/wood-club.html) (Delapouite) |  |
 | Gladrix | `suvari_kilici.png` | [sparkling-sabre](https://game-icons.net/1x1/lorc/sparkling-sabre.html) (Lorc) |  |
 | Krisk | `keskin_hancer.png` | [bowie-knife](https://game-icons.net/1x1/lorc/bowie-knife.html) (Lorc) |  |
+| Huntbow | `avci_yayi.png` | [bow-arrow](https://game-icons.net/1x1/delapouite/bow-arrow.html) (Delapouite) |  |
 | Viperon | `kristal_asa.png` | [crystal-wand](https://game-icons.net/1x1/lorc/crystal-wand.html) (Lorc) |  |
 | Tusk | `kutsal_topuz.png` | [flanged-mace](https://game-icons.net/1x1/delapouite/flanged-mace.html) (Delapouite) |  |
 | Kumaş Zırh | `kumas_zirh.png` | [shirt](https://game-icons.net/1x1/lucasms/shirt.html) (Lucas) |  |
@@ -127,6 +129,7 @@ Lisans metni: https://creativecommons.org/licenses/by/3.0/legalcode
 | Gümüş Plaka Eldiven | `gumus_plaka_eldiven.png` | [thor-fist](https://game-icons.net/1x1/lorc/thor-fist.html) (Lorc) |  |
 | Gümüş Plaka Çizme | `gumus_plaka_cizme.png` | [leg-armor](https://game-icons.net/1x1/delapouite/leg-armor.html) (Delapouite) |  |
 | Jamdar | `gumus_hancer.png` | [curvy-knife](https://game-icons.net/1x1/lorc/curvy-knife.html) (Lorc) |  |
+| Ashbow | `gumus_yay.png` | [pocket-bow](https://game-icons.net/1x1/lorc/pocket-bow.html) (Lorc) |  |
 | Gümüş Deri Yelek | `gumus_deri_yelek.png` | [lamellar](https://game-icons.net/1x1/lorc/lamellar.html) (Lorc) |  |
 | Gümüş Başlık | `gumus_baslik.png` | [robin-hood-hat](https://game-icons.net/1x1/delapouite/robin-hood-hat.html) (Delapouite) |  |
 | Gümüş Deri Eldiven | `gumus_deri_eldiven.png` | [bracer](https://game-icons.net/1x1/delapouite/bracer.html) (Delapouite) |  |
@@ -163,6 +166,7 @@ Lisans metni: https://creativecommons.org/licenses/by/3.0/legalcode
 | Mithril Plaka Eldiven | `mithril_plaka_eldiven.png` | [metal-hand](https://game-icons.net/1x1/lorc/metal-hand.html) (Lorc) |  |
 | Mithril Plaka Çizme | `mithril_plaka_cizme.png` | [metal-boot](https://game-icons.net/1x1/delapouite/metal-boot.html) (Delapouite) |  |
 | Shardon | `mithril_hancer.png` | [sacrificial-dagger](https://game-icons.net/1x1/lorc/sacrificial-dagger.html) (Lorc) |  |
+| Hawkstring | `mithril_yay.png` | [bow-arrow](https://game-icons.net/1x1/delapouite/bow-arrow.html) (Delapouite) |  |
 | Mithril Deri Yelek | `mithril_deri_yelek.png` | [spiked-shoulder-armor](https://game-icons.net/1x1/delapouite/spiked-shoulder-armor.html) (Delapouite) |  |
 | Mithril Başlık | `mithril_baslik.png` | [elf-helmet](https://game-icons.net/1x1/kier-heyl/elf-helmet.html) (Kier Heyl) |  |
 | Mithril Deri Eldiven | `mithril_deri_eldiven.png` | [plate-claw](https://game-icons.net/1x1/lorc/plate-claw.html) (Lorc) |  |
@@ -199,6 +203,7 @@ Lisans metni: https://creativecommons.org/licenses/by/3.0/legalcode
 | Rünlü Plaka Eldiven | `runlu_plaka_eldiven.png` | [thor-fist](https://game-icons.net/1x1/lorc/thor-fist.html) (Lorc) |  |
 | Rünlü Plaka Çizme | `runlu_plaka_cizme.png` | [leg-armor](https://game-icons.net/1x1/delapouite/leg-armor.html) (Delapouite) |  |
 | Cleavor | `runlu_hancer.png` | [curvy-knife](https://game-icons.net/1x1/lorc/curvy-knife.html) (Lorc) |  |
+| Galebow | `runlu_yay.png` | [lightning-bow](https://game-icons.net/1x1/lorc/lightning-bow.html) (Lorc) |  |
 | Rünlü Deri Yelek | `runlu_deri_yelek.png` | [lamellar](https://game-icons.net/1x1/lorc/lamellar.html) (Lorc) |  |
 | Rünlü Başlık | `runlu_baslik.png` | [robin-hood-hat](https://game-icons.net/1x1/delapouite/robin-hood-hat.html) (Delapouite) |  |
 | Rünlü Deri Eldiven | `runlu_deri_eldiven.png` | [bracer](https://game-icons.net/1x1/delapouite/bracer.html) (Delapouite) |  |
@@ -235,6 +240,7 @@ Lisans metni: https://creativecommons.org/licenses/by/3.0/legalcode
 | Yıldız Çeliği Plaka Eldiven | `yildiz_plaka_eldiven.png` | [metal-hand](https://game-icons.net/1x1/lorc/metal-hand.html) (Lorc) |  |
 | Yıldız Çeliği Plaka Çizme | `yildiz_plaka_cizme.png` | [metal-boot](https://game-icons.net/1x1/delapouite/metal-boot.html) (Delapouite) |  |
 | Miraje | `yildiz_hancer.png` | [sacrificial-dagger](https://game-icons.net/1x1/lorc/sacrificial-dagger.html) (Lorc) |  |
+| Starshot | `yildiz_yay.png` | [bow-arrow](https://game-icons.net/1x1/delapouite/bow-arrow.html) (Delapouite) | [star-swirl](https://game-icons.net/1x1/lorc/star-swirl.html) (Lorc) |
 | Yıldız Çeliği Deri Yelek | `yildiz_deri_yelek.png` | [spiked-shoulder-armor](https://game-icons.net/1x1/delapouite/spiked-shoulder-armor.html) (Delapouite) |  |
 | Yıldız Çeliği Başlık | `yildiz_baslik.png` | [elf-helmet](https://game-icons.net/1x1/kier-heyl/elf-helmet.html) (Kier Heyl) |  |
 | Yıldız Çeliği Deri Eldiven | `yildiz_deri_eldiven.png` | [plate-claw](https://game-icons.net/1x1/lorc/plate-claw.html) (Lorc) |  |
@@ -271,6 +277,7 @@ Lisans metni: https://creativecommons.org/licenses/by/3.0/legalcode
 | Göksel Plaka Eldiven | `goksel_plaka_eldiven.png` | [thor-fist](https://game-icons.net/1x1/lorc/thor-fist.html) (Lorc) |  |
 | Göksel Plaka Çizme | `goksel_plaka_cizme.png` | [leg-armor](https://game-icons.net/1x1/delapouite/leg-armor.html) (Delapouite) |  |
 | Darkvein | `goksel_hancer.png` | [curvy-knife](https://game-icons.net/1x1/lorc/curvy-knife.html) (Lorc) |  |
+| Skypiercer | `goksel_yay.png` | [lightning-bow](https://game-icons.net/1x1/lorc/lightning-bow.html) (Lorc) | [star-swirl](https://game-icons.net/1x1/lorc/star-swirl.html) (Lorc) |
 | Göksel Deri Yelek | `goksel_deri_yelek.png` | [lamellar](https://game-icons.net/1x1/lorc/lamellar.html) (Lorc) |  |
 | Göksel Başlık | `goksel_baslik.png` | [robin-hood-hat](https://game-icons.net/1x1/delapouite/robin-hood-hat.html) (Delapouite) |  |
 | Göksel Deri Eldiven | `goksel_deri_eldiven.png` | [bracer](https://game-icons.net/1x1/delapouite/bracer.html) (Delapouite) |  |

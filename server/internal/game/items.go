@@ -280,13 +280,15 @@ func (w *World) handleShopSell(p *Player, req *pb.ShopSellRequest) {
 func (w *World) gameDataMsg() *pb.Envelope {
 	d := w.data
 	gd := &pb.GameData{
-		ShopRange:         d.Genel.Sehir.IslemMesafesi,
-		MarketTaxPercent:  int32(d.Genel.Pazar.VergiYuzde),
-		MarketMaxListings: int32(d.Genel.Pazar.EnFazlaIlan),
-		BankSize:          int32(d.Genel.Envanter.BankaYuva),
-		Mounts:            w.mountDefs(),
-		Companions:        w.companionDefs(),
-		IntReqPerLevel:    float32(d.Genel.Sifa.ZekaSartiSeviyeCarpani),
+		ShopRange:           d.Genel.Sehir.IslemMesafesi,
+		MarketTaxPercent:    int32(d.Genel.Pazar.VergiYuzde),
+		MarketMaxListings:   int32(d.Genel.Pazar.EnFazlaIlan),
+		BankSize:            int32(d.Genel.Envanter.BankaYuva),
+		Mounts:              w.mountDefs(),
+		Companions:          w.companionDefs(),
+		IntReqPerLevel:      float32(d.Genel.Sifa.ZekaSartiSeviyeCarpani),
+		BowRange:            float32(d.Genel.Yay.Menzil),
+		BowAttackIntervalMs: int32(d.Genel.Yay.SaldiriAraligi * 1000),
 	}
 	sh, pa := d.Genel.Sehir, d.Genel.Pazar.Alan
 	gd.City = &pb.CityDef{Name: sh.Ad, Center: &pb.Vec2{X: sh.X, Z: sh.Z}, BazaarName: pa.Ad,
@@ -301,7 +303,7 @@ func (w *World) gameDataMsg() *pb.Envelope {
 			Model: it.Model, Source: it.Kaynak,
 			FireResist: it.AlevDirenci, IceResist: it.BuzDirenci, LightningResist: it.YildirimDirenci,
 			SwordDefense: it.KilicSavunmasi, DaggerDefense: it.HancerSavunmasi,
-			ReqStat: it.Req.Stat, ReqValue: it.Req.Value,
+			ReqStat: it.Req.Stat, ReqValue: it.Req.Value, WeaponKind: it.SilahTuru,
 		})
 		if d.Upgradable(it) {
 			if t := d.TierOf(it); t != nil {
@@ -319,7 +321,8 @@ func (w *World) gameDataMsg() *pb.Envelope {
 			Radius: float32(s.Yaricap), Description: s.Aciklama, Element: s.Element,
 			Target: s.TargetKind(), IconType: s.IkonTipi, Icon: s.Ikon, PowerTier: s.GucCentigi,
 			Multiplier: float32(s.Carpan), PvpMultiplier: float32(s.PvpCarpan), Duel: s.Duel,
-			WeaponStat: s.SilahStat, IntReq: s.ZekaSarti,
+			WeaponStat: s.SilahStat, IntReq: s.ZekaSarti, WeaponKind: s.SilahTuru, ArrowCount: s.OkSayisi,
+			FanAngle: float32(s.YelpazeAci),
 		})
 	}
 	for _, m := range d.MonsterOrder {

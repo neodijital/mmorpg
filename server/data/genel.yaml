@@ -285,6 +285,14 @@ sifa:
   # seviye × bu olmalı (60. seviyede 150).
   zeka_sarti_seviye_carpani: 2.5
 
+# Çevik'in Okçu yolu (Yavuz isteği 18.12.2026; kurgu 4.1). Yay takılıyken normal saldırı ve yay skill'leri.
+yay:
+  menzil: 12            # metre (yay skill'lerinde menzil yazılmazsa bu)
+  saldiri_araligi: 1.6  # saniyede bir vuruş (hançerde siniflar.yaml → cevik.saldiri_araligi)
+  # Üçlü/Beşli Ok'ta her ok bir ışındır; hedefin gövdesine (yarıçap) bu kadar yaklaşan ok değer. Hedef yakınsa
+  # birden çok ok aynı kişiye değebilir.
+  ok_yaricapi: 0.25
+
 # Oyun yöneticisi (GM) karakterleri: test için. Girişte en üst seviyeye çıkar, bütün binekleri öğrenir,
 # her eşyayı sınıf/seviye sınırı olmadan takar. Sohbete /gm yazınca komutlar çıkar (/ver silah, /temizle...).
 gm:

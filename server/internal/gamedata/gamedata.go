@@ -254,6 +254,15 @@ type Genel struct {
 	Buff      BuffKurali  `yaml:"buff"`
 	Stat      StatKurali  `yaml:"stat"`
 	Sifa      SifaKurali  `yaml:"sifa"`
+	Yay       YayKurali   `yaml:"yay"`
+}
+
+// YayKurali: Çevik'in Okçu yolu (kurgu 4.1). Yay takılıyken normal saldırının menzili ve aralığı; bir okun gövdesinin
+// yarıçapı (yelpaze okları ışın olarak atılır, hedefin gövdesine bu kadar yaklaşan ok değer). Açıklamalar genel.yaml → yay.
+type YayKurali struct {
+	Menzil         float64 `yaml:"menzil"`
+	SaldiriAraligi float64 `yaml:"saldiri_araligi"`
+	OkYaricapi     float64 `yaml:"ok_yaricapi"`
 }
 
 // SifaKurali: şifa gücü ve Zekâ şartlı skill'ler (Sağlıkçı'nın iki yolu, kurgu 4.1). Açıklamalar genel.yaml → sifa.
@@ -272,8 +281,38 @@ func (s SifaKurali) IntReq(sk *Skill, level int32) int32 {
 
 // WeaponOK: skill'in silah şartı (silah_stat) takılı silahla tutuyor mu.
 func (s *Skill) WeaponOK(weapon *Item) bool {
-	return s.SilahStat == "" || (weapon != nil && weapon.Req.Stat == s.SilahStat)
+	if s.SilahStat != "" && (weapon == nil || weapon.Req.Stat != s.SilahStat) {
+		return false
+	}
+	switch s.SilahTuru {
+	case WeaponBow:
+		return weapon.IsBow()
+	case WeaponDagger:
+		return weapon != nil && !weapon.IsBow()
+	}
+	return true
 }
+
+// Silah türleri (esyalar.yaml / yetenekler.yaml → silah_turu). Çevik'in yay dışındaki silahları (hançer, pençe)
+// hançer sayılır; eşyada silah_turu yalnız yayda yazılır.
+const (
+	WeaponBow    = "yay"
+	WeaponDagger = "hancer"
+)
+
+// IsBow: eşya yay mı (nil değilse).
+func (it *Item) IsBow() bool { return it != nil && it.SilahTuru == WeaponBow }
+
+// PvpMult: öbür ırktan oyuncuya vuruşta skill'in çarpanı (pvp_carpan yazılmamışsa carpan).
+func (s *Skill) PvpMult() float64 {
+	if s.PvpCarpan > 0 {
+		return s.PvpCarpan
+	}
+	return s.Carpan
+}
+
+// Volley: skill birden çok ok atıyor mu (Üçlü Ok, Beşli Ok).
+func (s *Skill) Volley() bool { return s.OkSayisi > 1 }
 
 // StatKurali: stat sınırı, puan sıfırlama fiyatı ve stat kuralı sürümü (oyun tarzları, kurgu 2). Açıklamalar genel.yaml → stat.
 type StatKurali struct {
@@ -510,6 +549,15 @@ type Skill struct {
 	// BuffBozma: hedef oyuncunun can ve defans veren bütün buff'larını (SC ve Şifacı) genel.yaml →
 	// buff.bozma_sure_sn kadar etkisiz bırakır; o sürede kalan süreleri durur (Büyü Bozma).
 	BuffBozma bool `yaml:"buff_bozma"`
+	// SilahTuru: yalnız bu türde silah takılıyken çalışır: yay (Okçu yolu) ya da hancer (yay dışındaki Çevik silahı).
+	// Boşsa her silahla çalışır. Yay skill'inde menzil yazılmazsa genel.yaml → yay.menzil.
+	SilahTuru string `yaml:"silah_turu"`
+	// OkSayisi > 1: yelpaze atışı (Üçlü Ok, Beşli Ok). Oklar baktığı yönde (hedef seçiliyse ona doğru) yelpaze_aci
+	// derecelik yelpazeye eşit aralıkla dağılır; her ok ayrı ışındır, menzil içinde değdiği ilk düşmana carpan ile
+	// ayrı vurur (kritik ve PvP çarpanı her oka ayrı). ok_sayisi × carpan, sınıfın tek oklu yay skill'lerinin en
+	// büyük çarpanını (Nişancı Atışı) geçemez (yüklemede denetlenir).
+	OkSayisi   int32   `yaml:"ok_sayisi"`
+	YelpazeAci float64 `yaml:"yelpaze_aci"`
 
 	Class pb.CharacterClass `yaml:"-"`
 	// Duel: sinif "duello": Düello Sezonu'nun ortak skill'i (Class CLASS_NONE; yalnız maçta kullanılır, duello.yaml).
@@ -1062,6 +1110,8 @@ type Item struct {
 	// Yüklemede Req'e çevrilir; kontrol tek yerde: MeetsStatReq.
 	StatSarti map[string]int32 `yaml:"stat_sarti"`
 	Req       StatReq          `yaml:"-"`
+	// SilahTuru: yalnız yayda "yay" yazılır (Çevik'in Okçu yolu; menzil ve vuruş aralığı genel.yaml → yay).
+	SilahTuru string `yaml:"silah_turu"`
 
 	Slot    pb.EquipSlot        `yaml:"-"`
 	Classes []pb.CharacterClass `yaml:"-"`
@@ -1494,6 +1544,9 @@ func Load(dir string) (*Data, error) {
 			}
 			it.Req = StatReq{Stat: st, Value: v}
 		}
+		if it.SilahTuru != "" && (it.SilahTuru != WeaponBow || !it.IsWeapon() || it.Req.Stat != "cev") {
+			bad("esyalar.yaml: %s: silah_turu yalnız yayda yazılır (silah_turu: yay, Çeviklik şartlı)", it.Kod)
+		}
 		d.Items[it.Kod] = it
 		d.ItemOrder = append(d.ItemOrder, it)
 	}
@@ -1670,6 +1723,23 @@ func Load(dir string) (*Data, error) {
 		if s.SilahStat != "" && StatNames[s.SilahStat] == "" {
 			bad("yetenekler.yaml: %s: silah_stat %q tanınmıyor (guc, cev, zeka, day)", s.Kod, s.SilahStat)
 		}
+		switch s.SilahTuru {
+		case "", WeaponBow, WeaponDagger:
+		default:
+			bad("yetenekler.yaml: %s: silah_turu %q olamaz (yay, hancer)", s.Kod, s.SilahTuru)
+		}
+		if s.OkSayisi < 0 || s.OkSayisi == 1 || (s.OkSayisi > 1) != (s.YelpazeAci > 0) || s.YelpazeAci >= 180 {
+			bad("yetenekler.yaml: %s: ok_sayisi (2 ve üstü) ile yelpaze_aci (0-180 derece) birlikte yazılır", s.Kod)
+		}
+		if s.OkSayisi > 1 && (s.Tur != SkillDamage || s.SilahTuru != WeaponBow || s.Alan != AreaSingle || s.Hareket != "" || len(s.Etkiler) > 0) {
+			bad("yetenekler.yaml: %s: yelpaze atışı yalnız etkisiz, hareketsiz, tek hedefli yay hasar skill'inde olur", s.Kod)
+		}
+		if s.SilahTuru == WeaponBow && s.Menzil <= 0 {
+			s.Menzil = d.Genel.Yay.Menzil
+		}
+		if s.Hareket == "geri" && s.Tur == SkillDamage && s.Alan != AreaSingle {
+			bad("yetenekler.yaml: %s: vurup geri sıçrayan skill tek hedefli olur", s.Kod)
+		}
 		if s.BuffBozma && (s.Tur != SkillDebuff || s.Alan != AreaSingle) {
 			bad("yetenekler.yaml: %s: buff_bozma yalnız tek hedefli zayıflatma skill'inde olur", s.Kod)
 		}
@@ -1698,6 +1768,24 @@ func Load(dir string) (*Data, error) {
 		lo, hi := DamageTiers(list)
 		for _, s := range list {
 			s.GucCentigi = DamageTier(s, lo, hi)
+		}
+		// Yelpaze atışında bütün oklar tek hedefe değse bile toplam, tek oklu en güçlü yay skill'ini geçmez
+		// (Yavuz isteği 18.12.2026: Üçlü/Beşli Ok ≤ Nişancı Atışı).
+		single, singlePvp := 0.0, 0.0
+		for _, s := range list {
+			if s.SilahTuru == WeaponBow && s.Tur == SkillDamage && !s.Volley() {
+				single, singlePvp = max(single, s.Carpan), max(singlePvp, s.PvpMult())
+			}
+		}
+		for _, s := range list {
+			if !s.Volley() {
+				continue
+			}
+			n := float64(s.OkSayisi)
+			if n*s.Carpan > single+1e-9 || n*s.PvpMult() > singlePvp+1e-9 {
+				bad("yetenekler.yaml: %s: ok_sayisi × carpan (%.2f) tek oklu en güçlü yay skill'inin çarpanını (%.2f) geçemez",
+					s.Kod, n*s.Carpan, single)
+			}
 		}
 	}
 
@@ -1982,6 +2070,9 @@ func Load(dir string) (*Data, error) {
 	if g.Buff.ScSureDk <= 0 || g.Buff.SkillSureDk <= 0 || g.Buff.AtakOrani < 0 || g.Buff.Can < 0 || g.Buff.Defans < 0 ||
 		g.Buff.BozmaSureSn <= 0 {
 		bad("genel.yaml: buff: sc_sure_dk, skill_sure_dk ve bozma_sure_sn 0'dan büyük, atak_orani, can ve defans eksi olmamalı")
+	}
+	if g.Yay.Menzil <= 0 || g.Yay.SaldiriAraligi <= 0.2 || g.Yay.OkYaricapi < 0 {
+		bad("genel.yaml: yay: menzil 0'dan, saldiri_araligi 0.2'den büyük, ok_yaricapi eksi olmamalı")
 	}
 	if g.Sifa.ZekaCarpani <= 0 || g.Sifa.ZekaSartiSeviyeCarpani < 0 {
 		bad("genel.yaml: sifa: zeka_carpani 0'dan büyük, zeka_sarti_seviye_carpani eksi olmamalı")

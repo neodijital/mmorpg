@@ -240,6 +240,18 @@ message WorldUpdate {
   repeated EntityHp hps = 5;          // canı değişenler
   repeated CombatEvent combat = 6;    // bu tick'teki vuruşlar (hasar yazıları için)
   repeated AreaCast areas = 7;        // bu tick'te yere atılan alan skill'leri (efekt için); istemci 0.51.0+
+  repeated ArrowShot arrows = 8;      // bu tick'te yaydan çıkan oklar (efekt için); istemci 0.75.0+
+}
+
+// Yaydan çıkan bir ok (Okçu yolu): istemci from'dan to'ya uçan oku çizer. target_id okun değdiği varlık
+// (0: kimseye değmedi, menzilin sonuna kadar gitti). Hasar ayrıca CombatEvent olarak gelir. Yelpaze atışında
+// (Üçlü/Beşli Ok) her ok ayrı gelir.
+message ArrowShot {
+  uint32 caster_id = 1;
+  string skill_id = 2;   // boşsa normal saldırı
+  Vec2 from = 3;
+  Vec2 to = 4;
+  uint32 target_id = 5;
 }
 
 // Yere atılan alan skill'i (alan: yer; Alev Yağmuru, Meteor, Buz Kafesi): istemci dairede element efektini çizer.
@@ -511,6 +523,9 @@ message ItemDef {
   // takma şartı değil, eşya seviyesidir.
   string req_stat = 30;
   int32 req_value = 31;
+  // Silah türü (0.75.0+): "yay" (Çevik'in Okçu yolu; menzil GameData.bow_range, vuruş aralığı
+  // GameData.bow_attack_interval_ms). Boşsa sınıfın olağan silahı (Çevik'te hançer).
+  string weapon_kind = 32;
 }
 
 message SkillDef {
@@ -542,6 +557,11 @@ message SkillDef {
   // çalışır (guc: Güç topuzu). int_req: karakterin kendi Zekâ'sı en az seviye × GameData.int_req_per_level olmalı.
   string weapon_stat = 20;
   bool int_req = 21;
+  // Okçu yolu (0.75.0+): weapon_kind "yay" ise yalnız yay, "hancer" ise yalnız yay dışındaki silah takılıyken çalışır.
+  // arrow_count > 1: yelpaze atışı (Üçlü/Beşli Ok): fan_angle derecelik yelpazeye arrow_count ok, her biri ayrı vurur.
+  string weapon_kind = 22;
+  int32 arrow_count = 23;
+  float fan_angle = 24;
 }
 
 message MonsterDef {
@@ -581,6 +601,9 @@ message GameData {
   float int_req_per_level = 62;  // Zekâ şartlı skill: kendi Zekâ ≥ seviye × bu (genel.yaml → sifa.zeka_sarti_seviye_carpani)
   MergeConfig merge = 63;           // takı birleştirme (birlestirme.yaml)
   repeated ItemSetDef sets = 64;    // set bonusları (setler.yaml); her sınıfın her seti ayrı
+  // Yay takılıyken normal saldırının menzili (m) ve aralığı (ms) (genel.yaml → yay; 0.75.0+).
+  float bow_range = 65;
+  int32 bow_attack_interval_ms = 66;
 }
 
 // Yardımcı türü (peri): binek gibi çağrılır, oyuncunun yanında uçar, sahibinin sandıklarını kendiliğinden toplar.

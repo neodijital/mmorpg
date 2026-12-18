@@ -311,7 +311,8 @@ func (w *World) equipBotGear(p *Player, lv int32, plus int) {
 		var cands []*gamedata.Item
 		for _, it := range d.ItemOrder {
 			// Eşya seviyesi istenen kademeyi aşmasın; silahta ayrıca botun kendi statı şartı karşılasın.
-			fits := it.Seviye <= lv && (!it.IsWeapon() || it.MeetsStatReq(own))
+			// Yaylar (Okçu yolu) ayrı seçilir: botlar şimdilik hançerle dövüşür.
+			fits := it.Seviye <= lv && (!it.IsWeapon() || it.MeetsStatReq(own)) && !it.IsBow()
 			if it.Tur == tur && it.Slot != pb.EquipSlot_EQUIP_NONE && it.AllowedFor(p.Class) && fits &&
 				!it.Nadir && !it.Unique && it.Kaynak == "" {
 				cands = append(cands, it)

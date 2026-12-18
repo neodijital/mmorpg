@@ -34,11 +34,13 @@ esyalar:
   # ---------------- Silahlar (dükkân) ----------------
   - { kod: egitim_kilici,  ad: Shortblade, tur: silah, siniflar: [savasci], stat_sarti: { guc: 0 }, seviye: 1, saldiri: 5, fiyat: 40, dukkanda: true, model: kilic_celik, renk: "#b0b0b0" }
   - { kod: egitim_hanceri, ad: Stinger, tur: silah, siniflar: [cevik], stat_sarti: { cev: 0 }, seviye: 1, saldiri: 5, fiyat: 40, dukkanda: true, model: hancer_celik, renk: "#b0b0b0" }
+  - { kod: egitim_yayi, ad: Twigbow, tur: silah, siniflar: [cevik], stat_sarti: { cev: 0 }, silah_turu: yay, seviye: 1, saldiri: 6, fiyat: 40, dukkanda: true, model: yay_yer_tutucu, renk: "#b0b0b0" }  # Okçu yolu, 18.12.2026: saldırı hançerin × 1,1
   - { kod: egitim_asasi,   ad: Oakwand, tur: silah, siniflar: [buyucu], stat_sarti: { zeka: 0 }, seviye: 1, saldiri: 5, fiyat: 40, dukkanda: true, model: asa_mese, renk: "#b0b0b0" }
   - { kod: egitim_topuzu,  ad: Cudgel, tur: silah, siniflar: [saglikci], stat_sarti: { zeka: 0 }, seviye: 1, saldiri: 5, fiyat: 40, dukkanda: true, renk: "#b0b0b0" }
 
   - { kod: suvari_kilici,  ad: Gladrix, tur: silah, siniflar: [savasci], stat_sarti: { guc: 45 }, seviye: 10, saldiri: 25, fiyat: 1200, dukkanda: true, model: kilic_suvari, renk: "#e0e0f0" }
   - { kod: keskin_hancer,  ad: Krisk, tur: silah, siniflar: [cevik], stat_sarti: { cev: 45 }, seviye: 10, saldiri: 23, fiyat: 1200, dukkanda: true, renk: "#e0e0f0" }
+  - { kod: avci_yayi,      ad: Huntbow, tur: silah, siniflar: [cevik], stat_sarti: { cev: 45 }, silah_turu: yay, seviye: 10, saldiri: 25, fiyat: 1200, dukkanda: true, model: yay_yer_tutucu, renk: "#e0e0f0" }
   - { kod: kristal_asa,    ad: Viperon, tur: silah, siniflar: [buyucu], stat_sarti: { zeka: 45 }, seviye: 10, saldiri: 25, fiyat: 1200, dukkanda: true, model: asa_buz, renk: "#9fe0ff" }
   - { kod: kutsal_topuz,   ad: Tusk, tur: silah, siniflar: [saglikci], stat_sarti: { zeka: 45 }, seviye: 10, saldiri: 23, fiyat: 1200, dukkanda: true, renk: "#ffe08a" }
 
@@ -303,6 +305,7 @@ esyalar:
   - { kod: gumus_plaka_eldiven, ad: Gümüş Plaka Eldiven, tur: eldiven, siniflar: [savasci], seviye: 20, zirh: 12, fiyat: 1600, dukkanda: true, renk: "#d0d4dc" }
   - { kod: gumus_plaka_cizme, ad: Gümüş Plaka Çizme, tur: cizme, siniflar: [savasci], seviye: 20, zirh: 12, fiyat: 1600, dukkanda: true, renk: "#d0d4dc" }
   - { kod: gumus_hancer, ad: Jamdar, tur: silah, siniflar: [cevik], stat_sarti: { cev: 80 }, seviye: 20, saldiri: 46, fiyat: 4800, dukkanda: true, renk: "#d0d4dc" }
+  - { kod: gumus_yay, ad: Ashbow, tur: silah, siniflar: [cevik], stat_sarti: { cev: 80 }, silah_turu: yay, seviye: 20, saldiri: 51, fiyat: 4800, dukkanda: true, model: yay_yer_tutucu, renk: "#d0d4dc" }
   - { kod: gumus_deri_yelek, ad: Gümüş Deri Yelek, tur: zirh, siniflar: [cevik], seviye: 20, zirh: 33, cev: 5, fiyat: 4000, dukkanda: true, renk: "#d0d4dc" }
   - { kod: gumus_baslik, ad: Gümüş Başlık, tur: kask, siniflar: [cevik], seviye: 20, zirh: 12, fiyat: 2000, dukkanda: true, renk: "#d0d4dc" }
   - { kod: gumus_deri_eldiven, ad: Gümüş Deri Eldiven, tur: eldiven, siniflar: [cevik], seviye: 20, zirh: 9, cev: 2, fiyat: 1600, dukkanda: true, renk: "#d0d4dc" }
@@ -343,6 +346,7 @@ esyalar:
   - { kod: mithril_plaka_eldiven, ad: Mithril Plaka Eldiven, tur: eldiven, siniflar: [savasci], seviye: 30, zirh: 18, fiyat: 3600, dukkanda: true, renk: "#8fd0e0" }
   - { kod: mithril_plaka_cizme, ad: Mithril Plaka Çizme, tur: cizme, siniflar: [savasci], seviye: 30, zirh: 18, fiyat: 3600, dukkanda: true, renk: "#8fd0e0" }
   - { kod: mithril_hancer, ad: Shardon, tur: silah, siniflar: [cevik], stat_sarti: { cev: 115 }, seviye: 30, saldiri: 69, fiyat: 10800, dukkanda: true, model: hancer_buz, renk: "#8fd0e0" }
+  - { kod: mithril_yay, ad: Hawkstring, tur: silah, siniflar: [cevik], stat_sarti: { cev: 115 }, silah_turu: yay, seviye: 30, saldiri: 76, fiyat: 10800, dukkanda: true, model: yay_yer_tutucu, renk: "#8fd0e0" }
   - { kod: mithril_deri_yelek, ad: Mithril Deri Yelek, tur: zirh, siniflar: [cevik], seviye: 30, zirh: 50, cev: 8, fiyat: 9000, dukkanda: true, renk: "#8fd0e0" }
   - { kod: mithril_baslik, ad: Mithril Başlık, tur: kask, siniflar: [cevik], seviye: 30, zirh: 18, fiyat: 4500, dukkanda: true, renk: "#8fd0e0" }
   - { kod: mithril_deri_eldiven, ad: Mithril Deri Eldiven, tur: eldiven, siniflar: [cevik], seviye: 30, zirh: 14, cev: 3, fiyat: 3600, dukkanda: true, renk: "#8fd0e0" }
@@ -383,6 +387,7 @@ esyalar:
   - { kod: runlu_plaka_eldiven, ad: Rünlü Plaka Eldiven, tur: eldiven, siniflar: [savasci], seviye: 40, zirh: 24, fiyat: 6400, dukkanda: true, renk: "#6a8ae0" }
   - { kod: runlu_plaka_cizme, ad: Rünlü Plaka Çizme, tur: cizme, siniflar: [savasci], seviye: 40, zirh: 24, fiyat: 6400, dukkanda: true, renk: "#6a8ae0" }
   - { kod: runlu_hancer, ad: Cleavor, tur: silah, siniflar: [cevik], stat_sarti: { cev: 150 }, seviye: 40, saldiri: 92, fiyat: 19200, dukkanda: true, renk: "#6a8ae0" }
+  - { kod: runlu_yay, ad: Galebow, tur: silah, siniflar: [cevik], stat_sarti: { cev: 150 }, silah_turu: yay, seviye: 40, saldiri: 101, fiyat: 19200, dukkanda: true, model: yay_yer_tutucu, renk: "#6a8ae0" }
   - { kod: runlu_deri_yelek, ad: Rünlü Deri Yelek, tur: zirh, siniflar: [cevik], seviye: 40, zirh: 66, cev: 10, fiyat: 16000, dukkanda: true, renk: "#6a8ae0" }
   - { kod: runlu_baslik, ad: Rünlü Başlık, tur: kask, siniflar: [cevik], seviye: 40, zirh: 24, fiyat: 8000, dukkanda: true, renk: "#6a8ae0" }
   - { kod: runlu_deri_eldiven, ad: Rünlü Deri Eldiven, tur: eldiven, siniflar: [cevik], seviye: 40, zirh: 18, cev: 4, fiyat: 6400, dukkanda: true, renk: "#6a8ae0" }
@@ -423,6 +428,7 @@ esyalar:
   - { kod: yildiz_plaka_eldiven, ad: Yıldız Çeliği Plaka Eldiven, tur: eldiven, siniflar: [savasci], seviye: 50, zirh: 30, fiyat: 10000, renk: "#b0c8ff" }
   - { kod: yildiz_plaka_cizme, ad: Yıldız Çeliği Plaka Çizme, tur: cizme, siniflar: [savasci], seviye: 50, zirh: 30, fiyat: 10000, renk: "#b0c8ff" }
   - { kod: yildiz_hancer, ad: Miraje, tur: silah, siniflar: [cevik], stat_sarti: { cev: 185 }, seviye: 50, saldiri: 115, fiyat: 30000, renk: "#b0c8ff" }
+  - { kod: yildiz_yay, ad: Starshot, tur: silah, siniflar: [cevik], stat_sarti: { cev: 185 }, silah_turu: yay, seviye: 50, saldiri: 127, fiyat: 30000, model: yay_yer_tutucu, renk: "#b0c8ff" }
   - { kod: yildiz_deri_yelek, ad: Yıldız Çeliği Deri Yelek, tur: zirh, siniflar: [cevik], seviye: 50, zirh: 83, cev: 12, fiyat: 25000, renk: "#b0c8ff" }
   - { kod: yildiz_baslik, ad: Yıldız Çeliği Başlık, tur: kask, siniflar: [cevik], seviye: 50, zirh: 30, fiyat: 12500, renk: "#b0c8ff" }
   - { kod: yildiz_deri_eldiven, ad: Yıldız Çeliği Deri Eldiven, tur: eldiven, siniflar: [cevik], seviye: 50, zirh: 22, cev: 5, fiyat: 10000, renk: "#b0c8ff" }
@@ -463,6 +469,7 @@ esyalar:
   - { kod: goksel_plaka_eldiven, ad: Göksel Plaka Eldiven, tur: eldiven, siniflar: [savasci], seviye: 60, zirh: 36, fiyat: 14400, renk: "#f0e890" }
   - { kod: goksel_plaka_cizme, ad: Göksel Plaka Çizme, tur: cizme, siniflar: [savasci], seviye: 60, zirh: 36, fiyat: 14400, renk: "#f0e890" }
   - { kod: goksel_hancer, ad: Darkvein, tur: silah, siniflar: [cevik], stat_sarti: { cev: 200 }, seviye: 60, saldiri: 138, fiyat: 43200, model: hancer_pembe, renk: "#f0e890" }
+  - { kod: goksel_yay, ad: Skypiercer, tur: silah, siniflar: [cevik], stat_sarti: { cev: 200 }, silah_turu: yay, seviye: 60, saldiri: 152, fiyat: 43200, model: yay_yer_tutucu, renk: "#f0e890" }
   - { kod: goksel_deri_yelek, ad: Göksel Deri Yelek, tur: zirh, siniflar: [cevik], seviye: 60, zirh: 99, cev: 15, fiyat: 36000, renk: "#f0e890" }
   - { kod: goksel_baslik, ad: Göksel Başlık, tur: kask, siniflar: [cevik], seviye: 60, zirh: 36, fiyat: 18000, renk: "#f0e890" }
   - { kod: goksel_deri_eldiven, ad: Göksel Deri Eldiven, tur: eldiven, siniflar: [cevik], seviye: 60, zirh: 27, cev: 6, fiyat: 14400, renk: "#f0e890" }

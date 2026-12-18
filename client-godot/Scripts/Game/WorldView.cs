@@ -109,6 +109,23 @@ public partial class WorldView : Node3D
             Vector3? kaynak = Govde(a.CasterId, myId, out var n, out _) ? n.GlobalPosition : null;
             ElementFx.Alan(this, a.SkillId, merkez, kaynak);
         }
+        // Yaydan çıkan oklar (Okçu yolu): değdiği varlığın gövdesine, değmediyse menzilin sonuna uçar.
+        foreach (var a in u.Arrows)
+        {
+            if (a.From == null || a.To == null) continue;
+            Vector3 cikis = Govde(a.CasterId, myId, out var vuran, out float vboy)
+                ? vuran.GlobalPosition + Vector3.Up * vboy * 0.7f
+                : new Vector3(a.From.X, WorldBuilder.GroundHeight(a.From.X, a.From.Z) + 1.3f, a.From.Z);
+            System.Func<Vector3> hedef;
+            if (a.TargetId != 0 && Govde(a.TargetId, myId, out var vurulan, out float boy))
+                hedef = () => IsInstanceValid(vurulan) ? vurulan.GlobalPosition + Vector3.Up * boy * 0.6f : cikis;
+            else
+            {
+                var son = new Vector3(a.To.X, WorldBuilder.GroundHeight(a.To.X, a.To.Z) + 1.1f, a.To.Z);
+                hedef = () => son;
+            }
+            ElementFx.Ok(this, cikis, hedef);
+        }
     }
 
     /// Varlığın gövdesi (kendimiz dahil) ve boyu: efektler buna bağlanır.

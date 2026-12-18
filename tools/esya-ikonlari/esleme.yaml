@@ -55,6 +55,15 @@ esyalar:
   haydut_hanceri:      { ikon: skoll/switchblade, renk: "#a0a4a8" }
   gece_hancerleri:     { ikon: lorc/daggers, renk: "#5a5a8a" }
   akrep_ignesi_hancer: { ikon: lorc/dripping-knife, renk: "#c06030", rozet: lorc/scorpion-tail, rozet_renk: "#e08040" }
+
+  # ---- Silahlar: Çevik'in Okçu yolu (yay, 18.12.2026)
+  egitim_yayi:         { ikon: lorc/pocket-bow, renk: "#a88a64" }
+  avci_yayi:           { ikon: delapouite/bow-arrow }
+  gumus_yay:           { ikon: lorc/pocket-bow }
+  mithril_yay:         { ikon: delapouite/bow-arrow }
+  runlu_yay:           { ikon: lorc/lightning-bow }
+  yildiz_yay:          { ikon: delapouite/bow-arrow, rozet: lorc/star-swirl, rozet_renk: "#b0c8ff" }
+  goksel_yay:          { ikon: lorc/lightning-bow, rozet: lorc/star-swirl, rozet_renk: "#fff3b0" }
   gulyabani_pencesi:   { ikon: lorc/triple-claws }
   # ---- Silahlar: Büyücü (asa)
   egitim_asasi:    { ikon: willdabeast/orb-wand, renk: "#a88a64" }

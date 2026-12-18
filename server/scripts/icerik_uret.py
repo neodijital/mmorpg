@@ -233,7 +233,17 @@ SILAH_ADLARI = {
     "efsane_akinci_silahi": ("Dragonlord Fang", "cev", 200),
     "efsane_otaci_silahi": ("Dragonlord Scepter", "zeka", 200),
     "efsane_alp_silahi": ("Dragonlord Blade", "guc", 200),
+    # Çevik'in Okçu yolu (4. aşama, Yavuz onayı 18.12.2026): yaylar. 1. ve 10. kademe (Twigbow, Huntbow) esyalar.yaml'da elle.
+    "gumus_yay": ("Ashbow", "cev", 80),
+    "mithril_yay": ("Hawkstring", "cev", 115),
+    "runlu_yay": ("Galebow", "cev", 150),
+    "yildiz_yay": ("Starshot", "cev", 185),
+    "goksel_yay": ("Skypiercer", "cev", 200),
 }
+# Yay: aynı kademedeki hançerin saldırısı × YAY_SALDIRI (yay daha yavaş vurur, genel.yaml → yay.saldiri_araligi 1,6 sn;
+# saniyedeki hasar hançerin ~%89'u, uzaktan vurmanın bedeli). Model gelene kadar yer tutucu yay.
+YAY_SALDIRI = 1.1
+YAY_MODELI = "yay_yer_tutucu"
 # Silahı kaldırılan kademeler: bu kademelerde silah üretilmez, havuzlarına bir üst kademenin silahı girer
 # (kalkan silahların kayıtları sunucuda bir alt kademeye göç eder: gamedata.WeaponMigration).
 SILAHSIZ_KADEMELER = {15, 25, 35, 45, 55}
@@ -243,7 +253,7 @@ def yitem(d):
     if d.get("tur") == "silah" and d.get("kod") in SILAH_ADLARI:
         ad, st, v = SILAH_ADLARI[d["kod"]]
         d = dict(d, ad=ad, stat_sarti=f"{{ {st}: {v} }}")
-    order = ["kod", "ad", "tur", "siniflar", "stat_sarti", "seviye", "saldiri", "zirh", "guc", "cev", "zeka", "day",
+    order = ["kod", "ad", "tur", "siniflar", "stat_sarti", "silah_turu", "seviye", "saldiri", "zirh", "guc", "cev", "zeka", "day",
              "alev_direnci", "buz_direnci", "yildirim_direnci", "kilic_savunmasi", "hancer_savunmasi", "fiyat",
              "dukkanda", "nadir", "unique", "model", "renk", "aciklama"]
     if d.get("kod") in SILAH_MODELI:
@@ -274,10 +284,17 @@ def tier_items():
             if T in SILAHSIZ_KADEMELER:
                 # Bu kademede silah yok: havuzda bir üst kademenin silahı düşer (yalnız havuza girer, eşya üretilmez).
                 lst.append(dict(kod=f"{TIERS[T + 5][0]}_{wk}", yalniz_havuz=True))
+                if cls == "cevik":
+                    lst.append(dict(kod=f"{TIERS[T + 5][0]}_yay", yalniz_havuz=True))
             else:
                 lst.append(dict(kod=f"{mk}_{wk}", ad=f"{mad} {wad}", tur="silah", siniflar=[cls], seviye=T,
                                 saldiri=weapon_atk(T, cls), fiyat=PRICE["silah"] * T * T, dukkanda=T in SHOP_TIERS,
                                 renk=renk))
+                if cls == "cevik":
+                    lst.append(dict(kod=f"{mk}_yay", ad=f"{mad} Yay", tur="silah", siniflar=[cls], silah_turu="yay",
+                                    seviye=T, saldiri=round(weapon_atk(T, cls) * YAY_SALDIRI),
+                                    fiyat=PRICE["silah"] * T * T, dukkanda=T in SHOP_TIERS, model=YAY_MODELI,
+                                    renk=renk))
             for tur, pk, pad, coef in parts:
                 it = dict(kod=f"{mk}_{pk}", ad=f"{mad} {pad}", tur=tur, siniflar=[cls], seviye=T,
                           zirh=armor_val(T, cls, coef), fiyat=PRICE[tur] * T * T, dukkanda=T in SHOP_TIERS, renk=renk)

@@ -61,8 +61,9 @@ func TestWeaponStatRequirements(t *testing.T) {
 			t.Errorf("%s: 5'li kademede normal silah kalmamalı", it.Kod)
 		}
 	}
-	if weapons != 77 {
-		t.Errorf("silah sayısı %d, beklenen 77", weapons)
+	// 77 silah (2. aşama) + 7 normal yay (4. aşama, Okçu yolu).
+	if weapons != 84 {
+		t.Errorf("silah sayısı %d, beklenen 84", weapons)
 	}
 	g := d.Items["egitim_kilici"]
 	if !g.MeetsStatReq(Stats{}) || d.Items["suvari_kilici"].MeetsStatReq(Stats{Guc: 44}) ||
