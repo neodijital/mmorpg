@@ -1,61 +1,64 @@
 {
-  "_aciklama": "Bölge paletleri (Scripts/Game/Stil.cs → StilOrtam). Anahtar: haritalar.yaml'daki harita id'si. Renkler sRGB (#rrggbb). ust: gökyüzünün tepesi, ufuk: ufuk ve sisin uzaktaki rengi, sis: sis rengi, sis_yogunluk: üstel sis yoğunluğu, gunes: güneş rengi, gunes_guc: güneşin enerjisi, ortam: ortam ışığının rengi, ortam_guc: enerjisi, golge: modellerin gölge bandının ışığı (koyu kısımlar bu renge bürünür), palet: modellerin rengi çekildiği 6 renk, palet_guc: çekme gücü (0 kapalı), doygunluk: modellerin doygunluğu (1 kendi). Yazılmayan alan 'varsayilan'dan gelir. Bölge değişince 2 sn'de yumuşak geçilir.",
+  "_aciklama": "Bölge paletleri (Scripts/Game/Stil.cs → StilOrtam). Anahtar: haritalar.yaml'daki harita id'si. Renkler sRGB (#rrggbb). ust: gökyüzünün tepesi, ufuk: ufuk ve sisin uzaktaki rengi, sis: sis rengi, sis_yogunluk: üstel sis yoğunluğu, gunes: güneş rengi, gunes_guc: güneşin enerjisi, ortam: ortam ışığının rengi, ortam_guc: enerjisi, golge: modellerin gölge bandının ışığı (koyu kısımlar bu renge bürünür), palet: modellerin rengi çekildiği 6 renk, palet_guc: çekme gücü (0 kapalı), doygunluk: modellerin doygunluğu (1 kendi). sis_yukseklik: yükseklik sisinin üst sınırı (dünya Y'si, m; bunun altı sise gömülür, çukur ve vadide birikir), sis_yukseklik_yogunluk: o sınırın altında metre başına sis artışı (0 kapalı), sis_gunes: güneşe doğru bakınca sisin parlaması (0.02'den küçük yazma: 0'a inince gölgelendirici yeniden derlenir, takılma olur), gunes_yukseklik: güneşin ufuktan yüksekliği (derece; 20-30 sabah/akşam), gunes_yon: güneşin yönü (derece, eski sabit -38), ortam_alt: ortam ışığının aşağıdan (yerden yansıyan) rengi, ortam_gok: ortam ışığının ne kadarı gökyüzünden gelsin (0: yalnız 'ortam' rengi, 1: yalnız gökyüzü; üst renk 'ust', alt renk 'ortam_alt'), lut: renk tablosu Stil/lut/<ad>.png (32x32x32 yatay şerit, 1024x32; boşsa renk tablosu yok, yalnız doygunluk/kontrast), huzme: ağaç arası ışık huzmelerinin gücü (0 yok; yalnız Dengeli ve Yüksek grafik). Yazılmayan alan 'varsayilan'dan gelir. Bölge değişince 2 sn'de yumuşak geçilir.",
   "varsayilan": {
-    "ad": "Çayırlar ve tanımsız haritalar",
-    "ust": "#3d73c7", "ufuk": "#bdcfde", "sis": "#bdcfde", "sis_yogunluk": 0.0009,
-    "gunes": "#fff0d6", "gunes_guc": 1.3, "ortam": "#9a9ca4", "ortam_guc": 0.42, "golge": "#6c7496",
-    "palet": ["#5f8a3a", "#a8c060", "#8a6a44", "#b0a68e", "#7a8a96", "#c0503a"],
-    "palet_guc": 1.0, "doygunluk": 1.0
+    "ad": "Çayırlar ve tanımsız haritalar", "ust": "#3d73c7", "ufuk": "#bdcfde", "sis": "#bdcfde",
+    "sis_yogunluk": 0.0009, "gunes": "#ffe4bc", "gunes_guc": 1.3, "ortam": "#9a9ca4", "ortam_guc": 0.42,
+    "golge": "#70739e", "palet": ["#5f8a3a", "#a8c060", "#8a6a44", "#b0a68e", "#7a8a96", "#c0503a"],
+    "palet_guc": 1.0, "doygunluk": 1.0, "sis_yukseklik": 2.0, "sis_yukseklik_yogunluk": 0.008,
+    "sis_gunes": 0.18, "gunes_yukseklik": 30, "gunes_yon": -38, "ortam_alt": "#6e6a52", "ortam_gok": 0.6,
+    "lut": "cayirlar", "huzme": 0.0
   },
-  "1": { "ad": "Çayırlar" },
+  "1": {
+    "ad": "Çayırlar"
+  },
   "2": {
-    "ad": "Fısıldayan Orman",
-    "ust": "#2f5a7a", "ufuk": "#8aa094", "sis": "#6a7f70", "sis_yogunluk": 0.0022,
-    "gunes": "#f4e8c0", "gunes_guc": 1.15, "ortam": "#6f8a72", "ortam_guc": 0.6, "golge": "#6e8a80",
-    "palet": ["#2f5a2a", "#5f8a3a", "#4a3a28", "#8a7a4a", "#6a7a5a", "#a8b060"]
+    "ad": "Fısıldayan Orman", "ust": "#2f5a7a", "ufuk": "#8aa094", "sis": "#6a7f70",
+    "sis_yogunluk": 0.0022, "gunes": "#ffe2a8", "gunes_guc": 1.15, "ortam": "#6f8a72", "ortam_guc": 0.6,
+    "golge": "#72828e", "palet": ["#2f5a2a", "#5f8a3a", "#4a3a28", "#8a7a4a", "#6a7a5a", "#a8b060"],
+    "sis_yukseklik": 2.5, "sis_yukseklik_yogunluk": 0.045, "sis_gunes": 0.4, "gunes_yukseklik": 32,
+    "gunes_yon": -55, "ortam_alt": "#3e4a30", "ortam_gok": 0.7, "lut": "orman", "huzme": 1.0
   },
   "3": {
-    "ad": "Sisli Bataklık (yeşil-gri sis)",
-    "ust": "#4a5a4e", "ufuk": "#8a9a88", "sis": "#7a8a78", "sis_yogunluk": 0.0028,
-    "gunes": "#d8dcc0", "gunes_guc": 0.9, "ortam": "#7a8a74", "ortam_guc": 0.7, "golge": "#6e7e6e",
-    "palet": ["#3a4a30", "#5a6a48", "#4a4a38", "#7a8a68", "#6a6a58", "#8a9a5a"],
-    "doygunluk": 0.85
+    "ad": "Sisli Bataklık (yeşil-gri sis)", "ust": "#4a5a4e", "ufuk": "#8a9a88", "sis": "#7a8a78",
+    "sis_yogunluk": 0.0028, "gunes": "#e8dcb4", "gunes_guc": 0.9, "ortam": "#7a8a74", "ortam_guc": 0.7,
+    "golge": "#727a82", "palet": ["#3a4a30", "#5a6a48", "#4a4a38", "#7a8a68", "#6a6a58", "#8a9a5a"],
+    "doygunluk": 0.85, "sis_yukseklik": 2.0, "sis_yukseklik_yogunluk": 0.05, "sis_gunes": 0.3,
+    "gunes_yukseklik": 27, "gunes_yon": -30, "ortam_alt": "#4a5040", "ortam_gok": 0.7, "lut": "bataklik",
+    "huzme": 0.8
   },
   "4": {
-    "ad": "Kızıl Kanyon",
-    "ust": "#4a78b0", "ufuk": "#e0b890", "sis": "#c0906a", "sis_yogunluk": 0.0012,
-    "gunes": "#ffd8a8", "gunes_guc": 1.35, "ortam": "#a88870", "ortam_guc": 0.55, "golge": "#9a7a8a",
-    "palet": ["#8a4a2a", "#c0703a", "#d8a070", "#6a3a2a", "#a88a6a", "#e0c090"]
+    "ad": "Kızıl Kanyon", "ust": "#4a78b0", "ufuk": "#e0b890", "sis": "#c0906a", "sis_yogunluk": 0.0012,
+    "gunes": "#ffc890", "gunes_guc": 1.35, "ortam": "#a88870", "ortam_guc": 0.55, "golge": "#907795",
+    "palet": ["#8a4a2a", "#c0703a", "#d8a070", "#6a3a2a", "#a88a6a", "#e0c090"], "sis_yukseklik": -3.0,
+    "sis_yukseklik_yogunluk": 0.03, "sis_gunes": 0.35, "gunes_yukseklik": 26, "gunes_yon": -70,
+    "ortam_alt": "#7a5040", "lut": "kanyon"
   },
   "5": {
-    "ad": "Er Meydanı",
-    "ust": "#5a80b0", "ufuk": "#d8c0a0", "sis": "#b8a080", "sis_yogunluk": 0.0012,
-    "gunes": "#ffe8c0", "gunes_guc": 1.35, "ortam": "#a89878", "ortam_guc": 0.55, "golge": "#9a8a90",
+    "ad": "Er Meydanı", "ust": "#5a80b0", "ufuk": "#d8c0a0", "sis": "#b8a080", "sis_yogunluk": 0.0012,
+    "gunes": "#ffe8c0", "gunes_guc": 1.35, "ortam": "#a89878", "ortam_guc": 0.55, "golge": "#90829a", "lut": "",
     "palet": ["#7a6a48", "#b89a68", "#d8c090", "#8a5a3a", "#9a9a90", "#c04a30"]
   },
   "6": {
-    "ad": "Kül Dağları (turuncu-kül)",
-    "ust": "#3a2c2a", "ufuk": "#8a6450", "sis": "#6e5a50", "sis_yogunluk": 0.0018,
-    "gunes": "#ffb07a", "gunes_guc": 1.25, "ortam": "#7a6052", "ortam_guc": 0.55, "golge": "#5e4648",
-    "palet": ["#3a3430", "#5a4a40", "#e0702a", "#8a4a32", "#7a6e66", "#2a2424"],
-    "palet_guc": 0.8, "doygunluk": 0.9
+    "ad": "Kül Dağları (turuncu-kül)", "ust": "#3a2c2a", "ufuk": "#8a6450", "sis": "#6e5a50",
+    "sis_yogunluk": 0.0018, "gunes": "#ffb07a", "gunes_guc": 1.25, "ortam": "#7a6052", "ortam_guc": 0.55,
+    "golge": "#665367", "palet": ["#3a3430", "#5a4a40", "#e0702a", "#8a4a32", "#7a6e66", "#2a2424"],
+    "palet_guc": 0.8, "doygunluk": 0.9, "sis_yukseklik": 0.0, "sis_yukseklik_yogunluk": 0.05,
+    "sis_gunes": 0.45, "gunes_yukseklik": 24, "ortam_alt": "#4a3028", "lut": "kul"
   },
   "7": {
-    "ad": "Savaş Ovası",
-    "ust": "#4a7ab8", "ufuk": "#c0ccc0", "sis": "#a8b8a0", "sis_yogunluk": 0.0012,
-    "gunes": "#fff0d0", "gunes_guc": 1.3, "ortam": "#9a9a8a", "ortam_guc": 0.55, "golge": "#8a90aa",
+    "ad": "Savaş Ovası", "ust": "#4a7ab8", "ufuk": "#c0ccc0", "sis": "#a8b8a0", "sis_yogunluk": 0.0012,
+    "gunes": "#fff0d0", "gunes_guc": 1.3, "ortam": "#9a9a8a", "ortam_guc": 0.55, "golge": "#8586ac", "lut": "",
     "palet": ["#5f8a3a", "#a8b060", "#8a6a44", "#c8b88a", "#7a8a96", "#b85a3a"]
   },
   "8": {
-    "ad": "War Camp Area",
-    "ust": "#3a4a60", "ufuk": "#a08070", "sis": "#8a7060", "sis_yogunluk": 0.0018,
-    "gunes": "#ffc890", "gunes_guc": 1.15, "ortam": "#8a7a6a", "ortam_guc": 0.6, "golge": "#7a6a7a",
+    "ad": "War Camp Area", "ust": "#3a4a60", "ufuk": "#a08070", "sis": "#8a7060", "sis_yogunluk": 0.0018,
+    "gunes": "#ffc890", "gunes_guc": 1.15, "ortam": "#8a7a6a", "ortam_guc": 0.6, "golge": "#7a6c8a", "lut": "",
     "palet": ["#4a4038", "#7a6450", "#a07a50", "#5a5a5a", "#9a3a2a", "#c0a070"]
   },
   "9": {
-    "ad": "Jungle",
-    "ust": "#3a6a5a", "ufuk": "#8ab098", "sis": "#5a7a58", "sis_yogunluk": 0.0025,
-    "gunes": "#f0f0c0", "gunes_guc": 1.15, "ortam": "#6a8a62", "ortam_guc": 0.65, "golge": "#5e7e6e",
-    "palet": ["#2a4a1e", "#4a7a2a", "#7aa040", "#5a4028", "#3a6a5a", "#c0a040"]
+    "ad": "Jungle", "ust": "#3a6a5a", "ufuk": "#8ab098", "sis": "#5a7a58", "sis_yogunluk": 0.0025,
+    "gunes": "#f0f0c0", "gunes_guc": 1.15, "ortam": "#6a8a62", "ortam_guc": 0.65, "golge": "#667a82",
+    "palet": ["#2a4a1e", "#4a7a2a", "#7aa040", "#5a4028", "#3a6a5a", "#c0a040"], "sis_yukseklik": 2.5,
+    "sis_yukseklik_yogunluk": 0.04, "sis_gunes": 0.35, "gunes_yukseklik": 30, "ortam_alt": "#3a4a2a", "lut": "orman"
   }
 }

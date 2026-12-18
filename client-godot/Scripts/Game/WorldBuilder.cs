@@ -163,7 +163,10 @@ public partial class WorldBuilder : Node3D
             if (terrain != null && !terrain.WalkableLocal(p.X - area.Position.X, p.Y) && !d.Rock) return true;
             return false;
         }
-        Nature.Scatter(node, th, area, density, seed, rock, Blocked, rings, terrain);
+        var trees = new System.Collections.Generic.List<Vector3>();
+        Nature.Scatter(node, th, area, density, seed, rock, Blocked, rings, terrain, trees);
+        // Orman ve Bataklık gibi huzme gücü olan bölgelerde ağaç aralarına sahte ışık huzmeleri (IsikHuzmesi.cs).
+        IsikHuzmesi.Build(node, mapId, trees, seed);
         // Kızıl Kanyon: yaylaların ve kanyon duvarlarının dibine Meshy kumtaşı sütunları ve kayaları (RockFormations.cs).
         var rockDecor = new Nature.Decor(1f, 1f, 1f) { Rock = true };
         RockFormations.Build(node, mapId, th, area, seed, terrain, p => Blocked(p, rockDecor));

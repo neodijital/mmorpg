@@ -4,6 +4,10 @@
 //   StilOrtam  gökyüzü, sis, güneş ve ortam ışığını tek yerden yönetir. Her bölgenin paleti
 //              Stil/bolge_paletleri.json'da; karakter başka bölgeye geçince 2 sn'de yumuşakça o bölgeninkine döner.
 //              Paletin 6 rengi ve gölge rengi global shader uniform'u olarak bütün toon malzemelere gider.
+//              Atmosfer (0.67.0): yükseklik sisi (çukur ve vadide biriken alçak sis), güneşe doğru sis parlaması,
+//              alçak ve sıcak güneş (yönü paletten), ortam ışığı gökyüzünden (üst: gökyüzü, alt: ortam_alt),
+//              bölge renk tablosu (LUT, Stil/lut/), ağaç arası ışık huzmeleri (IsikHuzmesi.cs) ve Yüksek'te glow.
+//              Hepsi bölge geçişinde 2 sn'de yumuşakça geçer (renk tablosu da iki tablo karıştırılarak).
 // Compatibility çizici (telefon) için: custom light(), global uniform; düşük grafikte (GraphicsQuality) rim ve
 // palet çekme kapanır (stil_kalite = 0).
 
@@ -128,9 +132,13 @@ public static class Stil
 public struct BolgePaleti
 {
     public string Ad;
-    public Color Ust, Ufuk, Sis, Gunes, Ortam, Golge;
+    public Color Ust, Ufuk, Sis, Gunes, Ortam, Golge, OrtamAlt;
     public float SisYogunluk, GunesGuc, OrtamGuc, PaletGuc, Doygunluk;
+    public float SisYukseklik, SisYukseklikYogunluk, SisGunes, GunesYukseklik, GunesYon, OrtamGok, Huzme;
     public Color[] Palet;
+    /// Renk tablosunun adı (Stil/lut/<ad>.png) ve verisi (32³ RGB8, mavi dilim × yeşil satır × kırmızı); boşsa tablo yok.
+    public string Lut;
+    public byte[] LutVeri;
 
     public static BolgePaleti Lerp(in BolgePaleti a, in BolgePaleti b, float t)
     {
@@ -142,6 +150,16 @@ public struct BolgePaleti
             SisYogunluk = Mathf.Lerp(a.SisYogunluk, b.SisYogunluk, t), GunesGuc = Mathf.Lerp(a.GunesGuc, b.GunesGuc, t),
             OrtamGuc = Mathf.Lerp(a.OrtamGuc, b.OrtamGuc, t), PaletGuc = Mathf.Lerp(a.PaletGuc, b.PaletGuc, t),
             Doygunluk = Mathf.Lerp(a.Doygunluk, b.Doygunluk, t),
+            OrtamAlt = a.OrtamAlt.Lerp(b.OrtamAlt, t),
+            SisYukseklik = Mathf.Lerp(a.SisYukseklik, b.SisYukseklik, t),
+            SisYukseklikYogunluk = Mathf.Lerp(a.SisYukseklikYogunluk, b.SisYukseklikYogunluk, t),
+            SisGunes = Mathf.Lerp(a.SisGunes, b.SisGunes, t),
+            GunesYukseklik = Mathf.Lerp(a.GunesYukseklik, b.GunesYukseklik, t),
+            GunesYon = Mathf.RadToDeg(Mathf.LerpAngle(Mathf.DegToRad(a.GunesYon), Mathf.DegToRad(b.GunesYon), t)),
+            OrtamGok = Mathf.Lerp(a.OrtamGok, b.OrtamGok, t),
+            Huzme = Mathf.Lerp(a.Huzme, b.Huzme, t),
+            // Renk tablosu burada karışmaz (her karede 32³ karıştırmak pahalı); StilOrtam ayrıca karıştırır.
+            Lut = t < 0.5f ? a.Lut : b.Lut, LutVeri = t < 0.5f ? a.LutVeri : b.LutVeri,
             Palet = new Color[6],
         };
         for (int i = 0; i < 6; i++) r.Palet[i] = a.Palet[i].Lerp(b.Palet[i], t);
@@ -154,7 +172,11 @@ public struct BolgePaleti
 public partial class StilOrtam : Node3D
 {
     public const string PalettePath = "res://Stil/bolge_paletleri.json";
+    public const string LutDir = "res://Stil/lut/";
+    public const int LutN = 32;
     public const float GecisSuresi = 2f;
+    /// Renk tablosu geçişte saniyede kaç kez yeniden karıştırılır (32³ = 32768 renk; telefonda ~0.3 ms).
+    const float LutHz = 15f;
 
     public static StilOrtam Instance { get; private set; }
 
@@ -167,6 +189,13 @@ public partial class StilOrtam : Node3D
     float _t = 1f;
     string _key = "";
     double _check;
+    ImageTexture3D _lut;
+    readonly Godot.Collections.Array<Image> _lutDilim = new();
+    byte[] _lutKarisim;
+    float _lutSon = -1f;   // en son yazılan karışım oranı
+    double _lutSaat;
+    static byte[] _kimlik;
+    static readonly Dictionary<string, byte[]> LutCache = new();
 
     /// Şimdi gösterilen (geçiş sırasında karışık) palet.
     public BolgePaleti Simdi => _now;
@@ -186,6 +215,8 @@ public partial class StilOrtam : Node3D
         _key = "varsayilan";
         Kur();
         Uygula(_now);
+        LutYaz(_now.LutVeri, _now.LutVeri, 0f);
+        _lutSon = 1f;
     }
 
     /// Paletleri dosyadan okur (bir kez). Eksik alan "varsayilan"dan gelir.
@@ -224,13 +255,64 @@ public partial class StilOrtam : Node3D
             Gunes = Renk("gunes", "#fff0d6"), Ortam = Renk("ortam", "#9a9a94"), Golge = Renk("golge", "#8a92b4"),
             SisYogunluk = Sayi("sis_yogunluk", 0.0009f), GunesGuc = Sayi("gunes_guc", 1.3f), OrtamGuc = Sayi("ortam_guc", 0.55f),
             PaletGuc = Sayi("palet_guc", 1f), Doygunluk = Sayi("doygunluk", 1f),
+            OrtamAlt = Renk("ortam_alt", "#6e6a52"),
+            SisYukseklik = Sayi("sis_yukseklik", 0f), SisYukseklikYogunluk = Sayi("sis_yukseklik_yogunluk", 0f),
+            // 0'a inerse çizici gölgelendiriciyi yeniden derler (takılma): en az 0.02.
+            SisGunes = Mathf.Max(0.02f, Sayi("sis_gunes", 0.15f)),
+            GunesYukseklik = Mathf.Clamp(Sayi("gunes_yukseklik", 40f), 5f, 85f), GunesYon = Sayi("gunes_yon", -38f),
+            OrtamGok = Mathf.Clamp(Sayi("ortam_gok", 0f), 0f, 1f), Huzme = Mathf.Max(0f, Sayi("huzme", 0f)),
+            Lut = Al("lut").VariantType == Variant.Type.String ? Al("lut").AsString() : "",
             Palet = new Color[6],
         };
+        p.LutVeri = LutOku(p.Lut);
         var arr = Al("palet");
         var list = arr.VariantType == Variant.Type.Array ? arr.AsGodotArray() : new Godot.Collections.Array();
         for (int i = 0; i < 6; i++)
             p.Palet[i] = i < list.Count ? Lin(GameDB.ParseColor(list[i].AsString(), Colors.Gray)) : Colors.Gray;
         return p;
+    }
+
+    /// Stil/lut/<ad>.png (1024x32 yatay şerit, tools/lut/lut_uret.py) → 32³ RGB8 (mavi dilim, yeşil satır, kırmızı).
+    /// Yoksa ya da bozuksa null (o bölgede renk tablosu yok: kimlik tablosu kullanılır).
+    static byte[] LutOku(string ad)
+    {
+        if (string.IsNullOrEmpty(ad)) return null;
+        if (LutCache.TryGetValue(ad, out var c)) return c;
+        byte[] veri = null;
+        string path = LutDir + ad + ".png";
+        if (ResourceLoader.Exists(path) && ResourceLoader.Load(path) is Image src)
+        {
+            var img = (Image)src.Duplicate();
+            if (img.IsCompressed()) img.Decompress();
+            img.Convert(Image.Format.Rgb8);
+            if (img.GetWidth() == LutN * LutN && img.GetHeight() == LutN)
+            {
+                var px = img.GetData();
+                veri = new byte[LutN * LutN * LutN * 3];
+                for (int b = 0; b < LutN; b++)
+                    for (int g = 0; g < LutN; g++)
+                        System.Array.Copy(px, (g * LutN * LutN + b * LutN) * 3, veri, ((b * LutN + g) * LutN) * 3, LutN * 3);
+            }
+            else GD.PushWarning($"[Stil] renk tablosu {path} 1024x32 değil, kullanılmadı");
+        }
+        else GD.PushWarning($"[Stil] renk tablosu yok: {path}");
+        LutCache[ad] = veri;
+        return veri;
+    }
+
+    static byte[] Kimlik()
+    {
+        if (_kimlik != null) return _kimlik;
+        _kimlik = new byte[LutN * LutN * LutN * 3];
+        for (int b = 0, i = 0; b < LutN; b++)
+            for (int g = 0; g < LutN; g++)
+                for (int r = 0; r < LutN; r++, i += 3)
+                {
+                    _kimlik[i] = (byte)(r * 255 / (LutN - 1));
+                    _kimlik[i + 1] = (byte)(g * 255 / (LutN - 1));
+                    _kimlik[i + 2] = (byte)(b * 255 / (LutN - 1));
+                }
+        return _kimlik;
     }
 
     // Renkler dosyada sRGB; ışık hesabı ve global uniform'lar doğrusal ister. Gökyüzü/sis/ışık rengi Godot'ya sRGB verilir.
@@ -252,7 +334,10 @@ public partial class StilOrtam : Node3D
         {
             BackgroundMode = Godot.Environment.BGMode.Sky,
             Sky = new Sky { SkyMaterial = _sky, RadianceSize = Sky.RadianceSizeEnum.Size64 },
-            AmbientLightSource = Godot.Environment.AmbientSource.Color,
+            // Ortam ışığı gökyüzünden (yüzeyin baktığı yöne göre: yukarı bakan gökyüzünün tepesini, aşağı bakan
+            // ortam_alt'ı alır), paletin ortam_gok oranında sabit renkle karışır. Gökyüzü haritası yansıma için
+            // zaten hesaplanıyordu; ek maliyet piksel başına bir doku okuması.
+            AmbientLightSource = Godot.Environment.AmbientSource.Sky,
             ReflectedLightSource = Godot.Environment.ReflectionSource.Sky,
             TonemapMode = Godot.Environment.ToneMapper.Aces,
             TonemapExposure = 0.92f,
@@ -260,20 +345,64 @@ public partial class StilOrtam : Node3D
             FogEnabled = true,
             FogLightEnergy = 1f,
             FogSkyAffect = 0.12f,
-            FogAerialPerspective = 0.2f,
+            // FogAerialPerspective Compatibility çizicide çalışmıyor (Godot 4.8 scene.glsl'de o kısım kapalı); yazılmadı.
             AdjustmentEnabled = true,
             AdjustmentSaturation = 1.1f,
             AdjustmentContrast = 1.06f,
+            // Glow: yalnız Yüksek grafikte açılır (GraphicsQuality → GlowUygula). Düşük şiddet, ince parlama.
+            GlowEnabled = false,
+            GlowIntensity = 0.35f,
+            GlowStrength = 1f,
+            GlowBloom = 0f,
+            GlowHdrThreshold = 0.85f,
+            GlowHdrScale = 1.5f,
         };
+        // Bölge renk tablosu (LUT): son geçişte (renk ayarı zaten açık) tek 3D doku okuması.
+        for (int i = 0; i < LutN; i++) _lutDilim.Add(Image.CreateEmpty(LutN, LutN, false, Image.Format.Rgb8));
+        _lut = new ImageTexture3D();
+        _lut.Create(Image.Format.Rgb8, LutN, LutN, LutN, false, _lutDilim);
+        env.AdjustmentColorCorrection = _lut;
         _env = new WorldEnvironment { Name = "Ortam", Environment = env };
         AddChild(_env);
 
-        // Güneş: öğleden sonra, yandan; tepeler ve duvarlar gölgeli yüzüyle seçilsin.
+        // Güneş: sabah/akşam gibi alçak ve yandan; yönü ve yüksekliği paletten (Uygula).
         _sun = new DirectionalLight3D { Name = "Gunes", ShadowEnabled = true, DirectionalShadowMaxDistance = 60f };
         AddChild(_sun);
         _sun.RotationDegrees = new Vector3(-40, -38, 0);
         GraphicsQuality.Sun = _sun;
         GraphicsQuality.ApplySun();
+        GlowUygula(GraphicsQuality.Current == GraphicsQuality.Level.Yuksek);
+    }
+
+    /// Glow (Compatibility çizicide de var): yalnız Yüksek grafikte. GraphicsQuality.Apply çağırır.
+    public static void GlowUygula(bool acik)
+    {
+        if (Instance?._env?.Environment is { } e) e.GlowEnabled = acik;
+    }
+
+    /// Renk tablosunu iki bölgenin tablosundan karıştırıp 3D dokuya yazar (t: 0 → a, 1 → b).
+    void LutYaz(byte[] a, byte[] b, float t)
+    {
+        a ??= Kimlik();
+        b ??= Kimlik();
+        byte[] src;
+        if (t <= 0f || a == b) src = a;
+        else if (t >= 1f) src = b;
+        else
+        {
+            _lutKarisim ??= new byte[a.Length];
+            int k = (int)(t * 256f);
+            for (int i = 0; i < a.Length; i++) _lutKarisim[i] = (byte)((a[i] * (256 - k) + b[i] * k) >> 8);
+            src = _lutKarisim;
+        }
+        int dilim = LutN * LutN * 3;
+        for (int z = 0; z < LutN; z++)
+        {
+            var d = new byte[dilim];
+            System.Array.Copy(src, z * dilim, d, 0, dilim);
+            _lutDilim[z].SetData(LutN, LutN, false, Image.Format.Rgb8, d);
+        }
+        _lut.Update(_lutDilim);
     }
 
     void Uygula(in BolgePaleti p)
@@ -284,13 +413,23 @@ public partial class StilOrtam : Node3D
         _sky.SkyTopColor = Srgb(p.Ust);
         _sky.SkyHorizonColor = ufuk;
         _sky.GroundHorizonColor = ufuk;
-        _sky.GroundBottomColor = ufuk.Darkened(0.12f);
+        // Gökyüzünün altı (ufkun altı) ortam ışığının "alt" rengi: yere bakan yüzler bunu alır.
+        _sky.GroundBottomColor = Srgb(p.OrtamAlt);
         e.AmbientLightColor = Srgb(p.Ortam);
         e.AmbientLightEnergy = p.OrtamGuc;
+        e.AmbientLightSkyContribution = p.OrtamGok;
         e.FogLightColor = Srgb(p.Sis);
         e.FogDensity = p.SisYogunluk;
+        e.FogHeight = p.SisYukseklik;
+        e.FogHeightDensity = p.SisYukseklikYogunluk;
+        e.FogSunScatter = p.SisGunes;
         _sun.LightColor = Srgb(p.Gunes);
         _sun.LightEnergy = p.GunesGuc;
+        _sun.RotationDegrees = new Vector3(-p.GunesYukseklik, p.GunesYon, 0);
+        // Işık huzmeleri (IsikHuzmesi.cs): güneşe doğru yön, güneşin rengi × bölgenin huzme gücü.
+        var gy = _sun.GlobalTransform.Basis.Z.Normalized();
+        RenderingServer.GlobalShaderParameterSet("stil_gunes_yon", gy);
+        RenderingServer.GlobalShaderParameterSet("stil_huzme", new Vector4(p.Gunes.R, p.Gunes.G, p.Gunes.B, p.Huzme));
         for (int i = 0; i < 6; i++)
             RenderingServer.GlobalShaderParameterSet("stil_palet_" + i, new Vector3(p.Palet[i].R, p.Palet[i].G, p.Palet[i].B));
         RenderingServer.GlobalShaderParameterSet("stil_golge", new Vector3(p.Golge.R, p.Golge.G, p.Golge.B));
@@ -305,9 +444,12 @@ public partial class StilOrtam : Node3D
         if (key == _key && !hemen) return;
         _key = key;
         _from = _now;
+        // Önceki geçiş yarıdaysa renk tablosu da o andaki karışımdan başlasın (sıçramasın).
+        if (_lutKarisim != null && _lutSon > 0f && _lutSon < 1f) _from.LutVeri = (byte[])_lutKarisim.Clone();
         _to = Palet(key);
         _t = hemen ? 1f : 0f;
-        if (hemen) { _now = _to; Uygula(_now); }
+        _lutSon = -1f;
+        if (hemen) { _now = _to; Uygula(_now); LutYaz(_to.LutVeri, _to.LutVeri, 1f); _lutSon = 1f; }
     }
 
     public override void _Process(double delta)
@@ -327,6 +469,15 @@ public partial class StilOrtam : Node3D
             float s = _t * _t * (3f - 2f * _t);
             _now = BolgePaleti.Lerp(_from, _to, s);
             Uygula(_now);
+        }
+        // Renk tablosu saniyede LutHz kez (ve geçişin sonunda kesin olarak) karıştırılır.
+        _lutSaat -= delta;
+        if (_lutSon < 1f && (_t >= 1f || _lutSaat <= 0))
+        {
+            _lutSaat = 1.0 / LutHz;
+            float s = _t * _t * (3f - 2f * _t);
+            LutYaz(_from.LutVeri, _to.LutVeri, s);
+            _lutSon = _t >= 1f ? 1f : s;
         }
     }
 }
