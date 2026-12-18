@@ -212,7 +212,16 @@ public static class GameDB
         return n;
     }
 
-    static string MainStatName(CharacterClass c) => c switch
+    /// Setin parça sayısı: farklı eşya türlerinin sayısı. Bir yuvanın alternatifleri (Çevik setinde hançer ya da Okçu
+    /// yayı, ikisi de silah) tek parçadır; listede ikisi de olduğu için kod sayısı değil tür sayısı.
+    public static int SetSize(ItemSetDef set)
+    {
+        var types = new HashSet<string>();
+        foreach (var id in set.Items) types.Add(Item(id)?.Type ?? id);
+        return types.Count;
+    }
+
+        static string MainStatName(CharacterClass c) => c switch
     {
         CharacterClass.ClassWarrior => "Güç", CharacterClass.ClassRogue => "Çeviklik", _ => "Zekâ",
     };
@@ -224,7 +233,7 @@ public static class GameDB
         if (set == null) return "";
         int worn = SetWorn(set);
         var sb = new System.Text.StringBuilder();
-        sb.Append($"[color=#{UniqueColor.ToHtml(false)}]{UiKit.EscapeBb(set.Name)} ({worn}/{set.Items.Count} giyili)[/color]\n");
+        sb.Append($"[color=#{UniqueColor.ToHtml(false)}]{UiKit.EscapeBb(set.Name)} ({worn}/{SetSize(set)} giyili)[/color]\n");
         string main = MainStatName(Me.Class);
         foreach (var t in set.Tiers)
         {
