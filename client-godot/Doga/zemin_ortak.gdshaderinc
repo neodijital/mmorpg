@@ -4,6 +4,11 @@
 //
 // İçeren dosya önce ZTEX(s, uv) makrosunu tanımlar: zeminde texture(s, uv), çimenin vertex'inde textureLod(s, uv, lod).
 // Normal haritası gibi yalnız pikselde anlamlı okumalar buraya girmez (vertex'te okunmaz).
+//
+// Piksel başına doku okuması (zemin, Pil ve Dengeli): düz zeminde 6; yol, omuz ya da meydanda 7; kaya yamacında +2.
+// Yol ve meydan dokusu yalnız kendi bandında okunur.
+
+#include "res://Doga/arazi_ortak.gdshaderinc"
 
 uniform sampler2D tex_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D tex_b : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -33,6 +38,8 @@ uniform float path_width = 0.0;          // 0: yol yok
 uniform float path_ns = 1.0;             // kuzey-güney yolu var mı
 uniform float path_ew = 0.0;             // doğu-batı yolu var mı
 uniform vec2 path_z_range = vec2(-100000.0, 100000.0);  // kuzey-güney yolunun uzandığı z aralığı
+uniform float path_shoulder = 1.6;       // yolun iki yanındaki toprak/çakıl omzunun genişliği (m); 0: omuz yok
+uniform vec3 shoulder_tint = vec3(0.95, 0.88, 0.78);    // omuzun toprağı: ikinci doku (b) bu tonla, yol dokusuyla karışık
 // Meydan (şehir): taş döşeme daire.
 uniform vec2 plaza_center = vec2(0.0);
 uniform float plaza_radius = 0.0;        // 0: meydan yok
@@ -51,7 +58,7 @@ struct ZeminOrnek {
 	float n_mid;
 	float m_kaya;    // 0..1: kaya dokusu
 	float m_su;      // 0..1: su ya da lav
-	float m_yol;     // 0..1: yol şeridi
+	float m_yol;     // 0..1: yol şeridi ve iki yanındaki toprak/çakıl omzu (omuz en çok 0,9)
 	float m_meydan;  // 0..1: meydan
 };
 
@@ -118,20 +125,38 @@ ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm) {
 		spec = mix(spec, 0.15, mw * mw);
 	}
 
-	// Yollar: kenarları kırpık, hafifçe kıvrılan şerit.
+	// Yollar: kenarları kırpık, hafifçe kıvrılan şerit; iki yanında toprak/çakıl omzu. Kenar, yol dokusunun
+	// parlaklığı ve hesapla üretilen ince gürültüyle (vnoise, doku okumadan) dağılır: çimen yola çizgiyle değmez.
 	if (path_width > 0.0) {
 		float wob = (nMid - 0.5) * 6.0;
-		float wedge = (nSmall - 0.5) * 1.6;
 		float d = 1e6;
 		if (path_ns > 0.5 && p.y > path_z_range.x && p.y < path_z_range.y) d = min(d, abs(p.x - path_center.x + wob));
 		if (path_ew > 0.5) d = min(d, abs(p.y - path_center.y + wob));
-		float mp = 1.0 - smoothstep(path_width * 0.5 - 0.8 + wedge, path_width * 0.5 + 0.8 + wedge, d);
-		z.m_yol = mp;
-		vec3 pc = ZTEX(tex_path, p / tile_path).rgb * tint * path_bright;
-		col = mix(col, pc, mp);
-		lava *= 1.0 - mp;                                  // yol lavın üstünden geçer
-		rough = mix(rough, 1.0, mp);
-		spec = mix(spec, 0.1, mp);
+		// Kenarı dağıtan ince gürültü (~1,5 m ve ~0,4 m).
+		float fn = vnoise(p * 0.7) * 0.6 + vnoise(p * 2.6 + 17.0) * 0.4;
+		float hw = path_width * 0.5;
+		float dd = d - (nSmall - 0.5) * 1.6 - (fn - 0.5) * 1.4;
+		// Yol dokusu yalnız yolda ve omuzda okunur (bant dışında bütün harita 1 okuma kazanır).
+		if (dd < hw + path_shoulder + 0.8) {
+			vec3 pt = ZTEX(tex_path, p / tile_path).rgb;
+			float pl = luma(pt);
+			// Yolun kendisi: kenarda dokunun açık taşları dışarı taşar, koyu yerleri çimene/toprağa karışır.
+			float mp = 1.0 - smoothstep(hw - 0.45, hw + 0.45, dd - (pl - 0.4) * 1.3);
+			// Omuz: ikinci dokunun (b) toprağı yol dokusuyla karışık, üstünde çakıl serpintisi; dış kenarı gürültüyle dağılır.
+			float ms = 0.0;
+			if (path_shoulder > 0.0)
+				ms = (1.0 - smoothstep(hw + path_shoulder * 0.2, hw + path_shoulder + 0.9, dd + (fn - 0.5) * 1.4)) * 0.9;
+			float gravel = smoothstep(0.55, 0.8, vnoise(p * 5.5 + 3.0) * 0.6 + pl * 0.6) * (1.0 - smoothstep(hw, hw + path_shoulder, dd));
+			vec3 dirt = mix(b * shoulder_tint, pt, 0.35) * tint * (0.88 + fn * 0.24);
+			vec3 sc = mix(dirt, pt * tint * path_bright, gravel * 0.85);
+			col = mix(col, sc, ms);
+			col = mix(col, pt * tint * path_bright, mp);
+			float mAll = max(mp, ms);
+			z.m_yol = mAll;
+			lava *= 1.0 - mAll;                                // yol lavın üstünden geçer
+			rough = mix(rough, 1.0, mAll);
+			spec = mix(spec, 0.1, mAll);
+		}
 	}
 
 	// Meydan.
@@ -139,9 +164,11 @@ ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm) {
 		float d = distance(p, plaza_center) + (nSmall - 0.5) * 3.0;
 		float mq = 1.0 - smoothstep(plaza_radius - 1.0, plaza_radius + 0.5, d);
 		z.m_meydan = mq;
-		col = mix(col, ZTEX(tex_plaza, p / tile_plaza).rgb * plaza_bright, mq);
-		lava *= 1.0 - mq;
-		rough = mix(rough, 0.9, mq);
+		if (mq > 0.0) {   // meydan dokusu yalnız meydanda okunur
+			col = mix(col, ZTEX(tex_plaza, p / tile_plaza).rgb * plaza_bright, mq);
+			lava *= 1.0 - mq;
+			rough = mix(rough, 0.9, mq);
+		}
 	}
 
 	z.col = mix(vec3(dot(col, vec3(0.299, 0.587, 0.114))), col, saturation);

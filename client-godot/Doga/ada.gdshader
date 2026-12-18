@@ -2,7 +2,9 @@
 // olarak kullanılır: hangi yerin çimen, toprak, kaya, kar ya da göl olduğunu ve büyük renk farklarını o söyler.
 // Yakından görünen ayrıntı dünya koordinatıyla döşenen gerçek dokulardan (Doga/Zemin, CC0) gelir:
 // çimen (iki doku karışık), toprak lekeleri, dik yamaçta kaya, dağ başında kar, göllerde parlak su.
-// Telefon için: düz çimende 6 doku okuması; toprak/kaya/kar/su yalnız gereken yerde okunur (dallanma).
+// Telefon için: düz çimende 5 doku okuması; toprak/kaya/kar/su yalnız gereken yerde okunur (dallanma). Normal
+// haritaları (çimen, toprak, kaya) yalnız Yüksek kademede ve kameraya 45 m'den yakın zeminde okunur (+1 her biri;
+// Doga/arazi_ortak.gdshaderinc → zemin_normal). Pil ve Dengeli'de en kötü yer 10 okuma.
 // Işık: ortak toon stili, arazi için geniş bant geçişli (Stil/toon_ortak.gdshaderinc, TOON_YUMUSAK).
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx, cull_disabled;
@@ -36,15 +38,19 @@ void fragment() {
 	// Renk ve katmanlar Doga/ada_ortak.gdshaderinc'te (yakın çimen de aynısını kullanır); burada yalnız normaller.
 	AdaOrnek a = ada_ornek(m, wpos, wn, CAMERA_POSITION_WORLD);
 
-	vec3 nT = nrm_unpack(texture(grass_a_n, wpos.xz / tile_grass));
-	if (a.w_dirt > 0.01) nT = mix(nT, nrm_unpack(texture(dirt_n, a.ud)), a.dirt_edge);
-	vec3 N = nrm_top(nT, wn, normal_strength);
-
-	if (a.w_rock > 0.01) {
-		vec3 rn = nrm_unpack(texture(rock_n, a.ur));
-		vec3 rN = a.rock_side > 0.5 ? normalize(wn + (abs(wn.x) > abs(wn.z) ? vec3(0.0, rn.y, rn.x) : vec3(rn.x, rn.y, 0.0)) * 0.9)
-		                            : nrm_top(rn, wn, 0.9);
-		N = normalize(mix(N, rN, a.w_rock));
+	// Normal haritaları yalnız Yüksek kademede yakında (kN > 0); yoksa yüzeyin kendi normali ve hiç okunmaz.
+	float kN = zemin_normal_yakin(wpos, CAMERA_POSITION_WORLD);
+	vec3 N = wn;
+	if (kN > 0.0) {
+		vec3 nT = nrm_unpack(texture(grass_a_n, wpos.xz / tile_grass));
+		if (a.w_dirt > 0.01) nT = mix(nT, nrm_unpack(texture(dirt_n, a.ud)), a.dirt_edge);
+		N = nrm_top(nT, wn, normal_strength * kN);
+		if (a.w_rock > 0.01) {
+			vec3 rn = nrm_unpack(texture(rock_n, a.ur));
+			vec3 rN = a.rock_side > 0.5 ? normalize(wn + (abs(wn.x) > abs(wn.z) ? vec3(0.0, rn.y, rn.x) : vec3(rn.x, rn.y, 0.0)) * 0.9 * kN)
+			                            : nrm_top(rn, wn, 0.9 * kN);
+			N = normalize(mix(N, rN, a.w_rock));
+		}
 	}
 	if (a.w_water > 0.01) N = normalize(mix(N, a.water_n, a.shore));
 

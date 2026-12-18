@@ -333,6 +333,13 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   Koruma Tılsımı (çevrimdışıysa teslimata). Menüdeki **Etkinlikler** penceresi bütün etkinlikleri listeler: önce
   katıldıkların, sonra yaklaşanlar en yakından itibaren (saatler İstanbul saati). Hızlı deneme: sunucu
   `DIYARLAR_DUELLO_TEST=1` (+`_KAYIT_SN`, `_TUR_SN`), rakip `bot -n 1 -version 7 -fight=false -duello`, istemci `--oto-test --duello`.
+- **Zemin: yol kenarı ve normal haritası kuralı (0.70.0, Yavuz 18.12.2026):** bölge zemininde (`Doga/zemin_ortak.gdshaderinc`)
+  yolun iki yanında ~1,6 m'lik toprak/çakıl omzu; kenar, yol dokusunun parlaklığı ve doku okumayan hesap gürültüsüyle
+  (`vnoise`, `Doga/arazi_ortak.gdshaderinc`) dağılır. Yol dokusu yalnız yol ve omuz bandında, meydan dokusu yalnız
+  meydanda okunur. Yolun boyalı kenarına küçük taş ve çimen tutamları (`Nature.Theme.EdgeDecors`, 2 çimen + 1 taş modeli,
+  yol boyunca 128 m'lik parçalar, 170 m'de kaybolur). Normal haritaları (zemin kayası, ada, şehir döşemesi) yalnız Yüksek
+  kademede ve kameraya 45 m'den yakın zeminde okunur (global `zemin_normal`, `GraphicsQuality.Apply`); Pil ve Dengeli'de
+  hiç okunmaz. Dengeli'de piksel başına doku okuması hiçbir yerde artmadı (düz zemin 7→6, ada 6→5, en kötü ada 13→10).
 - **Yakın çimen (0.68.0, Yavuz 18.12.2026):** oyuncunun çevresinde sık, rüzgârda sallanan çimen
   (`client-godot/Scripts/Game/YakinCimen.cs`, `Doga/yakin_cimen*.gdshader`). Oyuncuyla kayan parça ızgarası (her parça bir
   MultiMesh, karede en çok bir parça kurulur); yarıçapın %60'ından sonra kenara doğru demetler sırayla söner. Kademeler:

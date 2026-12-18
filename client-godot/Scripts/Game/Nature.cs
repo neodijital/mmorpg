@@ -23,6 +23,7 @@ public static class Nature
         public bool Water;          // sadece bataklıkta su kenarına (nilüfer)
         public bool Tree;           // ağaç: korular halinde toplanır
         public bool Rock;           // kaya: dik yamaçlara da konur
+        public bool Edge;           // yol kenarı süsü (Theme.EdgeDecors): yolun boş tutulan şeridine girebilir
         public Decor(float weight, float minS, float maxS, params string[] models)
         { Weight = weight; MinScale = minS; MaxScale = maxS; Models = models; }
     }
@@ -46,6 +47,10 @@ public static class Nature
         /// Malzeme adı → renk (modellerin kendi renklerinin yerine; yoksa modelin rengi kalır).
         public Dictionary<string, Color> Palette = new Dictionary<string, Color>();
         public Decor[] Decors;
+        /// Yol kenarına dizilen küçük taş ve çimen tutamları (zemin.gdshader'daki yolun boyalı kenarının üstüne).
+        /// Her model, görünen her 128 m'lik parçada bir çizim çağrısı: model sayısını az tut (2 çimen + 1 taş).
+        public Decor[] EdgeDecors;
+        public float EdgeEvery = 3.5f;          // yol boyunca, her yanda ortalama kaç metrede bir öbek (1-2 süs)
         public int Count = 900;                 // haritadaki toplam süs sayısı (sik = 1 iken)
         public int Groves = 45;                 // koru (ağaç kümesi) sayısı
         public float GroveRadius = 28f;         // bir korunun yaklaşık yarıçapı (metre)
@@ -69,6 +74,11 @@ public static class Nature
             TileA = 5f, TileB = 8f, BAmount = 0.30f, Tint = new Color(0.60f, 0.64f, 0.56f), PathWidth = 5f,
             Palette = { ["Green"] = C("#3d6a2b"), ["DarkGreen"] = C("#2c5223") },
             Count = 1700,
+            EdgeDecors = new[]
+            {
+                new Decor(3.0f, 0.45f, 0.8f, "Meshy_Cimen_Yesil_a", "Meshy_Cimen_Basak_a") { Small = true, Edge = true },
+                new Decor(1.0f, 0.4f, 0.8f, "Kit_TasYosun") { Small = true, Edge = true, Rock = true },
+            },
             Decors = new[]
             {
                 // Meshy fotoğraf kartları (Doga/Bitki/Meshy_*; _a/_b/_c üç farklı açıdan çekilmiş görüntü): gerçekçi huş ve
@@ -92,6 +102,11 @@ public static class Nature
             Palette = { ["Green"] = C("#2a5627"), ["DarkGreen"] = C("#1d4121") },
             Count = 1600, Groves = 55, GroveRadius = 32f, GroveShare = 0.85f,
             CimenSik = 0.85f, CimenUc = new Color(0.92f, 1.0f, 0.92f),
+            EdgeDecors = new[]
+            {
+                new Decor(3.0f, 0.5f, 0.85f, "Meshy_Cimen_Yesil_a", "Meshy_Cimen_Basak_a") { Small = true, Edge = true },
+                new Decor(1.2f, 0.4f, 0.8f, "Kit_TasYosun") { Small = true, Edge = true, Rock = true },
+            },
             Decors = new[]
             {
                 new Decor(3.4f, 10.0f, 14.0f, "Meshy_Koru_a", "Meshy_Koru_b", "Meshy_Koru_c") { Tree = true },
@@ -121,6 +136,11 @@ public static class Nature
             Palette = { ["Green"] = C("#4a5628"), ["DarkGreen"] = C("#3a4423"), ["Wood"] = C("#4a3a2c") },
             Count = 1900, Groves = 50, GroveRadius = 26f, GroveShare = 0.7f,
             CimenDoku = "Meshy_Cimen_Basak", CimenUc = new Color(0.78f, 0.84f, 0.60f), CimenBoy = 1.15f,
+            EdgeDecors = new[]
+            {
+                new Decor(3.0f, 0.55f, 0.9f, "Meshy_Cimen_Kuru_a", "Meshy_Cimen_Basak_a") { Small = true, Edge = true },
+                new Decor(1.0f, 0.4f, 0.8f, "Kit_TasYosun") { Small = true, Edge = true, Rock = true },
+            },
             Decors = new[]
             {
                 // Meshy "Whispering Wetland Grove": söğüt, yosunlu bataklık ağacı, kuru ağaç (dokulu 3B, 2-4 bin üçgen).
@@ -146,6 +166,11 @@ public static class Nature
             Palette = { ["Green"] = C("#5f7a3a"), ["Wood"] = C("#6a4a34") },
             Count = 1100, Groves = 25, GroveRadius = 20f, GroveShare = 0.3f,
             CimenDoku = "Meshy_Cimen_Kuru", CimenSik = 0.4f, CimenUc = new Color(1.05f, 0.95f, 0.80f),
+            EdgeDecors = new[]
+            {
+                new Decor(2.0f, 0.45f, 0.8f, "Meshy_Cimen_Kuru_a", "Meshy_Cimen_Kuru_b") { Small = true, Edge = true },
+                new Decor(1.0f, 0.4f, 0.8f, "Kit_KizilKaya") { Small = true, Edge = true, Rock = true },
+            },
             Decors = new[]
             {
                 // Meshy kumtaşı kayaları (Doga/Bitki/Kit_Kizil*; tools/meshy/kizil_kaya.py). Büyük sütunlar, kemerler ve
@@ -172,6 +197,11 @@ public static class Nature
             Palette = { ["Wood"] = C("#2a2220"), ["Green"] = C("#3a3530"), ["DarkGreen"] = C("#2c2824"), ["Rock"] = C("#2c2826") },
             Count = 1000, Groves = 22, GroveRadius = 22f, GroveShare = 0.45f,
             CimenDoku = "Meshy_Cimen_Kuru", CimenSik = 0.25f, CimenUc = new Color(0.45f, 0.42f, 0.40f), CimenBoy = 0.85f,
+            EdgeDecors = new[]
+            {
+                new Decor(1.2f, 0.45f, 0.75f, "Meshy_Cimen_Kuru_a", "Meshy_Cimen_Kuru_b") { Small = true, Edge = true },
+                new Decor(1.0f, 0.4f, 0.8f, "Kit_KizilKaya") { Small = true, Edge = true, Rock = true },
+            },
             Decors = new[]
             {
                 // Kanyonun Meshy kayaları ve kayrakları DecorTint ile kara bazalta döner.
@@ -282,6 +312,13 @@ public static class Nature
             m.SetShaderParameter("rock_tint", new Vector3(th.RockTint.R, th.RockTint.G, th.RockTint.B));
             m.SetShaderParameter("rock_height", th.RockHeight);
             m.SetShaderParameter("rock_amount", 1f);
+            // Kayanın normal haritası (Doga/Zemin/<ad>_nor.jpg) varsa: yalnız Yüksek kademede yakında okunur.
+            var rockN = Tex(System.IO.Path.GetFileNameWithoutExtension(th.TexRock) + "_nor.jpg");
+            if (rockN != null)
+            {
+                m.SetShaderParameter("tex_rock_n", rockN);
+                m.SetShaderParameter("rock_has_n", 1f);
+            }
         }
         m.SetShaderParameter("saturation", th.Saturation);
         m.SetShaderParameter("path_bright", th.PathBright);
@@ -418,26 +455,40 @@ public static class Nature
     }
 
     public const float CellSize = 256f;
+    public const float EdgeCell = 128f;
+
+    /// Zemindeki boyalı yolun yeri (GroundMaterial'a verilenle aynı): yol kenarı süsleri bunun kenarına dizilir.
+    public struct PathInfo
+    {
+        public Vector2 Center;      // kuzey-güney yolu x = Center.X, doğu-batı yolu z = Center.Y
+        public float Width;
+        public bool EastWest;       // doğu-batı yolu da var mı (şehirli harita)
+        public Vector2 ZRange;      // kuzey-güney yolunun uzandığı z aralığı
+    }
+
+    /// zemin.gdshader'daki yolun kıvrımı: wob = (nMid - 0.5) * 6, nMid = gürültü(p * 0.013 + 0.31).
+    static float PathWobble(Vector2 p) => (NoiseAt(p, 0.013f, 0.31f) - 0.5f) * 6f;
 
     /// Haritaya süsleri saçar. keepOut: bu noktaya true dönen yerlere hiçbir şey konmaz (yol, geçit, şehir).
     public static void Scatter(Node3D parent, Theme th, Rect2 area, float density, ulong seed, Color? rockColor,
         System.Func<Vector2, Decor, bool> keepOut, IList<Vector2> extraGroves = null, TerrainMap terrain = null,
-        List<Vector3> trees = null)
+        List<Vector3> trees = null, PathInfo? path = null)
     {
         var rnd = new RandomNumberGenerator { Seed = seed };
         float total = 0;
         foreach (var d in th.Decors) total += d.Weight;
         int n = (int)(th.Count * (density > 0 ? density : 1f));
-        int cols = Mathf.CeilToInt(area.Size.X / CellSize), rows = Mathf.CeilToInt(area.Size.Y / CellSize);
-        // (model, parça) → örnekler
-        var buckets = new Dictionary<(string, int), List<(Transform3D, Color)>>();
-        var decorOf = new Dictionary<string, Decor>();
+        // (model, parça, yol kenarı mı) → örnekler
+        var buckets = new Dictionary<(string, int, bool), List<(Transform3D, Color)>>();
+        var decorOf = new Dictionary<(string, bool), Decor>();
         int ng = Mathf.Max(1, th.Groves), ne = extraGroves?.Count ?? 0;
         var groves = new Vector2[ng + ne];
         for (int g = 0; g < ne; g++) groves[ng + g] = extraGroves[g];
         for (int g = 0; g < ng; g++)
             groves[g] = new Vector2(area.Position.X + rnd.RandfRange(40, area.Size.X - 40), area.Position.Y + rnd.RandfRange(40, area.Size.Y - 40));
         int placed = 0;
+        int cols = Mathf.CeilToInt(area.Size.X / CellSize), rows = Mathf.CeilToInt(area.Size.Y / CellSize);
+        int edgeLine = 0;   // yol kenarı dizilirken 1: kuzey-güney yolu, 2: doğu-batı yolu
 
         bool Put(Vector2 p, Decor dec)
         {
@@ -454,11 +505,18 @@ public static class Nature
             string model = dec.Models[rnd.RandiRange(0, dec.Models.Length - 1)];
             float s = rnd.RandfRange(dec.MinScale, dec.MaxScale);
             var basis = new Basis(Vector3.Up, rnd.RandfRange(0, Mathf.Tau)).Scaled(new Vector3(s, s, s));
-            int cell = Mathf.Clamp((int)((p.X - area.Position.X) / CellSize), 0, cols - 1)
+            int cell;
+            if (dec.Edge)
+                // Yol kenarı süsleri yol boyunca 128 m'lik parçalarda (EdgeCell), yolun iki yanı aynı parçada (tek çizim).
+                // Görünürlük mesafesi parçanın ortasından ölçülür: 256 m'lik parçada kameranın yanındaki kenar da kaybolurdu.
+                cell = edgeLine == 2 ? 100000 + (int)((p.X - area.Position.X) / EdgeCell) : (int)((p.Y - area.Position.Y) / EdgeCell);
+            else
+                cell = Mathf.Clamp((int)((p.X - area.Position.X) / CellSize), 0, cols - 1)
                        + Mathf.Clamp((int)((p.Y - area.Position.Y) / CellSize), 0, rows - 1) * cols;
             float v = rnd.RandfRange(0.85f, 1.12f);
             var tintC = new Color(v * rnd.RandfRange(0.96f, 1.04f), v, v * rnd.RandfRange(0.94f, 1.02f)) * th.DecorTint;
-            if (!buckets.TryGetValue((model, cell), out var list)) buckets[(model, cell)] = list = new List<(Transform3D, Color)>();
+            var bkey = (model, cell, dec.Edge);
+            if (!buckets.TryGetValue(bkey, out var list)) buckets[bkey] = list = new List<(Transform3D, Color)>();
             float y = dec.Water ? 0.02f : -0.05f;
             if (terrain != null)
             {
@@ -478,7 +536,7 @@ public static class Nature
             }
             list.Add((new Transform3D(basis, new Vector3(p.X, y, p.Y)), tintC));
             if (dec.Tree) trees?.Add(new Vector3(p.X, y, p.Y));   // ışık huzmeleri ağaç aralarına (IsikHuzmesi.cs)
-            decorOf[model] = dec;
+            decorOf[(model, dec.Edge)] = dec;
             return true;
         }
 
@@ -525,14 +583,64 @@ public static class Nature
             }
         }
 
+        // Yol kenarı: boyalı yolun (kıvrımıyla birlikte) iki kenarına küçük taş ve çimen tutamları, 2-3'lü öbekler.
+        int edgePlaced = 0;
+        if (path.HasValue && th.EdgeDecors != null && th.EdgeDecors.Length > 0 && path.Value.Width > 0f)
+        {
+            var pi = path.Value;
+            float etotal = 0;
+            foreach (var d in th.EdgeDecors) etotal += d.Weight;
+            float hw = pi.Width * 0.5f;
+            Decor PickEdge()
+            {
+                float r = rnd.Randf() * etotal;
+                foreach (var d in th.EdgeDecors) { if (r < d.Weight) return d; r -= d.Weight; }
+                return th.EdgeDecors[0];
+            }
+            // Yolun bir kenarındaki nokta: along yol boyunca konum, side -1/+1, off kenardan dışarı uzaklık.
+            // Kıvrım konuma bağlı olduğu için iki adımda bulunur (gölgelendiricinin kenarıyla birkaç cm içinde örtüşür).
+            Vector2 EdgePoint(bool ns, float along, float side, float off)
+            {
+                var c = pi.Center;
+                Vector2 q = ns ? new Vector2(c.X, along) : new Vector2(along, c.Y);
+                for (int k = 0; k < 2; k++)
+                {
+                    float w = PathWobble(q);
+                    if (ns) q.X = c.X - w + side * (hw + off);
+                    else q.Y = c.Y - w + side * (hw + off);
+                }
+                return q;
+            }
+            void Line(bool ns, float from, float to)
+            {
+                edgeLine = ns ? 1 : 2;
+                for (float side = -1f; side <= 1f; side += 2f)
+                    for (float a = from; a < to; a += th.EdgeEvery * rnd.RandfRange(0.5f, 1.5f))
+                    {
+                        if (rnd.Randf() < 0.3f) continue;    // ara ara boşluk: dizi gibi görünmesin
+                        var dec = PickEdge();
+                        int k = rnd.RandiRange(1, 2);
+                        for (int j = 0; j < k; j++)
+                        {
+                            // Yolun kenarından omzun dışına kadar (kenar gürültüyle ±0,7 m oynar; tutamlar yolun ortasına düşmesin).
+                            var p = EdgePoint(ns, a + rnd.RandfRange(-0.6f, 0.6f), side, rnd.RandfRange(0.2f, 1.6f));
+                            if (Put(p, dec)) edgePlaced++;
+                        }
+                    }
+            }
+            float z0 = Mathf.Max(area.Position.Y, pi.ZRange.X), z1 = Mathf.Min(area.End.Y, pi.ZRange.Y);
+            Line(true, z0, z1);
+            if (pi.EastWest) Line(false, area.Position.X, area.End.X);
+        }
+
         int inst = 0;
         foreach (var kv in buckets) inst += kv.Value.Count;
-        GD.Print($"[Doğa] {parent.Name} ({th.Key}): {placed} yerleşim, {inst} nesne, {buckets.Count} çizim grubu");
+        GD.Print($"[Doğa] {parent.Name} ({th.Key}): {placed} yerleşim, {edgePlaced} yol kenarı, {inst} nesne, {buckets.Count} çizim grubu");
         foreach (var kv in buckets)
         {
             var mesh = Model(kv.Key.Item1, th, rockColor);
             if (mesh == null) continue;
-            var dec = decorOf[kv.Key.Item1];
+            var dec = decorOf[(kv.Key.Item1, kv.Key.Item3)];
             var items = kv.Value;
             var mm = new MultiMesh
             {
@@ -548,10 +656,10 @@ public static class Nature
             }
             parent.AddChild(new MultiMeshInstance3D
             {
-                Name = kv.Key.Item1 + "_" + kv.Key.Item2,
+                Name = kv.Key.Item1 + "_" + kv.Key.Item2 + (kv.Key.Item3 ? "_kenar" : ""),
                 Multimesh = mm,
                 CastShadow = dec.Small ? GeometryInstance3D.ShadowCastingSetting.Off : GeometryInstance3D.ShadowCastingSetting.On,
-                VisibilityRangeEnd = dec.Small ? 200f : 320f,
+                VisibilityRangeEnd = dec.Edge ? 170f : dec.Small ? 200f : 320f,
                 VisibilityRangeEndMargin = 10f,
             });
         }

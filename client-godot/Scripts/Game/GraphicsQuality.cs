@@ -58,6 +58,8 @@ public static class GraphicsQuality
         Stil.KaliteUygula(q == Level.PilTasarrufu);
         IsikHuzmesi.KaliteUygula(q);
         StilOrtam.GlowUygula(q == Level.Yuksek);
+        // Zemin normal haritaları (Doga/zemin, ada, sehir.gdshader) yalnız Yüksek'te ve kameraya yakın zeminde okunur.
+        RenderingServer.GlobalShaderParameterSet("zemin_normal", q == Level.Yuksek ? 1f : 0f);
         ApplySun(q);
     }
 
