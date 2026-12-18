@@ -21,6 +21,7 @@ public partial class Main : Node3D
 
         AddChild(new PlayerCombat { Name = "Dovus" });
         AddChild(new GameUI { Name = "UI" });
+        AddChild(new GrafikIzleyici { Name = "GrafikIzleyici" });   // ilk girişte kademe ölçümü, düşürme önerisi
 
         // Geliştirici aracı: "-- --oto-test" ile başlatılırsa oyunu kendi kendine oynatır.
         if (DevAutomation.Requested(out _, out _)) AddChild(new DevAutomation { Name = "OtoTest" });

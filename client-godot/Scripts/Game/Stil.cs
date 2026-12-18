@@ -403,7 +403,13 @@ public partial class StilOrtam : Node3D
         _sun.RotationDegrees = new Vector3(-40, -38, 0);
         GraphicsQuality.Sun = _sun;
         GraphicsQuality.ApplySun();
-        GlowUygula(GraphicsQuality.Current == GraphicsQuality.Level.Yuksek);
+        GlowUygula(GraphicsQuality.P.Glow);
+    }
+
+    /// Grafik kademesi değişince sisi şimdiki paletle yeniden kurar (GraphicsQuality.Apply).
+    public void SisKalitesi()
+    {
+        if (_now.Palet != null) Uygula(_now);
     }
 
     /// Glow (Compatibility çizicide de var): yalnız Yüksek grafikte. GraphicsQuality.Apply çağırır.
@@ -453,8 +459,11 @@ public partial class StilOrtam : Node3D
         e.FogLightColor = Srgb(p.Sis);
         e.FogDensity = p.SisYogunluk;
         e.FogHeight = p.SisYukseklik;
-        e.FogHeightDensity = p.SisYukseklikYogunluk;
-        e.FogSunScatter = p.SisGunes;
+        // Grafik kademesi (GraphicsQuality): Pil'de yalnız mesafe sisi, Dengeli'de + yükseklik sisi, Yüksek'te + güneşe
+        // doğru parlama. Parlama 0'a inince gölgelendirici varyantı değişir; bu yalnız kademe değişiminde olur.
+        var gq = GraphicsQuality.P;
+        e.FogHeightDensity = gq.YukseklikSisi ? p.SisYukseklikYogunluk : 0f;
+        e.FogSunScatter = gq.GunesParlama ? p.SisGunes : 0f;
         _sun.LightColor = Srgb(p.Gunes);
         _sun.LightEnergy = p.GunesGuc;
         _sun.RotationDegrees = new Vector3(-p.GunesYukseklik, p.GunesYon, 0);

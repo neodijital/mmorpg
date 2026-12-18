@@ -18,6 +18,21 @@ public partial class WorldBuilder : Node3D
 
     double _mapCheck;
     readonly System.Collections.Generic.HashSet<int> _built = new System.Collections.Generic.HashSet<int>();
+    static WorldBuilder _instance;
+
+    /// Bütün haritalar kuruldu mu? (Otomatik grafik ölçümü kurulum takılmaları bitince başlar; GrafikIzleyici.cs.)
+    public static bool TumuKuruldu
+    {
+        get
+        {
+            if (_instance == null || !GameDB.Ready) return false;
+            int n = 0;
+            foreach (var _ in GameDB.Maps) n++;
+            return n > 0 && _instance._built.Count >= n;
+        }
+    }
+
+    public override void _EnterTree() => _instance = this;
     bool _prebuilt;
 
     public override void _Ready()

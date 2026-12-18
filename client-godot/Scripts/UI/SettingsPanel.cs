@@ -8,7 +8,7 @@ public partial class SettingsPanel : Control
 {
     readonly MenuTile[] _tiles = new MenuTile[3];
     Control _ayarlar, _tesekkur;
-    Label _baslik;
+    Label _baslik, _oto;
 
     /// Teşekkürler ekranının metni. Yeni CC BY varlık eklenince yazarını buraya da yaz.
     public const string TesekkurMetni =
@@ -63,6 +63,7 @@ public partial class SettingsPanel : Control
         UiKit.Label(v, "Grafik kalitesi", UiTheme.FontNormal, UiTheme.Text);
         UiKit.Label(v, "Telefon ısınıyorsa veya pil çabuk bitiyorsa Dengeli ya da Pil Tasarrufu seç.",
             UiTheme.FontSmall, UiTheme.TextDim);
+        _oto = UiKit.Label(v, "", UiTheme.FontSmall, UiTheme.TextDim);
 
         for (int i = 2; i >= 0; i--)
         {
@@ -71,6 +72,7 @@ public partial class SettingsPanel : Control
             t.Pressed += () =>
             {
                 GraphicsQuality.Set((GraphicsQuality.Level)level);
+                GrafikIzleyici.Instance?.OyuncuSecti();
                 Refresh();
                 GameUI.Instance?.Toast($"Grafik: {GraphicsQuality.Names[level]}");
             };
@@ -109,6 +111,10 @@ public partial class SettingsPanel : Control
     void Refresh()
     {
         int cur = (int)GraphicsQuality.Current;
+        // İlk girişteki ölçümün seçtiği kademe (GrafikIzleyici.cs); oyuncu kendisi seçince bu satır gizlenir.
+        float fps = Settings.GraphicsAutoFps;
+        _oto.Visible = fps >= 0;
+        if (fps >= 0) _oto.Text = $"Cihazına göre otomatik seçildi (ölçülen {fps:0} FPS).";
         for (int i = 0; i < _tiles.Length; i++)
         {
             _tiles[i].Highlight = i == cur;

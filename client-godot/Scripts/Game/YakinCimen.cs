@@ -11,7 +11,7 @@
 // Seyrelme: yarıçapın %60'ına kadar tam sıklık, sonra kenara doğru demetler sırayla söner (gölgelendirici). Söneceği
 // kesin olan demetler parçaya hiç konmaz; oyuncu yaklaşınca parça yeniden kurulur.
 //
-// Kademeler (GraphicsQuality): Pil Tasarrufu 15 m, seyrek, 2 düzlem, rüzgâr yok. Dengeli 35 m. Yüksek 55 m.
+// Kademeler (GraphicsQuality.Profiller): Pil Tasarrufu 15 m, seyrek, 2 düzlem, rüzgâr yok. Dengeli 35 m. Yüksek 55 m.
 // Telefon için: gölge düşürmez, alpha scissor (harmanlama yok), görünen 5-15 çizim.
 
 using System.Collections.Generic;
@@ -29,12 +29,16 @@ public partial class YakinCimen : Node3D
         public bool Ruzgar;
     }
 
-    public static Ayar AyarFor(GraphicsQuality.Level q) => q switch
+    /// Değerler GraphicsQuality.Profiller'de (tek tablo).
+    public static Ayar AyarFor(GraphicsQuality.Level q)
     {
-        GraphicsQuality.Level.PilTasarrufu => new Ayar { Yaricap = 15f, Aralik = 1.1f, Parca = 16f, Duzlem = 2, Kat = 1, Ruzgar = false },
-        GraphicsQuality.Level.Dengeli => new Ayar { Yaricap = 35f, Aralik = 0.8f, Parca = 16f, Duzlem = 3, Kat = 2, Ruzgar = true },
-        _ => new Ayar { Yaricap = 55f, Aralik = 0.7f, Parca = 24f, Duzlem = 3, Kat = 2, Ruzgar = true },
-    };
+        var p = GraphicsQuality.Profiller[(int)q];
+        return new Ayar
+        {
+            Yaricap = p.CimenYaricap, Aralik = p.CimenAralik, Parca = p.CimenParca,
+            Duzlem = p.CimenDuzlem, Kat = p.CimenKat, Ruzgar = p.CimenRuzgar,
+        };
+    }
 
     /// Tam sıklığın bittiği oran (gölgelendiricideki tam_oran ile aynı).
     const float TamOran = 0.6f;
@@ -201,7 +205,7 @@ public partial class YakinCimen : Node3D
 
     public override void _Process(double delta)
     {
-        var q = GraphicsQuality.Applied >= 0 ? GraphicsQuality.Applied : GraphicsQuality.Current;
+        var q = GraphicsQuality.Etkin;
         if (q != _kademe)
         {
             _kademe = q;
