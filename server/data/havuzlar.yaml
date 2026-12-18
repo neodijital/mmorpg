@@ -45,7 +45,8 @@ havuzlar:
     esyalar:
       - { esya: alp_kilici,      agirlik: 10 }
       - { esya: alp_zirhi,       agirlik: 10 }
-      - { esya: akinci_hanceri,  agirlik: 10 }
+      - { esya: akinci_hanceri,  agirlik: 5 }
+      - { esya: akinci_yayi,     agirlik: 5 }  # Okçu yayı, hançerin payı ikiye bölündü (18.12.2026)
       - { esya: akinci_yelegi,   agirlik: 10 }
       - { esya: kam_asasi,       agirlik: 10 }
       - { esya: kam_cubbesi,     agirlik: 10 }
@@ -399,7 +400,8 @@ havuzlar:
     esyalar:
       - { esya: tavsan_kurku_cizme, agirlik: 10 }
       - { esya: tilki_kurku_baslik, agirlik: 10 }
-      - { esya: haydut_hanceri, agirlik: 10 }
+      - { esya: haydut_hanceri, agirlik: 5 }
+      - { esya: haydut_yayi, agirlik: 5 }
       - { esya: ayi_pencesi_eldiven, agirlik: 10 }
   - kod: nadir_orman
     esyalar:
@@ -423,7 +425,8 @@ havuzlar:
   - kod: nadir_kanyon
     esyalar:
       - { esya: akbaba_tuyu_baslik, agirlik: 10 }
-      - { esya: akrep_ignesi_hancer, agirlik: 10 }
+      - { esya: akrep_ignesi_hancer, agirlik: 5 }
+      - { esya: akrep_yayi, agirlik: 5 }
       - { esya: ork_kilici, agirlik: 10 }
       - { esya: ork_deri_eldiven, agirlik: 10 }
       - { esya: solucan_derisi_cizme, agirlik: 10 }
@@ -438,7 +441,8 @@ havuzlar:
       - { esya: gece_kanadi_kupe, agirlik: 10 }
       - { esya: usta_cekici_topuz, agirlik: 10 }
       - { esya: magma_kabugu_zirh, agirlik: 10 }
-      - { esya: kara_cam_hanceri, agirlik: 10 }
+      - { esya: kara_cam_hanceri, agirlik: 5 }
+      - { esya: kara_cam_yayi, agirlik: 5 }
       - { esya: tazi_disi_kupe, agirlik: 10 }
       - { esya: alev_ozu_asasi, agirlik: 10 }
       - { esya: kul_cadisi_sapkasi, agirlik: 10 }
@@ -477,7 +481,8 @@ havuzlar:
     esyalar:
       - { esya: kahraman_alp_silahi, agirlik: 10 }
       - { esya: kahraman_alp_zirhi, agirlik: 10 }
-      - { esya: kahraman_akinci_silahi, agirlik: 10 }
+      - { esya: kahraman_akinci_silahi, agirlik: 5 }
+      - { esya: kahraman_akinci_yayi, agirlik: 5 }
       - { esya: kahraman_akinci_zirhi, agirlik: 10 }
       - { esya: kahraman_kam_silahi, agirlik: 10 }
       - { esya: kahraman_kam_zirhi, agirlik: 10 }
@@ -507,7 +512,8 @@ havuzlar:
     esyalar:
       - { esya: efsane_alp_silahi, agirlik: 10 }
       - { esya: efsane_alp_zirhi, agirlik: 10 }
-      - { esya: efsane_akinci_silahi, agirlik: 10 }
+      - { esya: efsane_akinci_silahi, agirlik: 5 }
+      - { esya: efsane_akinci_yayi, agirlik: 5 }
       - { esya: efsane_akinci_zirhi, agirlik: 10 }
       - { esya: efsane_kam_silahi, agirlik: 10 }
       - { esya: efsane_kam_zirhi, agirlik: 10 }

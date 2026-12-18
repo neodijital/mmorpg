@@ -39,7 +39,7 @@ func TestBowRangeAndInterval(t *testing.T) {
 		"mithril_yay": "mithril_hancer", "runlu_yay": "runlu_hancer", "yildiz_yay": "yildiz_hancer", "goksel_yay": "goksel_hancer"}
 	n := 0
 	for _, it := range w.data.ItemOrder {
-		if it.IsBow() {
+		if it.IsBow() && !it.Nadir && !it.Unique { // nadir ve unique yaylar: okcu_nadir_test.go
 			n++
 		}
 	}

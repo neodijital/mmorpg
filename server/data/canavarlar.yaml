@@ -108,7 +108,8 @@ canavarlar:
       - { esya: hafif_parsomen, sans: 0.6 }
       - { esya: orta_can_iksiri, sans: 4 }
       - { esya: orta_mana_iksiri, sans: 3 }
-      - { esya: gulyabani_pencesi, sans: 0.3 }
+      - { esya: gulyabani_pencesi, sans: 0.15 }
+      - { esya: gulyabani_yayi, sans: 0.15 }
       - { havuz: normal_k15, sans: 0.8 }
 
   - kod: tas_dev  # İçerik planı: Kızıl Kanyon'a taşındı (14-17 → 26-28)
@@ -159,7 +160,8 @@ canavarlar:
       - { esya: buyuk_mana_iksiri, sans: 3 }
       - { esya: iblis_boynuzu_kupe, sans: 0.4 }
       - { esya: karabasan_asasi, sans: 0.25 }
-      - { esya: gece_hancerleri, sans: 0.25 }
+      - { esya: gece_hancerleri, sans: 0.125 }
+      - { esya: gece_yayi, sans: 0.125 }
       - { havuz: normal_k50, sans: 0.8 }
       - { havuz: aks_k50, sans: 0.4 }
 
@@ -323,7 +325,8 @@ canavarlar:
       - { esya: hafif_parsomen, sans: 0.46 }
       - { esya: kucuk_can_iksiri, sans: 5 }
       - { esya: kucuk_mana_iksiri, sans: 3 }
-      - { esya: haydut_hanceri, sans: 0.4 }
+      - { esya: haydut_hanceri, sans: 0.2 }
+      - { esya: haydut_yayi, sans: 0.2 }
 
   - kod: boz_ayi
     ad: Boz Ayı
@@ -740,7 +743,8 @@ canavarlar:
       - { esya: buyuk_can_iksiri, sans: 3 }
       - { esya: orta_mana_iksiri, sans: 3 }
       - { esya: kertenkele_kilici, sans: 0.4 }
-      - { esya: gece_hancerleri, sans: 0.25 }
+      - { esya: gece_hancerleri, sans: 0.125 }
+      - { esya: gece_yayi, sans: 0.125 }
       - { havuz: normal_k25, sans: 0.8 }
       - { havuz: aks_k20, sans: 0.4 }
 
@@ -918,7 +922,8 @@ canavarlar:
       - { esya: hafif_parsomen, sans: 1.0 }
       - { esya: buyuk_can_iksiri, sans: 3 }
       - { esya: orta_mana_iksiri, sans: 3 }
-      - { esya: akrep_ignesi_hancer, sans: 0.4 }
+      - { esya: akrep_ignesi_hancer, sans: 0.2 }
+      - { esya: akrep_yayi, sans: 0.2 }
       - { havuz: normal_k30, sans: 0.8 }
       - { havuz: aks_k30, sans: 0.4 }
 
@@ -1347,7 +1352,8 @@ canavarlar:
       - { esya: hafif_parsomen, sans: 1.0 }
       - { esya: dev_can_iksiri, sans: 3 }
       - { esya: buyuk_mana_iksiri, sans: 3 }
-      - { esya: kara_cam_hanceri, sans: 0.4 }
+      - { esya: kara_cam_hanceri, sans: 0.2 }
+      - { esya: kara_cam_yayi, sans: 0.2 }
       - { havuz: normal_k45, sans: 0.8 }
       - { havuz: aks_k40, sans: 0.4 }
 

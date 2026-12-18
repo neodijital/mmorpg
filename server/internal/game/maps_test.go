@@ -1,6 +1,7 @@
 package game
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -72,8 +73,13 @@ func TestMapsLayoutAndAreas(t *testing.T) {
 	}
 	for _, kod := range []string{"unique_kahraman_1", "unique_kahraman_2", "unique_kahraman_3",
 		"unique_efsane_1", "unique_efsane_2", "unique_efsane_3"} {
-		if p := d.Pools[kod]; p == nil || len(p.Esyalar) != 8 {
-			t.Fatalf("%s havuzunda 8 eşya (4 sınıf × 2) olmalı", kod)
+		// 3. kademede Çevik'in silahı hançer ya da Okçu yayı (18.12.2026): 9 eşya.
+		want := 8
+		if strings.HasSuffix(kod, "_3") {
+			want = 9
+		}
+		if p := d.Pools[kod]; p == nil || len(p.Esyalar) != want {
+			t.Fatalf("%s havuzunda %d eşya (4 sınıf × 2, 3. kademede + Okçu yayı) olmalı", kod, want)
 		}
 	}
 }

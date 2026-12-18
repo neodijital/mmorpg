@@ -3,6 +3,8 @@ package gamedata
 import (
 	"slices"
 
+	"gopkg.in/yaml.v3"
+
 	"mmo/internal/pb"
 )
 
@@ -38,8 +40,30 @@ type ItemSet struct {
 	Kod        string // setin kodu ve sınıf: efsane_savasci
 	Kademe     string // temel, kahraman, efsane
 	Ad         string
-	Parcalar   []string
+	Parcalar   []string   // bütün kodlar (alternatifler dahil; istemciye giden liste)
+	Yuvalar    [][]string // parça yuvaları: her yuva bir parça sayılır, içindeki kodlar birbirinin alternatifi
 	Basamaklar []SetTier
+}
+
+// setParca: setler.yaml'da bir parça yuvası. Tek kod (akinci_kemeri) ya da aynı türden alternatifler listesi
+// ([akinci_hanceri, akinci_yayi]: Çevik'in silahı hançer ya da Okçu yayı, Yavuz isteği 18.12.2026).
+type setParca []string
+
+func (p *setParca) UnmarshalYAML(n *yaml.Node) error {
+	if n.Kind == yaml.SequenceNode {
+		var l []string
+		if err := n.Decode(&l); err != nil {
+			return err
+		}
+		*p = l
+		return nil
+	}
+	var k string
+	if err := n.Decode(&k); err != nil {
+		return err
+	}
+	*p = setParca{k}
+	return nil
 }
 
 type setsFile struct {
@@ -48,9 +72,9 @@ type setsFile struct {
 		Ad         string    `yaml:"ad"`
 		Basamaklar []SetTier `yaml:"basamaklar"`
 		Siniflar   []struct {
-			Sinif    string   `yaml:"sinif"`
-			Ad       string   `yaml:"ad"`
-			Parcalar []string `yaml:"parcalar"`
+			Sinif    string     `yaml:"sinif"`
+			Ad       string     `yaml:"ad"`
+			Parcalar []setParca `yaml:"parcalar"`
 		} `yaml:"siniflar"`
 	} `yaml:"setler"`
 }
@@ -126,28 +150,43 @@ func (d *Data) loadMergeAndSets(bad func(string, ...any)) {
 			if _, ok := classCodes[c.Sinif]; !ok {
 				bad(f+"sınıf %q tanınmıyor", c.Sinif)
 			}
-			set := &ItemSet{Kod: s.Kod + "_" + c.Sinif, Kademe: s.Kod, Ad: c.Ad, Parcalar: c.Parcalar, Basamaklar: s.Basamaklar}
+			set := &ItemSet{Kod: s.Kod + "_" + c.Sinif, Kademe: s.Kod, Ad: c.Ad, Basamaklar: s.Basamaklar}
 			if c.Ad == "" {
 				bad(f+"%s: ad boş olamaz", c.Sinif)
 			}
 			seen := map[string]bool{}
-			for _, k := range c.Parcalar {
-				it := d.Items[k]
-				switch {
-				case it == nil:
-					bad(f+"%s: %q esyalar.yaml'da yok", c.Sinif, k)
+			for _, yuva := range c.Parcalar {
+				if len(yuva) == 0 {
+					bad(f+"%s: boş parça yuvası", c.Sinif)
 					continue
-				case it.Slot == pb.EquipSlot_EQUIP_NONE:
-					bad(f+"%s: %s giyilen bir eşya değil", c.Sinif, k)
-				case seen[it.Tur]:
-					bad(f+"%s: %s türünden iki parça var (her türden bir parça olmalı)", c.Sinif, it.Tur)
-				case d.SetOf[k] != nil:
-					bad(f+"%s: %s iki sette birden", c.Sinif, k)
 				}
-				seen[it.Tur] = true
-				d.SetOf[k] = set
+				tur := ""
+				for _, k := range yuva {
+					it := d.Items[k]
+					switch {
+					case it == nil:
+						bad(f+"%s: %q esyalar.yaml'da yok", c.Sinif, k)
+						continue
+					case it.Slot == pb.EquipSlot_EQUIP_NONE:
+						bad(f+"%s: %s giyilen bir eşya değil", c.Sinif, k)
+					case tur != "" && it.Tur != tur:
+						// Alternatifler aynı yuvaya takılır: aynı anda ikisi giyilemez, sayımda tek parçadır.
+						bad(f+"%s: %s alternatifleri aynı türden olmalı (%s, %s)", c.Sinif, k, tur, it.Tur)
+					case tur == "" && seen[it.Tur]:
+						bad(f+"%s: %s türünden iki parça var (her türden bir parça olmalı)", c.Sinif, it.Tur)
+					case d.SetOf[k] != nil:
+						bad(f+"%s: %s iki sette birden", c.Sinif, k)
+					}
+					if tur == "" {
+						tur = it.Tur
+					}
+					seen[it.Tur] = true
+					d.SetOf[k] = set
+					set.Parcalar = append(set.Parcalar, k)
+				}
+				set.Yuvalar = append(set.Yuvalar, []string(yuva))
 			}
-			if n := len(s.Basamaklar); n > 0 && s.Basamaklar[n-1].Parca > len(c.Parcalar) {
+			if n := len(s.Basamaklar); n > 0 && s.Basamaklar[n-1].Parca > len(set.Yuvalar) {
 				bad(f+"%s: en yüksek basamak parça sayısından fazla", c.Sinif)
 			}
 			d.Sets = append(d.Sets, set)
@@ -216,12 +255,16 @@ func (d *Data) AccessoryPlus(it *Item, plus int) AccessoryView {
 	}
 }
 
-// Count: giyili eşya kodlarından setin kaç farklı parçası giyili (aynı kod iki kez sayılmaz).
+// Count: giyili eşya kodlarından setin kaç farklı parçası giyili (aynı kod iki kez sayılmaz; bir yuvanın
+// alternatiflerinden hangisi giyiliyse o yuva bir parça sayılır).
 func (s *ItemSet) Count(worn []string) int {
 	n := 0
-	for _, k := range s.Parcalar {
-		if slices.Contains(worn, k) {
-			n++
+	for _, yuva := range s.Yuvalar {
+		for _, k := range yuva {
+			if slices.Contains(worn, k) {
+				n++
+				break
+			}
 		}
 	}
 	return n

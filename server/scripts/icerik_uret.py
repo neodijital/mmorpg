@@ -239,6 +239,13 @@ SILAH_ADLARI = {
     "runlu_yay": ("Galebow", "cev", 150),
     "yildiz_yay": ("Starshot", "cev", 185),
     "goksel_yay": ("Skypiercer", "cev", 200),
+    # Okçu'nun nadir ve unique yayları (Yavuz isteği 18.12.2026): şart hançerinkiyle aynı. Gravestring, Duskwing ve
+    # Valor Bow esyalar.yaml'da elle (hançerlerinin yanında).
+    "haydut_yayi": ("Thornshot", "cev", 30),
+    "akrep_yayi": ("Venomarc", "cev", 105),
+    "kara_cam_yayi": ("Obsidarc", "cev", 160),
+    "kahraman_akinci_yayi": ("Titan Bow", "cev", 170),
+    "efsane_akinci_yayi": ("Dragonlord Bow", "cev", 200),
     # Atak Sağlıkçısı Güç topuzları (Yavuz kararı 18.12.2026): saldırı aynı kademedeki Zekâ topuzununki. 10. kademe
     # (Bruxor) esyalar.yaml'da elle (Tusk'un yanında).
     "tunc_gurz": ("Bruxor", "guc", 45),
@@ -256,8 +263,42 @@ YAY_MODELI = "yay_yer_tutucu"
 # havuz toplamı ve başka eşyaların düşme şansı değişmez (Yavuz kararı 18.12.2026).
 GUC_TOPUZ = {20: "demir_gurz", 30: "celik_gurz", 40: "runlu_gurz", 50: "yildiz_gurz", 60: "goksel_gurz"}
 GUC_TOPUZ_YORUM = "Atak Sağlıkçısı Güç topuzu, Yavuz kararı 18.12.2026"
-# Havuzdaki ağırlığı 10 olmayan eşyalar (kod → ağırlık). Zekâ topuzları ile Güç topuzları yarı yarıya.
-HAVUZ_AGIRLIGI = {k: 5 for k in GUC_TOPUZ.values()} | {f"{TIERS[T][0]}_topuz": 5 for T in GUC_TOPUZ}
+# Nadir ve unique hançerin Okçu yayı (Yavuz isteği 18.12.2026): hançer kodu → (yay kodu, yay adı). Yay hançerin bir kopyası
+# (şart, ek stat, fiyat, nadirlik aynı), saldırısı × YAY_SALDIRI. Hançerle aynı kaynaktan düşer, hançerin payı ikiye
+# bölünür: canavarda şans S → S/2 + S/2, havuzda ağırlık 10 → 5 + 5 (toplam ve başka eşyaların şansı değişmez).
+# Gravestring (Hortlak), Duskwing (İblis) ve Valor Bow (unique_k3) elle yazılı bölümlerde; Kertenkele Savaşçısı'nın
+# Nightfangs düşmesi EXTRA_DROPS'tan buradan bölünür.
+HANCER_YAYI = {
+    "haydut_hanceri": ("haydut_yayi", "Thornshot"),
+    "gece_hancerleri": ("gece_yayi", "Duskwing"),
+    "akrep_ignesi_hancer": ("akrep_yayi", "Venomarc"),
+    "kara_cam_hanceri": ("kara_cam_yayi", "Obsidarc"),
+    "kahraman_akinci_silahi": ("kahraman_akinci_yayi", "Titan Bow"),
+    "efsane_akinci_silahi": ("efsane_akinci_yayi", "Dragonlord Bow"),
+}
+
+
+def hancer_yayi(h):
+    """Hançer eşyasının Okçu yayı (aynı satırın kopyası; kod, ad, silah türü, saldırı ve model değişir)."""
+    y, ad = HANCER_YAYI[h["kod"]]
+    return dict(h, kod=y, ad=ad, silah_turu="yay", saldiri=round(h["saldiri"] * YAY_SALDIRI), model=YAY_MODELI)
+
+
+def yayli(drops):
+    """[(kod, şans)] düşme listesinde hançerin şansını yayıyla ikiye böler."""
+    out = []
+    for k, sans in drops:
+        if k in HANCER_YAYI:
+            out += [(k, sans / 2), (HANCER_YAYI[k][0], sans / 2)]
+        else:
+            out.append((k, sans))
+    return out
+
+
+# Havuzdaki ağırlığı 10 olmayan eşyalar (kod → ağırlık). Zekâ topuzları ile Güç topuzları yarı yarıya; nadir/unique hançer
+# ile yayı yarı yarıya.
+HAVUZ_AGIRLIGI = {k: 5 for k in GUC_TOPUZ.values()} | {f"{TIERS[T][0]}_topuz": 5 for T in GUC_TOPUZ} | \
+                 {k: 5 for k in HANCER_YAYI} | {y: 5 for y, _ in HANCER_YAYI.values()}
 
 
 def agirlik(kod):
@@ -628,6 +669,9 @@ def unique_sets():
                 it["unique"] = True
                 items.append(it)
                 pools[f"unique_{sk}_{kademe}"].append(kod)
+                if kod in HANCER_YAYI:
+                    items.append(hancer_yayi(it))
+                    pools[f"unique_{sk}_{kademe}"].append(HANCER_YAYI[kod][0])
             add(1, f"{sk}_{pre}_kemeri", f"{sad} {cad} {kemer}", "kemer", l1,
                 zirh=round(l1 / 2.4), **{m: round(l1 / 3)}, day=round(l1 / 6))
             add(1, f"{sk}_{pre}_kupesi", f"{sad} {cad} Küpesi", "kupe", l1,
@@ -710,8 +754,8 @@ def monster_yaml(m, zone):
     A = acc_tier_for(hi)
     if rol == "normal":
         drops += [("esya", "hafif_parsomen", parsomen), ("esya", can, 5 if lo < 18 else 3), ("esya", mana, 3)]
-        drops += [("esya", rk[0], 0.4) for rk in rares]
-        drops += [("esya", x, 0.25) for x in EXTRA_DROPS.get(kod, [])]
+        drops += [("esya", k, sans) for k, sans in yayli([(rk[0], 0.4) for rk in rares])]
+        drops += [("esya", k, sans) for k, sans in yayli([(x, 0.25) for x in EXTRA_DROPS.get(kod, [])])]
         if T:
             drops.append(("havuz", f"normal_k{T}", 0.8))
         if A:
@@ -820,9 +864,14 @@ def main():
         for m in ms:
             lo, _ = lvl_range(m[2])
             for kod, ad, tur, sin, stats in m[12]:
-                items.append(yitem(rare_item(kod, ad, tur, sin, lo, stats, m[1])))
+                it = rare_item(kod, ad, tur, sin, lo, stats, m[1])
+                items.append(yitem(it))
+                if kod in HANCER_YAYI:
+                    items.append(yitem(hancer_yayi(it)))
                 if m[3] == "normal":
                     zone_rares.append(kod)
+                    if kod in HANCER_YAYI:
+                        zone_rares.append(HANCER_YAYI[kod][0])
             mons.append(monster_yaml(m, zone))
         for ekod, (ez, ead, eL, erares) in EXISTING_RARES.items():
             if ez == zone:
@@ -830,7 +879,7 @@ def main():
                     items.append(yitem(rare_item(kod, ad, tur, sin, eL, stats, ead)))
                     zone_rares.append(kod)
         pools.append(f"  - kod: nadir_{zone}\n    esyalar:\n" +
-                     "\n".join(f"      - {{ esya: {k}, agirlik: 10 }}" for k in zone_rares))
+                     "\n".join(f"      - {{ esya: {k}, agirlik: {agirlik(k)} }}" for k in zone_rares))
         if zone == "cayirlar":
             for kod, lst in CAYIR_AREAS.items():
                 for x, z, r, n in lst:
@@ -850,7 +899,7 @@ def main():
     items.append("\n  # ---- Unique setler: Kahraman (seviye 38-46) ve Efsane (seviye 50-60); Kül Dağları bossları ----")
     items += [yitem(x) for x in uitems]
     for kod, lst in upools.items():
-        pools.append(f"  - kod: {kod}\n    esyalar:\n" + "\n".join(f"      - {{ esya: {x}, agirlik: 10 }}" for x in lst))
+        pools.append(f"  - kod: {kod}\n    esyalar:\n" + "\n".join(f"      - {{ esya: {x}, agirlik: {agirlik(x)} }}" for x in lst))
     for kod, lst in EXTRA_POOLS.items():
         pools.append(f"  - kod: {kod}\n    esyalar:\n" + "\n".join(f"      - {{ esya: {x}, agirlik: {agirlik(x)} }}" for x in lst))
     write_block("esyalar.yaml", "\n".join(items).lstrip("\n"),

@@ -80,8 +80,8 @@ func TestSpecialWeaponSources(t *testing.T) {
 		}
 	}
 	// Boss silahı normal canavardan düşemez.
-	try("canavarlar.yaml", "      - { esya: gece_hancerleri, sans: 0.25 }",
-		"      - { esya: gece_hancerleri, sans: 0.25 }\n      - { esya: yakut_ejder_kilici, sans: 1 }", "sadece bosslardan")
+	try("canavarlar.yaml", "      - { esya: gece_hancerleri, sans: 0.125 }",
+		"      - { esya: gece_hancerleri, sans: 0.125 }\n      - { esya: yakut_ejder_kilici, sans: 1 }", "sadece bosslardan")
 	// Kutu silahı bosstan da düşemez.
 	try("havuzlar.yaml", "      - { esya: bordo_kutsal_topuz,   agirlik: 10 }",
 		"      - { esya: bordo_kutsal_topuz,   agirlik: 10 }\n      - { esya: safir_kilic, agirlik: 10 }", "sadece kutulardan")
