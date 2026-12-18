@@ -53,7 +53,7 @@ func TestJungleLoad(t *testing.T) {
 		p := res.player
 		w.handle(evReady{player: p, conn: conn})
 		p.Level = 55
-		w.equipBotGear(p, 55, 3)
+		w.equipBotGear(p, 55, 3, "")
 		w.recalc(p)
 		p.HP, p.MP = p.MaxHP, p.dv.MaxMP
 		ps = append(ps, p)

@@ -21,6 +21,7 @@ import (
 //
 // PVP_TTK_ONCE=1: Çevik dengesinden önceki değerlerle (Çevik can/sv 16, zırh çarpanı yok, Gölge Vuruşu oyunculara
 // da 2,5, Zayıflatan Kesik oyunculara da -%40). PVP_TTK_TEKRAR: her eşleşme kaç kez (varsayılan 24).
+// PVP_TTK_YOLLAR=1: altı oyun tarzı (Hançer/Okçu Çevik, Şifa/Atak Sağlıkçı; botBuilds), 6 × 6 tablo.
 
 // oldRogueBalance: Çevik dengesinden önceki değerler (karşılaştırma için).
 func oldRogueBalance(d *gamedata.Data) {
@@ -32,7 +33,8 @@ func oldRogueBalance(d *gamedata.Data) {
 	}
 }
 
-func killTime(t *testing.T, att, def pb.CharacterClass, old bool) float64 {
+func killTime(t *testing.T, attB, defB botBuild, old bool) float64 {
+	att := attB.class
 	w := pvpWorld()
 	if old {
 		oldRogueBalance(w.data)
@@ -42,8 +44,8 @@ func killTime(t *testing.T, att, def pb.CharacterClass, old bool) float64 {
 	gm := pvpPlayer(t, w, 1, "Yavuz", 1, 60, 950, 950)
 	gm.gm = true
 	gm.pvpSafeUntil = time.Now().Add(time.Hour)
-	a := w.spawnTestBot(gm, false, 0, att, pb.Faction(2), 60, 500, 500, 0, 1)
-	tg := w.spawnTestBot(gm, true, 0, def, pb.Faction(1), 60, 500, 503, 0, 1)
+	a := w.spawnBuildBot(gm, false, 0, attB, pb.Faction(2), 60, 500, 500, 0, 1)
+	tg := w.spawnBuildBot(gm, true, 0, defB, pb.Faction(1), 60, 500, 503, 0, 1)
 	for _, p := range []*Player{a, tg} {
 		ttkAccessories(t, w, p, os.Getenv("PVP_TTK_TAKI"), os.Getenv("PVP_TTK_TAKI_ARTISIZ") != "")
 	}
@@ -53,7 +55,8 @@ func killTime(t *testing.T, att, def pb.CharacterClass, old bool) float64 {
 	for _, p := range []*Player{a, tg} {
 		p.fx = effects{}
 		for _, fx := range []string{gamedata.FxSifaciCan, gamedata.FxSifaciDefans, gamedata.FxScAtak} {
-			if fx == gamedata.FxScAtak && (p != a || (att != pb.CharacterClass_CLASS_WARRIOR && att != pb.CharacterClass_CLASS_ROGUE)) {
+			// Atak SC yalnız fiziksel vuran saldırana: Savaşçı, Çevik, Atak Sağlıkçı.
+			if fx == gamedata.FxScAtak && (p != a || (att != pb.CharacterClass_CLASS_WARRIOR && att != pb.CharacterClass_CLASS_ROGUE && attB.yol != botAtak)) {
 				continue
 			}
 			w.applyEffect(nil, &p.Entity, &p.fx, gamedata.SkillEffect{Tur: fx, Sure: 600}, now)
@@ -136,7 +139,13 @@ func TestPvPKillTimes(t *testing.T) {
 	if n, err := strconv.Atoi(os.Getenv("PVP_TTK_TEKRAR")); err == nil && n > 0 {
 		rep = n
 	}
-	cls := botClassOrder
+	var cls []botBuild
+	for _, c := range botClassOrder {
+		cls = append(cls, botBuild{class: c})
+	}
+	if os.Getenv("PVP_TTK_YOLLAR") != "" { // altı oyun tarzı (5. aşama)
+		cls = botBuilds
+	}
 	res := make([][][]float64, len(cls))
 	var wg sync.WaitGroup
 	var mu sync.Mutex
@@ -163,10 +172,10 @@ func TestPvPKillTimes(t *testing.T) {
 	var sb strings.Builder
 	sb.WriteString("\nsaldıran \\ hedef")
 	for _, c := range cls {
-		sb.WriteString(" | " + d.Classes[c].Ad)
+		sb.WriteString(" | " + buildName(d, c))
 	}
 	for i, ca := range cls {
-		sb.WriteString("\n" + d.Classes[ca].Ad)
+		sb.WriteString("\n" + buildName(d, ca))
 		for j := range cls {
 			sum, n := 0.0, 0
 			for _, v := range res[i][j] {

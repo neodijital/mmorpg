@@ -352,7 +352,7 @@ func TestRogueArmorMultiplier(t *testing.T) {
 	w := pvpWorld()
 	p := pvpPlayer(t, w, 1, "Hancer", 1, 60, 100, 100)
 	p.Class = pb.CharacterClass_CLASS_ROGUE
-	w.equipBotGear(p, 60, 7)
+	w.equipBotGear(p, 60, 7, "")
 	w.recalc(p)
 	with := p.dv.Armor
 	w.data.Classes[pb.CharacterClass_CLASS_ROGUE].ZirhCarpani = 0

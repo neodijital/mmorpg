@@ -42,6 +42,42 @@ type testBot struct {
 	mpPotion  string
 	mount     string // uzun yolda (kamptan savaşa dönerken) bindiği binek
 	noBuff    bool   // buff'lı modda bile SC okumaz, Şifacı ise buff vermez (karışık dövüş testleri)
+	yol       string // oyun tarzı: "" (sınıfın olağan yolu), botOkcu (yaylı Çevik), botAtak (Güç topuzlu Sağlıkçı)
+}
+
+// Oyun tarzları (sınıf oyun tarzları 5. aşama, Yavuz isteği 18.12.2026): /bot yollar her taraftan bu altı tarzı
+// birer bot olarak çağırır; ölçüm testleri (PVP_TTK, PVP_SIM, PVE_SIM) de bunları kullanır.
+const (
+	botOkcu = "okcu" // Çevik, yay: 8-12 m'den vurur, yaklaşana Kaçış Atışı
+	botAtak = "atak" // Sağlıkçı, Güç topuzu: puanlar Güç'e, yakına girip Kutsal Darbe / Arındıran Vuruş
+	// Sınıfın olağan yolu, adı açıkça yazılsın diye (davranış "" ile aynı).
+	botHancer = "hancer"
+	botSifa   = "sifa"
+)
+
+type botBuild struct {
+	class pb.CharacterClass
+	yol   string
+}
+
+var botBuilds = []botBuild{
+	{pb.CharacterClass_CLASS_WARRIOR, ""}, {pb.CharacterClass_CLASS_ROGUE, botHancer}, {pb.CharacterClass_CLASS_ROGUE, botOkcu},
+	{pb.CharacterClass_CLASS_MAGE, ""}, {pb.CharacterClass_CLASS_PRIEST, botSifa}, {pb.CharacterClass_CLASS_PRIEST, botAtak},
+}
+
+// buildName: tarzın adı (tablolar ve bot adları için).
+func buildName(d *gamedata.Data, b botBuild) string {
+	switch b.yol {
+	case botOkcu:
+		return "Okçu Çevik"
+	case botAtak:
+		return "Atak Sağlıkçı"
+	case botHancer:
+		return "Hançer Çevik"
+	case botSifa:
+		return "Şifa Sağlıkçı"
+	}
+	return d.Classes[b.class].Ad
 }
 
 const (
@@ -51,6 +87,7 @@ const (
 	botMountDist   = 35 // düşman yokken hedef bu kadar uzaktaysa bineğe biner
 	botHealBelow   = 0.65
 	botPotionBelow = 0.40
+	botKiteBelow   = 6 // Okçu botu düşman bu kadar yaklaşınca uzaklaşır ve Kaçış Atışı kullanır
 )
 
 var botClassOrder = []pb.CharacterClass{pb.CharacterClass_CLASS_WARRIOR, pb.CharacterClass_CLASS_ROGUE,
@@ -62,7 +99,8 @@ const botHelp = `PvP test botları (yalnız PvP haritasında):
 /bot dur — botları dondurur (saldırmaz, yürümez); /bot devam — sürdürür
 /bot durum — botların canı ve kaç kez öldükleri
 /bot buffli — botlar SC okur, Şifacı botu dostlarına Can/Defans buff'ı verir (varsayılan: genel.yaml gm.test_botlari.buff)
-/bot buffsuz — SC yok, Şifacı buff'ı yok (botlar yeniden çağrılır)`
+/bot buffsuz — SC yok, Şifacı buff'ı yok (botlar yeniden çağrılır)
+/bot yollar — her taraftan altı oyun tarzı birer bot: Savaşçı, Hançer Çevik, Okçu Çevik, Büyücü, Şifa Sağlıkçı, Atak Sağlıkçı`
 
 // handleBotCommand: GM'in /bot komutu.
 func (w *World) handleBotCommand(p *Player, args []string) {
@@ -96,6 +134,7 @@ func (w *World) handleBotCommand(p *Player, args []string) {
 	case "buffli", "buffsuz":
 		on := sub == "buffli"
 		w.botBuffs = &on
+	case "yollar":
 	case "":
 	default:
 		w.sendSystem(p, botHelp)
@@ -130,6 +169,20 @@ func (w *World) handleBotCommand(p *Player, args []string) {
 	}
 	ex, ez := w.botFrontSpot(p, h, dist)
 	nf, ne := 0, 0
+	if sub == "yollar" {
+		for i, bb := range botBuilds {
+			a := float64(i) / float64(len(botBuilds)) * 2 * math.Pi
+			x, z := w.botSpot(h, p.X+3*float32(math.Cos(a)), p.Z+3*float32(math.Sin(a)), p.X, p.Z)
+			w.spawnBuildBot(p, true, nf, bb, p.Faction, level, x, z, 0, 1)
+			nf++
+			x, z = w.botSpot(h, ex+4*float32(math.Cos(a)), ez+4*float32(math.Sin(a)), ex, ez)
+			w.spawnBuildBot(p, false, ne, bb, enemy, level, x, z, 0, 1)
+			ne++
+		}
+		w.log.Info("test botları (yollar) çağrıldı", "gm", p.Name, "dost", nf, "dusman", ne)
+		w.sendSystem(p, fmt.Sprintf("%d dost, %d düşman bot çağrıldı (altı oyun tarzı).", nf, ne))
+		return
+	}
 	for _, c := range botClassOrder {
 		if w.data.Classes[c] == nil {
 			continue
@@ -194,12 +247,15 @@ func (w *World) botSpot(h *gamedata.Harita, x, z, fx, fz float32) (float32, floa
 	return fx, fz
 }
 
-func botName(d *gamedata.Data, friendly bool, c pb.CharacterClass, i, of int) string {
+func botName(d *gamedata.Data, friendly bool, bb botBuild, i, of int) string {
 	side := "Düşman"
 	if friendly {
 		side = "Dost"
 	}
-	name := side + " " + d.Classes[c].Ad
+	name := side + " " + d.Classes[bb.class].Ad
+	if bb.yol != "" {
+		name = side + " " + buildName(d, bb)
+	}
 	if of > 1 {
 		name += fmt.Sprintf(" %d", i+1)
 	}
@@ -208,13 +264,20 @@ func botName(d *gamedata.Data, friendly bool, c pb.CharacterClass, i, of int) st
 
 func (w *World) spawnTestBot(owner *Player, friendly bool, index int, class pb.CharacterClass, faction pb.Faction,
 	level int32, x, z float32, i, of int) *Player {
+	return w.spawnBuildBot(owner, friendly, index, botBuild{class: class}, faction, level, x, z, i, of)
+}
+
+// spawnBuildBot: spawnTestBot'un oyun tarzlı hali (bb.yol: "", botOkcu, botAtak).
+func (w *World) spawnBuildBot(owner *Player, friendly bool, index int, bb botBuild, faction pb.Faction,
+	level int32, x, z float32, i, of int) *Player {
+	class := bb.class
 	d := w.data
 	cfg := d.Genel.GM.TestBotlari
 	w.nextID++
 	if w.nextID == 0 {
 		w.nextID = 1
 	}
-	name := botName(d, friendly, class, i, of)
+	name := botName(d, friendly, bb, i, of)
 	id := -int64(w.nextID) // gerçek karakterlerle (pozitif numaralar) karışmaz
 	p := &Player{
 		Entity: Entity{ID: w.nextID, Kind: KindPlayer, Name: name, Class: class, Faction: faction, Level: level,
@@ -226,7 +289,7 @@ func (w *World) spawnTestBot(owner *Player, friendly bool, index int, class pb.C
 		lastMove:  time.Now(),
 		cooldowns: make(map[string]time.Time),
 		progress:  &Progress{},
-		bot:       &testBot{owner: owner, friendly: friendly, index: index},
+		bot:       &testBot{owner: owner, friendly: friendly, index: index, yol: bb.yol},
 	}
 	if friendly {
 		p.Yaw = owner.Yaw
@@ -238,7 +301,11 @@ func (w *World) spawnTestBot(owner *Player, friendly bool, index int, class pb.C
 	main := free * 2 / 3
 	base := d.BaseStats(class, level)
 	limit := d.Genel.Stat.Sinir
-	switch d.Classes[class].AnaOzellik {
+	mainStat := d.Classes[class].AnaOzellik
+	if bb.yol == botAtak {
+		mainStat = "guc" // Atak Sağlıkçısı: Güç topuzu için
+	}
+	switch mainStat {
 	case "guc":
 		main = min(main, max(0, limit-base.Guc))
 		p.alloc.Guc = main
@@ -251,7 +318,7 @@ func (w *World) spawnTestBot(owner *Player, friendly bool, index int, class pb.C
 	}
 	p.alloc.Day = min(free-main, max(0, limit-base.Day))
 	p.inv = NewInventory(d.Genel.Envanter.YuvaSayisi)
-	w.equipBotGear(p, cfg.EsyaSeviyesi, cfg.Arti)
+	w.equipBotGear(p, cfg.EsyaSeviyesi, cfg.Arti, bb.yol)
 	b := p.bot
 	b.hpPotion, b.mpPotion = bestPotions(d)
 	if cfg.Iksir > 0 && b.hpPotion != "" {
@@ -300,7 +367,10 @@ func (w *World) spawnTestBot(owner *Player, friendly bool, index int, class pb.C
 
 // equipBotGear: her yuvaya, sınıfın takabildiği, seviyesi lv'yi geçmeyen en iyi normal (nadir/unique/boss olmayan)
 // eşyayı takar; yükseltilebilen türler +plus olur. Yüzük ve küpeden iki farklı taş seçilir.
-func (w *World) equipBotGear(p *Player, lv int32, plus int) {
+//
+// Silah tarza göre seçilir: Okçu yalnız yay, Atak Sağlıkçı yalnız Güç topuzu (normal Güç topuzu olmadığı için
+// nadirler de: Grimmaul, Forgemaul), diğerleri yay dışındaki silahlar.
+func (w *World) equipBotGear(p *Player, lv int32, plus int, yol string) {
 	d := w.data
 	if lv <= 0 {
 		lv = p.Level
@@ -311,10 +381,20 @@ func (w *World) equipBotGear(p *Player, lv int32, plus int) {
 		var cands []*gamedata.Item
 		for _, it := range d.ItemOrder {
 			// Eşya seviyesi istenen kademeyi aşmasın; silahta ayrıca botun kendi statı şartı karşılasın.
-			// Yaylar (Okçu yolu) ayrı seçilir: botlar şimdilik hançerle dövüşür.
-			fits := it.Seviye <= lv && (!it.IsWeapon() || it.MeetsStatReq(own)) && !it.IsBow()
+			fits := it.Seviye <= lv && (!it.IsWeapon() || it.MeetsStatReq(own))
+			rare := it.Nadir
+			if it.IsWeapon() {
+				switch yol {
+				case botOkcu:
+					fits = fits && it.IsBow()
+				case botAtak:
+					fits, rare = fits && it.Req.Stat == "guc", false
+				default:
+					fits = fits && !it.IsBow()
+				}
+			}
 			if it.Tur == tur && it.Slot != pb.EquipSlot_EQUIP_NONE && it.AllowedFor(p.Class) && fits &&
-				!it.Nadir && !it.Unique && it.Kaynak == "" {
+				!rare && !it.Unique && it.Kaynak == "" {
 				cands = append(cands, it)
 			}
 		}
@@ -547,6 +627,15 @@ func (w *World) botThink(p *Player, now time.Time) {
 	d := float32(math.Sqrt(float64(dist2(p.X, p.Z, enemy.X, enemy.Z))))
 	reach := float32(w.meleeRange(p)) // Güç topuzlu Sağlıkçı yakına girer
 
+	// Okçu: düşman yaklaştıysa önce Kaçış Atışı.
+	if !stunned && b.yol == botOkcu && d < botKiteBelow {
+		for _, sk := range b.skills {
+			if sk.Hareket == "geri" && sk.Tur == gamedata.SkillDamage && w.skillReady(p, sk, now) {
+				w.castBot(p, sk, enemy.ID, nil)
+				return
+			}
+		}
+	}
 	// Skill: ilk uygun olan.
 	if !stunned {
 		for _, sk := range b.skills {
@@ -557,6 +646,9 @@ func (w *World) botThink(p *Player, now time.Time) {
 			case gamedata.SkillDamage, gamedata.SkillDebuff:
 				if sk.BuffBozma && !enemy.fx.canPause(now) {
 					continue // etkisiz bırakılacak can/defans buff'ı yok
+				}
+				if sk.Hareket == "geri" && d > botKiteBelow {
+					continue // Kaçış Atışı: yalnız düşman yaklaşınca
 				}
 				r := w.skillRange(p, sk) + float32(w.data.Genel.Dovus.MenzilPayi)
 				switch {
@@ -593,10 +685,18 @@ func (w *World) botThink(p *Player, now time.Time) {
 
 	// Menzile gir; menzildeyse dur ve düşmana dön. Dost botlar düşmana ancak uzun bir dolambaçla (kaya yığını,
 	// göl) varılıyorsa peşine düşmez, yerinde bekler: iki taraf engelin çevresinde birbirini kovalayıp dönmesin.
-	if b.friendly && d > reach && b.path != nil && b.pathLen > 2*d+10 {
+	if b.yol == botOkcu && d < botKiteBelow && !p.fx.rooted(now) {
+		// Okçu: düşman yaklaştıysa uzaklaş (yay menzilinin içinde kalarak).
+		dx, dz := p.X-enemy.X, p.Z-enemy.Z
+		l := max(d, 0.01)
+		b.goal = &[2]float32{enemy.X + dx/l*reach*0.8, enemy.Z + dz/l*reach*0.8}
+	} else if b.friendly && d > reach && b.path != nil && b.pathLen > 2*d+10 {
 		b.goal = nil
 	} else if d > reach*0.9 {
 		keep := max(reach*0.6, 1.2)
+		if b.yol == botOkcu {
+			keep = reach * 0.8
+		}
 		dx, dz := p.X-enemy.X, p.Z-enemy.Z
 		l := max(d, 0.01)
 		b.goal = &[2]float32{enemy.X + dx/l*keep, enemy.Z + dz/l*keep}
