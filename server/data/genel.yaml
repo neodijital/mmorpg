@@ -263,6 +263,17 @@ buff:
   # vuruşu azaltır (puan başına 0,5); büyüyü etkilemez.
   defans: 150       # Claude önerisi 17.12.2026, iç testte ayarlanacak (Yavuz onayı: 150)
 
+# Stat kuralı (oyun tarzları, Yavuz kararı 18.12.2026; kurgu belgesi 2).
+stat:
+  # Bir statın taban + otomatik + serbest puan toplamı bunu geçemez. Eşyadan gelen bonus sınıra sayılmaz.
+  stat_sinir: 200
+  # Puan sıfırlama (Kâhya NPC'sinde): fiyat = seviye × seviye × sifirlama_katsayi Gold
+  # (10. sv 1.000, 30. sv 9.000, 60. sv 36.000). Claude önerisi 18.12.2026, iç testte ayarlanacak.
+  sifirlama_katsayi: 10
+  # Stat kuralı değişince bunu bir artır: bu sürümden eski kuralla dağıtılmış karakterlerin bütün serbest puanları
+  # oyuna girişte bir kere bedava geri verilir. 1: seviye başı 4 serbest puan ve 200 sınırı (18.12.2026).
+  stat_kurali_surumu: 1
+
 # Oyun yöneticisi (GM) karakterleri: test için. Girişte en üst seviyeye çıkar, bütün binekleri öğrenir,
 # her eşyayı sınıf/seviye sınırı olmadan takar. Sohbete /gm yazınca komutlar çıkar (/ver silah, /temizle...).
 gm:

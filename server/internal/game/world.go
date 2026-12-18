@@ -106,10 +106,11 @@ type Player struct {
 	gcdUntil    time.Time
 	potionUntil time.Time
 
-	openChest     uint32   // açık sandık penceresi
-	pendingNotes  []string // girişte gösterilecek sistem mesajları (teslimatlar)
-	needInit      bool     // GameData + durum bir sonraki tick'te gönderilecek
-	ready         bool     // giriş yanıtı gitti; artık paket gönderilebilir
+	openChest     uint32         // açık sandık penceresi
+	pendingNotes  []string       // girişte gösterilecek sistem mesajları (teslimatlar)
+	statInfo      []*pb.StatInfo // stat önizlemesi (stats.go); düello maçında nil
+	needInit      bool           // GameData + durum bir sonraki tick'te gönderilecek
+	ready         bool           // giriş yanıtı gitti; artık paket gönderilebilir
 	stateDirty    bool
 	invDirty      bool
 	pendingCombat []*pb.CombatEvent
@@ -483,9 +484,6 @@ func (w *World) loadCombatState(p *Player, ch *store.Character) {
 	}
 	p.Level = min(max(ch.Level, 1), d.MaxLevel)
 	p.alloc = gamedata.Stats{Guc: ch.StatStr, Cev: ch.StatDex, Zeka: ch.StatInt, Day: ch.StatVit}
-	if w.freePoints(p) < 0 { // kurgu değişip seviye başı puan azaldıysa puanlar iade edilir
-		p.alloc = gamedata.Stats{}
-	}
 	p.exp = max(ch.Exp, 0)
 	p.gold = max(ch.Gold, 0)
 	inv, fresh, dropped := LoadInventory(d, d.Genel.Envanter.YuvaSayisi, ch.Inventory, ch.Equipment)
@@ -503,6 +501,7 @@ func (w *World) loadCombatState(p *Player, ch *store.Character) {
 	}
 	w.recalc(p)
 	p.progress = loadProgress(ch.Progress)
+	w.migrateStatRule(p, fresh)
 	w.applyPvPTitle(p, time.Now())
 	w.refreshQuests(p, time.Now())
 	w.expireTimed(p, time.Now())
@@ -614,6 +613,8 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 		w.handleShopSell(p, m.ShopSellReq)
 	case *pb.Envelope_AddStatReq:
 		w.handleAddStat(p, m.AddStatReq)
+	case *pb.Envelope_StatResetReq:
+		w.handleStatReset(p)
 	case *pb.Envelope_ReviveReq:
 		w.handleRevive(p)
 	case *pb.Envelope_PvpRankingReq:

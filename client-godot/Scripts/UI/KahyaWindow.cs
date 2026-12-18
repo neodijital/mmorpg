@@ -1,4 +1,4 @@
-// Kâhya penceresi: 7 günlük giriş ödülü ve günlük görevler.
+// Kâhya penceresi: 7 günlük giriş ödülü, günlük görevler ve Gold karşılığı puan sıfırlama (stat kuralı, kurgu 2).
 // Bir günün kartına dokununca altında o günün ödülleri yazar; süreli binek/peri varsa ne kadar kullanılacağı ve
 // sende olanın son aktif tarih ve saati de.
 // Ödüller ve görevler sunucudaki gorevler.yaml'dan gelir; burada yalnızca gösterilir ve "al / teslim et" istenir.
@@ -15,6 +15,7 @@ public partial class KahyaWindow : GameWindow
     Button _claim;
     VBoxContainer _quests;
     Label _reset;
+    Button _statReset;
 
     public KahyaWindow() : base("Ödüller ve Görevler", new Vector2(1600, 940))
     {
@@ -30,6 +31,15 @@ public partial class KahyaWindow : GameWindow
         UiKit.Label(Body, "Günlük Görevler", UiTheme.FontNormal, UiTheme.Accent);
         _quests = Scroll(Body, 260);
         _reset = UiKit.Label(Body, "", UiTheme.FontSmall, UiTheme.TextDim);
+
+        // Puan sıfırlama: dağıtılmış bütün puanlar geri gelir, fiyat seviyeyle artar (genel.yaml → stat).
+        _statReset = UiKit.Button(Body, "Puanları sıfırla", () =>
+        {
+            long price = Client.Me?.StatResetPrice ?? 0;
+            GameUI.Instance?.ShowConfirm("Puanları Sıfırla",
+                $"Dağıttığın bütün özellik puanları geri gelir, sonra yeniden dağıtabilirsin.\nFiyatı: {price:N0} Gold", "Sıfırla",
+                () => Client.ResetStats());
+        }, UiTheme.AccentDark, UiTheme.FontSmall, 64);
         Client.OnMountState += _ => Refresh(); // süreli binek/peri gelince son aktif an yazılsın
     }
 
@@ -62,6 +72,10 @@ public partial class KahyaWindow : GameWindow
 
         var reset = DateTimeOffset.FromUnixTimeMilliseconds(st.NextResetMs).ToLocalTime();
         _reset.Text = $"Görevler ve günlük ödül {reset:HH:mm}'de yenilenir.";
+        var me = Client.Me;
+        long price = me?.StatResetPrice ?? 0;
+        _statReset.Text = $"Özellik puanlarını sıfırla ({price:N0} Gold)";
+        _statReset.Disabled = me == null || Client.InDuel || me.Gold < price;
     }
 
     Control DayCard(LoginRewardDay d, RewardState st)

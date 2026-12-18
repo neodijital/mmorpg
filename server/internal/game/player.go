@@ -34,11 +34,13 @@ func (p *Player) physMul(now time.Time) float64 {
 // recalc, seviye/özellik/ekipman değişince dövüş değerlerini yeniden hesaplar.
 func (w *World) recalc(p *Player) {
 	now := time.Now()
-	p.dv = computeDerived(w.data, p.Class, p.Level, p.alloc, p.inv, statMods{
+	mods := statMods{
 		vitMul:   p.fx.mul(gamedata.FxVitality, now),
 		hpAdd:    int32(math.Round(p.fx.buffSum(gamedata.BuffCan, now))),
 		armorAdd: int32(math.Round(p.fx.buffSum(gamedata.BuffDefans, now))),
-	})
+	}
+	p.dv = computeDerived(w.data, p.Class, p.Level, p.alloc, p.inv, mods)
+	p.statInfo = w.statPreview(p, mods)
 	if p.duel != nil {
 		// Düello Sezonu: karakterin sınıfı, seviyesi, ekipmanı ve buff'ları yok sayılır; herkes duello.yaml →
 		// degerler ile dövüşür (görünüşü değişmez).
@@ -115,6 +117,7 @@ func (w *World) playerStateMsg(p *Player) *pb.Envelope {
 		Str: p.dv.Stats.Guc, Dex: p.dv.Stats.Cev, Int: p.dv.Stats.Zeka, Vit: p.dv.Stats.Day,
 		FreePoints: w.freePoints(p), Attack: p.dv.Attack, Armor: p.dv.Armor, Dead: p.Dead,
 		TargetId: p.target, CritChance: float32(p.dv.Crit), Effects: p.Effects, EffectMs: msLeft(p.EffectEnds),
+		StatInfo: p.statInfo, StatCap: w.data.Genel.Stat.Sinir, StatResetPrice: w.data.Genel.Stat.ResetPrice(p.Level),
 	}}}
 }
 
@@ -434,6 +437,14 @@ func (w *World) handleAddStat(p *Player, req *pb.AddStatRequest) {
 	}
 	if n <= 0 || n > w.freePoints(p) {
 		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "yeterli serbest puan yok")
+		return
+	}
+	if room := w.statRoom(p, req.Stat); n > room {
+		if room <= 0 {
+			w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, fmt.Sprintf("bu stat sınırda (%d)", w.data.Genel.Stat.Sinir))
+		} else {
+			w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, fmt.Sprintf("bu stata en çok %d puan daha basılabilir (sınır %d)", room, w.data.Genel.Stat.Sinir))
+		}
 		return
 	}
 	switch req.Stat {
