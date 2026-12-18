@@ -34,7 +34,11 @@ public partial class WorldBuilder : Node3D
 
     /// Gökyüzü, güneş, sis ve ortam ışığı tek yerden (Stil.cs → StilOrtam): her bölgenin paleti
     /// Stil/bolge_paletleri.json'da, karakter başka haritaya geçince 2 sn'de yumuşakça değişir.
-    void BuildEnvironment() => AddChild(new StilOrtam { Name = "Stil" });
+    void BuildEnvironment()
+    {
+        AddChild(new StilOrtam { Name = "Stil" });
+        AddChild(new YakinCimen { Name = "YakinCimen" });   // oyuncunun çevresindeki sık çimen (YakinCimen.cs)
+    }
 
     public override void _Process(double delta)
     {
@@ -62,6 +66,7 @@ public partial class WorldBuilder : Node3D
     }
 
     readonly System.Collections.Generic.List<(Vector2 c, float half)> _camps = new();
+    bool _cimenli = true;
 
     /// Bir bölge haritasının zemini (bölgeye özel dokular, yol) ve ağaç/bitki/kayaları (Nature.cs).
     void BuildMap(Mmo.Net.Proto.MapDef m, TerrainMap terrain)
@@ -77,6 +82,8 @@ public partial class WorldBuilder : Node3D
         // PvP kampları (sunucu 0.44.0+): surların içine ve çevresine ağaç/kaya konmaz.
         _camps.Clear();
         foreach (var c in m.Camps) _camps.Add((new Vector2(c.Center.X, c.Center.Z), c.Half + 6f));
+        // Hazır modelli arena haritasında (Düello Arenası) yakın çimen yok: arenanın döşemesinden çimen çıkmasın.
+        _cimenli = m.Model == null;
         var node = BuildZone("Harita" + m.Id, m.Id, th, area, m.Density, (ulong)(1000 + m.Id), rock, city, m.CityRadius, gates, terrain, castleHalf,
             m.Castle != null && m.Castle.Gate > 0 ? m.Castle.Gate : 12f);
         if (m.Castle != null && m.Castle.Half > 0)
@@ -164,6 +171,25 @@ public partial class WorldBuilder : Node3D
             return false;
         }
         Nature.Scatter(node, th, area, density, seed, rock, Blocked, rings, terrain);
+        // Yakın çimen: yol, meydan, su ve kaya gölgelendiricide (zeminle aynı maske); burada yalnız yapıların yerleri.
+        bool CimenYok(Vector2 p)
+        {
+            foreach (var (fc, fr) in bigFlats) if (p.DistanceSquaredTo(fc) < fr * fr) return true;
+            foreach (var g in gates) if (p.DistanceSquaredTo(g) < 8f * 8f) return true;
+            foreach (var (cc, cr) in _camps) if (Mathf.Max(Mathf.Abs(p.X - cc.X), Mathf.Abs(p.Y - cc.Y)) < cr) return true;
+            if (city.HasValue)
+            {
+                if (p.DistanceTo(city.Value) < plazaR + 2f) return true;
+                if (castleHalf > 0 && Mathf.Max(Mathf.Abs(p.X - city.Value.X), Mathf.Abs(p.Y - city.Value.Y)) < castleHalf + 2f) return true;
+                if (Island.HasCitadel && p.DistanceTo(city.Value) < cityRadius + 4f) return true;
+            }
+            return false;
+        }
+        if (terrain != null && _cimenli)
+        {
+            var zeminMat = terrain.HasHeightmap ? Island.ZeminMalzemesi : groundMat as ShaderMaterial;
+            YakinCimen.Instance?.BolgeEkle(area, terrain, th, zeminMat, terrain.HasHeightmap ? terrain.Relief(Colors.White) : null, CimenYok);
+        }
         // Kızıl Kanyon: yaylaların ve kanyon duvarlarının dibine Meshy kumtaşı sütunları ve kayaları (RockFormations.cs).
         var rockDecor = new Nature.Decor(1f, 1f, 1f) { Rock = true };
         RockFormations.Build(node, mapId, th, area, seed, terrain, p => Blocked(p, rockDecor));

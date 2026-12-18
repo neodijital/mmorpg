@@ -25,6 +25,9 @@ public static class GraphicsQuality
 
     public static Level Current => (Level)Mathf.Clamp(Settings.GraphicsLevel, 0, 2);
 
+    /// En son uygulanan kademe (görsel ölçüm ayar dosyasına yazmadan kademe dener; yakın çimen buna bakar).
+    public static Level Applied { get; private set; } = (Level)(-1);
+
     public static void Set(Level level)
     {
         Settings.GraphicsLevel = (int)level;
@@ -36,6 +39,7 @@ public static class GraphicsQuality
     /// Kademeyi ayar dosyasına yazmadan uygular (görsel ölçüm --gorsel-olcum kademeleri böyle dener).
     public static void Apply(Level q)
     {
+        Applied = q;
         Engine.MaxFps = q == Level.PilTasarrufu ? 30 : 60;
 
         if (Engine.GetMainLoop() is SceneTree tree && tree.Root != null)
