@@ -140,6 +140,7 @@ public static class GameTexts
             case ResultCode.ErrInventoryFull: return "Envanterin dolu.";
             case ResultCode.ErrDead: return "Ölüyken bunu yapamazsın.";
             case ResultCode.ErrLevelTooLow: return "Seviyen yetmiyor.";
+            case ResultCode.ErrStatTooLow: return "Statın bu silah için yetmiyor.";
             case ResultCode.ErrWrongClass: return "Bu senin sınıfın için değil.";
             case ResultCode.ErrInvalidTarget: return "Geçersiz hedef.";
             case ResultCode.ErrNotFound: return "Bulunamadı.";

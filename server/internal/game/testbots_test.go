@@ -40,8 +40,9 @@ func TestBotsSpawnWithGearAndLeaveNoTrace(t *testing.T) {
 			t.Fatalf("%s: silah, iki yüzük ve +5 zırh takılı olmalı: %v %v", b.Name, b.inv.Equip, b.inv.EquipPlus)
 		}
 		it := w.data.Items[b.inv.Equip[pb.EquipSlot_EQUIP_WEAPON]]
-		if it.Seviye != 55 || it.Nadir || it.Unique || !it.AllowedFor(b.Class) {
-			t.Fatalf("%s: 55. seviyenin normal silahı olmalı, takılı %s", b.Name, it.Kod)
+		// 55. kademe silah yok (18.12.2026): 55'i aşmayan en yüksek kademe 50.
+		if it.Seviye != 50 || it.Nadir || it.Unique || !it.AllowedFor(b.Class) || !it.MeetsStatReq(ownStats(w.data, b)) {
+			t.Fatalf("%s: 50. kademenin normal silahı olmalı, takılı %s", b.Name, it.Kod)
 		}
 		if b.Faction == gm.Faction {
 			friends++

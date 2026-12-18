@@ -52,17 +52,31 @@ func (r resists) of(elem string) int32 {
 type statMods struct {
 	vitMul          float64
 	hpAdd, armorAdd int32
+	// gm: GM'in silahı stat şartını tutmasa da sayılır (GM her şeyi takar).
+	gm bool
 }
 
 func computeDerived(d *gamedata.Data, class pb.CharacterClass, level int32, alloc gamedata.Stats, inv *Inventory, mods statMods) derived {
 	vitMul := mods.vitMul
 	cl := d.Classes[class]
 	dv := d.Genel.Dovus
-	st := d.BaseStats(class, level).Add(alloc)
+	own := d.BaseStats(class, level).Add(alloc) // karakterin kendi statı: stat şartı buna bakar
+	st := own
 	var weaponAtk, gearArmor int32
 	var r derived
+	// Saldırıyı büyüten stat: takılı silahın stat şartının statı (Güç şartlı topuz Güç'le), silahsızken ya da silah
+	// şartı tutmuyorken sınıfın ana statı.
+	scale := cl.AnaOzellik
 	for slot := 1; slot < len(inv.Equip); slot++ {
 		if it := d.Items[inv.Equip[slot]]; it != nil {
+			if it.IsWeapon() && !mods.gm && !it.MeetsStatReq(own) {
+				// Kendi statı şartın altına inmiş (puan sıfırlama vb.): silah elde kalır, saldırısı sayılmaz.
+				st = st.Add(it.Bonus())
+				continue
+			}
+			if it.IsWeapon() && it.Req.Stat != "" {
+				scale = it.Req.Stat
+			}
 			st = st.Add(it.Bonus())
 			r.Res.Fire += it.AlevDirenci
 			r.Res.Ice += it.BuzDirenci
@@ -80,7 +94,7 @@ func computeDerived(d *gamedata.Data, class pb.CharacterClass, level int32, allo
 	r.Stats = st
 	r.MaxHP = max(1, cl.HP+(level-1)*cl.HPSeviyeBasi+st.Day*d.HPDayaniklilik+mods.hpAdd)
 	r.MaxMP = max(0, cl.MP+(level-1)*cl.MPSeviyeBasi+st.Zeka*d.MPZeka)
-	r.Attack = max(1, weaponAtk+int32(math.Round(float64(st.Get(cl.AnaOzellik))*dv.AnaOzellikCarpani)))
+	r.Attack = max(1, weaponAtk+int32(math.Round(float64(st.Get(scale))*dv.AnaOzellikCarpani)))
 	armor := float64(gearArmor) + math.Round(float64(st.Day)*dv.DayaniklilikZirhCarpan)
 	if cl.ZirhCarpani > 0 {
 		armor *= cl.ZirhCarpani // Çevik: hafif defans

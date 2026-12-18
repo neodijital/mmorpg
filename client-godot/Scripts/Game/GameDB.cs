@@ -88,7 +88,7 @@ public static class GameDB
 
     public static string ItemName(string id) => Item(id)?.Name ?? id;
 
-    /// Artılı eşya adı: "+5 Çelik Kılıç".
+    /// Artılı eşya adı: "+5 Gladrix".
     public static string ItemName(string id, int plus) => plus > 0 ? $"+{plus} {ItemName(id)}" : ItemName(id);
 
     // Ad renkleri (kurgu belgesi 10.5): normal beyaz, nadir mavi, unique altın.
@@ -250,8 +250,15 @@ public static class GameDB
         }
 
         var me = Me;
-        // Gerekenler
-        if (it.Level > 1 || it.EquipSlot != EquipSlot.EquipNone)
+        // Gerekenler. Silahta seviye şartı yok: karakterin kendi statı (eşya ve buff hariç) silahın stat şartını tutmalı.
+        if (!string.IsNullOrEmpty(it.ReqStat))
+        {
+            int own = OwnStat(it.ReqStat);
+            bool ok = own < 0 || own >= it.ReqValue;
+            sb.Append($"[color={(ok ? Dim : Bad)}]Gereken: {it.ReqValue} {StatName(it.ReqStat)}" + (ok ? "" : $" (sen {own})") + "[/color]\n");
+            sb.Append($"[color={Dim}]Eşya seviyesi: {it.Level}[/color]\n");
+        }
+        else if (it.Level > 1 || it.EquipSlot != EquipSlot.EquipNone)
         {
             bool ok = me.Level <= 0 || me.Level >= it.Level;
             sb.Append($"[color={(ok ? Dim : Bad)}]Gereken seviye: {it.Level}" + (ok ? "" : $" (sen {me.Level})") + "[/color]\n");
@@ -342,6 +349,34 @@ public static class GameDB
             case EquipSlot.EquipEarring1: case EquipSlot.EquipEarring2: return new[] { EquipSlot.EquipEarring1, EquipSlot.EquipEarring2 };
             default: return new[] { s };
         }
+    }
+
+    // ---- Silahın stat şartı (sunucu: gamedata.Item.MeetsStatReq) ----
+
+    static readonly string[] ReqStatKeys = { "guc", "cev", "zeka", "day" }; // StatInfo sırası
+
+    public static string StatName(string key) => key switch
+    {
+        "guc" => "Güç", "cev" => "Çeviklik", "zeka" => "Zekâ", "day" => "Dayanıklılık", _ => key,
+    };
+
+    /// Karakterin kendi statı (başlangıç + seviye + dağıtılan puan; eşya ve buff hariç). Bilinmiyorsa (düello maçı,
+    /// henüz gelmedi) -1.
+    public static int OwnStat(string key)
+    {
+        var me = NetworkManager.Instance?.Client?.Me;
+        int i = System.Array.IndexOf(ReqStatKeys, key);
+        if (me == null || i < 0 || i >= me.StatInfo.Count) return -1;
+        return me.StatInfo[i].Base;
+    }
+
+    /// Silahın stat şartı tutuyor mu (şart yoksa ya da stat bilinmiyorsa evet). Kırmızı göstermek içindir; asıl
+    /// denetim sunucuda.
+    public static bool MeetsStatReq(ItemDef it)
+    {
+        if (it == null || string.IsNullOrEmpty(it.ReqStat)) return true;
+        int own = OwnStat(it.ReqStat);
+        return own < 0 || own >= it.ReqValue;
     }
 
     /// Oyuncunun seviyesi ve sınıfı (bilgi kartındaki "gereken" satırları için).

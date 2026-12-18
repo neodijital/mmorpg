@@ -17,6 +17,7 @@ func TestWeaponLookBroadcast(t *testing.T) {
 		t.Fatalf("ilk görüşte silah gelmeli: %v", u.Spawns)
 	}
 	a.Level = 20
+	a.alloc.Guc = 80 // Ruby Drake 80 Güç ister
 	a.inv.Add(w.data, "yakut_ejder_kilici", 1)
 	slot := slotOf(a, "yakut_ejder_kilici")
 	w.handleUseItem(a, &pb.UseItemRequest{Slot: slot})

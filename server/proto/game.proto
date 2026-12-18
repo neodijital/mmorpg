@@ -44,6 +44,7 @@ enum ResultCode {
   ERR_NOT_FOUND = 26;
   ERR_LIMIT_REACHED = 27;
   ERR_MISSING_ITEM = 28;      // gereken eşya (örneğin yükseltme parşömeni) yok
+  ERR_STAT_TOO_LOW = 29;      // silahın stat şartı tutmuyor ("Rapcore için 115 Güç gerekli")
 }
 
 // Sınıf ve ulus isimleri istemcide belirlenir; sunucu sadece numarayı bilir.
@@ -500,6 +501,11 @@ message ItemDef {
   int32 lightning_resist = 27;
   int32 sword_defense = 28;
   int32 dagger_defense = 29;
+  // Silahın stat şartı (esyalar.yaml → stat_sarti; 0.72.0+): req_stat "guc", "cev", "zeka" ya da "day", req_value
+  // gereken değer. Karşılaştırılan karakterin kendi statıdır (PlayerState.stat_info[].base). Silahta level artık
+  // takma şartı değil, eşya seviyesidir.
+  string req_stat = 30;
+  int32 req_value = 31;
 }
 
 message SkillDef {

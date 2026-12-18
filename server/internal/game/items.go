@@ -163,7 +163,15 @@ func (w *World) equip(p *Player, slot int, it *gamedata.Item) {
 		w.sendError(p, pb.ResultCode_ERR_WRONG_CLASS, it.Ad+" senin sınıfın için değil")
 		return
 	}
-	if p.Level < it.Seviye && !p.gm {
+	switch {
+	case p.gm: // GM her şeyi takar
+	case it.IsWeapon():
+		// Silahta seviye şartı yok, stat şartı var: karakterin kendi statı (eşya ve buff/SC sayılmaz).
+		if !it.MeetsStatReq(ownStats(w.data, p)) {
+			w.sendError(p, pb.ResultCode_ERR_STAT_TOO_LOW, fmt.Sprintf("%s için %s gerekli", it.Ad, it.StatReqText()))
+			return
+		}
+	case p.Level < it.Seviye:
 		w.sendError(p, pb.ResultCode_ERR_LEVEL_TOO_LOW, fmt.Sprintf("%s için %d. seviye gerekli", it.Ad, it.Seviye))
 		return
 	}
@@ -289,6 +297,7 @@ func (w *World) gameDataMsg() *pb.Envelope {
 			Model: it.Model, Source: it.Kaynak,
 			FireResist: it.AlevDirenci, IceResist: it.BuzDirenci, LightningResist: it.YildirimDirenci,
 			SwordDefense: it.KilicSavunmasi, DaggerDefense: it.HancerSavunmasi,
+			ReqStat: it.Req.Stat, ReqValue: it.Req.Value,
 		})
 		if d.Upgradable(it) {
 			if t := d.TierOf(it); t != nil {

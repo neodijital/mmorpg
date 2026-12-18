@@ -1025,6 +1025,10 @@ type Item struct {
 	Buff string `yaml:"buff"`
 	// Deger: SC'nin kendi değeri (Düello SC'leri: Can +1000, Defans +100). 0 ise genel.yaml → buff'taki değer.
 	Deger float64 `yaml:"deger"`
+	// StatSarti: silahı takmak için gereken stat (yalnız silahlarda, zorunlu; tek girdi: guc, cev, zeka, day).
+	// Yüklemede Req'e çevrilir; kontrol tek yerde: MeetsStatReq.
+	StatSarti map[string]int32 `yaml:"stat_sarti"`
+	Req       StatReq          `yaml:"-"`
 
 	Slot    pb.EquipSlot        `yaml:"-"`
 	Classes []pb.CharacterClass `yaml:"-"`
@@ -1058,6 +1062,33 @@ const (
 var Elements = []string{ElemFire, ElemIce, ElemLightning}
 
 func (it *Item) Bonus() Stats { return Stats{it.Guc, it.Cev, it.Zeka, it.Day} }
+
+// StatReq: silahın stat şartı (stat_sarti). Stat boşsa şart yok (silah olmayan eşyalar).
+type StatReq struct {
+	Stat  string // guc, cev, zeka, day
+	Value int32
+}
+
+// StatNames: stat kodlarının oyunda görünen adları.
+var StatNames = map[string]string{"guc": "Güç", "cev": "Çeviklik", "zeka": "Zekâ", "day": "Dayanıklılık"}
+
+// MeetsStatReq: karakterin kendi statı (başlangıç + seviye artışı + dağıtılan puan; eşya ve buff/SC sayılmaz) bu
+// eşyanın stat şartını karşılıyor mu. Stat şartının tek kontrolü budur: takma, hasar hesabı, test botları ve
+// istemciye giden bilgi hep bunu kullanır.
+func (it *Item) MeetsStatReq(own Stats) bool {
+	return it.Req.Stat == "" || own.Get(it.Req.Stat) >= it.Req.Value
+}
+
+// StatReqText: "115 Güç" (şart yoksa boş).
+func (it *Item) StatReqText() string {
+	if it.Req.Stat == "" {
+		return ""
+	}
+	return fmt.Sprintf("%d %s", it.Req.Value, StatNames[it.Req.Stat])
+}
+
+// IsWeapon: silah mı (stat şartı olan tek eşya türü).
+func (it *Item) IsWeapon() bool { return it.Tur == "silah" }
 
 func (it *Item) IsPotion() bool { return it.Tur == "iksir" }
 
@@ -1413,6 +1444,20 @@ func Load(dir string) (*Data, error) {
 		if it.IsPotion() && it.HP <= 0 && it.MP <= 0 {
 			bad("esyalar.yaml: %s: iksirin hp veya mp değeri olmalı", it.Kod)
 		}
+		switch {
+		case it.IsWeapon() && len(it.StatSarti) != 1:
+			bad("esyalar.yaml: %s: silahta tam bir stat_sarti girdisi olmalı (ör. stat_sarti: { guc: 80 })", it.Kod)
+		case !it.IsWeapon() && len(it.StatSarti) > 0:
+			bad("esyalar.yaml: %s: stat_sarti yalnız silahlarda yazılır", it.Kod)
+		}
+		for st, v := range it.StatSarti {
+			if StatNames[st] == "" {
+				bad("esyalar.yaml: %s: stat_sarti anahtarı %q tanınmıyor (guc, cev, zeka, day)", it.Kod, st)
+			} else if v < 0 {
+				bad("esyalar.yaml: %s: stat_sarti eksi olamaz", it.Kod)
+			}
+			it.Req = StatReq{Stat: st, Value: v}
+		}
 		d.Items[it.Kod] = it
 		d.ItemOrder = append(d.ItemOrder, it)
 	}
@@ -1457,6 +1502,7 @@ func Load(dir string) (*Data, error) {
 
 	// Yükseltme
 	d.validateUpgrade(bad)
+	d.validateWeaponMigration(bad)
 
 	// Sınıflar
 	d.SerbestPuan, d.HPDayaniklilik, d.MPZeka = cf.SerbestPuan, cf.HPDayaniklilik, cf.MPZeka

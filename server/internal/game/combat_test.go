@@ -275,8 +275,8 @@ func TestRegionShop(t *testing.T) {
 	if p.inv.Count("kucuk_can_iksiri") != hp0+10 || p.inv.Count("kucuk_mana_iksiri") != mp0+10 || p.gold != 700 {
 		t.Fatalf("bölge tüccarından iksir alınmalı (gold %d)", p.gold)
 	}
-	w.handleShopBuy(p, &pb.ShopBuyRequest{ItemId: "celik_kilic", Count: 1})
-	if p.inv.Count("celik_kilic") != 0 || p.gold != 700 {
+	w.handleShopBuy(p, &pb.ShopBuyRequest{ItemId: "suvari_kilici", Count: 1})
+	if p.inv.Count("suvari_kilici") != 0 || p.gold != 700 {
 		t.Fatal("bölge tüccarı silah satmamalı")
 	}
 	slot := -1

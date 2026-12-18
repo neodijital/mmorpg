@@ -306,10 +306,13 @@ func (w *World) equipBotGear(p *Player, lv int32, plus int) {
 		lv = p.Level
 	}
 	plus = min(max(plus, 0), d.Upgrade.EnYuksek)
+	own := ownStats(d, p)
 	for _, tur := range []string{"silah", "zirh", "kask", "eldiven", "cizme", "yuzuk", "kupe", "kemer", "kolye"} {
 		var cands []*gamedata.Item
 		for _, it := range d.ItemOrder {
-			if it.Tur == tur && it.Slot != pb.EquipSlot_EQUIP_NONE && it.AllowedFor(p.Class) && it.Seviye <= lv &&
+			// Eşya seviyesi istenen kademeyi aşmasın; silahta ayrıca botun kendi statı şartı karşılasın.
+			fits := it.Seviye <= lv && (!it.IsWeapon() || it.MeetsStatReq(own))
+			if it.Tur == tur && it.Slot != pb.EquipSlot_EQUIP_NONE && it.AllowedFor(p.Class) && fits &&
 				!it.Nadir && !it.Unique && it.Kaynak == "" {
 				cands = append(cands, it)
 			}

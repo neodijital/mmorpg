@@ -60,6 +60,7 @@ const (
 	ResultCode_ERR_NOT_FOUND           ResultCode = 26
 	ResultCode_ERR_LIMIT_REACHED       ResultCode = 27
 	ResultCode_ERR_MISSING_ITEM        ResultCode = 28 // gereken eşya (örneğin yükseltme parşömeni) yok
+	ResultCode_ERR_STAT_TOO_LOW        ResultCode = 29 // silahın stat şartı tutmuyor ("Rapcore için 115 Güç gerekli")
 )
 
 // Enum value maps for ResultCode.
@@ -94,6 +95,7 @@ var (
 		26: "ERR_NOT_FOUND",
 		27: "ERR_LIMIT_REACHED",
 		28: "ERR_MISSING_ITEM",
+		29: "ERR_STAT_TOO_LOW",
 	}
 	ResultCode_value = map[string]int32{
 		"OK":                      0,
@@ -125,6 +127,7 @@ var (
 		"ERR_NOT_FOUND":           26,
 		"ERR_LIMIT_REACHED":       27,
 		"ERR_MISSING_ITEM":        28,
+		"ERR_STAT_TOO_LOW":        29,
 	}
 )
 
@@ -3743,8 +3746,13 @@ type ItemDef struct {
 	LightningResist int32 `protobuf:"varint,27,opt,name=lightning_resist,json=lightningResist,proto3" json:"lightning_resist,omitempty"`
 	SwordDefense    int32 `protobuf:"varint,28,opt,name=sword_defense,json=swordDefense,proto3" json:"sword_defense,omitempty"`
 	DaggerDefense   int32 `protobuf:"varint,29,opt,name=dagger_defense,json=daggerDefense,proto3" json:"dagger_defense,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// Silahın stat şartı (esyalar.yaml → stat_sarti; 0.72.0+): req_stat "guc", "cev", "zeka" ya da "day", req_value
+	// gereken değer. Karşılaştırılan karakterin kendi statıdır (PlayerState.stat_info[].base). Silahta level artık
+	// takma şartı değil, eşya seviyesidir.
+	ReqStat       string `protobuf:"bytes,30,opt,name=req_stat,json=reqStat,proto3" json:"req_stat,omitempty"`
+	ReqValue      int32  `protobuf:"varint,31,opt,name=req_value,json=reqValue,proto3" json:"req_value,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ItemDef) Reset() {
@@ -3976,6 +3984,20 @@ func (x *ItemDef) GetSwordDefense() int32 {
 func (x *ItemDef) GetDaggerDefense() int32 {
 	if x != nil {
 		return x.DaggerDefense
+	}
+	return 0
+}
+
+func (x *ItemDef) GetReqStat() string {
+	if x != nil {
+		return x.ReqStat
+	}
+	return ""
+}
+
+func (x *ItemDef) GetReqValue() int32 {
+	if x != nil {
+		return x.ReqValue
 	}
 	return 0
 }
@@ -12689,7 +12711,7 @@ const file_game_proto_rawDesc = "" +
 	"\tSkillUsed\x12\x19\n" +
 	"\bskill_id\x18\x01 \x01(\tR\askillId\x12\x1f\n" +
 	"\vcooldown_ms\x18\x02 \x01(\x05R\n" +
-	"cooldownMs\"\x8c\x06\n" +
+	"cooldownMs\"\xc4\x06\n" +
 	"\aItemDef\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
@@ -12724,7 +12746,9 @@ const file_game_proto_rawDesc = "" +
 	"ice_resist\x18\x1a \x01(\x05R\ticeResist\x12)\n" +
 	"\x10lightning_resist\x18\x1b \x01(\x05R\x0flightningResist\x12#\n" +
 	"\rsword_defense\x18\x1c \x01(\x05R\fswordDefense\x12%\n" +
-	"\x0edagger_defense\x18\x1d \x01(\x05R\rdaggerDefense\"\xf5\x03\n" +
+	"\x0edagger_defense\x18\x1d \x01(\x05R\rdaggerDefense\x12\x19\n" +
+	"\breq_stat\x18\x1e \x01(\tR\areqStat\x12\x1b\n" +
+	"\treq_value\x18\x1f \x01(\x05R\breqValue\"\xf5\x03\n" +
 	"\bSkillDef\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12)\n" +
@@ -13421,7 +13445,7 @@ const file_game_proto_rawDesc = "" +
 	"\x04info\x18\v \x01(\tR\x04info\x12\x12\n" +
 	"\x04days\x18\f \x01(\tR\x04days\":\n" +
 	"\tEventList\x12-\n" +
-	"\aentries\x18\x01 \x03(\v2\x13.mmo.EventListEntryR\aentries*\x95\x05\n" +
+	"\aentries\x18\x01 \x03(\v2\x13.mmo.EventListEntryR\aentries*\xab\x05\n" +
 	"\n" +
 	"ResultCode\x12\x06\n" +
 	"\x02OK\x10\x00\x12\x10\n" +
@@ -13453,7 +13477,8 @@ const file_game_proto_rawDesc = "" +
 	"\x12ERR_INVALID_TARGET\x10\x19\x12\x11\n" +
 	"\rERR_NOT_FOUND\x10\x1a\x12\x15\n" +
 	"\x11ERR_LIMIT_REACHED\x10\x1b\x12\x14\n" +
-	"\x10ERR_MISSING_ITEM\x10\x1c*f\n" +
+	"\x10ERR_MISSING_ITEM\x10\x1c\x12\x14\n" +
+	"\x10ERR_STAT_TOO_LOW\x10\x1d*f\n" +
 	"\x0eCharacterClass\x12\x0e\n" +
 	"\n" +
 	"CLASS_NONE\x10\x00\x12\x11\n" +

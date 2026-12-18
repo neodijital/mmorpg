@@ -5,7 +5,7 @@ Yavuz'un Meshy.ai aboneliğiyle metinden 3B üretildi (Aralık 2026, `tools/mesh
 
 | Dosya | Ne | Üçgen | Kullanan eşyalar |
 |---|---|---|---|
-| `ozel_kilic.glb` | ejder kanatlı balçaklı, runlu uzun kılıç | 4000 | Safir Kılıç, Yakut Ejder Kılıcı, Gül Dikeni Kılıcı, Bordo Fırtına Kılıcı |
+| `ozel_kilic.glb` | ejder kanatlı balçaklı, runlu uzun kılıç | 4000 | Sapphire Edge, Ruby Drake, Rosethorn, Crimson Storm |
 | `ozel_hancer.glb` | kavisli suikastçı hançeri | 3000 | Zümrüt Diş, Gece Gülü, Buz Kesen, Kan Pençesi |
 | `ozel_asa.glb` | pençeler arasında kristalli asa | 4000 | Gül Kristali, Buzul, Alev, Zümrüt Yıldız asaları |
 | `ozel_topuz.glb` | kanatlı, kristalli kutsal topuz | 4000 | Yaprak, Gül Işığı, Gök, Bordo Kutsal topuzları |
@@ -22,31 +22,31 @@ nadir/unique eşyada kenarda eşyanın rengi belirir.
 
 | Dosya | Meshy adı | Sınıf | Kullanan eşyalar |
 |---|---|---|---|
-| `kilic_celik.glb` | Warrior Sword Steel | Savaşçı | Eğitim Kılıcı, Çelik Kılıç |
-| `pala.glb` | Warrior Falchion | Savaşçı | Ork Kılıcı |
-| `balta_demir.glb` | Warrior Axe Iron | Savaşçı | Dağ Yaran Balta |
-| `kilic_sovalye.glb` | Warrior Sword Knight | Savaşçı | Şövalye Kılıcı |
-| `kilic_suvari.glb` | Doomthorn Reaver (uzun saplı pala) | Savaşçı | Süvari Kılıcı |
-| `kilic_mor.glb` | Warrior Sword Purple | Savaşçı | Obsidyen Kılıç |
-| `kilic_kizil.glb` | Warrior Sword Red | Savaşçı | Kül Kesen Kılıç |
-| `kilic_pembe.glb` | Warrior Sword Pink | Savaşçı | Göksel Kılıç |
+| `kilic_celik.glb` | Warrior Sword Steel | Savaşçı | Shortblade |
+| `pala.glb` | Warrior Falchion | Savaşçı | Gorehew |
+| `balta_demir.glb` | Warrior Axe Iron | Savaşçı | Gigaxe |
+| `kilic_sovalye.glb` | Warrior Sword Knight | Savaşçı | Valor Blade |
+| `kilic_suvari.glb` | Doomthorn Reaver (uzun saplı pala) | Savaşçı | Gladrix |
+| `kilic_mor.glb` | Warrior Sword Purple | Savaşçı | (şimdilik kullanılmıyor; silahı 18.12.2026'da kalktı) |
+| `kilic_kizil.glb` | Warrior Sword Red | Savaşçı | Ashreaver |
+| `kilic_pembe.glb` | Warrior Sword Pink | Savaşçı | Imperax |
 | `balta_buz.glb` | Warrior Axe Ice | Savaşçı | (henüz yok: oyunda buz baltası eşyası yok) |
-| `hancer_celik.glb` | Rogue Dagger Steel | Çevik | Eğitim Hançeri, Çelik Hançer |
-| `hancer_kukri.glb` | Rogue Dagger Kukri | Çevik | Haydut Hançeri |
-| `hancer_mor.glb` | Rogue Dagger Purple | Çevik | Gece Hançerleri |
-| `hancer_buz.glb` | Rogue Dagger Ice | Çevik | Mithril Hançer |
-| `hancer_kizil.glb` | Rogue Dagger Red | Çevik | Kara Cam Hançeri |
-| `hancer_pembe.glb` | Rogue Dagger Pink | Çevik | Göksel Hançer |
-| `asa_mese.glb` | Mage Staff Oak | Büyücü | Eğitim Asası, Meşe Asa |
-| `asa_buz.glb` | Mage Staff Ice | Büyücü | Kristal Asa |
-| `asa_ulu_agac.glb` | Mage Staff Elderwood | Büyücü | Sarmaşık Asası |
-| `asa_demir.glb` | Mage Staff Iron | Büyücü | Sertleştirilmiş Asa |
-| `asa_mor.glb` | Mage Staff Purple | Büyücü, Sağlıkçı | İblis Asası |
-| `asa_basbuyucu.glb` | Mage Staff Archmage | Büyücü | Arkan Asası |
-| `asa_kizil.glb` | Mage Staff Red | Büyücü | Alev Özü Asası |
-| `asa_pembe.glb` | Mage Staff Pink | Büyücü | Göksel Asa |
-| `topuz_buz.glb` | Priest Mace Ice | Sağlıkçı | Mithril Topuz |
-| `topuz_kizil.glb` | Priest Mace Red | Sağlıkçı | Magma Topuzu |
+| `hancer_celik.glb` | Rogue Dagger Steel | Çevik | Stinger |
+| `hancer_kukri.glb` | Rogue Dagger Kukri | Çevik | Cutthroat |
+| `hancer_mor.glb` | Rogue Dagger Purple | Çevik | Nightfangs |
+| `hancer_buz.glb` | Rogue Dagger Ice | Çevik | Shardon |
+| `hancer_kizil.glb` | Rogue Dagger Red | Çevik | Obsidra |
+| `hancer_pembe.glb` | Rogue Dagger Pink | Çevik | Darkvein |
+| `asa_mese.glb` | Mage Staff Oak | Büyücü | Oakwand |
+| `asa_buz.glb` | Mage Staff Ice | Büyücü | Viperon |
+| `asa_ulu_agac.glb` | Mage Staff Elderwood | Büyücü | Vinecaller |
+| `asa_demir.glb` | Mage Staff Iron | Büyücü | (şimdilik kullanılmıyor; silahı 18.12.2026'da kalktı) |
+| `asa_mor.glb` | Mage Staff Purple | Büyücü, Sağlıkçı | Fiendrod |
+| `asa_basbuyucu.glb` | Mage Staff Archmage | Büyücü | Valor Staff |
+| `asa_kizil.glb` | Mage Staff Red | Büyücü | Emberheart |
+| `asa_pembe.glb` | Mage Staff Pink | Büyücü | Hysteron |
+| `topuz_buz.glb` | Priest Mace Ice | Sağlıkçı | Smiter |
+| `topuz_kizil.glb` | Priest Mace Red | Sağlıkçı | Magmor |
 
 ## Yavuz'un Tripo silahları (Aralık 2026, istemci 0.69.0)
 
@@ -56,12 +56,12 @@ Tripo3D'de Yavuz'un hesabıyla üretildi. "fantasy weapon" altı silahlık tek b
 
 | Dosya | Ne | Sınıf | Kullanan eşyalar |
 |---|---|---|---|
-| `kilic_runlu.glb` | mor taşlı rünlü kılıç | Savaşçı | Rünlü Kılıç |
+| `kilic_runlu.glb` | mor taşlı rünlü kılıç | Savaşçı | Glaivex |
 | `balta_kizil.glb` | kızıl kristalli kara balta | Savaşçı | (henüz yok: oyunda bu baltaya uyan eşya yok) |
-| `hancer_yesil.glb` | yeşil bıçaklı hançer (ikiz hançerin biri) | Çevik | Akrep İğnesi Hançer |
-| `hancer_kor.glb` | kor çatlaklı kara uzun hançer ("çevik silah") | Çevik | Efsane Suikastçı Hançeri |
-| `cekic_safir.glb` | safir taşlı savaş çekici | Sağlıkçı | Usta Çekici Topuz |
-| `topuz_altin.glb` | turuncu kristalli altın topuz | Sağlıkçı | Altın Kakmalı Topuz |
-| `asa_yesil.glb` | ak kristalli kara asa | Büyücü | Cadı Asası |
+| `hancer_yesil.glb` | yeşil bıçaklı hançer (ikiz hançerin biri) | Çevik | Scorpex |
+| `hancer_kor.glb` | kor çatlaklı kara uzun hançer ("çevik silah") | Çevik | Dragonlord Fang |
+| `cekic_safir.glb` | safir taşlı savaş çekici | Sağlıkçı | Forgemaul |
+| `topuz_altin.glb` | turuncu kristalli altın topuz | Sağlıkçı | (şimdilik kullanılmıyor; silahı 18.12.2026'da kalktı) |
+| `asa_yesil.glb` | ak kristalli kara asa | Büyücü | Hexwand |
 
 Rogue Bow Hunter ve Rogue Bow Noble (yaylar) eklenmedi: oyunda yay kullanan sınıf ve yay eşyası yok.

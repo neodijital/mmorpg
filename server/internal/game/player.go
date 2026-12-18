@@ -38,6 +38,7 @@ func (w *World) recalc(p *Player) {
 		vitMul:   p.fx.mul(gamedata.FxVitality, now),
 		hpAdd:    int32(math.Round(p.fx.buffSum(gamedata.BuffCan, now))),
 		armorAdd: int32(math.Round(p.fx.buffSum(gamedata.BuffDefans, now))),
+		gm:       p.gm,
 	}
 	p.dv = computeDerived(w.data, p.Class, p.Level, p.alloc, p.inv, mods)
 	p.statInfo = w.statPreview(p, mods)

@@ -190,6 +190,7 @@ func LoadInventory(data *gamedata.Data, size int, slots, equip []byte) (inv *Inv
 	_ = json.Unmarshal(slots, &ss)
 	var overflow []savedSlot
 	for _, s := range ss {
+		s.ID = gamedata.MigrateItemID(s.ID) // kalkan silah → yerine geçen (artı korunur)
 		if data.Items[s.ID] == nil {
 			dropped = append(dropped, s.ID)
 			continue
@@ -210,6 +211,7 @@ func LoadInventory(data *gamedata.Data, size int, slots, equip []byte) (inv *Inv
 	for slot, name := range equipNames {
 		if v := eq[name]; v != "" {
 			id, plus := parseEquipValue(v)
+			id = gamedata.MigrateItemID(id)
 			if it := data.Items[id]; it != nil && canWear(it, slot) {
 				inv.Equip[slot], inv.EquipPlus[slot] = id, plus
 			} else {
