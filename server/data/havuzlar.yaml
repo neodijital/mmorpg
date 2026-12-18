@@ -73,6 +73,7 @@ havuzlar:
       - { esya: sert_plaka_eldiven, agirlik: 10 }
       - { esya: sert_plaka_cizme, agirlik: 10 }
       - { esya: gumus_hancer, agirlik: 10 }
+      - { esya: gumus_yay, agirlik: 10 }
       - { esya: sert_deri_yelek, agirlik: 10 }
       - { esya: sert_baslik, agirlik: 10 }
       - { esya: sert_deri_eldiven, agirlik: 10 }
@@ -95,6 +96,7 @@ havuzlar:
       - { esya: gumus_plaka_eldiven, agirlik: 10 }
       - { esya: gumus_plaka_cizme, agirlik: 10 }
       - { esya: gumus_hancer, agirlik: 10 }
+      - { esya: gumus_yay, agirlik: 10 }
       - { esya: gumus_deri_yelek, agirlik: 10 }
       - { esya: gumus_baslik, agirlik: 10 }
       - { esya: gumus_deri_eldiven, agirlik: 10 }
@@ -117,6 +119,7 @@ havuzlar:
       - { esya: altin_plaka_eldiven, agirlik: 10 }
       - { esya: altin_plaka_cizme, agirlik: 10 }
       - { esya: mithril_hancer, agirlik: 10 }
+      - { esya: mithril_yay, agirlik: 10 }
       - { esya: altin_deri_yelek, agirlik: 10 }
       - { esya: altin_baslik, agirlik: 10 }
       - { esya: altin_deri_eldiven, agirlik: 10 }
@@ -139,6 +142,7 @@ havuzlar:
       - { esya: mithril_plaka_eldiven, agirlik: 10 }
       - { esya: mithril_plaka_cizme, agirlik: 10 }
       - { esya: mithril_hancer, agirlik: 10 }
+      - { esya: mithril_yay, agirlik: 10 }
       - { esya: mithril_deri_yelek, agirlik: 10 }
       - { esya: mithril_baslik, agirlik: 10 }
       - { esya: mithril_deri_eldiven, agirlik: 10 }
@@ -161,6 +165,7 @@ havuzlar:
       - { esya: obsidyen_plaka_eldiven, agirlik: 10 }
       - { esya: obsidyen_plaka_cizme, agirlik: 10 }
       - { esya: runlu_hancer, agirlik: 10 }
+      - { esya: runlu_yay, agirlik: 10 }
       - { esya: obsidyen_deri_yelek, agirlik: 10 }
       - { esya: obsidyen_baslik, agirlik: 10 }
       - { esya: obsidyen_deri_eldiven, agirlik: 10 }
@@ -183,6 +188,7 @@ havuzlar:
       - { esya: runlu_plaka_eldiven, agirlik: 10 }
       - { esya: runlu_plaka_cizme, agirlik: 10 }
       - { esya: runlu_hancer, agirlik: 10 }
+      - { esya: runlu_yay, agirlik: 10 }
       - { esya: runlu_deri_yelek, agirlik: 10 }
       - { esya: runlu_baslik, agirlik: 10 }
       - { esya: runlu_deri_eldiven, agirlik: 10 }
@@ -205,6 +211,7 @@ havuzlar:
       - { esya: ejderkemigi_plaka_eldiven, agirlik: 10 }
       - { esya: ejderkemigi_plaka_cizme, agirlik: 10 }
       - { esya: yildiz_hancer, agirlik: 10 }
+      - { esya: yildiz_yay, agirlik: 10 }
       - { esya: ejderkemigi_deri_yelek, agirlik: 10 }
       - { esya: ejderkemigi_baslik, agirlik: 10 }
       - { esya: ejderkemigi_deri_eldiven, agirlik: 10 }
@@ -227,6 +234,7 @@ havuzlar:
       - { esya: yildiz_plaka_eldiven, agirlik: 10 }
       - { esya: yildiz_plaka_cizme, agirlik: 10 }
       - { esya: yildiz_hancer, agirlik: 10 }
+      - { esya: yildiz_yay, agirlik: 10 }
       - { esya: yildiz_deri_yelek, agirlik: 10 }
       - { esya: yildiz_baslik, agirlik: 10 }
       - { esya: yildiz_deri_eldiven, agirlik: 10 }
@@ -249,6 +257,7 @@ havuzlar:
       - { esya: kadim_plaka_eldiven, agirlik: 10 }
       - { esya: kadim_plaka_cizme, agirlik: 10 }
       - { esya: goksel_hancer, agirlik: 10 }
+      - { esya: goksel_yay, agirlik: 10 }
       - { esya: kadim_deri_yelek, agirlik: 10 }
       - { esya: kadim_baslik, agirlik: 10 }
       - { esya: kadim_deri_eldiven, agirlik: 10 }
@@ -271,6 +280,7 @@ havuzlar:
       - { esya: goksel_plaka_eldiven, agirlik: 10 }
       - { esya: goksel_plaka_cizme, agirlik: 10 }
       - { esya: goksel_hancer, agirlik: 10 }
+      - { esya: goksel_yay, agirlik: 10 }
       - { esya: goksel_deri_yelek, agirlik: 10 }
       - { esya: goksel_baslik, agirlik: 10 }
       - { esya: goksel_deri_eldiven, agirlik: 10 }
@@ -513,6 +523,7 @@ havuzlar:
       - { esya: sert_plaka_eldiven, agirlik: 10 }
       - { esya: sert_plaka_cizme, agirlik: 10 }
       - { esya: gumus_hancer, agirlik: 10 }
+      - { esya: gumus_yay, agirlik: 10 }
       - { esya: sert_deri_yelek, agirlik: 10 }
       - { esya: sert_baslik, agirlik: 10 }
       - { esya: sert_deri_eldiven, agirlik: 10 }
@@ -547,6 +558,7 @@ havuzlar:
       - { esya: altin_plaka_eldiven, agirlik: 10 }
       - { esya: altin_plaka_cizme, agirlik: 10 }
       - { esya: mithril_hancer, agirlik: 10 }
+      - { esya: mithril_yay, agirlik: 10 }
       - { esya: altin_deri_yelek, agirlik: 10 }
       - { esya: altin_baslik, agirlik: 10 }
       - { esya: altin_deri_eldiven, agirlik: 10 }
@@ -597,6 +609,7 @@ havuzlar:
       - { esya: mithril_plaka_eldiven, agirlik: 10 }
       - { esya: mithril_plaka_cizme, agirlik: 10 }
       - { esya: mithril_hancer, agirlik: 10 }
+      - { esya: mithril_yay, agirlik: 10 }
       - { esya: mithril_deri_yelek, agirlik: 10 }
       - { esya: mithril_baslik, agirlik: 10 }
       - { esya: mithril_deri_eldiven, agirlik: 10 }
@@ -639,6 +652,7 @@ havuzlar:
       - { esya: obsidyen_plaka_eldiven, agirlik: 10 }
       - { esya: obsidyen_plaka_cizme, agirlik: 10 }
       - { esya: runlu_hancer, agirlik: 10 }
+      - { esya: runlu_yay, agirlik: 10 }
       - { esya: obsidyen_deri_yelek, agirlik: 10 }
       - { esya: obsidyen_baslik, agirlik: 10 }
       - { esya: obsidyen_deri_eldiven, agirlik: 10 }
@@ -681,6 +695,7 @@ havuzlar:
       - { esya: runlu_plaka_eldiven, agirlik: 10 }
       - { esya: runlu_plaka_cizme, agirlik: 10 }
       - { esya: runlu_hancer, agirlik: 10 }
+      - { esya: runlu_yay, agirlik: 10 }
       - { esya: runlu_deri_yelek, agirlik: 10 }
       - { esya: runlu_baslik, agirlik: 10 }
       - { esya: runlu_deri_eldiven, agirlik: 10 }
@@ -731,6 +746,7 @@ havuzlar:
       - { esya: ejderkemigi_plaka_eldiven, agirlik: 10 }
       - { esya: ejderkemigi_plaka_cizme, agirlik: 10 }
       - { esya: yildiz_hancer, agirlik: 10 }
+      - { esya: yildiz_yay, agirlik: 10 }
       - { esya: ejderkemigi_deri_yelek, agirlik: 10 }
       - { esya: ejderkemigi_baslik, agirlik: 10 }
       - { esya: ejderkemigi_deri_eldiven, agirlik: 10 }
@@ -773,6 +789,7 @@ havuzlar:
       - { esya: yildiz_plaka_eldiven, agirlik: 10 }
       - { esya: yildiz_plaka_cizme, agirlik: 10 }
       - { esya: yildiz_hancer, agirlik: 10 }
+      - { esya: yildiz_yay, agirlik: 10 }
       - { esya: yildiz_deri_yelek, agirlik: 10 }
       - { esya: yildiz_baslik, agirlik: 10 }
       - { esya: yildiz_deri_eldiven, agirlik: 10 }
@@ -815,6 +832,7 @@ havuzlar:
       - { esya: kadim_plaka_eldiven, agirlik: 10 }
       - { esya: kadim_plaka_cizme, agirlik: 10 }
       - { esya: goksel_hancer, agirlik: 10 }
+      - { esya: goksel_yay, agirlik: 10 }
       - { esya: kadim_deri_yelek, agirlik: 10 }
       - { esya: kadim_baslik, agirlik: 10 }
       - { esya: kadim_deri_eldiven, agirlik: 10 }
@@ -865,6 +883,7 @@ havuzlar:
       - { esya: goksel_plaka_eldiven, agirlik: 10 }
       - { esya: goksel_plaka_cizme, agirlik: 10 }
       - { esya: goksel_hancer, agirlik: 10 }
+      - { esya: goksel_yay, agirlik: 10 }
       - { esya: goksel_deri_yelek, agirlik: 10 }
       - { esya: goksel_baslik, agirlik: 10 }
       - { esya: goksel_deri_eldiven, agirlik: 10 }

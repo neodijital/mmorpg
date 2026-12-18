@@ -240,6 +240,18 @@ message WorldUpdate {
   repeated EntityHp hps = 5;          // canı değişenler
   repeated CombatEvent combat = 6;    // bu tick'teki vuruşlar (hasar yazıları için)
   repeated AreaCast areas = 7;        // bu tick'te yere atılan alan skill'leri (efekt için); istemci 0.51.0+
+  repeated ArrowShot arrows = 8;      // bu tick'te yaydan çıkan oklar (efekt için); istemci 0.75.0+
+}
+
+// Yaydan çıkan bir ok (Okçu yolu): istemci from'dan to'ya uçan oku çizer. target_id okun değdiği varlık
+// (0: kimseye değmedi, menzilin sonuna kadar gitti). Hasar ayrıca CombatEvent olarak gelir. Yelpaze atışında
+// (Üçlü/Beşli Ok) her ok ayrı gelir.
+message ArrowShot {
+  uint32 caster_id = 1;
+  string skill_id = 2;   // boşsa normal saldırı
+  Vec2 from = 3;
+  Vec2 to = 4;
+  uint32 target_id = 5;
 }
 
 // Yere atılan alan skill'i (alan: yer; Alev Yağmuru, Meteor, Buz Kafesi): istemci dairede element efektini çizer.
@@ -511,6 +523,9 @@ message ItemDef {
   // takma şartı değil, eşya seviyesidir.
   string req_stat = 30;
   int32 req_value = 31;
+  // Silah türü (0.75.0+): "yay" (Çevik'in Okçu yolu; menzil GameData.bow_range, vuruş aralığı
+  // GameData.bow_attack_interval_ms). Boşsa sınıfın olağan silahı (Çevik'te hançer).
+  string weapon_kind = 32;
 }
 
 message SkillDef {
@@ -542,6 +557,11 @@ message SkillDef {
   // çalışır (guc: Güç topuzu). int_req: karakterin kendi Zekâ'sı en az seviye × GameData.int_req_per_level olmalı.
   string weapon_stat = 20;
   bool int_req = 21;
+  // Okçu yolu (0.75.0+): weapon_kind "yay" ise yalnız yay, "hancer" ise yalnız yay dışındaki silah takılıyken çalışır.
+  // arrow_count > 1: yelpaze atışı (Üçlü/Beşli Ok): fan_angle derecelik yelpazeye arrow_count ok, her biri ayrı vurur.
+  string weapon_kind = 22;
+  int32 arrow_count = 23;
+  float fan_angle = 24;
 }
 
 message MonsterDef {
@@ -579,6 +599,11 @@ message GameData {
   repeated MountDef mounts = 60;    // binekler (binekler.yaml)
   repeated CompanionDef companions = 61; // yardımcılar (binekler.yaml → yardimcilar)
   float int_req_per_level = 62;  // Zekâ şartlı skill: kendi Zekâ ≥ seviye × bu (genel.yaml → sifa.zeka_sarti_seviye_carpani)
+  MergeConfig merge = 63;           // takı birleştirme (birlestirme.yaml)
+  repeated ItemSetDef sets = 64;    // set bonusları (setler.yaml); her sınıfın her seti ayrı
+  // Yay takılıyken normal saldırının menzili (m) ve aralığı (ms) (genel.yaml → yay; 0.75.0+).
+  float bow_range = 65;
+  int32 bow_attack_interval_ms = 66;
 }
 
 // Yardımcı türü (peri): binek gibi çağrılır, oyuncunun yanında uçar, sahibinin sandıklarını kendiliğinden toplar.
@@ -1306,6 +1331,10 @@ message Envelope {
     StallTitleRequest stall_title_req = 120;
     StallTitleResponse stall_title_resp = 121;
 
+    // takı birleştirme (Demirci)
+    MergeRequest merge_req = 230;
+    MergeResponse merge_resp = 231;
+
     // parti (130-139)
     PartyInviteRequest party_invite_req = 130;
     PartyInvite party_invite = 131;
@@ -1429,4 +1458,47 @@ message EventListEntry {
 
 message EventList {
   repeated EventListEntry entries = 1;
+}
+
+// ---- Takı birleştirme (Demirci, birlestirme.yaml) ----
+
+message MergeConfig {
+  string scroll_item = 1;               // her birleştirmede 1 tane harcanan eşya (Accessory Scroll)
+  int32 count = 2;                      // birleşen takı sayısı
+  repeated string types = 3;            // birleşebilen takı türleri
+  int32 unique_max = 4;                 // unique takının en yüksek artısı
+  int32 rare_max = 5;                   // nadir (unique olmayan) takının en yüksek artısı
+  repeated int32 stat_percent = 6;      // [i] = +(i+1): stat, saldırı, zırh yüzdesi
+  repeated int32 element_percent = 7;   // [i] = +(i+1): alev, buz, yıldırım direnci yüzdesi
+  repeated int32 defense_percent = 8;   // [i] = +(i+1): kılıç ve hançer savunması yüzdesi
+  int64 sell_multiplier = 9;            // NPC satış fiyatı = değer × çarpan^artı × satış oranı
+}
+
+// Çantadaki aynı kodlu ve aynı artılı takıları bir üst artıya birleştir (Demirci'nin yanında).
+message MergeRequest {
+  repeated int32 slots = 1;   // çanta yuvaları (MergeConfig.count tane, hepsi farklı)
+}
+message MergeResponse {
+  ResultCode result = 1;
+  string message = 2;
+  int32 slot = 3;       // çıkan takının çanta yuvası
+  string item_id = 4;
+  int32 plus = 5;       // çıkan takının artısı
+}
+
+// ---- Set bonusu (setler.yaml) ----
+
+message ItemSetTier {
+  int32 pieces = 1;           // bu kadar farklı parça giyilince kazanılır (basamaklar birikir)
+  int32 vit = 2;              // Dayanıklılık
+  int32 main_stat = 3;        // sınıfın ana statı
+  int32 resist = 4;           // alev, buz ve yıldırım direnci
+  int32 attack = 5;
+  int32 defense_percent = 6;  // kılıç ve hançer savunması (yüzde puanı)
+}
+message ItemSetDef {
+  string id = 1;
+  string name = 2;
+  repeated string items = 3;  // setin parçaları (eşya kodları)
+  repeated ItemSetTier tiers = 4;
 }

@@ -62,7 +62,7 @@ func (w *World) handleUpgrade(p *Player, seq uint32, req *pb.UpgradeRequest) {
 		ss = scrollSlot(p.inv, scroll.Kod)
 	}
 	if ss < 0 {
-		name := "parşömen"
+		name := "Scroll"
 		if scroll != nil {
 			name = scroll.Ad
 		}

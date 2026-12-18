@@ -44,6 +44,9 @@ func killTime(t *testing.T, att, def pb.CharacterClass, old bool) float64 {
 	gm.pvpSafeUntil = time.Now().Add(time.Hour)
 	a := w.spawnTestBot(gm, false, 0, att, pb.Faction(2), 60, 500, 500, 0, 1)
 	tg := w.spawnTestBot(gm, true, 0, def, pb.Faction(1), 60, 500, 503, 0, 1)
+	for _, p := range []*Player{a, tg} {
+		ttkAccessories(t, w, p, os.Getenv("PVP_TTK_TAKI"), os.Getenv("PVP_TTK_TAKI_ARTISIZ") != "")
+	}
 	// Hedef pasif: bot döngüsünden çıkar.
 	w.testBots = w.testBots[:1]
 	now := time.Now()
@@ -76,6 +79,52 @@ func killTime(t *testing.T, att, def pb.CharacterClass, old bool) float64 {
 		}
 	}
 	return -1
+}
+
+// ttkAccessories: PVP_TTK_TAKI ile takı senaryosu (takı birleştirme ve set bonusu ölçümü, 18.12.2026).
+//
+//	nadir2:  2 Kadim Kor Yüzüğü, 2 Lav Taşı Küpe, Kor Kalbi Kolye, Volkan Kemeri, hepsi +2
+//	efsane3: sınıfın Efsane seti: kemer, kolye, 2 küpe, 2 yüzük +3, silah +7 (5 farklı parça); zırh Göksel +7 kalır
+//
+// artisiz: takıların artısı 0 (birleştirmeden önceki durum).
+func ttkAccessories(t *testing.T, w *World, p *Player, mode string, artisiz bool) {
+	if mode == "" {
+		return
+	}
+	put := func(s pb.EquipSlot, kod string, plus int) {
+		if w.data.Items[kod] == nil {
+			t.Fatalf("eşya yok: %s", kod)
+		}
+		if artisiz && s != pb.EquipSlot_EQUIP_WEAPON {
+			plus = 0
+		}
+		p.inv.Equip[s], p.inv.EquipPlus[s] = kod, plus
+	}
+	switch mode {
+	case "nadir2":
+		put(pb.EquipSlot_EQUIP_RING1, "kadim_kor_yuzugu", 2)
+		put(pb.EquipSlot_EQUIP_RING2, "kadim_kor_yuzugu", 2)
+		put(pb.EquipSlot_EQUIP_EARRING1, "lav_tasi_kupe", 2)
+		put(pb.EquipSlot_EQUIP_EARRING2, "lav_tasi_kupe", 2)
+		put(pb.EquipSlot_EQUIP_NECKLACE, "kor_kalbi_kolye", 2)
+		put(pb.EquipSlot_EQUIP_BELT, "volkan_kemeri", 2)
+	case "efsane3":
+		pre := map[pb.CharacterClass]string{pb.CharacterClass_CLASS_WARRIOR: "alp", pb.CharacterClass_CLASS_ROGUE: "akinci",
+			pb.CharacterClass_CLASS_MAGE: "kam", pb.CharacterClass_CLASS_PRIEST: "otaci"}[p.Class]
+		e := "efsane_" + pre + "_"
+		put(pb.EquipSlot_EQUIP_RING1, e+"yuzugu", 3)
+		put(pb.EquipSlot_EQUIP_RING2, e+"yuzugu", 3)
+		put(pb.EquipSlot_EQUIP_EARRING1, e+"kupesi", 3)
+		put(pb.EquipSlot_EQUIP_EARRING2, e+"kupesi", 3)
+		put(pb.EquipSlot_EQUIP_NECKLACE, e+"gerdanligi", 3)
+		put(pb.EquipSlot_EQUIP_BELT, e+"kemeri", 3)
+		if !w.data.Items[e+"silahi"].MeetsStatReq(ownStats(w.data, p)) {
+			t.Logf("%s: Efsane silahın stat şartı tutmuyor", p.Name)
+		}
+		put(pb.EquipSlot_EQUIP_WEAPON, e+"silahi", 7)
+	default:
+		t.Fatalf("PVP_TTK_TAKI bilinmiyor: %s", mode)
+	}
 }
 
 func TestPvPKillTimes(t *testing.T) {

@@ -24,6 +24,7 @@ beyaza boyandı; oyunda ikon tipinin renkli zemininin ve çerçevesinin üstünd
 | Simgeler/skill/delapouite_sparkles.svg | [sparkles](https://game-icons.net/1x1/delapouite/sparkles.html) | [Delapouite](https://delapouite.com) | Arındırma (saglikci) |
 | Simgeler/skill/felbrigg_dodge.svg | [dodge](https://game-icons.net/1x1/felbrigg/dodge.html) | [Felbrigg](https://game-icons.net/1x1/felbrigg/dodge.html) | Geri Sıçrama (cevik) |
 | Simgeler/skill/lorc_ankh.svg | [ankh](https://game-icons.net/1x1/lorc/ankh.html) | [Lorc](http://lorcblog.blogspot.com) | Diriltme (saglikci) |
+| Simgeler/skill/lorc_arrow-cluster.svg | [arrow-cluster](https://game-icons.net/1x1/lorc/arrow-cluster.html) | [Lorc](http://lorcblog.blogspot.com) | Beşli Ok (cevik) |
 | Simgeler/skill/lorc_aura.svg | [aura](https://game-icons.net/1x1/lorc/aura.html) | [Lorc](http://lorcblog.blogspot.com) | Demir İrade (savasci) |
 | Simgeler/skill/lorc_backstab.svg | [backstab](https://game-icons.net/1x1/lorc/backstab.html) | [Lorc](http://lorcblog.blogspot.com) | Arkadan Vuruş (cevik) |
 | Simgeler/skill/lorc_battle-axe.svg | [battle-axe](https://game-icons.net/1x1/lorc/battle-axe.html) | [Lorc](http://lorcblog.blogspot.com) | Kahraman Vuruşu (savasci) |
@@ -33,6 +34,7 @@ beyaza boyandı; oyunda ikon tipinin renkli zemininin ve çerçevesinin üstünd
 | Simgeler/skill/lorc_broken-shield.svg | [broken-shield](https://game-icons.net/1x1/lorc/broken-shield.html) | [Lorc](http://lorcblog.blogspot.com) | Zayıflatan Kesik (cevik) |
 | Simgeler/skill/lorc_checked-shield.svg | [checked-shield](https://game-icons.net/1x1/lorc/checked-shield.html) | [Lorc](http://lorcblog.blogspot.com) | Kalkan Duruşu (savasci), Kalkan (duello), Defans SC (altın kalkan + yukarı ok) |
 | Simgeler/skill/lorc_crossed-swords.svg | [crossed-swords](https://game-icons.net/1x1/lorc/crossed-swords.html) | [Lorc](http://lorcblog.blogspot.com) | Yarma (savasci), Düello Vuruşu (duello) |
+| Simgeler/skill/lorc_crosshair-arrow.svg | [crosshair-arrow](https://game-icons.net/1x1/lorc/crosshair-arrow.html) | [Lorc](http://lorcblog.blogspot.com) | Nişancı Atışı (cevik) |
 | Simgeler/skill/lorc_cursed-star.svg | [cursed-star](https://game-icons.net/1x1/lorc/cursed-star.html) | [Lorc](http://lorcblog.blogspot.com) | Lanet (saglikci) |
 | Simgeler/skill/lorc_daggers.svg | [daggers](https://game-icons.net/1x1/lorc/daggers.html) | [Lorc](http://lorcblog.blogspot.com) | Gölge Vuruşu (cevik) |
 | Simgeler/skill/lorc_dripping-knife.svg | [dripping-knife](https://game-icons.net/1x1/lorc/dripping-knife.html) | [Lorc](http://lorcblog.blogspot.com) | Zehirli Hançer (cevik) |
@@ -48,12 +50,14 @@ beyaza boyandı; oyunda ikon tipinin renkli zemininin ve çerçevesinin üstünd
 | Simgeler/skill/lorc_magic-palm.svg | [magic-palm](https://game-icons.net/1x1/lorc/magic-palm.html) | [Lorc](http://lorcblog.blogspot.com) | Şifa (saglikci) |
 | Simgeler/skill/lorc_magic-shield.svg | [magic-shield](https://game-icons.net/1x1/lorc/magic-shield.html) | [Lorc](http://lorcblog.blogspot.com) | Mana Kalkanı (buyucu) |
 | Simgeler/skill/lorc_meteor-impact.svg | [meteor-impact](https://game-icons.net/1x1/lorc/meteor-impact.html) | [Lorc](http://lorcblog.blogspot.com) | Meteor (buyucu) |
+| Simgeler/skill/lorc_return-arrow.svg | [return-arrow](https://game-icons.net/1x1/lorc/return-arrow.html) | [Lorc](http://lorcblog.blogspot.com) | Kaçış Atışı (cevik) |
 | Simgeler/skill/lorc_shatter.svg | [shatter](https://game-icons.net/1x1/lorc/shatter.html) | [Lorc](http://lorcblog.blogspot.com) | Büyü Bozma (saglikci) |
 | Simgeler/skill/lorc_shield-echoes.svg | [shield-echoes](https://game-icons.net/1x1/lorc/shield-echoes.html) | [Lorc](http://lorcblog.blogspot.com) | Işık Kalkanı (saglikci) |
 | Simgeler/skill/lorc_shouting.svg | [shouting](https://game-icons.net/1x1/lorc/shouting.html) | [Lorc](http://lorcblog.blogspot.com) | Savaş Narası (savasci) |
 | Simgeler/skill/lorc_snail.svg | [snail](https://game-icons.net/1x1/lorc/snail.html) | [Lorc](http://lorcblog.blogspot.com) | Halsizlik (saglikci) |
 | Simgeler/skill/lorc_snowflake-2.svg | [snowflake-2](https://game-icons.net/1x1/lorc/snowflake-2.html) | [Lorc](http://lorcblog.blogspot.com) | Donduran Dokunuş (buyucu) |
 | Simgeler/skill/lorc_spiked-mace.svg | [spiked-mace](https://game-icons.net/1x1/lorc/spiked-mace.html) | [Lorc](http://lorcblog.blogspot.com) | Arındıran Vuruş (saglikci) |
+| Simgeler/skill/lorc_striking-arrows.svg | [striking-arrows](https://game-icons.net/1x1/lorc/striking-arrows.html) | [Lorc](http://lorcblog.blogspot.com) | Üçlü Ok (cevik) |
 | Simgeler/skill/lorc_sunbeams.svg | [sunbeams](https://game-icons.net/1x1/lorc/sunbeams.html) | [Lorc](http://lorcblog.blogspot.com) | Kutsal Işık (saglikci) |
 | Simgeler/skill/lorc_teleport.svg | [teleport](https://game-icons.net/1x1/lorc/teleport.html) | [Lorc](http://lorcblog.blogspot.com) | Işınlanma (buyucu) |
 | Simgeler/skill/zeromancer_heart-plus.svg | [heart-plus](https://game-icons.net/1x1/zeromancer/heart-plus.html) | [Zeromancer](https://game-icons.net/1x1/zeromancer/heart-plus.html) | Kutsama (saglikci) |
