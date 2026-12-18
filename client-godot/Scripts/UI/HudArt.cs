@@ -280,6 +280,13 @@ public static partial class HudArt
                 ci.DrawLine(c + new Vector2(s * 0.18f, -s * 0.1f), c + new Vector2(s * 0.18f, s * 0.02f), col, s * 0.08f);
                 RoundRect(ci, new Rect2(c + new Vector2(-s * 0.3f, 0), new Vector2(s * 0.6f, s * 0.42f)), col, (int)(s * 0.06f));
                 break;
+            case "foto":
+                // Fotoğraf makinesi: gövde, üstte vizör, ortada mercek
+                RoundRect(ci, new Rect2(c + new Vector2(-s * 0.42f, -s * 0.22f), new Vector2(s * 0.84f, s * 0.56f)), col, (int)(s * 0.07f));
+                ci.DrawRect(new Rect2(c + new Vector2(-s * 0.16f, -s * 0.34f), new Vector2(s * 0.32f, s * 0.14f)), col);
+                ci.DrawCircle(c + new Vector2(0, s * 0.06f), s * 0.19f, new Color(0, 0, 0, 0.5f * col.A));
+                ci.DrawCircle(c + new Vector2(0, s * 0.06f), s * 0.11f, col);
+                break;
             case "ayarlar":
                 for (int i = 0; i < 8; i++)
                     Poly(ci, c, s, i * 45, col, -0.13f, -0.82f, 0.13f, -0.82f, 0.16f, -0.5f, -0.16f, -0.5f);

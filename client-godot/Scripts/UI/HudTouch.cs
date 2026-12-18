@@ -46,7 +46,7 @@ public partial class HudTouch : Control
 
     public override void _Input(InputEvent e)
     {
-        if (!IsVisibleInTree() || (GameUI.Instance?.ModalOpen ?? false)) return;
+        if (!IsVisibleInTree() || (GameUI.Instance?.ModalOpen ?? false) || FotoModu.Acik) return;
 
         if (e is InputEventScreenTouch t)
         {

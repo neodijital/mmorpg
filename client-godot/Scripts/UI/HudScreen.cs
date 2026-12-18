@@ -290,6 +290,7 @@ public partial class HudScreen : UiScreen
         _settings = UiKit.Fill(new SettingsPanel { Name = "Ayarlar" });
         AddChild(_settings);
         _gameMenu.OnSettings = OpenSettings;
+        _gameMenu.OnPhoto = () => { CloseWindows(); FotoModu.Instance?.Ac(); };
 
         _touch.Blockers.AddRange(new Control[] { _playerPanel, Chat, _topRight, _miniMap, _questTracker, _worldMap, _gameMenu, _death, Popup, _barEditor, _editBar, _modeSwitch, _settings, PartyInvite, _partyInviteBtn, TradeInvite, _tradeBtn });
         _touch.Blockers.Add(PartyFrame);
@@ -674,7 +675,7 @@ public partial class HudScreen : UiScreen
 
     public override void _UnhandledKeyInput(InputEvent e)
     {
-        if (!Visible || GameUI.IsTyping || e is not InputEventKey k || !k.Pressed || k.Echo) return;
+        if (!Visible || GameUI.IsTyping || FotoModu.Acik || e is not InputEventKey k || !k.Pressed || k.Echo) return;
         if (Smith.Busy) return; // Demirci animasyonu sürerken kısayollar (çanta, harita…) açılmaz
         var pc = PlayerCombat.Instance;
         switch (k.Keycode)
@@ -696,6 +697,7 @@ public partial class HudScreen : UiScreen
             case Key.C: Toggle(Stats); break;
             case Key.Tab: pc?.ClearTarget(); break;
             case Key.P: SetPvpMode(!_pvpMode, true); break;
+            case Key.F10: CloseWindows(); FotoModu.Instance?.Ac(); break;
             default: return;
         }
         GetViewport().SetInputAsHandled();
