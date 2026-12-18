@@ -132,15 +132,20 @@ func (w *World) applyPotion(p *Player, it *gamedata.Item, now time.Time) bool {
 	return true
 }
 
-// useBuffScroll: buff parşömeni (SC) okunur: genel.yaml → buff süresince Atak, Defans ya da Can buff'ı. Üç tip
-// aynı anda olur; aynı tipten daha güçlü bir buff (ör. Şifacı'nınki) üstündeyse parşömen harcanmaz.
+// useBuffScroll: buff parşömeni (SC) okunur: genel.yaml → buff.sc_sure_dk süresince Atak, Defans ya da Can buff'ı.
+// Üç tip aynı anda olur. Üstünde aynı türden Şifacı buff'ı varsa (Kutsama, Koruma Duası) ya da daha güçlü bir SC
+// varsa parşömen harcanmaz, var olan buff kalır.
 func (w *World) useBuffScroll(p *Player, slot int, it *gamedata.Item) {
 	if p.Dead {
 		w.sendError(p, pb.ResultCode_ERR_DEAD, "ölüyken parşömen okunamaz")
 		return
 	}
 	now := time.Now()
-	se := gamedata.SkillEffect{Tur: it.Buff, Sure: w.data.Genel.Buff.Sure, Oran: it.Deger} // Deger 0: genel.yaml → buff
+	if p.fx.buffLocked(it.Buff, now) {
+		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "Üzerinde Şifacı buff'ı var, parşömen kullanılamadı")
+		return
+	}
+	se := gamedata.SkillEffect{Tur: it.Buff, Sure: w.data.Genel.Buff.Duration(it.Buff), Oran: it.Deger} // Deger 0: genel.yaml → buff
 	if !w.applyEffect(p, &p.Entity, &p.fx, se, now) {
 		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "üstünde daha güçlü bir aynı tip buff var")
 		return

@@ -18,10 +18,17 @@ func (p *Player) fighter() fighter {
 	}
 	return fighter{Level: lv, Dex: p.dv.Stats.Cev, Crit: p.dv.Crit, Class: class, Res: p.dv.Res.scaled(def),
 		Attack:   int32(math.Round(float64(p.dv.Attack) * p.fx.mul(gamedata.FxAttack, now))),
-		PhysMul:  1 + p.fx.buffSum(gamedata.BuffAtak, now),
+		PhysMul:  p.physMul(now),
 		Armor:    int32(math.Round(float64(p.dv.Armor) * p.fx.mul(gamedata.FxArmor, now) * def)),
 		Miss:     p.fx.sum(gamedata.FxBlind, now),
 		SpellMul: p.fx.mul(gamedata.FxSpell, now)}
+}
+
+// physMul: Atak SC'nin fiziksel vuruş çarpanı. Savaş Narası (saldırı +%10, Attack'a girer) ile üst üste binmez
+// (Yavuz isteği 18.12.2026): ikisi birlikteyken yalnız büyüğü sayılır, Narası zaten Attack'ta olduğu için Atak SC
+// yalnız aradaki farkı ekler.
+func (p *Player) physMul(now time.Time) float64 {
+	return 1 + max(0, p.fx.buffSum(gamedata.BuffAtak, now)-p.fx.sumPos(gamedata.FxAttack, now))
 }
 
 // recalc, seviye/özellik/ekipman değişince dövüş değerlerini yeniden hesaplar.

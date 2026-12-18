@@ -37,8 +37,11 @@ func countItem(p *Player, kod string) int {
 
 func TestBuffConfig(t *testing.T) {
 	b := testWorld().data.Genel.Buff
-	if b.Sure != 600 || b.AtakOrani != 0.10 || b.Can != 1800 || b.Defans != 150 {
-		t.Fatalf("genel.yaml buff: 600 sn, %%10, 1800 can, 150 defans olmalı: %+v", b)
+	if b.ScSureDk != 60 || b.SkillSureDk != 10 || b.AtakOrani != 0.10 || b.Can != 1800 || b.Defans != 150 {
+		t.Fatalf("genel.yaml buff: SC 60 dk, Şifacı 10 dk, %%10, 1800 can, 150 defans olmalı: %+v", b)
+	}
+	if b.Duration(gamedata.FxScCan) != 3600 || b.Duration(gamedata.FxScAtak) != 3600 || b.Duration(gamedata.FxSifaciDefans) != 600 {
+		t.Fatalf("süreler: SC 3600 sn, Şifacı 600 sn olmalı")
 	}
 	d := testWorld().data
 	for kod, fx := range map[string]string{"atak_sc": gamedata.FxScAtak, "defans_sc": gamedata.FxScDefans, "can_sc": gamedata.FxScCan} {
@@ -69,18 +72,21 @@ func TestScrollsStackAllThreeAndExpire(t *testing.T) {
 	if countItem(p, "atak_sc")+countItem(p, "defans_sc")+countItem(p, "can_sc") != 0 {
 		t.Fatal("kullanılan SC çantadan düşmeli")
 	}
-	if len(p.EffectEnds) == 0 || p.EffectEnds[0].Sub(now) < 599*time.Second || p.EffectEnds[0].Sub(now) > 600*time.Second {
-		t.Fatalf("süre 10 dk olmalı (istemciye kalan süre gider): %v", p.EffectEnds)
+	if len(p.EffectEnds) == 0 || p.EffectEnds[0].Sub(now) < 3599*time.Second || p.EffectEnds[0].Sub(now) > 3600*time.Second {
+		t.Fatalf("süre 60 dk olmalı (istemciye kalan süre gider): %v", p.EffectEnds)
 	}
 	// Aynı SC'yi tekrar okumak üst üste bindirmez, süreyi yeniler.
 	readScroll(t, w, p, "can_sc")
 	if p.MaxHP != max0+1800 {
 		t.Fatalf("aynı SC iki kez binmemeli: azami can %d", p.MaxHP)
 	}
-	// Süre dolunca düşer, azami can geri iner.
-	w.updatePlayerEffects(p, now.Add(601*time.Second))
-	if p.fx.has(gamedata.FxScCan, now.Add(601*time.Second)) || p.MaxHP != max0 || p.HP > p.MaxHP || p.dv.Armor != arm0 {
-		t.Fatalf("10 dk sonra buff'lar düşmeli: azami %d, defans %d", p.MaxHP, p.dv.Armor)
+	// 10 dk'da durur, 60 dk dolunca düşer, azami can geri iner.
+	if !p.fx.has(gamedata.FxScCan, now.Add(601*time.Second)) {
+		t.Fatal("SC 10 dk sonra hâlâ üstte olmalı")
+	}
+	w.updatePlayerEffects(p, now.Add(3601*time.Second))
+	if p.fx.has(gamedata.FxScCan, now.Add(3601*time.Second)) || p.MaxHP != max0 || p.HP > p.MaxHP || p.dv.Armor != arm0 {
+		t.Fatalf("60 dk sonra buff'lar düşmeli: azami %d, defans %d", p.MaxHP, p.dv.Armor)
 	}
 }
 
@@ -118,6 +124,14 @@ func TestBuffsDropOnDeath(t *testing.T) {
 	readScroll(t, w, p, "atak_sc")
 	readScroll(t, w, p, "can_sc")
 	readScroll(t, w, p, "defans_sc")
+	pr := fighterOf(t, w, 2, "Rahip", 1, pb.CharacterClass_CLASS_PRIEST, 102, 100)
+	cast(w, pr, "koruma_duasi", p.ID) // Defans SC'li hedefe basılmaz
+	q := fighterOf(t, w, 3, "Veli", 1, pb.CharacterClass_CLASS_WARRIOR, 101, 100)
+	cast(w, pr, "kutsama", q.ID)
+	w.killPlayer(q)
+	if len(q.fx.list) != 0 {
+		t.Fatalf("ölünce Şifacı buff'ı da düşmeli: %v", q.fx.list)
+	}
 	w.killPlayer(p)
 	if len(p.fx.list) != 0 || p.MaxHP != max0 {
 		t.Fatalf("ölünce bütün buff'lar düşmeli, azami can %d olmalı: %d %v", max0, p.MaxHP, p.fx.list)
@@ -187,8 +201,8 @@ func TestPriestBuffsMatchScrolls(t *testing.T) {
 	for kod, fx := range map[string]string{"kutsama": gamedata.FxSifaciCan, "koruma_duasi": gamedata.FxSifaciDefans} {
 		sk := w.data.Skills[kod]
 		if sk == nil || sk.Class != pb.CharacterClass_CLASS_PRIEST || len(sk.Etkiler) != 1 || sk.Etkiler[0].Tur != fx ||
-			sk.Etkiler[0].Sure != b.Sure || sk.TargetKind() != "dost" {
-			t.Fatalf("%s: Şifacı'nın dosta %s buff'ı (%v sn) olmalı: %+v", kod, fx, b.Sure, sk)
+			sk.Etkiler[0].Sure != b.SkillSureDk*60 || sk.TargetKind() != "dost" {
+			t.Fatalf("%s: Şifacı'nın dosta %s buff'ı (%v dk) olmalı: %+v", kod, fx, b.SkillSureDk, sk)
 		}
 	}
 	// Şifacı'nın atak buff'ı yok.
@@ -201,21 +215,174 @@ func TestPriestBuffsMatchScrolls(t *testing.T) {
 	}
 
 	max0, arm0 := ally.MaxHP, ally.dv.Armor
-	readScroll(t, w, ally, "can_sc")
 	cast(w, pr, "kutsama", ally.ID)
-	if ally.MaxHP != max0+b.Can || ally.fx.has(gamedata.FxScCan, time.Now()) || !ally.fx.has(gamedata.FxSifaciCan, time.Now()) {
-		t.Fatalf("Can SC + Kutsama binmemeli (eşit: yenisi kalır): azami %d → %d, %v", max0, ally.MaxHP, ally.Effects)
-	}
-	clear(pr.cooldowns)
-	pr.gcdUntil = time.Time{}
 	cast(w, pr, "koruma_duasi", ally.ID)
-	readScroll(t, w, ally, "defans_sc")
-	if ally.dv.Armor != arm0+b.Defans || !ally.fx.has(gamedata.FxScDefans, time.Now()) || ally.fx.has(gamedata.FxSifaciDefans, time.Now()) {
-		t.Fatalf("Koruma Duası + Defans SC binmemeli: defans %d → %d, %v", arm0, ally.dv.Armor, ally.Effects)
+	now := time.Now()
+	if ally.MaxHP != max0+b.Can || ally.dv.Armor != arm0+b.Defans {
+		t.Fatalf("Kutsama +%d can, Koruma Duası +%d defans: azami %d → %d, defans %d → %d", b.Can, b.Defans, max0, ally.MaxHP, arm0, ally.dv.Armor)
 	}
+	// Şifacı buff'ları 10 dk sürer.
+	if len(ally.EffectEnds) != 2 || ally.EffectEnds[0].Sub(now) < 599*time.Second || ally.EffectEnds[0].Sub(now) > 600*time.Second {
+		t.Fatalf("Şifacı buff'ı 10 dk sürmeli: %v", ally.EffectEnds)
+	}
+	w.updatePlayerEffects(ally, now.Add(601*time.Second))
+	if len(ally.fx.list) != 0 || ally.MaxHP != max0 || ally.dv.Armor != arm0 {
+		t.Fatalf("10 dk sonra Şifacı buff'ları düşmeli: %v", ally.fx.list)
+	}
+}
+
+// errorClient: oyuncuya yeni bir test bağlantısı takar; gelen hata mesajlarını okumak için.
+func errorClient(t *testing.T, p *Player) *testClient {
+	tc := newTestClient(t)
+	p.conn = tc.conn
+	return tc
+}
+
+// gotError: kuyruktaki paketlerde bu hata mesajı var mı.
+func gotError(tc *testClient, msg string) bool {
+	for {
+		select {
+		case env := <-tc.in:
+			if e := env.GetError(); e != nil && e.Message == msg {
+				return true
+			}
+		case <-time.After(200 * time.Millisecond):
+			return false
+		}
+	}
+}
+
+const (
+	msgTargetHasScroll = "Hedefte parşömen etkisi var, buff verilemedi"
+	msgHasPriestBuff   = "Üzerinde Şifacı buff'ı var, parşömen kullanılamadı"
+)
+
+// Hedefte aynı türden SC varken Şifacı buff'ı basılmaz: uyarı çıkar, MP ve bekleme harcanmaz, SC kalır
+// (Yavuz isteği 18.12.2026). Düello SC'leri de aynı türden sayılır.
+func TestScrollBlocksPriestBuff(t *testing.T) {
+	cases := []struct{ scroll, skill, scFx string }{
+		{"can_sc", "kutsama", gamedata.FxScCan},
+		{"defans_sc", "koruma_duasi", gamedata.FxScDefans},
+		{"duello_can_sc", "kutsama", gamedata.FxScCan},
+		{"duello_defans_sc", "koruma_duasi", gamedata.FxScDefans},
+	}
+	for _, c := range cases {
+		w := detPvPWorld()
+		pr := fighterOf(t, w, 1, "Rahip", 1, pb.CharacterClass_CLASS_PRIEST, 100, 100)
+		ally := fighterOf(t, w, 2, "Dost", 1, pb.CharacterClass_CLASS_WARRIOR, 103, 100)
+		readScroll(t, w, ally, c.scroll)
+		before := ally.fx.buffSum(gamedata.BuffGroup(c.scFx), time.Now())
+		tc := errorClient(t, pr)
+		mp := pr.MP
+		cast(w, pr, c.skill, ally.ID)
+		if !gotError(tc, msgTargetHasScroll) {
+			t.Fatalf("%s → %s: Şifacı'ya uyarı gitmeli", c.scroll, c.skill)
+		}
+		if pr.MP != mp || !pr.cooldowns[c.skill].IsZero() || !pr.gcdUntil.IsZero() {
+			t.Fatalf("%s → %s: MP ve bekleme harcanmamalı (MP %d → %d, bekleme %v)", c.scroll, c.skill, mp, pr.MP, pr.cooldowns[c.skill])
+		}
+		if !ally.fx.has(c.scFx, time.Now()) || ally.fx.buffSum(gamedata.BuffGroup(c.scFx), time.Now()) != before ||
+			ally.fx.has(gamedata.BuffLockedBy(c.scFx), time.Now()) {
+			t.Fatalf("%s → %s: SC kalmalı, Şifacı buff'ı eklenmemeli: %v", c.scroll, c.skill, ally.Effects)
+		}
+	}
+}
+
+// Üzerinde aynı türden Şifacı buff'ı varken SC okunmaz: uyarı çıkar, parşömen çantada kalır, buff silinmez.
+func TestPriestBuffBlocksScroll(t *testing.T) {
+	cases := []struct{ skill, scroll, priestFx string }{
+		{"kutsama", "can_sc", gamedata.FxSifaciCan},
+		{"koruma_duasi", "defans_sc", gamedata.FxSifaciDefans},
+		{"kutsama", "duello_can_sc", gamedata.FxSifaciCan},
+		{"koruma_duasi", "duello_defans_sc", gamedata.FxSifaciDefans},
+	}
+	for _, c := range cases {
+		w := detPvPWorld()
+		pr := fighterOf(t, w, 1, "Rahip", 1, pb.CharacterClass_CLASS_PRIEST, 100, 100)
+		ally := fighterOf(t, w, 2, "Dost", 1, pb.CharacterClass_CLASS_WARRIOR, 103, 100)
+		cast(w, pr, c.skill, ally.ID)
+		max0, arm0 := ally.MaxHP, ally.dv.Armor
+		tc := errorClient(t, ally)
+		readScroll(t, w, ally, c.scroll)
+		if !gotError(tc, msgHasPriestBuff) {
+			t.Fatalf("%s → %s: oyuncuya uyarı gitmeli", c.skill, c.scroll)
+		}
+		if countItem(ally, c.scroll) != 1 {
+			t.Fatalf("%s → %s: parşömen çantadan düşmemeli", c.skill, c.scroll)
+		}
+		if !ally.fx.has(c.priestFx, time.Now()) || ally.MaxHP != max0 || ally.dv.Armor != arm0 {
+			t.Fatalf("%s → %s: Şifacı buff'ı silinmemeli, değerler değişmemeli: %v", c.skill, c.scroll, ally.Effects)
+		}
+	}
+}
+
+// Atak SC'nin Şifacı karşılığı yok: Kutsama ve Koruma Duası üstteyken de okunur; öbür kilitler türe göredir
+// (Can buff'ı Defans SC'yi, Defans buff'ı Can SC'yi engellemez).
+func TestAttackScrollNeverBlocked(t *testing.T) {
+	w := detPvPWorld()
+	pr := fighterOf(t, w, 1, "Rahip", 1, pb.CharacterClass_CLASS_PRIEST, 100, 100)
+	ally := fighterOf(t, w, 2, "Dost", 1, pb.CharacterClass_CLASS_WARRIOR, 103, 100)
+	other := fighterOf(t, w, 3, "Oteki", 1, pb.CharacterClass_CLASS_WARRIOR, 101, 100)
+	cast(w, pr, "kutsama", ally.ID)
+	cast(w, pr, "koruma_duasi", ally.ID)
 	readScroll(t, w, ally, "atak_sc")
-	if len(ally.Effects) != 3 {
-		t.Fatalf("üç tip birlikte durmalı: %v", ally.Effects)
+	if countItem(ally, "atak_sc") != 0 || !ally.fx.has(gamedata.FxScAtak, time.Now()) {
+		t.Fatal("Atak SC Şifacı buff'ları üstteyken de okunmalı")
+	}
+	cast(w, pr, "kutsama", other.ID)
+	readScroll(t, w, other, "defans_sc")
+	if !other.fx.has(gamedata.FxScDefans, time.Now()) || !other.fx.has(gamedata.FxSifaciCan, time.Now()) {
+		t.Fatalf("Kutsama Defans SC'yi engellememeli: %v", other.Effects)
+	}
+	cast(w, pr, "koruma_duasi", ally.ID) // aynı türden Şifacı buff'ı yenilenebilir
+	if !ally.fx.has(gamedata.FxSifaciDefans, time.Now()) {
+		t.Fatal("Şifacı kendi buff'ını yenileyebilmeli")
+	}
+}
+
+// Savaş Narası ile Atak SC üst üste binmez: ikisi birlikteyken fiziksel saldırı yalnız %10 artar; Narası Atak SC'li
+// oyuncuya da basılır, hiçbir şey silinmez (Yavuz isteği 18.12.2026).
+func TestWarCryAndAttackScrollDoNotStack(t *testing.T) {
+	w := detPvPWorld()
+	war := fighterOf(t, w, 1, "Savas", 1, pb.CharacterClass_CLASS_WARRIOR, 100, 100)
+	ally := fighterOf(t, w, 2, "Dost", 1, pb.CharacterClass_CLASS_WARRIOR, 102, 100)
+	m := testMonster(w, "kara_ayi", 98.5, 100)
+	m.HP, m.MaxHP = 1_000_000, 1_000_000
+	phys := func(p *Player) float64 {
+		f := p.fighter()
+		return float64(f.Attack) * f.PhysMul
+	}
+	base := phys(ally)
+	want := base * 1.1
+	readScroll(t, w, ally, "atak_sc")
+	if got := phys(ally); math.Abs(got-want) > 1 {
+		t.Fatalf("yalnız Atak SC: %.0f → %.0f (beklenen %.0f)", base, got, want)
+	}
+	tc := errorClient(t, war)
+	cast(w, war, "savas_narasi", 0)
+	if gotError(tc, msgTargetHasScroll) || gotError(tc, msgHasPriestBuff) {
+		t.Fatal("Narası için uyarı çıkmamalı")
+	}
+	now := time.Now()
+	if !ally.fx.has(gamedata.FxScAtak, now) || ally.fx.sumPos(gamedata.FxAttack, now) == 0 {
+		t.Fatalf("Narası Atak SC'li oyuncuya basılmalı, ikisi de üstte kalmalı: %v", ally.Effects)
+	}
+	if got := phys(ally); math.Abs(got-want) > 1 {
+		t.Fatalf("Narası + Atak SC: fiziksel saldırı %%10'u geçmemeli: %.0f → %.0f (beklenen %.0f)", base, got, want)
+	}
+	if got := phys(war); math.Abs(got-want) > 1 {
+		t.Fatalf("yalnız Narası: %.0f (beklenen %.0f)", got, want)
+	}
+	// Narası bitince Atak SC yine %10 verir.
+	later := now.Add(21 * time.Second)
+	if f := ally.fx.buffSum(gamedata.BuffAtak, later) - ally.fx.sumPos(gamedata.FxAttack, later); math.Abs(f-0.1) > 1e-9 {
+		t.Fatalf("Narası düşünce Atak SC'nin %%10'u kalmalı: %v", f)
+	}
+	// Vuruş hesabında da aynı: Narası + Atak SC'li vuruş yalnız Narası'lı vuruşa eşit.
+	a, _ := rollHit(w.data, w.rng, ally.fighter(), m.fighter(), 1.8, 0, "")
+	b, _ := rollHit(w.data, w.rng, war.fighter(), m.fighter(), 1.8, 0, "")
+	if a != b {
+		t.Fatalf("Narası + Atak SC (%d) ile yalnız Narası (%d) aynı vurmalı", a, b)
 	}
 }
 

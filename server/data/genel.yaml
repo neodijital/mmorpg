@@ -245,11 +245,15 @@ pvp:
 # Buff katmanı (Yavuz isteği 17.12.2026, Rise/Knight Online tarzı). Üç buff parşömeni (SC) var: Atak, Defans, Can;
 # üçü aynı anda kullanılabilir. Şifacı parti üyelerine yalnız Can ve Defans buff'ı verir (yetenekler.yaml: kutsama,
 # koruma_duasi). Can SC ile Şifacı'nın Can buff'ı aynı tiptir, Defans SC ile Defans buff'ı aynı tiptir: aynı tipten
-# biri üstündeyken öbürü eklenmez (en yüksek olan kalır, eşitse yenisi süreyi yeniler). Atak SC her zaman tek başına.
-# Ölünce hepsi düşer. Değerler seviyeye göre değişmez. SC'ler şimdilik yalnız GM /ver sc ile verilir.
+# biri üstündeyken öbürü basılamaz (Yavuz isteği 18.12.2026): hedefte Can/Defans SC varken Şifacı o buff'ı veremez
+# (MP ve bekleme harcanmaz), üstünde Şifacı'nın Can/Defans buff'ı varken o türden SC okunamaz (parşömen harcanmaz);
+# var olan buff silinmez. SC ile SC'nin, Şifacı buff'ı ile Şifacı buff'ının karşılaşmasında en yüksek olan kalır
+# (eşitse yenisi süreyi yeniler). Atak SC'nin Şifacı karşılığı yok, her zaman basılır; Savaşçı'nın Savaş Narası ile
+# üst üste binmez: ikisi birlikteyken fiziksel saldırıya yalnız büyüğü sayılır (toplam %10). Ölünce hepsi düşer. Değerler seviyeye göre değişmez. SC'ler şimdilik yalnız GM /ver sc ile verilir.
 # Kaynak: 60. seviye, test botlarının donanımı (Kadim +5, Kadim takılar): ortalama can 1966, defans 417.
 buff:
-  sure: 600         # saniye (10 dk) — Yavuz isteği 17.12.2026
+  sc_sure_dk: 60    # dakika: Atak/Defans/Can SC ve düello sürümleri — Yavuz isteği 18.12.2026 (önce 10)
+  skill_sure_dk: 10 # dakika: Şifacı'nın Kutsama ve Koruma Duası buff'ları — Yavuz isteği 18.12.2026
   # Atak SC: fiziksel saldırı bu oranda artar (normal vuruş ve elementsiz skill'ler: Savaşçı, Çevik).
   # Büyü hasarını (elementli skill'ler) artırmaz.
   atak_orani: 0.10  # Claude önerisi 17.12.2026, iç testte ayarlanacak

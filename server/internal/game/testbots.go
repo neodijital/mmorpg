@@ -682,7 +682,7 @@ func (w *World) botBuffAllies(p *Player, h *gamedata.Harita, now time.Time) bool
 		rng := w.skillRange(p, sk)
 		for _, op := range w.players {
 			if op.Dead || op.Faction != p.Faction || !h.Contains(op.X, op.Z) || !within(p.X, p.Z, op.X, op.Z, rng) ||
-				op.fx.buffSum(g, now) >= w.data.Genel.Buff.Value(sk.Etkiler[0].Tur) {
+				op.fx.buffSum(g, now) >= w.data.Genel.Buff.Value(sk.Etkiler[0].Tur) || op.fx.buffLocked(sk.Etkiler[0].Tur, now) {
 				continue
 			}
 			w.castBot(p, sk, op.ID, nil)
