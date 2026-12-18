@@ -14,7 +14,7 @@ bazılarına köşede küçük bir ikinci ikon (rozet) kondu. Üretim aracı ve 
 |---|---|---|
 | Caro Asercion | — | 2 |
 | DarkZaitzev | http://darkzaitzev.deviantart.com | 3 |
-| Delapouite | https://delapouite.com | 76 |
+| Delapouite | https://delapouite.com | 78 |
 | Kier Heyl | — | 1 |
 | Lorc | https://lorcblog.blogspot.com | 109 |
 | Lucas | — | 4 |
@@ -47,6 +47,7 @@ Lisans metni: https://creativecommons.org/licenses/by/3.0/legalcode
 | Huntbow | `avci_yayi.png` | [bow-arrow](https://game-icons.net/1x1/delapouite/bow-arrow.html) (Delapouite) |  |
 | Viperon | `kristal_asa.png` | [crystal-wand](https://game-icons.net/1x1/lorc/crystal-wand.html) (Lorc) |  |
 | Tusk | `kutsal_topuz.png` | [flanged-mace](https://game-icons.net/1x1/delapouite/flanged-mace.html) (Delapouite) |  |
+| Bruxor | `tunc_gurz.png` | [warhammer](https://game-icons.net/1x1/delapouite/warhammer.html) (Delapouite) | [biceps](https://game-icons.net/1x1/delapouite/biceps.html) (Delapouite) |
 | Kumaş Zırh | `kumas_zirh.png` | [shirt](https://game-icons.net/1x1/lucasms/shirt.html) (Lucas) |  |
 | Kumaş Cübbe | `kumas_cubbe.png` | [kimono](https://game-icons.net/1x1/delapouite/kimono.html) (Delapouite) |  |
 | Deri Zırh | `deri_zirh.png` | [leather-vest](https://game-icons.net/1x1/lorc/leather-vest.html) (Lorc) |  |
@@ -140,6 +141,7 @@ Lisans metni: https://creativecommons.org/licenses/by/3.0/legalcode
 | Gümüş Kumaş Eldiven | `gumus_kumas_eldiven.png` | [glowing-hands](https://game-icons.net/1x1/lorc/glowing-hands.html) (Lorc) |  |
 | Gümüş Sandalet | `gumus_sandalet.png` | [ballerina-shoes](https://game-icons.net/1x1/delapouite/ballerina-shoes.html) (Delapouite) |  |
 | Lobran | `gumus_topuz.png` | [flail](https://game-icons.net/1x1/delapouite/flail.html) (Delapouite) |  |
+| Crushel | `demir_gurz.png` | [warhammer](https://game-icons.net/1x1/delapouite/warhammer.html) (Delapouite) | [biceps](https://game-icons.net/1x1/delapouite/biceps.html) (Delapouite) |
 | Gümüş Pullu Zırh | `gumus_pullu_zirh.png` | [mail-shirt](https://game-icons.net/1x1/lorc/mail-shirt.html) (Lorc) |  |
 | Gümüş Pullu Kask | `gumus_pullu_kask.png` | [spartan-helmet](https://game-icons.net/1x1/delapouite/spartan-helmet.html) (Delapouite) |  |
 | Gümüş Pullu Eldiven | `gumus_pullu_eldiven.png` | [hand-bandage](https://game-icons.net/1x1/delapouite/hand-bandage.html) (Delapouite) |  |
@@ -177,6 +179,7 @@ Lisans metni: https://creativecommons.org/licenses/by/3.0/legalcode
 | Mithril Kumaş Eldiven | `mithril_kumas_eldiven.png` | [magic-palm](https://game-icons.net/1x1/lorc/magic-palm.html) (Lorc) |  |
 | Mithril Sandalet | `mithril_sandalet.png` | [wingfoot](https://game-icons.net/1x1/lorc/wingfoot.html) (Lorc) |  |
 | Smiter | `mithril_topuz.png` | [flat-hammer](https://game-icons.net/1x1/lorc/flat-hammer.html) (Lorc) |  |
+| Vorhamm | `celik_gurz.png` | [warhammer](https://game-icons.net/1x1/delapouite/warhammer.html) (Delapouite) | [biceps](https://game-icons.net/1x1/delapouite/biceps.html) (Delapouite) |
 | Mithril Pullu Zırh | `mithril_pullu_zirh.png` | [plastron](https://game-icons.net/1x1/lorc/plastron.html) (Lorc) |  |
 | Mithril Pullu Kask | `mithril_pullu_kask.png` | [light-helm](https://game-icons.net/1x1/delapouite/light-helm.html) (Delapouite) |  |
 | Mithril Pullu Eldiven | `mithril_pullu_eldiven.png` | [gauntlet](https://game-icons.net/1x1/delapouite/gauntlet.html) (Delapouite) | [holy-symbol](https://game-icons.net/1x1/lorc/holy-symbol.html) (Lorc) |
@@ -214,6 +217,7 @@ Lisans metni: https://creativecommons.org/licenses/by/3.0/legalcode
 | Rünlü Kumaş Eldiven | `runlu_kumas_eldiven.png` | [glowing-hands](https://game-icons.net/1x1/lorc/glowing-hands.html) (Lorc) |  |
 | Rünlü Sandalet | `runlu_sandalet.png` | [ballerina-shoes](https://game-icons.net/1x1/delapouite/ballerina-shoes.html) (Delapouite) |  |
 | Totarion | `runlu_topuz.png` | [flail](https://game-icons.net/1x1/delapouite/flail.html) (Delapouite) |  |
+| Thundrax | `runlu_gurz.png` | [warhammer](https://game-icons.net/1x1/delapouite/warhammer.html) (Delapouite) | [biceps](https://game-icons.net/1x1/delapouite/biceps.html) (Delapouite) |
 | Rünlü Pullu Zırh | `runlu_pullu_zirh.png` | [mail-shirt](https://game-icons.net/1x1/lorc/mail-shirt.html) (Lorc) |  |
 | Rünlü Pullu Kask | `runlu_pullu_kask.png` | [spartan-helmet](https://game-icons.net/1x1/delapouite/spartan-helmet.html) (Delapouite) |  |
 | Rünlü Pullu Eldiven | `runlu_pullu_eldiven.png` | [hand-bandage](https://game-icons.net/1x1/delapouite/hand-bandage.html) (Delapouite) |  |
@@ -251,6 +255,7 @@ Lisans metni: https://creativecommons.org/licenses/by/3.0/legalcode
 | Yıldız Çeliği Kumaş Eldiven | `yildiz_kumas_eldiven.png` | [magic-palm](https://game-icons.net/1x1/lorc/magic-palm.html) (Lorc) |  |
 | Yıldız Çeliği Sandalet | `yildiz_sandalet.png` | [wingfoot](https://game-icons.net/1x1/lorc/wingfoot.html) (Lorc) |  |
 | Ironpact | `yildiz_topuz.png` | [flat-hammer](https://game-icons.net/1x1/lorc/flat-hammer.html) (Lorc) |  |
+| Ragnor | `yildiz_gurz.png` | [warhammer](https://game-icons.net/1x1/delapouite/warhammer.html) (Delapouite) | [biceps](https://game-icons.net/1x1/delapouite/biceps.html) (Delapouite) |
 | Yıldız Çeliği Pullu Zırh | `yildiz_pullu_zirh.png` | [plastron](https://game-icons.net/1x1/lorc/plastron.html) (Lorc) |  |
 | Yıldız Çeliği Pullu Kask | `yildiz_pullu_kask.png` | [light-helm](https://game-icons.net/1x1/delapouite/light-helm.html) (Delapouite) |  |
 | Yıldız Çeliği Pullu Eldiven | `yildiz_pullu_eldiven.png` | [gauntlet](https://game-icons.net/1x1/delapouite/gauntlet.html) (Delapouite) |  |
@@ -288,6 +293,7 @@ Lisans metni: https://creativecommons.org/licenses/by/3.0/legalcode
 | Göksel Kumaş Eldiven | `goksel_kumas_eldiven.png` | [glowing-hands](https://game-icons.net/1x1/lorc/glowing-hands.html) (Lorc) |  |
 | Göksel Sandalet | `goksel_sandalet.png` | [ballerina-shoes](https://game-icons.net/1x1/delapouite/ballerina-shoes.html) (Delapouite) |  |
 | Hellcrush | `goksel_topuz.png` | [flail](https://game-icons.net/1x1/delapouite/flail.html) (Delapouite) |  |
+| Doomcrest | `goksel_gurz.png` | [warhammer](https://game-icons.net/1x1/delapouite/warhammer.html) (Delapouite) | [biceps](https://game-icons.net/1x1/delapouite/biceps.html) (Delapouite) |
 | Göksel Pullu Zırh | `goksel_pullu_zirh.png` | [mail-shirt](https://game-icons.net/1x1/lorc/mail-shirt.html) (Lorc) |  |
 | Göksel Pullu Kask | `goksel_pullu_kask.png` | [spartan-helmet](https://game-icons.net/1x1/delapouite/spartan-helmet.html) (Delapouite) |  |
 | Göksel Pullu Eldiven | `goksel_pullu_eldiven.png` | [hand-bandage](https://game-icons.net/1x1/delapouite/hand-bandage.html) (Delapouite) |  |
