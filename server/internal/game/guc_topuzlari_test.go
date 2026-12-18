@@ -191,7 +191,7 @@ func TestBotPicksStrMace(t *testing.T) {
 			t.Errorf("sv%d Güç'lü Sağlıkçı botu %s almalı, aldı %s", r.sv, r.kod, got)
 		}
 		p.alloc = gamedata.Stats{Zeka: 200}
-		w.equipBotGear(p, r.sv, 0, botSifa)
+		w.equipBotGear(p, r.sv, 0, "")
 		if got := p.inv.Equip[pb.EquipSlot_EQUIP_WEAPON]; got != r.zekaTopuzu {
 			t.Errorf("sv%d Zekâ'lı Sağlıkçı botu %s almalı, aldı %s", r.sv, r.zekaTopuzu, got)
 		}
