@@ -1,16 +1,15 @@
-// Karakter penceresinin solundaki ekipman bölümü: ortada kendi karakterimizin 3B modeli (giydiği eşyalarla, parmakla
-// sağa sola çevrilir), etrafında takılı eşya yuvaları vücuttaki yerlerine göre dizili:
+// Karakter ve çanta pencerelerindeki ekipman bölümü: ortada kendi karakterimizin 3B modeli (giydiği eşyalarla,
+// parmakla sağa sola çevrilir), iki yanında takılı eşya yuvaları Yavuz'un krokisine göre dizili (18.12.2026):
 //
-//                 [Kask]
-//   [Küpe 1]                [Küpe 2]      baş hizası
-//   [Kolye]      karakter   [Zırh]        boyun / göğüs
-//   [Silah]                 [Kemer]       el / bel
-//   [Yüzük 1]               [Yüzük 2]     parmaklar
-//   [Eldiven]               [Çizme]
+//   [Kask]                  [Küpe 1][Küpe 2]
+//   [Zırh]                      [Kolye]
+//   [Eldiven]   karakter        [Kemer]
+//   [Çizme]                 [Yüzük 1][Yüzük 2]
+//   [Silah]
 //
-// Karakter bize baktığı için sağ eli ekranın solunda: 1 numaralı küpe/yüzük sol sütunda ve karakterin sağ kulağında /
-// sağ elinde görünür (CharacterGear.cs). Yuvaya dokununca eşyanın bilgisi ve "Çıkar"; çantadan sürüklenen eşya
-// buraya bırakılınca takılır (Group = "takili", InventoryWindow.Dropped).
+// Sol sütun tek, sağ sütun iki yuva genişliğinde; küpe ve yüzükler sağda yan yana, kolye ve kemer onların ortasında.
+// Hangi küpe/yüzüğün karakterin hangi kulağında / elinde göründüğü CharacterGear.cs'de. Yuvaya dokununca eşyanın
+// bilgisi ve "Çıkar"; çantadan sürüklenen eşya buraya bırakılınca takılır (Group = "takili", InventoryWindow.Dropped).
 
 using System;
 using System.Collections.Generic;
@@ -20,19 +19,27 @@ using Mmo.Net.Proto;
 
 public partial class EquipDoll : PanelContainer
 {
-    public const float Width = 500;
-    const float SlotSize = 100;
+    public const float Width = 560;
+    const float Gap = 10;
 
-    /// Yuva ve panel içindeki yeri (yuvanın ortası, genişlik/yükseklik oranı).
-    static readonly (EquipSlot slot, float x, float y)[] Layout =
+    /// Sol sütun yukarıdan aşağı.
+    static readonly EquipSlot[] LeftColumn =
+        { EquipSlot.EquipHelmet, EquipSlot.EquipArmor, EquipSlot.EquipGloves, EquipSlot.EquipBoots, EquipSlot.EquipWeapon };
+
+    /// Sağ sütun yukarıdan aşağı: her satırda bir (ortada) ya da iki (yan yana) yuva.
+    static readonly EquipSlot[][] RightColumn =
     {
-        (EquipSlot.EquipHelmet, 0.5f, 0.085f),
-        (EquipSlot.EquipEarring1, 0.11f, 0.12f), (EquipSlot.EquipEarring2, 0.89f, 0.12f),
-        (EquipSlot.EquipNecklace, 0.11f, 0.31f), (EquipSlot.EquipArmor, 0.89f, 0.31f),
-        (EquipSlot.EquipWeapon, 0.11f, 0.50f), (EquipSlot.EquipBelt, 0.89f, 0.50f),
-        (EquipSlot.EquipRing1, 0.11f, 0.69f), (EquipSlot.EquipRing2, 0.89f, 0.69f),
-        (EquipSlot.EquipGloves, 0.11f, 0.88f), (EquipSlot.EquipBoots, 0.89f, 0.88f),
+        new[] { EquipSlot.EquipEarring1, EquipSlot.EquipEarring2 },
+        new[] { EquipSlot.EquipNecklace },
+        new[] { EquipSlot.EquipBelt },
+        new[] { EquipSlot.EquipRing1, EquipSlot.EquipRing2 },
     };
+
+    static IEnumerable<EquipSlot> AllSlots()
+    {
+        foreach (var s in LeftColumn) yield return s;
+        foreach (var row in RightColumn) foreach (var s in row) yield return s;
+    }
 
     readonly Dictionary<EquipSlot, ItemSlot> _slots = new Dictionary<EquipSlot, ItemSlot>();
     readonly Control _area;
@@ -45,10 +52,11 @@ public partial class EquipDoll : PanelContainer
 
     GameClient Client => NetworkManager.Instance.Client;
 
-    public EquipDoll()
+    /// height 0: bulunduğu sütunu boyuna doldurur (karakter penceresi); değilse o yükseklikte durur (çanta).
+    public EquipDoll(float height = 0)
     {
-        CustomMinimumSize = new Vector2(Width, 0);
-        SizeFlagsVertical = SizeFlags.ExpandFill;
+        CustomMinimumSize = new Vector2(Width, height);
+        SizeFlagsVertical = height > 0 ? SizeFlags.ShrinkBegin : SizeFlags.ExpandFill;
         var sb = new StyleBoxFlat { BgColor = new Color(0, 0, 0, 0.22f) };
         sb.SetCornerRadiusAll(14);
         sb.SetContentMarginAll(10);
@@ -87,9 +95,9 @@ public partial class EquipDoll : PanelContainer
         cam.Transform = new Transform3D(Basis.Identity, new Vector3(0, 1.05f, 4.6f)).LookingAt(new Vector3(0, 0.98f, 0), Vector3.Up);
         _viewBox.GuiInput += ViewInput;
 
-        foreach (var (slot, _, _) in Layout)
+        foreach (var slot in AllSlots())
         {
-            var s = new ItemSlot(SlotSize) { EmptyText = GameDB.SlotName(slot), Group = "takili", Index = (int)slot };
+            var s = new ItemSlot(90) { EmptyText = GameDB.SlotName(slot), Group = "takili", Index = (int)slot };
             var es = slot;
             s.Tapped += () => SlotPressed(es);
             _area.AddChild(s);
@@ -100,22 +108,45 @@ public partial class EquipDoll : PanelContainer
         _area.Resized += Arrange;
     }
 
-    /// Yuvaları ve karakter alanını panelin boyuna göre yerleştirir.
+    /// Yuvaları ve karakter alanını panelin boyuna göre yerleştirir: yuva boyu sol sütundaki 5 yuvanın panele
+    /// sığmasına göre (en çok 100), karakter iki sütunun arasında kalan yerde.
     void Arrange()
     {
         var size = _area.Size;
-        foreach (var (slot, x, y) in Layout)
+        float slot = Mathf.Clamp((size.Y - 30 - Gap * (LeftColumn.Length - 1)) / LeftColumn.Length, 60, 100);
+        float colH = slot * LeftColumn.Length + Gap * (LeftColumn.Length - 1);
+        float top = Mathf.Max(0, (size.Y - 30 - colH) / 2);
+        float step = slot + Gap;
+        for (int i = 0; i < LeftColumn.Length; i++)
+            Place(_slots[LeftColumn[i]], new Vector2(0, top + i * step), slot);
+
+        // Sağ sütun iki yuva genişliğinde; satırlar sol sütunun ilk ve son yuvasının arasına eşit dağılır.
+        float rightW = slot * 2 + Gap, rightX = size.X - rightW;
+        float rowStep = (colH - slot) / (RightColumn.Length - 1);
+        for (int r = 0; r < RightColumn.Length; r++)
         {
-            var s = _slots[slot];
-            s.Size = new Vector2(SlotSize, SlotSize);
-            s.Position = new Vector2(x * size.X, y * size.Y) - s.Size / 2;
+            var row = RightColumn[r];
+            float y = top + r * rowStep;
+            float x = row.Length == 1 ? rightX + (rightW - slot) / 2 : rightX;
+            foreach (var es in row)
+            {
+                Place(_slots[es], new Vector2(x, y), slot);
+                x += slot + Gap;
+            }
         }
-        // Karakter iki sütunun arasında, kaskın altından çizmelerin hizasına kadar.
-        float side = SlotSize + 18;
-        _viewBox.Position = new Vector2(side, SlotSize * 0.75f);
-        _viewBox.Size = new Vector2(Mathf.Max(10, size.X - side * 2), Mathf.Max(10, size.Y - SlotSize * 0.75f - 26));
-        _hint.Position = new Vector2(0, size.Y - 30);
-        _hint.Size = new Vector2(size.X, 28);
+
+        float l = slot + 8, rr = rightX - 8;
+        _viewBox.Position = new Vector2(l, 0);
+        _viewBox.Size = new Vector2(Mathf.Max(10, rr - l), Mathf.Max(10, size.Y - 26));
+        _hint.Position = new Vector2(l, size.Y - 30);
+        _hint.Size = new Vector2(Mathf.Max(10, rr - l), 28);
+    }
+
+    static void Place(ItemSlot s, Vector2 pos, float slot)
+    {
+        s.CustomMinimumSize = new Vector2(slot, slot);
+        s.Size = new Vector2(slot, slot);
+        s.Position = pos;
     }
 
     void ViewInput(InputEvent e)
