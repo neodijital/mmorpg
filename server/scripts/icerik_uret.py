@@ -144,7 +144,7 @@ def acc_stats(tur, T):
 # Elde görünen 3B silah modeli (client-godot/Silahlar/<model>.glb). Burada üretilen eşyalardan modeli olanlar;
 # dosya yeniden üretilince model alanı kaybolmasın diye. Diğer eşyaların modeli esyalar.yaml'da elle yazılı.
 SILAH_MODELI = {
-    "mithril_hancer": "hancer_buz", "mithril_topuz": "topuz_buz", "runlu_kilic": "kilic_runlu",
+    "mithril_hancer": "hancer_buz", "mithril_topuz": "topuz_buz", "celik_gurz": "topuz_buz", "runlu_kilic": "kilic_runlu",
     "cadi_asasi": "asa_yesil", "akrep_ignesi_hancer": "hancer_yesil", "usta_cekici_topuz": "cekic_safir",
     "efsane_akinci_silahi": "hancer_kor",
     "goksel_kilic": "kilic_pembe", "goksel_hancer": "hancer_pembe", "goksel_asa": "asa_pembe",
@@ -239,11 +239,29 @@ SILAH_ADLARI = {
     "runlu_yay": ("Galebow", "cev", 150),
     "yildiz_yay": ("Starshot", "cev", 185),
     "goksel_yay": ("Skypiercer", "cev", 200),
+    # Atak Sağlıkçısı Güç topuzları (Yavuz kararı 18.12.2026): saldırı aynı kademedeki Zekâ topuzununki. 10. kademe
+    # (Bruxor) esyalar.yaml'da elle (Tusk'un yanında).
+    "tunc_gurz": ("Bruxor", "guc", 45),
+    "demir_gurz": ("Crushel", "guc", 80),
+    "celik_gurz": ("Vorhamm", "guc", 115),
+    "runlu_gurz": ("Thundrax", "guc", 150),
+    "yildiz_gurz": ("Ragnor", "guc", 185),
+    "goksel_gurz": ("Doomcrest", "guc", 200),
 }
 # Yay: aynı kademedeki hançerin saldırısı × YAY_SALDIRI (yay daha yavaş vurur, genel.yaml → yay.saldiri_araligi 1,6 sn;
 # saniyedeki hasar hançerin ~%89'u, uzaktan vurmanın bedeli). Model gelene kadar yer tutucu yay.
 YAY_SALDIRI = 1.1
 YAY_MODELI = "yay_yer_tutucu"
+# Güç topuzu kodu (kademe → kod). Havuzlarda aynı kademenin Zekâ topuzuyla ağırlığı paylaşır (10 → 5 + 5), böylece
+# havuz toplamı ve başka eşyaların düşme şansı değişmez (Yavuz kararı 18.12.2026).
+GUC_TOPUZ = {20: "demir_gurz", 30: "celik_gurz", 40: "runlu_gurz", 50: "yildiz_gurz", 60: "goksel_gurz"}
+GUC_TOPUZ_YORUM = "Atak Sağlıkçısı Güç topuzu, Yavuz kararı 18.12.2026"
+# Havuzdaki ağırlığı 10 olmayan eşyalar (kod → ağırlık). Zekâ topuzları ile Güç topuzları yarı yarıya.
+HAVUZ_AGIRLIGI = {k: 5 for k in GUC_TOPUZ.values()} | {f"{TIERS[T][0]}_topuz": 5 for T in GUC_TOPUZ}
+
+
+def agirlik(kod):
+    return HAVUZ_AGIRLIGI.get(kod, 10)
 # Silahı kaldırılan kademeler: bu kademelerde silah üretilmez, havuzlarına bir üst kademenin silahı girer
 # (kalkan silahların kayıtları sunucuda bir alt kademeye göç eder: gamedata.WeaponMigration).
 SILAHSIZ_KADEMELER = {15, 25, 35, 45, 55}
@@ -272,7 +290,8 @@ def yitem(d):
         elif v is True:
             v = "true"
         parts.append(f"{k}: {v}")
-    return "  - { " + ", ".join(parts) + " }"
+    line = "  - { " + ", ".join(parts) + " }"
+    return line + (f"  # {d['yorum']}" if d.get("yorum") else "")
 
 
 def tier_items():
@@ -286,6 +305,8 @@ def tier_items():
                 lst.append(dict(kod=f"{TIERS[T + 5][0]}_{wk}", yalniz_havuz=True))
                 if cls == "cevik":
                     lst.append(dict(kod=f"{TIERS[T + 5][0]}_yay", yalniz_havuz=True))
+                if cls == "saglikci":
+                    lst.append(dict(kod=GUC_TOPUZ[T + 5], yalniz_havuz=True))
             else:
                 lst.append(dict(kod=f"{mk}_{wk}", ad=f"{mad} {wad}", tur="silah", siniflar=[cls], seviye=T,
                                 saldiri=weapon_atk(T, cls), fiyat=PRICE["silah"] * T * T, dukkanda=T in SHOP_TIERS,
@@ -295,6 +316,10 @@ def tier_items():
                                     seviye=T, saldiri=round(weapon_atk(T, cls) * YAY_SALDIRI),
                                     fiyat=PRICE["silah"] * T * T, dukkanda=T in SHOP_TIERS, model=YAY_MODELI,
                                     renk=renk))
+                if cls == "saglikci":
+                    lst.append(dict(kod=GUC_TOPUZ[T], ad=f"{mad} Gürz", tur="silah", siniflar=[cls], seviye=T,
+                                    saldiri=weapon_atk(T, cls), fiyat=PRICE["silah"] * T * T, dukkanda=T in SHOP_TIERS,
+                                    renk=renk, yorum=GUC_TOPUZ_YORUM))
             for tur, pk, pad, coef in parts:
                 it = dict(kod=f"{mk}_{pk}", ad=f"{mad} {pad}", tur=tur, siniflar=[cls], seviye=T,
                           zirh=armor_val(T, cls, coef), fiyat=PRICE[tur] * T * T, dukkanda=T in SHOP_TIERS, renk=renk)
@@ -780,13 +805,13 @@ def main():
         items.append(f"\n  # ---- Kademe {T}: {TIERS[T][1]} ({'dükkân ve ' if T in SHOP_TIERS else ''}canavarlar) ----")
         items += [yitem(x) for x in lst if not x.get("yalniz_havuz")]
         pools.append(f"  - kod: normal_k{T}\n    esyalar:\n" +
-                     "\n".join(f"      - {{ esya: {x['kod']}, agirlik: 10 }}" for x in lst))
+                     "\n".join(f"      - {{ esya: {x['kod']}, agirlik: {agirlik(x['kod'])} }}" for x in lst))
     ai = acc_items()
     for T, lst in ai.items():
         items.append(f"\n  # ---- Takılar {T}: {METALS[T][1]} (Yakut Güç, Zümrüt Çeviklik, Safir Zekâ, Kehribar Dayanıklılık) ----")
         items += [yitem(x) for x in lst]
         pools.append(f"  - kod: aks_k{T}\n    esyalar:\n" +
-                     "\n".join(f"      - {{ esya: {x['kod']}, agirlik: 10 }}" for x in lst))
+                     "\n".join(f"      - {{ esya: {x['kod']}, agirlik: {agirlik(x['kod'])} }}" for x in lst))
 
     mons, areas = [], []
     for zone, ms in ZONES:
@@ -827,7 +852,7 @@ def main():
     for kod, lst in upools.items():
         pools.append(f"  - kod: {kod}\n    esyalar:\n" + "\n".join(f"      - {{ esya: {x}, agirlik: 10 }}" for x in lst))
     for kod, lst in EXTRA_POOLS.items():
-        pools.append(f"  - kod: {kod}\n    esyalar:\n" + "\n".join(f"      - {{ esya: {x}, agirlik: 10 }}" for x in lst))
+        pools.append(f"  - kod: {kod}\n    esyalar:\n" + "\n".join(f"      - {{ esya: {x}, agirlik: {agirlik(x)} }}" for x in lst))
     write_block("esyalar.yaml", "\n".join(items).lstrip("\n"),
                 "  # İçerik planı Aşama 1 ve 2: kademe 15-60 zırhlar ve 20-60 silahlar, takılar, bölgelerin nadir eşyaları,\n"
                 "  # Kahraman ve Efsane unique setleri.")

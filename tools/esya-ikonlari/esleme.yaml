@@ -78,8 +78,11 @@ esyalar:
   # ---- Silahlar: Sağlıkçı (topuz)
   egitim_topuzu:      { ikon: delapouite/wood-club, renk: "#a88a64" }
   kutsal_topuz:       { ikon: delapouite/flanged-mace }
+  tunc_gurz: { ikon: delapouite/warhammer, rozet: delapouite/biceps, rozet_renk: "#e0303c" }  # Güç topuzu (Atak Sağlıkçısı)
   gumus_topuz:        { ikon: delapouite/flail }
+  demir_gurz: { ikon: delapouite/warhammer, rozet: delapouite/biceps, rozet_renk: "#e0303c" }  # Güç topuzu (Atak Sağlıkçısı)
   mithril_topuz:      { ikon: lorc/flat-hammer }
+  celik_gurz: { ikon: delapouite/warhammer, rozet: delapouite/biceps, rozet_renk: "#e0303c" }  # Güç topuzu (Atak Sağlıkçısı)
   otaci_topuzu:       { ikon: delapouite/rod-of-asclepius }
   yasayan_dal_topuz:  { ikon: lorc/tree-branch, renk: "#6aa04a" }
   trol_sefi_topuzu:   { ikon: delapouite/bone-mace, renk: "#d8d0b0" }
@@ -324,6 +327,7 @@ esyalar:
   runlu_kumas_eldiven: { ikon: lorc/glowing-hands }
   runlu_sandalet: { ikon: delapouite/ballerina-shoes }
   runlu_topuz: { ikon: delapouite/flail }
+  runlu_gurz: { ikon: delapouite/warhammer, rozet: delapouite/biceps, rozet_renk: "#e0303c" }  # Güç topuzu (Atak Sağlıkçısı)
   runlu_pullu_zirh: { ikon: lorc/mail-shirt }
   runlu_pullu_kask: { ikon: delapouite/spartan-helmet }
   runlu_pullu_eldiven: { ikon: delapouite/hand-bandage }
@@ -360,6 +364,7 @@ esyalar:
   yildiz_kumas_eldiven: { ikon: lorc/magic-palm }
   yildiz_sandalet: { ikon: lorc/wingfoot }
   yildiz_topuz: { ikon: lorc/flat-hammer }
+  yildiz_gurz: { ikon: delapouite/warhammer, rozet: delapouite/biceps, rozet_renk: "#e0303c" }  # Güç topuzu (Atak Sağlıkçısı)
   yildiz_pullu_zirh: { ikon: lorc/plastron }
   yildiz_pullu_kask: { ikon: delapouite/light-helm }
   yildiz_pullu_eldiven: { ikon: delapouite/gauntlet }
@@ -396,6 +401,7 @@ esyalar:
   goksel_kumas_eldiven: { ikon: lorc/glowing-hands }
   goksel_sandalet: { ikon: delapouite/ballerina-shoes }
   goksel_topuz: { ikon: delapouite/flail }
+  goksel_gurz: { ikon: delapouite/warhammer, rozet: delapouite/biceps, rozet_renk: "#e0303c" }  # Güç topuzu (Atak Sağlıkçısı)
   goksel_pullu_zirh: { ikon: lorc/mail-shirt }
   goksel_pullu_kask: { ikon: delapouite/spartan-helmet }
   goksel_pullu_eldiven: { ikon: delapouite/hand-bandage }

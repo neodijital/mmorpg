@@ -41,9 +41,10 @@ func TestMapsLayoutAndAreas(t *testing.T) {
 	}
 	for _, kod := range []string{"normal_k15", "normal_k20", "normal_k25", "normal_k30",
 		"normal_k35", "normal_k40", "normal_k45", "normal_k50", "normal_k55", "normal_k60"} {
-		// 4 sınıf × (silah + 4 zırh parçası) + Çevik'in yayı (Okçu yolu, 18.12.2026).
-		if p := d.Pools[kod]; p == nil || len(p.Esyalar) != 21 {
-			t.Fatalf("%s havuzunda 21 eşya olmalı", kod)
+		// 4 sınıf × (silah + 4 zırh parçası) + Çevik'in yayı (Okçu yolu, 18.12.2026) + Sağlıkçı'nın Güç topuzu
+		// (Atak Sağlıkçısı, 18.12.2026; Zekâ topuzuyla ağırlığı paylaşır).
+		if p := d.Pools[kod]; p == nil || len(p.Esyalar) != 22 {
+			t.Fatalf("%s havuzunda 22 eşya olmalı", kod)
 		}
 	}
 	// Kül Dağları (34-60): şehirden ve Kanyon'un sonundan geçit, üç dünya bossu, iki unique set.

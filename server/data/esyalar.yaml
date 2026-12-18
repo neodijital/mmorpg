@@ -43,6 +43,7 @@ esyalar:
   - { kod: avci_yayi,      ad: Huntbow, tur: silah, siniflar: [cevik], stat_sarti: { cev: 45 }, silah_turu: yay, seviye: 10, saldiri: 25, fiyat: 1200, dukkanda: true, model: yay_yer_tutucu, renk: "#e0e0f0" }
   - { kod: kristal_asa,    ad: Viperon, tur: silah, siniflar: [buyucu], stat_sarti: { zeka: 45 }, seviye: 10, saldiri: 25, fiyat: 1200, dukkanda: true, model: asa_buz, renk: "#9fe0ff" }
   - { kod: kutsal_topuz,   ad: Tusk, tur: silah, siniflar: [saglikci], stat_sarti: { zeka: 45 }, seviye: 10, saldiri: 23, fiyat: 1200, dukkanda: true, renk: "#ffe08a" }
+  - { kod: tunc_gurz,      ad: Bruxor, tur: silah, siniflar: [saglikci], stat_sarti: { guc: 45 }, seviye: 10, saldiri: 23, fiyat: 1200, dukkanda: true, renk: "#ffe08a" }  # Atak Sağlıkçısı Güç topuzu, Yavuz kararı 18.12.2026
 
   # ---------------- Zırhlar (dükkân) ----------------
   - { kod: kumas_zirh,    ad: Kumaş Zırh,    tur: zirh, siniflar: [savasci, cevik], seviye: 1, zirh: 4, fiyat: 30, dukkanda: true, renk: "#a08060" }
@@ -316,6 +317,7 @@ esyalar:
   - { kod: gumus_kumas_eldiven, ad: Gümüş Kumaş Eldiven, tur: eldiven, siniflar: [buyucu], seviye: 20, zirh: 7, fiyat: 1600, dukkanda: true, renk: "#d0d4dc" }
   - { kod: gumus_sandalet, ad: Gümüş Sandalet, tur: cizme, siniflar: [buyucu], seviye: 20, zirh: 7, fiyat: 1600, dukkanda: true, renk: "#d0d4dc" }
   - { kod: gumus_topuz, ad: Lobran, tur: silah, siniflar: [saglikci], stat_sarti: { zeka: 80 }, seviye: 20, saldiri: 46, fiyat: 4800, dukkanda: true, renk: "#d0d4dc" }
+  - { kod: demir_gurz, ad: Crushel, tur: silah, siniflar: [saglikci], stat_sarti: { guc: 80 }, seviye: 20, saldiri: 46, fiyat: 4800, dukkanda: true, renk: "#d0d4dc" }  # Atak Sağlıkçısı Güç topuzu, Yavuz kararı 18.12.2026
   - { kod: gumus_pullu_zirh, ad: Gümüş Pullu Zırh, tur: zirh, siniflar: [saglikci], seviye: 20, zirh: 35, zeka: 4, fiyat: 4000, dukkanda: true, renk: "#d0d4dc" }
   - { kod: gumus_pullu_kask, ad: Gümüş Pullu Kask, tur: kask, siniflar: [saglikci], seviye: 20, zirh: 13, zeka: 2, fiyat: 2000, dukkanda: true, renk: "#d0d4dc" }
   - { kod: gumus_pullu_eldiven, ad: Gümüş Pullu Eldiven, tur: eldiven, siniflar: [saglikci], seviye: 20, zirh: 10, fiyat: 1600, dukkanda: true, renk: "#d0d4dc" }
@@ -357,6 +359,7 @@ esyalar:
   - { kod: mithril_kumas_eldiven, ad: Mithril Kumaş Eldiven, tur: eldiven, siniflar: [buyucu], seviye: 30, zirh: 11, fiyat: 3600, dukkanda: true, renk: "#8fd0e0" }
   - { kod: mithril_sandalet, ad: Mithril Sandalet, tur: cizme, siniflar: [buyucu], seviye: 30, zirh: 11, fiyat: 3600, dukkanda: true, renk: "#8fd0e0" }
   - { kod: mithril_topuz, ad: Smiter, tur: silah, siniflar: [saglikci], stat_sarti: { zeka: 115 }, seviye: 30, saldiri: 69, fiyat: 10800, dukkanda: true, model: topuz_buz, renk: "#8fd0e0" }
+  - { kod: celik_gurz, ad: Vorhamm, tur: silah, siniflar: [saglikci], stat_sarti: { guc: 115 }, seviye: 30, saldiri: 69, fiyat: 10800, dukkanda: true, model: topuz_buz, renk: "#8fd0e0" }  # Atak Sağlıkçısı Güç topuzu, Yavuz kararı 18.12.2026
   - { kod: mithril_pullu_zirh, ad: Mithril Pullu Zırh, tur: zirh, siniflar: [saglikci], seviye: 30, zirh: 53, zeka: 6, fiyat: 9000, dukkanda: true, renk: "#8fd0e0" }
   - { kod: mithril_pullu_kask, ad: Mithril Pullu Kask, tur: kask, siniflar: [saglikci], seviye: 30, zirh: 19, zeka: 3, fiyat: 4500, dukkanda: true, renk: "#8fd0e0" }
   - { kod: mithril_pullu_eldiven, ad: Mithril Pullu Eldiven, tur: eldiven, siniflar: [saglikci], seviye: 30, zirh: 14, fiyat: 3600, dukkanda: true, renk: "#8fd0e0" }
@@ -398,6 +401,7 @@ esyalar:
   - { kod: runlu_kumas_eldiven, ad: Rünlü Kumaş Eldiven, tur: eldiven, siniflar: [buyucu], seviye: 40, zirh: 14, fiyat: 6400, dukkanda: true, renk: "#6a8ae0" }
   - { kod: runlu_sandalet, ad: Rünlü Sandalet, tur: cizme, siniflar: [buyucu], seviye: 40, zirh: 14, fiyat: 6400, dukkanda: true, renk: "#6a8ae0" }
   - { kod: runlu_topuz, ad: Totarion, tur: silah, siniflar: [saglikci], stat_sarti: { zeka: 150 }, seviye: 40, saldiri: 92, fiyat: 19200, dukkanda: true, renk: "#6a8ae0" }
+  - { kod: runlu_gurz, ad: Thundrax, tur: silah, siniflar: [saglikci], stat_sarti: { guc: 150 }, seviye: 40, saldiri: 92, fiyat: 19200, dukkanda: true, renk: "#6a8ae0" }  # Atak Sağlıkçısı Güç topuzu, Yavuz kararı 18.12.2026
   - { kod: runlu_pullu_zirh, ad: Rünlü Pullu Zırh, tur: zirh, siniflar: [saglikci], seviye: 40, zirh: 70, zeka: 8, fiyat: 16000, dukkanda: true, renk: "#6a8ae0" }
   - { kod: runlu_pullu_kask, ad: Rünlü Pullu Kask, tur: kask, siniflar: [saglikci], seviye: 40, zirh: 26, zeka: 4, fiyat: 8000, dukkanda: true, renk: "#6a8ae0" }
   - { kod: runlu_pullu_eldiven, ad: Rünlü Pullu Eldiven, tur: eldiven, siniflar: [saglikci], seviye: 40, zirh: 19, fiyat: 6400, dukkanda: true, renk: "#6a8ae0" }
@@ -439,6 +443,7 @@ esyalar:
   - { kod: yildiz_kumas_eldiven, ad: Yıldız Çeliği Kumaş Eldiven, tur: eldiven, siniflar: [buyucu], seviye: 50, zirh: 18, fiyat: 10000, renk: "#b0c8ff" }
   - { kod: yildiz_sandalet, ad: Yıldız Çeliği Sandalet, tur: cizme, siniflar: [buyucu], seviye: 50, zirh: 18, fiyat: 10000, renk: "#b0c8ff" }
   - { kod: yildiz_topuz, ad: Ironpact, tur: silah, siniflar: [saglikci], stat_sarti: { zeka: 185 }, seviye: 50, saldiri: 115, fiyat: 30000, renk: "#b0c8ff" }
+  - { kod: yildiz_gurz, ad: Ragnor, tur: silah, siniflar: [saglikci], stat_sarti: { guc: 185 }, seviye: 50, saldiri: 115, fiyat: 30000, renk: "#b0c8ff" }  # Atak Sağlıkçısı Güç topuzu, Yavuz kararı 18.12.2026
   - { kod: yildiz_pullu_zirh, ad: Yıldız Çeliği Pullu Zırh, tur: zirh, siniflar: [saglikci], seviye: 50, zirh: 88, zeka: 10, fiyat: 25000, renk: "#b0c8ff" }
   - { kod: yildiz_pullu_kask, ad: Yıldız Çeliği Pullu Kask, tur: kask, siniflar: [saglikci], seviye: 50, zirh: 32, zeka: 5, fiyat: 12500, renk: "#b0c8ff" }
   - { kod: yildiz_pullu_eldiven, ad: Yıldız Çeliği Pullu Eldiven, tur: eldiven, siniflar: [saglikci], seviye: 50, zirh: 24, fiyat: 10000, renk: "#b0c8ff" }
@@ -480,6 +485,7 @@ esyalar:
   - { kod: goksel_kumas_eldiven, ad: Göksel Kumaş Eldiven, tur: eldiven, siniflar: [buyucu], seviye: 60, zirh: 22, fiyat: 14400, renk: "#f0e890" }
   - { kod: goksel_sandalet, ad: Göksel Sandalet, tur: cizme, siniflar: [buyucu], seviye: 60, zirh: 22, fiyat: 14400, renk: "#f0e890" }
   - { kod: goksel_topuz, ad: Hellcrush, tur: silah, siniflar: [saglikci], stat_sarti: { zeka: 200 }, seviye: 60, saldiri: 138, fiyat: 43200, renk: "#f0e890" }
+  - { kod: goksel_gurz, ad: Doomcrest, tur: silah, siniflar: [saglikci], stat_sarti: { guc: 200 }, seviye: 60, saldiri: 138, fiyat: 43200, renk: "#f0e890" }  # Atak Sağlıkçısı Güç topuzu, Yavuz kararı 18.12.2026
   - { kod: goksel_pullu_zirh, ad: Göksel Pullu Zırh, tur: zirh, siniflar: [saglikci], seviye: 60, zirh: 106, zeka: 12, fiyat: 36000, renk: "#f0e890" }
   - { kod: goksel_pullu_kask, ad: Göksel Pullu Kask, tur: kask, siniflar: [saglikci], seviye: 60, zirh: 38, zeka: 6, fiyat: 18000, renk: "#f0e890" }
   - { kod: goksel_pullu_eldiven, ad: Göksel Pullu Eldiven, tur: eldiven, siniflar: [saglikci], seviye: 60, zirh: 29, fiyat: 14400, renk: "#f0e890" }

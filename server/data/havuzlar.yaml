@@ -83,7 +83,8 @@ havuzlar:
       - { esya: sert_sapka, agirlik: 10 }
       - { esya: sert_kumas_eldiven, agirlik: 10 }
       - { esya: sert_sandalet, agirlik: 10 }
-      - { esya: gumus_topuz, agirlik: 10 }
+      - { esya: gumus_topuz, agirlik: 5 }
+      - { esya: demir_gurz, agirlik: 5 }
       - { esya: sert_pullu_zirh, agirlik: 10 }
       - { esya: sert_pullu_kask, agirlik: 10 }
       - { esya: sert_pullu_eldiven, agirlik: 10 }
@@ -106,7 +107,8 @@ havuzlar:
       - { esya: gumus_sapka, agirlik: 10 }
       - { esya: gumus_kumas_eldiven, agirlik: 10 }
       - { esya: gumus_sandalet, agirlik: 10 }
-      - { esya: gumus_topuz, agirlik: 10 }
+      - { esya: gumus_topuz, agirlik: 5 }
+      - { esya: demir_gurz, agirlik: 5 }
       - { esya: gumus_pullu_zirh, agirlik: 10 }
       - { esya: gumus_pullu_kask, agirlik: 10 }
       - { esya: gumus_pullu_eldiven, agirlik: 10 }
@@ -129,7 +131,8 @@ havuzlar:
       - { esya: altin_sapka, agirlik: 10 }
       - { esya: altin_kumas_eldiven, agirlik: 10 }
       - { esya: altin_sandalet, agirlik: 10 }
-      - { esya: mithril_topuz, agirlik: 10 }
+      - { esya: mithril_topuz, agirlik: 5 }
+      - { esya: celik_gurz, agirlik: 5 }
       - { esya: altin_pullu_zirh, agirlik: 10 }
       - { esya: altin_pullu_kask, agirlik: 10 }
       - { esya: altin_pullu_eldiven, agirlik: 10 }
@@ -152,7 +155,8 @@ havuzlar:
       - { esya: mithril_sapka, agirlik: 10 }
       - { esya: mithril_kumas_eldiven, agirlik: 10 }
       - { esya: mithril_sandalet, agirlik: 10 }
-      - { esya: mithril_topuz, agirlik: 10 }
+      - { esya: mithril_topuz, agirlik: 5 }
+      - { esya: celik_gurz, agirlik: 5 }
       - { esya: mithril_pullu_zirh, agirlik: 10 }
       - { esya: mithril_pullu_kask, agirlik: 10 }
       - { esya: mithril_pullu_eldiven, agirlik: 10 }
@@ -175,7 +179,8 @@ havuzlar:
       - { esya: obsidyen_sapka, agirlik: 10 }
       - { esya: obsidyen_kumas_eldiven, agirlik: 10 }
       - { esya: obsidyen_sandalet, agirlik: 10 }
-      - { esya: runlu_topuz, agirlik: 10 }
+      - { esya: runlu_topuz, agirlik: 5 }
+      - { esya: runlu_gurz, agirlik: 5 }
       - { esya: obsidyen_pullu_zirh, agirlik: 10 }
       - { esya: obsidyen_pullu_kask, agirlik: 10 }
       - { esya: obsidyen_pullu_eldiven, agirlik: 10 }
@@ -198,7 +203,8 @@ havuzlar:
       - { esya: runlu_sapka, agirlik: 10 }
       - { esya: runlu_kumas_eldiven, agirlik: 10 }
       - { esya: runlu_sandalet, agirlik: 10 }
-      - { esya: runlu_topuz, agirlik: 10 }
+      - { esya: runlu_topuz, agirlik: 5 }
+      - { esya: runlu_gurz, agirlik: 5 }
       - { esya: runlu_pullu_zirh, agirlik: 10 }
       - { esya: runlu_pullu_kask, agirlik: 10 }
       - { esya: runlu_pullu_eldiven, agirlik: 10 }
@@ -221,7 +227,8 @@ havuzlar:
       - { esya: ejderkemigi_sapka, agirlik: 10 }
       - { esya: ejderkemigi_kumas_eldiven, agirlik: 10 }
       - { esya: ejderkemigi_sandalet, agirlik: 10 }
-      - { esya: yildiz_topuz, agirlik: 10 }
+      - { esya: yildiz_topuz, agirlik: 5 }
+      - { esya: yildiz_gurz, agirlik: 5 }
       - { esya: ejderkemigi_pullu_zirh, agirlik: 10 }
       - { esya: ejderkemigi_pullu_kask, agirlik: 10 }
       - { esya: ejderkemigi_pullu_eldiven, agirlik: 10 }
@@ -244,7 +251,8 @@ havuzlar:
       - { esya: yildiz_sapka, agirlik: 10 }
       - { esya: yildiz_kumas_eldiven, agirlik: 10 }
       - { esya: yildiz_sandalet, agirlik: 10 }
-      - { esya: yildiz_topuz, agirlik: 10 }
+      - { esya: yildiz_topuz, agirlik: 5 }
+      - { esya: yildiz_gurz, agirlik: 5 }
       - { esya: yildiz_pullu_zirh, agirlik: 10 }
       - { esya: yildiz_pullu_kask, agirlik: 10 }
       - { esya: yildiz_pullu_eldiven, agirlik: 10 }
@@ -267,7 +275,8 @@ havuzlar:
       - { esya: kadim_sapka, agirlik: 10 }
       - { esya: kadim_kumas_eldiven, agirlik: 10 }
       - { esya: kadim_sandalet, agirlik: 10 }
-      - { esya: goksel_topuz, agirlik: 10 }
+      - { esya: goksel_topuz, agirlik: 5 }
+      - { esya: goksel_gurz, agirlik: 5 }
       - { esya: kadim_pullu_zirh, agirlik: 10 }
       - { esya: kadim_pullu_kask, agirlik: 10 }
       - { esya: kadim_pullu_eldiven, agirlik: 10 }
@@ -290,7 +299,8 @@ havuzlar:
       - { esya: goksel_sapka, agirlik: 10 }
       - { esya: goksel_kumas_eldiven, agirlik: 10 }
       - { esya: goksel_sandalet, agirlik: 10 }
-      - { esya: goksel_topuz, agirlik: 10 }
+      - { esya: goksel_topuz, agirlik: 5 }
+      - { esya: goksel_gurz, agirlik: 5 }
       - { esya: goksel_pullu_zirh, agirlik: 10 }
       - { esya: goksel_pullu_kask, agirlik: 10 }
       - { esya: goksel_pullu_eldiven, agirlik: 10 }
@@ -533,7 +543,8 @@ havuzlar:
       - { esya: sert_sapka, agirlik: 10 }
       - { esya: sert_kumas_eldiven, agirlik: 10 }
       - { esya: sert_sandalet, agirlik: 10 }
-      - { esya: gumus_topuz, agirlik: 10 }
+      - { esya: gumus_topuz, agirlik: 5 }
+      - { esya: demir_gurz, agirlik: 5 }
       - { esya: sert_pullu_zirh, agirlik: 10 }
       - { esya: sert_pullu_kask, agirlik: 10 }
       - { esya: sert_pullu_eldiven, agirlik: 10 }
@@ -568,7 +579,8 @@ havuzlar:
       - { esya: altin_sapka, agirlik: 10 }
       - { esya: altin_kumas_eldiven, agirlik: 10 }
       - { esya: altin_sandalet, agirlik: 10 }
-      - { esya: mithril_topuz, agirlik: 10 }
+      - { esya: mithril_topuz, agirlik: 5 }
+      - { esya: celik_gurz, agirlik: 5 }
       - { esya: altin_pullu_zirh, agirlik: 10 }
       - { esya: altin_pullu_kask, agirlik: 10 }
       - { esya: altin_pullu_eldiven, agirlik: 10 }
@@ -619,7 +631,8 @@ havuzlar:
       - { esya: mithril_sapka, agirlik: 10 }
       - { esya: mithril_kumas_eldiven, agirlik: 10 }
       - { esya: mithril_sandalet, agirlik: 10 }
-      - { esya: mithril_topuz, agirlik: 10 }
+      - { esya: mithril_topuz, agirlik: 5 }
+      - { esya: celik_gurz, agirlik: 5 }
       - { esya: mithril_pullu_zirh, agirlik: 10 }
       - { esya: mithril_pullu_kask, agirlik: 10 }
       - { esya: mithril_pullu_eldiven, agirlik: 10 }
@@ -662,7 +675,8 @@ havuzlar:
       - { esya: obsidyen_sapka, agirlik: 10 }
       - { esya: obsidyen_kumas_eldiven, agirlik: 10 }
       - { esya: obsidyen_sandalet, agirlik: 10 }
-      - { esya: runlu_topuz, agirlik: 10 }
+      - { esya: runlu_topuz, agirlik: 5 }
+      - { esya: runlu_gurz, agirlik: 5 }
       - { esya: obsidyen_pullu_zirh, agirlik: 10 }
       - { esya: obsidyen_pullu_kask, agirlik: 10 }
       - { esya: obsidyen_pullu_eldiven, agirlik: 10 }
@@ -705,7 +719,8 @@ havuzlar:
       - { esya: runlu_sapka, agirlik: 10 }
       - { esya: runlu_kumas_eldiven, agirlik: 10 }
       - { esya: runlu_sandalet, agirlik: 10 }
-      - { esya: runlu_topuz, agirlik: 10 }
+      - { esya: runlu_topuz, agirlik: 5 }
+      - { esya: runlu_gurz, agirlik: 5 }
       - { esya: runlu_pullu_zirh, agirlik: 10 }
       - { esya: runlu_pullu_kask, agirlik: 10 }
       - { esya: runlu_pullu_eldiven, agirlik: 10 }
@@ -756,7 +771,8 @@ havuzlar:
       - { esya: ejderkemigi_sapka, agirlik: 10 }
       - { esya: ejderkemigi_kumas_eldiven, agirlik: 10 }
       - { esya: ejderkemigi_sandalet, agirlik: 10 }
-      - { esya: yildiz_topuz, agirlik: 10 }
+      - { esya: yildiz_topuz, agirlik: 5 }
+      - { esya: yildiz_gurz, agirlik: 5 }
       - { esya: ejderkemigi_pullu_zirh, agirlik: 10 }
       - { esya: ejderkemigi_pullu_kask, agirlik: 10 }
       - { esya: ejderkemigi_pullu_eldiven, agirlik: 10 }
@@ -799,7 +815,8 @@ havuzlar:
       - { esya: yildiz_sapka, agirlik: 10 }
       - { esya: yildiz_kumas_eldiven, agirlik: 10 }
       - { esya: yildiz_sandalet, agirlik: 10 }
-      - { esya: yildiz_topuz, agirlik: 10 }
+      - { esya: yildiz_topuz, agirlik: 5 }
+      - { esya: yildiz_gurz, agirlik: 5 }
       - { esya: yildiz_pullu_zirh, agirlik: 10 }
       - { esya: yildiz_pullu_kask, agirlik: 10 }
       - { esya: yildiz_pullu_eldiven, agirlik: 10 }
@@ -842,7 +859,8 @@ havuzlar:
       - { esya: kadim_sapka, agirlik: 10 }
       - { esya: kadim_kumas_eldiven, agirlik: 10 }
       - { esya: kadim_sandalet, agirlik: 10 }
-      - { esya: goksel_topuz, agirlik: 10 }
+      - { esya: goksel_topuz, agirlik: 5 }
+      - { esya: goksel_gurz, agirlik: 5 }
       - { esya: kadim_pullu_zirh, agirlik: 10 }
       - { esya: kadim_pullu_kask, agirlik: 10 }
       - { esya: kadim_pullu_eldiven, agirlik: 10 }
@@ -893,7 +911,8 @@ havuzlar:
       - { esya: goksel_sapka, agirlik: 10 }
       - { esya: goksel_kumas_eldiven, agirlik: 10 }
       - { esya: goksel_sandalet, agirlik: 10 }
-      - { esya: goksel_topuz, agirlik: 10 }
+      - { esya: goksel_topuz, agirlik: 5 }
+      - { esya: goksel_gurz, agirlik: 5 }
       - { esya: goksel_pullu_zirh, agirlik: 10 }
       - { esya: goksel_pullu_kask, agirlik: 10 }
       - { esya: goksel_pullu_eldiven, agirlik: 10 }
