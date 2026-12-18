@@ -19,12 +19,11 @@ import yaml
 KOK = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 HEDEF = os.path.join(KOK, "client-godot", "Simgeler", "skill")
 
-# Skill olmayan ama çizilen semboller: SC'ler ve buff çubuğu, Şifacı'nın buff silme ikonu (henüz skill yok).
+# Skill olmayan ama çizilen semboller: SC'ler ve buff çubuğu.
 EK = {
     "lorc/broadsword": "Atak SC (kırmızı kılıç + yukarı ok)",
     "lorc/checked-shield": "Defans SC (altın kalkan + yukarı ok)",
     "lorc/heart-organ": "Can SC (yeşil kalp + yukarı ok)",
-    "lorc/shatter": "Buff silme (kırık parıltı; henüz skill yok)",
 }
 
 YAZARLAR = {

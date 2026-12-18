@@ -253,7 +253,7 @@ public partial class PlayerCombat : Node
         return map != null && map.Pvp && (Client.Me?.Level ?? 0) >= map.PvpMinLevel;
     }
 
-    float MyRange => GameDB.Class(Client.World?.Character?.Class ?? CharacterClass.ClassNone)?.AttackRange ?? 2.5f;
+    float MyRange => GameDB.AttackRange(Client.World?.Character?.Class ?? CharacterClass.ClassNone);
 
     /// Saldır butonu: saldırıyorsa durdurur; değilse seçili canavara (yoksa en yakınına) saldırır.
     public void AttackButton()

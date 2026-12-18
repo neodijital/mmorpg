@@ -489,7 +489,8 @@ func (w *World) botScrolls(p *Player) {
 
 // skillReady: bot bu skill'i şimdi kullanabilir mi (sunucu yine de denetler).
 func (w *World) skillReady(p *Player, sk *gamedata.Skill, now time.Time) bool {
-	return p.Level >= sk.Seviye && p.MP >= sk.MP && !now.Before(p.gcdUntil) && !now.Before(p.cooldowns[sk.Kod])
+	return p.Level >= sk.Seviye && p.MP >= sk.MP && !now.Before(p.gcdUntil) && !now.Before(p.cooldowns[sk.Kod]) &&
+		sk.WeaponOK(w.activeWeapon(p)) && ownStats(w.data, p).Zeka >= w.data.Genel.Sifa.IntReq(sk, p.Level)
 }
 
 func (w *World) skillRange(p *Player, sk *gamedata.Skill) float32 {
@@ -543,7 +544,7 @@ func (w *World) botThink(p *Player, now time.Time) {
 		w.handleAttack(p, &pb.AttackRequest{TargetId: enemy.ID})
 	}
 	d := float32(math.Sqrt(float64(dist2(p.X, p.Z, enemy.X, enemy.Z))))
-	reach := float32(w.data.Classes[p.Class].Menzil)
+	reach := float32(w.meleeRange(p)) // Güç topuzlu Sağlıkçı yakına girer
 
 	// Skill: ilk uygun olan.
 	if !stunned {
@@ -553,6 +554,9 @@ func (w *World) botThink(p *Player, now time.Time) {
 			}
 			switch sk.Tur {
 			case gamedata.SkillDamage, gamedata.SkillDebuff:
+				if sk.BuffBozma && !enemy.fx.canPause(now) {
+					continue // etkisiz bırakılacak can/defans buff'ı yok
+				}
 				r := w.skillRange(p, sk) + float32(w.data.Genel.Dovus.MenzilPayi)
 				switch {
 				case sk.Alan == gamedata.AreaGround:
@@ -690,7 +694,8 @@ func (w *World) botBuffAllies(p *Player, h *gamedata.Harita, now time.Time) bool
 		rng := w.skillRange(p, sk)
 		for _, op := range w.players {
 			if op.Dead || op.Faction != p.Faction || !h.Contains(op.X, op.Z) || !within(p.X, p.Z, op.X, op.Z, rng) ||
-				op.fx.buffSum(g, now) >= w.data.Genel.Buff.Value(sk.Etkiler[0].Tur) || op.fx.buffLocked(sk.Etkiler[0].Tur, now) {
+				op.fx.buffSum(g, now) >= w.data.Genel.Buff.Value(sk.Etkiler[0].Tur) || op.fx.buffLocked(sk.Etkiler[0].Tur, now) ||
+				op.fx.pausedLeft(sk.Etkiler[0].Tur, now) > 0 {
 				continue
 			}
 			w.castBot(p, sk, op.ID, nil)

@@ -1,6 +1,7 @@
 package game
 
 import (
+	"math"
 	"math/rand/v2"
 	"testing"
 	"time"
@@ -14,6 +15,7 @@ func skillUser(t *testing.T, w *World, acc int64, name string, class pb.Characte
 	t.Helper()
 	p, _ := join(t, w, acc, name, x, z)
 	p.Class, p.Level = class, 60
+	giveIntForBuffs(w, p)
 	w.recalc(p)
 	p.HP, p.MP = p.MaxHP, 100_000
 	return p
@@ -35,7 +37,7 @@ func TestNewSkillCounts(t *testing.T) {
 		levels[s.Class] = append(levels[s.Class], s.Seviye)
 	}
 	want := map[pb.CharacterClass]int{pb.CharacterClass_CLASS_WARRIOR: 9, pb.CharacterClass_CLASS_ROGUE: 10,
-		pb.CharacterClass_CLASS_MAGE: 10, pb.CharacterClass_CLASS_PRIEST: 11} // Şifacı +Koruma Duası (Yavuz isteği 17.12.2026)
+		pb.CharacterClass_CLASS_MAGE: 10, pb.CharacterClass_CLASS_PRIEST: 14} // Şifacı +Koruma Duası (17.12.2026), +Kutsal Darbe, Arındıran Vuruş, Büyü Bozma (18.12.2026)
 	for c, n := range want {
 		if count[c] != n {
 			t.Errorf("%v: %d skill, beklenen %d (Savaşçı'da Son Direniş yok, Şifacı'da Koruma Duası var)", c, count[c], n)
@@ -111,7 +113,7 @@ func TestDefensiveBuffs(t *testing.T) {
 	priest := skillUser(t, w, 2, "Rahip", pb.CharacterClass_CLASS_PRIEST, 102, 100)
 	ally := skillUser(t, w, 3, "Dost", pb.CharacterClass_CLASS_ROGUE, 103, 100)
 	cast(w, priest, "isik_kalkani", ally.ID)
-	shield := 2 * priest.dv.Attack
+	shield := 2 * priest.dv.HealPower // kalkan şifa gücüyle
 	hp = ally.HP
 	w.damagePlayer(ally, shield+50, time.Now())
 	if hp-ally.HP != 50 {
@@ -299,5 +301,17 @@ func TestGroundSkill(t *testing.T) {
 	w.handleUseSkill(p, &pb.UseSkillRequest{SkillId: "meteor", TargetId: near.ID})
 	if near.HP == hp {
 		t.Error("nokta gelmezse hedefin yerine düşmeli")
+	}
+}
+
+// giveIntForBuffs: Sağlıkçı'ya Zekâ şartlı skill'leri (Kutsama, Koruma Duası, Toplu Şifa, Kutsal Alan) açacak kadar
+// dağıtılmış Zekâ verir (kendi Zekâ ≥ seviye × sifa.zeka_sarti_seviye_carpani).
+func giveIntForBuffs(w *World, p *Player) {
+	if p.Class != pb.CharacterClass_CLASS_PRIEST {
+		return
+	}
+	need := int32(math.Ceil(float64(p.Level) * w.data.Genel.Sifa.ZekaSartiSeviyeCarpani))
+	if own := ownStats(w.data, p).Zeka; own < need {
+		p.alloc.Zeka += need - own
 	}
 }

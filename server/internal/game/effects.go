@@ -16,10 +16,21 @@ type effect struct {
 	until  time.Time
 	value  float64 // oran (0.2 = %20) ya da kalkanda kalan emilecek hasar
 	source uint32
+	// paused: Büyü Bozma'nın bu buff'ı etkisiz bıraktığı sürenin sonu. O ana kadar etki sayılmaz; until de bozma
+	// süresi kadar ileri alındığı için kalan süresi durmuş olur ve sonra kaldığı yerden devam eder.
+	paused time.Time
 }
+
+// live: etki şu an işliyor mu (süresi dolmamış ve Büyü Bozma ile etkisiz değil).
+func (e *effect) live(now time.Time) bool { return now.Before(e.until) && !e.isPaused(now) }
+
+// isPaused: Büyü Bozma ile şu an etkisiz mi.
+func (e *effect) isPaused(now time.Time) bool { return now.Before(e.paused) }
 
 type effects struct {
 	list []effect
+	// resumeAt: Büyü Bozma ile etkisiz kalan buff'lardan ilkinin geri geleceği an (o an recalc gerekir); yoksa sıfır.
+	resumeAt time.Time
 	// PvP'de kontrol etkilerinin art arda zayıflaması (kurgu 4.1): her kategoride son kontrol etkilerinin geliş
 	// anları (genel.yaml → dovus.kontrol_azalma_kategorileri).
 	ccHist map[int][]time.Time
@@ -28,7 +39,7 @@ type effects struct {
 // active, türün süresi dolmamış etkileri üzerinde f'yi çağırır.
 func (fx *effects) has(kind string, now time.Time) bool {
 	for _, e := range fx.list {
-		if e.kind == kind && now.Before(e.until) {
+		if e.kind == kind && e.live(now) {
 			return true
 		}
 	}
@@ -39,7 +50,7 @@ func (fx *effects) has(kind string, now time.Time) bool {
 func (fx *effects) sum(kind string, now time.Time) float64 {
 	var s float64
 	for _, e := range fx.list {
-		if e.kind == kind && now.Before(e.until) {
+		if e.kind == kind && e.live(now) {
 			s += e.value
 		}
 	}
@@ -62,8 +73,8 @@ func (fx *effects) add(e effect) {
 func (fx *effects) addBuff(e effect, now time.Time) bool {
 	g := gamedata.BuffGroup(e.kind)
 	for _, o := range fx.list {
-		if now.Before(o.until) && gamedata.BuffGroup(o.kind) == g && o.value > e.value {
-			return false
+		if now.Before(o.until) && gamedata.BuffGroup(o.kind) == g && (o.value > e.value || o.isPaused(now)) {
+			return false // daha güçlüsü var ya da aynı tipten buff Büyü Bozma ile etkisiz (boşa gitmesin diye kalır)
 		}
 	}
 	fx.list = slices.DeleteFunc(fx.list, func(o effect) bool { return gamedata.BuffGroup(o.kind) == g })
@@ -75,14 +86,83 @@ func (fx *effects) addBuff(e effect, now time.Time) bool {
 // Yavuz isteği 18.12.2026). Karşı etki üstteyse kind basılamaz.
 func (fx *effects) buffLocked(kind string, now time.Time) bool {
 	o := gamedata.BuffLockedBy(kind)
-	return o != "" && fx.has(o, now)
+	if o == "" {
+		return false
+	}
+	for _, e := range fx.list {
+		if e.kind == o && now.Before(e.until) { // Büyü Bozma ile etkisiz olan da kilitler
+			return true
+		}
+	}
+	return false
+}
+
+// pausedLeft: kind'ın buff tipinden Büyü Bozma ile etkisiz kalan bir buff varsa geri gelmesine kalan süre.
+func (fx *effects) pausedLeft(kind string, now time.Time) time.Duration {
+	g := gamedata.BuffGroup(kind)
+	var left time.Duration
+	for _, e := range fx.list {
+		if g != "" && gamedata.BuffGroup(e.kind) == g && now.Before(e.until) && e.isPaused(now) {
+			left = max(left, e.paused.Sub(now))
+		}
+	}
+	return left
+}
+
+// pausable: Büyü Bozma'nın etkisiz bırakabileceği buff (can ve defans veren SC ya da Şifacı buff'ı; Atak SC değil).
+func pausable(kind string) bool {
+	g := gamedata.BuffGroup(kind)
+	return g == gamedata.BuffCan || g == gamedata.BuffDefans
+}
+
+// canPause: hedefte şu an işleyen, etkisiz bırakılabilecek buff var mı.
+func (fx *effects) canPause(now time.Time) bool {
+	for i := range fx.list {
+		if pausable(fx.list[i].kind) && fx.list[i].live(now) {
+			return true
+		}
+	}
+	return false
+}
+
+// pauseBuffs: işleyen bütün can ve defans buff'larını d kadar etkisiz bırakır (Büyü Bozma); kalan süreleri durur.
+// Kaç buff'ın etkisiz kaldığını döner.
+func (fx *effects) pauseBuffs(d time.Duration, now time.Time) int {
+	n := 0
+	for i := range fx.list {
+		e := &fx.list[i]
+		if !pausable(e.kind) || !e.live(now) {
+			continue
+		}
+		e.paused = now.Add(d)
+		e.until = e.until.Add(d)
+		if fx.resumeAt.IsZero() || e.paused.Before(fx.resumeAt) {
+			fx.resumeAt = e.paused
+		}
+		n++
+	}
+	return n
+}
+
+// resumed: etkisiz kalan bir buff geri geldiyse true (bir sonraki geri gelişi kurar).
+func (fx *effects) resumed(now time.Time) bool {
+	if fx.resumeAt.IsZero() || now.Before(fx.resumeAt) {
+		return false
+	}
+	fx.resumeAt = time.Time{}
+	for _, e := range fx.list {
+		if e.isPaused(now) && (fx.resumeAt.IsZero() || e.paused.Before(fx.resumeAt)) {
+			fx.resumeAt = e.paused
+		}
+	}
+	return true
 }
 
 // sumPos: türün artı değerli etkilerinin toplamı (Savaş Narası; Lanet gibi eksi etkiler sayılmaz).
 func (fx *effects) sumPos(kind string, now time.Time) float64 {
 	var s float64
 	for _, e := range fx.list {
-		if e.kind == kind && e.value > 0 && now.Before(e.until) {
+		if e.kind == kind && e.value > 0 && e.live(now) {
 			s += e.value
 		}
 	}
@@ -173,6 +253,26 @@ func endsMoved(a, b []time.Time) bool {
 	return false
 }
 
+// pauseEnds: names ile aynı sırada Büyü Bozma ile etkisiz kalan etkinin geri geleceği an (işliyorsa sıfır; hiçbiri
+// etkisiz değilse nil). İstemciye kalan ms olarak gider: simge gri çizilir ve bu süre geri sayılır.
+func (fx *effects) pauseEnds(names []string, now time.Time) []time.Time {
+	var out []time.Time
+	for _, e := range fx.list {
+		if !now.Before(e.until) || !e.isPaused(now) {
+			continue
+		}
+		if i := slices.Index(names, e.kind); i >= 0 {
+			if out == nil {
+				out = make([]time.Time, len(names))
+			}
+			if e.paused.After(out[i]) {
+				out[i] = e.paused
+			}
+		}
+	}
+	return out
+}
+
 // msLeft: bitiş zamanlarından şimdiye kalan süreler (ms), istemciye gider (EntityInfo/PlayerState.effect_ms).
 func msLeft(ends []time.Time) []int32 {
 	if len(ends) == 0 {
@@ -257,7 +357,7 @@ func (w *World) applyEffect(caster *Player, target *Entity, fx *effects, se game
 	if caster != nil {
 		e.source = caster.ID
 		if se.Tur == gamedata.FxShield {
-			e.value = float64(caster.dv.Attack) * se.Carpan
+			e.value = float64(caster.dv.HealPower) * se.Carpan // kalkanlar şifa gücüyle (Zekâ)
 			if t := w.players[target.ID]; t != nil && target.Kind == KindPlayer {
 				e.value *= w.pvpHealMul(t, now) // PvP haritasında kalkanlar da zayıf
 			}
@@ -276,9 +376,12 @@ func (w *World) applyEffect(caster *Player, target *Entity, fx *effects, se game
 func syncFx(e *Entity, fx *effects, now time.Time) {
 	names := fx.names(now)
 	ends := fx.ends(names, now)
-	if !slices.Equal(names, e.Effects) || endsMoved(ends, e.EffectEnds) {
+	paused := fx.pauseEnds(names, now)
+	if !slices.Equal(names, e.Effects) || endsMoved(ends, e.EffectEnds) || len(paused) != len(e.EffectPaused) ||
+		endsMoved(paused, e.EffectPaused) {
 		e.Effects = names
 		e.EffectEnds = ends
+		e.EffectPaused = paused
 		e.lookDirty = true
 	}
 }
@@ -300,6 +403,11 @@ func (w *World) breakInvisibility(p *Player) {
 
 // updateEffects: süresi dolan etkileri atar (her tick).
 func (w *World) updatePlayerEffects(p *Player, now time.Time) {
+	if p.fx.resumed(now) {
+		// Büyü Bozma bitti: buff kaldığı yerden sürer. Azami can geri gelir ama can bedavadan dolmaz.
+		syncFx(&p.Entity, &p.fx, now)
+		w.recalc(p)
+	}
 	sig := p.fx.statSig()
 	if p.fx.expire(now) {
 		syncFx(&p.Entity, &p.fx, now)

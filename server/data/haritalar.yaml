@@ -32,7 +32,7 @@
 #   yürünmez, istemcide şehrin eski surlarının modelleri).
 #   Yollar (şehirde dört yöne, bölgelerde güneyden kuzeye), şehir, giriş ve geçitler her zaman düzdür.
 
-# isaretler: bölgenin uzaktan görünen büyük yapıları (istemci 0.74.0+; server/internal/gamedata/isaret.go,
+# isaretler: bölgenin uzaktan görünen büyük yapıları (istemci 0.75.0+; server/internal/gamedata/isaret.go,
 #   client-godot/Scripts/Game/Isaretler.cs). Her satır: - { yapi: yikik_katedral, x: 300, z: 620, yon: 40 }
 #   yapi: aşağıdaki isaret_yapilari'ndan bir kod; x, z: haritanın kendi koordinatı; yon: modelin dönüşü (derece).
 #   Yapının dairesi (yaricap) baştan sona yürünebilir ve düz olmalı; yola, girişe, geçide, tüccara, kampa, şehre,

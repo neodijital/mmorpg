@@ -172,7 +172,7 @@ func (w *World) respawnMonster(m *Monster, now time.Time) {
 	m.goldMul = f
 	m.Dead = false
 	m.fx = effects{}
-	m.Effects, m.EffectEnds = nil, nil
+	m.Effects, m.EffectEnds, m.EffectPaused = nil, nil, nil
 	m.state = mIdle
 	m.target = 0
 	m.Moving = false
