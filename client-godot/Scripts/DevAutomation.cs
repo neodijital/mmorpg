@@ -201,6 +201,7 @@ public partial class DevAutomation : Node
             else if (a == "--pvp-arayuz") { await PvpHudTest(ui, client); return; }
             else if (a.StartsWith("--duyuru=")) { await AnnounceTest(ui, client, a.Substring(9)); return; }
             else if (a == "--demirci") { await SmithTest(ui, client); return; }
+            else if (a == "--birlestir") { await SmithMergeTest(ui, client); return; }
             else if (a == "--skill-ikon") { await SkillIconTest(ui, client); return; }
             else if (a == "--store") { await StoreMenuTest(ui); return; }
             else if (a == "--duello") { await DuelTest(ui, client); return; }
@@ -3750,6 +3751,97 @@ public partial class DevAutomation : Node
         GraphicsQuality.Set(GraphicsQuality.Level.Dengeli);
         if (Settings.GraphicsLevel != 1) throw new Exception("ayar kaydedilmedi");
         GD.Print("[OTO-TEST] BAŞARILI");
+    }
+
+    // ------------------------------------------------------------ Demirci: takı birleştirme ve set kartı
+
+    /// Takı birleştirme (birlestirme.yaml): GM karakteriyle (--isim=Yavuz) 3 Kor Kalbi Kolye + Accessory Scroll alır,
+    /// Ek yuvalara koyar, Birleştir'e basar; sonra 2 Efsane parçası giyip set kartını gösterir.
+    async Task SmithMergeTest(GameUI ui, GameClient client)
+    {
+        for (int i = 0; i < 50 && client.Inventory == null; i++) await Wait(0.1);
+        async Task Gm(string cmd) { client.SendChat(ChatChannel.ChatLocal, cmd); await Wait(1.0); }
+        void Check(bool ok, string what)
+        {
+            GD.Print($"[OTO-TEST] {(ok ? "TAMAM" : "HATA ")} {what}");
+            if (!ok) throw new Exception(what);
+        }
+        int Bag(string id, int plus = 0)
+        {
+            foreach (var st in client.Inventory.Items) if (st.ItemId == id && st.Plus == plus) return st.Slot;
+            return -1;
+        }
+        await Gm("/temizle");
+        await Gm("/gold 50000000");
+        for (int i = 0; i < 3; i++) await Gm("/ver kor_kalbi_kolye");
+        await Gm("/ver birlestirme_parsomen 2");
+        await Gm("/ver bakir_yuzuk");
+        var npc = Nearest(EntityKind.Npc, x => x.TypeId == "demirci");
+        if (npc == null) throw new Exception("Demirci görünmüyor");
+        await WalkTo(npc.GlobalPosition, 3f);
+        foreach (var dz in new[] { 24f, -24f, 40f, -40f })
+        {
+            if (PlayerCombat.Instance.NearNpc("demirci")) break;
+            await WalkTo(LocalPlayer.Instance.GlobalPosition + new Vector3(0, 0, dz), 2f);
+            await WalkTo(npc.GlobalPosition + new Vector3(0, 0, dz), 2f);
+            await WalkTo(npc.GlobalPosition, 3f);
+        }
+        await Wait(1.0);
+        ui.Hud.OpenSmith();
+        var smith = ui.Hud.Smith;
+        await Wait(0.6);
+        if (!smith.Visible) throw new Exception("Demirci penceresi açılmadı");
+
+        // Dükkân takısı Ek yuvaya girmez.
+        smith.TapBag(Bag("bakir_yuzuk"));
+        await Wait(0.3);
+        Check(string.IsNullOrEmpty(smith.SlotOf(SmithWindow.SlotKind.Extra).ItemId), "Bakır Yüzük Ek yuvaya girmedi");
+        if (ui.Hud.Popup != null) ui.Hud.Popup.Visible = false;
+        // Üç kolye ve Accessory Scroll.
+        foreach (var st in client.Inventory.Items)
+            if (st.ItemId == "kor_kalbi_kolye") { smith.TapBag(st.Slot); await Wait(0.2); }
+        await Wait(0.3);
+        Check(smith.UpgradeButton.Disabled && smith.UpgradeButton.Text.StartsWith("Birleştir"), "Scroll yokken Birleştir kapalı");
+        smith.TapBag(Bag("birlestirme_parsomen"));
+        await Wait(0.4);
+        Check(!smith.UpgradeButton.Disabled, $"3 kolye + Accessory Scroll ile Birleştir açık: {smith.UpgradeButton.Text}");
+        await Shot("birlestir_hazir");
+        smith.PressUpgrade();
+        await Wait(0.5);
+        while (smith.Busy) await Wait(0.1);
+        await Wait(0.4);
+        await Shot("birlestir_sonuc");
+        Check(Bag("kor_kalbi_kolye", 1) >= 0 && Bag("kor_kalbi_kolye", 0) < 0, "çantada tek +1 Kor Kalbi Kolye kaldı");
+        Check(smith.BannerText.Contains("+1") || smith.InfoText.Contains("+1 Kor Kalbi Kolye"), $"sonuç +1: {smith.InfoText}");
+        smith.Close();
+        await Wait(0.5);
+
+        // +1 kolyenin kartı.
+        ui.Hud.Inventory.Open();
+        await Wait(0.5);
+        ui.Hud.Inventory.SlotPressed(Bag("kor_kalbi_kolye", 1));
+        await Wait(0.6);
+        await Shot("arti1_kolye_karti");
+        if (ui.Hud.Popup != null) ui.Hud.Popup.Visible = false;
+
+        // Set kartı: 2 Efsane parçası giyili (Savaşçı: Şövalye).
+        string pre = (client.World?.Character?.Class ?? CharacterClass.ClassWarrior) switch
+        {
+            CharacterClass.ClassRogue => "akinci", CharacterClass.ClassMage => "kam", CharacterClass.ClassPriest => "otaci", _ => "alp",
+        };
+        await Gm($"/ver efsane_{pre}_kemeri");
+        await Gm($"/ver efsane_{pre}_kupesi");
+        await Gm($"/ver efsane_{pre}_yuzugu");
+        client.UseItem(Bag($"efsane_{pre}_kemeri"));
+        await Wait(0.8);
+        client.UseItem(Bag($"efsane_{pre}_kupesi"));
+        await Wait(0.8);
+        ui.Hud.Inventory.Refresh();
+        await Wait(0.5);
+        ui.Hud.Inventory.SlotPressed(Bag($"efsane_{pre}_yuzugu"));
+        await Wait(0.6);
+        await Shot("set_karti");
+        GD.Print("[OTO-TEST] birleştirme testi bitti");
     }
 
     // ------------------------------------------------------------ Demirci (yuvalı yükseltme penceresi)

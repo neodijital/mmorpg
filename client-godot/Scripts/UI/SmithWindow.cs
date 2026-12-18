@@ -1,8 +1,9 @@
 // Demirci (eşya yükseltme) penceresi: yuvalı düzen.
 //
 // Kurgu belgesi "10.4 Eşya yükseltme" ve "10.7 Koruma Tılsımı". Kurallar sunucudadır (server/internal/game/upgrade.go);
-// bu pencere yalnız arayüzdür. Solda yuvalar (ortada büyük Eşya yuvası, altta Parşömen, Tılsım ve şimdilik kilitli
-// Ek yuvalar), sağda oyuncunun çantası. Çantadan yuvaya basılı tutup sürükle ya da dokun (uygun boş yuvaya gider);
+// bu pencere yalnız arayüzdür. Solda yuvalar (ortada büyük Eşya yuvası, altta Scroll, Tılsım ve 3 Ek yuva), sağda
+// oyuncunun çantası. Ek yuvalar takı birleştirmesi içindir (birlestirme.yaml, server/internal/game/merge.go): 3 aynı
+// takı + Scroll yuvasında Accessory Scroll. Eşya yuvası ile Ek yuvalar birlikte kullanılmaz: birine konunca öteki boşalır. Çantadan yuvaya basılı tutup sürükle ya da dokun (uygun boş yuvaya gider);
 // yuvadaki eşyaya dokununca çantaya döner. Yuvalar yalnız çantadaki yuvayı gösterir: eşya sunucuda yerinden oynamaz.
 //
 // Sonuç gizli kalır: "Yükselt"e basınca ~3 sn'lik örs animasyonu oynar. Sunucunun cevabı ve yeni çanta bu sırada
@@ -50,9 +51,9 @@ public partial class SmithWindow : GameWindow
         },
         new SlotSpec
         {
-            Kind = SlotKind.Scroll, Caption = "Parşömen",
-            Accepts = (it, _) => it != null && IsUpgradeScroll(it.Id),
-            Reject = "Parşömen yuvasına yalnız yükseltme parşömeni konur.",
+            Kind = SlotKind.Scroll, Caption = "Scroll",
+            Accepts = (it, _) => it != null && (IsUpgradeScroll(it.Id) || GameDB.IsMergeScroll(it.Id)),
+            Reject = "Scroll yuvasına yalnız Upgrade Scroll ya da Accessory Scroll konur.",
         },
         new SlotSpec
         {
@@ -60,9 +61,15 @@ public partial class SmithWindow : GameWindow
             Accepts = (it, _) => it != null && it.Id == (GameDB.Upgrade?.CharmItem ?? "") && it.Id != "",
             Reject = "Tılsım yuvasına yalnız Koruma Tılsımı konur.",
         },
-        new SlotSpec { Kind = SlotKind.Extra, Caption = "Ek", Locked = true },
-        new SlotSpec { Kind = SlotKind.Extra, Caption = "Ek", Locked = true },
-        new SlotSpec { Kind = SlotKind.Extra, Caption = "Ek", Locked = true },
+        ExtraSpec(), ExtraSpec(), ExtraSpec(),
+    };
+
+    /// Ek yuva: takı birleştirmesi (aynı kodlu ve aynı artılı nadir ya da unique takı).
+    static SlotSpec ExtraSpec() => new SlotSpec
+    {
+        Kind = SlotKind.Extra, Caption = "Takı",
+        Accepts = (it, plus) => GameDB.Mergeable(it) && plus < GameDB.MergeMax(it),
+        Reject = "Ek yuvalara yalnız birleşebilen nadir ya da unique takı konur (en yüksek artıda olmayan).",
     };
 
     /// Yükseltme kademelerinde geçen bütün parşömenler.
@@ -143,7 +150,7 @@ public partial class SmithWindow : GameWindow
         var right = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         h.AddChild(right);
         _bagInfo = UiKit.Label(right, "Çanta", UiTheme.FontNormal, UiTheme.Accent);
-        var tip = UiKit.Label(right, "Dokun: uygun yuvaya koy · Basılı tut: sürükle\nParşömen ve Gold her denemede harcanır, takılıysa tılsım da.", UiTheme.FontSmall - 4, UiTheme.TextDim);
+        var tip = UiKit.Label(right, "Dokun: uygun yuvaya koy · Basılı tut: sürükle\nScroll ve Gold her denemede harcanır, takılıysa tılsım da.", UiTheme.FontSmall - 4, UiTheme.TextDim);
         tip.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         var sc = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         right.AddChild(sc);
@@ -260,8 +267,23 @@ public partial class SmithWindow : GameWindow
         _banner.Visible = false;
         if (bagSlot < 0) return;
         var st = FindBag(bagSlot);
-        if (st != null && Specs[0].Accepts(GameDB.Item(st.ItemId), st.Plus)) _placed[0] = new Placed { Bag = bagSlot, Id = st.ItemId };
+        if (st == null) return;
+        var it = GameDB.Item(st.ItemId);
+        if (Specs[0].Accepts(it, st.Plus)) _placed[0] = new Placed { Bag = bagSlot, Id = st.ItemId };
+        else if (Specs[SpecIndex(SlotKind.Extra)].Accepts(it, st.Plus)) _placed[SpecIndex(SlotKind.Extra)] = new Placed { Bag = bagSlot, Id = st.ItemId };
     }
+
+    /// Ek yuvalara konmuş takılar (çanta yuvaları, sırayla).
+    List<ItemStack> PlacedExtras()
+    {
+        var list = new List<ItemStack>();
+        for (int i = 0; i < Specs.Length; i++)
+            if (Specs[i].Kind == SlotKind.Extra && !_placed[i].Empty && FindBag(_placed[i].Bag) is ItemStack st) list.Add(st);
+        return list;
+    }
+
+    /// Birleştirme kipi: Ek yuvalarda takı var.
+    bool MergeMode => PlacedExtras().Count > 0;
 
     ItemStack FindBag(int slot)
     {
@@ -318,7 +340,7 @@ public partial class SmithWindow : GameWindow
         {
             var st = _placed[i].Empty ? null : FindBag(_placed[i].Bag);
             if (st == null) _slots[i].Set(null, 0);
-            else _slots[i].Set(st.ItemId, Specs[i].Kind == SlotKind.Item ? 1 : st.Count, st.Plus);
+            else _slots[i].Set(st.ItemId, Specs[i].Kind is SlotKind.Item or SlotKind.Extra ? 1 : st.Count, st.Plus);
         }
         ShowInfo();
     }
@@ -367,13 +389,20 @@ public partial class SmithWindow : GameWindow
         _hint.Text = "";
         _ready = false;
         _needConfirm = false;
+        _merging = false;
         var item = PlacedStack(SlotKind.Item);
         var it = item != null ? GameDB.Item(item.ItemId) : null;
         var sb = new System.Text.StringBuilder();
         if (_lastResult != "") sb.Append(_lastResult).Append('\n');
+        if (it == null && MergeMode)
+        {
+            ShowMergeInfo(sb);
+            return;
+        }
         if (it == null)
         {
-            sb.Append("[color=#a0a4ad]Çantadan yükseltilecek eşyayı Eşya yuvasına koy (dokun ya da sürükle).[/color]");
+            sb.Append("[color=#a0a4ad]Çantadan yükseltilecek eşyayı Eşya yuvasına koy (dokun ya da sürükle).\n" +
+                      "Takı birleştirmek için 3 aynı takıyı Ek yuvalara, Accessory Scroll'u Scroll yuvasına koy.[/color]");
             _info.Text = sb.ToString();
             _go.Disabled = true;
             _go.Text = "Yükselt";
@@ -400,7 +429,7 @@ public partial class SmithWindow : GameWindow
         sb.Append($"[b]{GameDB.ColoredName(item.ItemId, item.Plus)}   +{item.Plus} → +{target}[/b]");
         sb.Append($"   ·   Başarı şansı: [color=#{chanceCol}]%{chance}[/color]\n");
         string nc = scroll == null ? "a0a4ad" : scrollOk ? "8fd18f" : "ff6b6b";
-        sb.Append($"Gereken parşömen: [color=#{nc}]{GameDB.ItemName(need)}[/color]\n");
+        sb.Append($"Gereken Scroll: [color=#{nc}]{GameDB.ItemName(need)}[/color]\n");
         string gc = gold >= fee ? "e0a838" : "ff6b6b";
         sb.Append($"Ücret: [color=#{gc}]{Gold(fee)}{(gold < fee ? " (Gold yetmiyor)" : "")}[/color]");
         if (!burnStep)
@@ -417,6 +446,39 @@ public partial class SmithWindow : GameWindow
         _needConfirm = burnStep && charm == null;
         _go.Disabled = !_ready;
         _go.Text = $"Yükselt  (+{item.Plus} → +{target})";
+    }
+
+    bool _merging;
+
+    /// Birleştirme kipinin bilgi satırı ve düğmesi.
+    void ShowMergeInfo(System.Text.StringBuilder sb)
+    {
+        _merging = true;
+        var acc = PlacedExtras();
+        var first = acc[0];
+        var it = GameDB.Item(first.ItemId);
+        int need = GameDB.Merge?.Count ?? 3, target = first.Plus + 1;
+        string scrollId = GameDB.Merge?.ScrollItem ?? "";
+        var scroll = PlacedStack(SlotKind.Scroll);
+        bool scrollOk = scroll != null && scroll.ItemId == scrollId;
+        if (scroll != null && !scrollOk)
+        {
+            SetFrame(SpecIndex(SlotKind.Scroll), true);
+            _hint.Text = $"Birleştirme için {GameDB.ItemName(scrollId)} gerekir.";
+        }
+        long fee = GameDB.UpgradeFee(it, target);
+        long gold = Client.Me?.Gold ?? 0;
+        sb.Append($"[b]{GameDB.ColoredName(first.ItemId, first.Plus)}   {acc.Count}/{need} takı   +{first.Plus} → +{target}[/b]");
+        sb.Append("   ·   Başarı şansı: [color=#8fd18f]%100[/color]\n");
+        string nc = scroll == null ? "a0a4ad" : scrollOk ? "8fd18f" : "ff6b6b";
+        sb.Append($"Gereken Scroll: [color=#{nc}]{GameDB.ItemName(scrollId)}[/color]\n");
+        string gc = gold >= fee ? "e0a838" : "ff6b6b";
+        sb.Append($"Ücret: [color=#{gc}]{Gold(fee)}{(gold < fee ? " (Gold yetmiyor)" : "")}[/color]\n");
+        sb.Append($"[color=#a0a4ad]{need} takı tek bir +{target} takı olur, takı yanmaz. En fazla +{GameDB.MergeMax(it)}.[/color]");
+        _info.Text = sb.ToString();
+        _ready = acc.Count == need && scrollOk && gold >= fee;
+        _go.Disabled = !_ready;
+        _go.Text = $"Birleştir  (+{first.Plus} → +{target})";
     }
 
     // ------------------------------------------------------------ Yerleştirme
@@ -460,6 +522,18 @@ public partial class SmithWindow : GameWindow
             GameUI.Instance?.Toast(spec.Locked ? "Bu yuva henüz kullanılmıyor." : spec.Reject);
             return false;
         }
+        // Ek yuvalarda yalnız aynı kodlu ve aynı artılı takı durur.
+        if (spec.Kind == SlotKind.Extra)
+            foreach (var o in PlacedExtras())
+                if (o.Slot != bag && _placed[slotIdx].Bag != o.Slot && (o.ItemId != st.ItemId || o.Plus != st.Plus))
+                {
+                    GameUI.Instance?.Toast("Yalnız aynı takının aynı artılıları birleşir.");
+                    return false;
+                }
+        // Eşya yuvası ile Ek yuvalar birlikte kullanılmaz: birine konunca öteki boşalır.
+        for (int i = 0; i < _placed.Length; i++)
+            if ((spec.Kind == SlotKind.Item && Specs[i].Kind == SlotKind.Extra) || (spec.Kind == SlotKind.Extra && Specs[i].Kind == SlotKind.Item))
+                _placed[i] = Placed.None;
         // Aynı çanta yuvası iki yuvada durmasın.
         for (int i = 0; i < _placed.Length; i++) if (_placed[i].Bag == bag) _placed[i] = Placed.None;
         _placed[slotIdx] = new Placed { Bag = bag, Id = st.ItemId };
@@ -508,6 +582,11 @@ public partial class SmithWindow : GameWindow
     void Press()
     {
         if (_busy || !_ready) return;
+        if (_merging)
+        {
+            GoMerge();
+            return;
+        }
         if (_needConfirm)
         {
             var item = PlacedStack(SlotKind.Item);
@@ -529,8 +608,26 @@ public partial class SmithWindow : GameWindow
         int target = item.Plus + 1;
         bool charm = PlacedStack(SlotKind.Charm) != null && target >= (GameDB.Upgrade?.BurnFrom ?? 4);
         int bag = item.Slot;
+        StartAnim();
+        Send();
 
-        // Pencereyi dondur: bundan sonra sonuç gösterilene kadar Refresh hiçbir şeyi değiştirmez.
+        async void Send()
+        {
+            try
+            {
+                _answer = await Client.UpgradeAsync(bag, charm);
+            }
+            catch (Exception e)
+            {
+                _error = e;
+            }
+            _answered = true;
+        }
+    }
+
+    /// Pencereyi dondur ve örs animasyonunu başlat: bundan sonra sonuç gösterilene kadar Refresh hiçbir şeyi değiştirmez.
+    void StartAnim()
+    {
         _busy = true;
         _answered = false;
         _answer = null;
@@ -550,13 +647,24 @@ public partial class SmithWindow : GameWindow
         _fx.Anvil = true;
         _fx.Glow = new Color(1f, 0.55f, 0.15f);
         _fx.GlowRadius = 110;
+    }
+
+    /// Birleştirme isteği: yükseltmeyle aynı örs animasyonu, sonuç sonunda gösterilir.
+    void GoMerge()
+    {
+        Refresh();
+        if (!_ready || !_merging) return;
+        var slots = new List<int>();
+        foreach (var st in PlacedExtras()) slots.Add(st.Slot);
+        StartAnim();
         Send();
 
         async void Send()
         {
             try
             {
-                _answer = await Client.UpgradeAsync(bag, charm);
+                var r = await Client.MergeAsync(slots);
+                _answer = r == null ? null : new UpgradeResponse { Result = r.Result, Message = r.Message, Slot = r.Slot, Success = r.Result == ResultCode.Ok, Plus = r.Plus };
             }
             catch (Exception e)
             {
@@ -667,7 +775,22 @@ public partial class SmithWindow : GameWindow
         var itemPlaced = _placed[SpecIndex(SlotKind.Item)];
         string name = GameDB.ItemName(itemPlaced.Id);
         Color col;
-        if (r.Success)
+        if (_merging)
+        {
+            var ex = Array.FindIndex(Specs, x => x.Kind == SlotKind.Extra);
+            string mid = _placed[ex].Id;
+            col = new Color(1f, 0.82f, 0.3f);
+            _banner.Text = $"Birleşti! +{r.Plus}";
+            _lastResult = $"[color=#8fd18f][b]Son birleştirme: Başarılı! {UiKit.EscapeBb(GameDB.ItemName(mid, r.Plus))} oldu[/b][/color]";
+            _fx.Burst(_fx.Center, 90, col, 700, 1.0f, 300);
+            _fx.Rays = 1f;
+            _fx.GlowRadius = 220;
+            // Takılar ve Scroll harcandı: yuvalar boşalır; çıkan takı ilk Ek yuvaya konur (bir üst artıya devam için).
+            for (int i = 0; i < Specs.Length; i++)
+                if (Specs[i].Kind == SlotKind.Extra || Specs[i].Kind == SlotKind.Scroll) _placed[i] = Placed.None;
+            _placed[ex] = new Placed { Bag = r.Slot, Id = mid };
+        }
+        else if (r.Success)
         {
             col = new Color(1f, 0.82f, 0.3f);
             _banner.Text = $"Başarılı! +{r.Plus}";

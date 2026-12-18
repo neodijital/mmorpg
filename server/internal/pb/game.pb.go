@@ -4548,9 +4548,11 @@ type GameData struct {
 	Mounts            []*MountDef            `protobuf:"bytes,60,rep,name=mounts,proto3" json:"mounts,omitempty"`                                             // binekler (binekler.yaml)
 	Companions        []*CompanionDef        `protobuf:"bytes,61,rep,name=companions,proto3" json:"companions,omitempty"`                                     // yardımcılar (binekler.yaml → yardimcilar)
 	IntReqPerLevel    float32                `protobuf:"fixed32,62,opt,name=int_req_per_level,json=intReqPerLevel,proto3" json:"int_req_per_level,omitempty"` // Zekâ şartlı skill: kendi Zekâ ≥ seviye × bu (genel.yaml → sifa.zeka_sarti_seviye_carpani)
+	Merge             *MergeConfig           `protobuf:"bytes,63,opt,name=merge,proto3" json:"merge,omitempty"`                                               // takı birleştirme (birlestirme.yaml)
+	Sets              []*ItemSetDef          `protobuf:"bytes,64,rep,name=sets,proto3" json:"sets,omitempty"`                                                 // set bonusları (setler.yaml); her sınıfın her seti ayrı
 	// Yay takılıyken normal saldırının menzili (m) ve aralığı (ms) (genel.yaml → yay; 0.75.0+).
-	BowRange            float32 `protobuf:"fixed32,63,opt,name=bow_range,json=bowRange,proto3" json:"bow_range,omitempty"`
-	BowAttackIntervalMs int32   `protobuf:"varint,64,opt,name=bow_attack_interval_ms,json=bowAttackIntervalMs,proto3" json:"bow_attack_interval_ms,omitempty"`
+	BowRange            float32 `protobuf:"fixed32,65,opt,name=bow_range,json=bowRange,proto3" json:"bow_range,omitempty"`
+	BowAttackIntervalMs int32   `protobuf:"varint,66,opt,name=bow_attack_interval_ms,json=bowAttackIntervalMs,proto3" json:"bow_attack_interval_ms,omitempty"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
 }
@@ -4688,6 +4690,20 @@ func (x *GameData) GetIntReqPerLevel() float32 {
 		return x.IntReqPerLevel
 	}
 	return 0
+}
+
+func (x *GameData) GetMerge() *MergeConfig {
+	if x != nil {
+		return x.Merge
+	}
+	return nil
+}
+
+func (x *GameData) GetSets() []*ItemSetDef {
+	if x != nil {
+		return x.Sets
+	}
+	return nil
 }
 
 func (x *GameData) GetBowRange() float32 {
@@ -10391,6 +10407,8 @@ type Envelope struct {
 	//	*Envelope_Error
 	//	*Envelope_StallTitleReq
 	//	*Envelope_StallTitleResp
+	//	*Envelope_MergeReq
+	//	*Envelope_MergeResp
 	//	*Envelope_PartyInviteReq
 	//	*Envelope_PartyInvite
 	//	*Envelope_PartyInviteReply
@@ -11057,6 +11075,24 @@ func (x *Envelope) GetStallTitleResp() *StallTitleResponse {
 	return nil
 }
 
+func (x *Envelope) GetMergeReq() *MergeRequest {
+	if x != nil {
+		if x, ok := x.Payload.(*Envelope_MergeReq); ok {
+			return x.MergeReq
+		}
+	}
+	return nil
+}
+
+func (x *Envelope) GetMergeResp() *MergeResponse {
+	if x != nil {
+		if x, ok := x.Payload.(*Envelope_MergeResp); ok {
+			return x.MergeResp
+		}
+	}
+	return nil
+}
+
 func (x *Envelope) GetPartyInviteReq() *PartyInviteRequest {
 	if x != nil {
 		if x, ok := x.Payload.(*Envelope_PartyInviteReq); ok {
@@ -11619,6 +11655,15 @@ type Envelope_StallTitleResp struct {
 	StallTitleResp *StallTitleResponse `protobuf:"bytes,121,opt,name=stall_title_resp,json=stallTitleResp,proto3,oneof"`
 }
 
+type Envelope_MergeReq struct {
+	// takı birleştirme (Demirci)
+	MergeReq *MergeRequest `protobuf:"bytes,230,opt,name=merge_req,json=mergeReq,proto3,oneof"`
+}
+
+type Envelope_MergeResp struct {
+	MergeResp *MergeResponse `protobuf:"bytes,231,opt,name=merge_resp,json=mergeResp,proto3,oneof"`
+}
+
 type Envelope_PartyInviteReq struct {
 	// parti (130-139)
 	PartyInviteReq *PartyInviteRequest `protobuf:"bytes,130,opt,name=party_invite_req,json=partyInviteReq,proto3,oneof"`
@@ -11885,6 +11930,10 @@ func (*Envelope_Error) isEnvelope_Payload() {}
 func (*Envelope_StallTitleReq) isEnvelope_Payload() {}
 
 func (*Envelope_StallTitleResp) isEnvelope_Payload() {}
+
+func (*Envelope_MergeReq) isEnvelope_Payload() {}
+
+func (*Envelope_MergeResp) isEnvelope_Payload() {}
 
 func (*Envelope_PartyInviteReq) isEnvelope_Payload() {}
 
@@ -12654,6 +12703,387 @@ func (x *EventList) GetEntries() []*EventListEntry {
 	return nil
 }
 
+type MergeConfig struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	ScrollItem     string                 `protobuf:"bytes,1,opt,name=scroll_item,json=scrollItem,proto3" json:"scroll_item,omitempty"`                     // her birleştirmede 1 tane harcanan eşya (Accessory Scroll)
+	Count          int32                  `protobuf:"varint,2,opt,name=count,proto3" json:"count,omitempty"`                                                // birleşen takı sayısı
+	Types          []string               `protobuf:"bytes,3,rep,name=types,proto3" json:"types,omitempty"`                                                 // birleşebilen takı türleri
+	UniqueMax      int32                  `protobuf:"varint,4,opt,name=unique_max,json=uniqueMax,proto3" json:"unique_max,omitempty"`                       // unique takının en yüksek artısı
+	RareMax        int32                  `protobuf:"varint,5,opt,name=rare_max,json=rareMax,proto3" json:"rare_max,omitempty"`                             // nadir (unique olmayan) takının en yüksek artısı
+	StatPercent    []int32                `protobuf:"varint,6,rep,packed,name=stat_percent,json=statPercent,proto3" json:"stat_percent,omitempty"`          // [i] = +(i+1): stat, saldırı, zırh yüzdesi
+	ElementPercent []int32                `protobuf:"varint,7,rep,packed,name=element_percent,json=elementPercent,proto3" json:"element_percent,omitempty"` // [i] = +(i+1): alev, buz, yıldırım direnci yüzdesi
+	DefensePercent []int32                `protobuf:"varint,8,rep,packed,name=defense_percent,json=defensePercent,proto3" json:"defense_percent,omitempty"` // [i] = +(i+1): kılıç ve hançer savunması yüzdesi
+	SellMultiplier int64                  `protobuf:"varint,9,opt,name=sell_multiplier,json=sellMultiplier,proto3" json:"sell_multiplier,omitempty"`        // NPC satış fiyatı = değer × çarpan^artı × satış oranı
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *MergeConfig) Reset() {
+	*x = MergeConfig{}
+	mi := &file_game_proto_msgTypes[145]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MergeConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MergeConfig) ProtoMessage() {}
+
+func (x *MergeConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_game_proto_msgTypes[145]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MergeConfig.ProtoReflect.Descriptor instead.
+func (*MergeConfig) Descriptor() ([]byte, []int) {
+	return file_game_proto_rawDescGZIP(), []int{145}
+}
+
+func (x *MergeConfig) GetScrollItem() string {
+	if x != nil {
+		return x.ScrollItem
+	}
+	return ""
+}
+
+func (x *MergeConfig) GetCount() int32 {
+	if x != nil {
+		return x.Count
+	}
+	return 0
+}
+
+func (x *MergeConfig) GetTypes() []string {
+	if x != nil {
+		return x.Types
+	}
+	return nil
+}
+
+func (x *MergeConfig) GetUniqueMax() int32 {
+	if x != nil {
+		return x.UniqueMax
+	}
+	return 0
+}
+
+func (x *MergeConfig) GetRareMax() int32 {
+	if x != nil {
+		return x.RareMax
+	}
+	return 0
+}
+
+func (x *MergeConfig) GetStatPercent() []int32 {
+	if x != nil {
+		return x.StatPercent
+	}
+	return nil
+}
+
+func (x *MergeConfig) GetElementPercent() []int32 {
+	if x != nil {
+		return x.ElementPercent
+	}
+	return nil
+}
+
+func (x *MergeConfig) GetDefensePercent() []int32 {
+	if x != nil {
+		return x.DefensePercent
+	}
+	return nil
+}
+
+func (x *MergeConfig) GetSellMultiplier() int64 {
+	if x != nil {
+		return x.SellMultiplier
+	}
+	return 0
+}
+
+// Çantadaki aynı kodlu ve aynı artılı takıları bir üst artıya birleştir (Demirci'nin yanında).
+type MergeRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Slots         []int32                `protobuf:"varint,1,rep,packed,name=slots,proto3" json:"slots,omitempty"` // çanta yuvaları (MergeConfig.count tane, hepsi farklı)
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MergeRequest) Reset() {
+	*x = MergeRequest{}
+	mi := &file_game_proto_msgTypes[146]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MergeRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MergeRequest) ProtoMessage() {}
+
+func (x *MergeRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_game_proto_msgTypes[146]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MergeRequest.ProtoReflect.Descriptor instead.
+func (*MergeRequest) Descriptor() ([]byte, []int) {
+	return file_game_proto_rawDescGZIP(), []int{146}
+}
+
+func (x *MergeRequest) GetSlots() []int32 {
+	if x != nil {
+		return x.Slots
+	}
+	return nil
+}
+
+type MergeResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Result        ResultCode             `protobuf:"varint,1,opt,name=result,proto3,enum=mmo.ResultCode" json:"result,omitempty"`
+	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	Slot          int32                  `protobuf:"varint,3,opt,name=slot,proto3" json:"slot,omitempty"` // çıkan takının çanta yuvası
+	ItemId        string                 `protobuf:"bytes,4,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"`
+	Plus          int32                  `protobuf:"varint,5,opt,name=plus,proto3" json:"plus,omitempty"` // çıkan takının artısı
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MergeResponse) Reset() {
+	*x = MergeResponse{}
+	mi := &file_game_proto_msgTypes[147]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MergeResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MergeResponse) ProtoMessage() {}
+
+func (x *MergeResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_game_proto_msgTypes[147]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MergeResponse.ProtoReflect.Descriptor instead.
+func (*MergeResponse) Descriptor() ([]byte, []int) {
+	return file_game_proto_rawDescGZIP(), []int{147}
+}
+
+func (x *MergeResponse) GetResult() ResultCode {
+	if x != nil {
+		return x.Result
+	}
+	return ResultCode_OK
+}
+
+func (x *MergeResponse) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+func (x *MergeResponse) GetSlot() int32 {
+	if x != nil {
+		return x.Slot
+	}
+	return 0
+}
+
+func (x *MergeResponse) GetItemId() string {
+	if x != nil {
+		return x.ItemId
+	}
+	return ""
+}
+
+func (x *MergeResponse) GetPlus() int32 {
+	if x != nil {
+		return x.Plus
+	}
+	return 0
+}
+
+type ItemSetTier struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	Pieces         int32                  `protobuf:"varint,1,opt,name=pieces,proto3" json:"pieces,omitempty"`                     // bu kadar farklı parça giyilince kazanılır (basamaklar birikir)
+	Vit            int32                  `protobuf:"varint,2,opt,name=vit,proto3" json:"vit,omitempty"`                           // Dayanıklılık
+	MainStat       int32                  `protobuf:"varint,3,opt,name=main_stat,json=mainStat,proto3" json:"main_stat,omitempty"` // sınıfın ana statı
+	Resist         int32                  `protobuf:"varint,4,opt,name=resist,proto3" json:"resist,omitempty"`                     // alev, buz ve yıldırım direnci
+	Attack         int32                  `protobuf:"varint,5,opt,name=attack,proto3" json:"attack,omitempty"`
+	DefensePercent int32                  `protobuf:"varint,6,opt,name=defense_percent,json=defensePercent,proto3" json:"defense_percent,omitempty"` // kılıç ve hançer savunması (yüzde puanı)
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *ItemSetTier) Reset() {
+	*x = ItemSetTier{}
+	mi := &file_game_proto_msgTypes[148]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ItemSetTier) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ItemSetTier) ProtoMessage() {}
+
+func (x *ItemSetTier) ProtoReflect() protoreflect.Message {
+	mi := &file_game_proto_msgTypes[148]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ItemSetTier.ProtoReflect.Descriptor instead.
+func (*ItemSetTier) Descriptor() ([]byte, []int) {
+	return file_game_proto_rawDescGZIP(), []int{148}
+}
+
+func (x *ItemSetTier) GetPieces() int32 {
+	if x != nil {
+		return x.Pieces
+	}
+	return 0
+}
+
+func (x *ItemSetTier) GetVit() int32 {
+	if x != nil {
+		return x.Vit
+	}
+	return 0
+}
+
+func (x *ItemSetTier) GetMainStat() int32 {
+	if x != nil {
+		return x.MainStat
+	}
+	return 0
+}
+
+func (x *ItemSetTier) GetResist() int32 {
+	if x != nil {
+		return x.Resist
+	}
+	return 0
+}
+
+func (x *ItemSetTier) GetAttack() int32 {
+	if x != nil {
+		return x.Attack
+	}
+	return 0
+}
+
+func (x *ItemSetTier) GetDefensePercent() int32 {
+	if x != nil {
+		return x.DefensePercent
+	}
+	return 0
+}
+
+type ItemSetDef struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Items         []string               `protobuf:"bytes,3,rep,name=items,proto3" json:"items,omitempty"` // setin parçaları (eşya kodları)
+	Tiers         []*ItemSetTier         `protobuf:"bytes,4,rep,name=tiers,proto3" json:"tiers,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ItemSetDef) Reset() {
+	*x = ItemSetDef{}
+	mi := &file_game_proto_msgTypes[149]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ItemSetDef) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ItemSetDef) ProtoMessage() {}
+
+func (x *ItemSetDef) ProtoReflect() protoreflect.Message {
+	mi := &file_game_proto_msgTypes[149]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ItemSetDef.ProtoReflect.Descriptor instead.
+func (*ItemSetDef) Descriptor() ([]byte, []int) {
+	return file_game_proto_rawDescGZIP(), []int{149}
+}
+
+func (x *ItemSetDef) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *ItemSetDef) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *ItemSetDef) GetItems() []string {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+func (x *ItemSetDef) GetTiers() []*ItemSetTier {
+	if x != nil {
+		return x.Tiers
+	}
+	return nil
+}
+
 var File_game_proto protoreflect.FileDescriptor
 
 const file_game_proto_rawDesc = "" +
@@ -13010,7 +13440,7 @@ const file_game_proto_rawDesc = "" +
 	"\x12attack_interval_ms\x18\x03 \x01(\x05R\x10attackIntervalMs\x12\x12\n" +
 	"\x04name\x18\x04 \x01(\tR\x04name\x12 \n" +
 	"\vdescription\x18\x05 \x01(\tR\vdescription\x12(\n" +
-	"\x10str_weapon_range\x18\x06 \x01(\x02R\x0estrWeaponRange\"\xac\x05\n" +
+	"\x10str_weapon_range\x18\x06 \x01(\x02R\x0estrWeaponRange\"\xf9\x05\n" +
 	"\bGameData\x12\"\n" +
 	"\x05items\x18\x01 \x03(\v2\f.mmo.ItemDefR\x05items\x12%\n" +
 	"\x06skills\x18\x02 \x03(\v2\r.mmo.SkillDefR\x06skills\x12+\n" +
@@ -13031,9 +13461,11 @@ const file_game_proto_rawDesc = "" +
 	"\n" +
 	"companions\x18= \x03(\v2\x11.mmo.CompanionDefR\n" +
 	"companions\x12)\n" +
-	"\x11int_req_per_level\x18> \x01(\x02R\x0eintReqPerLevel\x12\x1b\n" +
-	"\tbow_range\x18? \x01(\x02R\bbowRange\x123\n" +
-	"\x16bow_attack_interval_ms\x18@ \x01(\x05R\x13bowAttackIntervalMs\"\xa3\x01\n" +
+	"\x11int_req_per_level\x18> \x01(\x02R\x0eintReqPerLevel\x12&\n" +
+	"\x05merge\x18? \x01(\v2\x10.mmo.MergeConfigR\x05merge\x12#\n" +
+	"\x04sets\x18@ \x03(\v2\x0f.mmo.ItemSetDefR\x04sets\x12\x1b\n" +
+	"\tbow_range\x18A \x01(\x02R\bbowRange\x123\n" +
+	"\x16bow_attack_interval_ms\x18B \x01(\x05R\x13bowAttackIntervalMs\"\xa3\x01\n" +
 	"\fCompanionDef\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x14\n" +
@@ -13478,7 +13910,7 @@ const file_game_proto_rawDesc = "" +
 	"\x05other\x18\x03 \x01(\v2\x0e.mmo.TradeSideR\x05other\x12\x18\n" +
 	"\amessage\x18\x04 \x01(\tR\amessage\x12\x12\n" +
 	"\x04done\x18\x05 \x01(\bR\x04done\x12\x1b\n" +
-	"\tmax_items\x18\x06 \x01(\x05R\bmaxItems\"\xe8-\n" +
+	"\tmax_items\x18\x06 \x01(\x05R\bmaxItems\"\xd1.\n" +
 	"\bEnvelope\x12\x10\n" +
 	"\x03seq\x18\x01 \x01(\rR\x03seq\x129\n" +
 	"\fregister_req\x18\n" +
@@ -13563,7 +13995,10 @@ const file_game_proto_rawDesc = "" +
 	"\x04kick\x18\\ \x01(\v2\t.mmo.KickH\x00R\x04kick\x12*\n" +
 	"\x05error\x18] \x01(\v2\x12.mmo.ErrorResponseH\x00R\x05error\x12@\n" +
 	"\x0fstall_title_req\x18x \x01(\v2\x16.mmo.StallTitleRequestH\x00R\rstallTitleReq\x12C\n" +
-	"\x10stall_title_resp\x18y \x01(\v2\x17.mmo.StallTitleResponseH\x00R\x0estallTitleResp\x12D\n" +
+	"\x10stall_title_resp\x18y \x01(\v2\x17.mmo.StallTitleResponseH\x00R\x0estallTitleResp\x121\n" +
+	"\tmerge_req\x18\xe6\x01 \x01(\v2\x11.mmo.MergeRequestH\x00R\bmergeReq\x124\n" +
+	"\n" +
+	"merge_resp\x18\xe7\x01 \x01(\v2\x12.mmo.MergeResponseH\x00R\tmergeResp\x12D\n" +
 	"\x10party_invite_req\x18\x82\x01 \x01(\v2\x17.mmo.PartyInviteRequestH\x00R\x0epartyInviteReq\x126\n" +
 	"\fparty_invite\x18\x83\x01 \x01(\v2\x10.mmo.PartyInviteH\x00R\vpartyInvite\x12F\n" +
 	"\x12party_invite_reply\x18\x84\x01 \x01(\v2\x15.mmo.PartyInviteReplyH\x00R\x10partyInviteReply\x12A\n" +
@@ -13671,7 +14106,40 @@ const file_game_proto_rawDesc = "" +
 	"\x04info\x18\v \x01(\tR\x04info\x12\x12\n" +
 	"\x04days\x18\f \x01(\tR\x04days\":\n" +
 	"\tEventList\x12-\n" +
-	"\aentries\x18\x01 \x03(\v2\x13.mmo.EventListEntryR\aentries*\xab\x05\n" +
+	"\aentries\x18\x01 \x03(\v2\x13.mmo.EventListEntryR\aentries\"\xb2\x02\n" +
+	"\vMergeConfig\x12\x1f\n" +
+	"\vscroll_item\x18\x01 \x01(\tR\n" +
+	"scrollItem\x12\x14\n" +
+	"\x05count\x18\x02 \x01(\x05R\x05count\x12\x14\n" +
+	"\x05types\x18\x03 \x03(\tR\x05types\x12\x1d\n" +
+	"\n" +
+	"unique_max\x18\x04 \x01(\x05R\tuniqueMax\x12\x19\n" +
+	"\brare_max\x18\x05 \x01(\x05R\arareMax\x12!\n" +
+	"\fstat_percent\x18\x06 \x03(\x05R\vstatPercent\x12'\n" +
+	"\x0felement_percent\x18\a \x03(\x05R\x0eelementPercent\x12'\n" +
+	"\x0fdefense_percent\x18\b \x03(\x05R\x0edefensePercent\x12'\n" +
+	"\x0fsell_multiplier\x18\t \x01(\x03R\x0esellMultiplier\"$\n" +
+	"\fMergeRequest\x12\x14\n" +
+	"\x05slots\x18\x01 \x03(\x05R\x05slots\"\x93\x01\n" +
+	"\rMergeResponse\x12'\n" +
+	"\x06result\x18\x01 \x01(\x0e2\x0f.mmo.ResultCodeR\x06result\x12\x18\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\x12\x12\n" +
+	"\x04slot\x18\x03 \x01(\x05R\x04slot\x12\x17\n" +
+	"\aitem_id\x18\x04 \x01(\tR\x06itemId\x12\x12\n" +
+	"\x04plus\x18\x05 \x01(\x05R\x04plus\"\xad\x01\n" +
+	"\vItemSetTier\x12\x16\n" +
+	"\x06pieces\x18\x01 \x01(\x05R\x06pieces\x12\x10\n" +
+	"\x03vit\x18\x02 \x01(\x05R\x03vit\x12\x1b\n" +
+	"\tmain_stat\x18\x03 \x01(\x05R\bmainStat\x12\x16\n" +
+	"\x06resist\x18\x04 \x01(\x05R\x06resist\x12\x16\n" +
+	"\x06attack\x18\x05 \x01(\x05R\x06attack\x12'\n" +
+	"\x0fdefense_percent\x18\x06 \x01(\x05R\x0edefensePercent\"n\n" +
+	"\n" +
+	"ItemSetDef\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x14\n" +
+	"\x05items\x18\x03 \x03(\tR\x05items\x12&\n" +
+	"\x05tiers\x18\x04 \x03(\v2\x10.mmo.ItemSetTierR\x05tiers*\xab\x05\n" +
 	"\n" +
 	"ResultCode\x12\x06\n" +
 	"\x02OK\x10\x00\x12\x10\n" +
@@ -13773,7 +14241,7 @@ func file_game_proto_rawDescGZIP() []byte {
 }
 
 var file_game_proto_enumTypes = make([]protoimpl.EnumInfo, 7)
-var file_game_proto_msgTypes = make([]protoimpl.MessageInfo, 145)
+var file_game_proto_msgTypes = make([]protoimpl.MessageInfo, 150)
 var file_game_proto_goTypes = []any{
 	(ResultCode)(0),                 // 0: mmo.ResultCode
 	(CharacterClass)(0),             // 1: mmo.CharacterClass
@@ -13927,6 +14395,11 @@ var file_game_proto_goTypes = []any{
 	(*EventListRequest)(nil),        // 149: mmo.EventListRequest
 	(*EventListEntry)(nil),          // 150: mmo.EventListEntry
 	(*EventList)(nil),               // 151: mmo.EventList
+	(*MergeConfig)(nil),             // 152: mmo.MergeConfig
+	(*MergeRequest)(nil),            // 153: mmo.MergeRequest
+	(*MergeResponse)(nil),           // 154: mmo.MergeResponse
+	(*ItemSetTier)(nil),             // 155: mmo.ItemSetTier
+	(*ItemSetDef)(nil),              // 156: mmo.ItemSetDef
 }
 var file_game_proto_depIdxs = []int32{
 	1,   // 0: mmo.CharacterSummary.class:type_name -> mmo.CharacterClass
@@ -13991,166 +14464,172 @@ var file_game_proto_depIdxs = []int32{
 	75,  // 59: mmo.GameData.city:type_name -> mmo.CityDef
 	61,  // 60: mmo.GameData.mounts:type_name -> mmo.MountDef
 	59,  // 61: mmo.GameData.companions:type_name -> mmo.CompanionDef
-	60,  // 62: mmo.MountState.timed:type_name -> mmo.TimedOwn
-	7,   // 63: mmo.CompanionPickup.position:type_name -> mmo.Vec2
-	50,  // 64: mmo.CompanionPickup.items:type_name -> mmo.ItemStack
-	66,  // 65: mmo.GateListResponse.entries:type_name -> mmo.GateListEntry
-	1,   // 66: mmo.PvpRankEntry.class:type_name -> mmo.CharacterClass
-	2,   // 67: mmo.PvpRankEntry.faction:type_name -> mmo.Faction
-	70,  // 68: mmo.PvpRankingResponse.top:type_name -> mmo.PvpRankEntry
-	72,  // 69: mmo.PvpRankingResponse.shop:type_name -> mmo.PvpShopItem
-	7,   // 70: mmo.CityDef.center:type_name -> mmo.Vec2
-	7,   // 71: mmo.CityDef.bazaar_center:type_name -> mmo.Vec2
-	7,   // 72: mmo.MapDef.min:type_name -> mmo.Vec2
-	7,   // 73: mmo.MapDef.max:type_name -> mmo.Vec2
-	84,  // 74: mmo.MapDef.spawns:type_name -> mmo.MapSpawn
-	85,  // 75: mmo.MapDef.gates:type_name -> mmo.MapGate
-	7,   // 76: mmo.MapDef.city:type_name -> mmo.Vec2
-	78,  // 77: mmo.MapDef.terrain:type_name -> mmo.TerrainDef
-	83,  // 78: mmo.MapDef.castle:type_name -> mmo.CastleDef
-	86,  // 79: mmo.MapDef.shops:type_name -> mmo.MapShop
-	83,  // 80: mmo.MapDef.camps:type_name -> mmo.CastleDef
-	77,  // 81: mmo.MapDef.model:type_name -> mmo.MapModel
-	7,   // 82: mmo.MapModel.pos:type_name -> mmo.Vec2
-	79,  // 83: mmo.TerrainDef.features:type_name -> mmo.TerrainFeature
-	80,  // 84: mmo.TerrainDef.flats:type_name -> mmo.TerrainFlat
-	81,  // 85: mmo.TerrainDef.roads:type_name -> mmo.TerrainRoad
-	82,  // 86: mmo.TerrainDef.blocks:type_name -> mmo.TerrainBox
-	7,   // 87: mmo.CastleDef.center:type_name -> mmo.Vec2
-	7,   // 88: mmo.MapSpawn.center:type_name -> mmo.Vec2
-	7,   // 89: mmo.MapGate.pos:type_name -> mmo.Vec2
-	7,   // 90: mmo.MapShop.pos:type_name -> mmo.Vec2
-	87,  // 91: mmo.UpgradeConfig.tiers:type_name -> mmo.UpgradeTier
-	0,   // 92: mmo.UpgradeResponse.result:type_name -> mmo.ResultCode
-	50,  // 93: mmo.BankState.items:type_name -> mmo.ItemStack
-	0,   // 94: mmo.MarketSearchResponse.result:type_name -> mmo.ResultCode
-	98,  // 95: mmo.MarketSearchResponse.listings:type_name -> mmo.MarketListing
-	0,   // 96: mmo.MarketListResponse.result:type_name -> mmo.ResultCode
-	0,   // 97: mmo.MarketBuyResponse.result:type_name -> mmo.ResultCode
-	0,   // 98: mmo.MarketCancelResponse.result:type_name -> mmo.ResultCode
-	0,   // 99: mmo.StallTitleResponse.result:type_name -> mmo.ResultCode
-	0,   // 100: mmo.Kick.reason:type_name -> mmo.ResultCode
-	0,   // 101: mmo.ErrorResponse.result:type_name -> mmo.ResultCode
-	50,  // 102: mmo.LoginRewardDay.items:type_name -> mmo.ItemStack
-	114, // 103: mmo.LoginRewardDay.timed:type_name -> mmo.TimedReward
-	50,  // 104: mmo.QuestInfo.reward_items:type_name -> mmo.ItemStack
-	113, // 105: mmo.RewardState.login_days:type_name -> mmo.LoginRewardDay
-	115, // 106: mmo.RewardState.quests:type_name -> mmo.QuestInfo
-	117, // 107: mmo.RewardState.map_quests:type_name -> mmo.MapQuestInfo
-	7,   // 108: mmo.MapQuestInfo.target:type_name -> mmo.Vec2
-	50,  // 109: mmo.BoxOpened.items:type_name -> mmo.ItemStack
-	1,   // 110: mmo.PartyMember.class:type_name -> mmo.CharacterClass
-	7,   // 111: mmo.PartyMember.position:type_name -> mmo.Vec2
-	131, // 112: mmo.PartyState.members:type_name -> mmo.PartyMember
-	136, // 113: mmo.TradeSetOffer.items:type_name -> mmo.TradeOfferItem
-	50,  // 114: mmo.TradeSide.items:type_name -> mmo.ItemStack
-	140, // 115: mmo.TradeState.me:type_name -> mmo.TradeSide
-	140, // 116: mmo.TradeState.other:type_name -> mmo.TradeSide
-	9,   // 117: mmo.Envelope.register_req:type_name -> mmo.RegisterRequest
-	10,  // 118: mmo.Envelope.register_resp:type_name -> mmo.RegisterResponse
-	11,  // 119: mmo.Envelope.login_req:type_name -> mmo.LoginRequest
-	12,  // 120: mmo.Envelope.login_resp:type_name -> mmo.LoginResponse
-	13,  // 121: mmo.Envelope.char_list_req:type_name -> mmo.CharacterListRequest
-	14,  // 122: mmo.Envelope.char_list_resp:type_name -> mmo.CharacterListResponse
-	15,  // 123: mmo.Envelope.create_char_req:type_name -> mmo.CreateCharacterRequest
-	16,  // 124: mmo.Envelope.create_char_resp:type_name -> mmo.CreateCharacterResponse
-	17,  // 125: mmo.Envelope.select_char_req:type_name -> mmo.SelectCharacterRequest
-	18,  // 126: mmo.Envelope.select_char_resp:type_name -> mmo.SelectCharacterResponse
-	19,  // 127: mmo.Envelope.enter_world_req:type_name -> mmo.EnterWorldRequest
-	20,  // 128: mmo.Envelope.enter_world_resp:type_name -> mmo.EnterWorldResponse
-	21,  // 129: mmo.Envelope.resume_req:type_name -> mmo.ResumeRequest
-	22,  // 130: mmo.Envelope.resume_resp:type_name -> mmo.ResumeResponse
-	23,  // 131: mmo.Envelope.move_req:type_name -> mmo.MoveRequest
-	24,  // 132: mmo.Envelope.correction:type_name -> mmo.PositionCorrection
-	28,  // 133: mmo.Envelope.world_update:type_name -> mmo.WorldUpdate
-	33,  // 134: mmo.Envelope.chat_send:type_name -> mmo.ChatSend
-	34,  // 135: mmo.Envelope.chat_msg:type_name -> mmo.ChatMessage
-	36,  // 136: mmo.Envelope.attack_req:type_name -> mmo.AttackRequest
-	37,  // 137: mmo.Envelope.use_skill_req:type_name -> mmo.UseSkillRequest
-	38,  // 138: mmo.Envelope.use_item_req:type_name -> mmo.UseItemRequest
-	39,  // 139: mmo.Envelope.unequip_req:type_name -> mmo.UnequipRequest
-	40,  // 140: mmo.Envelope.shop_buy_req:type_name -> mmo.ShopBuyRequest
-	41,  // 141: mmo.Envelope.shop_sell_req:type_name -> mmo.ShopSellRequest
-	42,  // 142: mmo.Envelope.add_stat_req:type_name -> mmo.AddStatRequest
-	44,  // 143: mmo.Envelope.revive_req:type_name -> mmo.ReviveRequest
-	45,  // 144: mmo.Envelope.open_chest_req:type_name -> mmo.OpenChestRequest
-	46,  // 145: mmo.Envelope.take_chest_req:type_name -> mmo.TakeChestRequest
-	48,  // 146: mmo.Envelope.player_state:type_name -> mmo.PlayerState
-	52,  // 147: mmo.Envelope.inventory:type_name -> mmo.InventoryState
-	58,  // 148: mmo.Envelope.game_data:type_name -> mmo.GameData
-	53,  // 149: mmo.Envelope.skill_used:type_name -> mmo.SkillUsed
-	47,  // 150: mmo.Envelope.chest_contents:type_name -> mmo.ChestContents
-	99,  // 151: mmo.Envelope.market_search_req:type_name -> mmo.MarketSearchRequest
-	100, // 152: mmo.Envelope.market_search_resp:type_name -> mmo.MarketSearchResponse
-	101, // 153: mmo.Envelope.market_list_req:type_name -> mmo.MarketListRequest
-	102, // 154: mmo.Envelope.market_list_resp:type_name -> mmo.MarketListResponse
-	103, // 155: mmo.Envelope.market_buy_req:type_name -> mmo.MarketBuyRequest
-	104, // 156: mmo.Envelope.market_buy_resp:type_name -> mmo.MarketBuyResponse
-	105, // 157: mmo.Envelope.market_cancel_req:type_name -> mmo.MarketCancelRequest
-	106, // 158: mmo.Envelope.market_cancel_resp:type_name -> mmo.MarketCancelResponse
-	89,  // 159: mmo.Envelope.upgrade_req:type_name -> mmo.UpgradeRequest
-	90,  // 160: mmo.Envelope.upgrade_resp:type_name -> mmo.UpgradeResponse
-	116, // 161: mmo.Envelope.reward_state:type_name -> mmo.RewardState
-	118, // 162: mmo.Envelope.claim_login_req:type_name -> mmo.ClaimLoginRewardRequest
-	119, // 163: mmo.Envelope.claim_quest_req:type_name -> mmo.ClaimQuestRequest
-	120, // 164: mmo.Envelope.box_opened:type_name -> mmo.BoxOpened
-	121, // 165: mmo.Envelope.event_invite:type_name -> mmo.EventInvite
-	122, // 166: mmo.Envelope.event_reply:type_name -> mmo.EventReply
-	123, // 167: mmo.Envelope.event_status:type_name -> mmo.EventStatus
-	124, // 168: mmo.Envelope.event_notice:type_name -> mmo.EventNotice
-	91,  // 169: mmo.Envelope.inv_move_req:type_name -> mmo.InventoryMoveRequest
-	93,  // 170: mmo.Envelope.bank_open_req:type_name -> mmo.BankOpenRequest
-	94,  // 171: mmo.Envelope.bank_state:type_name -> mmo.BankState
-	95,  // 172: mmo.Envelope.bank_deposit_req:type_name -> mmo.BankDepositRequest
-	96,  // 173: mmo.Envelope.bank_withdraw_req:type_name -> mmo.BankWithdrawRequest
-	97,  // 174: mmo.Envelope.bank_move_req:type_name -> mmo.BankMoveRequest
-	92,  // 175: mmo.Envelope.inv_delete_req:type_name -> mmo.InventoryDeleteRequest
-	109, // 176: mmo.Envelope.ping:type_name -> mmo.Ping
-	110, // 177: mmo.Envelope.pong:type_name -> mmo.Pong
-	111, // 178: mmo.Envelope.kick:type_name -> mmo.Kick
-	112, // 179: mmo.Envelope.error:type_name -> mmo.ErrorResponse
-	107, // 180: mmo.Envelope.stall_title_req:type_name -> mmo.StallTitleRequest
-	108, // 181: mmo.Envelope.stall_title_resp:type_name -> mmo.StallTitleResponse
-	125, // 182: mmo.Envelope.party_invite_req:type_name -> mmo.PartyInviteRequest
-	126, // 183: mmo.Envelope.party_invite:type_name -> mmo.PartyInvite
-	127, // 184: mmo.Envelope.party_invite_reply:type_name -> mmo.PartyInviteReply
-	128, // 185: mmo.Envelope.party_leave_req:type_name -> mmo.PartyLeaveRequest
-	129, // 186: mmo.Envelope.party_kick_req:type_name -> mmo.PartyKickRequest
-	130, // 187: mmo.Envelope.party_leader_req:type_name -> mmo.PartyLeaderRequest
-	132, // 188: mmo.Envelope.party_state:type_name -> mmo.PartyState
-	62,  // 189: mmo.Envelope.mount_state:type_name -> mmo.MountState
-	74,  // 190: mmo.Envelope.mount_toggle_req:type_name -> mmo.MountToggleRequest
-	133, // 191: mmo.Envelope.trade_req:type_name -> mmo.TradeRequest
-	134, // 192: mmo.Envelope.trade_invite:type_name -> mmo.TradeInvite
-	135, // 193: mmo.Envelope.trade_invite_reply:type_name -> mmo.TradeInviteReply
-	137, // 194: mmo.Envelope.trade_offer:type_name -> mmo.TradeSetOffer
-	138, // 195: mmo.Envelope.trade_accept:type_name -> mmo.TradeAccept
-	139, // 196: mmo.Envelope.trade_cancel:type_name -> mmo.TradeCancel
-	141, // 197: mmo.Envelope.trade_state:type_name -> mmo.TradeState
-	69,  // 198: mmo.Envelope.pvp_ranking_req:type_name -> mmo.PvpRankingRequest
-	71,  // 199: mmo.Envelope.pvp_ranking_resp:type_name -> mmo.PvpRankingResponse
-	73,  // 200: mmo.Envelope.pvp_buy_req:type_name -> mmo.PvpBuyRequest
-	65,  // 201: mmo.Envelope.gate_list_req:type_name -> mmo.GateListRequest
-	67,  // 202: mmo.Envelope.gate_list_resp:type_name -> mmo.GateListResponse
-	68,  // 203: mmo.Envelope.gate_travel_req:type_name -> mmo.GateTravelRequest
-	63,  // 204: mmo.Envelope.companion_toggle_req:type_name -> mmo.CompanionToggleRequest
-	64,  // 205: mmo.Envelope.companion_pickup:type_name -> mmo.CompanionPickup
-	143, // 206: mmo.Envelope.duel_info_req:type_name -> mmo.DuelInfoRequest
-	146, // 207: mmo.Envelope.duel_info:type_name -> mmo.DuelInfo
-	144, // 208: mmo.Envelope.duel_register_req:type_name -> mmo.DuelRegisterRequest
-	147, // 209: mmo.Envelope.duel_state:type_name -> mmo.DuelState
-	148, // 210: mmo.Envelope.duel_potion_req:type_name -> mmo.DuelPotionRequest
-	149, // 211: mmo.Envelope.event_list_req:type_name -> mmo.EventListRequest
-	151, // 212: mmo.Envelope.event_list:type_name -> mmo.EventList
-	43,  // 213: mmo.Envelope.stat_reset_req:type_name -> mmo.StatResetRequest
-	145, // 214: mmo.DuelInfo.my_matches:type_name -> mmo.DuelMatchInfo
-	145, // 215: mmo.DuelInfo.round_matches:type_name -> mmo.DuelMatchInfo
-	150, // 216: mmo.EventList.entries:type_name -> mmo.EventListEntry
-	217, // [217:217] is the sub-list for method output_type
-	217, // [217:217] is the sub-list for method input_type
-	217, // [217:217] is the sub-list for extension type_name
-	217, // [217:217] is the sub-list for extension extendee
-	0,   // [0:217] is the sub-list for field type_name
+	152, // 62: mmo.GameData.merge:type_name -> mmo.MergeConfig
+	156, // 63: mmo.GameData.sets:type_name -> mmo.ItemSetDef
+	60,  // 64: mmo.MountState.timed:type_name -> mmo.TimedOwn
+	7,   // 65: mmo.CompanionPickup.position:type_name -> mmo.Vec2
+	50,  // 66: mmo.CompanionPickup.items:type_name -> mmo.ItemStack
+	66,  // 67: mmo.GateListResponse.entries:type_name -> mmo.GateListEntry
+	1,   // 68: mmo.PvpRankEntry.class:type_name -> mmo.CharacterClass
+	2,   // 69: mmo.PvpRankEntry.faction:type_name -> mmo.Faction
+	70,  // 70: mmo.PvpRankingResponse.top:type_name -> mmo.PvpRankEntry
+	72,  // 71: mmo.PvpRankingResponse.shop:type_name -> mmo.PvpShopItem
+	7,   // 72: mmo.CityDef.center:type_name -> mmo.Vec2
+	7,   // 73: mmo.CityDef.bazaar_center:type_name -> mmo.Vec2
+	7,   // 74: mmo.MapDef.min:type_name -> mmo.Vec2
+	7,   // 75: mmo.MapDef.max:type_name -> mmo.Vec2
+	84,  // 76: mmo.MapDef.spawns:type_name -> mmo.MapSpawn
+	85,  // 77: mmo.MapDef.gates:type_name -> mmo.MapGate
+	7,   // 78: mmo.MapDef.city:type_name -> mmo.Vec2
+	78,  // 79: mmo.MapDef.terrain:type_name -> mmo.TerrainDef
+	83,  // 80: mmo.MapDef.castle:type_name -> mmo.CastleDef
+	86,  // 81: mmo.MapDef.shops:type_name -> mmo.MapShop
+	83,  // 82: mmo.MapDef.camps:type_name -> mmo.CastleDef
+	77,  // 83: mmo.MapDef.model:type_name -> mmo.MapModel
+	7,   // 84: mmo.MapModel.pos:type_name -> mmo.Vec2
+	79,  // 85: mmo.TerrainDef.features:type_name -> mmo.TerrainFeature
+	80,  // 86: mmo.TerrainDef.flats:type_name -> mmo.TerrainFlat
+	81,  // 87: mmo.TerrainDef.roads:type_name -> mmo.TerrainRoad
+	82,  // 88: mmo.TerrainDef.blocks:type_name -> mmo.TerrainBox
+	7,   // 89: mmo.CastleDef.center:type_name -> mmo.Vec2
+	7,   // 90: mmo.MapSpawn.center:type_name -> mmo.Vec2
+	7,   // 91: mmo.MapGate.pos:type_name -> mmo.Vec2
+	7,   // 92: mmo.MapShop.pos:type_name -> mmo.Vec2
+	87,  // 93: mmo.UpgradeConfig.tiers:type_name -> mmo.UpgradeTier
+	0,   // 94: mmo.UpgradeResponse.result:type_name -> mmo.ResultCode
+	50,  // 95: mmo.BankState.items:type_name -> mmo.ItemStack
+	0,   // 96: mmo.MarketSearchResponse.result:type_name -> mmo.ResultCode
+	98,  // 97: mmo.MarketSearchResponse.listings:type_name -> mmo.MarketListing
+	0,   // 98: mmo.MarketListResponse.result:type_name -> mmo.ResultCode
+	0,   // 99: mmo.MarketBuyResponse.result:type_name -> mmo.ResultCode
+	0,   // 100: mmo.MarketCancelResponse.result:type_name -> mmo.ResultCode
+	0,   // 101: mmo.StallTitleResponse.result:type_name -> mmo.ResultCode
+	0,   // 102: mmo.Kick.reason:type_name -> mmo.ResultCode
+	0,   // 103: mmo.ErrorResponse.result:type_name -> mmo.ResultCode
+	50,  // 104: mmo.LoginRewardDay.items:type_name -> mmo.ItemStack
+	114, // 105: mmo.LoginRewardDay.timed:type_name -> mmo.TimedReward
+	50,  // 106: mmo.QuestInfo.reward_items:type_name -> mmo.ItemStack
+	113, // 107: mmo.RewardState.login_days:type_name -> mmo.LoginRewardDay
+	115, // 108: mmo.RewardState.quests:type_name -> mmo.QuestInfo
+	117, // 109: mmo.RewardState.map_quests:type_name -> mmo.MapQuestInfo
+	7,   // 110: mmo.MapQuestInfo.target:type_name -> mmo.Vec2
+	50,  // 111: mmo.BoxOpened.items:type_name -> mmo.ItemStack
+	1,   // 112: mmo.PartyMember.class:type_name -> mmo.CharacterClass
+	7,   // 113: mmo.PartyMember.position:type_name -> mmo.Vec2
+	131, // 114: mmo.PartyState.members:type_name -> mmo.PartyMember
+	136, // 115: mmo.TradeSetOffer.items:type_name -> mmo.TradeOfferItem
+	50,  // 116: mmo.TradeSide.items:type_name -> mmo.ItemStack
+	140, // 117: mmo.TradeState.me:type_name -> mmo.TradeSide
+	140, // 118: mmo.TradeState.other:type_name -> mmo.TradeSide
+	9,   // 119: mmo.Envelope.register_req:type_name -> mmo.RegisterRequest
+	10,  // 120: mmo.Envelope.register_resp:type_name -> mmo.RegisterResponse
+	11,  // 121: mmo.Envelope.login_req:type_name -> mmo.LoginRequest
+	12,  // 122: mmo.Envelope.login_resp:type_name -> mmo.LoginResponse
+	13,  // 123: mmo.Envelope.char_list_req:type_name -> mmo.CharacterListRequest
+	14,  // 124: mmo.Envelope.char_list_resp:type_name -> mmo.CharacterListResponse
+	15,  // 125: mmo.Envelope.create_char_req:type_name -> mmo.CreateCharacterRequest
+	16,  // 126: mmo.Envelope.create_char_resp:type_name -> mmo.CreateCharacterResponse
+	17,  // 127: mmo.Envelope.select_char_req:type_name -> mmo.SelectCharacterRequest
+	18,  // 128: mmo.Envelope.select_char_resp:type_name -> mmo.SelectCharacterResponse
+	19,  // 129: mmo.Envelope.enter_world_req:type_name -> mmo.EnterWorldRequest
+	20,  // 130: mmo.Envelope.enter_world_resp:type_name -> mmo.EnterWorldResponse
+	21,  // 131: mmo.Envelope.resume_req:type_name -> mmo.ResumeRequest
+	22,  // 132: mmo.Envelope.resume_resp:type_name -> mmo.ResumeResponse
+	23,  // 133: mmo.Envelope.move_req:type_name -> mmo.MoveRequest
+	24,  // 134: mmo.Envelope.correction:type_name -> mmo.PositionCorrection
+	28,  // 135: mmo.Envelope.world_update:type_name -> mmo.WorldUpdate
+	33,  // 136: mmo.Envelope.chat_send:type_name -> mmo.ChatSend
+	34,  // 137: mmo.Envelope.chat_msg:type_name -> mmo.ChatMessage
+	36,  // 138: mmo.Envelope.attack_req:type_name -> mmo.AttackRequest
+	37,  // 139: mmo.Envelope.use_skill_req:type_name -> mmo.UseSkillRequest
+	38,  // 140: mmo.Envelope.use_item_req:type_name -> mmo.UseItemRequest
+	39,  // 141: mmo.Envelope.unequip_req:type_name -> mmo.UnequipRequest
+	40,  // 142: mmo.Envelope.shop_buy_req:type_name -> mmo.ShopBuyRequest
+	41,  // 143: mmo.Envelope.shop_sell_req:type_name -> mmo.ShopSellRequest
+	42,  // 144: mmo.Envelope.add_stat_req:type_name -> mmo.AddStatRequest
+	44,  // 145: mmo.Envelope.revive_req:type_name -> mmo.ReviveRequest
+	45,  // 146: mmo.Envelope.open_chest_req:type_name -> mmo.OpenChestRequest
+	46,  // 147: mmo.Envelope.take_chest_req:type_name -> mmo.TakeChestRequest
+	48,  // 148: mmo.Envelope.player_state:type_name -> mmo.PlayerState
+	52,  // 149: mmo.Envelope.inventory:type_name -> mmo.InventoryState
+	58,  // 150: mmo.Envelope.game_data:type_name -> mmo.GameData
+	53,  // 151: mmo.Envelope.skill_used:type_name -> mmo.SkillUsed
+	47,  // 152: mmo.Envelope.chest_contents:type_name -> mmo.ChestContents
+	99,  // 153: mmo.Envelope.market_search_req:type_name -> mmo.MarketSearchRequest
+	100, // 154: mmo.Envelope.market_search_resp:type_name -> mmo.MarketSearchResponse
+	101, // 155: mmo.Envelope.market_list_req:type_name -> mmo.MarketListRequest
+	102, // 156: mmo.Envelope.market_list_resp:type_name -> mmo.MarketListResponse
+	103, // 157: mmo.Envelope.market_buy_req:type_name -> mmo.MarketBuyRequest
+	104, // 158: mmo.Envelope.market_buy_resp:type_name -> mmo.MarketBuyResponse
+	105, // 159: mmo.Envelope.market_cancel_req:type_name -> mmo.MarketCancelRequest
+	106, // 160: mmo.Envelope.market_cancel_resp:type_name -> mmo.MarketCancelResponse
+	89,  // 161: mmo.Envelope.upgrade_req:type_name -> mmo.UpgradeRequest
+	90,  // 162: mmo.Envelope.upgrade_resp:type_name -> mmo.UpgradeResponse
+	116, // 163: mmo.Envelope.reward_state:type_name -> mmo.RewardState
+	118, // 164: mmo.Envelope.claim_login_req:type_name -> mmo.ClaimLoginRewardRequest
+	119, // 165: mmo.Envelope.claim_quest_req:type_name -> mmo.ClaimQuestRequest
+	120, // 166: mmo.Envelope.box_opened:type_name -> mmo.BoxOpened
+	121, // 167: mmo.Envelope.event_invite:type_name -> mmo.EventInvite
+	122, // 168: mmo.Envelope.event_reply:type_name -> mmo.EventReply
+	123, // 169: mmo.Envelope.event_status:type_name -> mmo.EventStatus
+	124, // 170: mmo.Envelope.event_notice:type_name -> mmo.EventNotice
+	91,  // 171: mmo.Envelope.inv_move_req:type_name -> mmo.InventoryMoveRequest
+	93,  // 172: mmo.Envelope.bank_open_req:type_name -> mmo.BankOpenRequest
+	94,  // 173: mmo.Envelope.bank_state:type_name -> mmo.BankState
+	95,  // 174: mmo.Envelope.bank_deposit_req:type_name -> mmo.BankDepositRequest
+	96,  // 175: mmo.Envelope.bank_withdraw_req:type_name -> mmo.BankWithdrawRequest
+	97,  // 176: mmo.Envelope.bank_move_req:type_name -> mmo.BankMoveRequest
+	92,  // 177: mmo.Envelope.inv_delete_req:type_name -> mmo.InventoryDeleteRequest
+	109, // 178: mmo.Envelope.ping:type_name -> mmo.Ping
+	110, // 179: mmo.Envelope.pong:type_name -> mmo.Pong
+	111, // 180: mmo.Envelope.kick:type_name -> mmo.Kick
+	112, // 181: mmo.Envelope.error:type_name -> mmo.ErrorResponse
+	107, // 182: mmo.Envelope.stall_title_req:type_name -> mmo.StallTitleRequest
+	108, // 183: mmo.Envelope.stall_title_resp:type_name -> mmo.StallTitleResponse
+	153, // 184: mmo.Envelope.merge_req:type_name -> mmo.MergeRequest
+	154, // 185: mmo.Envelope.merge_resp:type_name -> mmo.MergeResponse
+	125, // 186: mmo.Envelope.party_invite_req:type_name -> mmo.PartyInviteRequest
+	126, // 187: mmo.Envelope.party_invite:type_name -> mmo.PartyInvite
+	127, // 188: mmo.Envelope.party_invite_reply:type_name -> mmo.PartyInviteReply
+	128, // 189: mmo.Envelope.party_leave_req:type_name -> mmo.PartyLeaveRequest
+	129, // 190: mmo.Envelope.party_kick_req:type_name -> mmo.PartyKickRequest
+	130, // 191: mmo.Envelope.party_leader_req:type_name -> mmo.PartyLeaderRequest
+	132, // 192: mmo.Envelope.party_state:type_name -> mmo.PartyState
+	62,  // 193: mmo.Envelope.mount_state:type_name -> mmo.MountState
+	74,  // 194: mmo.Envelope.mount_toggle_req:type_name -> mmo.MountToggleRequest
+	133, // 195: mmo.Envelope.trade_req:type_name -> mmo.TradeRequest
+	134, // 196: mmo.Envelope.trade_invite:type_name -> mmo.TradeInvite
+	135, // 197: mmo.Envelope.trade_invite_reply:type_name -> mmo.TradeInviteReply
+	137, // 198: mmo.Envelope.trade_offer:type_name -> mmo.TradeSetOffer
+	138, // 199: mmo.Envelope.trade_accept:type_name -> mmo.TradeAccept
+	139, // 200: mmo.Envelope.trade_cancel:type_name -> mmo.TradeCancel
+	141, // 201: mmo.Envelope.trade_state:type_name -> mmo.TradeState
+	69,  // 202: mmo.Envelope.pvp_ranking_req:type_name -> mmo.PvpRankingRequest
+	71,  // 203: mmo.Envelope.pvp_ranking_resp:type_name -> mmo.PvpRankingResponse
+	73,  // 204: mmo.Envelope.pvp_buy_req:type_name -> mmo.PvpBuyRequest
+	65,  // 205: mmo.Envelope.gate_list_req:type_name -> mmo.GateListRequest
+	67,  // 206: mmo.Envelope.gate_list_resp:type_name -> mmo.GateListResponse
+	68,  // 207: mmo.Envelope.gate_travel_req:type_name -> mmo.GateTravelRequest
+	63,  // 208: mmo.Envelope.companion_toggle_req:type_name -> mmo.CompanionToggleRequest
+	64,  // 209: mmo.Envelope.companion_pickup:type_name -> mmo.CompanionPickup
+	143, // 210: mmo.Envelope.duel_info_req:type_name -> mmo.DuelInfoRequest
+	146, // 211: mmo.Envelope.duel_info:type_name -> mmo.DuelInfo
+	144, // 212: mmo.Envelope.duel_register_req:type_name -> mmo.DuelRegisterRequest
+	147, // 213: mmo.Envelope.duel_state:type_name -> mmo.DuelState
+	148, // 214: mmo.Envelope.duel_potion_req:type_name -> mmo.DuelPotionRequest
+	149, // 215: mmo.Envelope.event_list_req:type_name -> mmo.EventListRequest
+	151, // 216: mmo.Envelope.event_list:type_name -> mmo.EventList
+	43,  // 217: mmo.Envelope.stat_reset_req:type_name -> mmo.StatResetRequest
+	145, // 218: mmo.DuelInfo.my_matches:type_name -> mmo.DuelMatchInfo
+	145, // 219: mmo.DuelInfo.round_matches:type_name -> mmo.DuelMatchInfo
+	150, // 220: mmo.EventList.entries:type_name -> mmo.EventListEntry
+	0,   // 221: mmo.MergeResponse.result:type_name -> mmo.ResultCode
+	155, // 222: mmo.ItemSetDef.tiers:type_name -> mmo.ItemSetTier
+	223, // [223:223] is the sub-list for method output_type
+	223, // [223:223] is the sub-list for method input_type
+	223, // [223:223] is the sub-list for extension type_name
+	223, // [223:223] is the sub-list for extension extendee
+	0,   // [0:223] is the sub-list for field type_name
 }
 
 func init() { file_game_proto_init() }
@@ -14224,6 +14703,8 @@ func file_game_proto_init() {
 		(*Envelope_Error)(nil),
 		(*Envelope_StallTitleReq)(nil),
 		(*Envelope_StallTitleResp)(nil),
+		(*Envelope_MergeReq)(nil),
+		(*Envelope_MergeResp)(nil),
 		(*Envelope_PartyInviteReq)(nil),
 		(*Envelope_PartyInvite)(nil),
 		(*Envelope_PartyInviteReply)(nil),
@@ -14263,7 +14744,7 @@ func file_game_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_game_proto_rawDesc), len(file_game_proto_rawDesc)),
 			NumEnums:      7,
-			NumMessages:   145,
+			NumMessages:   150,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

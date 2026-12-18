@@ -142,6 +142,94 @@ public static class GameDB
     public static int WithPlus(int baseValue, int plus) =>
         plus <= 0 ? baseValue : (int)System.Math.Round(baseValue * (1 + PlusBonus(plus) / 100.0), System.MidpointRounding.AwayFromZero);
 
+    // ---- Takı birleştirme (Demirci, birlestirme.yaml; sunucu: gamedata/birlestirme.go) ----
+
+    public static MergeConfig Merge => Data?.Merge;
+
+    /// Birleştirilebilen takı mı (nadir ya da unique yüzük, küpe, kolye, kemer).
+    public static bool Mergeable(ItemDef it) =>
+        it != null && Merge != null && (it.Rare || it.Unique) && Merge.Types_.Contains(it.Type);
+
+    /// Takının birleştirmeyle çıkabileceği en yüksek artı (birleşemiyorsa 0).
+    public static int MergeMax(ItemDef it) => !Mergeable(it) ? 0 : it.Unique ? Merge.UniqueMax : Merge.RareMax;
+
+    public static bool IsMergeScroll(string id) => Merge != null && !string.IsNullOrEmpty(id) && id == Merge.ScrollItem;
+
+    /// v'nin +plus hali: tam sayıyla yarım yukarı, sıfır olmayan değer her artıda en az 1 artar (sunucu: MergeScale).
+    public static int MergeScale(int v, IList<int> pcts, int plus)
+    {
+        if (v == 0 || plus <= 0 || pcts == null || pcts.Count == 0) return v;
+        long p = pcts[System.Math.Min(plus, pcts.Count) - 1];
+        long a = System.Math.Abs((long)v);
+        long r = System.Math.Max((a * (100 + p) * 2 + 100) / 200, a + plus);
+        return (int)(v < 0 ? -r : r);
+    }
+
+    /// Takının değerleri artısıyla (birleşemeyen takıda artı işlemez).
+    public static int AccStat(ItemDef it, int v, int plus) => Mergeable(it) ? MergeScale(v, Merge.StatPercent, plus) : v;
+    public static int AccElem(ItemDef it, int v, int plus) => Mergeable(it) ? MergeScale(v, Merge.ElementPercent, plus) : v;
+    public static int AccDef(ItemDef it, int v, int plus) => Mergeable(it) ? MergeScale(v, Merge.DefensePercent, plus) : v;
+
+    /// NPC'ye satış fiyatı: birleştirilmiş takıda değer × çarpan^artı × satış oranı; diğer eşyalarda artı değiştirmez.
+    public static long SellPrice(ItemDef it, int plus)
+    {
+        if (it == null) return 0;
+        if (plus <= 0 || !Mergeable(it) || it.Price <= 0 || it.SellPrice <= 0) return it.SellPrice;
+        long v = it.Price;
+        for (int i = 0; i < plus; i++) v *= Merge.SellMultiplier;
+        return (long)System.Math.Floor(v * ((double)it.SellPrice / it.Price) + 1e-9);
+    }
+
+    // ---- Set bonusu (setler.yaml) ----
+
+    /// Eşyanın ait olduğu set (yoksa null).
+    public static ItemSetDef SetOf(string id)
+    {
+        if (Data == null || string.IsNullOrEmpty(id)) return null;
+        foreach (var s in Data.Sets) if (s.Items.Contains(id)) return s;
+        return null;
+    }
+
+    /// Setin giyili farklı parça sayısı (iki aynı küpe 1 sayılır).
+    public static int SetWorn(ItemSetDef set)
+    {
+        var inv = NetworkManager.Instance?.Client?.Inventory;
+        if (set == null || inv == null) return 0;
+        int n = 0;
+        foreach (var id in set.Items)
+            foreach (var e in inv.Equipped)
+                if (e.ItemId == id) { n++; break; }
+        return n;
+    }
+
+    static string MainStatName(CharacterClass c) => c switch
+    {
+        CharacterClass.ClassWarrior => "Güç", CharacterClass.ClassRogue => "Çeviklik", _ => "Zekâ",
+    };
+
+    /// Eşya kartındaki set bölümü: set adı, giyili parça sayısı, basamaklar (kazanılanlar yeşil, diğerleri gri).
+    public static string DescribeSet(ItemDef it)
+    {
+        var set = SetOf(it?.Id);
+        if (set == null) return "";
+        int worn = SetWorn(set);
+        var sb = new System.Text.StringBuilder();
+        sb.Append($"[color=#{UniqueColor.ToHtml(false)}]{UiKit.EscapeBb(set.Name)} ({worn}/{set.Items.Count} giyili)[/color]\n");
+        string main = MainStatName(Me.Class);
+        foreach (var t in set.Tiers)
+        {
+            var parts = new List<string>();
+            if (t.Vit != 0) parts.Add($"Dayanıklılık +{t.Vit}");
+            if (t.MainStat != 0) parts.Add($"{main} +{t.MainStat}");
+            if (t.Resist != 0) parts.Add($"bütün dirençler +{t.Resist}");
+            if (t.Attack != 0) parts.Add($"Saldırı +{t.Attack}");
+            if (t.DefensePercent != 0) parts.Add($"Kılıç/Hançer Savunması +%{t.DefensePercent}");
+            bool got = worn >= t.Pieces;
+            sb.Append($"[color={(got ? Good : Dim)}]{(got ? "✔" : "·")} {t.Pieces} parça: {string.Join(", ", parts)}[/color]\n");
+        }
+        return sb.ToString();
+    }
+
     public static IEnumerable<string> ShopItems => Data?.ShopItems ?? (IEnumerable<string>)new string[0];
     public static float ShopRange => Data?.ShopRange > 0 ? Data.ShopRange : 8f;
 
@@ -191,10 +279,10 @@ public static class GameDB
             case "kupe": return "Küpe";
             case "kemer": return "Kemer";
             case "kolye": return "Kolye";
-            case "parsomen": return "Parşömen";
+            case "parsomen": return "Scroll";
             case "kutu": return "Kutu";
             case "binek": return "Binek Mührü";
-            case "sc": return "Buff Parşömeni";
+            case "sc": return "Buff Scroll";
             default: return "Eşya";
         }
     }
@@ -226,6 +314,7 @@ public static class GameDB
     public static (int atk, int def) Power(ItemDef it, int plus)
     {
         if (it == null) return (0, 0);
+        if (Mergeable(it)) return (AccStat(it, it.Attack, plus), AccStat(it, it.Armor, plus)); // takı: birleştirme artısı
         bool weapon = it.Type == "silah";
         return (weapon ? WithPlus(it.Attack, plus) : it.Attack, weapon ? it.Armor : WithPlus(it.Armor, plus));
     }
@@ -280,20 +369,26 @@ public static class GameDB
         if (it.HealMp > 0) stats.Add($"Mana (MP) +{it.HealMp} doldurur");
         var (atk, def) = Power(it, plus);
         bool weapon = it.Type == "silah";
-        if (atk > 0) stats.Add($"Saldırı +{atk}" + (weapon && plus > 0 ? $" [color={Dim}](taban {it.Attack}, +%{PlusBonus(plus)})[/color]" : ""));
-        if (def > 0) stats.Add($"Defans +{def}" + (!weapon && plus > 0 ? $" [color={Dim}](taban {it.Armor}, +%{PlusBonus(plus)})[/color]" : ""));
-        if (it.Str > 0) stats.Add($"Güç +{it.Str}");
-        if (it.Dex > 0) stats.Add($"Çeviklik +{it.Dex}");
-        if (it.Int > 0) stats.Add($"Zekâ +{it.Int}");
-        if (it.Vit > 0) stats.Add($"Dayanıklılık +{it.Vit}");
+        bool acc = Mergeable(it) && plus > 0; // birleştirilmiş takı: değerler artısıyla, tabanı gri
+        string Base(int b) => acc ? $" [color={Dim}](taban {b})[/color]" : "";
+        if (atk > 0) stats.Add($"Saldırı +{atk}" + (weapon && plus > 0 ? $" [color={Dim}](taban {it.Attack}, +%{PlusBonus(plus)})[/color]" : Base(it.Attack)));
+        if (def > 0) stats.Add($"Defans +{def}" + (!weapon && !acc && plus > 0 ? $" [color={Dim}](taban {it.Armor}, +%{PlusBonus(plus)})[/color]" : Base(it.Armor)));
+        if (it.Str > 0) stats.Add($"Güç +{AccStat(it, it.Str, plus)}" + Base(it.Str));
+        if (it.Dex > 0) stats.Add($"Çeviklik +{AccStat(it, it.Dex, plus)}" + Base(it.Dex));
+        if (it.Int > 0) stats.Add($"Zekâ +{AccStat(it, it.Int, plus)}" + Base(it.Int));
+        if (it.Vit > 0) stats.Add($"Dayanıklılık +{AccStat(it, it.Vit, plus)}" + Base(it.Vit));
         // Takı dirençleri (kurgu 3.4)
-        if (it.FireResist > 0) stats.Add($"Alev Direnci +{it.FireResist}");
-        if (it.IceResist > 0) stats.Add($"Buz Direnci +{it.IceResist}");
-        if (it.LightningResist > 0) stats.Add($"Yıldırım Direnci +{it.LightningResist}");
-        if (it.SwordDefense > 0) stats.Add($"Kılıç Savunması %{it.SwordDefense}");
-        if (it.DaggerDefense > 0) stats.Add($"Hançer Savunması %{it.DaggerDefense}");
+        if (it.FireResist > 0) stats.Add($"Alev Direnci +{AccElem(it, it.FireResist, plus)}" + Base(it.FireResist));
+        if (it.IceResist > 0) stats.Add($"Buz Direnci +{AccElem(it, it.IceResist, plus)}" + Base(it.IceResist));
+        if (it.LightningResist > 0) stats.Add($"Yıldırım Direnci +{AccElem(it, it.LightningResist, plus)}" + Base(it.LightningResist));
+        if (it.SwordDefense > 0) stats.Add($"Kılıç Savunması %{AccDef(it, it.SwordDefense, plus)}" + Base(it.SwordDefense));
+        if (it.DaggerDefense > 0) stats.Add($"Hançer Savunması %{AccDef(it, it.DaggerDefense, plus)}" + Base(it.DaggerDefense));
         foreach (var st in stats) sb.Append($"[color={Good}]• {st}[/color]\n");
-        if (stats.Count == 0 && it.Type == "parsomen") sb.Append($"[color={Good}]• Demirci'de eşya yükseltmekte kullanılır[/color]\n");
+        if (stats.Count == 0 && IsMergeScroll(it.Id)) sb.Append($"[color={Good}]• Demirci'de takı birleştirmekte kullanılır[/color]\n");
+        else if (stats.Count == 0 && it.Type == "parsomen") sb.Append($"[color={Good}]• Demirci'de eşya yükseltmekte kullanılır[/color]\n");
+        int mx = MergeMax(it);
+        if (mx > 0) sb.Append($"[color={Dim}]Demirci'de 3 aynısı birleşir: en fazla +{mx}[/color]\n");
+        sb.Append(DescribeSet(it));
         if (!string.IsNullOrEmpty(it.Description)) sb.Append($"[i][color={Dim}]{it.Description}[/color][/i]\n");
         return sb.ToString().TrimEnd();
     }
@@ -331,15 +426,15 @@ public static class GameDB
         }
         Diff("Saldırı", na, oa);
         Diff("Defans", nd, od);
-        Diff("Güç", it.Str, w?.Str ?? 0);
-        Diff("Çeviklik", it.Dex, w?.Dex ?? 0);
-        Diff("Zekâ", it.Int, w?.Int ?? 0);
-        Diff("Dayanıklılık", it.Vit, w?.Vit ?? 0);
-        Diff("Alev Direnci", it.FireResist, w?.FireResist ?? 0);
-        Diff("Buz Direnci", it.IceResist, w?.IceResist ?? 0);
-        Diff("Yıldırım Direnci", it.LightningResist, w?.LightningResist ?? 0);
-        Diff("Kılıç Savunması", it.SwordDefense, w?.SwordDefense ?? 0);
-        Diff("Hançer Savunması", it.DaggerDefense, w?.DaggerDefense ?? 0);
+        Diff("Güç", AccStat(it, it.Str, plus), w == null ? 0 : AccStat(w, w.Str, worn.Plus));
+        Diff("Çeviklik", AccStat(it, it.Dex, plus), w == null ? 0 : AccStat(w, w.Dex, worn.Plus));
+        Diff("Zekâ", AccStat(it, it.Int, plus), w == null ? 0 : AccStat(w, w.Int, worn.Plus));
+        Diff("Dayanıklılık", AccStat(it, it.Vit, plus), w == null ? 0 : AccStat(w, w.Vit, worn.Plus));
+        Diff("Alev Direnci", AccElem(it, it.FireResist, plus), w == null ? 0 : AccElem(w, w.FireResist, worn.Plus));
+        Diff("Buz Direnci", AccElem(it, it.IceResist, plus), w == null ? 0 : AccElem(w, w.IceResist, worn.Plus));
+        Diff("Yıldırım Direnci", AccElem(it, it.LightningResist, plus), w == null ? 0 : AccElem(w, w.LightningResist, worn.Plus));
+        Diff("Kılıç Savunması", AccDef(it, it.SwordDefense, plus), w == null ? 0 : AccDef(w, w.SwordDefense, worn.Plus));
+        Diff("Hançer Savunması", AccDef(it, it.DaggerDefense, plus), w == null ? 0 : AccDef(w, w.DaggerDefense, worn.Plus));
         string diff = parts.Count == 0 ? $"[color={Dim}]aynı güçte[/color]" : string.Join("  ", parts);
         return $"[color={Dim}]Takılıya göre ({UiKit.EscapeBb(ItemName(worn.ItemId, worn.Plus))}):[/color] {diff}";
     }
