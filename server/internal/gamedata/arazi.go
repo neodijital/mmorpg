@@ -170,6 +170,11 @@ func (d *Data) buildTerrain(bad func(string, ...any)) {
 			def.Blocks = append(def.Blocks, campBlocks(h)...)
 			h.TerrainDef = def
 			h.Terrain = terrain.Build(def)
+			var cityR float32
+			if h.Contains(s.X, s.Z) {
+				cityR = max(s.GuvenliYaricap, s.Sur.Yari*1.42+6)
+			}
+			d.placeIsaretler(h, cityR, bad)
 			d.checkTerrain(h, bad)
 			continue
 		}
@@ -177,6 +182,7 @@ func (d *Data) buildTerrain(bad func(string, ...any)) {
 		var keep []circle // rastgele dağ/yayla konmayacak yerler
 		// Yollar ve düz alanlar.
 		hasCity := h.Contains(s.X, s.Z)
+		var cityR float32
 		if hasCity {
 			cx, cz := s.X-h.OffX, s.Z
 			def.Roads = append(def.Roads,
@@ -188,6 +194,7 @@ func (d *Data) buildTerrain(bad func(string, ...any)) {
 				def.Blocks = append(CastleBlocks(cx, cz, s.Sur), CityBuildingBlocks(cx, cz, s.Sur)...)
 			}
 			def.Flats = append(def.Flats, terrain.Flat{X: cx, Z: cz, R: r, Blend: 35})
+			cityR = r
 			keep = append(keep, circle{cx, cz, r + 60})
 		} else {
 			def.Roads = append(def.Roads, terrain.Road{X0: h.Size / 2, Z0: 0, X1: h.Size / 2, Z1: h.Size, W: 6, Blend: 22})
@@ -275,6 +282,7 @@ func (d *Data) buildTerrain(bad func(string, ...any)) {
 		def.Blocks = append(def.Blocks, campBlocks(h)...)
 		h.TerrainDef = def
 		h.Terrain = terrain.Build(def)
+		d.placeIsaretler(h, cityR, bad)
 		d.checkTerrain(h, bad)
 	}
 }

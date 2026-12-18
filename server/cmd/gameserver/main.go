@@ -29,7 +29,14 @@ func main() {
 		fmt.Println(err)
 		app.Fatal(log, "oyun verisi okunamadı", err)
 	}
+	// Oyunu durdurmayan uyarılar (ör. modeli henüz olmadığı için atlanan işaret yapıları).
+	for _, u := range data.Uyarilar {
+		log.Warn("oyun verisi uyarısı", "uyari", u)
+	}
 	if *checkData {
+		for _, u := range data.Uyarilar {
+			fmt.Println("Uyarı:", u)
+		}
 		for _, h := range data.Maps {
 			b, hs := h.Terrain.Fingerprint()
 			fmt.Printf("Arazi %d (%s): parmak izi %d %.6f\n", h.ID, h.Ad, b, hs)

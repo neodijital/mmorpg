@@ -1,5 +1,5 @@
 {
-  "_aciklama": "Bölge paletleri (Scripts/Game/Stil.cs → StilOrtam). Anahtar: haritalar.yaml'daki harita id'si. Renkler sRGB (#rrggbb). ust: gökyüzünün tepesi, ufuk: ufuk ve sisin uzaktaki rengi, sis: sis rengi, sis_yogunluk: üstel sis yoğunluğu, gunes: güneş rengi, gunes_guc: güneşin enerjisi, ortam: ortam ışığının rengi, ortam_guc: enerjisi, golge: modellerin gölge bandının ışığı (koyu kısımlar bu renge bürünür), palet: modellerin rengi çekildiği 6 renk, palet_guc: çekme gücü (0 kapalı), doygunluk: modellerin doygunluğu (1 kendi). sis_yukseklik: yükseklik sisinin üst sınırı (dünya Y'si, m; bunun altı sise gömülür, çukur ve vadide birikir), sis_yukseklik_yogunluk: o sınırın altında metre başına sis artışı (0 kapalı), sis_gunes: güneşe doğru bakınca sisin parlaması (0.02'den küçük yazma: 0'a inince gölgelendirici yeniden derlenir, takılma olur), gunes_yukseklik: güneşin ufuktan yüksekliği (derece; 20-30 sabah/akşam), gunes_yon: güneşin yönü (derece, eski sabit -38), ortam_alt: ortam ışığının aşağıdan (yerden yansıyan) rengi, ortam_gok: ortam ışığının ne kadarı gökyüzünden gelsin (0: yalnız 'ortam' rengi, 1: yalnız gökyüzü; üst renk 'ust', alt renk 'ortam_alt'), lut: renk tablosu Stil/lut/<ad>.png (32x32x32 yatay şerit, 1024x32; boşsa renk tablosu yok, yalnız doygunluk/kontrast), huzme: ağaç arası ışık huzmelerinin gücü (0 yok; yalnız Dengeli ve Yüksek grafik). Yazılmayan alan 'varsayilan'dan gelir. Bölge değişince 2 sn'de yumuşak geçilir.",
+  "_aciklama": "Bölge paletleri (Scripts/Game/Stil.cs → StilOrtam). Anahtar: haritalar.yaml'daki harita id'si. Renkler sRGB (#rrggbb). ust: gökyüzünün tepesi, ufuk: ufuk ve sisin uzaktaki rengi, sis: sis rengi, sis_yogunluk: üstel sis yoğunluğu, gunes: güneş rengi, gunes_guc: güneşin enerjisi, ortam: ortam ışığının rengi, ortam_guc: enerjisi, golge: modellerin gölge bandının ışığı (koyu kısımlar bu renge bürünür), palet: modellerin rengi çekildiği 6 renk, palet_guc: çekme gücü (0 kapalı), doygunluk: modellerin doygunluğu (1 kendi). sis_yukseklik: yükseklik sisinin üst sınırı (dünya Y'si, m; bunun altı sise gömülür, çukur ve vadide birikir), sis_yukseklik_yogunluk: o sınırın altında metre başına sis artışı (0 kapalı), sis_gunes: güneşe doğru bakınca sisin parlaması (0.02'den küçük yazma: 0'a inince gölgelendirici yeniden derlenir, takılma olur), gunes_yukseklik: güneşin ufuktan yüksekliği (derece; 20-30 sabah/akşam), gunes_yon: güneşin yönü (derece, eski sabit -38), ortam_alt: ortam ışığının aşağıdan (yerden yansıyan) rengi, ortam_gok: ortam ışığının ne kadarı gökyüzünden gelsin (0: yalnız 'ortam' rengi, 1: yalnız gökyüzü; üst renk 'ust', alt renk 'ortam_alt'), lut: renk tablosu Stil/lut/<ad>.png (32x32x32 yatay şerit, 1024x32; boşsa renk tablosu yok, yalnız doygunluk/kontrast), huzme: ağaç arası ışık huzmelerinin gücü (0 yok; yalnız Dengeli ve Yüksek grafik). parcacik: havada süzülen parçacıklar (Scripts/Game/HavaParcacik.cs), liste: { tur: yaprak | polen | atesbocegi | kul | kivilcim | toz, pay: kademe bütçesinden payı (bölgedeki bütün türlerin toplamı Pil 30, Dengeli 60, Yüksek 100 parçacık), renk: isteğe bağlı #rrggbb }; yazılmayan bölgede parçacık yok (varsayilan'dan gelmez). Yazılmayan alan 'varsayilan'dan gelir. Bölge değişince 2 sn'de yumuşak geçilir.",
   "varsayilan": {
     "ad": "Çayırlar ve tanımsız haritalar", "ust": "#3d73c7", "ufuk": "#bdcfde", "sis": "#bdcfde",
     "sis_yogunluk": 0.0009, "gunes": "#ffe4bc", "gunes_guc": 1.3, "ortam": "#9a9ca4", "ortam_guc": 0.42,
@@ -12,6 +12,7 @@
     "ad": "Çayırlar"
   },
   "2": {
+    "parcacik": [{ "tur": "yaprak", "pay": 0.55 }, { "tur": "polen", "pay": 0.45 }],
     "ad": "Fısıldayan Orman", "ust": "#2f5a7a", "ufuk": "#8aa094", "sis": "#6a7f70",
     "sis_yogunluk": 0.0022, "gunes": "#ffe2a8", "gunes_guc": 1.15, "ortam": "#6f8a72", "ortam_guc": 0.6,
     "golge": "#72828e", "palet": ["#2f5a2a", "#5f8a3a", "#4a3a28", "#8a7a4a", "#6a7a5a", "#a8b060"],
@@ -19,6 +20,7 @@
     "gunes_yon": -55, "ortam_alt": "#3e4a30", "ortam_gok": 0.7, "lut": "orman", "huzme": 1.0
   },
   "3": {
+    "parcacik": [{ "tur": "atesbocegi", "pay": 1 }],
     "ad": "Sisli Bataklık (yeşil-gri sis)", "ust": "#4a5a4e", "ufuk": "#8a9a88", "sis": "#7a8a78",
     "sis_yogunluk": 0.0028, "gunes": "#e8dcb4", "gunes_guc": 0.9, "ortam": "#7a8a74", "ortam_guc": 0.7,
     "golge": "#727a82", "palet": ["#3a4a30", "#5a6a48", "#4a4a38", "#7a8a68", "#6a6a58", "#8a9a5a"],
@@ -27,6 +29,7 @@
     "huzme": 0.8
   },
   "4": {
+    "parcacik": [{ "tur": "toz", "pay": 1 }],
     "ad": "Kızıl Kanyon", "ust": "#4a78b0", "ufuk": "#e0b890", "sis": "#c0906a", "sis_yogunluk": 0.0012,
     "gunes": "#ffc890", "gunes_guc": 1.35, "ortam": "#a88870", "ortam_guc": 0.55, "golge": "#907795",
     "palet": ["#8a4a2a", "#c0703a", "#d8a070", "#6a3a2a", "#a88a6a", "#e0c090"], "sis_yukseklik": -3.0,
@@ -39,6 +42,7 @@
     "palet": ["#7a6a48", "#b89a68", "#d8c090", "#8a5a3a", "#9a9a90", "#c04a30"]
   },
   "6": {
+    "parcacik": [{ "tur": "kul", "pay": 0.65 }, { "tur": "kivilcim", "pay": 0.35 }],
     "ad": "Kül Dağları (turuncu-kül)", "ust": "#3a2c2a", "ufuk": "#8a6450", "sis": "#6e5a50",
     "sis_yogunluk": 0.0018, "gunes": "#ffb07a", "gunes_guc": 1.25, "ortam": "#7a6052", "ortam_guc": 0.55,
     "golge": "#665367", "palet": ["#3a3430", "#5a4a40", "#e0702a", "#8a4a32", "#7a6e66", "#2a2424"],

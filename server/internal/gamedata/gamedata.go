@@ -855,6 +855,10 @@ type Harita struct {
 		Y  float32 `yaml:"y"`
 	} `yaml:"model"`
 
+	// İşaret yapıları (isaret.go): uzaktan görünen büyük modeller. Kurala uyan ve modeli olanlar IsaretYerleri'ne girer.
+	Isaretler     []Isaret     `yaml:"isaretler"`
+	IsaretYerleri []IsaretYeri `yaml:"-"`
+
 	TerrainDef *terrain.Def  `yaml:"-"` // arazi tarifi (istemciye de gider)
 	Terrain    *terrain.Grid `yaml:"-"` // yürünebilirlik ızgarası
 	OffX       float32       `yaml:"-"` // dünyadaki başlangıcı (X); Z her zaman 0
@@ -983,6 +987,8 @@ type mapsFile struct {
 	Boyut     float32  `yaml:"boyut"`
 	Aralik    float32  `yaml:"aralik"`
 	Haritalar []Harita `yaml:"haritalar"`
+	// İşaret yapılarının çeşitleri (isaret.go); yerleri her haritanın isaretler listesinde.
+	IsaretYapilari map[string]IsaretYapi `yaml:"isaret_yapilari"`
 }
 
 // ---------------- esyalar.yaml ----------------
@@ -1228,6 +1234,10 @@ type levelsFile struct {
 type Data struct {
 	dir   string // veri klasörü (arazi/ yükseklik haritaları buradan okunur)
 	Genel Genel
+
+	// Oyunu durdurmayan uyarılar (ör. modeli olmadığı ya da kurala uymadığı için atlanan işaret yapısı).
+	Uyarilar       []string
+	IsaretYapilari map[string]IsaretYapi
 
 	SerbestPuan    int32
 	HPDayaniklilik int32
@@ -2063,6 +2073,7 @@ func Load(dir string) (*Data, error) {
 			bad("genel.yaml: sehir.guvenli_yaricap kalenin köşelerini de kapsamalı (en az sur.yari × 1.42 = %.0f)", g.Sehir.Sur.Yari*1.42)
 		}
 	}
+	d.loadIsaretYapilari(hf.IsaretYapilari, bad)
 	if len(errs) == 0 {
 		d.buildTerrain(bad)
 	}
