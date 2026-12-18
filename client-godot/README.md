@@ -233,6 +233,13 @@ C:\Godot\Godot_v4.8-stable_mono_win64_console.exe --path C:\oyun\client-godot --
 ```
 Sonunda `[OTO-TEST] BAŞARILI` yazmalı.
 
+**Görsel ölçüm** (görsel iyileştirmelerden önce ve sonra): her kalite kademesinde 5 bölgenin sabit 3 noktasında ekran görüntüsü alır, sonra 10 sn ölçüp `olcum.csv`'ye ortalama / en düşük / %1 düşük FPS, ortalama ve en uzun kare süresi, çizim çağrısı, üçgen ve nesne sayısını yazar. Arayüz ve bütün varlıklar gizlenir, kamera karakteri yürütmeden noktadan noktaya taşınır; bitince her şey ve kalite ayarın eski haline döner.
+```powershell
+C:\Godot\Godot_v4.8-stable_mono_win64_console.exe --path C:\oyun\client-godot -- --oto-test --gorsel-olcum --sunucu=127.0.0.1 --cikti=C:\olcum\once [--kademe=pil,dengeli,yuksek] [--bolge=cayirlar,orman,bataklik,kanyon,kul] [--sure=10] [--kilitsiz]
+python ..\tools\gorsel-olcum\karsilastir.py C:\olcum\once C:\olcum\sonra -o C:\olcum\fark.html
+```
+`--kilitsiz` FPS sınırını ve dikey eşitlemeyi kapatır (bilgisayarda kademe farkını görmek için). Noktalar APK'ya girmeyen `tools/gorsel-olcum/noktalar.json`'da; ayrıntı `tools/gorsel-olcum/OKU.md`.
+
 ---
 
 ## 6. Sorun giderme

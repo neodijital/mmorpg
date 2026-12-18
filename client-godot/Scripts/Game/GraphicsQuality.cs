@@ -31,9 +31,11 @@ public static class GraphicsQuality
         Apply();
     }
 
-    public static void Apply()
+    public static void Apply() => Apply(Current);
+
+    /// Kademeyi ayar dosyasına yazmadan uygular (görsel ölçüm --gorsel-olcum kademeleri böyle dener).
+    public static void Apply(Level q)
     {
-        var q = Current;
         Engine.MaxFps = q == Level.PilTasarrufu ? 30 : 60;
 
         if (Engine.GetMainLoop() is SceneTree tree && tree.Root != null)
@@ -47,13 +49,14 @@ public static class GraphicsQuality
         RenderingServer.DirectionalShadowAtlasSetSize(q == Level.Yuksek ? 4096 : 2048, true);
         // Ortak toon gölgelendiricide kenar parlaklığı ve palet çekme (Stil.cs) düşük ayarda kapalı.
         Stil.KaliteUygula(q == Level.PilTasarrufu);
-        ApplySun();
+        ApplySun(q);
     }
 
-    public static void ApplySun()
+    public static void ApplySun() => ApplySun(Current);
+
+    static void ApplySun(Level q)
     {
         if (Sun == null || !GodotObject.IsInstanceValid(Sun)) return;
-        var q = Current;
         Sun.ShadowEnabled = q != Level.PilTasarrufu;
         Sun.DirectionalShadowMode = q == Level.Yuksek
             ? DirectionalLight3D.ShadowMode.Parallel4Splits
