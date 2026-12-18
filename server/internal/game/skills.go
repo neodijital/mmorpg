@@ -34,6 +34,14 @@ func (w *World) handleUseSkill(p *Player, req *pb.UseSkillRequest) {
 	case p.Level < sk.Seviye && !sk.Duel:
 		w.sendError(p, pb.ResultCode_ERR_LEVEL_TOO_LOW, fmt.Sprintf("%s için %d. seviye gerekli", sk.Ad, sk.Seviye))
 		return
+	case !sk.Duel && !sk.WeaponOK(w.activeWeapon(p)):
+		// Silah şartlı skill (Kutsal Darbe, Arındıran Vuruş: Güç topuzu).
+		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, fmt.Sprintf("%s için %s şartlı silah gerekli", sk.Ad, gamedata.StatNames[sk.SilahStat]))
+		return
+	case !sk.Duel && !p.gm && ownStats(w.data, p).Zeka < w.data.Genel.Sifa.IntReq(sk, p.Level):
+		// Zekâ şartlı skill (Kutsama, Koruma Duası, Toplu Şifa, Kutsal Alan): karakterin kendi Zekâ'sı.
+		w.sendError(p, pb.ResultCode_ERR_STAT_TOO_LOW, fmt.Sprintf("%s için %d Zekâ gerekli", sk.Ad, w.data.Genel.Sifa.IntReq(sk, p.Level)))
+		return
 	case now.Before(p.gcdUntil) || now.Before(p.cooldowns[sk.Kod]):
 		w.sendError(p, pb.ResultCode_ERR_COOLDOWN, sk.Ad+" henüz hazır değil")
 		return
@@ -98,6 +106,11 @@ func (w *World) offensiveSkill(p *Player, sk *gamedata.Skill, targetID uint32, r
 			w.sendError(p, pb.ResultCode_ERR_OUT_OF_RANGE, "hedef çok uzak")
 			return
 		}
+	}
+	// Büyü Bozma: hedefte etkisiz bırakılacak can/defans buff'ı yoksa MP ve bekleme harcanmaz.
+	if sk.BuffBozma && (cf.p == nil || !cf.p.fx.canPause(now)) {
+		w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, "hedefte etkisiz bırakılacak can ya da defans buff'ı yok")
+		return
 	}
 	w.spendSkill(p, sk, now)
 	w.breakInvisibility(p) // saldırınca görünmezlik bozulur
@@ -227,6 +240,9 @@ func (w *World) skillHit(p *Player, sk *gamedata.Skill, f foe, now time.Time) {
 	if !landed || t.Dead {
 		return
 	}
+	if sk.BuffBozma && f.p != nil {
+		w.pauseBuffs(p, f.p, sk, now)
+	}
 	for _, se := range sk.Etkiler {
 		if se.Kime == "kendi" || (f.m != nil && !monsterEffect(se.Tur)) {
 			continue
@@ -288,7 +304,7 @@ func (w *World) healSkill(p *Player, sk *gamedata.Skill, targetID uint32, rng fl
 		targets = w.alliesAround(p, p.X, p.Z, float32(sk.Yaricap))
 	}
 	w.spendSkill(p, sk, now)
-	amount := max(1, int32(math.Round(float64(p.dv.Attack)*sk.Carpan)))
+	amount := max(1, int32(math.Round(float64(p.dv.HealPower)*sk.Carpan))) // şifa gücü (Zekâ'yla)
 	if sk.Tekrar > 0 {
 		// Kutsal Alan: kullanıldığı yerde, süre boyunca her "tekrar" saniyede çevredeki dostlar iyileşir.
 		w.zones = append(w.zones, &healZone{owner: p, x: p.X, z: p.Z, r: float32(sk.Yaricap), amount: amount,
@@ -332,6 +348,10 @@ func (w *World) buffSkill(p *Player, sk *gamedata.Skill, targetID uint32, rng fl
 	// Hedefte aynı türden SC varken Şifacı buff'ı basılmaz; MP ve bekleme harcanmaz (Yavuz isteği 18.12.2026).
 	if len(targets) == 1 {
 		for _, se := range sk.Etkiler {
+			if left := targets[0].fx.pausedLeft(se.Tur, now); left > 0 {
+				w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, fmt.Sprintf("Hedefin bu tipteki buff'ı %.0f sn etkisiz, buff verilemedi", left.Seconds()))
+				return
+			}
 			if targets[0].fx.buffLocked(se.Tur, now) {
 				w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "Hedefte parşömen etkisi var, buff verilemedi")
 				return
@@ -432,4 +452,18 @@ func (w *World) updateZones(now time.Time) {
 		kept = append(kept, z)
 	}
 	w.zones = kept
+}
+
+// pauseBuffs: Büyü Bozma: hedefin can ve defans veren bütün buff'ları (SC ve Şifacı) genel.yaml → buff.bozma_sure_sn
+// kadar etkisiz kalır. Kalan süreleri durur; sonra kaldığı yerden devam eder (Yavuz kararı 18.12.2026). Azami can
+// düşer, can yeni azamiye kırpılır.
+func (w *World) pauseBuffs(p, t *Player, sk *gamedata.Skill, now time.Time) {
+	d := time.Duration(w.data.Genel.Buff.BozmaSureSn * float64(time.Second))
+	if t.fx.pauseBuffs(d, now) == 0 {
+		return
+	}
+	syncFx(&t.Entity, &t.fx, now)
+	w.recalc(t)
+	t.stateDirty = true
+	w.sendSystem(t, fmt.Sprintf("%s sana %s yaptı: can ve defans buff'ların %.0f sn etkisiz.", p.Name, sk.Ad, d.Seconds()))
 }

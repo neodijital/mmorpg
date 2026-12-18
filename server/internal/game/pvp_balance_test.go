@@ -26,6 +26,7 @@ func fighterOf(t *testing.T, w *World, acc int64, name string, faction int16, cl
 	t.Helper()
 	p := pvpPlayer(t, w, acc, name, faction, 60, x, z)
 	p.Class = class
+	giveIntForBuffs(w, p)
 	w.recalc(p)
 	p.dv.Crit = 0
 	p.HP, p.MP = p.MaxHP, 100_000
@@ -88,7 +89,7 @@ func TestPvPDamageMultiplier(t *testing.T) {
 func TestPvPHealingMultiplierAndAntiHeal(t *testing.T) {
 	w := detPvPWorld()
 	pr := fighterOf(t, w, 1, "Rahip", 1, pb.CharacterClass_CLASS_PRIEST, 100, 100)
-	base := int32(math.Round(float64(pr.dv.Attack) * 2.0)) // Şifa
+	base := int32(math.Round(float64(pr.dv.HealPower) * 2.0)) // Şifa (şifa gücüyle)
 	pr.HP = 1
 	cast(w, pr, "sifa", 0)
 	if got, want := pr.HP-1, int32(math.Round(float64(base)*0.45)); got != want {
@@ -124,7 +125,7 @@ func TestPvPHealingMultiplierAndAntiHeal(t *testing.T) {
 	p2 := skillUser(t, w2, 1, "Rahip", pb.CharacterClass_CLASS_PRIEST, 100, 100)
 	p2.HP = 1
 	cast(w2, p2, "sifa", 0)
-	if got := p2.HP - 1; got != int32(math.Round(float64(p2.dv.Attack)*2.0)) {
+	if got := p2.HP - 1; got != int32(math.Round(float64(p2.dv.HealPower)*2.0)) {
 		t.Fatalf("PvP haritası dışında Şifa tam iyileştirmeli, iyileştirdi %d", got)
 	}
 }
@@ -134,7 +135,7 @@ func TestPvPShieldMultiplier(t *testing.T) {
 	pr := fighterOf(t, w, 1, "Rahip", 1, pb.CharacterClass_CLASS_PRIEST, 100, 100)
 	ally := fighterOf(t, w, 2, "Dost", 1, pb.CharacterClass_CLASS_ROGUE, 101, 100)
 	cast(w, pr, "isik_kalkani", ally.ID)
-	want := float64(pr.dv.Attack) * 2 * 0.45
+	want := float64(pr.dv.HealPower) * 2 * 0.45 // kalkan şifa gücüyle
 	found := false
 	for _, e := range ally.fx.list {
 		if e.kind == gamedata.FxShield {

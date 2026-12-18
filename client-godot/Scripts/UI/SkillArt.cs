@@ -249,7 +249,8 @@ public static class SkillArt
     {
         if (sk.Multiplier > 0)
         {
-            string s = "Saldırı × " + Num(sk.Multiplier);
+            // İyileştirme şifa gücüyle (eşya saldırısı + Zekâ × 2), hasar saldırıyla.
+            string s = (sk.Kind == "iyilestirme" ? "Şifa gücü × " : "Saldırı × ") + Num(sk.Multiplier);
             if (sk.PvpMultiplier > 0) s += " (oyunculara × " + Num(sk.PvpMultiplier) + ")";
             return s;
         }

@@ -905,7 +905,8 @@ public partial class StatsWindow : GameWindow
         sb.Append(Cell("Saldırı", me.Attack.ToString()));
         sb.Append(Cell("Defans", me.Armor.ToString()));
         sb.Append(Cell("Kritik", $"%{me.CritChance * 100:0}"));
-        sb.Append(Cell("", ""));
+        // Şifa gücü (Sağlıkçı): şifa ve kalkanlar bununla (eşya saldırısı + Zekâ × 2), Güç topuzunda da.
+        sb.Append(c.Class == CharacterClass.ClassPriest && me.HealPower > 0 ? Cell("Şifa gücü", me.HealPower.ToString()) : Cell("", ""));
         sb.Append("[/table]\n\n");
         // Takılı silahın stat şartı tutmuyorsa (ör. puan sıfırlandı) saldırısı sayılmaz: uyar.
         var inv = Client.Inventory;

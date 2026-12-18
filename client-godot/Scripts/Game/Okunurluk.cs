@@ -123,21 +123,30 @@ public static class Simge
 public class EtkiSureleri
 {
     readonly Dictionary<string, double> _end = new();
+    readonly Dictionary<string, double> _pause = new(); // Büyü Bozma: etkisizliğin bittiği an
     object _src;
 
     public static double Now => Time.GetTicksMsec() / 1000.0;
 
     /// Yeni paket geldiyse (src başka bir nesne) bitişleri yeniler. ms boşsa (eski sunucu) süre bilinmez (-1).
-    public void Guncelle(object src, IList<string> kodlar, IList<int> ms)
+    /// paused: Büyü Bozma ile etkisiz kalan etkinin geri gelmesine kalan ms (effect_paused_ms; 0 işliyor).
+    public void Guncelle(object src, IList<string> kodlar, IList<int> ms, IList<int> paused = null)
     {
         if (ReferenceEquals(src, _src)) return;
         _src = src;
         _end.Clear();
+        _pause.Clear();
         if (kodlar == null) return;
         double now = Now;
         for (int i = 0; i < kodlar.Count; i++)
+        {
             _end[kodlar[i]] = ms != null && i < ms.Count ? now + ms[i] / 1000.0 : -1;
+            if (paused != null && i < paused.Count && paused[i] > 0) _pause[kodlar[i]] = now + paused[i] / 1000.0;
+        }
     }
+
+    /// Büyü Bozma ile etkisizse geri gelmesine kalan saniye, değilse -1.
+    public double Durgun(string kod) => _pause.TryGetValue(kod, out var e) && e > Now ? e - Now : -1;
 
     /// Kalan saniye (bilinmiyorsa -1).
     public double Kalan(string kod) => _end.TryGetValue(kod, out var e) && e >= 0 ? System.Math.Max(0, e - Now) : -1;

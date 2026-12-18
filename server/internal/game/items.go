@@ -141,6 +141,11 @@ func (w *World) useBuffScroll(p *Player, slot int, it *gamedata.Item) {
 		return
 	}
 	now := time.Now()
+	if left := p.fx.pausedLeft(it.Buff, now); left > 0 {
+		// Aynı tipten buff Büyü Bozma ile etkisiz: SC boşa gitmesin diye basılmaz.
+		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, fmt.Sprintf("Bu tipteki buff'ın %.0f sn etkisiz, parşömen kullanılamadı", left.Seconds()))
+		return
+	}
 	if p.fx.buffLocked(it.Buff, now) {
 		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "Üzerinde Şifacı buff'ı var, parşömen kullanılamadı")
 		return
@@ -283,6 +288,7 @@ func (w *World) gameDataMsg() *pb.Envelope {
 		BankSize:          int32(d.Genel.Envanter.BankaYuva),
 		Mounts:            w.mountDefs(),
 		Companions:        w.companionDefs(),
+		IntReqPerLevel:    float32(d.Genel.Sifa.ZekaSartiSeviyeCarpani),
 	}
 	sh, pa := d.Genel.Sehir, d.Genel.Pazar.Alan
 	gd.City = &pb.CityDef{Name: sh.Ad, Center: &pb.Vec2{X: sh.X, Z: sh.Z}, BazaarName: pa.Ad,
@@ -315,6 +321,7 @@ func (w *World) gameDataMsg() *pb.Envelope {
 			Radius: float32(s.Yaricap), Description: s.Aciklama, Element: s.Element,
 			Target: s.TargetKind(), IconType: s.IkonTipi, Icon: s.Ikon, PowerTier: s.GucCentigi,
 			Multiplier: float32(s.Carpan), PvpMultiplier: float32(s.PvpCarpan), Duel: s.Duel,
+			WeaponStat: s.SilahStat, IntReq: s.ZekaSarti,
 		})
 	}
 	for _, m := range d.MonsterOrder {
@@ -374,7 +381,8 @@ func (w *World) gameDataMsg() *pb.Envelope {
 		pb.CharacterClass_CLASS_MAGE, pb.CharacterClass_CLASS_PRIEST} {
 		cl := d.Classes[c]
 		gd.Classes = append(gd.Classes, &pb.ClassDef{Class: c, AttackRange: float32(cl.Menzil),
-			AttackIntervalMs: int32(cl.SaldiriAraligi * 1000), Name: cl.Ad, Description: cl.Aciklama})
+			AttackIntervalMs: int32(cl.SaldiriAraligi * 1000), Name: cl.Ad, Description: cl.Aciklama,
+			StrWeaponRange: float32(cl.GucSilahiMenzil)})
 	}
 	u := d.Upgrade
 	gd.Upgrade = &pb.UpgradeConfig{MaxPlus: int32(u.EnYuksek), SuccessPercent: u.Basari, BonusPercent: u.Kazanc,

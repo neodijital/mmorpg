@@ -262,6 +262,9 @@ buff:
   # Defans SC ve Şifacı Defans buff'ı: defansa (zırh) eklenir (ortalama 60'lık defansın ~%36'sı). Defans yalnız fiziksel
   # vuruşu azaltır (puan başına 0,5); büyüyü etkilemez.
   defans: 150       # Claude önerisi 17.12.2026, iç testte ayarlanacak (Yavuz onayı: 150)
+  # Büyü Bozma: hedefin can ve defans veren bütün buff'ları (SC ve Şifacı) bu kadar saniye etkisiz kalır; o sürede
+  # kalan süreleri durur, sonra kaldığı yerden devam eder (Yavuz 18.12.2026).
+  bozma_sure_sn: 60
 
 # Stat kuralı (oyun tarzları, Yavuz kararı 18.12.2026; kurgu belgesi 2).
 stat:
@@ -273,6 +276,14 @@ stat:
   # Stat kuralı değişince bunu bir artır: bu sürümden eski kuralla dağıtılmış karakterlerin bütün serbest puanları
   # oyuna girişte bir kere bedava geri verilir. 1: seviye başı 4 serbest puan ve 200 sınırı (18.12.2026).
   stat_kurali_surumu: 1
+
+# Şifa gücü ve Zekâ şartlı skill'ler (Sağlıkçı'nın iki yolu, Yavuz kararı 18.12.2026; kurgu 4.1).
+sifa:
+  # Şifa, Toplu Şifa, Kutsal Alan ve Işık Kalkanı: şifa gücü = silah saldırısı + Zekâ (eşya dahil) × zeka_carpani.
+  zeka_carpani: 2
+  # Kutsama, Koruma Duası, Toplu Şifa, Kutsal Alan: karakterin kendi Zekâ'sı (eşya ve buff hariç) en az
+  # seviye × bu olmalı (60. seviyede 150).
+  zeka_sarti_seviye_carpani: 2.5
 
 # Oyun yöneticisi (GM) karakterleri: test için. Girişte en üst seviyeye çıkar, bütün binekleri öğrenir,
 # her eşyayı sınıf/seviye sınırı olmadan takar. Sohbete /gm yazınca komutlar çıkar (/ver silah, /temizle...).

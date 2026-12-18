@@ -186,6 +186,7 @@ yetenekler:
     mp: 40
     bekleme: 15
     menzil: 0
+    zeka_sarti: true  # kendi Zekâ ≥ seviye × genel.yaml → sifa.zeka_sarti_seviye_carpani (Yavuz 18.12.2026)
     tur: iyilestirme
     ikon_tipi: iyilestirme
     ikon: delapouite/healing
@@ -521,6 +522,7 @@ yetenekler:
     mp: 30
     bekleme: 2  # Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 10; partiyi tek tek buff'lamak için kısa)
     menzil: 0
+    zeka_sarti: true  # kendi Zekâ ≥ seviye × genel.yaml → sifa.zeka_sarti_seviye_carpani (Yavuz 18.12.2026)
     tur: guclendirme
     ikon_tipi: parti_buff
     ikon: zeromancer/heart-plus
@@ -536,6 +538,7 @@ yetenekler:
     mp: 30      # Claude önerisi 17.12.2026, iç testte ayarlanacak
     bekleme: 2  # Claude önerisi 17.12.2026, iç testte ayarlanacak
     menzil: 0
+    zeka_sarti: true  # kendi Zekâ ≥ seviye × genel.yaml → sifa.zeka_sarti_seviye_carpani (Yavuz 18.12.2026)
     tur: guclendirme
     ikon_tipi: parti_buff
     ikon: delapouite/cross-shield
@@ -558,7 +561,7 @@ yetenekler:
     carpan: 0
     etkiler:
       - { tur: kalkan, carpan: 2, sure: 10 }
-    aciklama: "Bir dosta 10 sn boyunca saldırı × 2 kadar hasar emen kalkan."
+    aciklama: "Bir dosta 10 sn boyunca şifa gücü × 2 kadar hasar emen kalkan."
   - kod: lanet
     ad: Lanet
     sinif: saglikci
@@ -625,6 +628,7 @@ yetenekler:
     mp: 80
     bekleme: 45
     menzil: 0
+    zeka_sarti: true  # kendi Zekâ ≥ seviye × genel.yaml → sifa.zeka_sarti_seviye_carpani (Yavuz 18.12.2026)
     tur: iyilestirme
     ikon_tipi: iyilestirme
     ikon: lorc/holy-symbol
@@ -633,7 +637,51 @@ yetenekler:
     carpan: 0.5
     sure: 10
     tekrar: 2
-    aciklama: "8 m alandaki dostlar 10 sn boyunca 2 sn'de bir saldırı × 0,5 iyileşir."
+    aciklama: "8 m alandaki dostlar 10 sn boyunca 2 sn'de bir şifa gücü × 0,5 iyileşir."
+
+  # ---- Sağlıkçı'nın iki yolu (Yavuz isteği 18.12.2026; kurgu 4.1). Güç topuzu takılı: Atak Sağlıkçısı. ----
+  - kod: kutsal_darbe
+    ad: Kutsal Darbe
+    sinif: saglikci
+    seviye: 25
+    mp: 20     # Claude önerisi 18.12.2026, iç testte ayarlanacak
+    bekleme: 6 # Claude önerisi 18.12.2026, iç testte ayarlanacak
+    menzil: 2.5
+    tur: hasar
+    silah_stat: guc
+    ikon_tipi: hasar
+    ikon: lorc/hammer-drop
+    alan: tek
+    carpan: 2.0
+    aciklama: "Güç topuzuyla ağır bir yakın vuruş: saldırı × 2,0 fiziksel. Güç topuzu takılıyken çalışır."
+  - kod: arindiran_vurus
+    ad: Arındıran Vuruş
+    sinif: saglikci
+    seviye: 40
+    mp: 25     # Claude önerisi 18.12.2026, iç testte ayarlanacak
+    bekleme: 8 # Claude önerisi 18.12.2026, iç testte ayarlanacak
+    menzil: 2.5
+    tur: hasar
+    silah_stat: guc
+    ikon_tipi: hasar
+    ikon: lorc/spiked-mace
+    alan: tek
+    carpan: 1.5
+    aciklama: "Güç topuzuyla hızlı bir yakın vuruş: saldırı × 1,5 fiziksel. Güç topuzu takılıyken çalışır."
+  - kod: buyu_bozma
+    ad: Büyü Bozma
+    sinif: saglikci
+    seviye: 30  # Yavuz onayı 18.12.2026 (Claude önerisi)
+    mp: 30
+    bekleme: 20
+    menzil: 12
+    tur: zayiflatma
+    buff_bozma: true
+    ikon_tipi: dusman_debuff
+    ikon: lorc/shatter
+    alan: tek
+    carpan: 0
+    aciklama: "Düşman oyuncunun can ve defans veren bütün buff'larını (SC ve Şifacı) 60 sn etkisiz bırakır; o sürede kalan süreleri durur."
 
   # ======== Düello Sezonu'nun ortak skill seti (Yavuz kurgusu 17.12.2026; duello.yaml → skiller) ========
   # sinif: duello. Sınıfı yok: maçta herkesin skill barına aynı sırayla otomatik gelir, oyuncu skill seçmez. Maç dışında
