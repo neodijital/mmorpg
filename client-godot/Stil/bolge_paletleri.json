@@ -42,8 +42,8 @@
     "ad": "Kül Dağları (turuncu-kül)", "ust": "#3a2c2a", "ufuk": "#8a6450", "sis": "#6e5a50",
     "sis_yogunluk": 0.0018, "gunes": "#ffb07a", "gunes_guc": 1.25, "ortam": "#7a6052", "ortam_guc": 0.55,
     "golge": "#665367", "palet": ["#3a3430", "#5a4a40", "#e0702a", "#8a4a32", "#7a6e66", "#2a2424"],
-    "palet_guc": 0.8, "doygunluk": 0.9, "sis_yukseklik": 0.0, "sis_yukseklik_yogunluk": 0.05,
-    "sis_gunes": 0.45, "gunes_yukseklik": 24, "ortam_alt": "#4a3028", "lut": "kul"
+    "palet_guc": 0.8, "doygunluk": 0.9, "sis_yukseklik": 0.0, "sis_yukseklik_yogunluk": 0.02,
+    "sis_gunes": 0.45, "gunes_yukseklik": 28, "ortam_alt": "#6a4a3a", "ortam_gok": 0.25, "lut": "kul"
   },
   "7": {
     "ad": "Savaş Ovası", "ust": "#4a7ab8", "ufuk": "#c0ccc0", "sis": "#a8b8a0", "sis_yogunluk": 0.0012,

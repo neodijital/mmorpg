@@ -288,10 +288,11 @@ public partial class StilOrtam : Node3D
             if (img.GetWidth() == LutN * LutN && img.GetHeight() == LutN)
             {
                 var px = img.GetData();
-                veri = new byte[LutN * LutN * LutN * 3];
+                var ham = new byte[LutN * LutN * LutN * 3];
                 for (int b = 0; b < LutN; b++)
                     for (int g = 0; g < LutN; g++)
-                        System.Array.Copy(px, (g * LutN * LutN + b * LutN) * 3, veri, ((b * LutN + g) * LutN) * 3, LutN * 3);
+                        System.Array.Copy(px, (g * LutN * LutN + b * LutN) * 3, ham, ((b * LutN + g) * LutN) * 3, LutN * 3);
+                veri = Merkeze(ham);
             }
             else GD.PushWarning($"[Stil] renk tablosu {path} 1024x32 değil, kullanılmadı");
         }
@@ -300,6 +301,37 @@ public partial class StilOrtam : Node3D
         return veri;
     }
 
+    /// Godot renk düzeltmede rengi doğrudan doku koordinatı olarak kullanır (0 → ilk hücrenin kenarı, 1 → son hücrenin
+    /// kenarı). Standart LUT dosyasında ise i. hücre i/31 rengine aittir. Düzeltilmezse koyu tonlar ~%30 kararır.
+    /// Bu yüzden tablo okunurken her hücreye kendi merkezinin ((i + 0.5) / 32) değeri yazılır (dosya üç doğrusal
+    /// aradeğerlemeyle örneklenir).
+    static byte[] Merkeze(byte[] ham)
+    {
+        int n = LutN;
+        var o = new byte[ham.Length];
+        float Al(int r, int g, int b, int k) => ham[((b * n + g) * n + r) * 3 + k];
+        for (int b = 0, i = 0; b < n; b++)
+            for (int g = 0; g < n; g++)
+                for (int r = 0; r < n; r++, i += 3)
+                {
+                    float fr = (r + 0.5f) / n * (n - 1), fg = (g + 0.5f) / n * (n - 1), fb = (b + 0.5f) / n * (n - 1);
+                    int r0 = (int)fr, g0 = (int)fg, b0 = (int)fb;
+                    int r1 = System.Math.Min(r0 + 1, n - 1), g1 = System.Math.Min(g0 + 1, n - 1), b1 = System.Math.Min(b0 + 1, n - 1);
+                    float tr = fr - r0, tg = fg - g0, tb = fb - b0;
+                    for (int k = 0; k < 3; k++)
+                    {
+                        float c00 = Mathf.Lerp(Al(r0, g0, b0, k), Al(r1, g0, b0, k), tr);
+                        float c10 = Mathf.Lerp(Al(r0, g1, b0, k), Al(r1, g1, b0, k), tr);
+                        float c01 = Mathf.Lerp(Al(r0, g0, b1, k), Al(r1, g0, b1, k), tr);
+                        float c11 = Mathf.Lerp(Al(r0, g1, b1, k), Al(r1, g1, b1, k), tr);
+                        float v = Mathf.Lerp(Mathf.Lerp(c00, c10, tg), Mathf.Lerp(c01, c11, tg), tb);
+                        o[i + k] = (byte)Mathf.Clamp(Mathf.RoundToInt(v), 0, 255);
+                    }
+                }
+        return o;
+    }
+
+    /// Rengi değiştirmeyen tablo (hücre merkezli, Merkeze ile aynı düzen).
     static byte[] Kimlik()
     {
         if (_kimlik != null) return _kimlik;
@@ -308,9 +340,9 @@ public partial class StilOrtam : Node3D
             for (int g = 0; g < LutN; g++)
                 for (int r = 0; r < LutN; r++, i += 3)
                 {
-                    _kimlik[i] = (byte)(r * 255 / (LutN - 1));
-                    _kimlik[i + 1] = (byte)(g * 255 / (LutN - 1));
-                    _kimlik[i + 2] = (byte)(b * 255 / (LutN - 1));
+                    _kimlik[i] = (byte)Mathf.RoundToInt((r + 0.5f) / LutN * 255f);
+                    _kimlik[i + 1] = (byte)Mathf.RoundToInt((g + 0.5f) / LutN * 255f);
+                    _kimlik[i + 2] = (byte)Mathf.RoundToInt((b + 0.5f) / LutN * 255f);
                 }
         return _kimlik;
     }

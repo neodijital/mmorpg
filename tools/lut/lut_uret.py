@@ -30,7 +30,7 @@ AYARLAR = {
     # Kızıl Kanyon: sıcak turuncu orta tonlar, mor gölge.
     "kanyon": dict(golge=(0.015, -0.010, 0.035), isik=(0.035, 0.010, -0.030), doygunluk=1.05, kontrast=1.05, kaldir=0.0, sicak=0.025),
     # Kül Dağları: turuncu ışık, koyu kahve-mor gölge, soluk.
-    "kul": dict(golge=(0.010, -0.010, 0.020), isik=(0.045, 0.012, -0.030), doygunluk=0.95, kontrast=1.06, kaldir=0.01, sicak=0.02),
+    "kul": dict(golge=(0.010, -0.010, 0.020), isik=(0.045, 0.012, -0.030), doygunluk=0.95, kontrast=1.02, kaldir=0.02, sicak=0.02),
 }
 
 

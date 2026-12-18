@@ -3,9 +3,9 @@
 // ucu güneşe doğrudur ve kendi ekseni çevresinde kameraya döner (Stil/isik_huzmesi.gdshader). Yön, renk ve güç
 // StilOrtam'dan global uniform olarak gelir, bölge geçişinde 2 sn'de yumuşakça değişir.
 //
-// Telefon için: az sayıda (harita başına Huzme × 160, koruların içinde), 256 m'lik parçalar halinde MultiMesh (parça başına tek
-// çizim), 85 m'den uzak parça hiç çizilmez. Pil Tasarrufu'nda kapalı, Dengeli'de her parçanın yarısı, Yüksek'te
-// hepsi (GraphicsQuality.Apply → KaliteUygula). Gölge düşürmez, derinliğe yazmaz.
+// Telefon için: az sayıda (harita başına Huzme × 160, koruların içinde), haritanın hepsi tek MultiMesh (tek çizim);
+// 82 m'den uzak ve kameranın dibindeki kartlar gölgelendiricide büzülür, piksel çizilmez. Pil Tasarrufu'nda kapalı,
+// Dengeli'de yarısı, Yüksek'te hepsi (GraphicsQuality.Apply → KaliteUygula). Gölge düşürmez, derinliğe yazmaz.
 
 using System.Collections.Generic;
 using Godot;
@@ -13,7 +13,6 @@ using Godot;
 public static class IsikHuzmesi
 {
     public const string ShaderPath = "res://Stil/isik_huzmesi.gdshader";
-    const float Parca = 256f;
     const int HaritaBasina = 160;
 
     static ShaderMaterial _mat;
@@ -59,61 +58,42 @@ public static class IsikHuzmesi
         }
         if (spots.Count == 0) return;
 
-        var cells = new Dictionary<(int, int), List<Vector3>>();
-        foreach (var s in spots)
+        // Haritanın bütün huzmeleri tek MultiMesh (tek çizim). Uzaktaki kartlar gölgelendiricide tek noktaya büzülür,
+        // piksel çizilmez; köşe hesabı 4 × kart sayısı kadar (önemsiz).
+        var mm = new MultiMesh
         {
-            var key = (Mathf.FloorToInt(s.X / Parca), Mathf.FloorToInt(s.Z / Parca));
-            if (!cells.TryGetValue(key, out var l)) cells[key] = l = new List<Vector3>();
-            l.Add(s);
-        }
-        foreach (var kv in cells)
+            TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
+            UseColors = true,
+            Mesh = _mesh,
+            InstanceCount = spots.Count,
+        };
+        var lo = spots[0]; var hi = spots[0];
+        for (int i = 0; i < spots.Count; i++)
         {
-            var list = kv.Value;
-            var mm = new MultiMesh
-            {
-                TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
-                UseColors = true,
-                Mesh = _mesh,
-                InstanceCount = list.Count,
-            };
-            float minY = float.MaxValue, maxY = float.MinValue;
-            for (int i = 0; i < list.Count; i++)
-            {
-                float gen = rnd.RandfRange(2.5f, 4.5f), boy = rnd.RandfRange(14f, 20f);
-                mm.SetInstanceTransform(i, new Transform3D(Basis.Identity.Scaled(new Vector3(gen, boy, 1f)), list[i]));
-                mm.SetInstanceColor(i, new Color(rnd.Randf(), 0f, 0f, rnd.RandfRange(0.7f, 1f)));
-                minY = Mathf.Min(minY, list[i].Y);
-                maxY = Mathf.Max(maxY, list[i].Y);
-            }
-            var org = new Vector3((kv.Key.Item1 + 0.5f) * Parca, 0, (kv.Key.Item2 + 0.5f) * Parca);
-            var mi = new MultiMeshInstance3D
-            {
-                Name = $"Huzme_{kv.Key.Item1}_{kv.Key.Item2}",
-                Multimesh = mm,
-                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-                VisibilityRangeEnd = 85f + Parca * 0.71f,  // parçanın ortasına göre; gölgelendirici her kartı 55-80 m'de söndürür
-                VisibilityRangeEndMargin = 10f,
-                // Kartlar gölgelendiricide güneşe doğru uzar: kırpılmasın diye geniş kutu.
-                CustomAabb = new Aabb(new Vector3(-Parca * 0.5f - 25, minY - 2, -Parca * 0.5f - 25), new Vector3(Parca + 50, maxY - minY + 30, Parca + 50)),
-                Position = org,
-            };
-            // Örnekler dünya konumunda yazıldı; düğüm parçanın ortasında: örnekleri ona göre kaydır.
-            for (int i = 0; i < list.Count; i++)
-            {
-                var t = mm.GetInstanceTransform(i);
-                t.Origin -= org;
-                mm.SetInstanceTransform(i, t);
-            }
-            mi.SetMeta("huzme_sayi", list.Count);
-            parent.AddChild(mi);
-            Hepsi.Add(mi);
+            var p = spots[i];
+            float gen = rnd.RandfRange(2.5f, 4.5f), boy = rnd.RandfRange(14f, 20f);
+            mm.SetInstanceTransform(i, new Transform3D(Basis.Identity.Scaled(new Vector3(gen, boy, 1f)), p));
+            mm.SetInstanceColor(i, new Color(rnd.Randf(), 0f, 0f, rnd.RandfRange(0.7f, 1f)));
+            lo = new Vector3(Mathf.Min(lo.X, p.X), Mathf.Min(lo.Y, p.Y), Mathf.Min(lo.Z, p.Z));
+            hi = new Vector3(Mathf.Max(hi.X, p.X), Mathf.Max(hi.Y, p.Y), Mathf.Max(hi.Z, p.Z));
         }
+        var mi = new MultiMeshInstance3D
+        {
+            Name = "IsikHuzmeleri",
+            Multimesh = mm,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            // Kartlar gölgelendiricide güneşe doğru uzar: kırpılmasın diye geniş kutu.
+            CustomAabb = new Aabb(lo - new Vector3(25, 2, 25), hi - lo + new Vector3(50, 32, 50)),
+        };
+        mi.SetMeta("huzme_sayi", spots.Count);
+        parent.AddChild(mi);
+        Hepsi.Add(mi);
         float offX = Terrain.ForMap(mapId)?.OffX ?? 0f;
-        GD.Print($"[Huzme] harita {mapId}: {spots.Count} ışık huzmesi, {cells.Count} parça; ilki haritada {spots[0].X - offX:0},{spots[0].Z:0}");
+        GD.Print($"[Huzme] harita {mapId}: {spots.Count} ışık huzmesi (tek çizim); ilki haritada {spots[0].X - offX:0},{spots[0].Z:0}");
         KaliteUygula(GraphicsQuality.Current);
     }
 
-    /// Pil Tasarrufu: kapalı; Dengeli: her parçanın yarısı; Yüksek: hepsi.
+    /// Pil Tasarrufu: kapalı; Dengeli: yarısı (karışık sırada yerleştiği için her yerde seyrekleşir); Yüksek: hepsi.
     public static void KaliteUygula(GraphicsQuality.Level q)
     {
         for (int i = Hepsi.Count - 1; i >= 0; i--)
