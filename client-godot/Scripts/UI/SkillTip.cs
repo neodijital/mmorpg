@@ -46,7 +46,8 @@ public partial class SkillTip : PanelContainer
         _effect.Text = SkillArt.EffectLine(sk);
         string cost = sk.CooldownMs > 0 ? $"Bekleme {sk.CooldownMs / 1000f:0.#} sn" : "Bekleme yok";
         cost += sk.Mp > 0 ? $"  ·  {sk.Mp} MP" : "  ·  MP harcamaz";
-        if (locked) cost += $"  ·  Seviye {sk.Level}'de açılır";
+        var (_, why) = GameDB.SkillLock(sk, NetworkManager.Instance?.Client?.Me?.Level ?? 1);
+        if (locked && why != "") cost += $"  ·  {why}";
         _cost.Text = cost;
         Visible = true;
         Modulate = new Color(1, 1, 1, 0); // boyutu bir kare sonra belli olur: yerleşince görünsün

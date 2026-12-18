@@ -210,6 +210,9 @@ message EntityInfo {
   // eşyanın modeli (ItemDef.model → Giyim/<model>.glb) varsa takılır. Silah weapon/weapon_plus alanlarında kalır.
   // Bir eşya takılıp çıkınca spawns ile yeniden gelir. 0.59.0+
   repeated EquippedItem gear = 31;
+  // effects ile aynı sırada: Büyü Bozma'nın bu buff'ı etkisiz bıraktığı sürenin kalanı (ms; işliyorsa 0, hiçbiri
+  // etkisiz değilse boş). İstemci simgeyi gri çizer ve bu süreyi geri sayar. 0.74.0+
+  repeated int32 effect_paused_ms = 32;
 }
 
 // Tezgâh vitrinindeki bir mal.
@@ -429,6 +432,8 @@ message PlayerState {
   repeated StatInfo stat_info = 23;
   int32 stat_cap = 24;          // taban + otomatik + serbest toplamının sınırı (genel.yaml → stat.stat_sinir)
   int64 stat_reset_price = 25;  // Kâhya'da puan sıfırlamanın bu seviyedeki fiyatı (Gold)
+  int32 heal_power = 26;        // şifa gücü = eşya saldırısı + Zekâ × sifa.zeka_carpani (Sağlıkçı'nın iki yolu, 0.74.0+)
+  repeated int32 effect_paused_ms = 27; // EntityInfo.effect_paused_ms gibi, kendi üstümdeki etkiler için
 }
 
 // StatInfo: bir statın eşyasız değeri ve o stata 1 puan basılırsa savaş değerlerinin ne kadar değişeceği
@@ -533,6 +538,10 @@ message SkillDef {
   float multiplier = 17;      // carpan (saldırının katı)
   float pvp_multiplier = 18;  // oyunculara karşı çarpan (0: multiplier)
   bool duel = 19;             // Düello Sezonu'nun ortak skill'i (sınıfı yok; yalnız maçta skill barına gelir)
+  // Sağlıkçı'nın iki yolu (0.74.0+): weapon_stat boş değilse skill yalnız stat şartı bu stat olan silah takılıyken
+  // çalışır (guc: Güç topuzu). int_req: karakterin kendi Zekâ'sı en az seviye × GameData.int_req_per_level olmalı.
+  string weapon_stat = 20;
+  bool int_req = 21;
 }
 
 message MonsterDef {
@@ -550,6 +559,8 @@ message ClassDef {
   int32 attack_interval_ms = 3;
   string name = 4;
   string description = 5;
+  // Ana statı Güç olmayan sınıfta Güç şartlı silah takılıyken normal vuruşun menzili (Atak Sağlıkçısı 2,5 m; 0: hep attack_range).
+  float str_weapon_range = 6;
 }
 
 message GameData {
@@ -567,6 +578,7 @@ message GameData {
   CityDef city = 20;                // başlangıç şehri ve pazar meydanı
   repeated MountDef mounts = 60;    // binekler (binekler.yaml)
   repeated CompanionDef companions = 61; // yardımcılar (binekler.yaml → yardimcilar)
+  float int_req_per_level = 62;  // Zekâ şartlı skill: kendi Zekâ ≥ seviye × bu (genel.yaml → sifa.zeka_sarti_seviye_carpani)
 }
 
 // Yardımcı türü (peri): binek gibi çağrılır, oyuncunun yanında uçar, sahibinin sandıklarını kendiliğinden toplar.

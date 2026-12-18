@@ -128,11 +128,14 @@ public partial class ActionBarEditor : Control
         _scroll = 0;
         _selected = -1;
         foreach (var sk in skills)
+        {
+            var (lockBadge, _) = GameDB.SkillLock(sk, level);
             _items.Add(new PaletteItem
             {
                 Action = HudScreen.SkillAction(sk.Id), Icon = HudArt.SkillIcon(sk), Name = sk.Name, Skill = sk,
-                Locked = level < sk.Level, Note = level < sk.Level ? $"Sv {sk.Level}" : $"{sk.Mp} MP",
+                Locked = lockBadge != "", Note = lockBadge != "" ? lockBadge : $"{sk.Mp} MP",
             });
+        }
         _items.Add(new PaletteItem { Action = HudScreen.PotHp, Icon = "iksir_can", Name = "Can İksiri", IsItem = true });
         _items.Add(new PaletteItem { Action = HudScreen.PotMp, Icon = "iksir_mana", Name = "Mana İksiri", IsItem = true });
         // Sahip olunan binekler: yuvaya konunca skill gibi basılıp binilir.
@@ -529,7 +532,8 @@ public partial class SkillInfoCard : PanelContainer
 
     public void ShowSkill(SkillDef sk, int level, string icon)
     {
-        _icon.Set(icon, level < sk.Level, false);
+        var (lockBadge, lockText) = GameDB.SkillLock(sk, level);
+        _icon.Set(icon, lockBadge != "", false);
         _name.Text = sk.Name;
         var parts = new List<string> { SkillArt.Has(sk) ? SkillArt.TypeName(sk.IconType) : KindName(sk.Kind) };
         string el = ElementName(sk.Element);
@@ -540,6 +544,7 @@ public partial class SkillInfoCard : PanelContainer
         if (sk.Mp > 0) parts.Add($"{sk.Mp} MP");
         if (sk.CooldownMs > 0) parts.Add($"Bekleme {sk.CooldownMs / 1000f:0.#} sn");
         parts.Add(level < sk.Level ? $"Seviye {sk.Level}'de açılır" : $"Seviye {sk.Level}");
+        if (level >= sk.Level && lockText != "") parts.Add(lockText);
         _meta.Text = string.Join("  ·  ", parts);
         string d = string.IsNullOrEmpty(sk.Description) ? "" : sk.Description;
         if (sk.Area == "yer" || sk.Target == "yer")

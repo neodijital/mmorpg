@@ -119,6 +119,7 @@ func (w *World) playerStateMsg(p *Player) *pb.Envelope {
 		FreePoints: w.freePoints(p), Attack: p.dv.Attack, Armor: p.dv.Armor, Dead: p.Dead,
 		TargetId: p.target, CritChance: float32(p.dv.Crit), Effects: p.Effects, EffectMs: msLeft(p.EffectEnds),
 		StatInfo: p.statInfo, StatCap: w.data.Genel.Stat.Sinir, StatResetPrice: w.data.Genel.Stat.ResetPrice(p.Level),
+		HealPower: p.dv.HealPower, EffectPausedMs: msLeft(p.EffectPaused),
 	}}}
 }
 
@@ -216,7 +217,7 @@ func (w *World) killPlayer(p *Player) {
 	// Ölünce bütün etkiler düşer: SC'ler ve Şifacı buff'ları da (Yavuz isteği 17.12.2026).
 	hadStat := p.fx.statSig() != [3]float64{}
 	p.fx = effects{}
-	p.Effects, p.EffectEnds = nil, nil
+	p.Effects, p.EffectEnds, p.EffectPaused = nil, nil, nil
 	p.lookDirty = true
 	if hadStat {
 		w.recalc(p)
@@ -358,7 +359,24 @@ func (w *World) meleeRange(p *Player) float64 {
 	if p.duel != nil {
 		return w.data.Duel.Degerler.Menzil
 	}
-	return w.data.Classes[p.Class].Menzil
+	cl := w.data.Classes[p.Class]
+	// Atak Sağlıkçısı: Güç topuzu takılıyken yakın dövüş (siniflar.yaml → guc_silahi_menzil).
+	if wp := w.activeWeapon(p); cl.GucSilahiMenzil > 0 && cl.AnaOzellik != "guc" && wp != nil && wp.Req.Stat == "guc" {
+		return cl.GucSilahiMenzil
+	}
+	return cl.Menzil
+}
+
+// activeWeapon: takılı ve stat şartı tutan (saldırısı sayılan) silah; yoksa nil. GM'in silahı hep sayılır.
+func (w *World) activeWeapon(p *Player) *gamedata.Item {
+	if p.inv == nil {
+		return nil
+	}
+	it := w.data.Items[p.inv.Equip[pb.EquipSlot_EQUIP_WEAPON]]
+	if it == nil || (!p.gm && !it.MeetsStatReq(ownStats(w.data, p))) {
+		return nil
+	}
+	return it
 }
 
 func (w *World) attackInterval(p *Player) float64 {

@@ -59,6 +59,7 @@ siniflar:
     aciklama: İyileştirir, dostlarını ayakta tutar. Orta hasar.
     ana_ozellik: zeka
     menzil: 12
+    guc_silahi_menzil: 2.5  # Güç topuzu takılıyken yakın dövüş (Atak Sağlıkçısı; Yavuz 18.12.2026)
     saldiri_araligi: 1.8
     baslangic: { guc: 7, cev: 7, zeka: 13, day: 10 }
     seviye_basi: { guc: 0, cev: 0, zeka: 1, day: 1 }  # Yavuz 18.12.2026 (önce 1/0/2/1)
