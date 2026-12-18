@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://d3gb3ehe8rydg"
+path="res://.godot/imported/Kit_Kuyu.obj-ea37ddffe7b909341b806ab577d8a3cb.mesh"
+
+[deps]
+
+files=["res://.godot/imported/Kit_Kuyu.obj-ea37ddffe7b909341b806ab577d8a3cb.mesh"]
+
+source_file="res://Doga/Bitki/Kit_Kuyu.obj"
+dest_files=["res://.godot/imported/Kit_Kuyu.obj-ea37ddffe7b909341b806ab577d8a3cb.mesh", "res://.godot/imported/Kit_Kuyu.obj-ea37ddffe7b909341b806ab577d8a3cb.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

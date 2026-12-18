@@ -8,6 +8,13 @@ prev=a[7] if len(a)>7 else None
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.fbx(filepath=src)
 o=[x for x in bpy.context.scene.objects if x.type=='MESH'][0]
+# Tripo'nun iskeletli (rig) FBX'i: iskelet atılır, mesh dinlenme pozunda kalır (hareket oyunda koddan).
+for x in [x for x in bpy.context.scene.objects if x.type=='ARMATURE']:
+    for ch in x.children:
+        mw=ch.matrix_world.copy(); ch.parent=None; ch.matrix_world=mw
+    bpy.data.objects.remove(x)
+for m in list(o.modifiers): o.modifiers.remove(m)
+o.vertex_groups.clear()
 bpy.context.view_layer.objects.active=o; o.select_set(True)
 o.rotation_euler.z += math.radians(yaw)
 bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)

@@ -13,6 +13,9 @@
 //   --canavarlar: sunucusuz; 3B modelli canavarları ve ganimet sandığını dizip durma, yürüme, saldırı, darbe ve
 //                 ölüm anlarının ekran görüntüsünü alır
 //   --canavarlar2: aynısı, ikinci model paketiyle (ork, trol, harpi/akbaba, akrepler, semenderler, alev kartalı)
+//   --canavarlar5: sunucusuz; 0.69.0 Tripo canavarları (taş golem tonları, ogre/Kül Devi, kobra/Su Yılanı)
+//   --ciftlik: Çayırlar'daki çiftlik avlularına (Homesteads.cs) kamerayla bakar: her avlu yakından ve kuş bakışı
+//   --dekor-yeni: sunucusuz; 0.69.0 Tripo süsleri (kadim ağaç, ağaç kemer, totem) tema malzemesiyle, gerçek boylarında
 //   --elementler: sunucusuz; ateş/buz/yıldırım mermi, çarpma, durum, dirençli çarpma, Alev Yağmuru, Meteor, Buz Kafesi
 //   --canavarlar3: animasyonlu hazır modeller (haydutlar, iskeletler) ve karşılaştırma için iki eski model
 //   --kaya: Kızıl Kanyon'un Meshy kumtaşı sütunları ve kayaları (RockFormations.cs): beş oluşuma oyun kamerası yüksekliğinden
@@ -108,6 +111,8 @@ public partial class DevAutomation : Node
             if (a == "--canavarlar2") { await MonsterLineup(true); return; }
             if (a == "--canavarlar3") { await MonsterLineup(false, true); return; }
             if (a == "--canavarlar4") { await MonsterLineup(false, false, true); return; }   // 0.61.0 modelleri
+            if (a == "--canavarlar5") { await MonsterLineup(false, false, false, true); return; }   // 0.69.0 modelleri
+            if (a == "--dekor-yeni") { await DecorLineup(); return; }
             if (a == "--binekler") { await MountLineup(); return; }
             if (a == "--silahlar") { await WeaponLineup(); return; }
             if (a == "--yeni-silahlar") { await NewWeaponLineup(); return; }
@@ -169,6 +174,7 @@ public partial class DevAutomation : Node
             else if (a == "--banka") { await BankTest(ui, client, user); return; }
             else if (a == "--dukkan") { await ShopTour(ui, client); return; }
             else if (a.StartsWith("--manzara")) { await Scenery(ui, client); return; }
+            else if (a == "--ciftlik") { await HomesteadTour(ui); return; }
             else if (a == "--pazar") { await BazaarTour(ui, client); return; }
             else if (a == "--tezgah-vitrin") { await StallShowcaseTest(ui, client); return; }
             else if (a == "--yuvalar") { await ActionBarTest(ui, client); return; }
@@ -1002,6 +1008,29 @@ public partial class DevAutomation : Node
     }
 
     /// Manzara turu: şehirde ve her geçidin götürdüğü bölgede, arayüz gizli ve açık birer görüntü.
+    /// Çiftlik avluları (Homesteads.cs): kamera her avlunun merkezine taşınır (oyuncu yürümez), yakından ve kuş bakışı.
+    async Task HomesteadTour(GameUI ui)
+    {
+        var cam = CameraRig.Instance;
+        await Wait(2.0);
+        GD.Print($"[Çiftlik] vitrin: {Homesteads.Merkezler.Count} avlu");
+        var isaret = new Node3D { Name = "CiftlikIsaret" };
+        GetTree().Root.AddChild(isaret);
+        cam.Target = isaret;
+        ui.Hud.Visible = false;
+        for (int i = 0; i < Mathf.Min(3, Homesteads.Merkezler.Count); i++)
+        {
+            isaret.GlobalPosition = Homesteads.Merkezler[i];
+            cam.Distance = 20f; cam.Pitch = 30f; cam.Yaw = 30f + i * 70f;
+            await Wait(2.5);
+            await Shot($"ciftlik_{i + 1}");
+            cam.Distance = 55f; cam.Pitch = 50f;
+            await Wait(2.0);
+            await Shot($"ciftlik_{i + 1}_kus");
+        }
+        GetTree().Quit();
+    }
+
     async Task Scenery(GameUI ui, GameClient client)
     {
         var cam = CameraRig.Instance;
@@ -2964,7 +2993,7 @@ public partial class DevAutomation : Node
         GetTree().Quit();
     }
 
-    async Task MonsterLineup(bool yeni, bool animli = false, bool dorduncu = false)
+    async Task MonsterLineup(bool yeni, bool animli = false, bool dorduncu = false, bool besinci = false)
     {
         await Wait(0.5);
         GameUI.Instance.Visible = false;
@@ -3005,6 +3034,12 @@ public partial class DevAutomation : Node
             ("orman_goblini", "Orman Goblini", 0.8f), ("goblin_samani", "Goblin Şamanı", 0.85f), ("curuk_zombi", "Çürük Zombi", 1.0f),
             ("kara_cam_muhafiz", "Kara Cam Muhafız", 2.0f), ("kara_cam_kolosu", "Kara Cam Kolosu", 3.2f),
         };
+        if (besinci) list = new (string id, string ad, float boyut)[]
+        {
+            // 0.69.0: Yavuz'un Tripo taş golemi (dört tonu), ogresi ve kobrası; canavarlar.yaml boyutlarıyla.
+            ("su_yilani", "Su Yılanı", 1.2f), ("komur_golemi", "Kömür Golemi", 1.5f), ("lav_golemi", "Lav Golemi", 1.6f),
+            ("kul_devi", "Kül Devi", 1.9f), ("lav_devi", "Lav Devi", 2.2f), ("volkan_devi", "Volkan Devi", 2.2f),
+        };
         var views = new System.Collections.Generic.List<MonsterView>();
         float x = -13f;
         foreach (var (id, ad, boyut) in list)
@@ -3012,7 +3047,7 @@ public partial class DevAutomation : Node
             var v = new MonsterView { Name = id };
             stage.AddChild(v);
             v.Setup(new MonsterDef { Id = id, Scale = boyut });
-            float w = id == "kara_cam_kolosu" ? 5.5f : id == "kara_cam_muhafiz" ? 3.6f : id == "tas_dev" ? 3.4f : id == "dev_orumcek" ? 2.4f : id is "trol_sefi" or "dev_akrep" ? 3.6f : 2.2f;
+            float w = besinci ? (id == "su_yilani" ? 2.2f : 3.2f + boyut * 1.2f) : id == "kara_cam_kolosu" ? 5.5f : id == "kara_cam_muhafiz" ? 3.6f : id == "tas_dev" ? 3.4f : id == "dev_orumcek" ? 2.4f : id is "trol_sefi" or "dev_akrep" ? 3.6f : 2.2f;
             x += w / 2;
             v.Position = new Vector3(x, 0, 0);
             x += w / 2 + 0.4f;
@@ -3058,7 +3093,7 @@ public partial class DevAutomation : Node
         await Wait(0.5);
 
         // Yakın planlar.
-        var yakin = dorduncu ? new[] { "orman_goblini", "curuk_zombi", "kara_cam_muhafiz" } : animli ? new[] { "haydut_reisi", "gulyabani", "lanetli_ustabasi", "sinsi_tilki", "kul_yarasasi", "ejder_yavrusu" } : yeni
+        var yakin = besinci ? new[] { "su_yilani", "komur_golemi", "lav_golemi", "kul_devi" } : dorduncu ? new[] { "orman_goblini", "curuk_zombi", "kara_cam_muhafiz" } : animli ? new[] { "haydut_reisi", "gulyabani", "lanetli_ustabasi", "sinsi_tilki", "kul_yarasasi", "ejder_yavrusu" } : yeni
             ? new[] { "bataklik_trolu", "ork_savascisi", "ork_okcusu", "harpi", "alev_kartali", "kara_cam_akrebi", "ates_semenderi" }
             : new[] { "boz_kurt", "dev_orumcek", "orman_goblini", "tas_dev" };
         foreach (var id in yakin)
@@ -3380,6 +3415,91 @@ public partial class DevAutomation : Node
             },
         };
         for (int i = 0; i < sets.Length; i++) await WeaponLineup(sets[i], $"yeni{i + 1}_", false);
+        // 0.69.0: Yavuz'un Tripo silahları.
+        await WeaponLineup(new (CharacterClass, Faction, string, string, string)[]
+        {
+            (W, H, "kilic_runlu", "#6a8ae0", "Rünlü Kılıç"), (W, E, "balta_kizil", "#c04050", "Kızıl Balta (eşyasız)"),
+            (R, H, "hancer_yesil", "#4a7ad0", "Akrep İğnesi"), (R, E, "hancer_kor", "#ff5a1a", "Efsane Suikastçı"),
+            (P, H, "cekic_safir", "#4a7ad0", "Usta Çekici"), (P, E, "topuz_altin", "#d4b04a", "Altın Kakmalı Topuz"),
+            (M, H, "asa_yesil", "#4a7ad0", "Cadı Asası"), (M, E, "asa_mese", "#8b5a2b", "Meşe Asa (eski)"),
+        }, "yeni4_", false);
+    }
+
+    /// 0.69.0 Tripo süsleri, sunucusuz: Nature.Model ile (oyundaki malzeme), Decor ölçeklerinin ortasında; yanlarında 1,85 m'lik
+    /// bir karakter boyunda direk ölçü için.
+    async Task DecorLineup()
+    {
+        await Wait(0.5);
+        GameUI.Instance.Visible = false;
+        var stage = new Node3D { Name = "Vitrin", Position = new Vector3(0, 400, 0) };
+        GetTree().Root.AddChild(stage);
+        stage.AddChild(new MeshInstance3D
+        {
+            Mesh = new PlaneMesh { Size = new Vector2(120, 60), Material = new StandardMaterial3D { AlbedoColor = new Color(0.36f, 0.42f, 0.30f) } },
+        });
+        var list = new (string model, int tema, float olcek, string ad)[]
+        {
+            ("Kit_KadimAgac", 1, 15f, "Kadim Ağaç (Orman)"), ("Kit_AgacKemer", 2, 10.5f, "Ağaç Kemer (Bataklık)"),
+            ("Kit_Sunak", 2, 5.8f, "Totem (Bataklık)"), ("Kit_Sunak", 3, 5.8f, "Totem (Kanyon)"),
+        };
+        // İkinci sıra: çiftlik avlusunun parçaları (Homesteads.cs) ve yosunlu kaya, oyundaki boylarıyla.
+        var ikinci = new (string model, float olcek, string ad)[]
+        {
+            ("Kit_Kuyu", 3.2f, "Kuyu"), ("Kit_TahtaCit", 3.0f, "Çit"), ("Kit_Fici", 1.1f, "Fıçı"), ("Kit_TasBank", 2.1f, "Taş Bank"), ("Kit_Kaya", 2.5f, "Kaya"),
+        };
+        for (int i = 0; i < ikinci.Length; i++)
+        {
+            var (model, olcek, ad) = ikinci[i];
+            var mesh = Nature.Model(model, Nature.Themes[0], null);
+            if (mesh == null) { GD.PrintErr("[Vitrin] yüklenemedi: " + model); continue; }
+            float px = -14f + i * 7f;
+            stage.AddChild(new MeshInstance3D { Mesh = mesh, Scale = Vector3.One * olcek, Position = new Vector3(px, 0, 14f) });
+            stage.AddChild(new Label3D
+            {
+                Text = ad, FontSize = 64, PixelSize = 0.012f, Position = new Vector3(px, olcek + 0.9f, 14f),
+                Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, OutlineSize = 8,
+            });
+        }
+        float x = -24f;
+        foreach (var (model, tema, olcek, ad) in list)
+        {
+            var mesh = Nature.Model(model, Nature.Themes[tema], null);
+            if (mesh == null) { GD.PrintErr("[Vitrin] yüklenemedi: " + model); continue; }
+            var mi = new MeshInstance3D { Mesh = mesh, Scale = Vector3.One * olcek, Position = new Vector3(x, 0, 0) };
+            stage.AddChild(mi);
+            stage.AddChild(new MeshInstance3D
+            {
+                Mesh = new CylinderMesh { TopRadius = 0.2f, BottomRadius = 0.2f, Height = 1.85f },
+                Position = new Vector3(x + olcek * 0.5f + 1f, 0.925f, 1.5f),
+            });
+            stage.AddChild(new Label3D
+            {
+                Text = ad, FontSize = 64, PixelSize = 0.02f, Position = new Vector3(x, olcek + 1.5f, 0),
+                Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, OutlineSize = 8,
+            });
+            x += 16f;
+        }
+        var cam = new Camera3D { Fov = 50 };
+        stage.AddChild(cam);
+        cam.Position = new Vector3(0, 9f, 44f);
+        cam.LookAt(stage.Position + new Vector3(0, 6f, 0));
+        cam.MakeCurrent();
+        await Wait(2.0);
+        await Shot("dekor_hepsi");
+        string[] yakinlar = { "kadim", "kemer", "totem" };
+        for (int i = 0; i < 3; i++)
+        {
+            float px = -24f + i * 16f;
+            cam.Position = new Vector3(px + 7f, 4f, 15f);
+            cam.LookAt(stage.Position + new Vector3(px, i == 2 ? 2.8f : 4.5f, 0));
+            await Wait(0.6);
+            await Shot("dekor_" + yakinlar[i]);
+        }
+        cam.Position = new Vector3(0, 5.5f, 30f);
+        cam.LookAt(stage.Position + new Vector3(0, 1.2f, 14f));
+        await Wait(0.6);
+        await Shot("dekor_ciftlik");
+        GetTree().Quit();
     }
 
     /// Yükseltme ışıltısı vitrini (CharacterView.WeaponAura), sunucusuz: unique +0/+5/+10, nadir +8/+10,

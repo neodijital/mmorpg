@@ -87,3 +87,15 @@ Hepsi iskeletsiz; hareket `MonsterView` kodundan ("iki"). Komutlar:
 `python canavar.py -- <fbx> <basecolor.png> goblin_cekicli.glb 8000 1.2 0 goblin_cekicli`,
 `python canavar.py -- <Corpulent_Fiend.fbx> <png> fiend.glb 8000 2.0 0 sisko_iblis` + `python kopuk_temizle.py -- fiend.glb curuk_zombi.glb 0.1`,
 `python mixamo_statik.py -- Mutant.fbx kara_cam_muhafiz.glb 1.9 kara_cam_muhafiz`.
+
+## Aralık 2026 dördüncü paket (istemci 0.69.0, Yavuz'un Tripo modelleri)
+
+| Dosya | Kaynak | Üçgen | Kullanan canavarlar |
+|---|---|---|---|
+| `tas_golem.glb` | Tripo3D "rock golem" (Yavuz'un Tripo hesabı) | 50 bin → 8 bin, 2,0 m | Kömür Golemi (koyu), Lav Golemi, Lav Devi (turuncu), Volkan Devi (kızıl-kahve) |
+| `ogre.glb` | Tripo3D "ogre" | 50 bin → 8 bin, 2,0 m | Kül Devi (külrengi) |
+| `kobra.glb` | Tripo3D "cobra snake" (iskeletli geldi, iskelet atıldı) | 10 bin → 6 bin, başı kalkık 0,9 m | Su Yılanı (camgöbeği ton) |
+
+Hepsi iskeletsiz; hareket `MonsterView` kodundan (golem/ogre "iki", kobra "bocek"). Komut:
+`python canavar.py -- <tripo.fbx> <..._basecolor.png> tas_golem.glb 8000 2.0 0 tas_golem` (kobra 6000 0.9).
+Vitrin: `--oto-test --canavarlar5`.

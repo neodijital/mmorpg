@@ -352,6 +352,14 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   ortalanır, üstüne turnuva ekipmanı (+7075 can, +205 saldırı, +83 zırh → 9000 / 400 / 200; mana 986). Maçta herkese
   aynı sayıda iksir verilir (5 Dev Can İksiri, 5 Büyük Mana İksiri; çantadakiler kullanılmaz), düello skill'leri mana
   harcar (15–80). Ayarlar `server/data/duello.yaml` → `degerler`, `iksir`.
+- **Yavuz'un Tripo modelleri: yaratık, silah, süs (0.69.0, 18.12.2026):** Canavarlar: taş golem Kömür Golemi, Lav Golemi,
+  Lav Devi ve Volkan Devi'nin (renk tonlarıyla), ogre Kül Devi'nin, kobra Su Yılanı'nın modeli oldu. Silahlar: Rünlü Kılıç,
+  Akrep İğnesi Hançer, Efsane Suikastçı Hançeri (çevik silahı), Usta Çekici Topuz, Altın Kakmalı Topuz ve Cadı Asası
+  modelleriyle elde ve ikonda görünür ("fantasy weapon" sayfası `tools/meshy/silah_kit.py` ile tek tek ayrıldı). Süsler:
+  kadim ağaç (Çayırlar, Orman), kökleri kemer olmuş ağaç (Orman, Bataklık), kabile totemi (Bataklık, Kanyon), yosunlu kaya
+  (Çayırlar, Orman, Bataklık); Çayırlar'da kalenin çevresinde 7 çiftlik avlusu: kuyu, tahta çit, fıçılar, taş bank
+  (`Scripts/Game/Homesteads.cs`). Taş geçit (dokusu parçalı) ve taş döşeme (eğik gelmiş) alınmadı. Vitrinler:
+  `--canavarlar5`, `--yeni-silahlar`, `--dekor-yeni` (sunucusuz), `--ciftlik` (sunucuyla).
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;
   `server/guncelleme/` klasöründe daha yeni bir APK varsa "Güncelle" der ve tarayıcıyla indirtir. APK depoda tutulmaz
   (GitHub 100 MB sınırı): PR main'e birleşince GitHub Actions APK'yı derleyip GitHub Releases'e ekler, sunucunun otomatik güncelleme betiği oradan kendisi indirir.
