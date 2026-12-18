@@ -1,0 +1,137 @@
+{
+  "_aciklama": [
+    "Ortam kümeleri (Scripts/Game/Kumeler.cs): süs eşyaları haritaya küçük sahneler halinde konur. Yalnız görüntü, çarpışma yok.",
+    "Model eklemek: eşyanın 'model' alanına Doga/Bitki/ içindeki dosyanın adını (uzantısız, ör. Kit_Fici) yaz. null = modeli yok: eşya yer tutar ama çizilmez.",
+    "'gerekli': true olan eşyanın modeli yoksa (ya da kümenin hiçbir eşyasının modeli yoksa) küme hiç konmaz; günlükte '[Küme] ... konmadı' yazar.",
+    "Eşya alanları: ad; model (ad ya da {\"varsayilan\": ..., \"kanyon\": ..., \"kul\": ...} tema başına); tur: tek | obek | halka;",
+    "  aci (derece, kümenin kendi dönüşüne göre; [en az, en çok] rastgele) ve uzaklik (m; [a, b] ya da \"R-2.2\" = son halkanın yarıçapı - 2.2) ya da konum [x, z] (m);",
+    "  boy: modelin en büyük boyu (m) ya da [a, b]; donus: \"rastgele\" | sayı (derece, kümeye göre) | {\"yone_gore\": derece} (merkezden bakan yöne göre);",
+    "  sapma: dönüşe ± derece; konum_sapma: ± m; egik: X ekseninde yatırma (derece); gomulme: boyun ne kadarı toprağa (0.04); duz_zemin: yalnız düz yürünen yere;",
+    "  golge: gölge düşürür mü (yazılmazsa boyu 2,5 m ve üstüyse evet); gorunurluk: m (yazılmazsa kümeninki); tema_tonu: false ise Kül Dağları gibi temaların süs karartması uygulanmaz.",
+    "  obek: adet [a, b], yayilma ± m (her biri kendi boy ve dönüşüyle). halka: yaricap [a, b], parca (parçalar arası m), bos_bas (baştaki boş parça, giriş), kirik (boş parça olasılığı).",
+    "Küme alanları: ad; alan (m: merkezin bu yarıçaptaki 8 noktası düz ve açık olmalı); egim (zemin normalinin en düşük Y'si); aralik (başka kümeye en az m); gorunurluk (m).",
+    "  ortak_sira: yalnız çiftlikte 4 (eski Homesteads.cs ile aynı yerler için). Öbür eşyaların her biri kendi tohumunu alır: eşya eklemek, silmek ya da modelini değiştirmek öbürlerini kaydırmaz.",
+    "Bölge satırı: harita (server/data/haritalar.yaml id); kumeler: [{kume, adet, yer, uzaklik, tohum, deneme}].",
+    "  yer: acik_cayir | yol_kenari (uzaklik: yolun boş şeridinden sonra m) | gecit (geçit taşından m) | tuccar (şehir dışındaki tüccardan m) | sehir_kapisi (surun kapısından ya da hazır kalede güvenli alanın kenarından, yol boyunca m) | dag_etegi (yanı başı yürünemeyen yamaç; aci 0 = dağ).",
+    "  tohum: satırın rastgele tohumu (yazılmazsa sıraya göre). Çayırlar'ın çiftliklerinin tohumu 31: eski Homesteads.cs ile aynı yerde çıkarlar, değiştirme.",
+    "Çiftliğin ilk dört eşyasının (kuyu, bank, çit, fıçılar) sırasını ve sayılarını değiştirme: avluların yeri değişir."
+  ],
+  "kumeler": {
+    "ciftlik": {
+      "ad": "Çiftlik köşesi",
+      "alan": 12, "aralik": 90, "gorunurluk": 220, "ortak_sira": 4,
+      "esyalar": [
+        { "ad": "kuyu", "model": "Kit_Kuyu", "boy": [3.0, 3.4], "donus": "rastgele", "gomulme": 0.02, "golge": true, "gorunurluk": 320 },
+        { "ad": "taş bank", "model": "Kit_TasBank", "aci": 34.37747, "uzaklik": 3.4, "boy": 2.1, "donus": { "yone_gore": 90 } },
+        { "ad": "tahta çit", "model": "Kit_TahtaCit", "tur": "halka", "yaricap": [8.0, 9.5], "parca": 3.0, "bos_bas": 2, "kirik": 0.18,
+          "boy": [2.85, 3.15], "donus": { "yone_gore": -90 }, "sapma": 3.437747, "duz_zemin": true, "golge": false },
+        { "ad": "fıçılar", "model": "Kit_Fici", "tur": "obek", "aci": [151.35211, 208.64789], "uzaklik": "R-2.2", "adet": [2, 4], "yayilma": 1.1,
+          "boy": [1.0, 1.2], "donus": "rastgele", "gomulme": 0.02 },
+        { "ad": "saman balyası", "model": null, "tur": "obek", "aci": [20, 60], "uzaklik": "R-2.5", "adet": [1, 3], "yayilma": 1.2, "boy": [1.2, 1.5], "donus": "rastgele" },
+        { "ad": "el arabası", "model": null, "aci": [100, 140], "uzaklik": 4.5, "boy": 1.8, "donus": "rastgele" }
+      ]
+    },
+    "kamp_atesi": {
+      "ad": "Kamp ateşi",
+      "alan": 6, "aralik": 45, "gorunurluk": 200,
+      "esyalar": [
+        { "ad": "ateş ve kor", "model": null, "boy": 1.2, "donus": "rastgele" },
+        { "ad": "ocak taşları", "model": { "varsayilan": "Kit_TasYosun", "kanyon": "Kit_KizilKaya", "kul": "Kit_KizilKaya" }, "tur": "halka", "yaricap": [0.85, 0.95], "parca": 0.6, "kirik": 0.1,
+          "boy": [0.45, 0.6], "donus": "rastgele", "golge": false },
+        { "ad": "oturak kütükler", "model": "Kit_Kutuk", "tur": "halka", "yaricap": [2.4, 2.8], "parca": 5.4, "kirik": 0.15,
+          "boy": [0.9, 1.1], "donus": "rastgele" },
+        { "ad": "fıçı", "model": "Kit_Fici", "aci": [190, 215], "uzaklik": 3.8, "boy": [0.95, 1.1], "donus": "rastgele", "gomulme": 0.02 },
+        { "ad": "fener direği", "model": "Kit_Fener", "aci": [110, 130], "uzaklik": 3.6, "boy": [2.2, 2.5], "donus": { "yone_gore": 180 }, "golge": false, "tema_tonu": false },
+        { "ad": "çadır", "model": null, "aci": [-15, 15], "uzaklik": 5.0, "boy": 3.6, "donus": { "yone_gore": 180 } },
+        { "ad": "odun yığını", "model": null, "aci": [235, 260], "uzaklik": 3.6, "boy": 1.6, "donus": { "yone_gore": 90 } }
+      ]
+    },
+    "oduncu": {
+      "ad": "Oduncu yeri",
+      "alan": 7, "aralik": 50, "gorunurluk": 220,
+      "esyalar": [
+        { "ad": "kesik kütükler", "model": "Kit_Kutuk", "tur": "obek", "adet": [2, 3], "yayilma": 3.0, "boy": [1.3, 1.8], "donus": "rastgele" },
+        { "ad": "yatık gövde", "model": "Kit_KutukBos", "aci": [30, 50], "uzaklik": 3.8, "boy": [1.8, 2.2], "donus": "rastgele" },
+        { "ad": "kuru ağaç", "model": "Kit_KuruAgac", "aci": [190, 220], "uzaklik": 5.5, "boy": [6.0, 8.0], "donus": "rastgele", "gorunurluk": 300 },
+        { "ad": "çit parçası", "model": "Kit_TahtaCit", "aci": [110, 130], "uzaklik": 4.4, "boy": 3.0, "donus": { "yone_gore": 90 }, "sapma": 6, "golge": false },
+        { "ad": "fıçı", "model": "Kit_Fici", "aci": [280, 300], "uzaklik": 3.2, "boy": [0.95, 1.1], "donus": "rastgele", "gomulme": 0.02 },
+        { "ad": "odun yığını", "model": null, "aci": [150, 170], "uzaklik": 3.0, "boy": 1.8, "donus": { "yone_gore": 90 } },
+        { "ad": "baltalı kütük", "model": null, "boy": 1.0, "donus": "rastgele" }
+      ]
+    },
+    "maden": {
+      "ad": "Maden girişi",
+      "alan": 7, "aralik": 60, "gorunurluk": 240,
+      "esyalar": [
+        { "ad": "maden ağzı", "model": null, "uzaklik": 7.0, "boy": 6.0, "donus": { "yone_gore": 180 } },
+        { "ad": "cevher kümesi", "model": "Kit_Cevher", "aci": [-30, 30], "uzaklik": [3.5, 5.0], "boy": [2.0, 2.8], "donus": "rastgele", "tema_tonu": false },
+        { "ad": "küçük cevherler", "model": "Kit_Cevher", "tur": "obek", "aci": [280, 320], "uzaklik": 3.2, "adet": [1, 2], "yayilma": 1.5,
+          "boy": [0.9, 1.3], "donus": "rastgele", "tema_tonu": false },
+        { "ad": "kayalar", "model": { "varsayilan": "Kit_Kaya", "kanyon": "Kit_KizilKaya", "kul": "Kit_KizilKaya" }, "tur": "obek",
+          "aci": [50, 80], "uzaklik": 4.2, "adet": [2, 3], "yayilma": 2.5, "boy": [1.2, 2.2], "donus": "rastgele" },
+        { "ad": "fıçılar", "model": "Kit_Fici", "tur": "obek", "aci": [170, 200], "uzaklik": 2.6, "adet": [1, 2], "yayilma": 0.8,
+          "boy": [0.95, 1.1], "donus": "rastgele", "gomulme": 0.02 },
+        { "ad": "fener direği", "model": "Kit_Fener", "aci": [320, 340], "uzaklik": 4.2, "boy": [2.2, 2.5], "donus": { "yone_gore": 180 }, "golge": false, "tema_tonu": false },
+        { "ad": "maden vagonu", "model": null, "aci": [110, 130], "uzaklik": 3.2, "boy": 2.0, "donus": { "yone_gore": 90 } }
+      ]
+    },
+    "yikik_araba": {
+      "ad": "Yıkık araba",
+      "alan": 6, "aralik": 50, "gorunurluk": 220,
+      "esyalar": [
+        { "ad": "araba gövdesi", "model": null, "gerekli": true, "boy": 3.6, "donus": "rastgele", "egik": 8 },
+        { "ad": "tekerlek", "model": null, "aci": [50, 70], "uzaklik": 2.4, "boy": 1.1, "donus": "rastgele", "egik": 80 },
+        { "ad": "sandık", "model": null, "aci": [140, 170], "uzaklik": 2.2, "boy": 0.9, "donus": "rastgele" },
+        { "ad": "devrik fıçı", "model": "Kit_Fici", "aci": [200, 230], "uzaklik": 2.4, "boy": 1.0, "donus": "rastgele", "egik": 90, "gomulme": 0.35 },
+        { "ad": "kütük", "model": "Kit_KutukBos", "aci": [290, 320], "uzaklik": 3.2, "boy": [2.0, 2.4], "donus": "rastgele" }
+      ]
+    },
+    "harabe": {
+      "ad": "Harabe köşesi",
+      "alan": 8, "aralik": 60, "gorunurluk": 240,
+      "esyalar": [
+        { "ad": "yıkık duvar", "model": null, "gerekli": true, "uzaklik": 2.0, "boy": 6.0, "donus": { "yone_gore": 90 } },
+        { "ad": "kırık sütun", "model": null, "aci": [60, 80], "uzaklik": 4.0, "boy": 3.5, "donus": "rastgele" },
+        { "ad": "devrik taş", "model": { "varsayilan": "Kit_Kaya", "kanyon": "Kit_KizilKayrak", "kul": "Kit_KizilKayrak" }, "aci": [150, 190], "uzaklik": 4.0,
+          "boy": [2.4, 3.2], "donus": "rastgele" },
+        { "ad": "dikili taş", "model": { "varsayilan": null, "kanyon": "Kit_KizilDikili", "kul": "Kit_KizilDikili" }, "aci": [250, 280], "uzaklik": 3.5,
+          "boy": [3.0, 4.0], "donus": "rastgele" },
+        { "ad": "taş bank", "model": "Kit_TasBank", "aci": [100, 120], "uzaklik": 2.5, "boy": 2.1, "donus": { "yone_gore": 90 } },
+        { "ad": "yosunlu taşlar", "model": { "varsayilan": "Kit_TasYosun", "kanyon": "Kit_KizilKaya", "kul": "Kit_KizilKaya" }, "tur": "obek",
+          "aci": [300, 340], "uzaklik": 3.0, "adet": [2, 4], "yayilma": 2.0, "boy": [0.6, 1.2], "donus": "rastgele", "golge": false }
+      ]
+    }
+  },
+  "bolgeler": [
+    { "harita": 1, "ad": "Çayırlar", "kumeler": [
+      { "kume": "ciftlik", "adet": 7, "yer": "acik_cayir", "tohum": 31, "deneme": 600 },
+      { "kume": "oduncu", "adet": 2, "yer": "acik_cayir" },
+      { "kume": "kamp_atesi", "adet": 1, "yer": "sehir_kapisi", "uzaklik": [10, 60] },
+      { "kume": "kamp_atesi", "adet": 1, "yer": "yol_kenari", "uzaklik": [3, 12] },
+      { "kume": "yikik_araba", "adet": 1, "yer": "yol_kenari", "uzaklik": [2, 8] }
+    ] },
+    { "harita": 2, "ad": "Fısıldayan Orman", "kumeler": [
+      { "kume": "oduncu", "adet": 3, "yer": "acik_cayir" },
+      { "kume": "kamp_atesi", "adet": 1, "yer": "tuccar" },
+      { "kume": "kamp_atesi", "adet": 1, "yer": "yol_kenari", "uzaklik": [3, 12] },
+      { "kume": "harabe", "adet": 1, "yer": "acik_cayir" }
+    ] },
+    { "harita": 3, "ad": "Sisli Bataklık", "kumeler": [
+      { "kume": "kamp_atesi", "adet": 1, "yer": "tuccar" },
+      { "kume": "oduncu", "adet": 1, "yer": "acik_cayir" },
+      { "kume": "harabe", "adet": 2, "yer": "acik_cayir" }
+    ] },
+    { "harita": 4, "ad": "Kızıl Kanyon", "kumeler": [
+      { "kume": "maden", "adet": 4, "yer": "dag_etegi" },
+      { "kume": "kamp_atesi", "adet": 1, "yer": "tuccar" },
+      { "kume": "kamp_atesi", "adet": 1, "yer": "gecit", "uzaklik": [16, 60] },
+      { "kume": "harabe", "adet": 2, "yer": "acik_cayir" },
+      { "kume": "yikik_araba", "adet": 1, "yer": "yol_kenari", "uzaklik": [2, 8] }
+    ] },
+    { "harita": 6, "ad": "Kül Dağları", "kumeler": [
+      { "kume": "maden", "adet": 3, "yer": "dag_etegi" },
+      { "kume": "kamp_atesi", "adet": 1, "yer": "tuccar" },
+      { "kume": "harabe", "adet": 2, "yer": "acik_cayir" }
+    ] }
+  ]
+}

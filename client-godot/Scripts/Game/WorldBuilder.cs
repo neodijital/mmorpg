@@ -66,6 +66,7 @@ public partial class WorldBuilder : Node3D
     }
 
     readonly System.Collections.Generic.List<(Vector2 c, float half)> _camps = new();
+    readonly System.Collections.Generic.List<Vector2> _shops = new();
     bool _cimenli = true;
 
     /// Bir bölge haritasının zemini (bölgeye özel dokular, yol) ve ağaç/bitki/kayaları (Nature.cs).
@@ -82,6 +83,14 @@ public partial class WorldBuilder : Node3D
         // PvP kampları (sunucu 0.44.0+): surların içine ve çevresine ağaç/kaya konmaz.
         _camps.Clear();
         foreach (var c in m.Camps) _camps.Add((new Vector2(c.Center.X, c.Center.Z), c.Half + 6f));
+        // Şehir dışındaki (gezgin) tüccarlar: ortam kümeleri yanlarına konur ama durdukları yere değil (Kumeler.cs).
+        _shops.Clear();
+        foreach (var sh in m.Shops)
+        {
+            var sp = new Vector2(sh.Pos.X, sh.Pos.Z);
+            if (city.HasValue && sp.DistanceTo(city.Value) < m.CityRadius + 10f) continue;
+            _shops.Add(sp);
+        }
         // Hazır modelli arena haritasında (Düello Arenası) yakın çimen yok: arenanın döşemesinden çimen çıkmasın.
         _cimenli = m.Model == null;
         var node = BuildZone("Harita" + m.Id, m.Id, th, area, m.Density, (ulong)(1000 + m.Id), rock, city, m.CityRadius, gates, terrain, castleHalf,
@@ -203,9 +212,14 @@ public partial class WorldBuilder : Node3D
         // Kızıl Kanyon: yaylaların ve kanyon duvarlarının dibine Meshy kumtaşı sütunları ve kayaları (RockFormations.cs).
         var rockDecor = new Nature.Decor(1f, 1f, 1f) { Rock = true };
         RockFormations.Build(node, mapId, th, area, seed, terrain, p => Blocked(p, rockDecor));
-        // Çayırlar: kalenin çevresinde küçük çiftlik avluları (kuyu, tahta çit, fıçı, taş bank; Homesteads.cs).
-        var farmDecor = new Nature.Decor(1f, 1f, 1f);
-        Homesteads.Build(node, mapId, th, area, seed, terrain, p => Blocked(p, farmDecor));
+        // Ortam kümeleri (çiftlik köşesi, kamp ateşi, oduncu yeri, maden girişi...; Kumeler.cs, Doga/kumeler.json).
+        var kumeDecor = new Nature.Decor(1f, 1f, 1f);
+        Kumeler.Build(node, new Kumeler.Ortam
+        {
+            MapId = mapId, Theme = th, Area = area, Seed = seed, Terrain = terrain, KeepOut = p => Blocked(p, kumeDecor),
+            Gates = gates, Shops = new System.Collections.Generic.List<Vector2>(_shops),
+            PathCenter = center, EastWest = city.HasValue, PathClear = pathClear, City = city, CastleHalf = castleHalf, CityRadius = cityRadius,
+        });
         return node;
     }
 
