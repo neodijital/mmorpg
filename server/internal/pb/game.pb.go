@@ -5978,7 +5978,7 @@ type TerrainDef struct {
 	// features/flats/roads boştur. İstemci dosyayı kendi içinde taşır (res://Harita/), heightmap_crc ile denetler.
 	Heightmap    string `protobuf:"bytes,11,opt,name=heightmap,proto3" json:"heightmap,omitempty"`
 	HeightmapCrc uint32 `protobuf:"varint,12,opt,name=heightmap_crc,json=heightmapCrc,proto3" json:"heightmap_crc,omitempty"`
-	// İşaret yapıları (haritalar.yaml → isaretler; istemci 0.75.0+): uzaktan görünen büyük modeller. Yürünmez daireleri
+	// İşaret yapıları (haritalar.yaml → isaretler; istemci 0.77.0+): uzaktan görünen büyük modeller. Yürünmez daireleri
 	// blocks'ta zaten var; bu liste yalnız çizim için.
 	Landmarks     []*Landmark `protobuf:"bytes,13,rep,name=landmarks,proto3" json:"landmarks,omitempty"`
 	unknownFields protoimpl.UnknownFields

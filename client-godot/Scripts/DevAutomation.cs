@@ -15,6 +15,7 @@
 //   --canavarlar2: aynısı, ikinci model paketiyle (ork, trol, harpi/akbaba, akrepler, semenderler, alev kartalı)
 //   --canavarlar5: sunucusuz; 0.69.0 Tripo canavarları (taş golem tonları, ogre/Kül Devi, kobra/Su Yılanı)
 //   --ciftlik: Çayırlar'daki çiftlik avlularına (Kumeler.cs) kamerayla bakar: her avlu yakından ve kuş bakışı
+//   --isaretler: her işaret yapısına (Isaretler.cs; haritalar.yaml → isaretler) yakından ve uzaktan bakar
 //   --kumeler: her ortam kümesi çeşidinden (Doga/kumeler.json) en çok iki tanesine, her bölgede, yakından ve kuş bakışı
 //   --dekor-yeni: sunucusuz; 0.69.0 Tripo süsleri (kadim ağaç, ağaç kemer, totem) tema malzemesiyle, gerçek boylarında
 //   --elementler: sunucusuz; ateş/buz/yıldırım mermi, çarpma, durum, dirençli çarpma, Alev Yağmuru, Meteor, Buz Kafesi
@@ -177,6 +178,7 @@ public partial class DevAutomation : Node
             else if (a.StartsWith("--manzara")) { await Scenery(ui, client); return; }
             else if (a == "--ciftlik") { await HomesteadTour(ui, "ciftlik", 3); return; }
             else if (a == "--kumeler") { await HomesteadTour(ui, null, 2); return; }
+            else if (a == "--isaretler") { await IsaretTour(ui); return; }
             else if (a == "--pazar") { await BazaarTour(ui, client); return; }
             else if (a == "--tezgah-vitrin") { await StallShowcaseTest(ui, client); return; }
             else if (a == "--yuvalar") { await ActionBarTest(ui, client); return; }
@@ -1012,6 +1014,36 @@ public partial class DevAutomation : Node
     /// Manzara turu: şehirde ve her geçidin götürdüğü bölgede, arayüz gizli ve açık birer görüntü.
     /// Ortam kümeleri (Kumeler.cs): kamera kümenin merkezine taşınır (oyuncu yürümez), yakından ve kuş bakışı.
     /// tur null ise her çeşitten, her haritada en çok "enCok" tane.
+    /// İşaret yapılarının vitrini (Isaretler.cs): her yapıya uzaktan ve yakından bakar; palet yapının bölgesinin.
+    async Task IsaretTour(GameUI ui)
+    {
+        var cam = CameraRig.Instance;
+        await Wait(2.0);
+        for (int i = 0; i < 60 && Kumeler.Ozet.Count < 5; i++) await Wait(1.0);
+        GD.Print($"[İşaret] vitrin: {Isaretler.Konanlar.Count} yapı; modeli eksik: {string.Join(", ", Isaretler.Eksik)}");
+        var isaret = new Node3D { Name = "IsaretHedef" };
+        GetTree().Root.AddChild(isaret);
+        cam.Target = isaret;
+        ui.Hud.Visible = false;
+        if (LocalPlayer.Instance != null) LocalPlayer.Instance.Visible = false;
+        int n = 0;
+        foreach (var (harita, yapi, taban, boy) in Isaretler.Konanlar.ToArray())
+        {
+            StilOrtam.SabitBolge = harita.ToString();
+            StilOrtam.Instance?.Gec(StilOrtam.SabitBolge, true);
+            isaret.GlobalPosition = taban + new Vector3(0, boy * 0.35f, 0);
+            cam.Distance = boy * 2.4f; cam.Pitch = 14f; cam.Yaw = 20f + n * 65f;
+            await Wait(2.5);
+            await Shot($"isaret_{harita}_{yapi}_{n}");
+            cam.Distance = boy * 4.5f; cam.Pitch = 22f;
+            await Wait(2.0);
+            await Shot($"isaret_{harita}_{yapi}_{n}_uzak");
+            n++;
+        }
+        StilOrtam.SabitBolge = null;
+        GetTree().Quit();
+    }
+
     async Task HomesteadTour(GameUI ui, string tur, int enCok)
     {
         var cam = CameraRig.Instance;

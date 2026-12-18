@@ -756,7 +756,7 @@ message TerrainDef {
   // features/flats/roads boştur. İstemci dosyayı kendi içinde taşır (res://Harita/), heightmap_crc ile denetler.
   string heightmap = 11;
   uint32 heightmap_crc = 12;
-  // İşaret yapıları (haritalar.yaml → isaretler; istemci 0.75.0+): uzaktan görünen büyük modeller. Yürünmez daireleri
+  // İşaret yapıları (haritalar.yaml → isaretler; istemci 0.77.0+): uzaktan görünen büyük modeller. Yürünmez daireleri
   // blocks'ta zaten var; bu liste yalnız çizim için.
   repeated Landmark landmarks = 13;
 }

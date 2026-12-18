@@ -1,6 +1,7 @@
 package gamedata
 
 import (
+	"math"
 	"os"
 	"path/filepath"
 	"strings"
@@ -64,9 +65,14 @@ func TestIsaretYerleriKurala(t *testing.T) {
 		for _, l := range h.IsaretYerleri {
 			y := d.IsaretYapilari[l.Yapi]
 			if len(y.Ayaklar) > 0 {
-				// Kemer: ortası yürünür, ayakları yürünmez.
-				if !h.Terrain.Walkable(l.X, l.Z) {
-					t.Errorf("%s: %s ortası yürünmez olmamalı (altından geçilir)", h.Kod, l.Yapi)
+				// Ayaklı yapı: her ayağın ortası yürünmez (dönüş sunucudaki gibi).
+				sn, cs := math.Sincos(float64(l.Yon) * math.Pi / 180)
+				for _, a := range y.Ayaklar {
+					ax := l.X + a[0]*float32(cs) + a[1]*float32(sn)
+					az := l.Z - a[0]*float32(sn) + a[1]*float32(cs)
+					if h.Terrain.Walkable(ax, az) {
+						t.Errorf("%s: %s ayağı (%.0f, %.0f) yürünmez olmalı", h.Kod, l.Yapi, ax, az)
+					}
 				}
 			} else if h.Terrain.Walkable(l.X, l.Z) {
 				t.Errorf("%s: %s (%.0f, %.0f) yürünmez olmalı", h.Kod, l.Yapi, l.X, l.Z)

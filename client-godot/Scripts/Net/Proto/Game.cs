@@ -25781,7 +25781,7 @@ namespace Mmo.Net.Proto {
         = pb::FieldCodec.ForMessage(106, global::Mmo.Net.Proto.Landmark.Parser);
     private readonly pbc::RepeatedField<global::Mmo.Net.Proto.Landmark> landmarks_ = new pbc::RepeatedField<global::Mmo.Net.Proto.Landmark>();
     /// <summary>
-    /// İşaret yapıları (haritalar.yaml → isaretler; istemci 0.75.0+): uzaktan görünen büyük modeller. Yürünmez daireleri
+    /// İşaret yapıları (haritalar.yaml → isaretler; istemci 0.77.0+): uzaktan görünen büyük modeller. Yürünmez daireleri
     /// blocks'ta zaten var; bu liste yalnız çizim için.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]

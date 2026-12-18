@@ -32,7 +32,7 @@
 #   yürünmez, istemcide şehrin eski surlarının modelleri).
 #   Yollar (şehirde dört yöne, bölgelerde güneyden kuzeye), şehir, giriş ve geçitler her zaman düzdür.
 
-# isaretler: bölgenin uzaktan görünen büyük yapıları (istemci 0.75.0+; server/internal/gamedata/isaret.go,
+# isaretler: bölgenin uzaktan görünen büyük yapıları (istemci 0.77.0+; server/internal/gamedata/isaret.go,
 #   client-godot/Scripts/Game/Isaretler.cs). Her satır: - { yapi: yikik_katedral, x: 300, z: 620, yon: 40 }
 #   yapi: aşağıdaki isaret_yapilari'ndan bir kod; x, z: haritanın kendi koordinatı; yon: modelin dönüşü (derece).
 #   Yapının dairesi (yaricap) baştan sona yürünebilir ve düz olmalı; yola, girişe, geçide, tüccara, kampa, şehre,
@@ -46,12 +46,17 @@
 #   olcek: modelin oyundaki en büyük boyu (m). yaricap: yürünmez daire (m). gom: zemine gömülen kısım (m).
 #   ayaklar: [[x, z], ...] yapının ortasına göre ayaklar (yon ile döner); ayak_yaricap: her ayağın yürünmez dairesi.
 isaret_yapilari:
-  yikik_katedral: { ad: "Yıkık Katedral", model: "", olcek: 42, yaricap: 15, gom: 1.5 }
-  cokmus_kule:    { ad: "Çökmüş Kule", model: "", olcek: 26, yaricap: 7, gom: 1 }
-  tas_kemer:      { ad: "Taş Kemer", model: "", olcek: 22, yaricap: 11, gom: 0.8, ayaklar: [[-8, 0], [8, 0]], ayak_yaricap: 3 }
-  # Yavuz'un Tripo kadim ağacı (0.69.0, ormandaki 13-17 m'lik ağaçlarla aynı model), iki katı boyda.
+  # Yavuz'un Tripo modelleri (18.12.2026, 0.77.0), kizil_kaya.py ile 20 bin üçgene indirildi.
+  yikik_katedral: { ad: "Yıkık Katedral", model: "Kit_YikikKatedral", olcek: 42, yaricap: 22, gom: 1.2, ayaklar: [[-12, 0], [0, 0], [12, 0]], ayak_yaricap: 11 }
+  cokmus_kule:    { ad: "Çökmüş Kule", model: "Kit_CokmusKule", olcek: 26, yaricap: 10, gom: 0.8 }
+  # Kemer dizisi ve yanında yıkık sütunlar: yalnız sütunların dibi yürünmez, kemerin altından geçilir.
+  tas_kemer:      { ad: "Taş Kemer", model: "Kit_TasKemer", olcek: 36, yaricap: 20, gom: 0.5, ayaklar: [[7, 6], [11, 17], [11, -7], [-7, -7]], ayak_yaricap: 3.5 }
+  # Kül Dağları'nın "kül kaplı tapınağı": Yavuz'un yanık katedral modeli (yuvarlak taş zemin üstünde gotik köşk).
+  kul_tapinagi:   { ad: "Yanık Katedral", model: "Kit_YanikKatedral", olcek: 30, yaricap: 14, gom: 0.4 }
+  # Devasa ağaçlar: kadim ağaç (Orman), meşe (Çayırlar), banyan (Bataklık; kökleri geniş, yalnız gövdesi yürünmez).
   devasa_agac:    { ad: "Devasa Ağaç", model: "Kit_KadimAgac", olcek: 34, yaricap: 7, gom: 0.6 }
-  kul_tapinagi:   { ad: "Kül Kaplı Tapınak", model: "", olcek: 34, yaricap: 13, gom: 1.2 }
+  dev_mese:       { ad: "Dev Meşe", model: "Kit_DevMese", olcek: 32, yaricap: 5, gom: 0.5 }
+  banyan:         { ad: "Kadim Banyan", model: "Kit_Banyan", olcek: 40, yaricap: 7, gom: 0.6 }
 
 boyut: 1024
 aralik: 1536
@@ -73,8 +78,8 @@ haritalar:
     # Uzaktan görünen işaret yapıları (yukarıdaki isaret_yapilari; yer seçimi: yola 40-170 m, çevresinden yüksek,
     # önü yola dönük). Modeli olmayanlar oyunda atlanır.
     isaretler:
-      - { yapi: tas_kemer, x: 762, z: 306, yon: 299 }
-      - { yapi: devasa_agac, x: 522, z: 744, yon: 180 }
+      - { yapi: tas_kemer, x: 714, z: 258, yon: 313 }
+      - { yapi: dev_mese, x: 522, z: 744, yon: 180 }
     gecitler:
       # Kalede, Agora'nın kuzeyinde
       - { x: 577, z: 488 }
@@ -117,6 +122,7 @@ haritalar:
     isaretler:
       - { yapi: yikik_katedral, x: 588, z: 834, yon: 270 }
       - { yapi: cokmus_kule, x: 342, z: 84, yon: 90 }
+      - { yapi: banyan, x: 450, z: 288, yon: 90 }
     gecitler:
       - { x: 512, z: 45 }
 
@@ -135,9 +141,9 @@ haritalar:
     # Uzaktan görünen işaret yapıları (yukarıdaki isaret_yapilari; yer seçimi: yola 40-170 m, çevresinden yüksek,
     # önü yola dönük). Modeli olmayanlar oyunda atlanır.
     isaretler:
-      - { yapi: tas_kemer, x: 438, z: 132, yon: 90 }
+      - { yapi: tas_kemer, x: 420, z: 150, yon: 90 }
       - { yapi: tas_kemer, x: 672, z: 168, yon: 270 }
-      - { yapi: cokmus_kule, x: 414, z: 762, yon: 90 }
+      - { yapi: cokmus_kule, x: 624, z: 702, yon: 270 }
     gecitler:
       - { x: 512, z: 45 }
 

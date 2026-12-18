@@ -16,8 +16,8 @@ public static class Isaretler
     /// Görünürlük mesafesi (m). Kameranın çizim sınırı 400 m (CameraRig.Far): oradan sonrası zaten sisle kapanır.
     public const float Gorunurluk = 600f;
 
-    /// Çizilen yapılar: (harita id, yapı kodu, harita x, z). Ölçüm ve vitrin için.
-    public static readonly List<(int harita, string yapi, float x, float z)> Konanlar = new();
+    /// Çizilen yapılar: (harita id, yapı kodu, dünyadaki tabanı, boyu). Vitrin (--oto-test --isaretler) için.
+    public static readonly List<(int harita, string yapi, Vector3 taban, float boy)> Konanlar = new();
     /// Modeli istemcide olmadığı için atlanan yapılar: "harita: yapı (model)".
     public static readonly List<string> Eksik = new();
 
@@ -76,7 +76,7 @@ public static class Isaretler
                 VisibilityRangeEnd = Gorunurluk,
                 VisibilityRangeEndMargin = 20f,
             });
-            Konanlar.Add((mapId, l.Kind, l.X, l.Z));
+            Konanlar.Add((mapId, l.Kind, xf.Origin, s));
             GD.Print($"[İşaret] harita {mapId}: {l.Kind} ({l.X:0}, {l.Z:0}) taban {y:0.0} m, boy {s:0} m");
         }
     }
