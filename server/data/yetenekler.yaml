@@ -642,7 +642,7 @@ yetenekler:
     ad: Düello Vuruşu
     sinif: duello
     seviye: 1
-    mp: 0
+    mp: 15
     bekleme: 4      # Claude önerisi 17.12.2026, iç testte ayarlanacak
     menzil: 3
     tur: hasar
@@ -655,7 +655,7 @@ yetenekler:
     ad: Atılış
     sinif: duello
     seviye: 1
-    mp: 0
+    mp: 40
     bekleme: 20     # Claude önerisi 17.12.2026, iç testte ayarlanacak
     menzil: 15
     tur: hasar
@@ -669,7 +669,7 @@ yetenekler:
     ad: Sersemletme
     sinif: duello
     seviye: 1
-    mp: 0
+    mp: 50
     bekleme: 15     # Claude önerisi 17.12.2026, iç testte ayarlanacak
     menzil: 3
     tur: hasar
@@ -684,7 +684,7 @@ yetenekler:
     ad: Kalkan
     sinif: duello
     seviye: 1
-    mp: 0
+    mp: 50
     bekleme: 25     # Claude önerisi 17.12.2026, iç testte ayarlanacak
     menzil: 0
     tur: guclendirme
@@ -699,7 +699,7 @@ yetenekler:
     ad: İyileştirme
     sinif: duello
     seviye: 1
-    mp: 0
+    mp: 80
     bekleme: 20     # Claude önerisi 17.12.2026, iç testte ayarlanacak
     menzil: 0
     tur: iyilestirme
@@ -712,7 +712,7 @@ yetenekler:
     ad: Ani Darbe
     sinif: duello
     seviye: 1
-    mp: 0
+    mp: 70
     bekleme: 15     # Claude önerisi 17.12.2026, iç testte ayarlanacak
     menzil: 3
     tur: hasar

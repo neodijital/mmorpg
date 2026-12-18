@@ -143,7 +143,8 @@ type Player struct {
 	// Düello Sezonu (duel.go): açık maçı ve maçtan önceki hâli (maç bitince geri yüklenir).
 	duel      *duelLive
 	duelSaved *duelSaved
-	duelLevel int32 // maçtaki seviye (duello.yaml → degerler.seviye)
+	duelLevel int32    // maçtaki seviye (duello.yaml → degerler.seviye)
+	duelPots  [2]int32 // maçta kalan can ve mana iksiri (duello.yaml → iksir)
 
 	bot *testBot // PvP test botu ise yapay zekâsı (testbots.go); gerçek oyuncuda nil
 }
@@ -671,6 +672,8 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 		w.handleMountToggle(p, m.MountToggleReq)
 	case *pb.Envelope_DuelInfoReq:
 		w.handleDuelInfo(p)
+	case *pb.Envelope_DuelPotionReq:
+		w.handleDuelPotion(p, m.DuelPotionReq)
 	case *pb.Envelope_DuelRegisterReq:
 		w.handleDuelRegister(p)
 	case *pb.Envelope_EventListReq:

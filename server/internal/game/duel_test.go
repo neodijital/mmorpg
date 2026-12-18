@@ -162,8 +162,17 @@ func TestDuelSeason(t *testing.T) {
 	if l.phase != "geri_sayim" || a.inst == 0 || a.inst != b.inst {
 		t.Fatalf("ikisi de gelince geri sayım ve aynı oda bekleniyordu: %s %d %d", l.phase, a.inst, b.inst)
 	}
-	if a.MaxHP != c.Degerler.Can || a.dv.Attack != c.Degerler.Saldiri || a.fighter().Level != c.Degerler.Seviye || a.fx.has(gamedata.FxScCan, now) {
+	want := w.duelDerived()
+	if a.MaxHP != want.MaxHP || a.dv.Attack != want.Attack || b.dv != a.dv || a.fighter().Level != c.Degerler.Seviye || a.fx.has(gamedata.FxScCan, now) {
 		t.Fatalf("maçta turnuva değerleri yok: can %d saldırı %d", a.MaxHP, a.dv.Attack)
+	}
+	if w.freePoints(a) != 0 || a.duelPots != [2]int32{c.Iksir.CanAdet, c.Iksir.ManaAdet} {
+		t.Fatalf("maçta serbest puan %d, iksir %v", w.freePoints(a), a.duelPots)
+	}
+	alloc := a.alloc
+	w.handleAddStat(a, &pb.AddStatRequest{Stat: pb.StatType_STAT_STR, Amount: 1})
+	if a.alloc != alloc {
+		t.Fatal("maçta puan dağıtıldı")
 	}
 	if w.canHurtPlayer(a, b, now) {
 		t.Fatal("geri sayımda vurulabildi")
@@ -177,6 +186,12 @@ func TestDuelSeason(t *testing.T) {
 	w.updateDuel(later)
 	if l.phase != "dovus" || !w.canHurtPlayer(a, b, later) {
 		t.Fatalf("dövüş başlamadı: %s", l.phase)
+	}
+	// Maç iksiri: can eksikken içilir, sayı düşer; çantadaki iksire dokunulmaz.
+	a.HP = a.MaxHP / 2
+	w.handleDuelPotion(a, &pb.DuelPotionRequest{})
+	if a.duelPots[0] != c.Iksir.CanAdet-1 || a.HP <= a.MaxHP/2 {
+		t.Fatalf("maç iksiri içilmedi: kalan %d can %d", a.duelPots[0], a.HP)
 	}
 	a.X, a.Z = b.X-1, b.Z // yan yana
 	w.handleUseSkill(a, &pb.UseSkillRequest{SkillId: "duello_vurus", TargetId: b.ID})

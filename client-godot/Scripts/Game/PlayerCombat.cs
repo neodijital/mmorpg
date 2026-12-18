@@ -509,6 +509,14 @@ public partial class PlayerCombat : Node
     public void DrinkPotion(bool hp)
     {
         if (Dead || Now < _potionUntil) return;
+        if (Client.InDuel)
+        {
+            // Düello maçı: turnuvanın verdiği iksirler (sunucu sayar, çanta kullanılmaz).
+            if (PotionCount(hp) <= 0) { GameUI.Instance?.Toast(hp ? "Maç can iksirin kalmadı" : "Maç mana iksirin kalmadı"); return; }
+            Client.DuelPotion(!hp);
+            _potionUntil = Now + 0.5;
+            return;
+        }
         int slot = FindPotion(hp);
         if (slot < 0)
         {
@@ -521,6 +529,7 @@ public partial class PlayerCombat : Node
 
     public int PotionCount(bool hp)
     {
+        if (Client.InDuel) return hp ? Client.Duel.HpPotions : Client.Duel.MpPotions;
         int n = 0;
         var inv = Client.Inventory;
         if (inv == null) return 0;

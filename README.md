@@ -332,7 +332,13 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   ayrı örnek. Ödül: her galibiyet Düello Can SC (+1000 can) + Düello Defans SC (+100 zırh); sezon sonu 1. 5, 2. 2, 3. 1
   Koruma Tılsımı (çevrimdışıysa teslimata). Menüdeki **Etkinlikler** penceresi bütün etkinlikleri listeler: önce
   katıldıkların, sonra yaklaşanlar en yakından itibaren (saatler İstanbul saati). Hızlı deneme: sunucu
-  `DIYARLAR_DUELLO_TEST=1` (+`_KAYIT_SN`, `_TUR_SN`), rakip `bot -n 1 -version 6 -fight=false -duello`, istemci `--oto-test --duello`.
+  `DIYARLAR_DUELLO_TEST=1` (+`_KAYIT_SN`, `_TUR_SN`), rakip `bot -n 1 -version 7 -fight=false -duello`, istemci `--oto-test --duello`.
+- **Düello: eşit puan ve maç iksirleri (0.65.0, Yavuz 18.12.2026):** maçta karakterin kendi serbest puanları sayılmaz,
+  "dağıtılacak puan" uyarısı çıkmaz ve puan dağıtılamaz. Herkes 60. seviyede, 118 serbest puanı güç/çeviklik/zekâ/dayanıklılığa
+  eşit dağıtılmış (97/97/98/114) bir karakter gibidir; can, mana, saldırı, zırh bu özelliklerden dört sınıfın formülüyle
+  ortalanır, üstüne turnuva ekipmanı (+7075 can, +205 saldırı, +83 zırh → 9000 / 400 / 200; mana 986). Maçta herkese
+  aynı sayıda iksir verilir (5 Dev Can İksiri, 5 Büyük Mana İksiri; çantadakiler kullanılmaz), düello skill'leri mana
+  harcar (15–80). Ayarlar `server/data/duello.yaml` → `degerler`, `iksir`.
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;
   `server/guncelleme/` klasöründe daha yeni bir APK varsa "Güncelle" der ve tarayıcıyla indirtir. APK depoda tutulmaz
   (GitHub 100 MB sınırı): PR main'e birleşince GitHub Actions APK'yı derleyip GitHub Releases'e ekler, sunucunun otomatik güncelleme betiği oradan kendisi indirir.

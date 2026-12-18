@@ -18,7 +18,7 @@
 #   gelmezse 3.lük ikisinden rastgele birine verilir. Finalde ikisi de gelmezse 1.lik de böyle rastgele verilir.
 # - Maçta sınıf yoktur: herkes "degerler"deki aynı değerlerle girer, karakterin kendi seviyesi, ekipmanı, SC/Şifacı
 #   buff'ları ve sınıf skill'leri kullanılmaz. Skill barına "skiller" (yetenekler.yaml, sinif: duello) otomatik gelir.
-#   Maçta iksir, eşya, binek ve geri dönüş kullanılamaz. Maç bitince karakter maçtan önceki canıyla, buff'larıyla ve
+#   Maçta çantadaki iksirler, eşya, binek ve geri dönüş kullanılamaz (maç iksirleri: "iksir"). Maç bitince karakter maçtan önceki canıyla, buff'larıyla ve
 #   yerinde geri gelir. Maç PvP puanı vermez, ölüm cezası yoktur.
 # - Ödül: her maç galibiyetinde (tur atlamak galibiyet sayılmaz) kazanana odul.galibiyet; sezon sonunda 1., 2., 3.'ye
 #   odul.sira. Çanta doluysa bir sonraki girişte verilir. Aynı kişinin üst üste kazanmasına sınır yok.
@@ -55,17 +55,29 @@ arena: { x: 300, z: 512, yaricap: 18, baslangic: 14 }
 # Maçta herkesin değerleri (Claude önerisi 17.12.2026, iç testte ayarlanacak). PvP hasar çarpanı (genel.yaml →
 # pvp.hasar_carpani) burada da uygulanır. Bu değerlerle normal vuruş ~105, Ani Darbe ~385; ortalama maç ~1,5 dk.
 degerler:
+  # Yavuz kurgusu 18.12.2026: maçta karakterin kendi puanları yok; herkes 60. seviyede, serbest puanları güç,
+  # çeviklik, zekâ ve dayanıklılığa EŞİT dağıtılmış bir karakter gibidir (60. seviyede 118 puan → 29/29/29/31).
+  # Özelliklerin tabanı dört sınıfın 60. seviyedeki ortalaması; can, mana, saldırı, zırh ve kritik bu özelliklerden
+  # dört sınıfın formülleriyle hesaplanıp ortalanır. Maçta özellik puanı dağıtılamaz, uyarısı da çıkmaz.
   seviye: 60
-  can: 9000
-  mp: 100
-  saldiri: 400
-  zirh: 200
-  kritik: 0.10
-  ceviklik: 0
+  # Turnuva ekipmanı: herkese aynı, yukarıdaki değerlerin üstüne eklenir. Ekipmansız: 1925 can, 986 mana,
+  # 195 saldırı, 117 zırh, %14,7 kritik. Eklerle 9000 can, 400 saldırı, 200 zırh (maç 3 dakikaya yakın sürer).
+  ekipman:
+    can: 7075
+    saldiri: 205
+    zirh: 83
   menzil: 2.5
   saldiri_araligi: 1.6
 
 # Skill barına sırasıyla gelen ortak set (Yavuz kurgusu: temel saldırı, yaklaşma, sersemletme, kalkan, iyileştirme, ani hasar).
+# Maçta herkese aynı sayıda iksir verilir (Yavuz kurgusu 18.12.2026); çantadaki iksirler kullanılmaz, kalanlar maç
+# bitince silinir. İksir beklemesi her yerdeki gibi (genel.yaml → iksir_bekleme).
+iksir:
+  can: dev_can_iksiri     # +700 can
+  can_adet: 5
+  mana: buyuk_mana_iksiri # +600 mana (maçta mana 986; skill'ler mana harcar)
+  mana_adet: 5
+
 skiller: [duello_vurus, duello_atilis, duello_sersemletme, duello_kalkan, duello_iyilestirme, duello_ani_hasar]
 
 odul:

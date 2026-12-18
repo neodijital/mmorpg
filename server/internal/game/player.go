@@ -35,9 +35,8 @@ func (w *World) recalc(p *Player) {
 	if p.duel != nil {
 		// Düello Sezonu: karakterin sınıfı, seviyesi, ekipmanı ve buff'ları yok sayılır; herkes duello.yaml →
 		// degerler ile dövüşür (görünüşü değişmez).
-		s := w.data.Duel.Degerler
-		p.dv = derived{Stats: gamedata.Stats{Cev: s.Ceviklik}, MaxHP: s.Can, MaxMP: s.MP, Attack: s.Saldiri, Armor: s.Zirh, Crit: s.Kritik}
-		p.duelLevel = s.Seviye
+		p.dv = w.duelDerived()
+		p.duelLevel = w.data.Duel.Degerler.Seviye
 	}
 	if p.MaxHP != p.dv.MaxHP {
 		p.MaxHP = p.dv.MaxHP
@@ -85,7 +84,11 @@ func sameGear(a, b []*pb.EquippedItem) bool {
 }
 
 // freePoints, dağıtılmamış serbest puan.
+// Düello maçında 0: maçta karakterin kendi puanları yok sayılır (değerler duelDerived), uyarı da çıkmaz.
 func (w *World) freePoints(p *Player) int32 {
+	if p.duel != nil {
+		return 0
+	}
 	used := p.alloc.Guc + p.alloc.Cev + p.alloc.Zeka + p.alloc.Day
 	return w.data.FreePointsTotal(p.Level) - used
 }
@@ -418,6 +421,10 @@ func (w *World) spendSkill(p *Player, sk *gamedata.Skill, now time.Time) {
 
 func (w *World) handleAddStat(p *Player, req *pb.AddStatRequest) {
 	n := req.Amount
+	if p.duel != nil {
+		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "düello maçında puan dağıtılamaz")
+		return
+	}
 	if n <= 0 || n > w.freePoints(p) {
 		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "yeterli serbest puan yok")
 		return

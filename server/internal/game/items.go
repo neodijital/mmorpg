@@ -98,21 +98,26 @@ func (w *World) handleUseItem(p *Player, req *pb.UseItemRequest) {
 }
 
 func (w *World) drinkPotion(p *Player, slot int, it *gamedata.Item) {
-	now := time.Now()
+	if w.applyPotion(p, it, time.Now()) {
+		p.inv.Take(slot, 1)
+		p.invDirty = true
+	}
+}
+
+// applyPotion: iksirin etkisi (çantadan ya da düello maçının iksirlerinden). İçilemezse nedenini söyler, false döner.
+func (w *World) applyPotion(p *Player, it *gamedata.Item, now time.Time) bool {
 	if p.Dead {
 		w.sendError(p, pb.ResultCode_ERR_DEAD, "ölüyken iksir içilemez")
-		return
+		return false
 	}
 	if now.Before(p.potionUntil) {
 		w.sendError(p, pb.ResultCode_ERR_COOLDOWN, "iksir henüz hazır değil")
-		return
+		return false
 	}
 	if (it.HP <= 0 || p.HP >= p.MaxHP) && (it.MP <= 0 || p.MP >= p.dv.MaxMP) {
 		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "zaten dolu")
-		return
+		return false
 	}
-	p.inv.Take(slot, 1)
-	p.invDirty = true
 	p.potionUntil = now.Add(time.Duration(w.data.Genel.Envanter.IksirBekleme * float64(time.Second)))
 	if it.HP > 0 {
 		w.pvpHealed(p, min(it.HP, p.MaxHP-p.HP), now)
@@ -124,6 +129,7 @@ func (w *World) drinkPotion(p *Player, slot int, it *gamedata.Item) {
 		p.MP = min(p.dv.MaxMP, p.MP+it.MP)
 	}
 	p.stateDirty = true
+	return true
 }
 
 // useBuffScroll: buff parşömeni (SC) okunur: genel.yaml → buff süresince Atak, Defans ya da Can buff'ı. Üç tip

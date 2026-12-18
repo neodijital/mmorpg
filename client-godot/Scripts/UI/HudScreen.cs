@@ -1079,7 +1079,7 @@ public partial class HudScreen : UiScreen
                 if (GameDB.Skill(id) is SkillDef s) _skillDefs.Add(s);
             _duelBar = true;
             _bar = DefaultBar();
-            _bar[4] = _bar[5] = ""; // maçta iksir yok
+            // Q/E: maçta herkese verilen iksirler (sayı DuelState'ten; çantadakiler kullanılmaz).
             _barEditor.Close();
             ApplySlots();
             return;

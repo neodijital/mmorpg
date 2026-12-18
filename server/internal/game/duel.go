@@ -34,7 +34,7 @@ import (
 const (
 	worldKeyDuel   = "duello_sezonu"
 	duelEventID    = "duello" // EventInvite / EventReply
-	duelMinClient  = 6        // Düello Sezonu'nu bilen en eski istemci (0.64.0)
+	duelMinClient  = 7        // Düello Sezonu'nu bilen en eski istemci (0.65.0: maçta iksir)
 	duelWarnBefore = 5 * time.Minute
 )
 
@@ -113,6 +113,7 @@ type duelRuntime struct {
 	ready  bool // setupDuel çağrıldı (ilk updateDuel'de)
 	test   bool // DIYARLAR_DUELLO_TEST: hızlı sezon (kayıt ve turlar dakikalar içinde)
 	testAt time.Time
+	dv     *derived // maç değerleri (duelDerived, ilk istekte hesaplanır)
 }
 
 // ---------------- Takvim ----------------
@@ -868,6 +869,9 @@ func (w *World) resetDuelFighter(p *Player) {
 	p.target = 0
 	p.hpDirty, p.stateDirty, p.lookDirty = true, true, true
 	p.pvpFight = pvpFight{}
+	ik := w.data.Duel.Iksir
+	p.duelPots = [2]int32{ik.CanAdet, ik.ManaAdet}
+	p.potionUntil = time.Time{}
 }
 
 func (w *World) duelCountdown(l *duelLive, now time.Time) {
@@ -1129,7 +1133,8 @@ func (w *World) sendDuelState(l *duelLive) {
 		}
 		opp := l.side[1-i]
 		st := &pb.DuelState{Active: true, Phase: l.phase, PhaseEndsMs: l.phaseEnd.UnixMilli(),
-			Opponent: w.duelName(opp.charID), RoundName: w.duelRoundName(l.round, l.third), Skills: skills}
+			Opponent: w.duelName(opp.charID), RoundName: w.duelRoundName(l.round, l.third), Skills: skills,
+			HpPotions: p.duelPots[0], MpPotions: p.duelPots[1], HpPotion: w.data.Duel.Iksir.Can, MpPotion: w.data.Duel.Iksir.Mana}
 		if opp.p != nil {
 			st.OpponentId = opp.p.ID
 		}
@@ -1242,9 +1247,14 @@ func (w *World) duelRules() string {
 	for i, it := range c.RankItems {
 		rank = append(rank, fmt.Sprintf("%d. %s", i+1, desc(it)))
 	}
+	pots := ""
+	if ik := c.Iksir; ik.CanAdet > 0 || ik.ManaAdet > 0 {
+		pots = fmt.Sprintf(" Maçta herkese %s verilir.", desc([]gamedata.ItemCount{{Item: ik.Can, Count: int(ik.CanAdet)}, {Item: ik.Mana, Count: int(ik.ManaAdet)}}))
+	}
 	return fmt.Sprintf("Haftalık 1'e 1 eleme turnuvası. En az %d. seviye.\n"+
-		"Maçta sınıf yok: herkes aynı değerlerle ve aynı 6 skill'le dövüşür; kendi ekipmanın, buff'ların ve iksirlerin kullanılmaz.\n"+
+		"Maçta sınıf yok: herkes %d. seviyede, puanları eşit dağıtılmış gibi aynı değerlerle ve aynı 6 skill'le dövüşür; "+
+		"kendi puanların, ekipmanın, buff'ların ve çantandaki iksirler kullanılmaz.%s\n"+
 		"Maç saatini sistem verir. Saatinde gelmeyen elenir. Maç en fazla %d dakika; süre dolarsa canı yüzde olarak çok kalan kazanır.\n"+
 		"Her galibiyet: %s. Sezon sonu: %s.",
-		c.MinSeviye, (c.MacSn+59)/60, desc(c.WinItems), strings.Join(rank, ", "))
+		c.MinSeviye, c.Degerler.Seviye, pots, (c.MacSn+59)/60, desc(c.WinItems), strings.Join(rank, ", "))
 }
