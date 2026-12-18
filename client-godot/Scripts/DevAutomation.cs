@@ -41,6 +41,9 @@
 //   --gorevler: Menü → Görevler penceresi; bir yaban domuzu kesip görev sayacının ilerlediğini gösterir
 //   --pvp: PvP haritası (Savaş Ovası, Harita/savas.glb): şehirdeki geçitten Savaş Ovası'na geçer, kampta oyuncu gözünden,
 //          kamptan çıkış, havadan ada, iki kamp ve büyük harita. Karakter genel.yaml → pvp.min_seviye'de olmalı.
+//   --gorsel-olcum: görsel ölçüm düzeneği (GorselOlcum.cs): her kalite kademesinde 5 bölgenin sabit 3'er noktasında
+//                   (Araclar/gorsel_olcum_noktalari.json) ekran görüntüsü ve 10 sn'lik FPS, çizim çağrısı ve üçgen
+//                   ölçümü → <cikti>/olcum.csv. [--kademe=pil,dengeli,yuksek] [--bolge=orman,...] [--sure=10] [--kilitsiz]
 //   --kopru: nehrin köprüleri (Bridges.cs, Harita/vadi_kopru.json): her köprü havadan, sonra batı kapısından çıkıp
 //            Batı köprüsünden yürüyerek karşıya geçer (oyuncu gözünden). --isim=<GM karakter> ile (yoldaki canavarlar)
 // Akış: giriş → kayıt → karakter oluştur → karakter seç → oyuna gir → sohbet → joystick ile yürü → kamera döndür.
@@ -174,6 +177,7 @@ public partial class DevAutomation : Node
             else if (a == "--peri") { await PeriTest(ui, client); return; }
             else if (a == "--harita-gorevleri") { await MapQuestTest(ui, client); return; }
             else if (a == "--ayarlar") { await GraphicsTest(ui); return; }
+            else if (a == "--gorsel-olcum") { await new GorselOlcum(this, ui, _out).Run(); return; }
             else if (a == "--parti") { await PartyTest(ui, client); return; }
             else if (a == "--yayla") { await PlateauTour(); return; }
             else if (a == "--kul") { await AshTour(ui); return; }

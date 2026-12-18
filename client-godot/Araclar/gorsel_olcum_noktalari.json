@@ -1,0 +1,46 @@
+{
+  "_aciklama": "Görsel ölçüm modunun (--oto-test --gorsel-olcum, Scripts/GorselOlcum.cs) sabit noktaları. x, z: haritanın KENDİ koordinatı (haritalar.yaml'daki gibi 0..1024; +z kuzey). yon: kameranın hedefe göre durduğu yön (derece; 180 = kamera güneyde, kuzeye bakar; 90 = kamera doğuda, batıya bakar; 270 = kamera batıda, doğuya bakar). egim ve uzaklik oyunun varsayılan kamerası (CameraRig: 45 derece, 15 m). Nokta yürünemeyen bir yere (dağ, uçurum, su, sur) denk gelirse yakındaki ilk yürünebilir yere kaydırılır; kayma her çalıştırmada aynıdır ve günlükte yazar. Önce/sonra karşılaştırması bozulmasın diye bir noktayı değiştirince eski ölçümler o noktada geçersiz olur. Bu dosya APK'ya girmez (export_presets.cfg → include_filter).",
+  "kamera": { "egim": 45, "uzaklik": 15 },
+  "bolgeler": [
+    {
+      "kod": "cayirlar", "harita": 1, "ad": "Çayırlar",
+      "noktalar": [
+        { "ad": "kapi", "x": 650, "z": 440, "yon": 90, "not": "kalenin doğu kapısının dışı, kaleye bakar" },
+        { "ad": "cayir", "x": 760, "z": 500, "yon": 180, "not": "kalenin doğusundaki çayır" },
+        { "ad": "kuzey", "x": 540, "z": 700, "yon": 180, "not": "kalenin kuzeyi, göle ve dağlara doğru" }
+      ]
+    },
+    {
+      "kod": "orman", "harita": 2, "ad": "Fısıldayan Orman",
+      "noktalar": [
+        { "ad": "giris", "x": 512, "z": 100, "yon": 180, "not": "geçit ve tüccarın kuzeyi, yola bakar" },
+        { "ad": "yol", "x": 512, "z": 500, "yon": 180, "not": "haritanın ortasında yol" },
+        { "ad": "doga", "x": 660, "z": 600, "yon": 180, "not": "yoldan uzakta, ağaçların arası" }
+      ]
+    },
+    {
+      "kod": "bataklik", "harita": 3, "ad": "Sisli Bataklık",
+      "noktalar": [
+        { "ad": "giris", "x": 512, "z": 100, "yon": 180 },
+        { "ad": "yol", "x": 512, "z": 500, "yon": 180 },
+        { "ad": "doga", "x": 660, "z": 600, "yon": 180 }
+      ]
+    },
+    {
+      "kod": "kanyon", "harita": 4, "ad": "Kızıl Kanyon",
+      "noktalar": [
+        { "ad": "giris", "x": 512, "z": 100, "yon": 180 },
+        { "ad": "yol", "x": 512, "z": 500, "yon": 180 },
+        { "ad": "doga", "x": 660, "z": 600, "yon": 180 }
+      ]
+    },
+    {
+      "kod": "kul", "harita": 6, "ad": "Kül Dağları",
+      "noktalar": [
+        { "ad": "giris", "x": 512, "z": 100, "yon": 180 },
+        { "ad": "yol", "x": 512, "z": 500, "yon": 180 },
+        { "ad": "doga", "x": 660, "z": 600, "yon": 180 }
+      ]
+    }
+  ]
+}

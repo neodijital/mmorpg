@@ -233,6 +233,21 @@ C:\Godot\Godot_v4.8-stable_mono_win64_console.exe --path C:\oyun\client-godot --
 ```
 Sonunda `[OTO-TEST] BAŞARILI` yazmalı.
 
+### Görsel ölçüm (görsel iyileştirmelerden önce ve sonra)
+Her kalite kademesinde (Pil Tasarrufu, Dengeli, Yüksek) 5 bölgenin sabit 3'er noktasında ekran görüntüsü alır ve 10 sn
+boyunca FPS, kare süresi, çizim çağrısı, üçgen ve nesne sayısını ölçer. Karakter yürümez, kamera noktadan noktaya
+taşınır; arayüz, karakterler ve canavarlar gizlidir (kareler her seferinde aynı olsun diye). Tam tur yaklaşık 10 dakika.
+```powershell
+C:\Godot\Godot_v4.8-stable_mono_win64_console.exe --path C:\oyun\client-godot -- --oto-test --gorsel-olcum --cikti=C:\olcum\once --sunucu=127.0.0.1
+```
+- Çıktı: `C:\olcum\once\olcum.csv` ve `<kademe>_<bolge>_<nokta>.png` (örneğin `dengeli_orman_yol.png`).
+- Kısaltmak için: `--kademe=dengeli`, `--bolge=orman,kanyon`, `--sure=5`.
+- `--kilitsiz`: FPS sınırını (30/60) ve dikey eşitlemeyi kapatır; bilgisayarda kademeler arasındaki farkı görmek için.
+- Noktalar `Araclar/gorsel_olcum_noktalari.json`'da (APK'ya girmez). Bir nokta dağa ya da suya denk gelirse yakındaki
+  yürünebilir yere kaydırılır ve günlükte `[GORSEL-OLCUM]` satırında yazar.
+- Değişiklikten sonra aynı komutu başka bir klasöre (`--cikti=C:\olcum\sonra`) çalıştır, sonra iki ölçümü yan yana koy:
+  `python tools\gorsel-olcum\karsilastir.py C:\olcum\once C:\olcum\sonra` → `C:\olcum\sonra\karsilastirma.html`.
+
 ---
 
 ## 6. Sorun giderme
