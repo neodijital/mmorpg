@@ -15,6 +15,7 @@
 # boss: true olanlar bolgeler.yaml'da değil, bosslar.yaml'daki zamanlamayla çıkar.
 # gorunum ve renk: 3B modeli olmayan canavarın basit şekli. Modelliler: client-godot/Canavarlar/ (KAYNAKLAR.md).
 
+# Gold değerleri 18.12.2026'da 5 ile çarpıldı (Yavuz: görevlerle 60'a gelen oyuncu ~8 M Gold toplasın).
 seviye_artisi: 0.15
 
 canavarlar:
@@ -25,7 +26,7 @@ canavarlar:
     saldiri: 9
     zirh: 2
     xp: 28
-    gold: [3, 6]
+    gold: [15, 30]
     saldirgan: false
     gorus: 0
     hiz: 4
@@ -47,7 +48,7 @@ canavarlar:
     saldiri: 18
     zirh: 6
     xp: 60
-    gold: [6, 12]
+    gold: [30, 60]
     saldirgan: true
     gorus: 8
     hiz: 5
@@ -70,7 +71,7 @@ canavarlar:
     saldiri: 30
     zirh: 12
     xp: 110
-    gold: [10, 20]
+    gold: [50, 100]
     saldirgan: true
     gorus: 8
     hiz: 4.5
@@ -93,7 +94,7 @@ canavarlar:
     saldiri: 46
     zirh: 20
     xp: 190
-    gold: [18, 32]
+    gold: [90, 160]
     saldirgan: true
     gorus: 10
     hiz: 4.5
@@ -117,7 +118,7 @@ canavarlar:
     saldiri: 123
     zirh: 57
     xp: 836
-    gold: [82, 137]
+    gold: [410, 685]
     saldirgan: false
     gorus: 0
     hiz: 3.5
@@ -142,7 +143,7 @@ canavarlar:
     saldiri: 233
     zirh: 110
     xp: 2670
-    gold: [246, 410]
+    gold: [1230, 2050]
     saldirgan: true
     gorus: 12
     hiz: 5
@@ -169,7 +170,7 @@ canavarlar:
     saldiri: 70
     zirh: 30
     xp: 2500
-    gold: [300, 600]
+    gold: [1500, 3000]
     saldirgan: true
     gorus: 14
     hiz: 6
@@ -199,7 +200,7 @@ canavarlar:
     saldiri: 110
     zirh: 45
     xp: 4000
-    gold: [500, 1000]
+    gold: [2500, 5000]
     saldirgan: true
     gorus: 14
     hiz: 4.5
@@ -230,7 +231,7 @@ canavarlar:
     saldiri: 160
     zirh: 70
     xp: 6000
-    gold: [800, 1500]
+    gold: [4000, 7500]
     saldirgan: true
     gorus: 15
     hiz: 4
@@ -262,7 +263,7 @@ canavarlar:
     saldiri: 8
     zirh: 2
     xp: 29
-    gold: [3, 6]
+    gold: [15, 30]
     saldirgan: false
     gorus: 0
     hiz: 4.5
@@ -285,7 +286,7 @@ canavarlar:
     saldiri: 12
     zirh: 4
     xp: 40
-    gold: [4, 8]
+    gold: [20, 40]
     saldirgan: true
     gorus: 6
     hiz: 5
@@ -308,7 +309,7 @@ canavarlar:
     saldiri: 26
     zirh: 11
     xp: 82
-    gold: [9, 17]
+    gold: [45, 85]
     saldirgan: true
     gorus: 8
     hiz: 4.5
@@ -331,7 +332,7 @@ canavarlar:
     saldiri: 40
     zirh: 18
     xp: 142
-    gold: [16, 27]
+    gold: [80, 135]
     saldirgan: false
     gorus: 0
     hiz: 4
@@ -354,7 +355,7 @@ canavarlar:
     saldiri: 66
     zirh: 24
     xp: 660
-    gold: [90, 155]
+    gold: [450, 775]
     saldirgan: true
     gorus: 10
     hiz: 5.5
@@ -376,7 +377,7 @@ canavarlar:
     saldiri: 78
     zirh: 29
     xp: 1140
-    gold: [420, 700]
+    gold: [2100, 3500]
     saldirgan: true
     gorus: 10
     hiz: 4.5
@@ -405,7 +406,7 @@ canavarlar:
     saldiri: 44
     zirh: 20
     xp: 165
-    gold: [18, 31]
+    gold: [90, 155]
     saldirgan: true
     gorus: 8
     hiz: 4.5
@@ -428,7 +429,7 @@ canavarlar:
     saldiri: 54
     zirh: 24
     xp: 217
-    gold: [23, 40]
+    gold: [115, 200]
     saldirgan: true
     gorus: 5
     hiz: 1
@@ -452,7 +453,7 @@ canavarlar:
     saldiri: 58
     zirh: 26
     xp: 246
-    gold: [26, 45]
+    gold: [130, 225]
     saldirgan: true
     gorus: 12
     hiz: 4.5
@@ -476,7 +477,7 @@ canavarlar:
     saldiri: 63
     zirh: 29
     xp: 276
-    gold: [29, 50]
+    gold: [145, 250]
     saldirgan: true
     gorus: 8
     hiz: 4.5
@@ -500,7 +501,7 @@ canavarlar:
     saldiri: 67
     zirh: 31
     xp: 308
-    gold: [32, 55]
+    gold: [160, 275]
     saldirgan: false
     gorus: 0
     hiz: 3.5
@@ -524,7 +525,7 @@ canavarlar:
     saldiri: 72
     zirh: 33
     xp: 342
-    gold: [36, 60]
+    gold: [180, 300]
     saldirgan: true
     gorus: 10
     hiz: 6
@@ -548,7 +549,7 @@ canavarlar:
     saldiri: 77
     zirh: 35
     xp: 378
-    gold: [39, 66]
+    gold: [195, 330]
     saldirgan: true
     gorus: 12
     hiz: 4.5
@@ -572,7 +573,7 @@ canavarlar:
     saldiri: 122
     zirh: 44
     xp: 1664
-    gold: [215, 360]
+    gold: [1075, 1800]
     saldirgan: true
     gorus: 8
     hiz: 3.5
@@ -595,7 +596,7 @@ canavarlar:
     saldiri: 138
     zirh: 52
     xp: 2736
-    gold: [920, 1560]
+    gold: [4600, 7800]
     saldirgan: true
     gorus: 10
     hiz: 4.5
@@ -624,7 +625,7 @@ canavarlar:
     saldiri: 81
     zirh: 37
     xp: 416
-    gold: [43, 72]
+    gold: [215, 360]
     saldirgan: false
     gorus: 0
     hiz: 4
@@ -649,7 +650,7 @@ canavarlar:
     saldiri: 86
     zirh: 40
     xp: 456
-    gold: [46, 78]
+    gold: [230, 390]
     saldirgan: true
     gorus: 6
     hiz: 3
@@ -674,7 +675,7 @@ canavarlar:
     saldiri: 90
     zirh: 42
     xp: 497
-    gold: [50, 85]
+    gold: [250, 425]
     saldirgan: true
     gorus: 9
     hiz: 5
@@ -699,7 +700,7 @@ canavarlar:
     saldiri: 95
     zirh: 44
     xp: 540
-    gold: [54, 92]
+    gold: [270, 460]
     saldirgan: true
     gorus: 7
     hiz: 3
@@ -724,7 +725,7 @@ canavarlar:
     saldiri: 100
     zirh: 46
     xp: 585
-    gold: [58, 99]
+    gold: [290, 495]
     saldirgan: true
     gorus: 10
     hiz: 5
@@ -750,7 +751,7 @@ canavarlar:
     saldiri: 104
     zirh: 48
     xp: 632
-    gold: [63, 106]
+    gold: [315, 530]
     saldirgan: true
     gorus: 12
     hiz: 4.5
@@ -776,7 +777,7 @@ canavarlar:
     saldiri: 109
     zirh: 51
     xp: 680
-    gold: [67, 113]
+    gold: [335, 565]
     saldirgan: true
     gorus: 9
     hiz: 5
@@ -801,7 +802,7 @@ canavarlar:
     saldiri: 113
     zirh: 53
     xp: 730
-    gold: [72, 121]
+    gold: [360, 605]
     saldirgan: false
     gorus: 0
     hiz: 4
@@ -826,7 +827,7 @@ canavarlar:
     saldiri: 177
     zirh: 66
     xp: 3128
-    gold: [385, 645]
+    gold: [1925, 3225]
     saldirgan: true
     gorus: 10
     hiz: 4
@@ -849,7 +850,7 @@ canavarlar:
     saldiri: 197
     zirh: 74
     xp: 5016
-    gold: [1640, 2740]
+    gold: [8200, 13700]
     saldirgan: true
     gorus: 12
     hiz: 4.5
@@ -878,7 +879,7 @@ canavarlar:
     saldiri: 118
     zirh: 55
     xp: 782
-    gold: [77, 129]
+    gold: [385, 645]
     saldirgan: true
     gorus: 12
     hiz: 6
@@ -903,7 +904,7 @@ canavarlar:
     saldiri: 127
     zirh: 59
     xp: 892
-    gold: [87, 146]
+    gold: [435, 730]
     saldirgan: true
     gorus: 8
     hiz: 5
@@ -928,7 +929,7 @@ canavarlar:
     saldiri: 132
     zirh: 62
     xp: 950
-    gold: [92, 155]
+    gold: [460, 775]
     saldirgan: true
     gorus: 10
     hiz: 5
@@ -953,7 +954,7 @@ canavarlar:
     saldiri: 136
     zirh: 64
     xp: 1009
-    gold: [97, 164]
+    gold: [485, 820]
     saldirgan: true
     gorus: 13
     hiz: 5
@@ -978,7 +979,7 @@ canavarlar:
     saldiri: 141
     zirh: 66
     xp: 1070
-    gold: [103, 173]
+    gold: [515, 865]
     saldirgan: false
     gorus: 0
     hiz: 4
@@ -1003,7 +1004,7 @@ canavarlar:
     saldiri: 146
     zirh: 68
     xp: 1133
-    gold: [109, 183]
+    gold: [545, 915]
     saldirgan: true
     gorus: 13
     hiz: 4.5
@@ -1028,7 +1029,7 @@ canavarlar:
     saldiri: 150
     zirh: 70
     xp: 1198
-    gold: [115, 192]
+    gold: [575, 960]
     saldirgan: true
     gorus: 12
     hiz: 6
@@ -1053,7 +1054,7 @@ canavarlar:
     saldiri: 232
     zirh: 88
     xp: 5056
-    gold: [605, 1010]
+    gold: [3025, 5050]
     saldirgan: true
     gorus: 10
     hiz: 5
@@ -1076,7 +1077,7 @@ canavarlar:
     saldiri: 254
     zirh: 98
     xp: 7992
-    gold: [2540, 4260]
+    gold: [12700, 21300]
     saldirgan: true
     gorus: 12
     hiz: 5
@@ -1105,7 +1106,7 @@ canavarlar:
     saldiri: 159
     zirh: 75
     xp: 1332
-    gold: [127, 213]
+    gold: [635, 1065]
     saldirgan: true
     gorus: 10
     hiz: 5.5
@@ -1130,7 +1131,7 @@ canavarlar:
     saldiri: 164
     zirh: 77
     xp: 1402
-    gold: [133, 223]
+    gold: [665, 1115]
     saldirgan: true
     gorus: 8
     hiz: 4.5
@@ -1155,7 +1156,7 @@ canavarlar:
     saldiri: 169
     zirh: 79
     xp: 1474
-    gold: [139, 234]
+    gold: [695, 1170]
     saldirgan: true
     gorus: 8
     hiz: 5
@@ -1180,7 +1181,7 @@ canavarlar:
     saldiri: 173
     zirh: 81
     xp: 1548
-    gold: [146, 245]
+    gold: [730, 1225]
     saldirgan: false
     gorus: 0
     hiz: 3.5
@@ -1205,7 +1206,7 @@ canavarlar:
     saldiri: 178
     zirh: 84
     xp: 1624
-    gold: [153, 256]
+    gold: [765, 1280]
     saldirgan: true
     gorus: 12
     hiz: 6.5
@@ -1230,7 +1231,7 @@ canavarlar:
     saldiri: 182
     zirh: 86
     xp: 1701
-    gold: [160, 267]
+    gold: [800, 1335]
     saldirgan: true
     gorus: 10
     hiz: 4.5
@@ -1255,7 +1256,7 @@ canavarlar:
     saldiri: 288
     zirh: 108
     xp: 7444
-    gold: [870, 1455]
+    gold: [4350, 7275]
     saldirgan: true
     gorus: 10
     hiz: 4.5
@@ -1278,7 +1279,7 @@ canavarlar:
     saldiri: 314
     zirh: 120
     xp: 11664
-    gold: [3620, 6060]
+    gold: [18100, 30300]
     saldirgan: true
     gorus: 12
     hiz: 4.5
@@ -1307,7 +1308,7 @@ canavarlar:
     saldiri: 196
     zirh: 92
     xp: 1944
-    gold: [181, 303]
+    gold: [905, 1515]
     saldirgan: false
     gorus: 0
     hiz: 3.5
@@ -1332,7 +1333,7 @@ canavarlar:
     saldiri: 201
     zirh: 95
     xp: 2028
-    gold: [189, 316]
+    gold: [945, 1580]
     saldirgan: true
     gorus: 8
     hiz: 5
@@ -1357,7 +1358,7 @@ canavarlar:
     saldiri: 205
     zirh: 97
     xp: 2114
-    gold: [196, 329]
+    gold: [980, 1645]
     saldirgan: true
     gorus: 12
     hiz: 6
@@ -1382,7 +1383,7 @@ canavarlar:
     saldiri: 210
     zirh: 99
     xp: 2202
-    gold: [204, 342]
+    gold: [1020, 1710]
     saldirgan: true
     gorus: 10
     hiz: 4.5
@@ -1407,7 +1408,7 @@ canavarlar:
     saldiri: 215
     zirh: 101
     xp: 2292
-    gold: [212, 355]
+    gold: [1060, 1775]
     saldirgan: true
     gorus: 13
     hiz: 4.5
@@ -1432,7 +1433,7 @@ canavarlar:
     saldiri: 219
     zirh: 103
     xp: 2384
-    gold: [220, 368]
+    gold: [1100, 1840]
     saldirgan: false
     gorus: 0
     hiz: 4
@@ -1457,7 +1458,7 @@ canavarlar:
     saldiri: 342
     zirh: 130
     xp: 10292
-    gold: [1185, 1980]
+    gold: [5925, 9900]
     saldirgan: true
     gorus: 10
     hiz: 4
@@ -1480,7 +1481,7 @@ canavarlar:
     saldiri: 373
     zirh: 143
     xp: 16020
-    gold: [4920, 8200]
+    gold: [24600, 41000]
     saldirgan: true
     gorus: 12
     hiz: 4.5
@@ -1509,7 +1510,7 @@ canavarlar:
     saldiri: 238
     zirh: 112
     xp: 2769
-    gold: [254, 425]
+    gold: [1270, 2125]
     saldirgan: true
     gorus: 14
     hiz: 5
@@ -1534,7 +1535,7 @@ canavarlar:
     saldiri: 242
     zirh: 114
     xp: 2870
-    gold: [263, 440]
+    gold: [1315, 2200]
     saldirgan: true
     gorus: 12
     hiz: 5.5
@@ -1559,7 +1560,7 @@ canavarlar:
     saldiri: 247
     zirh: 117
     xp: 2972
-    gold: [272, 455]
+    gold: [1360, 2275]
     saldirgan: true
     gorus: 13
     hiz: 6.5
@@ -1584,7 +1585,7 @@ canavarlar:
     saldiri: 251
     zirh: 119
     xp: 3076
-    gold: [281, 470]
+    gold: [1405, 2350]
     saldirgan: false
     gorus: 0
     hiz: 3.5
@@ -1609,7 +1610,7 @@ canavarlar:
     saldiri: 384
     zirh: 145
     xp: 12728
-    gold: [1455, 2425]
+    gold: [7275, 12125]
     saldirgan: true
     gorus: 12
     hiz: 5
@@ -1632,7 +1633,7 @@ canavarlar:
     saldiri: 418
     zirh: 160
     xp: 19740
-    gold: [6000, 10020]
+    gold: [30000, 50100]
     saldirgan: true
     gorus: 12
     hiz: 4
@@ -1661,7 +1662,7 @@ canavarlar:
     saldiri: 256
     zirh: 121
     xp: 3182
-    gold: [291, 485]
+    gold: [1455, 2425]
     saldirgan: true
     gorus: 12
     hiz: 5.5
@@ -1686,7 +1687,7 @@ canavarlar:
     saldiri: 261
     zirh: 123
     xp: 3290
-    gold: [300, 501]
+    gold: [1500, 2505]
     saldirgan: true
     gorus: 11
     hiz: 5
@@ -1711,7 +1712,7 @@ canavarlar:
     saldiri: 265
     zirh: 125
     xp: 3400
-    gold: [310, 517]
+    gold: [1550, 2585]
     saldirgan: true
     gorus: 13
     hiz: 4.5
@@ -1736,7 +1737,7 @@ canavarlar:
     saldiri: 270
     zirh: 128
     xp: 3512
-    gold: [319, 533]
+    gold: [1595, 2665]
     saldirgan: true
     gorus: 13
     hiz: 7
@@ -1761,7 +1762,7 @@ canavarlar:
     saldiri: 270
     zirh: 128
     xp: 3512
-    gold: [319, 533]
+    gold: [1595, 2665]
     saldirgan: false
     gorus: 0
     hiz: 3.5
@@ -1786,7 +1787,7 @@ canavarlar:
     saldiri: 418
     zirh: 158
     xp: 14960
-    gold: [1695, 2835]
+    gold: [8475, 14175]
     saldirgan: true
     gorus: 12
     hiz: 5
@@ -1809,7 +1810,7 @@ canavarlar:
     saldiri: 446
     zirh: 172
     xp: 22440
-    gold: [6780, 11340]
+    gold: [33900, 56700]
     saldirgan: true
     gorus: 13
     hiz: 4.5
@@ -1839,7 +1840,7 @@ canavarlar:
     saldiri: 274
     zirh: 120
     xp: 15552
-    gold: [1810, 3030]
+    gold: [9050, 15150]
     saldirgan: true
     gorus: 15
     hiz: 4.5
@@ -1870,7 +1871,7 @@ canavarlar:
     saldiri: 339
     zirh: 148
     xp: 22960
-    gold: [2630, 4400]
+    gold: [13150, 22000]
     saldirgan: true
     gorus: 15
     hiz: 4.5
@@ -1902,7 +1903,7 @@ canavarlar:
     saldiri: 391
     zirh: 172
     xp: 29920
-    gold: [3390, 5670]
+    gold: [16950, 28350]
     saldirgan: true
     gorus: 15
     hiz: 4.5
@@ -1940,7 +1941,7 @@ canavarlar:
     saldiri: 208
     zirh: 97
     xp: 2143
-    gold: [160, 270]
+    gold: [800, 1350]
     saldirgan: true
     gorus: 9
     hiz: 5
@@ -1965,7 +1966,7 @@ canavarlar:
     saldiri: 215
     zirh: 92
     xp: 2143
-    gold: [160, 270]
+    gold: [800, 1350]
     saldirgan: true
     gorus: 9
     hiz: 5
@@ -1990,7 +1991,7 @@ canavarlar:
     saldiri: 233
     zirh: 112
     xp: 2693
-    gold: [185, 310]
+    gold: [925, 1550]
     saldirgan: true
     gorus: 9
     hiz: 4.5
@@ -2015,7 +2016,7 @@ canavarlar:
     saldiri: 242
     zirh: 110
     xp: 2693
-    gold: [185, 310]
+    gold: [925, 1550]
     saldirgan: true
     gorus: 9
     hiz: 5
@@ -2040,7 +2041,7 @@ canavarlar:
     saldiri: 244
     zirh: 120
     xp: 2982
-    gold: [210, 350]
+    gold: [1050, 1750]
     saldirgan: true
     gorus: 9
     hiz: 4
@@ -2065,7 +2066,7 @@ canavarlar:
     saldiri: 255
     zirh: 111
     xp: 2982
-    gold: [210, 350]
+    gold: [1050, 1750]
     saldirgan: true
     gorus: 10
     hiz: 5.5
@@ -2090,7 +2091,7 @@ canavarlar:
     saldiri: 262
     zirh: 123
     xp: 3327
-    gold: [240, 400]
+    gold: [1200, 2000]
     saldirgan: true
     gorus: 10
     hiz: 5
@@ -2115,7 +2116,7 @@ canavarlar:
     saldiri: 268
     zirh: 114
     xp: 3327
-    gold: [240, 400]
+    gold: [1200, 2000]
     saldirgan: true
     gorus: 14
     hiz: 4.5
@@ -2140,7 +2141,7 @@ canavarlar:
     saldiri: 334
     zirh: 142
     xp: 11952
-    gold: [900, 1500]
+    gold: [4500, 7500]
     saldirgan: true
     gorus: 12
     hiz: 4.5
@@ -2169,7 +2170,7 @@ canavarlar:
     saldiri: 1900
     zirh: 260
     xp: 26000
-    gold: [3000, 5000]
+    gold: [15000, 25000]
     saldirgan: true
     gorus: 14
     hiz: 3.6

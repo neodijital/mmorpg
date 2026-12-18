@@ -1,0 +1,19 @@
+{
+  "_aciklama": "Giriş ve karakter seçme ekranının arkasında dolaşan kameranın rotaları (Scripts/Game/GirisKamerasi.cs). Her nokta: [x, z, yerden yükseklik, bakılan x, bakılan z, bakılan noktanın yerden yüksekliği]; x ve z haritanın kendi koordinatı (0..1024). Kamera noktalar arasında yumuşak eğriyle 'sure' saniyede sabit hızla ilerler; rotalar rastgele sırayla gelir. Deneme: --oto-test --giris-kamera [--rota=ad].",
+  "rotalar": [
+    { "ad": "kale_yaklasma", "harita": 1, "sure": 50,
+      "noktalar": [[556, 705, 3, 542, 452, 14], [553, 645, 2.5, 542, 452, 14], [556, 595, 3, 542, 452, 12]] },
+    { "ad": "surlarin_disi", "harita": 1, "sure": 55,
+      "noktalar": [[680, 545, 4, 542, 452, 15], [695, 465, 3.5, 542, 452, 15], [672, 380, 4, 542, 452, 15]] },
+    { "ad": "nehir_koprusu", "harita": 1, "sure": 45,
+      "noktalar": [[330, 630, 4, 252, 556, 2], [290, 605, 3, 252, 556, 2], [250, 615, 3, 200, 560, 3]] },
+    { "ad": "gol_selale", "harita": 1, "sure": 50,
+      "noktalar": [[760, 335, 6, 885, 135, 25], [800, 318, 5, 885, 135, 25], [840, 308, 5, 900, 120, 25]] },
+    { "ad": "guney_orman", "harita": 1, "sure": 45,
+      "noktalar": [[470, 760, 3, 480, 900, 6], [500, 800, 2.5, 500, 920, 6], [540, 830, 3, 520, 930, 6]] },
+    { "ad": "fisildayan_orman", "harita": 2, "sure": 45,
+      "noktalar": [[512, 90, 3, 512, 300, 6], [505, 150, 2.5, 520, 350, 6], [515, 220, 3, 512, 400, 6]] },
+    { "ad": "kizil_kanyon", "harita": 4, "sure": 45,
+      "noktalar": [[512, 100, 4, 512, 350, 10], [520, 170, 3, 512, 400, 12], [505, 240, 4, 512, 450, 14]] }
+  ]
+}

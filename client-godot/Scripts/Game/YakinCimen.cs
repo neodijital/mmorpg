@@ -164,6 +164,9 @@ public partial class YakinCimen : Node3D
 
     Vector3? Merkez()
     {
+        // Giriş ekranının dolaşan kamerası ve fotoğraf modunun serbest kamerası: çimen kameranın önünde.
+        if (GirisKamerasi.Instance?.CimenMerkezi is { } giris) return giris;
+        if (FotoModu.Instance?.CimenMerkezi is { } foto) return foto;
         var cam = CameraRig.Instance;
         if (cam == null) return null;
         if (cam.Target != null && IsInstanceValid(cam.Target)) return cam.Target.GlobalPosition;
@@ -175,6 +178,14 @@ public partial class YakinCimen : Node3D
         foreach (var b in _bolgeler)
             if (b.Area.HasPoint(new Vector2(p.X, p.Z))) return b;
         return null;
+    }
+
+    /// Bütün haritaları unut (WorldBuilder.Yenile: dünya baştan kuruluyor).
+    public void BolgeleriTemizle()
+    {
+        HepsiniBirak();
+        _bolgeler.Clear();
+        _aktif = null;
     }
 
     void HepsiniBirak()

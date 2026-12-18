@@ -191,6 +191,14 @@ public partial class GameUI : CanvasLayer
         GetViewport().GuiReleaseFocus();
     }
 
+    /// Menü ekranlarının arka planının örtüklüğü (1 = düz renk, dünya görünmez). Giriş kamerası (GirisKamerasi.cs)
+    /// dünyanın üzerinde dolaşırken düşürür; rotalar arasında karartma da bununla yapılır.
+    public void ArkaPlanPerdesi(float a)
+    {
+        var c = UiTheme.Background;
+        ((ColorRect)_backdrop).Color = new Color(c.R, c.G, c.B, c.A * Mathf.Clamp(a, 0f, 1f));
+    }
+
     /// İki butonlu soru: "okText" basılınca onOk çalışır, "Sonra" kapatır.
     public void ShowConfirm(string title, string body, string okText, Action onOk)
     {
@@ -271,7 +279,8 @@ public partial class GameUI : CanvasLayer
 
     void Back()
     {
-        if (_msgBox.Visible) _msgBox.Visible = false;
+        if (FotoModu.Acik) FotoModu.Instance.Kapat();
+        else if (_msgBox.Visible) _msgBox.Visible = false;
         else _current?.OnBack();
     }
 

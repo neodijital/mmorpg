@@ -15,11 +15,21 @@ public static class GameDB
     static readonly Dictionary<string, MountDef> Mounts = new Dictionary<string, MountDef>();
     static readonly Dictionary<string, CompanionDef> Companions = new Dictionary<string, CompanionDef>();
 
+    /// Giriş ekranının arkasındaki dünya için önbellekten okunan oyun verisi (DunyaOnbellek.cs). Sunucudan veri
+    /// gelince (oyuna girişte) o geçerli olur; bu yalnız sunucu verisi yokken kullanılır.
+    public static GameData Onizleme;
+
+    /// Sunucudan gelen veri yok, dünya önbellekteki veriyle mi kuruluyor? (Giriş ekranı)
+    public static bool OnizlemeVerisi => NetworkManager.Instance?.Client?.Data == null && Onizleme != null;
+
+    /// Başlangıç şehrinin tanımı (pazar, şehir süsleri).
+    public static CityDef City => Data?.City;
+
     static GameData Data
     {
         get
         {
-            var d = NetworkManager.Instance?.Client?.Data;
+            var d = NetworkManager.Instance?.Client?.Data ?? Onizleme;
             if (d != _src) Rebuild(d);
             return d;
         }
