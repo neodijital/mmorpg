@@ -55,6 +55,11 @@ public static class Nature
         public int Groves = 45;                 // koru (ağaç kümesi) sayısı
         public float GroveRadius = 28f;         // bir korunun yaklaşık yarıçapı (metre)
         public float GroveShare = 0.6f;         // ağaçların ne kadarı korularda (gerisi dağınık)
+        // Yakın çimen (YakinCimen.cs): oyuncunun çevresindeki sık, rüzgârda sallanan çimen.
+        public string CimenDoku = "Meshy_Cimen_Yesil";   // Doga/Bitki/<ad>.png atlası (2x2 hücre); null: yakın çimen yok
+        public Color CimenUc = Colors.White;             // ucun renk çarpanı
+        public float CimenSik = 1f;                      // sıklık çarpanı (1: kademenin sıklığı)
+        public float CimenBoy = 1f;                      // boy çarpanı
     }
 
     static Color C(string hex) => new Color(hex);
@@ -80,6 +85,9 @@ public static class Nature
                 // yapraklı ağaç, üç çeşit çimen. Kameraya dönen tek dörtgen (2 üçgen).
                 new Decor(2.6f, 8.0f, 12.0f, "Meshy_Koru_a", "Meshy_Koru_b", "Meshy_Koru_c") { Tree = true },
                 new Decor(1.6f, 9.0f, 13.0f, "Meshy_Hus_a", "Meshy_Hus_b", "Meshy_Hus_c") { Tree = true },
+                // Yavuz'un Tripo modelleri (0.69.0, tools/meshy/kizil_kaya.py ile Kit_ OBJ): kadim ağaç (yapraklı, gerçek 3B, 7 bin üçgen).
+                new Decor(0.12f, 13.0f, 17.0f, "Kit_KadimAgac") { Tree = true },
+                new Decor(0.35f, 1.4f, 3.6f, "Kit_Kaya") { Rock = true },   // yosunlu kaya (Tripo, 0.69.0)
                 new Decor(5.0f, 0.85f, 1.3f, "Meshy_Cimen_Yesil_a", "Meshy_Cimen_Yesil_b", "Meshy_Cimen_Yesil_c", "Meshy_Cimen_Basak_a", "Meshy_Cimen_Basak_b", "Meshy_Cimen_Basak_c") { Small = true },
                 new Decor(0.4f, 1.6f, 2.4f, "Kit_KutukBos", "Kit_Kutuk"),
                 new Decor(0.8f, 0.7f, 1.1f, "Kit_Lavanta", "Kit_CicekBeyaz") { Small = true },
@@ -93,6 +101,7 @@ public static class Nature
             TileA = 5f, TileB = 6f, BAmount = 0.50f, Tint = new Color(0.56f, 0.60f, 0.52f), PathWidth = 5f,
             Palette = { ["Green"] = C("#2a5627"), ["DarkGreen"] = C("#1d4121") },
             Count = 1600, Groves = 55, GroveRadius = 32f, GroveShare = 0.85f,
+            CimenSik = 0.85f, CimenUc = new Color(0.92f, 1.0f, 0.92f),
             EdgeDecors = new[]
             {
                 new Decor(3.0f, 0.5f, 0.85f, "Meshy_Cimen_Yesil_a", "Meshy_Cimen_Basak_a") { Small = true, Edge = true },
@@ -105,6 +114,10 @@ public static class Nature
                 // Meshy "Whispering Wetland Grove" ağaçları (gerçek 3B, dokulu): yosunlu yaşlı ağaç, kuru ağaç.
                 new Decor(0.9f, 11.0f, 15.0f, "Kit_BatakAgac") { Tree = true },
                 new Decor(0.3f, 8.0f, 11.0f, "Kit_KuruAgac") { Tree = true },
+                // Yavuz'un Tripo modelleri (0.69.0): kadim ağaç ve kökleri kemer olmuş ağaç (altından geçilir, ölçek = genişlik).
+                new Decor(0.25f, 13.0f, 17.0f, "Kit_KadimAgac") { Tree = true },
+                new Decor(0.1f, 9.0f, 12.0f, "Kit_AgacKemer"),
+                new Decor(0.3f, 1.4f, 3.4f, "Kit_Kaya") { Rock = true },
                 new Decor(3.6f, 0.9f, 1.35f, "Meshy_Cimen_Yesil_a", "Meshy_Cimen_Yesil_b", "Meshy_Cimen_Yesil_c", "Meshy_Cimen_Basak_a", "Meshy_Cimen_Basak_b", "Meshy_Cimen_Basak_c") { Small = true },
                 // Meshy "Enchanted Forest Mosaic" orman tabanı süsleri (dokulu 3B): mantarlar, eğrelti, çiçekler, yosunlu taş, kütükler.
                 new Decor(0.6f, 1.6f, 2.6f, "Kit_TasYosun") { Rock = true },
@@ -122,6 +135,7 @@ public static class Nature
             TileA = 6f, TileB = 7f, BAmount = 0.30f, Water = 0.30f, Tint = new Color(0.66f, 0.70f, 0.62f), PathWidth = 4.5f,
             Palette = { ["Green"] = C("#4a5628"), ["DarkGreen"] = C("#3a4423"), ["Wood"] = C("#4a3a2c") },
             Count = 1900, Groves = 50, GroveRadius = 26f, GroveShare = 0.7f,
+            CimenDoku = "Meshy_Cimen_Basak", CimenUc = new Color(0.78f, 0.84f, 0.60f), CimenBoy = 1.15f,
             EdgeDecors = new[]
             {
                 new Decor(3.0f, 0.55f, 0.9f, "Meshy_Cimen_Kuru_a", "Meshy_Cimen_Basak_a") { Small = true, Edge = true },
@@ -133,6 +147,10 @@ public static class Nature
                 new Decor(2.0f, 9.0f, 12.0f, "Kit_Sogut") { Tree = true },
                 new Decor(1.4f, 11.0f, 15.0f, "Kit_BatakAgac") { Tree = true },
                 new Decor(1.2f, 7.0f, 10.0f, "Kit_KuruAgac") { Tree = true },
+                // Yavuz'un Tripo modelleri (0.69.0): ağaç kemer ve kafatası süslü kabile totemi (sunak; ölçek = boy).
+                new Decor(0.08f, 9.0f, 12.0f, "Kit_AgacKemer"),
+                new Decor(0.03f, 5.0f, 6.5f, "Kit_Sunak"),
+                new Decor(0.25f, 1.2f, 3.0f, "Kit_Kaya") { Rock = true },
                 new Decor(3.2f, 1.0f, 1.5f, "Meshy_Cimen_Kuru_a", "Meshy_Cimen_Kuru_b", "Meshy_Cimen_Kuru_c", "Meshy_Cimen_Basak_a", "Meshy_Cimen_Basak_b", "Meshy_Cimen_Basak_c") { Small = true },
                 new Decor(0.8f, 1.6f, 3.2f, "Kit_Kutuk", "Kit_KutukBos"),
                 new Decor(0.8f, 0.6f, 1.0f, "Kit_MantarKirmizi", "Kit_MantarMor", "Kit_MantarTuruncu") { Small = true },
@@ -147,6 +165,7 @@ public static class Nature
             TileA = 6f, TileB = 7f, BAmount = 0.40f, Tint = new Color(0.80f, 0.72f, 0.68f), PathWidth = 6f,
             Palette = { ["Green"] = C("#5f7a3a"), ["Wood"] = C("#6a4a34") },
             Count = 1100, Groves = 25, GroveRadius = 20f, GroveShare = 0.3f,
+            CimenDoku = "Meshy_Cimen_Kuru", CimenSik = 0.4f, CimenUc = new Color(1.05f, 0.95f, 0.80f),
             EdgeDecors = new[]
             {
                 new Decor(2.0f, 0.45f, 0.8f, "Meshy_Cimen_Kuru_a", "Meshy_Cimen_Kuru_b") { Small = true, Edge = true },
@@ -161,6 +180,7 @@ public static class Nature
                 new Decor(0.5f, 3.5f, 6.0f, "Kit_KizilKaya") { Rock = true },
                 new Decor(0.8f, 6.0f, 9.0f, "Kit_KuruAgac") { Tree = true },
                 new Decor(1.4f, 0.9f, 1.3f, "Meshy_Cimen_Kuru_a", "Meshy_Cimen_Kuru_b", "Meshy_Cimen_Kuru_c") { Small = true },
+                new Decor(0.025f, 5.0f, 6.5f, "Kit_Sunak"),   // kabile totemi (Tripo, 0.69.0)
             },
         },
         new Theme
@@ -176,6 +196,7 @@ public static class Nature
             DecorTint = new Color(0.30f, 0.27f, 0.26f),
             Palette = { ["Wood"] = C("#2a2220"), ["Green"] = C("#3a3530"), ["DarkGreen"] = C("#2c2824"), ["Rock"] = C("#2c2826") },
             Count = 1000, Groves = 22, GroveRadius = 22f, GroveShare = 0.45f,
+            CimenDoku = "Meshy_Cimen_Kuru", CimenSik = 0.25f, CimenUc = new Color(0.45f, 0.42f, 0.40f), CimenBoy = 0.85f,
             EdgeDecors = new[]
             {
                 new Decor(1.2f, 0.45f, 0.75f, "Meshy_Cimen_Kuru_a", "Meshy_Cimen_Kuru_b") { Small = true, Edge = true },
@@ -361,7 +382,10 @@ public static class Nature
             if (old?.AlbedoTexture != null)
             {
                 // Fotoğraf kartı (Meshy ağaç/çimen): kendi dokusu, saydam yerler kesilir, iki yüzü de çizilir.
-                mesh.SurfaceSetMaterial(s, Stil.Cevir(CardMat(old.AlbedoTexture), Stil.Tur.Doga));
+                var card = Stil.Cevir(CardMat(old.AlbedoTexture), Stil.Tur.Doga);
+                // Kart çimen yalnız uzak görünüş: yakın çimenin (YakinCimen.cs) içinde küçülüp söner.
+                if (name.StartsWith("Meshy_Cimen") && card is ShaderMaterial sm) sm.SetShaderParameter("yakin_sonme", 1f);
+                mesh.SurfaceSetMaterial(s, card);
                 continue;
             }
             string mname = old?.ResourceName ?? "";
@@ -448,7 +472,7 @@ public static class Nature
     /// Haritaya süsleri saçar. keepOut: bu noktaya true dönen yerlere hiçbir şey konmaz (yol, geçit, şehir).
     public static void Scatter(Node3D parent, Theme th, Rect2 area, float density, ulong seed, Color? rockColor,
         System.Func<Vector2, Decor, bool> keepOut, IList<Vector2> extraGroves = null, TerrainMap terrain = null,
-        PathInfo? path = null)
+        List<Vector3> trees = null, PathInfo? path = null)
     {
         var rnd = new RandomNumberGenerator { Seed = seed };
         float total = 0;
@@ -511,6 +535,7 @@ public static class Nature
                 }
             }
             list.Add((new Transform3D(basis, new Vector3(p.X, y, p.Y)), tintC));
+            if (dec.Tree) trees?.Add(new Vector3(p.X, y, p.Y));   // ışık huzmeleri ağaç aralarına (IsikHuzmesi.cs)
             decorOf[(model, dec.Edge)] = dec;
             return true;
         }

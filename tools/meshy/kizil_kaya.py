@@ -1,7 +1,8 @@
 # Kızıl Kanyon taşları: Meshy'nin kumtaşı modellerinden (sütun, bakır cevheri kümesi, kaya kayrağı) telefona uygun
 # OBJ'ler ve türevleri (kesilmiş, basık, inceltilmiş, dikilmiş sürümler) üretir.
 #
-#   python kizil_kaya.py -- <texture.fbx> <texture.png> <cikti_klasoru> <ad> <ucgen> [islem ...]
+#   python kizil_kaya.py -- <texture.fbx|model.glb> <texture.png|-> <cikti_klasoru> <ad> <ucgen> [islem ...]
+#   (.glb verilirse ve doku "-" ise renk dokusu modelin kendi malzemesinden alınır; Tripo/Meshy GLB'leri)
 #
 # işlemler (sırayla uygulanır, ölçüler normalize edilmeden önceki modele göre):
 #   ust=0.45     → modelin yalnız üst %45'ini bırak (alt kesik toprağa gömülür; alçak tepe/kaya basamağı)
@@ -30,10 +31,22 @@ for o in ops:
         if len(v) > 2: con = v[2]
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.fbx(filepath=SRC)
-obj = [o for o in bpy.context.scene.objects if o.type == 'MESH'][0]
+if SRC.lower().endswith(('.glb', '.gltf')): bpy.ops.import_scene.gltf(filepath=SRC)
+else: bpy.ops.import_scene.fbx(filepath=SRC)
+meshes = [o for o in bpy.context.scene.objects if o.type == 'MESH']
+for o in bpy.context.scene.objects: o.select_set(o.type == 'MESH')
+obj = meshes[0]
 bpy.context.view_layer.objects.active = obj
-obj.select_set(True)
+if len(meshes) > 1: bpy.ops.object.join()
+if TEX == '-':
+    # Modelin kendi renk dokusu (Base Color'a bağlı resim) geçici dosyaya yazılır.
+    for m in obj.data.materials:
+        b = m and m.node_tree and next((n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+        if b and b.inputs['Base Color'].links and b.inputs['Base Color'].links[0].from_node.type == 'TEX_IMAGE':
+            img = b.inputs['Base Color'].links[0].from_node.image
+            TEX = os.path.join(bpy.app.tempdir or '/tmp', NAME + '_renk.png')
+            img.filepath_raw = TEX; img.file_format = 'PNG'; img.save()
+            break
 bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 me = obj.data
 

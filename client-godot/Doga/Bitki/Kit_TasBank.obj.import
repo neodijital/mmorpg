@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://dibwwudrw0tm2"
+path="res://.godot/imported/Kit_TasBank.obj-ca19a37d2b158a018339508d2e3f6d8f.mesh"
+
+[deps]
+
+files=["res://.godot/imported/Kit_TasBank.obj-ca19a37d2b158a018339508d2e3f6d8f.mesh"]
+
+source_file="res://Doga/Bitki/Kit_TasBank.obj"
+dest_files=["res://.godot/imported/Kit_TasBank.obj-ca19a37d2b158a018339508d2e3f6d8f.mesh", "res://.godot/imported/Kit_TasBank.obj-ca19a37d2b158a018339508d2e3f6d8f.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

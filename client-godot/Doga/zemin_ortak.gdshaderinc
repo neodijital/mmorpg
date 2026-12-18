@@ -1,0 +1,179 @@
+// Bölge zemininin (zemin.gdshader) rengi ve maskeleri: zemin bunu piksel başına, yakın çimen (yakin_cimen.gdshader)
+// demet başına (vertex'te) hesaplar. Böylece çimenin dibi zeminle aynı renkte olur ve yol, meydan, su (lav) ve kayada
+// çimen bitmez. Bir maske ya da renk değişecekse burada değiştir: ikisi birden değişir.
+//
+// İçeren dosya önce ZTEX(s, uv) makrosunu tanımlar: zeminde texture(s, uv), çimenin vertex'inde textureLod(s, uv, lod).
+// Normal haritası gibi yalnız pikselde anlamlı okumalar buraya girmez (vertex'te okunmaz).
+//
+// Piksel başına doku okuması (zemin, Pil ve Dengeli): düz zeminde 6; yol, omuz ya da meydanda 7; kaya yamacında +2.
+// Yol ve meydan dokusu yalnız kendi bandında okunur.
+
+#include "res://Doga/arazi_ortak.gdshaderinc"
+
+uniform sampler2D tex_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D tex_b : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D tex_path : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D tex_plaza : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
+uniform sampler2D tex_rock : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float tile_rock = 9.0;
+uniform vec3 rock_tint = vec3(1.0);
+uniform float rock_amount = 0.0;       // 0: kaya dokusu yok (düz harita)
+uniform float rock_height = 22.0;      // bu yükseklikten sonra yamaçlar kayalaşır
+
+uniform float tile_a = 5.0;      // ana dokunun bir karesi kaç metre
+uniform float tile_b = 7.0;
+uniform float tile_path = 6.0;
+uniform float tile_plaza = 4.0;
+uniform float b_amount : hint_range(0.0, 1.0) = 0.35;   // ikinci dokunun kapladığı oran
+uniform vec3 tint = vec3(1.0);                          // bölgenin genel renk tonu
+uniform float macro_strength : hint_range(0.0, 0.5) = 0.18;
+uniform float plaza_bright = 0.62;
+uniform float path_bright = 1.0;
+uniform float saturation = 1.0;                         // 1: dokunun kendi rengi, 0: gri
+
+// Yollar: center noktasından geçen kuzey-güney (x = center.x) ve isteğe bağlı doğu-batı (z = center.y) şeritleri.
+uniform vec2 path_center = vec2(0.0);
+uniform float path_width = 0.0;          // 0: yol yok
+uniform float path_ns = 1.0;             // kuzey-güney yolu var mı
+uniform float path_ew = 0.0;             // doğu-batı yolu var mı
+uniform vec2 path_z_range = vec2(-100000.0, 100000.0);  // kuzey-güney yolunun uzandığı z aralığı
+uniform float path_shoulder = 1.6;       // yolun iki yanındaki toprak/çakıl omzunun genişliği (m); 0: omuz yok
+uniform vec3 shoulder_tint = vec3(0.95, 0.88, 0.78);    // omuzun toprağı: ikinci doku (b) bu tonla, yol dokusuyla karışık
+// Meydan (şehir): taş döşeme daire.
+uniform vec2 plaza_center = vec2(0.0);
+uniform float plaza_radius = 0.0;        // 0: meydan yok
+// Su birikintileri (bataklık).
+uniform float water_amount : hint_range(0.0, 1.0) = 0.0;
+uniform vec3 water_color : source_color = vec3(0.07, 0.10, 0.07);
+// > 0 ise su değil lav: renk kendi ışığıyla parlar (Kül Dağları) ve bölgenin soluk renginden etkilenmez.
+uniform float water_glow = 0.0;
+
+struct ZeminOrnek {
+	vec3 col;        // doygunluk uygulanmış renk (stil_renk'ten önce)
+	float rough;
+	float spec;
+	float lava;      // lav gölü (water_glow > 0)
+	float n_small;
+	float n_mid;
+	float m_kaya;    // 0..1: kaya dokusu
+	float m_su;      // 0..1: su ya da lav
+	float m_yol;     // 0..1: yol şeridi ve iki yanındaki toprak/çakıl omzu (omuz en çok 0,9)
+	float m_meydan;  // 0..1: meydan
+};
+
+vec2 zemin_rot(vec2 p, float a) {
+	float c = cos(a), s = sin(a);
+	return vec2(c * p.x - s * p.y, s * p.x + c * p.y);
+}
+
+ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm) {
+	ZeminOrnek z;
+	float nBig = ZTEX(noise_tex, p * 0.0035).r;           // ~285 m'lik lekeler
+	float nMid = ZTEX(noise_tex, p * 0.013 + 0.31).r;     // ~75 m
+	float nSmall = ZTEX(noise_tex, p * 0.06 + 0.77).r;    // ~16 m
+	z.n_small = nSmall;
+	z.n_mid = nMid;
+	z.m_kaya = 0.0;
+	z.m_su = 0.0;
+	z.m_yol = 0.0;
+	z.m_meydan = 0.0;
+
+	// Ana doku: iki farklı açı/ölçekte okuyup karıştır (tekrar deseni kaybolur).
+	vec3 a1 = ZTEX(tex_a, p / tile_a).rgb;
+	vec3 a2 = ZTEX(tex_a, zemin_rot(p, 0.9) / (tile_a * 1.37) + 0.5).rgb;
+	vec3 col = mix(a1, a2, smoothstep(0.3, 0.7, nMid));
+
+	// İkinci doku lekeleri.
+	vec3 b = ZTEX(tex_b, zemin_rot(p, -0.5) / tile_b).rgb;
+	float mb = smoothstep(1.0 - b_amount - 0.08, 1.0 - b_amount + 0.08, nBig * 0.65 + nSmall * 0.35);
+	col = mix(col, b, mb);
+
+	// Büyük ölçekli parlaklık/ton farkı.
+	col *= tint * (1.0 + (nBig - 0.5) * 2.0 * macro_strength);
+
+	float rough = 1.0;
+	float spec = 0.1;
+
+	// Kaya: dik yamaç (normal yukarı bakmıyor) ve dağın yüksek yerleri. Dik yüzde dokuyu yandan yansıt.
+	if (rock_amount > 0.0) {
+		float steep = 1.0 - smoothstep(0.62, 0.86, wnorm.y);
+		float high = smoothstep(rock_height, rock_height + 18.0, wy + (nMid - 0.5) * 10.0) * (1.0 - smoothstep(0.95, 1.0, wnorm.y) * 0.4);
+		float mr = clamp(max(steep, high * 0.85) * rock_amount, 0.0, 1.0);
+		mr = smoothstep(0.25, 0.75, mr + (nSmall - 0.5) * 0.3);
+		z.m_kaya = mr;
+		if (mr > 0.001) {
+			vec2 uvSide = abs(wnorm.x) > abs(wnorm.z) ? vec2(p.y, wy) : vec2(p.x, wy);
+			vec3 rTop = ZTEX(tex_rock, p / tile_rock).rgb;
+			vec3 rSide = ZTEX(tex_rock, uvSide / tile_rock).rgb;
+			vec3 rc = mix(rTop, rSide, smoothstep(0.35, 0.75, 1.0 - wnorm.y)) * rock_tint;
+			col = mix(col, rc, mr);
+		}
+	}
+
+	// Su birikintileri (sadece çukurlarda ve düzlükte). water_glow > 0 ise lav gölü.
+	float lava = 0.0;
+	if (water_amount > 0.0) {
+		float w = nBig * 0.55 + nMid * 0.45 - clamp(wy, -2.5, 3.0) * 0.12;
+		float mw = smoothstep(1.0 - water_amount, 1.0 - water_amount + 0.05, w);
+		float shore = smoothstep(1.0 - water_amount - 0.07, 1.0 - water_amount, w);
+		z.m_su = mw;
+		col *= 1.0 - shore * 0.45;                        // ıslak, koyu kenar
+		col = mix(col, water_color * (0.9 + nSmall * 0.2), mw);
+		if (water_glow > 0.0) lava = mw;
+		rough = mix(rough, 0.45, mw * mw);
+		spec = mix(spec, 0.15, mw * mw);
+	}
+
+	// Yollar: kenarları kırpık, hafifçe kıvrılan şerit; iki yanında toprak/çakıl omzu. Kenar, yol dokusunun
+	// parlaklığı ve hesapla üretilen ince gürültüyle (vnoise, doku okumadan) dağılır: çimen yola çizgiyle değmez.
+	if (path_width > 0.0) {
+		float wob = (nMid - 0.5) * 6.0;
+		float d = 1e6;
+		if (path_ns > 0.5 && p.y > path_z_range.x && p.y < path_z_range.y) d = min(d, abs(p.x - path_center.x + wob));
+		if (path_ew > 0.5) d = min(d, abs(p.y - path_center.y + wob));
+		// Kenarı dağıtan ince gürültü (~1,5 m ve ~0,4 m).
+		float fn = vnoise(p * 0.7) * 0.6 + vnoise(p * 2.6 + 17.0) * 0.4;
+		float hw = path_width * 0.5;
+		float dd = d - (nSmall - 0.5) * 1.6 - (fn - 0.5) * 1.4;
+		// Yol dokusu yalnız yolda ve omuzda okunur (bant dışında bütün harita 1 okuma kazanır).
+		if (dd < hw + path_shoulder + 0.8) {
+			vec3 pt = ZTEX(tex_path, p / tile_path).rgb;
+			float pl = luma(pt);
+			// Yolun kendisi: kenarda dokunun açık taşları dışarı taşar, koyu yerleri çimene/toprağa karışır.
+			float mp = 1.0 - smoothstep(hw - 0.45, hw + 0.45, dd - (pl - 0.4) * 1.3);
+			// Omuz: ikinci dokunun (b) toprağı yol dokusuyla karışık, üstünde çakıl serpintisi; dış kenarı gürültüyle dağılır.
+			float ms = 0.0;
+			if (path_shoulder > 0.0)
+				ms = (1.0 - smoothstep(hw + path_shoulder * 0.2, hw + path_shoulder + 0.9, dd + (fn - 0.5) * 1.4)) * 0.9;
+			float gravel = smoothstep(0.55, 0.8, vnoise(p * 5.5 + 3.0) * 0.6 + pl * 0.6) * (1.0 - smoothstep(hw, hw + path_shoulder, dd));
+			vec3 dirt = mix(b * shoulder_tint, pt, 0.35) * tint * (0.88 + fn * 0.24);
+			vec3 sc = mix(dirt, pt * tint * path_bright, gravel * 0.85);
+			col = mix(col, sc, ms);
+			col = mix(col, pt * tint * path_bright, mp);
+			float mAll = max(mp, ms);
+			z.m_yol = mAll;
+			lava *= 1.0 - mAll;                                // yol lavın üstünden geçer
+			rough = mix(rough, 1.0, mAll);
+			spec = mix(spec, 0.1, mAll);
+		}
+	}
+
+	// Meydan.
+	if (plaza_radius > 0.0) {
+		float d = distance(p, plaza_center) + (nSmall - 0.5) * 3.0;
+		float mq = 1.0 - smoothstep(plaza_radius - 1.0, plaza_radius + 0.5, d);
+		z.m_meydan = mq;
+		if (mq > 0.0) {   // meydan dokusu yalnız meydanda okunur
+			col = mix(col, ZTEX(tex_plaza, p / tile_plaza).rgb * plaza_bright, mq);
+			lava *= 1.0 - mq;
+			rough = mix(rough, 0.9, mq);
+		}
+	}
+
+	z.col = mix(vec3(dot(col, vec3(0.299, 0.587, 0.114))), col, saturation);
+	z.rough = rough;
+	z.spec = spec;
+	z.lava = lava;
+	return z;
+}

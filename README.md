@@ -333,6 +333,22 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   Koruma Tılsımı (çevrimdışıysa teslimata). Menüdeki **Etkinlikler** penceresi bütün etkinlikleri listeler: önce
   katıldıkların, sonra yaklaşanlar en yakından itibaren (saatler İstanbul saati). Hızlı deneme: sunucu
   `DIYARLAR_DUELLO_TEST=1` (+`_KAYIT_SN`, `_TUR_SN`), rakip `bot -n 1 -version 7 -fight=false -duello`, istemci `--oto-test --duello`.
+- **Zemin: yol kenarı ve normal haritası kuralı (0.70.0, Yavuz 18.12.2026):** bölge zemininde (`Doga/zemin_ortak.gdshaderinc`)
+  yolun iki yanında ~1,6 m'lik toprak/çakıl omzu; kenar, yol dokusunun parlaklığı ve doku okumayan hesap gürültüsüyle
+  (`vnoise`, `Doga/arazi_ortak.gdshaderinc`) dağılır. Yol dokusu yalnız yol ve omuz bandında, meydan dokusu yalnız
+  meydanda okunur. Yolun boyalı kenarına küçük taş ve çimen tutamları (`Nature.Theme.EdgeDecors`, 2 çimen + 1 taş modeli,
+  yol boyunca 128 m'lik parçalar, 170 m'de kaybolur). Normal haritaları (zemin kayası, ada, şehir döşemesi) yalnız Yüksek
+  kademede ve kameraya 45 m'den yakın zeminde okunur (global `zemin_normal`, `GraphicsQuality.Apply`); Pil ve Dengeli'de
+  hiç okunmaz. Dengeli'de piksel başına doku okuması hiçbir yerde artmadı (düz zemin 7→6, ada 6→5, en kötü ada 13→10).
+- **Yakın çimen (0.68.0, Yavuz 18.12.2026):** oyuncunun çevresinde sık, rüzgârda sallanan çimen
+  (`client-godot/Scripts/Game/YakinCimen.cs`, `Doga/yakin_cimen*.gdshader`). Oyuncuyla kayan parça ızgarası (her parça bir
+  MultiMesh, karede en çok bir parça kurulur); yarıçapın %60'ından sonra kenara doğru demetler sırayla söner. Kademeler:
+  Pil Tasarrufu 15 m, 1.1 m aralık, 2 düzlem (4 üçgen), rüzgâr yok; Dengeli 35 m, 0.8 m, 3 düzlem × 2 kat (12 üçgen);
+  Yüksek 55 m, 0.7 m. Doku depodaki Meshy_Cimen atlasları (Çayırlar/Orman Yeşil, Bataklık Başak, Kanyon/Kül Kuru, seyrek).
+  Dibin rengi ve yol/meydan/su/kaya maskeleri zeminle aynı hesaptan: `Doga/zemin_ortak.gdshaderinc` (zemin.gdshader) ve
+  `Doga/ada_ortak.gdshaderinc` (ada.gdshader; çimen Meshy haritasını `Harita/<ad>_harita.jpg`'den okur). Yürünemeyen, dik
+  (normal.y < 0.8) yerlere ve şehir/kale/geçit/kamp içine konmaz; Düello Arenası'nda yok. Gölge düşürmez, alpha scissor.
+  Kart çimenler uzak görünüş için kaldı, yakın yarıçapın içinde küçülüp söner (`toon_iki_yuz.gdshader` → `yakin_sonme`).
 - **Ekipman yuvaları krokiye göre (0.66.0, Yavuz 18.12.2026):** karakter penceresinde de çantada da takılı eşyalar ortada
   dönen 3B karakterin iki yanında: solda yukarıdan aşağı Kask, Zırh, Eldiven, Çizme, Silah; sağda yan yana iki Küpe, altında
   Kolye ve Kemer, en altta yan yana iki Yüzük (`client-godot/Scripts/UI/EquipDoll.cs`). Çantadaki eski 4 sütunlu "Takılı"
@@ -343,6 +359,14 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   ortalanır, üstüne turnuva ekipmanı (+7075 can, +205 saldırı, +83 zırh → 9000 / 400 / 200; mana 986). Maçta herkese
   aynı sayıda iksir verilir (5 Dev Can İksiri, 5 Büyük Mana İksiri; çantadakiler kullanılmaz), düello skill'leri mana
   harcar (15–80). Ayarlar `server/data/duello.yaml` → `degerler`, `iksir`.
+- **Yavuz'un Tripo modelleri: yaratık, silah, süs (0.69.0, 18.12.2026):** Canavarlar: taş golem Kömür Golemi, Lav Golemi,
+  Lav Devi ve Volkan Devi'nin (renk tonlarıyla), ogre Kül Devi'nin, kobra Su Yılanı'nın modeli oldu. Silahlar: Rünlü Kılıç,
+  Akrep İğnesi Hançer, Efsane Suikastçı Hançeri (çevik silahı), Usta Çekici Topuz, Altın Kakmalı Topuz ve Cadı Asası
+  modelleriyle elde ve ikonda görünür ("fantasy weapon" sayfası `tools/meshy/silah_kit.py` ile tek tek ayrıldı). Süsler:
+  kadim ağaç (Çayırlar, Orman), kökleri kemer olmuş ağaç (Orman, Bataklık), kabile totemi (Bataklık, Kanyon), yosunlu kaya
+  (Çayırlar, Orman, Bataklık); Çayırlar'da kalenin çevresinde 7 çiftlik avlusu: kuyu, tahta çit, fıçılar, taş bank
+  (`Scripts/Game/Homesteads.cs`). Taş geçit (dokusu parçalı) ve taş döşeme (eğik gelmiş) alınmadı. Vitrinler:
+  `--canavarlar5`, `--yeni-silahlar`, `--dekor-yeni` (sunucusuz), `--ciftlik` (sunucuyla).
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;
   `server/guncelleme/` klasöründe daha yeni bir APK varsa "Güncelle" der ve tarayıcıyla indirtir. APK depoda tutulmaz
   (GitHub 100 MB sınırı): PR main'e birleşince GitHub Actions APK'yı derleyip GitHub Releases'e ekler, sunucunun otomatik güncelleme betiği oradan kendisi indirir.

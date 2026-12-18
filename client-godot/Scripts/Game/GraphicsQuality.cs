@@ -3,6 +3,9 @@
 //   - 3D çözünürlük: telefon ekranının tam çözünürlüğü (S24 FE: 2340×1080) + MSAA.
 //   - Kare hızı (FPS).
 //   - Ortak toon stilinin ağır kısımları (kenar parlaklığı, palet çekme; Stil.cs) ve efekt parçacıkları (ElementFx.cs).
+//   - Atmosfer (0.67.0): ağaç arası ışık huzmeleri (IsikHuzmesi.cs) Dengeli'de yarı sayıda, Yüksek'te tam, Pil'de yok;
+//     glow (Stil.cs → StilOrtam) yalnız Yüksek'te. Yükseklik sisi, güneş parlaması ve renk tablosu her kademede açık
+//     (son geçişte zaten yapılan hesaba eklenir, ek çizim yok).
 // Arayüz (yazılar, butonlar) her zaman tam çözünürlükte çizilir; sadece 3D dünya küçültülür.
 
 using System;
@@ -25,6 +28,9 @@ public static class GraphicsQuality
 
     public static Level Current => (Level)Mathf.Clamp(Settings.GraphicsLevel, 0, 2);
 
+    /// En son uygulanan kademe (görsel ölçüm ayar dosyasına yazmadan kademe dener; yakın çimen buna bakar).
+    public static Level Applied { get; private set; } = (Level)(-1);
+
     public static void Set(Level level)
     {
         Settings.GraphicsLevel = (int)level;
@@ -36,6 +42,7 @@ public static class GraphicsQuality
     /// Kademeyi ayar dosyasına yazmadan uygular (görsel ölçüm --gorsel-olcum kademeleri böyle dener).
     public static void Apply(Level q)
     {
+        Applied = q;
         Engine.MaxFps = q == Level.PilTasarrufu ? 30 : 60;
 
         if (Engine.GetMainLoop() is SceneTree tree && tree.Root != null)
@@ -49,6 +56,8 @@ public static class GraphicsQuality
         RenderingServer.DirectionalShadowAtlasSetSize(q == Level.Yuksek ? 4096 : 2048, true);
         // Ortak toon gölgelendiricide kenar parlaklığı ve palet çekme (Stil.cs) düşük ayarda kapalı.
         Stil.KaliteUygula(q == Level.PilTasarrufu);
+        IsikHuzmesi.KaliteUygula(q);
+        StilOrtam.GlowUygula(q == Level.Yuksek);
         // Zemin normal haritaları (Doga/zemin, ada, sehir.gdshader) yalnız Yüksek'te ve kameraya yakın zeminde okunur.
         RenderingServer.GlobalShaderParameterSet("zemin_normal", q == Level.Yuksek ? 1f : 0f);
         ApplySun(q);

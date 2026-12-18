@@ -62,6 +62,14 @@ public partial class CharacterView
         { "asa_basbuyucu", (0.40f, 1.05f, true) },
         { "topuz_buz", (0.30f, 1.0f, true) },
         { "topuz_kizil", (0.30f, 1.0f, true) },
+        // Aralık 2026, Yavuz'un Tripo silahları (fantasy weapon sayfasından ayrıldı, çevik silah):
+        { "kilic_runlu", (0.15f, 1.15f, false) },
+        { "balta_kizil", (0.12f, 1.1f, false) },
+        { "hancer_yesil", (0.20f, 1.2f, false) },
+        { "hancer_kor", (0.14f, 1.3f, false) },
+        { "cekic_safir", (0.30f, 1.0f, true) },
+        { "topuz_altin", (0.30f, 1.0f, true) },
+        { "asa_yesil", (0.40f, 1.05f, true) },
     };
 
     /// Model eşyanın rengine boyanır mı: yalnız eski "ozel_*" modeller (mavi kristalleri eşyanın rengine döner).

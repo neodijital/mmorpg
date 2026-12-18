@@ -15,8 +15,15 @@ uniform vec3 ton : source_color = vec3(1.0);
 uniform float ton_guc = 0.0;
 uniform float alpha_scissor = 0.5;
 uniform float billboard_y = 0.0;      // 1: kart hep kameraya döner, yalnız Y ekseninde (Meshy ağaç/çimen kartları)
+uniform float yakin_sonme = 0.0;      // 1: kart çimen; yakın çimenin (YakinCimen.cs) içinde küçülüp söner, iki kat çimen olmasın
+global uniform vec3 cimen_merkez;
+global uniform float cimen_yaricap;
 
 void vertex() {
+	if (yakin_sonme > 0.5 && cimen_yaricap > 0.0) {
+		float d = distance(MODEL_MATRIX[3].xz, cimen_merkez.xz);
+		VERTEX *= smoothstep(cimen_yaricap * 0.55, cimen_yaricap * 0.85, d);
+	}
 	if (billboard_y > 0.5) {
 		// StandardMaterial3D'nin "Y-Billboard + ölçeği koru" kodunun aynısı (MultiMesh örnekleriyle de çalışır).
 		MODELVIEW_MATRIX = VIEW_MATRIX * mat4(
