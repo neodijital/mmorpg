@@ -54,6 +54,26 @@ public static class Settings
         set { Cfg.SetValue("grafik", "kalite", value); Cfg.Save(Path); }
     }
 
+    /// Grafik kademesi kayıtlı mı (oyuncu seçti ya da ilk girişteki ölçüm seçti)? Değilse ilk girişte ölçülür
+    /// (GrafikIzleyici.cs).
+    public static bool HasGraphicsLevel => Cfg.HasSectionKey("grafik", "kalite");
+
+    /// İlk girişteki ölçümün sonucu (ortalama FPS); ölçülmediyse -1. Oyuncu Ayarlar'dan seçince silinir.
+    public static float GraphicsAutoFps
+    {
+        get
+        {
+            var v = Cfg.GetValue("grafik", "otomatik_fps", -1f);
+            return v.VariantType is Variant.Type.Float or Variant.Type.Int ? (float)v.AsDouble() : -1f;
+        }
+        set
+        {
+            if (value < 0) { if (Cfg.HasSectionKey("grafik", "otomatik_fps")) Cfg.EraseSectionKey("grafik", "otomatik_fps"); }
+            else Cfg.SetValue("grafik", "otomatik_fps", value);
+            Cfg.Save(Path);
+        }
+    }
+
     /// Karakterin skill/iksir yuvalarının dizilişi (HudScreen: "skill:ates_topu", "iksir_can", "" ...).
     /// Her karakter ve her mod (Normal / PvP) için ayrı saklanır; hiç kaydedilmemişse null.
     public static string[] GetActionBar(long characterId, bool pvp = false)

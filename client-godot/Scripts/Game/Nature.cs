@@ -654,14 +654,17 @@ public static class Nature
                 mm.SetInstanceTransform(i, items[i].Item1);
                 mm.SetInstanceColor(i, items[i].Item2);
             }
-            parent.AddChild(new MultiMeshInstance3D
+            var mmi = new MultiMeshInstance3D
             {
                 Name = kv.Key.Item1 + "_" + kv.Key.Item2 + (kv.Key.Item3 ? "_kenar" : ""),
                 Multimesh = mm,
                 CastShadow = dec.Small ? GeometryInstance3D.ShadowCastingSetting.Off : GeometryInstance3D.ShadowCastingSetting.On,
-                VisibilityRangeEnd = dec.Edge ? 170f : dec.Small ? 200f : 320f,
                 VisibilityRangeEndMargin = 10f,
-            });
+            };
+            // Görünme mesafesi grafik kademesinden (GraphicsQuality.Profiller: SusKucuk / SusAgac / SusKenar).
+            GraphicsQuality.SusKaydet(mmi, dec.Edge ? GraphicsQuality.SusTur.Kenar
+                : dec.Small ? GraphicsQuality.SusTur.Kucuk : GraphicsQuality.SusTur.Agac);
+            parent.AddChild(mmi);
         }
     }
 }

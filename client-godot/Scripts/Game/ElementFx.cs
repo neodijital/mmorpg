@@ -14,7 +14,7 @@ using Godot;
 public static class ElementFx
 {
     /// Düşük grafik ayarında parçacıklar yarıya iner.
-    static float Carpan => GraphicsQuality.Current == GraphicsQuality.Level.PilTasarrufu ? 0.5f : 1f;
+    static float Carpan => GraphicsQuality.P.Efekt;
     static int N(float n) => Mathf.Max(2, Mathf.RoundToInt(n * Carpan));
 
     /// Mermi hızı (m/sn).

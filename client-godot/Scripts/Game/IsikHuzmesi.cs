@@ -5,7 +5,7 @@
 //
 // Telefon için: az sayıda (harita başına Huzme × 160, koruların içinde), haritanın hepsi tek MultiMesh (tek çizim);
 // 82 m'den uzak ve kameranın dibindeki kartlar gölgelendiricide büzülür, piksel çizilmez. Pil Tasarrufu'nda kapalı,
-// Dengeli'de yarısı, Yüksek'te hepsi (GraphicsQuality.Apply → KaliteUygula). Gölge düşürmez, derinliğe yazmaz.
+// Dengeli'de yarısı, Yüksek'te hepsi (GraphicsQuality.Profiller → Huzme; Apply → KaliteUygula). Gölge düşürmez, derinliğe yazmaz.
 
 using System.Collections.Generic;
 using Godot;
@@ -90,19 +90,20 @@ public static class IsikHuzmesi
         Hepsi.Add(mi);
         float offX = Terrain.ForMap(mapId)?.OffX ?? 0f;
         GD.Print($"[Huzme] harita {mapId}: {spots.Count} ışık huzmesi (tek çizim); ilki haritada {spots[0].X - offX:0},{spots[0].Z:0}");
-        KaliteUygula(GraphicsQuality.Current);
+        KaliteUygula(GraphicsQuality.P);
     }
 
-    /// Pil Tasarrufu: kapalı; Dengeli: yarısı (karışık sırada yerleştiği için her yerde seyrekleşir); Yüksek: hepsi.
-    public static void KaliteUygula(GraphicsQuality.Level q)
+    /// Kademenin huzme oranı (GraphicsQuality): Pil 0 (kapalı), Dengeli yarısı (karışık sırada yerleştiği için her
+    /// yerde seyrekleşir), Yüksek hepsi.
+    public static void KaliteUygula(GraphicsQuality.Profil p)
     {
         for (int i = Hepsi.Count - 1; i >= 0; i--)
         {
             var mi = Hepsi[i];
             if (!GodotObject.IsInstanceValid(mi)) { Hepsi.RemoveAt(i); continue; }
             int n = mi.GetMeta("huzme_sayi").AsInt32();
-            mi.Visible = q != GraphicsQuality.Level.PilTasarrufu;
-            mi.Multimesh.VisibleInstanceCount = q == GraphicsQuality.Level.Yuksek ? -1 : Mathf.Max(1, (n + 1) / 2);
+            mi.Visible = p.Huzme > 0f;
+            mi.Multimesh.VisibleInstanceCount = p.Huzme >= 1f ? -1 : Mathf.Max(1, Mathf.CeilToInt(n * p.Huzme));
         }
     }
 }

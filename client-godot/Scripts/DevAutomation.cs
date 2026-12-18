@@ -189,6 +189,7 @@ public partial class DevAutomation : Node
             else if (a == "--peri") { await PeriTest(ui, client); return; }
             else if (a == "--harita-gorevleri") { await MapQuestTest(ui, client); return; }
             else if (a == "--ayarlar") { await GraphicsTest(ui); return; }
+            else if (a == "--grafik-oto") { await GrafikOtoTest(ui); return; }
             else if (a == "--parti") { await PartyTest(ui, client); return; }
             else if (a == "--yayla") { await PlateauTour(); return; }
             else if (a == "--kul") { await AshTour(ui); return; }
@@ -3750,6 +3751,46 @@ public partial class DevAutomation : Node
         }
         GraphicsQuality.Set(GraphicsQuality.Level.Dengeli);
         if (Settings.GraphicsLevel != 1) throw new Exception("ayar kaydedilmedi");
+        GD.Print("[OTO-TEST] BAŞARILI");
+    }
+
+    /// Otomatik grafik seçimi (GrafikIzleyici.cs): ilk girişteki ölçüm, düşük FPS önerisi ve ısınma önerisi.
+    /// Ölçüm gerçek FPS'le yapılır; öneriler için FPS ve termal durum taklit edilir (TestFps, TestIsi).
+    async Task GrafikOtoTest(GameUI ui)
+    {
+        var gi = GrafikIzleyici.Instance ?? throw new Exception("GrafikIzleyici yok");
+        for (int i = 0; i < 1200 && gi.OlcumSuruyor; i++) await Wait(0.1);
+        if (gi.OlcumSuruyor) throw new Exception("ilk giriş ölçümü bitmedi");
+        GD.Print($"[OTO-TEST] otomatik seçim: {GraphicsQuality.Current}, ölçülen {Settings.GraphicsAutoFps:0.0} FPS");
+        await Shot("otomatik_secim");
+        ui.Hud.ToggleMenu();
+        await Wait(0.3);
+        ui.Hud.OpenSettings();
+        await Wait(0.5);
+        await Shot("ayarlar_otomatik");
+        ui.Hud.CloseSettings();
+        await Wait(0.3);
+
+        async Task Soru(string ad, GraphicsQuality.Level bas, GraphicsQuality.Level beklenen)
+        {
+            GraphicsQuality.Set(bas);
+            gi.SoruSifirla();
+            for (int i = 0; i < 900 && ui.MessageTitle == ""; i++) await Wait(0.1);
+            if (ui.MessageTitle == "") throw new Exception(ad + ": soru gelmedi");
+            await Shot(ad);
+            ui.PressMessageOk();
+            await Wait(0.5);
+            GD.Print($"[OTO-TEST] {ad}: {bas} → {GraphicsQuality.Current}");
+            if (GraphicsQuality.Current != beklenen) throw new Exception($"{ad}: kademe {GraphicsQuality.Current}, beklenen {beklenen}");
+        }
+        GrafikIzleyici.TestFps = 20f;
+        await Soru("dusuk_fps_sorusu", GraphicsQuality.Level.Yuksek, GraphicsQuality.Level.Dengeli);
+        GrafikIzleyici.TestFps = 60f;
+        GrafikIzleyici.TestIsi = 2;
+        await Soru("isinma_sorusu", GraphicsQuality.Level.Dengeli, GraphicsQuality.Level.PilTasarrufu);
+        GrafikIzleyici.TestFps = null;
+        GrafikIzleyici.TestIsi = null;
+        GraphicsQuality.Set(GraphicsQuality.Level.Dengeli);
         GD.Print("[OTO-TEST] BAŞARILI");
     }
 
