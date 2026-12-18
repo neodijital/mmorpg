@@ -3,6 +3,9 @@
 //   - 3D çözünürlük: telefon ekranının tam çözünürlüğü (S24 FE: 2340×1080) + MSAA.
 //   - Kare hızı (FPS).
 //   - Ortak toon stilinin ağır kısımları (kenar parlaklığı, palet çekme; Stil.cs) ve efekt parçacıkları (ElementFx.cs).
+//   - Atmosfer (0.67.0): ağaç arası ışık huzmeleri (IsikHuzmesi.cs) Dengeli'de yarı sayıda, Yüksek'te tam, Pil'de yok;
+//     glow (Stil.cs → StilOrtam) yalnız Yüksek'te. Yükseklik sisi, güneş parlaması ve renk tablosu her kademede açık
+//     (son geçişte zaten yapılan hesaba eklenir, ek çizim yok).
 // Arayüz (yazılar, butonlar) her zaman tam çözünürlükte çizilir; sadece 3D dünya küçültülür.
 
 using System;
@@ -49,6 +52,8 @@ public static class GraphicsQuality
         RenderingServer.DirectionalShadowAtlasSetSize(q == Level.Yuksek ? 4096 : 2048, true);
         // Ortak toon gölgelendiricide kenar parlaklığı ve palet çekme (Stil.cs) düşük ayarda kapalı.
         Stil.KaliteUygula(q == Level.PilTasarrufu);
+        IsikHuzmesi.KaliteUygula(q);
+        StilOrtam.GlowUygula(q == Level.Yuksek);
         ApplySun(q);
     }
 

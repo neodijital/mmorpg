@@ -397,7 +397,8 @@ public static class Nature
 
     /// Haritaya süsleri saçar. keepOut: bu noktaya true dönen yerlere hiçbir şey konmaz (yol, geçit, şehir).
     public static void Scatter(Node3D parent, Theme th, Rect2 area, float density, ulong seed, Color? rockColor,
-        System.Func<Vector2, Decor, bool> keepOut, IList<Vector2> extraGroves = null, TerrainMap terrain = null)
+        System.Func<Vector2, Decor, bool> keepOut, IList<Vector2> extraGroves = null, TerrainMap terrain = null,
+        List<Vector3> trees = null)
     {
         var rnd = new RandomNumberGenerator { Seed = seed };
         float total = 0;
@@ -452,6 +453,7 @@ public static class Nature
                 }
             }
             list.Add((new Transform3D(basis, new Vector3(p.X, y, p.Y)), tintC));
+            if (dec.Tree) trees?.Add(new Vector3(p.X, y, p.Y));   // ışık huzmeleri ağaç aralarına (IsikHuzmesi.cs)
             decorOf[model] = dec;
             return true;
         }
