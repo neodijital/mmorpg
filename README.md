@@ -352,7 +352,7 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   ortalanır, üstüne turnuva ekipmanı (+7075 can, +205 saldırı, +83 zırh → 9000 / 400 / 200; mana 986). Maçta herkese
   aynı sayıda iksir verilir (5 Dev Can İksiri, 5 Büyük Mana İksiri; çantadakiler kullanılmaz), düello skill'leri mana
   harcar (15–80). Ayarlar `server/data/duello.yaml` → `degerler`, `iksir`.
-- **Yavuz'un Tripo modelleri: yaratık, silah, süs (0.68.0, 18.12.2026):** Canavarlar: taş golem Kömür Golemi, Lav Golemi,
+- **Yavuz'un Tripo modelleri: yaratık, silah, süs (0.69.0, 18.12.2026):** Canavarlar: taş golem Kömür Golemi, Lav Golemi,
   Lav Devi ve Volkan Devi'nin (renk tonlarıyla), ogre Kül Devi'nin, kobra Su Yılanı'nın modeli oldu. Silahlar: Rünlü Kılıç,
   Akrep İğnesi Hançer, Efsane Suikastçı Hançeri (çevik silahı), Usta Çekici Topuz, Altın Kakmalı Topuz ve Cadı Asası
   modelleriyle elde ve ikonda görünür ("fantasy weapon" sayfası `tools/meshy/silah_kit.py` ile tek tek ayrıldı). Süsler:

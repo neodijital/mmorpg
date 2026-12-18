@@ -61,7 +61,7 @@ Kullanılan modeller (61 adet): BirchTree_1 BirchTree_2 BirchTree_3 BirchTree_De
 2. Bu dosyaya satır ekle: dosya, asıl ad, yazar, kaynak bağlantısı, lisans.
 3. Doku 1024 px'i geçmesin; model birkaç bin üçgeni geçmesin (telefon).
 
-## Yavuz'un Tripo süsleri (Aralık 2026, istemci 0.68.0)
+## Yavuz'un Tripo süsleri (Aralık 2026, istemci 0.69.0)
 
 Tripo3D'de Yavuz'un hesabıyla üretildi; `tools/meshy/kizil_kaya.py` ile `Kit_` OBJ'ye çevrildi (en büyük boyu 1, 1024 px doku).
 

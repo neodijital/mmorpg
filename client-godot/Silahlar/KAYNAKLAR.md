@@ -48,7 +48,7 @@ nadir/unique eşyada kenarda eşyanın rengi belirir.
 | `topuz_buz.glb` | Priest Mace Ice | Sağlıkçı | Mithril Topuz |
 | `topuz_kizil.glb` | Priest Mace Red | Sağlıkçı | Magma Topuzu |
 
-## Yavuz'un Tripo silahları (Aralık 2026, istemci 0.68.0)
+## Yavuz'un Tripo silahları (Aralık 2026, istemci 0.69.0)
 
 Tripo3D'de Yavuz'un hesabıyla üretildi. "fantasy weapon" altı silahlık tek bir sayfa (tek mesh) olarak geldi;
 `tools/meshy/silah_kit.py` kutularla (ikiz hançerde eğik kesimle) silah silah ayırdı, sonra `silah_hazirla.py ... -1`.

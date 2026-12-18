@@ -13,9 +13,9 @@
 //   --canavarlar: sunucusuz; 3B modelli canavarları ve ganimet sandığını dizip durma, yürüme, saldırı, darbe ve
 //                 ölüm anlarının ekran görüntüsünü alır
 //   --canavarlar2: aynısı, ikinci model paketiyle (ork, trol, harpi/akbaba, akrepler, semenderler, alev kartalı)
-//   --canavarlar5: sunucusuz; 0.68.0 Tripo canavarları (taş golem tonları, ogre/Kül Devi, kobra/Su Yılanı)
+//   --canavarlar5: sunucusuz; 0.69.0 Tripo canavarları (taş golem tonları, ogre/Kül Devi, kobra/Su Yılanı)
 //   --ciftlik: Çayırlar'daki çiftlik avlularına (Homesteads.cs) kamerayla bakar: her avlu yakından ve kuş bakışı
-//   --dekor-yeni: sunucusuz; 0.68.0 Tripo süsleri (kadim ağaç, ağaç kemer, totem) tema malzemesiyle, gerçek boylarında
+//   --dekor-yeni: sunucusuz; 0.69.0 Tripo süsleri (kadim ağaç, ağaç kemer, totem) tema malzemesiyle, gerçek boylarında
 //   --elementler: sunucusuz; ateş/buz/yıldırım mermi, çarpma, durum, dirençli çarpma, Alev Yağmuru, Meteor, Buz Kafesi
 //   --canavarlar3: animasyonlu hazır modeller (haydutlar, iskeletler) ve karşılaştırma için iki eski model
 //   --kaya: Kızıl Kanyon'un Meshy kumtaşı sütunları ve kayaları (RockFormations.cs): beş oluşuma oyun kamerası yüksekliğinden
@@ -111,7 +111,7 @@ public partial class DevAutomation : Node
             if (a == "--canavarlar2") { await MonsterLineup(true); return; }
             if (a == "--canavarlar3") { await MonsterLineup(false, true); return; }
             if (a == "--canavarlar4") { await MonsterLineup(false, false, true); return; }   // 0.61.0 modelleri
-            if (a == "--canavarlar5") { await MonsterLineup(false, false, false, true); return; }   // 0.68.0 modelleri
+            if (a == "--canavarlar5") { await MonsterLineup(false, false, false, true); return; }   // 0.69.0 modelleri
             if (a == "--dekor-yeni") { await DecorLineup(); return; }
             if (a == "--binekler") { await MountLineup(); return; }
             if (a == "--silahlar") { await WeaponLineup(); return; }
@@ -3036,7 +3036,7 @@ public partial class DevAutomation : Node
         };
         if (besinci) list = new (string id, string ad, float boyut)[]
         {
-            // 0.68.0: Yavuz'un Tripo taş golemi (dört tonu), ogresi ve kobrası; canavarlar.yaml boyutlarıyla.
+            // 0.69.0: Yavuz'un Tripo taş golemi (dört tonu), ogresi ve kobrası; canavarlar.yaml boyutlarıyla.
             ("su_yilani", "Su Yılanı", 1.2f), ("komur_golemi", "Kömür Golemi", 1.5f), ("lav_golemi", "Lav Golemi", 1.6f),
             ("kul_devi", "Kül Devi", 1.9f), ("lav_devi", "Lav Devi", 2.2f), ("volkan_devi", "Volkan Devi", 2.2f),
         };
@@ -3415,7 +3415,7 @@ public partial class DevAutomation : Node
             },
         };
         for (int i = 0; i < sets.Length; i++) await WeaponLineup(sets[i], $"yeni{i + 1}_", false);
-        // 0.68.0: Yavuz'un Tripo silahları.
+        // 0.69.0: Yavuz'un Tripo silahları.
         await WeaponLineup(new (CharacterClass, Faction, string, string, string)[]
         {
             (W, H, "kilic_runlu", "#6a8ae0", "Rünlü Kılıç"), (W, E, "balta_kizil", "#c04050", "Kızıl Balta (eşyasız)"),
@@ -3425,7 +3425,7 @@ public partial class DevAutomation : Node
         }, "yeni4_", false);
     }
 
-    /// 0.68.0 Tripo süsleri, sunucusuz: Nature.Model ile (oyundaki malzeme), Decor ölçeklerinin ortasında; yanlarında 1,85 m'lik
+    /// 0.69.0 Tripo süsleri, sunucusuz: Nature.Model ile (oyundaki malzeme), Decor ölçeklerinin ortasında; yanlarında 1,85 m'lik
     /// bir karakter boyunda direk ölçü için.
     async Task DecorLineup()
     {

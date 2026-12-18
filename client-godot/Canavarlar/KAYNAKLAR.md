@@ -88,7 +88,7 @@ Hepsi iskeletsiz; hareket `MonsterView` kodundan ("iki"). Komutlar:
 `python canavar.py -- <Corpulent_Fiend.fbx> <png> fiend.glb 8000 2.0 0 sisko_iblis` + `python kopuk_temizle.py -- fiend.glb curuk_zombi.glb 0.1`,
 `python mixamo_statik.py -- Mutant.fbx kara_cam_muhafiz.glb 1.9 kara_cam_muhafiz`.
 
-## Aralık 2026 dördüncü paket (istemci 0.68.0, Yavuz'un Tripo modelleri)
+## Aralık 2026 dördüncü paket (istemci 0.69.0, Yavuz'un Tripo modelleri)
 
 | Dosya | Kaynak | Üçgen | Kullanan canavarlar |
 |---|---|---|---|

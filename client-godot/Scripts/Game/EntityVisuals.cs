@@ -90,7 +90,7 @@ public partial class MonsterView : Node3D
         ["curuk_zombi"] = new("curuk_zombi", 0.95f, "iki"),
         ["kara_cam_muhafiz"] = new("kara_cam_muhafiz", 0.85f, "iki"),
         ["kara_cam_kolosu"] = new("kara_cam_muhafiz", 0.85f, "iki", new Color(0.8f, 0.75f, 0.95f)),
-        // Aralık 2026 dördüncü paket (Yavuz'un Tripo modelleri, istemci 0.68.0): taş golem (dosyada 2,0 m),
+        // Aralık 2026 dördüncü paket (Yavuz'un Tripo modelleri, istemci 0.69.0): taş golem (dosyada 2,0 m),
         // ogre (2,0 m), kobra (başı kalkık, 0,9 m). Kül Dağları'nın golem/devleri taş golemin renk tonlarıdır.
         ["komur_golemi"] = new("tas_golem", 1.0f, "iki", new Color(0.62f, 0.6f, 0.58f)),
         ["lav_golemi"] = new("tas_golem", 1.0f, "iki", new Color(1.3f, 0.82f, 0.62f)),
