@@ -71,6 +71,24 @@ func (fx *effects) addBuff(e effect, now time.Time) bool {
 	return true
 }
 
+// buffLocked: aynı türden SC ile Şifacı buff'ı birbirini kilitler (Can SC ↔ Kutsama, Defans SC ↔ Koruma Duası;
+// Yavuz isteği 18.12.2026). Karşı etki üstteyse kind basılamaz.
+func (fx *effects) buffLocked(kind string, now time.Time) bool {
+	o := gamedata.BuffLockedBy(kind)
+	return o != "" && fx.has(o, now)
+}
+
+// sumPos: türün artı değerli etkilerinin toplamı (Savaş Narası; Lanet gibi eksi etkiler sayılmaz).
+func (fx *effects) sumPos(kind string, now time.Time) float64 {
+	var s float64
+	for _, e := range fx.list {
+		if e.kind == kind && e.value > 0 && now.Before(e.until) {
+			s += e.value
+		}
+	}
+	return s
+}
+
 // buffSum: bir buff tipinin üstteki değeri (tip başına en fazla bir buff olur).
 func (fx *effects) buffSum(group string, now time.Time) float64 {
 	var s float64
@@ -230,7 +248,7 @@ func (w *World) applyEffect(caster *Player, target *Entity, fx *effects, se game
 		if caster != nil {
 			e.source = caster.ID
 		}
-		if !fx.addBuff(e, now) {
+		if fx.buffLocked(se.Tur, now) || !fx.addBuff(e, now) {
 			return false
 		}
 		syncFx(target, fx, now)

@@ -329,6 +329,15 @@ func (w *World) buffSkill(p *Player, sk *gamedata.Skill, targetID uint32, rng fl
 		}
 		targets = []*Player{t}
 	}
+	// Hedefte aynı türden SC varken Şifacı buff'ı basılmaz; MP ve bekleme harcanmaz (Yavuz isteği 18.12.2026).
+	if len(targets) == 1 {
+		for _, se := range sk.Etkiler {
+			if targets[0].fx.buffLocked(se.Tur, now) {
+				w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "Hedefte parşömen etkisi var, buff verilemedi")
+				return
+			}
+		}
+	}
 	w.spendSkill(p, sk, now)
 	for _, t := range targets {
 		if sk.Temizle {

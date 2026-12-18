@@ -245,7 +245,7 @@ yetenekler:
     carpan: 0
     etkiler:
       - { tur: saldiri, oran: 0.1, sure: 20 }
-    aciklama: "8 m içindeki dostların saldırısı 20 sn %10 artar."
+    aciklama: "8 m içindeki dostların saldırısı 20 sn %10 artar. Atak SC ile üst üste binmez."
   - kod: atilim
     ad: Atılım
     sinif: savasci
@@ -513,7 +513,7 @@ yetenekler:
 
   # ---- Sağlıkçı (4.1) ----
   # Şifacı'nın buff'ları (Yavuz isteği 17.12.2026): yalnız Can ve Defans; değerleri Can SC / Defans SC ile aynı
-  # (genel.yaml → buff), Can SC ile Can buff'ı, Defans SC ile Defans buff'ı üst üste binmez.
+  # (genel.yaml → buff), Can SC ile Can buff'ı, Defans SC ile Defans buff'ı birbirini kilitler (Yavuz isteği 18.12.2026).
   - kod: kutsama
     ad: Kutsama
     sinif: saglikci
@@ -527,8 +527,8 @@ yetenekler:
     alan: tek
     carpan: 0
     etkiler:
-      - { tur: sifaci_can, sure: 600 }  # Claude önerisi 17.12.2026, iç testte ayarlanacak (önce Dayanıklılık +%10, 30 dk)
-    aciklama: "Can buff'ı: bir dostun (ya da kendinin) azami canı 10 dk +1800. Can SC ile üst üste binmez."
+      - { tur: sifaci_can }  # süre genel.yaml → buff.skill_sure_dk (önce Dayanıklılık +%10, 30 dk)
+    aciklama: "Can buff'ı: bir dostun (ya da kendinin) azami canı 10 dk +1800. Hedefte Can SC varken verilemez."
   - kod: koruma_duasi
     ad: Koruma Duası
     sinif: saglikci
@@ -542,8 +542,8 @@ yetenekler:
     alan: tek
     carpan: 0
     etkiler:
-      - { tur: sifaci_defans, sure: 600 }  # Claude önerisi 17.12.2026, iç testte ayarlanacak
-    aciklama: "Defans buff'ı: bir dostun (ya da kendinin) defansı 10 dk +150. Defans SC ile üst üste binmez."
+      - { tur: sifaci_defans }  # süre genel.yaml → buff.skill_sure_dk
+    aciklama: "Defans buff'ı: bir dostun (ya da kendinin) defansı 10 dk +150. Hedefte Defans SC varken verilemez."
   - kod: isik_kalkani
     ad: Işık Kalkanı
     sinif: saglikci

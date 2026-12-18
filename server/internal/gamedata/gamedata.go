@@ -256,10 +256,19 @@ type Genel struct {
 
 // BuffKurali: buff parşömenleri (SC) ve Şifacı'nın Can/Defans buff'ları. Açıklamalar genel.yaml → buff.
 type BuffKurali struct {
-	Sure      float64 `yaml:"sure"`       // saniye; SC'ler ve Şifacı buff'ları
-	AtakOrani float64 `yaml:"atak_orani"` // Atak SC: fiziksel saldırı bu oranda artar (0.10 = %10)
-	Can       int32   `yaml:"can"`        // Can SC ve Şifacı Can buff'ı: azami cana eklenen
-	Defans    int32   `yaml:"defans"`     // Defans SC ve Şifacı Defans buff'ı: defansa (zırh) eklenen
+	ScSureDk    float64 `yaml:"sc_sure_dk"`    // dakika; buff parşömenleri (Atak/Defans/Can SC ve düello sürümleri)
+	SkillSureDk float64 `yaml:"skill_sure_dk"` // dakika; Şifacı'nın Kutsama ve Koruma Duası buff'ları
+	AtakOrani   float64 `yaml:"atak_orani"`    // Atak SC: fiziksel saldırı bu oranda artar (0.10 = %10)
+	Can         int32   `yaml:"can"`           // Can SC ve Şifacı Can buff'ı: azami cana eklenen
+	Defans      int32   `yaml:"defans"`        // Defans SC ve Şifacı Defans buff'ı: defansa (zırh) eklenen
+}
+
+// Duration: buff etkisinin süresi (saniye): SC'ler sc_sure_dk, Şifacı buff'ları skill_sure_dk.
+func (b BuffKurali) Duration(fx string) float64 {
+	if IsScrollBuff(fx) {
+		return b.ScSureDk * 60
+	}
+	return b.SkillSureDk * 60
 }
 
 // Value: buff etkisinin değeri (oran ya da sabit).
@@ -559,6 +568,25 @@ func BuffGroup(fx string) string {
 		return BuffCan
 	case FxScDefans, FxSifaciDefans:
 		return BuffDefans
+	}
+	return ""
+}
+
+// IsScrollBuff: etki buff parşömeninden (SC) mi geliyor.
+func IsScrollBuff(fx string) bool { return fx == FxScAtak || fx == FxScCan || fx == FxScDefans }
+
+// BuffLockedBy: aynı türden SC ile Şifacı buff'ı birbirini kilitler (Can SC ↔ Kutsama, Defans SC ↔ Koruma Duası):
+// fx'in basılmasını engelleyen karşı etki; yoksa "" (Atak SC'nin Şifacı karşılığı yok).
+func BuffLockedBy(fx string) string {
+	switch fx {
+	case FxScCan:
+		return FxSifaciCan
+	case FxSifaciCan:
+		return FxScCan
+	case FxScDefans:
+		return FxSifaciDefans
+	case FxSifaciDefans:
+		return FxScDefans
 	}
 	return ""
 }
@@ -1490,7 +1518,15 @@ func Load(dir string) (*Data, error) {
 		default:
 			bad("yetenekler.yaml: %s: tur %q olamaz (hasar, iyilestirme, guclendirme, zayiflatma, hareket, diriltme)", s.Kod, s.Tur)
 		}
-		for _, e := range s.Etkiler {
+		for i := range s.Etkiler {
+			e := &s.Etkiler[i]
+			if BuffGroup(e.Tur) != "" {
+				// Şifacı buff'larının süresi genel.yaml → buff.skill_sure_dk'dan gelir; yetenekler.yaml'a yazılmaz.
+				if e.Sure != 0 {
+					bad("yetenekler.yaml: %s: %s etkisinin süresi genel.yaml → buff'ta, sure yazılmaz", s.Kod, e.Tur)
+				}
+				e.Sure = d.Genel.Buff.Duration(e.Tur)
+			}
 			if !slices.Contains(EffectTypes, e.Tur) {
 				bad("yetenekler.yaml: %s: etki %q tanınmıyor (%s)", s.Kod, e.Tur, strings.Join(EffectTypes, ", "))
 			}
@@ -1839,8 +1875,8 @@ func Load(dir string) (*Data, error) {
 	if g.PvP.HasarCarpani == 0 {
 		g.PvP.HasarCarpani = 1
 	}
-	if g.Buff.Sure <= 0 || g.Buff.AtakOrani < 0 || g.Buff.Can < 0 || g.Buff.Defans < 0 {
-		bad("genel.yaml: buff: sure 0'dan büyük, atak_orani, can ve defans eksi olmamalı")
+	if g.Buff.ScSureDk <= 0 || g.Buff.SkillSureDk <= 0 || g.Buff.AtakOrani < 0 || g.Buff.Can < 0 || g.Buff.Defans < 0 {
+		bad("genel.yaml: buff: sc_sure_dk ve skill_sure_dk 0'dan büyük, atak_orani, can ve defans eksi olmamalı")
 	}
 	if g.PvP.IyilestirmeCarpani == 0 {
 		g.PvP.IyilestirmeCarpani = 1
