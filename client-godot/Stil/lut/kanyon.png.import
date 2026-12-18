@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://blhufdut7mkef"
+path="res://.godot/imported/kanyon.png-99a60cc6f07b4d9b47f27a67d7b2f633.image"
+
+[deps]
+
+source_file="res://Stil/lut/kanyon.png"
+dest_files=["res://.godot/imported/kanyon.png-99a60cc6f07b4d9b47f27a67d7b2f633.image"]
+
+[params]
+

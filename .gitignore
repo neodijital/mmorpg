@@ -33,6 +33,7 @@ tools/*
 !tools/gorev-dengesi/
 !tools/canavar-modelleri/
 !tools/gorsel-olcum/
+!tools/lut/
 
 # Godot projesinin proje/çözüm dosyaları depoda kalmalı
 !client-godot/*.csproj

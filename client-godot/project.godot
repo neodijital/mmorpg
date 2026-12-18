@@ -82,6 +82,14 @@ stil_kalite={
 "type": "float",
 "value": 1.0
 }
+stil_gunes_yon={
+"type": "vec3",
+"value": Vector3(0.37, 0.64, 0.68)
+}
+stil_huzme={
+"type": "vec4",
+"value": Vector4(1, 0.9, 0.7, 0)
+}
 cimen_merkez={
 "type": "vec3",
 "value": Vector3(0, 0, 0)
