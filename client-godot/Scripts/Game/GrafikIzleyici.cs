@@ -54,6 +54,9 @@ public partial class GrafikIzleyici : Node
     /// İlk girişteki ölçüm bekliyor ya da sürüyor mu?
     public bool OlcumSuruyor => _olcum != Olcum.Yok;
 
+    /// Ölçüm şu an Yüksek kademeyi deniyor mu? (Fotoğraf modu bu sırada açılmaz.)
+    public bool OlcumAktif => _olcum is Olcum.Isiniyor or Olcum.Olcuyor;
+
     /// Son okunan termal durum (-1 okunamıyor). Test ve günlük için.
     public int SonIsi { get; private set; } = -1;
 
@@ -109,6 +112,8 @@ public partial class GrafikIzleyici : Node
     public override void _Process(double delta)
     {
         if (_kapali) return;
+        // Fotoğraf modu en yüksek kaliteye geçer: ölçüm ve düşük FPS sorusu o sırada beklesin.
+        if (FotoModu.Acik) { Sifirla(); return; }
         var ui = GameUI.Instance;
         bool oyunda = ui != null && ui.InGame && NetworkManager.Instance?.Client?.State == ClientState.InWorld;
 

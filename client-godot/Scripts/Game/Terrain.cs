@@ -470,6 +470,7 @@ public static class Terrain
     {
         if (m.Terrain == null || m.Terrain.Size <= 0 || !_started.Add(m.Id)) return;
         var t = new TerrainMap(m.Id, m.Min.X, m.Terrain);
+        int nesil = _nesil;
         Task.Run(() =>
         {
             try
@@ -478,10 +479,21 @@ public static class Terrain
                 t.Compute();
                 var (fb, fh) = t.Fingerprint();
                 GD.Print($"[Arazi] harita {t.MapId}: {sw.ElapsedMilliseconds} ms, parmak izi {fb} {fh:F6}");
-                _done.Enqueue(t);
+                if (nesil == _nesil) _done.Enqueue(t);   // bu arada Sifirla çağrıldıysa eski veri
             }
             catch (Exception e) { GD.PrintErr($"[Arazi] harita {t.MapId}: {e}"); }
         });
+    }
+
+    static volatile int _nesil;
+
+    /// Bütün arazileri unut (giriş ekranının önbellek verisi sunucununkinden farklı çıktı: WorldBuilder.Yenile).
+    public static void Sifirla()
+    {
+        _nesil++;
+        lock (_maps) _maps.Clear();
+        _started.Clear();
+        while (_done.TryDequeue(out _)) { }
     }
 
     /// Hesabı biten haritaları devreye alır (ana iş parçacığında, her karede çağrılır).

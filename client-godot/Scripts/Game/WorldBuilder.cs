@@ -35,9 +35,14 @@ public partial class WorldBuilder : Node3D
     public override void _EnterTree() => _instance = this;
     bool _prebuilt;
 
+    /// Kurulan dünyanın verisinin parmak izi (DunyaOnbellek.Anahtar): sunucudan gelen veri farklıysa baştan kurulur.
+    string _anahtar;
+
     public override void _Ready()
     {
         BuildEnvironment();
+        var client = NetworkManager.Instance?.Client;
+        if (client != null) client.OnGameData += YeniVeri;
 
         if (ResourceLoader.Exists(MapScenePath))
         {
@@ -45,6 +50,38 @@ public partial class WorldBuilder : Node3D
             AddChild(map.Instantiate());
             return;
         }
+    }
+
+    public override void _ExitTree()
+    {
+        var client = NetworkManager.Instance?.Client;
+        if (client != null) client.OnGameData -= YeniVeri;
+    }
+
+    /// Bu harita kuruldu mu? (Giriş kamerası rotasının haritası hazır olunca başlar.)
+    public static bool Kuruldu(int mapId) => _instance != null && _instance._built.Contains(mapId);
+
+    /// Sunucudan oyun verisi geldi (oyuna giriş): giriş ekranı için önbelleğe yaz. Dünya önbellekteki eski veriyle
+    /// kurulduysa (uygulama güncellenmeden sunucunun haritaları değiştiyse) baştan kur.
+    void YeniVeri(Mmo.Net.Proto.GameData d)
+    {
+        DunyaOnbellek.Kaydet(d);
+        var k = DunyaOnbellek.Anahtar(d);
+        if (_anahtar != null && _anahtar != k)
+        {
+            GD.Print("[Giriş] sunucunun haritaları önbellektekinden farklı: dünya baştan kuruluyor");
+            Yenile();
+        }
+        _anahtar = k;
+    }
+
+    void Yenile()
+    {
+        Terrain.Sifirla();
+        foreach (var c in GetChildren())
+            if (c.Name.ToString().StartsWith("Harita")) c.QueueFree();
+        _built.Clear();
+        YakinCimen.Instance?.BolgeleriTemizle();
     }
 
     /// Gökyüzü, güneş, sis ve ortam ışığı tek yerden (Stil.cs → StilOrtam): her bölgenin paleti
@@ -64,6 +101,7 @@ public partial class WorldBuilder : Node3D
             _mapCheck = 0.5;
             if (GameDB.Ready)
             {
+                _anahtar ??= DunyaOnbellek.Anahtar(NetworkManager.Instance?.Client?.Data ?? GameDB.Onizleme);
                 foreach (var m in GameDB.Maps)
                 {
                     if (m.Terrain != null) Terrain.Start(m);          // arka planda hesaplanır, bitince kurulur
@@ -126,9 +164,9 @@ public partial class WorldBuilder : Node3D
         // Şehirde fener direkleri (CityDecor.cs). Hazır kalede fenerler kale_kur.py'nin yerlerinde (Island.cs).
         if (city.HasValue && !(terrain != null && terrain.HasHeightmap && Island.HasCitadel))
             CityDecor.Build(node, city.Value, Mathf.Max(12f, m.CityRadius * 0.4f), th.PathWidth,
-                NetworkManager.Instance?.Client?.Data?.City, m.Castle, gates);
+                GameDB.City, m.Castle, gates);
         // Pazar meydanı (şehrin bulunduğu haritada).
-        var cityDef = NetworkManager.Instance?.Client?.Data?.City;
+        var cityDef = GameDB.City;
         if (cityDef?.BazaarCenter != null && cityDef.BazaarCenter.X >= m.Min.X && cityDef.BazaarCenter.X <= m.Max.X
             && cityDef.BazaarCenter.Z >= m.Min.Z && cityDef.BazaarCenter.Z <= m.Max.Z)
             Bazaar.Build(node, cityDef);
