@@ -333,7 +333,7 @@ func (w *World) buffSkill(p *Player, sk *gamedata.Skill, targetID uint32, rng fl
 	if len(targets) == 1 {
 		for _, se := range sk.Etkiler {
 			if targets[0].fx.buffLocked(se.Tur, now) {
-				w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "Hedefte parşömen etkisi var, buff verilemedi")
+				w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "Hedefte Scroll etkisi var, buff verilemedi")
 				return
 			}
 		}

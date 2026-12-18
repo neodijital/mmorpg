@@ -497,7 +497,7 @@ public partial class ItemPopup : PanelContainer
         _icon.Texture = GameDB.ItemIcon(itemId);
         _icon.Visible = _icon.Texture != null;
         string cmp = compare ? GameDB.CompareEquipped(it, plus) : "";
-        footer ??= it != null && it.SellPrice > 0 ? $"[color=#a0a4ad]Tüccara satış: {it.SellPrice} Gold[/color]" : "";
+        footer ??= it != null && it.SellPrice > 0 ? $"[color=#a0a4ad]Tüccara satış: {GameDB.SellPrice(it, plus)} Gold[/color]" : "";
         _text.Text = $"[b]{GameDB.ColoredName(itemId, plus)}[/b]" +
                      (count > 1 ? $"  x{count}" : "") + "\n" + GameDB.Describe(it, plus) +
                      (cmp != "" ? "\n" + cmp : "") + (footer != "" ? "\n" + footer : "");
@@ -623,6 +623,7 @@ public partial class InventoryWindow : GameWindow
         if (OnSellToMarket != null) acts.Add(("Pazara Koy", () => OnSellToMarket(idx)));
         bool nearSmith = PlayerCombat.Instance?.NearNpc("demirci") ?? false;
         if (nearSmith && GameDB.Upgradable(it)) acts.Add(("Yükselt", () => GameUI.Instance?.Hud.OpenSmith(idx)));
+        else if (nearSmith && GameDB.Mergeable(it) && s.Plus < GameDB.MergeMax(it)) acts.Add(("Birleştir", () => GameUI.Instance?.Hud.OpenSmith(idx)));
         acts.Add(("Sil", () => AskDelete(idx)));
         Popup.Show(s.ItemId, s.Count, acts, s.Plus);
     }
@@ -1097,12 +1098,13 @@ public partial class ShopWindow : GameWindow
                 if (it == null || it.SellPrice <= 0) continue;
                 int slot = st.Slot, cnt = st.Count, plus = st.Plus;
                 var iid = st.ItemId;
-                Card(st.ItemId, st.Count, st.Plus, $"Tanesi {Gold(it.SellPrice)}", null, () =>
+                long price = GameDB.SellPrice(it, plus);
+                Card(st.ItemId, st.Count, st.Plus, $"Tanesi {Gold(price)}", null, () =>
                 {
                     var acts = new List<(string, Action)> { ("1 Sat", () => Client.ShopSell(slot, 1)) };
                     if (cnt > 1) acts.Add(($"Hepsini Sat ({cnt})", () => Client.ShopSell(slot, cnt)));
                     Popup?.Show(iid, cnt, acts, plus,
-                        $"[color=#e0a838]Tüccar tanesine {Gold(it.SellPrice)} verir" + (cnt > 1 ? $" (hepsi: {Gold(it.SellPrice * cnt)})" : "") + "[/color]");
+                        $"[color=#e0a838]Tüccar tanesine {Gold(price)} verir" + (cnt > 1 ? $" (hepsi: {Gold(price * cnt)})" : "") + "[/color]");
                 });
                 n++;
             }

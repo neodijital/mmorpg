@@ -29,6 +29,8 @@ Dosyalar:
 | `esyalar.yaml` | İksirler, silahlar, zırhlar, nadir ve unique eşyalar, parşömenler ve fiyatları |
 | `havuzlar.yaml` | Bossların "listeden bir" unique eşya havuzları (kademe 1-2-3) |
 | `yukseltme.yaml` | Eşya basma (+1…+10): başarı oranları, yanma, kademeler ve hangi basamakta hangi parşömenin gerektiği |
+| `birlestirme.yaml` | Takı birleştirme (Demirci): 3 aynı nadir/unique takı + Accessory Scroll → bir üst artı, sınırlar, artı yüzdeleri, satış çarpanı |
+| `setler.yaml` | Temel, Kahraman, Efsane unique setlerinin parçaları ve 2-5 parça bonusları |
 
 İçerik planı (kurgu belgesi 13. bölüm): kademe eşyaları, takılar, Bölge 1-4 canavarları ve nadir
 eşyaları `scripts/icerik_uret.py` ile üretildi. Üretilen satırlar dosyaların sonunda

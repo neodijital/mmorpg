@@ -14,12 +14,12 @@ bazılarına köşede küçük bir ikinci ikon (rozet) kondu. Üretim aracı ve 
 |---|---|---|
 | Caro Asercion | — | 2 |
 | DarkZaitzev | http://darkzaitzev.deviantart.com | 3 |
-| Delapouite | https://delapouite.com | 80 |
+| Delapouite | https://delapouite.com | 75 |
 | Kier Heyl | — | 1 |
-| Lorc | https://lorcblog.blogspot.com | 112 |
+| Lorc | https://lorcblog.blogspot.com | 106 |
 | Lucas | — | 4 |
 | Sbed | https://opengameart.org/content/95-game-icons | 2 |
-| Skoll | — | 8 |
+| Skoll | — | 7 |
 | Sparker | http://citizenparker.com | 1 |
 | Willdabeast | http://wjbstories.blogspot.com | 2 |
 
@@ -76,10 +76,11 @@ Lisans metni: https://creativecommons.org/licenses/by/3.0/legalcode
 | Gümüş Nal Kolye | `tulpar_nali_kolye.png` | [horseshoe](https://game-icons.net/1x1/delapouite/horseshoe.html) (Delapouite) |  |
 | Yılan Pulu Küpe | `sahmeran_kupesi.png` | [drop-earrings](https://game-icons.net/1x1/delapouite/drop-earrings.html) (Delapouite) | [snake](https://game-icons.net/1x1/lorc/snake.html) (Lorc) |
 | Dev Kemik Yüzük | `tepegoz_yuzugu.png` | [skull-ring](https://game-icons.net/1x1/lorc/skull-ring.html) (Lorc) |  |
-| Hafif Yükseltme Parşömeni | `hafif_parsomen.png` | [scroll-unfurled](https://game-icons.net/1x1/lorc/scroll-unfurled.html) (Lorc) |  |
-| Orta Yükseltme Parşömeni | `orta_parsomen.png` | [tied-scroll](https://game-icons.net/1x1/lorc/tied-scroll.html) (Lorc) |  |
-| Yüksek Yükseltme Parşömeni | `yuksek_parsomen.png` | [scroll-quill](https://game-icons.net/1x1/delapouite/scroll-quill.html) (Delapouite) |  |
-| Yüce Yükseltme Parşömeni | `yuce_parsomen.png` | [scroll-unfurled](https://game-icons.net/1x1/lorc/scroll-unfurled.html) (Lorc) | [rainbow-star](https://game-icons.net/1x1/lorc/rainbow-star.html) (Lorc) |
+| Low Class Upgrade Scroll | `hafif_parsomen.png` | [scroll-unfurled](https://game-icons.net/1x1/lorc/scroll-unfurled.html) (Lorc) |  |
+| Middle Class Upgrade Scroll | `orta_parsomen.png` | [tied-scroll](https://game-icons.net/1x1/lorc/tied-scroll.html) (Lorc) |  |
+| High Class Upgrade Scroll | `yuksek_parsomen.png` | [scroll-quill](https://game-icons.net/1x1/delapouite/scroll-quill.html) (Delapouite) |  |
+| Superior Class Upgrade Scroll | `yuce_parsomen.png` | [scroll-unfurled](https://game-icons.net/1x1/lorc/scroll-unfurled.html) (Lorc) | [rainbow-star](https://game-icons.net/1x1/lorc/rainbow-star.html) (Lorc) |
+| Accessory Scroll | `birlestirme_parsomen.png` | [scroll-unfurled](https://game-icons.net/1x1/lorc/scroll-unfurled.html) (Lorc) | [diamond-ring](https://game-icons.net/1x1/delapouite/diamond-ring.html) (Delapouite) |
 | Şövalye Kemeri | `alp_kemeri.png` | [belt-armor](https://game-icons.net/1x1/delapouite/belt-armor.html) (Delapouite) | [swords-emblem](https://game-icons.net/1x1/lorc/swords-emblem.html) (Lorc) |
 | Şövalye Küpesi | `alp_kupesi.png` | [earrings](https://game-icons.net/1x1/delapouite/earrings.html) (Delapouite) | [swords-emblem](https://game-icons.net/1x1/lorc/swords-emblem.html) (Lorc) |
 | Şövalye Yüzüğü | `alp_yuzugu.png` | [power-ring](https://game-icons.net/1x1/delapouite/power-ring.html) (Delapouite) | [swords-emblem](https://game-icons.net/1x1/lorc/swords-emblem.html) (Lorc) |
