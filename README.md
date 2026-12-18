@@ -333,6 +333,10 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   Koruma Tılsımı (çevrimdışıysa teslimata). Menüdeki **Etkinlikler** penceresi bütün etkinlikleri listeler: önce
   katıldıkların, sonra yaklaşanlar en yakından itibaren (saatler İstanbul saati). Hızlı deneme: sunucu
   `DIYARLAR_DUELLO_TEST=1` (+`_KAYIT_SN`, `_TUR_SN`), rakip `bot -n 1 -version 7 -fight=false -duello`, istemci `--oto-test --duello`.
+- **Ekipman yuvaları krokiye göre (0.66.0, Yavuz 18.12.2026):** karakter penceresinde de çantada da takılı eşyalar ortada
+  dönen 3B karakterin iki yanında: solda yukarıdan aşağı Kask, Zırh, Eldiven, Çizme, Silah; sağda yan yana iki Küpe, altında
+  Kolye ve Kemer, en altta yan yana iki Yüzük (`client-godot/Scripts/UI/EquipDoll.cs`). Çantadaki eski 4 sütunlu "Takılı"
+  ızgarası kalktı; eşyayı çantadan karaktere sürükleyince takılır, yuvaya dokununca "Çıkar".
 - **Düello: eşit puan ve maç iksirleri (0.65.0, Yavuz 18.12.2026):** maçta karakterin kendi serbest puanları sayılmaz,
   "dağıtılacak puan" uyarısı çıkmaz ve puan dağıtılamaz. Herkes 60. seviyede, 118 serbest puanı güç/çeviklik/zekâ/dayanıklılığa
   eşit dağıtılmış (97/97/98/114) bir karakter gibidir; can, mana, saldırı, zırh bu özelliklerden dört sınıfın formülüyle

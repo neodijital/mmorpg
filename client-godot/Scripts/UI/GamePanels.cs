@@ -514,17 +514,10 @@ public partial class InventoryWindow : GameWindow
 {
     public ItemPopup Popup;
     public Action<int> OnSellToMarket; // pazara koy (pazar penceresi)
-    readonly ItemSlot[] _equip = new ItemSlot[12];
+    EquipDoll _doll;
     readonly List<ItemSlot> _slots = new List<ItemSlot>();
     GridContainer _grid;
     Label _gold;
-
-    static readonly EquipSlot[] EquipOrder =
-    {
-        EquipSlot.EquipHelmet, EquipSlot.EquipNecklace, EquipSlot.EquipEarring1, EquipSlot.EquipEarring2,
-        EquipSlot.EquipWeapon, EquipSlot.EquipArmor, EquipSlot.EquipGloves, EquipSlot.EquipBelt,
-        EquipSlot.EquipRing1, EquipSlot.EquipRing2, EquipSlot.EquipBoots,
-    };
 
     public InventoryWindow() : base("Çanta", new Vector2(1500, 860))
     {
@@ -533,22 +526,11 @@ public partial class InventoryWindow : GameWindow
         h.SizeFlagsVertical = SizeFlags.ExpandFill;
         Body.AddChild(h);
 
-        // Sol: takılı eşyalar.
+        // Sol: takılı eşyalar, karakter penceresindekiyle aynı düzen (ortada karakter, yuvalar krokiye göre: EquipDoll).
         var left = new VBoxContainer();
         h.AddChild(left);
-        UiKit.Label(left, "Takılı", UiTheme.FontSmall, UiTheme.TextDim);
-        var eg = new GridContainer { Columns = 4 };
-        eg.AddThemeConstantOverride("h_separation", 8);
-        eg.AddThemeConstantOverride("v_separation", 8);
-        left.AddChild(eg);
-        foreach (var s in EquipOrder)
-        {
-            var slot = new ItemSlot(130) { EmptyText = GameDB.SlotName(s), Group = "takili", Index = (int)s };
-            var es = s;
-            slot.Tapped += () => EquipPressed(es);
-            eg.AddChild(slot);
-            _equip[(int)s] = slot;
-        }
+        _doll = new EquipDoll(500);
+        left.AddChild(_doll);
         _gold = UiKit.Label(left, "", UiTheme.FontNormal, UiTheme.Accent);
         // Çöp kutusu: tüccara gidemeyen oyuncu eşyayı buraya sürükleyip çantasından siler (onay sorulur).
         // Gold'un altında durur; çanta ızgarasının hemen altında olsaydı sürüklerken ızgara kendiliğinden kayardı.
@@ -601,14 +583,12 @@ public partial class InventoryWindow : GameWindow
         int size = inv?.Size > 0 ? inv.Size : 30;
         EnsureSlots(size);
         foreach (var s in _slots) s.Set(null, 0);
-        foreach (var e in _equip) e?.Set(null, 0);
         if (inv != null)
         {
             foreach (var st in inv.Items)
                 if (st.Slot >= 0 && st.Slot < _slots.Count) _slots[st.Slot].Set(st.ItemId, st.Count, st.Plus);
-            foreach (var eq in inv.Equipped)
-                if ((int)eq.Slot < _equip.Length && _equip[(int)eq.Slot] != null) _equip[(int)eq.Slot].Set(eq.ItemId, 1, eq.Plus);
         }
+        _doll.Refresh();
         _gold.Text = Gold(Client.Me?.Gold ?? 0);
     }
 
@@ -670,13 +650,6 @@ public partial class InventoryWindow : GameWindow
             var it = GameDB.Item(src.ItemId);
             if (it != null && it.EquipSlot != EquipSlot.EquipNone) Client.UseItem(src.Index);
         }
-    }
-
-    void EquipPressed(EquipSlot slot)
-    {
-        var s = _equip[(int)slot];
-        if (string.IsNullOrEmpty(s.ItemId)) return;
-        Popup.Show(s.ItemId, 1, new[] { ("Çıkar", (Action)(() => Client.Unequip(slot))) }, s.Plus, compare: false);
     }
 }
 
