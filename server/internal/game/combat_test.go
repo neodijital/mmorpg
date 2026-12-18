@@ -110,16 +110,16 @@ func TestLevelUp(t *testing.T) {
 	w := testWorld()
 	p, _ := join(t, w, 1, "Ayse", 100, 100)
 	w.addXP(p, w.data.XPNeeded(1)+w.data.XPNeeded(2)+5)
-	if p.Level != 3 || p.exp != 5 || w.freePoints(p) != 4 || p.HP != p.MaxHP {
+	if p.Level != 3 || p.exp != 5 || w.freePoints(p) != 8 || p.HP != p.MaxHP {
 		t.Fatalf("seviye %d xp %d puan %d", p.Level, p.exp, w.freePoints(p))
 	}
 	atk := p.dv.Attack
-	w.handleAddStat(p, &pb.AddStatRequest{Stat: pb.StatType_STAT_STR, Amount: 4})
-	if p.dv.Attack != atk+8 || w.freePoints(p) != 0 {
+	w.handleAddStat(p, &pb.AddStatRequest{Stat: pb.StatType_STAT_STR, Amount: 8})
+	if p.dv.Attack != atk+16 || w.freePoints(p) != 0 {
 		t.Fatal("Güç puanı saldırıyı artırmalı")
 	}
 	w.handleAddStat(p, &pb.AddStatRequest{Stat: pb.StatType_STAT_STR, Amount: 1})
-	if p.alloc.Guc != 4 {
+	if p.alloc.Guc != 8 {
 		t.Fatal("puan yokken eklenmemeli")
 	}
 }

@@ -222,6 +222,8 @@ namespace Mmo.Net
             SendGame(new Envelope { ShopSellReq = new ShopSellRequest { Slot = slot, Count = count } });
         public void AddStat(StatType stat, int amount) =>
             SendGame(new Envelope { AddStatReq = new AddStatRequest { Stat = stat, Amount = amount } });
+        /// Kâhya'da Gold karşılığı bütün dağıtılmış puanları geri alır (fiyat Me.StatResetPrice).
+        public void ResetStats() => SendGame(new Envelope { StatResetReq = new StatResetRequest() });
         public void Revive() => SendGame(new Envelope { ReviveReq = new ReviveRequest() });
         public void OpenChest(uint id) => SendGame(new Envelope { OpenChestReq = new OpenChestRequest { ChestId = id } });
         public void TakeChest(uint id, int index, bool gold = false) =>

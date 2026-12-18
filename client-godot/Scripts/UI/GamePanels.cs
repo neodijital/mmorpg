@@ -714,7 +714,9 @@ public partial class StatsWindow : GameWindow
     RichTextLabel _side;
     Label _free;
     readonly Dictionary<StatType, RichTextLabel> _values = new Dictionary<StatType, RichTextLabel>();
-    readonly List<Button> _plus = new List<Button>();
+    readonly Dictionary<StatType, Button> _plus = new Dictionary<StatType, Button>();
+    readonly Dictionary<StatType, Label> _hints = new Dictionary<StatType, Label>();
+    readonly Dictionary<StatType, string> _hintText = new Dictionary<StatType, string>();
     EquipDoll _doll;
 
     public StatsWindow() : base("Karakter", new Vector2(1880, 840))
@@ -797,12 +799,13 @@ public partial class StatsWindow : GameWindow
         val.AddThemeFontSizeOverride("normal_font_size", UiTheme.FontNormal);
         val.AddThemeColorOverride("default_color", UiTheme.Accent);
         top.AddChild(val);
-        UiKit.Label(col, hint, UiTheme.FontSmall - 4, UiTheme.TextDim);
+        _hints[st] = UiKit.Label(col, hint, UiTheme.FontSmall - 4, UiTheme.TextDim);
+        _hintText[st] = hint;
         var b = UiKit.Button(row, "+", () => Client.AddStat(st, 1), UiTheme.AccentDark, UiTheme.FontLarge, 76);
         b.CustomMinimumSize = new Vector2(84, 76);
         b.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         _values[st] = val;
-        _plus.Add(b);
+        _plus[st] = b;
     }
 
     /// Takılı eşyalardan gelen toplam bonuslar.
@@ -834,6 +837,18 @@ public partial class StatsWindow : GameWindow
     static string Bonus(int v, string prefix = "+", string suffix = "") =>
         v > 0 ? $"[color={Good}]{prefix}{v}{suffix}[/color]" : v < 0 ? $"[color=#e06060]{v}{suffix}[/color]" : $"[color={Dim}]—[/color]";
 
+    /// 1 puanın etkisi: "Saldırı +2, Kritik +%0,1" (değişmeyenler yazılmaz).
+    static string PreviewText(StatInfo i)
+    {
+        var parts = new List<string>();
+        if (i.DAttack != 0) parts.Add($"Saldırı {i.DAttack:+0;-0}");
+        if (i.DArmor != 0) parts.Add($"Defans {i.DArmor:+0;-0}");
+        if (i.DMaxHp != 0) parts.Add($"Can {i.DMaxHp:+0;-0}");
+        if (i.DMaxMp != 0) parts.Add($"Mana {i.DMaxMp:+0;-0}");
+        if (Mathf.Abs(i.DCrit) >= 0.0005f) parts.Add(($"Kritik +%{i.DCrit * 100:0.0}").Replace('.', ','));
+        return string.Join(", ", parts);
+    }
+
     public override void Refresh()
     {
         if (!Visible) return;
@@ -847,16 +862,31 @@ public partial class StatsWindow : GameWindow
         _info.Text = $"[b]{UiKit.EscapeBb(c.Name)}[/b]  ·  {GameTexts.ClassName(c.Class)}  ·  Seviye {me.Level}\n" +
                      $"[color={Dim}]XP[/color] {xp}     [color={Head}]{Gold(me.Gold)}[/color]";
 
-        void SetStat(StatType st, int total, int gear) =>
-            _values[st].Text = gear != 0 ? $"{total}  [color={Good}][font_size={UiTheme.FontSmall - 2}](eşyadan +{gear})[/font_size][/color]" : total.ToString();
+        // Stat kuralı (kurgu 2): her stat "taban (+eşya)"; taban = otomatik + serbest (sınıra sayılan), eşya ve buff ayrı.
+        // "+" basmadan önce 1 puanın etkisi önizlenir (sunucu hesaplar); stat sınıra gelince "+" kapanır.
         bool duel = Client.InDuel; // maçta sunucu turnuva değerlerini yollar: eşyadan gelen yok sayılır
-        SetStat(StatType.StatStr, me.Str, duel ? 0 : g.Str);
-        SetStat(StatType.StatDex, me.Dex, duel ? 0 : g.Dex);
-        SetStat(StatType.StatInt, me.Int, duel ? 0 : g.Int);
-        SetStat(StatType.StatVit, me.Vit, duel ? 0 : g.Vit);
+        int cap = me.StatCap;
+        StatType[] order = { StatType.StatStr, StatType.StatDex, StatType.StatInt, StatType.StatVit };
+        int[] totals = { me.Str, me.Dex, me.Int, me.Vit };
+        for (int i = 0; i < order.Length; i++)
+        {
+            var st = order[i];
+            var info = !duel && i < me.StatInfo.Count ? me.StatInfo[i] : null;
+            int baseV = info?.Base ?? totals[i];
+            int bonus = totals[i] - baseV;
+            bool atCap = info != null && cap > 0 && baseV >= cap;
+            string capTxt = atCap ? $"  [color=#e0a838][font_size={UiTheme.FontSmall - 2}]sınırda ({cap})[/font_size][/color]" : "";
+            _values[st].Text = (bonus > 0 ? $"{baseV}  [color={Good}][font_size={UiTheme.FontSmall - 2}](+{bonus})[/font_size][/color]"
+                : bonus < 0 ? $"{baseV}  [color=#e06060][font_size={UiTheme.FontSmall - 2}]({bonus})[/font_size][/color]"
+                : baseV.ToString()) + capTxt;
+            string preview = info == null || atCap ? "" : PreviewText(info);
+            _hints[st].Text = preview != "" ? $"{_hintText[st]}  ·  +1 puan: {preview}" : _hintText[st];
+            _plus[st].Disabled = me.FreePoints <= 0 || atCap;
+            _plus[st].Visible = !duel;
+        }
         _free.Text = duel ? "Düello maçı: herkesin puanı eşit dağıtılmış, puan dağıtılmaz"
-            : me.FreePoints > 0 ? $"Dağıtılacak puan: {me.FreePoints}" : "Dağıtılacak puan yok (her seviyede gelir)";
-        foreach (var b in _plus) { b.Disabled = me.FreePoints <= 0; b.Visible = !duel; }
+            : (me.FreePoints > 0 ? $"Dağıtılacak puan: {me.FreePoints}" : "Dağıtılacak puan yok (her seviyede gelir)")
+              + (cap > 0 ? $"  ·  bir stat en çok {cap} (eşya hariç)" : "");
 
         var sb = new System.Text.StringBuilder();
         sb.Append($"[b][color={Head}]Savaş Değerleri[/color][/b]\n[table=4]");

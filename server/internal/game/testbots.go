@@ -233,18 +233,23 @@ func (w *World) spawnTestBot(owner *Player, friendly bool, index int, class pb.C
 	} else {
 		p.Yaw = owner.Yaw + 180
 	}
-	// Serbest puanlar: üçte ikisi ana özelliğe, kalanı Dayanıklılık'a.
+	// Serbest puanlar: üçte ikisi ana özelliğe (stat sınırına kadar), kalanı Dayanıklılık'a (o da sınıra kadar).
 	free := d.FreePointsTotal(level)
 	main := free * 2 / 3
+	base := d.BaseStats(class, level)
+	limit := d.Genel.Stat.Sinir
 	switch d.Classes[class].AnaOzellik {
 	case "guc":
+		main = min(main, max(0, limit-base.Guc))
 		p.alloc.Guc = main
 	case "cev":
+		main = min(main, max(0, limit-base.Cev))
 		p.alloc.Cev = main
 	default:
+		main = min(main, max(0, limit-base.Zeka))
 		p.alloc.Zeka = main
 	}
-	p.alloc.Day = free - main
+	p.alloc.Day = min(free-main, max(0, limit-base.Day))
 	p.inv = NewInventory(d.Genel.Envanter.YuvaSayisi)
 	w.equipBotGear(p, cfg.EsyaSeviyesi, cfg.Arti)
 	b := p.bot

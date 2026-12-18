@@ -361,6 +361,9 @@ message AddStatRequest {
   int32 amount = 2;
 }
 
+// Kâhya'da Gold karşılığı bütün dağıtılmış puanları geri alma (fiyat PlayerState.stat_reset_price).
+message StatResetRequest {}
+
 message ReviveRequest {}
 
 // Yerdeki sandığı aç: sunucu içini ChestContents ile gönderir.
@@ -421,6 +424,21 @@ message PlayerState {
   int64 pvp_week = 20;          // bu haftanın PvP puanı (pazartesi sıfırlanır; kurgu 16.3)
   int64 pvp_total = 21;         // harcanabilir toplam PvP puanı
   repeated int32 effect_ms = 22; // effects ile aynı sırada, her etkinin kalan süresi (ms); 0.51.0+
+  // Stat kuralı (oyun tarzları, 0.71.0+): Güç, Çeviklik, Zekâ, Dayanıklılık sırasıyla dört satır.
+  repeated StatInfo stat_info = 23;
+  int32 stat_cap = 24;          // taban + otomatik + serbest toplamının sınırı (genel.yaml → stat.stat_sinir)
+  int64 stat_reset_price = 25;  // Kâhya'da puan sıfırlamanın bu seviyedeki fiyatı (Gold)
+}
+
+// StatInfo: bir statın eşyasız değeri ve o stata 1 puan basılırsa savaş değerlerinin ne kadar değişeceği
+// (önizleme; sunucu kendi formülüyle hesaplar).
+message StatInfo {
+  int32 base = 1;       // taban + otomatik + serbest (eşya ve buff hariç); stat_cap'e bunun gelmesi sayılır
+  int32 d_attack = 2;
+  int32 d_armor = 3;
+  int32 d_max_hp = 4;
+  int32 d_max_mp = 5;
+  float d_crit = 6;     // 0..1
 }
 
 message ItemStack {
@@ -1309,6 +1327,8 @@ message Envelope {
     // Etkinlikler penceresi (210-211)
     EventListRequest event_list_req = 210;
     EventList event_list = 211;
+    // Stat sıfırlama (220)
+    StatResetRequest stat_reset_req = 220;
   }
 }
 
