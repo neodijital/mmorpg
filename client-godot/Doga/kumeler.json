@@ -38,7 +38,7 @@
         { "ad": "ateş ve kor", "model": null, "boy": 1.2, "donus": "rastgele" },
         { "ad": "ocak taşları", "model": { "varsayilan": "Kit_TasYosun", "kanyon": "Kit_KizilKaya", "kul": "Kit_KizilKaya" }, "tur": "halka", "yaricap": [0.85, 0.95], "parca": 0.6, "kirik": 0.1,
           "boy": [0.45, 0.6], "donus": "rastgele", "golge": false },
-        { "ad": "oturak kütükler", "model": "Kit_Kutuk", "tur": "halka", "yaricap": [2.4, 2.8], "parca": 5.4, "kirik": 0.15,
+        { "ad": "oturak kütükler", "model": { "varsayilan": "Kit_Kutuk", "kanyon": "Kit_KizilKayaYassi", "kul": "Kit_KizilKayaYassi" }, "tur": "halka", "yaricap": [2.4, 2.8], "parca": 5.4, "kirik": 0.15,
           "boy": [0.9, 1.1], "donus": "rastgele" },
         { "ad": "fıçı", "model": "Kit_Fici", "aci": [190, 215], "uzaklik": 3.8, "boy": [0.95, 1.1], "donus": "rastgele", "gomulme": 0.02 },
         { "ad": "fener direği", "model": "Kit_Fener", "aci": [110, 130], "uzaklik": 3.6, "boy": [2.2, 2.5], "donus": { "yone_gore": 180 }, "golge": false, "tema_tonu": false },
