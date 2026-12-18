@@ -1295,6 +1295,9 @@ type Data struct {
 
 	Pools   map[string]*Havuz
 	Upgrade Upgrade
+	Merge   Merge               // birlestirme.yaml (birlestirme.go)
+	Sets    []*ItemSet          // setler.yaml: her sınıfın setleri
+	SetOf   map[string]*ItemSet // eşya kodu → seti
 
 	Boxes map[string]*Box
 
@@ -2117,6 +2120,7 @@ func Load(dir string) (*Data, error) {
 	d.validateSources(bad)
 	d.loadMounts(bad)
 	d.loadDuel(bad)
+	d.loadMergeAndSets(bad)
 	d.loadMapQuests(qf.HaritaGorevleri, bad)
 
 	if len(errs) > 0 {

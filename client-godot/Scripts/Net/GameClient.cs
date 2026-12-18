@@ -3,6 +3,7 @@
 // Olaylar (OnWorldUpdate vb.) her zaman Poll() içinde, yani ana iş parçacığında tetiklenir.
 
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Mmo.Net.Proto;
 
@@ -307,6 +308,14 @@ namespace Mmo.Net
         /// Çantadaki eşyayı Demirci'de bir artı yükseltir.
         public async Task<UpgradeResponse> UpgradeAsync(int slot, bool useCharm = false) =>
             (await GameRequest(new Envelope { UpgradeReq = new UpgradeRequest { Slot = slot, UseCharm = useCharm } })).UpgradeResp;
+
+        /// Takı birleştirme (Demirci): çanta yuvalarındaki aynı takılar + Accessory Scroll.
+        public async Task<MergeResponse> MergeAsync(IEnumerable<int> slots)
+        {
+            var req = new MergeRequest();
+            req.Slots.AddRange(slots);
+            return (await GameRequest(new Envelope { MergeReq = req })).MergeResp;
+        }
 
         /// Geçit taşının listesini iste (yanıt OnGateList).
         public void GateList() => SendGame(new Envelope { GateListReq = new GateListRequest() });

@@ -1,0 +1,30 @@
+# Takı birleştirme (Demirci). Yavuz isteği 18.12.2026; değerler öneri, iç testte ayarlanacak.
+# Aynı kodlu ve aynı artılı 3 takı + 1 Accessory Scroll birleşince o takının bir üst artısı çıkar.
+# Başarı her basamakta %100, takı yanmaz. Takılar çantada olmalı (giyili takı birleşmez).
+# Yalnız esyalar.yaml'da nadir: true ya da unique: true olan takılar birleşir; dükkân ve canavar takıları birleşmez.
+# Demirci ücreti yükseltmedeki kural: takının değeri × yukseltme.yaml → ucret_orani × hedef artı.
+
+# Birleştirmede harcanan eşya (esyalar.yaml'daki kod); her birleştirme 1 tane harcar
+parsomen: birlestirme_parsomen
+
+# Kaç takı birleşir
+adet: 3
+
+# Birleşebilen eşya türleri
+turler: [yuzuk, kupe, kolye, kemer]
+
+# En yüksek artı: unique takı ve nadir (unique olmayan) takı
+unique_en_yuksek: 3
+nadir_en_yuksek: 2
+
+# Artının etkisi: tabana eklenen yüzde, sırayla +1, +2, +3 (birikimli değil, toplam).
+# Yuvarlama tam sayıyla, yarım yukarı (50 × 1,15 = 57,5 → 58). Sıfır olmayan her değer her artıda en az 1 artar.
+stat_saldiri_zirh: [15, 30, 50]       # güç, çeviklik, zekâ, dayanıklılık, saldırı, zırh
+element_direnci: [5, 10, 15]          # alev, buz, yıldırım direnci
+kilic_hancer_savunmasi: [10, 20, 30]  # kılıç ve hançer savunması (yüzde puanı)
+
+# NPC'ye satış fiyatı = değer × satis_carpani^artı × genel.yaml → npc_satis_orani (%25)
+satis_carpani: 3
+
+# Unique takı bu artıya ulaşınca bütün sunucuya duyurulur (yükseltme duyurusu gibi)
+unique_duyuru_artisi: 3
