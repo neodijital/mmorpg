@@ -4,7 +4,12 @@
 #      kutu: yalnız şehirdeki Hazinedar'da açılır (çantada "Aç" yok), içinden çıkanlar kutular.yaml'da yazılı
 #      binek: bineğin mührü; çantada "Bineği Öğren" denince binek karaktere öğrenilir (binekler.yaml)
 #      (yüzük ve küpeden ikişer tane takılır)
-# siniflar: giyebilecek sınıflar (yazmazsan herkes). seviye: gereken en düşük seviye.
+# siniflar: giyebilecek sınıflar (yazmazsan herkes). seviye: gereken en düşük seviye (zırh ve takılar).
+# stat_sarti (yalnız silahlar, zorunlu): silahı takmak için gereken stat, tek girdi: guc, cev, zeka ya da day
+#   (Yavuz kararı 18.12.2026). Karşılaştırılan, karakterin kendi statıdır (başlangıç + seviye artışı + dağıtılan
+#   puan); eşya ve buff/SC'den gelen sayılmaz. Silahlarda seviye takma şartı değil, "eşya seviyesi"dir (yükseltme
+#   parşömeni kademesi, havuzlar, test botları). Silah saldırıyı bu statla büyütür: saldırı = silah + stat × 2.
+#   Normal silah kademeleri her 10 seviyede bir: 1, 10, 20, 30, 40, 50, 60 (şart 0, 45, 80, 115, 150, 185, 200).
 # saldiri / zirh: ekipmanın verdiği saldırı ve zırh. guc / cev / zeka / day: ek özellik puanı.
 # hp / mp: iksirin doldurduğu miktar.
 # fiyat: NPC dükkânından alış fiyatı (Gold). NPC'ye satınca bunun genel.yaml'daki oranı (%25) verilir.
@@ -27,20 +32,15 @@ esyalar:
   - { kod: dev_mana_iksiri,   ad: Dev Mana İksiri,   tur: iksir, mp: 1200, fiyat: 320, dukkanda: true, yigin: 1000, renk: "#06185a" }
 
   # ---------------- Silahlar (dükkân) ----------------
-  - { kod: egitim_kilici,  ad: Eğitim Kılıcı,  tur: silah, siniflar: [savasci], seviye: 1, saldiri: 5, fiyat: 40, dukkanda: true, model: kilic_celik, renk: "#b0b0b0" }
-  - { kod: egitim_hanceri, ad: Eğitim Hançeri, tur: silah, siniflar: [cevik],  seviye: 1, saldiri: 5, fiyat: 40, dukkanda: true, model: hancer_celik, renk: "#b0b0b0" }
-  - { kod: egitim_asasi,   ad: Eğitim Asası,   tur: silah, siniflar: [buyucu],  seviye: 1, saldiri: 5, fiyat: 40, dukkanda: true, model: asa_mese, renk: "#b0b0b0" }
-  - { kod: egitim_topuzu,  ad: Eğitim Topuzu,  tur: silah, siniflar: [saglikci],   seviye: 1, saldiri: 5, fiyat: 40, dukkanda: true, renk: "#b0b0b0" }
+  - { kod: egitim_kilici,  ad: Shortblade, tur: silah, siniflar: [savasci], stat_sarti: { guc: 0 }, seviye: 1, saldiri: 5, fiyat: 40, dukkanda: true, model: kilic_celik, renk: "#b0b0b0" }
+  - { kod: egitim_hanceri, ad: Stinger, tur: silah, siniflar: [cevik], stat_sarti: { cev: 0 }, seviye: 1, saldiri: 5, fiyat: 40, dukkanda: true, model: hancer_celik, renk: "#b0b0b0" }
+  - { kod: egitim_asasi,   ad: Oakwand, tur: silah, siniflar: [buyucu], stat_sarti: { zeka: 0 }, seviye: 1, saldiri: 5, fiyat: 40, dukkanda: true, model: asa_mese, renk: "#b0b0b0" }
+  - { kod: egitim_topuzu,  ad: Cudgel, tur: silah, siniflar: [saglikci], stat_sarti: { zeka: 0 }, seviye: 1, saldiri: 5, fiyat: 40, dukkanda: true, renk: "#b0b0b0" }
 
-  - { kod: celik_kilic,  ad: Çelik Kılıç,  tur: silah, siniflar: [savasci], seviye: 5, saldiri: 12, fiyat: 300, dukkanda: true, model: kilic_celik, renk: "#c8c8d0" }
-  - { kod: celik_hancer, ad: Çelik Hançer, tur: silah, siniflar: [cevik],  seviye: 5, saldiri: 11, fiyat: 300, dukkanda: true, model: hancer_celik, renk: "#c8c8d0" }
-  - { kod: mese_asa,     ad: Meşe Asa,     tur: silah, siniflar: [buyucu],  seviye: 5, saldiri: 12, fiyat: 300, dukkanda: true, model: asa_mese, renk: "#8b5a2b" }
-  - { kod: demir_topuz,  ad: Demir Topuz,  tur: silah, siniflar: [saglikci],   seviye: 5, saldiri: 11, fiyat: 300, dukkanda: true, renk: "#8c8c8c" }
-
-  - { kod: suvari_kilici,  ad: Süvari Kılıcı,  tur: silah, siniflar: [savasci], seviye: 10, saldiri: 25, fiyat: 1200, dukkanda: true, model: kilic_suvari, renk: "#e0e0f0" }
-  - { kod: keskin_hancer,  ad: Keskin Hançer,  tur: silah, siniflar: [cevik],  seviye: 10, saldiri: 23, fiyat: 1200, dukkanda: true, renk: "#e0e0f0" }
-  - { kod: kristal_asa,    ad: Kristal Asa,    tur: silah, siniflar: [buyucu],  seviye: 10, saldiri: 25, fiyat: 1200, dukkanda: true, model: asa_buz, renk: "#9fe0ff" }
-  - { kod: kutsal_topuz,   ad: Kutsal Topuz,   tur: silah, siniflar: [saglikci],   seviye: 10, saldiri: 23, fiyat: 1200, dukkanda: true, renk: "#ffe08a" }
+  - { kod: suvari_kilici,  ad: Gladrix, tur: silah, siniflar: [savasci], stat_sarti: { guc: 45 }, seviye: 10, saldiri: 25, fiyat: 1200, dukkanda: true, model: kilic_suvari, renk: "#e0e0f0" }
+  - { kod: keskin_hancer,  ad: Krisk, tur: silah, siniflar: [cevik], stat_sarti: { cev: 45 }, seviye: 10, saldiri: 23, fiyat: 1200, dukkanda: true, renk: "#e0e0f0" }
+  - { kod: kristal_asa,    ad: Viperon, tur: silah, siniflar: [buyucu], stat_sarti: { zeka: 45 }, seviye: 10, saldiri: 25, fiyat: 1200, dukkanda: true, model: asa_buz, renk: "#9fe0ff" }
+  - { kod: kutsal_topuz,   ad: Tusk, tur: silah, siniflar: [saglikci], stat_sarti: { zeka: 45 }, seviye: 10, saldiri: 23, fiyat: 1200, dukkanda: true, renk: "#ffe08a" }
 
   # ---------------- Zırhlar (dükkân) ----------------
   - { kod: kumas_zirh,    ad: Kumaş Zırh,    tur: zirh, siniflar: [savasci, cevik], seviye: 1, zirh: 4, fiyat: 30, dukkanda: true, renk: "#a08060" }
@@ -105,9 +105,10 @@ esyalar:
     renk: "#e0e0e0"
     aciklama: Dev Örümcek'ten nadiren düşer.
   - kod: gulyabani_pencesi
-    ad: Hortlak Pençesi
+    ad: Ghoulfang
     tur: silah
     siniflar: [cevik]
+    stat_sarti: { cev: 45 }
     seviye: 10
     saldiri: 34
     cev: 5
@@ -127,9 +128,10 @@ esyalar:
     renk: "#7d7d70"
     aciklama: Taş Dev'den nadiren düşer.
   - kod: karabasan_asasi
-    ad: İblis Asası
+    ad: Fiendrod
     tur: silah
     siniflar: [buyucu, saglikci]
+    stat_sarti: { zeka: 75 }
     seviye: 18
     saldiri: 48
     zeka: 8
@@ -139,9 +141,10 @@ esyalar:
     renk: "#40206a"
     aciklama: İblis'ten nadiren düşer.
   - kod: gece_hancerleri
-    ad: Gece Hançerleri
+    ad: Nightfangs
     tur: silah
     siniflar: [cevik]
+    stat_sarti: { cev: 75 }
     seviye: 18
     saldiri: 46
     cev: 8
@@ -151,9 +154,10 @@ esyalar:
     renk: "#20203a"
     aciklama: İblis'ten nadiren düşer.
   - kod: tepegoz_baltasi
-    ad: Dağ Yaran Balta
+    ad: Gigaxe
     tur: silah
     siniflar: [savasci]
+    stat_sarti: { guc: 90 }
     seviye: 22
     saldiri: 70
     guc: 10
@@ -243,248 +247,228 @@ esyalar:
   - { kod: alp_kupesi, ad: Şövalye Küpesi, tur: kupe, siniflar: [savasci], seviye: 12, zirh: 3, guc: 3, day: 3, buz_direnci: 6, fiyat: 6000, unique: true, renk: "#d4a017" }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 10)
   - { kod: alp_yuzugu, ad: Şövalye Yüzüğü, tur: yuzuk, siniflar: [savasci], seviye: 18, saldiri: 8, guc: 5, alev_direnci: 8, fiyat: 12000, unique: true, renk: "#d4a017" }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 15)
   - { kod: alp_gerdanligi, ad: Şövalye Gerdanlığı, tur: kolye, siniflar: [savasci], seviye: 18, guc: 5, day: 4, yildirim_direnci: 17, fiyat: 12000, unique: true, renk: "#d4a017" }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 30)
-  - { kod: alp_kilici, ad: Şövalye Kılıcı, tur: silah, siniflar: [savasci], seviye: 25, saldiri: 78, guc: 10, fiyat: 25000, unique: true, model: kilic_sovalye, renk: "#d4a017" }
+  - { kod: alp_kilici, ad: Valor Blade, tur: silah, siniflar: [savasci], stat_sarti: { guc: 100 }, seviye: 25, saldiri: 78, guc: 10, fiyat: 25000, unique: true, model: kilic_sovalye, renk: "#d4a017" }
   - { kod: alp_zirhi, ad: Şövalye Zırhı, tur: zirh, siniflar: [savasci], seviye: 25, zirh: 45, day: 8, fiyat: 25000, unique: true, renk: "#d4a017" }
   # Suikastçı seti (cevik), kodlar akinci_*
   - { kod: akinci_kemeri, ad: Suikastçı Kemeri, tur: kemer, siniflar: [cevik], seviye: 12, zirh: 5, cev: 4, day: 2, kilic_savunmasi: 4, hancer_savunmasi: 4, fiyat: 6000, unique: true, renk: "#d4a017" }
   - { kod: akinci_kupesi, ad: Suikastçı Küpesi, tur: kupe, siniflar: [cevik], seviye: 12, zirh: 3, cev: 3, day: 3, buz_direnci: 6, fiyat: 6000, unique: true, renk: "#d4a017" }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 10)
   - { kod: akinci_yuzugu, ad: Suikastçı Yüzüğü, tur: yuzuk, siniflar: [cevik], seviye: 18, saldiri: 8, cev: 5, alev_direnci: 8, fiyat: 12000, unique: true, renk: "#d4a017" }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 15)
   - { kod: akinci_gerdanligi, ad: Suikastçı Gerdanlığı, tur: kolye, siniflar: [cevik], seviye: 18, cev: 5, day: 4, guc: 2, yildirim_direnci: 17, fiyat: 12000, unique: true, renk: "#d4a017" }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 30)
-  - { kod: akinci_hanceri, ad: Suikastçı Hançeri, tur: silah, siniflar: [cevik], seviye: 25, saldiri: 72, cev: 10, fiyat: 25000, unique: true, renk: "#d4a017" }
+  - { kod: akinci_hanceri, ad: Valor Fang, tur: silah, siniflar: [cevik], stat_sarti: { cev: 100 }, seviye: 25, saldiri: 72, cev: 10, fiyat: 25000, unique: true, renk: "#d4a017" }
   - { kod: akinci_yelegi, ad: Suikastçı Yeleği, tur: zirh, siniflar: [cevik], seviye: 25, zirh: 34, cev: 6, fiyat: 25000, unique: true, renk: "#d4a017" }
   # Arkan seti (buyucu), kodlar kam_*
   - { kod: kam_kemeri, ad: Arkan Kuşağı, tur: kemer, siniflar: [buyucu], seviye: 12, zirh: 5, zeka: 4, day: 2, kilic_savunmasi: 4, hancer_savunmasi: 4, fiyat: 6000, unique: true, renk: "#d4a017" }
   - { kod: kam_kupesi, ad: Arkan Küpesi, tur: kupe, siniflar: [buyucu], seviye: 12, zirh: 3, zeka: 3, day: 3, buz_direnci: 6, fiyat: 6000, unique: true, renk: "#d4a017" }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 10)
   - { kod: kam_yuzugu, ad: Arkan Yüzüğü, tur: yuzuk, siniflar: [buyucu], seviye: 18, saldiri: 8, zeka: 5, alev_direnci: 8, fiyat: 12000, unique: true, renk: "#d4a017" }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 15)
   - { kod: kam_gerdanligi, ad: Arkan Gerdanlığı, tur: kolye, siniflar: [buyucu], seviye: 18, zeka: 5, day: 4, yildirim_direnci: 17, fiyat: 12000, unique: true, renk: "#d4a017" }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 30)
-  - { kod: kam_asasi, ad: Arkan Asası, tur: silah, siniflar: [buyucu], seviye: 25, saldiri: 78, zeka: 10, fiyat: 25000, unique: true, model: asa_basbuyucu, renk: "#d4a017" }
+  - { kod: kam_asasi, ad: Valor Staff, tur: silah, siniflar: [buyucu], stat_sarti: { zeka: 100 }, seviye: 25, saldiri: 78, zeka: 10, fiyat: 25000, unique: true, model: asa_basbuyucu, renk: "#d4a017" }
   - { kod: kam_cubbesi, ad: Arkan Cübbesi, tur: zirh, siniflar: [buyucu], seviye: 25, zirh: 28, zeka: 8, fiyat: 25000, unique: true, renk: "#d4a017" }
   # Rahip seti (saglikci), kodlar otaci_*
   - { kod: otaci_kemeri, ad: Rahip Kuşağı, tur: kemer, siniflar: [saglikci], seviye: 12, zirh: 5, zeka: 4, day: 2, kilic_savunmasi: 4, hancer_savunmasi: 4, fiyat: 6000, unique: true, renk: "#d4a017" }
   - { kod: otaci_kupesi, ad: Rahip Küpesi, tur: kupe, siniflar: [saglikci], seviye: 12, zirh: 3, zeka: 3, day: 3, buz_direnci: 6, fiyat: 6000, unique: true, renk: "#d4a017" }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 10)
   - { kod: otaci_yuzugu, ad: Rahip Yüzüğü, tur: yuzuk, siniflar: [saglikci], seviye: 18, saldiri: 8, zeka: 5, alev_direnci: 8, fiyat: 12000, unique: true, renk: "#d4a017" }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 15)
   - { kod: otaci_gerdanligi, ad: Rahip Gerdanlığı, tur: kolye, siniflar: [saglikci], seviye: 18, zeka: 5, day: 4, yildirim_direnci: 17, fiyat: 12000, unique: true, renk: "#d4a017" }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 30)
-  - { kod: otaci_topuzu, ad: Rahip Topuzu, tur: silah, siniflar: [saglikci], seviye: 25, saldiri: 72, zeka: 8, day: 4, fiyat: 25000, unique: true, renk: "#d4a017" }
+  - { kod: otaci_topuzu, ad: Valor Scepter, tur: silah, siniflar: [saglikci], stat_sarti: { zeka: 100 }, seviye: 25, saldiri: 72, zeka: 8, day: 4, fiyat: 25000, unique: true, renk: "#d4a017" }
   - { kod: otaci_cubbesi, ad: Rahip Cübbesi, tur: zirh, siniflar: [saglikci], seviye: 25, zirh: 30, zeka: 6, day: 4, fiyat: 25000, unique: true, renk: "#d4a017" }
 
 # >>> icerik_uret (otomatik üretildi, scripts/icerik_uret.py)
-  # İçerik planı Aşama 1 ve 2: kademe 15-60 silah ve zırhlar, takılar, bölgelerin nadir eşyaları,
+  # İçerik planı Aşama 1 ve 2: kademe 15-60 zırhlar ve 20-60 silahlar, takılar, bölgelerin nadir eşyaları,
   # Kahraman ve Efsane unique setleri.
   # ---- Kademe 15: Sertleştirilmiş (canavarlar) ----
-  - { kod: sert_kilic, ad: Sertleştirilmiş Kılıç, tur: silah, siniflar: [savasci], seviye: 15, saldiri: 38, fiyat: 2700, renk: "#9aa0a8" }
   - { kod: sert_plaka_zirh, ad: Sertleştirilmiş Plaka Zırh, tur: zirh, siniflar: [savasci], seviye: 15, zirh: 33, fiyat: 2250, renk: "#9aa0a8" }
   - { kod: sert_migfer, ad: Sertleştirilmiş Miğfer, tur: kask, siniflar: [savasci], seviye: 15, zirh: 12, day: 2, fiyat: 1125, renk: "#9aa0a8" }
   - { kod: sert_plaka_eldiven, ad: Sertleştirilmiş Plaka Eldiven, tur: eldiven, siniflar: [savasci], seviye: 15, zirh: 9, fiyat: 900, renk: "#9aa0a8" }
   - { kod: sert_plaka_cizme, ad: Sertleştirilmiş Plaka Çizme, tur: cizme, siniflar: [savasci], seviye: 15, zirh: 9, fiyat: 900, renk: "#9aa0a8" }
-  - { kod: sert_hancer, ad: Sertleştirilmiş Hançer, tur: silah, siniflar: [cevik], seviye: 15, saldiri: 34, fiyat: 2700, renk: "#9aa0a8" }
   - { kod: sert_deri_yelek, ad: Sertleştirilmiş Deri Yelek, tur: zirh, siniflar: [cevik], seviye: 15, zirh: 25, cev: 4, fiyat: 2250, renk: "#9aa0a8" }
   - { kod: sert_baslik, ad: Sertleştirilmiş Başlık, tur: kask, siniflar: [cevik], seviye: 15, zirh: 9, fiyat: 1125, renk: "#9aa0a8" }
   - { kod: sert_deri_eldiven, ad: Sertleştirilmiş Deri Eldiven, tur: eldiven, siniflar: [cevik], seviye: 15, zirh: 7, cev: 2, fiyat: 900, renk: "#9aa0a8" }
   - { kod: sert_deri_cizme, ad: Sertleştirilmiş Deri Çizme, tur: cizme, siniflar: [cevik], seviye: 15, zirh: 7, fiyat: 900, renk: "#9aa0a8" }
-  - { kod: sert_asa, ad: Sertleştirilmiş Asa, tur: silah, siniflar: [buyucu], seviye: 15, saldiri: 38, fiyat: 2700, model: asa_demir, renk: "#9aa0a8" }
   - { kod: sert_cubbe, ad: Sertleştirilmiş Cübbe, tur: zirh, siniflar: [buyucu], seviye: 15, zirh: 20, zeka: 5, fiyat: 2250, renk: "#9aa0a8" }
   - { kod: sert_sapka, ad: Sertleştirilmiş Şapka, tur: kask, siniflar: [buyucu], seviye: 15, zirh: 7, zeka: 2, fiyat: 1125, renk: "#9aa0a8" }
   - { kod: sert_kumas_eldiven, ad: Sertleştirilmiş Kumaş Eldiven, tur: eldiven, siniflar: [buyucu], seviye: 15, zirh: 5, fiyat: 900, renk: "#9aa0a8" }
   - { kod: sert_sandalet, ad: Sertleştirilmiş Sandalet, tur: cizme, siniflar: [buyucu], seviye: 15, zirh: 5, fiyat: 900, renk: "#9aa0a8" }
-  - { kod: sert_topuz, ad: Sertleştirilmiş Topuz, tur: silah, siniflar: [saglikci], seviye: 15, saldiri: 34, fiyat: 2700, renk: "#9aa0a8" }
   - { kod: sert_pullu_zirh, ad: Sertleştirilmiş Pullu Zırh, tur: zirh, siniflar: [saglikci], seviye: 15, zirh: 26, zeka: 3, fiyat: 2250, renk: "#9aa0a8" }
   - { kod: sert_pullu_kask, ad: Sertleştirilmiş Pullu Kask, tur: kask, siniflar: [saglikci], seviye: 15, zirh: 10, zeka: 2, fiyat: 1125, renk: "#9aa0a8" }
   - { kod: sert_pullu_eldiven, ad: Sertleştirilmiş Pullu Eldiven, tur: eldiven, siniflar: [saglikci], seviye: 15, zirh: 7, fiyat: 900, renk: "#9aa0a8" }
   - { kod: sert_pullu_cizme, ad: Sertleştirilmiş Pullu Çizme, tur: cizme, siniflar: [saglikci], seviye: 15, zirh: 7, fiyat: 900, renk: "#9aa0a8" }
 
   # ---- Kademe 20: Gümüş (dükkân ve canavarlar) ----
-  - { kod: gumus_kilic, ad: Gümüş Kılıç, tur: silah, siniflar: [savasci], seviye: 20, saldiri: 50, fiyat: 4800, dukkanda: true, renk: "#d0d4dc" }
+  - { kod: gumus_kilic, ad: Falcora, tur: silah, siniflar: [savasci], stat_sarti: { guc: 80 }, seviye: 20, saldiri: 50, fiyat: 4800, dukkanda: true, renk: "#d0d4dc" }
   - { kod: gumus_plaka_zirh, ad: Gümüş Plaka Zırh, tur: zirh, siniflar: [savasci], seviye: 20, zirh: 44, fiyat: 4000, dukkanda: true, renk: "#d0d4dc" }
   - { kod: gumus_migfer, ad: Gümüş Miğfer, tur: kask, siniflar: [savasci], seviye: 20, zirh: 16, day: 2, fiyat: 2000, dukkanda: true, renk: "#d0d4dc" }
   - { kod: gumus_plaka_eldiven, ad: Gümüş Plaka Eldiven, tur: eldiven, siniflar: [savasci], seviye: 20, zirh: 12, fiyat: 1600, dukkanda: true, renk: "#d0d4dc" }
   - { kod: gumus_plaka_cizme, ad: Gümüş Plaka Çizme, tur: cizme, siniflar: [savasci], seviye: 20, zirh: 12, fiyat: 1600, dukkanda: true, renk: "#d0d4dc" }
-  - { kod: gumus_hancer, ad: Gümüş Hançer, tur: silah, siniflar: [cevik], seviye: 20, saldiri: 46, fiyat: 4800, dukkanda: true, renk: "#d0d4dc" }
+  - { kod: gumus_hancer, ad: Jamdar, tur: silah, siniflar: [cevik], stat_sarti: { cev: 80 }, seviye: 20, saldiri: 46, fiyat: 4800, dukkanda: true, renk: "#d0d4dc" }
   - { kod: gumus_deri_yelek, ad: Gümüş Deri Yelek, tur: zirh, siniflar: [cevik], seviye: 20, zirh: 33, cev: 5, fiyat: 4000, dukkanda: true, renk: "#d0d4dc" }
   - { kod: gumus_baslik, ad: Gümüş Başlık, tur: kask, siniflar: [cevik], seviye: 20, zirh: 12, fiyat: 2000, dukkanda: true, renk: "#d0d4dc" }
   - { kod: gumus_deri_eldiven, ad: Gümüş Deri Eldiven, tur: eldiven, siniflar: [cevik], seviye: 20, zirh: 9, cev: 2, fiyat: 1600, dukkanda: true, renk: "#d0d4dc" }
   - { kod: gumus_deri_cizme, ad: Gümüş Deri Çizme, tur: cizme, siniflar: [cevik], seviye: 20, zirh: 9, fiyat: 1600, dukkanda: true, renk: "#d0d4dc" }
-  - { kod: gumus_asa, ad: Gümüş Asa, tur: silah, siniflar: [buyucu], seviye: 20, saldiri: 50, fiyat: 4800, dukkanda: true, renk: "#d0d4dc" }
+  - { kod: gumus_asa, ad: Starcaller, tur: silah, siniflar: [buyucu], stat_sarti: { zeka: 80 }, seviye: 20, saldiri: 50, fiyat: 4800, dukkanda: true, renk: "#d0d4dc" }
   - { kod: gumus_cubbe, ad: Gümüş Cübbe, tur: zirh, siniflar: [buyucu], seviye: 20, zirh: 26, zeka: 7, fiyat: 4000, dukkanda: true, renk: "#d0d4dc" }
   - { kod: gumus_sapka, ad: Gümüş Şapka, tur: kask, siniflar: [buyucu], seviye: 20, zirh: 10, zeka: 2, fiyat: 2000, dukkanda: true, renk: "#d0d4dc" }
   - { kod: gumus_kumas_eldiven, ad: Gümüş Kumaş Eldiven, tur: eldiven, siniflar: [buyucu], seviye: 20, zirh: 7, fiyat: 1600, dukkanda: true, renk: "#d0d4dc" }
   - { kod: gumus_sandalet, ad: Gümüş Sandalet, tur: cizme, siniflar: [buyucu], seviye: 20, zirh: 7, fiyat: 1600, dukkanda: true, renk: "#d0d4dc" }
-  - { kod: gumus_topuz, ad: Gümüş Topuz, tur: silah, siniflar: [saglikci], seviye: 20, saldiri: 46, fiyat: 4800, dukkanda: true, renk: "#d0d4dc" }
+  - { kod: gumus_topuz, ad: Lobran, tur: silah, siniflar: [saglikci], stat_sarti: { zeka: 80 }, seviye: 20, saldiri: 46, fiyat: 4800, dukkanda: true, renk: "#d0d4dc" }
   - { kod: gumus_pullu_zirh, ad: Gümüş Pullu Zırh, tur: zirh, siniflar: [saglikci], seviye: 20, zirh: 35, zeka: 4, fiyat: 4000, dukkanda: true, renk: "#d0d4dc" }
   - { kod: gumus_pullu_kask, ad: Gümüş Pullu Kask, tur: kask, siniflar: [saglikci], seviye: 20, zirh: 13, zeka: 2, fiyat: 2000, dukkanda: true, renk: "#d0d4dc" }
   - { kod: gumus_pullu_eldiven, ad: Gümüş Pullu Eldiven, tur: eldiven, siniflar: [saglikci], seviye: 20, zirh: 10, fiyat: 1600, dukkanda: true, renk: "#d0d4dc" }
   - { kod: gumus_pullu_cizme, ad: Gümüş Pullu Çizme, tur: cizme, siniflar: [saglikci], seviye: 20, zirh: 10, fiyat: 1600, dukkanda: true, renk: "#d0d4dc" }
 
   # ---- Kademe 25: Altın Kakmalı (canavarlar) ----
-  - { kod: altin_kilic, ad: Altın Kakmalı Kılıç, tur: silah, siniflar: [savasci], seviye: 25, saldiri: 62, fiyat: 7500, renk: "#d4b04a" }
   - { kod: altin_plaka_zirh, ad: Altın Kakmalı Plaka Zırh, tur: zirh, siniflar: [savasci], seviye: 25, zirh: 55, fiyat: 6250, renk: "#d4b04a" }
   - { kod: altin_migfer, ad: Altın Kakmalı Miğfer, tur: kask, siniflar: [savasci], seviye: 25, zirh: 20, day: 2, fiyat: 3125, renk: "#d4b04a" }
   - { kod: altin_plaka_eldiven, ad: Altın Kakmalı Plaka Eldiven, tur: eldiven, siniflar: [savasci], seviye: 25, zirh: 15, fiyat: 2500, renk: "#d4b04a" }
   - { kod: altin_plaka_cizme, ad: Altın Kakmalı Plaka Çizme, tur: cizme, siniflar: [savasci], seviye: 25, zirh: 15, fiyat: 2500, renk: "#d4b04a" }
-  - { kod: altin_hancer, ad: Altın Kakmalı Hançer, tur: silah, siniflar: [cevik], seviye: 25, saldiri: 58, fiyat: 7500, renk: "#d4b04a" }
   - { kod: altin_deri_yelek, ad: Altın Kakmalı Deri Yelek, tur: zirh, siniflar: [cevik], seviye: 25, zirh: 41, cev: 6, fiyat: 6250, renk: "#d4b04a" }
   - { kod: altin_baslik, ad: Altın Kakmalı Başlık, tur: kask, siniflar: [cevik], seviye: 25, zirh: 15, fiyat: 3125, renk: "#d4b04a" }
   - { kod: altin_deri_eldiven, ad: Altın Kakmalı Deri Eldiven, tur: eldiven, siniflar: [cevik], seviye: 25, zirh: 11, cev: 2, fiyat: 2500, renk: "#d4b04a" }
   - { kod: altin_deri_cizme, ad: Altın Kakmalı Deri Çizme, tur: cizme, siniflar: [cevik], seviye: 25, zirh: 11, fiyat: 2500, renk: "#d4b04a" }
-  - { kod: altin_asa, ad: Altın Kakmalı Asa, tur: silah, siniflar: [buyucu], seviye: 25, saldiri: 62, fiyat: 7500, renk: "#d4b04a" }
   - { kod: altin_cubbe, ad: Altın Kakmalı Cübbe, tur: zirh, siniflar: [buyucu], seviye: 25, zirh: 33, zeka: 8, fiyat: 6250, renk: "#d4b04a" }
   - { kod: altin_sapka, ad: Altın Kakmalı Şapka, tur: kask, siniflar: [buyucu], seviye: 25, zirh: 12, zeka: 2, fiyat: 3125, renk: "#d4b04a" }
   - { kod: altin_kumas_eldiven, ad: Altın Kakmalı Kumaş Eldiven, tur: eldiven, siniflar: [buyucu], seviye: 25, zirh: 9, fiyat: 2500, renk: "#d4b04a" }
   - { kod: altin_sandalet, ad: Altın Kakmalı Sandalet, tur: cizme, siniflar: [buyucu], seviye: 25, zirh: 9, fiyat: 2500, renk: "#d4b04a" }
-  - { kod: altin_topuz, ad: Altın Kakmalı Topuz, tur: silah, siniflar: [saglikci], seviye: 25, saldiri: 58, fiyat: 7500, model: topuz_altin, renk: "#d4b04a" }
   - { kod: altin_pullu_zirh, ad: Altın Kakmalı Pullu Zırh, tur: zirh, siniflar: [saglikci], seviye: 25, zirh: 44, zeka: 5, fiyat: 6250, renk: "#d4b04a" }
   - { kod: altin_pullu_kask, ad: Altın Kakmalı Pullu Kask, tur: kask, siniflar: [saglikci], seviye: 25, zirh: 16, zeka: 2, fiyat: 3125, renk: "#d4b04a" }
   - { kod: altin_pullu_eldiven, ad: Altın Kakmalı Pullu Eldiven, tur: eldiven, siniflar: [saglikci], seviye: 25, zirh: 12, fiyat: 2500, renk: "#d4b04a" }
   - { kod: altin_pullu_cizme, ad: Altın Kakmalı Pullu Çizme, tur: cizme, siniflar: [saglikci], seviye: 25, zirh: 12, fiyat: 2500, renk: "#d4b04a" }
 
   # ---- Kademe 30: Mithril (dükkân ve canavarlar) ----
-  - { kod: mithril_kilic, ad: Mithril Kılıç, tur: silah, siniflar: [savasci], seviye: 30, saldiri: 75, fiyat: 10800, dukkanda: true, renk: "#8fd0e0" }
+  - { kod: mithril_kilic, ad: Rapcore, tur: silah, siniflar: [savasci], stat_sarti: { guc: 115 }, seviye: 30, saldiri: 75, fiyat: 10800, dukkanda: true, renk: "#8fd0e0" }
   - { kod: mithril_plaka_zirh, ad: Mithril Plaka Zırh, tur: zirh, siniflar: [savasci], seviye: 30, zirh: 66, fiyat: 9000, dukkanda: true, renk: "#8fd0e0" }
   - { kod: mithril_migfer, ad: Mithril Miğfer, tur: kask, siniflar: [savasci], seviye: 30, zirh: 24, day: 3, fiyat: 4500, dukkanda: true, renk: "#8fd0e0" }
   - { kod: mithril_plaka_eldiven, ad: Mithril Plaka Eldiven, tur: eldiven, siniflar: [savasci], seviye: 30, zirh: 18, fiyat: 3600, dukkanda: true, renk: "#8fd0e0" }
   - { kod: mithril_plaka_cizme, ad: Mithril Plaka Çizme, tur: cizme, siniflar: [savasci], seviye: 30, zirh: 18, fiyat: 3600, dukkanda: true, renk: "#8fd0e0" }
-  - { kod: mithril_hancer, ad: Mithril Hançer, tur: silah, siniflar: [cevik], seviye: 30, saldiri: 69, fiyat: 10800, dukkanda: true, model: hancer_buz, renk: "#8fd0e0" }
+  - { kod: mithril_hancer, ad: Shardon, tur: silah, siniflar: [cevik], stat_sarti: { cev: 115 }, seviye: 30, saldiri: 69, fiyat: 10800, dukkanda: true, model: hancer_buz, renk: "#8fd0e0" }
   - { kod: mithril_deri_yelek, ad: Mithril Deri Yelek, tur: zirh, siniflar: [cevik], seviye: 30, zirh: 50, cev: 8, fiyat: 9000, dukkanda: true, renk: "#8fd0e0" }
   - { kod: mithril_baslik, ad: Mithril Başlık, tur: kask, siniflar: [cevik], seviye: 30, zirh: 18, fiyat: 4500, dukkanda: true, renk: "#8fd0e0" }
   - { kod: mithril_deri_eldiven, ad: Mithril Deri Eldiven, tur: eldiven, siniflar: [cevik], seviye: 30, zirh: 14, cev: 3, fiyat: 3600, dukkanda: true, renk: "#8fd0e0" }
   - { kod: mithril_deri_cizme, ad: Mithril Deri Çizme, tur: cizme, siniflar: [cevik], seviye: 30, zirh: 14, fiyat: 3600, dukkanda: true, renk: "#8fd0e0" }
-  - { kod: mithril_asa, ad: Mithril Asa, tur: silah, siniflar: [buyucu], seviye: 30, saldiri: 75, fiyat: 10800, dukkanda: true, renk: "#8fd0e0" }
+  - { kod: mithril_asa, ad: Lycanis, tur: silah, siniflar: [buyucu], stat_sarti: { zeka: 115 }, seviye: 30, saldiri: 75, fiyat: 10800, dukkanda: true, renk: "#8fd0e0" }
   - { kod: mithril_cubbe, ad: Mithril Cübbe, tur: zirh, siniflar: [buyucu], seviye: 30, zirh: 40, zeka: 10, fiyat: 9000, dukkanda: true, renk: "#8fd0e0" }
   - { kod: mithril_sapka, ad: Mithril Şapka, tur: kask, siniflar: [buyucu], seviye: 30, zirh: 14, zeka: 3, fiyat: 4500, dukkanda: true, renk: "#8fd0e0" }
   - { kod: mithril_kumas_eldiven, ad: Mithril Kumaş Eldiven, tur: eldiven, siniflar: [buyucu], seviye: 30, zirh: 11, fiyat: 3600, dukkanda: true, renk: "#8fd0e0" }
   - { kod: mithril_sandalet, ad: Mithril Sandalet, tur: cizme, siniflar: [buyucu], seviye: 30, zirh: 11, fiyat: 3600, dukkanda: true, renk: "#8fd0e0" }
-  - { kod: mithril_topuz, ad: Mithril Topuz, tur: silah, siniflar: [saglikci], seviye: 30, saldiri: 69, fiyat: 10800, dukkanda: true, model: topuz_buz, renk: "#8fd0e0" }
+  - { kod: mithril_topuz, ad: Smiter, tur: silah, siniflar: [saglikci], stat_sarti: { zeka: 115 }, seviye: 30, saldiri: 69, fiyat: 10800, dukkanda: true, model: topuz_buz, renk: "#8fd0e0" }
   - { kod: mithril_pullu_zirh, ad: Mithril Pullu Zırh, tur: zirh, siniflar: [saglikci], seviye: 30, zirh: 53, zeka: 6, fiyat: 9000, dukkanda: true, renk: "#8fd0e0" }
   - { kod: mithril_pullu_kask, ad: Mithril Pullu Kask, tur: kask, siniflar: [saglikci], seviye: 30, zirh: 19, zeka: 3, fiyat: 4500, dukkanda: true, renk: "#8fd0e0" }
   - { kod: mithril_pullu_eldiven, ad: Mithril Pullu Eldiven, tur: eldiven, siniflar: [saglikci], seviye: 30, zirh: 14, fiyat: 3600, dukkanda: true, renk: "#8fd0e0" }
   - { kod: mithril_pullu_cizme, ad: Mithril Pullu Çizme, tur: cizme, siniflar: [saglikci], seviye: 30, zirh: 14, fiyat: 3600, dukkanda: true, renk: "#8fd0e0" }
 
   # ---- Kademe 35: Obsidyen (canavarlar) ----
-  - { kod: obsidyen_kilic, ad: Obsidyen Kılıç, tur: silah, siniflar: [savasci], seviye: 35, saldiri: 88, fiyat: 14700, model: kilic_mor, renk: "#6a5a7a" }
   - { kod: obsidyen_plaka_zirh, ad: Obsidyen Plaka Zırh, tur: zirh, siniflar: [savasci], seviye: 35, zirh: 77, fiyat: 12250, renk: "#6a5a7a" }
   - { kod: obsidyen_migfer, ad: Obsidyen Miğfer, tur: kask, siniflar: [savasci], seviye: 35, zirh: 28, day: 4, fiyat: 6125, renk: "#6a5a7a" }
   - { kod: obsidyen_plaka_eldiven, ad: Obsidyen Plaka Eldiven, tur: eldiven, siniflar: [savasci], seviye: 35, zirh: 21, fiyat: 4900, renk: "#6a5a7a" }
   - { kod: obsidyen_plaka_cizme, ad: Obsidyen Plaka Çizme, tur: cizme, siniflar: [savasci], seviye: 35, zirh: 21, fiyat: 4900, renk: "#6a5a7a" }
-  - { kod: obsidyen_hancer, ad: Obsidyen Hançer, tur: silah, siniflar: [cevik], seviye: 35, saldiri: 80, fiyat: 14700, renk: "#6a5a7a" }
   - { kod: obsidyen_deri_yelek, ad: Obsidyen Deri Yelek, tur: zirh, siniflar: [cevik], seviye: 35, zirh: 58, cev: 9, fiyat: 12250, renk: "#6a5a7a" }
   - { kod: obsidyen_baslik, ad: Obsidyen Başlık, tur: kask, siniflar: [cevik], seviye: 35, zirh: 21, fiyat: 6125, renk: "#6a5a7a" }
   - { kod: obsidyen_deri_eldiven, ad: Obsidyen Deri Eldiven, tur: eldiven, siniflar: [cevik], seviye: 35, zirh: 16, cev: 4, fiyat: 4900, renk: "#6a5a7a" }
   - { kod: obsidyen_deri_cizme, ad: Obsidyen Deri Çizme, tur: cizme, siniflar: [cevik], seviye: 35, zirh: 16, fiyat: 4900, renk: "#6a5a7a" }
-  - { kod: obsidyen_asa, ad: Obsidyen Asa, tur: silah, siniflar: [buyucu], seviye: 35, saldiri: 88, fiyat: 14700, renk: "#6a5a7a" }
   - { kod: obsidyen_cubbe, ad: Obsidyen Cübbe, tur: zirh, siniflar: [buyucu], seviye: 35, zirh: 46, zeka: 12, fiyat: 12250, renk: "#6a5a7a" }
   - { kod: obsidyen_sapka, ad: Obsidyen Şapka, tur: kask, siniflar: [buyucu], seviye: 35, zirh: 17, zeka: 4, fiyat: 6125, renk: "#6a5a7a" }
   - { kod: obsidyen_kumas_eldiven, ad: Obsidyen Kumaş Eldiven, tur: eldiven, siniflar: [buyucu], seviye: 35, zirh: 13, fiyat: 4900, renk: "#6a5a7a" }
   - { kod: obsidyen_sandalet, ad: Obsidyen Sandalet, tur: cizme, siniflar: [buyucu], seviye: 35, zirh: 13, fiyat: 4900, renk: "#6a5a7a" }
-  - { kod: obsidyen_topuz, ad: Obsidyen Topuz, tur: silah, siniflar: [saglikci], seviye: 35, saldiri: 80, fiyat: 14700, renk: "#6a5a7a" }
   - { kod: obsidyen_pullu_zirh, ad: Obsidyen Pullu Zırh, tur: zirh, siniflar: [saglikci], seviye: 35, zirh: 62, zeka: 7, fiyat: 12250, renk: "#6a5a7a" }
   - { kod: obsidyen_pullu_kask, ad: Obsidyen Pullu Kask, tur: kask, siniflar: [saglikci], seviye: 35, zirh: 22, zeka: 4, fiyat: 6125, renk: "#6a5a7a" }
   - { kod: obsidyen_pullu_eldiven, ad: Obsidyen Pullu Eldiven, tur: eldiven, siniflar: [saglikci], seviye: 35, zirh: 17, fiyat: 4900, renk: "#6a5a7a" }
   - { kod: obsidyen_pullu_cizme, ad: Obsidyen Pullu Çizme, tur: cizme, siniflar: [saglikci], seviye: 35, zirh: 17, fiyat: 4900, renk: "#6a5a7a" }
 
   # ---- Kademe 40: Rünlü (dükkân ve canavarlar) ----
-  - { kod: runlu_kilic, ad: Rünlü Kılıç, tur: silah, siniflar: [savasci], seviye: 40, saldiri: 100, fiyat: 19200, dukkanda: true, model: kilic_runlu, renk: "#6a8ae0" }
+  - { kod: runlu_kilic, ad: Glaivex, tur: silah, siniflar: [savasci], stat_sarti: { guc: 150 }, seviye: 40, saldiri: 100, fiyat: 19200, dukkanda: true, model: kilic_runlu, renk: "#6a8ae0" }
   - { kod: runlu_plaka_zirh, ad: Rünlü Plaka Zırh, tur: zirh, siniflar: [savasci], seviye: 40, zirh: 88, fiyat: 16000, dukkanda: true, renk: "#6a8ae0" }
   - { kod: runlu_migfer, ad: Rünlü Miğfer, tur: kask, siniflar: [savasci], seviye: 40, zirh: 32, day: 4, fiyat: 8000, dukkanda: true, renk: "#6a8ae0" }
   - { kod: runlu_plaka_eldiven, ad: Rünlü Plaka Eldiven, tur: eldiven, siniflar: [savasci], seviye: 40, zirh: 24, fiyat: 6400, dukkanda: true, renk: "#6a8ae0" }
   - { kod: runlu_plaka_cizme, ad: Rünlü Plaka Çizme, tur: cizme, siniflar: [savasci], seviye: 40, zirh: 24, fiyat: 6400, dukkanda: true, renk: "#6a8ae0" }
-  - { kod: runlu_hancer, ad: Rünlü Hançer, tur: silah, siniflar: [cevik], seviye: 40, saldiri: 92, fiyat: 19200, dukkanda: true, renk: "#6a8ae0" }
+  - { kod: runlu_hancer, ad: Cleavor, tur: silah, siniflar: [cevik], stat_sarti: { cev: 150 }, seviye: 40, saldiri: 92, fiyat: 19200, dukkanda: true, renk: "#6a8ae0" }
   - { kod: runlu_deri_yelek, ad: Rünlü Deri Yelek, tur: zirh, siniflar: [cevik], seviye: 40, zirh: 66, cev: 10, fiyat: 16000, dukkanda: true, renk: "#6a8ae0" }
   - { kod: runlu_baslik, ad: Rünlü Başlık, tur: kask, siniflar: [cevik], seviye: 40, zirh: 24, fiyat: 8000, dukkanda: true, renk: "#6a8ae0" }
   - { kod: runlu_deri_eldiven, ad: Rünlü Deri Eldiven, tur: eldiven, siniflar: [cevik], seviye: 40, zirh: 18, cev: 4, fiyat: 6400, dukkanda: true, renk: "#6a8ae0" }
   - { kod: runlu_deri_cizme, ad: Rünlü Deri Çizme, tur: cizme, siniflar: [cevik], seviye: 40, zirh: 18, fiyat: 6400, dukkanda: true, renk: "#6a8ae0" }
-  - { kod: runlu_asa, ad: Rünlü Asa, tur: silah, siniflar: [buyucu], seviye: 40, saldiri: 100, fiyat: 19200, dukkanda: true, renk: "#6a8ae0" }
+  - { kod: runlu_asa, ad: Salamar, tur: silah, siniflar: [buyucu], stat_sarti: { zeka: 150 }, seviye: 40, saldiri: 100, fiyat: 19200, dukkanda: true, renk: "#6a8ae0" }
   - { kod: runlu_cubbe, ad: Rünlü Cübbe, tur: zirh, siniflar: [buyucu], seviye: 40, zirh: 53, zeka: 13, fiyat: 16000, dukkanda: true, renk: "#6a8ae0" }
   - { kod: runlu_sapka, ad: Rünlü Şapka, tur: kask, siniflar: [buyucu], seviye: 40, zirh: 19, zeka: 4, fiyat: 8000, dukkanda: true, renk: "#6a8ae0" }
   - { kod: runlu_kumas_eldiven, ad: Rünlü Kumaş Eldiven, tur: eldiven, siniflar: [buyucu], seviye: 40, zirh: 14, fiyat: 6400, dukkanda: true, renk: "#6a8ae0" }
   - { kod: runlu_sandalet, ad: Rünlü Sandalet, tur: cizme, siniflar: [buyucu], seviye: 40, zirh: 14, fiyat: 6400, dukkanda: true, renk: "#6a8ae0" }
-  - { kod: runlu_topuz, ad: Rünlü Topuz, tur: silah, siniflar: [saglikci], seviye: 40, saldiri: 92, fiyat: 19200, dukkanda: true, renk: "#6a8ae0" }
+  - { kod: runlu_topuz, ad: Totarion, tur: silah, siniflar: [saglikci], stat_sarti: { zeka: 150 }, seviye: 40, saldiri: 92, fiyat: 19200, dukkanda: true, renk: "#6a8ae0" }
   - { kod: runlu_pullu_zirh, ad: Rünlü Pullu Zırh, tur: zirh, siniflar: [saglikci], seviye: 40, zirh: 70, zeka: 8, fiyat: 16000, dukkanda: true, renk: "#6a8ae0" }
   - { kod: runlu_pullu_kask, ad: Rünlü Pullu Kask, tur: kask, siniflar: [saglikci], seviye: 40, zirh: 26, zeka: 4, fiyat: 8000, dukkanda: true, renk: "#6a8ae0" }
   - { kod: runlu_pullu_eldiven, ad: Rünlü Pullu Eldiven, tur: eldiven, siniflar: [saglikci], seviye: 40, zirh: 19, fiyat: 6400, dukkanda: true, renk: "#6a8ae0" }
   - { kod: runlu_pullu_cizme, ad: Rünlü Pullu Çizme, tur: cizme, siniflar: [saglikci], seviye: 40, zirh: 19, fiyat: 6400, dukkanda: true, renk: "#6a8ae0" }
 
   # ---- Kademe 45: Ejderkemiği (canavarlar) ----
-  - { kod: ejderkemigi_kilic, ad: Ejderkemiği Kılıç, tur: silah, siniflar: [savasci], seviye: 45, saldiri: 112, fiyat: 24300, renk: "#e8dcc0" }
   - { kod: ejderkemigi_plaka_zirh, ad: Ejderkemiği Plaka Zırh, tur: zirh, siniflar: [savasci], seviye: 45, zirh: 99, fiyat: 20250, renk: "#e8dcc0" }
   - { kod: ejderkemigi_migfer, ad: Ejderkemiği Miğfer, tur: kask, siniflar: [savasci], seviye: 45, zirh: 36, day: 4, fiyat: 10125, renk: "#e8dcc0" }
   - { kod: ejderkemigi_plaka_eldiven, ad: Ejderkemiği Plaka Eldiven, tur: eldiven, siniflar: [savasci], seviye: 45, zirh: 27, fiyat: 8100, renk: "#e8dcc0" }
   - { kod: ejderkemigi_plaka_cizme, ad: Ejderkemiği Plaka Çizme, tur: cizme, siniflar: [savasci], seviye: 45, zirh: 27, fiyat: 8100, renk: "#e8dcc0" }
-  - { kod: ejderkemigi_hancer, ad: Ejderkemiği Hançer, tur: silah, siniflar: [cevik], seviye: 45, saldiri: 104, fiyat: 24300, renk: "#e8dcc0" }
   - { kod: ejderkemigi_deri_yelek, ad: Ejderkemiği Deri Yelek, tur: zirh, siniflar: [cevik], seviye: 45, zirh: 74, cev: 11, fiyat: 20250, renk: "#e8dcc0" }
   - { kod: ejderkemigi_baslik, ad: Ejderkemiği Başlık, tur: kask, siniflar: [cevik], seviye: 45, zirh: 27, fiyat: 10125, renk: "#e8dcc0" }
   - { kod: ejderkemigi_deri_eldiven, ad: Ejderkemiği Deri Eldiven, tur: eldiven, siniflar: [cevik], seviye: 45, zirh: 20, cev: 4, fiyat: 8100, renk: "#e8dcc0" }
   - { kod: ejderkemigi_deri_cizme, ad: Ejderkemiği Deri Çizme, tur: cizme, siniflar: [cevik], seviye: 45, zirh: 20, fiyat: 8100, renk: "#e8dcc0" }
-  - { kod: ejderkemigi_asa, ad: Ejderkemiği Asa, tur: silah, siniflar: [buyucu], seviye: 45, saldiri: 112, fiyat: 24300, renk: "#e8dcc0" }
   - { kod: ejderkemigi_cubbe, ad: Ejderkemiği Cübbe, tur: zirh, siniflar: [buyucu], seviye: 45, zirh: 59, zeka: 15, fiyat: 20250, renk: "#e8dcc0" }
   - { kod: ejderkemigi_sapka, ad: Ejderkemiği Şapka, tur: kask, siniflar: [buyucu], seviye: 45, zirh: 22, zeka: 4, fiyat: 10125, renk: "#e8dcc0" }
   - { kod: ejderkemigi_kumas_eldiven, ad: Ejderkemiği Kumaş Eldiven, tur: eldiven, siniflar: [buyucu], seviye: 45, zirh: 16, fiyat: 8100, renk: "#e8dcc0" }
   - { kod: ejderkemigi_sandalet, ad: Ejderkemiği Sandalet, tur: cizme, siniflar: [buyucu], seviye: 45, zirh: 16, fiyat: 8100, renk: "#e8dcc0" }
-  - { kod: ejderkemigi_topuz, ad: Ejderkemiği Topuz, tur: silah, siniflar: [saglikci], seviye: 45, saldiri: 104, fiyat: 24300, renk: "#e8dcc0" }
   - { kod: ejderkemigi_pullu_zirh, ad: Ejderkemiği Pullu Zırh, tur: zirh, siniflar: [saglikci], seviye: 45, zirh: 79, zeka: 9, fiyat: 20250, renk: "#e8dcc0" }
   - { kod: ejderkemigi_pullu_kask, ad: Ejderkemiği Pullu Kask, tur: kask, siniflar: [saglikci], seviye: 45, zirh: 29, zeka: 4, fiyat: 10125, renk: "#e8dcc0" }
   - { kod: ejderkemigi_pullu_eldiven, ad: Ejderkemiği Pullu Eldiven, tur: eldiven, siniflar: [saglikci], seviye: 45, zirh: 22, fiyat: 8100, renk: "#e8dcc0" }
   - { kod: ejderkemigi_pullu_cizme, ad: Ejderkemiği Pullu Çizme, tur: cizme, siniflar: [saglikci], seviye: 45, zirh: 22, fiyat: 8100, renk: "#e8dcc0" }
 
   # ---- Kademe 50: Yıldız Çeliği (canavarlar) ----
-  - { kod: yildiz_kilic, ad: Yıldız Çeliği Kılıç, tur: silah, siniflar: [savasci], seviye: 50, saldiri: 125, fiyat: 30000, renk: "#b0c8ff" }
+  - { kod: yildiz_kilic, ad: Stormrend, tur: silah, siniflar: [savasci], stat_sarti: { guc: 185 }, seviye: 50, saldiri: 125, fiyat: 30000, renk: "#b0c8ff" }
   - { kod: yildiz_plaka_zirh, ad: Yıldız Çeliği Plaka Zırh, tur: zirh, siniflar: [savasci], seviye: 50, zirh: 110, fiyat: 25000, renk: "#b0c8ff" }
   - { kod: yildiz_migfer, ad: Yıldız Çeliği Miğfer, tur: kask, siniflar: [savasci], seviye: 50, zirh: 40, day: 5, fiyat: 12500, renk: "#b0c8ff" }
   - { kod: yildiz_plaka_eldiven, ad: Yıldız Çeliği Plaka Eldiven, tur: eldiven, siniflar: [savasci], seviye: 50, zirh: 30, fiyat: 10000, renk: "#b0c8ff" }
   - { kod: yildiz_plaka_cizme, ad: Yıldız Çeliği Plaka Çizme, tur: cizme, siniflar: [savasci], seviye: 50, zirh: 30, fiyat: 10000, renk: "#b0c8ff" }
-  - { kod: yildiz_hancer, ad: Yıldız Çeliği Hançer, tur: silah, siniflar: [cevik], seviye: 50, saldiri: 115, fiyat: 30000, renk: "#b0c8ff" }
+  - { kod: yildiz_hancer, ad: Miraje, tur: silah, siniflar: [cevik], stat_sarti: { cev: 185 }, seviye: 50, saldiri: 115, fiyat: 30000, renk: "#b0c8ff" }
   - { kod: yildiz_deri_yelek, ad: Yıldız Çeliği Deri Yelek, tur: zirh, siniflar: [cevik], seviye: 50, zirh: 83, cev: 12, fiyat: 25000, renk: "#b0c8ff" }
   - { kod: yildiz_baslik, ad: Yıldız Çeliği Başlık, tur: kask, siniflar: [cevik], seviye: 50, zirh: 30, fiyat: 12500, renk: "#b0c8ff" }
   - { kod: yildiz_deri_eldiven, ad: Yıldız Çeliği Deri Eldiven, tur: eldiven, siniflar: [cevik], seviye: 50, zirh: 22, cev: 5, fiyat: 10000, renk: "#b0c8ff" }
   - { kod: yildiz_deri_cizme, ad: Yıldız Çeliği Deri Çizme, tur: cizme, siniflar: [cevik], seviye: 50, zirh: 22, fiyat: 10000, renk: "#b0c8ff" }
-  - { kod: yildiz_asa, ad: Yıldız Çeliği Asa, tur: silah, siniflar: [buyucu], seviye: 50, saldiri: 125, fiyat: 30000, renk: "#b0c8ff" }
+  - { kod: yildiz_asa, ad: Elixion, tur: silah, siniflar: [buyucu], stat_sarti: { zeka: 185 }, seviye: 50, saldiri: 125, fiyat: 30000, renk: "#b0c8ff" }
   - { kod: yildiz_cubbe, ad: Yıldız Çeliği Cübbe, tur: zirh, siniflar: [buyucu], seviye: 50, zirh: 66, zeka: 17, fiyat: 25000, renk: "#b0c8ff" }
   - { kod: yildiz_sapka, ad: Yıldız Çeliği Şapka, tur: kask, siniflar: [buyucu], seviye: 50, zirh: 24, zeka: 5, fiyat: 12500, renk: "#b0c8ff" }
   - { kod: yildiz_kumas_eldiven, ad: Yıldız Çeliği Kumaş Eldiven, tur: eldiven, siniflar: [buyucu], seviye: 50, zirh: 18, fiyat: 10000, renk: "#b0c8ff" }
   - { kod: yildiz_sandalet, ad: Yıldız Çeliği Sandalet, tur: cizme, siniflar: [buyucu], seviye: 50, zirh: 18, fiyat: 10000, renk: "#b0c8ff" }
-  - { kod: yildiz_topuz, ad: Yıldız Çeliği Topuz, tur: silah, siniflar: [saglikci], seviye: 50, saldiri: 115, fiyat: 30000, renk: "#b0c8ff" }
+  - { kod: yildiz_topuz, ad: Ironpact, tur: silah, siniflar: [saglikci], stat_sarti: { zeka: 185 }, seviye: 50, saldiri: 115, fiyat: 30000, renk: "#b0c8ff" }
   - { kod: yildiz_pullu_zirh, ad: Yıldız Çeliği Pullu Zırh, tur: zirh, siniflar: [saglikci], seviye: 50, zirh: 88, zeka: 10, fiyat: 25000, renk: "#b0c8ff" }
   - { kod: yildiz_pullu_kask, ad: Yıldız Çeliği Pullu Kask, tur: kask, siniflar: [saglikci], seviye: 50, zirh: 32, zeka: 5, fiyat: 12500, renk: "#b0c8ff" }
   - { kod: yildiz_pullu_eldiven, ad: Yıldız Çeliği Pullu Eldiven, tur: eldiven, siniflar: [saglikci], seviye: 50, zirh: 24, fiyat: 10000, renk: "#b0c8ff" }
   - { kod: yildiz_pullu_cizme, ad: Yıldız Çeliği Pullu Çizme, tur: cizme, siniflar: [saglikci], seviye: 50, zirh: 24, fiyat: 10000, renk: "#b0c8ff" }
 
   # ---- Kademe 55: Kadim (canavarlar) ----
-  - { kod: kadim_kilic, ad: Kadim Kılıç, tur: silah, siniflar: [savasci], seviye: 55, saldiri: 138, fiyat: 36300, renk: "#c08a40" }
   - { kod: kadim_plaka_zirh, ad: Kadim Plaka Zırh, tur: zirh, siniflar: [savasci], seviye: 55, zirh: 121, fiyat: 30250, renk: "#c08a40" }
   - { kod: kadim_migfer, ad: Kadim Miğfer, tur: kask, siniflar: [savasci], seviye: 55, zirh: 44, day: 6, fiyat: 15125, renk: "#c08a40" }
   - { kod: kadim_plaka_eldiven, ad: Kadim Plaka Eldiven, tur: eldiven, siniflar: [savasci], seviye: 55, zirh: 33, fiyat: 12100, renk: "#c08a40" }
   - { kod: kadim_plaka_cizme, ad: Kadim Plaka Çizme, tur: cizme, siniflar: [savasci], seviye: 55, zirh: 33, fiyat: 12100, renk: "#c08a40" }
-  - { kod: kadim_hancer, ad: Kadim Hançer, tur: silah, siniflar: [cevik], seviye: 55, saldiri: 126, fiyat: 36300, renk: "#c08a40" }
   - { kod: kadim_deri_yelek, ad: Kadim Deri Yelek, tur: zirh, siniflar: [cevik], seviye: 55, zirh: 91, cev: 14, fiyat: 30250, renk: "#c08a40" }
   - { kod: kadim_baslik, ad: Kadim Başlık, tur: kask, siniflar: [cevik], seviye: 55, zirh: 33, fiyat: 15125, renk: "#c08a40" }
   - { kod: kadim_deri_eldiven, ad: Kadim Deri Eldiven, tur: eldiven, siniflar: [cevik], seviye: 55, zirh: 25, cev: 6, fiyat: 12100, renk: "#c08a40" }
   - { kod: kadim_deri_cizme, ad: Kadim Deri Çizme, tur: cizme, siniflar: [cevik], seviye: 55, zirh: 25, fiyat: 12100, renk: "#c08a40" }
-  - { kod: kadim_asa, ad: Kadim Asa, tur: silah, siniflar: [buyucu], seviye: 55, saldiri: 138, fiyat: 36300, renk: "#c08a40" }
   - { kod: kadim_cubbe, ad: Kadim Cübbe, tur: zirh, siniflar: [buyucu], seviye: 55, zirh: 73, zeka: 18, fiyat: 30250, renk: "#c08a40" }
   - { kod: kadim_sapka, ad: Kadim Şapka, tur: kask, siniflar: [buyucu], seviye: 55, zirh: 26, zeka: 6, fiyat: 15125, renk: "#c08a40" }
   - { kod: kadim_kumas_eldiven, ad: Kadim Kumaş Eldiven, tur: eldiven, siniflar: [buyucu], seviye: 55, zirh: 20, fiyat: 12100, renk: "#c08a40" }
   - { kod: kadim_sandalet, ad: Kadim Sandalet, tur: cizme, siniflar: [buyucu], seviye: 55, zirh: 20, fiyat: 12100, renk: "#c08a40" }
-  - { kod: kadim_topuz, ad: Kadim Topuz, tur: silah, siniflar: [saglikci], seviye: 55, saldiri: 126, fiyat: 36300, renk: "#c08a40" }
   - { kod: kadim_pullu_zirh, ad: Kadim Pullu Zırh, tur: zirh, siniflar: [saglikci], seviye: 55, zirh: 97, zeka: 11, fiyat: 30250, renk: "#c08a40" }
   - { kod: kadim_pullu_kask, ad: Kadim Pullu Kask, tur: kask, siniflar: [saglikci], seviye: 55, zirh: 35, zeka: 6, fiyat: 15125, renk: "#c08a40" }
   - { kod: kadim_pullu_eldiven, ad: Kadim Pullu Eldiven, tur: eldiven, siniflar: [saglikci], seviye: 55, zirh: 26, fiyat: 12100, renk: "#c08a40" }
   - { kod: kadim_pullu_cizme, ad: Kadim Pullu Çizme, tur: cizme, siniflar: [saglikci], seviye: 55, zirh: 26, fiyat: 12100, renk: "#c08a40" }
 
   # ---- Kademe 60: Göksel (canavarlar) ----
-  - { kod: goksel_kilic, ad: Göksel Kılıç, tur: silah, siniflar: [savasci], seviye: 60, saldiri: 150, fiyat: 43200, model: kilic_pembe, renk: "#f0e890" }
+  - { kod: goksel_kilic, ad: Imperax, tur: silah, siniflar: [savasci], stat_sarti: { guc: 200 }, seviye: 60, saldiri: 150, fiyat: 43200, model: kilic_pembe, renk: "#f0e890" }
   - { kod: goksel_plaka_zirh, ad: Göksel Plaka Zırh, tur: zirh, siniflar: [savasci], seviye: 60, zirh: 132, fiyat: 36000, renk: "#f0e890" }
   - { kod: goksel_migfer, ad: Göksel Miğfer, tur: kask, siniflar: [savasci], seviye: 60, zirh: 48, day: 6, fiyat: 18000, renk: "#f0e890" }
   - { kod: goksel_plaka_eldiven, ad: Göksel Plaka Eldiven, tur: eldiven, siniflar: [savasci], seviye: 60, zirh: 36, fiyat: 14400, renk: "#f0e890" }
   - { kod: goksel_plaka_cizme, ad: Göksel Plaka Çizme, tur: cizme, siniflar: [savasci], seviye: 60, zirh: 36, fiyat: 14400, renk: "#f0e890" }
-  - { kod: goksel_hancer, ad: Göksel Hançer, tur: silah, siniflar: [cevik], seviye: 60, saldiri: 138, fiyat: 43200, model: hancer_pembe, renk: "#f0e890" }
+  - { kod: goksel_hancer, ad: Darkvein, tur: silah, siniflar: [cevik], stat_sarti: { cev: 200 }, seviye: 60, saldiri: 138, fiyat: 43200, model: hancer_pembe, renk: "#f0e890" }
   - { kod: goksel_deri_yelek, ad: Göksel Deri Yelek, tur: zirh, siniflar: [cevik], seviye: 60, zirh: 99, cev: 15, fiyat: 36000, renk: "#f0e890" }
   - { kod: goksel_baslik, ad: Göksel Başlık, tur: kask, siniflar: [cevik], seviye: 60, zirh: 36, fiyat: 18000, renk: "#f0e890" }
   - { kod: goksel_deri_eldiven, ad: Göksel Deri Eldiven, tur: eldiven, siniflar: [cevik], seviye: 60, zirh: 27, cev: 6, fiyat: 14400, renk: "#f0e890" }
   - { kod: goksel_deri_cizme, ad: Göksel Deri Çizme, tur: cizme, siniflar: [cevik], seviye: 60, zirh: 27, fiyat: 14400, renk: "#f0e890" }
-  - { kod: goksel_asa, ad: Göksel Asa, tur: silah, siniflar: [buyucu], seviye: 60, saldiri: 150, fiyat: 43200, model: asa_pembe, renk: "#f0e890" }
+  - { kod: goksel_asa, ad: Hysteron, tur: silah, siniflar: [buyucu], stat_sarti: { zeka: 200 }, seviye: 60, saldiri: 150, fiyat: 43200, model: asa_pembe, renk: "#f0e890" }
   - { kod: goksel_cubbe, ad: Göksel Cübbe, tur: zirh, siniflar: [buyucu], seviye: 60, zirh: 79, zeka: 20, fiyat: 36000, renk: "#f0e890" }
   - { kod: goksel_sapka, ad: Göksel Şapka, tur: kask, siniflar: [buyucu], seviye: 60, zirh: 29, zeka: 6, fiyat: 18000, renk: "#f0e890" }
   - { kod: goksel_kumas_eldiven, ad: Göksel Kumaş Eldiven, tur: eldiven, siniflar: [buyucu], seviye: 60, zirh: 22, fiyat: 14400, renk: "#f0e890" }
   - { kod: goksel_sandalet, ad: Göksel Sandalet, tur: cizme, siniflar: [buyucu], seviye: 60, zirh: 22, fiyat: 14400, renk: "#f0e890" }
-  - { kod: goksel_topuz, ad: Göksel Topuz, tur: silah, siniflar: [saglikci], seviye: 60, saldiri: 138, fiyat: 43200, renk: "#f0e890" }
+  - { kod: goksel_topuz, ad: Hellcrush, tur: silah, siniflar: [saglikci], stat_sarti: { zeka: 200 }, seviye: 60, saldiri: 138, fiyat: 43200, renk: "#f0e890" }
   - { kod: goksel_pullu_zirh, ad: Göksel Pullu Zırh, tur: zirh, siniflar: [saglikci], seviye: 60, zirh: 106, zeka: 12, fiyat: 36000, renk: "#f0e890" }
   - { kod: goksel_pullu_kask, ad: Göksel Pullu Kask, tur: kask, siniflar: [saglikci], seviye: 60, zirh: 38, zeka: 6, fiyat: 18000, renk: "#f0e890" }
   - { kod: goksel_pullu_eldiven, ad: Göksel Pullu Eldiven, tur: eldiven, siniflar: [saglikci], seviye: 60, zirh: 29, fiyat: 14400, renk: "#f0e890" }
@@ -583,19 +567,19 @@ esyalar:
   # ---- Nadir eşyalar: cayirlar ----
   - { kod: tavsan_kurku_cizme, ad: Tavşan Kürkü Çizme, tur: cizme, seviye: 1, zirh: 1, cev: 1, fiyat: 200, nadir: true, renk: "#4a7ad0", aciklama: "Çayır Tavşanı düşürür." }
   - { kod: tilki_kurku_baslik, ad: Tilki Kürkü Başlık, tur: kask, seviye: 2, zirh: 1, cev: 1, fiyat: 200, nadir: true, renk: "#4a7ad0", aciklama: "Sinsi Tilki düşürür." }
-  - { kod: haydut_hanceri, ad: Haydut Hançeri, tur: silah, siniflar: [cevik], seviye: 5, saldiri: 13, cev: 2, fiyat: 625, nadir: true, model: hancer_kukri, renk: "#4a7ad0", aciklama: "Haydut Çırağı düşürür." }
+  - { kod: haydut_hanceri, ad: Cutthroat, tur: silah, siniflar: [cevik], stat_sarti: { cev: 30 }, seviye: 5, saldiri: 13, cev: 2, fiyat: 625, nadir: true, model: hancer_kukri, renk: "#4a7ad0", aciklama: "Haydut Çırağı düşürür." }
   - { kod: ayi_pencesi_eldiven, ad: Ayı Pençesi Eldiven, tur: eldiven, seviye: 8, zirh: 4, guc: 3, fiyat: 1600, nadir: true, renk: "#4a7ad0", aciklama: "Boz Ayı düşürür." }
   - { kod: suru_lideri_postu, ad: Sürü Lideri Postu, tur: zirh, siniflar: [savasci, cevik], seviye: 9, zirh: 18, day: 3, fiyat: 2025, nadir: true, renk: "#4a7ad0", aciklama: "Sürü Lideri Kurt düşürür." }
   - { kod: kurt_disi_kolye, ad: Kurt Dişi Kolye, tur: kolye, seviye: 9, guc: 2, cev: 2, yildirim_direnci: 9, fiyat: 2025, nadir: true, renk: "#4a7ad0", aciklama: "Sürü Lideri Kurt düşürür." }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 17)
-  - { kod: reis_kilici, ad: Reis Kılıcı, tur: silah, siniflar: [savasci], seviye: 10, saldiri: 29, guc: 3, fiyat: 2500, nadir: true, renk: "#4a7ad0", aciklama: "Haydut Reisi düşürür." }
+  - { kod: reis_kilici, ad: Outrider, tur: silah, siniflar: [savasci], stat_sarti: { guc: 45 }, seviye: 10, saldiri: 29, guc: 3, fiyat: 2500, nadir: true, renk: "#4a7ad0", aciklama: "Haydut Reisi düşürür." }
   - { kod: reis_kemeri, ad: Reis Kemeri, tur: kemer, seviye: 10, zirh: 2, day: 3, kilic_savunmasi: 4, hancer_savunmasi: 4, fiyat: 2500, nadir: true, renk: "#4a7ad0", aciklama: "Haydut Reisi düşürür." }
 
   # ---- Nadir eşyalar: orman ----
   - { kod: goblin_disi_kupe, ad: Goblin Dişi Küpe, tur: kupe, seviye: 9, zirh: 1, cev: 3, buz_direnci: 5, fiyat: 2025, nadir: true, renk: "#4a7ad0", aciklama: "Orman Goblini düşürür." }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 9)
-  - { kod: sarmasik_asasi, ad: Sarmaşık Asası, tur: silah, siniflar: [buyucu], seviye: 11, saldiri: 32, zeka: 3, fiyat: 3025, nadir: true, model: asa_ulu_agac, renk: "#4a7ad0", aciklama: "Zehirli Sarmaşık düşürür." }
+  - { kod: sarmasik_asasi, ad: Vinecaller, tur: silah, siniflar: [buyucu], stat_sarti: { zeka: 50 }, seviye: 11, saldiri: 32, zeka: 3, fiyat: 3025, nadir: true, model: asa_ulu_agac, renk: "#4a7ad0", aciklama: "Zehirli Sarmaşık düşürür." }
   - { kod: okcu_eldiveni, ad: Okçu Eldiveni, tur: eldiven, seviye: 12, zirh: 7, cev: 3, fiyat: 3600, nadir: true, renk: "#4a7ad0", aciklama: "Goblin Okçusu düşürür." }
   - { kod: kara_ayi_postu, ad: Kara Ayı Postu, tur: zirh, siniflar: [savasci], seviye: 13, zirh: 33, day: 4, fiyat: 4225, nadir: true, renk: "#4a7ad0", aciklama: "Kara Ayı düşürür." }
-  - { kod: yasayan_dal_topuz, ad: Yaşayan Dal Topuz, tur: silah, siniflar: [saglikci], seviye: 14, saldiri: 37, zeka: 4, fiyat: 4900, nadir: true, renk: "#4a7ad0", aciklama: "Ağaç Ruhu düşürür." }
+  - { kod: yasayan_dal_topuz, ad: Barkmaul, tur: silah, siniflar: [saglikci], stat_sarti: { zeka: 60 }, seviye: 14, saldiri: 37, zeka: 4, fiyat: 4900, nadir: true, renk: "#4a7ad0", aciklama: "Ağaç Ruhu düşürür." }
   - { kod: ari_ignesi_yuzuk, ad: Arı İğnesi Yüzük, tur: yuzuk, seviye: 15, saldiri: 3, cev: 4, alev_direnci: 8, fiyat: 5625, nadir: true, renk: "#4a7ad0", aciklama: "Dev Eşekarısı düşürür." }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 14)
   - { kod: saman_basligi, ad: Şaman Başlığı, tur: kask, siniflar: [buyucu, saglikci], seviye: 16, zirh: 12, zeka: 4, fiyat: 6400, nadir: true, renk: "#4a7ad0", aciklama: "Goblin Şamanı düşürür." }
   - { kod: agac_kabugu_zirh, ad: Ağaç Kabuğu Zırh, tur: zirh, siniflar: [saglikci], seviye: 17, zirh: 34, zeka: 4, fiyat: 7225, nadir: true, renk: "#4a7ad0", aciklama: "Yaşlı Ağaç Ruhu düşürür." }
@@ -608,22 +592,22 @@ esyalar:
   - { kod: kan_emici_yuzuk, ad: Kan Emici Yüzük, tur: yuzuk, seviye: 18, saldiri: 5, day: 5, alev_direnci: 9, fiyat: 8100, nadir: true, renk: "#4a7ad0", aciklama: "Sülük Yığını düşürür." }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 16)
   - { kod: kertenkele_pulu_eldiven, ad: Kertenkele Pulu Eldiven, tur: eldiven, seviye: 19, zirh: 10, day: 5, fiyat: 9025, nadir: true, renk: "#4a7ad0", aciklama: "Kertenkele Adam düşürür." }
   - { kod: zombi_bezi_cubbe, ad: Zombi Bezi Cübbe, tur: zirh, siniflar: [buyucu], seviye: 20, zirh: 30, zeka: 5, fiyat: 10000, nadir: true, renk: "#4a7ad0", aciklama: "Çürük Zombi düşürür." }
-  - { kod: kertenkele_kilici, ad: Kertenkele Kılıcı, tur: silah, siniflar: [savasci], seviye: 21, saldiri: 60, guc: 5, fiyat: 11025, nadir: true, renk: "#4a7ad0", aciklama: "Kertenkele Savaşçısı düşürür." }
-  - { kod: cadi_asasi, ad: Cadı Asası, tur: silah, siniflar: [buyucu], seviye: 22, saldiri: 63, zeka: 5, fiyat: 12100, nadir: true, model: asa_yesil, renk: "#4a7ad0", aciklama: "Bataklık Cadısı düşürür." }
+  - { kod: kertenkele_kilici, ad: Scalebiter, tur: silah, siniflar: [savasci], stat_sarti: { guc: 85 }, seviye: 21, saldiri: 60, guc: 5, fiyat: 11025, nadir: true, renk: "#4a7ad0", aciklama: "Kertenkele Savaşçısı düşürür." }
+  - { kod: cadi_asasi, ad: Hexwand, tur: silah, siniflar: [buyucu], stat_sarti: { zeka: 90 }, seviye: 22, saldiri: 63, zeka: 5, fiyat: 12100, nadir: true, model: asa_yesil, renk: "#4a7ad0", aciklama: "Bataklık Cadısı düşürür." }
   - { kod: yilan_derisi_yelek, ad: Yılan Derisi Yelek, tur: zirh, siniflar: [cevik], seviye: 23, zirh: 44, cev: 6, fiyat: 13225, nadir: true, renk: "#4a7ad0", aciklama: "Su Yılanı düşürür." }
   - { kod: trol_derisi_kemer, ad: Trol Derisi Kemer, tur: kemer, seviye: 24, zirh: 5, day: 6, kilic_savunmasi: 7, hancer_savunmasi: 7, fiyat: 14400, nadir: true, renk: "#4a7ad0", aciklama: "Bataklık Trolü düşürür." }
-  - { kod: trol_sefi_topuzu, ad: Trol Şefi Topuzu, tur: silah, siniflar: [saglikci], seviye: 25, saldiri: 66, zeka: 6, fiyat: 15625, nadir: true, renk: "#4a7ad0", aciklama: "Trol Şefi düşürür." }
+  - { kod: trol_sefi_topuzu, ad: Grimmaul, tur: silah, siniflar: [saglikci], stat_sarti: { zeka: 100 }, seviye: 25, saldiri: 66, zeka: 6, fiyat: 15625, nadir: true, renk: "#4a7ad0", aciklama: "Trol Şefi düşürür." }
   - { kod: trol_disi_kolye, ad: Trol Dişi Kolye, tur: kolye, seviye: 25, guc: 4, day: 4, yildirim_direnci: 24, fiyat: 15625, nadir: true, renk: "#4a7ad0", aciklama: "Trol Şefi düşürür." }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 44)
   - { kod: sis_cubbesi, ad: Sis Cübbesi, tur: zirh, siniflar: [saglikci], seviye: 26, zirh: 53, zeka: 6, fiyat: 16900, nadir: true, renk: "#4a7ad0", aciklama: "Sis Cadısı düşürür." }
   - { kod: sis_kupesi, ad: Sis Küpesi, tur: kupe, seviye: 26, zirh: 3, zeka: 6, buz_direnci: 13, fiyat: 16900, nadir: true, renk: "#4a7ad0", aciklama: "Sis Cadısı düşürür." }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 23)
 
   # ---- Nadir eşyalar: kanyon ----
   - { kod: akbaba_tuyu_baslik, ad: Akbaba Tüyü Başlık, tur: kask, siniflar: [cevik], seviye: 25, zirh: 17, cev: 6, fiyat: 15625, nadir: true, renk: "#4a7ad0", aciklama: "Kanyon Akbabası düşürür." }
-  - { kod: akrep_ignesi_hancer, ad: Akrep İğnesi Hançer, tur: silah, siniflar: [cevik], seviye: 27, saldiri: 71, cev: 6, fiyat: 18225, nadir: true, model: hancer_yesil, renk: "#4a7ad0", aciklama: "Kum Akrebi düşürür." }
-  - { kod: ork_kilici, ad: Ork Kılıcı, tur: silah, siniflar: [savasci], seviye: 28, saldiri: 80, guc: 7, fiyat: 19600, nadir: true, model: pala, renk: "#4a7ad0", aciklama: "Ork Savaşçısı düşürür." }
+  - { kod: akrep_ignesi_hancer, ad: Scorpex, tur: silah, siniflar: [cevik], stat_sarti: { cev: 105 }, seviye: 27, saldiri: 71, cev: 6, fiyat: 18225, nadir: true, model: hancer_yesil, renk: "#4a7ad0", aciklama: "Kum Akrebi düşürür." }
+  - { kod: ork_kilici, ad: Gorehew, tur: silah, siniflar: [savasci], stat_sarti: { guc: 110 }, seviye: 28, saldiri: 80, guc: 7, fiyat: 19600, nadir: true, model: pala, renk: "#4a7ad0", aciklama: "Ork Savaşçısı düşürür." }
   - { kod: ork_deri_eldiven, ad: Ork Deri Eldiven, tur: eldiven, seviye: 29, zirh: 16, cev: 7, fiyat: 21025, nadir: true, renk: "#4a7ad0", aciklama: "Ork Okçusu düşürür." }
   - { kod: solucan_derisi_cizme, ad: Solucan Derisi Çizme, tur: cizme, seviye: 30, zirh: 17, day: 7, fiyat: 22500, nadir: true, renk: "#4a7ad0", aciklama: "Kum Solucanı düşürür." }
-  - { kod: ork_totem_asasi, ad: Ork Totem Asası, tur: silah, siniflar: [buyucu], seviye: 31, saldiri: 89, zeka: 7, fiyat: 24025, nadir: true, renk: "#4a7ad0", aciklama: "Ork Büyücüsü düşürür." }
+  - { kod: ork_totem_asasi, ad: Totemfire, tur: silah, siniflar: [buyucu], stat_sarti: { zeka: 120 }, seviye: 31, saldiri: 89, zeka: 7, fiyat: 24025, nadir: true, renk: "#4a7ad0", aciklama: "Ork Büyücüsü düşürür." }
   - { kod: harpi_tuyu_kolye, ad: Harpi Tüyü Kolye, tur: kolye, seviye: 32, cev: 5, zeka: 5, yildirim_direnci: 31, fiyat: 25600, nadir: true, renk: "#4a7ad0", aciklama: "Harpi düşürür." }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 57)
   - { kod: akrep_kabugu_zirh, ad: Akrep Kabuğu Zırh, tur: zirh, siniflar: [savasci], seviye: 33, zirh: 83, day: 8, fiyat: 27225, nadir: true, renk: "#4a7ad0", aciklama: "Dev Akrep düşürür." }
   - { kod: zehir_yuzugu, ad: Zehir Yüzüğü, tur: yuzuk, seviye: 33, saldiri: 8, cev: 8, alev_direnci: 16, fiyat: 27225, nadir: true, renk: "#4a7ad0", aciklama: "Dev Akrep düşürür." }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 29)
@@ -636,15 +620,15 @@ esyalar:
   - { kod: kukurt_yuzugu, ad: Kükürt Yüzüğü, tur: yuzuk, seviye: 36, saldiri: 8, zeka: 8, alev_direnci: 18, fiyat: 32400, nadir: true, renk: "#4a7ad0", aciklama: "Kükürt Böceği düşürür." }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 32)
   - { kod: komur_tasi_kemer, ad: Kömür Taşı Kemer, tur: kemer, seviye: 37, zirh: 7, day: 8, kilic_savunmasi: 10, hancer_savunmasi: 10, fiyat: 34225, nadir: true, renk: "#4a7ad0", aciklama: "Kömür Golemi düşürür." }
   - { kod: gece_kanadi_kupe, ad: Gece Kanadı Küpe, tur: kupe, seviye: 38, zirh: 5, cev: 9, buz_direnci: 19, fiyat: 36100, nadir: true, renk: "#4a7ad0", aciklama: "Kül Yarasası düşürür." }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 34)
-  - { kod: usta_cekici_topuz, ad: Usta Çekici Topuz, tur: silah, siniflar: [saglikci], seviye: 39, saldiri: 103, zeka: 9, fiyat: 38025, nadir: true, model: cekic_safir, renk: "#4a7ad0", aciklama: "Ocak Hortlağı düşürür." }
+  - { kod: usta_cekici_topuz, ad: Forgemaul, tur: silah, siniflar: [saglikci], stat_sarti: { zeka: 145 }, seviye: 39, saldiri: 103, zeka: 9, fiyat: 38025, nadir: true, model: cekic_safir, renk: "#4a7ad0", aciklama: "Ocak Hortlağı düşürür." }
   - { kod: semender_pulu_zirh, ad: Semender Pulu Zırh, tur: zirh, siniflar: [savasci], seviye: 41, zirh: 104, day: 9, fiyat: 42025, nadir: true, renk: "#4a7ad0", aciklama: "Yaşlı Semender düşürür." }
   - { kod: kor_tasi_kolye, ad: Kor Taşı Kolye, tur: kolye, seviye: 41, guc: 6, zeka: 6, yildirim_direnci: 41, fiyat: 42025, nadir: true, renk: "#4a7ad0", aciklama: "Yaşlı Semender düşürür." }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 74)
   - { kod: ustabasi_migferi, ad: Ustabaşı Miğferi, tur: kask, siniflar: [savasci], seviye: 42, zirh: 39, guc: 9, fiyat: 44100, nadir: true, renk: "#4a7ad0", aciklama: "Lanetli Ustabaşı düşürür." }
   - { kod: ocak_muhru_yuzuk, ad: Ocak Mührü Yüzük, tur: yuzuk, seviye: 42, saldiri: 9, guc: 6, day: 6, alev_direnci: 21, fiyat: 44100, nadir: true, renk: "#4a7ad0", aciklama: "Lanetli Ustabaşı düşürür." }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 38)
   - { kod: magma_kabugu_zirh, ad: Magma Kabuğu Zırh, tur: zirh, siniflar: [saglikci], seviye: 42, zirh: 85, zeka: 9, fiyat: 44100, nadir: true, renk: "#4a7ad0", aciklama: "Lav Golemi düşürür." }
-  - { kod: kara_cam_hanceri, ad: Kara Cam Hançeri, tur: silah, siniflar: [cevik], seviye: 43, saldiri: 114, cev: 10, fiyat: 46225, nadir: true, model: hancer_kizil, renk: "#4a7ad0", aciklama: "Kara Cam Akrebi düşürür." }
+  - { kod: kara_cam_hanceri, ad: Obsidra, tur: silah, siniflar: [cevik], stat_sarti: { cev: 160 }, seviye: 43, saldiri: 114, cev: 10, fiyat: 46225, nadir: true, model: hancer_kizil, renk: "#4a7ad0", aciklama: "Kara Cam Akrebi düşürür." }
   - { kod: tazi_disi_kupe, ad: Tazı Dişi Küpe, tur: kupe, seviye: 44, zirh: 5, guc: 10, buz_direnci: 22, fiyat: 48400, nadir: true, renk: "#4a7ad0", aciklama: "Cehennem Tazısı düşürür." }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 40)
-  - { kod: alev_ozu_asasi, ad: Alev Özü Asası, tur: silah, siniflar: [buyucu], seviye: 45, saldiri: 129, zeka: 10, fiyat: 50625, nadir: true, model: asa_kizil, renk: "#4a7ad0", aciklama: "Ateş Elementali düşürür." }
+  - { kod: alev_ozu_asasi, ad: Emberheart, tur: silah, siniflar: [buyucu], stat_sarti: { zeka: 170 }, seviye: 45, saldiri: 129, zeka: 10, fiyat: 50625, nadir: true, model: asa_kizil, renk: "#4a7ad0", aciklama: "Ateş Elementali düşürür." }
   - { kod: kul_cadisi_sapkasi, ad: Kül Cadısı Şapkası, tur: kask, siniflar: [buyucu, saglikci], seviye: 46, zirh: 34, zeka: 10, fiyat: 52900, nadir: true, renk: "#4a7ad0", aciklama: "Kül Cadısı düşürür." }
   - { kod: magma_derisi_cizme, ad: Magma Derisi Çizme, tur: cizme, seviye: 47, zirh: 26, day: 10, fiyat: 55225, nadir: true, renk: "#4a7ad0", aciklama: "Magma Solucanı düşürür." }
   - { kod: kara_cam_yelek, ad: Kara Cam Yelek, tur: zirh, siniflar: [cevik], seviye: 49, zirh: 93, cev: 11, fiyat: 60025, nadir: true, renk: "#4a7ad0", aciklama: "Kara Cam Muhafız düşürür." }
@@ -654,19 +638,19 @@ esyalar:
   - { kod: alev_oku_eldiveni, ad: Alev Oku Eldiveni, tur: eldiven, seviye: 51, zirh: 28, cev: 11, fiyat: 65025, nadir: true, renk: "#4a7ad0", aciklama: "İblis Okçusu düşürür." }
   - { kod: cin_atesi_yuzugu, ad: Cin Ateşi Yüzüğü, tur: yuzuk, seviye: 52, saldiri: 12, zeka: 11, alev_direnci: 26, fiyat: 67600, nadir: true, renk: "#4a7ad0", aciklama: "Alev Cini düşürür." }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 47)
   - { kod: kara_kanat_kolye, ad: Kara Kanat Kolye, tur: kolye, seviye: 53, guc: 8, cev: 8, yildirim_direnci: 53, fiyat: 70225, nadir: true, renk: "#4a7ad0", aciklama: "Kanatlı İblis düşürür." }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 96)
-  - { kod: kul_kesen_kilic, ad: Kül Kesen Kılıç, tur: silah, siniflar: [savasci], seviye: 54, saldiri: 155, guc: 12, fiyat: 72900, nadir: true, model: kilic_kizil, renk: "#4a7ad0", aciklama: "Kül Devi düşürür." }
+  - { kod: kul_kesen_kilic, ad: Ashreaver, tur: silah, siniflar: [savasci], stat_sarti: { guc: 200 }, seviye: 54, saldiri: 155, guc: 12, fiyat: 72900, nadir: true, model: kilic_kizil, renk: "#4a7ad0", aciklama: "Kül Devi düşürür." }
   - { kod: komutan_plaka_zirhi, ad: Komutan Plaka Zırhı, tur: zirh, siniflar: [savasci], seviye: 55, zirh: 139, guc: 12, fiyat: 75625, nadir: true, renk: "#4a7ad0", aciklama: "İblis Komutanı düşürür." }
   - { kod: alev_cubbesi, ad: Alev Cübbesi, tur: zirh, siniflar: [buyucu], seviye: 55, zirh: 83, zeka: 12, fiyat: 75625, nadir: true, renk: "#4a7ad0", aciklama: "İblis Komutanı düşürür." }
-  - { kod: magma_topuzu, ad: Magma Topuzu, tur: silah, siniflar: [saglikci], seviye: 56, saldiri: 148, zeka: 12, fiyat: 78400, nadir: true, model: topuz_kizil, renk: "#4a7ad0", aciklama: "Lav Devi düşürür." }
+  - { kod: magma_topuzu, ad: Magmor, tur: silah, siniflar: [saglikci], stat_sarti: { zeka: 200 }, seviye: 56, saldiri: 148, zeka: 12, fiyat: 78400, nadir: true, model: topuz_kizil, renk: "#4a7ad0", aciklama: "Lav Devi düşürür." }
   - { kod: lav_tasi_kupe, ad: Lav Taşı Küpe, tur: kupe, seviye: 56, zirh: 7, day: 12, buz_direnci: 28, fiyat: 78400, nadir: true, renk: "#4a7ad0", aciklama: "Lav Devi düşürür." }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 51)
   - { kod: yavru_pulu_eldiven, ad: Yavru Pulu Eldiven, tur: eldiven, seviye: 55, zirh: 30, day: 12, fiyat: 75625, nadir: true, renk: "#4a7ad0", aciklama: "Ejder Yavrusu düşürür." }
   - { kod: kor_migferi, ad: Kor Miğferi, tur: kask, siniflar: [savasci], seviye: 56, zirh: 52, guc: 12, fiyat: 78400, nadir: true, renk: "#4a7ad0", aciklama: "Kor Şövalyesi düşürür." }
-  - { kod: ruh_atesi_asasi, ad: Ruh Ateşi Asası, tur: silah, siniflar: [buyucu], seviye: 57, saldiri: 164, zeka: 12, fiyat: 81225, nadir: true, renk: "#4a7ad0", aciklama: "Ruh Yakan düşürür." }
+  - { kod: ruh_atesi_asasi, ad: Soulpyre, tur: silah, siniflar: [buyucu], stat_sarti: { zeka: 200 }, seviye: 57, saldiri: 164, zeka: 12, fiyat: 81225, nadir: true, renk: "#4a7ad0", aciklama: "Ruh Yakan düşürür." }
   - { kod: alev_tuyu_baslik, ad: Alev Tüyü Başlık, tur: kask, siniflar: [cevik], seviye: 58, zirh: 40, cev: 13, fiyat: 84100, nadir: true, renk: "#4a7ad0", aciklama: "Alev Kartalı düşürür." }
   - { kod: volkan_kemeri, ad: Volkan Kemeri, tur: kemer, seviye: 58, zirh: 12, guc: 9, day: 9, kilic_savunmasi: 15, hancer_savunmasi: 15, fiyat: 84100, nadir: true, renk: "#4a7ad0", aciklama: "Volkan Devi düşürür." }
   - { kod: general_yelegi, ad: General Yeleği, tur: zirh, siniflar: [cevik], seviye: 60, zirh: 114, cev: 13, fiyat: 90000, nadir: true, renk: "#4a7ad0", aciklama: "Kor Generali düşürür." }
   - { kod: kor_kalbi_kolye, ad: Kor Kalbi Kolye, tur: kolye, seviye: 60, guc: 9, cev: 9, zeka: 9, yildirim_direnci: 59, fiyat: 90000, nadir: true, renk: "#4a7ad0", aciklama: "Kor Generali düşürür." }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 108)
-  - { kod: kor_isigi_topuzu, ad: Kor Işığı Topuzu, tur: silah, siniflar: [saglikci], seviye: 60, saldiri: 159, zeka: 13, fiyat: 90000, nadir: true, renk: "#4a7ad0", aciklama: "Kor Bekçisi düşürür." }
+  - { kod: kor_isigi_topuzu, ad: Cinderlight, tur: silah, siniflar: [saglikci], stat_sarti: { zeka: 200 }, seviye: 60, saldiri: 159, zeka: 13, fiyat: 90000, nadir: true, renk: "#4a7ad0", aciklama: "Kor Bekçisi düşürür." }
   - { kod: kadim_kor_yuzugu, ad: Kadim Kor Yüzüğü, tur: yuzuk, seviye: 60, saldiri: 14, guc: 9, zeka: 9, alev_direnci: 30, fiyat: 90000, nadir: true, renk: "#4a7ad0", aciklama: "Kor Bekçisi düşürür." }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 54)
   - { kod: iblis_boynuzu_kupe, ad: İblis Boynuzu Küpe, tur: kupe, seviye: 50, zirh: 6, guc: 8, cev: 8, buz_direnci: 25, fiyat: 62500, nadir: true, renk: "#4a7ad0", aciklama: "İblis düşürür." }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 46)
 
@@ -675,49 +659,49 @@ esyalar:
   - { kod: kahraman_alp_kupesi, ad: Kahraman Şövalye Küpesi, tur: kupe, siniflar: [savasci], seviye: 38, zirh: 10, guc: 10, day: 10, buz_direnci: 17, fiyat: 57760, unique: true, renk: "#d4a017", aciklama: "Unique Kahraman seti. Bosslardan düşer." }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 31)
   - { kod: kahraman_alp_yuzugu, ad: Kahraman Şövalye Yüzüğü, tur: yuzuk, siniflar: [savasci], seviye: 42, saldiri: 19, guc: 12, alev_direnci: 19, fiyat: 70560, unique: true, renk: "#d4a017", aciklama: "Unique Kahraman seti. Bosslardan düşer." }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 35)
   - { kod: kahraman_alp_gerdanligi, ad: Kahraman Şövalye Gerdanlığı, tur: kolye, siniflar: [savasci], seviye: 42, guc: 12, day: 9, yildirim_direnci: 39, fiyat: 70560, unique: true, renk: "#d4a017", aciklama: "Unique Kahraman seti. Bosslardan düşer." }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 70)
-  - { kod: kahraman_alp_silahi, ad: Kahraman Şövalye Kılıcı, tur: silah, siniflar: [savasci], seviye: 46, saldiri: 144, guc: 18, fiyat: 84640, unique: true, renk: "#d4a017", aciklama: "Unique Kahraman seti. Bosslardan düşer." }
+  - { kod: kahraman_alp_silahi, ad: Titan Blade, tur: silah, siniflar: [savasci], stat_sarti: { guc: 170 }, seviye: 46, saldiri: 144, guc: 18, fiyat: 84640, unique: true, renk: "#d4a017", aciklama: "Unique Kahraman seti. Bosslardan düşer." }
   - { kod: kahraman_alp_zirhi, ad: Kahraman Şövalye Zırhı, tur: zirh, siniflar: [savasci], seviye: 46, zirh: 83, day: 15, fiyat: 84640, unique: true, renk: "#d4a017", aciklama: "Unique Kahraman seti. Bosslardan düşer." }
   - { kod: kahraman_akinci_kemeri, ad: Kahraman Suikastçı Kemeri, tur: kemer, siniflar: [cevik], seviye: 38, zirh: 16, cev: 13, day: 6, kilic_savunmasi: 10, hancer_savunmasi: 10, fiyat: 57760, unique: true, renk: "#d4a017", aciklama: "Unique Kahraman seti. Bosslardan düşer." }
   - { kod: kahraman_akinci_kupesi, ad: Kahraman Suikastçı Küpesi, tur: kupe, siniflar: [cevik], seviye: 38, zirh: 10, cev: 10, day: 10, buz_direnci: 17, fiyat: 57760, unique: true, renk: "#d4a017", aciklama: "Unique Kahraman seti. Bosslardan düşer." }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 31)
   - { kod: kahraman_akinci_yuzugu, ad: Kahraman Suikastçı Yüzüğü, tur: yuzuk, siniflar: [cevik], seviye: 42, saldiri: 19, cev: 12, alev_direnci: 19, fiyat: 70560, unique: true, renk: "#d4a017", aciklama: "Unique Kahraman seti. Bosslardan düşer." }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 35)
   - { kod: kahraman_akinci_gerdanligi, ad: Kahraman Suikastçı Gerdanlığı, tur: kolye, siniflar: [cevik], seviye: 42, cev: 12, day: 9, yildirim_direnci: 39, fiyat: 70560, unique: true, renk: "#d4a017", aciklama: "Unique Kahraman seti. Bosslardan düşer." }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 70)
-  - { kod: kahraman_akinci_silahi, ad: Kahraman Suikastçı Hançeri, tur: silah, siniflar: [cevik], seviye: 46, saldiri: 132, cev: 18, fiyat: 84640, unique: true, renk: "#d4a017", aciklama: "Unique Kahraman seti. Bosslardan düşer." }
+  - { kod: kahraman_akinci_silahi, ad: Titan Fang, tur: silah, siniflar: [cevik], stat_sarti: { cev: 170 }, seviye: 46, saldiri: 132, cev: 18, fiyat: 84640, unique: true, renk: "#d4a017", aciklama: "Unique Kahraman seti. Bosslardan düşer." }
   - { kod: kahraman_akinci_zirhi, ad: Kahraman Suikastçı Yeleği, tur: zirh, siniflar: [cevik], seviye: 46, zirh: 63, cev: 11, fiyat: 84640, unique: true, renk: "#d4a017", aciklama: "Unique Kahraman seti. Bosslardan düşer." }
   - { kod: kahraman_kam_kemeri, ad: Kahraman Arkan Kuşağı, tur: kemer, siniflar: [buyucu], seviye: 38, zirh: 16, zeka: 13, day: 6, kilic_savunmasi: 10, hancer_savunmasi: 10, fiyat: 57760, unique: true, renk: "#d4a017", aciklama: "Unique Kahraman seti. Bosslardan düşer." }
   - { kod: kahraman_kam_kupesi, ad: Kahraman Arkan Küpesi, tur: kupe, siniflar: [buyucu], seviye: 38, zirh: 10, zeka: 10, day: 10, buz_direnci: 17, fiyat: 57760, unique: true, renk: "#d4a017", aciklama: "Unique Kahraman seti. Bosslardan düşer." }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 31)
   - { kod: kahraman_kam_yuzugu, ad: Kahraman Arkan Yüzüğü, tur: yuzuk, siniflar: [buyucu], seviye: 42, saldiri: 19, zeka: 12, alev_direnci: 19, fiyat: 70560, unique: true, renk: "#d4a017", aciklama: "Unique Kahraman seti. Bosslardan düşer." }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 35)
   - { kod: kahraman_kam_gerdanligi, ad: Kahraman Arkan Gerdanlığı, tur: kolye, siniflar: [buyucu], seviye: 42, zeka: 12, day: 9, yildirim_direnci: 39, fiyat: 70560, unique: true, renk: "#d4a017", aciklama: "Unique Kahraman seti. Bosslardan düşer." }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 70)
-  - { kod: kahraman_kam_silahi, ad: Kahraman Arkan Asası, tur: silah, siniflar: [buyucu], seviye: 46, saldiri: 144, zeka: 18, fiyat: 84640, unique: true, renk: "#d4a017", aciklama: "Unique Kahraman seti. Bosslardan düşer." }
+  - { kod: kahraman_kam_silahi, ad: Titan Staff, tur: silah, siniflar: [buyucu], stat_sarti: { zeka: 170 }, seviye: 46, saldiri: 144, zeka: 18, fiyat: 84640, unique: true, renk: "#d4a017", aciklama: "Unique Kahraman seti. Bosslardan düşer." }
   - { kod: kahraman_kam_zirhi, ad: Kahraman Arkan Cübbesi, tur: zirh, siniflar: [buyucu], seviye: 46, zirh: 52, zeka: 15, fiyat: 84640, unique: true, renk: "#d4a017", aciklama: "Unique Kahraman seti. Bosslardan düşer." }
   - { kod: kahraman_otaci_kemeri, ad: Kahraman Rahip Kuşağı, tur: kemer, siniflar: [saglikci], seviye: 38, zirh: 16, zeka: 13, day: 6, kilic_savunmasi: 10, hancer_savunmasi: 10, fiyat: 57760, unique: true, renk: "#d4a017", aciklama: "Unique Kahraman seti. Bosslardan düşer." }
   - { kod: kahraman_otaci_kupesi, ad: Kahraman Rahip Küpesi, tur: kupe, siniflar: [saglikci], seviye: 38, zirh: 10, zeka: 10, day: 10, buz_direnci: 17, fiyat: 57760, unique: true, renk: "#d4a017", aciklama: "Unique Kahraman seti. Bosslardan düşer." }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 31)
   - { kod: kahraman_otaci_yuzugu, ad: Kahraman Rahip Yüzüğü, tur: yuzuk, siniflar: [saglikci], seviye: 42, saldiri: 19, zeka: 12, alev_direnci: 19, fiyat: 70560, unique: true, renk: "#d4a017", aciklama: "Unique Kahraman seti. Bosslardan düşer." }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 35)
   - { kod: kahraman_otaci_gerdanligi, ad: Kahraman Rahip Gerdanlığı, tur: kolye, siniflar: [saglikci], seviye: 42, zeka: 12, day: 9, yildirim_direnci: 39, fiyat: 70560, unique: true, renk: "#d4a017", aciklama: "Unique Kahraman seti. Bosslardan düşer." }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 70)
-  - { kod: kahraman_otaci_silahi, ad: Kahraman Rahip Topuzu, tur: silah, siniflar: [saglikci], seviye: 46, saldiri: 132, zeka: 18, fiyat: 84640, unique: true, renk: "#d4a017", aciklama: "Unique Kahraman seti. Bosslardan düşer." }
+  - { kod: kahraman_otaci_silahi, ad: Titan Scepter, tur: silah, siniflar: [saglikci], stat_sarti: { zeka: 170 }, seviye: 46, saldiri: 132, zeka: 18, fiyat: 84640, unique: true, renk: "#d4a017", aciklama: "Unique Kahraman seti. Bosslardan düşer." }
   - { kod: kahraman_otaci_zirhi, ad: Kahraman Rahip Cübbesi, tur: zirh, siniflar: [saglikci], seviye: 46, zirh: 55, zeka: 11, day: 7, fiyat: 84640, unique: true, renk: "#d4a017", aciklama: "Unique Kahraman seti. Bosslardan düşer." }
   - { kod: efsane_alp_kemeri, ad: Efsane Şövalye Kemeri, tur: kemer, siniflar: [savasci], seviye: 50, zirh: 21, guc: 17, day: 8, kilic_savunmasi: 12, hancer_savunmasi: 12, fiyat: 100000, unique: true, renk: "#ff5a1a", aciklama: "Unique Efsane seti. Bosslardan düşer." }
   - { kod: efsane_alp_kupesi, ad: Efsane Şövalye Küpesi, tur: kupe, siniflar: [savasci], seviye: 50, zirh: 12, guc: 12, day: 12, buz_direnci: 23, fiyat: 100000, unique: true, renk: "#ff5a1a", aciklama: "Unique Efsane seti. Bosslardan düşer." }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 42)
   - { kod: efsane_alp_yuzugu, ad: Efsane Şövalye Yüzüğü, tur: yuzuk, siniflar: [savasci], seviye: 55, saldiri: 24, guc: 15, alev_direnci: 25, fiyat: 121000, unique: true, renk: "#ff5a1a", aciklama: "Unique Efsane seti. Bosslardan düşer." }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 46)
   - { kod: efsane_alp_gerdanligi, ad: Efsane Şövalye Gerdanlığı, tur: kolye, siniflar: [savasci], seviye: 55, guc: 15, day: 12, yildirim_direnci: 50, fiyat: 121000, unique: true, renk: "#ff5a1a", aciklama: "Unique Efsane seti. Bosslardan düşer." }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 91)
-  - { kod: efsane_alp_silahi, ad: Efsane Şövalye Kılıcı, tur: silah, siniflar: [savasci], seviye: 60, saldiri: 187, guc: 24, fiyat: 144000, unique: true, renk: "#ff5a1a", aciklama: "Unique Efsane seti. Bosslardan düşer." }
+  - { kod: efsane_alp_silahi, ad: Dragonlord Blade, tur: silah, siniflar: [savasci], stat_sarti: { guc: 200 }, seviye: 60, saldiri: 187, guc: 24, fiyat: 144000, unique: true, renk: "#ff5a1a", aciklama: "Unique Efsane seti. Bosslardan düşer." }
   - { kod: efsane_alp_zirhi, ad: Efsane Şövalye Zırhı, tur: zirh, siniflar: [savasci], seviye: 60, zirh: 108, day: 19, fiyat: 144000, unique: true, renk: "#ff5a1a", aciklama: "Unique Efsane seti. Bosslardan düşer." }
   - { kod: efsane_akinci_kemeri, ad: Efsane Suikastçı Kemeri, tur: kemer, siniflar: [cevik], seviye: 50, zirh: 21, cev: 17, day: 8, kilic_savunmasi: 12, hancer_savunmasi: 12, fiyat: 100000, unique: true, renk: "#ff5a1a", aciklama: "Unique Efsane seti. Bosslardan düşer." }
   - { kod: efsane_akinci_kupesi, ad: Efsane Suikastçı Küpesi, tur: kupe, siniflar: [cevik], seviye: 50, zirh: 12, cev: 12, day: 12, buz_direnci: 23, fiyat: 100000, unique: true, renk: "#ff5a1a", aciklama: "Unique Efsane seti. Bosslardan düşer." }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 42)
   - { kod: efsane_akinci_yuzugu, ad: Efsane Suikastçı Yüzüğü, tur: yuzuk, siniflar: [cevik], seviye: 55, saldiri: 24, cev: 15, alev_direnci: 25, fiyat: 121000, unique: true, renk: "#ff5a1a", aciklama: "Unique Efsane seti. Bosslardan düşer." }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 46)
   - { kod: efsane_akinci_gerdanligi, ad: Efsane Suikastçı Gerdanlığı, tur: kolye, siniflar: [cevik], seviye: 55, cev: 15, day: 12, yildirim_direnci: 50, fiyat: 121000, unique: true, renk: "#ff5a1a", aciklama: "Unique Efsane seti. Bosslardan düşer." }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 91)
-  - { kod: efsane_akinci_silahi, ad: Efsane Suikastçı Hançeri, tur: silah, siniflar: [cevik], seviye: 60, saldiri: 173, cev: 24, fiyat: 144000, unique: true, model: hancer_kor, renk: "#ff5a1a", aciklama: "Unique Efsane seti. Bosslardan düşer." }
+  - { kod: efsane_akinci_silahi, ad: Dragonlord Fang, tur: silah, siniflar: [cevik], stat_sarti: { cev: 200 }, seviye: 60, saldiri: 173, cev: 24, fiyat: 144000, unique: true, model: hancer_kor, renk: "#ff5a1a", aciklama: "Unique Efsane seti. Bosslardan düşer." }
   - { kod: efsane_akinci_zirhi, ad: Efsane Suikastçı Yeleği, tur: zirh, siniflar: [cevik], seviye: 60, zirh: 82, cev: 14, fiyat: 144000, unique: true, renk: "#ff5a1a", aciklama: "Unique Efsane seti. Bosslardan düşer." }
   - { kod: efsane_kam_kemeri, ad: Efsane Arkan Kuşağı, tur: kemer, siniflar: [buyucu], seviye: 50, zirh: 21, zeka: 17, day: 8, kilic_savunmasi: 12, hancer_savunmasi: 12, fiyat: 100000, unique: true, renk: "#ff5a1a", aciklama: "Unique Efsane seti. Bosslardan düşer." }
   - { kod: efsane_kam_kupesi, ad: Efsane Arkan Küpesi, tur: kupe, siniflar: [buyucu], seviye: 50, zirh: 12, zeka: 12, day: 12, buz_direnci: 23, fiyat: 100000, unique: true, renk: "#ff5a1a", aciklama: "Unique Efsane seti. Bosslardan düşer." }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 42)
   - { kod: efsane_kam_yuzugu, ad: Efsane Arkan Yüzüğü, tur: yuzuk, siniflar: [buyucu], seviye: 55, saldiri: 24, zeka: 15, alev_direnci: 25, fiyat: 121000, unique: true, renk: "#ff5a1a", aciklama: "Unique Efsane seti. Bosslardan düşer." }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 46)
   - { kod: efsane_kam_gerdanligi, ad: Efsane Arkan Gerdanlığı, tur: kolye, siniflar: [buyucu], seviye: 55, zeka: 15, day: 12, yildirim_direnci: 50, fiyat: 121000, unique: true, renk: "#ff5a1a", aciklama: "Unique Efsane seti. Bosslardan düşer." }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 91)
-  - { kod: efsane_kam_silahi, ad: Efsane Arkan Asası, tur: silah, siniflar: [buyucu], seviye: 60, saldiri: 187, zeka: 24, fiyat: 144000, unique: true, renk: "#ff5a1a", aciklama: "Unique Efsane seti. Bosslardan düşer." }
+  - { kod: efsane_kam_silahi, ad: Dragonlord Staff, tur: silah, siniflar: [buyucu], stat_sarti: { zeka: 200 }, seviye: 60, saldiri: 187, zeka: 24, fiyat: 144000, unique: true, renk: "#ff5a1a", aciklama: "Unique Efsane seti. Bosslardan düşer." }
   - { kod: efsane_kam_zirhi, ad: Efsane Arkan Cübbesi, tur: zirh, siniflar: [buyucu], seviye: 60, zirh: 67, zeka: 19, fiyat: 144000, unique: true, renk: "#ff5a1a", aciklama: "Unique Efsane seti. Bosslardan düşer." }
   - { kod: efsane_otaci_kemeri, ad: Efsane Rahip Kuşağı, tur: kemer, siniflar: [saglikci], seviye: 50, zirh: 21, zeka: 17, day: 8, kilic_savunmasi: 12, hancer_savunmasi: 12, fiyat: 100000, unique: true, renk: "#ff5a1a", aciklama: "Unique Efsane seti. Bosslardan düşer." }
   - { kod: efsane_otaci_kupesi, ad: Efsane Rahip Küpesi, tur: kupe, siniflar: [saglikci], seviye: 50, zirh: 12, zeka: 12, day: 12, buz_direnci: 23, fiyat: 100000, unique: true, renk: "#ff5a1a", aciklama: "Unique Efsane seti. Bosslardan düşer." }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 42)
   - { kod: efsane_otaci_yuzugu, ad: Efsane Rahip Yüzüğü, tur: yuzuk, siniflar: [saglikci], seviye: 55, saldiri: 24, zeka: 15, alev_direnci: 25, fiyat: 121000, unique: true, renk: "#ff5a1a", aciklama: "Unique Efsane seti. Bosslardan düşer." }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 46)
   - { kod: efsane_otaci_gerdanligi, ad: Efsane Rahip Gerdanlığı, tur: kolye, siniflar: [saglikci], seviye: 55, zeka: 15, day: 12, yildirim_direnci: 50, fiyat: 121000, unique: true, renk: "#ff5a1a", aciklama: "Unique Efsane seti. Bosslardan düşer." }  # direnç: Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 91)
-  - { kod: efsane_otaci_silahi, ad: Efsane Rahip Topuzu, tur: silah, siniflar: [saglikci], seviye: 60, saldiri: 173, zeka: 24, fiyat: 144000, unique: true, renk: "#ff5a1a", aciklama: "Unique Efsane seti. Bosslardan düşer." }
+  - { kod: efsane_otaci_silahi, ad: Dragonlord Scepter, tur: silah, siniflar: [saglikci], stat_sarti: { zeka: 200 }, seviye: 60, saldiri: 173, zeka: 24, fiyat: 144000, unique: true, renk: "#ff5a1a", aciklama: "Unique Efsane seti. Bosslardan düşer." }
   - { kod: efsane_otaci_zirhi, ad: Efsane Rahip Cübbesi, tur: zirh, siniflar: [saglikci], seviye: 60, zirh: 72, zeka: 14, day: 10, fiyat: 144000, unique: true, renk: "#ff5a1a", aciklama: "Unique Efsane seti. Bosslardan düşer." }
 # <<< icerik_uret
 
@@ -788,22 +772,22 @@ esyalar:
   # kaynak: kutu → sadece Gümüş ve Altın Kutu'dan çıkar (kutular.yaml).
   # model: elde görünen 3B model (client-godot/Silahlar/<model>.glb, Meshy). renk: modelin parlama tonu ve ikon rengi.
   # Savaşçı (kılıç)
-  - { kod: safir_kilic,      ad: Safir Kılıç,         tur: silah, siniflar: [savasci], seviye: 15, saldiri: 44, guc: 4,         fiyat: 6000,  unique: true, kaynak: kutu, model: ozel_kilic, renk: "#3a8dff", aciklama: "Sadece Gümüş ve Altın Kutu'dan çıkar." }
-  - { kod: yakut_ejder_kilici, ad: Yakut Ejder Kılıcı, tur: silah, siniflar: [savasci], seviye: 20, saldiri: 59, guc: 5, day: 2, fiyat: 12000, unique: true, kaynak: boss, model: ozel_kilic, renk: "#e8202a", aciklama: "Sadece bosslardan düşer." }
-  - { kod: gul_dikeni_kilici, ad: Gül Dikeni Kılıcı,  tur: silah, siniflar: [savasci], seviye: 25, saldiri: 71, guc: 6, day: 2, fiyat: 20000, unique: true, kaynak: kutu, model: ozel_kilic, renk: "#ff5ab4", aciklama: "Sadece Altın Kutu'dan çıkar." }
-  - { kod: bordo_firtina_kilici, ad: Bordo Fırtına Kılıcı, tur: silah, siniflar: [savasci], seviye: 30, saldiri: 88, guc: 8, day: 3, fiyat: 32000, unique: true, kaynak: boss, model: ozel_kilic, renk: "#6a0820", aciklama: "Sadece bosslardan düşer." }
+  - { kod: safir_kilic,      ad: Sapphire Edge, tur: silah, siniflar: [savasci], stat_sarti: { guc: 65 }, seviye: 15, saldiri: 44, guc: 4,         fiyat: 6000,  unique: true, kaynak: kutu, model: ozel_kilic, renk: "#3a8dff", aciklama: "Sadece Gümüş ve Altın Kutu'dan çıkar." }
+  - { kod: yakut_ejder_kilici, ad: Ruby Drake, tur: silah, siniflar: [savasci], stat_sarti: { guc: 80 }, seviye: 20, saldiri: 59, guc: 5, day: 2, fiyat: 12000, unique: true, kaynak: boss, model: ozel_kilic, renk: "#e8202a", aciklama: "Sadece bosslardan düşer." }
+  - { kod: gul_dikeni_kilici, ad: Rosethorn, tur: silah, siniflar: [savasci], stat_sarti: { guc: 100 }, seviye: 25, saldiri: 71, guc: 6, day: 2, fiyat: 20000, unique: true, kaynak: kutu, model: ozel_kilic, renk: "#ff5ab4", aciklama: "Sadece Altın Kutu'dan çıkar." }
+  - { kod: bordo_firtina_kilici, ad: Crimson Storm, tur: silah, siniflar: [savasci], stat_sarti: { guc: 115 }, seviye: 30, saldiri: 88, guc: 8, day: 3, fiyat: 32000, unique: true, kaynak: boss, model: ozel_kilic, renk: "#6a0820", aciklama: "Sadece bosslardan düşer." }
   # Çevik (hançer)
-  - { kod: zumrut_dis_hancer, ad: Zümrüt Diş Hançer,  tur: silah, siniflar: [cevik], seviye: 15, saldiri: 39, cev: 4,         fiyat: 6000,  unique: true, kaynak: kutu, model: ozel_hancer, renk: "#2ed06a", aciklama: "Sadece Gümüş ve Altın Kutu'dan çıkar." }
-  - { kod: gece_gulu_hanceri, ad: Gece Gülü Hançeri,  tur: silah, siniflar: [cevik], seviye: 20, saldiri: 54, cev: 5, guc: 1, fiyat: 12000, unique: true, kaynak: boss, model: ozel_hancer, renk: "#ff5ab4", aciklama: "Sadece bosslardan düşer." }
-  - { kod: buz_kesen_hancer,  ad: Buz Kesen Hançer,   tur: silah, siniflar: [cevik], seviye: 25, saldiri: 67, cev: 6, guc: 2, fiyat: 20000, unique: true, kaynak: kutu, model: ozel_hancer, renk: "#3a8dff", aciklama: "Sadece Altın Kutu'dan çıkar." }
-  - { kod: kan_pencesi_hancer, ad: Kan Pençesi Hançer, tur: silah, siniflar: [cevik], seviye: 30, saldiri: 81, cev: 8, guc: 2, fiyat: 32000, unique: true, kaynak: boss, model: ozel_hancer, renk: "#6a0820", aciklama: "Sadece bosslardan düşer." }
+  - { kod: zumrut_dis_hancer, ad: Emerald Fang, tur: silah, siniflar: [cevik], stat_sarti: { cev: 65 }, seviye: 15, saldiri: 39, cev: 4,         fiyat: 6000,  unique: true, kaynak: kutu, model: ozel_hancer, renk: "#2ed06a", aciklama: "Sadece Gümüş ve Altın Kutu'dan çıkar." }
+  - { kod: gece_gulu_hanceri, ad: Nightrose, tur: silah, siniflar: [cevik], stat_sarti: { cev: 80 }, seviye: 20, saldiri: 54, cev: 5, guc: 1, fiyat: 12000, unique: true, kaynak: boss, model: ozel_hancer, renk: "#ff5ab4", aciklama: "Sadece bosslardan düşer." }
+  - { kod: buz_kesen_hancer,  ad: Frostbite, tur: silah, siniflar: [cevik], stat_sarti: { cev: 100 }, seviye: 25, saldiri: 67, cev: 6, guc: 2, fiyat: 20000, unique: true, kaynak: kutu, model: ozel_hancer, renk: "#3a8dff", aciklama: "Sadece Altın Kutu'dan çıkar." }
+  - { kod: kan_pencesi_hancer, ad: Bloodclaw, tur: silah, siniflar: [cevik], stat_sarti: { cev: 115 }, seviye: 30, saldiri: 81, cev: 8, guc: 2, fiyat: 32000, unique: true, kaynak: boss, model: ozel_hancer, renk: "#6a0820", aciklama: "Sadece bosslardan düşer." }
   # Büyücü (asa)
-  - { kod: gul_kristali_asasi, ad: Gül Kristali Asası, tur: silah, siniflar: [buyucu], seviye: 15, saldiri: 44, zeka: 4,         fiyat: 6000,  unique: true, kaynak: kutu, model: ozel_asa, renk: "#ff5ab4", aciklama: "Sadece Gümüş ve Altın Kutu'dan çıkar." }
-  - { kod: buzul_asasi,        ad: Buzul Asası,        tur: silah, siniflar: [buyucu], seviye: 20, saldiri: 59, zeka: 5, day: 1, fiyat: 12000, unique: true, kaynak: boss, model: ozel_asa, renk: "#3a8dff", aciklama: "Sadece bosslardan düşer." }
-  - { kod: alev_asasi,         ad: Alev Asası,         tur: silah, siniflar: [buyucu], seviye: 25, saldiri: 71, zeka: 6, day: 2, fiyat: 20000, unique: true, kaynak: kutu, model: ozel_asa, renk: "#e8202a", aciklama: "Sadece Altın Kutu'dan çıkar." }
-  - { kod: zumrut_yildiz_asasi, ad: Zümrüt Yıldız Asası, tur: silah, siniflar: [buyucu], seviye: 30, saldiri: 88, zeka: 8, day: 2, fiyat: 32000, unique: true, kaynak: boss, model: ozel_asa, renk: "#2ed06a", aciklama: "Sadece bosslardan düşer." }
+  - { kod: gul_kristali_asasi, ad: Rose Crystal, tur: silah, siniflar: [buyucu], stat_sarti: { zeka: 65 }, seviye: 15, saldiri: 44, zeka: 4,         fiyat: 6000,  unique: true, kaynak: kutu, model: ozel_asa, renk: "#ff5ab4", aciklama: "Sadece Gümüş ve Altın Kutu'dan çıkar." }
+  - { kod: buzul_asasi,        ad: Glacius, tur: silah, siniflar: [buyucu], stat_sarti: { zeka: 80 }, seviye: 20, saldiri: 59, zeka: 5, day: 1, fiyat: 12000, unique: true, kaynak: boss, model: ozel_asa, renk: "#3a8dff", aciklama: "Sadece bosslardan düşer." }
+  - { kod: alev_asasi,         ad: Flamecaller, tur: silah, siniflar: [buyucu], stat_sarti: { zeka: 100 }, seviye: 25, saldiri: 71, zeka: 6, day: 2, fiyat: 20000, unique: true, kaynak: kutu, model: ozel_asa, renk: "#e8202a", aciklama: "Sadece Altın Kutu'dan çıkar." }
+  - { kod: zumrut_yildiz_asasi, ad: Emerald Star, tur: silah, siniflar: [buyucu], stat_sarti: { zeka: 115 }, seviye: 30, saldiri: 88, zeka: 8, day: 2, fiyat: 32000, unique: true, kaynak: boss, model: ozel_asa, renk: "#2ed06a", aciklama: "Sadece bosslardan düşer." }
   # Şifacı (topuz)
-  - { kod: yaprak_topuzu,      ad: Yaprak Topuzu,      tur: silah, siniflar: [saglikci], seviye: 15, saldiri: 39, zeka: 4, day: 1, fiyat: 6000,  unique: true, kaynak: kutu, model: ozel_topuz, renk: "#2ed06a", aciklama: "Sadece Gümüş ve Altın Kutu'dan çıkar." }
-  - { kod: gul_isigi_topuzu,   ad: Gül Işığı Topuzu,   tur: silah, siniflar: [saglikci], seviye: 20, saldiri: 54, zeka: 5, day: 2, fiyat: 12000, unique: true, kaynak: boss, model: ozel_topuz, renk: "#ff5ab4", aciklama: "Sadece bosslardan düşer." }
-  - { kod: gok_topuzu,         ad: Gök Topuzu,         tur: silah, siniflar: [saglikci], seviye: 25, saldiri: 67, zeka: 6, day: 2, fiyat: 20000, unique: true, kaynak: kutu, model: ozel_topuz, renk: "#3a8dff", aciklama: "Sadece Altın Kutu'dan çıkar." }
-  - { kod: bordo_kutsal_topuz, ad: Bordo Kutsal Topuz, tur: silah, siniflar: [saglikci], seviye: 30, saldiri: 81, zeka: 8, day: 3, fiyat: 32000, unique: true, kaynak: boss, model: ozel_topuz, renk: "#6a0820", aciklama: "Sadece bosslardan düşer." }
+  - { kod: yaprak_topuzu,      ad: Verdant, tur: silah, siniflar: [saglikci], stat_sarti: { zeka: 65 }, seviye: 15, saldiri: 39, zeka: 4, day: 1, fiyat: 6000,  unique: true, kaynak: kutu, model: ozel_topuz, renk: "#2ed06a", aciklama: "Sadece Gümüş ve Altın Kutu'dan çıkar." }
+  - { kod: gul_isigi_topuzu,   ad: Roselight, tur: silah, siniflar: [saglikci], stat_sarti: { zeka: 80 }, seviye: 20, saldiri: 54, zeka: 5, day: 2, fiyat: 12000, unique: true, kaynak: boss, model: ozel_topuz, renk: "#ff5ab4", aciklama: "Sadece bosslardan düşer." }
+  - { kod: gok_topuzu,         ad: Skyhammer, tur: silah, siniflar: [saglikci], stat_sarti: { zeka: 100 }, seviye: 25, saldiri: 67, zeka: 6, day: 2, fiyat: 20000, unique: true, kaynak: kutu, model: ozel_topuz, renk: "#3a8dff", aciklama: "Sadece Altın Kutu'dan çıkar." }
+  - { kod: bordo_kutsal_topuz, ad: Crimson Saint, tur: silah, siniflar: [saglikci], stat_sarti: { zeka: 115 }, seviye: 30, saldiri: 81, zeka: 8, day: 3, fiyat: 32000, unique: true, kaynak: boss, model: ozel_topuz, renk: "#6a0820", aciklama: "Sadece bosslardan düşer." }

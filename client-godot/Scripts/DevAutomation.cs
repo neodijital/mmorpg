@@ -705,7 +705,7 @@ public partial class DevAutomation : Node
             ui.Hud.Market.Close();
         }
         // Pazar sohbeti
-        client.SendChat(ChatChannel.ChatTrade, "SAT: +5 Alp Kılıcı, teklif bekliyorum!");
+        client.SendChat(ChatChannel.ChatTrade, "SAT: +5 Valor Blade, teklif bekliyorum!");
         await Wait(1.2);
         client.SendChat(ChatChannel.ChatTrade, "AL: 50 orta can iksiri, tezgâhıma uğrayın");
         await Wait(1.0);
@@ -1736,8 +1736,8 @@ public partial class DevAutomation : Node
         var data = new GameData();
         data.Items.Add(new ItemDef { Id = "altin_kutu", Name = "Altın Kutu", Type = "kutu", Color = "#ffd700" });
         data.Items.Add(new ItemDef { Id = "orta_can_iksiri", Name = "Orta Can İksiri", Type = "iksir", Color = "#b01e1e" });
-        data.Items.Add(new ItemDef { Id = "gulyabani_pencesi", Name = "Gulyabani Pençesi", Type = "silah", Rare = true, Attack = 30 });
-        data.Items.Add(new ItemDef { Id = "celik_kilic", Name = "Çelik Kılıç", Type = "silah", Attack = 12, Tier = "hafif" });
+        data.Items.Add(new ItemDef { Id = "gulyabani_pencesi", Name = "Ghoulfang", Type = "silah", Rare = true, Attack = 30 });
+        data.Items.Add(new ItemDef { Id = "suvari_kilici", Name = "Gladrix", Type = "silah", Attack = 25, Tier = "hafif" });
         var client = NetworkManager.Instance.Client;
         client.GetType().GetProperty("Data").GetSetMethod(true).Invoke(client, new object[] { data });
         var ui = GameUI.Instance;
@@ -1762,7 +1762,7 @@ public partial class DevAutomation : Node
 
         foreach (var burn in new[] { false, true })
         {
-            var t = fx.PlayUpgrade("celik_kilic", burn ? 5 : 3, async () =>
+            var t = fx.PlayUpgrade("suvari_kilici", burn ? 5 : 3, async () =>
             {
                 await Wait(0.3);
                 return new UpgradeResponse { Result = ResultCode.Ok, Success = !burn, Burned = burn, Plus = burn ? 0 : 4 };
@@ -3406,34 +3406,34 @@ public partial class DevAutomation : Node
         {
             new (CharacterClass, Faction, string, string, string)[]
             {
-                (W, H, "kilic_celik", "#c8c8d0", "Çelik Kılıç"), (W, E, "pala", "#4a7ad0", "Ork Kılıcı"),
-                (W, H, "balta_demir", "#c08030", "Dağ Yaran Balta"), (W, E, "kilic_sovalye", "#d4a017", "Şövalye Kılıcı"),
-                (W, H, "kilic_mor", "#6a5a7a", "Obsidyen Kılıç"), (W, E, "kilic_kizil", "#4a7ad0", "Kül Kesen Kılıç"),
-                (W, H, "kilic_pembe", "#f0e890", "Göksel Kılıç"), (W, E, "kilic_suvari", "#e0e0f0", "Süvari Kılıcı"),
+                (W, H, "kilic_celik", "#c8c8d0", "Shortblade"), (W, E, "pala", "#4a7ad0", "Gorehew"),
+                (W, H, "balta_demir", "#c08030", "Gigaxe"), (W, E, "kilic_sovalye", "#d4a017", "Valor Blade"),
+                (W, H, "kilic_mor", "#6a5a7a", "Mor kılıç (eşyasız)"), (W, E, "kilic_kizil", "#4a7ad0", "Ashreaver"),
+                (W, H, "kilic_pembe", "#f0e890", "Imperax"), (W, E, "kilic_suvari", "#e0e0f0", "Gladrix"),
             },
             new (CharacterClass, Faction, string, string, string)[]
             {
-                (R, H, "hancer_celik", "#c8c8d0", "Çelik Hançer"), (R, E, "hancer_kukri", "#4a7ad0", "Haydut Hançeri"),
-                (R, H, "hancer_mor", "#20203a", "Gece Hançerleri"), (R, E, "hancer_buz", "#8fd0e0", "Mithril Hançer"),
-                (R, H, "hancer_kizil", "#4a7ad0", "Kara Cam Hançeri"), (R, E, "hancer_pembe", "#f0e890", "Göksel Hançer"),
-                (P, H, "topuz_buz", "#8fd0e0", "Mithril Topuz"), (P, E, "topuz_kizil", "#4a7ad0", "Magma Topuzu"),
+                (R, H, "hancer_celik", "#c8c8d0", "Stinger"), (R, E, "hancer_kukri", "#4a7ad0", "Cutthroat"),
+                (R, H, "hancer_mor", "#20203a", "Nightfangs"), (R, E, "hancer_buz", "#8fd0e0", "Shardon"),
+                (R, H, "hancer_kizil", "#4a7ad0", "Obsidra"), (R, E, "hancer_pembe", "#f0e890", "Darkvein"),
+                (P, H, "topuz_buz", "#8fd0e0", "Smiter"), (P, E, "topuz_kizil", "#4a7ad0", "Magmor"),
             },
             new (CharacterClass, Faction, string, string, string)[]
             {
-                (M, H, "asa_mese", "#8b5a2b", "Meşe Asa"), (M, E, "asa_buz", "#9fe0ff", "Kristal Asa"),
-                (M, H, "asa_ulu_agac", "#4a7ad0", "Sarmaşık Asası"), (M, E, "asa_demir", "#9aa0a8", "Sertleştirilmiş Asa"),
-                (P, H, "asa_mor", "#40206a", "İblis Asası"), (M, E, "asa_basbuyucu", "#d4a017", "Arkan Asası"),
-                (M, H, "asa_kizil", "#4a7ad0", "Alev Özü Asası"), (M, E, "asa_pembe", "#f0e890", "Göksel Asa"),
+                (M, H, "asa_mese", "#8b5a2b", "Oakwand"), (M, E, "asa_buz", "#9fe0ff", "Viperon"),
+                (M, H, "asa_ulu_agac", "#4a7ad0", "Vinecaller"), (M, E, "asa_demir", "#9aa0a8", "Demir asa (eşyasız)"),
+                (P, H, "asa_mor", "#40206a", "Fiendrod"), (M, E, "asa_basbuyucu", "#d4a017", "Valor Staff"),
+                (M, H, "asa_kizil", "#4a7ad0", "Emberheart"), (M, E, "asa_pembe", "#f0e890", "Hysteron"),
             },
         };
         for (int i = 0; i < sets.Length; i++) await WeaponLineup(sets[i], $"yeni{i + 1}_", false);
         // 0.69.0: Yavuz'un Tripo silahları.
         await WeaponLineup(new (CharacterClass, Faction, string, string, string)[]
         {
-            (W, H, "kilic_runlu", "#6a8ae0", "Rünlü Kılıç"), (W, E, "balta_kizil", "#c04050", "Kızıl Balta (eşyasız)"),
+            (W, H, "kilic_runlu", "#6a8ae0", "Glaivex"), (W, E, "balta_kizil", "#c04050", "Kızıl Balta (eşyasız)"),
             (R, H, "hancer_yesil", "#4a7ad0", "Akrep İğnesi"), (R, E, "hancer_kor", "#ff5a1a", "Efsane Suikastçı"),
-            (P, H, "cekic_safir", "#4a7ad0", "Usta Çekici"), (P, E, "topuz_altin", "#d4b04a", "Altın Kakmalı Topuz"),
-            (M, H, "asa_yesil", "#4a7ad0", "Cadı Asası"), (M, E, "asa_mese", "#8b5a2b", "Meşe Asa (eski)"),
+            (P, H, "cekic_safir", "#4a7ad0", "Forgemaul"), (P, E, "topuz_altin", "#d4b04a", "Altın topuz (eşyasız)"),
+            (M, H, "asa_yesil", "#4a7ad0", "Hexwand"), (M, E, "asa_mese", "#8b5a2b", "Oakwand (eski)"),
         }, "yeni4_", false);
     }
 
@@ -3531,15 +3531,15 @@ public partial class DevAutomation : Node
         var H = Faction.First; var E = Faction.Second;
         var looks = new (CharacterClass cls, Faction race, ItemDef it, int plus)[]
         {
-            (W, H, new ItemDef { Name = "Alp Kılıcı", Type = "silah", Unique = true, Model = "kilic_sovalye", Color = "#d4a017", Tier = "orta" }, 0),
-            (W, E, new ItemDef { Name = "Yakut Ejder Kılıcı", Type = "silah", Unique = true, Model = "ozel_kilic", Color = "#e8202a", Tier = "orta" }, 5),
-            (R, H, new ItemDef { Name = "Gece Gülü Hançeri", Type = "silah", Unique = true, Model = "ozel_hancer", Color = "#ff5ab4", Tier = "orta" }, 10),
-            (R, E, new ItemDef { Name = "Kara Cam Hançeri", Type = "silah", Rare = true, Model = "hancer_kizil", Color = "#4a7ad0", Tier = "orta" }, 8),
-            (M, H, new ItemDef { Name = "Alev Özü Asası", Type = "silah", Rare = true, Model = "asa_kizil", Color = "#4a7ad0", Tier = "yuksek" }, 10),
-            (M, E, new ItemDef { Name = "Göksel Asa", Type = "silah", Model = "asa_pembe", Color = "#f0e890", Tier = "yuksek" }, 7),
-            (P, H, new ItemDef { Name = "Mithril Topuz", Type = "silah", Model = "topuz_buz", Color = "#8fd0e0", Tier = "orta" }, 8),
+            (W, H, new ItemDef { Name = "Valor Blade", Type = "silah", Unique = true, Model = "kilic_sovalye", Color = "#d4a017", Tier = "orta" }, 0),
+            (W, E, new ItemDef { Name = "Ruby Drake", Type = "silah", Unique = true, Model = "ozel_kilic", Color = "#e8202a", Tier = "orta" }, 5),
+            (R, H, new ItemDef { Name = "Nightrose", Type = "silah", Unique = true, Model = "ozel_hancer", Color = "#ff5ab4", Tier = "orta" }, 10),
+            (R, E, new ItemDef { Name = "Obsidra", Type = "silah", Rare = true, Model = "hancer_kizil", Color = "#4a7ad0", Tier = "orta" }, 8),
+            (M, H, new ItemDef { Name = "Emberheart", Type = "silah", Rare = true, Model = "asa_kizil", Color = "#4a7ad0", Tier = "yuksek" }, 10),
+            (M, E, new ItemDef { Name = "Hysteron", Type = "silah", Model = "asa_pembe", Color = "#f0e890", Tier = "yuksek" }, 7),
+            (P, H, new ItemDef { Name = "Smiter", Type = "silah", Model = "topuz_buz", Color = "#8fd0e0", Tier = "orta" }, 8),
             (W, H, new ItemDef { Name = "Altın Kılıç", Type = "silah", Color = "#d4b04a", Tier = "hafif" }, 9),
-            (W, E, new ItemDef { Name = "Çelik Kılıç", Type = "silah", Model = "kilic_celik", Color = "#c8c8d0", Tier = "hafif" }, 7),
+            (W, E, new ItemDef { Name = "Shortblade", Type = "silah", Model = "kilic_celik", Color = "#c8c8d0", Tier = "hafif" }, 7),
         };
         var views = new System.Collections.Generic.List<CharacterView>();
         for (int i = 0; i < looks.Length; i++)
@@ -3598,14 +3598,14 @@ public partial class DevAutomation : Node
         });
         var looks = new (CharacterClass cls, Faction race, string model, string renk, string ad)[]
         {
-            (CharacterClass.ClassWarrior, Faction.First, "ozel_kilic", "#e8202a", "Yakut Ejder Kılıcı"),
-            (CharacterClass.ClassWarrior, Faction.Second, "ozel_kilic", "#ff5ab4", "Gül Dikeni Kılıcı"),
-            (CharacterClass.ClassRogue, Faction.First, "ozel_hancer", "#2ed06a", "Zümrüt Diş Hançer"),
-            (CharacterClass.ClassRogue, Faction.Second, "ozel_hancer", "#6a0820", "Kan Pençesi Hançer"),
-            (CharacterClass.ClassMage, Faction.First, "ozel_asa", "#3a8dff", "Buzul Asası"),
-            (CharacterClass.ClassMage, Faction.Second, "ozel_asa", "#ff5ab4", "Gül Kristali Asası"),
-            (CharacterClass.ClassPriest, Faction.First, "ozel_topuz", "#6a0820", "Bordo Kutsal Topuz"),
-            (CharacterClass.ClassPriest, Faction.Second, "ozel_topuz", "#2ed06a", "Yaprak Topuzu"),
+            (CharacterClass.ClassWarrior, Faction.First, "ozel_kilic", "#e8202a", "Ruby Drake"),
+            (CharacterClass.ClassWarrior, Faction.Second, "ozel_kilic", "#ff5ab4", "Rosethorn"),
+            (CharacterClass.ClassRogue, Faction.First, "ozel_hancer", "#2ed06a", "Emerald Fang"),
+            (CharacterClass.ClassRogue, Faction.Second, "ozel_hancer", "#6a0820", "Bloodclaw"),
+            (CharacterClass.ClassMage, Faction.First, "ozel_asa", "#3a8dff", "Glacius"),
+            (CharacterClass.ClassMage, Faction.Second, "ozel_asa", "#ff5ab4", "Rose Crystal"),
+            (CharacterClass.ClassPriest, Faction.First, "ozel_topuz", "#6a0820", "Crimson Saint"),
+            (CharacterClass.ClassPriest, Faction.Second, "ozel_topuz", "#2ed06a", "Verdant"),
         };
         if (custom != null) looks = custom;
         var views = new System.Collections.Generic.List<CharacterView>();
@@ -3750,7 +3750,7 @@ public partial class DevAutomation : Node
         async Task Gm(string cmd) { client.SendChat(ChatChannel.ChatLocal, cmd); await Wait(1.0); }
         await Gm("/temizle");
         await Gm("/gold 50000000");
-        for (int i = 0; i < 3; i++) await Gm("/ver celik_kilic");
+        for (int i = 0; i < 3; i++) await Gm("/ver suvari_kilici");
         await Gm("/ver hafif_parsomen 300");
         await Gm("/ver orta_parsomen 5");
         await Gm("/ver koruma_tilsimi 40");
@@ -3781,7 +3781,7 @@ public partial class DevAutomation : Node
         }
         int Fresh()
         {
-            foreach (var st in client.Inventory.Items) if (st.ItemId == "celik_kilic" && st.Plus == 0) return st.Slot;
+            foreach (var st in client.Inventory.Items) if (st.ItemId == "suvari_kilici" && st.Plus == 0) return st.Slot;
             return -1;
         }
         string Inv()
@@ -3800,9 +3800,9 @@ public partial class DevAutomation : Node
         await HoldDrag(smith.BagSlot(Bag("kucuk_can_iksiri")), smith.SlotOf(SmithWindow.SlotKind.Item));
         Check(string.IsNullOrEmpty(smith.SlotOf(SmithWindow.SlotKind.Item).ItemId), "iksir Eşya yuvasına girmedi");
         // Kılıcı sürükle, Orta parşömeni (yanlış) Parşömen yuvasına sürükle.
-        int sword = Bag("celik_kilic");
+        int sword = Bag("suvari_kilici");
         await HoldDrag(smith.BagSlot(sword), smith.SlotOf(SmithWindow.SlotKind.Item));
-        Check(smith.SlotOf(SmithWindow.SlotKind.Item).ItemId == "celik_kilic", "kılıç sürükleyerek Eşya yuvasına kondu");
+        Check(smith.SlotOf(SmithWindow.SlotKind.Item).ItemId == "suvari_kilici", "kılıç sürükleyerek Eşya yuvasına kondu");
         await HoldDrag(smith.BagSlot(Bag("orta_parsomen")), smith.SlotOf(SmithWindow.SlotKind.Scroll));
         await Wait(0.3);
         Check(smith.ScrollFrameRed && smith.Hint.Contains("Hafif") && smith.UpgradeButton.Disabled,
@@ -3901,7 +3901,7 @@ public partial class DevAutomation : Node
             if (string.IsNullOrEmpty(item.ItemId))
             {
                 // Yandı: yeni kılıç, +3'e kadar çıkar.
-                if (Fresh() < 0) await Gm("/ver celik_kilic");
+                if (Fresh() < 0) await Gm("/ver suvari_kilici");
                 int s2 = Fresh();
                 smith.TapBag(s2);
                 for (int i = 0; i < 3; i++)
@@ -3916,7 +3916,7 @@ public partial class DevAutomation : Node
             if (item.Plus >= 7)
             {
                 // +8 Orta parşömen ister ve şansı düşük: yeni kılıçla devam.
-                if (Fresh() < 0) await Gm("/ver celik_kilic");
+                if (Fresh() < 0) await Gm("/ver suvari_kilici");
                 smith.TapBag(Fresh());
                 continue;
             }

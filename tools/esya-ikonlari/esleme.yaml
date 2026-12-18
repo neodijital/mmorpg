@@ -37,11 +37,8 @@ esyalar:
 
   # ---- Silahlar: Savaşçı (kılıç)
   egitim_kilici:     { ikon: delapouite/two-handed-sword, renk: "#a88a64" }
-  celik_kilic:       { ikon: lorc/broadsword }
   suvari_kilici:     { ikon: lorc/sparkling-sabre }
-  sert_kilic:        { ikon: lorc/piercing-sword }
   gumus_kilic:       { ikon: lorc/shard-sword }
-  altin_kilic:       { ikon: lorc/relic-blade }
   mithril_kilic:     { ikon: lorc/rune-sword }
   alp_kilici:        { ikon: lorc/winged-sword }
   reis_kilici:       { ikon: lorc/machete, renk: "#b4b8bc" }
@@ -50,11 +47,8 @@ esyalar:
   tepegoz_baltasi:   { ikon: lorc/battle-axe }
   # ---- Silahlar: Çevik (hançer)
   egitim_hanceri:      { ikon: lorc/plain-dagger, renk: "#a88a64" }
-  celik_hancer:        { ikon: lorc/broad-dagger }
   keskin_hancer:       { ikon: lorc/bowie-knife }
-  sert_hancer:         { ikon: skoll/trench-knife }
   gumus_hancer:        { ikon: lorc/curvy-knife }
-  altin_hancer:        { ikon: delapouite/dagger-rose }
   mithril_hancer:      { ikon: lorc/sacrificial-dagger }
   akinci_hanceri:      { ikon: lorc/stiletto }
   haydut_hanceri:      { ikon: skoll/switchblade, renk: "#a0a4a8" }
@@ -63,11 +57,8 @@ esyalar:
   gulyabani_pencesi:   { ikon: lorc/triple-claws }
   # ---- Silahlar: Büyücü (asa)
   egitim_asasi:    { ikon: willdabeast/orb-wand, renk: "#a88a64" }
-  mese_asa:        { ikon: lorc/wizard-staff }
   kristal_asa:     { ikon: lorc/crystal-wand }
-  sert_asa:        { ikon: delapouite/lunar-wand }
   gumus_asa:       { ikon: lorc/fairy-wand }
-  altin_asa:       { ikon: delapouite/bird-scepter }
   mithril_asa:     { ikon: delapouite/magic-trident }
   kam_asasi:       { ikon: delapouite/winged-scepter }
   karabasan_asasi: { ikon: delapouite/skull-staff, renk: "#8a50c0" }
@@ -76,11 +67,8 @@ esyalar:
   ork_totem_asasi: { ikon: lorc/snake-totem, renk: "#a07040" }
   # ---- Silahlar: Sağlıkçı (topuz)
   egitim_topuzu:      { ikon: delapouite/wood-club, renk: "#a88a64" }
-  demir_topuz:        { ikon: lorc/spiked-mace }
   kutsal_topuz:       { ikon: delapouite/flanged-mace }
-  sert_topuz:         { ikon: delapouite/warhammer }
   gumus_topuz:        { ikon: delapouite/flail }
-  altin_topuz:        { ikon: delapouite/thor-hammer }
   mithril_topuz:      { ikon: lorc/flat-hammer }
   otaci_topuzu:       { ikon: delapouite/rod-of-asclepius }
   yasayan_dal_topuz:  { ikon: lorc/tree-branch, renk: "#6aa04a" }
@@ -294,22 +282,18 @@ esyalar:
   dev_can_iksiri: { ikon: lorc/fire-bottle }
   buyuk_mana_iksiri: { ikon: lorc/bubbling-flask }
   dev_mana_iksiri: { ikon: lorc/fizzing-flask }
-  obsidyen_kilic: { ikon: lorc/piercing-sword }
   obsidyen_plaka_zirh: { ikon: lorc/breastplate }
   obsidyen_migfer: { ikon: lorc/heavy-helm }
   obsidyen_plaka_eldiven: { ikon: lorc/mailed-fist }
   obsidyen_plaka_cizme: { ikon: lorc/steeltoe-boots }
-  obsidyen_hancer: { ikon: skoll/trench-knife }
   obsidyen_deri_yelek: { ikon: delapouite/leather-armor }
   obsidyen_baslik: { ikon: lorc/hood }
   obsidyen_deri_eldiven: { ikon: darkzaitzev/robber-hand }
   obsidyen_deri_cizme: { ikon: darkzaitzev/tabi-boot }
-  obsidyen_asa: { ikon: delapouite/lunar-wand }
   obsidyen_cubbe: { ikon: lorc/robe }
   obsidyen_sapka: { ikon: lorc/pointy-hat }
   obsidyen_kumas_eldiven: { ikon: delapouite/winter-gloves }
   obsidyen_sandalet: { ikon: delapouite/sandal }
-  obsidyen_topuz: { ikon: delapouite/warhammer }
   obsidyen_pullu_zirh: { ikon: lorc/scale-mail }
   obsidyen_pullu_kask: { ikon: delapouite/centurion-helmet }
   obsidyen_pullu_eldiven: { ikon: lorc/hand }
@@ -334,22 +318,18 @@ esyalar:
   runlu_pullu_kask: { ikon: delapouite/spartan-helmet }
   runlu_pullu_eldiven: { ikon: delapouite/hand-bandage }
   runlu_pullu_cizme: { ikon: delapouite/chelsea-boot }
-  ejderkemigi_kilic: { ikon: lorc/relic-blade }
   ejderkemigi_plaka_zirh: { ikon: delapouite/abdominal-armor }
   ejderkemigi_migfer: { ikon: lorc/crested-helmet }
   ejderkemigi_plaka_eldiven: { ikon: skoll/bracers }
   ejderkemigi_plaka_cizme: { ikon: delapouite/armor-cuisses }
-  ejderkemigi_hancer: { ikon: delapouite/dagger-rose }
   ejderkemigi_deri_yelek: { ikon: delapouite/shoulder-armor }
   ejderkemigi_baslik: { ikon: lorc/ninja-mask }
   ejderkemigi_deri_eldiven: { ikon: skoll/steel-claws }
   ejderkemigi_deri_cizme: { ikon: delapouite/cowboy-boot }
-  ejderkemigi_asa: { ikon: delapouite/bird-scepter }
   ejderkemigi_cubbe: { ikon: delapouite/vampire-cape }
   ejderkemigi_sapka: { ikon: lorc/laurel-crown }
   ejderkemigi_kumas_eldiven: { ikon: sbed/hand }
   ejderkemigi_sandalet: { ikon: lorc/winged-leg }
-  ejderkemigi_topuz: { ikon: delapouite/thor-hammer }
   ejderkemigi_pullu_zirh: { ikon: delapouite/heart-armor }
   ejderkemigi_pullu_kask: { ikon: delapouite/pope-crown }
   ejderkemigi_pullu_eldiven: { ikon: lorc/fist }
@@ -374,22 +354,18 @@ esyalar:
   yildiz_pullu_kask: { ikon: delapouite/light-helm }
   yildiz_pullu_eldiven: { ikon: delapouite/gauntlet }
   yildiz_pullu_cizme: { ikon: delapouite/ski-boot }
-  kadim_kilic: { ikon: lorc/piercing-sword }
   kadim_plaka_zirh: { ikon: lorc/breastplate }
   kadim_migfer: { ikon: lorc/heavy-helm }
   kadim_plaka_eldiven: { ikon: lorc/mailed-fist }
   kadim_plaka_cizme: { ikon: lorc/steeltoe-boots }
-  kadim_hancer: { ikon: skoll/trench-knife }
   kadim_deri_yelek: { ikon: delapouite/leather-armor }
   kadim_baslik: { ikon: lorc/hood }
   kadim_deri_eldiven: { ikon: darkzaitzev/robber-hand }
   kadim_deri_cizme: { ikon: darkzaitzev/tabi-boot }
-  kadim_asa: { ikon: delapouite/lunar-wand }
   kadim_cubbe: { ikon: lorc/robe }
   kadim_sapka: { ikon: lorc/pointy-hat }
   kadim_kumas_eldiven: { ikon: delapouite/winter-gloves }
   kadim_sandalet: { ikon: delapouite/sandal }
-  kadim_topuz: { ikon: delapouite/warhammer }
   kadim_pullu_zirh: { ikon: lorc/scale-mail }
   kadim_pullu_kask: { ikon: delapouite/centurion-helmet }
   kadim_pullu_eldiven: { ikon: lorc/hand }

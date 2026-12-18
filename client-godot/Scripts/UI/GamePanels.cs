@@ -252,6 +252,7 @@ public partial class ItemSlot : Button
         if (icon != null)
         {
             DrawIconSlot(inner, it, icon, font);
+            DrawUnmet(inner, it);
             return;
         }
         DrawRect(inner, col.Darkened(0.55f));
@@ -281,6 +282,15 @@ public partial class ItemSlot : Button
             DrawString(font, new Vector2(Size.X - cw - 12, Size.Y - 14), c, HorizontalAlignment.Left, -1, fc, new Color(1f, 0.92f, 0.6f));
         }
         Simge.EsyaSiniflari(this, it, inner);
+        DrawUnmet(inner, it);
+    }
+
+    /// Stat şartı tutmayan silah: kırmızı örtü ve kırmızı çerçeve (takılamaz; takılıysa saldırısı sayılmaz).
+    void DrawUnmet(Rect2 inner, ItemDef it)
+    {
+        if (GameDB.MeetsStatReq(it)) return;
+        DrawRect(inner, new Color(0.85f, 0.1f, 0.1f, 0.28f));
+        DrawRect(inner, new Color(1f, 0.3f, 0.3f), false, 3);
     }
     /// İkonlu kare: koyu zemin, nadirlik renginde çerçeve, ortada ikon; artı sol üstte, adet sağ altta.
     void DrawIconSlot(Rect2 inner, ItemDef it, Texture2D icon, Font font)
@@ -897,6 +907,13 @@ public partial class StatsWindow : GameWindow
         sb.Append(Cell("Kritik", $"%{me.CritChance * 100:0}"));
         sb.Append(Cell("", ""));
         sb.Append("[/table]\n\n");
+        // Takılı silahın stat şartı tutmuyorsa (ör. puan sıfırlandı) saldırısı sayılmaz: uyar.
+        var inv = Client.Inventory;
+        if (!duel && inv != null)
+            foreach (var e in inv.Equipped)
+                if (e.Slot == EquipSlot.EquipWeapon && GameDB.Item(e.ItemId) is ItemDef w && !GameDB.MeetsStatReq(w))
+                    sb.Append($"[color=#ff6b6b]⚠ {UiKit.EscapeBb(w.Name)} için {w.ReqValue} {GameDB.StatName(w.ReqStat)} gerekli: " +
+                              "silahın saldırısı sayılmıyor.[/color]\n\n");
 
         sb.Append($"[b][color={Head}]Bonus Statlar[/color][/b]  [color={Dim}](takılı eşyalardan)[/color]\n[table=4]");
         sb.Append(Cell("Saldırı", Bonus(g.Atk)));
@@ -1043,9 +1060,12 @@ public partial class ShopWindow : GameWindow
         foreach (var it in wares)
         {
             if (present.Count > 1 && Array.IndexOf(types, it.Type) < 0) continue;
-            bool tooLow = myLevel > 0 && it.Level > myLevel;
+            // Silahta seviye değil stat şartı (karakterin kendi statı) bakılır.
+            bool weapon = !string.IsNullOrEmpty(it.ReqStat);
+            bool tooLow = weapon ? !GameDB.MeetsStatReq(it) : myLevel > 0 && it.Level > myLevel;
+            string need = weapon ? $"{it.ReqValue} {GameDB.StatName(it.ReqStat)}" : $"Sv {it.Level}";
             var item = it;
-            Card(it.Id, 1, 0, Gold(it.Price), tooLow ? $"{Gold(it.Price)} · Sv {it.Level}" : null, () => BuyInfo(item));
+            Card(it.Id, 1, 0, Gold(it.Price), tooLow ? $"{Gold(it.Price)} · {need}" : null, () => BuyInfo(item));
         }
     }
 

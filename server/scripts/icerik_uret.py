@@ -144,15 +144,106 @@ def acc_stats(tur, T):
 # Elde görünen 3B silah modeli (client-godot/Silahlar/<model>.glb). Burada üretilen eşyalardan modeli olanlar;
 # dosya yeniden üretilince model alanı kaybolmasın diye. Diğer eşyaların modeli esyalar.yaml'da elle yazılı.
 SILAH_MODELI = {
-    "sert_asa": "asa_demir", "obsidyen_kilic": "kilic_mor", "mithril_hancer": "hancer_buz", "mithril_topuz": "topuz_buz",
+    "mithril_hancer": "hancer_buz", "mithril_topuz": "topuz_buz", "runlu_kilic": "kilic_runlu",
+    "cadi_asasi": "asa_yesil", "akrep_ignesi_hancer": "hancer_yesil", "usta_cekici_topuz": "cekic_safir",
+    "efsane_akinci_silahi": "hancer_kor",
     "goksel_kilic": "kilic_pembe", "goksel_hancer": "hancer_pembe", "goksel_asa": "asa_pembe",
     "ork_kilici": "pala", "kara_cam_hanceri": "hancer_kizil", "alev_ozu_asasi": "asa_kizil",
     "kul_kesen_kilic": "kilic_kizil", "magma_topuzu": "topuz_kizil", "haydut_hanceri": "hancer_kukri", "sarmasik_asasi": "asa_ulu_agac",
 }
 
 
+# Silah adları ve stat şartı (Yavuz kararı 18.12.2026, "Silah isimleri ve stat şartı" belgesi): kod → (ad, stat, değer).
+# Kodlar değişmez; ad ve stat_sarti buradan yazılır. Normal silahlar her 10 seviyede bir (1, 10, 20, ..., 60).
+SILAH_ADLARI = {
+    "egitim_asasi": ("Oakwand", "zeka", 0),
+    "egitim_hanceri": ("Stinger", "cev", 0),
+    "egitim_topuzu": ("Cudgel", "zeka", 0),
+    "egitim_kilici": ("Shortblade", "guc", 0),
+    "kristal_asa": ("Viperon", "zeka", 45),
+    "keskin_hancer": ("Krisk", "cev", 45),
+    "kutsal_topuz": ("Tusk", "zeka", 45),
+    "suvari_kilici": ("Gladrix", "guc", 45),
+    "gumus_asa": ("Starcaller", "zeka", 80),
+    "gumus_hancer": ("Jamdar", "cev", 80),
+    "gumus_topuz": ("Lobran", "zeka", 80),
+    "gumus_kilic": ("Falcora", "guc", 80),
+    "mithril_asa": ("Lycanis", "zeka", 115),
+    "mithril_hancer": ("Shardon", "cev", 115),
+    "mithril_topuz": ("Smiter", "zeka", 115),
+    "mithril_kilic": ("Rapcore", "guc", 115),
+    "runlu_asa": ("Salamar", "zeka", 150),
+    "runlu_hancer": ("Cleavor", "cev", 150),
+    "runlu_topuz": ("Totarion", "zeka", 150),
+    "runlu_kilic": ("Glaivex", "guc", 150),
+    "yildiz_asa": ("Elixion", "zeka", 185),
+    "yildiz_hancer": ("Miraje", "cev", 185),
+    "yildiz_topuz": ("Ironpact", "zeka", 185),
+    "yildiz_kilic": ("Stormrend", "guc", 185),
+    "goksel_asa": ("Hysteron", "zeka", 200),
+    "goksel_hancer": ("Darkvein", "cev", 200),
+    "goksel_topuz": ("Hellcrush", "zeka", 200),
+    "goksel_kilic": ("Imperax", "guc", 200),
+    "haydut_hanceri": ("Cutthroat", "cev", 30),
+    "gulyabani_pencesi": ("Ghoulfang", "cev", 45),
+    "reis_kilici": ("Outrider", "guc", 45),
+    "sarmasik_asasi": ("Vinecaller", "zeka", 50),
+    "yasayan_dal_topuz": ("Barkmaul", "zeka", 60),
+    "karabasan_asasi": ("Fiendrod", "zeka", 75),
+    "gece_hancerleri": ("Nightfangs", "cev", 75),
+    "kertenkele_kilici": ("Scalebiter", "guc", 85),
+    "cadi_asasi": ("Hexwand", "zeka", 90),
+    "trol_sefi_topuzu": ("Grimmaul", "zeka", 100),
+    "akrep_ignesi_hancer": ("Scorpex", "cev", 105),
+    "ork_kilici": ("Gorehew", "guc", 110),
+    "ork_totem_asasi": ("Totemfire", "zeka", 120),
+    "usta_cekici_topuz": ("Forgemaul", "zeka", 145),
+    "kara_cam_hanceri": ("Obsidra", "cev", 160),
+    "alev_ozu_asasi": ("Emberheart", "zeka", 170),
+    "kul_kesen_kilic": ("Ashreaver", "guc", 200),
+    "magma_topuzu": ("Magmor", "zeka", 200),
+    "ruh_atesi_asasi": ("Soulpyre", "zeka", 200),
+    "kor_isigi_topuzu": ("Cinderlight", "zeka", 200),
+    "gul_kristali_asasi": ("Rose Crystal", "zeka", 65),
+    "zumrut_dis_hancer": ("Emerald Fang", "cev", 65),
+    "yaprak_topuzu": ("Verdant", "zeka", 65),
+    "safir_kilic": ("Sapphire Edge", "guc", 65),
+    "buzul_asasi": ("Glacius", "zeka", 80),
+    "gece_gulu_hanceri": ("Nightrose", "cev", 80),
+    "gul_isigi_topuzu": ("Roselight", "zeka", 80),
+    "yakut_ejder_kilici": ("Ruby Drake", "guc", 80),
+    "tepegoz_baltasi": ("Gigaxe", "guc", 90),
+    "kam_asasi": ("Valor Staff", "zeka", 100),
+    "alev_asasi": ("Flamecaller", "zeka", 100),
+    "akinci_hanceri": ("Valor Fang", "cev", 100),
+    "buz_kesen_hancer": ("Frostbite", "cev", 100),
+    "otaci_topuzu": ("Valor Scepter", "zeka", 100),
+    "gok_topuzu": ("Skyhammer", "zeka", 100),
+    "alp_kilici": ("Valor Blade", "guc", 100),
+    "gul_dikeni_kilici": ("Rosethorn", "guc", 100),
+    "zumrut_yildiz_asasi": ("Emerald Star", "zeka", 115),
+    "kan_pencesi_hancer": ("Bloodclaw", "cev", 115),
+    "bordo_kutsal_topuz": ("Crimson Saint", "zeka", 115),
+    "bordo_firtina_kilici": ("Crimson Storm", "guc", 115),
+    "kahraman_kam_silahi": ("Titan Staff", "zeka", 170),
+    "kahraman_akinci_silahi": ("Titan Fang", "cev", 170),
+    "kahraman_otaci_silahi": ("Titan Scepter", "zeka", 170),
+    "kahraman_alp_silahi": ("Titan Blade", "guc", 170),
+    "efsane_kam_silahi": ("Dragonlord Staff", "zeka", 200),
+    "efsane_akinci_silahi": ("Dragonlord Fang", "cev", 200),
+    "efsane_otaci_silahi": ("Dragonlord Scepter", "zeka", 200),
+    "efsane_alp_silahi": ("Dragonlord Blade", "guc", 200),
+}
+# Silahı kaldırılan kademeler: bu kademelerde silah üretilmez, havuzlarına bir üst kademenin silahı girer
+# (kalkan silahların kayıtları sunucuda bir alt kademeye göç eder: gamedata.WeaponMigration).
+SILAHSIZ_KADEMELER = {15, 25, 35, 45, 55}
+
+
 def yitem(d):
-    order = ["kod", "ad", "tur", "siniflar", "seviye", "saldiri", "zirh", "guc", "cev", "zeka", "day",
+    if d.get("tur") == "silah" and d.get("kod") in SILAH_ADLARI:
+        ad, st, v = SILAH_ADLARI[d["kod"]]
+        d = dict(d, ad=ad, stat_sarti=f"{{ {st}: {v} }}")
+    order = ["kod", "ad", "tur", "siniflar", "stat_sarti", "seviye", "saldiri", "zirh", "guc", "cev", "zeka", "day",
              "alev_direnci", "buz_direnci", "yildirim_direnci", "kilic_savunmasi", "hancer_savunmasi", "fiyat",
              "dukkanda", "nadir", "unique", "model", "renk", "aciklama"]
     if d.get("kod") in SILAH_MODELI:
@@ -180,9 +271,13 @@ def tier_items():
     for T, (mk, mad, renk) in TIERS.items():
         lst = []
         for cls, (wk, wad, _, _, main, parts) in CLASS_GEAR.items():
-            lst.append(dict(kod=f"{mk}_{wk}", ad=f"{mad} {wad}", tur="silah", siniflar=[cls], seviye=T,
-                            saldiri=weapon_atk(T, cls), fiyat=PRICE["silah"] * T * T, dukkanda=T in SHOP_TIERS,
-                            renk=renk))
+            if T in SILAHSIZ_KADEMELER:
+                # Bu kademede silah yok: havuzda bir üst kademenin silahı düşer (yalnız havuza girer, eşya üretilmez).
+                lst.append(dict(kod=f"{TIERS[T + 5][0]}_{wk}", yalniz_havuz=True))
+            else:
+                lst.append(dict(kod=f"{mk}_{wk}", ad=f"{mad} {wad}", tur="silah", siniflar=[cls], seviye=T,
+                                saldiri=weapon_atk(T, cls), fiyat=PRICE["silah"] * T * T, dukkanda=T in SHOP_TIERS,
+                                renk=renk))
             for tur, pk, pad, coef in parts:
                 it = dict(kod=f"{mk}_{pk}", ad=f"{mad} {pad}", tur=tur, siniflar=[cls], seviye=T,
                           zirh=armor_val(T, cls, coef), fiyat=PRICE[tur] * T * T, dukkanda=T in SHOP_TIERS, renk=renk)
@@ -244,27 +339,27 @@ ZONES = [
         ("sinsi_tilki", "Sinsi Tilki", "2-4", "normal", True, 6, 5, 1.8, 2, "kurt", "#c8641e", .7,
          [("tilki_kurku_baslik", "Tilki Kürkü Başlık", "kask", [], ["cev"])]),
         ("haydut_ciragi", "Haydut Çırağı", "5-7", "normal", True, 8, 4.5, 1.8, 2.5, "insansi", "#6b5a40", 1.0,
-         [("haydut_hanceri", "Haydut Hançeri", "silah", ["cevik"], ["cev"])]),
+         [("haydut_hanceri", "Cutthroat", "silah", ["cevik"], ["cev"])]),
         ("boz_ayi", "Boz Ayı", "8-9", "normal", False, 0, 4, 2.2, 2.5, "domuz", "#6b4a2b", 1.3,
          [("ayi_pencesi_eldiven", "Ayı Pençesi Eldiven", "eldiven", [], ["guc"])]),
         ("suru_lideri_kurt", "Sürü Lideri Kurt", "9", "elit", True, 10, 5.5, 1.8, 2.5, "kurt", "#4a4a4a", 1.3,
          [("suru_lideri_postu", "Sürü Lideri Postu", "zirh", ["savasci", "cevik"], ["day"]),
           ("kurt_disi_kolye", "Kurt Dişi Kolye", "kolye", [], ["guc", "cev"])]),
         ("haydut_reisi", "Haydut Reisi", "10", "bekci", True, 10, 4.5, 2.0, 2.5, "insansi", "#8b2e2e", 1.4,
-         [("reis_kilici", "Reis Kılıcı", "silah", ["savasci"], ["guc"]),
+         [("reis_kilici", "Outrider", "silah", ["savasci"], ["guc"]),
           ("reis_kemeri", "Reis Kemeri", "kemer", [], ["day"])]),
     ]),
     ("orman", [
         ("orman_goblini", "Orman Goblini", "9-11", "normal", True, 8, 4.5, 1.8, 2, "insansi", "#5a8a3a", .8,
          [("goblin_disi_kupe", "Goblin Dişi Küpe", "kupe", [], ["cev"])]),
         ("zehirli_sarmasik", "Zehirli Sarmaşık", "11-13", "normal", True, 5, 1, 2.0, 3.5, "bitki", "#3f7a2a", 1.1,
-         [("sarmasik_asasi", "Sarmaşık Asası", "silah", ["buyucu"], ["zeka"])]),
+         [("sarmasik_asasi", "Vinecaller", "silah", ["buyucu"], ["zeka"])]),
         ("goblin_okcusu", "Goblin Okçusu", "12-14", "normal", True, 12, 4.5, 2.2, 10, "insansi", "#4f7a35", .85,
          [("okcu_eldiveni", "Okçu Eldiveni", "eldiven", [], ["cev"])]),
         ("kara_ayi", "Kara Ayı", "13-15", "normal", True, 8, 4.5, 2.2, 2.5, "domuz", "#2a2420", 1.4,
          [("kara_ayi_postu", "Kara Ayı Postu", "zirh", ["savasci"], ["day"])]),
         ("agac_ruhu", "Ağaç Ruhu", "14-16", "normal", False, 0, 3.5, 2.4, 3, "dev", "#6b8f4a", 1.3,
-         [("yasayan_dal_topuz", "Yaşayan Dal Topuz", "silah", ["saglikci"], ["zeka"])]),
+         [("yasayan_dal_topuz", "Barkmaul", "silah", ["saglikci"], ["zeka"])]),
         ("dev_esekarisi", "Dev Eşekarısı", "15-17", "normal", True, 10, 6, 1.5, 2, "bocek", "#d8b020", .8,
          [("ari_ignesi_yuzuk", "Arı İğnesi Yüzük", "yuzuk", [], ["cev"])]),
         ("goblin_samani", "Goblin Şamanı", "16-17", "normal", True, 12, 4.5, 2.4, 10, "insansi", "#6a4a8a", .85,
@@ -286,15 +381,15 @@ ZONES = [
         ("curuk_zombi", "Çürük Zombi", "20-22", "normal", True, 7, 3, 2.4, 2.5, "insansi", "#6a7a5a", 1.0,
          [("zombi_bezi_cubbe", "Zombi Bezi Cübbe", "zirh", ["buyucu"], ["zeka"])]),
         ("kertenkele_savascisi", "Kertenkele Savaşçısı", "21-23", "normal", True, 10, 5, 1.8, 2.5, "insansi", "#3a6a3a", 1.1,
-         [("kertenkele_kilici", "Kertenkele Kılıcı", "silah", ["savasci"], ["guc"])]),
+         [("kertenkele_kilici", "Scalebiter", "silah", ["savasci"], ["guc"])]),
         ("bataklik_cadisi", "Bataklık Cadısı", "22-24", "normal", True, 12, 4.5, 2.4, 10, "insansi", "#5a3a6a", 1.0,
-         [("cadi_asasi", "Cadı Asası", "silah", ["buyucu"], ["zeka"])]),
+         [("cadi_asasi", "Hexwand", "silah", ["buyucu"], ["zeka"])]),
         ("su_yilani", "Su Yılanı", "23-25", "normal", True, 9, 5, 1.8, 3, "yilan", "#2a5a6a", 1.2,
          [("yilan_derisi_yelek", "Yılan Derisi Yelek", "zirh", ["cevik"], ["cev"])]),
         ("bataklik_trolu", "Bataklık Trolü", "24-25", "normal", False, 0, 4, 2.4, 3, "dev", "#5a6a4a", 1.5,
          [("trol_derisi_kemer", "Trol Derisi Kemer", "kemer", [], ["day"])]),
         ("trol_sefi", "Trol Şefi", "25", "elit", True, 10, 4, 2.4, 3.5, "dev", "#4a5a3a", 1.9,
-         [("trol_sefi_topuzu", "Trol Şefi Topuzu", "silah", ["saglikci"], ["zeka"]),
+         [("trol_sefi_topuzu", "Grimmaul", "silah", ["saglikci"], ["zeka"]),
           ("trol_disi_kolye", "Trol Dişi Kolye", "kolye", [], ["guc", "day"])]),
         ("sis_cadisi", "Sis Cadısı", "26", "bekci", True, 12, 4.5, 2.2, 10, "insansi", "#8a8aa0", 1.3,
          [("sis_cubbesi", "Sis Cübbesi", "zirh", ["saglikci"], ["zeka"]),
@@ -304,15 +399,15 @@ ZONES = [
         ("kanyon_akbabasi", "Kanyon Akbabası", "25-27", "normal", True, 12, 6, 1.8, 2.5, "kus", "#6a4a3a", 1.0,
          [("akbaba_tuyu_baslik", "Akbaba Tüyü Başlık", "kask", ["cevik"], ["cev"])]),
         ("kum_akrebi", "Kum Akrebi", "27-29", "normal", True, 8, 5, 1.8, 2.5, "bocek", "#c08a4a", 1.0,
-         [("akrep_ignesi_hancer", "Akrep İğnesi Hançer", "silah", ["cevik"], ["cev"])]),
+         [("akrep_ignesi_hancer", "Scorpex", "silah", ["cevik"], ["cev"])]),
         ("ork_savascisi", "Ork Savaşçısı", "28-30", "normal", True, 10, 5, 2.0, 2.5, "insansi", "#6a8a4a", 1.2,
-         [("ork_kilici", "Ork Kılıcı", "silah", ["savasci"], ["guc"])]),
+         [("ork_kilici", "Gorehew", "silah", ["savasci"], ["guc"])]),
         ("ork_okcusu", "Ork Okçusu", "29-31", "normal", True, 13, 5, 2.2, 11, "insansi", "#6a7a4a", 1.1,
          [("ork_deri_eldiven", "Ork Deri Eldiven", "eldiven", [], ["cev"])]),
         ("kum_solucani", "Kum Solucanı", "30-32", "normal", False, 0, 4, 2.4, 3.5, "yilan", "#b08a5a", 1.6,
          [("solucan_derisi_cizme", "Solucan Derisi Çizme", "cizme", [], ["day"])]),
         ("ork_buyucusu", "Ork Büyücüsü", "31-33", "normal", True, 13, 4.5, 2.4, 11, "insansi", "#7a4a6a", 1.1,
-         [("ork_totem_asasi", "Ork Totem Asası", "silah", ["buyucu"], ["zeka"])]),
+         [("ork_totem_asasi", "Totemfire", "silah", ["buyucu"], ["zeka"])]),
         ("harpi", "Harpi", "32-33", "normal", True, 12, 6, 1.6, 2.5, "kus", "#8a5a7a", 1.1,
          [("harpi_tuyu_kolye", "Harpi Tüyü Kolye", "kolye", [], ["cev", "zeka"])]),
         ("dev_akrep", "Dev Akrep", "33", "elit", True, 10, 5, 2.0, 3.5, "bocek", "#a0602a", 1.8,
@@ -339,7 +434,7 @@ KUL = ("kul", [
     ("kul_yarasasi", "Kül Yarasası", "38-40", "normal", True, 12, 6.5, 1.6, 2.5, "kus", "#3a3236", 0.9,
      [("gece_kanadi_kupe", "Gece Kanadı Küpe", "kupe", [], ["cev"])]),
     ("ocak_hortlagi", "Ocak Hortlağı", "39-41", "normal", True, 10, 4.5, 2.0, 2.5, "insansi", "#8a6a50", 1.1,
-     [("usta_cekici_topuz", "Usta Çekici Topuz", "silah", ["saglikci"], ["zeka"])]),
+     [("usta_cekici_topuz", "Forgemaul", "silah", ["saglikci"], ["zeka"])]),
     ("yasli_semender", "Yaşlı Semender", "41", "elit", True, 10, 4.5, 2.0, 3.5, "yilan", "#e06a20", 1.9,
      [("semender_pulu_zirh", "Semender Pulu Zırh", "zirh", ["savasci"], ["day"]),
       ("kor_tasi_kolye", "Kor Taşı Kolye", "kolye", [], ["guc", "zeka"])]),
@@ -350,11 +445,11 @@ KUL = ("kul", [
     ("lav_golemi", "Lav Golemi", "42-44", "normal", False, 0, 3.5, 2.4, 3, "dev", "#c04010", 1.6,
      [("magma_kabugu_zirh", "Magma Kabuğu Zırh", "zirh", ["saglikci"], ["zeka"])]),
     ("kara_cam_akrebi", "Kara Cam Akrebi", "43-45", "normal", True, 8, 5, 1.8, 2.5, "bocek", "#1a1420", 1.1,
-     [("kara_cam_hanceri", "Kara Cam Hançeri", "silah", ["cevik"], ["cev"])]),
+     [("kara_cam_hanceri", "Obsidra", "silah", ["cevik"], ["cev"])]),
     ("cehennem_tazisi", "Cehennem Tazısı", "44-46", "normal", True, 12, 6, 1.7, 2.5, "kurt", "#6a1a10", 1.1,
      [("tazi_disi_kupe", "Tazı Dişi Küpe", "kupe", [], ["guc"])]),
     ("ates_elementali", "Ateş Elementali", "45-47", "normal", True, 10, 4.5, 2.2, 8, "elemental", "#ff7a20", 1.2,
-     [("alev_ozu_asasi", "Alev Özü Asası", "silah", ["buyucu"], ["zeka"])]),
+     [("alev_ozu_asasi", "Emberheart", "silah", ["buyucu"], ["zeka"])]),
     ("kul_cadisi", "Kül Cadısı", "46-48", "normal", True, 13, 4.5, 2.4, 11, "insansi", "#5a4a5a", 1.0,
      [("kul_cadisi_sapkasi", "Kül Cadısı Şapkası", "kask", ["buyucu", "saglikci"], ["zeka"])]),
     ("magma_solucani", "Magma Solucanı", "47-49", "normal", False, 0, 4, 2.4, 3.5, "yilan", "#e0501a", 1.7,
@@ -373,12 +468,12 @@ KUL = ("kul", [
     ("kanatli_iblis", "Kanatlı İblis", "53-55", "normal", True, 13, 6.5, 1.6, 2.5, "kus", "#5a0a14", 1.2,
      [("kara_kanat_kolye", "Kara Kanat Kolye", "kolye", [], ["guc", "cev"])]),
     ("kul_devi", "Kül Devi", "54-55", "normal", False, 0, 3.5, 2.6, 3.5, "dev", "#4a4440", 1.9,
-     [("kul_kesen_kilic", "Kül Kesen Kılıç", "silah", ["savasci"], ["guc"])]),
+     [("kul_kesen_kilic", "Ashreaver", "silah", ["savasci"], ["guc"])]),
     ("iblis_komutani", "İblis Komutanı", "55", "elit", True, 12, 5, 2.0, 3, "insansi", "#2a0a18", 1.5,
      [("komutan_plaka_zirhi", "Komutan Plaka Zırhı", "zirh", ["savasci"], ["guc"]),
       ("alev_cubbesi", "Alev Cübbesi", "zirh", ["buyucu"], ["zeka"])]),
     ("lav_devi", "Lav Devi", "56", "bekci", True, 12, 4, 2.4, 3.5, "dev", "#d0400a", 2.2,
-     [("magma_topuzu", "Magma Topuzu", "silah", ["saglikci"], ["zeka"]),
+     [("magma_topuzu", "Magmor", "silah", ["saglikci"], ["zeka"]),
       ("lav_tasi_kupe", "Lav Taşı Küpe", "kupe", [], ["day"])]),
     # 4. kuşak: Kor Zirvesi (55-60)
     ("ejder_yavrusu", "Ejder Yavrusu", "55-57", "normal", True, 12, 5.5, 2.0, 3, "ejder", "#c03018", 1.3,
@@ -386,7 +481,7 @@ KUL = ("kul", [
     ("kor_sovalyesi", "Kor Şövalyesi", "56-58", "normal", True, 11, 5, 2.0, 2.5, "insansi", "#7a2a14", 1.2,
      [("kor_migferi", "Kor Miğferi", "kask", ["savasci"], ["guc"])]),
     ("ruh_yakan", "Ruh Yakan", "57-59", "normal", True, 13, 4.5, 2.4, 11, "elemental", "#8a4aff", 1.1,
-     [("ruh_atesi_asasi", "Ruh Ateşi Asası", "silah", ["buyucu"], ["zeka"])]),
+     [("ruh_atesi_asasi", "Soulpyre", "silah", ["buyucu"], ["zeka"])]),
     ("alev_kartali", "Alev Kartalı", "58-60", "normal", True, 13, 7, 1.6, 2.5, "kus", "#ff6a1a", 1.3,
      [("alev_tuyu_baslik", "Alev Tüyü Başlık", "kask", ["cevik"], ["cev"])]),
     ("volkan_devi", "Volkan Devi", "58-60", "normal", False, 0, 3.5, 2.6, 3.5, "dev", "#3a2018", 2.2,
@@ -395,7 +490,7 @@ KUL = ("kul", [
      [("general_yelegi", "General Yeleği", "zirh", ["cevik"], ["cev"]),
       ("kor_kalbi_kolye", "Kor Kalbi Kolye", "kolye", [], ["guc", "cev", "zeka"])]),
     ("kor_bekcisi", "Kor Bekçisi", "60", "bekci", True, 13, 4.5, 2.2, 9, "elemental", "#ffd040", 1.8,
-     [("kor_isigi_topuzu", "Kor Işığı Topuzu", "silah", ["saglikci"], ["zeka"]),
+     [("kor_isigi_topuzu", "Cinderlight", "silah", ["saglikci"], ["zeka"]),
       ("kadim_kor_yuzugu", "Kadim Kor Yüzüğü", "yuzuk", [], ["guc", "zeka"])]),
 ])
 ZONES.append(KUL)
@@ -666,7 +761,7 @@ def main():
     ti = tier_items()
     for T, lst in ti.items():
         items.append(f"\n  # ---- Kademe {T}: {TIERS[T][1]} ({'dükkân ve ' if T in SHOP_TIERS else ''}canavarlar) ----")
-        items += [yitem(x) for x in lst]
+        items += [yitem(x) for x in lst if not x.get("yalniz_havuz")]
         pools.append(f"  - kod: normal_k{T}\n    esyalar:\n" +
                      "\n".join(f"      - {{ esya: {x['kod']}, agirlik: 10 }}" for x in lst))
     ai = acc_items()
@@ -717,7 +812,7 @@ def main():
     for kod, lst in EXTRA_POOLS.items():
         pools.append(f"  - kod: {kod}\n    esyalar:\n" + "\n".join(f"      - {{ esya: {x}, agirlik: 10 }}" for x in lst))
     write_block("esyalar.yaml", "\n".join(items).lstrip("\n"),
-                "  # İçerik planı Aşama 1 ve 2: kademe 15-60 silah ve zırhlar, takılar, bölgelerin nadir eşyaları,\n"
+                "  # İçerik planı Aşama 1 ve 2: kademe 15-60 zırhlar ve 20-60 silahlar, takılar, bölgelerin nadir eşyaları,\n"
                 "  # Kahraman ve Efsane unique setleri.")
     write_block("havuzlar.yaml", "\n".join(pools),
                 "  # Kademe havuzları: normal_kNN (o kademenin silah ve zırhları), aks_kNN (takılar),\n"

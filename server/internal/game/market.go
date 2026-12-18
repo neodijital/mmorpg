@@ -24,6 +24,7 @@ var trLower = cases.Lower(language.Turkish)
 func (w *World) LoadMarket(listings []store.Listing, maxID int64) {
 	for i := range listings {
 		l := listings[i]
+		l.ItemID = gamedata.MigrateItemID(l.ItemID) // kalkan silahın ilanı yerine geçen silahla sürer
 		w.market[l.ID] = &l
 	}
 	w.nextListingID = maxID
@@ -275,6 +276,7 @@ func (w *World) applyDeliveries(p *Player, ds []store.Delivery) {
 	var notes []string
 	for _, d := range ds {
 		if d.ItemID != "" {
+			d.ItemID = gamedata.MigrateItemID(d.ItemID)
 			if w.data.Items[d.ItemID] == nil {
 				done = append(done, d.ID) // eşya veri dosyasından silinmiş
 				continue
@@ -318,7 +320,7 @@ func groupDigits(v int64) string {
 	return b.String()
 }
 
-// plusName, eşya adının başına artısını ekler: "+5 Çelik Kılıç".
+// plusName, eşya adının başına artısını ekler: "+5 Gladrix".
 func plusName(name string, plus int) string {
 	if plus > 0 {
 		return fmt.Sprintf("+%d %s", plus, name)
