@@ -84,6 +84,7 @@ yetenekler:
     tur: hasar
     ikon_tipi: hasar
     ikon: lorc/dripping-knife
+    silah_turu: hancer   # yalnız hançerle (Okçu yolunda çalışmaz; Yavuz 18.12.2026)
     alan: tek
     carpan: 2.0
     etkiler:
@@ -99,6 +100,7 @@ yetenekler:
     tur: hasar
     ikon_tipi: hasar
     ikon: lorc/daggers
+    silah_turu: hancer   # yalnız hançerle (Okçu yolunda çalışmaz; Yavuz 18.12.2026)
     alan: tek
     carpan: 2.5
     pvp_carpan: 2.0  # Claude önerisi 17.12.2026, iç testte ayarlanacak (Çevik PvP dengesi; canavara karşı 2.5 kalır)
@@ -320,6 +322,7 @@ yetenekler:
     tur: hasar
     ikon_tipi: hareket
     ikon: lorc/backstab
+    silah_turu: hancer   # yalnız hançerle (Okçu yolunda çalışmaz; Yavuz 18.12.2026)
     alan: tek
     carpan: 1.2
     hareket: arkasina
@@ -396,11 +399,78 @@ yetenekler:
     tur: hasar
     ikon_tipi: hasar
     ikon: lorc/bleeding-wound
+    silah_turu: hancer   # yalnız hançerle (Okçu yolunda çalışmaz; Yavuz 18.12.2026)
     alan: tek
     carpan: 1.5
     dusuk_can_esik: 0.3
     dusuk_can_carpan: 2.0
     aciklama: "Saldırı × 1,5; hedefin canı %30'un altındaysa × 2,0."
+
+  # ---- Çevik: Okçu yolu (kurgu 4.1; Yavuz isteği 18.12.2026, 4. aşama) ----
+  # Yalnız yay takılıyken çalışır (silah_turu: yay); menzil yazılmadığı için genel.yaml → yay.menzil (12 m).
+  # Seviye ve MP'ler Claude önerisi (Yavuz onayı 18.12.2026), iç testte ayarlanacak.
+  - kod: nisanci_atisi
+    ad: Nişancı Atışı
+    sinif: cevik
+    seviye: 10
+    mp: 20
+    bekleme: 8
+    menzil: 0
+    tur: hasar
+    ikon_tipi: hasar
+    ikon: lorc/crosshair-arrow
+    silah_turu: yay
+    alan: tek
+    carpan: 2.2
+    aciklama: "Özenle nişan alınmış tek ok: saldırı × 2,2."
+  - kod: uclu_ok
+    ad: Üçlü Ok
+    sinif: cevik
+    seviye: 20
+    mp: 25
+    bekleme: 8
+    menzil: 0
+    tur: hasar
+    ikon_tipi: hasar
+    ikon: lorc/striking-arrows
+    silah_turu: yay
+    alan: tek
+    carpan: 0.6          # ok başına; 3 ok tek hedefe değse en çok × 1,8 (Nişancı Atışı'nı geçemez)
+    ok_sayisi: 3
+    yelpaze_aci: 30      # derece
+    aciklama: "Önündeki 30°'lik yelpazeye 3 ok atar; her ok değdiği ilk düşmana saldırı × 0,6 vurur."
+  - kod: kacis_atisi
+    ad: Kaçış Atışı
+    sinif: cevik
+    seviye: 30
+    mp: 20
+    bekleme: 12
+    menzil: 0
+    tur: hasar
+    ikon_tipi: hareket
+    ikon: lorc/return-arrow
+    silah_turu: yay
+    alan: tek
+    carpan: 1.2
+    hareket: geri        # vurduktan sonra hedeften uzağa sıçrar
+    mesafe: 5
+    aciklama: "Hedefe ok atar (saldırı × 1,2) ve hedeften 5 m geriye sıçrar."
+  - kod: besli_ok
+    ad: Beşli Ok
+    sinif: cevik
+    seviye: 45
+    mp: 35
+    bekleme: 15
+    menzil: 0
+    tur: hasar
+    ikon_tipi: hasar
+    ikon: lorc/arrow-cluster
+    silah_turu: yay
+    alan: tek
+    carpan: 0.4          # ok başına; 5 ok tek hedefe değse en çok × 2,0
+    ok_sayisi: 5
+    yelpaze_aci: 50
+    aciklama: "Önündeki 50°'lik yelpazeye 5 ok atar; her ok değdiği ilk düşmana saldırı × 0,4 vurur."
 
   # ---- Büyücü (4.1) ----
   - kod: donduran_dokunus

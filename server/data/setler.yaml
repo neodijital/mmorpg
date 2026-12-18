@@ -1,0 +1,49 @@
+# Set bonusu: Temel, Kahraman ve Efsane unique setleri. Yavuz isteği 18.12.2026; değerler öneri, iç testte ayarlanacak.
+# Her sınıfın setinde 6 parça var: kemer, küpe, yüzük, kolye, silah, zırh (esyalar.yaml'daki kodlar).
+# Sayım: giyili, farklı parça türleri sayılır (iki aynı set küpesi 1 sayılır); artılı parça da sayılır.
+# Basamaklar birikir: 5 parçada bütün basamaklar kazanılır.
+# Basamak alanları:
+#   day: Dayanıklılık · ana_stat: sınıfın ana statı (siniflar.yaml → ana_ozellik: Şövalye Güç, Suikastçı Çeviklik,
+#   Arkan ve Rahip Zekâ) · direnc: alev, buz ve yıldırım direnci · saldiri: saldırı ·
+#   savunma: kılıç ve hançer savunması (yüzde puanı; tavan 90 aynı kalır, genel dövüş kuralı)
+# Bonuslar game.computeDerived içinde hesaplanır; stat şartına (stat_sarti) sayılmaz.
+
+setler:
+  - kod: temel
+    ad: Temel
+    basamaklar:
+      - { parca: 2, day: 3 }
+      - { parca: 3, ana_stat: 3 }
+      - { parca: 4, direnc: 3 }
+      - { parca: 5, saldiri: 8, savunma: 2 }
+    siniflar:
+      - { sinif: savasci,  ad: Temel Şövalye Seti,  parcalar: [alp_kemeri, alp_kupesi, alp_yuzugu, alp_gerdanligi, alp_kilici, alp_zirhi] }
+      - { sinif: cevik,    ad: Temel Suikastçı Seti, parcalar: [akinci_kemeri, akinci_kupesi, akinci_yuzugu, akinci_gerdanligi, akinci_hanceri, akinci_yelegi] }
+      - { sinif: buyucu,   ad: Temel Arkan Seti,    parcalar: [kam_kemeri, kam_kupesi, kam_yuzugu, kam_gerdanligi, kam_asasi, kam_cubbesi] }
+      - { sinif: saglikci, ad: Temel Rahip Seti,    parcalar: [otaci_kemeri, otaci_kupesi, otaci_yuzugu, otaci_gerdanligi, otaci_topuzu, otaci_cubbesi] }
+
+  - kod: kahraman
+    ad: Kahraman
+    basamaklar:
+      - { parca: 2, day: 6 }
+      - { parca: 3, ana_stat: 7 }
+      - { parca: 4, direnc: 6 }
+      - { parca: 5, saldiri: 18, savunma: 3 }
+    siniflar:
+      - { sinif: savasci,  ad: Kahraman Şövalye Seti,  parcalar: [kahraman_alp_kemeri, kahraman_alp_kupesi, kahraman_alp_yuzugu, kahraman_alp_gerdanligi, kahraman_alp_silahi, kahraman_alp_zirhi] }
+      - { sinif: cevik,    ad: Kahraman Suikastçı Seti, parcalar: [kahraman_akinci_kemeri, kahraman_akinci_kupesi, kahraman_akinci_yuzugu, kahraman_akinci_gerdanligi, kahraman_akinci_silahi, kahraman_akinci_zirhi] }
+      - { sinif: buyucu,   ad: Kahraman Arkan Seti,    parcalar: [kahraman_kam_kemeri, kahraman_kam_kupesi, kahraman_kam_yuzugu, kahraman_kam_gerdanligi, kahraman_kam_silahi, kahraman_kam_zirhi] }
+      - { sinif: saglikci, ad: Kahraman Rahip Seti,    parcalar: [kahraman_otaci_kemeri, kahraman_otaci_kupesi, kahraman_otaci_yuzugu, kahraman_otaci_gerdanligi, kahraman_otaci_silahi, kahraman_otaci_zirhi] }
+
+  - kod: efsane
+    ad: Efsane
+    basamaklar:
+      - { parca: 2, day: 8 }
+      - { parca: 3, ana_stat: 9 }
+      - { parca: 4, direnc: 8 }
+      - { parca: 5, saldiri: 24, savunma: 4 }
+    siniflar:
+      - { sinif: savasci,  ad: Efsane Şövalye Seti,  parcalar: [efsane_alp_kemeri, efsane_alp_kupesi, efsane_alp_yuzugu, efsane_alp_gerdanligi, efsane_alp_silahi, efsane_alp_zirhi] }
+      - { sinif: cevik,    ad: Efsane Suikastçı Seti, parcalar: [efsane_akinci_kemeri, efsane_akinci_kupesi, efsane_akinci_yuzugu, efsane_akinci_gerdanligi, efsane_akinci_silahi, efsane_akinci_zirhi] }
+      - { sinif: buyucu,   ad: Efsane Arkan Seti,    parcalar: [efsane_kam_kemeri, efsane_kam_kupesi, efsane_kam_yuzugu, efsane_kam_gerdanligi, efsane_kam_silahi, efsane_kam_zirhi] }
+      - { sinif: saglikci, ad: Efsane Rahip Seti,    parcalar: [efsane_otaci_kemeri, efsane_otaci_kupesi, efsane_otaci_yuzugu, efsane_otaci_gerdanligi, efsane_otaci_silahi, efsane_otaci_zirhi] }

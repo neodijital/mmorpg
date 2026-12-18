@@ -497,14 +497,16 @@ public static class Kumeler
                 mm.SetInstanceTransform(i, kv.Value[i]);
                 mm.SetInstanceColor(i, col);
             }
-            root.AddChild(new MultiMeshInstance3D
+            var mmi = new MultiMeshInstance3D
             {
                 Name = $"{model}_{no}{(golge ? "_golge" : "")}",
                 Multimesh = mm,
-                CastShadow = golge ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off,
-                VisibilityRangeEnd = vis,
                 VisibilityRangeEndMargin = 10f,
-            });
+            };
+            // Grafik kademesi (GraphicsQuality): mesafe × kademe oranı; Pil'de yalnız büyükler (gölge düşürenler),
+            // gölge yalnız Yüksek'te.
+            GraphicsQuality.KumeKaydet(mmi, vis, golge);
+            root.AddChild(mmi);
             ornek += kv.Value.Count;
             ucgen += Ucgen(mesh) * kv.Value.Count;
         }

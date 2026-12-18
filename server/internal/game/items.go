@@ -2,7 +2,6 @@ package game
 
 import (
 	"fmt"
-	"math"
 	"time"
 
 	"mmo/internal/gamedata"
@@ -137,7 +136,7 @@ func (w *World) applyPotion(p *Player, it *gamedata.Item, now time.Time) bool {
 // varsa parşömen harcanmaz, var olan buff kalır.
 func (w *World) useBuffScroll(p *Player, slot int, it *gamedata.Item) {
 	if p.Dead {
-		w.sendError(p, pb.ResultCode_ERR_DEAD, "ölüyken parşömen okunamaz")
+		w.sendError(p, pb.ResultCode_ERR_DEAD, "ölüyken Scroll okunamaz")
 		return
 	}
 	now := time.Now()
@@ -147,7 +146,7 @@ func (w *World) useBuffScroll(p *Player, slot int, it *gamedata.Item) {
 		return
 	}
 	if p.fx.buffLocked(it.Buff, now) {
-		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "Üzerinde Şifacı buff'ı var, parşömen kullanılamadı")
+		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "Üzerinde Şifacı buff'ı var, Scroll kullanılamadı")
 		return
 	}
 	se := gamedata.SkillEffect{Tur: it.Buff, Sure: w.data.Genel.Buff.Duration(it.Buff), Oran: it.Deger} // Deger 0: genel.yaml → buff
@@ -250,9 +249,7 @@ func (w *World) handleShopBuy(p *Player, req *pb.ShopBuyRequest) {
 	w.sendSystem(p, fmt.Sprintf("%d × %s aldın (−%d Gold)", count, it.Ad, cost))
 }
 
-func (w *World) sellPrice(it *gamedata.Item) int64 {
-	return int64(math.Floor(float64(it.Fiyat) * w.data.Genel.Envanter.NPCSatisOrani))
-}
+func (w *World) sellPrice(it *gamedata.Item) int64 { return itemSellPrice(w.data, it, 0) }
 
 func (w *World) handleShopSell(p *Player, req *pb.ShopSellRequest) {
 	slot, count := int(req.Slot), int(req.Count)
@@ -263,8 +260,9 @@ func (w *World) handleShopSell(p *Player, req *pb.ShopSellRequest) {
 		w.sendError(p, pb.ResultCode_ERR_OUT_OF_RANGE, "tüccara yaklaş")
 		return
 	}
-	it := w.data.Items[p.inv.Slots[slot].ID]
-	if w.sellPrice(it) <= 0 {
+	it, plus := w.data.Items[p.inv.Slots[slot].ID], p.inv.Slots[slot].Plus
+	price := itemSellPrice(w.data, it, plus)
+	if price <= 0 {
 		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "tüccar "+it.Ad+" almıyor")
 		return
 	}
@@ -272,23 +270,25 @@ func (w *World) handleShopSell(p *Player, req *pb.ShopSellRequest) {
 		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "geçersiz adet")
 		return
 	}
-	gain := w.sellPrice(it) * int64(count)
+	gain := price * int64(count)
 	p.gold += gain
 	p.invDirty, p.stateDirty = true, true
-	w.sendSystem(p, fmt.Sprintf("%d × %s sattın (+%d Gold)", count, it.Ad, gain))
+	w.sendSystem(p, fmt.Sprintf("%d × %s sattın (+%d Gold)", count, plusName(it.Ad, plus), gain))
 }
 
 // gameDataMsg, istemciye girişte gönderilen oyun verisi (isimler, skill'ler, eşyalar).
 func (w *World) gameDataMsg() *pb.Envelope {
 	d := w.data
 	gd := &pb.GameData{
-		ShopRange:         d.Genel.Sehir.IslemMesafesi,
-		MarketTaxPercent:  int32(d.Genel.Pazar.VergiYuzde),
-		MarketMaxListings: int32(d.Genel.Pazar.EnFazlaIlan),
-		BankSize:          int32(d.Genel.Envanter.BankaYuva),
-		Mounts:            w.mountDefs(),
-		Companions:        w.companionDefs(),
-		IntReqPerLevel:    float32(d.Genel.Sifa.ZekaSartiSeviyeCarpani),
+		ShopRange:           d.Genel.Sehir.IslemMesafesi,
+		MarketTaxPercent:    int32(d.Genel.Pazar.VergiYuzde),
+		MarketMaxListings:   int32(d.Genel.Pazar.EnFazlaIlan),
+		BankSize:            int32(d.Genel.Envanter.BankaYuva),
+		Mounts:              w.mountDefs(),
+		Companions:          w.companionDefs(),
+		IntReqPerLevel:      float32(d.Genel.Sifa.ZekaSartiSeviyeCarpani),
+		BowRange:            float32(d.Genel.Yay.Menzil),
+		BowAttackIntervalMs: int32(d.Genel.Yay.SaldiriAraligi * 1000),
 	}
 	sh, pa := d.Genel.Sehir, d.Genel.Pazar.Alan
 	gd.City = &pb.CityDef{Name: sh.Ad, Center: &pb.Vec2{X: sh.X, Z: sh.Z}, BazaarName: pa.Ad,
@@ -303,7 +303,7 @@ func (w *World) gameDataMsg() *pb.Envelope {
 			Model: it.Model, Source: it.Kaynak,
 			FireResist: it.AlevDirenci, IceResist: it.BuzDirenci, LightningResist: it.YildirimDirenci,
 			SwordDefense: it.KilicSavunmasi, DaggerDefense: it.HancerSavunmasi,
-			ReqStat: it.Req.Stat, ReqValue: it.Req.Value,
+			ReqStat: it.Req.Stat, ReqValue: it.Req.Value, WeaponKind: it.SilahTuru,
 		})
 		if d.Upgradable(it) {
 			if t := d.TierOf(it); t != nil {
@@ -321,7 +321,8 @@ func (w *World) gameDataMsg() *pb.Envelope {
 			Radius: float32(s.Yaricap), Description: s.Aciklama, Element: s.Element,
 			Target: s.TargetKind(), IconType: s.IkonTipi, Icon: s.Ikon, PowerTier: s.GucCentigi,
 			Multiplier: float32(s.Carpan), PvpMultiplier: float32(s.PvpCarpan), Duel: s.Duel,
-			WeaponStat: s.SilahStat, IntReq: s.ZekaSarti,
+			WeaponStat: s.SilahStat, IntReq: s.ZekaSarti, WeaponKind: s.SilahTuru, ArrowCount: s.OkSayisi,
+			FanAngle: float32(s.YelpazeAci),
 		})
 	}
 	for _, m := range d.MonsterOrder {
@@ -398,6 +399,18 @@ func (w *World) gameDataMsg() *pb.Envelope {
 	for _, t := range u.Kademeler {
 		gd.Upgrade.Tiers = append(gd.Upgrade.Tiers, &pb.UpgradeTier{Id: t.Kod, Name: t.Ad, MinLevel: t.EnAzSeviye,
 			Scrolls: t.Parsomenler})
+	}
+	m := &d.Merge
+	gd.Merge = &pb.MergeConfig{ScrollItem: m.Parsomen, Count: int32(m.Adet), Types: m.Turler,
+		UniqueMax: int32(m.UniqueEnYuksek), RareMax: int32(m.NadirEnYuksek), StatPercent: m.StatSaldiriZirh,
+		ElementPercent: m.ElementDirenci, DefensePercent: m.KilicHancerSavunmasi, SellMultiplier: m.SatisCarpani}
+	for _, s := range d.Sets {
+		sd := &pb.ItemSetDef{Id: s.Kod, Name: s.Ad, Items: s.Parcalar}
+		for _, t := range s.Basamaklar {
+			sd.Tiers = append(sd.Tiers, &pb.ItemSetTier{Pieces: int32(t.Parca), Vit: t.Day, MainStat: t.AnaStat,
+				Resist: t.Direnc, Attack: t.Saldiri, DefensePercent: t.Savunma})
+		}
+		gd.Sets = append(gd.Sets, sd)
 	}
 	return &pb.Envelope{Payload: &pb.Envelope_GameData{GameData: gd}}
 }

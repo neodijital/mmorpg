@@ -181,6 +181,19 @@ func (w *World) emitArea(caster uint32, skill string, x, z float32) {
 	})
 }
 
+// emitArrow: yaydan çıkan bir okun uçuşu (efekt için): oyuncudan (x, z)'ye. target değdiği varlık (0: boşa gitti).
+// Vuruşun kendisi ayrıca CombatEvent olarak gelir.
+func (w *World) emitArrow(p *Player, skill string, x, z float32, target uint32) {
+	ev := &pb.ArrowShot{CasterId: p.ID, SkillId: skill, From: &pb.Vec2{X: p.X, Z: p.Z}, To: &pb.Vec2{X: x, Z: z}, TargetId: target}
+	w.grid.ForEachNear(p.inst, p.X, p.Z, viewRadiusCells, func(e *Entity) {
+		if e.Kind == KindPlayer {
+			if op := w.players[e.ID]; op != nil && op.conn != nil {
+				op.pendingArrows = append(op.pendingArrows, ev)
+			}
+		}
+	})
+}
+
 // ---- Can, ölüm, dirilme ----
 
 func (w *World) damagePlayer(p *Player, amount int32, now time.Time) {
@@ -360,6 +373,10 @@ func (w *World) meleeRange(p *Player) float64 {
 		return w.data.Duel.Degerler.Menzil
 	}
 	cl := w.data.Classes[p.Class]
+	// Okçu yolu: yay takılıyken normal saldırı uzaktan (genel.yaml → yay.menzil).
+	if w.activeWeapon(p).IsBow() {
+		return w.data.Genel.Yay.Menzil
+	}
 	// Atak Sağlıkçısı: Güç topuzu takılıyken yakın dövüş (siniflar.yaml → guc_silahi_menzil).
 	if wp := w.activeWeapon(p); cl.GucSilahiMenzil > 0 && cl.AnaOzellik != "guc" && wp != nil && wp.Req.Stat == "guc" {
 		return cl.GucSilahiMenzil
@@ -382,6 +399,9 @@ func (w *World) activeWeapon(p *Player) *gamedata.Item {
 func (w *World) attackInterval(p *Player) float64 {
 	if p.duel != nil {
 		return w.data.Duel.Degerler.SaldiriAraligi
+	}
+	if w.activeWeapon(p).IsBow() {
+		return w.data.Genel.Yay.SaldiriAraligi
 	}
 	return w.data.Classes[p.Class].SaldiriAraligi
 }
@@ -407,6 +427,9 @@ func (w *World) updatePlayerCombat(p *Player, now time.Time) {
 			w.breakInvisibility(p)
 			amount, kind := rollHit(w.data, w.rng, p.fighter(), f.fighter(), 1, 0, "")
 			amount = w.pvpScale(f, amount)
+			if p.duel == nil && w.activeWeapon(p).IsBow() {
+				w.emitArrow(p, "", t.X, t.Z, t.ID)
+			}
 			w.emitCombat(p.ID, t.ID, "", amount, kind, t.X, t.Z)
 			if kind != pb.CombatKind_MISS {
 				w.strike(p, f, amount, now)

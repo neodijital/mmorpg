@@ -23,6 +23,7 @@
 //   --kaya: Kızıl Kanyon'un Meshy kumtaşı sütunları ve kayaları (RockFormations.cs): beş oluşuma oyun kamerası yüksekliğinden
 //   --silahlar: sunucusuz; 4 sınıf × 2 ırk karakterin elinde özel silahlar (Silahlar/*.glb, renk tonlarıyla):
 //               durma, saldırı, yakın planlar ve standart silahın boyanmış hali
+//   --yaylar: sunucusuz; Okçu yolunun yer tutucu yayı (Silahlar/yay_yer_tutucu.glb) Çeviklerin elinde (0.75.0)
 //   --yeni-silahlar: sunucusuz; kendi renkli Meshy silahları (kilic_*, hancer_*, asa_*, topuz_*, balta_*, pala) sınıfların elinde
 //   --silah-ikon: sunucusuz; server/data/esyalar.yaml'daki "model:" yazılı her eşyanın ikonunu 3B modelinden
 //                 (eşyanın rengiyle) çizer: Esya/Ikon/<kod>.png, 128 px, şeffaf
@@ -118,6 +119,7 @@ public partial class DevAutomation : Node
             if (a == "--binekler") { await MountLineup(); return; }
             if (a == "--silahlar") { await WeaponLineup(); return; }
             if (a == "--yeni-silahlar") { await NewWeaponLineup(); return; }
+            if (a == "--yaylar") { await BowLineup(); return; }
             if (a == "--silah-ikon") { await WeaponIcons(); return; }
             if (a == "--isilti") { await AuraLineup(); return; }
             if (a == "--efekt") { await RevealShowcase(); return; }
@@ -189,6 +191,7 @@ public partial class DevAutomation : Node
             else if (a == "--peri") { await PeriTest(ui, client); return; }
             else if (a == "--harita-gorevleri") { await MapQuestTest(ui, client); return; }
             else if (a == "--ayarlar") { await GraphicsTest(ui); return; }
+            else if (a == "--grafik-oto") { await GrafikOtoTest(ui); return; }
             else if (a == "--parti") { await PartyTest(ui, client); return; }
             else if (a == "--yayla") { await PlateauTour(); return; }
             else if (a == "--kul") { await AshTour(ui); return; }
@@ -201,6 +204,7 @@ public partial class DevAutomation : Node
             else if (a == "--pvp-arayuz") { await PvpHudTest(ui, client); return; }
             else if (a.StartsWith("--duyuru=")) { await AnnounceTest(ui, client, a.Substring(9)); return; }
             else if (a == "--demirci") { await SmithTest(ui, client); return; }
+            else if (a == "--birlestir") { await SmithMergeTest(ui, client); return; }
             else if (a == "--skill-ikon") { await SkillIconTest(ui, client); return; }
             else if (a == "--store") { await StoreMenuTest(ui); return; }
             else if (a == "--duello") { await DuelTest(ui, client); return; }
@@ -3428,6 +3432,17 @@ public partial class DevAutomation : Node
         GetTree().Quit();
     }
 
+    /// --yaylar: Okçu yolunun yer tutucu yayı, iki ırkın Çevik'inin elinde (durma, saldırı, yakın).
+    async Task BowLineup()
+    {
+        var R = CharacterClass.ClassRogue;
+        await WeaponLineup(new (CharacterClass, Faction, string, string, string)[]
+        {
+            (R, Faction.First, "yay_yer_tutucu", "#b0b0b0", "Twigbow"), (R, Faction.Second, "yay_yer_tutucu", "#f0e890", "Skypiercer"),
+            (R, Faction.First, "hancer_celik", "#c8c8d0", "Stinger (kıyas)"),
+        }, "yay_", false);
+    }
+
     /// --yeni-silahlar: Aralık 2026'da gelen kendi renkli Meshy silahları, her biri onu kullanan sınıfın elinde
     /// (8'erli üç sıra: durma, saldırı, yakın).
     async Task NewWeaponLineup()
@@ -3769,6 +3784,137 @@ public partial class DevAutomation : Node
         GraphicsQuality.Set(GraphicsQuality.Level.Dengeli);
         if (Settings.GraphicsLevel != 1) throw new Exception("ayar kaydedilmedi");
         GD.Print("[OTO-TEST] BAŞARILI");
+    }
+
+    /// Otomatik grafik seçimi (GrafikIzleyici.cs): ilk girişteki ölçüm, düşük FPS önerisi ve ısınma önerisi.
+    /// Ölçüm gerçek FPS'le yapılır; öneriler için FPS ve termal durum taklit edilir (TestFps, TestIsi).
+    async Task GrafikOtoTest(GameUI ui)
+    {
+        var gi = GrafikIzleyici.Instance ?? throw new Exception("GrafikIzleyici yok");
+        for (int i = 0; i < 1200 && gi.OlcumSuruyor; i++) await Wait(0.1);
+        if (gi.OlcumSuruyor) throw new Exception("ilk giriş ölçümü bitmedi");
+        GD.Print($"[OTO-TEST] otomatik seçim: {GraphicsQuality.Current}, ölçülen {Settings.GraphicsAutoFps:0.0} FPS");
+        await Shot("otomatik_secim");
+        ui.Hud.ToggleMenu();
+        await Wait(0.3);
+        ui.Hud.OpenSettings();
+        await Wait(0.5);
+        await Shot("ayarlar_otomatik");
+        ui.Hud.CloseSettings();
+        await Wait(0.3);
+
+        async Task Soru(string ad, GraphicsQuality.Level bas, GraphicsQuality.Level beklenen)
+        {
+            GraphicsQuality.Set(bas);
+            gi.SoruSifirla();
+            for (int i = 0; i < 900 && ui.MessageTitle == ""; i++) await Wait(0.1);
+            if (ui.MessageTitle == "") throw new Exception(ad + ": soru gelmedi");
+            await Shot(ad);
+            ui.PressMessageOk();
+            await Wait(0.5);
+            GD.Print($"[OTO-TEST] {ad}: {bas} → {GraphicsQuality.Current}");
+            if (GraphicsQuality.Current != beklenen) throw new Exception($"{ad}: kademe {GraphicsQuality.Current}, beklenen {beklenen}");
+        }
+        GrafikIzleyici.TestFps = 20f;
+        await Soru("dusuk_fps_sorusu", GraphicsQuality.Level.Yuksek, GraphicsQuality.Level.Dengeli);
+        GrafikIzleyici.TestFps = 60f;
+        GrafikIzleyici.TestIsi = 2;
+        await Soru("isinma_sorusu", GraphicsQuality.Level.Dengeli, GraphicsQuality.Level.PilTasarrufu);
+        GrafikIzleyici.TestFps = null;
+        GrafikIzleyici.TestIsi = null;
+        GraphicsQuality.Set(GraphicsQuality.Level.Dengeli);
+        GD.Print("[OTO-TEST] BAŞARILI");
+    }
+
+    // ------------------------------------------------------------ Demirci: takı birleştirme ve set kartı
+
+    /// Takı birleştirme (birlestirme.yaml): GM karakteriyle (--isim=Yavuz) 3 Kor Kalbi Kolye + Accessory Scroll alır,
+    /// Ek yuvalara koyar, Birleştir'e basar; sonra 2 Efsane parçası giyip set kartını gösterir.
+    async Task SmithMergeTest(GameUI ui, GameClient client)
+    {
+        for (int i = 0; i < 50 && client.Inventory == null; i++) await Wait(0.1);
+        async Task Gm(string cmd) { client.SendChat(ChatChannel.ChatLocal, cmd); await Wait(1.0); }
+        void Check(bool ok, string what)
+        {
+            GD.Print($"[OTO-TEST] {(ok ? "TAMAM" : "HATA ")} {what}");
+            if (!ok) throw new Exception(what);
+        }
+        int Bag(string id, int plus = 0)
+        {
+            foreach (var st in client.Inventory.Items) if (st.ItemId == id && st.Plus == plus) return st.Slot;
+            return -1;
+        }
+        await Gm("/temizle");
+        await Gm("/gold 50000000");
+        for (int i = 0; i < 3; i++) await Gm("/ver kor_kalbi_kolye");
+        await Gm("/ver birlestirme_parsomen 2");
+        await Gm("/ver bakir_yuzuk");
+        var npc = Nearest(EntityKind.Npc, x => x.TypeId == "demirci");
+        if (npc == null) throw new Exception("Demirci görünmüyor");
+        await WalkTo(npc.GlobalPosition, 3f);
+        foreach (var dz in new[] { 24f, -24f, 40f, -40f })
+        {
+            if (PlayerCombat.Instance.NearNpc("demirci")) break;
+            await WalkTo(LocalPlayer.Instance.GlobalPosition + new Vector3(0, 0, dz), 2f);
+            await WalkTo(npc.GlobalPosition + new Vector3(0, 0, dz), 2f);
+            await WalkTo(npc.GlobalPosition, 3f);
+        }
+        await Wait(1.0);
+        ui.Hud.OpenSmith();
+        var smith = ui.Hud.Smith;
+        await Wait(0.6);
+        if (!smith.Visible) throw new Exception("Demirci penceresi açılmadı");
+
+        // Dükkân takısı Ek yuvaya girmez.
+        smith.TapBag(Bag("bakir_yuzuk"));
+        await Wait(0.3);
+        Check(string.IsNullOrEmpty(smith.SlotOf(SmithWindow.SlotKind.Extra).ItemId), "Bakır Yüzük Ek yuvaya girmedi");
+        if (ui.Hud.Popup != null) ui.Hud.Popup.Visible = false;
+        // Üç kolye ve Accessory Scroll.
+        foreach (var st in client.Inventory.Items)
+            if (st.ItemId == "kor_kalbi_kolye") { smith.TapBag(st.Slot); await Wait(0.2); }
+        await Wait(0.3);
+        Check(smith.UpgradeButton.Disabled && smith.UpgradeButton.Text.StartsWith("Birleştir"), "Scroll yokken Birleştir kapalı");
+        smith.TapBag(Bag("birlestirme_parsomen"));
+        await Wait(0.4);
+        Check(!smith.UpgradeButton.Disabled, $"3 kolye + Accessory Scroll ile Birleştir açık: {smith.UpgradeButton.Text}");
+        await Shot("birlestir_hazir");
+        smith.PressUpgrade();
+        await Wait(0.5);
+        while (smith.Busy) await Wait(0.1);
+        await Wait(0.4);
+        await Shot("birlestir_sonuc");
+        Check(Bag("kor_kalbi_kolye", 1) >= 0 && Bag("kor_kalbi_kolye", 0) < 0, "çantada tek +1 Kor Kalbi Kolye kaldı");
+        Check(smith.BannerText.Contains("+1") || smith.InfoText.Contains("+1 Kor Kalbi Kolye"), $"sonuç +1: {smith.InfoText}");
+        smith.Close();
+        await Wait(0.5);
+
+        // +1 kolyenin kartı.
+        ui.Hud.Inventory.Open();
+        await Wait(0.5);
+        ui.Hud.Inventory.SlotPressed(Bag("kor_kalbi_kolye", 1));
+        await Wait(0.6);
+        await Shot("arti1_kolye_karti");
+        if (ui.Hud.Popup != null) ui.Hud.Popup.Visible = false;
+
+        // Set kartı: 2 Efsane parçası giyili (Savaşçı: Şövalye).
+        string pre = (client.World?.Character?.Class ?? CharacterClass.ClassWarrior) switch
+        {
+            CharacterClass.ClassRogue => "akinci", CharacterClass.ClassMage => "kam", CharacterClass.ClassPriest => "otaci", _ => "alp",
+        };
+        await Gm($"/ver efsane_{pre}_kemeri");
+        await Gm($"/ver efsane_{pre}_kupesi");
+        await Gm($"/ver efsane_{pre}_yuzugu");
+        client.UseItem(Bag($"efsane_{pre}_kemeri"));
+        await Wait(0.8);
+        client.UseItem(Bag($"efsane_{pre}_kupesi"));
+        await Wait(0.8);
+        ui.Hud.Inventory.Refresh();
+        await Wait(0.5);
+        ui.Hud.Inventory.SlotPressed(Bag($"efsane_{pre}_yuzugu"));
+        await Wait(0.6);
+        await Shot("set_karti");
+        GD.Print("[OTO-TEST] birleştirme testi bitti");
     }
 
     // ------------------------------------------------------------ Demirci (yuvalı yükseltme penceresi)

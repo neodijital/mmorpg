@@ -70,6 +70,8 @@ public partial class CharacterView
         { "cekic_safir", (0.30f, 1.0f, true) },
         { "topuz_altin", (0.30f, 1.0f, true) },
         { "asa_yesil", (0.40f, 1.05f, true) },
+        // Okçu yolu (18.12.2026): yer tutucu yay (tools/meshy/yay_yer_tutucu.py), ortasından tutulur.
+        { "yay_yer_tutucu", (0.50f, 1.3f, true) },
     };
 
     /// Model eşyanın rengine boyanır mı: yalnız eski "ozel_*" modeller (mavi kristalleri eşyanın rengine döner).

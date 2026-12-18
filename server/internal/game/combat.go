@@ -66,6 +66,7 @@ func computeDerived(d *gamedata.Data, class pb.CharacterClass, level int32, allo
 	own := d.BaseStats(class, level).Add(alloc) // karakterin kendi statı: stat şartı buna bakar
 	st := own
 	var weaponAtk, gearArmor int32
+	var worn []string // giyili eşya kodları (set sayımı)
 	var r derived
 	// Saldırıyı büyüten stat: takılı silahın stat şartının statı (Güç şartlı topuz Güç'le), silahsızken ya da silah
 	// şartı tutmuyorken sınıfın ana statı.
@@ -75,10 +76,25 @@ func computeDerived(d *gamedata.Data, class pb.CharacterClass, level int32, allo
 			if it.IsWeapon() && !mods.gm && !it.MeetsStatReq(own) {
 				// Kendi statı şartın altına inmiş (puan sıfırlama vb.): silah elde kalır, saldırısı sayılmaz.
 				st = st.Add(it.Bonus())
+				worn = append(worn, it.Kod) // set parçası olarak yine sayılır
 				continue
 			}
 			if it.IsWeapon() && it.Req.Stat != "" {
 				scale = it.Req.Stat
+			}
+			worn = append(worn, it.Kod)
+			if it.IsAccessory() {
+				// Takı: birleştirme artısı (birlestirme.yaml) stat, saldırı, zırh ve dirençleri büyütür.
+				a := d.AccessoryPlus(it, inv.EquipPlus[slot])
+				st = st.Add(a.Bonus)
+				r.Res.Fire += a.Alev
+				r.Res.Ice += a.Buz
+				r.Res.Lightning += a.Yildirim
+				r.Res.Sword += a.Kilic
+				r.Res.Dagger += a.Hancer
+				weaponAtk += a.Saldiri
+				gearArmor += a.Zirh
+				continue
 			}
 			st = st.Add(it.Bonus())
 			r.Res.Fire += it.AlevDirenci
@@ -91,6 +107,15 @@ func computeDerived(d *gamedata.Data, class pb.CharacterClass, level int32, allo
 			gearArmor += arm
 		}
 	}
+	// Set bonusu (setler.yaml): giyili farklı parça sayısına göre, basamaklar birikir. Stat şartına sayılmaz (own).
+	sb := d.SetBonuses(worn, cl.AnaOzellik)
+	st = st.Add(sb.Stats)
+	weaponAtk += sb.Saldiri
+	r.Res.Fire += sb.Direnc
+	r.Res.Ice += sb.Direnc
+	r.Res.Lightning += sb.Direnc
+	r.Res.Sword += sb.Savunma
+	r.Res.Dagger += sb.Savunma
 	if vitMul != 1 {
 		st.Day = int32(math.Round(float64(st.Day) * vitMul))
 	}
@@ -201,6 +226,11 @@ func PlusStats(d *gamedata.Data, it *gamedata.Item, plus int) (atk, arm int32) {
 	atk, arm = it.Saldiri, it.Zirh
 	if plus <= 0 {
 		return
+	}
+	if it.IsAccessory() {
+		// Takılar yükseltilmez, birleştirilir (birlestirme.yaml).
+		a := d.AccessoryPlus(it, plus)
+		return a.Saldiri, a.Zirh
 	}
 	pct := float64(d.PlusBonus(plus)) / 100
 	if it.Tur == "silah" {

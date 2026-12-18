@@ -6,7 +6,7 @@
 //
 // Telefon için en ucuz yol: tür başına bir CPUParticles3D (bir çizim çağrısı; GL Compatibility'de güvenilir, GPU
 // parçacığı gibi gölgelendirici derlemesi yok), ışıksız ve gölgesiz dörtgen, prosedürel doku (dosya yok, ElementFx gibi).
-// Bütçe kademeye göre bölgedeki bütün türlerin toplamı: Pil 30, Dengeli 60, Yüksek 100.
+// Bütçe kademeye göre bölgedeki bütün türlerin toplamı (GraphicsQuality.Profiller → HavaParcacik): Pil 30, Dengeli 60, Yüksek 100.
 // Yayıcı kameranın baktığı yerin çevresinde dünya koordinatında durur: parçacık doğduğu yerde kalır, kamera dönünce
 // kaymaz. Bölge değişince eskinin parçacıkları 2 sn'de solar, yenisininki belirir (StilOrtam ile aynı süre ve eğri).
 
@@ -15,14 +15,6 @@ using Godot;
 
 public partial class HavaParcacik : Node3D
 {
-    /// Kademenin toplam parçacık bütçesi (bölgedeki bütün türler).
-    public static int Butce(GraphicsQuality.Level q) => q switch
-    {
-        GraphicsQuality.Level.PilTasarrufu => 30,
-        GraphicsQuality.Level.Dengeli => 60,
-        _ => 100,
-    };
-
     /// Yayıcı kutusunun yarı boyu (m) ve kameranın önünde kaç metrede durduğu.
     static readonly Vector3 Kutu = new(11f, 5.5f, 11f);
     const float Ileri = 10f;
@@ -286,8 +278,8 @@ public partial class HavaParcacik : Node3D
         if (_kontrol <= 0)
         {
             _kontrol = 0.25;
-            var q = GraphicsQuality.Applied >= 0 ? GraphicsQuality.Applied : GraphicsQuality.Current;
-            int butce = Butce(q);
+            // Bütçe kademe tablosundan (GraphicsQuality.Profiller → HavaParcacik: Pil 30, Dengeli 60, Yüksek 100).
+            int butce = GraphicsQuality.P.HavaParcacik;
             string bolge = StilOrtam.Instance?.Bolge ?? "";
             if (butce != _butce)
             {
