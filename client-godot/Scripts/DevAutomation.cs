@@ -14,7 +14,8 @@
 //                 ölüm anlarının ekran görüntüsünü alır
 //   --canavarlar2: aynısı, ikinci model paketiyle (ork, trol, harpi/akbaba, akrepler, semenderler, alev kartalı)
 //   --canavarlar5: sunucusuz; 0.69.0 Tripo canavarları (taş golem tonları, ogre/Kül Devi, kobra/Su Yılanı)
-//   --ciftlik: Çayırlar'daki çiftlik avlularına (Homesteads.cs) kamerayla bakar: her avlu yakından ve kuş bakışı
+//   --ciftlik: Çayırlar'daki çiftlik avlularına (Kumeler.cs) kamerayla bakar: her avlu yakından ve kuş bakışı
+//   --kumeler: her ortam kümesi çeşidinden (Doga/kumeler.json) en çok iki tanesine, her bölgede, yakından ve kuş bakışı
 //   --dekor-yeni: sunucusuz; 0.69.0 Tripo süsleri (kadim ağaç, ağaç kemer, totem) tema malzemesiyle, gerçek boylarında
 //   --elementler: sunucusuz; ateş/buz/yıldırım mermi, çarpma, durum, dirençli çarpma, Alev Yağmuru, Meteor, Buz Kafesi
 //   --canavarlar3: animasyonlu hazır modeller (haydutlar, iskeletler) ve karşılaştırma için iki eski model
@@ -174,7 +175,8 @@ public partial class DevAutomation : Node
             else if (a == "--banka") { await BankTest(ui, client, user); return; }
             else if (a == "--dukkan") { await ShopTour(ui, client); return; }
             else if (a.StartsWith("--manzara")) { await Scenery(ui, client); return; }
-            else if (a == "--ciftlik") { await HomesteadTour(ui); return; }
+            else if (a == "--ciftlik") { await HomesteadTour(ui, "ciftlik", 3); return; }
+            else if (a == "--kumeler") { await HomesteadTour(ui, null, 2); return; }
             else if (a == "--pazar") { await BazaarTour(ui, client); return; }
             else if (a == "--tezgah-vitrin") { await StallShowcaseTest(ui, client); return; }
             else if (a == "--yuvalar") { await ActionBarTest(ui, client); return; }
@@ -1008,25 +1010,35 @@ public partial class DevAutomation : Node
     }
 
     /// Manzara turu: şehirde ve her geçidin götürdüğü bölgede, arayüz gizli ve açık birer görüntü.
-    /// Çiftlik avluları (Homesteads.cs): kamera her avlunun merkezine taşınır (oyuncu yürümez), yakından ve kuş bakışı.
-    async Task HomesteadTour(GameUI ui)
+    /// Ortam kümeleri (Kumeler.cs): kamera kümenin merkezine taşınır (oyuncu yürümez), yakından ve kuş bakışı.
+    /// tur null ise her çeşitten, her haritada en çok "enCok" tane.
+    async Task HomesteadTour(GameUI ui, string tur, int enCok)
     {
         var cam = CameraRig.Instance;
         await Wait(2.0);
-        GD.Print($"[Çiftlik] vitrin: {Homesteads.Merkezler.Count} avlu");
-        var isaret = new Node3D { Name = "CiftlikIsaret" };
+        // Bütün haritaların kümeleri kurulsun (arazi arka planda hesaplanır).
+        for (int i = 0; i < 60 && Kumeler.Ozet.Count < 5; i++) await Wait(1.0);
+        GD.Print($"[Küme] vitrin: {Kumeler.Merkezler.Count} küme");
+        var isaret = new Node3D { Name = "KumeIsaret" };
         GetTree().Root.AddChild(isaret);
         cam.Target = isaret;
         ui.Hud.Visible = false;
-        for (int i = 0; i < Mathf.Min(3, Homesteads.Merkezler.Count); i++)
+        var sayac = new System.Collections.Generic.Dictionary<string, int>();
+        int n = 0;
+        foreach (var (kume, harita, merkez) in Kumeler.Merkezler.ToArray())
         {
-            isaret.GlobalPosition = Homesteads.Merkezler[i];
-            cam.Distance = 20f; cam.Pitch = 30f; cam.Yaw = 30f + i * 70f;
+            if (tur != null && kume != tur) continue;
+            string k = kume + "_" + harita;
+            sayac[k] = sayac.TryGetValue(k, out var c) ? c + 1 : 1;
+            if (sayac[k] > enCok) continue;
+            isaret.GlobalPosition = merkez;
+            cam.Distance = kume == "ciftlik" ? 20f : 14f; cam.Pitch = 30f; cam.Yaw = 30f + n * 70f;
             await Wait(2.5);
-            await Shot($"ciftlik_{i + 1}");
-            cam.Distance = 55f; cam.Pitch = 50f;
+            await Shot($"{k}_{sayac[k]}");
+            cam.Distance = kume == "ciftlik" ? 55f : 36f; cam.Pitch = 50f;
             await Wait(2.0);
-            await Shot($"ciftlik_{i + 1}_kus");
+            await Shot($"{k}_{sayac[k]}_kus");
+            n++;
         }
         GetTree().Quit();
     }
@@ -3442,7 +3454,7 @@ public partial class DevAutomation : Node
             ("Kit_KadimAgac", 1, 15f, "Kadim Ağaç (Orman)"), ("Kit_AgacKemer", 2, 10.5f, "Ağaç Kemer (Bataklık)"),
             ("Kit_Sunak", 2, 5.8f, "Totem (Bataklık)"), ("Kit_Sunak", 3, 5.8f, "Totem (Kanyon)"),
         };
-        // İkinci sıra: çiftlik avlusunun parçaları (Homesteads.cs) ve yosunlu kaya, oyundaki boylarıyla.
+        // İkinci sıra: çiftlik avlusunun parçaları (Kumeler.cs) ve yosunlu kaya, oyundaki boylarıyla.
         var ikinci = new (string model, float olcek, string ad)[]
         {
             ("Kit_Kuyu", 3.2f, "Kuyu"), ("Kit_TahtaCit", 3.0f, "Çit"), ("Kit_Fici", 1.1f, "Fıçı"), ("Kit_TasBank", 2.1f, "Taş Bank"), ("Kit_Kaya", 2.5f, "Kaya"),

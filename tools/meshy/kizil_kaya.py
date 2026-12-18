@@ -10,6 +10,8 @@
 #   olcek=1,1,0.55 → x,y,z (Blender ekseni, z yukarı) ölçekle (basık / inceltilmiş türev)
 #   dik          → uzun ekseni (x) dikey yap (yatan kayrak → dikili taş)
 #   doku=<ad>    → doku dosyasının adı (aynı dokuyu paylaşan türevler için; varsayılan <ad>)
+#   birlestir    → azaltmadan önce aynı yerdeki köşeleri kaynat (GLB'de her UV dikişinde ayrık köşe var; kaynatılmazsa
+#                  azaltma modeli parçalara ayırır, Tripo çiti gibi ince modellerde gerekli)
 #   renk=1.2,0.9[,0.7] → dokunun parlaklık, doygunluk ve (isteğe bağlı) karşıtlık çarpanı (kanyon zeminiyle aynı
 #                  tonda dursun, açık-koyu katman çizgileri göze batmasın diye)
 #
@@ -55,6 +57,13 @@ def bounds():
     lo = Vector((min(p.x for p in xs), min(p.y for p in xs), min(p.z for p in xs)))
     hi = Vector((max(p.x for p in xs), max(p.y for p in xs), max(p.z for p in xs)))
     return lo, hi
+
+if 'birlestir' in ops:
+    lo0 = Vector((min(v.co.x for v in me.vertices), min(v.co.y for v in me.vertices), min(v.co.z for v in me.vertices)))
+    hi0 = Vector((max(v.co.x for v in me.vertices), max(v.co.y for v in me.vertices), max(v.co.z for v in me.vertices)))
+    bm = bmesh.new(); bm.from_mesh(me)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=max(hi0 - lo0) * 1e-4)
+    bm.to_mesh(me); bm.free(); me.update()
 
 # Önce kabaca azalt (milyonlarca üçgenle kesmek yavaş), kesimden sonra hedefe indir.
 cur = len(me.polygons)

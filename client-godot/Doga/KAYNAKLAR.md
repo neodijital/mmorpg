@@ -71,10 +71,23 @@ Tripo3D'de Yavuz'un hesabıyla üretildi; `tools/meshy/kizil_kaya.py` ile `Kit_`
 | `Kit_AgacKemer` | tree arch | 5000 | Orman, Bataklık (Nature.cs) |
 | `Kit_Sunak` | fantasy totem ("sunak") | 4000 | Bataklık, Kızıl Kanyon (Nature.cs, seyrek) |
 | `Kit_Kaya` | rock boulder | 2000 | Çayırlar, Orman, Bataklık (Nature.cs, kaya) |
-| `Kit_Kuyu` | wooden well | 4000 | Çayırlar'daki çiftlik avluları (Homesteads.cs) |
-| `Kit_TahtaCit` | wooden fence | 2500 | çiftlik avluları |
-| `Kit_Fici` | wooden barrel | 940 | çiftlik avluları |
-| `Kit_TasBank` | stone bench | 2500 | çiftlik avluları |
+| `Kit_Kuyu` | wooden well | 4000 | ortam kümeleri: çiftlik köşesi (Kumeler.cs, kumeler.json) |
+| `Kit_TahtaCit` | wooden fence | 800 (0.72.0'da 2500'den indirildi, `birlestir` ile) | çiftlik köşesi, oduncu yeri |
+| `Kit_Fici` | wooden barrel | 940 | çiftlik, kamp ateşi, oduncu, maden, yıkık araba |
+| `Kit_TasBank` | stone bench | 2500 | çiftlik köşesi, harabe köşesi |
 
 Alınmayanlar: "geçit" (stone archway; dokusu yüzlerce küçük parçadan oluşuyor, oyunda alaca kamuflaj gibi görünüyor) ve
 "stone pavement" (tek döşeme taşı, model eğik gelmiş; zeminde yol dokusu zaten var).
+
+## Ortam kümeleri için dönüştürülenler (Aralık 2026, istemci 0.72.0)
+
+Ortam kümeleri (`Scripts/Game/Kumeler.cs`, tarif `Doga/kumeler.json`) için Yavuz'un elindeki iki model `tools/meshy/kizil_kaya.py` ile `Kit_` OBJ'ye çevrildi:
+
+| Dosya | Kaynak | Üçgen | Nerede |
+|---|---|---|---|
+| `Kit_Cevher` | Meshy "Copper Ore Cluster" (Yavuz'un Meshy hesabı, yüklemelerde) | 1500 | maden girişi (Kanyon, Kül Dağları) |
+| `Kit_Fener` | Meshy "Rustic Lantern Post" (`Doga/Sehir/fener.glb`, şehir fenerleriyle aynı model) | 1200 | kamp ateşi, maden girişi |
+
+Kümelerde modeli henüz olmayan eşyalar (JSON'da `"model": null`, çizilmez): ateş ve kor, çadır, odun yığını, baltalı kütük,
+saman balyası, el arabası, maden ağzı, maden vagonu, araba gövdesi (gerekli), tekerlek, sandık, yıkık duvar (gerekli), kırık sütun,
+Kanyon dışındaki dikili taş. Model gelince `kizil_kaya.py` ile `Doga/Bitki/Kit_<Ad>` yap, JSON'da eşyanın `model` alanına yaz, buraya satır ekle.
