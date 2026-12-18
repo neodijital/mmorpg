@@ -474,6 +474,46 @@ public static class GameDB
         return own < 0 || own >= it.ReqValue;
     }
 
+    /// Takılı ve stat şartı tutan silah (saldırısı sayılan); yoksa null.
+    public static ItemDef ActiveWeapon()
+    {
+        var inv = NetworkManager.Instance?.Client?.Inventory;
+        if (inv == null) return null;
+        foreach (var e in inv.Equipped)
+            if (e.Slot == EquipSlot.EquipWeapon && Item(e.ItemId) is ItemDef w && MeetsStatReq(w)) return w;
+        return null;
+    }
+
+    /// Normal vuruşun menzili: sınıfın menzili; Güç şartlı silahla Sağlıkçı yakın dövüşür (ClassDef.str_weapon_range).
+    public static float AttackRange(CharacterClass c)
+    {
+        var cd = Class(c);
+        if (cd == null) return 2.5f;
+        if (cd.StrWeaponRange > 0 && ActiveWeapon()?.ReqStat == "guc") return cd.StrWeaponRange;
+        return cd.AttackRange;
+    }
+
+    /// Skill neden kullanılamıyor (sunucudaki denetimin aynısı; asıl denetim sunucuda): kısa yazı (yuva rozeti) ve
+    /// uzun yazı (bilgi kutusu, uyarı). Kullanılabiliyorsa ikisi de boş.
+    public static (string badge, string text) SkillLock(SkillDef sk, int level)
+    {
+        if (sk == null) return ("", "");
+        if (level < sk.Level) return ($"Sv {sk.Level}", $"Seviye {sk.Level}'de açılır");
+        if (sk.Duel) return ("", "");
+        if (!string.IsNullOrEmpty(sk.WeaponStat) && ActiveWeapon()?.ReqStat != sk.WeaponStat)
+        {
+            string w = sk.WeaponStat == "guc" && sk.Class == CharacterClass.ClassPriest ? "Güç topuzu" : $"{StatName(sk.WeaponStat)} silahı";
+            return (w, $"{w} takılıyken kullanılır");
+        }
+        if (sk.IntReq && Data != null)
+        {
+            int need = Mathf.CeilToInt(level * Data.IntReqPerLevel - 0.0001f);
+            int own = OwnStat("zeka");
+            if (own >= 0 && own < need) return ($"Zekâ {need}", $"Zekâ {need} gerekli (sen {own})");
+        }
+        return ("", "");
+    }
+
     /// Oyuncunun seviyesi ve sınıfı (bilgi kartındaki "gereken" satırları için).
     struct NetworkClientView
     {

@@ -1637,9 +1637,12 @@ type EntityInfo struct {
 	// İstemci bunları karakterin üstünde, vücuttaki yerlerinde gösterir (client-godot/Scripts/Game/CharacterGear.cs):
 	// eşyanın modeli (ItemDef.model → Giyim/<model>.glb) varsa takılır. Silah weapon/weapon_plus alanlarında kalır.
 	// Bir eşya takılıp çıkınca spawns ile yeniden gelir. 0.59.0+
-	Gear          []*EquippedItem `protobuf:"bytes,31,rep,name=gear,proto3" json:"gear,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Gear []*EquippedItem `protobuf:"bytes,31,rep,name=gear,proto3" json:"gear,omitempty"`
+	// effects ile aynı sırada: Büyü Bozma'nın bu buff'ı etkisiz bıraktığı sürenin kalanı (ms; işliyorsa 0, hiçbiri
+	// etkisiz değilse boş). İstemci simgeyi gri çizer ve bu süreyi geri sayar. 0.74.0+
+	EffectPausedMs []int32 `protobuf:"varint,32,rep,packed,name=effect_paused_ms,json=effectPausedMs,proto3" json:"effect_paused_ms,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *EntityInfo) Reset() {
@@ -1829,6 +1832,13 @@ func (x *EntityInfo) GetStallWares() []*StallWare {
 func (x *EntityInfo) GetGear() []*EquippedItem {
 	if x != nil {
 		return x.Gear
+	}
+	return nil
+}
+
+func (x *EntityInfo) GetEffectPausedMs() []int32 {
+	if x != nil {
+		return x.EffectPausedMs
 	}
 	return nil
 }
@@ -3175,8 +3185,10 @@ type PlayerState struct {
 	EffectMs   []int32                `protobuf:"varint,22,rep,packed,name=effect_ms,json=effectMs,proto3" json:"effect_ms,omitempty"` // effects ile aynı sırada, her etkinin kalan süresi (ms); 0.51.0+
 	// Stat kuralı (oyun tarzları, 0.71.0+): Güç, Çeviklik, Zekâ, Dayanıklılık sırasıyla dört satır.
 	StatInfo       []*StatInfo `protobuf:"bytes,23,rep,name=stat_info,json=statInfo,proto3" json:"stat_info,omitempty"`
-	StatCap        int32       `protobuf:"varint,24,opt,name=stat_cap,json=statCap,proto3" json:"stat_cap,omitempty"`                        // taban + otomatik + serbest toplamının sınırı (genel.yaml → stat.stat_sinir)
-	StatResetPrice int64       `protobuf:"varint,25,opt,name=stat_reset_price,json=statResetPrice,proto3" json:"stat_reset_price,omitempty"` // Kâhya'da puan sıfırlamanın bu seviyedeki fiyatı (Gold)
+	StatCap        int32       `protobuf:"varint,24,opt,name=stat_cap,json=statCap,proto3" json:"stat_cap,omitempty"`                               // taban + otomatik + serbest toplamının sınırı (genel.yaml → stat.stat_sinir)
+	StatResetPrice int64       `protobuf:"varint,25,opt,name=stat_reset_price,json=statResetPrice,proto3" json:"stat_reset_price,omitempty"`        // Kâhya'da puan sıfırlamanın bu seviyedeki fiyatı (Gold)
+	HealPower      int32       `protobuf:"varint,26,opt,name=heal_power,json=healPower,proto3" json:"heal_power,omitempty"`                         // şifa gücü = eşya saldırısı + Zekâ × sifa.zeka_carpani (Sağlıkçı'nın iki yolu, 0.74.0+)
+	EffectPausedMs []int32     `protobuf:"varint,27,rep,packed,name=effect_paused_ms,json=effectPausedMs,proto3" json:"effect_paused_ms,omitempty"` // EntityInfo.effect_paused_ms gibi, kendi üstümdeki etkiler için
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -3384,6 +3396,20 @@ func (x *PlayerState) GetStatResetPrice() int64 {
 		return x.StatResetPrice
 	}
 	return 0
+}
+
+func (x *PlayerState) GetHealPower() int32 {
+	if x != nil {
+		return x.HealPower
+	}
+	return 0
+}
+
+func (x *PlayerState) GetEffectPausedMs() []int32 {
+	if x != nil {
+		return x.EffectPausedMs
+	}
+	return nil
 }
 
 // StatInfo: bir statın eşyasız değeri ve o stata 1 puan basılırsa savaş değerlerinin ne kadar değişeceği
@@ -4028,6 +4054,10 @@ type SkillDef struct {
 	Multiplier    float32 `protobuf:"fixed32,17,opt,name=multiplier,proto3" json:"multiplier,omitempty"`                            // carpan (saldırının katı)
 	PvpMultiplier float32 `protobuf:"fixed32,18,opt,name=pvp_multiplier,json=pvpMultiplier,proto3" json:"pvp_multiplier,omitempty"` // oyunculara karşı çarpan (0: multiplier)
 	Duel          bool    `protobuf:"varint,19,opt,name=duel,proto3" json:"duel,omitempty"`                                         // Düello Sezonu'nun ortak skill'i (sınıfı yok; yalnız maçta skill barına gelir)
+	// Sağlıkçı'nın iki yolu (0.74.0+): weapon_stat boş değilse skill yalnız stat şartı bu stat olan silah takılıyken
+	// çalışır (guc: Güç topuzu). int_req: karakterin kendi Zekâ'sı en az seviye × GameData.int_req_per_level olmalı.
+	WeaponStat    string `protobuf:"bytes,20,opt,name=weapon_stat,json=weaponStat,proto3" json:"weapon_stat,omitempty"`
+	IntReq        bool   `protobuf:"varint,21,opt,name=int_req,json=intReq,proto3" json:"int_req,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4195,6 +4225,20 @@ func (x *SkillDef) GetDuel() bool {
 	return false
 }
 
+func (x *SkillDef) GetWeaponStat() string {
+	if x != nil {
+		return x.WeaponStat
+	}
+	return ""
+}
+
+func (x *SkillDef) GetIntReq() bool {
+	if x != nil {
+		return x.IntReq
+	}
+	return false
+}
+
 type MonsterDef struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -4286,8 +4330,10 @@ type ClassDef struct {
 	AttackIntervalMs int32                  `protobuf:"varint,3,opt,name=attack_interval_ms,json=attackIntervalMs,proto3" json:"attack_interval_ms,omitempty"`
 	Name             string                 `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
 	Description      string                 `protobuf:"bytes,5,opt,name=description,proto3" json:"description,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// Ana statı Güç olmayan sınıfta Güç şartlı silah takılıyken normal vuruşun menzili (Atak Sağlıkçısı 2,5 m; 0: hep attack_range).
+	StrWeaponRange float32 `protobuf:"fixed32,6,opt,name=str_weapon_range,json=strWeaponRange,proto3" json:"str_weapon_range,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *ClassDef) Reset() {
@@ -4355,6 +4401,13 @@ func (x *ClassDef) GetDescription() string {
 	return ""
 }
 
+func (x *ClassDef) GetStrWeaponRange() float32 {
+	if x != nil {
+		return x.StrWeaponRange
+	}
+	return 0
+}
+
 type GameData struct {
 	state             protoimpl.MessageState `protogen:"open.v1"`
 	Items             []*ItemDef             `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
@@ -4366,13 +4419,14 @@ type GameData struct {
 	MarketTaxPercent  int32                  `protobuf:"varint,7,opt,name=market_tax_percent,json=marketTaxPercent,proto3" json:"market_tax_percent,omitempty"`
 	MarketMaxListings int32                  `protobuf:"varint,8,opt,name=market_max_listings,json=marketMaxListings,proto3" json:"market_max_listings,omitempty"`
 	Upgrade           *UpgradeConfig         `protobuf:"bytes,9,opt,name=upgrade,proto3" json:"upgrade,omitempty"`
-	Maps              []*MapDef              `protobuf:"bytes,10,rep,name=maps,proto3" json:"maps,omitempty"`                          // haritalar (bölgeler); dünyada X ekseninde yan yana dizilir
-	BankSize          int32                  `protobuf:"varint,40,opt,name=bank_size,json=bankSize,proto3" json:"bank_size,omitempty"` // ortak bankanın yuva sayısı
-	City              *CityDef               `protobuf:"bytes,20,opt,name=city,proto3" json:"city,omitempty"`                          // başlangıç şehri ve pazar meydanı
-	Mounts            []*MountDef            `protobuf:"bytes,60,rep,name=mounts,proto3" json:"mounts,omitempty"`                      // binekler (binekler.yaml)
-	Companions        []*CompanionDef        `protobuf:"bytes,61,rep,name=companions,proto3" json:"companions,omitempty"`              // yardımcılar (binekler.yaml → yardimcilar)
-	Merge             *MergeConfig           `protobuf:"bytes,62,opt,name=merge,proto3" json:"merge,omitempty"`                        // takı birleştirme (birlestirme.yaml)
-	Sets              []*ItemSetDef          `protobuf:"bytes,63,rep,name=sets,proto3" json:"sets,omitempty"`                          // set bonusları (setler.yaml); her sınıfın her seti ayrı
+	Maps              []*MapDef              `protobuf:"bytes,10,rep,name=maps,proto3" json:"maps,omitempty"`                                                 // haritalar (bölgeler); dünyada X ekseninde yan yana dizilir
+	BankSize          int32                  `protobuf:"varint,40,opt,name=bank_size,json=bankSize,proto3" json:"bank_size,omitempty"`                        // ortak bankanın yuva sayısı
+	City              *CityDef               `protobuf:"bytes,20,opt,name=city,proto3" json:"city,omitempty"`                                                 // başlangıç şehri ve pazar meydanı
+	Mounts            []*MountDef            `protobuf:"bytes,60,rep,name=mounts,proto3" json:"mounts,omitempty"`                                             // binekler (binekler.yaml)
+	Companions        []*CompanionDef        `protobuf:"bytes,61,rep,name=companions,proto3" json:"companions,omitempty"`                                     // yardımcılar (binekler.yaml → yardimcilar)
+	IntReqPerLevel    float32                `protobuf:"fixed32,62,opt,name=int_req_per_level,json=intReqPerLevel,proto3" json:"int_req_per_level,omitempty"` // Zekâ şartlı skill: kendi Zekâ ≥ seviye × bu (genel.yaml → sifa.zeka_sarti_seviye_carpani)
+	Merge             *MergeConfig           `protobuf:"bytes,63,opt,name=merge,proto3" json:"merge,omitempty"`                                               // takı birleştirme (birlestirme.yaml)
+	Sets              []*ItemSetDef          `protobuf:"bytes,64,rep,name=sets,proto3" json:"sets,omitempty"`                                                 // set bonusları (setler.yaml); her sınıfın her seti ayrı
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
 }
@@ -4503,6 +4557,13 @@ func (x *GameData) GetCompanions() []*CompanionDef {
 		return x.Companions
 	}
 	return nil
+}
+
+func (x *GameData) GetIntReqPerLevel() float32 {
+	if x != nil {
+		return x.IntReqPerLevel
+	}
+	return 0
 }
 
 func (x *GameData) GetMerge() *MergeConfig {
@@ -12967,7 +13028,7 @@ const file_game_proto_rawDesc = "" +
 	"\x06moving\x18\x03 \x01(\bR\x06moving\"M\n" +
 	"\x12PositionCorrection\x12%\n" +
 	"\bposition\x18\x01 \x01(\v2\t.mmo.Vec2R\bposition\x12\x10\n" +
-	"\x03yaw\x18\x02 \x01(\x02R\x03yaw\"\x8c\x05\n" +
+	"\x03yaw\x18\x02 \x01(\x02R\x03yaw\"\xb6\x05\n" +
 	"\n" +
 	"EntityInfo\x12\x1b\n" +
 	"\tentity_id\x18\x01 \x01(\rR\bentityId\x12\x12\n" +
@@ -12995,7 +13056,8 @@ const file_game_proto_rawDesc = "" +
 	"\teffect_ms\x18\x1d \x03(\x05R\beffectMs\x12/\n" +
 	"\vstall_wares\x18\x1e \x03(\v2\x0e.mmo.StallWareR\n" +
 	"stallWares\x12%\n" +
-	"\x04gear\x18\x1f \x03(\v2\x11.mmo.EquippedItemR\x04gear\"d\n" +
+	"\x04gear\x18\x1f \x03(\v2\x11.mmo.EquippedItemR\x04gear\x12(\n" +
+	"\x10effect_paused_ms\x18  \x03(\x05R\x0eeffectPausedMs\"d\n" +
 	"\tStallWare\x12\x17\n" +
 	"\aitem_id\x18\x01 \x01(\tR\x06itemId\x12\x14\n" +
 	"\x05count\x18\x02 \x01(\x05R\x05count\x12\x12\n" +
@@ -13088,7 +13150,7 @@ const file_game_proto_rawDesc = "" +
 	"\bchest_id\x18\x01 \x01(\rR\achestId\x12\x12\n" +
 	"\x04gold\x18\x02 \x01(\x03R\x04gold\x12$\n" +
 	"\x05items\x18\x03 \x03(\v2\x0e.mmo.ItemStackR\x05items\x12\x16\n" +
-	"\x06closed\x18\x04 \x01(\bR\x06closed\"\xfb\x04\n" +
+	"\x06closed\x18\x04 \x01(\bR\x06closed\"\xc4\x05\n" +
 	"\vPlayerState\x12\x14\n" +
 	"\x05level\x18\x01 \x01(\x05R\x05level\x12\x10\n" +
 	"\x03exp\x18\x02 \x01(\x03R\x03exp\x12\x19\n" +
@@ -13117,7 +13179,10 @@ const file_game_proto_rawDesc = "" +
 	"\teffect_ms\x18\x16 \x03(\x05R\beffectMs\x12*\n" +
 	"\tstat_info\x18\x17 \x03(\v2\r.mmo.StatInfoR\bstatInfo\x12\x19\n" +
 	"\bstat_cap\x18\x18 \x01(\x05R\astatCap\x12(\n" +
-	"\x10stat_reset_price\x18\x19 \x01(\x03R\x0estatResetPrice\"\x9d\x01\n" +
+	"\x10stat_reset_price\x18\x19 \x01(\x03R\x0estatResetPrice\x12\x1d\n" +
+	"\n" +
+	"heal_power\x18\x1a \x01(\x05R\thealPower\x12(\n" +
+	"\x10effect_paused_ms\x18\x1b \x03(\x05R\x0eeffectPausedMs\"\x9d\x01\n" +
 	"\bStatInfo\x12\x12\n" +
 	"\x04base\x18\x01 \x01(\x05R\x04base\x12\x19\n" +
 	"\bd_attack\x18\x02 \x01(\x05R\adAttack\x12\x17\n" +
@@ -13178,7 +13243,7 @@ const file_game_proto_rawDesc = "" +
 	"\rsword_defense\x18\x1c \x01(\x05R\fswordDefense\x12%\n" +
 	"\x0edagger_defense\x18\x1d \x01(\x05R\rdaggerDefense\x12\x19\n" +
 	"\breq_stat\x18\x1e \x01(\tR\areqStat\x12\x1b\n" +
-	"\treq_value\x18\x1f \x01(\x05R\breqValue\"\xf5\x03\n" +
+	"\treq_value\x18\x1f \x01(\x05R\breqValue\"\xaf\x04\n" +
 	"\bSkillDef\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12)\n" +
@@ -13203,7 +13268,10 @@ const file_game_proto_rawDesc = "" +
 	"multiplier\x18\x11 \x01(\x02R\n" +
 	"multiplier\x12%\n" +
 	"\x0epvp_multiplier\x18\x12 \x01(\x02R\rpvpMultiplier\x12\x12\n" +
-	"\x04duel\x18\x13 \x01(\bR\x04duel\"\x86\x01\n" +
+	"\x04duel\x18\x13 \x01(\bR\x04duel\x12\x1f\n" +
+	"\vweapon_stat\x18\x14 \x01(\tR\n" +
+	"weaponStat\x12\x17\n" +
+	"\aint_req\x18\x15 \x01(\bR\x06intReq\"\x86\x01\n" +
 	"\n" +
 	"MonsterDef\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
@@ -13211,13 +13279,14 @@ const file_game_proto_rawDesc = "" +
 	"\x05color\x18\x03 \x01(\tR\x05color\x12\x14\n" +
 	"\x05scale\x18\x04 \x01(\x02R\x05scale\x12\x12\n" +
 	"\x04boss\x18\x05 \x01(\bR\x04boss\x12\x14\n" +
-	"\x05shape\x18\x06 \x01(\tR\x05shape\"\xbc\x01\n" +
+	"\x05shape\x18\x06 \x01(\tR\x05shape\"\xe6\x01\n" +
 	"\bClassDef\x12)\n" +
 	"\x05class\x18\x01 \x01(\x0e2\x13.mmo.CharacterClassR\x05class\x12!\n" +
 	"\fattack_range\x18\x02 \x01(\x02R\vattackRange\x12,\n" +
 	"\x12attack_interval_ms\x18\x03 \x01(\x05R\x10attackIntervalMs\x12\x12\n" +
 	"\x04name\x18\x04 \x01(\tR\x04name\x12 \n" +
-	"\vdescription\x18\x05 \x01(\tR\vdescription\"\xfc\x04\n" +
+	"\vdescription\x18\x05 \x01(\tR\vdescription\x12(\n" +
+	"\x10str_weapon_range\x18\x06 \x01(\x02R\x0estrWeaponRange\"\xa7\x05\n" +
 	"\bGameData\x12\"\n" +
 	"\x05items\x18\x01 \x03(\v2\f.mmo.ItemDefR\x05items\x12%\n" +
 	"\x06skills\x18\x02 \x03(\v2\r.mmo.SkillDefR\x06skills\x12+\n" +
@@ -13237,9 +13306,10 @@ const file_game_proto_rawDesc = "" +
 	"\x06mounts\x18< \x03(\v2\r.mmo.MountDefR\x06mounts\x121\n" +
 	"\n" +
 	"companions\x18= \x03(\v2\x11.mmo.CompanionDefR\n" +
-	"companions\x12&\n" +
-	"\x05merge\x18> \x01(\v2\x10.mmo.MergeConfigR\x05merge\x12#\n" +
-	"\x04sets\x18? \x03(\v2\x0f.mmo.ItemSetDefR\x04sets\"\xa3\x01\n" +
+	"companions\x12)\n" +
+	"\x11int_req_per_level\x18> \x01(\x02R\x0eintReqPerLevel\x12&\n" +
+	"\x05merge\x18? \x01(\v2\x10.mmo.MergeConfigR\x05merge\x12#\n" +
+	"\x04sets\x18@ \x03(\v2\x0f.mmo.ItemSetDefR\x04sets\"\xa3\x01\n" +
 	"\fCompanionDef\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x14\n" +

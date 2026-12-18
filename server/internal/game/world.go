@@ -48,7 +48,9 @@ type Entity struct {
 	Companion  string             // oyuncunun yanındaki yardımcı (peri; boşsa yok)
 	Effects    []string           // üstündeki etkiler (effects.go): sersem, gorunmez... istemci gösterir
 	EffectEnds []time.Time        // Effects ile aynı sırada bitiş zamanları (istemciye kalan ms olarak gider)
-	Wares      []*pb.StallWare    // pazar tezgâhının vitrini: satılan ilk 4 mal (stalls.go)
+	// EffectPaused: Effects ile aynı sırada Büyü Bozma'nın bitişi (etkisiz değilse sıfır; hiçbiri değilse nil).
+	EffectPaused []time.Time
+	Wares        []*pb.StallWare // pazar tezgâhının vitrini: satılan ilk 4 mal (stalls.go)
 
 	lookDirty bool // görünüşü (silahı) değişti: görenlere spawns ile yeniden gönderilir
 	dirty     bool // bu tick'te hareket etti mi
@@ -65,11 +67,12 @@ func (e *Entity) info() *pb.EntityInfo {
 		Level: e.Level, Position: &pb.Vec2{X: e.X, Z: e.Z}, Yaw: e.Yaw, Moving: e.Moving,
 		Hp: e.HP, MaxHp: e.MaxHP, TypeId: e.TypeID, Dead: e.Dead, OwnerId: e.Owner, Title: e.Title,
 		Weapon: e.Weapon, WeaponPlus: e.WeaponPlus, Gear: e.Gear,
-		Mount:      e.Mount,
-		Companion:  e.Companion,
-		Effects:    e.Effects,
-		EffectMs:   msLeft(e.EffectEnds),
-		StallWares: e.Wares,
+		Mount:          e.Mount,
+		Companion:      e.Companion,
+		Effects:        e.Effects,
+		EffectMs:       msLeft(e.EffectEnds),
+		EffectPausedMs: msLeft(e.EffectPaused),
+		StallWares:     e.Wares,
 	}
 }
 

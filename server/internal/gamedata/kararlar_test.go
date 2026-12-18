@@ -244,7 +244,8 @@ func TestKarar_BuyuVeDirenc(t *testing.T) {
 		if s.Duel {
 			continue // Düello Sezonu'nun sınıfsız ortak skill'leri (fiziksel)
 		}
-		phys := s.Class == pb.CharacterClass_CLASS_WARRIOR || s.Class == pb.CharacterClass_CLASS_ROGUE
+		// Güç topuzu skill'leri (Atak Sağlıkçısı, Yavuz 18.12.2026) de fiziksel.
+		phys := s.Class == pb.CharacterClass_CLASS_WARRIOR || s.Class == pb.CharacterClass_CLASS_ROGUE || s.SilahStat == "guc"
 		if phys && s.Element != "" {
 			t.Errorf("%s: Savaşçı ve Çevik vuruşları fiziksel kalır", s.Kod)
 		}

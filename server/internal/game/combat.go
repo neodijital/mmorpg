@@ -17,6 +17,9 @@ type derived struct {
 	Armor  int32
 	Crit   float64
 	Res    resists
+	// HealPower: şifa gücü = silah (eşya) saldırısı + Zekâ × genel.yaml → sifa.zeka_carpani. Şifa, Toplu Şifa,
+	// Kutsal Alan ve Işık Kalkanı bununla hesaplanır (Güç topuzlu Atak Sağlıkçısında da Zekâ'yla; kurgu 4.1).
+	HealPower int32
 }
 
 // resists: takılardan gelen dirençler ve savunmalar (kurgu 3.4).
@@ -120,6 +123,7 @@ func computeDerived(d *gamedata.Data, class pb.CharacterClass, level int32, allo
 	r.MaxHP = max(1, cl.HP+(level-1)*cl.HPSeviyeBasi+st.Day*d.HPDayaniklilik+mods.hpAdd)
 	r.MaxMP = max(0, cl.MP+(level-1)*cl.MPSeviyeBasi+st.Zeka*d.MPZeka)
 	r.Attack = max(1, weaponAtk+int32(math.Round(float64(st.Get(scale))*dv.AnaOzellikCarpani)))
+	r.HealPower = max(1, weaponAtk+int32(math.Round(float64(st.Zeka)*d.Genel.Sifa.ZekaCarpani)))
 	armor := float64(gearArmor) + math.Round(float64(st.Day)*dv.DayaniklilikZirhCarpan)
 	if cl.ZirhCarpani > 0 {
 		armor *= cl.ZirhCarpani // Çevik: hafif defans

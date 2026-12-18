@@ -253,6 +253,26 @@ type Genel struct {
 	GM        GM          `yaml:"gm"`
 	Buff      BuffKurali  `yaml:"buff"`
 	Stat      StatKurali  `yaml:"stat"`
+	Sifa      SifaKurali  `yaml:"sifa"`
+}
+
+// SifaKurali: şifa gücü ve Zekâ şartlı skill'ler (Sağlıkçı'nın iki yolu, kurgu 4.1). Açıklamalar genel.yaml → sifa.
+type SifaKurali struct {
+	ZekaCarpani            float64 `yaml:"zeka_carpani"`              // şifa gücü = silah saldırısı + Zekâ × bu
+	ZekaSartiSeviyeCarpani float64 `yaml:"zeka_sarti_seviye_carpani"` // Zekâ şartlı skill: kendi Zekâ ≥ seviye × bu
+}
+
+// IntReq: Zekâ şartlı skill'in o seviyedeki şartı (yukarı yuvarlanır); şart yoksa 0.
+func (s SifaKurali) IntReq(sk *Skill, level int32) int32 {
+	if sk == nil || !sk.ZekaSarti {
+		return 0
+	}
+	return int32(math.Ceil(float64(level)*s.ZekaSartiSeviyeCarpani - 1e-9))
+}
+
+// WeaponOK: skill'in silah şartı (silah_stat) takılı silahla tutuyor mu.
+func (s *Skill) WeaponOK(weapon *Item) bool {
+	return s.SilahStat == "" || (weapon != nil && weapon.Req.Stat == s.SilahStat)
 }
 
 // StatKurali: stat sınırı, puan sıfırlama fiyatı ve stat kuralı sürümü (oyun tarzları, kurgu 2). Açıklamalar genel.yaml → stat.
@@ -274,6 +294,7 @@ type BuffKurali struct {
 	AtakOrani   float64 `yaml:"atak_orani"`    // Atak SC: fiziksel saldırı bu oranda artar (0.10 = %10)
 	Can         int32   `yaml:"can"`           // Can SC ve Şifacı Can buff'ı: azami cana eklenen
 	Defans      int32   `yaml:"defans"`        // Defans SC ve Şifacı Defans buff'ı: defansa (zırh) eklenen
+	BozmaSureSn float64 `yaml:"bozma_sure_sn"` // Büyü Bozma: can ve defans buff'larının etkisiz kaldığı süre (saniye)
 }
 
 // Duration: buff etkisinin süresi (saniye): SC'ler sc_sure_dk, Şifacı buff'ları skill_sure_dk.
@@ -424,7 +445,10 @@ type Class struct {
 	MPSeviyeBasi   int32   `yaml:"mp_seviye_basi"`
 	// ZirhCarpani: eşyadan ve Dayanıklılık'tan gelen zırhın sınıf çarpanı (0 = 1; Çevik 1.10). Buff'ın düz
 	// Defans'ı buna girmez.
-	ZirhCarpani       float64  `yaml:"zirh_carpani"`
+	ZirhCarpani float64 `yaml:"zirh_carpani"`
+	// GucSilahiMenzil: sınıfın ana statı Güç değilken Güç şartlı silah takılıysa normal vuruşun menzili
+	// (Atak Sağlıkçısı: Güç topuzuyla yakın dövüş, 2,5 m). 0: hep menzil.
+	GucSilahiMenzil   float64  `yaml:"guc_silahi_menzil"`
 	BaslangicEsyalari []string `yaml:"baslangic_esyalari"`
 
 	Class      pb.CharacterClass `yaml:"-"`
@@ -477,6 +501,15 @@ type Skill struct {
 	// İkon (Yavuz isteği 17.12.2026): ikon_tipi rengi ve çerçeveyi, ikon ortadaki game-icons.net sembolünü seçer.
 	IkonTipi string `yaml:"ikon_tipi"`
 	Ikon     string `yaml:"ikon"`
+	// Oyun tarzları (kurgu 4.1, Yavuz isteği 18.12.2026):
+	// ZekaSarti: karakterin kendi Zekâ'sı (eşya ve buff hariç) seviye × genel.yaml → sifa.zeka_sarti_seviye_carpani
+	// kadar olmalı (Kutsama, Koruma Duası, Toplu Şifa, Kutsal Alan).
+	ZekaSarti bool `yaml:"zeka_sarti"`
+	// SilahStat: yalnız stat şartı bu stat olan silah takılıyken çalışır (guc: Güç topuzu; Kutsal Darbe, Arındıran Vuruş).
+	SilahStat string `yaml:"silah_stat"`
+	// BuffBozma: hedef oyuncunun can ve defans veren bütün buff'larını (SC ve Şifacı) genel.yaml →
+	// buff.bozma_sure_sn kadar etkisiz bırakır; o sürede kalan süreleri durur (Büyü Bozma).
+	BuffBozma bool `yaml:"buff_bozma"`
 
 	Class pb.CharacterClass `yaml:"-"`
 	// Duel: sinif "duello": Düello Sezonu'nun ortak skill'i (Class CLASS_NONE; yalnız maçta kullanılır, duello.yaml).
@@ -1566,7 +1599,7 @@ func Load(dir string) (*Data, error) {
 				bad("yetenekler.yaml: %s: carpan 0'dan büyük olmalı", s.Kod)
 			}
 		case SkillBuff, SkillDebuff:
-			if len(s.Etkiler) == 0 && !s.Temizle {
+			if len(s.Etkiler) == 0 && !s.Temizle && !s.BuffBozma {
 				bad("yetenekler.yaml: %s: %s skill'inde en az bir etki olmalı", s.Kod, s.Tur)
 			}
 		case SkillMove:
@@ -1633,6 +1666,12 @@ func Load(dir string) (*Data, error) {
 		}
 		if s.Carpan < 0 || s.Bekleme < 0 || s.MP < 0 {
 			bad("yetenekler.yaml: %s: carpan, bekleme ve mp eksi olmamalı", s.Kod)
+		}
+		if s.SilahStat != "" && StatNames[s.SilahStat] == "" {
+			bad("yetenekler.yaml: %s: silah_stat %q tanınmıyor (guc, cev, zeka, day)", s.Kod, s.SilahStat)
+		}
+		if s.BuffBozma && (s.Tur != SkillDebuff || s.Alan != AreaSingle) {
+			bad("yetenekler.yaml: %s: buff_bozma yalnız tek hedefli zayıflatma skill'inde olur", s.Kod)
 		}
 		if s.Seviye < 1 {
 			s.Seviye = 1
@@ -1940,8 +1979,12 @@ func Load(dir string) (*Data, error) {
 	if g.Stat.Sinir <= 0 || g.Stat.SifirlamaKatsayi < 0 || g.Stat.Surum < 0 {
 		bad("genel.yaml: stat: stat_sinir 0'dan büyük, sifirlama_katsayi ve stat_kurali_surumu eksi olmamalı")
 	}
-	if g.Buff.ScSureDk <= 0 || g.Buff.SkillSureDk <= 0 || g.Buff.AtakOrani < 0 || g.Buff.Can < 0 || g.Buff.Defans < 0 {
-		bad("genel.yaml: buff: sc_sure_dk ve skill_sure_dk 0'dan büyük, atak_orani, can ve defans eksi olmamalı")
+	if g.Buff.ScSureDk <= 0 || g.Buff.SkillSureDk <= 0 || g.Buff.AtakOrani < 0 || g.Buff.Can < 0 || g.Buff.Defans < 0 ||
+		g.Buff.BozmaSureSn <= 0 {
+		bad("genel.yaml: buff: sc_sure_dk, skill_sure_dk ve bozma_sure_sn 0'dan büyük, atak_orani, can ve defans eksi olmamalı")
+	}
+	if g.Sifa.ZekaCarpani <= 0 || g.Sifa.ZekaSartiSeviyeCarpani < 0 {
+		bad("genel.yaml: sifa: zeka_carpani 0'dan büyük, zeka_sarti_seviye_carpani eksi olmamalı")
 	}
 	if g.PvP.IyilestirmeCarpani == 0 {
 		g.PvP.IyilestirmeCarpani = 1

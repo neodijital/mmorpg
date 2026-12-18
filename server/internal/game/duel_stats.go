@@ -61,13 +61,15 @@ func computeDuelDerived(d *gamedata.Data) derived {
 	}
 	f := float64(n)
 	dv := d.Genel.Dovus
+	attack := int32(math.Round(atk/f)) + s.Ekipman.Saldiri
 	return derived{
-		Stats:  st,
-		MaxHP:  int32(math.Round(hp/f)) + s.Ekipman.Can,
-		MaxMP:  int32(math.Round(mp / f)),
-		Attack: int32(math.Round(atk/f)) + s.Ekipman.Saldiri,
-		Armor:  int32(math.Round(arm/f)) + s.Ekipman.Zirh,
-		Crit:   min(dv.KritikTaban+float64(st.Cev)*dv.KritikCeviklikBasina, dv.KritikEnFazla),
+		Stats:     st,
+		MaxHP:     int32(math.Round(hp/f)) + s.Ekipman.Can,
+		MaxMP:     int32(math.Round(mp / f)),
+		Attack:    attack,
+		HealPower: attack, // maçta herkes aynı: iyileştirme saldırıyla
+		Armor:     int32(math.Round(arm/f)) + s.Ekipman.Zirh,
+		Crit:      min(dv.KritikTaban+float64(st.Cev)*dv.KritikCeviklikBasina, dv.KritikEnFazla),
 	}
 }
 

@@ -676,7 +676,7 @@ public partial class BuffSatiri : HBoxContainer
     {
         if (!Visible || (_tick -= delta) > 0) return;
         _tick = 0.25;
-        foreach (var s in _items) s.SetTime(_sure?.Kalan(s.Code) ?? -1);
+        foreach (var s in _items) s.SetTime(_sure?.Kalan(s.Code) ?? -1, _sure?.Durgun(s.Code) ?? -1);
     }
 
     /// Kalan süre: bir dakikadan uzunsa "9:42", kısaysa saniye.
@@ -695,6 +695,7 @@ public partial class BuffSimge : Control
     readonly int _size;
     string _time = "";
     double _left = -1;
+    double _paused = -1; // Büyü Bozma: etkisizliğin bitmesine kalan saniye (-1 işliyor)
 
     public BuffSimge(string code, int size)
     {
@@ -706,12 +707,14 @@ public partial class BuffSimge : Control
 
     public BuffSimge() : this("", 60) { }
 
-    public void SetTime(double left)
+    /// paused >= 0: Büyü Bozma ile etkisiz; simge gri çizilir ve etkisizliğin kalanı yazar.
+    public void SetTime(double left, double paused = -1)
     {
-        string t = BuffSatiri.Yazi(left);
-        if (t == _time && (left < 0 || left > 30)) return;
+        string t = paused >= 0 ? BuffSatiri.Yazi(paused) : BuffSatiri.Yazi(left);
+        if (t == _time && (paused >= 0) == (_paused >= 0) && (paused >= 0 || left < 0 || left > 30)) return;
         _time = t;
         _left = left;
+        _paused = paused;
         QueueRedraw();
     }
 
@@ -720,13 +723,24 @@ public partial class BuffSimge : Control
         var c = new Vector2(_size / 2f, _size / 2f);
         float r = _size / 2f - 2;
         // Son 30 sn: halka yanıp söner (buff bitmek üzere).
-        bool ending = _left >= 0 && _left < 30;
+        bool paused = _paused >= 0;
+        bool ending = !paused && _left >= 0 && _left < 30;
         float a = ending ? 0.55f + 0.45f * Mathf.Sin((float)Time.GetTicksMsec() / 160f) : 1f;
         DrawCircle(c + new Vector2(0, 2), r, new Color(0, 0, 0, 0.5f));
-        HudArt.Orb(this, c, r, HudArt.Navy, HudArt.NavyLight, 6);
-        HudArt.Icon(this, HudArt.BuffIcon(Code), c + new Vector2(0, -r * 0.08f), r * 1.5f, new Color(1, 1, 1, a), shadow: true);
-        DrawArc(c, r, 0, Mathf.Tau, 40, new Color(HudArt.Gold, 0.85f * a), 2.5f, true);
-        if (_time != "") HudArt.Text(this, _time, c + new Vector2(0, r * 0.62f), (int)(_size * 0.3f), Colors.White, 5);
+        if (paused)
+        {
+            // Büyü Bozma: gri simge ve gri halka; üstünde etkisizliğin geri sayımı.
+            HudArt.Orb(this, c, r, new Color(0.2f, 0.2f, 0.22f), new Color(0.35f, 0.35f, 0.38f), 6);
+            HudArt.Icon(this, HudArt.BuffIcon(Code), c + new Vector2(0, -r * 0.08f), r * 1.5f, new Color(0.6f, 0.6f, 0.62f, 0.8f), shadow: true, mono: true);
+            DrawArc(c, r, 0, Mathf.Tau, 40, new Color(0.55f, 0.55f, 0.58f, 0.9f), 2.5f, true);
+        }
+        else
+        {
+            HudArt.Orb(this, c, r, HudArt.Navy, HudArt.NavyLight, 6);
+            HudArt.Icon(this, HudArt.BuffIcon(Code), c + new Vector2(0, -r * 0.08f), r * 1.5f, new Color(1, 1, 1, a), shadow: true);
+            DrawArc(c, r, 0, Mathf.Tau, 40, new Color(HudArt.Gold, 0.85f * a), 2.5f, true);
+        }
+        if (_time != "") HudArt.Text(this, _time, c + new Vector2(0, r * 0.62f), (int)(_size * 0.3f), paused ? new Color(1f, 0.6f, 0.55f) : Colors.White, 5);
         if (ending) QueueRedraw();
     }
 }

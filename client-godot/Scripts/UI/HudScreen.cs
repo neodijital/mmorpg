@@ -835,8 +835,9 @@ public partial class HudScreen : UiScreen
                 continue;
             }
             b.Icon = HudArt.SkillIcon(sk);
-            b.Locked = level < sk.Level;
-            b.Badge = level < sk.Level ? $"Sv {sk.Level}" : $"{sk.Mp} MP";
+            var (lockBadge, _) = GameDB.SkillLock(sk, level);
+            b.Locked = lockBadge != "";
+            b.Badge = lockBadge != "" ? lockBadge : $"{sk.Mp} MP";
         }
     }
 
@@ -888,9 +889,10 @@ public partial class HudScreen : UiScreen
     {
         if (sk == null) return;
         int lvl = Client.Me?.Level ?? 1;
-        if (lvl < sk.Level)
+        var (_, why) = GameDB.SkillLock(sk, lvl);
+        if (why != "" && !_duelBar)
         {
-            Ui.Toast($"{sk.Name}: seviye {sk.Level}'de açılır");
+            Ui.Toast($"{sk.Name}: {why}");
             return;
         }
         PlayerCombat.Instance?.UseSkill(sk);
@@ -1034,6 +1036,13 @@ public partial class HudScreen : UiScreen
             b.Cooldown = pc?.CooldownFraction(sk.Id) ?? 0;
             b.CooldownText = left <= 0 ? "" : left < 10 ? $"{left:0.0}" : $"{left:0}";
             b.NoMana = me != null && me.Mp < sk.Mp;
+            // Kilit her karede: silah değişince ya da Zekâ şartı tutunca/tutmayınca hemen görünsün.
+            if (!_duelBar)
+            {
+                var (lockBadge, _) = GameDB.SkillLock(sk, me?.Level ?? 1);
+                b.Locked = lockBadge != "";
+                b.Badge = lockBadge != "" ? lockBadge : $"{sk.Mp} MP";
+            }
         }
     }
 
