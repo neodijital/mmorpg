@@ -422,6 +422,7 @@ yetenekler:
     silah_turu: yay
     alan: tek
     carpan: 2.2
+    pvp_carpan: 3.3  # 2,2 × 1,5; Yavuz onayı 18.12.2026 (5. aşama ölçümü: Okçu tek hedefe çok yavaştı)
     aciklama: "Özenle nişan alınmış tek ok: saldırı × 2,2."
   - kod: uclu_ok
     ad: Üçlü Ok
@@ -444,7 +445,7 @@ yetenekler:
     sinif: cevik
     seviye: 30
     mp: 20
-    bekleme: 12
+    bekleme: 18  # Yavuz onayı 18.12.2026 (önce 12; kaçarak dövüşü uzatıyordu)
     menzil: 0
     tur: hasar
     ikon_tipi: hareket

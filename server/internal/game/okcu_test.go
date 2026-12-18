@@ -106,10 +106,10 @@ func TestBowSkillWeaponLock(t *testing.T) {
 	if near.HP == near.MaxHP {
 		t.Fatal("yayla Hızlı Bıçak çalışmalı")
 	}
-	raw, _ := rollHit(d, w.rng, p.fighter(), far.fighter(), 2.2, 0, "")
+	raw, _ := rollHit(d, w.rng, p.fighter(), far.fighter(), 3.3, 0, "") // oyuncuya pvp_carpan
 	cast(w, p, "nisanci_atisi", far.ID)
 	if got, want := far.MaxHP-far.HP, round35(w, raw); got != want {
-		t.Fatalf("Nişancı Atışı 8 m'den saldırı × 2,2 = %d vurmalı (PvP çarpanıyla), vurdu %d", want, got)
+		t.Fatalf("Nişancı Atışı 8 m'den saldırı × 3,3 = %d vurmalı (PvP çarpanıyla), vurdu %d", want, got)
 	}
 }
 
