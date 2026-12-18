@@ -9,16 +9,26 @@ import (
 // duello.yaml: haftalık 1'e 1 Düello Sezonu (Yavuz kurgusu 17.12.2026). Açıklamalar dosyanın kendisinde.
 
 // DuelStats: maçta herkesin aldığı aynı değerler (karakterin kendi sınıfı, seviyesi ve ekipmanı kullanılmaz).
+// Özellikler (güç, çeviklik, zekâ, dayanıklılık) "seviye"deki dört sınıfın ortalama başlangıç değeri + o seviyeye
+// kadar kazanılan serbest puanların dörde eşit dağıtılmışı; can, mana, saldırı, zırh ve kritik bu özelliklerden
+// dört sınıfın formülleriyle hesaplanıp ortalanır (game.duelDerived), üstüne turnuva ekipmanı eklenir.
 type DuelStats struct {
-	Seviye         int32   `yaml:"seviye"`
-	Can            int32   `yaml:"can"`
-	MP             int32   `yaml:"mp"`
-	Saldiri        int32   `yaml:"saldiri"`
-	Zirh           int32   `yaml:"zirh"`
-	Kritik         float64 `yaml:"kritik"`
-	Ceviklik       int32   `yaml:"ceviklik"`
+	Seviye  int32 `yaml:"seviye"`
+	Ekipman struct {
+		Can     int32 `yaml:"can"`
+		Saldiri int32 `yaml:"saldiri"`
+		Zirh    int32 `yaml:"zirh"`
+	} `yaml:"ekipman"`
 	Menzil         float64 `yaml:"menzil"`          // normal saldırının menzili (m)
 	SaldiriAraligi float64 `yaml:"saldiri_araligi"` // iki normal saldırı arası (sn)
+}
+
+// DuelPotions: maçta herkese verilen iksirler (çantadakiler kullanılmaz). Maç bitince kalanı silinir.
+type DuelPotions struct {
+	Can      string `yaml:"can"`
+	CanAdet  int32  `yaml:"can_adet"`
+	Mana     string `yaml:"mana"`
+	ManaAdet int32  `yaml:"mana_adet"`
 }
 
 // DuelDay: bir akşamın tur saatleri. Her tur iki saatten oluşur: maçlar ikisine eşit dağıtılır.
@@ -73,6 +83,7 @@ type Duel struct {
 
 	Degerler DuelStats `yaml:"degerler"`
 	Skiller  []string  `yaml:"skiller"`
+	Iksir    DuelPotions `yaml:"iksir"`
 
 	Odul struct {
 		Galibiyet []string `yaml:"galibiyet"` // "kod ADET"
@@ -182,8 +193,21 @@ func (d *Data) loadDuel(bad func(string, ...any)) {
 		bad(f + "arena: yaricap ≥ 5, 0 < baslangic < yaricap ve daire haritanın içinde olmalı")
 	}
 	s := c.Degerler
-	if s.Can <= 0 || s.Saldiri <= 0 || s.Seviye <= 0 || s.Menzil <= 0 || s.SaldiriAraligi <= 0 {
-		bad(f + "degerler: seviye, can, saldiri, menzil, saldiri_araligi 0'dan büyük olmalı")
+	if s.Seviye <= 0 || s.Seviye > d.MaxLevel || s.Menzil <= 0 || s.SaldiriAraligi <= 0 {
+		bad(f + "degerler: seviye (1..en üst seviye), menzil, saldiri_araligi 0'dan büyük olmalı")
+	}
+	if s.Ekipman.Can < 0 || s.Ekipman.Saldiri < 0 || s.Ekipman.Zirh < 0 {
+		bad(f + "degerler.ekipman: can, saldiri, zirh eksi olamaz")
+	}
+	ik := c.Iksir
+	if it := d.Items[ik.Can]; ik.CanAdet > 0 && (it == nil || !it.IsPotion() || it.HP <= 0) {
+		bad(f+"iksir.can: %q can dolduran bir iksir değil", ik.Can)
+	}
+	if it := d.Items[ik.Mana]; ik.ManaAdet > 0 && (it == nil || !it.IsPotion() || it.MP <= 0) {
+		bad(f+"iksir.mana: %q mana dolduran bir iksir değil", ik.Mana)
+	}
+	if ik.CanAdet < 0 || ik.ManaAdet < 0 || ik.CanAdet > 99 || ik.ManaAdet > 99 {
+		bad(f + "iksir: adetler 0..99 olmalı")
 	}
 	if len(c.Skiller) == 0 || len(c.Skiller) > 8 {
 		bad(f + "skiller: 1 ile 8 arasında skill olmalı")

@@ -311,6 +311,7 @@ namespace Mmo.Net
 
         /// Düello Sezonu bilgisi (yanıt OnDuelInfo) ve kayıt (yanıt yine OnDuelInfo, Message dolu).
         public void DuelInfo() => SendGame(new Envelope { DuelInfoReq = new DuelInfoRequest() });
+        public void DuelPotion(bool mp) => SendGame(new Envelope { DuelPotionReq = new DuelPotionRequest { Mp = mp } });
         public void DuelRegister() => SendGame(new Envelope { DuelRegisterReq = new DuelRegisterRequest() });
         /// Etkinlik listesi (yanıt OnEventList).
         public void EventList() => SendGame(new Envelope { EventListReq = new EventListRequest() });

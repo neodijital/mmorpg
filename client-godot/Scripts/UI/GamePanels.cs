@@ -876,12 +876,14 @@ public partial class StatsWindow : GameWindow
 
         void SetStat(StatType st, int total, int gear) =>
             _values[st].Text = gear != 0 ? $"{total}  [color={Good}][font_size={UiTheme.FontSmall - 2}](eşyadan +{gear})[/font_size][/color]" : total.ToString();
-        SetStat(StatType.StatStr, me.Str, g.Str);
-        SetStat(StatType.StatDex, me.Dex, g.Dex);
-        SetStat(StatType.StatInt, me.Int, g.Int);
-        SetStat(StatType.StatVit, me.Vit, g.Vit);
-        _free.Text = me.FreePoints > 0 ? $"Dağıtılacak puan: {me.FreePoints}" : "Dağıtılacak puan yok (her seviyede gelir)";
-        foreach (var b in _plus) b.Disabled = me.FreePoints <= 0;
+        bool duel = Client.InDuel; // maçta sunucu turnuva değerlerini yollar: eşyadan gelen yok sayılır
+        SetStat(StatType.StatStr, me.Str, duel ? 0 : g.Str);
+        SetStat(StatType.StatDex, me.Dex, duel ? 0 : g.Dex);
+        SetStat(StatType.StatInt, me.Int, duel ? 0 : g.Int);
+        SetStat(StatType.StatVit, me.Vit, duel ? 0 : g.Vit);
+        _free.Text = duel ? "Düello maçı: herkesin puanı eşit dağıtılmış, puan dağıtılmaz"
+            : me.FreePoints > 0 ? $"Dağıtılacak puan: {me.FreePoints}" : "Dağıtılacak puan yok (her seviyede gelir)";
+        foreach (var b in _plus) { b.Disabled = me.FreePoints <= 0; b.Visible = !duel; }
 
         var sb = new System.Text.StringBuilder();
         sb.Append($"[b][color={Head}]Savaş Değerleri[/color][/b]\n[table=4]");

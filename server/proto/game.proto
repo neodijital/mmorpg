@@ -1305,6 +1305,7 @@ message Envelope {
     DuelInfo duel_info = 201;
     DuelRegisterRequest duel_register_req = 202;
     DuelState duel_state = 203;
+    DuelPotionRequest duel_potion_req = 204;
     // Etkinlikler penceresi (210-211)
     EventListRequest event_list_req = 210;
     EventList event_list = 211;
@@ -1357,6 +1358,15 @@ message DuelState {
   string round_name = 6;
   string text = 7;             // sonuç ya da bilgi satırı
   repeated string skills = 8;  // maçta skill barına gelen ortak skill'ler (sırasıyla)
+  int32 hp_potions = 9;        // maçta kalan can iksiri (duello.yaml → iksir; çantadakiler kullanılmaz)
+  int32 mp_potions = 10;
+  string hp_potion = 11;       // iksirlerin eşya kodu (simge ve ad için)
+  string mp_potion = 12;
+}
+
+// Maç iksiri iç (istemci 7+).
+message DuelPotionRequest {
+  bool mp = 1;                 // false: can iksiri
 }
 
 

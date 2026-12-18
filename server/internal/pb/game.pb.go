@@ -10048,6 +10048,7 @@ type Envelope struct {
 	//	*Envelope_DuelInfo
 	//	*Envelope_DuelRegisterReq
 	//	*Envelope_DuelState
+	//	*Envelope_DuelPotionReq
 	//	*Envelope_EventListReq
 	//	*Envelope_EventList
 	Payload       isEnvelope_Payload `protobuf_oneof:"payload"`
@@ -10936,6 +10937,15 @@ func (x *Envelope) GetDuelState() *DuelState {
 	return nil
 }
 
+func (x *Envelope) GetDuelPotionReq() *DuelPotionRequest {
+	if x != nil {
+		if x, ok := x.Payload.(*Envelope_DuelPotionReq); ok {
+			return x.DuelPotionReq
+		}
+	}
+	return nil
+}
+
 func (x *Envelope) GetEventListReq() *EventListRequest {
 	if x != nil {
 		if x, ok := x.Payload.(*Envelope_EventListReq); ok {
@@ -11347,6 +11357,10 @@ type Envelope_DuelState struct {
 	DuelState *DuelState `protobuf:"bytes,203,opt,name=duel_state,json=duelState,proto3,oneof"`
 }
 
+type Envelope_DuelPotionReq struct {
+	DuelPotionReq *DuelPotionRequest `protobuf:"bytes,204,opt,name=duel_potion_req,json=duelPotionReq,proto3,oneof"`
+}
+
 type Envelope_EventListReq struct {
 	// Etkinlikler penceresi (210-211)
 	EventListReq *EventListRequest `protobuf:"bytes,210,opt,name=event_list_req,json=eventListReq,proto3,oneof"`
@@ -11541,6 +11555,8 @@ func (*Envelope_DuelInfo) isEnvelope_Payload() {}
 func (*Envelope_DuelRegisterReq) isEnvelope_Payload() {}
 
 func (*Envelope_DuelState) isEnvelope_Payload() {}
+
+func (*Envelope_DuelPotionReq) isEnvelope_Payload() {}
 
 func (*Envelope_EventListReq) isEnvelope_Payload() {}
 
@@ -11867,8 +11883,12 @@ type DuelState struct {
 	OpponentId    uint32                 `protobuf:"varint,4,opt,name=opponent_id,json=opponentId,proto3" json:"opponent_id,omitempty"`      // rakibin varlık numarası (arenadaysa)
 	Opponent      string                 `protobuf:"bytes,5,opt,name=opponent,proto3" json:"opponent,omitempty"`
 	RoundName     string                 `protobuf:"bytes,6,opt,name=round_name,json=roundName,proto3" json:"round_name,omitempty"`
-	Text          string                 `protobuf:"bytes,7,opt,name=text,proto3" json:"text,omitempty"`     // sonuç ya da bilgi satırı
-	Skills        []string               `protobuf:"bytes,8,rep,name=skills,proto3" json:"skills,omitempty"` // maçta skill barına gelen ortak skill'ler (sırasıyla)
+	Text          string                 `protobuf:"bytes,7,opt,name=text,proto3" json:"text,omitempty"`                             // sonuç ya da bilgi satırı
+	Skills        []string               `protobuf:"bytes,8,rep,name=skills,proto3" json:"skills,omitempty"`                         // maçta skill barına gelen ortak skill'ler (sırasıyla)
+	HpPotions     int32                  `protobuf:"varint,9,opt,name=hp_potions,json=hpPotions,proto3" json:"hp_potions,omitempty"` // maçta kalan can iksiri (duello.yaml → iksir; çantadakiler kullanılmaz)
+	MpPotions     int32                  `protobuf:"varint,10,opt,name=mp_potions,json=mpPotions,proto3" json:"mp_potions,omitempty"`
+	HpPotion      string                 `protobuf:"bytes,11,opt,name=hp_potion,json=hpPotion,proto3" json:"hp_potion,omitempty"` // iksirlerin eşya kodu (simge ve ad için)
+	MpPotion      string                 `protobuf:"bytes,12,opt,name=mp_potion,json=mpPotion,proto3" json:"mp_potion,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -11959,6 +11979,79 @@ func (x *DuelState) GetSkills() []string {
 	return nil
 }
 
+func (x *DuelState) GetHpPotions() int32 {
+	if x != nil {
+		return x.HpPotions
+	}
+	return 0
+}
+
+func (x *DuelState) GetMpPotions() int32 {
+	if x != nil {
+		return x.MpPotions
+	}
+	return 0
+}
+
+func (x *DuelState) GetHpPotion() string {
+	if x != nil {
+		return x.HpPotion
+	}
+	return ""
+}
+
+func (x *DuelState) GetMpPotion() string {
+	if x != nil {
+		return x.MpPotion
+	}
+	return ""
+}
+
+// Maç iksiri iç (istemci 7+).
+type DuelPotionRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Mp            bool                   `protobuf:"varint,1,opt,name=mp,proto3" json:"mp,omitempty"` // false: can iksiri
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DuelPotionRequest) Reset() {
+	*x = DuelPotionRequest{}
+	mi := &file_game_proto_msgTypes[138]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DuelPotionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DuelPotionRequest) ProtoMessage() {}
+
+func (x *DuelPotionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_game_proto_msgTypes[138]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DuelPotionRequest.ProtoReflect.Descriptor instead.
+func (*DuelPotionRequest) Descriptor() ([]byte, []int) {
+	return file_game_proto_rawDescGZIP(), []int{138}
+}
+
+func (x *DuelPotionRequest) GetMp() bool {
+	if x != nil {
+		return x.Mp
+	}
+	return false
+}
+
 // ---- Etkinlikler penceresi (Yavuz isteği 18.12.2026; menü → Etkinlikler) ----
 // Önce oyuncunun katıldığı / kayıtlı olduğu etkinlikler, sonra yaklaşanlar en yakından itibaren.
 type EventListRequest struct {
@@ -11969,7 +12062,7 @@ type EventListRequest struct {
 
 func (x *EventListRequest) Reset() {
 	*x = EventListRequest{}
-	mi := &file_game_proto_msgTypes[138]
+	mi := &file_game_proto_msgTypes[139]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11981,7 +12074,7 @@ func (x *EventListRequest) String() string {
 func (*EventListRequest) ProtoMessage() {}
 
 func (x *EventListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_game_proto_msgTypes[138]
+	mi := &file_game_proto_msgTypes[139]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11994,7 +12087,7 @@ func (x *EventListRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EventListRequest.ProtoReflect.Descriptor instead.
 func (*EventListRequest) Descriptor() ([]byte, []int) {
-	return file_game_proto_rawDescGZIP(), []int{138}
+	return file_game_proto_rawDescGZIP(), []int{139}
 }
 
 type EventListEntry struct {
@@ -12017,7 +12110,7 @@ type EventListEntry struct {
 
 func (x *EventListEntry) Reset() {
 	*x = EventListEntry{}
-	mi := &file_game_proto_msgTypes[139]
+	mi := &file_game_proto_msgTypes[140]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12029,7 +12122,7 @@ func (x *EventListEntry) String() string {
 func (*EventListEntry) ProtoMessage() {}
 
 func (x *EventListEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_game_proto_msgTypes[139]
+	mi := &file_game_proto_msgTypes[140]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12042,7 +12135,7 @@ func (x *EventListEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EventListEntry.ProtoReflect.Descriptor instead.
 func (*EventListEntry) Descriptor() ([]byte, []int) {
-	return file_game_proto_rawDescGZIP(), []int{139}
+	return file_game_proto_rawDescGZIP(), []int{140}
 }
 
 func (x *EventListEntry) GetId() string {
@@ -12138,7 +12231,7 @@ type EventList struct {
 
 func (x *EventList) Reset() {
 	*x = EventList{}
-	mi := &file_game_proto_msgTypes[140]
+	mi := &file_game_proto_msgTypes[141]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12150,7 +12243,7 @@ func (x *EventList) String() string {
 func (*EventList) ProtoMessage() {}
 
 func (x *EventList) ProtoReflect() protoreflect.Message {
-	mi := &file_game_proto_msgTypes[140]
+	mi := &file_game_proto_msgTypes[141]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12163,7 +12256,7 @@ func (x *EventList) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EventList.ProtoReflect.Descriptor instead.
 func (*EventList) Descriptor() ([]byte, []int) {
-	return file_game_proto_rawDescGZIP(), []int{140}
+	return file_game_proto_rawDescGZIP(), []int{141}
 }
 
 func (x *EventList) GetEntries() []*EventListEntry {
@@ -12959,7 +13052,7 @@ const file_game_proto_rawDesc = "" +
 	"\x05other\x18\x03 \x01(\v2\x0e.mmo.TradeSideR\x05other\x12\x18\n" +
 	"\amessage\x18\x04 \x01(\tR\amessage\x12\x12\n" +
 	"\x04done\x18\x05 \x01(\bR\x04done\x12\x1b\n" +
-	"\tmax_items\x18\x06 \x01(\x05R\bmaxItems\"\xe5,\n" +
+	"\tmax_items\x18\x06 \x01(\x05R\bmaxItems\"\xa8-\n" +
 	"\bEnvelope\x12\x10\n" +
 	"\x03seq\x18\x01 \x01(\rR\x03seq\x129\n" +
 	"\fregister_req\x18\n" +
@@ -13077,7 +13170,8 @@ const file_game_proto_rawDesc = "" +
 	"\tduel_info\x18\xc9\x01 \x01(\v2\r.mmo.DuelInfoH\x00R\bduelInfo\x12G\n" +
 	"\x11duel_register_req\x18\xca\x01 \x01(\v2\x18.mmo.DuelRegisterRequestH\x00R\x0fduelRegisterReq\x120\n" +
 	"\n" +
-	"duel_state\x18\xcb\x01 \x01(\v2\x0e.mmo.DuelStateH\x00R\tduelState\x12>\n" +
+	"duel_state\x18\xcb\x01 \x01(\v2\x0e.mmo.DuelStateH\x00R\tduelState\x12A\n" +
+	"\x0fduel_potion_req\x18\xcc\x01 \x01(\v2\x16.mmo.DuelPotionRequestH\x00R\rduelPotionReq\x12>\n" +
 	"\x0eevent_list_req\x18\xd2\x01 \x01(\v2\x15.mmo.EventListRequestH\x00R\feventListReq\x120\n" +
 	"\n" +
 	"event_list\x18\xd3\x01 \x01(\v2\x0e.mmo.EventListH\x00R\teventListB\t\n" +
@@ -13113,7 +13207,7 @@ const file_game_proto_rawDesc = "" +
 	"my_matches\x18\v \x03(\v2\x12.mmo.DuelMatchInfoR\tmyMatches\x12\x16\n" +
 	"\x06podium\x18\f \x03(\tR\x06podium\x127\n" +
 	"\rround_matches\x18\r \x03(\v2\x12.mmo.DuelMatchInfoR\froundMatches\x12\x18\n" +
-	"\amessage\x18\x0e \x01(\tR\amessage\"\xe5\x01\n" +
+	"\amessage\x18\x0e \x01(\tR\amessage\"\xdd\x02\n" +
 	"\tDuelState\x12\x16\n" +
 	"\x06active\x18\x01 \x01(\bR\x06active\x12\x14\n" +
 	"\x05phase\x18\x02 \x01(\tR\x05phase\x12\"\n" +
@@ -13124,7 +13218,16 @@ const file_game_proto_rawDesc = "" +
 	"\n" +
 	"round_name\x18\x06 \x01(\tR\troundName\x12\x12\n" +
 	"\x04text\x18\a \x01(\tR\x04text\x12\x16\n" +
-	"\x06skills\x18\b \x03(\tR\x06skills\"\x12\n" +
+	"\x06skills\x18\b \x03(\tR\x06skills\x12\x1d\n" +
+	"\n" +
+	"hp_potions\x18\t \x01(\x05R\thpPotions\x12\x1d\n" +
+	"\n" +
+	"mp_potions\x18\n" +
+	" \x01(\x05R\tmpPotions\x12\x1b\n" +
+	"\thp_potion\x18\v \x01(\tR\bhpPotion\x12\x1b\n" +
+	"\tmp_potion\x18\f \x01(\tR\bmpPotion\"#\n" +
+	"\x11DuelPotionRequest\x12\x0e\n" +
+	"\x02mp\x18\x01 \x01(\bR\x02mp\"\x12\n" +
 	"\x10EventListRequest\"\xb7\x02\n" +
 	"\x0eEventListEntry\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
@@ -13242,7 +13345,7 @@ func file_game_proto_rawDescGZIP() []byte {
 }
 
 var file_game_proto_enumTypes = make([]protoimpl.EnumInfo, 7)
-var file_game_proto_msgTypes = make([]protoimpl.MessageInfo, 141)
+var file_game_proto_msgTypes = make([]protoimpl.MessageInfo, 142)
 var file_game_proto_goTypes = []any{
 	(ResultCode)(0),                 // 0: mmo.ResultCode
 	(CharacterClass)(0),             // 1: mmo.CharacterClass
@@ -13389,9 +13492,10 @@ var file_game_proto_goTypes = []any{
 	(*DuelMatchInfo)(nil),           // 142: mmo.DuelMatchInfo
 	(*DuelInfo)(nil),                // 143: mmo.DuelInfo
 	(*DuelState)(nil),               // 144: mmo.DuelState
-	(*EventListRequest)(nil),        // 145: mmo.EventListRequest
-	(*EventListEntry)(nil),          // 146: mmo.EventListEntry
-	(*EventList)(nil),               // 147: mmo.EventList
+	(*DuelPotionRequest)(nil),       // 145: mmo.DuelPotionRequest
+	(*EventListRequest)(nil),        // 146: mmo.EventListRequest
+	(*EventListEntry)(nil),          // 147: mmo.EventListEntry
+	(*EventList)(nil),               // 148: mmo.EventList
 }
 var file_game_proto_depIdxs = []int32{
 	1,   // 0: mmo.CharacterSummary.class:type_name -> mmo.CharacterClass
@@ -13600,16 +13704,17 @@ var file_game_proto_depIdxs = []int32{
 	143, // 203: mmo.Envelope.duel_info:type_name -> mmo.DuelInfo
 	141, // 204: mmo.Envelope.duel_register_req:type_name -> mmo.DuelRegisterRequest
 	144, // 205: mmo.Envelope.duel_state:type_name -> mmo.DuelState
-	145, // 206: mmo.Envelope.event_list_req:type_name -> mmo.EventListRequest
-	147, // 207: mmo.Envelope.event_list:type_name -> mmo.EventList
-	142, // 208: mmo.DuelInfo.my_matches:type_name -> mmo.DuelMatchInfo
-	142, // 209: mmo.DuelInfo.round_matches:type_name -> mmo.DuelMatchInfo
-	146, // 210: mmo.EventList.entries:type_name -> mmo.EventListEntry
-	211, // [211:211] is the sub-list for method output_type
-	211, // [211:211] is the sub-list for method input_type
-	211, // [211:211] is the sub-list for extension type_name
-	211, // [211:211] is the sub-list for extension extendee
-	0,   // [0:211] is the sub-list for field type_name
+	145, // 206: mmo.Envelope.duel_potion_req:type_name -> mmo.DuelPotionRequest
+	146, // 207: mmo.Envelope.event_list_req:type_name -> mmo.EventListRequest
+	148, // 208: mmo.Envelope.event_list:type_name -> mmo.EventList
+	142, // 209: mmo.DuelInfo.my_matches:type_name -> mmo.DuelMatchInfo
+	142, // 210: mmo.DuelInfo.round_matches:type_name -> mmo.DuelMatchInfo
+	147, // 211: mmo.EventList.entries:type_name -> mmo.EventListEntry
+	212, // [212:212] is the sub-list for method output_type
+	212, // [212:212] is the sub-list for method input_type
+	212, // [212:212] is the sub-list for extension type_name
+	212, // [212:212] is the sub-list for extension extendee
+	0,   // [0:212] is the sub-list for field type_name
 }
 
 func init() { file_game_proto_init() }
@@ -13711,6 +13816,7 @@ func file_game_proto_init() {
 		(*Envelope_DuelInfo)(nil),
 		(*Envelope_DuelRegisterReq)(nil),
 		(*Envelope_DuelState)(nil),
+		(*Envelope_DuelPotionReq)(nil),
 		(*Envelope_EventListReq)(nil),
 		(*Envelope_EventList)(nil),
 	}
@@ -13720,7 +13826,7 @@ func file_game_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_game_proto_rawDesc), len(file_game_proto_rawDesc)),
 			NumEnums:      7,
-			NumMessages:   141,
+			NumMessages:   142,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

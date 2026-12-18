@@ -44,7 +44,7 @@ var (
 	flagFight   = flag.Bool("fight", true, "canavarlarla dövüş (kapalıysa sadece dolaşır)")
 	flagRace    = flag.Int("irk", 0, "yeni karakterlerin ırkı: 1 insan, 2 elf (0 = rastgele)")
 	flagParty   = flag.String("parti", "", "bu oyuncuyla parti kur ve peşinden git (boş = parti yok)")
-	flagDuel    = flag.Bool("duello", false, "Düello Sezonu'na kayıt ol, maç davetini kabul et ve maçta rakibe vur (-version 6 ile)")
+	flagDuel    = flag.Bool("duello", false, "Düello Sezonu'na kayıt ol, maç davetini kabul et ve maçta rakibe vur (-version 7 ile)")
 )
 
 type counters struct {

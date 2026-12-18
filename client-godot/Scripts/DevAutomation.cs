@@ -1609,6 +1609,18 @@ public partial class DevAutomation : Node
             if (sk != null) pc.UseSkill(sk);
             await Wait(0.5);
             if (k == 8) await Shot("duello_dovus_2");
+            if (k == 10)
+            {
+                // Maç iksiri (herkese eşit sayıda) ve maçtaki karakter değerleri (puanlar eşit, dağıtılamaz).
+                int before = client.Duel.HpPotions;
+                pc.DrinkPotion(true);
+                await Wait(1.0);
+                GD.Print($"[OTO-TEST] maç can iksiri {before} -> {client.Duel.HpPotions}, mana iksiri {client.Duel.MpPotions}");
+                hud.Stats.Open();
+                await Wait(1.0);
+                await Shot("duello_karakter");
+                hud.Stats.Close();
+            }
         }
         for (int i = 0; i < 2400 && client.InDuel && client.Duel.Phase != "sonuc"; i++) await Wait(0.1);
         await Shot("duello_sonuc");
