@@ -25,10 +25,11 @@ import (
 // PVP_SIM_HASAR, PVP_SIM_IYILESTIRME: denenecek katsayılar (virgülle, sırayla eşlenir; boşsa genel.yaml'daki),
 // PVP_SIM_TEKRAR: tekrar sayısı, PVP_SIM_IKSIR: botların iksir sayısı (boşsa genel.yaml; 0 = iksirsiz),
 // PVP_SIM_IKSIR_TUR: botların can iksiri (ör. buyuk_can_iksiri: 900, Dev'in 2000'inin ~0,45'i; PvP'de iksiri
-// zayıflatmanın yerine geçer), PVP_SIM_SADECE: 1v1 ya da 4v4, PVP_SIM_BUFFSUZ_1V1=1: iki tarafı da buff'sız 1v1'ler de.
+// zayıflatmanın yerine geçer), PVP_SIM_SADECE: 1v1 ya da 4v4, PVP_SIM_BUFFSUZ_1V1=1: iki tarafı da buff'sız 1v1'ler de,
+// PVP_SIM_YOLLAR=1: 1'e 1'ler altı oyun tarzıyla (Hançer/Okçu Çevik, Şifa/Atak Sağlıkçı; botBuilds).
 
 type simSide struct {
-	classes []pb.CharacterClass
+	classes []botBuild
 	buffed  bool
 }
 
@@ -73,7 +74,7 @@ func runSim(t *testing.T, hasar, iyil float64, a, b simSide, limit time.Duration
 		for i, c := range side.classes {
 			x := float32(500) + float32(i)*2.5
 			z := float32(496) + float32(si)*8
-			p := w.spawnTestBot(gm, si == 0, i, c, faction, 60, x, z, i, len(side.classes))
+			p := w.spawnBuildBot(gm, si == 0, i, c, faction, 60, x, z, i, len(side.classes))
 			if !side.buffed {
 				p.bot.noBuff = true
 				p.fx = effects{}
@@ -227,7 +228,14 @@ func TestPvPSim(t *testing.T) {
 		rep = n
 	}
 	only := os.Getenv("PVP_SIM_SADECE") // "1v1" ya da "4v4"
-	all := botClassOrder
+	var all []botBuild                  // 4'e 4: sınıfların olağan yolları
+	for _, c := range botClassOrder {
+		all = append(all, botBuild{class: c})
+	}
+	ones := all
+	if os.Getenv("PVP_SIM_YOLLAR") != "" { // 1'e 1'ler altı oyun tarzıyla (5. aşama)
+		ones = botBuilds
+	}
 	type job struct {
 		name string
 		k    int
@@ -244,10 +252,10 @@ func TestPvPSim(t *testing.T) {
 					job{"4v4 buff'lı - buff'sız", k, simSide{all, true}, simSide{all, false}, 4 * time.Minute})
 			}
 			if only != "4v4" {
-				for i, ca := range all {
-					for _, cb := range all[i:] {
-						n := d.Classes[ca].Kod + "-" + d.Classes[cb].Kod
-						one := func(c pb.CharacterClass) []pb.CharacterClass { return []pb.CharacterClass{c} }
+				for i, ca := range ones {
+					for _, cb := range ones[i:] {
+						n := buildName(d, ca) + " - " + buildName(d, cb)
+						one := func(c botBuild) []botBuild { return []botBuild{c} }
 						if os.Getenv("PVP_SIM_YALNIZ_BUFFLI") != "" { // yalnız iki tarafı da buff'lı 1'e 1'ler
 							jobs = append(jobs, job{"1v1 buff'lı " + n, k, simSide{one(ca), true}, simSide{one(cb), true}, 3 * time.Minute})
 							continue

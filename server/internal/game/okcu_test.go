@@ -3,6 +3,7 @@ package game
 import (
 	"math"
 	"testing"
+	"time"
 
 	"mmo/internal/gamedata"
 	"mmo/internal/pb"
@@ -217,5 +218,63 @@ func TestEscapeShot(t *testing.T) {
 	}
 	if math.Abs(float64(p.X-95)) > 0.01 || math.Abs(float64(p.Z-100)) > 0.01 {
 		t.Fatalf("hedeften 5 m uzağa (95, 100) sıçramalı, yeri (%.2f, %.2f)", p.X, p.Z)
+	}
+}
+
+// Kritik her oka ayrı atılır: bir yelpazede bazı oklar kritik, bazıları değil olabilir; oran kritik şansına uyar.
+func TestVolleyCritPerArrow(t *testing.T) {
+	w := detPvPWorld()
+	p := fighterOf(t, w, 1, "Okcu", 1, pb.CharacterClass_CLASS_ROGUE, 100, 100)
+	foeP := fighterOf(t, w, 2, "Elif", 2, pb.CharacterClass_CLASS_WARRIOR, 101.2, 100)
+	equipWeapon(w, p, "goksel_yay")
+	if p.conn == nil {
+		t.Skip("vuruş olayları için bağlantı gerekli")
+	}
+	mixed, crits, arrows := 0, 0, 0
+	const volleys = 300
+	for range volleys {
+		foeP.HP, foeP.MaxHP = 1_000_000, 1_000_000
+		p.dv.Crit, p.MP = 0.5, 100_000
+		p.pendingCombat = nil
+		cast(w, p, "uclu_ok", foeP.ID)
+		n := 0
+		for _, ev := range p.pendingCombat {
+			if ev.AttackerId == p.ID && ev.SkillId == "uclu_ok" {
+				arrows++
+				if ev.Kind == pb.CombatKind_CRIT {
+					n++
+				}
+			}
+		}
+		crits += n
+		if n > 0 && n < 3 {
+			mixed++
+		}
+	}
+	if arrows != 3*volleys {
+		t.Fatalf("%d ok olayı, beklenen %d", arrows, 3*volleys)
+	}
+	if mixed < volleys/2 {
+		t.Fatalf("kritik her oka ayrı atılmalı: yalnız %d/%d yelpazede kritik karışık", mixed, volleys)
+	}
+	if r := float64(crits) / float64(arrows); r < 0.44 || r > 0.56 {
+		t.Fatalf("ok başına kritik oranı %.2f, kritik şansı 0,5", r)
+	}
+}
+
+// PvP çarpanı yayla ve hançerle normal saldırıda aynı yoldan uygulanır.
+func TestBowAutoAttackPvPMultiplier(t *testing.T) {
+	for _, kod := range []string{"goksel_yay", "goksel_hancer"} {
+		w := detPvPWorld()
+		p := fighterOf(t, w, 1, "Okcu", 1, pb.CharacterClass_CLASS_ROGUE, 100, 100)
+		foeP := fighterOf(t, w, 2, "Elif", 2, pb.CharacterClass_CLASS_WARRIOR, 102, 100)
+		foeP.HP, foeP.MaxHP = 1_000_000, 1_000_000
+		equipWeapon(w, p, kod)
+		raw, _ := rollHit(w.data, w.rng, p.fighter(), foeP.fighter(), 1, 0, "")
+		p.target = foeP.ID
+		w.updatePlayerCombat(p, time.Now())
+		if got, want := foeP.MaxHP-foeP.HP, round35(w, raw); got != want {
+			t.Fatalf("%s: normal saldırı oyuncuya %d vurmalı (PvP çarpanıyla), vurdu %d", kod, want, got)
+		}
 	}
 }
