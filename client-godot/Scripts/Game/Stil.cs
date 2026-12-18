@@ -172,6 +172,9 @@ public partial class StilOrtam : Node3D
     public BolgePaleti Simdi => _now;
     /// Hedef bölgenin anahtarı (harita id'si ya da "varsayilan").
     public string Bolge => _key;
+    /// Doluysa palet oyuncunun konumuna göre değil bu bölgeye göre seçilir (görsel ölçüm, --gorsel-olcum).
+    /// Normal oyunda hep boştur.
+    public static string SabitBolge;
 
     public override void _EnterTree() => Instance = this;
     public override void _ExitTree() { if (Instance == this) Instance = null; }
@@ -314,7 +317,8 @@ public partial class StilOrtam : Node3D
         {
             _check = 0.5;
             var me = LocalPlayer.Instance;
-            if (GameDB.Ready && me != null && GameDB.MapAt(me.Position.X, me.Position.Z) is { } map)
+            if (SabitBolge != null) Gec(SabitBolge, _key != SabitBolge);
+            else if (GameDB.Ready && me != null && GameDB.MapAt(me.Position.X, me.Position.Z) is { } map)
                 Gec(map.Id.ToString());
         }
         if (_t < 1f)
