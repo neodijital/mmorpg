@@ -252,6 +252,7 @@ public static class SkillArt
             // İyileştirme şifa gücüyle (eşya saldırısı + Zekâ × 2), hasar saldırıyla.
             string s = (sk.Kind == "iyilestirme" ? "Şifa gücü × " : "Saldırı × ") + Num(sk.Multiplier);
             if (sk.PvpMultiplier > 0) s += " (oyunculara × " + Num(sk.PvpMultiplier) + ")";
+            if (sk.ArrowCount > 1) s = $"{sk.ArrowCount} ok, ok başına " + s.Replace("Saldırı ×", "saldırı ×") + $" · {Num(sk.FanAngle)}° yelpaze";
             return s;
         }
         string d = sk.Description ?? "";

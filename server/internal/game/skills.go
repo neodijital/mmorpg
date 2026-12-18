@@ -35,8 +35,8 @@ func (w *World) handleUseSkill(p *Player, req *pb.UseSkillRequest) {
 		w.sendError(p, pb.ResultCode_ERR_LEVEL_TOO_LOW, fmt.Sprintf("%s için %d. seviye gerekli", sk.Ad, sk.Seviye))
 		return
 	case !sk.Duel && !sk.WeaponOK(w.activeWeapon(p)):
-		// Silah şartlı skill (Kutsal Darbe, Arındıran Vuruş: Güç topuzu).
-		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, fmt.Sprintf("%s için %s şartlı silah gerekli", sk.Ad, gamedata.StatNames[sk.SilahStat]))
+		// Silah şartlı skill (Kutsal Darbe, Arındıran Vuruş: Güç topuzu; Okçu yolu: yay ya da hançer).
+		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, fmt.Sprintf("%s için %s gerekli", sk.Ad, weaponNeed(sk)))
 		return
 	case !sk.Duel && !p.gm && ownStats(w.data, p).Zeka < w.data.Genel.Sifa.IntReq(sk, p.Level):
 		// Zekâ şartlı skill (Kutsama, Koruma Duası, Toplu Şifa, Kutsal Alan): karakterin kendi Zekâ'sı.
@@ -70,6 +70,10 @@ func (w *World) handleUseSkill(p *Player, req *pb.UseSkillRequest) {
 	case gamedata.SkillDamage, gamedata.SkillDebuff:
 		if sk.Alan == gamedata.AreaGround {
 			w.groundSkill(p, sk, req.Point, targetID, rng, now)
+			return
+		}
+		if sk.Volley() {
+			w.volleySkill(p, sk, targetID, now)
 			return
 		}
 		w.offensiveSkill(p, sk, targetID, rng, now)
@@ -115,8 +119,8 @@ func (w *World) offensiveSkill(p *Player, sk *gamedata.Skill, targetID uint32, r
 	w.spendSkill(p, sk, now)
 	w.breakInvisibility(p) // saldırınca görünmezlik bozulur
 
-	// Atılım: hedefe atılır. Arkadan Vuruş: hedefin arkasına geçer.
-	if center != nil && sk.Hareket != "" {
+	// Atılım: hedefe atılır. Arkadan Vuruş: hedefin arkasına geçer. (Kaçış Atışı vurduktan sonra geri sıçrar.)
+	if center != nil && sk.Hareket != "" && sk.Hareket != "geri" {
 		gap := cf.radius() + 1.2
 		tx, tz := center.X, center.Z
 		switch sk.Hareket {
@@ -134,12 +138,128 @@ func (w *World) offensiveSkill(p *Player, sk *gamedata.Skill, targetID uint32, r
 		p.dirty = true
 	}
 
+	if sk.SilahTuru == gamedata.WeaponBow && center != nil {
+		w.emitArrow(p, sk.Kod, center.X, center.Z, center.ID)
+	}
 	w.hitArea(p, sk, cf, center, now)
 	w.selfEffects(p, sk, now)
 	if center != nil {
 		p.target = center.ID
 		p.stateDirty = true
+		// Kaçış Atışı: vurduktan sonra hedeften uzağa (hedef–oyuncu doğrultusunda) mesafe kadar sıçrar.
+		if sk.Hareket == "geri" {
+			dx, dz := p.X-center.X, p.Z-center.Z
+			l := float32(math.Hypot(float64(dx), float64(dz)))
+			if l < 0.01 {
+				yaw := float64(p.Yaw) * math.Pi / 180
+				dx, dz, l = -float32(math.Sin(yaw)), -float32(math.Cos(yaw)), 1
+			}
+			d := float32(sk.Mesafe)
+			w.skillMove(p, p.X+dx/l*d, p.Z+dz/l*d)
+			p.Yaw = yawDeg(center.X-p.X, center.Z-p.Z)
+			p.dirty = true
+		}
 	}
+}
+
+// weaponNeed: silah şartlı skill'in uyarıdaki şartı ("yay", "hançer", "Güç şartlı silah").
+func weaponNeed(sk *gamedata.Skill) string {
+	switch {
+	case sk.SilahStat != "":
+		return gamedata.StatNames[sk.SilahStat] + " şartlı silah"
+	case sk.SilahTuru == gamedata.WeaponBow:
+		return "yay"
+	case sk.SilahTuru == gamedata.WeaponDagger:
+		return "hançer"
+	}
+	return "silah"
+}
+
+// volleySkill: yelpaze atışı (Üçlü Ok, Beşli Ok; kurgu 4.1). Oklar hedefe doğru (hedef seçili ve menzildeyse; yoksa
+// baktığı yöne) yelpaze_aci derecelik yelpazeye eşit aralıkla dağılır. Her ok ayrı bir ışındır: menzil içinde
+// gövdesine (yarıçap + genel.yaml → yay.ok_yaricapi) değdiği ilk düşmana skillHit ile ayrı vurur; kritik ve PvP
+// çarpanı her oka ayrı uygulanır. Hedef yakınsa birden çok ok aynı kişiye değebilir. Kimseye değmeyen ok boşa gider.
+func (w *World) volleySkill(p *Player, sk *gamedata.Skill, targetID uint32, now time.Time) {
+	yaw := float64(p.Yaw)
+	if cf := w.foeByID(p, targetID, now); cf.ok() {
+		t := cf.ent()
+		if within(p.X, p.Z, t.X, t.Z, float32(sk.Menzil+w.data.Genel.Dovus.MenzilPayi)+cf.radius()) {
+			yaw = float64(yawDeg(t.X-p.X, t.Z-p.Z))
+			p.target = t.ID
+		}
+	}
+	w.spendSkill(p, sk, now)
+	w.breakInvisibility(p)
+	p.Yaw = float32(yaw)
+	p.dirty = true
+
+	rng := float32(sk.Menzil)
+	foes := w.foesAround(p, rng+5, now)
+	n := int(sk.OkSayisi)
+	for i := 0; i < n; i++ {
+		a := (yaw - sk.YelpazeAci/2 + sk.YelpazeAci*float64(i)/float64(n-1)) * math.Pi / 180
+		dx, dz := float32(math.Sin(a)), float32(math.Cos(a))
+		f, dist := arrowHit(p.X, p.Z, dx, dz, rng, float32(w.data.Genel.Yay.OkYaricapi), foes)
+		if !f.ok() {
+			w.emitArrow(p, sk.Kod, p.X+dx*rng, p.Z+dz*rng, 0)
+			continue
+		}
+		w.emitArrow(p, sk.Kod, p.X+dx*dist, p.Z+dz*dist, f.ent().ID)
+		if f.ent().Dead {
+			continue // önceki ok öldürdü: bu ok cesede değer, boşa gider
+		}
+		w.skillHit(p, sk, f, now)
+	}
+}
+
+// foesAround: oyuncunun r metre çevresinde vurabileceği düşmanlar (canlı canavarlar ve vurulabilen oyuncular).
+func (w *World) foesAround(p *Player, r float32, now time.Time) []foe {
+	cells := int(math.Ceil(float64(r/w.grid.cellSize))) + 1
+	var out []foe
+	w.grid.ForEachNear(p.inst, p.X, p.Z, cells, func(e *Entity) {
+		var f foe
+		switch e.Kind {
+		case KindMonster:
+			if m := w.monsters[e.ID]; m != nil && !m.Dead {
+				f.m = m
+			}
+		case KindPlayer:
+			if op := w.players[e.ID]; w.canHurtPlayer(p, op, now) {
+				f.p = op
+			}
+		}
+		if f.ok() && within(p.X, p.Z, e.X, e.Z, r) {
+			out = append(out, f)
+		}
+	})
+	return out
+}
+
+// arrowHit: (x, z)'den (dx, dz) birim yönünde rng metre giden okun ilk değdiği düşman ve değdiği uzaklık. Ok,
+// gövdesinin merkezine dik uzaklığı yarıçap + okR'den küçük olan düşmana değer.
+func arrowHit(x, z, dx, dz, rng, okR float32, foes []foe) (foe, float32) {
+	var best foe
+	bestT := float32(math.MaxFloat32)
+	for _, f := range foes {
+		e := f.ent()
+		ox, oz := e.X-x, e.Z-z
+		t := ox*dx + oz*dz                                // ok doğrultusundaki izdüşüm
+		perp := float32(math.Abs(float64(ox*dz - oz*dx))) // doğrultuya dik uzaklık
+		r := f.radius() + okR
+		if perp > r || t < -r {
+			continue
+		}
+		// Değme noktası: dairenin ok doğrultusuyla ilk kesiştiği yer.
+		hit := t - float32(math.Sqrt(float64(r*r-perp*perp)))
+		if hit < 0 {
+			hit = 0
+		}
+		if hit > rng || hit >= bestT {
+			continue
+		}
+		best, bestT = f, hit
+	}
+	return best, bestT
 }
 
 // groundSkill: oyuncunun yere işaretlediği dairenin içindeki düşmanlara vurur (alan: yer). Dairenin merkezi

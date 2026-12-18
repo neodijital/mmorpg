@@ -242,6 +242,9 @@ public static class GameDB
         var tier = TierOf(it);
         if (tier != null) sb.Append($" · {tier.Name} kademe");
         sb.Append("[/color]\n");
+        // Yay (Okçu yolu): uzaktan vurur; yay skill'leri yalnız yayla, hançer skill'leri yalnız hançerle.
+        if (IsBow(it) && Data != null)
+            sb.Append($"[color={Dim}]Yay · {Data.BowRange:0} m menzil · {Data.BowAttackIntervalMs / 1000f:0.0} sn'de bir vuruş[/color]\n");
         // Özel silah: renk tonu ve nereden çıktığı (esyalar.yaml → kaynak).
         if (it.Source == "boss" || it.Source == "kutu")
         {
@@ -389,11 +392,15 @@ public static class GameDB
         return null;
     }
 
-    /// Normal vuruşun menzili: sınıfın menzili; Güç şartlı silahla Sağlıkçı yakın dövüşür (ClassDef.str_weapon_range).
+    /// Eşya yay mı (Çevik'in Okçu yolu; ItemDef.weapon_kind).
+    public static bool IsBow(ItemDef it) => it != null && it.WeaponKind == "yay";
+
+    /// Normal vuruşun menzili: sınıfın menzili; yay takılıyken GameData.bow_range; Güç şartlı silahla Sağlıkçı yakın dövüşür (ClassDef.str_weapon_range).
     public static float AttackRange(CharacterClass c)
     {
         var cd = Class(c);
         if (cd == null) return 2.5f;
+        if (IsBow(ActiveWeapon()) && Data != null && Data.BowRange > 0) return Data.BowRange; // Okçu yolu
         if (cd.StrWeaponRange > 0 && ActiveWeapon()?.ReqStat == "guc") return cd.StrWeaponRange;
         return cd.AttackRange;
     }
@@ -410,6 +417,9 @@ public static class GameDB
             string w = sk.WeaponStat == "guc" && sk.Class == CharacterClass.ClassPriest ? "Güç topuzu" : $"{StatName(sk.WeaponStat)} silahı";
             return (w, $"{w} takılıyken kullanılır");
         }
+        if (sk.WeaponKind == "yay" && !IsBow(ActiveWeapon())) return ("Yay", "Yay takılıyken kullanılır");
+        if (sk.WeaponKind == "hancer" && (ActiveWeapon() == null || IsBow(ActiveWeapon())))
+            return ("Hançer", "Hançer takılıyken kullanılır");
         if (sk.IntReq && Data != null)
         {
             int need = Mathf.CeilToInt(level * Data.IntReqPerLevel - 0.0001f);

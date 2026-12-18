@@ -223,6 +223,73 @@ public static class ElementFx
         };
     }
 
+    // ------------------------------------------------------------ ok (Okçu yolu)
+
+    /// Ok hızı (m/sn).
+    const float OkHizi = 38f;
+
+    /// Yaydan çıkan ok (sunucu: WorldUpdate.arrows): from'dan to()'ya hafif kavisle uçar, varınca kaybolur.
+    /// Gövde ahşap, uç çelik, arkada beyaz tüyler; arkasında kısa, soluk bir iz.
+    public static void Ok(Node parent, Vector3 from, Func<Vector3> to)
+    {
+        float sure = Mathf.Clamp(from.DistanceTo(to()) / OkHizi, 0.06f, 0.5f);
+        var o = Kok(parent, from, sure + 0.05f, "Ok");
+        var govde = new Node3D();
+        o.AddChild(govde);
+        var off = GeometryInstance3D.ShadowCastingSetting.Off;
+        // -Z ileri: silindirler Y ekseninde, -90° X dönüşüyle ileri bakar.
+        var sap = new MeshInstance3D
+        {
+            Mesh = new CylinderMesh { TopRadius = 0.012f, BottomRadius = 0.012f, Height = 0.75f, RadialSegments = 5, Rings = 1 },
+            MaterialOverride = Parlak(new Color(0.55f, 0.38f, 0.2f), add: false),
+            CastShadow = off, RotationDegrees = new Vector3(-90, 0, 0),
+        };
+        var uc = new MeshInstance3D
+        {
+            Mesh = new CylinderMesh { TopRadius = 0f, BottomRadius = 0.035f, Height = 0.12f, RadialSegments = 4, Rings = 1 },
+            MaterialOverride = Parlak(new Color(0.82f, 0.85f, 0.9f), add: false),
+            CastShadow = off, RotationDegrees = new Vector3(-90, 0, 0), Position = new Vector3(0, 0, -0.43f),
+        };
+        var tuy = new MeshInstance3D
+        {
+            Mesh = new BoxMesh { Size = new Vector3(0.07f, 0.005f, 0.14f) },
+            MaterialOverride = Parlak(new Color(0.95f, 0.95f, 0.92f), add: false),
+            CastShadow = off, Position = new Vector3(0, 0, 0.31f),
+        };
+        var tuy2 = (MeshInstance3D)tuy.Duplicate();
+        tuy2.RotationDegrees = new Vector3(0, 0, 90);
+        govde.AddChild(sap);
+        govde.AddChild(uc);
+        govde.AddChild(tuy);
+        govde.AddChild(tuy2);
+        var iz = Parcacik(govde, N(10), 0.18f, 0.08f, new Color(1f, 1f, 0.95f, 0.5f), new Color(0.8f, 0.8f, 0.8f, 0f), tekSefer: false);
+        iz.Spread = 0f;
+        iz.InitialVelocityMin = 0f;
+        iz.InitialVelocityMax = 0f;
+        iz.Gravity = Vector3.Zero;
+
+        bool vardi = false;
+        o.Tik = (k, t) =>
+        {
+            if (vardi) return;
+            float a = Mathf.Clamp(t / sure, 0f, 1f);
+            var hedef = to();
+            float kavis = Mathf.Min(0.6f, from.DistanceTo(hedef) * 0.03f);
+            var p = from.Lerp(hedef, a) + Vector3.Up * Mathf.Sin(a * Mathf.Pi) * kavis;
+            // Kavisin teğeti yönünde baksın.
+            var ileri = (hedef - from) + Vector3.Up * Mathf.Cos(a * Mathf.Pi) * Mathf.Pi * kavis;
+            govde.GlobalPosition = p;
+            if (ileri.LengthSquared() > 0.0001f && Mathf.Abs(ileri.Normalized().Dot(Vector3.Up)) < 0.99f)
+                govde.LookAt(p + ileri, Vector3.Up);
+            if (a >= 1f)
+            {
+                vardi = true;
+                govde.Visible = false;
+                iz.Emitting = false;
+            }
+        };
+    }
+
     /// Yıldırım: iki nokta arasında zikzak çizgi (mor kalın dış, beyaz ince çekirdek), 0,22 sn titreyip söner.
     static void Simsek(Node parent, Vector3 from, Vector3 to, bool sonuk, float kalinlik = 1f)
     {
