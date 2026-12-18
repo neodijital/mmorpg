@@ -186,12 +186,12 @@ func TestBotPicksStrMace(t *testing.T) {
 		p, _ := join(t, w, int64(r.sv), fmt.Sprintf("Bot%d", r.sv), 100, 100)
 		p.Class, p.Level = pb.CharacterClass_CLASS_PRIEST, r.sv
 		p.alloc = gamedata.Stats{Guc: allStr(w.data, pb.CharacterClass_CLASS_PRIEST, r.sv)}
-		w.equipBotGear(p, r.sv, 0)
+		w.equipBotGear(p, r.sv, 0, botAtak)
 		if got := p.inv.Equip[pb.EquipSlot_EQUIP_WEAPON]; got != r.kod {
 			t.Errorf("sv%d Güç'lü Sağlıkçı botu %s almalı, aldı %s", r.sv, r.kod, got)
 		}
 		p.alloc = gamedata.Stats{Zeka: 200}
-		w.equipBotGear(p, r.sv, 0)
+		w.equipBotGear(p, r.sv, 0, "")
 		if got := p.inv.Equip[pb.EquipSlot_EQUIP_WEAPON]; got != r.zekaTopuzu {
 			t.Errorf("sv%d Zekâ'lı Sağlıkçı botu %s almalı, aldı %s", r.sv, r.zekaTopuzu, got)
 		}
