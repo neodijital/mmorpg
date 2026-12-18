@@ -231,7 +231,15 @@ func Build(d *Def) *Grid {
 			}
 		}
 	}
-	for _, bx := range d.Blocks {
+	g.AddBlocks(d.Blocks)
+	return g
+}
+
+// AddBlocks, kutuları ızgarada yürünmez yapar. Tarifin Blocks listesine de eklenmeleri gerekir (istemci oradan kurar):
+// Build sonrası Blocks'a eklenip AddBlocks ile işaretlenen ızgara, aynı tarifle baştan kurulanla aynıdır.
+func (g *Grid) AddBlocks(bs []Box) {
+	n := g.N
+	for _, bx := range bs {
 		i0, i1 := int(math.Floor(float64(bx.MinX)/CellSize)), int(math.Floor(float64(bx.MaxX)/CellSize))
 		j0, j1 := int(math.Floor(float64(bx.MinZ)/CellSize)), int(math.Floor(float64(bx.MaxZ)/CellSize))
 		for j := max(j0, 0); j <= min(j1, n-1); j++ {
@@ -240,7 +248,6 @@ func Build(d *Def) *Grid {
 			}
 		}
 	}
-	return g
 }
 
 // Walkable, haritanın kendi koordinatında (x, z) yürünebilir mi. Harita dışı yürünemez.

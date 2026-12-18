@@ -7,6 +7,7 @@
 //   - Süslerin (Nature.cs) ve ortam kümelerinin (Kumeler.cs) görünme mesafesi; kümelerin küçük eşyaları ve gölgesi.
 //   - Sis (Stil.cs → StilOrtam): Pil'de yalnız mesafe sisi, Dengeli'de + yükseklik sisi, Yüksek'te + güneşe doğru parlama.
 //   - Ağaç arası ışık huzmeleri (IsikHuzmesi.cs), glow, zemin normal haritaları (Doga/arazi_ortak.gdshaderinc).
+//   - Havada süzülen bölge parçacıkları (HavaParcacik.cs): 30 / 60 / 100.
 // Otomatik seçim (ilk girişte ölçüm) ve "grafiği düşürelim mi?" önerisi: GrafikIzleyici.cs.
 
 using System.Collections.Generic;
@@ -55,6 +56,8 @@ public static class GraphicsQuality
         public bool Glow;
         // Büyü efekti parçacıklarının çarpanı
         public float Efekt;
+        // Havada süzülen bölge parçacıkları (HavaParcacik.cs): bölgedeki bütün türlerin toplamı
+        public int HavaParcacik;
     }
 
     public static readonly Profil[] Profiller =
@@ -68,7 +71,7 @@ public static class GraphicsQuality
             SusKucuk = 100f, SusAgac = 220f, SusKenar = 85f, KumeOran = 0.5f,
             KumeKucukler = false, KumeGolge = false,
             YukseklikSisi = false, GunesParlama = false,
-            Huzme = 0f, ZeminNormal = false, Glow = false, Efekt = 0.5f,
+            Huzme = 0f, ZeminNormal = false, Glow = false, Efekt = 0.5f, HavaParcacik = 30,
         },
         new Profil   // Dengeli
         {
@@ -79,7 +82,7 @@ public static class GraphicsQuality
             SusKucuk = 160f, SusAgac = 280f, SusKenar = 136f, KumeOran = 0.8f,
             KumeKucukler = true, KumeGolge = false,
             YukseklikSisi = true, GunesParlama = false,
-            Huzme = 0.5f, ZeminNormal = false, Glow = false, Efekt = 1f,
+            Huzme = 0.5f, ZeminNormal = false, Glow = false, Efekt = 1f, HavaParcacik = 60,
         },
         new Profil   // Yüksek
         {
@@ -90,7 +93,7 @@ public static class GraphicsQuality
             SusKucuk = 200f, SusAgac = 320f, SusKenar = 170f, KumeOran = 1f,
             KumeKucukler = true, KumeGolge = true,
             YukseklikSisi = true, GunesParlama = true,
-            Huzme = 1f, ZeminNormal = true, Glow = true, Efekt = 1f,
+            Huzme = 1f, ZeminNormal = true, Glow = true, Efekt = 1f, HavaParcacik = 100,
         },
     };
 

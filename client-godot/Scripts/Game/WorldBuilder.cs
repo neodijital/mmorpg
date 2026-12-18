@@ -53,6 +53,7 @@ public partial class WorldBuilder : Node3D
     {
         AddChild(new StilOrtam { Name = "Stil" });
         AddChild(new YakinCimen { Name = "YakinCimen" });   // oyuncunun çevresindeki sık çimen (YakinCimen.cs)
+        AddChild(new HavaParcacik { Name = "HavaParcacik" }); // bölgenin havada süzülen parçacıkları (HavaParcacik.cs)
     }
 
     public override void _Process(double delta)
@@ -172,9 +173,12 @@ public partial class WorldBuilder : Node3D
         if (!city.HasValue && terrain?.Def != null && !terrain.HasHeightmap)
             foreach (var f in terrain.Def.Flats)
                 if (f.R >= 40f) bigFlats.Add((new Vector2(area.Position.X + f.X, f.Z), f.R + f.Blend));
+        // İşaret yapılarının (Isaretler.cs) çevresi: ağaç, süs ve küme konmaz (modelin içinden ağaç çıkmasın).
+        var isaretAlan = new System.Collections.Generic.List<(Vector2 c, float r)>(Isaretler.Alanlar(terrain));
         bool Blocked(Vector2 p, Nature.Decor d)
         {
             foreach (var (fc, fr) in bigFlats) if (p.DistanceSquaredTo(fc) < fr * fr) return true;
+            foreach (var (ic, ir) in isaretAlan) if (p.DistanceSquaredTo(ic) < ir * ir) return true;
             // Yollar (şehirde dört yöne, bölgelerde güneyden kuzeye) ve geçitler açık kalsın. Yol kenarı süsleri
             // (küçük taş, çimen tutamı) bu şeride girer: Nature.Scatter onları yolun boyalı kenarına dizer.
             if (!d.Edge && Mathf.Abs(p.X - center.X) < pathClear) return true;
@@ -209,6 +213,7 @@ public partial class WorldBuilder : Node3D
         bool CimenYok(Vector2 p)
         {
             foreach (var (fc, fr) in bigFlats) if (p.DistanceSquaredTo(fc) < fr * fr) return true;
+            foreach (var (ic, ir) in isaretAlan) if (p.DistanceSquaredTo(ic) < ir * ir) return true;
             foreach (var g in gates) if (p.DistanceSquaredTo(g) < 8f * 8f) return true;
             foreach (var (cc, cr) in _camps) if (Mathf.Max(Mathf.Abs(p.X - cc.X), Mathf.Abs(p.Y - cc.Y)) < cr) return true;
             if (city.HasValue)
@@ -235,6 +240,8 @@ public partial class WorldBuilder : Node3D
             Gates = gates, Shops = new System.Collections.Generic.List<Vector2>(_shops),
             PathCenter = center, EastWest = city.HasValue, PathClear = pathClear, City = city, CastleHalf = castleHalf, CityRadius = cityRadius,
         });
+        // Uzaktan görünen işaret yapıları (yıkık katedral, çökmüş kule, taş kemer...; Isaretler.cs).
+        Isaretler.Build(node, mapId, th, terrain);
         return node;
     }
 

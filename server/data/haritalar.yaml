@@ -32,6 +32,32 @@
 #   yürünmez, istemcide şehrin eski surlarının modelleri).
 #   Yollar (şehirde dört yöne, bölgelerde güneyden kuzeye), şehir, giriş ve geçitler her zaman düzdür.
 
+# isaretler: bölgenin uzaktan görünen büyük yapıları (istemci 0.77.0+; server/internal/gamedata/isaret.go,
+#   client-godot/Scripts/Game/Isaretler.cs). Her satır: - { yapi: yikik_katedral, x: 300, z: 620, yon: 40 }
+#   yapi: aşağıdaki isaret_yapilari'ndan bir kod; x, z: haritanın kendi koordinatı; yon: modelin dönüşü (derece).
+#   Yapının dairesi (yaricap) baştan sona yürünebilir ve düz olmalı; yola, girişe, geçide, tüccara, kampa, şehre,
+#   canavar bölgesine ve boss yerine değmemeli. Uymayan ya da modeli yazılmamış yapı atlanır, oyun yine açılır;
+#   atlananlar gameserver açılışında günlüğe yazılır (go run ./cmd/gameserver -check-data da gösterir).
+#   Konan yapının dairesi yürünmez olur (ayaklar yazılmışsa yalnız ayaklar: kemerin altından geçilir).
+#
+# isaret_yapilari: işaret yapısı çeşitleri.
+#   model: client-godot/Doga/Bitki/<model>.obj (dokulu Tripo/Meshy modeli, Kit_ ile başlar, tools/meshy/kizil_kaya.py ile
+#          en büyük boyu 1 olacak şekilde dönüştürülür). "" ise model henüz yok: bütün yerleri atlanır.
+#   olcek: modelin oyundaki en büyük boyu (m). yaricap: yürünmez daire (m). gom: zemine gömülen kısım (m).
+#   ayaklar: [[x, z], ...] yapının ortasına göre ayaklar (yon ile döner); ayak_yaricap: her ayağın yürünmez dairesi.
+isaret_yapilari:
+  # Yavuz'un Tripo modelleri (18.12.2026, 0.77.0), kizil_kaya.py ile 20 bin üçgene indirildi.
+  yikik_katedral: { ad: "Yıkık Katedral", model: "Kit_YikikKatedral", olcek: 42, yaricap: 22, gom: 1.2, ayaklar: [[-12, 0], [0, 0], [12, 0]], ayak_yaricap: 11 }
+  cokmus_kule:    { ad: "Çökmüş Kule", model: "Kit_CokmusKule", olcek: 26, yaricap: 10, gom: 0.8 }
+  # Kemer dizisi ve yanında yıkık sütunlar: yalnız sütunların dibi yürünmez, kemerin altından geçilir.
+  tas_kemer:      { ad: "Taş Kemer", model: "Kit_TasKemer", olcek: 36, yaricap: 20, gom: 0.5, ayaklar: [[7, 6], [11, 17], [11, -7], [-7, -7]], ayak_yaricap: 3.5 }
+  # Kül Dağları'nın "kül kaplı tapınağı": Yavuz'un yanık katedral modeli (yuvarlak taş zemin üstünde gotik köşk).
+  kul_tapinagi:   { ad: "Yanık Katedral", model: "Kit_YanikKatedral", olcek: 30, yaricap: 14, gom: 0.4 }
+  # Devasa ağaçlar: kadim ağaç (Orman), meşe (Çayırlar), banyan (Bataklık; kökleri geniş, yalnız gövdesi yürünmez).
+  devasa_agac:    { ad: "Devasa Ağaç", model: "Kit_KadimAgac", olcek: 34, yaricap: 7, gom: 0.6 }
+  dev_mese:       { ad: "Dev Meşe", model: "Kit_DevMese", olcek: 32, yaricap: 5, gom: 0.5 }
+  banyan:         { ad: "Kadim Banyan", model: "Kit_Banyan", olcek: 40, yaricap: 7, gom: 0.6 }
+
 boyut: 1024
 aralik: 1536
 
@@ -49,6 +75,11 @@ haritalar:
     # ortasında Meshy kalesi. Arazi formülden değil dosyadan gelir: server/data/arazi/vadi.ada (istemcide
     # client-godot/Harita/vadi.ada, aynı dosya). Üretimi: tools/meshy/OKU.md → "Kale ve ana harita".
     arazi: { yukseklik_haritasi: vadi.ada }
+    # Uzaktan görünen işaret yapıları (yukarıdaki isaret_yapilari; yer seçimi: yola 40-170 m, çevresinden yüksek,
+    # önü yola dönük). Modeli olmayanlar oyunda atlanır.
+    isaretler:
+      - { yapi: tas_kemer, x: 714, z: 258, yon: 313 }
+      - { yapi: dev_mese, x: 522, z: 744, yon: 180 }
     gecitler:
       # Kalede, Agora'nın kuzeyinde
       - { x: 577, z: 488 }
@@ -65,6 +96,12 @@ haritalar:
     sik: 2.2
     arazi: { engebe: 10, dag: 55, dag_kalinlik: 80, tepe: 20, ic_dag: 9 }
     tuccar: { ad: "Silvanus", x: 528, z: 82, mallar: [iksir] }
+    # Uzaktan görünen işaret yapıları (yukarıdaki isaret_yapilari; yer seçimi: yola 40-170 m, çevresinden yüksek,
+    # önü yola dönük). Modeli olmayanlar oyunda atlanır.
+    isaretler:
+      - { yapi: devasa_agac, x: 612, z: 684, yon: 270 }
+      - { yapi: cokmus_kule, x: 564, z: 450, yon: 270 }
+      - { yapi: tas_kemer, x: 468, z: 150, yon: 90 }
     gecitler:
       - { x: 512, z: 45 }
 
@@ -80,6 +117,12 @@ haritalar:
     sik: 0.8
     arazi: { engebe: 3, dag: 35, dag_kalinlik: 70, tepe: 6, ic_dag: 4, cukur: 25 }
     tuccar: { ad: "Charon", x: 528, z: 82, mallar: [iksir] }
+    # Uzaktan görünen işaret yapıları (yukarıdaki isaret_yapilari; yer seçimi: yola 40-170 m, çevresinden yüksek,
+    # önü yola dönük). Modeli olmayanlar oyunda atlanır.
+    isaretler:
+      - { yapi: yikik_katedral, x: 588, z: 834, yon: 270 }
+      - { yapi: cokmus_kule, x: 342, z: 84, yon: 90 }
+      - { yapi: banyan, x: 450, z: 288, yon: 90 }
     gecitler:
       - { x: 512, z: 45 }
 
@@ -95,6 +138,12 @@ haritalar:
     sik: 1.4
     arazi: { engebe: 5, dag: 60, dag_kalinlik: 80, tepe: 8, ic_dag: 5, yayla: 22 }
     tuccar: { ad: "Ptolemaios", x: 528, z: 82, mallar: [iksir] }
+    # Uzaktan görünen işaret yapıları (yukarıdaki isaret_yapilari; yer seçimi: yola 40-170 m, çevresinden yüksek,
+    # önü yola dönük). Modeli olmayanlar oyunda atlanır.
+    isaretler:
+      - { yapi: tas_kemer, x: 420, z: 150, yon: 90 }
+      - { yapi: tas_kemer, x: 672, z: 168, yon: 270 }
+      - { yapi: cokmus_kule, x: 624, z: 702, yon: 270 }
     gecitler:
       - { x: 512, z: 45 }
 
@@ -113,6 +162,11 @@ haritalar:
     sik: 1.0
     arazi: { engebe: 7, dag: 80, dag_kalinlik: 85, tepe: 12, ic_dag: 9, yayla: 10, cukur: 22, tohum: 34 }
     tuccar: { ad: "Vulcanus", x: 528, z: 82, mallar: [iksir] }
+    # Uzaktan görünen işaret yapıları (yukarıdaki isaret_yapilari; yer seçimi: yola 40-170 m, çevresinden yüksek,
+    # önü yola dönük). Modeli olmayanlar oyunda atlanır.
+    isaretler:
+      - { yapi: kul_tapinagi, x: 582, z: 906, yon: 270 }
+      - { yapi: cokmus_kule, x: 438, z: 738, yon: 90 }
     gecitler:
       - { x: 512, z: 45 }
 

@@ -781,6 +781,20 @@ message TerrainDef {
   // features/flats/roads boştur. İstemci dosyayı kendi içinde taşır (res://Harita/), heightmap_crc ile denetler.
   string heightmap = 11;
   uint32 heightmap_crc = 12;
+  // İşaret yapıları (haritalar.yaml → isaretler; istemci 0.77.0+): uzaktan görünen büyük modeller. Yürünmez daireleri
+  // blocks'ta zaten var; bu liste yalnız çizim için.
+  repeated Landmark landmarks = 13;
+}
+
+message Landmark {
+  string kind = 1;    // isaret_yapilari'ndaki kod (yikik_katedral, cokmus_kule, ...)
+  string model = 2;   // Doga/Bitki/<model>.obj
+  float x = 3;        // haritanın kendi koordinatı
+  float z = 4;
+  float yaw = 5;      // derece
+  float scale = 6;    // modelin en büyük boyu (m)
+  float r = 7;        // yürünmez dairenin yarıçapı (m)
+  float sink = 8;     // zemine gömülen kısım (m)
 }
 
 message TerrainFeature {

@@ -376,6 +376,13 @@ func (w *World) gameDataMsg() *pb.Envelope {
 			}
 		}
 		md.Terrain = terrainProto(h.TerrainDef)
+		for _, l := range h.IsaretYerleri {
+			if md.Terrain == nil {
+				break
+			}
+			md.Terrain.Landmarks = append(md.Terrain.Landmarks, &pb.Landmark{Kind: l.Yapi, Model: l.Model, X: l.X, Z: l.Z,
+				Yaw: l.Yon, Scale: l.Olcek, R: l.Yaricap, Sink: l.Gom})
+		}
 		gd.Maps = append(gd.Maps, md)
 	}
 	for _, c := range []pb.CharacterClass{pb.CharacterClass_CLASS_WARRIOR, pb.CharacterClass_CLASS_ROGUE,
