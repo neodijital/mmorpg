@@ -60,12 +60,14 @@ degerler:
   # Özelliklerin tabanı dört sınıfın 60. seviyedeki ortalaması; can, mana, saldırı, zırh ve kritik bu özelliklerden
   # dört sınıfın formülleriyle hesaplanıp ortalanır. Maçta özellik puanı dağıtılamaz, uyarısı da çıkmaz.
   seviye: 60
-  # Turnuva ekipmanı: herkese aynı, yukarıdaki değerlerin üstüne eklenir. Ekipmansız: 1925 can, 986 mana,
-  # 195 saldırı, 117 zırh, %14,7 kritik. Eklerle 9000 can, 400 saldırı, 200 zırh (maç 3 dakikaya yakın sürer).
+  # Turnuva ekipmanı: herkese aynı, yukarıdaki değerlerin üstüne eklenir. Ekipmansız: 2037 can, 986 mana,
+  # 189 saldırı, 131 zırh, %14,8 kritik. Eklerle 9000 can, 400 saldırı, 200 zırh (maç 3 dakikaya yakın sürer).
+  # Stat kuralı (18.12.2026, seviye başı 4 serbest puan) ekipmansız değerleri değiştirdi; ekler maç değerleri aynı
+  # kalsın diye ayarlandı (önce can 7075, saldırı 205, zırh 83).
   ekipman:
-    can: 7075
-    saldiri: 205
-    zirh: 83
+    can: 6963
+    saldiri: 211
+    zirh: 69
   menzil: 2.5
   saldiri_araligi: 1.6
 

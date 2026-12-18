@@ -25,6 +25,8 @@ type Progress struct {
 	Yardimci    string            `json:"yardimci,omitempty"`     // çağrılı yardımcı (girişte yine yanında olur)
 	PvP         *PvPProgress      `json:"pvp,omitempty"`          // PvP puanı (pvp.go)
 	MapQuests   *MapQuestProgress `json:"harita_gorev,omitempty"` // tek seferlik harita görevleri (mapquest.go)
+	// StatSurum: karakterin puanlarının dağıtıldığı stat kuralı sürümü (genel.yaml → stat.stat_kurali_surumu; stats.go).
+	StatSurum int32 `json:"stat_surum,omitempty"`
 }
 
 type QuestProgress struct {

@@ -252,6 +252,19 @@ type Genel struct {
 	PvP       PvPKurali   `yaml:"pvp"`
 	GM        GM          `yaml:"gm"`
 	Buff      BuffKurali  `yaml:"buff"`
+	Stat      StatKurali  `yaml:"stat"`
+}
+
+// StatKurali: stat sınırı, puan sıfırlama fiyatı ve stat kuralı sürümü (oyun tarzları, kurgu 2). Açıklamalar genel.yaml → stat.
+type StatKurali struct {
+	Sinir            int32 `yaml:"stat_sinir"`         // taban + otomatik + serbest toplamının sınırı (eşya bonusu hariç)
+	SifirlamaKatsayi int64 `yaml:"sifirlama_katsayi"`  // sıfırlama fiyatı = seviye² × bu
+	Surum            int32 `yaml:"stat_kurali_surumu"` // eski sürümle dağıtılmış puanlar girişte bir kere bedava iade edilir
+}
+
+// ResetPrice: o seviyedeki karakterin puan sıfırlama fiyatı (Gold).
+func (s StatKurali) ResetPrice(level int32) int64 {
+	return int64(level) * int64(level) * s.SifirlamaKatsayi
 }
 
 // BuffKurali: buff parşömenleri (SC) ve Şifacı'nın Can/Defans buff'ları. Açıklamalar genel.yaml → buff.
@@ -1874,6 +1887,9 @@ func Load(dir string) (*Data, error) {
 	}
 	if g.PvP.HasarCarpani == 0 {
 		g.PvP.HasarCarpani = 1
+	}
+	if g.Stat.Sinir <= 0 || g.Stat.SifirlamaKatsayi < 0 || g.Stat.Surum < 0 {
+		bad("genel.yaml: stat: stat_sinir 0'dan büyük, sifirlama_katsayi ve stat_kurali_surumu eksi olmamalı")
 	}
 	if g.Buff.ScSureDk <= 0 || g.Buff.SkillSureDk <= 0 || g.Buff.AtakOrani < 0 || g.Buff.Can < 0 || g.Buff.Defans < 0 {
 		bad("genel.yaml: buff: sc_sure_dk ve skill_sure_dk 0'dan büyük, atak_orani, can ve defans eksi olmamalı")

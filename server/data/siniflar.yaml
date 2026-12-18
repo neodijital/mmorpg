@@ -4,7 +4,9 @@
 # Azami MP = mp + (seviye−1) × mp_seviye_basi + Zekâ × mp_zeka_basina
 # Zırh = (eşya zırhı + Dayanıklılık zırhı) × zirh_carpani (yazılmazsa 1) + buff Defans'ı
 
-serbest_puan_seviye_basi: 2
+# Yavuz kararı 18.12.2026 (oyun tarzları): seviye başı otomatik artışın 2 puanı serbest puana geçti (önce 2).
+# Bir statın taban + otomatik + serbest toplamı genel.yaml → stat.stat_sinir'i geçemez.
+serbest_puan_seviye_basi: 4
 hp_dayaniklilik_basina: 8
 mp_zeka_basina: 4
 
@@ -16,7 +18,7 @@ siniflar:
     menzil: 2.5            # metre
     saldiri_araligi: 1.6   # saniyede bir vuruş
     baslangic: { guc: 14, cev: 8, zeka: 5, day: 12 }
-    seviye_basi: { guc: 2, cev: 1, zeka: 0, day: 2 }
+    seviye_basi: { guc: 1, cev: 1, zeka: 0, day: 1 }  # Yavuz 18.12.2026 (önce 2/1/0/2)
     hp: 160
     hp_seviye_basi: 16   # Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 22; PvP dengesi)
     mp: 40
@@ -30,7 +32,7 @@ siniflar:
     menzil: 2.5
     saldiri_araligi: 1.3   # Yavuz kararı, 16.12.2026 (önce 1.1)
     baslangic: { guc: 9, cev: 14, zeka: 6, day: 9 }
-    seviye_basi: { guc: 1, cev: 2, zeka: 0, day: 1 }
+    seviye_basi: { guc: 0, cev: 1, zeka: 0, day: 1 }  # Yavuz 18.12.2026 (önce 1/2/0/1)
     hp: 130
     hp_seviye_basi: 19   # Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 16)
     zirh_carpani: 1.10   # Claude önerisi 17.12.2026, iç testte ayarlanacak: eşya + Dayanıklılık zırhına %10 (60. sv Göksel +7: 460 → 506)
@@ -45,7 +47,7 @@ siniflar:
     menzil: 14
     saldiri_araligi: 2.0
     baslangic: { guc: 5, cev: 8, zeka: 15, day: 7 }
-    seviye_basi: { guc: 0, cev: 1, zeka: 2, day: 1 }
+    seviye_basi: { guc: 0, cev: 0, zeka: 1, day: 1 }  # Yavuz 18.12.2026 (önce 0/1/2/1)
     hp: 100
     hp_seviye_basi: 11
     mp: 120
@@ -59,7 +61,7 @@ siniflar:
     menzil: 12
     saldiri_araligi: 1.8
     baslangic: { guc: 7, cev: 7, zeka: 13, day: 10 }
-    seviye_basi: { guc: 1, cev: 0, zeka: 2, day: 1 }
+    seviye_basi: { guc: 0, cev: 0, zeka: 1, day: 1 }  # Yavuz 18.12.2026 (önce 1/0/2/1)
     hp: 120
     hp_seviye_basi: 14
     mp: 100
