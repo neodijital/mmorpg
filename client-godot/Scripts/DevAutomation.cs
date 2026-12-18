@@ -188,6 +188,7 @@ public partial class DevAutomation : Node
             else if (a == "--demirci") { await SmithTest(ui, client); return; }
             else if (a == "--skill-ikon") { await SkillIconTest(ui, client); return; }
             else if (a == "--store") { await StoreMenuTest(ui); return; }
+            else if (a == "--duello") { await DuelTest(ui, client); return; }
 
         client.SendChat(ChatChannel.ChatLocal, "Merhaba, burası yakın sohbet!");
         await Wait(1.2); // sunucudaki sohbet bekleme süresi (chat_cooldown) 700 ms
@@ -1553,6 +1554,70 @@ public partial class DevAutomation : Node
         store.EmitSignal(BaseButton.SignalName.Pressed);
         await Wait(0.4);
         await Shot("menu_store_yakinda");
+    }
+
+    // Düello Sezonu: menü → Etkinlikler → Düello penceresi → kayıt → davet → arena (geri sayım, dövüş, sonuç).
+    // Sunucu DIYARLAR_DUELLO_TEST=1 ile, rakip `bot -duello` ile çalışmalı.
+    async Task DuelTest(GameUI ui, GameClient client)
+    {
+        var hud = ui.Hud;
+        bool invited = false;
+        client.OnEventInvite += inv => { if (inv.EventId == "duello") invited = true; };
+        hud.ToggleMenu();
+        await Wait(0.5);
+        await Shot("menu_etkinlikler");
+        MenuTile tile = null;
+        foreach (var n in hud.FindChildren("*", "", true, false))
+            if (n is MenuTile t && t.Caption == "Etkinlikler") tile = t;
+        if (tile == null) throw new Exception("menüde Etkinlikler yok");
+        tile.EmitSignal(BaseButton.SignalName.Pressed);
+        await Wait(1.5);
+        await Shot("etkinlikler_once");
+        hud.Events.OnOpenDuel();
+        await Wait(1.5);
+        await Shot("duello_kayit_once");
+        client.DuelRegister();
+        await Wait(1.5);
+        await Shot("duello_kayitli");
+        hud.DuelWin.Close();
+        hud.Events.Request();
+        await Wait(1.5);
+        await Shot("etkinlikler_katildim");
+        hud.Events.Close();
+
+        for (int i = 0; i < 3000 && !invited; i++) await Wait(0.1);
+        if (!invited) throw new Exception("düello daveti gelmedi");
+        await Wait(1.0);
+        await Shot("duello_davet");
+        if (!hud.EventJoin.Join("duello")) client.ReplyEvent("duello", true);
+        for (int i = 0; i < 100 && !client.InDuel; i++) await Wait(0.1);
+        if (!client.InDuel) throw new Exception("arenaya girilemedi");
+        await Wait(2.0);
+        await Shot("duello_arena_bekleme");
+        for (int i = 0; i < 600 && client.Duel.Phase != "geri_sayim" && client.Duel.Phase != "dovus"; i++) await Wait(0.1);
+        await Shot("duello_geri_sayim");
+        for (int i = 0; i < 300 && client.Duel.Phase != "dovus"; i++) await Wait(0.1);
+        await Wait(4.0);
+        await Shot("duello_dovus");
+        // Rakibe yürü ve skill barındaki düello skill'lerini sırayla kullan.
+        var pc = PlayerCombat.Instance;
+        var foe = Nearest(EntityKind.Player, e => e.EntityId == client.Duel.OpponentId);
+        if (foe != null) { pc.Select(foe); pc.AttackButton(); }
+        for (int k = 0; k < 40 && client.InDuel && client.Duel.Phase == "dovus"; k++)
+        {
+            var sk = GameDB.Skill(client.Duel.Skills[k % client.Duel.Skills.Count]);
+            if (sk != null) pc.UseSkill(sk);
+            await Wait(0.5);
+            if (k == 8) await Shot("duello_dovus_2");
+        }
+        for (int i = 0; i < 2400 && client.InDuel && client.Duel.Phase != "sonuc"; i++) await Wait(0.1);
+        await Shot("duello_sonuc");
+        for (int i = 0; i < 300 && client.InDuel; i++) await Wait(0.1);
+        await Wait(2.0);
+        await Shot("duello_sonrasi");
+        hud.DuelWin.Request();
+        await Wait(1.5);
+        await Shot("duello_pencere_sonrasi");
     }
 
     async Task QuestLogTest(GameUI ui, GameClient client)

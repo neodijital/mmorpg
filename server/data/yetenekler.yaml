@@ -634,3 +634,91 @@ yetenekler:
     sure: 10
     tekrar: 2
     aciklama: "8 m alandaki dostlar 10 sn boyunca 2 sn'de bir saldırı × 0,5 iyileşir."
+
+  # ======== Düello Sezonu'nun ortak skill seti (Yavuz kurgusu 17.12.2026; duello.yaml → skiller) ========
+  # sinif: duello. Sınıfı yok: maçta herkesin skill barına aynı sırayla otomatik gelir, oyuncu skill seçmez. Maç dışında
+  # kullanılamaz. Değerler duello.yaml → degerler ile birlikte dengelendi (saldırı 400, can 9000; ortalama maç ~1,5 dk).
+  - kod: duello_vurus
+    ad: Düello Vuruşu
+    sinif: duello
+    seviye: 1
+    mp: 0
+    bekleme: 4      # Claude önerisi 17.12.2026, iç testte ayarlanacak
+    menzil: 3
+    tur: hasar
+    ikon_tipi: hasar
+    ikon: lorc/crossed-swords
+    alan: tek
+    carpan: 1.5     # Claude önerisi 17.12.2026, iç testte ayarlanacak
+    aciklama: "Temel saldırı: saldırı × 1,5."
+  - kod: duello_atilis
+    ad: Atılış
+    sinif: duello
+    seviye: 1
+    mp: 0
+    bekleme: 20     # Claude önerisi 17.12.2026, iç testte ayarlanacak
+    menzil: 15
+    tur: hasar
+    ikon_tipi: hareket
+    ikon: delapouite/charging
+    alan: tek
+    carpan: 1.4
+    hareket: atil
+    aciklama: "Yaklaşma: 15 m içindeki rakibe atılır, saldırı × 1,4."
+  - kod: duello_sersemletme
+    ad: Sersemletme
+    sinif: duello
+    seviye: 1
+    mp: 0
+    bekleme: 15     # Claude önerisi 17.12.2026, iç testte ayarlanacak
+    menzil: 3
+    tur: hasar
+    ikon_tipi: kontrol
+    ikon: delapouite/shield-bash
+    alan: tek
+    carpan: 1.2
+    etkiler:
+      - { tur: sersem, sure: 2 }
+    aciklama: "Saldırı × 1,2; rakip 2 sn sersemler."
+  - kod: duello_kalkan
+    ad: Kalkan
+    sinif: duello
+    seviye: 1
+    mp: 0
+    bekleme: 25     # Claude önerisi 17.12.2026, iç testte ayarlanacak
+    menzil: 0
+    tur: guclendirme
+    ikon_tipi: savunma
+    ikon: lorc/checked-shield
+    alan: tek
+    carpan: 0
+    etkiler:
+      - { tur: kalkan, carpan: 2, sure: 10, kime: kendi }
+    aciklama: "10 sn boyunca saldırı × 2 kadar hasar emen kalkan."
+  - kod: duello_iyilestirme
+    ad: İyileştirme
+    sinif: duello
+    seviye: 1
+    mp: 0
+    bekleme: 20     # Claude önerisi 17.12.2026, iç testte ayarlanacak
+    menzil: 0
+    tur: iyilestirme
+    ikon_tipi: iyilestirme
+    ikon: delapouite/healing
+    alan: tek
+    carpan: 1.5
+    aciklama: "Kendini saldırı × 1,5 kadar iyileştirir (maçta hep kendine)."
+  - kod: duello_ani_hasar
+    ad: Ani Darbe
+    sinif: duello
+    seviye: 1
+    mp: 0
+    bekleme: 15     # Claude önerisi 17.12.2026, iç testte ayarlanacak
+    menzil: 3
+    tur: hasar
+    ikon_tipi: hasar
+    ikon: lorc/bleeding-wound
+    alan: tek
+    carpan: 3.0     # Claude önerisi 17.12.2026, iç testte ayarlanacak
+    ek_kritik: 0.2
+    aciklama: "Ani hasar: saldırı × 3,0, kritik şansı +%20."

@@ -83,6 +83,13 @@ namespace Mmo.Net
         /// Yardımcı (peri) sahibinin bir sandığını topladı: peri sandığa uçar.
         public event Action<CompanionPickup> OnCompanionPickup;
         public event Action<GateListResponse> OnGateList;
+        /// Düello Sezonu (0.64.0): kayıt/turnuva bilgisi ve maçtaki durum. Duel null ya da Active false = maçta değilsin.
+        public event Action<DuelInfo> OnDuelInfo;
+        public DuelState Duel { get; private set; }
+        public bool InDuel => Duel != null && Duel.Active;
+        public event Action<DuelState> OnDuelState;
+        /// Etkinlikler penceresi: bütün etkinlikler (katıldıkların önce, sonra yaklaşanlar).
+        public event Action<EventList> OnEventList;
         public event Action<PvpRankingResponse> OnPvpRanking;
 
         NetConnection _login;
@@ -302,6 +309,12 @@ namespace Mmo.Net
         /// Geçit taşının listesini iste (yanıt OnGateList).
         public void GateList() => SendGame(new Envelope { GateListReq = new GateListRequest() });
 
+        /// Düello Sezonu bilgisi (yanıt OnDuelInfo) ve kayıt (yanıt yine OnDuelInfo, Message dolu).
+        public void DuelInfo() => SendGame(new Envelope { DuelInfoReq = new DuelInfoRequest() });
+        public void DuelRegister() => SendGame(new Envelope { DuelRegisterReq = new DuelRegisterRequest() });
+        /// Etkinlik listesi (yanıt OnEventList).
+        public void EventList() => SendGame(new Envelope { EventListReq = new EventListRequest() });
+
         /// Listeden seçilen haritaya git (geçidin yanında).
         public void GateTravel(int mapId) => SendGame(new Envelope { GateTravelReq = new GateTravelRequest { MapId = mapId } });
 
@@ -352,6 +365,7 @@ namespace Mmo.Net
                     Party = null;
                     OnPartyState?.Invoke(null);
                     Trade = null; // yeni girişte açık takas kalmaz
+                    Duel = null;
                     OnTradeState?.Invoke(null);
                     Data = env.GameData;
                     OnGameData?.Invoke(Data);
@@ -383,6 +397,12 @@ namespace Mmo.Net
                 case Envelope.PayloadOneofCase.CompanionPickup: OnCompanionPickup?.Invoke(env.CompanionPickup); break;
                 case Envelope.PayloadOneofCase.EventInvite: OnEventInvite?.Invoke(env.EventInvite); break;
                 case Envelope.PayloadOneofCase.GateListResp: OnGateList?.Invoke(env.GateListResp); break;
+                case Envelope.PayloadOneofCase.DuelInfo: OnDuelInfo?.Invoke(env.DuelInfo); break;
+                case Envelope.PayloadOneofCase.EventList: OnEventList?.Invoke(env.EventList); break;
+                case Envelope.PayloadOneofCase.DuelState:
+                    Duel = env.DuelState;
+                    OnDuelState?.Invoke(Duel);
+                    break;
                 case Envelope.PayloadOneofCase.PvpRankingResp: OnPvpRanking?.Invoke(env.PvpRankingResp); break;
                 case Envelope.PayloadOneofCase.EventStatus: OnEventStatus?.Invoke(env.EventStatus); break;
                 case Envelope.PayloadOneofCase.EventNotice: OnEventNotice?.Invoke(env.EventNotice); break;

@@ -58,6 +58,10 @@ func (w *World) learnMount(p *Player, slot int, it *gamedata.Item) {
 
 func (w *World) handleMountToggle(p *Player, req *pb.MountToggleRequest) {
 	now := time.Now()
+	if p.duel != nil {
+		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "düello maçında binek kullanılamaz")
+		return
+	}
 	id := req.MountId
 	if id == "" || id == p.Mount {
 		if p.Mount != "" {

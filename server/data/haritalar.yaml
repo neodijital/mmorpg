@@ -275,3 +275,32 @@ haritalar:
         - { tur: dag, x: 583, z: 441, yaricap: 42, yukseklik: 90 }
         - { tur: dag, x: 599, z: 462, yaricap: 42, yukseklik: 90 }
         - { tur: dag, x: 609, z: 486, yaricap: 42, yukseklik: 90 }
+
+  # Düello Arenası (Düello Sezonu, Yavuz kurgusu 17.12.2026; duello.yaml). Geçidi yok: oyuncu yalnız maç davetini kabul
+  # edince gelir, maç bitince geldiği yere döner. Her maç haritanın ayrı bir örneğinde (oda) oynanır.
+  # Arenanın kendisi Yavuz'un verdiği Tripo modeli (client-godot/Harita/duello_arena.glb; tools/meshy/arena_hazirla.py):
+  # yuvarlak taş dövüş zemini girişin (giris) tam üstündedir, yürünen daire duello.yaml → arena.yaricap. Zemin, giriş
+  # düzlüğünde (yükseklik 0) durur; çevresindeki çukur (ozel: cukur) modelin lavlı ayağının görünmesi için.
+  # Yol arenanın içinden geçmesin diye arena haritanın ortasında değil (bölgelerde yol x = 512'den geçer).
+  - kod: duello_arena
+    id: 10
+    ad: Düello Arenası
+    seviye: "35-60"
+    giris: [300, 512]
+    zemin: "#2a1c18"
+    agac: ""
+    kaya: "#3a2a24"
+    sis: "#3a1810"
+    sik: 0
+    model: { ad: duello_arena, x: 300, z: 512, y: 0.08 }
+    arazi:
+      engebe: 1
+      dag: 60
+      dag_kalinlik: 300
+      tepe: 0
+      ic_dag: 0
+      yayla: 0
+      cukur: 0
+      tohum: 101
+      ozel:
+        - { tur: cukur, x: 300, z: 512, yaricap: 120, yukseklik: 12 }

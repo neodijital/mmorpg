@@ -88,6 +88,9 @@ func (w *World) tradeBlock(p, o *Player) string {
 }
 
 func (w *World) handleTradeRequest(p *Player, req *pb.TradeRequest) {
+	if p.duel != nil {
+		return
+	}
 	var t *Player
 	if req.TargetId != 0 {
 		t = w.players[req.TargetId]

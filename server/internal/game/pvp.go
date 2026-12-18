@@ -96,6 +96,9 @@ func (w *World) canHurtPlayer(a, b *Player, now time.Time) bool {
 	if a == nil || b == nil || a == b || a.Dead || b.Dead {
 		return false
 	}
+	if a.duel != nil || b.duel != nil { // Düello Sezonu: yalnız aynı maçın rakibine, dövüş aşamasında (ırk fark etmez)
+		return duelFighting(a, b)
+	}
 	if a.Faction == pb.Faction_FACTION_NONE || b.Faction == pb.Faction_FACTION_NONE || a.Faction == b.Faction || a.inst != b.inst {
 		return false
 	}
@@ -123,6 +126,7 @@ func (w *World) pvpDamage(att, v *Player, amount int32, now time.Time) {
 	f.hpBefore = hp
 	f.by[att.Name] += amount
 	v.pvpKiller = att
+	w.duelHit(att, amount)
 	w.damagePlayer(v, amount, now) // ölürse killPlayer → pvpDeath ölüm logunu yazar
 	v.pvpKiller = nil
 	if !v.Dead {

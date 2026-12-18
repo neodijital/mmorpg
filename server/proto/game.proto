@@ -508,6 +508,7 @@ message SkillDef {
   int32 power_tier = 16;
   float multiplier = 17;      // carpan (saldırının katı)
   float pvp_multiplier = 18;  // oyunculara karşı çarpan (0: multiplier)
+  bool duel = 19;             // Düello Sezonu'nun ortak skill'i (sınıfı yok; yalnız maçta skill barına gelir)
 }
 
 message MonsterDef {
@@ -691,6 +692,14 @@ message MapDef {
   bool pvp = 19;                  // ırklar arası PvP haritası: öbür ırka saldırılır (kurgu 16.1)
   int32 pvp_min_level = 20;       // PvP haritasına giriş ve saldırı için en az seviye
   repeated CastleDef camps = 21;  // PvP haritasında ırk kamplarının surları (haritalar.yaml → kamp_suru); istemci 0.44.0+
+  MapModel model = 22;            // haritaya konan hazır model (Düello Arenası); istemci 0.64.0+
+}
+
+// Haritaya konan hazır model (client-godot/Harita/<name>.glb): pos'a (dünya koordinatı) zemin yüksekliğine konur.
+message MapModel {
+  string name = 1;
+  Vec2 pos = 2;
+  float y = 3;      // zemin yüksekliğine eklenecek (m)
 }
 
 // Haritanın arazi tarifi. Koordinatlar HARİTANIN KENDİ koordinatıdır (0..size); dünya koordinatı = min.x + x.
@@ -1291,5 +1300,85 @@ message Envelope {
     // yardımcı / peri (190-191)
     CompanionToggleRequest companion_toggle_req = 190;
     CompanionPickup companion_pickup = 191;
+    // Düello Sezonu (200-209)
+    DuelInfoRequest duel_info_req = 200;
+    DuelInfo duel_info = 201;
+    DuelRegisterRequest duel_register_req = 202;
+    DuelState duel_state = 203;
+    // Etkinlikler penceresi (210-211)
+    EventListRequest event_list_req = 210;
+    EventList event_list = 211;
   }
+}
+
+// ---- Düello Sezonu (Yavuz kurgusu 17.12.2026; server/data/duello.yaml, server/internal/game/duel.go) ----
+// Haftalık 1'e 1 eleme turnuvası. Kayıt menüden (Etkinlikler → Düello Sezonu); eşleşme kesinleşince sistem her maçı
+// turun iki saatinden birine yerleştirir. Maç saati gelince iki oyuncuya EventInvite (event_id "duello") gider;
+// kabul eden arenaya (her maç ayrı oda) ışınlanır. Maçta sınıf yok: herkes turnuvanın aynı değerleri ve aynı skill
+// setiyle (SkillDef.duel) dövüşür.
+
+message DuelInfoRequest {}
+message DuelRegisterRequest {}
+
+message DuelMatchInfo {
+  int32 round = 1;          // 1..N
+  string round_name = 2;    // "1. tur", "Yarı final", "Final", "3.lük maçı"
+  string a = 3;             // oyuncu adı ("" : boş / tur atlayan)
+  string b = 4;
+  int64 time_ms = 5;        // maç saati (Unix ms)
+  string winner = 6;        // "" : henüz oynanmadı
+  string note = 7;          // "gelmedi", "tur atladı", "süre doldu" ...
+}
+
+message DuelInfo {
+  string name = 1;
+  string phase = 2;           // kayit | turnuva | bitti | kapali
+  string phase_text = 3;      // insanın okuyacağı durum satırı
+  int64 reg_close_ms = 4;     // kayıt kapanışı
+  int64 next_season_ms = 5;   // sonraki sezonun kaydının açılışı
+  int32 min_level = 6;
+  int32 entrants = 7;
+  bool registered = 8;
+  bool can_register = 9;
+  string rules = 10;          // kurallar ve ödüller (birkaç satır)
+  repeated DuelMatchInfo my_matches = 11;  // oyuncunun bu sezondaki maçları (sıradaki dahil)
+  repeated string podium = 12;             // "1. Ad", "2. Ad", "3. Ad" (biten sezonun ya da geçen sezonun)
+  repeated DuelMatchInfo round_matches = 13; // şu anki turun maçlarından bir kısmı (en fazla 30)
+  string message = 14;        // kayıt cevabı (hata ya da "kaydın alındı")
+}
+
+// Maçtaki oyuncunun durumu (arenadayken her değişimde; active=false: maç bitti, arenadan çıktı).
+message DuelState {
+  bool active = 1;
+  string phase = 2;            // bekleme (rakip bekleniyor) | geri_sayim | dovus | sonuc
+  int64 phase_ends_ms = 3;     // bu aşamanın bitişi
+  uint32 opponent_id = 4;      // rakibin varlık numarası (arenadaysa)
+  string opponent = 5;
+  string round_name = 6;
+  string text = 7;             // sonuç ya da bilgi satırı
+  repeated string skills = 8;  // maçta skill barına gelen ortak skill'ler (sırasıyla)
+}
+
+
+// ---- Etkinlikler penceresi (Yavuz isteği 18.12.2026; menü → Etkinlikler) ----
+// Önce oyuncunun katıldığı / kayıtlı olduğu etkinlikler, sonra yaklaşanlar en yakından itibaren.
+message EventListRequest {}
+
+message EventListEntry {
+  string id = 1;             // etkinlik kodu ("duello": Düello Sezonu)
+  string name = 2;
+  string description = 3;
+  string map_name = 4;
+  int64 start_ms = 5;        // başlangıç (sürüyorsa başladığı an; bilinmiyorsa 0)
+  int64 end_ms = 6;          // sürüyorsa bitiş
+  int32 min_level = 7;
+  int32 max_level = 8;       // 0: üst sınır yok
+  bool joined = 9;           // katıldığın / kayıtlı olduğun etkinlik
+  bool running = 10;         // şu an sürüyor
+  string info = 11;          // kısa durum ("Şu an içindesin", "Maçın Çarşamba 20:20, rakibin X" ...)
+  string days = 12;          // hangi günler ("Her gün", "Pzt, Çar, Cum, Paz")
+}
+
+message EventList {
+  repeated EventListEntry entries = 1;
 }

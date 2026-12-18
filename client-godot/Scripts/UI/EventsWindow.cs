@@ -1,0 +1,261 @@
+// Etkinlikler penceresi ve Düello Sezonu (istemci 0.64.0).
+// Etkinlikler (Yavuz isteği 18.12.2026): menü → Etkinlikler. Önce katıldığın / kayıtlı olduğun etkinlikler, sonra
+// yaklaşanlar en yakından itibaren (sunucu: server/internal/game/events_list.go).
+// Düello Sezonu (Yavuz kurgusu 17.12.2026): haftalık 1'e 1 eleme turnuvası. Kayıt, maçların ve turun eşleşmeleri bu
+// pencerede; maç saati gelince davet kenardaki simgeyle gelir. Maçtayken üstte DuelBanner sayaç ve rakibi gösterir,
+// skill barına turnuvanın ortak skill'leri gelir (HudScreen.SetupSkills). Sunucu: server/internal/game/duel.go.
+
+using System;
+using System.Globalization;
+using Godot;
+using Mmo.Net.Proto;
+
+public partial class EventsWindow : GameWindow
+{
+    VBoxContainer _list;
+    Label _info;
+    EventList _last;
+    public Action OnOpenDuel;
+
+    public EventsWindow() : base("Etkinlikler", new Vector2(1200, 900))
+    {
+        _info = UiKit.Label(Body, "Katıldıkların önce, sonra yaklaşan etkinlikler en yakından itibaren.", UiTheme.FontSmall - 2, UiTheme.TextDim);
+        _info.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _list = Scroll(Body);
+        Client.OnEventList += l =>
+        {
+            _last = l;
+            Refresh();
+        };
+    }
+
+    public void Request()
+    {
+        _last = null;
+        Open();
+        Client.EventList();
+    }
+
+    static readonly CultureInfo Tr = new CultureInfo("tr-TR");
+
+    /// "Bugün 21:00", "Yarın 14:00", "Cumartesi 21:00" (İstanbul saati).
+    public static string When(long ms)
+    {
+        if (ms <= 0) return "";
+        // Etkinlik saatleri sunucuda İstanbul saatiyle yazılır (gün/saat metni); tarih de aynı saat diliminde (UTC+3, yaz saati yok).
+        var tr = TimeSpan.FromHours(3);
+        var t = DateTimeOffset.FromUnixTimeMilliseconds(ms).ToOffset(tr).DateTime;
+        var today = DateTimeOffset.UtcNow.ToOffset(tr).Date;
+        string day = t.Date == today ? "Bugün" : t.Date == today.AddDays(1) ? "Yarın" : t.ToString("dddd", Tr);
+        return $"{day} {t:HH\\:mm}";
+    }
+
+    static string Left(long ms)
+    {
+        var s = (ms - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()) / 1000;
+        if (s <= 0) return "";
+        if (s < 3600) return $"{s / 60 + 1} dk sonra";
+        if (s < 86400) return $"{s / 3600} sa {s % 3600 / 60} dk sonra";
+        return $"{s / 86400} gün sonra";
+    }
+
+    public override void Refresh()
+    {
+        if (!Visible) return;
+        ClearChildren(_list);
+        if (_last == null)
+        {
+            UiKit.Label(_list, "Liste yükleniyor…", UiTheme.FontSmall, UiTheme.TextDim);
+            return;
+        }
+        bool header = false, upcoming = false;
+        foreach (var e in _last.Entries)
+        {
+            if (e.Joined && !header)
+            {
+                header = true;
+                UiKit.Label(_list, "Katıldıkların", UiTheme.FontSmall, UiTheme.Accent);
+            }
+            if (!e.Joined && !upcoming)
+            {
+                upcoming = true;
+                UiKit.Label(_list, "Yaklaşan etkinlikler", UiTheme.FontSmall, UiTheme.Accent);
+            }
+            AddRow(e);
+        }
+        if (_last.Entries.Count == 0) UiKit.Label(_list, "Şu an planlı etkinlik yok.", UiTheme.FontSmall, UiTheme.TextDim);
+    }
+
+    void AddRow(EventListEntry e)
+    {
+        var box = new PanelContainer();
+        var sb = UiTheme.Box(e.Joined ? new Color(0.16f, 0.13f, 0.06f, 0.95f) : UiTheme.PanelLight, 14);
+        if (e.Joined)
+        {
+            sb.BorderColor = UiTheme.Accent;
+            sb.SetBorderWidthAll(2);
+        }
+        box.AddThemeStyleboxOverride("panel", sb);
+        _list.AddChild(box);
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", 16);
+        box.AddChild(row);
+        var text = new RichTextLabel
+        {
+            BbcodeEnabled = true, FitContent = true, ScrollActive = false,
+            SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore,
+        };
+        text.AddThemeFontSizeOverride("normal_font_size", UiTheme.FontSmall);
+        string lv = e.MinLevel > 0 ? (e.MaxLevel > 0 ? $"Sv {e.MinLevel}-{e.MaxLevel}" : $"Sv {e.MinLevel}+") : "";
+        string when = e.Running ? "[color=#7fe07f]Şu an sürüyor[/color]" : e.StartMs > 0 ? $"[color=#ffe3a0]{When(e.StartMs)}[/color] [color=#a0a4ad]({Left(e.StartMs)})[/color]" : "";
+        text.Text = $"[b][color=#ffb060]{UiKit.EscapeBb(e.Name)}[/color][/b]  {when}\n" +
+                    $"[color=#9fd8ff]{UiKit.EscapeBb(e.MapName)}[/color]  [color=#a0a4ad]{lv} · {UiKit.EscapeBb(e.Days)}[/color]" +
+                    (string.IsNullOrEmpty(e.Info) ? "" : $"\n[color=#e8e6df]{UiKit.EscapeBb(e.Info)}[/color]") +
+                    (string.IsNullOrEmpty(e.Description) ? "" : $"\n[color=#8a8e96]{UiKit.EscapeBb(e.Description)}[/color]");
+        row.AddChild(text);
+        if (e.Id == "duello")
+        {
+            var b = SmallButton(row, "Aç", () => OnOpenDuel?.Invoke(), UiTheme.AccentDark);
+            b.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        }
+    }
+}
+
+public partial class DuelWindow : GameWindow
+{
+    Label _phase, _msg;
+    Button _register;
+    VBoxContainer _list;
+    DuelInfo _last;
+
+    public DuelWindow() : base("Düello Sezonu", new Vector2(1200, 940))
+    {
+        _phase = UiKit.Label(Body, "", UiTheme.FontSmall, UiTheme.Text);
+        _phase.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", 16);
+        Body.AddChild(row);
+        _register = SmallButton(row, "Kayıt ol", () => Client.DuelRegister(), new Color(0.2f, 0.5f, 0.25f));
+        _register.CustomMinimumSize = new Vector2(240, 70);
+        _msg = UiKit.Label(row, "", UiTheme.FontSmall - 2, UiTheme.Accent);
+        _msg.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        _msg.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _list = Scroll(Body);
+        Client.OnDuelInfo += d =>
+        {
+            _last = d;
+            if (!string.IsNullOrEmpty(d.Message)) GameUI.Instance?.Toast(d.Message, 4);
+            Refresh();
+        };
+    }
+
+    public void Request()
+    {
+        Open();
+        Client.DuelInfo();
+    }
+
+    public override void Refresh()
+    {
+        if (!Visible) return;
+        ClearChildren(_list);
+        var d = _last;
+        if (d == null)
+        {
+            _phase.Text = "Yükleniyor…";
+            _register.Visible = false;
+            _msg.Text = "";
+            return;
+        }
+        TitleLabel.Text = d.Name;
+        _phase.Text = d.PhaseText;
+        _register.Visible = d.Phase == "kayit" && !d.Registered;
+        _register.Disabled = !d.CanRegister;
+        _msg.Text = d.Registered && d.Phase == "kayit" ? "Kayıtlısın. Kura çekilince maç saatin burada ve sohbette yazar."
+            : d.Phase == "kayit" && !d.CanRegister ? $"Kayıt için en az {d.MinLevel}. seviye gerekir." : d.Message;
+
+        if (d.MyMatches.Count > 0)
+        {
+            Section("Maçların");
+            foreach (var m in d.MyMatches) MatchRow(m, true);
+        }
+        if (d.RoundMatches.Count > 0)
+        {
+            Section("Bu turun eşleşmeleri");
+            foreach (var m in d.RoundMatches) MatchRow(m, false);
+        }
+        if (d.Podium.Count > 0)
+        {
+            Section(d.Phase == "bitti" ? "Bu sezonun ilk üçü" : "Geçen sezonun ilk üçü");
+            UiKit.Label(_list, string.Join("   ", d.Podium), UiTheme.FontSmall, new Color(1f, 0.85f, 0.4f));
+        }
+        Section("Kurallar ve ödüller");
+        var rules = UiKit.Label(_list, d.Rules, UiTheme.FontSmall - 4, UiTheme.TextDim);
+        rules.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+    }
+
+    void Section(string t) => UiKit.Label(_list, t, UiTheme.FontSmall, UiTheme.Accent);
+
+    void MatchRow(DuelMatchInfo m, bool mine)
+    {
+        var text = new RichTextLabel
+        {
+            BbcodeEnabled = true, FitContent = true, ScrollActive = false,
+            SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore,
+        };
+        text.AddThemeFontSizeOverride("normal_font_size", UiTheme.FontSmall - 2);
+        string a = string.IsNullOrEmpty(m.A) ? "[color=#8a8e96]?[/color]" : UiKit.EscapeBb(m.A);
+        string b = string.IsNullOrEmpty(m.B) ? "[color=#8a8e96]?[/color]" : UiKit.EscapeBb(m.B);
+        string res = string.IsNullOrEmpty(m.Winner) ? $"[color=#ffe3a0]{EventsWindow.When(m.TimeMs)}[/color]"
+            : m.Winner == "-" ? "[color=#ff7a6a]ikisi de elendi[/color]" : $"[color=#7fe07f]Kazanan: {UiKit.EscapeBb(m.Winner)}[/color]";
+        string note = string.IsNullOrEmpty(m.Note) ? "" : $" [color=#8a8e96]({UiKit.EscapeBb(m.Note)})[/color]";
+        text.Text = $"[color=#9fd8ff]{UiKit.EscapeBb(m.RoundName)}[/color]  {a} - {b}  ·  {res}{note}";
+        _list.AddChild(text);
+    }
+}
+
+/// Maçtayken ekranın üstünde: tur, rakip, aşama ve kalan süre.
+public partial class DuelBanner : PanelContainer
+{
+    Label _text;
+    DuelState _st;
+
+    public DuelBanner()
+    {
+        var sb = UiTheme.Box(new Color(0.16f, 0.05f, 0.04f, 0.88f), 14);
+        sb.BorderColor = new Color(1f, 0.45f, 0.25f);
+        sb.SetBorderWidthAll(2);
+        sb.SetCornerRadiusAll(12);
+        AddThemeStyleboxOverride("panel", sb);
+        MouseFilter = MouseFilterEnum.Ignore;
+        _text = UiKit.Label(this, "", UiTheme.FontSmall + 2, new Color(1f, 0.85f, 0.6f), HorizontalAlignment.Center);
+        Visible = false;
+    }
+
+    public void Set(DuelState st)
+    {
+        _st = st != null && st.Active ? st : null;
+        Visible = _st != null;
+        Update();
+    }
+
+    void Update()
+    {
+        if (_st == null) return;
+        long left = Math.Max(0, (_st.PhaseEndsMs - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + 999) / 1000);
+        string clock = $"{left / 60}:{left % 60:00}";
+        string line = _st.Phase switch
+        {
+            "bekleme" => $"Rakibin bekleniyor · {clock}",
+            "geri_sayim" => $"Başlıyor: {left}",
+            "dovus" => $"Dövüş! · {clock}",
+            _ => _st.Text,
+        };
+        _text.Text = $"{_st.RoundName} · Rakibin {_st.Opponent}\n{line}";
+    }
+
+    public override void _Process(double delta)
+    {
+        if (Visible) Update();
+    }
+}

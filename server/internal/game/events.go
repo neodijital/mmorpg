@@ -271,6 +271,10 @@ func (w *World) handleEventReply(p *Player, req *pb.EventReply) {
 	if !req.Accept {
 		return
 	}
+	if req.EventId == duelEventID {
+		w.duelAccept(p) // Düello Sezonu maç daveti (duel.go)
+		return
+	}
 	ev := w.eventByCode(req.EventId)
 	now := time.Now()
 	switch {

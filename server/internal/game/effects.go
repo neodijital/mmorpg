@@ -224,6 +224,9 @@ func (w *World) applyEffect(caster *Player, target *Entity, fx *effects, se game
 	if gamedata.BuffGroup(se.Tur) != "" {
 		// SC ve Şifacı buff'ları: değer genel.yaml → buff'tan; aynı tipten olanlar üst üste binmez.
 		e.value = w.data.Genel.Buff.Value(se.Tur)
+		if se.Oran > 0 && gamedata.BuffGroup(se.Tur) != gamedata.BuffAtak {
+			e.value = se.Oran // eşyanın kendi değeri (Düello Can/Defans SC)
+		}
 		if caster != nil {
 			e.source = caster.ID
 		}

@@ -457,6 +457,8 @@ type Skill struct {
 	Ikon     string `yaml:"ikon"`
 
 	Class pb.CharacterClass `yaml:"-"`
+	// Duel: sinif "duello": Düello Sezonu'nun ortak skill'i (Class CLASS_NONE; yalnız maçta kullanılır, duello.yaml).
+	Duel bool `yaml:"-"`
 	// GucCentigi: hasar skill'inin ikonundaki güç çentiği (1-3), sınıfın hasar skill'leri arasında (DamageTiers).
 	GucCentigi int32 `yaml:"-"`
 }
@@ -804,6 +806,13 @@ type Harita struct {
 	PvP      bool         `yaml:"pvp"`       // ırklar arası PvP haritası (kurgu 16.1; genel.yaml → pvp)
 	Kamplar  [][2]float32 `yaml:"kamplar"`   // PvP haritasında birinci ve ikinci ırkın kampı (haritanın kendi koordinatı)
 	KampSuru Sur          `yaml:"kamp_suru"` // kampların çevresindeki kare surlar (dört yönde kapı); yari 0 = sur yok
+	// Model: haritaya konan hazır model (client-godot/Harita/<ad>.glb), haritanın kendi koordinatında; y zemine eklenir.
+	Model *struct {
+		Ad string  `yaml:"ad"`
+		X  float32 `yaml:"x"`
+		Z  float32 `yaml:"z"`
+		Y  float32 `yaml:"y"`
+	} `yaml:"model"`
 
 	TerrainDef *terrain.Def  `yaml:"-"` // arazi tarifi (istemciye de gider)
 	Terrain    *terrain.Grid `yaml:"-"` // yürünebilirlik ızgarası
@@ -973,6 +982,8 @@ type Item struct {
 	HancerSavunmasi int32 `yaml:"hancer_savunmasi"`
 	// Buff: tur "sc" (buff parşömeni) olan eşyanın kullanılınca koyduğu etki (sc_atak, sc_can, sc_defans).
 	Buff string `yaml:"buff"`
+	// Deger: SC'nin kendi değeri (Düello SC'leri: Can +1000, Defans +100). 0 ise genel.yaml → buff'taki değer.
+	Deger float64 `yaml:"deger"`
 
 	Slot    pb.EquipSlot        `yaml:"-"`
 	Classes []pb.CharacterClass `yaml:"-"`
@@ -1193,6 +1204,7 @@ type Data struct {
 	MapQuests      map[string]*MapQuest
 
 	Binek MountData // binekler.yaml (binek.go)
+	Duel  *Duel     // duello.yaml (duello.go)
 
 	// XPForLevel[L] = L. seviyeyi bitirmek için gereken XP (L = 1..MaxLevel-1).
 	XPForLevel []int64
@@ -1450,6 +1462,9 @@ func Load(dir string) (*Data, error) {
 			continue
 		}
 		pc, ok := classCodes[s.Sinif]
+		if s.Sinif == "duello" {
+			pc, ok, s.Duel = pb.CharacterClass_CLASS_NONE, true, true
+		}
 		if !ok {
 			bad("yetenekler.yaml: %s: sinif %q tanınmıyor", s.Kod, s.Sinif)
 			continue
@@ -1960,6 +1975,7 @@ func Load(dir string) (*Data, error) {
 	d.loadEvents(&ef, bad)
 	d.validateSources(bad)
 	d.loadMounts(bad)
+	d.loadDuel(bad)
 	d.loadMapQuests(qf.HaritaGorevleri, bad)
 
 	if len(errs) > 0 {
@@ -2198,6 +2214,9 @@ func (e *Event) Enabled() bool { return e.Acik == nil || *e.Acik }
 
 // IsEventMap, harita bir etkinlik haritası mı (oraya yalnızca etkinlikle girilir).
 func (d *Data) IsEventMap(h *Harita) bool {
+	if h != nil && d.Duel != nil && d.Duel.Map == h {
+		return true // Düello Arenası (duello.yaml)
+	}
 	for _, e := range d.Events {
 		if e.Map == h {
 			return true

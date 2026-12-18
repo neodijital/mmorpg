@@ -1,0 +1,73 @@
+# Düello Sezonu: haftalık 1'e 1 eleme turnuvası (Yavuz kurgusu 17.12.2026). Kod: server/internal/game/duel.go.
+# Saatler Türkiye saatidir. Değişiklik sunucu yeniden açılınca geçerli olur.
+#
+# - Sezon bir haftadır (pazartesi 00:00 → pazar). Kayıt pazartesi 00:00'da açılır, kayit.bitis_gun/bitis_saat'te kapanır.
+#   Kayıt menüden: Etkinlikler → Düello Sezonu → Kayıt ol. En az min_seviye gerekir.
+#   (Yavuz isteğindeki "aynı cihazdan tek katılım" kuralı şimdilik ertelendi, 17.12.2026.)
+# - Kayıt kapanınca kura rastgele çekilir. Katılımcı sayısı 2'nin kuvveti değilse bazıları ilk turu otomatik geçer.
+#   kayit.en_az_kisi'den az kayıt olursa o hafta sezon yapılmaz.
+# - Tur sayısı katılımcıya göre hesaplanır. Son iki tur (yarı final, final + 3.lük maçı) sabit günlerinde; önceki turlar
+#   "aksamlar"daki tur saatlerine, akşamlara eşit dağıtılarak yerleşir (her akşam en fazla yazılan kadar tur).
+#   Her turun iki saati vardır: sistem maçları iki saate eşit dağıtır ve oyuncuya bildirir; oyuncu saat seçmez
+#   (Yavuz kararı 17.12.2026). Akşamlarda toplam T tur yazılıysa en fazla 2^(T+2) kişi katılabilir; fazlası kayıt olamaz.
+# - Maç saati gelince iki oyuncuya davet gider (ekranın kenarında yanıp sönen simge ve sohbette [Katıl]); giris_sn içinde
+#   kabul eden arenaya ışınlanır. İkisi de gelince hazirlik_sn geri sayım, sonra dövüş. Maç biri ölene kadar, en fazla
+#   mac_sn sürer; süre dolarsa canı yüzde olarak çok kalan kazanır (eşitse çok hasar veren, o da eşitse rastgele).
+# - Süresinde gelmeyen elenir, rakibi tur atlar; ikisi de gelmezse ikisi de elenir (bir sonraki turdaki rakipleri tur atlar).
+# - 3.lük: yarı finalde kaybeden iki oyuncu finalle aynı saatte ayrı maç yapar. Biri gelmezse gelen 3. olur; ikisi de
+#   gelmezse 3.lük ikisinden rastgele birine verilir. Finalde ikisi de gelmezse 1.lik de böyle rastgele verilir.
+# - Maçta sınıf yoktur: herkes "degerler"deki aynı değerlerle girer, karakterin kendi seviyesi, ekipmanı, SC/Şifacı
+#   buff'ları ve sınıf skill'leri kullanılmaz. Skill barına "skiller" (yetenekler.yaml, sinif: duello) otomatik gelir.
+#   Maçta iksir, eşya, binek ve geri dönüş kullanılamaz. Maç bitince karakter maçtan önceki canıyla, buff'larıyla ve
+#   yerinde geri gelir. Maç PvP puanı vermez, ölüm cezası yoktur.
+# - Ödül: her maç galibiyetinde (tur atlamak galibiyet sayılmaz) kazanana odul.galibiyet; sezon sonunda 1., 2., 3.'ye
+#   odul.sira. Çanta doluysa bir sonraki girişte verilir. Aynı kişinin üst üste kazanmasına sınır yok.
+
+acik: true
+ad: Düello Sezonu
+harita: duello_arena
+min_seviye: 35                 # Yavuz kurgusu 17.12.2026
+
+kayit:
+  bitis_gun: sali              # Claude önerisi 17.12.2026 (plan onayı)
+  bitis_saat: "18:00"
+  en_az_kisi: 4                # yarı final ve 3.lük için en az 4
+
+# Önceki turların akşamları. turlar: her tur [birinci saat, ikinci saat]. Bir akşamdaki turlar sırayla oynanır;
+# bir turun ikinci saati ile sonraki turun birinci saati arasında maçın bitmesine yetecek süre olmalı.
+aksamlar:                      # Claude önerisi 17.12.2026 (plan onayı: akşamda en fazla 3 tur)
+  - { gun: sali,     turlar: [["19:00", "19:20"], ["20:00", "20:20"], ["21:00", "21:20"]] }
+  - { gun: carsamba, turlar: [["19:00", "19:20"], ["20:00", "20:20"], ["21:00", "21:20"]] }
+  - { gun: persembe, turlar: [["19:00", "19:20"], ["20:00", "20:20"], ["21:00", "21:20"]] }
+  - { gun: cuma,     turlar: [["19:00", "19:20"], ["20:00", "20:20"], ["21:00", "21:20"]] }
+yari_final: { gun: cumartesi, saatler: ["21:00", "21:20"] }
+final:      { gun: pazar,     saatler: ["21:00", "21:20"] }  # 3.lük maçı da final saatinde, ayrı odada
+
+giris_sn: 180     # maç saatinden sonra arenaya girmek için süre (Claude önerisi 17.12.2026)
+hazirlik_sn: 10   # ikisi de gelince geri sayım
+mac_sn: 180       # Yavuz kurgusu: en fazla 3 dakika
+sonuc_sn: 8       # maç bitince sonuç ekranıyla arenada kalış
+
+# Arenanın yürünen dairesi ve başlangıç yerleri (haritanın kendi koordinatı). İki oyuncu merkezden "baslangic" metre
+# uzakta, karşılıklı uçlarda (doğu-batı) başlar.
+arena: { x: 300, z: 512, yaricap: 18, baslangic: 14 }
+
+# Maçta herkesin değerleri (Claude önerisi 17.12.2026, iç testte ayarlanacak). PvP hasar çarpanı (genel.yaml →
+# pvp.hasar_carpani) burada da uygulanır. Bu değerlerle normal vuruş ~105, Ani Darbe ~385; ortalama maç ~1,5 dk.
+degerler:
+  seviye: 60
+  can: 9000
+  mp: 100
+  saldiri: 400
+  zirh: 200
+  kritik: 0.10
+  ceviklik: 0
+  menzil: 2.5
+  saldiri_araligi: 1.6
+
+# Skill barına sırasıyla gelen ortak set (Yavuz kurgusu: temel saldırı, yaklaşma, sersemletme, kalkan, iyileştirme, ani hasar).
+skiller: [duello_vurus, duello_atilis, duello_sersemletme, duello_kalkan, duello_iyilestirme, duello_ani_hasar]
+
+odul:
+  galibiyet: ["duello_can_sc 1", "duello_defans_sc 1"]   # Yavuz kurgusu 17.12.2026 (değerler esyalar.yaml → deger)
+  sira: ["koruma_tilsimi 5", "koruma_tilsimi 2", "koruma_tilsimi 1"]  # 1., 2., 3.

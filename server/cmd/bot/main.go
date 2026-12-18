@@ -44,6 +44,7 @@ var (
 	flagFight   = flag.Bool("fight", true, "canavarlarla dövüş (kapalıysa sadece dolaşır)")
 	flagRace    = flag.Int("irk", 0, "yeni karakterlerin ırkı: 1 insan, 2 elf (0 = rastgele)")
 	flagParty   = flag.String("parti", "", "bu oyuncuyla parti kur ve peşinden git (boş = parti yok)")
+	flagDuel    = flag.Bool("duello", false, "Düello Sezonu'na kayıt ol, maç davetini kabul et ve maçta rakibe vur (-version 6 ile)")
 )
 
 type counters struct {
@@ -287,6 +288,13 @@ type botState struct {
 	friendIn    bool
 	lastInvite  time.Time
 	partyInvite string // kabul edilecek davetin sahibi
+
+	// Düello Sezonu (-duello)
+	duelRegistered bool
+	duelInvite     bool
+	duel           *pb.DuelState
+	duelSkill      int
+	duelLast       time.Time
 }
 
 type botEnt struct {
@@ -424,6 +432,16 @@ func playConn(ctx context.Context, c *client, st *botState, tx, tz *float32) err
 				st.mu.Unlock()
 			case *pb.Envelope_SkillUsed:
 				stats.skills.Add(1)
+			case *pb.Envelope_EventInvite:
+				if m.EventInvite.EventId == "duello" && *flagDuel {
+					st.mu.Lock()
+					st.duelInvite = true
+					st.mu.Unlock()
+				}
+			case *pb.Envelope_DuelState:
+				st.mu.Lock()
+				st.duel = m.DuelState
+				st.mu.Unlock()
 			case *pb.Envelope_PartyInvite:
 				st.mu.Lock()
 				st.partyInvite = m.PartyInvite.FromName
@@ -488,6 +506,17 @@ func playConn(ctx context.Context, c *client, st *botState, tx, tz *float32) err
 		case now := <-moveTick.C:
 			dt := float32(now.Sub(last).Seconds())
 			last = now
+			if *flagDuel {
+				acts, busy := st.duelActs(now)
+				for _, a := range acts {
+					if err := c.send(a); err != nil {
+						return err
+					}
+				}
+				if busy {
+					continue
+				}
+			}
 			if *flagParty != "" {
 				for _, a := range st.partyActs(now) {
 					if err := c.send(a); err != nil {
@@ -697,4 +726,49 @@ func (st *botState) partyActs(now time.Time) []*pb.Envelope {
 			TargetName: *flagParty}}})
 	}
 	return out
+}
+
+// duelActs (-duello): Düello Sezonu'na kayıt, maç davetini kabul, maçta rakibe saldırı ve ortak skill'ler.
+// busy: maçtayken bot dolaşmaz.
+func (st *botState) duelActs(now time.Time) ([]*pb.Envelope, bool) {
+	st.mu.Lock()
+	defer st.mu.Unlock()
+	var out []*pb.Envelope
+	if !st.duelRegistered {
+		st.duelRegistered = true
+		out = append(out, &pb.Envelope{Payload: &pb.Envelope_DuelRegisterReq{DuelRegisterReq: &pb.DuelRegisterRequest{}}})
+	}
+	if st.duelInvite {
+		st.duelInvite = false
+		out = append(out, &pb.Envelope{Payload: &pb.Envelope_EventReply{EventReply: &pb.EventReply{EventId: "duello", Accept: true}}})
+	}
+	d := st.duel
+	if d == nil || !d.Active {
+		return out, false
+	}
+	if d.Phase != "dovus" || st.dead || now.Sub(st.duelLast) < 1200*time.Millisecond {
+		return out, true
+	}
+	st.duelLast = now
+	opp := st.ents[d.OpponentId]
+	if opp == nil {
+		return out, true
+	}
+	out = append(out, &pb.Envelope{Payload: &pb.Envelope_AttackReq{AttackReq: &pb.AttackRequest{TargetId: d.OpponentId}}})
+	dx, dz := opp.x-st.x, opp.z-st.z
+	dist := float32(math.Sqrt(float64(dx*dx + dz*dz)))
+	if dist > 2 { // rakibe yürü (bir adım)
+		step := min(st.speed*1.1, dist-1.5)
+		st.x += dx / dist * step
+		st.z += dz / dist * step
+		st.yaw = float32(math.Atan2(float64(dx), float64(dz)) * 180 / math.Pi)
+		out = append(out, &pb.Envelope{Payload: &pb.Envelope_MoveReq{MoveReq: &pb.MoveRequest{
+			Position: &pb.Vec2{X: st.x, Z: st.z}, Yaw: st.yaw, Moving: true}}})
+	}
+	if len(d.Skills) > 0 {
+		sk := d.Skills[st.duelSkill%len(d.Skills)]
+		st.duelSkill++
+		out = append(out, &pb.Envelope{Payload: &pb.Envelope_UseSkillReq{UseSkillReq: &pb.UseSkillRequest{SkillId: sk, TargetId: d.OpponentId}}})
+	}
+	return out, true
 }
