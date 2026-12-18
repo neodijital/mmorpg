@@ -144,9 +144,10 @@ public partial class WorldBuilder : Node3D
         bool Blocked(Vector2 p, Nature.Decor d)
         {
             foreach (var (fc, fr) in bigFlats) if (p.DistanceSquaredTo(fc) < fr * fr) return true;
-            // Yollar (şehirde dört yöne, bölgelerde güneyden kuzeye) ve geçitler açık kalsın.
-            if (Mathf.Abs(p.X - center.X) < pathClear) return true;
-            if (city.HasValue && Mathf.Abs(p.Y - center.Y) < pathClear) return true;
+            // Yollar (şehirde dört yöne, bölgelerde güneyden kuzeye) ve geçitler açık kalsın. Yol kenarı süsleri
+            // (küçük taş, çimen tutamı) bu şeride girer: Nature.Scatter onları yolun boyalı kenarına dizer.
+            if (!d.Edge && Mathf.Abs(p.X - center.X) < pathClear) return true;
+            if (!d.Edge && city.HasValue && Mathf.Abs(p.Y - center.Y) < pathClear) return true;
             foreach (var g in gates) if (p.DistanceSquaredTo(g) < 12f * 12f) return true;
             foreach (var (cc, cr) in _camps) if (Mathf.Max(Mathf.Abs(p.X - cc.X), Mathf.Abs(p.Y - cc.Y)) < cr) return true;
             if (!city.HasValue && p.DistanceSquaredTo(entry) < 18f * 18f) return true;
@@ -163,7 +164,13 @@ public partial class WorldBuilder : Node3D
             if (terrain != null && !terrain.WalkableLocal(p.X - area.Position.X, p.Y) && !d.Rock) return true;
             return false;
         }
-        Nature.Scatter(node, th, area, density, seed, rock, Blocked, rings, terrain);
+        // Yol kenarı süsleri yalnız zemin.gdshader'ın boyalı yolu olan haritalarda (hazır modelli adada yol boyası yok).
+        Nature.PathInfo? pathInfo = terrain != null && terrain.HasHeightmap ? null : new Nature.PathInfo
+        {
+            Center = center, Width = th.PathWidth, EastWest = city.HasValue,
+            ZRange = new Vector2(area.Position.Y - 50, area.End.Y + 50),
+        };
+        Nature.Scatter(node, th, area, density, seed, rock, Blocked, rings, terrain, pathInfo);
         // Kızıl Kanyon: yaylaların ve kanyon duvarlarının dibine Meshy kumtaşı sütunları ve kayaları (RockFormations.cs).
         var rockDecor = new Nature.Decor(1f, 1f, 1f) { Rock = true };
         RockFormations.Build(node, mapId, th, area, seed, terrain, p => Blocked(p, rockDecor));

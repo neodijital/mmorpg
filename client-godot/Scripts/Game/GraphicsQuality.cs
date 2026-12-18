@@ -49,6 +49,8 @@ public static class GraphicsQuality
         RenderingServer.DirectionalShadowAtlasSetSize(q == Level.Yuksek ? 4096 : 2048, true);
         // Ortak toon gölgelendiricide kenar parlaklığı ve palet çekme (Stil.cs) düşük ayarda kapalı.
         Stil.KaliteUygula(q == Level.PilTasarrufu);
+        // Zemin normal haritaları (Doga/zemin, ada, sehir.gdshader) yalnız Yüksek'te ve kameraya yakın zeminde okunur.
+        RenderingServer.GlobalShaderParameterSet("zemin_normal", q == Level.Yuksek ? 1f : 0f);
         ApplySun(q);
     }
 

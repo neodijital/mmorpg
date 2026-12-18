@@ -3,7 +3,8 @@
 //   - dört kapıya giden caddeler büyük düz taş, iki yanında koyu granit bordür,
 //   - ortada daire meydan: taşlar halka halka döşeli, ortada sekiz köşeli yıldız, aralarında pirinç (altın sarısı) şeritler,
 //   - surların dibinde çimen şeritleri (taş kenarlı); kapıların önü açık.
-// Telefon için: piksel başına en çok 5 doku okuması (yalnız o yerdeki katman okunur).
+// Telefon için: yalnız o yerdeki katman okunur; Pil ve Dengeli'de piksel başına en çok 4 doku okuması. Normal
+// haritaları (_n) yalnız Yüksek kademede ve kameraya 45 m'den yakın zeminde okunur (en çok 6; Doga/arazi_ortak.gdshaderinc).
 // Işık: ortak toon stili, arazi için geniş bant geçişli (Stil/toon_ortak.gdshaderinc, TOON_YUMUSAK).
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
@@ -46,7 +47,9 @@ void fragment() {
 	float nSm = texture(noise_tex, p * 0.11 + 0.5).r;
 
 	vec3 col;
-	vec3 nT;
+	vec3 nT = vec3(0.0, 0.0, 1.0);
+	// Normal haritaları yalnız Yüksek kademede yakında (kN > 0); yoksa düz ve hiç okunmaz.
+	float kN = zemin_normal_yakin(wpos, CAMERA_POSITION_WORLD);
 	float rough = 0.85;
 	float spec = 0.35;
 	float metal = 0.0;
@@ -71,7 +74,7 @@ void fragment() {
 		float ring = floor(r / ringW);
 		uv.x += ring * 0.37;
 		col = textureGrad(slab, uv, dx, dy).rgb * slab_tint;
-		nT = nrm_unpack(textureGrad(slab_n, uv, dx, dy));
+		if (kN > 0.0) nT = nrm_unpack(textureGrad(slab_n, uv, dx, dy));
 		col *= 0.93 + 0.1 * mod(ring, 2.0);
 		// Halka normallerini döndür (dokunun u'su teğet, v'si yarıçap yönünde).
 		vec2 tdir = vec2(-sin(ang), cos(ang)), rdir = vec2(cos(ang), sin(ang));
@@ -84,7 +87,8 @@ void fragment() {
 			vec2 q2 = abs(rot2(d, 0.785398));
 			float sd = min(max(q1.x, q1.y), max(q2.x, q2.y)) - 3.6;   // < 0: yıldızın içi
 			vec3 g = texture(granite, p / 4.0).rgb;
-			vec3 gn = nrm_unpack(texture(granite_n, p / 4.0));
+			vec3 gn = vec3(0.0, 0.0, 1.0);
+			if (kN > 0.0) gn = nrm_unpack(texture(granite_n, p / 4.0));
 			vec3 marble = g * vec3(1.25, 1.18, 1.05);
 			vec3 dark = g * vec3(0.42, 0.42, 0.47);
 			col = mix(marble, dark, smoothstep(-0.04, 0.04, sd));
@@ -112,7 +116,7 @@ void fragment() {
 		// Cadde: büyük taşlar, kenarında granit bordür.
 		vec2 uv = (ax < az ? p.yx : p) / 3.6;
 		col = texture(slab, uv).rgb * slab_tint * 0.95;
-		nT = nrm_unpack(texture(slab_n, uv));
+		if (kN > 0.0) nT = nrm_unpack(texture(slab_n, uv));
 		if (ax < az) nT = vec3(-nT.y, -nT.x, nT.z);
 		float curb = smoothstep(hw - 0.1, hw, axis);
 		if (curb > 0.0) {
@@ -124,7 +128,7 @@ void fragment() {
 		vec2 ug = p / 3.0;
 		col = texture(grass, ug).rgb * vec3(0.62, 0.76, 0.46);
 		col *= 0.85 + nBig * 0.3;
-		nT = nrm_unpack(texture(grass_n, ug));
+		if (kN > 0.0) nT = nrm_unpack(texture(grass_n, ug));
 		rough = 0.95;
 		spec = 0.2;
 		float curb = smoothstep(lawn_w - 0.05, lawn_w + 0.05, edgeIn);
@@ -138,7 +142,7 @@ void fragment() {
 		// Her yer: arnavut kaldırımı.
 		vec2 uv = p / 2.6;
 		col = texture(cobble, uv).rgb * cobble_tint;
-		nT = nrm_unpack(texture(cobble_n, uv));
+		if (kN > 0.0) nT = nrm_unpack(texture(cobble_n, uv));
 		rough = 0.9;
 	}
 
@@ -146,7 +150,7 @@ void fragment() {
 	col *= 0.88 + nBig * 0.22;
 	col *= mix(0.78, 1.0, smoothstep(0.0, 4.0, edgeIn));
 
-	vec3 N = nrm_top(nT, vec3(0.0, 1.0, 0.0), 1.0);
+	vec3 N = nrm_top(nT, vec3(0.0, 1.0, 0.0), kN);
 	ALBEDO = stil_renk(col, 0.12);
 	ROUGHNESS = rough;
 	SPECULAR = spec;

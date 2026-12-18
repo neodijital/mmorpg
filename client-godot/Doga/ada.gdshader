@@ -2,7 +2,9 @@
 // olarak kullanılır: hangi yerin çimen, toprak, kaya, kar ya da göl olduğunu ve büyük renk farklarını o söyler.
 // Yakından görünen ayrıntı dünya koordinatıyla döşenen gerçek dokulardan (Doga/Zemin, CC0) gelir:
 // çimen (iki doku karışık), toprak lekeleri, dik yamaçta kaya, dağ başında kar, göllerde parlak su.
-// Telefon için: düz çimende 6 doku okuması; toprak/kaya/kar/su yalnız gereken yerde okunur (dallanma).
+// Telefon için: düz çimende 5 doku okuması; toprak/kaya/kar/su yalnız gereken yerde okunur (dallanma). Normal
+// haritaları (çimen, toprak, kaya) yalnız Yüksek kademede ve kameraya 45 m'den yakın zeminde okunur (+1 her biri;
+// Doga/arazi_ortak.gdshaderinc → zemin_normal). Pil ve Dengeli'de en kötü yer 10 okuma.
 // Işık: ortak toon stili, arazi için geniş bant geçişli (Stil/toon_ortak.gdshaderinc, TOON_YUMUSAK).
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx, cull_disabled;
@@ -70,7 +72,10 @@ void fragment() {
 	vec3 g1 = texture(grass_a, ug).rgb;
 	vec3 g2 = texture(grass_b, rot2(p, 0.8) / (tile_grass * 1.7)).rgb;
 	vec3 col = mix(g1, g2 * vec3(1.0, 0.97, 0.85), smoothstep(0.35, 0.7, nMid) * 0.6) * grass_tint;
-	vec3 nT = nrm_unpack(texture(grass_a_n, ug));
+	// Normal haritaları yalnız Yüksek kademede yakında (kN > 0); yoksa düz (0, 0, 1) ve hiç okunmaz.
+	float kN = zemin_normal_yakin(wpos, CAMERA_POSITION_WORLD);
+	vec3 nT = vec3(0.0, 0.0, 1.0);
+	if (kN > 0.0) nT = nrm_unpack(texture(grass_a_n, ug));
 	float rough = 0.95;
 	float spec = 0.25;
 
@@ -80,7 +85,7 @@ void fragment() {
 		// Kenar: toprak çimenin arasından kırpık çıksın (dokunun parlaklığına göre).
 		float edge = smoothstep(0.25, 0.75, wDirt + (luma(dc) - 0.35) * 0.9);
 		col = mix(col, dc, edge);
-		nT = mix(nT, nrm_unpack(texture(dirt_n, ud)), edge);
+		if (kN > 0.0) nT = mix(nT, nrm_unpack(texture(dirt_n, ud)), edge);
 	}
 
 	// Büyük ölçekli renk farkları haritadan (koyu ormanlık yerler, sararmış çayırlar).
@@ -89,7 +94,7 @@ void fragment() {
 	col *= mix(vec3(1.0), macroMul, macro_tint * (1.0 - wDirt * 0.6));
 	col *= 0.82 + nBig * 0.16 + nMid * 0.2;
 
-	vec3 N = nrm_top(nT, wn, normal_strength);
+	vec3 N = nrm_top(nT, wn, normal_strength * kN);
 
 	if (wRock > 0.01) {
 		// Kaya: dik yüzde yandan (baskın eksen), düzde üstten yansıt.
@@ -98,9 +103,12 @@ void fragment() {
 		vec2 ur = mix(p, uvSide, step(0.5, side)) / tile_rock;
 		vec3 rc = texture(rock, ur).rgb * vec3(0.92, 0.92, 0.90);
 		rc *= mix(1.0, clamp(luma(m) / 0.45, 0.6, 1.4), 0.4);
-		vec3 rn = nrm_unpack(texture(rock_n, ur));
-		vec3 rN = side > 0.5 ? normalize(wn + (abs(wn.x) > abs(wn.z) ? vec3(0.0, rn.y, rn.x) : vec3(rn.x, rn.y, 0.0)) * 0.9)
-		                     : nrm_top(rn, wn, 0.9);
+		vec3 rN = wn;
+		if (kN > 0.0) {
+			vec3 rn = nrm_unpack(texture(rock_n, ur));
+			rN = side > 0.5 ? normalize(wn + (abs(wn.x) > abs(wn.z) ? vec3(0.0, rn.y, rn.x) : vec3(rn.x, rn.y, 0.0)) * 0.9 * kN)
+			                : nrm_top(rn, wn, 0.9 * kN);
+		}
 		col = mix(col, rc, wRock);
 		N = normalize(mix(N, rN, wRock));
 		spec = mix(spec, 0.35, wRock);
