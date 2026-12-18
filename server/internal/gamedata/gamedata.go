@@ -258,9 +258,9 @@ type Genel struct {
 type BuffKurali struct {
 	ScSureDk    float64 `yaml:"sc_sure_dk"`    // dakika; buff parşömenleri (Atak/Defans/Can SC ve düello sürümleri)
 	SkillSureDk float64 `yaml:"skill_sure_dk"` // dakika; Şifacı'nın Kutsama ve Koruma Duası buff'ları
-	AtakOrani float64 `yaml:"atak_orani"` // Atak SC: fiziksel saldırı bu oranda artar (0.10 = %10)
-	Can       int32   `yaml:"can"`        // Can SC ve Şifacı Can buff'ı: azami cana eklenen
-	Defans    int32   `yaml:"defans"`     // Defans SC ve Şifacı Defans buff'ı: defansa (zırh) eklenen
+	AtakOrani   float64 `yaml:"atak_orani"`    // Atak SC: fiziksel saldırı bu oranda artar (0.10 = %10)
+	Can         int32   `yaml:"can"`           // Can SC ve Şifacı Can buff'ı: azami cana eklenen
+	Defans      int32   `yaml:"defans"`        // Defans SC ve Şifacı Defans buff'ı: defansa (zırh) eklenen
 }
 
 // Duration: buff etkisinin süresi (saniye): SC'ler sc_sure_dk, Şifacı buff'ları skill_sure_dk.
