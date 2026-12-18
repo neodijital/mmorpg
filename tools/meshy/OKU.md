@@ -118,6 +118,20 @@ kaydeder, depoya koymadan önce `quality=85` JPEG'e küçült (PIL). `.jpg.impor
 Nereye konduklarını `Scripts/Game/RockFormations.cs` seçer (yalnız 4. harita); küçük kayalar ayrıca `Nature.cs`'teki kanyon
 temasının `Decors` listesinde. Kontrol: `godot --path client-godot -- --oto-test --cikti=/tmp/ekran --kaya` (sunucu açıkken).
 
+Aynı betik Tripo/Meshy `.glb` de alır: doku yerine `-` verilirse renk dokusu modelin kendi malzemesinden okunur
+(`python kizil_kaya.py -- "wooden well.glb" - cikti Kit_Kuyu 4000`). Yavuz'un Tripo süsleri (kadim ağaç, ağaç kemer, totem,
+kuyu, çit, fıçı, bank, kaya) böyle yapıldı; çiftlik avlularını `Scripts/Game/Homesteads.cs` dizer.
+
+## Silah sayfası (`silah_kit.py`)
+
+Birkaç silahın tek mesh'te yan yana durduğu Tripo "fantasy weapon" gibi sayfalar kutuyla ayrılır (önden bakış: x sağ, z yukarı;
+parçalar `kitsplit.py ... list` ile görülür), yan yana eğik duran ikiz silahlar `egik=k,c,sol|sag` ile:
+
+```
+python silah_kit.py -- <sayfa.fbx> <basecolor.png> cikti "kilic_runlu:0.17,0.6,0.5,1.1:4000" "hancer_yesil:-0.6,-0.17,-0.1,0.5:3000:egik=0.45,-0.47,sol"
+python silah_hazirla.py cikti/kilic_runlu.glb kilic_runlu.glb -1 profil
+```
+
 ## Ağaç ve çimen (`cards.py`)
 
 Meshy'nin bitki modelleri çok ağır (ağaç 1,5-3 milyon üçgen) ve yaprakları birbirinden kopuk olduğu için üçgen

@@ -170,6 +170,9 @@ public partial class WorldBuilder : Node3D
         // Kızıl Kanyon: yaylaların ve kanyon duvarlarının dibine Meshy kumtaşı sütunları ve kayaları (RockFormations.cs).
         var rockDecor = new Nature.Decor(1f, 1f, 1f) { Rock = true };
         RockFormations.Build(node, mapId, th, area, seed, terrain, p => Blocked(p, rockDecor));
+        // Çayırlar: kalenin çevresinde küçük çiftlik avluları (kuyu, tahta çit, fıçı, taş bank; Homesteads.cs).
+        var farmDecor = new Nature.Decor(1f, 1f, 1f);
+        Homesteads.Build(node, mapId, th, area, seed, terrain, p => Blocked(p, farmDecor));
         return node;
     }
 

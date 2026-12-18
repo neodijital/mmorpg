@@ -60,3 +60,21 @@ Kullanılan modeller (61 adet): BirchTree_1 BirchTree_2 BirchTree_3 BirchTree_De
 1. Yalnızca CC0 (tercih) veya CC-BY olanları al; CC-BY ise yazarı bu dosyaya ve oyunun emeği geçenler kısmına yaz.
 2. Bu dosyaya satır ekle: dosya, asıl ad, yazar, kaynak bağlantısı, lisans.
 3. Doku 1024 px'i geçmesin; model birkaç bin üçgeni geçmesin (telefon).
+
+## Yavuz'un Tripo süsleri (Aralık 2026, istemci 0.68.0)
+
+Tripo3D'de Yavuz'un hesabıyla üretildi; `tools/meshy/kizil_kaya.py` ile `Kit_` OBJ'ye çevrildi (en büyük boyu 1, 1024 px doku).
+
+| Dosya | Tripo adı | Üçgen | Nerede |
+|---|---|---|---|
+| `Kit_KadimAgac` | ancient tree | 7000 | Çayırlar, Orman (Nature.cs, ağaç) |
+| `Kit_AgacKemer` | tree arch | 5000 | Orman, Bataklık (Nature.cs) |
+| `Kit_Sunak` | fantasy totem ("sunak") | 4000 | Bataklık, Kızıl Kanyon (Nature.cs, seyrek) |
+| `Kit_Kaya` | rock boulder | 2000 | Çayırlar, Orman, Bataklık (Nature.cs, kaya) |
+| `Kit_Kuyu` | wooden well | 4000 | Çayırlar'daki çiftlik avluları (Homesteads.cs) |
+| `Kit_TahtaCit` | wooden fence | 2500 | çiftlik avluları |
+| `Kit_Fici` | wooden barrel | 940 | çiftlik avluları |
+| `Kit_TasBank` | stone bench | 2500 | çiftlik avluları |
+
+Alınmayanlar: "geçit" (stone archway; dokusu yüzlerce küçük parçadan oluşuyor, oyunda alaca kamuflaj gibi görünüyor) ve
+"stone pavement" (tek döşeme taşı, model eğik gelmiş; zeminde yol dokusu zaten var).

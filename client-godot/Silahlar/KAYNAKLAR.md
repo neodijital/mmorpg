@@ -48,4 +48,20 @@ nadir/unique eşyada kenarda eşyanın rengi belirir.
 | `topuz_buz.glb` | Priest Mace Ice | Sağlıkçı | Mithril Topuz |
 | `topuz_kizil.glb` | Priest Mace Red | Sağlıkçı | Magma Topuzu |
 
+## Yavuz'un Tripo silahları (Aralık 2026, istemci 0.68.0)
+
+Tripo3D'de Yavuz'un hesabıyla üretildi. "fantasy weapon" altı silahlık tek bir sayfa (tek mesh) olarak geldi;
+`tools/meshy/silah_kit.py` kutularla (ikiz hançerde eğik kesimle) silah silah ayırdı, sonra `silah_hazirla.py ... -1`.
+≤ 4000 üçgen, 512 px doku, boyanmaz.
+
+| Dosya | Ne | Sınıf | Kullanan eşyalar |
+|---|---|---|---|
+| `kilic_runlu.glb` | mor taşlı rünlü kılıç | Savaşçı | Rünlü Kılıç |
+| `balta_kizil.glb` | kızıl kristalli kara balta | Savaşçı | (henüz yok: oyunda bu baltaya uyan eşya yok) |
+| `hancer_yesil.glb` | yeşil bıçaklı hançer (ikiz hançerin biri) | Çevik | Akrep İğnesi Hançer |
+| `hancer_kor.glb` | kor çatlaklı kara uzun hançer ("çevik silah") | Çevik | Efsane Suikastçı Hançeri |
+| `cekic_safir.glb` | safir taşlı savaş çekici | Sağlıkçı | Usta Çekici Topuz |
+| `topuz_altin.glb` | turuncu kristalli altın topuz | Sağlıkçı | Altın Kakmalı Topuz |
+| `asa_yesil.glb` | ak kristalli kara asa | Büyücü | Cadı Asası |
+
 Rogue Bow Hunter ve Rogue Bow Noble (yaylar) eklenmedi: oyunda yay kullanan sınıf ve yay eşyası yok.

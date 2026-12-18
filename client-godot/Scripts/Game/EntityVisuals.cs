@@ -55,7 +55,8 @@ public partial class MonsterView : Node3D
         float Boy = 0f, string Yol = null, bool Doku = false);
 
     // Modellerin dosyadaki boyu (m): domuz 1,0; çekiçli goblin 1,2; çürük zombi 2,0; kara cam muhafız 1,9; kurt 1,3; ayı 1,6; örümcek 0,9; goblin 1,4; taş dev 3,0;
-    // alev kartalı 1,6; kara cam akrebi 0,9; harpi 1,8; ateş semenderi 0,7; trol 2,0; ork savaşçısı 1,8; ork okçusu 1,7.
+    // alev kartalı 1,6; kara cam akrebi 0,9; harpi 1,8; ateş semenderi 0,7; trol 2,0; ork savaşçısı 1,8; ork okçusu 1,7;
+    // taş golem 2,0; ogre 2,0; kobra 0,9.
     static readonly System.Collections.Generic.Dictionary<string, ModelInfo> Models = new()
     {
         ["yaban_domuzu"] = new("yaban_domuzu", 1.0f, "dort"),
@@ -89,6 +90,14 @@ public partial class MonsterView : Node3D
         ["curuk_zombi"] = new("curuk_zombi", 0.95f, "iki"),
         ["kara_cam_muhafiz"] = new("kara_cam_muhafiz", 0.85f, "iki"),
         ["kara_cam_kolosu"] = new("kara_cam_muhafiz", 0.85f, "iki", new Color(0.8f, 0.75f, 0.95f)),
+        // Aralık 2026 dördüncü paket (Yavuz'un Tripo modelleri, istemci 0.68.0): taş golem (dosyada 2,0 m),
+        // ogre (2,0 m), kobra (başı kalkık, 0,9 m). Kül Dağları'nın golem/devleri taş golemin renk tonlarıdır.
+        ["komur_golemi"] = new("tas_golem", 1.0f, "iki", new Color(0.62f, 0.6f, 0.58f)),
+        ["lav_golemi"] = new("tas_golem", 1.0f, "iki", new Color(1.3f, 0.82f, 0.62f)),
+        ["lav_devi"] = new("tas_golem", 1.0f, "iki", new Color(1.35f, 0.74f, 0.52f)),
+        ["volkan_devi"] = new("tas_golem", 1.0f, "iki", new Color(0.82f, 0.62f, 0.55f)),
+        ["kul_devi"] = new("ogre", 1.0f, "iki", new Color(0.78f, 0.77f, 0.76f)),
+        ["su_yilani"] = new("kobra", 1.4f, "bocek", new Color(0.62f, 0.95f, 1.05f)),
         // Jungle etkinliğinin yaratıkları (istemci 0.47.0): var olan modeller orman/çamur tonlarında.
         ["jungle_kertenkele"] = new("ates_semenderi", 1.4f, "dort", new Color(0.55f, 1.15f, 0.5f)),
         ["jungle_orumcek"] = new("dev_orumcek", 1.0f, "bocek", new Color(0.6f, 1.1f, 0.55f)),
