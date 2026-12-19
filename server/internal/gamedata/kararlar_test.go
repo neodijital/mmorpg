@@ -403,6 +403,10 @@ func TestKarar_PvPDengesi(t *testing.T) {
 	if s := sk["kahraman_vurusu"]; s.Carpan != 3.0 || s.PvpCarpan != 3.3 {
 		t.Errorf("Kahraman Vuruşu: canavara 3.0, PvP 3.3: %v / %v", s.Carpan, s.PvpCarpan)
 	}
+	// 19.12.2026 (Yavuz: devam): Güçlü Darbe hedefin aldığı iyileştirmeyi 6 sn %30 azaltır.
+	if e := sk["guclu_darbe"].Etkiler; len(e) != 1 || e[0].Tur != FxHealTaken || e[0].Oran != -0.3 || e[0].Sure != 6 {
+		t.Errorf("Güçlü Darbe: iyilestirme_azaltma -0.3, 6 sn olmalı: %+v", e)
+	}
 	if s := sk["guclu_darbe"]; s.Carpan != 1.8 || s.PvpCarpan != 2.5 {
 		t.Errorf("Güçlü Darbe: canavara 1.8, PvP 2.5: %v / %v", s.Carpan, s.PvpCarpan)
 	}
@@ -467,8 +471,8 @@ func TestKarar_PvPDengesi(t *testing.T) {
 // Çevik PvP dengesi (Yavuz isteği 17.12.2026): Gölge Vuruşu oyunculara 2,0; Çevik can/sv 19, zırh × 1,10.
 func TestKarar_CevikPvPDengesi(t *testing.T) {
 	d := loadRepo(t)
-	if s := d.Skills["golge_vurusu"]; s.Carpan != 2.5 || s.PvpCarpan != 2.0 {
-		t.Errorf("Gölge Vuruşu: canavara 2.5, oyuncuya 2.0: %v / %v", s.Carpan, s.PvpCarpan)
+	if s := d.Skills["golge_vurusu"]; s.Carpan != 2.5 || s.PvpCarpan != 1.7 {
+		t.Errorf("Gölge Vuruşu: canavara 2.5, oyuncuya 1.7 (19.12.2026; önce 2.0): %v / %v", s.Carpan, s.PvpCarpan)
 	}
 	c := d.Classes[pb.CharacterClass_CLASS_ROGUE]
 	if c.HPSeviyeBasi != 19 || c.ZirhCarpani != 1.10 {
