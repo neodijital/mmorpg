@@ -206,6 +206,10 @@ func (w *World) handleTradeOffer(p *Player, req *pb.TradeSetOffer) {
 			w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "O yuva boş.")
 			return
 		}
+		if st.Wear > 0 {
+			w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, wearMsg)
+			return
+		}
 		if count <= 0 || count > st.Count {
 			count = st.Count
 		}

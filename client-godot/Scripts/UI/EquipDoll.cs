@@ -185,7 +185,11 @@ public partial class EquipDoll : PanelContainer
         if (inv != null)
             foreach (var eq in inv.Equipped)
             {
-                if (_slots.TryGetValue(eq.Slot, out var s)) s.Set(eq.ItemId, 1, eq.Plus);
+                if (_slots.TryGetValue(eq.Slot, out var s))
+                {
+                    s.Set(eq.ItemId, 1, eq.Plus);
+                    s.Wear = eq.Wear;
+                }
                 if (eq.Slot == EquipSlot.EquipWeapon) (wpn, wplus) = (eq.ItemId, eq.Plus);
             }
         if (c != null) _view.Setup(c.Class, c.Faction);
@@ -198,6 +202,6 @@ public partial class EquipDoll : PanelContainer
     {
         var s = _slots[slot];
         if (string.IsNullOrEmpty(s.ItemId)) return;
-        GameUI.Instance?.Hud?.Popup?.Show(s.ItemId, 1, new[] { ("Çıkar", (Action)(() => Client.Unequip(slot))) }, s.Plus, compare: false);
+        GameUI.Instance?.Hud?.Popup?.Show(s.ItemId, 1, new[] { ("Çıkar", (Action)(() => Client.Unequip(slot))) }, s.Plus, compare: false, wear: s.Wear);
     }
 }

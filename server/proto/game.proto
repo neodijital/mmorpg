@@ -468,12 +468,14 @@ message ItemStack {
   string item_id = 2;
   int32 count = 3;
   int32 plus = 4;   // yükseltme seviyesi (+0 … +10)
+  int32 wear = 5;   // aşınma, on binde (0 sağlam, 10000 kırık; genel.yaml → tamir). 0.95.0+
 }
 
 message EquippedItem {
   EquipSlot slot = 1;
   string item_id = 2;
   int32 plus = 3;
+  int32 wear = 4;   // aşınma, on binde (0 sağlam, 10000 kırık). 0.95.0+
 }
 
 message InventoryState {
@@ -613,6 +615,27 @@ message GameData {
   int32 bow_attack_interval_ms = 66;
   // Ortak bekleme (genel.yaml → dovus.ortak_bekleme, ms): istemci skill klibini bu süreye sığacak kadar hızlandırır.
   int32 global_cooldown_ms = 67;
+  RepairConfig repair = 68;         // tamir (genel.yaml → tamir); yoksa ya da enabled değilse tamir kapalı
+}
+
+// Tamir (genel.yaml → tamir; Yavuz kararı 19.12.2026). Giyilen silah ve zırhlar canavar kestikçe ve ölünce aşınır;
+// aşınma on bindedir (ItemStack.wear, EquippedItem.wear). Kırık (10000) eşyanın saldırısı/zırhı sayılmaz.
+// Ücret = eşyanın değeri × fee_ratio × (1 + plus_factor × artı) × aşınma / 10000 (yukarı yuvarlanır).
+message RepairConfig {
+  bool enabled = 1;
+  double fee_ratio = 2;
+  double plus_factor = 3;
+  int32 max_wear = 4;        // 10000
+  int32 warn_wear = 5;       // bu aşınmadan itibaren istemci uyarır
+}
+
+// Demirci'nin yanında giyilen ve çantadaki bütün aşınmış eşyaları tamir et.
+message RepairRequest {}
+message RepairResponse {
+  ResultCode result = 1;
+  string message = 2;
+  int64 cost = 3;            // ödenen Gold
+  int32 repaired = 4;        // tamir edilen eşya sayısı
 }
 
 // Yardımcı türü (peri): binek gibi çağrılır, oyuncunun yanında uçar, sahibinin sandıklarını kendiliğinden toplar.
@@ -1564,6 +1587,9 @@ message Envelope {
     ClanRoleRequest clan_role_req = 269;
     ClanDonateRequest clan_donate_req = 270;
     ClanShopBuyRequest clan_shop_buy_req = 271;
+    // tamir (Demirci)
+    RepairRequest repair_req = 272;
+    RepairResponse repair_resp = 273;
   }
 }
 

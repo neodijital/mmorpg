@@ -140,6 +140,45 @@ public static class GameDB
     public static long UpgradeFee(ItemDef it, int target) =>
         Upgrade == null || it == null ? 0 : (long)System.Math.Round(it.Price * Upgrade.FeeRatio * target, System.MidpointRounding.AwayFromZero);
 
+    // ---- Tamir (çanta penceresinden, her yerde; genel.yaml → tamir) ----
+
+    public static RepairConfig Repair => Data?.Repair is { Enabled: true } r ? r : null;
+
+    /// Tek eşyanın tamir ücreti; sunucudaki TamirKurali.RepairFee ile aynı formül.
+    public static long RepairFee(ItemDef it, int plus, int wear)
+    {
+        var r = Repair;
+        if (r == null || it == null || wear <= 0 || r.MaxWear <= 0) return 0;
+        wear = System.Math.Min(wear, r.MaxWear);
+        double f = it.Price * r.FeeRatio * (1 + r.PlusFactor * plus) * wear / r.MaxWear;
+        return System.Math.Max(1, (long)System.Math.Ceiling(f - 1e-9));
+    }
+
+    /// Giyilen ve çantadaki bütün aşınmış eşyaların toplam tamir ücreti ve sayısı.
+    public static (long cost, int count) RepairQuote()
+    {
+        var inv = NetworkManager.Instance?.Client?.Inventory;
+        long cost = 0;
+        int n = 0;
+        if (inv == null || Repair == null) return (0, 0);
+        foreach (var e in inv.Equipped)
+            if (e.Wear > 0 && !string.IsNullOrEmpty(e.ItemId)) { cost += RepairFee(Item(e.ItemId), e.Plus, e.Wear); n++; }
+        foreach (var s in inv.Items)
+            if (s.Wear > 0 && !string.IsNullOrEmpty(s.ItemId)) { cost += RepairFee(Item(s.ItemId), s.Plus, s.Wear); n++; }
+        return (cost, n);
+    }
+
+    /// Bilgi kartındaki sağlamlık satırı (BBCode); aşınmayan ya da hiç aşınmamış eşyada boş.
+    public static string WearLine(int wear)
+    {
+        var r = Repair;
+        if (r == null || wear <= 0 || r.MaxWear <= 0) return "";
+        if (wear >= r.MaxWear) return $"[color={Bad}]Kırık: saldırısı ve defansı sayılmıyor. Çantandan tamir et.[/color]";
+        int left = System.Math.Max(1, (int)System.Math.Floor(100.0 * (r.MaxWear - wear) / r.MaxWear));
+        string c = r.WarnWear > 0 && wear >= r.WarnWear ? Bad : Dim;
+        return $"[color={c}]Sağlamlık: %{left}[/color]";
+    }
+
     /// Artının taban saldırıya/zırha eklediği toplam yüzde.
     public static int PlusBonus(int plus)
     {

@@ -185,6 +185,9 @@ func (w *World) transfer(src *Inventory, si int, dst *Inventory, di int, count i
 	if count <= 0 || count > s.Count {
 		count = s.Count
 	}
+	if s.Wear > 0 && (src != dst || di < 0) {
+		return "Aşınmış eşya bankaya konamaz; önce Demirci'de tamir ettir."
+	}
 	if di < 0 {
 		placed := dst.AddPlus(w.data, s.ID, count, s.Plus)
 		if placed == 0 {
@@ -199,7 +202,7 @@ func (w *World) transfer(src *Inventory, si int, dst *Inventory, di int, count i
 	d := dst.Slots[di]
 	switch {
 	case d.ID == "":
-		dst.Slots[di] = Slot{ID: s.ID, Count: count, Plus: s.Plus}
+		dst.Slots[di] = Slot{ID: s.ID, Count: count, Plus: s.Plus, Wear: s.Wear}
 		src.Take(si, count)
 	case d.ID == s.ID && d.Plus == 0 && s.Plus == 0 && it.Yigin > 1 && d.Count < it.Yigin:
 		n := min(count, it.Yigin-d.Count)

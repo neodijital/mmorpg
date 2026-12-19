@@ -288,6 +288,7 @@ type Genel struct {
 	Stat      StatKurali  `yaml:"stat"`
 	Sifa      SifaKurali  `yaml:"sifa"`
 	Yay       YayKurali   `yaml:"yay"`
+	Tamir     TamirKurali `yaml:"tamir"`
 }
 
 // YayKurali: Çevik'in Okçu yolu (kurgu 4.1). Yay takılıyken normal saldırının menzili ve aralığı; bir okun gövdesinin
@@ -299,6 +300,30 @@ type YayKurali struct {
 	// DurmaSuresi: yaylı oyuncu son adımından bu kadar saniye geçmeden ok atamaz (normal vuruş ve yay skill'leri;
 	// Kaçış Atışı hariç). 0: koşarken de atar.
 	DurmaSuresi float64 `yaml:"durma_suresi"`
+}
+
+// MaxWear: aşınmanın tavanı (on binde); bu değerdeki eşya kırıktır.
+const MaxWear = 10000
+
+// TamirKurali: eşya aşınması ve tamir (genel.yaml → tamir). Aşınma on bindedir (0 sağlam, MaxWear kırık).
+type TamirKurali struct {
+	Acik        bool    `yaml:"acik"`
+	KesimAsinma int     `yaml:"kesim_asinma"` // ödül alınan her canavar kesiminde giyilen eşyalara
+	OlumAsinma  int     `yaml:"olum_asinma"`  // canavara ölünce giyilen eşyalara
+	UcretOrani  float64 `yaml:"ucret_orani"`
+	ArtiCarpani float64 `yaml:"arti_carpani"`
+	UyariEsigi  int     `yaml:"uyari_esigi"`
+}
+
+// RepairFee: aşınmış eşyanın tamir ücreti = değer × ucret_orani × (1 + arti_carpani × artı) × aşınma / MaxWear
+// (yukarı yuvarlanır; aşınma varsa en az 1).
+func (t TamirKurali) RepairFee(it *Item, plus, wear int) int64 {
+	if it == nil || wear <= 0 {
+		return 0
+	}
+	wear = min(wear, MaxWear)
+	f := float64(it.Fiyat) * t.UcretOrani * (1 + t.ArtiCarpani*float64(plus)) * float64(wear) / MaxWear
+	return max(1, int64(math.Ceil(f-1e-9)))
 }
 
 // SifaKurali: şifa gücü ve Zekâ şartlı skill'ler (Sağlıkçı'nın iki yolu, kurgu 4.1). Açıklamalar genel.yaml → sifa.
@@ -2139,6 +2164,9 @@ func Load(dir string) (*Data, error) {
 	}
 	if g.PvP.IyilestirmeCarpani == 0 {
 		g.PvP.IyilestirmeCarpani = 1
+	}
+	if t := g.Tamir; t.KesimAsinma < 0 || t.OlumAsinma < 0 || t.UcretOrani < 0 || t.ArtiCarpani < 0 || t.UyariEsigi < 0 || t.UyariEsigi > MaxWear {
+		bad("genel.yaml: tamir: değerler eksi olamaz, uyari_esigi en fazla %d", MaxWear)
 	}
 	if g.PvP.IksirCarpani == 0 {
 		g.PvP.IksirCarpani = 1

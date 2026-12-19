@@ -342,6 +342,9 @@ func (w *World) rewardPartyKill(pt *Party, killer *Player, m *Monster) {
 	def := m.def
 	n := len(share)
 	cfg := w.partyCfg()
+	for _, mb := range share {
+		w.wearGear(mb, w.data.Genel.Tamir.KesimAsinma)
+	}
 
 	// XP: toplam = XP × (1 + bonus × (n − 1)), eşit bölünür; her üyenin seviye farkı ayrı uygulanır.
 	total := float64(m.xp) * (1 + cfg.XPBonusUyeBasina*float64(n-1))

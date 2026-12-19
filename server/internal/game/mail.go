@@ -179,6 +179,9 @@ func (w *World) checkMail(p *Player, req *pb.MailSendRequest) string {
 		if it.Count < 0 || int(it.Count) > p.inv.Slots[it.Slot].Count {
 			return "Postaya konan eşyanın adedi yanlış."
 		}
+		if p.inv.Slots[it.Slot].Wear > 0 {
+			return wearMsg
+		}
 	}
 	return ""
 }

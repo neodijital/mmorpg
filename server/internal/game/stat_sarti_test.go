@@ -106,7 +106,7 @@ func round(f float64) int32 { return int32(f + 0.5) }
 func TestRemovedWeaponsMigrate(t *testing.T) {
 	w := testWorld()
 	slots, _ := json.Marshal([]savedSlot{{S: 0, ID: "celik_kilic", N: 1, P: 4}, {S: 1, ID: "kucuk_can_iksiri", N: 5}})
-	equip, _ := json.Marshal(map[string]string{"silah": equipValue("sert_kilic", 7)})
+	equip, _ := json.Marshal(map[string]string{"silah": equipValue("sert_kilic", 7, 0)})
 	inv, _, dropped := LoadInventory(w.data, 10, slots, equip)
 	if len(dropped) != 0 {
 		t.Fatalf("hiçbir eşya düşmemeli: %v", dropped)

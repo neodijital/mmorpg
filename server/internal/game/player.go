@@ -245,6 +245,7 @@ func (w *World) killPlayer(p *Player) {
 		w.pvpDeath(killer, p, p.diedAt)
 		return
 	}
+	w.wearGear(p, w.data.Genel.Tamir.OlumAsinma) // canavara ölüm eşyaları aşındırır (PvP ölümünde kayıp yok)
 	msg := "Öldün."
 	if p.Level >= o.CezaBaslangicSeviyes && o.XPKayipOrani > 0 {
 		loss := int64(math.Round(float64(w.data.XPNeeded(p.Level)) * o.XPKayipOrani))
@@ -306,6 +307,7 @@ func (w *World) rewardKill(p *Player, m *Monster) {
 	w.sendSystem(p, fmt.Sprintf("%s öldü: +%d XP", def.Ad, xp))
 	w.addXP(p, xp)
 	w.questKill(p, def.Kod)
+	w.wearGear(p, w.data.Genel.Tamir.KesimAsinma)
 
 	got := w.rollDrops(p, m)
 	for _, ic := range got {

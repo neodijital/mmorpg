@@ -188,11 +188,11 @@ func (w *World) equip(p *Player, slot int, it *gamedata.Item) {
 	if es == pb.EquipSlot_EQUIP_NONE {
 		es = gamedata.SlotsFor(it.Slot)[0] // hepsi doluysa ilkinin yerine
 	}
-	old, oldPlus := p.inv.Equip[es], p.inv.EquipPlus[es]
-	p.inv.Equip[es], p.inv.EquipPlus[es] = it.Kod, p.inv.Slots[slot].Plus
+	old, oldPlus, oldWear := p.inv.Equip[es], p.inv.EquipPlus[es], p.inv.EquipWear[es]
+	p.inv.Equip[es], p.inv.EquipPlus[es], p.inv.EquipWear[es] = it.Kod, p.inv.Slots[slot].Plus, p.inv.Slots[slot].Wear
 	p.inv.Slots[slot] = Slot{}
 	if old != "" {
-		p.inv.Slots[slot] = Slot{ID: old, Count: 1, Plus: oldPlus} // eskisi aynı yuvaya
+		p.inv.Slots[slot] = Slot{ID: old, Count: 1, Plus: oldPlus, Wear: oldWear} // eskisi aynı yuvaya
 	}
 	p.invDirty = true
 	w.recalc(p)
@@ -218,8 +218,8 @@ func (w *World) handleUnequip(p *Player, req *pb.UnequipRequest) {
 		w.sendError(p, pb.ResultCode_ERR_INVENTORY_FULL, "envanterin dolu")
 		return
 	}
-	p.inv.Slots[free] = Slot{ID: p.inv.Equip[es], Count: 1, Plus: p.inv.EquipPlus[es]}
-	p.inv.Equip[es], p.inv.EquipPlus[es] = "", 0
+	p.inv.Slots[free] = Slot{ID: p.inv.Equip[es], Count: 1, Plus: p.inv.EquipPlus[es], Wear: p.inv.EquipWear[es]}
+	p.inv.Equip[es], p.inv.EquipPlus[es], p.inv.EquipWear[es] = "", 0, 0
 	p.invDirty = true
 	w.recalc(p)
 }
@@ -402,6 +402,10 @@ func (w *World) gameDataMsg() *pb.Envelope {
 	gd.Upgrade = &pb.UpgradeConfig{MaxPlus: int32(u.EnYuksek), SuccessPercent: u.Basari, BonusPercent: u.Kazanc,
 		BurnFrom: int32(u.YanmaBaslangici), FeeRatio: u.UcretOrani, Types: u.Turler,
 		CharmItem: u.KorumaTilsimi}
+	if t := d.Genel.Tamir; t.Acik {
+		gd.Repair = &pb.RepairConfig{Enabled: true, FeeRatio: t.UcretOrani, PlusFactor: t.ArtiCarpani,
+			MaxWear: gamedata.MaxWear, WarnWear: int32(t.UyariEsigi)}
+	}
 	for _, t := range u.Kademeler {
 		gd.Upgrade.Tiers = append(gd.Upgrade.Tiers, &pb.UpgradeTier{Id: t.Kod, Name: t.Ad, MinLevel: t.EnAzSeviye,
 			Scrolls: t.Parsomenler})

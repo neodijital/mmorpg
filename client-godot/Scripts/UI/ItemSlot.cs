@@ -18,6 +18,8 @@ public partial class ItemSlot : Button
     public string ItemId;
     public int Count;
     public int Plus;
+    /// Aşınma (on binde; tamir sistemi). Set sıfırlar, çağıran sonra atar; bilgi kartına taşınır.
+    public int Wear;
     public string EmptyText = "";
     /// 0'dan büyükse bu kare Gold'u gösterir (sandıkta ilk kare).
     public long Gold;
@@ -98,6 +100,7 @@ public partial class ItemSlot : Button
         ItemId = itemId;
         Count = count;
         Plus = plus;
+        Wear = 0;
         QueueRedraw();
     }
 
