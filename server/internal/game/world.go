@@ -680,6 +680,8 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 		w.handleMarketBuy(p, env.Seq, m.MarketBuyReq)
 	case *pb.Envelope_UpgradeReq:
 		w.handleUpgrade(p, env.Seq, m.UpgradeReq)
+	case *pb.Envelope_RepairReq:
+		w.handleRepair(p, env.Seq)
 	case *pb.Envelope_MergeReq:
 		w.handleMerge(p, env.Seq, m.MergeReq)
 	case *pb.Envelope_ClaimLoginReq:

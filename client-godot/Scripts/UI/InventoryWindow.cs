@@ -80,7 +80,11 @@ public partial class InventoryWindow : GameWindow
         if (inv != null)
         {
             foreach (var st in inv.Items)
-                if (st.Slot >= 0 && st.Slot < _slots.Count) _slots[st.Slot].Set(st.ItemId, st.Count, st.Plus);
+                if (st.Slot >= 0 && st.Slot < _slots.Count)
+                {
+                    _slots[st.Slot].Set(st.ItemId, st.Count, st.Plus);
+                    _slots[st.Slot].Wear = st.Wear;
+                }
         }
         _doll.Refresh();
         _gold.Text = Gold(Client.Me?.Gold ?? 0);
@@ -109,7 +113,7 @@ public partial class InventoryWindow : GameWindow
         if (nearSmith && GameDB.Upgradable(it)) acts.Add(("Yükselt", () => GameUI.Instance?.Hud?.OpenSmith(idx)));
         else if (nearSmith && GameDB.Mergeable(it) && s.Plus < GameDB.MergeMax(it)) acts.Add(("Birleştir", () => GameUI.Instance?.Hud?.OpenSmith(idx)));
         acts.Add(("Sil", () => AskDelete(idx)));
-        Popup.Show(s.ItemId, s.Count, acts, s.Plus);
+        Popup.Show(s.ItemId, s.Count, acts, s.Plus, wear: s.Wear);
     }
 
     /// Eşyayı silmeden önce sorar; silinen eşya geri gelmez. Nadir, unique ya da artılı eşyada ayrıca uyarır.

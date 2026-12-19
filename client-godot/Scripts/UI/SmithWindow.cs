@@ -145,6 +145,7 @@ public partial class SmithWindow : GameWindow
         _info.AddThemeFontSizeOverride("bold_font_size", UiTheme.FontSmall + 2);
         left.AddChild(_info);
         _go = UiKit.Button(left, "Yükselt", Press, UiTheme.AccentDark, UiTheme.FontNormal, 86);
+        _repair = UiKit.Button(left, "Tamir Et", Repair, null, UiTheme.FontSmall, 70);
 
         // Sağ: çanta.
         var right = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
@@ -293,6 +294,43 @@ public partial class SmithWindow : GameWindow
         return null;
     }
 
+    Button _repair;
+    bool _repairing;
+
+    /// Tamir düğmesi: aşınmış eşya varsa toplam ücretle görünür.
+    void ShowRepair()
+    {
+        var (cost, n) = GameDB.RepairQuote();
+        _repair.Visible = GameDB.Repair != null;
+        if (n == 0)
+        {
+            _repair.Text = "Tamir: eşyaların sağlam";
+            _repair.Disabled = true;
+            return;
+        }
+        bool enough = (Client.Me?.Gold ?? 0) >= cost;
+        _repair.Text = $"Tamir Et · {n} eşya · {Gold(cost)}" + (enough ? "" : " (Gold yetmiyor)");
+        _repair.Disabled = !enough || _repairing || _busy;
+    }
+
+    async void Repair()
+    {
+        if (_busy || _repairing) return;
+        _repairing = true;
+        _repair.Disabled = true;
+        try
+        {
+            var r = await Client.RepairAsync();
+            if (!string.IsNullOrEmpty(r?.Message)) GameUI.Instance?.Toast(r.Message, 3);
+        }
+        catch (Exception e)
+        {
+            GameUI.Instance?.Toast(GameTexts.Describe(e), 3);
+        }
+        _repairing = false;
+        if (IsInstanceValid(this)) Refresh();
+    }
+
     public override void Refresh()
     {
         if (!Visible) return;
@@ -343,6 +381,7 @@ public partial class SmithWindow : GameWindow
             else _slots[i].Set(st.ItemId, Specs[i].Kind is SlotKind.Item or SlotKind.Extra ? 1 : st.Count, st.Plus);
         }
         ShowInfo();
+        ShowRepair();
     }
 
     long _shownGold = -1;

@@ -318,6 +318,26 @@ buff:
   # kalan süreleri durur, sonra kaldığı yerden devam eder (Yavuz 18.12.2026).
   bozma_sure_sn: 60
 
+# Tamir (Yavuz kararı 19.12.2026; kurgu 8: Gold çıkışı). Giyilen silah ve zırhlar (yukseltme.yaml → turler: silah, zırh,
+# kask, eldiven, çizme) aşınır; takılar aşınmaz. Aşınma on bindedir: 0 sağlam, 10000 kırık. Kırık eşyanın saldırısı
+# ve zırhı sayılmaz (stat bonusu ve set parçası sayımı kalır). Aşınma eşyayla birlikte taşınır (çantaya inince de
+# kalır). Aşınmış eşya pazara, takasa, postaya ve bankaya konamaz; Tüccar'a satılabilir. Demirci'nin yanında "Tamir"
+# giyilen ve çantadaki bütün aşınmış eşyaları birden onarır.
+tamir:
+  acik: true
+  # Ödül alınan her canavar kesiminde giyilen eşyalara eklenen aşınma. 17 = %0,17: 60. seviyede saatte ~300 kesimle
+  # bir saatte ~%50 (19.12.2026 ölçümü: normal canavar ~5 sn). Partide ödülü paylaşan her üyeye aynı aşınma.
+  kesim_asinma: 17    # Claude önerisi 19.12.2026, iç testte ayarlanacak
+  # Canavara ölünce eklenen aşınma (1000 = %10). Başka oyuncuya ölünce (PvP) ve düello maçında aşınma yok.
+  olum_asinma: 1000   # Claude önerisi 19.12.2026, iç testte ayarlanacak
+  # Ücret = eşyanın değeri (fiyat) × ucret_orani × (1 + arti_carpani × artı) × aşınma / 10000, yukarı yuvarlanır.
+  # 60. seviye Göksel beş parça (~200 bin Gold değer) +7'de tam aşınmışken ~240 bin Gold: saatte ~120 bin,
+  # 60. seviye gelirinin (saatte ~630-950 bin Gold) ~%15'i. Artıyla büyüdüğü için zenginden daha çok çeker.
+  ucret_orani: 0.5    # Claude önerisi 19.12.2026, iç testte ayarlanacak
+  arti_carpani: 0.2   # Claude önerisi 19.12.2026, iç testte ayarlanacak
+  # Aşınma bu değeri ilk geçtiğinde oyuncu uyarılır (8000 = %80).
+  uyari_esigi: 8000
+
 # Stat kuralı (oyun tarzları, Yavuz kararı 18.12.2026; kurgu belgesi 2).
 stat:
   # Bir statın taban + otomatik + serbest puan toplamı bunu geçemez. Eşyadan gelen bonus sınıra sayılmaz.

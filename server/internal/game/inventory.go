@@ -14,6 +14,7 @@ type Slot struct {
 	ID    string
 	Count int
 	Plus  int
+	Wear  int // aşınma, on binde (0 sağlam, gamedata.MaxWear kırık); yalnız yığılmayan giyim eşyalarında
 }
 
 // Inventory, oyuncunun çantası ve giydikleri. Sadece dünya döngüsü dokunur.
@@ -21,6 +22,7 @@ type Inventory struct {
 	Slots     []Slot
 	Equip     [gamedata.EquipSlotCount]string // pb.EquipSlot sırasıyla (0 kullanılmaz)
 	EquipPlus [gamedata.EquipSlotCount]int    // giyilen eşyanın artısı
+	EquipWear [gamedata.EquipSlotCount]int    // giyilen eşyanın aşınması (on binde)
 }
 
 func NewInventory(size int) *Inventory { return &Inventory{Slots: make([]Slot, size)} }
@@ -121,23 +123,32 @@ type savedSlot struct {
 	ID string `json:"id"`
 	N  int    `json:"n"`
 	P  int    `json:"p,omitempty"` // artı
+	W  int    `json:"w,omitempty"` // aşınma (on binde)
 }
 
-// equipValue, giyilen eşyanın kayıttaki biçimi: "kod" ya da artılıysa "kod+5".
-func equipValue(id string, plus int) string {
+// equipValue, giyilen eşyanın kayıttaki biçimi: "kod", artılıysa "kod+5", aşınmışsa sonuna "@1200" (on binde).
+func equipValue(id string, plus, wear int) string {
 	if plus > 0 {
-		return id + "+" + strconv.Itoa(plus)
+		id += "+" + strconv.Itoa(plus)
+	}
+	if wear > 0 {
+		id += "@" + strconv.Itoa(wear)
 	}
 	return id
 }
 
-func parseEquipValue(v string) (string, int) {
+func parseEquipValue(v string) (id string, plus, wear int) {
+	if rest, ws, ok := strings.Cut(v, "@"); ok {
+		v = rest
+		n, _ := strconv.Atoi(ws)
+		wear = min(max(n, 0), gamedata.MaxWear)
+	}
 	id, p, ok := strings.Cut(v, "+")
 	if !ok {
-		return v, 0
+		return v, 0, wear
 	}
 	n, _ := strconv.Atoi(p)
-	return id, max(n, 0)
+	return id, max(n, 0), wear
 }
 
 var equipNames = map[pb.EquipSlot]string{
@@ -162,7 +173,7 @@ func (inv *Inventory) MarshalDB() (slots, equip []byte) {
 	var ss []savedSlot
 	for i, s := range inv.Slots {
 		if s.ID != "" {
-			ss = append(ss, savedSlot{i, s.ID, s.Count, s.Plus})
+			ss = append(ss, savedSlot{i, s.ID, s.Count, s.Plus, s.Wear})
 		}
 	}
 	if ss == nil {
@@ -171,7 +182,7 @@ func (inv *Inventory) MarshalDB() (slots, equip []byte) {
 	eq := map[string]string{}
 	for slot, name := range equipNames {
 		if inv.Equip[slot] != "" {
-			eq[name] = equipValue(inv.Equip[slot], inv.EquipPlus[slot])
+			eq[name] = equipValue(inv.Equip[slot], inv.EquipPlus[slot], inv.EquipWear[slot])
 		}
 	}
 	slots, _ = json.Marshal(ss)
@@ -196,7 +207,7 @@ func LoadInventory(data *gamedata.Data, size int, slots, equip []byte) (inv *Inv
 			continue
 		}
 		if s.S >= 0 && s.S < size && inv.Slots[s.S].ID == "" {
-			inv.Slots[s.S] = Slot{s.ID, s.N, s.P}
+			inv.Slots[s.S] = Slot{s.ID, s.N, s.P, min(max(s.W, 0), gamedata.MaxWear)}
 		} else {
 			overflow = append(overflow, s) // yuva sayısı azaltılmışsa
 		}
@@ -210,10 +221,10 @@ func LoadInventory(data *gamedata.Data, size int, slots, equip []byte) (inv *Inv
 	_ = json.Unmarshal(equip, &eq)
 	for slot, name := range equipNames {
 		if v := eq[name]; v != "" {
-			id, plus := parseEquipValue(v)
+			id, plus, wear := parseEquipValue(v)
 			id = gamedata.MigrateItemID(id)
 			if it := data.Items[id]; it != nil && canWear(it, slot) {
-				inv.Equip[slot], inv.EquipPlus[slot] = id, plus
+				inv.Equip[slot], inv.EquipPlus[slot], inv.EquipWear[slot] = id, plus, wear
 			} else {
 				dropped = append(dropped, id)
 			}
@@ -226,12 +237,12 @@ func (inv *Inventory) toPB() *pb.InventoryState {
 	st := &pb.InventoryState{Size: int32(len(inv.Slots))}
 	for i, s := range inv.Slots {
 		if s.ID != "" {
-			st.Items = append(st.Items, &pb.ItemStack{Slot: int32(i), ItemId: s.ID, Count: int32(s.Count), Plus: int32(s.Plus)})
+			st.Items = append(st.Items, &pb.ItemStack{Slot: int32(i), ItemId: s.ID, Count: int32(s.Count), Plus: int32(s.Plus), Wear: int32(s.Wear)})
 		}
 	}
 	for slot := range equipNames {
 		if inv.Equip[slot] != "" {
-			st.Equipped = append(st.Equipped, &pb.EquippedItem{Slot: slot, ItemId: inv.Equip[slot], Plus: int32(inv.EquipPlus[slot])})
+			st.Equipped = append(st.Equipped, &pb.EquippedItem{Slot: slot, ItemId: inv.Equip[slot], Plus: int32(inv.EquipPlus[slot]), Wear: int32(inv.EquipWear[slot])})
 		}
 	}
 	return st

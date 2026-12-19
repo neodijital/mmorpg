@@ -102,6 +102,9 @@ func computeDerived(d *gamedata.Data, class pb.CharacterClass, level int32, allo
 			r.Res.Lightning += it.YildirimDirenci
 			r.Res.Sword += it.KilicSavunmasi
 			r.Res.Dagger += it.HancerSavunmasi
+			if inv.EquipWear[slot] >= gamedata.MaxWear && d.Genel.Tamir.Acik {
+				continue // kırık eşya: saldırısı ve zırhı sayılmaz (stat bonusu ve set sayımı kalır)
+			}
 			atk, arm := PlusStats(d, it, inv.EquipPlus[slot])
 			weaponAtk += atk
 			gearArmor += arm

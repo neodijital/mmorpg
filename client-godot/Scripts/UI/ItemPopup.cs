@@ -129,16 +129,17 @@ public partial class ItemPopup : PanelContainer
     }
 
     /// footer: kartın altına eklenecek satır (ör. dükkânda fiyat). Verilmezse tüccara satış fiyatı yazılır.
-    public void Show(string itemId, int count, IEnumerable<(string, Action)> actions, int plus = 0, string footer = null, bool compare = true)
+    public void Show(string itemId, int count, IEnumerable<(string, Action)> actions, int plus = 0, string footer = null, bool compare = true, int wear = 0)
     {
         var it = GameDB.Item(itemId);
+        string wearLine = GameDB.WearLine(wear);
         _icon.Texture = GameDB.ItemIcon(itemId);
         _icon.Visible = _icon.Texture != null;
         string cmp = compare ? GameDB.CompareEquipped(it, plus) : "";
         footer ??= it != null && it.SellPrice > 0 ? $"[color=#a0a4ad]Tüccara satış: {GameDB.SellPrice(it, plus)} Gold[/color]" : "";
         _text.Text = $"[b]{GameDB.ColoredName(itemId, plus)}[/b]" +
                      (count > 1 ? $"  x{count}" : "") + "\n" + GameDB.Describe(it, plus) +
-                     (cmp != "" ? "\n" + cmp : "") + (footer != "" ? "\n" + footer : "");
+                     (wearLine != "" ? "\n" + wearLine : "") + (cmp != "" ? "\n" + cmp : "") + (footer != "" ? "\n" + footer : "");
         foreach (var c in _buttons.GetChildren()) { _buttons.RemoveChild(c); c.QueueFree(); }
         _countBox.Visible = false;
         _buyBtn = null;
