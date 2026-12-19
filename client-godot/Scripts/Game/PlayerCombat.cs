@@ -113,7 +113,7 @@ public partial class PlayerCombat : Node
 
     // ---------------- Dokunma ----------------
 
-    /// Oyun alanına dokunuldu (ekran koordinatı). Bir varlığa denk geldiyse seçer.
+    /// Oyun alanına dokunuldu (ekran koordinatı). Bir varlığa denk geldiyse seçer (düşmana saldırmaz).
     public bool TapAt(Vector2 screenPos)
     {
         var cam = GetViewport().GetCamera3D();
@@ -165,13 +165,12 @@ public partial class PlayerCombat : Node
     {
         switch (e.Kind)
         {
+            // Canavara ya da PvP haritasında öbür ırktan oyuncuya dokunmak yalnız hedef seçer (ne olduğu görülsün);
+            // saldırı Saldır butonuyla ya da bir hasar skill'iyle başlar (Yavuz, 19.12.2026).
             case EntityKind.Monster:
+            case EntityKind.Player when Hostile(e):
+                if (e.EntityId != TargetId && Attacking) StopAttack(); // başka hedefe geçti: eskisine vurmayı bırak
                 SetTarget(e);
-                StartAttack(e);
-                break;
-            case EntityKind.Player when Hostile(e): // PvP haritasında öbür ırk
-                SetTarget(e);
-                StartAttack(e);
                 break;
             case EntityKind.Player:
                 SetTarget(e); // dost oyuncuyu iyileştirmek için
@@ -355,6 +354,10 @@ public partial class PlayerCombat : Node
                 return;
             }
             SetTarget(t);
+        }
+        // Seçili düşmana skill basıldı: skill'den sonra normal vuruşlar da ona devam etsin.
+        if (needsTarget && !Attacking)
+        {
             Attacking = true;
             Client.Attack(t.EntityId);
         }

@@ -30,8 +30,8 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
 - **Godot istemcisi (2. aşama):** giriş, kayıt, karakter seçme/oluşturma ekranları, ekran joystick'i,
   kamera döndürme/yakınlaştırma, sohbet (yakın/genel/fısıltı), isim etiketleri ve konuşma balonları,
   otomatik yeniden bağlanma. Karakter modeli/animasyonu dosyayı klasöre koyarak eklenir.
-- **Dövüş (3. aşama):** canavarlar ve yapay zekâları (dolaşma, saldırganlık, kovalama, geri dönme), dokunarak hedef seçme,
-  otomatik saldırı, sınıf başına 3 skill, HP/MP ve yenilenme, kritik/ıska, ölüm ve şehirde dirilme, XP ve seviye (60),
+- **Dövüş (3. aşama):** canavarlar ve yapay zekâları (dolaşma, saldırganlık, kovalama, geri dönme), dokunarak hedef seçme
+  (dokunmak yalnız seçer; saldırı Saldır butonu ya da bir skill ile başlar), otomatik saldırı, sınıf başına 3 skill, HP/MP ve yenilenme, kritik/ıska, ölüm ve şehirde dirilme, XP ve seviye (60),
   stat puanları, günde belirli sayıda rastgele saatte çıkan bosslar ve duyuruları. Hesapların hepsi sunucuda.
 - **Ekonomi (4. aşama):** Gold, canavardan düşen ve sadece kesenin açabildiği sandıklar (Gold + eşya, küçük şansla nadir eşya),
   çanta (30 yuva) ve takılı eşyalar (silah, zırh, kask, eldiven, çizme, 2 yüzük, 2 küpe, kemer, kolye),
