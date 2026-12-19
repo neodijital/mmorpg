@@ -375,6 +375,9 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   yalnız seyrek dağılmış Meshy kart çimenler (Nature.cs `Meshy_Cimen_*`, tema süs ağırlıkları değişmedi) kalır; artık
   yaklaşınca sönmezler (`toon_iki_yuz.gdshader`'daki `yakin_sonme` ve global `cimen_merkez`/`cimen_yaricap` kaldırıldı).
   Zemin renk/maske ortak include'ları (`zemin_ortak`, `ada_ortak`) yerinde kaldı.
+  Yerine seyrek çimen: `Theme.CimenSerpme` (öbekler arası ortalama metre; Çayırlar 11, Orman 13, Bataklık 12, Kanyon 22,
+  Kül 28) kadar aralıkla 1-3 tutamlık kart çimen öbekleri haritaya serpilir (`Nature.Scatter`, ayrı tohum: öbür süslerin
+  yeri kaymaz; kademe görünürlüğü küçük süslerle aynı).
 - **Ekipman yuvaları krokiye göre (0.66.0, Yavuz 18.12.2026):** karakter penceresinde de çantada da takılı eşyalar ortada
   dönen 3B karakterin iki yanında: solda yukarıdan aşağı Kask, Zırh, Eldiven, Çizme, Silah; sağda yan yana iki Küpe, altında
   Kolye ve Kemer, en altta yan yana iki Yüzük (`client-godot/Scripts/UI/EquipDoll.cs`). Çantadaki eski 4 sütunlu "Takılı"
