@@ -158,6 +158,9 @@ public partial class TradeWindow : GameWindow
             if (!_closingFromServer && Client.InTrade) Client.TradeCancel();
             _closingFromServer = false;
         };
+        // Ağ aboneliği pencerenin kendisinde (silinince Listen bırakır; önceden HudScreen yapıyordu).
+        Action<TradeState> onTrade = OnState;
+        Listen(c => c.OnTradeState += onTrade, c => c.OnTradeState -= onTrade);
     }
 
     GridContainer OfferGrid(Control parent)

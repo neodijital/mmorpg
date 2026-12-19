@@ -401,6 +401,10 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   renk tablosu `Stil/lut/pastel.png` (siyahlar %3 kalkık, kontrast 0,93, doygunluk 0,88). Yeni palet alanı `yumusak`
   (0-1; Çayırlar 0,45): ortak toon ışığında düşen gölge daha az karartır, ışık bantları geniş geçer, gölge bandının tabanı
   kalkar (`stil_yumusak`; 0 eski görünümün aynısı). Diğer bölgeler değişmedi. Geri almak: "1" bloğunu yalnız "ad" bırak.
+- **Arayüz bağımlılıkları toparlandı, toparlama 3. aşama başlangıcı (0.94.4, Yavuz 19.12.2026):** görünen davranış değişmedi.
+  NPC'ye varınca savaş kodu artık pencere açmıyor, `PlayerCombat.NpcInteracted` olayını yayınlıyor; hangi pencerenin
+  açılacağına HUD karar veriyor. Banka, Parti, Takas, Arkadaşlar ve Posta pencereleri sunucu olaylarına kendileri abone
+  oluyor (`GameWindow.Listen`; pencere silinince abonelik bırakılır), HUD'da yalnızca kendi parçaları kaldı.
 - **Harita ve hasar yazısı daha ucuz, toparlama 2. aşama devamı (0.94.2, Yavuz 19.12.2026):** görünen davranış değişmedi.
   Küçük ve büyük haritanın değişmeyen kısmı (zemin, bölgeler, geçitler, tüccarlar, yazılar) bir kez çizilip saklanır; oyuncu
   yürüdükçe yalnızca kaydırılır. Saniyede 15–30 kez yeniden çizilen tek şey noktalar, oyuncu oku ve yanıp sönen işaretler.

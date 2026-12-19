@@ -308,6 +308,7 @@ public partial class HudScreen : UiScreen
         _gameMenu.OnMail = () => { CloseWindows(); MailWin.Request(); };
         Mounts.OnPlaceInBar = OpenActionEditor;
         Client.OnMountState += _ => ApplySlots();
+        PlayerCombat.NpcInteracted += OnNpcInteracted;
 
         // Ayarlar (grafik kalitesi): menüden açılır, en üstte durur.
         _settings = UiKit.Fill(new SettingsPanel { Name = "Ayarlar" });
@@ -331,7 +332,6 @@ public partial class HudScreen : UiScreen
         Client.OnPlayerState += _ => RefreshPanels();
         Client.OnInventory += _ => RefreshPanels();
         Client.OnChest += c => Chest.Show(c);
-        Client.OnBank += _ => Bank.Refresh();
         Client.OnRewardState += OnRewards;
         Client.OnBoxOpened += OnBoxOpened;
         Client.OnServerError += OnBoxError;
@@ -354,16 +354,9 @@ public partial class HudScreen : UiScreen
         Client.OnTradeInvite += inv => TradeInvite.Show(inv);
         // Arkadaş listesi ve posta (0.85.0)
         Client.OnFriendInvite += inv => { FriendInvite.Show(inv); UpdateMenuDot(); };
-        Client.OnFriendList += _ =>
-        {
-            if (Friends.Visible) Friends.Refresh();
-            UpdateMenuDot();
-        };
-        Client.OnMailList += _ =>
-        {
-            if (MailWin.Visible) MailWin.Refresh();
-            UpdateMenuDot();
-        };
+        // Pencerelerin kendi yenilemesi pencerede (Listen); burada yalnız menüdeki kırmızı nokta.
+        Client.OnFriendList += _ => UpdateMenuDot();
+        Client.OnMailList += _ => UpdateMenuDot();
         Client.OnMailNotice += n =>
         {
             UpdateMenuDot();
@@ -375,18 +368,30 @@ public partial class HudScreen : UiScreen
                 if (MailWin.Visible) Client.MailListRequest();
             }
         };
-        Client.OnInventory += _ => { if (MailWin.Visible) MailWin.Refresh(); };
-        Client.OnTradeState += st =>
-        {
-            if (st != null && st.Open) TradeInvite.Visible = false;
-            Trade.OnState(st);
-        };
-        Client.OnPartyState += st =>
-        {
-            PartyFrame.Set(st);
-            if (Party.Visible) Party.Refresh();
-        };
+        Client.OnTradeState += st => { if (st != null && st.Open) TradeInvite.Visible = false; };
+        Client.OnPartyState += st => PartyFrame.Set(st);
         Client.OnGameData += _ => { _lastLevel = -1; _rewardHinted = false; EventBanner.Visible = false; EventJoin.Clear(); Ticker.Clear(); PartyInvite.Visible = false; TradeInvite.Visible = false; ClanInvite.Visible = false; FriendInvite.Visible = false; };
+    }
+
+    /// NPC'ye varınca türüne göre penceresini aç (PlayerCombat.NpcInteracted).
+    void OnNpcInteracted(RemoteEntity e)
+    {
+        if (!IsInstanceValid(e)) return;
+        if (e.Kind == EntityKind.Stall) OpenStall(e.DisplayName, e.Title);
+        else if (e.TypeId == "tuccar") OpenShop();
+        else if (e.TypeId == "hazinedar") OpenTreasury();
+        else if (e.TypeId == "tellal") OpenMarket();
+        else if (e.TypeId == "demirci") OpenSmith();
+        else if (e.TypeId == GateView.TypeId) OpenGates();
+        else if (e.TypeId == "pvp_tuccar") OpenPvp();
+        else if (e.TypeId == "bankaci") OpenBank();
+        else if (e.TypeId == "kahya") OpenKahya();
+    }
+
+    public override void _Notification(int what)
+    {
+        // Statik olay silinmiş ekranı tutmasın.
+        if (what == NotificationPredelete) PlayerCombat.NpcInteracted -= OnNpcInteracted;
     }
 
     // Sol üst oyuncu kutusu ve sol alt sohbet / dövüş kaydı ölçüleri.

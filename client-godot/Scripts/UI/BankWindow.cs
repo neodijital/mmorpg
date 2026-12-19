@@ -152,6 +152,9 @@ public partial class BankWindow : GameWindow
         _bankGrid = Grid(h, "Banka", 7, out _bankInfo);
         _bankGrid.GetParent<ScrollContainer>().GetParent<Control>().SizeFlagsStretchRatio = 1.45f;
         _bagGrid = Grid(h, "Çanta", 5, out _);
+        // Ağ aboneliği pencerenin kendisinde (silinince Listen bırakır; önceden HudScreen yapıyordu).
+        Action<BankState> onBank = _ => Refresh();
+        Listen(c => c.OnBank += onBank, c => c.OnBank -= onBank);
     }
 
     GridContainer Grid(Control parent, string title, int cols, out Label info)

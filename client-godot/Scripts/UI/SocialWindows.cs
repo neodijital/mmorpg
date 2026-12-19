@@ -117,6 +117,9 @@ public partial class FriendsWindow : GameWindow
         _head.HorizontalAlignment = HorizontalAlignment.Right;
         _head.VerticalAlignment = VerticalAlignment.Center;
         _list = Scroll(Body, 420);
+        // Ağ aboneliği pencerenin kendisinde (silinince Listen bırakır; önceden HudScreen yapıyordu).
+        Action<FriendList> onList = _ => { if (Visible) Refresh(); };
+        Listen(c => c.OnFriendList += onList, c => c.OnFriendList -= onList);
     }
 
     /// Pencereyi aç ve sunucudan güncel listeyi iste.
@@ -370,6 +373,11 @@ public partial class MailWindow : GameWindow
 
         _compose.Visible = false;
         Client.OnMailSendResult += OnSendResult;
+        // Ağ aboneliği pencerenin kendisinde (silinince Listen bırakır; önceden HudScreen yapıyordu).
+        Action<MailList> onList = _ => { if (Visible) Refresh(); };
+        Listen(c => c.OnMailList += onList, c => c.OnMailList -= onList);
+        Action<InventoryState> onInv = _ => { if (Visible) Refresh(); };
+        Listen(c => c.OnInventory += onInv, c => c.OnInventory -= onInv);
     }
 
     public override void _ExitTree()
