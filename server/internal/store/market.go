@@ -52,6 +52,13 @@ type MarketOp struct {
 	Banks            []BankSave   // değişen ortak bankalar (bankaya koy/al karakterle aynı işlemde yazılır)
 	StallTitles      []StallTitle
 	WorldState       []WorldKV // kalıcı dünya durumu (world_state tablosu)
+	// Arkadaş, engel ve posta (social.go): posta gönderme/alma, göndericinin/alıcının karakteriyle aynı işlemde yazılır.
+	FriendAdds  []FriendPair
+	FriendDels  []FriendPair
+	BlockAdds   []BlockPair
+	BlockDels   []BlockPair
+	Mails       []Mail // eklenen ya da değişen postalar (tam hâli)
+	DeleteMails []int64
 	// Klanlar (clan.go): eklenen/değişen klanlar ve üyelikler, silinen üyelikler (karakter numarası) ve dağılan klanlar.
 	ClanSaves         []ClanRow
 	ClanMemberSaves   []ClanMemberRow
@@ -159,6 +166,9 @@ func (s *Store) ApplyMarketOp(ctx context.Context, op *MarketOp) error {
 			if err := saveBank(ctx, tx, b); err != nil {
 				return err
 			}
+		}
+		if err := applySocial(ctx, tx, op); err != nil {
+			return err
 		}
 		return applyClanOp(ctx, tx, op)
 	})

@@ -11,10 +11,10 @@ using Mmo.Net.Proto;
 
 public partial class HudMenu : Control
 {
-    public Action OnInventory, OnStats, OnMarket, OnSwitchCharacter, OnLogout, OnReturnToCity, OnMap, OnSkills, OnSettings, OnQuests, OnParty, OnMounts, OnEvents, OnPhoto, OnClan;
+    public Action OnInventory, OnStats, OnMarket, OnSwitchCharacter, OnLogout, OnReturnToCity, OnMap, OnSkills, OnSettings, OnQuests, OnParty, OnMounts, OnEvents, OnPhoto, OnClan, OnFriends, OnMail;
 
     CharacterCard _card;
-    MenuTile _quests;
+    MenuTile _quests, _friends, _mail;
     IconButton _close;
 
     public override void _Ready()
@@ -81,13 +81,14 @@ public partial class HudMenu : Control
         grid.AddThemeConstantOverride("h_separation", 12);
         grid.AddThemeConstantOverride("v_separation", 12);
         rv.AddChild(grid);
-        var sz = new Vector2(198, 178);
+        var sz = new Vector2(198, 160); // 13 kutucuk, 5 sıra: 1080 yükseklikte sığsın
         GridTile(grid, "canta", "Çanta", sz, () => Run(OnInventory));
         GridTile(grid, "kisi", "Karakter", sz, () => Run(OnStats));
         GridTile(grid, "yetenek", "Yetenekler", sz, () => Run(OnSkills));
         _quests = GridTile(grid, "gorev", "Görevler", sz, () => Run(OnQuests));
         GridTile(grid, "parti", "Parti", sz, () => Run(OnParty));
-        GridTile(grid, "arkadas", "Arkadaşlar", sz, null);
+        _friends = GridTile(grid, "arkadas", "Arkadaşlar", sz, () => Run(OnFriends));
+        _mail = GridTile(grid, "posta", "Posta", sz, () => Run(OnMail));
         GridTile(grid, "harita", "Harita", sz, () => Run(OnMap));
         GridTile(grid, "binek", "Binek", sz, () => Run(OnMounts));
         // Store: gerçek parayla alınacak eşyalar (Google Play / App Store). Şimdilik "YAKINDA".
@@ -157,6 +158,10 @@ public partial class HudMenu : Control
             me != null && me.ExpNext > 0 ? (float)me.Exp / me.ExpNext : 0, me?.FreePoints ?? 0);
         int ready = QuestLogWindow.ReadyCount(client.Rewards);
         _quests.SetBadge(ready > 0 ? $"{ready} hazır" : QuestLogWindow.Summary(client.Rewards), ready > 0);
+        // Okunmamış posta ve bekleyen arkadaşlık isteği rozeti.
+        _mail.SetBadge(client.UnreadMail > 0 ? $"{client.UnreadMail} yeni" : "", client.UnreadMail > 0);
+        int req = client.Friends?.Requests.Count ?? 0;
+        _friends.SetBadge(req > 0 ? $"{req} istek" : "", req > 0);
     }
 }
 

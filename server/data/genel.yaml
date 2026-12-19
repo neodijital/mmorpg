@@ -202,6 +202,37 @@ takas:
   buyuk_takas_gold: 1000000
   buyuk_takas_arti: 7
 
+arkadas:
+  # Arkadaş listesi (menü → Arkadaşlar). Claude önerisi 19.12.2026, Yavuz onayı.
+  # İstek yalnız çevrimiçi oyuncuya ve yalnız aynı ırka gider; karşı taraf kabul edince ikisinin listesine de
+  # yazılır (karşılıklı). Listeden çıkarmak ikisinden de siler. İki tarafın listesinde de yer olmalı.
+  en_fazla: 50
+  # İstek bu kadar saniye içinde cevaplanmazsa düşer
+  davet_suresi: 60
+  # Engelleme listesi: engellediğin oyuncu sana fısıltı, parti daveti, takas isteği, arkadaşlık isteği ve posta
+  # gönderemez (ona yalnız "gönderilemedi" denir). Engellemek arkadaşlığı da siler. Her ırktan engellenebilir.
+  en_fazla_engel: 100
+
+posta:
+  # Posta (menü → Posta). Claude önerisi 19.12.2026, Yavuz onayı. Alıcı adıyla gönderilir, alıcı çevrimdışı da
+  # olabilir; her ırka gider. Her yerden okunur, eki alınır ve gönderilir.
+  konu_harf: 30
+  mesaj_harf: 200
+  # Bir postaya konabilecek en fazla eşya yığını (Gold ayrıca konur)
+  en_fazla_esya: 5
+  # Ücret = ucret + gönderilen Gold × ucret_yuzde / 100. Ücret oyundan silinir (kimseye gitmez).
+  ucret: 100
+  ucret_yuzde: 1
+  # Alınmayan posta bu kadar gün sonra ekleriyle göndericiye "İade" olarak döner (iade bir daha dönmez,
+  # süresi dolmaz). Eki olmayan posta bu sürede silinir.
+  saklama_gun: 30
+  # Bir oyuncunun posta kutusunda en fazla bu kadar posta olur (iadeler bu sınıra takılmaz)
+  kutu: 50
+  # Ek (Gold ya da eşya) gönderme ve alma şartları takas.guven'den okunur: en_az_seviye altındaki karakter ek
+  # gönderemez, ona ekli posta gönderilemez (yazı serbest). en_az_oyun_saati'ni doldurmamış karakter Gold
+  # gönderemez, ona Gold gönderilemez. Gold takas.buyuk_takas_gold'u geçerse ya da ekte nadir/unique veya
+  # +takas.buyuk_takas_arti ve üstü eşya varsa sunucu loguna "BÜYÜK POSTA" satırı düşer (bekletme yok).
+
 bekci:
   # Bölge bekçileri (canavarlar.yaml'da "bekci: true"). Kurgu belgesi 13.7, Yavuz kararı 16.12.2026.
   # Gün bu kadar saatlik dilimlere ayrılır (00-08, 08-16, 16-24; Türkiye saati), bekçi her dilimde rastgele bir

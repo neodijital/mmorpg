@@ -118,6 +118,10 @@ func (w *World) handleTradeRequest(p *Player, req *pb.TradeRequest) {
 		w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, "Kendinle takas yapamazsın.")
 		return
 	}
+	if blockedBy(t, p) {
+		w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, "Takas isteği gönderilemedi.")
+		return
+	}
 	if msg := w.tradeBlock(p, t); msg != "" {
 		w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, msg)
 		return

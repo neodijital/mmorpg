@@ -53,6 +53,9 @@ func (w *World) handlePartyInvite(p *Player, req *pb.PartyInviteRequest) {
 	case t == p:
 		w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, "kendini davet edemezsin")
 		return
+	case blockedBy(t, p):
+		w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, "Davet gönderilemedi.")
+		return
 	case inJungle(p) || inJungle(t):
 		w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, "Jungle sürerken parti değiştirilemez")
 		return

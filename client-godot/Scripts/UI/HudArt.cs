@@ -326,6 +326,13 @@ public static partial class HudArt
                 ci.DrawCircle(c + new Vector2(-s * 0.12f, -s * 0.16f), s * 0.17f, col);
                 Poly(ci, c + new Vector2(-s * 0.12f, s * 0.08f), s * 0.8f, 0, col, -0.7f, 0.85f, -0.62f, 0.3f, -0.35f, 0.1f, 0.35f, 0.1f, 0.62f, 0.3f, 0.7f, 0.85f);
                 break;
+            case "posta":
+                // Zarf: gövde, kapak üçgeni ve mühür
+                RoundRect(ci, new Rect2(c + new Vector2(-s * 0.72f, -s * 0.48f), new Vector2(s * 1.44f, s * 0.96f)), col, (int)(s * 0.06f));
+                Poly(ci, c, s, 0, new Color(0, 0, 0, 0.45f * col.A), -0.72f, -0.48f, 0.72f, -0.48f, 0f, 0.12f);
+                Poly(ci, c, s, 0, col, -0.6f, -0.48f, 0.6f, -0.48f, 0f, 0.02f);
+                ci.DrawCircle(c + new Vector2(0, s * 0.02f), s * 0.13f, Tint(new Color(0.8f, 0.15f, 0.12f), col, mono));
+                break;
             case "yetenek":
                 Star(ci, c, s * 0.85f, col, col);
                 break;

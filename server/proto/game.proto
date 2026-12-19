@@ -1268,6 +1268,138 @@ message TradeState {
   string gold_lock = 7;
 }
 
+// ---- Arkadaş listesi ve engelleme (0.85.0) ----
+
+message FriendEntry {
+  int64 character_id = 1;
+  string name = 2;
+  CharacterClass class = 3;
+  int32 level = 4;
+  bool online = 5;
+  string map_name = 6;        // çevrimiçiyse bulunduğu harita, değilse son bilinen harita
+}
+
+message BlockedEntry {
+  int64 character_id = 1;
+  string name = 2;
+}
+
+message FriendListRequest {}
+
+// Arkadaş listesi; açılınca ve her değişimde (arkadaş girdi/çıktı, eklendi/çıkarıldı, istek geldi) gelir.
+message FriendList {
+  repeated FriendEntry friends = 1;
+  repeated BlockedEntry blocked = 2;
+  repeated string requests = 3;   // cevap bekleyen gelen istekler (gönderenin adı)
+  int32 max_friends = 4;
+  int32 max_blocked = 5;
+}
+
+// Arkadaşlık isteği gönder (yalnız çevrimiçi ve aynı ırktan oyuncuya).
+message FriendAddRequest {
+  string name = 1;
+  uint32 target_id = 2;     // 0 ise name kullanılır
+}
+
+// Sana gelen arkadaşlık isteği: istemci Kabul / Reddet gösterir.
+message FriendInvite {
+  string from_name = 1;
+  int64 expires_ms = 2;
+}
+
+message FriendInviteReply {
+  string from_name = 1;
+  bool accept = 2;
+}
+
+message FriendRemoveRequest {
+  int64 character_id = 1;
+}
+
+// Engelle (ada göre; çevrimdışı da olabilir) ya da engeli kaldır (unblock + character_id).
+message BlockRequest {
+  string name = 1;
+  int64 character_id = 2;
+  bool unblock = 3;
+}
+
+// ---- Posta (0.85.0) ----
+
+message MailItem {
+  string item_id = 1;
+  int32 count = 2;
+  int32 plus = 3;
+}
+
+message Mail {
+  int64 id = 1;
+  string from_name = 2;
+  string subject = 3;
+  string body = 4;
+  int64 gold = 5;             // alınmamış Gold
+  repeated MailItem items = 6; // alınmamış eşyalar
+  int64 sent_ms = 7;
+  int64 expires_ms = 8;       // bu anda alınmamışsa göndericiye döner (0: dönmez)
+  bool read = 9;
+  bool returned = 10;         // sana iade edilen posta
+}
+
+message MailListRequest {}
+
+// Posta kutusu ve kurallar; kutu açılınca ve her değişimde gelir.
+message MailList {
+  repeated Mail mails = 1;    // yeniden eskiye
+  int32 unread = 2;
+  int32 max_mails = 3;
+  int64 fee = 4;              // sabit ücret
+  int32 fee_percent = 5;      // gönderilen Gold'un yüzdesi kadar ek ücret
+  int32 max_items = 6;
+  int32 subject_max = 7;
+  int32 body_max = 8;
+  int32 attach_min_level = 9; // ek (Gold/eşya) göndermek için en az seviye
+}
+
+message MailAttach {
+  int32 slot = 1;             // çantadaki yuva
+  int32 count = 2;            // 0: yığının hepsi
+}
+
+message MailSendRequest {
+  string to = 1;
+  string subject = 2;
+  string body = 3;
+  int64 gold = 4;
+  repeated MailAttach items = 5;
+}
+
+message MailSendResult {
+  bool ok = 1;
+  string message = 2;
+}
+
+message MailReadRequest {
+  int64 id = 1;
+}
+
+// Ekleri al: all ise Gold ve bütün eşyalar, değilse yalnız index'teki eşya (Gold için index -1).
+message MailTakeRequest {
+  int64 id = 1;
+  int32 index = 2;
+  bool all = 3;
+}
+
+message MailDeleteRequest {
+  int64 id = 1;
+}
+
+// Yeni posta geldi (girişte de, okunmamış posta varsa from_name boş gelir): küçük bildirim ve rozet.
+message MailNotice {
+  string from_name = 1;
+  string subject = 2;
+  int32 unread = 3;
+  bool returned = 4;
+}
+
 message Envelope {
   // İstemci istek gönderirken bir sıra numarası koyar; sunucu yanıtta aynısını döner.
   // Sunucudan kendiliğinden gelen paketlerde 0'dır.
@@ -1402,6 +1534,23 @@ message Envelope {
     EventList event_list = 211;
     // Stat sıfırlama (220)
     StatResetRequest stat_reset_req = 220;
+    // arkadaş listesi ve engelleme (240-249)
+    FriendListRequest friend_list_req = 240;
+    FriendList friend_list = 241;
+    FriendAddRequest friend_add_req = 242;
+    FriendInvite friend_invite = 243;
+    FriendInviteReply friend_invite_reply = 244;
+    FriendRemoveRequest friend_remove_req = 245;
+    BlockRequest block_req = 246;
+    // posta (250-259)
+    MailListRequest mail_list_req = 250;
+    MailList mail_list = 251;
+    MailSendRequest mail_send_req = 252;
+    MailSendResult mail_send_result = 253;
+    MailReadRequest mail_read_req = 254;
+    MailTakeRequest mail_take_req = 255;
+    MailDeleteRequest mail_delete_req = 256;
+    MailNotice mail_notice = 257;
     // Klan (260-279; klanlar.yaml). İstemci 9+ (sunucu clanMinClient)
     ClanInfoRequest clan_info_req = 260;
     ClanInfo clan_info = 261;
