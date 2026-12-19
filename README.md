@@ -401,6 +401,11 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   renk tablosu `Stil/lut/pastel.png` (siyahlar %3 kalkık, kontrast 0,93, doygunluk 0,88). Yeni palet alanı `yumusak`
   (0-1; Çayırlar 0,45): ortak toon ışığında düşen gölge daha az karartır, ışık bantları geniş geçer, gölge bandının tabanı
   kalkar (`stil_yumusak`; 0 eski görünümün aynısı). Diğer bölgeler değişmedi. Geri almak: "1" bloğunu yalnız "ad" bırak.
+- **HUD daha az çizilir, PR derleme kontrolü, toparlama 2. aşama (0.93.2, Yavuz 19.12.2026):** görünen davranış değişmedi.
+  Aksiyon yuvaları (`ActionButton`) artık her karede değil, yalnız görünüşü değişince ya da bir animasyon (basma, parlama,
+  bekleme, düzenleme nabzı) sürerken yeniden çizilir; en geç yarım saniyede bir yine çizilir. HUD'daki HP/MP/XP ve hedef
+  yazıları yalnız değer değişince üretilir, hedef adının rengi yalnız hedef değişince ayarlanır. Yeni
+  `.github/workflows/derleme.yml`: `client-godot` C# kodu değişen her PR'da `dotnet build` çalışır (APK üretmez).
 - **İstemci kararlılığı, toparlama 1. aşama (0.93.1, Yavuz 19.12.2026):** görünen davranış değişmedi. Ağ olayları
   (`GameClient`) dinleyici dinleyici çağrılır: bir pencerenin hatası diğerlerini (dünya, HUD) durdurmaz, konsola
   `[Ag] olay dinleyicisi hata verdi` yazılır. Yeniden bağlanmada zaman aşımına uğrayan denemenin soketi kapatılır

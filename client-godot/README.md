@@ -5,6 +5,8 @@ Bu klasör (`client-godot`) **Godot 4.8 (.NET / C#)** projesidir. Godot ücretsi
 
 > Eski `client-unity` klasörü şimdilik duruyor ama artık kullanılmıyor.
 
+> Kod düzeni ve temizlik planı: [`docs/istemci-toparlama.md`](../docs/istemci-toparlama.md) (mimari denetim ve aşamalı yol haritası; toparlama işine başlamadan önce okuyun).
+
 ---
 
 ## 1. Kurulum (bir kez, ofis bilgisayarında)
