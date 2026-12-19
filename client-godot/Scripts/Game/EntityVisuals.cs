@@ -51,8 +51,10 @@ public partial class MonsterView : Node3D
     /// Wide: modeli yana (X ve Z) bu kadar genişletir (şişko boss).
     /// Boy: 0 değilse model K yerine bu boya (m) ölçeklenir (dosyadaki ölçeği farklı hazır paketler için).
     /// Yol: Canavarlar/ dışındaki tam yol (ör. karakter paketi). Doku: Quaternius karakter dokusu takılsın.
+    /// Yuru/Kos: animasyonlu modelde yürüme/koşu klibinin dosyadaki ölçekte gittiği yol (m/sn). Verilirse klip hızı
+    /// canavarın gerçek hızına uydurulur (ayak kaymaz) ve hızlı giderken koşu klibine geçilir. mixamo_canavar.py yazar.
     record ModelInfo(string File, float K, string Kind, Color? Tint = null, float Wide = 1f,
-        float Boy = 0f, string Yol = null, bool Doku = false);
+        float Boy = 0f, string Yol = null, bool Doku = false, float Yuru = 0f, float Kos = 0f);
 
     // Modellerin dosyadaki boyu (m): domuz 1,0; çekiçli goblin 1,2; çürük zombi 2,0; kara cam muhafız 1,9; kurt 1,3; ayı 1,6; örümcek 0,9; goblin 1,4; taş dev 3,0;
     // alev kartalı 1,6; kara cam akrebi 0,9; harpi 1,8; ateş semenderi 0,7; trol 2,0; ork savaşçısı 1,8; ork okçusu 1,7;
@@ -70,7 +72,8 @@ public partial class MonsterView : Node3D
         ["goblin_okcusu"] = new("orman_goblini", 1.0f, "iki", new Color(0.85f, 1f, 0.8f)),
         ["goblin_samani"] = new("orman_goblini", 1.0f, "iki", new Color(0.85f, 0.75f, 1f)),
         ["goblin_krali"] = new("orman_goblini", 1.0f, "iki", new Color(1.15f, 1.0f, 0.75f)),
-        ["tas_dev"] = new("tas_dev", 0.8f, "iki"),
+        // Taş Dev 0.94.0'dan beri Mixamo iskeletli ve animasyonlu (Creature Pack: bekleme, yürüme, koşu, yumruk, ölüm).
+        ["tas_dev"] = new("tas_dev", 0.8f, "iki", Yuru: 1.89f, Kos: 3.38f),
         // Aralık 2026'nın ikinci model paketi (modeller dosyada son boylarında, K = 1):
         ["alev_kartali"] = new("alev_kartali", 1.0f, "iki"),
         ["kara_cam_akrebi"] = new("kara_cam_akrebi", 1.0f, "bocek"),
@@ -103,7 +106,7 @@ public partial class MonsterView : Node3D
         ["jungle_orumcek"] = new("dev_orumcek", 1.0f, "bocek", new Color(0.6f, 1.1f, 0.55f)),
         ["jungle_trol"] = new("bataklik_trolu", 1.0f, "iki", new Color(0.85f, 0.75f, 0.5f)),
         ["jungle_akrep"] = new("kara_cam_akrebi", 1.0f, "bocek", new Color(1.6f, 1.9f, 0.7f)),
-        ["jungle_tas_muhafiz"] = new("tas_dev", 0.8f, "iki", new Color(0.7f, 1.0f, 0.62f)),
+        ["jungle_tas_muhafiz"] = new("tas_dev", 0.8f, "iki", new Color(0.7f, 1.0f, 0.62f), Yuru: 1.89f, Kos: 3.38f),
         ["jungle_harpi"] = new("harpi", 1.0f, "iki", new Color(0.7f, 1.15f, 1.0f)),
         ["kabile_savascisi"] = new("ork_savascisi", 1.0f, "iki", new Color(0.9f, 0.75f, 0.6f)),
         ["kabile_okcusu"] = new("ork_okcusu", 1.0f, "iki", new Color(0.9f, 0.8f, 0.65f)),
@@ -186,6 +189,10 @@ public partial class MonsterView : Node3D
     readonly System.Collections.Generic.Dictionary<string, string> _roller = new();
     double _actionUntil;        // saldırı/darbe animasyonu bitene kadar yürüme/bekleme beklesin
     string _loco;
+    float _yuru, _kos;          // klibin dosyadaki yürüme/koşu hızı (ModelInfo.Yuru/Kos)
+    float _hiz;                 // canavarın ölçülen yatay hızı (m/sn, yumuşatılmış)
+    Vector3 _sonYer;
+    bool _sonYerVar;
     /// Hareketi modelin animasyonlarıyla mı oynatıyor (vitrin ve test için).
     public bool Animasyonlu => _anim != null;
 
@@ -207,6 +214,9 @@ public partial class MonsterView : Node3D
         _anim = null;
         _roller.Clear();
         _loco = null;
+        _yuru = info.Yuru;
+        _kos = info.Kos;
+        _sonYerVar = false;
         var mixamo = def != null ? MixamoYukle(info.File) : null;
         if (def != null && (mixamo != null || LoadModel(info.Yol ?? info.File) is PackedScene))
         {
@@ -486,6 +496,7 @@ public partial class MonsterView : Node3D
     bool Oynat(string rol, double karisim = 0.12)
     {
         if (_anim == null || !_roller.TryGetValue(rol, out var ad)) return false;
+        _anim.SpeedScale = 1f;
         _anim.Play(ad, karisim);
         _anim.Seek(0, true);
         _actionUntil = _t + _anim.CurrentAnimationLength - karisim;
@@ -542,8 +553,27 @@ public partial class MonsterView : Node3D
         if (_anim != null && !_dead && _t >= _actionUntil)
         {
             string rol = moving ? "walk" : "idle";
+            float hizOrani = 1f;
+            if (!moving) _hiz = 0;
+            if (_yuru > 0 && moving)
+            {
+                // Gerçek hız ölçülür; klip o hızda oynar. Yürümenin 1,4 katından hızlıysa koşu klibi.
+                var yer = GlobalPosition;
+                if (_sonYerVar && dt > 0)
+                {
+                    var d = yer - _sonYer;
+                    d.Y = 0;
+                    _hiz = Mathf.Lerp(_hiz, d.Length() / dt, Mathf.Min(1f, dt * 6f));
+                }
+                if (DemoWalk && _hiz < 0.1f) _hiz = _yuru * _k;   // vitrinde yerinde yürür
+                if (_kos > 0 && _roller.ContainsKey("run") && _hiz > _yuru * _k * 1.4f) rol = "run";
+                hizOrani = Mathf.Clamp(_hiz / ((rol == "run" ? _kos : _yuru) * _k), 0.6f, 1.6f);
+            }
             if (rol != _loco) { _anim.Play(_roller[rol], 0.2); _loco = rol; }
+            _anim.SpeedScale = hizOrani;
         }
+        _sonYer = GlobalPosition;
+        _sonYerVar = true;
         if (_anim != null && _deadT < 0)
         {
             // Animasyonlu modelde yalnız darbe sarsılması ve (saldırı animasyonu yoksa) öne atılma kodla.

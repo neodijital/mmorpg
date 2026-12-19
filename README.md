@@ -401,12 +401,18 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   renk tablosu `Stil/lut/pastel.png` (siyahlar %3 kalkık, kontrast 0,93, doygunluk 0,88). Yeni palet alanı `yumusak`
   (0-1; Çayırlar 0,45): ortak toon ışığında düşen gölge daha az karartır, ışık bantları geniş geçer, gölge bandının tabanı
   kalkar (`stil_yumusak`; 0 eski görünümün aynısı). Diğer bölgeler değişmedi. Geri almak: "1" bloğunu yalnız "ad" bırak.
-- **Varlıklar daha az iş yapar, toparlama 2. aşama devamı (0.93.3, Yavuz 19.12.2026):** görünen davranış değişmedi.
+- **Varlıklar daha az iş yapar, toparlama 2. aşama devamı (0.94.1, Yavuz 19.12.2026):** görünen davranış değişmedi.
   Ekran dışındaki oyuncu, canavar ve NPC'lerin animasyonu (iskelet, yürüme sallantısı, bayrak/sandık hareketi) durur,
   ekrana girince sürer (`RemoteEntity`, `VisibleOnScreenNotifier3D`); konumları ve ad etiketleri güncellenmeye devam eder.
   Hedefine varıp duran varlık her karede arazi yüksekliği hesaplamaz (yeni konum ya da yeni arazi gelince uyanır).
   Ad etiketi (`NameTag`) yalnız konuşma balonu ya da süreli etki varken kare güncellemesi yapar. Hasar yazısı her karede
   çocuk listesi oluşturmaz. Yuva kilit rozetleri (`GameDB.SkillLockBadge`) önbellekten gelir.
+- **Taş Dev'e Mixamo animasyonları (0.94.0, Yavuz 19.12.2026):** Taş Dev artık iskeletli: Mixamo Creature Pack'ten
+  bekleme (mutant breathing idle), yürüme, koşu, saldırı (mutant punch) ve ölüm (mutant dying) klipleriyle oynar; darbe
+  klibi yok, darbe kodla sarsılır. Jungle Taş Muhafız aynı modeli kullandığı için o da animasyonlu. Klipler yerinde oynar
+  (kalçanın yatay kayması silinir); yürüme/koşu hızı canavarın gerçek hızına uydurulur (`ModelInfo.Yuru/Kos`, 1,89 / 3,38 m/sn),
+  yürümenin 1,4 katından hızlı giderken koşu klibine geçer. Yeni araç `tools/meshy/mixamo_canavar.py`, kaynak FBX'ler
+  `mixamo/canavar/tas_dev/`. Ayrıntı `client-godot/Canavarlar/KAYNAKLAR.md`.
 - **HUD daha az çizilir, PR derleme kontrolü, toparlama 2. aşama (0.93.2, Yavuz 19.12.2026):** görünen davranış değişmedi.
   Aksiyon yuvaları (`ActionButton`) artık her karede değil, yalnız görünüşü değişince ya da bir animasyon (basma, parlama,
   bekleme, düzenleme nabzı) sürerken yeniden çizilir; en geç yarım saniyede bir yine çizilir. HUD'daki HP/MP/XP ve hedef

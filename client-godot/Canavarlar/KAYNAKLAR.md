@@ -10,7 +10,7 @@ Hepsi iskeletsiz; hareketleri kod verir (`Scripts/Game/EntityVisuals.cs → Mons
 | `dev_orumcek.glb` | Emberclaw_Scorpion (örümcek) | 4,0 milyon → 8 bin | Dev Örümcek |
 | `boz_ayi.glb` | model_20260821 | 3,3 bin | Boz Ayı, Kara Ayı (koyu) |
 | `orman_goblini.glb` | Dungeon_Goblin_Warlord | 3,0 milyon → 8 bin | Orman Goblini, Goblin Okçusu, Goblin Şamanı, Goblin Kralı (renk farkıyla) |
-| `tas_dev.glb` | RockGolemCreature3D | 5,9 milyon → 9,5 bin | Taş Dev |
+| `tas_dev.glb` | RockGolemCreature3D | 5,9 milyon → 9,5 bin | Taş Dev, Jungle Taş Muhafız (0.94.0'dan beri Mixamo iskeletli ve animasyonlu, aşağıda) |
 | `sandik.glb` | Rune_etched_Treasure | 32 bin → 4 bin | ölen canavarın ganimet sandığı, etkinlik hazinesi |
 | `bataklik_trolu.glb` | Siege_Colossus_Tower_Shield | → 8 bin | Bataklık Trolü (yeşile çalan), Trol Şefi (koyu) |
 | `ork_savascisi.glb` | Armored_Orc_Warrior | → 8 bin | Ork Savaşçısı, Ork Savaş Beyi (altın tonlu) |
@@ -74,6 +74,19 @@ Yavuz 17.12.2026: Mixamo ve elle indirme şimdilik yok. Kendimizin indirebildiğ
 
 İsteğe bağlı: Mixamo ile animasyon eklenirse `Canavarlar/mixamo/<model>/model.fbx` + `bekle/yuru/kos/saldiri/darbe/olum.fbx`
 konduğunda oyun kendiliğinden kullanır (kod hazır, `MonsterView.MixamoYukle`). Şu an kullanılmıyor.
+
+## Mixamo iskeletli canavarlar (istemci 0.94.0, 19 Aralık 2026)
+
+Yukarıdaki FBX yolu yerine tek, animasyonlu `.glb` kullanılır (telefonda daha hafif, yatay kayma silinmiş).
+Adımlar: statik model `.glb` → Mixamo'ya yüklenecek FBX (köşeler kaynatılmış: Mixamo ayrık köşeli modelde
+"Unknown error while generating motion" verir) → Yavuz Mixamo'da iskelet takar, "With Skin" model + "Without Skin" klipler
+→ `python tools/meshy/mixamo_canavar.py -- model.fbx <klasör> <ad>.glb "Idle=.." "Walk=.." "Run=.." "Attack=.." "Death=.."`.
+Betik her klibin yolunu yazar: yürüme/koşu hızını (m/sn) `MonsterView.Models`'te `Yuru:`/`Kos:` olarak gir; oyun klibi
+canavarın gerçek hızına uydurur ve hızlıyken koşuya geçer. Kaynak FBX'ler: depoda `mixamo/canavar/<model>/` (APK'ya girmez).
+
+| Dosya | Mixamo klipleri (Creature Pack) | Yürüme / koşu | Kullanan canavarlar |
+|---|---|---|---|
+| `tas_dev.glb` | Idle: mutant breathing idle, Walk: mutant walking, Run: mutant run, Attack: mutant punch, Death: mutant dying (darbe klibi yok: kodla sarsılır) | 1,89 / 3,38 m/sn | Taş Dev, Jungle Taş Muhafız |
 
 ## Aralık 2026 üçüncü paket (istemci 0.61.0, Yavuz'un yüklediği modeller)
 
