@@ -122,8 +122,10 @@ public partial class GameUI : CanvasLayer
 
         _reconnect = Overlay(top, "Bağlantı koptu, yeniden bağlanılıyor...", 0.55f, out _);
         _busy = Overlay(top, "Lütfen bekle...", 0.6f, out _busyText);
+        var guncelleme = new UpdateChecker { Name = "Guncelleme" };
+        guncelleme.BuildBar(top); // indirme çubuğu: mesaj kutusunun altında kalsın
         BuildMessageBox(top);
-        AddChild(new UpdateChecker { Name = "Guncelleme" });
+        AddChild(guncelleme);
     }
 
     T AddScreen<T>(T screen) where T : UiScreen
