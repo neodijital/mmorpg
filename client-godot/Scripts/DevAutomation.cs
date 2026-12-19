@@ -53,6 +53,7 @@
 //   --kopru: nehrin köprüleri (Bridges.cs, Harita/vadi_kopru.json): her köprü havadan, sonra batı kapısından çıkıp
 //            Batı köprüsünden yürüyerek karşıya geçer (oyuncu gözünden). --isim=<GM karakter> ile (yoldaki canavarlar)
 //   --giris-kamera, --giris-verisi-yaz, --foto: giriş ekranının dolaşan kamerası ve fotoğraf modu (GirisFotoTest.cs)
+//   --pil-ekrani: boşta pil ekranı açılma/kapanma ve engelleri (PilEkraniTest.cs)
 //   --gorsel-olcum: görsel iyileştirmelerden önce/sonra ölçüm (Scripts/GorselOlcum.cs). Oyuna girer; her kalite kademesinde
 //            5 bölgenin sabit noktalarında (tools/gorsel-olcum/noktalar.json) kamerayı işaretçiyle taşır, arayüz ve varlıklar
 //            gizliyken <kademe>_<bolge>_<nokta>.png alır, --sure sn ölçüp olcum.csv'ye FPS, kare süresi, çizim/üçgen/nesne yazar.
@@ -217,6 +218,7 @@ public partial class DevAutomation : Node
             else if (a == "--gorsel-olcum") { await VisualBenchmark(ui); return; }
             else if (a == "--giris-verisi-yaz") { await GirisVerisiYaz(); return; }   // GirisFotoTest.cs
             else if (a == "--foto") { await FotoTest(ui); return; }
+            else if (a == "--pil-ekrani") { await PilEkraniTest(ui, client); return; }   // PilEkraniTest.cs
 
         client.SendChat(ChatChannel.ChatLocal, "Merhaba, burası yakın sohbet!");
         await Wait(1.2); // sunucudaki sohbet bekleme süresi (chat_cooldown) 700 ms
