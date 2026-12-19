@@ -110,7 +110,7 @@ Her maddeden önce ve sonra FPS ölçün.
 - [x] Küçük/büyük harita: sabit kısım bir kez çizilir, yalnız kaydırılır (profilde en pahalı C# işiydi; PR 139)
 - [ ] Canavar `RemoteEntity` havuzu. Ertelendi: `PlayerCombat`, `LocalPlayer.AutoTarget` ve `ElementFx` eski varlığı `IsInstanceValid` ile tanıyor; havuzda geri dönen düğüm başka canavar olarak "canlı" görünür. Önce bu referanslar kimlik (id) ile tutulmalı.
 - [x] `GameDB.SkillLockBadge`: yuva kilit rozeti önbellekten (PR 138)
-- [ ] `WorldBuilder`: yalnız oyuncunun haritasını ve komşularını kur, kurulumu karelere yay. En riskli madde; sona bırakın. Ölçüm (PR 139): girişte 10 harita kuruluyor, şehir 928 ms, diğerleri 28–301 ms; uzaktaki haritalar ~70 MB RAM, ~110 MB görüntü belleği. Tembel kurulum belleği kazandırır ama geçitte 30–300 ms takılma getirir.
+- [ ] `WorldBuilder`: yalnız oyuncunun haritasını ve komşularını kur, kurulumu karelere yay. En riskli madde; sona bırakın. Ölçüm (PR 139): girişte 10 harita kuruluyor, şehir 928 ms, diğerleri 28–301 ms; uzaktaki haritalar ~70 MB RAM, ~110 MB görüntü belleği. Tembel kurulum belleği kazandırır ama geçitte 30–300 ms takılma getirir. Karar (Yavuz, 19.12.2026): akıcılık öncelikli, şimdilik yapılmıyor; bellek sorunu yaşayan cihaz çıkarsa yeniden bakılır.
 
 ### Aşama 3: Bağımlılık yönünü düzeltme
 
