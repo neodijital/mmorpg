@@ -1035,21 +1035,45 @@ public partial class FloatingText : Label3D
     public static void Spawn(Node parent, Vector3 pos, string text, Color color, float size = 1f) =>
         Spawn(parent, 0, pos, text, color, size);
 
+    // Telefon için havuz: biten yazı silinmez, gizlenip burada bekler; yeni yazı önce buradan alınır
+    // (kalabalık dövüşte saniyede onlarca Label3D yaratıp silmek yerine).
+    static readonly System.Collections.Generic.Stack<FloatingText> Pool = new();
+    const int PoolMax = 40;
+    /// Havuzda bekliyor (görünmez, işlem görmüyor).
+    public bool Idle { get; private set; }
+
     public static void Spawn(Node parent, uint target, Vector3 pos, string text, Color color, float size = 1f, Texture2D icon = null)
     {
-        var t = new FloatingText
+        FloatingText t = null;
+        while (Pool.Count > 0 && t == null)
         {
-            Text = text,
-            Modulate = color,
-            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-            FixedSize = true,
-            PixelSize = 0.0009f * size,
-            FontSize = 56,
-            OutlineSize = 14,
-            OutlineModulate = new Color(0, 0, 0, 0.9f),
-            NoDepthTest = true,
-            RenderPriority = 20,
-        };
+            var p = Pool.Pop();
+            if (IsInstanceValid(p) && !p.IsQueuedForDeletion()) t = p;
+        }
+        if (t == null)
+            t = new FloatingText
+            {
+                Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+                FixedSize = true,
+                FontSize = 56,
+                OutlineSize = 14,
+                OutlineModulate = new Color(0, 0, 0, 0.9f),
+                NoDepthTest = true,
+                RenderPriority = 20,
+            };
+        t.Text = text;
+        t.Modulate = color;
+        t.PixelSize = 0.0009f * size;
+        t._life = 0;
+        t.Idle = false;
+        t.Visible = true;
+        t.SetProcess(true);
+        // Önce ağaca (başka düğümden geliyorsa _ExitTree aşağıdaki Live kaydını silmesin).
+        if (t.GetParent() != parent)
+        {
+            t.GetParent()?.RemoveChild(t);
+            parent.AddChild(t);
+        }
         // Aynı hedefin yazıları: ilk boş satır (0, 1, 2...; satır ekranda ~60 px yukarı). Büyük yazı (kritik) iki satır kaplar.
         int span = size > 1.2f ? 2 : 1;
         int slot = 0;
@@ -1080,7 +1104,6 @@ public partial class FloatingText : Label3D
                 Offset = new Vector2((t.Offset.X + w * 0.5f + 28f) * 128f / 44f, t.Offset.Y * 128f / 44f),
             });
         }
-        parent.AddChild(t);
         t._start = pos + new Vector3((float)GD.RandRange(-0.15, 0.15), 0, (float)GD.RandRange(-0.15, 0.15));
         t.GlobalPosition = t._start;
     }
@@ -1094,15 +1117,30 @@ public partial class FloatingText : Label3D
         m.A = 1 - k * k;
         Modulate = m;
         if (_icon != null) _icon.Modulate = _icon.Modulate with { A = m.A }; // (önceden her karede GetChildren dizisi)
-        if (_life >= Duration) QueueFree();
+        if (_life >= Duration) Finish();
     }
 
-    public override void _ExitTree()
+    /// Süresi biten yazı: havuz doluysa silinir, değilse gizlenip havuza girer.
+    void Finish()
+    {
+        Unlist();
+        if (_icon != null) { _icon.QueueFree(); _icon = null; }
+        if (Pool.Count >= PoolMax) { QueueFree(); return; }
+        Idle = true;
+        Visible = false;
+        SetProcess(false);
+        Pool.Push(this);
+    }
+
+    void Unlist()
     {
         if (_target != 0 && Live.TryGetValue(_target, out var list))
         {
             list.Remove(this);
             if (list.Count == 0) Live.Remove(_target);
         }
+        _target = 0;
     }
+
+    public override void _ExitTree() => Unlist();
 }

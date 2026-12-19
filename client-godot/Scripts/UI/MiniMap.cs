@@ -13,6 +13,9 @@ using Godot;
 using Mmo.Net.Proto;
 
 /// Bir haritanın (MapDef) belirli bir dikdörtgen kısmını çizer.
+/// Telefon için iki katman: haritanın değişmeyen kısmı (zemin, bölgeler, geçitler, yazılar) bir kez çizilip
+/// "_static" katmanında saklanır; oyuncu yürüdükçe katman sadece kaydırılır. Her karede yeniden çizilen
+/// "_dynamic" katmanında yalnızca noktalar, oyuncu oku ve yanıp sönen işaretler kalır.
 public partial class MapView : Control
 {
     public MapDef Map;
@@ -21,7 +24,34 @@ public partial class MapView : Control
     public string Highlight;    // bu canavarın bölgeleri yanıp söner
     double _time, _sinceDraw;
 
+    /// Kendi _Draw'ı olmayan çizim katmanı: çizimi MapView yapar.
+    sealed partial class Layer : Control
+    {
+        public Action<Layer> Paint;
+        public Layer() => MouseFilter = MouseFilterEnum.Ignore;
+        public override void _Draw() => Paint?.Invoke(this);
+    }
+
+    readonly Layer _static = new(), _dynamic = new();
+    // Sabit katmanın en son hangi durumla çizildiği; biri değişince yeniden çizilir.
+    MapDef _sMap;
+    float _sX, _sY;
+    int _sLevel = -1;
+    bool _sBig;
+    string _sHighlight;
+    Texture2D _sRelief;
+    object _sCity;
+
     public MapView() => MouseFilter = MouseFilterEnum.Ignore;
+
+    public override void _Ready()
+    {
+        _static.Paint = PaintStatic;
+        _dynamic.Paint = PaintDynamic;
+        AddChild(_static);
+        AddChild(_dynamic);
+        _dynamic.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+    }
 
     public override void _Process(double delta)
     {
@@ -31,10 +61,45 @@ public partial class MapView : Control
         // Telefon için: küçük harita saniyede 15, büyük harita 30 kez çizilir (her karede değil).
         if (_sinceDraw < (Big ? 1.0 / 30 : 1.0 / 15)) return;
         _sinceDraw = 0;
-        QueueRedraw();
+        Refresh();
     }
 
+    void Refresh()
+    {
+        bool has = Map != null && View.Size.X > 0 && View.Size.Y > 0;
+        if (has != _static.Visible) QueueRedraw(); // arka plan rengi
+        _static.Visible = _dynamic.Visible = has;
+        if (!has) return;
+        float sx = Size.X / View.Size.X, sy = Size.Y / View.Size.Y;
+        int level = NetworkManager.Instance?.Client?.Me?.Level ?? 1;
+        var relief = Terrain.ForMap(Map.Id)?.Relief(Ground.Darkened(0.35f));
+        object city = NetworkManager.Instance?.Client?.Data?.City;
+        if (Map != _sMap || !Mathf.IsEqualApprox(sx, _sX) || !Mathf.IsEqualApprox(sy, _sY) || level != _sLevel || Big != _sBig ||
+            Highlight != _sHighlight || relief != _sRelief || city != _sCity)
+        {
+            _sMap = Map; _sX = sx; _sY = sy; _sLevel = level; _sBig = Big; _sHighlight = Highlight; _sRelief = relief; _sCity = city;
+            // Boyut önemli: Control kendi dikdörtgeni ekran dışındaysa hiç çizilmez (görünürlük kırpması).
+            _static.Size = new Vector2((Map.Max.X - Map.Min.X) * sx, (Map.Max.Z - Map.Min.Z) * sy);
+            _static.QueueRedraw();
+        }
+        // Sabit katman haritanın sol üst köşesine oturur; görünüm kayınca yalnızca konumu değişir.
+        _static.Position = ToScreen(Map.Min.X, Map.Min.Z);
+        _dynamic.QueueRedraw();
+    }
+
+    MapDef _gMap;
+    Color _ground;
+    Color Ground
+    {
+        get
+        {
+            if (_gMap != Map) { _gMap = Map; _ground = GameDB.ParseColor(Map.GroundColor, new Color(0.25f, 0.4f, 0.22f)); }
+            return _ground;
+        }
+    }
     Vector2 ToScreen(float x, float z) => new Vector2((x - View.Position.X) / View.Size.X * Size.X, (z - View.Position.Y) / View.Size.Y * Size.Y);
+    /// Sabit katmanın kendi koordinatı: haritanın sol üst köşesinden uzaklık (görünümün nerede olduğundan bağımsız).
+    Vector2 Local(float x, float z) => new Vector2((x - _sMap.Min.X) * _sX, (z - _sMap.Min.Z) * _sY);
     float Scale => Size.X / View.Size.X;
 
     public static Color SpawnColor(MapSpawn s, int level)
@@ -46,7 +111,7 @@ public partial class MapView : Control
     }
 
     /// Harita görevleri: açık görevin gidilecek yeri ve kesilecek canavarının bölgeleri altın "!" ile.
-    void DrawQuestMarks(int level, float pulse)
+    void DrawQuestMarks(CanvasItem ci, int level, float pulse)
     {
         var st = NetworkManager.Instance?.Client?.Rewards;
         if (st == null) return;
@@ -56,25 +121,25 @@ public partial class MapView : Control
             if (q.HasTarget && q.Target != null)
             {
                 if (q.Target.X >= Map.Min.X && q.Target.X <= Map.Max.X && q.Target.Z >= Map.Min.Z && q.Target.Z <= Map.Max.Z)
-                    QuestMark(ToScreen(q.Target.X, q.Target.Z), pulse);
+                    QuestMark(ci, ToScreen(q.Target.X, q.Target.Z), pulse);
             }
             else if (q.MonsterId != "" && q.MapId == Map.Id)
                 foreach (var s in Map.Spawns)
-                    if (s.MonsterId == q.MonsterId) QuestMark(ToScreen(s.Center.X, s.Center.Z), pulse);
+                    if (s.MonsterId == q.MonsterId) QuestMark(ci, ToScreen(s.Center.X, s.Center.Z), pulse);
         }
     }
 
-    void QuestMark(Vector2 c, float pulse)
+    void QuestMark(CanvasItem ci, Vector2 c, float pulse)
     {
         float r = Big ? 19 : 10;
-        DrawCircle(c, r + 4 * pulse, new Color(HudArt.Gold, 0.25f));
-        DrawCircle(c, r, new Color(0.12f, 0.09f, 0.03f, 0.92f));
-        DrawArc(c, r, 0, Mathf.Tau, 24, HudArt.Gold, 2, true);
-        HudArt.Text(this, "!", c, Big ? 30 : 17, HudArt.Gold, 0);
+        ci.DrawCircle(c, r + 4 * pulse, new Color(HudArt.Gold, 0.25f));
+        ci.DrawCircle(c, r, new Color(0.12f, 0.09f, 0.03f, 0.92f));
+        ci.DrawArc(c, r, 0, Mathf.Tau, 24, HudArt.Gold, 2, true);
+        HudArt.Text(ci, "!", c, Big ? 30 : 17, HudArt.Gold, 0);
     }
 
     /// Arka planlı yazı; dolu yerlere denk gelmesin diye birkaç konum dener.
-    void Label(string text, Vector2 c, float r, int fs, Color col, List<Rect2> used, bool strong, bool below = false)
+    static void Label(CanvasItem ci, string text, Vector2 c, float r, int fs, Color col, List<Rect2> used, bool strong, bool below = false)
     {
         var font = ThemeDB.FallbackFont;
         var sz = font.GetStringSize(text, HorizontalAlignment.Left, -1, fs) + new Vector2(14, 6);
@@ -95,139 +160,152 @@ public partial class MapView : Control
         }
         if (!ok) rect = new Rect2(tries[0] - sz / 2, sz);
         used.Add(rect);
-        HudArt.RoundRect(this, rect, new Color(0.02f, 0.03f, 0.05f, strong ? 0.9f : 0.68f), (int)(sz.Y / 2), strong ? new Color(1, 1, 1, 0.8f) : null, 2);
-        HudArt.Text(this, text, rect.GetCenter(), fs, strong ? Colors.White : col, 0);
+        HudArt.RoundRect(ci, rect, new Color(0.02f, 0.03f, 0.05f, strong ? 0.9f : 0.68f), (int)(sz.Y / 2), strong ? new Color(1, 1, 1, 0.8f) : null, 2);
+        HudArt.Text(ci, text, rect.GetCenter(), fs, strong ? Colors.White : col, 0);
     }
 
-    public override void _Draw()
+    // Harita yokken ya da görünümün dışında kalan boşluk.
+    public override void _Draw() => DrawRect(new Rect2(Vector2.Zero, Size), Map == null ? new Color(0.05f, 0.06f, 0.09f) : new Color(0.04f, 0.05f, 0.07f));
+
+    /// Değişmeyen kısım: zemin, ızgara, şehir, bölgeler, geçitler, tüccarlar ve büyük haritadaki yazılar.
+    void PaintStatic(Layer ci)
     {
-        var full = new Rect2(Vector2.Zero, Size);
-        if (Map == null)
-        {
-            DrawRect(full, new Color(0.05f, 0.06f, 0.09f));
-            return;
-        }
-        int level = NetworkManager.Instance?.Client?.Me?.Level ?? 1;
+        // Çizildiği andaki durum (alanlar bu arada değişmiş olabilir; sonraki Refresh yakalar).
+        var Map = _sMap;
+        if (Map == null) return;
+        bool Big = _sBig;
+        string Highlight = _sHighlight;
+        int level = _sLevel;
         var ground = GameDB.ParseColor(Map.GroundColor, new Color(0.25f, 0.4f, 0.22f));
-        DrawRect(full, new Color(0.04f, 0.05f, 0.07f));
         // Harita zemini ve 128 m'lik ızgara
-        var a = ToScreen(Map.Min.X, Map.Min.Z);
-        var b = ToScreen(Map.Max.X, Map.Max.Z);
-        DrawRect(new Rect2(a, b - a), ground.Darkened(0.45f));
+        var a = Vector2.Zero;
+        var b = Local(Map.Max.X, Map.Max.Z);
+        ci.DrawRect(new Rect2(a, b - a), ground.Darkened(0.45f));
         // Arazi kabartması (dağlar, tepeler, uçurumlar).
-        var relief = Terrain.ForMap(Map.Id)?.Relief(ground.Darkened(0.35f));
-        if (relief != null) DrawTextureRect(relief, new Rect2(a, b - a), false);
+        if (_sRelief != null) ci.DrawTextureRect(_sRelief, new Rect2(a, b - a), false);
         for (float g = 128; g < Map.Max.Z - Map.Min.Z; g += 128)
         {
-            var gx = ToScreen(Map.Min.X + g, 0).X;
-            var gz = ToScreen(0, Map.Min.Z + g).Y;
-            DrawLine(new Vector2(gx, a.Y), new Vector2(gx, b.Y), new Color(1, 1, 1, 0.05f), 1);
-            DrawLine(new Vector2(a.X, gz), new Vector2(b.X, gz), new Color(1, 1, 1, 0.05f), 1);
+            var gx = Local(Map.Min.X + g, 0).X;
+            var gz = Local(0, Map.Min.Z + g).Y;
+            ci.DrawLine(new Vector2(gx, a.Y), new Vector2(gx, b.Y), new Color(1, 1, 1, 0.05f), 1);
+            ci.DrawLine(new Vector2(a.X, gz), new Vector2(b.X, gz), new Color(1, 1, 1, 0.05f), 1);
         }
-        DrawRect(new Rect2(a, b - a), new Color(HudArt.Gold, 0.35f), false, 2);
+        ci.DrawRect(new Rect2(a, b - a), new Color(HudArt.Gold, 0.35f), false, 2);
 
-        float sc = Scale;
+        float sc = _sX;
         var used = new List<Rect2>();
         // Şehir
         if (Map.City != null && Map.CityRadius > 0)
         {
-            var c = ToScreen(Map.City.X, Map.City.Z);
+            var c = Local(Map.City.X, Map.City.Z);
             float r = Mathf.Max(Map.CityRadius * sc, 8);
-            DrawCircle(c, r, new Color(HudArt.Gold, 0.18f));
-            DrawArc(c, r, 0, Mathf.Tau, 40, new Color(HudArt.Gold, 0.8f), 2, true);
-            HudArt.Icon(this, "sehir", c, Mathf.Clamp(r * 0.9f, 16, Big ? 40 : 26), HudArt.Gold, shadow: true, mono: true);
+            ci.DrawCircle(c, r, new Color(HudArt.Gold, 0.18f));
+            ci.DrawArc(c, r, 0, Mathf.Tau, 40, new Color(HudArt.Gold, 0.8f), 2, true);
+            HudArt.Icon(ci, "sehir", c, Mathf.Clamp(r * 0.9f, 16, Big ? 40 : 26), HudArt.Gold, shadow: true, mono: true);
             var city = NetworkManager.Instance?.Client?.Data?.City;
-            if (Big) Label(string.IsNullOrEmpty(city?.Name) ? "Şehir" : city.Name, c, r, 19, HudArt.Gold, used, false, below: true);
+            if (Big) Label(ci, string.IsNullOrEmpty(city?.Name) ? "Şehir" : city.Name, c, r, 19, HudArt.Gold, used, false, below: true);
             // Pazar meydanı: şehrin içinde turkuaz dikdörtgen.
             if (city?.BazaarCenter != null && city.BazaarWidth > 0)
             {
-                var ba = ToScreen(city.BazaarCenter.X - city.BazaarWidth / 2, city.BazaarCenter.Z - city.BazaarDepth / 2);
-                var bb = ToScreen(city.BazaarCenter.X + city.BazaarWidth / 2, city.BazaarCenter.Z + city.BazaarDepth / 2);
+                var ba = Local(city.BazaarCenter.X - city.BazaarWidth / 2, city.BazaarCenter.Z - city.BazaarDepth / 2);
+                var bb = Local(city.BazaarCenter.X + city.BazaarWidth / 2, city.BazaarCenter.Z + city.BazaarDepth / 2);
                 var rect = new Rect2(new Vector2(Mathf.Min(ba.X, bb.X), Mathf.Min(ba.Y, bb.Y)), (bb - ba).Abs());
                 if (rect.Size.X >= 4)
                 {
-                    DrawRect(rect, new Color(ChatPanel.TradeColor, 0.3f));
-                    DrawRect(rect, new Color(ChatPanel.TradeColor, 0.9f), false, 2);
-                    if (Big) Label(city.BazaarName, rect.GetCenter(), rect.Size.Y / 2, 16, ChatPanel.TradeColor, used, false, below: true);
+                    ci.DrawRect(rect, new Color(ChatPanel.TradeColor, 0.3f));
+                    ci.DrawRect(rect, new Color(ChatPanel.TradeColor, 0.9f), false, 2);
+                    if (Big) Label(ci, city.BazaarName, rect.GetCenter(), rect.Size.Y / 2, 16, ChatPanel.TradeColor, used, false, below: true);
                 }
             }
         }
 
-        // Canavar bölgeleri
-        float pulse = 0.5f + 0.5f * Mathf.Sin((float)_time * 6);
+        // Canavar bölgeleri (seçili bölgenin yanıp sönmesi hareketli katmanda)
         foreach (var s in Map.Spawns)
         {
-            var c = ToScreen(s.Center.X, s.Center.Z);
+            var c = Local(s.Center.X, s.Center.Z);
             float r = Mathf.Max(s.Radius * sc, Big ? 9 : 6);
             var col = SpawnColor(s, level);
             bool hl = Highlight != null && Highlight == s.MonsterId;
-            DrawCircle(c, r, new Color(col, hl ? 0.35f + 0.35f * pulse : 0.26f));
-            DrawArc(c, r, 0, Mathf.Tau, 32, new Color(col, 0.9f), hl ? 4 : 2, true);
-            if (hl) DrawArc(c, r + 6 + 6 * pulse, 0, Mathf.Tau, 32, new Color(1, 1, 1, 0.8f - 0.5f * pulse), 3, true);
+            ci.DrawCircle(c, r, new Color(col, hl ? 0.35f : 0.26f));
+            ci.DrawArc(c, r, 0, Mathf.Tau, 32, new Color(col, 0.9f), hl ? 4 : 2, true);
             bool elite = s.Count <= 2;
-            if (elite) HudArt.Icon(this, "yildiz", c, Mathf.Clamp(r * 0.9f, 12, 24), new Color(1f, 0.85f, 0.3f), shadow: true, mono: true);
+            if (elite) HudArt.Icon(ci, "yildiz", c, Mathf.Clamp(r * 0.9f, 12, 24), new Color(1f, 0.85f, 0.3f), shadow: true, mono: true);
         }
 
         // Geçitler
         foreach (var g in Map.Gates)
         {
-            var c = ToScreen(g.Pos.X, g.Pos.Z);
+            var c = Local(g.Pos.X, g.Pos.Z);
             float d = Big ? 13 : 9;
-            DrawColoredPolygon(new[] { c + new Vector2(0, -d), c + new Vector2(d, 0), c + new Vector2(0, d), c + new Vector2(-d, 0) }, new Color(0.7f, 0.45f, 1f));
-            DrawPolyline(new[] { c + new Vector2(0, -d), c + new Vector2(d, 0), c + new Vector2(0, d), c + new Vector2(-d, 0), c + new Vector2(0, -d) }, Colors.White, 2, true);
+            ci.DrawColoredPolygon(new[] { c + new Vector2(0, -d), c + new Vector2(d, 0), c + new Vector2(0, d), c + new Vector2(-d, 0) }, new Color(0.7f, 0.45f, 1f));
+            ci.DrawPolyline(new[] { c + new Vector2(0, -d), c + new Vector2(d, 0), c + new Vector2(0, d), c + new Vector2(-d, 0), c + new Vector2(0, -d) }, Colors.White, 2, true);
         }
         // Bölge tüccarları (iksir alınır). Şehirdeki Tüccar şehir simgesinin içinde kalır, ayrıca çizilmez.
         foreach (var sh in Map.Shops)
         {
             if (Map.City != null && new Vector2(sh.Pos.X - Map.City.X, sh.Pos.Z - Map.City.Z).Length() < Map.CityRadius) continue;
-            var c = ToScreen(sh.Pos.X, sh.Pos.Z);
+            var c = Local(sh.Pos.X, sh.Pos.Z);
             float d = Big ? 40 : 24;
-            DrawCircle(c, d * 0.62f, new Color(0.1f, 0.08f, 0.04f, 0.75f));
-            DrawArc(c, d * 0.62f, 0, Mathf.Tau, 24, HudArt.Gold, 2, true);
-            HudArt.Icon(this, "iksir_can", c, d, HudArt.Gold, shadow: false);
+            ci.DrawCircle(c, d * 0.62f, new Color(0.1f, 0.08f, 0.04f, 0.75f));
+            ci.DrawArc(c, d * 0.62f, 0, Mathf.Tau, 24, HudArt.Gold, 2, true);
+            HudArt.Icon(ci, "iksir_can", c, d, HudArt.Gold, shadow: false);
             used.Add(new Rect2(c - new Vector2(d, d) * 0.62f, new Vector2(d, d) * 1.24f)); // yazılar simgenin üstüne binmesin
-            if (Big) Label(string.IsNullOrEmpty(sh.Name) ? "Tüccar" : sh.Name + " (Tüccar)", c, d * 0.62f, 17, HudArt.Gold, used, false, below: false);
+            if (Big) Label(ci, string.IsNullOrEmpty(sh.Name) ? "Tüccar" : sh.Name + " (Tüccar)", c, d * 0.62f, 17, HudArt.Gold, used, false, below: false);
         }
-        DrawQuestMarks(level, pulse);
+        if (!Big) return;
 
-        if (Big)
+        // Yan yana duran geçitler (şehirdeki gibi) tek yazıda: "Geçit → Orman / Bataklık / Kanyon".
+        var done = new HashSet<int>();
+        for (int i = 0; i < Map.Gates.Count; i++)
         {
-            // Yan yana duran geçitler (şehirdeki gibi) tek yazıda: "Geçit → Orman / Bataklık / Kanyon".
-            var done = new HashSet<int>();
-            for (int i = 0; i < Map.Gates.Count; i++)
+            if (done.Contains(i)) continue;
+            var g = Map.Gates[i];
+            var names = new List<string> { g.TargetName != "" ? g.TargetName : "?" };
+            var sum = new Vector2(g.Pos.X, g.Pos.Z);
+            int n = 1;
+            for (int j = i + 1; j < Map.Gates.Count; j++)
             {
-                if (done.Contains(i)) continue;
-                var g = Map.Gates[i];
-                var names = new List<string> { g.TargetName != "" ? g.TargetName : "?" };
-                var sum = new Vector2(g.Pos.X, g.Pos.Z);
-                int n = 1;
-                for (int j = i + 1; j < Map.Gates.Count; j++)
-                {
-                    var h = Map.Gates[j];
-                    if (new Vector2(h.Pos.X - g.Pos.X, h.Pos.Z - g.Pos.Z).Length() > 40) continue;
-                    done.Add(j);
-                    names.Add(h.TargetName != "" ? h.TargetName : "?");
-                    sum += new Vector2(h.Pos.X, h.Pos.Z);
-                    n++;
-                }
-                var c = ToScreen(sum.X / n, sum.Y / n);
-                Label((n > 1 ? "Geçitler → " : "Geçit → ") + string.Join(" / ", names), c, 14, 17, new Color(0.88f, 0.78f, 1f), used, false, below: true);
+                var h = Map.Gates[j];
+                if (new Vector2(h.Pos.X - g.Pos.X, h.Pos.Z - g.Pos.Z).Length() > 40) continue;
+                done.Add(j);
+                names.Add(h.TargetName != "" ? h.TargetName : "?");
+                sum += new Vector2(h.Pos.X, h.Pos.Z);
+                n++;
             }
+            var c = Local(sum.X / n, sum.Y / n);
+            Label(ci, (n > 1 ? "Geçitler → " : "Geçit → ") + string.Join(" / ", names), c, 14, 17, new Color(0.88f, 0.78f, 1f), used, false, below: true);
         }
 
         // Büyük haritada bölge adları: üst üste binmesin diye önce üstüne, olmazsa altına, olmazsa yanına.
-        if (Big)
+        foreach (var s in Map.Spawns)
         {
+            var c = Local(s.Center.X, s.Center.Z);
+            float r = Mathf.Max(s.Radius * sc, 9);
+            bool hl = Highlight != null && Highlight == s.MonsterId;
+            string text = (GameDB.Monster(s.MonsterId)?.Name ?? s.MonsterId) + "  " +
+                          (s.MinLevel == s.MaxLevel ? $"Sv {s.MinLevel}" : $"Sv {s.MinLevel}-{s.MaxLevel}");
+            Label(ci, text, c, r, hl ? 20 : 17, SpawnColor(s, level).Lightened(0.55f), used, hl);
+        }
+    }
+
+    /// Hareketli kısım: seçili bölgenin yanıp sönmesi, görev işaretleri, görünürdeki varlıklar ve oyuncu oku.
+    void PaintDynamic(Layer ci)
+    {
+        if (Map == null) return;
+        var full = new Rect2(Vector2.Zero, Size);
+        int level = _sLevel;
+        float sc = Scale;
+        float pulse = 0.5f + 0.5f * Mathf.Sin((float)_time * 6);
+        if (Highlight != null)
             foreach (var s in Map.Spawns)
             {
+                if (Highlight != s.MonsterId) continue;
                 var c = ToScreen(s.Center.X, s.Center.Z);
-                float r = Mathf.Max(s.Radius * sc, 9);
-                bool hl = Highlight != null && Highlight == s.MonsterId;
-                string text = (GameDB.Monster(s.MonsterId)?.Name ?? s.MonsterId) + "  " +
-                              (s.MinLevel == s.MaxLevel ? $"Sv {s.MinLevel}" : $"Sv {s.MinLevel}-{s.MaxLevel}");
-                Label(text, c, r, hl ? 20 : 17, SpawnColor(s, level).Lightened(0.55f), used, hl);
+                float r = Mathf.Max(s.Radius * sc, Big ? 9 : 6);
+                ci.DrawCircle(c, r, new Color(SpawnColor(s, level), 0.35f * pulse));
+                ci.DrawArc(c, r + 6 + 6 * pulse, 0, Mathf.Tau, 32, new Color(1, 1, 1, 0.8f - 0.5f * pulse), 3, true);
             }
-        }
+        DrawQuestMarks(ci, level, pulse);
 
         // Görünürdeki varlıklar (sadece oyuncunun bulunduğu haritada)
         var lp = LocalPlayer.Instance;
@@ -248,8 +326,8 @@ public partial class MapView : Control
                 }
                 var c = ToScreen(e.GlobalPosition.X, e.GlobalPosition.Z);
                 if (!full.HasPoint(c)) continue;
-                DrawCircle(c, r + 1.5f, new Color(0, 0, 0, 0.6f));
-                DrawCircle(c, r, col);
+                ci.DrawCircle(c, r + 1.5f, new Color(0, 0, 0, 0.6f));
+                ci.DrawCircle(c, r, col);
             }
         }
 
@@ -262,13 +340,13 @@ public partial class MapView : Control
             float cone = Big ? 70 : 46;
             var l = fwd.Rotated(-0.55f) * cone;
             var rr = fwd.Rotated(0.55f) * cone;
-            DrawColoredPolygon(new[] { c, c + l, c + rr }, new Color(1, 1, 1, 0.12f));
+            ci.DrawColoredPolygon(new[] { c, c + l, c + rr }, new Color(1, 1, 1, 0.12f));
             float s = Big ? 16 : 12;
             var side = new Vector2(-fwd.Y, fwd.X);
             var tip = c + fwd * s;
             var pts = new[] { tip, c - fwd * s * 0.6f + side * s * 0.7f, c - fwd * s * 0.25f, c - fwd * s * 0.6f - side * s * 0.7f };
-            DrawColoredPolygon(pts, Colors.White);
-            DrawPolyline(new[] { pts[0], pts[1], pts[2], pts[3], pts[0] }, HudArt.GoldDark, 2, true);
+            ci.DrawColoredPolygon(pts, Colors.White);
+            ci.DrawPolyline(new[] { pts[0], pts[1], pts[2], pts[3], pts[0] }, HudArt.GoldDark, 2, true);
         }
     }
 }
