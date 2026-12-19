@@ -390,6 +390,12 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   renk tablosu `Stil/lut/pastel.png` (siyahlar %3 kalkık, kontrast 0,93, doygunluk 0,88). Yeni palet alanı `yumusak`
   (0-1; Çayırlar 0,45): ortak toon ışığında düşen gölge daha az karartır, ışık bantları geniş geçer, gölge bandının tabanı
   kalkar (`stil_yumusak`; 0 eski görünümün aynısı). Diğer bölgeler değişmedi. Geri almak: "1" bloğunu yalnız "ad" bırak.
+- **İstemci kararlılığı, toparlama 1. aşama (0.92.1, Yavuz 19.12.2026):** görünen davranış değişmedi. Ağ olayları
+  (`GameClient`) dinleyici dinleyici çağrılır: bir pencerenin hatası diğerlerini (dünya, HUD) durdurmaz, konsola
+  `[Ag] olay dinleyicisi hata verdi` yazılır. Yeniden bağlanmada zaman aşımına uğrayan denemenin soketi kapatılır
+  (önceden her deneme açık soket ve iş parçacığı bırakıyordu); bekleme sırasında çıkış yapılırsa eski oturuma dönülmez.
+  `user://ayarlar.cfg` önce `.tmp`'ye yazılıp yerine taşınır (yazarken uygulama kapanırsa ayarlar silinmez).
+  Pencereler ağ olaylarına `GameWindow.Listen` ile abone olur, pencere silinince abonelik bırakılır.
 - **Ekipman yuvaları krokiye göre (0.66.0, Yavuz 18.12.2026):** karakter penceresinde de çantada da takılı eşyalar ortada
   dönen 3B karakterin iki yanında: solda yukarıdan aşağı Kask, Zırh, Eldiven, Çizme, Silah; sağda yan yana iki Küpe, altında
   Kolye ve Kemer, en altta yan yana iki Yüzük (`client-godot/Scripts/UI/EquipDoll.cs`). Çantadaki eski 4 sütunlu "Takılı"
