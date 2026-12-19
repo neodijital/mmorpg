@@ -115,6 +115,11 @@ func main() {
 		app.Fatal(log, "dünya durumu okunamadı", err)
 	}
 	world.LoadWorldState(ws)
+	clans, clanMembers, clanOrphans, err := st.LoadClans(ctx)
+	if err != nil {
+		app.Fatal(log, "klanlar okunamadı", err)
+	}
+	world.LoadClans(clans, clanMembers, clanOrphans)
 	now := time.Now()
 	week := game.PvPWeek(now)
 	// Sunucu pazartesi 00:00'da kapalıydıysa geçen haftanın PvP ödülü şimdi verilir.

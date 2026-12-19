@@ -365,6 +365,29 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   ortalanır, üstüne turnuva ekipmanı (+7075 can, +205 saldırı, +83 zırh → 9000 / 400 / 200; mana 986). Maçta herkese
   aynı sayıda iksir verilir (5 Dev Can İksiri, 5 Büyük Mana İksiri; çantadakiler kullanılmaz), düello skill'leri mana
   harcar (15–80). Ayarlar `server/data/duello.yaml` → `degerler`, `iksir`.
+- **Klan (lonca), ilk aşama (0.87.0, Yavuz 19.12.2026):** değerler [server/data/klanlar.yaml](server/data/klanlar.yaml)
+  ("Claude önerisi 19.12.2026, iç testte ayarlanacak"), kod `server/internal/game/clan.go`, kayıt `0010_klanlar.sql`
+  (`clans`, `clan_members`). Klan savaşı ve kale bu aşamada yok.
+  - Kurma: en az 20. seviye, 1.000.000 Gold (oyundan silinir). Ad 3-16 harf; harf, rakam, kelimeler arasında tek boşluk;
+    benzersiz (büyük/küçük ve Türkçe harf farkı sayılmaz: "Işık" = "Isik"). Klan kurucunun ırkına bağlanır, karakter tek klanda olur.
+  - Roller: Lider, Yardımcı (en çok 3), Üye. Lider ve Yardımcı davet eder (davet edilen çevrimiçi, aynı ırktan, istemcisi 9+;
+    60 sn içinde kabul). Lider herkesi, Yardımcı yalnız Üyeleri çıkarır (çevrimdışı üye de çıkarılır). Rol verme ve liderliği
+    devretme yalnız Liderde (eski lider yer varsa Yardımcı olur). Lider devretmeden ayrılamaz, tek kalınca klanı dağıtır.
+  - Kendi isteğiyle ayrılan 24 saat klana giremez ve klan kuramaz; çıkarılana ve dağılan klanın liderine bekleme yok.
+  - Seviye 1-5: üye yeri 20/25/30/35/40, toplam XP 0/2.000/8.000/25.000/60.000. XP yalnız bağışla gelir.
+  - Bağış: günde 3 kez (gün `gorevler.yaml → sifirlama_saati`'nde değişir), her seferinde kademe seçilir: 10.000 Gold → 10 XP
+    + 10 klan parası, 50.000 → 50 + 55, 200.000 → 200 + 240. Gold oyundan silinir. Klan parası karakterin
+    `progress → klan`'ında durur, klandan ayrılınca kalır.
+  - Klan dükkânı (klan parası, kişi başı haftalık, pazartesi sıfırlanır): Büyük Can/Mana İksiri ×50 (20, haftada 5, klan sv 1),
+    Dev Can/Mana İksiri ×20 (25, 5, sv 2), Bronz Kutu (15, 5, sv 2), Gümüş Kutu (60, 2, sv 3), Altın Kutu (250, 1, sv 5).
+    Parşömen, Koruma Tılsımı ve SC satılamaz (veri yüklenirken denetlenir).
+  - Protokol: `ClanInfo` ve `Clan*Request` paketleri (Envelope 260-271), `CHAT_CLAN` (sohbette `/k mesaj`),
+    `EntityInfo.clan` (adın altında klan adı). Klanı bilen en eski istemci 9 (`clanMinClient`); eskisine klan paketi gitmez.
+  - Bellekteki hâl esastır: açılışta `LoadClans` okur (karakteri silinmiş üyelikleri ve boş klanları siler, lidersiz klana
+    lider atar); her değişiklik, Gold'u düşen karakterle tek işlemde yazılır.
+  - GM denemesi: `/klanxp 5000` (klanına XP), `/klanpara 1000` (klan paranı ayarlar).
+  - Testler: `go test ./internal/game -run Clan` (kurma, davet, ayrılma ve bekleme, roller ve çıkarma, bağış sınırı,
+    dükkân sınırı, klan sohbeti, açılışta yükleme).
 - **Yavuz'un Tripo modelleri: yaratık, silah, süs (0.69.0, 18.12.2026):** Canavarlar: taş golem Kömür Golemi, Lav Golemi,
   Lav Devi ve Volkan Devi'nin (renk tonlarıyla), ogre Kül Devi'nin, kobra Su Yılanı'nın modeli oldu. Silahlar: Rünlü Kılıç,
   Akrep İğnesi Hançer, Efsane Suikastçı Hançeri (çevik silahı), Usta Çekici Topuz, Altın Kakmalı Topuz ve Cadı Asası
