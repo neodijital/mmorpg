@@ -1,6 +1,6 @@
 // Package terrain: haritaların yüksekliği (tepeler, dağlar, yaylalar/uçurumlar) ve yürünemeyen yerler.
 //
-// Aynı hesap istemcide de yapılır (client-godot/Scripts/Game/Terrain.cs). Sunucu, haritanın arazi
+// Aynı hesap istemcide de yapılır (client-godot/Scripts/World/Terrain.cs). Sunucu, haritanın arazi
 // tarifini (Def) oyun verisiyle istemciye gönderir; iki taraf bu tariften birebir aynı yükseklik ve
 // "yürünemez" ızgarasını üretir. Bu yüzden buradaki formülü değiştirirsen Terrain.cs'yi de AYNEN değiştir
 // (sıra, sabitler, float64 hesap). Denetim: "gameserver -check-data" her haritanın parmak izini yazar,

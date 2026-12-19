@@ -1,4 +1,4 @@
-// Ağaç arası sahte ışık huzmesi (Scripts/Game/IsikHuzmesi.cs). Dokusuz, yumuşak kenarlı, saydam (eklemeli) bir kart:
+// Ağaç arası sahte ışık huzmesi (Scripts/World/IsikHuzmesi.cs). Dokusuz, yumuşak kenarlı, saydam (eklemeli) bir kart:
 // alt ucu yerde iki ağacın arasında, üst ucu güneşe doğru. Kart kendi ekseni çevresinde kameraya döner.
 // Yön ve renk global uniform'dan (Stil.cs → StilOrtam: stil_gunes_yon, stil_huzme = güneş rengi × bölgenin huzme gücü),
 // bölge geçişinde 2 sn'de yumuşakça değişir; huzme gücü 0 olan bölgede görünmez.

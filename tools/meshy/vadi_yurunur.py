@@ -16,7 +16,7 @@
 #      2×2 m'lik kare kapatılır (4×4 m değil).
 #   3. Su (nehir, göl; mini haritadaki su renginden) yürünemez.
 #   4. `kopruler`: iki kıyı arası düz köprü. Köprünün üstü yürünür, iki yanı kapalı (sudan aşağı inilmez).
-#      İstemci köprüyü bu dosyadan (<ad>_kopru.json) kendisi kurar (Scripts/Game/Bridges.cs).
+#      İstemci köprüyü bu dosyadan (<ad>_kopru.json) kendisi kurar (Scripts/World/Bridges.cs).
 #   5. Doğuş noktasından yürünerek ulaşılamayan her yer kapalı.
 # Çıktı: <ad>.ada (server/data/arazi/ ve client-godot/Harita/ altına, aynı dosya), <ad>_kopru.json (client-godot/Harita/),
 #        <ad>_yurunur.png (kırmızı: kapalı, mavi: su, sarı: köprü).

@@ -1,7 +1,7 @@
 # Giyim: karakterin üstünde görünen eşya modelleri
 
 Kask, zırh, eldiven, çizme, yüzük, küpe, kemer ve kolyenin karakterde görünen 3B modelleri bu klasöre konur
-(silahlar `../Silahlar/`). Kod: `Scripts/Game/CharacterGear.cs`. Bir eşyanın görünmesi için iki adım yeter:
+(silahlar `../Silahlar/`). Kod: `Scripts/Entities/CharacterGear.cs`. Bir eşyanın görünmesi için iki adım yeter:
 
 1. Modeli buraya koy: `Giyim/<model>.glb` (ör. `Giyim/kask_demir.glb`).
 2. Eşyaya yaz: `server/data/esyalar.yaml` → `model: kask_demir`.

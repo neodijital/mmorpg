@@ -7,7 +7,7 @@
 #   5. Eyerin üstünün yerini (binicinin oturacağı nokta) ve animasyonların doğal hızlarını yazar.
 # Kullanım:
 #   python binek.py -- <texture.fbx> <texture.png> <cikti.glb> <ucgen> <boy_m> <dondur_derece> <ad> [onizleme.png]
-# Çıktıdaki "EYER x y z" ve "ADIM_HIZI walk=.. run=.." satırlarını Scripts/Game/MountView.cs'teki tabloya gir.
+# Çıktıdaki "EYER x y z" ve "ADIM_HIZI walk=.. run=.." satırlarını Scripts/Entities/MountView.cs'teki tabloya gir.
 import bpy, sys, math, mathutils
 from mathutils import Vector
 

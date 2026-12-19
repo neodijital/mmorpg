@@ -7,6 +7,14 @@
     <!-- Protobuf'un ürettiği kodun uyarılarını gizle -->
     <NoWarn>$(NoWarn);1591;0612;3021;8981</NoWarn>
   </PropertyGroup>
+  <!-- Otomatik deneme kodu (Scripts/Dev, oto-test) yalnız geliştirmede (Debug: editör, dotnet build, CI) derlenir;
+       dışa aktarılan APK'ya (ExportDebug / ExportRelease) girmez. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <DefineConstants>$(DefineConstants);DEV_ARACLARI</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(Configuration)' != 'Debug'">
+    <Compile Remove="Scripts/Dev/**" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Google.Protobuf" Version="3.29.3" />
   </ItemGroup>

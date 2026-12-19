@@ -3,7 +3,7 @@
 
 Biçim: 32x32x32 renk tablosu, 1024x32 yatay şerit. Mavi kanal dilim (soldan sağa 32 dilim), dilimin içinde
 x = kırmızı, y = yeşil (yukarıdan aşağı). Değerler sRGB (ton eşlemeden ve doygunluk/kontrasttan sonra uygulanır).
-Scripts/Game/Stil.cs (StilOrtam) dosyayı okur, bölge geçişinde iki tabloyu 2 sn'de karıştırır.
+Scripts/World/Stil.cs (StilOrtam) dosyayı okur, bölge geçişinde iki tabloyu 2 sn'de karıştırır.
 
 Elle düzenlemek: `python tools/lut/lut_uret.py --kimlik kimlik.png` ile boş (değiştirmeyen) tabloyu üret, bir oyun
 ekran görüntüsünün köşesine koyup Photoshop/Resolve/GIMP'te renk ayarı yap, aynı ayarı şeride uygula, 1024x32 olarak

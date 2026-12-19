@@ -6347,7 +6347,7 @@ namespace Mmo.Net.Proto {
     private readonly pbc::RepeatedField<global::Mmo.Net.Proto.EquippedItem> gear_ = new pbc::RepeatedField<global::Mmo.Net.Proto.EquippedItem>();
     /// <summary>
     /// Oyuncuda: silah dışındaki takılı eşyaları (kask, zırh, eldiven, çizme, yüzük, küpe, kemer, kolye) ve artıları.
-    /// İstemci bunları karakterin üstünde, vücuttaki yerlerinde gösterir (client-godot/Scripts/Game/CharacterGear.cs):
+    /// İstemci bunları karakterin üstünde, vücuttaki yerlerinde gösterir (client-godot/Scripts/Entities/CharacterGear.cs):
     /// eşyanın modeli (ItemDef.model → Giyim/&lt;model>.glb) varsa takılır. Silah weapon/weapon_plus alanlarında kalır.
     /// Bir eşya takılıp çıkınca spawns ile yeniden gelir. 0.59.0+
     /// </summary>
@@ -27561,7 +27561,7 @@ namespace Mmo.Net.Proto {
   /// <summary>
   /// Haritanın arazi tarifi. Koordinatlar HARİTANIN KENDİ koordinatıdır (0..size); dünya koordinatı = min.x + x.
   /// Yükseklik ve yürünemez yerler bu tariften sunucuda ve istemcide aynı formülle hesaplanır
-  /// (server/internal/terrain/terrain.go ve client-godot/Scripts/Game/Terrain.cs).
+  /// (server/internal/terrain/terrain.go ve client-godot/Scripts/World/Terrain.cs).
   /// </summary>
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class TerrainDef : pb::IMessage<TerrainDef>

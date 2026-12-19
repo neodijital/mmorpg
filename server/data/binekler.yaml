@@ -34,7 +34,7 @@ binekler:
 # yanında küçük bir peri olarak uçar ve sahibinin toplama_mesafesi (metre) içindeki sandıklarını kendiliğinden toplar
 # (Gold + eşya; çanta doluysa eşyalar sandıkta kalır). Şimdilik yalnız günlük giriş ödülünden süreli gelir
 # (gorevler.yaml → giris_odulu → yardimci: "peri 7").
-# model: istemcideki görünüş; "peri" kodla çizilir (client-godot/Scripts/Game/CompanionView.cs). Yavuz'un 3B modeli
+# model: istemcideki görünüş; "peri" kodla çizilir (client-godot/Scripts/Entities/CompanionView.cs). Yavuz'un 3B modeli
 # gelince client-godot/Yardimcilar/<model>.glb olarak konur, aynı ad kullanılır.
 yardimcilar:
   - kod: peri

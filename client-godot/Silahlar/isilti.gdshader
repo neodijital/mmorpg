@@ -1,4 +1,4 @@
-// Yükseltme ışıltısı, iç katman (Scripts/Game/CharacterWeapon.cs → WeaponAura): silahın yüzeyinin hemen üstünde
+// Yükseltme ışıltısı, iç katman (Scripts/Entities/CharacterWeapon.cs → WeaponAura): silahın yüzeyinin hemen üstünde
 // toplamalı (additive) bir parıltı. Kenarlarda eşyanın ışıltı renginde parlama, sapdan uca doğru akan ışık dalgası
 // ve rastgele yanıp sönen küçük yıldızlar. Karışımlı (blend_mix) çizilir ki açık renkli (gümüş, buz) silah da ışıltının
 // rengine bürünsün; toplamalı olsa beyaz silahta renk görünmezdi. Güç (power) artıyla büyür. Telefon için doku okuması yok.

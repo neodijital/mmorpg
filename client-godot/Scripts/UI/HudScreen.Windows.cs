@@ -1,0 +1,151 @@
+// HudScreen'in parçası (partial): Pencereler: açma/kapama, NPC pencereleri, ödül kutusu.
+// Ekranın genel yerleşimi ve açıklaması: HudScreen.cs.
+
+using System.Collections.Generic;
+using Godot;
+using Mmo.Net;
+using Mmo.Net.Proto;
+
+public partial class HudScreen
+{
+    /// NPC'ye varınca türüne göre penceresini aç (PlayerCombat.NpcInteracted).
+    void OnNpcInteracted(RemoteEntity e)
+    {
+        if (!IsInstanceValid(e)) return;
+        if (e.Kind == EntityKind.Stall) OpenStall(e.DisplayName, e.Title);
+        else if (e.TypeId == "tuccar") OpenShop();
+        else if (e.TypeId == "hazinedar") OpenTreasury();
+        else if (e.TypeId == "tellal") OpenMarket();
+        else if (e.TypeId == "demirci") OpenSmith();
+        else if (e.TypeId == GateView.TypeId) OpenGates();
+        else if (e.TypeId == "pvp_tuccar") OpenPvp();
+        else if (e.TypeId == "bankaci") OpenBank();
+        else if (e.TypeId == "kahya") OpenKahya();
+    }
+
+    // ---------------- Pencereler ----------------
+
+    void Toggle(GameWindow w)
+    {
+        if (w.Visible) w.Close();
+        else
+        {
+            CloseWindows(w == Inventory ? null : Inventory);
+            w.Open();
+        }
+    }
+
+    void CloseWindows(GameWindow except = null)
+    {
+        foreach (var w in _windows) if (w != except) w.Close();
+        SlotDrag.Instance?.Cancel();
+        Popup.Visible = false;
+        if (except == null) Chest.Close();
+    }
+
+    public void OpenShop()
+    {
+        CloseWindows();
+        Shop.Open();
+    }
+
+    /// Demirci (eşya yükseltme): yuvalı pencere ve yanında çanta. slot ≥ 0 ise o eşya Eşya yuvasına konmuş açılır.
+    public void OpenSmith(int slot = -1)
+    {
+        if (Smith.Busy) return;
+        CloseWindows();
+        Smith.Select(slot);
+        Smith.Open();
+    }
+
+    /// Ortak banka (Bankacı'ya dokununca).
+    public void OpenBank()
+    {
+        CloseWindows();
+        Bank.Open();
+    }
+
+    /// Kâhya: giriş ödülü ve günlük görevler.
+    public void OpenKahya()
+    {
+        CloseWindows();
+        Kahya.Open();
+    }
+
+    bool _rewardHinted;
+
+    void OnRewards(RewardState st)
+    {
+        if (Kahya.Visible) Kahya.Refresh();
+        if (Quests.Visible) Quests.Refresh();
+        // Teslime hazır görev varsa Menü butonunda nokta.
+        UpdateMenuDot();
+        if (_gameMenu.Visible) _gameMenu.Refresh();
+        // Girişte bir kez: alınacak ödül varsa hatırlat.
+        if (_rewardHinted) return;
+        _rewardHinted = true;
+        bool questReady = false;
+        foreach (var q in st.Quests) if (!q.Claimed && q.Have >= q.Need) questReady = true;
+        if (!st.LoginClaimed || questReady)
+            Ui.Toast("Şehirde seni bekleyen bir ödül var (Ödüller ve Görevler)", 5);
+    }
+
+    void OnBoxError(ErrorResponse e) => RevealFx.Instance?.CancelBox();
+
+    void OnBoxOpened(BoxOpened b)
+    {
+        // Hazinedar'da açıldıysa sonucu efekt gösterir.
+        if (RevealFx.Instance?.ResolveBox(b) ?? false) return;
+        var parts = new List<string>();
+        if (b.Gold > 0) parts.Add($"{b.Gold} Gold");
+        bool special = false;
+        foreach (var it in b.Items)
+        {
+            var def = GameDB.Item(it.ItemId);
+            if (def != null && (def.Rare || def.Unique)) special = true;
+            parts.Add(GameDB.ItemName(it.ItemId) + (it.Count > 1 ? $" x{it.Count}" : ""));
+        }
+        Ui.Toast($"{GameDB.ItemName(b.BoxId)}: " + string.Join(", ", parts), special ? 6 : 3.5);
+    }
+
+    public void OpenMarket()
+    {
+        CloseWindows();
+        Market.Open();
+        Market.OnOpened();
+    }
+
+    /// Meydandaki bir tezgâha dokunuldu: o satıcının malları.
+    public void OpenStall(string seller, string title)
+    {
+        CloseWindows();
+        Market.OpenStall(seller, title);
+    }
+
+    /// Geçit taşı: gidilebilecek haritaların listesi.
+    public void OpenGates()
+    {
+        CloseWindows();
+        Gates.Request();
+    }
+
+    /// PvP tüccarı: sıralama, puanım ve puanla alınan mallar.
+    public void OpenPvp()
+    {
+        CloseWindows();
+        Pvp.Request();
+    }
+
+    /// Hazinedar: kutuları/ödülleri açma.
+    public void OpenTreasury()
+    {
+        CloseWindows();
+        Treasury.Open();
+        Treasury.Refresh();
+    }
+
+    void RefreshPanels()
+    {
+        foreach (var w in _windows) if (w.Visible) w.Refresh();
+    }
+}

@@ -38,7 +38,7 @@ Denetlenen sürüm: `main` @ `01db1a7` (0.92.0).
 - **Statik servis bulucu:** Her sınıf her şeye `X.Instance` ile uzanıyor. Başlatma sırası `Main._Ready`'deki ekleme
   sırasına bağlı ama bu hiçbir yerde belgelenmemiş. Örneğin `WorldView._EnterTree`, `NetworkManager.Instance.Client`'a
   abone oluyor.
-- **Katman tersine:** `PlayerCombat.Interact` (`Scripts/Game/PlayerCombat.cs`) arayüzü doğrudan çağırıyor
+- **Katman tersine:** `PlayerCombat.Interact` (`Scripts/Gameplay/PlayerCombat.cs`) arayüzü doğrudan çağırıyor
   (`GameUI.Instance?.Hud?.OpenShop()` vb.). Oyun mantığı UI'yi tanıyor.
 - **HUD bir olay merkezine dönmüş:** `HudScreen` 39 ağ olayına abone. Pencereler kendi verilerini HUD üzerinden alıyor.
 - **Şişkin dosyalar:**
@@ -125,9 +125,9 @@ Her maddeden önce ve sonra FPS ölçün.
 Bu aşamada yalnız taşıma yapılır, mantık değişmez.
 
 - [x] Çok sınıflı dosyaları böl: `GamePanels.cs`, `EntityVisuals.cs`, `HudWidgets.cs` (PR 143: 26 dosya, sınıf başına; satırlar aynen taşındı)
-- [ ] `Scripts/Game` klasörünü `Scripts/World` ve `Scripts/Gameplay` olarak ayır
-- [x] `DevAutomation` ve test dosyalarını `Scripts/Dev/` altına taşı (PR 143). Release derlemesinden çıkarma ertelendi: `Main.cs` ona bağlı ve `--giris-verisi-yaz` (DunyaOnbellek) veri dosyası üretmek için onu kullanıyor; önce bu bağlar `#if` ile ayrılmalı.
-- [ ] `HudScreen`'i böl: `ActionBarModel`, `TargetFrame`, `WindowManager`
+- [x] `Scripts/Game` klasörünü ayır (PR 149): `Scripts/World` (dünya kurulumu), `Scripts/Entities` (varlık görünüşleri; ikiye bölününce Gameplay'in yarısından fazlası olacağı için ayrı klasör), `Scripts/Gameplay` (oyuncu, dövüş, veri, ağ, kamera, ayarlar)
+- [x] `DevAutomation` ve test dosyalarını `Scripts/Dev/` altına taşı (PR 143). APK'dan çıkarıldı (PR 149): `Scripts/Dev` yalnız `Debug` yapılandırmasında derlenir (editör, `dotnet build`, CI); APK'nın `ExportDebug`/`ExportRelease` derlemesinde yok, `Main.cs` ve `UpdateChecker.cs` `#if DEV_ARACLARI` ile ayrıldı. CI ikisini de derler.
+- [x] `HudScreen`'i böl (PR 149): şimdilik `partial` dosyalar, mantık aynı: `HudScreen.cs` (kurulum, olaylar, ekran), `HudScreen.ActionBar.cs` (aksiyon barı ve yuvalar), `HudScreen.Target.cs` (hedef kutusu, her kare güncelleme), `HudScreen.Windows.cs` (pencereler). Ayrı sınıflara (`ActionBarModel`, `TargetFrame`, `WindowManager`) çıkarmak davranışa dokunur; gerekirse sonra.
 - [ ] `client-unity/` ve `__pycache__` silinsin; Git LFS değerlendirilsin
 
 ### Aşama 5: Yayına hazırlık

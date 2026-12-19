@@ -195,14 +195,14 @@ Lisans kontrolü: CC0 = istediğin gibi kullan. CC-BY = oyunun "Emeği geçenler
 **Zemin ve ağaçlar:** Her bölgenin kendi zemin dokuları (ana doku + lekeler + yol; şehirde taş meydan, bataklıkta su
 birikintileri) ve kendi ağaç/bitki/kaya çeşitleri var: Çayırlar'da yapraklı ağaç, huş, çalı, çiçek; Fısıldayan Orman'da çam
 ağırlıklı sık korular, yosunlu kaya ve kütükler; Sisli Bataklık'ta söğüt, kuru ağaç, saz ve nilüfer; Kızıl Kanyon'da Meshy kumtaşı
-sütunları, kemerler, dikili taşlar ve kayalar (`Scripts/Game/RockFormations.cs`), kaktüs ve kuru ağaç. Dosyalar `Doga/` klasöründe (hepsi CC0; kaynak ve yazarlar `Doga/KAYNAKLAR.md`).
-Hangi bölgenin hangi dokuyu ve bitkileri kullandığı, sıklıkları ve renkleri `Scripts/Game/Nature.cs` başındaki `Themes`
+sütunları, kemerler, dikili taşlar ve kayalar (`Scripts/World/RockFormations.cs`), kaktüs ve kuru ağaç. Dosyalar `Doga/` klasöründe (hepsi CC0; kaynak ve yazarlar `Doga/KAYNAKLAR.md`).
+Hangi bölgenin hangi dokuyu ve bitkileri kullandığı, sıklıkları ve renkleri `Scripts/World/Nature.cs` başındaki `Themes`
 listesinde; zemin gölgelendiricisi `Doga/zemin.gdshader`. Harita id'si 1-4 dışında yeni bir bölge eklenirse zemin rengi
 (haritalar.yaml → `zemin`) en yakın olan tema kullanılır.
 
 **Yaylalar (0.19.0):** sunucunun arazisindeki her yayla (kenarı uçurum, üstü düz tepe; `haritalar.yaml` → `arazi.yayla`)
 Meshy'nin çimenli kayalık platosuyla çizilir (`Doga/Yayla/yayla.glb`, 757 bin → 8 bin üçgen). Kızıl Kanyon'da aynı model
-kızıl kaya dokusuyla (`yayla_kanyon.glb`). Yürünebilirlik değişmez (sunucunun arazisi); kod `Scripts/Game/Plateaus.cs`.
+kızıl kaya dokusuyla (`yayla_kanyon.glb`). Yürünebilirlik değişmez (sunucunun arazisi); kod `Scripts/World/Plateaus.cs`.
 Şu an Çayırlar'da 3, Kızıl Kanyon'da 22 yayla var; başka bölgeye eklemek için o haritanın `arazi`sına `yayla: 4` yaz.
 
 **Harita:** Hazır bir harita sahnesi (`.tscn` veya `.glb`'den yapılmış sahne) `Harita/harita.tscn` adıyla kaydedilirse,
@@ -218,7 +218,9 @@ konursa o model kullanılır; yoksa basit kutulardan yapılmış geçici bir gö
 | Klasör | İçerik |
 |---|---|
 | `Scripts/Net` | Ağ bağlantısı, giriş akışı, otomatik yeniden bağlanma (motordan bağımsız C#, Unity'den aynen taşındı) |
-| `Scripts/Game` | Dünya, kendi karakterin, diğer oyuncular/canavarlar/NPC/sandıklar, dövüş (`PlayerCombat.cs`), oyun verisi (`GameDB.cs`), kamera |
+| `Scripts/World` | Dünyanın kendisi: arazi (`Terrain.cs`), bölge görünümü ve doğa (`Nature.cs`), şehir, kale, köprüler, görsel stil (`Stil.cs`), dünyayı kuran `WorldBuilder.cs` |
+| `Scripts/Entities` | Dünyadaki varlıkların görünüşü: oyuncu karakteri, canavar, NPC, binek, peri, sandık, geçit, tezgâh, isim etiketi, hasar yazısı, element efektleri; sunucudan gelen varlıkları yöneten `WorldView.cs` |
+| `Scripts/Gameplay` | Oyunun kendisi: kendi karakterin (`LocalPlayer.cs`), dövüş (`PlayerCombat.cs`), oyun verisi (`GameDB.cs`), ağ döngüsü (`NetworkManager.cs`), kamera, grafik kalitesi, fotoğraf modu, pil ekranı |
 | `Scripts/UI` | Tüm ekranlar: giriş, kayıt, karakter seç/oluştur, oyun içi (joystick, sohbet, menü, saldırı/skill butonları); pencereler kendi dosyalarında (`GameWindow.cs` tabanı) |
 | `Scripts/Dev` | Otomatik denemeler (`--oto-test`, `DevAutomation.cs` ve parçaları); oyun içinden yalnız bu bayrakla çalışır |
 | `Scripts/Main.cs` | Başlangıç: her şeyi kurar |

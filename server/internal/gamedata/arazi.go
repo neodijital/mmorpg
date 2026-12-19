@@ -92,7 +92,7 @@ func campBlocks(h *Harita) []terrain.Box {
 }
 
 // Şehrin içindeki yapılar (evler, çeşmeler, heykeller): istemci aynı yerlere Meshy modellerini koyar
-// (client-godot/Scripts/Game/CityBuildings.cs, AYNI formül). Yürünemez kutular haritanın kendi koordinatında.
+// (client-godot/Scripts/World/CityBuildings.cs, AYNI formül). Yürünemez kutular haritanın kendi koordinatında.
 //   - evler: dört surun dibinde, kapının iki yanında üçer tane (11×9 m), önü şehre bakar,
 //   - iki çeşme meydanın kuzeyinde (merkezden ±22, +22), iki heykel kuzey kapısının içinde caddenin iki yanında.
 type CityBuilding struct {
