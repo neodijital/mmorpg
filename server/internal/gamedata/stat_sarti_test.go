@@ -62,9 +62,9 @@ func TestWeaponStatRequirements(t *testing.T) {
 		}
 	}
 	// 77 silah (2. aşama) + 7 normal yay (4. aşama, Okçu yolu) + 6 normal Güç topuzu (Atak Sağlıkçısı, 18.12.2026)
-	// + 5 nadir ve 3 unique Okçu yayı (18.12.2026).
-	if weapons != 98 {
-		t.Errorf("silah sayısı %d, beklenen 98", weapons)
+	// + 5 nadir ve 3 unique Okçu yayı (18.12.2026) + 6 Şans Çarkı silahı (19.12.2026).
+	if weapons != 104 {
+		t.Errorf("silah sayısı %d, beklenen 104", weapons)
 	}
 	g := d.Items["egitim_kilici"]
 	if !g.MeetsStatReq(Stats{}) || d.Items["suvari_kilici"].MeetsStatReq(Stats{Guc: 44}) ||

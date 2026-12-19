@@ -457,3 +457,4 @@ Lisans metni: https://creativecommons.org/licenses/by/3.0/legalcode
 | Yıldız Taşı Yüzüğü | `yildiz_tasi_yuzugu.png` | [big-diamond-ring](https://game-icons.net/1x1/skoll/big-diamond-ring.html) (Skoll) | [star-formation](https://game-icons.net/1x1/delapouite/star-formation.html) (Delapouite) |
 | Altın Kartal Kolyesi | `altin_kartal_kolyesi.png` | [gem-necklace](https://game-icons.net/1x1/lorc/gem-necklace.html) (Lorc) | [eagle-emblem](https://game-icons.net/1x1/lorc/eagle-emblem.html) (Lorc) |
 | Simurg Tüyü Küpesi | `simurg_tuyu_kupesi.png` | [drop-earrings](https://game-icons.net/1x1/delapouite/drop-earrings.html) (Delapouite) | [feather](https://game-icons.net/1x1/lorc/feather.html) (Lorc) |
+| Fortune Bow | `cark_yayi.png` | [lightning-bow](https://game-icons.net/1x1/lorc/lightning-bow.html) (Lorc) | [cloak-dagger](https://game-icons.net/1x1/lorc/cloak-dagger.html) (Lorc) |

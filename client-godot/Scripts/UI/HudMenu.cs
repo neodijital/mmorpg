@@ -11,7 +11,7 @@ using Mmo.Net.Proto;
 
 public partial class HudMenu : Control
 {
-    public Action OnInventory, OnStats, OnMarket, OnSwitchCharacter, OnLogout, OnReturnToCity, OnMap, OnSkills, OnSettings, OnQuests, OnParty, OnMounts, OnEvents, OnPhoto, OnClan, OnFriends, OnMail;
+    public Action OnInventory, OnStats, OnMarket, OnSwitchCharacter, OnLogout, OnReturnToCity, OnMap, OnSkills, OnSettings, OnQuests, OnParty, OnMounts, OnEvents, OnPhoto, OnClan, OnFriends, OnMail, OnWheel;
 
     CharacterCard _card;
     MenuTile _quests, _friends, _mail;
@@ -81,7 +81,7 @@ public partial class HudMenu : Control
         grid.AddThemeConstantOverride("h_separation", 12);
         grid.AddThemeConstantOverride("v_separation", 12);
         rv.AddChild(grid);
-        var sz = new Vector2(198, 160); // 13 kutucuk, 5 sıra: 1080 yükseklikte sığsın
+        var sz = new Vector2(198, 160); // 14 kutucuk, 5 sıra: 1080 yükseklikte sığsın
         GridTile(grid, "canta", "Çanta", sz, () => Run(OnInventory));
         GridTile(grid, "kisi", "Karakter", sz, () => Run(OnStats));
         GridTile(grid, "yetenek", "Yetenekler", sz, () => Run(OnSkills));
@@ -91,6 +91,7 @@ public partial class HudMenu : Control
         _mail = GridTile(grid, "posta", "Posta", sz, () => Run(OnMail));
         GridTile(grid, "harita", "Harita", sz, () => Run(OnMap));
         GridTile(grid, "binek", "Binek", sz, () => Run(OnMounts));
+        GridTile(grid, "cark", "Şans Çarkı", sz, () => Run(OnWheel));
         // Store: gerçek parayla alınacak eşyalar (Google Play / App Store). Şimdilik "YAKINDA".
         GridTile(grid, "store", "Store", sz, null);
         GridTile(grid, "ayarlar", "Ayarlar", sz, () => Run(OnSettings));

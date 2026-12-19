@@ -42,6 +42,7 @@
 //   --binekler: sunucusuz; at ve kartala binmiş karakterler: durma, yürüme, dörtnala (yandan ve arkadan)
 //   --halka: sunucusuz; seçim halkası renkleri: canavar, boss, düşman ırk, parti arkadaşı, dost oyuncu, NPC, tezgâh
 //   --efekt: sunucusuz; Hazinedar'da kutu açma ve Demirci'de yükseltme (başarılı / yandı) efektinin karelerini alır
+//   --cark: sunucusuz; Şans Çarkı penceresi (sahte veriyle): bedava hak, dönüş, sonuç ve Gold'lu hak
 //   --kale: hazır kale (vadi_kale.glb): doğuş, havadan kale/anıt/Agora/kapı, her NPC'nin yanında "Aç" düğmesi, düğmeyle
 //           dükkânı açma, güney kapısının dışı, büyük harita
 //   --meydan: kalenin ortasındaki açık meydan ve pazar (kale_meydan.py): havadan, kuş bakışı, pazarın içinden, doğuş, büyük harita
@@ -129,6 +130,7 @@ public partial class DevAutomation : Node
             if (a == "--skill-animasyon") { await SkillAnimTest(); return; }
             if (a == "--isilti") { await AuraLineup(); return; }
             if (a == "--efekt") { await RevealShowcase(); return; }
+            if (a == "--cark") { await WheelShowcase(); return; }
             if (a == "--halka") { await RingLineup(); return; }
             if (a == "--okunurluk") { await ReadabilityShowcase(); return; }
             if (a == "--elementler") { await ElementShowcase(); return; }
@@ -1778,6 +1780,75 @@ public partial class DevAutomation : Node
         hud.Quests.Open();
         await Wait(0.5);
         await Shot("gorevler_sonra");
+    }
+
+    /// Şans Çarkı penceresi, sunucusuz: cark.yaml'daki dilimler sahte veriyle; dönüş kare kare.
+    async Task WheelShowcase()
+    {
+        var data = new GameData();
+        void Item(string id, string name, string type, string color, bool unique = false) =>
+            data.Items.Add(new ItemDef { Id = id, Name = name, Type = type, Color = color, Unique = unique, Source = unique ? "cark" : "" });
+        Item("dev_can_iksiri", "Dev Can İksiri", "iksir", "#6a0000");
+        Item("can_sc", "Can SC", "sc", "#40c050");
+        Item("defans_sc", "Defans SC", "sc", "#e0b030");
+        Item("gumus_kutu", "Gümüş Kutu", "kutu", "#c0c0c0");
+        Item("altin_kutu", "Altın Kutu", "kutu", "#ffd700");
+        Item("orta_parsomen", "Middle Class Upgrade Scroll", "parsomen", "#6fa8dc");
+        Item("yuksek_parsomen", "High Class Upgrade Scroll", "parsomen", "#c27ba0");
+        Item("koruma_tilsimi", "Koruma Tılsımı", "diger", "#7fe0d0");
+        foreach (var (id, name) in new[] { ("cark_kilici", "Fortune Blade"), ("cark_hanceri", "Fortune Fang"), ("cark_yayi", "Fortune Bow"),
+                     ("cark_asasi", "Fortune Staff"), ("cark_topuzu", "Fortune Scepter"), ("cark_gurzu", "Fortune Mace") })
+            Item(id, name, "silah", "#b45aff", true);
+        var client = NetworkManager.Instance.Client;
+        client.GetType().GetProperty("Data").GetSetMethod(true).Invoke(client, new object[] { data });
+        client.GetType().GetProperty("Me").GetSetMethod(true).Invoke(client, new object[] { new PlayerState { Level = 60, Gold = 3_250_000 } });
+        var ui = GameUI.Instance;
+        ui.Show(null);
+
+        var st = new WheelState { Enabled = true, MinLevel = 10, FreeLeft = 1, FreeDaily = 1, GoldLeft = 5, GoldDaily = 5, GoldCost = 1_000_000,
+            NextResetMs = DateTimeOffset.UtcNow.AddHours(3).ToUnixTimeMilliseconds() };
+        void Slice(double chance, long gold, params (string id, int n)[] items)
+        {
+            var s = new WheelSlice { Chance = chance, Gold = gold };
+            foreach (var (id, n) in items) s.Items.Add(new ItemStack { ItemId = id, Count = n });
+            st.Slices.Add(s);
+        }
+        Slice(25, 0, ("dev_can_iksiri", 30));
+        Slice(0.05, 0, ("cark_kilici", 1));
+        Slice(15, 100000);
+        Slice(2.5, 0, ("can_sc", 10));
+        Slice(14, 0, ("gumus_kutu", 1));
+        Slice(0.05, 0, ("cark_hanceri", 1), ("cark_yayi", 1));
+        Slice(10, 0, ("orta_parsomen", 1));
+        Slice(2.5, 0, ("defans_sc", 10));
+        Slice(8, 0, ("can_sc", 1));
+        Slice(0.05, 0, ("cark_asasi", 1));
+        Slice(8, 0, ("defans_sc", 1));
+        Slice(0.8, 0, ("koruma_tilsimi", 3));
+        Slice(6, 0, ("koruma_tilsimi", 1));
+        Slice(0.05, 0, ("cark_topuzu", 1), ("cark_gurzu", 1));
+        Slice(5, 0, ("altin_kutu", 1));
+        Slice(3, 0, ("yuksek_parsomen", 1));
+
+        var w = new WheelWindow { Name = "SansCarki" };
+        ui.AddChild(w);
+        w.Open();
+        w.SetState(st);
+        await Wait(0.4);
+        UiKit.CenterAt(w, 0.5f, 0.5f);
+        await Wait(0.4);
+        await Shot("cark_1_bedava");
+
+        var after = st.Clone();
+        after.FreeLeft = 0;
+        var r = new WheelSpinResponse { Result = ResultCode.Ok, Slice = 1, State = after };
+        r.Items.Add(new ItemStack { ItemId = "cark_kilici", Count = 1 });
+        w.SetState(after);
+        w.StartSpin(r);
+        await Wait(1.0);
+        await Shot("cark_2_donuyor");
+        await Wait(4.0);
+        await Shot("cark_3_sonuc");
     }
 
     /// Kutu açma ve yükseltme efekti (RevealFx), sunucusuz: sahte oyun verisiyle kare kare.
