@@ -1,6 +1,7 @@
 // Hazır kale (Harita/<ad>_kale.glb: Meshy kalesi, anıt, evler): Meshy'nin tek renk dokusu yakından bulanık (210 m'lik kale
 // tek 4096 px dokuda). Rengi o dokudan gelir; yakında, kameraya 60 m'ye kadar, üstüne gerçek dokunun ayrıntısı (açık-koyu
-// deseni ve kabartısı) biner: yerler yeşilse çimen, değilse taş döşeme; duvarlar taş duvar. Mavi çatılara dokunulmaz.
+// deseni ve kabartısı) biner: yerler yeşilse çimen, değilse taş döşeme; duvarlar taş duvar, yeşil dik yüzler (ağaçlar)
+// yaprak. Mavi çatılara dokunulmaz. Ağaçların ince kabuğuna arka yüz modelde eklidir (tools/meshy/kale_yaprak.py).
 // Doku dünya koordinatıyla döşenir (modelin UV'si renk için; ortak kısım Kale/tas_ortak.gdshaderinc, sur.gdshader da
 // kullanır). Telefon için: piksel başına 3 doku okuması.
 // Işık: ortak toon stili (Stil/toon_ortak.gdshaderinc: 3 kademeli yumuşak bant, bölge paleti).
@@ -32,6 +33,10 @@ void fragment() {
 	float fade = 1.0 - smoothstep(fade_near, fade_far, d);
 	float isBlue = smoothstep(0.06, 0.16, c.b - max(c.r, c.g));
 	float isGreen = smoothstep(0.015, 0.07, c.g - max(c.r, c.b));
+	// Yaprak (ağaç, çalı): zeytin yeşili, G ≈ R ve G mavinin belirgin üstünde (sRGB'ye yaklaşık sqrt ile bakılır;
+	// eşikler tools/meshy/kale_yaprak.py ile aynı). Taş beyaz-gri olduğu için G ≈ B kalır.
+	vec3 cs = sqrt(c);
+	float isLeaf = smoothstep(0.04, 0.08, cs.g - cs.b) * smoothstep(-0.045, -0.015, cs.g - cs.r);
 	float k = strength * fade * (1.0 - isBlue);
 	vec3 N = wn;
 	vec3 col = c;
@@ -51,6 +56,12 @@ void fragment() {
 				avg = 0.42;
 			}
 			n = tas_zemin_n(n);
+		} else if (isLeaf > 0.5) {
+			// Yeşil dik yüz: kalenin ağaç ve çalıları (taş duvar deseni onları tuğla gibi gösteriyordu), yaprak ayrıntısı.
+			vec2 uv = tas_duvar_uv(wpos, wn, tile_grass);
+			n = tas_duvar_n(nrm_unpack(texture(grass_n, uv)), wn);
+			dc = texture(grass, uv).rgb;
+			avg = 0.40;   // çimenin ortalaması ~0,25: yaprak biraz koyulur (taş desenli eski hâli kadar koyu)
 		} else {
 			vec2 uv = tas_duvar_uv(wpos, wn, tile_wall);
 			n = tas_duvar_n(nrm_unpack(texture(wall_n, uv)), wn);
