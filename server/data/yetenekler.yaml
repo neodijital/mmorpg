@@ -34,7 +34,9 @@ yetenekler:
     alan: tek
     carpan: 1.8
     pvp_carpan: 2.5  # Claude önerisi 19.12.2026 (Yavuz onayı: dene), iç testte ayarlanacak (oyunculara karşı; canavarlara 1.8)
-    aciklama: "Tek hedefe sert bir vuruş: saldırı × 1,8 (oyunculara × 2,5)."
+    etkiler:
+      - { tur: iyilestirme_azaltma, oran: -0.3, sure: 6 }  # Claude önerisi 19.12.2026 (Yavuz: devam), iç testte ayarlanacak: Savaşçı Şifa Sağlıkçı'ya 1-15 kaybediyordu
+    aciklama: "Tek hedefe sert bir vuruş: saldırı × 1,8 (oyunculara × 2,5); hedefin aldığı iyileştirme 6 sn %30 azalır."
   - kod: yarma
     ad: Yarma
     sinif: savasci
@@ -112,9 +114,9 @@ yetenekler:
     silah_turu: hancer   # yalnız hançerle (Okçu yolunda çalışmaz; Yavuz 18.12.2026)
     alan: tek
     carpan: 2.5
-    pvp_carpan: 2.0  # Claude önerisi 17.12.2026, iç testte ayarlanacak (Çevik PvP dengesi; canavara karşı 2.5 kalır)
+    pvp_carpan: 1.7  # Claude önerisi 19.12.2026 (Yavuz: devam), iç testte ayarlanacak (önce 2.0; Hançer Çevik 1'e 1'de %83 kazanıyordu)
     ek_kritik: 0.30
-    aciklama: "Gölgelerden gelen, kritik şansı yüksek vuruş: saldırı × 2,5 (oyunculara × 2,0)."
+    aciklama: "Gölgelerden gelen, kritik şansı yüksek vuruş: saldırı × 2,5 (oyunculara × 1,7)."
 
   # ---- Büyücü ----
   - kod: ates_topu

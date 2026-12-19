@@ -351,11 +351,11 @@ func TestRogueBalancePvPOnly(t *testing.T) {
 	sk.EkKritik = 0
 	defer func() { sk.EkKritik = ek }()
 
-	raw, _ := rollHit(w.data, w.rng, rog.fighter(), foe{p: foeP}.fighter(), 2.0, 0, "")
+	raw, _ := rollHit(w.data, w.rng, rog.fighter(), foe{p: foeP}.fighter(), sk.PvpCarpan, 0, "")
 	hp := foeP.HP
 	cast(w, rog, "golge_vurusu", foeP.ID)
 	if got, want := hp-foeP.HP, round35(w, raw); got != want {
-		t.Fatalf("Gölge Vuruşu oyuncuya %d vurmalı (2.0 × 0.35), vurdu %d", want, got)
+		t.Fatalf("Gölge Vuruşu oyuncuya %d vurmalı (pvp_carpan × 0.35), vurdu %d", want, got)
 	}
 	raw, _ = rollHit(w.data, w.rng, rog.fighter(), foe{m: m}.fighter(), 2.5, 0, "")
 	mhp := m.HP
