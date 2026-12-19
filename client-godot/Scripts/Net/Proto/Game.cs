@@ -41309,7 +41309,7 @@ namespace Mmo.Net.Proto {
     public const int ChanceFieldNumber = 3;
     private double chance_;
     /// <summary>
-    /// yüzde
+    /// kullanılmıyor: şanslar oyuncuya gönderilmez (Yavuz kararı 19.12.2026)
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]

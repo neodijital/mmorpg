@@ -1,7 +1,8 @@
 // Şans Çarkı (Menü → Şans Çarkı; Yavuz kararı 19.12.2026). Her yerden açılır, NPC gerekmez.
-// Solda çark (dilimler eşit çizilir, şansları sağdaki listede yazar), sağda haklar, çevirme butonu ve ödül listesi.
+// Solda büyük çark (dilimler eşit çizilir), sağda haklar, çevirme butonu ve kazanılan. Şanslar oyuncuya gösterilmez
+// (Yavuz kararı 19.12.2026; sunucu da göndermez). Çark boştayken yavaşça döner ve kenarındaki ışıklar yanıp söner.
 // Günde 1 bedava çevirme; bitince 1.000.000 Gold'la günde 5 kez (onay sorulur). Sonucu sunucu belirler: cevap gelince
-// çark ~4,5 sn dönüp gelen dilimde durur, sonra kazanılan gösterilir. Dilimler ve oranlar server/data/cark.yaml'da.
+// çark hızlanıp ~4,5 sn dönerek gelen dilimde durur, ışıklar kutlar, kazanılan gösterilir. Dilimler server/data/cark.yaml'da.
 
 using System;
 using System.Collections.Generic;
@@ -15,23 +16,22 @@ public partial class WheelWindow : GameWindow
     WheelCanvas _wheel;
     Label _rights, _result;
     Button _spin;
-    VBoxContainer _odds;
     WheelState _st;
     bool _busy;
     double _t, _from, _to;
     WheelSpinResponse _pending;
 
-    public WheelWindow() : base("Şans Çarkı", new Vector2(1640, 960))
+    public WheelWindow() : base("Şans Çarkı", new Vector2(1500, 960))
     {
         var row = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
-        row.AddThemeConstantOverride("separation", 28);
+        row.AddThemeConstantOverride("separation", 36);
         Body.AddChild(row);
 
-        _wheel = new WheelCanvas { CustomMinimumSize = new Vector2(780, 780), SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        _wheel = new WheelCanvas { CustomMinimumSize = new Vector2(840, 840), SizeFlagsVertical = SizeFlags.ShrinkCenter };
         row.AddChild(_wheel);
 
-        var right = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        right.AddThemeConstantOverride("separation", 12);
+        var right = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, Alignment = BoxContainer.AlignmentMode.Center };
+        right.AddThemeConstantOverride("separation", 22);
         row.AddChild(right);
         var info = UiKit.Label(right, "Her gün 1 bedava çevirme. Bedava hakkın bitince 1.000.000 Gold'la günde 5 kez daha çevirebilirsin. " +
             "Her sınıfın oyundaki en güçlü silahı yalnız bu çarktan çıkar!", UiTheme.FontSmall - 2, UiTheme.TextDim);
@@ -39,10 +39,11 @@ public partial class WheelWindow : GameWindow
         _rights = UiKit.Label(right, "", UiTheme.FontSmall, UiTheme.Text);
         _rights.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _spin = UiKit.Button(right, "Çevir", OnSpinPressed, UiTheme.AccentDark, UiTheme.FontNormal, 90);
-        _result = UiKit.Label(right, "", UiTheme.FontSmall, UiTheme.Accent);
+        _spin.CustomMinimumSize = new Vector2(0, 110);
+        _result = UiKit.Label(right, "", UiTheme.FontLarge, UiTheme.Accent, HorizontalAlignment.Center);
         _result.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        UiKit.Label(right, "Ödüller ve şansları", UiTheme.FontSmall, UiTheme.Accent);
-        _odds = Scroll(right);
+        _result.AddThemeConstantOverride("outline_size", 6);
+        _result.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.8f));
     }
 
     /// Menüden açılış: önce dilimleri ve hakları ister.
@@ -69,7 +70,6 @@ public partial class WheelWindow : GameWindow
     {
         _st = st;
         _wheel.SetSlices(st?.Slices);
-        FillOdds();
         Refresh();
     }
 
@@ -112,40 +112,6 @@ public partial class WheelWindow : GameWindow
         {
             _spin.Text = "Bugünkü hakların bitti";
             _spin.Disabled = true;
-        }
-    }
-
-    void FillOdds()
-    {
-        ClearChildren(_odds);
-        if (_st == null) return;
-        foreach (var s in _st.Slices)
-        {
-            var row = new HBoxContainer();
-            row.AddThemeConstantOverride("separation", 12);
-            _odds.AddChild(row);
-            var icon = new TextureRect
-            {
-                CustomMinimumSize = new Vector2(56, 56), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Ignore,
-                Texture = s.Items.Count > 0 ? GameDB.ItemIcon(s.Items[0].ItemId) : null,
-            };
-            row.AddChild(icon);
-            var name = new RichTextLabel
-            {
-                BbcodeEnabled = true, FitContent = true, ScrollActive = false, MouseFilter = MouseFilterEnum.Ignore,
-                SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter,
-            };
-            name.AddThemeFontSizeOverride("normal_font_size", UiTheme.FontSmall - 2);
-            var parts = new List<string>();
-            if (s.Gold > 0) parts.Add($"[color=#e0a838]{Gold(s.Gold)}[/color]");
-            foreach (var it in s.Items) parts.Add(GameDB.ColoredName(it.ItemId) + (it.Count > 1 ? $" x{it.Count}" : ""));
-            name.Text = string.Join(" ya da ", parts) + (s.Items.Count > 1 ? " [color=#a0a4ad](rastgele)[/color]" : "");
-            row.AddChild(name);
-            string chance = s.Chance.ToString(s.Chance < 1 ? "0.##" : "0.#", new System.Globalization.CultureInfo("tr-TR"));
-            var pct = UiKit.Label(row, $"%{chance}", UiTheme.FontSmall - 2, UiTheme.TextDim, HorizontalAlignment.Right);
-            pct.CustomMinimumSize = new Vector2(110, 0);
-            pct.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         }
     }
 
@@ -204,6 +170,8 @@ public partial class WheelWindow : GameWindow
         _to = target + turns * 360.0;
         _t = 0;
         _pending = r;
+        _wheel.Mode = WheelCanvas.Lights.Spin;
+        _wheel.Highlight = -1;
     }
 
     public override void _Process(double delta)
@@ -219,6 +187,7 @@ public partial class WheelWindow : GameWindow
         _pending = null;
         _wheel.Angle = (float)(_to % 360.0);
         _wheel.Highlight = r.Slice;
+        _wheel.Mode = WheelCanvas.Lights.Win;
         _busy = false;
         var parts = new List<string>();
         if (r.Gold > 0) parts.Add(Gold(r.Gold));
@@ -245,9 +214,47 @@ public partial class WheelCanvas : Control
     public int Highlight = -1;
     readonly List<WheelSlice> _slices = new List<WheelSlice>();
 
+    /// Kenar ışıkları: boşta sırayla yanıp söner (çark da yavaşça döner), dönerken koşar, kazanınca hep birlikte çakar.
+    public enum Lights { Idle, Spin, Win }
+    Lights _mode;
+    double _time, _modeAt;
+    const int Bulbs = 24;
+    const float IdleSpeed = 9f;     // derece/sn
+    const double WinSeconds = 3.5;  // kutlama; sonra çark yeniden yavaşça dönmeye başlar
+
+    public Lights Mode
+    {
+        get => _mode;
+        set { _mode = value; _modeAt = _time; }
+    }
+
     public int Count => _slices.Count;
 
     public WheelCanvas() => MouseFilter = MouseFilterEnum.Ignore;
+
+    public override void _Process(double delta)
+    {
+        if (!IsVisibleInTree()) return;
+        _time += delta;
+        if (_mode == Lights.Win && _time - _modeAt > WinSeconds)
+        {
+            Mode = Lights.Idle;
+            Highlight = -1;
+        }
+        if (_mode == Lights.Idle) Angle = (Angle + IdleSpeed * (float)delta) % 360f;
+        QueueRedraw();
+    }
+
+    bool BulbOn(int i)
+    {
+        double t = _time - _modeAt;
+        switch (_mode)
+        {
+            case Lights.Spin: return ((i - (int)(t * 18)) % 4 + 4) % 4 == 0;
+            case Lights.Win: return ((int)(t * 6) & 1) == 0;
+            default: return (i + (int)(t * 2)) % 2 == 0;
+        }
+    }
 
     public void SetSlices(IEnumerable<WheelSlice> slices)
     {
@@ -270,10 +277,24 @@ public partial class WheelCanvas : Control
     public override void _Draw()
     {
         var c = Size / 2;
-        float r = Mathf.Min(Size.X, Size.Y) / 2 - 24;
-        // Dış çerçeve
-        DrawCircle(c, r + 18, new Color(0.35f, 0.25f, 0.08f));
-        DrawCircle(c, r + 10, new Color(0.86f, 0.63f, 0.22f));
+        float r = Mathf.Min(Size.X, Size.Y) / 2 - 44;
+        // Arkadaki parıltı (yavaşça nefes alır; kazanınca güçlenir)
+        float pulse = 0.5f + 0.5f * Mathf.Sin((float)_time * 2.2f);
+        float glowA = _mode == Lights.Win ? 0.22f + 0.12f * pulse : 0.07f + 0.05f * pulse;
+        for (int g = 0; g < 4; g++)
+            DrawCircle(c, r + 40 - g * 6, new Color(1f, 0.72f, 0.25f, glowA * (g + 1) / 4));
+        // Dış çerçeve ve ışıklar
+        DrawCircle(c, r + 28, new Color(0.35f, 0.25f, 0.08f));
+        DrawCircle(c, r + 22, new Color(0.62f, 0.44f, 0.14f));
+        DrawCircle(c, r + 8, new Color(0.86f, 0.63f, 0.22f));
+        for (int b = 0; b < Bulbs; b++)
+        {
+            float a = Mathf.Tau * b / Bulbs - Mathf.Pi / 2;
+            var bp = c + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (r + 15);
+            bool on = BulbOn(b);
+            if (on) DrawCircle(bp, 11, new Color(1f, 0.9f, 0.5f, 0.35f));
+            DrawCircle(bp, 6.5f, on ? new Color(1f, 0.97f, 0.8f) : new Color(0.42f, 0.3f, 0.12f));
+        }
         int n = _slices.Count;
         if (n == 0)
         {
@@ -281,13 +302,13 @@ public partial class WheelCanvas : Control
             return;
         }
         float step = Mathf.Tau / n;
-        float rot = Mathf.DegToRad(Rotation) - Mathf.Pi / 2; // 0. dilim işaretçinin (üstte) sağından başlar
+        float rot = Mathf.DegToRad(Angle) - Mathf.Pi / 2; // 0. dilim işaretçinin (üstte) sağından başlar
         for (int i = 0; i < n; i++)
         {
             var s = _slices[i];
             float a0 = rot + i * step, a1 = a0 + step;
             Color col = IsBig(s) ? new Color(0.42f, 0.18f, 0.62f) : i % 2 == 0 ? new Color(0.16f, 0.19f, 0.27f) : new Color(0.24f, 0.28f, 0.38f);
-            if (i == Highlight) col = col.Lightened(0.3f);
+            if (i == Highlight) col = col.Lightened(_mode == Lights.Win ? 0.2f + 0.25f * pulse : 0.3f);
             var pts = new List<Vector2> { c };
             const int seg = 12;
             for (int k = 0; k <= seg; k++)

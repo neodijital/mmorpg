@@ -44,7 +44,8 @@ func (w *World) wheelState(p *Player, now time.Time) *pb.WheelState {
 		NextResetMs: w.nextReset(now).UnixMilli(),
 	}
 	for _, s := range c.Dilimler {
-		st.Slices = append(st.Slices, &pb.WheelSlice{Gold: s.Gold, Items: itemStacks(s.Choices), Chance: s.Sans})
+		// Şanslar oyuncuya gösterilmez ve gönderilmez (Yavuz kararı 19.12.2026).
+		st.Slices = append(st.Slices, &pb.WheelSlice{Gold: s.Gold, Items: itemStacks(s.Choices)})
 	}
 	return st
 }
