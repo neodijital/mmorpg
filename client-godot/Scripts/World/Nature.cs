@@ -88,7 +88,7 @@ public static class Nature
                 new Decor(0.35f, 1.4f, 3.6f, "Kit_Kaya") { Rock = true },   // yosunlu kaya (Tripo, 0.69.0)
                 new Decor(5.0f, 0.85f, 1.3f, "Meshy_Cimen_Yesil_a", "Meshy_Cimen_Yesil_b", "Meshy_Cimen_Yesil_c", "Meshy_Cimen_Basak_a", "Meshy_Cimen_Basak_b", "Meshy_Cimen_Basak_c") { Small = true },
                 new Decor(0.4f, 1.6f, 2.4f, "Kit_KutukBos", "Kit_Kutuk"),
-                new Decor(0.8f, 0.7f, 1.1f, "Kit_Lavanta", "Kit_CicekBeyaz") { Small = true },
+                new Decor(1.4f, 0.7f, 1.1f, "Kit_Lavanta", "Kit_CicekBeyaz") { Small = true },   // kart çimen kapalı: 0.8 → 1.4
             },
         },
         new Theme
@@ -121,7 +121,7 @@ public static class Nature
                 new Decor(0.6f, 1.6f, 2.6f, "Kit_TasYosun") { Rock = true },
                 new Decor(0.8f, 1.6f, 3.2f, "Kit_Kutuk", "Kit_KutukBos"),
                 new Decor(1.2f, 0.6f, 1.1f, "Kit_MantarKirmizi", "Kit_MantarMor", "Kit_MantarTuruncu") { Small = true },
-                new Decor(1.2f, 1.0f, 1.5f, "Kit_Egrelti") { Small = true },
+                new Decor(2.0f, 1.0f, 1.5f, "Kit_Egrelti") { Small = true },   // kart çimen kapalı: 1.2 → 2.0
                 new Decor(0.6f, 0.7f, 1.0f, "Kit_CicekBeyaz", "Kit_Lavanta") { Small = true },
             },
         },
@@ -152,7 +152,7 @@ public static class Nature
                 new Decor(3.2f, 1.0f, 1.5f, "Meshy_Cimen_Kuru_a", "Meshy_Cimen_Kuru_b", "Meshy_Cimen_Kuru_c", "Meshy_Cimen_Basak_a", "Meshy_Cimen_Basak_b", "Meshy_Cimen_Basak_c") { Small = true },
                 new Decor(0.8f, 1.6f, 3.2f, "Kit_Kutuk", "Kit_KutukBos"),
                 new Decor(0.8f, 0.6f, 1.0f, "Kit_MantarKirmizi", "Kit_MantarMor", "Kit_MantarTuruncu") { Small = true },
-                new Decor(0.6f, 1.0f, 1.4f, "Kit_Egrelti") { Small = true },
+                new Decor(1.6f, 1.0f, 1.4f, "Kit_Egrelti") { Small = true },   // kart çimen kapalı: 0.6 → 1.6
             },
         },
         new Theme
@@ -472,6 +472,11 @@ public static class Nature
         return m;
     }
 
+    /// Düz kart çimenler (Meshy_Cimen_*, kameraya dönen tek dörtgen) haritaya konsun mu. Yavuz 19.12.2026: "3B olmayan
+    /// çimenler çok kötü duruyor" — gerçek 3B çimen modeli gelene kadar kapalı. Açılırsa tema ağırlıkları olduğu gibi döner.
+    public static bool KartCimen = false;
+    static bool KartCimenMi(Decor d) => d.Models.Length > 0 && d.Models[0].StartsWith("Meshy_Cimen");
+
     public const float CellSize = 256f;
     public const float EdgeCell = 128f;
 
@@ -510,6 +515,7 @@ public static class Nature
 
         bool Put(Vector2 p, Decor dec)
         {
+            if (!KartCimen && KartCimenMi(dec)) return false;
             if (p.X < area.Position.X + 6 || p.X > area.End.X - 6 || p.Y < area.Position.Y + 6 || p.Y > area.End.Y - 6) return false;
             if (dec.Water || th.WaterGlow > 0f)
             {
@@ -566,6 +572,8 @@ public static class Nature
             float r = rnd.Randf() * total;
             Decor dec = th.Decors[0];
             foreach (var d in th.Decors) { if (r < d.Weight) { dec = d; break; } r -= d.Weight; }
+            // Kart çimen kapalıyken onun payı boş kalır (yerine öbür süsler çoğalmasın: ağaç sayısı aynı kalsın).
+            if (!KartCimen && KartCimenMi(dec)) { placed++; continue; }
             Vector2 p;
             if (dec.Tree && rnd.Randf() < th.GroveShare)
             {
@@ -590,7 +598,7 @@ public static class Nature
         Decor cimenDec = null;
         foreach (var d in th.Decors)
             if (d.Small && !d.Edge && d.Models.Length > 0 && d.Models[0].StartsWith("Meshy_Cimen")) { cimenDec = d; break; }
-        if (cimenDec != null && th.CimenSerpme > 0f)
+        if (cimenDec != null && th.CimenSerpme > 0f && KartCimen)
         {
             var anaRnd = rnd;
             rnd = new RandomNumberGenerator { Seed = seed ^ 0x51A7C1E3UL };

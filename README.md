@@ -378,6 +378,11 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   Yerine seyrek çimen: `Theme.CimenSerpme` (öbekler arası ortalama metre; Çayırlar 11, Orman 13, Bataklık 12, Kanyon 22,
   Kül 28) kadar aralıkla 1-3 tutamlık kart çimen öbekleri haritaya serpilir (`Nature.Scatter`, ayrı tohum: öbür süslerin
   yeri kaymaz; kademe görünürlüğü küçük süslerle aynı).
+- **Düz kart çimenler kapatıldı (0.95.1, Yavuz 19.12.2026):** kameraya dönen tek dörtgen Meshy kart çimenler
+  (`Meshy_Cimen_*`, özellikle Bataklık'taki kuru çimenin dikdörtgen bloğu) 3B durmadığı için haritaya konmuyor
+  (`Nature.KartCimen = false`; seyrek serpme, süs ağırlığı ve yol kenarı tutamları dahil). Kart çimenin payı boş kalır,
+  ağaç sayısı değişmez. Yerine gerçek 3B Meshy kit bitkileri artırıldı: Orman eğrelti 1,2 → 2,0, Bataklık eğrelti
+  0,6 → 1,6, Çayırlar lavanta/beyaz çiçek 0,8 → 1,4. Gerçek 3B çimen modeli gelince bayrak açılabilir ya da yenisi konur.
 - **Zeminde parlak ışık lekesi kaldırıldı (0.91.0, Yavuz 19.12.2026):** ortak toon ışığının küçük, sert parlaması
   (`Stil/toon_ortak.gdshaderinc`, `light()`) pürüzlü yüzeylerde de çalışıyordu (ada çimeni ROUGHNESS 0,95, kale taşı
   0,88, sur 0,8-0,9, şehir taşı 0,85). Geniş düz zeminde bu, kameraya dönük ve oyuncuyla kayan soluk beyaz bir leke
