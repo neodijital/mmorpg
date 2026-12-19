@@ -124,9 +124,9 @@ Her maddeden önce ve sonra FPS ölçün.
 
 Bu aşamada yalnız taşıma yapılır, mantık değişmez.
 
-- [ ] Çok sınıflı dosyaları böl: `GamePanels.cs`, `EntityVisuals.cs`, `HudWidgets.cs`
+- [x] Çok sınıflı dosyaları böl: `GamePanels.cs`, `EntityVisuals.cs`, `HudWidgets.cs` (PR 142: 26 dosya, sınıf başına; satırlar aynen taşındı)
 - [ ] `Scripts/Game` klasörünü `Scripts/World` ve `Scripts/Gameplay` olarak ayır
-- [ ] `DevAutomation` ve test dosyalarını `Scripts/Dev/` altına taşı, release derlemesinden çıkar
+- [x] `DevAutomation` ve test dosyalarını `Scripts/Dev/` altına taşı (PR 142). Release derlemesinden çıkarma ertelendi: `Main.cs` ona bağlı ve `--giris-verisi-yaz` (DunyaOnbellek) veri dosyası üretmek için onu kullanıyor; önce bu bağlar `#if` ile ayrılmalı.
 - [ ] `HudScreen`'i böl: `ActionBarModel`, `TargetFrame`, `WindowManager`
 - [ ] `client-unity/` ve `__pycache__` silinsin; Git LFS değerlendirilsin
 

@@ -219,7 +219,8 @@ konursa o model kullanılır; yoksa basit kutulardan yapılmış geçici bir gö
 |---|---|
 | `Scripts/Net` | Ağ bağlantısı, giriş akışı, otomatik yeniden bağlanma (motordan bağımsız C#, Unity'den aynen taşındı) |
 | `Scripts/Game` | Dünya, kendi karakterin, diğer oyuncular/canavarlar/NPC/sandıklar, dövüş (`PlayerCombat.cs`), oyun verisi (`GameDB.cs`), kamera |
-| `Scripts/UI` | Tüm ekranlar: giriş, kayıt, karakter seç/oluştur, oyun içi (joystick, sohbet, menü, saldırı/skill butonları); pencereler `GamePanels.cs` |
+| `Scripts/UI` | Tüm ekranlar: giriş, kayıt, karakter seç/oluştur, oyun içi (joystick, sohbet, menü, saldırı/skill butonları); pencereler kendi dosyalarında (`GameWindow.cs` tabanı) |
+| `Scripts/Dev` | Otomatik denemeler (`--oto-test`, `DevAutomation.cs` ve parçaları); oyun içinden yalnız bu bayrakla çalışır |
 | `Scripts/Main.cs` | Başlangıç: her şeyi kurar |
 | `Scripts/Settings.cs` | Varsayılan sunucu adresi, port, istemci sürümü |
 
