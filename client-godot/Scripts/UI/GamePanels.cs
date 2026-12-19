@@ -1553,7 +1553,7 @@ public partial class MarketWindow : GameWindow
     {
         ClearChildren(_list);
         int tax = Client.Data?.MarketTaxPercent ?? 0;
-        _status.Text = $"Satmak istediğin eşyayı seç. Tezgâhın meydanda kurulur ve oyundan çıksan da açık kalır. Satılınca fiyattan %{tax} vergi kesilir; Gold, çevrimdışıyken bile hesabına geçer.";
+        _status.Text = $"Satmak istediğin eşyayı seç. Tezgâhın meydanda kurulur ve oyundan çıksan da açık kalır. İlan vermek ücretsizdir; satılınca fiyattan %{tax} vergi kesilir ve Gold, çevrimdışıyken bile hesabına geçer.";
         var inv = Client.Inventory;
         if (inv == null) return;
         foreach (var st in inv.Items)
@@ -1595,8 +1595,9 @@ public partial class MarketWindow : GameWindow
         }
         int tax = Client.Data?.MarketTaxPercent ?? 0;
         long.TryParse(_price.Text.Trim(), out long p);
-        long net = p - p * tax / 100;
-        _sellInfo.Text = $"{GameDB.ItemName(st.ItemId, st.Plus)} (çantada {st.Count})" + (p > 0 ? $" · eline geçecek: {Gold(net)}" : "");
+        long cut = p * tax / 100; // sunucudaki gibi aşağı yuvarlanır (market.go → marketTax)
+        _sellInfo.Text = $"{GameDB.ItemName(st.ItemId, st.Plus)} (çantada {st.Count})"
+            + (p > 0 ? $" · vergi %{tax}: {Gold(cut)} · satılınca eline geçecek: {Gold(p - cut)}" : "");
     }
 
     void ListItem()

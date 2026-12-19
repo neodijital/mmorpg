@@ -122,6 +122,11 @@ func (w *World) handleMarketList(p *Player, seq uint32, req *pb.MarketListReques
 	w.marketResp(p, seq, listResp(pb.ResultCode_OK, msg))
 }
 
+// marketTax, satıştan kesilen vergi (fiyatın VergiYuzde'si, aşağı yuvarlanır).
+func marketTax(pz gamedata.Pazar, price int64) int64 {
+	return int64(math.Floor(float64(price) * float64(pz.VergiYuzde) / 100))
+}
+
 func (w *World) listingPB(l *store.Listing, viewer int64) *pb.MarketListing {
 	return &pb.MarketListing{Id: l.ID, ItemId: l.ItemID, Count: int32(l.Count), Price: l.Price,
 		SellerName: l.SellerName, ExpiresAtMs: l.ExpiresAt.UnixMilli(), Mine: l.SellerCharID == viewer, Plus: int32(l.Plus)}
@@ -195,7 +200,7 @@ func (w *World) handleMarketBuy(p *Player, seq uint32, req *pb.MarketBuyRequest)
 	p.gold -= l.Price
 	p.inv.AddPlus(w.data, l.ItemID, l.Count, l.Plus)
 	p.invDirty, p.stateDirty = true, true
-	tax := int64(math.Floor(float64(l.Price) * float64(w.data.Genel.Pazar.VergiYuzde) / 100))
+	tax := marketTax(w.data.Genel.Pazar, l.Price)
 	earn := l.Price - tax
 	op := &store.MarketOp{
 		DeleteListings: []int64{l.ID},
