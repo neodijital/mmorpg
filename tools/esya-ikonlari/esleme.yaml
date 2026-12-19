@@ -37,24 +37,7 @@ esyalar:
   birlestirme_parsomen: { ikon: lorc/scroll-unfurled, rozet: delapouite/diamond-ring, rozet_renk: "#ffd0f0" }
 
   # ---- Silahlar: Savaşçı (kılıç)
-  egitim_kilici:     { ikon: delapouite/two-handed-sword, renk: "#a88a64" }
-  suvari_kilici:     { ikon: lorc/sparkling-sabre }
-  gumus_kilic:       { ikon: lorc/shard-sword }
-  mithril_kilic:     { ikon: lorc/rune-sword }
-  alp_kilici:        { ikon: lorc/winged-sword }
-  reis_kilici:       { ikon: lorc/machete, renk: "#b4b8bc" }
-  kertenkele_kilici: { ikon: lorc/croc-sword, renk: "#6fae4a" }
-  ork_kilici:        { ikon: lorc/pointy-sword, renk: "#7a8a5a" }
-  tepegoz_baltasi:   { ikon: lorc/battle-axe }
   # ---- Silahlar: Çevik (hançer)
-  egitim_hanceri:      { ikon: lorc/plain-dagger, renk: "#a88a64" }
-  keskin_hancer:       { ikon: lorc/bowie-knife }
-  gumus_hancer:        { ikon: lorc/curvy-knife }
-  mithril_hancer:      { ikon: lorc/sacrificial-dagger }
-  akinci_hanceri:      { ikon: lorc/stiletto }
-  haydut_hanceri:      { ikon: skoll/switchblade, renk: "#a0a4a8" }
-  gece_hancerleri:     { ikon: lorc/daggers, renk: "#5a5a8a" }
-  akrep_ignesi_hancer: { ikon: lorc/dripping-knife, renk: "#c06030", rozet: lorc/scorpion-tail, rozet_renk: "#e08040" }
 
   # ---- Silahlar: Çevik'in Okçu yolu (yay, 18.12.2026)
   egitim_yayi:         { ikon: lorc/pocket-bow, renk: "#a88a64" }
@@ -73,28 +56,8 @@ esyalar:
   akinci_yayi:         { ikon: lorc/pocket-bow, rozet: lorc/cloak-dagger, rozet_renk: "#f0d070" }
   kahraman_akinci_yayi: { ikon: delapouite/bow-arrow, rozet: lorc/cloak-dagger, rozet_renk: "#ffd070" }
   efsane_akinci_yayi:  { ikon: lorc/lightning-bow, rozet: lorc/cloak-dagger, rozet_renk: "#ff9a50" }
-  gulyabani_pencesi:   { ikon: lorc/triple-claws }
   # ---- Silahlar: Büyücü (asa)
-  egitim_asasi:    { ikon: willdabeast/orb-wand, renk: "#a88a64" }
-  kristal_asa:     { ikon: lorc/crystal-wand }
-  gumus_asa:       { ikon: lorc/fairy-wand }
-  mithril_asa:     { ikon: delapouite/magic-trident }
-  kam_asasi:       { ikon: delapouite/winged-scepter }
-  karabasan_asasi: { ikon: delapouite/skull-staff, renk: "#8a50c0" }
-  sarmasik_asasi:  { ikon: lorc/vine-whip, renk: "#5aa040" }
-  cadi_asasi:      { ikon: delapouite/crescent-staff, renk: "#7a5ab0" }
-  ork_totem_asasi: { ikon: lorc/snake-totem, renk: "#a07040" }
   # ---- Silahlar: Sağlıkçı (topuz)
-  egitim_topuzu:      { ikon: delapouite/wood-club, renk: "#a88a64" }
-  kutsal_topuz:       { ikon: delapouite/flanged-mace }
-  tunc_gurz: { ikon: delapouite/warhammer, rozet: delapouite/biceps, rozet_renk: "#e0303c" }  # Güç topuzu (Atak Sağlıkçısı)
-  gumus_topuz:        { ikon: delapouite/flail }
-  demir_gurz: { ikon: delapouite/warhammer, rozet: delapouite/biceps, rozet_renk: "#e0303c" }  # Güç topuzu (Atak Sağlıkçısı)
-  mithril_topuz:      { ikon: lorc/flat-hammer }
-  celik_gurz: { ikon: delapouite/warhammer, rozet: delapouite/biceps, rozet_renk: "#e0303c" }  # Güç topuzu (Atak Sağlıkçısı)
-  otaci_topuzu:       { ikon: delapouite/rod-of-asclepius }
-  yasayan_dal_topuz:  { ikon: lorc/tree-branch, renk: "#6aa04a" }
-  trol_sefi_topuzu:   { ikon: delapouite/bone-mace, renk: "#d8d0b0" }
 
   # ---- Zırhlar
   kumas_zirh:     { ikon: lucasms/shirt }
@@ -320,23 +283,18 @@ esyalar:
   obsidyen_pullu_kask: { ikon: delapouite/centurion-helmet }
   obsidyen_pullu_eldiven: { ikon: lorc/hand }
   obsidyen_pullu_cizme: { ikon: lorc/boots }
-  runlu_kilic: { ikon: lorc/shard-sword }
   runlu_plaka_zirh: { ikon: delapouite/chest-armor }
   runlu_migfer: { ikon: lorc/visored-helm }
   runlu_plaka_eldiven: { ikon: lorc/thor-fist }
   runlu_plaka_cizme: { ikon: delapouite/leg-armor }
-  runlu_hancer: { ikon: lorc/curvy-knife }
   runlu_deri_yelek: { ikon: lorc/lamellar }
   runlu_baslik: { ikon: delapouite/robin-hood-hat }
   runlu_deri_eldiven: { ikon: delapouite/bracer }
   runlu_deri_cizme: { ikon: lorc/walking-boot }
-  runlu_asa: { ikon: lorc/fairy-wand }
   runlu_cubbe: { ikon: lucasms/cloak }
   runlu_sapka: { ikon: lorc/cowled }
   runlu_kumas_eldiven: { ikon: lorc/glowing-hands }
   runlu_sandalet: { ikon: delapouite/ballerina-shoes }
-  runlu_topuz: { ikon: delapouite/flail }
-  runlu_gurz: { ikon: delapouite/warhammer, rozet: delapouite/biceps, rozet_renk: "#e0303c" }  # Güç topuzu (Atak Sağlıkçısı)
   runlu_pullu_zirh: { ikon: lorc/mail-shirt }
   runlu_pullu_kask: { ikon: delapouite/spartan-helmet }
   runlu_pullu_eldiven: { ikon: delapouite/hand-bandage }
@@ -357,23 +315,18 @@ esyalar:
   ejderkemigi_pullu_kask: { ikon: delapouite/pope-crown }
   ejderkemigi_pullu_eldiven: { ikon: lorc/fist }
   ejderkemigi_pullu_cizme: { ikon: lorc/boot-kick }
-  yildiz_kilic: { ikon: lorc/rune-sword }
   yildiz_plaka_zirh: { ikon: lorc/layered-armor }
   yildiz_migfer: { ikon: delapouite/black-knight-helm }
   yildiz_plaka_eldiven: { ikon: lorc/metal-hand }
   yildiz_plaka_cizme: { ikon: delapouite/metal-boot }
-  yildiz_hancer: { ikon: lorc/sacrificial-dagger }
   yildiz_deri_yelek: { ikon: delapouite/spiked-shoulder-armor }
   yildiz_baslik: { ikon: kier-heyl/elf-helmet }
   yildiz_deri_eldiven: { ikon: lorc/plate-claw }
   yildiz_deri_cizme: { ikon: delapouite/sonic-shoes }
-  yildiz_asa: { ikon: delapouite/magic-trident }
   yildiz_cubbe: { ikon: lorc/wing-cloak }
   yildiz_sapka: { ikon: delapouite/tiara }
   yildiz_kumas_eldiven: { ikon: lorc/magic-palm }
   yildiz_sandalet: { ikon: lorc/wingfoot }
-  yildiz_topuz: { ikon: lorc/flat-hammer }
-  yildiz_gurz: { ikon: delapouite/warhammer, rozet: delapouite/biceps, rozet_renk: "#e0303c" }  # Güç topuzu (Atak Sağlıkçısı)
   yildiz_pullu_zirh: { ikon: lorc/plastron }
   yildiz_pullu_kask: { ikon: delapouite/light-helm }
   yildiz_pullu_eldiven: { ikon: delapouite/gauntlet }
@@ -394,23 +347,18 @@ esyalar:
   kadim_pullu_kask: { ikon: delapouite/centurion-helmet }
   kadim_pullu_eldiven: { ikon: lorc/hand }
   kadim_pullu_cizme: { ikon: lorc/boots }
-  goksel_kilic: { ikon: lorc/shard-sword }
   goksel_plaka_zirh: { ikon: delapouite/chest-armor }
   goksel_migfer: { ikon: lorc/visored-helm }
   goksel_plaka_eldiven: { ikon: lorc/thor-fist }
   goksel_plaka_cizme: { ikon: delapouite/leg-armor }
-  goksel_hancer: { ikon: lorc/curvy-knife }
   goksel_deri_yelek: { ikon: lorc/lamellar }
   goksel_baslik: { ikon: delapouite/robin-hood-hat }
   goksel_deri_eldiven: { ikon: delapouite/bracer }
   goksel_deri_cizme: { ikon: lorc/walking-boot }
-  goksel_asa: { ikon: lorc/fairy-wand }
   goksel_cubbe: { ikon: lucasms/cloak }
   goksel_sapka: { ikon: lorc/cowled }
   goksel_kumas_eldiven: { ikon: lorc/glowing-hands }
   goksel_sandalet: { ikon: delapouite/ballerina-shoes }
-  goksel_topuz: { ikon: delapouite/flail }
-  goksel_gurz: { ikon: delapouite/warhammer, rozet: delapouite/biceps, rozet_renk: "#e0303c" }  # Güç topuzu (Atak Sağlıkçısı)
   goksel_pullu_zirh: { ikon: lorc/mail-shirt }
   goksel_pullu_kask: { ikon: delapouite/spartan-helmet }
   goksel_pullu_eldiven: { ikon: delapouite/hand-bandage }
@@ -468,15 +416,12 @@ esyalar:
   kukurt_yuzugu: { ikon: delapouite/ring, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
   komur_tasi_kemer: { ikon: lucasms/belt, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
   gece_kanadi_kupe: { ikon: delapouite/drop-earrings, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
-  usta_cekici_topuz: { ikon: lorc/flat-hammer, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
   semender_pulu_zirh: { ikon: lorc/layered-armor, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
   kor_tasi_kolye: { ikon: lucasms/necklace, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
   ustabasi_migferi: { ikon: delapouite/black-knight-helm, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
   ocak_muhru_yuzuk: { ikon: delapouite/ring, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
   magma_kabugu_zirh: { ikon: lorc/plastron, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
-  kara_cam_hanceri: { ikon: lorc/sacrificial-dagger, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
   tazi_disi_kupe: { ikon: delapouite/drop-earrings, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
-  alev_ozu_asasi: { ikon: delapouite/magic-trident, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
   kul_cadisi_sapkasi: { ikon: delapouite/tiara, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
   magma_derisi_cizme: { ikon: delapouite/metal-boot, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
   kara_cam_yelek: { ikon: delapouite/spiked-shoulder-armor, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
@@ -486,66 +431,54 @@ esyalar:
   alev_oku_eldiveni: { ikon: lorc/metal-hand, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
   cin_atesi_yuzugu: { ikon: delapouite/ring, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
   kara_kanat_kolye: { ikon: lucasms/necklace, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
-  kul_kesen_kilic: { ikon: lorc/rune-sword, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
   komutan_plaka_zirhi: { ikon: lorc/layered-armor, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
   alev_cubbesi: { ikon: lorc/wing-cloak, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
-  magma_topuzu: { ikon: lorc/flat-hammer, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
   lav_tasi_kupe: { ikon: delapouite/drop-earrings, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
   yavru_pulu_eldiven: { ikon: lorc/metal-hand, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
   kor_migferi: { ikon: delapouite/black-knight-helm, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
-  ruh_atesi_asasi: { ikon: delapouite/magic-trident, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
   alev_tuyu_baslik: { ikon: kier-heyl/elf-helmet, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
   volkan_kemeri: { ikon: lucasms/belt, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
   general_yelegi: { ikon: delapouite/spiked-shoulder-armor, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
   kor_kalbi_kolye: { ikon: lucasms/necklace, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
-  kor_isigi_topuzu: { ikon: lorc/flat-hammer, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
   kadim_kor_yuzugu: { ikon: delapouite/ring, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
   iblis_boynuzu_kupe: { ikon: delapouite/drop-earrings, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
   kahraman_alp_kemeri: { ikon: delapouite/belt-armor, rozet: lorc/swords-emblem, rozet_renk: "#ffd070" }
   kahraman_alp_kupesi: { ikon: delapouite/earrings, rozet: lorc/swords-emblem, rozet_renk: "#ffd070" }
   kahraman_alp_yuzugu: { ikon: delapouite/power-ring, rozet: lorc/swords-emblem, rozet_renk: "#ffd070" }
   kahraman_alp_gerdanligi: { ikon: delapouite/intricate-necklace, rozet: lorc/swords-emblem, rozet_renk: "#ffd070" }
-  kahraman_alp_silahi: { ikon: lorc/winged-sword, rozet: lorc/swords-emblem, rozet_renk: "#ffd070" }
   kahraman_alp_zirhi: { ikon: lorc/spiked-armor, rozet: lorc/swords-emblem, rozet_renk: "#ffd070" }
   kahraman_akinci_kemeri: { ikon: lucasms/belt, rozet: lorc/cloak-dagger, rozet_renk: "#ffd070" }
   kahraman_akinci_kupesi: { ikon: delapouite/earrings, rozet: lorc/cloak-dagger, rozet_renk: "#ffd070" }
   kahraman_akinci_yuzugu: { ikon: delapouite/power-ring, rozet: lorc/cloak-dagger, rozet_renk: "#ffd070" }
   kahraman_akinci_gerdanligi: { ikon: lorc/gem-pendant, rozet: lorc/cloak-dagger, rozet_renk: "#ffd070" }
-  kahraman_akinci_silahi: { ikon: lorc/stiletto, rozet: lorc/cloak-dagger, rozet_renk: "#ffd070" }
   kahraman_akinci_zirhi: { ikon: lorc/armor-vest, rozet: lorc/cloak-dagger, rozet_renk: "#ffd070" }
   kahraman_kam_kemeri: { ikon: delapouite/black-belt, rozet: lorc/crystal-ball, rozet_renk: "#ffd070" }
   kahraman_kam_kupesi: { ikon: delapouite/earrings, rozet: lorc/crystal-ball, rozet_renk: "#ffd070" }
   kahraman_kam_yuzugu: { ikon: delapouite/power-ring, rozet: lorc/crystal-ball, rozet_renk: "#ffd070" }
   kahraman_kam_gerdanligi: { ikon: delapouite/pearl-necklace, rozet: lorc/crystal-ball, rozet_renk: "#ffd070" }
-  kahraman_kam_silahi: { ikon: delapouite/winged-scepter, rozet: lorc/crystal-ball, rozet_renk: "#ffd070" }
   kahraman_kam_zirhi: { ikon: lorc/angel-outfit, rozet: lorc/crystal-ball, rozet_renk: "#ffd070" }
   kahraman_otaci_kemeri: { ikon: delapouite/black-belt, rozet: lorc/holy-symbol, rozet_renk: "#ffd070" }
   kahraman_otaci_kupesi: { ikon: delapouite/earrings, rozet: lorc/holy-symbol, rozet_renk: "#ffd070" }
   kahraman_otaci_yuzugu: { ikon: delapouite/power-ring, rozet: lorc/holy-symbol, rozet_renk: "#ffd070" }
   kahraman_otaci_gerdanligi: { ikon: lorc/ankh, rozet: lorc/holy-symbol, rozet_renk: "#ffd070" }
-  kahraman_otaci_silahi: { ikon: delapouite/rod-of-asclepius, rozet: lorc/holy-symbol, rozet_renk: "#ffd070" }
   kahraman_otaci_zirhi: { ikon: delapouite/cape, rozet: lorc/holy-symbol, rozet_renk: "#ffd070" }
   efsane_alp_kemeri: { ikon: delapouite/belt-armor, rozet: lorc/swords-emblem, rozet_renk: "#ff9a50" }
   efsane_alp_kupesi: { ikon: delapouite/earrings, rozet: lorc/swords-emblem, rozet_renk: "#ff9a50" }
   efsane_alp_yuzugu: { ikon: delapouite/power-ring, rozet: lorc/swords-emblem, rozet_renk: "#ff9a50" }
   efsane_alp_gerdanligi: { ikon: delapouite/intricate-necklace, rozet: lorc/swords-emblem, rozet_renk: "#ff9a50" }
-  efsane_alp_silahi: { ikon: lorc/winged-sword, rozet: lorc/swords-emblem, rozet_renk: "#ff9a50" }
   efsane_alp_zirhi: { ikon: lorc/spiked-armor, rozet: lorc/swords-emblem, rozet_renk: "#ff9a50" }
   efsane_akinci_kemeri: { ikon: lucasms/belt, rozet: lorc/cloak-dagger, rozet_renk: "#ff9a50" }
   efsane_akinci_kupesi: { ikon: delapouite/earrings, rozet: lorc/cloak-dagger, rozet_renk: "#ff9a50" }
   efsane_akinci_yuzugu: { ikon: delapouite/power-ring, rozet: lorc/cloak-dagger, rozet_renk: "#ff9a50" }
   efsane_akinci_gerdanligi: { ikon: lorc/gem-pendant, rozet: lorc/cloak-dagger, rozet_renk: "#ff9a50" }
-  efsane_akinci_silahi: { ikon: lorc/stiletto, rozet: lorc/cloak-dagger, rozet_renk: "#ff9a50" }
   efsane_akinci_zirhi: { ikon: lorc/armor-vest, rozet: lorc/cloak-dagger, rozet_renk: "#ff9a50" }
   efsane_kam_kemeri: { ikon: delapouite/black-belt, rozet: lorc/crystal-ball, rozet_renk: "#ff9a50" }
   efsane_kam_kupesi: { ikon: delapouite/earrings, rozet: lorc/crystal-ball, rozet_renk: "#ff9a50" }
   efsane_kam_yuzugu: { ikon: delapouite/power-ring, rozet: lorc/crystal-ball, rozet_renk: "#ff9a50" }
   efsane_kam_gerdanligi: { ikon: delapouite/pearl-necklace, rozet: lorc/crystal-ball, rozet_renk: "#ff9a50" }
-  efsane_kam_silahi: { ikon: delapouite/winged-scepter, rozet: lorc/crystal-ball, rozet_renk: "#ff9a50" }
   efsane_kam_zirhi: { ikon: lorc/angel-outfit, rozet: lorc/crystal-ball, rozet_renk: "#ff9a50" }
   efsane_otaci_kemeri: { ikon: delapouite/black-belt, rozet: lorc/holy-symbol, rozet_renk: "#ff9a50" }
   efsane_otaci_kupesi: { ikon: delapouite/earrings, rozet: lorc/holy-symbol, rozet_renk: "#ff9a50" }
   efsane_otaci_yuzugu: { ikon: delapouite/power-ring, rozet: lorc/holy-symbol, rozet_renk: "#ff9a50" }
   efsane_otaci_gerdanligi: { ikon: lorc/ankh, rozet: lorc/holy-symbol, rozet_renk: "#ff9a50" }
-  efsane_otaci_silahi: { ikon: delapouite/rod-of-asclepius, rozet: lorc/holy-symbol, rozet_renk: "#ff9a50" }
   efsane_otaci_zirhi: { ikon: delapouite/cape, rozet: lorc/holy-symbol, rozet_renk: "#ff9a50" }

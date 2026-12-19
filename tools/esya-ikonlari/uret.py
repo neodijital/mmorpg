@@ -4,7 +4,10 @@ Kullanım (depo kökünden):
   git clone --depth 1 https://github.com/game-icons/icons /tmp/game-icons
   python3 tools/esya-ikonlari/uret.py /tmp/game-icons [--eksik]
   --eksik: yalnız PNG'si olmayan eşyaları çizer (var olanlara dokunmaz).
-Eşlemesi olmayan eşya atlanır ve uyarı yazılır (özel silahların ikonu 3B modelden çizilir: DevAutomation --silah-ikon).
+  --kaynaklar: hiçbir şey çizmez, yalnız client-godot/Esya/KAYNAKLAR.md'yi yeniden yazar (game-icons klasörü gerekmez).
+Eşlemesi olmayan eşya atlanır ve uyarı yazılır.
+3B modeli olan silah (esyalar.yaml "model:", yer tutucu yay hariç) her zaman atlanır: ikonu modelden çizilir
+(godot --path client-godot -- --oto-test --silah-ikon), üstüne sembol yazılmaz.
 Gerekenler: Python 3 + PyYAML + Pillow, Node.js + Playwright (Chromium).
 """
 import json, os, subprocess, sys, tempfile
@@ -31,13 +34,20 @@ AUTHORS = {
 }
 
 
-def main(icon_dir, only_missing=False):
+def model_ikonlu(it):
+    """İkonu 3B modelden çizilen eşya: modeli olan silah (yer tutucu yay hariç, 15 yay aynı modelde)."""
+    return it.get('tur') == 'silah' and bool(it.get('model')) and it.get('model') != 'yay_yer_tutucu'
+
+
+def main(icon_dir, only_missing=False, only_sources=False):
     esleme = yaml.safe_load(open(os.path.join(HERE, 'esleme.yaml'), encoding='utf-8'))
     gr = esleme['gruplar']
     items = yaml.safe_load(open(os.path.join(ROOT, 'server', 'data', 'esyalar.yaml'), encoding='utf-8'))['esyalar']
     jobs = []
     for it in items:
         kod = it['kod']
+        if model_ikonlu(it):
+            continue
         m = esleme['esyalar'].get(kod)
         if not m:
             if not os.path.exists(os.path.join(OUT, kod + '.png')):
@@ -54,6 +64,9 @@ def main(icon_dir, only_missing=False):
             if k in m:
                 j[k] = m[k]
         jobs.append(j)
+    if only_sources:
+        write_sources(jobs, {it['kod']: it['ad'] for it in items})
+        return
     os.makedirs(OUT, exist_ok=True)
     draw = [j for j in jobs if not (only_missing and os.path.exists(os.path.join(OUT, j['kod'] + '.png')))]
     with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False) as f:
@@ -112,4 +125,4 @@ def write_sources(jobs, names):
 
 if __name__ == '__main__':
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
-    main(args[0] if args else '/tmp/game-icons', '--eksik' in sys.argv)
+    main(args[0] if args else '/tmp/game-icons', '--eksik' in sys.argv, '--kaynaklar' in sys.argv)
