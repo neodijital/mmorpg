@@ -25,6 +25,8 @@
 //               durma, saldırı, yakın planlar ve standart silahın boyanmış hali
 //   --yaylar: sunucusuz; Okçu yolunun yer tutucu yayı (Silahlar/yay_yer_tutucu.glb) Çeviklerin elinde (0.75.0)
 //   --yeni-silahlar: sunucusuz; kendi renkli Meshy silahları (kilic_*, hancer_*, asa_*, topuz_*, balta_*, pala) sınıfların elinde
+//   --skill-animasyon: sunucusuz; 4 sınıf × insan/elf, yetenekler.yaml → anim: yazılı her klip (Animasyonlar/*.glb)
+//                vuruş anında donmuş: önden, yandan ve üst gövde yakın planı; --sinif=savasci,cevik ile daralt
 //   --silah-ikon: sunucusuz; server/data/esyalar.yaml'daki "model:" yazılı her eşyanın ikonunu 3B modelinden
 //                 (eşyanın rengiyle) çizer: Esya/Ikon/<kod>.png, 128 px, şeffaf, köşegene oturur, ince koyu dış çizgili;
 //                 --sadece=model1,model2 yalnız bu modelleri kullananları çizer; yay_yer_tutucu atlanır (sembol ikonu kalır)
@@ -123,6 +125,7 @@ public partial class DevAutomation : Node
             if (a == "--yeni-silahlar") { await NewWeaponLineup(); return; }
             if (a == "--yaylar") { await BowLineup(); return; }
             if (a == "--silah-ikon") { await WeaponIcons(); return; }
+            if (a == "--skill-animasyon") { await SkillAnimTest(); return; }
             if (a == "--isilti") { await AuraLineup(); return; }
             if (a == "--efekt") { await RevealShowcase(); return; }
             if (a == "--halka") { await RingLineup(); return; }
@@ -3856,6 +3859,113 @@ public partial class DevAutomation : Node
             }
         if (x1 < 0) return 0;
         return (float)((x1 - x0 + 1) * (y1 - y0 + 1)) / (W * H);
+    }
+
+    /// --skill-animasyon: Mixamo skill klipleri (0.82.0). Her sınıfın insan ve elf karakteri yan yana; yetenekler.yaml'da
+    /// anim: yazılı her klip vuruş anında (Animasyonlar/vurus.json) dondurulur: önden, yandan, üst gövde ve ayaklar yakın.
+    async Task SkillAnimTest()
+    {
+        await Wait(0.5);
+        GameUI.Instance.Visible = false;
+        string yaml = ProjectSettings.GlobalizePath("res://") + "../server/data/yetenekler.yaml";
+        var clips = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.SortedDictionary<string, System.Collections.Generic.List<string>>>();
+        string kod = null, sinif = null;
+        foreach (var line in System.IO.File.ReadAllLines(yaml))
+        {
+            var t = line.Trim();
+            if (t.StartsWith("- kod:")) { kod = t.Substring(6).Trim(); sinif = null; }
+            else if (t.StartsWith("sinif:")) sinif = t.Substring(6).Trim();
+            else if (t.StartsWith("anim:") && kod != null && sinif != null)
+            {
+                string clip = t.Substring(5).Split('#')[0].Trim();
+                if (!clips.ContainsKey(sinif)) clips[sinif] = new();
+                if (!clips[sinif].ContainsKey(clip)) clips[sinif][clip] = new();
+                clips[sinif][clip].Add(kod);
+            }
+        }
+        string only = null;
+        foreach (var a in OS.GetCmdlineUserArgs()) if (a.StartsWith("--sinif=")) only = a.Substring(8);
+        var stage = new Node3D { Name = "Vitrin", Position = new Vector3(0, 400, 0) };
+        GetTree().Root.AddChild(stage);
+        stage.AddChild(new MeshInstance3D
+        {
+            Mesh = new PlaneMesh { Size = new Vector2(30, 30), Material = new StandardMaterial3D { AlbedoColor = new Color(0.36f, 0.42f, 0.30f) } },
+        });
+        var cam = new Camera3D { Fov = 40 };
+        stage.AddChild(cam);
+        cam.MakeCurrent();
+        var siniflar = new[] { ("savasci", CharacterClass.ClassWarrior, "kilic_runlu", "#6a8ae0"), ("cevik", CharacterClass.ClassRogue, "hancer_kizil", "#4a7ad0"),
+            ("buyucu", CharacterClass.ClassMage, "asa_kizil", "#4a7ad0"), ("saglikci", CharacterClass.ClassPriest, "topuz_kizil", "#4a7ad0") };
+        int hata = 0, toplam = 0;
+        foreach (var (ad, cls, silah, renk) in siniflar)
+        {
+            if (only != null && System.Array.IndexOf(only.Split(','), ad) < 0) continue;
+            if (!clips.TryGetValue(ad, out var liste)) continue;
+            var views = new System.Collections.Generic.List<CharacterView>();
+            foreach (var (race, x) in new[] { (Faction.First, -0.9f), (Faction.Second, 0.9f) })
+            {
+                var v = new CharacterView { Name = $"{ad}_{race}" };
+                stage.AddChild(v);
+                v.Position = new Vector3(x, 0, 0);
+                v.Setup(cls, race);
+                v.SetWeaponLook(silah, new Color(renk), false);
+                views.Add(v);
+            }
+            await Wait(0.5);
+            foreach (var (clip, skills) in liste)
+            {
+                toplam++;
+                float len = 0, at = 0;
+                foreach (var v in views)
+                {
+                    if (!v.HasSkillClip(clip)) { GD.Print($"[OTO-TEST] HATA {v.Name}: klip yok {clip}"); hata++; continue; }
+                    var tm = CharacterView.DevClipTiming(ad, clip);
+                    at = tm?.vurus ?? 0;
+                    len = v.DevPlayClipRaw(clip, at);
+                    v.RotationDegrees = Vector3.Zero;
+                }
+                GD.Print($"[OTO-TEST] klip {ad}/{clip} ({string.Join(",", skills)}): {len:0.00} sn, vuruş {at:0.00} sn");
+                await Wait(0.3);
+                // Gövde yönü (Hips'in önü, dünya) ve sağ elin yüksekliği: iki ırkta aynı olmalı.
+                foreach (var v in views)
+                {
+                    var sk = v.FindChildren("*", "Skeleton3D", true, false);
+                    if (sk.Count == 0) continue;
+                    var s3 = (Skeleton3D)sk[0];
+                    var hip = s3.GlobalTransform * s3.GetBoneGlobalPose(s3.FindBone("Hips"));
+                    var hand = s3.GlobalTransform * s3.GetBoneGlobalPose(s3.FindBone("RightHand"));
+                    var fwd = hip.Basis.Z.Normalized();
+                    GD.Print($"[OTO-TEST]   {v.Name}: kalça önü ({fwd.X:0.00},{fwd.Z:0.00}) sağ el y={hand.Origin.Y - v.GlobalPosition.Y:0.00}");
+                    if (OS.GetCmdlineUserArgs().Contains("--ayrinti"))
+                        foreach (var bn in new[] { "Spine02", "Spine01", "Spine", "neck", "Head", "RightArm", "RightForeArm", "LeftArm" })
+                        {
+                            var bp = s3.GlobalTransform * s3.GetBoneGlobalPose(s3.FindBone(bn));
+                            var f = bp.Basis.Z.Normalized(); var u = bp.Basis.Y.Normalized();
+                            GD.Print($"[OTO-TEST]     {bn}: z=({f.X:0.00},{f.Y:0.00},{f.Z:0.00}) y=({u.X:0.00},{u.Y:0.00},{u.Z:0.00})");
+                        }
+                }
+                cam.Position = new Vector3(0, 1.1f, 5.2f);
+                cam.LookAt(stage.Position + new Vector3(0, 0.95f, 0));
+                await Shot($"{ad}_{clip}_onden");
+                foreach (var v in views) v.RotationDegrees = new Vector3(0, 90, 0);
+                await Wait(0.2);
+                await Shot($"{ad}_{clip}_yandan");
+                foreach (var v in views) v.RotationDegrees = Vector3.Zero;
+                cam.Position = new Vector3(0, 1.45f, 2.5f);
+                cam.LookAt(stage.Position + new Vector3(0, 1.3f, 0));
+                await Wait(0.2);
+                await Shot($"{ad}_{clip}_ust_govde");
+                cam.Position = new Vector3(0, 0.35f, 2.4f);
+                cam.LookAt(stage.Position + new Vector3(0, 0.2f, 0));
+                await Wait(0.2);
+                await Shot($"{ad}_{clip}_ayaklar");
+            }
+            foreach (var v in views) v.QueueFree();
+            await Wait(0.2);
+        }
+        GD.Print($"[OTO-TEST] {toplam} klip, {hata} hata");
+        GD.Print(hata == 0 ? "[OTO-TEST] BAŞARILI" : "[OTO-TEST] HATA");
+        GetTree().Quit(hata == 0 ? 0 : 1);
     }
 
     /// Menü → Ayarlar: her grafik kalitesini uygula, değerleri yaz, ekran görüntüsü al.

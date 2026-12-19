@@ -412,8 +412,11 @@ public partial class CharacterView : Node3D
             }
         }
 
+        if (!_builtIn) LoadSkillClips();
+
         var all = new List<string>();
-        foreach (var n in _anim.GetAnimationList()) all.Add(n);
+        foreach (var n in _anim.GetAnimationList())
+            if (!n.StartsWith(SkillLib + "/")) all.Add(n); // skill klipleri olağan saldırı/büyü listesine karışmasın
 
         _idle = Pick(all, "idle_weapon") ?? Pick(all, "idle");
         _walk = Pick(all, "walk");
@@ -441,6 +444,157 @@ public partial class CharacterView : Node3D
         foreach (var n in _attacks) _anim.GetAnimation(n).LoopMode = Animation.LoopModeEnum.None;
         foreach (var n in _spells) _anim.GetAnimation(n).LoopMode = Animation.LoopModeEnum.None;
         Play(_idle);
+    }
+
+    // ------------------------------------------------------------ skill klipleri (Mixamo, 0.82.0)
+    //
+    // Animasyonlar/<sınıf>_<ırk>.glb: tools/meshy/mixamo_klip.py'nin bu karakterin iskeletine aktardığı Mixamo klipleri
+    // (yalnız iskelet + klipler). "skill" adında ek kütüphane olarak yüklenir; yetenekler.yaml → anim: klip adı.
+    // Klip izleri karakterin Skeleton3D'sine kemik adıyla yeniden bağlanır. Animasyonlar/vurus.json: klip başına süre ve
+    // vuruş anı (PlaySkill klibi bu ana göre başlatır ve hızlandırır).
+
+    public const string SkillLib = "skill";
+    const string AnimDir = "res://Animasyonlar/";
+    static Dictionary<string, Dictionary<string, (float sure, float vurus)>> _vurus;
+    static readonly Dictionary<string, AnimationLibrary> _skillLibs = new Dictionary<string, AnimationLibrary>();
+    string _skillKey;
+    string _lastClip;
+    double _lastClipAt = -10;
+
+    void LoadSkillClips()
+    {
+        if (_anim.HasAnimationLibrary(SkillLib)) return;
+        string key = ClassFile(Class) + "_" + RaceFile(Race);
+        var skel = FindNode<Skeleton3D>(Model);
+        var root = _anim.GetNodeOrNull(_anim.RootNode);
+        if (skel == null || root == null) return;
+        string sp = root.GetPathTo(skel).ToString();
+        // Aynı sınıf/ırkın bütün karakterleri aynı kütüphaneyi paylaşır (iskelet yolu aynı modelde aynıdır).
+        string cacheKey = key + "|" + sp;
+        if (!_skillLibs.TryGetValue(cacheKey, out var lib))
+        {
+            lib = null;
+            string path = AnimDir + key + ".glb";
+            if (ResourceLoader.Exists(path) && ResourceLoader.Load<PackedScene>(path) is PackedScene ps)
+            {
+                var tmp = ps.Instantiate();
+                var ap = FindNode<AnimationPlayer>(tmp);
+                if (ap != null)
+                {
+                    lib = new AnimationLibrary();
+                    foreach (var n in ap.GetAnimationList())
+                    {
+                        var a = (Animation)ap.GetAnimation(n).Duplicate();
+                        for (int t = a.GetTrackCount() - 1; t >= 0; t--)
+                        {
+                            var tp = a.TrackGetPath(t);
+                            string bone = tp.GetSubNameCount() > 0 ? tp.GetSubName(0) : tp.GetName(tp.GetNameCount() - 1);
+                            if (skel.FindBone(bone) < 0) { a.RemoveTrack(t); continue; }
+                            a.TrackSetPath(t, new NodePath(sp + ":" + bone));
+                        }
+                        a.LoopMode = Animation.LoopModeEnum.None;
+                        lib.AddAnimation(Short(n), a);
+                    }
+                }
+                tmp.Free();
+            }
+            _skillLibs[cacheKey] = lib;
+        }
+        if (lib != null)
+        {
+            _anim.AddAnimationLibrary(SkillLib, lib);
+            _skillKey = key;
+        }
+    }
+
+    static (float sure, float vurus)? ClipTiming(string key, string clip)
+    {
+        if (_vurus == null)
+        {
+            _vurus = new Dictionary<string, Dictionary<string, (float, float)>>();
+            using var f = FileAccess.Open(AnimDir + "vurus.json", FileAccess.ModeFlags.Read);
+            if (f != null && Json.ParseString(f.GetAsText()).AsGodotDictionary() is var root)
+                foreach (var (sinif, v) in root)
+                {
+                    var d = new Dictionary<string, (float, float)>();
+                    foreach (var (ad, t) in v.AsGodotDictionary())
+                    {
+                        var td = t.AsGodotDictionary();
+                        d[ad.AsString()] = ((float)td["sure"].AsDouble(), (float)td["vurus"].AsDouble());
+                    }
+                    _vurus[sinif.AsString()] = d;
+                }
+        }
+        string sinifKey = key?.Split('_')[0];
+        return sinifKey != null && _vurus.TryGetValue(sinifKey, out var dd) && dd.TryGetValue(clip, out var tt) ? tt : null;
+    }
+
+    /// Bu karakterde oynatılabilen skill klibi mi (Animasyonlar/<sınıf>_<ırk>.glb'de var mı).
+    public bool HasSkillClip(string clip) =>
+        _anim != null && !string.IsNullOrEmpty(clip) && _anim.HasAnimation(SkillLib + "/" + clip);
+
+    /// Dövüş olayı geldiğinde: skill'in klibi varsa (yetenekler.yaml → anim) o, yayla normal saldırıda yay_atis,
+    /// yoksa bugünkü saldırı/büyü animasyonu. Kendi karakterimiz ve diğer oyuncular aynı yoldan oynar.
+    public void PlaySkill(string skillId)
+    {
+        if (_dead) return;
+        string clip = null;
+        if (!string.IsNullOrEmpty(skillId)) clip = GameDB.Skill(skillId)?.Anim;
+        else if (Class == CharacterClass.ClassRogue && GameDB.IsBow(GameDB.Item(_weaponId))) clip = "yay_atis";
+        if (!HasSkillClip(clip))
+        {
+            PlayAttack(!string.IsNullOrEmpty(skillId));
+            return;
+        }
+        // Alan büyüsü ya da çoklu ok aynı anda birkaç olay gönderir: aynı klibi baştan başlatma.
+        if (clip == _lastClip && Now - _lastClipAt < 0.35 && Now < _actionUntil) return;
+        PlayClip(clip);
+    }
+
+    /// Skill klibini vuruş anı olayın geldiği ana denk gelecek şekilde oynatır: klip ortak beklemeden uzunsa vuruştan
+    /// biraz önceden başlar ve kalanı ortak beklemeye sığacak kadar (en çok 2,5 kat) hızlanır. Yalnız görsel.
+    public void PlayClip(string clip)
+    {
+        string name = SkillLib + "/" + clip;
+        if (_anim == null || !_anim.HasAnimation(name)) return;
+        float len = (float)_anim.GetAnimation(name).Length;
+        float impact = ClipTiming(_skillKey, clip)?.vurus ?? 0f;
+        float gcd = GameDB.GlobalCooldown;
+        float start = 0f, speed = 1f;
+        if (len > gcd)
+        {
+            speed = Mathf.Clamp(len / gcd, 1f, 2.5f);
+            start = Mathf.Max(0f, impact - 0.2f * speed); // vuruştan ~0,2 sn (gerçek zaman) önce
+            speed = Mathf.Clamp((len - start) / gcd, 1f, 2.5f);
+        }
+        _current = name;
+        _anim.Play(name, 0.08);
+        _anim.Seek(start, true);
+        _anim.SpeedScale = speed;
+        _actionUntil = Now + (len - start) / speed;
+        _lastClip = clip;
+        _lastClipAt = Now;
+    }
+
+    /// Geliştirici aracı (--skill-animasyon): klibi baştan, hızlandırmadan oynatır; süresini döndürür.
+    public float DevPlayClipRaw(string clip, float at = 0f)
+    {
+        string name = SkillLib + "/" + clip;
+        if (_anim == null || !_anim.HasAnimation(name)) return 0f;
+        _current = name;
+        _anim.Play(name, 0);
+        _anim.Seek(at, true);
+        _anim.SpeedScale = 0f; // donmuş kare
+        _actionUntil = Now + 3600;
+        return (float)_anim.GetAnimation(name).Length;
+    }
+
+    public static (float sure, float vurus)? DevClipTiming(string sinifIrk, string clip) => ClipTiming(sinifIrk, clip);
+
+    public IEnumerable<string> SkillClips()
+    {
+        if (_anim == null || !_anim.HasAnimationLibrary(SkillLib)) yield break;
+        foreach (var n in _anim.GetAnimationLibrary(SkillLib).GetAnimationList()) yield return n;
     }
 
     static string[] AttackNames(CharacterClass c)

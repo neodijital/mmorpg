@@ -289,6 +289,7 @@ func (w *World) gameDataMsg() *pb.Envelope {
 		IntReqPerLevel:      float32(d.Genel.Sifa.ZekaSartiSeviyeCarpani),
 		BowRange:            float32(d.Genel.Yay.Menzil),
 		BowAttackIntervalMs: int32(d.Genel.Yay.SaldiriAraligi * 1000),
+		GlobalCooldownMs:    int32(d.Genel.Dovus.OrtakBekleme * 1000),
 	}
 	sh, pa := d.Genel.Sehir, d.Genel.Pazar.Alan
 	gd.City = &pb.CityDef{Name: sh.Ad, Center: &pb.Vec2{X: sh.X, Z: sh.Z}, BazaarName: pa.Ad,
@@ -322,7 +323,7 @@ func (w *World) gameDataMsg() *pb.Envelope {
 			Target: s.TargetKind(), IconType: s.IkonTipi, Icon: s.Ikon, PowerTier: s.GucCentigi,
 			Multiplier: float32(s.Carpan), PvpMultiplier: float32(s.PvpCarpan), Duel: s.Duel,
 			WeaponStat: s.SilahStat, IntReq: s.ZekaSarti, WeaponKind: s.SilahTuru, ArrowCount: s.OkSayisi,
-			FanAngle: float32(s.YelpazeAci),
+			FanAngle: float32(s.YelpazeAci), Anim: s.Anim,
 		})
 	}
 	for _, m := range d.MonsterOrder {

@@ -57,8 +57,12 @@ func TestStrMaceTiers(t *testing.T) {
 		if it.Req.Value != r.sart || it.Saldiri != r.saldiri {
 			t.Errorf("%s: şart %d Güç, saldırı %d olmalı; %d / %d", it.Kod, r.sart, r.saldiri, it.Req.Value, it.Saldiri)
 		}
-		if z := d.Items[r.zekaTopuzu]; z.Saldiri != it.Saldiri || z.Seviye != it.Seviye || z.Fiyat != it.Fiyat ||
-			z.Dukkanda != it.Dukkanda || z.Renk != it.Renk || z.Model != it.Model {
+		// Model: aynı ya da (0.81.0, Yavuz kararı) geçici modelde Zekâ topuzu ozel_topuz iken Güç topuzu ozel_gurz
+		// (Zekâ topuzundan ayrı görünsün diye çekiç).
+		z := d.Items[r.zekaTopuzu]
+		modelUyar := z.Model == it.Model || (z.Model == "ozel_topuz" && it.Model == "ozel_gurz")
+		if z.Saldiri != it.Saldiri || z.Seviye != it.Seviye || z.Fiyat != it.Fiyat ||
+			z.Dukkanda != it.Dukkanda || z.Renk != it.Renk || !modelUyar {
 			t.Errorf("%s: saldırı, fiyat, dükkân, renk ve model %s ile aynı olmalı", it.Kod, z.Kod)
 		}
 		if k := d.Items[r.savKilic]; it.Saldiri >= k.Saldiri {

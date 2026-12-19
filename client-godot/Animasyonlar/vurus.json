@@ -1,0 +1,118 @@
+{
+ "buyucu": {
+  "alan": {
+   "sure": 3.267,
+   "vurus": 1.867
+  },
+  "iki_el": {
+   "sure": 3.333,
+   "vurus": 1.033
+  },
+  "kalkan": {
+   "sure": 2.967,
+   "vurus": 1.8
+  },
+  "meteor": {
+   "sure": 2.167,
+   "vurus": 0.733
+  },
+  "tek_el": {
+   "sure": 2.3,
+   "vurus": 0.933
+  }
+ },
+ "cevik": {
+  "bicak": {
+   "sure": 2.633,
+   "vurus": 1.0
+  },
+  "comelme": {
+   "sure": 1.0,
+   "vurus": 1.0
+  },
+  "donus": {
+   "sure": 2.5,
+   "vurus": 1.2
+  },
+  "firlatma": {
+   "sure": 2.2,
+   "vurus": 0.967
+  },
+  "geri_sicrama": {
+   "sure": 2.667,
+   "vurus": 1.567
+  },
+  "kesik": {
+   "sure": 3.0,
+   "vurus": 0.933
+  },
+  "nisan": {
+   "sure": 4.4,
+   "vurus": 3.767
+  },
+  "olum": {
+   "sure": 4.667,
+   "vurus": 2.3
+  },
+  "yay_atis": {
+   "sure": 1.733,
+   "vurus": 1.333
+  }
+ },
+ "saglikci": {
+  "darbe": {
+   "sure": 2.267,
+   "vurus": 0.933
+  },
+  "dua": {
+   "sure": 3.233,
+   "vurus": 3.133
+  },
+  "saldiri_buyu": {
+   "sure": 2.2,
+   "vurus": 0.933
+  },
+  "sifa": {
+   "sure": 2.267,
+   "vurus": 0.733
+  },
+  "toplu": {
+   "sure": 3.267,
+   "vurus": 1.867
+  }
+ },
+ "savasci": {
+  "atilim": {
+   "sure": 1.267,
+   "vurus": 0.8
+  },
+  "guclenme": {
+   "sure": 2.833,
+   "vurus": 0.567
+  },
+  "guclu_darbe": {
+   "sure": 2.033,
+   "vurus": 1.033
+  },
+  "kahraman_vurusu": {
+   "sure": 3.267,
+   "vurus": 2.5
+  },
+  "nara": {
+   "sure": 1.133,
+   "vurus": 0.367
+  },
+  "sersemletme": {
+   "sure": 2.2,
+   "vurus": 1.467
+  },
+  "yarma": {
+   "sure": 1.833,
+   "vurus": 1.267
+  },
+  "yer_sarsintisi": {
+   "sure": 2.167,
+   "vurus": 1.933
+  }
+ }
+}

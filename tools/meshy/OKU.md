@@ -240,6 +240,33 @@ Betik dokuya `0` adını verir (Godot onu `<model>_0.jpg` diye çıkarır). Bu m
 başlamayanlar, `CharacterWeapon.cs → WeaponTinted`): kızıl, buz, pembe, mor renkleri modelin kendisinden gelir. Ele oturuşu
 `WeaponFit`'e ekle, görmek için `--oto-test --yeni-silahlar`, ikonları `--oto-test --silah-ikon --sadece=kilic_kizil,...`.
 
+## Skill animasyonları: Mixamo klipleri (`mixamo_paket.py` + `mixamo_klip.py`, 0.82.0)
+
+Mixamo'dan inen klipler (`mixamorig:` kemikli FBX, "Without Skin"; With Skin da olur) depo kökündeki `mixamo/<sinif>/<klip>.fbx`
+dosyalarıdır (Godot projesinin dışında, APK'ya girmez). Klip adı = dosya adı = `yetenekler.yaml` → `anim:`. İki parçalı
+klipte ikinci parça `<klip>.2.fbx` (ör. `yay_atis` = ok çekme + bırakma).
+
+```
+pip install bpy numpy
+python tools/meshy/mixamo_paket.py /tmp/paket      # Yavuz'un Animasyon.rar'ı (unrar ile açılmış) → mixamo/ (ad eşlemesi betikte)
+python tools/meshy/mixamo_klip.py                  # → client-godot/Animasyonlar/<sinif>_<irk>.glb + vurus.json
+python tools/meshy/mixamo_klip.py savasci          # yalnız bir sınıf
+```
+
+- Çıktı karakter başına (8 dosya): kemik adları aynı ama her Meshy karakterinin dinlenme pozu, boyu ve birimi (m/cm) farklı.
+  Yalnız iskelet + klipler, mesh yok (~0,2-0,3 MB).
+- Eşleme karakter .glb'sinin hiyerarşisinden: Hips → Spine02 → Spine01 → Spine zinciri sırayla mixamorig Spine, Spine1,
+  Spine2; neck → Neck; kol/bacak adıyla. Parmaklar ve uç kemikler atılır.
+- Dinlenme pozu farkı (Mixamo T, Meshy A): kemik başına dinlenme yönleri arasındaki dönüşle düzeltilir; kalça yerinde kalır,
+  yüksekliği kalça boyu oranıyla ölçeklenir.
+- `vurus.json`: klip süresi ve vuruş anı (ellerin en hızlı savuruşunun durduğu an). Oyun klibi olay geldiğinde vuruştan biraz
+  önceden başlatır ve kalanı ortak beklemeye sığacak kadar (en çok 2,5 kat) hızlandırır (`CharacterView.PlaySkill`).
+- With Skin FBX'i `mixamo_paket.py` tek üçgene indirip yazar: mesh tamamen silinirse FBX'e bind pozu yazılmıyor ve Blender
+  ilk kareyi dinlenme pozu sanıyor (klip bozulur).
+- Yeni klip: FBX'i `mixamo/<sinif>/<ad>.fbx` olarak koy, `mixamo_klip.py <sinif>`, skill'e `anim: <ad>` yaz, sunucuyu yeniden
+  başlat. Kontrol: `godot --path client-godot -- --oto-test --skill-animasyon [--sinif=savasci]` (vuruş anında önden, yandan,
+  üst gövde ve ayaklar).
+
 ## Yeni silahı tek komutla eklemek (`silah_ekle.py`, 0.81.0)
 
 Tripo/Meshy'den inen silahı (`.glb` ya da `.fbx`) yukarıdaki adımların hepsinden geçirir: çevirme (≤ 4000 üçgen, 512 px doku),

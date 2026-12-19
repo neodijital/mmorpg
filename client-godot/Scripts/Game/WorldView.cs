@@ -199,10 +199,9 @@ public partial class WorldView : Node3D
     /// Vuranın saldırı/büyü animasyonu, vurulan oyuncunun sarsılması.
     void AnimateCombat(CombatEvent c, uint myId)
     {
-        bool skill = !string.IsNullOrEmpty(c.SkillId);
         ElementVurus(c, myId);
         var attacker = PlayerView(c.AttackerId, myId);
-        attacker?.PlayAttack(skill);
+        attacker?.PlaySkill(c.SkillId); // skill'in kendi klibi (yetenekler.yaml → anim) yoksa olağan saldırı/büyü
         MonsterView(c.AttackerId)?.PlayAttack();
         if (c.Kind == CombatKind.Hit || c.Kind == CombatKind.Crit)
         {
