@@ -366,7 +366,7 @@ namespace Mmo.Net
         public async Task<UpgradeResponse> UpgradeAsync(int slot, bool useCharm = false) =>
             (await GameRequest(new Envelope { UpgradeReq = new UpgradeRequest { Slot = slot, UseCharm = useCharm } })).UpgradeResp;
 
-        /// Giyilen ve çantadaki bütün aşınmış eşyaları Demirci'de tamir ettirir.
+        /// Giyilen ve çantadaki bütün aşınmış eşyaları tamir eder (her yerde).
         public async Task<RepairResponse> RepairAsync() =>
             (await GameRequest(new Envelope { RepairReq = new RepairRequest() })).RepairResp;
 

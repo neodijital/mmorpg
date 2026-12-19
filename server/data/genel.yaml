@@ -321,7 +321,7 @@ buff:
 # Tamir (Yavuz kararı 19.12.2026; kurgu 8: Gold çıkışı). Giyilen silah ve zırhlar (yukseltme.yaml → turler: silah, zırh,
 # kask, eldiven, çizme) aşınır; takılar aşınmaz. Aşınma on bindedir: 0 sağlam, 10000 kırık. Kırık eşyanın saldırısı
 # ve zırhı sayılmaz (stat bonusu ve set parçası sayımı kalır). Aşınma eşyayla birlikte taşınır (çantaya inince de
-# kalır). Aşınmış eşya pazara, takasa, postaya ve bankaya konamaz; Tüccar'a satılabilir. Demirci'nin yanında "Tamir"
+# kalır). Aşınmış eşya pazara, takasa, postaya ve bankaya konamaz; Tüccar'a satılabilir. Çanta penceresindeki "Tamir"
 # giyilen ve çantadaki bütün aşınmış eşyaları birden onarır.
 tamir:
   acik: true

@@ -81,19 +81,13 @@ func TestWearAndRepair(t *testing.T) {
 			inv2.EquipWear[pb.EquipSlot_EQUIP_WEAPON], inv2.EquipPlus[pb.EquipSlot_EQUIP_WEAPON])
 	}
 
-	// Tamir: Demirci'den uzakta ve Gold yetmezken olmaz; yetince aşınma sıfırlanır, ücret düşer.
+	// Tamir: Gold yetmezken olmaz; yetince aşınma sıfırlanır, ücret düşer.
 	cost, n := w.repairQuote(p)
 	// Başlangıç zırhı da giyili ve aşınmış: toplam, kılıcın 51840'ı + zırhın ücreti.
 	if want := tm.RepairFee(it, 7, gamedata.MaxWear); want != 51840 || n < 1 || cost < want {
 		t.Fatalf("tam aşınmış +7 Göksel kılıç 51840 Gold olmalı: %d eşya, toplam %d Gold (kılıç %d)", n, cost, want)
 	}
-	p.gold = cost
-	w.handleRepair(p, 0)
-	if p.inv.EquipWear[pb.EquipSlot_EQUIP_WEAPON] == 0 {
-		t.Fatal("Demirci'den uzakta tamir olmamalı")
-	}
-	d := w.data.Genel.Sehir.Demirci
-	p.X, p.Z = d.X, d.Z
+	// Oyuncu Demirci'nin yanında değil: tamir her yerde yapılır (Yavuz kararı 19.12.2026).
 	p.gold = cost - 1
 	w.handleRepair(p, 0)
 	if p.inv.EquipWear[pb.EquipSlot_EQUIP_WEAPON] == 0 || p.gold != cost-1 {

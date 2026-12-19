@@ -11,10 +11,10 @@ import (
 // kask, eldiven, çizme) ödül alınan her canavar kesiminde ve canavara ölünce aşınır. Aşınma on bindedir
 // (0 sağlam, gamedata.MaxWear kırık) ve eşyayla birlikte taşınır (çantaya inince de kalır). Kırık eşyanın saldırısı
 // ve zırhı sayılmaz. Aşınmış eşya pazara, takasa, postaya ve bankaya konamaz; Tüccar'a satılabilir.
-// Demirci'nin yanında hepsi birden tamir edilir.
+// Çanta penceresinden, her yerde hepsi birden tamir edilir (Demirci'ye gitmek gerekmez).
 
 // wearMsg: aşınmış eşya oyuncudan çıkarken gösterilen uyarı.
-const wearMsg = "Aşınmış eşya verilemez; önce Demirci'de tamir ettir."
+const wearMsg = "Aşınmış eşya verilemez; önce çantandan tamir et."
 
 // wears: bu eşya aşınır mı (tamir açık ve tür yükseltilebilen türlerden)?
 func (w *World) wears(it *gamedata.Item) bool {
@@ -50,9 +50,9 @@ func (w *World) wearGear(p *Player, amount int) {
 	}
 	if broke != "" {
 		w.recalc(p) // kırık eşyanın saldırısı/zırhı düşer
-		w.sendSystem(p, fmt.Sprintf("%s kırıldı! Saldırısı ve zırhı sayılmıyor; Demirci'de tamir ettir.", broke))
+		w.sendSystem(p, fmt.Sprintf("%s kırıldı! Saldırısı ve zırhı sayılmıyor; çantandan tamir et.", broke))
 	} else if warned {
-		w.sendSystem(p, "Eşyaların çok aşındı. Kırılmadan Demirci'de tamir ettir.")
+		w.sendSystem(p, "Eşyaların çok aşındı. Kırılmadan çantandan tamir et.")
 	}
 }
 
@@ -78,7 +78,8 @@ func repairResp(r pb.ResultCode, msg string) *pb.Envelope {
 	return &pb.Envelope{Payload: &pb.Envelope_RepairResp{RepairResp: &pb.RepairResponse{Result: r, Message: msg}}}
 }
 
-// handleRepair: Demirci'nin yanında bütün aşınmış eşyalar tamir edilir; Gold yetmiyorsa hiçbiri edilmez.
+// handleRepair: oyuncu nerede olursa olsun (Yavuz kararı 19.12.2026: Demirci'ye gitmek gerekmez) bütün aşınmış
+// eşyalar tamir edilir; Gold yetmiyorsa hiçbiri edilmez.
 func (w *World) handleRepair(p *Player, seq uint32) {
 	fail := func(r pb.ResultCode, msg string) { w.marketResp(p, seq, repairResp(r, msg)) }
 	switch {
@@ -87,9 +88,6 @@ func (w *World) handleRepair(p *Player, seq uint32) {
 		return
 	case p.Dead:
 		fail(pb.ResultCode_ERR_DEAD, "ölüyken tamir yapılamaz")
-		return
-	case !w.nearNPC(p, w.data.Genel.Sehir.Demirci):
-		fail(pb.ResultCode_ERR_OUT_OF_RANGE, "demirciye yaklaş")
 		return
 	}
 	cost, n := w.repairQuote(p)

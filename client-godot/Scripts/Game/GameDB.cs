@@ -140,7 +140,7 @@ public static class GameDB
     public static long UpgradeFee(ItemDef it, int target) =>
         Upgrade == null || it == null ? 0 : (long)System.Math.Round(it.Price * Upgrade.FeeRatio * target, System.MidpointRounding.AwayFromZero);
 
-    // ---- Tamir (Demirci; genel.yaml → tamir) ----
+    // ---- Tamir (çanta penceresinden, her yerde; genel.yaml → tamir) ----
 
     public static RepairConfig Repair => Data?.Repair is { Enabled: true } r ? r : null;
 
@@ -173,7 +173,7 @@ public static class GameDB
     {
         var r = Repair;
         if (r == null || wear <= 0 || r.MaxWear <= 0) return "";
-        if (wear >= r.MaxWear) return $"[color={Bad}]Kırık: saldırısı ve defansı sayılmıyor. Demirci'de tamir ettir.[/color]";
+        if (wear >= r.MaxWear) return $"[color={Bad}]Kırık: saldırısı ve defansı sayılmıyor. Çantandan tamir et.[/color]";
         int left = System.Math.Max(1, (int)System.Math.Floor(100.0 * (r.MaxWear - wear) / r.MaxWear));
         string c = r.WarnWear > 0 && wear >= r.WarnWear ? Bad : Dim;
         return $"[color={c}]Sağlamlık: %{left}[/color]";

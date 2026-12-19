@@ -26,6 +26,8 @@ public partial class InventoryWindow : GameWindow
         _doll = new EquipDoll(500);
         left.AddChild(_doll);
         _gold = UiKit.Label(left, "", UiTheme.FontNormal, UiTheme.Accent);
+        // Tamir her yerde yapılır (Yavuz kararı 19.12.2026): Demirci'ye gitmek gerekmez.
+        _repair = UiKit.Button(left, "Tamir Et", Repair, null, UiTheme.FontSmall, 70);
         // Çöp kutusu: tüccara gidemeyen oyuncu eşyayı buraya sürükleyip çantasından siler (onay sorulur).
         // Gold'un altında durur; çanta ızgarasının hemen altında olsaydı sürüklerken ızgara kendiliğinden kayardı.
         var bottom = new HBoxContainer();
@@ -55,6 +57,43 @@ public partial class InventoryWindow : GameWindow
         _grid.AddThemeConstantOverride("h_separation", 8);
         _grid.AddThemeConstantOverride("v_separation", 8);
         sc.AddChild(_grid);
+    }
+
+    Button _repair;
+    bool _repairing;
+
+    /// Tamir düğmesi: aşınmış eşya varsa toplam ücretle görünür.
+    void ShowRepair()
+    {
+        var (cost, n) = GameDB.RepairQuote();
+        _repair.Visible = GameDB.Repair != null;
+        if (n == 0)
+        {
+            _repair.Text = "Tamir: eşyaların sağlam";
+            _repair.Disabled = true;
+            return;
+        }
+        bool enough = (Client.Me?.Gold ?? 0) >= cost;
+        _repair.Text = $"Tamir Et · {n} eşya · {Gold(cost)}" + (enough ? "" : " (Gold yetmiyor)");
+        _repair.Disabled = !enough || _repairing;
+    }
+
+    async void Repair()
+    {
+        if (_repairing) return;
+        _repairing = true;
+        _repair.Disabled = true;
+        try
+        {
+            var r = await Client.RepairAsync();
+            if (!string.IsNullOrEmpty(r?.Message)) GameUI.Instance?.Toast(r.Message, 3);
+        }
+        catch (Exception e)
+        {
+            GameUI.Instance?.Toast(GameTexts.Describe(e), 3);
+        }
+        _repairing = false;
+        if (IsInstanceValid(this)) Refresh();
     }
 
     void EnsureSlots(int n)
@@ -88,6 +127,7 @@ public partial class InventoryWindow : GameWindow
         }
         _doll.Refresh();
         _gold.Text = Gold(Client.Me?.Gold ?? 0);
+        ShowRepair();
     }
 
     public void SlotPressed(int idx)
