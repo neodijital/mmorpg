@@ -650,6 +650,9 @@ func (w *World) botThink(p *Player, now time.Time) {
 				if sk.Hareket == "geri" && d > botKiteBelow {
 					continue // Kaçış Atışı: yalnız düşman yaklaşınca
 				}
+				if sk.SilahTuru == gamedata.WeaponBow && sk.Hareket != "geri" && w.bowOnTheRun(p, now) {
+					continue // koşarken ok atılmaz: önce dur
+				}
 				r := w.skillRange(p, sk) + float32(w.data.Genel.Dovus.MenzilPayi)
 				switch {
 				case sk.Alan == gamedata.AreaGround:

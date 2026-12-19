@@ -344,6 +344,10 @@ yay:
   # Üçlü/Beşli Ok'ta her ok bir ışındır; hedefin gövdesine (yarıçap) bu kadar yaklaşan ok değer. Hedef yakınsa
   # birden çok ok aynı kişiye değebilir.
   ok_yaricapi: 0.25
+  # Okçu koşarken ok atamaz (Yavuz kararı 19.12.2026): son adımından bu kadar saniye geçmeden normal yay vuruşu ve yay
+  # skill'leri atılmaz (Kaçış Atışı hariç: geri sıçrarken atılır). 19.12.2026 ölçümü: hızlar eşit olduğu için Okçu
+  # kaçarak vurup yakın dövüşçülere hiç yakalanmıyordu (Savaşçı'ya 12-0, Hançer Çevik'e 13-0). 0: kural yok.
+  durma_suresi: 0.3
 
 # Oyun yöneticisi (GM) karakterleri: test için. Girişte en üst seviyeye çıkar, bütün binekleri öğrenir,
 # her eşyayı sınıf/seviye sınırı olmadan takar. Sohbete /gm yazınca komutlar çıkar (/ver silah, /temizle...).

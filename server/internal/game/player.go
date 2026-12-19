@@ -411,6 +411,13 @@ func (w *World) attackRange(p *Player, base float64, f foe) float32 {
 }
 
 // updatePlayerCombat: otomatik saldırı ve yenilenme (her tick).
+// bowOnTheRun: yaylı oyuncu koşuyor mu (son adımından beri yay.durma_suresi geçmedi)? Koşarken ok atılmaz
+// (Yavuz kararı 19.12.2026). Düello maçında yay yok.
+func (w *World) bowOnTheRun(p *Player, now time.Time) bool {
+	d := w.data.Genel.Yay.DurmaSuresi
+	return d > 0 && p.duel == nil && w.activeWeapon(p).IsBow() && now.Sub(p.lastStep).Seconds() < d
+}
+
 func (w *World) updatePlayerCombat(p *Player, now time.Time) {
 	w.trackCombat(p, now)
 	if p.Dead {
@@ -421,7 +428,7 @@ func (w *World) updatePlayerCombat(p *Player, now time.Time) {
 		if !f.ok() {
 			p.target = 0
 			p.stateDirty = true
-		} else if t := f.ent(); now.After(p.nextAttack) && !p.fx.stunned(now) && within(p.X, p.Z, t.X, t.Z, w.attackRange(p, w.meleeRange(p), f)) {
+		} else if t := f.ent(); now.After(p.nextAttack) && !p.fx.stunned(now) && !w.bowOnTheRun(p, now) && within(p.X, p.Z, t.X, t.Z, w.attackRange(p, w.meleeRange(p), f)) {
 			p.nextAttack = now.Add(time.Duration(w.attackInterval(p) * float64(time.Second)))
 			p.lastCombat = now
 			w.breakInvisibility(p)
