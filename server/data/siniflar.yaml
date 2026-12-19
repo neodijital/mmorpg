@@ -20,7 +20,9 @@ siniflar:
     baslangic: { guc: 14, cev: 8, zeka: 5, day: 12 }
     seviye_basi: { guc: 1, cev: 1, zeka: 0, day: 1 }  # Yavuz 18.12.2026 (önce 2/1/0/2)
     hp: 160
-    hp_seviye_basi: 16   # Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 22; PvP dengesi)
+    # Yavuz ilkesi 19.12.2026: en yüksek can ve savunma Savaşçı'da olur (16 ile 60. seviyede canı Çevik'in altındaydı).
+    hp_seviye_basi: 24   # Claude önerisi 19.12.2026, iç testte ayarlanacak (17.12'de 16, ondan önce 22)
+    zirh_carpani: 1.15   # Claude önerisi 19.12.2026, iç testte ayarlanacak: eşya + Dayanıklılık zırhına %15 (ağır zırh)
     zirh_buyu_direnci: 0.10  # Claude önerisi 19.12.2026 (Yavuz onayı: dene): zırhın %10'u alev, buz ve yıldırım direncine eklenir
     mp: 40
     mp_seviye_basi: 4

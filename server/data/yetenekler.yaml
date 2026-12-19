@@ -239,7 +239,7 @@ yetenekler:
     anim: sersemletme
     seviye: 20
     mp: 25
-    bekleme: 18
+    bekleme: 12  # Yavuz kararı 19.12.2026 (önce 18)
     menzil: 0
     tur: hasar
     ikon_tipi: kontrol
@@ -280,7 +280,9 @@ yetenekler:
     alan: tek
     carpan: 1.6
     hareket: atil
-    aciklama: "10 m içindeki hedefe atılır, saldırı × 1,6."
+    etkiler:
+      - { tur: yavas, oran: -0.4, sure: 2 }  # Yavuz kararı 19.12.2026: Savaşçı kaçan hedefi yakalayabilsin
+    aciklama: "10 m içindeki hedefe atılır, saldırı × 1,6; 2 sn %40 yavaşlatır."
   - kod: demir_irade
     ad: Demir İrade
     sinif: savasci
