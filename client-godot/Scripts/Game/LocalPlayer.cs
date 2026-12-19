@@ -52,6 +52,7 @@ public partial class LocalPlayer : Node3D
         Client.OnStateChanged += HandleState;
         Client.OnInventory += HandleInventory;
         Client.OnCompanionPickup += HandlePickup;
+        Client.OnClanInfo += HandleClan;
     }
 
     /// Peri sandığı topladı: sandığa uçup ışık saçar.
@@ -75,6 +76,7 @@ public partial class LocalPlayer : Node3D
         Client.OnStateChanged -= HandleState;
         Client.OnInventory -= HandleInventory;
         Client.OnCompanionPickup -= HandlePickup;
+        Client.OnClanInfo -= HandleClan;
     }
 
     /// Kuşanılan silah ya da giyilen eşya değişince karakterin üstündeki modeller de değişir.
@@ -120,6 +122,7 @@ public partial class LocalPlayer : Node3D
         Tag.SetHeight(View.NameTagHeight);
         Tag.Set(w.Character.Name, Irk.DostAdi);   // kendi ırkımız mavi
         Tag.SetClassIcon(Simge.Sinif(w.Character.Class), new Color(0.85f, 1f, 0.85f));
+        HandleClan(Client.Clan);
         if (_pvp == null) { _pvp = new PvpIsaret { Name = "PvpIsaret" }; AddChild(_pvp); }
         _pvp.Setup(View, w.Character.Faction);
         MoveInput = Vector2.Zero;
@@ -313,4 +316,7 @@ public partial class LocalPlayer : Node3D
     }
 
     static bool Key(Key k) => Input.IsPhysicalKeyPressed(k);
+
+    /// Kendi adımızın altında klan adı (ClanInfo gelince; klansızsa boş).
+    void HandleClan(ClanInfo ci) => Tag?.SetClan(ci != null && ci.InClan ? ci.Name : "");
 }
