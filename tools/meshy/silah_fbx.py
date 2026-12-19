@@ -1,11 +1,14 @@
 # Meshy silah FBX'ini (doku paketi: *_texture.fbx + *_texture.png) GLB'ye çevirir: tek mesh, en çok <hedef_ucgen> üçgen,
 # yalnız renk dokusu 512 px JPEG. Sonra silah_hazirla.py ile yönlendir.
-# blender -b -P silah_fbx.py -- <texture.fbx> <albedo.png> <out.glb> <hedef_ucgen>
-import bpy, sys
+# blender -b -P silah_fbx.py -- <texture.fbx|.glb> <albedo.png|-> <out.glb> <hedef_ucgen>
+# (ya da python silah_fbx.py -- ..., bpy modülüyle). Doku '-' ise modelin kendi dokusu (GLB içindeki) kullanılır.
+import bpy, sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from silah_ortak import ice_aktar, doku
 a=sys.argv[sys.argv.index('--')+1:]
 src, albedo, out, target = a[0], a[1], a[2], int(a[3])
 bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.fbx(filepath=src)
+ice_aktar(src)
 ms=[x for x in bpy.context.scene.objects if x.type=='MESH']
 for o in bpy.context.scene.objects: o.select_set(o.type=='MESH')
 bpy.context.view_layer.objects.active=ms[0]
@@ -19,7 +22,7 @@ if tris>target:
     bpy.ops.object.modifier_apply(modifier='d')
 else:
     m=o.modifiers.new('t','TRIANGULATE'); bpy.ops.object.modifier_apply(modifier='t')
-img=bpy.data.images.load(albedo); img.scale(512,512); img.name='0'  # Godot dokuyu <model>_0.jpg diye çıkarır
+img=doku(albedo, o)  # Godot dokuyu <model>_0.jpg diye çıkarır
 mat=bpy.data.materials.new('Silah'); mat.use_nodes=True
 b=mat.node_tree.nodes['Principled BSDF']; t=mat.node_tree.nodes.new('ShaderNodeTexImage'); t.image=img
 mat.node_tree.links.new(t.outputs['Color'], b.inputs['Base Color'])

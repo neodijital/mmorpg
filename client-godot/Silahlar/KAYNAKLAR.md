@@ -9,10 +9,19 @@ Yavuz'un Meshy.ai aboneliğiyle metinden 3B üretildi (Aralık 2026, `tools/mesh
 | `ozel_hancer.glb` | kavisli suikastçı hançeri | 3000 | Zümrüt Diş, Gece Gülü, Buz Kesen, Kan Pençesi |
 | `ozel_asa.glb` | pençeler arasında kristalli asa | 4000 | Gül Kristali, Buzul, Alev, Zümrüt Yıldız asaları |
 | `ozel_topuz.glb` | kanatlı, kristalli kutsal topuz | 4000 | Yaprak, Gül Işığı, Gök, Bordo Kutsal topuzları |
+| `ozel_gurz.glb` | `cekic_safir.glb`'nin kopyası (Yavuz'un Tripo çekici); safir başı eşyanın rengine boyanır | 4000 | Güç topuzları ve gürzler (geçici, aşağıda) |
 
 Hazırlama: doku 512 px (`glb_doku_kucult.py`), sonra `silah_hazirla.py` (uzun eksen +Y, sap y=0, uç y=1).
 Renk tonu oyunda verilir (`silah.gdshader`): modeldeki mavi kristaller eşyanın rengine döner ve parlar.
 Bu modellerin ikonları da (Esya/Ikon/<kod>.png) aynı modelden çizildi: `godot --path client-godot -- --oto-test --silah-ikon`.
+
+### Geçici atamalar (0.81.0, Yavuz kararı 19.12.2026)
+
+Kendi modeli olmayan her silah (yaylar hariç) türüne uyan `ozel_*` modeli eşyanın rengine boyalı taşır; `esyalar.yaml`'da
+bu satırların sonunda `# gecici` yorumu var. Kılıç → `ozel_kilic`, hançer → `ozel_hancer`, asa → `ozel_asa`, Zekâ topuzu →
+`ozel_topuz`, Güç topuzu/gürz (Bruxor, Crushel, Thundrax, Ragnor, Doomcrest, Grimmaul) → `ozel_gurz` (Zekâ topuzundan ayrı
+görünsün diye çekiç). Hepsinin listesi ve Tripo istemleri: `tools/silah-durum/rapor.py`, `tools/silah-durum/tripo_listesi.md`.
+Gerçek model gelince: `python tools/meshy/silah_ekle.py <indirilen.glb> <model_adi> <kod,...>` (`# gecici` kalkar).
 
 ## Kendi renkli silahlar (Meshy.ai, Aralık 2026)
 

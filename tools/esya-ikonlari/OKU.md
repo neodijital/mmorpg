@@ -20,3 +20,11 @@ eşyanın rengine boyanıp gölgelendirildi. Lisans ve yazarlar: `client-godot/E
 
 Değerli taşlı takılar (`yakut_`, `zumrut_`, `safir_`, `kehribar_` + `altin`/`platin`) ve sınıf takı setleri
 (`alp_`, `akinci_`, `kam_`, `otaci_`) rozetlerini `esleme.yaml`'ın başındaki `gruplar` kısmından kendiliğinden alır.
+
+## 3B modeli olan silahlar (0.81.0)
+
+Modeli olan silahın (`esyalar.yaml` → `model:`, yer tutucu yay `yay_yer_tutucu` hariç) ikonu sembolden değil, kendi 3B
+modelinden çizilir: `godot --path client-godot -- --oto-test --silah-ikon [--sadece=model1,model2]` (128 px, şeffaf, köşegene
+oturur, kutusu ikonun en az %80'i, ince koyu dış çizgi; nadirlik çerçevesini çanta yuvası çiziyor). `uret.py` bu eşyaları her
+zaman atlar ve `esleme.yaml`'da satırları yoktur. Yalnız `KAYNAKLAR.md`'yi (atıf tablosu) yeniden yazmak için:
+`python3 tools/esya-ikonlari/uret.py --kaynaklar` (game-icons klasörü gerekmez).

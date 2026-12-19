@@ -36,6 +36,8 @@ public partial class CharacterView
         { "ozel_hancer", (0.14f, 1.2f, false) },
         { "ozel_asa", (0.40f, 1.05f, true) },
         { "ozel_topuz", (0.30f, 1.0f, true) },
+        // Güç topuzları ve gürzler (0.81.0): cekic_safir'in kopyası, safir başı eşyanın rengine boyanır (Zekâ topuzundan ayrı görünsün).
+        { "ozel_gurz", (0.22f, 0.72f, true) },
         // Kendi renkleriyle gelen modeller (Aralık 2026, Meshy): boyanmaz, eşyanın rengi yalnız kenar halesinde görünür.
         { "kilic_celik", (0.10f, 1.1f, false) },
         { "kilic_kizil", (0.14f, 1.15f, false) },

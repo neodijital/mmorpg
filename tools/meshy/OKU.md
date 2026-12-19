@@ -240,6 +240,29 @@ Betik dokuya `0` adını verir (Godot onu `<model>_0.jpg` diye çıkarır). Bu m
 başlamayanlar, `CharacterWeapon.cs → WeaponTinted`): kızıl, buz, pembe, mor renkleri modelin kendisinden gelir. Ele oturuşu
 `WeaponFit`'e ekle, görmek için `--oto-test --yeni-silahlar`, ikonları `--oto-test --silah-ikon --sadece=kilic_kizil,...`.
 
+## Yeni silahı tek komutla eklemek (`silah_ekle.py`, 0.81.0)
+
+Tripo/Meshy'den inen silahı (`.glb` ya da `.fbx`) yukarıdaki adımların hepsinden geçirir: çevirme (≤ 4000 üçgen, 512 px doku),
+yönlendirme (uzun eksen +Y, sap y=0, uç y=1), `Silahlar/<model_adi>.glb`, `WeaponFit`'e türüne göre varsayılan satır,
+`esyalar.yaml`'da eşyaların `model:` alanı (`# gecici` yorumu kalkar), `esya-ikonlari/esleme.yaml`'dan sembol satırı,
+`Silahlar/KAYNAKLAR.md`'ye satır, en sonda Godot ile ikon (`--silah-ikon --sadece=<model_adi>`).
+
+```
+pip install bpy numpy pyyaml          # Python 3.13; Blender kurmak gerekmez
+python tools/meshy/silah_ekle.py indirilen.glb kilic_ejder gumus_kilic,yildiz_kilic
+python tools/meshy/silah_ekle.py X_texture.fbx asa_yildiz runlu_asa --doku=X_texture.png
+python tools/meshy/silah_ekle.py sayfa.glb hancer_zehir runlu_hancer --sayfa=-0.6,-0.17,-0.1,0.5        # sayfadan bir silah
+python tools/meshy/silah_ekle.py sayfa.glb hancer_ikiz yildiz_hancer --sayfa=-0.6,0.6,-0.1,0.5:egik=0.45,-0.47,sol
+```
+
+- Bir model tek türe verilir (kılıç, hançer, asa, Zekâ topuzu, Güç topuzu/gürz, yay); eşya listesi farklı türdense durur.
+- Yön kendisi seçilir: kılıç/hançerde en geniş yer (balçak) alt yarıda, asa/topuz/gürzde baş üst yarıda. Simgede ya da elde
+  ters görünürse `--yon=1` / `--yon=-1` ile tekrar çalıştır.
+- `--sayfa` kutusu `silah_kit.py` biçimindedir (parçaları `kitsplit.py ... list` gösterir); sayfadaki her silah için ayrı çalıştır.
+- Godot `GODOT` ortam değişkeninden ya da PATH'ten bulunur (Linux'ta ekran yoksa `xvfb-run`). Yoksa ikon komutunu yazar, `--ikonsuz` atlar.
+- Sonra: `--oto-test --yeni-silahlar` ile elde bak, tutma yeri yanlışsa `WeaponFit` satırını düzelt;
+  `python tools/silah-durum/rapor.py` ile durum. Sunucu `esyalar.yaml`'ı açılışta okur: yeniden başlat.
+
 ## Binekler (`binek.py`)
 
 Meshy'nin hayvan modelleri iskeletsiz gelir ve rig API'si yalnız insan biçimli karakterleri iskeletler. Binekler için iskeleti

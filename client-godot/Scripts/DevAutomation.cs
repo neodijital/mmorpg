@@ -21,12 +21,13 @@
 //   --elementler: sunucusuz; ateş/buz/yıldırım mermi, çarpma, durum, dirençli çarpma, Alev Yağmuru, Meteor, Buz Kafesi
 //   --canavarlar3: animasyonlu hazır modeller (haydutlar, iskeletler) ve karşılaştırma için iki eski model
 //   --kaya: Kızıl Kanyon'un Meshy kumtaşı sütunları ve kayaları (RockFormations.cs): beş oluşuma oyun kamerası yüksekliğinden
-//   --silahlar: sunucusuz; 4 sınıf × 2 ırk karakterin elinde özel silahlar (Silahlar/*.glb, renk tonlarıyla):
+//   --silahlar: sunucusuz; 4 sınıf × 2 ırk karakterin elinde geçici modelli silahlar (ozel_*, eşyanın rengine boyalı):
 //               durma, saldırı, yakın planlar ve standart silahın boyanmış hali
 //   --yaylar: sunucusuz; Okçu yolunun yer tutucu yayı (Silahlar/yay_yer_tutucu.glb) Çeviklerin elinde (0.75.0)
 //   --yeni-silahlar: sunucusuz; kendi renkli Meshy silahları (kilic_*, hancer_*, asa_*, topuz_*, balta_*, pala) sınıfların elinde
 //   --silah-ikon: sunucusuz; server/data/esyalar.yaml'daki "model:" yazılı her eşyanın ikonunu 3B modelinden
-//                 (eşyanın rengiyle) çizer: Esya/Ikon/<kod>.png, 128 px, şeffaf
+//                 (eşyanın rengiyle) çizer: Esya/Ikon/<kod>.png, 128 px, şeffaf, köşegene oturur, ince koyu dış çizgili;
+//                 --sadece=model1,model2 yalnız bu modelleri kullananları çizer; yay_yer_tutucu atlanır (sembol ikonu kalır)
 //   --kul: Kül Dağları turu: şehirdeki dördüncü geçitten geçer, yol boyunca dört kuşağı (Kül Etekleri, Kara Cam Sırtları,
 //          İblis Kapısı, Kor Zirvesi) yürür ve her birinde oyuncu gözünden ve havadan görüntü alır. Karakter GM olmalı
 //          (genel.yaml → gm.karakterler, --isim=) yoksa yoldaki canavarlar onu öldürür.
@@ -3649,14 +3650,15 @@ public partial class DevAutomation : Node
         });
         var looks = new (CharacterClass cls, Faction race, string model, string renk, string ad)[]
         {
-            (CharacterClass.ClassWarrior, Faction.First, "ozel_kilic", "#e8202a", "Ruby Drake"),
-            (CharacterClass.ClassWarrior, Faction.Second, "ozel_kilic", "#ff5ab4", "Rosethorn"),
-            (CharacterClass.ClassRogue, Faction.First, "ozel_hancer", "#2ed06a", "Emerald Fang"),
-            (CharacterClass.ClassRogue, Faction.Second, "ozel_hancer", "#6a0820", "Bloodclaw"),
-            (CharacterClass.ClassMage, Faction.First, "ozel_asa", "#3a8dff", "Glacius"),
-            (CharacterClass.ClassMage, Faction.Second, "ozel_asa", "#ff5ab4", "Rose Crystal"),
-            (CharacterClass.ClassPriest, Faction.First, "ozel_topuz", "#6a0820", "Crimson Saint"),
-            (CharacterClass.ClassPriest, Faction.Second, "ozel_topuz", "#2ed06a", "Verdant"),
+            // 0.81.0: geçici modelli silahlar (esyalar.yaml "# gecici"): her sınıfta biri normal, biri unique.
+            (CharacterClass.ClassWarrior, Faction.First, "ozel_kilic", "#d0d4dc", "Falcora"),
+            (CharacterClass.ClassWarrior, Faction.Second, "ozel_kilic", "#d4a017", "Titan Blade"),
+            (CharacterClass.ClassRogue, Faction.First, "ozel_hancer", "#d0d4dc", "Jamdar"),
+            (CharacterClass.ClassRogue, Faction.Second, "ozel_hancer", "#d4a017", "Titan Fang"),
+            (CharacterClass.ClassMage, Faction.First, "ozel_asa", "#6a8ae0", "Salamar"),
+            (CharacterClass.ClassMage, Faction.Second, "ozel_asa", "#ff5a1a", "Dragonlord Staff"),
+            (CharacterClass.ClassPriest, Faction.First, "ozel_gurz", "#6a8ae0", "Thundrax"),
+            (CharacterClass.ClassPriest, Faction.Second, "ozel_gurz", "#f0e890", "Doomcrest (Güç)"),
         };
         if (custom != null) looks = custom;
         var views = new System.Collections.Generic.List<CharacterView>();
@@ -3683,6 +3685,7 @@ public partial class DevAutomation : Node
         cam.MakeCurrent();
         await Wait(1.5);
         await Shot(prefix + "silahlar_durma");
+        if (stdShot) await WeaponPerf("sonra_gecici_modeller");
         foreach (var v in views) v.PlayAttack(false);
         await Wait(0.35);
         await Shot(prefix + "silahlar_saldiri");
@@ -3703,6 +3706,27 @@ public partial class DevAutomation : Node
         cam.LookAt(stage.Position + new Vector3(0, 1.0f, 0));
         await Wait(0.5);
         await Shot("silahlar_standart");
+        // 0.80.0'a kadar modelsiz silahlar böyle görünüyordu: önce/sonra ölçümünün "önce"si.
+        await WeaponPerf("once_standart_silah");
+    }
+
+    /// Silah vitrininde 2 sn kare hızı, çizim çağrısı ve üçgen sayısı ortalaması (ekrana ve <cikti>/silah_olcum.csv'ye).
+    /// --gorsel-olcum arayüzü ve varlıkları gizlediği için elde tutulan silahı ölçemez; silah değişikliği burada ölçülür.
+    async Task WeaponPerf(string label)
+    {
+        double fps = 0, draw = 0, tri = 0; int n = 0;
+        for (var t0 = Time.GetTicksMsec(); Time.GetTicksMsec() - t0 < 2000; n++)
+        {
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            fps += Engine.GetFramesPerSecond();
+            draw += Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame);
+            tri += Performance.GetMonitor(Performance.Monitor.RenderTotalPrimitivesInFrame);
+        }
+        string line = $"{label},{fps / n:0.0},{draw / n:0},{tri / n:0}";
+        GD.Print($"[OTO-TEST] silah ölçüm {line}");
+        string csv = ProjectSettings.GlobalizePath(_out + "/silah_olcum.csv");
+        if (!System.IO.File.Exists(csv)) System.IO.File.WriteAllText(csv, "durum,ort_fps,cizim_cagrisi,ucgen\n");
+        System.IO.File.AppendAllText(csv, line + "\n");
     }
 
     async Task WeaponIcons()
@@ -3729,37 +3753,107 @@ public partial class DevAutomation : Node
         string only = null;
         foreach (var a in OS.GetCmdlineUserArgs())
             if (a.StartsWith("--sadece=")) only = a.Substring(9); // virgüllü model listesi: yalnız bu modellerin ikonları
-        var vp = new SubViewport { Size = new Vector2I(256, 256), TransparentBg = true, OwnWorld3D = true,
+        // 0.81.0 (Yavuz): telefonda okunsun diye silah ikonun köşegenine oturur, kutusu ikonun ~%92'sini kaplar,
+        // ince koyu bir dış çizgi alır. Nadirlik zemini yok: çanta/sandık yuvası nadir/unique çerçevesini zaten çiziyor.
+        // Yer tutucu yay (yay_yer_tutucu) atlanır: 15 yayın hepsi aynı modelde, sembol ikonları (esleme.yaml) kalır.
+        const int Big = 512, Out = 128;
+        const float Fill = 0.92f;
+        var vp = new SubViewport { Size = new Vector2I(Big, Big), TransparentBg = true, OwnWorld3D = true,
             RenderTargetUpdateMode = SubViewport.UpdateMode.Always, Msaa3D = Viewport.Msaa.Msaa4X };
         AddChild(vp);
         var env = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.ClearColor, AmbientLightSource = Godot.Environment.AmbientSource.Color,
             AmbientLightColor = new Color(0.8f, 0.8f, 0.85f), AmbientLightEnergy = 0.6f, TonemapMode = Godot.Environment.ToneMapper.Aces };
         vp.AddChild(new WorldEnvironment { Environment = env });
         vp.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-40, 30, 0), LightEnergy = 1.6f });
-        var cam = new Camera3D { Projection = Camera3D.ProjectionType.Orthogonal, Size = 1.08f, Position = new Vector3(0, 0, 3) };
+        var cam = new Camera3D { Projection = Camera3D.ProjectionType.Orthogonal, Size = 1.08f, Position = new Vector3(0, 0, 3), Near = 0.01f, Far = 20f };
         vp.AddChild(cam);
         cam.MakeCurrent();
         int n = 0;
+        float minFill = 1f;
         foreach (var (kod, model, renk) in list)
         {
             if (only != null && System.Array.IndexOf(only.Split(','), model) < 0) continue;
+            if (model == "yay_yer_tutucu") continue;
             var scene = ResourceLoader.Load<PackedScene>(CharacterView.WeaponDir + model + ".glb");
             if (scene == null) continue;
             var w = scene.Instantiate<Node3D>();
-            // Model: sap y=0, uç y=1. Çapraz koy: sap sol altta, uç sağ üstte.
-            w.RotationDegrees = new Vector3(0, 0, -45);
-            w.Position = new Vector3(-0.35f, -0.35f, 0);
+            // Model: sap y=0, uç y=1. Çapraz koy: sap sol altta, uç sağ üstte. Kıvrık bıçakta kutu kare olmayabilir:
+            // -30..-60 derece arasında kutusu en kare olan açı seçilir (ikonu en çok o doldurur).
             vp.AddChild(w);
             CharacterView.PaintWeaponNode(w, model, new Color(renk), 1.6f);
+            var pts = new System.Collections.Generic.List<Vector3>();
+            foreach (var mi in w.FindChildren("*", "MeshInstance3D", true, false))
+            {
+                var m = (MeshInstance3D)mi;
+                var xf = w.GlobalTransform.AffineInverse() * m.GlobalTransform;
+                for (int si = 0; si < m.Mesh.GetSurfaceCount(); si++)
+                    foreach (var v in (Vector3[])m.Mesh.SurfaceGetArrays(si)[(int)Mesh.ArrayType.Vertex]) pts.Add(xf * v);
+            }
+            Vector2 lo = default, hi = default;
+            float best = -1, bestAng = -45;
+            for (float ang = -30; ang >= -60; ang -= 2.5f)
+            {
+                var b = new Basis(Vector3.Back, Mathf.DegToRad(ang));
+                var l = new Vector2(float.MaxValue, float.MaxValue); var h = -l;
+                foreach (var p in pts)
+                {
+                    var g = b * p;
+                    l = new Vector2(Mathf.Min(l.X, g.X), Mathf.Min(l.Y, g.Y));
+                    h = new Vector2(Mathf.Max(h.X, g.X), Mathf.Max(h.Y, g.Y));
+                }
+                var sz = h - l;
+                float sq = Mathf.Min(sz.X, sz.Y) / Mathf.Max(sz.X, sz.Y) - Mathf.Abs(ang + 45) * 0.002f; // eşitlikte 45°
+                if (sq > best) { best = sq; bestAng = ang; lo = l; hi = h; }
+            }
+            w.RotationDegrees = new Vector3(0, 0, bestAng);
+            var c = (lo + hi) / 2;
+            cam.Position = new Vector3(c.X, c.Y, 3);
+            cam.Size = Mathf.Max(hi.X - lo.X, hi.Y - lo.Y) / Fill;
             await Wait(0.4);
             var img = vp.GetTexture().GetImage();
-            img.Resize(128, 128, Image.Interpolation.Lanczos);
+            img.Resize(Out, Out, Image.Interpolation.Lanczos);
+            float fill = IconOutline(img);
+            minFill = Mathf.Min(minFill, fill);
             img.SavePng($"res://Esya/Ikon/{kod}.png");
-            GD.Print($"[OTO-TEST] ikon {kod}");
+            GD.Print($"[OTO-TEST] ikon {kod} ({model}) kutu %{fill * 100:0}");
             w.QueueFree();
             n++;
         }
+        GD.Print($"[OTO-TEST] en küçük kaplama %{minFill * 100:0}");
         GD.Print($"[OTO-TEST] {n} silah ikonu");
+    }
+
+    /// İkona ince koyu dış çizgi (1 px, yarı saydam kenarlara yumuşak) ekler; opak kısmın kutusunun ikon alanına oranını döndürür.
+    static float IconOutline(Image img)
+    {
+        int W = img.GetWidth(), H = img.GetHeight();
+        var a = new float[W, H];
+        for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) a[x, y] = img.GetPixel(x, y).A;
+        var line = new Color(0.07f, 0.05f, 0.04f);
+        int x0 = W, y0 = H, x1 = -1, y1 = -1;
+        for (int y = 0; y < H; y++)
+            for (int x = 0; x < W; x++)
+            {
+                if (a[x, y] > 0.5f) { x0 = Mathf.Min(x0, x); y0 = Mathf.Min(y0, y); x1 = Mathf.Max(x1, x); y1 = Mathf.Max(y1, y); }
+                float near = 0;
+                for (int dy = -1; dy <= 1; dy++)
+                    for (int dx = -1; dx <= 1; dx++)
+                    {
+                        int px = x + dx, py = y + dy;
+                        if (px < 0 || py < 0 || px >= W || py >= H) continue;
+                        near = Mathf.Max(near, a[px, py] * (dx != 0 && dy != 0 ? 0.7f : 1f));
+                    }
+                float own = a[x, y];
+                if (near <= own) continue;
+                // Çizgi pikselin arkasına: üstteki renk kendi saydamlığıyla çizginin üstüne biner.
+                var top = img.GetPixel(x, y);
+                float la = near * 0.95f;
+                float outA = own + la * (1 - own);
+                var rgb = outA > 0 ? (new Color(top.R, top.G, top.B) * own + line * la * (1 - own)) / outA : line;
+                img.SetPixel(x, y, new Color(rgb.R, rgb.G, rgb.B, outA));
+            }
+        if (x1 < 0) return 0;
+        return (float)((x1 - x0 + 1) * (y1 - y0 + 1)) / (W * H);
     }
 
     /// Menü → Ayarlar: her grafik kalitesini uygula, değerleri yaz, ekran görüntüsü al.
