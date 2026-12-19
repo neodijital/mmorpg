@@ -114,6 +114,8 @@ public partial class GrafikIzleyici : Node
         if (_kapali) return;
         // Fotoğraf modu en yüksek kaliteye geçer: ölçüm ve düşük FPS sorusu o sırada beklesin.
         if (FotoModu.Acik) { Sifirla(); return; }
+        // Boşta pil ekranı FPS'i 10'a indirir ve 3B'yi kapatır: o sırada ve kapandıktan hemen sonra ölçüm yok.
+        if (PilEkrani.Acik || PilEkrani.YeniKapandi) { Sifirla(); return; }
         var ui = GameUI.Instance;
         bool oyunda = ui != null && ui.InGame && NetworkManager.Instance?.Client?.State == ClientState.InWorld;
 

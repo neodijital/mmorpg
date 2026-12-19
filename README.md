@@ -35,7 +35,7 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   stat puanları, günde belirli sayıda rastgele saatte çıkan bosslar ve duyuruları. Hesapların hepsi sunucuda.
 - **Ekonomi (4. aşama):** Gold, canavardan düşen ve sadece kesenin açabildiği sandıklar (Gold + eşya, küçük şansla nadir eşya),
   çanta (30 yuva) ve takılı eşyalar (silah, zırh, kask, eldiven, çizme, 2 yüzük, 2 küpe, kemer, kolye),
-  şehirdeki Tüccar (iksir/eşya al-sat) ve oyuncular arası merkezi Pazar (ilan ver, ara, satın al, %2 vergi;
+  şehirdeki Tüccar (iksir/eşya al-sat) ve oyuncular arası merkezi Pazar (ilan ver, ara, satın al; ilan ücretsiz, satışta %5 vergi;
   satıcı çevrimdışıyken satılırsa Gold'u sonraki girişte gelir).
 - **Arazi ve kale (0.10.0):** haritalarda tepeler, kenarları çeviren dağlar, iç dağlar, yaylalar/uçurumlar (Kanyon) ve
   çukurlar (Bataklık). Yükseklik ve "yürünemez" yerler sunucuda ve istemcide aynı formülle hesaplanır
@@ -147,12 +147,12 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   tek seferde yapılır ve iki karakter aynı veritabanı işleminde yazılır (eşya çoğalmaz, kaybolmaz; vergi yok). Çantada yer
   yoksa ya da teklif edilen eşya çantada değiştiyse takas olmaz, pencere açık kalır. Ana şehirde ve geçitle gidilen bütün
   haritalarda, ırk fark etmeden yapılır; etkinlik haritalarında, ölüyken, 12 m'den uzakta olmaz. Uzaklaşan, ölen, bağlantısı
-  kopan olursa takas kapanır, kimseden bir şey eksilmez. **Güven şartı (0.84.0):** 20. seviyenin altındaki karakter takas
+  kopan olursa takas kapanır, kimseden bir şey eksilmez. **Güven şartı (0.86.0):** 20. seviyenin altındaki karakter takas
   isteği gönderemez ve kabul edemez; toplam 10 saat oynamamış karakter takasa eşya koyabilir ama Gold koyamaz ve takasta
   Gold varsa kabul edemez (nedeni pencerede kırmızıyla yazar). Oyun süresi karakter başına `characters.play_seconds`'ta
   birikir (göç 0009). Bir tarafın verdiği Gold 1.000.000 ya da üstündeyse, veya nadir/unique ya da +7 ve üstü eşya geçiyorsa
   sunucu loguna `BÜYÜK TAKAS` satırı düşer (iki karakter, hesap yaşı, Gold, eşyalar). Ortak banka bu kurallara girmez.
-  Takas için istemci 8 (0.84.0) gerekir. Ayarlar `genel.yaml → takas` (`mesafe`, `davet_suresi`, `en_fazla_esya`,
+  Takas için istemci 8 (0.86.0) gerekir. Ayarlar `genel.yaml → takas` (`mesafe`, `davet_suresi`, `en_fazla_esya`,
   `guven.en_az_seviye`, `guven.en_az_oyun_saati`, `buyuk_takas_gold`, `buyuk_takas_arti`). Kod:
   `server/internal/game/trade.go`, `client-godot/Scripts/UI/TradeWindow.cs`.
 - **Kendi renkli silah modelleri (0.36.0):** Meshy'de üretilen 24 yeni silah (8 asa, 5 kılıç, pala, 2 balta, 6 hançer,

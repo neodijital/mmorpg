@@ -55,9 +55,9 @@ func TestDuelRoundTimes(t *testing.T) {
 		rounds int
 		want   []string // her turun birinci saati
 	}{
-		{2, []string{"Cumartesi 21:00", "Pazar 21:00"}},
-		{3, []string{"Salı 19:00", "Cumartesi 21:00", "Pazar 21:00"}},
-		{7, []string{"Salı 19:00", "Salı 20:00", "Çarşamba 19:00", "Perşembe 19:00", "Cuma 19:00", "Cumartesi 21:00", "Pazar 21:00"}},
+		{2, []string{"Cumartesi 22:00", "Pazar 21:00"}},
+		{3, []string{"Salı 19:00", "Cumartesi 22:00", "Pazar 21:00"}},
+		{7, []string{"Salı 19:00", "Salı 20:00", "Çarşamba 19:00", "Perşembe 19:00", "Cuma 19:00", "Cumartesi 22:00", "Pazar 21:00"}},
 	} {
 		ts := w.duelRoundTimes(week, c.rounds)
 		if len(ts) != c.rounds {

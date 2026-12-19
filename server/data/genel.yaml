@@ -133,7 +133,7 @@ xp:
   gri_en_az: 0.10
 
 pazar:
-  vergi_yuzde: 2
+  vergi_yuzde: 5  # Claude önerisi 19.12.2026, iç testte ayarlanacak (önce 2)
   en_fazla_ilan: 10
   ilan_suresi_saat: 72
   sayfa_boyu: 30
