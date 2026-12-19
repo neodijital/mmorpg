@@ -106,6 +106,10 @@ public partial class HudScreen : UiScreen
     public ModeSwitch ModeSwitchButton => _modeSwitch;
     readonly List<GameWindow> _windows = new List<GameWindow>();
     public NpcPrompt NpcPrompt { get; private set; }
+    /// NPC'nin açtığı bir pencere açık mı (tüccar, demirci, banka, Kâhya, pazar, hazine, geçit, PvP)? Boşta pil ekranı
+    /// bu sırada açılmaz.
+    public bool NpcPenceresiAcik => Shop.Visible || Smith.Visible || Bank.Visible || Kahya.Visible || Market.Visible ||
+                                    Treasury.Visible || Gates.Visible || Pvp.Visible;
     double _nextRefresh;
     int _lastLevel = -1;
     uint _lastTargetId;

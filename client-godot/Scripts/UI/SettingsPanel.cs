@@ -1,4 +1,4 @@
-// Ayarlar (Menü → Ayarlar): grafik kalitesi (seçim hemen uygulanır ve cihazda saklanır) ve Teşekkürler: oyunda
+// Ayarlar (Menü → Ayarlar): grafik kalitesi (seçim hemen uygulanır ve cihazda saklanır), boşta pil ekranı süresi ve Teşekkürler: oyunda
 // kullanılan hazır varlıkların yazarları. CC BY lisanslı her şeyin yazarı burada anılmak zorunda (lisans şartı);
 // CC0 olanlar zorunlu değil ama yine de anılıyor. Kaynak listeleri: */KAYNAKLAR.md.
 
@@ -9,6 +9,7 @@ public partial class SettingsPanel : Control
     readonly MenuTile[] _tiles = new MenuTile[3];
     Control _ayarlar, _tesekkur;
     Label _baslik, _oto;
+    Button[] _pil;
 
     /// Teşekkürler ekranının metni. Yeni CC BY varlık eklenince yazarını buraya da yaz.
     public const string TesekkurMetni =
@@ -79,6 +80,26 @@ public partial class SettingsPanel : Control
             v.AddChild(t);
             _tiles[i] = t;
         }
+        // Boşta pil ekranı (PilEkrani.cs): bu kadar dakika dokunulmazsa 3B durur, siyah bilgi ekranı açılır.
+        UiKit.Label(v, "Boşta pil ekranı", UiTheme.FontNormal, UiTheme.Text);
+        UiKit.Label(v, "Telefona bu süre dokunmazsan oyun siyah bir bilgi ekranına geçer, ısınmaz. Yukarı kaydırınca döner.",
+            UiTheme.FontSmall, UiTheme.TextDim).AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        var pilSira = new HBoxContainer();
+        pilSira.AddThemeConstantOverride("separation", 12);
+        v.AddChild(pilSira);
+        _pil = new Button[PilEkrani.Secenekler.Length];
+        for (int i = 0; i < _pil.Length; i++)
+        {
+            int dk = PilEkrani.Secenekler[i];
+            var b = UiKit.Button(pilSira, dk == 0 ? "Kapalı" : $"{dk} dk", () =>
+            {
+                Settings.BostaPilDakika = dk;
+                Refresh();
+                GameUI.Instance?.Toast(dk == 0 ? "Boşta pil ekranı kapalı" : $"Boşta pil ekranı: {dk} dk");
+            }, UiTheme.Button, UiTheme.FontNormal, 80);
+            b.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            _pil[i] = b;
+        }
         UiKit.Button(v, "Teşekkürler", () => Goster(true), UiTheme.Button, UiTheme.FontNormal, 80);
 
         // Teşekkürler: kaydırılabilir yazar listesi.
@@ -119,6 +140,15 @@ public partial class SettingsPanel : Control
         {
             _tiles[i].Highlight = i == cur;
             _tiles[i].QueueRedraw();
+        }
+        int dk = Settings.BostaPilDakika;
+        for (int i = 0; i < _pil.Length; i++)
+        {
+            bool sec = PilEkrani.Secenekler[i] == dk;
+            _pil[i].Modulate = sec ? Colors.White : new Color(1, 1, 1, 0.5f);
+            if (sec) _pil[i].AddThemeColorOverride("font_color", HudArt.Gold);
+            else _pil[i].RemoveThemeColorOverride("font_color");
+            _pil[i].Text = (PilEkrani.Secenekler[i] == 0 ? "Kapalı" : $"{PilEkrani.Secenekler[i]} dk");
         }
     }
 

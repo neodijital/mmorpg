@@ -74,6 +74,18 @@ public static class Settings
         }
     }
 
+    /// Boşta pil ekranı (PilEkrani.cs): bu kadar dakika girdi yoksa açılır; 0 = kapalı. Seçenekler 0/1/2/5, varsayılan 2.
+    public static int BostaPilDakika
+    {
+        get
+        {
+            var v = Cfg.GetValue("pil", "bosta_dk", PilEkrani.VarsayilanDakika);
+            int dk = v.VariantType == Variant.Type.Int ? (int)v : PilEkrani.VarsayilanDakika;
+            return System.Array.IndexOf(PilEkrani.Secenekler, dk) >= 0 ? dk : PilEkrani.VarsayilanDakika;
+        }
+        set { Cfg.SetValue("pil", "bosta_dk", value); Cfg.Save(Path); }
+    }
+
     /// Karakterin skill/iksir yuvalarının dizilişi (HudScreen: "skill:ates_topu", "iksir_can", "" ...).
     /// Her karakter ve her mod (Normal / PvP) için ayrı saklanır; hiç kaydedilmemişse null.
     public static string[] GetActionBar(long characterId, bool pvp = false)
