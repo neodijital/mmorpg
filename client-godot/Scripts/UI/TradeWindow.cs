@@ -87,7 +87,8 @@ public partial class TradeWindow : GameWindow
     readonly List<ItemSlot> _theirs = new List<ItemSlot>();
     readonly List<ItemSlot> _bag = new List<ItemSlot>();
     GridContainer _mineGrid, _theirGrid, _bagGrid;
-    Label _mineTitle, _theirTitle, _mineGold, _theirGold, _status;
+    Label _mineTitle, _theirTitle, _mineGold, _theirGold, _status, _goldLock;
+    Button _goldBtn;
     LineEdit _goldInput;
     Button _accept;
     bool _closingFromServer;
@@ -122,7 +123,11 @@ public partial class TradeWindow : GameWindow
         _goldInput = UiKit.Input(gr, "Gold", 12, false, UiTheme.FontSmall, 70);
         _goldInput.CustomMinimumSize = new Vector2(240, 70);
         _goldInput.VirtualKeyboardType = LineEdit.VirtualKeyboardTypeEnum.Number;
-        SmallButton(gr, "Gold Koy", SetGold);
+        _goldBtn = SmallButton(gr, "Gold Koy", SetGold);
+        // Güven şartı: oyun süresi yetmeyen oyuncu Gold koyamaz, Gold'lu takası kabul edemez (sunucu nedeni yazar).
+        _goldLock = UiKit.Label(left, "", UiTheme.FontSmall, UiTheme.Error);
+        _goldLock.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _goldLock.Visible = false;
 
         // Sağ: çanta.
         var right = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
@@ -233,6 +238,11 @@ public partial class TradeWindow : GameWindow
         _mineTitle.Text = "Sen veriyorsun" + (st.Me.Accepted ? "   ✔ KABUL ETTİN" : "");
         _mineTitle.AddThemeColorOverride("font_color", st.Me.Accepted ? new Color(0.5f, 0.9f, 0.5f) : UiTheme.Accent);
         _mineGold.Text = $"Gold: {Gold(st.Me.Gold)}  (sende {Gold(Client.Me?.Gold ?? 0)})";
+        bool locked = !string.IsNullOrEmpty(st.GoldLock);
+        _goldLock.Text = st.GoldLock;
+        _goldLock.Visible = locked;
+        _goldInput.Editable = !locked;
+        _goldBtn.Disabled = locked;
 
         // Çanta: takasa konan adet düşülmüş hâliyle.
         var inv = Client.Inventory;

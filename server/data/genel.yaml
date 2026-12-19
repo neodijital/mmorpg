@@ -188,6 +188,19 @@ takas:
   davet_suresi: 30
   # Bir tarafın takasa koyabileceği en fazla eşya yığını
   en_fazla_esya: 12
+  # Güven şartı (botların Gold'u yeni hesaplardan taşımasını zorlaştırır). Claude önerisi 19.12.2026, Yavuz onayı.
+  # en_az_seviye altındaki karakter takas isteği gönderemez, kabul edemez (pencere hiç açılmaz).
+  # en_az_oyun_saati'ni doldurmamış karakter takasa eşya koyabilir ama Gold koyamaz, takasta kimden gelirse gelsin
+  # Gold varsa kabul edemez; nedeni takas penceresinde yazar. Oyun süresi karakter başına tutulur (göç 0009).
+  # Ortak banka (aynı hesabın karakterleri) bu şartlara girmez. 0: şart yok.
+  guven:
+    en_az_seviye: 20
+    en_az_oyun_saati: 10
+  # Büyük takas: bir tarafın verdiği Gold bu kadar ya da üstündeyse, veya nadir/unique ya da +buyuk_takas_arti ve
+  # üstü bir eşya geçiyorsa sunucu loguna "BÜYÜK TAKAS" satırı düşer (iki karakter, hesap yaşı, Gold, eşyalar).
+  # Claude önerisi 19.12.2026. 0: o ölçüt kapalı.
+  buyuk_takas_gold: 1000000
+  buyuk_takas_arti: 7
 
 bekci:
   # Bölge bekçileri (canavarlar.yaml'da "bekci: true"). Kurgu belgesi 13.7, Yavuz kararı 16.12.2026.

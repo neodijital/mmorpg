@@ -40,6 +40,7 @@ func (w *World) snapshot(p *Player) *store.Character {
 		p.char.HP = 0
 	}
 	p.char.StatStr, p.char.StatDex, p.char.StatInt, p.char.StatVit = p.alloc.Guc, p.alloc.Cev, p.alloc.Zeka, p.alloc.Day
+	p.flushPlayTime(time.Now())
 	p.char.Inventory, p.char.Equipment = p.inv.MarshalDB()
 	if p.progress != nil {
 		p.char.Progress = p.progress.marshal()

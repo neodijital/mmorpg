@@ -1,11 +1,22 @@
 package game
 
 import (
+	"bytes"
+	"log/slog"
+	"sort"
+	"strings"
 	"testing"
 	"time"
 
 	"mmo/internal/pb"
 )
+
+// trustTrader, oyuncuyu güven şartını (seviye 20, 10 saat oyun) ve istemci sürümünü karşılar hâle getirir.
+func trustTrader(p *Player) {
+	p.Level = 20
+	p.clientVer = tradeMinClient
+	p.char.PlaySeconds = 11 * 3600
+}
 
 // tradePair: iki oyuncu yan yana, çantaları boş, Gold'ları belli; A istek atar, B kabul eder.
 func tradePair(t *testing.T) (*World, *Player, *Player) {
@@ -16,6 +27,7 @@ func tradePair(t *testing.T) (*World, *Player, *Player) {
 	for _, p := range []*Player{a, b} {
 		p.inv = NewInventory(len(p.inv.Slots))
 		p.gold = 1000
+		trustTrader(p)
 	}
 	w.handleTradeRequest(a, &pb.TradeRequest{TargetId: b.ID})
 	w.handleTradeInviteReply(b, &pb.TradeInviteReply{FromName: "Ayla", Accept: true})
@@ -164,5 +176,214 @@ func TestTradeCommand(t *testing.T) {
 	}
 	if _, ok := isTradeCommand("takas yapalım mı"); ok {
 		t.Fatal("düz sohbet komut değil")
+	}
+}
+
+// ---- Güven şartı (genel.yaml → takas.guven) ----
+
+func TestTradeConfigValues(t *testing.T) {
+	cfg := testWorld().tradeCfg()
+	if cfg.Guven.EnAzSeviye != 20 || cfg.Guven.EnAzOyunSaati != 10 || cfg.BuyukTakasGold != 1000000 || cfg.BuyukTakasArti != 7 {
+		t.Fatalf("genel.yaml → takas değerleri beklenen değil: %+v", cfg)
+	}
+}
+
+func TestTradeLevelGate(t *testing.T) {
+	w := testWorld()
+	a, _ := join(t, w, 1, "Ayla", 100, 100)
+	b, _ := join(t, w, 2, "Elif", 103, 100)
+	trustTrader(a)
+	trustTrader(b)
+	b.Level = 19
+	// 20 altına istek gidemez.
+	w.handleTradeRequest(a, &pb.TradeRequest{TargetId: b.ID})
+	if _, ok := w.tradeInvites[b.char.ID]; ok {
+		t.Fatal("19. seviyeye takas isteği gitmemeli")
+	}
+	// 20 altı istek gönderemez.
+	w.handleTradeRequest(b, &pb.TradeRequest{TargetId: a.ID})
+	if _, ok := w.tradeInvites[a.char.ID]; ok {
+		t.Fatal("19. seviye takas isteği gönderememeli")
+	}
+	// İstek gittikten sonra seviyesi düşük kalan kabul edemez (ör. istek anında uygundu, sonra değişti).
+	b.Level = 20
+	w.handleTradeRequest(a, &pb.TradeRequest{TargetId: b.ID})
+	b.Level = 19
+	w.handleTradeInviteReply(b, &pb.TradeInviteReply{FromName: "Ayla", Accept: true})
+	if w.tradeOf(b) != nil {
+		t.Fatal("19. seviye takas penceresi açamamalı")
+	}
+	// 20. seviyede açılır.
+	b.Level = 20
+	w.handleTradeRequest(a, &pb.TradeRequest{TargetId: b.ID})
+	w.handleTradeInviteReply(b, &pb.TradeInviteReply{FromName: "Ayla", Accept: true})
+	if w.tradeOf(b) == nil {
+		t.Fatal("20. seviyede takas açılmalı")
+	}
+}
+
+func TestTradeOldClientBlocked(t *testing.T) {
+	w := testWorld()
+	a, _ := join(t, w, 1, "Ayla", 100, 100)
+	b, _ := join(t, w, 2, "Elif", 103, 100)
+	trustTrader(a)
+	trustTrader(b)
+	b.clientVer = tradeMinClient - 1
+	w.handleTradeRequest(a, &pb.TradeRequest{TargetId: b.ID})
+	if _, ok := w.tradeInvites[b.char.ID]; ok {
+		t.Fatal("güncellenmemiş istemciye takas isteği gitmemeli")
+	}
+}
+
+func TestTradeGoldNeedsPlayTime(t *testing.T) {
+	w, a, b := tradePair(t)
+	b.char.PlaySeconds = 3 * 3600 // 10 saati doldurmamış
+	b.inv.Add(w.data, "tepegoz_migferi", 1)
+
+	// Gold koyamaz, eşya koyabilir.
+	w.handleTradeOffer(b, &pb.TradeSetOffer{Gold: 100})
+	if w.tradeOf(b).gold[1] != 0 {
+		t.Fatal("10 saati dolmamış oyuncu Gold koyamamalı")
+	}
+	if w.goldLock(b) == "" || !strings.Contains(w.goldLock(b), "10 saat") || !strings.Contains(w.goldLock(b), "3.0 saat") {
+		t.Fatalf("pencerede neden yazmalı: %q", w.goldLock(b))
+	}
+	if w.goldLock(a) != "" {
+		t.Fatal("şartı karşılayanın Gold kilidi olmamalı")
+	}
+	w.handleTradeOffer(b, &pb.TradeSetOffer{Items: []*pb.TradeOfferItem{{Slot: 0}}})
+	if len(w.tradeOf(b).offers[1]) != 1 {
+		t.Fatal("eşya koyabilmeli")
+	}
+
+	// Karşı taraf Gold koyarsa kabul edemez (Gold içeren takası yapamaz).
+	w.handleTradeOffer(a, &pb.TradeSetOffer{Gold: 500})
+	w.handleTradeAccept(a, &pb.TradeAccept{Accept: true})
+	w.handleTradeAccept(b, &pb.TradeAccept{Accept: true})
+	if w.tradeOf(b) == nil || w.tradeOf(b).accepted[1] || b.gold != 1000 || a.gold != 1000 {
+		t.Fatal("Gold içeren takası kabul edememeli, hiçbir şey değişmemeli")
+	}
+
+	// Gold çıkınca eşya takası olur.
+	w.handleTradeOffer(a, &pb.TradeSetOffer{})
+	w.handleTradeAccept(a, &pb.TradeAccept{Accept: true})
+	w.handleTradeAccept(b, &pb.TradeAccept{Accept: true})
+	if w.tradeOf(b) != nil || a.inv.Count("tepegoz_migferi") != 1 {
+		t.Fatal("Gold'suz eşya takası olmalı")
+	}
+}
+
+func TestTradeGoldAfterPlayTime(t *testing.T) {
+	w, a, b := tradePair(t)
+	b.char.PlaySeconds = 10*3600 - 5
+	b.playMark = time.Now().Add(-10 * time.Second) // bu oturumda 10 sn daha oynadı → 10 saat doldu
+	if w.goldLock(b) != "" {
+		t.Fatal("oturum süresi de sayılmalı")
+	}
+	w.handleTradeOffer(b, &pb.TradeSetOffer{Gold: 400})
+	w.handleTradeAccept(a, &pb.TradeAccept{Accept: true})
+	w.handleTradeAccept(b, &pb.TradeAccept{Accept: true})
+	if a.gold != 1400 || b.gold != 600 {
+		t.Fatalf("şartı karşılayan Gold verebilmeli: a=%d b=%d", a.gold, b.gold)
+	}
+}
+
+func TestPlayTimeFlush(t *testing.T) {
+	w := testWorld()
+	p, _ := join(t, w, 1, "Ayla", 100, 100)
+	p.char.PlaySeconds = 100
+	p.playMark = time.Now().Add(-90*time.Second - 400*time.Millisecond)
+	c := w.snapshot(p)
+	if c.PlaySeconds != 190 || p.char.PlaySeconds != 190 {
+		t.Fatalf("kayıtta oturum süresi eklenmeli: %d", c.PlaySeconds)
+	}
+	// İkinci kayıt aynı süreyi yeniden eklememeli.
+	if c2 := w.snapshot(p); c2.PlaySeconds != 190 {
+		t.Fatalf("süre iki kez eklenmemeli: %d", c2.PlaySeconds)
+	}
+}
+
+func TestTradeStateCarriesGoldLock(t *testing.T) {
+	w, _, b := tradePair(t)
+	b.char.PlaySeconds = 0
+	st := &pb.TradeState{GoldLock: w.goldLock(b)}
+	if st.GoldLock == "" {
+		t.Fatal("TradeState.gold_lock dolu gitmeli")
+	}
+}
+
+// ---- Büyük takas logu ----
+
+// plainWeapon: nadir ya da unique olmayan bir silah (artı ölçütünü tek başına denemek için).
+func plainWeapon(w *World) string {
+	var ids []string
+	for id, it := range w.data.Items {
+		if it.IsWeapon() && !it.Nadir && !it.Unique {
+			ids = append(ids, id)
+		}
+	}
+	sort.Strings(ids)
+	return ids[0]
+}
+
+func captureLog(w *World) *bytes.Buffer {
+	var buf bytes.Buffer
+	w.log = slog.New(slog.NewTextHandler(&buf, nil))
+	return &buf
+}
+
+func TestBigTradeLog(t *testing.T) {
+	cases := []struct {
+		name  string
+		setup func(w *World, a, b *Player)
+		big   bool
+	}{
+		{"küçük Gold", func(w *World, a, b *Player) {
+			a.gold = 2000000
+			w.handleTradeOffer(a, &pb.TradeSetOffer{Gold: 999999})
+		}, false},
+		{"eşikte Gold", func(w *World, a, b *Player) {
+			a.gold = 2000000
+			w.handleTradeOffer(a, &pb.TradeSetOffer{Gold: 1000000})
+		}, true},
+		{"+6 eşya", func(w *World, a, b *Player) {
+			a.inv.Slots[0] = Slot{ID: plainWeapon(w), Count: 1, Plus: 6}
+			w.handleTradeOffer(a, &pb.TradeSetOffer{Items: []*pb.TradeOfferItem{{Slot: 0}}})
+		}, false},
+		{"+7 eşya", func(w *World, a, b *Player) {
+			b.inv.Slots[0] = Slot{ID: plainWeapon(w), Count: 1, Plus: 7}
+			w.handleTradeOffer(b, &pb.TradeSetOffer{Items: []*pb.TradeOfferItem{{Slot: 0}}})
+		}, true},
+		{"nadir eşya", func(w *World, a, b *Player) {
+			var ids []string
+			for id, it := range w.data.Items {
+				if it.Nadir && !it.Unique {
+					ids = append(ids, id)
+				}
+			}
+			sort.Strings(ids)
+			a.inv.Slots[0] = Slot{ID: ids[0], Count: 1}
+			w.handleTradeOffer(a, &pb.TradeSetOffer{Items: []*pb.TradeOfferItem{{Slot: 0}}})
+		}, true},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			w, a, b := tradePair(t)
+			a.char.AccountCreatedAt = time.Now().Add(-49 * time.Hour)
+			buf := captureLog(w)
+			c.setup(w, a, b)
+			w.handleTradeAccept(a, &pb.TradeAccept{Accept: true})
+			w.handleTradeAccept(b, &pb.TradeAccept{Accept: true})
+			if w.tradeOf(a) != nil {
+				t.Fatal("takas tamamlanmalı")
+			}
+			out := buf.String()
+			if got := strings.Contains(out, "BÜYÜK TAKAS"); got != c.big {
+				t.Fatalf("BÜYÜK TAKAS satırı %v olmalı:\n%s", c.big, out)
+			}
+			if c.big && (!strings.Contains(out, "a=Ayla") || !strings.Contains(out, "b=Elif") || !strings.Contains(out, "a_hesap_yasi_gun=2")) {
+				t.Fatalf("satırda iki karakter ve hesap yaşı olmalı:\n%s", out)
+			}
+		})
 	}
 }

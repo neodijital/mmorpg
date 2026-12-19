@@ -1259,6 +1259,9 @@ message TradeState {
   string message = 4;
   bool done = 5;
   int32 max_items = 6;      // bir tarafın koyabileceği en fazla eşya yığını
+  // Boş değilse bu oyuncu güven şartını (genel.yaml → takas.guven) doldurmamıştır: takasa Gold koyamaz ve
+  // Gold içeren takası kabul edemez; metin nedenini yazar (pencerede sürekli görünür). İstemci 8 ve üstü.
+  string gold_lock = 7;
 }
 
 message Envelope {

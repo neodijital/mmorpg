@@ -10381,13 +10381,16 @@ func (x *TradeSide) GetAccepted() bool {
 // Takas penceresinin durumu: her değişiklikte ikisine de gelir. open = false ise pencere kapanır
 // (message: neden kapandı; done = true ise takas tamamlandı).
 type TradeState struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Open          bool                   `protobuf:"varint,1,opt,name=open,proto3" json:"open,omitempty"`
-	Me            *TradeSide             `protobuf:"bytes,2,opt,name=me,proto3" json:"me,omitempty"`
-	Other         *TradeSide             `protobuf:"bytes,3,opt,name=other,proto3" json:"other,omitempty"`
-	Message       string                 `protobuf:"bytes,4,opt,name=message,proto3" json:"message,omitempty"`
-	Done          bool                   `protobuf:"varint,5,opt,name=done,proto3" json:"done,omitempty"`
-	MaxItems      int32                  `protobuf:"varint,6,opt,name=max_items,json=maxItems,proto3" json:"max_items,omitempty"` // bir tarafın koyabileceği en fazla eşya yığını
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	Open     bool                   `protobuf:"varint,1,opt,name=open,proto3" json:"open,omitempty"`
+	Me       *TradeSide             `protobuf:"bytes,2,opt,name=me,proto3" json:"me,omitempty"`
+	Other    *TradeSide             `protobuf:"bytes,3,opt,name=other,proto3" json:"other,omitempty"`
+	Message  string                 `protobuf:"bytes,4,opt,name=message,proto3" json:"message,omitempty"`
+	Done     bool                   `protobuf:"varint,5,opt,name=done,proto3" json:"done,omitempty"`
+	MaxItems int32                  `protobuf:"varint,6,opt,name=max_items,json=maxItems,proto3" json:"max_items,omitempty"` // bir tarafın koyabileceği en fazla eşya yığını
+	// Boş değilse bu oyuncu güven şartını (genel.yaml → takas.guven) doldurmamıştır: takasa Gold koyamaz ve
+	// Gold içeren takası kabul edemez; metin nedenini yazar (pencerede sürekli görünür). İstemci 8 ve üstü.
+	GoldLock      string `protobuf:"bytes,7,opt,name=gold_lock,json=goldLock,proto3" json:"gold_lock,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -10462,6 +10465,13 @@ func (x *TradeState) GetMaxItems() int32 {
 		return x.MaxItems
 	}
 	return 0
+}
+
+func (x *TradeState) GetGoldLock() string {
+	if x != nil {
+		return x.GoldLock
+	}
+	return ""
 }
 
 type Envelope struct {
@@ -14043,7 +14053,7 @@ const file_game_proto_rawDesc = "" +
 	"\tentity_id\x18\x02 \x01(\rR\bentityId\x12$\n" +
 	"\x05items\x18\x03 \x03(\v2\x0e.mmo.ItemStackR\x05items\x12\x12\n" +
 	"\x04gold\x18\x04 \x01(\x03R\x04gold\x12\x1a\n" +
-	"\baccepted\x18\x05 \x01(\bR\baccepted\"\xb1\x01\n" +
+	"\baccepted\x18\x05 \x01(\bR\baccepted\"\xce\x01\n" +
 	"\n" +
 	"TradeState\x12\x12\n" +
 	"\x04open\x18\x01 \x01(\bR\x04open\x12\x1e\n" +
@@ -14051,7 +14061,8 @@ const file_game_proto_rawDesc = "" +
 	"\x05other\x18\x03 \x01(\v2\x0e.mmo.TradeSideR\x05other\x12\x18\n" +
 	"\amessage\x18\x04 \x01(\tR\amessage\x12\x12\n" +
 	"\x04done\x18\x05 \x01(\bR\x04done\x12\x1b\n" +
-	"\tmax_items\x18\x06 \x01(\x05R\bmaxItems\"\xd1.\n" +
+	"\tmax_items\x18\x06 \x01(\x05R\bmaxItems\x12\x1b\n" +
+	"\tgold_lock\x18\a \x01(\tR\bgoldLock\"\xd1.\n" +
 	"\bEnvelope\x12\x10\n" +
 	"\x03seq\x18\x01 \x01(\rR\x03seq\x129\n" +
 	"\fregister_req\x18\n" +

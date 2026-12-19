@@ -2,6 +2,7 @@ package game
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
 	"time"
 
@@ -22,6 +23,14 @@ import (
 // Takas bellekte durur; biri uzaklaşırsa, ölürse, bağlantısı koparsa, haritadan çıkarsa ya da oyundan
 // çıkarsa kapanır ve kimseden bir şey eksilmez (eşyalar takas bitene kadar çantada kalır).
 // Ana şehirde ve geçitle gidilen ortak haritalarda yapılır; etkinlik haritalarında ve etkinlikteyken yapılmaz.
+//
+// Güven şartı (genel.yaml → takas.guven): en_az_seviye altındaki karakter hiç takas yapamaz (istek gönderemez,
+// kabul edemez). en_az_oyun_saati'ni doldurmamış karakter takasa eşya koyabilir ama Gold koyamaz ve takasta Gold
+// varsa kabul edemez; nedeni pencerede yazar (TradeState.gold_lock). Büyük takaslar (buyuk_takas_gold ya da
+// nadir/unique/+buyuk_takas_arti eşya) sunucu loguna "BÜYÜK TAKAS" satırıyla düşer. Ortak banka bu kurallara girmez.
+
+// tradeMinClient: güven şartını (gold_lock) gösterebilen en eski istemci (Settings.ClientVersion, 0.84.0).
+const tradeMinClient = 8
 
 type tradeOffer struct {
 	slot  int // sahibinin çantasındaki yuva
@@ -75,6 +84,14 @@ func (w *World) tradeBlock(p, o *Player) string {
 	switch {
 	case o == nil || o.conn == nil:
 		return "Oyuncu çevrimiçi değil."
+	case p.clientVer < tradeMinClient:
+		return "Takas için oyunu güncellemen gerekiyor."
+	case o.clientVer < tradeMinClient:
+		return o.Name + " oyununu güncellemeden takas yapamaz."
+	case p.Level < w.tradeCfg().Guven.EnAzSeviye:
+		return fmt.Sprintf("Takas için en az %d. seviye olmalısın.", w.tradeCfg().Guven.EnAzSeviye)
+	case o.Level < w.tradeCfg().Guven.EnAzSeviye:
+		return fmt.Sprintf("%s henüz %d. seviye değil; takas yapamaz.", o.Name, w.tradeCfg().Guven.EnAzSeviye)
 	case p.Dead:
 		return "Ölüyken takas yapamazsın."
 	case o.Dead:
@@ -168,6 +185,10 @@ func (w *World) handleTradeOffer(p *Player, req *pb.TradeSetOffer) {
 		w.sendError(p, pb.ResultCode_ERR_NOT_ENOUGH_GOLD, "Bu kadar Gold'un yok.")
 		return
 	}
+	if lock := w.goldLock(p); req.Gold > 0 && lock != "" {
+		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, lock)
+		return
+	}
 	offers := make([]tradeOffer, 0, len(req.Items))
 	used := map[int]bool{}
 	for _, it := range req.Items {
@@ -201,6 +222,10 @@ func (w *World) handleTradeAccept(p *Player, req *pb.TradeAccept) {
 	s := tr.side(p.char.ID)
 	if req.Accept && len(tr.offers[0]) == 0 && len(tr.offers[1]) == 0 && tr.gold[0] == 0 && tr.gold[1] == 0 {
 		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "Takasta hiçbir şey yok.")
+		return
+	}
+	if lock := w.goldLock(p); req.Accept && tr.hasGold() && lock != "" {
+		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, lock)
 		return
 	}
 	tr.accepted[s] = req.Accept
@@ -259,6 +284,10 @@ func (w *World) completeTrade(tr *Trade) {
 			fail(p.Name + " tarafında yeterli Gold yok.")
 			return
 		}
+		if tr.hasGold() && w.goldLock(p) != "" {
+			fail(p.Name + " Gold takası yapamaz: " + w.goldLock(p))
+			return
+		}
 	}
 
 	// Önce kopyalarda dene: ikisinden de çıkar, karşılığını koy; sığmazsa hiçbir şey değişmez.
@@ -293,7 +322,70 @@ func (w *World) completeTrade(tr *Trade) {
 	}
 	w.log.Info("takas", "a", ps[0].Name, "b", ps[1].Name,
 		"a_verdi", w.tradeSummary(tr, 0), "b_verdi", w.tradeSummary(tr, 1))
+	if w.bigTrade(tr) {
+		age := func(p *Player) int {
+			if p.char.AccountCreatedAt.IsZero() {
+				return -1
+			}
+			return int(now.Sub(p.char.AccountCreatedAt).Hours() / 24)
+		}
+		w.log.Warn("BÜYÜK TAKAS",
+			"a", ps[0].Name, "a_karakter", ps[0].char.ID, "a_hesap_yasi_gun", age(ps[0]), "a_seviye", ps[0].Level,
+			"b", ps[1].Name, "b_karakter", ps[1].char.ID, "b_hesap_yasi_gun", age(ps[1]), "b_seviye", ps[1].Level,
+			"a_gold", tr.gold[0], "b_gold", tr.gold[1],
+			"a_esyalar", w.tradeItems(tr, 0), "b_esyalar", w.tradeItems(tr, 1))
+	}
 	w.closeTrade(tr, "Takas tamamlandı.", true)
+}
+
+func (t *Trade) hasGold() bool { return t.gold[0] > 0 || t.gold[1] > 0 }
+
+// goldLock, oyuncu güven şartının oyun süresi kısmını doldurmadıysa nedenini döndürür ("" ise Gold takası yapabilir).
+func (w *World) goldLock(p *Player) string {
+	h := w.tradeCfg().Guven.EnAzOyunSaati
+	if h <= 0 || p.playSeconds(time.Now()) >= int64(h*3600) {
+		return ""
+	}
+	return fmt.Sprintf("Gold takası için en az %s saat oynamış olmalısın (sende %s saat). Eşya takası yapabilirsin.",
+		strconv.FormatFloat(h, 'f', -1, 64), strconv.FormatFloat(float64(p.playSeconds(time.Now())/360)/10, 'f', 1, 64))
+}
+
+// bigTrade, takas "büyük" mü: bir tarafın verdiği Gold buyuk_takas_gold ya da üstü, veya nadir/unique ya da
+// +buyuk_takas_arti ve üstü bir eşya geçiyor.
+func (w *World) bigTrade(tr *Trade) bool {
+	cfg := w.tradeCfg()
+	for i := range 2 {
+		if cfg.BuyukTakasGold > 0 && tr.gold[i] >= cfg.BuyukTakasGold {
+			return true
+		}
+		for _, o := range tr.offers[i] {
+			if it := w.data.Items[o.id]; it != nil && (it.Nadir || it.Unique) {
+				return true
+			}
+			if cfg.BuyukTakasArti > 0 && o.plus >= cfg.BuyukTakasArti {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// tradeItems, i tarafının verdiği eşyaları log için yazar ("id+artı×adet" virgülle).
+func (w *World) tradeItems(tr *Trade, i int) string {
+	var parts []string
+	for _, o := range tr.offers[i] {
+		s := o.id
+		if o.plus > 0 {
+			s += fmt.Sprintf("+%d", o.plus)
+		}
+		if it := w.data.Items[o.id]; it != nil && it.Unique {
+			s += "(unique)"
+		} else if it != nil && it.Nadir {
+			s += "(nadir)"
+		}
+		parts = append(parts, fmt.Sprintf("%s×%d", s, o.count))
+	}
+	return strings.Join(parts, ", ")
 }
 
 // tradeSummary, i tarafının verdiklerini okunur yazar ("Aldıkların: ...").
@@ -355,7 +447,7 @@ func (w *World) sendTradeState(tr *Trade, msg string) {
 		}
 		p.conn.Send(&pb.Envelope{Payload: &pb.Envelope_TradeState{TradeState: &pb.TradeState{
 			Open: true, Me: w.tradeSidePB(tr, i, true), Other: w.tradeSidePB(tr, 1-i, false),
-			Message: msg, MaxItems: int32(w.tradeCfg().EnFazlaEsya)}}})
+			Message: msg, MaxItems: int32(w.tradeCfg().EnFazlaEsya), GoldLock: w.goldLock(p)}}})
 	}
 }
 
@@ -403,4 +495,24 @@ func isTradeCommand(text string) (string, bool) {
 		return strings.TrimSpace(rest), true
 	}
 	return "", false
+}
+
+// playSeconds, karakterin şu ana kadarki toplam oyun süresi (kayıtlı süre + bu oturumda henüz eklenmemiş kısım).
+func (p *Player) playSeconds(now time.Time) int64 {
+	s := p.char.PlaySeconds
+	if !p.playMark.IsZero() && now.After(p.playMark) {
+		s += int64(now.Sub(p.playMark) / time.Second)
+	}
+	return s
+}
+
+// flushPlayTime, oturumda geçen tam saniyeleri char.PlaySeconds'a ekler (her kayıtta, snapshot'tan çağrılır);
+// küsurat bir sonraki kayda kalır.
+func (p *Player) flushPlayTime(now time.Time) {
+	if p.playMark.IsZero() || !now.After(p.playMark) {
+		return
+	}
+	secs := int64(now.Sub(p.playMark) / time.Second)
+	p.char.PlaySeconds += secs
+	p.playMark = p.playMark.Add(time.Duration(secs) * time.Second)
 }
