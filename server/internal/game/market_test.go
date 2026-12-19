@@ -68,8 +68,8 @@ func TestMarketFlow(t *testing.T) {
 	if len(w.market) != 0 || buyer.gold != 4000 || buyer.inv.Count("gulyabani_pencesi") != 1 {
 		t.Fatalf("satın alma: gold %d", buyer.gold)
 	}
-	if seller.gold != 980 { // %2 vergi
-		t.Fatalf("satıcı %d almalı, %d aldı", 980, seller.gold)
+	if seller.gold != 950 { // %5 vergi; ilan verirken ücret kesilmez (satıcı 0 Gold'la ilan açabildi)
+		t.Fatalf("satıcı %d almalı, %d aldı", 950, seller.gold)
 	}
 	w.handleMarketBuy(buyer, 1, &pb.MarketBuyRequest{ListingId: id})
 	if buyer.gold != 4000 {
@@ -92,7 +92,7 @@ func TestMarketOfflineSellerAndExpiry(t *testing.T) {
 		t.Fatal("çevrimdışı satıcıdan alınabilmeli")
 	}
 	op := w.saver.order[len(w.saver.order)-1].op
-	if op == nil || len(op.Deliveries) != 1 || op.Deliveries[0].Gold != 98 || op.Deliveries[0].CharacterID != 99 {
+	if op == nil || len(op.Deliveries) != 1 || op.Deliveries[0].Gold != 95 || op.Deliveries[0].CharacterID != 99 {
 		t.Fatalf("satıcıya teslimat yazılmalı: %+v", op)
 	}
 	w.expireListings(now)
@@ -281,5 +281,19 @@ func TestStallAds(t *testing.T) {
 	}
 	if got := ads(now.Add(5*time.Minute + time.Second)); len(got) != 1 {
 		t.Fatalf("5 dakikada bir duyurulmalı: %q", got)
+	}
+}
+
+// Satış vergisi genel.yaml'dan gelir (%5, 19.12.2026) ve aşağı yuvarlanır; ilan verirken ücret kesilmez.
+func TestMarketTax(t *testing.T) {
+	w := testWorld()
+	pz := w.data.Genel.Pazar
+	if pz.VergiYuzde != 5 {
+		t.Fatalf("pazar vergisi %%5 olmalı, %d", pz.VergiYuzde)
+	}
+	for price, want := range map[int64]int64{1: 0, 19: 0, 20: 1, 100: 5, 1999: 99, 1_000_000: 50_000} {
+		if got := marketTax(pz, price); got != want {
+			t.Fatalf("%d Gold'luk satışta vergi %d olmalı, %d", price, want, got)
+		}
 	}
 }
