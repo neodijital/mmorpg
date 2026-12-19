@@ -424,99 +424,99 @@ namespace Mmo.Net
         {
             switch (env.PayloadCase)
             {
-                case Envelope.PayloadOneofCase.WorldUpdate: OnWorldUpdate?.Invoke(env.WorldUpdate); break;
-                case Envelope.PayloadOneofCase.Correction: OnCorrection?.Invoke(env.Correction); break;
-                case Envelope.PayloadOneofCase.ChatMsg: OnChat?.Invoke(env.ChatMsg); break;
+                case Envelope.PayloadOneofCase.WorldUpdate: Raise(OnWorldUpdate, env.WorldUpdate); break;
+                case Envelope.PayloadOneofCase.Correction: Raise(OnCorrection, env.Correction); break;
+                case Envelope.PayloadOneofCase.ChatMsg: Raise(OnChat, env.ChatMsg); break;
                 case Envelope.PayloadOneofCase.Pong: PingMs = (int)(NowMs() - env.Pong.ClientTimeMs); break;
-                case Envelope.PayloadOneofCase.Error: OnServerError?.Invoke(env.Error); break;
+                case Envelope.PayloadOneofCase.Error: Raise(OnServerError, env.Error); break;
                 case Envelope.PayloadOneofCase.GameData:
                     // Yeni giriş: partideysek sunucu hemen ardından PartyState gönderir.
                     Party = null;
-                    OnPartyState?.Invoke(null);
+                    Raise(OnPartyState, null);
                     Trade = null; // yeni girişte açık takas kalmaz
                     Duel = null;
-                    OnTradeState?.Invoke(null);
+                    Raise(OnTradeState, null);
                     Friends = null;
                     Mail = null;
                     UnreadMail = 0;
-                    OnMailNotice?.Invoke(new MailNotice());
+                    Raise(OnMailNotice, new MailNotice());
                     Data = env.GameData;
                     Clan = null; // klan bilgisi aşağıdaki istekle gelir (başın üstündeki klan adı için)
-                    OnGameData?.Invoke(Data);
+                    Raise(OnGameData, Data);
                     ClanInfoReq();
                     break;
                 case Envelope.PayloadOneofCase.PlayerState:
                     Me = env.PlayerState;
                     if (World?.Character != null) World.Character.Level = Me.Level;
-                    OnPlayerState?.Invoke(Me);
+                    Raise(OnPlayerState, Me);
                     break;
                 case Envelope.PayloadOneofCase.Inventory:
                     Inventory = env.Inventory;
-                    OnInventory?.Invoke(Inventory);
+                    Raise(OnInventory, Inventory);
                     break;
-                case Envelope.PayloadOneofCase.SkillUsed: OnSkillUsed?.Invoke(env.SkillUsed); break;
-                case Envelope.PayloadOneofCase.ChestContents: OnChest?.Invoke(env.ChestContents); break;
+                case Envelope.PayloadOneofCase.SkillUsed: Raise(OnSkillUsed, env.SkillUsed); break;
+                case Envelope.PayloadOneofCase.ChestContents: Raise(OnChest, env.ChestContents); break;
                 case Envelope.PayloadOneofCase.BankState:
                     Bank = env.BankState;
-                    OnBank?.Invoke(Bank);
+                    Raise(OnBank, Bank);
                     break;
                 case Envelope.PayloadOneofCase.RewardState:
                     Rewards = env.RewardState;
-                    OnRewardState?.Invoke(Rewards);
+                    Raise(OnRewardState, Rewards);
                     break;
-                case Envelope.PayloadOneofCase.BoxOpened: OnBoxOpened?.Invoke(env.BoxOpened); break;
+                case Envelope.PayloadOneofCase.BoxOpened: Raise(OnBoxOpened, env.BoxOpened); break;
                 case Envelope.PayloadOneofCase.MountState:
                     Mounts = env.MountState;
-                    OnMountState?.Invoke(Mounts);
+                    Raise(OnMountState, Mounts);
                     break;
-                case Envelope.PayloadOneofCase.CompanionPickup: OnCompanionPickup?.Invoke(env.CompanionPickup); break;
-                case Envelope.PayloadOneofCase.EventInvite: OnEventInvite?.Invoke(env.EventInvite); break;
-                case Envelope.PayloadOneofCase.GateListResp: OnGateList?.Invoke(env.GateListResp); break;
-                case Envelope.PayloadOneofCase.DuelInfo: OnDuelInfo?.Invoke(env.DuelInfo); break;
-                case Envelope.PayloadOneofCase.EventList: OnEventList?.Invoke(env.EventList); break;
+                case Envelope.PayloadOneofCase.CompanionPickup: Raise(OnCompanionPickup, env.CompanionPickup); break;
+                case Envelope.PayloadOneofCase.EventInvite: Raise(OnEventInvite, env.EventInvite); break;
+                case Envelope.PayloadOneofCase.GateListResp: Raise(OnGateList, env.GateListResp); break;
+                case Envelope.PayloadOneofCase.DuelInfo: Raise(OnDuelInfo, env.DuelInfo); break;
+                case Envelope.PayloadOneofCase.EventList: Raise(OnEventList, env.EventList); break;
                 case Envelope.PayloadOneofCase.DuelState:
                     Duel = env.DuelState;
-                    OnDuelState?.Invoke(Duel);
+                    Raise(OnDuelState, Duel);
                     break;
-                case Envelope.PayloadOneofCase.PvpRankingResp: OnPvpRanking?.Invoke(env.PvpRankingResp); break;
-                case Envelope.PayloadOneofCase.EventStatus: OnEventStatus?.Invoke(env.EventStatus); break;
-                case Envelope.PayloadOneofCase.EventNotice: OnEventNotice?.Invoke(env.EventNotice); break;
+                case Envelope.PayloadOneofCase.PvpRankingResp: Raise(OnPvpRanking, env.PvpRankingResp); break;
+                case Envelope.PayloadOneofCase.EventStatus: Raise(OnEventStatus, env.EventStatus); break;
+                case Envelope.PayloadOneofCase.EventNotice: Raise(OnEventNotice, env.EventNotice); break;
                 case Envelope.PayloadOneofCase.PartyState:
                     Party = env.PartyState;
-                    OnPartyState?.Invoke(Party);
+                    Raise(OnPartyState, Party);
                     break;
-                case Envelope.PayloadOneofCase.PartyInvite: OnPartyInvite?.Invoke(env.PartyInvite); break;
+                case Envelope.PayloadOneofCase.PartyInvite: Raise(OnPartyInvite, env.PartyInvite); break;
                 case Envelope.PayloadOneofCase.ClanInfo:
                     Clan = env.ClanInfo;
-                    OnClanInfo?.Invoke(env.ClanInfo);
+                    Raise(OnClanInfo, env.ClanInfo);
                     break;
-                case Envelope.PayloadOneofCase.ClanInvite: OnClanInvite?.Invoke(env.ClanInvite); break;
-                case Envelope.PayloadOneofCase.TradeInvite: OnTradeInvite?.Invoke(env.TradeInvite); break;
+                case Envelope.PayloadOneofCase.ClanInvite: Raise(OnClanInvite, env.ClanInvite); break;
+                case Envelope.PayloadOneofCase.TradeInvite: Raise(OnTradeInvite, env.TradeInvite); break;
                 case Envelope.PayloadOneofCase.TradeState:
                     Trade = env.TradeState;
-                    OnTradeState?.Invoke(Trade);
+                    Raise(OnTradeState, Trade);
                     break;
                 case Envelope.PayloadOneofCase.FriendList:
                     Friends = env.FriendList;
-                    OnFriendList?.Invoke(Friends);
+                    Raise(OnFriendList, Friends);
                     break;
-                case Envelope.PayloadOneofCase.FriendInvite: OnFriendInvite?.Invoke(env.FriendInvite); break;
+                case Envelope.PayloadOneofCase.FriendInvite: Raise(OnFriendInvite, env.FriendInvite); break;
                 case Envelope.PayloadOneofCase.MailList:
                     Mail = env.MailList;
                     UnreadMail = Mail.Unread;
-                    OnMailList?.Invoke(Mail);
+                    Raise(OnMailList, Mail);
                     break;
                 case Envelope.PayloadOneofCase.MailNotice:
                     UnreadMail = env.MailNotice.Unread;
-                    OnMailNotice?.Invoke(env.MailNotice);
+                    Raise(OnMailNotice, env.MailNotice);
                     break;
-                case Envelope.PayloadOneofCase.MailSendResult: OnMailSendResult?.Invoke(env.MailSendResult); break;
+                case Envelope.PayloadOneofCase.MailSendResult: Raise(OnMailSendResult, env.MailSendResult); break;
                 case Envelope.PayloadOneofCase.Kick:
                     // Atıldıysak yeniden bağlanmaya çalışma.
                     _resumeToken = null;
                     CloseGame();
                     SetState(ClientState.Disconnected);
-                    OnKicked?.Invoke(env.Kick.Message);
+                    Raise(OnKicked, env.Kick.Message);
                     break;
             }
         }
@@ -543,43 +543,52 @@ namespace Mmo.Net
             {
                 while (!_disposed && DateTime.UtcNow < deadline)
                 {
+                    NetConnection conn = null;
                     try
                     {
-                        var conn = await NetConnection.ConnectAsync(_gameHost, _gamePort, 4000);
+                        conn = await NetConnection.ConnectAsync(_gameHost, _gamePort, 4000);
                         var r = await conn.RequestAsync(new Envelope
                         {
                             ResumeReq = new ResumeRequest { ResumeToken = _resumeToken }
                         }, 5000);
+                        // Beklerken oyuncu çıkış yaptıysa (Logout jetonu siler) ya da istemci kapandıysa
+                        // eski oturuma geri dönme.
+                        if (_disposed || string.IsNullOrEmpty(_resumeToken)) return;
                         var rr = r.ResumeResp;
                         if (rr == null || rr.Result == ResultCode.ErrInvalidToken)
-                        {
-                            conn.Dispose();
-                            break; // sunucu bizi çoktan çıkarmış
-                        }
-                        if (rr.Result != ResultCode.Ok)
-                        {
-                            conn.Dispose();
-                            throw new NetException(rr.Result);
-                        }
+                            break; // sunucu bizi çoktan çıkarmış (bağlantı finally'de kapanır)
+                        if (rr.Result != ResultCode.Ok) throw new NetException(rr.Result);
                         _game = conn;
+                        conn = null; // artık _game'in; aşağıdaki finally kapatmasın
                         _resumeToken = rr.ResumeToken;
-                        World.EntityId = rr.EntityId;
-                        World.Position = rr.Position;
-                        World.Yaw = rr.Yaw;
+                        if (World != null)
+                        {
+                            World.EntityId = rr.EntityId;
+                            World.Position = rr.Position;
+                            World.Yaw = rr.Yaw;
+                        }
                         SetState(ClientState.InWorld);
                         // Sunucu görüş listemizi sıfırladı: bir sonraki WorldUpdate herkesi yeniden spawn eder.
-                        OnCorrection?.Invoke(new PositionCorrection { Position = rr.Position, Yaw = rr.Yaw });
+                        Raise(OnCorrection, new PositionCorrection { Position = rr.Position, Yaw = rr.Yaw });
                         return;
                     }
                     catch (Exception)
                     {
+                        // Zaman aşımı ya da hata: açılmış ama kullanılmayan bağlantıyı hemen kapat
+                        // (yoksa her deneme bir soket ve bir okuma iş parçacığı bırakırdı).
+                        conn?.Dispose();
+                        conn = null;
                         await Task.Delay(delayMs);
                         delayMs = Math.Min(delayMs * 2, 4000);
+                    }
+                    finally
+                    {
+                        conn?.Dispose();
                     }
                 }
                 _resumeToken = null;
                 SetState(ClientState.Disconnected);
-                OnSessionLost?.Invoke();
+                Raise(OnSessionLost);
             }
             finally
             {
@@ -597,11 +606,43 @@ namespace Mmo.Net
 
         static long NowMs() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
+        /// Bir olay dinleyicisi hata verince çağrılır (NetworkManager Godot konsoluna yazar).
+        /// Hata yutulur: aynı olayın diğer dinleyicileri ve sıradaki paketler yine işlenir.
+        public Action<Exception> ListenerError;
+
+        // Olayları dinleyici dinleyici çağırır: biri hata verirse diğerleri mesajı yine alır
+        // (düz Invoke ilk hatada durur ve istemcinin bir kısmı sunucuyla ayrışırdı).
+        void Raise<T>(Action<T> ev, T arg)
+        {
+            if (ev == null) return;
+            foreach (var d in ev.GetInvocationList())
+            {
+                try { ((Action<T>)d)(arg); }
+                catch (Exception e) { ReportListenerError(e); }
+            }
+        }
+
+        void Raise(Action ev)
+        {
+            if (ev == null) return;
+            foreach (var d in ev.GetInvocationList())
+            {
+                try { ((Action)d)(); }
+                catch (Exception e) { ReportListenerError(e); }
+            }
+        }
+
+        void ReportListenerError(Exception e)
+        {
+            try { ListenerError?.Invoke(e); }
+            catch { /* raporlayıcı da hata verirse yoksay */ }
+        }
+
         void SetState(ClientState s)
         {
             if (State == s) return;
             State = s;
-            OnStateChanged?.Invoke(s);
+            Raise(OnStateChanged, s);
         }
 
         void CloseGame()

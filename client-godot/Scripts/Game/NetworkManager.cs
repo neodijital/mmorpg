@@ -19,6 +19,8 @@ public partial class NetworkManager : Node
             LoginHost = Settings.ServerHost,
             LoginPort = Settings.LoginPort,
             ClientVersion = Settings.ClientVersion,
+            // Bir pencerenin ya da görünüşün olay işleyicisi hata verirse konsola yaz; diğer dinleyiciler çalışmaya devam eder.
+            ListenerError = e => GD.PushError("[Ag] olay dinleyicisi hata verdi: " + e),
         };
     }
 

@@ -22,11 +22,12 @@ public partial class EventsWindow : GameWindow
         _info = UiKit.Label(Body, "Katıldıkların önce, sonra yaklaşan etkinlikler en yakından itibaren.", UiTheme.FontSmall - 2, UiTheme.TextDim);
         _info.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _list = Scroll(Body);
-        Client.OnEventList += l =>
+        Action<EventList> h = l =>
         {
             _last = l;
             Refresh();
         };
+        Listen(c => c.OnEventList += h, c => c.OnEventList -= h);
     }
 
     public void Request()
@@ -141,12 +142,13 @@ public partial class DuelWindow : GameWindow
         _msg.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _msg.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _list = Scroll(Body);
-        Client.OnDuelInfo += d =>
+        Action<DuelInfo> h = d =>
         {
             _last = d;
             if (!string.IsNullOrEmpty(d.Message)) GameUI.Instance?.Toast(d.Message, 4);
             Refresh();
         };
+        Listen(c => c.OnDuelInfo += h, c => c.OnDuelInfo -= h);
     }
 
     public void Request()

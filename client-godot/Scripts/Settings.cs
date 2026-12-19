@@ -25,22 +25,49 @@ public static class Settings
             if (_cfg == null)
             {
                 _cfg = new ConfigFile();
-                _cfg.Load(Path); // dosya yoksa boş kalır
+                // Dosya yoksa boş kalır. Ana dosya okunamazsa (yazılırken uygulama kapanmış olabilir)
+                // son başarılı geçici kayıt denenir.
+                if (_cfg.Load(Path) != Error.Ok && FileAccess.FileExists(TmpPath))
+                {
+                    _cfg = new ConfigFile();
+                    _cfg.Load(TmpPath);
+                }
             }
             return _cfg;
+        }
+    }
+
+    const string TmpPath = Path + ".tmp";
+
+    /// Ayarları atomik olarak kaydeder: önce geçici dosyaya yazar, sonra asıl dosyanın yerine taşır.
+    /// Yazma sırasında uygulama öldürülürse eski dosya bozulmadan kalır (doğrudan Save tüm ayarları sıfırlayabilirdi).
+    static void Save()
+    {
+        var err = Cfg.Save(TmpPath);
+        if (err != Error.Ok)
+        {
+            GD.PushWarning($"[Ayarlar] {TmpPath} yazılamadı: {err}");
+            return;
+        }
+        err = DirAccess.RenameAbsolute(ProjectSettings.GlobalizePath(TmpPath), ProjectSettings.GlobalizePath(Path));
+        if (err != Error.Ok)
+        {
+            // Taşıma desteklenmiyorsa eski davranışa dön (doğrudan yaz).
+            GD.PushWarning($"[Ayarlar] {Path} yerine taşınamadı: {err}");
+            Cfg.Save(Path);
         }
     }
 
     public static string ServerHost
     {
         get => (string)Cfg.GetValue("sunucu", "adres", DefaultServerHost);
-        set { Cfg.SetValue("sunucu", "adres", value); Cfg.Save(Path); }
+        set { Cfg.SetValue("sunucu", "adres", value); Save(); }
     }
 
     public static string LastUser
     {
         get => (string)Cfg.GetValue("hesap", "kullanici", "");
-        set { Cfg.SetValue("hesap", "kullanici", value); Cfg.Save(Path); }
+        set { Cfg.SetValue("hesap", "kullanici", value); Save(); }
     }
 
     /// Grafik kalitesi (GraphicsQuality.Level): 0 pil tasarrufu, 1 dengeli (varsayılan), 2 yüksek.
@@ -51,7 +78,7 @@ public static class Settings
             var v = Cfg.GetValue("grafik", "kalite", 1);
             return v.VariantType == Variant.Type.Int ? (int)v : 1;
         }
-        set { Cfg.SetValue("grafik", "kalite", value); Cfg.Save(Path); }
+        set { Cfg.SetValue("grafik", "kalite", value); Save(); }
     }
 
     /// Grafik kademesi kayıtlı mı (oyuncu seçti ya da ilk girişteki ölçüm seçti)? Değilse ilk girişte ölçülür
@@ -70,7 +97,7 @@ public static class Settings
         {
             if (value < 0) { if (Cfg.HasSectionKey("grafik", "otomatik_fps")) Cfg.EraseSectionKey("grafik", "otomatik_fps"); }
             else Cfg.SetValue("grafik", "otomatik_fps", value);
-            Cfg.Save(Path);
+            Save();
         }
     }
 
@@ -83,7 +110,7 @@ public static class Settings
             int dk = v.VariantType == Variant.Type.Int ? (int)v : PilEkrani.VarsayilanDakika;
             return System.Array.IndexOf(PilEkrani.Secenekler, dk) >= 0 ? dk : PilEkrani.VarsayilanDakika;
         }
-        set { Cfg.SetValue("pil", "bosta_dk", value); Cfg.Save(Path); }
+        set { Cfg.SetValue("pil", "bosta_dk", value); Save(); }
     }
 
     /// Karakterin skill/iksir yuvalarının dizilişi (HudScreen: "skill:ates_topu", "iksir_can", "" ...).
@@ -100,7 +127,7 @@ public static class Settings
         string key = BarKey(characterId, pvp);
         if (slots == null) { if (Cfg.HasSectionKey("yuvalar", key)) Cfg.EraseSectionKey("yuvalar", key); }
         else Cfg.SetValue("yuvalar", key, string.Join("|", slots));
-        Cfg.Save(Path);
+        Save();
     }
 
     // Normal modun anahtarı eskisiyle aynı (karakter no): önceki sürümlerde kaydedilen diziliş kaybolmaz.
@@ -116,6 +143,6 @@ public static class Settings
     public static void SetPvpMode(long characterId, bool pvp)
     {
         Cfg.SetValue("yuva_modu", characterId.ToString(), pvp);
-        Cfg.Save(Path);
+        Save();
     }
 }

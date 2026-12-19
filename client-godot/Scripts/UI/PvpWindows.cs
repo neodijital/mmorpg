@@ -17,7 +17,7 @@ public partial class GateWindow : GameWindow
     {
         _info = UiKit.Label(Body, "Gitmek istediğin yeri seç.", UiTheme.FontSmall, UiTheme.TextDim);
         _list = Scroll(Body);
-        Client.OnGateList += r =>
+        Action<GateListResponse> h = r =>
         {
             _last = r;
             if (!string.IsNullOrEmpty(r.Error))
@@ -28,6 +28,7 @@ public partial class GateWindow : GameWindow
             }
             Refresh();
         };
+        Listen(c => c.OnGateList += h, c => c.OnGateList -= h);
     }
 
     /// Listeyi sunucudan ister ve pencereyi açar.
@@ -87,11 +88,12 @@ public partial class PvpWindow : GameWindow
         _info = UiKit.Label(Body, "", UiTheme.FontSmall, UiTheme.TextDim);
         _info.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _list = Scroll(Body);
-        Client.OnPvpRanking += r =>
+        Action<PvpRankingResponse> h = r =>
         {
             _last = r;
             Refresh();
         };
+        Listen(c => c.OnPvpRanking += h, c => c.OnPvpRanking -= h);
     }
 
     public void Request()

@@ -198,6 +198,6 @@ public partial class EquipDoll : PanelContainer
     {
         var s = _slots[slot];
         if (string.IsNullOrEmpty(s.ItemId)) return;
-        GameUI.Instance?.Hud.Popup.Show(s.ItemId, 1, new[] { ("Çıkar", (Action)(() => Client.Unequip(slot))) }, s.Plus, compare: false);
+        GameUI.Instance?.Hud?.Popup?.Show(s.ItemId, 1, new[] { ("Çıkar", (Action)(() => Client.Unequip(slot))) }, s.Plus, compare: false);
     }
 }

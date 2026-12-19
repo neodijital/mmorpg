@@ -24,7 +24,8 @@ public partial class MountWindow : GameWindow
         _info = UiKit.Label(Body, "", UiTheme.FontSmall, UiTheme.TextDim);
         _info.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _list = Scroll(Body);
-        Client.OnMountState += _ => Refresh();
+        Action<MountState> h = _ => Refresh();
+        Listen(c => c.OnMountState += h, c => c.OnMountState -= h);
     }
 
     /// Kartı açılıp kapanan süreli satırları dışarıdan da göstermek için (deneme/ekran görüntüsü).
