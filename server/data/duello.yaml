@@ -40,7 +40,7 @@ aksamlar:                      # Claude önerisi 17.12.2026 (plan onayı: akşam
   - { gun: carsamba, turlar: [["19:00", "19:20"], ["20:00", "20:20"], ["21:00", "21:20"]] }
   - { gun: persembe, turlar: [["19:00", "19:20"], ["20:00", "20:20"], ["21:00", "21:20"]] }
   - { gun: cuma,     turlar: [["19:00", "19:20"], ["20:00", "20:20"], ["21:00", "21:20"]] }
-yari_final: { gun: cumartesi, saatler: ["21:00", "21:20"] }
+yari_final: { gun: cumartesi, saatler: ["22:00", "22:20"] }  # Yavuz kararı 19.12.2026: Sınır Savaşı'yla çakışmasın
 final:      { gun: pazar,     saatler: ["21:00", "21:20"] }  # 3.lük maçı da final saatinde, ayrı odada
 
 giris_sn: 180     # maç saatinden sonra arenaya girmek için süre (Claude önerisi 17.12.2026)
