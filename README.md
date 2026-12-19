@@ -35,7 +35,7 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   stat puanları, günde belirli sayıda rastgele saatte çıkan bosslar ve duyuruları. Hesapların hepsi sunucuda.
 - **Ekonomi (4. aşama):** Gold, canavardan düşen ve sadece kesenin açabildiği sandıklar (Gold + eşya, küçük şansla nadir eşya),
   çanta (30 yuva) ve takılı eşyalar (silah, zırh, kask, eldiven, çizme, 2 yüzük, 2 küpe, kemer, kolye),
-  şehirdeki Tüccar (iksir/eşya al-sat) ve oyuncular arası merkezi Pazar (ilan ver, ara, satın al, %2 vergi;
+  şehirdeki Tüccar (iksir/eşya al-sat) ve oyuncular arası merkezi Pazar (ilan ver, ara, satın al; ilan ücretsiz, satışta %5 vergi;
   satıcı çevrimdışıyken satılırsa Gold'u sonraki girişte gelir).
 - **Arazi ve kale (0.10.0):** haritalarda tepeler, kenarları çeviren dağlar, iç dağlar, yaylalar/uçurumlar (Kanyon) ve
   çukurlar (Bataklık). Yükseklik ve "yürünemez" yerler sunucuda ve istemcide aynı formülle hesaplanır
