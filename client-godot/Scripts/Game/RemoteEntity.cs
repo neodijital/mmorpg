@@ -28,6 +28,8 @@ public partial class RemoteEntity : Node3D
     PvpIsaret _pvp;
     /// Pazar tezgâhının tabelası.
     public string Title { get; private set; } = "";
+    /// Oyuncunun klanının adı (klansızsa boş).
+    public string Clan { get; private set; } = "";
 
     public CharacterView View { get; private set; }
     public NameTag Tag { get; private set; }
@@ -81,6 +83,7 @@ public partial class RemoteEntity : Node3D
         Level = info.Level;
         OwnerId = info.OwnerId;
         Title = info.Title;
+        Clan = info.Clan ?? "";
         Name = $"{Kind}_{info.EntityId}";
         _target = Ground(info.Position.X, info.Position.Z);
         _targetYaw = Mathf.DegToRad(info.Yaw);
@@ -180,6 +183,7 @@ public partial class RemoteEntity : Node3D
                 if (_pvp == null) { _pvp = new PvpIsaret { Name = "PvpIsaret" }; AddChild(_pvp); }
                 _pvp.Setup(View, info.Faction);
                 Tag.SetTitle(info.Title); // haftanın PvP unvanı (yoksa boş)
+                Tag.SetClan(info.Clan);   // klanının adı (yoksa boş; 0.87.0)
                 _hp ??= Add(new HpBar { Name = "Can" });
                 break;
             }

@@ -11,6 +11,7 @@ public partial class NameTag : Node3D
     Label3D _name;
     Label3D _bubble;
     Label3D _title;
+    Label3D _clan;
     Label3D _fx;
     Sprite3D _classIcon;
     Sprite3D _enemy;
@@ -54,6 +55,22 @@ public partial class NameTag : Node3D
             Visible = false,
         };
         AddChild(_title);
+
+        // Oyuncunun klanı ("<Kurt Ordusu>", 0.87.0): adın altında (unvan varsa onun da altında), yeşil ve küçük.
+        _clan = new Label3D
+        {
+            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+            FontSize = 32,
+            OutlineSize = 10,
+            FixedSize = true,
+            PixelSize = 0.0007f,
+            Modulate = new Color(0.6f, 1f, 0.6f, 0.95f),
+            OutlineModulate = new Color(0, 0, 0, 0.85f),
+            VerticalAlignment = VerticalAlignment.Top,
+            VisibilityRangeEnd = 45f,
+            Visible = false,
+        };
+        AddChild(_clan);
 
         // Süreli etkiler ("Sersem · Yavaş"): adın üstünde, küçük ve sarımsı (kurgu 4.1).
         _fx = new Label3D
@@ -214,8 +231,25 @@ public partial class NameTag : Node3D
         bool on = !string.IsNullOrEmpty(title);
         _title.Text = on ? "‹" + title + "›" : "";
         _title.Visible = on;
-        // Ad satırı bağlantı noktasının üstünde, unvan altında durur.
-        _name.VerticalAlignment = on ? VerticalAlignment.Bottom : VerticalAlignment.Center;
+        LayoutUnder();
+    }
+
+    /// Adın altındaki klan adı ("<Klan>"). Boşsa gizlenir.
+    public void SetClan(string clan)
+    {
+        if (_clan == null) return;
+        bool on = !string.IsNullOrEmpty(clan);
+        _clan.Text = on ? "<" + clan + ">" : "";
+        _clan.Visible = on;
+        LayoutUnder();
+    }
+
+    // Ad satırı bağlantı noktasının üstünde; unvan ve klan altında (ikisi de varsa klan unvanın altında).
+    void LayoutUnder()
+    {
+        bool title = _title.Visible, clan = _clan != null && _clan.Visible;
+        _name.VerticalAlignment = title || clan ? VerticalAlignment.Bottom : VerticalAlignment.Center;
+        if (_clan != null) _clan.Offset = new Vector2(0, title ? -44 : 0);
     }
 
     /// Üstündeki etkiler (sunucudaki kodlar: sersem, yavas...). Kontrol etkileri simge + kalan süre (sure: bitiş

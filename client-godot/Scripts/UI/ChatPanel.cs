@@ -2,7 +2,8 @@
 //  - Pazar kanalı: alım-satım konuşmaları ("SAT +7 kılıç", "AL iksir") ve pazar meydanı duyuruları.
 //  - Bir mesajdaki isme dokun = o kişiye fısıltı moduna geç.
 //  - Parti kanalı (partideyken): sadece parti üyeleri görür, uzakta olsalar da.
-//  - Kısayollar: "/pt mesaj" parti, "/p mesaj" pazar, "/g mesaj" genel, "/y mesaj" yakın, "/w isim mesaj" fısıltı, "/r mesaj" son fısıldayana cevap.
+//  - Klan kanalı (klandayken, 0.87.0): sadece klan üyeleri görür ("/k mesaj").
+//  - Kısayollar: "/k mesaj" klan, "/pt mesaj" parti, "/p mesaj" pazar, "/g mesaj" genel, "/y mesaj" yakın, "/w isim mesaj" fısıltı, "/r mesaj" son fısıldayana cevap.
 //  - Yakın sohbet mesajları konuşanın başının üstünde balon olarak da görünür.
 //  - PvP haritasında kim kimi yendi (sunucu: CHAT_KILL): "Yavuz yendi: Elif (326, 204)", kendi ırkın mavi, öbür ırk kırmızı.
 //    PvP haritasında sohbete yalnız oyuncuların yazdıkları ve öldürme satırları düşer; sunucunun bilgi satırları
@@ -35,6 +36,7 @@ public partial class ChatPanel : VBoxContainer
     static readonly Color WhisperColor = new Color(1f, 0.55f, 0.95f);
     public static readonly Color TradeColor = new Color(0.45f, 0.9f, 0.85f);
     public static readonly Color PartyColor = new Color(0.55f, 0.8f, 1f);
+    public static readonly Color ClanColor = new Color(0.55f, 1f, 0.55f);
     static readonly Color KillColor = new Color(0.85f, 0.85f, 0.85f);
 
     ChatChannel _channel = ChatChannel.ChatLocal;
@@ -166,6 +168,10 @@ public partial class ChatPanel : VBoxContainer
                 color = PartyColor;
                 line = $"[Parti] {from}: {text}";
                 break;
+            case ChatChannel.ChatClan:
+                color = ClanColor;
+                line = $"[Klan] {from}: {text}";
+                break;
             case ChatChannel.ChatWhisper:
                 color = WhisperColor;
                 if (mine) line = $"[Fısıltı] → [b]{UiKit.EscapeBb(_lastWhisperTo)}[/b]: {text}";
@@ -181,7 +187,7 @@ public partial class ChatPanel : VBoxContainer
                 ShowBubble(m, mine);
                 break;
         }
-        AddLine(line.Replace("[Genel]", "[lb]Genel]").Replace("[Fısıltı]", "[lb]Fısıltı]").Replace("[Pazar]", "[lb]Pazar]").Replace("[Parti]", "[lb]Parti]"), color);
+        AddLine(line.Replace("[Genel]", "[lb]Genel]").Replace("[Fısıltı]", "[lb]Fısıltı]").Replace("[Pazar]", "[lb]Pazar]").Replace("[Parti]", "[lb]Parti]").Replace("[Klan]", "[lb]Klan]"), color);
     }
 
     /// "Yavuz yendi: Elif (326, 204)": kendi ırkın mavi, öbür ırk kırmızı; parantezde ölenin yeri (küçük haritadaki
@@ -280,6 +286,7 @@ public partial class ChatPanel : VBoxContainer
                 case "/p": channel = ChatChannel.ChatTrade; t = rest; break;
                 case "/y": channel = ChatChannel.ChatLocal; t = rest; break;
                 case "/pt": channel = ChatChannel.ChatParty; t = rest; break;
+                case "/k": channel = ChatChannel.ChatClan; t = rest; break;
                 case "/w":
                 case "/f":
                     var p = rest.Split(' ', 2);
@@ -318,8 +325,9 @@ public partial class ChatPanel : VBoxContainer
     {
         _channel = _channel == ChatChannel.ChatLocal ? ChatChannel.ChatGlobal
             : _channel == ChatChannel.ChatGlobal ? ChatChannel.ChatTrade
-            : _channel == ChatChannel.ChatTrade ? (Client.InParty ? ChatChannel.ChatParty : ChatChannel.ChatWhisper)
-            : _channel == ChatChannel.ChatParty ? ChatChannel.ChatWhisper
+            : _channel == ChatChannel.ChatTrade ? (Client.InParty ? ChatChannel.ChatParty : Client.InClan ? ChatChannel.ChatClan : ChatChannel.ChatWhisper)
+            : _channel == ChatChannel.ChatParty ? (Client.InClan ? ChatChannel.ChatClan : ChatChannel.ChatWhisper)
+            : _channel == ChatChannel.ChatClan ? ChatChannel.ChatWhisper
             : ChatChannel.ChatLocal;
         UpdateChannelUi();
     }
@@ -353,6 +361,7 @@ public partial class ChatPanel : VBoxContainer
             case ChatChannel.ChatWhisper: label = "Fısıltı"; c = WhisperColor; break;
             case ChatChannel.ChatTrade: label = "Pazar"; c = TradeColor; break;
             case ChatChannel.ChatParty: label = "Parti"; c = PartyColor; break;
+            case ChatChannel.ChatClan: label = "Klan"; c = ClanColor; break;
             default: label = "Yakın"; c = LocalColor; break;
         }
         _channelBtn.Text = label;
