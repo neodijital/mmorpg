@@ -51,6 +51,7 @@ public partial class MapView : Control
         AddChild(_static);
         AddChild(_dynamic);
         _dynamic.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        _dynamic.TextureFilter = TextureFilterEnum.LinearWithMipmaps; // küçültülmüş nokta dokusu (Dot) pürüzsüz olsun
     }
 
     public override void _Process(double delta)
@@ -110,30 +111,68 @@ public partial class MapView : Control
         return new Color(0.35f, 0.9f, 0.35f);                                // tam seviyene göre
     }
 
+    // Görev işaretlerinin dünyadaki yerleri: her çizimde görev listesini taramak yerine saniyede bir hesaplanır.
+    readonly List<Vector2> _questSpots = new();
+    double _questAt = -1;
+    MapDef _questMap;
+
     /// Harita görevleri: açık görevin gidilecek yeri ve kesilecek canavarının bölgeleri altın "!" ile.
     void DrawQuestMarks(CanvasItem ci, int level, float pulse)
     {
-        var st = NetworkManager.Instance?.Client?.Rewards;
-        if (st == null) return;
-        foreach (var q in st.MapQuests)
+        if (_questMap != Map || _time - _questAt >= 1.0 || _questAt < 0)
         {
-            if (!QuestLogWindow.IsOpen(q, level)) continue;
-            if (q.HasTarget && q.Target != null)
-            {
-                if (q.Target.X >= Map.Min.X && q.Target.X <= Map.Max.X && q.Target.Z >= Map.Min.Z && q.Target.Z <= Map.Max.Z)
-                    QuestMark(ci, ToScreen(q.Target.X, q.Target.Z), pulse);
-            }
-            else if (q.MonsterId != "" && q.MapId == Map.Id)
-                foreach (var s in Map.Spawns)
-                    if (s.MonsterId == q.MonsterId) QuestMark(ci, ToScreen(s.Center.X, s.Center.Z), pulse);
+            _questMap = Map;
+            _questAt = _time;
+            _questSpots.Clear();
+            var st = NetworkManager.Instance?.Client?.Rewards;
+            if (st != null)
+                foreach (var q in st.MapQuests)
+                {
+                    if (!QuestLogWindow.IsOpen(q, level)) continue;
+                    if (q.HasTarget && q.Target != null)
+                    {
+                        if (q.Target.X >= Map.Min.X && q.Target.X <= Map.Max.X && q.Target.Z >= Map.Min.Z && q.Target.Z <= Map.Max.Z)
+                            _questSpots.Add(new Vector2(q.Target.X, q.Target.Z));
+                    }
+                    else if (q.MonsterId != "" && q.MapId == Map.Id)
+                        foreach (var s in Map.Spawns)
+                            if (s.MonsterId == q.MonsterId) _questSpots.Add(new Vector2(s.Center.X, s.Center.Z));
+                }
+        }
+        foreach (var p in _questSpots) QuestMark(ci, ToScreen(p.X, p.Y), pulse);
+    }
+
+    // Noktalar için hazır, kenarı yumuşak beyaz daire: DrawCircle her seferinde çokgen kurar (400 botta küçük
+    // haritanın en pahalı işiydi); doku tek dörtgen olarak çizilir ve rengi modulate ile verilir.
+    static Texture2D _dotTex;
+    static Texture2D DotTex
+    {
+        get
+        {
+            if (_dotTex != null) return _dotTex;
+            const int n = 64;
+            var img = Image.CreateEmpty(n, n, false, Image.Format.Rgba8);
+            float c = (n - 1) / 2f, rr = n / 2f - 1;
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float d = Mathf.Sqrt((x - c) * (x - c) + (y - c) * (y - c));
+                    img.SetPixel(x, y, new Color(1, 1, 1, Mathf.Clamp(rr - d + 0.5f, 0, 1)));
+                }
+            img.GenerateMipmaps();
+            return _dotTex = ImageTexture.CreateFromImage(img);
         }
     }
+
+    /// Dolu daire (DrawCircle'ın ucuzu).
+    static void Dot(CanvasItem ci, Vector2 c, float r, Color col) =>
+        ci.DrawTextureRect(DotTex, new Rect2(c.X - r, c.Y - r, 2 * r, 2 * r), false, col);
 
     void QuestMark(CanvasItem ci, Vector2 c, float pulse)
     {
         float r = Big ? 19 : 10;
-        ci.DrawCircle(c, r + 4 * pulse, new Color(HudArt.Gold, 0.25f));
-        ci.DrawCircle(c, r, new Color(0.12f, 0.09f, 0.03f, 0.92f));
+        Dot(ci, c, r + 4 * pulse, new Color(HudArt.Gold, 0.25f));
+        Dot(ci, c, r, new Color(0.12f, 0.09f, 0.03f, 0.92f));
         ci.DrawArc(c, r, 0, Mathf.Tau, 24, HudArt.Gold, 2, true);
         HudArt.Text(ci, "!", c, Big ? 30 : 17, HudArt.Gold, 0);
     }
@@ -326,8 +365,8 @@ public partial class MapView : Control
                 }
                 var c = ToScreen(e.GlobalPosition.X, e.GlobalPosition.Z);
                 if (!full.HasPoint(c)) continue;
-                ci.DrawCircle(c, r + 1.5f, new Color(0, 0, 0, 0.6f));
-                ci.DrawCircle(c, r, col);
+                Dot(ci, c, r + 1.5f, new Color(0, 0, 0, 0.6f));
+                Dot(ci, c, r, col);
             }
         }
 
