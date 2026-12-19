@@ -418,6 +418,21 @@ python vadi_yurunur.py vadi.json <aynı klasör> cikti/
 - Pazar meydanı `genel.yaml → pazar.alan` çokgenin içinde kalmalı; Tellal ve dirilme noktası da orada (`sehir`).
 - Görmek için: `godot --path client-godot -- --oto-test --meydan --sunucu=127.0.0.1`.
 
+## Kalenin ağaçlarına arka yüz (`kale_yaprak.py`)
+
+Meshy kalesinin ağaç ve çalıları ince, yer yer delik kabuk (bir kısmı meydan açılırken yarıdan kesildi). Kale tek yüz
+çizildiği için (`Kale/meshy_detay.gdshader`, cull_back) delikten bakınca ağacın içi boş, arkası görünür oluyordu. Araç
+yaprak renkli (zeytin yeşili) ve yerden 0,8 m'den yüksek üçgenlerin ters yüzlü kopyasını aynı parçaya ekler (~25 bin
+üçgen, kalenin %14'ü); bütün kaleyi iki yüzlü çizmekten ucuz. Yalnız numpy ve pillow ister (Blender gerekmez).
+
+```
+python3 kale_yaprak.py eski/vadi_kale.glb client-godot/Harita/vadi_kale.glb
+```
+
+- `kale_kur.py` ya da `kale_meydan.py` yeniden çalıştırılırsa bu da en sona çalıştırılır; işlenmiş dosyayı ikinci kez
+  işlemez (glb `extras.kale_yaprak`).
+- Gölgelendirici aynı yaprak rengi ölçüsüyle ağaçlara taş duvar yerine yaprak (çimen) ayrıntısı biner.
+
 ## İki ayaklı binek kuşu (`binek_kus.py`)
 
 `binek.py`'nin iki ayaklı sürümü: iki bacağı (uyluk, inik, ayak), gövde, boyun, baş, kuyruk ve iki kanadı iskeletler;
