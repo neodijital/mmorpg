@@ -35,7 +35,7 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   stat puanları, günde belirli sayıda rastgele saatte çıkan bosslar ve duyuruları. Hesapların hepsi sunucuda.
 - **Ekonomi (4. aşama):** Gold, canavardan düşen ve sadece kesenin açabildiği sandıklar (Gold + eşya, küçük şansla nadir eşya),
   çanta (30 yuva) ve takılı eşyalar (silah, zırh, kask, eldiven, çizme, 2 yüzük, 2 küpe, kemer, kolye),
-  şehirdeki Tüccar (iksir/eşya al-sat) ve oyuncular arası merkezi Pazar (ilan ver, ara, satın al, %2 vergi;
+  şehirdeki Tüccar (iksir/eşya al-sat) ve oyuncular arası merkezi Pazar (ilan ver, ara, satın al; ilan ücretsiz, satışta %5 vergi;
   satıcı çevrimdışıyken satılırsa Gold'u sonraki girişte gelir).
 - **Arazi ve kale (0.10.0):** haritalarda tepeler, kenarları çeviren dağlar, iç dağlar, yaylalar/uçurumlar (Kanyon) ve
   çukurlar (Bataklık). Yükseklik ve "yürünemez" yerler sunucuda ve istemcide aynı formülle hesaplanır
@@ -147,15 +147,15 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   tek seferde yapılır ve iki karakter aynı veritabanı işleminde yazılır (eşya çoğalmaz, kaybolmaz; vergi yok). Çantada yer
   yoksa ya da teklif edilen eşya çantada değiştiyse takas olmaz, pencere açık kalır. Ana şehirde ve geçitle gidilen bütün
   haritalarda, ırk fark etmeden yapılır; etkinlik haritalarında, ölüyken, 12 m'den uzakta olmaz. Uzaklaşan, ölen, bağlantısı
-  kopan olursa takas kapanır, kimseden bir şey eksilmez. **Güven şartı (0.84.0):** 20. seviyenin altındaki karakter takas
+  kopan olursa takas kapanır, kimseden bir şey eksilmez. **Güven şartı (0.86.0):** 20. seviyenin altındaki karakter takas
   isteği gönderemez ve kabul edemez; toplam 10 saat oynamamış karakter takasa eşya koyabilir ama Gold koyamaz ve takasta
   Gold varsa kabul edemez (nedeni pencerede kırmızıyla yazar). Oyun süresi karakter başına `characters.play_seconds`'ta
   birikir (göç 0009). Bir tarafın verdiği Gold 1.000.000 ya da üstündeyse, veya nadir/unique ya da +7 ve üstü eşya geçiyorsa
   sunucu loguna `BÜYÜK TAKAS` satırı düşer (iki karakter, hesap yaşı, Gold, eşyalar). Ortak banka bu kurallara girmez.
-  Takas için istemci 8 (0.84.0) gerekir. Ayarlar `genel.yaml → takas` (`mesafe`, `davet_suresi`, `en_fazla_esya`,
+  Takas için istemci 8 (0.86.0) gerekir. Ayarlar `genel.yaml → takas` (`mesafe`, `davet_suresi`, `en_fazla_esya`,
   `guven.en_az_seviye`, `guven.en_az_oyun_saati`, `buyuk_takas_gold`, `buyuk_takas_arti`). Kod:
   `server/internal/game/trade.go`, `client-godot/Scripts/UI/TradeWindow.cs`.
-- **Arkadaşlar ve posta (0.85.0):** Menü → **Arkadaşlar**: en fazla 50 arkadaş. İstek yalnız çevrimiçi ve aynı ırktan
+- **Arkadaşlar ve posta (0.89.0):** Menü → **Arkadaşlar**: en fazla 50 arkadaş. İstek yalnız çevrimiçi ve aynı ırktan
   oyuncuya gider (pencerede adı yazıp **İstek Gönder**, ya da oyuncuya dokunup **Arkadaş ekle**); karşı tarafa Kabul/Reddet
   paneli çıkar, 60 sn içinde cevaplanmazsa düşer (bekleyen istekler pencerede de görünür). Kabul edince ikisinin listesine de
   yazılır, **Çıkar** ikisinden de siler. Listede çevrimiçi noktası, seviye, sınıf ve harita (çevrimdışıysa son bilinen) görünür;
@@ -172,7 +172,7 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   bir daha dönmez, süresi dolmaz); eksiz posta 30 günde silinir. Yeni posta gelince ekranda küçük bildirim çıkar, Menü
   butonunda okunmamış posta sayısı, menüdeki Posta kutucuğunda "N yeni" rozeti yanar (girişte de). Bütün postalar oyun
   sunucusunun belleğinde durur (açılışta yüklenir); arkadaşlar ve engeller girişte okunur. Tablolar `character_friends`,
-  `character_blocks`, `mail` (göç 0011). İstemci 9 (0.85.0) gerekir; eskilere istek ve posta bildirimi gitmez, posta kutuda
+  `character_blocks`, `mail` (göç 0011). İstemci 10 (0.89.0) gerekir; eskilere istek ve posta bildirimi gitmez, posta kutuda
   bekler. Ayarlar `genel.yaml → arkadas` (`en_fazla`, `davet_suresi`, `en_fazla_engel`) ve `posta` (`konu_harf`,
   `mesaj_harf`, `en_fazla_esya`, `ucret`, `ucret_yuzde`, `saklama_gun`, `kutu`). Kod: `server/internal/game/social.go`,
   `mail.go`, `server/internal/store/social.go`, `client-godot/Scripts/UI/SocialWindows.cs`. Deneme: `go test ./internal/game
@@ -389,6 +389,29 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   ortalanır, üstüne turnuva ekipmanı (+7075 can, +205 saldırı, +83 zırh → 9000 / 400 / 200; mana 986). Maçta herkese
   aynı sayıda iksir verilir (5 Dev Can İksiri, 5 Büyük Mana İksiri; çantadakiler kullanılmaz), düello skill'leri mana
   harcar (15–80). Ayarlar `server/data/duello.yaml` → `degerler`, `iksir`.
+- **Klan (lonca), ilk aşama (0.87.0, Yavuz 19.12.2026):** değerler [server/data/klanlar.yaml](server/data/klanlar.yaml)
+  ("Claude önerisi 19.12.2026, iç testte ayarlanacak"), kod `server/internal/game/clan.go`, kayıt `0010_klanlar.sql`
+  (`clans`, `clan_members`). Klan savaşı ve kale bu aşamada yok.
+  - Kurma: en az 20. seviye, 1.000.000 Gold (oyundan silinir). Ad 3-16 harf; harf, rakam, kelimeler arasında tek boşluk;
+    benzersiz (büyük/küçük ve Türkçe harf farkı sayılmaz: "Işık" = "Isik"). Klan kurucunun ırkına bağlanır, karakter tek klanda olur.
+  - Roller: Lider, Yardımcı (en çok 3), Üye. Lider ve Yardımcı davet eder (davet edilen çevrimiçi, aynı ırktan, istemcisi 9+;
+    60 sn içinde kabul). Lider herkesi, Yardımcı yalnız Üyeleri çıkarır (çevrimdışı üye de çıkarılır). Rol verme ve liderliği
+    devretme yalnız Liderde (eski lider yer varsa Yardımcı olur). Lider devretmeden ayrılamaz, tek kalınca klanı dağıtır.
+  - Kendi isteğiyle ayrılan 24 saat klana giremez ve klan kuramaz; çıkarılana ve dağılan klanın liderine bekleme yok.
+  - Seviye 1-5: üye yeri 20/25/30/35/40, toplam XP 0/2.000/8.000/25.000/60.000. XP yalnız bağışla gelir.
+  - Bağış: günde 3 kez (gün `gorevler.yaml → sifirlama_saati`'nde değişir), her seferinde kademe seçilir: 10.000 Gold → 10 XP
+    + 10 klan parası, 50.000 → 50 + 55, 200.000 → 200 + 240. Gold oyundan silinir. Klan parası karakterin
+    `progress → klan`'ında durur, klandan ayrılınca kalır.
+  - Klan dükkânı (klan parası, kişi başı haftalık, pazartesi sıfırlanır): Büyük Can/Mana İksiri ×50 (20, haftada 5, klan sv 1),
+    Dev Can/Mana İksiri ×20 (25, 5, sv 2), Bronz Kutu (15, 5, sv 2), Gümüş Kutu (60, 2, sv 3), Altın Kutu (250, 1, sv 5).
+    Parşömen, Koruma Tılsımı ve SC satılamaz (veri yüklenirken denetlenir).
+  - Protokol: `ClanInfo` ve `Clan*Request` paketleri (Envelope 260-271), `CHAT_CLAN` (sohbette `/k mesaj`),
+    `EntityInfo.clan` (adın altında klan adı). Klanı bilen en eski istemci 9 (`clanMinClient`); eskisine klan paketi gitmez.
+  - Bellekteki hâl esastır: açılışta `LoadClans` okur (karakteri silinmiş üyelikleri ve boş klanları siler, lidersiz klana
+    lider atar); her değişiklik, Gold'u düşen karakterle tek işlemde yazılır.
+  - GM denemesi: `/klanxp 5000` (klanına XP), `/klanpara 1000` (klan paranı ayarlar).
+  - Testler: `go test ./internal/game -run Clan` (kurma, davet, ayrılma ve bekleme, roller ve çıkarma, bağış sınırı,
+    dükkân sınırı, klan sohbeti, açılışta yükleme).
 - **Yavuz'un Tripo modelleri: yaratık, silah, süs (0.69.0, 18.12.2026):** Canavarlar: taş golem Kömür Golemi, Lav Golemi,
   Lav Devi ve Volkan Devi'nin (renk tonlarıyla), ogre Kül Devi'nin, kobra Su Yılanı'nın modeli oldu. Silahlar: Rünlü Kılıç,
   Akrep İğnesi Hançer, Efsane Suikastçı Hançeri (çevik silahı), Usta Çekici Topuz, Altın Kakmalı Topuz ve Cadı Asası

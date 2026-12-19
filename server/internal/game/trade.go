@@ -29,7 +29,7 @@ import (
 // varsa kabul edemez; nedeni pencerede yazar (TradeState.gold_lock). Büyük takaslar (buyuk_takas_gold ya da
 // nadir/unique/+buyuk_takas_arti eşya) sunucu loguna "BÜYÜK TAKAS" satırıyla düşer. Ortak banka bu kurallara girmez.
 
-// tradeMinClient: güven şartını (gold_lock) gösterebilen en eski istemci (Settings.ClientVersion, 0.84.0).
+// tradeMinClient: güven şartını (gold_lock) gösterebilen en eski istemci (Settings.ClientVersion, 0.86.0).
 const tradeMinClient = 8
 
 type tradeOffer struct {

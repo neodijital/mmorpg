@@ -59,6 +59,11 @@ type MarketOp struct {
 	BlockDels   []BlockPair
 	Mails       []Mail // eklenen ya da değişen postalar (tam hâli)
 	DeleteMails []int64
+	// Klanlar (clan.go): eklenen/değişen klanlar ve üyelikler, silinen üyelikler (karakter numarası) ve dağılan klanlar.
+	ClanSaves         []ClanRow
+	ClanMemberSaves   []ClanMemberRow
+	ClanMemberDeletes []int64
+	ClanDeletes       []int64
 }
 
 // WorldKV: world_state tablosunda bir anahtar ve JSON değeri.
@@ -162,7 +167,10 @@ func (s *Store) ApplyMarketOp(ctx context.Context, op *MarketOp) error {
 				return err
 			}
 		}
-		return applySocial(ctx, tx, op)
+		if err := applySocial(ctx, tx, op); err != nil {
+			return err
+		}
+		return applyClanOp(ctx, tx, op)
 	})
 }
 

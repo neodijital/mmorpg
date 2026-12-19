@@ -25,9 +25,9 @@ import (
 // Arkadaşlar ve engeller girişte veritabanından okunur (Server.enterWorld) ve oyuncunun üstünde tutulur;
 // değişiklikler saver'dan MarketOp ile yazılır.
 
-// socialMinClient: arkadaş listesini ve postayı bilen en eski istemci (Settings.ClientVersion, 0.85.0).
+// socialMinClient: arkadaş listesini ve postayı bilen en eski istemci (Settings.ClientVersion, 0.89.0).
 // Daha eskilere istek ve posta bildirimi gönderilmez; onlara gelen posta kutuda bekler.
-const socialMinClient = 9
+const socialMinClient = 10
 
 // friendInfo: arkadaşın çevrimdışıyken gösterilen son bilinen hâli.
 type friendInfo struct {

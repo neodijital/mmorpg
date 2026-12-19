@@ -51,6 +51,7 @@ type Entity struct {
 	// EffectPaused: Effects ile aynı sırada Büyü Bozma'nın bitişi (etkisiz değilse sıfır; hiçbiri değilse nil).
 	EffectPaused []time.Time
 	Wares        []*pb.StallWare // pazar tezgâhının vitrini: satılan ilk 4 mal (stalls.go)
+	Clan         string          // oyuncunun klanının adı (clan.go; klansızsa boş)
 
 	lookDirty bool // görünüşü (silahı) değişti: görenlere spawns ile yeniden gönderilir
 	dirty     bool // bu tick'te hareket etti mi
@@ -73,6 +74,7 @@ func (e *Entity) info() *pb.EntityInfo {
 		EffectMs:       msLeft(e.EffectEnds),
 		EffectPausedMs: msLeft(e.EffectPaused),
 		StallWares:     e.Wares,
+		Clan:           e.Clan,
 	}
 }
 
@@ -255,6 +257,11 @@ type World struct {
 	partyInvites map[int64]partyInvite // davet edilen karakter → bekleyen davet
 	nextPartyID  int64
 
+	clans       map[int64]*Clan      // klan numarası → klan (bkz. clan.go)
+	clanByChar  map[int64]*Clan      // karakter → klanı
+	clanInvites map[int64]clanInvite // davet edilen karakter → bekleyen klan daveti
+	nextClanID  int64
+
 	trades       map[int64]*Trade      // karakter → içinde olduğu takas (bkz. trade.go)
 	tradeInvites map[int64]tradeInvite // istek gelen karakter → bekleyen takas isteği
 
@@ -315,6 +322,9 @@ func NewWorld(cfg WorldConfig, saver *Saver, stats *Stats, log *slog.Logger) *Wo
 		parties:       make(map[int64]*Party),
 		partyByChar:   make(map[int64]*Party),
 		partyInvites:  make(map[int64]partyInvite),
+		clans:         make(map[int64]*Clan),
+		clanByChar:    make(map[int64]*Clan),
+		clanInvites:   make(map[int64]clanInvite),
 		trades:        make(map[int64]*Trade),
 		tradeInvites:  make(map[int64]tradeInvite),
 		friendInvites: make(map[int64]map[int64]time.Time),
@@ -476,6 +486,7 @@ func (w *World) join(e evJoin) joinResult {
 	w.attach(p, e.conn)
 	w.applyDeliveries(p, e.deliveries)
 	w.socialOnJoin(p)
+	w.clanOnJoin(p)
 	if w.stalls[ch.ID] != nil {
 		w.syncStall(ch.ID) // seviyesi değişmiş olabilir
 	}
@@ -592,6 +603,7 @@ func (w *World) removePlayer(p *Player, reason string) {
 		p.conn = nil
 	}
 	w.partyOnRemove(p)
+	w.clanOnRemove(p)
 	w.tradeOnRemove(p)
 	w.socialOnRemove(p)
 	w.duelOnRemove(p) // maçtaysa maçı bırakır, maçtan önceki hâline döner (kaydedilmeden önce)
@@ -743,6 +755,26 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 		w.handleMailTake(p, m.MailTakeReq)
 	case *pb.Envelope_MailDeleteReq:
 		w.handleMailDelete(p, m.MailDeleteReq)
+	case *pb.Envelope_ClanInfoReq:
+		w.handleClanInfo(p)
+	case *pb.Envelope_ClanCreateReq:
+		w.handleClanCreate(p, m.ClanCreateReq)
+	case *pb.Envelope_ClanInviteReq:
+		w.handleClanInvite(p, m.ClanInviteReq)
+	case *pb.Envelope_ClanInviteReply:
+		w.handleClanInviteReply(p, m.ClanInviteReply)
+	case *pb.Envelope_ClanLeaveReq:
+		w.handleClanLeave(p)
+	case *pb.Envelope_ClanDisbandReq:
+		w.handleClanDisband(p)
+	case *pb.Envelope_ClanKickReq:
+		w.handleClanKick(p, m.ClanKickReq)
+	case *pb.Envelope_ClanRoleReq:
+		w.handleClanRole(p, m.ClanRoleReq)
+	case *pb.Envelope_ClanDonateReq:
+		w.handleClanDonate(p, m.ClanDonateReq)
+	case *pb.Envelope_ClanShopBuyReq:
+		w.handleClanShopBuy(p, m.ClanShopBuyReq)
 	}
 }
 
@@ -884,6 +916,8 @@ func (w *World) handleChat(p *Player, req *pb.ChatSend) {
 		}
 	case pb.ChatChannel_CHAT_PARTY:
 		w.partyChat(p, msg)
+	case pb.ChatChannel_CHAT_CLAN:
+		w.clanChat(p, msg)
 	}
 }
 

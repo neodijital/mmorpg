@@ -1409,6 +1409,7 @@ type Data struct {
 
 	Binek MountData // binekler.yaml (binek.go)
 	Duel  *Duel     // duello.yaml (duello.go)
+	Klan  Clan      // klanlar.yaml (klan.go)
 
 	// XPForLevel[L] = L. seviyeyi bitirmek için gereken XP (L = 1..MaxLevel-1).
 	XPForLevel []int64
@@ -2269,6 +2270,7 @@ func Load(dir string) (*Data, error) {
 	d.loadMounts(bad)
 	d.loadDuel(bad)
 	d.loadMergeAndSets(bad)
+	d.loadClans(bad)
 	d.loadMapQuests(qf.HaritaGorevleri, bad)
 
 	if len(errs) > 0 {

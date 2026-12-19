@@ -9,11 +9,11 @@ public static class Settings
     public const string DefaultServerHost = "185.210.93.176";
     public const int LoginPort = 7000;
     /// Sunucudaki min_client_version'dan küçükse giriş reddedilir.
-    public const int ClientVersion = 9; // 9: arkadaş listesi ve posta (sunucu socialMinClient); 8: takas güven şartı (TradeState.gold_lock, sunucu tradeMinClient); 7: düelloda maç iksirleri; 6: Düello Sezonu ve Etkinlikler penceresi (duelMinClient); 2: geçitler ve çoklu harita (sunucu gateMinClient); 3: arazi (sunucu terrainMinClient); 4: geçit listesi (gateListMinClient); 5: etkinlik duyurusu (duyuruMinClient)
+    public const int ClientVersion = 10; // 10: arkadaş listesi ve posta (sunucu socialMinClient); 9: klan (sunucu clanMinClient); 8: takas güven şartı (PR 126); 7: düelloda maç iksirleri; 6: Düello Sezonu ve Etkinlikler penceresi (duelMinClient); 2: geçitler ve çoklu harita (sunucu gateMinClient); 3: arazi (sunucu terrainMinClient); 4: geçit listesi (gateListMinClient); 5: etkinlik duyurusu (duyuruMinClient)
     /// Uygulama sürümü. export_presets.cfg'deki version/code ve version/name ile AYNI olmalı;
     /// açılışta sunucudaki (server/guncelleme) APK'nın kodu bundan büyükse "Güncelle" sorulur.
-    public const int AppVersionCode = 89;
-    public const string AppVersionName = "0.85.0";
+    public const int AppVersionCode = 93;
+    public const string AppVersionName = "0.89.0";
 
     const string Path = "user://ayarlar.cfg";
     static ConfigFile _cfg;
@@ -72,6 +72,18 @@ public static class Settings
             else Cfg.SetValue("grafik", "otomatik_fps", value);
             Cfg.Save(Path);
         }
+    }
+
+    /// Boşta pil ekranı (PilEkrani.cs): bu kadar dakika girdi yoksa açılır; 0 = kapalı. Seçenekler 0/1/2/5, varsayılan 2.
+    public static int BostaPilDakika
+    {
+        get
+        {
+            var v = Cfg.GetValue("pil", "bosta_dk", PilEkrani.VarsayilanDakika);
+            int dk = v.VariantType == Variant.Type.Int ? (int)v : PilEkrani.VarsayilanDakika;
+            return System.Array.IndexOf(PilEkrani.Secenekler, dk) >= 0 ? dk : PilEkrani.VarsayilanDakika;
+        }
+        set { Cfg.SetValue("pil", "bosta_dk", value); Cfg.Save(Path); }
     }
 
     /// Karakterin skill/iksir yuvalarının dizilişi (HudScreen: "skill:ates_topu", "iksir_can", "" ...).
