@@ -285,6 +285,8 @@ pvp:
   # PvP haritasında oyuncunun KENDİNE yaptığı iyileştirme ve kalkan, iyilestirme_carpani'nın üstüne bununla da
   # çarpılır; dosta yapılan değişmez. (Şifa Sağlıkçı 1'e 1'de herkesi yeniyordu.)
   kendine_iyilestirme_carpani: 0.6  # Claude önerisi 19.12.2026 (Yavuz onayı: dene), iç testte ayarlanacak
+  # Güç topuzlu Atak Sağlıkçısı'nda yukarıdakinin yerine bu kullanılır (0.6 ile 1'e 1 toplam galibiyeti %8'e düşmüştü).
+  kendine_iyilestirme_guc_silahi: 0.8  # Yavuz kararı 19.12.2026
   # Uzun dövüşte iyileştirme azalması (PvP haritasında, iyileştirme ve kalkanlara): dövüşün baslangic_dk'sı
   # dolunca dakika_basina kadar azalır, sonraki her tam dakikada bir o kadar daha (2. dk %6, 3. dk %12...;
   # en fazla %100). Dövüş dışına çıkınca (yenilenme.dovus_disi_sure) sıfırlanır.
