@@ -236,7 +236,35 @@ public partial class ActionButton : Control
         if (_pressedAnim > 0) _pressedAnim = Mathf.Max(0, _pressedAnim - (float)delta * 6);
         if (_flash > 0) _flash = Mathf.Max(0, _flash - (float)delta * 2.2f);
         _pulse = (_pulse + (float)delta) % 1000f;
-        QueueRedraw();
+        // Telefon için: yalnız görünüş değişince ya da bir animasyon sürerken yeniden çiz (önceden 11 yuvanın
+        // hepsi her karede baştan çiziliyordu). Alanlar dışarıdan doğrudan yazıldığı için durum burada karşılaştırılır;
+        // gözden kaçan bir değişiklik olursa diye en geç yarım saniyede bir yine çizilir.
+        _sinceDraw += delta;
+        bool animating = _pressedAnim > 0 || _flash > 0 || Highlight || (Style == Kind.Attack && Active);
+        if (animating || _sinceDraw >= 0.5 || StateChanged())
+        {
+            _sinceDraw = 0;
+            QueueRedraw();
+        }
+    }
+
+    double _sinceDraw;
+    Kind _dStyle;
+    string _dIcon, _dText, _dSlot, _dBadge, _dCooldownText;
+    float _dCooldown = -1;
+    bool _dLocked, _dNoMana, _dActive, _dHighlight;
+
+    /// Çizimi etkileyen alanlardan biri son çizimden beri değişti mi? (Değiştiyse yeni değerleri saklar.)
+    bool StateChanged()
+    {
+        if (_dStyle == Style && _dIcon == Icon && _dText == Text && _dSlot == Slot && _dBadge == Badge &&
+            _dCooldownText == CooldownText && _dCooldown == Cooldown && _dLocked == Locked && _dNoMana == NoMana &&
+            _dActive == Active && _dHighlight == Highlight)
+            return false;
+        _dStyle = Style; _dIcon = Icon; _dText = Text; _dSlot = Slot; _dBadge = Badge;
+        _dCooldownText = CooldownText; _dCooldown = Cooldown; _dLocked = Locked; _dNoMana = NoMana;
+        _dActive = Active; _dHighlight = Highlight;
+        return true;
     }
 
     public override void _Draw()

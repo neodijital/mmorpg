@@ -1037,10 +1037,23 @@ public partial class HudScreen : UiScreen
         var me = Client.Me;
         if (me != null)
         {
-            _hp.Set(me.MaxHp > 0 ? (float)me.Hp / me.MaxHp : 0, $"{me.Hp} / {me.MaxHp}");
-            _mp.Set(me.MaxMp > 0 ? (float)me.Mp / me.MaxMp : 0, $"{me.Mp} / {me.MaxMp}");
-            float xp = me.ExpNext > 0 ? (float)me.Exp / me.ExpNext : 1;
-            _xp.Set(xp, $"Sv {me.Level}   EXP %{xp * 100:0.00}");
+            // Yazılar yalnız değer değişince yeniden üretilir (her karede yeni metin telefonda çöp toplayıcıyı yorar).
+            if (me.Hp != _shownHp || me.MaxHp != _shownMaxHp)
+            {
+                _shownHp = me.Hp; _shownMaxHp = me.MaxHp;
+                _hp.Set(me.MaxHp > 0 ? (float)me.Hp / me.MaxHp : 0, $"{me.Hp} / {me.MaxHp}");
+            }
+            if (me.Mp != _shownMp || me.MaxMp != _shownMaxMp)
+            {
+                _shownMp = me.Mp; _shownMaxMp = me.MaxMp;
+                _mp.Set(me.MaxMp > 0 ? (float)me.Mp / me.MaxMp : 0, $"{me.Mp} / {me.MaxMp}");
+            }
+            if (me.Exp != _shownExp || me.ExpNext != _shownExpNext || me.Level != _shownXpLevel)
+            {
+                _shownExp = me.Exp; _shownExpNext = me.ExpNext; _shownXpLevel = me.Level;
+                float xp = me.ExpNext > 0 ? (float)me.Exp / me.ExpNext : 1;
+                _xp.Set(xp, $"Sv {me.Level}   EXP %{xp * 100:0.00}");
+            }
             _death.Visible = me.Dead && !Client.InDuel; // maçta yenilen dirilmez, maç bitince eski hâliyle döner
             if (me.Dead) _deathText.Text = "Bulunduğun bölgenin girişinde dirilirsin (şehirdeysen şehirde). Kaybettiğin XP geri gelmez.";
             if (me.Level != _lastLevel) SetupSkills(me.Level);
@@ -1054,12 +1067,22 @@ public partial class HudScreen : UiScreen
         _lastTargetId = tid;
         if (t != null)
         {
-            string lvl = t.Level > 0 ? $"Sv {t.Level}  " : "";
-            _targetName.Text = lvl + t.DisplayName;
-            _targetName.AddThemeColorOverride("font_color", t.Kind == EntityKind.Monster ? new Color(1f, 0.75f, 0.6f) : UiTheme.Text);
+            // Ad ve renk yalnız hedef, seviye ya da ad değişince (tema rengi ezmek her karede yeniden düzen ister).
+            if (newTarget || t.Level != _shownTargetLevel || t.DisplayName != _shownTargetName)
+            {
+                _shownTargetLevel = t.Level;
+                _shownTargetName = t.DisplayName;
+                string lvl = t.Level > 0 ? $"Sv {t.Level}  " : "";
+                _targetName.Text = lvl + t.DisplayName;
+                _targetName.AddThemeColorOverride("font_color", t.Kind == EntityKind.Monster ? new Color(1f, 0.75f, 0.6f) : UiTheme.Text);
+            }
             // Oyuncunun canı sayıyla yazılmaz: sadece çubuğun doluluğu (canavarda sayı kalır).
-            bool sayi = t.MaxHp > 0 && t.Kind != EntityKind.Player;
-            _targetHp.Set(t.MaxHp > 0 ? (float)t.Hp / t.MaxHp : 0, sayi ? $"{t.Hp} / {t.MaxHp}" : "");
+            if (newTarget || t.Hp != _shownTargetHp || t.MaxHp != _shownTargetMaxHp)
+            {
+                _shownTargetHp = t.Hp; _shownTargetMaxHp = t.MaxHp;
+                bool sayi = t.MaxHp > 0 && t.Kind != EntityKind.Player;
+                _targetHp.Set(t.MaxHp > 0 ? (float)t.Hp / t.MaxHp : 0, sayi ? $"{t.Hp} / {t.MaxHp}" : "");
+            }
             if (newTarget) _targetHp.Snap();
             _targetCc.Set(t.Effects, t.Sureler);
         }
@@ -1096,7 +1119,7 @@ public partial class HudScreen : UiScreen
             if (!_barEditor.Visible) b.Highlight = aiming != null && a == SkillAction(aiming.Id);
             if (pc != null && (a == PotHp || a == PotMp))
             {
-                b.Badge = pc.PotionCount(a == PotHp).ToString();
+                b.Badge = Num(pc.PotionCount(a == PotHp));
                 continue;
             }
             var sk = SlotSkill(i);
@@ -1110,9 +1133,28 @@ public partial class HudScreen : UiScreen
             {
                 var (lockBadge, _) = GameDB.SkillLock(sk, me?.Level ?? 1);
                 b.Locked = lockBadge != "";
-                b.Badge = lockBadge != "" ? lockBadge : $"{sk.Mp} MP";
+                b.Badge = lockBadge != "" ? lockBadge : MpText(sk.Mp);
             }
         }
+    }
+
+    // Son gösterilen değerler (UpdateCombat yalnız değişince yazı üretir). -1: henüz gösterilmedi.
+    int _shownHp = -1, _shownMaxHp = -1, _shownMp = -1, _shownMaxMp = -1, _shownXpLevel = -1;
+    long _shownExp = -1, _shownExpNext = -1;
+    int _shownTargetLevel = -1, _shownTargetHp = -1, _shownTargetMaxHp = -1;
+    string _shownTargetName;
+
+    // Yuva rozetleri ("12", "30 MP") her karede yeniden üretilmesin diye önbellek.
+    static readonly Dictionary<int, string> NumCache = new Dictionary<int, string>(), MpCache = new Dictionary<int, string>();
+    static string Num(int n)
+    {
+        if (!NumCache.TryGetValue(n, out var s)) NumCache[n] = s = n.ToString();
+        return s;
+    }
+    static string MpText(int mp)
+    {
+        if (!MpCache.TryGetValue(mp, out var s)) MpCache[mp] = s = mp + " MP";
+        return s;
     }
 
     bool CanInvite(RemoteEntity t)

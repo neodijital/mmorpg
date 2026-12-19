@@ -1,0 +1,36 @@
+# İstemci derleme kontrolü: client-godot/ değişen her PR'da C# kodunu derler (APK üretmez, ~1-2 dk).
+# Derlenmeyen kod main'e birleşmeden görülsün diye. APK yalnız main'e birleşince apk.yml ile derlenir.
+name: İstemci derleme kontrolü
+
+on:
+  pull_request:
+    paths:
+      - "client-godot/**/*.cs"
+      - "client-godot/*.csproj"
+      - "client-godot/*.sln"
+      - ".github/workflows/derleme.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: derleme-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  derle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: client-godot   # yalnız istemci; görseller dahil ama sunucu/araçlar inmez
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: C# derle (Godot.NET.Sdk)
+        working-directory: client-godot
+        run: dotnet build Mmorpg.csproj -c Debug -nologo
