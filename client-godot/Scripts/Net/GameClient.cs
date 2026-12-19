@@ -72,6 +72,12 @@ namespace Mmo.Net
         public event Action<PartyInvite> OnPartyInvite;
         public bool InParty => Party != null && Party.Members.Count > 0;
 
+        /// Klan (0.87.0, sunucu clan.go): son ClanInfo (Klan Bilgisi açılınca ve klan değişince gelir).
+        public ClanInfo Clan { get; private set; }
+        public event Action<ClanInfo> OnClanInfo;
+        public event Action<ClanInvite> OnClanInvite;
+        public bool InClan => Clan != null && Clan.InClan;
+
         /// Takas: açık takasın son durumu (Trade null ya da Open false = takasta değilsin).
         public TradeState Trade { get; private set; }
         public event Action<TradeState> OnTradeState;
@@ -265,6 +271,23 @@ namespace Mmo.Net
         public void ClaimQuest(string questId) =>
             SendGame(new Envelope { ClaimQuestReq = new ClaimQuestRequest { QuestId = questId } });
 
+        // ---- Klan ----
+        public void ClanInfoReq() => SendGame(new Envelope { ClanInfoReq = new ClanInfoRequest() });
+        public void ClanCreate(string name) => SendGame(new Envelope { ClanCreateReq = new ClanCreateRequest { Name = name ?? "" } });
+        public void ClanInviteByName(string name) =>
+            SendGame(new Envelope { ClanInviteReq = new ClanInviteRequest { TargetName = name ?? "" } });
+        public void ClanInviteById(uint entityId) =>
+            SendGame(new Envelope { ClanInviteReq = new ClanInviteRequest { TargetId = entityId } });
+        public void ReplyClan(string clanName, bool accept) =>
+            SendGame(new Envelope { ClanInviteReply = new ClanInviteReply { ClanName = clanName ?? "", Accept = accept } });
+        public void ClanLeave() => SendGame(new Envelope { ClanLeaveReq = new ClanLeaveRequest() });
+        public void ClanDisband() => SendGame(new Envelope { ClanDisbandReq = new ClanDisbandRequest() });
+        public void ClanKick(long charId) => SendGame(new Envelope { ClanKickReq = new ClanKickRequest { CharacterId = charId } });
+        public void ClanSetRole(long charId, ClanRole role) =>
+            SendGame(new Envelope { ClanRoleReq = new ClanRoleRequest { CharacterId = charId, Role = role } });
+        public void ClanDonate(int tier) => SendGame(new Envelope { ClanDonateReq = new ClanDonateRequest { Tier = tier } });
+        public void ClanShopBuy(string id) => SendGame(new Envelope { ClanShopBuyReq = new ClanShopBuyRequest { Id = id ?? "" } });
+
         public void PartyInviteByName(string name) =>
             SendGame(new Envelope { PartyInviteReq = new PartyInviteRequest { TargetName = name ?? "" } });
         public void PartyInviteById(uint entityId) =>
@@ -418,7 +441,9 @@ namespace Mmo.Net
                     UnreadMail = 0;
                     OnMailNotice?.Invoke(new MailNotice());
                     Data = env.GameData;
+                    Clan = null; // klan bilgisi aşağıdaki istekle gelir (başın üstündeki klan adı için)
                     OnGameData?.Invoke(Data);
+                    ClanInfoReq();
                     break;
                 case Envelope.PayloadOneofCase.PlayerState:
                     Me = env.PlayerState;
@@ -461,6 +486,11 @@ namespace Mmo.Net
                     OnPartyState?.Invoke(Party);
                     break;
                 case Envelope.PayloadOneofCase.PartyInvite: OnPartyInvite?.Invoke(env.PartyInvite); break;
+                case Envelope.PayloadOneofCase.ClanInfo:
+                    Clan = env.ClanInfo;
+                    OnClanInfo?.Invoke(env.ClanInfo);
+                    break;
+                case Envelope.PayloadOneofCase.ClanInvite: OnClanInvite?.Invoke(env.ClanInvite); break;
                 case Envelope.PayloadOneofCase.TradeInvite: OnTradeInvite?.Invoke(env.TradeInvite); break;
                 case Envelope.PayloadOneofCase.TradeState:
                     Trade = env.TradeState;

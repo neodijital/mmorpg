@@ -50,6 +50,8 @@ public partial class HudScreen : UiScreen
     public PartyFrame PartyFrame { get; private set; }
     public PartyInvitePanel PartyInvite { get; private set; }
     public PartyWindow Party { get; private set; }
+    public ClanWindow Clan { get; private set; }
+    public ClanInvitePanel ClanInvite { get; private set; }
     public TradeWindow Trade { get; private set; }
     public TradeInvitePanel TradeInvite { get; private set; }
     public FriendsWindow Friends { get; private set; }
@@ -74,7 +76,7 @@ public partial class HudScreen : UiScreen
     UiBar _targetHp;
     KontrolSatiri _targetCc, _myCc;
     BuffSatiri _myBuffs;
-    Button _partyInviteBtn, _tradeBtn, _friendBtn;
+    Button _partyInviteBtn, _tradeBtn, _clanInviteBtn, _friendBtn;
     Control _death;
     Label _deathText;
     IconButton _statsBtn;
@@ -191,6 +193,7 @@ public partial class HudScreen : UiScreen
         Kahya = AddWindow(new KahyaWindow { Name = "Kahya" });
         Quests = AddWindow(new QuestLogWindow { Name = "Gorevler" });
         Party = AddWindow(new PartyWindow { Name = "Parti" });
+        Clan = AddWindow(new ClanWindow { Name = "Klan" });
         // Parti listesi: sağda, küçük haritanın solunda (skill bölümünün üstü), üst üste en fazla 8 satır.
         PartyFrame = new PartyFrame { Name = "PartiListesi" };
         AddChild(PartyFrame);
@@ -244,6 +247,9 @@ public partial class HudScreen : UiScreen
         PartyInvite = new PartyInvitePanel { Name = "PartiDaveti" };
         AddChild(PartyInvite);
         UiKit.CenterAt(PartyInvite, 0.5f, 0.3f);
+        ClanInvite = new ClanInvitePanel { Name = "KlanDaveti" };
+        AddChild(ClanInvite);
+        UiKit.CenterAt(ClanInvite, 0.5f, 0.3f);
         TradeInvite = new TradeInvitePanel { Name = "TakasIstegi" };
         AddChild(TradeInvite);
         UiKit.CenterAt(TradeInvite, 0.5f, 0.3f);
@@ -309,7 +315,7 @@ public partial class HudScreen : UiScreen
         _gameMenu.OnSettings = OpenSettings;
         _gameMenu.OnPhoto = () => { CloseWindows(); FotoModu.Instance?.Ac(); };
 
-        _touch.Blockers.AddRange(new Control[] { _playerPanel, Chat, _topRight, _miniMap, _questTracker, _worldMap, _gameMenu, _death, Popup, _barEditor, _editBar, _modeSwitch, _settings, PartyInvite, _partyInviteBtn, TradeInvite, _tradeBtn, FriendInvite, _friendBtn });
+        _touch.Blockers.AddRange(new Control[] { _playerPanel, Chat, _topRight, _miniMap, _questTracker, _worldMap, _gameMenu, _death, Popup, _barEditor, _editBar, _modeSwitch, _settings, PartyInvite, _partyInviteBtn, TradeInvite, _tradeBtn, ClanInvite, _clanInviteBtn, FriendInvite, _friendBtn });
         _touch.Blockers.Add(PartyFrame);
         foreach (var w in _windows) _touch.Blockers.Add(w);
         _touch.HitBlockers.Add(EventJoin.HitTest);
@@ -338,6 +344,8 @@ public partial class HudScreen : UiScreen
             if (st.Active != _duelBar || st.Active) SetupSkills(Client.Me?.Level ?? 1);
         };
         _gameMenu.OnEvents = () => { CloseWindows(); Events.Request(); };
+        _gameMenu.OnClan = () => { CloseWindows(); Clan.Request(); };
+        Client.OnClanInvite += inv => ClanInvite.Show(inv);
         Client.OnEventNotice += n => Ticker.Enqueue(n.Text); // eski sunucu
         Client.OnChat += m => { if (m.Channel == ChatChannel.ChatEvent) Ticker.Enqueue(m.Text); };
         Chat.CanJoinEvent = EventJoin.Has;
@@ -378,7 +386,7 @@ public partial class HudScreen : UiScreen
             PartyFrame.Set(st);
             if (Party.Visible) Party.Refresh();
         };
-        Client.OnGameData += _ => { _lastLevel = -1; _rewardHinted = false; EventBanner.Visible = false; EventJoin.Clear(); Ticker.Clear(); PartyInvite.Visible = false; TradeInvite.Visible = false; FriendInvite.Visible = false; };
+        Client.OnGameData += _ => { _lastLevel = -1; _rewardHinted = false; EventBanner.Visible = false; EventJoin.Clear(); Ticker.Clear(); PartyInvite.Visible = false; TradeInvite.Visible = false; ClanInvite.Visible = false; FriendInvite.Visible = false; };
     }
 
     // Sol üst oyuncu kutusu ve sol alt sohbet / dövüş kaydı ölçüleri.
@@ -486,7 +494,13 @@ public partial class HudScreen : UiScreen
         _tradeBtn.OffsetLeft += 140; _tradeBtn.OffsetRight += 140;
         _tradeBtn.Visible = false;
 
-        // Dokunduğun kendi ırkından oyuncu arkadaş listende değilse: "Arkadaş ekle".
+        // Klandaysan (Lider ya da Yardımcı) ve dokunduğun oyuncu kendi ırkından, klansızsa: "Klana davet" (0.87.0).
+        _clanInviteBtn = UiKit.Button(this, "Klana davet", ClanInviteTarget, new Color(0.18f, 0.42f, 0.2f), UiTheme.FontSmall, 64);
+        UiKit.Corner(_clanInviteBtn, 0.5f, 0f, new Vector2(0, 132), new Vector2(300, 64));
+        _clanInviteBtn.OffsetLeft += 140; _clanInviteBtn.OffsetRight += 140;
+        _clanInviteBtn.Visible = false;
+
+        // Arkadaş ekle (0.89.0): dokunduğun kendi ırkından oyuncu arkadaş listende değilse: "Arkadaş ekle".
         _friendBtn = UiKit.Button(this, "Arkadaş ekle", FriendTarget, new Color(0.12f, 0.42f, 0.38f), UiTheme.FontSmall, 64);
         UiKit.Corner(_friendBtn, 0.5f, 0f, new Vector2(0, 132), new Vector2(300, 64));
         _friendBtn.OffsetLeft += 140; _friendBtn.OffsetRight += 140;
@@ -1058,8 +1072,11 @@ public partial class HudScreen : UiScreen
         // "Partiye davet" görünüyorsa Takas onun altına iner.
         float ty = _partyInviteBtn.Visible ? 204 : 132;
         _tradeBtn.OffsetTop = ty; _tradeBtn.OffsetBottom = ty + 64;
+        _clanInviteBtn.Visible = CanClanInvite(t) && !Client.InDuel;
+        float cy = ty + (_tradeBtn.Visible ? 72 : 0);
+        _clanInviteBtn.OffsetTop = cy; _clanInviteBtn.OffsetBottom = cy + 64;
         _friendBtn.Visible = CanBefriend(t) && !Client.InDuel;
-        float fy = ty + (_tradeBtn.Visible ? 72 : 0);
+        float fy = cy + (_clanInviteBtn.Visible ? 72 : 0);
         _friendBtn.OffsetTop = fy; _friendBtn.OffsetBottom = fy + 64;
 
         _attack.Active = pc?.Attacking ?? false;
@@ -1137,6 +1154,22 @@ public partial class HudScreen : UiScreen
         bool alert = QuestLogWindow.ReadyCount(Client.Rewards) > 0 || (Client.Friends?.Requests.Count ?? 0) > 0;
         _menuBtn.SetDot(mail > 0 ? (mail > 9 ? "9+" : mail.ToString()) : alert ? "!" : "");
         if (_gameMenu.Visible) _gameMenu.Refresh();
+    }
+
+    bool CanClanInvite(RemoteEntity t)
+    {
+        var c = Client.World?.Character;
+        var ci = Client.Clan;
+        if (t == null || c == null || ci == null || !ci.InClan || ci.MyRole == ClanRole.ClanMember) return false;
+        return t.Kind == EntityKind.Player && t.EntityId != Client.MyEntityId && t.Faction == c.Faction &&
+               string.IsNullOrEmpty(t.Clan) && ci.Members.Count < ci.MaxMembers;
+    }
+
+    void ClanInviteTarget()
+    {
+        var t = PlayerCombat.Instance?.Target;
+        if (t == null) return;
+        Client.ClanInviteById(t.EntityId);
     }
 
     void TradeTarget()

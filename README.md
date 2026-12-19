@@ -410,6 +410,11 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   - Bellekteki hâl esastır: açılışta `LoadClans` okur (karakteri silinmiş üyelikleri ve boş klanları siler, lidersiz klana
     lider atar); her değişiklik, Gold'u düşen karakterle tek işlemde yazılır.
   - GM denemesi: `/klanxp 5000` (klanına XP), `/klanpara 1000` (klan paranı ayarlar).
+  - İstemci (0.88.0): Menü → Klan Bilgisi (`Scripts/UI/ClanWindow.cs`). Klansızken kurma formu ve seviye tablosu;
+    klandayken Üyeler (çevrimiçi/son görülme, rol, seviye, bağış; Lider/Yardımcı için davet, Yardımcı yap, Üye yap,
+    Lider yap, Çıkar), Bağış (kalan hak, XP çubuğu, üç kademe) ve Dükkân sekmeleri. Ayrıl, Dağıt, Çıkar ve Lider yap iki
+    dokunuşla çalışır. Gelen davet ortada Kabul/Reddet kutusu; oyuncuya dokununca "Klana davet". Sohbette `/k mesaj`
+    (yeşil [Klan] satırı), adın altında `<Klan adı>` (`NameTag.SetClan`). Oto-test: `--oto-test --klan --isim=Yavuz`.
   - Testler: `go test ./internal/game -run Clan` (kurma, davet, ayrılma ve bekleme, roller ve çıkarma, bağış sınırı,
     dükkân sınırı, klan sohbeti, açılışta yükleme).
 - **Yavuz'un Tripo modelleri: yaratık, silah, süs (0.69.0, 18.12.2026):** Canavarlar: taş golem Kömür Golemi, Lav Golemi,

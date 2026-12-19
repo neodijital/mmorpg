@@ -220,6 +220,7 @@ public partial class DevAutomation : Node
             else if (a == "--giris-verisi-yaz") { await GirisVerisiYaz(); return; }   // GirisFotoTest.cs
             else if (a == "--foto") { await FotoTest(ui); return; }
             else if (a == "--pil-ekrani") { await PilEkraniTest(ui, client); return; }   // PilEkraniTest.cs
+            else if (a == "--klan") { await KlanTest(ui, client); return; }   // KlanTest.cs
 
         client.SendChat(ChatChannel.ChatLocal, "Merhaba, burası yakın sohbet!");
         await Wait(1.2); // sunucudaki sohbet bekleme süresi (chat_cooldown) 700 ms
