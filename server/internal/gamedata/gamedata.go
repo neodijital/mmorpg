@@ -415,6 +415,11 @@ type PvPKurali struct {
 	HasarCarpani float64 `yaml:"hasar_carpani"`
 	// PvP haritasında oyunculara yapılan iyileştirme ve kalkanlar bununla çarpılır. Yazılmazsa 1.
 	IyilestirmeCarpani float64 `yaml:"iyilestirme_carpani"`
+	// PvP haritasında can iksirlerinin doldurduğu can bununla çarpılır (mana iksirleri değişmez). Yazılmazsa 1.
+	IksirCarpani float64 `yaml:"iksir_carpani"`
+	// PvP haritasında oyuncunun KENDİNE yaptığı iyileştirme ve kalkan iyilestirme_carpani'nın üstüne bununla da
+	// çarpılır (dosta yapılan değişmez). Yazılmazsa 1.
+	KendineIyilestirmeCarpani float64 `yaml:"kendine_iyilestirme_carpani"`
 	// Uzun dövüşte iyileştirme azalması (PvP haritasında).
 	IyilestirmeAzalmasi IyilestirmeAzalmasi `yaml:"iyilestirme_azalmasi"`
 }
@@ -518,6 +523,8 @@ type Class struct {
 	// ZirhCarpani: eşyadan ve Dayanıklılık'tan gelen zırhın sınıf çarpanı (0 = 1; Çevik 1.10). Buff'ın düz
 	// Defans'ı buna girmez.
 	ZirhCarpani float64 `yaml:"zirh_carpani"`
+	// ZirhBuyuDirenci: zırhın (buff dahil) bu oranı alev, buz ve yıldırım direncine eklenir (0 = yok; Savaşçı 0.10).
+	ZirhBuyuDirenci float64 `yaml:"zirh_buyu_direnci"`
 	// GucSilahiMenzil: sınıfın ana statı Güç değilken Güç şartlı silah takılıysa normal vuruşun menzili
 	// (Atak Sağlıkçısı: Güç topuzuyla yakın dövüş, 2,5 m). 0: hep menzil.
 	GucSilahiMenzil   float64  `yaml:"guc_silahi_menzil"`
@@ -1661,8 +1668,8 @@ func Load(dir string) (*Data, error) {
 		if c.HP <= 0 {
 			bad("siniflar.yaml: %s: hp 0'dan büyük olmalı", c.Kod)
 		}
-		if c.ZirhCarpani < 0 {
-			bad("siniflar.yaml: %s: zirh_carpani eksi olamaz", c.Kod)
+		if c.ZirhCarpani < 0 || c.ZirhBuyuDirenci < 0 {
+			bad("siniflar.yaml: %s: zirh_carpani ve zirh_buyu_direnci eksi olamaz", c.Kod)
 		}
 		for _, s := range c.BaslangicEsyalari {
 			if ic, ok := parseItemCount("siniflar.yaml: "+c.Kod+": baslangic_esyalari", s); ok {
@@ -2126,6 +2133,15 @@ func Load(dir string) (*Data, error) {
 	}
 	if g.PvP.IyilestirmeCarpani == 0 {
 		g.PvP.IyilestirmeCarpani = 1
+	}
+	if g.PvP.IksirCarpani == 0 {
+		g.PvP.IksirCarpani = 1
+	}
+	if g.PvP.KendineIyilestirmeCarpani == 0 {
+		g.PvP.KendineIyilestirmeCarpani = 1
+	}
+	if g.PvP.IksirCarpani < 0 || g.PvP.KendineIyilestirmeCarpani < 0 {
+		bad("genel.yaml: pvp.iksir_carpani ve pvp.kendine_iyilestirme_carpani eksi olamaz")
 	}
 	if a := g.PvP.IyilestirmeAzalmasi; g.PvP.HasarCarpani < 0 || g.PvP.IyilestirmeCarpani < 0 || a.BaslangicDk < 0 || a.DakikaBasina < 0 {
 		bad("genel.yaml: pvp.hasar_carpani, pvp.iyilestirme_carpani ve pvp.iyilestirme_azalmasi eksi olamaz")

@@ -129,6 +129,13 @@ func computeDerived(d *gamedata.Data, class pb.CharacterClass, level int32, allo
 		armor *= cl.ZirhCarpani // Çevik: hafif defans
 	}
 	r.Armor = max(0, int32(math.Round(armor))+mods.armorAdd)
+	if cl.ZirhBuyuDirenci > 0 {
+		// Savaşçı: ağır zırh büyüyü de bir ölçüde keser (zırhın bir oranı üç elementin direncine eklenir).
+		add := int32(math.Round(float64(r.Armor) * cl.ZirhBuyuDirenci))
+		r.Res.Fire += add
+		r.Res.Ice += add
+		r.Res.Lightning += add
+	}
 	r.Crit = min(dv.KritikTaban+float64(st.Cev)*dv.KritikCeviklikBasina, dv.KritikEnFazla)
 	return r
 }

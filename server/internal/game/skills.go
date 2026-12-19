@@ -439,7 +439,11 @@ func (w *World) healSkill(p *Player, sk *gamedata.Skill, targetID uint32, rng fl
 
 func (w *World) healPlayer(from, t *Player, amount int32, skill string) {
 	now := time.Now()
-	if k := w.pvpHealMul(t, now) * t.fx.mul(gamedata.FxHealTaken, now); k != 1 {
+	k := w.pvpHealMul(t, now) * t.fx.mul(gamedata.FxHealTaken, now)
+	if from == t && w.pvpMap(t.X, t.Z) != nil {
+		k *= w.data.Genel.PvP.KendineIyilestirmeCarpani // PvP haritasında kendine şifa daha zayıf
+	}
+	if k != 1 {
 		amount = max(0, int32(math.Round(float64(amount)*k)))
 	}
 	healed := min(amount, t.MaxHP-t.HP)

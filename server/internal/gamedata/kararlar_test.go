@@ -394,8 +394,19 @@ func TestKarar_PvPDengesi(t *testing.T) {
 		t.Errorf("Savaşçı hp_seviye_basi 16 olmalı: %d", c.HPSeviyeBasi)
 	}
 	sk := d.Skills
-	if s := sk["kahraman_vurusu"]; s.Carpan != 3.0 || s.PvpCarpan != 2.2 {
-		t.Errorf("Kahraman Vuruşu: canavara 3.0, PvP 2.2: %v / %v", s.Carpan, s.PvpCarpan)
+	// 19.12.2026 denge ölçümü (Yavuz onayı: dene): Savaşçı'nın iki ana vuruşu oyunculara daha sert, zırhının %10'u
+	// büyü direnci; PvP'de can iksiri × 0.45, kendine iyileştirme × 0.6.
+	if s := sk["kahraman_vurusu"]; s.Carpan != 3.0 || s.PvpCarpan != 3.3 {
+		t.Errorf("Kahraman Vuruşu: canavara 3.0, PvP 3.3: %v / %v", s.Carpan, s.PvpCarpan)
+	}
+	if s := sk["guclu_darbe"]; s.Carpan != 1.8 || s.PvpCarpan != 2.5 {
+		t.Errorf("Güçlü Darbe: canavara 1.8, PvP 2.5: %v / %v", s.Carpan, s.PvpCarpan)
+	}
+	if c := d.Classes[pb.CharacterClass_CLASS_WARRIOR]; c.ZirhBuyuDirenci != 0.10 {
+		t.Errorf("Savaşçı zirh_buyu_direnci 0.10 olmalı: %v", c.ZirhBuyuDirenci)
+	}
+	if pv.IksirCarpani != 0.45 || pv.KendineIyilestirmeCarpani != 0.6 {
+		t.Errorf("pvp: iksir_carpani 0.45, kendine_iyilestirme_carpani 0.6 olmalı: %v / %v", pv.IksirCarpani, pv.KendineIyilestirmeCarpani)
 	}
 	if s := sk["kutsal_isik"]; s.Carpan != 1.6 || s.PvpCarpan != 2.0 {
 		t.Errorf("Kutsal Işık: canavara 1.6, PvP 2.0: %v / %v", s.Carpan, s.PvpCarpan)
