@@ -370,6 +370,14 @@ namespace Mmo.Net
         public async Task<RepairResponse> RepairAsync() =>
             (await GameRequest(new Envelope { RepairReq = new RepairRequest() })).RepairResp;
 
+        /// Şans Çarkı: dilimler ve bugünkü haklar.
+        public async Task<WheelState> WheelInfoAsync() =>
+            (await GameRequest(new Envelope { WheelInfoReq = new WheelInfoRequest() })).WheelState;
+
+        /// Şans Çarkı'nı çevirir: bedava hak varsa o, yoksa (useGold ise) Gold'la.
+        public async Task<WheelSpinResponse> WheelSpinAsync(bool useGold) =>
+            (await GameRequest(new Envelope { WheelSpinReq = new WheelSpinRequest { UseGold = useGold } })).WheelSpinResp;
+
         /// Takı birleştirme (Demirci): çanta yuvalarındaki aynı takılar + Accessory Scroll.
         public async Task<MergeResponse> MergeAsync(IEnumerable<int> slots)
         {

@@ -393,9 +393,9 @@ public static class GameDB
         if (IsBow(it) && Data != null)
             sb.Append($"[color={Dim}]Yay · {Data.BowRange:0} m menzil · {Data.BowAttackIntervalMs / 1000f:0.0} sn'de bir vuruş[/color]\n");
         // Özel silah: renk tonu ve nereden çıktığı (esyalar.yaml → kaynak).
-        if (it.Source == "boss" || it.Source == "kutu")
+        if (it.Source == "boss" || it.Source == "kutu" || it.Source == "cark")
         {
-            string where = it.Source == "boss" ? "Sadece bosslardan düşer" : "Sadece kutulardan çıkar";
+            string where = it.Source == "boss" ? "Sadece bosslardan düşer" : it.Source == "cark" ? "Sadece Şans Çarkı'ndan çıkar" : "Sadece kutulardan çıkar";
             sb.Append($"[color=#{ItemColor(it).Lightened(0.25f).ToHtml(false)}]◆ Özel silah · {where}[/color]\n");
         }
 

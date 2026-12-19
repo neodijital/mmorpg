@@ -517,7 +517,7 @@ message ItemDef {
   string tier = 22;       // yükseltilebilen eşyada kademe: hafif, orta, yuksek (değilse boş)
   string model = 23;      // karakterin üstünde görünen 3B modeli. Silahta client-godot/Silahlar/<model>.glb (boşsa sınıfın standart silahı);
                           // kask, zırh, eldiven, çizme, yüzük, küpe, kemer, kolyede client-godot/Giyim/<model>.glb (boşsa görünmez; 0.59.0+)
-  string source = 24;     // "boss": sadece bosstan, "kutu": sadece kutudan çıkar (boşsa normal)
+  string source = 24;     // "boss": sadece bosstan, "kutu": sadece kutudan, "cark": sadece Şans Çarkı'ndan çıkar (boşsa normal)
   // Takı dirençleri (kurgu 3.4): yüzük alev, küpe buz, kolye yıldırım; kemer Kılıç/Hançer Savunması (yüzde)
   int32 fire_resist = 25;
   int32 ice_resist = 26;
@@ -1130,6 +1130,45 @@ message BoxOpened {
   repeated ItemStack items = 3;
 }
 
+// ---- Şans Çarkı (cark.yaml; Yavuz kararı 19.12.2026; server/internal/game/wheel.go) ----
+// Menü → Şans Çarkı, her yerden. Günde free_daily bedava çevirme, sonra gold_cost Gold'la günde gold_daily kez.
+// Her çevirmede tek dilim gelir; dilimin birden çok eşyası varsa (seçenek) biri rastgele verilir.
+
+message WheelSlice {
+  int64 gold = 1;
+  repeated ItemStack items = 2; // bir eşya ya da seçenekler (biri verilir)
+  double chance = 3;            // yüzde
+}
+
+message WheelState {
+  bool enabled = 1;
+  int32 min_level = 2;
+  repeated WheelSlice slices = 3; // saat yönünde
+  int32 free_left = 4;
+  int32 free_daily = 5;
+  int32 gold_left = 6;
+  int32 gold_daily = 7;
+  int64 gold_cost = 8;
+  int64 next_reset_ms = 9;      // hakların yenileneceği an (Unix ms)
+}
+
+// Cevabı WheelState (aynı seq).
+message WheelInfoRequest {}
+
+// Bedava hak varsa o kullanılır; yoksa use_gold true ise gold_cost Gold ödenir.
+message WheelSpinRequest {
+  bool use_gold = 1;
+}
+
+message WheelSpinResponse {
+  ResultCode result = 1;
+  string message = 2;
+  int32 slice = 3;              // gelen dilimin sırası (WheelState.slices)
+  int64 gold = 4;
+  repeated ItemStack items = 5; // verilen eşya
+  WheelState state = 6;         // çevirmeden sonraki haklar
+}
+
 // ---- Saatli etkinlikler (etkinlikler.yaml) ----
 
 // Etkinlik saati geldi: istemci Kabul / Reddet ekranı gösterir.
@@ -1590,6 +1629,11 @@ message Envelope {
     // tamir (Demirci)
     RepairRequest repair_req = 272;
     RepairResponse repair_resp = 273;
+    // Şans Çarkı (cark.yaml)
+    WheelInfoRequest wheel_info_req = 274;
+    WheelState wheel_state = 275;
+    WheelSpinRequest wheel_spin_req = 276;
+    WheelSpinResponse wheel_spin_resp = 277;
   }
 }
 

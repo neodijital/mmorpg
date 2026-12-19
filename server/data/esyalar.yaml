@@ -817,3 +817,14 @@ esyalar:
   - { kod: gul_isigi_topuzu,   ad: Roselight, tur: silah, siniflar: [saglikci], stat_sarti: { zeka: 80 }, seviye: 20, saldiri: 54, zeka: 5, day: 2, fiyat: 12000, unique: true, kaynak: boss, model: ozel_topuz, renk: "#ff5ab4", aciklama: "Sadece bosslardan düşer." }
   - { kod: gok_topuzu,         ad: Skyhammer, tur: silah, siniflar: [saglikci], stat_sarti: { zeka: 100 }, seviye: 25, saldiri: 67, zeka: 6, day: 2, fiyat: 20000, unique: true, kaynak: kutu, model: ozel_topuz, renk: "#3a8dff", aciklama: "Sadece Altın Kutu'dan çıkar." }
   - { kod: bordo_kutsal_topuz, ad: Crimson Saint, tur: silah, siniflar: [saglikci], stat_sarti: { zeka: 115 }, seviye: 30, saldiri: 81, zeka: 8, day: 3, fiyat: 32000, unique: true, kaynak: boss, model: ozel_topuz, renk: "#6a0820", aciklama: "Sadece bosslardan düşer." }
+
+  # ---------------- Şans Çarkı silahları (Yavuz kararı 19.12.2026; cark.yaml) ----------------
+  # kaynak: cark → yalnız Şans Çarkı'ndan çıkar (canavardan, kutudan ve Jungle taşından çıkmaz). Oyundaki en güçlü
+  # silahlar: Efsane (boss) silahlarının ~1,07 katı saldırı ve +2 ek özellik. Çevik çarkta hançer ya da yay, Sağlıkçı
+  # topuz ya da gürz kazanır (rastgele, seçim yok). Pazarda satılabilir.
+  - { kod: cark_kilici, ad: Fortune Blade,   tur: silah, siniflar: [savasci],  stat_sarti: { guc: 200 },  seviye: 60, saldiri: 200, guc: 26,  fiyat: 160000, unique: true, kaynak: cark, model: ozel_kilic, renk: "#b45aff", aciklama: "Sadece Şans Çarkı'ndan çıkar." }
+  - { kod: cark_hanceri, ad: Fortune Fang,   tur: silah, siniflar: [cevik],    stat_sarti: { cev: 200 },  seviye: 60, saldiri: 185, cev: 26,  fiyat: 160000, unique: true, kaynak: cark, model: hancer_kor, renk: "#b45aff", aciklama: "Sadece Şans Çarkı'ndan çıkar." }
+  - { kod: cark_yayi,   ad: Fortune Bow,     tur: silah, siniflar: [cevik],    stat_sarti: { cev: 200 },  silah_turu: yay, seviye: 60, saldiri: 203, cev: 26, fiyat: 160000, unique: true, kaynak: cark, model: yay_yer_tutucu, renk: "#b45aff", aciklama: "Sadece Şans Çarkı'ndan çıkar." }
+  - { kod: cark_asasi,  ad: Fortune Staff,   tur: silah, siniflar: [buyucu],   stat_sarti: { zeka: 200 }, seviye: 60, saldiri: 200, zeka: 26, fiyat: 160000, unique: true, kaynak: cark, model: ozel_asa, renk: "#b45aff", aciklama: "Sadece Şans Çarkı'ndan çıkar." }
+  - { kod: cark_topuzu, ad: Fortune Scepter, tur: silah, siniflar: [saglikci], stat_sarti: { zeka: 200 }, seviye: 60, saldiri: 185, zeka: 26, fiyat: 160000, unique: true, kaynak: cark, model: ozel_topuz, renk: "#b45aff", aciklama: "Sadece Şans Çarkı'ndan çıkar." }
+  - { kod: cark_gurzu,  ad: Fortune Mace,    tur: silah, siniflar: [saglikci], stat_sarti: { guc: 200 },  seviye: 60, saldiri: 185, guc: 26,  fiyat: 160000, unique: true, kaynak: cark, model: ozel_gurz, renk: "#b45aff", aciklama: "Sadece Şans Çarkı'ndan çıkar." }

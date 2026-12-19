@@ -352,6 +352,18 @@ public static partial class HudArt
                     Poly(ci, gc, s * 0.4f, 0, facet, 0, -0.9f, 0.3f, -0.25f, -0.3f, -0.25f);
                 }
                 break;
+            case "cark":
+                // Şans çarkı: dilimli daire, göbek ve üstte kırmızı işaretçi
+                ci.DrawCircle(c + new Vector2(0, s * 0.05f), s * 0.4f, col);
+                for (int k = 0; k < 8; k += 2)
+                {
+                    float a0 = k * Mathf.Tau / 8, a1 = a0 + Mathf.Tau / 8;
+                    Poly(ci, c + new Vector2(0, s * 0.05f), s * 0.7f, 0, new Color(0, 0, 0, 0.4f * col.A), 0, 0, Mathf.Cos(a0), Mathf.Sin(a0),
+                        Mathf.Cos((a0 + a1) / 2), Mathf.Sin((a0 + a1) / 2), Mathf.Cos(a1), Mathf.Sin(a1));
+                }
+                ci.DrawCircle(c + new Vector2(0, s * 0.05f), s * 0.07f, col);
+                Poly(ci, c, s, 0, new Color(0.9f, 0.25f, 0.2f, col.A), -0.18f, -0.92f, 0.18f, -0.92f, 0f, -0.55f);
+                break;
             case "ors":
                 // Örs ve çekiç
                 Poly(ci, c, s, 0, col, -0.75f, 0.1f, 0.75f, 0.1f, 0.45f, 0.35f, 0.25f, 0.35f, 0.3f, 0.7f, -0.3f, 0.7f, -0.25f, 0.35f, -0.45f, 0.35f);

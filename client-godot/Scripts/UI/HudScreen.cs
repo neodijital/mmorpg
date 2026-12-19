@@ -37,6 +37,7 @@ public partial class HudScreen : UiScreen
     public GateWindow Gates { get; private set; }
     public PvpWindow Pvp { get; private set; }
     public EventsWindow Events { get; private set; }
+    public WheelWindow Wheel { get; private set; }
     public DuelWindow DuelWin { get; private set; }
     public DuelBanner DuelBanner { get; private set; }
     bool _duelBar; // Düello maçında: skill barı turnuvanın ortak skill'leri (kaydedilmez)
@@ -201,6 +202,7 @@ public partial class HudScreen : UiScreen
         Mounts = AddWindow(new MountWindow { Name = "Binek" });
         Gates = AddWindow(new GateWindow { Name = "Gecit" });
         Events = AddWindow(new EventsWindow { Name = "Etkinlikler" });
+        Wheel = AddWindow(new WheelWindow { Name = "SansCarki" });
         DuelWin = AddWindow(new DuelWindow { Name = "Duello" });
         Events.OnOpenDuel = () => { Events.Close(); DuelWin.Request(); };
         Pvp = AddWindow(new PvpWindow { Name = "PvP" });
@@ -344,6 +346,7 @@ public partial class HudScreen : UiScreen
             if (st.Active != _duelBar || st.Active) SetupSkills(Client.Me?.Level ?? 1);
         };
         _gameMenu.OnEvents = () => { CloseWindows(); Events.Request(); };
+        _gameMenu.OnWheel = () => { CloseWindows(); Wheel.Request(); };
         _gameMenu.OnClan = () => { CloseWindows(); Clan.Request(); };
         Client.OnClanInvite += inv => ClanInvite.Show(inv);
         Client.OnEventNotice += n => Ticker.Enqueue(n.Text); // eski sunucu

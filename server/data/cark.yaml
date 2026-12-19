@@ -1,0 +1,34 @@
+# Şans Çarkı (Yavuz kararı 19.12.2026). Menü → Şans Çarkı; her yerden çevrilir (NPC gerekmez).
+# - Günde bedava_gunluk kez bedava çevrilir. Bedava hak bitince gold_ucret Gold'la çevrilir, günde en çok
+#   gold_gunluk_en_fazla kez. Gün değişimi gorevler.yaml → sifirlama_saati (İstanbul saati).
+# - dilimler: çarkın dilimleri, saat yönünde. sans yüzdedir; hepsinin toplamı 100 olmalı. Her çevirmede tek dilim gelir.
+#     esya: "kod" ya da "kod xADET".  gold: Gold miktarı.  secenek: [kod, kod] → dilim gelince biri rastgele verilir
+#     (Çevik'in hançer/yay, Sağlıkçı'nın topuz/gürz silahı; Yavuz kararı: seçim yok).
+# - Çantada boş yer yoksa (çarkın her ödülü sığmalı) çevrilmez; hak ve Gold harcanmaz. Unique eşya çıkınca bütün sunucuya duyurulur.
+# - kaynak: cark olan eşyalar (esyalar.yaml) yalnız buradan çıkar ve burada mutlaka bir dilimde olmalı.
+# Oranlar: Claude önerisi 19.12.2026 (Yavuz "oranlar konuşulacak"), iç testte ayarlanacak.
+# Ortalama bir çevirmenin değeri ~85 bin Gold (Gold + parşömen + iksir); Gold'la çevirme (1M) bu yüzden güçlü bir Gold yutucu.
+
+acik: true
+min_seviye: 10            # Claude önerisi 19.12.2026 (öbür etkinliklerle aynı)
+bedava_gunluk: 1          # Yavuz kararı 19.12.2026
+gold_ucret: 1000000       # Yavuz kararı 19.12.2026
+gold_gunluk_en_fazla: 5   # Yavuz kararı 19.12.2026
+
+dilimler:
+  - { esya: "dev_can_iksiri x30", sans: 25 }
+  - { esya: cark_kilici, sans: 0.05 }
+  - { gold: 100000, sans: 15 }
+  - { esya: "can_sc x10", sans: 2.5 }
+  - { esya: gumus_kutu, sans: 14 }
+  - { secenek: [cark_hanceri, cark_yayi], sans: 0.05 }
+  - { esya: orta_parsomen, sans: 10 }
+  - { esya: "defans_sc x10", sans: 2.5 }
+  - { esya: can_sc, sans: 8 }
+  - { esya: cark_asasi, sans: 0.05 }
+  - { esya: defans_sc, sans: 8 }
+  - { esya: "koruma_tilsimi x3", sans: 0.8 }
+  - { esya: koruma_tilsimi, sans: 6 }
+  - { secenek: [cark_topuzu, cark_gurzu], sans: 0.05 }
+  - { esya: altin_kutu, sans: 5 }
+  - { esya: yuksek_parsomen, sans: 3 }
