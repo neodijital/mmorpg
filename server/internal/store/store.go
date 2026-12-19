@@ -50,6 +50,10 @@ type Character struct {
 	Equipment []byte
 	// JSON: giriş ödülü serisi ve günlük görevler (oyun sunucusu yorumlar)
 	Progress []byte
+	// Toplam oyun süresi (saniye; oyun sunucusu her kayıtta oturum süresini ekler)
+	PlaySeconds int64
+	// Hesabın açıldığı an (yalnız okunur; büyük takas kaydında hesap yaşı için)
+	AccountCreatedAt time.Time
 }
 
 func isUniqueViolation(err error) bool {
@@ -87,13 +91,15 @@ func (s *Store) TouchLogin(ctx context.Context, accountID int64, ip string) erro
 }
 
 const charColumns = `id, account_id, name, class, faction, level, exp, gold, hp, mp, map_id, pos_x, pos_z, yaw,
-	stat_str, stat_dex, stat_int, stat_vit, inventory, equipment, progress`
+	stat_str, stat_dex, stat_int, stat_vit, inventory, equipment, progress, play_seconds,
+	(SELECT a.created_at FROM accounts a WHERE a.id = characters.account_id)`
 
 func scanChar(row pgx.Row) (*Character, error) {
 	c := &Character{}
 	err := row.Scan(&c.ID, &c.AccountID, &c.Name, &c.Class, &c.Faction, &c.Level, &c.Exp,
 		&c.Gold, &c.HP, &c.MP, &c.MapID, &c.X, &c.Z, &c.Yaw,
-		&c.StatStr, &c.StatDex, &c.StatInt, &c.StatVit, &c.Inventory, &c.Equipment, &c.Progress)
+		&c.StatStr, &c.StatDex, &c.StatInt, &c.StatVit, &c.Inventory, &c.Equipment, &c.Progress,
+		&c.PlaySeconds, &c.AccountCreatedAt)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, ErrNotFound
 	}
@@ -166,12 +172,12 @@ func (s *Store) SaveCharacterState(ctx context.Context, c *Character) error {
 
 const saveCharSQL = `UPDATE characters SET level=$2, exp=$3, gold=$4, hp=$5, mp=$6, map_id=$7,
         pos_x=$8, pos_z=$9, yaw=$10, stat_str=$11, stat_dex=$12, stat_int=$13, stat_vit=$14,
-        inventory=$15, equipment=$16, progress=$17, last_played_at=now()
+        inventory=$15, equipment=$16, progress=$17, play_seconds=$18, last_played_at=now()
   WHERE id = $1`
 
 func saveCharArgs(c *Character) []any {
 	return []any{c.ID, c.Level, c.Exp, c.Gold, c.HP, c.MP, c.MapID, c.X, c.Z, c.Yaw,
-		c.StatStr, c.StatDex, c.StatInt, c.StatVit, jsonArg(c.Inventory), jsonArg(c.Equipment), jsonArg(c.Progress)}
+		c.StatStr, c.StatDex, c.StatInt, c.StatVit, jsonArg(c.Inventory), jsonArg(c.Equipment), jsonArg(c.Progress), c.PlaySeconds}
 }
 
 // jsonArg: boş JSON'u NULL olarak yazar.

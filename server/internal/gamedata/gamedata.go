@@ -231,9 +231,22 @@ type Parti struct {
 
 // Takas: iki oyuncu pazar kurmadan, yüz yüze eşya ve Gold değiş tokuşu yapar (game/trade.go).
 type Takas struct {
-	Mesafe      float64 `yaml:"mesafe"`        // iki oyuncu en fazla bu kadar metre uzakta olabilir
-	DavetSuresi float64 `yaml:"davet_suresi"`  // istek bu kadar saniyede kabul edilmezse düşer
-	EnFazlaEsya int     `yaml:"en_fazla_esya"` // bir tarafın koyabileceği en fazla eşya yığını
+	Mesafe      float64    `yaml:"mesafe"`        // iki oyuncu en fazla bu kadar metre uzakta olabilir
+	DavetSuresi float64    `yaml:"davet_suresi"`  // istek bu kadar saniyede kabul edilmezse düşer
+	EnFazlaEsya int        `yaml:"en_fazla_esya"` // bir tarafın koyabileceği en fazla eşya yığını
+	Guven       TakasGuven `yaml:"guven"`
+	// Büyük takas: bir tarafın verdiği Gold bu kadar ya da üstündeyse, veya nadir/unique ya da +BuyukTakasArti ve
+	// üstü bir eşya geçiyorsa sunucu loguna "BÜYÜK TAKAS" satırı düşer (0: o ölçüt kapalı).
+	BuyukTakasGold int64 `yaml:"buyuk_takas_gold"`
+	BuyukTakasArti int   `yaml:"buyuk_takas_arti"`
+}
+
+// TakasGuven: botların Gold'u yeni hesaplardan taşımasını zorlaştıran şartlar (0: şart yok).
+// EnAzSeviye altındaki karakter hiç takas yapamaz; EnAzOyunSaati'ni doldurmamış karakter takasa Gold koyamaz ve
+// Gold içeren takası kabul edemez (eşya takası yapabilir).
+type TakasGuven struct {
+	EnAzSeviye    int32   `yaml:"en_az_seviye"`
+	EnAzOyunSaati float64 `yaml:"en_az_oyun_saati"`
 }
 
 type Genel struct {
@@ -2167,6 +2180,9 @@ func Load(dir string) (*Data, error) {
 	}
 	if g.Takas.Mesafe < 0 || g.Takas.DavetSuresi < 0 || g.Takas.EnFazlaEsya < 1 || g.Takas.EnFazlaEsya > 30 {
 		bad("genel.yaml: takas değerleri eksi olamaz, en_fazla_esya 1 ile 30 arasında olmalı")
+	}
+	if g.Takas.Guven.EnAzSeviye < 0 || g.Takas.Guven.EnAzOyunSaati < 0 || g.Takas.BuyukTakasGold < 0 || g.Takas.BuyukTakasArti < 0 {
+		bad("genel.yaml: takas.guven, buyuk_takas_gold ve buyuk_takas_arti eksi olamaz")
 	}
 	if g.Yenilenme.Aralik <= 0 {
 		bad("genel.yaml: yenilenme.aralik 0'dan büyük olmalı")

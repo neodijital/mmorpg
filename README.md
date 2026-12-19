@@ -147,8 +147,14 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   tek seferde yapılır ve iki karakter aynı veritabanı işleminde yazılır (eşya çoğalmaz, kaybolmaz; vergi yok). Çantada yer
   yoksa ya da teklif edilen eşya çantada değiştiyse takas olmaz, pencere açık kalır. Ana şehirde ve geçitle gidilen bütün
   haritalarda, ırk fark etmeden yapılır; etkinlik haritalarında, ölüyken, 12 m'den uzakta olmaz. Uzaklaşan, ölen, bağlantısı
-  kopan olursa takas kapanır, kimseden bir şey eksilmez. Ayarlar `genel.yaml → takas` (`mesafe`, `davet_suresi`,
-  `en_fazla_esya`). Kod: `server/internal/game/trade.go`, `client-godot/Scripts/UI/TradeWindow.cs`.
+  kopan olursa takas kapanır, kimseden bir şey eksilmez. **Güven şartı (0.86.0):** 20. seviyenin altındaki karakter takas
+  isteği gönderemez ve kabul edemez; toplam 10 saat oynamamış karakter takasa eşya koyabilir ama Gold koyamaz ve takasta
+  Gold varsa kabul edemez (nedeni pencerede kırmızıyla yazar). Oyun süresi karakter başına `characters.play_seconds`'ta
+  birikir (göç 0009). Bir tarafın verdiği Gold 1.000.000 ya da üstündeyse, veya nadir/unique ya da +7 ve üstü eşya geçiyorsa
+  sunucu loguna `BÜYÜK TAKAS` satırı düşer (iki karakter, hesap yaşı, Gold, eşyalar). Ortak banka bu kurallara girmez.
+  Takas için istemci 8 (0.86.0) gerekir. Ayarlar `genel.yaml → takas` (`mesafe`, `davet_suresi`, `en_fazla_esya`,
+  `guven.en_az_seviye`, `guven.en_az_oyun_saati`, `buyuk_takas_gold`, `buyuk_takas_arti`). Kod:
+  `server/internal/game/trade.go`, `client-godot/Scripts/UI/TradeWindow.cs`.
 - **Kendi renkli silah modelleri (0.36.0):** Meshy'de üretilen 24 yeni silah (8 asa, 5 kılıç, pala, 2 balta, 6 hançer,
   2 topuz) sınıfların silahlarına bağlandı: 26 eşya artık elde kendi 3B modeliyle görünür (Eğitim/Çelik silahları, Ork Kılıcı,
   Dağ Yaran Balta, Şövalye Kılıcı, Obsidyen, Kül Kesen, Göksel kademesi, Gece Hançerleri, Kara Cam, Mithril hançer/topuz,

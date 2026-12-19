@@ -94,6 +94,7 @@ type Player struct {
 	lastRecall   time.Time
 	lastGateWarn time.Time
 	lastSave     time.Time
+	playMark     time.Time // oyun süresinin en son char.PlaySeconds'a eklendiği an (oyuna girişte başlar)
 
 	// Dövüş ve eşya
 	dv          derived
@@ -449,6 +450,7 @@ func (w *World) join(e evJoin) joinResult {
 		clientVer: e.clientVer,
 		known:     make(map[uint32]uint32),
 		lastSave:  time.Now(),
+		playMark:  time.Now(),
 		cooldowns: make(map[string]time.Time),
 		gm:        w.isGMName(ch.Name),
 	}
