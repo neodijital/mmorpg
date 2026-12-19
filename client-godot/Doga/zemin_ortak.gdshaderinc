@@ -52,6 +52,8 @@ struct ZeminOrnek {
 	float rough;
 	float spec;
 	float lava;      // lav gölü (water_glow > 0)
+	float lava_ic;   // 0..1: lav gölünün kenarından (0) ortasına (1); ortası akkor, kenarı kabuk
+	float lava_kiyi; // 0..1: lav gölünün hemen dışındaki ısınmış kıyı (hafif kızıl parıltı)
 	float n_small;
 	float n_mid;
 	float m_kaya;    // 0..1: kaya dokusu
@@ -76,6 +78,8 @@ ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm) {
 	z.m_su = 0.0;
 	z.m_yol = 0.0;
 	z.m_meydan = 0.0;
+	z.lava_ic = 0.0;
+	z.lava_kiyi = 0.0;
 
 	// Ana doku: iki farklı açı/ölçekte okuyup karıştır (tekrar deseni kaybolur).
 	vec3 a1 = ZTEX(tex_a, p / tile_a).rgb;
@@ -113,12 +117,36 @@ ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm) {
 	float lava = 0.0;
 	if (water_amount > 0.0) {
 		float w = nBig * 0.55 + nMid * 0.45 - clamp(wy, -2.5, 3.0) * 0.12;
-		float mw = smoothstep(1.0 - water_amount, 1.0 - water_amount + 0.05, w);
-		float shore = smoothstep(1.0 - water_amount - 0.07, 1.0 - water_amount, w);
+		// Lav (Kül Dağları): gürültü dokusu yerine hesapla üretilen pürüzsüz gürültü (vnoise; ~80, ~33 ve ~9 m). Doku 8 bit
+		// olduğu için lavın keskin kenarında basamaklar kare kare görünüyordu; bu alan kayan noktalı, basamaksız. Çukura
+		// az bağlı: göller vadiye/yola dizilmez. Nature.cs LavAlani aynısını hesaplar (lavın içine süs konmasın).
+		// İlk katman eşiğe (kıyı şeridiyle) yetişemiyorsa öbür ikisi hesaplanmaz: Kül zemininin çoğunda tek vnoise.
+		if (water_glow > 0.0) {
+			w = vnoise(p * 0.012) * 0.6 - clamp(wy, -2.5, 3.0) * 0.04;
+			if (w + 0.4 > 1.0 - water_amount - 0.03)
+				w += vnoise(p * 0.03 + 3.1) * 0.28 + vnoise(p * 0.11 + 5.3) * 0.12;
+		}
+		// Lav yolun dibine dizilmesin: yol vadide kaldığı için gölcükler yol boyunca sıralanıyordu. Yola yaklaştıkça
+		// eşik yükselir, gölcük kendi kenarıyla küçülüp kaybolur (kesik görünmez). Yol mesafesi aşağıdaki yol bloğuyla aynı.
+		if (water_glow > 0.0 && path_width > 0.0) {
+			float wob = (nMid - 0.5) * 6.0;
+			float d = 1e6;
+			if (path_ns > 0.5 && p.y > path_z_range.x && p.y < path_z_range.y) d = min(d, abs(p.x - path_center.x + wob));
+			if (path_ew > 0.5) d = min(d, abs(p.y - path_center.y + wob));
+			w -= (1.0 - smoothstep(path_width * 0.5 + 3.0, path_width * 0.5 + 12.0, d)) * 0.2;
+		}
+		// Lavın kenarı dar ve net (soğumuş kabuk çizgisi); su kenarı eskisi gibi yumuşak.
+		float bant = water_glow > 0.0 ? 0.012 : 0.05;
+		float mw = smoothstep(1.0 - water_amount, 1.0 - water_amount + bant, w);
+		float shore = smoothstep(1.0 - water_amount - (water_glow > 0.0 ? 0.03 : 0.07), 1.0 - water_amount, w);
 		z.m_su = mw;
 		col *= 1.0 - shore * 0.45;                        // ıslak, koyu kenar
 		col = mix(col, water_color * (0.9 + nSmall * 0.2), mw);
-		if (water_glow > 0.0) lava = mw;
+		if (water_glow > 0.0) {
+			lava = mw;
+			z.lava_ic = smoothstep(1.0 - water_amount - 0.02, 1.0 - water_amount + 0.3, w);
+			z.lava_kiyi = shore * (1.0 - mw);
+		}
 		rough = mix(rough, 0.45, mw * mw);
 		spec = mix(spec, 0.15, mw * mw);
 	}
@@ -152,6 +180,7 @@ ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm) {
 			float mAll = max(mp, ms);
 			z.m_yol = mAll;
 			lava *= 1.0 - mAll;                                // yol lavın üstünden geçer
+			z.lava_kiyi *= 1.0 - mAll;
 			rough = mix(rough, 1.0, mAll);
 			spec = mix(spec, 0.1, mAll);
 		}
@@ -165,6 +194,7 @@ ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm) {
 		if (mq > 0.0) {   // meydan dokusu yalnız meydanda okunur
 			col = mix(col, ZTEX(tex_plaza, p / tile_plaza).rgb * plaza_bright, mq);
 			lava *= 1.0 - mq;
+			z.lava_kiyi *= 1.0 - mq;
 			rough = mix(rough, 0.9, mq);
 		}
 	}
