@@ -6,6 +6,10 @@ Bu klasördeki en yeni APK, login sunucusunun portundan (7000) telefonlara sunul
 - `http://SUNUCU:7000/indir/<dosya>` → APK
 
 Oyun açılışta `/surum`'a bakar; buradaki APK'nın kodu telefondakinden büyükse "Güncelle" sorar.
+Güncelle'ye basınca APK oyunun içinde, ekranın üstündeki çubukla iner (0.94.9'dan beri); inince Android'in kurulum
+ekranı kendiliğinden açılır, oyuncu "Güncelle" ve "Aç"a basar. Android mağaza dışı uygulamanın kendini sormadan kurmasına
+izin vermediği için bu iki dokunuş kalkmaz. İlk seferde "Bu kaynaktan yüklemeye izin ver" bir kere sorulur.
+0.94.9'u herkes bir kereliğine eski yolla (tarayıcıdan) kurmalı; sonrakiler oyun içinden gelir.
 Dosya adı kuralı: `diyarlar-<sürüm>-<kod>.apk` (ör. `diyarlar-0.20.0-21.apk`). Sürüm ve kod
 `client-godot/project.godot`'ta (`config/version`, `config/version_code`); kod `export_presets.cfg` → `version/code`'da da aynı.
 Ek port açmaya gerek yok. APK'lar aynı debug anahtarıyla imzalanır, bu yüzden eski sürümün üstüne kurulur.
