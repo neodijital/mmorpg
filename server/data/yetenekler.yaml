@@ -2,6 +2,8 @@
 # tur:   hasar | iyilestirme | guclendirme (kendine/dosta) | zayiflatma (düşmana, hasarsız) | hareket | diriltme
 # alan:  tek (sadece hedef) | kendi_cevresi (kullananın çevresi) | hedef_cevresi (hedefin çevresi)
 #        | yer (oyuncu yere yaricap büyüklüğünde bir daire çizer; dairenin merkezi menzilden uzaksa atılamaz)
+# anim: skill'in istemcide oynayan Mixamo klibi (client-godot/Animasyonlar/<sinif>_<irk>.glb, tools/meshy/mixamo_klip.py;
+#       mixamo/<sinif>/<klip>.fbx). Yalnız görsel; yazılmazsa sınıfın olağan saldırı/büyü animasyonu oynar.
 # carpan: saldırı gücünün katı (1.8 = saldırının 1,8 katı). İyileştirmede iyileştirme miktarı = saldırı × carpan.
 # menzil: metre; 0 yazarsan sınıfın normal saldırı menzili kullanılır.
 # bekleme: saniye. ek_kritik: kritik şansına eklenir (0.3 = +%30).
@@ -21,6 +23,7 @@ yetenekler:
   - kod: guclu_darbe
     ad: Güçlü Darbe
     sinif: savasci
+    anim: guclu_darbe
     seviye: 1
     mp: 8
     bekleme: 4
@@ -34,6 +37,7 @@ yetenekler:
   - kod: yarma
     ad: Yarma
     sinif: savasci
+    anim: yarma
     seviye: 5
     mp: 15
     bekleme: 8
@@ -48,6 +52,7 @@ yetenekler:
   - kod: kahraman_vurusu
     ad: Kahraman Vuruşu
     sinif: savasci
+    anim: kahraman_vurusu
     seviye: 10
     mp: 25
     bekleme: 15
@@ -64,6 +69,7 @@ yetenekler:
   - kod: hizli_bicak
     ad: Hızlı Bıçak
     sinif: cevik
+    anim: bicak
     seviye: 1
     mp: 6
     bekleme: 3
@@ -77,6 +83,7 @@ yetenekler:
   - kod: zehirli_hancer
     ad: Zehirli Hançer
     sinif: cevik
+    anim: bicak
     seviye: 5
     mp: 14
     bekleme: 8
@@ -93,6 +100,7 @@ yetenekler:
   - kod: golge_vurusu
     ad: Gölge Vuruşu
     sinif: cevik
+    anim: donus
     seviye: 10
     mp: 22
     bekleme: 14
@@ -111,6 +119,7 @@ yetenekler:
   - kod: ates_topu
     ad: Ateş Topu
     sinif: buyucu
+    anim: tek_el
     seviye: 1
     mp: 12
     bekleme: 3
@@ -125,6 +134,7 @@ yetenekler:
   - kod: buz_mizragi
     ad: Buz Mızrağı
     sinif: buyucu
+    anim: iki_el
     seviye: 5
     mp: 20
     bekleme: 7
@@ -139,6 +149,7 @@ yetenekler:
   - kod: alev_yagmuru
     ad: Alev Yağmuru
     sinif: buyucu
+    anim: alan
     seviye: 10
     mp: 35
     bekleme: 12
@@ -156,6 +167,7 @@ yetenekler:
   - kod: sifa
     ad: Şifa
     sinif: saglikci
+    anim: sifa
     seviye: 1
     mp: 15
     bekleme: 4
@@ -169,6 +181,7 @@ yetenekler:
   - kod: kutsal_isik
     ad: Kutsal Işık
     sinif: saglikci
+    anim: saldiri_buyu
     seviye: 1
     mp: 10
     bekleme: 3
@@ -184,6 +197,7 @@ yetenekler:
   - kod: toplu_sifa
     ad: Toplu Şifa
     sinif: saglikci
+    anim: toplu
     seviye: 10
     mp: 40
     bekleme: 15
@@ -221,6 +235,7 @@ yetenekler:
   - kod: sersemletme_darbesi
     ad: Sersemletme Darbesi
     sinif: savasci
+    anim: sersemletme
     seviye: 20
     mp: 25
     bekleme: 18
@@ -236,6 +251,7 @@ yetenekler:
   - kod: savas_narasi
     ad: Savaş Narası
     sinif: savasci
+    anim: nara
     seviye: 25
     mp: 30
     bekleme: 45
@@ -252,6 +268,7 @@ yetenekler:
   - kod: atilim
     ad: Atılım
     sinif: savasci
+    anim: atilim
     seviye: 30
     mp: 25
     bekleme: 25  # Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 15)
@@ -266,6 +283,7 @@ yetenekler:
   - kod: demir_irade
     ad: Demir İrade
     sinif: savasci
+    anim: guclenme
     seviye: 35
     mp: 30
     bekleme: 45  # Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 40)
@@ -282,6 +300,7 @@ yetenekler:
   - kod: yer_sarsintisi
     ad: Yer Sarsıntısı
     sinif: savasci
+    anim: yer_sarsintisi
     seviye: 45
     mp: 45
     bekleme: 20
@@ -300,6 +319,7 @@ yetenekler:
   - kod: golgeye_karis
     ad: Gölgeye Karış
     sinif: cevik
+    anim: comelme
     seviye: 15
     mp: 25
     bekleme: 40
@@ -315,6 +335,7 @@ yetenekler:
   - kod: arkadan_vurus
     ad: Arkadan Vuruş
     sinif: cevik
+    anim: bicak
     seviye: 20
     mp: 20
     bekleme: 10
@@ -330,6 +351,7 @@ yetenekler:
   - kod: zayiflatan_kesik
     ad: Zayıflatan Kesik
     sinif: cevik
+    anim: kesik
     seviye: 25
     mp: 25
     bekleme: 15
@@ -346,6 +368,7 @@ yetenekler:
   - kod: geri_sicrama
     ad: Geri Sıçrama
     sinif: cevik
+    anim: geri_sicrama
     seviye: 30
     mp: 15
     bekleme: 15
@@ -361,6 +384,7 @@ yetenekler:
   - kod: buyu_kesen_vurus
     ad: Büyü Kesen Vuruş
     sinif: cevik
+    anim: kesik
     seviye: 35
     mp: 25
     bekleme: 15
@@ -377,6 +401,7 @@ yetenekler:
   - kod: kor_eden_toz
     ad: Kör Eden Toz
     sinif: cevik
+    anim: firlatma
     seviye: 45
     mp: 35
     bekleme: 25
@@ -392,6 +417,7 @@ yetenekler:
   - kod: olum_darbesi
     ad: Ölüm Darbesi
     sinif: cevik
+    anim: olum
     seviye: 55
     mp: 40
     bekleme: 20
@@ -412,6 +438,7 @@ yetenekler:
   - kod: nisanci_atisi
     ad: Nişancı Atışı
     sinif: cevik
+    anim: nisan
     seviye: 10
     mp: 20
     bekleme: 8
@@ -427,6 +454,7 @@ yetenekler:
   - kod: uclu_ok
     ad: Üçlü Ok
     sinif: cevik
+    anim: yay_atis
     seviye: 20
     mp: 25
     bekleme: 8
@@ -443,6 +471,7 @@ yetenekler:
   - kod: kacis_atisi
     ad: Kaçış Atışı
     sinif: cevik
+    anim: geri_sicrama
     seviye: 30
     mp: 20
     bekleme: 18  # Yavuz onayı 18.12.2026 (önce 12; kaçarak dövüşü uzatıyordu)
@@ -459,6 +488,7 @@ yetenekler:
   - kod: besli_ok
     ad: Beşli Ok
     sinif: cevik
+    anim: yay_atis
     seviye: 45
     mp: 35
     bekleme: 15
@@ -477,6 +507,7 @@ yetenekler:
   - kod: donduran_dokunus
     ad: Donduran Dokunuş
     sinif: buyucu
+    anim: tek_el
     seviye: 15
     mp: 25
     bekleme: 15
@@ -493,6 +524,7 @@ yetenekler:
   - kod: mana_kalkani
     ad: Mana Kalkanı
     sinif: buyucu
+    anim: kalkan
     seviye: 20
     mp: 30
     bekleme: 40
@@ -508,6 +540,7 @@ yetenekler:
   - kod: yildirim_carpmasi
     ad: Yıldırım Çarpması
     sinif: buyucu
+    anim: iki_el
     seviye: 25
     mp: 35
     bekleme: 8
@@ -522,6 +555,7 @@ yetenekler:
   - kod: isinlanma
     ad: Işınlanma
     sinif: buyucu
+    anim: meteor
     seviye: 30
     mp: 30
     bekleme: 15  # Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 20)
@@ -537,6 +571,7 @@ yetenekler:
   - kod: zirh_eritme
     ad: Zırh Eritme
     sinif: buyucu
+    anim: tek_el
     seviye: 35
     mp: 35
     bekleme: 20
@@ -552,6 +587,7 @@ yetenekler:
   - kod: buz_kafesi
     ad: Buz Kafesi
     sinif: buyucu
+    anim: alan
     seviye: 45
     mp: 50
     bekleme: 30
@@ -570,6 +606,7 @@ yetenekler:
   - kod: meteor
     ad: Meteor
     sinif: buyucu
+    anim: meteor
     seviye: 55
     mp: 70
     bekleme: 25
@@ -589,6 +626,7 @@ yetenekler:
   - kod: kutsama
     ad: Kutsama
     sinif: saglikci
+    anim: sifa
     seviye: 15
     mp: 30
     bekleme: 2  # Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 10; partiyi tek tek buff'lamak için kısa)
@@ -605,6 +643,7 @@ yetenekler:
   - kod: koruma_duasi
     ad: Koruma Duası
     sinif: saglikci
+    anim: sifa
     seviye: 20  # Claude önerisi 17.12.2026, iç testte ayarlanacak (yeni skill)
     mp: 30      # Claude önerisi 17.12.2026, iç testte ayarlanacak
     bekleme: 2  # Claude önerisi 17.12.2026, iç testte ayarlanacak
@@ -621,6 +660,7 @@ yetenekler:
   - kod: isik_kalkani
     ad: Işık Kalkanı
     sinif: saglikci
+    anim: sifa
     seviye: 20
     mp: 35
     bekleme: 20
@@ -636,6 +676,7 @@ yetenekler:
   - kod: lanet
     ad: Lanet
     sinif: saglikci
+    anim: saldiri_buyu
     seviye: 25
     mp: 30
     bekleme: 20
@@ -651,6 +692,7 @@ yetenekler:
   - kod: arindirma
     ad: Arındırma
     sinif: saglikci
+    anim: sifa
     seviye: 30
     mp: 25
     bekleme: 12
@@ -665,6 +707,7 @@ yetenekler:
   - kod: halsizlik
     ad: Halsizlik
     sinif: saglikci
+    anim: saldiri_buyu
     seviye: 35
     mp: 30
     bekleme: 20
@@ -680,6 +723,7 @@ yetenekler:
   - kod: diriltme
     ad: Diriltme
     sinif: saglikci
+    anim: dua
     seviye: 45
     mp: 80
     bekleme: 60
@@ -695,6 +739,7 @@ yetenekler:
   - kod: kutsal_alan
     ad: Kutsal Alan
     sinif: saglikci
+    anim: toplu
     seviye: 55
     mp: 80
     bekleme: 45
@@ -714,6 +759,7 @@ yetenekler:
   - kod: kutsal_darbe
     ad: Kutsal Darbe
     sinif: saglikci
+    anim: darbe
     seviye: 25
     mp: 20     # Claude önerisi 18.12.2026, iç testte ayarlanacak
     bekleme: 6 # Claude önerisi 18.12.2026, iç testte ayarlanacak
@@ -742,6 +788,7 @@ yetenekler:
   - kod: buyu_bozma
     ad: Büyü Bozma
     sinif: saglikci
+    anim: saldiri_buyu
     seviye: 30  # Yavuz onayı 18.12.2026 (Claude önerisi)
     mp: 30
     bekleme: 20

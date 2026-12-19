@@ -4157,9 +4157,12 @@ type SkillDef struct {
 	IntReq     bool   `protobuf:"varint,21,opt,name=int_req,json=intReq,proto3" json:"int_req,omitempty"`
 	// Okçu yolu (0.75.0+): weapon_kind "yay" ise yalnız yay, "hancer" ise yalnız yay dışındaki silah takılıyken çalışır.
 	// arrow_count > 1: yelpaze atışı (Üçlü/Beşli Ok): fan_angle derecelik yelpazeye arrow_count ok, her biri ayrı vurur.
-	WeaponKind    string  `protobuf:"bytes,22,opt,name=weapon_kind,json=weaponKind,proto3" json:"weapon_kind,omitempty"`
-	ArrowCount    int32   `protobuf:"varint,23,opt,name=arrow_count,json=arrowCount,proto3" json:"arrow_count,omitempty"`
-	FanAngle      float32 `protobuf:"fixed32,24,opt,name=fan_angle,json=fanAngle,proto3" json:"fan_angle,omitempty"`
+	WeaponKind string  `protobuf:"bytes,22,opt,name=weapon_kind,json=weaponKind,proto3" json:"weapon_kind,omitempty"`
+	ArrowCount int32   `protobuf:"varint,23,opt,name=arrow_count,json=arrowCount,proto3" json:"arrow_count,omitempty"`
+	FanAngle   float32 `protobuf:"fixed32,24,opt,name=fan_angle,json=fanAngle,proto3" json:"fan_angle,omitempty"`
+	// Skill animasyonu (0.82.0+): istemcideki Animasyonlar/<sinif>_<irk>.glb'nin "skill" kütüphanesinden klip adı
+	// (yetenekler.yaml → anim). Boşsa sınıfın olağan saldırı/büyü animasyonu oynar. Yalnız görsel.
+	Anim          string `protobuf:"bytes,25,opt,name=anim,proto3" json:"anim,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4362,6 +4365,13 @@ func (x *SkillDef) GetFanAngle() float32 {
 	return 0
 }
 
+func (x *SkillDef) GetAnim() string {
+	if x != nil {
+		return x.Anim
+	}
+	return ""
+}
+
 type MonsterDef struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -4553,8 +4563,10 @@ type GameData struct {
 	// Yay takılıyken normal saldırının menzili (m) ve aralığı (ms) (genel.yaml → yay; 0.75.0+).
 	BowRange            float32 `protobuf:"fixed32,65,opt,name=bow_range,json=bowRange,proto3" json:"bow_range,omitempty"`
 	BowAttackIntervalMs int32   `protobuf:"varint,66,opt,name=bow_attack_interval_ms,json=bowAttackIntervalMs,proto3" json:"bow_attack_interval_ms,omitempty"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	// Ortak bekleme (genel.yaml → dovus.ortak_bekleme, ms): istemci skill klibini bu süreye sığacak kadar hızlandırır.
+	GlobalCooldownMs int32 `protobuf:"varint,67,opt,name=global_cooldown_ms,json=globalCooldownMs,proto3" json:"global_cooldown_ms,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *GameData) Reset() {
@@ -4716,6 +4728,13 @@ func (x *GameData) GetBowRange() float32 {
 func (x *GameData) GetBowAttackIntervalMs() int32 {
 	if x != nil {
 		return x.BowAttackIntervalMs
+	}
+	return 0
+}
+
+func (x *GameData) GetGlobalCooldownMs() int32 {
+	if x != nil {
+		return x.GlobalCooldownMs
 	}
 	return 0
 }
@@ -13502,7 +13521,7 @@ const file_game_proto_rawDesc = "" +
 	"\breq_stat\x18\x1e \x01(\tR\areqStat\x12\x1b\n" +
 	"\treq_value\x18\x1f \x01(\x05R\breqValue\x12\x1f\n" +
 	"\vweapon_kind\x18  \x01(\tR\n" +
-	"weaponKind\"\x8e\x05\n" +
+	"weaponKind\"\xa2\x05\n" +
 	"\bSkillDef\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12)\n" +
@@ -13535,7 +13554,8 @@ const file_game_proto_rawDesc = "" +
 	"weaponKind\x12\x1f\n" +
 	"\varrow_count\x18\x17 \x01(\x05R\n" +
 	"arrowCount\x12\x1b\n" +
-	"\tfan_angle\x18\x18 \x01(\x02R\bfanAngle\"\x86\x01\n" +
+	"\tfan_angle\x18\x18 \x01(\x02R\bfanAngle\x12\x12\n" +
+	"\x04anim\x18\x19 \x01(\tR\x04anim\"\x86\x01\n" +
 	"\n" +
 	"MonsterDef\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
@@ -13550,7 +13570,7 @@ const file_game_proto_rawDesc = "" +
 	"\x12attack_interval_ms\x18\x03 \x01(\x05R\x10attackIntervalMs\x12\x12\n" +
 	"\x04name\x18\x04 \x01(\tR\x04name\x12 \n" +
 	"\vdescription\x18\x05 \x01(\tR\vdescription\x12(\n" +
-	"\x10str_weapon_range\x18\x06 \x01(\x02R\x0estrWeaponRange\"\xf9\x05\n" +
+	"\x10str_weapon_range\x18\x06 \x01(\x02R\x0estrWeaponRange\"\xa7\x06\n" +
 	"\bGameData\x12\"\n" +
 	"\x05items\x18\x01 \x03(\v2\f.mmo.ItemDefR\x05items\x12%\n" +
 	"\x06skills\x18\x02 \x03(\v2\r.mmo.SkillDefR\x06skills\x12+\n" +
@@ -13575,7 +13595,8 @@ const file_game_proto_rawDesc = "" +
 	"\x05merge\x18? \x01(\v2\x10.mmo.MergeConfigR\x05merge\x12#\n" +
 	"\x04sets\x18@ \x03(\v2\x0f.mmo.ItemSetDefR\x04sets\x12\x1b\n" +
 	"\tbow_range\x18A \x01(\x02R\bbowRange\x123\n" +
-	"\x16bow_attack_interval_ms\x18B \x01(\x05R\x13bowAttackIntervalMs\"\xa3\x01\n" +
+	"\x16bow_attack_interval_ms\x18B \x01(\x05R\x13bowAttackIntervalMs\x12,\n" +
+	"\x12global_cooldown_ms\x18C \x01(\x05R\x10globalCooldownMs\"\xa3\x01\n" +
 	"\fCompanionDef\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x14\n" +

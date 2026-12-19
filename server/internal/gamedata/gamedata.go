@@ -549,6 +549,9 @@ type Skill struct {
 	// BuffBozma: hedef oyuncunun can ve defans veren bütün buff'larını (SC ve Şifacı) genel.yaml →
 	// buff.bozma_sure_sn kadar etkisiz bırakır; o sürede kalan süreleri durur (Büyü Bozma).
 	BuffBozma bool `yaml:"buff_bozma"`
+	// Anim: istemcinin oynattığı skill klibi (client-godot/Animasyonlar/<sinif>_<irk>.glb, "skill" kütüphanesi;
+	// tools/meshy/mixamo_klip.py). Boşsa sınıfın olağan saldırı animasyonu. Yalnız görsel, hiçbir değeri değiştirmez.
+	Anim string `yaml:"anim"`
 	// SilahTuru: yalnız bu türde silah takılıyken çalışır: yay (Okçu yolu) ya da hancer (yay dışındaki Çevik silahı).
 	// Boşsa her silahla çalışır. Yay skill'inde menzil yazılmazsa genel.yaml → yay.menzil.
 	SilahTuru string `yaml:"silah_turu"`

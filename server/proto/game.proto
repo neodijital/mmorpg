@@ -562,6 +562,9 @@ message SkillDef {
   string weapon_kind = 22;
   int32 arrow_count = 23;
   float fan_angle = 24;
+  // Skill animasyonu (0.82.0+): istemcideki Animasyonlar/<sinif>_<irk>.glb'nin "skill" kütüphanesinden klip adı
+  // (yetenekler.yaml → anim). Boşsa sınıfın olağan saldırı/büyü animasyonu oynar. Yalnız görsel.
+  string anim = 25;
 }
 
 message MonsterDef {
@@ -604,6 +607,8 @@ message GameData {
   // Yay takılıyken normal saldırının menzili (m) ve aralığı (ms) (genel.yaml → yay; 0.75.0+).
   float bow_range = 65;
   int32 bow_attack_interval_ms = 66;
+  // Ortak bekleme (genel.yaml → dovus.ortak_bekleme, ms): istemci skill klibini bu süreye sığacak kadar hızlandırır.
+  int32 global_cooldown_ms = 67;
 }
 
 // Yardımcı türü (peri): binek gibi çağrılır, oyuncunun yanında uçar, sahibinin sandıklarını kendiliğinden toplar.
