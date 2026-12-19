@@ -27,6 +27,9 @@ public partial class NameTag : Node3D
 
     public override void _Ready()
     {
+        // Her varlıkta bir etiket var: kare güncellemesi yalnız konuşma balonu ya da süreli etki varken açık
+        // (ShowChat / SetEffects açar, _Process işi bitince kapatır).
+        SetProcess(false);
         _name = new Label3D
         {
             Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
@@ -297,6 +300,7 @@ public partial class NameTag : Node3D
         }
         _ccRow.Visible = cc.Count > 0;
         _ccTick = 0;
+        if (cc.Count > 0) SetProcess(true);
         PlaceEnemy();
     }
 
@@ -307,12 +311,18 @@ public partial class NameTag : Node3D
     {
         _bubble.Text = text;
         _bubble.Visible = true;
+        SetProcess(true);
         _bubbleUntil = Time.GetTicksMsec() / 1000.0 + seconds;
     }
 
     public override void _Process(double delta)
     {
         if (_bubble.Visible && Time.GetTicksMsec() / 1000.0 > _bubbleUntil) _bubble.Visible = false;
+        if (!_bubble.Visible && _cc.Count == 0)
+        {
+            SetProcess(false);
+            return;
+        }
         if (_cc.Count > 0 && (_ccTick -= delta) <= 0)
         {
             _ccTick = 0.1;

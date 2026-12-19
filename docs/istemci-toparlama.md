@@ -103,11 +103,12 @@ Her maddeden önce ve sonra FPS ölçün.
 
 - [x] `ActionButton`: yalnız değişince ya da animasyon sürerken yeniden çiz (PR 136)
 - [x] `HudScreen.UpdateCombat`: değişmeyen yazı ve tema güncellemelerini atla (PR 136)
-- [ ] `RemoteEntity`: hedefe varınca `SetProcess(false)`. `SelectionRing`: sahibi kıpırdamadıysa atla.
-- [ ] Ekran dışı ve uzak varlıklarda `MonsterView` ve `NameTag` güncellemesini kıs (`VisibleOnScreenNotifier3D`)
-- [ ] `FloatingText`: çocuk listesini önbelleğe al, sonra havuzla
+- [x] `RemoteEntity`: hedefe varınca `SetProcess(false)` (PR 138). `SelectionRing` aynı anda tek tane olduğu için bırakıldı.
+- [x] Ekran dışındaki varlıkların görünüş düğümleri (animasyon) durur (`VisibleOnScreenNotifier3D`); `NameTag` yalnız balon ya da süreli etki varken işler (PR 138)
+- [x] `FloatingText`: her karede çocuk listesi yerine tek referans (PR 138)
+- [ ] `FloatingText` havuzu
 - [ ] Canavar `RemoteEntity` havuzu
-- [ ] `GameDB.SkillLock`: her karede metin üretmesin (sonuçları önbelleğe al)
+- [x] `GameDB.SkillLockBadge`: yuva kilit rozeti önbellekten (PR 138)
 - [ ] `WorldBuilder`: yalnız oyuncunun haritasını ve komşularını kur, kurulumu karelere yay. En riskli madde; sona bırakın.
 
 ### Aşama 3: Bağımlılık yönünü düzeltme

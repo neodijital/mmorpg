@@ -12,8 +12,8 @@ public static class Settings
     public const int ClientVersion = 10; // 10: arkadaş listesi ve posta (sunucu socialMinClient); 9: klan (sunucu clanMinClient); 8: takas güven şartı (PR 126); 7: düelloda maç iksirleri; 6: Düello Sezonu ve Etkinlikler penceresi (duelMinClient); 2: geçitler ve çoklu harita (sunucu gateMinClient); 3: arazi (sunucu terrainMinClient); 4: geçit listesi (gateListMinClient); 5: etkinlik duyurusu (duyuruMinClient)
     /// Uygulama sürümü. export_presets.cfg'deki version/code ve version/name ile AYNI olmalı;
     /// açılışta sunucudaki (server/guncelleme) APK'nın kodu bundan büyükse "Güncelle" sorulur.
-    public const int AppVersionCode = 100;
-    public const string AppVersionName = "0.94.0";
+    public const int AppVersionCode = 101;
+    public const string AppVersionName = "0.94.1";
 
     const string Path = "user://ayarlar.cfg";
     static ConfigFile _cfg;
