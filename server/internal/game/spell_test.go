@@ -1,6 +1,7 @@
 package game
 
 import (
+	"math"
 	"math/rand/v2"
 	"testing"
 
@@ -65,7 +66,9 @@ func TestResistFromAccessories(t *testing.T) {
 	}
 	w.recalc(p)
 	// Takı dirençleri PvP dengesi için 0,55 katı (Claude önerisi 17.12.2026): yüzük/küpe 30 → 17, kolye 60 → 33.
-	if r := p.dv.Res; r.Fire != 34 || r.Ice != 34 || r.Lightning != 33 || r.Sword != 9 || r.Dagger != 9 {
-		t.Fatalf("tam Mithril takı: alev 34, buz 34, yıldırım 33, savunma %%9 olmalı: %+v", r)
+	// Savaşçı'nın zırhının %10'u da üç dirence eklenir (zirh_buyu_direnci, 19.12.2026).
+	z := int32(math.Round(float64(p.dv.Armor) * 0.10))
+	if r := p.dv.Res; z == 0 || r.Fire != 34+z || r.Ice != 34+z || r.Lightning != 33+z || r.Sword != 9 || r.Dagger != 9 {
+		t.Fatalf("tam Mithril takı: alev 34, buz 34, yıldırım 33 (+ zırhın %%10'u = %d), savunma %%9 olmalı: %+v", z, r)
 	}
 }

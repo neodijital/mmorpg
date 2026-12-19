@@ -159,6 +159,7 @@ func TestBotDamageUsesPvPMultiplier(t *testing.T) {
 		}
 		att.Class = pb.CharacterClass_CLASS_WARRIOR
 		w.rng = rand.New(rand.NewPCG(1, 2))
+		vic.HP, vic.MaxHP = 1_000_000, 1_000_000 // tam vuruş hedefin canından büyük olup kırpılmasın
 		hp := vic.HP
 		if skill {
 			w.handleUseSkill(att, &pb.UseSkillRequest{SkillId: "guclu_darbe", TargetId: vic.ID})

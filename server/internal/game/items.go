@@ -2,6 +2,7 @@ package game
 
 import (
 	"fmt"
+	"math"
 	"time"
 
 	"mmo/internal/gamedata"
@@ -119,10 +120,14 @@ func (w *World) applyPotion(p *Player, it *gamedata.Item, now time.Time) bool {
 	}
 	p.potionUntil = now.Add(time.Duration(w.data.Genel.Envanter.IksirBekleme * float64(time.Second)))
 	if it.HP > 0 {
-		w.pvpHealed(p, min(it.HP, p.MaxHP-p.HP), now)
-		p.HP = min(p.MaxHP, p.HP+it.HP)
+		hp := it.HP
+		if k := w.data.Genel.PvP.IksirCarpani; k != 1 && w.pvpMap(p.X, p.Z) != nil {
+			hp = max(1, int32(math.Round(float64(hp)*k))) // PvP haritasında can iksiri zayıf (pvp.iksir_carpani)
+		}
+		w.pvpHealed(p, min(hp, p.MaxHP-p.HP), now)
+		p.HP = min(p.MaxHP, p.HP+hp)
 		p.hpDirty = true
-		w.emitCombat(p.ID, p.ID, "", it.HP, pb.CombatKind_HEAL, p.X, p.Z)
+		w.emitCombat(p.ID, p.ID, "", hp, pb.CombatKind_HEAL, p.X, p.Z)
 	}
 	if it.MP > 0 {
 		p.MP = min(p.dv.MaxMP, p.MP+it.MP)
