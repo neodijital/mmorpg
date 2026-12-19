@@ -278,3 +278,52 @@ func TestBowAutoAttackPvPMultiplier(t *testing.T) {
 		}
 	}
 }
+
+// Okçu koşarken ok atamaz (Yavuz kararı 19.12.2026; genel.yaml → yay.durma_suresi): son adımından beri süre dolmadan
+// normal yay vuruşu ve yay skill'i atılmaz; hançerle koşarken vurulur; Kaçış Atışı hariçtir.
+func TestBowCannotShootOnTheRun(t *testing.T) {
+	w := detPvPWorld()
+	if w.data.Genel.Yay.DurmaSuresi != 0.3 {
+		t.Fatalf("yay.durma_suresi 0.3 olmalı: %v", w.data.Genel.Yay.DurmaSuresi)
+	}
+	p := fighterOf(t, w, 1, "Okcu", 1, pb.CharacterClass_CLASS_ROGUE, 100, 100)
+	foeP := fighterOf(t, w, 2, "Elif", 2, pb.CharacterClass_CLASS_WARRIOR, 104, 100)
+	foeP.HP, foeP.MaxHP = 1_000_000, 1_000_000
+	equipWeapon(w, p, "goksel_yay")
+	p.target = foeP.ID
+	now := time.Now()
+
+	p.lastStep = now // az önce adım attı
+	w.updatePlayerCombat(p, now)
+	cast(w, p, "nisanci_atisi", foeP.ID)
+	if foeP.HP != foeP.MaxHP {
+		t.Fatalf("koşan Okçu vuramamalı, vurdu %d", foeP.MaxHP-foeP.HP)
+	}
+	cast(w, p, "kacis_atisi", foeP.ID)
+	if foeP.HP == foeP.MaxHP {
+		t.Fatal("Kaçış Atışı koşarken de atılmalı")
+	}
+
+	p.lastStep = now.Add(-time.Second) // durdu
+	hp := foeP.HP
+	w.updatePlayerCombat(p, now)
+	if foeP.HP == hp {
+		t.Fatal("duran Okçu normal vuruş yapmalı")
+	}
+	hp = foeP.HP
+	cast(w, p, "nisanci_atisi", foeP.ID)
+	if foeP.HP == hp {
+		t.Fatal("duran Okçu Nişancı Atışı atmalı")
+	}
+
+	// Hançerle koşarken vurulur.
+	equipWeapon(w, p, "goksel_hancer")
+	foeP.X = 101.5
+	p.X, p.Z = 100, 100
+	p.lastStep, p.nextAttack = time.Now(), time.Time{}
+	hp = foeP.HP
+	w.updatePlayerCombat(p, time.Now())
+	if foeP.HP == hp {
+		t.Fatal("hançerli Çevik koşarken de vurmalı")
+	}
+}

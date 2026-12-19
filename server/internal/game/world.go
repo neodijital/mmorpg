@@ -112,6 +112,7 @@ type Player struct {
 	target      uint32
 	nextAttack  time.Time
 	lastCombat  time.Time
+	lastStep    time.Time // son yer değiştirdiği an (yay.durma_suresi: Okçu koşarken ok atamaz)
 	combatSince time.Time // bu dövüşün başladığı an (dövüş dışındayken sıfır; PvP iyileştirme azalması)
 	nextRegen   time.Time
 	cooldowns   map[string]time.Time
@@ -810,6 +811,9 @@ func (w *World) handleMove(p *Player, req *pb.MoveRequest) {
 	}
 	p.lastMove = now
 	if dist > 0 || p.Yaw != yaw || p.Moving != req.Moving {
+		if dist > 0.05 {
+			p.lastStep = now
+		}
 		p.X, p.Z, p.Yaw, p.Moving = nx, nz, yaw, req.Moving
 		p.dirty = true
 		w.grid.Moved(&p.Entity)

@@ -296,6 +296,9 @@ type YayKurali struct {
 	Menzil         float64 `yaml:"menzil"`
 	SaldiriAraligi float64 `yaml:"saldiri_araligi"`
 	OkYaricapi     float64 `yaml:"ok_yaricapi"`
+	// DurmaSuresi: yaylı oyuncu son adımından bu kadar saniye geçmeden ok atamaz (normal vuruş ve yay skill'leri;
+	// Kaçış Atışı hariç). 0: koşarken de atar.
+	DurmaSuresi float64 `yaml:"durma_suresi"`
 }
 
 // SifaKurali: şifa gücü ve Zekâ şartlı skill'ler (Sağlıkçı'nın iki yolu, kurgu 4.1). Açıklamalar genel.yaml → sifa.

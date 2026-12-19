@@ -38,6 +38,10 @@ func (w *World) handleUseSkill(p *Player, req *pb.UseSkillRequest) {
 		// Silah şartlı skill (Kutsal Darbe, Arındıran Vuruş: Güç topuzu; Okçu yolu: yay ya da hançer).
 		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, fmt.Sprintf("%s için %s gerekli", sk.Ad, weaponNeed(sk)))
 		return
+	case !sk.Duel && sk.SilahTuru == gamedata.WeaponBow && sk.Hareket != "geri" && w.bowOnTheRun(p, time.Now()):
+		// Okçu koşarken ok atamaz (genel.yaml → yay.durma_suresi); Kaçış Atışı geri sıçrarken atıldığı için hariç.
+		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, sk.Ad+" koşarken kullanılamaz")
+		return
 	case !sk.Duel && !p.gm && ownStats(w.data, p).Zeka < w.data.Genel.Sifa.IntReq(sk, p.Level):
 		// Zekâ şartlı skill (Kutsama, Koruma Duası, Toplu Şifa, Kutsal Alan): karakterin kendi Zekâ'sı.
 		w.sendError(p, pb.ResultCode_ERR_STAT_TOO_LOW, fmt.Sprintf("%s için %d Zekâ gerekli", sk.Ad, w.data.Genel.Sifa.IntReq(sk, p.Level)))
