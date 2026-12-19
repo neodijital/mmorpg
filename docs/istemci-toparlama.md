@@ -114,8 +114,8 @@ Her maddeden önce ve sonra FPS ölçün.
 
 ### Aşama 3: Bağımlılık yönünü düzeltme
 
-- [ ] `PlayerCombat.Interact` bir `NpcInteracted` olayı yayınlasın, pencereleri `HudScreen` açsın
-- [ ] Her pencere kendi ağ aboneliğini `GameWindow.Listen` ile yapsın; `HudScreen`'deki aboneliklerin dağıtılması
+- [x] `PlayerCombat.Interact` bir `NpcInteracted` olayı yayınlasın, pencereleri `HudScreen` açsın (PR 141)
+- [x] Her pencere kendi ağ aboneliğini `GameWindow.Listen` ile yapsın; `HudScreen`'deki aboneliklerin dağıtılması (PR 141: Banka, Parti, Takas, Arkadaşlar, Posta; Klan ve Etkinlik zaten öyleydi. HUD'da yalnız kendi parçaları kaldı: davet kutuları, menü noktası, parti çerçevesi.)
 - [ ] `NetworkManager`, `Settings` ve `GameDB` için açık bir servis kökü ile belgelenmiş başlatma sırası
 - [ ] `Client => NetworkManager.Instance.Client` yerine kurulumda enjeksiyon
 - [ ] Tek bir `SessionReset` olayı

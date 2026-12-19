@@ -232,6 +232,9 @@ public partial class PartyWindow : GameWindow
         _head = UiKit.Label(Body, "", UiTheme.FontNormal, UiTheme.Accent);
         _list = Scroll(Body, 380);
         _leave = UiKit.Button(Body, "Partiden Ayrıl", () => Client.PartyLeave(), UiTheme.Danger, UiTheme.FontNormal, 84);
+        // Ağ aboneliği pencerenin kendisinde (silinince Listen bırakır; önceden HudScreen yapıyordu).
+        Action<PartyState> onParty = _ => { if (Visible) Refresh(); };
+        Listen(c => c.OnPartyState += onParty, c => c.OnPartyState -= onParty);
     }
 
     void Invite()
