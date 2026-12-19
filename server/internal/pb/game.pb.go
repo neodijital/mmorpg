@@ -9429,7 +9429,7 @@ type WheelSlice struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Gold          int64                  `protobuf:"varint,1,opt,name=gold,proto3" json:"gold,omitempty"`
 	Items         []*ItemStack           `protobuf:"bytes,2,rep,name=items,proto3" json:"items,omitempty"`     // bir eşya ya da seçenekler (biri verilir)
-	Chance        float64                `protobuf:"fixed64,3,opt,name=chance,proto3" json:"chance,omitempty"` // yüzde
+	Chance        float64                `protobuf:"fixed64,3,opt,name=chance,proto3" json:"chance,omitempty"` // kullanılmıyor: şanslar oyuncuya gönderilmez (Yavuz kararı 19.12.2026)
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }

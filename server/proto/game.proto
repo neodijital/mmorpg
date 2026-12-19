@@ -1137,7 +1137,7 @@ message BoxOpened {
 message WheelSlice {
   int64 gold = 1;
   repeated ItemStack items = 2; // bir eşya ya da seçenekler (biri verilir)
-  double chance = 3;            // yüzde
+  double chance = 3;            // kullanılmıyor: şanslar oyuncuya gönderilmez (Yavuz kararı 19.12.2026)
 }
 
 message WheelState {

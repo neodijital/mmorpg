@@ -42,7 +42,7 @@
 //   --binekler: sunucusuz; at ve kartala binmiş karakterler: durma, yürüme, dörtnala (yandan ve arkadan)
 //   --halka: sunucusuz; seçim halkası renkleri: canavar, boss, düşman ırk, parti arkadaşı, dost oyuncu, NPC, tezgâh
 //   --efekt: sunucusuz; Hazinedar'da kutu açma ve Demirci'de yükseltme (başarılı / yandı) efektinin karelerini alır
-//   --cark: sunucusuz; Şans Çarkı penceresi (sahte veriyle): bedava hak, dönüş, sonuç ve Gold'lu hak
+//   --cark: sunucusuz; Şans Çarkı penceresi (sahte veriyle): boşta dönüş, çevirme, sonuç ve Gold'lu hak
 //   --kale: hazır kale (vadi_kale.glb): doğuş, havadan kale/anıt/Agora/kapı, her NPC'nin yanında "Aç" düğmesi, düğmeyle
 //           dükkânı açma, güney kapısının dışı, büyük harita
 //   --meydan: kalenin ortasındaki açık meydan ve pazar (kale_meydan.py): havadan, kuş bakışı, pazarın içinden, doğuş, büyük harita
@@ -1809,7 +1809,7 @@ public partial class DevAutomation : Node
             NextResetMs = DateTimeOffset.UtcNow.AddHours(3).ToUnixTimeMilliseconds() };
         void Slice(double chance, long gold, params (string id, int n)[] items)
         {
-            var s = new WheelSlice { Chance = chance, Gold = gold };
+            var s = new WheelSlice { Gold = gold }; _ = chance; // şanslar istemciye gelmez
             foreach (var (id, n) in items) s.Items.Add(new ItemStack { ItemId = id, Count = n });
             st.Slices.Add(s);
         }
@@ -1843,12 +1843,18 @@ public partial class DevAutomation : Node
         after.FreeLeft = 0;
         var r = new WheelSpinResponse { Result = ResultCode.Ok, Slice = 1, State = after };
         r.Items.Add(new ItemStack { ItemId = "cark_kilici", Count = 1 });
+        if (OS.GetCmdlineUserArgs().Contains("--kareler"))
+            for (int i = 0; i < 10; i++) { await Wait(0.2); await Shot($"cark_bos_{i:00}"); } // boşta dönüş ve ışıklar
         w.SetState(after);
         w.StartSpin(r);
         await Wait(1.0);
         await Shot("cark_2_donuyor");
-        await Wait(4.0);
+        if (OS.GetCmdlineUserArgs().Contains("--kareler"))
+            for (int i = 0; i < 18; i++) { await Wait(0.2); await Shot($"cark_don_{i:00}"); }
+        else await Wait(4.0);
         await Shot("cark_3_sonuc");
+        if (OS.GetCmdlineUserArgs().Contains("--kareler"))
+            for (int i = 0; i < 8; i++) { await Wait(0.15); await Shot($"cark_kutlama_{i:00}"); }
     }
 
     /// Kutu açma ve yükseltme efekti (RevealFx), sunucusuz: sahte oyun verisiyle kare kare.
