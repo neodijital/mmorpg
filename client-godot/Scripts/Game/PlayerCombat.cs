@@ -652,15 +652,15 @@ public partial class PlayerCombat : Node
     void Interact(RemoteEntity e)
     {
         if (e.Kind == EntityKind.Chest) Client.OpenChest(e.EntityId);
-        else if (e.Kind == EntityKind.Stall) GameUI.Instance?.Hud.OpenStall(e.DisplayName, e.Title);
-        else if (e.TypeId == "tuccar") GameUI.Instance?.Hud.OpenShop();
-        else if (e.TypeId == "hazinedar") GameUI.Instance?.Hud.OpenTreasury();
-        else if (e.TypeId == "tellal") GameUI.Instance?.Hud.OpenMarket();
-        else if (e.TypeId == "demirci") GameUI.Instance?.Hud.OpenSmith();
-        else if (e.TypeId == GateView.TypeId) GameUI.Instance?.Hud.OpenGates();
-        else if (e.TypeId == "pvp_tuccar") GameUI.Instance?.Hud.OpenPvp();
-        else if (e.TypeId == "bankaci") GameUI.Instance?.Hud.OpenBank();
-        else if (e.TypeId == "kahya") GameUI.Instance?.Hud.OpenKahya();
+        else if (e.Kind == EntityKind.Stall) GameUI.Instance?.Hud?.OpenStall(e.DisplayName, e.Title);
+        else if (e.TypeId == "tuccar") GameUI.Instance?.Hud?.OpenShop();
+        else if (e.TypeId == "hazinedar") GameUI.Instance?.Hud?.OpenTreasury();
+        else if (e.TypeId == "tellal") GameUI.Instance?.Hud?.OpenMarket();
+        else if (e.TypeId == "demirci") GameUI.Instance?.Hud?.OpenSmith();
+        else if (e.TypeId == GateView.TypeId) GameUI.Instance?.Hud?.OpenGates();
+        else if (e.TypeId == "pvp_tuccar") GameUI.Instance?.Hud?.OpenPvp();
+        else if (e.TypeId == "bankaci") GameUI.Instance?.Hud?.OpenBank();
+        else if (e.TypeId == "kahya") GameUI.Instance?.Hud?.OpenKahya();
     }
 
     /// NPC'nin yakınında mıyız (dükkân/pazar penceresi açıkken uzaklaşınca kapansın diye).

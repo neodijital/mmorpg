@@ -16,6 +16,24 @@ public abstract partial class GameWindow : PanelContainer
     protected GameClient Client => NetworkManager.Instance.Client;
     public event Action Closed;
 
+    readonly List<Action> _unsubscribe = new List<Action>();
+
+    /// Ağ olayına abone olur: Listen(c => c.OnX += h, c => c.OnX -= h). Pencere bellekten silinince (QueueFree)
+    /// abonelik kendiliğinden bırakılır; böylece GameClient silinmiş pencereyi çağırıp hata vermez.
+    protected void Listen(Action<GameClient> add, Action<GameClient> remove)
+    {
+        var c = Client;
+        add(c);
+        _unsubscribe.Add(() => remove(c));
+    }
+
+    public override void _Notification(int what)
+    {
+        if (what != NotificationPredelete) return;
+        foreach (var u in _unsubscribe) u();
+        _unsubscribe.Clear();
+    }
+
     protected GameWindow(string title, Vector2 size)
     {
         CustomMinimumSize = size;
@@ -622,8 +640,8 @@ public partial class InventoryWindow : GameWindow
         // Pazar her yerden açılır (Menü → Pazar); tezgâh şehrin pazar meydanında kurulur.
         if (OnSellToMarket != null) acts.Add(("Pazara Koy", () => OnSellToMarket(idx)));
         bool nearSmith = PlayerCombat.Instance?.NearNpc("demirci") ?? false;
-        if (nearSmith && GameDB.Upgradable(it)) acts.Add(("Yükselt", () => GameUI.Instance?.Hud.OpenSmith(idx)));
-        else if (nearSmith && GameDB.Mergeable(it) && s.Plus < GameDB.MergeMax(it)) acts.Add(("Birleştir", () => GameUI.Instance?.Hud.OpenSmith(idx)));
+        if (nearSmith && GameDB.Upgradable(it)) acts.Add(("Yükselt", () => GameUI.Instance?.Hud?.OpenSmith(idx)));
+        else if (nearSmith && GameDB.Mergeable(it) && s.Plus < GameDB.MergeMax(it)) acts.Add(("Birleştir", () => GameUI.Instance?.Hud?.OpenSmith(idx)));
         acts.Add(("Sil", () => AskDelete(idx)));
         Popup.Show(s.ItemId, s.Count, acts, s.Plus);
     }
@@ -991,7 +1009,7 @@ public partial class ShopWindow : GameWindow
         sc.AddChild(_grid);
     }
 
-    ItemPopup Popup => GameUI.Instance?.Hud.Popup;
+    ItemPopup Popup => GameUI.Instance?.Hud?.Popup;
 
     // Geliştirici aracı (DevAutomation) için: sekme seç, n. karta dokun.
     public void DevSelect(bool sell, string cat) { _sellMode = sell; if (cat != null) _cat = cat; Refresh(); }
@@ -1312,7 +1330,7 @@ public partial class MarketWindow : GameWindow
         var talk = UiKit.Button(tabs, "Pazar Sohbeti", () =>
         {
             Close();
-            GameUI.Instance?.Hud.Chat.StartTrade();
+            GameUI.Instance?.Hud?.Chat?.StartTrade();
         }, UiTheme.Dark, UiTheme.FontSmall, 76);
         talk.AddThemeColorOverride("font_color", ChatPanel.TradeColor);
         talk.CustomMinimumSize = new Vector2(250, 76);
@@ -1327,7 +1345,7 @@ public partial class MarketWindow : GameWindow
         {
             string who = _seller;
             Close();
-            GameUI.Instance?.Hud.Chat.StartWhisper(who);
+            GameUI.Instance?.Hud?.Chat?.StartWhisper(who);
         }, UiTheme.AccentDark);
         SmallButton(_stallBar, "Bütün Pazar", () =>
         {
@@ -1511,7 +1529,7 @@ public partial class MarketWindow : GameWindow
             long lprice = l.Price;
             bool mine = l.Mine;
             int lcount = l.Count;
-            SmallButton(row, "Bilgi", () => GameUI.Instance.Hud.Popup.Show(item, lcount,
+            SmallButton(row, "Bilgi", () => GameUI.Instance?.Hud?.Popup?.Show(item, lcount,
                 mine ? new (string, Action)[0] : new (string, Action)[] { ("Satın Al", () => Buy(id, lprice)) }, lplus,
                 $"[color=#e0a838]İlan fiyatı: {Gold(lprice)}" + (lcount > 1 ? $" (tanesi {lprice / lcount:N0})" : "") + "[/color]"));
             if (l.Mine) SmallButton(row, "İptal", () => Cancel(id), UiTheme.Danger);

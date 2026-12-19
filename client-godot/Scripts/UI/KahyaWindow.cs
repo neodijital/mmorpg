@@ -40,7 +40,8 @@ public partial class KahyaWindow : GameWindow
                 $"Dağıttığın bütün özellik puanları geri gelir, sonra yeniden dağıtabilirsin.\nFiyatı: {price:N0} Gold", "Sıfırla",
                 () => Client.ResetStats());
         }, UiTheme.AccentDark, UiTheme.FontSmall, 64);
-        Client.OnMountState += _ => Refresh(); // süreli binek/peri gelince son aktif an yazılsın
+        Action<MountState> h = _ => Refresh(); // süreli binek/peri gelince son aktif an yazılsın
+        Listen(c => c.OnMountState += h, c => c.OnMountState -= h);
     }
 
     public override void Refresh()

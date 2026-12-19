@@ -44,7 +44,7 @@ public partial class GameUI : CanvasLayer
     /// Oyun ekranı (HUD) açık mı? (Giriş ve karakter ekranlarında false.)
     public bool InGame => _current != null && _current == Hud;
     /// Mesaj kutusu veya bekleme perdesi açık mı? (Açıkken oyun alanına dokunma yok sayılır.)
-    public bool ModalOpen => _msgBox.Visible || _busy.Visible;
+    public bool ModalOpen => (_msgBox?.Visible ?? false) || (_busy?.Visible ?? false);
     /// Açık mesaj kutusunun başlığı (kapalıysa boş). Otomatik test için.
     public string MessageTitle => _msgBox.Visible ? _msgTitle.Text : "";
     /// Mesaj kutusunun onay düğmesine bas (otomatik test).
