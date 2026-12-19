@@ -34,3 +34,8 @@ jobs:
       - name: C# derle (Godot.NET.Sdk)
         working-directory: client-godot
         run: dotnet build Mmorpg.csproj -c Debug -nologo
+
+      # APK'nın derlediği hâl: Scripts/Dev (oto-test) olmadan da derlenmeli (Mmorpg.csproj, DEV_ARACLARI).
+      - name: C# derle (APK hâli, deneme kodu olmadan)
+        working-directory: client-godot
+        run: dotnet build Mmorpg.csproj -c ExportRelease -nologo

@@ -14,7 +14,7 @@ func sampleDef() *Def {
 		Blocks: []Box{{20, 20, 30, 22}}}
 }
 
-// Formül değişirse bu test bozulur: o zaman client-godot/Scripts/Game/Terrain.cs'yi de AYNEN değiştir,
+// Formül değişirse bu test bozulur: o zaman client-godot/Scripts/World/Terrain.cs'yi de AYNEN değiştir,
 // sonra yeni değerleri buraya yaz. İstemcinin aynı sonucu verdiğini görmek için: oyun sunucusunu
 // -check-data ile çalıştır ("Arazi N: parmak izi ...") ve istemcinin günlüğündeki "[Arazi] harita N: ... parmak izi" ile karşılaştır.
 func TestFingerprintStable(t *testing.T) {

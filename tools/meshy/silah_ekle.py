@@ -17,7 +17,7 @@ Yaptıkları, sırayla:
   1. (--sayfa varsa) silah_kit.py ile sayfadan bu silahı ayırır; yoksa silah_fbx.py ile çevirir: tek mesh, ≤ 4000 üçgen,
      512 px renk dokusu.
   2. silah_hazirla.py: uzun eksen +Y, sap y=0, uç y=1 → client-godot/Silahlar/<model_adi>.glb
-  3. Scripts/Game/CharacterWeapon.cs → WeaponFit'e silah türüne göre varsayılan satır (yoksa).
+  3. Scripts/Entities/CharacterWeapon.cs → WeaponFit'e silah türüne göre varsayılan satır (yoksa).
   4. server/data/esyalar.yaml: verilen eşyaların model alanı = <model_adi>, "# gecici" yorumu kalkar.
   5. tools/esya-ikonlari/esleme.yaml'dan bu eşyaların sembol satırı kalkar (ikon artık modelden).
   6. client-godot/Silahlar/KAYNAKLAR.md'ye satır.

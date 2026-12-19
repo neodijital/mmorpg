@@ -1,4 +1,4 @@
-// Modellerin ortak malzemesi (Scripts/Game/Stil.cs → Stil.Uygula): canavar, karakter, NPC, bina, binek, doğa.
+// Modellerin ortak malzemesi (Scripts/World/Stil.cs → Stil.Uygula): canavar, karakter, NPC, bina, binek, doğa.
 // Yüklenirken modelin StandardMaterial3D'si bununla değiştirilir; dokusu (Meshy), düz rengi (Quaternius) veya
 // palet dokusu (Kenney) aynen taşınır, ışık ve renk tonu Stil/toon_ortak.gdshaderinc'ten gelir.
 // Telefon için: 1 doku okuması; palet çekme 6 adımlık döngü (düşük grafikte kapalı).

@@ -13,7 +13,11 @@ public partial class Main : Node3D
         AddChild(new NetworkManager { Name = "Network" });
         // Giriş ekranının arkasındaki dünya: son oyun verisi önbellekten (DunyaOnbellek.cs). Otomatik testlerde
         // yalnız --giris-kamera ile (sunucusuz vitrinlerin görüntülerine dünya karışmasın).
+#if DEV_ARACLARI
         bool oto = DevAutomation.Requested(out _, out _);
+#else
+        const bool oto = false; // APK'da deneme kodu yok (Mmorpg.csproj)
+#endif
         bool girisTesti = System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--giris-kamera") >= 0;
         GirisKamerasi.Kapali = oto && !girisTesti;
         if (!GirisKamerasi.Kapali) DunyaOnbellek.Yukle();
@@ -34,6 +38,8 @@ public partial class Main : Node3D
         AddChild(new PilEkrani { Name = "PilEkrani" });             // boşta pil ekranı (Ayarlar → Boşta pil ekranı)
 
         // Geliştirici aracı: "-- --oto-test" ile başlatılırsa oyunu kendi kendine oynatır.
+#if DEV_ARACLARI
         if (oto) AddChild(new DevAutomation { Name = "OtoTest" });
+#endif
     }
 }

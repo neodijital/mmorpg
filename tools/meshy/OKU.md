@@ -18,7 +18,7 @@ rig 5, 9 animasyonluk paket 27 kredi). Adımlar:
    `python animasyon.py -- indir/rig.glb indir/walk.glb indir/run.glb indir/anim.glb <Kaynak/Warrior.fbx> Warrior_Sword <Doku/Warrior_Sword_Texture.png> savasci savasci_insan.glb`
    Klipler oyunun beklediği adlara çevrilir (Idle, Walk, Run, Sword_Attack..., Spell1/2, RecieveHit, Death), yerinde
    oynayacak şekilde kalça kayması alınır. Betik `ADIM_HIZI walk=.. run=..` yazar: bu değerleri
-   `Scripts/Game/CharacterView.cs`'teki `MeshyStride` tablosuna gir (animasyon hızı gerçek yürüme hızına bu sayılarla
+   `Scripts/Entities/CharacterView.cs`'teki `MeshyStride` tablosuna gir (animasyon hızı gerçek yürüme hızına bu sayılarla
    eşlenir, ayak kaymaz).
 
 Sınıfa göre animasyonları değiştirmek için `meshy_api.sh`'deki kimlikleri ve `animasyon.py`'deki `CLASS_NAMES`'i
@@ -115,7 +115,7 @@ python kizil_kaya.py -- <kayrak.fbx> <png> cikti Kit_KizilDikili 1500 dik doku=K
 
 Aynı dokuyu paylaşan türevlerde doku bir kez (ilk komutta) yazılır; `renk=` ilk komutta verilir. Betik dokuyu yüksek kaliteyle
 kaydeder, depoya koymadan önce `quality=85` JPEG'e küçült (PIL). `.jpg.import`'ta `compress/mode=2` ve `mipmaps/generate=true`.
-Nereye konduklarını `Scripts/Game/RockFormations.cs` seçer (yalnız 4. harita); küçük kayalar ayrıca `Nature.cs`'teki kanyon
+Nereye konduklarını `Scripts/World/RockFormations.cs` seçer (yalnız 4. harita); küçük kayalar ayrıca `Nature.cs`'teki kanyon
 temasının `Decors` listesinde. Kontrol: `godot --path client-godot -- --oto-test --cikti=/tmp/ekran --kaya` (sunucu açıkken).
 
 Aynı betik Tripo/Meshy `.glb` de alır: doku yerine `-` verilirse renk dokusu modelin kendi malzemesinden okunur
@@ -146,13 +146,13 @@ python cards.py -- <cimen_texture.fbx> <cikti_klasoru> Meshy_Cimen_Yesil cimen 1
 Çıktı: `<ad>.png` (2x2 atlas, 1024 px), `<ad>.mtl`, `<ad>_a.obj`, `<ad>_b.obj`, `<ad>_c.obj`. Hepsini
 `client-godot/Doga/Bitki/`'ye koy; `.png.import` dosyasında `compress/mode=2` ve
 `mipmaps/preserve_alpha_test_coverage=true` olsun (telefonda sıkıştırılmış doku, uzakta seyrelmeyen yaprak).
-Sonra `Scripts/Game/Nature.cs`'te bölgenin `Decors` listesine `"<ad>_a", "<ad>_b", "<ad>_c"` olarak ekle.
+Sonra `Scripts/World/Nature.cs`'te bölgenin `Decors` listesine `"<ad>_a", "<ad>_b", "<ad>_c"` olarak ekle.
 Dokulu her doğa modeli kendiliğinden kart malzemesi alır (alfa kesme, Y ekseninde kameraya dönme).
 
 ## Şehir dekoru
 
 Fener (`client-godot/Doga/Sehir/fener.glb`): `python portal.py -- <fener.fbx> <fener.png> fener.glb 3000 3.2 Fener`.
-Oyunda `Scripts/Game/CityDecor.cs` yollar boyunca ve meydanın çevresine dizer (tek MultiMesh).
+Oyunda `Scripts/World/CityDecor.cs` yollar boyunca ve meydanın çevresine dizer (tek MultiMesh).
 
 ## Kit sayfaları (`kitsplit.py`)
 
@@ -195,13 +195,13 @@ gerçekçi stil, 6-9 bin üçgen; 7 model 210 kredi). `export MESHY_API_KEY=...`
 `python metinden_model.py sehir_yapilari.json durum.json`, ardından her model için
 `python glb_doku_kucult.py /tmp/meshy/out/ev_a.glb client-godot/Doga/Sehir/Yapi/ev_a.glb 1024`.
 Godot dokuyu `<ad>_0.jpg` olarak çıkarır; `.import`'ta `compress/mode=2` olsun. Yerleri sunucu ve istemcide aynı formül:
-`server/internal/gamedata/arazi.go → CityBuildings` ve `client-godot/Scripts/Game/CityBuildings.cs`.
+`server/internal/gamedata/arazi.go → CityBuildings` ve `client-godot/Scripts/World/CityBuildings.cs`.
 
 ## Canavarlar ve ganimet sandığı (`canavar.py`)
 
 Meshy'nin hayvan/canavar modelleri iskeletsiz gelir (Meshy'nin rig API'si yalnız insan biçimli karakterleri destekler).
 Bu yüzden canavarlar animasyonsuz, tek parça modeldir; yürüme (sallanma), saldırı (öne atılma), darbe (geri sarsılma) ve
-ölüm (yana devrilme) hareketlerini `Scripts/Game/EntityVisuals.cs → MonsterView._Process` kodla verir.
+ölüm (yana devrilme) hareketlerini `Scripts/Entities/SelectionRing.cs → MonsterView._Process` kodla verir.
 
 ```
 python canavar.py -- <texture.fbx> <texture.png> boz_kurt.glb 8000 1.3 0 boz_kurt /tmp/onizleme/boz_kurt.png
@@ -225,7 +225,7 @@ python silah_hazirla.py kucuk.glb ozel_kilic.glb 1 profil  # profilde balçak/kr
 ```
 
 Modeli `client-godot/Silahlar/`'a koy, `esyalar.yaml`'da eşyaya `model: ozel_kilic` yaz. Elde tutulan yer
-`Scripts/Game/CharacterWeapon.cs` → `WeaponFit` (boyun oranı); yerleşim karakterin kendi silahından ölçülür.
+`Scripts/Entities/CharacterWeapon.cs` → `WeaponFit` (boyun oranı); yerleşim karakterin kendi silahından ölçülür.
 İstemde "isolated weapon only, no stand, no base" yaz ve kristalleri mavi iste: oyun mavi kısımları eşyanın rengine boyar.
 
 **Kendi renkli silahlar (Meshy sitesinden FBX, Aralık 2026):** Meshy'den indirilen doku paketi (`*_texture.fbx` + `*_texture.png`)
@@ -302,7 +302,7 @@ python binek.py -- <ayi_texture.fbx> <ayi_texture.png> ayi.glb 8000 1.9 0 ayi /t
 ```
 
 Çıktıyı `client-godot/Binekler/<model>.glb` olarak koy (`binekler.yaml → model`). Betiğin yazdığı `EYER x y z` ve
-`ADIM_HIZI walk=.. run=..` değerlerini `Scripts/Game/MountView.cs → Specs` tablosuna gir (binicinin oturduğu yer,
+`ADIM_HIZI walk=.. run=..` değerlerini `Scripts/Entities/MountView.cs → Specs` tablosuna gir (binicinin oturduğu yer,
 animasyon hızının gerçek hıza eşlenmesi). Önizleme dosyaları dörtnala ve yürüyüşten dörder kare gösterir.
 Kontrol: `godot --path client-godot -- --oto-test --cikti=/tmp/ekran --binekler` (sunucusuz vitrin).
 ## Kale ve ana harita (`kale_kur.py` + `vadi.json`)
@@ -338,7 +338,7 @@ haritada yukarı. Oyunda `x_oyun = 542 + x`, `z_oyun = 452 - y`.
    (genel.yaml → sehir.sur.yari: 0). NPC, Agora, geçit ve canavar bölgesi taşınırsa `gameserver -check-data` yürünemeyen
    yere düşeni söyler.
 
-İstemcide: `Scripts/Game/Island.cs` → `BuildCitadel` (`<ad>_kale.glb` varsa kodla kurulan kare kale, evler ve fener dizisi
+İstemcide: `Scripts/World/Island.cs` → `BuildCitadel` (`<ad>_kale.glb` varsa kodla kurulan kare kale, evler ve fener dizisi
 kurulmaz). Kalenin malzemesi `Kale/meshy_detay.gdshader`: renk Meshy dokusundan, yakında gerçek taş döşeme/çimen/taş duvar
 ayrıntısı.
 
@@ -386,7 +386,7 @@ python vadi_yurunur.py vadi.json ../../client-godot/Harita cikti/
 - **Köprüler (`kopruler`):** `a` ve `b` iki kıyıdaki uç (oyun koordinatı, ikisi de karada), `genislik`, `kemer` (ortadaki
   yükselme, m). Köprünün üstü yürünür, iki yanındaki 2,5 m kapalı (sudan aşağı inilmez). Araç, her köprünün iki ucunun
   doğuş noktasından yürünerek ulaşılabildiğini denetler. İstemci köprüyü `vadi_kopru.json`'dan kendisi kurar
-  (`Scripts/Game/Bridges.cs`: taş döşemeli tabliye, korkuluk, ayaklar).
+  (`Scripts/World/Bridges.cs`: taş döşemeli tabliye, korkuluk, ayaklar).
 - Çıktı: `vadi.ada` → `server/data/arazi/` ve `client-godot/Harita/` (aynı dosya), `vadi_kopru.json` → `client-godot/Harita/`,
   `vadi_yurunur.png` (mini harita üstünde kırmızı kapalı, mavi su, sarı köprü).
 - `kale_kur.py` yeniden çalıştırılırsa ardından bunu da çalıştır (yoksa eski usul `vadi.ada` kalır, köprüler yürünmez).
@@ -442,4 +442,4 @@ Idle (baş çevirme, kanat kıpırdatma), Walk (kuş gibi boyun öne arkaya) ve 
 python binek_kus.py -- <texture.fbx> <texture.png> kartal.glb 9000 2.4 0 KosucuKartal [onizleme.png]
 ```
 
-Çıktıdaki `EYER` ve `ADIM_HIZI` değerlerini `Scripts/Game/MountView.cs`'teki `Specs` tablosuna gir.
+Çıktıdaki `EYER` ve `ADIM_HIZI` değerlerini `Scripts/Entities/MountView.cs`'teki `Specs` tablosuna gir.

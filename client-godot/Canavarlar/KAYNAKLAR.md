@@ -1,7 +1,7 @@
 # Canavar ve sandık modelleri (Meshy.ai)
 
 Yavuz'un Meshy.ai aboneliğiyle üretildi (Aralık 2026); ücretli abonelikle üretilen modeller ticari oyunda kullanılabilir.
-Hepsi iskeletsiz; hareketleri kod verir (`Scripts/Game/MonsterView.cs`). Hazırlama: `tools/meshy/canavar.py`.
+Hepsi iskeletsiz; hareketleri kod verir (`Scripts/Entities/MonsterView.cs`). Hazırlama: `tools/meshy/canavar.py`.
 
 | Dosya | Meshy modeli | Üçgen (önce → sonra) | Kullanan canavarlar |
 |---|---|---|---|

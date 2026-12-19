@@ -1,4 +1,4 @@
-// Özel silah malzemesi (Scripts/Game/CharacterWeapon.cs). Meshy silahlarındaki mavi kristaller/runlar
+// Özel silah malzemesi (Scripts/Entities/CharacterWeapon.cs). Meshy silahlarındaki mavi kristaller/runlar
 // eşyanın rengine (tint) döner ve yavaşça nabız gibi parlar; metal kısımlar o renge hafifçe bürünür,
 // kenarlarda aynı renkte ince bir hale olur. Telefon için tek doku okuması, ışık hesabı standart.
 shader_type spatial;

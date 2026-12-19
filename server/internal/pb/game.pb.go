@@ -1687,7 +1687,7 @@ type EntityInfo struct {
 	// oyuncu yaklaşınca ikonlarını gösterir. İlanlar değişince spawns ile yeniden gelir. 0.56.0+
 	StallWares []*StallWare `protobuf:"bytes,30,rep,name=stall_wares,json=stallWares,proto3" json:"stall_wares,omitempty"`
 	// Oyuncuda: silah dışındaki takılı eşyaları (kask, zırh, eldiven, çizme, yüzük, küpe, kemer, kolye) ve artıları.
-	// İstemci bunları karakterin üstünde, vücuttaki yerlerinde gösterir (client-godot/Scripts/Game/CharacterGear.cs):
+	// İstemci bunları karakterin üstünde, vücuttaki yerlerinde gösterir (client-godot/Scripts/Entities/CharacterGear.cs):
 	// eşyanın modeli (ItemDef.model → Giyim/<model>.glb) varsa takılır. Silah weapon/weapon_plus alanlarında kalır.
 	// Bir eşya takılıp çıkınca spawns ile yeniden gelir. 0.59.0+
 	Gear []*EquippedItem `protobuf:"bytes,31,rep,name=gear,proto3" json:"gear,omitempty"`
@@ -6407,7 +6407,7 @@ func (x *MapModel) GetY() float32 {
 
 // Haritanın arazi tarifi. Koordinatlar HARİTANIN KENDİ koordinatıdır (0..size); dünya koordinatı = min.x + x.
 // Yükseklik ve yürünemez yerler bu tariften sunucuda ve istemcide aynı formülle hesaplanır
-// (server/internal/terrain/terrain.go ve client-godot/Scripts/Game/Terrain.cs).
+// (server/internal/terrain/terrain.go ve client-godot/Scripts/World/Terrain.cs).
 type TerrainDef struct {
 	state      protoimpl.MessageState `protogen:"open.v1"`
 	Seed       uint32                 `protobuf:"varint,1,opt,name=seed,proto3" json:"seed,omitempty"`

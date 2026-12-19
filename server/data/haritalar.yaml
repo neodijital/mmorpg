@@ -14,7 +14,7 @@
 #         şehre dönmeden iksir alabilsin. mallar: sattığı eşya türleri (esyalar.yaml → tur; yazmazsan dükkândaki her şey).
 #         Oyuncular ona eşya da satabilir. Örnek: tuccar: { ad: "Silvanus", x: 522, z: 78, mallar: [iksir] }
 # sis: bölgenin sis rengi. kaya: bölgedeki kayaların rengi.
-# zemin, agac: istemci 0.8.0'dan beri her bölgeyi kendi dokuları ve ağaç çeşitleriyle çizer (client-godot/Scripts/Game/Nature.cs,
+# zemin, agac: istemci 0.8.0'dan beri her bölgeyi kendi dokuları ve ağaç çeşitleriyle çizer (client-godot/Scripts/World/Nature.cs,
 #           id 1-4). Yeni bir haritada istemci, zemin rengi en yakın olan bölgenin görünümünü kullanır.
 # sik: ağaç ve kaya sıklığı (1 = normal, 2 = iki kat).
 # arazi: haritanın engebesi (istemci 0.10.0'dan beri). Sunucu dik yamaçlara, uçurumlara ve surlara yürümeye izin vermez.
@@ -33,7 +33,7 @@
 #   Yollar (şehirde dört yöne, bölgelerde güneyden kuzeye), şehir, giriş ve geçitler her zaman düzdür.
 
 # isaretler: bölgenin uzaktan görünen büyük yapıları (istemci 0.77.0+; server/internal/gamedata/isaret.go,
-#   client-godot/Scripts/Game/Isaretler.cs). Her satır: - { yapi: yikik_katedral, x: 300, z: 620, yon: 40 }
+#   client-godot/Scripts/World/Isaretler.cs). Her satır: - { yapi: yikik_katedral, x: 300, z: 620, yon: 40 }
 #   yapi: aşağıdaki isaret_yapilari'ndan bir kod; x, z: haritanın kendi koordinatı; yon: modelin dönüşü (derece).
 #   Yapının dairesi (yaricap) baştan sona yürünebilir ve düz olmalı; yola, girişe, geçide, tüccara, kampa, şehre,
 #   canavar bölgesine ve boss yerine değmemeli. Uymayan ya da modeli yazılmamış yapı atlanır, oyun yine açılır;

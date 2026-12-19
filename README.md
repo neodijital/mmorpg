@@ -39,7 +39,7 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   satıcı çevrimdışıyken satılırsa Gold'u sonraki girişte gelir).
 - **Arazi ve kale (0.10.0):** haritalarda tepeler, kenarları çeviren dağlar, iç dağlar, yaylalar/uçurumlar (Kanyon) ve
   çukurlar (Bataklık). Yükseklik ve "yürünemez" yerler sunucuda ve istemcide aynı formülle hesaplanır
-  (`server/internal/terrain`, `client-godot/Scripts/Game/Terrain.cs`); sunucu dik yamaçlara, uçurumlara ve surlara yürümeye
+  (`server/internal/terrain`, `client-godot/Scripts/World/Terrain.cs`); sunucu dik yamaçlara, uçurumlara ve surlara yürümeye
   izin vermez. Ayarlar `haritalar.yaml → arazi`. Şehir 128 m'lik bir kaleyle çevrili (dört kapı, kuleler; `genel.yaml → sehir.sur`),
   modeller Kenney Castle Kit (CC0). Canavarlar geniş bölgelere seyrek dağılır, doğarken birbirine 7 m'den yaklaşmaz.
 - **Ortak banka, dönüş noktası, çanta düzeni (0.14.0):** şehirdeki Bankacı'da hesabın ortak bankası (60 yuva,
@@ -120,7 +120,7 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   yedi çeşit: katmanlı kumtaşı sütunu, sütunun üst kısmından kemer, inceltilmiş sivri kule, dikili taş (yatan kayraktan),
   cevherli kaya, basık kaya ve kayrak. Büyük parçalar rastgele saçılmaz: yaylaların uçurum dibine, kanyon duvarlarının eteğine, iç
   dağların eteğine ve düzlükte seyrek kule öbekleri halinde; düzlükte ara sıra küçük taş bahçeleri. Kod
-  `client-godot/Scripts/Game/RockFormations.cs`, modeller `client-godot/Doga/Bitki/Kit_Kizil*`, hazırlama
+  `client-godot/Scripts/World/RockFormations.cs`, modeller `client-godot/Doga/Bitki/Kit_Kizil*`, hazırlama
   [tools/meshy/OKU.md](tools/meshy/OKU.md) → "Kızıl Kanyon kayaları". Yürünebilirlik değişmedi (sunucunun arazisi).
 - **Yeni ana harita ve kale (0.33.0):** Aurelia artık Meshy'de yapılmış bir vadinin ortasındaki çayırda; şehir Meshy'nin
   "Azure Citadel" kalesi (210 m, oval surlar, kuleler, mavi çatılı yapılar). Kalenin büyük şatosunun yerinde anıt ("Floating
@@ -138,7 +138,7 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   Eşyalar: Obsidyen, Rünlü, Ejderkemiği, Yıldız Çeliği, Kadim ve Göksel kademeleri (35-60), Mithril/Kadim/Göksel taşlı takılar,
   38 nadir eşya, Kahraman ve Efsane unique setleri (24'er), Dev Can / Büyük Mana / Dev Mana iksirleri, 6 günlük görev. Hepsi
   `server/scripts/icerik_uret.py` ile üretilir. İstemcide kül kaplı koyu zemin, kömürleşmiş ağaçlar ve çukurlarda parlayan lav
-  gölleri (`Doga/zemin.gdshader` → `water_glow`, `Scripts/Game/Nature.cs` → "kul" teması); lav şimdilik yalnız görüntüdür.
+  gölleri (`Doga/zemin.gdshader` → `water_glow`, `Scripts/World/Nature.cs` → "kul" teması); lav şimdilik yalnız görüntüdür.
   Turu: `--oto-test --kul --isim=<GM karakter>`.
 - **Oyuncular arası takas (0.35.0):** pazar kurmadan, yüz yüze eşya ve Gold değiş tokuşu. Bir oyuncuya dokunup
   **Takas**'a bas (ya da sohbete `/takas Ad` yaz); karşı tarafa istek gider, kabul edince ikisinde de takas penceresi açılır.
@@ -189,11 +189,11 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   yere yatık, hafifçe nabız atan bir halka çıkar; dışında yavaşça dönen üç yay var, seçilince küçük bir oturma hareketiyle belirir
   ve arazinin eğimine göre yatar. Renk hedefin ne olduğunu söyler: kırmızı düşman (canavar, düşman ırktan oyuncu), turuncu boss,
   yeşil parti arkadaşı, mavi dost oyuncu, altın NPC/tezgâh/sandık. NPC halkası 18 m uzaklaşınca kalkar.
-  Kod: `SelectionRing` (`client-godot/Scripts/Game/EntityVisuals.cs`), `PlayerCombat.Mark`. Görmek için `--oto-test --halka`.
+  Kod: `SelectionRing` (`client-godot/Scripts/Entities/SelectionRing.cs`), `PlayerCombat.Mark`. Görmek için `--oto-test --halka`.
 - **Takılmalar ve köprüler (0.38.0):** ana haritanın yürünebilirliği modelden yeniden çıkarıldı
   (`tools/meshy/vadi_yurunur.py`): ağaç taçlarının ve kaya çıkıntılarının altı artık yürünür (eskiden altı boş görünen yerler
   kapalıydı), kaledeki küçük süsler çevrelerindeki 4×4 m'yi kapatmaz, nehir ve göl yürünmez. Nehrin üstünde beş taş köprü var
-  (Kuzey, Batı, Söğüt, Güney, Şelale; `client-godot/Scripts/Game/Bridges.cs`): nehrin batısındaki ve iki kolu arasındaki
+  (Kuzey, Batı, Söğüt, Güney, Şelale; `client-godot/Scripts/World/Bridges.cs`): nehrin batısındaki ve iki kolu arasındaki
   ormanlık topraklara artık geçilir (yürünebilir alan haritanın %55'inden %70'ine çıktı). Duvar ve bina köşelerinde karakter
   duvar boyunca kayar, sunucu köşeyi dönen oyuncuyu geri çekmez (`terrain.Grid.Reachable`). Ayrıntı:
   [tools/meshy/OKU.md](tools/meshy/OKU.md) → "Yürünebilirlik ve köprüler". Görmek için `--oto-test --kopru`.
@@ -246,20 +246,20 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   sahibinin 14 m içindeki sandıklarını kendisi toplar (Gold + eşya; çanta doluysa eşyalar sandıkta kalır), toplarken
   sandığa uçup ışık saçar. Çağrılı peri kaydedilir, oyuna girince yine yanındadır. Binek penceresinde süreli kartlarda kum
   saati rozeti var; karta dokununca son aktif tarih ve saat yazar. Kâhya'da bir günün kartına dokununca o günün ödülleri
-  ve sende olanın son aktif anı yazar. Peri kodla çizilir (`Scripts/Game/CompanionView.cs`); 3B modeli
+  ve sende olanın son aktif anı yazar. Peri kodla çizilir (`Scripts/Entities/CompanionView.cs`); 3B modeli
   `client-godot/Yardimcilar/peri.glb` olarak konunca kendiliğinden o kullanılır. Ayarlar `binekler.yaml → yardimcilar`, kod
   `server/internal/game/companion.go`. Deneme: GM karakteriyle `--oto-test --isim=Yavuz --peri`; GM komutu `/sandik`.
 - **Görsel iyileştirmeler (0.51.0, 17.12.2026):** (1) Ortak toon stili: bütün modeller yüklenirken
   `client-godot/Stil/toon*.gdshader`'a çevrilir (3 bantlı yumuşak ışık, ince kenar ışığı, bölge paletine çeken renk
-  tonu); gökyüzü, sis, güneş ve ortam ışığı tek yerden (`Scripts/Game/Stil.cs → StilOrtam`), haritaya göre
+  tonu); gökyüzü, sis, güneş ve ortam ışığı tek yerden (`Scripts/World/Stil.cs → StilOrtam`), haritaya göre
   `Stil/bolge_paletleri.json`'dan 2 sn'de geçer (Kül Dağları turuncu-kül, bataklık yeşil-gri sis). (2) PvP okunabilirliği
-  (`Scripts/Game/Okunurluk.cs`): öbür ırkın adı kırmızı, kendi ırkın mavi, parti üyeleri sarı, öbür ırkın başında 90 m'den görünen küçük kırmızı üçgen, adın yanında sınıf
+  (`Scripts/Entities/Okunurluk.cs`): öbür ırkın adı kırmızı, kendi ırkın mavi, parti üyeleri sarı, öbür ırkın başında 90 m'den görünen küçük kırmızı üçgen, adın yanında sınıf
   simgesi, PvP haritasında omuzda ırk rengi (ayak altında sürekli halka yok); hedef halkası öbür ırk kırmızı, kendi ırk mavi,
   canavar sarı, 14 m'den uzaksa sönük; kontrol etkileri (sersem, don, kök, kör, susturma, yavaş) baş üstünde ve HUD'da
   kalan süreyle (`EntityInfo/PlayerState.effect_ms`); hasar sayıları element renginde, kritik büyük, iyileştirme yeşil,
   direnç yüksekse kalkanlı (`CombatEvent.resisted`, `genel.yaml → direnc_gosterge_orani`). (3) Canavar animasyonları:
   modelde AnimationPlayer varsa `MonsterView` onu oynatır (ad eşleme tablosu), Mixamo klasörü desteği; kaynaklar
-  `Canavarlar/KAYNAKLAR.md`. (4) Element efektleri (`Scripts/Game/ElementFx.cs`): mermi, şimşek, çarpma, yanma/kırağı/
+  `Canavarlar/KAYNAKLAR.md`. (4) Element efektleri (`Scripts/Entities/ElementFx.cs`): mermi, şimşek, çarpma, yanma/kırağı/
   elektrik, Alev Yağmuru, Meteor, Buz Kafesi (`WorldUpdate.areas`), donmuş hedefte buz kabuğu; Pil tasarrufunda yarı
   parçacık. Ayarlar → Teşekkürler'de yazarlar. Deneme: `--oto-test --okunurluk`, `--canavarlar3`, `--elementler`,
   `--alan-efekt` (büyücü, LEVEL=60).
@@ -401,6 +401,13 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   renk tablosu `Stil/lut/pastel.png` (siyahlar %3 kalkık, kontrast 0,93, doygunluk 0,88). Yeni palet alanı `yumusak`
   (0-1; Çayırlar 0,45): ortak toon ışığında düşen gölge daha az karartır, ışık bantları geniş geçer, gölge bandının tabanı
   kalkar (`stil_yumusak`; 0 eski görünümün aynısı). Diğer bölgeler değişmedi. Geri almak: "1" bloğunu yalnız "ad" bırak.
+- **İstemci klasörleri ve APK'da deneme kodu yok, toparlama 4. aşama sonu (0.94.7, Yavuz 19.12.2026):** oyunda görünen bir şey değişmedi.
+  `Scripts/Game` üçe ayrıldı: `Scripts/World` (arazi, doğa, şehir, stil, dünya kurulumu), `Scripts/Entities` (karakter,
+  canavar, NPC, binek, sandık, efekt görünüşleri, `WorldView`), `Scripts/Gameplay` (`LocalPlayer`, `PlayerCombat`, `GameDB`,
+  `NetworkManager`, kamera, grafik, foto, pil ekranı); depodaki yol açıklamaları güncellendi. Otomatik deneme kodu
+  (`Scripts/Dev`) artık yalnız `Debug` derlemesinde (editör, `dotnet build`): APK'nın kodu ~420 KB küçüldü, `--oto-test`
+  APK'da çalışmaz. PR derleme kontrolü APK hâlini (`ExportRelease`) de derler. `HudScreen.cs` (1.330 satır) `partial`
+  dosyalara bölündü: `HudScreen.ActionBar.cs`, `HudScreen.Target.cs`, `HudScreen.Windows.cs`.
 - **İstemci dosya düzeni, toparlama 4. aşama başlangıcı (0.94.5, Yavuz 19.12.2026):** kod mantığı değişmedi, yalnız taşındı.
   Çok sınıflı üç büyük dosya sınıf başına dosyalara bölündü: `GamePanels.cs` → `GameWindow`, `ItemSlot`, `ItemPopup`,
   `InventoryWindow`, `StatsWindow`, `ShopWindow`, `ChestWindow`, `MarketWindow`; `EntityVisuals.cs` → `Mat`, `MonsterView`,

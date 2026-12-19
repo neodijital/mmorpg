@@ -4,7 +4,7 @@
 //     Gölge bandı bölgenin "gölge rengi"ne (stil_golge) bürünür: Kül Dağları'nda kızıl-kahve, bataklıkta yeşil-gri.
 //   - İnce kenar parlaklığı (rim): ışığa bakan kenarda ince bir çizgi; karakterler uzaktan seçilsin. TOON_RIM tanımlıysa.
 //   - Renk tonu (stil_renk): dokunun açık-koyu deseni korunur, rengi bölgenin 6 renklik paletine doğru çekilir.
-// Değerler global uniform'dur (project.godot → shader_globals); Scripts/Game/Stil.cs bölge değişince 2 sn'de geçirir.
+// Değerler global uniform'dur (project.godot → shader_globals); Scripts/World/Stil.cs bölge değişince 2 sn'de geçirir.
 // Compatibility (GLES3) çizicide çalışır: custom light(), global uniform, döngü 6 adım. Düşük grafikte (stil_kalite = 0)
 // rim ve palet çekme atlanır.
 //

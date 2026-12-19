@@ -17,7 +17,10 @@ public partial class UpdateChecker : Node
         _http = new HttpRequest { Timeout = 8 };
         AddChild(_http);
         _http.RequestCompleted += OnDone;
-        DevAutomation.Requested(out _, out var testHost); // geliştirici testi: --sunucu=...
+        string testHost = null;
+#if DEV_ARACLARI
+        DevAutomation.Requested(out _, out testHost); // geliştirici testi: --sunucu=...
+#endif
         _base = $"http://{(string.IsNullOrEmpty(testHost) ? Settings.ServerHost : testHost)}:{Settings.LoginPort}";
         var err = _http.Request(_base + "/surum");
         if (err != Error.Ok) GD.Print("[GÜNCELLEME] istek atılamadı: " + err);

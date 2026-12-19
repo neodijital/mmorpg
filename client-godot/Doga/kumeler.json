@@ -1,6 +1,6 @@
 {
   "_aciklama": [
-    "Ortam kümeleri (Scripts/Game/Kumeler.cs): süs eşyaları haritaya küçük sahneler halinde konur. Yalnız görüntü, çarpışma yok.",
+    "Ortam kümeleri (Scripts/World/Kumeler.cs): süs eşyaları haritaya küçük sahneler halinde konur. Yalnız görüntü, çarpışma yok.",
     "Model eklemek: eşyanın 'model' alanına Doga/Bitki/ içindeki dosyanın adını (uzantısız, ör. Kit_Fici) yaz. null = modeli yok: eşya yer tutar ama çizilmez.",
     "'gerekli': true olan eşyanın modeli yoksa (ya da kümenin hiçbir eşyasının modeli yoksa) küme hiç konmaz; günlükte '[Küme] ... konmadı' yazar.",
     "Eşya alanları: ad; model (ad ya da {\"varsayilan\": ..., \"kanyon\": ..., \"kul\": ...} tema başına); tur: tek | obek | halka;",

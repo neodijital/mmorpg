@@ -51,7 +51,7 @@ ambientCG dokuları `zuujis-cc0/ambientcg-materials-grass` ve `zuujis-cc0/ambien
 **Ultimate Nature Pack (Haziran 2019), yazar: Quaternius** — https://quaternius.com ,
 lisans [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (paketin kendi `License.txt` dosyası).
 Alındığı arşiv: `zuujis-cc0/opengameart-quaternius-3d-art` → `low-poly-nature-pack-1` (OpenGameArt kopyası).
-Dosyalar paketteki OBJ + MTL dosyalarıdır, değiştirilmedi. Renkler oyunda kodla (Scripts/Game/Nature.cs, tema paletleri) ayarlanır.
+Dosyalar paketteki OBJ + MTL dosyalarıdır, değiştirilmedi. Renkler oyunda kodla (Scripts/World/Nature.cs, tema paletleri) ayarlanır.
 
 Kullanılan modeller (61 adet): BirchTree_1 BirchTree_2 BirchTree_3 BirchTree_Dead_1 BirchTree_Dead_2 BushBerries_1 BushBerries_2 Bush_1 Bush_2 CactusFlowers_2 CactusFlowers_3 Cactus_1 Cactus_2 Cactus_3 Cactus_4 Cactus_5 CommonTree_1 CommonTree_2 CommonTree_3 CommonTree_4 CommonTree_5 CommonTree_Autumn_1 CommonTree_Autumn_2 CommonTree_Dead_1 CommonTree_Dead_2 CommonTree_Dead_3 Flowers Grass Grass_2 Grass_Short Lilypad PineTree_1 PineTree_2 PineTree_3 PineTree_4 PineTree_5 Plant_1 Plant_2 Plant_3 Plant_4 Plant_5 Rock_1 Rock_2 Rock_3 Rock_4 Rock_5 Rock_6 Rock_7 Rock_Moss_1 Rock_Moss_2 Rock_Moss_3 Rock_Moss_4 TreeStump TreeStump_Moss Willow_1 Willow_2 Willow_3 Willow_Dead_1 Willow_Dead_2 WoodLog WoodLog_Moss 
 
@@ -81,7 +81,7 @@ Alınmayanlar: "geçit" (stone archway; dokusu yüzlerce küçük parçadan olu�
 
 ## Ortam kümeleri için dönüştürülenler (Aralık 2026, istemci 0.72.0)
 
-Ortam kümeleri (`Scripts/Game/Kumeler.cs`, tarif `Doga/kumeler.json`) için Yavuz'un elindeki iki model `tools/meshy/kizil_kaya.py` ile `Kit_` OBJ'ye çevrildi:
+Ortam kümeleri (`Scripts/World/Kumeler.cs`, tarif `Doga/kumeler.json`) için Yavuz'un elindeki iki model `tools/meshy/kizil_kaya.py` ile `Kit_` OBJ'ye çevrildi:
 
 | Dosya | Kaynak | Üçgen | Nerede |
 |---|---|---|---|

@@ -1,5 +1,5 @@
 {
-  "_aciklama": "Giriş ve karakter seçme ekranının arkasında dolaşan kameranın rotaları (Scripts/Game/GirisKamerasi.cs). Her nokta: [x, z, yerden yükseklik, bakılan x, bakılan z, bakılan noktanın yerden yüksekliği]; x ve z haritanın kendi koordinatı (0..1024). Kamera noktalar arasında yumuşak eğriyle 'sure' saniyede sabit hızla ilerler; rotalar rastgele sırayla gelir. Deneme: --oto-test --giris-kamera [--rota=ad].",
+  "_aciklama": "Giriş ve karakter seçme ekranının arkasında dolaşan kameranın rotaları (Scripts/World/GirisKamerasi.cs). Her nokta: [x, z, yerden yükseklik, bakılan x, bakılan z, bakılan noktanın yerden yüksekliği]; x ve z haritanın kendi koordinatı (0..1024). Kamera noktalar arasında yumuşak eğriyle 'sure' saniyede sabit hızla ilerler; rotalar rastgele sırayla gelir. Deneme: --oto-test --giris-kamera [--rota=ad].",
   "rotalar": [
     { "ad": "kale_yaklasma", "harita": 1, "sure": 50,
       "noktalar": [[556, 705, 3, 542, 452, 14], [553, 645, 2.5, 542, 452, 14], [556, 595, 3, 542, 452, 12]] },

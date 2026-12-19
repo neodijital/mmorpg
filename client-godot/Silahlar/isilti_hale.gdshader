@@ -1,4 +1,4 @@
-// Yükseltme ışıltısı, dış hale (Scripts/Game/CharacterWeapon.cs → AuraHalo): silahın ekseni boyunca kameraya dönük
+// Yükseltme ışıltısı, dış hale (Scripts/Entities/CharacterWeapon.cs → AuraHalo): silahın ekseni boyunca kameraya dönük
 // tek bir şerit (silindirik billboard). Genişliği silahın kendi kalınlık profilini izler (prof: sapdan uca 12 ölçü),
 // üstüne grow_abs kadar taşar; ışık silahın üstünde en güçlü, dışa doğru yumuşakça söner. Toplamalı, doku okuması yok.
 // Model uzayında çalışır (silahın kendi uzayı): axis_origin/axis_dir eksen, t_min/t_max silahın eksendeki uzunluğu.
