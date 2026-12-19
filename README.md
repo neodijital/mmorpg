@@ -378,6 +378,11 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   Yerine seyrek çimen: `Theme.CimenSerpme` (öbekler arası ortalama metre; Çayırlar 11, Orman 13, Bataklık 12, Kanyon 22,
   Kül 28) kadar aralıkla 1-3 tutamlık kart çimen öbekleri haritaya serpilir (`Nature.Scatter`, ayrı tohum: öbür süslerin
   yeri kaymaz; kademe görünürlüğü küçük süslerle aynı).
+- **Zeminde parlak ışık lekesi kaldırıldı (0.91.0, Yavuz 19.12.2026):** ortak toon ışığının küçük, sert parlaması
+  (`Stil/toon_ortak.gdshaderinc`, `light()`) pürüzlü yüzeylerde de çalışıyordu (ada çimeni ROUGHNESS 0,95, kale taşı
+  0,88, sur 0,8-0,9, şehir taşı 0,85). Geniş düz zeminde bu, kameraya dönük ve oyuncuyla kayan soluk beyaz bir leke
+  yapıyordu (gölge olmayan Pil Tasarrufu'nda en belirgin, Dengeli/Yüksek'te güneşte). Parlama artık ROUGHNESS 0,6'ya
+  kadar aynı, 0,6-0,8 arası söner, 0,8 ve üstünde yok: silah (0,18-0,5), lav (0,6), ıslak kıyı (0,12) parlamaya devam eder.
 - **Ekipman yuvaları krokiye göre (0.66.0, Yavuz 18.12.2026):** karakter penceresinde de çantada da takılı eşyalar ortada
   dönen 3B karakterin iki yanında: solda yukarıdan aşağı Kask, Zırh, Eldiven, Çizme, Silah; sağda yan yana iki Küpe, altında
   Kolye ve Kemer, en altta yan yana iki Yüzük (`client-godot/Scripts/UI/EquipDoll.cs`). Çantadaki eski 4 sütunlu "Takılı"
