@@ -3,7 +3,6 @@
 //   - Kare hızı, 3D çözünürlük (arayüz her zaman tam çözünürlükte), MSAA.
 //   - Güneş gölgesi (parça sayısı, mesafe, gölge dokusu).
 //   - Ortak toon stilinin ağır kısımları (kenar parlaklığı, palet çekme; Stil.cs), efekt parçacıkları (ElementFx.cs).
-//   - Yakın çimen (YakinCimen.cs): yarıçap, sıklık, rüzgâr.
 //   - Süslerin (Nature.cs) ve ortam kümelerinin (Kumeler.cs) görünme mesafesi; kümelerin küçük eşyaları ve gölgesi.
 //   - Sis (Stil.cs → StilOrtam): Pil'de yalnız mesafe sisi, Dengeli'de + yükseklik sisi, Yüksek'te + güneşe doğru parlama.
 //   - Ağaç arası ışık huzmeleri (IsikHuzmesi.cs), glow, zemin normal haritaları (Doga/arazi_ortak.gdshaderinc).
@@ -40,10 +39,6 @@ public static class GraphicsQuality
         public int GolgeDokusu;
         // Toon stil: kenar parlaklığı ve palet çekme
         public bool ToonKenar;
-        // Yakın çimen
-        public float CimenYaricap, CimenAralik, CimenParca;
-        public int CimenDuzlem, CimenKat;
-        public bool CimenRuzgar;
         // Süs görünme mesafesi (m): küçük süs, ağaç/büyük süs, yol kenarı süsü; kümeler küçük süsle aynı oranda.
         public float SusKucuk, SusAgac, SusKenar, KumeOran;
         // Ortam kümeleri: küçük eşyalar (gölgesizler) çizilsin mi, büyükler gölge düşürsün mü
@@ -67,7 +62,6 @@ public static class GraphicsQuality
             Fps = 30, Olcek3D = 0.67f, Msaa = false,
             Golge = false, GolgeParca = 2, GolgeMesafe = 45f, GolgeDokusu = 2048,
             ToonKenar = false,
-            CimenYaricap = 15f, CimenAralik = 1.1f, CimenParca = 16f, CimenDuzlem = 2, CimenKat = 1, CimenRuzgar = false,
             SusKucuk = 100f, SusAgac = 220f, SusKenar = 85f, KumeOran = 0.5f,
             KumeKucukler = false, KumeGolge = false,
             YukseklikSisi = false, GunesParlama = false,
@@ -78,7 +72,6 @@ public static class GraphicsQuality
             Fps = 60, Olcek3D = 0.8f, Msaa = true,
             Golge = true, GolgeParca = 2, GolgeMesafe = 45f, GolgeDokusu = 2048,
             ToonKenar = true,
-            CimenYaricap = 35f, CimenAralik = 0.8f, CimenParca = 16f, CimenDuzlem = 3, CimenKat = 2, CimenRuzgar = true,
             SusKucuk = 160f, SusAgac = 280f, SusKenar = 136f, KumeOran = 0.8f,
             KumeKucukler = true, KumeGolge = false,
             YukseklikSisi = true, GunesParlama = false,
@@ -89,7 +82,6 @@ public static class GraphicsQuality
             Fps = 60, Olcek3D = 1f, Msaa = true,
             Golge = true, GolgeParca = 4, GolgeMesafe = 60f, GolgeDokusu = 4096,
             ToonKenar = true,
-            CimenYaricap = 55f, CimenAralik = 0.7f, CimenParca = 24f, CimenDuzlem = 3, CimenKat = 2, CimenRuzgar = true,
             SusKucuk = 200f, SusAgac = 320f, SusKenar = 170f, KumeOran = 1f,
             KumeKucukler = true, KumeGolge = true,
             YukseklikSisi = true, GunesParlama = true,
@@ -144,7 +136,6 @@ public static class GraphicsQuality
         RenderingServer.GlobalShaderParameterSet("zemin_normal", p.ZeminNormal ? 1f : 0f);
         SusUygula(p);
         ApplySun(p);
-        // Yakın çimen (YakinCimen.cs) kademe değişimini kendi _Process'inde görür ve parçalarını yeniden kurar.
     }
 
     public static void ApplySun() => ApplySun(P);

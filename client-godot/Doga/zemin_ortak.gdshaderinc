@@ -1,8 +1,6 @@
-// Bölge zemininin (zemin.gdshader) rengi ve maskeleri: zemin bunu piksel başına, yakın çimen (yakin_cimen.gdshader)
-// demet başına (vertex'te) hesaplar. Böylece çimenin dibi zeminle aynı renkte olur ve yol, meydan, su (lav) ve kayada
-// çimen bitmez. Bir maske ya da renk değişecekse burada değiştir: ikisi birden değişir.
+// Bölge zemininin (zemin.gdshader) rengi ve maskeleri (piksel başına). Bir maske ya da renk değişecekse burada değiştir.
 //
-// İçeren dosya önce ZTEX(s, uv) makrosunu tanımlar: zeminde texture(s, uv), çimenin vertex'inde textureLod(s, uv, lod).
+// İçeren dosya önce ZTEX(s, uv) makrosunu tanımlar (zemin.gdshader: texture(s, uv)).
 // Normal haritası gibi yalnız pikselde anlamlı okumalar buraya girmez (vertex'te okunmaz).
 //
 // Piksel başına doku okuması (zemin, Pil ve Dengeli): düz zeminde 6; yol, omuz ya da meydanda 7; kaya yamacında +2.

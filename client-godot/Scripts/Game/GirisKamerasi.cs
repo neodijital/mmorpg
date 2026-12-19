@@ -64,17 +64,6 @@ public partial class GirisKamerasi : Node3D
     /// Kamera bir rotanın içinde, perde açık mı? (Test.)
     public bool Gorunuyor => _etkin && _rota != null;
 
-    /// Yakın çimen (YakinCimen.cs) bu noktanın çevresinde çizilir: kameranın biraz önündeki yer.
-    public Vector3? CimenMerkezi
-    {
-        get
-        {
-            if (!_etkin) return null;
-            var p = _cam.GlobalPosition - _cam.GlobalBasis.Z * 8f;
-            return new Vector3(p.X, WorldBuilder.GroundHeight(p.X, p.Z), p.Z);
-        }
-    }
-
     public override void _EnterTree() => Instance = this;
 
     public override void _ExitTree()

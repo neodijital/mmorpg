@@ -35,7 +35,7 @@ void fragment() {
 	vec3 m = texture(macro_tex, UV, 1.5).rgb;
 	vec3 wn = normalize(wnrm);
 	if (!FRONT_FACING) wn = -wn;
-	// Renk ve katmanlar Doga/ada_ortak.gdshaderinc'te (yakın çimen de aynısını kullanır); burada yalnız normaller.
+	// Renk ve katmanlar Doga/ada_ortak.gdshaderinc'te; burada yalnız normaller.
 	AdaOrnek a = ada_ornek(m, wpos, wn, CAMERA_POSITION_WORLD);
 
 	// Normal haritaları yalnız Yüksek kademede yakında (kN > 0); yoksa yüzeyin kendi normali ve hiç okunmaz.

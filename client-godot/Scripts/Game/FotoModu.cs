@@ -48,17 +48,6 @@ public partial class FotoModu : CanvasLayer
     /// Son kaydedilen fotoğrafın yolu (test).
     public string SonDosya { get; private set; }
 
-    /// Yakın çimen (YakinCimen.cs) fotoğraf modunda kameranın önünde çizilir.
-    public Vector3? CimenMerkezi
-    {
-        get
-        {
-            if (!_acik) return null;
-            var p = _cam.GlobalPosition - _cam.GlobalBasis.Z * 8f;
-            return new Vector3(p.X, WorldBuilder.GroundHeight(p.X, p.Z), p.Z);
-        }
-    }
-
     public Camera3D Kamera => _cam;
 
     /// Kameranın şu anki yönünü serbest kameranın açılarına al (test kamerayı elle çevirince).
