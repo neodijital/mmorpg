@@ -359,7 +359,7 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   ortalanır, üstüne turnuva ekipmanı (+7075 can, +205 saldırı, +83 zırh → 9000 / 400 / 200; mana 986). Maçta herkese
   aynı sayıda iksir verilir (5 Dev Can İksiri, 5 Büyük Mana İksiri; çantadakiler kullanılmaz), düello skill'leri mana
   harcar (15–80). Ayarlar `server/data/duello.yaml` → `degerler`, `iksir`.
-- **Klan (lonca), ilk aşama (0.86.0, Yavuz 19.12.2026):** değerler [server/data/klanlar.yaml](server/data/klanlar.yaml)
+- **Klan (lonca), ilk aşama (0.87.0, Yavuz 19.12.2026):** değerler [server/data/klanlar.yaml](server/data/klanlar.yaml)
   ("Claude önerisi 19.12.2026, iç testte ayarlanacak"), kod `server/internal/game/clan.go`, kayıt `0010_klanlar.sql`
   (`clans`, `clan_members`). Klan savaşı ve kale bu aşamada yok.
   - Kurma: en az 20. seviye, 1.000.000 Gold (oyundan silinir). Ad 3-16 harf; harf, rakam, kelimeler arasında tek boşluk;
