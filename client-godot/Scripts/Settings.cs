@@ -10,10 +10,11 @@ public static class Settings
     public const int LoginPort = 7000;
     /// Sunucudaki min_client_version'dan küçükse giriş reddedilir.
     public const int ClientVersion = 10; // 10: arkadaş listesi ve posta (sunucu socialMinClient); 9: klan (sunucu clanMinClient); 8: takas güven şartı (PR 126); 7: düelloda maç iksirleri; 6: Düello Sezonu ve Etkinlikler penceresi (duelMinClient); 2: geçitler ve çoklu harita (sunucu gateMinClient); 3: arazi (sunucu terrainMinClient); 4: geçit listesi (gateListMinClient); 5: etkinlik duyurusu (duyuruMinClient)
-    /// Uygulama sürümü. export_presets.cfg'deki version/code ve version/name ile AYNI olmalı;
-    /// açılışta sunucudaki (server/guncelleme) APK'nın kodu bundan büyükse "Güncelle" sorulur.
-    public const int AppVersionCode = 107;
-    public const string AppVersionName = "0.94.7";
+    /// Uygulama sürümü: TEK KAYNAK project.godot → [application] config/version ve config/version_code.
+    /// APK'nın sürüm adı da oradan gelir (export_presets.cfg'de version/name boş); version/code ön ayarda da aynı olmalı.
+    /// Açılışta sunucudaki (server/guncelleme) APK'nın kodu bundan büyükse "Güncelle" sorulur.
+    public static readonly int AppVersionCode = (int)ProjectSettings.GetSetting("application/config/version_code", 0);
+    public static readonly string AppVersionName = (string)ProjectSettings.GetSetting("application/config/version", "");
 
     const string Path = "user://ayarlar.cfg";
     static ConfigFile _cfg;

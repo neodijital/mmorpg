@@ -9,22 +9,21 @@
 #   KEYSTORE         diyarlar-debug.keystore dosyasının yolu (bütün sürümler bununla imzalanır)
 #   CIKTI            APK'nın yazılacağı klasör
 #
-# Çıktı: $CIKTI/diyarlar-<sürüm>-<kod>.apk. Sürüm ve kod client-godot/export_presets.cfg'den okunur;
-# Scripts/Settings.cs'teki AppVersionName/AppVersionCode ile aynı değilse derlemeden durur.
+# Çıktı: $CIKTI/diyarlar-<sürüm>-<kod>.apk. Sürüm ve kod TEK yerden, client-godot/project.godot'tan okunur
+# ([application] config/version, config/version_code). APK'nın sürüm adı oradan gelir (export_presets.cfg'de
+# version/name boş). Android'in sürüm kodu için boş bırakma yolu yok: export_presets.cfg'deki version/code
+# project.godot'taki config/version_code ile aynı olmalı (değilse derlemeden durur; PR'da derleme.yml de bakar).
 set -euo pipefail
 
 : "${GODOT:?}" "${GODOT_TEMPLATES:?}" "${ANDROID_SDK:?}" "${JAVA_SDK:?}" "${KEYSTORE:?}" "${CIKTI:?}"
 KOK="$(cd "$(dirname "$0")/../.." && pwd)"
 PROJE="$KOK/client-godot"
 
-SURUM=$(sed -n 's/^version\/name="\(.*\)"/\1/p' "$PROJE/export_presets.cfg")
-KOD=$(sed -n 's/^version\/code=\([0-9]*\)/\1/p' "$PROJE/export_presets.cfg")
-AYAR_SURUM=$(sed -n 's/.*AppVersionName *= *"\(.*\)".*/\1/p' "$PROJE/Scripts/Settings.cs")
-AYAR_KOD=$(sed -n 's/.*AppVersionCode *= *\([0-9]*\).*/\1/p' "$PROJE/Scripts/Settings.cs")
-if [[ -z "$SURUM" || -z "$KOD" ]]; then echo "export_presets.cfg'de version/name veya version/code yok"; exit 1; fi
-if [[ "$SURUM" != "$AYAR_SURUM" || "$KOD" != "$AYAR_KOD" ]]; then
-  echo "Sürüm uyuşmuyor: export_presets.cfg $SURUM ($KOD), Settings.cs $AYAR_SURUM ($AYAR_KOD)"; exit 1
-fi
+SURUM=$(sed -n 's/^config\/version="\(.*\)"/\1/p' "$PROJE/project.godot")
+KOD=$(sed -n 's/^config\/version_code=\([0-9]*\)/\1/p' "$PROJE/project.godot")
+if [[ -z "$SURUM" || -z "$KOD" ]]; then echo "project.godot'ta config/version veya config/version_code yok"; exit 1; fi
+ONAYAR_KOD=$(sed -n 's/^version\/code=\([0-9]*\)/\1/p' "$PROJE/export_presets.cfg")
+if [[ "$KOD" != "$ONAYAR_KOD" ]]; then echo "Sürüm kodu uyuşmuyor: project.godot $KOD, export_presets.cfg $ONAYAR_KOD"; exit 1; fi
 echo "Sürüm $SURUM, kod $KOD"
 
 # Dışa aktarma şablonları: tpz içindeki templates/ klasörü Godot'nun beklediği yere

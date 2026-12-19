@@ -24,8 +24,9 @@ Denetlenen sürüm: `main` @ `01db1a7` (0.92.0).
 ## Kurallar
 
 - Her adım ayrı ve küçük bir PR olsun. Oyuncunun gördüğü davranış değişmesin; değişecekse PR'da açıkça yazılsın.
-- Her PR'da sürüm iki yerde birlikte artırılır: `client-godot/export_presets.cfg` (`version/code`, `version/name`) ve
-  `Scripts/Settings.cs` (`AppVersionCode`, `AppVersionName`). `ClientVersion` yalnız sunucu protokolü değişince artar.
+- Her PR'da sürüm artırılır: `client-godot/project.godot` → `[application]` `config/version` (ad) ve `config/version_code`
+  (kod); kod `export_presets.cfg` → `version/code`'da da aynı (PR kontrolü bakar). `Settings.cs` sürümü çalışırken
+  `project.godot`'tan okur (PR 150'den önce dört yerdi). `ClientVersion` yalnız sunucu protokolü değişince artar.
 - Bu depoda birden fazla oturum aynı anda çalışabilir. PR açmadan önce ana dalı birleştirin. Sürüm çakışması çıkarsa
   ana daldakinin bir üstünü alın.
 - Derleme kontrolü için `cd client-godot && dotnet build Mmorpg.csproj` kullanın. Bu komut Godot olmadan çalışır.
@@ -133,10 +134,10 @@ Bu aşamada yalnız taşıma yapılır, mantık değişmez.
 ### Aşama 5: Yayına hazırlık
 
 - [ ] Release imza anahtarı ve AAB çıktısı
-- [ ] Sürüm tek kaynaktan gelsin
+- [x] Sürüm tek kaynaktan gelsin (PR 150): ad ve kod `project.godot`ta, `Settings.cs` çalışırken okur; kod ön ayarda da aynı olmalı (Android şartı), PR kontrolü bakar
 - [ ] Sunucu adresi IP yerine alan adı olsun
 - [ ] Aksiyon barı dizilişi sunucuda saklansın (sunucu işi)
-- [ ] Çökme raporlama: yakalanmayan istisnaları log dosyasına yaz
+- [x] Çökme raporlama: yakalanmayan istisnaları log dosyasına yaz (PR 150: `CokmeKaydi.cs` → `user://cokme.log`; Godot günlüğü telefonda da açık → `user://logs/godot.log`)
 
 ## Korunacak güçlü yanlar
 

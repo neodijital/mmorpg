@@ -401,6 +401,14 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   renk tablosu `Stil/lut/pastel.png` (siyahlar %3 kalkık, kontrast 0,93, doygunluk 0,88). Yeni palet alanı `yumusak`
   (0-1; Çayırlar 0,45): ortak toon ışığında düşen gölge daha az karartır, ışık bantları geniş geçer, gölge bandının tabanı
   kalkar (`stil_yumusak`; 0 eski görünümün aynısı). Diğer bölgeler değişmedi. Geri almak: "1" bloğunu yalnız "ad" bırak.
+- **Çökme kaydı ve sürüm tek yerde, toparlama 5. aşama başlangıcı (0.94.8, Yavuz 19.12.2026):** oyunda görünen bir şey değişmedi.
+  Yakalanmayan C# hataları telefonda `user://cokme.log`'a yazılır (zaman, sürüm, cihaz, hata; `CokmeKaydi.cs`), ağ olayı
+  dinleyicisinde çıkan hatalar da. Godot'nun kendi günlüğü artık telefonda da tutulur (`user://logs/godot.log`, son 5
+  açılış). Okumak: `adb shell run-as com.neodijital.mmorpg cat files/cokme.log`. Sürüm artık tek yerde:
+  `client-godot/project.godot` → `config/version` ve `config/version_code`; `Settings.cs` çalışırken oradan okur,
+  `export_presets.cfg`'de `version/name` boş (Godot proje sürümünü kullanır). Android sürüm kodu için ön ayarda
+  `version/code` aynı kalmalı; PR derleme kontrolü ikisini karşılaştırır. Yani her PR'da: `project.godot`'ta iki satır,
+  `export_presets.cfg`'de bir satır.
 - **İstemci klasörleri ve APK'da deneme kodu yok, toparlama 4. aşama sonu (0.94.7, Yavuz 19.12.2026):** oyunda görünen bir şey değişmedi.
   `Scripts/Game` üçe ayrıldı: `Scripts/World` (arazi, doğa, şehir, stil, dünya kurulumu), `Scripts/Entities` (karakter,
   canavar, NPC, binek, sandık, efekt görünüşleri, `WorldView`), `Scripts/Gameplay` (`LocalPlayer`, `PlayerCombat`, `GameDB`,

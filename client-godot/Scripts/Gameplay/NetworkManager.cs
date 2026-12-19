@@ -20,7 +20,7 @@ public partial class NetworkManager : Node
             LoginPort = Settings.LoginPort,
             ClientVersion = Settings.ClientVersion,
             // Bir pencerenin ya da görünüşün olay işleyicisi hata verirse konsola yaz; diğer dinleyiciler çalışmaya devam eder.
-            ListenerError = e => GD.PushError("[Ag] olay dinleyicisi hata verdi: " + e),
+            ListenerError = e => CokmeKaydi.Yaz("AĞ OLAYI DİNLEYİCİSİ", e), // oyun sürer; hata günlüğe ve cokme.log'a
         };
     }
 
