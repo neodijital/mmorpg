@@ -272,7 +272,7 @@ yetenekler:
     anim: atilim
     seviye: 30
     mp: 25
-    bekleme: 25  # Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 15)
+    bekleme: 15  # Yavuz kararı 19.12.2026 (17.12'de 25 yapılmıştı): Savaşçı kaçarak vuran Okçu'ya yetişemiyordu
     menzil: 10
     tur: hasar
     ikon_tipi: hareket

@@ -360,8 +360,8 @@ func (w *World) applyEffect(caster *Player, target *Entity, fx *effects, se game
 			e.value = float64(caster.dv.HealPower) * se.Carpan // kalkanlar şifa gücüyle (Zekâ)
 			if t := w.players[target.ID]; t != nil && target.Kind == KindPlayer {
 				e.value *= w.pvpHealMul(t, now) // PvP haritasında kalkanlar da zayıf
-				if caster.ID == target.ID && w.pvpMap(t.X, t.Z) != nil {
-					e.value *= w.data.Genel.PvP.KendineIyilestirmeCarpani // kendine kalkan daha da zayıf
+				if caster.ID == target.ID {
+					e.value *= w.pvpSelfHealMul(t) // kendine kalkan daha da zayıf
 				}
 			}
 		}
