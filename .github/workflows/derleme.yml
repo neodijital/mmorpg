@@ -8,6 +8,8 @@ on:
       - "client-godot/**/*.cs"
       - "client-godot/*.csproj"
       - "client-godot/*.sln"
+      - "client-godot/project.godot"
+      - "client-godot/export_presets.cfg"
       - ".github/workflows/derleme.yml"
   workflow_dispatch:
 
@@ -26,6 +28,16 @@ jobs:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: client-godot   # yalnız istemci; görseller dahil ama sunucu/araçlar inmez
+
+      # Sürüm: adı yalnız project.godot'ta; kod project.godot'ta ve export_presets.cfg'de aynı olmalı
+      # (editörden telefona kurarken Android kodu ön ayardan okur).
+      - name: Sürüm kodu uyuşuyor mu
+        working-directory: client-godot
+        run: |
+          A=$(sed -n 's/^config\/version_code=\([0-9]*\)/\1/p' project.godot)
+          B=$(sed -n 's/^version\/code=\([0-9]*\)/\1/p' export_presets.cfg)
+          echo "project.godot $A, export_presets.cfg $B"
+          if [ -z "$A" ] || [ "$A" != "$B" ]; then echo "::error::Sürüm kodu uyuşmuyor: project.godot config/version_code=$A, export_presets.cfg version/code=$B"; exit 1; fi
 
       - uses: actions/setup-dotnet@v4
         with:

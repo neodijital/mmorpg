@@ -1,7 +1,7 @@
 # Telefon APK'sı: main'e birleştirilen her yeni sürümü derler ve GitHub Release olarak yayımlar.
 #
 # Ne zaman çalışır: client-godot/ değişen bir PR main'e birleşince (ya da Actions sekmesinden elle "Run workflow").
-# Sürüm client-godot/export_presets.cfg'den okunur (version/name, version/code). O sürümün Release'i
+# Sürüm client-godot/project.godot'tan okunur ([application] config/version, config/version_code). O sürümün Release'i
 # (etiket apk-<sürüm>) zaten varsa hiçbir şey yapmaz: yeni APK için sürüm ve kod artırılmalı.
 # Release'e diyarlar-<sürüm>-<kod>.apk eklenir; sunucudaki scripts/auto-update.ps1 onu birkaç dakika içinde indirir.
 #
@@ -43,12 +43,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          SURUM=$(sed -n 's/^version\/name="\(.*\)"/\1/p' client-godot/export_presets.cfg)
-          KOD=$(sed -n 's/^version\/code=\([0-9]*\)/\1/p' client-godot/export_presets.cfg)
+          SURUM=$(sed -n 's/^config\/version="\(.*\)"/\1/p' client-godot/project.godot)
+          KOD=$(sed -n 's/^config\/version_code=\([0-9]*\)/\1/p' client-godot/project.godot)
           echo "surum=$SURUM" >> "$GITHUB_OUTPUT"
           echo "kod=$KOD" >> "$GITHUB_OUTPUT"
           if gh release view "apk-$SURUM" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "::notice::apk-$SURUM Release'i zaten var, derlenmedi. Yeni APK için export_presets.cfg ve Settings.cs'te sürümü ve kodu artır."
+            echo "::notice::apk-$SURUM Release'i zaten var, derlenmedi. Yeni APK için client-godot/project.godot'ta config/version ve config/version_code'u artır."
             echo "var=1" >> "$GITHUB_OUTPUT"
           else
             echo "var=0" >> "$GITHUB_OUTPUT"

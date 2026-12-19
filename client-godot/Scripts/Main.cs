@@ -10,6 +10,7 @@ public partial class Main : Node3D
 {
     public override void _Ready()
     {
+        CokmeKaydi.Kur(); // yakalanmayan hatalar user://cokme.log'a (en başta, sonraki her şey kapsansın)
         AddChild(new NetworkManager { Name = "Network" });
         // Giriş ekranının arkasındaki dünya: son oyun verisi önbellekten (DunyaOnbellek.cs). Otomatik testlerde
         // yalnız --giris-kamera ile (sunucusuz vitrinlerin görüntülerine dünya karışmasın).

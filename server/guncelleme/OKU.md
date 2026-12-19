@@ -6,8 +6,8 @@ Bu klasördeki en yeni APK, login sunucusunun portundan (7000) telefonlara sunul
 - `http://SUNUCU:7000/indir/<dosya>` → APK
 
 Oyun açılışta `/surum`'a bakar; buradaki APK'nın kodu telefondakinden büyükse "Güncelle" sorar.
-Dosya adı kuralı: `diyarlar-<sürüm>-<kod>.apk` (ör. `diyarlar-0.20.0-21.apk`). Kod, `client-godot/export_presets.cfg`'deki
-`version/code` ve `Scripts/Settings.cs`'teki `AppVersionCode` ile aynı olmalı.
+Dosya adı kuralı: `diyarlar-<sürüm>-<kod>.apk` (ör. `diyarlar-0.20.0-21.apk`). Sürüm ve kod
+`client-godot/project.godot`'ta (`config/version`, `config/version_code`); kod `export_presets.cfg` → `version/code`'da da aynı.
 Ek port açmaya gerek yok. APK'lar aynı debug anahtarıyla imzalanır, bu yüzden eski sürümün üstüne kurulur.
 
 ## APK depoda tutulmaz, GitHub Releases'ten gelir
@@ -19,8 +19,8 @@ commit edilmez (`.gitignore`'da `*.apk`). Her sürüm GitHub'da bir Release'e do
 
 `client-godot/` değişen bir PR `main`'e birleşince `.github/workflows/apk.yml` çalışır: Godot 4.8 .NET ile APK'yı
 derler, debug anahtarıyla imzalar ve `apk-<sürüm>` etiketli Release'i `diyarlar-<sürüm>-<kod>.apk` dosyasıyla yayımlar
-(15–20 dakika). Sürüm `export_presets.cfg`'den okunur; o sürümün Release'i zaten varsa hiçbir şey yapmaz, yani yeni APK
-için `version/name`, `version/code` ve `Settings.cs` artırılmalı (ikisi uyuşmazsa derleme durur). İş akışı GitHub'da
+(15–20 dakika). Sürüm `client-godot/project.godot`'tan okunur; o sürümün Release'i zaten varsa hiçbir şey yapmaz, yani yeni APK
+için `config/version` ve `config/version_code` (ve `export_presets.cfg` → `version/code`) artırılmalı (kodlar uyuşmazsa derleme durur). İş akışı GitHub'da
 **Actions → APK derle ve yayımla** altında görünür; **Run workflow** ile elle de başlatılır.
 
 Bir kerelik ayar: imza anahtarı depoya konmaz, GitHub'a gizli ayar (secret) olarak eklenir.

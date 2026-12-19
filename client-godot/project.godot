@@ -5,11 +5,17 @@ config_version=5
 [application]
 
 config/name="Diyarlar"
+config/version="0.94.8"
+config/version_code=108
 config/description="Mobil MMORPG istemcisi (prototip)"
 run/main_scene="res://Main.tscn"
 config/features=PackedStringArray("4.8", "C#", "GL Compatibility")
 config/icon="res://icon.svg"
 run/low_processor_mode=false
+
+[debug]
+
+file_logging/enable_file_logging=true
 
 [display]
 
