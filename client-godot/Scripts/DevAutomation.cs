@@ -357,6 +357,7 @@ public partial class DevAutomation : Node
             }
             GD.Print($"[OTO-TEST] hedef: {m.DisplayName} ({m.GlobalPosition.DistanceTo(LocalPlayer.Instance.GlobalPosition):0} m)");
             pc.Select(m);
+            if (!pc.Attacking) pc.AttackButton(); // dokunmak yalnız seçer
             bool shot = false;
             for (int i = 0; i < 400; i++)
             {
@@ -895,6 +896,7 @@ public partial class DevAutomation : Node
             }
             if (m == null) break;
             pc.Select(m);
+            if (!pc.Attacking) pc.AttackButton(); // dokunmak yalnız seçer
             for (int i = 0; i < 400; i++)
             {
                 await Wait(0.1);
