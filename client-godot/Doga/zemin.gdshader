@@ -1,7 +1,7 @@
 // Bölge zemini (arazi): dik yamaçlarda ve dağların yükseklerinde kaya dokusu; ana doku + lekeler halinde ikinci doku + yol/meydan dokusu (+ bataklıkta su birikintileri).
 // Dokular dünya koordinatıyla (metre) döşenir; tekrar eden desen, aynı dokunun döndürülmüş ikinci
 // örneğiyle ve büyük ölçekli parlaklık farkıyla gizlenir. Yolun iki yanında toprak/çakıl omzu.
-// Renk ve maskeler Doga/zemin_ortak.gdshaderinc'te (yakın çimen de aynısını kullanır).
+// Renk ve maskeler Doga/zemin_ortak.gdshaderinc'te.
 // Telefon için piksel başına doku okuması (Pil ve Dengeli): düz zeminde 6; yol, omuz ya da meydanda 7; kaya
 // yamacında +2. Kayanın normal haritası (_nor dokusu varsa) yalnız Yüksek kademede ve kameraya 45 m'den yakın
 // zeminde okunur (+1; Doga/arazi_ortak.gdshaderinc → zemin_normal).

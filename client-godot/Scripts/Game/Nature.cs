@@ -55,11 +55,9 @@ public static class Nature
         public int Groves = 45;                 // koru (ağaç kümesi) sayısı
         public float GroveRadius = 28f;         // bir korunun yaklaşık yarıçapı (metre)
         public float GroveShare = 0.6f;         // ağaçların ne kadarı korularda (gerisi dağınık)
-        // Yakın çimen (YakinCimen.cs): oyuncunun çevresindeki sık, rüzgârda sallanan çimen.
-        public string CimenDoku = "Meshy_Cimen_Yesil";   // Doga/Bitki/<ad>.png atlası (2x2 hücre); null: yakın çimen yok
-        public Color CimenUc = Colors.White;             // ucun renk çarpanı
-        public float CimenSik = 1f;                      // sıklık çarpanı (1: kademenin sıklığı)
-        public float CimenBoy = 1f;                      // boy çarpanı
+        /// Seyrek çimen: haritanın her yerine tek tek serpilen kart çimen öbekleri (Meshy_Cimen_*), öbekler arası ortalama
+        /// metre. 0: yok. Yavuz 19.12.2026: sık yakın çimen yerine seyrek, yaklaşınca sönmeyen kart çimen.
+        public float CimenSerpme = 11f;
     }
 
     static Color C(string hex) => new Color(hex);
@@ -95,13 +93,13 @@ public static class Nature
         },
         new Theme
         {
+            CimenSerpme = 13f,
             Key = "orman", RefGround = C("#2f4a26"),
             TexA = "grass001.jpg", TexB = "brown_mud_leaves_01.jpg", TexPath = "forest_ground_04.jpg",
             TexRock = "aerial_rocks_02.jpg", RockTint = new Color(0.62f, 0.66f, 0.58f), RockHeight = 24f,
             TileA = 5f, TileB = 6f, BAmount = 0.50f, Tint = new Color(0.56f, 0.60f, 0.52f), PathWidth = 5f,
             Palette = { ["Green"] = C("#2a5627"), ["DarkGreen"] = C("#1d4121") },
             Count = 1600, Groves = 55, GroveRadius = 32f, GroveShare = 0.85f,
-            CimenSik = 0.85f, CimenUc = new Color(0.92f, 1.0f, 0.92f),
             EdgeDecors = new[]
             {
                 new Decor(3.0f, 0.5f, 0.85f, "Meshy_Cimen_Yesil_a", "Meshy_Cimen_Basak_a") { Small = true, Edge = true },
@@ -129,13 +127,13 @@ public static class Nature
         },
         new Theme
         {
+            CimenSerpme = 12f,
             Key = "bataklik", RefGround = C("#3a4a30"),
             TexA = "brown_mud_02.jpg", TexB = "mud_forest.jpg", TexPath = "forest_ground_04.jpg",
             TexRock = "mossy_rock.jpg", RockTint = new Color(0.62f, 0.64f, 0.56f), RockHeight = 18f,
             TileA = 6f, TileB = 7f, BAmount = 0.30f, Water = 0.30f, Tint = new Color(0.66f, 0.70f, 0.62f), PathWidth = 4.5f,
             Palette = { ["Green"] = C("#4a5628"), ["DarkGreen"] = C("#3a4423"), ["Wood"] = C("#4a3a2c") },
             Count = 1900, Groves = 50, GroveRadius = 26f, GroveShare = 0.7f,
-            CimenDoku = "Meshy_Cimen_Basak", CimenUc = new Color(0.78f, 0.84f, 0.60f), CimenBoy = 1.15f,
             EdgeDecors = new[]
             {
                 new Decor(3.0f, 0.55f, 0.9f, "Meshy_Cimen_Kuru_a", "Meshy_Cimen_Basak_a") { Small = true, Edge = true },
@@ -159,13 +157,13 @@ public static class Nature
         },
         new Theme
         {
+            CimenSerpme = 22f,
             Key = "kanyon", RefGround = C("#8a4a2a"),
             TexA = "red_sand.jpg", TexB = "cracked_red_ground.jpg", TexPath = "rocky_trail.jpg", Saturation = 0.72f, PathBright = 0.72f,
             TexRock = "cliff_side.jpg", TileRock = 12f, RockTint = new Color(0.92f, 0.78f, 0.70f), RockHeight = 14f,
             TileA = 6f, TileB = 7f, BAmount = 0.40f, Tint = new Color(0.80f, 0.72f, 0.68f), PathWidth = 6f,
             Palette = { ["Green"] = C("#5f7a3a"), ["Wood"] = C("#6a4a34") },
             Count = 1100, Groves = 25, GroveRadius = 20f, GroveShare = 0.3f,
-            CimenDoku = "Meshy_Cimen_Kuru", CimenSik = 0.4f, CimenUc = new Color(1.05f, 0.95f, 0.80f),
             EdgeDecors = new[]
             {
                 new Decor(2.0f, 0.45f, 0.8f, "Meshy_Cimen_Kuru_a", "Meshy_Cimen_Kuru_b") { Small = true, Edge = true },
@@ -187,6 +185,7 @@ public static class Nature
         {
             // Kül Dağları (id 6, seviye 34-60): kül kaplı kara toprak, kömürleşmiş ağaçlar, kara bazalt kayalar,
             // çukurlarda akkor lav gölleri (zemin.gdshader water_glow). Dokular var olanların soldurulup karartılmışı.
+            CimenSerpme = 28f,
             Key = "kul", RefGround = C("#3a3430"),
             TexA = "brown_mud_02.jpg", TexB = "cracked_red_ground.jpg", TexPath = "rocky_trail.jpg",
             Saturation = 0.22f, PathBright = 0.62f,
@@ -196,7 +195,6 @@ public static class Nature
             DecorTint = new Color(0.30f, 0.27f, 0.26f),
             Palette = { ["Wood"] = C("#2a2220"), ["Green"] = C("#3a3530"), ["DarkGreen"] = C("#2c2824"), ["Rock"] = C("#2c2826") },
             Count = 1000, Groves = 22, GroveRadius = 22f, GroveShare = 0.45f,
-            CimenDoku = "Meshy_Cimen_Kuru", CimenSik = 0.25f, CimenUc = new Color(0.45f, 0.42f, 0.40f), CimenBoy = 0.85f,
             EdgeDecors = new[]
             {
                 new Decor(1.2f, 0.45f, 0.75f, "Meshy_Cimen_Kuru_a", "Meshy_Cimen_Kuru_b") { Small = true, Edge = true },
@@ -382,10 +380,8 @@ public static class Nature
             if (old?.AlbedoTexture != null)
             {
                 // Fotoğraf kartı (Meshy ağaç/çimen): kendi dokusu, saydam yerler kesilir, iki yüzü de çizilir.
-                var card = Stil.Cevir(CardMat(old.AlbedoTexture), Stil.Tur.Doga);
-                // Kart çimen yalnız uzak görünüş: yakın çimenin (YakinCimen.cs) içinde küçülüp söner.
-                if (name.StartsWith("Meshy_Cimen") && card is ShaderMaterial sm) sm.SetShaderParameter("yakin_sonme", 1f);
-                mesh.SurfaceSetMaterial(s, card);
+                // Çimen kartları da yakında sönmez (Yavuz, 19.12.2026: sık yakın çimen kaldırıldı).
+                mesh.SurfaceSetMaterial(s, Stil.Cevir(CardMat(old.AlbedoTexture), Stil.Tur.Doga));
                 continue;
             }
             string mname = old?.ResourceName ?? "";
@@ -563,6 +559,24 @@ public static class Nature
                 if (ok > 0) placed++;
             }
             else if (Put(p, dec)) placed++;
+        }
+
+        // Seyrek çimen: kart çimen öbekleri (1-3 tutam) haritaya serpilir. Ayrı tohum: öbür süslerin yeri kaymaz.
+        Decor cimenDec = null;
+        foreach (var d in th.Decors)
+            if (d.Small && !d.Edge && d.Models.Length > 0 && d.Models[0].StartsWith("Meshy_Cimen")) { cimenDec = d; break; }
+        if (cimenDec != null && th.CimenSerpme > 0f)
+        {
+            var anaRnd = rnd;
+            rnd = new RandomNumberGenerator { Seed = seed ^ 0x51A7C1E3UL };
+            int want = (int)(area.Size.X * area.Size.Y / (th.CimenSerpme * th.CimenSerpme));
+            for (int i = 0; i < want; i++)
+            {
+                var p = new Vector2(area.Position.X + rnd.RandfRange(8, area.Size.X - 8), area.Position.Y + rnd.RandfRange(8, area.Size.Y - 8));
+                int k = rnd.RandiRange(1, 3);
+                for (int j = 0; j < k; j++) Put(p + new Vector2(rnd.RandfRange(-1.2f, 1.2f), rnd.RandfRange(-1.2f, 1.2f)), cimenDec);
+            }
+            rnd = anaRnd;
         }
 
         // Dağların dik yamaçlarına ve uçurumlara ek kayalar (dağlar çıplak görünmesin).

@@ -81,7 +81,6 @@ public partial class WorldBuilder : Node3D
         foreach (var c in GetChildren())
             if (c.Name.ToString().StartsWith("Harita")) c.QueueFree();
         _built.Clear();
-        YakinCimen.Instance?.BolgeleriTemizle();
     }
 
     /// Gökyüzü, güneş, sis ve ortam ışığı tek yerden (Stil.cs → StilOrtam): her bölgenin paleti
@@ -89,7 +88,6 @@ public partial class WorldBuilder : Node3D
     void BuildEnvironment()
     {
         AddChild(new StilOrtam { Name = "Stil" });
-        AddChild(new YakinCimen { Name = "YakinCimen" });   // oyuncunun çevresindeki sık çimen (YakinCimen.cs)
         AddChild(new HavaParcacik { Name = "HavaParcacik" }); // bölgenin havada süzülen parçacıkları (HavaParcacik.cs)
     }
 
@@ -121,7 +119,6 @@ public partial class WorldBuilder : Node3D
 
     readonly System.Collections.Generic.List<(Vector2 c, float half)> _camps = new();
     readonly System.Collections.Generic.List<Vector2> _shops = new();
-    bool _cimenli = true;
 
     /// Bir bölge haritasının zemini (bölgeye özel dokular, yol) ve ağaç/bitki/kayaları (Nature.cs).
     void BuildMap(Mmo.Net.Proto.MapDef m, TerrainMap terrain)
@@ -145,8 +142,6 @@ public partial class WorldBuilder : Node3D
             if (city.HasValue && sp.DistanceTo(city.Value) < m.CityRadius + 10f) continue;
             _shops.Add(sp);
         }
-        // Hazır modelli arena haritasında (Düello Arenası) yakın çimen yok: arenanın döşemesinden çimen çıkmasın.
-        _cimenli = m.Model == null;
         var node = BuildZone("Harita" + m.Id, m.Id, th, area, m.Density, (ulong)(1000 + m.Id), rock, city, m.CityRadius, gates, terrain, castleHalf,
             m.Castle != null && m.Castle.Gate > 0 ? m.Castle.Gate : 12f);
         if (m.Castle != null && m.Castle.Half > 0)
@@ -247,26 +242,6 @@ public partial class WorldBuilder : Node3D
         Nature.Scatter(node, th, area, density, seed, rock, Blocked, rings, terrain, trees, pathInfo);
         // Orman ve Bataklık gibi huzme gücü olan bölgelerde ağaç aralarına sahte ışık huzmeleri (IsikHuzmesi.cs).
         IsikHuzmesi.Build(node, mapId, trees, seed);
-        // Yakın çimen: yol, meydan, su ve kaya gölgelendiricide (zeminle aynı maske); burada yalnız yapıların yerleri.
-        bool CimenYok(Vector2 p)
-        {
-            foreach (var (fc, fr) in bigFlats) if (p.DistanceSquaredTo(fc) < fr * fr) return true;
-            foreach (var (ic, ir) in isaretAlan) if (p.DistanceSquaredTo(ic) < ir * ir) return true;
-            foreach (var g in gates) if (p.DistanceSquaredTo(g) < 8f * 8f) return true;
-            foreach (var (cc, cr) in _camps) if (Mathf.Max(Mathf.Abs(p.X - cc.X), Mathf.Abs(p.Y - cc.Y)) < cr) return true;
-            if (city.HasValue)
-            {
-                if (p.DistanceTo(city.Value) < plazaR + 2f) return true;
-                if (castleHalf > 0 && Mathf.Max(Mathf.Abs(p.X - city.Value.X), Mathf.Abs(p.Y - city.Value.Y)) < castleHalf + 2f) return true;
-                if (Island.HasCitadel && p.DistanceTo(city.Value) < cityRadius + 4f) return true;
-            }
-            return false;
-        }
-        if (terrain != null && _cimenli)
-        {
-            var zeminMat = terrain.HasHeightmap ? Island.ZeminMalzemesi : groundMat as ShaderMaterial;
-            YakinCimen.Instance?.BolgeEkle(area, terrain, th, zeminMat, terrain.HasHeightmap ? terrain.Relief(Colors.White) : null, CimenYok);
-        }
         // Kızıl Kanyon: yaylaların ve kanyon duvarlarının dibine Meshy kumtaşı sütunları ve kayaları (RockFormations.cs).
         var rockDecor = new Nature.Decor(1f, 1f, 1f) { Rock = true };
         RockFormations.Build(node, mapId, th, area, seed, terrain, p => Blocked(p, rockDecor));

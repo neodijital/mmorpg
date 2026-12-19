@@ -1,7 +1,6 @@
-// Aurelia'nın adası (ada.gdshader) zemininin rengi ve katmanları (göl, kar, kaya, toprak). Ada bunu piksel başına,
-// yakın çimen (yakin_cimen_ada.gdshader) demet başına (vertex'te) hesaplar: çimenin dibi zeminle aynı renkte olur,
-// gölde, karda ve kayada (taş yollar dahil) çimen bitmez. Normal haritaları burada değil, ada.gdshader'ın fragment'ında.
-// İçeren dosya önce arazi_ortak.gdshaderinc'i ve ZTEX(s, uv) makrosunu tanımlar (bkz. zemin_ortak.gdshaderinc).
+// Aurelia'nın adası (ada.gdshader) zemininin rengi ve katmanları (göl, kar, kaya, toprak), piksel başına.
+// Normal haritaları burada değil, ada.gdshader'ın fragment'ında.
+// İçeren dosya önce arazi_ortak.gdshaderinc'i ve ZTEX(s, uv) makrosunu tanımlar.
 
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 uniform sampler2D grass_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
