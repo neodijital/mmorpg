@@ -383,6 +383,17 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   0,88, sur 0,8-0,9, şehir taşı 0,85). Geniş düz zeminde bu, kameraya dönük ve oyuncuyla kayan soluk beyaz bir leke
   yapıyordu (gölge olmayan Pil Tasarrufu'nda en belirgin, Dengeli/Yüksek'te güneşte). Parlama artık ROUGHNESS 0,6'ya
   kadar aynı, 0,6-0,8 arası söner, 0,8 ve üstünde yok: silah (0,18-0,5), lav (0,6), ıslak kıyı (0,12) parlamaya devam eder.
+- **Kül Dağları aydınlatıldı, lavlar seyreldi ve canlandı (0.93.0, Yavuz 19.12.2026):** bölge çok karanlık ve gölgeliydi,
+  lav gölcükleri yol boyunca sık sık dizilmiş, düz parlak lekeler gibiydi. Işık (`Stil/bolge_paletleri.json` "6"): ortam
+  ışığı 0,55 → 0,72 (rengi açıldı), gökten payı 0,25 → 0,4 ve gök tepesi açıldı (#3a2c2a → #5a4844), gölge bandı #665367 → #8a7a90,
+  güneş 1,25 → 1,35 ve 28° → 38° (daha kısa gölge), `yumusak` 0,3, sis 0,0018 → 0,0016. Zemin tonu 0,58 → 0,70, kaya 0,36 → 0,46,
+  süs (ağaç/kaya) 0,30 → 0,40, yol parlaklığı 0,62 → 0,70 (`Nature.cs` kul teması). Lav: yeri artık gürültü dokusundan değil
+  hesapla üretilen pürüzsüz gürültüden (`vnoise`, ~80/33/9 m; 8 bit doku keskin kenarda kare kare basamak yapıyordu),
+  çukura az bağlı, yolun 3-12 m yakınında eşik yükselir: göller yol boyuna dizilmez, haritada az sayıda ama büyükçe kümeler
+  (oran 0,36 → 0,30, parıltı 2,6 → 1,8). Görünüş (`Doga/zemin.gdshader`): yavaşça akan kara kabuk plakaları, aralarında akkor
+  çatlaklar, ortası sarıya dönen sıcak lav, hafif nabız gibi atan ışık, kenarda dar kızıl kıyı. Doku okuması artmadı;
+  Kül zemininin çoğunda yalnız bir `vnoise` hesaplanır (ilk katman eşiğe yetişmiyorsa öbürleri atlanır). Süslerin lava
+  konmaması için `Nature.LavAlani` aynı alanı C#'ta hesaplar. Ölçüm (bulut, yazılımsal çizim, Dengeli): kare hızı önce/sonra aynı.
 - **Pastel (yumuşak) ışık denemesi, Çayırlar ve şehir (0.92.0, Yavuz 19.12.2026):** bulutlu gökten gelen dağınık ışık
   gibi soluk, yumuşak görünüm. Yalnız ışık ve renk: modeller ve harita değişmedi. `Stil/bolge_paletleri.json` "1"
   (Çayırlar, şehir dahil): güneş 1,3 → 0,95 ve 30° → 45° (daha kısa, açık gölge), ortam ışığı 0,42 → 0,62, gökten payı 0,6 → 0,7,
@@ -390,7 +401,7 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   renk tablosu `Stil/lut/pastel.png` (siyahlar %3 kalkık, kontrast 0,93, doygunluk 0,88). Yeni palet alanı `yumusak`
   (0-1; Çayırlar 0,45): ortak toon ışığında düşen gölge daha az karartır, ışık bantları geniş geçer, gölge bandının tabanı
   kalkar (`stil_yumusak`; 0 eski görünümün aynısı). Diğer bölgeler değişmedi. Geri almak: "1" bloğunu yalnız "ad" bırak.
-- **İstemci kararlılığı, toparlama 1. aşama (0.92.1, Yavuz 19.12.2026):** görünen davranış değişmedi. Ağ olayları
+- **İstemci kararlılığı, toparlama 1. aşama (0.93.1, Yavuz 19.12.2026):** görünen davranış değişmedi. Ağ olayları
   (`GameClient`) dinleyici dinleyici çağrılır: bir pencerenin hatası diğerlerini (dünya, HUD) durdurmaz, konsola
   `[Ag] olay dinleyicisi hata verdi` yazılır. Yeniden bağlanmada zaman aşımına uğrayan denemenin soketi kapatılır
   (önceden her deneme açık soket ve iş parçacığı bırakıyordu); bekleme sırasında çıkış yapılırsa eski oturuma dönülmez.

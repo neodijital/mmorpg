@@ -188,11 +188,11 @@ public static class Nature
             CimenSerpme = 28f,
             Key = "kul", RefGround = C("#3a3430"),
             TexA = "brown_mud_02.jpg", TexB = "cracked_red_ground.jpg", TexPath = "rocky_trail.jpg",
-            Saturation = 0.22f, PathBright = 0.62f,
-            TexRock = "cliff_side.jpg", TileRock = 11f, RockTint = new Color(0.36f, 0.33f, 0.32f), RockHeight = 12f,
-            TileA = 7f, TileB = 8f, BAmount = 0.35f, Tint = new Color(0.58f, 0.54f, 0.51f), PathWidth = 6f,
-            Water = 0.36f, WaterColor = new Color(1.0f, 0.36f, 0.06f), WaterGlow = 2.6f,
-            DecorTint = new Color(0.30f, 0.27f, 0.26f),
+            Saturation = 0.22f, PathBright = 0.70f,
+            TexRock = "cliff_side.jpg", TileRock = 11f, RockTint = new Color(0.46f, 0.42f, 0.40f), RockHeight = 12f,
+            TileA = 7f, TileB = 8f, BAmount = 0.35f, Tint = new Color(0.70f, 0.65f, 0.61f), PathWidth = 6f,
+            Water = 0.3f, WaterColor = new Color(1.0f, 0.36f, 0.06f), WaterGlow = 1.8f,
+            DecorTint = new Color(0.40f, 0.36f, 0.34f),
             Palette = { ["Wood"] = C("#2a2220"), ["Green"] = C("#3a3530"), ["DarkGreen"] = C("#2c2824"), ["Rock"] = C("#2c2826") },
             Count = 1000, Groves = 22, GroveRadius = 22f, GroveShare = 0.45f,
             EdgeDecors = new[]
@@ -344,6 +344,28 @@ public static class Nature
         return _noiseImg.GetPixel((int)(u * 511.99f), (int)(v * 511.99f)).R;
     }
 
+    // Doga/arazi_ortak.gdshaderinc hash12/vnoise ve zemin_ortak.gdshaderinc'teki lav alanının C# eşi.
+    static float Fract(float x) => x - Mathf.Floor(x);
+    static float Hash12(float x, float y)
+    {
+        float a = Fract(x * 0.1031f), b = Fract(y * 0.1031f), c = Fract(x * 0.1031f);
+        float d = a * (b + 33.33f) + b * (c + 33.33f) + c * (a + 33.33f);   // dot(p3, p3.yzx + 33.33)
+        a += d; b += d; c += d;
+        return Fract((a + b) * c);
+    }
+    static float VNoise(float x, float y)
+    {
+        float ix = Mathf.Floor(x), iy = Mathf.Floor(y), fx = x - ix, fy = y - iy;
+        float ux = fx * fx * (3f - 2f * fx), uy = fy * fy * (3f - 2f * fy);
+        float i0x = Mathf.PosMod(ix, 289f), i0y = Mathf.PosMod(iy, 289f);
+        float i1x = Mathf.PosMod(ix + 1f, 289f), i1y = Mathf.PosMod(iy + 1f, 289f);
+        return Mathf.Lerp(Mathf.Lerp(Hash12(i0x, i0y), Hash12(i1x, i0y), ux),
+                          Mathf.Lerp(Hash12(i0x, i1y), Hash12(i1x, i1y), ux), uy);
+    }
+    static float LavAlani(Vector2 p) =>
+        VNoise(p.X * 0.012f, p.Y * 0.012f) * 0.6f + VNoise(p.X * 0.03f + 3.1f, p.Y * 0.03f + 3.1f) * 0.28f
+        + VNoise(p.X * 0.11f + 5.3f, p.Y * 0.11f + 5.3f) * 0.12f;
+
     // ---------------------------------------------------------------- bitkiler
 
     static readonly Dictionary<string, Mesh> _meshes = new Dictionary<string, Mesh>();
@@ -492,8 +514,11 @@ public static class Nature
             if (dec.Water || th.WaterGlow > 0f)
             {
                 // Nilüfer: gölgelendiricideki su lekesiyle aynı gürültü (yaklaşık). Lavın içine ise hiçbir şey konmaz.
-                float w = NoiseAt(p, 0.0035f, 0f) * 0.55f + NoiseAt(p, 0.013f, 0.31f) * 0.45f;
-                if (terrain != null) w -= Mathf.Clamp(terrain.SurfaceLocal(p.X - terrain.OffX, p.Y), -2.5f, 3f) * 0.12f;
+                // Lav (Kül Dağları) gölgelendiricideki gibi pürüzsüz hesaplanmış gürültüden (LavAlani); yol çevresindeki
+                // indirim burada yok (yol yanında lav yerine süssüz birkaç boşluk kalabilir, lavın içine yine bir şey konmaz).
+                bool lav = th.WaterGlow > 0f;
+                float w = lav ? LavAlani(p) : NoiseAt(p, 0.0035f, 0f) * 0.55f + NoiseAt(p, 0.013f, 0.31f) * 0.45f;
+                if (terrain != null) w -= Mathf.Clamp(terrain.SurfaceLocal(p.X - terrain.OffX, p.Y), -2.5f, 3f) * (lav ? 0.04f : 0.12f);
                 if (dec.Water && w < 1f - th.Water + 0.06f) return false;
                 if (!dec.Water && w > 1f - th.Water - 0.08f) return false;
             }
