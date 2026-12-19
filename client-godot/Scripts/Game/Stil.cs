@@ -134,7 +134,7 @@ public struct BolgePaleti
     public string Ad;
     public Color Ust, Ufuk, Sis, Gunes, Ortam, Golge, OrtamAlt;
     public float SisYogunluk, GunesGuc, OrtamGuc, PaletGuc, Doygunluk;
-    public float SisYukseklik, SisYukseklikYogunluk, SisGunes, GunesYukseklik, GunesYon, OrtamGok, Huzme;
+    public float SisYukseklik, SisYukseklikYogunluk, SisGunes, GunesYukseklik, GunesYon, OrtamGok, Huzme, Yumusak;
     public Color[] Palet;
     /// Renk tablosunun adı (Stil/lut/<ad>.png) ve verisi (32³ RGB8, mavi dilim × yeşil satır × kırmızı); boşsa tablo yok.
     public string Lut;
@@ -158,6 +158,7 @@ public struct BolgePaleti
             GunesYon = Mathf.RadToDeg(Mathf.LerpAngle(Mathf.DegToRad(a.GunesYon), Mathf.DegToRad(b.GunesYon), t)),
             OrtamGok = Mathf.Lerp(a.OrtamGok, b.OrtamGok, t),
             Huzme = Mathf.Lerp(a.Huzme, b.Huzme, t),
+            Yumusak = Mathf.Lerp(a.Yumusak, b.Yumusak, t),
             // Renk tablosu burada karışmaz (her karede 32³ karıştırmak pahalı); StilOrtam ayrıca karıştırır.
             Lut = t < 0.5f ? a.Lut : b.Lut, LutVeri = t < 0.5f ? a.LutVeri : b.LutVeri,
             Palet = new Color[6],
@@ -260,7 +261,8 @@ public partial class StilOrtam : Node3D
             // 0'a inerse çizici gölgelendiriciyi yeniden derler (takılma): en az 0.02.
             SisGunes = Mathf.Max(0.02f, Sayi("sis_gunes", 0.15f)),
             GunesYukseklik = Mathf.Clamp(Sayi("gunes_yukseklik", 40f), 5f, 85f), GunesYon = Sayi("gunes_yon", -38f),
-            OrtamGok = Mathf.Clamp(Sayi("ortam_gok", 0f), 0f, 1f), Huzme = Mathf.Max(0f, Sayi("huzme", 0f)),
+            OrtamGok = Mathf.Clamp(Sayi("ortam_gok", 0f), 0f, 1f),
+            Yumusak = Mathf.Clamp(Sayi("yumusak", 0f), 0f, 1f), Huzme = Mathf.Max(0f, Sayi("huzme", 0f)),
             Lut = Al("lut").VariantType == Variant.Type.String ? Al("lut").AsString() : "",
             Palet = new Color[6],
         };
@@ -476,6 +478,7 @@ public partial class StilOrtam : Node3D
         RenderingServer.GlobalShaderParameterSet("stil_golge", new Vector3(p.Golge.R, p.Golge.G, p.Golge.B));
         RenderingServer.GlobalShaderParameterSet("stil_palet_guc", p.PaletGuc);
         RenderingServer.GlobalShaderParameterSet("stil_doygunluk", p.Doygunluk);
+        RenderingServer.GlobalShaderParameterSet("stil_yumusak", p.Yumusak);
     }
 
     /// Bölgeyi hemen ya da 2 sn'lik geçişle değiştirir. key: harita id'si (bolge_paletleri.json'daki anahtar).

@@ -383,6 +383,13 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   0,88, sur 0,8-0,9, şehir taşı 0,85). Geniş düz zeminde bu, kameraya dönük ve oyuncuyla kayan soluk beyaz bir leke
   yapıyordu (gölge olmayan Pil Tasarrufu'nda en belirgin, Dengeli/Yüksek'te güneşte). Parlama artık ROUGHNESS 0,6'ya
   kadar aynı, 0,6-0,8 arası söner, 0,8 ve üstünde yok: silah (0,18-0,5), lav (0,6), ıslak kıyı (0,12) parlamaya devam eder.
+- **Pastel (yumuşak) ışık denemesi, Çayırlar ve şehir (0.92.0, Yavuz 19.12.2026):** bulutlu gökten gelen dağınık ışık
+  gibi soluk, yumuşak görünüm. Yalnız ışık ve renk: modeller ve harita değişmedi. `Stil/bolge_paletleri.json` "1"
+  (Çayırlar, şehir dahil): güneş 1,3 → 0,95 ve 30° → 45° (daha kısa, açık gölge), ortam ışığı 0,42 → 0,62, gökten payı 0,6 → 0,7,
+  doygunluk 1,0 → 0,82, palet çekme 1,0 → 0,85, gölge rengi açık lavanta (#9a9ec4), gök/ufuk/sis açık ve soluk (sis 0,0009 → 0,0011), yeni
+  renk tablosu `Stil/lut/pastel.png` (siyahlar %3 kalkık, kontrast 0,93, doygunluk 0,88). Yeni palet alanı `yumusak`
+  (0-1; Çayırlar 0,45): ortak toon ışığında düşen gölge daha az karartır, ışık bantları geniş geçer, gölge bandının tabanı
+  kalkar (`stil_yumusak`; 0 eski görünümün aynısı). Diğer bölgeler değişmedi. Geri almak: "1" bloğunu yalnız "ad" bırak.
 - **Ekipman yuvaları krokiye göre (0.66.0, Yavuz 18.12.2026):** karakter penceresinde de çantada da takılı eşyalar ortada
   dönen 3B karakterin iki yanında: solda yukarıdan aşağı Kask, Zırh, Eldiven, Çizme, Silah; sağda yan yana iki Küpe, altında
   Kolye ve Kemer, en altta yan yana iki Yüzük (`client-godot/Scripts/UI/EquipDoll.cs`). Çantadaki eski 4 sütunlu "Takılı"

@@ -86,6 +86,10 @@ stil_kalite={
 "type": "float",
 "value": 1.0
 }
+stil_yumusak={
+"type": "float",
+"value": 0.0
+}
 stil_gunes_yon={
 "type": "vec3",
 "value": Vector3(0.37, 0.64, 0.68)

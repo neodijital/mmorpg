@@ -23,6 +23,7 @@ global uniform float stil_doygunluk;     // 1: dokunun kendi doygunluğu
 global uniform vec3 stil_golge;          // gölge bandının rengi (ışığın çarpanı)
 global uniform float stil_rim;           // kenar parlaklığının genel gücü
 global uniform float stil_kalite;        // 0: düşük grafik (ağır kısımlar kapalı), 1: açık
+global uniform float stil_yumusak;       // 0: eski sert ışık; 1: bulutlu gök gibi dağınık (gölge açık, bant geçişi geniş)
 
 #ifdef TOON_RIM
 uniform float rim_guc = 1.0;
@@ -58,14 +59,17 @@ void light() {
 	float ndl = dot(NORMAL, LIGHT);
 	float hl = ndl * 0.5 + 0.5;                      // yarım Lambert: gölgeli yüz de biçimini korur
 	float sh = LIGHT_IS_DIRECTIONAL ? ATTENUATION : 1.0;
-	float x = hl * (0.45 + 0.55 * sh);               // gölgede kalan yüz bir bant aşağı iner
+	// Yumuşak ışık (stil_yumusak, bölge paletindeki "yumusak"): düşen gölge daha az karartır, bantlar geniş geçer,
+	// gölge bandının tabanı kalkar. Bulutlu gökten gelen dağınık ışık gibi; 0'da eski görünüm aynen kalır.
+	float yu = stil_yumusak;
+	float x = hl * (0.45 + 0.55 * mix(sh, 1.0, 0.45 * yu));   // gölgede kalan yüz bir bant aşağı iner
 #ifdef TOON_YUMUSAK
-	float s = 0.16;
+	float s = 0.16 + 0.08 * yu;
 #else
-	float s = 0.06;
+	float s = 0.06 + 0.12 * yu;
 #endif
 	float b = 0.5 * smoothstep(0.55 - s, 0.55 + s, x) + 0.5 * smoothstep(0.80 - s, 0.80 + s, x);
-	vec3 band = mix(stil_golge * 0.15, vec3(0.85), b);   // gölge / ara ton / aydınlık (stil_golge: gölge bandının ışığı)
+	vec3 band = mix(stil_golge * (0.15 + 0.3 * yu), vec3(0.85), b);   // gölge / ara ton / aydınlık (stil_golge: gölge bandının ışığı)
 	float att = LIGHT_IS_DIRECTIONAL ? 1.0 : ATTENUATION * clamp(ndl * 2.0 + 0.5, 0.0, 1.0);
 	DIFFUSE_LIGHT += band * LIGHT_COLOR * att / PI;
 
