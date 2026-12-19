@@ -420,6 +420,9 @@ type PvPKurali struct {
 	// PvP haritasında oyuncunun KENDİNE yaptığı iyileştirme ve kalkan iyilestirme_carpani'nın üstüne bununla da
 	// çarpılır (dosta yapılan değişmez). Yazılmazsa 1.
 	KendineIyilestirmeCarpani float64 `yaml:"kendine_iyilestirme_carpani"`
+	// Güç şartlı silah takmış, ana statı Güç olmayan oyuncuda (Atak Sağlıkçısı) kendine_iyilestirme_carpani yerine
+	// bu kullanılır. Yazılmazsa kendine_iyilestirme_carpani.
+	KendineIyilestirmeGucSilahi float64 `yaml:"kendine_iyilestirme_guc_silahi"`
 	// Uzun dövüşte iyileştirme azalması (PvP haritasında).
 	IyilestirmeAzalmasi IyilestirmeAzalmasi `yaml:"iyilestirme_azalmasi"`
 }
@@ -2140,8 +2143,11 @@ func Load(dir string) (*Data, error) {
 	if g.PvP.KendineIyilestirmeCarpani == 0 {
 		g.PvP.KendineIyilestirmeCarpani = 1
 	}
-	if g.PvP.IksirCarpani < 0 || g.PvP.KendineIyilestirmeCarpani < 0 {
-		bad("genel.yaml: pvp.iksir_carpani ve pvp.kendine_iyilestirme_carpani eksi olamaz")
+	if g.PvP.KendineIyilestirmeGucSilahi == 0 {
+		g.PvP.KendineIyilestirmeGucSilahi = g.PvP.KendineIyilestirmeCarpani
+	}
+	if g.PvP.IksirCarpani < 0 || g.PvP.KendineIyilestirmeCarpani < 0 || g.PvP.KendineIyilestirmeGucSilahi < 0 {
+		bad("genel.yaml: pvp.iksir_carpani, pvp.kendine_iyilestirme_carpani ve pvp.kendine_iyilestirme_guc_silahi eksi olamaz")
 	}
 	if a := g.PvP.IyilestirmeAzalmasi; g.PvP.HasarCarpani < 0 || g.PvP.IyilestirmeCarpani < 0 || a.BaslangicDk < 0 || a.DakikaBasina < 0 {
 		bad("genel.yaml: pvp.hasar_carpani, pvp.iyilestirme_carpani ve pvp.iyilestirme_azalmasi eksi olamaz")

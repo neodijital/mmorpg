@@ -405,13 +405,17 @@ func TestKarar_PvPDengesi(t *testing.T) {
 	if c := d.Classes[pb.CharacterClass_CLASS_WARRIOR]; c.ZirhBuyuDirenci != 0.10 {
 		t.Errorf("Savaşçı zirh_buyu_direnci 0.10 olmalı: %v", c.ZirhBuyuDirenci)
 	}
+	// Yavuz kararı 19.12.2026: Atak Sağlıkçısı'nda (Güç silahı) kendine iyileştirme 0.8, Atılım beklemesi 15 sn.
+	if pv.KendineIyilestirmeGucSilahi != 0.8 || sk["atilim"].Bekleme != 15 {
+		t.Errorf("pvp.kendine_iyilestirme_guc_silahi 0.8, Atılım bekleme 15 olmalı: %v / %v", pv.KendineIyilestirmeGucSilahi, sk["atilim"].Bekleme)
+	}
 	if pv.IksirCarpani != 0.45 || pv.KendineIyilestirmeCarpani != 0.6 {
 		t.Errorf("pvp: iksir_carpani 0.45, kendine_iyilestirme_carpani 0.6 olmalı: %v / %v", pv.IksirCarpani, pv.KendineIyilestirmeCarpani)
 	}
 	if s := sk["kutsal_isik"]; s.Carpan != 1.6 || s.PvpCarpan != 2.0 {
 		t.Errorf("Kutsal Işık: canavara 1.6, PvP 2.0: %v / %v", s.Carpan, s.PvpCarpan)
 	}
-	for kod, cd := range map[string]float64{"atilim": 25, "demir_irade": 45, "isinlanma": 15, "buz_kafesi": 30} {
+	for kod, cd := range map[string]float64{"atilim": 15, "demir_irade": 45, "isinlanma": 15, "buz_kafesi": 30} {
 		if sk[kod].Bekleme != cd {
 			t.Errorf("%s bekleme %v olmalı: %v", kod, cd, sk[kod].Bekleme)
 		}

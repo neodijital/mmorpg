@@ -89,6 +89,18 @@ func TestPvPDamageMultiplier(t *testing.T) {
 func TestPvPHealingMultiplierAndAntiHeal(t *testing.T) {
 	w := detPvPWorld()
 	pr := fighterOf(t, w, 1, "Rahip", 1, pb.CharacterClass_CLASS_PRIEST, 100, 100)
+	// Güç topuzlu Atak Sağlıkçısı kendine × 0.8 alır (pvp.kendine_iyilestirme_guc_silahi).
+	pr.gm = true // stat şartı aranmasın
+	pr.inv.Equip[pb.EquipSlot_EQUIP_WEAPON] = "goksel_gurz"
+	w.recalc(pr)
+	pr.HP = 1
+	cast(w, pr, "sifa", 0)
+	if got, want := pr.HP-1, int32(math.Round(float64(int32(math.Round(float64(pr.dv.HealPower)*2.0)))*0.45*0.8)); got != want {
+		t.Fatalf("Güç topuzuyla kendine Şifa × 0.45 × 0.8 = %d iyileştirmeli, iyileştirdi %d", want, got)
+	}
+	// Zekâ topuzuyla (Şifa Sağlıkçısı) kendine × 0.6.
+	pr.inv.Equip[pb.EquipSlot_EQUIP_WEAPON] = "goksel_topuz"
+	w.recalc(pr)
 	base := int32(math.Round(float64(pr.dv.HealPower) * 2.0)) // Şifa (şifa gücüyle)
 	pr.HP = 1
 	cast(w, pr, "sifa", 0)

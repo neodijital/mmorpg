@@ -470,6 +470,20 @@ func (w *World) pvpHealMul(t *Player, now time.Time) float64 {
 	return c.IyilestirmeCarpani * (1 - c.IyilestirmeAzalmasi.Oran(w.combatElapsed(t, now)))
 }
 
+// pvpSelfHealMul: PvP haritasında oyuncunun kendine yaptığı iyileştirme ve kalkanın ek çarpanı
+// (pvp.kendine_iyilestirme_carpani; Güç silahlı Atak Sağlıkçısı'nda pvp.kendine_iyilestirme_guc_silahi).
+// PvP haritası dışında 1.
+func (w *World) pvpSelfHealMul(p *Player) float64 {
+	if p == nil || w.pvpMap(p.X, p.Z) == nil {
+		return 1
+	}
+	c := w.data.Genel.PvP
+	if cl, wp := w.data.Classes[p.Class], w.activeWeapon(p); cl != nil && cl.AnaOzellik != "guc" && wp != nil && wp.Req.Stat == "guc" {
+		return c.KendineIyilestirmeGucSilahi
+	}
+	return c.KendineIyilestirmeCarpani
+}
+
 // combatOut: bu kadar süredir vurmayan ve vurulmayan dövüş dışı sayılır (genel.yaml → yenilenme.dovus_disi_sure).
 func (w *World) combatOut() time.Duration {
 	return time.Duration(w.data.Genel.Yenilenme.DovusDisiSure * float64(time.Second))
