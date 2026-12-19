@@ -688,12 +688,9 @@ func (w *World) botThink(p *Player, now time.Time) {
 
 	// Menzile gir; menzildeyse dur ve düşmana dön. Dost botlar düşmana ancak uzun bir dolambaçla (kaya yığını,
 	// göl) varılıyorsa peşine düşmez, yerinde bekler: iki taraf engelin çevresinde birbirini kovalayıp dönmesin.
-	if b.yol == botOkcu && d < botKiteBelow && !p.fx.rooted(now) {
-		// Okçu: düşman yaklaştıysa uzaklaş (yay menzilinin içinde kalarak).
-		dx, dz := p.X-enemy.X, p.Z-enemy.Z
-		l := max(d, 0.01)
-		b.goal = &[2]float32{enemy.X + dx/l*reach*0.8, enemy.Z + dz/l*reach*0.8}
-	} else if b.friendly && d > reach && b.path != nil && b.pathLen > 2*d+10 {
+	// Okçu yaklaşan düşmandan yürüyerek kaçmaz: koşarken ok atılamadığı için (yay.durma_suresi) durup vurur,
+	// arayı yalnız Kaçış Atışı ile açar (yukarıda).
+	if b.friendly && d > reach && b.path != nil && b.pathLen > 2*d+10 {
 		b.goal = nil
 	} else if d > reach*0.9 {
 		keep := max(reach*0.6, 1.2)
