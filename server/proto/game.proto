@@ -213,6 +213,9 @@ message EntityInfo {
   // effects ile aynı sırada: Büyü Bozma'nın bu buff'ı etkisiz bıraktığı sürenin kalanı (ms; işliyorsa 0, hiçbiri
   // etkisiz değilse boş). İstemci simgeyi gri çizer ve bu süreyi geri sayar. 0.74.0+
   repeated int32 effect_paused_ms = 32;
+  // Oyuncuda: klanının adı (klansızsa boş). İstemci adın altında <Klan> diye yazar. Klana girip çıkınca spawns ile
+  // yeniden gelir. İstemci 8+
+  string clan = 33;
 }
 
 // Tezgâh vitrinindeki bir mal.
@@ -298,6 +301,7 @@ enum ChatChannel {
   CHAT_KILL = 7;     // PvP haritasında kim kimi yendi: o haritadaki herkese (ChatMessage.kill). 0.53.0+
   CHAT_EVENT = 8;    // Etkinlik duyurusu (sunucudan herkese): sohbette sarı [Duyuru] satırı + ekranın üstünde kayan yazı.
                      // event_id doluysa ve oyuncunun o etkinliğe daveti varsa satırda [Katıl] çıkar. İstemci 5+ (0.55.0)
+  CHAT_CLAN = 9;     // klandaki herkes (klanda değilsen gönderilemez; "/k mesaj"). İstemci 8+
 }
 
 message ChatSend {
@@ -1395,6 +1399,19 @@ message Envelope {
     EventList event_list = 211;
     // Stat sıfırlama (220)
     StatResetRequest stat_reset_req = 220;
+    // Klan (260-279; klanlar.yaml). İstemci 8+ (sunucu clanMinClient)
+    ClanInfoRequest clan_info_req = 260;
+    ClanInfo clan_info = 261;
+    ClanCreateRequest clan_create_req = 262;
+    ClanInviteRequest clan_invite_req = 263;
+    ClanInvite clan_invite = 264;
+    ClanInviteReply clan_invite_reply = 265;
+    ClanLeaveRequest clan_leave_req = 266;
+    ClanDisbandRequest clan_disband_req = 267;
+    ClanKickRequest clan_kick_req = 268;
+    ClanRoleRequest clan_role_req = 269;
+    ClanDonateRequest clan_donate_req = 270;
+    ClanShopBuyRequest clan_shop_buy_req = 271;
   }
 }
 
@@ -1520,4 +1537,125 @@ message ItemSetDef {
   string name = 2;
   repeated string items = 3;  // setin parçaları (eşya kodları)
   repeated ItemSetTier tiers = 4;
+}
+
+// ---- Klan (lonca), ilk aşama (klanlar.yaml; sunucu: internal/game/clan.go). İstemci 8+ ----
+// Her işlemden sonra sunucu yapanın ClanInfo'sunu yeniden gönderir; klanın üyeleri, rolleri ya da seviyesi
+// değişince çevrimiçi üyelere de gönderir. Hatalar ErrorResponse, sonuçlar sohbette sistem satırı olarak gelir.
+
+enum ClanRole {
+  CLAN_MEMBER = 0;   // Üye
+  CLAN_OFFICER = 1;  // Yardımcı: davet eder, Üyeleri çıkarır
+  CLAN_LEADER = 2;   // Lider: her şey; rol verir, liderliği devreder
+}
+
+message ClanLevelDef {
+  int32 level = 1;
+  int64 xp = 2;            // bu seviye için gereken toplam klan XP'si
+  int32 max_members = 3;
+}
+
+message ClanDonationTier {
+  int64 gold = 1;          // bağışlanan (oyundan silinen) Gold
+  int64 xp = 2;            // klana XP
+  int64 points = 3;        // bağışlayana klan parası
+}
+
+message ClanShopItem {
+  string id = 1;           // dükkân satırının kodu (ClanShopBuyRequest.id)
+  string item_id = 2;
+  int32 count = 3;         // bir alımda gelen adet
+  int64 price = 4;         // klan parası
+  int32 weekly_limit = 5;  // kişi başı haftalık alım sınırı (pazartesi sıfırlanır)
+  int32 min_clan_level = 6;
+  int32 bought = 7;        // bu hafta aldığın
+}
+
+message ClanMemberInfo {
+  int64 character_id = 1;
+  string name = 2;
+  CharacterClass class = 3;
+  int32 level = 4;
+  ClanRole role = 5;
+  bool online = 6;
+  int64 last_seen_ms = 7;  // çevrimdışıysa son oyunda görüldüğü an (Unix ms; bilinmiyorsa 0)
+  int64 donated = 8;       // bu klana bağışladığı toplam Gold
+}
+
+message ClanInfoRequest {}
+
+message ClanInfo {
+  // Klanın (in_clan false ise 2-12 boş)
+  bool in_clan = 1;
+  int64 clan_id = 2;
+  string name = 3;
+  int32 level = 4;
+  int64 xp = 5;                  // toplam klan XP'si
+  int64 next_xp = 6;             // bir sonraki seviye için gereken toplam XP (en yüksek seviyedeyse 0)
+  int32 max_members = 7;
+  repeated ClanMemberInfo members = 8;  // önce Lider, sonra Yardımcılar, sonra Üyeler
+  ClanRole my_role = 9;
+  Faction faction = 10;
+  // Senin
+  int64 points = 11;             // klan parası (klandan ayrılınca da kalır)
+  int32 donations_left = 12;     // bugün kalan bağış hakkı
+  int64 join_wait_ms = 13;       // kendi isteğinle ayrıldıysan yeni klana girebilmek için kalan süre (ms)
+  // Kurallar (klanlar.yaml)
+  int32 create_level = 14;
+  int64 create_gold = 15;
+  int32 name_min = 16;
+  int32 name_max = 17;
+  int32 daily_donations = 18;
+  int32 max_officers = 19;
+  repeated ClanDonationTier tiers = 20;
+  repeated ClanShopItem shop = 21;
+  repeated ClanLevelDef levels = 22;
+}
+
+message ClanCreateRequest {
+  string name = 1;
+}
+
+// Lider ya da Yardımcı, çevrimiçi ve aynı ırktan birini davet eder.
+message ClanInviteRequest {
+  string target_name = 1;
+  uint32 target_id = 2;      // 0 ise target_name kullanılır
+}
+
+// Sana gelen davet: istemci Kabul / Reddet gösterir.
+message ClanInvite {
+  string from_name = 1;
+  string clan_name = 2;
+  int64 expires_ms = 3;      // bu ana kadar cevap verilebilir (Unix ms)
+  int32 clan_level = 4;
+  int32 members = 5;
+}
+
+message ClanInviteReply {
+  string clan_name = 1;
+  bool accept = 2;
+}
+
+// Klandan kendi isteğinle ayrıl (Lider ayrılamaz: önce devreder ya da tek kalınca dağıtır).
+message ClanLeaveRequest {}
+
+// Lider, klanda tek kalınca klanı dağıtır.
+message ClanDisbandRequest {}
+
+message ClanKickRequest {
+  int64 character_id = 1;
+}
+
+// Lider bir üyenin rolünü değiştirir. role CLAN_LEADER: liderliği ona devreder (eski lider Yardımcı olur).
+message ClanRoleRequest {
+  int64 character_id = 1;
+  ClanRole role = 2;
+}
+
+message ClanDonateRequest {
+  int32 tier = 1;            // ClanInfo.tiers içindeki sıra (0'dan)
+}
+
+message ClanShopBuyRequest {
+  string id = 1;
 }

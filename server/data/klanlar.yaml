@@ -1,0 +1,55 @@
+# Klan (lonca) sistemi, ilk aşama. Kod: server/internal/game/clan.go. Klan savaşı ve kale bu aşamada yok.
+# Değerler: Claude önerisi 19.12.2026, iç testte ayarlanacak (Yavuz onayı 19.12.2026).
+# Değişiklik sunucu yeniden açılınca geçerli olur.
+#
+# - Kurma: en az kurma.seviye, kurma.gold Gold (oyundan silinir). Ad ad.en_az..ad.en_cok harf; harf, rakam ve
+#   kelimeler arasında tek boşluk. Ad büyük/küçük harf duyarsız benzersizdir. Klan kurucunun ırkına bağlanır:
+#   yalnız aynı ırktan oyuncular girer. Bir karakter tek klanda olur.
+# - Roller: Lider, Yardımcı (en çok en_cok_yardimci), Üye. Lider ve Yardımcı davet eder (davet edilen çevrimiçi
+#   olmalı, davet davet_suresi_sn içinde kabul edilir). Lider herkesi, Yardımcı yalnız Üyeleri çıkarır.
+#   Yardımcı yapma, Üye'ye indirme ve liderliği devretme yalnız Liderde. Lider devretmeden ayrılamaz; tek kalınca
+#   klanı dağıtır (ad boşa çıkar).
+# - Kendi isteğiyle ayrılan ayrilma_bekleme_saat boyunca klan kuramaz ve klana giremez. Çıkarılana ve dağılan
+#   klanın üyelerine bu bekleme uygulanmaz.
+# - Seviye: klan XP'si yalnız bağışla gelir. seviyeler listesindeki xp toplam XP'dir; uye o seviyedeki üye yeri.
+# - Bağış: günde en çok bagis.gunluk kez (gün gorevler.yaml → sifirlama_saati'nde değişir, Türkiye saati).
+#   Her bağışta kademelerden biri seçilir. Gold oyundan silinir; klana xp, bağışlayana klan parası (para) verir.
+#   Klan parası karakterde kalır, klandan ayrılınca silinmez.
+# - Dükkân: klan parasıyla alınır. sinir kişi başı haftalıktır (pazartesi 00:00'da sıfırlanır), klan_seviye
+#   o eşyanın açıldığı klan seviyesi. Parşömen, Koruma Tılsımı ve SC buraya konmaz (Gold çıkışını bozmasın).
+
+kurma:
+  seviye: 20
+  gold: 1000000
+
+ad:
+  en_az: 3
+  en_cok: 16
+
+en_cok_yardimci: 3
+davet_suresi_sn: 60
+ayrilma_bekleme_saat: 24
+
+seviyeler:
+  - { seviye: 1, xp: 0,     uye: 20 }
+  - { seviye: 2, xp: 2000,  uye: 25 }
+  - { seviye: 3, xp: 8000,  uye: 30 }
+  - { seviye: 4, xp: 25000, uye: 35 }
+  - { seviye: 5, xp: 60000, uye: 40 }
+
+bagis:
+  gunluk: 3
+  kademeler:
+    - { gold: 10000,  xp: 10,  para: 10 }
+    - { gold: 50000,  xp: 50,  para: 55 }
+    - { gold: 200000, xp: 200, para: 240 }
+
+# kod: dükkân satırının kodu (istemci bununla alır, değişirse haftalık sayaç sıfırlanır).
+dukkan:
+  - { kod: buyuk_can,  esya: buyuk_can_iksiri,  adet: 50, fiyat: 20,  sinir: 5, klan_seviye: 1 }
+  - { kod: buyuk_mana, esya: buyuk_mana_iksiri, adet: 50, fiyat: 20,  sinir: 5, klan_seviye: 1 }
+  - { kod: dev_can,    esya: dev_can_iksiri,    adet: 20, fiyat: 25,  sinir: 5, klan_seviye: 2 }
+  - { kod: dev_mana,   esya: dev_mana_iksiri,   adet: 20, fiyat: 25,  sinir: 5, klan_seviye: 2 }
+  - { kod: bronz_kutu, esya: bronz_kutu,        adet: 1,  fiyat: 15,  sinir: 5, klan_seviye: 2 }
+  - { kod: gumus_kutu, esya: gumus_kutu,        adet: 1,  fiyat: 60,  sinir: 2, klan_seviye: 3 }
+  - { kod: altin_kutu, esya: altin_kutu,        adet: 1,  fiyat: 250, sinir: 1, klan_seviye: 5 }

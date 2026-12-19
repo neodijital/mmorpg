@@ -71,7 +71,8 @@ const gmHelp = `GM komutları:
 /full — can ve manayı doldurur
 /sandik — önüne senin bir sandık düşürür (peri toplamasını denemek için)
 /bot — PvP haritasında 60. seviye test botları (/bot yardim)
-/etkinlik jungle 20 — etkinliği (kodu: etkinlikler.yaml) 20 sn sonra başlatır; duyuru hemen gider`
+/etkinlik jungle 20 — etkinliği (kodu: etkinlikler.yaml) 20 sn sonra başlatır; duyuru hemen gider
+/klanxp 5000 — klanına XP ekler (eksi sayı düşürür); /klanpara 1000 — klan paranı ayarlar`
 
 // handleGMCommand, GM'in sohbet komutunu işler. Komut değilse ya da oyuncu GM değilse false döner.
 func (w *World) handleGMCommand(p *Player, text string) bool {
@@ -101,6 +102,17 @@ func (w *World) handleGMCommand(p *Player, text string) bool {
 		}
 		p.invDirty = true
 		w.sendSystem(p, fmt.Sprintf("Çanta boşaltıldı (%d yuva).", n))
+	case "/klanxp", "/klanpara":
+		if len(args) != 1 {
+			w.sendSystem(p, "Kullanım: "+cmd+" 1000")
+			return true
+		}
+		n, err := strconv.ParseInt(args[0], 10, 64)
+		if err != nil {
+			w.sendSystem(p, "Geçersiz miktar.")
+			return true
+		}
+		w.gmClan(p, cmd, n)
 	case "/gold":
 		if len(args) != 1 {
 			w.sendSystem(p, "Kullanım: /gold 1000000")

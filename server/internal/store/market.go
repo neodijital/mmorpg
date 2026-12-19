@@ -52,6 +52,11 @@ type MarketOp struct {
 	Banks            []BankSave   // değişen ortak bankalar (bankaya koy/al karakterle aynı işlemde yazılır)
 	StallTitles      []StallTitle
 	WorldState       []WorldKV // kalıcı dünya durumu (world_state tablosu)
+	// Klanlar (clan.go): eklenen/değişen klanlar ve üyelikler, silinen üyelikler (karakter numarası) ve dağılan klanlar.
+	ClanSaves         []ClanRow
+	ClanMemberSaves   []ClanMemberRow
+	ClanMemberDeletes []int64
+	ClanDeletes       []int64
 }
 
 // WorldKV: world_state tablosunda bir anahtar ve JSON değeri.
@@ -155,7 +160,7 @@ func (s *Store) ApplyMarketOp(ctx context.Context, op *MarketOp) error {
 				return err
 			}
 		}
-		return nil
+		return applyClanOp(ctx, tx, op)
 	})
 }
 
