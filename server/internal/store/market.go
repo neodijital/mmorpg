@@ -52,6 +52,13 @@ type MarketOp struct {
 	Banks            []BankSave   // değişen ortak bankalar (bankaya koy/al karakterle aynı işlemde yazılır)
 	StallTitles      []StallTitle
 	WorldState       []WorldKV // kalıcı dünya durumu (world_state tablosu)
+	// Arkadaş, engel ve posta (social.go): posta gönderme/alma, göndericinin/alıcının karakteriyle aynı işlemde yazılır.
+	FriendAdds  []FriendPair
+	FriendDels  []FriendPair
+	BlockAdds   []BlockPair
+	BlockDels   []BlockPair
+	Mails       []Mail // eklenen ya da değişen postalar (tam hâli)
+	DeleteMails []int64
 }
 
 // WorldKV: world_state tablosunda bir anahtar ve JSON değeri.
@@ -155,7 +162,7 @@ func (s *Store) ApplyMarketOp(ctx context.Context, op *MarketOp) error {
 				return err
 			}
 		}
-		return nil
+		return applySocial(ctx, tx, op)
 	})
 }
 

@@ -94,6 +94,12 @@ type Player struct {
 	lastSave     time.Time
 	playMark     time.Time // oyun süresinin en son char.PlaySeconds'a eklendiği an (oyuna girişte başlar)
 
+	// Arkadaş, engel ve posta (social.go, mail.go)
+	friends  map[int64]*friendInfo // arkadaşın karakter numarası → son bilinen hâli
+	blocks   map[int64]string      // engellenen karakter → adı
+	mailBusy bool                  // gönderilen postanın alıcısı aranıyor
+	mailOpen bool                  // posta kutusunu açtı (değişince liste yeniden gönderilir)
+
 	// Dövüş ve eşya
 	dv          derived
 	alloc       gamedata.Stats // dağıtılmış serbest puanlar
@@ -169,7 +175,9 @@ type evJoin struct {
 	// Çevrimdışıyken gelen Gold/eşya (pazar satışları vb.)
 	deliveries []store.Delivery
 	bank       []byte // hesabın ortak bankası (JSON; nil ise hiç kullanılmamış)
-	clientVer  int32  // istemcinin protokol sürümü (Settings.ClientVersion)
+	friends    []store.FriendRow
+	blocks     []store.BlockRow
+	clientVer  int32 // istemcinin protokol sürümü (Settings.ClientVersion)
 	reply      chan joinResult
 }
 
@@ -250,6 +258,12 @@ type World struct {
 	trades       map[int64]*Trade      // karakter → içinde olduğu takas (bkz. trade.go)
 	tradeInvites map[int64]tradeInvite // istek gelen karakter → bekleyen takas isteği
 
+	friendInvites map[int64]map[int64]time.Time // istek gelen karakter → gönderen karakter → bitiş (social.go)
+	mail          map[int64][]*store.Mail       // alıcı karakter → posta kutusu (mail.go)
+	nextMailID    int64
+	charLookup    func(ctx context.Context, name string, asker int64) (*store.CharBrief, error)
+	lookupSync    bool // test: charLookup'ı arka plana atmadan hemen çağır
+
 	market        map[int64]*store.Listing
 	nextListingID int64
 	stalls        map[int64]*Stall     // satıcı karakter → meydandaki tezgâhı
@@ -282,32 +296,34 @@ func NewWorld(cfg WorldConfig, saver *Saver, stats *Stats, log *slog.Logger) *Wo
 		cfg.MaxX, cfg.MaxZ = max(cfg.MaxX, mx), max(cfg.MaxZ, mz)
 	}
 	return &World{
-		cfg:          cfg,
-		grid:         NewGrid(cfg.MinX, cfg.MinZ, cfg.MaxX, cfg.MaxZ, cfg.CellSize),
-		log:          log,
-		saver:        saver,
-		events:       make(chan any, 16384),
-		players:      make(map[uint32]*Player),
-		byAccount:    make(map[int64]*Player),
-		byName:       make(map[string]*Player),
-		byResume:     make(map[string]*Player),
-		stats:        stats,
-		data:         cfg.Data,
-		monsters:     make(map[uint32]*Monster),
-		npcs:         make(map[uint32]*Entity),
-		chests:       make(map[uint32]*Chest),
-		byChar:       make(map[int64]*Player),
-		banks:        make(map[int64]*Inventory),
-		parties:      make(map[int64]*Party),
-		partyByChar:  make(map[int64]*Party),
-		partyInvites: make(map[int64]partyInvite),
-		trades:       make(map[int64]*Trade),
-		tradeInvites: make(map[int64]tradeInvite),
-		market:       make(map[int64]*store.Listing),
-		stalls:       make(map[int64]*Stall),
-		sellerInfo:   make(map[int64]SellerInfo),
-		pvpRank:      make(map[int64]*pvpRankEntry),
-		rng:          rand.New(rand.NewPCG(uint64(time.Now().UnixNano()), 7)),
+		cfg:           cfg,
+		grid:          NewGrid(cfg.MinX, cfg.MinZ, cfg.MaxX, cfg.MaxZ, cfg.CellSize),
+		log:           log,
+		saver:         saver,
+		events:        make(chan any, 16384),
+		players:       make(map[uint32]*Player),
+		byAccount:     make(map[int64]*Player),
+		byName:        make(map[string]*Player),
+		byResume:      make(map[string]*Player),
+		stats:         stats,
+		data:          cfg.Data,
+		monsters:      make(map[uint32]*Monster),
+		npcs:          make(map[uint32]*Entity),
+		chests:        make(map[uint32]*Chest),
+		byChar:        make(map[int64]*Player),
+		banks:         make(map[int64]*Inventory),
+		parties:       make(map[int64]*Party),
+		partyByChar:   make(map[int64]*Party),
+		partyInvites:  make(map[int64]partyInvite),
+		trades:        make(map[int64]*Trade),
+		tradeInvites:  make(map[int64]tradeInvite),
+		friendInvites: make(map[int64]map[int64]time.Time),
+		mail:          make(map[int64][]*store.Mail),
+		market:        make(map[int64]*store.Listing),
+		stalls:        make(map[int64]*Stall),
+		sellerInfo:    make(map[int64]SellerInfo),
+		pvpRank:       make(map[int64]*pvpRankEntry),
+		rng:           rand.New(rand.NewPCG(uint64(time.Now().UnixNano()), 7)),
 	}
 }
 
@@ -376,6 +392,8 @@ func (w *World) handle(ev any) {
 			return
 		}
 		w.handlePacket(e.player, e.env)
+	case evCall:
+		e.fn()
 	case evReady:
 		if e.player.conn == e.conn {
 			e.player.needInit = true
@@ -445,6 +463,7 @@ func (w *World) join(e evJoin) joinResult {
 		gm:        w.isGMName(ch.Name),
 	}
 	w.loadCombatState(p, ch)
+	p.loadSocial(e.friends, e.blocks)
 	w.applyGM(p)
 	w.bankFor(ch.AccountID, e.bank)
 	w.players[p.ID] = p
@@ -454,6 +473,7 @@ func (w *World) join(e evJoin) joinResult {
 	w.grid.Add(&p.Entity)
 	w.attach(p, e.conn)
 	w.applyDeliveries(p, e.deliveries)
+	w.socialOnJoin(p)
 	if w.stalls[ch.ID] != nil {
 		w.syncStall(ch.ID) // seviyesi değişmiş olabilir
 	}
@@ -570,6 +590,7 @@ func (w *World) removePlayer(p *Player, reason string) {
 	}
 	w.partyOnRemove(p)
 	w.tradeOnRemove(p)
+	w.socialOnRemove(p)
 	w.duelOnRemove(p) // maçtaysa maçı bırakır, maçtan önceki hâline döner (kaydedilmeden önce)
 	w.grid.Remove(&p.Entity)
 	delete(w.players, p.ID)
@@ -699,6 +720,26 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 		w.handleTradeAccept(p, m.TradeAccept)
 	case *pb.Envelope_TradeCancel:
 		w.handleTradeCancel(p)
+	case *pb.Envelope_FriendListReq:
+		w.sendFriendList(p)
+	case *pb.Envelope_FriendAddReq:
+		w.handleFriendAdd(p, m.FriendAddReq)
+	case *pb.Envelope_FriendInviteReply:
+		w.handleFriendInviteReply(p, m.FriendInviteReply)
+	case *pb.Envelope_FriendRemoveReq:
+		w.handleFriendRemove(p, m.FriendRemoveReq)
+	case *pb.Envelope_BlockReq:
+		w.handleBlock(p, m.BlockReq)
+	case *pb.Envelope_MailListReq:
+		w.handleMailList(p)
+	case *pb.Envelope_MailSendReq:
+		w.handleMailSend(p, m.MailSendReq)
+	case *pb.Envelope_MailReadReq:
+		w.handleMailRead(p, m.MailReadReq)
+	case *pb.Envelope_MailTakeReq:
+		w.handleMailTake(p, m.MailTakeReq)
+	case *pb.Envelope_MailDeleteReq:
+		w.handleMailDelete(p, m.MailDeleteReq)
 	}
 }
 
@@ -830,6 +871,10 @@ func (w *World) handleChat(p *Player, req *pb.ChatSend) {
 				Result: pb.ResultCode_ERR_CHARACTER_NOT_FOUND, Message: "oyuncu çevrimiçi değil"}}})
 			return
 		}
+		if blockedBy(target, p) {
+			w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, "Fısıltı gönderilemedi.")
+			return
+		}
 		target.conn.Send(msg)
 		if target != p {
 			p.conn.Send(msg) // gönderen de kendi fısıltısını görsün
@@ -861,11 +906,13 @@ func (w *World) doTick() {
 		w.updateDuel(now)
 		w.updateParties(now)
 		w.updateTrades(now)
+		w.updateFriendInvites(now)
 		w.updateMapQuests()
 		w.stallAds(now)
 	}
 	if tick%(uint32(w.cfg.TickRate)*60) == 0 { // dakikada bir
 		w.expireListings(now)
+		w.expireMail(now)
 		w.updateDay(now)
 		w.rollPvPWeek(now)
 		for _, p := range w.players {
@@ -904,6 +951,9 @@ func (w *World) doTick() {
 				w.sendPartyStateTo(p, w.partyStateMsg(pt)) // yeniden bağlanınca partiyi görsün
 			}
 			p.mountDirty = true
+			if w.unreadMail(p.char.ID) > 0 {
+				w.mailNotice(p.char.ID, nil) // okunmamış posta rozeti
+			}
 			if p.duel == nil {
 				w.duelLoginNote(p)
 			} else if p.duel != nil {

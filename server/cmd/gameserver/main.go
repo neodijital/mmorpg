@@ -101,6 +101,12 @@ func main() {
 		app.Fatal(log, "pazar okunamadı", err)
 	}
 	world.LoadMarket(listings, maxListing)
+	mails, maxMail, err := st.LoadMail(ctx)
+	if err != nil {
+		app.Fatal(log, "posta okunamadı", err)
+	}
+	world.LoadMail(mails, maxMail)
+	world.SetCharLookup(st.LookupChar)
 	briefs, err := st.SellerBriefs(ctx, world.SellerIDs())
 	if err != nil {
 		app.Fatal(log, "pazar tezgâhları okunamadı", err)

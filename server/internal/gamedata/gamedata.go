@@ -249,6 +249,24 @@ type TakasGuven struct {
 	EnAzOyunSaati float64 `yaml:"en_az_oyun_saati"`
 }
 
+// Arkadas: arkadaş ve engelleme listesi (game/social.go).
+type Arkadas struct {
+	EnFazla      int     `yaml:"en_fazla"`       // listede en fazla bu kadar arkadaş
+	DavetSuresi  float64 `yaml:"davet_suresi"`   // istek bu kadar saniyede cevaplanmazsa düşer
+	EnFazlaEngel int     `yaml:"en_fazla_engel"` // engelleme listesinde en fazla bu kadar kişi
+}
+
+// Posta: oyuncular arası posta (game/mail.go). Ek şartları Takas.Guven'den okunur.
+type Posta struct {
+	KonuHarf    int   `yaml:"konu_harf"`
+	MesajHarf   int   `yaml:"mesaj_harf"`
+	EnFazlaEsya int   `yaml:"en_fazla_esya"`
+	Ucret       int64 `yaml:"ucret"`       // her postanın sabit ücreti (silinir)
+	UcretYuzde  int64 `yaml:"ucret_yuzde"` // gönderilen Gold'un yüzdesi kadar ek ücret (silinir)
+	SaklamaGun  int   `yaml:"saklama_gun"` // alınmayan posta bu kadar gün sonra göndericiye döner
+	Kutu        int   `yaml:"kutu"`        // kutuda en fazla bu kadar posta
+}
+
 type Genel struct {
 	Dovus     Dovus       `yaml:"dovus"`
 	Yenilenme Yenilenme   `yaml:"yenilenme"`
@@ -261,6 +279,8 @@ type Genel struct {
 	Drop      DropKurali  `yaml:"drop"`
 	Parti     Parti       `yaml:"parti"`
 	Takas     Takas       `yaml:"takas"`
+	Arkadas   Arkadas     `yaml:"arkadas"`
+	Posta     Posta       `yaml:"posta"`
 	Bekci     BekciKurali `yaml:"bekci"`
 	PvP       PvPKurali   `yaml:"pvp"`
 	GM        GM          `yaml:"gm"`
@@ -2182,6 +2202,13 @@ func Load(dir string) (*Data, error) {
 	}
 	if g.Takas.Guven.EnAzSeviye < 0 || g.Takas.Guven.EnAzOyunSaati < 0 || g.Takas.BuyukTakasGold < 0 || g.Takas.BuyukTakasArti < 0 {
 		bad("genel.yaml: takas.guven, buyuk_takas_gold ve buyuk_takas_arti eksi olamaz")
+	}
+	if g.Arkadas.EnFazla < 1 || g.Arkadas.DavetSuresi <= 0 || g.Arkadas.EnFazlaEngel < 1 {
+		bad("genel.yaml: arkadas.en_fazla, davet_suresi ve en_fazla_engel 0'dan büyük olmalı")
+	}
+	if pg := g.Posta; pg.KonuHarf < 1 || pg.MesajHarf < 1 || pg.EnFazlaEsya < 1 || pg.EnFazlaEsya > 12 ||
+		pg.Ucret < 0 || pg.UcretYuzde < 0 || pg.UcretYuzde > 100 || pg.SaklamaGun < 1 || pg.Kutu < 1 {
+		bad("genel.yaml: posta değerleri eksik ya da yanlış (en_fazla_esya 1-12, ucret_yuzde 0-100)")
 	}
 	if g.Yenilenme.Aralik <= 0 {
 		bad("genel.yaml: yenilenme.aralik 0'dan büyük olmalı")
