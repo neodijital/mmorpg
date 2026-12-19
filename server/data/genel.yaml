@@ -279,6 +279,12 @@ pvp:
   # PvP haritasında oyunculara yapılan iyileştirme (skill'ler, Kutsal Alan) ve kalkanlar (Işık Kalkanı) bununla
   # çarpılır. İksirler bu kurala girmez.
   iyilestirme_carpani: 0.45  # Claude önerisi 17.12.2026, iç testte ayarlanacak
+  # PvP haritasında can iksirlerinin doldurduğu can bununla çarpılır (mana iksirleri değişmez). 19.12.2026 denge
+  # ölçümü: çarpansız Dev Can İksiri 233 can/sn veriyordu, 1'e 1'lerin %65'i 3 dakikada bitmiyordu.
+  iksir_carpani: 0.45  # Claude önerisi 19.12.2026 (Yavuz onayı: dene), iç testte ayarlanacak
+  # PvP haritasında oyuncunun KENDİNE yaptığı iyileştirme ve kalkan, iyilestirme_carpani'nın üstüne bununla da
+  # çarpılır; dosta yapılan değişmez. (Şifa Sağlıkçı 1'e 1'de herkesi yeniyordu.)
+  kendine_iyilestirme_carpani: 0.6  # Claude önerisi 19.12.2026 (Yavuz onayı: dene), iç testte ayarlanacak
   # Uzun dövüşte iyileştirme azalması (PvP haritasında, iyileştirme ve kalkanlara): dövüşün baslangic_dk'sı
   # dolunca dakika_basina kadar azalır, sonraki her tam dakikada bir o kadar daha (2. dk %6, 3. dk %12...;
   # en fazla %100). Dövüş dışına çıkınca (yenilenme.dovus_disi_sure) sıfırlanır.

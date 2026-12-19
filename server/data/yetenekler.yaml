@@ -33,7 +33,8 @@ yetenekler:
     ikon: lorc/broadsword
     alan: tek
     carpan: 1.8
-    aciklama: Tek hedefe sert bir vuruş.
+    pvp_carpan: 2.5  # Claude önerisi 19.12.2026 (Yavuz onayı: dene), iç testte ayarlanacak (oyunculara karşı; canavarlara 1.8)
+    aciklama: "Tek hedefe sert bir vuruş: saldırı × 1,8 (oyunculara × 2,5)."
   - kod: yarma
     ad: Yarma
     sinif: savasci
@@ -62,8 +63,8 @@ yetenekler:
     ikon: lorc/battle-axe
     alan: tek
     carpan: 3.0
-    pvp_carpan: 2.2  # Claude önerisi 17.12.2026, iç testte ayarlanacak (oyunculara karşı; canavarlara 3.0)
-    aciklama: "Bütün gücünle tek bir darbe: saldırı × 3,0 (oyunculara × 2,2)."
+    pvp_carpan: 3.3  # Claude önerisi 19.12.2026 (Yavuz onayı: dene), iç testte ayarlanacak (önce 2.2; canavarlara 3.0)
+    aciklama: "Bütün gücünle tek bir darbe: saldırı × 3,0 (oyunculara × 3,3)."
 
   # ---- Çevik ----  (çarpanlar 1,35 / 2,0 / 2,5: Yavuz kararı, 16.12.2026)
   - kod: hizli_bicak

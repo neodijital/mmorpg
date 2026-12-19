@@ -46,12 +46,12 @@ func TestPvPDamageMultiplier(t *testing.T) {
 	foeP := fighterOf(t, w, 2, "Elif", 2, pb.CharacterClass_CLASS_MAGE, 101.5, 100)
 	foeP.HP, foeP.MaxHP = 1_000_000, 1_000_000
 
-	// Fiziksel skill oyuncuya: pvp_carpan (2.2) ve sonra × 0.35.
-	raw, _ := rollHit(w.data, w.rng, war.fighter(), foe{p: foeP}.fighter(), 2.2, 0, "")
+	// Fiziksel skill oyuncuya: pvp_carpan ve sonra × 0.35.
+	raw, _ := rollHit(w.data, w.rng, war.fighter(), foe{p: foeP}.fighter(), w.data.Skills["kahraman_vurusu"].PvpCarpan, 0, "")
 	hp := foeP.HP
 	cast(w, war, "kahraman_vurusu", foeP.ID)
 	if got, want := hp-foeP.HP, round35(w, raw); got != want {
-		t.Fatalf("Kahraman Vuruşu oyuncuya %d vurmalı (2.2 × 0.35), vurdu %d", want, got)
+		t.Fatalf("Kahraman Vuruşu oyuncuya %d vurmalı (pvp_carpan × 0.35), vurdu %d", want, got)
 	}
 
 	// Aynı skill canavara: çarpan 3.0, PvP katsayısı yok.
@@ -92,8 +92,25 @@ func TestPvPHealingMultiplierAndAntiHeal(t *testing.T) {
 	base := int32(math.Round(float64(pr.dv.HealPower) * 2.0)) // Şifa (şifa gücüyle)
 	pr.HP = 1
 	cast(w, pr, "sifa", 0)
-	if got, want := pr.HP-1, int32(math.Round(float64(base)*0.45)); got != want {
-		t.Fatalf("PvP haritasında Şifa × 0.45 = %d iyileştirmeli, iyileştirdi %d", want, got)
+	// Kendine: iyilestirme_carpani (0.45) × kendine_iyilestirme_carpani (0.6).
+	if got, want := pr.HP-1, int32(math.Round(float64(base)*0.45*0.6)); got != want {
+		t.Fatalf("PvP haritasında kendine Şifa × 0.45 × 0.6 = %d iyileştirmeli, iyileştirdi %d", want, got)
+	}
+	// Dosta: yalnız iyilestirme_carpani.
+	ally := fighterOf(t, w, 3, "Dost", 1, pb.CharacterClass_CLASS_WARRIOR, 101, 101)
+	ally.HP = 1
+	cast(w, pr, "sifa", ally.ID)
+	if got, want := ally.HP-1, int32(math.Round(float64(base)*0.45)); got != want {
+		t.Fatalf("PvP haritasında dosta Şifa × 0.45 = %d iyileştirmeli, iyileştirdi %d", want, got)
+	}
+	// Can iksiri PvP haritasında × 0.45 (pvp.iksir_carpani).
+	pot := w.data.Items["dev_can_iksiri"]
+	ally.HP = 1
+	if !w.applyPotion(ally, pot, time.Now()) {
+		t.Fatal("iksir içilmeli")
+	}
+	if got, want := ally.HP-1, int32(math.Round(float64(pot.HP)*0.45)); got != want {
+		t.Fatalf("PvP haritasında Dev Can İksiri %d doldurmalı, doldurdu %d", want, got)
 	}
 
 	// Zehirli Hançer: hedefin aldığı iyileştirme 8 sn %30 azalır.
@@ -108,7 +125,7 @@ func TestPvPHealingMultiplierAndAntiHeal(t *testing.T) {
 	}
 	pr.HP = 1
 	cast(w, pr, "sifa", 0)
-	if got, want := pr.HP-1, int32(math.Round(float64(base)*0.45*0.7)); got != want {
+	if got, want := pr.HP-1, int32(math.Round(float64(base)*0.45*0.6*0.7)); got != want {
 		t.Fatalf("Zehirli Hançer'den sonra Şifa %d iyileştirmeli, iyileştirdi %d", want, got)
 	}
 
