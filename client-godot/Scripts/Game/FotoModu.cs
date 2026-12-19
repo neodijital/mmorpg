@@ -237,7 +237,7 @@ public partial class FotoModu : CanvasLayer
     void AdlariGoster()
     {
         foreach (var g in _gizlenen)
-            if (IsInstanceValid(g)) g.Visible = true;
+            if (IsInstanceValid(g) && g is not FloatingText { Idle: true }) g.Visible = true; // havuzdaki yazı gizli kalsın
         _gizlenen.Clear();
     }
 
