@@ -106,10 +106,11 @@ Her maddeden önce ve sonra FPS ölçün.
 - [x] `RemoteEntity`: hedefe varınca `SetProcess(false)` (PR 138). `SelectionRing` aynı anda tek tane olduğu için bırakıldı.
 - [x] Ekran dışındaki varlıkların görünüş düğümleri (animasyon) durur (`VisibleOnScreenNotifier3D`); `NameTag` yalnız balon ya da süreli etki varken işler (PR 138)
 - [x] `FloatingText`: her karede çocuk listesi yerine tek referans (PR 138)
-- [ ] `FloatingText` havuzu
-- [ ] Canavar `RemoteEntity` havuzu
+- [x] `FloatingText` havuzu (PR 139)
+- [x] Küçük/büyük harita: sabit kısım bir kez çizilir, yalnız kaydırılır (profilde en pahalı C# işiydi; PR 139)
+- [ ] Canavar `RemoteEntity` havuzu. Ertelendi: `PlayerCombat`, `LocalPlayer.AutoTarget` ve `ElementFx` eski varlığı `IsInstanceValid` ile tanıyor; havuzda geri dönen düğüm başka canavar olarak "canlı" görünür. Önce bu referanslar kimlik (id) ile tutulmalı.
 - [x] `GameDB.SkillLockBadge`: yuva kilit rozeti önbellekten (PR 138)
-- [ ] `WorldBuilder`: yalnız oyuncunun haritasını ve komşularını kur, kurulumu karelere yay. En riskli madde; sona bırakın.
+- [ ] `WorldBuilder`: yalnız oyuncunun haritasını ve komşularını kur, kurulumu karelere yay. En riskli madde; sona bırakın. Ölçüm (PR 139): girişte 10 harita kuruluyor, şehir 928 ms, diğerleri 28–301 ms; uzaktaki haritalar ~70 MB RAM, ~110 MB görüntü belleği. Tembel kurulum belleği kazandırır ama geçitte 30–300 ms takılma getirir.
 
 ### Aşama 3: Bağımlılık yönünü düzeltme
 

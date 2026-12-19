@@ -401,6 +401,11 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   renk tablosu `Stil/lut/pastel.png` (siyahlar %3 kalkık, kontrast 0,93, doygunluk 0,88). Yeni palet alanı `yumusak`
   (0-1; Çayırlar 0,45): ortak toon ışığında düşen gölge daha az karartır, ışık bantları geniş geçer, gölge bandının tabanı
   kalkar (`stil_yumusak`; 0 eski görünümün aynısı). Diğer bölgeler değişmedi. Geri almak: "1" bloğunu yalnız "ad" bırak.
+- **Harita ve hasar yazısı daha ucuz, toparlama 2. aşama devamı (0.94.2, Yavuz 19.12.2026):** görünen davranış değişmedi.
+  Küçük ve büyük haritanın değişmeyen kısmı (zemin, bölgeler, geçitler, tüccarlar, yazılar) bir kez çizilip saklanır; oyuncu
+  yürüdükçe yalnızca kaydırılır. Saniyede 15–30 kez yeniden çizilen tek şey noktalar, oyuncu oku ve yanıp sönen işaretler.
+  Profilde haritanın ana iş parçacığındaki payı %12,4'ten %3'e indi. Hasar yazıları (FloatingText) silinmek yerine
+  40'lık havuzda bekleyip yeniden kullanılır; fotoğraf modu havuzdaki yazıları göstermez.
 - **Varlıklar daha az iş yapar, toparlama 2. aşama devamı (0.94.1, Yavuz 19.12.2026):** görünen davranış değişmedi.
   Ekran dışındaki oyuncu, canavar ve NPC'lerin animasyonu (iskelet, yürüme sallantısı, bayrak/sandık hareketi) durur,
   ekrana girince sürer (`RemoteEntity`, `VisibleOnScreenNotifier3D`); konumları ve ad etiketleri güncellenmeye devam eder.
