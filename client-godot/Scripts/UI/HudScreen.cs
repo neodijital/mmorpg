@@ -52,6 +52,9 @@ public partial class HudScreen : UiScreen
     public PartyWindow Party { get; private set; }
     public TradeWindow Trade { get; private set; }
     public TradeInvitePanel TradeInvite { get; private set; }
+    public FriendsWindow Friends { get; private set; }
+    public MailWindow MailWin { get; private set; }
+    public FriendInvitePanel FriendInvite { get; private set; }
 
     HudTouch _touch;
     RichTextLabel _info;
@@ -71,7 +74,7 @@ public partial class HudScreen : UiScreen
     UiBar _targetHp;
     KontrolSatiri _targetCc, _myCc;
     BuffSatiri _myBuffs;
-    Button _partyInviteBtn, _tradeBtn;
+    Button _partyInviteBtn, _tradeBtn, _friendBtn;
     Control _death;
     Label _deathText;
     IconButton _statsBtn;
@@ -195,6 +198,10 @@ public partial class HudScreen : UiScreen
         Events.OnOpenDuel = () => { Events.Close(); DuelWin.Request(); };
         Pvp = AddWindow(new PvpWindow { Name = "PvP" });
         Trade = AddWindow(new TradeWindow { Name = "Takas" });
+        Friends = AddWindow(new FriendsWindow { Name = "Arkadaslar" });
+        MailWin = AddWindow(new MailWindow { Name = "Posta" });
+        Friends.OnWhisper = n => Chat.StartWhisper(n);
+        Friends.OnMail = n => { CloseWindows(); MailWin.ComposeTo(n); };
         Chest = new ChestWindow { Name = "Sandik" };
         AddChild(Chest);
         EventBanner = new EventBanner { Name = "EtkinlikSeridi" };
@@ -236,6 +243,9 @@ public partial class HudScreen : UiScreen
         TradeInvite = new TradeInvitePanel { Name = "TakasIstegi" };
         AddChild(TradeInvite);
         UiKit.CenterAt(TradeInvite, 0.5f, 0.3f);
+        FriendInvite = new FriendInvitePanel { Name = "ArkadaslikIstegi" };
+        AddChild(FriendInvite);
+        UiKit.CenterAt(FriendInvite, 0.5f, 0.3f);
         Popup = new ItemPopup { Name = "EsyaDetay" };
         AddChild(Popup);
         UiKit.CenterAt(Popup, 0.5f, 0.5f);
@@ -243,6 +253,7 @@ public partial class HudScreen : UiScreen
         Bank.Popup = Popup;
         Smith.Popup = Popup;
         Trade.Popup = Popup;
+        MailWin.Popup = Popup;
         Pvp.Popup = Popup;
         Inventory.OnSellToMarket = slot =>
         {
@@ -283,6 +294,8 @@ public partial class HudScreen : UiScreen
         _gameMenu.OnSkills = OpenActionEditor;
         _gameMenu.OnParty = () => Toggle(Party);
         _gameMenu.OnMounts = () => Toggle(Mounts);
+        _gameMenu.OnFriends = () => { CloseWindows(); Friends.Request(); };
+        _gameMenu.OnMail = () => { CloseWindows(); MailWin.Request(); };
         Mounts.OnPlaceInBar = OpenActionEditor;
         Client.OnMountState += _ => ApplySlots();
 
@@ -292,7 +305,7 @@ public partial class HudScreen : UiScreen
         _gameMenu.OnSettings = OpenSettings;
         _gameMenu.OnPhoto = () => { CloseWindows(); FotoModu.Instance?.Ac(); };
 
-        _touch.Blockers.AddRange(new Control[] { _playerPanel, Chat, _topRight, _miniMap, _questTracker, _worldMap, _gameMenu, _death, Popup, _barEditor, _editBar, _modeSwitch, _settings, PartyInvite, _partyInviteBtn, TradeInvite, _tradeBtn });
+        _touch.Blockers.AddRange(new Control[] { _playerPanel, Chat, _topRight, _miniMap, _questTracker, _worldMap, _gameMenu, _death, Popup, _barEditor, _editBar, _modeSwitch, _settings, PartyInvite, _partyInviteBtn, TradeInvite, _tradeBtn, FriendInvite, _friendBtn });
         _touch.Blockers.Add(PartyFrame);
         foreach (var w in _windows) _touch.Blockers.Add(w);
         _touch.HitBlockers.Add(EventJoin.HitTest);
@@ -327,6 +340,30 @@ public partial class HudScreen : UiScreen
         Chat.JoinEvent = EventJoin.Join;
         Client.OnPartyInvite += inv => PartyInvite.Show(inv);
         Client.OnTradeInvite += inv => TradeInvite.Show(inv);
+        // Arkadaş listesi ve posta (0.85.0)
+        Client.OnFriendInvite += inv => { FriendInvite.Show(inv); UpdateMenuDot(); };
+        Client.OnFriendList += _ =>
+        {
+            if (Friends.Visible) Friends.Refresh();
+            UpdateMenuDot();
+        };
+        Client.OnMailList += _ =>
+        {
+            if (MailWin.Visible) MailWin.Refresh();
+            UpdateMenuDot();
+        };
+        Client.OnMailNotice += n =>
+        {
+            UpdateMenuDot();
+            if (!string.IsNullOrEmpty(n.FromName))
+            {
+                string what = n.Returned ? $"Posta iade edildi: {n.FromName} almadı · {n.Subject}" : $"Yeni posta: {n.FromName} · {n.Subject}";
+                Ui.Toast(what, 4);
+                Chat.AddSystem(what + " (Menü → Posta)", new Color(1f, 0.85f, 0.45f));
+                if (MailWin.Visible) Client.MailListRequest();
+            }
+        };
+        Client.OnInventory += _ => { if (MailWin.Visible) MailWin.Refresh(); };
         Client.OnTradeState += st =>
         {
             if (st != null && st.Open) TradeInvite.Visible = false;
@@ -337,7 +374,7 @@ public partial class HudScreen : UiScreen
             PartyFrame.Set(st);
             if (Party.Visible) Party.Refresh();
         };
-        Client.OnGameData += _ => { _lastLevel = -1; _rewardHinted = false; EventBanner.Visible = false; EventJoin.Clear(); Ticker.Clear(); PartyInvite.Visible = false; TradeInvite.Visible = false; };
+        Client.OnGameData += _ => { _lastLevel = -1; _rewardHinted = false; EventBanner.Visible = false; EventJoin.Clear(); Ticker.Clear(); PartyInvite.Visible = false; TradeInvite.Visible = false; FriendInvite.Visible = false; };
     }
 
     // Sol üst oyuncu kutusu ve sol alt sohbet / dövüş kaydı ölçüleri.
@@ -397,7 +434,7 @@ public partial class HudScreen : UiScreen
         float d = want - _topShift;
         if (d == 0) return;
         _topShift = want;
-        foreach (var c in new Control[] { _target, EventBanner, _partyInviteBtn, _tradeBtn, _aimBar, _myBuffs })
+        foreach (var c in new Control[] { _target, EventBanner, _partyInviteBtn, _tradeBtn, _friendBtn, _aimBar, _myBuffs })
         {
             if (c == null) continue;
             c.OffsetTop += d;
@@ -444,6 +481,12 @@ public partial class HudScreen : UiScreen
         UiKit.Corner(_tradeBtn, 0.5f, 0f, new Vector2(0, 132), new Vector2(300, 64));
         _tradeBtn.OffsetLeft += 140; _tradeBtn.OffsetRight += 140;
         _tradeBtn.Visible = false;
+
+        // Dokunduğun kendi ırkından oyuncu arkadaş listende değilse: "Arkadaş ekle".
+        _friendBtn = UiKit.Button(this, "Arkadaş ekle", FriendTarget, new Color(0.12f, 0.42f, 0.38f), UiTheme.FontSmall, 64);
+        UiKit.Corner(_friendBtn, 0.5f, 0f, new Vector2(0, 132), new Vector2(300, 64));
+        _friendBtn.OffsetLeft += 140; _friendBtn.OffsetRight += 140;
+        _friendBtn.Visible = false;
     }
 
     void BuildActions()
@@ -601,7 +644,7 @@ public partial class HudScreen : UiScreen
         if (Kahya.Visible) Kahya.Refresh();
         if (Quests.Visible) Quests.Refresh();
         // Teslime hazır görev varsa Menü butonunda nokta.
-        _menuBtn.SetDot(QuestLogWindow.ReadyCount(st) > 0 ? "!" : "");
+        UpdateMenuDot();
         if (_gameMenu.Visible) _gameMenu.Refresh();
         // Girişte bir kez: alınacak ödül varsa hatırlat.
         if (_rewardHinted) return;
@@ -1011,6 +1054,9 @@ public partial class HudScreen : UiScreen
         // "Partiye davet" görünüyorsa Takas onun altına iner.
         float ty = _partyInviteBtn.Visible ? 204 : 132;
         _tradeBtn.OffsetTop = ty; _tradeBtn.OffsetBottom = ty + 64;
+        _friendBtn.Visible = CanBefriend(t) && !Client.InDuel;
+        float fy = ty + (_tradeBtn.Visible ? 72 : 0);
+        _friendBtn.OffsetTop = fy; _friendBtn.OffsetBottom = fy + 64;
 
         _attack.Active = pc?.Attacking ?? false;
         var aiming = pc?.Aiming;
@@ -1061,6 +1107,32 @@ public partial class HudScreen : UiScreen
             if (m.Leader && m.CharacterId == c.Id) iLead = true;
         }
         return iLead && st.Members.Count < PartyFrame.MaxMembers;
+    }
+
+    bool CanBefriend(RemoteEntity t)
+    {
+        var c = Client.World?.Character;
+        if (t == null || c == null || t.Kind != EntityKind.Player || t.Faction != c.Faction || t.EntityId == Client.MyEntityId) return false;
+        var fl = Client.Friends;
+        if (fl == null) return true;
+        foreach (var f in fl.Friends) if (f.Online && f.Name == t.DisplayName) return false;
+        return true;
+    }
+
+    void FriendTarget()
+    {
+        var t = PlayerCombat.Instance?.Target;
+        if (t == null) return;
+        Client.FriendAddById(t.EntityId);
+    }
+
+    /// Menü butonundaki nokta: okunmamış posta sayısı, yoksa teslime hazır görev ya da arkadaşlık isteği için "!".
+    void UpdateMenuDot()
+    {
+        int mail = Client.UnreadMail;
+        bool alert = QuestLogWindow.ReadyCount(Client.Rewards) > 0 || (Client.Friends?.Requests.Count ?? 0) > 0;
+        _menuBtn.SetDot(mail > 0 ? (mail > 9 ? "9+" : mail.ToString()) : alert ? "!" : "");
+        if (_gameMenu.Visible) _gameMenu.Refresh();
     }
 
     void TradeTarget()

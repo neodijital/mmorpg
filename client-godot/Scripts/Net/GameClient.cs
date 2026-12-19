@@ -78,6 +78,17 @@ namespace Mmo.Net
         public event Action<TradeInvite> OnTradeInvite;
         public bool InTrade => Trade != null && Trade.Open;
 
+        /// Arkadaş listesi (0.85.0): istenince ve her değişimde gelir.
+        public FriendList Friends { get; private set; }
+        public event Action<FriendList> OnFriendList;
+        public event Action<FriendInvite> OnFriendInvite;
+        /// Posta kutusu (kutu açılınca ve değişince gelir) ve okunmamış posta sayısı (bildirimle de güncellenir).
+        public MailList Mail { get; private set; }
+        public int UnreadMail { get; private set; }
+        public event Action<MailList> OnMailList;
+        public event Action<MailNotice> OnMailNotice;
+        public event Action<MailSendResult> OnMailSendResult;
+
         /// Binekler: sahip olunanlar ve şu an binilen (girişte ve değişince gelir).
         public MountState Mounts { get; private set; }
         public event Action<MountState> OnMountState;
@@ -271,6 +282,29 @@ namespace Mmo.Net
             foreach (var (slot, count) in items) o.Items.Add(new TradeOfferItem { Slot = slot, Count = count });
             SendGame(new Envelope { TradeOffer = o });
         }
+        // ---- Arkadaş listesi ve engelleme ----
+        public void FriendListRequest() => SendGame(new Envelope { FriendListReq = new FriendListRequest() });
+        public void FriendAdd(string name) => SendGame(new Envelope { FriendAddReq = new FriendAddRequest { Name = name ?? "" } });
+        public void FriendAddById(uint entityId) => SendGame(new Envelope { FriendAddReq = new FriendAddRequest { TargetId = entityId } });
+        public void FriendReply(string fromName, bool accept) =>
+            SendGame(new Envelope { FriendInviteReply = new FriendInviteReply { FromName = fromName ?? "", Accept = accept } });
+        public void FriendRemove(long characterId) => SendGame(new Envelope { FriendRemoveReq = new FriendRemoveRequest { CharacterId = characterId } });
+        public void Block(string name, long characterId = 0) =>
+            SendGame(new Envelope { BlockReq = new BlockRequest { Name = name ?? "", CharacterId = characterId } });
+        public void Unblock(long characterId) => SendGame(new Envelope { BlockReq = new BlockRequest { CharacterId = characterId, Unblock = true } });
+
+        // ---- Posta ----
+        public void MailListRequest() => SendGame(new Envelope { MailListReq = new MailListRequest() });
+        public void MailSend(string to, string subject, string body, long gold, System.Collections.Generic.IEnumerable<(int slot, int count)> items)
+        {
+            var r = new MailSendRequest { To = to ?? "", Subject = subject ?? "", Body = body ?? "", Gold = gold };
+            foreach (var (slot, count) in items) r.Items.Add(new MailAttach { Slot = slot, Count = count });
+            SendGame(new Envelope { MailSendReq = r });
+        }
+        public void MailRead(long id) => SendGame(new Envelope { MailReadReq = new MailReadRequest { Id = id } });
+        public void MailTake(long id, int index, bool all) => SendGame(new Envelope { MailTakeReq = new MailTakeRequest { Id = id, Index = index, All = all } });
+        public void MailDelete(long id) => SendGame(new Envelope { MailDeleteReq = new MailDeleteRequest { Id = id } });
+
         public void TradeAccept(bool accept) => SendGame(new Envelope { TradeAccept = new TradeAccept { Accept = accept } });
         public void TradeCancel() => SendGame(new Envelope { TradeCancel = new TradeCancel() });
         public void PartyLeave() => SendGame(new Envelope { PartyLeaveReq = new PartyLeaveRequest() });
@@ -379,6 +413,10 @@ namespace Mmo.Net
                     Trade = null; // yeni girişte açık takas kalmaz
                     Duel = null;
                     OnTradeState?.Invoke(null);
+                    Friends = null;
+                    Mail = null;
+                    UnreadMail = 0;
+                    OnMailNotice?.Invoke(new MailNotice());
                     Data = env.GameData;
                     OnGameData?.Invoke(Data);
                     break;
@@ -428,6 +466,21 @@ namespace Mmo.Net
                     Trade = env.TradeState;
                     OnTradeState?.Invoke(Trade);
                     break;
+                case Envelope.PayloadOneofCase.FriendList:
+                    Friends = env.FriendList;
+                    OnFriendList?.Invoke(Friends);
+                    break;
+                case Envelope.PayloadOneofCase.FriendInvite: OnFriendInvite?.Invoke(env.FriendInvite); break;
+                case Envelope.PayloadOneofCase.MailList:
+                    Mail = env.MailList;
+                    UnreadMail = Mail.Unread;
+                    OnMailList?.Invoke(Mail);
+                    break;
+                case Envelope.PayloadOneofCase.MailNotice:
+                    UnreadMail = env.MailNotice.Unread;
+                    OnMailNotice?.Invoke(env.MailNotice);
+                    break;
+                case Envelope.PayloadOneofCase.MailSendResult: OnMailSendResult?.Invoke(env.MailSendResult); break;
                 case Envelope.PayloadOneofCase.Kick:
                     // Atıldıysak yeniden bağlanmaya çalışma.
                     _resumeToken = null;

@@ -96,6 +96,12 @@ func TestFriendRequestAcceptAndRemove(t *testing.T) {
 		t.Fatalf("listede çevrimiçi, seviye ve harita görünmeli: %+v", fl.Friends)
 	}
 
+	// Bağlantısı kopunca liste hemen çevrimdışı gösterir.
+	ca.drain()
+	w.handle(evDisconnect{player: b, conn: b.conn})
+	if env := findPacket(ca, func(e *pb.Envelope) bool { return e.GetFriendList() != nil }); env == nil || env.GetFriendList().Friends[0].Online {
+		t.Fatal("bağlantı kopunca arkadaş listesi çevrimdışı göstermeli")
+	}
 	// Bora çıkınca Ayla'ya haber gider, liste çevrimdışı gösterir.
 	ca.drain()
 	w.removePlayer(b, "test")

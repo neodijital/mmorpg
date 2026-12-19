@@ -155,6 +155,30 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   Takas için istemci 8 (0.84.0) gerekir. Ayarlar `genel.yaml → takas` (`mesafe`, `davet_suresi`, `en_fazla_esya`,
   `guven.en_az_seviye`, `guven.en_az_oyun_saati`, `buyuk_takas_gold`, `buyuk_takas_arti`). Kod:
   `server/internal/game/trade.go`, `client-godot/Scripts/UI/TradeWindow.cs`.
+- **Arkadaşlar ve posta (0.85.0):** Menü → **Arkadaşlar**: en fazla 50 arkadaş. İstek yalnız çevrimiçi ve aynı ırktan
+  oyuncuya gider (pencerede adı yazıp **İstek Gönder**, ya da oyuncuya dokunup **Arkadaş ekle**); karşı tarafa Kabul/Reddet
+  paneli çıkar, 60 sn içinde cevaplanmazsa düşer (bekleyen istekler pencerede de görünür). Kabul edince ikisinin listesine de
+  yazılır, **Çıkar** ikisinden de siler. Listede çevrimiçi noktası, seviye, sınıf ve harita (çevrimdışıysa son bilinen) görünür;
+  satırdan **Fısılda**, **Parti** daveti, **Posta** ve **Engelle**. Arkadaş oyuna girince/çıkınca sohbete satır düşer.
+  **Engelleme listesi** (en fazla 100, her ırktan, çevrimdışı oyuncu da adıyla engellenir): engellenen oyuncu sana fısıltı,
+  parti daveti, takas isteği, arkadaşlık isteği ve posta gönderemez; ona yalnız "gönderilemedi" denir. Engellemek arkadaşlığı
+  da siler. Menü → **Posta**: alıcı adıyla (çevrimdışı da olur, her ırka gider) konu (30 harf), mesaj (200 harf), en fazla 5 eşya
+  yığını ve Gold gönderilir. Ücret 100 Gold + gönderilen Gold'un %1'i, oyundan silinir. Takas güven şartı postada da geçerli:
+  20. seviyenin altındaki karakter ek (Gold/eşya) gönderemez ve ona ekli posta gönderilemez (yalnız yazı); 10 saat oynamamış
+  karakter Gold gönderemez/alamaz. 1.000.000 Gold ya da nadir/unique/+7 eşya içeren posta loga `BÜYÜK POSTA` satırıyla düşer
+  (bekletme yok). Posta her yerden okunur ve eki alınır (**Hepsini Al**, tek eşya ya da yalnız Gold); çantaya sığmayan ek
+  postada kalır. Gönderme ve alma tek veritabanı işlemidir (gönderenin/alanın karakteri ve posta aynı işlemde yazılır; eşya
+  çoğalmaz, kaybolmaz). Kutuda en fazla 50 posta olur. Alınmayan ekli posta 30 gün sonra göndericiye "İade" olarak döner (iade
+  bir daha dönmez, süresi dolmaz); eksiz posta 30 günde silinir. Yeni posta gelince ekranda küçük bildirim çıkar, Menü
+  butonunda okunmamış posta sayısı, menüdeki Posta kutucuğunda "N yeni" rozeti yanar (girişte de). Bütün postalar oyun
+  sunucusunun belleğinde durur (açılışta yüklenir); arkadaşlar ve engeller girişte okunur. Tablolar `character_friends`,
+  `character_blocks`, `mail` (göç 0011). İstemci 9 (0.85.0) gerekir; eskilere istek ve posta bildirimi gitmez, posta kutuda
+  bekler. Ayarlar `genel.yaml → arkadas` (`en_fazla`, `davet_suresi`, `en_fazla_engel`) ve `posta` (`konu_harf`,
+  `mesaj_harf`, `en_fazla_esya`, `ucret`, `ucret_yuzde`, `saklama_gun`, `kutu`). Kod: `server/internal/game/social.go`,
+  `mail.go`, `server/internal/store/social.go`, `client-godot/Scripts/UI/SocialWindows.cs`. Deneme: `go test ./internal/game
+  -run 'Mail|Friend|Block'`; veritabanı işlemi için boş bir veritabanıyla
+  `MMO_TEST_DB=postgres://... go test ./internal/store/`; istemcide iki oyunculu uçtan uca deneme `--oto-test --sosyal
+  --isim=Yavuz` (sunucu verisinde `gm.karakterler`'e Bora eklenmeli ve `takas.guven.en_az_oyun_saati: 0` olmalı).
 - **Kendi renkli silah modelleri (0.36.0):** Meshy'de üretilen 24 yeni silah (8 asa, 5 kılıç, pala, 2 balta, 6 hançer,
   2 topuz) sınıfların silahlarına bağlandı: 26 eşya artık elde kendi 3B modeliyle görünür (Eğitim/Çelik silahları, Ork Kılıcı,
   Dağ Yaran Balta, Şövalye Kılıcı, Obsidyen, Kül Kesen, Göksel kademesi, Gece Hançerleri, Kara Cam, Mithril hançer/topuz,

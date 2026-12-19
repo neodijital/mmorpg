@@ -383,6 +383,16 @@ func (w *World) friendStatus(p *Player, what string) {
 	}
 }
 
+// friendsRefresh, p'yi listesinde tutan çevrimiçi arkadaşlarına listeyi yeniden gönderir (bağlantısı koptu ya da
+// geri geldi: çevrimiçi noktası hemen değişsin; "oyundan çıktı" satırı oyuncu gerçekten çıkınca düşer).
+func (w *World) friendsRefresh(p *Player) {
+	for id := range p.friends {
+		if o := w.byChar[id]; o != nil && o != p && o.friends != nil && o.friends[p.char.ID] != nil {
+			w.sendFriendList(o)
+		}
+	}
+}
+
 // updateFriendInvites, süresi dolan arkadaşlık isteklerini siler (saniyede bir).
 func (w *World) updateFriendInvites(now time.Time) {
 	for to, m := range w.friendInvites {

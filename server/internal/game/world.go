@@ -409,6 +409,7 @@ func (w *World) handle(ev any) {
 			if tr := w.tradeOf(p); tr != nil {
 				w.closeTrade(tr, p.Name+" adlı oyuncunun bağlantısı koptu; takas iptal edildi.", false)
 			}
+			w.friendsRefresh(p)
 		}
 	}
 }
@@ -427,6 +428,7 @@ func (w *World) join(e evJoin) joinResult {
 				w.teleport(old, w.data.Genel.Sehir.X, w.data.Genel.Sehir.Z)
 			}
 			w.attach(old, e.conn)
+			w.friendsRefresh(old)
 			w.applyDeliveries(old, e.deliveries)
 			return joinResult{player: old, resp: w.enterWorldOK(old)}
 		}
@@ -570,6 +572,7 @@ func (w *World) resume(e evResume) joinResult {
 			Result: pb.ResultCode_ERR_INVALID_TOKEN}}}}
 	}
 	w.attach(p, e.conn)
+	w.friendsRefresh(p)
 	w.stats.Resumes.Add(1)
 	return joinResult{player: p, resp: &pb.Envelope{Payload: &pb.Envelope_ResumeResp{ResumeResp: &pb.ResumeResponse{
 		Result:      pb.ResultCode_OK,

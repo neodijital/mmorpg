@@ -15,7 +15,7 @@ public partial class GameUI : CanvasLayer
     public static GameUI Instance { get; private set; }
 
     /// Bir yazı kutusuna yazı yazılıyor mu? (Klavyedeki WASD karakteri yürütmesin diye.)
-    public static bool IsTyping => Instance != null && Instance.GetViewport().GuiGetFocusOwner() is LineEdit;
+    public static bool IsTyping => Instance != null && Instance.GetViewport().GuiGetFocusOwner() is LineEdit or TextEdit;
 
     public GameClient Client => NetworkManager.Instance.Client;
 
