@@ -46,10 +46,27 @@ void fragment() {
 		NORMAL = normalize(mix(NORMAL, normalize((VIEW_MATRIX * vec4(rN, 0.0)).xyz), z.m_kaya * kN));
 	}
 	if (z.lava > 0.0) {
-		// Lavın üstünde soğumuş kabuk lekeleri; aralarından akkor parlar.
-		float crust = smoothstep(0.55, 0.75, z.n_small);
-		ALBEDO = mix(ALBEDO, water_color * mix(0.7, 0.12, crust), z.lava);
-		EMISSION = water_color * water_glow * z.lava * (1.0 - crust * 0.85) * (0.8 + z.n_mid * 0.4);
-		ROUGHNESS = mix(z.rough, 0.6, z.lava);
+		// Lav: kenarı soğumuş kara kabuk, ortası akkor. Kabuk plakaları yavaşça akar, aralarındaki çatlaklar
+		// parlar, ışık hafifçe nabız gibi atar. Hepsi hesapla (vnoise): doku okuması artmaz.
+		vec2 lp = wpos * 0.32;
+		float t = TIME * 0.045;
+		float f1 = vnoise(lp + vec2(t, t * 0.55));
+		float f2 = vnoise(lp * 2.4 + vec2(-t * 1.6, t * 0.9) + 7.3);
+		float f = f1 * 0.65 + f2 * 0.35;
+		float ic = z.lava_ic;
+		// Kabuk kenarda kalın, ortaya doğru seyrek plakalar.
+		float crust = clamp(smoothstep(0.42, 0.56, f) * (1.0 - ic * 0.25) + (1.0 - ic) * 0.35, 0.0, 1.0);
+		// Plaka kenarlarındaki ince akkor çatlak.
+		float crack = (1.0 - smoothstep(0.0, 0.06, abs(f - 0.5))) * (1.0 - ic * 0.5);
+		vec3 hot = mix(water_color, vec3(1.0, 0.7, 0.25), clamp(ic * 0.6 + (f2 - 0.5) * 0.5, 0.0, 1.0));   // ortası sarıya döner
+		vec3 kabuk = vec3(0.13, 0.08, 0.06) + water_color * 0.06;
+		float pulse = 0.85 + 0.15 * sin(TIME * 1.1 + f1 * 6.2832);
+		ALBEDO = mix(ALBEDO, mix(hot * 0.55, kabuk, crust), z.lava);
+		// Kabuk da tam kara değil: altından sızan sönük kızıllık.
+		EMISSION = (hot * (1.0 - crust) + water_color * (crack * 1.4 + crust * 0.06)) * water_glow * pulse * z.lava;
+		ROUGHNESS = mix(z.rough, mix(0.5, 0.95, crust), z.lava);
 	}
+	// Lavın çevresindeki toprak hafif kızıl yanar (sıcaklık).
+	if (z.lava_kiyi > 0.0)
+		EMISSION += water_color * water_glow * 0.12 * z.lava_kiyi;
 }
