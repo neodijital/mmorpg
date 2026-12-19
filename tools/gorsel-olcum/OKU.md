@@ -1,7 +1,7 @@
 # Görsel ölçüm
 
 Görsel iyileştirmelerden önce ve sonra aynı yerlerin ekran görüntüsünü ve kare hızını ölçmek için.
-Kod: `client-godot/Scripts/GorselOlcum.cs` (`--oto-test --gorsel-olcum`). Bu klasör APK'ya girmez.
+Kod: `client-godot/Scripts/Dev/GorselOlcum.cs` (`--oto-test --gorsel-olcum`). Bu klasör APK'ya girmez.
 
 ## Çalıştırma
 
