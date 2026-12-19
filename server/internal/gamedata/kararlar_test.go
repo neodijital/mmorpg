@@ -390,8 +390,12 @@ func TestKarar_PvPDengesi(t *testing.T) {
 	if d.Genel.Dovus.KontrolAzalmaPenceresi != 15 || len(d.Genel.Dovus.KontrolAzalmaKategorileri) != 3 {
 		t.Error("kontrol azalması: 15 sn, 3 kategori")
 	}
-	if c := d.Classes[pb.CharacterClass_CLASS_WARRIOR]; c.HPSeviyeBasi != 16 {
-		t.Errorf("Savaşçı hp_seviye_basi 16 olmalı: %d", c.HPSeviyeBasi)
+	// Yavuz ilkesi 19.12.2026: en yüksek can ve savunma Savaşçı'da (hp_seviye_basi 16 → 24, zirh_carpani 1.15).
+	if c := d.Classes[pb.CharacterClass_CLASS_WARRIOR]; c.HPSeviyeBasi != 24 || c.ZirhCarpani != 1.15 {
+		t.Errorf("Savaşçı hp_seviye_basi 24, zirh_carpani 1.15 olmalı: %d / %v", c.HPSeviyeBasi, c.ZirhCarpani)
+	}
+	if s := d.Skills["sersemletme_darbesi"]; s.Bekleme != 12 {
+		t.Errorf("Sersemletme Darbesi bekleme 12 olmalı: %v", s.Bekleme)
 	}
 	sk := d.Skills
 	// 19.12.2026 denge ölçümü (Yavuz onayı: dene): Savaşçı'nın iki ana vuruşu oyunculara daha sert, zırhının %10'u
@@ -470,7 +474,7 @@ func TestKarar_CevikPvPDengesi(t *testing.T) {
 	if c.HPSeviyeBasi != 19 || c.ZirhCarpani != 1.10 {
 		t.Errorf("Çevik: hp_seviye_basi 19, zirh_carpani 1.10: %d / %v", c.HPSeviyeBasi, c.ZirhCarpani)
 	}
-	for _, k := range []pb.CharacterClass{pb.CharacterClass_CLASS_WARRIOR, pb.CharacterClass_CLASS_MAGE, pb.CharacterClass_CLASS_PRIEST} {
+	for _, k := range []pb.CharacterClass{pb.CharacterClass_CLASS_MAGE, pb.CharacterClass_CLASS_PRIEST} {
 		if d.Classes[k].ZirhCarpani != 0 {
 			t.Errorf("%s'in zırh çarpanı olmamalı", d.Classes[k].Ad)
 		}
