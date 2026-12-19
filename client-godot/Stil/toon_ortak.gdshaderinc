@@ -70,7 +70,9 @@ void light() {
 	DIFFUSE_LIGHT += band * LIGHT_COLOR * att / PI;
 
 	// Küçük, sert parlama (metal silah, ıslak taş): ROUGHNESS düşük, SPECULAR_AMOUNT yüksekse.
-	float spec = (1.0 - ROUGHNESS) * SPECULAR_AMOUNT;
+	// Pürüzlü yüzeyde (ROUGHNESS 0,8 ve üstü: çimen, toprak, kale taşı, sur) hiç yok: geniş düz zeminde bu parlama
+	// kameraya dönük, oyuncuyla birlikte kayan soluk beyaz bir ışık lekesi yapıyordu (en çok gölgesiz Pil Tasarrufu'nda).
+	float spec = (1.0 - ROUGHNESS) * SPECULAR_AMOUNT * (1.0 - smoothstep(0.6, 0.8, ROUGHNESS));
 	if (spec > 0.01) {
 		vec3 H = normalize(LIGHT + VIEW);
 		float hs = smoothstep(0.955, 0.975, dot(NORMAL, H)) * sh * att;
