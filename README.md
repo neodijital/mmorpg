@@ -401,6 +401,12 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   renk tablosu `Stil/lut/pastel.png` (siyahlar %3 kalkık, kontrast 0,93, doygunluk 0,88). Yeni palet alanı `yumusak`
   (0-1; Çayırlar 0,45): ortak toon ışığında düşen gölge daha az karartır, ışık bantları geniş geçer, gölge bandının tabanı
   kalkar (`stil_yumusak`; 0 eski görünümün aynısı). Diğer bölgeler değişmedi. Geri almak: "1" bloğunu yalnız "ad" bırak.
+- **Küçük harita noktaları daha ucuz (0.94.10, Yavuz 19.12.2026):** görünen davranış değişmedi.
+  400 botla yük testinde küçük haritanın hareketli katmanı ana iş parçacığındaki C# zamanının ~üçte biriydi: her
+  oyuncu/canavar/NPC noktası her yenilemede `DrawCircle` ile çokgen olarak kuruluyordu. Noktalar ve görev "!" zeminleri
+  artık bir kez üretilen yumuşak kenarlı daire dokusuyla (`MapView.Dot`) tek dörtgen olarak çizilir; görev işaretlerinin
+  yerleri saniyede bir hesaplanır. Aynı testte katmanın payı %6,7'den %1,9'a indi. Yük testi: 400 bot dövüşürken
+  oyun sunucusu tek çekirdeğin %13'ü, 185 MB; istemcide model kurmak toplam zamanın ~%1'i (canavar havuzu gereksiz).
 - **Çökme kaydı ve sürüm tek yerde, toparlama 5. aşama başlangıcı (0.94.8, Yavuz 19.12.2026):** oyunda görünen bir şey değişmedi.
   Yakalanmayan C# hataları telefonda `user://cokme.log`'a yazılır (zaman, sürüm, cihaz, hata; `CokmeKaydi.cs`), ağ olayı
   dinleyicisinde çıkan hatalar da. Godot'nun kendi günlüğü artık telefonda da tutulur (`user://logs/godot.log`, son 5
