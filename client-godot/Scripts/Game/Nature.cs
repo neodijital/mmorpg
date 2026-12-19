@@ -381,7 +381,7 @@ public static class Nature
         var src = GD.Load<Mesh>(path);
         if (src == null) { _meshes[key] = null; return null; }
         // Dokusuz (düz renkli, low-poly) süs haritaya konmaz: Yavuz'un kararı, 17.12.2026. Haritada yalnız Meshy
-        // dokulu modeller durur; dokusuz kalabilecek tek şey yaratıklardır (EntityVisuals.cs).
+        // dokulu modeller durur; dokusuz kalabilecek tek şey yaratıklardır (MonsterView.cs).
         for (int s = 0; s < src.GetSurfaceCount(); s++)
             if ((src.SurfaceGetMaterial(s) as BaseMaterial3D)?.AlbedoTexture == null)
             {

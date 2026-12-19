@@ -54,7 +54,7 @@
 //            Batı köprüsünden yürüyerek karşıya geçer (oyuncu gözünden). --isim=<GM karakter> ile (yoldaki canavarlar)
 //   --giris-kamera, --giris-verisi-yaz, --foto: giriş ekranının dolaşan kamerası ve fotoğraf modu (GirisFotoTest.cs)
 //   --pil-ekrani: boşta pil ekranı açılma/kapanma ve engelleri (PilEkraniTest.cs)
-//   --gorsel-olcum: görsel iyileştirmelerden önce/sonra ölçüm (Scripts/GorselOlcum.cs). Oyuna girer; her kalite kademesinde
+//   --gorsel-olcum: görsel iyileştirmelerden önce/sonra ölçüm (Scripts/Dev/GorselOlcum.cs). Oyuna girer; her kalite kademesinde
 //            5 bölgenin sabit noktalarında (tools/gorsel-olcum/noktalar.json) kamerayı işaretçiyle taşır, arayüz ve varlıklar
 //            gizliyken <kademe>_<bolge>_<nokta>.png alır, --sure sn ölçüp olcum.csv'ye FPS, kare süresi, çizim/üçgen/nesne yazar.
 //            Seçenekler: --kademe=pil,dengeli,yuksek --bolge=cayirlar,orman,bataklik,kanyon,kul --sure=10 --kilitsiz
