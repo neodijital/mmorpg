@@ -6296,7 +6296,7 @@ namespace Mmo.Net.Proto {
     private string clan_ = "";
     /// <summary>
     /// Oyuncuda: klanının adı (klansızsa boş). İstemci adın altında &lt;Klan> diye yazar. Klana girip çıkınca spawns ile
-    /// yeniden gelir. İstemci 8+
+    /// yeniden gelir. İstemci 9+
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -47757,7 +47757,7 @@ namespace Mmo.Net.Proto {
     /// <summary>Field number for the "clan_info_req" field.</summary>
     public const int ClanInfoReqFieldNumber = 260;
     /// <summary>
-    /// Klan (260-279; klanlar.yaml). İstemci 8+ (sunucu clanMinClient)
+    /// Klan (260-279; klanlar.yaml). İstemci 9+ (sunucu clanMinClient)
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]

@@ -328,7 +328,7 @@ const (
 	ChatChannel_CHAT_KILL     ChatChannel = 7 // PvP haritasında kim kimi yendi: o haritadaki herkese (ChatMessage.kill). 0.53.0+
 	ChatChannel_CHAT_EVENT    ChatChannel = 8 // Etkinlik duyurusu (sunucudan herkese): sohbette sarı [Duyuru] satırı + ekranın üstünde kayan yazı.
 	// event_id doluysa ve oyuncunun o etkinliğe daveti varsa satırda [Katıl] çıkar. İstemci 5+ (0.55.0)
-	ChatChannel_CHAT_CLAN ChatChannel = 9 // klandaki herkes (klanda değilsen gönderilemez; "/k mesaj"). İstemci 8+
+	ChatChannel_CHAT_CLAN ChatChannel = 9 // klandaki herkes (klanda değilsen gönderilemez; "/k mesaj"). İstemci 9+
 )
 
 // Enum value maps for ChatChannel.
@@ -1695,7 +1695,7 @@ type EntityInfo struct {
 	// etkisiz değilse boş). İstemci simgeyi gri çizer ve bu süreyi geri sayar. 0.74.0+
 	EffectPausedMs []int32 `protobuf:"varint,32,rep,packed,name=effect_paused_ms,json=effectPausedMs,proto3" json:"effect_paused_ms,omitempty"`
 	// Oyuncuda: klanının adı (klansızsa boş). İstemci adın altında <Klan> diye yazar. Klana girip çıkınca spawns ile
-	// yeniden gelir. İstemci 8+
+	// yeniden gelir. İstemci 9+
 	Clan          string `protobuf:"bytes,33,opt,name=clan,proto3" json:"clan,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -12114,7 +12114,7 @@ type Envelope_StatResetReq struct {
 }
 
 type Envelope_ClanInfoReq struct {
-	// Klan (260-279; klanlar.yaml). İstemci 8+ (sunucu clanMinClient)
+	// Klan (260-279; klanlar.yaml). İstemci 9+ (sunucu clanMinClient)
 	ClanInfoReq *ClanInfoRequest `protobuf:"bytes,260,opt,name=clan_info_req,json=clanInfoReq,proto3,oneof"`
 }
 

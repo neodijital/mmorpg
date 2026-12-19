@@ -22,7 +22,7 @@ import (
 
 // clanMinClient: klanı bilen en eski istemci (Settings.ClientVersion). Daha eskisine klan paketi, klan sohbeti
 // ve davet gönderilmez (EntityInfo.clan'ı zaten yok sayar).
-const clanMinClient = 8
+const clanMinClient = 9
 
 // Clan: bellekteki klan. Seviye XP'den hesaplanır (klanlar.yaml → seviyeler).
 type Clan struct {

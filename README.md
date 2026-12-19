@@ -359,12 +359,12 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   ortalanır, üstüne turnuva ekipmanı (+7075 can, +205 saldırı, +83 zırh → 9000 / 400 / 200; mana 986). Maçta herkese
   aynı sayıda iksir verilir (5 Dev Can İksiri, 5 Büyük Mana İksiri; çantadakiler kullanılmaz), düello skill'leri mana
   harcar (15–80). Ayarlar `server/data/duello.yaml` → `degerler`, `iksir`.
-- **Klan (lonca), ilk aşama (Yavuz 19.12.2026):** değerler [server/data/klanlar.yaml](server/data/klanlar.yaml)
+- **Klan (lonca), ilk aşama (0.85.0, Yavuz 19.12.2026):** değerler [server/data/klanlar.yaml](server/data/klanlar.yaml)
   ("Claude önerisi 19.12.2026, iç testte ayarlanacak"), kod `server/internal/game/clan.go`, kayıt `0010_klanlar.sql`
   (`clans`, `clan_members`). Klan savaşı ve kale bu aşamada yok.
   - Kurma: en az 20. seviye, 1.000.000 Gold (oyundan silinir). Ad 3-16 harf; harf, rakam, kelimeler arasında tek boşluk;
     benzersiz (büyük/küçük ve Türkçe harf farkı sayılmaz: "Işık" = "Isik"). Klan kurucunun ırkına bağlanır, karakter tek klanda olur.
-  - Roller: Lider, Yardımcı (en çok 3), Üye. Lider ve Yardımcı davet eder (davet edilen çevrimiçi, aynı ırktan, istemcisi 8+;
+  - Roller: Lider, Yardımcı (en çok 3), Üye. Lider ve Yardımcı davet eder (davet edilen çevrimiçi, aynı ırktan, istemcisi 9+;
     60 sn içinde kabul). Lider herkesi, Yardımcı yalnız Üyeleri çıkarır (çevrimdışı üye de çıkarılır). Rol verme ve liderliği
     devretme yalnız Liderde (eski lider yer varsa Yardımcı olur). Lider devretmeden ayrılamaz, tek kalınca klanı dağıtır.
   - Kendi isteğiyle ayrılan 24 saat klana giremez ve klan kuramaz; çıkarılana ve dağılan klanın liderine bekleme yok.
@@ -376,7 +376,7 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
     Dev Can/Mana İksiri ×20 (25, 5, sv 2), Bronz Kutu (15, 5, sv 2), Gümüş Kutu (60, 2, sv 3), Altın Kutu (250, 1, sv 5).
     Parşömen, Koruma Tılsımı ve SC satılamaz (veri yüklenirken denetlenir).
   - Protokol: `ClanInfo` ve `Clan*Request` paketleri (Envelope 260-271), `CHAT_CLAN` (sohbette `/k mesaj`),
-    `EntityInfo.clan` (adın altında klan adı). Klanı bilen en eski istemci 8 (`clanMinClient`); eskisine klan paketi gitmez.
+    `EntityInfo.clan` (adın altında klan adı). Klanı bilen en eski istemci 9 (`clanMinClient`); eskisine klan paketi gitmez.
   - Bellekteki hâl esastır: açılışta `LoadClans` okur (karakteri silinmiş üyelikleri ve boş klanları siler, lidersiz klana
     lider atar); her değişiklik, Gold'u düşen karakterle tek işlemde yazılır.
   - GM denemesi: `/klanxp 5000` (klanına XP), `/klanpara 1000` (klan paranı ayarlar).
