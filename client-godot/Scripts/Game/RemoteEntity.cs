@@ -60,6 +60,33 @@ public partial class RemoteEntity : Node3D
         if (Tag != null) return;
         Tag = new NameTag { Name = "Tag" };
         AddChild(Tag);
+        // Ekran dışındaki varlığın animasyonu (iskelet, yürüme sallantısı, bayrak/sandık hareketi) durur;
+        // ekrana girince kaldığı yerden sürer. Konum güncellemesi (bu düğüm) ve ad etiketi çalışmaya devam eder.
+        _ekran = new VisibleOnScreenNotifier3D { Name = "Ekran" };
+        _ekran.ScreenExited += () => GorunusIsle(false);
+        _ekran.ScreenEntered += () => GorunusIsle(true);
+        AddChild(_ekran);
+    }
+
+    VisibleOnScreenNotifier3D _ekran;
+    bool _ekranDisi;
+
+    /// Görünüş düğümlerinin (model, animasyon) kare işlemesini aç/kapat.
+    void GorunusIsle(bool acik)
+    {
+        _ekranDisi = !acik;
+        var mod = acik ? ProcessModeEnum.Inherit : ProcessModeEnum.Disabled;
+        foreach (Node n in new Node[] { View, _monster, _npc, _chest, _gate, _flag, _jgate, _stall, _companion })
+            if (n != null && IsInstanceValid(n)) n.ProcessMode = mod;
+    }
+
+    /// Ekran algılama kutusu: gövdeyi ve başın üstünü kapsar (büyük canavarda geniş).
+    void EkranKutusu()
+    {
+        if (_ekran == null) return;
+        float r = Mathf.Max(1f, Radius * 2f);
+        _ekran.Aabb = new Aabb(new Vector3(-r, -0.5f, -r), new Vector3(2 * r, TopHeight + 1f, 2 * r));
+        if (_ekranDisi) GorunusIsle(false); // sonradan eklenen görünüş düğümü de dursun
     }
 
     Color _adRengi = Colors.White;
@@ -90,6 +117,7 @@ public partial class RemoteEntity : Node3D
         Moving = info.Moving;
         Position = _target;
         Rotation = new Vector3(0, _targetYaw, 0);
+        SetProcess(true); // arazi henüz hazır değilse yüksekliği sonra düzelir
 
         switch (Kind)
         {
@@ -189,6 +217,7 @@ public partial class RemoteEntity : Node3D
             }
         }
         Tag.SetHeight(TopHeight);
+        EkranKutusu();
         Effects = info.Effects;
         Sureler.Guncelle(info, info.Effects, info.EffectMs, info.EffectPausedMs);
         Tag.SetEffects(info.Effects, Sureler);
@@ -208,6 +237,7 @@ public partial class RemoteEntity : Node3D
         _target = Ground(x, z);
         _targetYaw = Mathf.DegToRad(yawDeg);
         Moving = moving;
+        SetProcess(true);
     }
 
     /// Oyuncu bineğe bindi/indi (EntityMove.mount).
@@ -229,7 +259,10 @@ public partial class RemoteEntity : Node3D
         Dead = dead;
         // Ölen oyuncunun perisi görünmez, dirilince geri gelir.
         if (Kind == EntityKind.Player && View != null && (_companion == null) != (dead || _companionId == ""))
+        {
             _companion = CompanionView.Sync(this, _companion, dead ? null : _companionId, View, () => View?.MountLift ?? 0f, false);
+            if (_ekranDisi) GorunusIsle(false); // yeni peri de ekran dışındayken durgun kalsın
+        }
         if (_hp != null)
         {
             // Oyuncuların canı (ırkı ne olursa olsun) sadece dokunup seçince görünür; sayı yok, çubuğun doluluğu.
@@ -279,8 +312,20 @@ public partial class RemoteEntity : Node3D
         // Çok uzaktaysa (ışınlanma, düzeltme) direkt atla; yoksa yumuşakça yaklaş.
         if (Position.DistanceSquaredTo(_target) > 25f) Position = _target;
         else Position = Position.Lerp(_target, k);
-        Rotation = new Vector3(0, Mathf.LerpAngle(Rotation.Y, _targetYaw, k), 0);
+        float yaw = Mathf.LerpAngle(Rotation.Y, _targetYaw, k);
+        // Hedefe vardı: duran varlık her karede arazi yüksekliği hesaplamasın. Yeni konum (SetTarget) ya da yeni
+        // arazi (WorldView.Uyandir) gelince yeniden açılır.
+        if (Position.DistanceSquaredTo(_target) < 1e-6f && Mathf.Abs(Mathf.AngleDifference(yaw, _targetYaw)) < 1e-3f)
+        {
+            Position = _target;
+            yaw = _targetYaw;
+            SetProcess(false);
+        }
+        Rotation = new Vector3(0, yaw, 0);
     }
+
+    /// Konum güncellemesini yeniden başlat (hedef ya da arazi değişti).
+    public void Uyandir() => SetProcess(true);
 
     public static Vector3 Ground(float x, float z) => new Vector3(x, WorldBuilder.GroundHeight(x, z), z);
 }

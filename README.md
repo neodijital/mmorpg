@@ -401,6 +401,12 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   renk tablosu `Stil/lut/pastel.png` (siyahlar %3 kalkık, kontrast 0,93, doygunluk 0,88). Yeni palet alanı `yumusak`
   (0-1; Çayırlar 0,45): ortak toon ışığında düşen gölge daha az karartır, ışık bantları geniş geçer, gölge bandının tabanı
   kalkar (`stil_yumusak`; 0 eski görünümün aynısı). Diğer bölgeler değişmedi. Geri almak: "1" bloğunu yalnız "ad" bırak.
+- **Varlıklar daha az iş yapar, toparlama 2. aşama devamı (0.93.3, Yavuz 19.12.2026):** görünen davranış değişmedi.
+  Ekran dışındaki oyuncu, canavar ve NPC'lerin animasyonu (iskelet, yürüme sallantısı, bayrak/sandık hareketi) durur,
+  ekrana girince sürer (`RemoteEntity`, `VisibleOnScreenNotifier3D`); konumları ve ad etiketleri güncellenmeye devam eder.
+  Hedefine varıp duran varlık her karede arazi yüksekliği hesaplamaz (yeni konum ya da yeni arazi gelince uyanır).
+  Ad etiketi (`NameTag`) yalnız konuşma balonu ya da süreli etki varken kare güncellemesi yapar. Hasar yazısı her karede
+  çocuk listesi oluşturmaz. Yuva kilit rozetleri (`GameDB.SkillLockBadge`) önbellekten gelir.
 - **HUD daha az çizilir, PR derleme kontrolü, toparlama 2. aşama (0.93.2, Yavuz 19.12.2026):** görünen davranış değişmedi.
   Aksiyon yuvaları (`ActionButton`) artık her karede değil, yalnız görünüşü değişince ya da bir animasyon (basma, parlama,
   bekleme, düzenleme nabzı) sürerken yeniden çizilir; en geç yarım saniyede bir yine çizilir. HUD'daki HP/MP/XP ve hedef

@@ -111,6 +111,7 @@ public partial class WorldBuilder : Node3D
         if (GameDB.Ready)
         {
             var t = Terrain.Poll();
+            if (t != null) WorldView.Instance?.Uyandir(); // duran varlıklar yeni arazinin yüksekliğine otursun
             if (t != null)
                 foreach (var m in GameDB.Maps)
                     if (m.Id == t.MapId && _built.Add(m.Id)) BuildMap(m, t);

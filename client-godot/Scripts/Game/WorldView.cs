@@ -237,6 +237,12 @@ public partial class WorldView : Node3D
         return TryGet(id, out var e) && e.Kind == EntityKind.Player ? e.View : null;
     }
 
+    /// Yeni bir haritanın arazisi hazır: duran varlıklar da yeni zemine otursun (hedefe varınca güncellemeleri durur).
+    public void Uyandir()
+    {
+        foreach (var e in _entities.Values) if (IsInstanceValid(e)) e.Uyandir();
+    }
+
     public void Clear()
     {
         foreach (var e in _entities.Values)

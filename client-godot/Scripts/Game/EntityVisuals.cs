@@ -997,6 +997,8 @@ public partial class FloatingText : Label3D
     uint _target;
     int _slot, _span = 1;
 
+    Sprite3D _icon; // direnç kalkanı (varsa): yazıyla birlikte solar
+
     // Hedef başına son yazılar: yeni gelen, henüz yükselmemiş olanın üstüne binmesin.
     static readonly System.Collections.Generic.Dictionary<uint, System.Collections.Generic.List<FloatingText>> Live = new();
 
@@ -1040,7 +1042,7 @@ public partial class FloatingText : Label3D
         {
             var font = t.Font ?? ThemeDB.FallbackFont;
             float w = font.GetStringSize(text, HorizontalAlignment.Left, -1, t.FontSize).X;
-            t.AddChild(new Sprite3D
+            t.AddChild(t._icon = new Sprite3D
             {
                 Texture = icon, Modulate = new Color(0.85f, 0.9f, 1f), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
                 FixedSize = true, PixelSize = 0.0009f * size * 44f / 128f, Shaded = false, NoDepthTest = true, RenderPriority = 21,
@@ -1061,7 +1063,7 @@ public partial class FloatingText : Label3D
         var m = Modulate;
         m.A = 1 - k * k;
         Modulate = m;
-        foreach (var c in GetChildren()) if (c is Sprite3D sp) sp.Modulate = sp.Modulate with { A = m.A };
+        if (_icon != null) _icon.Modulate = _icon.Modulate with { A = m.A }; // (önceden her karede GetChildren dizisi)
         if (_life >= Duration) QueueFree();
     }
 

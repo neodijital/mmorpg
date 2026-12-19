@@ -526,24 +526,71 @@ public static class GameDB
     /// uzun yazı (bilgi kutusu, uyarı). Kullanılabiliyorsa ikisi de boş.
     public static (string badge, string text) SkillLock(SkillDef sk, int level)
     {
-        if (sk == null) return ("", "");
-        if (level < sk.Level) return ($"Sv {sk.Level}", $"Seviye {sk.Level}'de açılır");
-        if (sk.Duel) return ("", "");
-        if (!string.IsNullOrEmpty(sk.WeaponStat) && ActiveWeapon()?.ReqStat != sk.WeaponStat)
+        switch (LockReason(sk, level, out int need, out int own))
         {
-            string w = sk.WeaponStat == "guc" && sk.Class == CharacterClass.ClassPriest ? "Güç topuzu" : $"{StatName(sk.WeaponStat)} silahı";
-            return (w, $"{w} takılıyken kullanılır");
+            case SkillLockKind.Level: return ($"Sv {sk.Level}", $"Seviye {sk.Level}'de açılır");
+            case SkillLockKind.WeaponStat:
+            {
+                string w = WeaponStatName(sk);
+                return (w, $"{w} takılıyken kullanılır");
+            }
+            case SkillLockKind.Bow: return ("Yay", "Yay takılıyken kullanılır");
+            case SkillLockKind.Dagger: return ("Hançer", "Hançer takılıyken kullanılır");
+            case SkillLockKind.Int: return ($"Zekâ {need}", $"Zekâ {need} gerekli (sen {own})");
+            default: return ("", "");
         }
-        if (sk.WeaponKind == "yay" && !IsBow(ActiveWeapon())) return ("Yay", "Yay takılıyken kullanılır");
-        if (sk.WeaponKind == "hancer" && (ActiveWeapon() == null || IsBow(ActiveWeapon())))
-            return ("Hançer", "Hançer takılıyken kullanılır");
+    }
+
+    /// SkillLock'un yalnız kısa yazısı (yuva rozeti), metinler önbellekten: HUD her karede çağırır,
+    /// her karede yeni yazı üretmesin. Kullanılabiliyorsa boş.
+    public static string SkillLockBadge(SkillDef sk, int level)
+    {
+        switch (LockReason(sk, level, out int need, out _))
+        {
+            case SkillLockKind.Level: return Cached(LevelBadges, sk.Level, "Sv ");
+            case SkillLockKind.WeaponStat: return WeaponStatName(sk);
+            case SkillLockKind.Bow: return "Yay";
+            case SkillLockKind.Dagger: return "Hançer";
+            case SkillLockKind.Int: return Cached(IntBadges, need, "Zekâ ");
+            default: return "";
+        }
+    }
+
+    enum SkillLockKind { None, Level, WeaponStat, Bow, Dagger, Int }
+
+    /// Skill neden kilitli (sunucudaki denetimin aynısı). Int'de need gereken, own oyuncunun Zekâsı.
+    static SkillLockKind LockReason(SkillDef sk, int level, out int need, out int own)
+    {
+        need = own = 0;
+        if (sk == null) return SkillLockKind.None;
+        if (level < sk.Level) return SkillLockKind.Level;
+        if (sk.Duel) return SkillLockKind.None;
+        if (!string.IsNullOrEmpty(sk.WeaponStat) && ActiveWeapon()?.ReqStat != sk.WeaponStat) return SkillLockKind.WeaponStat;
+        if (sk.WeaponKind == "yay" && !IsBow(ActiveWeapon())) return SkillLockKind.Bow;
+        if (sk.WeaponKind == "hancer" && (ActiveWeapon() == null || IsBow(ActiveWeapon()))) return SkillLockKind.Dagger;
         if (sk.IntReq && Data != null)
         {
-            int need = Mathf.CeilToInt(level * Data.IntReqPerLevel - 0.0001f);
-            int own = OwnStat("zeka");
-            if (own >= 0 && own < need) return ($"Zekâ {need}", $"Zekâ {need} gerekli (sen {own})");
+            need = Mathf.CeilToInt(level * Data.IntReqPerLevel - 0.0001f);
+            own = OwnStat("zeka");
+            if (own >= 0 && own < need) return SkillLockKind.Int;
         }
-        return ("", "");
+        return SkillLockKind.None;
+    }
+
+    static readonly Dictionary<int, string> LevelBadges = new(), IntBadges = new();
+    static readonly Dictionary<string, string> WeaponNames = new();
+
+    static string Cached(Dictionary<int, string> cache, int n, string prefix)
+    {
+        if (!cache.TryGetValue(n, out var s)) cache[n] = s = prefix + n;
+        return s;
+    }
+
+    static string WeaponStatName(SkillDef sk)
+    {
+        if (sk.WeaponStat == "guc" && sk.Class == CharacterClass.ClassPriest) return "Güç topuzu";
+        if (!WeaponNames.TryGetValue(sk.WeaponStat, out var s)) WeaponNames[sk.WeaponStat] = s = $"{StatName(sk.WeaponStat)} silahı";
+        return s;
     }
 
     /// Oyuncunun seviyesi ve sınıfı (bilgi kartındaki "gereken" satırları için).

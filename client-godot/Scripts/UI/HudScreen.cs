@@ -1131,7 +1131,7 @@ public partial class HudScreen : UiScreen
             // Kilit her karede: silah değişince ya da Zekâ şartı tutunca/tutmayınca hemen görünsün.
             if (!_duelBar)
             {
-                var (lockBadge, _) = GameDB.SkillLock(sk, me?.Level ?? 1);
+                string lockBadge = GameDB.SkillLockBadge(sk, me?.Level ?? 1);
                 b.Locked = lockBadge != "";
                 b.Badge = lockBadge != "" ? lockBadge : MpText(sk.Mp);
             }
