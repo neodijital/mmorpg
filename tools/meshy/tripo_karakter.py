@@ -4,7 +4,8 @@
 # (-y ön), z yukarı, boy 0..1). Sonra iskelet_aktar.py ile oyundaki karakterin iskeleti ve klipleri aktarılır.
 # Kullanım: python tripo_karakter.py -- <tripo.fbx> <basecolor.png> <cikti.glb> <ucgen> <boy_m> <sil.json|->
 # sil.json: {"sil": [[xmin,xmax,ymin,ymax,zmin,zmax], ...], "sil_cizgi": [[[x0,y0,z0],[x1,y1,z1],r], ...],
-#            "koru": [[...kutu...]], "kopuk_esik": 0.002}
+#            "koru": [[...kutu...]], "kopuk_esik": 0.002, "don_z": -90}
+# don_z: model yana bakıyorsa Z ekseninde döndürme (derece). Tripo Studio MCP dışa aktarımı +x'e bakar → -90 ile öne (-y).
 # kopuk_esik: silmeden sonra kalan, toplam yüzün bu oranından küçük kopuk parçalar da silinir (silahın kalıntısı).
 import bpy, sys, math, json, bmesh
 from mathutils import Vector
@@ -19,6 +20,9 @@ bpy.context.view_layer.objects.active = ms[0]
 if len(ms) > 1: bpy.ops.object.join()
 o = bpy.context.view_layer.objects.active
 bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+if J.get('don_z'):
+    o.rotation_euler = (0, 0, math.radians(J['don_z']))
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
 me = o.data
 # Tripo'nun yeniden dokulanmış modellerinde iki UV katmanı gelir: doku ikincisine (…_NewUVMap) göredir. Onu bırak.
 if len(me.uv_layers) > 1:

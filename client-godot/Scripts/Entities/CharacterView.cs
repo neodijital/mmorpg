@@ -39,10 +39,10 @@ public partial class CharacterView : Node3D
     /// Meshy animasyonlu modellerin ölçülmüş adım hızları (tools/meshy/animasyon.py ADIM_HIZI çıktısı).
     static readonly Dictionary<string, (float walk, float run)> MeshyStride = new Dictionary<string, (float, float)>
     {
-        { "savasci_insan", (1.64f, 5.80f) }, { "savasci_elf", (1.59f, 5.68f) },
-        { "cevik_insan", (1.61f, 5.45f) }  ,   { "cevik_elf", (1.56f, 5.56f) },
-        { "buyucu_insan", (1.60f, 5.51f) },  { "buyucu_elf", (1.64f, 5.76f) },
-        { "saglikci_insan", (1.60f, 5.40f) }, { "saglikci_elf", (1.72f, 6.20f) },
+        { "savasci_insan", (1.64f, 5.80f) }, { "savasci_elf", (1.61f, 5.61f) },
+        { "cevik_insan", (1.61f, 5.45f) }  ,   { "cevik_elf", (1.67f, 5.62f) },
+        { "buyucu_insan", (1.60f, 5.51f) },  { "buyucu_elf", (1.62f, 5.55f) },
+        { "saglikci_insan", (1.60f, 5.40f) }, { "saglikci_elf", (1.59f, 5.49f) },
     };
     /// İsim etiketinin yerden yüksekliği.
     public float NameTagHeight = 2.3f;

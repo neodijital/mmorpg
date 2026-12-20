@@ -2,21 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ck8i3desxuf4x"
-path.s3tc="res://.godot/imported/savasci_elf_Meshy_AI_Elf_Warrior_LowPoly_20261215_texture.jpg-8e4abd6ec749b718d514568db8a3a945.s3tc.ctex"
-path.etc2="res://.godot/imported/savasci_elf_Meshy_AI_Elf_Warrior_LowPoly_20261215_texture.jpg-8e4abd6ec749b718d514568db8a3a945.etc2.ctex"
+uid="uid://b7gd0pjp64xa"
+path.s3tc="res://.godot/imported/savasci_elf_savasci_elf_tripo.jpg-a1754cdbba9b99f1dd055717db066cc9.s3tc.ctex"
+path.etc2="res://.godot/imported/savasci_elf_savasci_elf_tripo.jpg-a1754cdbba9b99f1dd055717db066cc9.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "57305b0b22307279915f71e5a5049cde"
+"md5": "3f67e3356434d0f567c2a2f42392717e"
 }
 
 [deps]
 
-source_file="res://Karakterler/savasci_elf_Meshy_AI_Elf_Warrior_LowPoly_20261215_texture.jpg"
-dest_files=["res://.godot/imported/savasci_elf_Meshy_AI_Elf_Warrior_LowPoly_20261215_texture.jpg-8e4abd6ec749b718d514568db8a3a945.s3tc.ctex", "res://.godot/imported/savasci_elf_Meshy_AI_Elf_Warrior_LowPoly_20261215_texture.jpg-8e4abd6ec749b718d514568db8a3a945.etc2.ctex"]
+source_file="res://Karakterler/savasci_elf_savasci_elf_tripo.jpg"
+dest_files=["res://.godot/imported/savasci_elf_savasci_elf_tripo.jpg-a1754cdbba9b99f1dd055717db066cc9.s3tc.ctex", "res://.godot/imported/savasci_elf_savasci_elf_tripo.jpg-a1754cdbba9b99f1dd055717db066cc9.etc2.ctex"]
 
 [params]
 
