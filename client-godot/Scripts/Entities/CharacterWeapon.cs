@@ -113,6 +113,9 @@ public partial class CharacterView
         { "kilic_dragonlord", (0.12f, 1f, false) }, // silah_ekle.py, kılıç varsayılanı
         { "asa_dragonlord", (0.40f, 1f, true) }, // silah_ekle.py, asa varsayılanı
         { "topuz_dragonlord", (0.28f, 0.95f, true) }, // iri başlı: biraz küçük
+        { "yay_valor", (0.50f, 1.0f, true) }, // silah_ekle.py, yay varsayılanı
+        { "yay_titan", (0.50f, 1.0f, true) }, // silah_ekle.py, yay varsayılanı
+        { "yay_dragonlord", (0.50f, 1.0f, true) }, // silah_ekle.py, yay varsayılanı
     };
 
     /// Model eşyanın rengine boyanır mı: yalnız eski "ozel_*" modeller (mavi kristalleri eşyanın rengine döner).

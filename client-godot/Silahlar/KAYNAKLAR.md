@@ -96,3 +96,6 @@ dokusuz). Yavuz'un yay modelleri (Rogue Bow Hunter / Noble) depoya gelince büt�
 | `kilic_dragonlord.glb` | tripo_convert_e0a6ffc4-d282-44d6-9c56-8185af19de87.fbx | Savaşçı | Dragonlord Blade | 20.12.2026 |
 | `asa_dragonlord.glb` | tripo_convert_57868060-3c22-4ff2-9581-47db1c91cfe4.fbx | Büyücü | Dragonlord Staff | 20.12.2026 |
 | `topuz_dragonlord.glb` | tripo_convert_209608f8-5e25-4863-ad8f-35e36bb43955.fbx | Sağlıkçı | Dragonlord Scepter | 20.12.2026 |
+| `yay_valor.glb` | tripo_convert_733807d2-e248-4ff4-befb-5bd259901df6.fbx | Çevik | Valor Bow | 20.12.2026 |
+| `yay_titan.glb` | tripo_convert_487e5995-1ba8-46db-938a-8159e25da8b6.fbx | Çevik | Titan Bow | 20.12.2026 |
+| `yay_dragonlord.glb` | tripo_convert_885704a8-a933-4fea-b835-dec2bb0d4395.fbx | Çevik | Dragonlord Bow | 20.12.2026 |

@@ -3592,6 +3592,8 @@ public partial class DevAutomation : Node
         {
             (P, H, "topuz_dragonlord", "#ff5a1a", "Dragonlord Scepter"), (R, H, "hancer_kor", "#ff5a1a", "Dragonlord Fang"),
             (W, H, "kilic_sovalye", "#d4a017", "Valor Blade"), (M, H, "asa_basbuyucu", "#d4a017", "Valor Staff"),
+            (R, H, "yay_valor", "#d4a017", "Valor Bow"), (R, H, "yay_titan", "#d4a017", "Titan Bow"),
+            (R, H, "yay_dragonlord", "#ff5a1a", "Dragonlord Bow"),
         }, "unique2_", false);
     }
 

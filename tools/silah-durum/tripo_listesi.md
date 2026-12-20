@@ -1,6 +1,6 @@
 # Tripo üretim listesi (silahlar)
 
-`tools/silah-durum/tripo_listesi.py` ile üretildi. Geçici modelli (39) ve yer tutucu (15) silahlar.
+`tools/silah-durum/tripo_listesi.py` ile üretildi. Geçici modelli (30) ve yer tutucu (13) silahlar.
 Gelen modeli oyuna almak: `python tools/meshy/silah_ekle.py <indirilen.glb> <model_adi> <kod,...> [--sayfa=kutu]` (`tools/meshy/OKU.md`). Sayfa modellerinde her silahı `--sayfa=` kutusuyla ayrı ayrı ekle.
 
 **Ortak stil öneki** (her istemin başına):

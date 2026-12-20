@@ -147,6 +147,8 @@ SILAH_MODELI = {
     "mithril_hancer": "hancer_buz", "mithril_topuz": "topuz_buz", "celik_gurz": "topuz_buz", "runlu_kilic": "kilic_runlu",
     "cadi_asasi": "asa_yesil", "akrep_ignesi_hancer": "hancer_yesil", "usta_cekici_topuz": "cekic_safir",
     "efsane_akinci_silahi": "hancer_kor",
+    # Yavuz'un Tripo yayları (20.12.2026); diğer yaylar yer tutucu (YAY_MODELI).
+    "kahraman_akinci_yayi": "yay_titan", "efsane_akinci_yayi": "yay_dragonlord",
     "goksel_kilic": "kilic_pembe", "goksel_hancer": "hancer_pembe", "goksel_asa": "asa_pembe",
     "ork_kilici": "pala", "kara_cam_hanceri": "hancer_kizil", "alev_ozu_asasi": "asa_kizil",
     "kul_kesen_kilic": "kilic_kizil", "magma_topuzu": "topuz_kizil", "haydut_hanceri": "hancer_kukri", "sarmasik_asasi": "asa_ulu_agac",
