@@ -2,21 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cbv16rtig8wlv"
-path.s3tc="res://.godot/imported/buyucu_insan_Meshy_AI_Human_Mage_LowPoly_20261215_texture.jpg-3bc090e21b1de9c82794443a7adb3721.s3tc.ctex"
-path.etc2="res://.godot/imported/buyucu_insan_Meshy_AI_Human_Mage_LowPoly_20261215_texture.jpg-3bc090e21b1de9c82794443a7adb3721.etc2.ctex"
+uid="uid://8t106n77jxvu"
+path.s3tc="res://.godot/imported/cevik_insan_cevik_tripo.jpg-fe21bf416264a9f403aeb7f85a45d315.s3tc.ctex"
+path.etc2="res://.godot/imported/cevik_insan_cevik_tripo.jpg-fe21bf416264a9f403aeb7f85a45d315.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "6d655b6a9736e58410338dca34952259"
+"md5": "0da6a6f7ce3f69d0e6f3112a01a92a4a"
 }
 
 [deps]
 
-source_file="res://Karakterler/buyucu_insan_Meshy_AI_Human_Mage_LowPoly_20261215_texture.jpg"
-dest_files=["res://.godot/imported/buyucu_insan_Meshy_AI_Human_Mage_LowPoly_20261215_texture.jpg-3bc090e21b1de9c82794443a7adb3721.s3tc.ctex", "res://.godot/imported/buyucu_insan_Meshy_AI_Human_Mage_LowPoly_20261215_texture.jpg-3bc090e21b1de9c82794443a7adb3721.etc2.ctex"]
+source_file="res://Karakterler/cevik_insan_cevik_tripo.jpg"
+dest_files=["res://.godot/imported/cevik_insan_cevik_tripo.jpg-fe21bf416264a9f403aeb7f85a45d315.s3tc.ctex", "res://.godot/imported/cevik_insan_cevik_tripo.jpg-fe21bf416264a9f403aeb7f85a45d315.etc2.ctex"]
 
 [params]
 

@@ -2,25 +2,23 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://glad22a4h0s1"
-path.s3tc="res://.godot/imported/cevik_insan_assassin_warrior_3d_model_basecolor.jpg-c85d8600df2ee4033f20b4b09dddc63a.s3tc.ctex"
-path.etc2="res://.godot/imported/cevik_insan_assassin_warrior_3d_model_basecolor.jpg-c85d8600df2ee4033f20b4b09dddc63a.etc2.ctex"
+uid="uid://cg4uvqahoesyr"
+path="res://.godot/imported/asa_titan_20d803a3-e8a6-44a4-88da-6b6940aa4c80_basecolor.jpg-0b9ae7d69da407944c577a5b39e64b40.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
-"md5": "4a39a9152c737f229b5077e4124ddf36"
+"md5": "948b920a39fcdd269752cb421e72918e"
 }
 
 [deps]
 
-source_file="res://Karakterler/cevik_insan_assassin_warrior_3d_model_basecolor.jpg"
-dest_files=["res://.godot/imported/cevik_insan_assassin_warrior_3d_model_basecolor.jpg-c85d8600df2ee4033f20b4b09dddc63a.s3tc.ctex", "res://.godot/imported/cevik_insan_assassin_warrior_3d_model_basecolor.jpg-c85d8600df2ee4033f20b4b09dddc63a.etc2.ctex"]
+source_file="res://Silahlar/asa_titan_20d803a3-e8a6-44a4-88da-6b6940aa4c80_basecolor.jpg"
+dest_files=["res://.godot/imported/asa_titan_20d803a3-e8a6-44a4-88da-6b6940aa4c80_basecolor.jpg-0b9ae7d69da407944c577a5b39e64b40.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
