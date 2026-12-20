@@ -53,6 +53,7 @@ root = bpy.data.objects.new(name + '_kok', None); bpy.context.scene.collection.o
 arm.parent = root
 root.rotation_euler = (0, 0, math.radians(yaw)); root.scale = (s, s, s); root.location = (0, 0, -zmin * s)
 bpy.context.view_layer.update()
+for x in bpy.data.actions: x.name = x.name.split(':')[-1]   # 'preset:quadruped:walk' → 'walk'
 print('BITTI', name, tris, 'boy', H, 'klipler', [x.name for x in bpy.data.actions], 'doku', bool(img), flush=True)
 bpy.ops.object.select_all(action='DESELECT')
 for x in (root, arm, o): x.select_set(True)

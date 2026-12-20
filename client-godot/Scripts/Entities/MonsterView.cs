@@ -191,6 +191,7 @@ public partial class MonsterView : Node3D
     string _kind = "";
     float _len = 1f;            // gövde boyu (m): saldırı atılımı bununla ölçülür
     double _t, _attackT = -1, _hitT = -1, _deadT = -1;
+    bool _idleDur;   // bekleme klibi yok, yürüme klibi durdurulup bekleme sayılır
     float _walk;                // 0..1 yürüme karışımı
     bool _dead;
     float _phase;
@@ -238,7 +239,7 @@ public partial class MonsterView : Node3D
             _pose.AddChild(m);
             if (info.Doku) CharacterView.ApplyTextures(m, false);
             Stil.Uygula(m, Stil.Tur.Canavar, info.Tint);   // ortak toon stili + türün renk tonu
-            var box = Bounds(m);
+            var box = Bounds(m, info.Yol == null && mixamo == null);
             float k = info.K * s;
             if (info.Boy > 0) k = info.Boy * s / Mathf.Max(box.Size.Y, 0.01f);
             else if (mixamo != null && LoadModel(info.File) is PackedScene asil)
@@ -407,7 +408,8 @@ public partial class MonsterView : Node3D
                 Mat.Part(_body, new BoxMesh { Size = new Vector3(0.15f, h, 0.15f) }, m, new Vector3(x, h / 2, z));
     }
 
-    static Aabb Bounds(Node n)
+    /// deri: iskeletli .glb'de (Tripo) kutu dinlenme pozundan hesaplanır. FBX'ler eski ölçüyle kalır (Boy değerleri ona göre).
+    static Aabb Bounds(Node n, bool deri = false)
     {
         var box = new Aabb();
         bool any = false;
@@ -416,7 +418,16 @@ public partial class MonsterView : Node3D
             if (x is Node3D n3) t = t * n3.Transform;
             if (x is MeshInstance3D mi && mi.Mesh != null)
             {
-                var b = t * mi.Mesh.GetAabb();
+                var mt = t;
+                // İskeletli mesh'in köşeleri bağlama uzayında: dinlenme pozundaki yeri kemik × ters bağlama ile bulunur
+                // (yoksa kutu Tripo iskeletli modellerde 1,6-2,5 kat büyük çıkar, ad etiketi ve devrilme yanlış olur).
+                if (deri && mi.Skin is Skin sk && sk.GetBindCount() > 0 && mi.GetParent() is Skeleton3D sp)
+                {
+                    int kb = sk.GetBindBone(0);
+                    if (kb < 0) kb = sp.FindBone(sk.GetBindName(0));
+                    if (kb >= 0) mt = t * mi.Transform.AffineInverse() * sp.GetBoneGlobalRest(kb) * sk.GetBindPose(0);
+                }
+                var b = mt * mi.Mesh.GetAabb();
                 box = any ? box.Merge(b) : b;
                 any = true;
             }
@@ -489,6 +500,8 @@ public partial class MonsterView : Node3D
                 if (adlar.TryGetValue(a, out var tam)) { _roller[rol] = tam; break; }
         if (!_roller.ContainsKey("walk") && _roller.TryGetValue("run", out var r)) _roller["walk"] = r;
         // Uçan yaratıkta (yarasa, ejder) ayrı bekleme yok: havada kanat çırpması hem bekleme hem yürüme.
+        // Tripo'nun dört/altı/sekiz ayaklı hazır klibi yalnız yürüme: uçmayan yaratıkta beklerken yürüme ilk karesinde durur.
+        _idleDur = !_roller.ContainsKey("idle") && _roller.TryGetValue("walk", out var yk) && !yk.ToLowerInvariant().Contains("fly");
         if (!_roller.ContainsKey("idle") && _roller.TryGetValue("walk", out var w)) _roller["idle"] = w;
         if (!_roller.ContainsKey("idle") || !_roller.ContainsKey("walk")) { _roller.Clear(); return; }
         foreach (var rol in new[] { "idle", "walk", "run" })
@@ -583,8 +596,8 @@ public partial class MonsterView : Node3D
                 if (_kos > 0 && _roller.ContainsKey("run") && _hiz > _yuru * _k * 1.4f) rol = "run";
                 hizOrani = Mathf.Clamp(_hiz / ((rol == "run" ? _kos : _yuru) * _k), 0.6f, 1.6f);
             }
-            if (rol != _loco) { _anim.Play(_roller[rol], 0.2); _loco = rol; }
-            _anim.SpeedScale = hizOrani;
+            if (rol != _loco) { _anim.Play(_roller[rol], 0.2); if (_idleDur && rol == "idle") _anim.Seek(0, true); _loco = rol; }
+            _anim.SpeedScale = _idleDur && rol == "idle" ? 0f : hizOrani;
         }
         _sonYer = GlobalPosition;
         _sonYerVar = true;
