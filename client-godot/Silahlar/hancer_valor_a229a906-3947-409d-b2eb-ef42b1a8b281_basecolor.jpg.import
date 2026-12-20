@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cqppvdw14a38p"
-path="res://.godot/imported/hancer_valor_a229a906-3947-409d-b2eb-ef42b1a8b281_basecolor.jpg-810d7b274415958eaff44fafa761fb9b.ctex"
+path.s3tc="res://.godot/imported/hancer_valor_a229a906-3947-409d-b2eb-ef42b1a8b281_basecolor.jpg-810d7b274415958eaff44fafa761fb9b.s3tc.ctex"
+path.etc2="res://.godot/imported/hancer_valor_a229a906-3947-409d-b2eb-ef42b1a8b281_basecolor.jpg-810d7b274415958eaff44fafa761fb9b.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "5da5ba7ef340d2f85fa21f9af28e3ca2"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Silahlar/hancer_valor_a229a906-3947-409d-b2eb-ef42b1a8b281_basecolor.jpg"
-dest_files=["res://.godot/imported/hancer_valor_a229a906-3947-409d-b2eb-ef42b1a8b281_basecolor.jpg-810d7b274415958eaff44fafa761fb9b.ctex"]
+dest_files=["res://.godot/imported/hancer_valor_a229a906-3947-409d-b2eb-ef42b1a8b281_basecolor.jpg-810d7b274415958eaff44fafa761fb9b.s3tc.ctex", "res://.godot/imported/hancer_valor_a229a906-3947-409d-b2eb-ef42b1a8b281_basecolor.jpg-810d7b274415958eaff44fafa761fb9b.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

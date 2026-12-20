@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://du6uj5uwwktxw"
-path="res://.godot/imported/hancer_pembe_0.jpg-7a3755932696d494f3addfd550af8c50.ctex"
+path.s3tc="res://.godot/imported/hancer_pembe_0.jpg-7a3755932696d494f3addfd550af8c50.s3tc.ctex"
+path.etc2="res://.godot/imported/hancer_pembe_0.jpg-7a3755932696d494f3addfd550af8c50.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "355adaadcf4da9ee1d4ae3bd2ffd9b0e"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Silahlar/hancer_pembe_0.jpg"
-dest_files=["res://.godot/imported/hancer_pembe_0.jpg-7a3755932696d494f3addfd550af8c50.ctex"]
+dest_files=["res://.godot/imported/hancer_pembe_0.jpg-7a3755932696d494f3addfd550af8c50.s3tc.ctex", "res://.godot/imported/hancer_pembe_0.jpg-7a3755932696d494f3addfd550af8c50.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

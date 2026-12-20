@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c1ens5hcipr3s"
-path="res://.godot/imported/asa_basbuyucu_0.jpg-ddc45c37d9e9da159c4310d54d061685.ctex"
+path.s3tc="res://.godot/imported/asa_basbuyucu_0.jpg-ddc45c37d9e9da159c4310d54d061685.s3tc.ctex"
+path.etc2="res://.godot/imported/asa_basbuyucu_0.jpg-ddc45c37d9e9da159c4310d54d061685.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "acdf9e1eae6c4aec8a30da83e6da0aab"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Silahlar/asa_basbuyucu_0.jpg"
-dest_files=["res://.godot/imported/asa_basbuyucu_0.jpg-ddc45c37d9e9da159c4310d54d061685.ctex"]
+dest_files=["res://.godot/imported/asa_basbuyucu_0.jpg-ddc45c37d9e9da159c4310d54d061685.s3tc.ctex", "res://.godot/imported/asa_basbuyucu_0.jpg-ddc45c37d9e9da159c4310d54d061685.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

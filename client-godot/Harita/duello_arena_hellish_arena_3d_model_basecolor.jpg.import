@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://6bpns3bqq447"
-path="res://.godot/imported/duello_arena_hellish_arena_3d_model_basecolor.jpg-05106771210d15d85c6c9b91b650f047.ctex"
+path.s3tc="res://.godot/imported/duello_arena_hellish_arena_3d_model_basecolor.jpg-05106771210d15d85c6c9b91b650f047.s3tc.ctex"
+path.etc2="res://.godot/imported/duello_arena_hellish_arena_3d_model_basecolor.jpg-05106771210d15d85c6c9b91b650f047.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "7877d4e64279478766800cd1af240a5b"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Harita/duello_arena_hellish_arena_3d_model_basecolor.jpg"
-dest_files=["res://.godot/imported/duello_arena_hellish_arena_3d_model_basecolor.jpg-05106771210d15d85c6c9b91b650f047.ctex"]
+dest_files=["res://.godot/imported/duello_arena_hellish_arena_3d_model_basecolor.jpg-05106771210d15d85c6c9b91b650f047.s3tc.ctex", "res://.godot/imported/duello_arena_hellish_arena_3d_model_basecolor.jpg-05106771210d15d85c6c9b91b650f047.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

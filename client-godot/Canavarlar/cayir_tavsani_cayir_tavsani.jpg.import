@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://hc0ki3w7ikxd"
-path="res://.godot/imported/cayir_tavsani_cayir_tavsani.jpg-39556c4ab679ba2846035c1dbe675511.ctex"
+path.s3tc="res://.godot/imported/cayir_tavsani_cayir_tavsani.jpg-39556c4ab679ba2846035c1dbe675511.s3tc.ctex"
+path.etc2="res://.godot/imported/cayir_tavsani_cayir_tavsani.jpg-39556c4ab679ba2846035c1dbe675511.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "4c6760f2c5a30f660065392f4221664c"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Canavarlar/cayir_tavsani_cayir_tavsani.jpg"
-dest_files=["res://.godot/imported/cayir_tavsani_cayir_tavsani.jpg-39556c4ab679ba2846035c1dbe675511.ctex"]
+dest_files=["res://.godot/imported/cayir_tavsani_cayir_tavsani.jpg-39556c4ab679ba2846035c1dbe675511.s3tc.ctex", "res://.godot/imported/cayir_tavsani_cayir_tavsani.jpg-39556c4ab679ba2846035c1dbe675511.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
