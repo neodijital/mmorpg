@@ -112,6 +112,8 @@ namespace Mmo.Net
 
         NetConnection _login;
         NetConnection _game;
+        /// Ağ taklidi açıkken (yalnız oto-test) bırakılma zamanını bekleyen paketler.
+        readonly Queue<(long, Envelope)> _bekleyen = new Queue<(long, Envelope)>();
         string _gameHost;
         int _gamePort;
         string _resumeToken;
@@ -415,7 +417,13 @@ namespace Mmo.Net
             var g = _game;
             if (g != null)
             {
-                while (g.TryDequeue(out var env)) Dispatch(env);
+                if (AgTaklidi.Acik)
+                {
+                    while (g.TryDequeue(out var env)) _bekleyen.Enqueue((AgTaklidi.Birak(), env));
+                    long simdi = AgTaklidi.SimdiMs;
+                    while (_bekleyen.Count > 0 && _bekleyen.Peek().Item1 <= simdi) Dispatch(_bekleyen.Dequeue().Item2);
+                }
+                else while (g.TryDequeue(out var env)) Dispatch(env);
 
                 if (State == ClientState.InWorld)
                 {
@@ -676,6 +684,33 @@ namespace Mmo.Net
         {
             _disposed = true;
             Logout();
+        }
+    }
+
+    /// Yalnız ölçüm için (DevAutomation --ag-gecikme / --ag-oynama / --ag-kayip): oyun sunucusundan gelen paketleri
+    /// mobil ağ gibi geciktirir. Bağlantı TCP olduğu için kayıp, paketin yeniden gönderilene kadar (RTO, 200-400 ms)
+    /// beklemesi ve arkasındakileri de bekletmesi demektir; sıra hiç bozulmaz.
+    public static class AgTaklidi
+    {
+        public static int GecikmeMs;     // sabit tek yön gecikme
+        public static int OynamaMs;      // her pakete 0..OynamaMs arası ek gecikme
+        public static float KayipYuzde;  // paketin "kaybolup" yeniden gönderilme olasılığı (%)
+        public static bool Acik => GecikmeMs > 0 || OynamaMs > 0 || KayipYuzde > 0;
+
+        static readonly System.Diagnostics.Stopwatch Saat = System.Diagnostics.Stopwatch.StartNew();
+        static readonly Random Zar = new Random(12345);   // aynı tohum: önce/sonra aynı ağ koşulları
+        static long _son;
+
+        public static long SimdiMs => Saat.ElapsedMilliseconds;
+
+        /// Az önce gelen bir paketin uygulamaya verileceği an (ms).
+        public static long Birak()
+        {
+            long t = SimdiMs + GecikmeMs + (OynamaMs > 0 ? Zar.Next(OynamaMs + 1) : 0);
+            if (KayipYuzde > 0 && Zar.NextDouble() * 100 < KayipYuzde) t += 200 + Zar.Next(201);
+            if (t < _son) t = _son;   // TCP: önceki paket gelmeden sonraki verilmez
+            _son = t;
+            return t;
         }
     }
 }
