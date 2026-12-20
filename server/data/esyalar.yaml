@@ -305,10 +305,10 @@ esyalar:
 
   # ---- Kademe 20: Gümüş (dükkân ve canavarlar) ----
   - { kod: gumus_kilic, ad: Falcora, tur: silah, siniflar: [savasci], stat_sarti: { guc: 80 }, seviye: 20, saldiri: 50, fiyat: 4800, dukkanda: true, model: ozel_kilic, renk: "#d0d4dc" } # gecici
-  - { kod: gumus_plaka_zirh, ad: Gümüş Plaka Zırh, tur: zirh, siniflar: [savasci], seviye: 20, zirh: 44, fiyat: 4000, dukkanda: true, renk: "#d0d4dc" }
-  - { kod: gumus_migfer, ad: Gümüş Miğfer, tur: kask, siniflar: [savasci], seviye: 20, zirh: 16, day: 2, fiyat: 2000, dukkanda: true, renk: "#d0d4dc" }
-  - { kod: gumus_plaka_eldiven, ad: Gümüş Plaka Eldiven, tur: eldiven, siniflar: [savasci], seviye: 20, zirh: 12, fiyat: 1600, dukkanda: true, renk: "#d0d4dc" }
-  - { kod: gumus_plaka_cizme, ad: Gümüş Plaka Çizme, tur: cizme, siniflar: [savasci], seviye: 20, zirh: 12, fiyat: 1600, dukkanda: true, renk: "#d0d4dc" }
+  - { kod: gumus_plaka_zirh, ad: Gümüş Plaka Zırh, tur: zirh, siniflar: [savasci], seviye: 20, zirh: 44, fiyat: 4000, dukkanda: true, model: zirh_gumus_plaka, renk: "#d0d4dc" }
+  - { kod: gumus_migfer, ad: Gümüş Miğfer, tur: kask, siniflar: [savasci], seviye: 20, zirh: 16, day: 2, fiyat: 2000, dukkanda: true, model: kask_gumus_migfer, renk: "#d0d4dc" }
+  - { kod: gumus_plaka_eldiven, ad: Gümüş Plaka Eldiven, tur: eldiven, siniflar: [savasci], seviye: 20, zirh: 12, fiyat: 1600, dukkanda: true, model: eldiven_gumus_plaka, renk: "#d0d4dc" }
+  - { kod: gumus_plaka_cizme, ad: Gümüş Plaka Çizme, tur: cizme, siniflar: [savasci], seviye: 20, zirh: 12, fiyat: 1600, dukkanda: true, model: cizme_gumus_plaka, renk: "#d0d4dc" }
   - { kod: gumus_hancer, ad: Jamdar, tur: silah, siniflar: [cevik], stat_sarti: { cev: 80 }, seviye: 20, saldiri: 46, fiyat: 4800, dukkanda: true, model: ozel_hancer, renk: "#d0d4dc" } # gecici
   - { kod: gumus_yay, ad: Ashbow, tur: silah, siniflar: [cevik], stat_sarti: { cev: 80 }, silah_turu: yay, seviye: 20, saldiri: 51, fiyat: 4800, dukkanda: true, model: yay_yer_tutucu, renk: "#d0d4dc" }
   - { kod: gumus_deri_yelek, ad: Gümüş Deri Yelek, tur: zirh, siniflar: [cevik], seviye: 20, zirh: 33, cev: 5, fiyat: 4000, dukkanda: true, renk: "#d0d4dc" }

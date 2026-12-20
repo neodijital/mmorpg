@@ -41,6 +41,30 @@ Head, LeftHand, RightFoot...), mesh karakterin iskeletine bağlanır ve animasyo
   ("aynı savaşçı, bu zırhla" Meshy'de üretilip aynı iskelete bağlanır, `tools/meshy/iskelet_aktar.py`).
 - Kask, eldiven ve çizmede deriye bağlı model gövdenin üstüne giyilir (gövde gizlenmez).
 
+## Eldiven ve çizme bükülür (0.100.0)
+
+Statik (iskeletsiz) eldiven ve çizme sokete sabit takılmaz: soket yerine konduktan sonra köşeleri o anda en yakın
+kemiklere bağlanır (eldiven: önkol + el, çizme: baldır + ayak + parmak). Böylece diz/bilek bükülünce uzun çizme
+baldırla birlikte döner. Kod: `CharacterGear.cs → SkinToChain`. Modelde ek bir şey gerekmez.
+
+## Tripo'dan giyim parçası (kask, eldiven, çizme)
+
+`tools/meshy/giyim_parca.py -- <girdi.glb> <Giyim/model.glb> <kask|eldiven|cizme> [ayar.json]`: yön, boy, başlangıç
+noktası, üçgen (kask 5000, eldiven/çizme 3500) ve doku (1024 px). Tripo Studio GLB'si meshopt sıkıştırmalıdır, önce
+`gltf-transform copy`. İlk set (Savaşçı Gümüş Plaka, 20.12.2026) ayarları:
+
+| Parça | ayar.json |
+|---|---|
+| kask | `{"don":[0,0,90]}` (Tripo +X'e bakar) |
+| eldiven | `{"pca":1,"ayna":1}` (eğik geldi; Tripo sol el üretti, sağa çevrildi) |
+| çizme | `{"don":[0,0,180]}` |
+
+Gövde zırhı: `tripo_karakter.py` (`{"don_z":-90,"kopuk_esik":0}`, 9500 üçgen, 1,85 m) → `iskelet_aktar.py` (kaynak
+iskelet: 5343780'deki `savasci_elf.glb`, klip `Idle`, silah 0). Eklem dosyası: `tools/meshy/eklemler/zirh_gumus_plaka.json`.
+
+Deneme: `--oto-test --giyim-vitrin=kask:kask_gumus_migfer,zirh:zirh_gumus_plaka,eldiven:eldiven_gumus_plaka,cizme:cizme_gumus_plaka`
+(sunucusuz, ~20 sn): Savaşçı insan ve elf, çıplak ve giyik, dört yandan, baş yakın, saldırı.
+
 ## Deneme
 
 `godot --path client-godot -- --oto-test --giyim-soket --cikti=DIR`: 8 karakterde bütün soketlere renkli deneme
