@@ -44,6 +44,7 @@ public partial class CharacterView
     /// Modele özel ince ayar: soket uzayında kaydırma (m) ve boy çarpanı. Tabloda yoksa (0, 1).
     static readonly Dictionary<string, (Vector3 offset, float scale)> GearFit = new Dictionary<string, (Vector3, float)>
     {
+        { "cizme_kara_plaka", (Vector3.Zero, 1.15f) }, // ince çizme, savaşçının kendi çizmesinin içinde kalıyordu
     };
 
     /// Bir soket: bağlı olduğu kemik, kemiğin bind pozu (mesh uzayı → kemik uzayı) ve soketin mesh uzayındaki dönüşümü.
@@ -52,8 +53,9 @@ public partial class CharacterView
         public string Bone;
         public Transform3D Bind;
         public Transform3D Mesh;
-        /// Eldiven/çizmede deri bağlama zinciri: (kemiğin asıl adı, bind pozu), gövdeden uca (önkol→el, baldır→ayak→parmak).
-        public List<(string bone, Transform3D bind)> Chain;
+        /// Statik modeli o anda kemiklere bağlamak için kemik parçaları: (kemiğin asıl adı, bind pozu, parçanın iki ucu
+        /// mesh uzayında). Eldiven: önkol, el; çizme: baldır, ayak, parmak; zırh: kalça, omurga, boyun, omuz, kol, uyluk.
+        public List<(string bone, Transform3D bind, Vector3 a, Vector3 b)> Chain;
     }
 
     /// Bir yuvadaki görünen eşya: eşya kodu, artısı ve takılan düğümler.
@@ -144,11 +146,14 @@ public partial class CharacterView
         ApplyGearVisibility();
     }
 
-    /// Tam zırh varsa karakterin kendi gövdesi gizlenir.
+    /// Çalışma anında kemiklere bağlanmış (gövdenin üstüne giyilen) mesh'lerin işareti.
+    const string UstuneMeta = "giyim_ustune";
+
+    /// Tam zırh (kendi iskeletiyle gelen tam gövde) varsa karakterin kendi gövdesi gizlenir.
     void ApplyGearVisibility()
     {
         bool hide = _gear.TryGetValue(EquipSlot.EquipArmor, out var armor) && armor.Nodes.Count > 0 &&
-                    armor.Nodes[0] is MeshInstance3D { Skin: not null };
+                    armor.Nodes[0] is MeshInstance3D { Skin: not null } am && !am.HasMeta(UstuneMeta);
         if (hide != _bodyHidden)
         {
             _bodyHidden = hide;
@@ -204,12 +209,15 @@ public partial class CharacterView
         var fit = GearFit.TryGetValue(model, out var f) ? f : (Vector3.Zero, 1f);
         // Eldiven ve çizme: sokete sabit takılınca bilek/ayak bileği bükülünce kopar (uzun çizme baldırda kalmaz). Bunun
         // yerine model soket yerine konup köşeleri o anda en yakın kemiklere (önkol/el, baldır/ayak/parmak) bağlanır.
-        if (socks.Count == 2 && socks[0].Chain != null && socks[1].Chain != null && _gearBody != null)
+        // Gövde zırhı da (iskeletsiz, ayrı parçalardan kurulmuş göğüslük ve etek) aynı yolla gövde kemiklerine bağlanır ve
+        // karakterin üstüne giyilir (gövde gizlenmez).
+        bool allChained = _gearBody != null && socks.TrueForAll(s => s.Chain != null);
+        if (allChained && (socks.Count == 2 || slot == EquipSlot.EquipArmor))
         {
             for (int i = 0; i < socks.Count; i++)
             {
                 var local = new Transform3D(Basis.Identity.Scaled(Vector3.One * fit.Item2), fit.Item1);
-                if (i == 0) local = new Transform3D(Basis.Identity.Scaled(new Vector3(-1, 1, 1)), Vector3.Zero) * local;
+                if (socks.Count == 2 && i == 0) local = new Transform3D(Basis.Identity.Scaled(new Vector3(-1, 1, 1)), Vector3.Zero) * local;
                 var mi = SkinToChain(inst, socks[i].Mesh * local, socks[i].Chain);
                 if (mi == null) continue;
                 mi.Name = "Giyim_" + slot + (i > 0 ? "_" + i : "");
@@ -218,6 +226,7 @@ public partial class CharacterView
                 mi.Skeleton = mi.GetPathTo(_gearSkel);
                 Stil.Uygula(mi, Stil.Tur.Karakter);
                 mi.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+                mi.SetMeta(UstuneMeta, true);
                 piece.Nodes.Add(mi);
             }
             inst.QueueFree();
@@ -248,16 +257,10 @@ public partial class CharacterView
 
     /// Statik giyim modelini gövde mesh'inin uzayına (xf) koyar ve her köşeyi zincirdeki en yakın iki kemiğe bağlar
     /// (kemik parçasına uzaklığın 4. kuvvetiyle ters orantılı ağırlık). Aynalı (sol) yerleşimde üçgenler ters çevrilir.
-    static MeshInstance3D SkinToChain(Node3D root, Transform3D xf, List<(string bone, Transform3D bind)> chain)
+    static MeshInstance3D SkinToChain(Node3D root, Transform3D xf, List<(string bone, Transform3D bind, Vector3 a, Vector3 b)> chain)
     {
         var seg = new List<(Vector3 a, Vector3 b)>();
-        for (int k = 0; k < chain.Count; k++)
-        {
-            var a = chain[k].bind.AffineInverse().Origin;
-            var b = k + 1 < chain.Count ? chain[k + 1].bind.AffineInverse().Origin
-                                        : a + (k > 0 ? (a - seg[k - 1].a) * 0.35f : Vector3.Zero);
-            seg.Add((a, b));
-        }
+        foreach (var c in chain) seg.Add((c.a, c.b));
         bool flip = xf.Basis.Determinant() < 0;
         var outMesh = new ArrayMesh();
         foreach (var src in MeshesUnder(root))
@@ -315,7 +318,7 @@ public partial class CharacterView
         }
         if (outMesh.GetSurfaceCount() == 0) return null;
         var skin = new Skin();
-        foreach (var (bone, bind) in chain) skin.AddNamedBind(bone, bind);
+        foreach (var c in chain) skin.AddNamedBind(c.bone, c.bind);
         return new MeshInstance3D { Mesh = outMesh, Skin = skin };
     }
 
@@ -356,6 +359,14 @@ public partial class CharacterView
         { "ltoe", new[] { "lefttoebase", "toes.l", "toe.l", "ball_l", "lefttoe" } },
         { "rtoe", new[] { "righttoebase", "toes.r", "toe.r", "ball_r", "righttoe" } },
         { "rarm", new[] { "rightarm", "upperarm.r", "upperarm_r", "r_upperarm", "rightshoulder" } },
+    };
+
+    /// Gövde zırhının bağlandığı kemik parçaları (kemik → çocuğu, Norm adlarıyla).
+    static readonly (string, string)[] ArmorSegments =
+    {
+        ("hips", "spine02"), ("spine02", "spine01"), ("spine01", "spine"), ("spine", "neck"), ("neck", "head"),
+        ("leftshoulder", "leftarm"), ("leftarm", "leftforearm"), ("rightshoulder", "rightarm"), ("rightarm", "rightforearm"),
+        ("leftupleg", "leftleg"), ("rightupleg", "rightleg"),
     };
 
     static string Norm(string s) => s.ToLowerInvariant().Replace("mixamorig:", "").Replace(" ", "");
@@ -451,12 +462,20 @@ public partial class CharacterView
             (min, max, far) = (bx.min, bx.max, bx.far);
             return true;
         }
-        void Add(string name, string key, Vector3 q)
+        void Add(string name, string key, Vector3 q, Vector3 xAxis = default)
         {
             var bn = bones[key];
             if (bn == null) return;
             // Karakter eksenlerinden mesh uzayına; eksenler unit ile ölçeklenir (soket uzayı metre, 1,8 m boy).
-            var xf = new Transform3D(new Basis(right * unit, up * unit, back * unit), right * q.X + up * q.Y + back * q.Z);
+            // xAxis verilirse (karakter eksenlerinde) soketin +X'i ona döner, yukarı ona dik kalır (eldiven: kolun yönü).
+            var (bx, by, bz) = (right, up, back);
+            if (xAxis != default)
+            {
+                bx = (right * xAxis.X + up * xAxis.Y + back * xAxis.Z).Normalized();
+                by = (up - bx * up.Dot(bx)).Normalized();
+                bz = bx.Cross(by).Normalized();
+            }
+            var xf = new Transform3D(new Basis(bx * unit, by * unit, bz * unit), right * q.X + up * q.Y + back * q.Z);
             if (!result.TryGetValue(name, out var list)) result[name] = list = new List<GearSocket>();
             list.Add(new GearSocket { Bone = OriginalName(bn), Bind = bindOf[bn].pose, Mesh = xf });
         }
@@ -464,14 +483,25 @@ public partial class CharacterView
         // Son eklenen soketin deri bağlama zinciri; zincirin bir kemiği bile yoksa zincir kurulmaz (sokete sabit takılır).
         void SetChain(string name, params string[] keys)
         {
-            var chain = new List<(string, Transform3D)>();
+            var found = new List<string>();
             foreach (var k in keys)
             {
                 var bn = bones[k];
                 if (bn == null) { if (k.EndsWith("toe")) continue; return; }
-                chain.Add((OriginalName(bn), bindOf[bn].pose));
+                found.Add(bn);
             }
-            var list = result[name];
+            var chain = new List<(string, Transform3D, Vector3, Vector3)>();
+            for (int k = 0; k < found.Count; k++)
+            {
+                var a = Origin(found[k]);
+                var b = k + 1 < found.Count ? Origin(found[k + 1]) : a + (k > 0 ? (a - Origin(found[k - 1])) * 0.35f : Vector3.Zero);
+                chain.Add((OriginalName(found[k]), bindOf[found[k]].pose, a, b));
+            }
+            SetSegments(name, chain);
+        }
+        void SetSegments(string name, List<(string, Transform3D, Vector3, Vector3)> chain)
+        {
+            if (!result.TryGetValue(name, out var list) || list.Count == 0) return;
             var s = list[list.Count - 1];
             s.Chain = chain;
             list[list.Count - 1] = s;
@@ -498,7 +528,17 @@ public partial class CharacterView
             Add("boyun", nk, new Vector3(nq.X, nq.Y, z));
         }
         if (hasChest)
+        {
             Add("gogus", "chest", (cMin + cMax) * 0.5f);
+            // Zırhın kemik parçaları (Meshy/Mixamo adları); dördünden azı bulunursa zırh göğse sabit takılır.
+            var tree = new List<(string, Transform3D, Vector3, Vector3)>();
+            foreach (var (x, y) in ArmorSegments)
+            {
+                string bx = bindOf.ContainsKey(x) ? x : null, by = bindOf.ContainsKey(y) ? y : null;
+                if (bx != null && by != null) tree.Add((OriginalName(bx), bindOf[bx].pose, Origin(bx), Origin(by)));
+            }
+            if (tree.Count >= 4) SetSegments("gogus", tree);
+        }
         if (Box("hips", out var pMin, out var pMax, out _))
         {
             var o = Origin(bones["hips"]);
@@ -509,7 +549,10 @@ public partial class CharacterView
             if (!Box(key, out var mn, out var mx, out var far)) continue;
             var o = Origin(bones[key]);
             var oq = new Vector3(o.Dot(right), o.Dot(up), o.Dot(back));
-            Add("eller", key, (mn + mx) * 0.5f);
+            // Eldivenin +X'i (parmak yönü) elin dinlenme pozundaki yönüne: A-pozunda kol aşağı iner, eldiven de iner.
+            // Sol el aynalanır: soketin +X'i el yönünün tersi olur ki aynalı model parmağa doğru uzansın.
+            var handDir = (far - oq).Normalized();
+            Add("eller", key, (mn + mx) * 0.5f, key == "lhand" ? -handDir : handDir);
             SetChain("eller", key == "lhand" ? "lforearm" : "rforearm", key);
             // Yüzük: bilekten parmak ucuna doğru yolun ~%65'i (parmak kemiği yok; elin en uzak köşesine göre).
             Add("parmak_" + side, key, oq.Lerp(far, 0.65f));

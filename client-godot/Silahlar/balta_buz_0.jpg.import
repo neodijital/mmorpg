@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ykthcbog6yy4"
-path="res://.godot/imported/balta_buz_0.jpg-d5ddf64460e10563304cd8bf959a1fab.ctex"
+path.s3tc="res://.godot/imported/balta_buz_0.jpg-d5ddf64460e10563304cd8bf959a1fab.s3tc.ctex"
+path.etc2="res://.godot/imported/balta_buz_0.jpg-d5ddf64460e10563304cd8bf959a1fab.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "41aee079b9b6d085c5251a886b15f946"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Silahlar/balta_buz_0.jpg"
-dest_files=["res://.godot/imported/balta_buz_0.jpg-d5ddf64460e10563304cd8bf959a1fab.ctex"]
+dest_files=["res://.godot/imported/balta_buz_0.jpg-d5ddf64460e10563304cd8bf959a1fab.s3tc.ctex", "res://.godot/imported/balta_buz_0.jpg-d5ddf64460e10563304cd8bf959a1fab.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

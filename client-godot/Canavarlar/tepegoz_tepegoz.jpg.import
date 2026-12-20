@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://plk87xf57inj"
-path="res://.godot/imported/tepegoz_tepegoz.jpg-fdbe0902c5b916a27387271e80c5824c.ctex"
+path.s3tc="res://.godot/imported/tepegoz_tepegoz.jpg-fdbe0902c5b916a27387271e80c5824c.s3tc.ctex"
+path.etc2="res://.godot/imported/tepegoz_tepegoz.jpg-fdbe0902c5b916a27387271e80c5824c.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "6a95e6e244c0c1e23e99edc7b3620730"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Canavarlar/tepegoz_tepegoz.jpg"
-dest_files=["res://.godot/imported/tepegoz_tepegoz.jpg-fdbe0902c5b916a27387271e80c5824c.ctex"]
+dest_files=["res://.godot/imported/tepegoz_tepegoz.jpg-fdbe0902c5b916a27387271e80c5824c.s3tc.ctex", "res://.godot/imported/tepegoz_tepegoz.jpg-fdbe0902c5b916a27387271e80c5824c.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://iqiegh34dndo"
-path="res://.godot/imported/asa_mor_0.jpg-238c056dd965af6d6864305c9a0f01b6.ctex"
+path.s3tc="res://.godot/imported/asa_mor_0.jpg-238c056dd965af6d6864305c9a0f01b6.s3tc.ctex"
+path.etc2="res://.godot/imported/asa_mor_0.jpg-238c056dd965af6d6864305c9a0f01b6.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "e5a464eec8aadc0a22eb418ebf4cdfbc"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Silahlar/asa_mor_0.jpg"
-dest_files=["res://.godot/imported/asa_mor_0.jpg-238c056dd965af6d6864305c9a0f01b6.ctex"]
+dest_files=["res://.godot/imported/asa_mor_0.jpg-238c056dd965af6d6864305c9a0f01b6.s3tc.ctex", "res://.godot/imported/asa_mor_0.jpg-238c056dd965af6d6864305c9a0f01b6.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://behh3ilxkwft4"
-path="res://.godot/imported/topuz_titan_93b47871-f0e4-4e47-9a67-511430eda0c3_basecolor.jpg-40931641cb534e8071bbf6364e660abd.ctex"
+path.s3tc="res://.godot/imported/topuz_titan_93b47871-f0e4-4e47-9a67-511430eda0c3_basecolor.jpg-40931641cb534e8071bbf6364e660abd.s3tc.ctex"
+path.etc2="res://.godot/imported/topuz_titan_93b47871-f0e4-4e47-9a67-511430eda0c3_basecolor.jpg-40931641cb534e8071bbf6364e660abd.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "89ace510493807eca850eeb224b14517"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Silahlar/topuz_titan_93b47871-f0e4-4e47-9a67-511430eda0c3_basecolor.jpg"
-dest_files=["res://.godot/imported/topuz_titan_93b47871-f0e4-4e47-9a67-511430eda0c3_basecolor.jpg-40931641cb534e8071bbf6364e660abd.ctex"]
+dest_files=["res://.godot/imported/topuz_titan_93b47871-f0e4-4e47-9a67-511430eda0c3_basecolor.jpg-40931641cb534e8071bbf6364e660abd.s3tc.ctex", "res://.godot/imported/topuz_titan_93b47871-f0e4-4e47-9a67-511430eda0c3_basecolor.jpg-40931641cb534e8071bbf6364e660abd.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dxul04xnllabg"
-path="res://.godot/imported/tezgah_tripo_rgb_0eb51ada-97de-4b91-889c-45d212561525.jpg-c739e54ecd7f43206ae6bfeab2984c57.ctex"
+path.s3tc="res://.godot/imported/tezgah_tripo_rgb_0eb51ada-97de-4b91-889c-45d212561525.jpg-c739e54ecd7f43206ae6bfeab2984c57.s3tc.ctex"
+path.etc2="res://.godot/imported/tezgah_tripo_rgb_0eb51ada-97de-4b91-889c-45d212561525.jpg-c739e54ecd7f43206ae6bfeab2984c57.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "14fd76a98c9243276cbbd79792e7674c"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://NPC/tezgah_tripo_rgb_0eb51ada-97de-4b91-889c-45d212561525.jpg"
-dest_files=["res://.godot/imported/tezgah_tripo_rgb_0eb51ada-97de-4b91-889c-45d212561525.jpg-c739e54ecd7f43206ae6bfeab2984c57.ctex"]
+dest_files=["res://.godot/imported/tezgah_tripo_rgb_0eb51ada-97de-4b91-889c-45d212561525.jpg-c739e54ecd7f43206ae6bfeab2984c57.s3tc.ctex", "res://.godot/imported/tezgah_tripo_rgb_0eb51ada-97de-4b91-889c-45d212561525.jpg-c739e54ecd7f43206ae6bfeab2984c57.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

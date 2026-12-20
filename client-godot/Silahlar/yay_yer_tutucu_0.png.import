@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b4tlvbhi1tbwb"
-path="res://.godot/imported/yay_yer_tutucu_0.png-e7288ab5d9af31beb041d1e7cee3799c.ctex"
+path.s3tc="res://.godot/imported/yay_yer_tutucu_0.png-e7288ab5d9af31beb041d1e7cee3799c.s3tc.ctex"
+path.etc2="res://.godot/imported/yay_yer_tutucu_0.png-e7288ab5d9af31beb041d1e7cee3799c.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "8683ced50725dd9feddc10f609cd5c17"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Silahlar/yay_yer_tutucu_0.png"
-dest_files=["res://.godot/imported/yay_yer_tutucu_0.png-e7288ab5d9af31beb041d1e7cee3799c.ctex"]
+dest_files=["res://.godot/imported/yay_yer_tutucu_0.png-e7288ab5d9af31beb041d1e7cee3799c.s3tc.ctex", "res://.godot/imported/yay_yer_tutucu_0.png-e7288ab5d9af31beb041d1e7cee3799c.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

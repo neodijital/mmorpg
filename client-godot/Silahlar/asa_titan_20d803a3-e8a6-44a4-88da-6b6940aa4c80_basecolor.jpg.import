@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cg4uvqahoesyr"
-path="res://.godot/imported/asa_titan_20d803a3-e8a6-44a4-88da-6b6940aa4c80_basecolor.jpg-0b9ae7d69da407944c577a5b39e64b40.ctex"
+path.s3tc="res://.godot/imported/asa_titan_20d803a3-e8a6-44a4-88da-6b6940aa4c80_basecolor.jpg-0b9ae7d69da407944c577a5b39e64b40.s3tc.ctex"
+path.etc2="res://.godot/imported/asa_titan_20d803a3-e8a6-44a4-88da-6b6940aa4c80_basecolor.jpg-0b9ae7d69da407944c577a5b39e64b40.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "948b920a39fcdd269752cb421e72918e"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Silahlar/asa_titan_20d803a3-e8a6-44a4-88da-6b6940aa4c80_basecolor.jpg"
-dest_files=["res://.godot/imported/asa_titan_20d803a3-e8a6-44a4-88da-6b6940aa4c80_basecolor.jpg-0b9ae7d69da407944c577a5b39e64b40.ctex"]
+dest_files=["res://.godot/imported/asa_titan_20d803a3-e8a6-44a4-88da-6b6940aa4c80_basecolor.jpg-0b9ae7d69da407944c577a5b39e64b40.s3tc.ctex", "res://.godot/imported/asa_titan_20d803a3-e8a6-44a4-88da-6b6940aa4c80_basecolor.jpg-0b9ae7d69da407944c577a5b39e64b40.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

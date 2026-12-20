@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c4gktklln3sxf"
-path="res://.godot/imported/cliff_side.jpg-dc6fe96e44e18af457ad136b83487676.ctex"
+path.s3tc="res://.godot/imported/cliff_side.jpg-dc6fe96e44e18af457ad136b83487676.s3tc.ctex"
+path.etc2="res://.godot/imported/cliff_side.jpg-dc6fe96e44e18af457ad136b83487676.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://Doga/Zemin/cliff_side.jpg"
-dest_files=["res://.godot/imported/cliff_side.jpg-dc6fe96e44e18af457ad136b83487676.ctex"]
+dest_files=["res://.godot/imported/cliff_side.jpg-dc6fe96e44e18af457ad136b83487676.s3tc.ctex", "res://.godot/imported/cliff_side.jpg-dc6fe96e44e18af457ad136b83487676.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

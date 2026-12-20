@@ -2,21 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dobeoitgils1i"
-path.s3tc="res://.godot/imported/eldiven_gumus_plaka_eldiven_gumus_plaka.jpg-9554215fd01195bfa614b973f4f24715.s3tc.ctex"
-path.etc2="res://.godot/imported/eldiven_gumus_plaka_eldiven_gumus_plaka.jpg-9554215fd01195bfa614b973f4f24715.etc2.ctex"
+uid="uid://juj38xa3uwji"
+path.s3tc="res://.godot/imported/eldiven_kara_plaka_eldiven_low_set.jpg-d904a7702c22476d4fa639ae77ca4b7a.s3tc.ctex"
+path.etc2="res://.godot/imported/eldiven_kara_plaka_eldiven_low_set.jpg-d904a7702c22476d4fa639ae77ca4b7a.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "523615d88ba96ee5740875b0c164d9c5"
+"md5": "dd661b56060c31cdfa97b65ac5fcce51"
 }
 
 [deps]
 
-source_file="res://Giyim/eldiven_gumus_plaka_eldiven_gumus_plaka.jpg"
-dest_files=["res://.godot/imported/eldiven_gumus_plaka_eldiven_gumus_plaka.jpg-9554215fd01195bfa614b973f4f24715.s3tc.ctex", "res://.godot/imported/eldiven_gumus_plaka_eldiven_gumus_plaka.jpg-9554215fd01195bfa614b973f4f24715.etc2.ctex"]
+source_file="res://Giyim/eldiven_kara_plaka_eldiven_low_set.jpg"
+dest_files=["res://.godot/imported/eldiven_kara_plaka_eldiven_low_set.jpg-d904a7702c22476d4fa639ae77ca4b7a.s3tc.ctex", "res://.godot/imported/eldiven_kara_plaka_eldiven_low_set.jpg-d904a7702c22476d4fa639ae77ca4b7a.etc2.ctex"]
 
 [params]
 

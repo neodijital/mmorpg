@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://co0io2rtwkdoh"
-path="res://.godot/imported/dev_esekarisi_dev_esekarisi.jpg-0af6f64bd7ca1186e352e309f014452e.ctex"
+path.s3tc="res://.godot/imported/dev_esekarisi_dev_esekarisi.jpg-0af6f64bd7ca1186e352e309f014452e.s3tc.ctex"
+path.etc2="res://.godot/imported/dev_esekarisi_dev_esekarisi.jpg-0af6f64bd7ca1186e352e309f014452e.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "b68da0d85c4067bf3573eeb55ccc1327"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Canavarlar/dev_esekarisi_dev_esekarisi.jpg"
-dest_files=["res://.godot/imported/dev_esekarisi_dev_esekarisi.jpg-0af6f64bd7ca1186e352e309f014452e.ctex"]
+dest_files=["res://.godot/imported/dev_esekarisi_dev_esekarisi.jpg-0af6f64bd7ca1186e352e309f014452e.s3tc.ctex", "res://.godot/imported/dev_esekarisi_dev_esekarisi.jpg-0af6f64bd7ca1186e352e309f014452e.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

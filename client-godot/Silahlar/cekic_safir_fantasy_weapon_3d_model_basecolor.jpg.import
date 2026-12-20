@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c0v2nov68k6s6"
-path="res://.godot/imported/cekic_safir_fantasy_weapon_3d_model_basecolor.jpg-a55465790d643962141afe60ba1db9f1.ctex"
+path.s3tc="res://.godot/imported/cekic_safir_fantasy_weapon_3d_model_basecolor.jpg-a55465790d643962141afe60ba1db9f1.s3tc.ctex"
+path.etc2="res://.godot/imported/cekic_safir_fantasy_weapon_3d_model_basecolor.jpg-a55465790d643962141afe60ba1db9f1.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "df090071a2e838076b1a8289f85e15fc"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Silahlar/cekic_safir_fantasy_weapon_3d_model_basecolor.jpg"
-dest_files=["res://.godot/imported/cekic_safir_fantasy_weapon_3d_model_basecolor.jpg-a55465790d643962141afe60ba1db9f1.ctex"]
+dest_files=["res://.godot/imported/cekic_safir_fantasy_weapon_3d_model_basecolor.jpg-a55465790d643962141afe60ba1db9f1.s3tc.ctex", "res://.godot/imported/cekic_safir_fantasy_weapon_3d_model_basecolor.jpg-a55465790d643962141afe60ba1db9f1.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

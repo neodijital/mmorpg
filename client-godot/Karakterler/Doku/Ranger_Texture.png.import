@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dvca2t43htp61"
-path="res://.godot/imported/Ranger_Texture.png-5fce8fec9bf8d33c7f85270cad018135.ctex"
+path.s3tc="res://.godot/imported/Ranger_Texture.png-5fce8fec9bf8d33c7f85270cad018135.s3tc.ctex"
+path.etc2="res://.godot/imported/Ranger_Texture.png-5fce8fec9bf8d33c7f85270cad018135.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://Karakterler/Doku/Ranger_Texture.png"
-dest_files=["res://.godot/imported/Ranger_Texture.png-5fce8fec9bf8d33c7f85270cad018135.ctex"]
+dest_files=["res://.godot/imported/Ranger_Texture.png-5fce8fec9bf8d33c7f85270cad018135.s3tc.ctex", "res://.godot/imported/Ranger_Texture.png-5fce8fec9bf8d33c7f85270cad018135.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

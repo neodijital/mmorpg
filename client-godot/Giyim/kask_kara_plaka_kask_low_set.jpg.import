@@ -2,21 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b17qaw81cfp31"
-path.s3tc="res://.godot/imported/kask_gumus_migfer_kask_gumus_migfer.jpg-8743dab27732b5729ac51630356a6f0e.s3tc.ctex"
-path.etc2="res://.godot/imported/kask_gumus_migfer_kask_gumus_migfer.jpg-8743dab27732b5729ac51630356a6f0e.etc2.ctex"
+uid="uid://bugtypywfuk4e"
+path.s3tc="res://.godot/imported/kask_kara_plaka_kask_low_set.jpg-232ad496859735ea7afc3c71bfa0f864.s3tc.ctex"
+path.etc2="res://.godot/imported/kask_kara_plaka_kask_low_set.jpg-232ad496859735ea7afc3c71bfa0f864.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "5bf28f751a9ec1259423ee3852539e55"
+"md5": "dd661b56060c31cdfa97b65ac5fcce51"
 }
 
 [deps]
 
-source_file="res://Giyim/kask_gumus_migfer_kask_gumus_migfer.jpg"
-dest_files=["res://.godot/imported/kask_gumus_migfer_kask_gumus_migfer.jpg-8743dab27732b5729ac51630356a6f0e.s3tc.ctex", "res://.godot/imported/kask_gumus_migfer_kask_gumus_migfer.jpg-8743dab27732b5729ac51630356a6f0e.etc2.ctex"]
+source_file="res://Giyim/kask_kara_plaka_kask_low_set.jpg"
+dest_files=["res://.godot/imported/kask_kara_plaka_kask_low_set.jpg-232ad496859735ea7afc3c71bfa0f864.s3tc.ctex", "res://.godot/imported/kask_kara_plaka_kask_low_set.jpg-232ad496859735ea7afc3c71bfa0f864.etc2.ctex"]
 
 [params]
 
