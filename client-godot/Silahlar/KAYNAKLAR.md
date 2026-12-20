@@ -80,3 +80,19 @@ Rogue Bow Hunter ve Rogue Bow Noble (yaylar) eklenmedi: oyunda yay kullanan sın
 `yay_yer_tutucu.glb`: `tools/meshy/yay_yer_tutucu.py` ile koddan üretildi (ahşap kollar, deri sap, kiriş; 312 üçgen,
 dokusuz). Yavuz'un yay modelleri (Rogue Bow Hunter / Noble) depoya gelince bütün yaylar (`*_yay`, `egitim_yayi`,
 `avci_yayi`) onlarla değişecek. Kullanan eşyalar: Twigbow, Huntbow, Ashbow, Hawkstring, Galebow, Starshot, Skypiercer.
+
+## silah_ekle.py ile eklenenler
+
+`tools/meshy/silah_ekle.py` ile eklendi (≤ 4000 üçgen, 512 px doku, boyanmaz).
+
+| Dosya | Kaynak dosya | Sınıf | Kullanan eşyalar | Tarih |
+|---|---|---|---|---|
+| `topuz_valor.glb` | tripo_convert_3c359002-edba-47a5-be2b-299a704c8b6b.fbx | Sağlıkçı | Valor Scepter | 19.12.2026 |
+| `hancer_valor.glb` | tripo_convert_829c0577-29bc-480d-8f78-071e5a467f0e.fbx | Çevik | Valor Fang | 19.12.2026 |
+| `kilic_titan.glb` | tripo_convert_ac97be69-b9e5-4f78-8b3f-04c2d6afb110.fbx | Savaşçı | Titan Blade | 19.12.2026 |
+| `hancer_titan.glb` | tripo_convert_5919cf69-c089-4497-abe0-ebf18bc94455.fbx | Çevik | Titan Fang | 19.12.2026 |
+| `asa_titan.glb` | tripo_convert_49f3f681-6192-4494-8326-fe88ba3bdd2e.fbx | Büyücü | Titan Staff | 20.12.2026 |
+| `topuz_titan.glb` | tripo_convert_4e228ebc-6df7-49f2-9fdc-a7af44cb0ccf.fbx | Sağlıkçı | Titan Scepter | 20.12.2026 |
+| `kilic_dragonlord.glb` | tripo_convert_e0a6ffc4-d282-44d6-9c56-8185af19de87.fbx | Savaşçı | Dragonlord Blade | 20.12.2026 |
+| `asa_dragonlord.glb` | tripo_convert_57868060-3c22-4ff2-9581-47db1c91cfe4.fbx | Büyücü | Dragonlord Staff | 20.12.2026 |
+| `topuz_dragonlord.glb` | tripo_convert_209608f8-5e25-4863-ad8f-35e36bb43955.fbx | Sağlıkçı | Dragonlord Scepter | 20.12.2026 |

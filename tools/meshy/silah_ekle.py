@@ -33,7 +33,7 @@ ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 CLIENT = os.path.join(ROOT, 'client-godot')
 ESYA = os.path.join(ROOT, 'server', 'data', 'esyalar.yaml')
 ESLEME = os.path.join(ROOT, 'tools', 'esya-ikonlari', 'esleme.yaml')
-WEAPON_CS = os.path.join(CLIENT, 'Scripts', 'Game', 'CharacterWeapon.cs')
+WEAPON_CS = os.path.join(CLIENT, 'Scripts', 'Entities', 'CharacterWeapon.cs')
 KAYNAK = os.path.join(CLIENT, 'Silahlar', 'KAYNAKLAR.md')
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'silah-durum'))
 import rapor  # noqa: E402
