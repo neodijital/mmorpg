@@ -6,10 +6,12 @@
 //              Paletin 6 rengi ve gölge rengi global shader uniform'u olarak bütün toon malzemelere gider.
 //              Atmosfer (0.67.0): yükseklik sisi (çukur ve vadide biriken alçak sis), güneşe doğru sis parlaması,
 //              alçak ve sıcak güneş (yönü paletten), ortam ışığı gökyüzünden (üst: gökyüzü, alt: ortam_alt),
-//              bölge renk tablosu (LUT, Stil/lut/), ağaç arası ışık huzmeleri (IsikHuzmesi.cs) ve Yüksek'te glow.
+//              bölge renk tablosu (LUT, Stil/lut/), ağaç arası ışık huzmeleri (IsikHuzmesi.cs), Orta ve Yüksek'te glow,
+//              Yüksek'te hava perspektifi.
 //              Hepsi bölge geçişinde 2 sn'de yumuşakça geçer (renk tablosu da iki tablo karıştırılarak).
-// Compatibility çizici (telefon) için: custom light(), global uniform; düşük grafikte (GraphicsQuality) rim ve
-// palet çekme kapanır (stil_kalite = 0).
+// Çizici Mobile (Vulkan); Vulkan'ı olmayan telefonda Compatibility'ye (OpenGL) düşülür, shader'lar ikisinde de çalışır:
+// custom light(), global uniform. SSAO, SSR, SDFGI, volumetrik sis Mobile'da yok, kullanılmaz. Düşük grafikte (GraphicsQuality) rim
+// ve palet çekme kapanır (stil_kalite = 0).
 
 using System.Collections.Generic;
 using Godot;
@@ -359,8 +361,9 @@ public partial class StilOrtam : Node3D
         return all.TryGetValue(key, out var p) ? p : all["varsayilan"];
     }
 
-    /// Gökyüzü, ışık ve sis. Telefon için (Compatibility çizici): SSAO, SSR, glow yok; sadece gökyüzü, mesafe sisi,
-    /// ton eşleme ve renk ayarı (bunlar zaten son geçişte yapılıyor, ek çizim maliyeti yok).
+    /// Gökyüzü, ışık ve sis. Telefon için (Mobile çizici, Vulkan yoksa Compatibility): SSAO, SSR, SDFGI, volumetrik sis
+    /// yok (Mobile'da çalışmaz); gökyüzü, mesafe/yükseklik sisi, ton eşleme (ACES) ve renk ayarı (son geçişte, ek çizim
+    /// yok). Glow ve hava perspektifi kademeye göre (GraphicsQuality).
     void Kur()
     {
         _sky = new ProceduralSkyMaterial { SkyCurve = 0.12f, GroundCurve = 0.05f, SunAngleMax = 25f };
@@ -379,11 +382,12 @@ public partial class StilOrtam : Node3D
             FogEnabled = true,
             FogLightEnergy = 1f,
             FogSkyAffect = 0.12f,
-            // FogAerialPerspective Compatibility çizicide çalışmıyor (Godot 4.8 scene.glsl'de o kısım kapalı); yazılmadı.
+            // FogAerialPerspective yalnız Mobile çizicide çalışır (Compatibility'de etkisiz); kademeye göre Uygula'da.
             AdjustmentEnabled = true,
             AdjustmentSaturation = 1.1f,
             AdjustmentContrast = 1.06f,
-            // Glow: yalnız Yüksek grafikte açılır (GraphicsQuality → GlowUygula). Düşük şiddet, ince parlama.
+            // Glow: Orta'da hafif, Yüksek'te tam (GraphicsQuality → GlowUygula). Düşük şiddet, ince parlama; eşik
+            // yüksek: yalnız gerçekten parlayanlar (lav, büyü, ışıltı, güneşe yakın gök) parlar.
             GlowEnabled = false,
             GlowIntensity = 0.35f,
             GlowStrength = 1f,
@@ -408,16 +412,28 @@ public partial class StilOrtam : Node3D
         GlowUygula(GraphicsQuality.P.Glow);
     }
 
+    /// Bölge paletlerindeki güneş gücü Compatibility çizicide ayarlandı. Orada gölgeli güneş ayrı bir geçişte çizilip
+    /// ekrana sRGB'de eklendiği için sahne gerçek değerinden ~%30 parlak görünüyordu (Orta ve Yüksek'te; Düşük'te gölge
+    /// yok, o fark yoktu). Mobile ışığı doğru topluyor; oyuncunun alıştığı parlaklık için güneş bu oranda güçlenir.
+    /// Vulkan'ı olmayan telefonda (Compatibility'ye düşülünce) gölgeli kademede eski davranış sürdüğü için çarpan 1.
+    /// 1,5: 5 bölgede Compatibility/Orta ile Mobile'ın ortalama parlaklığı karşılaştırılarak seçildi (0.104.0).
+    public const float MobileGunesCarpani = 1.5f;
+
+    static float GunesCarpani =>
+        GraphicsQuality.OpenGlGeriDustu && GraphicsQuality.P.Golge ? 1f : MobileGunesCarpani;
+
     /// Grafik kademesi değişince sisi şimdiki paletle yeniden kurar (GraphicsQuality.Apply).
     public void SisKalitesi()
     {
         if (_now.Palet != null) Uygula(_now);
     }
 
-    /// Glow (Compatibility çizicide de var): yalnız Yüksek grafikte. GraphicsQuality.Apply çağırır.
-    public static void GlowUygula(bool acik)
+    /// Glow şiddeti (0: kapalı). GraphicsQuality.Apply çağırır.
+    public static void GlowUygula(float guc)
     {
-        if (Instance?._env?.Environment is { } e) e.GlowEnabled = acik;
+        if (Instance?._env?.Environment is not { } e) return;
+        e.GlowEnabled = guc > 0f;
+        if (guc > 0f) e.GlowIntensity = guc;
     }
 
     /// Renk tablosunu iki bölgenin tablosundan karıştırıp 3D dokuya yazar (t: 0 → a, 1 → b).
@@ -466,8 +482,9 @@ public partial class StilOrtam : Node3D
         var gq = GraphicsQuality.P;
         e.FogHeightDensity = gq.YukseklikSisi ? p.SisYukseklikYogunluk : 0f;
         e.FogSunScatter = gq.GunesParlama ? p.SisGunes : 0f;
+        e.FogAerialPerspective = gq.HavaPerspektif;
         _sun.LightColor = Srgb(p.Gunes);
-        _sun.LightEnergy = p.GunesGuc;
+        _sun.LightEnergy = p.GunesGuc * GunesCarpani;
         _sun.RotationDegrees = new Vector3(-p.GunesYukseklik, p.GunesYon, 0);
         // Işık huzmeleri (IsikHuzmesi.cs): güneşe doğru yön, güneşin rengi × bölgenin huzme gücü.
         var gy = _sun.GlobalTransform.Basis.Z.Normalized();

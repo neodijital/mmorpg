@@ -63,7 +63,7 @@ public partial class SettingsPanel : Control
         _ayarlar = ayar;
         v = ayar;
         UiKit.Label(v, "Grafik kalitesi", UiTheme.FontNormal, UiTheme.Text);
-        UiKit.Label(v, "Telefon ısınıyorsa veya pil çabuk bitiyorsa Dengeli ya da Pil Tasarrufu seç.",
+        UiKit.Label(v, "Telefon ısınıyorsa veya pil çabuk bitiyorsa Orta ya da Düşük seç.",
             UiTheme.FontSmall, UiTheme.TextDim);
         _oto = UiKit.Label(v, "", UiTheme.FontSmall, UiTheme.TextDim);
 
@@ -157,7 +157,8 @@ public partial class SettingsPanel : Control
         // İlk girişteki ölçümün seçtiği kademe (GrafikIzleyici.cs); oyuncu kendisi seçince bu satır gizlenir.
         float fps = Settings.GraphicsAutoFps;
         _oto.Visible = fps >= 0;
-        if (fps >= 0) _oto.Text = $"Cihazına göre otomatik seçildi (ölçülen {fps:0} FPS).";
+        if (fps >= 0)
+            _oto.Text = fps > 0 ? $"Cihazına göre otomatik seçildi (ölçülen {fps:0} FPS)." : "Cihazına göre otomatik seçildi.";
         for (int i = 0; i < _tiles.Length; i++)
         {
             _tiles[i].Highlight = i == cur;
