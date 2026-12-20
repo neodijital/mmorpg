@@ -44,6 +44,7 @@ var (
 	flagFight   = flag.Bool("fight", true, "canavarlarla dövüş (kapalıysa sadece dolaşır)")
 	flagRace    = flag.Int("irk", 0, "yeni karakterlerin ırkı: 1 insan, 2 elf (0 = rastgele)")
 	flagParty   = flag.String("parti", "", "bu oyuncuyla parti kur ve peşinden git (boş = parti yok)")
+	flagCenter  = flag.String("merkez", "", "\"x,z\": botlar bu noktanın -spread yarıçapında dolaşır (boş = harita ortası, serbest dolaşma)")
 	flagDuel    = flag.Bool("duello", false, "Düello Sezonu'na kayıt ol, maç davetini kabul et ve maçta rakibe vur (-version 7 ile)")
 )
 
@@ -338,6 +339,9 @@ func playSession(ctx context.Context, i int, name string) error {
 	// Botları harita ortasında belli bir bölgeye dağıt (ilk girişte yürüyerek gitmek yerine
 	// sadece hedef seç: sunucu ışınlanmaya izin vermez).
 	cx, cz := (st.minX+st.maxX)/2, (st.minZ+st.maxZ)/2
+	if mx, mz, ok := center(); ok {
+		cx, cz = mx, mz
+	}
 	sp := float32(*flagSpread)
 	targetX := cx + (rand.Float32()*2-1)*sp
 	targetZ := cz + (rand.Float32()*2-1)*sp
@@ -556,9 +560,15 @@ func playConn(ctx context.Context, c *client, st *botState, tx, tz *float32) err
 				}
 			}
 			if d < 1 {
-				// Yeni rastgele hedef: yakın bir nokta.
-				*tx = clamp(st.x+(rand.Float32()*2-1)*40, st.minX+1, st.maxX-1)
-				*tz = clamp(st.z+(rand.Float32()*2-1)*40, st.minZ+1, st.maxZ-1)
+				// Yeni rastgele hedef: yakın bir nokta (-merkez verildiyse o bölgenin içinde).
+				if mx, mz, ok := center(); ok {
+					sp := float32(*flagSpread)
+					*tx = clamp(mx+(rand.Float32()*2-1)*sp, st.minX+1, st.maxX-1)
+					*tz = clamp(mz+(rand.Float32()*2-1)*sp, st.minZ+1, st.maxZ-1)
+				} else {
+					*tx = clamp(st.x+(rand.Float32()*2-1)*40, st.minX+1, st.maxX-1)
+					*tz = clamp(st.z+(rand.Float32()*2-1)*40, st.minZ+1, st.maxZ-1)
+				}
 				st.mu.Unlock()
 				continue
 			}
@@ -591,6 +601,17 @@ func randDur(avg time.Duration) time.Duration {
 		return 0
 	}
 	return time.Duration(float64(avg) * (0.5 + rand.Float64()))
+}
+
+// center: -merkez "x,z" bayrağı (verilmediyse ok=false).
+func center() (x, z float32, ok bool) {
+	if *flagCenter == "" {
+		return 0, 0, false
+	}
+	if _, err := fmt.Sscanf(*flagCenter, "%f,%f", &x, &z); err != nil {
+		return 0, 0, false
+	}
+	return x, z, true
 }
 
 func clamp(v, lo, hi float32) float32 { return min(max(v, lo), hi) }

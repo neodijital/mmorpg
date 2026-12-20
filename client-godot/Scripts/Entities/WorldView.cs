@@ -48,7 +48,12 @@ public partial class WorldView : Node3D
     void HandleState(ClientState s)
     {
         // Yeniden bağlanınca veya çıkınca sunucu herkesi baştan gönderir; eskileri temizle.
-        if (s != ClientState.InWorld) Clear();
+        if (s != ClientState.InWorld)
+        {
+            Clear();
+            AgSaati.Sifirla();
+        }
+        else AgSaati.TickHizi(Client.World?.TickRate ?? 10);
     }
 
     Faction MyFaction => Client.World?.Character?.Faction ?? Faction.None;
@@ -65,6 +70,7 @@ public partial class WorldView : Node3D
 
     void HandleUpdate(WorldUpdate u)
     {
+        AgSaati.Gelen(u.Tick);   // diğer varlıkların çizim saati (RemoteEntity tamponu)
         foreach (var id in u.Despawns)
         {
             if (_entities.TryGetValue(id, out var e))
@@ -79,19 +85,19 @@ public partial class WorldView : Node3D
         {
             if (_entities.TryGetValue(info.EntityId, out var existing) && IsInstanceValid(existing))
             {
-                existing.Init(info, myFaction, myId);
+                existing.Init(info, myFaction, myId, u.Tick);
                 continue;
             }
             var e = new RemoteEntity();
             AddChild(e);
-            e.Init(info, myFaction, myId);
+            e.Init(info, myFaction, myId, u.Tick);
             _entities[info.EntityId] = e;
         }
         foreach (var m in u.Moves)
         {
             if (_entities.TryGetValue(m.EntityId, out var e) && IsInstanceValid(e))
             {
-                e.SetTarget(m.Position.X, m.Position.Z, m.Yaw, m.Moving);
+                e.SetTarget(m.Position.X, m.Position.Z, m.Yaw, m.Moving, u.Tick);
                 e.SetMount(m.Mount);
             }
         }

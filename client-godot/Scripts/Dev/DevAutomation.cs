@@ -2,6 +2,8 @@
 // Kullanım (sunucular açıkken):
 //   godot --path client-godot -- --oto-test --cikti=/tmp/ekranlar [--sunucu=127.0.0.1] [--sinif=1..4] [--irk=1|2]
 //   --gecit: yalnızca geçit testi (geçitten geç, öbür haritada yürü, Dönüş tuşu bölgenin girişine getirmeli)
+//   --akicilik: diğer oyuncu/canavar hareketinin akıcılık ölçümü (AkicilikTest.cs); her testte ağ taklidi:
+//               --ag-gecikme=ms --ag-oynama=ms --ag-kayip=yüzde, karşılaştırma için --eski-yumusatma, --ara-gecikme=ms
 //   --banka: Bankacı'ya git, bankayı aç, çantada ve bankaya sürükle bırak
 //   --vitrin=<kullanıcı>: var olan hesabın ilk karakteriyle girip çantanın ve eşya detayının ve Karakter penceresinin
 //                         görüntüsünü alır (şifre sifre123)
@@ -112,6 +114,7 @@ public partial class DevAutomation : Node
         var ui = GameUI.Instance;
         var client = NetworkManager.Instance.Client;
         if (!string.IsNullOrEmpty(host)) client.LoginHost = host;
+        AgSecenekleri();   // --ag-gecikme / --ag-oynama / --ag-kayip / --eski-yumusatma (AkicilikTest.cs)
         foreach (var a in OS.GetCmdlineUserArgs())
         {
             if (a == "--karakterler") { await CharacterLineup(); return; }
@@ -228,6 +231,7 @@ public partial class DevAutomation : Node
             else if (a == "--foto") { await FotoTest(ui); return; }
             else if (a == "--pil-ekrani") { await PilEkraniTest(ui, client); return; }   // PilEkraniTest.cs
             else if (a == "--klan") { await KlanTest(ui, client); return; }   // KlanTest.cs
+            else if (a == "--akicilik") { await AkicilikTest(); return; }   // AkicilikTest.cs
 
         client.SendChat(ChatChannel.ChatLocal, "Merhaba, burası yakın sohbet!");
         await Wait(1.2); // sunucudaki sohbet bekleme süresi (chat_cooldown) 700 ms

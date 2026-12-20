@@ -1,5 +1,8 @@
 // Sunucudaki bir varlığın (başka oyuncu, NPC, canavar, sandık) sahnedeki temsili. Sunucu saniyede
-// 10 konum gönderir; aradaki karelerde akıcı görünmesi için hedef konuma yumuşakça kayar.
+// 10 konum gönderir (yalnız kıpırdayan varlık için). Son birkaç konum, sunucu tick'i ve yerel varış zamanıyla
+// tamponda durur; çizim şimdiki zamandan AgSaati.AraGecikmeMs (varsayılan 200 ms = 2 tick) geriden, iki konum
+// arasında doğrusal ara değerle yapılır. Tampon biterse en çok 1 tick ileri tahmin edilir, sonra durulur.
+// Işınlanma ya da 5 m üstü fark: doğrudan atlar (0.102.0).
 //
 // Yön (yaw) kuralı: derece, 0 = +Z, 90 = +X (yön = (sin yaw, cos yaw)). Modeller +Z'ye bakar.
 
@@ -55,6 +58,23 @@ public partial class RemoteEntity : Node3D
     Vector3 _target;
     float _targetYaw;
 
+    /// Tampondaki bir konum: sunucu tick'i, yerel varış zamanı (sn), konum (x, z), yaw (radyan).
+    struct Ornek
+    {
+        public double Tick, Varis;
+        public float X, Z, Yaw;
+        public bool Moving;
+    }
+
+    const int TamponBoyu = 16;   // 10 Hz'de 1,6 sn: gecikme 1 sn'ye çıksa da yeter
+    const float AtlamaKaresi = 25f;   // 5 m: bundan uzak fark ara değerlenmez, atlanır
+    readonly Ornek[] _tampon = new Ornek[TamponBoyu];
+    int _sayi;                        // tampondaki örnek sayısı (eskiden yeniye 0.._sayi-1)
+    /// Tahmin (tampon bittiğinde ileri gidiş) sonrası gelen örnekte görüntü geri sekmesin diye kalan fark;
+    /// birkaç karede sıfıra iner.
+    Vector3 _duzeltme;
+    bool _tahminde;
+
     public override void _EnterTree()
     {
         if (Tag != null) return;
@@ -99,7 +119,7 @@ public partial class RemoteEntity : Node3D
     }
 
     /// myFaction: kendi ırkımız (Faction = ırk: İnsan / Elf). Düşman ırkın isimleri kırmızı görünür.
-    public void Init(EntityInfo info, Faction myFaction, uint myId)
+    public void Init(EntityInfo info, Faction myFaction, uint myId, uint tick = 0)
     {
         EntityId = info.EntityId;
         Kind = (EntityKind)info.Kind;
@@ -115,8 +135,16 @@ public partial class RemoteEntity : Node3D
         _target = Ground(info.Position.X, info.Position.Z);
         _targetYaw = Mathf.DegToRad(info.Yaw);
         Moving = info.Moving;
-        Position = _target;
-        Rotation = new Vector3(0, _targetYaw, 0);
+        // Görünüşü değişen varlık (lookDirty) da spawn olarak yeniden gelir: yakınsa tampona eklenir, kaymaz;
+        // ilk doğuşta ya da uzaksa yerine konur.
+        if (_sayi == 0 || AgSaati.EskiYumusatma || Position.DistanceSquaredTo(_target) > AtlamaKaresi)
+        {
+            _sayi = 0;
+            _duzeltme = Vector3.Zero;
+            Position = _target;
+            Rotation = new Vector3(0, _targetYaw, 0);
+        }
+        TampanaEkle(tick == 0 ? AgSaati.SonTick : tick, info.Position.X, info.Position.Z, _targetYaw, info.Moving);
         SetProcess(true); // arazi henüz hazır değilse yüksekliği sonra düzelir
 
         switch (Kind)
@@ -234,12 +262,118 @@ public partial class RemoteEntity : Node3D
         return n;
     }
 
-    public void SetTarget(float x, float z, float yawDeg, bool moving)
+    /// Sunucudan yeni konum (EntityMove). tick: geldiği WorldUpdate'in tick'i.
+    public void SetTarget(float x, float z, float yawDeg, bool moving, uint tick)
     {
         _target = Ground(x, z);
         _targetYaw = Mathf.DegToRad(yawDeg);
-        Moving = moving;
+        if (AgSaati.EskiYumusatma)
+        {
+            Moving = moving;
+            SetProcess(true);
+            return;
+        }
+        // Işınlanma / büyük düzeltme: tampon baştan, doğrudan oraya.
+        if (_sayi > 0)
+        {
+            var son = _tampon[_sayi - 1];
+            float dx = x - son.X, dz = z - son.Z;
+            if (dx * dx + dz * dz > AtlamaKaresi)
+            {
+                _sayi = 0;
+                _duzeltme = Vector3.Zero;
+                _tahminde = false;
+                Position = _target;
+                Rotation = new Vector3(0, _targetYaw, 0);
+                Moving = moving;
+            }
+        }
+        TampanaEkle(tick, x, z, _targetYaw, moving);
         SetProcess(true);
+    }
+
+    void TampanaEkle(double tick, float x, float z, float yaw, bool moving)
+    {
+        double simdi = Time.GetTicksUsec() / 1e6;
+        if (_sayi > 0)
+        {
+            var son = _tampon[_sayi - 1];
+            if (tick < son.Tick)
+            {
+                // Eski tick (sunucu yeniden başladıysa tick geri sarar): tampon baştan.
+                if (son.Tick - tick > 50) _sayi = 0;
+                else return;
+            }
+            else if (tick == son.Tick)
+            {
+                _sayi--;   // aynı tick'te ikinci bilgi (spawn + move): sonuncusu geçerli
+            }
+            else if (tick - son.Tick > 1 && _sayi > 0 && (!son.Moving || tick - son.Tick > 3))
+            {
+                // Sunucu yalnız kıpırdayanı gönderir: aradaki tick'lerde yerinde duruyordu. Bir önceki tick'e
+                // "hâlâ eski yerinde" örneği konur; yoksa yürüyüş bütün durma süresine yayılıp ağır çekim olurdu.
+                // Yürürken 1-2 tick'lik boşluk (oyuncunun istemcisi tick'ten biraz seyrek yollar) düz ara değerlenir.
+                Ekle(new Ornek { Tick = tick - 1, Varis = simdi, X = son.X, Z = son.Z, Yaw = son.Yaw, Moving = false });
+            }
+        }
+        Ekle(new Ornek { Tick = tick, Varis = simdi, X = x, Z = z, Yaw = yaw, Moving = moving });
+        if (_tahminde)
+        {
+            // İleri tahmin ederken yeni bilgi geldi: çizilen yer ile yeni yol arasındaki fark birkaç karede kapansın
+            // (görüntü geri sekmesin).
+            _tahminde = false;
+            var ham = Ornekle(AgSaati.CizimTick, out _, out _, out _);
+            _duzeltme = new Vector3(Position.X - ham.X, 0, Position.Z - ham.Z);
+            if (_duzeltme.LengthSquared() > AtlamaKaresi) _duzeltme = Vector3.Zero;
+        }
+    }
+
+    void Ekle(Ornek o)
+    {
+        if (_sayi == TamponBoyu)
+        {
+            System.Array.Copy(_tampon, 1, _tampon, 0, TamponBoyu - 1);
+            _sayi--;
+        }
+        _tampon[_sayi++] = o;
+    }
+
+    /// Tampondan rt tick'indeki konum (y = 0). Tampon bittiyse son hıza göre en çok 1 tick ileri gider.
+    /// bitti: rt son örneğin 1 tick ötesinde (ya da varlık durmuş) — daha fazla değişmeyecek.
+    Vector3 Ornekle(double rt, out float yaw, out bool bitti, out bool tahmin)
+    {
+        bitti = false;
+        tahmin = false;
+        var ilk = _tampon[0];
+        if (_sayi == 1 || rt <= ilk.Tick)
+        {
+            var o = rt <= ilk.Tick ? ilk : _tampon[_sayi - 1];
+            yaw = o.Yaw;
+            Moving = _sayi > 1 && ilk.Moving;
+            bitti = _sayi == 1;
+            return new Vector3(o.X, 0, o.Z);
+        }
+        for (int i = 1; i < _sayi; i++)
+        {
+            var b = _tampon[i];
+            if (rt > b.Tick) continue;
+            var a = _tampon[i - 1];
+            float t = (float)((rt - a.Tick) / (b.Tick - a.Tick));
+            yaw = Mathf.LerpAngle(a.Yaw, b.Yaw, t);
+            Moving = b.Moving || (a.Moving && t < 1f);
+            return new Vector3(Mathf.Lerp(a.X, b.X, t), 0, Mathf.Lerp(a.Z, b.Z, t));
+        }
+        // Tampon bitti: hâlâ yürüyorsa son iki örneğin hızıyla en çok 1 tick ileri, sonra dur.
+        var son = _tampon[_sayi - 1];
+        var once = _tampon[_sayi - 2];
+        yaw = son.Yaw;
+        double ileri = System.Math.Min(rt - son.Tick, 1.0);
+        bitti = rt - son.Tick >= 1.0 || !son.Moving;
+        Moving = son.Moving && !bitti;
+        if (!son.Moving) return new Vector3(son.X, 0, son.Z);
+        tahmin = true;
+        float k = (float)(ileri / (son.Tick - once.Tick));
+        return new Vector3(son.X + (son.X - once.X) * k, 0, son.Z + (son.Z - once.Z) * k);
     }
 
     /// Oyuncu bineğe bindi/indi (EntityMove.mount).
@@ -309,6 +443,24 @@ public partial class RemoteEntity : Node3D
     };
 
     public override void _Process(double delta)
+    {
+        if (AgSaati.EskiYumusatma || _sayi == 0) { EskiIslem(delta); return; }
+        var p = Ornekle(AgSaati.CizimTick, out float yaw, out bool bitti, out _tahminde);
+        float sondur = Mathf.Exp(-10f * (float)delta);
+        _duzeltme *= sondur;
+        if (_duzeltme.LengthSquared() < 1e-6f) _duzeltme = Vector3.Zero;
+        p += _duzeltme;
+        p.Y = WorldBuilder.GroundHeight(p.X, p.Z);   // arazi sonradan hazır olabilir
+        Position = p;
+        Rotation = new Vector3(0, yaw, 0);
+        // Hedefe vardı: duran varlık her karede arazi yüksekliği hesaplamasın. Yeni konum (SetTarget) ya da yeni
+        // arazi (WorldView.Uyandir) gelince yeniden açılır.
+        // İleri tahminde durduysa _tahminde açık kalır: sonraki örnek gelince geri sekme yumuşatılır.
+        if (bitti && _duzeltme == Vector3.Zero) SetProcess(false);
+    }
+
+    /// 0.101.0'a kadarki yol: son konuma üstel yumuşatma (ölçümde karşılaştırma için --eski-yumusatma).
+    void EskiIslem(double delta)
     {
         float k = 1f - Mathf.Exp(-12f * (float)delta);
         _target.Y = WorldBuilder.GroundHeight(_target.X, _target.Z);   // arazi sonradan hazır olabilir
