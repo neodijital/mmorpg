@@ -466,17 +466,29 @@ func (w *World) updatePlayerCombat(p *Player, now time.Time) {
 
 func (w *World) spendSkill(p *Player, sk *gamedata.Skill, now time.Time) {
 	w.dismount(p, now)
-	p.MP -= sk.MP
+	if sk.MPSaniye > 0 {
+		// Ana skill: saniyedeki MP'si bekleme kadar düşer; küsurat birikir (0,2 sn'de 0,4 MP gibi).
+		p.mpFrac += sk.MPSaniye * sk.Bekleme
+		n := int32(p.mpFrac)
+		p.mpFrac -= float64(n)
+		p.MP = max(0, p.MP-n)
+	} else {
+		p.MP -= sk.MP
+	}
 	cd := time.Duration(sk.Bekleme * float64(time.Second))
 	p.cooldowns[sk.Kod] = now.Add(cd)
-	p.gcdUntil = now.Add(time.Duration(w.data.Genel.Dovus.OrtakBekleme * float64(time.Second)))
-	// Ana skill dışındaki her skill animasyon kilidi boyunca ana skill'den bir vuruş kaybettirir: o vuruş telafi
+	lock := w.data.Genel.Dovus.OrtakBekleme
+	if sk.Ana {
+		lock = min(lock, sk.Bekleme) // ana skill yalnız kendi beklemesi kadar kilitler (Yavuz 20.12.2026: 0,2 sn)
+	}
+	p.gcdUntil = now.Add(time.Duration(lock * float64(time.Second)))
+	// Ana skill dışındaki her skill animasyon kilidi boyunca ana skill'i basamaz: kaybettirdiği süre (saniye) telafi
 	// olarak bu skill'in (ya da hasarsızsa sonraki) ilk hasar vuruşuna eklenir; saniyedeki hasar değişmez.
 	if !sk.Ana && !sk.Duel && w.data.Genel.Dovus.TelafiSuresi > 0 && w.anaSkill(p) != nil {
 		if now.After(p.telafiUntil) {
 			p.telafi = 0
 		}
-		p.telafi = min(p.telafi+1, 2)
+		p.telafi = min(p.telafi+lock, 2*lock)
 		p.telafiUntil = now.Add(time.Duration(w.data.Genel.Dovus.TelafiSuresi * float64(time.Second)))
 	}
 	p.lastCombat = now
