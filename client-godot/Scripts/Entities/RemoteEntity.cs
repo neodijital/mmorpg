@@ -129,8 +129,10 @@ public partial class RemoteEntity : Node3D
                 TopHeight = _monster.Height + 0.4f;
                 Radius = 0.5f * (def?.Scale > 0 ? def.Scale : 1f);
                 bool boss = def?.Boss ?? false;
-                Tag.Set($"{info.Name}  Sv {info.Level}", boss ? new Color(1f, 0.55f, 0.2f) : new Color(1f, 0.85f, 0.6f));
-                _hp ??= Add(new HpBar { Name = "Can" });
+                // Yalnız adı, küçük yazıyla; can çubuğu yok: tıklayınca üstteki hedef çerçevesinde canı ve seviyesi
+                // görünür (Yavuz, 20.12.2026).
+                Tag.Set(info.Name, boss ? new Color(1f, 0.55f, 0.2f) : new Color(1f, 0.85f, 0.6f));
+                Tag.SetFontSize(NameTag.KucukAd);
                 break;
             }
             case EntityKind.Npc when info.TypeId == GateView.TypeId:
@@ -266,8 +268,9 @@ public partial class RemoteEntity : Node3D
         if (_hp != null)
         {
             // Oyuncuların canı (ırkı ne olursa olsun) sadece dokunup seçince görünür; sayı yok, çubuğun doluluğu.
-            _hp.Visible = !dead && (Kind == EntityKind.Monster || Selected);
-            _hp.Set(hp, max, Kind == EntityKind.Monster ? new Color(0.85f, 0.2f, 0.2f) : new Color(0.3f, 0.85f, 0.35f));
+            // Canavarlarda başın üstünde çubuk yok (canı üstteki hedef çerçevesinde).
+            _hp.Visible = !dead && Selected;
+            _hp.Set(hp, max, new Color(0.3f, 0.85f, 0.35f));
         }
         _monster?.SetDead(dead);
         if (View != null && Kind == EntityKind.Player) View.SetDead(dead);
