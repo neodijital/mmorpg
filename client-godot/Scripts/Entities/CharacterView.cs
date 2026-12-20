@@ -551,8 +551,9 @@ public partial class CharacterView : Node3D
             PlayAttack(!string.IsNullOrEmpty(skillId));
             return;
         }
-        // Alan büyüsü ya da çoklu ok aynı anda birkaç olay gönderir: aynı klibi baştan başlatma.
-        if (clip == _lastClip && Now - _lastClipAt < 0.35 && Now < _actionUntil) return;
+        // Alan büyüsü, çoklu ok ya da 0,2 sn'de bir basılan ana skill aynı klibi art arda ister: klip bitmeden baştan
+        // başlatma (ana skill'de vuruşlar sürerken bir savuruş tamamlanır, sonraki baştan başlar).
+        if (clip == _lastClip && Now < _actionUntil - 0.05) return;
         PlayClip(clip);
     }
 

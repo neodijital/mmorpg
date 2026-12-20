@@ -129,9 +129,10 @@ func TestSkillsAndPotion(t *testing.T) {
 	p, _ := join(t, w, 1, "Ayse", 100, 100)
 	m := testMonster(w, "tas_dev", 101, 100)
 	mp := p.MP
-	cost := w.data.Skills["guclu_darbe"].MP
+	gd := w.data.Skills["guclu_darbe"]
+	cost := int32(gd.MPSaniye * gd.Bekleme) // ana skill: 0,4 MP, küsurat birikir (ilk basışta 0 düşer)
 	w.handleUseSkill(p, &pb.UseSkillRequest{SkillId: "guclu_darbe", TargetId: m.ID})
-	if p.MP != mp-cost || p.target != m.ID {
+	if p.MP != mp-cost || p.target != m.ID || p.cooldowns["guclu_darbe"].IsZero() {
 		t.Fatal("skill MP harcamalı ve hedef seçmeli")
 	}
 	w.handleUseSkill(p, &pb.UseSkillRequest{SkillId: "guclu_darbe", TargetId: m.ID})
