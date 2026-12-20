@@ -146,3 +146,10 @@ hazır klipler: idle, walk, run, slash/box_01/cast_a_spell, hit_to_body_01; "fal
 
 Kül Kurdu ve Cehennem Tazısı yeni model almadı: `boz_kurt.glb`'nin kül ve kor tonları. Görmek için
 `--oto-test --canavar-dizisi=kod:boyut,kod:boyut,...` (yakın plan ilk dördü).
+
+## Tripo iskeleti, eski modellere (istemci 0.101.0)
+
+`boz_kurt`, `boz_ayi`, `yaban_domuzu` (quadruped) ve `dev_orumcek`, `kara_cam_akrebi` (octopod) oyundaki .glb'leri
+Tripo Studio'ya içe aktarılıp (tripo_import_model) iskelet takıldı, hazır `walk` klibi verildi (tools/tripo/canavar_rig.py).
+Bekleme klibi yok: MonsterView beklerken yürüme klibini ilk karesinde durdurur. Saldırı, darbe ve ölüm kodla.
+Aynı modeli kullanan kurt ailesi, Kara Ayı, Sarmaşık Örümceği ve akrepler de yürür.
