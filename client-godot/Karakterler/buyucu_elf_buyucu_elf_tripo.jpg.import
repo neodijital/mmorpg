@@ -2,23 +2,25 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://btfil5s1ch6yp"
-path="res://.godot/imported/saglikci_elf_Meshy_AI_Emerald_Enchanter_Wyrdwood_Creations_20261130_texture.jpg-d406acc24a4a3224765823c23eacdb37.ctex"
+uid="uid://b1pnydfvy4l5"
+path.s3tc="res://.godot/imported/buyucu_elf_buyucu_elf_tripo.jpg-b2fc685fb4eeebb1dfea854700ddc690.s3tc.ctex"
+path.etc2="res://.godot/imported/buyucu_elf_buyucu_elf_tripo.jpg-b2fc685fb4eeebb1dfea854700ddc690.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "0b1f4b37b058b5d592a605dcf4e3816f"
+"md5": "beb710bb3fac1e0a55802c79d8feb080"
 }
 
 [deps]
 
-source_file="res://Karakterler/saglikci_elf_Meshy_AI_Emerald_Enchanter_Wyrdwood_Creations_20261130_texture.jpg"
-dest_files=["res://.godot/imported/saglikci_elf_Meshy_AI_Emerald_Enchanter_Wyrdwood_Creations_20261130_texture.jpg-d406acc24a4a3224765823c23eacdb37.ctex"]
+source_file="res://Karakterler/buyucu_elf_buyucu_elf_tripo.jpg"
+dest_files=["res://.godot/imported/buyucu_elf_buyucu_elf_tripo.jpg-b2fc685fb4eeebb1dfea854700ddc690.s3tc.ctex", "res://.godot/imported/buyucu_elf_buyucu_elf_tripo.jpg-b2fc685fb4eeebb1dfea854700ddc690.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

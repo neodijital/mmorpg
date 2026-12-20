@@ -6,13 +6,13 @@ Yavuz'un Meshy.ai aboneliğiyle üretildi (Aralık 2026). Ücretli Meshy aboneli
 | Dosya | Meshy modeli | Not |
 |---|---|---|
 | `savasci_insan.glb` | **Tripo3D** insan savaşçı (0.96.0, Yavuz'un yeni tasarımı, 50 bin → 9,5 bin üçgen, T-pozu) | elf savaşçının iskeleti ve animasyonları aktarıldı (`iskelet_aktar.py`, `eklemler/savasci_insan2.json`) + Quaternius kılıcı |
-| `savasci_elf.glb` | Elf_Warrior_LowPoly | aynı |
+| `savasci_elf.glb` | **Tripo3D** elf savaşçı (0.98.0, Yavuz'un istemiyle Tripo Studio MCP'den, T-pozu, 9,5 bin üçgen) | eski elf savaşçının iskeleti ve animasyonları aktarıldı (`eklemler/savasci_elf2.json`) + Quaternius kılıcı |
 | `cevik_insan.glb` | **Tripo3D** insan çevik (0.96.0, Yavuz'un yeni tasarımı, T-pozu; doku ikinci UV katmanında) | elf çevikin iskeleti ve animasyonları aktarıldı (`eklemler/cevik_insan2.json`) + Quaternius hançeri |
-| `cevik_elf.glb` | Elf_Rogue_LowPoly | aynı |
+| `cevik_elf.glb` | **Tripo3D** elf çevik (0.98.0, Tripo Studio MCP, T-pozu) | eski elf çevikin iskeleti ve animasyonları aktarıldı (`eklemler/cevik_elf2.json`) + Quaternius hançeri |
 | `buyucu_insan.glb` | **Tripo3D** insan büyücü (0.96.0, Yavuz'un yeni tasarımı, T-pozu; doku ikinci UV katmanında) | eski Human_Mage modelinin iskeleti ve animasyonları aktarıldı (`eklemler/buyucu_insan2.json`) + Quaternius asası |
-| `buyucu_elf.glb` | Male_Elf_Divination_Wizard (2 milyon → 9,5 bin üçgen) | eski modelin iskeleti/animasyonları aktarıldı; modelin kendi asası silindi, eldeki asa oyundan (elf asa dokusu) |
+| `buyucu_elf.glb` | **Tripo3D** elf büyücü (0.98.0, Tripo Studio MCP, T-pozu) | eski Human_Mage modelinin iskeleti ve animasyonları aktarıldı (`eklemler/buyucu_elf2.json`) + elf asası |
 | `saglikci_insan.glb` | **Tripo3D** insan sağlıkçı (0.96.0, Yavuz'un yeni tasarımı, A-pozu) | eski Human_Priest modelinin iskeleti ve animasyonları aktarıldı (`eklemler/saglikci_insan2.json`) + Quaternius asası |
-| `saglikci_elf.glb` | Emerald_Enchanter_Wyrdwood_Creations (4 milyon → 9,5 bin üçgen) | eski modelin iskeleti/animasyonları aktarıldı; elindeki kitap silindi, eldeki asa oyundan |
+| `saglikci_elf.glb` | **Tripo3D** elf sağlıkçı (0.98.0, Tripo Studio MCP, T-pozu) | eski Human_Priest modelinin iskeleti ve animasyonları aktarıldı (`eklemler/saglikci_elf2.json`) + Quaternius asası |
 | `../NPC/kahya.glb` | Hooded_Monk_Character_Reference | Kâhya (ödüller/görevler NPC'si); sağlıkçının iskeleti ve bekleme animasyonu |
 | `../NPC/demirci.glb` | The_Armored_Blacksmith | Demirci; sağlıkçının iskeleti ve bekleme animasyonu |
 | `../Gecit/gecit.glb` | Tuff_Ash_Portal | 2,07 milyon → 14 bin üçgen, 5 m |

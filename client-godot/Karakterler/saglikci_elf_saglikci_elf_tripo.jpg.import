@@ -2,21 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cdlbffoimact6"
-path.s3tc="res://.godot/imported/cevik_elf_Meshy_AI_Elf_Rogue_LowPoly_20261215_texture.jpg-81bed7dea747be0f738f2858ec97e972.s3tc.ctex"
-path.etc2="res://.godot/imported/cevik_elf_Meshy_AI_Elf_Rogue_LowPoly_20261215_texture.jpg-81bed7dea747be0f738f2858ec97e972.etc2.ctex"
+uid="uid://c34b3t3gmj1pn"
+path.s3tc="res://.godot/imported/saglikci_elf_saglikci_elf_tripo.jpg-40ed32710c7d943cd3302535159ec8bf.s3tc.ctex"
+path.etc2="res://.godot/imported/saglikci_elf_saglikci_elf_tripo.jpg-40ed32710c7d943cd3302535159ec8bf.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "11a1053c8a82da514157f8ed21f43bc7"
+"md5": "022c52f2d2ee7200332e62fe5915f2f4"
 }
 
 [deps]
 
-source_file="res://Karakterler/cevik_elf_Meshy_AI_Elf_Rogue_LowPoly_20261215_texture.jpg"
-dest_files=["res://.godot/imported/cevik_elf_Meshy_AI_Elf_Rogue_LowPoly_20261215_texture.jpg-81bed7dea747be0f738f2858ec97e972.s3tc.ctex", "res://.godot/imported/cevik_elf_Meshy_AI_Elf_Rogue_LowPoly_20261215_texture.jpg-81bed7dea747be0f738f2858ec97e972.etc2.ctex"]
+source_file="res://Karakterler/saglikci_elf_saglikci_elf_tripo.jpg"
+dest_files=["res://.godot/imported/saglikci_elf_saglikci_elf_tripo.jpg-40ed32710c7d943cd3302535159ec8bf.s3tc.ctex", "res://.godot/imported/saglikci_elf_saglikci_elf_tripo.jpg-40ed32710c7d943cd3302535159ec8bf.etc2.ctex"]
 
 [params]
 
