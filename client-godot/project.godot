@@ -5,8 +5,8 @@ config_version=5
 [application]
 
 config/name="Diyarlar"
-config/version="0.96.2"
-config/version_code=116
+config/version="0.96.3"
+config/version_code=117
 config/description="Mobil MMORPG istemcisi (prototip)"
 run/main_scene="res://Main.tscn"
 config/features=PackedStringArray("4.8", "C#", "GL Compatibility")
