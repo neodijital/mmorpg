@@ -121,6 +121,8 @@ public partial class DevAutomation : Node
             if (a == "--canavarlar3") { await MonsterLineup(false, true); return; }
             if (a == "--canavarlar4") { await MonsterLineup(false, false, true); return; }   // 0.61.0 modelleri
             if (a == "--canavarlar5") { await MonsterLineup(false, false, false, true); return; }   // 0.69.0 modelleri
+            // 0.99.0 Tripo modelleri: --canavar-dizisi=kod:boyut,kod:boyut,... (yakın plan ilk 4'ü)
+            if (a.StartsWith("--canavar-dizisi=")) { _dizi = a.Substring(17); await MonsterLineup(false); return; }
             if (a == "--dekor-yeni") { await DecorLineup(); return; }
             if (a == "--binekler") { await MountLineup(); return; }
             if (a == "--silahlar") { await WeaponLineup(); return; }
@@ -3133,6 +3135,8 @@ public partial class DevAutomation : Node
         GetTree().Quit();
     }
 
+    string _dizi;
+
     async Task MonsterLineup(bool yeni, bool animli = false, bool dorduncu = false, bool besinci = false)
     {
         await Wait(0.5);
@@ -3180,6 +3184,17 @@ public partial class DevAutomation : Node
             ("su_yilani", "Su Yılanı", 1.2f), ("komur_golemi", "Kömür Golemi", 1.5f), ("lav_golemi", "Lav Golemi", 1.6f),
             ("kul_devi", "Kül Devi", 1.9f), ("lav_devi", "Lav Devi", 2.2f), ("volkan_devi", "Volkan Devi", 2.2f),
         };
+        if (_dizi != null)
+        {
+            var l = new System.Collections.Generic.List<(string, string, float)>();
+            foreach (var p in _dizi.Split(','))
+            {
+                var q = p.Split(':');
+                l.Add((q[0], q[0], float.Parse(q[1], System.Globalization.CultureInfo.InvariantCulture)));
+            }
+            list = l.ToArray();
+            besinci = true;   // genişlik boyuta göre
+        }
         var views = new System.Collections.Generic.List<MonsterView>();
         float x = -13f;
         foreach (var (id, ad, boyut) in list)
@@ -3187,7 +3202,7 @@ public partial class DevAutomation : Node
             var v = new MonsterView { Name = id };
             stage.AddChild(v);
             v.Setup(new MonsterDef { Id = id, Scale = boyut });
-            float w = besinci ? (id == "su_yilani" ? 2.2f : 3.2f + boyut * 1.2f) : id == "kara_cam_kolosu" ? 5.5f : id == "kara_cam_muhafiz" ? 3.6f : id == "tas_dev" ? 3.4f : id == "dev_orumcek" ? 2.4f : id is "trol_sefi" or "dev_akrep" ? 3.6f : 2.2f;
+            float w = _dizi != null ? 0.8f + boyut * 1.9f : besinci ? (id == "su_yilani" ? 2.2f : 3.2f + boyut * 1.2f) : id == "kara_cam_kolosu" ? 5.5f : id == "kara_cam_muhafiz" ? 3.6f : id == "tas_dev" ? 3.4f : id == "dev_orumcek" ? 2.4f : id is "trol_sefi" or "dev_akrep" ? 3.6f : 2.2f;
             x += w / 2;
             v.Position = new Vector3(x, 0, 0);
             x += w / 2 + 0.4f;
@@ -3233,7 +3248,7 @@ public partial class DevAutomation : Node
         await Wait(0.5);
 
         // Yakın planlar.
-        var yakin = besinci ? new[] { "su_yilani", "komur_golemi", "lav_golemi", "kul_devi" } : dorduncu ? new[] { "orman_goblini", "curuk_zombi", "kara_cam_muhafiz" } : animli ? new[] { "haydut_reisi", "gulyabani", "lanetli_ustabasi", "sinsi_tilki", "kul_yarasasi", "ejder_yavrusu" } : yeni
+        var yakin = _dizi != null ? System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Take(System.Linq.Enumerable.Select(list, e => e.id), 4)) : besinci ? new[] { "su_yilani", "komur_golemi", "lav_golemi", "kul_devi" } : dorduncu ? new[] { "orman_goblini", "curuk_zombi", "kara_cam_muhafiz" } : animli ? new[] { "haydut_reisi", "gulyabani", "lanetli_ustabasi", "sinsi_tilki", "kul_yarasasi", "ejder_yavrusu" } : yeni
             ? new[] { "bataklik_trolu", "ork_savascisi", "ork_okcusu", "harpi", "alev_kartali", "kara_cam_akrebi", "ates_semenderi" }
             : new[] { "boz_kurt", "dev_orumcek", "orman_goblini", "tas_dev" };
         foreach (var id in yakin)

@@ -72,6 +72,46 @@ public partial class MonsterView : Node3D
         ["volkan_devi"] = new("tas_golem", 1.0f, "iki", new Color(0.82f, 0.62f, 0.55f)),
         ["kul_devi"] = new("ogre", 1.0f, "iki", new Color(0.78f, 0.77f, 0.76f)),
         ["su_yilani"] = new("kobra", 1.4f, "bocek", new Color(0.62f, 0.95f, 1.05f)),
+        // Aralık 2026 beşinci paket (Tripo Studio, istemci 0.99.0): modeli olmayan 34 canavar 20 yeni modelle kapandı.
+        // Modeller dosyada son boylarında (K = 1; bosslarda K boyu küçültür, yaml'daki büyük "boyut" çarpılınca dev kalsın).
+        // Tavşan 1,0; sarmaşık 1,6; ağaç ruhu 2,2; eşekarısı 1,2; kurbağa 1,0; sülük 1,2; kertenkele 1,9; cadı 1,7;
+        // solucan 1,8; ork büyücüsü 1,8; kükürt böceği 1,0; elemental 2,0; iblis 2,0; kanatlı iblis 1,7; kor şövalyesi 2,0.
+        ["cayir_tavsani"] = new("cayir_tavsani", 1.0f, "dort"),
+        ["zehirli_sarmasik"] = new("zehirli_sarmasik", 1.0f, "bocek"),
+        ["agac_ruhu"] = new("agac_ruhu", 1.0f, "iki"),
+        ["yasli_agac_ruhu"] = new("agac_ruhu", 1.0f, "iki", new Color(0.82f, 0.78f, 0.7f)),
+        ["dev_esekarisi"] = new("dev_esekarisi", 1.0f, "bocek"),
+        ["bataklik_kurbagasi"] = new("bataklik_kurbagasi", 1.0f, "dort"),
+        ["suluk_yigini"] = new("suluk_yigini", 1.0f, "bocek"),
+        ["kertenkele_adam"] = new("kertenkele_adam", 1.0f, "iki"),
+        ["kertenkele_savascisi"] = new("kertenkele_adam", 1.0f, "iki", new Color(0.72f, 0.95f, 1.1f)),
+        ["bataklik_cadisi"] = new("cadi", 1.0f, "iki"),
+        ["sis_cadisi"] = new("cadi", 1.0f, "iki", new Color(0.8f, 0.95f, 1.15f)),
+        ["kul_cadisi"] = new("cadi", 1.0f, "iki", new Color(1.15f, 0.8f, 0.68f)),
+        ["kum_solucani"] = new("solucan", 0.75f, "bocek"),
+        ["magma_solucani"] = new("solucan", 0.75f, "bocek", new Color(1.4f, 0.68f, 0.45f)),
+        ["ork_buyucusu"] = new("ork_buyucusu", 1.0f, "iki"),
+        ["kukurt_bocegi"] = new("kukurt_bocegi", 1.0f, "bocek"),
+        ["ates_elementali"] = new("ates_elementali", 1.0f, "iki"),
+        ["alev_cini"] = new("ates_elementali", 1.0f, "iki", new Color(1.2f, 1.05f, 0.6f)),
+        ["ruh_yakan"] = new("ates_elementali", 1.0f, "iki", new Color(0.7f, 0.85f, 1.45f)),
+        ["kor_lordu"] = new("ates_elementali", 1.0f, "iki", new Color(1.3f, 0.75f, 0.55f)),
+        ["kor_bekcisi"] = new("ates_elementali", 1.0f, "iki", new Color(0.85f, 0.78f, 0.78f)),
+        ["karabasan"] = new("iblis", 1.0f, "iki"),
+        ["iblis_okcusu"] = new("iblis", 1.0f, "iki", new Color(0.85f, 0.8f, 1.05f)),
+        ["iblis_komutani"] = new("iblis", 1.0f, "iki", new Color(1.15f, 1.0f, 0.8f)),
+        ["kanatli_iblis"] = new("kanatli_iblis", 1.0f, "iki"),
+        ["kor_sovalyesi"] = new("kor_sovalyesi", 1.0f, "iki"),
+        ["kor_generali"] = new("kor_sovalyesi", 1.0f, "iki", new Color(1.15f, 1.0f, 0.75f)),
+        // Kül Kurdu ve Cehennem Tazısı yeni model istemedi: boz kurdun külrengi ve kor tonları.
+        ["kul_kurdu"] = new("boz_kurt", 0.8f, "dort", new Color(0.55f, 0.53f, 0.52f)),
+        ["cehennem_tazisi"] = new("boz_kurt", 0.8f, "dort", new Color(1.2f, 0.55f, 0.4f)),
+        // Bosslar (Tripo HD v3.5, 10 bin üçgen): Kiklop 2,4 m; Demir Aygır 1,9; Yılan Kraliçesi 2,4; Lav Titanı 2,6; Kül Ejderi 2,6.
+        ["tepegoz"] = new("tepegoz", 0.75f, "iki"),
+        ["demir_tulpar"] = new("demir_tulpar", 1.0f, "dort"),
+        ["sahmeran"] = new("sahmeran", 0.85f, "iki"),
+        ["lav_titani"] = new("lav_titani", 0.75f, "iki"),
+        ["kul_ejderi"] = new("kul_ejderi", 0.7f, "dort"),
         // Jungle etkinliğinin yaratıkları (istemci 0.47.0): var olan modeller orman/çamur tonlarında.
         ["jungle_kertenkele"] = new("ates_semenderi", 1.4f, "dort", new Color(0.55f, 1.15f, 0.5f)),
         ["jungle_orumcek"] = new("dev_orumcek", 1.0f, "bocek", new Color(0.6f, 1.1f, 0.55f)),
@@ -108,8 +148,8 @@ public partial class MonsterView : Node3D
         ("walk", new[] { "walk", "walking_a", "walking", "walk_forward", "fly", "flying", "yuru" }),
         ("run", new[] { "run", "running_a", "running", "gallop", "run_forward", "kos" }),
         ("attack", new[] { "attack", "1h_melee_attack_chop", "dagger_attack", "unarmed_melee_attack_punch_a", "bite_front",
-            "bite", "punch", "sword_attack", "headbutt", "kick", "attack_1", "saldiri" }),
-        ("hit", new[] { "hit", "hit_a", "hitreact", "hit_reaction", "recievehit", "receivehit", "hitrecieve", "damage", "darbe" }),
+            "bite", "punch", "sword_attack", "headbutt", "kick", "attack_1", "saldiri", "slash", "chop", "cast_a_spell", "box_01" }),
+        ("hit", new[] { "hit", "hit_a", "hitreact", "hit_reaction", "recievehit", "receivehit", "hitrecieve", "damage", "darbe", "hit_to_body_01" }),
         ("death", new[] { "death", "death_a", "die", "dead", "dying", "olum" }),
     };
 
@@ -467,10 +507,12 @@ public partial class MonsterView : Node3D
     bool Oynat(string rol, double karisim = 0.12)
     {
         if (_anim == null || !_roller.TryGetValue(rol, out var ad)) return false;
-        _anim.SpeedScale = 1f;
         _anim.Play(ad, karisim);
         _anim.Seek(0, true);
-        _actionUntil = _t + _anim.CurrentAnimationLength - karisim;
+        // Tripo hazır klipleri uzun (slash ~5 sn): saldırı en çok 1,3 sn, darbe 0,6 sn sürsün diye hızlandırılır.
+        float uzun = (float)_anim.CurrentAnimationLength, sinir = rol == "attack" ? 1.3f : rol == "hit" ? 0.6f : 99f;
+        _anim.SpeedScale = uzun > sinir ? uzun / sinir : 1f;
+        _actionUntil = _t + uzun / _anim.SpeedScale - karisim;
         _loco = null;
         return true;
     }
@@ -509,8 +551,9 @@ public partial class MonsterView : Node3D
             _dead = dead;
             return;
         }
-        if (dead && !_dead) _deadT = 0;
-        if (!dead) { _deadT = -1; _body.Rotation = Vector3.Zero; _body.Position = Vector3.Zero; }
+        // Ölüm klibi yoksa (Tripo'nun "fall" klibi yere yatmıyor) gövde kodla yana devrilir, animasyon donar.
+        if (dead && !_dead) { _deadT = 0; _anim?.Pause(); }
+        if (!dead) { _deadT = -1; _body.Rotation = Vector3.Zero; _body.Position = Vector3.Zero; if (_anim != null && _dead) { _anim.Play(); _actionUntil = 0; _loco = null; } }
         _dead = dead;
     }
 
@@ -648,7 +691,7 @@ public partial class MonsterView : Node3D
             float e = 1f - (1f - a) * (1f - a) * (1f - a);
             float tilt = _kind == "bocek" ? 180f : 90f;   // böcek sırtüstü döner
             _body.RotationDegrees = new Vector3(0, 0, tilt * e);
-            float lift = _kind == "bocek" ? Height * 0.6f : Mathf.Min(_len, Height) * 0.35f;
+            float lift = _kind == "bocek" ? Height * 0.6f : _kind == "iki" ? Mathf.Min(_len, Height * 0.4f) * 0.35f : Mathf.Min(_len, Height) * 0.35f;   // iki ayaklı yan yatınca gövde kalınlığı kadar kalkar
             _body.Position = new Vector3(0, lift * Mathf.Sin(e * Mathf.Pi * 0.5f), 0);
         }
     }

@@ -112,3 +112,37 @@ Hepsi iskeletsiz; hareket `MonsterView` kodundan ("iki"). Komutlar:
 Hepsi iskeletsiz; hareket `MonsterView` kodundan (golem/ogre "iki", kobra "bocek"). Komut:
 `python canavar.py -- <tripo.fbx> <..._basecolor.png> tas_golem.glb 8000 2.0 0 tas_golem` (kobra 6000 0.9).
 Vitrin: `--oto-test --canavarlar5`.
+
+# Tripo Studio paketi (istemci 0.99.0, 20 Aralık 2026)
+
+Yavuz'un Tripo Studio hesabıyla (Studio MCP bağlayıcısı) metinden üretildi; istemler "canlı, doygun renk, elle boyanmış oyun
+sanatı" der, "pastel, soluk" yasaktır. İstem listesi ve kredi hesabı: proje dosyalarında `tripo/eksik-canavarlar.md`.
+Hazırlama: `tools/tripo/canavar_glb.py` (iskeletsiz, kodla oynar) ve `tools/tripo/canavar_rig.py` (Tripo iskeleti +
+hazır klipler: idle, walk, run, slash/box_01/cast_a_spell, hit_to_body_01; "fall" yere yatmadığı için ölümde kullanılmıyor, gövde kodla devrilir). Tripo'nun MCP dışa aktarımı meshopt sıkıştırmalı gelir:
+önce `gltf-transform copy giris.glb cozulmus.glb`. 8 bin üçgen (bosslar 10 bin), 1024 px doku.
+
+| Dosya | Model | Kullanan canavarlar |
+|---|---|---|
+| `cayir_tavsani.glb` | HD v3.1 | Çayır Tavşanı |
+| `zehirli_sarmasik.glb` | HD v3.1 | Zehirli Sarmaşık |
+| `agac_ruhu.glb` | HD v3.1, iskeletli ve animasyonlu | Ağaç Ruhu, Yaşlı Ağaç Ruhu (koyu) |
+| `dev_esekarisi.glb` | HD v3.1 | Dev Eşekarısı |
+| `bataklik_kurbagasi.glb` | HD v3.1 | Bataklık Kurbağası |
+| `suluk_yigini.glb` | HD v3.1 | Sülük Yığını |
+| `kertenkele_adam.glb` | HD v3.1, iskeletli ve animasyonlu | Kertenkele Adam, Kertenkele Savaşçısı (mavimsi) |
+| `cadi.glb` | HD v3.1, iskeletli ve animasyonlu | Bataklık Cadısı, Sis Cadısı (soğuk), Kül Cadısı (kızıl) |
+| `solucan.glb` | HD v3.1 | Kum Solucanı, Magma Solucanı (kızıl) |
+| `ork_buyucusu.glb` | HD v3.1, iskeletli ve animasyonlu | Ork Büyücüsü |
+| `kukurt_bocegi.glb` | HD v3.1 | Kükürt Böceği |
+| `ates_elementali.glb` | HD v3.1 | Ateş Elementali, Alev Cini, Ruh Yakan (mavi), Kor Lordu, Kor Bekçisi |
+| `iblis.glb` | HD v3.1, iskeletli ve animasyonlu | İblis (karabasan), İblis Okçusu, İblis Komutanı |
+| `kanatli_iblis.glb` | HD v3.1 | Kanatlı İblis |
+| `kor_sovalyesi.glb` | HD v3.1, iskeletli ve animasyonlu | Kor Şövalyesi, Kor Generali (altın tonlu) |
+| `tepegoz.glb` | HD v3.5, iskeletli ve animasyonlu | Kiklop (boss) |
+| `demir_tulpar.glb` | HD v3.5 | Demir Aygır (boss) |
+| `sahmeran.glb` | HD v3.5 | Yılan Kraliçesi (boss) |
+| `lav_titani.glb` | HD v3.5, iskeletli ve animasyonlu | Lav Titanı (boss) |
+| `kul_ejderi.glb` | HD v3.5 | Kül Ejderi (boss) |
+
+Kül Kurdu ve Cehennem Tazısı yeni model almadı: `boz_kurt.glb`'nin kül ve kor tonları. Görmek için
+`--oto-test --canavar-dizisi=kod:boyut,kod:boyut,...` (yakın plan ilk dördü).
