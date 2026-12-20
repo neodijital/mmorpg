@@ -141,6 +141,15 @@ public partial class NameTag : Node3D
         AddChild(_bubble);
     }
 
+    /// Adın yazı boyu: oyuncu/NPC 48 (varsayılan), canavar daha küçük (Yavuz, 20.12.2026).
+    public const int KucukAd = 36;
+    public void SetFontSize(int size)
+    {
+        _name.FontSize = size;
+        _name.OutlineSize = Mathf.RoundToInt(size * 14f / 48f);
+        PlaceClassIcon();
+    }
+
     public void Set(string displayName, Color color)
     {
         _name.Text = displayName ?? "";
