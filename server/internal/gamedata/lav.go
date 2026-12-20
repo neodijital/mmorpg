@@ -1,6 +1,11 @@
 package gamedata
 
-// Lav gölleri ve canavarların ortam kontrolü.
+// Lav gölleri, bataklık su birikintileri ve canavarların ortam kontrolü.
+//
+// Bataklığın su birikintileri istemcide yine zemin gölgelendiricisinde, istemcinin açılışta ürettiği gürültü
+// dokusundan (Nature.Noise: FastNoiseLite, tohum 1337, 512×512, L8) okunur. Sunucu aynı dokuyu
+// data/arazi/su_gurultu.l8'den okur (Godot 4.8'de aynı kodla üretilip ham bayt olarak kaydedildi;
+// Nature.Noise değişirse bu dosya da yeniden üretilmeli). Su: w = nBig*0,55 + nMid*0,45 - yükseklik*0,12 > 1 - 0,3.
 //
 // Kül Dağları'nın lav gölleri istemcide zemin gölgelendiricisinde çizilir (client-godot/Doga/zemin_ortak.gdshaderinc,
 // water_glow > 0; Nature.cs LavAlani aynısını hesaplar). Sunucu da canavarı lava koymamak (ya da ateş canavarını lav
@@ -11,12 +16,25 @@ package gamedata
 import (
 	"fmt"
 	"math"
+	"os"
+	"path/filepath"
 
 	"mmo/internal/terrain"
 )
 
 // OrtamLav: canavarlar.yaml → ortam: lav. Lav kıyısında doğar ve lavın içinde durabilir.
-const OrtamLav = "lav"
+// OrtamSu: ortam: su. Su kenarında doğar ve suyun içinde durabilir.
+const (
+	OrtamLav = "lav"
+	OrtamSu  = "su"
+)
+
+const (
+	suMiktar = 0.3  // Nature.cs Bataklık teması: Water = 0.3
+	suEsik   = 0.03 // sıradan canavar için pay (ıslak kıyı)
+	suDosya  = "su_gurultu.l8"
+	suYol    = 7.0 // yolun ve omzunun yarı genişliği (Nature.cs Bataklık: PathWidth 4,5 + omuz)
+)
 
 const (
 	lavMiktar = 0.3  // Nature.cs Kul teması: Water = 0.3
@@ -83,17 +101,7 @@ func (h *Harita) buildLava() {
 }
 
 // lavAt: haritanın kendi koordinatında (x, z) lav (ya da lav kıyısı) mı.
-func (h *Harita) lavAt(x, z float32) bool {
-	if h.lavGrid == nil || x < 0 || z < 0 {
-		return false
-	}
-	n := int(h.Size / terrain.CellSize)
-	i, j := int(x/terrain.CellSize), int(z/terrain.CellSize)
-	if i >= n || j >= n {
-		return false
-	}
-	return h.lavGrid[j*n+i]
-}
+func (h *Harita) lavAt(x, z float32) bool { return gridAt(h, h.lavGrid, x, z) }
 
 // Lava: dünya koordinatında (x, z) lav ya da lav kıyısı mı (lavsız haritalarda hep false).
 func (d *Data) Lava(x, z float32) bool {
@@ -107,14 +115,64 @@ func (d *Data) NearLava(x, z, r float32) bool {
 	if h == nil || h.lavGrid == nil {
 		return false
 	}
+	return ringAny(x-h.OffX, z, r, h.lavAt)
+}
+
+// SuitsMonster: canavar (x, z)'de doğabilir / dolaşabilir mi (ortam kuralı; yürünebilirliğe bakmaz).
+// Sıradan canavar lava ve suya girmez. Lav canavarı lavda, su canavarı suda da durabilir (kıyıyı tercih etmeleri
+// doğma noktası seçiminde).
+func (d *Data) SuitsMonster(m *Monster, x, z float32) bool {
+	h := d.MapAt(x, z)
+	if h == nil {
+		return true
+	}
 	lx := x - h.OffX
-	if h.lavAt(lx, z) {
+	if h.lavAt(lx, z) && (m == nil || m.Ortam != OrtamLav) {
+		return false
+	}
+	if h.suAt(lx, z) && (m == nil || m.Ortam != OrtamSu) {
+		return false
+	}
+	return true
+}
+
+// NearHabitat: canavarın sevdiği zemin (lav ya da su) (x, z)'nin r metre çevresinde var mı; ortamı olmayan için hep true.
+func (d *Data) NearHabitat(m *Monster, x, z, r float32) bool {
+	if m == nil {
+		return true
+	}
+	switch m.Ortam {
+	case OrtamLav:
+		return d.NearLava(x, z, r)
+	case OrtamSu:
+		return d.NearWater(x, z, r)
+	}
+	return true
+}
+
+// Water: dünya koordinatında (x, z) su ya da ıslak kıyı mı (susuz haritalarda hep false).
+func (d *Data) Water(x, z float32) bool {
+	h := d.MapAt(x, z)
+	return h != nil && h.suAt(x-h.OffX, z)
+}
+
+// NearWater: (x, z)'nin r metre çevresinde su var mı.
+func (d *Data) NearWater(x, z, r float32) bool {
+	h := d.MapAt(x, z)
+	if h == nil || h.suGrid == nil {
+		return false
+	}
+	return ringAny(x-h.OffX, z, r, h.suAt)
+}
+
+func ringAny(lx, z, r float32, at func(x, z float32) bool) bool {
+	if at(lx, z) {
 		return true
 	}
 	for _, rr := range []float32{r * 0.5, r} {
 		for k := 0; k < 8; k++ {
 			a := float64(k) * math.Pi / 4
-			if h.lavAt(lx+rr*float32(math.Cos(a)), z+rr*float32(math.Sin(a))) {
+			if at(lx+rr*float32(math.Cos(a)), z+rr*float32(math.Sin(a))) {
 				return true
 			}
 		}
@@ -122,34 +180,99 @@ func (d *Data) NearLava(x, z, r float32) bool {
 	return false
 }
 
-// SuitsMonster: canavar (x, z)'de doğabilir / dolaşabilir mi (ortam kuralı; yürünebilirliğe bakmaz).
-// Sıradan canavar lava girmez. Lav canavarı her yerde durabilir (kıyıyı tercih etmesi doğma noktası seçiminde).
-func (d *Data) SuitsMonster(m *Monster, x, z float32) bool {
-	if m != nil && m.Ortam == OrtamLav {
-		return true
+func (h *Harita) suAt(x, z float32) bool { return gridAt(h, h.suGrid, x, z) }
+
+func gridAt(h *Harita, g []bool, x, z float32) bool {
+	if g == nil || x < 0 || z < 0 {
+		return false
 	}
-	return !d.Lava(x, z)
+	n := int(h.Size / terrain.CellSize)
+	i, j := int(x/terrain.CellSize), int(z/terrain.CellSize)
+	if i >= n || j >= n {
+		return false
+	}
+	return g[j*n+i]
+}
+
+// suGurultu: istemcinin gürültü dokusu (512×512, 0..255); ilk kullanımda okunur.
+var suGurultu []byte
+
+// dokuOku: gölgelendiricinin texture(noise_tex, uv).r'si: tekrar eden, iki doğrusal ara değerli okuma.
+func dokuOku(u, v float64) float64 {
+	const n = 512
+	x, y := u*n-0.5, v*n-0.5
+	x0, y0 := math.Floor(x), math.Floor(y)
+	tx, ty := x-x0, y-y0
+	px := func(i, j float64) float64 {
+		ii, jj := int(i)%n, int(j)%n
+		if ii < 0 {
+			ii += n
+		}
+		if jj < 0 {
+			jj += n
+		}
+		return float64(suGurultu[jj*n+ii]) / 255
+	}
+	a := px(x0, y0) + (px(x0+1, y0)-px(x0, y0))*tx
+	b := px(x0, y0+1) + (px(x0+1, y0+1)-px(x0, y0+1))*tx
+	return a + (b-a)*ty
+}
+
+// buildSu, Su haritasının 2 m'lik ızgarasında su olan kareleri işaretler.
+func (d *Data) buildSu(h *Harita, bad func(string, ...any)) {
+	h.suGrid = nil
+	if !h.Su || h.Terrain == nil || h.TerrainDef == nil {
+		return
+	}
+	if suGurultu == nil {
+		b, err := os.ReadFile(filepath.Join(d.dir, "arazi", suDosya))
+		if err != nil || len(b) != 512*512 {
+			bad("haritalar.yaml: %s: su: true ama arazi/%s okunamadı (512×512 bayt olmalı): %v", h.Kod, suDosya, err)
+			return
+		}
+		suGurultu = b
+	}
+	n := int(h.Size / terrain.CellSize)
+	h.suGrid = make([]bool, n*n)
+	for j := 0; j < n; j++ {
+		for i := 0; i < n; i++ {
+			x, z := (float64(i)+0.5)*terrain.CellSize, (float64(j)+0.5)*terrain.CellSize
+			if !h.Terrain.Walkable(float32(x), float32(z)) {
+				continue
+			}
+			if math.Abs(x-float64(h.Size)/2) < suYol { // kuzey-güney yolu suyun üstünden geçer (gölgelendiricide yol üstte)
+				continue
+			}
+			wx := x + float64(h.OffX)
+			w := dokuOku(wx*0.0035, z*0.0035)*0.55 + dokuOku(wx*0.013+0.31, z*0.013+0.31)*0.45 -
+				math.Max(-2.5, math.Min(3, h.TerrainDef.Height(x, z)))*0.12
+			h.suGrid[j*n+i] = w > 1-suMiktar-suEsik
+		}
+	}
 }
 
 // checkOrtam: her bölgenin zemininin canavarlarına uyup uymadığını Uyarilar'a yazar (oyun yine açılır;
-// "gameserver -check-data" gösterir). Kurallar: sıradan canavarın bölgesinin %25'ten fazlası lav olmamalı;
-// lav canavarının bölgesinde ya da 15 m çevresinde lav olmalı; bölgenin en az %60'ı yürünebilir olmalı.
+// "gameserver -check-data" gösterir). Kurallar: sıradan canavarın bölgesinin %25'ten fazlası lav ya da su olmamalı;
+// lav (su) canavarının bölgesinde ya da 15 m çevresinde lav (su) olmalı; bölgenin en az %60'ı yürünebilir olmalı.
 func (d *Data) checkOrtam(h *Harita) {
 	for _, a := range d.Areas {
 		if a.Harita != h.Kod || a.Yaricap < 6 {
 			continue
 		}
 		cx := a.X - h.OffX
-		var n, walk, lava, lavaNear int
+		var n, walk, lava, lavaNear, water, waterNear int
 		for x := cx - a.Yaricap - 15; x <= cx+a.Yaricap+15; x += 2 {
 			for z := a.Z - a.Yaricap - 15; z <= a.Z+a.Yaricap+15; z += 2 {
 				dd := float32(math.Hypot(float64(x-cx), float64(z-a.Z)))
 				if dd > a.Yaricap+15 {
 					continue
 				}
-				l := h.lavAt(x, z)
+				l, su := h.lavAt(x, z), h.suAt(x, z)
 				if l {
 					lavaNear++
+				}
+				if su {
+					waterNear++
 				}
 				if dd > a.Yaricap {
 					continue
@@ -159,6 +282,9 @@ func (d *Data) checkOrtam(h *Harita) {
 					walk++
 					if l {
 						lava++
+					}
+					if su {
+						water++
 					}
 				}
 			}
@@ -182,6 +308,12 @@ func (d *Data) checkOrtam(h *Harita) {
 				d.Uyarilar = append(d.Uyarilar, fmt.Sprintf("%s: %s lav canavarı ama haritada lav yok (haritalar.yaml → lav)", where, m.Ad))
 			case m.Ortam != OrtamLav && walk > 0 && lava*100 > walk*25:
 				d.Uyarilar = append(d.Uyarilar, fmt.Sprintf("%s: %s için bölgenin %%%d'i lav; lav dışına kaydır", where, m.Ad, lava*100/walk))
+			case m.Ortam == OrtamSu && h.Su && waterNear == 0:
+				d.Uyarilar = append(d.Uyarilar, fmt.Sprintf("%s: %s su canavarı ama çevresinde su yok; su birikintisinin kıyısına kaydır", where, m.Ad))
+			case m.Ortam == OrtamSu && !h.Su:
+				d.Uyarilar = append(d.Uyarilar, fmt.Sprintf("%s: %s su canavarı ama haritada su yok (haritalar.yaml → su)", where, m.Ad))
+			case m.Ortam != OrtamSu && walk > 0 && water*100 > walk*25:
+				d.Uyarilar = append(d.Uyarilar, fmt.Sprintf("%s: %s için bölgenin %%%d'i su; sudan uzağa kaydır", where, m.Ad, water*100/walk))
 			}
 		}
 	}

@@ -18,6 +18,7 @@
 #           id 1-4). Yeni bir haritada istemci, zemin rengi en yakın olan bölgenin görünümünü kullanır.
 # sik: ağaç ve kaya sıklığı (1 = normal, 2 = iki kat).
 # lav: true ise çukurlarda lav gölleri var (yalnız Kül Dağları); sunucu canavarları lava göre yerleştirir.
+# su: true ise su birikintileri var (yalnız Sisli Bataklık); sunucu canavarları suya göre yerleştirir.
 # arazi: haritanın engebesi (istemci 0.10.0'dan beri). Sunucu dik yamaçlara, uçurumlara ve surlara yürümeye izin vermez.
 #   engebe: her yerdeki yumuşak dalgaların yüksekliği (m).
 #   dag / dag_kalinlik: harita kenarlarını çeviren dağların yüksekliği ve içeri doğru genişliği (m).
@@ -116,6 +117,9 @@ haritalar:
     kaya: "#4a4a40"
     sis: "#7a8a78"
     sik: 0.8
+    # su: çukurlardaki su birikintilerini sunucu da bilir (server/internal/gamedata/lav.go): sıradan canavar suda doğmaz,
+    # "ortam: su" yazan canavar su kenarında doğar. İstemcide suyu zemin gölgelendiricisi çizer (aynı gürültü dokusu).
+    su: true
     arazi: { engebe: 3, dag: 35, dag_kalinlik: 70, tepe: 6, ic_dag: 4, cukur: 25 }
     tuccar: { ad: "Charon", x: 528, z: 82, mallar: [iksir] }
     # Uzaktan görünen işaret yapıları (yukarıdaki isaret_yapilari; yer seçimi: yola 40-170 m, çevresinden yüksek,
@@ -137,7 +141,19 @@ haritalar:
     kaya: "#a0583a"
     sis: "#c0906a"
     sik: 1.4
-    arazi: { engebe: 5, dag: 60, dag_kalinlik: 80, tepe: 8, ic_dag: 5, yayla: 22 }
+    arazi:
+      engebe: 5
+      dag: 60
+      dag_kalinlik: 80
+      tepe: 8
+      ic_dag: 5
+      yayla: 22
+      ozel:
+        # Akbaba ve harpi kayaları: çevrelerinde akbaba/harpi paketleri (bolgeler.yaml).
+        - { tur: yayla, x: 290, z: 200, yaricap: 22, yukseklik: 14 }
+        - { tur: yayla, x: 770, z: 210, yaricap: 22, yukseklik: 14 }
+        - { tur: yayla, x: 330, z: 880, yaricap: 22, yukseklik: 16 }
+        - { tur: yayla, x: 700, z: 880, yaricap: 22, yukseklik: 16 }
     tuccar: { ad: "Ptolemaios", x: 528, z: 82, mallar: [iksir] }
     # Uzaktan görünen işaret yapıları (yukarıdaki isaret_yapilari; yer seçimi: yola 40-170 m, çevresinden yüksek,
     # önü yola dönük). Modeli olmayanlar oyunda atlanır.

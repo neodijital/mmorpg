@@ -140,7 +140,7 @@ func (w *World) randomPointAround(cx, cz, r float32, self *Monster, a *gamedata.
 	if self != nil {
 		def = self.def
 	}
-	lavMob := def != nil && def.Ortam == gamedata.OrtamLav
+	habitat := def != nil && def.Ortam != ""
 	for try := range 30 {
 		ang := w.rng.Float64() * 2 * math.Pi
 		rr := float32(math.Sqrt(w.rng.Float64())) * r
@@ -153,8 +153,8 @@ func (w *World) randomPointAround(cx, cz, r float32, self *Monster, a *gamedata.
 		if a != nil && !within(x, z, a.X, a.Z, a.Yaricap+2) {
 			continue
 		}
-		// Lav canavarı önce lav kıyısını dener (12 m içinde lav), bulamazsa bölgenin herhangi bir yerinde doğar.
-		if lavMob && try < 18 && !w.data.NearLava(x, z, 12) {
+		// Lav (su) canavarı önce kıyıyı dener (12 m içinde lav/su), bulamazsa bölgenin herhangi bir yerinde doğar.
+		if habitat && try < 18 && !w.data.NearHabitat(def, x, z, 12) {
 			continue
 		}
 		if !found {
