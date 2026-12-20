@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bj17m3ksoqjri"
-path="res://.godot/imported/ork_buyucusu_ork_buyucusu.jpg-e44c00f97c5df1ea1c393222252b2694.ctex"
+path.s3tc="res://.godot/imported/ork_buyucusu_ork_buyucusu.jpg-e44c00f97c5df1ea1c393222252b2694.s3tc.ctex"
+path.etc2="res://.godot/imported/ork_buyucusu_ork_buyucusu.jpg-e44c00f97c5df1ea1c393222252b2694.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "07accac4b1e43e08df77c6c596bc9403"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Canavarlar/ork_buyucusu_ork_buyucusu.jpg"
-dest_files=["res://.godot/imported/ork_buyucusu_ork_buyucusu.jpg-e44c00f97c5df1ea1c393222252b2694.ctex"]
+dest_files=["res://.godot/imported/ork_buyucusu_ork_buyucusu.jpg-e44c00f97c5df1ea1c393222252b2694.s3tc.ctex", "res://.godot/imported/ork_buyucusu_ork_buyucusu.jpg-e44c00f97c5df1ea1c393222252b2694.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

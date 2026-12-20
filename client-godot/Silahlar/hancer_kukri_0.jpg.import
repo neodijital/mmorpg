@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bafcop1vr245l"
-path="res://.godot/imported/hancer_kukri_0.jpg-110e19084c8f529af581eecb5d9522ab.ctex"
+path.s3tc="res://.godot/imported/hancer_kukri_0.jpg-110e19084c8f529af581eecb5d9522ab.s3tc.ctex"
+path.etc2="res://.godot/imported/hancer_kukri_0.jpg-110e19084c8f529af581eecb5d9522ab.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d15ef8ac8ad9b4189eb8a9d7e21dd072"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Silahlar/hancer_kukri_0.jpg"
-dest_files=["res://.godot/imported/hancer_kukri_0.jpg-110e19084c8f529af581eecb5d9522ab.ctex"]
+dest_files=["res://.godot/imported/hancer_kukri_0.jpg-110e19084c8f529af581eecb5d9522ab.s3tc.ctex", "res://.godot/imported/hancer_kukri_0.jpg-110e19084c8f529af581eecb5d9522ab.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

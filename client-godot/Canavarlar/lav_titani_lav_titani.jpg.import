@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c7yb4opqkwbqu"
-path="res://.godot/imported/lav_titani_lav_titani.jpg-07c49c9520082874accbc621958ad69e.ctex"
+path.s3tc="res://.godot/imported/lav_titani_lav_titani.jpg-07c49c9520082874accbc621958ad69e.s3tc.ctex"
+path.etc2="res://.godot/imported/lav_titani_lav_titani.jpg-07c49c9520082874accbc621958ad69e.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "93e6895819c3958abd0ccebc03306be7"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Canavarlar/lav_titani_lav_titani.jpg"
-dest_files=["res://.godot/imported/lav_titani_lav_titani.jpg-07c49c9520082874accbc621958ad69e.ctex"]
+dest_files=["res://.godot/imported/lav_titani_lav_titani.jpg-07c49c9520082874accbc621958ad69e.s3tc.ctex", "res://.godot/imported/lav_titani_lav_titani.jpg-07c49c9520082874accbc621958ad69e.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

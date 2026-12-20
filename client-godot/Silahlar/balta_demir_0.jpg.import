@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://baaew4wliepl4"
-path="res://.godot/imported/balta_demir_0.jpg-d19986f181a8d2056ac7112fb9806576.ctex"
+path.s3tc="res://.godot/imported/balta_demir_0.jpg-d19986f181a8d2056ac7112fb9806576.s3tc.ctex"
+path.etc2="res://.godot/imported/balta_demir_0.jpg-d19986f181a8d2056ac7112fb9806576.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "3057e907e4376d48de11ade0393daaa2"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Silahlar/balta_demir_0.jpg"
-dest_files=["res://.godot/imported/balta_demir_0.jpg-d19986f181a8d2056ac7112fb9806576.ctex"]
+dest_files=["res://.godot/imported/balta_demir_0.jpg-d19986f181a8d2056ac7112fb9806576.s3tc.ctex", "res://.godot/imported/balta_demir_0.jpg-d19986f181a8d2056ac7112fb9806576.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bd0fnbtgj2hdm"
-path="res://.godot/imported/cadi_cadi.jpg-e125526f5627fe8286d8a054b17099bd.ctex"
+path.s3tc="res://.godot/imported/cadi_cadi.jpg-e125526f5627fe8286d8a054b17099bd.s3tc.ctex"
+path.etc2="res://.godot/imported/cadi_cadi.jpg-e125526f5627fe8286d8a054b17099bd.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "46578b21292ed9fa4550b4b45c51aba4"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Canavarlar/cadi_cadi.jpg"
-dest_files=["res://.godot/imported/cadi_cadi.jpg-e125526f5627fe8286d8a054b17099bd.ctex"]
+dest_files=["res://.godot/imported/cadi_cadi.jpg-e125526f5627fe8286d8a054b17099bd.s3tc.ctex", "res://.godot/imported/cadi_cadi.jpg-e125526f5627fe8286d8a054b17099bd.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

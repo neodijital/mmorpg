@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ce5adv68va4ie"
-path="res://.godot/imported/iblis_iblis.jpg-4c9939f3afd636ed25b8fac6bb29354f.ctex"
+path.s3tc="res://.godot/imported/iblis_iblis.jpg-4c9939f3afd636ed25b8fac6bb29354f.s3tc.ctex"
+path.etc2="res://.godot/imported/iblis_iblis.jpg-4c9939f3afd636ed25b8fac6bb29354f.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "10a516d43bd1b2c90f02aaf2ecfce1be"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Canavarlar/iblis_iblis.jpg"
-dest_files=["res://.godot/imported/iblis_iblis.jpg-4c9939f3afd636ed25b8fac6bb29354f.ctex"]
+dest_files=["res://.godot/imported/iblis_iblis.jpg-4c9939f3afd636ed25b8fac6bb29354f.s3tc.ctex", "res://.godot/imported/iblis_iblis.jpg-4c9939f3afd636ed25b8fac6bb29354f.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
