@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b2i2u2tqd85vs"
-path="res://.godot/imported/iskelet_rogue_skeleton_texture.png-ec89d1525d22696c3af1f3f3b70efc98.ctex"
+path.s3tc="res://.godot/imported/iskelet_rogue_skeleton_texture.png-ec89d1525d22696c3af1f3f3b70efc98.s3tc.ctex"
+path.etc2="res://.godot/imported/iskelet_rogue_skeleton_texture.png-ec89d1525d22696c3af1f3f3b70efc98.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "400289d5d3996af6faa726bf80fa2011"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Canavarlar/kaykit/iskelet_rogue_skeleton_texture.png"
-dest_files=["res://.godot/imported/iskelet_rogue_skeleton_texture.png-ec89d1525d22696c3af1f3f3b70efc98.ctex"]
+dest_files=["res://.godot/imported/iskelet_rogue_skeleton_texture.png-ec89d1525d22696c3af1f3f3b70efc98.s3tc.ctex", "res://.godot/imported/iskelet_rogue_skeleton_texture.png-ec89d1525d22696c3af1f3f3b70efc98.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

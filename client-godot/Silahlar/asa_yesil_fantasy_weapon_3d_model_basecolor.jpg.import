@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dcq015h2g6jg4"
-path="res://.godot/imported/asa_yesil_fantasy_weapon_3d_model_basecolor.jpg-c4d1e4f37285d040c2c54f8fec17d5c2.ctex"
+path.s3tc="res://.godot/imported/asa_yesil_fantasy_weapon_3d_model_basecolor.jpg-c4d1e4f37285d040c2c54f8fec17d5c2.s3tc.ctex"
+path.etc2="res://.godot/imported/asa_yesil_fantasy_weapon_3d_model_basecolor.jpg-c4d1e4f37285d040c2c54f8fec17d5c2.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "df090071a2e838076b1a8289f85e15fc"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Silahlar/asa_yesil_fantasy_weapon_3d_model_basecolor.jpg"
-dest_files=["res://.godot/imported/asa_yesil_fantasy_weapon_3d_model_basecolor.jpg-c4d1e4f37285d040c2c54f8fec17d5c2.ctex"]
+dest_files=["res://.godot/imported/asa_yesil_fantasy_weapon_3d_model_basecolor.jpg-c4d1e4f37285d040c2c54f8fec17d5c2.s3tc.ctex", "res://.godot/imported/asa_yesil_fantasy_weapon_3d_model_basecolor.jpg-c4d1e4f37285d040c2c54f8fec17d5c2.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

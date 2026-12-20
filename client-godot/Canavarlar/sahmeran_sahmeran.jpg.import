@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d4a3t4uy6cyfs"
-path="res://.godot/imported/sahmeran_sahmeran.jpg-0e80d59b8221037d582a234ab34ec5ae.ctex"
+path.s3tc="res://.godot/imported/sahmeran_sahmeran.jpg-0e80d59b8221037d582a234ab34ec5ae.s3tc.ctex"
+path.etc2="res://.godot/imported/sahmeran_sahmeran.jpg-0e80d59b8221037d582a234ab34ec5ae.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "f6cb2acfb3ac27fed2736ad4f03138d4"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Canavarlar/sahmeran_sahmeran.jpg"
-dest_files=["res://.godot/imported/sahmeran_sahmeran.jpg-0e80d59b8221037d582a234ab34ec5ae.ctex"]
+dest_files=["res://.godot/imported/sahmeran_sahmeran.jpg-0e80d59b8221037d582a234ab34ec5ae.s3tc.ctex", "res://.godot/imported/sahmeran_sahmeran.jpg-0e80d59b8221037d582a234ab34ec5ae.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

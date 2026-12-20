@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://db784tuoyhcgq"
-path="res://.godot/imported/hancer_titan_81d712ff-69d2-44c7-8a70-2ce30afcea7e_basecolor.jpg-29305759b53459adbd713ca04dabb94a.ctex"
+path.s3tc="res://.godot/imported/hancer_titan_81d712ff-69d2-44c7-8a70-2ce30afcea7e_basecolor.jpg-29305759b53459adbd713ca04dabb94a.s3tc.ctex"
+path.etc2="res://.godot/imported/hancer_titan_81d712ff-69d2-44c7-8a70-2ce30afcea7e_basecolor.jpg-29305759b53459adbd713ca04dabb94a.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "9653125376ccc224a02af7fe21f9d0c7"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Silahlar/hancer_titan_81d712ff-69d2-44c7-8a70-2ce30afcea7e_basecolor.jpg"
-dest_files=["res://.godot/imported/hancer_titan_81d712ff-69d2-44c7-8a70-2ce30afcea7e_basecolor.jpg-29305759b53459adbd713ca04dabb94a.ctex"]
+dest_files=["res://.godot/imported/hancer_titan_81d712ff-69d2-44c7-8a70-2ce30afcea7e_basecolor.jpg-29305759b53459adbd713ca04dabb94a.s3tc.ctex", "res://.godot/imported/hancer_titan_81d712ff-69d2-44c7-8a70-2ce30afcea7e_basecolor.jpg-29305759b53459adbd713ca04dabb94a.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

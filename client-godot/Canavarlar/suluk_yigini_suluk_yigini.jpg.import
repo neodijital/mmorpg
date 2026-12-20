@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b530yuvhdvxbh"
-path="res://.godot/imported/suluk_yigini_suluk_yigini.jpg-ce4a61e950926ee090cdd398ca02ea85.ctex"
+path.s3tc="res://.godot/imported/suluk_yigini_suluk_yigini.jpg-ce4a61e950926ee090cdd398ca02ea85.s3tc.ctex"
+path.etc2="res://.godot/imported/suluk_yigini_suluk_yigini.jpg-ce4a61e950926ee090cdd398ca02ea85.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "8cea662db63fc920cdfe1db6c168a923"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Canavarlar/suluk_yigini_suluk_yigini.jpg"
-dest_files=["res://.godot/imported/suluk_yigini_suluk_yigini.jpg-ce4a61e950926ee090cdd398ca02ea85.ctex"]
+dest_files=["res://.godot/imported/suluk_yigini_suluk_yigini.jpg-ce4a61e950926ee090cdd398ca02ea85.s3tc.ctex", "res://.godot/imported/suluk_yigini_suluk_yigini.jpg-ce4a61e950926ee090cdd398ca02ea85.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ll7384fthanr"
-path="res://.godot/imported/kilic_sovalye_0.jpg-79bcdd12557aad52ce58930ee0623a11.ctex"
+path.s3tc="res://.godot/imported/kilic_sovalye_0.jpg-79bcdd12557aad52ce58930ee0623a11.s3tc.ctex"
+path.etc2="res://.godot/imported/kilic_sovalye_0.jpg-79bcdd12557aad52ce58930ee0623a11.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "ff5c394968d615960ea149705ab041c1"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Silahlar/kilic_sovalye_0.jpg"
-dest_files=["res://.godot/imported/kilic_sovalye_0.jpg-79bcdd12557aad52ce58930ee0623a11.ctex"]
+dest_files=["res://.godot/imported/kilic_sovalye_0.jpg-79bcdd12557aad52ce58930ee0623a11.s3tc.ctex", "res://.godot/imported/kilic_sovalye_0.jpg-79bcdd12557aad52ce58930ee0623a11.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

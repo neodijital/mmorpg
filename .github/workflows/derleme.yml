@@ -1,4 +1,4 @@
-# İstemci derleme kontrolü: client-godot/ değişen her PR'da C# kodunu derler (APK üretmez, ~1-2 dk).
+# İstemci derleme kontrolü: client-godot/ değişen her PR'da 3B doku ayarlarını denetler ve C# kodunu derler (APK üretmez, ~1-2 dk).
 # Derlenmeyen kod main'e birleşmeden görülsün diye. APK yalnız main'e birleşince apk.yml ile derlenir.
 name: İstemci derleme kontrolü
 
@@ -10,7 +10,9 @@ on:
       - "client-godot/*.sln"
       - "client-godot/project.godot"
       - "client-godot/export_presets.cfg"
+      - "client-godot/**/*.import"
       - ".github/workflows/derleme.yml"
+      - ".github/scripts/doku-denetim.py"
   workflow_dispatch:
 
 permissions:
@@ -27,7 +29,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: client-godot   # yalnız istemci; görseller dahil ama sunucu/araçlar inmez
+          sparse-checkout: |   # yalnız istemci (görseller dahil) ve denetim betikleri; sunucu/araçlar inmez
+            client-godot
+            .github/scripts
 
       # Sürüm: adı yalnız project.godot'ta; kod project.godot'ta ve export_presets.cfg'de aynı olmalı
       # (editörden telefona kurarken Android kodu ön ayardan okur).
@@ -38,6 +42,10 @@ jobs:
           B=$(sed -n 's/^version\/code=\([0-9]*\)/\1/p' export_presets.cfg)
           echo "project.godot $A, export_presets.cfg $B"
           if [ -z "$A" ] || [ "$A" != "$B" ]; then echo "::error::Sürüm kodu uyuşmuyor: project.godot config/version_code=$A, export_presets.cfg version/code=$B"; exit 1; fi
+
+      # 3B dokular mipmapli ve VRAM sıkıştırmalı mı (kayıpsız doku telefonda belleği ve APK'yı şişirir).
+      - name: Doku içe aktarma ayarları
+        run: python3 .github/scripts/doku-denetim.py client-godot
 
       - uses: actions/setup-dotnet@v4
         with:

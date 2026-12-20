@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ce8d6mbo002w7"
-path="res://.godot/imported/topuz_valor_8b0b1ea1-3880-4021-ae0e-3ef5b03c63f9_basecolor.jpg-8b95de558832c415436b3e068565e537.ctex"
+path.s3tc="res://.godot/imported/topuz_valor_8b0b1ea1-3880-4021-ae0e-3ef5b03c63f9_basecolor.jpg-8b95de558832c415436b3e068565e537.s3tc.ctex"
+path.etc2="res://.godot/imported/topuz_valor_8b0b1ea1-3880-4021-ae0e-3ef5b03c63f9_basecolor.jpg-8b95de558832c415436b3e068565e537.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "3e06eae26d28c27f4cffac101ce55291"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Silahlar/topuz_valor_8b0b1ea1-3880-4021-ae0e-3ef5b03c63f9_basecolor.jpg"
-dest_files=["res://.godot/imported/topuz_valor_8b0b1ea1-3880-4021-ae0e-3ef5b03c63f9_basecolor.jpg-8b95de558832c415436b3e068565e537.ctex"]
+dest_files=["res://.godot/imported/topuz_valor_8b0b1ea1-3880-4021-ae0e-3ef5b03c63f9_basecolor.jpg-8b95de558832c415436b3e068565e537.s3tc.ctex", "res://.godot/imported/topuz_valor_8b0b1ea1-3880-4021-ae0e-3ef5b03c63f9_basecolor.jpg-8b95de558832c415436b3e068565e537.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

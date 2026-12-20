@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dx0bw7dh0cidm"
-path="res://.godot/imported/topuz_buz_0.jpg-fc7f48f3b5d3dd0f41ba04d530f10293.ctex"
+path.s3tc="res://.godot/imported/topuz_buz_0.jpg-fc7f48f3b5d3dd0f41ba04d530f10293.s3tc.ctex"
+path.etc2="res://.godot/imported/topuz_buz_0.jpg-fc7f48f3b5d3dd0f41ba04d530f10293.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "066d3564a0f265f8226575e34648de78"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Silahlar/topuz_buz_0.jpg"
-dest_files=["res://.godot/imported/topuz_buz_0.jpg-fc7f48f3b5d3dd0f41ba04d530f10293.ctex"]
+dest_files=["res://.godot/imported/topuz_buz_0.jpg-fc7f48f3b5d3dd0f41ba04d530f10293.s3tc.ctex", "res://.godot/imported/topuz_buz_0.jpg-fc7f48f3b5d3dd0f41ba04d530f10293.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

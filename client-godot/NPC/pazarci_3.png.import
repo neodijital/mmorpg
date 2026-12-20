@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b6awqyf207tcs"
-path="res://.godot/imported/pazarci_3.png-c466f44bce8d5763ab9a5f81502dd894.ctex"
+path.s3tc="res://.godot/imported/pazarci_3.png-c466f44bce8d5763ab9a5f81502dd894.s3tc.ctex"
+path.etc2="res://.godot/imported/pazarci_3.png-c466f44bce8d5763ab9a5f81502dd894.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "147219bd06fd86a861a34f77d4f60f06"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://NPC/pazarci_3.png"
-dest_files=["res://.godot/imported/pazarci_3.png-c466f44bce8d5763ab9a5f81502dd894.ctex"]
+dest_files=["res://.godot/imported/pazarci_3.png-c466f44bce8d5763ab9a5f81502dd894.s3tc.ctex", "res://.godot/imported/pazarci_3.png-c466f44bce8d5763ab9a5f81502dd894.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ieecamc1tt5r"
-path="res://.godot/imported/tuccar_Ch40_hair_albedo.png-fa82dfe2f1fea4b126cff9b08151fc74.ctex"
+path.s3tc="res://.godot/imported/tuccar_Ch40_hair_albedo.png-fa82dfe2f1fea4b126cff9b08151fc74.s3tc.ctex"
+path.etc2="res://.godot/imported/tuccar_Ch40_hair_albedo.png-fa82dfe2f1fea4b126cff9b08151fc74.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "da3146e3a0bcba768aa4e8ec84ea7470"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://NPC/tuccar_Ch40_hair_albedo.png"
-dest_files=["res://.godot/imported/tuccar_Ch40_hair_albedo.png-fa82dfe2f1fea4b126cff9b08151fc74.ctex"]
+dest_files=["res://.godot/imported/tuccar_Ch40_hair_albedo.png-fa82dfe2f1fea4b126cff9b08151fc74.s3tc.ctex", "res://.godot/imported/tuccar_Ch40_hair_albedo.png-fa82dfe2f1fea4b126cff9b08151fc74.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

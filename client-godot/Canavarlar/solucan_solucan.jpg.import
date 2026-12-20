@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bott865dijw34"
-path="res://.godot/imported/solucan_solucan.jpg-26c7108ca70d88398b898059c52b83cd.ctex"
+path.s3tc="res://.godot/imported/solucan_solucan.jpg-26c7108ca70d88398b898059c52b83cd.s3tc.ctex"
+path.etc2="res://.godot/imported/solucan_solucan.jpg-26c7108ca70d88398b898059c52b83cd.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "e1ae29475e7af92ded590d3941f0eb31"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Canavarlar/solucan_solucan.jpg"
-dest_files=["res://.godot/imported/solucan_solucan.jpg-26c7108ca70d88398b898059c52b83cd.ctex"]
+dest_files=["res://.godot/imported/solucan_solucan.jpg-26c7108ca70d88398b898059c52b83cd.s3tc.ctex", "res://.godot/imported/solucan_solucan.jpg-26c7108ca70d88398b898059c52b83cd.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

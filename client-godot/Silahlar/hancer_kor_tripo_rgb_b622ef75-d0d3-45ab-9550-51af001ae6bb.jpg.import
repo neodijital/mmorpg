@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ibn8y0pym0hc"
-path="res://.godot/imported/hancer_kor_tripo_rgb_b622ef75-d0d3-45ab-9550-51af001ae6bb.jpg-adbee54f37a11f7e9d3d6109416cb2be.ctex"
+path.s3tc="res://.godot/imported/hancer_kor_tripo_rgb_b622ef75-d0d3-45ab-9550-51af001ae6bb.jpg-adbee54f37a11f7e9d3d6109416cb2be.s3tc.ctex"
+path.etc2="res://.godot/imported/hancer_kor_tripo_rgb_b622ef75-d0d3-45ab-9550-51af001ae6bb.jpg-adbee54f37a11f7e9d3d6109416cb2be.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "e2079584c27d0c96346ca5604367d91e"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Silahlar/hancer_kor_tripo_rgb_b622ef75-d0d3-45ab-9550-51af001ae6bb.jpg"
-dest_files=["res://.godot/imported/hancer_kor_tripo_rgb_b622ef75-d0d3-45ab-9550-51af001ae6bb.jpg-adbee54f37a11f7e9d3d6109416cb2be.ctex"]
+dest_files=["res://.godot/imported/hancer_kor_tripo_rgb_b622ef75-d0d3-45ab-9550-51af001ae6bb.jpg-adbee54f37a11f7e9d3d6109416cb2be.s3tc.ctex", "res://.godot/imported/hancer_kor_tripo_rgb_b622ef75-d0d3-45ab-9550-51af001ae6bb.jpg-adbee54f37a11f7e9d3d6109416cb2be.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

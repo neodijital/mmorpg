@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cjbua537kl1uq"
-path="res://.godot/imported/asa_buz_0.jpg-14f5ce146f70496f2f6a81b7d7702f61.ctex"
+path.s3tc="res://.godot/imported/asa_buz_0.jpg-14f5ce146f70496f2f6a81b7d7702f61.s3tc.ctex"
+path.etc2="res://.godot/imported/asa_buz_0.jpg-14f5ce146f70496f2f6a81b7d7702f61.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "4015eeffd516443010af88039ed5e0a6"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Silahlar/asa_buz_0.jpg"
-dest_files=["res://.godot/imported/asa_buz_0.jpg-14f5ce146f70496f2f6a81b7d7702f61.ctex"]
+dest_files=["res://.godot/imported/asa_buz_0.jpg-14f5ce146f70496f2f6a81b7d7702f61.s3tc.ctex", "res://.godot/imported/asa_buz_0.jpg-14f5ce146f70496f2f6a81b7d7702f61.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

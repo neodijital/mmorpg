@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://1ssspitsnej8"
-path="res://.godot/imported/agac_ruhu_agac_ruhu.jpg-1c3ce2b744e23cf5ea301bfa8a55e8ec.ctex"
+path.s3tc="res://.godot/imported/agac_ruhu_agac_ruhu.jpg-1c3ce2b744e23cf5ea301bfa8a55e8ec.s3tc.ctex"
+path.etc2="res://.godot/imported/agac_ruhu_agac_ruhu.jpg-1c3ce2b744e23cf5ea301bfa8a55e8ec.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "8d3d8e2e11af174e6178b0b08fda1d43"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Canavarlar/agac_ruhu_agac_ruhu.jpg"
-dest_files=["res://.godot/imported/agac_ruhu_agac_ruhu.jpg-1c3ce2b744e23cf5ea301bfa8a55e8ec.ctex"]
+dest_files=["res://.godot/imported/agac_ruhu_agac_ruhu.jpg-1c3ce2b744e23cf5ea301bfa8a55e8ec.s3tc.ctex", "res://.godot/imported/agac_ruhu_agac_ruhu.jpg-1c3ce2b744e23cf5ea301bfa8a55e8ec.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://j3ewltur5tbd"
-path="res://.godot/imported/demirci_Meshy_AI_The_Armored_Blacksmith_20260607_texture.jpg-39470bb43c204ca883da1096c1c0e65c.ctex"
+path.s3tc="res://.godot/imported/demirci_Meshy_AI_The_Armored_Blacksmith_20260607_texture.jpg-39470bb43c204ca883da1096c1c0e65c.s3tc.ctex"
+path.etc2="res://.godot/imported/demirci_Meshy_AI_The_Armored_Blacksmith_20260607_texture.jpg-39470bb43c204ca883da1096c1c0e65c.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "612e8890acd35e45f19cfca538e43e41"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://NPC/demirci_Meshy_AI_The_Armored_Blacksmith_20260607_texture.jpg"
-dest_files=["res://.godot/imported/demirci_Meshy_AI_The_Armored_Blacksmith_20260607_texture.jpg-39470bb43c204ca883da1096c1c0e65c.ctex"]
+dest_files=["res://.godot/imported/demirci_Meshy_AI_The_Armored_Blacksmith_20260607_texture.jpg-39470bb43c204ca883da1096c1c0e65c.s3tc.ctex", "res://.godot/imported/demirci_Meshy_AI_The_Armored_Blacksmith_20260607_texture.jpg-39470bb43c204ca883da1096c1c0e65c.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

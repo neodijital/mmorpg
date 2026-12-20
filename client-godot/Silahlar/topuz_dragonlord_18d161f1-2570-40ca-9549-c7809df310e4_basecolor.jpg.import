@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://be7h3rfxwkp7q"
-path="res://.godot/imported/topuz_dragonlord_18d161f1-2570-40ca-9549-c7809df310e4_basecolor.jpg-9045369a1da5200476038fc8bb829c13.ctex"
+path.s3tc="res://.godot/imported/topuz_dragonlord_18d161f1-2570-40ca-9549-c7809df310e4_basecolor.jpg-9045369a1da5200476038fc8bb829c13.s3tc.ctex"
+path.etc2="res://.godot/imported/topuz_dragonlord_18d161f1-2570-40ca-9549-c7809df310e4_basecolor.jpg-9045369a1da5200476038fc8bb829c13.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "34a20d1924a1ede511b63778e7f61abd"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Silahlar/topuz_dragonlord_18d161f1-2570-40ca-9549-c7809df310e4_basecolor.jpg"
-dest_files=["res://.godot/imported/topuz_dragonlord_18d161f1-2570-40ca-9549-c7809df310e4_basecolor.jpg-9045369a1da5200476038fc8bb829c13.ctex"]
+dest_files=["res://.godot/imported/topuz_dragonlord_18d161f1-2570-40ca-9549-c7809df310e4_basecolor.jpg-9045369a1da5200476038fc8bb829c13.s3tc.ctex", "res://.godot/imported/topuz_dragonlord_18d161f1-2570-40ca-9549-c7809df310e4_basecolor.jpg-9045369a1da5200476038fc8bb829c13.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
