@@ -2,21 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ra1b8tp8fu7t"
-path.s3tc="res://.godot/imported/savasci_insan_medieval_knight_3d_model_basecolor.jpg-ac914fef3c0ad0a5aeb2e94f4a940544.s3tc.ctex"
-path.etc2="res://.godot/imported/savasci_insan_medieval_knight_3d_model_basecolor.jpg-ac914fef3c0ad0a5aeb2e94f4a940544.etc2.ctex"
+uid="uid://bg0po8j83qfve"
+path.s3tc="res://.godot/imported/buyucu_insan_buyucu_tripo.jpg-d28c7718bd054bda7936369d000695e7.s3tc.ctex"
+path.etc2="res://.godot/imported/buyucu_insan_buyucu_tripo.jpg-d28c7718bd054bda7936369d000695e7.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "3917519cc97f578b34eeb245f3c2e4f4"
+"md5": "2ab4dc0a6d80c5e1c995735a556cc418"
 }
 
 [deps]
 
-source_file="res://Karakterler/savasci_insan_medieval_knight_3d_model_basecolor.jpg"
-dest_files=["res://.godot/imported/savasci_insan_medieval_knight_3d_model_basecolor.jpg-ac914fef3c0ad0a5aeb2e94f4a940544.s3tc.ctex", "res://.godot/imported/savasci_insan_medieval_knight_3d_model_basecolor.jpg-ac914fef3c0ad0a5aeb2e94f4a940544.etc2.ctex"]
+source_file="res://Karakterler/buyucu_insan_buyucu_tripo.jpg"
+dest_files=["res://.godot/imported/buyucu_insan_buyucu_tripo.jpg-d28c7718bd054bda7936369d000695e7.s3tc.ctex", "res://.godot/imported/buyucu_insan_buyucu_tripo.jpg-d28c7718bd054bda7936369d000695e7.etc2.ctex"]
 
 [params]
 

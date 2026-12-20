@@ -20,6 +20,12 @@ if len(ms) > 1: bpy.ops.object.join()
 o = bpy.context.view_layer.objects.active
 bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 me = o.data
+# Tripo'nun yeniden dokulanmış modellerinde iki UV katmanı gelir: doku ikincisine (…_NewUVMap) göredir. Onu bırak.
+if len(me.uv_layers) > 1:
+    keep = next((u.name for u in me.uv_layers if u.name.endswith('NewUVMap')), me.uv_layers[-1].name)
+    for n in [u.name for u in me.uv_layers if u.name != keep]: me.uv_layers.remove(me.uv_layers[n])
+    me.uv_layers[keep].active = True; me.uv_layers[keep].active_render = True
+    print('UV', keep)
 
 def inbox(p, b): return b[0] <= p.x <= b[1] and b[2] <= p.y <= b[3] and b[4] <= p.z <= b[5]
 def online(p, c):
