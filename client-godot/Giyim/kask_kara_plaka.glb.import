@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dagk17s30d47b"
-path="res://.godot/imported/zirh_gumus_plaka.glb-e6d893fc0e31d33ee80a8381cd75f80c.scn"
+uid="uid://d1l8oyrtixrhu"
+path="res://.godot/imported/kask_kara_plaka.glb-b04cfd25a8e42702636f519393f7ca9c.scn"
 
 [deps]
 
-source_file="res://Giyim/zirh_gumus_plaka.glb"
-dest_files=["res://.godot/imported/zirh_gumus_plaka.glb-e6d893fc0e31d33ee80a8381cd75f80c.scn"]
+source_file="res://Giyim/kask_kara_plaka.glb"
+dest_files=["res://.godot/imported/kask_kara_plaka.glb-b04cfd25a8e42702636f519393f7ca9c.scn"]
 
 [params]
 
