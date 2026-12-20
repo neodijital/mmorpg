@@ -2,21 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cygjc8pgos57n"
-path.s3tc="res://.godot/imported/zirh_kara_plaka_zirh_low_set.jpg-7f26a31da8512df08517ff95a4b60434.s3tc.ctex"
-path.etc2="res://.godot/imported/zirh_kara_plaka_zirh_low_set.jpg-7f26a31da8512df08517ff95a4b60434.etc2.ctex"
+uid="uid://bmkg6drvq40kk"
+path.s3tc="res://.godot/imported/zirh_buyucu_deri_zirh_buyucu_deri.jpg-c3984f9e22b328ec2061c7829e423a21.s3tc.ctex"
+path.etc2="res://.godot/imported/zirh_buyucu_deri_zirh_buyucu_deri.jpg-c3984f9e22b328ec2061c7829e423a21.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "dd661b56060c31cdfa97b65ac5fcce51"
+"md5": "0d615c87536f891537388c6b140b4607"
 }
 
 [deps]
 
-source_file="res://Giyim/zirh_kara_plaka_zirh_low_set.jpg"
-dest_files=["res://.godot/imported/zirh_kara_plaka_zirh_low_set.jpg-7f26a31da8512df08517ff95a4b60434.s3tc.ctex", "res://.godot/imported/zirh_kara_plaka_zirh_low_set.jpg-7f26a31da8512df08517ff95a4b60434.etc2.ctex"]
+source_file="res://Giyim/zirh_buyucu_deri_zirh_buyucu_deri.jpg"
+dest_files=["res://.godot/imported/zirh_buyucu_deri_zirh_buyucu_deri.jpg-c3984f9e22b328ec2061c7829e423a21.s3tc.ctex", "res://.godot/imported/zirh_buyucu_deri_zirh_buyucu_deri.jpg-c3984f9e22b328ec2061c7829e423a21.etc2.ctex"]
 
 [params]
 

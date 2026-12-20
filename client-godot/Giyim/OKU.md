@@ -53,9 +53,19 @@ Gövde zırhı iskeletsiz bir model de olabilir (göğüslük + etek gibi ayrı 
 kemiklerine (kalça, omurga, boyun, omuz, kol, uyluk) o anda bağlanır ve karakterin **üstüne** giyilir (gövde gizlenmez).
 Araç: `tools/meshy/zirh_kit.py -- <ayar.json> <Giyim/model.glb>` (parçaları karakterin dinlenme pozundaki kutulara
 yerleştirir). İlk örnek: `zirh_kara_plaka` (Yavuz'un "low armor set"i), ayarlar `tools/meshy/zirh_kit/kara_plaka.json`.
-0.105.1: Yavuz seti gümüş istedi; dört dokunun (`*_kara_plaka_*_low_set.jpg`) metal kısımları
+0.105.1: Yavuz seti gümüş istedi; dört dokunun (`*_kara_plaka_*_low_set.jpg`; 0.108.0'dan beri kask ve zırhta `*_kara_plaka_*_kara_plaka.jpg`) metal kısımları
 `tools/meshy/doku_gumus.py` ile gümüşe çevrildi (adlar "kara_plaka" kaldı). Dikkat: oyunun karakter stili dokuyu
 belirgin açar, bu yüzden gümüş doku koyu-orta gri yapılır (açık gri oyunda beyaz görünür).
+0.108.0: Savaşçı miğferi büyüktü (genişlik 0,30 m, baş kutusu insanda ~0,19 m): **miğfer genişliği 0,235 m** (başlık 0,25)
+olsun; gövde zırhı kutuları daraltıldı (göğüslük ±0,28). Aynı yolla Çevik (`*_cevik_plaka`, gümüş) ve Büyücü
+(`*_buyucu_deri`, deri) setleri eklendi; ayarlar `tools/meshy/zirh_kit/cevik_plaka.json` ve `buyucu_deri.json`
+(içlerinde sayfa bölgeleri ve parça ayarları da yazılı). Hazır set sayfası adımları: FBX → glb, `kit_bolge.py`
+(bölgelere ayır, kırıntıları at), `cift_ayir.py` (eldiven/çizme çifti), gerekirse `ust_uste.py` (dizliği çizmenin
+üstüne), sonra `giyim_parca.py` ve `zirh_kit.py`. Sayfadaki eldiven eğikse `"pca":1` ekle; avuç yukarı geldiyse
+`"isaret":[1,-1]`. Miğfer yüzü kapatıyorsa `"kaydir":[0,0,0.02]` gibi yukarı al. Doku adı artık modelin adı
+(`<model>_<model>.jpg`); yeni doku içe aktarılınca `compress/mode=2` yap.
+Deneme: `--oto-test --giyim-vitrin=sinif:cevik,kask:...,zirh:...,eldiven:...,cizme:...` (sinif: cevik, buyucu, saglikci;
+yazılmazsa Savaşçı).
 Eldiven soketinin +X'i elin dinlenme pozundaki yönüne döner (A-pozunda kol aşağı iner), uzun kolluklu eldiven önkola oturur.
 
 ## Tripo'dan giyim parçası (kask, eldiven, çizme)
