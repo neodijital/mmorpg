@@ -220,6 +220,9 @@ public partial class GameUI : CanvasLayer
         _msgBox.MoveToFront();
     }
 
+    /// Görünen kısa bildirimin yazısı (görünmüyorsa boş). Testler için.
+    public string ToastText => _toast.Visible ? _toast.Text : "";
+
     public void Toast(string text, double seconds = 3)
     {
         _toast.Text = text;

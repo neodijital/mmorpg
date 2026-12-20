@@ -22,7 +22,7 @@ public partial class HavaParcacik : Node3D
     public static HavaParcacik Instance { get; private set; }
 
     /// Karışımlı (katkısız) parçacığın saydamlık çarpanı. Mobile çizici saydamı doğrusal renkte karıştırır; açık renkli
-    /// toz/kül koyu zeminde Compatibility'dekinden belirgin daha opak görünüyordu (0.103.0 ölçümü, Kızıl Kanyon).
+    /// toz/kül koyu zeminde Compatibility'dekinden belirgin daha opak görünüyordu (0.104.0 ölçümü, Kızıl Kanyon).
     /// Vulkan'ı olmayan telefonda (Compatibility'ye düşülünce) eski görünüm: 1.
     static float KarisimAlfa => GraphicsQuality.OpenGlGeriDustu ? 1f : 0.6f;
 

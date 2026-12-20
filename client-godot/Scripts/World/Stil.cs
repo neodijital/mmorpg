@@ -416,7 +416,7 @@ public partial class StilOrtam : Node3D
     /// ekrana sRGB'de eklendiği için sahne gerçek değerinden ~%30 parlak görünüyordu (Orta ve Yüksek'te; Düşük'te gölge
     /// yok, o fark yoktu). Mobile ışığı doğru topluyor; oyuncunun alıştığı parlaklık için güneş bu oranda güçlenir.
     /// Vulkan'ı olmayan telefonda (Compatibility'ye düşülünce) gölgeli kademede eski davranış sürdüğü için çarpan 1.
-    /// 1,5: 5 bölgede Compatibility/Orta ile Mobile'ın ortalama parlaklığı karşılaştırılarak seçildi (0.103.0).
+    /// 1,5: 5 bölgede Compatibility/Orta ile Mobile'ın ortalama parlaklığı karşılaştırılarak seçildi (0.104.0).
     public const float MobileGunesCarpani = 1.5f;
 
     static float GunesCarpani =>

@@ -5,10 +5,14 @@
 // 1. İlk girişte ölçüm: kademe hiç kaydedilmemişse (Settings.HasGraphicsLevel) oyuncu dünyaya ilk girdiğinde, bütün
 //    haritalar kurulduktan sonra Yüksek kademe geçici uygulanır; ilk 3 sn atlanır, 6 sn ölçülür. 50 FPS üstü Yüksek,
 //    35-50 Orta, altı Düşük. Sonuç kaydedilir; oyuncu Ayarlar'dan seçerse onun seçimi geçerli.
-//    Otomatik seçilmiş kademe başka çizicide ölçülmüşse (0.103.0'da Compatibility → Mobile) bir kez yeniden ölçülür.
+//    Otomatik seçilmiş kademe başka çizicide ölçülmüşse (0.104.0'da Compatibility → Mobile) bir kez yeniden ölçülür.
 // 2. Düşük FPS: oyunda son 30 sn'nin ortalaması hedefin (Engine.MaxFps) %80'inin altındaysa "grafiği düşürelim mi?".
 //    Haritaya girişten / bekleme perdesinden sonraki ilk 20 sn, arka planda geçen süre ve yükleme takılmaları sayılmaz.
-// 3. Isınma (Android 10+): PowerManager.getCurrentThermalStatus 15 sn'de bir okunur; "orta" (2) ve üstünde aynı soru.
+// 3. Isınma (Android 10+): PowerManager.getCurrentThermalStatus 15 sn'de bir okunur.
+//    "Isınınca otomatik düşür" açıkken (Settings.IsinmaOto, varsayılan): durum 2 ve üstünde soru sormadan 3B ölçek her
+//    okumada 0,1 iner (en az 0,6); 3 ve üstünde FPS 30'a çekilir. Durum 0-1'de 60 sn kalınca her okumada 0,1 geri
+//    çıkılır (FPS tavanı ilk adımda kalkar), oyuncunun kademesine varınca sınır silinir. Kayıtlı kademe değişmez
+//    (GraphicsQuality.TermalSinir). Kapalıyken eski davranış: "orta" (2) ve üstünde düşürme sorusu.
 // Soru oyun oturumu başına (uygulama açıkken) en çok bir kez sorulur; Düşük'teyken sorulmaz.
 // Otomatik testlerde (--oto-test) kapalıdır; --grafik-oto açar (DevAutomation → GrafikOtoTest).
 
@@ -31,10 +35,18 @@ public partial class GrafikIzleyici : Node
     // Isınma
     const double IsiAralik = 15.0;
     const int IsiEsik = 2;             // THERMAL_STATUS_MODERATE
+    const int AgirEsik = 3;            // THERMAL_STATUS_SEVERE: FPS tavanı
+    const float OlcekAdim = 0.1f, MinOlcek = 0.6f;
+    const int IsiFps = 30;
+    const double SerinBekle = 60.0;    // durum 0-1'de bu kadar kalınca geri dönüş başlar
+    public const string IsiNotu = "Telefon ısındı, grafik geçici olarak düşürüldü";
+    public const string DonusNotu = "Telefon soğudu, grafik eski haline döndü";
 
     /// Deneme için: ölçülen FPS'in yerine geçer / termal durumu taklit eder (yalnız --grafik-oto).
     public static float? TestFps;
     public static int? TestIsi;
+    /// Deneme için: termal okuma aralığı (sn); null = 15 sn.
+    public static double? TestIsiAralik;
 
     enum Olcum { Yok, Bekliyor, Isiniyor, Olcuyor }
     Olcum _olcum = Olcum.Yok;
@@ -53,6 +65,11 @@ public partial class GrafikIzleyici : Node
     GodotObject _guc;      // android.os.PowerManager
     bool _isiYok;
     int? _sonHarita;
+    double _serinT;        // ısınma sınırı varken durum 0-1'de geçen süre
+    bool _isiNotu;         // bu düşürmede not gösterildi mi
+
+    /// Isınma sınırı şu an uygulanıyor mu?
+    public static bool SinirVar => GraphicsQuality.TermalOlcek != null || GraphicsQuality.TermalFps != null;
 
     /// İlk girişteki ölçüm bekliyor ya da sürüyor mu?
     public bool OlcumSuruyor => _olcum != Olcum.Yok;
@@ -139,7 +156,11 @@ public partial class GrafikIzleyici : Node
 
         if (_olcum != Olcum.Yok) { OlcumAdim(delta, oyunda, ui); return; }
 
-        if (!oyunda || !_odak || ui.ModalOpen || ui.IsBusy) { Sifirla(); return; }
+        if (!oyunda || !_odak) { Sifirla(); return; }
+        // Isınınca otomatik düşürme pencere/bekleme açıkken de sürer (telefon ısınmaya devam eder).
+        OtoIsiAdim(delta, ui);
+
+        if (ui.ModalOpen || ui.IsBusy) { Sifirla(); return; }
 
         // Harita değişti (geçit, ışınlanma): yeni harita kurulurken takılır, baştan say.
         int? harita = LocalPlayer.Instance != null
@@ -150,8 +171,9 @@ public partial class GrafikIzleyici : Node
         if (_soruBekliyor) { Sor(ui); return; }
         if (_soruldu || GraphicsQuality.Etkin == GraphicsQuality.Level.PilTasarrufu) return;
 
-        FpsAdim(delta);
-        IsiAdim(delta);
+        // Isınma sınırı varken FPS düşüşü ısınmadandır, onu sınır çözer: soru sorulmaz.
+        if (!SinirVar) FpsAdim(delta);
+        if (!Settings.IsinmaOto) IsiAdim(delta);
     }
 
     // ------------------------------------------------------------ ilk girişte ölçüm
@@ -230,14 +252,81 @@ public partial class GrafikIzleyici : Node
         }
     }
 
-    // ------------------------------------------------------------ ısınma (Android)
+    // ------------------------------------------------------------ ısınma: otomatik düşürme
+
+    void OtoIsiAdim(double delta, GameUI ui)
+    {
+        if (!Settings.IsinmaOto)
+        {
+            if (SinirVar) SinirKaldir("anahtar kapandı", null);
+            return;
+        }
+        if (_isiYok && TestIsi == null) return;
+        double aralik = TestIsiAralik ?? IsiAralik;
+        float taban = GraphicsQuality.P.Olcek3D;   // oyuncunun kademesinin ölçeği (sınırsız)
+        float simdi = Mathf.Min(GraphicsQuality.TermalOlcek ?? taban, taban);
+        if (SinirVar && SonIsi is >= 0 and < IsiEsik)
+        {
+            _serinT += delta;
+            if (_serinT >= SerinBekle)
+            {
+                // Soğudu: bir adım geri, sonraki adım bir okuma aralığı sonra. FPS tavanı ilk adımda kalkar.
+                _serinT = SerinBekle - aralik;
+                float ileri = Yuvarla(simdi + OlcekAdim);
+                if (ileri >= taban - 0.001f) { SinirKaldir($"termal durum {SonIsi}", ui); return; }
+                GraphicsQuality.TermalSinir(ileri, null);
+                GD.Print($"[Grafik] termal durum {SonIsi} → geri dönüş: ölçek {ileri:0.00}");
+                return;
+            }
+        }
+        _isiT -= delta;
+        if (_isiT > 0) return;
+        _isiT = aralik;
+        int d = TestIsi ?? IsiOku();
+        SonIsi = d;
+        if (d < 0) return;
+        if (d >= IsiEsik)
+        {
+            _serinT = 0;
+            float yeni = Mathf.Max(MinOlcek, Yuvarla(simdi - OlcekAdim));
+            int? fps = d >= AgirEsik ? IsiFps : GraphicsQuality.TermalFps;
+            if (yeni >= simdi - 0.001f && fps == GraphicsQuality.TermalFps && SinirVar) return;
+            GraphicsQuality.TermalSinir(yeni, fps);
+            GD.Print($"[Grafik] termal durum {d} → ölçek {yeni:0.00}, fps {(fps?.ToString() ?? "kademe")} " +
+                     $"(kayıtlı {GraphicsQuality.Current})");
+            if (!_isiNotu) { _isiNotu = true; ui.Toast(IsiNotu, 5); }
+        }
+    }
+
+    static float Yuvarla(float v) => Mathf.Round(v * 100f) / 100f;
+
+    void SinirKaldir(string neden, GameUI ui)
+    {
+        GraphicsQuality.TermalSinir(null, null);
+        _serinT = 0;
+        if (_isiNotu) ui?.Toast(DonusNotu, 4);
+        _isiNotu = false;
+        GD.Print($"[Grafik] ısınma sınırı kalktı ({neden}) → {GraphicsQuality.Etkin}, ölçek {GraphicsQuality.EtkinOlcek:0.00}");
+    }
+
+    /// Deneme için: ısınma sınırını ve sayaçları sıfırlar.
+    public void IsiSifirla()
+    {
+        if (SinirVar) GraphicsQuality.TermalSinir(null, null);
+        _serinT = 0;
+        _isiNotu = false;
+        _isiT = 0;
+        SonIsi = -1;
+    }
+
+    // ------------------------------------------------------------ ısınma: soru (anahtar kapalıyken)
 
     void IsiAdim(double delta)
     {
         if (_isiYok && TestIsi == null) return;
         _isiT -= delta;
         if (_isiT > 0) return;
-        _isiT = IsiAralik;
+        _isiT = TestIsiAralik ?? IsiAralik;
         int d = TestIsi ?? IsiOku();
         SonIsi = d;
         if (d < 0) return;

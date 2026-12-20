@@ -1986,6 +1986,10 @@ public partial class DevAutomation : Node
         await Wait(0.3);
     }
 
+    /// Oyun saati (_Process delta toplamı): yazılımsal çizimde duvar saatinden yavaş akar; süre ölçen testler bunu kullanır.
+    double _oyunSaati;
+    public override void _Process(double delta) => _oyunSaati += delta;
+
     async Task Wait(double seconds) => await ToSignal(GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
 
     /// Eşya ikonları vitrini: çanta, birkaç eşyanın detay kutusu.
@@ -4226,12 +4230,105 @@ public partial class DevAutomation : Node
         GrafikIzleyici.TestFps = 20f;
         await Soru("dusuk_fps_sorusu", GraphicsQuality.Level.Yuksek, GraphicsQuality.Level.Dengeli);
         GrafikIzleyici.TestFps = 60f;
+        // "Isınınca otomatik düşür" kapalıyken eski davranış: soru.
+        Settings.IsinmaOto = false;
         GrafikIzleyici.TestIsi = 2;
         await Soru("isinma_sorusu", GraphicsQuality.Level.Dengeli, GraphicsQuality.Level.PilTasarrufu);
+        GrafikIzleyici.TestIsi = null;
+
+        await IsinmaOtoTest(ui, gi);
+
         GrafikIzleyici.TestFps = null;
         GrafikIzleyici.TestIsi = null;
+        GrafikIzleyici.TestIsiAralik = null;
         GraphicsQuality.Set(GraphicsQuality.Level.Dengeli);
         GD.Print("[OTO-TEST] BAŞARILI");
+    }
+
+    /// Isınınca otomatik düşür (açık): termal 2 → ölçek 0,1 adımlarla 0,6'ya, soru yok, kayıtlı kademe aynı;
+    /// termal 3 → FPS 30; termal 0 → 60 sn sonra adım adım Yüksek'e dönüş. Okuma aralığı 1 sn'ye kısaltılır.
+    async Task IsinmaOtoTest(GameUI ui, GrafikIzleyici gi)
+    {
+        var vp = GetTree().Root;
+        void Check(bool ok, string what)
+        {
+            GD.Print($"[OTO-TEST] {(ok ? "TAMAM" : "HATA ")} ısınma: {what} (ölçek {vp.Scaling3DScale:0.00}, " +
+                     $"fps {Engine.MaxFps}, kayıtlı {GraphicsQuality.Current})");
+            if (!ok) throw new Exception("ısınma: " + what);
+        }
+        Settings.IsinmaOto = true;
+        GraphicsQuality.Set(GraphicsQuality.Level.Yuksek);
+        gi.SoruSifirla();
+        gi.IsiSifirla();
+        GrafikIzleyici.TestIsiAralik = 1.0;
+        Check(Mathf.IsEqualApprox(vp.Scaling3DScale, 1f) && Engine.MaxFps == 60, "başlangıç Yüksek 1,0 / 60");
+
+        GrafikIzleyici.TestIsi = 2;
+        var adimlar = new System.Collections.Generic.List<float> { vp.Scaling3DScale };
+        bool notGoruldu = false;
+        for (int i = 0; i < 200 && vp.Scaling3DScale > 0.601f; i++)
+        {
+            await Wait(0.1);
+            if (adimlar.Count == 0 || !Mathf.IsEqualApprox(adimlar[^1], vp.Scaling3DScale)) adimlar.Add(vp.Scaling3DScale);
+            if (ui.ToastText == GrafikIzleyici.IsiNotu && !notGoruldu) { notGoruldu = true; await Shot("isinma_not"); }
+        }
+        GD.Print("[OTO-TEST] ısınma adımları: " + string.Join(" → ", adimlar.ConvertAll(a => a.ToString("0.00"))));
+        Check(Mathf.IsEqualApprox(vp.Scaling3DScale, 0.6f), "durum 2'de ölçek 0,6'ya indi");
+        Check(adimlar.Count == 5, "0,1 adımlarla indi (1,0 0,9 0,8 0,7 0,6)");
+        Check(notGoruldu, "ekranda ısınma notu çıktı");
+        Check(ui.MessageTitle == "", "soru sorulmadı");
+        Check(GraphicsQuality.Current == GraphicsQuality.Level.Yuksek && Settings.GraphicsLevel == 2, "kayıtlı kademe değişmedi");
+        Check(Engine.MaxFps == 60, "durum 2'de FPS aynı");
+        await Wait(3);
+        Check(Mathf.IsEqualApprox(vp.Scaling3DScale, 0.6f), "0,6'nın altına inmedi");
+
+        GrafikIzleyici.TestIsi = 3;
+        await Wait(2.5);
+        Check(Engine.MaxFps == 30, "durum 3'te FPS 30");
+        await Shot("isinma_durum3");
+        // Sınır varken kademe değiştirmek sınırı bozmaz.
+        GraphicsQuality.Set(GraphicsQuality.Level.Dengeli);
+        Check(Mathf.IsEqualApprox(vp.Scaling3DScale, 0.6f) && Engine.MaxFps == 30, "kademe değişince sınır sürdü");
+        GraphicsQuality.Set(GraphicsQuality.Level.Yuksek);
+
+        GrafikIzleyici.TestIsi = 0;
+        double t0 = _oyunSaati;
+        await Wait(55);
+        Check(Mathf.IsEqualApprox(vp.Scaling3DScale, 0.6f) && Engine.MaxFps == 30, "soğuduktan 55 sn sonra henüz dönmedi");
+        adimlar.Clear();
+        adimlar.Add(vp.Scaling3DScale);
+        double ilkAdim = -1;
+        for (int i = 0; i < 300 && GrafikIzleyici.SinirVar; i++)
+        {
+            await Wait(0.1);
+            if (ilkAdim < 0 && vp.Scaling3DScale > 0.601f) ilkAdim = _oyunSaati - t0;
+            if (adimlar.Count == 0 || !Mathf.IsEqualApprox(adimlar[^1], vp.Scaling3DScale)) adimlar.Add(vp.Scaling3DScale);
+        }
+        GD.Print($"[OTO-TEST] geri dönüş: ilk adım {ilkAdim:0.0} sn (oyun saati), adımlar " +
+                 string.Join(" → ", adimlar.ConvertAll(a => a.ToString("0.00"))));
+        Check(ilkAdim >= 59 && ilkAdim < 63, "geri dönüş 60 sn sonra başladı");
+        Check(!GrafikIzleyici.SinirVar && Mathf.IsEqualApprox(vp.Scaling3DScale, 1f) && Engine.MaxFps == 60,
+            "adım adım Yüksek'e döndü (1,0 / 60)");
+        Check(adimlar.Count == 5, "0,1 adımlarla döndü");
+        Check(GraphicsQuality.Current == GraphicsQuality.Level.Yuksek, "kayıtlı kademe hâlâ Yüksek");
+
+        // Anahtar kapatılınca sınır hemen kalkar.
+        GrafikIzleyici.TestIsi = 3;
+        for (int i = 0; i < 30 && Engine.MaxFps != 30; i++) await Wait(0.1);
+        Check(GrafikIzleyici.SinirVar, "yeniden ısındı");
+        GrafikIzleyici.TestIsi = null;   // kapalıyken eski soru tetiklenmesin
+        Settings.IsinmaOto = false;
+        await Wait(0.5);
+        Check(!GrafikIzleyici.SinirVar && Mathf.IsEqualApprox(vp.Scaling3DScale, 1f) && Engine.MaxFps == 60,
+            "anahtar kapanınca sınır kalktı");
+        Settings.IsinmaOto = true;
+        ui.Hud.ToggleMenu();
+        await Wait(0.3);
+        ui.Hud.OpenSettings();
+        await Wait(0.5);
+        await Shot("ayarlar_isinma_anahtari");
+        ui.Hud.CloseSettings();
+        await Wait(0.3);
     }
 
     // ------------------------------------------------------------ Demirci: takı birleştirme ve set kartı
