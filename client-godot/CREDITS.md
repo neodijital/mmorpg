@@ -25,6 +25,7 @@ beyaza boyandı; oyunda ikon tipinin renkli zemininin ve çerçevesinin üstünd
 | Simgeler/skill/felbrigg_dodge.svg | [dodge](https://game-icons.net/1x1/felbrigg/dodge.html) | [Felbrigg](https://game-icons.net/1x1/felbrigg/dodge.html) | Geri Sıçrama (cevik) |
 | Simgeler/skill/lorc_ankh.svg | [ankh](https://game-icons.net/1x1/lorc/ankh.html) | [Lorc](http://lorcblog.blogspot.com) | Diriltme (saglikci) |
 | Simgeler/skill/lorc_arrow-cluster.svg | [arrow-cluster](https://game-icons.net/1x1/lorc/arrow-cluster.html) | [Lorc](http://lorcblog.blogspot.com) | Beşli Ok (cevik) |
+| Simgeler/skill/lorc_arrow-flights.svg | [arrow-flights](https://game-icons.net/1x1/lorc/arrow-flights.html) | [Lorc](http://lorcblog.blogspot.com) | Tekli Ok (cevik) |
 | Simgeler/skill/lorc_aura.svg | [aura](https://game-icons.net/1x1/lorc/aura.html) | [Lorc](http://lorcblog.blogspot.com) | Demir İrade (savasci) |
 | Simgeler/skill/lorc_backstab.svg | [backstab](https://game-icons.net/1x1/lorc/backstab.html) | [Lorc](http://lorcblog.blogspot.com) | Arkadan Vuruş (cevik) |
 | Simgeler/skill/lorc_battle-axe.svg | [battle-axe](https://game-icons.net/1x1/lorc/battle-axe.html) | [Lorc](http://lorcblog.blogspot.com) | Kahraman Vuruşu (savasci) |

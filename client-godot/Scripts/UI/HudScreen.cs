@@ -83,6 +83,7 @@ public partial class HudScreen : UiScreen
     IconButton _statsBtn;
     ActionButton _attack;
     IconButton _editBar;
+    IconButton _targetBtn;
     ActionBarEditor _barEditor;
     PanelContainer _aimBar;  // yere atılan büyüde nişan alırken: ne yapılacağı ve İptal
     Label _aimText;
@@ -318,7 +319,7 @@ public partial class HudScreen : UiScreen
         _gameMenu.OnSettings = OpenSettings;
         _gameMenu.OnPhoto = () => { CloseWindows(); FotoModu.Instance?.Ac(); };
 
-        _touch.Blockers.AddRange(new Control[] { _playerPanel, Chat, _topRight, _miniMap, _questTracker, _worldMap, _gameMenu, _death, Popup, _barEditor, _editBar, _modeSwitch, _settings, PartyInvite, _partyInviteBtn, TradeInvite, _tradeBtn, ClanInvite, _clanInviteBtn, FriendInvite, _friendBtn });
+        _touch.Blockers.AddRange(new Control[] { _playerPanel, Chat, _topRight, _miniMap, _questTracker, _worldMap, _gameMenu, _death, Popup, _barEditor, _editBar, _targetBtn, _modeSwitch, _settings, PartyInvite, _partyInviteBtn, TradeInvite, _tradeBtn, ClanInvite, _clanInviteBtn, FriendInvite, _friendBtn });
         _touch.Blockers.Add(PartyFrame);
         foreach (var w in _windows) _touch.Blockers.Add(w);
         _touch.HitBlockers.Add(EventJoin.HitTest);
@@ -473,6 +474,7 @@ public partial class HudScreen : UiScreen
         switch (k.Keycode)
         {
             case Key.Space: pc?.AttackButton(); break;
+            case Key.Z: pc?.SelectNearestEnemy(); break;
             case Key.Key1: UseSlot(0); break;
             case Key.Key2: UseSlot(1); break;
             case Key.Key3: UseSlot(2); break;

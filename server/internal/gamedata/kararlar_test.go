@@ -407,8 +407,9 @@ func TestKarar_PvPDengesi(t *testing.T) {
 	if e := sk["guclu_darbe"].Etkiler; len(e) != 1 || e[0].Tur != FxHealTaken || e[0].Oran != -0.3 || e[0].Sure != 6 {
 		t.Errorf("Güçlü Darbe: iyilestirme_azaltma -0.3, 6 sn olmalı: %+v", e)
 	}
-	if s := sk["guclu_darbe"]; s.Carpan != 1.8 || s.PvpCarpan != 2.5 {
-		t.Errorf("Güçlü Darbe: canavara 1.8, PvP 2.5: %v / %v", s.Carpan, s.PvpCarpan)
+	// Yavuz isteği 20.12.2026: Güçlü Darbe ana skill, saniyede bir; 4 sn'deki 1,8 / 2,5 dörde bölündü.
+	if s := sk["guclu_darbe"]; !s.Ana || s.Bekleme != 1 || s.Carpan != 0.45 || s.PvpCarpan != 0.625 || s.MP != 2 || s.ZirhPayi != 0.25 {
+		t.Errorf("Güçlü Darbe: ana, 1 sn, canavara 0.45, PvP 0.625, 2 MP, zırh payı 0.25: %+v", s)
 	}
 	if c := d.Classes[pb.CharacterClass_CLASS_WARRIOR]; c.ZirhBuyuDirenci != 0.10 {
 		t.Errorf("Savaşçı zirh_buyu_direnci 0.10 olmalı: %v", c.ZirhBuyuDirenci)
@@ -420,8 +421,9 @@ func TestKarar_PvPDengesi(t *testing.T) {
 	if pv.IksirCarpani != 0.45 || pv.KendineIyilestirmeCarpani != 0.6 {
 		t.Errorf("pvp: iksir_carpani 0.45, kendine_iyilestirme_carpani 0.6 olmalı: %v / %v", pv.IksirCarpani, pv.KendineIyilestirmeCarpani)
 	}
-	if s := sk["kutsal_isik"]; s.Carpan != 1.6 || s.PvpCarpan != 2.0 {
-		t.Errorf("Kutsal Işık: canavara 1.6, PvP 2.0: %v / %v", s.Carpan, s.PvpCarpan)
+	// Yavuz isteği 20.12.2026: Kutsal Işık ana skill, saniyede bir; 3 sn'deki 1,6 / 2,0 üçe bölündü.
+	if s := sk["kutsal_isik"]; !s.Ana || s.Bekleme != 1 || s.Carpan != 0.5333 || s.PvpCarpan != 0.6667 {
+		t.Errorf("Kutsal Işık: ana, 1 sn, canavara 0.5333, PvP 0.6667: %v / %v", s.Carpan, s.PvpCarpan)
 	}
 	for kod, cd := range map[string]float64{"atilim": 15, "demir_irade": 45, "isinlanma": 15, "buz_kafesi": 30} {
 		if sk[kod].Bekleme != cd {

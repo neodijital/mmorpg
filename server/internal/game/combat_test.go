@@ -129,20 +129,21 @@ func TestSkillsAndPotion(t *testing.T) {
 	p, _ := join(t, w, 1, "Ayse", 100, 100)
 	m := testMonster(w, "tas_dev", 101, 100)
 	mp := p.MP
+	cost := w.data.Skills["guclu_darbe"].MP
 	w.handleUseSkill(p, &pb.UseSkillRequest{SkillId: "guclu_darbe", TargetId: m.ID})
-	if p.MP != mp-8 || p.target != m.ID {
+	if p.MP != mp-cost || p.target != m.ID {
 		t.Fatal("skill MP harcamalı ve hedef seçmeli")
 	}
 	w.handleUseSkill(p, &pb.UseSkillRequest{SkillId: "guclu_darbe", TargetId: m.ID})
-	if p.MP != mp-8 {
+	if p.MP != mp-cost {
 		t.Fatal("bekleme süresindeyken skill kullanılmamalı")
 	}
 	w.handleUseSkill(p, &pb.UseSkillRequest{SkillId: "yarma"})
-	if p.MP != mp-8 {
+	if p.MP != mp-cost {
 		t.Fatal("seviyesi yetmeyen skill kullanılmamalı")
 	}
 	w.handleUseSkill(p, &pb.UseSkillRequest{SkillId: "ates_topu", TargetId: m.ID})
-	if p.MP != mp-8 {
+	if p.MP != mp-cost {
 		t.Fatal("başka sınıfın skill'i kullanılmamalı")
 	}
 

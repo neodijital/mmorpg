@@ -549,7 +549,7 @@ public static class GameDB
     public static bool IsBow(ItemDef it) => it != null && it.WeaponKind == "yay";
 
     /// Ortak bekleme (sn; genel.yaml → dovus.ortak_bekleme). Eski sunucu göndermiyorsa 0,8.
-    public static float GlobalCooldown => Data != null && Data.GlobalCooldownMs > 0 ? Data.GlobalCooldownMs / 1000f : 0.8f;
+    public static float GlobalCooldown => Data != null && Data.GlobalCooldownMs > 0 ? Data.GlobalCooldownMs / 1000f : 1f;
 
     /// Normal vuruşun menzili: sınıfın menzili; yay takılıyken GameData.bow_range; Güç şartlı silahla Sağlıkçı yakın dövüşür (ClassDef.str_weapon_range).
     public static float AttackRange(CharacterClass c)

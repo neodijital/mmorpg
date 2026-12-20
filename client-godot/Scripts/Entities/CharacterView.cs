@@ -59,6 +59,8 @@ public partial class CharacterView : Node3D
     int _attackIndex;
     bool _builtIn;
     double _actionUntil;
+    double _skillUntil; // skill animasyonu bu ana kadar sürer: normal saldırı onu kesmez
+    const float MaxClipSpeed = 3f;
     bool _dead;
     Vector3 _lastPos;
     float _speed;
@@ -539,8 +541,11 @@ public partial class CharacterView : Node3D
     {
         if (_dead) return;
         string clip = null;
+        // Normal saldırı oynayan skill animasyonunu kesmez (animasyon kilidi; yalnız hasar yazısı çıkar).
+        if (string.IsNullOrEmpty(skillId) && Now < _skillUntil) return;
         if (!string.IsNullOrEmpty(skillId)) clip = GameDB.Skill(skillId)?.Anim;
         else if (Class == CharacterClass.ClassRogue && GameDB.IsBow(GameDB.Item(_weaponId))) clip = "yay_atis";
+        if (!string.IsNullOrEmpty(skillId)) _skillUntil = Now + GameDB.GlobalCooldown;
         if (!HasSkillClip(clip))
         {
             PlayAttack(!string.IsNullOrEmpty(skillId));
@@ -551,8 +556,9 @@ public partial class CharacterView : Node3D
         PlayClip(clip);
     }
 
-    /// Skill klibini vuruş anı olayın geldiği ana denk gelecek şekilde oynatır: klip ortak beklemeden uzunsa vuruştan
-    /// biraz önceden başlar ve kalanı ortak beklemeye sığacak kadar (en çok 2,5 kat) hızlanır. Yalnız görsel.
+    /// Skill klibini vuruş anı olayın geldiği ana denk gelecek şekilde oynatır: klip animasyon kilidinden (ortak
+    /// bekleme, 1 sn) uzunsa vuruştan biraz önceden başlar ve kalanı kilide sığacak kadar (en çok 3 kat) hızlanır;
+    /// böylece sonraki skill basıldığında önceki klip bitmiş olur. Yalnız görsel.
     public void PlayClip(string clip)
     {
         string name = SkillLib + "/" + clip;
@@ -563,9 +569,9 @@ public partial class CharacterView : Node3D
         float start = 0f, speed = 1f;
         if (len > gcd)
         {
-            speed = Mathf.Clamp(len / gcd, 1f, 2.5f);
+            speed = Mathf.Clamp(len / gcd, 1f, MaxClipSpeed);
             start = Mathf.Max(0f, impact - 0.2f * speed); // vuruştan ~0,2 sn (gerçek zaman) önce
-            speed = Mathf.Clamp((len - start) / gcd, 1f, 2.5f);
+            speed = Mathf.Clamp((len - start) / gcd, 1f, MaxClipSpeed);
         }
         _current = name;
         _anim.Play(name, 0.08);

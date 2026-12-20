@@ -470,6 +470,15 @@ func (w *World) spendSkill(p *Player, sk *gamedata.Skill, now time.Time) {
 	cd := time.Duration(sk.Bekleme * float64(time.Second))
 	p.cooldowns[sk.Kod] = now.Add(cd)
 	p.gcdUntil = now.Add(time.Duration(w.data.Genel.Dovus.OrtakBekleme * float64(time.Second)))
+	// Ana skill dışındaki her skill animasyon kilidi boyunca ana skill'den bir vuruş kaybettirir: o vuruş telafi
+	// olarak bu skill'in (ya da hasarsızsa sonraki) ilk hasar vuruşuna eklenir; saniyedeki hasar değişmez.
+	if !sk.Ana && !sk.Duel && w.data.Genel.Dovus.TelafiSuresi > 0 && w.anaSkill(p) != nil {
+		if now.After(p.telafiUntil) {
+			p.telafi = 0
+		}
+		p.telafi = min(p.telafi+1, 2)
+		p.telafiUntil = now.Add(time.Duration(w.data.Genel.Dovus.TelafiSuresi * float64(time.Second)))
+	}
 	p.lastCombat = now
 	p.stateDirty = true
 	if p.conn != nil {

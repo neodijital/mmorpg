@@ -351,7 +351,15 @@ func (w *World) skillHit(p *Player, sk *gamedata.Skill, f foe, now time.Time) {
 			mult = sk.DusukCanCarpan // Ölüm Darbesi
 		}
 		def := f.fighter()
-		amount, kind := rollHit(w.data, w.rng, p.fighter(), def, mult, sk.EkKritik, sk.Element)
+		amount, kind := rollHitZ(w.data, w.rng, p.fighter(), def, mult, sk.EkKritik, sk.Element, sk.ArmorShare())
+		if kind != pb.CombatKind_MISS {
+			if extra, crit := w.takeTelafi(p, f, def, now); extra > 0 {
+				amount += extra
+				if crit {
+					kind = pb.CombatKind_CRIT
+				}
+			}
+		}
 		amount = w.pvpScale(f, amount)
 		w.emitCombatEv(&pb.CombatEvent{AttackerId: p.ID, TargetId: t.ID, SkillId: sk.Kod, Amount: amount, Kind: kind,
 			Resisted: kind != pb.CombatKind_MISS && resistShown(w.data, def.Res.of(sk.Element))}, t.X, t.Z)
@@ -373,6 +381,49 @@ func (w *World) skillHit(p *Player, sk *gamedata.Skill, f foe, now time.Time) {
 		}
 		w.applyEffect(p, t, f.fx(), se, now)
 	}
+}
+
+// anaSkill: oyuncunun şu an basabildiği ana skill (yetenekler.yaml → ana: seviyesi ve silahı tutan); yoksa nil.
+// Düello maçında yok.
+func (w *World) anaSkill(p *Player) *gamedata.Skill {
+	if p.duel != nil {
+		return nil
+	}
+	weapon := w.activeWeapon(p)
+	for _, sk := range w.data.SkillsByClass[p.Class] {
+		if sk.Ana && p.Level >= sk.Seviye && sk.WeaponOK(weapon) {
+			return sk
+		}
+	}
+	return nil
+}
+
+// takeTelafi: bekleyen telafi vuruşlarını (spendSkill) ana skill'in değerleriyle (çarpan, PvP çarpanı, element,
+// zırh payı) ayrı zar atarak hesaplar ve sıfırlar. Iskalanan telafi vuruşu 0 verir (ana skill de ıskalardı).
+func (w *World) takeTelafi(p *Player, f foe, def fighter, now time.Time) (int32, bool) {
+	if p.telafi <= 0 {
+		return 0, false
+	}
+	n := p.telafi
+	p.telafi = 0
+	ana := w.anaSkill(p)
+	if ana == nil || now.After(p.telafiUntil) {
+		return 0, false
+	}
+	mult := ana.Carpan
+	if f.p != nil && ana.PvpCarpan > 0 {
+		mult = ana.PvpCarpan
+	}
+	var sum int32
+	crit := false
+	for range n {
+		a, k := rollHitZ(w.data, w.rng, p.fighter(), def, mult, ana.EkKritik, ana.Element, ana.ArmorShare())
+		if k != pb.CombatKind_MISS {
+			sum += a
+			crit = crit || k == pb.CombatKind_CRIT
+		}
+	}
+	return sum, crit
 }
 
 // selfEffects: skill'in kullanana koyduğu etkiler (kime: kendi).

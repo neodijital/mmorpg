@@ -16,7 +16,7 @@ public partial class HudScreen
         //   6  5  3  4
         //   7  2  [Saldır]
         //   8  1  [      ]
-        //   E  Q   Düzenle
+        //   E  Q  Hedef Düzenle
         var anchor = new Control { MouseFilter = MouseFilterEnum.Ignore };
         AddChild(anchor);
         const float boxW = 520, boxH = 520;
@@ -56,6 +56,14 @@ public partial class HudScreen
         anchor.AddChild(_editBar);
         _editBar.MouseFilter = MouseFilterEnum.Stop;
         _editBar.Position = new Vector2(center.X + 10, pos[4].Y - 57);
+
+        // Hedef seç (Yavuz isteği 20.12.2026): en yakın saldırılabilir düşmanı seçer; tekrar basınca sonrakine geçer.
+        // Uzaktaysa Saldır'a basınca üstüne yürünür. Q yuvasıyla Düzenle'nin arasında.
+        _targetBtn = new IconButton("hedef", "Hedef", 80);
+        _targetBtn.Pressed += () => PlayerCombat.Instance?.SelectNearestEnemy();
+        anchor.AddChild(_targetBtn);
+        _targetBtn.MouseFilter = MouseFilterEnum.Stop;
+        _targetBtn.Position = new Vector2(center.X - 90, pos[4].Y - 57);
 
         // Skill bölümünün sol altı (E yuvasının solu): Normal / PvP seçimi. Her modun yuva dizilişi ayrı saklanır.
         _modeSwitch = new ModeSwitch(new Vector2(240, 72)) { Name = "YuvaModu" };

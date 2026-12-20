@@ -343,9 +343,15 @@ func (w *World) spawnBuildBot(owner *Player, friendly bool, index int, bb botBui
 			b.skills = append(b.skills, sk)
 		}
 	}
-	// Güçlü vuruşlar önce denensin (çarpanı yüksek olan).
+	// Güçlü vuruşlar önce denensin (çarpanı yüksek olan). Ana skill (saniyede bir basılan) en sona: başka skill
+	// hazır değilken boşluğu o doldurur.
 	slices.SortStableFunc(b.skills, func(a, c *gamedata.Skill) int {
 		switch {
+		case a.Ana != c.Ana:
+			if c.Ana {
+				return -1
+			}
+			return 1
 		case a.Carpan > c.Carpan:
 			return -1
 		case a.Carpan < c.Carpan:
