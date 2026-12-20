@@ -1,0 +1,67 @@
+{
+ "parcalar": [
+  {
+   "dosya": "gogus.glb",
+   "don": [
+    0,
+    0,
+    180
+   ],
+   "kutu": [
+    -0.3,
+    0.3,
+    -0.2,
+    0.19,
+    1.06,
+    1.58
+   ]
+  }
+ ],
+ "ucgen": 6000,
+ "doku": 1024,
+ "boy": 1.85,
+ "soket": [
+  0,
+  0.02,
+  1.21
+ ],
+ "bolgeler": {
+  "kask": [
+   -0.6,
+   -0.17,
+   0.33,
+   0.7
+  ],
+  "gogus": [
+   -0.17,
+   0.17,
+   0.33,
+   0.7
+  ],
+  "eldiven": [
+   0.17,
+   0.6,
+   0.35,
+   0.7
+  ],
+  "cizme": [
+   -0.6,
+   -0.17,
+   0,
+   0.33
+  ],
+  "giysi": [
+   -0.17,
+   0.17,
+   0,
+   0.33
+  ],
+  "pantolon": [
+   0.17,
+   0.6,
+   0,
+   0.33
+  ]
+ },
+ "_not": "Yavuz büyücü low armor set (20.12.2026). zip -> FBX -> glb, kit_bolge.py ile \"bolgeler\" (x0,x1,z0,z1) parçalara, çiftler cift_ayir.py ile (a = küçük x = sağ). giyim_parca.py ayarları: {\"kask\": {\"don\": [0, 0, 180], \"boy\": 0.25, \"kaydir\": [0, 0, 0.02]}, \"eldiven\": {\"don\": [-90, 0, 90], \"pca\": 1, \"boy\": 0.4, \"orta\": 0.7}, \"cizme\": {\"don\": [0, 0, 180], \"boy\": 0.58}}. Dokular kendi renginde (deri). Kutular sınıfın insan/elf dinlenme pozuna göre."
+}

@@ -8,12 +8,12 @@
     180
    ],
    "kutu": [
-    -0.31,
-    0.31,
-    -0.2,
-    0.21,
+    -0.28,
+    0.28,
+    -0.19,
+    0.2,
     1.0,
-    1.64
+    1.63
    ]
   },
   {
@@ -24,11 +24,11 @@
     180
    ],
    "kutu": [
-    -0.29,
-    0.29,
-    -0.23,
-    0.24,
-    0.56,
+    -0.27,
+    0.27,
+    -0.21,
+    0.22,
+    0.58,
     1.12
    ]
   }
@@ -41,5 +41,5 @@
   0.02,
   1.22
  ],
- "_not": "Yavuz low armor set (20.12.2026). Parcalar: zip -> fbx2glb -> 3x2 izgarada parcala (kask, gogus, eldiven, etek, cizme, giysi); gogus+etek bu dosyayla, kask/eldiven/cizme giyim_parca.py ile: kask {don:[0,0,180]}, eldiven (cift a) {don:[-90,0,90],boy:0.42,orta:0.72}, cizme (cift a) {don:[0,0,180],boy:0.62}. Kutular savasci_insan dinlenme pozuna gore."
+ "_not": "Yavuz low armor set (20.12.2026). Parcalar: zip -> fbx2glb -> 3x2 izgarada parcala (kask, gogus, eldiven, etek, cizme, giysi); gogus+etek bu dosyayla, kask/eldiven/cizme giyim_parca.py ile: kask {don:[0,0,180],boy:0.235}, eldiven (cift a) {don:[-90,0,90],boy:0.42,orta:0.72}, cizme (cift a) {don:[0,0,180],boy:0.62}. Kutular savasci_insan dinlenme pozuna gore."
 }

@@ -2,21 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bugtypywfuk4e"
-path.s3tc="res://.godot/imported/kask_kara_plaka_kask_low_set.jpg-232ad496859735ea7afc3c71bfa0f864.s3tc.ctex"
-path.etc2="res://.godot/imported/kask_kara_plaka_kask_low_set.jpg-232ad496859735ea7afc3c71bfa0f864.etc2.ctex"
+uid="uid://bxhgg3p53meoy"
+path.s3tc="res://.godot/imported/cizme_cevik_plaka_cizme_cevik_plaka.jpg-a48def6b14c408d6f6c47d31bbe9b315.s3tc.ctex"
+path.etc2="res://.godot/imported/cizme_cevik_plaka_cizme_cevik_plaka.jpg-a48def6b14c408d6f6c47d31bbe9b315.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "dd661b56060c31cdfa97b65ac5fcce51"
+"md5": "cd4e6be5b1ca3015e35128e0e276913d"
 }
 
 [deps]
 
-source_file="res://Giyim/kask_kara_plaka_kask_low_set.jpg"
-dest_files=["res://.godot/imported/kask_kara_plaka_kask_low_set.jpg-232ad496859735ea7afc3c71bfa0f864.s3tc.ctex", "res://.godot/imported/kask_kara_plaka_kask_low_set.jpg-232ad496859735ea7afc3c71bfa0f864.etc2.ctex"]
+source_file="res://Giyim/cizme_cevik_plaka_cizme_cevik_plaka.jpg"
+dest_files=["res://.godot/imported/cizme_cevik_plaka_cizme_cevik_plaka.jpg-a48def6b14c408d6f6c47d31bbe9b315.s3tc.ctex", "res://.godot/imported/cizme_cevik_plaka_cizme_cevik_plaka.jpg-a48def6b14c408d6f6c47d31bbe9b315.etc2.ctex"]
 
 [params]
 

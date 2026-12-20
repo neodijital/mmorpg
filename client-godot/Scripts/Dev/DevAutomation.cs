@@ -119,7 +119,7 @@ public partial class DevAutomation : Node
         {
             if (a == "--karakterler") { await CharacterLineup(); return; }
             if (a == "--giyim-soket") { await GearSocketLineup(); return; }
-            // --giyim-vitrin=kask:model,zirh:model,eldiven:model,cizme:model (Giyim/<model>.glb, sunucusuz)
+            // --giyim-vitrin=[sinif:cevik,]kask:model,zirh:model,eldiven:model,cizme:model (Giyim/<model>.glb, sunucusuz)
             if (a.StartsWith("--giyim-vitrin=")) { await GearSetLineup(a.Substring(15)); return; }
             if (a == "--canavarlar") { await MonsterLineup(false); return; }
             if (a == "--canavarlar2") { await MonsterLineup(true); return; }
@@ -3550,8 +3550,8 @@ public partial class DevAutomation : Node
         GetTree().Quit();
     }
 
-    /// --giyim-vitrin=kask:m,zirh:m,eldiven:m,cizme:m: sunucusuz; Giyim/<m>.glb modellerini Savaşçı insan ve elfe
-    /// giydirir (yanlarında çıplak hâlleri), önden, yakından (ön/yan/arka), saldırıda ve yürürken çeker.
+    /// --giyim-vitrin=[sinif:cevik|buyucu|saglikci,]kask:m,zirh:m,eldiven:m,cizme:m: sunucusuz; Giyim/<m>.glb modellerini
+    /// sınıfın (varsayılan Savaşçı) insan ve elfine giydirir (yanlarında çıplak hâlleri), önden, yakından (ön/yan/arka), saldırıda ve yürürken çeker.
     async Task GearSetLineup(string spec)
     {
         await Wait(0.5);
@@ -3562,9 +3562,21 @@ public partial class DevAutomation : Node
             { "eldiven", EquipSlot.EquipGloves }, { "cizme", EquipSlot.EquipBoots },
         };
         var set = new System.Collections.Generic.List<(EquipSlot, string, PackedScene)>();
+        var cls = CharacterClass.ClassWarrior;
+        string clsTag = "savasci";
         foreach (var part in spec.Split(',', StringSplitOptions.RemoveEmptyEntries))
         {
             var kv = part.Split(':');
+            if (kv[0] == "sinif")
+            {
+                clsTag = kv[1];
+                cls = kv[1] switch
+                {
+                    "cevik" => CharacterClass.ClassRogue, "buyucu" => CharacterClass.ClassMage,
+                    "saglikci" => CharacterClass.ClassPriest, _ => CharacterClass.ClassWarrior,
+                };
+                continue;
+            }
             var ps = GD.Load<PackedScene>(CharacterView.GearDir + kv[1] + ".glb");
             GD.Print($"[OTO-TEST] giyim {kv[0]} {kv[1]} {(ps != null ? "yüklendi" : "YOK")}");
             if (ps != null) set.Add((slotOf[kv[0]], kv[1], ps));
@@ -3581,10 +3593,10 @@ public partial class DevAutomation : Node
         foreach (var race in new[] { Faction.First, Faction.Second })
             foreach (var dressed in new[] { false, true })
             {
-                var v = new CharacterView { Name = $"savasci_{race}_{(dressed ? "giyik" : "ciplak")}" };
+                var v = new CharacterView { Name = $"{clsTag}_{race}_{(dressed ? "giyik" : "ciplak")}" };
                 stage.AddChild(v);
                 v.Position = new Vector3(-3f + i * 2f, 0, 0);
-                v.Setup(CharacterClass.ClassWarrior, race);
+                v.Setup(cls, race);
                 if (dressed) foreach (var (slot, model, ps) in set) v.DevAttachGear(slot, ps, model);
                 views.Add(v);
                 i++;

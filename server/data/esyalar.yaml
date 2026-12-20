@@ -311,15 +311,15 @@ esyalar:
   - { kod: gumus_plaka_cizme, ad: Gümüş Plaka Çizme, tur: cizme, siniflar: [savasci], seviye: 20, zirh: 12, fiyat: 1600, dukkanda: true, model: cizme_kara_plaka, renk: "#d0d4dc" }
   - { kod: gumus_hancer, ad: Jamdar, tur: silah, siniflar: [cevik], stat_sarti: { cev: 80 }, seviye: 20, saldiri: 46, fiyat: 4800, dukkanda: true, model: ozel_hancer, renk: "#d0d4dc" } # gecici
   - { kod: gumus_yay, ad: Ashbow, tur: silah, siniflar: [cevik], stat_sarti: { cev: 80 }, silah_turu: yay, seviye: 20, saldiri: 51, fiyat: 4800, dukkanda: true, model: yay_yer_tutucu, renk: "#d0d4dc" }
-  - { kod: gumus_deri_yelek, ad: Gümüş Deri Yelek, tur: zirh, siniflar: [cevik], seviye: 20, zirh: 33, cev: 5, fiyat: 4000, dukkanda: true, renk: "#d0d4dc" }
-  - { kod: gumus_baslik, ad: Gümüş Başlık, tur: kask, siniflar: [cevik], seviye: 20, zirh: 12, fiyat: 2000, dukkanda: true, renk: "#d0d4dc" }
-  - { kod: gumus_deri_eldiven, ad: Gümüş Deri Eldiven, tur: eldiven, siniflar: [cevik], seviye: 20, zirh: 9, cev: 2, fiyat: 1600, dukkanda: true, renk: "#d0d4dc" }
-  - { kod: gumus_deri_cizme, ad: Gümüş Deri Çizme, tur: cizme, siniflar: [cevik], seviye: 20, zirh: 9, fiyat: 1600, dukkanda: true, renk: "#d0d4dc" }
+  - { kod: gumus_deri_yelek, ad: Gümüş Deri Yelek, tur: zirh, siniflar: [cevik], seviye: 20, zirh: 33, cev: 5, fiyat: 4000, dukkanda: true, model: zirh_cevik_plaka, renk: "#d0d4dc" }
+  - { kod: gumus_baslik, ad: Gümüş Başlık, tur: kask, siniflar: [cevik], seviye: 20, zirh: 12, fiyat: 2000, dukkanda: true, model: kask_cevik_plaka, renk: "#d0d4dc" }
+  - { kod: gumus_deri_eldiven, ad: Gümüş Deri Eldiven, tur: eldiven, siniflar: [cevik], seviye: 20, zirh: 9, cev: 2, fiyat: 1600, dukkanda: true, model: eldiven_cevik_plaka, renk: "#d0d4dc" }
+  - { kod: gumus_deri_cizme, ad: Gümüş Deri Çizme, tur: cizme, siniflar: [cevik], seviye: 20, zirh: 9, fiyat: 1600, dukkanda: true, model: cizme_cevik_plaka, renk: "#d0d4dc" }
   - { kod: gumus_asa, ad: Starcaller, tur: silah, siniflar: [buyucu], stat_sarti: { zeka: 80 }, seviye: 20, saldiri: 50, fiyat: 4800, dukkanda: true, model: ozel_asa, renk: "#d0d4dc" } # gecici
-  - { kod: gumus_cubbe, ad: Gümüş Cübbe, tur: zirh, siniflar: [buyucu], seviye: 20, zirh: 26, zeka: 7, fiyat: 4000, dukkanda: true, renk: "#d0d4dc" }
-  - { kod: gumus_sapka, ad: Gümüş Şapka, tur: kask, siniflar: [buyucu], seviye: 20, zirh: 10, zeka: 2, fiyat: 2000, dukkanda: true, renk: "#d0d4dc" }
-  - { kod: gumus_kumas_eldiven, ad: Gümüş Kumaş Eldiven, tur: eldiven, siniflar: [buyucu], seviye: 20, zirh: 7, fiyat: 1600, dukkanda: true, renk: "#d0d4dc" }
-  - { kod: gumus_sandalet, ad: Gümüş Sandalet, tur: cizme, siniflar: [buyucu], seviye: 20, zirh: 7, fiyat: 1600, dukkanda: true, renk: "#d0d4dc" }
+  - { kod: gumus_cubbe, ad: Gümüş Cübbe, tur: zirh, siniflar: [buyucu], seviye: 20, zirh: 26, zeka: 7, fiyat: 4000, dukkanda: true, model: zirh_buyucu_deri, renk: "#d0d4dc" }
+  - { kod: gumus_sapka, ad: Gümüş Şapka, tur: kask, siniflar: [buyucu], seviye: 20, zirh: 10, zeka: 2, fiyat: 2000, dukkanda: true, model: kask_buyucu_deri, renk: "#d0d4dc" }
+  - { kod: gumus_kumas_eldiven, ad: Gümüş Kumaş Eldiven, tur: eldiven, siniflar: [buyucu], seviye: 20, zirh: 7, fiyat: 1600, dukkanda: true, model: eldiven_buyucu_deri, renk: "#d0d4dc" }
+  - { kod: gumus_sandalet, ad: Gümüş Sandalet, tur: cizme, siniflar: [buyucu], seviye: 20, zirh: 7, fiyat: 1600, dukkanda: true, model: cizme_buyucu_deri, renk: "#d0d4dc" }
   - { kod: gumus_topuz, ad: Lobran, tur: silah, siniflar: [saglikci], stat_sarti: { zeka: 80 }, seviye: 20, saldiri: 46, fiyat: 4800, dukkanda: true, model: ozel_topuz, renk: "#d0d4dc" } # gecici
   - { kod: demir_gurz, ad: Crushel, tur: silah, siniflar: [saglikci], stat_sarti: { guc: 80 }, seviye: 20, saldiri: 46, fiyat: 4800, dukkanda: true, model: ozel_gurz, renk: "#d0d4dc" }  # gecici; Atak Sağlıkçısı Güç topuzu, Yavuz kararı 18.12.2026
   - { kod: gumus_pullu_zirh, ad: Gümüş Pullu Zırh, tur: zirh, siniflar: [saglikci], seviye: 20, zirh: 35, zeka: 4, fiyat: 4000, dukkanda: true, renk: "#d0d4dc" }

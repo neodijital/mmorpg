@@ -1,0 +1,95 @@
+{
+ "parcalar": [
+  {
+   "dosya": "gogus.glb",
+   "don": [
+    0,
+    0,
+    180
+   ],
+   "kutu": [
+    -0.27,
+    0.27,
+    -0.17,
+    0.18,
+    1.03,
+    1.6
+   ]
+  },
+  {
+   "dosya": "kemer.glb",
+   "don": [
+    0,
+    0,
+    180
+   ],
+   "kutu": [
+    -0.2,
+    0.2,
+    -0.165,
+    0.17,
+    0.86,
+    1.06
+   ]
+  }
+ ],
+ "ucgen": 6000,
+ "doku": 1024,
+ "boy": 1.85,
+ "soket": [
+  0,
+  0.0,
+  1.21
+ ],
+ "bolgeler": {
+  "kask1": [
+   0.0,
+   0.155,
+   0.48,
+   0.7
+  ],
+  "kask2": [
+   0.155,
+   0.255,
+   0.48,
+   0.7
+  ],
+  "kask3": [
+   0.255,
+   0.35,
+   0.48,
+   0.7
+  ],
+  "gogus": [
+   0.0,
+   0.155,
+   0.32,
+   0.48
+  ],
+  "eldiven": [
+   0.155,
+   0.35,
+   0.32,
+   0.48
+  ],
+  "kemer": [
+   0.155,
+   0.35,
+   0.2,
+   0.32
+  ],
+  "dizlik": [
+   0.0,
+   0.155,
+   0.0,
+   0.32
+  ],
+  "cizme": [
+   0.155,
+   0.35,
+   0.0,
+   0.2
+  ]
+ },
+ "_not": "Yavuz çevik low armor set (20.12.2026). zip -> FBX -> glb, kit_bolge.py ile \"bolgeler\" (x0,x1,z0,z1) parçalara, çiftler cift_ayir.py ile (a = küçük x = sağ). giyim_parca.py ayarları: {\"kask\": {\"don\": [0, 0, 180], \"boy\": 0.235, \"kaydir\": [0, 0, 0.02]}, \"eldiven\": {\"don\": [-90, 0, 90], \"pca\": 1, \"isaret\": [1, -1], \"boy\": 0.27, \"orta\": 0.55}, \"cizme\": {\"don\": [0, 0, 180], \"boy\": 0.58}}. Çizme = cizme_a + dizlik_a (ust_uste.py bindirme 0.05). Dokular doku_gumus.py ile gümüş. Kutular sınıfın insan/elf dinlenme pozuna göre."
+}
