@@ -191,6 +191,7 @@ public partial class MonsterView : Node3D
     string _kind = "";
     float _len = 1f;            // gövde boyu (m): saldırı atılımı bununla ölçülür
     double _t, _attackT = -1, _hitT = -1, _deadT = -1;
+    bool _idleDur;   // bekleme klibi yok, yürüme klibi durdurulup bekleme sayılır
     float _walk;                // 0..1 yürüme karışımı
     bool _dead;
     float _phase;
@@ -489,6 +490,8 @@ public partial class MonsterView : Node3D
                 if (adlar.TryGetValue(a, out var tam)) { _roller[rol] = tam; break; }
         if (!_roller.ContainsKey("walk") && _roller.TryGetValue("run", out var r)) _roller["walk"] = r;
         // Uçan yaratıkta (yarasa, ejder) ayrı bekleme yok: havada kanat çırpması hem bekleme hem yürüme.
+        // Tripo'nun dört/altı/sekiz ayaklı hazır klibi yalnız yürüme: uçmayan yaratıkta beklerken yürüme ilk karesinde durur.
+        _idleDur = !_roller.ContainsKey("idle") && _roller.TryGetValue("walk", out var yk) && !yk.ToLowerInvariant().Contains("fly");
         if (!_roller.ContainsKey("idle") && _roller.TryGetValue("walk", out var w)) _roller["idle"] = w;
         if (!_roller.ContainsKey("idle") || !_roller.ContainsKey("walk")) { _roller.Clear(); return; }
         foreach (var rol in new[] { "idle", "walk", "run" })
@@ -583,8 +586,8 @@ public partial class MonsterView : Node3D
                 if (_kos > 0 && _roller.ContainsKey("run") && _hiz > _yuru * _k * 1.4f) rol = "run";
                 hizOrani = Mathf.Clamp(_hiz / ((rol == "run" ? _kos : _yuru) * _k), 0.6f, 1.6f);
             }
-            if (rol != _loco) { _anim.Play(_roller[rol], 0.2); _loco = rol; }
-            _anim.SpeedScale = hizOrani;
+            if (rol != _loco) { _anim.Play(_roller[rol], 0.2); if (_idleDur && rol == "idle") _anim.Seek(0, true); _loco = rol; }
+            _anim.SpeedScale = _idleDur && rol == "idle" ? 0f : hizOrani;
         }
         _sonYer = GlobalPosition;
         _sonYerVar = true;
