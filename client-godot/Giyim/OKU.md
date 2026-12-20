@@ -47,11 +47,19 @@ Statik (iskeletsiz) eldiven ve çizme sokete sabit takılmaz: soket yerine kondu
 kemiklere bağlanır (eldiven: önkol + el, çizme: baldır + ayak + parmak). Böylece diz/bilek bükülünce uzun çizme
 baldırla birlikte döner. Kod: `CharacterGear.cs → SkinToChain`. Modelde ek bir şey gerekmez.
 
+## Parçalardan gövde zırhı (0.105.0)
+
+Gövde zırhı iskeletsiz bir model de olabilir (göğüslük + etek gibi ayrı parçalar): göğüs soketine konur, köşeleri gövde
+kemiklerine (kalça, omurga, boyun, omuz, kol, uyluk) o anda bağlanır ve karakterin **üstüne** giyilir (gövde gizlenmez).
+Araç: `tools/meshy/zirh_kit.py -- <ayar.json> <Giyim/model.glb>` (parçaları karakterin dinlenme pozundaki kutulara
+yerleştirir). İlk örnek: `zirh_kara_plaka` (Yavuz'un "low armor set"i), ayarlar `tools/meshy/zirh_kit/kara_plaka.json`.
+Eldiven soketinin +X'i elin dinlenme pozundaki yönüne döner (A-pozunda kol aşağı iner), uzun kolluklu eldiven önkola oturur.
+
 ## Tripo'dan giyim parçası (kask, eldiven, çizme)
 
 `tools/meshy/giyim_parca.py -- <girdi.glb> <Giyim/model.glb> <kask|eldiven|cizme> [ayar.json]`: yön, boy, başlangıç
 noktası, üçgen (kask 5000, eldiven/çizme 3500) ve doku (1024 px). Tripo Studio GLB'si meshopt sıkıştırmalıdır, önce
-`gltf-transform copy`. İlk set (Savaşçı Gümüş Plaka, 20.12.2026) ayarları:
+`gltf-transform copy`. İlk Tripo denemesi (Savaşçı Gümüş Plaka, 20.12.2026, PR 166; modelleri 0.105.0'da kara plaka setiyle değişti) ayarları:
 
 | Parça | ayar.json |
 |---|---|
