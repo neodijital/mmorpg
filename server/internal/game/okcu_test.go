@@ -66,17 +66,17 @@ func TestBowSkillWeaponLock(t *testing.T) {
 		f.HP, f.MaxHP = 1_000_000, 1_000_000
 	}
 	d := w.data
-	for _, kod := range []string{"zehirli_hancer", "golge_vurusu", "arkadan_vurus", "olum_darbesi"} {
+	for _, kod := range []string{"hizli_bicak", "zehirli_hancer", "golge_vurusu", "arkadan_vurus", "olum_darbesi"} {
 		if d.Skills[kod].SilahTuru != gamedata.WeaponDagger {
 			t.Errorf("%s yalnız hançerle çalışmalı", kod)
 		}
 	}
-	for _, kod := range []string{"hizli_bicak", "golgeye_karis", "zayiflatan_kesik", "geri_sicrama", "buyu_kesen_vurus", "kor_eden_toz"} {
+	for _, kod := range []string{"golgeye_karis", "zayiflatan_kesik", "geri_sicrama", "buyu_kesen_vurus", "kor_eden_toz"} {
 		if d.Skills[kod].SilahTuru != "" || d.Skills[kod].SilahStat != "" {
 			t.Errorf("%s iki yolda da çalışmalı", kod)
 		}
 	}
-	for _, kod := range []string{"nisanci_atisi", "uclu_ok", "besli_ok", "kacis_atisi"} {
+	for _, kod := range []string{"tekli_ok", "nisanci_atisi", "uclu_ok", "besli_ok", "kacis_atisi"} {
 		if sk := d.Skills[kod]; sk.SilahTuru != gamedata.WeaponBow || sk.Menzil != 12 {
 			t.Errorf("%s yalnız yayla ve 12 m'den çalışmalı", kod)
 		}
@@ -94,7 +94,7 @@ func TestBowSkillWeaponLock(t *testing.T) {
 		t.Fatal("hançerle Gölge Vuruşu çalışmalı")
 	}
 
-	// Yayla hançer skill'i çalışmaz; ortak skill'ler (Hızlı Bıçak) çalışır.
+	// Yayla hançer skill'i (Hızlı Bıçak da: 20.12.2026'dan beri Okçu'nun ana skill'i Tekli Ok) çalışmaz.
 	equipWeapon(w, p, "goksel_yay")
 	near.HP = near.MaxHP
 	p.MP = 1000
@@ -103,8 +103,12 @@ func TestBowSkillWeaponLock(t *testing.T) {
 		t.Fatal("yayla Gölge Vuruşu çalışmamalı")
 	}
 	cast(w, p, "hizli_bicak", near.ID)
+	if near.HP != near.MaxHP {
+		t.Fatal("yayla Hızlı Bıçak çalışmamalı")
+	}
+	cast(w, p, "tekli_ok", near.ID)
 	if near.HP == near.MaxHP {
-		t.Fatal("yayla Hızlı Bıçak çalışmalı")
+		t.Fatal("yayla Tekli Ok çalışmalı")
 	}
 	raw, _ := rollHit(d, w.rng, p.fighter(), far.fighter(), 3.3, 0, "") // oyuncuya pvp_carpan
 	cast(w, p, "nisanci_atisi", far.ID)

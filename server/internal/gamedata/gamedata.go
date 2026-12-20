@@ -41,6 +41,7 @@ type Dovus struct {
 	IsabetEnFazla          float64 `yaml:"isabet_en_fazla"`
 	CanavarCeviklik        float64 `yaml:"canavar_ceviklik_seviye_basina"`
 	OrtakBekleme           float64 `yaml:"ortak_bekleme"`
+	TelafiSuresi           float64 `yaml:"telafi_suresi"`
 	MenzilPayi             float64 `yaml:"menzil_payi"`
 	OdulKime               string  `yaml:"odul_kime"`
 	// Büyü hasarı (kurgu 3.4): Saldırı × skill çarpanı × buyu_carpani × rastgele × direnc_olcegi / (direnc_olcegi + direnç).
@@ -375,6 +376,14 @@ func (s *Skill) PvpMult() float64 {
 // Volley: skill birden çok ok atıyor mu (Üçlü Ok, Beşli Ok).
 func (s *Skill) Volley() bool { return s.OkSayisi > 1 }
 
+// ArmorShare: fiziksel vuruşta zırhın düşen payının katı (zirh_payi; yazılmazsa 1).
+func (s *Skill) ArmorShare() float64 {
+	if s.ZirhPayi > 0 {
+		return s.ZirhPayi
+	}
+	return 1
+}
+
 // StatKurali: stat sınırı, puan sıfırlama fiyatı ve stat kuralı sürümü (oyun tarzları, kurgu 2). Açıklamalar genel.yaml → stat.
 type StatKurali struct {
 	Sinir            int32 `yaml:"stat_sinir"`         // taban + otomatik + serbest toplamının sınırı (eşya bonusu hariç)
@@ -632,6 +641,12 @@ type Skill struct {
 	// büyük çarpanını (Nişancı Atışı) geçemez (yüklemede denetlenir).
 	OkSayisi   int32   `yaml:"ok_sayisi"`
 	YelpazeAci float64 `yaml:"yelpaze_aci"`
+	// Ana: sınıfın (ya da silah yolunun) saniyede bir basılan ana skill'i (Yavuz isteği 20.12.2026, Knight Online
+	// gibi). Başka bir skill kullanmak ana skill'den bir vuruş kaybettirir; o kayıp telafiyle geri verilir
+	// (genel.yaml → dovus.telafi_suresi). Bir sınıfta silah yolu başına en çok bir ana skill olur.
+	Ana bool `yaml:"ana"`
+	// ZirhPayi: fiziksel vuruşta zırhın düşen payının katı (0 = 1, tam). Ana skill'de bekleme oranı (yeni/eski).
+	ZirhPayi float64 `yaml:"zirh_payi"`
 
 	Class pb.CharacterClass `yaml:"-"`
 	// Duel: sinif "duello": Düello Sezonu'nun ortak skill'i (Class CLASS_NONE; yalnız maçta kullanılır, duello.yaml).
@@ -644,11 +659,11 @@ type Skill struct {
 var IconTypes = []string{"hasar", "iyilestirme", "parti_buff", "dusman_debuff", "kontrol", "savunma", "hareket"}
 
 // DamageTiers: sınıfın hasar skill'lerinin (tur hasar, carpan > 0) güç çentiği eşikleri: en düşük ile en yüksek
-// çarpan arası üçe bölünür. carpan < lo → 1, lo ≤ carpan < hi → 2, hi ≤ carpan → 3.
+// çarpan arası üçe bölünür (ana skill hariç: o hep 1). carpan < lo → 1, lo ≤ carpan < hi → 2, hi ≤ carpan → 3.
 func DamageTiers(skills []*Skill) (lo, hi float64) {
 	mn, mx := math.Inf(1), math.Inf(-1)
 	for _, s := range skills {
-		if s.Tur == SkillDamage && s.Carpan > 0 {
+		if s.Tur == SkillDamage && s.Carpan > 0 && !s.Ana {
 			mn, mx = min(mn, s.Carpan), max(mx, s.Carpan)
 		}
 	}
@@ -663,6 +678,8 @@ func DamageTier(s *Skill, lo, hi float64) int32 {
 	switch {
 	case s.Tur != SkillDamage || s.Carpan <= 0:
 		return 0
+	case s.Ana:
+		return 1 // saniyede bir basılan ana skill: vuruş başına en hafif
 	case s.Carpan >= hi-1e-9:
 		return 3
 	case s.Carpan >= lo-1e-9:
@@ -1829,6 +1846,16 @@ func Load(dir string) (*Data, error) {
 		}
 		if s.BuffBozma && (s.Tur != SkillDebuff || s.Alan != AreaSingle) {
 			bad("yetenekler.yaml: %s: buff_bozma yalnız tek hedefli zayıflatma skill'inde olur", s.Kod)
+		}
+		if s.ZirhPayi < 0 || s.ZirhPayi > 1 || (s.Ana && (s.Tur != SkillDamage || s.Alan != AreaSingle || s.Volley() || s.SilahStat != "")) {
+			bad("yetenekler.yaml: %s: ana skill tek hedefli hasar skill'i olur; zirh_payi 0-1 arası", s.Kod)
+		}
+		if s.Ana {
+			for _, o := range d.SkillsByClass[pc] {
+				if o.Ana && (o.SilahTuru == "" || s.SilahTuru == "" || o.SilahTuru == s.SilahTuru) {
+					bad("yetenekler.yaml: %s ile %s aynı silah yolunda iki ana skill", o.Kod, s.Kod)
+				}
+			}
 		}
 		if s.Seviye < 1 {
 			s.Seviye = 1

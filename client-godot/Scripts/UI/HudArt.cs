@@ -336,6 +336,16 @@ public static partial class HudArt
             case "yetenek":
                 Star(ci, c, s * 0.85f, col, col);
                 break;
+            case "hedef":
+                // Nişangâh: halka, dört çentik ve ortada nokta (en yakın düşmanı seç)
+                ci.DrawArc(c, s * 0.52f, 0, Mathf.Tau, 32, col, s * 0.1f, true);
+                for (int k = 0; k < 4; k++)
+                {
+                    var dir = Vector2.Right.Rotated(k * Mathf.Pi / 2);
+                    ci.DrawLine(c + dir * s * 0.3f, c + dir * s * 0.85f, col, s * 0.1f, true);
+                }
+                ci.DrawCircle(c, s * 0.12f, col);
+                break;
             case "etkinlik":
                 ci.DrawLine(c + new Vector2(-s * 0.3f, -s * 0.42f), c + new Vector2(-s * 0.3f, s * 0.42f), col, s * 0.07f, true);
                 Poly(ci, c, s, 0, col, -0.55f, -0.8f, 0.7f, -0.55f, -0.55f, -0.05f);

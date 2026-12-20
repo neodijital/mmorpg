@@ -118,6 +118,10 @@ type Player struct {
 	cooldowns   map[string]time.Time
 	gcdUntil    time.Time
 	potionUntil time.Time
+	// Telafi (genel.yaml → dovus.telafi_suresi): ana skill dışında kullanılan skill'lerin kaybettirdiği ana skill
+	// vuruşu sayısı; telafiUntil'e kadar ilk hasar vuruşuna eklenir.
+	telafi      int32
+	telafiUntil time.Time
 
 	openChest     uint32         // açık sandık penceresi
 	pendingNotes  []string       // girişte gösterilecek sistem mesajları (teslimatlar)

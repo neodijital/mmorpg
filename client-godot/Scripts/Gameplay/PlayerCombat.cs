@@ -28,6 +28,13 @@ public partial class PlayerCombat : Node
     RemoteEntity _interact;  // yürüyüp etkileşeceğimiz sandık/NPC
     RemoteEntity _marked;    // ayağının altında seçim halkası olan (hedef ya da dokunulan NPC/tezgâh/sandık)
     string _pendingSkill;    // menzile girince kullanılacak skill
+    // Animasyon kilidi (genel.yaml → dovus.ortak_bekleme): son skill'den sonra bu ana kadar başka skill basılamaz.
+    double _gcdUntil;
+    // Kilit ya da bekleme bitmek üzereyken basılan skill: hazır olunca kendiliğinden kullanılır (ana skill'e saniyede
+    // bir basarken basış erken düşse de kaybolmasın, sunucu "hazır değil" demesin).
+    string _queuedSkill;
+    double _queuedAt;
+    const double QueueWindow = 0.4;
     double _nextChase;
 
     /// Yere atılan alan büyüsü için nişan alınıyor mu (Meteor, Alev Yağmuru...): seçili büyü, yoksa null.
@@ -93,7 +100,11 @@ public partial class PlayerCombat : Node
         }
         _cooldownUntil[s.SkillId] = Now + s.CooldownMs / 1000.0;
         _cooldownTotal[s.SkillId] = s.CooldownMs / 1000.0;
+        _gcdUntil = Now + GameDB.GlobalCooldown;
     }
+
+    /// Skill'in kullanılabilmesine kalan süre: kendi beklemesi ya da animasyon kilidi, hangisi uzunsa.
+    double ReadyIn(string skillId) => System.Math.Max(CooldownLeft(skillId), _gcdUntil - Now);
 
     /// Skill'in kalan bekleme oranı (0 = hazır, 1 = yeni kullanıldı).
     public float CooldownFraction(string skillId)
@@ -266,10 +277,10 @@ public partial class PlayerCombat : Node
         var t = Target;
         if (!Hostile(t))
         {
-            t = NearestMonster(25f);
+            t = NearestEnemy(25f);
             if (t == null)
             {
-                GameUI.Instance?.Toast("Yakında canavar yok");
+                GameUI.Instance?.Toast("Yakında saldırılacak düşman yok");
                 return;
             }
             SetTarget(t);
@@ -294,25 +305,42 @@ public partial class PlayerCombat : Node
         Client.Attack(0);
     }
 
-    RemoteEntity NearestMonster(float maxDist)
+    /// En yakın saldırılabilir düşman (canavar; PvP haritasında öbür ırktan oyuncu; düelloda rakip), yoksa null.
+    RemoteEntity NearestEnemy(float maxDist) => EnemiesByDistance(maxDist).Find(_ => true);
+
+    /// maxDist içindeki saldırılabilir düşmanlar, en yakından uzağa.
+    List<RemoteEntity> EnemiesByDistance(float maxDist)
     {
+        var list = new List<RemoteEntity>();
         var me = LocalPlayer.Instance;
-        if (me == null || WorldView.Instance == null) return null;
-        RemoteEntity best = null;
-        float bestD = maxDist * maxDist;
+        if (me == null || WorldView.Instance == null) return list;
+        var p = me.GlobalPosition;
         foreach (var e in WorldView.Instance.Entities)
-        {
-            if (!IsInstanceValid(e) || e.Dead) continue;
-            if (Client.InDuel ? !Hostile(e) : e.Kind != EntityKind.Monster) continue; // düelloda kendiliğinden rakibe
-            float d = e.GlobalPosition.DistanceSquaredTo(me.GlobalPosition);
-            if (d < bestD)
-            {
-                best = e;
-                bestD = d;
-            }
-        }
-        return best;
+            if (Hostile(e) && e.GlobalPosition.DistanceSquaredTo(p) <= maxDist * maxDist) list.Add(e);
+        list.Sort((a, b) => a.GlobalPosition.DistanceSquaredTo(p).CompareTo(b.GlobalPosition.DistanceSquaredTo(p)));
+        return list;
     }
+
+    /// Hedef butonu (Yavuz isteği 20.12.2026; klavyede Z/Tab): en yakın saldırılabilir düşmanı seçer, saldırmaz.
+    /// Seçili hedef zaten en yakınsa (tekrar basınca) bir sonraki en yakına geçer. Uzaktaysa Saldır'a ya da skill'e
+    /// basınca üstüne yürünür.
+    public void SelectNearestEnemy()
+    {
+        if (Dead) return;
+        var list = EnemiesByDistance(TargetSearchRange);
+        if (list.Count == 0)
+        {
+            GameUI.Instance?.Toast("Yakında saldırılacak düşman yok");
+            return;
+        }
+        int i = list.FindIndex(e => e.EntityId == TargetId);
+        var t = list[(i + 1) % list.Count]; // seçili değilse (i = -1) en yakını
+        if (t.EntityId == TargetId) return;
+        if (Attacking) StopAttack();
+        SetTarget(t);
+    }
+
+    const float TargetSearchRange = 30f;
 
     public void UseSkill(SkillDef sk)
     {
@@ -325,7 +353,17 @@ public partial class PlayerCombat : Node
             return;
         }
         if (Aiming != null) CancelAim();
-        if (CooldownLeft(sk.Id) > 0) return;
+        double wait = ReadyIn(sk.Id);
+        if (wait > 0)
+        {
+            if (wait <= QueueWindow)
+            {
+                _queuedSkill = sk.Id;
+                _queuedAt = Now;
+            }
+            return;
+        }
+        _queuedSkill = null;
         var t = Target;
         // Dost skill'leri (güçlendirme, iyileştirme) seçili dost oyuncuya, yoksa kendine; Diriltme ölmüş dosta.
         if (sk.Target == "kendi")
@@ -347,7 +385,7 @@ public partial class PlayerCombat : Node
         bool needsTarget = sk.Area != "kendi_cevresi"; // hasar ve zayıflatma: seçili düşman
         if (needsTarget && !Hostile(t))
         {
-            t = NearestMonster(sk.Range + 10);
+            t = NearestEnemy(sk.Range + 10);
             if (t == null)
             {
                 GameUI.Instance?.Toast("Önce bir hedef seç");
@@ -388,7 +426,7 @@ public partial class PlayerCombat : Node
         Aiming = sk;
         var p = me.GlobalPosition;
         var t = Target;
-        if (!Hostile(t) || !InRange(t, sk.Range)) t = NearestMonster(sk.Range);
+        if (!Hostile(t) || !InRange(t, sk.Range)) t = NearestEnemy(sk.Range);
         if (t != null && InRange(t, sk.Range)) AimPoint = t.GlobalPosition;
         else
         {
@@ -622,6 +660,18 @@ public partial class PlayerCombat : Node
                     me.AutoTarget = _interact;
                     me.AutoStop = need - 0.3f;
                 }
+            }
+        }
+
+        // Kilit bitmek üzereyken basılan skill: hazır olunca kullan.
+        if (_queuedSkill != null)
+        {
+            if (Dead || Now - _queuedAt > QueueWindow + 0.6) _queuedSkill = null;
+            else if (ReadyIn(_queuedSkill) <= 0)
+            {
+                var q = GameDB.Skill(_queuedSkill);
+                _queuedSkill = null;
+                UseSkill(q);
             }
         }
 

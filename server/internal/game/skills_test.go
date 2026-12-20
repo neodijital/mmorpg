@@ -36,8 +36,8 @@ func TestNewSkillCounts(t *testing.T) {
 		count[s.Class]++
 		levels[s.Class] = append(levels[s.Class], s.Seviye)
 	}
-	want := map[pb.CharacterClass]int{pb.CharacterClass_CLASS_WARRIOR: 9, pb.CharacterClass_CLASS_ROGUE: 14,
-		pb.CharacterClass_CLASS_MAGE: 10, pb.CharacterClass_CLASS_PRIEST: 14} // Şifacı +Koruma Duası (17.12.2026), +Kutsal Darbe, Arındıran Vuruş, Büyü Bozma (18.12.2026); Çevik +4 yay skill (18.12.2026)
+	want := map[pb.CharacterClass]int{pb.CharacterClass_CLASS_WARRIOR: 9, pb.CharacterClass_CLASS_ROGUE: 15,
+		pb.CharacterClass_CLASS_MAGE: 10, pb.CharacterClass_CLASS_PRIEST: 14} // Şifacı +Koruma Duası (17.12.2026), +Kutsal Darbe, Arındıran Vuruş, Büyü Bozma (18.12.2026); Çevik +4 yay skill (18.12.2026), +Tekli Ok (20.12.2026)
 	for c, n := range want {
 		if count[c] != n {
 			t.Errorf("%v: %d skill, beklenen %d (Savaşçı'da Son Direniş yok, Şifacı'da Koruma Duası var)", c, count[c], n)

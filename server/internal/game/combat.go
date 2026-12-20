@@ -162,6 +162,13 @@ type fighter struct {
 // rollHit, bir vuruşun sonucunu hesaplar. mult: skill çarpanı (normal saldırıda 1). elem: büyünün elementi
 // (alev, buz, yildirim); boşsa fiziksel vuruş. Kurgu 3.2 ve 3.4.
 func rollHit(d *gamedata.Data, rng *rand.Rand, att, def fighter, mult, extraCrit float64, elem string) (int32, pb.CombatKind) {
+	return rollHitZ(d, rng, att, def, mult, extraCrit, elem, 1)
+}
+
+// rollHitZ: rollHit, zırhın fiziksel vuruştan düşen payı zirhPayi katıyla (1 = tam). Saniyede bir basılan ana
+// skill'de (yetenekler.yaml → zirh_payi) zırh vuruş başına orantılı düşer: bekleme 4 sn'den 1 sn'ye inince 4 vuruşun
+// toplamı eski tek vuruşla aynı kalsın (yoksa zırh 4 kez düşer).
+func rollHitZ(d *gamedata.Data, rng *rand.Rand, att, def fighter, mult, extraCrit float64, elem string, zirhPayi float64) (int32, pb.CombatKind) {
 	dv := d.Genel.Dovus
 	hit := dv.IsabetTaban - float64(def.Level-att.Level)*dv.SeviyeFarkiBasina - float64(def.Dex)*dv.KacinmaCeviklikBasina
 	hit = min(max(hit, dv.IsabetEnAz), dv.IsabetEnFazla) - att.Miss
@@ -181,7 +188,7 @@ func rollHit(d *gamedata.Data, rng *rand.Rand, att, def fighter, mult, extraCrit
 		if att.PhysMul > 0 {
 			atk *= att.PhysMul // Atak SC yalnız fiziksel saldırıyı artırır
 		}
-		dmg = atk*roll - float64(def.Armor)*dv.ZirhEtkisi
+		dmg = atk*roll - float64(def.Armor)*dv.ZirhEtkisi*zirhPayi
 		dmg = max(dmg, atk*dv.EnAzHasarOrani)
 		// Kılıç Savunması Savaşçı'nın, Hançer Savunması Çevik'in fiziksel vuruşunu yüzde azaltır.
 		switch att.Class {

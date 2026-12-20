@@ -18,6 +18,7 @@ func detPvPWorld() *World {
 	w.rng = rand.New(rand.NewPCG(1, 2))
 	dv := &w.data.Genel.Dovus
 	dv.IsabetEnAz, dv.IsabetEnFazla, dv.RastgeleSapma = 1, 1, 0
+	dv.TelafiSuresi = 0 // skill'in kendi hasarı ölçülür; telafi ayrı sınanır (telafi_test.go)
 	return w
 }
 
@@ -64,9 +65,9 @@ func TestPvPDamageMultiplier(t *testing.T) {
 		t.Fatalf("Kahraman Vuruşu canavara değişmeden %d vurmalı, vurdu %d", raw, got)
 	}
 
-	// Büyü de çarpılır: Kutsal Işık oyuncuya pvp_carpan 2.0 × 0.35.
+	// Büyü de çarpılır: Kutsal Işık oyuncuya pvp_carpan × 0.35.
 	pr := fighterOf(t, w, 3, "Rahip", 1, pb.CharacterClass_CLASS_PRIEST, 100, 102)
-	raw, _ = rollHit(w.data, w.rng, pr.fighter(), foe{p: foeP}.fighter(), 2.0, 0, gamedata.ElemLightning)
+	raw, _ = rollHit(w.data, w.rng, pr.fighter(), foe{p: foeP}.fighter(), w.data.Skills["kutsal_isik"].PvpCarpan, 0, gamedata.ElemLightning)
 	hp = foeP.HP
 	cast(w, pr, "kutsal_isik", foeP.ID)
 	if got, want := hp-foeP.HP, round35(w, raw); got != want {
