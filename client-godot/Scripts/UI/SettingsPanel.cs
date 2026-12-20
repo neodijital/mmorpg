@@ -10,6 +10,7 @@ public partial class SettingsPanel : Control
     Control _ayarlar, _tesekkur;
     Label _baslik, _oto;
     Button[] _pil;
+    Button[] _isi;
 
     /// Teşekkürler ekranının metni. Yeni CC BY varlık eklenince yazarını buraya da yaz.
     public const string TesekkurMetni =
@@ -80,6 +81,27 @@ public partial class SettingsPanel : Control
             v.AddChild(t);
             _tiles[i] = t;
         }
+        // Isınınca otomatik düşür (GrafikIzleyici.cs): kayıtlı kademe değişmez, telefon soğuyunca geri döner.
+        // Tek satır: panel ekrana sığsın.
+        var isiSira = new HBoxContainer();
+        isiSira.AddThemeConstantOverride("separation", 12);
+        v.AddChild(isiSira);
+        var isiAd = UiKit.Label(isiSira, "Isınınca otomatik düşür", UiTheme.FontNormal, UiTheme.Text);
+        isiAd.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        isiAd.VerticalAlignment = VerticalAlignment.Center;
+        _isi = new Button[2];
+        for (int i = 0; i < 2; i++)
+        {
+            bool acik = i == 0;
+            var b = UiKit.Button(isiSira, acik ? "Açık" : "Kapalı", () =>
+            {
+                Settings.IsinmaOto = acik;
+                Refresh();
+                GameUI.Instance?.Toast(acik ? "Isınınca otomatik düşür: açık" : "Isınınca otomatik düşür: kapalı");
+            }, UiTheme.Button, UiTheme.FontNormal, 80);
+            b.CustomMinimumSize = new Vector2(160, 80);
+            _isi[i] = b;
+        }
         // Boşta pil ekranı (PilEkrani.cs): bu kadar dakika dokunulmazsa 3B durur, siyah bilgi ekranı açılır.
         UiKit.Label(v, "Boşta pil ekranı", UiTheme.FontNormal, UiTheme.Text);
         UiKit.Label(v, "Telefona bu süre dokunmazsan oyun siyah bir bilgi ekranına geçer, ısınmaz. Yukarı kaydırınca döner.",
@@ -141,6 +163,7 @@ public partial class SettingsPanel : Control
             _tiles[i].Highlight = i == cur;
             _tiles[i].QueueRedraw();
         }
+        for (int i = 0; i < _isi.Length; i++) Sec(_isi[i], (i == 0) == Settings.IsinmaOto);
         int dk = Settings.BostaPilDakika;
         for (int i = 0; i < _pil.Length; i++)
         {
@@ -150,6 +173,13 @@ public partial class SettingsPanel : Control
             else _pil[i].RemoveThemeColorOverride("font_color");
             _pil[i].Text = (PilEkrani.Secenekler[i] == 0 ? "Kapalı" : $"{PilEkrani.Secenekler[i]} dk");
         }
+    }
+
+    static void Sec(Button b, bool sec)
+    {
+        b.Modulate = sec ? Colors.White : new Color(1, 1, 1, 0.5f);
+        if (sec) b.AddThemeColorOverride("font_color", HudArt.Gold);
+        else b.RemoveThemeColorOverride("font_color");
     }
 
     public void Open()

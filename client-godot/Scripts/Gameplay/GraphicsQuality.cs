@@ -112,18 +112,42 @@ public static class GraphicsQuality
 
     public static void Apply() => Apply(Current);
 
+    // ------------------------------------------------------------ ısınma sınırı
+
+    /// Isınma sınırı (GrafikIzleyici): kayıtlı seçimi değiştirmeden 3B çözünürlüğü ve FPS'i geçici kısar.
+    /// Apply her çağrıldığında kademenin değeriyle bu tavanın küçüğü kullanılır. null = sınır yok.
+    public static float? TermalOlcek { get; private set; }
+    public static int? TermalFps { get; private set; }
+    static bool _termalYok;   // fotoğraf modu: o sırada sınır uygulanmaz
+
+    /// Şu an çizimde geçerli 3B ölçek / FPS (ısınma sınırı dahil).
+    public static float EtkinOlcek => !_termalYok && TermalOlcek is float t ? Mathf.Min(P.Olcek3D, t) : P.Olcek3D;
+    public static int EtkinFps => !_termalYok && TermalFps is int t && P.Fps > 0 ? Mathf.Min(P.Fps, t) : P.Fps;
+
+    /// Isınma sınırını koyar ya da kaldırır (ikisi de null). Yalnız ölçek ve FPS değişir; diğer kademe değerleri aynı.
+    /// Pil ekranı açıkken FPS'e dokunmaz (o 10'da tutar, kapanınca Apply sınırı da uygular).
+    public static void TermalSinir(float? olcek, int? fps)
+    {
+        TermalOlcek = olcek;
+        TermalFps = fps;
+        if (!PilEkrani.Acik) Engine.MaxFps = EtkinFps;
+        if (Engine.GetMainLoop() is SceneTree tree && tree.Root != null) tree.Root.Scaling3DScale = EtkinOlcek;
+    }
+
     /// Kademeyi ayar dosyasına yazmadan uygular (görsel ölçüm --gorsel-olcum kademeleri böyle dener).
-    public static void Apply(Level q)
+    /// termal=false: ısınma sınırı bu uygulamada yok sayılır (fotoğraf modu); sonraki Apply() geri getirir.
+    public static void Apply(Level q, bool termal = true)
     {
         Applied = q;
+        _termalYok = !termal;
         var p = Profiller[(int)q];
-        Engine.MaxFps = p.Fps;
+        Engine.MaxFps = EtkinFps;
 
         if (Engine.GetMainLoop() is SceneTree tree && tree.Root != null)
         {
             var vp = tree.Root;
             vp.Scaling3DMode = Viewport.Scaling3DModeEnum.Bilinear;
-            vp.Scaling3DScale = p.Olcek3D;
+            vp.Scaling3DScale = EtkinOlcek;
             vp.Msaa3D = p.Msaa ? Viewport.Msaa.Msaa2X : Viewport.Msaa.Disabled;
         }
 

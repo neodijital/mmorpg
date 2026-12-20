@@ -160,7 +160,7 @@ public partial class FotoModu : CanvasLayer
         _dokunus.Clear();
 
         // En yüksek kalite, ayar dosyasına yazmadan.
-        GraphicsQuality.Apply(GraphicsQuality.Level.Yuksek);
+        GraphicsQuality.Apply(GraphicsQuality.Level.Yuksek, termal: false);   // ısınma sınırı fotoğrafta yok
         GetTree().Root.Msaa3D = Viewport.Msaa.Msaa4X;
 
         _adlarGizli = true;

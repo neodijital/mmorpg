@@ -102,6 +102,18 @@ public static class Settings
         }
     }
 
+    /// Isınınca otomatik düşür (GrafikIzleyici.cs): termal durum 2+ olunca soru sormadan 3B çözünürlük ve FPS
+    /// geçici kısılır. Kapalıyken eski davranış: "grafiği düşürelim mi?" sorusu. Varsayılan açık.
+    public static bool IsinmaOto
+    {
+        get
+        {
+            var v = Cfg.GetValue("grafik", "isinma_oto", true);
+            return v.VariantType != Variant.Type.Bool || (bool)v;
+        }
+        set { Cfg.SetValue("grafik", "isinma_oto", value); Save(); }
+    }
+
     /// Boşta pil ekranı (PilEkrani.cs): bu kadar dakika girdi yoksa açılır; 0 = kapalı. Seçenekler 0/1/2/5, varsayılan 2.
     public static int BostaPilDakika
     {

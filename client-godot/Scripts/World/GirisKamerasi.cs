@@ -243,7 +243,7 @@ public partial class GirisKamerasi : Node3D
     {
         _etkin = true;
         _cam.MakeCurrent();
-        Engine.MaxFps = Mathf.Min(MenuFps, GraphicsQuality.P.Fps);
+        Engine.MaxFps = Mathf.Min(MenuFps, GraphicsQuality.EtkinFps);
         GD.Print("[Giriş] dolaşan kamera başladı: " + _rota?.Ad);
     }
 
@@ -253,7 +253,7 @@ public partial class GirisKamerasi : Node3D
         _rota = null;
         _cam.Current = false;
         CameraRig.Instance?.MakeCurrent();
-        Engine.MaxFps = GraphicsQuality.P.Fps;
+        Engine.MaxFps = GraphicsQuality.EtkinFps;
         if (_sabitBolge != null && StilOrtam.SabitBolge == _sabitBolge) StilOrtam.SabitBolge = null;
         _sabitBolge = null;
         GameUI.Instance?.ArkaPlanPerdesi(1f);
