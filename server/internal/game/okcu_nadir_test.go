@@ -30,6 +30,15 @@ var rareBows = []struct{ bow, dagger, ad string }{
 	{"efsane_akinci_yayi", "efsane_akinci_silahi", "Dragonlord Bow"},
 }
 
+// Yavuz'un Tripo'dan gelen gerçek yay modelleri (20.12.2026); diğer yaylar yer tutucuda.
+func gercekYayModeli(kod string) string {
+	m := map[string]string{"akinci_yayi": "yay_valor", "kahraman_akinci_yayi": "yay_titan", "efsane_akinci_yayi": "yay_dragonlord"}
+	if v, ok := m[kod]; ok {
+		return v
+	}
+	return "yay_yer_tutucu"
+}
+
 // a) Veri: 8 yay tablodaki gibi.
 func TestRareBowData(t *testing.T) {
 	d := loadTestData()
@@ -41,8 +50,8 @@ func TestRareBowData(t *testing.T) {
 			t.Fatalf("%s ya da %s yok", r.bow, r.dagger)
 		}
 		if !b.IsBow() || b.Ad != r.ad || b.Tur != "silah" || !b.AllowedFor(pb.CharacterClass_CLASS_ROGUE) ||
-			b.AllowedFor(pb.CharacterClass_CLASS_WARRIOR) || b.Model != "yay_yer_tutucu" {
-			t.Errorf("%s: Çevik'e ait, yer tutucu modelli %q adlı yay olmalı: %+v", r.bow, r.ad, b)
+			b.AllowedFor(pb.CharacterClass_CLASS_WARRIOR) || b.Model != gercekYayModeli(r.bow) {
+			t.Errorf("%s: Çevik'e ait, doğru modelli %q adlı yay olmalı: %+v", r.bow, r.ad, b)
 		}
 		if b.Saldiri != want[r.bow] || b.Saldiri != int32(math.Round(float64(h.Saldiri)*1.1)) {
 			t.Errorf("%s: saldırı %d, beklenen %d (hançer %d × 1,1)", r.bow, b.Saldiri, want[r.bow], h.Saldiri)

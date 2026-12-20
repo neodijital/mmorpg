@@ -20,10 +20,10 @@
 | `gece_yayi` | Duskwing | Çevik | yay | 18 | nadir | `yay_yer_tutucu` | var | yer tutucu | sembol |
 | `tepegoz_baltasi` | Gigaxe | Savaşçı | kilic | 22 | unique | `balta_demir` | var | gerçek | 3B |
 | `alp_kilici` | Valor Blade | Savaşçı | kilic | 25 | unique | `kilic_sovalye` | var | gerçek | 3B |
-| `akinci_hanceri` | Valor Fang | Çevik | hancer | 25 | unique | `ozel_hancer` | var | geçici | 3B |
-| `akinci_yayi` | Valor Bow | Çevik | yay | 25 | unique | `yay_yer_tutucu` | var | yer tutucu | sembol |
+| `akinci_hanceri` | Valor Fang | Çevik | hancer | 25 | unique | `hancer_valor` | var | gerçek | 3B |
+| `akinci_yayi` | Valor Bow | Çevik | yay | 25 | unique | `yay_valor` | var | gerçek | 3B |
 | `kam_asasi` | Valor Staff | Büyücü | asa | 25 | unique | `asa_basbuyucu` | var | gerçek | 3B |
-| `otaci_topuzu` | Valor Scepter | Sağlıkçı | topuz | 25 | unique | `ozel_topuz` | var | geçici | 3B |
+| `otaci_topuzu` | Valor Scepter | Sağlıkçı | topuz | 25 | unique | `topuz_valor` | var | gerçek | 3B |
 | `gumus_kilic` | Falcora | Savaşçı | kilic | 20 | normal | `ozel_kilic` | var | geçici | 3B |
 | `gumus_hancer` | Jamdar | Çevik | hancer | 20 | normal | `ozel_hancer` | var | geçici | 3B |
 | `gumus_yay` | Ashbow | Çevik | yay | 20 | normal | `yay_yer_tutucu` | var | yer tutucu | sembol |
@@ -74,16 +74,16 @@
 | `magma_topuzu` | Magmor | Sağlıkçı | topuz | 56 | nadir | `topuz_kizil` | var | gerçek | 3B |
 | `ruh_atesi_asasi` | Soulpyre | Büyücü | asa | 57 | nadir | `ozel_asa` | var | geçici | 3B |
 | `kor_isigi_topuzu` | Cinderlight | Sağlıkçı | topuz | 60 | nadir | `ozel_topuz` | var | geçici | 3B |
-| `kahraman_alp_silahi` | Titan Blade | Savaşçı | kilic | 46 | unique | `ozel_kilic` | var | geçici | 3B |
-| `kahraman_akinci_silahi` | Titan Fang | Çevik | hancer | 46 | unique | `ozel_hancer` | var | geçici | 3B |
-| `kahraman_akinci_yayi` | Titan Bow | Çevik | yay | 46 | unique | `yay_yer_tutucu` | var | yer tutucu | sembol |
-| `kahraman_kam_silahi` | Titan Staff | Büyücü | asa | 46 | unique | `ozel_asa` | var | geçici | 3B |
-| `kahraman_otaci_silahi` | Titan Scepter | Sağlıkçı | topuz | 46 | unique | `ozel_topuz` | var | geçici | 3B |
-| `efsane_alp_silahi` | Dragonlord Blade | Savaşçı | kilic | 60 | unique | `ozel_kilic` | var | geçici | 3B |
+| `kahraman_alp_silahi` | Titan Blade | Savaşçı | kilic | 46 | unique | `kilic_titan` | var | gerçek | 3B |
+| `kahraman_akinci_silahi` | Titan Fang | Çevik | hancer | 46 | unique | `hancer_titan` | var | gerçek | 3B |
+| `kahraman_akinci_yayi` | Titan Bow | Çevik | yay | 46 | unique | `yay_titan` | var | gerçek | 3B |
+| `kahraman_kam_silahi` | Titan Staff | Büyücü | asa | 46 | unique | `asa_titan` | var | gerçek | 3B |
+| `kahraman_otaci_silahi` | Titan Scepter | Sağlıkçı | topuz | 46 | unique | `topuz_titan` | var | gerçek | 3B |
+| `efsane_alp_silahi` | Dragonlord Blade | Savaşçı | kilic | 60 | unique | `kilic_dragonlord` | var | gerçek | 3B |
 | `efsane_akinci_silahi` | Dragonlord Fang | Çevik | hancer | 60 | unique | `hancer_kor` | var | gerçek | 3B |
-| `efsane_akinci_yayi` | Dragonlord Bow | Çevik | yay | 60 | unique | `yay_yer_tutucu` | var | yer tutucu | sembol |
-| `efsane_kam_silahi` | Dragonlord Staff | Büyücü | asa | 60 | unique | `ozel_asa` | var | geçici | 3B |
-| `efsane_otaci_silahi` | Dragonlord Scepter | Sağlıkçı | topuz | 60 | unique | `ozel_topuz` | var | geçici | 3B |
+| `efsane_akinci_yayi` | Dragonlord Bow | Çevik | yay | 60 | unique | `yay_dragonlord` | var | gerçek | 3B |
+| `efsane_kam_silahi` | Dragonlord Staff | Büyücü | asa | 60 | unique | `asa_dragonlord` | var | gerçek | 3B |
+| `efsane_otaci_silahi` | Dragonlord Scepter | Sağlıkçı | topuz | 60 | unique | `topuz_dragonlord` | var | gerçek | 3B |
 | `safir_kilic` | Sapphire Edge | Savaşçı | kilic | 15 | unique | `ozel_kilic` | var | gerçek | 3B |
 | `yakut_ejder_kilici` | Ruby Drake | Savaşçı | kilic | 20 | unique | `ozel_kilic` | var | gerçek | 3B |
 | `gul_dikeni_kilici` | Rosethorn | Savaşçı | kilic | 25 | unique | `ozel_kilic` | var | gerçek | 3B |
@@ -100,20 +100,24 @@
 | `gul_isigi_topuzu` | Roselight | Sağlıkçı | topuz | 20 | unique | `ozel_topuz` | var | gerçek | 3B |
 | `gok_topuzu` | Skyhammer | Sağlıkçı | topuz | 25 | unique | `ozel_topuz` | var | gerçek | 3B |
 | `bordo_kutsal_topuz` | Crimson Saint | Sağlıkçı | topuz | 30 | unique | `ozel_topuz` | var | gerçek | 3B |
+| `cark_kilici` | Fortune Blade | Savaşçı | kilic | 60 | unique | `ozel_kilic` | var | gerçek | 3B |
+| `cark_hanceri` | Fortune Fang | Çevik | hancer | 60 | unique | `hancer_kor` | var | gerçek | 3B |
+| `cark_yayi` | Fortune Bow | Çevik | yay | 60 | unique | `yay_yer_tutucu` | var | yer tutucu | sembol |
+| `cark_asasi` | Fortune Staff | Büyücü | asa | 60 | unique | `ozel_asa` | var | gerçek | 3B |
+| `cark_topuzu` | Fortune Scepter | Sağlıkçı | topuz | 60 | unique | `ozel_topuz` | var | gerçek | 3B |
+| `cark_gurzu` | Fortune Mace | Sağlıkçı | gurz | 60 | unique | `ozel_gurz` | var | gerçek | 3B |
 
 ## Özet
 
-- Silah: **98**
-- Gerçek model: 44, geçici model: 39, yer tutucu yay: 15, modelsiz: 0, dosyası eksik: 0
-- İkon: 3B modelden 83, game-icons sembolü 15, ikonsuz 0
-- Nadirlik: normal 41, nadir 25, unique 32
+- Silah: **104**
+- Gerçek model: 61, geçici model: 30, yer tutucu yay: 13, modelsiz: 0, dosyası eksik: 0
+- İkon: 3B modelden 91, game-icons sembolü 13, ikonsuz 0
+- Nadirlik: normal 41, nadir 25, unique 38
 
 ## Aynı sınıfta, aynı boyanan modelde birbirine yakın renkler (ΔE < 20)
 
 | ΔE | Silah 1 | Renk | Silah 2 | Renk | Model |
 |---|---|---|---|---|---|
-| 0.0 | Valor Fang (sv 25) | `#d4a017` | Titan Fang (sv 46) | `#d4a017` | `ozel_hancer` |
-| 0.0 | Valor Scepter (sv 25) | `#d4a017` | Titan Scepter (sv 46) | `#d4a017` | `ozel_topuz` |
 | 0.0 | Outrider (sv 10) | `#4a7ad0` | Scalebiter (sv 21) | `#4a7ad0` | `ozel_kilic` |
 | 0.0 | Barkmaul (sv 14) | `#4a7ad0` | Cinderlight (sv 60) | `#4a7ad0` | `ozel_topuz` |
 | 0.0 | Totemfire (sv 31) | `#4a7ad0` | Soulpyre (sv 57) | `#4a7ad0` | `ozel_asa` |

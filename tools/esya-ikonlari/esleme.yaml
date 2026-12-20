@@ -53,9 +53,6 @@ esyalar:
   gece_yayi:           { ikon: lorc/pocket-bow, renk: "#5a5a8a" }
   akrep_yayi:          { ikon: delapouite/bow-arrow, renk: "#c06030", rozet: lorc/scorpion-tail, rozet_renk: "#e08040" }
   kara_cam_yayi:       { ikon: lorc/lightning-bow, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
-  akinci_yayi:         { ikon: lorc/pocket-bow, rozet: lorc/cloak-dagger, rozet_renk: "#f0d070" }
-  kahraman_akinci_yayi: { ikon: delapouite/bow-arrow, rozet: lorc/cloak-dagger, rozet_renk: "#ffd070" }
-  efsane_akinci_yayi:  { ikon: lorc/lightning-bow, rozet: lorc/cloak-dagger, rozet_renk: "#ff9a50" }
   cark_yayi:           { ikon: lorc/lightning-bow, rozet: lorc/cloak-dagger, rozet_renk: "#d9a0ff" }  # ikon: efsane yayının mora boyanmışı
   # ---- Silahlar: Büyücü (asa)
   # ---- Silahlar: Sağlıkçı (topuz)
