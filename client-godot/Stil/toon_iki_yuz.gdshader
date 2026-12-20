@@ -47,5 +47,10 @@ void fragment() {
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 	EMISSION = emission_color;
+	// Arka yüzün normali: çizici cull_disabled'da kendisi çeviriyor. Mobile'da burada bir kez daha çevirmek modelin güneş
+	// almamasına yol açıyordu (0.103.0 denemesi: fener direkleri, huş gövdeleri, yapraklar mavi-kara kalıyordu).
+	// Compatibility'de (Vulkan'ı olmayan telefonda geri düşülen çizici) eski görünüm aynen kalsın diye satır duruyor.
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 	if (!FRONT_FACING) NORMAL = -NORMAL;
+#endif
 }

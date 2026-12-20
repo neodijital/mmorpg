@@ -71,7 +71,7 @@ public static class Settings
         set { Cfg.SetValue("hesap", "kullanici", value); Save(); }
     }
 
-    /// Grafik kalitesi (GraphicsQuality.Level): 0 pil tasarrufu, 1 dengeli (varsayılan), 2 yüksek.
+    /// Grafik kalitesi (GraphicsQuality.Level): 0 düşük (pil tasarrufu), 1 orta (varsayılan), 2 yüksek.
     public static int GraphicsLevel
     {
         get
@@ -100,6 +100,18 @@ public static class Settings
             else Cfg.SetValue("grafik", "otomatik_fps", value);
             Save();
         }
+    }
+
+    /// Otomatik kademe hangi çizicide seçildi ("mobile" / "gl_compatibility"; boş: 0.103.0 öncesi, Compatibility).
+    /// Çizici değişince otomatik seçim bir kez yeniden ölçülür (GrafikIzleyici.cs); oyuncunun kendi seçimine dokunulmaz.
+    public static string GraphicsRenderer
+    {
+        get
+        {
+            var v = Cfg.GetValue("grafik", "cizici", "");
+            return v.VariantType == Variant.Type.String ? (string)v : "";
+        }
+        set { Cfg.SetValue("grafik", "cizici", value); Save(); }
     }
 
     /// Boşta pil ekranı (PilEkrani.cs): bu kadar dakika girdi yoksa açılır; 0 = kapalı. Seçenekler 0/1/2/5, varsayılan 2.

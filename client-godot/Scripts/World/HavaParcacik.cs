@@ -21,6 +21,11 @@ public partial class HavaParcacik : Node3D
 
     public static HavaParcacik Instance { get; private set; }
 
+    /// Karışımlı (katkısız) parçacığın saydamlık çarpanı. Mobile çizici saydamı doğrusal renkte karıştırır; açık renkli
+    /// toz/kül koyu zeminde Compatibility'dekinden belirgin daha opak görünüyordu (0.103.0 ölçümü, Kızıl Kanyon).
+    /// Vulkan'ı olmayan telefonda (Compatibility'ye düşülünce) eski görünüm: 1.
+    static float KarisimAlfa => GraphicsQuality.OpenGlGeriDustu ? 1f : 0.6f;
+
     sealed class Tarif
     {
         public string Tur;
@@ -326,7 +331,7 @@ public partial class HavaParcacik : Node3D
             var y = _yayicilar[i];
             if (y.Agirlik != y.Hedef) y.Agirlik = y.Hedef > y.Agirlik ? Mathf.Min(y.Hedef, y.Agirlik + adim) : Mathf.Max(y.Hedef, y.Agirlik - adim);
             float s = y.Agirlik * y.Agirlik * (3f - 2f * y.Agirlik);
-            y.Mat.AlbedoColor = new Color(1, 1, 1, s);
+            y.Mat.AlbedoColor = new Color(1, 1, 1, s * (y.Mat.BlendMode == BaseMaterial3D.BlendModeEnum.Mix ? KarisimAlfa : 1f));
             y.P.Emitting = y.Hedef > 0f;
             y.P.Visible = s > 0.001f;
             if (y.Hedef <= 0f && y.Agirlik <= 0f)

@@ -1,13 +1,18 @@
 // Grafik kalitesi (Menü → Ayarlar). Her kademenin bütün değerleri tek tabloda (Profiller); görsel sistemler değerlerini
 // buradan okur ve kademe değişince Apply hepsini günceller. Telefonun ısınması/pil tüketimi için asıl yük 3D çizim:
-//   - Kare hızı, 3D çözünürlük (arayüz her zaman tam çözünürlükte), MSAA.
-//   - Güneş gölgesi (parça sayısı, mesafe, gölge dokusu).
+// Çizici Mobile (Vulkan, 0.103.0); Vulkan'ı olmayan telefonda Godot kendiliğinden Compatibility'ye (OpenGL) düşer, o zaman
+// yalnız Mobile'a özel ayarlar (hava perspektifi) etkisiz kalır, gerisi aynı çalışır.
+//   - Kare hızı, 3D çözünürlük (arayüz her zaman tam çözünürlükte), MSAA, renk bantlaşmasını kırma (debanding).
+//   - Güneş gölgesi (parça sayısı, mesafe, gölge dokusu, kenar yumuşatma, parçalar arası geçiş).
 //   - Ortak toon stilinin ağır kısımları (kenar parlaklığı, palet çekme; Stil.cs), efekt parçacıkları (ElementFx.cs).
 //   - Süslerin (Nature.cs) ve ortam kümelerinin (Kumeler.cs) görünme mesafesi; kümelerin küçük eşyaları ve gölgesi.
-//   - Sis (Stil.cs → StilOrtam): Pil'de yalnız mesafe sisi, Dengeli'de + yükseklik sisi, Yüksek'te + güneşe doğru parlama.
-//   - Ağaç arası ışık huzmeleri (IsikHuzmesi.cs), glow, zemin normal haritaları (Doga/arazi_ortak.gdshaderinc).
+//   - Sis (Stil.cs → StilOrtam): Düşük'te yalnız mesafe sisi, Orta'da + yükseklik sisi, Yüksek'te + güneşe doğru parlama
+//     ve hava perspektifi (uzak dağlar gökyüzünün rengini alır).
+//   - Ağaç arası ışık huzmeleri (IsikHuzmesi.cs), glow (Orta'da hafif, Yüksek'te tam), zemin normal haritaları
+//     (Doga/arazi_ortak.gdshaderinc).
 //   - Havada süzülen bölge parçacıkları (HavaParcacik.cs): 30 / 60 / 100.
-// Otomatik seçim (ilk girişte ölçüm) ve "grafiği düşürelim mi?" önerisi: GrafikIzleyici.cs.
+// Otomatik seçim (ilk girişte ölçüm; zayıf cihaz hiç ölçülmeden Düşük'te açılır) ve "grafiği düşürelim mi?" önerisi:
+// GrafikIzleyici.cs. Ayar dosyasındaki değerler (0, 1, 2) ve kod içi adlar (PilTasarrufu, Dengeli, Yuksek) eskisi gibi.
 
 using System.Collections.Generic;
 using Godot;
@@ -16,12 +21,12 @@ public static class GraphicsQuality
 {
     public enum Level { PilTasarrufu = 0, Dengeli = 1, Yuksek = 2 }
 
-    public static readonly string[] Names = { "Pil Tasarrufu", "Dengeli", "Yüksek" };
+    public static readonly string[] Names = { "Düşük", "Orta", "Yüksek" };
     public static readonly string[] Notes =
     {
-        "30 FPS · gölge yok · %67 çözünürlük · seyrek çimen. En az pil.",
-        "60 FPS · basit gölge · %80 çözünürlük · ışık huzmeleri. Önerilen.",
-        "60 FPS · ayrıntılı gölge · tam çözünürlük · glow. En çok ısınır.",
+        "30 FPS · gölge yok · %67 çözünürlük · seyrek çimen. En az pil, zayıf telefonlar için.",
+        "60 FPS · yumuşak gölge · %80 çözünürlük · ışık huzmeleri · hafif parlama. Önerilen.",
+        "60 FPS · ayrıntılı gölge · tam çözünürlük · parlama · hava perspektifi. En çok ısınır.",
     };
 
 
@@ -32,11 +37,17 @@ public static class GraphicsQuality
         public int Fps;
         public float Olcek3D;
         public bool Msaa;
+        // Gökyüzü ve sisteki renk geçişlerinde basamak olmasın (Mobile'ın 10 bit ara görüntüsü için)
+        public bool Debanding;
         // Güneş gölgesi
         public bool Golge;
         public int GolgeParca;
         public float GolgeMesafe;
         public int GolgeDokusu;
+        // Gölge kenarı: 0 sert, 1 çok hafif yumuşak, 2 yumuşak (RenderingServer.ShadowQuality)
+        public int GolgeYumusak;
+        // Gölge parçaları arasında yumuşak geçiş (uzaklaşınca gölgenin keskinliği birden değişmesin)
+        public bool GolgeGecis;
         // Toon stil: kenar parlaklığı ve palet çekme
         public bool ToonKenar;
         // Süs görünme mesafesi (m): küçük süs, ağaç/büyük süs, yol kenarı süsü; kümeler küçük süsle aynı oranda.
@@ -45,10 +56,13 @@ public static class GraphicsQuality
         public bool KumeKucukler, KumeGolge;
         // Sis: yükseklik sisi ve güneşe doğru parlama (mesafe sisi her kademede)
         public bool YukseklikSisi, GunesParlama;
+        // Hava perspektifi (0..1): uzak sis düz renk yerine gökyüzünün rengini alır. Yalnız Mobile çizicide.
+        public float HavaPerspektif;
         // Işık huzmesi kartlarının oranı (0 yok, 0.5 yarısı, 1 hepsi)
         public float Huzme;
         public bool ZeminNormal;
-        public bool Glow;
+        // Parlama (glow) şiddeti: 0 kapalı
+        public float Glow;
         // Büyü efekti parçacıklarının çarpanı
         public float Efekt;
         // Havada süzülen bölge parçacıkları (HavaParcacik.cs): bölgedeki bütün türlerin toplamı
@@ -59,33 +73,33 @@ public static class GraphicsQuality
     {
         new Profil   // Pil Tasarrufu
         {
-            Fps = 30, Olcek3D = 0.67f, Msaa = false,
-            Golge = false, GolgeParca = 2, GolgeMesafe = 45f, GolgeDokusu = 2048,
+            Fps = 30, Olcek3D = 0.67f, Msaa = false, Debanding = false,
+            Golge = false, GolgeParca = 2, GolgeMesafe = 45f, GolgeDokusu = 2048, GolgeYumusak = 0, GolgeGecis = false,
             ToonKenar = false,
             SusKucuk = 100f, SusAgac = 220f, SusKenar = 85f, KumeOran = 0.5f,
             KumeKucukler = false, KumeGolge = false,
-            YukseklikSisi = false, GunesParlama = false,
-            Huzme = 0f, ZeminNormal = false, Glow = false, Efekt = 0.5f, HavaParcacik = 30,
+            YukseklikSisi = false, GunesParlama = false, HavaPerspektif = 0f,
+            Huzme = 0f, ZeminNormal = false, Glow = 0f, Efekt = 0.5f, HavaParcacik = 30,
         },
         new Profil   // Dengeli
         {
-            Fps = 60, Olcek3D = 0.8f, Msaa = true,
-            Golge = true, GolgeParca = 2, GolgeMesafe = 45f, GolgeDokusu = 2048,
+            Fps = 60, Olcek3D = 0.8f, Msaa = true, Debanding = true,
+            Golge = true, GolgeParca = 2, GolgeMesafe = 45f, GolgeDokusu = 2048, GolgeYumusak = 1, GolgeGecis = false,
             ToonKenar = true,
             SusKucuk = 160f, SusAgac = 280f, SusKenar = 136f, KumeOran = 0.8f,
             KumeKucukler = true, KumeGolge = false,
-            YukseklikSisi = true, GunesParlama = false,
-            Huzme = 0.5f, ZeminNormal = false, Glow = false, Efekt = 1f, HavaParcacik = 60,
+            YukseklikSisi = true, GunesParlama = false, HavaPerspektif = 0f,
+            Huzme = 0.5f, ZeminNormal = false, Glow = 0.2f, Efekt = 1f, HavaParcacik = 60,
         },
         new Profil   // Yüksek
         {
-            Fps = 60, Olcek3D = 1f, Msaa = true,
-            Golge = true, GolgeParca = 4, GolgeMesafe = 60f, GolgeDokusu = 4096,
+            Fps = 60, Olcek3D = 1f, Msaa = true, Debanding = true,
+            Golge = true, GolgeParca = 4, GolgeMesafe = 60f, GolgeDokusu = 4096, GolgeYumusak = 2, GolgeGecis = true,
             ToonKenar = true,
             SusKucuk = 200f, SusAgac = 320f, SusKenar = 170f, KumeOran = 1f,
             KumeKucukler = true, KumeGolge = true,
-            YukseklikSisi = true, GunesParlama = true,
-            Huzme = 1f, ZeminNormal = true, Glow = true, Efekt = 1f, HavaParcacik = 100,
+            YukseklikSisi = true, GunesParlama = true, HavaPerspektif = 0.3f,
+            Huzme = 1f, ZeminNormal = true, Glow = 0.35f, Efekt = 1f, HavaParcacik = 100,
         },
     };
 
@@ -125,9 +139,16 @@ public static class GraphicsQuality
             vp.Scaling3DMode = Viewport.Scaling3DModeEnum.Bilinear;
             vp.Scaling3DScale = p.Olcek3D;
             vp.Msaa3D = p.Msaa ? Viewport.Msaa.Msaa2X : Viewport.Msaa.Disabled;
+            vp.UseDebanding = p.Debanding;
         }
 
         RenderingServer.DirectionalShadowAtlasSetSize(p.GolgeDokusu, true);
+        RenderingServer.DirectionalSoftShadowFilterSetQuality(p.GolgeYumusak switch
+        {
+            >= 2 => RenderingServer.ShadowQuality.SoftLow,
+            1 => RenderingServer.ShadowQuality.SoftVeryLow,
+            _ => RenderingServer.ShadowQuality.Hard,
+        });
         Stil.KaliteUygula(!p.ToonKenar);
         IsikHuzmesi.KaliteUygula(p);
         StilOrtam.GlowUygula(p.Glow);
@@ -148,6 +169,42 @@ public static class GraphicsQuality
             ? DirectionalLight3D.ShadowMode.Parallel4Splits
             : DirectionalLight3D.ShadowMode.Parallel2Splits;
         Sun.DirectionalShadowMaxDistance = p.GolgeMesafe;
+        Sun.DirectionalShadowBlendSplits = p.GolgeGecis;
+    }
+
+    // ------------------------------------------------------------ çizici ve zayıf cihaz
+
+    /// Şu an çalışan çizici: "mobile" (Vulkan) ya da "gl_compatibility" (Vulkan yoksa Godot'nun geri düştüğü OpenGL).
+    public static string Cizici => RenderingServer.GetCurrentRenderingMethod();
+
+    /// Vulkan yok, Compatibility'ye düşüldü mü? (Masaüstünde --rendering-driver opengl3 ile de olur.)
+    public static bool OpenGlGeriDustu => Cizici == "gl_compatibility";
+
+    // Ölçüm yapılmadan Düşük'te açılacak giriş seviyesi GPU'lar (adın içinde geçerse). Tecno Spark, Redmi A/C,
+    // Galaxy A0x gibi telefonların ekran kartları. Orta sınıf ve üstü (Mali-G68/G77+, Adreno 618+) burada yok.
+    static readonly string[] ZayifGpu =
+    {
+        "PowerVR", "IMG BXM", "Mali-T", "Mali-G31", "Mali-G51", "Mali-G52", "Mali-G57 MC1", "Mali-G57 MC2",
+        "Adreno (TM) 3", "Adreno (TM) 4", "Adreno (TM) 50", "Adreno (TM) 51", "Adreno (TM) 610", "Adreno (TM) 612",
+        "Adreno (TM) 613",
+    };
+
+    /// Cihaz zayıf mı? Öyleyse ilk açılışta ölçüm yapılmadan Düşük seçilir (GrafikIzleyici). neden: günlük için.
+    public static bool ZayifCihaz(out string neden)
+    {
+        neden = "";
+        if (OS.GetName() != "Android") return false;
+        if (OpenGlGeriDustu) { neden = "Vulkan yok (OpenGL)"; return true; }
+        string gpu = RenderingServer.GetVideoAdapterName() ?? "";
+        foreach (var z in ZayifGpu)
+            if (gpu.Contains(z, System.StringComparison.OrdinalIgnoreCase)) { neden = "ekran kartı " + gpu; return true; }
+        var mem = OS.GetMemoryInfo();
+        if (mem.TryGetValue("physical", out var ph) && ph.AsInt64() > 0 && ph.AsInt64() < 3_500_000_000L)
+        {
+            neden = $"bellek {ph.AsInt64() / 1_000_000} MB";
+            return true;
+        }
+        return false;
     }
 
     // ------------------------------------------------------------ süs ve küme görünürlüğü

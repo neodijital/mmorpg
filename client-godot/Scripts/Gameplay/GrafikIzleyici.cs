@@ -1,12 +1,15 @@
 // Grafik kademesini cihaza göre seçen ve gerektiğinde düşürmeyi öneren izleyici (Main.cs ekler).
 //
+// 0. Zayıf cihaz (GraphicsQuality.ZayifCihaz: Vulkan yok, giriş seviyesi ekran kartı ya da az bellek): kademe hiç
+//    kaydedilmemişse ölçülmeden Düşük seçilir ve oyun ilk açılışta da Düşük'te başlar.
 // 1. İlk girişte ölçüm: kademe hiç kaydedilmemişse (Settings.HasGraphicsLevel) oyuncu dünyaya ilk girdiğinde, bütün
 //    haritalar kurulduktan sonra Yüksek kademe geçici uygulanır; ilk 3 sn atlanır, 6 sn ölçülür. 50 FPS üstü Yüksek,
-//    35-50 Dengeli, altı Pil Tasarrufu. Sonuç kaydedilir; oyuncu Ayarlar'dan seçerse onun seçimi geçerli.
+//    35-50 Orta, altı Düşük. Sonuç kaydedilir; oyuncu Ayarlar'dan seçerse onun seçimi geçerli.
+//    Otomatik seçilmiş kademe başka çizicide ölçülmüşse (0.103.0'da Compatibility → Mobile) bir kez yeniden ölçülür.
 // 2. Düşük FPS: oyunda son 30 sn'nin ortalaması hedefin (Engine.MaxFps) %80'inin altındaysa "grafiği düşürelim mi?".
 //    Haritaya girişten / bekleme perdesinden sonraki ilk 20 sn, arka planda geçen süre ve yükleme takılmaları sayılmaz.
 // 3. Isınma (Android 10+): PowerManager.getCurrentThermalStatus 15 sn'de bir okunur; "orta" (2) ve üstünde aynı soru.
-// Soru oyun oturumu başına (uygulama açıkken) en çok bir kez sorulur; Pil Tasarrufu'ndayken sorulmaz.
+// Soru oyun oturumu başına (uygulama açıkken) en çok bir kez sorulur; Düşük'teyken sorulmaz.
 // Otomatik testlerde (--oto-test) kapalıdır; --grafik-oto açar (DevAutomation → GrafikOtoTest).
 
 using System;
@@ -73,7 +76,22 @@ public partial class GrafikIzleyici : Node
         bool oto = Array.IndexOf(args, "--oto-test") >= 0;
         bool deneme = Array.IndexOf(args, "--grafik-oto") >= 0;
         _kapali = oto && !deneme;
-        if (!_kapali && (!Settings.HasGraphicsLevel || deneme)) _olcum = Olcum.Bekliyor;
+        if (_kapali) { _isiYok = OS.GetName() != "Android"; return; }
+        string cizici = GraphicsQuality.Cizici;
+        if (!Settings.HasGraphicsLevel && !deneme && GraphicsQuality.ZayifCihaz(out var neden))
+        {
+            // Ölçmeden Düşük: zayıf telefonda Yüksek'i 9 sn denemek bile takılır ve ısıtır.
+            GraphicsQuality.Set(GraphicsQuality.Level.PilTasarrufu);
+            Settings.GraphicsAutoFps = 0;
+            Settings.GraphicsRenderer = cizici;
+            GD.Print($"[Grafik] zayıf cihaz ({neden}) → Düşük, ölçüm yok");
+        }
+        else if (!Settings.HasGraphicsLevel || deneme) _olcum = Olcum.Bekliyor;
+        else if (Settings.GraphicsAutoFps > 0 && Settings.GraphicsRenderer != cizici)
+        {
+            GD.Print($"[Grafik] otomatik kademe '{Settings.GraphicsRenderer}' çizicide seçilmişti, '{cizici}' için yeniden ölçülecek");
+            _olcum = Olcum.Bekliyor;
+        }
         _isiYok = OS.GetName() != "Android";
     }
 
@@ -172,7 +190,8 @@ public partial class GrafikIzleyici : Node
                     : fps >= DengeliEsik ? GraphicsQuality.Level.Dengeli
                     : GraphicsQuality.Level.PilTasarrufu;
                 GraphicsQuality.Set(lv);
-                Settings.GraphicsAutoFps = fps;
+                Settings.GraphicsAutoFps = Mathf.Max(fps, 0.1f);
+                Settings.GraphicsRenderer = GraphicsQuality.Cizici;
                 _olcum = Olcum.Yok;
                 Sifirla();
                 GD.Print($"[Grafik] ilk giriş ölçümü: {fps:0.0} FPS → {lv}");
