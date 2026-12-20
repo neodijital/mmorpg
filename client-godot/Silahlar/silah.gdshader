@@ -6,6 +6,8 @@ render_mode cull_disabled;
 
 // Işık: ortak toon stili (karakterle aynı bantlar); metal kısımda küçük sert parlama. Renk paletine çekilmez (nadirlik rengi).
 #include "res://Stil/toon_ortak.gdshaderinc"
+// Yükseltme ışıltısı (aura_power > 0 ise): kenar ve ağız boyunca EMISSION (Silahlar/isilti_ortak.gdshaderinc).
+#include "res://Silahlar/isilti_ortak.gdshaderinc"
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec3 tint : source_color = vec3(1.0);
@@ -14,6 +16,10 @@ uniform float glow = 1.0;
 // görünür; parlak ve doygun kısımları (kristal, run, alev) kendi renginde ışır, eşyanın rengi yalnız nadir/unique'te
 // kenar halesinde belirir.
 uniform float tint_mix = 1.0;
+
+void vertex() {
+	aura_along = isilti_konum(VERTEX);
+}
 
 void fragment() {
 	vec3 c = texture(albedo_tex, UV).rgb;
@@ -36,5 +42,5 @@ void fragment() {
 	ALBEDO = mix(c, albedo_t, tint_mix);
 	METALLIC = mix(0.45 * (1.0 - own), 0.55 * (1.0 - m), tint_mix);
 	ROUGHNESS = mix(mix(0.5, 0.25, own), mix(0.38, 0.18, m), tint_mix);
-	EMISSION = mix(emis_o, emis_t, tint_mix);
+	EMISSION = mix(emis_o, emis_t, tint_mix) + isilti_emission(aura_along, NORMAL, VIEW, TIME);
 }

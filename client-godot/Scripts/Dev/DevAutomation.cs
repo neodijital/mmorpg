@@ -137,6 +137,7 @@ public partial class DevAutomation : Node
             if (a == "--silah-ikon") { await WeaponIcons(); return; }
             if (a == "--skill-animasyon") { await SkillAnimTest(); return; }
             if (a == "--isilti") { await AuraLineup(); return; }
+            if (a == "--isilti-kademe") { await AuraLevels(); return; }
             if (a == "--efekt") { await RevealShowcase(); return; }
             if (a == "--cark") { await WheelShowcase(); return; }
             if (a == "--halka") { await RingLineup(); return; }
@@ -3839,6 +3840,118 @@ public partial class DevAutomation : Node
         cam.LookAt(stage.Position + new Vector3(0, 1.0f, 0));
         await Wait(0.35);
         await Shot("isilti_saldiri");
+    }
+
+    /// Işıltı kademeleri (--isilti-kademe, sunucusuz): kılıç, yay, asa (unique) × +0/+5/+8/+10, her grafik kademesinde
+    /// genel görünüş (gökyüzü ve zemin de kadrajda: bloom yalnız silaha gelmeli) ve silah başına yakın plan.
+    /// Çizim çağrısı sayısı ışıltılı ve ışıltısız (+0 nadir değil) aynı sahne için yazdırılır.
+    async Task AuraLevels()
+    {
+        await Wait(0.5);
+        GameUI.Instance.Visible = false;
+        var stage = new Node3D { Name = "Vitrin", Position = new Vector3(0, 400, 0) };
+        GetTree().Root.AddChild(stage);
+        stage.AddChild(new MeshInstance3D
+        {
+            Mesh = new PlaneMesh { Size = new Vector2(60, 60), Material = new StandardMaterial3D { AlbedoColor = new Color(0.36f, 0.42f, 0.30f) } },
+            Position = new Vector3(0, 0, -2),
+        });
+        var W = CharacterClass.ClassWarrior; var R = CharacterClass.ClassRogue; var M = CharacterClass.ClassMage;
+        var rows = new (string ad, CharacterClass cls, ItemDef it)[]
+        {
+            ("kilic", W, new ItemDef { Name = "Dragonlord Blade", Type = "silah", Unique = true, Model = "kilic_dragonlord", Color = "#ff5a1a", Tier = "yuksek" }),
+            ("yay", R, new ItemDef { Name = "Valor Bow", Type = "silah", Unique = true, Model = "yay_valor", Color = "#d4a017", Tier = "yuksek" }),
+            ("asa", M, new ItemDef { Name = "Frost Staff", Type = "silah", Unique = true, Model = "asa_buz", Color = "#4a7ad0", Tier = "yuksek" }),
+        };
+        int[] pluses = { 0, 5, 8, 10 };
+        var views = new System.Collections.Generic.List<CharacterView>();
+        for (int r = 0; r < rows.Length; r++)
+            for (int c = 0; c < pluses.Length; c++)
+            {
+                var v = new CharacterView { Name = $"Kademe{r}_{c}" };
+                stage.AddChild(v);
+                v.Position = new Vector3(-4.5f + c * 3f, 0, -r * 6f);
+                v.Setup(rows[r].cls, Faction.First);
+                var it = rows[r].it;
+                v.SetWeaponLook(it.Model, GameDB.ItemColor(it), true, CharacterView.WeaponAura(it, pluses[c]));
+                v.AddChild(new Label3D
+                {
+                    Text = $"+{pluses[c]}", FontSize = 34, PixelSize = 0.006f, Position = new Vector3(0, v.NameTagHeight, 0),
+                    Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, OutlineSize = 8,
+                });
+                views.Add(v);
+            }
+        var cam = new Camera3D { Fov = 45 };
+        stage.AddChild(cam);
+        cam.MakeCurrent();
+        // Duruş her çekimde aynı olsun: bekleme animasyonu aynı karede dondurulur (önce/sonra kıyası).
+        await Wait(0.3);
+        foreach (var v in views)
+            foreach (var ap in v.FindChildren("*", "AnimationPlayer", true, false))
+                if (ap is AnimationPlayer pl) { pl.Seek(0.4, true); pl.ProcessMode = ProcessModeEnum.Disabled; }
+        string yalniz = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--kademe="))?.Substring(9);
+        foreach (var (kod, lv) in OlcumKademeleri)
+        {
+            if (yalniz != null && !yalniz.Split(',').Contains(kod)) continue;
+            GraphicsQuality.Apply(lv, false);
+            GlowDene();
+            cam.Position = new Vector3(0, 3.6f, 10.5f);
+            cam.LookAt(stage.Position + new Vector3(0, 3.0f, -6f));
+            await Wait(1.2);
+            await Shot($"kademe_{kod}_genel");
+            GD.Print($"[OTO-TEST] {kod} çizim çağrısı: {RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)}");
+            for (int i = 0; i < views.Count; i++)
+            {
+                // Silaha bak: eksenin ortası, karakterin önünden biraz yukarıdan (arkada zemin).
+                var w = views[i].FindChild("OzelSilah", true, false) as Node3D;
+                var inst = w?.GetChildOrNull<Node3D>(0);
+                var a = inst?.GlobalTransform * new Vector3(0, 0.15f, 0) ?? views[i].GlobalPosition + Vector3.Up;
+                var b = inst?.GlobalTransform * new Vector3(0, 0.95f, 0) ?? a + Vector3.Up;
+                var mid = (a + b) * 0.5f;
+                float boy = (b - a).Length();
+                cam.GlobalPosition = mid + new Vector3(0.1f, 0.35f, 0.6f + 1.6f * boy);
+                cam.LookAt(mid);
+                await Wait(0.4);
+                await Shot($"kademe_{kod}_{rows[i / pluses.Length].ad}_{pluses[i % pluses.Length]}");
+            }
+            cam.Position = new Vector3(0, 3.6f, 10.5f);
+            cam.LookAt(stage.Position + new Vector3(0, 3.0f, -6f));
+            await Wait(0.3);
+        }
+        // Çizim çağrısı kıyası: aynı sahne ışıltısız.
+        GraphicsQuality.Apply(GraphicsQuality.Level.Yuksek, false);
+        cam.Position = new Vector3(0, 3.6f, 10.5f);
+        cam.LookAt(stage.Position + new Vector3(0, 3.0f, -6f));
+        await Wait(0.5);
+        GD.Print($"[OTO-TEST] ışıltılı çizim çağrısı: {RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)}");
+        int k = 0;
+        foreach (var v in views) { var it = rows[k / pluses.Length].it; v.SetWeaponLook(it.Model, GameDB.ItemColor(it), true, null); k++; }
+        await Wait(0.5);
+        GD.Print($"[OTO-TEST] ışıltısız çizim çağrısı: {RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)}");
+    }
+
+    /// Glow ayarı denemesi: --glow-esik=, --glow-guc=, --glow-olcek= (ortamın değerlerini geçici olarak değiştirir).
+    void GlowDene()
+    {
+        if (GetTree().Root.FindChild("Ortam", true, false) is not WorldEnvironment we || we.Environment == null) return;
+        var e = we.Environment;
+        foreach (var a in OS.GetCmdlineUserArgs())
+        {
+            float F(string x) => float.Parse(x, System.Globalization.CultureInfo.InvariantCulture);
+            if (a.StartsWith("--glow-esik=")) e.GlowHdrThreshold = F(a.Substring(12));
+            if (a.StartsWith("--glow-guc=")) { e.GlowEnabled = true; e.GlowIntensity = F(a.Substring(11)); }
+            if (a.StartsWith("--glow-olcek=")) e.GlowHdrScale = F(a.Substring(13));
+            if (a.StartsWith("--glow-guc2=")) e.GlowStrength = F(a.Substring(12));
+            if (a.StartsWith("--glow-karisim=")) e.GlowBlendMode = (Godot.Environment.GlowBlendModeEnum)int.Parse(a.Substring(15));
+            if (a.StartsWith("--glow-seviye="))   // 7 değer, virgüllü
+            {
+                var v = a.Substring(14).Split(',');
+                for (int i = 0; i < 7 && i < v.Length; i++) e.SetGlowLevel(i, F(v[i]));
+            }
+            if (a.StartsWith("--isilti-kazanc=")) RenderingServer.GlobalShaderParameterSet("isilti_kazanc", F(a.Substring(16)));
+        }
+        GD.Print($"[OTO-TEST] glow ayrıntı: karışım={e.GlowBlendMode} seviye={string.Join(",", Enumerable.Range(0, 7).Select(i => e.GetGlowLevel(i)))} şiddet={e.GlowStrength} bloom={e.GlowBloom} ton={e.TonemapMode}");
+        GD.Print($"[OTO-TEST] glow: açık={e.GlowEnabled} eşik={e.GlowHdrThreshold} güç={e.GlowIntensity} ölçek={e.GlowHdrScale} kazanç={RenderingServer.GlobalShaderParameterGet("isilti_kazanc")}");
     }
 
     async Task WeaponLineup() => await WeaponLineup(null, "", true);

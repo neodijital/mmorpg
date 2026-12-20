@@ -386,13 +386,16 @@ public partial class StilOrtam : Node3D
             AdjustmentEnabled = true,
             AdjustmentSaturation = 1.1f,
             AdjustmentContrast = 1.06f,
-            // Glow: Orta'da hafif, Yüksek'te tam (GraphicsQuality → GlowUygula). Düşük şiddet, ince parlama; eşik
-            // yüksek: yalnız gerçekten parlayanlar (lav, büyü, ışıltı, güneşe yakın gök) parlar.
+            // Glow: Orta'da hafif, Yüksek'te tam (GraphicsQuality → GlowUygula). Eşik 1,0 (HDR): gökyüzü, zemin ve
+            // güneşli ten altında kalır; yalnız gerçekten ışık saçanlar (silah ışıltısının kenarı ve bandı, büyü
+            // parçacıkları, lav) eşiği geçip yumuşak bir hale alır. Screen karışımı açık zeminde beyaza patlamaz;
+            // 2-5. seviyeler geniş ve yumuşak yayılma verir (zincir zaten 5. seviyeye kadar hesaplanıyordu, ek geçiş yok).
             GlowEnabled = false,
             GlowIntensity = 0.35f,
             GlowStrength = 1f,
             GlowBloom = 0f,
-            GlowHdrThreshold = 0.85f,
+            GlowBlendMode = Godot.Environment.GlowBlendModeEnum.Screen,
+            GlowHdrThreshold = GlowEsik,
             GlowHdrScale = 1.5f,
         };
         // Bölge renk tablosu (LUT): son geçişte (renk ayarı zaten açık) tek 3D doku okuması.
@@ -400,6 +403,7 @@ public partial class StilOrtam : Node3D
         _lut = new ImageTexture3D();
         _lut.Create(Image.Format.Rgb8, LutN, LutN, LutN, false, _lutDilim);
         env.AdjustmentColorCorrection = _lut;
+        for (int i = 0; i < GlowSeviye.Length; i++) env.SetGlowLevel(i, GlowSeviye[i]);
         _env = new WorldEnvironment { Name = "Ortam", Environment = env };
         AddChild(_env);
 
@@ -427,6 +431,12 @@ public partial class StilOrtam : Node3D
     {
         if (_now.Palet != null) Uygula(_now);
     }
+
+    /// Glow eşiği (HDR) ve seviyelerin ağırlığı (1..7). Silah ışıltısı (Silahlar/isilti_ortak.gdshaderinc) kenarını bu
+    /// eşiğin hemen üstüne çıkarır. OpenGL'e düşülünce (Compatibility) de aynı eşik çalışıyor (0.107.0, lavapipe/llvmpipe
+    /// denemesi): silahlar parlar, gök ve zemin parlamaz; 0,9'da Compatibility'nin daha parlak zemini de parlıyordu.
+    public const float GlowEsik = 1.0f;
+    static readonly float[] GlowSeviye = { 0f, 0.5f, 1f, 1f, 0.9f, 0f, 0f };
 
     /// Glow şiddeti (0: kapalı). GraphicsQuality.Apply çağırır.
     public static void GlowUygula(float guc)

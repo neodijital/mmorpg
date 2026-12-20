@@ -48,6 +48,10 @@ lights_and_shadows/directional_shadow/soft_shadow_filter_quality.mobile=1
 
 [shader_globals]
 
+isilti_kazanc={
+"type": "float",
+"value": 1.0
+}
 zemin_normal={
 "type": "float",
 "value": 0.0
