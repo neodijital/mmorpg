@@ -3,6 +3,8 @@
 // Çizici Mobile (Vulkan, 0.104.0); Vulkan'ı olmayan telefonda Godot kendiliğinden Compatibility'ye (OpenGL) düşer, o zaman
 // yalnız Mobile'a özel ayarlar (hava perspektifi) etkisiz kalır, gerisi aynı çalışır.
 //   - Kare hızı, 3D çözünürlük (arayüz her zaman tam çözünürlükte), MSAA, renk bantlaşmasını kırma (debanding).
+//     Ölçek 1'in altındayken 3B görüntü Bilinear büyütülür, ardından hafifçe keskinleştirilir (FSR 1.0'ın RCAS adımı;
+//     Godot'nun FSR'si yalnız Forward+ çizicide var, Mobile ve OpenGL'de Bilinear'a döner). Ayrıntı: OlcekUygula.
 //   - Güneş gölgesi (parça sayısı, mesafe, gölge dokusu, kenar yumuşatma, parçalar arası geçiş).
 //   - Ortak toon stilinin ağır kısımları (kenar parlaklığı, palet çekme; Stil.cs), efekt parçacıkları (ElementFx.cs).
 //   - Süslerin (Nature.cs) ve ortam kümelerinin (Kumeler.cs) görünme mesafesi; kümelerin küçük eşyaları ve gölgesi.
@@ -25,7 +27,7 @@ public static class GraphicsQuality
     public static readonly string[] Notes =
     {
         "30 FPS · gölge yok · %67 çözünürlük · seyrek çimen. En az pil, zayıf telefonlar için.",
-        "60 FPS · yumuşak gölge · %80 çözünürlük · ışık huzmeleri · hafif parlama. Önerilen.",
+        "60 FPS · yumuşak gölge · %85 çözünürlük · ışık huzmeleri · hafif parlama. Önerilen.",
         "60 FPS · ayrıntılı gölge · tam çözünürlük · parlama · hava perspektifi. En çok ısınır.",
     };
 
@@ -83,7 +85,7 @@ public static class GraphicsQuality
         },
         new Profil   // Dengeli
         {
-            Fps = 60, Olcek3D = 0.8f, Msaa = true, Debanding = true,
+            Fps = 60, Olcek3D = 0.85f, Msaa = true, Debanding = true,
             Golge = true, GolgeParca = 2, GolgeMesafe = 45f, GolgeDokusu = 2048, GolgeYumusak = 1, GolgeGecis = false,
             ToonKenar = true,
             SusKucuk = 160f, SusAgac = 280f, SusKenar = 136f, KumeOran = 0.8f,
@@ -145,7 +147,81 @@ public static class GraphicsQuality
         TermalOlcek = olcek;
         TermalFps = fps;
         if (!PilEkrani.Acik) Engine.MaxFps = EtkinFps;
-        if (Engine.GetMainLoop() is SceneTree tree && tree.Root != null) tree.Root.Scaling3DScale = EtkinOlcek;
+        if (Engine.GetMainLoop() is SceneTree tree && tree.Root != null) OlcekUygula(tree.Root, EtkinOlcek);
+    }
+
+    // ------------------------------------------------------------ 3B ölçek, büyütme ve keskinleştirme
+
+    /// Keskinleştirme gücü, FSR'nin "sharpness" ölçüsüyle (durak: 0 en keskin, 2 en yumuşak; Godot'nun varsayılanı 0,2).
+    public const float Keskinlik = 0.2f;
+
+    /// Godot'nun FSR 1.0'ı yalnız Forward+ çizicide çalışır; Mobile ve Compatibility (OpenGL) onu sessizce Bilinear'a
+    /// çevirir (Godot 4.8 servers/rendering/renderer_viewport.cpp). Oyun Mobile'da: büyütme Bilinear, netliği
+    /// ölçek 1'in altında Keskinlestirme katmanı verir.
+    public static bool FsrVar => Cizici == "forward_plus";
+
+    /// Bu ölçekte 3B görüntü hangi yöntemle ekran boyuna büyütülür: 1'de (büyütme yok) Bilinear; altında Forward+'ta
+    /// FSR 1.0, Mobile/OpenGL'de Bilinear.
+    public static Viewport.Scaling3DModeEnum OlcekModu(float olcek) =>
+        olcek < 0.999f && FsrVar ? Viewport.Scaling3DModeEnum.Fsr : Viewport.Scaling3DModeEnum.Bilinear;
+
+    /// Ölçek 1'in altında, FSR yokken büyütülmüş 3B görüntüye keskinleştirme uygulanıyor mu (test ve günlük için).
+    public static bool KeskinlestirmeAcik => _keskin != null && GodotObject.IsInstanceValid(_keskin) && _keskin.Visible;
+
+    /// 3B ölçeği, büyütme modunu ve keskinleştirmeyi birlikte koyar. Kademe (Apply), ısınma sınırı (TermalSinir) ve
+    /// fotoğraf modu hep buradan geçer; ölçek nereden değişirse değişsin mod ölçekle uyumlu kalır. Yalnız 3B çizim
+    /// etkilenir: arayüz (2B) her zaman tam çözünürlükte ve keskinleştirme katmanı bütün arayüz katmanlarının altında.
+    public static void OlcekUygula(Viewport vp, float olcek)
+    {
+        vp.Scaling3DMode = OlcekModu(olcek);
+        vp.FsrSharpness = Keskinlik;
+        vp.Scaling3DScale = olcek;
+        if (Engine.GetMainLoop() is SceneTree tree && vp == tree.Root)
+            KeskinlestirmeAyarla(tree.Root, olcek < 0.999f && !FsrVar);
+    }
+
+    // FSR 1.0'ın ikinci adımı RCAS (Robust Contrast Adaptive Sharpening, AMD FidelityFX, MIT) ekran boyunda: 3B görüntü
+    // Bilinear büyütüldükten sonra, arayüz çizilmeden önce. Her pikselin 4 komşusuna bakar; kenarı keskinleştirir,
+    // taşmayı (halo) komşuların en küçük/en büyük değeriyle sınırlar. Maliyet: ekranın bir kopyası + tam ekran tek geçiş.
+    const string KeskinShader = @"
+shader_type canvas_item;
+render_mode unshaded, blend_disabled;
+uniform sampler2D ekran : hint_screen_texture, filter_nearest;
+uniform float guc = 0.87;   // exp2(-keskinlik)
+
+void fragment() {
+    vec2 p = SCREEN_PIXEL_SIZE;
+    vec3 e = texture(ekran, SCREEN_UV).rgb;
+    vec3 b = texture(ekran, SCREEN_UV + vec2(0.0, -p.y)).rgb;
+    vec3 d = texture(ekran, SCREEN_UV + vec2(-p.x, 0.0)).rgb;
+    vec3 f = texture(ekran, SCREEN_UV + vec2(p.x, 0.0)).rgb;
+    vec3 h = texture(ekran, SCREEN_UV + vec2(0.0, p.y)).rgb;
+    vec3 mn = min(min(min(b, d), min(f, h)), e);
+    vec3 mx = max(max(max(b, d), max(f, h)), e);
+    vec3 hitMin = mn / (4.0 * mx + 1e-5);
+    vec3 hitMax = (1.0 - mx) / (4.0 * mn - 4.0 - 1e-5);
+    vec3 l = max(-hitMin, hitMax);
+    float lobe = max(-0.1875, min(max(l.r, max(l.g, l.b)), 0.0)) * guc;
+    COLOR = vec4((lobe * (b + d + f + h) + e) / (4.0 * lobe + 1.0), 1.0);
+}";
+
+    static CanvasLayer _keskin;
+
+    static void KeskinlestirmeAyarla(Window root, bool acik)
+    {
+        if (_keskin == null || !GodotObject.IsInstanceValid(_keskin))
+        {
+            if (!acik) return;
+            var mat = new ShaderMaterial { Shader = new Shader { Code = KeskinShader } };
+            mat.SetShaderParameter("guc", Mathf.Pow(2f, -Keskinlik));
+            var rect = new ColorRect { MouseFilter = Control.MouseFilterEnum.Ignore, Material = mat };
+            rect.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+            // Bütün arayüz katmanlarının (GameUI 10, fotoğraf 30, pil ekranı 40, adlar 0) altında: yalnız 3B'yi görür.
+            _keskin = new CanvasLayer { Name = "Keskinlestirme", Layer = -100 };
+            _keskin.AddChild(rect);
+            root.CallDeferred(Node.MethodName.AddChild, _keskin);
+        }
+        _keskin.Visible = acik;
     }
 
     /// Kademeyi ayar dosyasına yazmadan uygular (görsel ölçüm --gorsel-olcum kademeleri böyle dener).
@@ -160,8 +236,7 @@ public static class GraphicsQuality
         if (Engine.GetMainLoop() is SceneTree tree && tree.Root != null)
         {
             var vp = tree.Root;
-            vp.Scaling3DMode = Viewport.Scaling3DModeEnum.Bilinear;
-            vp.Scaling3DScale = EtkinOlcek;
+            OlcekUygula(vp, EtkinOlcek);
             vp.Msaa3D = p.Msaa ? Viewport.Msaa.Msaa2X : Viewport.Msaa.Disabled;
             vp.UseDebanding = p.Debanding;
         }

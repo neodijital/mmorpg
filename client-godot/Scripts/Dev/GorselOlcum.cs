@@ -38,7 +38,7 @@ public partial class DevAutomation
 
     const string OlcumCsvBaslik =
         "kademe,bolge,nokta,harita_x,harita_z,yon,kaydirildi,kare_sayisi,ort_fps,en_dusuk_fps,yuzde1_dusuk_fps," +
-        "ort_kare_ms,en_uzun_kare_ms,cizim_cagrisi,ucgen,nesne,cozunurluk,olcek_3d,fps_siniri,goruntu";
+        "ort_kare_ms,en_uzun_kare_ms,cizim_cagrisi,ucgen,nesne,cozunurluk,olcek_3d,fps_siniri,goruntu,buyutme";
 
     static string Inv(double v, string f = "0.##") => v.ToString(f, CultureInfo.InvariantCulture);
 
@@ -165,7 +165,8 @@ public partial class DevAutomation
             if (ui != null) Gizle(ui);
             if (LocalPlayer.Instance != null) Gizle(LocalPlayer.Instance);
             if (WorldView.Instance != null) Gizle(WorldView.Instance);   // oyuncular, canavarlar, NPC'ler, sandıklar
-            foreach (var n in root.GetChildren()) if (n is CanvasLayer) Gizle(n);
+            // Keskinleştirme (GraphicsQuality.OlcekUygula) arayüz değil, 3B görüntünün parçası: ölçülür.
+            foreach (var n in root.GetChildren()) if (n is CanvasLayer && n.Name != "Keskinlestirme") Gizle(n);
         }
         var isaret = new Node3D { Name = "OlcumIsaretci" };
         root.AddChild(isaret);
@@ -236,7 +237,8 @@ public partial class DevAutomation
                             Inv(ortMs, "0.00"), Inv(maxMs, "0.00"),
                             Inv(cizim / n, "0"), Inv(ucgen / n, "0"), Inv(nesne / n, "0"),
                             $"{cs.X}x{cs.Y}", Inv(root.Scaling3DScale, "0.##"), Engine.MaxFps.ToString(CultureInfo.InvariantCulture),
-                            ad + ".png");
+                            ad + ".png",
+                            root.Scaling3DMode.ToString().ToLowerInvariant() + (GraphicsQuality.KeskinlestirmeAcik ? "+keskin" : ""));
                         satirlar.Append(satir).Append('\n');
                         // Her noktadan sonra yaz: yarıda kesilirse eldekiler kaybolmasın.
                         System.IO.File.WriteAllText(csvPath, satirlar.ToString(), new UTF8Encoding(false));

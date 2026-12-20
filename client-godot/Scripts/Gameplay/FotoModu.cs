@@ -398,10 +398,10 @@ public partial class FotoModu : CanvasLayer
                 Name = "FotoCizim",
                 Size = boy,
                 Msaa3D = Viewport.Msaa.Msaa4X,
-                Scaling3DScale = 1f,
                 RenderTargetUpdateMode = SubViewport.UpdateMode.Always,
                 World3D = GetViewport().FindWorld3D(),
             };
+            GraphicsQuality.OlcekUygula(sv, 1f);   // tam çözünürlük; ölçek/mod kuralı oyunla aynı
             var c = new Camera3D { Fov = _cam.Fov, Near = _cam.Near, Far = _cam.Far };
             sv.AddChild(c);
             AddChild(sv);

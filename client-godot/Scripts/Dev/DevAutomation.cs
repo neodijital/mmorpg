@@ -4314,8 +4314,27 @@ public partial class DevAutomation : Node
             await Wait(1.0);
             var vp = GetTree().Root;
             var sun = GraphicsQuality.Sun;
-            GD.Print($"[OTO-TEST] grafik {lv}: fps={Engine.MaxFps} olcek={vp.Scaling3DScale} msaa={vp.Msaa3D} " +
-                $"golge={sun?.ShadowEnabled} mod={sun?.DirectionalShadowMode} fpsOlculen={Engine.GetFramesPerSecond()}");
+            GD.Print($"[OTO-TEST] grafik {lv}: fps={Engine.MaxFps} olcek={vp.Scaling3DScale} buyutme={vp.Scaling3DMode} " +
+                $"fsrKeskinlik={vp.FsrSharpness} msaa={vp.Msaa3D} golge={sun?.ShadowEnabled} mod={sun?.DirectionalShadowMode} " +
+                $"keskin={GraphicsQuality.KeskinlestirmeAcik} cizici={GraphicsQuality.Cizici} fpsOlculen={Engine.GetFramesPerSecond()}");
+            float beklenenOlcek = lv switch
+            {
+                GraphicsQuality.Level.Yuksek => 1f,
+                GraphicsQuality.Level.Dengeli => 0.85f,
+                _ => 0.67f,
+            };
+            if (!Mathf.IsEqualApprox(vp.Scaling3DScale, beklenenOlcek))
+                throw new Exception($"grafik {lv}: ölçek {vp.Scaling3DScale}, beklenen {beklenenOlcek}");
+            // 1'in altında Forward+'ta FSR, Mobile/OpenGL'de Bilinear + keskinleştirme; 1'de Bilinear, keskinleştirme yok.
+            bool kucuk = beklenenOlcek < 1f;
+            var beklenenMod = kucuk && GraphicsQuality.FsrVar ? Viewport.Scaling3DModeEnum.Fsr : Viewport.Scaling3DModeEnum.Bilinear;
+            if (vp.Scaling3DMode != beklenenMod)
+                throw new Exception($"grafik {lv}: büyütme {vp.Scaling3DMode}, beklenen {beklenenMod}");
+            if (GraphicsQuality.KeskinlestirmeAcik != (kucuk && !GraphicsQuality.FsrVar))
+                throw new Exception($"grafik {lv}: keskinleştirme {GraphicsQuality.KeskinlestirmeAcik}");
+            // Arayüz (2B) tam çözünürlükte kalır: yalnız 3B ölçek değişir.
+            if (vp.ContentScaleMode != Window.ContentScaleModeEnum.CanvasItems || !Mathf.IsEqualApprox(vp.ContentScaleFactor, 1f))
+                throw new Exception($"grafik {lv}: arayüz ölçeği değişti ({vp.ContentScaleMode}, {vp.ContentScaleFactor})");
             await Shot("grafik_" + lv);
         }
         GraphicsQuality.Set(GraphicsQuality.Level.Dengeli);
@@ -4378,7 +4397,7 @@ public partial class DevAutomation : Node
         void Check(bool ok, string what)
         {
             GD.Print($"[OTO-TEST] {(ok ? "TAMAM" : "HATA ")} ısınma: {what} (ölçek {vp.Scaling3DScale:0.00}, " +
-                     $"fps {Engine.MaxFps}, kayıtlı {GraphicsQuality.Current})");
+                     $"büyütme {vp.Scaling3DMode}, keskin {GraphicsQuality.KeskinlestirmeAcik}, fps {Engine.MaxFps}, kayıtlı {GraphicsQuality.Current})");
             if (!ok) throw new Exception("ısınma: " + what);
         }
         Settings.IsinmaOto = true;
@@ -4387,6 +4406,12 @@ public partial class DevAutomation : Node
         gi.IsiSifirla();
         GrafikIzleyici.TestIsiAralik = 1.0;
         Check(Mathf.IsEqualApprox(vp.Scaling3DScale, 1f) && Engine.MaxFps == 60, "başlangıç Yüksek 1,0 / 60");
+        // Ölçek 1'in altında Forward+'ta FSR, Mobile/OpenGL'de Bilinear + keskinleştirme; 1'de Bilinear, keskinleştirme yok.
+        // Isınma sınırı ölçeği değiştirince de aynı kural.
+        var fsr = GraphicsQuality.FsrVar ? Viewport.Scaling3DModeEnum.Fsr : Viewport.Scaling3DModeEnum.Bilinear;
+        bool keskin = !GraphicsQuality.FsrVar;
+        Check(vp.Scaling3DMode == Viewport.Scaling3DModeEnum.Bilinear && !GraphicsQuality.KeskinlestirmeAcik,
+            "ölçek 1,0'da Bilinear, keskinleştirme yok");
 
         GrafikIzleyici.TestIsi = 2;
         var adimlar = new System.Collections.Generic.List<float> { vp.Scaling3DScale };
@@ -4399,6 +4424,8 @@ public partial class DevAutomation : Node
         }
         GD.Print("[OTO-TEST] ısınma adımları: " + string.Join(" → ", adimlar.ConvertAll(a => a.ToString("0.00"))));
         Check(Mathf.IsEqualApprox(vp.Scaling3DScale, 0.6f), "durum 2'de ölçek 0,6'ya indi");
+        Check(vp.Scaling3DMode == fsr && GraphicsQuality.KeskinlestirmeAcik == keskin,
+            $"ölçek 0,6'da büyütme {fsr}, keskinleştirme {keskin}");
         Check(adimlar.Count == 5, "0,1 adımlarla indi (1,0 0,9 0,8 0,7 0,6)");
         Check(notGoruldu, "ekranda ısınma notu çıktı");
         Check(ui.MessageTitle == "", "soru sorulmadı");
@@ -4414,6 +4441,7 @@ public partial class DevAutomation : Node
         // Sınır varken kademe değiştirmek sınırı bozmaz.
         GraphicsQuality.Set(GraphicsQuality.Level.Dengeli);
         Check(Mathf.IsEqualApprox(vp.Scaling3DScale, 0.6f) && Engine.MaxFps == 30, "kademe değişince sınır sürdü");
+        Check(vp.Scaling3DMode == fsr && GraphicsQuality.KeskinlestirmeAcik == keskin, "kademe değişince büyütme modu kaldı");
         GraphicsQuality.Set(GraphicsQuality.Level.Yuksek);
 
         GrafikIzleyici.TestIsi = 0;
@@ -4435,6 +4463,8 @@ public partial class DevAutomation : Node
         Check(!GrafikIzleyici.SinirVar && Mathf.IsEqualApprox(vp.Scaling3DScale, 1f) && Engine.MaxFps == 60,
             "adım adım Yüksek'e döndü (1,0 / 60)");
         Check(adimlar.Count == 5, "0,1 adımlarla döndü");
+        Check(vp.Scaling3DMode == Viewport.Scaling3DModeEnum.Bilinear && !GraphicsQuality.KeskinlestirmeAcik,
+            "1,0'a dönünce Bilinear, keskinleştirme kapandı");
         Check(GraphicsQuality.Current == GraphicsQuality.Level.Yuksek, "kayıtlı kademe hâlâ Yüksek");
 
         // Anahtar kapatılınca sınır hemen kalkar.
