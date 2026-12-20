@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bboqohch1g3g2"
-path="res://.godot/imported/cizme_gumus_plaka.glb-0d1b74b4ff87c704fee3229813094586.scn"
+uid="uid://db2pf8j8kmiqf"
+path="res://.godot/imported/eldiven_kara_plaka.glb-0eaa4bd911880491e9d4af13534eba5f.scn"
 
 [deps]
 
-source_file="res://Giyim/cizme_gumus_plaka.glb"
-dest_files=["res://.godot/imported/cizme_gumus_plaka.glb-0d1b74b4ff87c704fee3229813094586.scn"]
+source_file="res://Giyim/eldiven_kara_plaka.glb"
+dest_files=["res://.godot/imported/eldiven_kara_plaka.glb-0eaa4bd911880491e9d4af13534eba5f.scn"]
 
 [params]
 

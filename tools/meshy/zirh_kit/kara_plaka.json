@@ -1,0 +1,45 @@
+{
+ "parcalar": [
+  {
+   "dosya": "gogus.glb",
+   "don": [
+    0,
+    0,
+    180
+   ],
+   "kutu": [
+    -0.31,
+    0.31,
+    -0.2,
+    0.21,
+    1.0,
+    1.64
+   ]
+  },
+  {
+   "dosya": "etek.glb",
+   "don": [
+    0,
+    0,
+    180
+   ],
+   "kutu": [
+    -0.29,
+    0.29,
+    -0.23,
+    0.24,
+    0.56,
+    1.12
+   ]
+  }
+ ],
+ "ucgen": 6000,
+ "doku": 1024,
+ "boy": 1.85,
+ "soket": [
+  0,
+  0.02,
+  1.22
+ ],
+ "_not": "Yavuz low armor set (20.12.2026). Parcalar: zip -> fbx2glb -> 3x2 izgarada parcala (kask, gogus, eldiven, etek, cizme, giysi); gogus+etek bu dosyayla, kask/eldiven/cizme giyim_parca.py ile: kask {don:[0,0,180]}, eldiven (cift a) {don:[-90,0,90],boy:0.42,orta:0.72}, cizme (cift a) {don:[0,0,180],boy:0.62}. Kutular savasci_insan dinlenme pozuna gore."
+}

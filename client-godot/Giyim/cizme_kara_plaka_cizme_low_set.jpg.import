@@ -2,21 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://vp5ot38m5sjg"
-path.s3tc="res://.godot/imported/zirh_gumus_plaka_model_basecolor.jpg-179bb177226c7082295d79bc746931f1.s3tc.ctex"
-path.etc2="res://.godot/imported/zirh_gumus_plaka_model_basecolor.jpg-179bb177226c7082295d79bc746931f1.etc2.ctex"
+uid="uid://c1mm3nwo3n1me"
+path.s3tc="res://.godot/imported/cizme_kara_plaka_cizme_low_set.jpg-7bb922bfdf9fbb916b587ff3445cff8d.s3tc.ctex"
+path.etc2="res://.godot/imported/cizme_kara_plaka_cizme_low_set.jpg-7bb922bfdf9fbb916b587ff3445cff8d.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "977c342e5dccf299f18942991cfd5af1"
+"md5": "dd661b56060c31cdfa97b65ac5fcce51"
 }
 
 [deps]
 
-source_file="res://Giyim/zirh_gumus_plaka_model_basecolor.jpg"
-dest_files=["res://.godot/imported/zirh_gumus_plaka_model_basecolor.jpg-179bb177226c7082295d79bc746931f1.s3tc.ctex", "res://.godot/imported/zirh_gumus_plaka_model_basecolor.jpg-179bb177226c7082295d79bc746931f1.etc2.ctex"]
+source_file="res://Giyim/cizme_kara_plaka_cizme_low_set.jpg"
+dest_files=["res://.godot/imported/cizme_kara_plaka_cizme_low_set.jpg-7bb922bfdf9fbb916b587ff3445cff8d.s3tc.ctex", "res://.godot/imported/cizme_kara_plaka_cizme_low_set.jpg-7bb922bfdf9fbb916b587ff3445cff8d.etc2.ctex"]
 
 [params]
 

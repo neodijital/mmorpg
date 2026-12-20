@@ -8,7 +8,8 @@
 #        cizme   -> SAĞ ayak; burun öne, boy (taban-üst) 0,55 m, başlangıç = tabanın ortası
 #   ayar.json (isteğe bağlı): {"don": [x, y, z] (derece, Blender ekseni, ölçeklemeden önce), "boy": m,
 #                              "ucgen": N, "doku": px, "kaydir": [x, y, z] (m, Blender ekseni, en son),
-#                              "pca": 1 (eğik eldiveni eksenlere oturt), "ayna": 1 (sol el/ayak geldiyse sağa çevir)}
+#                              "pca": 1 (eğik eldiveni eksenlere oturt), "ayna": 1 (sol el/ayak geldiyse sağa çevir),
+#                              "orta": eldivende elin ortasının dirsekten parmağa oranı (0,42)}
 # Blender ekseni: +Z yukarı, +Y karakterin önü (glTF'e -Z olarak çıkar), +X karakterin sağı.
 # Tripo Studio GLB'si +X'e bakar ve meshopt sıkıştırmalıdır: önce `gltf-transform copy`.
 import bpy, sys, json, math
@@ -73,14 +74,23 @@ mn = Vector([min(v[i] for v in V) for i in range(3)]); mx = Vector([max(v[i] for
 k = J.get('boy', VARS['boy']) / (mx - mn)[VARS['eksen']]
 c = (mn + mx) / 2
 if TUR == 'cizme': piv = Vector((c.x, c.y, mn.z))
-elif TUR == 'eldiven': piv = Vector((mn.x + (mx.x - mn.x) * 0.42, c.y, c.z))   # bilekten parmağa %42
+elif TUR == 'eldiven': piv = Vector((mn.x + (mx.x - mn.x) * J.get('orta', 0.42), c.y, c.z))   # bilekten parmağa (uzun kolluklu eldivende büyük)
 else: piv = c
 sh = Vector(J.get('kaydir', (0, 0, 0)))
 for v in me.vertices: v.co = (v.co - piv) * k + sh
 me.update()
 
 # Doku: modelin kendi renk dokusu, küçültülmüş; malzeme yalnız renk (toon stili oyunda kodla)
-img = next((im for im in bpy.data.images if im.size[0] > 0), None)
+def renk_dokusu():
+    # Base Color'a bağlı doku (Tripo FBX'inde normal/metal/pürüz dokuları da gelir); yoksa ilk doku.
+    for m in bpy.data.materials:
+        if not m.use_nodes: continue
+        for n in m.node_tree.nodes:
+            if n.type == 'BSDF_PRINCIPLED' and n.inputs['Base Color'].is_linked:
+                src = n.inputs['Base Color'].links[0].from_node
+                if src.type == 'TEX_IMAGE' and src.image and src.image.size[0] > 0: return src.image
+    return next((im for im in bpy.data.images if im.size[0] > 0), None)
+img = renk_dokusu()
 if img is None: raise SystemExit('modelde doku yok')
 img = img.copy(); px = J.get('doku', 1024); img.scale(px, px); img.name = OUT.rsplit('/', 1)[-1].replace('.glb', '')
 mat = bpy.data.materials.new('giyim'); mat.use_nodes = True
