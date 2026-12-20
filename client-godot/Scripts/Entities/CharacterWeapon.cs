@@ -23,66 +23,96 @@
 
 using System.Collections.Generic;
 using Godot;
+using Mmo.Net.Proto;
 
 public partial class CharacterView
 {
     public const string WeaponDir = "res://Silahlar/";
 
-    /// Modelin elde tutulduğu yer (sap ucundan boyun oranı), standart silaha göre boy çarpanı ve başı yukarı mı
+    /// Silah boyu, karakter boyuna oranla (20.12.2026, Yavuz: "savaşçının silahı neredeyse kendisi kadar"): tür başına
+    /// tek ölçü, böylece her sınıfta ve her modelde aynı oran. Karakterler ~1,85 m: kılıç ~0,95 m, hançer ~0,4 m (küçük
+    /// bıçak), asa ~1,5 m, topuz ~0,8 m. Standart silah (karakter .glb'sindeki "Silah") da bu boya küçültülür.
+    static readonly Dictionary<string, float> KindLength = new Dictionary<string, float>
+    {
+        { "kilic", 0.50f }, { "pala", 0.48f }, { "balta", 0.45f }, { "hancer", 0.22f },
+        { "asa", 0.80f }, { "topuz", 0.42f }, { "gurz", 0.45f }, { "yay", 0.68f },
+    };
+
+    /// Modelin türü (KindLength anahtarı): adın ilk parçası; ozel_* için ikinci parça, cekic_* gürz sayılır.
+    public static string WeaponKind(string model)
+    {
+        if (string.IsNullOrEmpty(model)) return "";
+        var parts = model.Split('_');
+        string k = parts[0] == "ozel" && parts.Length > 1 ? parts[1] : parts[0];
+        return k == "cekic" ? "gurz" : k;
+    }
+
+    /// Sınıfın standart silahının türü (karakter .glb'sindeki "Silah").
+    static string StdKind(CharacterClass c) => c switch
+    {
+        CharacterClass.ClassWarrior => "kilic",
+        CharacterClass.ClassRogue => "hancer",
+        _ => "asa",
+    };
+
+    /// Çevik hançerleri iki elde taşır (Yavuz, 20.12.2026): sol ele aynı hançerin aynası takılır.
+    bool DualWield(string kind) => Class == CharacterClass.ClassRogue && kind == "hancer";
+
+    /// Modelin elde tutulduğu yer (sap ucundan boyun oranı), türünün boyuna (KindLength) göre çarpan ve başı yukarı mı
     /// (asa/topuz ortasından tutulur: baş, dinlenme pozunda yukarı bakan uçtur; kılıç/hançerde baş, elden uzak uçtur).
     static readonly Dictionary<string, (float grip, float scale, bool headUp)> WeaponFit = new Dictionary<string, (float, float, bool)>
     {
-        { "ozel_kilic", (0.11f, 1.15f, false) },
-        { "ozel_hancer", (0.14f, 1.2f, false) },
-        { "ozel_asa", (0.40f, 1.05f, true) },
-        { "ozel_topuz", (0.30f, 1.0f, true) },
+        { "ozel_kilic", (0.11f, 1f, false) },
+        { "ozel_hancer", (0.14f, 1f, false) },
+        { "ozel_asa", (0.40f, 1f, true) },
+        { "ozel_topuz", (0.30f, 1f, true) },
         // Güç topuzları ve gürzler (0.81.0): cekic_safir'in kopyası, safir başı eşyanın rengine boyanır (Zekâ topuzundan ayrı görünsün).
-        { "ozel_gurz", (0.22f, 0.72f, true) },
+        { "ozel_gurz", (0.22f, 1f, true) },
         // Kendi renkleriyle gelen modeller (Aralık 2026, Meshy): boyanmaz, eşyanın rengi yalnız kenar halesinde görünür.
-        { "kilic_celik", (0.10f, 1.1f, false) },
-        { "kilic_kizil", (0.14f, 1.15f, false) },
-        { "kilic_mor", (0.14f, 1.15f, false) },
-        { "kilic_pembe", (0.12f, 1.15f, false) },
-        { "kilic_sovalye", (0.17f, 1.2f, false) },
-        { "kilic_suvari", (0.30f, 1.45f, false) }, // uzun saplı pala (Doomthorn Reaver): sapın ortasından tutulur
-        { "pala", (0.14f, 1.1f, false) },
-        { "balta_demir", (0.12f, 1.1f, false) },
-        { "balta_buz", (0.12f, 1.1f, false) },
-        { "hancer_celik", (0.17f, 1.2f, false) },
-        { "hancer_buz", (0.20f, 1.25f, false) },
-        { "hancer_kizil", (0.14f, 1.2f, false) },
-        { "hancer_kukri", (0.14f, 1.2f, false) },
-        { "hancer_mor", (0.17f, 1.2f, false) },
-        { "hancer_pembe", (0.20f, 1.25f, false) },
-        { "asa_mese", (0.40f, 1.05f, true) },
-        { "asa_demir", (0.40f, 1.05f, true) },
-        { "asa_buz", (0.40f, 1.05f, true) },
-        { "asa_kizil", (0.40f, 1.05f, true) },
-        { "asa_mor", (0.40f, 1.05f, true) },
-        { "asa_pembe", (0.40f, 1.05f, true) },
-        { "asa_ulu_agac", (0.40f, 1.05f, true) },
-        { "asa_basbuyucu", (0.40f, 1.05f, true) },
-        { "topuz_buz", (0.30f, 1.0f, true) },
-        { "topuz_kizil", (0.30f, 1.0f, true) },
+        { "kilic_celik", (0.10f, 1f, false) },
+        { "kilic_kizil", (0.14f, 1f, false) },
+        { "kilic_mor", (0.14f, 1f, false) },
+        { "kilic_pembe", (0.12f, 1f, false) },
+        { "kilic_sovalye", (0.17f, 1f, false) },
+        { "kilic_suvari", (0.30f, 1.25f, false) }, // uzun saplı pala (Doomthorn Reaver): sapın ortasından tutulur
+        { "pala", (0.14f, 1f, false) },
+        { "balta_demir", (0.12f, 1f, false) },
+        { "balta_buz", (0.12f, 1f, false) },
+        { "hancer_celik", (0.17f, 1f, false) },
+        { "hancer_buz", (0.20f, 1f, false) },
+        { "hancer_kizil", (0.14f, 1f, false) },
+        { "hancer_kukri", (0.14f, 1f, false) },
+        { "hancer_mor", (0.17f, 1f, false) },
+        { "hancer_pembe", (0.20f, 1f, false) },
+        { "asa_mese", (0.40f, 1f, true) },
+        { "asa_demir", (0.40f, 1f, true) },
+        { "asa_buz", (0.40f, 1f, true) },
+        { "asa_kizil", (0.40f, 1f, true) },
+        { "asa_mor", (0.40f, 1f, true) },
+        { "asa_pembe", (0.40f, 1f, true) },
+        { "asa_ulu_agac", (0.40f, 1f, true) },
+        { "asa_basbuyucu", (0.40f, 1f, true) },
+        { "topuz_buz", (0.30f, 1f, true) },
+        { "topuz_kizil", (0.30f, 1f, true) },
         // Aralık 2026, Yavuz'un Tripo silahları (fantasy weapon sayfasından ayrıldı, çevik silah):
-        { "kilic_runlu", (0.15f, 1.15f, false) },
-        { "balta_kizil", (0.12f, 1.1f, false) },
-        { "hancer_yesil", (0.20f, 1.2f, false) },
-        { "hancer_kor", (0.14f, 1.3f, false) },
-        { "cekic_safir", (0.30f, 1.0f, true) },
-        { "topuz_altin", (0.30f, 1.0f, true) },
-        { "asa_yesil", (0.40f, 1.05f, true) },
+        { "kilic_runlu", (0.15f, 1f, false) },
+        { "balta_kizil", (0.12f, 1f, false) },
+        { "hancer_yesil", (0.20f, 1f, false) },
+        { "hancer_kor", (0.14f, 1f, false) },
+        { "cekic_safir", (0.30f, 1f, true) },
+        { "topuz_altin", (0.30f, 1f, true) },
+        { "asa_yesil", (0.40f, 1f, true) },
         // Okçu yolu (18.12.2026): yer tutucu yay (tools/meshy/yay_yer_tutucu.py), ortasından tutulur.
-        { "yay_yer_tutucu", (0.50f, 1.3f, true) },
-        { "topuz_valor", (0.25f, 0.7f, true) }, // kısa saplı, iri başlı: küçültüldü
-        { "hancer_valor", (0.17f, 1.2f, false) }, // silah_ekle.py, hançer varsayılanı
-        { "kilic_titan", (0.12f, 1.15f, false) }, // silah_ekle.py, kılıç varsayılanı
-        { "hancer_titan", (0.17f, 1.2f, false) }, // silah_ekle.py, hançer varsayılanı
-        { "asa_titan", (0.40f, 1.05f, true) }, // silah_ekle.py, asa varsayılanı
-        { "topuz_titan", (0.25f, 0.75f, true) }, // iri başlı: küçültüldü
-        { "kilic_dragonlord", (0.12f, 1.15f, false) }, // silah_ekle.py, kılıç varsayılanı
-        { "asa_dragonlord", (0.40f, 1.05f, true) }, // silah_ekle.py, asa varsayılanı
-        { "topuz_dragonlord", (0.28f, 0.85f, true) }, // küçültüldü
+        { "yay_yer_tutucu", (0.50f, 1f, true) },
+        { "topuz_valor", (0.25f, 0.85f, true) }, // iri başlı: biraz küçük
+        { "hancer_valor", (0.17f, 1f, false) }, // silah_ekle.py, hançer varsayılanı
+        { "kilic_titan", (0.12f, 1f, false) }, // silah_ekle.py, kılıç varsayılanı
+        { "hancer_titan", (0.17f, 1f, false) }, // silah_ekle.py, hançer varsayılanı
+        { "asa_titan", (0.40f, 1f, true) }, // silah_ekle.py, asa varsayılanı
+        { "topuz_titan", (0.25f, 0.9f, true) }, // iri başlı: biraz küçük
+        { "kilic_dragonlord", (0.12f, 1f, false) }, // silah_ekle.py, kılıç varsayılanı
+        { "asa_dragonlord", (0.40f, 1f, true) }, // silah_ekle.py, asa varsayılanı
+        { "topuz_dragonlord", (0.28f, 0.95f, true) }, // iri başlı: biraz küçük
     };
 
     /// Model eşyanın rengine boyanır mı: yalnız eski "ozel_*" modeller (mavi kristalleri eşyanın rengine döner).
@@ -92,7 +122,7 @@ public partial class CharacterView
     static Shader _weaponShader;
 
     string _weaponId = "";
-    Node3D _weaponNode;      // takılan özel model (BoneAttachment3D)
+    readonly List<Node3D> _weaponNodes = new List<Node3D>(); // takılan modeller/kopyalar (BoneAttachment3D), sol el dahil
     MeshInstance3D _stdWeapon;
     Material _stdWeaponMat;  // standart silahın kendi malzemesi (boyamadan önce)
     bool _fitReady;
@@ -100,6 +130,9 @@ public partial class CharacterView
     Vector3 _fitHand, _fitAxis, _fitWide; // standart silahın elde tutulduğu nokta, uç yönü, geniş yüzü (mesh uzayı)
     float _fitLen;
     string _fitBone;
+    float _bodyH;            // karakterin boyu (mesh uzayı, silahla aynı ölçü)
+    string _leftBone;        // sol el kemiği (çift hançer)
+    Transform3D _leftBind;   // mesh uzayı → sol el kemiği
 
     /// Elde görünecek silahı ayarlar (eşya kodu; boşsa sınıfın standart silahı) ve yükseltme artısı (ışıltı için).
     public void SetWeapon(string itemId, int plus = 0)
@@ -163,7 +196,6 @@ public partial class CharacterView
     }
 
     static Shader _auraShader, _haloShader;
-    MeshInstance3D _auraStd; // standart silahta ışıltı kopyası
 
     /// Yüzey ışıltısının malzemesi (silah malzemesinin ek geçişi). Eksen model uzayında.
     static ShaderMaterial AuraMaterial((Color color, float power) aura, Vector3 origin, Vector3 dir, float len)
@@ -267,33 +299,72 @@ public partial class CharacterView
             if (c is Node3D c3) CollectMeshes(c3, xf * c3.Transform, list);
     }
 
-    /// Standart silaha ışıltı: silahın deri bağlı mesh'inin sabit bir kopyası el kemiğine takılır (dinlenme pozunda
-    /// model uzayı sabit kalsın, yıldızlar ve dalga animasyonla kaymasın), yalnız ışıltı malzemesiyle çizilir.
-    void AttachStdAura((Color color, float power) aura)
+    /// Mesh uzayında karakterin orta düzlemine (x=0) göre ayna: sağ eldeki yerleşimden sol elinkini çıkarır.
+    static readonly Basis MirrorX = new Basis(new Vector3(-1, 0, 0), new Vector3(0, 1, 0), new Vector3(0, 0, 1));
+
+    /// Silah yerleşimini (geometri → mesh uzayı) sol ele aynalar. Dönüşüm aynalı olmasın (yüzler ters dönmesin) diye
+    /// geometri de kendi kalınlık ekseninde (flip) aynalanır: bıçak o eksende simetrik olduğundan aynı görünür.
+    static Transform3D MirrorPlacement(Transform3D place, Transform3D flip)
+    {
+        var m = new Transform3D(MirrorX, Vector3.Zero);
+        return m * place * flip;
+    }
+
+    /// Takılan bir silah kopyası/modeli için el kemiğine bağlı düğüm.
+    BoneAttachment3D NewAttachment(Skeleton3D skel, string bone, string name)
+    {
+        var att = new BoneAttachment3D { Name = name, BoneName = bone };
+        skel.AddChild(att);
+        _weaponNodes.Add(att);
+        return att;
+    }
+
+    /// Standart silah, türünün boyuna küçültülmüş sabit bir kopya olarak (deri bağsız) el kemiğine takılır; çevikte sol ele
+    /// de. Boyu zaten uygunsa (asalar) deri bağlı asıl silah görünür kalır, ışıltı onun kopyasına eklenir.
+    void AttachStd(Material mat, (Color color, float power)? aura)
     {
         var skel = _stdWeapon.GetNodeOrNull<Skeleton3D>(_stdWeapon.Skeleton) ?? FindNode<Skeleton3D>(Model);
         if (skel == null || _stdWeapon.Mesh == null) return;
-        var mat = AuraMaterial(aura, _fitHand, _fitAxis, _fitLen);
-        if (mat == null) return;
-        var att = new BoneAttachment3D { Name = "SilahIsilti", BoneName = _fitBone };
-        skel.AddChild(att);
-        _auraStd = new MeshInstance3D
+        string kind = StdKind(Class);
+        float s = Mathf.Min(1f, _bodyH * KindLength[kind] / _fitLen);
+        bool dual = DualWield(kind) && _leftBone != null;
+        bool copy = s < 0.97f || dual;
+        _stdWeapon.Visible = !copy;
+        if (!copy && aura == null) return;
+        // El noktası çevresinde küçült (mesh uzayı).
+        var place = new Transform3D(Basis.Identity.Scaled(Vector3.One * s), _fitHand - _fitHand * s);
+        var n = _fitWide.Cross(_fitAxis).Normalized();
+        var flipB = new Basis(Vector3.Right - 2 * n * n.X, Vector3.Up - 2 * n * n.Y, Vector3.Back - 2 * n * n.Z);
+        var flip = new Transform3D(flipB, 2 * n * n.Dot(_fitHand));
+        var auraMat = aura == null ? null : AuraMaterial(aura.Value, _fitHand, _fitAxis, _fitLen);
+
+        void One(string bone, Transform3D bind, Transform3D xf, string name)
         {
-            Mesh = _stdWeapon.Mesh, MaterialOverride = mat, Transform = _fitBind,
-            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-        };
-        att.AddChild(_auraStd);
-        var meshes = new List<(Vector3[] verts, Transform3D xf)>();
-        CollectMeshes(_auraStd, Transform3D.Identity, meshes);
-        var halo = AuraHalo(aura, _fitHand, _fitAxis, _fitLen, meshes);
-        if (halo != null) _auraStd.AddChild(halo);
+            var att = NewAttachment(skel, bone, name);
+            var mi = new MeshInstance3D { Mesh = _stdWeapon.Mesh, Transform = bind * xf };
+            att.AddChild(mi);
+            if (copy) mi.MaterialOverride = mat;
+            else { mi.MaterialOverride = auraMat; mi.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; }
+            if (copy && auraMat != null)
+                for (int i = 0; i < mi.Mesh.GetSurfaceCount(); i++)
+                {
+                    var m = (Material)(mat ?? mi.Mesh.SurfaceGetMaterial(i))?.Duplicate();
+                    if (m != null) { m.NextPass = auraMat; mi.SetSurfaceOverrideMaterial(i, m); }
+                }
+            if (aura == null) return;
+            var meshes = new List<(Vector3[] verts, Transform3D xf)>();
+            CollectMeshes(mi, Transform3D.Identity, meshes);
+            var halo = AuraHalo(aura.Value, _fitHand, _fitAxis, _fitLen, meshes);
+            if (halo != null) mi.AddChild(halo);
+        }
+        One(_fitBone, _fitBind, place, "StdSilah");
+        if (dual) One(_leftBone, _leftBind, MirrorPlacement(place, flip), "StdSilahSol");
     }
 
     /// Model kurulunca (Setup) çağrılır: standart silahı bul, ölç, seçili silahı tak.
     void InitWeapon()
     {
-        _weaponNode = null; // eski model Model ile birlikte silindi
-        _auraStd = null;
+        _weaponNodes.Clear(); // eski modeller Model ile birlikte silindi
         _stdWeapon = null;
         _stdWeaponMat = null;
         _fitReady = false;
@@ -303,6 +374,7 @@ public partial class CharacterView
         {
             _stdWeaponMat = _stdWeapon.GetActiveMaterial(0);
             _fitReady = MeasureStdWeapon();
+            if (_fitReady) MeasureBody();
         }
         ApplyWeapon();
     }
@@ -320,19 +392,13 @@ public partial class CharacterView
 
     void ApplyWeapon()
     {
-        if (_weaponNode != null && IsInstanceValid(_weaponNode))
-        {
-            _weaponNode.GetParent()?.RemoveChild(_weaponNode);
-            _weaponNode.QueueFree();
-        }
-        _weaponNode = null;
-        if (_auraStd != null && IsInstanceValid(_auraStd))
-        {
-            var att = _auraStd.GetParent();
-            att?.GetParent()?.RemoveChild(att);
-            att?.QueueFree();
-        }
-        _auraStd = null;
+        foreach (var n in _weaponNodes)
+            if (IsInstanceValid(n))
+            {
+                n.GetParent()?.RemoveChild(n);
+                n.QueueFree();
+            }
+        _weaponNodes.Clear();
         if (_stdWeapon == null) return;
 
         if (_wModel != "" && _fitReady && AttachModel(_wModel, _wColor ?? Colors.White, _wGlow, _wAura))
@@ -342,7 +408,31 @@ public partial class CharacterView
         }
         _stdWeapon.Visible = true;
         TintStd(_wColor);
-        if (_wAura != null && _fitReady) AttachStdAura(_wAura.Value);
+        if (_fitReady) AttachStd(_stdWeapon.MaterialOverride, _wAura);
+    }
+
+    /// Karakterin boyu (gövde mesh'lerinin en yüksek AABB'si, silahla aynı mesh uzayında) ve sol el kemiği.
+    void MeasureBody()
+    {
+        _bodyH = 0;
+        void Walk(Node n)
+        {
+            if (n is MeshInstance3D mi && mi != _stdWeapon && mi.Mesh != null && mi.Skin != null)
+                _bodyH = Mathf.Max(_bodyH, mi.Mesh.GetAabb().Size.Y);
+            foreach (var c in n.GetChildren()) Walk(c);
+        }
+        Walk(Model);
+        if (_bodyH < 0.5f) _bodyH = 1.85f;
+
+        _leftBone = null;
+        var skel = _stdWeapon.GetNodeOrNull<Skeleton3D>(_stdWeapon.Skeleton) ?? FindNode<Skeleton3D>(Model);
+        if (skel == null || !_fitBone.Contains("Right")) return;
+        string left = _fitBone.Replace("Right", "Left");
+        int li = skel.FindBone(left), ri = skel.FindBone(_fitBone);
+        if (li < 0 || ri < 0) return;
+        // Sağ elin bind pozu üzerinden mesh uzayı → iskelet uzayı, oradan sol elin dinlenme pozuna.
+        _leftBind = skel.GetBoneGlobalRest(li).AffineInverse() * skel.GetBoneGlobalRest(ri) * _fitBind;
+        _leftBone = left;
     }
 
     // ------------------------------------------------------------ standart silah
@@ -462,7 +552,8 @@ public partial class CharacterView
         if (skel == null) return false;
 
         var fit = WeaponFit.TryGetValue(model, out var f) ? f : (0.15f, 1f, false);
-        float len = _fitLen * fit.Item2;
+        string kind = WeaponKind(model);
+        float len = (KindLength.TryGetValue(kind, out var kl) ? _bodyH * kl : _fitLen) * fit.Item2;
         var axis = _fitAxis;
         if (fit.Item3 && axis.Y < 0) axis = -axis;
         var y = axis * len;
@@ -471,22 +562,25 @@ public partial class CharacterView
         var origin = _fitHand - axis * (fit.Item1 * len);
         var meshXf = new Transform3D(new Basis(x, y, z), origin);
 
-        var att = new BoneAttachment3D { Name = "OzelSilah", BoneName = _fitBone };
-        skel.AddChild(att);
-        var inst = scene.Instantiate<Node3D>();
-        inst.Transform = _fitBind * meshXf;
-        att.AddChild(inst);
         // Meshy modeli: sap y=0, uç y=1, boy 1 birim.
         var auraMat = aura == null ? null : AuraMaterial(aura.Value, Vector3.Zero, Vector3.Up, 1f);
-        PaintWeapon(inst, color, glowing ? 1.6f : 1.0f, WeaponTinted(model), auraMat);
-        if (aura != null)
+        void One(string bone, Transform3D bind, Transform3D xf, string name)
         {
+            var att = NewAttachment(skel, bone, name);
+            var inst = scene.Instantiate<Node3D>();
+            inst.Transform = bind * xf;
+            att.AddChild(inst);
+            PaintWeapon(inst, color, glowing ? 1.6f : 1.0f, WeaponTinted(model), auraMat);
+            if (aura == null) return;
             var meshes = new List<(Vector3[] verts, Transform3D xf)>();
             CollectMeshes(inst, Transform3D.Identity, meshes);
             var halo = AuraHalo(aura.Value, Vector3.Zero, Vector3.Up, 1f, meshes);
             if (halo != null) inst.AddChild(halo);
         }
-        _weaponNode = att;
+        One(_fitBone, _fitBind, meshXf, "OzelSilah");
+        // Sol el: model uzayında kalınlık ekseni z (geniş yüz x'te), onda aynalanır.
+        if (DualWield(kind) && _leftBone != null)
+            One(_leftBone, _leftBind, MirrorPlacement(meshXf, new Transform3D(Basis.Identity.Scaled(new Vector3(1, 1, -1)), Vector3.Zero)), "OzelSilahSol");
         return true;
     }
 
