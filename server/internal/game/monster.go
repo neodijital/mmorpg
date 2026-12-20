@@ -68,8 +68,20 @@ func (m *Monster) radius() float32 { return 0.5 * m.def.Boyut }
 func (w *World) spawnMonsters() {
 	for i := range w.data.Areas {
 		a := &w.data.Areas[i]
-		def := w.data.Monsters[a.Canavar]
-		for j := 0; j < a.Adet; j++ {
+		// Karışık bölgede türler sırayla doğar (goblin, okçu, goblin, ...) ki paket karışık dursun.
+		var defs []*gamedata.Monster
+		mobs := a.Mobs()
+		for left := true; left; {
+			left = false
+			for k := range mobs {
+				if mobs[k].Adet > 0 {
+					defs = append(defs, w.data.Monsters[mobs[k].Canavar])
+					mobs[k].Adet--
+					left = true
+				}
+			}
+		}
+		for _, def := range defs {
 			w.nextID++
 			m := &Monster{
 				Entity: Entity{ID: w.nextID, Kind: KindMonster, Name: def.Ad, TypeID: def.Kod, cell: -1},
@@ -90,12 +102,30 @@ func (w *World) spawnMonsters() {
 	w.log.Info("canavarlar doğdu", "adet", len(w.monsters))
 }
 
-// monsterSpacing: canavarlar doğarken ve dolaşırken birbirine bundan fazla yaklaşmaz (metre).
-// wanderRadius: dolaşırken doğduğu yerden en fazla bu kadar uzağa gider.
+// monsterSpacing: canavarlar doğarken ve dolaşırken birbirine bundan fazla yaklaşmaz (metre); bölgenin
+// aralik'ı yazılmışsa o (sıkı paketler için 3-4 m).
+// wanderRadius: dolaşırken doğduğu yerden en fazla bu kadar uzağa gider (küçük bölgede bölgenin yarıçapı kadar).
 const (
 	monsterSpacing = 7
 	wanderRadius   = 14
 )
+
+// spacingOf: bölgenin canavarları arasındaki en az uzaklık.
+func spacingOf(a *gamedata.Area) float32 {
+	if a != nil && a.Aralik > 0 {
+		return a.Aralik
+	}
+	return monsterSpacing
+}
+
+// wanderOf: bölgedeki canavarın doğduğu yerden en fazla ne kadar uzağa dolaştığı. Küçük (paket) bölgede
+// paket dağılmasın diye bölgenin yarıçapı kadar.
+func wanderOf(a *gamedata.Area) float32 {
+	if a != nil && a.Yaricap < wanderRadius {
+		return max(a.Yaricap, 4)
+	}
+	return wanderRadius
+}
 
 // randomPointIn, bölgede yürünebilir ve başka canavarlara monsterSpacing'den uzak rastgele bir nokta.
 func (w *World) randomPointIn(a *gamedata.Area, self *Monster) (float32, float32) {
@@ -106,23 +136,32 @@ func (w *World) randomPointIn(a *gamedata.Area, self *Monster) (float32, float32
 func (w *World) randomPointAround(cx, cz, r float32, self *Monster, a *gamedata.Area) (float32, float32) {
 	var fx, fz float32
 	found := false
+	var def *gamedata.Monster
+	if self != nil {
+		def = self.def
+	}
+	lavMob := def != nil && def.Ortam == gamedata.OrtamLav
 	for try := range 30 {
 		ang := w.rng.Float64() * 2 * math.Pi
 		rr := float32(math.Sqrt(w.rng.Float64())) * r
 		x := cx + rr*float32(math.Cos(ang))
 		z := cz + rr*float32(math.Sin(ang))
 		x, z = w.grid.Clamp(x, z)
-		if w.inSafeZone(x, z) || !w.walkable(x, z) {
+		if w.inSafeZone(x, z) || !w.walkable(x, z) || !w.data.SuitsMonster(def, x, z) {
 			continue
 		}
 		if a != nil && !within(x, z, a.X, a.Z, a.Yaricap+2) {
+			continue
+		}
+		// Lav canavarı önce lav kıyısını dener (12 m içinde lav), bulamazsa bölgenin herhangi bir yerinde doğar.
+		if lavMob && try < 18 && !w.data.NearLava(x, z, 12) {
 			continue
 		}
 		if !found {
 			fx, fz, found = x, z, true
 		}
 		// Son denemelerde aralık şartından vazgeç (bölge çok doluysa yine de doğsun).
-		if try >= 24 || !w.crowded(x, z, self) {
+		if try >= 24 || !w.crowded(x, z, self, spacingOf(a)) {
 			return x, z
 		}
 	}
@@ -132,8 +171,8 @@ func (w *World) randomPointAround(cx, cz, r float32, self *Monster, a *gamedata.
 	return w.grid.Clamp(cx, cz)
 }
 
-// crowded, (x, z)'ye monsterSpacing'den yakın başka (canlı) bir canavar var mı.
-func (w *World) crowded(x, z float32, self *Monster) bool {
+// crowded, (x, z)'ye spacing metreden yakın başka (canlı) bir canavar var mı.
+func (w *World) crowded(x, z float32, self *Monster, spacing float32) bool {
 	near := false
 	inst := int32(0)
 	if self != nil {
@@ -143,7 +182,7 @@ func (w *World) crowded(x, z float32, self *Monster) bool {
 		if near || e.Kind != KindMonster || e.Dead || (self != nil && e.ID == self.ID) {
 			return
 		}
-		if within(x, z, e.X, e.Z, monsterSpacing) {
+		if within(x, z, e.X, e.Z, spacing) {
 			near = true
 		}
 	})
@@ -304,7 +343,7 @@ func (w *World) updateMonster(m *Monster, now time.Time, dt float32) {
 		if !m.wandering && now.After(m.wanderAt) {
 			// Doğduğu yerin yakınında kısa bir gezinti (bölgenin bir ucundan öbürüne yürüyüp
 			// başkalarıyla üst üste binmesinler).
-			m.wanderX, m.wanderZ = w.randomPointAround(m.homeX, m.homeZ, wanderRadius, m, m.area)
+			m.wanderX, m.wanderZ = w.randomPointAround(m.homeX, m.homeZ, wanderOf(m.area), m, m.area)
 			m.wandering = true
 		}
 		if m.wandering {
