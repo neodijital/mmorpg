@@ -289,6 +289,8 @@ func (d *Data) buildTerrain(bad func(string, ...any)) {
 
 // checkTerrain: canavar bölgelerinin merkezi, giriş, geçitler, tüccar ve şehir yürünebilir olmalı.
 func (d *Data) checkTerrain(h *Harita, bad func(string, ...any)) {
+	h.buildLava()
+	d.checkOrtam(h)
 	s := d.Genel.Sehir
 	chk := func(what string, x, z float32) {
 		if !h.Terrain.Walkable(x, z) {

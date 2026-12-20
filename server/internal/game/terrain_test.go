@@ -56,14 +56,14 @@ func TestMonstersSpreadOut(t *testing.T) {
 		if !w.walkable(m.X, m.Z) {
 			t.Fatalf("%s yürünemeyen yerde doğdu (%.0f, %.0f)", m.def.Kod, m.X, m.Z)
 		}
-		if w.crowded(m.X, m.Z, m) {
+		if w.crowded(m.X, m.Z, m, spacingOf(m.area)) {
 			close++
 		}
 	}
 	if total == 0 || close*20 > total { // en fazla %5'i sıkışık
 		t.Fatalf("canavarlar sıkışık: %d/%d", close, total)
 	}
-	t.Logf("%d canavar, %d tanesi %d m'den yakın", total, close, monsterSpacing)
+	t.Logf("%d canavar, %d tanesi bölge aralığından yakın", total, close)
 }
 
 // Kayıtlı konumu dağın üstüne düşen oyuncu en yakın yürünebilir yerde başlar.

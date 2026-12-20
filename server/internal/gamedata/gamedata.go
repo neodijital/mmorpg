@@ -888,29 +888,31 @@ type ListedenBir struct {
 }
 
 type Monster struct {
-	Kod            string       `yaml:"kod"`
-	Ad             string       `yaml:"ad"`
-	Seviye         LevelRange   `yaml:"seviye"`
-	HP             int32        `yaml:"hp"`
-	Saldiri        int32        `yaml:"saldiri"`
-	Zirh           int32        `yaml:"zirh"`
-	XP             int64        `yaml:"xp"`
-	Gold           [2]int64     `yaml:"gold"`
-	Saldirgan      bool         `yaml:"saldirgan"`
-	Gorus          float32      `yaml:"gorus"`
-	Hiz            float32      `yaml:"hiz"`
-	SaldiriAraligi float64      `yaml:"saldiri_araligi"`
-	Menzil         float32      `yaml:"menzil"`
-	YenidenDogma   float64      `yaml:"yeniden_dogma"`
-	Gorunum        string       `yaml:"gorunum"`
-	Renk           string       `yaml:"renk"`
-	Boyut          float32      `yaml:"boyut"`
-	Boss           bool         `yaml:"boss"`
-	Bekci          bool         `yaml:"bekci"` // bölge bekçisi: genel.yaml → bekci dilimlerinde çıkar (13.7)
-	KesinNadir     bool         `yaml:"kesin_nadir"`
-	Dusenler       []Drop       `yaml:"dusenler"`
-	Kesin          []KesinDrop  `yaml:"kesin"`
-	ListedenBir    *ListedenBir `yaml:"listeden_bir"`
+	Kod            string     `yaml:"kod"`
+	Ad             string     `yaml:"ad"`
+	Seviye         LevelRange `yaml:"seviye"`
+	HP             int32      `yaml:"hp"`
+	Saldiri        int32      `yaml:"saldiri"`
+	Zirh           int32      `yaml:"zirh"`
+	XP             int64      `yaml:"xp"`
+	Gold           [2]int64   `yaml:"gold"`
+	Saldirgan      bool       `yaml:"saldirgan"`
+	Gorus          float32    `yaml:"gorus"`
+	Hiz            float32    `yaml:"hiz"`
+	SaldiriAraligi float64    `yaml:"saldiri_araligi"`
+	Menzil         float32    `yaml:"menzil"`
+	YenidenDogma   float64    `yaml:"yeniden_dogma"`
+	Gorunum        string     `yaml:"gorunum"`
+	Renk           string     `yaml:"renk"`
+	Boyut          float32    `yaml:"boyut"`
+	Boss           bool       `yaml:"boss"`
+	Bekci          bool       `yaml:"bekci"` // bölge bekçisi: genel.yaml → bekci dilimlerinde çıkar (13.7)
+	// Ortam: yaşadığı zemin (lav.go). "" = sıradan (lavda doğmaz, lava dolaşmaz); "lav" = lav kıyısında doğar, lavda durabilir.
+	Ortam       string       `yaml:"ortam"`
+	KesinNadir  bool         `yaml:"kesin_nadir"`
+	Dusenler    []Drop       `yaml:"dusenler"`
+	Kesin       []KesinDrop  `yaml:"kesin"`
+	ListedenBir *ListedenBir `yaml:"listeden_bir"`
 }
 
 // ---------------- havuzlar.yaml ----------------
@@ -965,6 +967,21 @@ type Area struct {
 	Z       float32 `yaml:"z"`
 	Yaricap float32 `yaml:"yaricap"`
 	Adet    int     `yaml:"adet"`
+	// Aralik: aynı bölgedeki canavarların birbirine en az uzaklığı (m); 0 = 7 m. Sıkı paket için 3-4.
+	Aralik float32 `yaml:"aralik"`
+	// Karisik: aynı bölgede (aynı pakette) doğan başka canavarlar: - { canavar: goblin_okcusu, adet: 1 }
+	Karisik []AreaMob `yaml:"karisik"`
+}
+
+// AreaMob: karışık bölgedeki ikinci, üçüncü canavar türü.
+type AreaMob struct {
+	Canavar string `yaml:"canavar"`
+	Adet    int    `yaml:"adet"`
+}
+
+// Mobs, bölgede doğan bütün canavar türleri ve adetleri (ana tür önce).
+func (a *Area) Mobs() []AreaMob {
+	return append([]AreaMob{{a.Canavar, a.Adet}}, a.Karisik...)
 }
 
 type areasFile struct {
@@ -1017,6 +1034,7 @@ type Harita struct {
 	Kaya     string       `yaml:"kaya"`
 	Sis      string       `yaml:"sis"`
 	Sik      float32      `yaml:"sik"` // ağaç/kaya sıklığı (1 = normal)
+	Lav      bool         `yaml:"lav"` // çukurlarda lav gölleri var (Kül Dağları; lav.go, istemcide zemin gölgelendiricisi)
 	Gecitler []Gecit      `yaml:"gecitler"`
 	Tuccar   *Dukkan      `yaml:"tuccar"` // bölgedeki tüccar (iksir vb.); yoksa nil
 	Arazi    Arazi        `yaml:"arazi"`
@@ -1036,6 +1054,7 @@ type Harita struct {
 	IsaretYerleri []IsaretYeri `yaml:"-"`
 
 	TerrainDef *terrain.Def  `yaml:"-"` // arazi tarifi (istemciye de gider)
+	lavGrid    []bool        // Lav haritasında 2 m'lik karelerde lav var mı (lav.go)
 	Terrain    *terrain.Grid `yaml:"-"` // yürünebilirlik ızgarası
 	OffX       float32       `yaml:"-"` // dünyadaki başlangıcı (X); Z her zaman 0
 	Size       float32       `yaml:"-"`
@@ -1955,6 +1974,9 @@ func Load(dir string) (*Data, error) {
 		if m.Bekci && m.Boss {
 			bad("canavarlar.yaml: %s: bir canavar hem boss hem bekci olamaz", m.Kod)
 		}
+		if m.Ortam != "" && m.Ortam != OrtamLav {
+			bad("canavarlar.yaml: %s: ortam %q tanınmıyor (boş ya da lav olmalı)", m.Kod, m.Ortam)
+		}
 		if m.KesinNadir && !hasRare {
 			bad("canavarlar.yaml: %s: kesin_nadir açık ama düşenlerde nadir eşya yok", m.Kod)
 		}
@@ -2022,8 +2044,18 @@ func Load(dir string) (*Data, error) {
 			bad("bolgeler.yaml: %d. bölge: %s bir boss; bosslar bosslar.yaml'a yazılır", i+1, a.Canavar)
 			continue
 		}
-		if a.Adet < 1 || a.Yaricap < 0 {
-			bad("bolgeler.yaml: %d. bölge: adet en az 1, yaricap eksi olmamalı", i+1)
+		if a.Adet < 1 || a.Yaricap < 0 || a.Aralik < 0 {
+			bad("bolgeler.yaml: %d. bölge: adet en az 1, yaricap ve aralik eksi olmamalı", i+1)
+			continue
+		}
+		okMix := true
+		for _, k := range a.Karisik {
+			if m := d.Monsters[k.Canavar]; m == nil || m.Boss || k.Adet < 1 {
+				bad("bolgeler.yaml: %d. bölge (%s): karisik: %q canavarlar.yaml'da boss olmayan bir canavar, adet en az 1 olmalı", i+1, a.Canavar, k.Canavar)
+				okMix = false
+			}
+		}
+		if !okMix {
 			continue
 		}
 		h := mapOf(a.Harita, fmt.Sprintf("bolgeler.yaml: %d. bölge", i+1))

@@ -346,11 +346,13 @@ func (w *World) gameDataMsg() *pb.Envelope {
 			if a.Harita != h.Kod {
 				continue
 			}
-			sp := &pb.MapSpawn{MonsterId: a.Canavar, Center: &pb.Vec2{X: a.X, Z: a.Z}, Radius: a.Yaricap, Count: int32(a.Adet)}
-			if m := d.Monsters[a.Canavar]; m != nil {
-				sp.MinLevel, sp.MaxLevel = m.Seviye.Min, m.Seviye.Max
+			for _, mb := range a.Mobs() { // karışık bölgede her tür ayrı satır (aynı yer)
+				sp := &pb.MapSpawn{MonsterId: mb.Canavar, Center: &pb.Vec2{X: a.X, Z: a.Z}, Radius: a.Yaricap, Count: int32(mb.Adet)}
+				if m := d.Monsters[mb.Canavar]; m != nil {
+					sp.MinLevel, sp.MaxLevel = m.Seviye.Min, m.Seviye.Max
+				}
+				md.Spawns = append(md.Spawns, sp)
 			}
-			md.Spawns = append(md.Spawns, sp)
 		}
 		if h.PvP {
 			md.Pvp, md.PvpMinLevel = true, d.Genel.PvP.MinSeviye

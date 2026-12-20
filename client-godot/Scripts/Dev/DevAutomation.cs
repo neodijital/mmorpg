@@ -116,6 +116,8 @@ public partial class DevAutomation : Node
         {
             if (a == "--karakterler") { await CharacterLineup(); return; }
             if (a == "--giyim-soket") { await GearSocketLineup(); return; }
+            // --giyim-vitrin=kask:model,zirh:model,eldiven:model,cizme:model (Giyim/<model>.glb, sunucusuz)
+            if (a.StartsWith("--giyim-vitrin=")) { await GearSetLineup(a.Substring(15)); return; }
             if (a == "--canavarlar") { await MonsterLineup(false); return; }
             if (a == "--canavarlar2") { await MonsterLineup(true); return; }
             if (a == "--canavarlar3") { await MonsterLineup(false, true); return; }
@@ -3536,6 +3538,80 @@ public partial class DevAutomation : Node
             await Shot("giyim_soket_yan_" + name);
             v.RotationDegrees = Vector3.Zero;
         }
+        GetTree().Quit();
+    }
+
+    /// --giyim-vitrin=kask:m,zirh:m,eldiven:m,cizme:m: sunucusuz; Giyim/<m>.glb modellerini Savaşçı insan ve elfe
+    /// giydirir (yanlarında çıplak hâlleri), önden, yakından (ön/yan/arka), saldırıda ve yürürken çeker.
+    async Task GearSetLineup(string spec)
+    {
+        await Wait(0.5);
+        GameUI.Instance.Visible = false;
+        var slotOf = new System.Collections.Generic.Dictionary<string, EquipSlot>
+        {
+            { "kask", EquipSlot.EquipHelmet }, { "zirh", EquipSlot.EquipArmor },
+            { "eldiven", EquipSlot.EquipGloves }, { "cizme", EquipSlot.EquipBoots },
+        };
+        var set = new System.Collections.Generic.List<(EquipSlot, string, PackedScene)>();
+        foreach (var part in spec.Split(',', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var kv = part.Split(':');
+            var ps = GD.Load<PackedScene>(CharacterView.GearDir + kv[1] + ".glb");
+            GD.Print($"[OTO-TEST] giyim {kv[0]} {kv[1]} {(ps != null ? "yüklendi" : "YOK")}");
+            if (ps != null) set.Add((slotOf[kv[0]], kv[1], ps));
+        }
+        var stage = new Node3D { Name = "Vitrin", Position = new Vector3(0, 400, 0) };
+        GetTree().Root.AddChild(stage);
+        stage.AddChild(new MeshInstance3D
+        {
+            Mesh = new PlaneMesh { Size = new Vector2(40, 20), Material = new StandardMaterial3D { AlbedoColor = new Color(0.36f, 0.4f, 0.36f) } },
+            Position = new Vector3(0, 0, -2),
+        });
+        var views = new System.Collections.Generic.List<CharacterView>();
+        int i = 0;
+        foreach (var race in new[] { Faction.First, Faction.Second })
+            foreach (var dressed in new[] { false, true })
+            {
+                var v = new CharacterView { Name = $"savasci_{race}_{(dressed ? "giyik" : "ciplak")}" };
+                stage.AddChild(v);
+                v.Position = new Vector3(-3f + i * 2f, 0, 0);
+                v.Setup(CharacterClass.ClassWarrior, race);
+                if (dressed) foreach (var (slot, model, ps) in set) v.DevAttachGear(slot, ps, model);
+                views.Add(v);
+                i++;
+            }
+        var cam = new Camera3D { Fov = 40 };
+        stage.AddChild(cam);
+        cam.Position = new Vector3(0, 1.6f, 8.5f);
+        cam.LookAt(stage.Position + new Vector3(0, 1.0f, 0));
+        cam.MakeCurrent();
+        await Wait(1.5);
+        await Shot("giyim_dizi");
+        foreach (var idx in new[] { 1, 3 })
+        {
+            var v = views[idx];
+            float x = v.Position.X;
+            cam.Position = new Vector3(x, 1.25f, 2.9f);
+            cam.LookAt(stage.Position + new Vector3(x, 0.95f, 0));
+            foreach (var (deg, tag) in new[] { (0, "a"), (90, "b"), (180, "c"), (270, "d") })
+            {
+                v.RotationDegrees = new Vector3(0, deg, 0);
+                await Wait(0.4);
+                await Shot($"giyim_{v.Name}_{tag}");
+            }
+            v.RotationDegrees = new Vector3(0, 35, 0);
+            cam.Position = new Vector3(x, 1.75f, 1.1f);
+            cam.LookAt(stage.Position + new Vector3(x, 1.62f, 0));
+            await Wait(0.3);
+            await Shot($"giyim_{v.Name}_bas");
+            v.RotationDegrees = Vector3.Zero;
+        }
+        cam.Position = new Vector3(0, 1.6f, 8.5f);
+        cam.LookAt(stage.Position + new Vector3(0, 1.0f, 0));
+        foreach (var v in views) v.PlayAttack(false);
+        await Wait(0.35);
+        await Shot("giyim_saldiri");
+        await Wait(1.2);
         GetTree().Quit();
     }
 
