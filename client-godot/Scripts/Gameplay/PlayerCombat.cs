@@ -100,7 +100,8 @@ public partial class PlayerCombat : Node
         }
         _cooldownUntil[s.SkillId] = Now + s.CooldownMs / 1000.0;
         _cooldownTotal[s.SkillId] = s.CooldownMs / 1000.0;
-        _gcdUntil = Now + GameDB.GlobalCooldown;
+        // Ana skill (bekleme 0,2 sn) yalnız kendi beklemesi kadar kilitler; diğerleri animasyon kilidi kadar.
+        _gcdUntil = Now + System.Math.Min(GameDB.GlobalCooldown, s.CooldownMs / 1000.0);
     }
 
     /// Skill'in kullanılabilmesine kalan süre: kendi beklemesi ya da animasyon kilidi, hangisi uzunsa.

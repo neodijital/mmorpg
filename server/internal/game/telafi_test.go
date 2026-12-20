@@ -2,6 +2,7 @@ package game
 
 import (
 	"testing"
+	"time"
 
 	"mmo/internal/pb"
 )
@@ -15,7 +16,7 @@ func telafiWorld() *World {
 	return w
 }
 
-// 4 sn'de 1 × 1,8'lik Güçlü Darbe ile 4 × 0,45'lik (zırh payı ¼) Güçlü Darbe zırhlı canavara aynı vurur.
+// 4 sn'de 1 × 1,8'lik Güçlü Darbe ile 20 × 0,09'luk (zırh payı 1/20) Güçlü Darbe zırhlı canavara aynı vurur.
 func TestAnaSkillSameDamagePerSecond(t *testing.T) {
 	w := detPvPWorld()
 	war := fighterOf(t, w, 1, "Savas", 1, pb.CharacterClass_CLASS_WARRIOR, 100, 100)
@@ -26,12 +27,18 @@ func TestAnaSkillSameDamagePerSecond(t *testing.T) {
 		t.Fatal("sınama için zırhlı canavar gerekli")
 	}
 	old, _ := rollHit(w.data, w.rng, war.fighter(), def, 1.8, 0, "")
-	hp := m.HP
-	for range 4 {
+	hp, mp := m.HP, war.MP
+	for range 20 {
 		cast(w, war, "guclu_darbe", m.ID)
 	}
-	if got := hp - m.HP; got < old-2 || got > old+2 { // yuvarlama payı
-		t.Fatalf("4 Güçlü Darbe eski tek vuruşa (%d) eşit olmalı, vurdu %d", old, got)
+	if got := hp - m.HP; got < old-10 || got > old+10 { // vuruş başına yuvarlama payı
+		t.Fatalf("20 Güçlü Darbe eski tek vuruşa (%d) eşit olmalı, vurdu %d", old, got)
+	}
+	if spent := mp - war.MP; spent != 8 {
+		t.Fatalf("20 Güçlü Darbe (4 sn) eskisi gibi 8 MP harcamalı: %d", spent)
+	}
+	if lock := war.gcdUntil.Sub(time.Now()).Seconds(); lock > 0.21 {
+		t.Fatalf("ana skill yalnız 0,2 sn kilitlemeli: %.2f", lock)
 	}
 }
 
@@ -44,14 +51,15 @@ func TestTelafiOnDamageSkill(t *testing.T) {
 	def := foe{m: m}.fighter()
 	ana := w.data.Skills["guclu_darbe"]
 	own, _ := rollHit(w.data, w.rng, war.fighter(), def, 3.0, 0, "")
-	extra, _ := rollHitZ(w.data, w.rng, war.fighter(), def, ana.Carpan, 0, "", ana.ZirhPayi)
+	n := w.data.Genel.Dovus.OrtakBekleme / ana.Bekleme // kilitte kaybedilen ana vuruş sayısı (5)
+	extra, _ := rollHitZ(w.data, w.rng, war.fighter(), def, ana.Carpan*n, 0, "", ana.ZirhPayi*n)
 	hp := m.HP
 	cast(w, war, "kahraman_vurusu", m.ID)
 	if got := hp - m.HP; got != own+extra {
 		t.Fatalf("Kahraman Vuruşu %d + telafi %d vurmalı, vurdu %d", own, extra, got)
 	}
 	if war.telafi != 0 {
-		t.Fatalf("telafi harcanmalı: %d", war.telafi)
+		t.Fatalf("telafi harcanmalı: %v", war.telafi)
 	}
 }
 
@@ -62,16 +70,18 @@ func TestTelafiAfterBuff(t *testing.T) {
 	m := testMonster(w, "kara_ayi", 101.5, 100)
 	m.HP, m.MaxHP = 1_000_000, 1_000_000
 	cast(w, war, "savas_narasi", war.ID)
-	if war.telafi != 1 {
-		t.Fatalf("buff'tan sonra 1 telafi beklenir: %d", war.telafi)
+	if war.telafi != w.data.Genel.Dovus.OrtakBekleme {
+		t.Fatalf("buff'tan sonra kilit kadar (1 sn) telafi beklenir: %v", war.telafi)
 	}
 	def := foe{m: m}.fighter()
 	ana := w.data.Skills["guclu_darbe"]
+	n := w.data.Genel.Dovus.OrtakBekleme / ana.Bekleme
 	one, _ := rollHitZ(w.data, w.rng, war.fighter(), def, ana.Carpan, 0, "", ana.ZirhPayi)
+	tel, _ := rollHitZ(w.data, w.rng, war.fighter(), def, ana.Carpan*n, 0, "", ana.ZirhPayi*n)
 	hp := m.HP
 	cast(w, war, "guclu_darbe", m.ID)
-	if got := hp - m.HP; got != 2*one {
-		t.Fatalf("buff'tan sonraki Güçlü Darbe iki vuruş (%d) etmeli, vurdu %d", 2*one, got)
+	if got := hp - m.HP; got != one+tel {
+		t.Fatalf("buff'tan sonraki Güçlü Darbe 1 + 5 vuruş (%d) etmeli, vurdu %d", one+tel, got)
 	}
 
 	cast(w, war, "savas_narasi", war.ID)
@@ -93,7 +103,7 @@ func TestTelafiOnlyWithAnaSkill(t *testing.T) {
 	}
 	cast(w, rog, "golgeye_karis", rog.ID)
 	if rog.telafi != 0 {
-		t.Fatalf("hançer Çevik telafi biriktirmemeli: %d", rog.telafi)
+		t.Fatalf("hançer Çevik telafi biriktirmemeli: %v", rog.telafi)
 	}
 	equipWeapon(w, rog, "egitim_yayi")
 	if a := w.anaSkill(rog); a == nil || a.Kod != "tekli_ok" {
@@ -104,6 +114,6 @@ func TestTelafiOnlyWithAnaSkill(t *testing.T) {
 	m.HP, m.MaxHP = 1_000_000, 1_000_000
 	cast(w, war, "guclu_darbe", m.ID)
 	if war.telafi != 0 {
-		t.Fatalf("ana skill telafi biriktirmemeli: %d", war.telafi)
+		t.Fatalf("ana skill telafi biriktirmemeli: %v", war.telafi)
 	}
 }

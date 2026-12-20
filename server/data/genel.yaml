@@ -25,10 +25,11 @@ dovus:
   # Canavarların Çevikliği = seviye × canavar_ceviklik_seviye_basina
   canavar_ceviklik_seviye_basina: 2
   # Animasyon kilidi (saniye; Yavuz isteği 20.12.2026, önce 0.8): bir skill'in animasyonu bitmeden başka skill
-  # basılamaz. İstemci skill klibini bu süreye sığdırır. Ana skill'lerin (yetenekler.yaml → ana) beklemesi de bu.
+  # basılamaz. İstemci skill klibini bu süreye sığdırır. Ana skill (yetenekler.yaml → ana) yalnız kendi beklemesi
+  # (0,2 sn) kadar kilitler.
   ortak_bekleme: 1.0
-  # Telafi (saniye): ana skill dışındaki bir skill kilit boyunca bir ana vuruş kaybettirir; o vuruş bu süre içindeki
-  # ilk hasar vuruşuna eklenir (en çok 2 birikir). Böylece saniyedeki hasar eski düzenle aynı kalır.
+  # Telafi (saniye): ana skill dışındaki bir skill kilit boyunca ana skill'i bastırmaz; kaybettirdiği vuruşlar (kilit
+  # ÷ ana skill beklemesi, 1 sn ÷ 0,2 = 5) bu süre içindeki ilk hasar vuruşuna eklenir (en çok 2 skill'lik birikir). Böylece saniyedeki hasar eski düzenle aynı kalır.
   telafi_suresi: 3
   # Menzil kontrolünde ağ gecikmesi için pay (metre)
   menzil_payi: 1.5

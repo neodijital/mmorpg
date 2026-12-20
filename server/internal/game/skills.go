@@ -399,31 +399,28 @@ func (w *World) anaSkill(p *Player) *gamedata.Skill {
 }
 
 // takeTelafi: bekleyen telafi vuruşlarını (spendSkill) ana skill'in değerleriyle (çarpan, PvP çarpanı, element,
-// zırh payı) ayrı zar atarak hesaplar ve sıfırlar. Iskalanan telafi vuruşu 0 verir (ana skill de ıskalardı).
+// zırh payı) ayrı zar atarak hesaplar ve sıfırlar: kaybedilen süre / ana skill beklemesi kadar ana vuruş, tek zarla.
+// Iskalanırsa 0 verir (ana skill de ıskalardı).
 func (w *World) takeTelafi(p *Player, f foe, def fighter, now time.Time) (int32, bool) {
 	if p.telafi <= 0 {
 		return 0, false
 	}
-	n := p.telafi
+	secs := p.telafi
 	p.telafi = 0
 	ana := w.anaSkill(p)
-	if ana == nil || now.After(p.telafiUntil) {
+	if ana == nil || now.After(p.telafiUntil) || ana.Bekleme <= 0 {
 		return 0, false
 	}
+	hits := secs / ana.Bekleme
 	mult := ana.Carpan
 	if f.p != nil && ana.PvpCarpan > 0 {
 		mult = ana.PvpCarpan
 	}
-	var sum int32
-	crit := false
-	for range n {
-		a, k := rollHitZ(w.data, w.rng, p.fighter(), def, mult, ana.EkKritik, ana.Element, ana.ArmorShare())
-		if k != pb.CombatKind_MISS {
-			sum += a
-			crit = crit || k == pb.CombatKind_CRIT
-		}
+	a, k := rollHitZ(w.data, w.rng, p.fighter(), def, mult*hits, ana.EkKritik, ana.Element, ana.ArmorShare()*hits)
+	if k == pb.CombatKind_MISS {
+		return 0, false
 	}
-	return sum, crit
+	return a, k == pb.CombatKind_CRIT
 }
 
 // selfEffects: skill'in kullanana koyduğu etkiler (kime: kendi).

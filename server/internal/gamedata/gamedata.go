@@ -647,6 +647,9 @@ type Skill struct {
 	Ana bool `yaml:"ana"`
 	// ZirhPayi: fiziksel vuruşta zırhın düşen payının katı (0 = 1, tam). Ana skill'de bekleme oranı (yeni/eski).
 	ZirhPayi float64 `yaml:"zirh_payi"`
+	// MPSaniye: ana skill'in saniyedeki MP'si; her basışta mp_saniye × bekleme düşer (küsurat birikir). mp yine
+	// basabilmek için gereken en az MP'dir (istemcide yazan).
+	MPSaniye float64 `yaml:"mp_saniye"`
 
 	Class pb.CharacterClass `yaml:"-"`
 	// Duel: sinif "duello": Düello Sezonu'nun ortak skill'i (Class CLASS_NONE; yalnız maçta kullanılır, duello.yaml).
