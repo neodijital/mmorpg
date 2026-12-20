@@ -226,6 +226,7 @@ python silah_hazirla.py kucuk.glb ozel_kilic.glb 1 profil  # profilde balçak/kr
 
 Modeli `client-godot/Silahlar/`'a koy, `esyalar.yaml`'da eşyaya `model: ozel_kilic` yaz. Elde tutulan yer
 `Scripts/Entities/CharacterWeapon.cs` → `WeaponFit` (boyun oranı); yerleşim karakterin kendi silahından ölçülür.
+Boy türünden gelir (`KindLength`, karakter boyuna oran: kılıç 0,50, hançer 0,22, asa 0,80, topuz 0,42); çevik hançeri iki elde taşır.
 İstemde "isolated weapon only, no stand, no base" yaz ve kristalleri mavi iste: oyun mavi kısımları eşyanın rengine boyar.
 
 **Kendi renkli silahlar (Meshy sitesinden FBX, Aralık 2026):** Meshy'den indirilen doku paketi (`*_texture.fbx` + `*_texture.png`)

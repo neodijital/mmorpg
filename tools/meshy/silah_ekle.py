@@ -39,14 +39,15 @@ sys.path.insert(0, os.path.join(ROOT, 'tools', 'silah-durum'))
 import rapor  # noqa: E402
 
 # Silah türüne göre WeaponFit varsayılanı: (sap ucundan tutma oranı, boy çarpanı, baş yukarı mı). Elde bakıp ayarla.
+# Boy, türün karakter boyuna oranından gelir (CharacterWeapon.cs → KindLength); çarpan 1 = türün standart boyu.
 VARSAYILAN_FIT = {
-    'kilic': (0.12, 1.15, False),
-    'hancer': (0.17, 1.2, False),
-    'asa': (0.40, 1.05, True),
+    'kilic': (0.12, 1.0, False),
+    'hancer': (0.17, 1.0, False),
+    'asa': (0.40, 1.0, True),
     'topuz': (0.30, 1.0, True),
     'gurz': (0.30, 1.0, True),
-    'balta': (0.12, 1.1, False),
-    'yay': (0.50, 1.3, True),
+    'balta': (0.12, 1.0, False),
+    'yay': (0.50, 1.0, True),
 }
 # En geniş yerin (balçak ya da baş) olması gereken yarı: 'alt' kılıç/hançer, 'ust' asa/topuz/gürz/balta, None simetrik.
 GENIS_YARI = {'kilic': 'alt', 'hancer': 'alt', 'asa': 'ust', 'topuz': 'ust', 'gurz': 'ust', 'balta': 'ust', 'yay': None}
