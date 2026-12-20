@@ -2,21 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bwq0226yyqae"
-path.s3tc="res://.godot/imported/saglikci_insan_Meshy_AI_Human_Priest_LowPoly_20261215_texture.jpg-6b70e5e01d254f8107aee667c6d1a078.s3tc.ctex"
-path.etc2="res://.godot/imported/saglikci_insan_Meshy_AI_Human_Priest_LowPoly_20261215_texture.jpg-6b70e5e01d254f8107aee667c6d1a078.etc2.ctex"
+uid="uid://dvh1mm453muet"
+path.s3tc="res://.godot/imported/saglikci_insan_saglikci_tripo.jpg-8ac709917b5763244e395be81f290e74.s3tc.ctex"
+path.etc2="res://.godot/imported/saglikci_insan_saglikci_tripo.jpg-8ac709917b5763244e395be81f290e74.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "ccb0209e0c9784c87906b2bb150e0e4c"
+"md5": "ccfb24d0175e16fc13ea3ab4d70e9f87"
 }
 
 [deps]
 
-source_file="res://Karakterler/saglikci_insan_Meshy_AI_Human_Priest_LowPoly_20261215_texture.jpg"
-dest_files=["res://.godot/imported/saglikci_insan_Meshy_AI_Human_Priest_LowPoly_20261215_texture.jpg-6b70e5e01d254f8107aee667c6d1a078.s3tc.ctex", "res://.godot/imported/saglikci_insan_Meshy_AI_Human_Priest_LowPoly_20261215_texture.jpg-6b70e5e01d254f8107aee667c6d1a078.etc2.ctex"]
+source_file="res://Karakterler/saglikci_insan_saglikci_tripo.jpg"
+dest_files=["res://.godot/imported/saglikci_insan_saglikci_tripo.jpg-8ac709917b5763244e395be81f290e74.s3tc.ctex", "res://.godot/imported/saglikci_insan_saglikci_tripo.jpg-8ac709917b5763244e395be81f290e74.etc2.ctex"]
 
 [params]
 

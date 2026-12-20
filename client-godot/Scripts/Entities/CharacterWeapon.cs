@@ -74,15 +74,15 @@ public partial class CharacterView
         { "asa_yesil", (0.40f, 1.05f, true) },
         // Okçu yolu (18.12.2026): yer tutucu yay (tools/meshy/yay_yer_tutucu.py), ortasından tutulur.
         { "yay_yer_tutucu", (0.50f, 1.3f, true) },
-        { "topuz_valor", (0.30f, 1.0f, true) }, // silah_ekle.py, Zekâ topuzu varsayılanı
+        { "topuz_valor", (0.25f, 0.7f, true) }, // kısa saplı, iri başlı: küçültüldü
         { "hancer_valor", (0.17f, 1.2f, false) }, // silah_ekle.py, hançer varsayılanı
         { "kilic_titan", (0.12f, 1.15f, false) }, // silah_ekle.py, kılıç varsayılanı
         { "hancer_titan", (0.17f, 1.2f, false) }, // silah_ekle.py, hançer varsayılanı
         { "asa_titan", (0.40f, 1.05f, true) }, // silah_ekle.py, asa varsayılanı
-        { "topuz_titan", (0.30f, 1.0f, true) }, // silah_ekle.py, Zekâ topuzu varsayılanı
+        { "topuz_titan", (0.25f, 0.75f, true) }, // iri başlı: küçültüldü
         { "kilic_dragonlord", (0.12f, 1.15f, false) }, // silah_ekle.py, kılıç varsayılanı
         { "asa_dragonlord", (0.40f, 1.05f, true) }, // silah_ekle.py, asa varsayılanı
-        { "topuz_dragonlord", (0.30f, 1.0f, true) }, // silah_ekle.py, Zekâ topuzu varsayılanı
+        { "topuz_dragonlord", (0.28f, 0.85f, true) }, // küçültüldü
     };
 
     /// Model eşyanın rengine boyanır mı: yalnız eski "ozel_*" modeller (mavi kristalleri eşyanın rengine döner).

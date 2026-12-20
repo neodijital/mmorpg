@@ -125,6 +125,7 @@ public partial class DevAutomation : Node
             if (a == "--binekler") { await MountLineup(); return; }
             if (a == "--silahlar") { await WeaponLineup(); return; }
             if (a == "--yeni-silahlar") { await NewWeaponLineup(); return; }
+            if (a == "--unique-silahlar") { await UniqueWeaponLineup(); return; }
             if (a == "--yaylar") { await BowLineup(); return; }
             if (a == "--silah-ikon") { await WeaponIcons(); return; }
             if (a == "--skill-animasyon") { await SkillAnimTest(); return; }
@@ -3573,6 +3574,25 @@ public partial class DevAutomation : Node
             (P, H, "cekic_safir", "#4a7ad0", "Forgemaul"), (P, E, "topuz_altin", "#d4b04a", "Altın topuz (eşyasız)"),
             (M, H, "asa_yesil", "#4a7ad0", "Hexwand"), (M, E, "asa_mese", "#8b5a2b", "Oakwand (eski)"),
         }, "yeni4_", false);
+    }
+
+    /// 0.96.0: Yavuz'un Valor/Titan/Dragonlord unique silah modelleri, yeni insan sınıf modellerinin elinde (sunucusuz).
+    async Task UniqueWeaponLineup()
+    {
+        var W = CharacterClass.ClassWarrior; var R = CharacterClass.ClassRogue; var M = CharacterClass.ClassMage; var P = CharacterClass.ClassPriest;
+        var H = Faction.First;
+        await WeaponLineup(new (CharacterClass, Faction, string, string, string)[]
+        {
+            (P, H, "topuz_valor", "#d4a017", "Valor Scepter"), (R, H, "hancer_valor", "#d4a017", "Valor Fang"),
+            (W, H, "kilic_titan", "#d4a017", "Titan Blade"), (R, H, "hancer_titan", "#d4a017", "Titan Fang"),
+            (M, H, "asa_titan", "#d4a017", "Titan Staff"), (P, H, "topuz_titan", "#d4a017", "Titan Scepter"),
+            (W, H, "kilic_dragonlord", "#ff5a1a", "Dragonlord Blade"), (M, H, "asa_dragonlord", "#ff5a1a", "Dragonlord Staff"),
+        }, "unique1_", false);
+        await WeaponLineup(new (CharacterClass, Faction, string, string, string)[]
+        {
+            (P, H, "topuz_dragonlord", "#ff5a1a", "Dragonlord Scepter"), (R, H, "hancer_kor", "#ff5a1a", "Dragonlord Fang"),
+            (W, H, "kilic_sovalye", "#d4a017", "Valor Blade"), (M, H, "asa_basbuyucu", "#d4a017", "Valor Staff"),
+        }, "unique2_", false);
     }
 
     /// 0.69.0 Tripo süsleri, sunucusuz: Nature.Model ile (oyundaki malzeme), Decor ölçeklerinin ortasında; yanlarında 1,85 m'lik

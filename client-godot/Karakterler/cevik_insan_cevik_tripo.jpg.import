@@ -2,21 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://glad22a4h0s1"
-path.s3tc="res://.godot/imported/cevik_insan_assassin_warrior_3d_model_basecolor.jpg-c85d8600df2ee4033f20b4b09dddc63a.s3tc.ctex"
-path.etc2="res://.godot/imported/cevik_insan_assassin_warrior_3d_model_basecolor.jpg-c85d8600df2ee4033f20b4b09dddc63a.etc2.ctex"
+uid="uid://8t106n77jxvu"
+path.s3tc="res://.godot/imported/cevik_insan_cevik_tripo.jpg-fe21bf416264a9f403aeb7f85a45d315.s3tc.ctex"
+path.etc2="res://.godot/imported/cevik_insan_cevik_tripo.jpg-fe21bf416264a9f403aeb7f85a45d315.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "4a39a9152c737f229b5077e4124ddf36"
+"md5": "0da6a6f7ce3f69d0e6f3112a01a92a4a"
 }
 
 [deps]
 
-source_file="res://Karakterler/cevik_insan_assassin_warrior_3d_model_basecolor.jpg"
-dest_files=["res://.godot/imported/cevik_insan_assassin_warrior_3d_model_basecolor.jpg-c85d8600df2ee4033f20b4b09dddc63a.s3tc.ctex", "res://.godot/imported/cevik_insan_assassin_warrior_3d_model_basecolor.jpg-c85d8600df2ee4033f20b4b09dddc63a.etc2.ctex"]
+source_file="res://Karakterler/cevik_insan_cevik_tripo.jpg"
+dest_files=["res://.godot/imported/cevik_insan_cevik_tripo.jpg-fe21bf416264a9f403aeb7f85a45d315.s3tc.ctex", "res://.godot/imported/cevik_insan_cevik_tripo.jpg-fe21bf416264a9f403aeb7f85a45d315.etc2.ctex"]
 
 [params]
 
