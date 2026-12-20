@@ -17,6 +17,7 @@
 # zemin, agac: istemci 0.8.0'dan beri her bölgeyi kendi dokuları ve ağaç çeşitleriyle çizer (client-godot/Scripts/World/Nature.cs,
 #           id 1-4). Yeni bir haritada istemci, zemin rengi en yakın olan bölgenin görünümünü kullanır.
 # sik: ağaç ve kaya sıklığı (1 = normal, 2 = iki kat).
+# lav: true ise çukurlarda lav gölleri var (yalnız Kül Dağları); sunucu canavarları lava göre yerleştirir.
 # arazi: haritanın engebesi (istemci 0.10.0'dan beri). Sunucu dik yamaçlara, uçurumlara ve surlara yürümeye izin vermez.
 #   engebe: her yerdeki yumuşak dalgaların yüksekliği (m).
 #   dag / dag_kalinlik: harita kenarlarını çeviren dağların yüksekliği ve içeri doğru genişliği (m).
@@ -160,6 +161,9 @@ haritalar:
     kaya: "#2c2826"
     sis: "#6a5048"
     sik: 1.0
+    # lav: çukurlardaki lav göllerini sunucu da bilir (server/internal/gamedata/lav.go): sıradan canavar lavda doğmaz,
+    # "ortam: lav" yazan canavar lav kıyısında doğar. İstemcide lavı zemin gölgelendiricisi çizer (aynı formül).
+    lav: true
     arazi: { engebe: 7, dag: 80, dag_kalinlik: 85, tepe: 12, ic_dag: 9, yayla: 10, cukur: 22, tohum: 34 }
     tuccar: { ad: "Vulcanus", x: 528, z: 82, mallar: [iksir] }
     # Uzaktan görünen işaret yapıları (yukarıdaki isaret_yapilari; yer seçimi: yola 40-170 m, çevresinden yüksek,

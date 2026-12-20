@@ -3,6 +3,14 @@
 # Her satır: hangi harita (yazılmazsa Çayırlar), hangi canavar, bölgenin merkezi (x, z; haritanın kendi
 # koordinatı), yarıçapı (metre) ve aynı anda kaç tane olduğu.
 # Canavar kendi bölgesinden "kovalama_mesafesi" kadar uzaklaşırsa vazgeçer ve geri döner.
+# İsteğe bağlı alanlar (2026-12-20):
+#   aralik: aynı bölgedeki canavarların birbirine en az uzaklığı (m; yazılmazsa 7). Sıkı paket: yaricap 7-8, adet 3-4,
+#           aralik 3.5. Küçük bölgede canavar dolaşırken de bölgenin yarıçapı içinde kalır (paket dağılmaz).
+#   karisik: aynı bölgede, aynı paketin içinde doğan başka türler: karisik: [{ canavar: goblin_okcusu, adet: 1 }]
+#            (sürü lideri sürüsünün içinde, okçu goblinlerin arasında gibi). Türler sırayla doğar.
+# Ortam kontrolü: canavarlar.yaml → ortam. Lavlı haritada (haritalar.yaml → lav) sıradan canavar lavda doğmaz;
+#   "gameserver -check-data" uygun zemini olmayan bölgeleri "Uyarı:" diye yazar.
+# Fısıldayan Orman (orman) bölümü elle yeniden düzenlendi: scripts/icerik_uret.py'yi yeniden çalıştırma (eski ızgarayı geri yazar).
 
 kovalama_mesafesi: 25
 
@@ -23,11 +31,11 @@ bolgeler:
   - { canavar: sinsi_tilki, x: 588, z: 724, yaricap: 35, adet: 5 }
   - { canavar: sinsi_tilki, x: 296, z: 364, yaricap: 35, adet: 5 }
   - { canavar: sinsi_tilki, x: 604, z: 200, yaricap: 35, adet: 5 }
-  - { canavar: boz_kurt, x: 708, z: 672, yaricap: 35, adet: 5 }
+  - { canavar: boz_kurt, x: 708, z: 672, yaricap: 35, adet: 5, karisik: [{ canavar: suru_lideri_kurt, adet: 1 }] }
   - { canavar: boz_kurt, x: 268, z: 484, yaricap: 35, adet: 5 }
   - { canavar: boz_kurt, x: 508, z: 180, yaricap: 35, adet: 5 }
   - { canavar: boz_kurt, x: 808, z: 392, yaricap: 35, adet: 5 }
-  - { canavar: boz_kurt, x: 281, z: 827, yaricap: 35, adet: 5 }
+  - { canavar: boz_kurt, x: 281, z: 827, yaricap: 35, adet: 5, karisik: [{ canavar: suru_lideri_kurt, adet: 1 }] }
   - { canavar: haydut_ciragi, x: 900, z: 440, yaricap: 38, adet: 5 }
   - { canavar: haydut_ciragi, x: 480, z: 796, yaricap: 38, adet: 5 }
   - { canavar: haydut_ciragi, x: 356, z: 72, yaricap: 38, adet: 5 }
@@ -46,27 +54,91 @@ bolgeler:
   - { canavar: boz_ayi, x: 676, z: 44, yaricap: 38, adet: 4 }
   - { canavar: boz_ayi, x: 175, z: 585, yaricap: 35, adet: 4 }
   - { canavar: boz_ayi, x: 143, z: 835, yaricap: 35, adet: 4 }
-  - { canavar: suru_lideri_kurt, x: 952, z: 920, yaricap: 40, adet: 2 }
-  - { canavar: suru_lideri_kurt, x: 35, z: 951, yaricap: 35, adet: 2 }
+  # Sürü liderleri kendi sürülerinin içinde (2026-12-20): köşelerdeki iki kurt sürüsü ve en dıştaki iki kurt bölgesi.
+  - { canavar: boz_kurt, x: 952, z: 920, yaricap: 30, adet: 5, aralik: 4, karisik: [{ canavar: suru_lideri_kurt, adet: 1 }] }
+  - { canavar: boz_kurt, x: 35, z: 951, yaricap: 30, adet: 5, aralik: 4, karisik: [{ canavar: suru_lideri_kurt, adet: 1 }] }
   - { canavar: haydut_reisi, x: 748, z: 28, yaricap: 4, adet: 1 }
-  # orman
-  - { harita: orman, canavar: orman_goblini, x: 280, z: 170, yaricap: 42, adet: 6 }
-  - { harita: orman, canavar: orman_goblini, x: 744, z: 170, yaricap: 42, adet: 6 }
-  - { harita: orman, canavar: gulyabani, x: 280, z: 279, yaricap: 42, adet: 6 }
-  - { harita: orman, canavar: gulyabani, x: 744, z: 279, yaricap: 42, adet: 6 }
-  - { harita: orman, canavar: zehirli_sarmasik, x: 280, z: 387, yaricap: 42, adet: 6 }
-  - { harita: orman, canavar: zehirli_sarmasik, x: 744, z: 387, yaricap: 42, adet: 6 }
-  - { harita: orman, canavar: goblin_okcusu, x: 280, z: 496, yaricap: 42, adet: 6 }
-  - { harita: orman, canavar: goblin_okcusu, x: 744, z: 496, yaricap: 42, adet: 6 }
-  - { harita: orman, canavar: kara_ayi, x: 280, z: 604, yaricap: 42, adet: 6 }
-  - { harita: orman, canavar: kara_ayi, x: 744, z: 604, yaricap: 42, adet: 6 }
-  - { harita: orman, canavar: agac_ruhu, x: 280, z: 713, yaricap: 42, adet: 6 }
-  - { harita: orman, canavar: agac_ruhu, x: 744, z: 713, yaricap: 42, adet: 6 }
-  - { harita: orman, canavar: dev_esekarisi, x: 280, z: 821, yaricap: 42, adet: 6 }
-  - { harita: orman, canavar: dev_esekarisi, x: 744, z: 821, yaricap: 42, adet: 6 }
-  - { harita: orman, canavar: goblin_samani, x: 280, z: 930, yaricap: 42, adet: 6 }
-  - { harita: orman, canavar: goblin_samani, x: 744, z: 930, yaricap: 42, adet: 6 }
-  - { harita: orman, canavar: yasli_agac_ruhu, x: 512, z: 640, yaricap: 60, adet: 2 }
+  # orman (Fısıldayan Orman, 9-17): yerlere bağlı spotlar ve sıkı paketler (2026-12-20). Her satır bir paket:
+  # 3-4 canavar 7-8 m'lik dairede, araları en az 3,5 m (aralik). karisik: aynı pakette doğan ikinci tür.
+  # Goblin Köyü (batı)
+  - { harita: orman, canavar: orman_goblini, x: 324, z: 197, yaricap: 7, adet: 4, aralik: 3.5 }
+  - { harita: orman, canavar: orman_goblini, x: 308, z: 226, yaricap: 7, adet: 3, aralik: 3.5, karisik: [{ canavar: goblin_okcusu, adet: 1 }] }
+  - { harita: orman, canavar: orman_goblini, x: 283, z: 222, yaricap: 7, adet: 4, aralik: 3.5 }
+  - { harita: orman, canavar: orman_goblini, x: 272, z: 182, yaricap: 7, adet: 3, aralik: 3.5, karisik: [{ canavar: goblin_okcusu, adet: 1 }] }
+  - { harita: orman, canavar: orman_goblini, x: 313, z: 168, yaricap: 7, adet: 4, aralik: 3.5 }
+  # Goblin Köyü (doğu)
+  - { harita: orman, canavar: orman_goblini, x: 752, z: 221, yaricap: 7, adet: 4, aralik: 3.5 }
+  - { harita: orman, canavar: orman_goblini, x: 739, z: 236, yaricap: 7, adet: 3, aralik: 3.5, karisik: [{ canavar: goblin_okcusu, adet: 1 }] }
+  - { harita: orman, canavar: orman_goblini, x: 703, z: 234, yaricap: 7, adet: 4, aralik: 3.5 }
+  - { harita: orman, canavar: orman_goblini, x: 715, z: 196, yaricap: 7, adet: 3, aralik: 3.5, karisik: [{ canavar: goblin_okcusu, adet: 1 }] }
+  - { harita: orman, canavar: orman_goblini, x: 733, z: 187, yaricap: 7, adet: 4, aralik: 3.5 }
+  # Goblin Obası (orta)
+  - { harita: orman, canavar: orman_goblini, x: 420, z: 303, yaricap: 7, adet: 4, aralik: 3.5 }
+  - { harita: orman, canavar: orman_goblini, x: 388, z: 317, yaricap: 7, adet: 3, aralik: 3.5, karisik: [{ canavar: goblin_okcusu, adet: 1 }] }
+  - { harita: orman, canavar: orman_goblini, x: 393, z: 277, yaricap: 7, adet: 4, aralik: 3.5 }
+  # Yol devriyesi
+  - { harita: orman, canavar: orman_goblini, x: 548, z: 140, yaricap: 6, adet: 2, aralik: 3.5 }
+  - { harita: orman, canavar: orman_goblini, x: 476, z: 250, yaricap: 6, adet: 2, aralik: 3.5 }
+  - { harita: orman, canavar: orman_goblini, x: 548, z: 360, yaricap: 6, adet: 2, aralik: 3.5 }
+  # Çökmüş Kule harabesi
+  - { harita: orman, canavar: gulyabani, x: 627, z: 422, yaricap: 7, adet: 4, aralik: 3.5 }
+  - { harita: orman, canavar: gulyabani, x: 596, z: 453, yaricap: 7, adet: 4, aralik: 3.5 }
+  - { harita: orman, canavar: gulyabani, x: 550, z: 422, yaricap: 7, adet: 3, aralik: 3.5 }
+  - { harita: orman, canavar: gulyabani, x: 585, z: 396, yaricap: 7, adet: 4, aralik: 3.5 }
+  # Eski Mezarlık (batı)
+  - { harita: orman, canavar: gulyabani, x: 247, z: 370, yaricap: 7, adet: 4, aralik: 3.5 }
+  - { harita: orman, canavar: gulyabani, x: 224, z: 399, yaricap: 7, adet: 3, aralik: 3.5 }
+  - { harita: orman, canavar: gulyabani, x: 217, z: 359, yaricap: 7, adet: 4, aralik: 3.5 }
+  # Sarmaşık korusu
+  - { harita: orman, canavar: zehirli_sarmasik, x: 150, z: 300, yaricap: 8, adet: 4, aralik: 3.5 }
+  - { harita: orman, canavar: zehirli_sarmasik, x: 860, z: 330, yaricap: 8, adet: 4, aralik: 3.5 }
+  - { harita: orman, canavar: zehirli_sarmasik, x: 830, z: 430, yaricap: 8, adet: 4, aralik: 3.5 }
+  - { harita: orman, canavar: zehirli_sarmasik, x: 170, z: 470, yaricap: 8, adet: 4, aralik: 3.5 }
+  - { harita: orman, canavar: zehirli_sarmasik, x: 700, z: 330, yaricap: 8, adet: 4, aralik: 3.5 }
+  # Okçu Karakolu
+  - { harita: orman, canavar: goblin_okcusu, x: 285, z: 643, yaricap: 7, adet: 4, aralik: 3.5 }
+  - { harita: orman, canavar: goblin_okcusu, x: 251, z: 665, yaricap: 7, adet: 3, aralik: 3.5 }
+  - { harita: orman, canavar: goblin_okcusu, x: 253, z: 628, yaricap: 7, adet: 4, aralik: 3.5 }
+  # Okçu Karakolu (doğu)
+  - { harita: orman, canavar: goblin_okcusu, x: 778, z: 466, yaricap: 7, adet: 4, aralik: 3.5 }
+  - { harita: orman, canavar: goblin_okcusu, x: 746, z: 471, yaricap: 7, adet: 3, aralik: 3.5 }
+  # Ayı inleri
+  - { harita: orman, canavar: kara_ayi, x: 330, z: 540, yaricap: 8, adet: 3, aralik: 3.5 }
+  - { harita: orman, canavar: kara_ayi, x: 680, z: 560, yaricap: 8, adet: 3, aralik: 3.5 }
+  - { harita: orman, canavar: kara_ayi, x: 150, z: 600, yaricap: 8, adet: 3, aralik: 3.5 }
+  - { harita: orman, canavar: kara_ayi, x: 880, z: 600, yaricap: 8, adet: 3, aralik: 3.5 }
+  - { harita: orman, canavar: kara_ayi, x: 430, z: 610, yaricap: 8, adet: 3, aralik: 3.5 }
+  - { harita: orman, canavar: kara_ayi, x: 820, z: 680, yaricap: 8, adet: 3, aralik: 3.5 }
+  - { harita: orman, canavar: kara_ayi, x: 120, z: 520, yaricap: 8, adet: 3, aralik: 3.5 }
+  # Kadim Ağaç
+  - { harita: orman, canavar: agac_ruhu, x: 667, z: 699, yaricap: 7, adet: 4, aralik: 3.5 }
+  - { harita: orman, canavar: agac_ruhu, x: 631, z: 720, yaricap: 7, adet: 3, aralik: 3.5 }
+  - { harita: orman, canavar: agac_ruhu, x: 565, z: 713, yaricap: 7, adet: 4, aralik: 3.5 }
+  - { harita: orman, canavar: agac_ruhu, x: 572, z: 649, yaricap: 7, adet: 3, aralik: 3.5 }
+  - { harita: orman, canavar: agac_ruhu, x: 640, z: 639, yaricap: 7, adet: 4, aralik: 3.5 }
+  # Kadim Ağaç (yaşlı ruhlar)
+  - { harita: orman, canavar: yasli_agac_ruhu, x: 647, z: 708, yaricap: 8, adet: 1, aralik: 3.5 }
+  - { harita: orman, canavar: yasli_agac_ruhu, x: 593, z: 653, yaricap: 8, adet: 1, aralik: 3.5 }
+  # Çiçekli açıklık
+  - { harita: orman, canavar: dev_esekarisi, x: 300, z: 770, yaricap: 8, adet: 4, aralik: 3.5 }
+  - { harita: orman, canavar: dev_esekarisi, x: 160, z: 730, yaricap: 8, adet: 4, aralik: 3.5 }
+  - { harita: orman, canavar: dev_esekarisi, x: 820, z: 790, yaricap: 8, adet: 4, aralik: 3.5 }
+  - { harita: orman, canavar: dev_esekarisi, x: 420, z: 805, yaricap: 8, adet: 4, aralik: 3.5 }
+  - { harita: orman, canavar: dev_esekarisi, x: 900, z: 720, yaricap: 8, adet: 4, aralik: 3.5 }
+  - { harita: orman, canavar: dev_esekarisi, x: 680, z: 820, yaricap: 8, adet: 4, aralik: 3.5 }
+  # Goblin Kalesi
+  - { harita: orman, canavar: goblin_samani, x: 557, z: 882, yaricap: 7, adet: 4, aralik: 3.5 }
+  - { harita: orman, canavar: goblin_samani, x: 537, z: 907, yaricap: 7, adet: 3, aralik: 3.5, karisik: [{ canavar: goblin_okcusu, adet: 1 }] }
+  - { harita: orman, canavar: goblin_samani, x: 501, z: 919, yaricap: 7, adet: 4, aralik: 3.5 }
+  - { harita: orman, canavar: goblin_samani, x: 471, z: 889, yaricap: 7, adet: 3, aralik: 3.5, karisik: [{ canavar: goblin_okcusu, adet: 1 }] }
+  - { harita: orman, canavar: goblin_samani, x: 499, z: 836, yaricap: 7, adet: 4, aralik: 3.5 }
+  - { harita: orman, canavar: goblin_samani, x: 529, z: 846, yaricap: 7, adet: 3, aralik: 3.5 }
+  # Şaman Çadırları (batı)
+  - { harita: orman, canavar: goblin_samani, x: 265, z: 877, yaricap: 7, adet: 4, aralik: 3.5 }
+  - { harita: orman, canavar: goblin_samani, x: 235, z: 883, yaricap: 7, adet: 3, aralik: 3.5 }
+  # Şaman Çadırları (doğu)
+  - { harita: orman, canavar: goblin_samani, x: 796, z: 871, yaricap: 7, adet: 4, aralik: 3.5 }
+  - { harita: orman, canavar: goblin_samani, x: 764, z: 869, yaricap: 7, adet: 3, aralik: 3.5 }
   - { harita: orman, canavar: goblin_krali, x: 512, z: 900, yaricap: 4, adet: 1 }
   # bataklik
   - { harita: bataklik, canavar: bataklik_kurbagasi, x: 280, z: 170, yaricap: 42, adet: 6 }
@@ -109,7 +181,7 @@ bolgeler:
   # kul (Kül Dağları): kurgu belgesi 14. bölüm
   - { harita: kul, canavar: kul_kurdu, x: 200, z: 150, yaricap: 34, adet: 5 }
   - { harita: kul, canavar: kul_kurdu, x: 640, z: 150, yaricap: 34, adet: 5 }
-  - { harita: kul, canavar: ates_semenderi, x: 384, z: 150, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: ates_semenderi, x: 316, z: 153, yaricap: 34, adet: 5 }   # lav gölü kıyısı
   - { harita: kul, canavar: ates_semenderi, x: 828, z: 150, yaricap: 34, adet: 5 }
   - { harita: kul, canavar: kukurt_bocegi, x: 200, z: 212, yaricap: 34, adet: 5 }
   - { harita: kul, canavar: kukurt_bocegi, x: 640, z: 212, yaricap: 34, adet: 5 }
@@ -121,8 +193,8 @@ bolgeler:
   - { harita: kul, canavar: ocak_hortlagi, x: 828, z: 274, yaricap: 34, adet: 5 }
   - { harita: kul, canavar: yasli_semender, x: 512, z: 212, yaricap: 45, adet: 2 }
   - { harita: kul, canavar: lanetli_ustabasi, x: 512, z: 320, yaricap: 4, adet: 1 }
-  - { harita: kul, canavar: lav_golemi, x: 200, z: 345, yaricap: 34, adet: 5 }
-  - { harita: kul, canavar: lav_golemi, x: 640, z: 345, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: kara_cam_akrebi, x: 200, z: 345, yaricap: 34, adet: 5 }   # batıda lav yok: golemler doğudaki gölde
+  - { harita: kul, canavar: lav_golemi, x: 712, z: 384, yaricap: 40, adet: 10 }   # lav gölü kıyısı
   - { harita: kul, canavar: kara_cam_akrebi, x: 384, z: 345, yaricap: 34, adet: 5 }
   - { harita: kul, canavar: kara_cam_akrebi, x: 828, z: 345, yaricap: 34, adet: 5 }
   - { harita: kul, canavar: cehennem_tazisi, x: 200, z: 407, yaricap: 34, adet: 5 }
@@ -131,8 +203,8 @@ bolgeler:
   - { harita: kul, canavar: ates_elementali, x: 828, z: 407, yaricap: 34, adet: 5 }
   - { harita: kul, canavar: kul_cadisi, x: 200, z: 469, yaricap: 34, adet: 5 }
   - { harita: kul, canavar: kul_cadisi, x: 640, z: 469, yaricap: 34, adet: 5 }
-  - { harita: kul, canavar: magma_solucani, x: 384, z: 469, yaricap: 34, adet: 5 }
-  - { harita: kul, canavar: magma_solucani, x: 828, z: 469, yaricap: 34, adet: 5 }
+  - { harita: kul, canavar: magma_solucani, x: 452, z: 496, yaricap: 34, adet: 5 }   # lav gölü kıyısı
+  - { harita: kul, canavar: magma_solucani, x: 288, z: 492, yaricap: 34, adet: 5 }   # batıdaki büyük lav gölü
   - { harita: kul, canavar: kara_cam_muhafiz, x: 512, z: 407, yaricap: 45, adet: 2 }
   - { harita: kul, canavar: kor_lordu, x: 512, z: 515, yaricap: 4, adet: 1 }
   - { harita: kul, canavar: karabasan, x: 200, z: 540, yaricap: 34, adet: 5 }
