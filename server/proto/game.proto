@@ -571,6 +571,8 @@ message SkillDef {
   // Skill animasyonu (0.82.0+): istemcideki Animasyonlar/<sinif>_<irk>.glb'nin "skill" kütüphanesinden klip adı
   // (yetenekler.yaml → anim). Boşsa sınıfın olağan saldırı/büyü animasyonu oynar. Yalnız görsel.
   string anim = 25;
+  // MP yüzdesi (0.97.0+, yetenekler.yaml → mp_yuzde): her basışta azami MP'nin bu yüzdesi düşer; 0 ise mp sabit.
+  float mp_percent = 26;
 }
 
 message MonsterDef {

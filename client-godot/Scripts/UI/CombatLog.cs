@@ -78,7 +78,7 @@ public partial class CombatLog : PanelContainer
         {
             double now = Time.GetTicksMsec() / 1000.0;
             if (_lastUse != sk.Id || now - _lastUseAt > 0.4)
-                Add($"{skill} kullandın" + (sk.Mp > 0 ? $" · {sk.Mp} MP" : ""), UseColor);
+                Add($"{skill} kullandın" + (sk.Mp > 0 ? $" · {GameDB.SkillMp(sk)} MP" : ""), UseColor);
             _lastUse = sk.Id;
             _lastUseAt = now;
         }

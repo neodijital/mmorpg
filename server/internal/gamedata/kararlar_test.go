@@ -408,8 +408,8 @@ func TestKarar_PvPDengesi(t *testing.T) {
 		t.Errorf("Güçlü Darbe: iyilestirme_azaltma -0.3, 6 sn olmalı: %+v", e)
 	}
 	// Yavuz isteği 20.12.2026: Güçlü Darbe ana skill, 0,2 sn'de bir; 4 sn'deki 1,8 / 2,5 / 8 MP × 0,2 / 4.
-	if s := sk["guclu_darbe"]; !s.Ana || s.Bekleme != 0.2 || s.Carpan != 0.09 || s.PvpCarpan != 0.125 || s.MPSaniye != 2 || s.ZirhPayi != 0.05 {
-		t.Errorf("Güçlü Darbe: ana, 0,2 sn, canavara 0.09, PvP 0.125, 2 MP/sn, zırh payı 0.05: %+v", s)
+	if s := sk["guclu_darbe"]; !s.Ana || s.Bekleme != 0.2 || s.Carpan != 0.09 || s.PvpCarpan != 0.125 || s.MPYuzde != 2.5 || s.ZirhPayi != 0.05 {
+		t.Errorf("Güçlü Darbe: ana, 0,2 sn, canavara 0.09, PvP 0.125, azami MP'nin %%2,5'i, zırh payı 0.05: %+v", s)
 	}
 	if c := d.Classes[pb.CharacterClass_CLASS_WARRIOR]; c.ZirhBuyuDirenci != 0.10 {
 		t.Errorf("Savaşçı zirh_buyu_direnci 0.10 olmalı: %v", c.ZirhBuyuDirenci)

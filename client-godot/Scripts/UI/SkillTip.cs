@@ -45,7 +45,7 @@ public partial class SkillTip : PanelContainer
         _type.Text = type;
         _effect.Text = SkillArt.EffectLine(sk);
         string cost = sk.CooldownMs > 0 ? $"Bekleme {sk.CooldownMs / 1000f:0.#} sn" : "Bekleme yok";
-        cost += sk.Mp > 0 ? $"  ·  {sk.Mp} MP" : "  ·  MP harcamaz";
+        cost += sk.Mp > 0 ? $"  ·  {GameDB.SkillMp(sk)} MP" + (sk.MpPercent > 0 ? $" (azami MP'nin %{sk.MpPercent:0.#}'i)" : "") : "  ·  MP harcamaz";
         var (_, why) = GameDB.SkillLock(sk, NetworkManager.Instance?.Client?.Me?.Level ?? 1);
         if (locked && why != "") cost += $"  ·  {why}";
         _cost.Text = cost;

@@ -49,7 +49,7 @@ func (w *World) handleUseSkill(p *Player, req *pb.UseSkillRequest) {
 	case now.Before(p.gcdUntil) || now.Before(p.cooldowns[sk.Kod]):
 		w.sendError(p, pb.ResultCode_ERR_COOLDOWN, sk.Ad+" henüz hazır değil")
 		return
-	case p.MP < sk.MP:
+	case p.MP < w.skillMPNeed(p, sk):
 		w.sendError(p, pb.ResultCode_ERR_NOT_ENOUGH_MP, "yeterli MP yok")
 		return
 	case p.fx.stunned(now) && !(sk.Temizle && sk.TargetKind() == "kendi"):
@@ -381,6 +381,16 @@ func (w *World) skillHit(p *Player, sk *gamedata.Skill, f foe, now time.Time) {
 		}
 		w.applyEffect(p, t, f.fx(), se, now)
 	}
+}
+
+// skillMPNeed: skill'i basmak için gereken MP: sabit mp, yüzdeyle harcayanda (mp_yuzde) bu basışta düşecek tam MP
+// (birikmiş küsurat düşülür); hangisi büyükse.
+func (w *World) skillMPNeed(p *Player, sk *gamedata.Skill) int32 {
+	need := sk.MP
+	if sk.MPYuzde > 0 {
+		need = max(need, int32(math.Floor(float64(p.dv.MaxMP)*sk.MPYuzde/100+p.mpFrac)))
+	}
+	return need
 }
 
 // anaSkill: oyuncunun şu an basabildiği ana skill (yetenekler.yaml → ana: seviyesi ve silahı tutan); yoksa nil.

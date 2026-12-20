@@ -466,9 +466,9 @@ func (w *World) updatePlayerCombat(p *Player, now time.Time) {
 
 func (w *World) spendSkill(p *Player, sk *gamedata.Skill, now time.Time) {
 	w.dismount(p, now)
-	if sk.MPSaniye > 0 {
-		// Ana skill: saniyedeki MP'si bekleme kadar düşer; küsurat birikir (0,2 sn'de 0,4 MP gibi).
-		p.mpFrac += sk.MPSaniye * sk.Bekleme
+	if sk.MPYuzde > 0 {
+		// Azami MP'nin yüzdesi (mp_yuzde); küsurat birikir.
+		p.mpFrac += float64(p.dv.MaxMP) * sk.MPYuzde / 100
 		n := int32(p.mpFrac)
 		p.mpFrac -= float64(n)
 		p.MP = max(0, p.MP-n)
