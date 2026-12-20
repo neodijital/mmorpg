@@ -17,13 +17,15 @@
 #   skill'lerinin en düşük-en yüksek çarpan aralığının üçte birlerine göre (gamedata.go → DamageTier).
 # ana: true → sınıfın (silah yolunun) saniyede bir basılan ana skill'i (Yavuz isteği 20.12.2026, Knight Online gibi).
 #      Bekleme 0,2 sn (Yavuz 20.12.2026; önce 1 sn) ve yalnız kendi beklemesi kadar kilitler; çarpan eski
-#      beklemeye bölünmüş, MP saniyeyle (mp_saniye) yazılı: saniyedeki hasar ve MP eskisiyle aynı. Başka bir skill
+#      beklemeye bölünmüş (saniyedeki hasar eskisiyle aynı); MP azami MP'nin yüzdesi (mp_yuzde). Başka bir skill
 #      animasyon kilidi (genel.yaml → dovus.ortak_bekleme, 1 sn) boyunca ana skill'i bastırmaz; kaybedilen vuruşlar
 #      "telafi" olarak o skill'in ya da sonraki ilk hasar vuruşuna eklenir (dovus.telafi_suresi). Hançer Çevik'in
 #      ana skill'i yok: KO Asas'ı gibi dönüşümlü vurur.
 # zirh_payi: fiziksel vuruşta zırhın düşen payının katı (yazılmazsa 1). Ana skill'de yeni/eski bekleme: 4 sn'lik
 #      tek vuruş yerine 20 × 0,2 sn'lik vuruşta zırh 20 kez tam düşmesin.
-# mp_saniye: ana skill'in saniyedeki MP'si (her basışta × bekleme düşer); mp basmak için gereken en az MP.
+# mp_yuzde: her basışta azami MP'nin bu yüzdesi düşer, küsurat birikir; mp basmak için gereken en az MP. Yavuz kararı
+#      20.12.2026 (Knight Online oranları, ana skill'in 1 sn'lik basışı = KO'da 1 vuruş): dolu havuz Savaşçı'da 8 sn
+#      (%2,5), Büyücü ve Sağlıkçı'da 10 sn (%2), Okçu'da 20 sn (%1) ana skill'e, Hançer Çevik'te 20 skill'e (%5) yeter.
 # element: alev | buz | yildirim. Elementi olan skill büyü hasarı verir: %20 fazla vurur, zırh etkilemez, hedefin o
 #          elementteki direnci azaltır (kurgu 3.4, genel.yaml → dovus.buyu_carpani). Elementsiz skill fiziksel vurur.
 
@@ -36,7 +38,7 @@ yetenekler:
     seviye: 1
     ana: true  # Yavuz isteği 20.12.2026: 0,2 sn'de bir basılır. Önce bekleme 4, mp 8, carpan 1.8, pvp 2.5 (× 0,2 / 4)
     mp: 1
-    mp_saniye: 2
+    mp_yuzde: 2.5  # Yavuz 20.12.2026 (önce 2 MP/sn)
     bekleme: 0.2
     menzil: 0
     tur: hasar
@@ -86,7 +88,8 @@ yetenekler:
     sinif: cevik
     anim: bicak
     seviye: 1
-    mp: 6
+    mp: 1
+    mp_yuzde: 5  # Yavuz 20.12.2026: Hançer Çevik'te dolu havuz 20 skill'e yeter (önce sabit 6 MP)
     bekleme: 3
     menzil: 0
     tur: hasar
@@ -101,7 +104,8 @@ yetenekler:
     sinif: cevik
     anim: bicak
     seviye: 5
-    mp: 14
+    mp: 1
+    mp_yuzde: 5  # Yavuz 20.12.2026: Hançer Çevik'te dolu havuz 20 skill'e yeter (önce sabit 14 MP)
     bekleme: 8
     menzil: 0
     tur: hasar
@@ -118,7 +122,8 @@ yetenekler:
     sinif: cevik
     anim: donus
     seviye: 10
-    mp: 22
+    mp: 1
+    mp_yuzde: 5  # Yavuz 20.12.2026: Hançer Çevik'te dolu havuz 20 skill'e yeter (önce sabit 22 MP)
     bekleme: 14
     menzil: 0
     tur: hasar
@@ -139,7 +144,7 @@ yetenekler:
     seviye: 1
     ana: true  # Yavuz isteği 20.12.2026: 0,2 sn'de bir basılır. Önce bekleme 3, mp 12, carpan 1.8 (× 0,2 / 3)
     mp: 1
-    mp_saniye: 4
+    mp_yuzde: 2  # Yavuz 20.12.2026 (önce 4 MP/sn)
     bekleme: 0.2
     menzil: 14
     tur: hasar
@@ -203,7 +208,7 @@ yetenekler:
     seviye: 1
     ana: true  # Yavuz isteği 20.12.2026: 0,2 sn'de bir basılır. Önce bekleme 3, mp 10, carpan 1.6, pvp 2.0 (× 0,2 / 3)
     mp: 1
-    mp_saniye: 3.3333
+    mp_yuzde: 2  # Yavuz 20.12.2026 (önce 3,33 MP/sn)
     bekleme: 0.2
     menzil: 12
     tur: hasar
@@ -359,7 +364,8 @@ yetenekler:
     sinif: cevik
     anim: bicak
     seviye: 20
-    mp: 20
+    mp: 1
+    mp_yuzde: 5  # Yavuz 20.12.2026: Hançer Çevik'te dolu havuz 20 skill'e yeter (önce sabit 20 MP)
     bekleme: 10
     menzil: 8
     tur: hasar
@@ -441,7 +447,8 @@ yetenekler:
     sinif: cevik
     anim: olum
     seviye: 55
-    mp: 40
+    mp: 1
+    mp_yuzde: 5  # Yavuz 20.12.2026: Hançer Çevik'te dolu havuz 20 skill'e yeter (önce sabit 40 MP)
     bekleme: 20
     menzil: 0
     tur: hasar
@@ -464,7 +471,7 @@ yetenekler:
     ana: true  # Yavuz isteği 20.12.2026: Okçu'nun 0,2 sn'de bir attığı ana oku. Değerleri önceki ana skill'i Hızlı Bıçak'ın × 0,2 / 3'ü
     seviye: 1
     mp: 1
-    mp_saniye: 2
+    mp_yuzde: 1  # Yavuz 20.12.2026 (önce 2 MP/sn)
     bekleme: 0.2
     menzil: 0
     tur: hasar

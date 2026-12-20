@@ -647,9 +647,10 @@ type Skill struct {
 	Ana bool `yaml:"ana"`
 	// ZirhPayi: fiziksel vuruşta zırhın düşen payının katı (0 = 1, tam). Ana skill'de bekleme oranı (yeni/eski).
 	ZirhPayi float64 `yaml:"zirh_payi"`
-	// MPSaniye: ana skill'in saniyedeki MP'si; her basışta mp_saniye × bekleme düşer (küsurat birikir). mp yine
-	// basabilmek için gereken en az MP'dir (istemcide yazan).
-	MPSaniye float64 `yaml:"mp_saniye"`
+	// MPYuzde: her basışta azami MP'nin bu yüzdesi düşer (küsurat birikir); Yavuz 20.12.2026, KO oranları: dolu
+	// havuz Savaşçı'da 8 sn, Büyücü/Sağlıkçı'da 10 sn, Okçu'da 20 sn ana skill'e, Hançer'de 20 skill'e yeter.
+	// mp yine basabilmek için gereken en az MP'dir.
+	MPYuzde float64 `yaml:"mp_yuzde"`
 
 	Class pb.CharacterClass `yaml:"-"`
 	// Duel: sinif "duello": Düello Sezonu'nun ortak skill'i (Class CLASS_NONE; yalnız maçta kullanılır, duello.yaml).

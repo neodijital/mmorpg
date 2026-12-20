@@ -4241,7 +4241,9 @@ type SkillDef struct {
 	FanAngle   float32 `protobuf:"fixed32,24,opt,name=fan_angle,json=fanAngle,proto3" json:"fan_angle,omitempty"`
 	// Skill animasyonu (0.82.0+): istemcideki Animasyonlar/<sinif>_<irk>.glb'nin "skill" kütüphanesinden klip adı
 	// (yetenekler.yaml → anim). Boşsa sınıfın olağan saldırı/büyü animasyonu oynar. Yalnız görsel.
-	Anim          string `protobuf:"bytes,25,opt,name=anim,proto3" json:"anim,omitempty"`
+	Anim string `protobuf:"bytes,25,opt,name=anim,proto3" json:"anim,omitempty"`
+	// MP yüzdesi (0.97.0+, yetenekler.yaml → mp_yuzde): her basışta azami MP'nin bu yüzdesi düşer; 0 ise mp sabit.
+	MpPercent     float32 `protobuf:"fixed32,26,opt,name=mp_percent,json=mpPercent,proto3" json:"mp_percent,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4449,6 +4451,13 @@ func (x *SkillDef) GetAnim() string {
 		return x.Anim
 	}
 	return ""
+}
+
+func (x *SkillDef) GetMpPercent() float32 {
+	if x != nil {
+		return x.MpPercent
+	}
+	return 0
 }
 
 type MonsterDef struct {
@@ -16951,7 +16960,7 @@ const file_game_proto_rawDesc = "" +
 	"\breq_stat\x18\x1e \x01(\tR\areqStat\x12\x1b\n" +
 	"\treq_value\x18\x1f \x01(\x05R\breqValue\x12\x1f\n" +
 	"\vweapon_kind\x18  \x01(\tR\n" +
-	"weaponKind\"\xa2\x05\n" +
+	"weaponKind\"\xc1\x05\n" +
 	"\bSkillDef\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12)\n" +
@@ -16985,7 +16994,9 @@ const file_game_proto_rawDesc = "" +
 	"\varrow_count\x18\x17 \x01(\x05R\n" +
 	"arrowCount\x12\x1b\n" +
 	"\tfan_angle\x18\x18 \x01(\x02R\bfanAngle\x12\x12\n" +
-	"\x04anim\x18\x19 \x01(\tR\x04anim\"\x86\x01\n" +
+	"\x04anim\x18\x19 \x01(\tR\x04anim\x12\x1d\n" +
+	"\n" +
+	"mp_percent\x18\x1a \x01(\x02R\tmpPercent\"\x86\x01\n" +
 	"\n" +
 	"MonsterDef\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +

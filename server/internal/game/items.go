@@ -328,7 +328,7 @@ func (w *World) gameDataMsg() *pb.Envelope {
 			Target: s.TargetKind(), IconType: s.IkonTipi, Icon: s.Ikon, PowerTier: s.GucCentigi,
 			Multiplier: float32(s.Carpan), PvpMultiplier: float32(s.PvpCarpan), Duel: s.Duel,
 			WeaponStat: s.SilahStat, IntReq: s.ZekaSarti, WeaponKind: s.SilahTuru, ArrowCount: s.OkSayisi,
-			FanAngle: float32(s.YelpazeAci), Anim: s.Anim,
+			FanAngle: float32(s.YelpazeAci), Anim: s.Anim, MpPercent: float32(s.MPYuzde),
 		})
 	}
 	for _, m := range d.MonsterOrder {

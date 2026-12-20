@@ -34,8 +34,9 @@ func TestAnaSkillSameDamagePerSecond(t *testing.T) {
 	if got := hp - m.HP; got < old-10 || got > old+10 { // vuruş başına yuvarlama payı
 		t.Fatalf("20 Güçlü Darbe eski tek vuruşa (%d) eşit olmalı, vurdu %d", old, got)
 	}
-	if spent := mp - war.MP; spent != 8 {
-		t.Fatalf("20 Güçlü Darbe (4 sn) eskisi gibi 8 MP harcamalı: %d", spent)
+	// Yavuz 20.12.2026: dolu MP 8 sn (40 basış) Güçlü Darbe'ye yeter: 20 basış azami MP'nin yarısı.
+	if spent, want := mp-war.MP, war.dv.MaxMP/2; spent < want-1 || spent > want {
+		t.Fatalf("20 Güçlü Darbe azami MP'nin yarısını (%d) harcamalı: %d", want, spent)
 	}
 	if lock := war.gcdUntil.Sub(time.Now()).Seconds(); lock > 0.21 {
 		t.Fatalf("ana skill yalnız 0,2 sn kilitlemeli: %.2f", lock)
@@ -115,5 +116,29 @@ func TestTelafiOnlyWithAnaSkill(t *testing.T) {
 	cast(w, war, "guclu_darbe", m.ID)
 	if war.telafi != 0 {
 		t.Fatalf("ana skill telafi biriktirmemeli: %v", war.telafi)
+	}
+}
+
+// Yavuz 20.12.2026 (KO oranları): dolu MP, Savaşçı'da 40 Güçlü Darbe'ye (8 sn), Büyücü'de 50 Ateş Topu'na (10 sn),
+// Hançer Çevik'te 20 hançer skill'ine yeter.
+func TestAnaSkillMPPool(t *testing.T) {
+	w := detPvPWorld()
+	m := testMonster(w, "kara_ayi", 101.5, 100)
+	m.HP, m.MaxHP = 1<<30, 1<<30
+	for i, c := range []struct {
+		class pb.CharacterClass
+		skill string
+		want  int
+	}{{pb.CharacterClass_CLASS_WARRIOR, "guclu_darbe", 40}, {pb.CharacterClass_CLASS_MAGE, "ates_topu", 50}} {
+		p := fighterOf(t, w, int64(10+i), "P", 1, c.class, 100, 100)
+		p.MP = p.dv.MaxMP
+		sk := w.data.Skills[c.skill]
+		n := 0
+		for ; n < 1000 && p.MP >= w.skillMPNeed(p, sk) && p.MP > 0; n++ {
+			cast(w, p, c.skill, m.ID)
+		}
+		if n < c.want-1 || n > c.want+1 {
+			t.Errorf("%s: dolu MP %d basışa yetmeli, %d basıldı (azami MP %d)", c.skill, c.want, n, p.dv.MaxMP)
+		}
 	}
 }

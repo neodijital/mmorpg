@@ -235,7 +235,7 @@ public partial class HudScreen
             b.Icon = HudArt.SkillIcon(sk);
             var (lockBadge, _) = GameDB.SkillLock(sk, level);
             b.Locked = lockBadge != "";
-            b.Badge = lockBadge != "" ? lockBadge : $"{sk.Mp} MP";
+            b.Badge = lockBadge != "" ? lockBadge : $"{GameDB.SkillMp(sk)} MP";
         }
     }
 

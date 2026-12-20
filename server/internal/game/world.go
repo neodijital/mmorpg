@@ -122,7 +122,7 @@ type Player struct {
 	// basılamayan süresi (saniye); telafiUntil'e kadar ilk hasar vuruşuna o kadar ana vuruş olarak eklenir.
 	telafi      float64
 	telafiUntil time.Time
-	mpFrac      float64 // ana skill'in (mp_saniye) henüz düşülmemiş MP küsuratı
+	mpFrac      float64 // yüzdeyle MP harcayan skill'lerin (mp_yuzde) henüz düşülmemiş MP küsuratı
 
 	openChest     uint32         // açık sandık penceresi
 	pendingNotes  []string       // girişte gösterilecek sistem mesajları (teslimatlar)

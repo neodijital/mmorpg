@@ -133,7 +133,7 @@ public partial class ActionBarEditor : Control
             _items.Add(new PaletteItem
             {
                 Action = HudScreen.SkillAction(sk.Id), Icon = HudArt.SkillIcon(sk), Name = sk.Name, Skill = sk,
-                Locked = lockBadge != "", Note = lockBadge != "" ? lockBadge : $"{sk.Mp} MP",
+                Locked = lockBadge != "", Note = lockBadge != "" ? lockBadge : $"{GameDB.SkillMp(sk)} MP",
             });
         }
         _items.Add(new PaletteItem { Action = HudScreen.PotHp, Icon = "iksir_can", Name = "Can İksiri", IsItem = true });
@@ -541,7 +541,7 @@ public partial class SkillInfoCard : PanelContainer
         if (sk.Multiplier > 0) parts.Add(SkillArt.EffectLine(sk) + (sk.PowerTier > 0 ? $" (güç: {SkillArt.TierName(sk.PowerTier)})" : ""));
         parts.Add(AreaText(sk));
         if (sk.Target != "kendi" && sk.Area != "kendi_cevresi" && sk.Range > 0) parts.Add($"Menzil {sk.Range:0.#} m");
-        if (sk.Mp > 0) parts.Add($"{sk.Mp} MP");
+        if (sk.Mp > 0) parts.Add($"{GameDB.SkillMp(sk)} MP");
         if (sk.CooldownMs > 0) parts.Add($"Bekleme {sk.CooldownMs / 1000f:0.#} sn");
         parts.Add(level < sk.Level ? $"Seviye {sk.Level}'de açılır" : $"Seviye {sk.Level}");
         if (level >= sk.Level && lockText != "") parts.Add(lockText);

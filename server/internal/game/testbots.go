@@ -324,7 +324,8 @@ func (w *World) spawnBuildBot(owner *Player, friendly bool, index int, bb botBui
 	if cfg.Iksir > 0 && b.hpPotion != "" {
 		p.inv.Add(d, b.hpPotion, cfg.Iksir)
 	}
-	if cfg.Iksir > 0 && b.mpPotion != "" && (class == pb.CharacterClass_CLASS_MAGE || class == pb.CharacterClass_CLASS_PRIEST) {
+	// Mana iksiri herkese (Yavuz 20.12.2026: ana skill'ler azami MP'nin yüzdesini harcıyor, Savaşçı da mana içer).
+	if cfg.Iksir > 0 && b.mpPotion != "" {
 		p.inv.Add(d, b.mpPotion, cfg.Iksir)
 	}
 	if w.botBuffsOn() {
@@ -576,7 +577,7 @@ func (w *World) botScrolls(p *Player) {
 
 // skillReady: bot bu skill'i şimdi kullanabilir mi (sunucu yine de denetler).
 func (w *World) skillReady(p *Player, sk *gamedata.Skill, now time.Time) bool {
-	return p.Level >= sk.Seviye && p.MP >= sk.MP && !now.Before(p.gcdUntil) && !now.Before(p.cooldowns[sk.Kod]) &&
+	return p.Level >= sk.Seviye && p.MP >= w.skillMPNeed(p, sk) && !now.Before(p.gcdUntil) && !now.Before(p.cooldowns[sk.Kod]) &&
 		sk.WeaponOK(w.activeWeapon(p)) && ownStats(w.data, p).Zeka >= w.data.Genel.Sifa.IntReq(sk, p.Level)
 }
 

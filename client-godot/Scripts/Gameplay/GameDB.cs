@@ -582,6 +582,16 @@ public static class GameDB
 
     /// SkillLock'un yalnız kısa yazısı (yuva rozeti), metinler önbellekten: HUD her karede çağırır,
     /// her karede yeni yazı üretmesin. Kullanılabiliyorsa boş.
+    /// Skill'in bu basıştaki MP'si: yüzdeyle harcayanda (yetenekler.yaml → mp_yuzde; ana skill'ler ve hançer
+    /// skill'leri) azami MP'nin o yüzdesi, değilse sabit mp. Sunucu küsuratı biriktirir; bu yuvarlanmış yaklaşık değer.
+    public static int SkillMp(SkillDef sk)
+    {
+        if (sk == null) return 0;
+        if (sk.MpPercent <= 0) return sk.Mp;
+        int max = NetworkManager.Instance?.Client?.Me?.MaxMp ?? 0;
+        return System.Math.Max(sk.Mp, (int)System.Math.Round(max * sk.MpPercent / 100.0));
+    }
+
     public static string SkillLockBadge(SkillDef sk, int level)
     {
         switch (LockReason(sk, level, out int need, out _))

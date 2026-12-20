@@ -157,13 +157,14 @@ public partial class HudScreen
             double left = pc?.CooldownLeft(sk.Id) ?? 0;
             b.Cooldown = pc?.CooldownFraction(sk.Id) ?? 0;
             b.CooldownText = left <= 0 ? "" : left < 10 ? $"{left:0.0}" : $"{left:0}";
-            b.NoMana = me != null && me.Mp < sk.Mp;
+            int mpCost = GameDB.SkillMp(sk);
+            b.NoMana = me != null && me.Mp < mpCost;
             // Kilit her karede: silah değişince ya da Zekâ şartı tutunca/tutmayınca hemen görünsün.
             if (!_duelBar)
             {
                 string lockBadge = GameDB.SkillLockBadge(sk, me?.Level ?? 1);
                 b.Locked = lockBadge != "";
-                b.Badge = lockBadge != "" ? lockBadge : MpText(sk.Mp);
+                b.Badge = lockBadge != "" ? lockBadge : MpText(mpCost);
             }
         }
     }
