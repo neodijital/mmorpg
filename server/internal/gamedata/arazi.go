@@ -223,6 +223,12 @@ func (d *Data) buildTerrain(bad func(string, ...any)) {
 				keep = append(keep, circle{b.X - h.OffX, b.Z, 35})
 			}
 		}
+		// İşaret yapılarının dairesi düz kalmalı (isaret.go): rastgele dağ/yayla oraya konmaz.
+		for _, is := range h.Isaretler {
+			if y, ok := d.IsaretYapilari[is.Yapi]; ok {
+				keep = append(keep, circle{is.X, is.Z, y.Yaricap + 8})
+			}
+		}
 		for i, o := range a.Ozel {
 			if o.Tur == "duz" { // elle düzlenen yuvarlak alan (ör. Jungle arenası): engelsiz, ağaçsız
 				if o.Yaricap <= 0 {
@@ -290,6 +296,7 @@ func (d *Data) buildTerrain(bad func(string, ...any)) {
 // checkTerrain: canavar bölgelerinin merkezi, giriş, geçitler, tüccar ve şehir yürünebilir olmalı.
 func (d *Data) checkTerrain(h *Harita, bad func(string, ...any)) {
 	h.buildLava()
+	d.buildSu(h, bad)
 	d.checkOrtam(h)
 	s := d.Genel.Sehir
 	chk := func(what string, x, z float32) {

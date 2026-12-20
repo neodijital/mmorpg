@@ -907,7 +907,8 @@ type Monster struct {
 	Boyut          float32    `yaml:"boyut"`
 	Boss           bool       `yaml:"boss"`
 	Bekci          bool       `yaml:"bekci"` // bölge bekçisi: genel.yaml → bekci dilimlerinde çıkar (13.7)
-	// Ortam: yaşadığı zemin (lav.go). "" = sıradan (lavda doğmaz, lava dolaşmaz); "lav" = lav kıyısında doğar, lavda durabilir.
+	// Ortam: yaşadığı zemin (lav.go). "" = sıradan (lavda ve suda doğmaz, oraya dolaşmaz); "lav" = lav kıyısında doğar,
+	// lavda durabilir; "su" = su kenarında doğar, suda durabilir (bataklık birikintileri).
 	Ortam       string       `yaml:"ortam"`
 	KesinNadir  bool         `yaml:"kesin_nadir"`
 	Dusenler    []Drop       `yaml:"dusenler"`
@@ -1035,6 +1036,7 @@ type Harita struct {
 	Sis      string       `yaml:"sis"`
 	Sik      float32      `yaml:"sik"` // ağaç/kaya sıklığı (1 = normal)
 	Lav      bool         `yaml:"lav"` // çukurlarda lav gölleri var (Kül Dağları; lav.go, istemcide zemin gölgelendiricisi)
+	Su       bool         `yaml:"su"`  // su birikintileri var (Sisli Bataklık; lav.go, istemcide zemin gölgelendiricisi)
 	Gecitler []Gecit      `yaml:"gecitler"`
 	Tuccar   *Dukkan      `yaml:"tuccar"` // bölgedeki tüccar (iksir vb.); yoksa nil
 	Arazi    Arazi        `yaml:"arazi"`
@@ -1055,6 +1057,7 @@ type Harita struct {
 
 	TerrainDef *terrain.Def  `yaml:"-"` // arazi tarifi (istemciye de gider)
 	lavGrid    []bool        // Lav haritasında 2 m'lik karelerde lav var mı (lav.go)
+	suGrid     []bool        // Su haritasında 2 m'lik karelerde su var mı (lav.go)
 	Terrain    *terrain.Grid `yaml:"-"` // yürünebilirlik ızgarası
 	OffX       float32       `yaml:"-"` // dünyadaki başlangıcı (X); Z her zaman 0
 	Size       float32       `yaml:"-"`
@@ -1974,8 +1977,8 @@ func Load(dir string) (*Data, error) {
 		if m.Bekci && m.Boss {
 			bad("canavarlar.yaml: %s: bir canavar hem boss hem bekci olamaz", m.Kod)
 		}
-		if m.Ortam != "" && m.Ortam != OrtamLav {
-			bad("canavarlar.yaml: %s: ortam %q tanınmıyor (boş ya da lav olmalı)", m.Kod, m.Ortam)
+		if m.Ortam != "" && m.Ortam != OrtamLav && m.Ortam != OrtamSu {
+			bad("canavarlar.yaml: %s: ortam %q tanınmıyor (boş, lav ya da su olmalı)", m.Kod, m.Ortam)
 		}
 		if m.KesinNadir && !hasRare {
 			bad("canavarlar.yaml: %s: kesin_nadir açık ama düşenlerde nadir eşya yok", m.Kod)

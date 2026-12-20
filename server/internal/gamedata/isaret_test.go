@@ -99,10 +99,17 @@ func TestIsaretKuralDisiAtlanir(t *testing.T) {
 	if h == nil {
 		t.Fatal("orman yok")
 	}
+	var ax, az float32 // ormandaki ilk canavar bölgesi
+	for _, a := range d.Areas {
+		if a.Harita == "orman" {
+			ax, az = a.X-h.OffX, a.Z
+			break
+		}
+	}
 	h.Isaretler = []Isaret{
 		{Yapi: "devasa_agac", X: h.Giris[0], Z: h.Giris[1] + 10}, // girişin dibi
 		{Yapi: "devasa_agac", X: h.Size / 2, Z: 600},             // yolun üstü
-		{Yapi: "yikik_katedral", X: 300, Z: 300},                 // modeli yok
+		{Yapi: "yikik_katedral", X: ax, Z: az},                   // canavar bölgesinin üstü
 	}
 	d.Uyarilar = nil
 	d.buildTerrain(func(f string, a ...any) { t.Errorf(f, a...) })

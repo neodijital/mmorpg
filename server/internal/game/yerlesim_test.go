@@ -7,7 +7,7 @@ import (
 	"mmo/internal/gamedata"
 )
 
-// Canavarlar ortamına göre doğar: sıradan canavar lavda doğmaz; karışık bölgede bütün türler doğar;
+// Canavarlar ortamına göre doğar: sıradan canavar lavda ve suda doğmaz; karışık bölgede bütün türler doğar;
 // sıkı paketlerin canavarları birbirine yakın durur.
 func TestYerlesimOrtamVePaket(t *testing.T) {
 	w := testWorld()
@@ -20,8 +20,8 @@ func TestYerlesimOrtamVePaket(t *testing.T) {
 		if m.isBoss || m.def.Bekci || m.area == nil {
 			continue
 		}
-		if m.def.Ortam != gamedata.OrtamLav && w.data.Lava(m.X, m.Z) {
-			t.Errorf("%s lavın içinde doğdu (%.0f, %.0f)", m.def.Kod, m.X, m.Z)
+		if !w.data.SuitsMonster(m.def, m.X, m.Z) {
+			t.Errorf("%s ortamına uymayan yerde (lav/su) doğdu (%.0f, %.0f)", m.def.Kod, m.X, m.Z)
 		}
 		if !within(m.X, m.Z, m.area.X, m.area.Z, m.area.Yaricap+2) {
 			t.Errorf("%s bölgesinin dışında doğdu", m.def.Kod)
@@ -64,23 +64,25 @@ func TestYerlesimOrtamVePaket(t *testing.T) {
 	}
 }
 
-// Lav canavarı lav kıyısını tercih eder.
-func TestLavCanavariKiyida(t *testing.T) {
+// Lav canavarı lav kıyısını, su canavarı su kenarını tercih eder.
+func TestOrtamCanavariKiyida(t *testing.T) {
 	w := testWorld()
 	w.data = loadTestData()
 	w.Populate()
-	n, near := 0, 0
-	for _, m := range w.monsters {
-		if m.isBoss || m.def.Bekci || m.def.Ortam != gamedata.OrtamLav {
-			continue
+	for _, ortam := range []string{gamedata.OrtamLav, gamedata.OrtamSu} {
+		n, near := 0, 0
+		for _, m := range w.monsters {
+			if m.isBoss || m.def.Bekci || m.def.Ortam != ortam {
+				continue
+			}
+			n++
+			if w.data.NearHabitat(m.def, m.X, m.Z, 12) {
+				near++
+			}
 		}
-		n++
-		if w.data.NearLava(m.X, m.Z, 12) {
-			near++
+		if n == 0 || near*10 < n*8 {
+			t.Fatalf("%s canavarlarının çoğu kıyıda olmalı: %d/%d", ortam, near, n)
 		}
+		t.Logf("%d %s canavarının %d'i kıyıda", n, ortam, near)
 	}
-	if n == 0 || near*2 < n {
-		t.Fatalf("lav canavarlarının çoğu lav kıyısında olmalı: %d/%d", near, n)
-	}
-	t.Logf("%d lav canavarının %d'i lav kıyısında", n, near)
 }

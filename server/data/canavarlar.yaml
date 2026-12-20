@@ -13,8 +13,9 @@
 # Nadir, unique ve parşömenlerin şansı, oyuncu canavardan çok yüksek seviyeliyse azalır (genel.yaml: drop).
 # Ölen canavarın yerine sandık düşer: içinde Gold ve düşen eşyalar olur, sadece canavarı kesen açabilir.
 # boss: true olanlar bolgeler.yaml'da değil, bosslar.yaml'daki zamanlamayla çıkar.
-# ortam: yaşadığı zemin. Yazılmazsa sıradan: lavda doğmaz, lava dolaşmaz. lav: lav kıyısında doğar, lavda durabilir
-#        (haritalar.yaml'da lav: true olan haritada; -check-data uygun zemin yoksa uyarır).
+# ortam: yaşadığı zemin. Yazılmazsa sıradan: lavda ve suda doğmaz, oraya dolaşmaz. lav: lav kıyısında doğar, lavda
+#        durabilir (haritalar.yaml → lav: true). su: bataklık su birikintilerinin kenarında doğar (haritalar.yaml → su: true).
+#        -check-data uygun zemini olmayan bölgeyi uyarır.
 # gorunum ve renk: 3B modeli olmayan canavarın basit şekli. Modelliler: client-godot/Canavarlar/ (KAYNAKLAR.md).
 
 # Gold değerleri 18.12.2026'da 5 ile çarpıldı (Yavuz: görevlerle 60'a gelen oyuncu ~8 M Gold toplasın).
@@ -638,6 +639,7 @@ canavarlar:
     menzil: 2.5
     yeniden_dogma: 44
     gorunum: domuz
+    ortam: su   # su kenarında doğar (lav.go)
     renk: "#4a7a3a"
     boyut: 0.7
     dusenler:
@@ -663,6 +665,7 @@ canavarlar:
     menzil: 2
     yeniden_dogma: 45
     gorunum: yilan
+    ortam: su   # su kenarında doğar (lav.go)
     renk: "#4a2a2a"
     boyut: 1.0
     dusenler:
@@ -791,6 +794,7 @@ canavarlar:
     menzil: 3
     yeniden_dogma: 52
     gorunum: yilan
+    ortam: su   # su kenarında doğar (lav.go)
     renk: "#2a5a6a"
     boyut: 1.2
     dusenler:
