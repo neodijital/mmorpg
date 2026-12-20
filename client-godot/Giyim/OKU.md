@@ -53,6 +53,9 @@ Gövde zırhı iskeletsiz bir model de olabilir (göğüslük + etek gibi ayrı 
 kemiklerine (kalça, omurga, boyun, omuz, kol, uyluk) o anda bağlanır ve karakterin **üstüne** giyilir (gövde gizlenmez).
 Araç: `tools/meshy/zirh_kit.py -- <ayar.json> <Giyim/model.glb>` (parçaları karakterin dinlenme pozundaki kutulara
 yerleştirir). İlk örnek: `zirh_kara_plaka` (Yavuz'un "low armor set"i), ayarlar `tools/meshy/zirh_kit/kara_plaka.json`.
+0.105.1: Yavuz seti gümüş istedi; dört dokunun (`*_kara_plaka_*_low_set.jpg`) metal kısımları
+`tools/meshy/doku_gumus.py` ile gümüşe çevrildi (adlar "kara_plaka" kaldı). Dikkat: oyunun karakter stili dokuyu
+belirgin açar, bu yüzden gümüş doku koyu-orta gri yapılır (açık gri oyunda beyaz görünür).
 Eldiven soketinin +X'i elin dinlenme pozundaki yönüne döner (A-pozunda kol aşağı iner), uzun kolluklu eldiven önkola oturur.
 
 ## Tripo'dan giyim parçası (kask, eldiven, çizme)
