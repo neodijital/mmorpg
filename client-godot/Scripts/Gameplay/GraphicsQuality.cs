@@ -61,7 +61,7 @@ public static class GraphicsQuality
         // Işık huzmesi kartlarının oranı (0 yok, 0.5 yarısı, 1 hepsi)
         public float Huzme;
         public bool ZeminNormal;
-        // Parlama (glow) şiddeti: 0 kapalı
+        // Parlama (glow) şiddeti: 0 kapalı. Eşik 1,0 olduğundan (Stil.cs → GlowEsik) yalnız ışık saçanlara gelir.
         public float Glow;
         // Büyü efekti parçacıklarının çarpanı
         public float Efekt;
@@ -89,7 +89,7 @@ public static class GraphicsQuality
             SusKucuk = 160f, SusAgac = 280f, SusKenar = 136f, KumeOran = 0.8f,
             KumeKucukler = true, KumeGolge = false,
             YukseklikSisi = true, GunesParlama = false, HavaPerspektif = 0f,
-            Huzme = 0.5f, ZeminNormal = false, Glow = 0.2f, Efekt = 1f, HavaParcacik = 60,
+            Huzme = 0.5f, ZeminNormal = false, Glow = 0.6f, Efekt = 1f, HavaParcacik = 60,
         },
         new Profil   // Yüksek
         {
@@ -99,7 +99,7 @@ public static class GraphicsQuality
             SusKucuk = 200f, SusAgac = 320f, SusKenar = 170f, KumeOran = 1f,
             KumeKucukler = true, KumeGolge = true,
             YukseklikSisi = true, GunesParlama = true, HavaPerspektif = 0.3f,
-            Huzme = 1f, ZeminNormal = true, Glow = 0.35f, Efekt = 1f, HavaParcacik = 100,
+            Huzme = 1f, ZeminNormal = true, Glow = 0.85f, Efekt = 1f, HavaParcacik = 100,
         },
     };
 
@@ -179,9 +179,15 @@ public static class GraphicsQuality
         StilOrtam.Instance?.SisKalitesi();
         // Zemin normal haritaları (Doga/zemin, ada, sehir.gdshader) yalnız Yüksek'te ve kameraya yakın zeminde okunur.
         RenderingServer.GlobalShaderParameterSet("zemin_normal", p.ZeminNormal ? 1f : 0f);
+        // Silah ışıltısı (Silahlar/isilti_ortak.gdshaderinc): glow kapalıyken yayılma yok, ışıltı biraz güçlenir.
+        RenderingServer.GlobalShaderParameterSet("isilti_kazanc", IsiltiKazanc(p));
         SusUygula(p);
         ApplySun(p);
     }
+
+    /// Silah ışıltısının (EMISSION) çarpanı: glow açıkken 1 (kenar eşiğin hemen üstünde, yayılmayı glow verir), kapalıyken
+    /// (Düşük) daha güçlü ki yayılma olmadan da seçilsin.
+    public static float IsiltiKazanc(Profil p) => p.Glow > 0f ? 1f : 1.35f;
 
     public static void ApplySun() => ApplySun(P);
 

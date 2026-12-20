@@ -9,12 +9,14 @@
 // - Model yoksa sınıfın standart silahı (karakter .glb'sindeki "Silah") kalır, eşyanın rengine doğru hafifçe boyanır
 //   (gümüş, altın kakmalı, mithril, nadir mavi...).
 //
-// - Yükseltme ışıltısı (WeaponAura, Yavuz kararı 16.12.2026): silahın etrafında artıya göre renkli bir parıltı ve hale.
+// - Yükseltme ışıltısı (WeaponAura, Yavuz kararı 16.12.2026): silahta artıya göre renkli bir parıltı.
 //   Unique silah +0'da bile beyaz-altın hafif ışır, +1'den itibaren kendi renginde; nadir silah +8'den itibaren kendi
 //   renginde; diğerleri yüksek kademede +7'den itibaren kendi renginde, orta ve hafif kademede +8'den itibaren pembe.
-//   Artı arttıkça güçlenir (+10 en parlak). İki parça: Silahlar/isilti.gdshader silahın yüzeyinde parıltı, akan ışık ve
-//   yıldızlar (özel modelde her yüzeyin malzemesine ek geçiş, standart silahta deri bağsız bir kopya); isilti_hale.gdshader
-//   silahın etrafında, kalınlığını izleyen yumuşak bir ışık şeridi (AuraHalo).
+//   Knight Online tarzı yumuşak parıltı (0.107.0): ışık yalnız EMISSION'dan, silahın ağzında/başında ve kenarlarında
+//   (Silahlar/isilti_ortak.gdshaderinc: eksen maskesi + Fresnel; kabza ve sap sönük). Özel modelde silah.gdshader'ın
+//   içinde (ek çizim yok), standart silahta toplamalı ek geçiş (isilti.gdshader). Yayılmayı ortamın glow'u verir
+//   (Stil.cs, eşik 1,0); kenar eşiğin hemen üstünde. Kademe: +0 çok hafif kenar, +1..+6 renk ve güç yavaşça artar,
+//   +7'den itibaren ağız boyunca akan ışık bandı, +10 uçta ince parlama, +9/+10 uçtan arada bir kıvılcım (AuraSparks).
 //   Başkalarının silahının artısı sunucudan EntityInfo.weapon_plus ile gelir.
 //
 // Silahlar/<model>.glb biçimi (tools/meshy/silah_hazirla.py): uzun eksen +Y, sap ucu y=0, baş/uç y=1 (boy 1 birim),
@@ -153,11 +155,11 @@ public partial class CharacterView
     string _wModel = "";
     Color? _wColor;
     bool _wGlow;
-    (Color color, float power)? _wAura;
+    (Color color, float power, int plus)? _wAura;
 
     /// Görünüşü doğrudan ayarlar: model (Silahlar/<model>.glb, boşsa standart silah), renk (null: boyasız),
     /// ışıltı (null: yok; WeaponAura).
-    public void SetWeaponLook(string model, Color? color, bool glow, (Color color, float power)? aura = null)
+    public void SetWeaponLook(string model, Color? color, bool glow, (Color color, float power, int plus)? aura = null)
     {
         _wModel = model ?? "";
         _wColor = color;
@@ -174,20 +176,20 @@ public partial class CharacterView
     public static readonly Color AuraUniqueBase = new Color(1f, 0.93f, 0.78f);
 
     /// Silahın yükseltme ışıltısı (renk, güç 0..1); ışımıyorsa null. Kurallar dosyanın başında.
-    public static (Color color, float power)? WeaponAura(Mmo.Net.Proto.ItemDef it, int plus)
+    public static (Color color, float power, int plus)? WeaponAura(Mmo.Net.Proto.ItemDef it, int plus)
     {
         if (it == null || it.Type != "silah") return null;
         plus = Mathf.Clamp(plus, 0, 10);
         if (it.Unique)
         {
-            if (plus == 0) return (AuraUniqueBase, 0.32f);
-            return (AuraColor(GameDB.ItemColor(it)), 0.45f + 0.055f * plus); // +1: 0.5 … +10: 1.0
+            if (plus == 0) return (AuraUniqueBase, 0.32f, 0);
+            return (AuraColor(GameDB.ItemColor(it)), 0.45f + 0.055f * plus, plus); // +1: 0.5 … +10: 1.0
         }
         if (it.Rare)
-            return plus >= 8 ? (AuraColor(GameDB.ItemColor(it)), 0.6f + 0.2f * (plus - 8)) : null;
+            return plus >= 8 ? (AuraColor(GameDB.ItemColor(it)), 0.6f + 0.2f * (plus - 8), plus) : null;
         if (it.Tier == "yuksek")
-            return plus >= 7 ? (AuraColor(GameDB.ItemColor(it)), 0.5f + 0.5f / 3f * (plus - 7)) : null;
-        return plus >= 8 ? (AuraPink, 0.6f + 0.2f * (plus - 8)) : null;
+            return plus >= 7 ? (AuraColor(GameDB.ItemColor(it)), 0.5f + 0.5f / 3f * (plus - 7), plus) : null;
+        return plus >= 8 ? (AuraPink, 0.6f + 0.2f * (plus - 8), plus) : null;
     }
 
     /// Eşya rengini ışıltıya uygun yapar: soluk/gri renkler biraz doygunlaşır, koyu renkler aydınlanır
@@ -198,108 +200,112 @@ public partial class CharacterView
         return Color.FromHsv(c.H, s, Mathf.Max(c.V, 0.95f));
     }
 
-    static Shader _auraShader, _haloShader;
+    static Shader _auraShader, _sparkShader;
 
-    /// Yüzey ışıltısının malzemesi (silah malzemesinin ek geçişi). Eksen model uzayında.
-    static ShaderMaterial AuraMaterial((Color color, float power) aura, Vector3 origin, Vector3 dir, float len)
+    /// Işıltının eksendeki kapsamı: ağzın başladığı yer (boyun oranı; kabza ve sap bunun altında sönük kalır) ve yayda
+    /// tutulan yer (iki kol ortadan uçlara parlar; diğerlerinde -1). grip: elde tutulan yer (sap ucundan boyun oranı).
+    static (float from, float center) AuraSpan(string kind, float grip) => kind switch
     {
-        _auraShader ??= ResourceLoader.Load<Shader>(WeaponDir + "isilti.gdshader");
-        if (_auraShader == null) return null;
-        var col = new Vector3(aura.color.R, aura.color.G, aura.color.B);
-        var m = new ShaderMaterial { Shader = _auraShader };
-        m.SetShaderParameter("aura_color", col);
-        m.SetShaderParameter("power", aura.power);
+        "yay" => (0.15f, grip),
+        "asa" => (0.6f, -1f),                    // baş
+        "topuz" or "gurz" => (0.55f, -1f),       // baş
+        "balta" => (0.45f, -1f),                 // ağız
+        _ => (Mathf.Clamp(grip + 0.08f, 0.1f, 0.5f), -1f),   // kılıç, pala, hançer: kabzanın ve balçağın üstü
+    };
+
+    /// Işıltı değerlerini malzemeye yazar (silah.gdshader ya da isilti.gdshader; ikisi de isilti_ortak'ı içerir).
+    /// Eksen malzemenin model uzayında: origin sap ucu, dir uca doğru, len boy.
+    static void SetAuraParams(ShaderMaterial m, (Color color, float power, int plus)? aura, Vector3 origin, Vector3 dir,
+        float len, (float from, float center) span)
+    {
+        if (aura == null) { m.SetShaderParameter("aura_power", 0f); return; }
+        var a = aura.Value;
+        m.SetShaderParameter("aura_color", new Vector3(a.color.R, a.color.G, a.color.B));
+        m.SetShaderParameter("aura_power", a.power);
+        m.SetShaderParameter("aura_level", (float)a.plus);
         m.SetShaderParameter("axis_origin", origin);
         m.SetShaderParameter("axis_dir", dir);
         m.SetShaderParameter("axis_len", len);
+        m.SetShaderParameter("aura_from", span.from);
+        m.SetShaderParameter("aura_center", span.center);
+    }
+
+    /// Standart silahın ışıltı geçişi (karakterin malzemesinin üstüne toplamalı, yalnız EMISSION).
+    static ShaderMaterial AuraMaterial((Color color, float power, int plus) aura, Vector3 origin, Vector3 dir, float len,
+        (float from, float center) span)
+    {
+        _auraShader ??= ResourceLoader.Load<Shader>(WeaponDir + "isilti.gdshader");
+        if (_auraShader == null) return null;
+        var m = new ShaderMaterial { Shader = _auraShader };
+        SetAuraParams(m, aura, origin, dir, len, span);
         return m;
     }
 
-    static ArrayMesh _haloMesh;
-    const int HaloBins = 12;
+    static QuadMesh _sparkMesh;
 
-    /// Dış hale: silahın ekseni boyunca kameraya dönen şerit. parent'ın uzayı = silahın model uzayı; meshes o uzayda
-    /// (köşe, dönüşüm) ölçülür: eksendeki uzunluk ve sapdan uca 12 noktada kalınlık (şerit bu profili izler).
-    static MeshInstance3D AuraHalo((Color color, float power) aura, Vector3 origin, Vector3 dir, float len,
-        List<(Vector3[] verts, Transform3D xf)> meshes)
+    /// +9 ve +10: silahın ucundan arada bir kopan küçük kıvılcımlar (+9'da 2, +10'da 3 parçacık; çift hançerde en çok 6).
+    /// CPUParticles3D: bu kadar az parçacıkta GPU parçacığının her karelik işlem geçişinden ucuz, OpenGL'de de aynı.
+    /// Tek çizim çağrısı; dünya uzayında uçar (silah sallanınca geride kalır). tip: parent uzayında silahın ucu.
+    static CpuParticles3D AuraSparks((Color color, float power, int plus) aura, Vector3 tip, Vector3 up)
     {
-        _haloShader ??= ResourceLoader.Load<Shader>(WeaponDir + "isilti_hale.gdshader");
-        if (_haloShader == null || meshes.Count == 0) return null;
-        float tMin = float.MaxValue, tMax = float.MinValue;
-        foreach (var (verts, xf) in meshes)
-            foreach (var v0 in verts)
-            {
-                float t = (xf * v0 - origin).Dot(dir);
-                tMin = Mathf.Min(tMin, t);
-                tMax = Mathf.Max(tMax, t);
-            }
-        if (tMax - tMin < 1e-4f) return null;
-        var prof = new float[HaloBins];
-        foreach (var (verts, xf) in meshes)
-            foreach (var v0 in verts)
-            {
-                var v = xf * v0 - origin;
-                float t = v.Dot(dir);
-                float r = (v - dir * t).Length();
-                int b = Mathf.Clamp((int)((t - tMin) / (tMax - tMin) * HaloBins), 0, HaloBins - 1);
-                prof[b] = Mathf.Max(prof[b], r);
-            }
-        // Kalınlığın tamamı değil, ~%70'i: ince uçlar/çıkıntılar haleyi şişirmesin.
-        for (int i = 0; i < HaloBins; i++) prof[i] *= 0.7f;
-
-        if (_haloMesh == null)
+        if (aura.plus < 9) return null;
+        _sparkShader ??= ResourceLoader.Load<Shader>(WeaponDir + "kivilcim.gdshader");
+        if (_sparkShader == null) return null;
+        if (_sparkMesh == null)
         {
-            const int n = 24;
-            var vs = new Vector3[(n + 1) * 2];
-            var idx = new int[n * 6];
-            for (int i = 0; i <= n; i++)
-            {
-                vs[i * 2] = new Vector3(-1, (float)i / n, 0);
-                vs[i * 2 + 1] = new Vector3(1, (float)i / n, 0);
-            }
-            for (int i = 0; i < n; i++)
-            {
-                int a = i * 2;
-                idx[i * 6] = a; idx[i * 6 + 1] = a + 2; idx[i * 6 + 2] = a + 1;
-                idx[i * 6 + 3] = a + 1; idx[i * 6 + 4] = a + 2; idx[i * 6 + 5] = a + 3;
-            }
-            var arr = new Godot.Collections.Array();
-            arr.Resize((int)Mesh.ArrayType.Max);
-            arr[(int)Mesh.ArrayType.Vertex] = vs;
-            arr[(int)Mesh.ArrayType.Index] = idx;
-            _haloMesh = new ArrayMesh();
-            _haloMesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr);
+            var sm = new ShaderMaterial { Shader = _sparkShader };
+            _sparkMesh = new QuadMesh { Size = new Vector2(0.05f, 0.05f), Material = sm };
         }
-        float grow = (0.05f + 0.07f * aura.power) * len;
-        var m = new ShaderMaterial { Shader = _haloShader };
-        m.SetShaderParameter("aura_color", new Vector3(aura.color.R, aura.color.G, aura.color.B));
-        m.SetShaderParameter("power", aura.power);
-        m.SetShaderParameter("axis_origin", origin);
-        m.SetShaderParameter("axis_dir", dir);
-        m.SetShaderParameter("t_min", tMin);
-        m.SetShaderParameter("t_max", tMax);
-        m.SetShaderParameter("grow_abs", grow);
-        m.SetShaderParameter("prof", prof);
-        float maxR = 0;
-        foreach (var p in prof) maxR = Mathf.Max(maxR, p);
-        float ext = Mathf.Max(maxR + grow, (tMax - tMin) * 0.5f + grow);
-        var mid = origin + dir * ((tMin + tMax) * 0.5f);
-        return new MeshInstance3D
+        var hot = aura.color.Lerp(Colors.White, 0.45f);
+        // Ömrün ilk ~%35'inde görünür, sonra söner: 2,4 sn'de 2-3 kıvılcım, aralarında boşluk ("arada bir").
+        var curve = new Curve();
+        curve.AddPoint(new Vector2(0f, 0.6f));
+        curve.AddPoint(new Vector2(0.08f, 1f));
+        curve.AddPoint(new Vector2(0.35f, 0f));
+        curve.AddPoint(new Vector2(1f, 0f));
+        return new CpuParticles3D
         {
-            Name = "Hale", Mesh = _haloMesh, MaterialOverride = m,
+            Name = "Kivilcim",
+            Amount = aura.plus >= 10 ? 3 : 2,
+            Lifetime = 2.4,
+            Randomness = 0.6f,
+            LocalCoords = false,
+            Mesh = _sparkMesh,
+            Position = tip,
+            EmissionShape = CpuParticles3D.EmissionShapeEnum.Sphere,
+            EmissionSphereRadius = 0.03f,
+            Direction = up,
+            Spread = 50f,
+            InitialVelocityMin = 0.15f,
+            InitialVelocityMax = 0.35f,
+            Gravity = new Vector3(0, -0.25f, 0),
+            ScaleAmountMin = 0.6f,
+            ScaleAmountMax = 1.0f,
+            ScaleAmountCurve = curve,
+            Color = hot,
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-            CustomAabb = new Aabb(mid - Vector3.One * ext, Vector3.One * ext * 2),
         };
     }
 
-    /// node altındaki mesh'lerin köşeleri ve root'a göre dönüşümleri (hale ölçüsü için).
-    static void CollectMeshes(Node n, Transform3D xf, List<(Vector3[] verts, Transform3D xf)> list)
+    /// node altındaki mesh'lerin, eksen (origin, dir) boyunca en küçük ve en büyük konumu (node uzayında).
+    static (float min, float max) AxisExtent(Node n, Transform3D xf, Vector3 origin, Vector3 dir)
     {
-        if (n is MeshInstance3D mi && mi.Mesh != null)
-            for (int s = 0; s < mi.Mesh.GetSurfaceCount(); s++)
-                list.Add((mi.Mesh.SurfaceGetArrays(s)[(int)Mesh.ArrayType.Vertex].AsVector3Array(), xf));
-        foreach (var c in n.GetChildren())
-            if (c is Node3D c3) CollectMeshes(c3, xf * c3.Transform, list);
+        float lo = float.MaxValue, hi = float.MinValue;
+        void Walk(Node c, Transform3D t)
+        {
+            if (c is MeshInstance3D mi && mi.Mesh != null)
+                for (int s = 0; s < mi.Mesh.GetSurfaceCount(); s++)
+                    foreach (var v in mi.Mesh.SurfaceGetArrays(s)[(int)Mesh.ArrayType.Vertex].AsVector3Array())
+                    {
+                        float d = (t * v - origin).Dot(dir);
+                        lo = Mathf.Min(lo, d);
+                        hi = Mathf.Max(hi, d);
+                    }
+            foreach (var k in c.GetChildren())
+                if (k is Node3D k3) Walk(k3, t * k3.Transform);
+        }
+        Walk(n, xf);
+        return lo <= hi ? (lo, hi) : (0f, 0f);
     }
 
     /// Mesh uzayında karakterin orta düzlemine (x=0) göre ayna: sağ eldeki yerleşimden sol elinkini çıkarır.
@@ -324,7 +330,7 @@ public partial class CharacterView
 
     /// Standart silah, türünün boyuna küçültülmüş sabit bir kopya olarak (deri bağsız) el kemiğine takılır; çevikte sol ele
     /// de. Boyu zaten uygunsa (asalar) deri bağlı asıl silah görünür kalır, ışıltı onun kopyasına eklenir.
-    void AttachStd(Material mat, (Color color, float power)? aura)
+    void AttachStd(Material mat, (Color color, float power, int plus)? aura)
     {
         var skel = _stdWeapon.GetNodeOrNull<Skeleton3D>(_stdWeapon.Skeleton) ?? FindNode<Skeleton3D>(Model);
         if (skel == null || _stdWeapon.Mesh == null) return;
@@ -339,7 +345,16 @@ public partial class CharacterView
         var n = _fitWide.Cross(_fitAxis).Normalized();
         var flipB = new Basis(Vector3.Right - 2 * n * n.X, Vector3.Up - 2 * n * n.Y, Vector3.Back - 2 * n * n.Z);
         var flip = new Transform3D(flipB, 2 * n * n.Dot(_fitHand));
-        var auraMat = aura == null ? null : AuraMaterial(aura.Value, _fitHand, _fitAxis, _fitLen);
+        // Işıltı ekseni: sap ucundan (eksendeki en küçük konum) uca; el bunun grip oranında.
+        ShaderMaterial auraMat = null;
+        Vector3 tip = Vector3.Zero;
+        if (aura != null)
+        {
+            var (lo, hi) = AxisExtent(_stdWeapon, Transform3D.Identity, _fitHand, _fitAxis);
+            float len = Mathf.Max(hi - lo, 0.01f);
+            auraMat = AuraMaterial(aura.Value, _fitHand + _fitAxis * lo, _fitAxis, len, AuraSpan(kind, -lo / len));
+            tip = _fitHand + _fitAxis * hi;
+        }
 
         void One(string bone, Transform3D bind, Transform3D xf, string name)
         {
@@ -355,10 +370,8 @@ public partial class CharacterView
                     if (m != null) { m.NextPass = auraMat; mi.SetSurfaceOverrideMaterial(i, m); }
                 }
             if (aura == null) return;
-            var meshes = new List<(Vector3[] verts, Transform3D xf)>();
-            CollectMeshes(mi, Transform3D.Identity, meshes);
-            var halo = AuraHalo(aura.Value, _fitHand, _fitAxis, _fitLen, meshes);
-            if (halo != null) mi.AddChild(halo);
+            var sparks = AuraSparks(aura.Value, tip, _fitAxis);
+            if (sparks != null) mi.AddChild(sparks);
         }
         One(_fitBone, _fitBind, place, "StdSilah");
         if (dual) One(_leftBone, _leftBind, MirrorPlacement(place, flip), "StdSilahSol");
@@ -547,7 +560,7 @@ public partial class CharacterView
 
     // ------------------------------------------------------------ özel model
 
-    bool AttachModel(string model, Color color, bool glowing, (Color color, float power)? aura)
+    bool AttachModel(string model, Color color, bool glowing, (Color color, float power, int plus)? aura)
     {
         var scene = LoadFirst(WeaponDir + model);
         if (scene == null) return false;
@@ -566,19 +579,19 @@ public partial class CharacterView
         var meshXf = new Transform3D(new Basis(x, y, z), origin);
 
         // Meshy modeli: sap y=0, uç y=1, boy 1 birim.
-        var auraMat = aura == null ? null : AuraMaterial(aura.Value, Vector3.Zero, Vector3.Up, 1f);
+        // Işıltı silah.gdshader'ın içinde (ek çizim yok); eksen model uzayında: sap y=0, uç y=1.
+        var span = AuraSpan(kind, fit.Item1);
         void One(string bone, Transform3D bind, Transform3D xf, string name)
         {
             var att = NewAttachment(skel, bone, name);
             var inst = scene.Instantiate<Node3D>();
             inst.Transform = bind * xf;
             att.AddChild(inst);
-            PaintWeapon(inst, color, glowing ? 1.6f : 1.0f, WeaponTinted(model), auraMat);
+            PaintWeapon(inst, color, glowing ? 1.6f : 1.0f, WeaponTinted(model), aura, span);
             if (aura == null) return;
-            var meshes = new List<(Vector3[] verts, Transform3D xf)>();
-            CollectMeshes(inst, Transform3D.Identity, meshes);
-            var halo = AuraHalo(aura.Value, Vector3.Zero, Vector3.Up, 1f, meshes);
-            if (halo != null) inst.AddChild(halo);
+            // Kıvılcım ucu: yayda üst kol, asa/topuzda baş, kılıçta uç (hepsi y=1).
+            var sparks = AuraSparks(aura.Value, Vector3.Up, Vector3.Up);
+            if (sparks != null) inst.AddChild(sparks);
         }
         One(_fitBone, _fitBind, meshXf, "OzelSilah");
         // Sol el: model uzayında kalınlık ekseni z (geniş yüz x'te), onda aynalanır.
@@ -588,9 +601,10 @@ public partial class CharacterView
     }
 
     /// Geliştirici aracı (ikon çizimi) için: bir silah modelini eşya rengiyle boyar.
-    public static void PaintWeaponNode(Node n, string model, Color color, float glow) => PaintWeapon(n, color, glow, WeaponTinted(model), null);
+    public static void PaintWeaponNode(Node n, string model, Color color, float glow) => PaintWeapon(n, color, glow, WeaponTinted(model), null, default);
 
-    static void PaintWeapon(Node n, Color color, float glow, bool tinted, Material aura)
+    static void PaintWeapon(Node n, Color color, float glow, bool tinted, (Color color, float power, int plus)? aura,
+        (float from, float center) span)
     {
         if (n is MeshInstance3D mi && mi.Mesh != null)
         {
@@ -605,10 +619,11 @@ public partial class CharacterView
                 m.SetShaderParameter("tint", color);
                 m.SetShaderParameter("glow", glow);
                 m.SetShaderParameter("tint_mix", tinted ? 1.0f : 0.0f);
-                if (aura != null) m.NextPass = aura;
+                // Model uzayı = silahın kendi uzayı (glb'de mesh düğümü kökte, dönüşümsüz).
+                SetAuraParams(m, aura, Vector3.Zero, Vector3.Up, 1f, span);
                 mi.SetSurfaceOverrideMaterial(i, m);
             }
         }
-        foreach (var c in n.GetChildren()) PaintWeapon(c, color, glow, tinted, aura);
+        foreach (var c in n.GetChildren()) PaintWeapon(c, color, glow, tinted, aura, span);
     }
 }
