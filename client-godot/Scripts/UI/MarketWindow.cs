@@ -164,6 +164,14 @@ public partial class MarketWindow : GameWindow
         UpdateSellInfo();
     }
     public void DevListNow() => ListItem();
+    /// Oto-test: Ara sonuçlarındaki başkasının ilk ilanına Satın Al'a bas; ilan yoksa false.
+    public bool DevBuyFirst()
+    {
+        var l = _results.Find(x => !x.Mine);
+        if (l == null) return false;
+        Buy(l);
+        return true;
+    }
 
     public override void Refresh()
     {
@@ -278,16 +286,34 @@ public partial class MarketWindow : GameWindow
             long lprice = l.Price;
             bool mine = l.Mine;
             int lcount = l.Count;
+            var listing = l;
             SmallButton(row, "Bilgi", () => GameUI.Instance?.Hud?.Popup?.Show(item, lcount,
-                mine ? new (string, Action)[0] : new (string, Action)[] { ("Satın Al", () => Buy(id, lprice)) }, lplus,
+                mine ? new (string, Action)[0] : new (string, Action)[] { ("Satın Al", () => Buy(listing)) }, lplus,
                 (lcount > 1 ? $"[color=#e0a838]Tanesi: {Gold(lprice / lcount)} · {lcount} adet, hepsi: {Gold(lprice)}[/color]" : $"[color=#e0a838]İlan fiyatı: {Gold(lprice)}[/color]")));
             if (l.Mine) SmallButton(row, "İptal", () => Cancel(id), UiTheme.Danger);
-            else SmallButton(row, "Satın Al", () => Buy(id, l.Price), UiTheme.AccentDark);
+            else SmallButton(row, "Satın Al", () => Buy(listing), UiTheme.AccentDark);
         }
         if (_hasMore) UiKit.Button(_list, "Daha fazla", () => Search(_page + 1), null, UiTheme.FontSmall, 70);
     }
 
-    void Buy(long id, long price)
+    /// Kısmi alım: fiyatı adede tam bölünen çok adetli ilanda adet sorulur (1..ilandaki), kalan ilanda kalır.
+    /// Bölünmeyen eski ilan ve tek eşya toptan alınır.
+    void Buy(MarketListing l)
+    {
+        long gold = Client.Me?.Gold ?? 0;
+        if (l.Count > 1 && l.Price % l.Count == 0)
+        {
+            long unit = l.Price / l.Count;
+            var id = l.Id;
+            GameUI.Instance?.Hud?.Popup?.ShowCount(l.ItemId, unit, gold, "Gold", l.Count, n => BuyCount(id, n, unit * n),
+                $"[color=#a0a4ad]Bu ilanda {l.Count} tane var · satıcı {UiKit.EscapeBb(l.SellerName)}[/color]", l.Plus);
+            return;
+        }
+        BuyCount(l.Id, 0, l.Price);
+    }
+
+    /// n = 0: hepsi.
+    void BuyCount(long id, int n, long price)
     {
         if ((Client.Me?.Gold ?? 0) < price)
         {
@@ -296,10 +322,20 @@ public partial class MarketWindow : GameWindow
         }
         GameUI.Instance.Run(async () =>
         {
-            var r = await Client.MarketBuyAsync(id);
-            if (r.Result != ResultCode.Ok) Fail(r.Result, r.Message);
-            else GameUI.Instance.Toast(string.IsNullOrEmpty(r.Message) ? "Satın aldın." : r.Message);
-            _results.RemoveAll(x => x.Id == id);
+            var r = await Client.MarketBuyAsync(id, n);
+            if (r.Result != ResultCode.Ok)
+            {
+                Fail(r.Result, r.Message);
+                return;
+            }
+            GameUI.Instance.Toast(string.IsNullOrEmpty(r.Message) ? "Satın aldın." : r.Message);
+            var l = _results.Find(x => x.Id == id);
+            if (l != null && n > 0 && n < l.Count)
+            {
+                l.Price -= l.Price / l.Count * n;
+                l.Count -= n;
+            }
+            else _results.RemoveAll(x => x.Id == id);
             ShowResults();
         });
     }

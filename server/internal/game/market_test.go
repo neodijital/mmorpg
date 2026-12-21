@@ -297,3 +297,46 @@ func TestMarketTax(t *testing.T) {
 		}
 	}
 }
+
+// Kısmi alım (0.111.0, Yavuz isteği 21.12.2026): 10 tanelik ilandan 3 tane; kalan 7 aynı tane fiyatıyla ilanda kalır.
+// Fiyatı adede bölünmeyen eski ilan yalnız toptan satılır; 0 adet = hepsi (eski istemci).
+func TestMarketPartialBuy(t *testing.T) {
+	w := testWorld()
+	pz := w.data.Genel.Sehir.Hazinedar
+	buyer, _ := join(t, w, 2, "Alici", pz.X, pz.Z+1)
+	buyer.gold = 1000
+	have := buyer.inv.Count("kucuk_can_iksiri") // başlangıç çantası
+	now := time.Now()
+	w.market[5] = &store.Listing{ID: 5, SellerCharID: 99, SellerName: "Yok", ItemID: "kucuk_can_iksiri", Count: 10,
+		Price: 120, CreatedAt: now, ExpiresAt: now.Add(time.Hour)}
+	w.market[6] = &store.Listing{ID: 6, SellerCharID: 99, SellerName: "Yok", ItemID: "kucuk_mana_iksiri", Count: 3,
+		Price: 100, CreatedAt: now, ExpiresAt: now.Add(time.Hour)}
+
+	w.handleMarketBuy(buyer, 1, &pb.MarketBuyRequest{ListingId: 5, Count: 3})
+	l := w.market[5]
+	if buyer.gold != 964 || buyer.inv.Count("kucuk_can_iksiri") != have+3 || l == nil || l.Count != 7 || l.Price != 84 {
+		t.Fatalf("3 tane 36 Gold'a alınmalı, 7 tane 84 Gold'a kalmalı: gold %d, ilan %+v", buyer.gold, l)
+	}
+	op := lastOp(t, w)
+	if len(op.UpdateListings) != 1 || op.UpdateListings[0] != (store.ListingQty{ID: 5, Count: 7, Price: 84}) ||
+		len(op.DeleteListings) != 0 || len(op.Sales) != 1 || op.Sales[0].Count != 3 || op.Sales[0].Price != 36 ||
+		op.Sales[0].Tax != 1 || len(op.Deliveries) != 1 || op.Deliveries[0].Gold != 35 {
+		t.Fatalf("kayıt: %+v", op)
+	}
+	w.handleMarketBuy(buyer, 1, &pb.MarketBuyRequest{ListingId: 5, Count: 8})
+	if w.market[5].Count != 7 || buyer.gold != 964 {
+		t.Fatal("ilandakinden çok alınamamalı")
+	}
+	w.handleMarketBuy(buyer, 1, &pb.MarketBuyRequest{ListingId: 6, Count: 1})
+	if w.market[6] == nil || buyer.gold != 964 {
+		t.Fatal("fiyatı adede bölünmeyen ilan parça parça satılmamalı")
+	}
+	w.handleMarketBuy(buyer, 1, &pb.MarketBuyRequest{ListingId: 6})
+	if w.market[6] != nil || buyer.gold != 864 {
+		t.Fatal("adetsiz istek ilanın hepsini almalı")
+	}
+	w.handleMarketBuy(buyer, 1, &pb.MarketBuyRequest{ListingId: 5, Count: 7})
+	if w.market[5] != nil || buyer.gold != 780 || buyer.inv.Count("kucuk_can_iksiri") != have+10 {
+		t.Fatalf("kalan 7 tane 84 Gold'a alınmalı ve ilan kapanmalı: gold %d", buyer.gold)
+	}
+}
