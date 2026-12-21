@@ -355,6 +355,7 @@ public partial class CharacterView
                 _gearSkel.AddChild(mi);
                 mi.Transform = xf;
                 mi.Skeleton = mi.GetPathTo(_gearSkel);
+                IncEldiven.Uygula(mi);   // eldiveni modellenmemiş tam zırhta çıplak ele ince siyah eldiven
                 Stil.Uygula(mi, Stil.Tur.Karakter);
                 piece.Nodes.Add(mi);
             }
