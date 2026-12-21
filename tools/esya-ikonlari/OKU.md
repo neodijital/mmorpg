@@ -50,6 +50,9 @@ dışından); çizme = tek (sağ) çizme diz hizasına kadar, yakın kadraj, bur
 çıplak el ve uzak çizme kadrajını beğenmedi, eldiven bilekten, çizme dize kadar yapıldı. 0.132.1 (Yavuz: "her eldiven başka
 açıda, kaskta yüz var, cübbelerde kollar açık"): eldiven karakterin önüne göre değil elin kendi eksenine göre döner (bilek →
 el ekseni ekranda yukarı, 20° sağa yatık; elin sırtı kameraya, 30° yandan), böylece bütün eldivenler aynı açıda; miğfer
-bölgesinde ten rengi üçgenler (yüz) koyu boyanır; zırh ikonuna önkol ve el alınmaz (T/A pozu farkı kalmasın). Bölge sınırında kopup kalan küçük parçalar (bölgenin %4'ünden küçük) çizilmez.
+bölgesinde ten rengi üçgenler (yüz) çizilmez, yüze bitişik dudak/göz/gölge üçgenleri de gevşek ölçüyle üç halka
+temizlenir (0.132.2; ilk denemedeki karartmayı Yavuz beğenmedi); eldiven ikonu sağ eldiven ve aynadaki sol eldivenden,
+bileğe yakın yerden çapraz (X), üstten görünür; eldiveni modellenmemiş çıplak el ve parmaklar ince siyah eldivenle
+kaplı çizilir (0.132.2, Yavuz); zırh ikonuna önkol ve el alınmaz (T/A pozu farkı kalmasın). Bölge sınırında kopup kalan küçük parçalar (bölgenin %4'ünden küçük) çizilmez.
 Unique setlerin (Valor/Titan/Dragonlord) miğferi ayrı modeldir (`kask_<set>_<sınıf>.glb`), o çizilir. Bazı cübbeli
 modellerde el çıplak: eldiven ikonu da çıplak el görünür (oyunda da öyle). `uret.py` bu eşyaları atlar.

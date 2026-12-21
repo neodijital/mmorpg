@@ -4433,10 +4433,11 @@ public partial class DevAutomation : Node
                     var idxV = arr[(int)Mesh.ArrayType.Index];
                     int[] idx = idxV.VariantType == Variant.Type.PackedInt32Array ? idxV.AsInt32Array() : null;
                     if (idx == null || idx.Length == 0) { idx = new int[verts.Length]; for (int i = 0; i < idx.Length; i++) idx[i] = i; }
-                    // Miğfer bölgesinde ten rengi üçgenler (karakterin yüzü) karartılır: ikonda yüz görünmesin (0.132.0, Yavuz).
-                    // Ten: albedo dokusundan, ton 7-33°, doygunluk 0,16-0,68, parlaklık 0,28+.
+                    // Miğfer bölgesinde ten rengi üçgenler (karakterin yüzü) çizilmez: ikonda yüz görünmesin (Yavuz, 0.132.2: karartma
+                    // beğenilmedi, yüz tamamen çıkar).
+                    // Ten: albedo dokusundan, ton 2-30°, doygunluk 0,16-0,85, parlaklık 0,28+.
                     Image alb = null; Vector2[] uv = null;
-                    if (region == "kask" && am.SurfaceGetMaterial(s) is BaseMaterial3D bm && bm.AlbedoTexture != null
+                    if ((region == "kask" || region == "eldiven") && am.SurfaceGetMaterial(s) is BaseMaterial3D bm && bm.AlbedoTexture != null
                         && arr[(int)Mesh.ArrayType.TexUV].VariantType == Variant.Type.PackedVector2Array)
                     {
                         alb = bm.AlbedoTexture.GetImage();
@@ -4449,7 +4450,7 @@ public partial class DevAutomation : Node
                         int py = Mathf.Clamp((int)(Mathf.PosMod(u.Y, 1f) * alb.GetHeight()), 0, alb.GetHeight() - 1);
                         var col = alb.GetPixel(px, py);
                         float hue = col.H * 360f;
-                        return hue >= 7f && hue <= 33f && col.S >= 0.16f && col.S <= 0.68f && col.V >= 0.28f;
+                        return hue >= 2f && hue <= 30f && col.S >= 0.16f && col.S <= 0.85f && col.V >= 0.28f;
                     }
                     // Üç köşe ve orta noktadan en az ikisi ten rengindeyse (doku dikişindeki tek yanlış örnek sayılmasın).
                     bool Skin(int t)
@@ -4459,14 +4460,49 @@ public partial class DevAutomation : Node
                         int c = (SkinAt(a0) ? 1 : 0) + (SkinAt(a1) ? 1 : 0) + (SkinAt(a2) ? 1 : 0) + (SkinAt((a0 + a1 + a2) / 3f) ? 1 : 0);
                         return c >= 2;
                     }
-                    var tris = new System.Collections.Generic.List<int>();
-                    var skinIdx = new System.Collections.Generic.List<int>();
+                    // Yüze bitişik dudak, göz, burun deliği, boyun gölgesi: tenden başlayıp gevşek ölçüyle (koyu ya da
+                    // ten tonuna yakın) komşu üçgenlere üç halka yayılır; başlığın kumaşı (doygun ya da açık renk) kalır.
+                    bool LooseAt(Vector2 u)
+                    {
+                        int px = Mathf.Clamp((int)(Mathf.PosMod(u.X, 1f) * alb.GetWidth()), 0, alb.GetWidth() - 1);
+                        int py = Mathf.Clamp((int)(Mathf.PosMod(u.Y, 1f) * alb.GetHeight()), 0, alb.GetHeight() - 1);
+                        var col = alb.GetPixel(px, py);
+                        float hue = col.H * 360f;
+                        return col.V < 0.22f || ((hue <= 45f || hue >= 340f) && col.S >= 0.1f && col.S <= 0.7f && col.V <= 0.95f);
+                    }
+                    bool Loose(int t) => alb != null && (LooseAt((uv[idx[t]] + uv[idx[t + 1]] + uv[idx[t + 2]]) / 3f));
+                    (int, int, int) Q(Vector3 p) => ((int)Mathf.Round(p.X * 1000), (int)Mathf.Round(p.Y * 1000), (int)Mathf.Round(p.Z * 1000));
+                    var cand = new System.Collections.Generic.List<int>();
+                    var bareIdx = new System.Collections.Generic.List<int>();
+                    var keepForFrame = new System.Collections.Generic.List<int>();
+                    var gone = new System.Collections.Generic.HashSet<(int, int, int)>();
                     for (int t = 0; t + 2 < idx.Length; t += 3)
                         if (keep[idx[t]] && keep[idx[t + 1]] && keep[idx[t + 2]])
                         {
-                            if (Skin(t)) { skinTris++; skinIdx.Add(idx[t]); skinIdx.Add(idx[t + 1]); skinIdx.Add(idx[t + 2]); continue; }
-                            tris.Add(t);
+                            if (Skin(t))
+                            {
+                                skinTris++;
+                                if (region == "eldiven") { bareIdx.Add(idx[t]); bareIdx.Add(idx[t + 1]); bareIdx.Add(idx[t + 2]); keepForFrame.Add(t); continue; }
+                                for (int k = 0; k < 3; k++) gone.Add(Q(verts[idx[t + k]]));
+                                continue;
+                            }
+                            cand.Add(t);
                         }
+                    if (region == "eldiven") gone.Clear(); // eldivende ten silinmez, yayılma yok
+                    for (int ring = 0; ring < 3 && gone.Count > 0; ring++)
+                    {
+                        var add = new System.Collections.Generic.List<int>();
+                        cand.RemoveAll(t =>
+                        {
+                            bool touch = gone.Contains(Q(verts[idx[t]])) || gone.Contains(Q(verts[idx[t + 1]])) || gone.Contains(Q(verts[idx[t + 2]]));
+                            if (!touch || !Loose(t)) return false;
+                            add.Add(t); skinTris++;
+                            return true;
+                        });
+                        foreach (int t in add) for (int k = 0; k < 3; k++) gone.Add(Q(verts[idx[t + k]]));
+                        if (add.Count == 0) break;
+                    }
+                    var tris = cand;
                     // Bölge sınırında kopup kalan küçük parçalar (cübbe ucu, yaka kırıntısı) atılır: köşe konumuyla birbirine
                     // değen üçgen kümeleri bulunur, bölgenin %4'ünden küçük kümeler çizilmez.
                     var parent = new int[verts.Length];
@@ -4501,20 +4537,21 @@ public partial class DevAutomation : Node
                     arr[(int)Mesh.ArrayType.Weights] = default;
                     mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr);
                     mesh.SurfaceSetMaterial(mesh.GetSurfaceCount() - 1, mi.GetActiveMaterial(s));
-                    if (skinIdx.Count > 0)
+                    if (bareIdx.Count > 0)
                     {
-                        // Yüz: başlığın gölgesinde kalmış gibi koyu, ışıksız.
-                        arr[(int)Mesh.ArrayType.Index] = skinIdx.ToArray();
+                        // Çıplak el ve parmaklar ince siyah eldivenle kaplı çizilir (Yavuz, 0.132.2).
+                        foreach (int tt in keepForFrame)
+                            for (int k = 0; k < 3; k++) { pts.Add(xf * verts[idx[tt + k]]); framePts.Add(xf * verts[idx[tt + k]]); }
+                        arr[(int)Mesh.ArrayType.Index] = bareIdx.ToArray();
                         mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr);
-                        mesh.SurfaceSetMaterial(mesh.GetSurfaceCount() - 1, new StandardMaterial3D
-                        { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, AlbedoColor = new Color(0.035f, 0.03f, 0.035f) });
+                        mesh.SurfaceSetMaterial(mesh.GetSurfaceCount() - 1, IncEldiven);
                     }
                 }
                 holder.AddChild(new MeshInstance3D { Mesh = mesh, Transform = xf });
             }
             root.QueueFree();
             if (pts.Count == 0) { holder.QueueFree(); continue; }
-            if (skinTris > 0) GD.Print($"[OTO-TEST] ikon {kod}: {skinTris} ten üçgeni karartıldı");
+            if (skinTris > 0) GD.Print($"[OTO-TEST] ikon {kod}: {skinTris} ten üçgeni çıkarıldı");
             if (framePts.Count == 0) framePts = pts;
             // Yön: ayak parmağı → ayak vektörü karakterin önü; yoksa model -Z'ye bakar (Giyim/OKU.md).
             var fwd = nt > 0 && nf > 0 ? toe / nt - foot / nf : new Vector3(0, 0, -1);
@@ -4532,9 +4569,9 @@ public partial class DevAutomation : Node
             // Çizmenin burnu hep sağa baksın (bazı modellerde ayak yönü ters çıkıyor): sola bakıyorsa öbür yandan bak.
             if (tur == "cizme" && nrf > 0 && nrs > 0 && (basis * (rFoot / nrf - rShin / nrs)).X < 0)
                 basis = new Basis(Vector3.Right, Mathf.DegToRad(pitch)) * new Basis(Vector3.Up, -Mathf.DegToRad(yaw) - face);
-            // Eldiven (0.132.0, Yavuz: "her eldiven başka açıda"): modellerin kol duruşu farklı olduğundan karakterin
-            // önüne göre değil, elin kendi eksenine göre döndürülür: bilek → el ekseni ekranda yukarı (biraz sağa yatık),
-            // elin sırtı (gövdeden dışa bakan yan) kameraya, 30° yandan.
+            // Eldiven (0.132.1, Yavuz: "her eldiven başka açıda"): modellerin kol duruşu farklı olduğundan karakterin
+            // önüne göre değil, elin kendi eksenine göre döndürülür: bilek → el ekseni ekranda yukarı, 35° sağa yatık,
+            // elin sırtı (gövdeden dışa bakan yan) kameraya (0.132.2: üstten, 8°). 0.132.2: aynadaki sol eldivenle çapraz çift.
             if (region == "eldiven" && nhc > 0 && nwc > 0 && ntc > 0)
             {
                 var ax = (handC / nhc - wristC / nwc).Normalized();
@@ -4543,20 +4580,33 @@ public partial class DevAutomation : Node
                 if (nrm.LengthSquared() < 0.0025f) nrm = Vector3.Up - ax * ax.Y;
                 nrm = nrm.Normalized();
                 var src3 = new Basis(ax, nrm, ax.Cross(nrm));
-                var d = new Vector3(Mathf.Sin(Mathf.DegToRad(20)), Mathf.Cos(Mathf.DegToRad(20)), 0);
-                float th = Mathf.DegToRad(30);
+                var d = new Vector3(Mathf.Sin(Mathf.DegToRad(35)), Mathf.Cos(Mathf.DegToRad(35)), 0);
+                float th = Mathf.DegToRad(8);
                 var side = d.Cross(Vector3.Back);
                 var toCam = Vector3.Back * Mathf.Cos(th) + side * Mathf.Sin(th);
                 var dst3 = new Basis(d, toCam, d.Cross(toCam));
                 basis = dst3 * src3.Inverse();
             }
             holder.Basis = basis;
+            // Eldiven çift çizilir: sağ eldiven ve aynadaki sol eldiven, bileğe yakın yerden çapraz (X).
+            bool pair = region == "eldiven" && nhc > 0 && nwc > 0;
+            Vector3 mid = pair ? basis * (wristC / nwc + (handC / nhc - wristC / nwc) * 0.1f) : Vector3.Zero; // bileğe yakın kesişir, parmaklar ayrık
+            if (pair)
+            {
+                holder.Position = -mid + new Vector3(0, 0, 0.3f);
+                var twin = (Node3D)holder.Duplicate();
+                vp.AddChild(twin);
+                twin.Transform = new Transform3D(Basis.FromScale(new Vector3(-1, 1, 1)), Vector3.Zero) *
+                                 new Transform3D(basis, -mid - new Vector3(0, 0, 0.3f));
+                twin.AddToGroup("ikon_ikiz");
+            }
             Vector2 lo = new Vector2(float.MaxValue, float.MaxValue), hi = -lo;
             foreach (var p in framePts)
             {
-                var g = basis * p;
+                var g = basis * p - mid;
                 lo = new Vector2(Mathf.Min(lo.X, g.X), Mathf.Min(lo.Y, g.Y));
                 hi = new Vector2(Mathf.Max(hi.X, g.X), Mathf.Max(hi.Y, g.Y));
+                if (pair) { lo.X = Mathf.Min(lo.X, -g.X); hi.X = Mathf.Max(hi.X, -g.X); }
             }
             var c = (lo + hi) / 2;
             cam.Position = new Vector3(c.X, c.Y, 5);
@@ -4570,11 +4620,15 @@ public partial class DevAutomation : Node
             img.SavePng(path);
             GD.Print($"[OTO-TEST] ikon {kod} ({tur}, {src}{(region != null ? " bölge " + region : "")}) kutu %{fill * 100:0}");
             holder.QueueFree();
+            foreach (var tw in GetTree().GetNodesInGroup("ikon_ikiz")) tw.QueueFree();
             n++;
         }
         GD.Print($"[OTO-TEST] en küçük kaplama %{minFill * 100:0}");
         GD.Print($"[OTO-TEST] {n} zırh ikonu");
     }
+
+    static readonly StandardMaterial3D IncEldiven = new StandardMaterial3D
+    { AlbedoColor = new Color(0.07f, 0.065f, 0.075f), Roughness = 0.45f, Metallic = 0.15f };
 
     /// İkona ince koyu dış çizgi (1 px, yarı saydam kenarlara yumuşak) ekler; opak kısmın kutusunun ikon alanına oranını döndürür.
     static float IconOutline(Image img)
