@@ -211,7 +211,7 @@ func TestMergedAccessoryStats(t *testing.T) {
 func TestSetCounting(t *testing.T) {
 	d := loadTestData()
 	set := d.SetOf["efsane_alp_kupesi"]
-	if set == nil || set.Ad != "Efsane Şövalye Seti" {
+	if set == nil || set.Ad != "Dragonlord Şövalye Seti" {
 		t.Fatalf("Efsane Şövalye küpesi sette olmalı: %+v", set)
 	}
 	// İki aynı küpe 1 sayılır.
