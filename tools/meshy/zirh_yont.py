@@ -73,6 +73,9 @@ if SRC != '-':     # kaynağı oyun modeline oturt: aynı UV'deki köşelerden d
     yaz('HIZALA eslesen %.2f hata %.4f' % (ic.mean(), hata))
     if hata > 0.02 or ic.mean() < 0.5: sys.exit('Kaynak ile model tutmuyor (UV ya da poz farkli)')
     yuk.data.vertices.foreach_set('co', (((p - ma) @ R.T) * k + mb).astype(np.float32).ravel())
+if 'olcekle' in opt:   # derinlikler mm: her boydaki model (ev, tavşan) insan boyundaymış gibi yontulsun
+    k = 1.85 / float(np.ptp(noktalar(yuk.data), 0).max())
+    for o in (yuk, low): o.data.vertices.foreach_set('co', (noktalar(o.data) * k).ravel()); o.data.update()
 tek(yuk)
 bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
 bpy.ops.mesh.remove_doubles(threshold=2e-5)
@@ -199,6 +202,9 @@ def dizi(ad, k):
 ln, lt, ls = dizi('normal', 3), dizi('tangent', 3), dizi('bitangent_sign', 1)
 lu = uvler(lm).reshape(-1, 3, 2) * N - 0.5
 hn = harita['d_normal'] * 2 - 1
+# --taban=k (0..1): kaynak oyun modelinin kendisiyse yalnız yontulan fark aktarılır, alt bölmenin değiştirdiği genel
+# eğimin k kadarı kalır. Parça parça UV'li eski modellerde yama sınırları görünmesin.
+TABAN = float(opt.get('taban', 1)); hb = yay(nrm, N) if TABAN < 1 else None
 cikti = np.zeros((N, N, 3), np.float32); dolu = np.zeros((N, N), bool)
 for t in range(len(lu)):
     (ax, ay), (bx, by), (cx, cy) = lu[t]
@@ -215,6 +221,7 @@ for t in range(len(lu)):
     n_, t_ = ag @ ln[t], ag @ lt[t]
     b_ = np.cross(n_, t_) * ls[t, 0, 0]
     v = hn[Y[ic], X[ic]]
+    if hb is not None: v = v - (1 - TABAN) * (hb[Y[ic], X[ic]] - n_)
     cikti[Y[ic], X[ic]] = np.stack([(v * t_).sum(1), (v * b_).sum(1), (v * n_).sum(1)], 1); dolu[Y[ic], X[ic]] = True
 u = np.linalg.norm(cikti, axis=2, keepdims=True); cikti /= np.maximum(u, 1e-6)
 ters = dolu & (cikti[..., 2] < 0.25)               # düşük modelde yok olan ince kıvrımın arkası: en çok ~75 derece eğik kalsın

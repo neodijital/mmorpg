@@ -471,6 +471,11 @@ python doku_ayrinti.py client-godot/Giyim/<model>.glb cikti/ [--guncelle]      #
 python kabartma_toplu.py esle.json gecici/ [--sadece=model1,model2] [--is=2]    # hepsi; haritası olan model atlanır
 ```
 
+- 0.138.0: aynı yöntem yaratık, binek, NPC, geçit, fener, yayla ve düello arenasına da uygulandı (`--olcekle`: her boydaki
+  model insan boyundaymış gibi yontulur; `--taban=0.35`: parça parça UV'li eski modellerde yama sınırı görünmesin).
+  Kaya, harabe gibi `Doga/Bitki/Kit_*` parçaları: `python kit_kabartma.py gecici/`. Yapraklı ağaçlar, UV'si üst üste binen
+  `Kit_Fici`, KayKit/Quaternius/Kenney modelleri ile ada ve kale (döşenen taş kabartmaları zaten var) yapılmadı.
+- Görmek için (sunucusuz): `--oto-test --model-vitrin=Canavarlar/boz_kurt,Gecit/gecit,Kit_Kaya`.
 - `esle.json`: oyun modeli → Tripo kaynağı (`{"zirh_x.glb": ["kaynak.fbx", "renk.jpg"]}`). Eşi olmayan modelde (`-`)
   kaynak, oyun modelinin kendisidir. Kaynağın UV'si oyun modelininkiyle aynı olmalı.
 - `--notr`: 1 plaka metali, 0 kumaş/deri. Bellek için milyon üçgenli elf gövdelerini `--is=1` ile çalıştır (15 GB).
