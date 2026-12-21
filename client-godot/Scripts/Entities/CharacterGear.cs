@@ -73,7 +73,6 @@ public partial class CharacterView
     Skeleton3D _gearSkel;
     MeshInstance3D _gearBody; // soketlerin ölçüldüğü gövde mesh'i (deriye bağlanan eldiven/çizme bu mesh'in uzayında)
     readonly List<MeshInstance3D> _bodyMeshes = new List<MeshInstance3D>();
-    bool _bodyHidden;
 
     /// Silah dışındaki takılı eşyaları ayarlar (eksik yuvalar boşalır). Kendi karakterimizde envanterden,
     /// diğer oyuncularda EntityInfo.gear'den.
@@ -101,8 +100,7 @@ public partial class CharacterView
         _sockets = null;
         _gearBody = null;
         _bodyMeshes.Clear();
-        _bodyHidden = false;
-        _bodyTrim = 0;
+        _bodyTrim = -1;
         _bodyOrig.Clear();
         _gearSkel = Model == null ? null : FindNode<Skeleton3D>(Model);
         if (_gearSkel == null) return;
@@ -143,45 +141,95 @@ public partial class CharacterView
             var item = GameDB.Item(kv.Value.id);
             if (item == null || string.IsNullOrEmpty(item.Model)) continue;
             piece.Model = item.Model;
-            var scene = LoadFirst(GearDir + item.Model);
+            var scene = LoadGear(item.Model);
             if (scene == null) continue;
             AttachGear(kv.Key, item.Model, scene, piece);
         }
         ApplyGearVisibility();
     }
 
+    /// Eşyanın modeli: önce bu sınıf ve ırka özel olanı (Giyim/<model>_<sınıf>_<ırk>.glb), sonra sınıfa özel olanı
+    /// (ör. tam karakter zırhı zirh_kara_plaka_savasci), sonra ırka özel olanı, yoksa ortak Giyim/<model>.glb.
+    public PackedScene LoadGear(string model)
+    {
+        string race = RaceFile(Race);
+        string cls = ClassFile(Class);
+        return LoadFirst(GearDir + model + "_" + cls + "_" + race) ?? LoadFirst(GearDir + model + "_" + cls) ??
+               LoadFirst(GearDir + model + "_" + race) ?? LoadFirst(GearDir + model);
+    }
+
     /// Çalışma anında kemiklere bağlanmış (gövdenin üstüne giyilen) mesh'lerin işareti.
     const string UstuneMeta = "giyim_ustune";
+    /// Bölgesi kesilen tam zırh mesh'inin asıl (kesilmemiş) hâli.
+    const string AsilMeta = "giyim_asil";
 
-    /// Tam zırh (kendi iskeletiyle gelen tam gövde) varsa karakterin kendi gövdesi gizlenir.
+    /// Tam karakter zırhının bölgeleri ve o bölgenin yuvası: miğfer (baş), eldiven (eller), çizme (ayaklar).
+    static readonly (EquipSlot slot, int region)[] FullArmorRegions =
+        { (EquipSlot.EquipHelmet, KeepHead), (EquipSlot.EquipGloves, KeepHands), (EquipSlot.EquipBoots, KeepFeet) };
+
+    /// Görünürlük kuralları:
+    /// - Tam zırh (kendi iskeletiyle gelen tam karakter modeli, ör. zirh_kara_plaka_savasci) baştan ayağa her şeyi içerir.
+    ///   Modelin miğfer, eldiven ve çizme bölgesi yalnız o yuvada AYNI setin parçası takılıyken görünür (kask_kara_plaka
+    ///   ↔ zirh_kara_plaka: aynı "_kara_plaka" eki). Yuva boşsa ya da başka bir parça takılıysa o bölge zırhtan kesilir,
+    ///   yerine karakterin kendi başı/eli/ayağı (ve takılıysa o başka parça) görünür. Gövdenin geri kalanı gizlenir.
+    /// - İç giysisiyle gelen parçalı zırh (CoversBody): gövdeden yalnız baş, boyun ve takılı değilse eller/ayaklar kalır.
     void ApplyGearVisibility()
     {
-        bool hide = _gear.TryGetValue(EquipSlot.EquipArmor, out var armor) && armor.Nodes.Count > 0 &&
+        bool full = _gear.TryGetValue(EquipSlot.EquipArmor, out var armor) && armor.Nodes.Count > 0 &&
                     armor.Nodes[0] is MeshInstance3D { Skin: not null } am && !am.HasMeta(UstuneMeta);
-        if (hide != _bodyHidden)
+        int mask = -1; // -1: gövde olduğu gibi; 0: gizli; diğer: yalnız bu bölgeler
+        if (full)
         {
-            _bodyHidden = hide;
-            foreach (var m in _bodyMeshes)
-                if (IsInstanceValid(m)) m.Visible = !hide;
+            int setRegions = 0;
+            foreach (var (slot, region) in FullArmorRegions)
+            {
+                bool same = _gear.TryGetValue(slot, out var p) && SameSet(armor.Model, p.Model);
+                if (same) setRegions |= region;
+                if (p != null)
+                    foreach (var n in p.Nodes)
+                        if (n is Node3D n3 && IsInstanceValid(n3)) n3.Visible = !same;
+            }
+            mask = (KeepHead | KeepHands | KeepFeet) & ~setRegions;
+            int cut = mask;
+            foreach (var n in armor.Nodes)
+            {
+                if (n is not MeshInstance3D mi || !IsInstanceValid(mi) || mi.Skin == null) continue;
+                if (!mi.HasMeta(AsilMeta)) mi.SetMeta(AsilMeta, mi.Mesh);
+                var orig = mi.GetMeta(AsilMeta).As<ArrayMesh>();
+                if (orig != null) mi.Mesh = cut == 0 ? orig : TrimmedBody(orig, mi.Skin, _gearSkel, cut, true);
+            }
         }
-        // İç giysisiyle gelen zırh (CoversBody): karakterin kendi kıyafeti zırhın arasından görünmesin diye gövdeden yalnız
-        // baş ve boyun kalır; eldiven takılı değilse eller, çizme takılı değilse ayaklar da kalır.
-        int mask = 0;
-        if (!hide && armor != null && armor.Nodes.Count > 0 && CoversBody.Contains(armor.Model))
+        else
         {
-            mask = KeepHead;
-            if (!Worn(EquipSlot.EquipGloves)) mask |= KeepHands;
-            if (!Worn(EquipSlot.EquipBoots)) mask |= KeepFeet;
+            foreach (var (slot, _) in FullArmorRegions)
+                if (_gear.TryGetValue(slot, out var p))
+                    foreach (var n in p.Nodes)
+                        if (n is Node3D n3 && IsInstanceValid(n3)) n3.Visible = true;
+            if (armor != null && armor.Nodes.Count > 0 && CoversBody.Contains(armor.Model))
+            {
+                mask = KeepHead;
+                if (!Worn(EquipSlot.EquipGloves)) mask |= KeepHands;
+                if (!Worn(EquipSlot.EquipBoots)) mask |= KeepFeet;
+            }
         }
         if (mask == _bodyTrim) return;
         _bodyTrim = mask;
         foreach (var m in _bodyMeshes)
         {
             if (!IsInstanceValid(m)) continue;
+            m.Visible = mask != 0;
             if (!_bodyOrig.TryGetValue(m, out var orig)) _bodyOrig[m] = orig = m.Mesh as ArrayMesh;
             if (orig == null || m.Skin == null) continue;
-            m.Mesh = mask == 0 ? orig : TrimmedBody(orig, m.Skin, _gearSkel, mask);
+            m.Mesh = mask <= 0 ? orig : TrimmedBody(orig, m.Skin, _gearSkel, mask);
         }
+    }
+
+    /// İki giyim modeli aynı setten mi: tür önekinden (zirh_, kask_, eldiven_, cizme_) sonraki ad aynı.
+    static bool SameSet(string a, string b)
+    {
+        if (string.IsNullOrEmpty(a) || string.IsNullOrEmpty(b)) return false;
+        int ia = a.IndexOf('_'), ib = b.IndexOf('_');
+        return ia > 0 && ib > 0 && a.Substring(ia) == b.Substring(ib);
     }
 
     bool Worn(EquipSlot slot) => _gear.TryGetValue(slot, out var p) && p.Nodes.Count > 0;
@@ -190,14 +238,16 @@ public partial class CharacterView
     static readonly HashSet<string> CoversBody = new HashSet<string> { "zirh_kara_plaka" };
 
     const int KeepHead = 1, KeepHands = 2, KeepFeet = 4;
-    int _bodyTrim;
+    int _bodyTrim = -1;
     readonly Dictionary<MeshInstance3D, ArrayMesh> _bodyOrig = new Dictionary<MeshInstance3D, ArrayMesh>();
     static readonly Dictionary<(ulong, int), ArrayMesh> TrimCache = new Dictionary<(ulong, int), ArrayMesh>();
 
     /// Gövde mesh'inin, köşesi en çok "tutulan" kemiklere (baş/boyun, eller, ayaklar) bağlı üçgenlerinden oluşan kopyası.
-    static ArrayMesh TrimmedBody(ArrayMesh orig, Skin skin, Skeleton3D skel, int mask)
+    /// cut: tersi, bu bölgelere değen üçgenler atılır (tam zırhtan miğfer/eldiven/çizme kesmek; baş bölgesine boyun
+    /// (zırhın boyunluğu) girmez).
+    static ArrayMesh TrimmedBody(ArrayMesh orig, Skin skin, Skeleton3D skel, int mask, bool cut = false)
     {
-        var key = (orig.GetInstanceId(), mask);
+        var key = (orig.GetInstanceId(), mask | (cut ? 8 : 0));
         if (TrimCache.TryGetValue(key, out var cached)) return cached;
         var keepBind = new bool[skin.GetBindCount()];
         for (int i = 0; i < keepBind.Length; i++)
@@ -206,7 +256,7 @@ public partial class CharacterView
             int bi = skin.GetBindBone(i);
             if (string.IsNullOrEmpty(name) && bi >= 0 && skel != null) name = skel.GetBoneName(bi);
             name = Norm(name ?? "");
-            bool head = name.Contains("head") || name.Contains("neck") || name.Contains("hair") || name.Contains("eye") || name.Contains("jaw");
+            bool head = name.Contains("head") || (!cut && name.Contains("neck")) || name.Contains("hair") || name.Contains("eye") || name.Contains("jaw");
             bool hand = name.Contains("hand") || name.Contains("thumb") || name.Contains("index") || name.Contains("middle") ||
                         name.Contains("ring") || name.Contains("pinky");
             bool foot = name.Contains("foot") || name.Contains("toe");
@@ -246,7 +296,7 @@ public partial class CharacterView
             if (orig.SurfaceGetPrimitiveType(s) == Mesh.PrimitiveType.Triangles)
             {
                 for (int t = 0; t + 2 < idx.Length; t += 3)
-                    if (keepV[idx[t]] || keepV[idx[t + 1]] || keepV[idx[t + 2]])
+                    if ((keepV[idx[t]] || keepV[idx[t + 1]] || keepV[idx[t + 2]]) != cut)
                     {
                         kept.Add(idx[t]); kept.Add(idx[t + 1]); kept.Add(idx[t + 2]);
                     }
