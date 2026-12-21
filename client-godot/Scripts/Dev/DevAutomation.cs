@@ -223,6 +223,7 @@ public partial class DevAutomation : Node
             else if (a == "--ciftlik") { await HomesteadTour(ui, "ciftlik", 3); return; }
             else if (a == "--kumeler") { await HomesteadTour(ui, null, 2); return; }
             else if (a == "--isaretler") { await IsaretTour(ui); return; }
+            else if (a == "--jungle") { await JungleTour(ui); return; }   // Jungle'ın aşamaları (etkinlik başlamadan)
             else if (a == "--pazar") { await BazaarTour(ui, client); return; }
             else if (a == "--pazar-al") { await MarketPartialBuyTest(ui, client); return; }
             else if (a == "--pazar-sat") { await MarketSellTest(ui, client); return; }
@@ -1167,6 +1168,48 @@ public partial class DevAutomation : Node
             await Wait(2.0);
             await Shot($"isaret_{harita}_{yapi}_{n}_uzak");
             n++;
+        }
+        StilOrtam.SabitBolge = null;
+        GetTree().Quit();
+    }
+
+    /// Jungle'ın dört aşaması ve arenası (JungleDekor.cs): her birinin girişinden oyun kamerası gibi ve yukarıdan.
+    async Task JungleTour(GameUI ui)
+    {
+        var cam = CameraRig.Instance;
+        await Wait(1.0);
+        for (int i = 0; i < 90 && !WorldBuilder.Kuruldu(JungleDekor.MapId); i++) await Wait(0.5);
+        var t = Terrain.ForMap(JungleDekor.MapId);
+        var hedef = new Node3D { Name = "JungleHedef" };
+        GetTree().Root.AddChild(hedef);
+        cam.Target = hedef;
+        ui.Hud.Visible = false;
+        if (LocalPlayer.Instance != null) LocalPlayer.Instance.Visible = false;
+        // Canavarlar sunucusuz, yalnız görüntü için (canavarlar.yaml boyutlarıyla).
+        void Canavar(string id, float boyut, float dx, float z, float yaw)
+        {
+            var v = new MonsterView { Name = id, Position = new Vector3(t.OffX + 512f + dx, WorldBuilder.GroundHeight(t.OffX + 512f + dx, z), z), RotationDegrees = new Vector3(0, yaw, 0) };
+            GetTree().Root.AddChild(v);
+            v.Setup(new MonsterDef { Id = id, Scale = boyut });
+        }
+        Canavar("jungle_kertenkele", 1.3f, -4, 192, 170); Canavar("jungle_orumcek", 1.3f, 5, 195, 200);
+        Canavar("jungle_trol", 1.5f, -5, 259, 160); Canavar("jungle_akrep", 1.3f, 4, 257, 200);
+        Canavar("jungle_tas_muhafiz", 1.5f, 4, 341, 190); Canavar("jungle_harpi", 1.2f, -4, 338, 170);
+        Canavar("kabile_savascisi", 1.3f, -4, 416, 170); Canavar("kabile_sefi", 1.7f, 4, 419, 195);
+        Canavar("jungle_fat_warrior", 3.2f, 0, 512, 180);
+        foreach (var (ad, z) in new[] { ("1_sarmasik", 182f), ("2_batak", 248f), ("3_tapinak", 328f), ("4_kabile", 406f), ("5_arena", 490f), ("6_kuzey_tapinak", 1024f - 328f) })
+        {
+            StilOrtam.SabitBolge = JungleDekor.PaletAnahtari(z);
+            StilOrtam.Instance?.Gec(StilOrtam.SabitBolge, true);
+            hedef.GlobalPosition = new Vector3(t.OffX + 512f, WorldBuilder.GroundHeight(t.OffX + 512f, z) + 1f, z);
+            cam.Yaw = z < 512f ? 180f : 0f;
+            cam.Distance = 14f; cam.Pitch = 16f;
+            await Wait(1.5);
+            await Shot($"jungle_{ad}");
+            if (ad == "5_arena") { cam.Distance = 9f; cam.Pitch = 8f; hedef.GlobalPosition = new Vector3(t.OffX + 512f, WorldBuilder.GroundHeight(t.OffX + 512f, 504f) + 2.5f, 504f); await Wait(1.0); await Shot("jungle_5_boss"); }
+            cam.Distance = 42f; cam.Pitch = 38f;
+            await Wait(1.0);
+            await Shot($"jungle_{ad}_genis");
         }
         StilOrtam.SabitBolge = null;
         GetTree().Quit();

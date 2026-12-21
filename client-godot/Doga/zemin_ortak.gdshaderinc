@@ -28,6 +28,7 @@ uniform vec3 tint = vec3(1.0);                          // bölgenin genel renk 
 uniform float macro_strength : hint_range(0.0, 0.5) = 0.18;
 uniform float plaza_bright = 0.62;
 uniform float path_bright = 1.0;
+uniform vec3 path_tint = vec3(1.0);                     // yolun kendi ton çarpanı (Nature.Theme.YolTonu)
 uniform float saturation = 1.0;                         // 1: dokunun kendi rengi, 0: gri
 
 // Yollar: center noktasından geçen kuzey-güney (x = center.x) ve isteğe bağlı doğu-batı (z = center.y) şeritleri.
@@ -36,6 +37,9 @@ uniform float path_width = 0.0;          // 0: yol yok
 uniform float path_ns = 1.0;             // kuzey-güney yolu var mı
 uniform float path_ew = 0.0;             // doğu-batı yolu var mı
 uniform vec2 path_z_range = vec2(-100000.0, 100000.0);  // kuzey-güney yolunun uzandığı z aralığı
+// Yolu enine kesen iki toprak şerit (dünya z'si; yarı eni 3 m). Jungle'ın komşu aşamaları kapıların altındaki bu şeritte
+// birleşir (JungleDekor.cs). Yoksa uzakta kalır.
+uniform vec2 esik_z = vec2(-100000.0, 100000.0);
 uniform float path_shoulder = 1.6;       // yolun iki yanındaki toprak/çakıl omzunun genişliği (m); 0: omuz yok
 uniform vec3 shoulder_tint = vec3(0.95, 0.88, 0.78);    // omuzun toprağı: ikinci doku (b) bu tonla, yol dokusuyla karışık
 // Meydan (şehir): taş döşeme daire.
@@ -46,6 +50,7 @@ uniform float water_amount : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 water_color : source_color = vec3(0.07, 0.10, 0.07);
 // > 0 ise su değil lav: renk kendi ışığıyla parlar (Kül Dağları) ve bölgenin soluk renginden etkilenmez.
 uniform float water_glow = 0.0;
+uniform float water_rough = 0.45;   // suyun pürüzlülüğü (0,8 üstünde güneşin sert parlaması görünmez)
 
 struct ZeminOrnek {
 	vec3 col;        // doygunluk uygulanmış renk (stil_renk'ten önce)
@@ -159,7 +164,7 @@ ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm) {
 			z.lava_ic = smoothstep(1.0 - water_amount - 0.02, 1.0 - water_amount + 0.3, w);
 			z.lava_kiyi = shore * (1.0 - mw);
 		}
-		rough = mix(rough, 0.45, mw * mw);
+		rough = mix(rough, water_rough, mw * mw);
 		spec = mix(spec, 0.15, mw * mw);
 	}
 
@@ -170,6 +175,8 @@ ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm) {
 		float d = 1e6;
 		if (path_ns > 0.5 && p.y > path_z_range.x && p.y < path_z_range.y) d = min(d, abs(p.x - path_center.x + wob));
 		if (path_ew > 0.5) d = min(d, abs(p.y - path_center.y + wob));
+		// Kayaya tırmanmaz: dik yamaçta şerit biter.
+		d = min(d, min(abs(p.y - esik_z.x), abs(p.y - esik_z.y)) - 3.0 + path_width * 0.5 + z.m_kaya * 8.0);
 		// Kenarı dağıtan ince gürültü (~1,5 m ve ~0,4 m).
 		float fn = vnoise(p * 0.7) * 0.6 + vnoise(p * 2.6 + 17.0) * 0.4;
 		float hw = path_width * 0.5;
@@ -188,7 +195,7 @@ ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm) {
 			vec3 dirt = mix(b * shoulder_tint, pt, 0.35) * tint * (0.88 + fn * 0.24);
 			vec3 sc = mix(dirt, pt * tint * path_bright, gravel * 0.85);
 			col = mix(col, sc, ms);
-			col = mix(col, pt * tint * path_bright, mp);
+			col = mix(col, pt * tint * path_bright * path_tint, mp);
 			float mAll = max(mp, ms);
 			z.m_yol = mAll;
 			z.m_omuz = ms;

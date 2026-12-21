@@ -162,7 +162,7 @@ elementalinde cast_a_spell), hit_to_body_01. Ölüm yine kodla devrilir. `tools/
 
 | Dosya | Kullanan canavarlar |
 |---|---|
-| `bataklik_trolu.glb` | Bataklık Trolü, Trol Şefi, Çamur Trolü, Jungle Trol, Jungle Fat Warrior (yere inen zırhlı kolun eli ve parmakları ön kola katıldı: `L_Forearm=L_Hand,L_Pinky*,...`, kol dirsekten düz bükülür) |
+| `bataklik_trolu.glb` | Bataklık Trolü, Trol Şefi, Çamur Trolü, Jungle Trol (yere inen zırhlı kolun eli ve parmakları ön kola katıldı: `L_Forearm=L_Hand,L_Pinky*,...`, kol dirsekten düz bükülür) |
 | `tas_golem.glb` | Kömür Golemi, Lav Golemi, Lav Devi, Volkan Devi |
 | `ork_savascisi.glb` | Ork Savaşçısı, Ork Savaş Beyi, Kabile Savaşçısı, Kabile Şefi |
 | `goblin_cekicli.glb` | Orman Goblini |
@@ -187,3 +187,10 @@ gövde zinciri öne eğilip geri gelir, baş çevrilir, kuyruk sallanır, kanatl
 | Yılan (Tripo march + kod klipleri) | `kobra.glb`, `solucan.glb`, `sahmeran.glb` |
 | Others (hepsi kod) | `suluk_yigini.glb`, `zehirli_sarmasik.glb` |
 | Önceden yalnız yürüyen (kod klipleri eklendi) | `boz_kurt.glb`, `boz_ayi.glb`, `yaban_domuzu.glb`, `dev_orumcek.glb`, `kara_cam_akrebi.glb` |
+
+## Jungle Fat Warrior (21 Aralık 2026)
+
+`jungle_fat_warrior.glb`: Jungle etkinliğinin boss'u. Yavuz'un onayıyla Tripo Studio'da metinden üretildi (HD v3.5), biped
+iskelet (25 kredi) ve hazır klipler (idle, walk, run, slash, hit_to_body_01) aldı. Göbekli, yeşil derili, kabile boyalı orman
+savaşçısı; sağ elinde kemik dikenli gürz. `canavar_rig.py -- coz.glb jungle_fat_warrior.glb 10000 2.0 -90 jungle_fat_warrior`
+(10 bin üçgen, 1024 px doku, 2,0 m). Ölüm kodla devrilir.

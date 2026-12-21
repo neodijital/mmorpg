@@ -59,6 +59,9 @@ isaret_yapilari:
   devasa_agac:    { ad: "Devasa Ağaç", model: "Kit_KadimAgac", olcek: 34, yaricap: 7, gom: 0.6 }
   dev_mese:       { ad: "Dev Meşe", model: "Kit_DevMese", olcek: 32, yaricap: 5, gom: 0.5 }
   banyan:         { ad: "Kadim Banyan", model: "Kit_Banyan", olcek: 40, yaricap: 7, gom: 0.6 }
+  # Jungle'ın 3. aşaması (Yıkık Tapınak): koridor 72 m olduğu için aynı modellerin küçükleri, yolun iki yanında (yürünmez yer ayaklarda; yaricap küçük: yola 17 m'de dursun).
+  jungle_tapinak: { ad: "Yıkık Tapınak", model: "Kit_YikikKatedral", olcek: 26, yaricap: 5, gom: 0.8, ayaklar: [[-7, 0], [0, 0], [7, 0]], ayak_yaricap: 6 }
+  jungle_kule:    { ad: "Tapınak Kulesi", model: "Kit_CokmusKule", olcek: 17, yaricap: 5, gom: 0.6, ayaklar: [[0, 0]], ayak_yaricap: 6.5 }
 
 boyut: 1024
 aralik: 1536
@@ -264,6 +267,15 @@ haritalar:
     sik: 2.4
     pvp: true
     kamplar: [[512, 120], [512, 904]]
+    # Yıkık Tapınak aşamasının yapıları (iki koridorda aynı, arenaya göre dönmüş). Aşamaların zemini ve öbür süsleri
+    # istemcide: client-godot/Scripts/World/JungleDekor.cs. Yola ±10 m ve koridorun ±25 m çizgisi açık kalmalı (jungle_test.go).
+    isaretler:
+      - { yapi: jungle_tapinak, x: 529, z: 350, yon: 270 }
+      - { yapi: jungle_kule, x: 495, z: 334, yon: 90 }
+      - { yapi: jungle_kule, x: 495, z: 370, yon: 40 }
+      - { yapi: jungle_tapinak, x: 495, z: 674, yon: 90 }
+      - { yapi: jungle_kule, x: 529, z: 690, yon: 270 }
+      - { yapi: jungle_kule, x: 529, z: 654, yon: 220 }
     arazi:
       engebe: 4
       dag: 70
