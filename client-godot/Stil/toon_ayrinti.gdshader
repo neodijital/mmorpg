@@ -14,11 +14,12 @@ render_mode cull_disabled;
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
 uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap, repeat_enable;
-uniform sampler2D orm_tex : filter_linear_mipmap, repeat_enable, hint_default_white;   // G: pürüzlülük, B: metal (glTF)
+uniform sampler2D orm_tex : filter_linear_mipmap, repeat_enable, hint_default_white;   // R: temas gölgesi (AO; yoksa 1), G: pürüzlülük, B: metal (glTF)
 uniform vec4 albedo_color : source_color = vec4(1.0);
 uniform float palet_guc = 0.15;
 uniform float normal_guc = 1.0;
 uniform float metal_guc = 0.85;       // tam metal (1.0) yalnız yansıma gösterir; biraz kendi rengi kalsın
+uniform float ao_guc = 0.75;         // plaka altı ve oyukların koyuluğu (haritasında AO olmayan modeli etkilemez)
 uniform vec3 emission_color : source_color = vec3(0.0);
 uniform vec3 ton : source_color = vec3(1.0);   // ek renk tonu (PvP'de ırk rengi)
 uniform float ton_guc = 0.0;
@@ -35,6 +36,7 @@ void fragment() {
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 	vec3 orm = texture(orm_tex, UV).rgb;
+	ALBEDO *= mix(1.0, orm.r, ao_guc);
 	if (stil_kalite > 0.5) {
 		NORMAL_MAP = texture(normal_tex, UV).rgb;
 		NORMAL_MAP_DEPTH = normal_guc;

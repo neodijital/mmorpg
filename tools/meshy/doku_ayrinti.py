@@ -8,11 +8,14 @@
 #   --renk=0: glb'deki renk dokusu olduğu gibi kalır (elle boyanmış/düzeltilmiş dokular)
 #   --ad=<ad>: renk dokusunun adı (Tripo'dan Türkçe harfli gelir; oyunda ASCII olmalı)
 #   --malzeme=<ad>: gövde malzemesinin adı (yoksa en çok üçgenli yüzeyin malzemesi)
+#   --guncelle: haritaları zaten olan modelde yalnız kabartmayı yeniler (zirh_yont.py çıktısı: *normal*, *ao*, *oyuk*);
+#     renk ve metal kalır, AO (temas gölgesi) ORM'nin R kanalına girer, oyuklar biraz pürüzlü, çıkıntılar biraz parlak olur.
+#     Doku boyutları ve ekran kartı belleği değişmez.
 import glob, io, json, os, struct, sys
-from PIL import Image
+from PIL import Image, ImageChops
 
 args = [a for a in sys.argv[1:] if not a.startswith('--')]
-opt = dict(a[2:].split('=', 1) for a in sys.argv[1:] if a.startswith('--'))
+opt = dict((a[2:] + '=').split('=')[:2] for a in sys.argv[1:] if a.startswith('--'))
 GLB, DIR = args[:2]
 RENK, HARITA = int(opt.get('renk', 2048)), int(opt.get('harita', 1024))
 NORMAL = float(opt.get('normal', 1.0))
@@ -36,7 +39,8 @@ MAL = opt.get('malzeme')
 mat = next((m for m in J['materials'] if m['name'] == MAL), None) if MAL else J['materials'][
     max(prims, key=lambda p: J['accessors'][p['indices']]['count'])['material']]
 pbr = mat['pbrMetallicRoughness']
-if 'normalTexture' in mat: sys.exit('Bu malzemede normal dokusu zaten var')
+GUNCELLE = 'guncelle' in opt
+if 'normalTexture' in mat and not GUNCELLE: sys.exit('Bu malzemede normal dokusu zaten var')
 base = J['images'][J['textures'][pbr['baseColorTexture']['index']]['source']]
 ad = base['name'] = opt.get('ad', base['name'])   # ASCII olmalı: Godot görseli <glb>_<ad>.jpg diye çıkarır
 
@@ -50,7 +54,7 @@ def gorsel_ekle(isim, veri):
     J['textures'].append(t)
     return len(J['textures']) - 1
 
-if RENK:
+if RENK and not GUNCELLE:
     veri = jpg(bul('basecolor').convert('RGB').resize((RENK, RENK), Image.LANCZOS), 90)
     bv = J['bufferViews'][base['bufferView']]
     while len(BIN) % 4: BIN.append(0)
@@ -58,11 +62,25 @@ if RENK:
     BIN.extend(veri)
     base['mimeType'] = 'image/jpeg'
 kucult = lambda im: im.convert('L').resize((HARITA, HARITA), Image.LANCZOS)
-orm = Image.merge('RGB', (Image.new('L', (HARITA, HARITA), 255), kucult(bul('roughness')), kucult(bul('metallic'))))
-mat['normalTexture'] = {'index': gorsel_ekle(ad + '_normal', jpg(bul('normal').convert('RGB').resize((HARITA, HARITA), Image.LANCZOS), 92)),
-                        'scale': NORMAL}
-pbr['metallicRoughnessTexture'] = {'index': gorsel_ekle(ad + '_orm', jpg(orm, 88))}
-pbr['metallicFactor'] = pbr['roughnessFactor'] = 1
+if GUNCELLE:
+    def degistir(tex, veri):   # var olan görselin verisini değiştirir
+        while len(BIN) % 4: BIN.append(0)
+        bv = J['bufferViews'][J['images'][J['textures'][tex['index']]['source']]['bufferView']]
+        bv['byteOffset'], bv['byteLength'] = len(BIN), len(veri)
+        BIN.extend(veri)
+    bv = J['bufferViews'][J['images'][J['textures'][pbr['metallicRoughnessTexture']['index']]['source']]['bufferView']]
+    _, pur, met = Image.open(io.BytesIO(BIN[bv.get('byteOffset', 0):bv.get('byteOffset', 0) + bv['byteLength']])).convert('RGB').split()
+    pur, met = kucult(pur), kucult(met)
+    pur = ImageChops.add(pur, kucult(bul('oyuk')).point([round((127.5 - v) * 0.5) + 128 for v in range(256)]), 1, -128)   # 0,5 = değişmez
+    orm = Image.merge('RGB', (kucult(bul('ao')), pur, met))
+    degistir(mat['normalTexture'], jpg(bul('normal').convert('RGB').resize((HARITA, HARITA), Image.LANCZOS), 92))
+    degistir(pbr['metallicRoughnessTexture'], jpg(orm, 88))
+else: orm = Image.merge('RGB', (Image.new('L', (HARITA, HARITA), 255), kucult(bul('roughness')), kucult(bul('metallic'))))
+if not GUNCELLE:
+    mat['normalTexture'] = {'index': gorsel_ekle(ad + '_normal', jpg(bul('normal').convert('RGB').resize((HARITA, HARITA), Image.LANCZOS), 92)),
+                          'scale': NORMAL}
+    pbr['metallicRoughnessTexture'] = {'index': gorsel_ekle(ad + '_orm', jpg(orm, 88))}
+    pbr['metallicFactor'] = pbr['roughnessFactor'] = 1
 
 # ikili bölümü baştan diz (kullanılmayan eski görsel kalmasın)
 yeni = bytearray()
