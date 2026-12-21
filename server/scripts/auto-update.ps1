@@ -5,9 +5,12 @@
 # Sıra (çalışan sunucuya dokunmadan önce her şey hazırlanır):
 #   1. main'i ayrı bir derleme klasörüne (C:\oyun-build) çek.
 #   2. Orada go vet + go test + go build. Başarısızsa DUR: çalışan sunucuya dokunulmaz.
-#   3. Servisleri durdur, C:\oyun'u yeni commit'e ilerlet (git merge --ff-only),
-#      yeni .exe'leri kopyala (eskileri bin\prev'e yedekle), servisleri başlat.
-#   4. Servisler 30 sn içinde ayağa kalkmazsa eski .exe'lere geri dön.
+#   3. Servisleri durdur, bin klasöründen hâlâ çalışan her süreci (servis dışında açılmış olanlar dahil)
+#      kapat, yeni .exe'leri kopyala (eskileri bin\prev'e yedekle), C:\oyun'u yeni commit'e ilerlet
+#      (git merge --ff-only), servisleri başlat.
+#   4. Servisler 30 sn içinde ayağa kalkmazsa eski .exe'lere VE C:\oyun'un eski commit'ine geri dön.
+# Veri (data klasörü, C:\oyun'daki git) ile .exe her zaman aynı sürümde kalır: biri değişemezse
+# öbürü de eskiye döner. (20.12.2026: exe kilitli kaldı, veri yeni exe eski kaldı, oyun açılmadı.)
 # Başarısız olan commit tekrar denenmez; main'e yeni bir commit gelince yeniden denenir.
 # Ayrıca her çalışmada GitHub'daki en yeni Release'teki telefon APK'sını server\guncelleme'ye indirir (Sync-Apk).
 # Log: C:\oyun\services\logs\auto-update.log
@@ -108,6 +111,41 @@ function Sync-Apk {
     }
 }
 
+# bin klasöründeki .exe'lerden çalışan her süreci kapatır (servis dışında elle açılmış olanlar dahil).
+# Önce kendi kapanmaları için bekler (oyun sunucusu oyuncuları kaydediyor olabilir), sonra zorla kapatır.
+function Stop-BinProcesses($binDir) {
+    $names = @(Get-ChildItem $binDir -Filter *.exe -Recurse -ErrorAction SilentlyContinue |
+        ForEach-Object { $_.BaseName } | Sort-Object -Unique)
+    if ($names.Count -eq 0) { return }
+    $prefix = (Resolve-Path $binDir).Path.TrimEnd('\') + '\'
+    $find = {
+        @(Get-Process -Name $names -ErrorAction SilentlyContinue | Where-Object {
+            -not $_.Path -or $_.Path.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase)
+        })
+    }
+    for ($i = 0; $i -lt 30 -and (& $find).Count -gt 0; $i++) { Start-Sleep -Seconds 2 }
+    foreach ($p in (& $find)) {
+        Log "   hâlâ çalışan süreç zorla kapatılıyor: $($p.Name) (PID $($p.Id), $($p.Path))"
+        Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    }
+    Start-Sleep -Seconds 2
+    $left = & $find
+    if ($left.Count -gt 0) {
+        throw "kapatılamayan süreç: $(($left | ForEach-Object { "$($_.Name) PID $($_.Id)" }) -join ', ')"
+    }
+}
+
+# C:\oyun'u verilen commit'e geri alır (yalnız izlenen dosyalar; config.yaml gibi izlenmeyenlere dokunmaz).
+function Restore-Repo($commit) {
+    $now = RunOut git @("-C", $RootDir, "rev-parse", "HEAD")
+    if ($now -eq $commit) { return }
+    if ((Run git @("-C", $RootDir, "reset", "--keep", "--quiet", $commit)) -ne 0) {
+        Log "!!! C:\oyun eski commit'e ($($commit.Substring(0,7))) geri alınamadı: veri ve exe farklı sürümde olabilir!"
+        return
+    }
+    Log "   C:\oyun eski commit'e geri alındı: $($commit.Substring(0,7))"
+}
+
 # ---------- Aynı anda tek çalışma ----------
 $mutex = New-Object System.Threading.Mutex($false, "Global\mmo-auto-update")
 $locked = $false
@@ -163,23 +201,41 @@ try {
     finally { Pop-Location }
 
     # ---------- 3. Değiştir ----------
+    $bin  = Join-Path $ServerDir "bin"
+    $prev = Join-Path $bin "prev"
+    # Geri dönüş noktası: çalışan exe'lerin commit'i (deployed.commit) biliniyorsa veri de oraya döner,
+    # bilinmiyorsa C:\oyun'un şu anki commit'ine. Böylece bin\prev'deki exe ile veri aynı sürümde kalır.
+    $oldHead = if ($current -match '^[0-9a-f]{40}$') { $current } else { RunOut git @("-C", $RootDir, "rev-parse", "HEAD") }
+
     Log "Servisler durduruluyor (oyun sunucusu oyuncuları kaydediyor)"
     Stop-Service -Name $GameServices -ErrorAction SilentlyContinue
 
+    $copied = $false
     try {
+        New-Item -ItemType Directory -Force -Path $bin, $prev | Out-Null
+        Stop-BinProcesses $bin   # servis dışında kalmış gameserver.exe exe'yi kilitlemesin
+
         if ((Run git @("-C", $RootDir, "fetch", "--quiet", "origin", $Branch) -Quiet) -ne 0) { throw "git fetch (C:\oyun) başarısız" }
+
+        # Önce exe'ler: kopyalanamazsa veri hiç değişmemiş olur.
+        Get-ChildItem $bin -Filter *.exe | Copy-Item -Destination $prev -Force
+        $copied = $true
+        Get-ChildItem $stageBin -Filter *.exe | Copy-Item -Destination $bin -Force
+
         if ((Run git @("-C", $RootDir, "merge", "--ff-only", "--quiet", $target)) -ne 0) {
             throw "C:\oyun ilerletilemedi (orada elle değiştirilmiş dosya olabilir: 'git status' ile bak)"
         }
-
-        $bin  = Join-Path $ServerDir "bin"
-        $prev = Join-Path $bin "prev"
-        New-Item -ItemType Directory -Force -Path $bin, $prev | Out-Null
-        Get-ChildItem $bin -Filter *.exe | Copy-Item -Destination $prev -Force
-        Get-ChildItem $stageBin -Filter *.exe | Copy-Item -Destination $bin -Force
     }
     catch {
-        Log "!!! Değiştirme başarısız: $_ . Eski sürümle devam ediliyor."
+        Log "!!! Değiştirme başarısız: $_ . Eski sürüme (exe + veri) dönülüyor."
+        try {
+            if ($copied) {
+                Stop-BinProcesses $bin
+                Get-ChildItem $prev -Filter *.exe | Copy-Item -Destination $bin -Force
+            }
+            Restore-Repo $oldHead
+        }
+        catch { Log "!!! Eski sürüme dönülürken hata: $_" }
         Set-Content -Path $StateFile -Value $target
         Start-Service -Name $GameServices -ErrorAction SilentlyContinue
         exit 1
@@ -191,10 +247,15 @@ try {
     Start-Sleep -Seconds 30
     $down = @(Get-Service -Name $GameServices | Where-Object { $_.Status -ne "Running" })
     if ($down.Count -gt 0) {
-        Log "!!! Yeni sürümle ayağa kalkmayan servis: $(($down | ForEach-Object Name) -join ', '). Eski .exe'lere dönülüyor."
+        Log "!!! Yeni sürümle ayağa kalkmayan servis: $(($down | ForEach-Object Name) -join ', '). Eski sürüme (exe + veri) dönülüyor."
         Log "    Nedeni için: $LogDir\mmo-game.err.log / mmo-login.err.log / *.out.log"
         Stop-Service -Name $GameServices -ErrorAction SilentlyContinue
-        Get-ChildItem $prev -Filter *.exe | Copy-Item -Destination $bin -Force
+        try {
+            Stop-BinProcesses $bin
+            Get-ChildItem $prev -Filter *.exe | Copy-Item -Destination $bin -Force
+            Restore-Repo $oldHead
+        }
+        catch { Log "!!! Eski sürüme dönülürken hata: $_" }
         Start-Service -Name $GameServices -ErrorAction SilentlyContinue
         Set-Content -Path $StateFile -Value $target
         exit 1
