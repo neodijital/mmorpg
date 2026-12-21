@@ -30,8 +30,8 @@
 //   --yaylar: sunucusuz; Okçu yolunun yer tutucu yayı (Silahlar/yay_yer_tutucu.glb) Çeviklerin elinde (0.75.0)
 //   --yeni-silahlar: sunucusuz; kendi renkli Meshy silahları (kilic_*, hancer_*, asa_*, topuz_*, balta_*, pala) sınıfların elinde
 //   --skill-zamanlama: sunucusuz; skill klibinin vuruş anı (CharacterView.VurusAni), aynı kullanımda tekrar istenince
-//                (tuş, "skill başladı" haberi, vuruş) klibin baştan başlamaması, klipsiz buff'ın savuruş oynatmaması,
-//                eskiden hiç oynamayan buff/hareket kliplerinin oynaması (0.115.0)
+//                (tuş, "skill başladı" haberi, vuruş) klibin baştan başlamaması, Kalkan Duruşu blok klibi (0.122.0),
+//                eskiden hiç oynamayan buff/hareket kliplerinin oynaması (0.115.0; 0.122.0: Işınlanma, Arındıran Vuruş, Kaçış Atışı yeni klipleri)
 //   --yakin-efekt: sunucusuz; yakın dövüş ışıltısı (gri, altın, pembe ışıltılı silah, kritik), can/mana iksiri,
 //                  Şifa ve Diriltme ışığı; kare kare (0.116.0)
 //   --okcu: sunucusuz; yay tutan Çevik (insan, elf) Longbow klipleriyle durur, yürür, koşar, hançere geçince kendi
@@ -4299,6 +4299,7 @@ public partial class DevAutomation : Node
             else if (t.StartsWith("tur:")) cur.Kind = Val("tur:");
             else if (t.StartsWith("anim:")) cur.Anim = Val("anim:");
         }
+        data.Items.Add(new ItemDef { Id = "egitim_yayi", Type = "silah", WeaponKind = "yay", Model = "yay_yer_tutucu", Color = "#b0b0b0" });
         GameDB.Onizleme = data;
         var stage = new Node3D { Name = "Vitrin", Position = new Vector3(0, 400, 0) };
         GetTree().Root.AddChild(stage);
@@ -4344,27 +4345,31 @@ public partial class DevAutomation : Node
         await Shot("savasci_nara");
         await Wait(1.5);
 
-        // 3) Kalkan Duruşu: klibi yok, güçlendirme: kılıç savuruşu oynamamalı.
-        string once = ap.CurrentAnimation;
+        // 3) Kalkan Duruşu: 0.122.0'dan beri kendi blok klibi (Great Sword Blocking).
         v.PlaySkill("kalkan_durusu");
-        Bak(ap.CurrentAnimation == once, $"klipsiz Kalkan Duruşu savuruş oynatmadı ({once} → {ap.CurrentAnimation})");
+        Bak(ap.CurrentAnimation == "skill/blok", $"Kalkan Duruşu blok klibi oynuyor ({ap.CurrentAnimation})");
+        await Wait(0.25);
+        await Shot("savasci_kalkan_durusu");
         v.QueueFree();
 
         // 4) Diğer sınıfların eskiden oynamayan klipleri: Gölgeye Karış, Mana Kalkanı, Işınlanma, Kutsama.
         foreach (var (cls, skill, clip, ad) in new[] {
             (CharacterClass.ClassRogue, "golgeye_karis", "comelme", "cevik_golgeye_karis"),
             (CharacterClass.ClassMage, "mana_kalkani", "kalkan", "buyucu_mana_kalkani"),
-            (CharacterClass.ClassMage, "isinlanma", "meteor", "buyucu_isinlanma"),
-            (CharacterClass.ClassPriest, "kutsama", "sifa", "saglikci_kutsama") })
+            (CharacterClass.ClassMage, "isinlanma", "isinlanma", "buyucu_isinlanma"),
+            (CharacterClass.ClassPriest, "kutsama", "sifa", "saglikci_kutsama"),
+            (CharacterClass.ClassPriest, "arindiran_vurus", "savurma", "saglikci_arindiran_vurus"),
+            (CharacterClass.ClassRogue, "kacis_atisi", "yay_kacis", "cevik_kacis_atisi") })
         {
             var w = new CharacterView { Name = ad };
             stage.AddChild(w);
             w.Setup(cls, Faction.Second);
+            if (skill == "kacis_atisi") w.SetWeapon("egitim_yayi");   // okçu skill'i: yay sol elde
             var ap2 = (AnimationPlayer)w.FindChildren("*", "AnimationPlayer", true, false)[0];
             await Wait(1.2);
             w.PlaySkill(skill);
             Bak(ap2.CurrentAnimation == "skill/" + clip, $"{skill} → skill/{clip} ({ap2.CurrentAnimation})");
-            await Wait(0.3);
+            await Wait(System.Math.Max(w.VurusAni(skill) - CharacterView.Saat, 0.3));
             await Shot(ad);
             w.QueueFree();
             await Wait(0.2);
