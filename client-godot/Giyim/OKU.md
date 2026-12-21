@@ -92,7 +92,7 @@ iskelet: 5343780'deki `savasci_elf.glb`, klip `Idle`, silah 0). Eklem dosyası: 
 Deneme: `--oto-test --giyim-vitrin=kask:kask_gumus_migfer,zirh:zirh_gumus_plaka,eldiven:eldiven_gumus_plaka,cizme:cizme_gumus_plaka`
 (sunucusuz, ~20 sn): Savaşçı insan ve elf, çıplak ve giyik, dört yandan, baş yakın, saldırı.
 
-## Tam karakter zırhı ve bölgeleri (0.123.0)
+## Tam karakter zırhı ve bölgeleri (0.124.0)
 
 Sınıfa/ırka özel model: eşyanın modeli `m` ise önce `Giyim/m_<sınıf>_<ırk>.glb`, sonra `m_<sınıf>.glb`, sonra
 `m_<ırk>.glb`, en son `m.glb` yüklenir (`CharacterGear.LoadGear`). Savaşçı Gümüş Plaka Zırh: `zirh_kara_plaka_savasci.glb`
