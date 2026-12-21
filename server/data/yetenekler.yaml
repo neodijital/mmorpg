@@ -245,6 +245,7 @@ yetenekler:
   - kod: kalkan_durusu
     ad: Kalkan Duruşu
     sinif: savasci
+    anim: blok
     seviye: 15
     mp: 20
     bekleme: 25
@@ -518,7 +519,7 @@ yetenekler:
   - kod: kacis_atisi
     ad: Kaçış Atışı
     sinif: cevik
-    anim: geri_sicrama
+    anim: yay_kacis
     seviye: 30
     mp: 20
     bekleme: 18  # Yavuz onayı 18.12.2026 (önce 12; kaçarak dövüşü uzatıyordu)
@@ -602,7 +603,7 @@ yetenekler:
   - kod: isinlanma
     ad: Işınlanma
     sinif: buyucu
-    anim: meteor
+    anim: isinlanma
     seviye: 30
     mp: 30
     bekleme: 15  # Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 20)
@@ -821,6 +822,7 @@ yetenekler:
   - kod: arindiran_vurus
     ad: Arındıran Vuruş
     sinif: saglikci
+    anim: savurma
     seviye: 40
     mp: 25     # Claude önerisi 18.12.2026, iç testte ayarlanacak
     bekleme: 8 # Claude önerisi 18.12.2026, iç testte ayarlanacak

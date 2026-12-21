@@ -52,6 +52,13 @@ ESLEME = {
     ('saglikci', 'darbe'): ['sağlıkçı/Standing Melee Attack Downward.fbx'],
 }
 
+# Paketin dışında sonradan gelenler (animasyon yol haritası 6. aşama, 0.122.0): Yavuz'un 21.12.2026'da ayrıca indirdiği
+# Mixamo "Without Skin" klipleri doğrudan mixamo/'ya kopyalandı; main() bunlara dokunmaz.
+#   mixamo/savasci/blok.fbx       ← Great Sword Blocking            (Kalkan Duruşu)
+#   mixamo/saglikci/savurma.fbx   ← Standing Melee Attack Horizontal (Arındıran Vuruş)
+#   mixamo/buyucu/isinlanma.fbx   ← Standing 1H Magic Attack 03      (Işınlanma)
+#   mixamo/cevik/yay_kacis.fbx    ← longbow/standing dodge backward  (Kaçış Atışı; paketteydi)
+
 
 def deriyi_at(src, dst):
     """With Skin FBX: mesh'i tek üçgene indirip (deriye bağlı kalsın ki FBX'e dinlenme/bind pozu yazılsın; mesh'siz

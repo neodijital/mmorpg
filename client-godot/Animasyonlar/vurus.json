@@ -8,6 +8,10 @@
    "sure": 3.333,
    "vurus": 1.033
   },
+  "isinlanma": {
+   "sure": 2.3,
+   "vurus": 1.067
+  },
   "kalkan": {
    "sure": 2.967,
    "vurus": 1.8
@@ -78,6 +82,14 @@
    "sure": 5.033,
    "vurus": 5.0
   },
+  "yay_kacis": {
+   "adim": {
+    "elf": 1.316,
+    "insan": 1.302
+   },
+   "sure": 1.6,
+   "vurus": 0.933
+  },
   "yay_kos": {
    "adim": {
     "elf": 3.492,
@@ -116,6 +128,10 @@
    "sure": 2.2,
    "vurus": 0.933
   },
+  "savurma": {
+   "sure": 2.4,
+   "vurus": 1.1
+  },
   "sifa": {
    "sure": 2.267,
    "vurus": 0.733
@@ -130,6 +146,10 @@
    "sure": 1.267,
    "vurus": 0.8
   },
+  "blok": {
+   "sure": 0.5,
+   "vurus": 0.367
+  },
   "guclenme": {
    "sure": 2.833,
    "vurus": 0.567
@@ -139,6 +159,10 @@
    "vurus": 1.033
   },
   "kahraman_vurusu": {
+   "adim": {
+    "elf": 0.555,
+    "insan": 0.566
+   },
    "sure": 3.267,
    "vurus": 2.5
   },
@@ -155,6 +179,10 @@
    "vurus": 1.267
   },
   "yer_sarsintisi": {
+   "adim": {
+    "elf": 1.439,
+    "insan": 1.469
+   },
    "sure": 2.167,
    "vurus": 1.933
   }
