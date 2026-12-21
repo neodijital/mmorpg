@@ -164,6 +164,29 @@ public partial class WorldView : Node3D
         var v = PlayerView(k.CasterId, myId);
         v?.PlaySkill(k.SkillId);
         if (v != null) BuyuEfekti(k, v, myId);
+        if (v != null) OzelSkill(k, v, myId);
+    }
+
+    /// Hedefe vurmayan özel skill'lerin efekti klibin vuruş anında (5. aşama): Yer Sarsıntısı savaşçının çevresinde,
+    /// Kör Eden Toz hedefin başında.
+    void OzelSkill(SkillCast k, CharacterView v, uint myId)
+    {
+        if (k.SkillId != "yer_sarsintisi" && k.SkillId != "kor_eden_toz") return;
+        double at = v.VurusAni(k.SkillId);
+        float sure = at > 0 ? Mathf.Clamp((float)(at - CharacterView.Saat), 0f, 0.9f) : 0.3f;
+        uint hedefId = k.TargetId;
+        Ertele(sure, () =>
+        {
+            if (k.SkillId == "yer_sarsintisi" && Govde(k.CasterId, myId, out var g, out _))
+            {
+                if (ElementFx.Cizilsin(k.CasterId == myId, g.GlobalPosition))
+                    ElementFx.YerSarsintisi(this, g.GlobalPosition, (float)(GameDB.Skill(k.SkillId)?.Radius ?? 5f));
+            }
+            else if (k.SkillId == "kor_eden_toz" && hedefId != 0 && Govde(hedefId, myId, out var h, out float hb))
+            {
+                if (ElementFx.Cizilsin(k.CasterId == myId || hedefId == myId, h.GlobalPosition)) ElementFx.TozBulutu(h, hb);
+            }
+        });
     }
 
     /// Büyücü ve Sağlıkçı büyüsü (4. aşama): ellerde hazırlık ışığı klibin vuruş anına kadar; o anda Mana Kalkanı küresi
@@ -318,7 +341,10 @@ public partial class WorldView : Node3D
         if (v == null || v.Class == CharacterClass.ClassMage || v.YayTutuyor) return;
         if (!Govde(c.TargetId, myId, out var hedef, out float boy)) return;
         var pos = hedef.GlobalPosition + Vector3.Up * boy * 0.6f;
-        if (ElementFx.Cizilsin(benim, pos)) ElementFx.Isilti(this, pos, v.VurusRengi, c.Kind == CombatKind.Crit);
+        if (!ElementFx.Cizilsin(benim, pos)) return;
+        // Atılım, Arkadan Vuruş, Gölge Vuruşu: ışıltı yerine kendi efekti (5. aşama).
+        if (ElementFx.OzelVurus(this, c.SkillId, hedef, boy, c.Kind == CombatKind.Crit)) return;
+        ElementFx.Isilti(this, pos, v.VurusRengi, c.Kind == CombatKind.Crit);
     }
 
     /// Element efekti, vurulanın sarsılması.

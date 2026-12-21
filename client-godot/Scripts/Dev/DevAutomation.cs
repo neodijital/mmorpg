@@ -38,6 +38,9 @@
 //           kliplerine döner; değen ok hedefe saplanıp onunla yürür, ucunda yayın renginde ışıltı (0.119.0)
 //   --buyu: sunucusuz; Büyücü/Sağlıkçı ellerinde hazırlık ışığı (ateş, buz, yıldırım, kutsal), Kutsal Işık altın ışını,
 //           Mana Kalkanı, Işınlanma, Zırh Eritme ve Lanet damgası; kare kare (0.120.0)
+//   --durum: sunucusuz; buff/debuff işaretleri (sersem, kor, susturma, yavaş, kafes, zehir, zırh, Nara, kalkanlar,
+//            Sağlıkçı buff'ları, görünmez), 4 işaret sınırı, kalkma; Atılım, Arkadan Vuruş, Gölge Vuruşu, Yer Sarsıntısı,
+//            Kör Eden Toz (0.121.0)
 //   --skill-animasyon: sunucusuz; 4 sınıf × insan/elf, yetenekler.yaml → anim: yazılı her klip (Animasyonlar/*.glb)
 //                vuruş anında donmuş: önden, yandan ve üst gövde yakın planı; --sinif=savasci,cevik ile daralt
 //   --silah-ikon: sunucusuz; server/data/esyalar.yaml'daki "model:" yazılı her eşyanın ikonunu 3B modelinden
@@ -151,6 +154,7 @@ public partial class DevAutomation : Node
             if (a == "--yakin-efekt") { await YakinEfektVitrini(); return; }
             if (a == "--okcu") { await OkcuTest(); return; }
             if (a == "--buyu") { await BuyuVitrini(); return; }
+            if (a == "--durum") { await DurumVitrini(); return; }
             if (a == "--isilti") { await AuraLineup(); return; }
             if (a == "--isilti-kademe") { await AuraLevels(); return; }
             if (a == "--efekt") { await RevealShowcase(); return; }
@@ -4690,6 +4694,100 @@ public partial class DevAutomation : Node
         GD.Print($"[OTO-TEST] kalan efekt {FxOmur.Aktif}");
         GD.Print(FxOmur.Aktif == 0 ? "[OTO-TEST] BAŞARILI" : "[OTO-TEST] HATA: efektler bitmedi");
         GetTree().Quit(FxOmur.Aktif == 0 ? 0 : 1);
+    }
+
+    /// --durum (0.121.0): buff/debuff işaretleri (DurumIsaretleri) ve özel saldırı efektleri (ElementFx.Durum.cs).
+    async Task DurumVitrini()
+    {
+        await Wait(0.5);
+        GameUI.Instance.Visible = false;
+        var stage = new Node3D { Name = "Vitrin", Position = new Vector3(0, 400, 0) };
+        GetTree().Root.AddChild(stage);
+        stage.AddChild(new MeshInstance3D
+        {
+            Mesh = new PlaneMesh { Size = new Vector2(40, 30), Material = new StandardMaterial3D { AlbedoColor = new Color(0.36f, 0.42f, 0.30f) } },
+        });
+        var cam = new Camera3D { Fov = 40 };
+        stage.AddChild(cam);
+        cam.MakeCurrent();
+        int hata = 0;
+        void Bak(bool ok, string ne)
+        {
+            GD.Print($"[OTO-TEST] {(ok ? "tamam" : "HATA")}: {ne}");
+            if (!ok) hata++;
+        }
+        var siniflar = new[] { CharacterClass.ClassWarrior, CharacterClass.ClassRogue, CharacterClass.ClassMage, CharacterClass.ClassPriest };
+        var kisiler = new System.Collections.Generic.List<CharacterView>();
+        for (int i = 0; i < 5; i++)
+        {
+            var v = new CharacterView();
+            stage.AddChild(v);
+            v.Position = new Vector3(-3.2f + i * 1.6f, 0, 0);
+            v.Setup(siniflar[i % 4], i % 2 == 0 ? Faction.First : Faction.Second);
+            kisiler.Add(v);
+        }
+        cam.Position = new Vector3(0, 1.5f, 7.5f);
+        cam.LookAt(stage.Position + new Vector3(0, 1.0f, 0));
+        await Wait(1.5);
+        const float boy = 1.9f;
+        // Debuff'lar.
+        var setler = new[]
+        {
+            new[] { "sersem" },
+            new[] { "kor", "yavas" },
+            new[] { "susturma", "iyilestirme_azaltma" },
+            new[] { "kok", "zirh" },
+            new[] { "sersem", "kor", "susturma", "yavas", "zirh", "saldiri" },   // 6 etki, 4 işaret
+        };
+        for (int i = 0; i < 5; i++) DurumIsaretleri.Uygula(kisiler[i], setler[i], boy, false);
+        await Wait(0.6);
+        await Shot("debuff");
+        int Sayi(CharacterView v) => v.GetNodeOrNull<DurumIsaretleri>("Durumlar") is DurumIsaretleri d ? d.Kodlar.Count() : 0;
+        Bak(Sayi(kisiler[4]) == DurumIsaretleri.Azami, $"6 etkide {Sayi(kisiler[4])} işaret (sınır {DurumIsaretleri.Azami})");
+        // Buff'lar.
+        var buff = new[]
+        {
+            new[] { "saldiri" },
+            new[] { "alinan_hasar", "gorunmez" },
+            new[] { "mana_kalkani" },
+            new[] { "kalkan", "sifaci_can" },
+            new[] { "kontrol_bagisikligi", "sifaci_defans" },
+        };
+        for (int i = 0; i < 5; i++) DurumIsaretleri.Uygula(kisiler[i], buff[i], boy, false);
+        await Wait(0.6);
+        await Shot("buff");
+        Bak(Sayi(kisiler[0]) == 1 && Sayi(kisiler[1]) == 2, $"buff işaretleri {Sayi(kisiler[0])}, {Sayi(kisiler[1])}");
+        // Yakın plan: sersem ve Işık Kalkanı.
+        DurumIsaretleri.Uygula(kisiler[2], new[] { "sersem", "kalkan" }, boy, false);
+        cam.Position = kisiler[2].Position + new Vector3(0, 1.6f, 3.2f);
+        cam.LookAt(stage.Position + kisiler[2].Position + new Vector3(0, 1.2f, 0));
+        await Wait(0.5);
+        await Shot("yakin");
+        // Kalkma: etki bitti, ölünce hepsi kalkar.
+        DurumIsaretleri.Uygula(kisiler[2], new string[0], boy, false);
+        DurumIsaretleri.Uygula(kisiler[3], buff[3], boy, true);
+        await Wait(0.2);
+        Bak(Sayi(kisiler[2]) == 0 && Sayi(kisiler[3]) == 0, $"etki bitince ve ölünce işaret kalmadı ({Sayi(kisiler[2])}, {Sayi(kisiler[3])})");
+        for (int i = 0; i < 5; i++) DurumIsaretleri.Uygula(kisiler[i], null, boy, true);
+
+        // Özel saldırılar.
+        cam.Position = new Vector3(0, 2.2f, 8f);
+        cam.LookAt(stage.Position + new Vector3(0, 0.8f, 0));
+        await Wait(0.3);
+        Bak(ElementFx.OzelVurus(stage, "atilim", kisiler[0], boy, false), "Atılım özel efekt");
+        Bak(ElementFx.OzelVurus(stage, "arkadan_vurus", kisiler[1], boy, false), "Arkadan Vuruş özel efekt");
+        Bak(ElementFx.OzelVurus(stage, "golge_vurusu", kisiler[2], boy, true), "Gölge Vuruşu özel efekt");
+        Bak(!ElementFx.OzelVurus(stage, "yarma", kisiler[2], boy, false), "Yarma özel değil (ışıltı)");
+        ElementFx.TozBulutu(kisiler[3], boy);
+        ElementFx.YerSarsintisi(stage, kisiler[4].GlobalPosition, 5f);
+        await Wait(0.1);
+        await Shot("ozel_1");
+        await Wait(0.2);
+        await Shot("ozel_2");
+        await Wait(1.5);
+        Bak(FxOmur.Aktif == 0, $"kalan efekt {FxOmur.Aktif}");
+        GD.Print(hata == 0 ? "[OTO-TEST] BAŞARILI" : $"[OTO-TEST] HATA: {hata} denetim tutmadı");
+        GetTree().Quit(hata == 0 ? 0 : 1);
     }
 
     /// --skill-animasyon: Mixamo skill klipleri (0.82.0). Her sınıfın insan ve elf karakteri yan yana; yetenekler.yaml'da
