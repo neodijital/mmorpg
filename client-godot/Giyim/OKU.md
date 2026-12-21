@@ -135,7 +135,7 @@ işaretleri takar ve önden/yandan çeker (işaretler yalnız bu testte var).
 - Stil: çelik + ince altın işleme (sade). Büyücü/Şifacı kumaş-deri cübbe; eklem dosyalarında `etek` (insan büyücü 0.4, elf büyücü 0.38, insan şifacı 0.3, elf şifacı 0.45).
 - Savaşçı kaynağı `68c95b6^:Karakterler/savasci_elf.glb`.
 
-## Unique setler: Valor, Titan, Dragonlord (0.126.0)
+## Unique setler: Valor (0.126.0), Titan ve Dragonlord (0.127.0)
 - Model adları `zirh_valor`, `zirh_titan`, `zirh_dragonlord` (dosya `zirh_<set>_<sınıf>_<ırk>.glb`, 24 model). Bu setlerde miğfer/eldiven/çizme eşyası yok:
   `CharacterGear.OwnExtremities` ile boş eldiven/çizme yuvası zırhın kendi el/ayağını gösterir, başka set takılınca o bölge kesilir. Baş her zaman karakterin.
 - Renk: Valor beyaz-altın + kraliyet mavisi (ikon `#4a7fe0`), Titan koyu bronz + eski altın (`#b8864b`), Dragonlord siyah + kor (`#ff5a1a`).
