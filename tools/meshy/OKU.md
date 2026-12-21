@@ -456,3 +456,21 @@ Normal haritası olan karakter/zırh oyunda `Stil/toon_ayrinti.gdshader` ile çi
 4. `--import` sonrası çıkan .jpg.import dosyalarında `compress/mode=2`, `_normal` olanda ayrıca `compress/normal_map=1`; yeniden `--import`.
 
 Doku klasöründe `*basecolor*`, `*normal*`, `*metallic*`, `*roughness*` adları aranır. Deneme: `--oto-test --giyim-vitrin=...`.
+
+### Yüksek detaylı kopyadan kabartma (`zirh_yont.py`, 0.137.0)
+
+Tripo kaynağı düşük üçgenliyse (Gümüş Plaka: 20 bin) aktarılacak ayrıntı yoktur. Betik kaynağı Blender'da ~7,6 milyon
+üçgene böler, plaka kenarlarını, oymaları, perçinleri ve zincir halkalarını gerçek yüzey olarak yontar, sonra normal ve
+temas gölgesi (AO) haritasını oyun modelinin UV'sine pişirir. Yüksek kopya oyuna girmez; kredi harcamaz (~1,5 dk, 4 çekirdek).
+
+```
+pip install bpy numpy scipy pillow
+python tripo_karakter.py -- <kaynak.fbx> <basecolor> statik.glb 12000 1.85 ayar.json      # oyun modeliyle aynı UV
+python zirh_yont.py -- <kaynak.fbx> statik.glb <basecolor> cikti/ [--onizleme=yuksek.png]
+python doku_ayrinti.py client-godot/Giyim/<model>.glb cikti/ --guncelle                   # renk ve metal kalır
+```
+
+- Üçgen sayısı ve dönüş `tripo_karakter.py` ile üretilen oyun modelininkiyle aynı verilmeli, yoksa UV tutmaz.
+- `--guncelle` ORM'nin R kanalına AO koyar; `toon_ayrinti.gdshader` bunu okur (AO'suz modelde R = 1, görünüm değişmez).
+- `--oyma`, `--kenar`, `--cekic`: oyma/perçin derinliği, plaka dudağı, çekiç izi. Uygulanan tek model şimdilik
+  `zirh_kara_plaka_savasci.glb` (insan Savaşçı).
