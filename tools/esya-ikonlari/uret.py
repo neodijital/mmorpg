@@ -9,7 +9,8 @@ Kullanım (depo kökünden):
 Eşlemesi olmayan eşya atlanır ve uyarı yazılır.
 3B modeli olan silah (esyalar.yaml "model:", yer tutucu yay hariç) her zaman atlanır: ikonu modelden çizilir
 (godot --path client-godot -- --oto-test --silah-ikon), üstüne sembol yazılmaz.
-Aynı şekilde Giyim/ klasöründe modeli olan zırh, kask, eldiven ve çizme de atlanır (--oto-test --zirh-ikon).
+Aynı şekilde Giyim/ klasöründe modeli olan zırh, kask, eldiven ve çizme de atlanır (--oto-test --zirh-ikon); esleme.yaml
+model_ikonu bölümündekiler de (modeli yok, ikonu bir set modelinin boyanmışı).
 Gerekenler: Python 3 + PyYAML + Pillow, Node.js + Playwright (Chromium).
 """
 import json, os, subprocess, sys, tempfile
@@ -64,9 +65,10 @@ def main(icon_dir, only_missing=False, only_sources=False, only=None):
     gr = esleme['gruplar']
     items = yaml.safe_load(open(os.path.join(ROOT, 'server', 'data', 'esyalar.yaml'), encoding='utf-8'))['esyalar']
     jobs = []
+    boyali = esleme.get('model_ikonu') or {}
     for it in items:
         kod = it['kod']
-        if model_ikonlu(it):
+        if model_ikonlu(it) or kod in boyali:
             continue
         m = esleme['esyalar'].get(kod)
         if not m:

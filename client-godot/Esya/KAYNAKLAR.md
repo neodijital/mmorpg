@@ -12,16 +12,11 @@ bazılarına köşede küçük bir ikinci ikon (rozet) kondu. Üretim aracı ve 
 
 | Yazar | Sayfa | Kullanılan ikon sayısı |
 |---|---|---|
-| Caro Asercion | — | 2 |
-| DarkZaitzev | http://darkzaitzev.deviantart.com | 1 |
-| Delapouite | https://delapouite.com | 43 |
-| Kier Heyl | — | 1 |
-| Lorc | https://lorcblog.blogspot.com | 60 |
-| Lucas | — | 3 |
-| Sbed | https://opengameart.org/content/95-game-icons | 1 |
-| Skoll | — | 4 |
-| Sparker | http://citizenparker.com | 1 |
-| Willdabeast | http://wjbstories.blogspot.com | 1 |
+| Caro Asercion | — | 1 |
+| Delapouite | https://delapouite.com | 26 |
+| Lorc | https://lorcblog.blogspot.com | 37 |
+| Lucas | — | 2 |
+| Skoll | — | 3 |
 
 Lisans metni: https://creativecommons.org/licenses/by/3.0/legalcode
 
@@ -39,32 +34,14 @@ Lisans metni: https://creativecommons.org/licenses/by/3.0/legalcode
 | Dev Mana İksiri | `dev_mana_iksiri.png` | [fizzing-flask](https://game-icons.net/1x1/lorc/fizzing-flask.html) (Lorc) |  |
 | Twigbow | `egitim_yayi.png` | [pocket-bow](https://game-icons.net/1x1/lorc/pocket-bow.html) (Lorc) |  |
 | Huntbow | `avci_yayi.png` | [bow-arrow](https://game-icons.net/1x1/delapouite/bow-arrow.html) (Delapouite) |  |
-| Kumaş Zırh | `kumas_zirh.png` | [shirt](https://game-icons.net/1x1/lucasms/shirt.html) (Lucas) |  |
-| Kumaş Cübbe | `kumas_cubbe.png` | [kimono](https://game-icons.net/1x1/delapouite/kimono.html) (Delapouite) |  |
-| Deri Zırh | `deri_zirh.png` | [leather-vest](https://game-icons.net/1x1/lorc/leather-vest.html) (Lorc) |  |
-| Büyülü Cübbe | `buyulu_cubbe.png` | [travel-dress](https://game-icons.net/1x1/delapouite/travel-dress.html) (Delapouite) |  |
-| Zincir Zırh | `zincir_zirh.png` | [chain-mail](https://game-icons.net/1x1/willdabeast/chain-mail.html) (Willdabeast) |  |
-| Gölge Yeleği | `golge_yelegi.png` | [ninja-armor](https://game-icons.net/1x1/delapouite/ninja-armor.html) (Delapouite) |  |
-| Bilge Cübbesi | `bilge_cubbesi.png` | [roman-toga](https://game-icons.net/1x1/delapouite/roman-toga.html) (Delapouite) |  |
-| Deri Kask | `deri_kask.png` | [helmet](https://game-icons.net/1x1/sbed/helmet.html) (Sbed) |  |
-| Deri Eldiven | `deri_eldiven.png` | [gloves](https://game-icons.net/1x1/delapouite/gloves.html) (Delapouite) |  |
-| Deri Çizme | `deri_cizme.png` | [leather-boot](https://game-icons.net/1x1/lorc/leather-boot.html) (Lorc) |  |
-| Demir Kask | `demir_kask.png` | [gauls-helm](https://game-icons.net/1x1/delapouite/gauls-helm.html) (Delapouite) |  |
-| Demir Eldiven | `demir_eldiven.png` | [gauntlet](https://game-icons.net/1x1/delapouite/gauntlet.html) (Delapouite) |  |
-| Demir Çizme | `demir_cizme.png` | [boot-stomp](https://game-icons.net/1x1/lorc/boot-stomp.html) (Lorc) |  |
 | Bakır Yüzük | `bakir_yuzuk.png` | [ring](https://game-icons.net/1x1/delapouite/ring.html) (Delapouite) |  |
 | Gümüş Yüzük | `gumus_yuzuk.png` | [swirl-ring](https://game-icons.net/1x1/lorc/swirl-ring.html) (Lorc) |  |
 | Bakır Küpe | `bakir_kupe.png` | [pearl-earring](https://game-icons.net/1x1/delapouite/pearl-earring.html) (Delapouite) |  |
 | Gümüş Küpe | `gumus_kupe.png` | [heart-earrings](https://game-icons.net/1x1/delapouite/heart-earrings.html) (Delapouite) |  |
 | Deri Kemer | `deri_kemer.png` | [belt](https://game-icons.net/1x1/lucasms/belt.html) (Lucas) |  |
 | Bakır Kolye | `bakir_kolye.png` | [necklace](https://game-icons.net/1x1/lucasms/necklace.html) (Lucas) |  |
-| Domuz Derisi Eldiven | `domuz_derisi_eldiven.png` | [gloves](https://game-icons.net/1x1/delapouite/gloves.html) (Delapouite) | [boar-tusks](https://game-icons.net/1x1/lorc/boar-tusks.html) (Lorc) |
-| Kurt Postu Zırh | `kurt_postu_zirh.png` | [fur-shirt](https://game-icons.net/1x1/delapouite/fur-shirt.html) (Delapouite) |  |
-| Örümcek Ağı Eldiveni | `ag_eldiven.png` | [gloves](https://game-icons.net/1x1/delapouite/gloves.html) (Delapouite) | [spider-web](https://game-icons.net/1x1/lorc/spider-web.html) (Lorc) |
 | Gravestring | `gulyabani_yayi.png` | [bow-arrow](https://game-icons.net/1x1/delapouite/bow-arrow.html) (Delapouite) | [triple-claws](https://game-icons.net/1x1/lorc/triple-claws.html) (Lorc) |
-| Taş Kalkan Zırhı | `tas_kalkan_zirhi.png` | [armoured-shell](https://game-icons.net/1x1/lorc/armoured-shell.html) (Lorc) |  |
 | Duskwing | `gece_yayi.png` | [pocket-bow](https://game-icons.net/1x1/lorc/pocket-bow.html) (Lorc) |  |
-| Demir Kubbe Miğfer | `tepegoz_migferi.png` | [warlord-helmet](https://game-icons.net/1x1/caro-asercion/warlord-helmet.html) (Caro Asercion) |  |
 | Gümüş Nal Kolye | `tulpar_nali_kolye.png` | [horseshoe](https://game-icons.net/1x1/delapouite/horseshoe.html) (Delapouite) |  |
 | Yılan Pulu Küpe | `sahmeran_kupesi.png` | [drop-earrings](https://game-icons.net/1x1/delapouite/drop-earrings.html) (Delapouite) | [snake](https://game-icons.net/1x1/lorc/snake.html) (Lorc) |
 | Dev Kemik Yüzük | `tepegoz_yuzugu.png` | [skull-ring](https://game-icons.net/1x1/lorc/skull-ring.html) (Lorc) |  |
@@ -174,69 +151,34 @@ Lisans metni: https://creativecommons.org/licenses/by/3.0/legalcode
 | Zümrütlü Göksel Kolye | `zumrut_goksel_kolye.png` | [gem-necklace](https://game-icons.net/1x1/lorc/gem-necklace.html) (Lorc) | [emerald](https://game-icons.net/1x1/lorc/emerald.html) (Lorc) |
 | Safirli Göksel Kolye | `safir_goksel_kolye.png` | [gem-necklace](https://game-icons.net/1x1/lorc/gem-necklace.html) (Lorc) | [saphir](https://game-icons.net/1x1/lorc/saphir.html) (Lorc) |
 | Kehribarlı Göksel Kolye | `kehribar_goksel_kolye.png` | [gem-necklace](https://game-icons.net/1x1/lorc/gem-necklace.html) (Lorc) | [amber-mosquito](https://game-icons.net/1x1/delapouite/amber-mosquito.html) (Delapouite) |
-| Tavşan Kürkü Çizme | `tavsan_kurku_cizme.png` | [fur-boot](https://game-icons.net/1x1/delapouite/fur-boot.html) (Delapouite) |  |
-| Tilki Kürkü Başlık | `tilki_kurku_baslik.png` | [fox-head](https://game-icons.net/1x1/lorc/fox-head.html) (Lorc) |  |
 | Thornshot | `haydut_yayi.png` | [pocket-bow](https://game-icons.net/1x1/lorc/pocket-bow.html) (Lorc) |  |
-| Ayı Pençesi Eldiven | `ayi_pencesi_eldiven.png` | [steel-claws](https://game-icons.net/1x1/lorc/steel-claws.html) (Lorc) |  |
-| Sürü Lideri Postu | `suru_lideri_postu.png` | [fur-shirt](https://game-icons.net/1x1/delapouite/fur-shirt.html) (Delapouite) | [wolf-head](https://game-icons.net/1x1/lorc/wolf-head.html) (Lorc) |
 | Kurt Dişi Kolye | `kurt_disi_kolye.png` | [primitive-necklace](https://game-icons.net/1x1/delapouite/primitive-necklace.html) (Delapouite) |  |
 | Reis Kemeri | `reis_kemeri.png` | [belt-buckles](https://game-icons.net/1x1/lorc/belt-buckles.html) (Lorc) |  |
 | Goblin Dişi Küpe | `goblin_disi_kupe.png` | [tooth](https://game-icons.net/1x1/lorc/tooth.html) (Lorc) |  |
-| Okçu Eldiveni | `okcu_eldiveni.png` | [fist](https://game-icons.net/1x1/lorc/fist.html) (Lorc) | [arrowhead](https://game-icons.net/1x1/lorc/arrowhead.html) (Lorc) |
-| Kara Ayı Postu | `kara_ayi_postu.png` | [fur-shirt](https://game-icons.net/1x1/delapouite/fur-shirt.html) (Delapouite) | [bear-face](https://game-icons.net/1x1/sparker/bear-face.html) (Sparker) |
 | Arı İğnesi Yüzük | `ari_ignesi_yuzuk.png` | [ring](https://game-icons.net/1x1/delapouite/ring.html) (Delapouite) | [bee](https://game-icons.net/1x1/lorc/bee.html) (Lorc) |
-| Şaman Başlığı | `saman_basligi.png` | [warlock-hood](https://game-icons.net/1x1/delapouite/warlock-hood.html) (Delapouite) | [totem-mask](https://game-icons.net/1x1/lorc/totem-mask.html) (Lorc) |
-| Ağaç Kabuğu Zırh | `agac_kabugu_zirh.png` | [turtle-shell](https://game-icons.net/1x1/lorc/turtle-shell.html) (Lorc) | [oak](https://game-icons.net/1x1/lorc/oak.html) (Lorc) |
 | Yosun Kolye | `yosun_kolye.png` | [tribal-pendant](https://game-icons.net/1x1/delapouite/tribal-pendant.html) (Delapouite) |  |
-| Goblin Kralı Tacı | `goblin_krali_taci.png` | [crown](https://game-icons.net/1x1/lorc/crown.html) (Lorc) |  |
 | Kral Mührü Yüzük | `kral_muhru_yuzuk.png` | [wax-seal](https://game-icons.net/1x1/lorc/wax-seal.html) (Lorc) |  |
-| Kurbağa Derisi Çizme | `kurbaga_derisi_cizme.png` | [rubber-boot](https://game-icons.net/1x1/delapouite/rubber-boot.html) (Delapouite) | [frog](https://game-icons.net/1x1/lorc/frog.html) (Lorc) |
 | Kan Emici Yüzük | `kan_emici_yuzuk.png` | [frozen-ring](https://game-icons.net/1x1/delapouite/frozen-ring.html) (Delapouite) |  |
-| Kertenkele Pulu Eldiven | `kertenkele_pulu_eldiven.png` | [evil-hand](https://game-icons.net/1x1/lorc/evil-hand.html) (Lorc) |  |
-| Zombi Bezi Cübbe | `zombi_bezi_cubbe.png` | [poncho](https://game-icons.net/1x1/delapouite/poncho.html) (Delapouite) |  |
-| Yılan Derisi Yelek | `yilan_derisi_yelek.png` | [leather-vest](https://game-icons.net/1x1/lorc/leather-vest.html) (Lorc) | [snake](https://game-icons.net/1x1/lorc/snake.html) (Lorc) |
 | Trol Derisi Kemer | `trol_derisi_kemer.png` | [belt-armor](https://game-icons.net/1x1/delapouite/belt-armor.html) (Delapouite) |  |
 | Trol Dişi Kolye | `trol_disi_kolye.png` | [fangs](https://game-icons.net/1x1/skoll/fangs.html) (Skoll) |  |
-| Sis Cübbesi | `sis_cubbesi.png` | [hooded-figure](https://game-icons.net/1x1/darkzaitzev/hooded-figure.html) (DarkZaitzev) |  |
 | Sis Küpesi | `sis_kupesi.png` | [pearl-earring](https://game-icons.net/1x1/delapouite/pearl-earring.html) (Delapouite) |  |
-| Akbaba Tüyü Başlık | `akbaba_tuyu_baslik.png` | [bird-mask](https://game-icons.net/1x1/lorc/bird-mask.html) (Lorc) |  |
 | Venomarc | `akrep_yayi.png` | [bow-arrow](https://game-icons.net/1x1/delapouite/bow-arrow.html) (Delapouite) | [scorpion-tail](https://game-icons.net/1x1/lorc/scorpion-tail.html) (Lorc) |
-| Ork Deri Eldiven | `ork_deri_eldiven.png` | [fist](https://game-icons.net/1x1/skoll/fist.html) (Skoll) |  |
-| Solucan Derisi Çizme | `solucan_derisi_cizme.png` | [sticky-boot](https://game-icons.net/1x1/delapouite/sticky-boot.html) (Delapouite) |  |
 | Harpi Tüyü Kolye | `harpi_tuyu_kolye.png` | [feather-necklace](https://game-icons.net/1x1/delapouite/feather-necklace.html) (Delapouite) |  |
-| Akrep Kabuğu Zırh | `akrep_kabugu_zirh.png` | [beetle-shell](https://game-icons.net/1x1/lorc/beetle-shell.html) (Lorc) | [scorpion-tail](https://game-icons.net/1x1/lorc/scorpion-tail.html) (Lorc) |
 | Zehir Yüzüğü | `zehir_yuzugu.png` | [globe-ring](https://game-icons.net/1x1/delapouite/globe-ring.html) (Delapouite) | [poison-bottle](https://game-icons.net/1x1/lorc/poison-bottle.html) (Lorc) |
-| Savaş Beyi Miğferi | `savas_beyi_migferi.png` | [horned-helm](https://game-icons.net/1x1/lorc/horned-helm.html) (Lorc) |  |
 | Savaş Beyi Kemeri | `savas_beyi_kemeri.png` | [belt-armor](https://game-icons.net/1x1/delapouite/belt-armor.html) (Delapouite) | [horned-helm](https://game-icons.net/1x1/lorc/horned-helm.html) (Lorc) |
-| Kül Postu Çizme | `kul_postu_cizme.png` | [metal-boot](https://game-icons.net/1x1/delapouite/metal-boot.html) (Delapouite) | [fire-ring](https://game-icons.net/1x1/lorc/fire-ring.html) (Lorc) |
-| Semender Derisi Eldiven | `semender_derisi_eldiven.png` | [metal-hand](https://game-icons.net/1x1/lorc/metal-hand.html) (Lorc) | [fire-ring](https://game-icons.net/1x1/lorc/fire-ring.html) (Lorc) |
 | Kükürt Yüzüğü | `kukurt_yuzugu.png` | [ring](https://game-icons.net/1x1/delapouite/ring.html) (Delapouite) | [fire-ring](https://game-icons.net/1x1/lorc/fire-ring.html) (Lorc) |
 | Kömür Taşı Kemer | `komur_tasi_kemer.png` | [belt](https://game-icons.net/1x1/lucasms/belt.html) (Lucas) | [fire-ring](https://game-icons.net/1x1/lorc/fire-ring.html) (Lorc) |
 | Gece Kanadı Küpe | `gece_kanadi_kupe.png` | [drop-earrings](https://game-icons.net/1x1/delapouite/drop-earrings.html) (Delapouite) | [fire-ring](https://game-icons.net/1x1/lorc/fire-ring.html) (Lorc) |
-| Semender Pulu Zırh | `semender_pulu_zirh.png` | [layered-armor](https://game-icons.net/1x1/lorc/layered-armor.html) (Lorc) | [fire-ring](https://game-icons.net/1x1/lorc/fire-ring.html) (Lorc) |
 | Kor Taşı Kolye | `kor_tasi_kolye.png` | [necklace](https://game-icons.net/1x1/lucasms/necklace.html) (Lucas) | [fire-ring](https://game-icons.net/1x1/lorc/fire-ring.html) (Lorc) |
-| Ustabaşı Miğferi | `ustabasi_migferi.png` | [black-knight-helm](https://game-icons.net/1x1/delapouite/black-knight-helm.html) (Delapouite) | [fire-ring](https://game-icons.net/1x1/lorc/fire-ring.html) (Lorc) |
 | Ocak Mührü Yüzük | `ocak_muhru_yuzuk.png` | [ring](https://game-icons.net/1x1/delapouite/ring.html) (Delapouite) | [fire-ring](https://game-icons.net/1x1/lorc/fire-ring.html) (Lorc) |
-| Magma Kabuğu Zırh | `magma_kabugu_zirh.png` | [plastron](https://game-icons.net/1x1/lorc/plastron.html) (Lorc) | [fire-ring](https://game-icons.net/1x1/lorc/fire-ring.html) (Lorc) |
 | Obsidarc | `kara_cam_yayi.png` | [lightning-bow](https://game-icons.net/1x1/lorc/lightning-bow.html) (Lorc) | [fire-ring](https://game-icons.net/1x1/lorc/fire-ring.html) (Lorc) |
 | Tazı Dişi Küpe | `tazi_disi_kupe.png` | [drop-earrings](https://game-icons.net/1x1/delapouite/drop-earrings.html) (Delapouite) | [fire-ring](https://game-icons.net/1x1/lorc/fire-ring.html) (Lorc) |
-| Kül Cadısı Şapkası | `kul_cadisi_sapkasi.png` | [tiara](https://game-icons.net/1x1/delapouite/tiara.html) (Delapouite) | [fire-ring](https://game-icons.net/1x1/lorc/fire-ring.html) (Lorc) |
-| Magma Derisi Çizme | `magma_derisi_cizme.png` | [metal-boot](https://game-icons.net/1x1/delapouite/metal-boot.html) (Delapouite) | [fire-ring](https://game-icons.net/1x1/lorc/fire-ring.html) (Lorc) |
-| Kara Cam Yelek | `kara_cam_yelek.png` | [spiked-shoulder-armor](https://game-icons.net/1x1/delapouite/spiked-shoulder-armor.html) (Delapouite) | [fire-ring](https://game-icons.net/1x1/lorc/fire-ring.html) (Lorc) |
 | Lav Damlası Kolye | `lav_damlasi_kolye.png` | [necklace](https://game-icons.net/1x1/lucasms/necklace.html) (Lucas) | [fire-ring](https://game-icons.net/1x1/lorc/fire-ring.html) (Lorc) |
-| Kor Tacı | `kor_taci.png` | [tiara](https://game-icons.net/1x1/delapouite/tiara.html) (Delapouite) | [fire-ring](https://game-icons.net/1x1/lorc/fire-ring.html) (Lorc) |
 | Kor Kemeri | `kor_kemeri.png` | [belt](https://game-icons.net/1x1/lucasms/belt.html) (Lucas) | [fire-ring](https://game-icons.net/1x1/lorc/fire-ring.html) (Lorc) |
-| Alev Oku Eldiveni | `alev_oku_eldiveni.png` | [metal-hand](https://game-icons.net/1x1/lorc/metal-hand.html) (Lorc) | [fire-ring](https://game-icons.net/1x1/lorc/fire-ring.html) (Lorc) |
 | Cin Ateşi Yüzüğü | `cin_atesi_yuzugu.png` | [ring](https://game-icons.net/1x1/delapouite/ring.html) (Delapouite) | [fire-ring](https://game-icons.net/1x1/lorc/fire-ring.html) (Lorc) |
 | Kara Kanat Kolye | `kara_kanat_kolye.png` | [necklace](https://game-icons.net/1x1/lucasms/necklace.html) (Lucas) | [fire-ring](https://game-icons.net/1x1/lorc/fire-ring.html) (Lorc) |
-| Komutan Plaka Zırhı | `komutan_plaka_zirhi.png` | [layered-armor](https://game-icons.net/1x1/lorc/layered-armor.html) (Lorc) | [fire-ring](https://game-icons.net/1x1/lorc/fire-ring.html) (Lorc) |
-| Alev Cübbesi | `alev_cubbesi.png` | [wing-cloak](https://game-icons.net/1x1/lorc/wing-cloak.html) (Lorc) | [fire-ring](https://game-icons.net/1x1/lorc/fire-ring.html) (Lorc) |
 | Lav Taşı Küpe | `lav_tasi_kupe.png` | [drop-earrings](https://game-icons.net/1x1/delapouite/drop-earrings.html) (Delapouite) | [fire-ring](https://game-icons.net/1x1/lorc/fire-ring.html) (Lorc) |
-| Yavru Pulu Eldiven | `yavru_pulu_eldiven.png` | [metal-hand](https://game-icons.net/1x1/lorc/metal-hand.html) (Lorc) | [fire-ring](https://game-icons.net/1x1/lorc/fire-ring.html) (Lorc) |
-| Kor Miğferi | `kor_migferi.png` | [black-knight-helm](https://game-icons.net/1x1/delapouite/black-knight-helm.html) (Delapouite) | [fire-ring](https://game-icons.net/1x1/lorc/fire-ring.html) (Lorc) |
-| Alev Tüyü Başlık | `alev_tuyu_baslik.png` | [elf-helmet](https://game-icons.net/1x1/kier-heyl/elf-helmet.html) (Kier Heyl) | [fire-ring](https://game-icons.net/1x1/lorc/fire-ring.html) (Lorc) |
 | Volkan Kemeri | `volkan_kemeri.png` | [belt](https://game-icons.net/1x1/lucasms/belt.html) (Lucas) | [fire-ring](https://game-icons.net/1x1/lorc/fire-ring.html) (Lorc) |
-| General Yeleği | `general_yelegi.png` | [spiked-shoulder-armor](https://game-icons.net/1x1/delapouite/spiked-shoulder-armor.html) (Delapouite) | [fire-ring](https://game-icons.net/1x1/lorc/fire-ring.html) (Lorc) |
 | Kor Kalbi Kolye | `kor_kalbi_kolye.png` | [necklace](https://game-icons.net/1x1/lucasms/necklace.html) (Lucas) | [fire-ring](https://game-icons.net/1x1/lorc/fire-ring.html) (Lorc) |
 | Kadim Kor Yüzüğü | `kadim_kor_yuzugu.png` | [ring](https://game-icons.net/1x1/delapouite/ring.html) (Delapouite) | [fire-ring](https://game-icons.net/1x1/lorc/fire-ring.html) (Lorc) |
 | İblis Boynuzu Küpe | `iblis_boynuzu_kupe.png` | [drop-earrings](https://game-icons.net/1x1/delapouite/drop-earrings.html) (Delapouite) | [fire-ring](https://game-icons.net/1x1/lorc/fire-ring.html) (Lorc) |

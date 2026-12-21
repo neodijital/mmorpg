@@ -4283,6 +4283,35 @@ public partial class DevAutomation : Node
             if (ms.Success) cs = ms.Groups[1].Value;
         }
         Flush();
+        // Modeli olmayan zırh/kask/eldiven/çizme (Yavuz, 21.12.2026: düz simgeli "basit eşya" kalmasın): esleme.yaml
+        // model_ikonu bölümündeki set modelinden (taban, sınıf) çizilir ve eşyanın rengine boyanır.
+        var tint = new System.Collections.Generic.Dictionary<string, Color>();
+        {
+            var tur = new System.Collections.Generic.Dictionary<string, string>();
+            string ck2 = null;
+            foreach (var raw in System.IO.File.ReadAllLines(yaml))
+            {
+                var line = raw.Split('#')[0];
+                var mk = rxKod.Match(line);
+                if (mk.Success && line.TrimStart().StartsWith("- ")) ck2 = mk.Groups[1].Value;
+                var mt = rxTur.Match(line);
+                if (mt.Success && ck2 != null) tur[ck2] = mt.Groups[1].Value;
+            }
+            string esleme = ProjectSettings.GlobalizePath("res://") + "../tools/esya-ikonlari/esleme.yaml";
+            var rx = new System.Text.RegularExpressions.Regex(
+                @"^\s+(\w+):\s*\{\s*taban:\s*(\w+),\s*sinif:\s*(\w+),\s*renk:\s*""(#[0-9a-fA-F]{6})""");
+            bool inSec = false;
+            foreach (var raw in System.IO.File.ReadAllLines(esleme))
+            {
+                if (raw.StartsWith("model_ikonu:")) { inSec = true; continue; }
+                if (inSec && raw.Length > 0 && !char.IsWhiteSpace(raw[0]) && raw[0] != '#') inSec = false;
+                if (!inSec) continue;
+                var m = rx.Match(raw);
+                if (!m.Success || !tur.TryGetValue(m.Groups[1].Value, out var t2)) continue;
+                list.Add((m.Groups[1].Value, t2, t2 + "_" + m.Groups[2].Value, m.Groups[3].Value));
+                tint[m.Groups[1].Value] = new Color(m.Groups[4].Value);
+            }
+        }
         string[] only = null;
         foreach (var a in OS.GetCmdlineUserArgs())
             if (a.StartsWith("--sadece=")) only = a.Substring(9).Split(',');
@@ -4337,7 +4366,10 @@ public partial class DevAutomation : Node
             if (src == null) { GD.Print($"[OTO-TEST] ikon {kod} ({model}): model yok, atlandı"); continue; }
             var root = ResourceLoader.Load<PackedScene>(CharacterView.GearDir + src + ".glb").Instantiate<Node3D>();
             vp.AddChild(root);
-            Stil.Uygula(root, Stil.Tur.Karakter);
+            // Boya (model_ikonu): gümüş tabanın açık gri dokusu eşya rengiyle çarpılır; renk biraz açılır ki koyulaşmasın.
+            Color? boya = tint.TryGetValue(kod, out var tc)
+                ? new Color(Mathf.Min(tc.R * 1.5f, 1f), Mathf.Min(tc.G * 1.5f, 1f), Mathf.Min(tc.B * 1.5f, 1f)) : null;
+            Stil.Uygula(root, Stil.Tur.Karakter, boya);
             var holder = new Node3D();
             vp.AddChild(holder);
             // Bölge: iskeletli mesh'lerin köşeleri baskın kemiğe göre seçilir, iskeletsiz statik kopya olarak çizilir.
