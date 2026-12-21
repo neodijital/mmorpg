@@ -648,11 +648,18 @@ public partial class CharacterView
             mi.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
             for (int i = 0; i < mi.Mesh.GetSurfaceCount(); i++)
             {
-                var tex = (mi.Mesh.SurfaceGetMaterial(i) as BaseMaterial3D)?.AlbedoTexture;
+                var src = mi.Mesh.SurfaceGetMaterial(i) as BaseMaterial3D;
+                var tex = src?.AlbedoTexture;
                 _weaponShader ??= ResourceLoader.Load<Shader>(WeaponDir + "silah.gdshader");
                 if (_weaponShader == null) return;
                 var m = new ShaderMaterial { Shader = _weaponShader };
                 if (tex != null) m.SetShaderParameter("albedo_tex", tex);
+                if (src?.NormalTexture != null)
+                {
+                    m.SetShaderParameter("normal_tex", src.NormalTexture);
+                    if (src.RoughnessTexture != null) m.SetShaderParameter("orm_tex", src.RoughnessTexture);
+                    m.SetShaderParameter("ayrinti", 1f);
+                }
                 m.SetShaderParameter("tint", color);
                 m.SetShaderParameter("glow", glow);
                 m.SetShaderParameter("tint_mix", tinted ? 1.0f : 0.0f);

@@ -434,6 +434,10 @@ public partial class CharacterView
                 var v = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
                 var nVar = arr[(int)Mesh.ArrayType.Normal];
                 var nrm = nVar.VariantType == Variant.Type.PackedVector3Array ? nVar.AsVector3Array() : null;
+                // Teğet de taşınır (kabartma haritası onsuz bozuk çizilir); aynalı yerleşimde bitanjant yönü döner.
+                var tVar = arr[(int)Mesh.ArrayType.Tangent];
+                var tan = tVar.VariantType == Variant.Type.PackedFloat32Array ? tVar.AsFloat32Array() : null;
+                if (tan != null && tan.Length != v.Length * 4) tan = null;
                 var bones = new int[v.Length * 4];
                 var weights = new float[v.Length * 4];
                 var nb = nodeXf.Basis.Inverse().Transposed();
@@ -442,6 +446,12 @@ public partial class CharacterView
                     var p = nodeXf * v[j];
                     v[j] = p;
                     if (nrm != null) nrm[j] = (nb * nrm[j]).Normalized();
+                    if (tan != null)
+                    {
+                        var t3 = (nodeXf.Basis * new Vector3(tan[j * 4], tan[j * 4 + 1], tan[j * 4 + 2])).Normalized();
+                        (tan[j * 4], tan[j * 4 + 1], tan[j * 4 + 2]) = (t3.X, t3.Y, t3.Z);
+                        if (flip) tan[j * 4 + 3] = -tan[j * 4 + 3];
+                    }
                     int b0 = 0, b1 = -1; float w0 = 0, w1 = 0;
                     for (int k = 0; k < seg.Count; k++)
                     {
@@ -459,7 +469,7 @@ public partial class CharacterView
                 }
                 arr[(int)Mesh.ArrayType.Vertex] = v;
                 if (nrm != null) arr[(int)Mesh.ArrayType.Normal] = nrm;
-                arr[(int)Mesh.ArrayType.Tangent] = default;
+                arr[(int)Mesh.ArrayType.Tangent] = tan != null ? tan : default(Variant);
                 arr[(int)Mesh.ArrayType.Bones] = bones;
                 arr[(int)Mesh.ArrayType.Weights] = weights;
                 if (flip)

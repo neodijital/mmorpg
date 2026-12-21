@@ -42,7 +42,7 @@ void fragment() {
 		NORMAL_MAP_DEPTH = normal_guc;
 		METALLIC = orm.b * metal_guc;
 		ROUGHNESS = clamp(orm.g, 0.25, 1.0);
-		SPECULAR = 0.25;
+		SPECULAR = 0.25 * (1.0 - smoothstep(0.55, 0.8, ROUGHNESS));   // mat kumaş göğü yansıtmasın: koyu ve doygun renk solar
 	} else {
 		ALBEDO *= 1.0 - 0.3 * orm.b * metal_guc;   // yansıma yokken gümüş bembeyaz görünmesin
 	}

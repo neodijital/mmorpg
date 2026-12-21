@@ -1,25 +1,29 @@
-# Oyundaki hafif zırhın yüksek detaylı kopyasını Blender'da (ekransız, işlemciyle) yontar ve kabartmasını oyun modelinin
-# UV'sine pişirir. Tripo kaynağı düşük üçgenliyse (ör. 20 bin; normal_pisir.py'nin istediği yüksek kaynak yoksa) kullanılır,
-# kredi harcamaz. Yüksek detaylı kopya yalnız pişirme sırasında bellekte durur, oyuna girmez.
-#   1. Kaynak, kenarları kaynatılıp alt bölmeyle ~1-4 milyon yüze çıkar (keskin plaka kenarları korunur).
-#   2. Yontma (gerçek köşe kaydırma, mm): plaka kenar ve dudakları belirginleşir; oyma, perçin ve zincir halkaları
-#      dokuda boyalı oldukları yere işlenir (renkle hizalı kalsın diye); metalde çok hafif çekiç izi.
-#      Süzgeçler doku üzerinde değil yüzey üzerinde çalışır: UV adacıklarının kenarında çizgi çıkmaz.
-#   3. Yüksek kopyanın normali ve temas gölgesi (AO) kendi UV'sine pişirilir, sonra düşük modelin teğet uzayına çevrilir.
-#      İki modelin UV'si aynı olduğu için ışın gerekmez: üst üste binen plakalarda yanlış katmana değen ışın lekesi çıkmaz.
-# Çıktı: <cikti>/d_normal.png, d_ao.png, d_oyuk.png (0,5 = düz, koyu = oyuk). Sonra doku_ayrinti.py --guncelle.
+# Oyundaki hafif modelin (zırh, karakter, silah) yüksek detaylı kopyasını Blender'da (ekransız, işlemciyle) yontar ve
+# kabartmasını oyun modelinin UV'sine aktarır. Kredi harcamaz; yüksek kopya yalnız bellekte durur, oyuna girmez.
+#   1. Kaynak (Tripo dosyası; yoksa oyun modelinin kendisi) kaynatılıp alt bölmeyle ~4 milyon yüze çıkar, keskin kenar korunur.
+#   2. Yontma (gerçek köşe kaydırma, mm): kenar ve kıvrımlar belirginleşir; oyma, perçin, dikiş ve zincir halkaları dokuda
+#      boyalı oldukları yere işlenir; metalde çok hafif çekiç izi. Süzgeçler doku üzerinde değil yüzey üzerinde çalışır:
+#      UV adacıklarının kenarında çizgi çıkmaz.
+#   3. Normal, temas gölgesi (AO), metal ve pürüzlülük UV'ye yazılır. Kaynak ile oyun modelinin UV'si aynı olduğu için ışın
+#      gerekmez (üst üste binen plakada yanlış katman lekesi olmaz); yön ve ölçek de UV eşleşmesinden bulunur.
+# Çıktı klasörü doku_ayrinti.py'ye verilir: d_basecolor (metalde boyalı parlama yumuşatılmış), d_normal, d_ao, d_oyuk,
+# d_metallic, d_roughness. Hepsini birden: kabartma_toplu.py.
 #
-# python zirh_yont.py -- <kaynak.fbx> <statik.glb> <renk.jpg> <cikti_klasoru> [--seviye=4] [--boyut=2048] [--don=-90]
-#        [--kenar=0.6] [--oyma=1.6] [--cekic=1.0] [--onizleme=x.png]
-#   statik.glb: tripo_karakter.py çıktısı (iskeletten önce, T-pozu; UV'si oyun modeliyle aynı olmalı)
+# python zirh_yont.py -- <kaynak.fbx|glb|-> <oyun ya da statik.glb> <renk.jpg|-> <cikti_klasoru> [--boyut=2048]
+#        [--notr=1] [--altin=0] [--bas=1] [--kenar=0.6] [--oyma=1.6] [--cekic=1] [--duzle=0.6] [--ton=0.66] [--onizleme=x.png]
+#   statik.glb: iskeletli modelde tripo_karakter.py çıktısı (kaynakla aynı poz). Kaynak "-": oyun modelinin kendisi.
+#   renk "-": glb'nin içindeki renk dokusu.   --notr: gri/gümüş yerin metalliği (kumaş giyside 0)
+#   --altin: altın sarısı yerin metalliği     --bas=0: başta metal yok (saç ve ten altın sanılmasın)
 import bpy, sys, math, os, time
 import numpy as np
 from PIL import Image
 from scipy import ndimage, sparse
+from scipy.spatial import cKDTree
 a = sys.argv[sys.argv.index('--') + 1:]
 opt = dict((x[2:] + '=1').split('=')[:2] for x in a if x.startswith('--'))
 SRC, LOW, RENK, OUT = [x for x in a if not x.startswith('--')][:4]
-SEV, N, DON = int(opt.get('seviye', 4)), int(opt.get('boyut', 2048)), float(opt.get('don', -90))
+N = int(opt.get('boyut', 2048))
+NOTR, ALTIN, BAS, DUZLE, TON = (float(opt.get(k, v)) for k, v in (('notr', 1), ('altin', 0), ('bas', 1), ('duzle', 0.6), ('ton', 0.66)))
 KENAR, OYMA, CEKIC = (float(opt.get(k, v)) for k, v in (('kenar', 0.6), ('oyma', 1.6), ('cekic', 1)))
 os.makedirs(OUT, exist_ok=True)
 t0 = time.time()
@@ -30,31 +34,45 @@ S = bpy.context.scene
 def tek(o):
     for q in S.objects: q.select_set(q == o)
     bpy.context.view_layer.objects.active = o
-def al(fn, path):
-    once = set(S.objects); fn(filepath=path)
-    ms = [o for o in S.objects if o not in once and o.type == 'MESH' and len(o.data.polygons) > 500]
-    for o in S.objects: o.select_set(o in ms)
-    bpy.context.view_layer.objects.active = ms[0]
-    if len(ms) > 1: bpy.ops.object.join()
-    o = bpy.context.view_layer.objects.active
+def al(path):
+    once = set(S.objects)
+    (bpy.ops.import_scene.fbx if path.lower().endswith('.fbx') else bpy.ops.import_scene.gltf)(filepath=path)
+    o = max((o for o in S.objects if o not in once and o.type == 'MESH'), key=lambda o: len(o.data.polygons))   # gövde
+    tek(o)
+    o.modifiers.clear()
     bpy.ops.object.parent_clear(type='CLEAR_KEEP_TRANSFORM')
+    bpy.ops.object.make_single_user(object=True, obdata=True)
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    uvs = o.data.uv_layers
+    if len(uvs) > 1: uvs.active = next((u for u in uvs if u.name.endswith('NewUVMap')), uvs[-1])   # Tripo yeniden dokulama
     return o
+def uvler(me):
+    x = np.empty(len(me.loops) * 2, np.float32); me.uv_layers.active.data.foreach_get('uv', x); return x.reshape(-1, 2)
+def koseler(me):
+    x = np.empty(len(me.loops), np.int32); me.loops.foreach_get('vertex_index', x); return x
 def gecis(x0, x1, x):
     t = np.clip((x - x0) / (x1 - x0), 0, 1); return t * t * (3 - 2 * t)
 def noktalar(me):
     p = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', p); return p.reshape(-1, 3)
 
 # ---------------------------------------------------------------- 1. alt bölme
-low = al(bpy.ops.import_scene.gltf, LOW)
-yuk = al(bpy.ops.import_scene.fbx, SRC)
-p = noktalar(yuk.data)
-r = math.radians(DON)
-p = p @ np.array([[math.cos(r), math.sin(r), 0], [-math.sin(r), math.cos(r), 0], [0, 0, 1]], np.float32)
-q = noktalar(low.data)
-k = np.ptp(q[:, 2]) / np.ptp(p[:, 2])
-p = (p - (p.max(0) + p.min(0)) / 2) * k + (q.max(0) + q.min(0)) / 2
-yuk.data.vertices.foreach_set('co', p.ravel())
+low = al(LOW)
+rk = next((n.image for m in low.data.materials if m and m.node_tree for n in m.node_tree.nodes
+           if n.type == 'TEX_IMAGE' and any(l.to_socket.name == 'Base Color' for l in n.outputs[0].links)), None)
+yuk = al(LOW if SRC == '-' else SRC)
+if SRC != '-':     # kaynağı oyun modeline oturt: aynı UV'deki köşelerden dönme + ölçek (Kabsch)
+    p, q = noktalar(yuk.data), noktalar(low.data)
+    uz, ix = cKDTree(uvler(yuk.data)).query(uvler(low.data))
+    ic = uz < 2e-3
+    a_, b_ = p[koseler(yuk.data)[ix[ic]]].astype(float), q[koseler(low.data)[ic]].astype(float)
+    ma, mb = a_.mean(0), b_.mean(0)
+    U, D, Vt = np.linalg.svd((b_ - mb).T @ (a_ - ma))
+    d = np.diag([1, 1, np.sign(np.linalg.det(U @ Vt))]); R = U @ d @ Vt
+    k = np.trace(np.diag(D) @ d) / ((a_ - ma) ** 2).sum()
+    hata = np.sqrt(((((a_ - ma) @ R.T) * k + mb - b_) ** 2).sum(1).mean()) / np.ptp(q, 0).max()
+    yaz('HIZALA eslesen %.2f hata %.4f' % (ic.mean(), hata))
+    if hata > 0.02 or ic.mean() < 0.5: sys.exit('Kaynak ile model tutmuyor (UV ya da poz farkli)')
+    yuk.data.vertices.foreach_set('co', (((p - ma) @ R.T) * k + mb).astype(np.float32).ravel())
 tek(yuk)
 bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
 bpy.ops.mesh.remove_doubles(threshold=2e-5)
@@ -71,20 +89,21 @@ kosi = (yn[pi[s[ilk[iki]]]] * yn[pi[s[ilk[iki] + 1]]]).sum(1)
 crease = np.zeros(len(me.edges), np.float32)
 crease[e[iki]] = np.clip((math.cos(math.radians(35)) - kosi) / 0.35, 0, 1) * 0.75
 crease[e[~iki]] = 1
+SEV = 0 if len(yn) > 4e5 else max(1, math.floor(math.log((4.2e6 if N > 1024 else 1.1e6) / (3 * len(yn)), 4)) + 1)
 ke = np.empty(len(me.edges) * 2, np.int32); me.edges.foreach_get('vertices', ke); ke = ke.reshape(-1, 2)
 kp = noktalar(me); uzun = np.sqrt(((kp[ke[:, 0]] - kp[ke[:, 1]]) ** 2).sum(1)) * 1000
 crease *= gecis(10, 22, uzun)      # kısa kenarlar perçin/çıkıntı: piramit değil yuvarlak olsun
 me.attributes.new('crease_edge', 'FLOAT', 'EDGE').data.foreach_set('value', crease)
-mod = yuk.modifiers.new('bol', 'SUBSURF'); mod.levels = mod.render_levels = SEV; mod.uv_smooth = 'NONE'
-bpy.ops.object.modifier_apply(modifier='bol')
+if SEV: mod = yuk.modifiers.new('bol', 'SUBSURF'); mod.levels = mod.render_levels = SEV; mod.uv_smooth = 'NONE'
+if SEV: bpy.ops.object.modifier_apply(modifier='bol')
 me = yuk.data
-yaz('KAYNAK', len(yn), 'ucgen; YUKSEK', len(me.polygons), 'yuz =', len(me.polygons) * 2, 'ucgen')
+yaz('KAYNAK', len(yn), 'ucgen; YUKSEK', len(me.polygons), 'yuz =', sum(f.loop_total - 2 for f in me.polygons), 'ucgen')
 
 # ---------------------------------------------------------------- 2. yontma
 nv, nl = len(me.vertices), len(me.loops)
-lv = np.empty(nl, np.int32); me.loops.foreach_get('vertex_index', lv)
-uv = np.empty(nl * 2, np.float32); me.uv_layers.active.data.foreach_get('uv', uv); uv = uv.reshape(-1, 2)
-im = bpy.data.images.load(os.path.abspath(RENK)); im.colorspace_settings.name = 'Non-Color'
+lv = koseler(me)
+uv = uvler(me)
+im = rk if RENK == '-' else bpy.data.images.load(os.path.abspath(RENK)); im.colorspace_settings.name = 'Non-Color'
 W, H = im.size
 c = np.empty(W * H * 4, np.float32); im.pixels.foreach_get(c); c = c.reshape(H, W, 4)[..., :3]
 def ornekle(uv):   # çift doğrusal
@@ -106,7 +125,12 @@ L = ren @ np.array([0.299, 0.587, 0.114], np.float32)
 ince = yumusat(np.log(L + 0.04), 1.2); orta = yumusat(ince, 5); genis = yumusat(orta, 12)
 Lg = np.exp(genis) - 0.04
 doygun = (ren.max(1) - ren.min(1)) / np.maximum(ren.max(1), 0.05)
-metal = yumusat(((1 - gecis(0.22, 0.42, doygun)) * gecis(0.14, 0.28, Lg)).astype(np.float32), 3)
+notr = NOTR * (1 - gecis(0.22, 0.42, doygun)) * gecis(0.14, 0.28, Lg)
+R_, G_, B_ = ren.T
+ton_ = 60 * (G_ - B_) / np.maximum(R_ - B_, 0.02) * (R_ >= G_) * (G_ >= B_)      # renk açısı: ten 10-28, altın 33-55
+altin = ALTIN * gecis(30, 36, ton_) * (1 - gecis(54, 60, ton_)) * gecis(0.38, 0.5, doygun) * gecis(0.2, 0.32, Lg)
+z = P[:, 2]; ust = z.min() + 0.83 * np.ptp(z)
+metal = yumusat((np.maximum(notr, altin) * (1 if BAS else z < ust)).astype(np.float32), 3)
 yaz('kose araligi %.2f mm, metal %.2f' % (adim, metal.mean()))
 d1, d2 = ince - orta, orta - genis
 # oyma/perçin/halka derinliği (mm): yerel karşıtlığa göre, tavanlı (boyalı gölge derin çukur olmasın)
@@ -126,36 +150,54 @@ h = yumusat(h.astype(np.float32), 0.8)
 me.vertices.foreach_set('co', (P + nrm * h[:, None] / 1000).ravel()); me.update()
 me.polygons.foreach_set('use_smooth', np.ones(len(me.polygons), bool))
 oyuk = np.clip(0.5 + 0.5 * (np.tanh(d1 * 2.6) * 0.6 + np.clip(egri, -2, 2) * 0.35), 0, 1)
+ayr = np.exp(ince) - np.exp(orta)                  # ince ayrıntı: açık yer parlak, çizik ve kir mat
+pur = np.clip(metal * (0.42 - 0.5 * ayr) + (1 - metal) * (0.85 - 0.6 * ayr) + 0.25 * (0.5 - oyuk), 0.25, 1)
+# metalde dokuya boyanmış geniş parlama ve gölge ortak tona çekilir (parlamayı oyundaki ışık yapar)
+kat = 1 + ((np.maximum(Lg, 0.05) / TON) ** (-DUZLE) - 1) * metal
 yaz('YONTULDU', 'derinlik mm: %5.2f .. %5.2f (yuzde 1-99)' % tuple(np.percentile(h, (1, 99))))
 
 # ---------------------------------------------------------------- 3. pişirme
+me.vertex_normals.foreach_get('vector', nv3 := np.empty(nv * 3, np.float32)); yn3 = nv3.reshape(-1, 3)
+uy, ly = [uv], [lv[:, None]]      # yazılacak noktalar: köşeler; alt bölünmeyen (seyrek) kaynakta kenar ortaları da
+if SEV == 0:
+    t3 = np.arange(nl).reshape(-1, 3)
+    for x_, y_ in ((0, 1), (1, 2), (2, 0)):
+        uy.append((uv[t3[:, x_]] + uv[t3[:, y_]]) / 2); ly.append(np.stack([lv[t3[:, x_]], lv[t3[:, y_]]], 1))
+def yay(deger, n):       # yüksek kopyanın köşe değerlerini dokuya yazar; boş kalan texel en yakın doludan
+    deger = deger.reshape(nv, -1)
+    say = np.zeros(n * n); x = np.zeros((n * n, deger.shape[1]))
+    for u_, l_ in zip(uy, ly):
+        ix = np.clip((u_[:, 1] * n).astype(np.int32), 0, n - 1) * n + np.clip((u_[:, 0] * n).astype(np.int32), 0, n - 1)
+        say += np.bincount(ix, minlength=n * n)
+        for i in range(deger.shape[1]): x[:, i] += np.bincount(ix, deger[l_, i].mean(1), n * n)
+    x /= np.maximum(say, 1)[:, None]
+    y = ndimage.distance_transform_edt((say == 0).reshape(n, n), return_distances=False, return_indices=True)
+    return x.reshape(n, n, -1)[y[0], y[1]].astype(np.float32)
+harita = {'d_normal': yay(yn3, N) * 0.5 + 0.5}
+for ad, d in (('d_oyuk', oyuk), ('d_metallic', metal), ('d_roughness', pur)): harita[ad] = yay(d, N // 2)[..., 0]
+kd = yay(kat, W)[..., 0] if W == H else None
+if kd is not None:
+    rd = c * kd[..., None]
+    harita['d_basecolor'] = np.where(rd > 0.75, 0.75 + (rd - 0.75) * 0.4, rd)
+yaz('HARITALAR')
 S.render.engine = 'CYCLES'; S.cycles.device = 'CPU'
-b = S.render.bake; b.margin = 8
+S.render.bake.margin = 8
 mh = bpy.data.materials.new('yuksek'); yuk.data.materials.clear(); yuk.data.materials.append(mh); mh.use_nodes = True
-at = me.color_attributes.new('oyuk', 'FLOAT_COLOR', 'POINT')
-at.data.foreach_set('color', np.stack([oyuk, oyuk, oyuk, np.ones(nv)], 1).astype(np.float32).ravel())
-nt = mh.node_tree; nt.nodes.clear()
-tn = nt.nodes.new('ShaderNodeTexImage')
-vc = nt.nodes.new('ShaderNodeVertexColor'); vc.layer_name = 'oyuk'
-em = nt.nodes.new('ShaderNodeEmission'); cik = nt.nodes.new('ShaderNodeOutputMaterial')
-nt.links.new(vc.outputs[0], em.inputs[0]); nt.links.new(em.outputs[0], cik.inputs[0])
+nt = mh.node_tree; tn = nt.nodes.new('ShaderNodeTexImage')
 w = bpy.data.worlds.new('w'); S.world = w; w.light_settings.distance = 0.06
 low.hide_render = True; tek(yuk); nt.nodes.active = tn
-harita = {}
-for ad, tip, n, ornek in (('d_normal', 'NORMAL', N, 4), ('d_ao', 'AO', N // 2, 24), ('d_oyuk', 'EMIT', N // 2, 1)):
-    g = bpy.data.images.new(ad, n, n, alpha=False, float_buffer=True); g.colorspace_settings.name = 'Non-Color'
-    tn.image = g; S.cycles.samples = ornek
-    bpy.ops.object.bake(type=tip, **({'normal_space': 'OBJECT', 'normal_r': 'POS_X', 'normal_g': 'POS_Y', 'normal_b': 'POS_Z'} if tip == 'NORMAL' else {}))
-    x = np.empty(n * n * 4, np.float32); g.pixels.foreach_get(x); harita[ad] = x.reshape(n, n, 4)[..., :3]
-    yaz('PISTI', ad, n)
+g = bpy.data.images.new('ao', N // 4, N // 4, alpha=False, float_buffer=True); g.colorspace_settings.name = 'Non-Color'
+tn.image = g; S.cycles.samples = 32
+bpy.ops.object.bake(type='AO')
+x = np.empty((N // 4) ** 2 * 4, np.float32); g.pixels.foreach_get(x); harita['d_ao'] = x.reshape(N // 4, N // 4, 4)[..., 0]
+yaz('PISTI d_ao')
 
 # düşük modelin teğet uzayı (MikkTSpace; Godot da bunu kullanır) dokuda taranır, yüksek kopyanın normali ona çevrilir
 lm = low.data; lm.calc_tangents()
 def dizi(ad, k):
     x = np.empty(len(lm.loops) * k, np.float32); lm.loops.foreach_get(ad, x); return x.reshape(-1, 3, k)
 ln, lt, ls = dizi('normal', 3), dizi('tangent', 3), dizi('bitangent_sign', 1)
-lu = np.empty(len(lm.loops) * 2, np.float32); lm.uv_layers.active.data.foreach_get('uv', lu)
-lu = lu.reshape(-1, 3, 2) * N - 0.5
+lu = uvler(lm).reshape(-1, 3, 2) * N - 0.5
 hn = harita['d_normal'] * 2 - 1
 cikti = np.zeros((N, N, 3), np.float32); dolu = np.zeros((N, N), bool)
 for t in range(len(lu)):
