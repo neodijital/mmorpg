@@ -13,7 +13,7 @@
 //   - Ağaç arası ışık huzmeleri (IsikHuzmesi.cs), glow (Orta'da hafif, Yüksek'te tam), zemin normal haritaları
 //     (Doga/arazi_ortak.gdshaderinc).
 //   - Havada süzülen bölge parçacıkları (HavaParcacik.cs): 30 / 60 / 100.
-// Otomatik seçim (ilk girişte ölçüm; zayıf cihaz hiç ölçülmeden Düşük'te açılır) ve "grafiği düşürelim mi?" önerisi:
+// Otomatik seçim (ilk girişte ölçüm, telefonda en çok Orta; zayıf cihaz hiç ölçülmeden Düşük'te açılır) ve "grafiği düşürelim mi?" önerisi:
 // GrafikIzleyici.cs. Ayar dosyasındaki değerler (0, 1, 2) ve kod içi adlar (PilTasarrufu, Dengeli, Yuksek) eskisi gibi.
 
 using System.Collections.Generic;
