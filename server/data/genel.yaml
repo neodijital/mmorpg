@@ -127,7 +127,7 @@ envanter:
   # Yeni karakter bu kadar Gold ile başlar
   baslangic_gold: 100
   # Ortak bankanın yuva sayısı (hesaptaki bütün karakterler aynı bankayı görür)
-  banka_yuva_sayisi: 60
+  banka_yuva_sayisi: 210  # 7 sütun × 5 satır × 6 sayfa (Yavuz, 21.12.2026; önce 60)
 
 xp:
   # Kendinden bu kadar ve daha fazla düşük seviyeli canavarlar daha az XP verir
