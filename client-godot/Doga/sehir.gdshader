@@ -3,8 +3,8 @@
 //   - dört kapıya giden caddeler büyük düz taş, iki yanında koyu granit bordür,
 //   - ortada daire meydan: taşlar halka halka döşeli, ortada sekiz köşeli yıldız, aralarında pirinç (altın sarısı) şeritler,
 //   - surların dibinde çimen şeritleri (taş kenarlı); kapıların önü açık.
-// Telefon için: yalnız o yerdeki katman okunur; Pil ve Dengeli'de piksel başına en çok 4 doku okuması. Normal
-// haritaları (_n) yalnız Yüksek kademede ve kameraya 45 m'den yakın zeminde okunur (en çok 6; Doga/arazi_ortak.gdshaderinc).
+// Telefon için: yalnız o yerdeki katman okunur; Düşük'te piksel başına en çok 4 doku okuması. Normal
+// haritaları (_n) yalnız Orta ve Yüksek kademede ve kameraya 45 m'den yakın zeminde okunur (en çok 6; Doga/arazi_ortak.gdshaderinc).
 // Işık: ortak toon stili, arazi için geniş bant geçişli (Stil/toon_ortak.gdshaderinc, TOON_YUMUSAK).
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
@@ -48,7 +48,7 @@ void fragment() {
 
 	vec3 col;
 	vec3 nT = vec3(0.0, 0.0, 1.0);
-	// Normal haritaları yalnız Yüksek kademede yakında (kN > 0); yoksa düz ve hiç okunmaz.
+	// Normal haritaları yalnız Orta ve Yüksek kademede yakında (kN > 0); yoksa düz ve hiç okunmaz.
 	float kN = zemin_normal_yakin(wpos, CAMERA_POSITION_WORLD);
 	float rough = 0.85;
 	float spec = 0.35;

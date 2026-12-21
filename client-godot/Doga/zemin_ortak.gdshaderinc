@@ -3,7 +3,7 @@
 // İçeren dosya önce ZTEX(s, uv) makrosunu tanımlar (zemin.gdshader: texture(s, uv)).
 // Normal haritası gibi yalnız pikselde anlamlı okumalar buraya girmez (vertex'te okunmaz).
 //
-// Piksel başına doku okuması (zemin, Pil ve Dengeli): düz zeminde 6; yol, omuz ya da meydanda 7; kaya yamacında +2.
+// Piksel başına doku okuması (zemin, renk dokuları; normaller zemin.gdshader'da): düz zeminde 6; yol, omuz ya da meydanda 7; kaya yamacında +2.
 // Yol ve meydan dokusu yalnız kendi bandında okunur.
 
 #include "res://Doga/arazi_ortak.gdshaderinc"
@@ -60,6 +60,12 @@ struct ZeminOrnek {
 	float m_su;      // 0..1: su ya da lav
 	float m_yol;     // 0..1: yol şeridi ve iki yanındaki toprak/çakıl omzu (omuz en çok 0,9)
 	float m_meydan;  // 0..1: meydan
+	// Katman ağırlıkları, renkte karıştıkları sırayla (zemin.gdshader normalleri de aynı oranda karıştırır):
+	float w_a2;      // ana dokunun döndürülmüş ikinci örneği (ilki 1 - w_a2)
+	float m_b;       // ikinci doku lekesi
+	float m_omuz;    // yol omzu (toprak: b ile yol dokusu karışık, üstünde çakıl)
+	float m_yolic;   // yolun kendisi
+	float cakil;     // omuzdaki çakıl serpintisi (yol dokusunun payı)
 };
 
 vec2 zemin_rot(vec2 p, float a) {
@@ -80,16 +86,22 @@ ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm) {
 	z.m_meydan = 0.0;
 	z.lava_ic = 0.0;
 	z.lava_kiyi = 0.0;
+	z.m_b = 0.0;
+	z.m_omuz = 0.0;
+	z.m_yolic = 0.0;
+	z.cakil = 0.0;
 
 	// Ana doku: iki farklı açı/ölçekte okuyup karıştır (tekrar deseni kaybolur).
 	vec3 a1 = ZTEX(tex_a, p / tile_a).rgb;
 	vec3 a2 = ZTEX(tex_a, zemin_rot(p, 0.9) / (tile_a * 1.37) + 0.5).rgb;
-	vec3 col = mix(a1, a2, smoothstep(0.3, 0.7, nMid));
+	z.w_a2 = smoothstep(0.3, 0.7, nMid);
+	vec3 col = mix(a1, a2, z.w_a2);
 
 	// İkinci doku lekeleri.
 	vec3 b = ZTEX(tex_b, zemin_rot(p, -0.5) / tile_b).rgb;
 	float mb = smoothstep(1.0 - b_amount - 0.08, 1.0 - b_amount + 0.08, nBig * 0.65 + nSmall * 0.35);
 	col = mix(col, b, mb);
+	z.m_b = mb;
 
 	// Büyük ölçekli parlaklık/ton farkı.
 	col *= tint * (1.0 + (nBig - 0.5) * 2.0 * macro_strength);
@@ -179,6 +191,9 @@ ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm) {
 			col = mix(col, pt * tint * path_bright, mp);
 			float mAll = max(mp, ms);
 			z.m_yol = mAll;
+			z.m_omuz = ms;
+			z.m_yolic = mp;
+			z.cakil = gravel * 0.85;
 			lava *= 1.0 - mAll;                                // yol lavın üstünden geçer
 			z.lava_kiyi *= 1.0 - mAll;
 			rough = mix(rough, 1.0, mAll);

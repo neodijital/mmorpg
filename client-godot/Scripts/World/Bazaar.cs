@@ -19,14 +19,12 @@ public static class Bazaar
         float y = WorldBuilder.GroundHeight(cx, cz);
 
         // Taş döşeme (meydanın biraz dışına taşar).
-        var paving = new StandardMaterial3D
-        {
-            AlbedoTexture = Nature.Tex("pavingstones009.jpg"),
-            AlbedoColor = new Color(0.78f, 0.68f, 0.56f),
-            Uv1Scale = new Vector3((w + 6) / 4f, (d + 6) / 4f, 1),
-            Roughness = 0.95f,
-            TextureFilter = BaseMaterial3D.TextureFilterEnum.LinearWithMipmapsAnisotropic,
-        };
+        // Normal + pürüzlülük paketi Orta/Yüksek'te yakında okunur (Doga/doseme.gdshader).
+        var paving = new ShaderMaterial { Shader = GD.Load<Shader>("res://Doga/doseme.gdshader") };
+        paving.SetShaderParameter("albedo_tex", Nature.Tex("pavingstones009.jpg"));
+        paving.SetShaderParameter("nor_tex", Nature.Tex("pavingstones009_nor.jpg"));
+        paving.SetShaderParameter("tint", new Color(0.78f, 0.68f, 0.56f));
+        paving.SetShaderParameter("uv_scale", new Vector2((w + 6) / 4f, (d + 6) / 4f));
         root.AddChild(new MeshInstance3D
         {
             Name = "Doseme",

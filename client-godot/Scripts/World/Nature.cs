@@ -281,6 +281,10 @@ public static class Nature
         return t;
     }
 
+    /// Renk dokusunun normal + pürüzlülük dokusu (<ad>_nor.jpg); yoksa null (gölgelendirici düz normal, pürüzlülük 1 kullanır).
+    static Texture2D NorTex(string file) =>
+        string.IsNullOrEmpty(file) ? null : Tex(System.IO.Path.GetFileNameWithoutExtension(file) + "_nor.jpg");
+
     public static Material GroundMaterial(Theme th, Rect2 area, Vector2? plaza, float plazaRadius, bool crossRoads)
     {
         _groundShader ??= GD.Load<Shader>("res://Doga/zemin.gdshader");
@@ -289,6 +293,13 @@ public static class Nature
         m.SetShaderParameter("tex_b", Tex(th.TexB) ?? Tex(th.TexA));
         m.SetShaderParameter("tex_path", Tex(th.TexPath) ?? Tex(th.TexA));
         m.SetShaderParameter("tex_plaza", Tex(th.TexPlaza) ?? Tex(th.TexPath) ?? Tex(th.TexA));
+        // Normal + pürüzlülük (Doga/Zemin/<ad>_nor.jpg: rg normal, b pürüzlülük); yalnız Orta/Yüksek'te yakında okunur.
+        // Renk dokusu yedeğe düştüyse normali de aynı yedekten (renkle normal aynı dokudan gelsin).
+        m.SetShaderParameter("tex_a_n", NorTex(th.TexA));
+        m.SetShaderParameter("tex_b_n", NorTex(Tex(th.TexB) != null ? th.TexB : th.TexA));
+        var path = Tex(th.TexPath) != null ? th.TexPath : th.TexA;
+        m.SetShaderParameter("tex_path_n", NorTex(path));
+        m.SetShaderParameter("tex_plaza_n", NorTex(Tex(th.TexPlaza) != null ? th.TexPlaza : path));
         m.SetShaderParameter("noise_tex", Noise());
         m.SetShaderParameter("tile_a", th.TileA);
         m.SetShaderParameter("tile_b", th.TileB);
@@ -310,13 +321,7 @@ public static class Nature
             m.SetShaderParameter("rock_tint", new Vector3(th.RockTint.R, th.RockTint.G, th.RockTint.B));
             m.SetShaderParameter("rock_height", th.RockHeight);
             m.SetShaderParameter("rock_amount", 1f);
-            // Kayanın normal haritası (Doga/Zemin/<ad>_nor.jpg) varsa: yalnız Yüksek kademede yakında okunur.
-            var rockN = Tex(System.IO.Path.GetFileNameWithoutExtension(th.TexRock) + "_nor.jpg");
-            if (rockN != null)
-            {
-                m.SetShaderParameter("tex_rock_n", rockN);
-                m.SetShaderParameter("rock_has_n", 1f);
-            }
+            m.SetShaderParameter("tex_rock_n", NorTex(th.TexRock));
         }
         m.SetShaderParameter("saturation", th.Saturation);
         m.SetShaderParameter("path_bright", th.PathBright);

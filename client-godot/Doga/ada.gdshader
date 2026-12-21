@@ -3,8 +3,9 @@
 // Yakından görünen ayrıntı dünya koordinatıyla döşenen gerçek dokulardan (Doga/Zemin, CC0) gelir:
 // çimen (iki doku karışık), toprak lekeleri, dik yamaçta kaya, dağ başında kar, göllerde parlak su.
 // Telefon için: düz çimende 5 doku okuması; toprak/kaya/kar/su yalnız gereken yerde okunur (dallanma). Normal
-// haritaları (çimen, toprak, kaya) yalnız Yüksek kademede ve kameraya 45 m'den yakın zeminde okunur (+1 her biri;
-// Doga/arazi_ortak.gdshaderinc → zemin_normal). Pil ve Dengeli'de en kötü yer 10 okuma.
+// haritaları (çimen, toprak, kaya, kar) yalnız Orta ve Yüksek kademede ve kameraya 45 m'den yakın zeminde okunur (+1 her
+// biri; Doga/arazi_ortak.gdshaderinc → zemin_normal). Düşük'te en kötü yer 10 okuma. Örnekleyici: 11 (OpenGL yedeğinde
+// üstteki 12 doku birimi motorun, fazlası eklenmesin).
 // Işık: ortak toon stili, arazi için geniş bant geçişli (Stil/toon_ortak.gdshaderinc, TOON_YUMUSAK).
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx, cull_disabled;
@@ -17,6 +18,7 @@ uniform sampler2D macro_tex : source_color, filter_linear_mipmap, repeat_disable
 uniform sampler2D grass_a_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D dirt_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D rock_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D snow_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float normal_strength = 0.9;
 
 #define ZTEX(s, uv) texture(s, uv)
@@ -38,7 +40,7 @@ void fragment() {
 	// Renk ve katmanlar Doga/ada_ortak.gdshaderinc'te; burada yalnız normaller.
 	AdaOrnek a = ada_ornek(m, wpos, wn, CAMERA_POSITION_WORLD);
 
-	// Normal haritaları yalnız Yüksek kademede yakında (kN > 0); yoksa yüzeyin kendi normali ve hiç okunmaz.
+	// Normal haritaları yalnız Orta ve Yüksek kademede yakında (kN > 0); yoksa yüzeyin kendi normali ve hiç okunmaz.
 	float kN = zemin_normal_yakin(wpos, CAMERA_POSITION_WORLD);
 	vec3 N = wn;
 	if (kN > 0.0) {
@@ -51,6 +53,8 @@ void fragment() {
 			                            : nrm_top(rn, wn, 0.9 * kN);
 			N = normalize(mix(N, rN, a.w_rock));
 		}
+		if (a.snow_mix > 0.01)
+			N = normalize(mix(N, nrm_top(nrm_unpack(texture(snow_n, wpos.xz / tile_snow)), wn, normal_strength * kN), a.snow_mix));
 	}
 	if (a.w_water > 0.01) N = normalize(mix(N, a.water_n, a.shore));
 

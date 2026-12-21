@@ -9,7 +9,7 @@ Asıl sayfalar ve lisans metinleri "Kaynak" sütunundadır.
 
 ## Zemin dokuları (`Zemin/`)
 
-Hepsi 1024×1024, yalnızca renk (albedo) haritası; JPG kalite 85 ile yeniden kaydedildi. Godot telefonda ETC2/ASTC olarak sıkıştırır.
+Hepsi 1024×1024, renk (albedo) haritası; JPG kalite 85 ile yeniden kaydedildi (normal + pürüzlülük paketleri aşağıda, 0.110.0). Godot telefonda ETC2/ASTC olarak sıkıştırır.
 
 | Dosya | Nerede | Asıl ad | Yazar | Kaynak | Lisans |
 |---|---|---|---|---|---|
@@ -41,6 +41,31 @@ Hepsi 1024×1024, yalnızca renk (albedo) haritası; JPG kalite 85 ile yeniden k
 | `granite_tile_04.jpg`, `_nor` | Meydanın ortası, bordürler | Granite Tile 04 | Poly Haven (yazar adı kaynak sayfasında) | https://polyhaven.com/a/granite_tile_04 | [CC0](https://polyhaven.com/license) |
 | `cobblestone_square.jpg`, `_nor` | Şehrin geri kalanı (arnavut kaldırımı) | Cobblestone Square | Poly Haven (yazar adı kaynak sayfasında) | https://polyhaven.com/a/cobblestone_square | [CC0](https://polyhaven.com/license) |
 | `castle_wall_varriation.jpg`, `_nor` | Kale surları ve kuleleri | Castle Wall Varriation | Poly Haven (yazar adı kaynak sayfasında) | https://polyhaven.com/a/castle_wall_varriation | [CC0](https://polyhaven.com/license) |
+
+0.110.0 ile eklenen normal + pürüzlülük paketleri (`<ad>_nor.jpg`, 1024×1024, JPG kalite 90, 4:4:4): **r, g** = OpenGL yönlü
+normal haritasının r ve g kanalı, **b** = pürüzlülük (roughness) haritası. Asıl kaynağın 1K dosyalarından, kaynak sitenin
+API'sinden indirildi (Poly Haven dosyaları API'deki MD5 ile doğrulandı; ambientCG zip boyutu API'dekiyle aynı).
+Normalin z kanalı atıldı, gölgelendirici x ve y'den yeniden hesaplar. Godot'ya normal haritası sıkıştırmasıyla değil RGB VRAM
+olarak alınır (`compress/normal_map=2`): normal sıkıştırması yalnız r, g'yi saklar, b'deki pürüzlülük silinirdi
+(denetim: `.github/scripts/doku-denetim.py` → PAKETLI).
+
+| Dosya | Nerede | Asıl ad | Yazar | Kaynak | Lisans | İndirilen dosyalar |
+|---|---|---|---|---|---|---|
+| `grass004_nor.jpg` | Çayırlar ana zemin | Grass004 | ambientCG | https://ambientcg.com/view?id=Grass004 | [CC0](https://docs.ambientcg.com/license/) | Grass004_1K-JPG.zip → NormalGL, Roughness |
+| `grass001_nor.jpg` | Orman ana zemin | Grass001 | ambientCG | https://ambientcg.com/view?id=Grass001 | [CC0](https://docs.ambientcg.com/license/) | Grass001_1K-JPG.zip → NormalGL, Roughness |
+| `pavingstones009_nor.jpg` | Şehir meydanı, pazar meydanı döşemesi | PavingStones009 | ambientCG | https://ambientcg.com/view?id=PavingStones009 | [CC0](https://docs.ambientcg.com/license/) | PavingStones009_1K-JPG.zip → NormalGL, Roughness |
+| `forrest_ground_01_nor.jpg` | Çayırlar toprak lekeleri | Forrest Ground 01 | Rob Tuytel | https://polyhaven.com/a/forrest_ground_01 | [CC0](https://polyhaven.com/license) | forrest_ground_01_nor_gl_1k.jpg, forrest_ground_01_rough_1k.jpg |
+| `rocky_trail_nor.jpg` | Çayırlar, Kanyon, Kül yolları | Rocky Trail | Amal Kumar | https://polyhaven.com/a/rocky_trail | [CC0](https://polyhaven.com/license) | rocky_trail_nor_gl_1k.jpg, rocky_trail_rough_1k.jpg |
+| `brown_mud_leaves_01_nor.jpg` | Orman yaprak/çamur lekeleri | Brown Mud Leaves 01 | Rob Tuytel | https://polyhaven.com/a/brown_mud_leaves_01 | [CC0](https://polyhaven.com/license) | brown_mud_leaves_01_nor_gl_1k.jpg, brown_mud_leaves_01_rough_1k.jpg |
+| `forest_ground_04_nor.jpg` | Orman ve Bataklık yolları | Forest Ground 04 | Rico Cilliers, Rob Tuytel | https://polyhaven.com/a/forest_ground_04 | [CC0](https://polyhaven.com/license) | forest_ground_04_nor_gl_1k.jpg, forest_ground_04_rough_1k.jpg |
+| `brown_mud_02_nor.jpg` | Bataklık ve Kül ana zemin | Brown Mud 02 | Rob Tuytel | https://polyhaven.com/a/brown_mud_02 | [CC0](https://polyhaven.com/license) | brown_mud_02_nor_gl_1k.jpg, brown_mud_02_rough_1k.jpg |
+| `mud_forest_nor.jpg` | Bataklık çamur lekeleri | Mud Forest | eye-candy.xyz | https://polyhaven.com/a/mud_forest | [CC0](https://polyhaven.com/license) | mud_forest_nor_gl_1k.jpg, mud_forest_rough_1k.jpg |
+| `red_sand_nor.jpg` | Kanyon ana zemin | Red Sand | Rohit Seervi | https://polyhaven.com/a/red_sand | [CC0](https://polyhaven.com/license) | red_sand_nor_gl_1k.jpg, red_sand_rough_1k.jpg |
+| `cracked_red_ground_nor.jpg` | Kanyon ve Kül çatlak toprak | Cracked Red Ground | Amal Kumar | https://polyhaven.com/a/cracked_red_ground | [CC0](https://polyhaven.com/license) | cracked_red_ground_nor_gl_1k.jpg, cracked_red_ground_rough_1k.jpg |
+| `mossy_rock_nor.jpg` | Bataklık dağ yamaçları | Mossy Rock | Rob Tuytel | https://polyhaven.com/a/mossy_rock | [CC0](https://polyhaven.com/license) | mossy_rock_nor_gl_1k.jpg, mossy_rock_rough_1k.jpg |
+| `cliff_side_nor.jpg` | Kanyon ve Kül uçurumları | Cliff Side | Dario Barresi, James Ray Cock, Jenelle van Heerden | https://polyhaven.com/a/cliff_side | [CC0](https://polyhaven.com/license) | cliff_side_nor_gl_1k.jpg, cliff_side_rough_1k.jpg |
+| `snow_02_nor.jpg` | Ada dağ başındaki kar | Snow 02 | Rob Tuytel | https://polyhaven.com/a/snow_02 | [CC0](https://polyhaven.com/license) | snow_02_nor_gl_1k.jpg, snow_02_rough_1k.jpg |
+| `aerial_rocks_02_nor.jpg` (yenilendi) | Çayırlar/Orman yamaçları, ada kayası | Aerial Rocks 02 | Rob Tuytel | https://polyhaven.com/a/aerial_rocks_02 | [CC0](https://polyhaven.com/license) | r, g: önceki `_nor` dosyası (0.24.0); b: aerial_rocks_02_rough_1k.jpg |
 
 Alındığı arşiv: Poly Haven dokuları `zuujis-cc0/polyhaven-textures-ground-and-terrain` (-2, -3, -4, -5),
 kaya ve taş döşeme dokuları `zuujis-cc0/polyhaven-textures-stone` ve `-stone-2`,
