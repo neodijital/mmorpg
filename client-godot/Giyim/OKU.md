@@ -129,3 +129,8 @@ Kaynak iskeletler: Çevik `68c95b6^:cevik_elf.glb`, Büyücü/Şifacı `5343780:
 
 `godot --path client-godot -- --oto-test --giyim-soket --cikti=DIR`: 8 karakterde bütün soketlere renkli deneme
 işaretleri takar ve önden/yandan çeker (işaretler yalnız bu testte var).
+
+## Altın Kakmalı set (0.126.0)
+- 16 altin_* eşyası `model: <tur>_altin` → `zirh_altin_<sınıf>_<ırk>.glb` (8 model, Tripo text_to_model, 25 kredi/model).
+- Stil: çelik + ince altın işleme (sade). Büyücü/Şifacı kumaş-deri cübbe; eklem dosyalarında `etek` (insan büyücü 0.4, elf büyücü 0.38, insan şifacı 0.3, elf şifacı 0.45).
+- Savaşçı kaynağı `68c95b6^:Karakterler/savasci_elf.glb`.

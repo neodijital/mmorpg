@@ -172,6 +172,7 @@ public partial class CharacterView
     ///   Modelin miğfer, eldiven ve çizme bölgesi yalnız o yuvada AYNI setin parçası takılıyken görünür (kask_kara_plaka
     ///   ↔ zirh_kara_plaka: aynı "_kara_plaka" eki). Yuva boşsa ya da başka bir parça takılıysa o bölge zırhtan kesilir,
     ///   yerine karakterin kendi başı/eli/ayağı (ve takılıysa o başka parça) görünür. Gövdenin geri kalanı gizlenir.
+    ///   OwnExtremities setlerinde boş eldiven/çizme yuvası zırhın kendi el/ayağını gösterir.
     /// - İç giysisiyle gelen parçalı zırh (CoversBody): gövdeden yalnız baş, boyun ve takılı değilse eller/ayaklar kalır.
     void ApplyGearVisibility()
     {
@@ -183,8 +184,9 @@ public partial class CharacterView
             int setRegions = 0;
             foreach (var (slot, region) in FullArmorRegions)
             {
-                bool same = _gear.TryGetValue(slot, out var p) && SameSet(armor.Model, p.Model);
-                if (same) setRegions |= region;
+                bool worn = _gear.TryGetValue(slot, out var p) && p.Nodes.Count > 0;
+                bool same = p != null && SameSet(armor.Model, p.Model);
+                if (same || (!worn && region != KeepHead && OwnExtremities.Contains(armor.Model))) setRegions |= region;
                 if (p != null)
                     foreach (var n in p.Nodes)
                         if (n is Node3D n3 && IsInstanceValid(n3)) n3.Visible = !same;
@@ -233,6 +235,10 @@ public partial class CharacterView
     }
 
     bool Worn(EquipSlot slot) => _gear.TryGetValue(slot, out var p) && p.Nodes.Count > 0;
+
+    /// Yalnız zırhı olan (miğfer/eldiven/çizme eşyası olmayan) unique setler: yuva boşken zırhın kendi
+    /// eldiven ve çizmesi görünür; başka bir eldiven/çizme takılınca o bölge kesilir. Baş her zaman karakterin.
+    static readonly HashSet<string> OwnExtremities = new HashSet<string> { "zirh_valor", "zirh_titan", "zirh_dragonlord" };
 
     /// Kendi iç giysisiyle gelen (gövdeyi baştan ayağa saran) parçalı zırhlar.
     static readonly HashSet<string> CoversBody = new HashSet<string> { "zirh_kara_plaka" };
