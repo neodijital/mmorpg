@@ -36,7 +36,7 @@ Giyim modeli olan zırh/kask/eldiven/çizmenin ikonu da modelinden çizilir (Yav
 Silahla aynı kurallar (512→128 px, şeffaf, nadirlik zemini yok, 1 px koyu çizgi). Eşyanın ilk sınıfının **insan** modeli
 kullanılır. Tam karakter zırhında (iskeletli tek parça) bölgeler ayrı kadrajlanır: zırh = başsız gövde, göğüs/omuz
 kadrajı (önden hafif dönük); miğfer = omuzların üstü (baş, boyun); eldiven = sağ el + bilekten itibaren önkolun alt kısmı (elin
-dışından); çizme = tek (sağ) çizme diz hizasına kadar, yakın kadraj, burnu sağa (cübbe/etek ucu alınmaz). 0.130.1: Yavuz
+dışından); çizme = tek (sağ) çizme diz hizasına kadar, yakın kadraj, burnu sağa (cübbe/etek ucu alınmaz). 0.131.1: Yavuz
 çıplak el ve uzak çizme kadrajını beğenmedi, eldiven bilekten, çizme dize kadar yapıldı. Bölge sınırında kopup kalan küçük parçalar (bölgenin %4'ünden küçük) çizilmez.
 Unique setlerin (Valor/Titan/Dragonlord) miğferi ayrı modeldir (`kask_<set>_<sınıf>.glb`), o çizilir. Bazı cübbeli
 modellerde el çıplak: eldiven ikonu da çıplak el görünür (oyunda da öyle). `uret.py` bu eşyaları atlar.

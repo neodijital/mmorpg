@@ -9,11 +9,11 @@
     "lut": "cayirlar", "huzme": 0.0
   },
   "1": {
-    "_not": "Pastel deneme (19.12.2026): bulutlu gökten gelen dağınık ışık. Güneş zayıf ve yüksek, ortam ışığı güçlü ve çoğu gökten, gölgeler açık lavanta, doygunluk düşük, pastel LUT. Eski görünüme dönmek için bu bloğu yalnız \"ad\" bırakacak şekilde sil.",
-    "ad": "Çayırlar", "ust": "#86a9d4", "ufuk": "#dde3ea", "sis": "#d9dfe6", "sis_yogunluk": 0.0011,
+    "_not": "Pastel deneme (19.12.2026): bulutlu gökten gelen dağınık ışık. Güneş zayıf ve yüksek, ortam ışığı güçlü ve çoğu gökten, gölgeler açık lavanta, doygunluk biraz düşük (21.12.2026 Yavuz: parlak değil ama renkler daha canlı → 0,82 → 1,08, palet çekme 0,85 → 0,7), pastel LUT. Eski görünüme dönmek için bu bloğu yalnız \"ad\" bırakacak şekilde sil.",
+    "ad": "Çayırlar", "ust": "#78a2da", "ufuk": "#dde3ea", "sis": "#d9dfe6", "sis_yogunluk": 0.0011,
     "gunes": "#fff3e2", "gunes_guc": 0.95, "ortam": "#b8bac2", "ortam_guc": 0.62, "ortam_gok": 0.7,
-    "ortam_alt": "#a49e8a", "golge": "#9a9ec4", "palet": ["#7a9a5a", "#b8cc80", "#9a8062", "#c0b8a4", "#8e9ca8", "#c07a66"],
-    "palet_guc": 0.85, "doygunluk": 0.82, "sis_gunes": 0.06, "gunes_yukseklik": 45, "yumusak": 0.45, "lut": "pastel"
+    "ortam_alt": "#a49e8a", "golge": "#9a9ec4", "palet": ["#6a9a48", "#b0d070", "#a07a52", "#c4b89a", "#7f9cb8", "#c8705a"],
+    "palet_guc": 0.7, "doygunluk": 1.08, "sis_gunes": 0.06, "gunes_yukseklik": 45, "yumusak": 0.45, "lut": "pastel"
   },
   "2": {
     "parcacik": [{ "tur": "yaprak", "pay": 0.55 }, { "tur": "polen", "pay": 0.45 }],
