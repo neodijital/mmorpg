@@ -147,7 +147,14 @@ public partial class WorldView : Node3D
     /// basınca başlamıştır (PlayerCombat.KlibiBaslat); aynı klip yeniden başlamaz.
     void ShowCast(SkillCast k, uint myId)
     {
-        if (string.IsNullOrEmpty(k.SkillId)) return; // iksir: efekti 2. aşamada (Animasyon/efekt yol haritası)
+        if (!string.IsNullOrEmpty(k.ItemId))
+        {
+            // İksir: içenin ayağının altında halka; can yeşil, mana mavi.
+            var it = GameDB.Item(k.ItemId);
+            if (it != null && Govde(k.CasterId, myId, out var icen, out _) && ElementFx.Cizilsin(k.CasterId == myId, icen.GlobalPosition))
+                ElementFx.Iksir(icen, it.HealHp <= 0 && it.HealMp > 0);
+            return;
+        }
         PlayerView(k.CasterId, myId)?.PlaySkill(k.SkillId);
     }
 
@@ -218,6 +225,7 @@ public partial class WorldView : Node3D
     void ShowHit(CombatEvent c, uint myId)
     {
         AnimateHit(c, myId);
+        YakinVeSifa(c, myId);
         if (!HeadOf(c.TargetId, out var pos)) return;
         bool mine = c.AttackerId == myId;
         bool onMe = c.TargetId == myId;
@@ -243,6 +251,27 @@ public partial class WorldView : Node3D
                 FloatingText.Spawn(this, c.TargetId, pos, c.Amount.ToString(), col, 1f, shield);
                 break;
         }
+    }
+
+    /// Yakın dövüş vuruşunda hedefte silah renginde ışıltı (Savaşçı, Hançer Çevik, Sağlıkçı; elementsiz vuruş),
+    /// skill'le iyileştirmede hedefte ışık sütunu (iksirin iyileştirmesi hariç: onun efekti SkillCast'le gelir).
+    void YakinVeSifa(CombatEvent c, uint myId)
+    {
+        bool benim = c.AttackerId == myId || c.TargetId == myId;
+        if (c.Kind == CombatKind.Heal)
+        {
+            if (string.IsNullOrEmpty(c.SkillId) || !Govde(c.TargetId, myId, out var h, out float hb)) return;
+            if (ElementFx.Cizilsin(benim, h.GlobalPosition))
+                ElementFx.Sifa(h, hb, GameDB.Skill(c.SkillId)?.Kind == "diriltme");
+            return;
+        }
+        if (c.Kind != CombatKind.Hit && c.Kind != CombatKind.Crit) return;
+        if (Element.OfSkill(c.SkillId) != Elem.Yok || c.TargetId == c.AttackerId) return;
+        var v = PlayerView(c.AttackerId, myId);
+        if (v == null || v.Class == CharacterClass.ClassMage || v.YayTutuyor) return;
+        if (!Govde(c.TargetId, myId, out var hedef, out float boy)) return;
+        var pos = hedef.GlobalPosition + Vector3.Up * boy * 0.6f;
+        if (ElementFx.Cizilsin(benim, pos)) ElementFx.Isilti(this, pos, v.VurusRengi, c.Kind == CombatKind.Crit);
     }
 
     /// Element efekti, vurulanın sarsılması.

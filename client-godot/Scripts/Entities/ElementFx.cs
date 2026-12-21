@@ -11,7 +11,7 @@ using System;
 using System.Collections.Generic;
 using Godot;
 
-public static class ElementFx
+public static partial class ElementFx
 {
     /// Düşük grafik ayarında parçacıklar yarıya iner.
     static float Carpan => GraphicsQuality.P.Efekt;

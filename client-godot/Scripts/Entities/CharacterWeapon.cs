@@ -152,6 +152,14 @@ public partial class CharacterView
     }
 
     int _weaponPlus;
+
+    /// Yakın dövüş ışıltısının rengi (ElementFx.Isilti): yükseltme ışıltısı varsa onun, yoksa silahın rengi; silah
+    /// boyasızsa sıcak beyaz.
+    public Color VurusRengi => _wAura?.color ?? _wColor ?? new Color(1f, 0.95f, 0.82f);
+
+    /// Elinde yay var mı (Okçu yolu): yakın dövüş ışıltısı almaz.
+    public bool YayTutuyor => GameDB.IsBow(GameDB.Item(_weaponId));
+
     string _wModel = "";
     Color? _wColor;
     bool _wGlow;
