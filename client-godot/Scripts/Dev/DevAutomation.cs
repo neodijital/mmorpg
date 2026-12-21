@@ -3689,7 +3689,7 @@ public partial class DevAutomation : Node
                 stage.AddChild(v);
                 v.Position = new Vector3(-3f + i * 2f, 0, 0);
                 v.Setup(cls, race);
-                if (dressed) foreach (var (slot, model, ps) in set) v.DevAttachGear(slot, ps, model);
+                if (dressed) foreach (var (slot, model, ps) in set) v.DevAttachGear(slot, v.LoadGear(model) ?? ps, model);
                 views.Add(v);
                 i++;
             }
