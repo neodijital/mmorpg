@@ -8,6 +8,7 @@ Kullanım (depo kökünden):
 Eşlemesi olmayan eşya atlanır ve uyarı yazılır.
 3B modeli olan silah (esyalar.yaml "model:", yer tutucu yay hariç) her zaman atlanır: ikonu modelden çizilir
 (godot --path client-godot -- --oto-test --silah-ikon), üstüne sembol yazılmaz.
+Aynı şekilde Giyim/ klasöründe modeli olan zırh, kask, eldiven ve çizme de atlanır (--oto-test --zirh-ikon).
 Gerekenler: Python 3 + PyYAML + Pillow, Node.js + Playwright (Chromium).
 """
 import json, os, subprocess, sys, tempfile
@@ -34,9 +35,27 @@ AUTHORS = {
 }
 
 
+GIYIM = os.path.join(ROOT, 'client-godot', 'Giyim')
+
+
+def giyim_modeli_var(model):
+    """Giyim/<model>.glb ya da sınıf/ırk eki almış hâli (<model>_<sınıf>_<ırk>.glb) var mı; tam zırhın bölgesinden
+    çizilen miğfer/eldiven/çizme için aynı setin zırhı (zirh_<set>...) da sayılır."""
+    if not os.path.isdir(GIYIM):
+        return False
+    adlar = [model, 'zirh' + model[model.index('_'):]] if '_' in model else [model]
+    return any(f.endswith('.glb') and (f[:-4] == a or f.startswith(a + '_')) for f in os.listdir(GIYIM) for a in adlar)
+
+
 def model_ikonlu(it):
-    """İkonu 3B modelden çizilen eşya: modeli olan silah (yer tutucu yay hariç, 15 yay aynı modelde)."""
-    return it.get('tur') == 'silah' and bool(it.get('model')) and it.get('model') != 'yay_yer_tutucu'
+    """İkonu 3B modelden çizilen eşya: modeli olan silah (yer tutucu yay hariç, 15 yay aynı modelde) ve modeli olan
+    zırh/kask/eldiven/çizme."""
+    model = it.get('model')
+    if not model:
+        return False
+    if it.get('tur') == 'silah':
+        return model != 'yay_yer_tutucu'
+    return it.get('tur') in ('zirh', 'kask', 'eldiven', 'cizme') and giyim_modeli_var(model)
 
 
 def main(icon_dir, only_missing=False, only_sources=False):

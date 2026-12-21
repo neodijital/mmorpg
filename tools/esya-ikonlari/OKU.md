@@ -28,3 +28,14 @@ modelinden çizilir: `godot --path client-godot -- --oto-test --silah-ikon [--sa
 oturur, kutusu ikonun en az %80'i, ince koyu dış çizgi; nadirlik çerçevesini çanta yuvası çiziyor). `uret.py` bu eşyaları her
 zaman atlar ve `esleme.yaml`'da satırları yoktur. Yalnız `KAYNAKLAR.md`'yi (atıf tablosu) yeniden yazmak için:
 `python3 tools/esya-ikonlari/uret.py --kaynaklar` (game-icons klasörü gerekmez).
+
+## 3B modeli olan zırh, miğfer, eldiven, çizme (0.130.0)
+
+Giyim modeli olan zırh/kask/eldiven/çizmenin ikonu da modelinden çizilir (Yavuz isteği, 21.12.2026):
+`godot --path client-godot -- --oto-test --zirh-ikon [--sadece=kod_veya_model,...] [--ikon-dizini=/tmp/deneme]`.
+Silahla aynı kurallar (512→128 px, şeffaf, nadirlik zemini yok, 1 px koyu çizgi). Eşyanın ilk sınıfının **insan** modeli
+kullanılır. Tam karakter zırhında (iskeletli tek parça) bölgeler ayrı kadrajlanır: zırh = başsız gövde, göğüs/omuz
+kadrajı (önden hafif dönük); miğfer = omuzların üstü (baş, boyun); eldiven = sağ el + bilek (elin dışından); çizme = iki ayak
++ baldır (cübbe/etek ucu alınmaz). Bölge sınırında kopup kalan küçük parçalar (bölgenin %4'ünden küçük) çizilmez.
+Unique setlerin (Valor/Titan/Dragonlord) miğferi ayrı modeldir (`kask_<set>_<sınıf>.glb`), o çizilir. Bazı cübbeli
+modellerde el çıplak: eldiven ikonu da çıplak el görünür (oyunda da öyle). `uret.py` bu eşyaları atlar.
