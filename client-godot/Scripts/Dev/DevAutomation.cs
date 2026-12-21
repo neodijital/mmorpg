@@ -24,6 +24,7 @@
 //   --isaretler: her işaret yapısına (Isaretler.cs; haritalar.yaml → isaretler) yakından ve uzaktan bakar
 //   --kumeler: her ortam kümesi çeşidinden (Doga/kumeler.json) en çok iki tanesine, her bölgede, yakından ve kuş bakışı
 //   --dekor-yeni: sunucusuz; 0.69.0 Tripo süsleri (kadim ağaç, ağaç kemer, totem) tema malzemesiyle, gerçek boylarında
+//   --model-vitrin=Gecit/gecit,NPC/demirci,Kit_Kuyu: sunucusuz; verilen modeller tek tek, oyundaki malzemesiyle yakından
 //   --elementler: sunucusuz; ateş/buz/yıldırım mermi, çarpma, durum, dirençli çarpma, Alev Yağmuru, Meteor, Buz Kafesi
 //   --canavarlar3: animasyonlu hazır modeller (haydutlar, iskeletler) ve karşılaştırma için iki eski model
 //   --kaya: Kızıl Kanyon'un Meshy kumtaşı sütunları ve kayaları (RockFormations.cs): beş oluşuma oyun kamerası yüksekliğinden
@@ -147,6 +148,7 @@ public partial class DevAutomation : Node
             // 0.99.0 Tripo modelleri: --canavar-dizisi=kod:boyut,kod:boyut,... (yakın plan ilk 4'ü)
             if (a.StartsWith("--canavar-dizisi=")) { _dizi = a.Substring(17); await MonsterLineup(false); return; }
             if (a == "--dekor-yeni") { await DecorLineup(); return; }
+            if (a.StartsWith("--model-vitrin=")) { await ModelLineup(a.Substring(15).Split(',')); return; }
             if (a == "--binekler") { await MountLineup(); return; }
             if (a == "--silahlar") { await WeaponLineup(); return; }
             if (a == "--yeni-silahlar") { await NewWeaponLineup(); return; }
@@ -3848,6 +3850,51 @@ public partial class DevAutomation : Node
             (R, H, "yay_valor", "#d4a017", "Valor Bow"), (R, H, "yay_titan", "#d4a017", "Titan Bow"),
             (R, H, "yay_dragonlord", "#ff5a1a", "Dragonlord Bow"),
         }, "unique2_", false);
+    }
+
+    /// --model-vitrin=Gecit/gecit,NPC/demirci,Kit_Kuyu: sunucusuz; her modeli tek başına, oyundaki malzemesiyle yakından çeker.
+    /// Yol res:// altındaki .glb (uzantısız); "Kit_" ile başlayan Doga/Bitki parçasıdır. Hepsi 2 m'lik kutuya sığdırılır.
+    async Task ModelLineup(string[] modeller)
+    {
+        await Wait(0.5);
+        GameUI.Instance.Visible = false;
+        var stage = new Node3D { Name = "Vitrin", Position = new Vector3(0, 400, 0) };
+        GetTree().Root.AddChild(stage);
+        stage.AddChild(new MeshInstance3D
+        {
+            Mesh = new PlaneMesh { Size = new Vector2(60, 60), Material = new StandardMaterial3D { AlbedoColor = new Color(0.36f, 0.42f, 0.30f) } },
+        });
+        var cam = new Camera3D { Fov = 35 };
+        stage.AddChild(cam);
+        cam.Position = new Vector3(2.2f, 2.0f, 3.6f);
+        cam.LookAt(stage.Position + new Vector3(0, 0.85f, 0));
+        cam.MakeCurrent();
+        foreach (var ad in modeller)
+        {
+            Node3D m;
+            if (ad.StartsWith("Kit_")) m = new MeshInstance3D { Mesh = Nature.Model(ad, Nature.Themes[0], null) };
+            else
+            {
+                m = GD.Load<PackedScene>("res://" + ad + ".glb").Instantiate<Node3D>();
+                // Düello arenası oyunda kendi malzemesiyle durur (MapModels).
+                if (!ad.StartsWith("Harita/")) Stil.Uygula(m, ad.StartsWith("NPC/") ? Stil.Tur.Npc : ad.StartsWith("Canavarlar/") ? Stil.Tur.Canavar : ad.StartsWith("Binekler/") ? Stil.Tur.Binek : Stil.Tur.Bina);
+            }
+            stage.AddChild(m);
+            Aabb kutu = default; bool ilk = true;
+            foreach (var n in m.FindChildren("*", "MeshInstance3D", true, false).Append(m))
+            {
+                if (n is not MeshInstance3D mi || mi.Mesh == null) continue;
+                var k = m.GlobalTransform.AffineInverse() * mi.GlobalTransform * mi.GetAabb();
+                kutu = ilk ? k : kutu.Merge(k); ilk = false;
+            }
+            float o = 2f / Mathf.Max(kutu.GetLongestAxisSize(), 0.001f);
+            m.Scale *= o;
+            m.Position = -new Vector3(kutu.GetCenter().X, kutu.Position.Y, kutu.GetCenter().Z) * o;
+            await Wait(0.5);
+            await Shot("model_" + ad.Replace('/', '_'));
+            m.QueueFree();
+        }
+        GetTree().Quit();
     }
 
     /// 0.69.0 Tripo süsleri, sunucusuz: Nature.Model ile (oyundaki malzeme), Decor ölçeklerinin ortasında; yanlarında 1,85 m'lik

@@ -79,13 +79,13 @@ void light() {
 	DIFFUSE_LIGHT += band * LIGHT_COLOR * att / PI;
 
 #ifdef TOON_AYRINTI
-	// Haritalı karakter/zırh: metalde güçlü ve kendi renginde, deri ve kumaşta hafif yumuşak parlama. Pürüzsüz yer dar
-	// ve parlak, pürüzlü yer geniş ve soluk.
+	// Haritalı karakter/zırh: metalde güçlü ve kendi renginde, deri ve kumaşta hafif ve yine kendi renginde
+	// (beyaz parlama koyu ve doygun rengi soldurur). Pürüzsüz yer dar ve parlak, pürüzlü yer geniş ve soluk.
 	float puruzsuz = 1.0 - ROUGHNESS;
 	if (puruzsuz > 0.02) {
 		float nh = max(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0);
 		float par = pow(nh, mix(6.0, 90.0, puruzsuz * puruzsuz)) * puruzsuz * smoothstep(0.0, 0.25, ndl) * sh * att;
-		SPECULAR_LIGHT += LIGHT_COLOR * par * mix(vec3(0.12), ALBEDO * 1.6, METALLIC);
+		SPECULAR_LIGHT += LIGHT_COLOR * par * mix(ALBEDO * 0.35, ALBEDO * 1.6, METALLIC);
 	}
 #else
 	// Küçük, sert parlama (metal silah, ıslak taş): ROUGHNESS düşük, SPECULAR_AMOUNT yüksekse.

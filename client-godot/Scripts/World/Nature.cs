@@ -456,6 +456,13 @@ public static class Nature
             VertexColorUseAsAlbedo = true,   // MultiMesh örnek rengi (her ağaç biraz farklı ton)
             TextureFilter = BaseMaterial3D.TextureFilterEnum.LinearWithMipmaps,
         };
+        // Kabartma (tools/meshy/kit_kabartma.py): dokunun yanında <ad>_normal.jpg varsa. Temas gölgesi renge işlidir.
+        string nor = tex.ResourcePath.GetBaseName() + "_normal.jpg";
+        if (ResourceLoader.Exists(nor))
+        {
+            m.NormalEnabled = true;
+            m.NormalTexture = GD.Load<Texture2D>(nor);
+        }
         _kitMats[tex] = m;
         return m;
     }
