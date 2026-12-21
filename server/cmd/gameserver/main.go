@@ -95,6 +95,10 @@ func main() {
 		SaveInterval: gc.SaveInterval.Duration, ChatCooldown: gc.ChatCooldown.Duration,
 		Data: data,
 	}, saver, stats, log)
+	perf := game.NewPerfWriter(st, gc.PerfRetention.Duration, log)
+	stopPerf := make(chan struct{})
+	go perf.Run(stopPerf)
+	world.SetPerf(perf)
 	world.Populate()
 	listings, maxListing, err := st.LoadMarket(ctx)
 	if err != nil {
@@ -180,8 +184,9 @@ func main() {
 		log.Warn("dünya zamanında kapanmadı")
 	}
 	close(stopSaver)
+	close(stopPerf)
 	done := make(chan struct{})
-	go func() { saver.Wait(); close(done) }()
+	go func() { saver.Wait(); perf.Wait(); close(done) }()
 	select {
 	case <-done:
 	case <-time.After(30 * time.Second):

@@ -42,6 +42,7 @@ game:
   move_speed: 6            # m/sn, istemci bundan hızlı gidemez
   resume_grace: "30s"      # bağlantı koparsa karakter bu süre oyunda bekler
   save_interval: "60s"     # oyuncu verisi bu aralıkla veritabanına yazılır
+  perf_retention: "168h"   # telefonlardan gelen performans özetleri bu kadar tutulur (1 hafta)
   idle_timeout: "45s"      # bu süre hiç paket gelmezse bağlantı kapanır
   max_packets_per_second: 50
   chat_cooldown: "700ms"

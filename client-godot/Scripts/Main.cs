@@ -37,6 +37,7 @@ public partial class Main : Node3D
         AddChild(new GirisKamerasi { Name = "GirisKamerasi" });     // giriş ekranının arkasında dolaşan kamera
         AddChild(new FotoModu { Name = "FotoModu" });               // oyun içi fotoğraf modu (Menü → Fotoğraf, F10)
         AddChild(new PilEkrani { Name = "PilEkrani" });             // boşta pil ekranı (Ayarlar → Boşta pil ekranı)
+        AddChild(new PerformansOzeti { Name = "PerformansOzeti" }); // 50 sn'de bir FPS/ısı/bellek özeti sunucuya
 
         // Geliştirici aracı: "-- --oto-test" ile başlatılırsa oyunu kendi kendine oynatır.
 #if DEV_ARACLARI

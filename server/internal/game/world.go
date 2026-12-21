@@ -95,6 +95,10 @@ type Player struct {
 	lastGateWarn time.Time
 	lastSave     time.Time
 	playMark     time.Time // oyun süresinin en son char.PlaySeconds'a eklendiği an (oyuna girişte başlar)
+	// performans özeti (perf.go)
+	lastPerf      time.Time
+	perfDev       *perfDevice
+	perfCrashSent bool
 
 	// Arkadaş, engel ve posta (social.go, mail.go)
 	friends  map[int64]*friendInfo // arkadaşın karakter numarası → son bilinen hâli
@@ -234,6 +238,7 @@ type World struct {
 	grid   *Grid
 	log    *slog.Logger
 	saver  *Saver
+	perf   *PerfWriter // performans özetleri (perf.go); nil olabilir
 	events chan any
 
 	players   map[uint32]*Player
@@ -691,6 +696,8 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 		w.handleWheelInfo(p, env.Seq)
 	case *pb.Envelope_WheelSpinReq:
 		w.handleWheelSpin(p, env.Seq, m.WheelSpinReq)
+	case *pb.Envelope_PerfSummary:
+		w.handlePerfSummary(p, m.PerfSummary)
 	case *pb.Envelope_MergeReq:
 		w.handleMerge(p, env.Seq, m.MergeReq)
 	case *pb.Envelope_ClaimLoginReq:
