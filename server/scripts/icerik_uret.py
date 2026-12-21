@@ -55,8 +55,10 @@ TIERS = {15: ("sert", "Sertleştirilmiş", "#9aa0a8"), 20: ("gumus", "Gümüş",
 SHOP_TIERS = {20, 30, 40}
 # Zırh setleri (Yavuz kararı 21.12.2026: her seviyede yeni zırh aranmasın, statlar sabit, güç Demirci artısıyla büyür).
 # Yalnız bu kademelerde zırh üretilir: kademe → (giyme seviyesi, stat ve fiyatın hesaplandığı tasarım seviyesi, dükkânda).
+# Tasarım seviyesi, setin yerine geçtiği eski kademelerin o seviye aralığındaki ortalaması (Yavuz isteği 21.12.2026):
+# Gümüş Sv1-24 ortalaması ~23 zırh, Altın Sv25-39 66, Mithril Sv40-60 ~106 (Savaşçı gövde).
 # Kalkan kademelerin göçü: server/internal/gamedata/silah_gocu.go → ArmorMigration.
-ARMOR_SETS = {20: (1, 12, True), 25: (25, 30, True), 30: (40, 45, False)}
+ARMOR_SETS = {20: (1, 11, True), 25: (25, 30, True), 30: (40, 48, False)}
 
 # sınıf: (silah kodu, silah adı, silah çarpanı, zırh çarpanı, ana özellik,
 #         [(tür, kod, ad, zırh katsayısı)])
