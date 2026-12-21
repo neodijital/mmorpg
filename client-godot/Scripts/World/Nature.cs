@@ -23,6 +23,7 @@ public static class Nature
         public bool Water;          // sadece bataklıkta su kenarına (nilüfer)
         public bool Tree;           // ağaç: korular halinde toplanır
         public bool Rock;           // kaya: dik yamaçlara da konur
+        public Color? Ton;          // bu süsün kendi renk çarpanı (temanın DecorTint'ine ek)
         public bool Edge;           // yol kenarı süsü (Theme.EdgeDecors): yolun boş tutulan şeridine girebilir
         public Decor(float weight, float minS, float maxS, params string[] models)
         { Weight = weight; MinScale = minS; MaxScale = maxS; Models = models; }
@@ -44,6 +45,8 @@ public static class Nature
         public Color Tint = Colors.White;
         public float Saturation = 1f, PathBright = 1f;
         public float PathWidth = 5f;
+        public float PuruzAlt = 0.6f, SuPuruz = 0.45f;   // zeminin en düşük pürüzlülüğü ve suyunki (yüksek: güneşe karşı parlamaz)
+        public Color? YolTonu;                  // verilirse yolun rengi Tint'ten bağımsız bu tonda (Jungle'ın aşamaları dikişsiz birleşsin)
         /// Malzeme adı → renk (modellerin kendi renklerinin yerine; yoksa modelin rengi kalır).
         public Dictionary<string, Color> Palette = new Dictionary<string, Color>();
         public Decor[] Decors;
@@ -325,6 +328,9 @@ public static class Nature
         }
         m.SetShaderParameter("saturation", th.Saturation);
         m.SetShaderParameter("path_bright", th.PathBright);
+        m.SetShaderParameter("rough_min", th.PuruzAlt);
+        m.SetShaderParameter("water_rough", th.SuPuruz);
+        if (th.YolTonu is { } yt) m.SetShaderParameter("path_tint", new Vector3(yt.R / th.Tint.R, yt.G / th.Tint.G, yt.B / th.Tint.B));
         var center = plaza ?? area.GetCenter();
         m.SetShaderParameter("path_center", center);
         m.SetShaderParameter("path_width", th.PathWidth);
@@ -546,7 +552,7 @@ public static class Nature
                 cell = Mathf.Clamp((int)((p.X - area.Position.X) / CellSize), 0, cols - 1)
                        + Mathf.Clamp((int)((p.Y - area.Position.Y) / CellSize), 0, rows - 1) * cols;
             float v = rnd.RandfRange(0.85f, 1.12f);
-            var tintC = new Color(v * rnd.RandfRange(0.96f, 1.04f), v, v * rnd.RandfRange(0.94f, 1.02f)) * th.DecorTint;
+            var tintC = new Color(v * rnd.RandfRange(0.96f, 1.04f), v, v * rnd.RandfRange(0.94f, 1.02f)) * th.DecorTint * (dec.Ton ?? Colors.White);
             var bkey = (model, cell, dec.Edge);
             if (!buckets.TryGetValue(bkey, out var list)) buckets[bkey] = list = new List<(Transform3D, Color)>();
             float y = dec.Water ? 0.02f : -0.05f;

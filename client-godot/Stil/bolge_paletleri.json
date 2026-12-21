@@ -65,9 +65,38 @@
     "palet": ["#4a4038", "#7a6450", "#a07a50", "#5a5a5a", "#9a3a2a", "#c0a070"]
   },
   "9": {
-    "ad": "Jungle", "ust": "#3a6a5a", "ufuk": "#8ab098", "sis": "#5a7a58", "sis_yogunluk": 0.0025,
-    "gunes": "#f0f0c0", "gunes_guc": 1.15, "ortam": "#6a8a62", "ortam_guc": 0.65, "golge": "#667a82",
+    "ad": "Jungle", "ust": "#54808a", "ufuk": "#8ab098", "sis": "#5a7a58", "sis_yogunluk": 0.0025,
+    "gunes": "#f0f0c0", "gunes_guc": 1.15, "ortam": "#8a9478", "ortam_guc": 0.65, "golge": "#667a82",
     "palet": ["#2a4a1e", "#4a7a2a", "#7aa040", "#5a4028", "#3a6a5a", "#c0a040"], "sis_yukseklik": 2.5,
-    "sis_yukseklik_yogunluk": 0.04, "sis_gunes": 0.35, "gunes_yukseklik": 30, "ortam_alt": "#3a4a2a", "lut": "orman"
+    "sis_yukseklik_yogunluk": 0.04, "sis_gunes": 0.35, "gunes_yukseklik": 30, "ortam_alt": "#3a4a2a", "lut": ""
+  },
+  "9_1": {
+    "_not": "9_1..9_4: Jungle'ın aşamaları (JungleDekor.PaletAnahtari); arena 9. bölge.",
+    "parcacik": [{ "tur": "yaprak", "pay": 0.5 }, { "tur": "polen", "pay": 0.5 }],
+    "ad": "Jungle: Sarmaşık Yolu", "ust": "#3a7a62", "ufuk": "#9cc49c", "sis": "#6a9068", "sis_yogunluk": 0.003,
+    "gunes": "#f8ecc0", "gunes_guc": 1.25, "ortam": "#7a9a6a", "ortam_guc": 0.75, "golge": "#6a8a72",
+    "palet": ["#2a5a1e", "#4a8a2a", "#8ab848", "#5a4028", "#3a6a4a", "#c0d060"], "sis_yukseklik": 2.5,
+    "sis_yukseklik_yogunluk": 0.02, "sis_gunes": 0.35, "gunes_yukseklik": 42, "ortam_alt": "#3a4a2a", "lut": "cayirlar"
+  },
+  "9_2": {
+    "parcacik": [{ "tur": "atesbocegi", "pay": 1.0 }],
+    "ad": "Jungle: Çamur Bataklığı", "ust": "#5a6250", "ufuk": "#a0a07e", "sis": "#86866a", "sis_yogunluk": 0.008,
+    "gunes": "#e6dcb0", "gunes_guc": 0.95, "ortam": "#8c8a70", "ortam_guc": 0.75, "golge": "#74725e",
+    "palet": ["#4a4a28", "#6e7038", "#7a5c3a", "#4a3a28", "#5a665a", "#a09050"], "sis_yukseklik": 3.0,
+    "sis_yukseklik_yogunluk": 0.05, "sis_gunes": 0.2, "gunes_yukseklik": 40, "yumusak": 0.4, "ortam_alt": "#4a4430", "lut": "bataklik"
+  },
+  "9_3": {
+    "parcacik": [{ "tur": "polen", "pay": 0.6 }],
+    "ad": "Jungle: Yıkık Tapınak", "ust": "#5a88a0", "ufuk": "#cfd4b8", "sis": "#a8b4a0", "sis_yogunluk": 0.003,
+    "gunes": "#ffe9b8", "gunes_guc": 1.35, "ortam": "#9aa294", "ortam_guc": 0.7, "golge": "#7c8890",
+    "palet": ["#5a7a4a", "#8a9a70", "#8a8270", "#b0ab98", "#7a8a88", "#c0a860"], "sis_yukseklik": 2.0,
+    "sis_yukseklik_yogunluk": 0.015, "sis_gunes": 0.4, "gunes_yukseklik": 42, "ortam_alt": "#5a5a48", "lut": ""
+  },
+  "9_4": {
+    "parcacik": [{ "tur": "kivilcim", "pay": 0.5 }, { "tur": "toz", "pay": 0.3 }],
+    "ad": "Jungle: Kabile Kampı", "ust": "#6a6a86", "ufuk": "#dcbc94", "sis": "#a8937a", "sis_yogunluk": 0.004,
+    "gunes": "#ffd6a0", "gunes_guc": 1.35, "ortam": "#a0948a", "ortam_guc": 0.65, "golge": "#7e6a72",
+    "palet": ["#6a5a30", "#a08048", "#8a5a34", "#c09a6a", "#6a6a60", "#c0502a"], "sis_yukseklik": 2.0,
+    "sis_yukseklik_yogunluk": 0.015, "sis_gunes": 0.45, "gunes_yukseklik": 36, "ortam_alt": "#5a4430", "lut": ""
   }
 }
