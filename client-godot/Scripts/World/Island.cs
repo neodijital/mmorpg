@@ -276,6 +276,7 @@ public static class Island
         m.SetShaderParameter("rock", Nature.Tex("aerial_rocks_02.jpg"));
         m.SetShaderParameter("rock_n", Nature.Tex("aerial_rocks_02_nor.jpg"));
         m.SetShaderParameter("snow", Nature.Tex("snow_02.jpg"));
+        m.SetShaderParameter("snow_n", Nature.Tex("snow_02_nor.jpg"));
         var cfgPath = "res://Harita/" + baseName + "_zemin.json";
         if (FileAccess.FileExists(cfgPath))
         {

@@ -4,7 +4,8 @@
 3B'de kullanılan her doku:
   - mipmap üretmeli (mipmaps/generate=true): yoksa uzaktaki yüzeyler karıncalanır ve önbellek boşa gider,
   - VRAM Compressed olmalı (compress/mode=2): kayıpsız (0) doku telefonda belleği ve APK'yı şişirir,
-  - adı _nor / _normal ile bitiyorsa normal haritası olarak işaretlenmeli (compress/normal_map=1).
+  - adı _nor / _normal ile bitiyorsa normal haritası olarak işaretlenmeli (compress/normal_map=1),
+    PAKETLI'deki normal + pürüzlülük dokuları hariç: onlar RGB sıkıştırılır (compress/normal_map=2).
 
 2B dokular (Simgeler, Esya/Ikon, arayüz) bu klasörlerde değildir, denetlenmez.
 İstisnalar ISTISNA'da, nedeniyle birlikte. Kullanım: python3 doku-denetim.py [client-godot klasörü]
@@ -24,6 +25,14 @@ ISTISNA = {
     "Harita/vadi_harita.jpg": "2B harita görüntüsü",
     "Harita/savas_harita.jpg": "2B harita görüntüsü",
 }
+
+# Normal + pürüzlülük paketi (Doga/zemin.gdshader): r, g = OpenGL normal; b = pürüzlülük. Normal haritası sıkıştırması
+# (normal_map=1) yalnız r ve g'yi saklar (BC5 / EAC RG11), b'deki pürüzlülük silinirdi; bu yüzden RGB VRAM
+# (normal_map=2). Listeye girmeyen _nor dokusu normal_map=1 olmalı; listedeki normal_map=2 olmalı.
+PAKETLI = {f"Doga/Zemin/{ad}_nor.jpg" for ad in (
+    "grass004", "grass001", "pavingstones009", "forrest_ground_01", "rocky_trail", "brown_mud_leaves_01",
+    "forest_ground_04", "brown_mud_02", "mud_forest", "red_sand", "cracked_red_ground", "mossy_rock", "cliff_side",
+    "snow_02", "aerial_rocks_02")}
 
 NORMAL_ADI = re.compile(r"_nor(mal)?\.[^.]+$", re.IGNORECASE)
 
@@ -53,7 +62,10 @@ def denetle(kok):
                     sorun.append("mipmap kapalı (mipmaps/generate=true olmalı)")
                 if ayar(metin, "compress/mode") != "2":
                     sorun.append(f"sıkıştırılmamış (compress/mode={ayar(metin, 'compress/mode')}, 2 = VRAM Compressed olmalı)")
-                if NORMAL_ADI.search(kaynak) and ayar(metin, "compress/normal_map") != "1":
+                if kaynak in PAKETLI:
+                    if ayar(metin, "compress/normal_map") != "2":
+                        sorun.append("normal + pürüzlülük paketi RGB sıkıştırılmalı (compress/normal_map=2; 1 b kanalını siler)")
+                elif NORMAL_ADI.search(kaynak) and ayar(metin, "compress/normal_map") != "1":
                     sorun.append("normal haritası işaretli değil (compress/normal_map=1 olmalı)")
                 if sorun:
                     hatalar.append((kaynak, sorun))
@@ -63,9 +75,9 @@ def denetle(kok):
 def main():
     kok = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "..", "client-godot")
     kok = os.path.abspath(kok)
-    for yol in ISTISNA:
+    for yol in list(ISTISNA) + sorted(PAKETLI):
         if not os.path.exists(os.path.join(kok, yol)):
-            print(f"::warning::İstisna listesindeki {yol} artık yok; .github/scripts/doku-denetim.py'den çıkar.")
+            print(f"::warning::İstisna/paket listesindeki {yol} artık yok; .github/scripts/doku-denetim.py'den çıkar.")
     sayi, hatalar = denetle(kok)
     if sayi == 0:
         print(f"::error::{kok} altında hiç 3B doku bulunamadı; klasör yolu yanlış olabilir.")

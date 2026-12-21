@@ -26,6 +26,7 @@ struct AdaOrnek {
 	float spec;
 	float w_water;
 	float w_snow;
+	float snow_mix;    // karın rengi karıştırdığı oran (normal haritası da buna göre karışır)
 	float w_rock;
 	float w_dirt;
 	float dirt_edge;   // toprağın çimene karışma payı (normal haritası da buna göre karışır)
@@ -95,10 +96,12 @@ AdaOrnek ada_ornek(vec3 m, vec3 wpos, vec3 wn, vec3 cam) {
 		spec = mix(spec, 0.35, wRock);
 	}
 
+	a.snow_mix = 0.0;
 	if (wSnow > 0.01) {
 		vec3 sc = ZTEX(snow, p / tile_snow).rgb * vec3(0.96, 0.98, 1.02);
 		float ws = wSnow * smoothstep(0.35, 0.65, up + (nMid - 0.5) * 0.3);
 		col = mix(col, sc, ws);
+		a.snow_mix = ws;
 		rough = mix(rough, 0.6, ws);
 		spec = mix(spec, 0.5, ws);
 	}

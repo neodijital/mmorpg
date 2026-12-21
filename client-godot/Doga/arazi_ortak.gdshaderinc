@@ -38,8 +38,8 @@ float vnoise(vec2 p) {
 	           mix(hash12(vec2(i0.x, i1.y)), hash12(i1), u.x), u.y);
 }
 
-// Zemin normal haritaları yalnız Yüksek kademede ve kameraya yakın zeminde okunur (GraphicsQuality.Apply → zemin_normal).
-// Dönen değer 0..1: 30 m'ye kadar tam, 45 m'de sıfır. 0 ise _n dokusu hiç okunmaz (Pil ve Dengeli'de hep 0).
+// Zemin normal haritaları yalnız Orta ve Yüksek kademede (Düşük'te kapalı) ve kameraya yakın zeminde okunur (GraphicsQuality.Apply → zemin_normal).
+// Dönen değer 0..1: 30 m'ye kadar tam, 45 m'de sıfır. 0 ise _n dokusu hiç okunmaz (Düşük'te hep 0).
 global uniform float zemin_normal;
 
 float zemin_normal_yakin(vec3 w, vec3 cam) {

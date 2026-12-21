@@ -62,6 +62,7 @@ public static class GraphicsQuality
         public float HavaPerspektif;
         // Işık huzmesi kartlarının oranı (0 yok, 0.5 yarısı, 1 hepsi)
         public float Huzme;
+        // Zemin normal + pürüzlülük haritaları (Doga/Zemin/<ad>_nor.jpg), kameraya 45 m'ye kadar
         public bool ZeminNormal;
         // Parlama (glow) şiddeti: 0 kapalı. Eşik 1,0 olduğundan (Stil.cs → GlowEsik) yalnız ışık saçanlara gelir.
         public float Glow;
@@ -91,7 +92,7 @@ public static class GraphicsQuality
             SusKucuk = 160f, SusAgac = 280f, SusKenar = 136f, KumeOran = 0.8f,
             KumeKucukler = true, KumeGolge = false,
             YukseklikSisi = true, GunesParlama = false, HavaPerspektif = 0f,
-            Huzme = 0.5f, ZeminNormal = false, Glow = 0.6f, Efekt = 1f, HavaParcacik = 60,
+            Huzme = 0.5f, ZeminNormal = true, Glow = 0.6f, Efekt = 1f, HavaParcacik = 60,
         },
         new Profil   // Yüksek
         {
@@ -252,7 +253,8 @@ void fragment() {
         IsikHuzmesi.KaliteUygula(p);
         StilOrtam.GlowUygula(p.Glow);
         StilOrtam.Instance?.SisKalitesi();
-        // Zemin normal haritaları (Doga/zemin, ada, sehir.gdshader) yalnız Yüksek'te ve kameraya yakın zeminde okunur.
+        // Zemin normal + pürüzlülük haritaları (Doga/zemin, ada, sehir.gdshader) Orta ve Yüksek'te, kameraya 45 m'den yakın
+        // zeminde okunur; Düşük'te hiç okunmaz. OpenGL yedeğinde de aynı (global uniform her iki çizicide var).
         RenderingServer.GlobalShaderParameterSet("zemin_normal", p.ZeminNormal ? 1f : 0f);
         // Silah ışıltısı (Silahlar/isilti_ortak.gdshaderinc): glow kapalıyken yayılma yok, ışıltı biraz güçlenir.
         RenderingServer.GlobalShaderParameterSet("isilti_kazanc", IsiltiKazanc(p));
