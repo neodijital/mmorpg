@@ -34,6 +34,8 @@
 //                eskiden hiç oynamayan buff/hareket kliplerinin oynaması (0.115.0)
 //   --yakin-efekt: sunucusuz; yakın dövüş ışıltısı (gri, altın, pembe ışıltılı silah, kritik), can/mana iksiri,
 //                  Şifa ve Diriltme ışığı; kare kare (0.116.0)
+//   --okcu: sunucusuz; yay tutan Çevik (insan, elf) Longbow klipleriyle durur, yürür, koşar, hançere geçince kendi
+//           kliplerine döner; değen ok hedefe saplanıp onunla yürür, ucunda yayın renginde ışıltı (0.119.0)
 //   --skill-animasyon: sunucusuz; 4 sınıf × insan/elf, yetenekler.yaml → anim: yazılı her klip (Animasyonlar/*.glb)
 //                vuruş anında donmuş: önden, yandan ve üst gövde yakın planı; --sinif=savasci,cevik ile daralt
 //   --silah-ikon: sunucusuz; server/data/esyalar.yaml'daki "model:" yazılı her eşyanın ikonunu 3B modelinden
@@ -145,6 +147,7 @@ public partial class DevAutomation : Node
             if (a == "--skill-animasyon") { await SkillAnimTest(); return; }
             if (a == "--skill-zamanlama") { await SkillZamanlamaTest(); return; }
             if (a == "--yakin-efekt") { await YakinEfektVitrini(); return; }
+            if (a == "--okcu") { await OkcuTest(); return; }
             if (a == "--isilti") { await AuraLineup(); return; }
             if (a == "--isilti-kademe") { await AuraLevels(); return; }
             if (a == "--efekt") { await RevealShowcase(); return; }
@@ -4428,6 +4431,159 @@ public partial class DevAutomation : Node
         GD.Print($"[OTO-TEST] kalan efekt {FxOmur.Aktif}");
         GD.Print(FxOmur.Aktif == 0 ? "[OTO-TEST] BAŞARILI" : "[OTO-TEST] HATA: efektler bitmedi");
         GetTree().Quit(FxOmur.Aktif == 0 ? 0 : 1);
+    }
+
+    /// --okcu (0.119.0): yay duruşu (CharacterView.YayDurusu) ve saplanan ok + isabet ışıltısı (ElementFx.Ok).
+    async Task OkcuTest()
+    {
+        await Wait(0.5);
+        GameUI.Instance.Visible = false;
+        var data = new GameData { GlobalCooldownMs = 1000 };
+        data.Items.Add(new ItemDef { Id = "egitim_yayi", Type = "silah", WeaponKind = "yay", Model = "yay_yer_tutucu", Color = "#b0b0b0" });
+        data.Items.Add(new ItemDef { Id = "akinci_yayi", Type = "silah", WeaponKind = "yay", Model = "yay_valor", Color = "#d4a017" });
+        data.Items.Add(new ItemDef { Id = "hancer_celik", Type = "silah", WeaponKind = "hancer", Model = "hancer_celik", Color = "#c8c8d0" });
+        GameDB.Onizleme = data;
+        var stage = new Node3D { Name = "Vitrin", Position = new Vector3(0, 400, 0) };
+        GetTree().Root.AddChild(stage);
+        stage.AddChild(new MeshInstance3D
+        {
+            Mesh = new PlaneMesh { Size = new Vector2(60, 30), Material = new StandardMaterial3D { AlbedoColor = new Color(0.36f, 0.42f, 0.30f) } },
+        });
+        var cam = new Camera3D { Fov = 40 };
+        stage.AddChild(cam);
+        cam.MakeCurrent();
+        int hata = 0;
+        void Bak(bool ok, string ne)
+        {
+            GD.Print($"[OTO-TEST] {(ok ? "tamam" : "HATA")}: {ne}");
+            if (!ok) hata++;
+        }
+        var R = CharacterClass.ClassRogue;
+        var kisiler = new System.Collections.Generic.List<(CharacterView v, AnimationPlayer ap, string ad)>();
+        foreach (var (fac, x, silah, ad) in new[] { (Faction.First, -1.6f, "egitim_yayi", "insan yay"),
+                     (Faction.Second, 0f, "akinci_yayi", "elf yay"), (Faction.First, 1.6f, "hancer_celik", "insan hançer") })
+        {
+            var v = new CharacterView();
+            stage.AddChild(v);
+            v.Position = new Vector3(x, 0, 0);
+            v.Setup(R, fac);
+            v.SetWeapon(silah);
+            kisiler.Add((v, (AnimationPlayer)v.FindChildren("*", "AnimationPlayer", true, false)[0], ad));
+        }
+        cam.Position = new Vector3(0, 1.3f, 6.5f);
+        cam.LookAt(stage.Position + new Vector3(0, 1.0f, 0));
+        await Wait(1.5);
+        string Beklenen(int i, string yay, string kendi) => i < 2 ? "skill/" + yay : kendi;
+        foreach (var (k, i) in kisiler.Select((k, i) => (k, i)))
+            Bak(i < 2 ? k.ap.CurrentAnimation == "skill/yay_dur" : !k.ap.CurrentAnimation.ToString().StartsWith("skill/"),
+                $"{k.ad} duruş: {k.ap.CurrentAnimation}");
+        // Ölçüm: sol eldeki yayın ekseni (model y) bekleme pozunda dünyada nereye bakıyor.
+        for (int i = 0; i < 2; i++)
+        {
+            if (kisiler[i].v.FindChild("OzelSilahSol", true, false) is not Node3D att || att.GetChildCount() == 0) { Bak(false, $"{kisiler[i].ad}: sol elde yay yok"); continue; }
+            var g = att.GetChild<Node3D>(0).GlobalTransform;
+            var gb = g.Basis.Orthonormalized();
+            var rm = gb.Inverse() * new Basis(new Quaternion(gb.Y, Vector3.Up)) * gb;
+            GD.Print($"[OTO-TEST] {kisiler[i].ad} yay ekseni {gb.Y:0.00} z {gb.Z:0.00}; düzeltme (model, derece) {rm.GetEuler() * (180f / Mathf.Pi):0.0}");
+        }
+        await Shot("durus");
+
+        // Yürüme ve koşma: sağa doğru hareket (bakış +X), hız CharacterView'in ölçtüğü konum farkından.
+        async Task Yuru(float hiz, float sure, string ad, string yay)
+        {
+            foreach (var k in kisiler) k.v.RotationDegrees = new Vector3(0, 90, 0);
+            double bit = CharacterView.Saat + sure;
+            bool cekildi = false;
+            while (CharacterView.Saat < bit)
+            {
+                float dt = (float)GetProcessDeltaTime();
+                foreach (var k in kisiler) k.v.Position += new Vector3(hiz * dt, 0, 0);
+                cam.Position += new Vector3(hiz * dt, 0, 0);
+                if (!cekildi && CharacterView.Saat > bit - 0.3)
+                {
+                    cekildi = true;
+                    for (int i = 0; i < kisiler.Count; i++)
+                    {
+                        var c = kisiler[i].ap.CurrentAnimation.ToString();
+                        Bak(i < 2 ? c == "skill/" + yay : !c.StartsWith("skill/"), $"{kisiler[i].ad} {ad}: {c} (hız {kisiler[i].ap.SpeedScale:0.00}x)");
+                    }
+                    await Shot(ad);
+                }
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            }
+        }
+        await Yuru(1.6f, 1.6f, "yuru", "yay_yuru");
+        await Yuru(4.5f, 1.6f, "kos", "yay_kos");
+        foreach (var k in kisiler) k.v.RotationDegrees = Vector3.Zero;
+        await Wait(0.8);
+        Bak(kisiler[0].ap.CurrentAnimation == "skill/yay_dur", $"durunca yay duruşu: {kisiler[0].ap.CurrentAnimation}");
+        // Hançere geç → kendi klibi; yaya dön → yay duruşu.
+        kisiler[0].v.SetWeapon("hancer_celik");
+        await Wait(0.4);
+        Bak(!kisiler[0].ap.CurrentAnimation.ToString().StartsWith("skill/"), $"hançere geçince kendi duruşu: {kisiler[0].ap.CurrentAnimation}");
+        kisiler[0].v.SetWeapon("egitim_yayi");
+        await Wait(0.4);
+        Bak(kisiler[0].ap.CurrentAnimation == "skill/yay_dur", $"yaya dönünce yay duruşu: {kisiler[0].ap.CurrentAnimation}");
+
+        // Ok atma klibi (yay_atis) sol elde yayla: vuruş anında (ok çıkarken) kare.
+        cam.Position = kisiler[1].v.Position + new Vector3(0, 1.3f, 6.5f);
+        cam.LookAt(stage.Position + kisiler[1].v.Position + new Vector3(0, 1.0f, 0));
+        await Wait(0.3);
+        kisiler[0].v.PlaySkill("");
+        kisiler[1].v.PlaySkill("");
+        double atis = kisiler[0].v.VurusAni("");
+        Bak(kisiler[0].ap.CurrentAnimation == "skill/yay_atis", $"normal saldırı yay_atis: {kisiler[0].ap.CurrentAnimation}");
+        if (atis > 0) await Wait(System.Math.Max(atis - CharacterView.Saat - 0.05, 0));
+        await Shot("atis");
+        await Wait(1.2);
+
+        // Ok: iki okçudan 9 m ötedeki hedefe (Savaşçı); değince saplanır, ucunda yayın renginde ışıltı, hedef yürürken
+        // ok onunla gider; biri boşa gider (kaybolur).
+        var merkez = kisiler[1].v.GlobalPosition;
+        var hedef = new CharacterView();
+        stage.AddChild(hedef);
+        hedef.GlobalPosition = merkez + new Vector3(0, 0, -9f);
+        hedef.Setup(CharacterClass.ClassWarrior, Faction.First);
+        await Wait(1.0);
+        cam.GlobalPosition = merkez + new Vector3(10f, 1.8f, -4.5f);
+        cam.LookAt(merkez + new Vector3(0, 1.0f, -4.5f));
+        System.Func<Vector3> Gogus = () => hedef.GlobalPosition + Vector3.Up * 1.1f;
+        for (int i = 0; i < 2; i++)
+        {
+            var v = kisiler[i].v;
+            ElementFx.Ok(stage, v.GlobalPosition + Vector3.Up * 1.3f, Gogus, hedef, v.VurusRengi);
+        }
+        var bos = merkez + new Vector3(3f, 1.1f, -12f);
+        ElementFx.Ok(stage, kisiler[2].v.GlobalPosition + Vector3.Up * 1.3f, () => bos);
+        float ucus = ElementFx.OkUcus(9f);
+        await Wait(ucus * 0.5);
+        await Shot("ok_ucus");
+        await Wait(ucus * 0.5 + 0.03);
+        Bak(FxOmur.Aktif >= 2, $"değince canlı efekt {FxOmur.Aktif} (2 saplı ok + ışıltılar)");
+        await Shot("ok_isabet");
+        await Wait(0.12);
+        await Shot("ok_isilti");
+        // Hedef sola yürür: saplı oklar onunla gider.
+        double son = CharacterView.Saat + 0.4;
+        while (CharacterView.Saat < son)
+        {
+            hedef.Position += new Vector3(-2f * (float)GetProcessDeltaTime(), 0, 0);
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
+        await Shot("ok_sapli");
+        await Wait(1.5);
+        // Yakın plan: tek ok, değme anı ve saplı hali.
+        cam.GlobalPosition = hedef.GlobalPosition + new Vector3(2.2f, 1.4f, 1.6f);
+        cam.LookAt(hedef.GlobalPosition + new Vector3(0, 1.1f, 0));
+        ElementFx.Ok(stage, hedef.GlobalPosition + new Vector3(0, 1.3f, 9f), Gogus, hedef, new Color("#d4a017"));
+        await Wait(ElementFx.OkUcus(9f) + 0.02);
+        await Shot("ok_yakin_isabet");
+        await Wait(0.3);
+        await Shot("ok_yakin_sapli");
+        await Wait(1.5);
+        Bak(FxOmur.Aktif == 0, $"kalan efekt {FxOmur.Aktif}");
+        GD.Print(hata == 0 ? "[OTO-TEST] BAŞARILI" : $"[OTO-TEST] HATA: {hata} denetim tutmadı");
+        GetTree().Quit(hata == 0 ? 0 : 1);
     }
 
     /// --skill-animasyon: Mixamo skill klipleri (0.82.0). Her sınıfın insan ve elf karakteri yan yana; yetenekler.yaml'da
