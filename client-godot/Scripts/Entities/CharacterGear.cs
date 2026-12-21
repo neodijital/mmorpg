@@ -240,7 +240,7 @@ public partial class CharacterView
 
     /// Yalnız zırhı olan (miğfer/eldiven/çizme eşyası olmayan) unique setler: yuva boşken zırhın kendi
     /// eldiven ve çizmesi görünür; başka bir eldiven/çizme takılınca o bölge kesilir. Baş her zaman karakterin.
-    static readonly HashSet<string> OwnExtremities = new HashSet<string> { "zirh_valor", "zirh_titan", "zirh_dragonlord" };
+    public static readonly HashSet<string> OwnExtremities = new HashSet<string> { "zirh_valor", "zirh_titan", "zirh_dragonlord" };
 
     /// Kendi iç giysisiyle gelen (gövdeyi baştan ayağa saran) parçalı zırhlar.
     static readonly HashSet<string> CoversBody = new HashSet<string> { "zirh_kara_plaka" };

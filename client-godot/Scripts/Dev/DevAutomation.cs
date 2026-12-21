@@ -46,6 +46,8 @@
 //   --silah-ikon: sunucusuz; server/data/esyalar.yaml'daki "model:" yazılı her eşyanın ikonunu 3B modelinden
 //                 (eşyanın rengiyle) çizer: Esya/Ikon/<kod>.png, 128 px, şeffaf, köşegene oturur, ince koyu dış çizgili;
 //                 --sadece=model1,model2 yalnız bu modelleri kullananları çizer; yay_yer_tutucu atlanır (sembol ikonu kalır)
+//   --zirh-ikon: sunucusuz; modelli zırh/miğfer/eldiven/çizmenin ikonunu 3B modelinden çizer (silah ikonu kuralları; tam
+//                zırhta miğfer/eldiven/çizme bölgesi ayrı kadraj); --sadece=kod_veya_model,...; --ikon-dizini=DIR denemede
 //   --kul: Kül Dağları turu: şehirdeki dördüncü geçitten geçer, yol boyunca dört kuşağı (Kül Etekleri, Kara Cam Sırtları,
 //          İblis Kapısı, Kor Zirvesi) yürür ve her birinde oyuncu gözünden ve havadan görüntü alır. Karakter GM olmalı
 //          (genel.yaml → gm.karakterler, --isim=) yoksa yoldaki canavarlar onu öldürür.
@@ -149,6 +151,7 @@ public partial class DevAutomation : Node
             if (a == "--unique-silahlar") { await UniqueWeaponLineup(); return; }
             if (a == "--yaylar") { await BowLineup(); return; }
             if (a == "--silah-ikon") { await WeaponIcons(); return; }
+            if (a == "--zirh-ikon") { await ArmorIcons(); return; }
             if (a == "--skill-animasyon") { await SkillAnimTest(); return; }
             if (a == "--skill-zamanlama") { await SkillZamanlamaTest(); return; }
             if (a == "--yakin-efekt") { await YakinEfektVitrini(); return; }
@@ -4245,6 +4248,259 @@ public partial class DevAutomation : Node
         }
         GD.Print($"[OTO-TEST] en küçük kaplama %{minFill * 100:0}");
         GD.Print($"[OTO-TEST] {n} silah ikonu");
+    }
+
+    /// --zirh-ikon (Yavuz, 21.12.2026): modelli zırh, miğfer, eldiven ve çizmenin çanta ikonu sembol yerine kendi 3B
+    /// modelinden çekilir (silah ikonuyla aynı kurallar: 512→128 px, şeffaf, nadirlik zemini yok, 1 px koyu çizgi).
+    /// Eşyanın ilk sınıfının insan modeli kullanılır (oyunda o sınıfın giydiği model, CharacterGear.LoadGear sırası).
+    /// Tam karakter zırhında (iskeletli tek parça) miğfer = baş, eldiven = sağ el + bilek, çizme = iki ayak + baldır
+    /// bölgesi ayrı kadrajlanır; zırh ikonu başsız gövdenin göğüs/omuz kısmını kadrajlar. Unique setlerin miğferi ayrı
+    /// modeldir (kask_<set>_<sınıf>), o çizilir. --sadece=kod_veya_model1,... yalnız bunları çizer.
+    async Task ArmorIcons()
+    {
+        GameUI.Instance.Visible = false;
+        string yaml = ProjectSettings.GlobalizePath("res://") + "../server/data/esyalar.yaml";
+        var rxKod = new System.Text.RegularExpressions.Regex(@"kod:\s*(\w+)");
+        var rxTur = new System.Text.RegularExpressions.Regex(@"tur:\s*(\w+)");
+        var rxModel = new System.Text.RegularExpressions.Regex(@"model:\s*(\w+)");
+        var rxSinif = new System.Text.RegularExpressions.Regex(@"siniflar:\s*\[\s*(\w+)");
+        var list = new System.Collections.Generic.List<(string kod, string tur, string model, string sinif)>();
+        string ck = null, ct = null, cm = null, cs = null;
+        void Flush() { if (ck != null && cm != null && ct is "zirh" or "kask" or "eldiven" or "cizme") list.Add((ck, ct, cm, cs ?? "")); ck = ct = cm = cs = null; }
+        foreach (var raw in System.IO.File.ReadAllLines(yaml))
+        {
+            var line = raw.Split('#')[0];
+            var mk = rxKod.Match(line);
+            if (mk.Success && line.TrimStart().StartsWith("- ")) { Flush(); ck = mk.Groups[1].Value; }
+            var mt = rxTur.Match(line);
+            if (mt.Success) ct = mt.Groups[1].Value;
+            var mm = rxModel.Match(line);
+            if (mm.Success) cm = mm.Groups[1].Value;
+            var ms = rxSinif.Match(line);
+            if (ms.Success) cs = ms.Groups[1].Value;
+        }
+        Flush();
+        string[] only = null;
+        foreach (var a in OS.GetCmdlineUserArgs())
+            if (a.StartsWith("--sadece=")) only = a.Substring(9).Split(',');
+        string outDir = null;
+        foreach (var a in OS.GetCmdlineUserArgs())
+            if (a.StartsWith("--ikon-dizini=")) outDir = a.Substring(14); // deneme: Esya/Ikon yerine buraya yaz
+
+        const int Big = 512, Out = 128;
+        var vp = new SubViewport { Size = new Vector2I(Big, Big), TransparentBg = true, OwnWorld3D = true,
+            RenderTargetUpdateMode = SubViewport.UpdateMode.Always, Msaa3D = Viewport.Msaa.Msaa4X };
+        AddChild(vp);
+        var env = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.ClearColor, AmbientLightSource = Godot.Environment.AmbientSource.Color,
+            AmbientLightColor = new Color(0.8f, 0.8f, 0.85f), AmbientLightEnergy = 0.6f, TonemapMode = Godot.Environment.ToneMapper.Aces };
+        vp.AddChild(new WorldEnvironment { Environment = env });
+        vp.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-35, 25, 0), LightEnergy = 1.4f });
+        vp.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-10, -40, 0), LightEnergy = 0.5f });   // koyu zırh boğulmasın
+        var cam = new Camera3D { Projection = Camera3D.ProjectionType.Orthogonal, Size = 1f, Position = new Vector3(0, 0, 5), Near = 0.01f, Far = 20f };
+        vp.AddChild(cam);
+        cam.MakeCurrent();
+
+        string Resolve(string model, string cls)
+        {
+            foreach (var p in new[] { $"{model}_{cls}_insan", $"{model}_{cls}", $"{model}_insan", model })
+                if (ResourceLoader.Exists(CharacterView.GearDir + p + ".glb")) return p;
+            return null;
+        }
+        static bool Skinned(Node n) => n.FindChildren("*", "MeshInstance3D", true, false).Cast<MeshInstance3D>().Any(m => m.Skin != null);
+
+        int n = 0;
+        float minFill = 1f;
+        foreach (var (kod, tur, model, cls) in list)
+        {
+            if (only != null && !only.Contains(kod) && !only.Contains(model)) continue;
+            int us = model.IndexOf('_');
+            string set = model.Substring(us);                    // "_valor"
+            string armorFile = Resolve("zirh" + set, cls);
+            string ownFile = Resolve(model, cls);
+            bool armorFull = false;
+            if (armorFile != null)
+            {
+                var probe = ResourceLoader.Load<PackedScene>(CharacterView.GearDir + armorFile + ".glb").Instantiate();
+                armorFull = Skinned(probe);
+                probe.Free();
+            }
+            bool ownHead = CharacterView.OwnExtremities.Contains("zirh" + set);
+            // Oyunda görünen: tam zırh takılıyken aynı setin miğfer/eldiven/çizmesi zırhın kendi bölgesidir
+            // (unique setlerde miğfer hariç, o ayrı model).
+            string src; string region;
+            if (tur == "zirh") { src = armorFile; region = "zirh"; }
+            else if (armorFull && !(tur == "kask" && ownHead)) { src = armorFile; region = tur; }
+            else { src = ownFile; region = null; }
+            if (src == null) { GD.Print($"[OTO-TEST] ikon {kod} ({model}): model yok, atlandı"); continue; }
+            var root = ResourceLoader.Load<PackedScene>(CharacterView.GearDir + src + ".glb").Instantiate<Node3D>();
+            vp.AddChild(root);
+            Stil.Uygula(root, Stil.Tur.Karakter);
+            var holder = new Node3D();
+            vp.AddChild(holder);
+            // Bölge: iskeletli mesh'lerin köşeleri baskın kemiğe göre seçilir, iskeletsiz statik kopya olarak çizilir.
+            var pts = new System.Collections.Generic.List<Vector3>();
+            var framePts = new System.Collections.Generic.List<Vector3>();
+            Vector3 toe = default, foot = default; int nt = 0, nf = 0;
+            foreach (MeshInstance3D mi in root.FindChildren("*", "MeshInstance3D", true, false).Cast<MeshInstance3D>())
+            {
+                if (mi.Mesh is not ArrayMesh am) continue;
+                var xf = root.GlobalTransform.AffineInverse() * mi.GlobalTransform;
+                var skel = mi.Skin != null ? mi.GetNodeOrNull<Skeleton3D>(mi.Skeleton) : null;
+                var mesh = new ArrayMesh();
+                for (int s = 0; s < am.GetSurfaceCount(); s++)
+                {
+                    var arr = am.SurfaceGetArrays(s);
+                    var verts = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+                    var keep = new bool[verts.Length];
+                    var frame = new bool[verts.Length];
+                    string[] boneOf = new string[verts.Length];
+                    var bv = arr[(int)Mesh.ArrayType.Bones];
+                    var wv = arr[(int)Mesh.ArrayType.Weights];
+                    if (mi.Skin != null && bv.VariantType == Variant.Type.PackedInt32Array && wv.VariantType == Variant.Type.PackedFloat32Array)
+                    {
+                        var bo = bv.AsInt32Array(); var w = wv.AsFloat32Array();
+                        int per = bo.Length / System.Math.Max(verts.Length, 1);
+                        for (int v = 0; v < verts.Length; v++)
+                        {
+                            int best = 0;
+                            for (int k = 1; k < per; k++) if (w[v * per + k] > w[v * per + best]) best = k;
+                            int bind = bo[v * per + best];
+                            string name = bind >= 0 && bind < mi.Skin.GetBindCount() ? mi.Skin.GetBindName(bind) : "";
+                            if (string.IsNullOrEmpty(name) && skel != null && bind >= 0 && bind < mi.Skin.GetBindCount())
+                                name = skel.GetBoneName(mi.Skin.GetBindBone(bind));
+                            boneOf[v] = (name ?? "").ToLowerInvariant();
+                        }
+                    }
+                    // El bölgesinde önkolun bileğe yakın kısmı da alınsın (eldiven konçu): el kemiğine en yakın önkol köşeleri.
+                    // Çizmede baldır köşeleri yalnız ayağın dikey ekseni çevresinde (cübbe/etek ucu baldıra bağlı, alınmaz).
+                    // Baş/boyun ayrımı kemikten değil yükseklikten: bazı modellerde miğfer boyun kemiğine bağlı, bazılarında
+                    // yüz boyuna; omuzların üstü baş sayılır.
+                    Vector3 hand = default; int nh = 0;
+                    Vector2 footL = default, footR = default; int nl = 0, nr = 0;
+                    float shoulderTop = float.MinValue;
+                    for (int v = 0; v < verts.Length; v++)
+                    {
+                        string b = boneOf[v];
+                        if (b == null) continue;
+                        if (b == "righthand") { hand += verts[v]; nh++; }
+                        if (b.Contains("foot") || b.Contains("toe"))
+                        {
+                            var xz = new Vector2(verts[v].X, verts[v].Z);
+                            if (b.StartsWith("left")) { footL += xz; nl++; } else { footR += xz; nr++; }
+                        }
+                        if (b.EndsWith("shoulder") || b == "leftarm" || b == "rightarm") shoulderTop = Mathf.Max(shoulderTop, verts[v].Y);
+                    }
+                    if (nh > 0) hand /= nh;
+                    if (nl > 0) footL /= nl;
+                    if (nr > 0) footR /= nr;
+                    for (int v = 0; v < verts.Length; v++)
+                    {
+                        string b = boneOf[v];
+                        if (b == null) { keep[v] = frame[v] = true; continue; }
+                        if (b.Contains("toe")) { toe += xf * verts[v]; nt++; }
+                        else if (b.Contains("foot")) { foot += xf * verts[v]; nf++; }
+                        bool head = b == "head" || ((b == "neck" || b.StartsWith("spine")) && verts[v].Y > shoulderTop);
+                        switch (region)
+                        {
+                            case "kask": keep[v] = head; break;
+                            case "eldiven": keep[v] = b == "righthand" || (b == "rightforearm" && nh > 0 && verts[v].DistanceTo(hand) < 0.16f); break;
+                            case "cizme":
+                                bool shin = b.EndsWith("leg") && !b.Contains("up");
+                                var ax = b.StartsWith("left") ? footL : footR;
+                                keep[v] = b.Contains("foot") || b.Contains("toe") ||
+                                          (shin && new Vector2(verts[v].X, verts[v].Z).DistanceTo(ax) < 0.12f);
+                                break;
+                            case "zirh":
+                                keep[v] = !head && verts[v].Y <= shoulderTop + 0.05f;
+                                frame[v] = keep[v] && (b.StartsWith("spine") || b == "hips" || b == "neck" || b.EndsWith("shoulder"));
+                                break;
+                            default: keep[v] = true; break;
+                        }
+                        if (region != "zirh") frame[v] = keep[v];
+                    }
+                    var idxV = arr[(int)Mesh.ArrayType.Index];
+                    int[] idx = idxV.VariantType == Variant.Type.PackedInt32Array ? idxV.AsInt32Array() : null;
+                    if (idx == null || idx.Length == 0) { idx = new int[verts.Length]; for (int i = 0; i < idx.Length; i++) idx[i] = i; }
+                    var tris = new System.Collections.Generic.List<int>();
+                    for (int t = 0; t + 2 < idx.Length; t += 3)
+                        if (keep[idx[t]] && keep[idx[t + 1]] && keep[idx[t + 2]]) tris.Add(t);
+                    // Bölge sınırında kopup kalan küçük parçalar (cübbe ucu, yaka kırıntısı) atılır: köşe konumuyla birbirine
+                    // değen üçgen kümeleri bulunur, bölgenin %4'ünden küçük kümeler çizilmez.
+                    var parent = new int[verts.Length];
+                    for (int i = 0; i < parent.Length; i++) parent[i] = i;
+                    int Find(int x) { while (parent[x] != x) x = parent[x] = parent[parent[x]]; return x; }
+                    void Union(int a, int b) { a = Find(a); b = Find(b); if (a != b) parent[a] = b; }
+                    var byPos = new System.Collections.Generic.Dictionary<(int, int, int), int>();
+                    foreach (int t in tris)
+                        for (int k = 0; k < 3; k++)
+                        {
+                            int vi = idx[t + k];
+                            var q = ((int)Mathf.Round(verts[vi].X * 1000), (int)Mathf.Round(verts[vi].Y * 1000), (int)Mathf.Round(verts[vi].Z * 1000));
+                            if (byPos.TryGetValue(q, out int o)) Union(vi, o); else byPos[q] = vi;
+                            if (k > 0) Union(vi, idx[t]);
+                        }
+                    var size = new System.Collections.Generic.Dictionary<int, int>();
+                    foreach (int t in tris) { int r = Find(idx[t]); size.TryGetValue(r, out int c0); size[r] = c0 + 1; }
+                    var kept = new System.Collections.Generic.List<int>();
+                    foreach (int t in tris)
+                    {
+                        if (region != null && size[Find(idx[t])] < tris.Count * 0.04f) continue;
+                        kept.Add(idx[t]); kept.Add(idx[t + 1]); kept.Add(idx[t + 2]);
+                        for (int k = 0; k < 3; k++)
+                        {
+                            pts.Add(xf * verts[idx[t + k]]);
+                            if (frame[idx[t + k]]) framePts.Add(xf * verts[idx[t + k]]);
+                        }
+                    }
+                    if (kept.Count == 0) { kept.Add(0); kept.Add(0); kept.Add(0); }
+                    arr[(int)Mesh.ArrayType.Index] = kept.ToArray();
+                    arr[(int)Mesh.ArrayType.Bones] = default;
+                    arr[(int)Mesh.ArrayType.Weights] = default;
+                    mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr);
+                    mesh.SurfaceSetMaterial(s, mi.GetActiveMaterial(s));
+                }
+                holder.AddChild(new MeshInstance3D { Mesh = mesh, Transform = xf });
+            }
+            root.QueueFree();
+            if (pts.Count == 0) { holder.QueueFree(); continue; }
+            if (framePts.Count == 0) framePts = pts;
+            // Yön: ayak parmağı → ayak vektörü karakterin önü; yoksa model -Z'ye bakar (Giyim/OKU.md).
+            var fwd = nt > 0 && nf > 0 ? toe / nt - foot / nf : new Vector3(0, 0, -1);
+            fwd.Y = 0;
+            if (fwd.LengthSquared() < 1e-6f) fwd = new Vector3(0, 0, -1);
+            float face = Mathf.Atan2(fwd.X, fwd.Z);           // önü +Z'ye (kameraya) çevirir
+            var (yaw, pitch) = tur switch
+            {
+                "kask" => (-25f, 12f),
+                "eldiven" => (70f, 0f),
+                "cizme" => (-35f, 15f),
+                _ => (-15f, 6f),
+            };
+            var basis = new Basis(Vector3.Right, Mathf.DegToRad(pitch)) * new Basis(Vector3.Up, Mathf.DegToRad(yaw) - face);
+            holder.Basis = basis;
+            Vector2 lo = new Vector2(float.MaxValue, float.MaxValue), hi = -lo;
+            foreach (var p in framePts)
+            {
+                var g = basis * p;
+                lo = new Vector2(Mathf.Min(lo.X, g.X), Mathf.Min(lo.Y, g.Y));
+                hi = new Vector2(Mathf.Max(hi.X, g.X), Mathf.Max(hi.Y, g.Y));
+            }
+            var c = (lo + hi) / 2;
+            cam.Position = new Vector3(c.X, c.Y, 5);
+            cam.Size = Mathf.Max(hi.X - lo.X, hi.Y - lo.Y) / (region == "zirh" ? 0.98f : 0.9f);
+            await Wait(0.4);
+            var img = vp.GetTexture().GetImage();
+            img.Resize(Out, Out, Image.Interpolation.Lanczos);
+            float fill = IconOutline(img);
+            minFill = Mathf.Min(minFill, fill);
+            string path = outDir != null ? $"{outDir}/{kod}.png" : $"res://Esya/Ikon/{kod}.png";
+            img.SavePng(path);
+            GD.Print($"[OTO-TEST] ikon {kod} ({tur}, {src}{(region != null ? " bölge " + region : "")}) kutu %{fill * 100:0}");
+            holder.QueueFree();
+            n++;
+        }
+        GD.Print($"[OTO-TEST] en küçük kaplama %{minFill * 100:0}");
+        GD.Print($"[OTO-TEST] {n} zırh ikonu");
     }
 
     /// İkona ince koyu dış çizgi (1 px, yarı saydam kenarlara yumuşak) ekler; opak kısmın kutusunun ikon alanına oranını döndürür.
