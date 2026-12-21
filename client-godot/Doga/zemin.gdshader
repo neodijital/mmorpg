@@ -116,27 +116,52 @@ void fragment() {
 		ROUGHNESS = mix(z.rough, r, kN);
 	}
 	if (z.lava > 0.0) {
-		// Lav: kenarı soğumuş kara kabuk, ortası akkor. Kabuk plakaları yavaşça akar, aralarındaki çatlaklar
-		// parlar, ışık hafifçe nabız gibi atar. Hepsi hesapla (vnoise): doku okuması artmaz.
-		vec2 lp = wpos * 0.32;
-		float t = TIME * 0.045;
-		float f1 = vnoise(lp + vec2(t, t * 0.55));
-		float f2 = vnoise(lp * 2.4 + vec2(-t * 1.6, t * 0.9) + 7.3);
-		float f = f1 * 0.65 + f2 * 0.35;
+		// Lav (21.12.2026, Yavuz: "çok parlak ve yapay"): yüzeyin çoğu soğumuş kara bazalt kabuk. Kabuk plakalara
+		// bölünmüş (hücre gürültüsü, ~2 m), plakaların arasındaki çatlaklardan kızıl-turuncu akkor sızar; gölün ortasında
+		// kabuğun açıldığı yerlerde yavaş akan erimiş lav görünür. Işık çoğunlukla glow eşiğinin (1,0) altında kalır, yalnız
+		// çatlakların ince göbeği hafif parlar: eskisi gibi beyaza patlayan sarı daire yok. Hepsi hesapla: doku okuması artmaz.
+		vec2 lp = wpos * 0.42;
+		float t = TIME * 0.03;
+		// Akış: iki katman gürültü yavaşça kayar; erimiş damarların yeri ve çatlakların kıvrımı ondan.
+		float f1 = vnoise(wpos * 0.09 + vec2(t, t * 0.6));
+		float f2 = vnoise(wpos * 0.31 + vec2(-t * 1.7, t) + 7.3);
 		float ic = z.lava_ic;
-		// Kabuk kenarda kalın, ortaya doğru seyrek plakalar.
-		float crust = clamp(smoothstep(0.42, 0.56, f) * (1.0 - ic * 0.25) + (1.0 - ic) * 0.35, 0.0, 1.0);
-		// Plaka kenarlarındaki ince akkor çatlak.
-		float crack = (1.0 - smoothstep(0.0, 0.06, abs(f - 0.5))) * (1.0 - ic * 0.5);
-		vec3 hot = mix(water_color, vec3(1.0, 0.7, 0.25), clamp(ic * 0.6 + (f2 - 0.5) * 0.5, 0.0, 1.0));   // ortası sarıya döner
-		vec3 kabuk = vec3(0.13, 0.08, 0.06) + water_color * 0.06;
-		float pulse = 0.85 + 0.15 * sin(TIME * 1.1 + f1 * 6.2832);
-		ALBEDO = mix(ALBEDO, mix(hot * 0.55, kabuk, crust), z.lava);
-		// Kabuk da tam kara değil: altından sızan sönük kızıllık.
-		EMISSION = (hot * (1.0 - crust) + water_color * (crack * 1.4 + crust * 0.06)) * water_glow * pulse * z.lava;
-		ROUGHNESS = mix(ROUGHNESS, mix(0.5, 0.95, crust), z.lava);
+		// Plakalar: hücre gürültüsü (F2 - F1: çatlak uzaklığı); koordinat gürültüyle bükülür, çatlaklar düz çizgi olmaz.
+		vec2 q = lp + (vec2(f2, vnoise(lp * 1.7 + 3.7)) - 0.5) * 0.9;
+		vec2 qi = floor(q), qf = q - qi;
+		float d1 = 8.0, d2 = 8.0, hucre = 0.0;
+		for (int j = -1; j <= 1; j++)
+		for (int i = -1; i <= 1; i++) {
+			vec2 g = vec2(float(i), float(j));
+			vec2 c = mod(qi + g, 289.0);
+			vec2 o = vec2(hash12(c), hash12(c + 17.0));
+			vec2 r = g + o - qf;
+			float d = dot(r, r);
+			if (d < d1) { d2 = d1; d1 = d; hucre = o.x; }
+			else if (d < d2) d2 = d;
+		}
+		float kenar = sqrt(d2) - sqrt(d1);   // 0: iki plakanın sınırı
+		// Erimiş: gölün içinde, akış gürültüsünün yüksek olduğu damarlar. Kenara yakın kabuk hep kapalı.
+		float erimis = smoothstep(0.58, 0.72, f1 * 0.75 + f2 * 0.25 + ic * 0.12) * smoothstep(0.15, 0.6, ic);
+		// Çatlak: plaka sınırı; gölün içinde ve erimişe yakın yerlerde genişler, kıyıda incelir ve söner.
+		float gen = 0.03 + 0.09 * ic + 0.12 * erimis;
+		float catlak = (1.0 - smoothstep(gen * 0.3, gen, kenar)) * (0.25 + 0.75 * smoothstep(0.0, 0.35, ic));
+		float cekirdek = 1.0 - smoothstep(0.0, gen * 0.35, kenar);   // çatlağın en sıcak ince göbeği
+		float sicak = max(catlak, erimis);
+		// Renk: koyu kızıl → turuncu; yalnız göbekte ve erimişin ortasında sarıya yaklaşır.
+		vec3 kizil = vec3(0.55, 0.07, 0.02);
+		vec3 hot = mix(kizil, water_color, clamp(sicak * 0.8 + (f2 - 0.5) * 0.4, 0.0, 1.0));
+		hot = mix(hot, vec3(1.0, 0.6, 0.18), cekirdek * 0.3 + erimis * smoothstep(0.72, 0.88, f1) * 0.25);
+		// Kabuk: kara bazalt, plakadan plakaya ton farkı, küçük gürültüyle pürüz; çatlak kenarında ısıdan kızarır.
+		vec3 kabuk = vec3(0.026, 0.022, 0.021) * (0.7 + hucre * 0.5) * (0.75 + z.n_small * 0.5)
+		            * (0.55 + vnoise(wpos * 2.7 + 5.0) * 0.6 + vnoise(wpos * 9.0) * 0.3);   // gözenekli, pürüzlü bazalt
+		kabuk += kizil * 0.1 * (1.0 - smoothstep(0.0, gen * 2.5, kenar)) * smoothstep(0.1, 0.5, ic);
+		float pulse = 0.9 + 0.1 * sin(TIME * 0.9 + f1 * 6.2832);
+		ALBEDO = mix(ALBEDO, mix(kabuk, hot * 0.35, sicak), z.lava);
+		EMISSION = hot * (catlak * 0.55 + erimis * 0.32 + cekirdek * 0.25) * water_glow * pulse * z.lava;
+		ROUGHNESS = mix(ROUGHNESS, mix(0.92, 0.55, sicak), z.lava);
 	}
-	// Lavın çevresindeki toprak hafif kızıl yanar (sıcaklık).
+	// Lavın hemen çevresindeki toprak çok hafif kızıl (sıcaklık); geniş hale yapmasın diye zayıf.
 	if (z.lava_kiyi > 0.0)
-		EMISSION += water_color * water_glow * 0.12 * z.lava_kiyi;
+		EMISSION += water_color * water_glow * 0.03 * z.lava_kiyi * z.lava_kiyi;
 }

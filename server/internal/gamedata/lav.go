@@ -37,7 +37,7 @@ const (
 )
 
 const (
-	lavMiktar = 0.3  // Nature.cs Kul teması: Water = 0.3
+	lavMiktar = 0.28 // Nature.cs Kul teması: Water = 0.28 (21.12.2026: 0,3 → 0,28, lav alanı yarıya indi)
 	lavYol    = 6.0  // Nature.cs Kul teması: PathWidth
 	lavEsik   = 0.04 // sıradan canavar için pay (kıyı şeridi + yol gürültüsü)
 )
