@@ -22,6 +22,7 @@ public partial class MarketWindow : GameWindow
     int _sellSlot = -1;
     LineEdit _count, _price;
     Label _sellInfo;
+    RichTextLabel _sellTotal;
 
     // Tezgâh görünümü: meydanda bir tezgâha dokununca sadece o satıcının malları.
     string _seller = "";
@@ -94,21 +95,44 @@ public partial class MarketWindow : GameWindow
         _status = UiKit.Label(Body, "", UiTheme.FontSmall, UiTheme.TextDim);
         _list = Scroll(Body);
 
+        // Satış formu: oyuncu adet ve TANE fiyatını yazar, toplamı oyun hesaplar
+        // (sunucuya toplam fiyat gider; alıcı ilanın hepsini alır).
         _sellForm = new VBoxContainer();
+        _sellForm.AddThemeConstantOverride("separation", 10);
         Body.AddChild(_sellForm);
-        _sellInfo = UiKit.Label(_sellForm, "", UiTheme.FontSmall, UiTheme.Text);
+        _sellInfo = UiKit.Label(_sellForm, "", UiTheme.FontNormal, UiTheme.Accent);
+        _sellInfo.AutowrapMode = TextServer.AutowrapMode.Off;
+        _sellInfo.ClipText = true;
         var fr = new HBoxContainer();
+        fr.AddThemeConstantOverride("separation", 10);
         _sellForm.AddChild(fr);
-        UiKit.Label(fr, "Adet", UiTheme.FontSmall);
-        _count = UiKit.Input(fr, "1", 6, false, UiTheme.FontNormal, 76);
-        _count.CustomMinimumSize = new Vector2(180, 76);
+        FormLabel(fr, "Adet");
+        UiKit.Button(fr, "−", () => StepCount(-1), UiTheme.Button, UiTheme.FontNormal, 72).CustomMinimumSize = new Vector2(72, 72);
+        _count = UiKit.Input(fr, "1", 6, false, UiTheme.FontNormal, 72);
+        _count.CustomMinimumSize = new Vector2(140, 72);
+        _count.Alignment = HorizontalAlignment.Center;
         _count.VirtualKeyboardType = LineEdit.VirtualKeyboardTypeEnum.Number;
-        UiKit.Label(fr, "Toplam fiyat", UiTheme.FontSmall);
-        _price = UiKit.Input(fr, "Gold", 12, false, UiTheme.FontNormal, 76);
-        _price.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        _count.TextChanged += _ => UpdateSellInfo();
+        UiKit.Button(fr, "+", () => StepCount(1), UiTheme.Button, UiTheme.FontNormal, 72).CustomMinimumSize = new Vector2(72, 72);
+        UiKit.Button(fr, "Hepsi", () => StepCount(int.MaxValue), UiTheme.Button, UiTheme.FontSmall, 72).CustomMinimumSize = new Vector2(120, 72);
+        fr.AddChild(new Control { CustomMinimumSize = new Vector2(30, 0) });
+        FormLabel(fr, "Tane fiyatı");
+        _price = UiKit.Input(fr, "Gold", 12, false, UiTheme.FontNormal, 72);
+        _price.CustomMinimumSize = new Vector2(260, 72);
+        _price.Alignment = HorizontalAlignment.Right;
         _price.VirtualKeyboardType = LineEdit.VirtualKeyboardTypeEnum.Number;
         _price.TextChanged += _ => UpdateSellInfo();
-        SmallButton(fr, "İlana Koy", ListItem, UiTheme.AccentDark);
+        _price.TextSubmitted += _ => ListItem();
+        FormLabel(fr, "Gold", UiTheme.Accent);
+        var br = new HBoxContainer();
+        br.AddThemeConstantOverride("separation", 10);
+        _sellForm.AddChild(br);
+        _sellTotal = new RichTextLabel { BbcodeEnabled = true, FitContent = true, ScrollActive = false,
+            AutowrapMode = TextServer.AutowrapMode.WordSmart, MouseFilter = MouseFilterEnum.Ignore,
+            SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        _sellTotal.AddThemeFontSizeOverride("normal_font_size", UiTheme.FontSmall);
+        br.AddChild(_sellTotal);
+        UiKit.Button(br, "İlana Koy", ListItem, UiTheme.AccentDark, UiTheme.FontNormal, 72).CustomMinimumSize = new Vector2(260, 72);
         _sellForm.Visible = false;
     }
 
@@ -131,6 +155,15 @@ public partial class MarketWindow : GameWindow
         Refresh();
         PickForSale(slot);
     }
+
+    /// Oto-test: satış formunu doldurur / ilana koyar.
+    public void DevFillSell(int count, long unit)
+    {
+        _count.Text = count.ToString();
+        _price.Text = unit.ToString();
+        UpdateSellInfo();
+    }
+    public void DevListNow() => ListItem();
 
     public override void Refresh()
     {
@@ -236,7 +269,7 @@ public partial class MarketWindow : GameWindow
         foreach (var l in _results)
         {
             var left = TimeSpan.FromMilliseconds(Math.Max(0, l.ExpiresAtMs - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()));
-            string extra = $"{Gold(l.Price)}" + (l.Count > 1 ? $" (tanesi {l.Price / l.Count:N0})" : "") +
+            string extra = (l.Count > 1 ? $"Tanesi {Gold(l.Price / l.Count)} (hepsi {Gold(l.Price)})" : Gold(l.Price)) +
                            $" · {UiKit.EscapeBb(l.SellerName)} · {(int)left.TotalHours} sa kaldı";
             var row = Row(_list, l.ItemId, l.Count, extra, l.Plus);
             var id = l.Id;
@@ -247,7 +280,7 @@ public partial class MarketWindow : GameWindow
             int lcount = l.Count;
             SmallButton(row, "Bilgi", () => GameUI.Instance?.Hud?.Popup?.Show(item, lcount,
                 mine ? new (string, Action)[0] : new (string, Action)[] { ("Satın Al", () => Buy(id, lprice)) }, lplus,
-                $"[color=#e0a838]İlan fiyatı: {Gold(lprice)}" + (lcount > 1 ? $" (tanesi {lprice / lcount:N0})" : "") + "[/color]"));
+                (lcount > 1 ? $"[color=#e0a838]Tanesi: {Gold(lprice / lcount)} · {lcount} adet, hepsi: {Gold(lprice)}[/color]" : $"[color=#e0a838]İlan fiyatı: {Gold(lprice)}[/color]")));
             if (l.Mine) SmallButton(row, "İptal", () => Cancel(id), UiTheme.Danger);
             else SmallButton(row, "Satın Al", () => Buy(id, l.Price), UiTheme.AccentDark);
         }
@@ -319,19 +352,54 @@ public partial class MarketWindow : GameWindow
         return null;
     }
 
+    static Label FormLabel(Node parent, string text, Color? color = null)
+    {
+        var l = UiKit.Label(parent, text, UiTheme.FontSmall, color ?? UiTheme.TextDim);
+        l.AutowrapMode = TextServer.AutowrapMode.Off; // dar kutuda harf harf alt alta dizilmesin
+        l.VerticalAlignment = VerticalAlignment.Center;
+        l.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        return l;
+    }
+
+    void StepCount(int d)
+    {
+        var st = FindSlot(_sellSlot);
+        if (st == null) return;
+        int.TryParse(_count.Text.Trim(), out int n);
+        n = d == int.MaxValue ? st.Count : Math.Clamp(n + d, 1, st.Count);
+        _count.Text = n.ToString();
+        UpdateSellInfo();
+    }
+
+    const long MaxPrice = 1_000_000_000_000; // sunucudaki üst sınır (market.go → marketList)
+
+    /// Adet × tane fiyatı; geçersizse 0.
+    static long TotalOf(int count, long unit) =>
+        count < 1 || unit < 1 || unit > MaxPrice / count ? 0 : unit * count;
+
     void UpdateSellInfo()
     {
         var st = FindSlot(_sellSlot);
         if (st == null)
         {
             _sellInfo.Text = "";
+            _sellTotal.Text = "";
             return;
         }
+        _sellInfo.Text = $"{GameDB.ItemName(st.ItemId, st.Plus)}  ·  çantada {st.Count}";
         int tax = Client.Data?.MarketTaxPercent ?? 0;
-        long.TryParse(_price.Text.Trim(), out long p);
-        long cut = p * tax / 100; // sunucudaki gibi aşağı yuvarlanır (market.go → marketTax)
-        _sellInfo.Text = $"{GameDB.ItemName(st.ItemId, st.Plus)} (çantada {st.Count})"
-            + (p > 0 ? $" · vergi %{tax}: {Gold(cut)} · satılınca eline geçecek: {Gold(p - cut)}" : "");
+        int.TryParse(_count.Text.Trim(), out int n);
+        long.TryParse(_price.Text.Trim(), out long unit);
+        long p = TotalOf(n, unit);
+        if (n < 1 || n > st.Count)
+            _sellTotal.Text = $"[color=#ff6b6b]Adet 1 ile {st.Count} arasında olmalı.[/color]";
+        else if (p <= 0)
+            _sellTotal.Text = "[color=#a0a4ad]Bir tanesini kaça satacağını yaz; toplamı oyun hesaplar.[/color]";
+        else
+        {
+            long cut = p * tax / 100; // sunucudaki gibi aşağı yuvarlanır (market.go → marketTax)
+            _sellTotal.Text = $"Toplam: [color=#e0a838]{Gold(p)}[/color]  ·  vergi %{tax}: {Gold(cut)}  ·  eline geçecek: [color=#7ddc7d]{Gold(p - cut)}[/color]";
+        }
     }
 
     void ListItem()
@@ -343,9 +411,15 @@ public partial class MarketWindow : GameWindow
             GameUI.Instance.Toast($"Adet 1 ile {st.Count} arasında olmalı.");
             return;
         }
-        if (!long.TryParse(_price.Text.Trim(), out long price) || price < 1)
+        if (!long.TryParse(_price.Text.Trim(), out long unit) || unit < 1)
         {
-            GameUI.Instance.Toast("Geçerli bir fiyat yaz.");
+            GameUI.Instance.Toast("Bir tanesinin fiyatını yaz.");
+            return;
+        }
+        long price = TotalOf(count, unit);
+        if (price <= 0)
+        {
+            GameUI.Instance.Toast("Fiyat çok yüksek.");
             return;
         }
         int slot = _sellSlot;

@@ -8,6 +8,7 @@
 //   --vitrin=<kullanıcı>: var olan hesabın ilk karakteriyle girip çantanın ve eşya detayının ve Karakter penceresinin
 //                         görüntüsünü alır (şifre sifre123)
 //   --tezgah-vitrin: GM ile /ver ... x30, 4 mal pazara, tezgâh vitrini uzak/yakın ve tüccarın adet kutusu
+//   --pazar-sat: GM ile /ver iksir; Pazar → Sat: adet + tane fiyatı formu, ilana koyma, Ara'da tane fiyatı
 //   --pazar: pazar meydanı turu (meydan, tezgâhlar, tezgâha dokunma, Pazar sohbeti, tabela, Hazinedar, menü)
 //   --manzara: her bölgenin zemin ve ağaçlarının ekran görüntüsü (şehir + her geçitten bir bölge)
 //   --karakterler: sunucusuz; 4 sınıf × 2 ırk karakter modelini yan yana dizip durma, saldırı, büyü ve ölüm
@@ -200,6 +201,7 @@ public partial class DevAutomation : Node
             else if (a == "--kumeler") { await HomesteadTour(ui, null, 2); return; }
             else if (a == "--isaretler") { await IsaretTour(ui); return; }
             else if (a == "--pazar") { await BazaarTour(ui, client); return; }
+            else if (a == "--pazar-sat") { await MarketSellTest(ui, client); return; }
             else if (a == "--tezgah-vitrin") { await StallShowcaseTest(ui, client); return; }
             else if (a == "--yuvalar") { await ActionBarTest(ui, client); return; }
             else if (a == "--yuva-modu") { await BarModeTest(ui, client); return; }
@@ -613,6 +615,32 @@ public partial class DevAutomation : Node
         await HoldDrag(Slot("banka", 9), Slot("canta", client.Inventory.Size - 1));
         if (client.Bank.Items.Count != 0) throw new Exception("ikinci karakter bankadan alamadı");
         await Shot("banka_ikinci_aldi");
+    }
+
+    /// Pazar satış formu (GM ile): adet + tane fiyatı, toplamı oyun hesaplar; ilan Ara'da tanesiyle görünür.
+    async Task MarketSellTest(GameUI ui, GameClient client)
+    {
+        for (int i = 0; i < 50 && client.Me == null; i++) await Wait(0.1);
+        client.SendChat(ChatChannel.ChatLocal, "/temizle");
+        await Wait(0.8);
+        client.SendChat(ChatChannel.ChatLocal, "/ver dev can iksiri x92");
+        await Wait(1.0);
+        int slot = -1;
+        foreach (var it in client.Inventory.Items) if (it.Count > 1) { slot = it.Slot; break; }
+        if (slot < 0) throw new Exception("yığılan eşya yok");
+        ui.Hud.Market.StartSell(slot);
+        await Wait(1.0);
+        await Shot("pazar_sat_bos");
+        ui.Hud.Market.DevFillSell(10, 12);
+        await Wait(0.6);
+        await Shot("pazar_sat_dolu");
+        ui.Hud.Market.DevListNow();
+        await Wait(1.5);
+        ui.Hud.Market.Close();
+        ui.Hud.OpenMarket();
+        await Wait(1.5);
+        await Shot("pazar_ara_tanesi");
+        ui.Hud.Market.Close();
     }
 
     /// Tezgâh vitrini ve adetli alım (GM ile): /ver tılsım x30, 4 mal pazara konur, kendi tezgâhına
