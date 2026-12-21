@@ -10,6 +10,7 @@
 //
 // İçeren gölgelendirici isteğe bağlı olarak önce şunları tanımlar:
 //   #define TOON_RIM        kenar parlaklığı (rim_guc, rim_renk uniform'larıyla)
+//   #define TOON_AYRINTI    normal + metal/pürüzlülük haritalı karakter ve zırh (toon_ayrinti.gdshader)
 //   #define TOON_YUMUSAK    arazi için daha geniş bant geçişi (tepeler basamaklı görünmesin)
 
 global uniform vec3 stil_palet_0;
@@ -28,6 +29,10 @@ global uniform float stil_yumusak;       // 0: eski sert ışık; 1: bulutlu gö
 #ifdef TOON_RIM
 uniform float rim_guc = 1.0;
 uniform vec3 rim_renk : source_color = vec3(1.0);
+#endif
+
+#ifdef TOON_AYRINTI
+varying vec3 duz_normal;   // normal haritası uygulanmadan önceki yüzey normali (kenar parlaklığı için)
 #endif
 
 float stil_luma(vec3 c) {
@@ -73,6 +78,16 @@ void light() {
 	float att = LIGHT_IS_DIRECTIONAL ? 1.0 : ATTENUATION * clamp(ndl * 2.0 + 0.5, 0.0, 1.0);
 	DIFFUSE_LIGHT += band * LIGHT_COLOR * att / PI;
 
+#ifdef TOON_AYRINTI
+	// Haritalı karakter/zırh: metalde güçlü ve kendi renginde, deri ve kumaşta hafif yumuşak parlama. Pürüzsüz yer dar
+	// ve parlak, pürüzlü yer geniş ve soluk.
+	float puruzsuz = 1.0 - ROUGHNESS;
+	if (puruzsuz > 0.02) {
+		float nh = max(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0);
+		float par = pow(nh, mix(6.0, 90.0, puruzsuz * puruzsuz)) * puruzsuz * smoothstep(0.0, 0.25, ndl) * sh * att;
+		SPECULAR_LIGHT += LIGHT_COLOR * par * mix(vec3(0.12), ALBEDO * 1.6, METALLIC);
+	}
+#else
 	// Küçük, sert parlama (metal silah, ıslak taş): ROUGHNESS düşük, SPECULAR_AMOUNT yüksekse.
 	// Pürüzlü yüzeyde (ROUGHNESS 0,8 ve üstü: çimen, toprak, kale taşı, sur) hiç yok: geniş düz zeminde bu parlama
 	// kameraya dönük, oyuncuyla birlikte kayan soluk beyaz bir ışık lekesi yapıyordu (en çok gölgesiz Pil Tasarrufu'nda).
@@ -82,9 +97,14 @@ void light() {
 		float hs = smoothstep(0.955, 0.975, dot(NORMAL, H)) * sh * att;
 		SPECULAR_LIGHT += LIGHT_COLOR * hs * spec * mix(vec3(1.0), ALBEDO, METALLIC) * 0.6;
 	}
+#endif
 #ifdef TOON_RIM
 	if (stil_kalite > 0.5 && LIGHT_IS_DIRECTIONAL) {
+#ifdef TOON_AYRINTI
+		float r = 1.0 - clamp(dot(duz_normal, VIEW), 0.0, 1.0);   // kabartmasız normal: yoksa saç ve dikişte beyaz benek olur
+#else
 		float r = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
+#endif
 		r = smoothstep(0.66, 0.86, r) * smoothstep(0.35, 0.70, hl) * (0.35 + 0.65 * sh) * 0.7;
 		SPECULAR_LIGHT += rim_renk * LIGHT_COLOR * r * rim_guc * stil_rim / PI;
 	}

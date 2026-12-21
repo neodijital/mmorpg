@@ -5,8 +5,8 @@ Yavuz'un Meshy.ai aboneliğiyle üretildi (Aralık 2026). Ücretli Meshy aboneli
 
 | Dosya | Meshy modeli | Not |
 |---|---|---|
-| `savasci_insan.glb` | **Tripo3D** insan savaşçı (0.96.0, Yavuz'un yeni tasarımı, 50 bin → 9,5 bin üçgen, T-pozu) | elf savaşçının iskeleti ve animasyonları aktarıldı (`iskelet_aktar.py`, `eklemler/savasci_insan2.json`) + Quaternius kılıcı |
-| `savasci_elf.glb` | **Tripo3D** elf savaşçı (0.98.0, Yavuz'un istemiyle Tripo Studio MCP'den, T-pozu, 9,5 bin üçgen) | eski elf savaşçının iskeleti ve animasyonları aktarıldı (`eklemler/savasci_elf2.json`) + Quaternius kılıcı |
+| `savasci_insan.glb` | **Tripo3D** insan savaşçı (0.96.0, Yavuz'un yeni tasarımı, 50 bin → 9,5 bin üçgen, T-pozu; 0.133.0'da 18 bin üçgen, 2048 renk + normal + metal/pürüzlülük haritası) | elf savaşçının iskeleti ve animasyonları aktarıldı (`iskelet_aktar.py`, `eklemler/savasci_insan2.json`) + Quaternius kılıcı |
+| `savasci_elf.glb` | **Tripo3D** elf savaşçı (0.98.0, Yavuz'un istemiyle Tripo Studio MCP'den, T-pozu; 0.133.0'da 18 bin üçgen, 2048 renk, 1 milyon üçgenli kaynaktan pişirilmiş normal haritası) | eski elf savaşçının iskeleti ve animasyonları aktarıldı (`eklemler/savasci_elf2.json`) + Quaternius kılıcı |
 | `cevik_insan.glb` | **Tripo3D** insan çevik (0.96.0, Yavuz'un yeni tasarımı, T-pozu; doku ikinci UV katmanında) | elf çevikin iskeleti ve animasyonları aktarıldı (`eklemler/cevik_insan2.json`) + Quaternius hançeri |
 | `cevik_elf.glb` | **Tripo3D** elf çevik (0.98.0, Tripo Studio MCP, T-pozu) | eski elf çevikin iskeleti ve animasyonları aktarıldı (`eklemler/cevik_elf2.json`) + Quaternius hançeri |
 | `buyucu_insan.glb` | **Tripo3D** insan büyücü (0.96.0, Yavuz'un yeni tasarımı, T-pozu; doku ikinci UV katmanında) | eski Human_Mage modelinin iskeleti ve animasyonları aktarıldı (`eklemler/buyucu_insan2.json`) + Quaternius asası |
