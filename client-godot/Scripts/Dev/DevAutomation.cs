@@ -561,6 +561,31 @@ public partial class DevAutomation : Node
         if (client.Bank.Items[0].Slot != 9) throw new Exception("bankada yer değiştirilmedi");
         await Shot("banka_surukle");
 
+        // Sayfalar arası: eşyayı 3. sayfa düğmesinin üstünde beklet, sayfa açılınca 5. kareye bırak (yuva 74).
+        {
+            var from = Slot("banka", 9);
+            Vector2 Center(Control c) => c.GetScreenTransform() * (c.Size / 2);
+            var a = Center(from);
+            var pb = Center(bank.PageButtons[2]);
+            Touch(0, a, true);
+            await Wait(0.5);
+            for (int i = 1; i <= 10; i++) { Drag(0, a + (pb - a) * i / 10f, (pb - a) / 10f); await Wait(0.03); }
+            for (int i = 0; i < 30 && bank.Page != 2; i++) { Drag(0, pb, Vector2.Zero); await Wait(0.05); }
+            if (bank.Page != 2) throw new Exception("sürüklerken sayfa düğmesi sayfayı açmadı");
+            await Shot("banka_sayfa_cevir");
+            var b = Center(Slot("banka", 2 * BankWindow.PerPage + 4));
+            for (int i = 1; i <= 10; i++) { Drag(0, pb + (b - pb) * i / 10f, (b - pb) / 10f); await Wait(0.03); }
+            await Wait(0.15);
+            Touch(0, b, false);
+            await Wait(0.8);
+            if (client.Bank.Items[0].Slot != 2 * BankWindow.PerPage + 4) throw new Exception("başka sayfaya taşınmadı: " + client.Bank);
+            await Shot("banka_sayfa3");
+            client.BankMove(2 * BankWindow.PerPage + 4, 9); // geri; kalan adımlar ilk sayfada
+            bank.ShowPage(0);
+            await Wait(0.8);
+            if (client.Bank.Items[0].Slot != 9) throw new Exception("geri taşınmadı");
+        }
+
         // Çanta penceresinde sürükle bırak.
         ui.Hud.Bank.Close();
         ui.Hud.Inventory.Open();
