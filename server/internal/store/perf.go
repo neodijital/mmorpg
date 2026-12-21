@@ -7,7 +7,7 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-// PerfRow, performans_ozetleri tablosunun bir satırı (migrations/0012_performans_ozeti.sql).
+// PerfRow, performans_ozetleri tablosunun bir satırı (migrations/0013_performans_ozeti.sql).
 type PerfRow struct {
 	At                                     time.Time
 	CharacterID                            int64

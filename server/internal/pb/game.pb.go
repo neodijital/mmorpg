@@ -8302,8 +8302,11 @@ func (x *MarketListResponse) GetMessage() string {
 }
 
 type MarketBuyRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	ListingId     int64                  `protobuf:"varint,1,opt,name=listing_id,json=listingId,proto3" json:"listing_id,omitempty"`
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	ListingId int64                  `protobuf:"varint,1,opt,name=listing_id,json=listingId,proto3" json:"listing_id,omitempty"`
+	// Kaç tane alınacak (kısmi alım, 0.113.0). 0 = hepsi (eski istemciler). Kısmi alım yalnız fiyatı
+	// adede tam bölünen ilanda olur (tane fiyatı tam sayı); kalan, aynı tane fiyatıyla ilanda kalır.
+	Count         int32 `protobuf:"varint,2,opt,name=count,proto3" json:"count,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -8341,6 +8344,13 @@ func (*MarketBuyRequest) Descriptor() ([]byte, []int) {
 func (x *MarketBuyRequest) GetListingId() int64 {
 	if x != nil {
 		return x.ListingId
+	}
+	return 0
+}
+
+func (x *MarketBuyRequest) GetCount() int32 {
+	if x != nil {
+		return x.Count
 	}
 	return 0
 }
@@ -17551,10 +17561,11 @@ const file_game_proto_rawDesc = "" +
 	"\x05price\x18\x03 \x01(\x03R\x05price\"W\n" +
 	"\x12MarketListResponse\x12'\n" +
 	"\x06result\x18\x01 \x01(\x0e2\x0f.mmo.ResultCodeR\x06result\x12\x18\n" +
-	"\amessage\x18\x02 \x01(\tR\amessage\"1\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\"G\n" +
 	"\x10MarketBuyRequest\x12\x1d\n" +
 	"\n" +
-	"listing_id\x18\x01 \x01(\x03R\tlistingId\"V\n" +
+	"listing_id\x18\x01 \x01(\x03R\tlistingId\x12\x14\n" +
+	"\x05count\x18\x02 \x01(\x05R\x05count\"V\n" +
 	"\x11MarketBuyResponse\x12'\n" +
 	"\x06result\x18\x01 \x01(\x0e2\x0f.mmo.ResultCodeR\x06result\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\"4\n" +

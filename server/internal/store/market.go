@@ -30,6 +30,13 @@ type Sale struct {
 	Tax          int64
 }
 
+// ListingQty, kısmi alımdan sonra bir ilanın kalan adedi ve toplam fiyatı.
+type ListingQty struct {
+	ID    int64
+	Count int
+	Price int64
+}
+
 type Delivery struct {
 	ID          int64
 	CharacterID int64
@@ -45,6 +52,7 @@ type Delivery struct {
 type MarketOp struct {
 	InsertListings   []Listing
 	DeleteListings   []int64
+	UpdateListings   []ListingQty // kısmi alımdan sonra ilanda kalan adet ve fiyat
 	Sales            []Sale
 	Deliveries       []Delivery
 	DeleteDeliveries []int64
@@ -126,6 +134,11 @@ func (s *Store) ApplyMarketOp(ctx context.Context, op *MarketOp) error {
 		}
 		for _, id := range op.DeleteListings {
 			if _, err := tx.Exec(ctx, `DELETE FROM market_listings WHERE id = $1`, id); err != nil {
+				return err
+			}
+		}
+		for _, u := range op.UpdateListings {
+			if _, err := tx.Exec(ctx, `UPDATE market_listings SET count = $2, price = $3 WHERE id = $1`, u.ID, u.Count, u.Price); err != nil {
 				return err
 			}
 		}

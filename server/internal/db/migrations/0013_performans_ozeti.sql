@@ -1,4 +1,4 @@
--- 0012: telefonlardan gelen performans özetleri (server/internal/game/perf.go, istemci PerformansOzeti.cs).
+-- 0013: telefonlardan gelen performans özetleri (server/internal/game/perf.go, istemci PerformansOzeti.cs).
 -- Her bağlı oyuncu ~50 sn'de bir satır yazar; 7 günden eski satırları oyun sunucusu saatte bir siler
 -- (config.yaml → game.perf_retention). Karakter silinse de satır kalır (cihaz istatistiği için).
 --

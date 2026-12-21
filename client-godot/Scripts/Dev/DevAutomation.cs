@@ -9,6 +9,7 @@
 //                         görüntüsünü alır (şifre sifre123)
 //   --tezgah-vitrin: GM ile /ver ... x30, 4 mal pazara, tezgâh vitrini uzak/yakın ve tüccarın adet kutusu
 //   --pazar-sat: GM ile /ver iksir; Pazar → Sat: adet + tane fiyatı formu, ilana koyma, Ara'da tane fiyatı
+//   --pazar-al: başka karakterle; Ara'daki ilk yabancı ilandan adet kutusuyla 3 tane alır (kısmi alım)
 //   --pazar: pazar meydanı turu (meydan, tezgâhlar, tezgâha dokunma, Pazar sohbeti, tabela, Hazinedar, menü)
 //   --manzara: her bölgenin zemin ve ağaçlarının ekran görüntüsü (şehir + her geçitten bir bölge)
 //   --karakterler: sunucusuz; 4 sınıf × 2 ırk karakter modelini yan yana dizip durma, saldırı, büyü ve ölüm
@@ -201,6 +202,7 @@ public partial class DevAutomation : Node
             else if (a == "--kumeler") { await HomesteadTour(ui, null, 2); return; }
             else if (a == "--isaretler") { await IsaretTour(ui); return; }
             else if (a == "--pazar") { await BazaarTour(ui, client); return; }
+            else if (a == "--pazar-al") { await MarketPartialBuyTest(ui, client); return; }
             else if (a == "--pazar-sat") { await MarketSellTest(ui, client); return; }
             else if (a == "--tezgah-vitrin") { await StallShowcaseTest(ui, client); return; }
             else if (a == "--yuvalar") { await ActionBarTest(ui, client); return; }
@@ -561,6 +563,31 @@ public partial class DevAutomation : Node
         if (client.Bank.Items[0].Slot != 9) throw new Exception("bankada yer değiştirilmedi");
         await Shot("banka_surukle");
 
+        // Sayfalar arası: eşyayı 3. sayfa düğmesinin üstünde beklet, sayfa açılınca 5. kareye bırak (yuva 74).
+        {
+            var from = Slot("banka", 9);
+            Vector2 Center(Control c) => c.GetScreenTransform() * (c.Size / 2);
+            var a = Center(from);
+            var pb = Center(bank.PageButtons[2]);
+            Touch(0, a, true);
+            await Wait(0.5);
+            for (int i = 1; i <= 10; i++) { Drag(0, a + (pb - a) * i / 10f, (pb - a) / 10f); await Wait(0.03); }
+            for (int i = 0; i < 30 && bank.Page != 2; i++) { Drag(0, pb, Vector2.Zero); await Wait(0.05); }
+            if (bank.Page != 2) throw new Exception("sürüklerken sayfa düğmesi sayfayı açmadı");
+            await Shot("banka_sayfa_cevir");
+            var b = Center(Slot("banka", 2 * BankWindow.PerPage + 4));
+            for (int i = 1; i <= 10; i++) { Drag(0, pb + (b - pb) * i / 10f, (b - pb) / 10f); await Wait(0.03); }
+            await Wait(0.15);
+            Touch(0, b, false);
+            await Wait(0.8);
+            if (client.Bank.Items[0].Slot != 2 * BankWindow.PerPage + 4) throw new Exception("başka sayfaya taşınmadı: " + client.Bank);
+            await Shot("banka_sayfa3");
+            client.BankMove(2 * BankWindow.PerPage + 4, 9); // geri; kalan adımlar ilk sayfada
+            bank.ShowPage(0);
+            await Wait(0.8);
+            if (client.Bank.Items[0].Slot != 9) throw new Exception("geri taşınmadı");
+        }
+
         // Çanta penceresinde sürükle bırak.
         ui.Hud.Bank.Close();
         ui.Hud.Inventory.Open();
@@ -590,6 +617,26 @@ public partial class DevAutomation : Node
         await HoldDrag(Slot("banka", 9), Slot("canta", client.Inventory.Size - 1));
         if (client.Bank.Items.Count != 0) throw new Exception("ikinci karakter bankadan alamadı");
         await Shot("banka_ikinci_aldi");
+    }
+
+    /// Kısmi alım: başkasının çok adetli ilanından 3 tane; ilanda kalan adet listede görünür.
+    async Task MarketPartialBuyTest(GameUI ui, GameClient client)
+    {
+        for (int i = 0; i < 50 && client.Me == null; i++) await Wait(0.1);
+        ui.Hud.OpenMarket();
+        await Wait(1.5);
+        await Shot("pazar_al_liste");
+        if (!ui.Hud.Market.DevBuyFirst()) throw new Exception("başkasının ilanı yok");
+        await Wait(0.6);
+        ui.Hud.Popup.DevSetCount(3);
+        await Wait(0.4);
+        await Shot("pazar_al_adet");
+        long g0 = client.Me?.Gold ?? 0;
+        ui.Hud.Popup.DevPressBuy();
+        await Wait(1.5);
+        GD.Print($"[OTO-TEST] Gold {g0} → {client.Me?.Gold}");
+        await Shot("pazar_al_sonra");
+        ui.Hud.Market.Close();
     }
 
     /// Pazar satış formu (GM ile): adet + tane fiyatı, toplamı oyun hesaplar; ilan Ara'da tanesiyle görünür.
