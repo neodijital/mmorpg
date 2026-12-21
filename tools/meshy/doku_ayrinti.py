@@ -3,7 +3,7 @@
 # animasyonlara dokunmaz: oyun modeli aynı kaynaktan UV'si korunarak küçültüldüğü için haritalar aynen oturur.
 # Oyunda Stil.Cevir normal dokusu olan malzemeyi Stil/toon_ayrinti.gdshader ile çizer.
 #
-# python doku_ayrinti.py <model.glb> <doku_klasoru> [--renk=2048] [--harita=1024] [--normal=1.0]
+# python doku_ayrinti.py <model.glb> <doku_klasoru> [--renk=2048] [--harita=1024] [--orm=1024] [--normal=1.0]
 #   doku_klasoru: *basecolor*, *normal*, *metallic*, *roughness* görselleri (Tripo .fbm klasörü)
 #   --renk=0: glb'deki renk dokusu olduğu gibi kalır (elle boyanmış/düzeltilmiş dokular)
 #   --ad=<ad>: renk dokusunun adı (Tripo'dan Türkçe harfli gelir; oyunda ASCII olmalı)
@@ -18,6 +18,7 @@ args = [a for a in sys.argv[1:] if not a.startswith('--')]
 opt = dict((a[2:] + '=').split('=')[:2] for a in sys.argv[1:] if a.startswith('--'))
 GLB, DIR = args[:2]
 RENK, HARITA = int(opt.get('renk', 2048)), int(opt.get('harita', 1024))
+ORM = int(opt.get('orm', HARITA))
 NORMAL = float(opt.get('normal', 1.0))
 
 def bul(ad):
@@ -36,13 +37,13 @@ BIN = bytearray(d[28 + n:28 + n + struct.unpack('<I', d[20 + n:24 + n])[0]])
 
 prims = [p for m in J['meshes'] for p in m['primitives'] if 'material' in p]
 MAL = opt.get('malzeme')
-mat = next((m for m in J['materials'] if m['name'] == MAL), None) if MAL else J['materials'][
+mat = next((m for m in J['materials'] if m.get('name') == MAL), None) if MAL else J['materials'][
     max(prims, key=lambda p: J['accessors'][p['indices']]['count'])['material']]
 pbr = mat['pbrMetallicRoughness']
 GUNCELLE = 'guncelle' in opt
 if 'normalTexture' in mat and not GUNCELLE: sys.exit('Bu malzemede normal dokusu zaten var')
 base = J['images'][J['textures'][pbr['baseColorTexture']['index']]['source']]
-ad = base['name'] = opt.get('ad', base['name'])   # ASCII olmalı: Godot görseli <glb>_<ad>.jpg diye çıkarır
+ad = base['name'] = opt.get('ad') or base.get('name') or 'renk'   # ASCII olmalı: Godot görseli <glb>_<ad>.jpg diye çıkarır
 
 def gorsel_ekle(isim, veri):
     while len(BIN) % 4: BIN.append(0)
@@ -61,7 +62,7 @@ if RENK and not GUNCELLE:
     bv['byteOffset'], bv['byteLength'] = len(BIN), len(veri)   # eski görselin yeri aşağıdaki toplamada atılır
     BIN.extend(veri)
     base['mimeType'] = 'image/jpeg'
-kucult = lambda im: im.convert('L').resize((HARITA, HARITA), Image.LANCZOS)
+kucult = lambda im: im.convert('L').resize((ORM, ORM), Image.LANCZOS)
 if GUNCELLE:
     def degistir(tex, veri):   # var olan görselin verisini değiştirir
         while len(BIN) % 4: BIN.append(0)
@@ -75,7 +76,10 @@ if GUNCELLE:
     orm = Image.merge('RGB', (kucult(bul('ao')), pur, met))
     degistir(mat['normalTexture'], jpg(bul('normal').convert('RGB').resize((HARITA, HARITA), Image.LANCZOS), 92))
     degistir(pbr['metallicRoughnessTexture'], jpg(orm, 88))
-else: orm = Image.merge('RGB', (Image.new('L', (HARITA, HARITA), 255), kucult(bul('roughness')), kucult(bul('metallic'))))
+else:
+    try: ao = kucult(bul('ao'))
+    except SystemExit: ao = Image.new('L', (ORM, ORM), 255)
+    orm = Image.merge('RGB', (ao, kucult(bul('roughness')), kucult(bul('metallic'))))
 if not GUNCELLE:
     mat['normalTexture'] = {'index': gorsel_ekle(ad + '_normal', jpg(bul('normal').convert('RGB').resize((HARITA, HARITA), Image.LANCZOS), 92)),
                           'scale': NORMAL}

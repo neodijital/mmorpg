@@ -457,20 +457,23 @@ Normal haritası olan karakter/zırh oyunda `Stil/toon_ayrinti.gdshader` ile çi
 
 Doku klasöründe `*basecolor*`, `*normal*`, `*metallic*`, `*roughness*` adları aranır. Deneme: `--oto-test --giyim-vitrin=...`.
 
-### Yüksek detaylı kopyadan kabartma (`zirh_yont.py`, 0.136.0)
+### Yüksek detaylı kopyadan kabartma (`zirh_yont.py`, `kabartma_toplu.py`, 0.137.0)
 
-Tripo kaynağı düşük üçgenliyse (Gümüş Plaka: 20 bin) aktarılacak ayrıntı yoktur. Betik kaynağı Blender'da ~7,6 milyon
-üçgene böler, plaka kenarlarını, oymaları, perçinleri ve zincir halkalarını gerçek yüzey olarak yontar, sonra normal ve
-temas gölgesi (AO) haritasını oyun modelinin UV'sine pişirir. Yüksek kopya oyuna girmez; kredi harcamaz (~1,5 dk, 4 çekirdek).
+Betik kaynak modeli Blender'da ~4 milyon üçgene böler (400 binden büyük kaynak bölünmez), plaka kenarlarını, oymaları,
+perçinleri ve kumaş/deri dokusunu gerçek yüzey olarak yontar, sonra normal, temas gölgesi (AO), metal ve pürüzlülüğü
+oyun modelinin UV'sine aktarır. Yüksek kopya oyuna girmez, üçgen sayısı değişmez, kredi harcamaz. 0.137.0'da sekiz
+sınıf gövdesine, bütün giyim parçalarına ve silahlara (`yay_yer_tutucu` hariç) uygulandı.
 
 ```
 pip install bpy numpy scipy pillow
-python tripo_karakter.py -- <kaynak.fbx> <basecolor> statik.glb 12000 1.85 ayar.json      # oyun modeliyle aynı UV
-python zirh_yont.py -- <kaynak.fbx> statik.glb <basecolor> cikti/ [--onizleme=yuksek.png]
-python doku_ayrinti.py client-godot/Giyim/<model>.glb cikti/ --guncelle                   # renk ve metal kalır
+python zirh_yont.py -- <kaynak.fbx|-> <oyun.glb> <basecolor|-> cikti/ [--boyut=1024 --notr=1 --oyma=1.6 --onizleme=y.png]
+python doku_ayrinti.py client-godot/Giyim/<model>.glb cikti/ [--guncelle]      # --guncelle: renk ve metal kalır
+python kabartma_toplu.py esle.json gecici/ [--sadece=model1,model2] [--is=2]    # hepsi; haritası olan model atlanır
 ```
 
-- Üçgen sayısı ve dönüş `tripo_karakter.py` ile üretilen oyun modelininkiyle aynı verilmeli, yoksa UV tutmaz.
-- `--guncelle` ORM'nin R kanalına AO koyar; `toon_ayrinti.gdshader` bunu okur (AO'suz modelde R = 1, görünüm değişmez).
-- `--oyma`, `--kenar`, `--cekic`: oyma/perçin derinliği, plaka dudağı, çekiç izi. Uygulanan tek model şimdilik
-  `zirh_kara_plaka_savasci.glb` (insan Savaşçı).
+- `esle.json`: oyun modeli → Tripo kaynağı (`{"zirh_x.glb": ["kaynak.fbx", "renk.jpg"]}`). Eşi olmayan modelde (`-`)
+  kaynak, oyun modelinin kendisidir. Kaynağın UV'si oyun modelininkiyle aynı olmalı.
+- `--notr`: 1 plaka metali, 0 kumaş/deri. Bellek için milyon üçgenli elf gövdelerini `--is=1` ile çalıştır (15 GB).
+- ORM: R = AO, G = pürüzlülük, B = metal. `toon_ayrinti.gdshader` (giyim, gövde) ve `silah.gdshader` Orta/Yüksek'te okur.
+- `.import`: VRAM sıkıştırmalı + mipmap; normal haritasında `process/size_limit` zırh ve gövdede 512, silahta 256.
+  1024/512 ile yakın çekimde fark görülmedi, APK'da ~60 MB ham doku kazandırdı. Yeni modelde aynısını elle ver.

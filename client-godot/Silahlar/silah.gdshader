@@ -1,6 +1,7 @@
 // Özel silah malzemesi (Scripts/Entities/CharacterWeapon.cs). Meshy silahlarındaki mavi kristaller/runlar
 // eşyanın rengine (tint) döner ve yavaşça nabız gibi parlar; metal kısımlar o renge hafifçe bürünür,
-// kenarlarda aynı renkte ince bir hale olur. Telefon için tek doku okuması, ışık hesabı standart.
+// kenarlarda aynı renkte ince bir hale olur. Haritası olan modelde kabartma ve temas gölgesi de çizilir (Orta ve Yüksek:
+// 3 doku okuması); Düşük'te ve haritasız modelde tek doku okuması kalır.
 shader_type spatial;
 render_mode cull_disabled;
 
@@ -10,6 +11,9 @@ render_mode cull_disabled;
 #include "res://Silahlar/isilti_ortak.gdshaderinc"
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_disable;
+uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap, repeat_disable;
+uniform sampler2D orm_tex : filter_linear_mipmap, repeat_disable, hint_default_white;   // R: temas gölgesi, G: pürüzlülük
+uniform float ayrinti = 0.0;          // 1: kabartma haritaları var (tools/meshy/kabartma_toplu.py)
 uniform vec3 tint : source_color = vec3(1.0);
 uniform float glow = 1.0;
 // 1: eski "ozel_*" modeller, mavi kristaller eşyanın rengine döner. 0: model kendi renkleriyle (kızıl, buz, pembe...)
@@ -42,5 +46,11 @@ void fragment() {
 	ALBEDO = mix(c, albedo_t, tint_mix);
 	METALLIC = mix(0.45 * (1.0 - own), 0.55 * (1.0 - m), tint_mix);
 	ROUGHNESS = mix(mix(0.5, 0.25, own), mix(0.38, 0.18, m), tint_mix);
+	if (ayrinti > 0.5 && stil_kalite > 0.5) {
+		vec2 orm = texture(orm_tex, UV).rg;
+		NORMAL_MAP = texture(normal_tex, UV).rgb;
+		ALBEDO *= mix(1.0, orm.r, 0.75);
+		ROUGHNESS = clamp(ROUGHNESS + (orm.g - 0.85) * 0.6, 0.12, 0.75);   // 0,85: düz yer; oyuk mat, çıkıntı parlak
+	}
 	EMISSION = mix(emis_o, emis_t, tint_mix) + isilti_emission(aura_along, NORMAL, VIEW, TIME);
 }
