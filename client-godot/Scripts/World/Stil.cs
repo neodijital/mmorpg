@@ -23,12 +23,14 @@ public static class Stil
 
     public const string ShaderPath = "res://Stil/toon.gdshader";
     public const string IkiYuzPath = "res://Stil/toon_iki_yuz.gdshader";
+    public const string AyrintiPath = "res://Stil/toon_ayrinti.gdshader";
 
-    static Shader _tek, _iki;
+    static Shader _tek, _iki, _ayrinti;
     static readonly Dictionary<(ulong, Tur, Color), ShaderMaterial> Cache = new();
 
     static Shader Tek => _tek ??= ResourceLoader.Exists(ShaderPath) ? GD.Load<Shader>(ShaderPath) : null;
     static Shader Iki => _iki ??= ResourceLoader.Exists(IkiYuzPath) ? GD.Load<Shader>(IkiYuzPath) : null;
+    static Shader Ayrinti => _ayrinti ??= ResourceLoader.Exists(AyrintiPath) ? GD.Load<Shader>(AyrintiPath) : null;
 
     /// (palet çekme, kenar parlaklığı) türe göre.
     static (float palet, float rim) Ayar(Tur t) => t switch
@@ -57,16 +59,26 @@ public static class Stil
             or BaseMaterial3D.TransparencyEnum.AlphaDepthPrePass;
         bool iki = cut || bill || bm.CullMode == BaseMaterial3D.CullModeEnum.Disabled;
         var sh = iki ? Iki : Tek;
+        // Normal haritası olan (kesmesiz) model: kabartma ve metal parlaması gösteren sürüm (tools/meshy/doku_ayrinti.py).
+        bool ayrinti = !cut && !bill && bm.NormalTexture != null && Ayrinti != null;
+        if (ayrinti) sh = Ayrinti;
         if (sh == null) return src;
         var (palet, rim) = Ayar(tur);
         var m = new ShaderMaterial { Shader = sh, ResourceName = "toon_" + bm.ResourceName };
         if (bm.AlbedoTexture != null) m.SetShaderParameter("albedo_tex", bm.AlbedoTexture);
         m.SetShaderParameter("albedo_color", bm.AlbedoColor * tc);
-        m.SetShaderParameter("vertex_renk", bm.VertexColorUseAsAlbedo ? 1f : 0f);
+        if (ayrinti)
+        {
+            m.SetShaderParameter("normal_tex", bm.NormalTexture);
+            m.SetShaderParameter("normal_guc", bm.NormalScale);
+            if (bm.RoughnessTexture != null) m.SetShaderParameter("orm_tex", bm.RoughnessTexture);
+            else m.SetShaderParameter("metal_guc", 0f);
+        }
+        else m.SetShaderParameter("vertex_renk", bm.VertexColorUseAsAlbedo ? 1f : 0f);
         m.SetShaderParameter("palet_guc", palet);
         m.SetShaderParameter("rim_guc", rim);
         if (bm.EmissionEnabled) m.SetShaderParameter("emission_color", bm.Emission * bm.EmissionEnergyMultiplier);
-        if (iki) m.SetShaderParameter("alpha_scissor", cut ? bm.AlphaScissorThreshold : 0f);
+        if (iki && !ayrinti) m.SetShaderParameter("alpha_scissor", cut ? bm.AlphaScissorThreshold : 0f);
         if (bill) m.SetShaderParameter("billboard_y", 1f);
         m.RenderPriority = bm.RenderPriority;
         Cache[key] = m;
@@ -111,7 +123,7 @@ public static class Stil
     {
         if (n is MeshInstance3D mi && mi.Mesh != null)
             for (int i = 0; i < mi.Mesh.GetSurfaceCount(); i++)
-                if (mi.GetActiveMaterial(i) is ShaderMaterial sm && (sm.Shader == Tek || sm.Shader == Iki))
+                if (mi.GetActiveMaterial(i) is ShaderMaterial sm && (sm.Shader == Tek || sm.Shader == Iki || sm.Shader == Ayrinti))
                 {
                     var d = sm.HasMeta("stil_kopya") ? sm : (ShaderMaterial)sm.Duplicate();
                     d.SetMeta("stil_kopya", true);

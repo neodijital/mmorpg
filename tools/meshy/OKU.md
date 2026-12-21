@@ -444,3 +444,15 @@ python binek_kus.py -- <texture.fbx> <texture.png> kartal.glb 9000 2.4 0 KosucuK
 ```
 
 Çıktıdaki `EYER` ve `ADIM_HIZI` değerlerini `Scripts/Entities/MountView.cs`'teki `Specs` tablosuna gir.
+
+## Ayrıntılı doku (kabartma + metal, 0.133.0)
+
+Normal haritası olan karakter/zırh oyunda `Stil/toon_ayrinti.gdshader` ile çizilir (Stil.Cevir kendisi seçer). Yol:
+
+1. Kaynağın normal/metal/pürüzlülük dokusu varsa (Tripo zip'indeki `.fbm`): doğrudan 3. adım.
+2. Yalnız renk dokusu varsa: `doku_turet.py <renk> <klasor> --model=<oyun.glb>` (zırh: `--ton=0.66`; kumaş/deri: `--metal=0`).
+   Kaynak yüksek üçgenliyse önce `normal_pisir.py -- <kaynak.fbx> <statik.glb> n.png`, sonra `--normal=n.png --kabartma=0.5`.
+3. `doku_ayrinti.py <oyun.glb> <doku_klasoru> [--ad=<ASCII ad>]`: haritaları .glb'ye koyar; üçgen, UV, iskelet değişmez.
+4. `--import` sonrası çıkan .jpg.import dosyalarında `compress/mode=2`, `_normal` olanda ayrıca `compress/normal_map=1`; yeniden `--import`.
+
+Doku klasöründe `*basecolor*`, `*normal*`, `*metallic*`, `*roughness*` adları aranır. Deneme: `--oto-test --giyim-vitrin=...`.
