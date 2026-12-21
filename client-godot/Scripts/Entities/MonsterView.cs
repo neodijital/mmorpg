@@ -1,7 +1,8 @@
 // Canavar, sandık, can çubuğu, hasar yazısı ve hedef halkası görünümleri.
 // Modeli olan canavar ve sandık 3B modelle (res://Canavarlar/), olmayanlar basit şekillerle çizilir.
 // Canavar modeli eklemek için: res://Canavarlar/<kod>.glb (kod: server/data/canavarlar.yaml'daki "kod").
-// Meshy modelleri iskeletsizdir: yürüme, saldırı, darbe ve ölüm hareketi kodla verilir (MonsterView._Process).
+// Buradaki yaratıkların hepsi iskeletli ve animasyonludur; klip taşımayan bir model eklenirse yürüme, saldırı, darbe ve
+// ölüm hareketi kodla verilir (MonsterView._Process). Klipleri yazan araçlar: tools/tripo/canavar_hareket.py, olum_aktar.py.
 // Modelde AnimationPlayer varsa (KayKit, Quaternius, Mixamo) hareketler onun animasyonlarıyla oynatılır;
 // animasyon adları MonsterView.AnimAdlari tablosuyla eşlenir. Kaynaklar ve lisanslar: Canavarlar/KAYNAKLAR.md.
 // Mixamo'dan alınan animasyonlar Canavarlar/mixamo/<model>/ klasöründen okunur (MonsterView.MixamoYukle).
@@ -129,8 +130,8 @@ public partial class MonsterView : Node3D
         ["ocak_hortlagi"] = new("kaykit/iskelet_rogue", 1f, "iki", new Color(1.15f, 0.78f, 0.6f), Boy: 1.9f),
         ["lanetli_ustabasi"] = new("kaykit/iskelet_warrior", 1f, "iki", new Color(0.95f, 0.8f, 0.75f), Boy: 1.9f),
         // Sinsi Tilki: Quaternius'un animasyonlu kurdu, küçük ve turuncuya boyalı (paketteki tilki animasyonsuz ve yan yatık).
-        ["sinsi_tilki"] = new("quaternius/kurt", 1f, "dort", new Color(1.35f, 0.5f, 0.18f), Boy: 1.3f,
-            Yol: "res://Canavarlar/quaternius/kurt.fbx"),
+        // Önü +Z'ye çevrilmiş .glb (tools/canavar-modelleri/kurt_glb.py); 0,6 m gerçek boydur, eski FBX'te kutu şişkin ölçülüyordu.
+        ["sinsi_tilki"] = new("quaternius/kurt", 1f, "dort", new Color(1.35f, 0.5f, 0.18f), Boy: 0.6f),
         ["kul_yarasasi"] = new("quaternius/yarasa", 1f, "iki", new Color(0.65f, 0.55f, 0.55f), Boy: 1.2f,
             Yol: "res://Canavarlar/quaternius/yarasa.fbx"),
         ["ejder_yavrusu"] = new("quaternius/ejder", 1f, "dort", new Color(1.15f, 0.7f, 0.6f), Boy: 1.6f,
@@ -254,6 +255,7 @@ public partial class MonsterView : Node3D
             Height = box.Size.Y * k;
             _len = Mathf.Max(box.Size.Z, box.Size.X) * k * _wide;
             _kind = info.Kind;
+            GozleriBagla(m);
             AnimHazirla(m);
             return;
         }
@@ -475,6 +477,35 @@ public partial class MonsterView : Node3D
         MixamoCache[file] = lib;
         ap.AddAnimationLibrary("mixamo", lib);
         return m;
+    }
+
+    /// Quaternius yarasası ve ejderinde gözler ayrı, hareketsiz bir iskelettedir ("EyeArmature"): yüz kemiğine bağlanır,
+    /// yoksa saldırırken ve ölürken gözler havada asılı kalır.
+    static void GozleriBagla(Node3D m)
+    {
+        if (m.FindChild("EyeArmature*", true, false) is not Node3D goz) return;
+        foreach (var x in m.FindChildren("*", "Skeleton3D", true, false))
+        {
+            if (x is not Skeleton3D sk || sk == goz || goz.IsAncestorOf(sk)) continue;
+            int kemik = sk.FindBone("Face");
+            if (kemik < 0) continue;
+            var yer = (Yer(sk, m) * sk.GetBoneGlobalRest(kemik)).AffineInverse() * Yer(goz, m);
+            var bag = new BoneAttachment3D { Name = "GozBagi", BoneName = "Face" };
+            sk.AddChild(bag);
+            goz.GetParent().RemoveChild(goz);
+            goz.Owner = null;
+            bag.AddChild(goz);
+            goz.Transform = yer;
+            return;
+        }
+    }
+
+    /// Düğümün köke göre yeri (sahne ağacına girmeden de çalışır).
+    static Transform3D Yer(Node3D n, Node kok)
+    {
+        var t = n.Transform;
+        for (var p = n.GetParent(); p != null && p != kok; p = p.GetParent()) if (p is Node3D p3) t = p3.Transform * t;
+        return t;
     }
 
     /// Modelin AnimationPlayer'ı varsa animasyonları rollere (bekle, yürü, koş, saldırı, darbe, ölüm) eşler.

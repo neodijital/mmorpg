@@ -1,7 +1,8 @@
 # Tripo'nun insan dışı iskeletlerine (dört/altı ayaklı, kuş, yılan, "others") kodla klip yazar.
 # Tripo bu iskeletlere yalnız yürüme (yılanda "march") verir, kuşa ve "others"a hiçbir şey vermez. Eksik olanlar
 # üretilir: idle (nefes, baş/kuyruk salınımı, kanat çırpma), attack (geri çekilip öne saldırma), hit (geri sarsılma),
-# hiç yürüme yoksa walk (aynı salınımlar daha hızlı ve geniş). Ölüm üretilmez: MonsterView gövdeyi kodla devirir.
+# hiç yürüme yoksa walk (aynı salınımlar daha hızlı ve geniş). Ölüm üretilmez.
+# Buradaki attack/walk genel yedektir: türüne özgü saldırı, ölüm ve yürüme için ardından canavar_hareket.py çalıştırılır.
 # canavar_rig.py çağırır (eksik klip varsa); klip adları MonsterView.AnimAdlari'ndaki adlardır.
 #
 # Kemik adlarına güvenilmez (Tripo'da "Left_Limb" kuyruğun altında çıkabiliyor): kemikler konumla sınıflanır.

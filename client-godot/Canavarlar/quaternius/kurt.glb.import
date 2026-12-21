@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cwhkaor1lsprh"
-path="res://.godot/imported/kurt.fbx-9881562b4419446d051ded8d6216add4.scn"
+uid="uid://d2qogi54sa3lo"
+path="res://.godot/imported/kurt.glb-7fa9b54b8bb8b3c82be4ea84f17a4390.scn"
 
 [deps]
 
-source_file="res://Canavarlar/quaternius/kurt.fbx"
-dest_files=["res://.godot/imported/kurt.fbx-9881562b4419446d051ded8d6216add4.scn"]
+source_file="res://Canavarlar/quaternius/kurt.glb"
+dest_files=["res://.godot/imported/kurt.glb-7fa9b54b8bb8b3c82be4ea84f17a4390.scn"]
 
 [params]
 
@@ -33,7 +33,7 @@ meshes/force_disable_compression=false
 skins/use_named_skins=true
 animation/import=true
 animation/fps=30
-animation/trimming=true
+animation/trimming=false
 animation/remove_immutable_tracks=true
 animation/import_rest_as_RESET=false
 import_script/path=""
@@ -41,7 +41,6 @@ materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
 _subresources={}
-fbx/importer=0
-fbx/allow_geometry_helper_nodes=false
-fbx/embedded_image_handling=1
-fbx/naming_version=2
+gltf/naming_version=2
+gltf/embedded_image_handling=1
+gltf/texture_map_mode=1
