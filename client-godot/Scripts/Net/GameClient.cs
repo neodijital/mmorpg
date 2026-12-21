@@ -227,6 +227,9 @@ namespace Mmo.Net
             _game?.Send(env);
         }
 
+        /// Performans özeti (PerformansOzeti.cs); yanıtı yok.
+        public void SendPerf(PerfSummary ozet) => SendGame(new Envelope { PerfSummary = ozet });
+
         public void Attack(uint targetId) => SendGame(new Envelope { AttackReq = new AttackRequest { TargetId = targetId } });
         public void UseSkill(string skillId, uint targetId) =>
             SendGame(new Envelope { UseSkillReq = new UseSkillRequest { SkillId = skillId, TargetId = targetId } });

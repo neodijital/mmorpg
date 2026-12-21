@@ -71,6 +71,8 @@ type GameConfig struct {
 	DebugListen string `yaml:"debug_listen"`
 	// Oyun verisi klasörü (sınıflar, canavarlar, eşyalar...). Göreli ise çalışma klasörüne göre.
 	DataDir string `yaml:"data_dir"`
+	// Telefonlardan gelen performans özetleri bu süreden eskiyse silinir (perf.go). Varsayılan 168h (1 hafta).
+	PerfRetention Duration `yaml:"perf_retention"`
 }
 
 // Duration, YAML'da "30s", "5m" gibi yazılabilen süre.
@@ -118,6 +120,7 @@ func Default() Config {
 			MoveSpeed:           6,
 			ResumeGrace:         Duration{30 * time.Second},
 			SaveInterval:        Duration{60 * time.Second},
+			PerfRetention:       Duration{7 * 24 * time.Hour},
 			IdleTimeout:         Duration{45 * time.Second},
 			MaxPacketsPerSecond: 50,
 			ChatCooldown:        Duration{700 * time.Millisecond},

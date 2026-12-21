@@ -1171,6 +1171,36 @@ message WheelSpinResponse {
   WheelState state = 6;         // çevirmeden sonraki haklar
 }
 
+// ---- Performans özeti (istemci → sunucu, yanıtsız) ----
+
+// Oyun ~50 sn'de bir son dönemin kare hızı, ısınma ve bellek özetini gönderir (client-godot PerformansOzeti.cs).
+// Sunucu performans_ozetleri tablosuna yazar, 1 haftadan eskisini siler (server/internal/game/perf.go).
+// Cihaz alanları (1-6) yalnız bağlantının ilk özetinde dolu; sunucu sonrakilere aynısını yazar.
+message PerfSummary {
+  string device_model = 1;     // "samsung SM-S721B"
+  string gpu = 2;              // RenderingServer.GetVideoAdapterName
+  int32 ram_mb = 3;            // telefonun fiziksel belleği
+  string os = 4;               // "Android 14"
+  string renderer = 5;         // "mobile" ya da "gl_compatibility"
+  string app_version = 6;      // "0.110.0 (133)"
+  int32 period_sec = 10;       // özetin kapsadığı süre (arka planda geçen süre hariç)
+  int32 tier = 11;             // grafik kademesi: 0 Düşük, 1 Orta, 2 Yüksek
+  float scale_3d = 12;         // geçerli 3B çözünürlük ölçeği (ısınma sınırı dahil)
+  int32 fps_cap = 13;          // geçerli FPS sınırı
+  bool thermal_limited = 14;   // ısınma yüzünden grafik geçici kısılmış mı
+  float avg_fps = 15;
+  float low1_fps = 16;         // en yavaş %1 karenin ortalamasından FPS
+  float max_frame_ms = 17;     // en uzun kare
+  int32 hitches = 18;          // 100 ms'den uzun kare sayısı
+  int32 thermal = 19;          // Android termal durumu 0-6, okunamazsa -1
+  int32 mem_mb = 20;           // oyunun kullandığı bellek (Android: süreç RSS)
+  int32 vram_mb = 21;          // Godot'nun saydığı görüntü belleği
+  int32 nearby = 22;           // ekranda/çevrede görünen oyuncu + canavar + NPC
+  float battery = 23;          // pil yüzdesi (0-100), okunamazsa -1
+  bool charging = 24;
+  string crash = 30;           // son çökmenin kısa özeti; oturumda bir kez, yoksa boş
+}
+
 // ---- Saatli etkinlikler (etkinlikler.yaml) ----
 
 // Etkinlik saati geldi: istemci Kabul / Reddet ekranı gösterir.
@@ -1636,6 +1666,8 @@ message Envelope {
     WheelState wheel_state = 275;
     WheelSpinRequest wheel_spin_req = 276;
     WheelSpinResponse wheel_spin_resp = 277;
+    // performans özeti (perf.go)
+    PerfSummary perf_summary = 278;
   }
 }
 
