@@ -168,3 +168,22 @@ elementalinde cast_a_spell), hit_to_body_01. Ölüm yine kodla devrilir. `tools/
 | `goblin_cekicli.glb` | Orman Goblini |
 | `orman_goblini.glb` | Goblin Okçusu, Goblin Şamanı, Goblin Kralı |
 | `ates_elementali.glb` | Ateş Elementali, Alev Cini, Ruh Yakan, Kor Lordu, Kor Bekçisi |
+
+## Bütün canavarlara iskelet ve klip (istemci 0.129.0, 21 Aralık 2026)
+
+Yavuz'un isteğiyle iskeletsiz kalan bütün modeller Tripo Studio'da iskelet aldı (19 iskelet × 25 kredi = 475 kredi).
+Hazır klip yalnız insan biçimlide tam (idle, walk, run, slash, hit_to_body_01); dört ayaklı (quadruped) ve altı
+ayaklıda (hexapod) yalnız `walk`, yılanda (serpentine) `march` (dosyada `walk` adıyla), kuşta (avian) ve "others"ta hiç
+yok. Eksik bekleme, saldırı ve darbe klipleri `tools/tripo/canavar_klip.py` ile kodla yazıldı (canavar_rig.py çağırır):
+gövde zinciri öne eğilip geri gelir, baş çevrilir, kuyruk sallanır, kanatlar çırpılır, bacaklar yerde kalır. Kuşta ve
+"others"ta yürüme de kodla (kanat çırpma/dalgalanma). Ölüm yine kodla devrilir.
+
+| Grup | Dosyalar |
+|---|---|
+| İnsan biçimli, Tripo hazır klipleri | `ogre.glb`, `curuk_zombi.glb`, `ork_okcusu.glb`, `kara_cam_muhafiz.glb`, `kanatli_iblis.glb` |
+| Dört ayaklı (Tripo walk + kod klipleri) | `ates_semenderi.glb`, `bataklik_kurbagasi.glb`, `cayir_tavsani.glb`, `demir_tulpar.glb` (yandan bakıyordu, 90° döndürüldü), `kul_ejderi.glb` |
+| Altı ayaklı (Tripo walk + kod klipleri) | `kukurt_bocegi.glb`, `dev_esekarisi.glb` |
+| Kuş (hepsi kod) | `harpi.glb`, `alev_kartali.glb` |
+| Yılan (Tripo march + kod klipleri) | `kobra.glb`, `solucan.glb`, `sahmeran.glb` |
+| Others (hepsi kod) | `suluk_yigini.glb`, `zehirli_sarmasik.glb` |
+| Önceden yalnız yürüyen (kod klipleri eklendi) | `boz_kurt.glb`, `boz_ayi.glb`, `yaban_domuzu.glb`, `dev_orumcek.glb`, `kara_cam_akrebi.glb` |

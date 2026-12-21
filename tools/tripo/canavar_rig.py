@@ -1,7 +1,10 @@
 # Tripo Studio MCP'den iskeletli + hazır animasyonlu dışa aktarılan GLB -> telefon GLB (iskelet ve klipler korunur).
 # Mesh üçgen azaltılır (ağırlıklar korunur), doku 1024 px, kök düğümle döndürülüp boyuna ölçeklenir.
 # Klip adları Tripo hazırlarının adıyla kalır (idle, walk, run, slash, hit_to_body_01, fall); MonsterView.AnimAdlari eşler.
-# Kullanım: python canavar_rig.py -- <giris_cozulmus.glb> <cikti.glb> <ucgen> <boy_m> <dondur_derece> <ad> [onizleme.png|-] [sert]
+# Kullanım: python canavar_rig.py -- <giris_cozulmus.glb> <cikti.glb> <ucgen> <boy_m> <dondur_derece> <ad> [onizleme.png|-] [sert|-] [ucan]
+# boy_m 0: boy değişmez (zaten işlenmiş, oyundaki glb yeniden işlenirken).
+# Bekleme/saldırı/darbe (ve hiç yoksa yürüme) klibi eksikse canavar_klip.py kodla yazar (insan dışı Tripo iskeletleri).
+# ucan: kanatlı yaratık, beklerken de kanat çırpar.
 # sert: eldeki sert eşya (kalkan, tahta) kemikler arasında harmanlanınca lastik gibi bükülür. "KEMIK:x>0.3" ya da
 #   "KEMIK:x<-0.3" (birden çoksa ; ile): Tripo'nun içe aktarılmış koordinatında (boy ~1, ölçeklemeden önce) eşiği geçen
 #   köşelerin bütün ağırlığı tek kemiğe verilir, eşya o kemikle katı döner. "HEDEF=kalıp1,kalıp2" (fnmatch): kalıba uyan
@@ -11,10 +14,14 @@ import bpy, sys, math
 a = sys.argv[sys.argv.index('--') + 1:]
 src, out, T, H, yaw, name = a[0], a[1], int(a[2]), float(a[3]), float(a[4]), a[5]
 prev = a[6] if len(a) > 6 and a[6] != '-' else None
-sert = a[7] if len(a) > 7 else ''
+sert = a[7] if len(a) > 7 and a[7] != '-' else ''
+ucan = len(a) > 8 and a[8] == 'ucan'
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=src)
 arm = [o for o in bpy.context.scene.objects if o.type == 'ARMATURE'][0]
+if arm.parent:   # daha önce bu araçla işlenmiş glb: eski kök boşluğu bırakılır, ölçeği iskelete geçer
+    eski = arm.parent; mw = arm.matrix_world.copy(); arm.parent = None; arm.matrix_world = mw
+    bpy.data.objects.remove(eski)
 for o in [o for o in bpy.context.scene.objects if o.type == 'MESH' and o.parent != arm]:
     bpy.data.objects.remove(o)   # Tripo'nun kemik gösterim küresi vb.
 ms = [o for o in bpy.context.scene.objects if o.type == 'MESH']
@@ -24,6 +31,13 @@ bpy.context.view_layer.objects.active = ms[0]
 if len(ms) > 1: bpy.ops.object.join()
 o = bpy.context.view_layer.objects.active
 me = o.data
+bpy.context.view_layer.update()
+_z = [(o.matrix_world @ v.co).z for v in me.vertices]
+for x in bpy.data.actions: x.name = x.name.split(':')[-1]
+import os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import canavar_klip
+canavar_klip.eksikleri_uret(arm, max(_z) - min(_z), min(_z), ucan, yaw)
 img = None
 for mat in me.materials:
     if mat and mat.use_nodes:
@@ -80,7 +94,7 @@ o.name = name
 bpy.context.view_layer.update()
 ws = [o.matrix_world @ v.co for v in me.vertices]
 zmin = min(v.z for v in ws); zmax = max(v.z for v in ws)
-s = H / (zmax - zmin)
+s = H / (zmax - zmin) if H > 0 else 1.0
 root = bpy.data.objects.new(name + '_kok', None); bpy.context.scene.collection.objects.link(root)
 arm.parent = root
 root.rotation_euler = (0, 0, math.radians(yaw)); root.scale = (s, s, s); root.location = (0, 0, -zmin * s)

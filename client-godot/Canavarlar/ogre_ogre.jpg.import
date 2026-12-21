@@ -2,21 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ctvicd2catbja"
-path.s3tc="res://.godot/imported/kobra_tripo_rgb_71f3d98e-5de8-44e3-8e11-6ca6b87c687c.jpg-3254f9254ddfe89976be0b59e33cf154.s3tc.ctex"
-path.etc2="res://.godot/imported/kobra_tripo_rgb_71f3d98e-5de8-44e3-8e11-6ca6b87c687c.jpg-3254f9254ddfe89976be0b59e33cf154.etc2.ctex"
+uid="uid://d07asb5qslrb0"
+path.s3tc="res://.godot/imported/ogre_ogre.jpg-19397825d96f9c22f409e67286439a6d.s3tc.ctex"
+path.etc2="res://.godot/imported/ogre_ogre.jpg-19397825d96f9c22f409e67286439a6d.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "86d0d8599793f711b2590de0eb3adb4f"
+"md5": "c32438e6a1e7be74726bff0268b5dbc1"
 }
 
 [deps]
 
-source_file="res://Canavarlar/kobra_tripo_rgb_71f3d98e-5de8-44e3-8e11-6ca6b87c687c.jpg"
-dest_files=["res://.godot/imported/kobra_tripo_rgb_71f3d98e-5de8-44e3-8e11-6ca6b87c687c.jpg-3254f9254ddfe89976be0b59e33cf154.s3tc.ctex", "res://.godot/imported/kobra_tripo_rgb_71f3d98e-5de8-44e3-8e11-6ca6b87c687c.jpg-3254f9254ddfe89976be0b59e33cf154.etc2.ctex"]
+source_file="res://Canavarlar/ogre_ogre.jpg"
+dest_files=["res://.godot/imported/ogre_ogre.jpg-19397825d96f9c22f409e67286439a6d.s3tc.ctex", "res://.godot/imported/ogre_ogre.jpg-19397825d96f9c22f409e67286439a6d.etc2.ctex"]
 
 [params]
 
