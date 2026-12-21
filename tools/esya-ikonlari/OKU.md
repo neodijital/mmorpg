@@ -47,6 +47,9 @@ Silahla aynı kurallar (512→128 px, şeffaf, nadirlik zemini yok, 1 px koyu ç
 kullanılır. Tam karakter zırhında (iskeletli tek parça) bölgeler ayrı kadrajlanır: zırh = başsız gövde, göğüs/omuz
 kadrajı (önden hafif dönük); miğfer = omuzların üstü (baş, boyun); eldiven = sağ el + bilekten itibaren önkolun alt kısmı (elin
 dışından); çizme = tek (sağ) çizme diz hizasına kadar, yakın kadraj, burnu sağa (cübbe/etek ucu alınmaz). 0.131.1: Yavuz
-çıplak el ve uzak çizme kadrajını beğenmedi, eldiven bilekten, çizme dize kadar yapıldı. Bölge sınırında kopup kalan küçük parçalar (bölgenin %4'ünden küçük) çizilmez.
+çıplak el ve uzak çizme kadrajını beğenmedi, eldiven bilekten, çizme dize kadar yapıldı. 0.132.1 (Yavuz: "her eldiven başka
+açıda, kaskta yüz var, cübbelerde kollar açık"): eldiven karakterin önüne göre değil elin kendi eksenine göre döner (bilek →
+el ekseni ekranda yukarı, 20° sağa yatık; elin sırtı kameraya, 30° yandan), böylece bütün eldivenler aynı açıda; miğfer
+bölgesinde ten rengi üçgenler (yüz) koyu boyanır; zırh ikonuna önkol ve el alınmaz (T/A pozu farkı kalmasın). Bölge sınırında kopup kalan küçük parçalar (bölgenin %4'ünden küçük) çizilmez.
 Unique setlerin (Valor/Titan/Dragonlord) miğferi ayrı modeldir (`kask_<set>_<sınıf>.glb`), o çizilir. Bazı cübbeli
 modellerde el çıplak: eldiven ikonu da çıplak el görünür (oyunda da öyle). `uret.py` bu eşyaları atlar.
