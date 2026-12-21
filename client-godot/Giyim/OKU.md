@@ -66,7 +66,7 @@ olsun; gövde zırhı kutuları daraltıldı (göğüslük ±0,28). Aynı yolla 
 (`<model>_<model>.jpg`); yeni doku içe aktarılınca `compress/mode=2` yap.
 Deneme: `--oto-test --giyim-vitrin=sinif:cevik,kask:...,zirh:...,eldiven:...,cizme:...` (sinif: cevik, buyucu, saglikci;
 yazılmazsa Savaşçı).
-0.116.0: Yavuz "tam kaplamamış" dedi (karakterin kendi pantolonu/kolu zırhın arasından görünüyordu). Setin iç giysisi
+0.117.0: Yavuz "tam kaplamamış" dedi (karakterin kendi pantolonu/kolu zırhın arasından görünüyordu). Setin iç giysisi
 (gambeson) `tools/meshy/giysi_uydur.py` ile karaktere oturtulup `zirh_kara_plaka`'ya eklendi. `CharacterGear.CoversBody`
 listesindeki zırh takılıyken gövde mesh'inden yalnız baş/boyun üçgenleri kalır (eldiven yoksa eller, çizme yoksa ayaklar
 da); zırh çıkınca gövde geri gelir. Zırh kemik zincirine önkol→el ve baldır→ayak eklendi (kol ve paça dirsek/dizde bükülür).
