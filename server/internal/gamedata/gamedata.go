@@ -2264,7 +2264,7 @@ func Load(dir string) (*Data, error) {
 		bad("genel.yaml: envanter.yuva_sayisi 5 ile 200 arasında olmalı")
 	}
 	if g.Envanter.BankaYuva == 0 {
-		g.Envanter.BankaYuva = 60
+		g.Envanter.BankaYuva = 210
 	}
 	if g.Envanter.BankaYuva < 5 || g.Envanter.BankaYuva > 300 {
 		bad("genel.yaml: envanter.banka_yuva_sayisi 5 ile 300 arasında olmalı")
