@@ -125,6 +125,7 @@ public partial class CharacterView : Node3D
             Model = MakePlaceholder(cls);
             AddChild(Model);
         }
+        IncEldiven.Uygula(Model);                 // çıplak ele ince siyah eldiven
         Stil.Uygula(Model, Stil.Tur.Karakter);   // ortak toon stili (silah kendi gölgelendiricisiyle sonra takılır)
         SetupAnimations();
         InitWeapon();
