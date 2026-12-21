@@ -4,6 +4,7 @@ Kullanım (depo kökünden):
   git clone --depth 1 https://github.com/game-icons/icons /tmp/game-icons
   python3 tools/esya-ikonlari/uret.py /tmp/game-icons [--eksik]
   --eksik: yalnız PNG'si olmayan eşyaları çizer (var olanlara dokunmaz).
+  --sadece=kod1,kod2: yalnız bu eşyaları çizer.
   --kaynaklar: hiçbir şey çizmez, yalnız client-godot/Esya/KAYNAKLAR.md'yi yeniden yazar (game-icons klasörü gerekmez).
 Eşlemesi olmayan eşya atlanır ve uyarı yazılır.
 3B modeli olan silah (esyalar.yaml "model:", yer tutucu yay hariç) her zaman atlanır: ikonu modelden çizilir
@@ -58,7 +59,7 @@ def model_ikonlu(it):
     return it.get('tur') in ('zirh', 'kask', 'eldiven', 'cizme') and giyim_modeli_var(model)
 
 
-def main(icon_dir, only_missing=False, only_sources=False):
+def main(icon_dir, only_missing=False, only_sources=False, only=None):
     esleme = yaml.safe_load(open(os.path.join(HERE, 'esleme.yaml'), encoding='utf-8'))
     gr = esleme['gruplar']
     items = yaml.safe_load(open(os.path.join(ROOT, 'server', 'data', 'esyalar.yaml'), encoding='utf-8'))['esyalar']
@@ -88,6 +89,8 @@ def main(icon_dir, only_missing=False, only_sources=False):
         return
     os.makedirs(OUT, exist_ok=True)
     draw = [j for j in jobs if not (only_missing and os.path.exists(os.path.join(OUT, j['kod'] + '.png')))]
+    if only:
+        draw = [j for j in draw if j['kod'] in only]
     with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False) as f:
         json.dump(draw, f)
     subprocess.run(['node', os.path.join(HERE, 'ciz.js'), f.name, icon_dir, OUT, '128'], check=True)
@@ -144,4 +147,5 @@ def write_sources(jobs, names):
 
 if __name__ == '__main__':
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
-    main(args[0] if args else '/tmp/game-icons', '--eksik' in sys.argv, '--kaynaklar' in sys.argv)
+    only = next((set(a.split('=', 1)[1].split(',')) for a in sys.argv[1:] if a.startswith('--sadece=')), None)
+    main(args[0] if args else '/tmp/game-icons', '--eksik' in sys.argv, '--kaynaklar' in sys.argv, only)

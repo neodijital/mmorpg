@@ -8,7 +8,7 @@ using Mmo.Net.Proto;
 public partial class ItemPopup : PanelContainer
 {
     RichTextLabel _text;
-    TextureRect _icon;
+    EsyaResmi _icon;
     HBoxContainer _buttons;
     // Adet seçimi (ShowCount): yığılan eşyayı tüccardan alırken.
     VBoxContainer _countBox;
@@ -29,12 +29,7 @@ public partial class ItemPopup : PanelContainer
         var top = new HBoxContainer();
         top.AddThemeConstantOverride("separation", 16);
         v.AddChild(top);
-        _icon = new TextureRect
-        {
-            CustomMinimumSize = new Vector2(128, 128), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Ignore,
-            SizeFlagsVertical = SizeFlags.ShrinkBegin,
-        };
+        _icon = new EsyaResmi { CustomMinimumSize = new Vector2(128, 128), SizeFlagsVertical = SizeFlags.ShrinkBegin };
         top.AddChild(_icon);
         _text = new RichTextLabel { BbcodeEnabled = true, FitContent = true, ScrollActive = false, MouseFilter = MouseFilterEnum.Ignore, SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(720, 0) };
         _text.AddThemeFontSizeOverride("normal_font_size", UiTheme.FontSmall);
@@ -138,8 +133,8 @@ public partial class ItemPopup : PanelContainer
     {
         var it = GameDB.Item(itemId);
         string wearLine = GameDB.WearLine(wear);
-        _icon.Texture = GameDB.ItemIcon(itemId);
-        _icon.Visible = _icon.Texture != null;
+        _icon.ItemId = itemId;
+        _icon.Visible = _icon.HasIcon;
         string cmp = compare ? GameDB.CompareEquipped(it, plus) : "";
         footer ??= it != null && it.SellPrice > 0 ? $"[color=#a0a4ad]Tüccara satış: {GameDB.SellPrice(it, plus)} Gold[/color]" : "";
         _text.Text = $"[b]{GameDB.ColoredName(itemId, plus)}[/b]" +

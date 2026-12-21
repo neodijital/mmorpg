@@ -4,12 +4,121 @@ using Godot;
 using Mmo.Net;
 using Mmo.Net.Proto;
 
-/// Eşya kutusunun sol alt köşesinde giyebilecek sınıfların simgeleri (listelerdeki küçük kutular için).
-public partial class SinifKosesi : Control
+/// Eşya kutusunun zemini: derecesine göre renk ve çerçeve (Yavuz isteği 21.12.2026). Renk yalnız kademeyi gösterir:
+/// Gümüş zeminsiz, Altın Kakmalı yeşil, Mithril mor, nadir mavi; unique setler kendi rengi + kendi çerçevesi
+/// (Valor çift çizgi, Titan köşe perçinleri, Dragonlord süslü köşeler ve ışıltı). Derece sunucudan gelir
+/// (ItemDef.grade ← esyalar.yaml derece / setler.yaml).
+public static class KutuZemini
 {
-    public ItemDef Item;
-    public SinifKosesi() { MouseFilter = MouseFilterEnum.Ignore; }
-    public override void _Draw() => Simge.EsyaSiniflari(this, Item, new Rect2(Vector2.Zero, Size).Grow(-3));
+    public enum Cerceve { Duz, Cift, Percin, Suslu }
+
+    public sealed class Stil
+    {
+        public Color Ic, Dis, Cizgi;
+        public Cerceve Cerceve;
+        public float Kalinlik = 2f;
+        GradientTexture2D _tex;
+
+        /// Ortası açık, kenarları koyu daire geçişli zemin (ortası biraz yukarıda: eşya gövdesinin arkası).
+        public Texture2D Doku => _tex ??= new GradientTexture2D
+        {
+            Width = 64, Height = 64, Fill = GradientTexture2D.FillEnum.Radial,
+            FillFrom = new Vector2(0.5f, 0.42f), FillTo = new Vector2(0.5f, 0.42f + 0.62f),
+            Gradient = new Gradient { Offsets = new[] { 0.2f, 1f }, Colors = new[] { Ic, Dis } },
+        };
+    }
+
+    static Stil S(string ic, string dis, string cizgi, Cerceve c = Cerceve.Duz, float k = 2f) =>
+        new Stil { Ic = new Color(ic), Dis = new Color(dis), Cizgi = new Color(cizgi), Cerceve = c, Kalinlik = k };
+
+    public static readonly Stil Normal = S("#2a2930", "#16151a", "#55525e");
+    public static readonly Stil Gumus = S("#3a3d44", "#17181c", "#8a8f99");
+    public static readonly Stil Altin = S("#3f8a3c", "#10280f", "#6fd06a");
+    public static readonly Stil Mithril = S("#8a3fb0", "#22102e", "#c77bf0");
+    public static readonly Stil Nadir = S("#2f62b8", "#0d1a36", "#6aa0ff");
+    public static readonly Stil Unique = S("#b5781e", "#3a2205", "#ffc24a", Cerceve.Cift);
+    public static readonly Stil Valor = S("#1f8a8a", "#06282a", "#5fe6dc", Cerceve.Cift);
+    public static readonly Stil Titan = S("#a3322a", "#2e0a08", "#ff7a5c", Cerceve.Percin);
+    public static readonly Stil Dragonlord = S("#b8861a", "#2e1c02", "#ffd65a", Cerceve.Suslu, 3f);
+
+    public static Stil Of(ItemDef it)
+    {
+        if (it == null) return Normal;
+        switch (it.Grade)
+        {
+            case "gumus": return Gumus;
+            case "altin": return Altin;
+            case "mithril": return Mithril;
+            case "temel": return Valor;
+            case "kahraman": return Titan;
+            case "efsane": return Dragonlord;
+        }
+        return it.Unique ? Unique : it.Rare ? Nadir : Normal;
+    }
+
+    /// Zemini ve çerçeveyi r'ye çizer (ikon üstüne gelir, çerçeve süsleri ikondan sonra CizSus ile).
+    public static void CizZemin(CanvasItem ci, Rect2 r, Stil s)
+    {
+        if (s.Cerceve == Cerceve.Suslu)
+            for (int i = 1; i <= 3; i++) // dışa doğru sönen ışıltı
+                ci.DrawRect(r.Grow(i * 1.5f), new Color(s.Cizgi, 0.22f - i * 0.06f), false, 1.5f);
+        ci.DrawTextureRect(s.Doku, r, false);
+        if (s.Cerceve == Cerceve.Suslu)
+            for (int i = 0; i < 3; i++) // içe doğru hafif parıltı
+                ci.DrawRect(r.Grow(-s.Kalinlik - 1 - i * 3), new Color(s.Cizgi, 0.12f - i * 0.035f), false, 3f);
+    }
+
+    public static void CizCerceve(CanvasItem ci, Rect2 r, Stil s)
+    {
+        ci.DrawRect(r.Grow(-s.Kalinlik / 2f), s.Cizgi, false, s.Kalinlik);
+        ci.DrawRect(r.Grow(-s.Kalinlik - 0.5f), new Color(0, 0, 0, 0.55f), false, 1f);
+        if (s.Cerceve != Cerceve.Duz)
+            ci.DrawRect(r.Grow(-s.Kalinlik - 3f), new Color(s.Cizgi, 0.55f), false, 1f);
+        float k = Mathf.Max(5f, r.Size.X * 0.065f);
+        var koseler = new[] { r.Position, new Vector2(r.End.X, r.Position.Y), new Vector2(r.Position.X, r.End.Y), r.End };
+        if (s.Cerceve == Cerceve.Percin)
+            foreach (var p in koseler)
+            {
+                var m = p + (r.GetCenter() - p).Sign() * (s.Kalinlik + k * 0.55f);
+                ci.DrawCircle(m + new Vector2(0.6f, 0.8f), k * 0.55f, new Color(0, 0, 0, 0.6f));
+                ci.DrawCircle(m, k * 0.55f, s.Cizgi.Darkened(0.35f));
+                ci.DrawCircle(m - new Vector2(k * 0.12f, k * 0.12f), k * 0.36f, s.Cizgi.Lightened(0.35f));
+            }
+        else if (s.Cerceve == Cerceve.Suslu)
+            foreach (var p in koseler)
+            {
+                float d = k * 0.95f;
+                var m = p + (r.GetCenter() - p).Sign() * (s.Kalinlik * 0.5f);
+                var golge = new[] { m + new Vector2(0, -d - 1), m + new Vector2(d + 1, 0), m + new Vector2(0, d + 1), m + new Vector2(-d - 1, 0) };
+                ci.DrawColoredPolygon(golge, new Color(0, 0, 0, 0.7f));
+                var elmas = new[] { m + new Vector2(0, -d), m + new Vector2(d, 0), m + new Vector2(0, d), m + new Vector2(-d, 0) };
+                ci.DrawPolygon(elmas, new[] { s.Cizgi.Lightened(0.6f), s.Cizgi, s.Cizgi.Darkened(0.5f), s.Cizgi });
+            }
+    }
+}
+
+/// Tıklanmayan eşya resmi (listeler, bilgi kartı): çanta kutusuyla aynı zemin, çerçeve ve sınıf simgesi.
+public partial class EsyaResmi : Control
+{
+    string _id;
+    public string ItemId { get => _id; set { _id = value; QueueRedraw(); } }
+    public bool HasIcon => GameDB.ItemIcon(_id) != null;
+    public EsyaResmi() { MouseFilter = MouseFilterEnum.Ignore; }
+
+    public override void _Draw()
+    {
+        var icon = GameDB.ItemIcon(_id);
+        if (icon == null) return;
+        var it = GameDB.Item(_id);
+        var r = new Rect2(Vector2.Zero, Size).Grow(-4);
+        var stil = KutuZemini.Of(it);
+        KutuZemini.CizZemin(this, r, stil);
+        var area = r.Grow(-r.Size.X * 0.03f);
+        DrawTextureRect(icon, new Rect2(area.Position + new Vector2(0, 1.5f), area.Size), false, new Color(0, 0, 0, 0.45f));
+        DrawTextureRect(icon, area, false);
+        KutuZemini.CizCerceve(this, r, stil);
+        Simge.EsyaSiniflari(this, it, r);
+    }
 }
 
 /// Envanterde/takılı bir yuvayı gösteren kare buton.
@@ -171,20 +280,16 @@ public partial class ItemSlot : Button
         DrawRect(inner, new Color(0.85f, 0.1f, 0.1f, 0.28f));
         DrawRect(inner, new Color(1f, 0.3f, 0.3f), false, 3);
     }
-    /// İkonlu kare: koyu zemin, nadirlik renginde çerçeve, ortada ikon; artı sol üstte, adet sağ altta.
+    /// İkonlu kare: derecesinin zemini ve çerçevesi (KutuZemini), ortada ikon; sınıf simgesi sol altta, artı sol
+    /// üstte, adet sağ altta.
     void DrawIconSlot(Rect2 inner, ItemDef it, Texture2D icon, Font font)
     {
-        bool rare = it != null && it.Rare, unique = it != null && it.Unique;
-        var frame = unique ? GameDB.UniqueColor : rare ? GameDB.RareColor : new Color(0.42f, 0.4f, 0.46f);
-        DrawRect(inner, new Color(0.09f, 0.085f, 0.11f));
-        // Nadir/unique eşyada içe doğru hafif renkli parıltı.
-        if (rare || unique)
-            for (int i = 0; i < 4; i++)
-                DrawRect(inner.Grow(-2 - i * 4), new Color(frame, 0.10f - i * 0.02f), false, 4);
-        var area = inner.Grow(-Size.X * 0.04f);
+        var stil = KutuZemini.Of(it);
+        KutuZemini.CizZemin(this, inner, stil);
+        var area = inner.Grow(-Size.X * 0.03f);
+        DrawTextureRect(icon, new Rect2(area.Position + new Vector2(0, 1.5f), area.Size), false, new Color(0, 0, 0, 0.45f));
         DrawTextureRect(icon, area, false);
-        DrawRect(inner, frame, false, rare || unique ? 4 : 2);
-        if (unique) DrawRect(inner.Grow(-5), new Color(GameDB.UniqueColor, 0.55f), false, 1.5f);
+        KutuZemini.CizCerceve(this, inner, stil);
         Simge.EsyaSiniflari(this, it, inner);
         if (Plus > 0)
             ShadowText(font, $"+{Plus}", new Vector2(14, 14 + Size.Y * 0.16f), (int)(Size.Y * 0.2f),

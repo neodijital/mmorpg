@@ -18,6 +18,9 @@
 # Adlar: normal eşya beyaz, nadir mavi, unique altın renginde görünür (kurgu belgesi 10.5).
 # yigin: bir yuvada en fazla kaç tane üst üste durur (iksirler için).
 # renk: ikonun rengi (ikonlar: client-godot/Esya/Ikon, üretici: tools/esya-ikonlari).
+# derece: gumus | altin | mithril (zırh/silah setinin derecesi). Yalnız çanta/pazar kutusunun zemin rengini seçer
+#   (gümüş zeminsiz, Altın Kakmalı yeşil, Mithril mor; Yavuz isteği 21.12.2026). Unique set parçalarına yazılmaz:
+#   Valor/Titan/Dragonlord rengini setler.yaml'dan alır.
 
 esyalar:
   # ---------------- İksirler ----------------
@@ -301,70 +304,70 @@ esyalar:
   # Kahraman ve Efsane unique setleri.
 
   # ---- Kademe 20: Gümüş (zırh Sv1+, dükkân) ----
-  - { kod: gumus_kilic, ad: Falcora, tur: silah, siniflar: [savasci], stat_sarti: { guc: 80 }, seviye: 20, saldiri: 50, fiyat: 4800, dukkanda: true, model: ozel_kilic, renk: "#d0d4dc" } # gecici
-  - { kod: gumus_plaka_zirh, ad: Gümüş Plaka Zırh, tur: zirh, siniflar: [savasci], seviye: 1, zirh: 24, fiyat: 1210, dukkanda: true, model: zirh_kara_plaka, renk: "#d0d4dc" }
-  - { kod: gumus_migfer, ad: Gümüş Miğfer, tur: kask, siniflar: [savasci], seviye: 1, zirh: 9, day: 1, fiyat: 605, dukkanda: true, model: kask_kara_plaka, renk: "#d0d4dc" }
-  - { kod: gumus_plaka_eldiven, ad: Gümüş Plaka Eldiven, tur: eldiven, siniflar: [savasci], seviye: 1, zirh: 7, fiyat: 484, dukkanda: true, model: eldiven_kara_plaka, renk: "#d0d4dc" }
-  - { kod: gumus_plaka_cizme, ad: Gümüş Plaka Çizme, tur: cizme, siniflar: [savasci], seviye: 1, zirh: 7, fiyat: 484, dukkanda: true, model: cizme_kara_plaka, renk: "#d0d4dc" }
-  - { kod: gumus_hancer, ad: Jamdar, tur: silah, siniflar: [cevik], stat_sarti: { cev: 80 }, seviye: 20, saldiri: 46, fiyat: 4800, dukkanda: true, model: ozel_hancer, renk: "#d0d4dc" } # gecici
-  - { kod: gumus_yay, ad: Ashbow, tur: silah, siniflar: [cevik], stat_sarti: { cev: 80 }, silah_turu: yay, seviye: 20, saldiri: 51, fiyat: 4800, dukkanda: true, model: yay_yer_tutucu, renk: "#d0d4dc" }
-  - { kod: gumus_deri_yelek, ad: Gümüş Deri Yelek, tur: zirh, siniflar: [cevik], seviye: 1, zirh: 18, cev: 3, fiyat: 1210, dukkanda: true, model: zirh_cevik_plaka, renk: "#d0d4dc" }
-  - { kod: gumus_baslik, ad: Gümüş Başlık, tur: kask, siniflar: [cevik], seviye: 1, zirh: 7, fiyat: 605, dukkanda: true, model: kask_cevik_plaka, renk: "#d0d4dc" }
-  - { kod: gumus_deri_eldiven, ad: Gümüş Deri Eldiven, tur: eldiven, siniflar: [cevik], seviye: 1, zirh: 5, cev: 1, fiyat: 484, dukkanda: true, model: eldiven_cevik_plaka, renk: "#d0d4dc" }
-  - { kod: gumus_deri_cizme, ad: Gümüş Deri Çizme, tur: cizme, siniflar: [cevik], seviye: 1, zirh: 5, fiyat: 484, dukkanda: true, model: cizme_cevik_plaka, renk: "#d0d4dc" }
-  - { kod: gumus_asa, ad: Starcaller, tur: silah, siniflar: [buyucu], stat_sarti: { zeka: 80 }, seviye: 20, saldiri: 50, fiyat: 4800, dukkanda: true, model: ozel_asa, renk: "#d0d4dc" } # gecici
-  - { kod: gumus_cubbe, ad: Gümüş Cübbe, tur: zirh, siniflar: [buyucu], seviye: 1, zirh: 15, zeka: 4, fiyat: 1210, dukkanda: true, model: zirh_buyucu_deri, renk: "#d0d4dc" }
-  - { kod: gumus_sapka, ad: Gümüş Şapka, tur: kask, siniflar: [buyucu], seviye: 1, zirh: 5, zeka: 1, fiyat: 605, dukkanda: true, model: kask_buyucu_deri, renk: "#d0d4dc" }
-  - { kod: gumus_kumas_eldiven, ad: Gümüş Kumaş Eldiven, tur: eldiven, siniflar: [buyucu], seviye: 1, zirh: 4, fiyat: 484, dukkanda: true, model: eldiven_buyucu_deri, renk: "#d0d4dc" }
-  - { kod: gumus_sandalet, ad: Gümüş Sandalet, tur: cizme, siniflar: [buyucu], seviye: 1, zirh: 4, fiyat: 484, dukkanda: true, model: cizme_buyucu_deri, renk: "#d0d4dc" }
-  - { kod: gumus_topuz, ad: Lobran, tur: silah, siniflar: [saglikci], stat_sarti: { zeka: 80 }, seviye: 20, saldiri: 46, fiyat: 4800, dukkanda: true, model: ozel_topuz, renk: "#d0d4dc" } # gecici
-  - { kod: demir_gurz, ad: Crushel, tur: silah, siniflar: [saglikci], stat_sarti: { guc: 80 }, seviye: 20, saldiri: 46, fiyat: 4800, dukkanda: true, model: ozel_gurz, renk: "#d0d4dc" }  # gecici; Atak Sağlıkçısı Güç topuzu, Yavuz kararı 18.12.2026
-  - { kod: gumus_pullu_zirh, ad: Gümüş Pullu Zırh, tur: zirh, siniflar: [saglikci], seviye: 1, zirh: 19, zeka: 2, fiyat: 1210, dukkanda: true, model: zirh_saglikci_pullu, renk: "#d0d4dc" }
-  - { kod: gumus_pullu_kask, ad: Gümüş Pullu Kask, tur: kask, siniflar: [saglikci], seviye: 1, zirh: 7, zeka: 1, fiyat: 605, dukkanda: true, model: kask_saglikci_pullu, renk: "#d0d4dc" }
-  - { kod: gumus_pullu_eldiven, ad: Gümüş Pullu Eldiven, tur: eldiven, siniflar: [saglikci], seviye: 1, zirh: 5, fiyat: 484, dukkanda: true, model: eldiven_saglikci_pullu, renk: "#d0d4dc" }
-  - { kod: gumus_pullu_cizme, ad: Gümüş Pullu Çizme, tur: cizme, siniflar: [saglikci], seviye: 1, zirh: 5, fiyat: 484, dukkanda: true, model: cizme_saglikci_pullu, renk: "#d0d4dc" }
+  - { kod: gumus_kilic, ad: Falcora, tur: silah, derece: gumus, siniflar: [savasci], stat_sarti: { guc: 80 }, seviye: 20, saldiri: 50, fiyat: 4800, dukkanda: true, model: ozel_kilic, renk: "#d0d4dc" } # gecici
+  - { kod: gumus_plaka_zirh, ad: Gümüş Plaka Zırh, tur: zirh, derece: gumus, siniflar: [savasci], seviye: 1, zirh: 24, fiyat: 1210, dukkanda: true, model: zirh_kara_plaka, renk: "#d0d4dc" }
+  - { kod: gumus_migfer, ad: Gümüş Miğfer, tur: kask, derece: gumus, siniflar: [savasci], seviye: 1, zirh: 9, day: 1, fiyat: 605, dukkanda: true, model: kask_kara_plaka, renk: "#d0d4dc" }
+  - { kod: gumus_plaka_eldiven, ad: Gümüş Plaka Eldiven, tur: eldiven, derece: gumus, siniflar: [savasci], seviye: 1, zirh: 7, fiyat: 484, dukkanda: true, model: eldiven_kara_plaka, renk: "#d0d4dc" }
+  - { kod: gumus_plaka_cizme, ad: Gümüş Plaka Çizme, tur: cizme, derece: gumus, siniflar: [savasci], seviye: 1, zirh: 7, fiyat: 484, dukkanda: true, model: cizme_kara_plaka, renk: "#d0d4dc" }
+  - { kod: gumus_hancer, ad: Jamdar, tur: silah, derece: gumus, siniflar: [cevik], stat_sarti: { cev: 80 }, seviye: 20, saldiri: 46, fiyat: 4800, dukkanda: true, model: ozel_hancer, renk: "#d0d4dc" } # gecici
+  - { kod: gumus_yay, ad: Ashbow, tur: silah, derece: gumus, siniflar: [cevik], stat_sarti: { cev: 80 }, silah_turu: yay, seviye: 20, saldiri: 51, fiyat: 4800, dukkanda: true, model: yay_yer_tutucu, renk: "#d0d4dc" }
+  - { kod: gumus_deri_yelek, ad: Gümüş Deri Yelek, tur: zirh, derece: gumus, siniflar: [cevik], seviye: 1, zirh: 18, cev: 3, fiyat: 1210, dukkanda: true, model: zirh_cevik_plaka, renk: "#d0d4dc" }
+  - { kod: gumus_baslik, ad: Gümüş Başlık, tur: kask, derece: gumus, siniflar: [cevik], seviye: 1, zirh: 7, fiyat: 605, dukkanda: true, model: kask_cevik_plaka, renk: "#d0d4dc" }
+  - { kod: gumus_deri_eldiven, ad: Gümüş Deri Eldiven, tur: eldiven, derece: gumus, siniflar: [cevik], seviye: 1, zirh: 5, cev: 1, fiyat: 484, dukkanda: true, model: eldiven_cevik_plaka, renk: "#d0d4dc" }
+  - { kod: gumus_deri_cizme, ad: Gümüş Deri Çizme, tur: cizme, derece: gumus, siniflar: [cevik], seviye: 1, zirh: 5, fiyat: 484, dukkanda: true, model: cizme_cevik_plaka, renk: "#d0d4dc" }
+  - { kod: gumus_asa, ad: Starcaller, tur: silah, derece: gumus, siniflar: [buyucu], stat_sarti: { zeka: 80 }, seviye: 20, saldiri: 50, fiyat: 4800, dukkanda: true, model: ozel_asa, renk: "#d0d4dc" } # gecici
+  - { kod: gumus_cubbe, ad: Gümüş Cübbe, tur: zirh, derece: gumus, siniflar: [buyucu], seviye: 1, zirh: 15, zeka: 4, fiyat: 1210, dukkanda: true, model: zirh_buyucu_deri, renk: "#d0d4dc" }
+  - { kod: gumus_sapka, ad: Gümüş Şapka, tur: kask, derece: gumus, siniflar: [buyucu], seviye: 1, zirh: 5, zeka: 1, fiyat: 605, dukkanda: true, model: kask_buyucu_deri, renk: "#d0d4dc" }
+  - { kod: gumus_kumas_eldiven, ad: Gümüş Kumaş Eldiven, tur: eldiven, derece: gumus, siniflar: [buyucu], seviye: 1, zirh: 4, fiyat: 484, dukkanda: true, model: eldiven_buyucu_deri, renk: "#d0d4dc" }
+  - { kod: gumus_sandalet, ad: Gümüş Sandalet, tur: cizme, derece: gumus, siniflar: [buyucu], seviye: 1, zirh: 4, fiyat: 484, dukkanda: true, model: cizme_buyucu_deri, renk: "#d0d4dc" }
+  - { kod: gumus_topuz, ad: Lobran, tur: silah, derece: gumus, siniflar: [saglikci], stat_sarti: { zeka: 80 }, seviye: 20, saldiri: 46, fiyat: 4800, dukkanda: true, model: ozel_topuz, renk: "#d0d4dc" } # gecici
+  - { kod: demir_gurz, ad: Crushel, tur: silah, derece: gumus, siniflar: [saglikci], stat_sarti: { guc: 80 }, seviye: 20, saldiri: 46, fiyat: 4800, dukkanda: true, model: ozel_gurz, renk: "#d0d4dc" }  # gecici; Atak Sağlıkçısı Güç topuzu, Yavuz kararı 18.12.2026
+  - { kod: gumus_pullu_zirh, ad: Gümüş Pullu Zırh, tur: zirh, derece: gumus, siniflar: [saglikci], seviye: 1, zirh: 19, zeka: 2, fiyat: 1210, dukkanda: true, model: zirh_saglikci_pullu, renk: "#d0d4dc" }
+  - { kod: gumus_pullu_kask, ad: Gümüş Pullu Kask, tur: kask, derece: gumus, siniflar: [saglikci], seviye: 1, zirh: 7, zeka: 1, fiyat: 605, dukkanda: true, model: kask_saglikci_pullu, renk: "#d0d4dc" }
+  - { kod: gumus_pullu_eldiven, ad: Gümüş Pullu Eldiven, tur: eldiven, derece: gumus, siniflar: [saglikci], seviye: 1, zirh: 5, fiyat: 484, dukkanda: true, model: eldiven_saglikci_pullu, renk: "#d0d4dc" }
+  - { kod: gumus_pullu_cizme, ad: Gümüş Pullu Çizme, tur: cizme, derece: gumus, siniflar: [saglikci], seviye: 1, zirh: 5, fiyat: 484, dukkanda: true, model: cizme_saglikci_pullu, renk: "#d0d4dc" }
 
   # ---- Kademe 25: Altın Kakmalı (zırh Sv25+, dükkân ve canavarlar) ----
-  - { kod: altin_plaka_zirh, ad: Altın Kakmalı Plaka Zırh, tur: zirh, siniflar: [savasci], seviye: 25, zirh: 66, fiyat: 9000, model: zirh_altin, dukkanda: true, renk: "#d4b04a" }
-  - { kod: altin_migfer, ad: Altın Kakmalı Miğfer, tur: kask, siniflar: [savasci], seviye: 25, zirh: 24, day: 3, fiyat: 4500, model: kask_altin, dukkanda: true, renk: "#d4b04a" }
-  - { kod: altin_plaka_eldiven, ad: Altın Kakmalı Plaka Eldiven, tur: eldiven, siniflar: [savasci], seviye: 25, zirh: 18, fiyat: 3600, model: eldiven_altin, dukkanda: true, renk: "#d4b04a" }
-  - { kod: altin_plaka_cizme, ad: Altın Kakmalı Plaka Çizme, tur: cizme, siniflar: [savasci], seviye: 25, zirh: 18, fiyat: 3600, model: cizme_altin, dukkanda: true, renk: "#d4b04a" }
-  - { kod: altin_deri_yelek, ad: Altın Kakmalı Deri Yelek, tur: zirh, siniflar: [cevik], seviye: 25, zirh: 50, cev: 8, fiyat: 9000, model: zirh_altin, dukkanda: true, renk: "#d4b04a" }
-  - { kod: altin_baslik, ad: Altın Kakmalı Başlık, tur: kask, siniflar: [cevik], seviye: 25, zirh: 18, fiyat: 4500, model: kask_altin, dukkanda: true, renk: "#d4b04a" }
-  - { kod: altin_deri_eldiven, ad: Altın Kakmalı Deri Eldiven, tur: eldiven, siniflar: [cevik], seviye: 25, zirh: 14, cev: 3, fiyat: 3600, model: eldiven_altin, dukkanda: true, renk: "#d4b04a" }
-  - { kod: altin_deri_cizme, ad: Altın Kakmalı Deri Çizme, tur: cizme, siniflar: [cevik], seviye: 25, zirh: 14, fiyat: 3600, model: cizme_altin, dukkanda: true, renk: "#d4b04a" }
-  - { kod: altin_cubbe, ad: Altın Kakmalı Cübbe, tur: zirh, siniflar: [buyucu], seviye: 25, zirh: 40, zeka: 10, fiyat: 9000, model: zirh_altin, dukkanda: true, renk: "#d4b04a" }
-  - { kod: altin_sapka, ad: Altın Kakmalı Şapka, tur: kask, siniflar: [buyucu], seviye: 25, zirh: 14, zeka: 3, fiyat: 4500, model: kask_altin, dukkanda: true, renk: "#d4b04a" }
-  - { kod: altin_kumas_eldiven, ad: Altın Kakmalı Kumaş Eldiven, tur: eldiven, siniflar: [buyucu], seviye: 25, zirh: 11, fiyat: 3600, model: eldiven_altin, dukkanda: true, renk: "#d4b04a" }
-  - { kod: altin_sandalet, ad: Altın Kakmalı Sandalet, tur: cizme, siniflar: [buyucu], seviye: 25, zirh: 11, fiyat: 3600, model: cizme_altin, dukkanda: true, renk: "#d4b04a" }
-  - { kod: altin_pullu_zirh, ad: Altın Kakmalı Pullu Zırh, tur: zirh, siniflar: [saglikci], seviye: 25, zirh: 53, zeka: 6, fiyat: 9000, model: zirh_altin, dukkanda: true, renk: "#d4b04a" }
-  - { kod: altin_pullu_kask, ad: Altın Kakmalı Pullu Kask, tur: kask, siniflar: [saglikci], seviye: 25, zirh: 19, zeka: 3, fiyat: 4500, model: kask_altin, dukkanda: true, renk: "#d4b04a" }
-  - { kod: altin_pullu_eldiven, ad: Altın Kakmalı Pullu Eldiven, tur: eldiven, siniflar: [saglikci], seviye: 25, zirh: 14, fiyat: 3600, model: eldiven_altin, dukkanda: true, renk: "#d4b04a" }
-  - { kod: altin_pullu_cizme, ad: Altın Kakmalı Pullu Çizme, tur: cizme, siniflar: [saglikci], seviye: 25, zirh: 14, fiyat: 3600, model: cizme_altin, dukkanda: true, renk: "#d4b04a" }
+  - { kod: altin_plaka_zirh, ad: Altın Kakmalı Plaka Zırh, tur: zirh, derece: altin, siniflar: [savasci], seviye: 25, zirh: 66, fiyat: 9000, model: zirh_altin, dukkanda: true, renk: "#d4b04a" }
+  - { kod: altin_migfer, ad: Altın Kakmalı Miğfer, tur: kask, derece: altin, siniflar: [savasci], seviye: 25, zirh: 24, day: 3, fiyat: 4500, model: kask_altin, dukkanda: true, renk: "#d4b04a" }
+  - { kod: altin_plaka_eldiven, ad: Altın Kakmalı Plaka Eldiven, tur: eldiven, derece: altin, siniflar: [savasci], seviye: 25, zirh: 18, fiyat: 3600, model: eldiven_altin, dukkanda: true, renk: "#d4b04a" }
+  - { kod: altin_plaka_cizme, ad: Altın Kakmalı Plaka Çizme, tur: cizme, derece: altin, siniflar: [savasci], seviye: 25, zirh: 18, fiyat: 3600, model: cizme_altin, dukkanda: true, renk: "#d4b04a" }
+  - { kod: altin_deri_yelek, ad: Altın Kakmalı Deri Yelek, tur: zirh, derece: altin, siniflar: [cevik], seviye: 25, zirh: 50, cev: 8, fiyat: 9000, model: zirh_altin, dukkanda: true, renk: "#d4b04a" }
+  - { kod: altin_baslik, ad: Altın Kakmalı Başlık, tur: kask, derece: altin, siniflar: [cevik], seviye: 25, zirh: 18, fiyat: 4500, model: kask_altin, dukkanda: true, renk: "#d4b04a" }
+  - { kod: altin_deri_eldiven, ad: Altın Kakmalı Deri Eldiven, tur: eldiven, derece: altin, siniflar: [cevik], seviye: 25, zirh: 14, cev: 3, fiyat: 3600, model: eldiven_altin, dukkanda: true, renk: "#d4b04a" }
+  - { kod: altin_deri_cizme, ad: Altın Kakmalı Deri Çizme, tur: cizme, derece: altin, siniflar: [cevik], seviye: 25, zirh: 14, fiyat: 3600, model: cizme_altin, dukkanda: true, renk: "#d4b04a" }
+  - { kod: altin_cubbe, ad: Altın Kakmalı Cübbe, tur: zirh, derece: altin, siniflar: [buyucu], seviye: 25, zirh: 40, zeka: 10, fiyat: 9000, model: zirh_altin, dukkanda: true, renk: "#d4b04a" }
+  - { kod: altin_sapka, ad: Altın Kakmalı Şapka, tur: kask, derece: altin, siniflar: [buyucu], seviye: 25, zirh: 14, zeka: 3, fiyat: 4500, model: kask_altin, dukkanda: true, renk: "#d4b04a" }
+  - { kod: altin_kumas_eldiven, ad: Altın Kakmalı Kumaş Eldiven, tur: eldiven, derece: altin, siniflar: [buyucu], seviye: 25, zirh: 11, fiyat: 3600, model: eldiven_altin, dukkanda: true, renk: "#d4b04a" }
+  - { kod: altin_sandalet, ad: Altın Kakmalı Sandalet, tur: cizme, derece: altin, siniflar: [buyucu], seviye: 25, zirh: 11, fiyat: 3600, model: cizme_altin, dukkanda: true, renk: "#d4b04a" }
+  - { kod: altin_pullu_zirh, ad: Altın Kakmalı Pullu Zırh, tur: zirh, derece: altin, siniflar: [saglikci], seviye: 25, zirh: 53, zeka: 6, fiyat: 9000, model: zirh_altin, dukkanda: true, renk: "#d4b04a" }
+  - { kod: altin_pullu_kask, ad: Altın Kakmalı Pullu Kask, tur: kask, derece: altin, siniflar: [saglikci], seviye: 25, zirh: 19, zeka: 3, fiyat: 4500, model: kask_altin, dukkanda: true, renk: "#d4b04a" }
+  - { kod: altin_pullu_eldiven, ad: Altın Kakmalı Pullu Eldiven, tur: eldiven, derece: altin, siniflar: [saglikci], seviye: 25, zirh: 14, fiyat: 3600, model: eldiven_altin, dukkanda: true, renk: "#d4b04a" }
+  - { kod: altin_pullu_cizme, ad: Altın Kakmalı Pullu Çizme, tur: cizme, derece: altin, siniflar: [saglikci], seviye: 25, zirh: 14, fiyat: 3600, model: cizme_altin, dukkanda: true, renk: "#d4b04a" }
 
   # ---- Kademe 30: Mithril (silahlar Sv30 dükkân; zırh Sv40+, yalnız canavarlar) ----
-  - { kod: mithril_kilic, ad: Rapcore, tur: silah, siniflar: [savasci], stat_sarti: { guc: 115 }, seviye: 30, saldiri: 75, fiyat: 10800, dukkanda: true, model: ozel_kilic, renk: "#8fd0e0" } # gecici
-  - { kod: mithril_plaka_zirh, ad: Mithril Plaka Zırh, tur: zirh, siniflar: [savasci], seviye: 40, zirh: 106, fiyat: 23040, model: zirh_mithril, renk: "#8fd0e0" }
-  - { kod: mithril_migfer, ad: Mithril Miğfer, tur: kask, siniflar: [savasci], seviye: 40, zirh: 38, day: 5, fiyat: 11520, model: kask_mithril, renk: "#8fd0e0" }
-  - { kod: mithril_plaka_eldiven, ad: Mithril Plaka Eldiven, tur: eldiven, siniflar: [savasci], seviye: 40, zirh: 29, fiyat: 9216, model: eldiven_mithril, renk: "#8fd0e0" }
-  - { kod: mithril_plaka_cizme, ad: Mithril Plaka Çizme, tur: cizme, siniflar: [savasci], seviye: 40, zirh: 29, fiyat: 9216, model: cizme_mithril, renk: "#8fd0e0" }
-  - { kod: mithril_hancer, ad: Shardon, tur: silah, siniflar: [cevik], stat_sarti: { cev: 115 }, seviye: 30, saldiri: 69, fiyat: 10800, dukkanda: true, model: hancer_buz, renk: "#8fd0e0" }
-  - { kod: mithril_yay, ad: Hawkstring, tur: silah, siniflar: [cevik], stat_sarti: { cev: 115 }, silah_turu: yay, seviye: 30, saldiri: 76, fiyat: 10800, dukkanda: true, model: yay_yer_tutucu, renk: "#8fd0e0" }
-  - { kod: mithril_deri_yelek, ad: Mithril Deri Yelek, tur: zirh, siniflar: [cevik], seviye: 40, zirh: 79, cev: 12, fiyat: 23040, model: zirh_mithril, renk: "#8fd0e0" }
-  - { kod: mithril_baslik, ad: Mithril Başlık, tur: kask, siniflar: [cevik], seviye: 40, zirh: 29, fiyat: 11520, model: kask_mithril, renk: "#8fd0e0" }
-  - { kod: mithril_deri_eldiven, ad: Mithril Deri Eldiven, tur: eldiven, siniflar: [cevik], seviye: 40, zirh: 22, cev: 5, fiyat: 9216, model: eldiven_mithril, renk: "#8fd0e0" }
-  - { kod: mithril_deri_cizme, ad: Mithril Deri Çizme, tur: cizme, siniflar: [cevik], seviye: 40, zirh: 22, fiyat: 9216, model: cizme_mithril, renk: "#8fd0e0" }
-  - { kod: mithril_asa, ad: Lycanis, tur: silah, siniflar: [buyucu], stat_sarti: { zeka: 115 }, seviye: 30, saldiri: 75, fiyat: 10800, dukkanda: true, model: ozel_asa, renk: "#8fd0e0" } # gecici
-  - { kod: mithril_cubbe, ad: Mithril Cübbe, tur: zirh, siniflar: [buyucu], seviye: 40, zirh: 63, zeka: 16, fiyat: 23040, model: zirh_mithril, renk: "#8fd0e0" }
-  - { kod: mithril_sapka, ad: Mithril Şapka, tur: kask, siniflar: [buyucu], seviye: 40, zirh: 23, zeka: 5, fiyat: 11520, model: kask_mithril, renk: "#8fd0e0" }
-  - { kod: mithril_kumas_eldiven, ad: Mithril Kumaş Eldiven, tur: eldiven, siniflar: [buyucu], seviye: 40, zirh: 17, fiyat: 9216, model: eldiven_mithril, renk: "#8fd0e0" }
-  - { kod: mithril_sandalet, ad: Mithril Sandalet, tur: cizme, siniflar: [buyucu], seviye: 40, zirh: 17, fiyat: 9216, model: cizme_mithril, renk: "#8fd0e0" }
-  - { kod: mithril_topuz, ad: Smiter, tur: silah, siniflar: [saglikci], stat_sarti: { zeka: 115 }, seviye: 30, saldiri: 69, fiyat: 10800, dukkanda: true, model: topuz_buz, renk: "#8fd0e0" }
-  - { kod: celik_gurz, ad: Vorhamm, tur: silah, siniflar: [saglikci], stat_sarti: { guc: 115 }, seviye: 30, saldiri: 69, fiyat: 10800, dukkanda: true, model: topuz_buz, renk: "#8fd0e0" }  # Atak Sağlıkçısı Güç topuzu, Yavuz kararı 18.12.2026
-  - { kod: mithril_pullu_zirh, ad: Mithril Pullu Zırh, tur: zirh, siniflar: [saglikci], seviye: 40, zirh: 84, zeka: 10, fiyat: 23040, model: zirh_mithril, renk: "#8fd0e0" }
-  - { kod: mithril_pullu_kask, ad: Mithril Pullu Kask, tur: kask, siniflar: [saglikci], seviye: 40, zirh: 31, zeka: 5, fiyat: 11520, model: kask_mithril, renk: "#8fd0e0" }
-  - { kod: mithril_pullu_eldiven, ad: Mithril Pullu Eldiven, tur: eldiven, siniflar: [saglikci], seviye: 40, zirh: 23, fiyat: 9216, model: eldiven_mithril, renk: "#8fd0e0" }
-  - { kod: mithril_pullu_cizme, ad: Mithril Pullu Çizme, tur: cizme, siniflar: [saglikci], seviye: 40, zirh: 23, fiyat: 9216, model: cizme_mithril, renk: "#8fd0e0" }
+  - { kod: mithril_kilic, ad: Rapcore, tur: silah, derece: mithril, siniflar: [savasci], stat_sarti: { guc: 115 }, seviye: 30, saldiri: 75, fiyat: 10800, dukkanda: true, model: ozel_kilic, renk: "#8fd0e0" } # gecici
+  - { kod: mithril_plaka_zirh, ad: Mithril Plaka Zırh, tur: zirh, derece: mithril, siniflar: [savasci], seviye: 40, zirh: 106, fiyat: 23040, model: zirh_mithril, renk: "#8fd0e0" }
+  - { kod: mithril_migfer, ad: Mithril Miğfer, tur: kask, derece: mithril, siniflar: [savasci], seviye: 40, zirh: 38, day: 5, fiyat: 11520, model: kask_mithril, renk: "#8fd0e0" }
+  - { kod: mithril_plaka_eldiven, ad: Mithril Plaka Eldiven, tur: eldiven, derece: mithril, siniflar: [savasci], seviye: 40, zirh: 29, fiyat: 9216, model: eldiven_mithril, renk: "#8fd0e0" }
+  - { kod: mithril_plaka_cizme, ad: Mithril Plaka Çizme, tur: cizme, derece: mithril, siniflar: [savasci], seviye: 40, zirh: 29, fiyat: 9216, model: cizme_mithril, renk: "#8fd0e0" }
+  - { kod: mithril_hancer, ad: Shardon, tur: silah, derece: mithril, siniflar: [cevik], stat_sarti: { cev: 115 }, seviye: 30, saldiri: 69, fiyat: 10800, dukkanda: true, model: hancer_buz, renk: "#8fd0e0" }
+  - { kod: mithril_yay, ad: Hawkstring, tur: silah, derece: mithril, siniflar: [cevik], stat_sarti: { cev: 115 }, silah_turu: yay, seviye: 30, saldiri: 76, fiyat: 10800, dukkanda: true, model: yay_yer_tutucu, renk: "#8fd0e0" }
+  - { kod: mithril_deri_yelek, ad: Mithril Deri Yelek, tur: zirh, derece: mithril, siniflar: [cevik], seviye: 40, zirh: 79, cev: 12, fiyat: 23040, model: zirh_mithril, renk: "#8fd0e0" }
+  - { kod: mithril_baslik, ad: Mithril Başlık, tur: kask, derece: mithril, siniflar: [cevik], seviye: 40, zirh: 29, fiyat: 11520, model: kask_mithril, renk: "#8fd0e0" }
+  - { kod: mithril_deri_eldiven, ad: Mithril Deri Eldiven, tur: eldiven, derece: mithril, siniflar: [cevik], seviye: 40, zirh: 22, cev: 5, fiyat: 9216, model: eldiven_mithril, renk: "#8fd0e0" }
+  - { kod: mithril_deri_cizme, ad: Mithril Deri Çizme, tur: cizme, derece: mithril, siniflar: [cevik], seviye: 40, zirh: 22, fiyat: 9216, model: cizme_mithril, renk: "#8fd0e0" }
+  - { kod: mithril_asa, ad: Lycanis, tur: silah, derece: mithril, siniflar: [buyucu], stat_sarti: { zeka: 115 }, seviye: 30, saldiri: 75, fiyat: 10800, dukkanda: true, model: ozel_asa, renk: "#8fd0e0" } # gecici
+  - { kod: mithril_cubbe, ad: Mithril Cübbe, tur: zirh, derece: mithril, siniflar: [buyucu], seviye: 40, zirh: 63, zeka: 16, fiyat: 23040, model: zirh_mithril, renk: "#8fd0e0" }
+  - { kod: mithril_sapka, ad: Mithril Şapka, tur: kask, derece: mithril, siniflar: [buyucu], seviye: 40, zirh: 23, zeka: 5, fiyat: 11520, model: kask_mithril, renk: "#8fd0e0" }
+  - { kod: mithril_kumas_eldiven, ad: Mithril Kumaş Eldiven, tur: eldiven, derece: mithril, siniflar: [buyucu], seviye: 40, zirh: 17, fiyat: 9216, model: eldiven_mithril, renk: "#8fd0e0" }
+  - { kod: mithril_sandalet, ad: Mithril Sandalet, tur: cizme, derece: mithril, siniflar: [buyucu], seviye: 40, zirh: 17, fiyat: 9216, model: cizme_mithril, renk: "#8fd0e0" }
+  - { kod: mithril_topuz, ad: Smiter, tur: silah, derece: mithril, siniflar: [saglikci], stat_sarti: { zeka: 115 }, seviye: 30, saldiri: 69, fiyat: 10800, dukkanda: true, model: topuz_buz, renk: "#8fd0e0" }
+  - { kod: celik_gurz, ad: Vorhamm, tur: silah, derece: mithril, siniflar: [saglikci], stat_sarti: { guc: 115 }, seviye: 30, saldiri: 69, fiyat: 10800, dukkanda: true, model: topuz_buz, renk: "#8fd0e0" }  # Atak Sağlıkçısı Güç topuzu, Yavuz kararı 18.12.2026
+  - { kod: mithril_pullu_zirh, ad: Mithril Pullu Zırh, tur: zirh, derece: mithril, siniflar: [saglikci], seviye: 40, zirh: 84, zeka: 10, fiyat: 23040, model: zirh_mithril, renk: "#8fd0e0" }
+  - { kod: mithril_pullu_kask, ad: Mithril Pullu Kask, tur: kask, derece: mithril, siniflar: [saglikci], seviye: 40, zirh: 31, zeka: 5, fiyat: 11520, model: kask_mithril, renk: "#8fd0e0" }
+  - { kod: mithril_pullu_eldiven, ad: Mithril Pullu Eldiven, tur: eldiven, derece: mithril, siniflar: [saglikci], seviye: 40, zirh: 23, fiyat: 9216, model: eldiven_mithril, renk: "#8fd0e0" }
+  - { kod: mithril_pullu_cizme, ad: Mithril Pullu Çizme, tur: cizme, derece: mithril, siniflar: [saglikci], seviye: 40, zirh: 23, fiyat: 9216, model: cizme_mithril, renk: "#8fd0e0" }
 
 
   # ---- Kademe 40: Rünlü silahları ----

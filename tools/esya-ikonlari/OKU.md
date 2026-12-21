@@ -18,8 +18,18 @@ eşyanın rengine boyanıp gölgelendirildi. Lisans ve yazarlar: `client-godot/E
    ```
 4. Godot'yu bir kez açınca yeni PNG'leri içe aktarır. İkonu olmayan eşya eskisi gibi renkli kutu + adla görünür.
 
-Değerli taşlı takılar (`yakut_`, `zumrut_`, `safir_`, `kehribar_` + `altin`/`platin`) ve sınıf takı setleri
-(`alp_`, `akinci_`, `kam_`, `otaci_`) rozetlerini `esleme.yaml`'ın başındaki `gruplar` kısmından kendiliğinden alır.
+Değerli taşlı takılar (`yakut_`, `zumrut_`, `safir_`, `kehribar_` + `altin`/`platin`) rozetlerini `esleme.yaml`'ın
+başındaki `gruplar` kısmından kendiliğinden alır. Sınıf takı setlerine (`alp_`, `akinci_`, `kam_`, `otaci_`) 0.132.0'dan
+beri rozet gömülmez: giyebilecek sınıfın simgesini çanta kutusu kendisi çizer.
+
+Yalnız birkaç eşyayı yeniden çizmek için: `python3 tools/esya-ikonlari/uret.py /tmp/game-icons --sadece=kod1,kod2`.
+
+## Kutu zemini (0.132.0)
+
+İkonlar zeminsiz (şeffaf) çizilir; kutunun zemin rengini ve çerçevesini oyun çizer (`ItemSlot`, `GameDB.GradeOf`):
+derece `server/data/esyalar.yaml` → `derece:` (gumus zeminsiz, altin yeşil, mithril mor) ya da unique setin kademesi
+(Valor turkuaz, Titan kızıl + köşe perçinleri, Dragonlord altın + süslü köşeler). Derecesiz nadir eşya mavi, derecesiz
+unique turuncu zemin alır. İkona renkli arka plan koyma: kademe rengiyle çakışır.
 
 ## 3B modeli olan silahlar (0.81.0)
 

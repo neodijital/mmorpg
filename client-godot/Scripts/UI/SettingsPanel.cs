@@ -17,7 +17,7 @@ public partial class SettingsPanel : Control
         "İkonlar: game-icons.net\n" +
         "SİMGELER — game-icons.net, lisans CC BY 3.0 (creativecommons.org/licenses/by/3.0)\n" +
         "Lorc, Delapouite, Skoll, Lucas, DarkZaitzev, Caro Asercion, Sbed, Willdabeast, Sparker, Kier Heyl, Felbrigg, Zeromancer\n" +
-        "(eşya ikonları; sınıf, kontrol ve durum simgeleri: Lorc ve Delapouite; skill ikonları: Lorc, Delapouite, " +
+        "(eşya ikonları; sınıf, kontrol ve durum simgeleri: Lorc, Delapouite ve Sbed; skill ikonları: Lorc, Delapouite, " +
         "Felbrigg, Zeromancer — her ikonun yazarı ve bağlantısı CREDITS.md'de)\n\n" +
         "3B MODELLER — lisans CC0 (kamu malı)\n" +
         "Quaternius: RPG Characters (oyuncu karakterleri, haydutlar), Animated Monsters (yarasa, ejder), Animal Pack Vol.2 (tilki)\n" +

@@ -311,7 +311,7 @@ func (w *World) gameDataMsg() *pb.Envelope {
 			Model: it.Model, Source: it.Kaynak,
 			FireResist: it.AlevDirenci, IceResist: it.BuzDirenci, LightningResist: it.YildirimDirenci,
 			SwordDefense: it.KilicSavunmasi, DaggerDefense: it.HancerSavunmasi,
-			ReqStat: it.Req.Stat, ReqValue: it.Req.Value, WeaponKind: it.SilahTuru,
+			ReqStat: it.Req.Stat, ReqValue: it.Req.Value, WeaponKind: it.SilahTuru, Grade: itemGrade(d, it),
 		})
 		if d.Upgradable(it) {
 			if t := d.TierOf(it); t != nil {
@@ -451,4 +451,16 @@ func terrainProto(t *terrain.Def) *pb.TerrainDef {
 		o.Blocks = append(o.Blocks, &pb.TerrainBox{MinX: b.MinX, MinZ: b.MinZ, MaxX: b.MaxX, MaxZ: b.MaxZ})
 	}
 	return o
+}
+
+// itemGrade: kutunun zemin rengi için eşyanın derecesi: esyalar.yaml → derece, yoksa unique setin kademesi
+// (temel, kahraman, efsane), o da yoksa boş.
+func itemGrade(d *gamedata.Data, it *gamedata.Item) string {
+	if it.Derece != "" {
+		return it.Derece
+	}
+	if s := d.SetOf[it.Kod]; s != nil {
+		return s.Kademe
+	}
+	return ""
 }

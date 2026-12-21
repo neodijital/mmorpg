@@ -4,6 +4,8 @@
 //   --gecit: yalnızca geçit testi (geçitten geç, öbür haritada yürü, Dönüş tuşu bölgenin girişine getirmeli)
 //   --akicilik: diğer oyuncu/canavar hareketinin akıcılık ölçümü (AkicilikTest.cs); her testte ağ taklidi:
 //               --ag-gecikme=ms --ag-oynama=ms --ag-kayip=yüzde, karşılaştırma için --eski-yumusatma, --ara-gecikme=ms
+//   --esya-kutulari: GM ile her dereceden eşya (Gümüş, Altın Kakmalı, Mithril, nadir, Valor/Titan/Dragonlord) verir;
+//                    çantanın ve Dragonlord bilgi kartının görüntüsü (kutu zemini + sınıf simgesi)
 //   --banka: Bankacı'ya git, bankayı aç, çantada ve bankaya sürükle bırak
 //   --vitrin=<kullanıcı>: var olan hesabın ilk karakteriyle girip çantanın ve eşya detayının ve Karakter penceresinin
 //                         görüntüsünü alır (şifre sifre123)
@@ -247,6 +249,7 @@ public partial class DevAutomation : Node
             else if (a == "--pvp-arayuz") { await PvpHudTest(ui, client); return; }
             else if (a.StartsWith("--duyuru=")) { await AnnounceTest(ui, client, a.Substring(9)); return; }
             else if (a == "--demirci") { await SmithTest(ui, client); return; }
+            else if (a == "--esya-kutulari") { await ItemGradeTest(ui, client); return; }
             else if (a == "--birlestir") { await SmithMergeTest(ui, client); return; }
             else if (a == "--skill-ikon") { await SkillIconTest(ui, client); return; }
             else if (a == "--store") { await StoreMenuTest(ui); return; }
@@ -5649,6 +5652,32 @@ public partial class DevAutomation : Node
         await Wait(3.5);
         await Shot("son_durum");
         GD.Print("[OTO-TEST] DEMİRCİ BAŞARILI");
+    }
+
+    /// Kutu zemini ve sınıf simgesi (KutuZemini): her dereceden eşya çantada, bir de Dragonlord bilgi kartı.
+    async Task ItemGradeTest(GameUI ui, GameClient client)
+    {
+        for (int i = 0; i < 50 && client.Inventory == null; i++) await Wait(0.1);
+        async Task Gm(string cmd) { client.SendChat(ChatChannel.ChatLocal, cmd); await Wait(0.5); }
+        await Gm("/temizle");
+        foreach (var kod in new[] {
+            "gumus_plaka_zirh", "gumus_migfer", "altin_plaka_zirh", "altin_migfer", "mithril_plaka_zirh", "mithril_migfer",
+            "gumus_kilic", "mithril_kilic", "gumus_hancer", "mithril_hancer", "gumus_cubbe", "altin_cubbe", "mithril_cubbe",
+            "gumus_pullu_zirh", "mithril_topuz", "kurt_postu_zirh", "tepegoz_migferi", "alp_zirhi", "alp_yuzugu",
+            "kahraman_alp_zirhi", "kahraman_kam_silahi", "efsane_alp_zirhi", "efsane_otaci_zirhi" })
+            await Gm("/ver " + kod);
+        await Gm("/ver kucuk_can_iksiri x37");
+        await Wait(1.0);
+        ui.Hud.Inventory.Open();
+        await Wait(0.6);
+        await Shot("canta");
+        ui.Hud.Popup.Show("efsane_alp_zirhi", 1, new System.Collections.Generic.List<(string, Action)>(), 7);
+        await Wait(0.4);
+        await Shot("kart_dragonlord");
+        ui.Hud.Popup.Show("altin_plaka_eldiven", 1, new System.Collections.Generic.List<(string, Action)>(), 0);
+        await Wait(0.4);
+        await Shot("kart_altin");
+        GD.Print("[OTO-TEST] EŞYA KUTULARI BAŞARILI");
     }
 
     async Task Shot(string name)
