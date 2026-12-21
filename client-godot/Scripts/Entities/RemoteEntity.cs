@@ -252,6 +252,7 @@ public partial class RemoteEntity : Node3D
         Sureler.Guncelle(info, info.Effects, info.EffectMs, info.EffectPausedMs);
         Tag.SetEffects(info.Effects, Sureler);
         ElementFx.DonKabugu(this, info.Effects.Contains("don") && !info.Dead, TopHeight - 0.35f);   // donmuşken buz kabuğu
+        DurumIsaretleri.Uygula(this, info.Effects, TopHeight - 0.35f, info.Dead);   // buff/debuff işaretleri (0.121.0)
         if (_hp != null) _hp.Position = new Vector3(0, TopHeight - 0.25f, 0);
         SetHp(info.Hp, info.MaxHp, info.Dead);
     }

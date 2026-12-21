@@ -167,6 +167,7 @@ public partial class LocalPlayer : Node3D
             _shownFx = fx;
             Tag.SetEffects(fx, Sureler);
             ElementFx.DonKabugu(this, fx.Contains("don"), View.NameTagHeight - 0.35f);   // donmuşken buz kabuğu
+            DurumIsaretleri.Uygula(this, fx, View.NameTagHeight - 0.35f, Client.Me?.Dead ?? false);   // buff/debuff işaretleri
         }
         bool dead = Client.Me?.Dead ?? false;
         View.SetDead(dead);
