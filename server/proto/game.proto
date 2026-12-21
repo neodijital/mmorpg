@@ -244,6 +244,16 @@ message WorldUpdate {
   repeated CombatEvent combat = 6;    // bu tick'teki vuruşlar (hasar yazıları için)
   repeated AreaCast areas = 7;        // bu tick'te yere atılan alan skill'leri (efekt için); istemci 0.51.0+
   repeated ArrowShot arrows = 8;      // bu tick'te yaydan çıkan oklar (efekt için); istemci 0.75.0+
+  repeated SkillCast casts = 9;       // bu tick'te başlayan skill'ler ve içilen iksirler (animasyon/efekt için); istemci 0.115.0+
+}
+
+// Bir skill kullanıldı ya da iksir içildi (yalnız görsel): istemci kullananın skill klibini başlatır. Hasar, iyileştirme,
+// ok ve alan ayrıca kendi olaylarıyla gelir; buff, debuff, hareket skill'leri ve mana iksiri için tek görsel haber budur.
+// Kullananın kendisine de gelir (kendi karakterinde klip tuşa basınca başlamıştır; iksir efekti bununla çıkar).
+message SkillCast {
+  uint32 caster_id = 1;
+  string skill_id = 2;   // skill'in kodu; iksirde boş
+  string item_id = 3;    // içilen iksirin kodu; skill'de boş
 }
 
 // Yaydan çıkan bir ok (Okçu yolu): istemci from'dan to'ya uçan oku çizer. target_id okun değdiği varlık

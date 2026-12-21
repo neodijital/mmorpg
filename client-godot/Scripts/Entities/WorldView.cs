@@ -106,6 +106,8 @@ public partial class WorldView : Node3D
             if (_entities.TryGetValue(h.EntityId, out var e) && IsInstanceValid(e))
                 e.SetHp(h.Hp, h.MaxHp, h.Dead);
         }
+        // Başlayan skill'ler önce: klip başlar, vuruş anı bilinir; aynı tick'teki vuruşun yazısı ve efekti o ana ertelenir.
+        foreach (var k in u.Casts) ShowCast(k, myId);
         foreach (var c in u.Combat) ShowCombat(c, myId);
         // Yere atılan alan büyüleri (Alev Yağmuru, Meteor, Buz Kafesi): element efekti dairede.
         foreach (var a in u.Areas)
@@ -113,7 +115,7 @@ public partial class WorldView : Node3D
             if (a.Center == null) continue;
             var merkez = new Vector3(a.Center.X, WorldBuilder.GroundHeight(a.Center.X, a.Center.Z), a.Center.Z);
             Vector3? kaynak = Govde(a.CasterId, myId, out var n, out _) ? n.GlobalPosition : null;
-            ElementFx.Alan(this, a.SkillId, merkez, kaynak);
+            if (ElementFx.Cizilsin(a.CasterId == myId, merkez)) ElementFx.Alan(this, a.SkillId, merkez, kaynak);
         }
         // Yaydan çıkan oklar (Okçu yolu): değdiği varlığın gövdesine, değmediyse menzilin sonuna uçar.
         foreach (var a in u.Arrows)
@@ -130,8 +132,40 @@ public partial class WorldView : Node3D
                 var son = new Vector3(a.To.X, WorldBuilder.GroundHeight(a.To.X, a.To.Z) + 1.1f, a.To.Z);
                 hedef = () => son;
             }
-            ElementFx.Ok(this, cikis, hedef);
+            // Ok yay gerildikten sonra, klibin vuruş anında çıkar.
+            var a2 = a;
+            Ertele(VurusBekle(a.CasterId, a.SkillId, myId), () =>
+            {
+                Vector3 c2 = Govde(a2.CasterId, myId, out var v2, out float b2) ? v2.GlobalPosition + Vector3.Up * b2 * 0.7f : cikis;
+                if (ElementFx.Cizilsin(a2.CasterId == myId || a2.TargetId == myId, c2)) ElementFx.Ok(this, c2, hedef);
+            });
         }
+    }
+
+    /// Skill kullanıldı ya da iksir içildi (sunucu: WorldUpdate.casts): kullananın skill klibi başlar. Buff, debuff,
+    /// hareket skill'lerinin ve boş yere atılan büyülerin klibi yalnız bu haberle oynar. Kendi karakterimizde klip tuşa
+    /// basınca başlamıştır (PlayerCombat.KlibiBaslat); aynı klip yeniden başlamaz.
+    void ShowCast(SkillCast k, uint myId)
+    {
+        if (string.IsNullOrEmpty(k.SkillId)) return; // iksir: efekti 2. aşamada (Animasyon/efekt yol haritası)
+        PlayerView(k.CasterId, myId)?.PlaySkill(k.SkillId);
+    }
+
+    /// Oyuncunun bu skill'deki (boş: normal saldırı) klibinin vuruş anına kalan süre (sn; yoksa 0). En çok 0,6 sn:
+    /// ağ gecikmesiyle haber geç geldiyse bekletilmez.
+    double VurusBekle(uint attackerId, string skillId, uint myId)
+    {
+        var v = PlayerView(attackerId, myId);
+        if (v == null) return 0;
+        double at = v.VurusAni(skillId);
+        return at > 0 ? System.Math.Min(at - CharacterView.Saat, 0.6) : 0;
+    }
+
+    /// İşi sn saniye sonra yapar (0 ya da daha az: hemen).
+    void Ertele(double sn, System.Action isi)
+    {
+        if (sn <= 0.01) { isi(); return; }
+        GetTree().CreateTimer(sn).Timeout += () => { if (IsInstanceValid(this)) isi(); };
     }
 
     /// Varlığın gövdesi (kendimiz dahil) ve boyu: efektler buna bağlanır.
@@ -171,10 +205,19 @@ public partial class WorldView : Node3D
         return false;
     }
 
+    /// Vuruş olayı: vuranın klibi hemen (başlamadıysa), hasar yazısı, isabet efekti ve vurulanın sarsılması klibin
+    /// vuruş anında (CharacterView.VurusAni): sayı kılıç değmeden çıkmaz.
     void ShowCombat(CombatEvent c, uint myId)
     {
         OnCombat?.Invoke(c);
-        AnimateCombat(c, myId);
+        PlayerView(c.AttackerId, myId)?.PlaySkill(c.SkillId); // skill'in kendi klibi (yetenekler.yaml → anim) yoksa olağan saldırı/büyü
+        MonsterView(c.AttackerId)?.PlayAttack();
+        Ertele(VurusBekle(c.AttackerId, c.SkillId, myId), () => ShowHit(c, myId));
+    }
+
+    void ShowHit(CombatEvent c, uint myId)
+    {
+        AnimateHit(c, myId);
         if (!HeadOf(c.TargetId, out var pos)) return;
         bool mine = c.AttackerId == myId;
         bool onMe = c.TargetId == myId;
@@ -202,13 +245,10 @@ public partial class WorldView : Node3D
         }
     }
 
-    /// Vuranın saldırı/büyü animasyonu, vurulan oyuncunun sarsılması.
-    void AnimateCombat(CombatEvent c, uint myId)
+    /// Element efekti, vurulanın sarsılması.
+    void AnimateHit(CombatEvent c, uint myId)
     {
         ElementVurus(c, myId);
-        var attacker = PlayerView(c.AttackerId, myId);
-        attacker?.PlaySkill(c.SkillId); // skill'in kendi klibi (yetenekler.yaml → anim) yoksa olağan saldırı/büyü
-        MonsterView(c.AttackerId)?.PlayAttack();
         if (c.Kind == CombatKind.Hit || c.Kind == CombatKind.Crit)
         {
             if (c.TargetId != c.AttackerId)
@@ -227,6 +267,7 @@ public partial class WorldView : Node3D
         if (c.Kind != CombatKind.Hit && c.Kind != CombatKind.Crit) return;
         var elem = Element.OfSkill(c.SkillId);
         if (elem == Elem.Yok || !Govde(c.TargetId, myId, out var hedef, out float boy)) return;
+        if (!ElementFx.Cizilsin(c.AttackerId == myId || c.TargetId == myId, hedef.GlobalPosition)) return;
         var sk = GameDB.Skill(c.SkillId);
         bool menzilli = sk != null && sk.Area == "tek" && sk.Range > 4f && c.AttackerId != c.TargetId;
         System.Func<Vector3> kaynak = null;

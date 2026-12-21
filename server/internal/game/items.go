@@ -119,6 +119,7 @@ func (w *World) applyPotion(p *Player, it *gamedata.Item, now time.Time) bool {
 		return false
 	}
 	p.potionUntil = now.Add(time.Duration(w.data.Genel.Envanter.IksirBekleme * float64(time.Second)))
+	w.emitCast(p, "", it.Kod)
 	if it.HP > 0 {
 		hp := it.HP
 		if k := w.data.Genel.PvP.IksirCarpani; k != 1 && w.pvpMap(p.X, p.Z) != nil {
