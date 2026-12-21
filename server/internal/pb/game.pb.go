@@ -8304,7 +8304,7 @@ func (x *MarketListResponse) GetMessage() string {
 type MarketBuyRequest struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	ListingId int64                  `protobuf:"varint,1,opt,name=listing_id,json=listingId,proto3" json:"listing_id,omitempty"`
-	// Kaç tane alınacak (kısmi alım, 0.111.0). 0 = hepsi (eski istemciler). Kısmi alım yalnız fiyatı
+	// Kaç tane alınacak (kısmi alım, 0.112.0). 0 = hepsi (eski istemciler). Kısmi alım yalnız fiyatı
 	// adede tam bölünen ilanda olur (tane fiyatı tam sayı); kalan, aynı tane fiyatıyla ilanda kalır.
 	Count         int32 `protobuf:"varint,2,opt,name=count,proto3" json:"count,omitempty"`
 	unknownFields protoimpl.UnknownFields

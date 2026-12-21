@@ -298,7 +298,7 @@ func TestMarketTax(t *testing.T) {
 	}
 }
 
-// Kısmi alım (0.111.0, Yavuz isteği 21.12.2026): 10 tanelik ilandan 3 tane; kalan 7 aynı tane fiyatıyla ilanda kalır.
+// Kısmi alım (0.112.0, Yavuz isteği 21.12.2026): 10 tanelik ilandan 3 tane; kalan 7 aynı tane fiyatıyla ilanda kalır.
 // Fiyatı adede bölünmeyen eski ilan yalnız toptan satılır; 0 adet = hepsi (eski istemci).
 func TestMarketPartialBuy(t *testing.T) {
 	w := testWorld()

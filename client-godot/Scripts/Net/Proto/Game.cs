@@ -36213,7 +36213,7 @@ namespace Mmo.Net.Proto {
     public const int CountFieldNumber = 2;
     private int count_;
     /// <summary>
-    /// Kaç tane alınacak (kısmi alım, 0.111.0). 0 = hepsi (eski istemciler). Kısmi alım yalnız fiyatı
+    /// Kaç tane alınacak (kısmi alım, 0.112.0). 0 = hepsi (eski istemciler). Kısmi alım yalnız fiyatı
     /// adede tam bölünen ilanda olur (tane fiyatı tam sayı); kalan, aynı tane fiyatıyla ilanda kalır.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
