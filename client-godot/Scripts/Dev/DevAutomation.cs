@@ -4419,6 +4419,11 @@ public partial class DevAutomation : Node
         await Shot("iksir_sifa_2");
         await Wait(0.2);
         await Shot("iksir_sifa_3");
+        await Wait(1.2);
+        // 4) SC okundu (dördünde): altın halka, animasyon yok.
+        foreach (var k in kisiler) ElementFx.Iksir(k, false, true);
+        await Wait(0.2);
+        await Shot("sc");
         await Wait(1.5);
         GD.Print($"[OTO-TEST] kalan efekt {FxOmur.Aktif}");
         GD.Print(FxOmur.Aktif == 0 ? "[OTO-TEST] BAŞARILI" : "[OTO-TEST] HATA: efektler bitmedi");

@@ -162,6 +162,7 @@ func (w *World) useBuffScroll(p *Player, slot int, it *gamedata.Item) {
 	}
 	p.inv.Take(slot, 1)
 	p.invDirty = true
+	w.emitCast(p, "", it.Kod) // istemci: animasyonsuz altın ışıma
 	if statFx(it.Buff) {
 		w.buffStatsChanged(p)
 	}
