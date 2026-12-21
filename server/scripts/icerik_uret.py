@@ -53,6 +53,10 @@ TIERS = {15: ("sert", "Sertleştirilmiş", "#9aa0a8"), 20: ("gumus", "Gümüş",
          45: ("ejderkemigi", "Ejderkemiği", "#e8dcc0"), 50: ("yildiz", "Yıldız Çeliği", "#b0c8ff"),
          55: ("kadim", "Kadim", "#c08a40"), 60: ("goksel", "Göksel", "#f0e890")}
 SHOP_TIERS = {20, 30, 40}
+# Zırh setleri (Yavuz kararı 21.12.2026: her seviyede yeni zırh aranmasın, statlar sabit, güç Demirci artısıyla büyür).
+# Yalnız bu kademelerde zırh üretilir: kademe → (giyme seviyesi, stat ve fiyatın hesaplandığı tasarım seviyesi, dükkânda).
+# Kalkan kademelerin göçü: server/internal/gamedata/silah_gocu.go → ArmorMigration.
+ARMOR_SETS = {20: (1, 12, True), 25: (25, 30, True), 30: (40, 45, False)}
 
 # sınıf: (silah kodu, silah adı, silah çarpanı, zırh çarpanı, ana özellik,
 #         [(tür, kod, ad, zırh katsayısı)])
@@ -364,11 +368,14 @@ def tier_items():
                                     saldiri=weapon_atk(T, cls), fiyat=PRICE["silah"] * T * T, dukkanda=T in SHOP_TIERS,
                                     renk=renk, yorum=GUC_TOPUZ_YORUM))
             for tur, pk, pad, coef in parts:
-                it = dict(kod=f"{mk}_{pk}", ad=f"{mad} {pad}", tur=tur, siniflar=[cls], seviye=T,
-                          zirh=armor_val(T, cls, coef), fiyat=PRICE[tur] * T * T, dukkanda=T in SHOP_TIERS, renk=renk)
+                if T not in ARMOR_SETS:
+                    continue
+                lv, D, shop = ARMOR_SETS[T]
+                it = dict(kod=f"{mk}_{pk}", ad=f"{mad} {pad}", tur=tur, siniflar=[cls], seviye=lv,
+                          zirh=armor_val(D, cls, coef), fiyat=PRICE[tur] * D * D, dukkanda=shop, renk=renk)
                 b = GEAR_BONUS.get((cls, tur))
                 if b:
-                    it[b[0]] = max(1, round(T / b[1]))
+                    it[b[0]] = max(1, round(D / b[1]))
                 lst.append(it)
         out[T] = lst
     return out
