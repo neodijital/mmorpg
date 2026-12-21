@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bryocp23bf8xk"
-path.s3tc="res://.godot/imported/curuk_zombi_Meshy_AI_Corpulent_Fiend_20250923_texture.jpg-24b279c559042dc7a23e25edc199c0dc.s3tc.ctex"
-path.etc2="res://.godot/imported/curuk_zombi_Meshy_AI_Corpulent_Fiend_20250923_texture.jpg-24b279c559042dc7a23e25edc199c0dc.etc2.ctex"
+uid="uid://ckdmopwhafeyw"
+path.s3tc="res://.godot/imported/curuk_zombi_curuk_zombi.jpg-1a7f1081d2dea14a4079c203bba7106c.s3tc.ctex"
+path.etc2="res://.godot/imported/curuk_zombi_curuk_zombi.jpg-1a7f1081d2dea14a4079c203bba7106c.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -15,8 +15,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://Canavarlar/curuk_zombi_Meshy_AI_Corpulent_Fiend_20250923_texture.jpg"
-dest_files=["res://.godot/imported/curuk_zombi_Meshy_AI_Corpulent_Fiend_20250923_texture.jpg-24b279c559042dc7a23e25edc199c0dc.s3tc.ctex", "res://.godot/imported/curuk_zombi_Meshy_AI_Corpulent_Fiend_20250923_texture.jpg-24b279c559042dc7a23e25edc199c0dc.etc2.ctex"]
+source_file="res://Canavarlar/curuk_zombi_curuk_zombi.jpg"
+dest_files=["res://.godot/imported/curuk_zombi_curuk_zombi.jpg-1a7f1081d2dea14a4079c203bba7106c.s3tc.ctex", "res://.godot/imported/curuk_zombi_curuk_zombi.jpg-1a7f1081d2dea14a4079c203bba7106c.etc2.ctex"]
 
 [params]
 

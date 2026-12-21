@@ -500,7 +500,8 @@ public partial class MonsterView : Node3D
                 if (adlar.TryGetValue(a, out var tam)) { _roller[rol] = tam; break; }
         if (!_roller.ContainsKey("walk") && _roller.TryGetValue("run", out var r)) _roller["walk"] = r;
         // Uçan yaratıkta (yarasa, ejder) ayrı bekleme yok: havada kanat çırpması hem bekleme hem yürüme.
-        // Tripo'nun dört/altı/sekiz ayaklı hazır klibi yalnız yürüme: uçmayan yaratıkta beklerken yürüme ilk karesinde durur.
+        // Tripo'nun dört/altı/sekiz ayaklı hazır klibi yalnız yürüme (canavar_klip.py artık bekleme de yazıyor; bu yedek):
+        // beklemesi olmayan uçmayan yaratıkta beklerken yürüme ilk karesinde durur.
         _idleDur = !_roller.ContainsKey("idle") && _roller.TryGetValue("walk", out var yk) && !yk.ToLowerInvariant().Contains("fly");
         if (!_roller.ContainsKey("idle") && _roller.TryGetValue("walk", out var w)) _roller["idle"] = w;
         if (!_roller.ContainsKey("idle") || !_roller.ContainsKey("walk")) { _roller.Clear(); return; }

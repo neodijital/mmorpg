@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cdqwktwa2hoh6"
-path.s3tc="res://.godot/imported/kara_cam_muhafiz_Mutant_diffuse.jpg-e7e7c88a6ae6e603b72c293225aca025.s3tc.ctex"
-path.etc2="res://.godot/imported/kara_cam_muhafiz_Mutant_diffuse.jpg-e7e7c88a6ae6e603b72c293225aca025.etc2.ctex"
+uid="uid://dr8wixfyr32hr"
+path.s3tc="res://.godot/imported/kara_cam_muhafiz_kara_cam_muhafiz.jpg-68f3b702c9f83e98df961f511b1b7503.s3tc.ctex"
+path.etc2="res://.godot/imported/kara_cam_muhafiz_kara_cam_muhafiz.jpg-68f3b702c9f83e98df961f511b1b7503.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -15,8 +15,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://Canavarlar/kara_cam_muhafiz_Mutant_diffuse.jpg"
-dest_files=["res://.godot/imported/kara_cam_muhafiz_Mutant_diffuse.jpg-e7e7c88a6ae6e603b72c293225aca025.s3tc.ctex", "res://.godot/imported/kara_cam_muhafiz_Mutant_diffuse.jpg-e7e7c88a6ae6e603b72c293225aca025.etc2.ctex"]
+source_file="res://Canavarlar/kara_cam_muhafiz_kara_cam_muhafiz.jpg"
+dest_files=["res://.godot/imported/kara_cam_muhafiz_kara_cam_muhafiz.jpg-68f3b702c9f83e98df961f511b1b7503.s3tc.ctex", "res://.godot/imported/kara_cam_muhafiz_kara_cam_muhafiz.jpg-68f3b702c9f83e98df961f511b1b7503.etc2.ctex"]
 
 [params]
 

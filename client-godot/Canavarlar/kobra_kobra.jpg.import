@@ -2,21 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bkan62ba115b6"
-path.s3tc="res://.godot/imported/ogre_tripo_node_65453d24-f63b-4644-9672-4bceccc01c4b_BaseColor.jpg-1fe33973f1302b094a1e9e41a2e0b05f.s3tc.ctex"
-path.etc2="res://.godot/imported/ogre_tripo_node_65453d24-f63b-4644-9672-4bceccc01c4b_BaseColor.jpg-1fe33973f1302b094a1e9e41a2e0b05f.etc2.ctex"
+uid="uid://d0njdokiqdf44"
+path.s3tc="res://.godot/imported/kobra_kobra.jpg-370f269c6c0eb034ac6672bd9a3912c1.s3tc.ctex"
+path.etc2="res://.godot/imported/kobra_kobra.jpg-370f269c6c0eb034ac6672bd9a3912c1.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "c32438e6a1e7be74726bff0268b5dbc1"
+"md5": "86d0d8599793f711b2590de0eb3adb4f"
 }
 
 [deps]
 
-source_file="res://Canavarlar/ogre_tripo_node_65453d24-f63b-4644-9672-4bceccc01c4b_BaseColor.jpg"
-dest_files=["res://.godot/imported/ogre_tripo_node_65453d24-f63b-4644-9672-4bceccc01c4b_BaseColor.jpg-1fe33973f1302b094a1e9e41a2e0b05f.s3tc.ctex", "res://.godot/imported/ogre_tripo_node_65453d24-f63b-4644-9672-4bceccc01c4b_BaseColor.jpg-1fe33973f1302b094a1e9e41a2e0b05f.etc2.ctex"]
+source_file="res://Canavarlar/kobra_kobra.jpg"
+dest_files=["res://.godot/imported/kobra_kobra.jpg-370f269c6c0eb034ac6672bd9a3912c1.s3tc.ctex", "res://.godot/imported/kobra_kobra.jpg-370f269c6c0eb034ac6672bd9a3912c1.etc2.ctex"]
 
 [params]
 
