@@ -122,8 +122,8 @@ public partial class MonsterView : Node3D
         ["kabile_savascisi"] = new("ork_savascisi", 1.0f, "iki", new Color(0.9f, 0.75f, 0.6f)),
         ["kabile_okcusu"] = new("ork_okcusu", 1.0f, "iki", new Color(0.9f, 0.8f, 0.65f)),
         ["kabile_sefi"] = new("ork_savascisi", 1.0f, "iki", new Color(1.25f, 0.7f, 0.5f)),
-        // Jungle Fat Warrior: trol modeli, yana 1,7 kat geniş (şişko), boyut 3,2 ile ~6,4 m.
-        ["jungle_fat_warrior"] = new("bataklik_trolu", 1.0f, "iki", new Color(0.9f, 0.85f, 0.6f), 1.7f),
+        // Jungle Fat Warrior: kendi modeli (Tripo HD v3.5, iskeletli; 21.12.2026), yana biraz geniş (göbekli), boyut 3,2 ile ~6,4 m.
+        ["jungle_fat_warrior"] = new("jungle_fat_warrior", 1.0f, "iki", Wide: 1.12f),
         // Animasyonlu hazır modeller (Adım 3, CC0; Canavarlar/KAYNAKLAR.md). Boyları yaml'daki "boyut" ile çarpılır.
         ["gulyabani"] = new("kaykit/iskelet_minion", 1f, "iki", new Color(0.78f, 0.95f, 0.8f), Boy: 1.7f),
         ["ocak_hortlagi"] = new("kaykit/iskelet_rogue", 1f, "iki", new Color(1.15f, 0.78f, 0.6f), Boy: 1.9f),

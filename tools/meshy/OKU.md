@@ -457,7 +457,7 @@ Normal haritası olan karakter/zırh oyunda `Stil/toon_ayrinti.gdshader` ile çi
 
 Doku klasöründe `*basecolor*`, `*normal*`, `*metallic*`, `*roughness*` adları aranır. Deneme: `--oto-test --giyim-vitrin=...`.
 
-### Yüksek detaylı kopyadan kabartma (`zirh_yont.py`, 0.137.0)
+### Yüksek detaylı kopyadan kabartma (`zirh_yont.py`, 0.136.0)
 
 Tripo kaynağı düşük üçgenliyse (Gümüş Plaka: 20 bin) aktarılacak ayrıntı yoktur. Betik kaynağı Blender'da ~7,6 milyon
 üçgene böler, plaka kenarlarını, oymaları, perçinleri ve zincir halkalarını gerçek yüzey olarak yontar, sonra normal ve

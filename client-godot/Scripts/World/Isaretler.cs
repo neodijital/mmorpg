@@ -62,7 +62,7 @@ public static class Isaretler
                 InstanceCount = 1,
             };
             mm.SetInstanceTransform(0, xf);
-            mm.SetInstanceColor(0, th.DecorTint);
+            mm.SetInstanceColor(0, mapId == JungleDekor.MapId && l.Model == "Kit_YikikKatedral" ? JungleDekor.KatedralTonu : th.DecorTint);
             if (root == null)
             {
                 root = new Node3D { Name = "Isaretler" };
