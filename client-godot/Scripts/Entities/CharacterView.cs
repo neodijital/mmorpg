@@ -87,6 +87,7 @@ public partial class CharacterView : Node3D
         Model = null;
         _anim = null;
         _idle = _walk = _run = _death = _hit = _current = null;
+        _durus0 = default;
         _attacks.Clear();
         _spells.Clear();
         Class = cls;
@@ -445,7 +446,34 @@ public partial class CharacterView : Node3D
             if (n != null) _anim.GetAnimation(n).LoopMode = Animation.LoopModeEnum.None;
         foreach (var n in _attacks) _anim.GetAnimation(n).LoopMode = Animation.LoopModeEnum.None;
         foreach (var n in _spells) _anim.GetAnimation(n).LoopMode = Animation.LoopModeEnum.None;
+        _durus0 = (_idle, _walk, _run, _death, _hit, AnimWalkSpeed, AnimRunSpeed);
+        YayDurusu();
         Play(_idle);
+    }
+
+    // ------------------------------------------------------------ yay duruşu (0.119.0)
+    //
+    // Yay tutan Çevik (Okçu yolu) Longbow paketinin klipleriyle durur, yürür, koşar, darbe alır ve ölür (skill/yay_dur,
+    // yay_yuru, yay_kos, yay_darbe, yay_olum; mixamo/cevik/). Hançere geçince karakterin kendi klipleri döner.
+
+    (string idle, string walk, string run, string death, string hit, float walkHiz, float runHiz) _durus0;
+
+    void YayDurusu()
+    {
+        if (_anim == null || _durus0.idle == null && _durus0.walk == null) return;
+        bool yay = Class == CharacterClass.ClassRogue && YayTutuyor && HasSkillClip("yay_dur");
+        string K(string klip, string eski) => yay && HasSkillClip(klip) ? SkillLib + "/" + klip : eski;
+        _idle = K("yay_dur", _durus0.idle);
+        _walk = K("yay_yuru", _durus0.walk);
+        _run = K("yay_kos", _durus0.run);
+        _death = K("yay_olum", _durus0.death);
+        _hit = K("yay_darbe", _durus0.hit);
+        AnimWalkSpeed = yay && ClipStride(_skillKey, "yay_yuru") is float w ? w : _durus0.walkHiz;
+        AnimRunSpeed = yay && ClipStride(_skillKey, "yay_kos") is float r ? r : _durus0.runHiz;
+        foreach (var n in new[] { _idle, _walk, _run })
+            if (n != null) _anim.GetAnimation(n).LoopMode = Animation.LoopModeEnum.Linear;
+        if (_dead || Now < _actionUntil) return;
+        _current = null; // sonraki karede yeni bekleme/yürüme klibi başlar
     }
 
     // ------------------------------------------------------------ skill klipleri (Mixamo, 0.82.0)
@@ -458,6 +486,7 @@ public partial class CharacterView : Node3D
     public const string SkillLib = "skill";
     const string AnimDir = "res://Animasyonlar/";
     static Dictionary<string, Dictionary<string, (float sure, float vurus)>> _vurus;
+    static readonly Dictionary<string, float> _adim = new Dictionary<string, float>(); // "sinif/klip/irk" → m/sn
     static readonly Dictionary<string, AnimationLibrary> _skillLibs = new Dictionary<string, AnimationLibrary>();
     string _skillKey;
     string _lastClip;
@@ -523,12 +552,24 @@ public partial class CharacterView : Node3D
                     {
                         var td = t.AsGodotDictionary();
                         d[ad.AsString()] = ((float)td["sure"].AsDouble(), (float)td["vurus"].AsDouble());
+                        if (td.TryGetValue("adim", out var adim))
+                            foreach (var (irk, hiz) in adim.AsGodotDictionary())
+                                _adim[sinif.AsString() + "/" + ad.AsString() + "/" + irk.AsString()] = (float)hiz.AsDouble();
                     }
                     _vurus[sinif.AsString()] = d;
                 }
         }
         string sinifKey = key?.Split('_')[0];
         return sinifKey != null && _vurus.TryGetValue(sinifKey, out var dd) && dd.TryGetValue(clip, out var tt) ? tt : null;
+    }
+
+    /// İleri giden klibin (yürüme, koşma) doğal hızı, m/sn (vurus.json → adim; key: sinif_irk). Yoksa null.
+    static float? ClipStride(string key, string clip)
+    {
+        if (key == null) return null;
+        ClipTiming(key, clip); // vurus.json'u yükler
+        var p = key.Split('_');
+        return p.Length == 2 && _adim.TryGetValue(p[0] + "/" + clip + "/" + p[1], out var h) ? h : null;
     }
 
     /// Bu karakterde oynatılabilen skill klibi mi (Animasyonlar/<sınıf>_<ırk>.glb'de var mı).

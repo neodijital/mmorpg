@@ -34,6 +34,12 @@ ESLEME = {
     ('cevik', 'firlatma'): ['Çevik/Throw.fbx'],
     ('cevik', 'yay_atis'): ['longbow/standing draw arrow.fbx', 'longbow/standing aim recoil.fbx'],
     ('cevik', 'nisan'): ['longbow/standing aim overdraw.fbx', 'longbow/standing aim recoil.fbx'],
+    # Yay tutarken duruş, yürüme, koşma, ölüm, darbe (animasyon yol haritası 3. aşama, 0.119.0).
+    ('cevik', 'yay_dur'): ['longbow/standing idle 01.fbx'],
+    ('cevik', 'yay_yuru'): ['longbow/standing walk forward.fbx'],
+    ('cevik', 'yay_kos'): ['longbow/standing run forward.fbx'],
+    ('cevik', 'yay_olum'): ['longbow/standing death backward 01.fbx'],
+    ('cevik', 'yay_darbe'): ['longbow/standing react small from front.fbx'],
     ('buyucu', 'tek_el'): ['büyücü/Standing 1H Magic Attack 01.fbx'],
     ('buyucu', 'iki_el'): ['büyücü/Standing 2H Magic Attack 04.fbx'],
     ('buyucu', 'alan'): ['büyücü/Standing 2H Magic Area Attack 02.fbx'],

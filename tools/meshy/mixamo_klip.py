@@ -9,7 +9,7 @@ Girdi : mixamo/<sinif>/<klip>.fbx (Mixamo "Without Skin", mixamorig: kemikleri; 
         arkasına eklenir (ör. yay_atis = ok çekme + bırakma).
 Çıktı : client-godot/Animasyonlar/<sinif>_insan.glb ve <sinif>_elf.glb: karakterin kendi iskeleti (mesh yok), her klip bir
         animasyon. client-godot/Animasyonlar/vurus.json: klip başına süre ve vuruş anı (saniye), oyun klibi bu ana göre
-        hızlandırır (CharacterView.PlaySkill).
+        hızlandırır (CharacterView.PlaySkill). İleri giden kliplerde (yürüme, koşma) "adim": ırk başına doğal hız (m/sn).
 
 Neden karakter başına ayrı dosya: sekiz Meshy karakterinin kemik adları aynı (22 kemik, bazılarında başta 2 uç kemik),
 ama dinlenme pozları, boyları ve birimleri (m / cm) farklı. Godot'da kemik dönüşü dinlenme pozuna göre değil mutlak
@@ -381,9 +381,16 @@ def main():
             n = len(Q['Hips'])
             zaman = np.arange(n) / fps
             vurus[sinif][ad] = {'sure': round(float(zaman[-1]), 3), 'vurus': round(vurus_ani(P, fps), 3)}
+            # Yürüme/koşma klibinin doğal hızı (m/sn, ırk başına): kalçanın yatay yolu / süre, karakterin kalça boyu
+            # oranıyla. Klip yerinde oynar; oyun bu hıza göre klip hızını ayarlar (ayak kaymasın).
+            yol = float(np.linalg.norm((P['Hips'][-1] - P['Hips'][0])[[0, 2]]))
+            hiz = yol / float(zaman[-1]) if zaman[-1] > 0 else 0.0
             for irk, h in hedefler.items():
                 yerel, hips_t = aktar(h, rest, Q, P)
                 klipler[irk].append((ad, zaman, yerel, hips_t))
+                if hiz > 0.3:
+                    oran = h.wp[h.ad['Hips']][1] / rest['Hips'][1][1]
+                    vurus[sinif][ad].setdefault('adim', {})[irk] = round(hiz * oran, 3)
             print(f'{sinif}/{ad}: {n} kare, {zaman[-1]:.2f} sn, vuruş {vurus[sinif][ad]["vurus"]:.2f} sn', flush=True)
         for irk, h in hedefler.items():
             yol = os.path.join(CIKTI, f'{sinif}_{irk}.glb')

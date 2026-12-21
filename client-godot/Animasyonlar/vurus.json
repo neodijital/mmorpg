@@ -27,6 +27,10 @@
    "vurus": 1.0
   },
   "comelme": {
+   "adim": {
+    "elf": 1.975,
+    "insan": 1.954
+   },
    "sure": 1.0,
    "vurus": 1.0
   },
@@ -39,6 +43,10 @@
    "vurus": 0.967
   },
   "geri_sicrama": {
+   "adim": {
+    "elf": 0.842,
+    "insan": 0.834
+   },
    "sure": 2.667,
    "vurus": 1.567
   },
@@ -51,12 +59,48 @@
    "vurus": 3.767
   },
   "olum": {
+   "adim": {
+    "elf": 0.322,
+    "insan": 0.318
+   },
    "sure": 4.667,
    "vurus": 2.3
   },
   "yay_atis": {
    "sure": 1.733,
    "vurus": 1.333
+  },
+  "yay_darbe": {
+   "sure": 1.267,
+   "vurus": 0.433
+  },
+  "yay_dur": {
+   "sure": 5.033,
+   "vurus": 5.0
+  },
+  "yay_kos": {
+   "adim": {
+    "elf": 3.492,
+    "insan": 3.456
+   },
+   "sure": 0.867,
+   "vurus": 0.867
+  },
+  "yay_olum": {
+   "adim": {
+    "elf": 0.337,
+    "insan": 0.333
+   },
+   "sure": 3.067,
+   "vurus": 2.0
+  },
+  "yay_yuru": {
+   "adim": {
+    "elf": 1.112,
+    "insan": 1.1
+   },
+   "sure": 1.2,
+   "vurus": 1.2
   }
  },
  "saglikci": {

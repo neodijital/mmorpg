@@ -149,6 +149,7 @@ public partial class CharacterView
         var item = GameDB.Item(itemId);
         if (item == null) SetWeaponLook("", null, false);
         else SetWeaponLook(item.Model, GameDB.ItemColor(item), item.Unique || item.Rare, WeaponAura(item, plus));
+        YayDurusu(); // yay ↔ hançer: duruş, yürüme, koşma klipleri değişir
     }
 
     int _weaponPlus;
@@ -156,6 +157,9 @@ public partial class CharacterView
     /// Yakın dövüş ışıltısının rengi (ElementFx.Isilti): yükseltme ışıltısı varsa onun, yoksa silahın rengi; silah
     /// boyasızsa sıcak beyaz.
     public Color VurusRengi => _wAura?.color ?? _wColor ?? new Color(1f, 0.95f, 0.82f);
+
+    /// Sol eldeki yayın tutma noktası çevresindeki dönüşü (radyan, model x ekseni).
+    public static float YayDonus = Mathf.Pi / 2;
 
     /// Elinde yay var mı (Okçu yolu): yakın dövüş ışıltısı almaz.
     public bool YayTutuyor => GameDB.IsBow(GameDB.Item(_weaponId));
@@ -601,10 +605,20 @@ public partial class CharacterView
             var sparks = AuraSparks(aura.Value, Vector3.Up, Vector3.Up);
             if (sparks != null) inst.AddChild(sparks);
         }
-        One(_fitBone, _fitBind, meshXf, "OzelSilah");
+        // Yay, Longbow klipleri olan karakterde (Mixamo, sol elde yay) sol elde; öbür silahlar sağ elde.
+        bool solYay = kind == "yay" && Class == CharacterClass.ClassRogue && !_builtIn && _leftBone != null;
+        if (!solYay) One(_fitBone, _fitBind, meshXf, "OzelSilah");
         // Sol el: model uzayında kalınlık ekseni z (geniş yüz x'te), onda aynalanır.
-        if (DualWield(kind) && _leftBone != null)
-            One(_leftBone, _leftBind, MirrorPlacement(meshXf, new Transform3D(Basis.Identity.Scaled(new Vector3(1, 1, -1)), Vector3.Zero)), "OzelSilahSol");
+        if ((DualWield(kind) || solYay) && _leftBone != null)
+        {
+            var sol = MirrorPlacement(meshXf, new Transform3D(Basis.Identity.Scaled(new Vector3(1, 1, -1)), Vector3.Zero));
+            // Yay: kılıç gibi yerleşince Longbow bekleme pozunda yatay kalıyor; tutma noktası çevresinde model x ekseninde
+            // 90° döner, kollar yukarı-aşağı olur (--okcu ölçümü).
+            if (solYay)
+                sol *= new Transform3D(Basis.Identity, new Vector3(0, fit.Item1, 0)) * new Transform3D(new Basis(Vector3.Right, YayDonus), Vector3.Zero)
+                    * new Transform3D(Basis.Identity, new Vector3(0, -fit.Item1, 0));
+            One(_leftBone, _leftBind, sol, "OzelSilahSol");
+        }
         return true;
     }
 

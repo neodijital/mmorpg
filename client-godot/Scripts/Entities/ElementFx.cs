@@ -246,12 +246,20 @@ public static partial class ElementFx
     /// Ok hızı (m/sn).
     const float OkHizi = 38f;
 
-    /// Yaydan çıkan ok (sunucu: WorldUpdate.arrows): from'dan to()'ya hafif kavisle uçar, varınca kaybolur.
+    /// Okun uçuş süresi (sn): hasar yazısı ve isabet ışıltısı ok değince çıksın diye (WorldView.ShowCombat).
+    public static float OkUcus(float mesafe) => Mathf.Clamp(mesafe / OkHizi, 0.06f, 0.5f);
+
+    /// Değen ok hedefte bu kadar saplı kalır (sn), son SapliSonum saniyede küçülüp kaybolur.
+    const float Sapli = 0.8f, SapliSonum = 0.15f;
+
+    /// Yaydan çıkan ok (sunucu: WorldUpdate.arrows): from'dan to()'ya hafif kavisle uçar; boşa gittiyse varınca kaybolur.
     /// Gövde ahşap, uç çelik, arkada beyaz tüyler; arkasında kısa, soluk bir iz.
-    public static void Ok(Node parent, Vector3 from, Func<Vector3> to)
+    /// saplan: oku yiyen varlık (boşa giden okta null). Verilirse ok değdiği anda ucunda silah renginde (isilti)
+    /// küçük ışıltı çıkar, ok 0,8 sn hedefe saplı kalıp onunla birlikte yürür (animasyon yol haritası 3. aşama).
+    public static void Ok(Node parent, Vector3 from, Func<Vector3> to, Node3D saplan = null, Color? isilti = null)
     {
-        float sure = Mathf.Clamp(from.DistanceTo(to()) / OkHizi, 0.06f, 0.5f);
-        var o = Kok(parent, from, sure + 0.05f, "Ok");
+        float sure = OkUcus(from.DistanceTo(to()));
+        var o = Kok(parent, from, sure + (saplan != null ? Sapli + 0.05f : 0.05f), "Ok");
         var govde = new Node3D();
         o.AddChild(govde);
         var off = GeometryInstance3D.ShadowCastingSetting.Off;
@@ -287,9 +295,19 @@ public static partial class ElementFx
         iz.Gravity = Vector3.Zero;
 
         bool vardi = false;
+        Transform3D yerel = default;
         o.Tik = (k, t) =>
         {
-            if (vardi) return;
+            if (vardi)
+            {
+                // Saplı ok: hedefle birlikte yürür, sonunda küçülüp kaybolur.
+                if (!GodotObject.IsInstanceValid(saplan) || !govde.Visible) { govde.Visible = false; return; }
+                float kalan = sure + Sapli - t;
+                govde.GlobalTransform = saplan.GlobalTransform * yerel;
+                if (kalan < SapliSonum) govde.Scale = Vector3.One * Mathf.Max(kalan / SapliSonum, 0.01f);
+                if (kalan <= 0f) govde.Visible = false;
+                return;
+            }
             float a = Mathf.Clamp(t / sure, 0f, 1f);
             var hedef = to();
             float kavis = Mathf.Min(0.6f, from.DistanceTo(hedef) * 0.03f);
@@ -302,8 +320,14 @@ public static partial class ElementFx
             if (a >= 1f)
             {
                 vardi = true;
-                govde.Visible = false;
                 iz.Emitting = false;
+                if (saplan == null || !GodotObject.IsInstanceValid(saplan)) { govde.Visible = false; return; }
+                // Okun ortası hedefin göğüs merkezine vardı: geri çekilir, ucu merkezin 0,1 m önünde kalır (gövdeye
+                // girmiş görünür, öbür yandan çıkmaz). Işıltı ucun girdiği yüzeyde.
+                var ileriYon = -govde.GlobalTransform.Basis.Z.Normalized();
+                govde.GlobalPosition = p - ileriYon * 0.53f;
+                yerel = saplan.GlobalTransform.AffineInverse() * govde.GlobalTransform;
+                if (isilti is Color renk) Isilti(parent, p - ileriYon * 0.18f, renk, false);
             }
         };
     }

@@ -125,8 +125,12 @@ public partial class WorldView : Node3D
                 ? vuran.GlobalPosition + Vector3.Up * vboy * 0.7f
                 : new Vector3(a.From.X, WorldBuilder.GroundHeight(a.From.X, a.From.Z) + 1.3f, a.From.Z);
             System.Func<Vector3> hedef;
+            Node3D saplan = null;
             if (a.TargetId != 0 && Govde(a.TargetId, myId, out var vurulan, out float boy))
+            {
+                saplan = vurulan;
                 hedef = () => IsInstanceValid(vurulan) ? vurulan.GlobalPosition + Vector3.Up * boy * 0.6f : cikis;
+            }
             else
             {
                 var son = new Vector3(a.To.X, WorldBuilder.GroundHeight(a.To.X, a.To.Z) + 1.1f, a.To.Z);
@@ -137,7 +141,9 @@ public partial class WorldView : Node3D
             Ertele(VurusBekle(a.CasterId, a.SkillId, myId), () =>
             {
                 Vector3 c2 = Govde(a2.CasterId, myId, out var v2, out float b2) ? v2.GlobalPosition + Vector3.Up * b2 * 0.7f : cikis;
-                if (ElementFx.Cizilsin(a2.CasterId == myId || a2.TargetId == myId, c2)) ElementFx.Ok(this, c2, hedef);
+                // Değen ok hedefe saplanır, ucunda yayın renginde ışıltı (yakın dövüşteki ışıltının aynısı).
+                Color? renk = saplan != null && Element.OfSkill(a2.SkillId) == Elem.Yok ? PlayerView(a2.CasterId, myId)?.VurusRengi : null;
+                if (ElementFx.Cizilsin(a2.CasterId == myId || a2.TargetId == myId, c2)) ElementFx.Ok(this, c2, hedef, saplan, renk);
             });
         }
     }
@@ -219,9 +225,15 @@ public partial class WorldView : Node3D
         OnCombat?.Invoke(c);
         // Skill'siz iyileşme = can iksiri: saldırı hareketi yok, yazı hemen (efekti WorldUpdate.casts'tan).
         if (c.Kind == CombatKind.Heal && string.IsNullOrEmpty(c.SkillId)) { ShowHit(c, myId); return; }
-        PlayerView(c.AttackerId, myId)?.PlaySkill(c.SkillId); // skill'in kendi klibi (yetenekler.yaml → anim) yoksa olağan saldırı/büyü
+        var vuran = PlayerView(c.AttackerId, myId);
+        vuran?.PlaySkill(c.SkillId); // skill'in kendi klibi (yetenekler.yaml → anim) yoksa olağan saldırı/büyü
         MonsterView(c.AttackerId)?.PlayAttack();
-        Ertele(VurusBekle(c.AttackerId, c.SkillId, myId), () => ShowHit(c, myId));
+        double bekle = VurusBekle(c.AttackerId, c.SkillId, myId);
+        // Yayla vuruş: yazı ve sarsılma ok değince (ok klibin vuruş anında çıkar, OkUcus kadar uçar).
+        if (vuran != null && vuran.YayTutuyor && c.TargetId != c.AttackerId && Element.OfSkill(c.SkillId) == Elem.Yok
+            && Govde(c.AttackerId, myId, out var vg, out _) && Govde(c.TargetId, myId, out var hg, out _))
+            bekle = System.Math.Max(bekle, 0) + ElementFx.OkUcus(vg.GlobalPosition.DistanceTo(hg.GlobalPosition));
+        Ertele(bekle, () => ShowHit(c, myId));
     }
 
     void ShowHit(CombatEvent c, uint myId)
