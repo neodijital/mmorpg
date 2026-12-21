@@ -73,22 +73,22 @@ Lisans metni: https://creativecommons.org/licenses/by/3.0/legalcode
 | High Class Upgrade Scroll | `yuksek_parsomen.png` | [scroll-quill](https://game-icons.net/1x1/delapouite/scroll-quill.html) (Delapouite) |  |
 | Superior Class Upgrade Scroll | `yuce_parsomen.png` | [scroll-unfurled](https://game-icons.net/1x1/lorc/scroll-unfurled.html) (Lorc) | [rainbow-star](https://game-icons.net/1x1/lorc/rainbow-star.html) (Lorc) |
 | Accessory Scroll | `birlestirme_parsomen.png` | [scroll-unfurled](https://game-icons.net/1x1/lorc/scroll-unfurled.html) (Lorc) | [diamond-ring](https://game-icons.net/1x1/delapouite/diamond-ring.html) (Delapouite) |
-| Valor Şövalye Kemeri | `alp_kemeri.png` | [belt-armor](https://game-icons.net/1x1/delapouite/belt-armor.html) (Delapouite) | [swords-emblem](https://game-icons.net/1x1/lorc/swords-emblem.html) (Lorc) |
-| Valor Şövalye Küpesi | `alp_kupesi.png` | [earrings](https://game-icons.net/1x1/delapouite/earrings.html) (Delapouite) | [swords-emblem](https://game-icons.net/1x1/lorc/swords-emblem.html) (Lorc) |
-| Valor Şövalye Yüzüğü | `alp_yuzugu.png` | [power-ring](https://game-icons.net/1x1/delapouite/power-ring.html) (Delapouite) | [swords-emblem](https://game-icons.net/1x1/lorc/swords-emblem.html) (Lorc) |
-| Valor Şövalye Gerdanlığı | `alp_gerdanligi.png` | [intricate-necklace](https://game-icons.net/1x1/delapouite/intricate-necklace.html) (Delapouite) | [swords-emblem](https://game-icons.net/1x1/lorc/swords-emblem.html) (Lorc) |
-| Valor Suikastçı Kemeri | `akinci_kemeri.png` | [belt](https://game-icons.net/1x1/lucasms/belt.html) (Lucas) | [cloak-dagger](https://game-icons.net/1x1/lorc/cloak-dagger.html) (Lorc) |
-| Valor Suikastçı Küpesi | `akinci_kupesi.png` | [earrings](https://game-icons.net/1x1/delapouite/earrings.html) (Delapouite) | [cloak-dagger](https://game-icons.net/1x1/lorc/cloak-dagger.html) (Lorc) |
-| Valor Suikastçı Yüzüğü | `akinci_yuzugu.png` | [power-ring](https://game-icons.net/1x1/delapouite/power-ring.html) (Delapouite) | [cloak-dagger](https://game-icons.net/1x1/lorc/cloak-dagger.html) (Lorc) |
-| Valor Suikastçı Gerdanlığı | `akinci_gerdanligi.png` | [gem-pendant](https://game-icons.net/1x1/lorc/gem-pendant.html) (Lorc) | [cloak-dagger](https://game-icons.net/1x1/lorc/cloak-dagger.html) (Lorc) |
-| Valor Arkan Kuşağı | `kam_kemeri.png` | [black-belt](https://game-icons.net/1x1/delapouite/black-belt.html) (Delapouite) | [crystal-ball](https://game-icons.net/1x1/lorc/crystal-ball.html) (Lorc) |
-| Valor Arkan Küpesi | `kam_kupesi.png` | [earrings](https://game-icons.net/1x1/delapouite/earrings.html) (Delapouite) | [crystal-ball](https://game-icons.net/1x1/lorc/crystal-ball.html) (Lorc) |
-| Valor Arkan Yüzüğü | `kam_yuzugu.png` | [power-ring](https://game-icons.net/1x1/delapouite/power-ring.html) (Delapouite) | [crystal-ball](https://game-icons.net/1x1/lorc/crystal-ball.html) (Lorc) |
-| Valor Arkan Gerdanlığı | `kam_gerdanligi.png` | [pearl-necklace](https://game-icons.net/1x1/delapouite/pearl-necklace.html) (Delapouite) | [crystal-ball](https://game-icons.net/1x1/lorc/crystal-ball.html) (Lorc) |
-| Valor Rahip Kuşağı | `otaci_kemeri.png` | [black-belt](https://game-icons.net/1x1/delapouite/black-belt.html) (Delapouite) | [holy-symbol](https://game-icons.net/1x1/lorc/holy-symbol.html) (Lorc) |
-| Valor Rahip Küpesi | `otaci_kupesi.png` | [earrings](https://game-icons.net/1x1/delapouite/earrings.html) (Delapouite) | [holy-symbol](https://game-icons.net/1x1/lorc/holy-symbol.html) (Lorc) |
-| Valor Rahip Yüzüğü | `otaci_yuzugu.png` | [power-ring](https://game-icons.net/1x1/delapouite/power-ring.html) (Delapouite) | [holy-symbol](https://game-icons.net/1x1/lorc/holy-symbol.html) (Lorc) |
-| Valor Rahip Gerdanlığı | `otaci_gerdanligi.png` | [ankh](https://game-icons.net/1x1/lorc/ankh.html) (Lorc) | [holy-symbol](https://game-icons.net/1x1/lorc/holy-symbol.html) (Lorc) |
+| Valor Şövalye Kemeri | `alp_kemeri.png` | [belt-armor](https://game-icons.net/1x1/delapouite/belt-armor.html) (Delapouite) |  |
+| Valor Şövalye Küpesi | `alp_kupesi.png` | [earrings](https://game-icons.net/1x1/delapouite/earrings.html) (Delapouite) |  |
+| Valor Şövalye Yüzüğü | `alp_yuzugu.png` | [power-ring](https://game-icons.net/1x1/delapouite/power-ring.html) (Delapouite) |  |
+| Valor Şövalye Gerdanlığı | `alp_gerdanligi.png` | [intricate-necklace](https://game-icons.net/1x1/delapouite/intricate-necklace.html) (Delapouite) |  |
+| Valor Suikastçı Kemeri | `akinci_kemeri.png` | [belt](https://game-icons.net/1x1/lucasms/belt.html) (Lucas) |  |
+| Valor Suikastçı Küpesi | `akinci_kupesi.png` | [earrings](https://game-icons.net/1x1/delapouite/earrings.html) (Delapouite) |  |
+| Valor Suikastçı Yüzüğü | `akinci_yuzugu.png` | [power-ring](https://game-icons.net/1x1/delapouite/power-ring.html) (Delapouite) |  |
+| Valor Suikastçı Gerdanlığı | `akinci_gerdanligi.png` | [gem-pendant](https://game-icons.net/1x1/lorc/gem-pendant.html) (Lorc) |  |
+| Valor Arkan Kuşağı | `kam_kemeri.png` | [black-belt](https://game-icons.net/1x1/delapouite/black-belt.html) (Delapouite) |  |
+| Valor Arkan Küpesi | `kam_kupesi.png` | [earrings](https://game-icons.net/1x1/delapouite/earrings.html) (Delapouite) |  |
+| Valor Arkan Yüzüğü | `kam_yuzugu.png` | [power-ring](https://game-icons.net/1x1/delapouite/power-ring.html) (Delapouite) |  |
+| Valor Arkan Gerdanlığı | `kam_gerdanligi.png` | [pearl-necklace](https://game-icons.net/1x1/delapouite/pearl-necklace.html) (Delapouite) |  |
+| Valor Rahip Kuşağı | `otaci_kemeri.png` | [black-belt](https://game-icons.net/1x1/delapouite/black-belt.html) (Delapouite) |  |
+| Valor Rahip Küpesi | `otaci_kupesi.png` | [earrings](https://game-icons.net/1x1/delapouite/earrings.html) (Delapouite) |  |
+| Valor Rahip Yüzüğü | `otaci_yuzugu.png` | [power-ring](https://game-icons.net/1x1/delapouite/power-ring.html) (Delapouite) |  |
+| Valor Rahip Gerdanlığı | `otaci_gerdanligi.png` | [ankh](https://game-icons.net/1x1/lorc/ankh.html) (Lorc) |  |
 | Ashbow | `gumus_yay.png` | [pocket-bow](https://game-icons.net/1x1/lorc/pocket-bow.html) (Lorc) |  |
 | Hawkstring | `mithril_yay.png` | [bow-arrow](https://game-icons.net/1x1/delapouite/bow-arrow.html) (Delapouite) |  |
 | Galebow | `runlu_yay.png` | [lightning-bow](https://game-icons.net/1x1/lorc/lightning-bow.html) (Lorc) |  |

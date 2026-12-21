@@ -16,12 +16,9 @@ gruplar:
     mithril: "#9fe0f0"
     kadim: "#c89a50"
     goksel: "#fff3b0"
-  # Sınıf takı setleri (kod "alp_", "akinci_", "kam_", "otaci_" ile başlıyorsa) — takılara sınıf rozeti
-  siniflar:
-    alp:    { rozet: lorc/swords-emblem, rozet_renk: "#f0d070" }
-    akinci: { rozet: lorc/cloak-dagger,  rozet_renk: "#f0d070" }
-    kam:    { rozet: lorc/crystal-ball,  rozet_renk: "#f0d070" }
-    otaci:  { rozet: lorc/holy-symbol,   rozet_renk: "#f0d070" }
+  # Sınıf takı setleri: eskiden takıya sınıf rozeti gömülürdü. 0.132.0'dan beri sınıf simgesini çanta kutusu çiziyor
+  # (Simge.EsyaSiniflari), ikona rozet konmaz.
+  siniflar: {}
 
 esyalar:
   # ---- İksirler ve parşömenler

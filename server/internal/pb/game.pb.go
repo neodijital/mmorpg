@@ -4024,7 +4024,11 @@ type ItemDef struct {
 	ReqValue int32  `protobuf:"varint,31,opt,name=req_value,json=reqValue,proto3" json:"req_value,omitempty"`
 	// Silah türü (0.75.0+): "yay" (Çevik'in Okçu yolu; menzil GameData.bow_range, vuruş aralığı
 	// GameData.bow_attack_interval_ms). Boşsa sınıfın olağan silahı (Çevik'te hançer).
-	WeaponKind    string `protobuf:"bytes,32,opt,name=weapon_kind,json=weaponKind,proto3" json:"weapon_kind,omitempty"`
+	WeaponKind string `protobuf:"bytes,32,opt,name=weapon_kind,json=weaponKind,proto3" json:"weapon_kind,omitempty"`
+	// Eşyanın derecesi (0.132.0+): çanta/pazar kutusunun zemin rengi bundan seçilir. "gumus", "altin" (Altın Kakmalı),
+	// "mithril" (esyalar.yaml → derece) ya da unique setin kodu: "temel" (Valor), "kahraman" (Titan), "efsane"
+	// (Dragonlord; setler.yaml'dan). Boşsa zemin nadir/unique bayrağına göre seçilir.
+	Grade         string `protobuf:"bytes,33,opt,name=grade,proto3" json:"grade,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4279,6 +4283,13 @@ func (x *ItemDef) GetReqValue() int32 {
 func (x *ItemDef) GetWeaponKind() string {
 	if x != nil {
 		return x.WeaponKind
+	}
+	return ""
+}
+
+func (x *ItemDef) GetGrade() string {
+	if x != nil {
+		return x.Grade
 	}
 	return ""
 }
@@ -17248,7 +17259,7 @@ const file_game_proto_rawDesc = "" +
 	"\tSkillUsed\x12\x19\n" +
 	"\bskill_id\x18\x01 \x01(\tR\askillId\x12\x1f\n" +
 	"\vcooldown_ms\x18\x02 \x01(\x05R\n" +
-	"cooldownMs\"\xe5\x06\n" +
+	"cooldownMs\"\xfb\x06\n" +
 	"\aItemDef\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
@@ -17287,7 +17298,8 @@ const file_game_proto_rawDesc = "" +
 	"\breq_stat\x18\x1e \x01(\tR\areqStat\x12\x1b\n" +
 	"\treq_value\x18\x1f \x01(\x05R\breqValue\x12\x1f\n" +
 	"\vweapon_kind\x18  \x01(\tR\n" +
-	"weaponKind\"\xc1\x05\n" +
+	"weaponKind\x12\x14\n" +
+	"\x05grade\x18! \x01(\tR\x05grade\"\xc1\x05\n" +
 	"\bSkillDef\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12)\n" +

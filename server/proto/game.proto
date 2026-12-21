@@ -543,6 +543,10 @@ message ItemDef {
   // Silah türü (0.75.0+): "yay" (Çevik'in Okçu yolu; menzil GameData.bow_range, vuruş aralığı
   // GameData.bow_attack_interval_ms). Boşsa sınıfın olağan silahı (Çevik'te hançer).
   string weapon_kind = 32;
+  // Eşyanın derecesi (0.132.0+): çanta/pazar kutusunun zemin rengi bundan seçilir. "gumus", "altin" (Altın Kakmalı),
+  // "mithril" (esyalar.yaml → derece) ya da unique setin kodu: "temel" (Valor), "kahraman" (Titan), "efsane"
+  // (Dragonlord; setler.yaml'dan). Boşsa zemin nadir/unique bayrağına göre seçilir.
+  string grade = 33;
 }
 
 message SkillDef {

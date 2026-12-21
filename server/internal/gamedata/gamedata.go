@@ -1236,6 +1236,9 @@ type Item struct {
 	Req       StatReq          `yaml:"-"`
 	// SilahTuru: yalnız yayda "yay" yazılır (Çevik'in Okçu yolu; menzil ve vuruş aralığı genel.yaml → yay).
 	SilahTuru string `yaml:"silah_turu"`
+	// Derece: zırh/silah setinin derecesi: gumus, altin (Altın Kakmalı), mithril. Yalnız çanta kutusunun zemin
+	// rengini seçer (istemci); oyun kuralına etkisi yok. Unique set parçalarında yazılmaz, setler.yaml'dan gelir.
+	Derece string `yaml:"derece"`
 
 	Slot    pb.EquipSlot        `yaml:"-"`
 	Classes []pb.CharacterClass `yaml:"-"`
@@ -1676,6 +1679,11 @@ func Load(dir string) (*Data, error) {
 		}
 		if it.SilahTuru != "" && (it.SilahTuru != WeaponBow || !it.IsWeapon() || it.Req.Stat != "cev") {
 			bad("esyalar.yaml: %s: silah_turu yalnız yayda yazılır (silah_turu: yay, Çeviklik şartlı)", it.Kod)
+		}
+		switch it.Derece {
+		case "", "gumus", "altin", "mithril":
+		default:
+			bad("esyalar.yaml: %s: derece %q tanınmıyor (gumus, altin, mithril)", it.Kod, it.Derece)
 		}
 		d.Items[it.Kod] = it
 		d.ItemOrder = append(d.ItemOrder, it)

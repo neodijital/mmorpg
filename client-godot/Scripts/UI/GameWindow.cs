@@ -98,25 +98,8 @@ public abstract partial class GameWindow : PanelContainer
     {
         var row = new HBoxContainer();
         list.AddChild(row);
-        var it = GameDB.Item(itemId);
-        var icon = GameDB.ItemIcon(itemId);
-        if (icon != null)
-        {
-            var box = new Panel { CustomMinimumSize = new Vector2(84, 84), MouseFilter = MouseFilterEnum.Ignore, SizeFlagsVertical = SizeFlags.ShrinkCenter };
-            var frame = it != null && it.Unique ? GameDB.UniqueColor : it != null && it.Rare ? GameDB.RareColor : new Color(0.42f, 0.4f, 0.46f);
-            var sb = new StyleBoxFlat { BgColor = new Color(0.09f, 0.085f, 0.11f), BorderColor = frame };
-            sb.SetBorderWidthAll(it != null && (it.Rare || it.Unique) ? 3 : 2);
-            sb.SetCornerRadiusAll(6);
-            box.AddThemeStyleboxOverride("panel", sb);
-            box.AddChild(UiKit.Fill(new TextureRect
-            {
-                Texture = icon, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Ignore,
-            }));
-            if (it != null && it.Classes.Count > 0 && it.Classes.Count < 4)
-                box.AddChild(UiKit.Fill(new SinifKosesi { Item = it }));
-            row.AddChild(box);
-        }
+        if (GameDB.ItemIcon(itemId) != null)
+            row.AddChild(new EsyaResmi { ItemId = itemId, CustomMinimumSize = new Vector2(84, 84), SizeFlagsVertical = SizeFlags.ShrinkCenter });
         var name = new RichTextLabel
         {
             BbcodeEnabled = true, FitContent = true, ScrollActive = false,

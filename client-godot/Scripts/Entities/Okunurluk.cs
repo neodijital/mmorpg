@@ -84,18 +84,36 @@ public static class Simge
             new Color(GameTexts.ClassColor(c).Lightened(0.25f), alpha));
     }
 
-    /// Eşyanın sol alt köşesine giyebilecek sınıfların küçük simgeleri (herkese açık eşyada çizilmez).
-    /// alan: eşya resminin kaplandığı dikdörtgen.
+    /// Eşya kutusundaki sınıf simgesi (çapraz kılıç, hançer, büyü girdabı, sağlık haçı); oyuncu rozetindeki
+    /// sinif/ simgelerinden ayrı, küçükte de okunsun diye daha sade (Yavuz isteği 21.12.2026).
+    public static Texture2D EsyaSinif(CharacterClass c) => c switch
+    {
+        CharacterClass.ClassWarrior => Al("esya-sinif/savasci"),
+        CharacterClass.ClassRogue => Al("esya-sinif/cevik"),
+        CharacterClass.ClassMage => Al("esya-sinif/buyucu"),
+        CharacterClass.ClassPriest => Al("esya-sinif/saglikci"),
+        _ => null,
+    };
+
+    static readonly Vector2[] Golge = { new(-1, 0), new(1, 0), new(0, -1), new(0, 1), new(1, 1.5f) };
+
+    /// Eşyanın sol alt köşesine giyebilecek sınıfların küçük beyaz simgeleri, koyu kenarlı (herkese açık eşyada
+    /// çizilmez). Renk kullanılmaz: kutuda renk yalnız kademeyi (zemin) gösterir. alan: eşya resminin kaplandığı dikdörtgen.
     public static void EsyaSiniflari(CanvasItem ci, ItemDef it, Rect2 alan)
     {
         if (it == null || it.Classes.Count == 0 || it.Classes.Count >= 4) return;
-        float cap = Mathf.Max(16f, alan.Size.Y * 0.30f);
-        float pad = Mathf.Max(2f, alan.Size.Y * 0.03f);
-        var m = new Vector2(alan.Position.X + pad + cap / 2f, alan.End.Y - pad - cap / 2f);
+        float cap = Mathf.Max(13f, alan.Size.Y * 0.23f);
+        float pad = Mathf.Max(2f, alan.Size.Y * 0.04f);
+        var pos = new Vector2(alan.Position.X + pad, alan.End.Y - pad - cap);
+        var koyu = new Color(0, 0, 0, 0.85f);
+        var acik = new Color(0.97f, 0.95f, 0.91f);
         foreach (var c in it.Classes)
         {
-            SinifRozeti(ci, c, m, cap);
-            m.X += cap * 0.92f;
+            var tex = EsyaSinif(c);
+            if (tex == null) continue;
+            foreach (var o in Golge) ci.DrawTextureRect(tex, new Rect2(pos + o, new Vector2(cap, cap)), false, koyu);
+            ci.DrawTextureRect(tex, new Rect2(pos, new Vector2(cap, cap)), false, acik);
+            pos.X += cap * 1.05f;
         }
     }
 
