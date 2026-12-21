@@ -73,13 +73,14 @@ func TestMapsLayoutAndAreas(t *testing.T) {
 	}
 	for _, kod := range []string{"unique_kahraman_1", "unique_kahraman_2", "unique_kahraman_3",
 		"unique_efsane_1", "unique_efsane_2", "unique_efsane_3"} {
-		// 3. kademede Çevik'in silahı hançer ya da Okçu yayı (18.12.2026): 9 eşya.
+		// 3. kademede Çevik'in silahı hançer ya da Okçu yayı (18.12.2026): 9 eşya; 21.12.2026'dan beri
+		// her sınıfın miğferi, eldiveni ve çizmesi de (4 × 3): 21 eşya.
 		want := 8
 		if strings.HasSuffix(kod, "_3") {
-			want = 9
+			want = 21
 		}
 		if p := d.Pools[kod]; p == nil || len(p.Esyalar) != want {
-			t.Fatalf("%s havuzunda %d eşya (4 sınıf × 2, 3. kademede + Okçu yayı) olmalı", kod, want)
+			t.Fatalf("%s havuzunda %d eşya (4 sınıf × 2, 3. kademede + Okçu yayı) olmalı (3. kademede ayrıca 12 miğfer/eldiven/çizme)", kod, want)
 		}
 	}
 }
