@@ -328,22 +328,22 @@ esyalar:
   - { kod: gumus_pullu_cizme, ad: Gümüş Pullu Çizme, tur: cizme, siniflar: [saglikci], seviye: 20, zirh: 10, fiyat: 1600, dukkanda: true, model: cizme_saglikci_pullu, renk: "#d0d4dc" }
 
   # ---- Kademe 25: Altın Kakmalı (canavarlar) ----
-  - { kod: altin_plaka_zirh, ad: Altın Kakmalı Plaka Zırh, tur: zirh, siniflar: [savasci], seviye: 25, zirh: 55, fiyat: 6250, renk: "#d4b04a" }
-  - { kod: altin_migfer, ad: Altın Kakmalı Miğfer, tur: kask, siniflar: [savasci], seviye: 25, zirh: 20, day: 2, fiyat: 3125, renk: "#d4b04a" }
-  - { kod: altin_plaka_eldiven, ad: Altın Kakmalı Plaka Eldiven, tur: eldiven, siniflar: [savasci], seviye: 25, zirh: 15, fiyat: 2500, renk: "#d4b04a" }
-  - { kod: altin_plaka_cizme, ad: Altın Kakmalı Plaka Çizme, tur: cizme, siniflar: [savasci], seviye: 25, zirh: 15, fiyat: 2500, renk: "#d4b04a" }
-  - { kod: altin_deri_yelek, ad: Altın Kakmalı Deri Yelek, tur: zirh, siniflar: [cevik], seviye: 25, zirh: 41, cev: 6, fiyat: 6250, renk: "#d4b04a" }
-  - { kod: altin_baslik, ad: Altın Kakmalı Başlık, tur: kask, siniflar: [cevik], seviye: 25, zirh: 15, fiyat: 3125, renk: "#d4b04a" }
-  - { kod: altin_deri_eldiven, ad: Altın Kakmalı Deri Eldiven, tur: eldiven, siniflar: [cevik], seviye: 25, zirh: 11, cev: 2, fiyat: 2500, renk: "#d4b04a" }
-  - { kod: altin_deri_cizme, ad: Altın Kakmalı Deri Çizme, tur: cizme, siniflar: [cevik], seviye: 25, zirh: 11, fiyat: 2500, renk: "#d4b04a" }
-  - { kod: altin_cubbe, ad: Altın Kakmalı Cübbe, tur: zirh, siniflar: [buyucu], seviye: 25, zirh: 33, zeka: 8, fiyat: 6250, renk: "#d4b04a" }
-  - { kod: altin_sapka, ad: Altın Kakmalı Şapka, tur: kask, siniflar: [buyucu], seviye: 25, zirh: 12, zeka: 2, fiyat: 3125, renk: "#d4b04a" }
-  - { kod: altin_kumas_eldiven, ad: Altın Kakmalı Kumaş Eldiven, tur: eldiven, siniflar: [buyucu], seviye: 25, zirh: 9, fiyat: 2500, renk: "#d4b04a" }
-  - { kod: altin_sandalet, ad: Altın Kakmalı Sandalet, tur: cizme, siniflar: [buyucu], seviye: 25, zirh: 9, fiyat: 2500, renk: "#d4b04a" }
-  - { kod: altin_pullu_zirh, ad: Altın Kakmalı Pullu Zırh, tur: zirh, siniflar: [saglikci], seviye: 25, zirh: 44, zeka: 5, fiyat: 6250, renk: "#d4b04a" }
-  - { kod: altin_pullu_kask, ad: Altın Kakmalı Pullu Kask, tur: kask, siniflar: [saglikci], seviye: 25, zirh: 16, zeka: 2, fiyat: 3125, renk: "#d4b04a" }
-  - { kod: altin_pullu_eldiven, ad: Altın Kakmalı Pullu Eldiven, tur: eldiven, siniflar: [saglikci], seviye: 25, zirh: 12, fiyat: 2500, renk: "#d4b04a" }
-  - { kod: altin_pullu_cizme, ad: Altın Kakmalı Pullu Çizme, tur: cizme, siniflar: [saglikci], seviye: 25, zirh: 12, fiyat: 2500, renk: "#d4b04a" }
+  - { kod: altin_plaka_zirh, ad: Altın Kakmalı Plaka Zırh, tur: zirh, siniflar: [savasci], seviye: 25, zirh: 55, fiyat: 6250, model: zirh_altin, renk: "#d4b04a" }
+  - { kod: altin_migfer, ad: Altın Kakmalı Miğfer, tur: kask, siniflar: [savasci], seviye: 25, zirh: 20, day: 2, fiyat: 3125, model: kask_altin, renk: "#d4b04a" }
+  - { kod: altin_plaka_eldiven, ad: Altın Kakmalı Plaka Eldiven, tur: eldiven, siniflar: [savasci], seviye: 25, zirh: 15, fiyat: 2500, model: eldiven_altin, renk: "#d4b04a" }
+  - { kod: altin_plaka_cizme, ad: Altın Kakmalı Plaka Çizme, tur: cizme, siniflar: [savasci], seviye: 25, zirh: 15, fiyat: 2500, model: cizme_altin, renk: "#d4b04a" }
+  - { kod: altin_deri_yelek, ad: Altın Kakmalı Deri Yelek, tur: zirh, siniflar: [cevik], seviye: 25, zirh: 41, cev: 6, fiyat: 6250, model: zirh_altin, renk: "#d4b04a" }
+  - { kod: altin_baslik, ad: Altın Kakmalı Başlık, tur: kask, siniflar: [cevik], seviye: 25, zirh: 15, fiyat: 3125, model: kask_altin, renk: "#d4b04a" }
+  - { kod: altin_deri_eldiven, ad: Altın Kakmalı Deri Eldiven, tur: eldiven, siniflar: [cevik], seviye: 25, zirh: 11, cev: 2, fiyat: 2500, model: eldiven_altin, renk: "#d4b04a" }
+  - { kod: altin_deri_cizme, ad: Altın Kakmalı Deri Çizme, tur: cizme, siniflar: [cevik], seviye: 25, zirh: 11, fiyat: 2500, model: cizme_altin, renk: "#d4b04a" }
+  - { kod: altin_cubbe, ad: Altın Kakmalı Cübbe, tur: zirh, siniflar: [buyucu], seviye: 25, zirh: 33, zeka: 8, fiyat: 6250, model: zirh_altin, renk: "#d4b04a" }
+  - { kod: altin_sapka, ad: Altın Kakmalı Şapka, tur: kask, siniflar: [buyucu], seviye: 25, zirh: 12, zeka: 2, fiyat: 3125, model: kask_altin, renk: "#d4b04a" }
+  - { kod: altin_kumas_eldiven, ad: Altın Kakmalı Kumaş Eldiven, tur: eldiven, siniflar: [buyucu], seviye: 25, zirh: 9, fiyat: 2500, model: eldiven_altin, renk: "#d4b04a" }
+  - { kod: altin_sandalet, ad: Altın Kakmalı Sandalet, tur: cizme, siniflar: [buyucu], seviye: 25, zirh: 9, fiyat: 2500, model: cizme_altin, renk: "#d4b04a" }
+  - { kod: altin_pullu_zirh, ad: Altın Kakmalı Pullu Zırh, tur: zirh, siniflar: [saglikci], seviye: 25, zirh: 44, zeka: 5, fiyat: 6250, model: zirh_altin, renk: "#d4b04a" }
+  - { kod: altin_pullu_kask, ad: Altın Kakmalı Pullu Kask, tur: kask, siniflar: [saglikci], seviye: 25, zirh: 16, zeka: 2, fiyat: 3125, model: kask_altin, renk: "#d4b04a" }
+  - { kod: altin_pullu_eldiven, ad: Altın Kakmalı Pullu Eldiven, tur: eldiven, siniflar: [saglikci], seviye: 25, zirh: 12, fiyat: 2500, model: eldiven_altin, renk: "#d4b04a" }
+  - { kod: altin_pullu_cizme, ad: Altın Kakmalı Pullu Çizme, tur: cizme, siniflar: [saglikci], seviye: 25, zirh: 12, fiyat: 2500, model: cizme_altin, renk: "#d4b04a" }
 
   # ---- Kademe 30: Mithril (dükkân ve canavarlar) ----
   - { kod: mithril_kilic, ad: Rapcore, tur: silah, siniflar: [savasci], stat_sarti: { guc: 115 }, seviye: 30, saldiri: 75, fiyat: 10800, dukkanda: true, model: ozel_kilic, renk: "#8fd0e0" } # gecici
