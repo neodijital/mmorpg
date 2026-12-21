@@ -480,3 +480,40 @@ esyalar:
   efsane_otaci_yuzugu: { ikon: delapouite/power-ring, rozet: lorc/holy-symbol, rozet_renk: "#ff9a50" }
   efsane_otaci_gerdanligi: { ikon: lorc/ankh, rozet: lorc/holy-symbol, rozet_renk: "#ff9a50" }
   efsane_otaci_zirhi: { ikon: delapouite/cape, rozet: lorc/holy-symbol, rozet_renk: "#ff9a50" }
+  # ---- Unique setlerin miğfer/eldiven/çizmesi (21.12.2026)
+  alp_migferi: { ikon: lorc/crested-helmet }
+  alp_eldiveni: { ikon: skoll/bracers }
+  alp_cizmesi: { ikon: delapouite/armor-cuisses }
+  akinci_basligi: { ikon: lorc/ninja-mask }
+  akinci_eldiveni: { ikon: skoll/steel-claws }
+  akinci_cizmesi: { ikon: delapouite/cowboy-boot }
+  kam_sapkasi: { ikon: lorc/laurel-crown }
+  kam_eldiveni: { ikon: sbed/hand }
+  kam_cizmesi: { ikon: lorc/winged-leg }
+  otaci_basligi: { ikon: delapouite/pope-crown }
+  otaci_eldiveni: { ikon: lorc/fist }
+  otaci_cizmesi: { ikon: lorc/boot-kick }
+  kahraman_alp_migferi: { ikon: lorc/crested-helmet, rozet: lorc/swords-emblem, rozet_renk: "#ffd070" }
+  kahraman_alp_eldiveni: { ikon: skoll/bracers, rozet: lorc/swords-emblem, rozet_renk: "#ffd070" }
+  kahraman_alp_cizmesi: { ikon: delapouite/armor-cuisses, rozet: lorc/swords-emblem, rozet_renk: "#ffd070" }
+  kahraman_akinci_basligi: { ikon: lorc/ninja-mask, rozet: lorc/cloak-dagger, rozet_renk: "#ffd070" }
+  kahraman_akinci_eldiveni: { ikon: skoll/steel-claws, rozet: lorc/cloak-dagger, rozet_renk: "#ffd070" }
+  kahraman_akinci_cizmesi: { ikon: delapouite/cowboy-boot, rozet: lorc/cloak-dagger, rozet_renk: "#ffd070" }
+  kahraman_kam_sapkasi: { ikon: lorc/laurel-crown, rozet: lorc/crystal-ball, rozet_renk: "#ffd070" }
+  kahraman_kam_eldiveni: { ikon: sbed/hand, rozet: lorc/crystal-ball, rozet_renk: "#ffd070" }
+  kahraman_kam_cizmesi: { ikon: lorc/winged-leg, rozet: lorc/crystal-ball, rozet_renk: "#ffd070" }
+  kahraman_otaci_basligi: { ikon: delapouite/pope-crown, rozet: lorc/holy-symbol, rozet_renk: "#ffd070" }
+  kahraman_otaci_eldiveni: { ikon: lorc/fist, rozet: lorc/holy-symbol, rozet_renk: "#ffd070" }
+  kahraman_otaci_cizmesi: { ikon: lorc/boot-kick, rozet: lorc/holy-symbol, rozet_renk: "#ffd070" }
+  efsane_alp_migferi: { ikon: lorc/crested-helmet, rozet: lorc/swords-emblem, rozet_renk: "#ff9a50" }
+  efsane_alp_eldiveni: { ikon: skoll/bracers, rozet: lorc/swords-emblem, rozet_renk: "#ff9a50" }
+  efsane_alp_cizmesi: { ikon: delapouite/armor-cuisses, rozet: lorc/swords-emblem, rozet_renk: "#ff9a50" }
+  efsane_akinci_basligi: { ikon: lorc/ninja-mask, rozet: lorc/cloak-dagger, rozet_renk: "#ff9a50" }
+  efsane_akinci_eldiveni: { ikon: skoll/steel-claws, rozet: lorc/cloak-dagger, rozet_renk: "#ff9a50" }
+  efsane_akinci_cizmesi: { ikon: delapouite/cowboy-boot, rozet: lorc/cloak-dagger, rozet_renk: "#ff9a50" }
+  efsane_kam_sapkasi: { ikon: lorc/laurel-crown, rozet: lorc/crystal-ball, rozet_renk: "#ff9a50" }
+  efsane_kam_eldiveni: { ikon: sbed/hand, rozet: lorc/crystal-ball, rozet_renk: "#ff9a50" }
+  efsane_kam_cizmesi: { ikon: lorc/winged-leg, rozet: lorc/crystal-ball, rozet_renk: "#ff9a50" }
+  efsane_otaci_basligi: { ikon: delapouite/pope-crown, rozet: lorc/holy-symbol, rozet_renk: "#ff9a50" }
+  efsane_otaci_eldiveni: { ikon: lorc/fist, rozet: lorc/holy-symbol, rozet_renk: "#ff9a50" }
+  efsane_otaci_cizmesi: { ikon: lorc/boot-kick, rozet: lorc/holy-symbol, rozet_renk: "#ff9a50" }

@@ -20,10 +20,10 @@ setler:
       - { parca: 4, direnc: 3 }
       - { parca: 5, saldiri: 8, savunma: 2 }
     siniflar:
-      - { sinif: savasci,  ad: Valor Şövalye Seti,  parcalar: [alp_kemeri, alp_kupesi, alp_yuzugu, alp_gerdanligi, alp_kilici, alp_zirhi] }
-      - { sinif: cevik,    ad: Valor Suikastçı Seti, parcalar: [akinci_kemeri, akinci_kupesi, akinci_yuzugu, akinci_gerdanligi, [akinci_hanceri, akinci_yayi], akinci_yelegi] }
-      - { sinif: buyucu,   ad: Valor Arkan Seti,    parcalar: [kam_kemeri, kam_kupesi, kam_yuzugu, kam_gerdanligi, kam_asasi, kam_cubbesi] }
-      - { sinif: saglikci, ad: Valor Rahip Seti,    parcalar: [otaci_kemeri, otaci_kupesi, otaci_yuzugu, otaci_gerdanligi, otaci_topuzu, otaci_cubbesi] }
+      - { sinif: savasci,  ad: Valor Şövalye Seti,  parcalar: [alp_kemeri, alp_kupesi, alp_yuzugu, alp_gerdanligi, alp_kilici, alp_zirhi, alp_migferi, alp_eldiveni, alp_cizmesi] }
+      - { sinif: cevik,    ad: Valor Suikastçı Seti, parcalar: [akinci_kemeri, akinci_kupesi, akinci_yuzugu, akinci_gerdanligi, [akinci_hanceri, akinci_yayi], akinci_yelegi, akinci_basligi, akinci_eldiveni, akinci_cizmesi] }
+      - { sinif: buyucu,   ad: Valor Arkan Seti,    parcalar: [kam_kemeri, kam_kupesi, kam_yuzugu, kam_gerdanligi, kam_asasi, kam_cubbesi, kam_sapkasi, kam_eldiveni, kam_cizmesi] }
+      - { sinif: saglikci, ad: Valor Rahip Seti,    parcalar: [otaci_kemeri, otaci_kupesi, otaci_yuzugu, otaci_gerdanligi, otaci_topuzu, otaci_cubbesi, otaci_basligi, otaci_eldiveni, otaci_cizmesi] }
 
   - kod: kahraman
     ad: Titan
@@ -33,10 +33,10 @@ setler:
       - { parca: 4, direnc: 6 }
       - { parca: 5, saldiri: 18, savunma: 3 }
     siniflar:
-      - { sinif: savasci,  ad: Titan Şövalye Seti,  parcalar: [kahraman_alp_kemeri, kahraman_alp_kupesi, kahraman_alp_yuzugu, kahraman_alp_gerdanligi, kahraman_alp_silahi, kahraman_alp_zirhi] }
-      - { sinif: cevik,    ad: Titan Suikastçı Seti, parcalar: [kahraman_akinci_kemeri, kahraman_akinci_kupesi, kahraman_akinci_yuzugu, kahraman_akinci_gerdanligi, [kahraman_akinci_silahi, kahraman_akinci_yayi], kahraman_akinci_zirhi] }
-      - { sinif: buyucu,   ad: Titan Arkan Seti,    parcalar: [kahraman_kam_kemeri, kahraman_kam_kupesi, kahraman_kam_yuzugu, kahraman_kam_gerdanligi, kahraman_kam_silahi, kahraman_kam_zirhi] }
-      - { sinif: saglikci, ad: Titan Rahip Seti,    parcalar: [kahraman_otaci_kemeri, kahraman_otaci_kupesi, kahraman_otaci_yuzugu, kahraman_otaci_gerdanligi, kahraman_otaci_silahi, kahraman_otaci_zirhi] }
+      - { sinif: savasci,  ad: Titan Şövalye Seti,  parcalar: [kahraman_alp_kemeri, kahraman_alp_kupesi, kahraman_alp_yuzugu, kahraman_alp_gerdanligi, kahraman_alp_silahi, kahraman_alp_zirhi, kahraman_alp_migferi, kahraman_alp_eldiveni, kahraman_alp_cizmesi] }
+      - { sinif: cevik,    ad: Titan Suikastçı Seti, parcalar: [kahraman_akinci_kemeri, kahraman_akinci_kupesi, kahraman_akinci_yuzugu, kahraman_akinci_gerdanligi, [kahraman_akinci_silahi, kahraman_akinci_yayi], kahraman_akinci_zirhi, kahraman_akinci_basligi, kahraman_akinci_eldiveni, kahraman_akinci_cizmesi] }
+      - { sinif: buyucu,   ad: Titan Arkan Seti,    parcalar: [kahraman_kam_kemeri, kahraman_kam_kupesi, kahraman_kam_yuzugu, kahraman_kam_gerdanligi, kahraman_kam_silahi, kahraman_kam_zirhi, kahraman_kam_sapkasi, kahraman_kam_eldiveni, kahraman_kam_cizmesi] }
+      - { sinif: saglikci, ad: Titan Rahip Seti,    parcalar: [kahraman_otaci_kemeri, kahraman_otaci_kupesi, kahraman_otaci_yuzugu, kahraman_otaci_gerdanligi, kahraman_otaci_silahi, kahraman_otaci_zirhi, kahraman_otaci_basligi, kahraman_otaci_eldiveni, kahraman_otaci_cizmesi] }
 
   - kod: efsane
     ad: Dragonlord
@@ -46,7 +46,7 @@ setler:
       - { parca: 4, direnc: 8 }
       - { parca: 5, saldiri: 24, savunma: 4 }
     siniflar:
-      - { sinif: savasci,  ad: Dragonlord Şövalye Seti,  parcalar: [efsane_alp_kemeri, efsane_alp_kupesi, efsane_alp_yuzugu, efsane_alp_gerdanligi, efsane_alp_silahi, efsane_alp_zirhi] }
-      - { sinif: cevik,    ad: Dragonlord Suikastçı Seti, parcalar: [efsane_akinci_kemeri, efsane_akinci_kupesi, efsane_akinci_yuzugu, efsane_akinci_gerdanligi, [efsane_akinci_silahi, efsane_akinci_yayi], efsane_akinci_zirhi] }
-      - { sinif: buyucu,   ad: Dragonlord Arkan Seti,    parcalar: [efsane_kam_kemeri, efsane_kam_kupesi, efsane_kam_yuzugu, efsane_kam_gerdanligi, efsane_kam_silahi, efsane_kam_zirhi] }
-      - { sinif: saglikci, ad: Dragonlord Rahip Seti,    parcalar: [efsane_otaci_kemeri, efsane_otaci_kupesi, efsane_otaci_yuzugu, efsane_otaci_gerdanligi, efsane_otaci_silahi, efsane_otaci_zirhi] }
+      - { sinif: savasci,  ad: Dragonlord Şövalye Seti,  parcalar: [efsane_alp_kemeri, efsane_alp_kupesi, efsane_alp_yuzugu, efsane_alp_gerdanligi, efsane_alp_silahi, efsane_alp_zirhi, efsane_alp_migferi, efsane_alp_eldiveni, efsane_alp_cizmesi] }
+      - { sinif: cevik,    ad: Dragonlord Suikastçı Seti, parcalar: [efsane_akinci_kemeri, efsane_akinci_kupesi, efsane_akinci_yuzugu, efsane_akinci_gerdanligi, [efsane_akinci_silahi, efsane_akinci_yayi], efsane_akinci_zirhi, efsane_akinci_basligi, efsane_akinci_eldiveni, efsane_akinci_cizmesi] }
+      - { sinif: buyucu,   ad: Dragonlord Arkan Seti,    parcalar: [efsane_kam_kemeri, efsane_kam_kupesi, efsane_kam_yuzugu, efsane_kam_gerdanligi, efsane_kam_silahi, efsane_kam_zirhi, efsane_kam_sapkasi, efsane_kam_eldiveni, efsane_kam_cizmesi] }
+      - { sinif: saglikci, ad: Dragonlord Rahip Seti,    parcalar: [efsane_otaci_kemeri, efsane_otaci_kupesi, efsane_otaci_yuzugu, efsane_otaci_gerdanligi, efsane_otaci_silahi, efsane_otaci_zirhi, efsane_otaci_basligi, efsane_otaci_eldiveni, efsane_otaci_cizmesi] }

@@ -141,3 +141,13 @@ işaretleri takar ve önden/yandan çeker (işaretler yalnız bu testte var).
 - Renk: Valor beyaz-altın + kraliyet mavisi (ikon `#4a7fe0`), Titan koyu bronz + eski altın (`#b8864b`), Dragonlord siyah + kor (`#ff5a1a`).
 - Modeller başsız (miğfersiz) üretildi; istemde "Bare head, no helmet".
 - `etek` 4. değer x_max: kola bağlı geniş/sarkık yenler etekten sayılmasın. Sarkık yenli model yine de yürürken diken gibi gerildi (Dragonlord elf büyücü): istemde "tight fitted long sleeves" + negatifte "wide/hanging sleeves" iste.
+
+## Unique miğfer/eldiven/çizme ve Mithril (0.128.0)
+- Valor/Titan/Dragonlord'a 36 eşya (sınıf başına miğfer/başlık/şapka, eldiven, çizme; model `kask_<set>`, `eldiven_<set>`, `cizme_<set>`).
+  Miğferler ayrı katı model: `kask_<set>_<sınıf>.glb` (Tripo text_to_model 8000 üçgen, ırk ortak). Eldiven/çizmenin glb'si yok:
+  takılınca tam zırhın kendi el/ayağı görünür. `OwnExtremities` setlerinde zırhın baş bölgesi hiç açılmaz, miğfer ayrı görünür.
+- Miğfer `giyim_parca.py` ayarı: boy savaşçı 0.235, çevik 0.22, büyücü 0.25, şifacı 0.22. Soket baş kutusunun ortası (göz hizası):
+  tam miğfer `kaydir` z 0.02, şapka 0.08-0.12 (kenarı alına otursun), taç/diadem 0.02-0.07. Dik gelen halka diademde `don` [0,-90,90].
+- Mithril: 16 mithril_* eşyası `model: <tur>_mithril` → `zirh_mithril_<sınıf>_<ırk>.glb` (8 model, miğferli). Mithril unique değil:
+  miğfer/eldiven/çizme bölgesi yalnız aynı set parçası takılıyken açılır.
+- `iskelet_aktar.py`'de "Bone Heat ... failed" ve VEKIL_AGIRLIKSIZ = hepsi çıkarsa eklem json'una `"voxel": 0.018` (veya 0.022) yaz.

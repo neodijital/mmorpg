@@ -114,8 +114,8 @@ func TestRareBowDrops(t *testing.T) {
 		total  float64
 	}{
 		"nadir_cayirlar": {"haydut_hanceri", 40}, "nadir_kanyon": {"akrep_ignesi_hancer", 70},
-		"nadir_kul": {"kara_cam_hanceri", 220}, "unique_k3": {"akinci_hanceri", 150},
-		"unique_kahraman_3": {"kahraman_akinci_silahi", 80}, "unique_efsane_3": {"efsane_akinci_silahi", 80},
+		"nadir_kul": {"kara_cam_hanceri", 220}, "unique_k3": {"akinci_hanceri", 270},
+		"unique_kahraman_3": {"kahraman_akinci_silahi", 200}, "unique_efsane_3": {"efsane_akinci_silahi", 200},
 	}
 	for pk, want := range pools {
 		h := d.Pools[pk]
@@ -167,8 +167,9 @@ func TestBowSetAlternative(t *testing.T) {
 		if set == nil || set != d.SetOf[h] {
 			t.Fatalf("%s, %s ile aynı sette olmalı", y, h)
 		}
-		if len(set.Yuvalar) != 6 {
-			t.Fatalf("%s: %d parça yuvası, beklenen 6", set.Ad, len(set.Yuvalar))
+		// 6 asıl parça + miğfer, eldiven, çizme (21.12.2026).
+		if len(set.Yuvalar) != 9 {
+			t.Fatalf("%s: %d parça yuvası, beklenen 9", set.Ad, len(set.Yuvalar))
 		}
 		four := []string{pre + "akinci_kemeri", pre + "akinci_kupesi", pre + "akinci_yuzugu", pre + "akinci_gerdanligi"}
 		withH, withY := append(slices.Clone(four), h), append(slices.Clone(four), y)

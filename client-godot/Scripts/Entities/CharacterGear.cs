@@ -185,8 +185,10 @@ public partial class CharacterView
             foreach (var (slot, region) in FullArmorRegions)
             {
                 bool worn = _gear.TryGetValue(slot, out var p) && p.Nodes.Count > 0;
-                bool same = p != null && SameSet(armor.Model, p.Model);
-                if (same || (!worn && region != KeepHead && OwnExtremities.Contains(armor.Model))) setRegions |= region;
+                // Unique setlerin miğferi ayrı modeldir (tam zırh başsız üretildi): zırhın baş bölgesi açılmaz, miğfer görünür.
+                bool own = OwnExtremities.Contains(armor.Model);
+                bool same = p != null && SameSet(armor.Model, p.Model) && !(own && region == KeepHead);
+                if (same || (!worn && region != KeepHead && own)) setRegions |= region;
                 if (p != null)
                     foreach (var n in p.Nodes)
                         if (n is Node3D n3 && IsInstanceValid(n3)) n3.Visible = !same;

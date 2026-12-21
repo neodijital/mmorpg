@@ -55,6 +55,18 @@ havuzlar:
       - { esya: tepegoz_baltasi, agirlik: 10 }
       - { esya: tepegoz_migferi, agirlik: 10 }
       - { esya: tepegoz_yuzugu,  agirlik: 10 }
+      - { esya: alp_migferi, agirlik: 10 }  # miğfer/eldiven/çizme, Yavuz isteği 21.12.2026
+      - { esya: alp_eldiveni, agirlik: 10 }
+      - { esya: alp_cizmesi, agirlik: 10 }
+      - { esya: akinci_basligi, agirlik: 10 }
+      - { esya: akinci_eldiveni, agirlik: 10 }
+      - { esya: akinci_cizmesi, agirlik: 10 }
+      - { esya: kam_sapkasi, agirlik: 10 }
+      - { esya: kam_eldiveni, agirlik: 10 }
+      - { esya: kam_cizmesi, agirlik: 10 }
+      - { esya: otaci_basligi, agirlik: 10 }
+      - { esya: otaci_eldiveni, agirlik: 10 }
+      - { esya: otaci_cizmesi, agirlik: 10 }
       # Seviye 30 özel boss silahları (kaynak: boss), kademe havuzuna katıldı (Yavuz kararı 16.12.2026).
       - { esya: bordo_firtina_kilici, agirlik: 10 }
       - { esya: kan_pencesi_hancer,   agirlik: 10 }
@@ -488,6 +500,18 @@ havuzlar:
       - { esya: kahraman_kam_zirhi, agirlik: 10 }
       - { esya: kahraman_otaci_silahi, agirlik: 10 }
       - { esya: kahraman_otaci_zirhi, agirlik: 10 }
+      - { esya: kahraman_alp_migferi, agirlik: 10 }  # miğfer/eldiven/çizme, Yavuz isteği 21.12.2026
+      - { esya: kahraman_alp_eldiveni, agirlik: 10 }
+      - { esya: kahraman_alp_cizmesi, agirlik: 10 }
+      - { esya: kahraman_akinci_basligi, agirlik: 10 }
+      - { esya: kahraman_akinci_eldiveni, agirlik: 10 }
+      - { esya: kahraman_akinci_cizmesi, agirlik: 10 }
+      - { esya: kahraman_kam_sapkasi, agirlik: 10 }
+      - { esya: kahraman_kam_eldiveni, agirlik: 10 }
+      - { esya: kahraman_kam_cizmesi, agirlik: 10 }
+      - { esya: kahraman_otaci_basligi, agirlik: 10 }
+      - { esya: kahraman_otaci_eldiveni, agirlik: 10 }
+      - { esya: kahraman_otaci_cizmesi, agirlik: 10 }
   - kod: unique_efsane_1
     esyalar:
       - { esya: efsane_alp_kemeri, agirlik: 10 }
@@ -519,6 +543,18 @@ havuzlar:
       - { esya: efsane_kam_zirhi, agirlik: 10 }
       - { esya: efsane_otaci_silahi, agirlik: 10 }
       - { esya: efsane_otaci_zirhi, agirlik: 10 }
+      - { esya: efsane_alp_migferi, agirlik: 10 }  # miğfer/eldiven/çizme, Yavuz isteği 21.12.2026
+      - { esya: efsane_alp_eldiveni, agirlik: 10 }
+      - { esya: efsane_alp_cizmesi, agirlik: 10 }
+      - { esya: efsane_akinci_basligi, agirlik: 10 }
+      - { esya: efsane_akinci_eldiveni, agirlik: 10 }
+      - { esya: efsane_akinci_cizmesi, agirlik: 10 }
+      - { esya: efsane_kam_sapkasi, agirlik: 10 }
+      - { esya: efsane_kam_eldiveni, agirlik: 10 }
+      - { esya: efsane_kam_cizmesi, agirlik: 10 }
+      - { esya: efsane_otaci_basligi, agirlik: 10 }
+      - { esya: efsane_otaci_eldiveni, agirlik: 10 }
+      - { esya: efsane_otaci_cizmesi, agirlik: 10 }
   - kod: ozel_suru_lideri_kurt
     esyalar:
       - { esya: suru_lideri_postu, agirlik: 10 }
