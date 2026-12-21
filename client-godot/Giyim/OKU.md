@@ -66,6 +66,12 @@ olsun; gövde zırhı kutuları daraltıldı (göğüslük ±0,28). Aynı yolla 
 (`<model>_<model>.jpg`); yeni doku içe aktarılınca `compress/mode=2` yap.
 Deneme: `--oto-test --giyim-vitrin=sinif:cevik,kask:...,zirh:...,eldiven:...,cizme:...` (sinif: cevik, buyucu, saglikci;
 yazılmazsa Savaşçı).
+0.116.0: Yavuz "tam kaplamamış" dedi (karakterin kendi pantolonu/kolu zırhın arasından görünüyordu). Setin iç giysisi
+(gambeson) `tools/meshy/giysi_uydur.py` ile karaktere oturtulup `zirh_kara_plaka`'ya eklendi. `CharacterGear.CoversBody`
+listesindeki zırh takılıyken gövde mesh'inden yalnız baş/boyun üçgenleri kalır (eldiven yoksa eller, çizme yoksa ayaklar
+da); zırh çıkınca gövde geri gelir. Zırh kemik zincirine önkol→el ve baldır→ayak eklendi (kol ve paça dirsek/dizde bükülür).
+Gümüş renk: `doku_gumus.py --parlak=0.85 --ton=1,1,1.03` (telefonda mavimsi duruyordu), zırh dokusunda
+`--kumas=<uv_maske.py giysi.glb>` ile iç giysi kumaş renginde kalır.
 Eldiven soketinin +X'i elin dinlenme pozundaki yönüne döner (A-pozunda kol aşağı iner), uzun kolluklu eldiven önkola oturur.
 
 ## Tripo'dan giyim parçası (kask, eldiven, çizme)

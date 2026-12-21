@@ -1,6 +1,22 @@
 {
  "parcalar": [
   {
+   "dosya": "giysi.glb",
+   "don": [
+    0,
+    0,
+    180
+   ],
+   "kutu": [
+    -0.677,
+    0.685,
+    -0.21,
+    0.189,
+    0.08,
+    1.63
+   ]
+  },
+  {
    "dosya": "gogus.glb",
    "don": [
     0,
@@ -33,7 +49,7 @@
    ]
   }
  ],
- "ucgen": 6000,
+ "ucgen": 9000,
  "doku": 1024,
  "boy": 1.85,
  "soket": [
@@ -41,5 +57,5 @@
   0.02,
   1.22
  ],
- "_not": "Yavuz low armor set (20.12.2026). Parcalar: zip -> fbx2glb -> 3x2 izgarada parcala (kask, gogus, eldiven, etek, cizme, giysi); gogus+etek bu dosyayla, kask/eldiven/cizme giyim_parca.py ile: kask {don:[0,0,180],boy:0.235}, eldiven (cift a) {don:[-90,0,90],boy:0.42,orta:0.72}, cizme (cift a) {don:[0,0,180],boy:0.62}. Kutular savasci_insan dinlenme pozuna gore."
+ "_not": "Yavuz low armor set (20.12.2026). Parcalar: zip -> fbx2glb -> 3x2 izgarada parcala (kask, gogus, eldiven, etek, cizme, giysi); gogus+etek bu dosyayla, kask/eldiven/cizme giyim_parca.py ile: kask {don:[0,0,180],boy:0.235}, eldiven (cift a) {don:[-90,0,90],boy:0.42,orta:0.72}, cizme (cift a) {don:[0,0,180],boy:0.62}. Kutular savasci_insan dinlenme pozuna gore. 0.116.0: iç giysi (giysi) giysi_uydur.py ile savasci_insan.glb'ye oturtulup eklendi (kutusu kendi sınırı, ölçeklenmez); zırh takılıyken gövdeden yalnız baş kalır (CharacterGear.CoversBody). Dokular: doku_gumus.py --parlak=0.85 --ton=1,1,1.03, zırhta --kumas=<uv_maske.py giysi.glb> (iç giysi kumaş renginde kalır)."
 }
