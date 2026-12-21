@@ -32,6 +32,8 @@
 //   --skill-zamanlama: sunucusuz; skill klibinin vuruş anı (CharacterView.VurusAni), aynı kullanımda tekrar istenince
 //                (tuş, "skill başladı" haberi, vuruş) klibin baştan başlamaması, klipsiz buff'ın savuruş oynatmaması,
 //                eskiden hiç oynamayan buff/hareket kliplerinin oynaması (0.115.0)
+//   --yakin-efekt: sunucusuz; yakın dövüş ışıltısı (gri, altın, pembe ışıltılı silah, kritik), can/mana iksiri,
+//                  Şifa ve Diriltme ışığı; kare kare (0.116.0)
 //   --skill-animasyon: sunucusuz; 4 sınıf × insan/elf, yetenekler.yaml → anim: yazılı her klip (Animasyonlar/*.glb)
 //                vuruş anında donmuş: önden, yandan ve üst gövde yakın planı; --sinif=savasci,cevik ile daralt
 //   --silah-ikon: sunucusuz; server/data/esyalar.yaml'daki "model:" yazılı her eşyanın ikonunu 3B modelinden
@@ -142,6 +144,7 @@ public partial class DevAutomation : Node
             if (a == "--silah-ikon") { await WeaponIcons(); return; }
             if (a == "--skill-animasyon") { await SkillAnimTest(); return; }
             if (a == "--skill-zamanlama") { await SkillZamanlamaTest(); return; }
+            if (a == "--yakin-efekt") { await YakinEfektVitrini(); return; }
             if (a == "--isilti") { await AuraLineup(); return; }
             if (a == "--isilti-kademe") { await AuraLevels(); return; }
             if (a == "--efekt") { await RevealShowcase(); return; }
@@ -4358,6 +4361,68 @@ public partial class DevAutomation : Node
         }
         GD.Print(hata == 0 ? "[OTO-TEST] BAŞARILI" : $"[OTO-TEST] HATA ({hata})");
         GetTree().Quit(hata == 0 ? 0 : 1);
+    }
+
+    /// --yakin-efekt (0.116.0): yakın dövüş ışıltısı, iksir ve iyileştirme efektleri (ElementFx.Yakin.cs) kare kare.
+    async Task YakinEfektVitrini()
+    {
+        await Wait(0.5);
+        GameUI.Instance.Visible = false;
+        var stage = new Node3D { Name = "Vitrin", Position = new Vector3(0, 400, 0) };
+        GetTree().Root.AddChild(stage);
+        stage.AddChild(new MeshInstance3D
+        {
+            Mesh = new PlaneMesh { Size = new Vector2(30, 30), Material = new StandardMaterial3D { AlbedoColor = new Color(0.36f, 0.42f, 0.30f) } },
+        });
+        var cam = new Camera3D { Fov = 40 };
+        stage.AddChild(cam);
+        cam.MakeCurrent();
+        var kisiler = new System.Collections.Generic.List<CharacterView>();
+        foreach (var (cls, x) in new[] { (CharacterClass.ClassWarrior, -2.4f), (CharacterClass.ClassRogue, -0.8f),
+                     (CharacterClass.ClassMage, 0.8f), (CharacterClass.ClassPriest, 2.4f) })
+        {
+            var v = new CharacterView();
+            stage.AddChild(v);
+            v.Position = new Vector3(x, 0, 0);
+            v.Setup(cls, Faction.First);
+            kisiler.Add(v);
+        }
+        cam.Position = new Vector3(0, 1.4f, 6.5f);
+        cam.LookAt(stage.Position + new Vector3(0, 1.0f, 0));
+        await Wait(1.5);
+        Vector3 Gogus(CharacterView v) => v.GlobalPosition + new Vector3(0, 1.05f, 0.3f);
+        // 1) Işıltı: gri (başlangıç kılıcı), altın (kutsal topuz), pembe ışıltılı (+8), kritik kırmızı.
+        var renkler = new[] { new Color("#b0b0b0"), new Color("#ffe08a"), CharacterView.AuraPink, new Color("#ff5040") };
+        for (int i = 0; i < 4; i++) ElementFx.Isilti(stage, Gogus(kisiler[i]), renkler[i], i == 3);
+        await Wait(0.06);
+        await Shot("isilti_1");
+        await Wait(0.08);
+        await Shot("isilti_2");
+        await Wait(0.6);
+        // Yakın plan: tek ışıltı.
+        cam.Position = new Vector3(-2.4f, 1.2f, 2.2f);
+        cam.LookAt(stage.Position + new Vector3(-2.4f, 1.05f, 0));
+        ElementFx.Isilti(stage, Gogus(kisiler[0]), new Color("#e0e0f0"), false);
+        await Wait(0.07);
+        await Shot("isilti_yakin");
+        await Wait(0.6);
+        // 2) İksir: can (Savaşçı), mana (Büyücü). 3) Şifa (Çevik), Diriltme (Sağlıkçı).
+        cam.Position = new Vector3(0, 1.8f, 6.5f);
+        cam.LookAt(stage.Position + new Vector3(0, 0.9f, 0));
+        ElementFx.Iksir(kisiler[0], false);
+        ElementFx.Iksir(kisiler[2], true);
+        ElementFx.Sifa(kisiler[1], 1.9f, false);
+        ElementFx.Sifa(kisiler[3], 1.9f, true);
+        await Wait(0.2);
+        await Shot("iksir_sifa_1");
+        await Wait(0.2);
+        await Shot("iksir_sifa_2");
+        await Wait(0.2);
+        await Shot("iksir_sifa_3");
+        await Wait(1.5);
+        GD.Print($"[OTO-TEST] kalan efekt {FxOmur.Aktif}");
+        GD.Print(FxOmur.Aktif == 0 ? "[OTO-TEST] BAŞARILI" : "[OTO-TEST] HATA: efektler bitmedi");
+        GetTree().Quit(FxOmur.Aktif == 0 ? 0 : 1);
     }
 
     /// --skill-animasyon: Mixamo skill klipleri (0.82.0). Her sınıfın insan ve elf karakteri yan yana; yetenekler.yaml'da
