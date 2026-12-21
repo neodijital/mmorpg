@@ -56,3 +56,13 @@ bileğe yakın yerden çapraz (X), üstten görünür; eldiveni modellenmemiş �
 kaplı çizilir (0.132.2, Yavuz); zırh ikonuna önkol ve el alınmaz (T/A pozu farkı kalmasın). Bölge sınırında kopup kalan küçük parçalar (bölgenin %4'ünden küçük) çizilmez.
 Unique setlerin (Valor/Titan/Dragonlord) miğferi ayrı modeldir (`kask_<set>_<sınıf>.glb`), o çizilir. Bazı cübbeli
 modellerde el çıplak: eldiven ikonu da çıplak el görünür (oyunda da öyle). `uret.py` bu eşyaları atlar.
+
+## Modeli olmayan zırh, miğfer, eldiven, çizme (0.132.4)
+
+Yavuz (21.12.2026): düz simgeli "basit eşya" grubu kalmasın. Kendi modeli olmayan 53 giyim eşyasının ikonu da 3B çizilir:
+`esleme.yaml` → `model_ikonu:` bölümünde her eşya için `taban` (Giyim/ set eki: `kara_plaka` Savaşçı Gümüş, `cevik_plaka`
+Çevik Gümüş, `buyucu_deri` Büyücü Gümüş, `saglikci_pullu` Sağlıkçı Gümüş; `altin`, `mithril` da olur), `sinif` (o setin
+hangi sınıf modeli) ve `renk` yazılır. `--zirh-ikon` bu modeli aynı kurallarla çizer, açık gri gümüş dokuyu rengin 1,5 katı
+açılmışıyla çarpar (Stil.Uygula tint). Yalnız ikondur, karakterde görünmez (eşyanın `model:` alanı yok). Büyücü/Sağlıkçı
+Gümüş setinde eldiven modeli olmadığından eldivenler Savaşçı ya da Çevik tabanını kullanır. Demir için koyu gri
+(`#5c5c66`), yoksa gümüşle aynı görünür. Yaylar hâlâ düz simgedir: yalnız Valor/Titan/Dragonlord yayının modeli var.

@@ -55,15 +55,6 @@ esyalar:
   # ---- Silahlar: Sağlıkçı (topuz)
 
   # ---- Zırhlar
-  kumas_zirh:     { ikon: lucasms/shirt }
-  kumas_cubbe:    { ikon: delapouite/kimono }
-  deri_zirh:      { ikon: lorc/leather-vest }
-  buyulu_cubbe:   { ikon: delapouite/travel-dress }
-  zincir_zirh:    { ikon: willdabeast/chain-mail }
-  golge_yelegi:   { ikon: delapouite/ninja-armor, renk: "#4a4a66" }
-  bilge_cubbesi:  { ikon: delapouite/roman-toga }
-  kurt_postu_zirh:   { ikon: delapouite/fur-shirt }
-  tas_kalkan_zirhi:  { ikon: lorc/armoured-shell }
   alp_zirhi:      { ikon: lorc/spiked-armor }
   akinci_yelegi:  { ikon: lorc/armor-vest }
   kam_cubbesi:    { ikon: lorc/angel-outfit }
@@ -84,18 +75,8 @@ esyalar:
   gumus_pullu_zirh:   { ikon: lorc/mail-shirt }
   altin_pullu_zirh:   { ikon: delapouite/heart-armor }
   mithril_pullu_zirh: { ikon: lorc/plastron }
-  suru_lideri_postu:  { ikon: delapouite/fur-shirt, renk: "#9a9aa6", rozet: lorc/wolf-head, rozet_renk: "#c8c8d0" }
-  kara_ayi_postu:     { ikon: delapouite/fur-shirt, renk: "#5a4030", rozet: sparker/bear-face, rozet_renk: "#a07850" }
-  agac_kabugu_zirh:   { ikon: lorc/turtle-shell, renk: "#8a6a40", rozet: lorc/oak, rozet_renk: "#70b050" }
-  zombi_bezi_cubbe:   { ikon: delapouite/poncho, renk: "#7a8a60" }
-  yilan_derisi_yelek: { ikon: lorc/leather-vest, renk: "#5a9a50", rozet: lorc/snake, rozet_renk: "#90d060" }
-  sis_cubbesi:        { ikon: darkzaitzev/hooded-figure, renk: "#a8b8c8" }
-  akrep_kabugu_zirh:  { ikon: lorc/beetle-shell, renk: "#b05a30", rozet: lorc/scorpion-tail, rozet_renk: "#e08040" }
 
   # ---- Kasklar
-  deri_kask:   { ikon: sbed/helmet }
-  demir_kask:  { ikon: delapouite/gauls-helm }
-  tepegoz_migferi: { ikon: caro-asercion/warlord-helmet }
   sert_migfer:    { ikon: lorc/heavy-helm }
   gumus_migfer:   { ikon: lorc/visored-helm }
   altin_migfer:   { ikon: lorc/crested-helmet }
@@ -112,17 +93,8 @@ esyalar:
   gumus_pullu_kask:   { ikon: delapouite/spartan-helmet }
   altin_pullu_kask:   { ikon: delapouite/pope-crown }
   mithril_pullu_kask: { ikon: delapouite/light-helm }
-  tilki_kurku_baslik: { ikon: lorc/fox-head, renk: "#e07a30" }
-  saman_basligi:      { ikon: delapouite/warlock-hood, renk: "#7a6a50", rozet: lorc/totem-mask, rozet_renk: "#d0a060" }
-  goblin_krali_taci:  { ikon: lorc/crown, renk: "#b0b040" }
-  akbaba_tuyu_baslik: { ikon: lorc/bird-mask, renk: "#8a7060" }
-  savas_beyi_migferi: { ikon: lorc/horned-helm, renk: "#a04030" }
 
   # ---- Eldivenler
-  deri_eldiven:  { ikon: delapouite/gloves }
-  demir_eldiven: { ikon: delapouite/gauntlet }
-  domuz_derisi_eldiven: { ikon: delapouite/gloves, rozet: lorc/boar-tusks, rozet_renk: "#e8d8b0" }
-  ag_eldiven:    { ikon: delapouite/gloves, rozet: lorc/spider-web, rozet_renk: "#ffffff" }
   sert_plaka_eldiven:    { ikon: lorc/mailed-fist }
   gumus_plaka_eldiven:   { ikon: lorc/thor-fist }
   altin_plaka_eldiven:   { ikon: skoll/bracers }
@@ -139,17 +111,8 @@ esyalar:
   gumus_pullu_eldiven:   { ikon: delapouite/hand-bandage }
   altin_pullu_eldiven:   { ikon: lorc/fist }
   mithril_pullu_eldiven: { ikon: delapouite/gauntlet, rozet: lorc/holy-symbol, rozet_renk: "#c0f0ff" }
-  ayi_pencesi_eldiven:     { ikon: lorc/steel-claws, renk: "#8a6040" }
-  okcu_eldiveni:           { ikon: lorc/fist, renk: "#b08050", rozet: lorc/arrowhead, rozet_renk: "#e0e0e0" }
-  kertenkele_pulu_eldiven: { ikon: lorc/evil-hand, renk: "#6aa050" }
-  ork_deri_eldiven:        { ikon: skoll/fist, renk: "#6a7a40" }
 
   # ---- Çizmeler
-  deri_cizme:  { ikon: lorc/leather-boot }
-  demir_cizme: { ikon: lorc/boot-stomp }
-  tavsan_kurku_cizme:   { ikon: delapouite/fur-boot, renk: "#ece6da" }
-  kurbaga_derisi_cizme: { ikon: delapouite/rubber-boot, renk: "#5aa050", rozet: lorc/frog, rozet_renk: "#90e070" }
-  solucan_derisi_cizme: { ikon: delapouite/sticky-boot, renk: "#c07a80" }
   sert_plaka_cizme:    { ikon: lorc/steeltoe-boots }
   gumus_plaka_cizme:   { ikon: delapouite/leg-armor }
   altin_plaka_cizme:   { ikon: delapouite/armor-cuisses }
@@ -406,34 +369,18 @@ esyalar:
   zumrut_goksel_kolye: { ikon: lorc/gem-necklace }
   safir_goksel_kolye: { ikon: lorc/gem-necklace }
   kehribar_goksel_kolye: { ikon: lorc/gem-necklace }
-  kul_postu_cizme: { ikon: delapouite/metal-boot, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
-  semender_derisi_eldiven: { ikon: lorc/metal-hand, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
   kukurt_yuzugu: { ikon: delapouite/ring, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
   komur_tasi_kemer: { ikon: lucasms/belt, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
   gece_kanadi_kupe: { ikon: delapouite/drop-earrings, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
-  semender_pulu_zirh: { ikon: lorc/layered-armor, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
   kor_tasi_kolye: { ikon: lucasms/necklace, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
-  ustabasi_migferi: { ikon: delapouite/black-knight-helm, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
   ocak_muhru_yuzuk: { ikon: delapouite/ring, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
-  magma_kabugu_zirh: { ikon: lorc/plastron, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
   tazi_disi_kupe: { ikon: delapouite/drop-earrings, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
-  kul_cadisi_sapkasi: { ikon: delapouite/tiara, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
-  magma_derisi_cizme: { ikon: delapouite/metal-boot, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
-  kara_cam_yelek: { ikon: delapouite/spiked-shoulder-armor, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
   lav_damlasi_kolye: { ikon: lucasms/necklace, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
-  kor_taci: { ikon: delapouite/tiara, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
   kor_kemeri: { ikon: lucasms/belt, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
-  alev_oku_eldiveni: { ikon: lorc/metal-hand, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
   cin_atesi_yuzugu: { ikon: delapouite/ring, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
   kara_kanat_kolye: { ikon: lucasms/necklace, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
-  komutan_plaka_zirhi: { ikon: lorc/layered-armor, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
-  alev_cubbesi: { ikon: lorc/wing-cloak, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
   lav_tasi_kupe: { ikon: delapouite/drop-earrings, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
-  yavru_pulu_eldiven: { ikon: lorc/metal-hand, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
-  kor_migferi: { ikon: delapouite/black-knight-helm, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
-  alev_tuyu_baslik: { ikon: kier-heyl/elf-helmet, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
   volkan_kemeri: { ikon: lucasms/belt, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
-  general_yelegi: { ikon: delapouite/spiked-shoulder-armor, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
   kor_kalbi_kolye: { ikon: lucasms/necklace, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
   kadim_kor_yuzugu: { ikon: delapouite/ring, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
   iblis_boynuzu_kupe: { ikon: delapouite/drop-earrings, rozet: lorc/fire-ring, rozet_renk: "#ffa040" }
@@ -514,3 +461,66 @@ esyalar:
   efsane_otaci_basligi: { ikon: delapouite/pope-crown, rozet: lorc/holy-symbol, rozet_renk: "#ff9a50" }
   efsane_otaci_eldiveni: { ikon: lorc/fist, rozet: lorc/holy-symbol, rozet_renk: "#ff9a50" }
   efsane_otaci_cizmesi: { ikon: lorc/boot-kick, rozet: lorc/holy-symbol, rozet_renk: "#ff9a50" }
+
+# 3B modeli olmayan zırh/kask/eldiven/çizme (Yavuz, 21.12.2026: "basit eşya" diye düz simgeli grup kalmasın): ikonu mevcut bir
+# set modelinden, eşyanın rengine boyanarak çizilir (--oto-test --zirh-ikon). taban = Giyim/ set eki (kara_plaka Savaşçı Gümüş,
+# cevik_plaka Çevik Gümüş, buyucu_deri Büyücü Gümüş, saglikci_pullu Sağlıkçı Gümüş, altin, mithril...), sinif = hangi sınıfın
+# modeli, renk = boya. Yalnız ikon: oyunda karakterde görünmez (eşyanın model: alanı yok). uret.py bunları atlar.
+model_ikonu:
+  # Zırhlar
+  kumas_zirh:          { taban: cevik_plaka,    sinif: cevik,    renk: "#a08060" }
+  kumas_cubbe:         { taban: buyucu_deri,    sinif: buyucu,   renk: "#8070a0" }
+  deri_zirh:           { taban: cevik_plaka,    sinif: cevik,    renk: "#8b5a2b" }
+  buyulu_cubbe:        { taban: buyucu_deri,    sinif: buyucu,   renk: "#6040a0" }
+  zincir_zirh:         { taban: kara_plaka,     sinif: savasci,  renk: "#5c5c66" }
+  golge_yelegi:        { taban: cevik_plaka,    sinif: cevik,    renk: "#4a4a66" }
+  bilge_cubbesi:       { taban: buyucu_deri,    sinif: buyucu,   renk: "#4050c0" }
+  kurt_postu_zirh:     { taban: cevik_plaka,    sinif: cevik,    renk: "#a0a0a0" }
+  tas_kalkan_zirhi:    { taban: kara_plaka,     sinif: savasci,  renk: "#7d7d70" }
+  suru_lideri_postu:   { taban: cevik_plaka,    sinif: cevik,    renk: "#9a9aa6" }
+  kara_ayi_postu:      { taban: kara_plaka,     sinif: savasci,  renk: "#5a4030" }
+  agac_kabugu_zirh:    { taban: saglikci_pullu, sinif: saglikci, renk: "#8a6a40" }
+  zombi_bezi_cubbe:    { taban: buyucu_deri,    sinif: buyucu,   renk: "#7a8a60" }
+  yilan_derisi_yelek:  { taban: cevik_plaka,    sinif: cevik,    renk: "#5a9a50" }
+  sis_cubbesi:         { taban: saglikci_pullu, sinif: saglikci, renk: "#a8b8c8" }
+  akrep_kabugu_zirh:   { taban: kara_plaka,     sinif: savasci,  renk: "#b05a30" }
+  semender_pulu_zirh:  { taban: kara_plaka,     sinif: savasci,  renk: "#c04a2a" }
+  magma_kabugu_zirh:   { taban: saglikci_pullu, sinif: saglikci, renk: "#a03a1a" }
+  kara_cam_yelek:      { taban: cevik_plaka,    sinif: cevik,    renk: "#3a3048" }
+  komutan_plaka_zirhi: { taban: kara_plaka,     sinif: savasci,  renk: "#c8a050" }
+  alev_cubbesi:        { taban: buyucu_deri,    sinif: buyucu,   renk: "#e05020" }
+  general_yelegi:      { taban: cevik_plaka,    sinif: cevik,    renk: "#7a2a3a" }
+  # Kasklar
+  deri_kask:           { taban: cevik_plaka,    sinif: cevik,    renk: "#8b5a2b" }
+  demir_kask:          { taban: kara_plaka,     sinif: savasci,  renk: "#5c5c66" }
+  tepegoz_migferi:     { taban: kara_plaka,     sinif: savasci,  renk: "#c08030" }
+  tilki_kurku_baslik:  { taban: cevik_plaka,    sinif: cevik,    renk: "#e07a30" }
+  saman_basligi:       { taban: buyucu_deri,    sinif: buyucu,   renk: "#7a6a50" }
+  goblin_krali_taci:   { taban: kara_plaka,     sinif: savasci,  renk: "#b0b040" }
+  akbaba_tuyu_baslik:  { taban: cevik_plaka,    sinif: cevik,    renk: "#8a7060" }
+  savas_beyi_migferi:  { taban: kara_plaka,     sinif: savasci,  renk: "#a04030" }
+  ustabasi_migferi:    { taban: kara_plaka,     sinif: savasci,  renk: "#8a7a60" }
+  kul_cadisi_sapkasi:  { taban: buyucu_deri,    sinif: buyucu,   renk: "#5a5560" }
+  kor_taci:            { taban: buyucu_deri,    sinif: buyucu,   renk: "#e06a20" }
+  kor_migferi:         { taban: kara_plaka,     sinif: savasci,  renk: "#d05a20" }
+  alev_tuyu_baslik:    { taban: cevik_plaka,    sinif: cevik,    renk: "#e08a30" }
+  # Eldivenler (Büyücü/Sağlıkçı Gümüş setinde eldiven modeli yok: Savaşçı/Çevik tabanı)
+  deri_eldiven:        { taban: cevik_plaka,    sinif: cevik,    renk: "#8b5a2b" }
+  demir_eldiven:       { taban: kara_plaka,     sinif: savasci,  renk: "#5c5c66" }
+  domuz_derisi_eldiven: { taban: cevik_plaka,   sinif: cevik,    renk: "#c08040" }
+  ag_eldiven:          { taban: cevik_plaka,    sinif: cevik,    renk: "#e0e0e0" }
+  ayi_pencesi_eldiven: { taban: kara_plaka,     sinif: savasci,  renk: "#8a6040" }
+  okcu_eldiveni:       { taban: cevik_plaka,    sinif: cevik,    renk: "#b08050" }
+  kertenkele_pulu_eldiven: { taban: cevik_plaka, sinif: cevik,   renk: "#6aa050" }
+  ork_deri_eldiven:    { taban: cevik_plaka,    sinif: cevik,    renk: "#6a7a40" }
+  semender_derisi_eldiven: { taban: cevik_plaka, sinif: cevik,   renk: "#c04a2a" }
+  alev_oku_eldiveni:   { taban: cevik_plaka,    sinif: cevik,    renk: "#e06a20" }
+  yavru_pulu_eldiven:  { taban: kara_plaka,     sinif: savasci,  renk: "#b04030" }
+  # Çizmeler
+  deri_cizme:          { taban: cevik_plaka,    sinif: cevik,    renk: "#8b5a2b" }
+  demir_cizme:         { taban: kara_plaka,     sinif: savasci,  renk: "#5c5c66" }
+  tavsan_kurku_cizme:  { taban: cevik_plaka,    sinif: cevik,    renk: "#ece6da" }
+  kurbaga_derisi_cizme: { taban: cevik_plaka,   sinif: cevik,    renk: "#5aa050" }
+  solucan_derisi_cizme: { taban: cevik_plaka,   sinif: cevik,    renk: "#c07a80" }
+  kul_postu_cizme:     { taban: cevik_plaka,    sinif: cevik,    renk: "#6a6460" }
+  magma_derisi_cizme:  { taban: kara_plaka,     sinif: savasci,  renk: "#b03a1a" }
