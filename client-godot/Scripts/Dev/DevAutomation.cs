@@ -4340,7 +4340,7 @@ public partial class DevAutomation : Node
             // Bölge: iskeletli mesh'lerin köşeleri baskın kemiğe göre seçilir, iskeletsiz statik kopya olarak çizilir.
             var pts = new System.Collections.Generic.List<Vector3>();
             var framePts = new System.Collections.Generic.List<Vector3>();
-            Vector3 toe = default, foot = default; int nt = 0, nf = 0;
+            Vector3 toe = default, foot = default, rFoot = default, rShin = default; int nt = 0, nf = 0, nrf = 0, nrs = 0;
             foreach (MeshInstance3D mi in root.FindChildren("*", "MeshInstance3D", true, false).Cast<MeshInstance3D>())
             {
                 if (mi.Mesh is not ArrayMesh am) continue;
@@ -4399,16 +4399,18 @@ public partial class DevAutomation : Node
                         if (b == null) { keep[v] = frame[v] = true; continue; }
                         if (b.Contains("toe")) { toe += xf * verts[v]; nt++; }
                         else if (b.Contains("foot")) { foot += xf * verts[v]; nf++; }
+                        // Çizme kadrajında burun yönü: sağ ayak kütlesi baldırın önündedir.
+                        if (b.StartsWith("right") && (b.Contains("toe") || b.Contains("foot"))) { rFoot += xf * verts[v]; nrf++; }
+                        else if (b == "rightleg") { rShin += xf * verts[v]; nrs++; }
                         bool head = b == "head" || ((b == "neck" || b.StartsWith("spine")) && verts[v].Y > shoulderTop);
                         switch (region)
                         {
                             case "kask": keep[v] = head; break;
-                            case "eldiven": keep[v] = b == "righthand" || (b == "rightforearm" && nh > 0 && verts[v].DistanceTo(hand) < 0.16f); break;
+                            case "eldiven": keep[v] = b == "righthand" || (b == "rightforearm" && nh > 0 && verts[v].DistanceTo(hand) < 0.27f); break;
                             case "cizme":
                                 bool shin = b.EndsWith("leg") && !b.Contains("up");
-                                var ax = b.StartsWith("left") ? footL : footR;
-                                keep[v] = b.Contains("foot") || b.Contains("toe") ||
-                                          (shin && new Vector2(verts[v].X, verts[v].Z).DistanceTo(ax) < 0.12f);
+                                keep[v] = b.StartsWith("right") && (b.Contains("foot") || b.Contains("toe") ||
+                                          (shin && new Vector2(verts[v].X, verts[v].Z).DistanceTo(footR) < 0.14f));
                                 break;
                             case "zirh":
                                 keep[v] = !head && verts[v].Y <= shoulderTop + 0.05f;
@@ -4473,10 +4475,13 @@ public partial class DevAutomation : Node
             {
                 "kask" => (-25f, 12f),
                 "eldiven" => (70f, 0f),
-                "cizme" => (-35f, 15f),
+                "cizme" => (55f, 8f),
                 _ => (-15f, 6f),
             };
             var basis = new Basis(Vector3.Right, Mathf.DegToRad(pitch)) * new Basis(Vector3.Up, Mathf.DegToRad(yaw) - face);
+            // Çizmenin burnu hep sağa baksın (bazı modellerde ayak yönü ters çıkıyor): sola bakıyorsa öbür yandan bak.
+            if (tur == "cizme" && nrf > 0 && nrs > 0 && (basis * (rFoot / nrf - rShin / nrs)).X < 0)
+                basis = new Basis(Vector3.Right, Mathf.DegToRad(pitch)) * new Basis(Vector3.Up, -Mathf.DegToRad(yaw) - face);
             holder.Basis = basis;
             Vector2 lo = new Vector2(float.MaxValue, float.MaxValue), hi = -lo;
             foreach (var p in framePts)
