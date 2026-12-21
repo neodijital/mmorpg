@@ -99,3 +99,4 @@ dokusuz). Yavuz'un yay modelleri (Rogue Bow Hunter / Noble) depoya gelince büt�
 | `yay_valor.glb` | tripo_convert_733807d2-e248-4ff4-befb-5bd259901df6.fbx | Çevik | Valor Bow | 20.12.2026 |
 | `yay_titan.glb` | tripo_convert_487e5995-1ba8-46db-938a-8159e25da8b6.fbx | Çevik | Titan Bow | 20.12.2026 |
 | `yay_dragonlord.glb` | tripo_convert_885704a8-a933-4fea-b835-dec2bb0d4395.fbx | Çevik | Dragonlord Bow | 20.12.2026 |
+| `ok.glb` (ok efekti, ElementFx.Ok; silah değil) | tripo_convert_e6908d57-ef70-4e6f-a223-cd653b811039.fbx (arrow 3d model.zip) | Okçu oku | — | 21.12.2026 |

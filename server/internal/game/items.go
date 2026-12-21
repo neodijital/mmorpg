@@ -119,7 +119,7 @@ func (w *World) applyPotion(p *Player, it *gamedata.Item, now time.Time) bool {
 		return false
 	}
 	p.potionUntil = now.Add(time.Duration(w.data.Genel.Envanter.IksirBekleme * float64(time.Second)))
-	w.emitCast(p, "", it.Kod)
+	w.emitCast(p, "", it.Kod, 0)
 	if it.HP > 0 {
 		hp := it.HP
 		if k := w.data.Genel.PvP.IksirCarpani; k != 1 && w.pvpMap(p.X, p.Z) != nil {
@@ -162,7 +162,7 @@ func (w *World) useBuffScroll(p *Player, slot int, it *gamedata.Item) {
 	}
 	p.inv.Take(slot, 1)
 	p.invDirty = true
-	w.emitCast(p, "", it.Kod) // istemci: animasyonsuz altın ışıma
+	w.emitCast(p, "", it.Kod, 0) // istemci: animasyonsuz altın ışıma
 	if statFx(it.Buff) {
 		w.buffStatsChanged(p)
 	}

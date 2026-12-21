@@ -196,8 +196,8 @@ func (w *World) emitArrow(p *Player, skill string, x, z float32, target uint32) 
 
 // emitCast: bir skill kullanıldı ya da iksir içildi (yalnız görsel; istemci klibi ve iksir efektini başlatır).
 // Kullananın kendisi dahil çevredeki oyunculara bu tick'in sonunda gider.
-func (w *World) emitCast(p *Player, skill, item string) {
-	ev := &pb.SkillCast{CasterId: p.ID, SkillId: skill, ItemId: item}
+func (w *World) emitCast(p *Player, skill, item string, target uint32) {
+	ev := &pb.SkillCast{CasterId: p.ID, SkillId: skill, ItemId: item, TargetId: target}
 	w.grid.ForEachNear(p.inst, p.X, p.Z, viewRadiusCells, func(e *Entity) {
 		if e.Kind == KindPlayer {
 			if op := w.players[e.ID]; op != nil && op.conn != nil {
@@ -477,7 +477,8 @@ func (w *World) updatePlayerCombat(p *Player, now time.Time) {
 
 // ---- Skill ----
 
-func (w *World) spendSkill(p *Player, sk *gamedata.Skill, now time.Time) {
+// target: tek hedefli skill'in hedefi (yalnız görsel, SkillCast.target_id; yoksa 0).
+func (w *World) spendSkill(p *Player, sk *gamedata.Skill, now time.Time, target uint32) {
 	w.dismount(p, now)
 	if sk.MPYuzde > 0 {
 		// Azami MP'nin yüzdesi (mp_yuzde); küsurat birikir.
@@ -506,7 +507,7 @@ func (w *World) spendSkill(p *Player, sk *gamedata.Skill, now time.Time) {
 	}
 	p.lastCombat = now
 	p.stateDirty = true
-	w.emitCast(p, sk.Kod, "")
+	w.emitCast(p, sk.Kod, "", target)
 	if p.conn != nil {
 		p.conn.Send(&pb.Envelope{Payload: &pb.Envelope_SkillUsed{SkillUsed: &pb.SkillUsed{
 			SkillId: sk.Kod, CooldownMs: int32(cd.Milliseconds())}}})

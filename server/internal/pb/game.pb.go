@@ -2166,8 +2166,9 @@ func (x *WorldUpdate) GetCasts() []*SkillCast {
 type SkillCast struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	CasterId      uint32                 `protobuf:"varint,1,opt,name=caster_id,json=casterId,proto3" json:"caster_id,omitempty"`
-	SkillId       string                 `protobuf:"bytes,2,opt,name=skill_id,json=skillId,proto3" json:"skill_id,omitempty"` // skill'in kodu; iksirde boş
-	ItemId        string                 `protobuf:"bytes,3,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"`    // içilen iksirin kodu; skill'de boş
+	SkillId       string                 `protobuf:"bytes,2,opt,name=skill_id,json=skillId,proto3" json:"skill_id,omitempty"`     // skill'in kodu; iksirde boş
+	ItemId        string                 `protobuf:"bytes,3,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"`        // içilen iksirin kodu; skill'de boş
+	TargetId      uint32                 `protobuf:"varint,4,opt,name=target_id,json=targetId,proto3" json:"target_id,omitempty"` // tek hedefli skill'in hedefi (efekt hedefte çizilir); alan, hareket ve iksirde 0. İstemci 0.120.0+
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2221,6 +2222,13 @@ func (x *SkillCast) GetItemId() string {
 		return x.ItemId
 	}
 	return ""
+}
+
+func (x *SkillCast) GetTargetId() uint32 {
+	if x != nil {
+		return x.TargetId
+	}
+	return 0
 }
 
 // Yaydan çıkan bir ok (Okçu yolu): istemci from'dan to'ya uçan oku çizer. target_id okun değdiği varlık
@@ -17098,11 +17106,12 @@ const file_game_proto_rawDesc = "" +
 	"\x06combat\x18\x06 \x03(\v2\x10.mmo.CombatEventR\x06combat\x12#\n" +
 	"\x05areas\x18\a \x03(\v2\r.mmo.AreaCastR\x05areas\x12&\n" +
 	"\x06arrows\x18\b \x03(\v2\x0e.mmo.ArrowShotR\x06arrows\x12$\n" +
-	"\x05casts\x18\t \x03(\v2\x0e.mmo.SkillCastR\x05casts\"\\\n" +
+	"\x05casts\x18\t \x03(\v2\x0e.mmo.SkillCastR\x05casts\"y\n" +
 	"\tSkillCast\x12\x1b\n" +
 	"\tcaster_id\x18\x01 \x01(\rR\bcasterId\x12\x19\n" +
 	"\bskill_id\x18\x02 \x01(\tR\askillId\x12\x17\n" +
-	"\aitem_id\x18\x03 \x01(\tR\x06itemId\"\x9a\x01\n" +
+	"\aitem_id\x18\x03 \x01(\tR\x06itemId\x12\x1b\n" +
+	"\ttarget_id\x18\x04 \x01(\rR\btargetId\"\x9a\x01\n" +
 	"\tArrowShot\x12\x1b\n" +
 	"\tcaster_id\x18\x01 \x01(\rR\bcasterId\x12\x19\n" +
 	"\bskill_id\x18\x02 \x01(\tR\askillId\x12\x1d\n" +

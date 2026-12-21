@@ -36,6 +36,8 @@
 //                  Şifa ve Diriltme ışığı; kare kare (0.116.0)
 //   --okcu: sunucusuz; yay tutan Çevik (insan, elf) Longbow klipleriyle durur, yürür, koşar, hançere geçince kendi
 //           kliplerine döner; değen ok hedefe saplanıp onunla yürür, ucunda yayın renginde ışıltı (0.119.0)
+//   --buyu: sunucusuz; Büyücü/Sağlıkçı ellerinde hazırlık ışığı (ateş, buz, yıldırım, kutsal), Kutsal Işık altın ışını,
+//           Mana Kalkanı, Işınlanma, Zırh Eritme ve Lanet damgası; kare kare (0.120.0)
 //   --skill-animasyon: sunucusuz; 4 sınıf × insan/elf, yetenekler.yaml → anim: yazılı her klip (Animasyonlar/*.glb)
 //                vuruş anında donmuş: önden, yandan ve üst gövde yakın planı; --sinif=savasci,cevik ile daralt
 //   --silah-ikon: sunucusuz; server/data/esyalar.yaml'daki "model:" yazılı her eşyanın ikonunu 3B modelinden
@@ -148,6 +150,7 @@ public partial class DevAutomation : Node
             if (a == "--skill-zamanlama") { await SkillZamanlamaTest(); return; }
             if (a == "--yakin-efekt") { await YakinEfektVitrini(); return; }
             if (a == "--okcu") { await OkcuTest(); return; }
+            if (a == "--buyu") { await BuyuVitrini(); return; }
             if (a == "--isilti") { await AuraLineup(); return; }
             if (a == "--isilti-kademe") { await AuraLevels(); return; }
             if (a == "--efekt") { await RevealShowcase(); return; }
@@ -4584,6 +4587,109 @@ public partial class DevAutomation : Node
         Bak(FxOmur.Aktif == 0, $"kalan efekt {FxOmur.Aktif}");
         GD.Print(hata == 0 ? "[OTO-TEST] BAŞARILI" : $"[OTO-TEST] HATA: {hata} denetim tutmadı");
         GetTree().Quit(hata == 0 ? 0 : 1);
+    }
+
+    /// --buyu (0.120.0): 4. aşama büyü efektleri (ElementFx.Buyu.cs) kare kare.
+    async Task BuyuVitrini()
+    {
+        await Wait(0.5);
+        GameUI.Instance.Visible = false;
+        var data = new GameData { GlobalCooldownMs = 1000 };
+        string yaml = ProjectSettings.GlobalizePath("res://") + "../server/data/yetenekler.yaml";
+        SkillDef cur = null;
+        foreach (var line in System.IO.File.ReadAllLines(yaml))
+        {
+            var t = line.Trim();
+            string Val(string k) => t.Substring(k.Length).Split('#')[0].Trim();
+            if (t.StartsWith("- kod:")) { cur = new SkillDef { Id = Val("- kod:") }; data.Skills.Add(cur); }
+            else if (cur == null) continue;
+            else if (t.StartsWith("tur:")) cur.Kind = Val("tur:");
+            else if (t.StartsWith("anim:")) cur.Anim = Val("anim:");
+            else if (t.StartsWith("element:")) cur.Element = Val("element:");
+        }
+        GameDB.Onizleme = data;
+        var stage = new Node3D { Name = "Vitrin", Position = new Vector3(0, 400, 0) };
+        GetTree().Root.AddChild(stage);
+        stage.AddChild(new MeshInstance3D
+        {
+            Mesh = new PlaneMesh { Size = new Vector2(40, 30), Material = new StandardMaterial3D { AlbedoColor = new Color(0.36f, 0.42f, 0.30f) } },
+        });
+        var cam = new Camera3D { Fov = 40 };
+        stage.AddChild(cam);
+        cam.MakeCurrent();
+        CharacterView Yeni(CharacterClass cls, Faction f, Vector3 yer)
+        {
+            var v = new CharacterView();
+            stage.AddChild(v);
+            v.Position = yer;
+            v.Setup(cls, f);
+            return v;
+        }
+        var M = CharacterClass.ClassMage; var P = CharacterClass.ClassPriest;
+        var buyuculer = new[]
+        {
+            (Yeni(M, Faction.First, new Vector3(-2.4f, 0, 0)), "ates_topu"),
+            (Yeni(M, Faction.Second, new Vector3(-0.8f, 0, 0)), "buz_mizragi"),
+            (Yeni(M, Faction.First, new Vector3(0.8f, 0, 0)), "yildirim_carpmasi"),
+            (Yeni(P, Faction.Second, new Vector3(2.4f, 0, 0)), "kutsal_isik"),
+        };
+        cam.Position = new Vector3(0, 1.4f, 6.5f);
+        cam.LookAt(stage.Position + new Vector3(0, 1.0f, 0));
+        await Wait(1.5);
+        // 1) Hazırlık: dört büyü, klibin vuruş anına kadar ellerde.
+        float enUzun = 0f;
+        foreach (var (v, skill) in buyuculer)
+        {
+            v.PlaySkill(skill);
+            double at = v.VurusAni(skill);
+            float sure = at > 0 ? (float)(at - CharacterView.Saat) : 0.45f;
+            enUzun = Mathf.Max(enUzun, sure);
+            var renk = ElementFx.BuyuRengi(GameDB.Skill(skill), v.Class == P);
+            ElementFx.Hazirlik(v.ElNoktasi(false), renk, sure);
+            ElementFx.Hazirlik(v.ElNoktasi(true), renk, sure);
+            GD.Print($"[OTO-TEST] {skill}: hazırlık {sure:0.00} sn, el {(v.ElNoktasi(false) != null ? "var" : "YOK")}");
+        }
+        await Wait(0.2);
+        await Shot("hazirlik_1");
+        await Wait(Mathf.Max(enUzun - 0.25f, 0.05f));
+        await Shot("hazirlik_2");
+        await Wait(1.5);
+
+        // 2) Kutsal Işık: hedef Savaşçı.
+        var hedef = Yeni(CharacterClass.ClassWarrior, Faction.First, new Vector3(0, 0, -2.5f));
+        var hedef2 = Yeni(CharacterClass.ClassRogue, Faction.Second, new Vector3(2.2f, 0, -2.5f));
+        await Wait(1.0);
+        cam.Position = new Vector3(0, 2.2f, 6.5f);
+        cam.LookAt(stage.Position + new Vector3(0.6f, 1.4f, -1.5f));
+        ElementFx.KutsalIsik(hedef, 1.9f, false, false);
+        await Wait(0.06);
+        await Shot("kutsal_isik_1");
+        await Wait(0.2);
+        await Shot("kutsal_isik_2");
+        await Wait(1.0);
+
+        // 3) Mana Kalkanı (ateş büyücüsü) ve zayıflatma damgaları (Zırh Eritme, Lanet).
+        ElementFx.ManaKalkani(buyuculer[0].Item1, 1.9f);
+        ElementFx.Damga(hedef, 1.9f, ElementFx.ErimeRenk, true);
+        ElementFx.Damga(hedef2, 1.9f, ElementFx.BuyuRengi(GameDB.Skill("lanet"), true), false);
+        await Wait(0.15);
+        await Shot("kalkan_damga_1");
+        await Wait(0.3);
+        await Shot("kalkan_damga_2");
+        await Wait(1.0);
+
+        // 4) Işınlanma: buz büyücüsü 4 m sola sıçrar.
+        var gezen = buyuculer[1].Item1;
+        ElementFx.Isinlanma(stage, gezen.GlobalPosition, gezen, 1.9f, 0.3f);
+        await Wait(0.1);
+        await Shot("isinlanma_cikis");
+        gezen.Position += new Vector3(0f, 0, 2.5f);
+        await Wait(0.3);
+        await Shot("isinlanma_varis");
+        await Wait(1.6);
+        GD.Print($"[OTO-TEST] kalan efekt {FxOmur.Aktif}");
+        GD.Print(FxOmur.Aktif == 0 ? "[OTO-TEST] BAŞARILI" : "[OTO-TEST] HATA: efektler bitmedi");
+        GetTree().Quit(FxOmur.Aktif == 0 ? 0 : 1);
     }
 
     /// --skill-animasyon: Mixamo skill klipleri (0.82.0). Her sınıfın insan ve elf karakteri yan yana; yetenekler.yaml'da
