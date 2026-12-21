@@ -406,6 +406,9 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   renk tablosu `Stil/lut/pastel.png` (siyahlar %3 kalkık, kontrast 0,93, doygunluk 0,88). Yeni palet alanı `yumusak`
   (0-1; Çayırlar 0,45): ortak toon ışığında düşen gölge daha az karartır, ışık bantları geniş geçer, gölge bandının tabanı
   kalkar (`stil_yumusak`; 0 eski görünümün aynısı). Diğer bölgeler değişmedi. Geri almak: "1" bloğunu yalnız "ad" bırak.
+- **Pastel ışıkta renkler daha canlı (0.131.0, Yavuz 21.12.2026):** parlaklık aynı, yalnız renkler. Çayırlar ("1"):
+  doygunluk 0,82 → 1,08, palet çekme 0,85 → 0,7 (soluk palete daha az çekilir), palet renkleri biraz daha doygun,
+  gök üstü #86a9d4 → #78a2da; `pastel` renk tablosunun doygunluğu 0,88 → 1,08. Güneş, ortam ışığı, gölge, `yumusak` aynı.
 - **Küçük harita noktaları daha ucuz (0.94.10, Yavuz 19.12.2026):** görünen davranış değişmedi.
   400 botla yük testinde küçük haritanın hareketli katmanı ana iş parçacığındaki C# zamanının ~üçte biriydi: her
   oyuncu/canavar/NPC noktası her yenilemede `DrawCircle` ile çokgen olarak kuruluyordu. Noktalar ve görev "!" zeminleri

@@ -24,8 +24,8 @@ AYARLAR = {
     # Çayırlar: hafif sıcak ışık, serin mavi-mor gölge.
     "cayirlar": dict(golge=(-0.010, 0.000, 0.030), isik=(0.025, 0.012, -0.020), doygunluk=1.04, kontrast=1.03, kaldir=0.0, sicak=0.01),
     # Pastel (Çayırlar ve şehir, 19.12.2026 denemesi): bulutlu gök gibi yumuşak; siyahlar kalkık, kontrast ve doygunluk
-    # düşük, ışıklar hafif krem, gölgeler soluk lavanta. Renkler soluk ama gri değil.
-    "pastel": dict(golge=(0.010, 0.012, 0.035), isik=(0.020, 0.014, 0.000), doygunluk=0.88, kontrast=0.93, kaldir=0.03, sicak=0.008),
+    # biraz düşük (doygunluk 1: renkler canlı, 21.12.2026), ışıklar hafif krem, gölgeler soluk lavanta. Renkler soluk ama gri değil.
+    "pastel": dict(golge=(0.010, 0.012, 0.035), isik=(0.020, 0.014, 0.000), doygunluk=1.08, kontrast=0.93, kaldir=0.03, sicak=0.008),
     # Orman: yeşil-camgöbeği gölge, altın ışık, maviler bastırılmış.
     "orman": dict(golge=(-0.020, 0.020, 0.030), isik=(0.035, 0.022, -0.035), doygunluk=1.02, kontrast=1.05, kaldir=0.015, sicak=0.015),
     # Bataklık: soluk, yeşil-gri gölge, kalkmış siyahlar (pus), ışık hafif sarımsı.
