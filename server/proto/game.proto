@@ -1018,7 +1018,7 @@ message MarketListResponse {
 
 message MarketBuyRequest {
   int64 listing_id = 1;
-  // Kaç tane alınacak (kısmi alım, 0.112.0). 0 = hepsi (eski istemciler). Kısmi alım yalnız fiyatı
+  // Kaç tane alınacak (kısmi alım, 0.113.0). 0 = hepsi (eski istemciler). Kısmi alım yalnız fiyatı
   // adede tam bölünen ilanda olur (tane fiyatı tam sayı); kalan, aynı tane fiyatıyla ilanda kalır.
   int32 count = 2;
 }
