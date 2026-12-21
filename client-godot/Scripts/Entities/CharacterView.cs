@@ -535,27 +535,49 @@ public partial class CharacterView : Node3D
     public bool HasSkillClip(string clip) =>
         _anim != null && !string.IsNullOrEmpty(clip) && _anim.HasAnimation(SkillLib + "/" + clip);
 
-    /// Dövüş olayı geldiğinde: skill'in klibi varsa (yetenekler.yaml → anim) o, yayla normal saldırıda yay_atis,
-    /// yoksa bugünkü saldırı/büyü animasyonu. Kendi karakterimiz ve diğer oyuncular aynı yoldan oynar.
+    /// Skill kullanıldığında: skill'in klibi varsa (yetenekler.yaml → anim) o, yayla normal saldırıda yay_atis,
+    /// yoksa bugünkü saldırı/büyü animasyonu. Kendi karakterimizde tuşa basınca (PlayerCombat), diğer oyuncularda
+    /// sunucunun "skill başladı" haberiyle (WorldUpdate.casts) başlar; vuruş olayı da çağırır (eski sunucu, normal saldırı).
     public void PlaySkill(string skillId)
     {
         if (_dead) return;
         string clip = null;
         // Normal saldırı oynayan skill animasyonunu kesmez (animasyon kilidi; yalnız hasar yazısı çıkar).
         if (string.IsNullOrEmpty(skillId) && Now < _skillUntil) return;
-        if (!string.IsNullOrEmpty(skillId)) clip = GameDB.Skill(skillId)?.Anim;
+        var sk = string.IsNullOrEmpty(skillId) ? null : GameDB.Skill(skillId);
+        if (sk != null) clip = sk.Anim;
         else if (Class == CharacterClass.ClassRogue && GameDB.IsBow(GameDB.Item(_weaponId))) clip = "yay_atis";
         if (!string.IsNullOrEmpty(skillId)) _skillUntil = Now + GameDB.GlobalCooldown;
         if (!HasSkillClip(clip))
         {
+            // Klibi olmayan skill aynı kullanımda birden çok kez istenir (tuşa basış, sunucunun "skill başladı" haberi,
+            // vuruş): olağan animasyon yeniden başlamasın.
+            if ((skillId ?? "") == _lastSkill && Now < _actionUntil - 0.05) return;
+            // Klipsiz güçlendirme (Kalkan Duruşu) saldırı savuruşu oynatmasın: efekti yeter.
+            if (sk != null && sk.Kind == "guclendirme") return;
+            _lastSkill = skillId ?? "";
+            _vurusAni = 0;
             PlayAttack(!string.IsNullOrEmpty(skillId));
             return;
         }
-        // Alan büyüsü, çoklu ok ya da 0,2 sn'de bir basılan ana skill aynı klibi art arda ister: klip bitmeden baştan
-        // başlatma (ana skill'de vuruşlar sürerken bir savuruş tamamlanır, sonraki baştan başlar).
+        // Aynı skill bir kullanımda birden çok kez istenir (tuşa basış, "skill başladı" haberi, her vuruş: alan büyüsü,
+        // çoklu ok, 0,2 sn'de bir basılan ana skill): klip bitmeden baştan başlatma (ana skill'de vuruşlar sürerken bir
+        // savuruş tamamlanır, sonraki baştan başlar).
         if (clip == _lastClip && Now < _actionUntil - 0.05) return;
+        _lastSkill = skillId ?? "";
         PlayClip(clip);
     }
+
+    string _lastSkill;
+    double _vurusAni;
+
+    /// Bu skill'in (boş: normal saldırı) oynayan klibinde vuruşun geleceği an (Now saati); vuruş geçtiyse ya da
+    /// oynayan klip bu skill'in değilse 0. Hasar yazısı ve isabet efekti bu ana ertelenir (WorldView.ShowCombat).
+    public double VurusAni(string skillId) =>
+        (skillId ?? "") == _lastSkill && _vurusAni > Now ? _vurusAni : 0;
+
+    /// Şu anki saat (VurusAni ile aynı saat).
+    public static double Saat => Now;
 
     /// Skill klibini vuruş anı olayın geldiği ana denk gelecek şekilde oynatır: klip animasyon kilidinden (ortak
     /// bekleme, 1 sn) uzunsa vuruştan biraz önceden başlar ve kalanı kilide sığacak kadar (en çok 3 kat) hızlanır;
@@ -579,6 +601,7 @@ public partial class CharacterView : Node3D
         _anim.Seek(start, true);
         _anim.SpeedScale = speed;
         _actionUntil = Now + (len - start) / speed;
+        _vurusAni = impact > start ? Now + (impact - start) / speed : 0;
         _lastClip = clip;
         _lastClipAt = Now;
     }

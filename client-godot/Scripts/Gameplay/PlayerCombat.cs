@@ -370,6 +370,7 @@ public partial class PlayerCombat : Node
         if (sk.Target == "kendi")
         {
             Client.UseSkill(sk.Id, 0);
+            KlibiBaslat(sk);
             return;
         }
         if (sk.Target == "dost" || sk.Target == "olu_dost")
@@ -381,6 +382,7 @@ public partial class PlayerCombat : Node
                 return;
             }
             Client.UseSkill(sk.Id, ally ? t.EntityId : 0);
+            KlibiBaslat(sk);
             return;
         }
         bool needsTarget = sk.Area != "kendi_cevresi"; // hasar ve zayıflatma: seçili düşman
@@ -407,6 +409,19 @@ public partial class PlayerCombat : Node
             return;
         }
         Client.UseSkill(sk.Id, t?.EntityId ?? 0);
+        KlibiBaslat(sk);
+    }
+
+    /// Skill isteği gönderilince kendi karakterimizde klip hemen başlar (yalnız görsel; sunucunun "skill başladı"
+    /// haberi ve vuruşu gelince aynı klip baştan başlamaz). Sunucunun reddedeceği bilinen durumda başlatılmaz:
+    /// MP yetmiyor, sersem, donmuş ya da susturulmuş (bunlardan kurtaran Demir İrade sunucu haberiyle oynar).
+    void KlibiBaslat(SkillDef sk)
+    {
+        var me = Client.Me;
+        if (me == null || me.Dead || me.Mp < GameDB.SkillMp(sk)) return;
+        foreach (var e in me.Effects)
+            if (e == "sersem" || e == "don" || e == "susturma") return;
+        LocalPlayer.Instance?.View?.PlaySkill(sk.Id);
     }
 
     // ---------------- Yere atılan büyüler ----------------
@@ -474,6 +489,7 @@ public partial class PlayerCombat : Node
         if (CooldownLeft(sk.Id) > 0) return;
         Client.UseSkillAt(sk.Id, AimPoint.X, AimPoint.Z);
         LocalPlayer.Instance?.FaceTowards(AimPoint);
+        KlibiBaslat(sk);
         _castSkill = sk;
         _castPoint = AimPoint;
         CancelAim();
@@ -683,6 +699,7 @@ public partial class PlayerCombat : Node
             if (sk != null && InRange(Target, sk.Range))
             {
                 Client.UseSkill(sk.Id, TargetId);
+                KlibiBaslat(sk);
                 _pendingSkill = null;
             }
         }

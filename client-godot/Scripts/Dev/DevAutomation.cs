@@ -29,6 +29,9 @@
 //               durma, saldırı, yakın planlar ve standart silahın boyanmış hali
 //   --yaylar: sunucusuz; Okçu yolunun yer tutucu yayı (Silahlar/yay_yer_tutucu.glb) Çeviklerin elinde (0.75.0)
 //   --yeni-silahlar: sunucusuz; kendi renkli Meshy silahları (kilic_*, hancer_*, asa_*, topuz_*, balta_*, pala) sınıfların elinde
+//   --skill-zamanlama: sunucusuz; skill klibinin vuruş anı (CharacterView.VurusAni), aynı kullanımda tekrar istenince
+//                (tuş, "skill başladı" haberi, vuruş) klibin baştan başlamaması, klipsiz buff'ın savuruş oynatmaması,
+//                eskiden hiç oynamayan buff/hareket kliplerinin oynaması (0.115.0)
 //   --skill-animasyon: sunucusuz; 4 sınıf × insan/elf, yetenekler.yaml → anim: yazılı her klip (Animasyonlar/*.glb)
 //                vuruş anında donmuş: önden, yandan ve üst gövde yakın planı; --sinif=savasci,cevik ile daralt
 //   --silah-ikon: sunucusuz; server/data/esyalar.yaml'daki "model:" yazılı her eşyanın ikonunu 3B modelinden
@@ -138,6 +141,7 @@ public partial class DevAutomation : Node
             if (a == "--yaylar") { await BowLineup(); return; }
             if (a == "--silah-ikon") { await WeaponIcons(); return; }
             if (a == "--skill-animasyon") { await SkillAnimTest(); return; }
+            if (a == "--skill-zamanlama") { await SkillZamanlamaTest(); return; }
             if (a == "--isilti") { await AuraLineup(); return; }
             if (a == "--isilti-kademe") { await AuraLevels(); return; }
             if (a == "--efekt") { await RevealShowcase(); return; }
@@ -4261,6 +4265,99 @@ public partial class DevAutomation : Node
             }
         if (x1 < 0) return 0;
         return (float)((x1 - x0 + 1) * (y1 - y0 + 1)) / (W * H);
+    }
+
+    /// --skill-zamanlama (0.115.0): skill klibi tuşa basınca başlar, sunucunun "skill başladı" haberi ve vuruş olayı aynı
+    /// klibi yeniden başlatmaz, vuruş anı bilinir (hasar yazısı oraya ertelenir); buff/hareket klipleri oynar.
+    async Task SkillZamanlamaTest()
+    {
+        await Wait(0.5);
+        GameUI.Instance.Visible = false;
+        // Sahte oyun verisi: yetenekler.yaml'dan kod, sınıf, tür, anim.
+        var data = new GameData { GlobalCooldownMs = 1000 };
+        string yaml = ProjectSettings.GlobalizePath("res://") + "../server/data/yetenekler.yaml";
+        SkillDef cur = null;
+        foreach (var line in System.IO.File.ReadAllLines(yaml))
+        {
+            var t = line.Trim();
+            string Val(string k) => t.Substring(k.Length).Split('#')[0].Trim();
+            if (t.StartsWith("- kod:")) { cur = new SkillDef { Id = Val("- kod:") }; data.Skills.Add(cur); }
+            else if (cur == null) continue;
+            else if (t.StartsWith("tur:")) cur.Kind = Val("tur:");
+            else if (t.StartsWith("anim:")) cur.Anim = Val("anim:");
+        }
+        GameDB.Onizleme = data;
+        var stage = new Node3D { Name = "Vitrin", Position = new Vector3(0, 400, 0) };
+        GetTree().Root.AddChild(stage);
+        stage.AddChild(new MeshInstance3D
+        {
+            Mesh = new PlaneMesh { Size = new Vector2(30, 30), Material = new StandardMaterial3D { AlbedoColor = new Color(0.36f, 0.42f, 0.30f) } },
+        });
+        var cam = new Camera3D { Fov = 40, Position = new Vector3(0, 1.2f, 5.5f) };
+        stage.AddChild(cam);
+        cam.LookAt(stage.Position + new Vector3(0, 1f, 0));
+        cam.MakeCurrent();
+        int hata = 0;
+        void Bak(bool ok, string ne)
+        {
+            GD.Print($"[OTO-TEST] {(ok ? "tamam" : "HATA")}: {ne}");
+            if (!ok) hata++;
+        }
+        var v = new CharacterView { Name = "savasci" };
+        stage.AddChild(v);
+        v.Setup(CharacterClass.ClassWarrior, Faction.First);
+        var ap = (AnimationPlayer)v.FindChildren("*", "AnimationPlayer", true, false)[0];
+        await Wait(1.5);
+
+        // 1) Yarma: tuşa basış → vuruş anı ~0,2 sn sonra; haber ve vuruş gelince klip baştan başlamaz.
+        v.PlaySkill("yarma");
+        double t0 = CharacterView.Saat, vur = v.VurusAni("yarma");
+        Bak(ap.CurrentAnimation == "skill/yarma", $"Yarma klibi oynuyor ({ap.CurrentAnimation})");
+        Bak(vur - t0 > 0.1 && vur - t0 < 0.45, $"Yarma vuruş anı basıştan {vur - t0:0.00} sn sonra (0,1-0,45)");
+        await Wait(0.1);
+        double pos = ap.CurrentAnimationPosition;
+        v.PlaySkill("yarma");   // sunucunun "skill başladı" haberi
+        v.PlaySkill("yarma");   // vuruş olayı
+        Bak(ap.CurrentAnimationPosition >= pos - 0.001, $"haber ve vuruş klibi baştan başlatmadı ({pos:0.00} → {ap.CurrentAnimationPosition:0.00})");
+        Bak(v.VurusAni("guclu_darbe") == 0, "başka skill'in vuruş anı yok");
+        await Wait(0.5);
+        Bak(v.VurusAni("yarma") == 0, "vuruş anı geçince 0");
+        await Wait(1.5);
+
+        // 2) Savaş Narası (buff): eskiden sunucu olayı olmadığı için hiç oynamıyordu; haberle oynar.
+        v.PlaySkill("savas_narasi");
+        Bak(ap.CurrentAnimation == "skill/nara", $"Savaş Narası klibi oynuyor ({ap.CurrentAnimation})");
+        await Wait(0.35);
+        await Shot("savasci_nara");
+        await Wait(1.5);
+
+        // 3) Kalkan Duruşu: klibi yok, güçlendirme: kılıç savuruşu oynamamalı.
+        string once = ap.CurrentAnimation;
+        v.PlaySkill("kalkan_durusu");
+        Bak(ap.CurrentAnimation == once, $"klipsiz Kalkan Duruşu savuruş oynatmadı ({once} → {ap.CurrentAnimation})");
+        v.QueueFree();
+
+        // 4) Diğer sınıfların eskiden oynamayan klipleri: Gölgeye Karış, Mana Kalkanı, Işınlanma, Kutsama.
+        foreach (var (cls, skill, clip, ad) in new[] {
+            (CharacterClass.ClassRogue, "golgeye_karis", "comelme", "cevik_golgeye_karis"),
+            (CharacterClass.ClassMage, "mana_kalkani", "kalkan", "buyucu_mana_kalkani"),
+            (CharacterClass.ClassMage, "isinlanma", "meteor", "buyucu_isinlanma"),
+            (CharacterClass.ClassPriest, "kutsama", "sifa", "saglikci_kutsama") })
+        {
+            var w = new CharacterView { Name = ad };
+            stage.AddChild(w);
+            w.Setup(cls, Faction.Second);
+            var ap2 = (AnimationPlayer)w.FindChildren("*", "AnimationPlayer", true, false)[0];
+            await Wait(1.2);
+            w.PlaySkill(skill);
+            Bak(ap2.CurrentAnimation == "skill/" + clip, $"{skill} → skill/{clip} ({ap2.CurrentAnimation})");
+            await Wait(0.3);
+            await Shot(ad);
+            w.QueueFree();
+            await Wait(0.2);
+        }
+        GD.Print(hata == 0 ? "[OTO-TEST] BAŞARILI" : $"[OTO-TEST] HATA ({hata})");
+        GetTree().Quit(hata == 0 ? 0 : 1);
     }
 
     /// --skill-animasyon: Mixamo skill klipleri (0.82.0). Her sınıfın insan ve elf karakteri yan yana; yetenekler.yaml'da

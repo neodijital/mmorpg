@@ -194,6 +194,19 @@ func (w *World) emitArrow(p *Player, skill string, x, z float32, target uint32) 
 	})
 }
 
+// emitCast: bir skill kullanıldı ya da iksir içildi (yalnız görsel; istemci klibi ve iksir efektini başlatır).
+// Kullananın kendisi dahil çevredeki oyunculara bu tick'in sonunda gider.
+func (w *World) emitCast(p *Player, skill, item string) {
+	ev := &pb.SkillCast{CasterId: p.ID, SkillId: skill, ItemId: item}
+	w.grid.ForEachNear(p.inst, p.X, p.Z, viewRadiusCells, func(e *Entity) {
+		if e.Kind == KindPlayer {
+			if op := w.players[e.ID]; op != nil && op.conn != nil {
+				op.pendingCasts = append(op.pendingCasts, ev)
+			}
+		}
+	})
+}
+
 // ---- Can, ölüm, dirilme ----
 
 func (w *World) damagePlayer(p *Player, amount int32, now time.Time) {
@@ -493,6 +506,7 @@ func (w *World) spendSkill(p *Player, sk *gamedata.Skill, now time.Time) {
 	}
 	p.lastCombat = now
 	p.stateDirty = true
+	w.emitCast(p, sk.Kod, "")
 	if p.conn != nil {
 		p.conn.Send(&pb.Envelope{Payload: &pb.Envelope_SkillUsed{SkillUsed: &pb.SkillUsed{
 			SkillId: sk.Kod, CooldownMs: int32(cd.Milliseconds())}}})

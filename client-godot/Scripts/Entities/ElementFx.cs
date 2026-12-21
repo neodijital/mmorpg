@@ -17,6 +17,24 @@ public static class ElementFx
     static float Carpan => GraphicsQuality.P.Efekt;
     static int N(float n) => Mathf.Max(2, Mathf.RoundToInt(n * Carpan));
 
+    // ------------------------------------------------------------ telefon bütçesi
+    //
+    // Kendi efektimiz ve bize gelen vuruşun efekti her zaman çizilir. Başkalarının efekti: kendimizden UzakSinir
+    // metreden uzaksa hiç, ekranda AzamiEfekt kadar efekt oynuyorsa yenisi çizilmez (yalnız hasar yazısı kalır).
+    // Yol haritası: "Animasyon eksikleri ve skill efektleri" belgesi, Telefon bütçesi.
+
+    public const int AzamiEfekt = 24;
+    public const float UzakSinir = 25f;
+
+    /// Bu efekt çizilsin mi. benim: kendi skill'imiz ya da bize gelen vuruş; yer: efektin dünyadaki yeri.
+    public static bool Cizilsin(bool benim, Vector3 yer)
+    {
+        if (benim) return true;
+        if (FxOmur.Aktif >= AzamiEfekt) return false;
+        var me = LocalPlayer.Instance;
+        return me == null || me.GlobalPosition.DistanceSquaredTo(yer) <= UzakSinir * UzakSinir;
+    }
+
     /// Mermi hızı (m/sn).
     const float MermiHizi = 24f;
 
@@ -690,6 +708,11 @@ public partial class FxOmur : Node3D
     public float Sure = 1f;
     public Action<FxOmur, float> Tik;
     float _t;
+
+    /// Ekranda o an oynayan efekt sayısı (ElementFx.Cizilsin bütçesi).
+    public static int Aktif { get; private set; }
+    public override void _EnterTree() => Aktif++;
+    public override void _ExitTree() => Aktif--;
 
     public override void _Process(double delta)
     {
