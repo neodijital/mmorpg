@@ -96,8 +96,9 @@ Deneme: `--oto-test --giyim-vitrin=kask:kask_gumus_migfer,zirh:zirh_gumus_plaka,
 
 Sınıfa/ırka özel model: eşyanın modeli `m` ise önce `Giyim/m_<sınıf>_<ırk>.glb`, sonra `m_<sınıf>.glb`, sonra
 `m_<ırk>.glb`, en son `m.glb` yüklenir (`CharacterGear.LoadGear`). Savaşçı Gümüş Plaka Zırh: `zirh_kara_plaka_savasci.glb`
-(Tripo Studio text_to_model HD v3.1, 25 kredi; tek parça tam zırhlı şövalye, miğfer/eldiven/çizme dahil). İnsan ve elf
-aynı dosyayı kullanır (iki iskelet çok yakın); diğer sınıflar parçalı `zirh_kara_plaka.glb`'yi giyer.
+(Tripo Studio text_to_model HD v3.1, 25 kredi; tek parça tam zırhlı şövalye, miğfer/eldiven/çizme dahil). Elf kendi
+tasarımını giyer: `zirh_kara_plaka_savasci_elf.glb` (ince, yaprak işlemeli, kanatlı elf miğferi; 25 kredi). Diğer sınıflar
+parçalı `zirh_kara_plaka.glb`'yi giyer.
 
 Tam zırhın miğfer (Head kemiği; boyunluk kalır), eldiven (el/parmak) ve çizme (ayak/parmak) bölgesi yalnız o yuvada
 AYNI setin parçası takılıyken görünür (`kask_kara_plaka` ↔ `zirh_kara_plaka`: tür önekinden sonraki ad aynı). Yuva boşsa
@@ -105,7 +106,7 @@ o bölge zırhtan kesilir, karakterin kendi başı/eli/ayağı görünür; başk
 Aynı setin ayrı parçası (kask_kara_plaka...) tam zırh takılıyken gizlenir.
 
 Üretim: `tripo_karakter.py -- <fbx> <basecolor> statik.glb 12000 1.85 {"don_z":-90,"kopuk_esik":0}` →
-`iskelet_aktar.py -- <68c95b6^ savasci_elf.glb> statik.glb eklemler/zirh_kara_plaka_savasci.json out.glb Idle 0`
+`iskelet_aktar.py -- <68c95b6^ savasci_elf.glb> statik.glb eklemler/zirh_kara_plaka_savasci[_elf].json out.glb Idle 0`
 (eklemler önden 0,1 m ızgaralı Cycles render'ından). Deneme: `--giyim-vitrin=zirh:zirh_kara_plaka` (yalnız zırh: baş,
 el, ayak çıplak), `kask:kask_kara_plaka,zirh:zirh_kara_plaka` (miğferli) ve dört parça (tam).
 
