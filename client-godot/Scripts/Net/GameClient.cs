@@ -354,8 +354,9 @@ namespace Mmo.Net
         public async Task<MarketListResponse> MarketListAsync(int slot, int count, long price) =>
             (await GameRequest(new Envelope { MarketListReq = new MarketListRequest { Slot = slot, Count = count, Price = price } })).MarketListResp;
 
-        public async Task<MarketBuyResponse> MarketBuyAsync(long id) =>
-            (await GameRequest(new Envelope { MarketBuyReq = new MarketBuyRequest { ListingId = id } })).MarketBuyResp;
+        /// count: kaç tane (0 = hepsi).
+        public async Task<MarketBuyResponse> MarketBuyAsync(long id, int count = 0) =>
+            (await GameRequest(new Envelope { MarketBuyReq = new MarketBuyRequest { ListingId = id, Count = count } })).MarketBuyResp;
 
         public async Task<MarketCancelResponse> MarketCancelAsync(long id) =>
             (await GameRequest(new Envelope { MarketCancelReq = new MarketCancelRequest { ListingId = id } })).MarketCancelResp;

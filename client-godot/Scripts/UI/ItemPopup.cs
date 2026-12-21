@@ -83,6 +83,11 @@ public partial class ItemPopup : PanelContainer
         _countBox.AddChild(_total);
     }
 
+    /// Oto-test: adet kutusuna n yaz.
+    public void DevSetCount(int n) => SetCount(n);
+    /// Oto-test: "N Al" düğmesine bas.
+    public void DevPressBuy() => _buyBtn?.EmitSignal(BaseButton.SignalName.Pressed);
+
     int MaxAffordable() => _unit <= 0 ? _countMax : (int)Math.Clamp(_have / _unit, 1, _countMax);
 
     void SetCount(int n)
@@ -110,9 +115,9 @@ public partial class ItemPopup : PanelContainer
 
     /// Yığılan eşyayı alırken adet sorar: adet kutusu (−/+, 10/50/100, en çok), canlı toplam fiyat ve "N Al".
     /// unit: tanesinin fiyatı, have: elindeki para/puan, currency: "Gold" ya da "puan", max: bir seferde en çok.
-    public void ShowCount(string itemId, long unit, long have, string currency, int max, Action<int> buy, string footer = null)
+    public void ShowCount(string itemId, long unit, long have, string currency, int max, Action<int> buy, string footer = null, int plus = 0)
     {
-        Show(itemId, 1, Array.Empty<(string, Action)>(), 0, footer ?? "", false);
+        Show(itemId, 1, Array.Empty<(string, Action)>(), plus, footer ?? "", false);
         (_unit, _have, _currency, _countMax, _onBuy) = (unit, have, currency, Math.Max(1, max), buy);
         _countBox.Visible = true;
         // "Vazgeç"in önüne "Al" düğmesi.

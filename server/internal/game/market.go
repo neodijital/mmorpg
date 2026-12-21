@@ -187,50 +187,81 @@ func (w *World) handleMarketSearch(p *Player, seq uint32, req *pb.MarketSearchRe
 	w.marketResp(p, seq, &pb.Envelope{Payload: &pb.Envelope_MarketSearchResp{MarketSearchResp: resp}})
 }
 
+// marketPartial, bir ilandan n tane alınabilir mi ve kaça. Kısmi alım (n < adet) yalnız fiyat adede tam
+// bölünüyorsa olur (tane fiyatı tam sayı); hepsini almak her ilanda olur. 0 = hepsi.
+func marketPartial(l *store.Listing, n int) (count int, cost int64, ok bool) {
+	if n <= 0 || n == l.Count {
+		return l.Count, l.Price, true
+	}
+	if n > l.Count || l.Price%int64(l.Count) != 0 {
+		return 0, 0, false
+	}
+	return n, l.Price / int64(l.Count) * int64(n), true
+}
+
 func (w *World) handleMarketBuy(p *Player, seq uint32, req *pb.MarketBuyRequest) {
 	l := w.market[req.ListingId]
-	switch {
-	case l == nil || time.Now().After(l.ExpiresAt):
+	if l == nil || time.Now().After(l.ExpiresAt) {
 		w.marketResp(p, seq, buyResp(pb.ResultCode_ERR_NOT_FOUND, "bu ilan artık yok"))
 		return
+	}
+	n, cost, ok := marketPartial(l, int(req.Count))
+	switch {
 	case l.SellerCharID == p.char.ID:
 		w.marketResp(p, seq, buyResp(pb.ResultCode_ERR_BAD_REQUEST, "kendi ilanını alamazsın; iptal edebilirsin"))
 		return
-	case p.gold < l.Price:
+	case !ok && int(req.Count) > l.Count:
+		w.marketResp(p, seq, buyResp(pb.ResultCode_ERR_BAD_REQUEST, fmt.Sprintf("bu ilanda %d tane var", l.Count)))
+		return
+	case !ok:
+		w.marketResp(p, seq, buyResp(pb.ResultCode_ERR_BAD_REQUEST, "bu ilan yalnız toptan satılır"))
+		return
+	case p.gold < cost:
 		w.marketResp(p, seq, buyResp(pb.ResultCode_ERR_NOT_ENOUGH_GOLD, "yeterli Gold yok"))
 		return
-	case !p.inv.Space(w.data, []gamedata.ItemCount{{Item: l.ItemID, Count: l.Count}}):
+	case !p.inv.Space(w.data, []gamedata.ItemCount{{Item: l.ItemID, Count: n}}):
 		w.marketResp(p, seq, buyResp(pb.ResultCode_ERR_INVENTORY_FULL, "envanterinde yer yok"))
 		return
 	}
-	delete(w.market, l.ID)
-	p.gold -= l.Price
-	p.inv.AddPlus(w.data, l.ItemID, l.Count, l.Plus)
+	all := n == l.Count
+	p.gold -= cost
+	p.inv.AddPlus(w.data, l.ItemID, n, l.Plus)
 	p.invDirty, p.stateDirty = true, true
-	tax := marketTax(w.data.Genel.Pazar, l.Price)
-	earn := l.Price - tax
+	tax := marketTax(w.data.Genel.Pazar, cost)
+	earn := cost - tax
 	op := &store.MarketOp{
-		DeleteListings: []int64{l.ID},
 		Sales: []store.Sale{{ListingID: l.ID, SellerCharID: l.SellerCharID, BuyerCharID: p.char.ID,
-			ItemID: l.ItemID, Count: l.Count, Plus: l.Plus, Price: l.Price, Tax: tax}},
+			ItemID: l.ItemID, Count: n, Plus: l.Plus, Price: cost, Tax: tax}},
 		Chars: []*store.Character{w.snapshot(p)},
 	}
+	if all {
+		delete(w.market, l.ID)
+		op.DeleteListings = []int64{l.ID}
+	} else {
+		l.Count -= n
+		l.Price -= cost
+		op.UpdateListings = []store.ListingQty{{ID: l.ID, Count: l.Count, Price: l.Price}}
+	}
 	itemName := plusName(w.data.Items[l.ItemID].Ad, l.Plus)
+	left := ""
+	if !all {
+		left = fmt.Sprintf(", ilanda %d tane kaldı", l.Count)
+	}
 	if seller := w.byChar[l.SellerCharID]; seller != nil {
 		seller.gold += earn
 		seller.stateDirty = true
 		op.Chars = append(op.Chars, w.snapshot(seller))
-		w.sendSystem(seller, fmt.Sprintf("Pazarda %d × %s satıldı: +%d Gold (vergi %d)", l.Count, itemName, earn, tax))
+		w.sendSystem(seller, fmt.Sprintf("Pazarda %d × %s satıldı: +%s Gold (vergi %s)%s", n, itemName, groupDigits(earn), groupDigits(tax), left))
 	} else {
 		op.Deliveries = []store.Delivery{{CharacterID: l.SellerCharID, Gold: earn,
-			Reason: fmt.Sprintf("Pazarda %d × %s satıldı (vergi %d)", l.Count, itemName, tax)}}
+			Reason: fmt.Sprintf("Pazarda %d × %s satıldı (vergi %d)", n, itemName, tax)}}
 	}
 	w.saver.Market(op)
 	w.syncStall(l.SellerCharID)
 	if w.notable(l.ItemID, l.Plus) {
 		w.tradeChat(w.data.Genel.Pazar.Alan.Ad, fmt.Sprintf("%s, %s tezgâhından %s aldı!", p.Name, l.SellerName, itemName), l.ItemID)
 	}
-	w.marketResp(p, seq, buyResp(pb.ResultCode_OK, fmt.Sprintf("%d × %s aldın (−%d Gold)", l.Count, itemName, l.Price)))
+	w.marketResp(p, seq, buyResp(pb.ResultCode_OK, fmt.Sprintf("%d × %s aldın (−%s Gold)", n, itemName, groupDigits(cost))))
 }
 
 func (w *World) handleMarketCancel(p *Player, seq uint32, req *pb.MarketCancelRequest) {
