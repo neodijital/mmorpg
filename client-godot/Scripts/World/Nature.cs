@@ -191,7 +191,7 @@ public static class Nature
             Saturation = 0.22f, PathBright = 0.70f,
             TexRock = "cliff_side.jpg", TileRock = 11f, RockTint = new Color(0.46f, 0.42f, 0.40f), RockHeight = 12f,
             TileA = 7f, TileB = 8f, BAmount = 0.35f, Tint = new Color(0.70f, 0.65f, 0.61f), PathWidth = 6f,
-            Water = 0.3f, WaterColor = new Color(1.0f, 0.36f, 0.06f), WaterGlow = 1.8f,
+            Water = 0.28f, WaterColor = new Color(1.0f, 0.36f, 0.06f), WaterGlow = 1.8f,   // Water: sunucu lav.go lavMiktar ile aynı
             DecorTint = new Color(0.40f, 0.36f, 0.34f),
             Palette = { ["Wood"] = C("#2a2220"), ["Green"] = C("#3a3530"), ["DarkGreen"] = C("#2c2824"), ["Rock"] = C("#2c2826") },
             Count = 1000, Groves = 22, GroveRadius = 22f, GroveShare = 0.45f,

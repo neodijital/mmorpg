@@ -135,8 +135,12 @@ ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm) {
 		// İlk katman eşiğe (kıyı şeridiyle) yetişemiyorsa öbür ikisi hesaplanmaz: Kül zemininin çoğunda tek vnoise.
 		if (water_glow > 0.0) {
 			w = vnoise(p * 0.012) * 0.6 - clamp(wy, -2.5, 3.0) * 0.04;
-			if (w + 0.4 > 1.0 - water_amount - 0.03)
+			if (w + 0.4 > 1.0 - water_amount - 0.03) {
 				w += vnoise(p * 0.03 + 3.1) * 0.28 + vnoise(p * 0.11 + 5.3) * 0.12;
+				// Kıyıyı girintili çıkıntılı yapan ince katman (~2 m, ±0,015): göller yuvarlak leke gibi durmasın.
+				// Sunucu (lav.go) ve Nature.cs bunu hesaplamaz; payları (lavEsik 0,04, süs 0,08) bu farkı karşılar.
+				w += (vnoise(p * 0.45 + 11.0) - 0.5) * 0.03;
+			}
 		}
 		// Lav yolun dibine dizilmesin: yol vadide kaldığı için gölcükler yol boyunca sıralanıyordu. Yola yaklaştıkça
 		// eşik yükselir, gölcük kendi kenarıyla küçülüp kaybolur (kesik görünmez). Yol mesafesi aşağıdaki yol bloğuyla aynı.
@@ -148,15 +152,18 @@ ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm) {
 			w -= (1.0 - smoothstep(path_width * 0.5 + 3.0, path_width * 0.5 + 12.0, d)) * 0.2;
 		}
 		// Lavın kenarı dar ve net (soğumuş kabuk çizgisi); su kenarı eskisi gibi yumuşak.
-		float bant = water_glow > 0.0 ? 0.012 : 0.05;
+		// Lavda bant ekrandaki değişime göre (fwidth): küçük gölde gürültü tepesi yassı olduğundan sabit bant bütün gölü
+		// yarı saydam, bulanık bir lekeye çeviriyordu (21.12.2026). Böyle kenar her gölde 1-2 piksel net.
+		float bant = water_glow > 0.0 ? max(fwidth(w) * 1.5, 0.0015) : 0.05;
 		float mw = smoothstep(1.0 - water_amount, 1.0 - water_amount + bant, w);
 		float shore = smoothstep(1.0 - water_amount - (water_glow > 0.0 ? 0.03 : 0.07), 1.0 - water_amount, w);
 		z.m_su = mw;
 		col *= 1.0 - shore * 0.45;                        // ıslak, koyu kenar
-		col = mix(col, water_color * (0.9 + nSmall * 0.2), mw);
+		// Lavın kendi rengi (kabuk, akkor) zemin.gdshader'da; burada kıyıdaki ara piksel turuncu çizgi olmasın diye kara kabuk.
+		col = mix(col, water_glow > 0.0 ? vec3(0.03, 0.026, 0.024) : water_color * (0.9 + nSmall * 0.2), mw);
 		if (water_glow > 0.0) {
 			lava = mw;
-			z.lava_ic = smoothstep(1.0 - water_amount - 0.02, 1.0 - water_amount + 0.3, w);
+			z.lava_ic = smoothstep(1.0 - water_amount, 1.0 - water_amount + 0.07, w);
 			z.lava_kiyi = shore * (1.0 - mw);
 		}
 		rough = mix(rough, 0.45, mw * mw);
