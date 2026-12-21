@@ -62,6 +62,7 @@ public partial class CharacterView
     class GearPiece
     {
         public string ItemId = "";
+        public string Model = "";
         public int Plus;
         public readonly List<Node> Nodes = new List<Node>();
     }
@@ -101,6 +102,8 @@ public partial class CharacterView
         _gearBody = null;
         _bodyMeshes.Clear();
         _bodyHidden = false;
+        _bodyTrim = 0;
+        _bodyOrig.Clear();
         _gearSkel = Model == null ? null : FindNode<Skeleton3D>(Model);
         if (_gearSkel == null) return;
         CollectBodyMeshes(Model);
@@ -139,6 +142,7 @@ public partial class CharacterView
             _gear[kv.Key] = piece;
             var item = GameDB.Item(kv.Value.id);
             if (item == null || string.IsNullOrEmpty(item.Model)) continue;
+            piece.Model = item.Model;
             var scene = LoadFirst(GearDir + item.Model);
             if (scene == null) continue;
             AttachGear(kv.Key, item.Model, scene, piece);
@@ -160,6 +164,104 @@ public partial class CharacterView
             foreach (var m in _bodyMeshes)
                 if (IsInstanceValid(m)) m.Visible = !hide;
         }
+        // İç giysisiyle gelen zırh (CoversBody): karakterin kendi kıyafeti zırhın arasından görünmesin diye gövdeden yalnız
+        // baş ve boyun kalır; eldiven takılı değilse eller, çizme takılı değilse ayaklar da kalır.
+        int mask = 0;
+        if (!hide && armor != null && armor.Nodes.Count > 0 && CoversBody.Contains(armor.Model))
+        {
+            mask = KeepHead;
+            if (!Worn(EquipSlot.EquipGloves)) mask |= KeepHands;
+            if (!Worn(EquipSlot.EquipBoots)) mask |= KeepFeet;
+        }
+        if (mask == _bodyTrim) return;
+        _bodyTrim = mask;
+        foreach (var m in _bodyMeshes)
+        {
+            if (!IsInstanceValid(m)) continue;
+            if (!_bodyOrig.TryGetValue(m, out var orig)) _bodyOrig[m] = orig = m.Mesh as ArrayMesh;
+            if (orig == null || m.Skin == null) continue;
+            m.Mesh = mask == 0 ? orig : TrimmedBody(orig, m.Skin, _gearSkel, mask);
+        }
+    }
+
+    bool Worn(EquipSlot slot) => _gear.TryGetValue(slot, out var p) && p.Nodes.Count > 0;
+
+    /// Kendi iç giysisiyle gelen (gövdeyi baştan ayağa saran) parçalı zırhlar.
+    static readonly HashSet<string> CoversBody = new HashSet<string> { "zirh_kara_plaka" };
+
+    const int KeepHead = 1, KeepHands = 2, KeepFeet = 4;
+    int _bodyTrim;
+    readonly Dictionary<MeshInstance3D, ArrayMesh> _bodyOrig = new Dictionary<MeshInstance3D, ArrayMesh>();
+    static readonly Dictionary<(ulong, int), ArrayMesh> TrimCache = new Dictionary<(ulong, int), ArrayMesh>();
+
+    /// Gövde mesh'inin, köşesi en çok "tutulan" kemiklere (baş/boyun, eller, ayaklar) bağlı üçgenlerinden oluşan kopyası.
+    static ArrayMesh TrimmedBody(ArrayMesh orig, Skin skin, Skeleton3D skel, int mask)
+    {
+        var key = (orig.GetInstanceId(), mask);
+        if (TrimCache.TryGetValue(key, out var cached)) return cached;
+        var keepBind = new bool[skin.GetBindCount()];
+        for (int i = 0; i < keepBind.Length; i++)
+        {
+            string name = skin.GetBindName(i);
+            int bi = skin.GetBindBone(i);
+            if (string.IsNullOrEmpty(name) && bi >= 0 && skel != null) name = skel.GetBoneName(bi);
+            name = Norm(name ?? "");
+            bool head = name.Contains("head") || name.Contains("neck") || name.Contains("hair") || name.Contains("eye") || name.Contains("jaw");
+            bool hand = name.Contains("hand") || name.Contains("thumb") || name.Contains("index") || name.Contains("middle") ||
+                        name.Contains("ring") || name.Contains("pinky");
+            bool foot = name.Contains("foot") || name.Contains("toe");
+            keepBind[i] = (head && (mask & KeepHead) != 0) || (hand && (mask & KeepHands) != 0) || (foot && (mask & KeepFeet) != 0);
+        }
+        var mesh = new ArrayMesh();
+        for (int b = 0; b < orig.GetBlendShapeCount(); b++) mesh.AddBlendShape(orig.GetBlendShapeName(b));
+        mesh.BlendShapeMode = orig.BlendShapeMode;
+        for (int s = 0; s < orig.GetSurfaceCount(); s++)
+        {
+            var arr = orig.SurfaceGetArrays(s);
+            var verts = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+            var bv = arr[(int)Mesh.ArrayType.Bones];
+            var wv = arr[(int)Mesh.ArrayType.Weights];
+            var keepV = new bool[verts.Length];
+            if (bv.VariantType == Variant.Type.PackedInt32Array && wv.VariantType == Variant.Type.PackedFloat32Array && verts.Length > 0)
+            {
+                var bo = bv.AsInt32Array();
+                var w = wv.AsFloat32Array();
+                int per = bo.Length / verts.Length;
+                for (int v = 0; v < verts.Length; v++)
+                {
+                    int best = 0;
+                    for (int k = 1; k < per; k++) if (w[v * per + k] > w[v * per + best]) best = k;
+                    int bind = bo[v * per + best];
+                    keepV[v] = bind >= 0 && bind < keepBind.Length && keepBind[bind];
+                }
+            }
+            var idxV = arr[(int)Mesh.ArrayType.Index];
+            int[] idx = idxV.VariantType == Variant.Type.PackedInt32Array ? idxV.AsInt32Array() : null;
+            if (idx == null || idx.Length == 0)
+            {
+                idx = new int[verts.Length];
+                for (int i = 0; i < idx.Length; i++) idx[i] = i;
+            }
+            var kept = new List<int>(idx.Length);
+            if (orig.SurfaceGetPrimitiveType(s) == Mesh.PrimitiveType.Triangles)
+            {
+                for (int t = 0; t + 2 < idx.Length; t += 3)
+                    if (keepV[idx[t]] || keepV[idx[t + 1]] || keepV[idx[t + 2]])
+                    {
+                        kept.Add(idx[t]); kept.Add(idx[t + 1]); kept.Add(idx[t + 2]);
+                    }
+            }
+            else kept.AddRange(idx);
+            if (kept.Count == 0) { kept.Add(0); kept.Add(0); kept.Add(0); }   // yüzey sırası (malzemeler) bozulmasın
+            arr[(int)Mesh.ArrayType.Index] = kept.ToArray();
+            var shapes = new Godot.Collections.Array<Godot.Collections.Array>();
+            foreach (var sh in orig.SurfaceGetBlendShapeArrays(s)) shapes.Add(sh);
+            var flags = (Mesh.ArrayFormat)((long)orig.SurfaceGetFormat(s) & (long)Mesh.ArrayFormat.FlagUse8BoneWeights);
+            mesh.AddSurfaceFromArrays(orig.SurfaceGetPrimitiveType(s), arr, shapes, null, flags);
+            mesh.SurfaceSetMaterial(s, orig.SurfaceGetMaterial(s));
+        }
+        TrimCache[key] = mesh;
+        return mesh;
     }
 
     /// Yuvanın soket adı (eldiven ve çizme iki soketli: sol ve sağ).
@@ -367,6 +469,8 @@ public partial class CharacterView
         ("hips", "spine02"), ("spine02", "spine01"), ("spine01", "spine"), ("spine", "neck"), ("neck", "head"),
         ("leftshoulder", "leftarm"), ("leftarm", "leftforearm"), ("rightshoulder", "rightarm"), ("rightarm", "rightforearm"),
         ("leftupleg", "leftleg"), ("rightupleg", "rightleg"),
+        // İç giysinin kolu bileğe, paçası ayak bileğine iner: önkol ve baldır da bükülsün.
+        ("leftforearm", "lefthand"), ("rightforearm", "righthand"), ("leftleg", "leftfoot"), ("rightleg", "rightfoot"),
     };
 
     static string Norm(string s) => s.ToLowerInvariant().Replace("mixamorig:", "").Replace(" ", "");
@@ -579,7 +683,7 @@ public partial class CharacterView
     public void DevAttachGear(EquipSlot slot, PackedScene scene, string model = "dev")
     {
         if (_sockets == null || scene == null) return;
-        var piece = new GearPiece { ItemId = "dev_" + slot };
+        var piece = new GearPiece { ItemId = "dev_" + slot, Model = model };
         _gear[slot] = piece;
         _gearWant[slot] = (piece.ItemId, 0);
         AttachGear(slot, model, scene, piece);
