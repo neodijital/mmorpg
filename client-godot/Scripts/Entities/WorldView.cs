@@ -149,10 +149,10 @@ public partial class WorldView : Node3D
     {
         if (!string.IsNullOrEmpty(k.ItemId))
         {
-            // İksir: içenin ayağının altında halka; can yeşil, mana mavi.
+            // İksir ya da SC: animasyon yok, içenin ayağının altında halka; can yeşil, mana mavi, SC altın.
             var it = GameDB.Item(k.ItemId);
             if (it != null && Govde(k.CasterId, myId, out var icen, out _) && ElementFx.Cizilsin(k.CasterId == myId, icen.GlobalPosition))
-                ElementFx.Iksir(icen, it.HealHp <= 0 && it.HealMp > 0);
+                ElementFx.Iksir(icen, it.HealHp <= 0 && it.HealMp > 0, it.Type == "sc");
             return;
         }
         PlayerView(k.CasterId, myId)?.PlaySkill(k.SkillId);
@@ -217,6 +217,8 @@ public partial class WorldView : Node3D
     void ShowCombat(CombatEvent c, uint myId)
     {
         OnCombat?.Invoke(c);
+        // Skill'siz iyileşme = can iksiri: saldırı hareketi yok, yazı hemen (efekti WorldUpdate.casts'tan).
+        if (c.Kind == CombatKind.Heal && string.IsNullOrEmpty(c.SkillId)) { ShowHit(c, myId); return; }
         PlayerView(c.AttackerId, myId)?.PlaySkill(c.SkillId); // skill'in kendi klibi (yetenekler.yaml → anim) yoksa olağan saldırı/büyü
         MonsterView(c.AttackerId)?.PlayAttack();
         Ertele(VurusBekle(c.AttackerId, c.SkillId, myId), () => ShowHit(c, myId));

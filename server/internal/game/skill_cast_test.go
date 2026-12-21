@@ -46,6 +46,20 @@ func TestSkillCastEvents(t *testing.T) {
 	if !has(p, "", mana) || !has(other, "", mana) {
 		t.Fatalf("%s içilince SkillCast (item_id) gitmeli", mana)
 	}
+	// SC (buff parşömeni): animasyonsuz ışıma için SkillCast.
+	var sc string
+	for kod, it := range w.data.Items {
+		if it.IsBuffScroll() {
+			sc = kod
+			break
+		}
+	}
+	p.inv.Slots[0] = Slot{ID: sc, Count: 1}
+	p.pendingCasts, other.pendingCasts = nil, nil
+	w.useBuffScroll(p, 0, w.data.Items[sc])
+	if !has(p, "", sc) || !has(other, "", sc) {
+		t.Fatalf("%s okununca SkillCast (item_id) gitmeli", sc)
+	}
 	// Reddedilen skill haber üretmez (bekleme dolmadı).
 	p.pendingCasts = nil
 	w.handleUseSkill(p, &pb.UseSkillRequest{SkillId: "savas_narasi"})

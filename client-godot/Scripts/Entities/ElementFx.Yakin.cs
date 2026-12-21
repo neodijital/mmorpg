@@ -90,12 +90,15 @@ public static partial class ElementFx
 
     static readonly Color IksirCan = new(0.35f, 1f, 0.45f);
     static readonly Color IksirMana = new(0.35f, 0.62f, 1f);
+    static readonly Color ScRengi = new(1f, 0.74f, 0.3f);
 
-    /// İksir içildi: içenin ayağının altında büyüyüp sönen halka, yukarı süzülen parçacıklar (0,7 sn). Karakterle yürür.
-    public static void Iksir(Node3D icen, bool mana)
+    /// Eşya kullanıldı (iksir ya da SC): içenin ayağının altında büyüyüp sönen halka, yukarı süzülen parçacıklar
+    /// (0,7 sn). Karakterle yürür. Animasyon yok, yalnız bu ışıma (Yavuz, 21.12). Renk: can iksiri yeşil, mana iksiri
+    /// mavi, SC altın.
+    public static void Iksir(Node3D icen, bool mana, bool sc = false)
     {
         if (!GodotObject.IsInstanceValid(icen)) return;
-        var c = mana ? IksirMana : IksirCan;
+        var c = sc ? ScRengi : mana ? IksirMana : IksirCan;
         var o = Kok(icen, new Vector3(0, 0.06f, 0), 0.9f, "Iksir", topLevel: false);
         var (halka, hm) = Pano(o, Vector2.One, c, BaseMaterial3D.BillboardModeEnum.Disabled, HalkaDoku());
         halka.RotationDegrees = new Vector3(-90, 0, 0);   // yere yatık
