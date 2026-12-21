@@ -1,11 +1,17 @@
 # Tripo Studio MCP'den iskeletli + hazır animasyonlu dışa aktarılan GLB -> telefon GLB (iskelet ve klipler korunur).
 # Mesh üçgen azaltılır (ağırlıklar korunur), doku 1024 px, kök düğümle döndürülüp boyuna ölçeklenir.
 # Klip adları Tripo hazırlarının adıyla kalır (idle, walk, run, slash, hit_to_body_01, fall); MonsterView.AnimAdlari eşler.
-# Kullanım: python canavar_rig.py -- <giris_cozulmus.glb> <cikti.glb> <ucgen> <boy_m> <dondur_derece> <ad> [onizleme.png]
+# Kullanım: python canavar_rig.py -- <giris_cozulmus.glb> <cikti.glb> <ucgen> <boy_m> <dondur_derece> <ad> [onizleme.png|-] [sert]
+# sert: eldeki sert eşya (kalkan, tahta) kemikler arasında harmanlanınca lastik gibi bükülür. "KEMIK:x>0.3" ya da
+#   "KEMIK:x<-0.3" (birden çoksa ; ile): Tripo'nun içe aktarılmış koordinatında (boy ~1, ölçeklemeden önce) eşiği geçen
+#   köşelerin bütün ağırlığı tek kemiğe verilir, eşya o kemikle katı döner. "HEDEF=kalıp1,kalıp2" (fnmatch): kalıba uyan
+#   kemiklerin ağırlığı hedefe katılır (ör. trolün yere kadar inen zırhlı kolu: "L_Forearm=L_Hand,L_Pinky*,...": el ve
+#   parmaklar ayrı bükülmez, kolun alt yarısı ön kolla düz kalır).
 import bpy, sys, math
 a = sys.argv[sys.argv.index('--') + 1:]
 src, out, T, H, yaw, name = a[0], a[1], int(a[2]), float(a[3]), float(a[4]), a[5]
-prev = a[6] if len(a) > 6 else None
+prev = a[6] if len(a) > 6 and a[6] != '-' else None
+sert = a[7] if len(a) > 7 else ''
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=src)
 arm = [o for o in bpy.context.scene.objects if o.type == 'ARMATURE'][0]
@@ -25,6 +31,32 @@ for mat in me.materials:
             if n.type == 'TEX_IMAGE' and n.image and any(l.to_socket.name == 'Base Color' for l in n.outputs['Color'].links):
                 img = n.image; break
     if img: break
+import fnmatch
+for kural in [k for k in sert.split(';') if k and '=' in k]:
+    # "HEDEF=kalip1,kalip2": kalıba uyan kemiklerin ağırlıkları hedefe eklenir (ör. parmaklar ele: bükülmez).
+    kemik, kaliplar = kural.split('=')
+    hedef = o.vertex_groups.get(kemik) or o.vertex_groups.new(name=kemik)
+    kaynak = {g.index for g in o.vertex_groups if g.name != kemik and any(fnmatch.fnmatch(g.name, k) for k in kaliplar.split(','))}
+    n = 0
+    for v in me.vertices:
+        ek = sum(g.weight for g in v.groups if g.group in kaynak)
+        if ek > 0:
+            for gi in [g.group for g in v.groups if g.group in kaynak]:
+                o.vertex_groups[gi].remove([v.index])
+            hedef.add([v.index], ek, 'ADD'); n += 1
+    print('birlestir', kemik, len(kaynak), 'kemik', n, 'köşe', flush=True)
+for kural in [k for k in sert.split(';') if k and '=' not in k]:
+    kemik, kosul = kural.split(':')
+    eksen = 'xyz'.index(kosul[0]); buyuk = kosul[1] == '>'; esik = float(kosul[2:])
+    hedef = o.vertex_groups.get(kemik) or o.vertex_groups.new(name=kemik)
+    n = 0
+    for v in me.vertices:
+        c = (o.matrix_world @ v.co)[eksen]
+        if (c > esik) if buyuk else (c < esik):
+            for g in list(v.groups):
+                o.vertex_groups[g.group].remove([v.index])
+            hedef.add([v.index], 1.0, 'REPLACE'); n += 1
+    print('sert', kemik, kosul, n, 'köşe', flush=True)
 tris = sum(len(p.vertices) - 2 for p in me.polygons)
 for _ in range(5):
     if tris <= T * 1.05: break
