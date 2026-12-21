@@ -322,10 +322,10 @@ esyalar:
   - { kod: gumus_sandalet, ad: Gümüş Sandalet, tur: cizme, siniflar: [buyucu], seviye: 20, zirh: 7, fiyat: 1600, dukkanda: true, model: cizme_buyucu_deri, renk: "#d0d4dc" }
   - { kod: gumus_topuz, ad: Lobran, tur: silah, siniflar: [saglikci], stat_sarti: { zeka: 80 }, seviye: 20, saldiri: 46, fiyat: 4800, dukkanda: true, model: ozel_topuz, renk: "#d0d4dc" } # gecici
   - { kod: demir_gurz, ad: Crushel, tur: silah, siniflar: [saglikci], stat_sarti: { guc: 80 }, seviye: 20, saldiri: 46, fiyat: 4800, dukkanda: true, model: ozel_gurz, renk: "#d0d4dc" }  # gecici; Atak Sağlıkçısı Güç topuzu, Yavuz kararı 18.12.2026
-  - { kod: gumus_pullu_zirh, ad: Gümüş Pullu Zırh, tur: zirh, siniflar: [saglikci], seviye: 20, zirh: 35, zeka: 4, fiyat: 4000, dukkanda: true, renk: "#d0d4dc" }
-  - { kod: gumus_pullu_kask, ad: Gümüş Pullu Kask, tur: kask, siniflar: [saglikci], seviye: 20, zirh: 13, zeka: 2, fiyat: 2000, dukkanda: true, renk: "#d0d4dc" }
-  - { kod: gumus_pullu_eldiven, ad: Gümüş Pullu Eldiven, tur: eldiven, siniflar: [saglikci], seviye: 20, zirh: 10, fiyat: 1600, dukkanda: true, renk: "#d0d4dc" }
-  - { kod: gumus_pullu_cizme, ad: Gümüş Pullu Çizme, tur: cizme, siniflar: [saglikci], seviye: 20, zirh: 10, fiyat: 1600, dukkanda: true, renk: "#d0d4dc" }
+  - { kod: gumus_pullu_zirh, ad: Gümüş Pullu Zırh, tur: zirh, siniflar: [saglikci], seviye: 20, zirh: 35, zeka: 4, fiyat: 4000, dukkanda: true, model: zirh_saglikci_pullu, renk: "#d0d4dc" }
+  - { kod: gumus_pullu_kask, ad: Gümüş Pullu Kask, tur: kask, siniflar: [saglikci], seviye: 20, zirh: 13, zeka: 2, fiyat: 2000, dukkanda: true, model: kask_saglikci_pullu, renk: "#d0d4dc" }
+  - { kod: gumus_pullu_eldiven, ad: Gümüş Pullu Eldiven, tur: eldiven, siniflar: [saglikci], seviye: 20, zirh: 10, fiyat: 1600, dukkanda: true, model: eldiven_saglikci_pullu, renk: "#d0d4dc" }
+  - { kod: gumus_pullu_cizme, ad: Gümüş Pullu Çizme, tur: cizme, siniflar: [saglikci], seviye: 20, zirh: 10, fiyat: 1600, dukkanda: true, model: cizme_saglikci_pullu, renk: "#d0d4dc" }
 
   # ---- Kademe 25: Altın Kakmalı (canavarlar) ----
   - { kod: altin_plaka_zirh, ad: Altın Kakmalı Plaka Zırh, tur: zirh, siniflar: [savasci], seviye: 25, zirh: 55, fiyat: 6250, renk: "#d4b04a" }
