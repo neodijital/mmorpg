@@ -153,3 +153,18 @@ Kül Kurdu ve Cehennem Tazısı yeni model almadı: `boz_kurt.glb`'nin kül ve k
 Tripo Studio'ya içe aktarılıp (tripo_import_model) iskelet takıldı, hazır `walk` klibi verildi (tools/tripo/canavar_rig.py).
 Bekleme klibi yok: MonsterView beklerken yürüme klibini ilk karesinde durdurur. Saldırı, darbe ve ölüm kodla.
 Aynı modeli kullanan kurt ailesi, Kara Ayı, Sarmaşık Örümceği ve akrepler de yürür.
+
+## Tripo iskeleti, insan biçimli eski modellere (istemci 0.123.0, 21 Aralık 2026)
+
+Mixamo'nun otomatik iskeleti kambur ve kolu gövdeye yapışık trolde hata verdi; Yavuz'un onayıyla 6 model Tripo Studio'ya
+içe aktarılıp biped iskelet takıldı (model başına 25 kredi), hazır klipler ücretsiz: idle, walk, run, slash (ateş
+elementalinde cast_a_spell), hit_to_body_01. Ölüm yine kodla devrilir. `tools/tripo/canavar_rig.py` ile 8 bin üçgen.
+
+| Dosya | Kullanan canavarlar |
+|---|---|
+| `bataklik_trolu.glb` | Bataklık Trolü, Trol Şefi, Çamur Trolü, Jungle Trol, Jungle Fat Warrior (yere inen zırhlı kolun eli ve parmakları ön kola katıldı: `L_Forearm=L_Hand,L_Pinky*,...`, kol dirsekten düz bükülür) |
+| `tas_golem.glb` | Kömür Golemi, Lav Golemi, Lav Devi, Volkan Devi |
+| `ork_savascisi.glb` | Ork Savaşçısı, Ork Savaş Beyi, Kabile Savaşçısı, Kabile Şefi |
+| `goblin_cekicli.glb` | Orman Goblini |
+| `orman_goblini.glb` | Goblin Okçusu, Goblin Şamanı, Goblin Kralı |
+| `ates_elementali.glb` | Ateş Elementali, Alev Cini, Ruh Yakan, Kor Lordu, Kor Bekçisi |

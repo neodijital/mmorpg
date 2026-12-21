@@ -2,21 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c2p4xpd2kn005"
-path.s3tc="res://.godot/imported/goblin_cekicli_orman_goblini_3d_model_basecolor.jpg-29e0606d2bd3d393a4013830a94c465f.s3tc.ctex"
-path.etc2="res://.godot/imported/goblin_cekicli_orman_goblini_3d_model_basecolor.jpg-29e0606d2bd3d393a4013830a94c465f.etc2.ctex"
+uid="uid://bfswbtqhtl4kd"
+path.s3tc="res://.godot/imported/tas_golem_tas_golem.jpg-94d255b9c843a64bf10c819001662291.s3tc.ctex"
+path.etc2="res://.godot/imported/tas_golem_tas_golem.jpg-94d255b9c843a64bf10c819001662291.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "c87b0057c16e1ae3a31244d154ee57d2"
+"md5": "c7a8fc5fe4e8c09bc1ce09a9d939e122"
 }
 
 [deps]
 
-source_file="res://Canavarlar/goblin_cekicli_orman_goblini_3d_model_basecolor.jpg"
-dest_files=["res://.godot/imported/goblin_cekicli_orman_goblini_3d_model_basecolor.jpg-29e0606d2bd3d393a4013830a94c465f.s3tc.ctex", "res://.godot/imported/goblin_cekicli_orman_goblini_3d_model_basecolor.jpg-29e0606d2bd3d393a4013830a94c465f.etc2.ctex"]
+source_file="res://Canavarlar/tas_golem_tas_golem.jpg"
+dest_files=["res://.godot/imported/tas_golem_tas_golem.jpg-94d255b9c843a64bf10c819001662291.s3tc.ctex", "res://.godot/imported/tas_golem_tas_golem.jpg-94d255b9c843a64bf10c819001662291.etc2.ctex"]
 
 [params]
 

@@ -2,21 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://eu58qnrjcwxx"
-path.s3tc="res://.godot/imported/tas_golem_rock_golem_3d_model_basecolor.jpg-49873a2007b3f806f3b4f32ded1ea845.s3tc.ctex"
-path.etc2="res://.godot/imported/tas_golem_rock_golem_3d_model_basecolor.jpg-49873a2007b3f806f3b4f32ded1ea845.etc2.ctex"
+uid="uid://dw3cttwbhotcw"
+path.s3tc="res://.godot/imported/goblin_cekicli_goblin_cekicli.jpg-f2478ef1620cba26d93a323ae64d1840.s3tc.ctex"
+path.etc2="res://.godot/imported/goblin_cekicli_goblin_cekicli.jpg-f2478ef1620cba26d93a323ae64d1840.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "c7a8fc5fe4e8c09bc1ce09a9d939e122"
+"md5": "c87b0057c16e1ae3a31244d154ee57d2"
 }
 
 [deps]
 
-source_file="res://Canavarlar/tas_golem_rock_golem_3d_model_basecolor.jpg"
-dest_files=["res://.godot/imported/tas_golem_rock_golem_3d_model_basecolor.jpg-49873a2007b3f806f3b4f32ded1ea845.s3tc.ctex", "res://.godot/imported/tas_golem_rock_golem_3d_model_basecolor.jpg-49873a2007b3f806f3b4f32ded1ea845.etc2.ctex"]
+source_file="res://Canavarlar/goblin_cekicli_goblin_cekicli.jpg"
+dest_files=["res://.godot/imported/goblin_cekicli_goblin_cekicli.jpg-f2478ef1620cba26d93a323ae64d1840.s3tc.ctex", "res://.godot/imported/goblin_cekicli_goblin_cekicli.jpg-f2478ef1620cba26d93a323ae64d1840.etc2.ctex"]
 
 [params]
 
