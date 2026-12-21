@@ -134,3 +134,10 @@ işaretleri takar ve önden/yandan çeker (işaretler yalnız bu testte var).
 - 16 altin_* eşyası `model: <tur>_altin` → `zirh_altin_<sınıf>_<ırk>.glb` (8 model, Tripo text_to_model, 25 kredi/model).
 - Stil: çelik + ince altın işleme (sade). Büyücü/Şifacı kumaş-deri cübbe; eklem dosyalarında `etek` (insan büyücü 0.4, elf büyücü 0.38, insan şifacı 0.3, elf şifacı 0.45).
 - Savaşçı kaynağı `68c95b6^:Karakterler/savasci_elf.glb`.
+
+## Unique setler: Valor, Titan, Dragonlord (0.126.0)
+- Model adları `zirh_valor`, `zirh_titan`, `zirh_dragonlord` (dosya `zirh_<set>_<sınıf>_<ırk>.glb`, 24 model). Bu setlerde miğfer/eldiven/çizme eşyası yok:
+  `CharacterGear.OwnExtremities` ile boş eldiven/çizme yuvası zırhın kendi el/ayağını gösterir, başka set takılınca o bölge kesilir. Baş her zaman karakterin.
+- Renk: Valor beyaz-altın + kraliyet mavisi (ikon `#4a7fe0`), Titan koyu bronz + eski altın (`#b8864b`), Dragonlord siyah + kor (`#ff5a1a`).
+- Modeller başsız (miğfersiz) üretildi; istemde "Bare head, no helmet".
+- `etek` 4. değer x_max: kola bağlı geniş/sarkık yenler etekten sayılmasın. Sarkık yenli model yine de yürürken diken gibi gerildi (Dragonlord elf büyücü): istemde "tight fitted long sleeves" + negatifte "wide/hanging sleeves" iste.

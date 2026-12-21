@@ -236,8 +236,9 @@ if J.get('bas_ustu'):
 # birbirinin içinden geçer, kumaş yırtık gibi görünür. "etek": [z_alt, z_ust, r]: bu yükseklikte bacak ekseninden r'den
 # uzak (bacağın kendisi değil, kumaş) köşelerin ağırlığı yalnız (x, z)'ye göre verilir: ortada kalça, yanlara ve aşağı
 # indikçe o yanın uyluğu. Aynı (x, z)'deki katmanlar aynı ağırlığı alır, birlikte hareket eder.
+# İsteğe bağlı 4. değer x_max: |x| bundan büyükse dokunulmaz (kola bağlı sarkık geniş yenler etekten sayılmasın).
 if J.get('etek'):
-    za, zu, rr = J['etek']; ne = 0
+    za, zu, rr = J['etek'][:3]; xm = J['etek'][3] if len(J['etek']) > 3 else 9.0; ne = 0
     def legdist(p, S):
         hh, tt = H[S + 'UpLeg'], H[S + 'Foot']; ab = tt - hh
         t = max(0, min(1, (p - hh).dot(ab) / ab.length_squared))
@@ -245,7 +246,7 @@ if J.get('etek'):
         return math.hypot(p.x - q.x, p.y - q.y)
     for v in me.vertices:
         p = v.co
-        if not (za <= p.z <= zu): continue
+        if not (za <= p.z <= zu) or abs(p.x) > xm: continue
         S = 'Left' if p.x > 0 else 'Right'
         if legdist(p, S) < rr: continue
         t = (zu - p.z) / (zu - za)
