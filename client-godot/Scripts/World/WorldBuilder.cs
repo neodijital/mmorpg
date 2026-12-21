@@ -176,7 +176,9 @@ public partial class WorldBuilder : Node3D
         float plazaR = city.HasValue ? Mathf.Max(12f, cityRadius * 0.4f) : 0f;
         var groundMat = Nature.GroundMaterial(th, area, city, plazaR, city.HasValue);
         // Hazır modelli harita (Meshy adası, Island.cs): zemin modelin kendisi, şehrin içi kendi döşemesiyle.
-        if (terrain != null && terrain.HasHeightmap) Island.Build(node, terrain, groundMat, city, castleHalf, plazaR, gateW);
+        bool jungle = mapId == JungleDekor.MapId && terrain != null && !terrain.HasHeightmap;   // zemini ve süsleri aşama aşama: JungleDekor.cs
+        if (jungle) { }
+        else if (terrain != null && terrain.HasHeightmap) Island.Build(node, terrain, groundMat, city, castleHalf, plazaR, gateW);
         else if (terrain != null) terrain.BuildMeshes(node, groundMat);
         else
             node.AddChild(new MeshInstance3D
@@ -240,7 +242,8 @@ public partial class WorldBuilder : Node3D
             ZRange = new Vector2(area.Position.Y - 50, area.End.Y + 50),
         };
                 var trees = new System.Collections.Generic.List<Vector3>();
-        Nature.Scatter(node, th, area, density, seed, rock, Blocked, rings, terrain, trees, pathInfo);
+        if (jungle) JungleDekor.Build(node, terrain, area, seed, Blocked, trees);
+        else Nature.Scatter(node, th, area, density, seed, rock, Blocked, rings, terrain, trees, pathInfo);
         // Orman ve Bataklık gibi huzme gücü olan bölgelerde ağaç aralarına sahte ışık huzmeleri (IsikHuzmesi.cs).
         IsikHuzmesi.Build(node, mapId, trees, seed);
         // Kızıl Kanyon: yaylaların ve kanyon duvarlarının dibine Meshy kumtaşı sütunları ve kayaları (RockFormations.cs).

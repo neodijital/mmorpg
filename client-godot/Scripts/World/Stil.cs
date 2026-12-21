@@ -532,7 +532,7 @@ public partial class StilOrtam : Node3D
             var me = LocalPlayer.Instance;
             if (SabitBolge != null) Gec(SabitBolge, _key != SabitBolge);
             else if (GameDB.Ready && me != null && GameDB.MapAt(me.Position.X, me.Position.Z) is { } map)
-                Gec(map.Id.ToString());
+                Gec(map.Id == JungleDekor.MapId ? JungleDekor.PaletAnahtari(me.Position.Z - map.Min.Z) : map.Id.ToString());
         }
         if (_t < 1f)
         {

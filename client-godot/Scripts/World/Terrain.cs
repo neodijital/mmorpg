@@ -407,14 +407,18 @@ public sealed class TerrainMap
     public const float ChunkSize = 128f;
 
     /// Zemini 128 m'lik parçalar halinde kurar (her parça ayrı çizim; uzaktakiler görünmez).
-    public void BuildMeshes(Node3D parent, Material mat)
+    /// zBas/zSon verilirse yalnız o şerit (haritanın kendi z'si, MeshStep'in katına yuvarlanır) kurulur: Jungle'ın
+    /// aşamaları ayrı malzemeyle çizilir (JungleDekor.cs); komşu şeritler aynı satırda buluşur.
+    public void BuildMeshes(Node3D parent, Material mat, float zBas = float.MinValue, float zSon = float.MaxValue)
     {
         int quadsPerChunk = (int)(ChunkSize / MeshStep);
         int quads = MeshN - 1;
-        for (int cj = 0; cj < quads; cj += quadsPerChunk)
+        int Satir(float z) => (int)Math.Clamp(Math.Round((z + (double)Skirt) / MeshStep), 0, quads);
+        int j0 = Satir(zBas), j1 = Satir(zSon);
+        for (int cj = j0; cj < j1; cj += quadsPerChunk)
             for (int ci = 0; ci < quads; ci += quadsPerChunk)
             {
-                int qi = Math.Min(quadsPerChunk, quads - ci), qj = Math.Min(quadsPerChunk, quads - cj);
+                int qi = Math.Min(quadsPerChunk, quads - ci), qj = Math.Min(quadsPerChunk, j1 - cj);
                 int vw = qi + 1, vh = qj + 1;
                 var verts = new Vector3[vw * vh];
                 var norms = new Vector3[vw * vh];
