@@ -732,11 +732,11 @@ public partial class CharacterView
     /// Geliştirici aracı (soket testi): bir yuvaya eşya kodu olmadan doğrudan bir sahne takar.
     public void DevAttachGear(EquipSlot slot, PackedScene scene, string model = "dev")
     {
-        if (_sockets == null || scene == null) return;
+        if (_sockets == null) return;
         var piece = new GearPiece { ItemId = "dev_" + slot, Model = model };
         _gear[slot] = piece;
         _gearWant[slot] = (piece.ItemId, 0);
-        AttachGear(slot, model, scene, piece);
+        if (scene != null) AttachGear(slot, model, scene, piece); // modelsiz parça da takılı sayılır (tam zırhın bölgesi)
         ApplyGearVisibility();
     }
 

@@ -3671,7 +3671,7 @@ public partial class DevAutomation : Node
             }
             var ps = GD.Load<PackedScene>(CharacterView.GearDir + kv[1] + ".glb");
             GD.Print($"[OTO-TEST] giyim {kv[0]} {kv[1]} {(ps != null ? "yüklendi" : "YOK")}");
-            if (ps != null) set.Add((slotOf[kv[0]], kv[1], ps));
+            set.Add((slotOf[kv[0]], kv[1], ps)); // ortak model yoksa sınıf/ırk modeli ya da yalnız "takılı" kaydı
         }
         var stage = new Node3D { Name = "Vitrin", Position = new Vector3(0, 400, 0) };
         GetTree().Root.AddChild(stage);

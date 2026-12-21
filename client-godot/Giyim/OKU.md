@@ -110,6 +110,21 @@ Aynı setin ayrı parçası (kask_kara_plaka...) tam zırh takılıyken gizlenir
 (eklemler önden 0,1 m ızgaralı Cycles render'ından). Deneme: `--giyim-vitrin=zirh:zirh_kara_plaka` (yalnız zırh: baş,
 el, ayak çıplak), `kask:kask_kara_plaka,zirh:zirh_kara_plaka` (miğferli) ve dört parça (tam).
 
+## Bütün sınıflarda ırka özel tam zırh (0.125.0)
+
+Gümüş setin her sınıf ve ırk için ayrı tam karakter modeli var (Tripo HD v3.1, 25'er kredi):
+`zirh_cevik_plaka_cevik_{insan,elf}`, `zirh_buyucu_deri_buyucu_{insan,elf}`, `zirh_saglikci_pullu_saglikci_{insan,elf}`.
+Yavuz: Büyücü ve Şifacı'da çelik plaka yok, kumaş/deri/tekstil ağırlıklı. Şifacı Gümüş Pullu eşyalarının yalnız sınıf/ırk
+modeli var (ortak `zirh_saglikci_pullu.glb` yok; kask/eldiven/çizme modeli de yok, yalnız tam zırhın bölgesini açar).
+
+`iskelet_aktar.py` ek ayarları (eklem json'u):
+- `bas_ustu` (z) ve `bas_yani` ([|x|, z]): şapka kenarı gibi başın üstü/yanındaki her şey yalnız başa bağlanır; yoksa
+  başlık takılı değilken baş kesilince kenar parçaları havada kalır.
+- `etek` ([z_alt, z_ust, r]): uzun cübbe/pelerin katmanları bacak ekseninden r'den uzaksa ağırlığı yalnız (x, z)'ye göre
+  (kalça ↔ o yanın uyluğu) alır; katmanlar birbirinin içinden geçip "yırtık" görünmez.
+Şapkalı modelde boy, şapka ucu dahil verilir: `tripo_karakter.py` boyu 1,85 yerine 2,05 (büyücü insan), 1,94 (büyücü elf).
+Kaynak iskeletler: Çevik `68c95b6^:cevik_elf.glb`, Büyücü/Şifacı `5343780:{buyucu,saglikci}_insan.glb`.
+
 ## Deneme
 
 `godot --path client-godot -- --oto-test --giyim-soket --cikti=DIR`: 8 karakterde bütün soketlere renkli deneme
