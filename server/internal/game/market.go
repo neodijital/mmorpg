@@ -112,16 +112,19 @@ func (w *World) handleMarketList(p *Player, seq uint32, req *pb.MarketListReques
 	hadStall := w.stalls[p.char.ID] != nil
 	w.syncStall(p.char.ID)
 	name := plusName(w.data.Items[itemID].Ad, plus)
-	msg := fmt.Sprintf("%s pazara kondu: %d Gold", name, req.Price)
+	msg := fmt.Sprintf("%s pazara kondu: %s Gold", name, groupDigits(req.Price))
+	if count > 1 {
+		msg = fmt.Sprintf("%d × %s pazara kondu: tanesi %s Gold (hepsi %s Gold)", count, name, groupDigits(req.Price/int64(count)), groupDigits(req.Price))
+	}
 	if !hadStall && w.stalls[p.char.ID] != nil {
 		msg += fmt.Sprintf(". Tezgâhın meydanda kuruldu (%s); oyundan çıksan da açık kalır.", w.data.Genel.Pazar.Alan.Ad)
 	}
 	if w.notable(itemID, plus) {
-		cnt := ""
+		line := fmt.Sprintf("%s tezgâhına %s koydu: %s Gold", p.Name, name, groupDigits(req.Price))
 		if count > 1 {
-			cnt = fmt.Sprintf("%d × ", count)
+			line = fmt.Sprintf("%s tezgâhına %d × %s koydu: tanesi %s Gold", p.Name, count, name, groupDigits(req.Price/int64(count)))
 		}
-		w.tradeChat(w.data.Genel.Pazar.Alan.Ad, fmt.Sprintf("%s tezgâhına %s%s koydu: %s Gold", p.Name, cnt, name, groupDigits(req.Price)), itemID)
+		w.tradeChat(w.data.Genel.Pazar.Alan.Ad, line, itemID)
 	}
 	w.marketResp(p, seq, listResp(pb.ResultCode_OK, msg))
 }
