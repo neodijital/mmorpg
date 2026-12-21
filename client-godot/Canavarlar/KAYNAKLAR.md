@@ -37,7 +37,7 @@ kodla oynar. Görmek için `--oto-test --canavarlar3`.
 | `kaykit/iskelet_warrior.glb` | aynı paket, Skeleton_Warrior | CC0 1.0 | 17.12.2026 | Lanetli Ustabaşı (boss) |
 | `quaternius/yarasa.fbx` | Quaternius "LowPoly Animated Monsters", Bat — OpenGameArt kopyası: https://github.com/zuujis-cc0/opengameart-quaternius-3d-art (`lowpoly-animated-monsters`), asıl sayfa https://opengameart.org/content/lowpoly-animated-monsters | CC0 1.0 (`quaternius/License.txt`) | 17.12.2026 | Kül Yarasası (küle çalan) |
 | `quaternius/ejder.fbx` | aynı paket, Dragon | CC0 1.0 | 17.12.2026 | Ejder Yavrusu (kızıla çalan) |
-| `quaternius/kurt.fbx` | Quaternius "Animated Animales Low Poly" (Animal Pack Vol.2), Wolf — aynı arşiv (`animated-animales-low-poly`), asıl sayfa https://opengameart.org/content/animated-animales-low-poly | CC0 1.0 (arşivin `LICENSE` dosyası) | 17.12.2026 | Sinsi Tilki (küçük, turuncuya boyalı; paketteki tilki animasyonsuz ve yan yatık olduğu için) |
+| `quaternius/kurt.glb` (kaynak `kurt.fbx`, `tools/canavar-modelleri/kurt_glb.py` ile çevrildi) | Quaternius "Animated Animales Low Poly" (Animal Pack Vol.2), Wolf — aynı arşiv (`animated-animales-low-poly`), asıl sayfa https://opengameart.org/content/animated-animales-low-poly | CC0 1.0 (arşivin `LICENSE` dosyası) | 17.12.2026 | Sinsi Tilki (küçük, turuncuya boyalı; paketteki tilki animasyonsuz ve yan yatık olduğu için) |
 | `res://Karakterler/Kaynak/Rogue.fbx` (zaten projede) | Quaternius RPG Characters, Rogue | CC0 1.0 (`Karakterler/Kaynak/License.txt`) | — | Haydut Çırağı, Haydut Reisi (yana geniş, altın tonlu) |
 
 Lisans sayfası indirmeden önce okundu: paketin `LICENSE.txt` dosyası "Creative Commons Zero, CC0 … free to use in personal,
@@ -118,7 +118,7 @@ Vitrin: `--oto-test --canavarlar5`.
 Yavuz'un Tripo Studio hesabıyla (Studio MCP bağlayıcısı) metinden üretildi; istemler "canlı, doygun renk, elle boyanmış oyun
 sanatı" der, "pastel, soluk" yasaktır. İstem listesi ve kredi hesabı: proje dosyalarında `tripo/eksik-canavarlar.md`.
 Hazırlama: `tools/tripo/canavar_glb.py` (iskeletsiz, kodla oynar) ve `tools/tripo/canavar_rig.py` (Tripo iskeleti +
-hazır klipler: idle, walk, run, slash/box_01/cast_a_spell, hit_to_body_01; "fall" yere yatmadığı için ölümde kullanılmıyor, gövde kodla devrilir). Tripo'nun MCP dışa aktarımı meshopt sıkıştırmalı gelir:
+hazır klipler: idle, walk, run, slash/box_01/cast_a_spell, hit_to_body_01; "fall" yere yatmadığı için ölümde kullanılmıyor; ölüm klipleri aşağıdaki bölümde). Tripo'nun MCP dışa aktarımı meshopt sıkıştırmalı gelir:
 önce `gltf-transform copy giris.glb cozulmus.glb`. 8 bin üçgen (bosslar 10 bin), 1024 px doku.
 
 | Dosya | Model | Kullanan canavarlar |
@@ -194,3 +194,20 @@ gövde zinciri öne eğilip geri gelir, baş çevrilir, kuyruk sallanır, kanatl
 iskelet (25 kredi) ve hazır klipler (idle, walk, run, slash, hit_to_body_01) aldı. Göbekli, yeşil derili, kabile boyalı orman
 savaşçısı; sağ elinde kemik dikenli gürz. `canavar_rig.py -- coz.glb jungle_fat_warrior.glb 10000 2.0 -90 jungle_fat_warrior`
 (10 bin üçgen, 1024 px doku, 2,0 m). Ölüm kodla devrilir.
+
+# Saldırı, yürüme ve ölüm klipleri (istemci 0.139.0, 22 Aralık 2026)
+
+Bütün yaratık modellerinde artık bekleme, yürüme, saldırı ve ölüm klibi var. Klipler `.glb` dosyalarının içindedir; mesh, doku ve
+kabartma değişmedi. Hepsi kredisiz, kendi araçlarımızla yazıldı:
+
+- `python tools/tripo/canavar_hareket.py client-godot/Canavarlar [ad ...]`: insan biçimli olmayan 19 model ve Sinsi Tilki'ye
+  türüne göre elle tasarlanmış saldırı ve ölüm (kurt ısırır, ayı pençe atar, aygır şahlanır, akrep kuyruğunu saplar, böcekler
+  sırtüstü kıvrılır). Tripo'nun yürüyüşü ayakları yere gömen ya da hiç yürüyüşü olmayan modellere yeni yürüme (semender,
+  kurbağa, tavşan, örümcek, akrep, kükürt böceği, eşekarısı, solucan, şahmeran, harpi, kartal, sülük yığını, sarmaşık).
+- `python tools/tripo/olum_aktar.py client-godot/Canavarlar [ad ...]`: 20 insansıya Mixamo ölümü. İri olanlar
+  `mixamo/canavar/tas_dev/mutant dying.fbx`, ötekiler `mixamo/cevik/yay_olum.fbx` (bpy gerekir). Ayağı yere gömülen hazır
+  klipleri de yere kadar kaldırır.
+
+Bir model yeniden iskeletlenirse önce `canavar_rig.py`, sonra bu iki araç çalıştırılır; `canavar_hareket.py` içindeki `YARATIK`
+tablosunda kemik sıra numaraları yeni iskelete göre yazılmalıdır. Ölüm en çok 2,2 sn (ceset 3 sn görünür).
+Görmek için: `--oto-test --canavar-dizisi=boz_kurt:1,harpi:1`.

@@ -3368,7 +3368,7 @@ public partial class DevAutomation : Node
             views.Add(v);
         }
         var chests = new[] { (false, false, "Sandık"), (true, false, "Senin sandığın"), (true, true, "Nadir sandık") };
-        for (int i = 0; i < chests.Length; i++)
+        for (int i = 0; i < chests.Length && _dizi == null; i++)
         {
             var c = new ChestView { Name = "Sandik" + i };
             stage.AddChild(c);
@@ -3381,6 +3381,7 @@ public partial class DevAutomation : Node
         var cam = new Camera3D { Fov = 45 };
         stage.AddChild(cam);
         float camZ = Mathf.Max(19f, (x + 13f) * 0.75f);   // dizi uzunsa kamera geri çekilir
+        if (_dizi != null) camZ = Mathf.Max(8f, (x + 13f) * 0.72f);   // elle verilen dizi kadraja dolsun
         cam.Position = new Vector3(0, 4.5f, camZ);
         cam.LookAt(stage.Position + new Vector3(0, 1.0f, 0));
         cam.MakeCurrent();
@@ -3414,17 +3415,22 @@ public partial class DevAutomation : Node
             await Wait(0.4);
             await Shot("yakin_" + id);
         }
-        cam.Position = new Vector3(0, 3.0f, 9.5f);
-        cam.LookAt(stage.Position + new Vector3(0, 0.3f, 4.5f));
-        await Wait(0.4);
-        await Shot("sandiklar");
+        if (_dizi == null)
+        {
+            cam.Position = new Vector3(0, 3.0f, 9.5f);
+            cam.LookAt(stage.Position + new Vector3(0, 0.3f, 4.5f));
+            await Wait(0.4);
+            await Shot("sandiklar");
+        }
 
         cam.Position = new Vector3(0, 4.5f, camZ);
         cam.LookAt(stage.Position + new Vector3(0, 1.0f, 0));
         foreach (var v in views) v.SetDead(true);
         await Wait(0.25);
         await Shot("canavarlar_olurken");
-        await Wait(0.8);
+        await Wait(0.45);
+        await Shot("canavarlar_devrilirken");
+        await Wait(1.7);   // en uzun ölüm klibi 2,2 sn
         await Shot("canavarlar_olu");
         GetTree().Quit();
     }
