@@ -86,7 +86,7 @@ func (w *World) handleUseSkill(p *Player, req *pb.UseSkillRequest) {
 	case gamedata.SkillBuff:
 		w.buffSkill(p, sk, targetID, rng, now)
 	case gamedata.SkillMove:
-		w.spendSkill(p, sk, now)
+		w.spendSkill(p, sk, now, 0)
 		dir := float32(1)
 		if sk.Hareket == "geri" {
 			dir = -1
@@ -120,7 +120,7 @@ func (w *World) offensiveSkill(p *Player, sk *gamedata.Skill, targetID uint32, r
 		w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, "hedefte etkisiz bırakılacak can ya da defans buff'ı yok")
 		return
 	}
-	w.spendSkill(p, sk, now)
+	w.spendSkill(p, sk, now, entID(center))
 	w.breakInvisibility(p) // saldırınca görünmezlik bozulur
 
 	// Atılım: hedefe atılır. Arkadan Vuruş: hedefin arkasına geçer. (Kaçış Atışı vurduktan sonra geri sıçrar.)
@@ -192,7 +192,7 @@ func (w *World) volleySkill(p *Player, sk *gamedata.Skill, targetID uint32, now 
 			p.target = t.ID
 		}
 	}
-	w.spendSkill(p, sk, now)
+	w.spendSkill(p, sk, now, 0)
 	w.breakInvisibility(p)
 	p.Yaw = float32(yaw)
 	p.dirty = true
@@ -289,7 +289,7 @@ func (w *World) groundSkill(p *Player, sk *gamedata.Skill, pt *pb.Vec2, targetID
 		w.sendError(p, pb.ResultCode_ERR_OUT_OF_RANGE, fmt.Sprintf("%s için seçtiğin yer çok uzak (en fazla %.0f m)", sk.Ad, sk.Menzil))
 		return
 	}
-	w.spendSkill(p, sk, now)
+	w.spendSkill(p, sk, now, 0)
 	w.breakInvisibility(p)
 	if x != p.X || z != p.Z {
 		p.Yaw = yawDeg(x-p.X, z-p.Z)
@@ -485,7 +485,7 @@ func (w *World) healSkill(p *Player, sk *gamedata.Skill, targetID uint32, rng fl
 	} else if sk.Tekrar <= 0 {
 		targets = w.alliesAround(p, p.X, p.Z, float32(sk.Yaricap))
 	}
-	w.spendSkill(p, sk, now)
+	w.spendSkill(p, sk, now, tekHedef(targets))
 	amount := max(1, int32(math.Round(float64(p.dv.HealPower)*sk.Carpan))) // şifa gücü (Zekâ'yla)
 	if sk.Tekrar > 0 {
 		// Kutsal Alan: kullanıldığı yerde, süre boyunca her "tekrar" saniyede çevredeki dostlar iyileşir.
@@ -544,7 +544,7 @@ func (w *World) buffSkill(p *Player, sk *gamedata.Skill, targetID uint32, rng fl
 			}
 		}
 	}
-	w.spendSkill(p, sk, now)
+	w.spendSkill(p, sk, now, tekHedef(targets))
 	for _, t := range targets {
 		if sk.Temizle {
 			clearControl(&t.Entity, &t.fx)
@@ -585,7 +585,7 @@ func (w *World) reviveSkill(p *Player, sk *gamedata.Skill, targetID uint32, rng 
 		w.sendError(p, pb.ResultCode_ERR_OUT_OF_RANGE, "hedef çok uzak")
 		return
 	}
-	w.spendSkill(p, sk, now)
+	w.spendSkill(p, sk, now, t.ID)
 	t.Dead = false
 	t.HP = max(1, int32(math.Round(float64(t.MaxHP)*sk.DiriltmeCan)))
 	t.hpDirty, t.stateDirty = true, true
@@ -652,4 +652,20 @@ func (w *World) pauseBuffs(p, t *Player, sk *gamedata.Skill, now time.Time) {
 	w.recalc(t)
 	t.stateDirty = true
 	w.sendSystem(t, fmt.Sprintf("%s sana %s yaptı: can ve defans buff'ların %.0f sn etkisiz.", p.Name, sk.Ad, d.Seconds()))
+}
+
+// entID: varlığın kimliği (nil: 0).
+func entID(e *Entity) uint32 {
+	if e == nil {
+		return 0
+	}
+	return e.ID
+}
+
+// tekHedef: tek hedefli dost skill'inin hedefi (SkillCast.target_id); birden çok ya da hiç hedef yoksa 0.
+func tekHedef(ts []*Player) uint32 {
+	if len(ts) != 1 {
+		return 0
+	}
+	return ts[0].ID
 }

@@ -249,6 +249,57 @@ public static partial class ElementFx
     /// Okun uçuş süresi (sn): hasar yazısı ve isabet ışıltısı ok değince çıksın diye (WorldView.ShowCombat).
     public static float OkUcus(float mesafe) => Mathf.Clamp(mesafe / OkHizi, 0.06f, 0.5f);
 
+    /// Okun boyu (m). Yavuz'un modeli (Silahlar/ok.glb, 21.12.2026: "zarif ve küçük").
+    const float OkBoyu = 0.6f;
+    static PackedScene _okModel;
+    static bool _okModelArandi;
+
+    /// Okun görünüşü govde'ye eklenir (-Z ileri, ortası düğümde): Silahlar/ok.glb (sap y=0, uç y=1); yoksa basit
+    /// silindir sap, koni uç ve çapraz tüyler.
+    static void OkGovdesi(Node3D govde)
+    {
+        if (!_okModelArandi)
+        {
+            _okModelArandi = true;
+            if (ResourceLoader.Exists("res://Silahlar/ok.glb")) _okModel = ResourceLoader.Load<PackedScene>("res://Silahlar/ok.glb");
+        }
+        var off = GeometryInstance3D.ShadowCastingSetting.Off;
+        if (_okModel != null)
+        {
+            var m = _okModel.Instantiate<Node3D>();
+            // Model +Y (uç) → -Z (ileri); kuyruk +Z'de, ortası düğümde.
+            m.Transform = new Transform3D(new Basis(Vector3.Right, -Mathf.Pi / 2) * Basis.FromScale(Vector3.One * OkBoyu),
+                new Vector3(0, 0, OkBoyu * 0.5f));
+            foreach (var n in m.FindChildren("*", "GeometryInstance3D", true, false)) ((GeometryInstance3D)n).CastShadow = off;
+            govde.AddChild(m);
+            return;
+        }
+        // -Z ileri: silindirler Y ekseninde, -90° X dönüşüyle ileri bakar.
+        float y = OkBoyu / 0.75f;
+        govde.AddChild(new MeshInstance3D
+        {
+            Mesh = new CylinderMesh { TopRadius = 0.012f, BottomRadius = 0.012f, Height = 0.75f * y, RadialSegments = 5, Rings = 1 },
+            MaterialOverride = Parlak(new Color(0.55f, 0.38f, 0.2f), add: false),
+            CastShadow = off, RotationDegrees = new Vector3(-90, 0, 0),
+        });
+        govde.AddChild(new MeshInstance3D
+        {
+            Mesh = new CylinderMesh { TopRadius = 0f, BottomRadius = 0.035f, Height = 0.12f, RadialSegments = 4, Rings = 1 },
+            MaterialOverride = Parlak(new Color(0.82f, 0.85f, 0.9f), add: false),
+            CastShadow = off, RotationDegrees = new Vector3(-90, 0, 0), Position = new Vector3(0, 0, -0.43f * y),
+        });
+        var tuy = new MeshInstance3D
+        {
+            Mesh = new BoxMesh { Size = new Vector3(0.07f, 0.005f, 0.14f) },
+            MaterialOverride = Parlak(new Color(0.95f, 0.95f, 0.92f), add: false),
+            CastShadow = off, Position = new Vector3(0, 0, 0.31f * y),
+        };
+        var tuy2 = (MeshInstance3D)tuy.Duplicate();
+        tuy2.RotationDegrees = new Vector3(0, 0, 90);
+        govde.AddChild(tuy);
+        govde.AddChild(tuy2);
+    }
+
     /// Değen ok hedefte bu kadar saplı kalır (sn), son SapliSonum saniyede küçülüp kaybolur.
     const float Sapli = 0.8f, SapliSonum = 0.15f;
 
@@ -262,32 +313,7 @@ public static partial class ElementFx
         var o = Kok(parent, from, sure + (saplan != null ? Sapli + 0.05f : 0.05f), "Ok");
         var govde = new Node3D();
         o.AddChild(govde);
-        var off = GeometryInstance3D.ShadowCastingSetting.Off;
-        // -Z ileri: silindirler Y ekseninde, -90° X dönüşüyle ileri bakar.
-        var sap = new MeshInstance3D
-        {
-            Mesh = new CylinderMesh { TopRadius = 0.012f, BottomRadius = 0.012f, Height = 0.75f, RadialSegments = 5, Rings = 1 },
-            MaterialOverride = Parlak(new Color(0.55f, 0.38f, 0.2f), add: false),
-            CastShadow = off, RotationDegrees = new Vector3(-90, 0, 0),
-        };
-        var uc = new MeshInstance3D
-        {
-            Mesh = new CylinderMesh { TopRadius = 0f, BottomRadius = 0.035f, Height = 0.12f, RadialSegments = 4, Rings = 1 },
-            MaterialOverride = Parlak(new Color(0.82f, 0.85f, 0.9f), add: false),
-            CastShadow = off, RotationDegrees = new Vector3(-90, 0, 0), Position = new Vector3(0, 0, -0.43f),
-        };
-        var tuy = new MeshInstance3D
-        {
-            Mesh = new BoxMesh { Size = new Vector3(0.07f, 0.005f, 0.14f) },
-            MaterialOverride = Parlak(new Color(0.95f, 0.95f, 0.92f), add: false),
-            CastShadow = off, Position = new Vector3(0, 0, 0.31f),
-        };
-        var tuy2 = (MeshInstance3D)tuy.Duplicate();
-        tuy2.RotationDegrees = new Vector3(0, 0, 90);
-        govde.AddChild(sap);
-        govde.AddChild(uc);
-        govde.AddChild(tuy);
-        govde.AddChild(tuy2);
+        OkGovdesi(govde);
         var iz = Parcacik(govde, N(10), 0.18f, 0.08f, new Color(1f, 1f, 0.95f, 0.5f), new Color(0.8f, 0.8f, 0.8f, 0f), tekSefer: false);
         iz.Spread = 0f;
         iz.InitialVelocityMin = 0f;
@@ -325,7 +351,7 @@ public static partial class ElementFx
                 // Okun ortası hedefin göğüs merkezine vardı: geri çekilir, ucu merkezin 0,1 m önünde kalır (gövdeye
                 // girmiş görünür, öbür yandan çıkmaz). Işıltı ucun girdiği yüzeyde.
                 var ileriYon = -govde.GlobalTransform.Basis.Z.Normalized();
-                govde.GlobalPosition = p - ileriYon * 0.53f;
+                govde.GlobalPosition = p - ileriYon * (OkBoyu * 0.5f + 0.1f);
                 yerel = saplan.GlobalTransform.AffineInverse() * govde.GlobalTransform;
                 if (isilti is Color renk) Isilti(parent, p - ileriYon * 0.18f, renk, false);
             }

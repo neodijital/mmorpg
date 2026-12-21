@@ -158,6 +158,21 @@ public partial class CharacterView
     /// boyasızsa sıcak beyaz.
     public Color VurusRengi => _wAura?.color ?? _wColor ?? new Color(1f, 0.95f, 0.82f);
 
+    /// Büyü hazırlığı için el noktası (ElementFx.Hazirlik): sağ (silah eli) ya da sol el kemiğine bağlı düğüm; ilk
+    /// istenişte kurulur. Kemik bilinmiyorsa null.
+    public Node3D ElNoktasi(bool sol)
+    {
+        string bone = sol ? _leftBone : _fitBone;
+        var skel = Model != null ? FindNode<Skeleton3D>(Model) : null;
+        if (skel == null || string.IsNullOrEmpty(bone) || skel.FindBone(bone) < 0) return null;
+        string ad = sol ? "ElFxSol" : "ElFxSag";
+        if (skel.GetNodeOrNull<BoneAttachment3D>(ad) is BoneAttachment3D eski && eski.BoneName == bone) return eski;
+        skel.GetNodeOrNull(ad)?.QueueFree();
+        var att = new BoneAttachment3D { Name = ad, BoneName = bone };
+        skel.AddChild(att);
+        return att;
+    }
+
     /// Sol eldeki yayın tutma noktası çevresindeki dönüşü (radyan, model x ekseni).
     public static float YayDonus = Mathf.Pi / 2;
 

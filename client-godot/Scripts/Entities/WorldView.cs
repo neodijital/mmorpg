@@ -161,7 +161,40 @@ public partial class WorldView : Node3D
                 ElementFx.Iksir(icen, it.HealHp <= 0 && it.HealMp > 0, it.Type == "sc");
             return;
         }
-        PlayerView(k.CasterId, myId)?.PlaySkill(k.SkillId);
+        var v = PlayerView(k.CasterId, myId);
+        v?.PlaySkill(k.SkillId);
+        if (v != null) BuyuEfekti(k, v, myId);
+    }
+
+    /// Büyücü ve Sağlıkçı büyüsü (4. aşama): ellerde hazırlık ışığı klibin vuruş anına kadar; o anda Mana Kalkanı küresi
+    /// ya da hedefte zayıflatma damgası. Işınlanma çıkışta ve varışta ışık. Yakın dövüş skill'leri (Kutsal Darbe)
+    /// el ışığı almaz.
+    void BuyuEfekti(SkillCast k, CharacterView v, uint myId)
+    {
+        bool buyucu = v.Class == CharacterClass.ClassMage, kutsal = v.Class == CharacterClass.ClassPriest;
+        var sk = GameDB.Skill(k.SkillId);
+        if ((!buyucu && !kutsal) || sk == null || !Govde(k.CasterId, myId, out var govde, out float boy)) return;
+        bool benim = k.CasterId == myId || k.TargetId == myId;
+        if (!ElementFx.Cizilsin(benim, govde.GlobalPosition)) return;
+        if (sk.Id == "isinlanma")
+        {
+            ElementFx.Isinlanma(this, govde.GlobalPosition, govde, boy, 0.3f);
+            return;
+        }
+        if (kutsal && sk.Kind == "hasar" && Element.OfSkill(sk.Id) == Elem.Yok && sk.Range <= 3f) return; // topuzla vuruş
+        double at = v.VurusAni(sk.Id);
+        float sure = at > 0 ? (float)(at - CharacterView.Saat) : 0.45f;
+        var renk = ElementFx.BuyuRengi(sk, kutsal);
+        ElementFx.Hazirlik(v.ElNoktasi(false), renk, sure);
+        ElementFx.Hazirlik(v.ElNoktasi(true), renk, sure);
+        uint hedefId = k.TargetId;
+        Ertele(Mathf.Clamp(sure, 0.2f, 0.9f), () =>
+        {
+            if (sk.Id == "mana_kalkani" && Govde(k.CasterId, myId, out var g2, out float b2))
+                ElementFx.ManaKalkani(g2, b2);
+            else if (sk.Kind == "zayiflatma" && hedefId != 0 && Govde(hedefId, myId, out var h, out float hb))
+                ElementFx.Damga(h, hb, renk, sk.Id == "zirh_eritme");
+        });
     }
 
     /// Oyuncunun bu skill'deki (boş: normal saldırı) klibinin vuruş anına kalan süre (sn; yoksa 0). En çok 0,6 sn:
@@ -311,6 +344,12 @@ public partial class WorldView : Node3D
         var elem = Element.OfSkill(c.SkillId);
         if (elem == Elem.Yok || !Govde(c.TargetId, myId, out var hedef, out float boy)) return;
         if (!ElementFx.Cizilsin(c.AttackerId == myId || c.TargetId == myId, hedef.GlobalPosition)) return;
+        // Kutsal Işık: oyunda yıldırım elementi, görünüşü gökten inen altın ışın (4. aşama).
+        if (c.SkillId == "kutsal_isik")
+        {
+            ElementFx.KutsalIsik(hedef, boy, c.Resisted, c.Kind == CombatKind.Crit);
+            return;
+        }
         var sk = GameDB.Skill(c.SkillId);
         bool menzilli = sk != null && sk.Area == "tek" && sk.Range > 4f && c.AttackerId != c.TargetId;
         System.Func<Vector3> kaynak = null;

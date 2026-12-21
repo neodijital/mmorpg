@@ -254,6 +254,7 @@ message SkillCast {
   uint32 caster_id = 1;
   string skill_id = 2;   // skill'in kodu; iksirde boş
   string item_id = 3;    // içilen iksirin kodu; skill'de boş
+  uint32 target_id = 4;  // tek hedefli skill'in hedefi (efekt hedefte çizilir); alan, hareket ve iksirde 0. İstemci 0.120.0+
 }
 
 // Yaydan çıkan bir ok (Okçu yolu): istemci from'dan to'ya uçan oku çizer. target_id okun değdiği varlık
