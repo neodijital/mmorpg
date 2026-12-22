@@ -194,6 +194,9 @@ public partial class IlkAdimlar : Control
             if (pos.Y < 10) pos.Y = r.End.Y + 46;
             // Joystick dairesi: üstünde görev kutusu var, yazı sağında dursun.
             if (r.Size.Y > 200) pos = new Vector2(r.End.X + 60, r.GetCenter().Y - s.Y / 2);
+            // Sağ alttaki savaş düğmeleri: yazı komşu düğmeleri örtmesin, hepsinin solunda dursun.
+            else if (r.GetCenter().X > ekran.X * 0.6f && r.GetCenter().Y > ekran.Y * 0.5f)
+                pos = new Vector2(Mathf.Min(r.Position.X - 50, ekran.X * 0.755f) - s.X, r.GetCenter().Y - s.Y / 2);
         }
         else pos = new Vector2((ekran.X - s.X) / 2, ekran.Y * 0.66f - s.Y / 2);
         // Yazı ilk karede henüz yerleşmemiş olabilir (kutu ekrandan büyük görünür).
