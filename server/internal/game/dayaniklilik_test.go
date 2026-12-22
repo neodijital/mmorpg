@@ -1,0 +1,107 @@
+package game
+
+import (
+	"context"
+	"errors"
+	"testing"
+	"time"
+
+	"github.com/jackc/pgx/v5/pgconn"
+
+	"mmo/internal/pb"
+)
+
+// Mobil ağ takılınca biriken konum paketleri birlikte gelir: dürüst oyuncu geri çekilmez.
+func TestMoveBurstAfterStall(t *testing.T) {
+	w := testWorld()
+	p, c := join(t, w, 1, "Takilan", 520, 440)
+	c.drain()
+	const step = 6 * 0.95 * 0.1 // istemcinin 0,1 saniyelik adımı
+	p.lastMove = time.Now().Add(-1500 * time.Millisecond)
+	x0 := p.X
+	for i := 1; i <= 15; i++ {
+		w.handleMove(p, &pb.MoveRequest{Position: &pb.Vec2{X: x0 + float32(i)*step, Z: p.Z}, Moving: true})
+	}
+	if got := p.X - x0; got < 15*step-0.01 {
+		t.Fatalf("1,5 sn'lik yürüyüşün tamamı kabul edilmeli: %.2f m", got)
+	}
+	// Pay bitti: ardından gelen büyük sıçrama reddedilir.
+	x1 := p.X
+	w.handleMove(p, &pb.MoveRequest{Position: &pb.Vec2{X: x1 + 3, Z: p.Z}, Moving: true})
+	if p.X != x1 {
+		t.Fatalf("süre geçmeden 3 m daha gidilmemeli: %.2f", p.X-x1)
+	}
+}
+
+// Uzun bekleyenin payı sınırsız birikmez.
+func TestMoveSpareIsCapped(t *testing.T) {
+	w := testWorld()
+	p, c := join(t, w, 1, "Bekleyen", 520, 440)
+	c.drain()
+	p.lastMove = time.Now().Add(-time.Hour)
+	x0 := p.X
+	w.handleMove(p, &pb.MoveRequest{Position: &pb.Vec2{X: x0 + 13, Z: p.Z}, Moving: true})
+	if p.X != x0 {
+		t.Fatalf("2 saniyelik yoldan uzağa sıçranmamalı: %.2f", p.X-x0)
+	}
+}
+
+// Çıkıp hemen giren oyuncu, kaydı henüz yazılmamışsa eski veritabanı satırıyla geri dönmez.
+func TestRejoinUsesLatestState(t *testing.T) {
+	w := testWorld()
+	p, _ := join(t, w, 1, "Donen", 520, 440)
+	p.gold = 777
+	w.removePlayer(p, "deneme")
+	p2, _ := join(t, w, 1, "Donen", 520, 440) // eski satır: Gold 0
+	if p2 == p || p2.gold != 777 {
+		t.Fatalf("son hâl kullanılmalı: gold=%d", p2.gold)
+	}
+	if len(w.recentLeft) != 0 {
+		t.Fatal("kullanılan son hâl silinmeli")
+	}
+}
+
+// Bir olayın paniği dünyayı durdurmaz; girişi bekleyen bağlantı yanıt alır.
+func TestPanicDoesNotStopWorld(t *testing.T) {
+	w := testWorld()
+	if w.safely("olay", func() { panic("deneme") }, nil) {
+		t.Fatal("panik bildirilmeli")
+	}
+	reply := make(chan joinResult, 1)
+	ev := evJoin{reply: reply} // karakteri yok: join panik yapar
+	w.safely("olay", func() { w.handle(ev) }, ev)
+	select {
+	case r := <-reply:
+		if r.resp.GetEnterWorldResp().GetResult() != pb.ResultCode_ERR_INTERNAL {
+			t.Fatalf("yanlış yanıt: %v", r.resp)
+		}
+	default:
+		t.Fatal("giriş yanıtsız kaldı")
+	}
+}
+
+// Veritabanına ulaşılamazken kayıt 5 denemede bırakılmaz; veritabanının reddettiği istek bırakılır.
+func TestSaverKeepsTryingDuringOutage(t *testing.T) {
+	run := func(fail error, failures int) int {
+		s := NewSaver(nil, testWorld().log)
+		n := 0
+		s.retry("deneme", func(context.Context) error {
+			if n++; n <= failures {
+				return fail
+			}
+			return nil
+		})
+		return n
+	}
+	done := make(chan [2]int, 1)
+	go func() {
+		a := run(errors.New("bağlantı reddedildi"), 6)
+		done <- [2]int{a, run(&pgconn.PgError{Code: "57P03"}, 6)}
+	}()
+	if n := run(&pgconn.PgError{Code: "23505"}, 100); n != 5 {
+		t.Fatalf("reddedilen istek 5 denemede bırakılmalı: %d", n)
+	}
+	if got := <-done; got != [2]int{7, 7} {
+		t.Fatalf("kesintide yazılana kadar denenmeli: %v", got)
+	}
+}

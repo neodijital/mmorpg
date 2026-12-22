@@ -187,7 +187,7 @@ func (w *World) transfer(src *Inventory, si int, dst *Inventory, di int, count i
 		count = s.Count
 	}
 	if s.Wear > 0 && (src != dst || di < 0) {
-		return "Aşınmış eşya bankaya konamaz; önce Demirci'de tamir ettir."
+		return "Aşınmış eşya bankaya konamaz; önce çantandan tamir et."
 	}
 	if di < 0 {
 		placed := dst.AddPlus(w.data, s.ID, count, s.Plus)
