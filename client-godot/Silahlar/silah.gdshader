@@ -5,7 +5,7 @@
 shader_type spatial;
 render_mode cull_disabled;
 
-// Işık: ortak toon stili (karakterle aynı bantlar); metal kısımda küçük sert parlama. Renk paletine çekilmez (nadirlik rengi).
+// Işık: ortak (karakterle aynı, Stil/toon_ortak.gdshaderinc). Bölge doygunluğu uygulanmaz (nadirlik rengi).
 #include "res://Stil/toon_ortak.gdshaderinc"
 // Yükseltme ışıltısı (aura_power > 0 ise): kenar ve ağız boyunca EMISSION (Silahlar/isilti_ortak.gdshaderinc).
 #include "res://Silahlar/isilti_ortak.gdshaderinc"

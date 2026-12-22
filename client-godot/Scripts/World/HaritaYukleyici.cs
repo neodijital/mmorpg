@@ -192,6 +192,7 @@ public partial class WorldBuilder
     {
         foreach (var c in GetChildren())
             if (c.Name.ToString().StartsWith("Harita")) c.QueueFree();
+        Cimen.Unut();
     }
 
     /// Haritaya ait model, doku ve malzeme önbellekleri. Karakter, silah ve binek önbellekleri kalır (her haritada var).

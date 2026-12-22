@@ -6,12 +6,13 @@
 //     Ölçek 1'in altındayken 3B görüntü Bilinear büyütülür, ardından hafifçe keskinleştirilir (FSR 1.0'ın RCAS adımı;
 //     Godot'nun FSR'si yalnız Forward+ çizicide var, Mobile ve OpenGL'de Bilinear'a döner). Ayrıntı: OlcekUygula.
 //   - Güneş gölgesi (parça sayısı, mesafe, gölge dokusu, kenar yumuşatma, parçalar arası geçiş).
-//   - Ortak toon stilinin ağır kısımları (kenar parlaklığı, palet çekme; Stil.cs), efekt parçacıkları (ElementFx.cs).
+//   - Ortak gölgelendiricinin ağır kısımları (kabartma, metal, PvP kenar parlaklığı; Stil.cs), efekt parçacıkları (ElementFx.cs).
 //   - Süslerin (Nature.cs) ve ortam kümelerinin (Kumeler.cs) görünme mesafesi; kümelerin küçük eşyaları ve gölgesi.
-//   - Sis (Stil.cs → StilOrtam): Düşük'te yalnız mesafe sisi, Orta'da + yükseklik sisi, Yüksek'te + güneşe doğru parlama
-//     ve hava perspektifi (uzak dağlar gökyüzünün rengini alır).
+//   - Sis (Stil.cs → StilOrtam): Düşük'te yalnız mesafe sisi, Orta'da + yükseklik sisi ve hava perspektifi (uzak dağlar
+//     gökyüzünün rengini alır), Yüksek'te + güneşe doğru parlama.
 //   - Ağaç arası ışık huzmeleri (IsikHuzmesi.cs), glow (Orta'da hafif, Yüksek'te tam), zemin normal haritaları
 //     (Doga/arazi_ortak.gdshaderinc).
+//   - Rüzgârda sallanan çimenin sıklığı ve mesafesi (Cimen.cs).
 //   - Havada süzülen bölge parçacıkları (HavaParcacik.cs): 30 / 60 / 100.
 // Otomatik seçim (ilk girişte ölçüm, telefonda en çok Orta; zayıf cihaz hiç ölçülmeden Düşük'te açılır) ve "grafiği düşürelim mi?" önerisi:
 // GrafikIzleyici.cs. Ayar dosyasındaki değerler (0, 1, 2) ve kod içi adlar (PilTasarrufu, Dengeli, Yuksek) eskisi gibi.
@@ -26,9 +27,9 @@ public static class GraphicsQuality
     public static readonly string[] Names = { "Düşük", "Orta", "Yüksek" };
     public static readonly string[] Notes =
     {
-        "30 FPS · gölge yok · %67 çözünürlük · seyrek çimen. En az pil, zayıf telefonlar için.",
-        "60 FPS · yumuşak gölge · %85 çözünürlük · ışık huzmeleri · hafif parlama. Önerilen.",
-        "60 FPS · ayrıntılı gölge · tam çözünürlük · parlama · hava perspektifi. En çok ısınır.",
+        "30 FPS · gölge yok · seyrek çimen. En az pil harcar.",
+        "60 FPS · gölge · sık çimen · ışık huzmeleri. Önerilen.",
+        "60 FPS · tam çözünürlük · en uzak çimen. En çok ısınır.",
     };
 
 
@@ -50,8 +51,8 @@ public static class GraphicsQuality
         public int GolgeYumusak;
         // Gölge parçaları arasında yumuşak geçiş (uzaklaşınca gölgenin keskinliği birden değişmesin)
         public bool GolgeGecis;
-        // Toon stil: kenar parlaklığı ve palet çekme
-        public bool ToonKenar;
+        // Karakter ve yaratıkta kabartma, metal parlaması ve PvP kenar parlaklığı
+        public bool MalzemeAyrinti;
         // Süs görünme mesafesi (m): küçük süs, ağaç/büyük süs, yol kenarı süsü; kümeler küçük süsle aynı oranda.
         public float SusKucuk, SusAgac, SusKenar, KumeOran;
         // Ortam kümeleri: küçük eşyalar (gölgesizler) çizilsin mi, büyükler gölge düşürsün mü
@@ -70,6 +71,10 @@ public static class GraphicsQuality
         public float Efekt;
         // Havada süzülen bölge parçacıkları (HavaParcacik.cs): bölgedeki bütün türlerin toplamı
         public int HavaParcacik;
+        // Rüzgârda sallanan çimen (Cimen.cs): m² başına tutam, bittiği uzaklık (m), tutamdaki yaprak, kıvrımlı yaprak (3 üçgen) mı
+        public float CimenSiklik, CimenMesafe;
+        public int CimenYaprak;
+        public bool CimenAyrinti;
     }
 
     public static readonly Profil[] Profiller =
@@ -78,31 +83,34 @@ public static class GraphicsQuality
         {
             Fps = 30, Olcek3D = 0.67f, Msaa = false, Debanding = false,
             Golge = false, GolgeParca = 2, GolgeMesafe = 45f, GolgeDokusu = 2048, GolgeYumusak = 0, GolgeGecis = false,
-            ToonKenar = false,
+            MalzemeAyrinti = false,
             SusKucuk = 100f, SusAgac = 220f, SusKenar = 85f, KumeOran = 0.5f,
             KumeKucukler = false, KumeGolge = false,
             YukseklikSisi = false, GunesParlama = false, HavaPerspektif = 0f,
             Huzme = 0f, ZeminNormal = false, Glow = 0f, Efekt = 0.5f, HavaParcacik = 30,
+            CimenSiklik = 2.5f, CimenMesafe = 14f, CimenYaprak = 8, CimenAyrinti = false,
         },
         new Profil   // Dengeli
         {
             Fps = 60, Olcek3D = 0.85f, Msaa = true, Debanding = true,
             Golge = true, GolgeParca = 2, GolgeMesafe = 45f, GolgeDokusu = 2048, GolgeYumusak = 1, GolgeGecis = false,
-            ToonKenar = true,
+            MalzemeAyrinti = true,
             SusKucuk = 160f, SusAgac = 280f, SusKenar = 136f, KumeOran = 0.8f,
             KumeKucukler = true, KumeGolge = false,
-            YukseklikSisi = true, GunesParlama = false, HavaPerspektif = 0f,
+            YukseklikSisi = true, GunesParlama = false, HavaPerspektif = 0.6f,
             Huzme = 0.5f, ZeminNormal = true, Glow = 0.6f, Efekt = 1f, HavaParcacik = 60,
+            CimenSiklik = 11f, CimenMesafe = 22f, CimenYaprak = 9, CimenAyrinti = false,
         },
         new Profil   // Yüksek
         {
             Fps = 60, Olcek3D = 1f, Msaa = true, Debanding = true,
             Golge = true, GolgeParca = 4, GolgeMesafe = 60f, GolgeDokusu = 4096, GolgeYumusak = 2, GolgeGecis = true,
-            ToonKenar = true,
+            MalzemeAyrinti = true,
             SusKucuk = 200f, SusAgac = 320f, SusKenar = 170f, KumeOran = 1f,
             KumeKucukler = true, KumeGolge = true,
-            YukseklikSisi = true, GunesParlama = true, HavaPerspektif = 0.3f,
+            YukseklikSisi = true, GunesParlama = true, HavaPerspektif = 0.6f,
             Huzme = 1f, ZeminNormal = true, Glow = 0.85f, Efekt = 1f, HavaParcacik = 100,
+            CimenSiklik = 9f, CimenMesafe = 27f, CimenYaprak = 9, CimenAyrinti = true,
         },
     };
 
@@ -249,7 +257,7 @@ void fragment() {
             1 => RenderingServer.ShadowQuality.SoftVeryLow,
             _ => RenderingServer.ShadowQuality.Hard,
         });
-        Stil.KaliteUygula(!p.ToonKenar);
+        Stil.KaliteUygula(!p.MalzemeAyrinti);
         IsikHuzmesi.KaliteUygula(p);
         StilOrtam.GlowUygula(p.Glow);
         StilOrtam.Instance?.SisKalitesi();

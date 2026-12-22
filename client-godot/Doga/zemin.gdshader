@@ -7,11 +7,10 @@
 // yakın zeminde okunur (Doga/arazi_ortak.gdshaderinc → zemin_normal). Her katmanın (ana a, ikinci b, kaya, yol, meydan)
 // normali, rengiyle aynı oranda karışır; ağırlığı sıfır olan katmanın _nor dokusu okunmaz. Düz çimende +1 (ana dokunun
 // iki örneği karışırken +2), b lekesinde +1, yol/omuzda +1-2, meydanda +1, kayada +1. Düşük'te hiç okunmaz.
-// Işık: ortak toon stili, arazi için geniş bant geçişli (Stil/toon_ortak.gdshaderinc, TOON_YUMUSAK).
+// Işık: ortak (Stil/toon_ortak.gdshaderinc).
 shader_type spatial;
 render_mode diffuse_lambert, specular_schlick_ggx;
 
-#define TOON_YUMUSAK
 #include "res://Stil/toon_ortak.gdshaderinc"
 
 #define ZTEX(s, uv) texture(s, uv)
@@ -56,7 +55,7 @@ void vertex() {
 
 void fragment() {
 	ZeminOrnek z = zemin_ornek(wpos, wy, wnorm);
-	ALBEDO = stil_renk(z.col, 0.12);
+	ALBEDO = stil_renk(z.col);
 	ROUGHNESS = z.rough;
 	SPECULAR = z.spec;
 	// Normal + pürüzlülük: yalnız Orta/Yüksek'te yakında (kN > 0). Katmanlar renkteki sırayla ve aynı ağırlıkla karışır

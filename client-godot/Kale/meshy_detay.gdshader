@@ -4,7 +4,7 @@
 // yaprak. Mavi çatılara dokunulmaz. Ağaçların ince kabuğuna arka yüz modelde eklidir (tools/meshy/kale_yaprak.py).
 // Doku dünya koordinatıyla döşenir (modelin UV'si renk için; ortak kısım Kale/tas_ortak.gdshaderinc, sur.gdshader da
 // kullanır). Telefon için: piksel başına 3 doku okuması.
-// Işık: ortak toon stili (Stil/toon_ortak.gdshaderinc: 3 kademeli yumuşak bant, bölge paleti).
+// Işık: ortak (Stil/toon_ortak.gdshaderinc).
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx, cull_back;
 
@@ -73,7 +73,7 @@ void fragment() {
 		col = c * mix(1.0, m, k);
 		N = normalize(wn + n * 0.8 * k);
 	}
-	ALBEDO = stil_renk(col, 0.25);
+	ALBEDO = stil_renk(col);
 	ROUGHNESS = 0.88;
 	SPECULAR = 0.3;
 	NORMAL = normalize((VIEW_MATRIX * vec4(N, 0.0)).xyz);

@@ -16,7 +16,7 @@ uniform float tile_snow = 8.0;
 uniform float snow_amount = 1.0;         // 0: haritada kar yok, açık gri yerler kaya olur (Harita/<ad>_zemin.json → kar)
 uniform float macro_tint = 0.55;          // Meshy haritasının renk farklarını (orman koyuluğu vb.) ne kadar taşısın
 uniform float dirt_patches = 0.55;        // haritada olmayan yerlerde de doğal toprak lekeleri
-uniform vec3 grass_tint = vec3(0.80, 0.88, 0.66);
+uniform vec3 grass_tint = vec3(0.58, 0.70, 0.50);
 uniform vec3 water_deep : source_color = vec3(0.08, 0.22, 0.26);
 uniform vec3 water_sky : source_color = vec3(0.40, 0.55, 0.66);
 

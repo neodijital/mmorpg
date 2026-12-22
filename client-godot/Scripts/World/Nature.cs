@@ -24,6 +24,7 @@ public static class Nature
         public bool Tree;           // ağaç: korular halinde toplanır
         public bool Rock;           // kaya: dik yamaçlara da konur
         public Color? Ton;          // bu süsün kendi renk çarpanı (temanın DecorTint'ine ek)
+        public bool Cimen;          // rüzgârda sallanan çimen (Cimen.cs): giriş meydanında da biter
         public bool Edge;           // yol kenarı süsü (Theme.EdgeDecors): yolun boş tutulan şeridine girebilir
         public Decor(float weight, float minS, float maxS, params string[] models)
         { Weight = weight; MinScale = minS; MaxScale = maxS; Models = models; }
@@ -65,6 +66,9 @@ public static class Nature
 
     static Color C(string hex) => new Color(hex);
 
+    /// Kendi rengi zaten kara olan modeller Kül Dağları'nın karartmasını (DecorTint) almasın.
+    static readonly Color BazaltTonu = new(2.2f, 2.3f, 2.4f);
+
     public static readonly Theme[] Themes =
     {
         new Theme
@@ -88,7 +92,10 @@ public static class Nature
                 new Decor(1.6f, 9.0f, 13.0f, "Meshy_Hus_a", "Meshy_Hus_b", "Meshy_Hus_c") { Tree = true },
                 // Yavuz'un Tripo modelleri (0.69.0, tools/meshy/kizil_kaya.py ile Kit_ OBJ): kadim ağaç (yapraklı, gerçek 3B, 7 bin üçgen).
                 new Decor(0.12f, 13.0f, 17.0f, "Kit_KadimAgac") { Tree = true },
-                new Decor(0.35f, 1.4f, 3.6f, "Kit_Kaya") { Rock = true },   // yosunlu kaya (Tripo, 0.69.0)
+                // Tripo HD modelleri (0.142.0, tools/tripo/dekor_hazirla.py): granit, devrik ağaç, yıkık duvar.
+                new Decor(0.45f, 1.2f, 3.8f, "Kit_Granit") { Rock = true },
+                new Decor(0.15f, 4.5f, 7.0f, "Kit_Devrik"),
+                new Decor(0.06f, 3.5f, 5.0f, "Kit_YikikDuvar"),
                 new Decor(5.0f, 0.85f, 1.3f, "Meshy_Cimen_Yesil_a", "Meshy_Cimen_Yesil_b", "Meshy_Cimen_Yesil_c", "Meshy_Cimen_Basak_a", "Meshy_Cimen_Basak_b", "Meshy_Cimen_Basak_c") { Small = true },
                 new Decor(0.4f, 1.6f, 2.4f, "Kit_KutukBos", "Kit_Kutuk"),
                 new Decor(1.4f, 0.7f, 1.1f, "Kit_Lavanta", "Kit_CicekBeyaz") { Small = true },   // kart çimen kapalı: 0.8 → 1.4
@@ -113,12 +120,14 @@ public static class Nature
                 new Decor(3.4f, 10.0f, 14.0f, "Meshy_Koru_a", "Meshy_Koru_b", "Meshy_Koru_c") { Tree = true },
                 new Decor(1.2f, 10.0f, 14.0f, "Meshy_Hus_a", "Meshy_Hus_b", "Meshy_Hus_c") { Tree = true },
                 // Meshy "Whispering Wetland Grove" ağaçları (gerçek 3B, dokulu): yosunlu yaşlı ağaç, kuru ağaç.
-                new Decor(0.9f, 11.0f, 15.0f, "Kit_BatakAgac") { Tree = true },
-                new Decor(0.3f, 8.0f, 11.0f, "Kit_KuruAgac") { Tree = true },
+                new Decor(0.35f, 11.0f, 15.0f, "Kit_BatakAgac") { Tree = true },
+                new Decor(0.35f, 9.0f, 13.0f, "Kit_BatakKuru") { Tree = true },
                 // Yavuz'un Tripo modelleri (0.69.0): kadim ağaç ve kökleri kemer olmuş ağaç (altından geçilir, ölçek = genişlik).
                 new Decor(0.25f, 13.0f, 17.0f, "Kit_KadimAgac") { Tree = true },
                 new Decor(0.1f, 9.0f, 12.0f, "Kit_AgacKemer"),
-                new Decor(0.3f, 1.4f, 3.4f, "Kit_Kaya") { Rock = true },
+                new Decor(0.5f, 1.4f, 4.0f, "Kit_Granit") { Rock = true },
+                new Decor(0.45f, 5.0f, 8.0f, "Kit_Devrik"),
+                new Decor(0.08f, 3.5f, 5.0f, "Kit_YikikDuvar"),
                 new Decor(3.6f, 0.9f, 1.35f, "Meshy_Cimen_Yesil_a", "Meshy_Cimen_Yesil_b", "Meshy_Cimen_Yesil_c", "Meshy_Cimen_Basak_a", "Meshy_Cimen_Basak_b", "Meshy_Cimen_Basak_c") { Small = true },
                 // Meshy "Enchanted Forest Mosaic" orman tabanı süsleri (dokulu 3B): mantarlar, eğrelti, çiçekler, yosunlu taş, kütükler.
                 new Decor(0.6f, 1.6f, 2.6f, "Kit_TasYosun") { Rock = true },
@@ -147,11 +156,12 @@ public static class Nature
                 // Meshy "Whispering Wetland Grove": söğüt, yosunlu bataklık ağacı, kuru ağaç (dokulu 3B, 2-4 bin üçgen).
                 new Decor(2.0f, 9.0f, 12.0f, "Kit_Sogut") { Tree = true },
                 new Decor(1.4f, 11.0f, 15.0f, "Kit_BatakAgac") { Tree = true },
-                new Decor(1.2f, 7.0f, 10.0f, "Kit_KuruAgac") { Tree = true },
+                new Decor(2.0f, 8.0f, 13.0f, "Kit_BatakKuru") { Tree = true },
                 // Yavuz'un Tripo modelleri (0.69.0): ağaç kemer ve kafatası süslü kabile totemi (sunak; ölçek = boy).
                 new Decor(0.08f, 9.0f, 12.0f, "Kit_AgacKemer"),
                 new Decor(0.03f, 5.0f, 6.5f, "Kit_Sunak"),
-                new Decor(0.25f, 1.2f, 3.0f, "Kit_Kaya") { Rock = true },
+                new Decor(0.25f, 1.2f, 3.0f, "Kit_Granit") { Rock = true },
+                new Decor(0.5f, 4.5f, 7.5f, "Kit_Devrik"),
                 new Decor(3.2f, 1.0f, 1.5f, "Meshy_Cimen_Kuru_a", "Meshy_Cimen_Kuru_b", "Meshy_Cimen_Kuru_c", "Meshy_Cimen_Basak_a", "Meshy_Cimen_Basak_b", "Meshy_Cimen_Basak_c") { Small = true },
                 new Decor(0.8f, 1.6f, 3.2f, "Kit_Kutuk", "Kit_KutukBos"),
                 new Decor(0.8f, 0.6f, 1.0f, "Kit_MantarKirmizi", "Kit_MantarMor", "Kit_MantarTuruncu") { Small = true },
@@ -170,15 +180,15 @@ public static class Nature
             EdgeDecors = new[]
             {
                 new Decor(2.0f, 0.45f, 0.8f, "Meshy_Cimen_Kuru_a", "Meshy_Cimen_Kuru_b") { Small = true, Edge = true },
-                new Decor(1.0f, 0.4f, 0.8f, "Kit_KizilKaya") { Small = true, Edge = true, Rock = true },
+                new Decor(1.0f, 0.4f, 0.8f, "Kit_Kumtasi") { Small = true, Edge = true, Rock = true },
             },
             Decors = new[]
             {
                 // Meshy kumtaşı kayaları (Doga/Bitki/Kit_Kizil*; tools/meshy/kizil_kaya.py). Büyük sütunlar, kemerler ve
                 // dikili taşlar rastgele değil, yaylaların ve kanyon duvarlarının dibine kümeler halinde: RockFormations.cs.
-                new Decor(2.0f, 1.4f, 3.4f, "Kit_KizilKaya", "Kit_KizilKayaYassi") { Rock = true },
+                new Decor(2.0f, 1.4f, 3.4f, "Kit_Kumtasi") { Rock = true },
                 new Decor(0.7f, 2.4f, 4.6f, "Kit_KizilKayrak"),   // kayrak uçuruma konmaz (dik durur), yalnız düzlükte
-                new Decor(0.5f, 3.5f, 6.0f, "Kit_KizilKaya") { Rock = true },
+                new Decor(0.5f, 3.5f, 7.0f, "Kit_Kumtasi") { Rock = true },
                 new Decor(0.8f, 6.0f, 9.0f, "Kit_KuruAgac") { Tree = true },
                 new Decor(1.4f, 0.9f, 1.3f, "Meshy_Cimen_Kuru_a", "Meshy_Cimen_Kuru_b", "Meshy_Cimen_Kuru_c") { Small = true },
                 new Decor(0.025f, 5.0f, 6.5f, "Kit_Sunak"),   // kabile totemi (Tripo, 0.69.0)
@@ -201,17 +211,17 @@ public static class Nature
             EdgeDecors = new[]
             {
                 new Decor(1.2f, 0.45f, 0.75f, "Meshy_Cimen_Kuru_a", "Meshy_Cimen_Kuru_b") { Small = true, Edge = true },
-                new Decor(1.0f, 0.4f, 0.8f, "Kit_KizilKaya") { Small = true, Edge = true, Rock = true },
+                new Decor(1.0f, 0.4f, 0.8f, "Kit_Bazalt") { Small = true, Edge = true, Rock = true, Ton = BazaltTonu },
             },
             Decors = new[]
             {
-                // Kanyonun Meshy kayaları ve kayrakları DecorTint ile kara bazalta döner.
-                new Decor(2.2f, 1.4f, 3.6f, "Kit_KizilKaya", "Kit_KizilKayaYassi") { Rock = true },
+                // Bazalt ve yanık ağaç kendi renginde (BazaltTonu, DecorTint'i geri alır); kanyon kayrakları DecorTint ile kararır.
+                new Decor(2.2f, 1.4f, 3.6f, "Kit_Bazalt") { Rock = true, Ton = BazaltTonu },
                 new Decor(0.8f, 2.4f, 4.6f, "Kit_KizilKayrak"),
-                new Decor(0.6f, 3.5f, 6.5f, "Kit_KizilKaya") { Rock = true },
+                new Decor(0.7f, 3.5f, 8.0f, "Kit_Bazalt") { Rock = true, Ton = BazaltTonu },
                 new Decor(0.5f, 2.2f, 3.6f, "Kit_KizilSivri") { Rock = true },
-                // Yanmış orman: kuru Meshy ağacı ve kömürleşmiş gövdeler.
-                new Decor(1.4f, 6.0f, 9.5f, "Kit_KuruAgac") { Tree = true },
+                // Yanmış orman: yanık çam (Tripo HD, 0.142.0) ve kömürleşmiş gövdeler.
+                new Decor(1.8f, 7.0f, 12.0f, "Kit_YanikAgac") { Tree = true, Ton = BazaltTonu },
                 new Decor(0.7f, 1.6f, 3.0f, "Kit_Kutuk", "Kit_KutukBos"),
                 new Decor(0.9f, 0.8f, 1.2f, "Meshy_Cimen_Kuru_a", "Meshy_Cimen_Kuru_b", "Meshy_Cimen_Kuru_c") { Small = true },
             },
@@ -347,7 +357,7 @@ public static class Nature
 
     /// Gölgelendiricideki su lekeleriyle aynı yerleri bulmak için gürültü dokusu C#'ta da okunur (nilüferler).
     static Image _noiseImg;
-    static float NoiseAt(Vector2 p, float scale, float offset)
+    public static float NoiseAt(Vector2 p, float scale, float offset)
     {
         if (_noiseImg == null) Noise();
         float u = p.X * scale + offset, v = p.Y * scale + offset;
@@ -407,14 +417,14 @@ public static class Nature
             if (old?.AlbedoTexture != null && name.StartsWith("Kit_"))
             {
                 // Meshy kit parçası (Doga/Bitki/Kit_*): gerçek 3B, ortak doku atlası; kart değil.
-                mesh.SurfaceSetMaterial(s, Stil.Cevir(KitMat(old.AlbedoTexture), Stil.Tur.Doga));
+                mesh.SurfaceSetMaterial(s, Ruzgarli(name, Stil.Cevir(KitMat(old.AlbedoTexture), Stil.Tur.Doga)));
                 continue;
             }
             if (old?.AlbedoTexture != null)
             {
                 // Fotoğraf kartı (Meshy ağaç/çimen): kendi dokusu, saydam yerler kesilir, iki yüzü de çizilir.
                 // Çimen kartları da yakında sönmez (Yavuz, 19.12.2026: sık yakın çimen kaldırıldı).
-                mesh.SurfaceSetMaterial(s, Stil.Cevir(CardMat(old.AlbedoTexture), Stil.Tur.Doga));
+                mesh.SurfaceSetMaterial(s, Ruzgarli(name, Stil.Cevir(CardMat(old.AlbedoTexture), Stil.Tur.Doga)));
                 continue;
             }
             string mname = old?.ResourceName ?? "";
@@ -429,9 +439,28 @@ public static class Nature
         return mesh;
     }
 
+    // Rüzgârda sallanan ağaçlar ve gücü (Stil/ruzgar.gdshaderinc). Kemer ağaç kaya gibi kalındır, sallanmaz.
+    static readonly Dictionary<string, float> Sallanan = new()
+    {
+        ["Kit_KadimAgac"] = 0.7f, ["Kit_Sogut"] = 1.2f, ["Kit_BatakAgac"] = 0.8f, ["Kit_KuruAgac"] = 0.4f, ["Kit_BatakKuru"] = 0.5f, ["Kit_YanikAgac"] = 0.3f, ["Meshy_Koru"] = 1f, ["Meshy_Hus"] = 1f,
+    };
+    static readonly Dictionary<(ulong, float), Material> _ruzgarMats = new();
+
+    /// Ağaç modeliyse malzemenin sallanan kopyası (aynı malzemeyi kaya ve kütük de kullanır; onlar sallanmaz).
+    static Material Ruzgarli(string name, Material m)
+    {
+        if (name.StartsWith("Meshy_") && name.LastIndexOf('_') > 6) name = name.Substring(0, name.LastIndexOf('_'));   // _a, _b, _c
+        if (m is not ShaderMaterial sm || !Sallanan.TryGetValue(name, out float guc)) return m;
+        if (_ruzgarMats.TryGetValue((m.GetInstanceId(), guc), out var r)) return r;
+        var d = (ShaderMaterial)sm.Duplicate();
+        d.SetShaderParameter("ruzgar", guc);
+        return _ruzgarMats[(m.GetInstanceId(), guc)] = d;
+    }
+
     /// Önceki haritanın model, doku ve malzemelerini bırakır (HaritaYukleyici.cs).
     public static void Bosalt()
     {
+        _ruzgarMats.Clear();
         _tex.Clear();
         _meshes.Clear();
         _mats.Clear();
@@ -535,6 +564,27 @@ public static class Nature
 
     /// zemin.gdshader'daki yolun kıvrımı: wob = (nMid - 0.5) * 6, nMid = gürültü(p * 0.013 + 0.31).
     static float PathWobble(Vector2 p) => (NoiseAt(p, 0.013f, 0.31f) - 0.5f) * 6f;
+
+    /// Çimen bu noktada ne kadar gür (0..1; Cimen.cs): yolda ve suda bitmez, ikinci dokunun (yaprak, çamur) lekelerinde
+    /// seyrekleşir. zemin_ortak.gdshaderinc'teki yol, su ve leke hesabının C# eşi. y: zeminin yüksekliği.
+    public static float CimenPayi(Theme th, Vector2 p, in PathInfo yol, float y)
+    {
+        float buyuk = NoiseAt(p, 0.0035f, 0f), kucuk = NoiseAt(p, 0.06f, 0.77f);
+        float k = 1f - 0.6f * Mathf.SmoothStep(1f - th.BAmount - 0.08f, 1f - th.BAmount + 0.08f, buyuk * 0.65f + kucuk * 0.35f);
+        if (th.Water > 0f)
+        {
+            float w = buyuk * 0.55f + NoiseAt(p, 0.013f, 0.31f) * 0.45f - Mathf.Clamp(y, -2.5f, 3f) * 0.12f;
+            k *= 1f - Mathf.SmoothStep(1f - th.Water - 0.05f, 1f - th.Water, w);
+        }
+        if (yol.Width > 0f)
+        {
+            float wob = PathWobble(p), d = float.MaxValue;
+            if (p.Y > yol.ZRange.X && p.Y < yol.ZRange.Y) d = Mathf.Abs(p.X - yol.Center.X + wob);
+            if (yol.EastWest) d = Mathf.Min(d, Mathf.Abs(p.Y - yol.Center.Y + wob));
+            k *= Mathf.SmoothStep(yol.Width * 0.5f - 0.2f, yol.Width * 0.5f + 2.2f, d + (kucuk - 0.5f) * 1.4f);
+        }
+        return k;
+    }
 
     /// Haritaya süsleri saçar. keepOut: bu noktaya true dönen yerlere hiçbir şey konmaz (yol, geçit, şehir).
     public static void Scatter(Node3D parent, Theme th, Rect2 area, float density, ulong seed, Color? rockColor,

@@ -116,3 +116,24 @@ Ortam kümeleri (`Scripts/World/Kumeler.cs`, tarif `Doga/kumeler.json`) için Ya
 Kümelerde modeli henüz olmayan eşyalar (JSON'da `"model": null`, çizilmez): ateş ve kor, çadır, odun yığını, baltalı kütük,
 saman balyası, el arabası, maden ağzı, maden vagonu, araba gövdesi (gerekli), tekerlek, sandık, yıkık duvar (gerekli), kırık sütun,
 Kanyon dışındaki dikili taş. Model gelince `kizil_kaya.py` ile `Doga/Bitki/Kit_<Ad>` yap, JSON'da eşyanın `model` alanına yaz, buraya satır ekle.
+
+## Gökyüzü ve Tripo HD süsleri (Aralık 2026, istemci 0.142.0)
+
+Gökyüzü: `Stil/gok/bulutlu.exr`, Poly Haven "Kloofendal 48d Partly Cloudy (Pure Sky)" (Greg Zaal, gökyüzü düzenlemesi Jarod Guest),
+[polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky), CC0.
+2K HDR'nin yalnız üst yarım küresi alındı, parlaklık 6 ile sınırlandı.
+
+Yavuz'un Tripo hesabında yazıdan üretildi (HD, v3.1); `tools/tripo/dekor_hazirla.py` ile azaltıldı, kabartması haritaya geçirildi:
+
+| Dosya | Ne | Üçgen | Nerede |
+|---|---|---|---|
+| `Kit_Granit` | yosunlu granit kaya | 1600 | Çayırlar, Orman, Bataklık |
+| `Kit_Devrik` | yosunlu devrik ağaç gövdesi | 2200 | Çayırlar, Orman, Bataklık |
+| `Kit_YikikDuvar` | yıkık taş duvar | 2600 | Çayırlar, Orman |
+| `Kit_BatakKuru` | yosun sarkan kuru bataklık ağacı | 3600 | Orman, Bataklık, Jungle |
+| `Kit_Kumtasi` | katmanlı kızıl kumtaşı | 1300 | Kızıl Kanyon, Jungle |
+| `Kit_Bazalt` | köşeli bazalt kaya | 1500 | Kül Dağları |
+| `Kit_YanikAgac` | yanmış çam | 2800 | Kül Dağları |
+
+Çökmüş kule, taş kemer, katedraller, dev meşe, banyan, cevher, fener ve tahta çitin OBJ'lerinde yüzey normalleri boştu (0,0,0);
+`tools/meshy/normal_onar.py` ile hesaplandı. Yeni bir `Kit_` OBJ'sinde de bir kez çalıştırmak yeter, dolu normallere dokunmaz.

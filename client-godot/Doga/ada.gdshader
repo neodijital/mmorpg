@@ -6,12 +6,11 @@
 // haritaları (çimen, toprak, kaya, kar) yalnız Orta ve Yüksek kademede ve kameraya 45 m'den yakın zeminde okunur (+1 her
 // biri; Doga/arazi_ortak.gdshaderinc → zemin_normal). Düşük'te en kötü yer 10 okuma. Örnekleyici: 11 (OpenGL yedeğinde
 // üstteki 12 doku birimi motorun, fazlası eklenmesin).
-// Işık: ortak toon stili, arazi için geniş bant geçişli (Stil/toon_ortak.gdshaderinc, TOON_YUMUSAK).
+// Işık: ortak (Stil/toon_ortak.gdshaderinc).
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx, cull_disabled;
 
 #include "res://Doga/arazi_ortak.gdshaderinc"
-#define TOON_YUMUSAK
 #include "res://Stil/toon_ortak.gdshaderinc"
 
 uniform sampler2D macro_tex : source_color, filter_linear_mipmap, repeat_disable;
@@ -58,7 +57,7 @@ void fragment() {
 	}
 	if (a.w_water > 0.01) N = normalize(mix(N, a.water_n, a.shore));
 
-	ALBEDO = stil_renk(a.col, 0.12);
+	ALBEDO = stil_renk(a.col);
 	ROUGHNESS = a.rough;
 	SPECULAR = a.spec;
 	NORMAL = normalize((VIEW_MATRIX * vec4(N, 0.0)).xyz);

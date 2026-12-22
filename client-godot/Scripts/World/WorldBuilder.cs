@@ -92,6 +92,7 @@ public partial class WorldBuilder : Node3D
     {
         AddChild(new StilOrtam { Name = "Stil" });
         AddChild(new HavaParcacik { Name = "HavaParcacik" }); // bölgenin havada süzülen parçacıkları (HavaParcacik.cs)
+        AddChild(new Cimen { Name = "Cimen" });               // karakterin çevresindeki 3B çimen (Cimen.cs)
     }
 
     public override void _Process(double delta)
@@ -215,6 +216,9 @@ public partial class WorldBuilder : Node3D
                 if (f.R >= 40f) bigFlats.Add((new Vector2(area.Position.X + f.X, f.Z), f.R + f.Blend));
         // İşaret yapılarının (Isaretler.cs) çevresi: ağaç, süs ve küme konmaz (modelin içinden ağaç çıkmasın).
         var isaretAlan = new System.Collections.Generic.List<(Vector2 c, float r)>(Isaretler.Alanlar(terrain));
+        // Kopya: Cimen.cs bu işlevi harita kurulduktan sonra da, arka planda çağırır.
+        var kamplar = _camps.ToArray();
+        bool hazirKale = Island.HasCitadel;
         bool Blocked(Vector2 p, Nature.Decor d)
         {
             foreach (var (fc, fr) in bigFlats) if (p.DistanceSquaredTo(fc) < fr * fr) return true;
@@ -224,8 +228,8 @@ public partial class WorldBuilder : Node3D
             if (!d.Edge && Mathf.Abs(p.X - center.X) < pathClear) return true;
             if (!d.Edge && city.HasValue && Mathf.Abs(p.Y - center.Y) < pathClear) return true;
             foreach (var g in gates) if (p.DistanceSquaredTo(g) < 12f * 12f) return true;
-            foreach (var (cc, cr) in _camps) if (Mathf.Max(Mathf.Abs(p.X - cc.X), Mathf.Abs(p.Y - cc.Y)) < cr) return true;
-            if (!city.HasValue && p.DistanceSquaredTo(entry) < 18f * 18f) return true;
+            foreach (var (cc, cr) in kamplar) if (Mathf.Max(Mathf.Abs(p.X - cc.X), Mathf.Abs(p.Y - cc.Y)) < cr) return true;
+            if (!city.HasValue && !d.Cimen && p.DistanceSquaredTo(entry) < 18f * 18f) return true;
             if (city.HasValue)
             {
                 float dc = p.DistanceTo(city.Value);
@@ -233,7 +237,7 @@ public partial class WorldBuilder : Node3D
                 // Surların içi taş döşeli (Doga/sehir.gdshader): orada ot/çiçek bitmez.
                 if (castleHalf > 0 && Mathf.Max(Mathf.Abs(p.X - city.Value.X), Mathf.Abs(p.Y - city.Value.Y)) < castleHalf + 3f) return true;
                 if (dc < cityRadius + 4f && !d.Small) return true; // şehirde sadece çiçek/ot
-                if (Island.HasCitadel && dc < cityRadius + 4f) return true; // hazır kalenin damlarına ot bitmesin
+                if (hazirKale && dc < cityRadius + 4f) return true; // hazır kalenin damlarına ot bitmesin
             }
             // Dik yamaçta ve uçurumda ağaç/çalı olmaz (kayalar olabilir).
             if (terrain != null && !terrain.WalkableLocal(p.X - area.Position.X, p.Y) && !d.Rock) return true;
@@ -245,7 +249,14 @@ public partial class WorldBuilder : Node3D
             Center = center, Width = th.PathWidth, EastWest = city.HasValue,
             ZRange = new Vector2(area.Position.Y - 50, area.End.Y + 50),
         };
-                var trees = new System.Collections.Generic.List<Vector3>();
+        var cimenDecor = new Nature.Decor(1f, 1f, 1f) { Small = true, Edge = true, Cimen = true };
+        if (terrain != null)
+            Cimen.Kaydet(new Cimen.Alan
+            {
+                MapId = mapId, Sinir = area, Arazi = terrain, Tema = jungle ? p => JungleDekor.TemaBul(p.Y - area.Position.Y) : _ => th, Yasak = p => Blocked(p, cimenDecor),
+                Yol = pathInfo, Ustten = terrain.HasHeightmap ? UsttenGoruntu(terrain) : null,
+            });
+        var trees = new System.Collections.Generic.List<Vector3>();
         if (jungle) JungleDekor.Build(node, terrain, area, seed, Blocked, trees);
         else Nature.Scatter(node, th, area, density, seed, rock, Blocked, rings, terrain, trees, pathInfo);
         // Orman ve Bataklık gibi huzme gücü olan bölgelerde ağaç aralarına sahte ışık huzmeleri (IsikHuzmesi.cs).
@@ -264,6 +275,14 @@ public partial class WorldBuilder : Node3D
         // Uzaktan görünen işaret yapıları (yıkık katedral, çökmüş kule, taş kemer...; Isaretler.cs).
         Isaretler.Build(node, mapId, th, terrain);
         return node;
+    }
+
+    /// Hazır haritanın üstten görüntüsü, ham piksel olarak (Cimen.cs yeşil yerleri buradan bulur).
+    static Image UsttenGoruntu(TerrainMap t)
+    {
+        var img = t.Relief(Colors.White)?.GetImage();
+        if (img != null && img.IsCompressed()) img.Decompress();
+        return img;
     }
 
     /// Zemin yüksekliği (Terrain.cs: arazinin görünen yüzeyi; hazır değilse 0).

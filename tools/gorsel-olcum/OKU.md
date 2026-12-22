@@ -18,13 +18,14 @@ Seçenekler:
 | `--cikti=KLASÖR` | görüntüler ve `olcum.csv` buraya |
 | `--kademe=pil,dengeli,yuksek` | hangi kalite kademeleri (varsayılan üçü) |
 | `--bolge=cayirlar,orman,bataklik,kanyon,kul` | hangi bölgeler (varsayılan hepsi) |
+| `--kamera=arka` | karakterin arkasındaki varsayılan kamera (12 derece, 5,5 m); verilmezse yukarıdan (45 derece, 15 m) |
 | `--sure=10` | her noktada kaç saniye ölçülür |
 | `--kilitsiz` | FPS sınırı (30/60) ve dikey eşitleme kapalı: bilgisayarda kademeler arasındaki farkı görmek için |
 | `--noktalar=DOSYA` | başka bir nokta dosyası (varsayılan bu klasördeki `noktalar.json`) |
 
 Akış: istenen bölgelerin arazisi kurulana kadar bekler; arayüz, kendi karakterin ve diğer varlıklar (oyuncular,
-canavarlar, NPC'ler) gizlenir; kamera görünmez bir işaretçiye bağlanıp noktadan noktaya taşınır (oyunun varsayılanı:
-45 derece, 15 m). Işık, sis ve gökyüzü ölçülen noktanın bölgesinin paletidir. Her noktada 2 sn bekler, ekran
+canavarlar, NPC'ler) gizlenir; kamera görünmez bir işaretçiye bağlanıp noktadan noktaya taşınır (yukarıdan bakış,
+45 derece, 15 m; `--kamera=arka` ile oyunun varsayılanı). Işık, sis ve gökyüzü ölçülen noktanın bölgesinin paletidir. Her noktada 2 sn bekler, ekran
 görüntüsünü alır, sonra `--sure` saniye kare kare ölçer. Bitince kamera, görünürlük, kalite ayarın ve dikey eşitleme
 eski haline döner (kalite ayarı ölçüm boyunca dosyaya hiç yazılmaz).
 

@@ -4,7 +4,7 @@
 // Doku dünya koordinatıyla, yüzeyin baktığı eksene göre döşenir (modellerin UV'si palet için, taş için değil; ortak kısım
 // Kale/tas_ortak.gdshaderinc, meshy_detay.gdshader da kullanır).
 // Telefon için: piksel başına 3 doku okuması.
-// Işık: ortak toon stili (Stil/toon_ortak.gdshaderinc: 3 kademeli yumuşak bant, bölge paleti).
+// Işık: ortak (Stil/toon_ortak.gdshaderinc).
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx, cull_disabled;
 
@@ -49,7 +49,7 @@ void fragment() {
 	}
 	col = mix(col, roof_color * (0.7 + l * 0.6), isRoof);
 
-	ALBEDO = stil_renk(col, 0.25);
+	ALBEDO = stil_renk(col);
 	ROUGHNESS = rough;
 	SPECULAR = 0.3;
 	NORMAL = normalize((VIEW_MATRIX * vec4(N, 0.0)).xyz);
