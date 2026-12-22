@@ -119,6 +119,8 @@ AdaOrnek ada_ornek(vec3 m, vec3 wpos, vec3 wn, vec3 cam) {
 		vec3 wc = mix(water_deep, water_sky, 0.05 + fres * 0.6);
 		float shore = smoothstep(0.0, 0.4, wWater);
 		col *= 1.0 - (1.0 - shore) * 0.35;
+		rough = mix(rough, 0.35, (1.0 - shore) * smoothstep(0.01, 0.1, wWater));   // kıyıdaki ıslak şerit gökyüzünü yansıtır
+		spec = mix(spec, 0.5, smoothstep(0.01, 0.1, wWater));
 		col = mix(col, wc, shore);
 		rough = mix(rough, 0.12, shore);
 		spec = mix(spec, 0.6, shore);

@@ -24,7 +24,7 @@ uniform sampler2D tex_b_n : hint_normal, filter_linear_mipmap_anisotropic, repea
 uniform sampler2D tex_path_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D tex_plaza_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D tex_rock_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform float normal_strength = 0.9;
+uniform float normal_strength = 1.5;
 // Dokunun pürüzlülüğü bu alt sınırdan 1'e sıkıştırılır: toon ışığının sert parlaması (Stil/toon_ortak, ROUGHNESS < 0,8)
 // ham değerle (ör. rocky_trail 0,5-0,75) kuru çakılı ıslak gibi pırıl pırıl yapıyordu; yalnız en pürüzsüz yerler hafif parlar.
 uniform float rough_min = 0.6;
@@ -93,6 +93,8 @@ void fragment() {
 			N = mix(N, rN, z.m_kaya);
 			r = mix(r, rt.b, z.m_kaya);
 		}
+		// Oyuk koyuluğu: kabartının güneşe değil göğe de kapalı kalan dik kenarları biraz koyulaşır (doku okumadan).
+		ALBEDO *= 1.0 - 0.38 * kN * smoothstep(0.10, 0.75, length(N - wnorm)) * (1.0 - z.m_su);
 		// Su ve lav düz (kendi pürüzlülüğü zemin_ortak'ta).
 		N = mix(N, wnorm, z.m_su);
 		r = mix(r, z.rough, z.m_su);
@@ -113,6 +115,23 @@ void fragment() {
 		NORMAL = normalize((VIEW_MATRIX * vec4(normalize(N), 0.0)).xyz);
 		r = mix(r, mix(rough_min, 1.0, r), 1.0 - z.m_su);   // su/lavın kendi pürüzlülüğü sıkıştırılmaz
 		ROUGHNESS = mix(z.rough, r, kN);
+	}
+	// Islak yer (su kıyısı) ve su: gök yansır (motorun kendi yansıması, pürüzlülükten). Islaklık kabartıyı biraz düzler.
+	if (z.islak > 0.0) {
+		ROUGHNESS = mix(ROUGHNESS, 0.32, z.islak);
+		SPECULAR = mix(SPECULAR, 0.5, z.islak);
+	}
+	if (z.m_su > 0.0 && water_glow <= 0.0) {
+		// Hafif kıpırtı: iki gürültünün eğimi (hesapla; doku okuması artmaz).
+		float t = TIME * 0.35;
+		vec2 q1 = wpos * 0.9 + vec2(t, t * 0.6), q2 = wpos * 2.3 - vec2(t * 0.8, -t);
+		float o = vnoise(q1) + vnoise(q2) * 0.5;
+		vec2 e = vec2(vnoise(q1 + vec2(0.15, 0.0)) + vnoise(q2 + vec2(0.35, 0.0)) * 0.5 - o,
+		              vnoise(q1 + vec2(0.0, 0.15)) + vnoise(q2 + vec2(0.0, 0.35)) * 0.5 - o);
+		vec3 sN = normalize((VIEW_MATRIX * vec4(normalize(vec3(-e.x * 0.22, 1.0, -e.y * 0.22)), 0.0)).xyz);
+		NORMAL = normalize(mix(NORMAL, sN, z.m_su));
+		ROUGHNESS = mix(ROUGHNESS, 0.14, z.m_su);
+		SPECULAR = mix(SPECULAR, 0.65, z.m_su);
 	}
 	if (z.lava > 0.0) {
 		// Lav (21.12.2026, Yavuz: "çok parlak ve yapay"): yüzeyin çoğu soğumuş kara bazalt kabuk. Kabuk plakalara

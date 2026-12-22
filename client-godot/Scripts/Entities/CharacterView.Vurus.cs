@@ -11,6 +11,8 @@ public partial class CharacterView
     const float SaldiriSuresi = 1.0f;        // olağan saldırı klibi vuruştan sonra en çok bu kadar sürer (sn)
 
     UstGovde _ust;
+    TemasGolgesi _golge;
+    const float GolgeYaricap = 0.62f;
     AyakZemin _yuruyus;                      // ayaklar yamaca, yumuşak dönüş, kalkış ve duruş eğimi
     string _savasDur;                        // Idle_Combat
     double _savasaKadar;
@@ -36,6 +38,8 @@ public partial class CharacterView
         _ust = _anim != null ? UstGovde.Kur(sk) : null;
         if (_yuruyenSayildi) { _yuruyen--; _yuruyenSayildi = false; }   // model değişti, eski katman gitti
         _yuruyus = _anim != null ? AyakZemin.Kur(sk) : null;   // UstGovde'den sonra: ayaklar en son yere oturur
+        if (Yuruyus != YuruyusTuru.Yok) _golge ??= TemasGolgesi.Kur(this, GolgeYaricap, 0.5f);
+        if (_yuruyus != null) _yuruyus.Golge = _golge;
         if (_izIskelet != null && IsInstanceValid(_izIskelet)) _izIskelet.SkeletonUpdated -= IzCiz;
         _izIskelet = sk;
         if (sk != null) sk.SkeletonUpdated += IzCiz;

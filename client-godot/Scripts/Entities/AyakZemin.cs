@@ -11,6 +11,7 @@ using Godot;
 public partial class AyakZemin : SkeletonModifier3D
 {
     const float AzamiFark = 0.45f;       // ayak ile karakterin bastığı yer arasındaki en çok yükseklik farkı (m)
+    static readonly Vector3 TabanOrta = new(0, 0.07f, 0);   // ayak kemiğinin ucuna (parmaklara) doğru, iskelet uzayı
     const float DonusHizi = 12f;         // gövdenin en çok dönme hızı (radyan/sn)
 
     /// Bir bacağın kemikleri ve dinlenme pozundaki bilek yüksekliği (iskelet uzayı).
@@ -32,12 +33,14 @@ public partial class AyakZemin : SkeletonModifier3D
     /// CharacterView her karede yazar.
     public float Hiz;            // yatay hız (m/sn)
     public bool Olu, Eylemde;
+    /// Ayak yerleri buraya yazılır (temas gölgesi).
+    public TemasGolgesi Golge;
 
     /// Geliştirici denemesi: arazi yerine kullanılacak yükseklik.
     public static System.Func<float, float, float> DevZemin;
     /// Karşılaştırma için: katman hiç uygulanmaz.
     public static bool DevKapali;
-    static float Yukseklik(float x, float z) => DevZemin?.Invoke(x, z) ?? WorldBuilder.GroundHeight(x, z);
+    public static float Yukseklik(float x, float z) => DevZemin?.Invoke(x, z) ?? WorldBuilder.GroundHeight(x, z);
 
     public static AyakZemin Kur(Skeleton3D sk)
     {
@@ -139,6 +142,7 @@ public partial class AyakZemin : SkeletonModifier3D
             }
             _inis = Mathf.Lerp(_inis, Mathf.Min(kalk, AzamiFark), Yaklas(8f, dt));
             KalcaYaz(sk, kalcaYer + Vector3.Up * (_inis / olcek), kalcaDon);
+            Golge?.AyakYok();
             return;
         }
 
@@ -149,6 +153,7 @@ public partial class AyakZemin : SkeletonModifier3D
         // Ayak hedefleri: klipteki yer (dönüşle), altındaki arazi farkıyla.
         System.Span<Vector3> hedef = stackalloc Vector3[2];
         System.Span<Quaternion> taban = stackalloc Quaternion[2];
+        System.Span<float> basma = stackalloc float[2];
         float enAlcak = 0f;
         for (int i = 0; i < 2; i++)
         {
@@ -166,6 +171,7 @@ public partial class AyakZemin : SkeletonModifier3D
             const float D = 0.12f;
             var n = new Vector3(Yukseklik(dunya.X - D, dunya.Z) - Yukseklik(dunya.X + D, dunya.Z), 2f * D,
                 Yukseklik(dunya.X, dunya.Z - D) - Yukseklik(dunya.X, dunya.Z + D)).Normalized();
+            basma[i] = basiyor;
             var ny = Vector3.Up.Lerp((g.Basis.Inverse() * n).Normalized(), basiyor * 0.9f).Normalized();
             taban[i] = (new Quaternion(Vector3.Up, ny) * don * fp.Basis.GetRotationQuaternion()).Normalized();
             float kalk = _adimGuc * 0.07f * Mathf.Max(0f, Mathf.Sin(_adim * Mathf.Pi + i * Mathf.Pi));
@@ -176,6 +182,8 @@ public partial class AyakZemin : SkeletonModifier3D
         kalcaYer += Vector3.Up * (_inis / olcek);
         KalcaYaz(sk, kalcaYer, kalcaDon);
         for (int i = 0; i < 2; i++) BacakCoz(sk, _bacak[i], kalcaYer, kalcaDon, hedef[i], taban[i]);
+        // Leke bileğin biraz önünde, tabanın ortasında.
+        Golge?.Ayaklar(g * (hedef[0] + taban[0] * TabanOrta), g * (hedef[1] + taban[1] * TabanOrta), basma[0], basma[1]);
     }
 
     void KalcaYaz(Skeleton3D sk, Vector3 yer, Quaternion don)

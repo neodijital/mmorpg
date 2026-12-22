@@ -70,6 +70,7 @@ struct ZeminOrnek {
 	float m_b;       // ikinci doku lekesi
 	float m_omuz;    // yol omzu (toprak: b ile yol dokusu karışık, üstünde çakıl)
 	float m_yolic;   // yolun kendisi
+	float islak;     // 0..1: su kıyısındaki ıslak şerit (lavda 0)
 	float cakil;     // omuzdaki çakıl serpintisi (yol dokusunun payı)
 };
 
@@ -95,6 +96,7 @@ ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm) {
 	z.m_omuz = 0.0;
 	z.m_yolic = 0.0;
 	z.cakil = 0.0;
+	z.islak = 0.0;
 
 	// Ana doku: iki farklı açı/ölçekte okuyup karıştır (tekrar deseni kaybolur).
 	vec3 a1 = ZTEX(tex_a, p / tile_a).rgb;
@@ -104,7 +106,8 @@ ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm) {
 
 	// İkinci doku lekeleri.
 	vec3 b = ZTEX(tex_b, zemin_rot(p, -0.5) / tile_b).rgb;
-	float mb = smoothstep(1.0 - b_amount - 0.08, 1.0 - b_amount + 0.08, nBig * 0.65 + nSmall * 0.35);
+	// Kenar dokuların parlaklığına göre kırpılır: b'nin taşı/yaprağı çimenin arasından çıkar, bulanık geçiş kalmaz.
+	float mb = smoothstep(1.0 - b_amount - 0.05, 1.0 - b_amount + 0.05, nBig * 0.65 + nSmall * 0.35 + (luma(b) - luma(col)) * 0.16);
 	col = mix(col, b, mb);
 	z.m_b = mb;
 
@@ -163,6 +166,12 @@ ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm) {
 		float mw = smoothstep(1.0 - water_amount, 1.0 - water_amount + bant, w);
 		float shore = smoothstep(1.0 - water_amount - (water_glow > 0.0 ? 0.03 : 0.07), 1.0 - water_amount, w);
 		z.m_su = mw;
+		if (water_glow <= 0.0) {
+			// Islak kıyı: suyun dışında geniş, dalgalı bir şerit; çukur (koyu) yerler daha ıslak.
+			float isl = smoothstep(1.0 - water_amount - 0.11, 1.0 - water_amount - 0.01, w - (luma(col) - 0.25) * 0.05);
+			z.islak = isl * (1.0 - z.m_kaya);
+			shore = max(shore, isl * 0.8);
+		}
 		col *= 1.0 - shore * 0.45;                        // ıslak, koyu kenar
 		// Lavın kendi rengi (kabuk, akkor) zemin.gdshader'da; burada kıyıdaki ara piksel turuncu çizgi olmasın diye kara kabuk.
 		col = mix(col, water_glow > 0.0 ? vec3(0.03, 0.026, 0.024) : water_color * (0.9 + nSmall * 0.2), mw);
@@ -210,6 +219,7 @@ ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm) {
 			z.cakil = gravel * 0.85;
 			lava *= 1.0 - mAll;                                // yol lavın üstünden geçer
 			z.lava_kiyi *= 1.0 - mAll;
+			z.islak *= 1.0 - mAll * 0.7;
 			rough = mix(rough, 1.0, mAll);
 			spec = mix(spec, 0.1, mAll);
 		}
@@ -224,6 +234,7 @@ ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm) {
 			col = mix(col, ZTEX(tex_plaza, p / tile_plaza).rgb * plaza_bright, mq);
 			lava *= 1.0 - mq;
 			z.lava_kiyi *= 1.0 - mq;
+			z.islak *= 1.0 - mq;
 			rough = mix(rough, 0.9, mq);
 		}
 	}

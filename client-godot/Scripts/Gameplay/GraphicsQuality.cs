@@ -283,6 +283,7 @@ void fragment() {
     {
         if (Sun == null || !GodotObject.IsInstanceValid(Sun)) return;
         Sun.ShadowEnabled = p.Golge;
+        TemasGolgesi.GunesGolgesi(p.Golge);
         Sun.DirectionalShadowMode = p.GolgeParca >= 4
             ? DirectionalLight3D.ShadowMode.Parallel4Splits
             : DirectionalLight3D.ShadowMode.Parallel2Splits;

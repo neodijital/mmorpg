@@ -279,6 +279,8 @@ public partial class MonsterView : Node3D
             _kind = info.Kind;
             GozleriBagla(m);
             AnimHazirla(m);
+            // Kanat ve kuyruk gölgeyi büyütmesin diye boy da hesaba girer.
+            if (def != null) TemasGolgesi.Kur(this, Mathf.Clamp(Mathf.Min(_len * 0.55f, Height * 0.6f + 0.25f), 0.35f, 3f), 0.55f);
             return;
         }
         _pose = _body;
