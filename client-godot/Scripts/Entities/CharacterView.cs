@@ -849,6 +849,7 @@ public partial class CharacterView : Node3D
     {
         if (ac && !_yuruyus.Active) _yuruyus.Sifirla();
         _yuruyus.Active = ac;
+        if (!ac) _golge?.AyakYok();
         bool say = ac && Yuruyus == YuruyusTuru.Baskasi;
         if (say != _yuruyenSayildi) _yuruyen += say ? 1 : -1;
         _yuruyenSayildi = say;
@@ -856,6 +857,7 @@ public partial class CharacterView : Node3D
 
     void YuruyusGuncelle(float dt)
     {
+        _golge?.Yaricap(_mount != null ? 1.25f : _dead ? 0.95f : GolgeYaricap);
         if (_yuruyus == null) return;
         _yuruyusBak -= dt;
         if (_yuruyusBak <= 0)

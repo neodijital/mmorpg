@@ -1183,33 +1183,57 @@ public partial class DevAutomation : Node
     }
 
     /// Jungle'ın dört aşaması ve arenası (JungleDekor.cs): her birinin girişinden oyun kamerası gibi ve yukarıdan.
-    /// --canavar-yerinde=kod:boyut:harita:x:z — canavarın üç kopyası kendi bölgesinin ışığında (sunucu canavarı değil).
+    /// --canavar-yerinde=kod:boyut:harita:x:z[:su|yamac],... — bir savaşçı ve canavarın iki kopyası, bölgenin kendi ışığında
+    /// (sunucu canavarı değil). su: verilen yere en yakın su kıyısı; yamac: en yakın dik yamacın dibi.
     async Task CanavarYerinde(GameUI ui, string ayar)
     {
-        var p = ayar.Split(':');
-        float F(int i) => float.Parse(p[i], System.Globalization.CultureInfo.InvariantCulture);
-        int harita = int.Parse(p[2]);
-        for (int i = 0; i < 90 && !WorldBuilder.Kuruldu(harita); i++) await Wait(0.5);
-        float x = Terrain.ForMap(harita).OffX + F(3), z = F(4);
         ui.Hud.Visible = false;
         if (LocalPlayer.Instance != null) LocalPlayer.Instance.Visible = false;
-        Vector3 Yer(float dx, float dz) => new(x + dx, WorldBuilder.GroundHeight(x + dx, z + dz), z + dz);
-        var v = new MonsterView[3];
-        for (int i = 0; i < 3; i++)
-        {
-            v[i] = new MonsterView { Position = Yer((i - 1) * 3.6f, i == 1 ? 0f : 2f), RotationDegrees = new Vector3(0, 180 + (1 - i) * 25, 0) };
-            GetTree().Root.AddChild(v[i]);
-            v[i].Setup(new MonsterDef { Id = p[0], Scale = F(1) });
-        }
-        var hedef = new Node3D { Position = Yer(0, 0) + Vector3.Up };
-        GetTree().Root.AddChild(hedef);
         var cam = CameraRig.Instance;
-        cam.Target = hedef; cam.Yaw = 180f; cam.Distance = 9f; cam.Pitch = 10f;
-        await Wait(3);
-        await Shot($"{p[0]}_yakin");
-        cam.Distance = 16f; cam.Pitch = 22f;
-        await Wait(1.5);
-        await Shot($"{p[0]}_uzak");
+        foreach (var tek in ayar.Split(','))
+        {
+            var p = tek.Split(':');
+            float F(int i) => float.Parse(p[i], System.Globalization.CultureInfo.InvariantCulture);
+            int harita = int.Parse(p[2]);
+            for (int i = 0; i < 90 && !WorldBuilder.Kuruldu(harita); i++) await Wait(0.5);
+            float x = Terrain.ForMap(harita).OffX + F(3), z = F(4), yaw = 180f;
+            string ara = p.Length > 5 ? p[5] : "";
+            for (int n = 0; ara != "" && n < 6000; n++)
+            {
+                float a = n * 2.4f, r = 1.6f * Mathf.Sqrt(n), px = x + Mathf.Cos(a) * r, pz = z + Mathf.Sin(a) * r;
+                float h = WorldBuilder.GroundHeight(px, pz);
+                bool bu = ara == "su" ? Mathf.Abs(Nature.SuAlani(new Vector2(px, pz), h) - 0.70f) < 0.004f
+                    : Mathf.Abs(WorldBuilder.GroundHeight(px, pz - 5f) - h) < 1.2f && WorldBuilder.GroundHeight(px, pz - 11f) - h > 6f;
+                if (!bu) continue;
+                (x, z) = (px, pz);
+                GD.Print($"[OTO-TEST] {ara}: {px:0} {pz:0}");
+                break;
+            }
+            Vector3 Yer(float dx, float dz) => new(x + dx, WorldBuilder.GroundHeight(x + dx, z + dz), z + dz);
+            var sahne = new Node3D { Name = "Yerinde" };
+            GetTree().Root.AddChild(sahne);
+            var oyuncu = new CharacterView { Yuruyus = CharacterView.YuruyusTuru.Kendi };
+            sahne.AddChild(oyuncu);
+            oyuncu.Setup(CharacterClass.ClassWarrior, Faction.First);
+            oyuncu.Position = Yer(0, 1.5f);
+            for (int i = -1; i <= 1; i += 2)
+            {
+                var v = new MonsterView { Position = Yer(i * 3.4f, 0f), RotationDegrees = new Vector3(0, 180 - i * 25, 0) };
+                sahne.AddChild(v);
+                v.Setup(new MonsterDef { Id = p[0], Scale = F(1) });
+            }
+            var hedef = new Node3D { Position = Yer(0, 0) + Vector3.Up };
+            sahne.AddChild(hedef);
+            cam.Target = hedef; cam.Yaw = yaw;
+            foreach (var (ad, uzak, egim) in new[] { ("yakin", 5.5f, 24f), ("uzak", 14f, 20f) })
+            {
+                cam.Distance = uzak; cam.Pitch = egim;
+                await Wait(2);
+                await Shot($"harita{harita}{ara}_{ad}");
+            }
+            cam.Target = LocalPlayer.Instance;
+            sahne.QueueFree();
+        }
         GetTree().Quit();
     }
 

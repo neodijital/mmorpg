@@ -18,7 +18,7 @@ uniform sampler2D grass_a_n : hint_normal, filter_linear_mipmap_anisotropic, rep
 uniform sampler2D dirt_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D rock_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D snow_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform float normal_strength = 0.9;
+uniform float normal_strength = 1.5;
 
 #define ZTEX(s, uv) texture(s, uv)
 #include "res://Doga/ada_ortak.gdshaderinc"
@@ -48,10 +48,11 @@ void fragment() {
 		N = nrm_top(nT, wn, normal_strength * kN);
 		if (a.w_rock > 0.01) {
 			vec3 rn = nrm_unpack(texture(rock_n, a.ur));
-			vec3 rN = a.rock_side > 0.5 ? normalize(wn + (abs(wn.x) > abs(wn.z) ? vec3(0.0, rn.y, rn.x) : vec3(rn.x, rn.y, 0.0)) * 0.9 * kN)
-			                            : nrm_top(rn, wn, 0.9 * kN);
+			vec3 rN = a.rock_side > 0.5 ? normalize(wn + (abs(wn.x) > abs(wn.z) ? vec3(0.0, rn.y, rn.x) : vec3(rn.x, rn.y, 0.0)) * 1.4 * kN)
+			                            : nrm_top(rn, wn, 1.4 * kN);
 			N = normalize(mix(N, rN, a.w_rock));
 		}
+		a.col *= 1.0 - 0.38 * kN * smoothstep(0.10, 0.75, length(N - wn)) * (1.0 - a.shore);   // oyuk koyuluğu (zemin.gdshader ile aynı)
 		if (a.snow_mix > 0.01)
 			N = normalize(mix(N, nrm_top(nrm_unpack(texture(snow_n, wpos.xz / tile_snow)), wn, normal_strength * kN), a.snow_mix));
 	}

@@ -565,6 +565,10 @@ public static class Nature
     /// zemin.gdshader'daki yolun kıvrımı: wob = (nMid - 0.5) * 6, nMid = gürültü(p * 0.013 + 0.31).
     static float PathWobble(Vector2 p) => (NoiseAt(p, 0.013f, 0.31f) - 0.5f) * 6f;
 
+    /// Bataklık suyunun alanı (zemin_ortak.gdshaderinc → w): 1 - Water'ı geçtiği yer su. y: zeminin yüksekliği.
+    public static float SuAlani(Vector2 p, float y) =>
+        NoiseAt(p, 0.0035f, 0f) * 0.55f + NoiseAt(p, 0.013f, 0.31f) * 0.45f - Mathf.Clamp(y, -2.5f, 3f) * 0.12f;
+
     /// Çimen bu noktada ne kadar gür (0..1; Cimen.cs): yolda ve suda bitmez, ikinci dokunun (yaprak, çamur) lekelerinde
     /// seyrekleşir. zemin_ortak.gdshaderinc'teki yol, su ve leke hesabının C# eşi. y: zeminin yüksekliği.
     public static float CimenPayi(Theme th, Vector2 p, in PathInfo yol, float y)
@@ -573,7 +577,7 @@ public static class Nature
         float k = 1f - 0.6f * Mathf.SmoothStep(1f - th.BAmount - 0.08f, 1f - th.BAmount + 0.08f, buyuk * 0.65f + kucuk * 0.35f);
         if (th.Water > 0f)
         {
-            float w = buyuk * 0.55f + NoiseAt(p, 0.013f, 0.31f) * 0.45f - Mathf.Clamp(y, -2.5f, 3f) * 0.12f;
+            float w = SuAlani(p, y);
             k *= 1f - Mathf.SmoothStep(1f - th.Water - 0.05f, 1f - th.Water, w);
         }
         if (yol.Width > 0f)

@@ -556,6 +556,7 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   çatlaklar yüksek kopyadan kabartma). Ağır yürüyüş, koşu, yumruk ve ölüm Mixamo Creature Pack'ten, darbe Tripo'dan. Jungle Taş
   Muhafız aynı modelin yosunlu tonu. Can, hasar, boyut değişmedi. Hazırlama `client-godot/Canavarlar/KAYNAKLAR.md`; deneme
   `--oto-test --canavar-dizisi=tas_dev:1.6` ve (sunuculu) `--canavar-yerinde=tas_dev:1.6:4:400:290`.
+- **Zemin, ıslak yüzeyler ve temas gölgesi (0.148.0):** toprak, çimen ve kaya kabartması belirginleşti (Orta ve Yüksek kademe), kabartının dik kenarları koyulaşır, iki zemin dokusunun sınırı bulanık değil taş taş geçer. Su kıyısında koyu ve ışığı yansıtan ıslak bir şerit var, bataklık suyu hafifçe kıpırdar ve göğü yansıtır; lav değişmedi. Karakter ve yaratıkların altına yumuşak bir temas gölgesi eklendi (`TemasGolgesi.cs`), ayakları yere bastıkça koyulaşır; güneş gölgesi olmayan Düşük kademede daha güçlüdür. Güneşe karşı bakınca simsiyah görünen uzak ağaçlar düzeldi: `toon_kart.gdshader`'da `SPECULAR = 0` şart, yoksa Mobile çizicide gök ışığı bozuluyor. Deneme: `--oto-test --canavar-yerinde=kod:boyut:harita:x:z[:su],...`
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;
   `server/guncelleme/` klasöründe daha yeni bir APK varsa "Güncelle" der ve tarayıcıyla indirtir. APK depoda tutulmaz
   (GitHub 100 MB sınırı): PR main'e birleşince GitHub Actions APK'yı derleyip GitHub Releases'e ekler, sunucunun otomatik güncelleme betiği oradan kendisi indirir.

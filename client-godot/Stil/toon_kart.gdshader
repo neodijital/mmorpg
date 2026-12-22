@@ -3,7 +3,7 @@
 // güneşe döndüğü için kendi gölgesi kendini ortadan kesiyordu (yarısı aydınlık, yarısı kara ağaç); bu yüzden gölge
 // almaz (shadows_disabled), yere düşürdüğü gölge durur.
 shader_type spatial;
-render_mode cull_disabled, shadows_disabled, specular_disabled;
+render_mode cull_disabled, shadows_disabled;
 
 #include "res://Stil/toon_ortak.gdshaderinc"
 #include "res://Stil/ruzgar.gdshaderinc"
@@ -38,5 +38,6 @@ void fragment() {
 	ALPHA = t.a;
 	ALPHA_SCISSOR_THRESHOLD = alpha_scissor;
 	ROUGHNESS = 1.0;
+	SPECULAR = 0.0;   // şart: varsayılan 0,5 ile Mobile çizicide gök ışığı bozuluyor, güneşe karşı bakınca ağaç simsiyah kalıyordu (0.148.0)
 	NORMAL = normalize(kart_normal);
 }

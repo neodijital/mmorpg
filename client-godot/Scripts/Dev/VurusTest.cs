@@ -141,6 +141,8 @@ public partial class DevAutomation
         }
         if (m == null) throw new System.Exception("yaratık bulunamadı");
         await WalkTo(m.GlobalPosition, 5f);
+        // Yürürken yaratık ölmüş ya da görüşten çıkmış olabilir: varınca yeniden seç.
+        if (!IsInstanceValid(m) || m.Dead) m = Nearest(EntityKind.Monster, null) ?? throw new System.Exception("yaratık yolda kayboldu, yenisi yok");
         int vurus = 0, darbe = 0;
         WorldView.Instance.OnCombat += c =>
         {
