@@ -6,10 +6,14 @@ Kullanım (depo kökünden; Python 3.13 + `pip install bpy numpy`, Blender kurma
 
 Girdi : mixamo/<sinif>/<klip>.fbx (Mixamo "Without Skin", mixamorig: kemikleri; With Skin de olur, mesh atılır).
         Klip adı = dosya adı (ör. mixamo/savasci/guclu_darbe.fbx → "guclu_darbe"). <klip>.2.fbx varsa <klip>'in
-        arkasına eklenir (ör. yay_atis = ok çekme + bırakma).
+        arkasına eklenir (ör. yay_atis = ok çekme + bırakma). mixamo/ortak/ içindeki klipler dört sınıfa da eklenir.
+        AYNA listesindeki klip bir de sağ sol çevrilmiş olarak "<klip>_ayna" adıyla yazılır (koşudan duruş: hangi ayak
+        öndeyse ona uyan).
 Çıktı : client-godot/Animasyonlar/<sinif>_insan.glb ve <sinif>_elf.glb: karakterin kendi iskeleti (mesh yok), her klip bir
         animasyon. client-godot/Animasyonlar/vurus.json: klip başına süre ve vuruş anı (saniye), oyun klibi bu ana göre
         hızlandırır (CharacterView.PlaySkill). İleri giden kliplerde (yürüme, koşma) "adim": ırk başına doğal hız (m/sn).
+        DURAN kliplerde (koşudan duruş) "adim" yerine "kalan": kare başına kalçanın duracağı yere kalan yolu (m, ırk
+        başına). Oyun karakteri bu eğriyle kaydırır, basan ayak yerde kalır (CharacterView.Kosu.cs).
 
 Neden karakter başına ayrı dosya: sekiz Meshy karakterinin kemik adları aynı (22 kemik, bazılarında başta 2 uç kemik),
 ama dinlenme pozları, boyları ve birimleri (m / cm) farklı. Godot'da kemik dönüşü dinlenme pozuna göre değil mutlak
@@ -36,6 +40,9 @@ KARAKTER = os.path.join(ROOT, 'client-godot', 'Karakterler')
 CIKTI = os.path.join(ROOT, 'client-godot', 'Animasyonlar')
 SINIFLAR = ['savasci', 'cevik', 'buyucu', 'saglikci']
 IRKLAR = ['insan', 'elf']
+ORTAK = 'ortak'
+AYNA = {'kos_dur'}
+DURAN = {'kos_dur'}
 
 # Adıyla eşlenen kemikler (Meshy adı → mixamorig adı). Omurga zinciri hiyerarşiden bulunur.
 AD_ESLEME = {
@@ -223,6 +230,20 @@ def mixamo_oku(yollar):
     return rest, Q, P, fps
 
 
+def aynala(Q, P, rest):
+    """Klibin sağı solu çevrilmiş hali (x ekseninde ayna). Mixamo'nun dinlenme pozu bakışımlıdır: kemiğin dinlenmeye göre
+    dünya dönüşü aynalanıp öbür yandaki eşine yazılır."""
+    def es(k):
+        return k.replace('Left', 'Right') if 'Left' in k else k.replace('Right', 'Left')
+    q2, p2 = {}, {}
+    for k in Q:
+        e = es(k)
+        d = qmul(Q[e], qinv(rest[e][0])) * np.array([1, -1, -1, 1.0])
+        q2[k] = qmul(d, rest[k][0])
+        p2[k] = P[e] * np.array([-1, 1, 1.0])
+    return q2, p2
+
+
 def vurus_ani(P, fps):
     """Vuruş anı: ellerin en hızlı olduğu karenin (klibin %15–%85'i arasında) ardından hızın tepenin %35'inin altına
     düştüğü ilk kare: savuruş orada durur, darbe orada iner (zıplayıp vurmada yere değme, büyüde el ileri uzanmış)."""
@@ -352,7 +373,7 @@ def klip_dosyalari(sinif):
     d = os.path.join(MIXAMO, sinif)
     if not os.path.isdir(d):
         return []
-    out = []
+    out = klip_dosyalari(ORTAK) if sinif != ORTAK else []
     for f in sorted(os.listdir(d)):
         if f.endswith('.fbx') and not f.endswith('.2.fbx'):
             ad = f[:-4]
@@ -376,8 +397,8 @@ def main():
         hedefler = {irk: Hedef(os.path.join(KARAKTER, f'{sinif}_{irk}.glb')) for irk in IRKLAR}
         klipler = {irk: [] for irk in IRKLAR}
         vurus[sinif] = {}
-        for ad, yollar in dosyalar:
-            rest, Q, P, fps = mixamo_oku(yollar)
+
+        def ekle(sinif, ad, rest, Q, P, fps):
             n = len(Q['Hips'])
             zaman = np.arange(n) / fps
             vurus[sinif][ad] = {'sure': round(float(zaman[-1]), 3), 'vurus': round(vurus_ani(P, fps), 3)}
@@ -388,10 +409,18 @@ def main():
             for irk, h in hedefler.items():
                 yerel, hips_t = aktar(h, rest, Q, P)
                 klipler[irk].append((ad, zaman, yerel, hips_t))
-                if hiz > 0.3:
-                    oran = h.wp[h.ad['Hips']][1] / rest['Hips'][1][1]
+                oran = h.wp[h.ad['Hips']][1] / rest['Hips'][1][1]
+                if ad.removesuffix('_ayna') in DURAN:
+                    ileri = np.maximum.accumulate(P['Hips'][:, 2])
+                    vurus[sinif][ad].setdefault('kalan', {})[irk] = [round(float(x), 3) for x in (ileri[-1] - ileri) * oran]
+                elif hiz > 0.3:
                     vurus[sinif][ad].setdefault('adim', {})[irk] = round(hiz * oran, 3)
             print(f'{sinif}/{ad}: {n} kare, {zaman[-1]:.2f} sn, vuruş {vurus[sinif][ad]["vurus"]:.2f} sn', flush=True)
+        for ad, yollar in dosyalar:
+            rest, Q, P, fps = mixamo_oku(yollar)
+            ekle(sinif, ad, rest, Q, P, fps)
+            if ad in AYNA:
+                ekle(sinif, ad + '_ayna', rest, *aynala(Q, P, rest), fps)
         for irk, h in hedefler.items():
             yol = os.path.join(CIKTI, f'{sinif}_{irk}.glb')
             boy = glb_yaz(h, klipler[irk], yol)

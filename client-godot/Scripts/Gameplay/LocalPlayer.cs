@@ -47,6 +47,8 @@ public partial class LocalPlayer : Node3D
             AddChild(View);
             Tag = new NameTag { Name = "Tag" };
             AddChild(Tag);
+            View.Kayar = true;
+            View.Etiket = Tag;
         }
         Client.OnCorrection += HandleCorrection;
         Client.OnStateChanged += HandleState;
