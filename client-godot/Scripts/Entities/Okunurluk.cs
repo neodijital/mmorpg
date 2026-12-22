@@ -237,7 +237,7 @@ public partial class PvpIsaret : Node3D
     {
         foreach (var p in _pads) if (IsInstanceValid(p)) p.QueueFree();
         _pads.Clear();
-        if (_view?.Model != null && IsInstanceValid(_view.Model)) Stil.Ton(_view.Model, Colors.White, 0f, Colors.White, 1f);
+        if (_view?.Model != null && IsInstanceValid(_view.Model)) Stil.Ton(_view.Model, Colors.White, 0f, Colors.White, 0f);
         _padModel = null;
     }
 

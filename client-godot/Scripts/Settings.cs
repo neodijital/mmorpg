@@ -125,6 +125,17 @@ public static class Settings
         set { Cfg.SetValue("grafik", "cizici", value); Save(); }
     }
 
+    /// Kamera duruşu (CameraRig.Durus): false karakterin arkasında alçak (varsayılan), true eski yüksek bakış.
+    public static bool KameraYuksek
+    {
+        get
+        {
+            var v = Cfg.GetValue("kamera", "yuksek", false);
+            return v.VariantType == Variant.Type.Bool && (bool)v;
+        }
+        set { Cfg.SetValue("kamera", "yuksek", value); Save(); }
+    }
+
     /// Isınınca otomatik düşür (GrafikIzleyici.cs): termal durum 2+ olunca soru sormadan 3B çözünürlük ve FPS
     /// geçici kısılır. Kapalıyken eski davranış: "grafiği düşürelim mi?" sorusu. Varsayılan açık.
     public static bool IsinmaOto

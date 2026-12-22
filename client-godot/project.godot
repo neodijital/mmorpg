@@ -56,53 +56,13 @@ zemin_normal={
 "type": "float",
 "value": 0.0
 }
-stil_palet_0={
-"type": "vec3",
-"value": Vector3(0.1144, 0.2542, 0.0423)
-}
-stil_palet_1={
-"type": "vec3",
-"value": Vector3(0.3916, 0.5271, 0.117)
-}
-stil_palet_2={
-"type": "vec3",
-"value": Vector3(0.2542, 0.1441, 0.0578)
-}
-stil_palet_3={
-"type": "vec3",
-"value": Vector3(0.4342, 0.3813, 0.2705)
-}
-stil_palet_4={
-"type": "vec3",
-"value": Vector3(0.1946, 0.2542, 0.305)
-}
-stil_palet_5={
-"type": "vec3",
-"value": Vector3(0.5271, 0.0802, 0.0423)
-}
-stil_golge={
-"type": "vec3",
-"value": Vector3(0.15, 0.1746, 0.305)
-}
-stil_palet_guc={
-"type": "float",
-"value": 1.0
-}
 stil_doygunluk={
-"type": "float",
-"value": 1.0
-}
-stil_rim={
 "type": "float",
 "value": 1.0
 }
 stil_kalite={
 "type": "float",
 "value": 1.0
-}
-stil_yumusak={
-"type": "float",
-"value": 0.0
 }
 stil_gunes_yon={
 "type": "vec3",

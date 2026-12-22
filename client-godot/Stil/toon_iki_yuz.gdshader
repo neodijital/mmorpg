@@ -5,11 +5,11 @@ render_mode cull_disabled;
 
 #define TOON_RIM
 #include "res://Stil/toon_ortak.gdshaderinc"
+#include "res://Stil/ruzgar.gdshaderinc"
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
 uniform vec4 albedo_color : source_color = vec4(1.0);
 uniform float vertex_renk = 0.0;
-uniform float palet_guc = 0.3;
 uniform vec3 emission_color : source_color = vec3(0.0);
 uniform vec3 ton : source_color = vec3(1.0);
 uniform float ton_guc = 0.0;
@@ -17,6 +17,7 @@ uniform float alpha_scissor = 0.5;
 uniform float billboard_y = 0.0;      // 1: kart hep kameraya döner, yalnız Y ekseninde (Meshy ağaç/çimen kartları)
 
 void vertex() {
+	if (ruzgar > 0.0) VERTEX = ruzgar_salla(VERTEX, MODEL_MATRIX[3].xyz);
 	if (billboard_y > 0.5) {
 		// StandardMaterial3D'nin "Y-Billboard + ölçeği koru" kodunun aynısı (MultiMesh örnekleriyle de çalışır).
 		MODELVIEW_MATRIX = VIEW_MATRIX * mat4(
@@ -36,7 +37,7 @@ void vertex() {
 void fragment() {
 	vec4 t = texture(albedo_tex, UV) * albedo_color;
 	vec3 c = t.rgb * mix(vec3(1.0), COLOR.rgb, vertex_renk);
-	c = stil_renk(c, palet_guc);
+	c = stil_renk(c);
 	if (ton_guc > 0.0) {
 		float L = stil_luma(c);
 		c = mix(c, ton * L / max(stil_luma(ton), 0.05), ton_guc);

@@ -10,7 +10,7 @@ public partial class SettingsPanel : Control
     Control _ayarlar, _tesekkur;
     Label _baslik, _oto;
     Button[] _pil;
-    Button[] _isi;
+    Button[] _isi, _kamera;
 
     /// Teşekkürler ekranının metni. Yeni CC BY varlık eklenince yazarını buraya da yaz.
     public const string TesekkurMetni =
@@ -102,6 +102,26 @@ public partial class SettingsPanel : Control
             b.CustomMinimumSize = new Vector2(160, 80);
             _isi[i] = b;
         }
+        // Kamera duruşu (CameraRig.cs).
+        var kamSira = new HBoxContainer();
+        kamSira.AddThemeConstantOverride("separation", 12);
+        v.AddChild(kamSira);
+        var kamAd = UiKit.Label(kamSira, "Kamera", UiTheme.FontNormal, UiTheme.Text);
+        kamAd.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        kamAd.VerticalAlignment = VerticalAlignment.Center;
+        _kamera = new Button[2];
+        for (int i = 0; i < 2; i++)
+        {
+            bool yuksek = i == 1;
+            var b = UiKit.Button(kamSira, yuksek ? "Yukarıdan" : "Arkadan", () =>
+            {
+                Settings.KameraYuksek = yuksek;
+                CameraRig.Instance?.Durus(yuksek);
+                Refresh();
+            }, UiTheme.Button, UiTheme.FontNormal, 80);
+            b.CustomMinimumSize = new Vector2(220, 80);
+            _kamera[i] = b;
+        }
         // Boşta pil ekranı (PilEkrani.cs): bu kadar dakika dokunulmazsa 3B durur, siyah bilgi ekranı açılır.
         UiKit.Label(v, "Boşta pil ekranı", UiTheme.FontNormal, UiTheme.Text);
         UiKit.Label(v, "Telefona bu süre dokunmazsan oyun siyah bir bilgi ekranına geçer, ısınmaz. Yukarı kaydırınca döner.",
@@ -165,6 +185,7 @@ public partial class SettingsPanel : Control
             _tiles[i].QueueRedraw();
         }
         for (int i = 0; i < _isi.Length; i++) Sec(_isi[i], (i == 0) == Settings.IsinmaOto);
+        for (int i = 0; i < _kamera.Length; i++) Sec(_kamera[i], (i == 1) == Settings.KameraYuksek);
         int dk = Settings.BostaPilDakika;
         for (int i = 0; i < _pil.Length; i++)
         {

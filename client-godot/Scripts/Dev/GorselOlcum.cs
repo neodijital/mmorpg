@@ -3,6 +3,7 @@
 // Noktalar koddan ayrı, APK'ya girmeyen dosyada: tools/gorsel-olcum/noktalar.json (ayrıntı tools/gorsel-olcum/OKU.md).
 // Her kademe (GraphicsQuality) × bölge × nokta için: <kademe>_<bolge>_<nokta>.png ve olcum.csv'ye bir satır.
 // Seçenekler: --cikti=KLASÖR --kademe=pil,dengeli,yuksek --bolge=cayirlar,orman,... --sure=10 --kilitsiz
+//             --kamera=arka (oyunun alçak kamerası; yazılmazsa eski 15 m, 45°)
 //             --noktalar=DOSYA (varsayılan: depodaki tools/gorsel-olcum/noktalar.json)
 // İki ölçümü karşılaştırmak: python tools/gorsel-olcum/karsilastir.py ONCE SONRA -o fark.html
 
@@ -117,6 +118,9 @@ public partial class DevAutomation
         double sure = 10;
         if (Arg("--sure=") is { } ss && !double.TryParse(ss, NumberStyles.Float, CultureInfo.InvariantCulture, out sure))
             throw new Exception("--sure sayı olmalı: " + ss);
+        // Varsayılan 15 m / 45°: eski ölçümlerle karşılaştırılabilsin. --kamera=arka oyunun varsayılan alçak duruşu.
+        bool arka = Arg("--kamera=") == "arka";
+        float kamUzak = arka ? CameraRig.ArkaUzaklik : CameraRig.YuksekUzaklik, kamEgim = arka ? CameraRig.ArkaEgim : CameraRig.YuksekEgim;
         bool kilitsiz = args.Contains("--kilitsiz");
         GD.Print($"[OLCUM] noktalar: {noktaYolu}; kademe: {string.Join(",", kademeler.Select(k => k.kod))}; " +
             $"bölge: {string.Join(",", bolgeler.Select(b => b.Kod))}; süre {sure} sn; kilitsiz {kilitsiz}");
@@ -199,8 +203,8 @@ public partial class DevAutomation
                             GD.Print($"[OLCUM] kaydırıldı: {b.Kod}/{p.Ad} ({p.X:0},{p.Z:0}) yürünemez → ({lx:0.#},{lz:0.#})");
                         float wx = m.Min.X + lx, wz = lz;
                         isaret.GlobalPosition = new Vector3(wx, WorldBuilder.GroundHeight(wx, wz), wz);
-                        cam.Distance = 15f;
-                        cam.Pitch = 45f;
+                        cam.Distance = kamUzak;
+                        cam.Pitch = kamEgim;
                         cam.SnapBehind(Mathf.DegToRad(p.Yon - 180f));   // Yaw = yon
                         HepsiniGizle();   // arada doğan/görünür olan bir şey kalmasın
                         await Wait(2.0);  // dokular ve uzak parçalar otursun

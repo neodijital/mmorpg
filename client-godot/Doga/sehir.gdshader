@@ -5,12 +5,11 @@
 //   - surların dibinde çimen şeritleri (taş kenarlı); kapıların önü açık.
 // Telefon için: yalnız o yerdeki katman okunur; Düşük'te piksel başına en çok 4 doku okuması. Normal
 // haritaları (_n) yalnız Orta ve Yüksek kademede ve kameraya 45 m'den yakın zeminde okunur (en çok 6; Doga/arazi_ortak.gdshaderinc).
-// Işık: ortak toon stili, arazi için geniş bant geçişli (Stil/toon_ortak.gdshaderinc, TOON_YUMUSAK).
+// Işık: ortak (Stil/toon_ortak.gdshaderinc).
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 
 #include "res://Doga/arazi_ortak.gdshaderinc"
-#define TOON_YUMUSAK
 #include "res://Stil/toon_ortak.gdshaderinc"
 
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
@@ -151,7 +150,7 @@ void fragment() {
 	col *= mix(0.78, 1.0, smoothstep(0.0, 4.0, edgeIn));
 
 	vec3 N = nrm_top(nT, vec3(0.0, 1.0, 0.0), kN);
-	ALBEDO = stil_renk(col, 0.12);
+	ALBEDO = stil_renk(col);
 	ROUGHNESS = rough;
 	SPECULAR = spec;
 	METALLIC = metal;

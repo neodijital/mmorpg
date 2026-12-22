@@ -24,6 +24,7 @@ public static class Nature
         public bool Tree;           // ağaç: korular halinde toplanır
         public bool Rock;           // kaya: dik yamaçlara da konur
         public Color? Ton;          // bu süsün kendi renk çarpanı (temanın DecorTint'ine ek)
+        public bool Cimen;          // rüzgârda sallanan çimen (Cimen.cs): giriş meydanında da biter
         public bool Edge;           // yol kenarı süsü (Theme.EdgeDecors): yolun boş tutulan şeridine girebilir
         public Decor(float weight, float minS, float maxS, params string[] models)
         { Weight = weight; MinScale = minS; MaxScale = maxS; Models = models; }
@@ -347,7 +348,7 @@ public static class Nature
 
     /// Gölgelendiricideki su lekeleriyle aynı yerleri bulmak için gürültü dokusu C#'ta da okunur (nilüferler).
     static Image _noiseImg;
-    static float NoiseAt(Vector2 p, float scale, float offset)
+    public static float NoiseAt(Vector2 p, float scale, float offset)
     {
         if (_noiseImg == null) Noise();
         float u = p.X * scale + offset, v = p.Y * scale + offset;
@@ -407,14 +408,14 @@ public static class Nature
             if (old?.AlbedoTexture != null && name.StartsWith("Kit_"))
             {
                 // Meshy kit parçası (Doga/Bitki/Kit_*): gerçek 3B, ortak doku atlası; kart değil.
-                mesh.SurfaceSetMaterial(s, Stil.Cevir(KitMat(old.AlbedoTexture), Stil.Tur.Doga));
+                mesh.SurfaceSetMaterial(s, Ruzgarli(name, Stil.Cevir(KitMat(old.AlbedoTexture), Stil.Tur.Doga)));
                 continue;
             }
             if (old?.AlbedoTexture != null)
             {
                 // Fotoğraf kartı (Meshy ağaç/çimen): kendi dokusu, saydam yerler kesilir, iki yüzü de çizilir.
                 // Çimen kartları da yakında sönmez (Yavuz, 19.12.2026: sık yakın çimen kaldırıldı).
-                mesh.SurfaceSetMaterial(s, Stil.Cevir(CardMat(old.AlbedoTexture), Stil.Tur.Doga));
+                mesh.SurfaceSetMaterial(s, Ruzgarli(name, Stil.Cevir(CardMat(old.AlbedoTexture), Stil.Tur.Doga)));
                 continue;
             }
             string mname = old?.ResourceName ?? "";
@@ -429,9 +430,28 @@ public static class Nature
         return mesh;
     }
 
+    // Rüzgârda sallanan ağaçlar ve gücü (Stil/ruzgar.gdshaderinc). Kemer ağaç kaya gibi kalındır, sallanmaz.
+    static readonly Dictionary<string, float> Sallanan = new()
+    {
+        ["Kit_KadimAgac"] = 0.7f, ["Kit_Sogut"] = 1.2f, ["Kit_BatakAgac"] = 0.8f, ["Kit_KuruAgac"] = 0.4f, ["Meshy_Koru"] = 1f, ["Meshy_Hus"] = 1f,
+    };
+    static readonly Dictionary<(ulong, float), Material> _ruzgarMats = new();
+
+    /// Ağaç modeliyse malzemenin sallanan kopyası (aynı malzemeyi kaya ve kütük de kullanır; onlar sallanmaz).
+    static Material Ruzgarli(string name, Material m)
+    {
+        if (name.StartsWith("Meshy_") && name.LastIndexOf('_') > 6) name = name.Substring(0, name.LastIndexOf('_'));   // _a, _b, _c
+        if (m is not ShaderMaterial sm || !Sallanan.TryGetValue(name, out float guc)) return m;
+        if (_ruzgarMats.TryGetValue((m.GetInstanceId(), guc), out var r)) return r;
+        var d = (ShaderMaterial)sm.Duplicate();
+        d.SetShaderParameter("ruzgar", guc);
+        return _ruzgarMats[(m.GetInstanceId(), guc)] = d;
+    }
+
     /// Önceki haritanın model, doku ve malzemelerini bırakır (HaritaYukleyici.cs).
     public static void Bosalt()
     {
+        _ruzgarMats.Clear();
         _tex.Clear();
         _meshes.Clear();
         _mats.Clear();
@@ -535,6 +555,27 @@ public static class Nature
 
     /// zemin.gdshader'daki yolun kıvrımı: wob = (nMid - 0.5) * 6, nMid = gürültü(p * 0.013 + 0.31).
     static float PathWobble(Vector2 p) => (NoiseAt(p, 0.013f, 0.31f) - 0.5f) * 6f;
+
+    /// Çimen bu noktada ne kadar gür (0..1; Cimen.cs): yolda ve suda bitmez, ikinci dokunun (yaprak, çamur) lekelerinde
+    /// seyrekleşir. zemin_ortak.gdshaderinc'teki yol, su ve leke hesabının C# eşi. y: zeminin yüksekliği.
+    public static float CimenPayi(Theme th, Vector2 p, in PathInfo yol, float y)
+    {
+        float buyuk = NoiseAt(p, 0.0035f, 0f), kucuk = NoiseAt(p, 0.06f, 0.77f);
+        float k = 1f - 0.6f * Mathf.SmoothStep(1f - th.BAmount - 0.08f, 1f - th.BAmount + 0.08f, buyuk * 0.65f + kucuk * 0.35f);
+        if (th.Water > 0f)
+        {
+            float w = buyuk * 0.55f + NoiseAt(p, 0.013f, 0.31f) * 0.45f - Mathf.Clamp(y, -2.5f, 3f) * 0.12f;
+            k *= 1f - Mathf.SmoothStep(1f - th.Water - 0.05f, 1f - th.Water, w);
+        }
+        if (yol.Width > 0f)
+        {
+            float wob = PathWobble(p), d = float.MaxValue;
+            if (p.Y > yol.ZRange.X && p.Y < yol.ZRange.Y) d = Mathf.Abs(p.X - yol.Center.X + wob);
+            if (yol.EastWest) d = Mathf.Min(d, Mathf.Abs(p.Y - yol.Center.Y + wob));
+            k *= Mathf.SmoothStep(yol.Width * 0.5f - 0.2f, yol.Width * 0.5f + 2.2f, d + (kucuk - 0.5f) * 1.4f);
+        }
+        return k;
+    }
 
     /// Haritaya süsleri saçar. keepOut: bu noktaya true dönen yerlere hiçbir şey konmaz (yol, geçit, şehir).
     public static void Scatter(Node3D parent, Theme th, Rect2 area, float density, ulong seed, Color? rockColor,

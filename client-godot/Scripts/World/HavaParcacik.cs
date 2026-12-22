@@ -212,6 +212,9 @@ public partial class HavaParcacik : Node3D
             BillboardKeepScale = true,
             DepthDrawMode = BaseMaterial3D.DepthDrawModeEnum.Disabled,
             DisableReceiveShadows = true,
+            // Alçak kamerada burnun dibinden geçen parçacık koca bir leke olur: 4 m'den yakında söner.
+            DistanceFadeMode = BaseMaterial3D.DistanceFadeModeEnum.PixelAlpha,
+            DistanceFadeMinDistance = 1.5f, DistanceFadeMaxDistance = 5f,
             // Sis uzaktakini zaten örter; parçacık sisin içinde de görünsün diye sis kapalı değil.
         };
         var p = new CpuParticles3D

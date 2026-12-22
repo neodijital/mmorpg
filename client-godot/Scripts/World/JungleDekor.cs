@@ -108,6 +108,14 @@ public static class JungleDekor
         return MapId.ToString();
     }
 
+    /// Aşamanın zemin teması (arenada _arena). z: haritanın kendi koordinatı. Build'den sonra çağrılır.
+    public static Nature.Theme TemaBul(float z)
+    {
+        if (z > Orta) z = 2 * Orta - z;
+        for (int i = 0; i < Asamalar.Length; i++) if (z < Asamalar[i].z1) return _temalar[i];
+        return _arena;
+    }
+
     // ---------------------------------------------------------------- kurulum
 
     /// Zemin, ağaç/bitki ve aşama yapıları. blocked: WorldBuilder.Blocked (yol, kamp, arena, işaret yapıları).

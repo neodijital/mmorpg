@@ -10,9 +10,11 @@ public partial class CameraRig : Camera3D
 
     public Node3D Target;
     public float LookHeight = 1.5f;
-    public float Distance = 15f, MinDistance = 6f, MaxDistance = 28f;
+    /// Varsayılan duruş (Yavuz 22.12.2026): karakterin arkasında, alçakta. Ayarlar → Kamera'dan eski yüksek bakışa dönülür.
+    public const float ArkaUzaklik = 5.5f, ArkaEgim = 12f, YuksekUzaklik = 15f, YuksekEgim = 45f;
+    public float Distance = ArkaUzaklik, MinDistance = 3.5f, MaxDistance = 28f;
     /// Yukarıdan bakış açısı (derece).
-    public float Pitch = 45f, MinPitch = 20f, MaxPitch = 70f;
+    public float Pitch = ArkaEgim, MinPitch = 4f, MaxPitch = 70f;
     /// Kameranın hedefe göre konumu (derece). 0 = hedefin +Z tarafında.
     public float Yaw;
     public float Smooth = 10f;
@@ -23,6 +25,14 @@ public partial class CameraRig : Camera3D
         Far = 400f;
         Fov = 60f;
         Current = true;
+        Durus(Settings.KameraYuksek);
+    }
+
+    /// Ayarlardaki kamera seçimi: uzaklık ve eğimi o duruşa getirir (oyuncu sonra yine sürükleyip yakınlaştırabilir).
+    public void Durus(bool yuksek)
+    {
+        Distance = yuksek ? YuksekUzaklik : ArkaUzaklik;
+        Pitch = yuksek ? YuksekEgim : ArkaEgim;
     }
 
     public override void _ExitTree()
