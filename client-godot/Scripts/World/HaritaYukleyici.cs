@@ -169,6 +169,7 @@ public partial class WorldBuilder
             var ad = System.IO.Path.GetFileNameWithoutExtension(m.Terrain.Heightmap);
             Ekle("res://Harita/" + ad + ".glb");
             Ekle("res://Harita/" + ad + "_kale.glb");
+            Ekle("res://Harita/" + ad + "_kale_golge.glb");
         }
         if (m.Model != null) Ekle("res://Harita/" + m.Model.Name + ".glb");
         foreach (var yol in Nature.Dosyalar(Nature.ThemeFor(m.Id, GameDB.ParseColor(m.GroundColor, new Color(0.27f, 0.42f, 0.21f))))) Ekle(yol);

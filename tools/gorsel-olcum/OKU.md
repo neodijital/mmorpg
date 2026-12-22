@@ -37,7 +37,7 @@ Süre: 3 kademe × 15 nokta × (~3 sn + `--sure`) ≈ 10 dk, artı oyuna giriş 
 - `olcum.csv`: her noktadan sonra yeniden yazılır, yarıda kesilirse eldekiler kalır. Sütunlar:
   `kademe, bolge, nokta, harita_x, harita_z, yon, kaydirildi` (1: nokta yürünemez yerdeydi, kaydırıldı),
   `kare_sayisi, ort_fps, en_dusuk_fps` (en uzun kareden), `yuzde1_dusuk_fps` (en yavaş %1 karenin ortalamasından),
-  `ort_kare_ms, en_uzun_kare_ms, cizim_cagrisi, ucgen, nesne` (karede ortalama), `cozunurluk, olcek_3d, fps_siniri, goruntu, buyutme` (3B görüntünün ekrana büyütülme yöntemi: `bilinear`, `bilinear+keskin` ya da Forward+'ta `fsr`).
+  `ort_kare_ms, en_uzun_kare_ms, cizim_cagrisi, ucgen, nesne` (karede ortalama), `golge_cizim, golge_ucgen` (bunların güneş gölgesine giden payı), `cozunurluk, olcek_3d, fps_siniri, goruntu, buyutme` (3B görüntünün ekrana büyütülme yöntemi: `bilinear`, `bilinear+keskin` ya da Forward+'ta `fsr`).
 
 ## Karşılaştırma
 

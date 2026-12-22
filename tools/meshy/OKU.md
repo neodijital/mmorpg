@@ -496,6 +496,19 @@ Kredi harcamaz: Poly Haven `fern_02` modelinden (CC0) `Kit_Egrelti_a/b` ve ortak
 python egrelti_uret.py <fern_02 klasörü> client-godot/Doga/Bitki
 ```
 
+## Kalenin gölge modeli (`kale_golge.py`)
+
+Kalenin güneş gölgesini düşüren, oyunda görünmeyen sade kopya: 295 bin → 79 bin üçgen. Kale her değiştiğinde **en son**,
+`kale_kaya.py`'den sonra çalıştırılır; atlanırsa eski kalenin gölgesi kalır (bpy, Python 3.13):
+
+```
+python3 kale_golge.py client-godot/Harita/vadi_kale.glb client-godot/Harita/vadi_kale_golge.glb
+```
+
+Parça adları kaledekiyle aynı kalır, oyun eşi ada göre bulur (`Island.GolgeModelleri`). Korunanlar: 64 m'lik parçaların açık
+kenarları (yoksa aradan ışık sızar) ve surların üst 2 metresi (yoksa mazgal dişleri gölgede kaybolur). Alçak zemin yüzleri 30 cm
+aşağı iner (yoksa yamaçta çizgi çizgi gölge olur). `.import` dosyasında `generate_lods=false`.
+
 ## İki ayaklı binek kuşu (`binek_kus.py`)
 
 `binek.py`'nin iki ayaklı sürümü: iki bacağı (uyluk, inik, ayak), gövde, boyun, baş, kuyruk ve iki kanadı iskeletler;
