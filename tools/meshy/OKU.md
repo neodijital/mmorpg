@@ -150,6 +150,9 @@ Sonra `--import`; çıkan `.jpg.import` dosyalarında `compress/mode=2`, `mipmap
 `compress/normal_map=1` ve `process/size_limit=256`; yeniden `--import`. İstemde "exactly N separate", "blade tip up", "wide empty
 gaps" yaz; yine de kimi silah ters ya da eksik gelir, bozukları tek bir telafi sayfasında topla.
 
+Topuz başı tek yüzlü geldiyse (arkası düz) `silah_ekle.py`'den önce `python tools/meshy/silah_aynala.py -- cikti/topuz_gul.glb`:
+ön yüzü arkaya aynalar (0.155.0; Verdant, Roselight, Skyhammer, Crimson Saint böyle yapıldı).
+
 ## Ağaç ve çimen (`cards.py`)
 
 Meshy'nin bitki modelleri çok ağır (ağaç 1,5-3 milyon üçgen) ve yaprakları birbirinden kopuk olduğu için üçgen

@@ -161,6 +161,26 @@ public partial class CharacterView
         { "gurz_runlu", (0.27f, 0.85f, true) }, // iri başlı: biraz küçük
         { "gurz_yildiz", (0.28f, 0.92f, true) }, // iri başlı: biraz küçük
         { "gurz_goksel", (0.28f, 0.92f, true) }, // iri başlı: biraz küçük
+        { "kilic_safir", (0.12f, 1.0f, false) }, // silah_ekle.py, kılıç varsayılanı
+        { "kilic_yakut", (0.12f, 1.0f, false) }, // silah_ekle.py, kılıç varsayılanı
+        { "kilic_gul", (0.12f, 1.0f, false) }, // silah_ekle.py, kılıç varsayılanı
+        { "kilic_firtina", (0.12f, 1.0f, false) }, // silah_ekle.py, kılıç varsayılanı
+        { "kilic_cark", (0.12f, 1.0f, false) }, // silah_ekle.py, kılıç varsayılanı
+        { "hancer_zumrut", (0.17f, 1.0f, false) }, // silah_ekle.py, hançer varsayılanı
+        { "hancer_gece_gulu", (0.17f, 1.0f, false) }, // silah_ekle.py, hançer varsayılanı
+        { "hancer_buz_kesen", (0.17f, 1.0f, false) }, // silah_ekle.py, hançer varsayılanı
+        { "hancer_kan", (0.17f, 1.0f, false) }, // silah_ekle.py, hançer varsayılanı
+        { "asa_gul", (0.40f, 1.0f, true) }, // silah_ekle.py, asa varsayılanı
+        { "asa_buzul", (0.40f, 1.0f, true) }, // silah_ekle.py, asa varsayılanı
+        { "asa_alev", (0.40f, 1.0f, true) }, // silah_ekle.py, asa varsayılanı
+        { "asa_zumrut", (0.40f, 1.0f, true) }, // silah_ekle.py, asa varsayılanı
+        { "asa_cark", (0.40f, 1.0f, true) }, // silah_ekle.py, asa varsayılanı
+        { "topuz_yaprak", (0.30f, 1.0f, true) }, // silah_ekle.py, Zekâ topuzu varsayılanı
+        { "topuz_gul", (0.30f, 1.0f, true) }, // silah_ekle.py, Zekâ topuzu varsayılanı
+        { "topuz_gok", (0.30f, 1.0f, true) }, // silah_ekle.py, Zekâ topuzu varsayılanı
+        { "topuz_bordo", (0.30f, 1.0f, true) }, // silah_ekle.py, Zekâ topuzu varsayılanı
+        { "topuz_cark", (0.30f, 1.0f, true) }, // silah_ekle.py, Zekâ topuzu varsayılanı
+        { "gurz_cark", (0.27f, 0.85f, true) }, // iri başlı: biraz küçük
     };
 
     /// Model eşyanın rengine boyanır mı: yalnız eski "ozel_*" modeller (mavi kristalleri eşyanın rengine döner).

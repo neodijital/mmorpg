@@ -31,7 +31,7 @@
 //   --silahlar: sunucusuz; 4 sınıf × 2 ırk karakterin elinde geçici modelli silahlar (ozel_*, eşyanın rengine boyalı):
 //               durma, saldırı, yakın planlar ve standart silahın boyanmış hali
 //   --yaylar: sunucusuz; Okçu yolunun 13 Tripo yayı (0.132.5) ve kıyas için yer tutucu, Çeviklerin elinde
-//   --tripo-silahlar [--sira=0..4]: sunucusuz; 0.154.0'da gelen 30 Tripo silahı sınıfların elinde (kılıç, hançer, asa, topuz, gürz)
+//   --tripo-silahlar [--sira=0..8]: sunucusuz; 0.154.0'da gelen 30, 0.155.0'da gelen 20 (sıra 5-8) Tripo silahı sınıfların elinde (kılıç, hançer, asa, topuz, gürz)
 //   --yeni-silahlar: sunucusuz; kendi renkli Meshy silahları (kilic_*, hancer_*, asa_*, topuz_*, balta_*, pala) sınıfların elinde
 //   --skill-zamanlama: sunucusuz; skill klibinin vuruş anı (CharacterView.VurusAni), aynı kullanımda tekrar istenince
 //                (tuş, "skill başladı" haberi, vuruş) klibin baştan başlamaması, Kalkan Duruşu blok klibi (0.122.0),
@@ -3903,7 +3903,8 @@ public partial class DevAutomation : Node
         }, "yay2_", false);
     }
 
-    /// --tripo-silahlar: 0.154.0'da gelen 30 Tripo silahı (kılıç, hançer, asa, Zekâ topuzu, gürz), her tür ayrı sırada. --sira=0..4: yalnız o sıra.
+    /// --tripo-silahlar: 0.154.0'da gelen 30 Tripo silahı (kılıç, hançer, asa, Zekâ topuzu, gürz; sıra 0-4) ve 0.155.0'da gelen
+    /// 20 kutu/boss/çark unique silahı (kılıç, hançer, asa, topuz + gürz; sıra 5-8). --sira=0..8: yalnız o sıra.
     async Task TripoWeaponLineup()
     {
         var W = CharacterClass.ClassWarrior; var R = CharacterClass.ClassRogue; var M = CharacterClass.ClassMage; var P = CharacterClass.ClassPriest;
@@ -3954,6 +3955,38 @@ public partial class DevAutomation : Node
                 (P, E, "gurz_runlu", "#6a8ae0", "Thundrax"),
                 (P, H, "gurz_yildiz", "#b0c8ff", "Ragnor"),
                 (P, E, "gurz_goksel", "#f0e890", "Doomcrest"),
+            }),
+            ("unique_kilic_", new (CharacterClass, Faction, string, string, string)[]
+            {
+                (W, H, "kilic_safir", "#3a8dff", "Sapphire Edge"),
+                (W, E, "kilic_yakut", "#e8202a", "Ruby Drake"),
+                (W, H, "kilic_gul", "#ff5ab4", "Rosethorn"),
+                (W, E, "kilic_firtina", "#6a0820", "Crimson Storm"),
+                (W, H, "kilic_cark", "#b45aff", "Fortune Blade"),
+            }),
+            ("unique_hancer_", new (CharacterClass, Faction, string, string, string)[]
+            {
+                (R, H, "hancer_zumrut", "#2ed06a", "Emerald Fang"),
+                (R, E, "hancer_gece_gulu", "#ff5ab4", "Nightrose"),
+                (R, H, "hancer_buz_kesen", "#3a8dff", "Frostbite"),
+                (R, E, "hancer_kan", "#6a0820", "Bloodclaw"),
+            }),
+            ("unique_asa_", new (CharacterClass, Faction, string, string, string)[]
+            {
+                (M, H, "asa_gul", "#ff5ab4", "Rose Crystal"),
+                (M, E, "asa_buzul", "#3a8dff", "Glacius"),
+                (M, H, "asa_alev", "#e8202a", "Flamecaller"),
+                (M, E, "asa_zumrut", "#2ed06a", "Emerald Star"),
+                (M, H, "asa_cark", "#b45aff", "Fortune Staff"),
+            }),
+            ("unique_topuz_", new (CharacterClass, Faction, string, string, string)[]
+            {
+                (P, H, "topuz_yaprak", "#2ed06a", "Verdant"),
+                (P, E, "topuz_gul", "#ff5ab4", "Roselight"),
+                (P, H, "topuz_gok", "#3a8dff", "Skyhammer"),
+                (P, E, "topuz_bordo", "#6a0820", "Crimson Saint"),
+                (P, H, "topuz_cark", "#b45aff", "Fortune Scepter"),
+                (P, E, "gurz_cark", "#b45aff", "Fortune Mace"),
             }),
         };
         string only = OS.GetCmdlineUserArgs().FirstOrDefault(x => x.StartsWith("--sira="))?.Substring(7);
@@ -4163,8 +4196,8 @@ public partial class DevAutomation : Node
         var looks = new (CharacterClass cls, Faction race, ItemDef it, int plus)[]
         {
             (W, H, new ItemDef { Name = "Valor Blade", Type = "silah", Unique = true, Model = "kilic_sovalye", Color = "#d4a017", Tier = "orta" }, 0),
-            (W, E, new ItemDef { Name = "Ruby Drake", Type = "silah", Unique = true, Model = "ozel_kilic", Color = "#e8202a", Tier = "orta" }, 5),
-            (R, H, new ItemDef { Name = "Nightrose", Type = "silah", Unique = true, Model = "ozel_hancer", Color = "#ff5ab4", Tier = "orta" }, 10),
+            (W, E, new ItemDef { Name = "Ruby Drake", Type = "silah", Unique = true, Model = "kilic_yakut", Color = "#e8202a", Tier = "orta" }, 5),
+            (R, H, new ItemDef { Name = "Nightrose", Type = "silah", Unique = true, Model = "hancer_gece_gulu", Color = "#ff5ab4", Tier = "orta" }, 10),
             (R, E, new ItemDef { Name = "Obsidra", Type = "silah", Rare = true, Model = "hancer_kizil", Color = "#4a7ad0", Tier = "orta" }, 8),
             (M, H, new ItemDef { Name = "Emberheart", Type = "silah", Rare = true, Model = "asa_kizil", Color = "#4a7ad0", Tier = "yuksek" }, 10),
             (M, E, new ItemDef { Name = "Hysteron", Type = "silah", Model = "asa_pembe", Color = "#f0e890", Tier = "yuksek" }, 7),

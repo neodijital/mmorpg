@@ -143,3 +143,23 @@ dokusuz). Yavuz'un yay modelleri (Rogue Bow Hunter / Noble) depoya gelince büt�
 | `gurz_runlu.glb` | Tripo metinden, silah sayfası (HD v3.1) | Sağlıkçı | Thundrax | 22.12.2026 |
 | `gurz_yildiz.glb` | Tripo metinden, silah sayfası (HD v3.1) | Sağlıkçı | Ragnor | 22.12.2026 |
 | `gurz_goksel.glb` | Tripo metinden, silah sayfası (HD v3.1) | Sağlıkçı | Doomcrest | 22.12.2026 |
+| `kilic_safir.glb` | Tripo metinden, silah sayfası (HD v3.1) | Savaşçı | Sapphire Edge | 22.12.2026 |
+| `kilic_yakut.glb` | Tripo metinden, silah sayfası (HD v3.1) | Savaşçı | Ruby Drake | 22.12.2026 |
+| `kilic_gul.glb` | Tripo metinden, silah sayfası (HD v3.1) | Savaşçı | Rosethorn | 22.12.2026 |
+| `kilic_firtina.glb` | Tripo metinden, silah sayfası (HD v3.1) | Savaşçı | Crimson Storm | 22.12.2026 |
+| `kilic_cark.glb` | Tripo metinden, silah sayfası (HD v3.1) | Savaşçı | Fortune Blade | 22.12.2026 |
+| `hancer_zumrut.glb` | Tripo metinden, silah sayfası (HD v3.1) | Çevik | Emerald Fang | 22.12.2026 |
+| `hancer_gece_gulu.glb` | Tripo metinden, silah sayfası (HD v3.1) | Çevik | Nightrose | 22.12.2026 |
+| `hancer_buz_kesen.glb` | Tripo metinden, silah sayfası (HD v3.1) | Çevik | Frostbite | 22.12.2026 |
+| `hancer_kan.glb` | Tripo metinden, silah sayfası (HD v3.1) | Çevik | Bloodclaw | 22.12.2026 |
+| `asa_gul.glb` | Tripo metinden, silah sayfası (HD v3.1) | Büyücü | Rose Crystal | 22.12.2026 |
+| `asa_buzul.glb` | Tripo metinden, silah sayfası (HD v3.1) | Büyücü | Glacius | 22.12.2026 |
+| `asa_alev.glb` | Tripo metinden, silah sayfası (HD v3.1) | Büyücü | Flamecaller | 22.12.2026 |
+| `asa_zumrut.glb` | Tripo metinden, silah sayfası (HD v3.1) | Büyücü | Emerald Star | 22.12.2026 |
+| `asa_cark.glb` | Tripo metinden, silah sayfası (HD v3.1) | Büyücü | Fortune Staff | 22.12.2026 |
+| `topuz_cark.glb` | Tripo metinden, silah sayfası (HD v3.1) | Sağlıkçı | Fortune Scepter | 22.12.2026 |
+| `gurz_cark.glb` | Tripo metinden, silah sayfası (HD v3.1) | Sağlıkçı | Fortune Mace | 22.12.2026 |
+| `topuz_yaprak.glb` | Tripo metinden, silah sayfası (HD v3.1) | Sağlıkçı | Verdant | 22.12.2026 |
+| `topuz_gul.glb` | Tripo metinden, silah sayfası (HD v3.1) | Sağlıkçı | Roselight | 22.12.2026 |
+| `topuz_gok.glb` | Tripo metinden, silah sayfası (HD v3.1) | Sağlıkçı | Skyhammer | 22.12.2026 |
+| `topuz_bordo.glb` | Tripo metinden, silah sayfası (HD v3.1) | Sağlıkçı | Crimson Saint | 22.12.2026 |
