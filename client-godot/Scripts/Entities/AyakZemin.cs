@@ -31,7 +31,7 @@ public partial class AyakZemin : SkeletonModifier3D
     float _adimGuc;
     Vector3 _olumNormal = Vector3.Up;
 
-    // Ayak kilidi (0.160.0): ayak dünyada bir yere bağlanır, sonra klipteki yerine bir adımla ya da hızla döner.
+    // Ayak kilidi (0.161.0): ayak dünyada bir yere bağlanır, sonra klipteki yerine bir adımla ya da hızla döner.
     enum Kilit { Yok, Bekler, Bagli, Adim, Birak }
     readonly Kilit[] _kilit = new Kilit[2];
     readonly Vector3[] _kilitYer = new Vector3[2];

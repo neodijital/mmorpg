@@ -1,4 +1,4 @@
-// Koşuya kalkış ve koşudan duruş (0.160.0, Yavuz 23.12.2026, Mixamo "Running" ve "Run To Stop"). Yalnız görseldir:
+// Koşuya kalkış ve koşudan duruş (0.161.0, Yavuz 23.12.2026, Mixamo "Running" ve "Run To Stop"). Yalnız görseldir:
 // sunucuya giden konum ve oyuncunun hızı değişmez.
 //   - Oyunda karakter bir karede tam hıza çıkar, bir karede durur. Görünen gövde bu yerin biraz gerisinden gelir (_geri):
 //     kalkarken hızlanır, dururken kalan yolu duruş klibinin kalça yoluyla kapatır. Basan ayak bu yüzden yerde kalır.

@@ -12,8 +12,8 @@ bazılarına köşede küçük bir ikinci ikon (rozet) kondu. Üretim aracı ve 
 
 | Yazar | Sayfa | Kullanılan ikon sayısı |
 |---|---|---|
-| Delapouite | https://delapouite.com | 23 |
-| Lorc | https://lorcblog.blogspot.com | 27 |
+| Delapouite | https://delapouite.com | 22 |
+| Lorc | https://lorcblog.blogspot.com | 25 |
 | Lucas | — | 2 |
 | Skoll | — | 3 |
 
@@ -32,11 +32,6 @@ Lisans metni: https://creativecommons.org/licenses/by/3.0/legalcode
 | Gümüş Nal Kolye | `tulpar_nali_kolye.png` | [horseshoe](https://game-icons.net/1x1/delapouite/horseshoe.html) (Delapouite) |  |
 | Yılan Pulu Küpe | `sahmeran_kupesi.png` | [drop-earrings](https://game-icons.net/1x1/delapouite/drop-earrings.html) (Delapouite) | [snake](https://game-icons.net/1x1/lorc/snake.html) (Lorc) |
 | Dev Kemik Yüzük | `tepegoz_yuzugu.png` | [skull-ring](https://game-icons.net/1x1/lorc/skull-ring.html) (Lorc) |  |
-| Low Class Upgrade Scroll | `hafif_parsomen.png` | [scroll-unfurled](https://game-icons.net/1x1/lorc/scroll-unfurled.html) (Lorc) |  |
-| Middle Class Upgrade Scroll | `orta_parsomen.png` | [tied-scroll](https://game-icons.net/1x1/lorc/tied-scroll.html) (Lorc) |  |
-| High Class Upgrade Scroll | `yuksek_parsomen.png` | [scroll-quill](https://game-icons.net/1x1/delapouite/scroll-quill.html) (Delapouite) |  |
-| Superior Class Upgrade Scroll | `yuce_parsomen.png` | [scroll-unfurled](https://game-icons.net/1x1/lorc/scroll-unfurled.html) (Lorc) | [rainbow-star](https://game-icons.net/1x1/lorc/rainbow-star.html) (Lorc) |
-| Accessory Scroll | `birlestirme_parsomen.png` | [scroll-unfurled](https://game-icons.net/1x1/lorc/scroll-unfurled.html) (Lorc) | [diamond-ring](https://game-icons.net/1x1/delapouite/diamond-ring.html) (Delapouite) |
 | Valor Şövalye Kemeri | `alp_kemeri.png` | [belt-armor](https://game-icons.net/1x1/delapouite/belt-armor.html) (Delapouite) |  |
 | Valor Şövalye Küpesi | `alp_kupesi.png` | [earrings](https://game-icons.net/1x1/delapouite/earrings.html) (Delapouite) |  |
 | Valor Şövalye Yüzüğü | `alp_yuzugu.png` | [power-ring](https://game-icons.net/1x1/delapouite/power-ring.html) (Delapouite) |  |
