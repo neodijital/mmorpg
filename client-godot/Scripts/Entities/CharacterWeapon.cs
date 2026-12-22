@@ -131,6 +131,36 @@ public partial class CharacterView
         { "yay_akrep", (0.50f, 1.0f, true) }, // silah_ekle.py, yay varsayılanı
         { "yay_kara_cam", (0.50f, 1.0f, true) }, // silah_ekle.py, yay varsayılanı
         { "yay_cark", (0.50f, 1.0f, true) }, // silah_ekle.py, yay varsayılanı
+        { "kilic_reis", (0.12f, 1.0f, false) }, // silah_ekle.py, kılıç varsayılanı
+        { "kilic_gumus", (0.12f, 1.0f, false) }, // silah_ekle.py, kılıç varsayılanı
+        { "kilic_kertenkele", (0.12f, 1.0f, false) }, // silah_ekle.py, kılıç varsayılanı
+        { "kilic_mithril", (0.12f, 1.0f, false) }, // silah_ekle.py, kılıç varsayılanı
+        { "kilic_yildiz", (0.12f, 1.0f, false) }, // silah_ekle.py, kılıç varsayılanı
+        { "hancer_keskin", (0.17f, 1.0f, false) }, // silah_ekle.py, hançer varsayılanı
+        { "hancer_gulyabani", (0.17f, 1.0f, false) }, // silah_ekle.py, hançer varsayılanı
+        { "hancer_gumus", (0.17f, 1.0f, false) }, // silah_ekle.py, hançer varsayılanı
+        { "hancer_runlu", (0.17f, 1.0f, false) }, // silah_ekle.py, hançer varsayılanı
+        { "hancer_yildiz", (0.17f, 1.0f, false) }, // silah_ekle.py, hançer varsayılanı
+        { "asa_gumus", (0.40f, 1.0f, true) }, // silah_ekle.py, asa varsayılanı
+        { "asa_mithril", (0.40f, 1.0f, true) }, // silah_ekle.py, asa varsayılanı
+        { "asa_totem", (0.40f, 1.0f, true) }, // silah_ekle.py, asa varsayılanı
+        { "asa_runlu", (0.40f, 1.0f, true) }, // silah_ekle.py, asa varsayılanı
+        { "asa_yildiz", (0.40f, 1.0f, true) }, // silah_ekle.py, asa varsayılanı
+        { "asa_ruh_atesi", (0.40f, 1.0f, true) }, // silah_ekle.py, asa varsayılanı
+        { "topuz_egitim", (0.30f, 1.0f, true) }, // silah_ekle.py, Zekâ topuzu varsayılanı
+        { "topuz_kutsal", (0.30f, 1.0f, true) }, // silah_ekle.py, Zekâ topuzu varsayılanı
+        { "topuz_dal", (0.30f, 1.0f, true) }, // silah_ekle.py, Zekâ topuzu varsayılanı
+        { "topuz_gumus", (0.30f, 1.0f, true) }, // silah_ekle.py, Zekâ topuzu varsayılanı
+        { "topuz_runlu", (0.30f, 1.0f, true) }, // silah_ekle.py, Zekâ topuzu varsayılanı
+        { "topuz_yildiz", (0.30f, 1.0f, true) }, // silah_ekle.py, Zekâ topuzu varsayılanı
+        { "topuz_goksel", (0.30f, 1.0f, true) }, // silah_ekle.py, Zekâ topuzu varsayılanı
+        { "topuz_kor_isigi", (0.30f, 1.0f, true) }, // silah_ekle.py, Zekâ topuzu varsayılanı
+        { "gurz_tunc", (0.27f, 0.85f, true) }, // iri başlı: biraz küçük
+        { "gurz_demir", (0.27f, 0.85f, true) }, // iri başlı: biraz küçük
+        { "gurz_trol", (0.27f, 0.88f, true) }, // iri başlı: biraz küçük
+        { "gurz_runlu", (0.27f, 0.85f, true) }, // iri başlı: biraz küçük
+        { "gurz_yildiz", (0.28f, 0.92f, true) }, // iri başlı: biraz küçük
+        { "gurz_goksel", (0.28f, 0.92f, true) }, // iri başlı: biraz küçük
     };
 
     /// Model eşyanın rengine boyanır mı: yalnız eski "ozel_*" modeller (mavi kristalleri eşyanın rengine döner).

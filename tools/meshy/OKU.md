@@ -132,6 +132,24 @@ python silah_kit.py -- <sayfa.fbx> <basecolor.png> cikti "kilic_runlu:0.17,0.6,0
 python silah_hazirla.py cikti/kilic_runlu.glb kilic_runlu.glb -1 profil
 ```
 
+### Silah başına kendi dokusu (`silah_pisir.py`, 0.154.0)
+
+`silah_kit.py` sayfanın ortak dokusunu 512 px'e küçültür, 5-6 silahlık sayfada silah bulanık kalır. `silah_pisir.py` milyon üçgenli
+Tripo sayfasını (HD v3.1, 25 kredi, `pbr` açık) bağlı parçalarına ayırır ve her silaha yeni UV ile kendi renk, kabartma, pürüzlülük
+ve temas gölgesi haritasını pişirir (silah başına ~1 dk, ekran kartı gerekmez; aynı anda en çok 3 iş).
+
+```
+npx @gltf-transform/cli copy inen.glb c.glb && npx @gltf-transform/cli dequantize c.glb sayfa.glb   # meshopt çöz
+python tools/meshy/silah_pisir.py -- sayfa.glb liste                                  # parçalar, soldan sağa
+python tools/meshy/silah_pisir.py -- sayfa.glb cikti "kilic_reis:-.41,-.39,-1,1" ...  # ortası kutuda olan parçalar
+python tools/meshy/silah_pisir.py -- sayfa.glb cikti --kes=.2,.025 ...                # birbirine değen iki silahı en dar yerinden ayır
+python tools/meshy/silah_ekle.py cikti/kilic_reis.glb kilic_reis reis_kilici --dik --haritalar=cikti/kilic_reis --kaynak="..."
+```
+
+Sonra `--import`; çıkan `.jpg.import` dosyalarında `compress/mode=2`, `mipmaps/generate=true`, `_normal`'de ayrıca
+`compress/normal_map=1` ve `process/size_limit=256`; yeniden `--import`. İstemde "exactly N separate", "blade tip up", "wide empty
+gaps" yaz; yine de kimi silah ters ya da eksik gelir, bozukları tek bir telafi sayfasında topla.
+
 ## Ağaç ve çimen (`cards.py`)
 
 Meshy'nin bitki modelleri çok ağır (ağaç 1,5-3 milyon üçgen) ve yaprakları birbirinden kopuk olduğu için üçgen

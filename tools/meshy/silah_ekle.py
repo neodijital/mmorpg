@@ -14,6 +14,9 @@ Seçenekler:
   --ucgen=4000        Üçgen sınırı (varsayılan 4000).
   --yon=1|-1          Uzun eksenin yönü. Verilmezse kendisi seçer: kılıç/hançerde en geniş yer (balçak) alt yarıda,
                       asa/topuz/gürz/baltada baş üst yarıda olacak şekilde.
+  --dik               Kaynakta silah dik duruyor: uzun eksen PCA yerine modelin yukarı ekseni (iri başlı gürz, eğik balta).
+  --haritalar=<klasor>  silah_pisir.py klasörü: kabartma + pürüzlülük + temas gölgesi de modele konur (doku_ayrinti.py).
+  --kaynak="metin"    KAYNAKLAR.md'ye yazılacak kaynak (verilmezse dosya adı).
   --ikonsuz           Sonda Godot ile ikon çizme (Godot yoksa da atlanır, komutu yazar).
 
 Yaptıkları, sırayla:
@@ -73,12 +76,12 @@ def secenek(ad, varsayilan=None):
     return varsayilan
 
 
-def profil_yonu(ham, tur):
+def profil_yonu(ham, tur, dik=()):
     """silah_hazirla.py'nin profil çıktısından (boy boyunca genişlik) yönü seçer."""
     if GENIS_YARI.get(tur) is None:
         return 1
     tmp = ham + '.yon.glb'
-    out = subprocess.run([sys.executable, os.path.join(HERE, 'silah_hazirla.py'), ham, tmp, '1', 'profil'],
+    out = subprocess.run([sys.executable, os.path.join(HERE, 'silah_hazirla.py'), ham, tmp, '1', 'profil', *dik],
                          check=True, capture_output=True, text=True).stdout
     os.remove(tmp)
     gen = [(float(m.group(1)), float(m.group(2))) for m in re.finditer(r'^([\d.]+) genislik ([\d.]+)', out, re.M)]
@@ -152,6 +155,7 @@ def kaynak_ekle(model, kaynak, sinif, adlar):
     if baslik not in s:
         s = s.rstrip('\n') + (f'\n\n{baslik}\n\n`tools/meshy/silah_ekle.py` ile eklendi (≤ 4000 üçgen, 512 px doku, boyanmaz).\n\n'
                               '| Dosya | Kaynak dosya | Sınıf | Kullanan eşyalar | Tarih |\n|---|---|---|---|---|\n')
+    s = re.sub(rf'^\| `{model}\.glb` .*\n', '', s, flags=re.M)  # yeniden eklenen model: eski satır gider
     s = s.rstrip('\n') + f'\n| `{model}.glb` | {kaynak} | {sinif} | {", ".join(adlar)} | {date.today():%d.%m.%Y} |\n'
     open(KAYNAK, 'w', encoding='utf-8').write(s)
 
@@ -194,17 +198,21 @@ def main():
             calistir([sys.executable, os.path.join(HERE, 'silah_kit.py'), '--', src, dokusu, tmp, ':'.join([model, kutu, ucgen] + ek)])
         else:
             calistir([sys.executable, os.path.join(HERE, 'silah_fbx.py'), '--', src, dokusu, ham, ucgen])
+        dik = ['--dik'] if secenek('dik') else []
         yon = secenek('yon')
-        yon = int(yon) if yon else profil_yonu(ham, tur)
+        yon = int(yon) if yon else profil_yonu(ham, tur, dik)
         hedef = os.path.join(CLIENT, 'Silahlar', model + '.glb')
-        calistir([sys.executable, os.path.join(HERE, 'silah_hazirla.py'), ham, hedef, str(yon)])
+        calistir([sys.executable, os.path.join(HERE, 'silah_hazirla.py'), ham, hedef, str(yon), *dik])
         if tur == 'yay':  # yayın ip/kavis düzlemi yer tutucununki gibi olsun (yay_duzle.py)
             calistir([sys.executable, os.path.join(HERE, 'yay_duzle.py'),
                       os.path.join(CLIENT, 'Silahlar', 'yay_yer_tutucu.glb'), hedef])
+    haritalar = secenek('haritalar')
+    if haritalar:
+        calistir([sys.executable, os.path.join(HERE, 'doku_ayrinti.py'), hedef, haritalar, '--renk=512', '--harita=512', '--orm=512'])
     weaponfit_ekle(model, tur)
     esyalari_guncelle(kodlar, model)
     esleme_sil(set(kodlar))
-    kaynak_ekle(model, os.path.basename(src), rows[kodlar[0]]['sinif'], [rows[k]['ad'] for k in kodlar])
+    kaynak_ekle(model, secenek('kaynak') or os.path.basename(src), rows[kodlar[0]]['sinif'], [rows[k]['ad'] for k in kodlar])
     print(f'Silahlar/{model}.glb ({TUR_AD[tur]}, yön {yon}) → {", ".join(kodlar)}')
     if not secenek('ikonsuz'):
         godot_ikon(model)

@@ -1,6 +1,6 @@
 # Tripo üretim listesi (silahlar)
 
-`tools/silah-durum/tripo_listesi.py` ile üretildi. Geçici modelli (30) ve yer tutucu (0) silahlar.
+`tools/silah-durum/tripo_listesi.py` ile üretildi. Geçici modelli (0) ve yer tutucu (0) silahlar.
 Gelen modeli oyuna almak: `python tools/meshy/silah_ekle.py <indirilen.glb> <model_adi> <kod,...> [--sayfa=kutu]` (`tools/meshy/OKU.md`). Sayfa modellerinde her silahı `--sayfa=` kutusuyla ayrı ayrı ekle.
 
 **Ortak stil öneki** (her istemin başına):
@@ -51,78 +51,6 @@ Sayfalarda: `stylized low-poly fantasy MMORPG weapon sheet, hand-painted texture
 
 Aynı türden, yakın seviyeden altı silah tek istemde; sayfadaki sıra soldan sağa.
 
-### Sayfa 1: kılıç, sv 10–50 (5 silah)
-
-| Kod | Ad | Sınıf | Sv | Nadirlik | Renk |
-|---|---|---|---|---|---|
-| `reis_kilici` | Outrider | Savaşçı | 10 | nadir | `#4a7ad0` |
-| `gumus_kilic` | Falcora | Savaşçı | 20 | normal | `#d0d4dc` |
-| `kertenkele_kilici` | Scalebiter | Savaşçı | 21 | nadir | `#4a7ad0` |
-| `mithril_kilic` | Rapcore | Savaşçı | 30 | normal | `#8fd0e0` |
-| `yildiz_kilic` | Stormrend | Savaşçı | 50 | normal | `#b0c8ff` |
-
-> stylized low-poly fantasy MMORPG weapon sheet, hand-painted texture, plain background, no hands, no characters, five one-handed swords laid side by side in one row from left to right, evenly spaced, not touching, each standing upright: 1) one-handed sword, bandit chieftain's broad cutlass, leather wrapped hilt, main color royal blue (#4a7ad0); 2) one-handed sword, silver with simple engravings, main color silver (#d0d4dc); 3) one-handed sword, blade made of lizard scales and serrated teeth, main color royal blue (#4a7ad0); 4) one-handed sword, light blue mithril, elegant, main color mithril cyan (#8fd0e0); 5) one-handed sword, star-metal with small star motifs, main color starlight blue (#b0c8ff)
-
-### Sayfa 2: hançer, sv 10–50 (5 silah)
-
-| Kod | Ad | Sınıf | Sv | Nadirlik | Renk |
-|---|---|---|---|---|---|
-| `gulyabani_pencesi` | Ghoulfang | Çevik | 10 | nadir | `#6b8e23` |
-| `keskin_hancer` | Krisk | Çevik | 10 | normal | `#e0e0f0` |
-| `gumus_hancer` | Jamdar | Çevik | 20 | normal | `#d0d4dc` |
-| `runlu_hancer` | Cleavor | Çevik | 40 | normal | `#6a8ae0` |
-| `yildiz_hancer` | Miraje | Çevik | 50 | normal | `#b0c8ff` |
-
-> stylized low-poly fantasy MMORPG weapon sheet, hand-painted texture, plain background, no hands, no characters, five daggers laid side by side in one row from left to right, evenly spaced, not touching, each standing upright: 1) dagger, ghoul claw shaped blade, bone and rotten green, main color olive green (#6b8e23); 2) dagger, sharp polished steel, main color pale steel (#e0e0f0); 3) dagger, silver with simple engravings, main color silver (#d0d4dc); 4) dagger, blue glowing runes engraved, main color rune blue (#6a8ae0); 5) dagger, star-metal with small star motifs, main color starlight blue (#b0c8ff)
-
-### Sayfa 3: asa, sv 20–57 (6 silah)
-
-| Kod | Ad | Sınıf | Sv | Nadirlik | Renk |
-|---|---|---|---|---|---|
-| `gumus_asa` | Starcaller | Büyücü | 20 | normal | `#d0d4dc` |
-| `mithril_asa` | Lycanis | Büyücü | 30 | normal | `#8fd0e0` |
-| `ork_totem_asasi` | Totemfire | Büyücü | 31 | nadir | `#4a7ad0` |
-| `runlu_asa` | Salamar | Büyücü | 40 | normal | `#6a8ae0` |
-| `yildiz_asa` | Elixion | Büyücü | 50 | normal | `#b0c8ff` |
-| `ruh_atesi_asasi` | Soulpyre | Büyücü | 57 | nadir | `#4a7ad0` |
-
-> stylized low-poly fantasy MMORPG weapon sheet, hand-painted texture, plain background, no hands, no characters, six magic staffs laid side by side in one row from left to right, evenly spaced, not touching, each standing upright: 1) magic staff, silver with simple engravings, main color silver (#d0d4dc); 2) magic staff, light blue mithril, elegant, main color mithril cyan (#8fd0e0); 3) magic staff, orc totem staff with tusks, feathers and a flaming skull, main color royal blue (#4a7ad0); 4) magic staff, blue glowing runes engraved, main color rune blue (#6a8ae0); 5) magic staff, star-metal with small star motifs, main color starlight blue (#b0c8ff); 6) magic staff, soul-fire staff, ghostly blue flames inside a black iron cage, main color royal blue (#4a7ad0)
-
-### Sayfa 4: Zekâ topuzu, sv 1–20 (4 silah)
-
-| Kod | Ad | Sınıf | Sv | Nadirlik | Renk |
-|---|---|---|---|---|---|
-| `egitim_topuzu` | Cudgel | Sağlıkçı | 1 | normal | `#b0b0b0` |
-| `kutsal_topuz` | Tusk | Sağlıkçı | 10 | normal | `#ffe08a` |
-| `yasayan_dal_topuz` | Barkmaul | Sağlıkçı | 14 | nadir | `#4a7ad0` |
-| `gumus_topuz` | Lobran | Sağlıkçı | 20 | normal | `#d0d4dc` |
-
-> stylized low-poly fantasy MMORPG weapon sheet, hand-painted texture, plain background, no hands, no characters, four holy mace (priest scepter)s laid side by side in one row from left to right, evenly spaced, not touching, each standing upright: 1) holy mace (priest scepter), plain training weapon of worn wood and dull iron, main color grey (#b0b0b0); 2) holy mace (priest scepter), blessed brass with a small sun emblem, main color warm gold (#ffe08a); 3) holy mace (priest scepter), living wood mace grown from a gnarled branch, moss and leaves, main color royal blue (#4a7ad0); 4) holy mace (priest scepter), silver with simple engravings, main color silver (#d0d4dc)
-
-### Sayfa 5: Zekâ topuzu, sv 40–60 (4 silah)
-
-| Kod | Ad | Sınıf | Sv | Nadirlik | Renk |
-|---|---|---|---|---|---|
-| `runlu_topuz` | Totarion | Sağlıkçı | 40 | normal | `#6a8ae0` |
-| `yildiz_topuz` | Ironpact | Sağlıkçı | 50 | normal | `#b0c8ff` |
-| `goksel_topuz` | Hellcrush | Sağlıkçı | 60 | normal | `#f0e890` |
-| `kor_isigi_topuzu` | Cinderlight | Sağlıkçı | 60 | nadir | `#4a7ad0` |
-
-> stylized low-poly fantasy MMORPG weapon sheet, hand-painted texture, plain background, no hands, no characters, four holy mace (priest scepter)s laid side by side in one row from left to right, evenly spaced, not touching, each standing upright: 1) holy mace (priest scepter), blue glowing runes engraved, main color rune blue (#6a8ae0); 2) holy mace (priest scepter), star-metal with small star motifs, main color starlight blue (#b0c8ff); 3) holy mace (priest scepter), celestial gold and white, radiant, ornate, main color celestial pale gold (#f0e890); 4) holy mace (priest scepter), ember-light mace, glowing cracked magma core in dark metal, main color royal blue (#4a7ad0)
-
-### Sayfa 6: Güç topuzu/gürz, sv 10–60 (6 silah)
-
-| Kod | Ad | Sınıf | Sv | Nadirlik | Renk |
-|---|---|---|---|---|---|
-| `tunc_gurz` | Bruxor | Sağlıkçı | 10 | normal | `#ffe08a` |
-| `demir_gurz` | Crushel | Sağlıkçı | 20 | normal | `#d0d4dc` |
-| `trol_sefi_topuzu` | Grimmaul | Sağlıkçı, Savaşçı | 25 | nadir | `#4a7ad0` |
-| `runlu_gurz` | Thundrax | Sağlıkçı | 40 | normal | `#6a8ae0` |
-| `yildiz_gurz` | Ragnor | Sağlıkçı | 50 | normal | `#b0c8ff` |
-| `goksel_gurz` | Doomcrest | Sağlıkçı | 60 | normal | `#f0e890` |
-
-> stylized low-poly fantasy MMORPG weapon sheet, hand-painted texture, plain background, no hands, no characters, six heavy war hammers laid side by side in one row from left to right, evenly spaced, not touching, each standing upright: 1) heavy war hammer, bronze, main color warm gold (#ffe08a); 2) heavy war hammer, dark forged iron, main color silver (#d0d4dc); 3) heavy war hammer, troll chieftain's crude stone-and-bone maul, main color royal blue (#4a7ad0); 4) heavy war hammer, blue glowing runes engraved, main color rune blue (#6a8ae0); 5) heavy war hammer, star-metal with small star motifs, main color starlight blue (#b0c8ff); 6) heavy war hammer, celestial gold and white, radiant, ornate, main color celestial pale gold (#f0e890)
-
 ## 3. Bekleyen: Okçu'nun nadir ve set yayları
 
 Depoda gerçek modeli yok; şimdilik `yay_yer_tutucu` ve game-icons sembolü. Nadir yaylar tek sayfa olarak, set yayları (unique) tek tek üretilebilir.
@@ -157,5 +85,5 @@ Depoda gerçek modeli yok; şimdilik `yay_yer_tutucu` ve game-icons sembolü. Na
 ## Özet
 
 - Unique tek tek: 9 istem
-- Normal/nadir sayfa: 6 istem (30 silah)
+- Normal/nadir sayfa: 0 istem (0 silah)
 - Bekleyen yay: 8 (1 sayfa + 3 tek)

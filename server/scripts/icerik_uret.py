@@ -162,6 +162,17 @@ SILAH_MODELI = {
     "goksel_kilic": "kilic_pembe", "goksel_hancer": "hancer_pembe", "goksel_asa": "asa_pembe",
     "ork_kilici": "pala", "kara_cam_hanceri": "hancer_kizil", "alev_ozu_asasi": "asa_kizil",
     "kul_kesen_kilic": "kilic_kizil", "magma_topuzu": "topuz_kizil", "haydut_hanceri": "hancer_kukri", "sarmasik_asasi": "asa_ulu_agac",
+    # Kalan 30 silah (Tripo silah sayfaları, 22.12.2026)
+    "reis_kilici": "kilic_reis", "gumus_kilic": "kilic_gumus", "kertenkele_kilici": "kilic_kertenkele",
+    "mithril_kilic": "kilic_mithril", "yildiz_kilic": "kilic_yildiz", "keskin_hancer": "hancer_keskin",
+    "gulyabani_pencesi": "hancer_gulyabani", "gumus_hancer": "hancer_gumus", "runlu_hancer": "hancer_runlu",
+    "yildiz_hancer": "hancer_yildiz", "gumus_asa": "asa_gumus", "mithril_asa": "asa_mithril",
+    "ork_totem_asasi": "asa_totem", "runlu_asa": "asa_runlu", "yildiz_asa": "asa_yildiz",
+    "ruh_atesi_asasi": "asa_ruh_atesi", "egitim_topuzu": "topuz_egitim", "kutsal_topuz": "topuz_kutsal",
+    "yasayan_dal_topuz": "topuz_dal", "gumus_topuz": "topuz_gumus", "runlu_topuz": "topuz_runlu",
+    "yildiz_topuz": "topuz_yildiz", "goksel_topuz": "topuz_goksel", "kor_isigi_topuzu": "topuz_kor_isigi",
+    "tunc_gurz": "gurz_tunc", "demir_gurz": "gurz_demir", "trol_sefi_topuzu": "gurz_trol",
+    "runlu_gurz": "gurz_runlu", "yildiz_gurz": "gurz_yildiz", "goksel_gurz": "gurz_goksel",
 }
 
 
