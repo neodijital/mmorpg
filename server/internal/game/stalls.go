@@ -166,7 +166,7 @@ func (w *World) listingGone(charID int64, itemID string) {
 		w.sellerInfo[charID] = info
 		w.saver.Market(&store.MarketOp{StallTitles: []store.StallTitle{{CharacterID: charID}}})
 		if p := w.byChar[charID]; p != nil {
-			w.sendSystem(p, "Tezgâhının tabelası kaldırıldı: yazdığı mal artık satışta değil.")
+			w.sendSystem(p, "Tezgâhının tabelası kaldırıldı: tabeladaki mal artık satışta değil ya da tezgâhında mal kalmadı.")
 		}
 	}
 	w.syncStall(charID)

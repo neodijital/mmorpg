@@ -1,5 +1,6 @@
 // Bilgi kutusu / dövüş kaydı (sol alt, sohbetin sağında): kullandığın skill'ler ve harcadığın MP, verdiğin ve aldığın
-// hasar, iyileştirmeler; ayrıca alınan Gold, eşya, XP ve hatalar gibi bilgi satırları (AddInfo). Sadece senin vuruşların ve sana gelen vuruşlar yazılır; başkalarının dövüşü kaydı doldurmaz.
+// hasar, iyileştirmeler; ayrıca alınan Gold, eşya, XP ve hatalar gibi bilgi satırları (AddInfo).
+// Sadece senin vuruşların ve sana gelen vuruşlar yazılır; başkalarının dövüşü kaydı doldurmaz.
 // Dokunmaları geçirir (altındaki joystick / kamera çalışır).
 
 using Godot;
