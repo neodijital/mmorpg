@@ -479,6 +479,15 @@ Kaleyle kayalar tek örgü. Araç çevresi eğimli yüzlerden oluşan, yere değ
 python3 kale_kaya.py eski/vadi_kale.glb client-godot/Harita/vadi_kale.glb
 ```
 
+## Kamp, maden ve harabe eşyaları (`kume_model.py`)
+
+Kredi harcamaz: eşyayı koddan kurar, Poly Haven (CC0) dokularıyla tek 1024 dokuya pişirir, `Doga/Bitki` biçiminde yazar
+(`pip install bpy numpy`, Python 3.13). Gereken dosyalar betiğin başında. Yeni eşya: `Kit_<Ad>(k)` işlevi yaz, `ESYA` listesine ekle.
+
+```
+python kume_model.py <poly haven klasörü> client-godot/Doga/Bitki Kit_OdunYigini
+```
+
 ## İki ayaklı binek kuşu (`binek_kus.py`)
 
 `binek.py`'nin iki ayaklı sürümü: iki bacağı (uyluk, inik, ayak), gövde, boyun, baş, kuyruk ve iki kanadı iskeletler;

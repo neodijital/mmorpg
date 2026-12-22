@@ -42,7 +42,7 @@ public static class JungleDekor
     {
         Key = key, TexA = a, TexB = b, TexPath = "forest_ground_04.jpg", TexRock = "aerial_rocks_02.jpg",
         RockTint = new Color(0.62f, 0.66f, 0.58f), RockHeight = 24f, TileA = 5f, TileB = 6f, BAmount = bOran, Tint = ton,
-        PathWidth = 5f, YolTonu = YolTonu, PuruzAlt = 0.88f, SuPuruz = 0.82f, Count = adet, Groves = 7, GroveRadius = 14f, GroveShare = 0.5f, CimenSerpme = 0f,
+        PathWidth = 5f, YolTonu = YolTonu, PuruzAlt = 0.88f, SuPuruz = 0.82f, Count = adet, Groves = 7, GroveRadius = 14f, GroveShare = 0.5f, CimenSerpme = 0f, Hucre = 40f, KucukOran = 0.45f,
         Decors = suslar,
         EdgeDecors = new[] { new Nature.Decor(1f, 0.4f, 0.8f, "Kit_TasYosun") { Small = true, Edge = true, Rock = true } },
     };
@@ -520,6 +520,13 @@ public static class JungleDekor
         return _cadir = g.Commit(m);
     }
 
+    /// Kamp ateşi alevi: kameraya dönen tek kart (Kumeler.cs de kullanır).
+    public static Mesh Alev() => _alev ??= new QuadMesh
+    {
+        Size = Vector2.One, CenterOffset = new Vector3(0, 0.5f, 0),
+        Material = new ShaderMaterial { Shader = GD.Load<Shader>("res://Stil/kamp_alevi.gdshader") },
+    };
+
     /// Taş halkalı kamp ateşi: üstünde çatılmış odunlar, çevresinde oturak kütükler, gölgelendiriciyle alev.
     static void AtesYeri(Kurucu o, float dx, float z, int oturak)
     {
@@ -540,12 +547,7 @@ public static class JungleDekor
             float a = i * Mathf.Tau / oturak + 0.5f;
             o.Koy("ates", kutuk, dx + Mathf.Cos(a) * 3.2f, z + Mathf.Sin(a) * 3.2f, 90 - Mathf.RadToDeg(a), 1.8f, golge: false);
         }
-        _alev ??= new QuadMesh
-        {
-            Size = Vector2.One, CenterOffset = new Vector3(0, 0.5f, 0),
-            Material = new ShaderMaterial { Shader = GD.Load<Shader>("res://Stil/kamp_alevi.gdshader") },
-        };
-        o.Koy("alev", _alev, dx, z, 0, 2.6f, 0.05f, golge: true, ton: Colors.White, taban: 0f);
+        o.Koy("alev", Alev(), dx, z, 0, 2.6f, 0.05f, golge: true, ton: Colors.White, taban: 0f);
     }
 
     // ---------------------------------------------------------------- arena

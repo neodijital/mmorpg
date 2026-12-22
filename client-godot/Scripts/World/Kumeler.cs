@@ -69,6 +69,7 @@ public static class Kumeler
         public float? Gorunurluk;
         public bool DuzZemin;
         public bool TemaTonu = true;
+        public float Alev;                                  // > 0: üstünde bu boyda alev (m)
         // öbek
         public int AdetMin = 1, AdetMax = 1;
         public float Yayilma;
@@ -196,6 +197,7 @@ public static class Kumeler
         if (d.TryGetValue("gorunurluk", out v)) e.Gorunurluk = F(v);
         if (d.TryGetValue("duz_zemin", out v)) e.DuzZemin = v.AsBool();
         if (d.TryGetValue("tema_tonu", out v)) e.TemaTonu = v.AsBool();
+        if (d.TryGetValue("alev", out v)) e.Alev = F(v);
         if (d.TryGetValue("adet", out v)) { var a = A(v); e.AdetMin = (int)a.Min; e.AdetMax = (int)a.Max; }
         if (d.TryGetValue("yayilma", out v)) e.Yayilma = F(v);
         if (d.TryGetValue("yaricap", out v)) e.Yaricap = A(v);
@@ -272,6 +274,7 @@ public static class Kumeler
 
         // (model, küme sırası, gölge, görünürlük) → örnekler
         var items = new Dictionary<(string, int, bool, float), List<Transform3D>>();
+        var alevler = new List<(Transform3D x, int no, float vis)>();
         var placed = new List<(Vector2 c, float r)>();
         var sayac = new Dictionary<string, int>();
         var dokum = System.Environment.GetEnvironmentVariable("KUME_DOKUM");
@@ -406,6 +409,7 @@ public static class Kumeler
                     var key = (ad + (e.TemaTonu ? "" : "|tonsuz"), no, golge, vis);
                     if (!items.TryGetValue(key, out var list)) items[key] = list = new List<Transform3D>();
                     list.Add(tr);
+                    if (e.Alev > 0f) alevler.Add((new Transform3D(Basis.Identity.Scaled(Vector3.One * e.Alev), new Vector3(p.X, yy + 0.05f, p.Y)), no, vis));
                     sb?.AppendLine($"{k.Kod} {ad} {no} {tr.Origin.X:F3} {tr.Origin.Y:F3} {tr.Origin.Z:F3} {tr.Basis.X.X:F4} {tr.Basis.X.Z:F4}");
                 }
 
@@ -521,6 +525,13 @@ public static class Kumeler
             root.AddChild(mmi);
             ornek += kv.Value.Count;
             ucgen += Ucgen(mesh) * kv.Value.Count;
+        }
+        foreach (var (x, no, vis) in alevler)
+        {
+            var mi = new MeshInstance3D { Name = $"Alev_{no}", Mesh = JungleDekor.Alev(), Transform = x, VisibilityRangeEndMargin = 10f };
+            GraphicsQuality.KumeKaydet(mi, vis, true);
+            mi.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+            root.AddChild(mi);
         }
         Ozet[o.MapId] = (kumeNo, items.Count, ornek, ucgen);
         var parts = new List<string>();

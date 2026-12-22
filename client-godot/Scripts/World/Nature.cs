@@ -58,6 +58,8 @@ public static class Nature
         public int Count = 900;                 // haritadaki toplam süs sayısı (sik = 1 iken)
         public int Groves = 45;                 // koru (ağaç kümesi) sayısı
         public float GroveRadius = 28f;         // bir korunun yaklaşık yarıçapı (metre)
+        public float Hucre = CellSize;          // süs parçasının kenarı (m): parça tek çizim, görünmeyeni çizilmez, uzağı sadeleşir
+        public float KucukOran = 1f;            // küçük süslerin görünme mesafesi çarpanı (sık ormanda uzaktaki eğrelti zaten görünmez)
         public float GroveShare = 0.6f;         // ağaçların ne kadarı korularda (gerisi dağınık)
         /// Seyrek çimen: haritanın her yerine tek tek serpilen kart çimen öbekleri (Meshy_Cimen_*), öbekler arası ortalama
         /// metre. 0: yok. Yavuz 19.12.2026: sık yakın çimen yerine seyrek, yaklaşınca sönmeyen kart çimen.
@@ -608,7 +610,6 @@ public static class Nature
         for (int g = 0; g < ng; g++)
             groves[g] = new Vector2(area.Position.X + rnd.RandfRange(40, area.Size.X - 40), area.Position.Y + rnd.RandfRange(40, area.Size.Y - 40));
         int placed = 0;
-        int cols = Mathf.CeilToInt(area.Size.X / CellSize), rows = Mathf.CeilToInt(area.Size.Y / CellSize);
         int edgeLine = 0;   // yol kenarı dizilirken 1: kuzey-güney yolu, 2: doğu-batı yolu
 
         bool Put(Vector2 p, Decor dec)
@@ -636,8 +637,13 @@ public static class Nature
                 // Görünürlük mesafesi parçanın ortasından ölçülür: 256 m'lik parçada kameranın yanındaki kenar da kaybolurdu.
                 cell = edgeLine == 2 ? 100000 + (int)((p.X - area.Position.X) / EdgeCell) : (int)((p.Y - area.Position.Y) / EdgeCell);
             else
-                cell = Mathf.Clamp((int)((p.X - area.Position.X) / CellSize), 0, cols - 1)
-                       + Mathf.Clamp((int)((p.Y - area.Position.Y) / CellSize), 0, rows - 1) * cols;
+            {
+                // Küçükler th.Hucre'lik, ağaç ve kayalar onun iki katı parçalarda (az çizim çağrısı).
+                float h = dec.Small ? th.Hucre : Mathf.Min(CellSize, th.Hucre * 2f);
+                int cols = Mathf.CeilToInt(area.Size.X / h), rows = Mathf.CeilToInt(area.Size.Y / h);
+                cell = Mathf.Clamp((int)((p.X - area.Position.X) / h), 0, cols - 1)
+                       + Mathf.Clamp((int)((p.Y - area.Position.Y) / h), 0, rows - 1) * cols;
+            }
             float v = rnd.RandfRange(0.85f, 1.12f);
             var tintC = new Color(v * rnd.RandfRange(0.96f, 1.04f), v, v * rnd.RandfRange(0.94f, 1.02f)) * th.DecorTint * (dec.Ton ?? Colors.White);
             var bkey = (model, cell, dec.Edge);
@@ -808,7 +814,7 @@ public static class Nature
             };
             // Görünme mesafesi grafik kademesinden (GraphicsQuality.Profiller: SusKucuk / SusAgac / SusKenar).
             GraphicsQuality.SusKaydet(mmi, dec.Edge ? GraphicsQuality.SusTur.Kenar
-                : dec.Small ? GraphicsQuality.SusTur.Kucuk : GraphicsQuality.SusTur.Agac);
+                : dec.Small ? GraphicsQuality.SusTur.Kucuk : GraphicsQuality.SusTur.Agac, dec.Small && !dec.Edge ? th.KucukOran : 1f);
             if (!dec.Small && !dec.Tree) KameraEngel.Izle(mmi);
             parent.AddChild(mmi);
         }
