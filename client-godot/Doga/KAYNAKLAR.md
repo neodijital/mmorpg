@@ -140,7 +140,7 @@ Yavuz'un Tripo hesabında yazıdan üretildi (HD, v3.1); `tools/tripo/dekor_hazi
 
 ## Şehir ağaçları (`Agac/`, 0.149.0)
 
-Modeller `tools/agac_uret.py` ile bu proje için üretildi. Dokuları Poly Haven'dan (CC0):
+Modeller `tools/meshy/agac_uret.py` ile bu proje için üretildi. Dokuları Poly Haven'dan (CC0):
 
 | Dosya | Nerede | Asıl ad | Yazar | Kaynak | Lisans |
 |---|---|---|---|---|---|

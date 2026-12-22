@@ -1,6 +1,6 @@
 # Hazır kalenin (Harita/<ad>_kale.glb) kendi ağaç ve çalılarını siler: Meshy bunları ince, delik, düz renkli kabuk olarak
 # üretmişti (Yavuz, 22.12.2026: "hiç düzelmiyor, gerekirse kaldır, başka ağaç yap"). Yerlerine konacak yeni ağaçların
-# listesini de yazar (Harita/<ad>_agac.json: [x, y, z, tür, ölçek, yön derece]; SehirAgaclari.cs okur, modeller tools/agac_uret.py).
+# listesini de yazar (Harita/<ad>_agac.json: [x, y, z, tür, ölçek, yön derece]; SehirAgaclari.cs okur, modeller tools/meshy/agac_uret.py).
 #
 #   python3 kale_agac.py <eski vadi_kale.glb> <yeni vadi_kale.glb> <vadi_agac.json>
 #

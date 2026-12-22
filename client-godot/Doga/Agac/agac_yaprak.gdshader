@@ -1,4 +1,4 @@
-// Şehir ağaçlarının ve çalılarının yaprak kartları (Scripts/World/SehirAgaclari.cs, modeller tools/agac_uret.py).
+// Şehir ağaçlarının ve çalılarının yaprak kartları (Scripts/World/SehirAgaclari.cs, modeller tools/meshy/agac_uret.py).
 // Normal köşeden gelir ve arka yüzde ÇEVRİLMEZ: taçtan dışarı bakar, ağaç tek yumuşak hacim gibi aydınlanır.
 // Köşe rengi: taçın içi ve altı koyu.
 shader_type spatial;

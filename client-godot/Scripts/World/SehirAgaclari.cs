@@ -1,5 +1,5 @@
 // Şehrin ağaç ve çalıları (0.149.0): kalenin kendi kabuk ağaçları silindi (tools/meshy/kale_agac.py), yerlerine gerçek
-// dallı, yaprak kartlı hafif modeller (Doga/Agac, tools/agac_uret.py). Tür başına tek MultiMesh.
+// dallı, yaprak kartlı hafif modeller (Doga/Agac, tools/meshy/agac_uret.py). Tür başına tek MultiMesh.
 
 using System.Collections.Generic;
 using Godot;

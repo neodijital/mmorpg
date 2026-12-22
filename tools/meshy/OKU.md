@@ -434,6 +434,23 @@ python3 kale_yaprak.py eski/vadi_kale.glb client-godot/Harita/vadi_kale.glb
   işlemez (glb `extras.kale_yaprak`).
 - Gölgelendirici aynı yaprak rengi ölçüsüyle ağaçlara taş duvar yerine yaprak (çimen) ayrıntısı biner.
 
+## Kalenin ağaçlarını değiştirme (`kale_agac.py`, `agac_uret.py`)
+
+0.149.0'da kalenin kendi ağaçları, çalıları ve servileri modelden silindi. `kale_agac.py` onları siler, açılan delikleri
+yamar, dipteki tümsekleri zemine indirir ve yerlerine konacakların listesini (`[x, y, z, tür, ölçek, yön]`) yazar.
+`kale_yaprak.py`'den sonra, en sona çalıştırılır; girdisi ağaçları silinmemiş kaledir:
+
+```
+python3 kale_agac.py eski/vadi_kale.glb client-godot/Harita/vadi_kale.glb client-godot/Harita/vadi_agac.json
+```
+
+`agac_uret.py` yeni modelleri ve yaprak dokusunu üretir (numpy, pillow, scipy). Dokular Poly Haven "Island Tree 01"
+(CC0) `leaves_diff`, `leaves_alpha`, `branches_diff`, 1k:
+
+```
+python3 agac_uret.py yaprak_renk.png yaprak_alfa.png kabuk.png client-godot/Doga/Agac
+```
+
 ## İki ayaklı binek kuşu (`binek_kus.py`)
 
 `binek.py`'nin iki ayaklı sürümü: iki bacağı (uyluk, inik, ayak), gövde, boyun, baş, kuyruk ve iki kanadı iskeletler;
