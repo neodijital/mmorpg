@@ -112,6 +112,7 @@ public static class Nature
             TileA = 5f, TileB = 6f, BAmount = 0.50f, Tint = new Color(0.56f, 0.60f, 0.52f), PathWidth = 5f,
             Palette = { ["Green"] = C("#2a5627"), ["DarkGreen"] = C("#1d4121") },
             Count = 1600, Groves = 55, GroveRadius = 32f, GroveShare = 0.85f,
+            Hucre = 64f, KucukOran = 0.6f,   // ormanda 80 m ötedeki eğrelti ağaçların arasında zaten seçilmiyor
             EdgeDecors = new[]
             {
                 new Decor(3.0f, 0.5f, 0.85f, "Meshy_Cimen_Yesil_a", "Meshy_Cimen_Basak_a") { Small = true, Edge = true },
@@ -148,6 +149,7 @@ public static class Nature
             TileA = 6f, TileB = 7f, BAmount = 0.30f, Water = 0.30f, Tint = new Color(0.66f, 0.70f, 0.62f), PathWidth = 4.5f,
             Palette = { ["Green"] = C("#4a5628"), ["DarkGreen"] = C("#3a4423"), ["Wood"] = C("#4a3a2c") },
             Count = 1900, Groves = 50, GroveRadius = 26f, GroveShare = 0.7f,
+            Hucre = 64f, KucukOran = 0.6f,
             EdgeDecors = new[]
             {
                 new Decor(3.0f, 0.55f, 0.9f, "Meshy_Cimen_Kuru_a", "Meshy_Cimen_Basak_a") { Small = true, Edge = true },
