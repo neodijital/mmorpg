@@ -1266,7 +1266,7 @@ public partial class DevAutomation : Node
         Canavar("jungle_tas_muhafiz", 1.5f, 4, 341, 190); Canavar("jungle_harpi", 1.2f, -4, 338, 170);
         Canavar("kabile_savascisi", 1.3f, -4, 416, 170); Canavar("kabile_sefi", 1.7f, 4, 419, 195);
         Canavar("jungle_fat_warrior", 3.2f, 0, 512, 180);
-        foreach (var (ad, z) in new[] { ("1_sarmasik", 182f), ("2_batak", 248f), ("3_tapinak", 328f), ("4_kabile", 406f), ("5_arena", 490f), ("6_kuzey_tapinak", 1024f - 328f) })
+        foreach (var (ad, z) in new[] { ("0_giris", 90f), ("1_sarmasik", 182f), ("2_batak", 248f), ("3_tapinak", 328f), ("4_kabile", 406f), ("5_arena", 490f), ("6_kuzey_tapinak", 1024f - 328f) })
         {
             StilOrtam.SabitBolge = JungleDekor.PaletAnahtari(z);
             StilOrtam.Instance?.Gec(StilOrtam.SabitBolge, true);
@@ -1275,6 +1275,7 @@ public partial class DevAutomation : Node
             cam.Distance = 14f; cam.Pitch = 16f;
             await Wait(1.5);
             await Shot($"jungle_{ad}");
+            GD.Print($"[Jungle] {ad}: {Performance.GetMonitor(Performance.Monitor.RenderTotalPrimitivesInFrame) / 1000:0} bin üçgen, {Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame)} çizim");
             if (ad == "5_arena") { cam.Distance = 9f; cam.Pitch = 8f; hedef.GlobalPosition = new Vector3(t.OffX + 512f, WorldBuilder.GroundHeight(t.OffX + 512f, 504f) + 2.5f, 504f); await Wait(1.0); await Shot("jungle_5_boss"); }
             cam.Distance = 42f; cam.Pitch = 38f;
             await Wait(1.0);

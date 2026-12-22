@@ -113,9 +113,7 @@ Ortam kümeleri (`Scripts/World/Kumeler.cs`, tarif `Doga/kumeler.json`) için Ya
 | `Kit_Cevher` | Meshy "Copper Ore Cluster" (Yavuz'un Meshy hesabı, yüklemelerde) | 1500 | maden girişi (Kanyon, Kül Dağları) |
 | `Kit_Fener` | Meshy "Rustic Lantern Post" (`Doga/Sehir/fener.glb`, şehir fenerleriyle aynı model) | 1200 | kamp ateşi, maden girişi |
 
-Kümelerde modeli henüz olmayan eşyalar (JSON'da `"model": null`, çizilmez): ateş ve kor, çadır, odun yığını, baltalı kütük,
-saman balyası, el arabası, maden ağzı, maden vagonu, araba gövdesi (gerekli), tekerlek, sandık, yıkık duvar (gerekli), kırık sütun,
-Kanyon dışındaki dikili taş. Model gelince `kizil_kaya.py` ile `Doga/Bitki/Kit_<Ad>` yap, JSON'da eşyanın `model` alanına yaz, buraya satır ekle.
+Eksik kalan eşyaların hepsi 0.150.0'da eklendi (aşağıda). Yeni eşya için: modeli `Doga/Bitki/Kit_<Ad>` yap, JSON'da eşyanın `model` alanına yaz, buraya satır ekle.
 
 ## Gökyüzü ve Tripo HD süsleri (Aralık 2026, istemci 0.142.0)
 
@@ -146,3 +144,14 @@ Modeller `tools/meshy/agac_uret.py` ile bu proje için üretildi. Dokuları Poly
 |---|---|---|---|---|---|
 | `yaprak.png` | Yaprak demetleri (tek tek yapraklardan dizildi) | Island Tree 01, leaves | Poly Haven (yazar adı kaynak sayfasında) | https://polyhaven.com/a/island_tree_01 | [CC0](https://polyhaven.com/license) |
 | `kabuk.jpg` | Gövde ve dallar | Island Tree 01, branches | Poly Haven (yazar adı kaynak sayfasında) | https://polyhaven.com/a/island_tree_01 | [CC0](https://polyhaven.com/license) |
+
+## Kamp, araba ve maden eşyaları (Aralık 2026, istemci 0.150.0)
+
+Yavuz'un Tripo hesabında yazıdan üretildi (HD v3.1, 25'er kredi), `tools/tripo/dekor_hazirla.py` ile azaltıldı:
+`Kit_AtArabasi` (yıkık ahşap at arabası, 3600 üçgen), `Kit_BezCadir` (bez çadır, 4600), `Kit_MadenAgzi` (ahşap çerçeveli maden girişi, 3200).
+
+Kredisiz, `tools/meshy/kume_model.py` ile Blender'da koddan kuruldu ve Poly Haven dokularıyla pişirildi: `Kit_OdunYigini`, `Kit_Ates`,
+`Kit_BaltaliKutuk`, `Kit_Tekerlek`, `Kit_SandikEski`, `Kit_Sutun`, `Kit_DikiliTas`, `Kit_Saman`, `Kit_ElArabasi`, `Kit_MadenVagonu` (450-2700 üçgen).
+Kullanılan CC0 kaynaklar: [pine_bark](https://polyhaven.com/a/pine_bark), [bark_brown_02](https://polyhaven.com/a/bark_brown_02),
+[weathered_planks](https://polyhaven.com/a/weathered_planks), [thatch_roof_angled](https://polyhaven.com/a/thatch_roof_angled),
+[mossy_rock](https://polyhaven.com/a/mossy_rock), [wooden_axe_03](https://polyhaven.com/a/wooden_axe_03) (baltanın modeli).

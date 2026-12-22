@@ -337,14 +337,14 @@ void fragment() {
         public bool Buyuk;
     }
 
-    static readonly List<(GeometryInstance3D node, SusTur tur)> _suslar = new();
+    static readonly List<(GeometryInstance3D node, SusTur tur, float oran)> _suslar = new();
     static readonly List<Kume> _kumeler = new();
 
     /// Doğa süsü (Nature.cs): görünme mesafesi kademeden gelir.
-    public static void SusKaydet(GeometryInstance3D gi, SusTur tur)
+    public static void SusKaydet(GeometryInstance3D gi, SusTur tur, float oran = 1f)
     {
-        _suslar.Add((gi, tur));
-        SusAyarla(gi, tur, P);
+        _suslar.Add((gi, tur, oran));
+        SusAyarla(gi, tur, oran, P);
     }
 
     /// Ortam kümesi parçası (Kumeler.cs): mesafe kümenin kendi değeri × kademe oranı; büyük = gölge düşüren eşya.
@@ -362,8 +362,8 @@ void fragment() {
         _kumeler.RemoveAll(k => !GodotObject.IsInstanceValid(k.Node));
     }
 
-    static void SusAyarla(GeometryInstance3D gi, SusTur tur, Profil p) =>
-        gi.VisibilityRangeEnd = tur switch { SusTur.Kucuk => p.SusKucuk, SusTur.Agac => p.SusAgac, _ => p.SusKenar };
+    static void SusAyarla(GeometryInstance3D gi, SusTur tur, float oran, Profil p) =>
+        gi.VisibilityRangeEnd = oran * tur switch { SusTur.Kucuk => p.SusKucuk, SusTur.Agac => p.SusAgac, _ => p.SusKenar };
 
     static void KumeAyarla(Kume k, Profil p)
     {
@@ -378,9 +378,9 @@ void fragment() {
     {
         for (int i = _suslar.Count - 1; i >= 0; i--)
         {
-            var (gi, tur) = _suslar[i];
+            var (gi, tur, oran) = _suslar[i];
             if (!GodotObject.IsInstanceValid(gi)) { _suslar.RemoveAt(i); continue; }
-            SusAyarla(gi, tur, p);
+            SusAyarla(gi, tur, oran, p);
         }
         for (int i = _kumeler.Count - 1; i >= 0; i--)
         {
