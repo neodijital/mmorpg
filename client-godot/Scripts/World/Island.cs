@@ -99,6 +99,7 @@ public static class Island
         var meshes = new List<MeshInstance3D>();
         Collect(model, meshes);
         var mats = new Dictionary<Material, Material>();
+        ulong engelUs = 0;
         foreach (var mi in meshes)
         {
             // Kalenin ortasındaki meydan (tools/meshy/kale_meydan.py): ortadaki yapıların yerine düz zemin, taş döşeme
@@ -113,6 +114,9 @@ public static class Island
                 continue;
             }
             bool small = mi.Name.ToString().StartsWith("Yapi_");
+            ulong t1 = Time.GetTicksUsec();
+            KameraEngel.Izle(mi, 0.6f);   // şehir zemini 0: sokak ve çim üçgenleri dışarıda
+            engelUs += Time.GetTicksUsec() - t1;
             // Kale parçaları 64 m, anıt ve yapılar tek parça: uzaktakiler çizilmez, gölgeyi yalnız yakındakiler atar.
             mi.VisibilityRangeEnd = small ? 420f : 760f;
             mi.VisibilityRangeEndMargin = 30f;
@@ -126,7 +130,7 @@ public static class Island
             }
         }
         BuildLanterns(parent, "res://Harita/" + baseName + "_fener.json");
-        GD.Print($"[Kale] {path}: {meshes.Count} parça");
+        GD.Print($"[Kale] {path}: {meshes.Count} parça, kamera engeli {engelUs / 1000} ms");
         return true;
     }
 

@@ -17,5 +17,7 @@ public static class MapModels
         float y = (terrain != null ? terrain.SurfaceLocal(m.Pos.X - terrain.OffX, m.Pos.Z) : WorldBuilder.GroundHeight(m.Pos.X, m.Pos.Z)) + m.Y;
         node.Position = new Vector3(m.Pos.X, y, m.Pos.Z);
         parent.AddChild(node);
+        foreach (var c in node.FindChildren("*", "MeshInstance3D", true, false))
+            if (c is MeshInstance3D mi && mi.Mesh != null) KameraEngel.Izle(mi, y + 0.6f);
     }
 }

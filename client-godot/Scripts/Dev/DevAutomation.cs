@@ -64,6 +64,7 @@
 //   --halka: sunucusuz; seçim halkası renkleri: canavar, boss, düşman ırk, parti arkadaşı, dost oyuncu, NPC, tezgâh
 //   --efekt: sunucusuz; Hazinedar'da kutu açma ve Demirci'de yükseltme (başarılı / yandı) efektinin karelerini alır
 //   --cark: sunucusuz; Şans Çarkı penceresi (sahte veriyle): boşta dönüş, çevirme, sonuç ve Gold'lu hak
+//   --kale-kamera [--arena]: şehirde (ya da düello arenasında) duvar dibinde kamera (KameraEngel): yürünen yerlerde sekiz yöne bakıp araya giren var mı ölçer
 //   --kale: hazır kale (vadi_kale.glb): doğuş, havadan kale/anıt/Agora/kapı, her NPC'nin yanında "Aç" düğmesi, düğmeyle
 //           dükkânı açma, güney kapısının dışı, büyük harita
 //   --meydan: kalenin ortasındaki açık meydan ve pazar (kale_meydan.py): havadan, kuş bakışı, pazarın içinden, doğuş, büyük harita
@@ -250,6 +251,7 @@ public partial class DevAutomation : Node
             else if (a == "--kul") { await AshTour(ui); return; }
             else if (a == "--kaya") { await RockTour(); return; }
             else if (a == "--ada") { await IslandTour(ui); return; }
+            else if (a == "--kale-kamera") { await KaleKameraTest(ui); return; }   // VurusTest.cs
             else if (a == "--kale") { await CitadelTour(ui); return; }
             else if (a == "--meydan") { await PlazaTour(ui); return; }
             else if (a == "--kopru") { await BridgeTour(ui); return; }
