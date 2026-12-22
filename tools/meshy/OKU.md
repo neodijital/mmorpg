@@ -488,6 +488,14 @@ Kredi harcamaz: eşyayı koddan kurar, Poly Haven (CC0) dokularıyla tek 1024 do
 python kume_model.py <poly haven klasörü> client-godot/Doga/Bitki Kit_OdunYigini
 ```
 
+## Eğrelti (`egrelti_uret.py`)
+
+Kredi harcamaz: Poly Haven `fern_02` modelinden (CC0) `Kit_Egrelti_a/b` ve ortak dokuyu yazar. Gereken dosyalar betiğin başında.
+
+```
+python egrelti_uret.py <fern_02 klasörü> client-godot/Doga/Bitki
+```
+
 ## İki ayaklı binek kuşu (`binek_kus.py`)
 
 `binek.py`'nin iki ayaklı sürümü: iki bacağı (uyluk, inik, ayak), gövde, boyun, baş, kuyruk ve iki kanadı iskeletler;

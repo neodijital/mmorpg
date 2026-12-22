@@ -155,3 +155,9 @@ Kredisiz, `tools/meshy/kume_model.py` ile Blender'da koddan kuruldu ve Poly Have
 Kullanılan CC0 kaynaklar: [pine_bark](https://polyhaven.com/a/pine_bark), [bark_brown_02](https://polyhaven.com/a/bark_brown_02),
 [weathered_planks](https://polyhaven.com/a/weathered_planks), [thatch_roof_angled](https://polyhaven.com/a/thatch_roof_angled),
 [mossy_rock](https://polyhaven.com/a/mossy_rock), [wooden_axe_03](https://polyhaven.com/a/wooden_axe_03) (baltanın modeli).
+
+## Eğrelti (Aralık 2026, istemci 0.152.0)
+
+`Kit_Egrelti_a` ve `_b` (1100 ve 784 üçgen, ortak doku `Kit_Egrelti.png`): Poly Haven [fern_02](https://polyhaven.com/a/fern_02) (CC0),
+`tools/meshy/egrelti_uret.py` ile. Meshy'nin eski `Kit_Egrelti` modelinin (1800 üçgen) yerine geçti. Yaprak kenarı saydamlıkla kesilir,
+malzemesi şehir ağaçlarının yaprak gölgelendiricisidir (`Doga/Agac/agac_yaprak.gdshader`).
