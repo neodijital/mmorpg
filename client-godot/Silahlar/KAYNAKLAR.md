@@ -163,3 +163,4 @@ dokusuz). Yavuz'un yay modelleri (Rogue Bow Hunter / Noble) depoya gelince büt�
 | `topuz_gul.glb` | Tripo metinden, silah sayfası (HD v3.1) | Sağlıkçı | Roselight | 22.12.2026 |
 | `topuz_gok.glb` | Tripo metinden, silah sayfası (HD v3.1) | Sağlıkçı | Skyhammer | 22.12.2026 |
 | `topuz_bordo.glb` | Tripo metinden, silah sayfası (HD v3.1) | Sağlıkçı | Crimson Saint | 22.12.2026 |
+| `hancer_cark.glb` | Tripo metinden (HD v3.1) | Çevik | Fortune Fang | 22.12.2026 |

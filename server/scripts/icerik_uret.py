@@ -180,7 +180,7 @@ SILAH_MODELI = {
     "gul_kristali_asasi": "asa_gul", "buzul_asasi": "asa_buzul", "alev_asasi": "asa_alev",
     "zumrut_yildiz_asasi": "asa_zumrut", "cark_asasi": "asa_cark", "yaprak_topuzu": "topuz_yaprak",
     "gul_isigi_topuzu": "topuz_gul", "gok_topuzu": "topuz_gok", "bordo_kutsal_topuz": "topuz_bordo",
-    "cark_topuzu": "topuz_cark", "cark_gurzu": "gurz_cark",
+    "cark_topuzu": "topuz_cark", "cark_gurzu": "gurz_cark", "cark_hanceri": "hancer_cark",
 }
 
 

@@ -181,6 +181,7 @@ public partial class CharacterView
         { "topuz_bordo", (0.30f, 1.0f, true) }, // silah_ekle.py, Zekâ topuzu varsayılanı
         { "topuz_cark", (0.30f, 1.0f, true) }, // silah_ekle.py, Zekâ topuzu varsayılanı
         { "gurz_cark", (0.27f, 0.85f, true) }, // iri başlı: biraz küçük
+        { "hancer_cark", (0.17f, 1.0f, false) }, // silah_ekle.py, hançer varsayılanı
     };
 
     /// Model eşyanın rengine boyanır mı: yalnız eski "ozel_*" modeller (mavi kristalleri eşyanın rengine döner).

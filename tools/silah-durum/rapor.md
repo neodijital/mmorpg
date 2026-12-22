@@ -101,7 +101,7 @@
 | `gok_topuzu` | Skyhammer | Sağlıkçı | topuz | 25 | unique | `topuz_gok` | var | gerçek | 3B |
 | `bordo_kutsal_topuz` | Crimson Saint | Sağlıkçı | topuz | 30 | unique | `topuz_bordo` | var | gerçek | 3B |
 | `cark_kilici` | Fortune Blade | Savaşçı | kilic | 60 | unique | `kilic_cark` | var | gerçek | 3B |
-| `cark_hanceri` | Fortune Fang | Çevik | hancer | 60 | unique | `hancer_kor` | var | gerçek | 3B |
+| `cark_hanceri` | Fortune Fang | Çevik | hancer | 60 | unique | `hancer_cark` | var | gerçek | 3B |
 | `cark_yayi` | Fortune Bow | Çevik | yay | 60 | unique | `yay_cark` | var | gerçek | 3B |
 | `cark_asasi` | Fortune Staff | Büyücü | asa | 60 | unique | `asa_cark` | var | gerçek | 3B |
 | `cark_topuzu` | Fortune Scepter | Sağlıkçı | topuz | 60 | unique | `topuz_cark` | var | gerçek | 3B |
