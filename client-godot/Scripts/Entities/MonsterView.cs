@@ -584,6 +584,11 @@ public partial class MonsterView : Node3D
         return true;
     }
 
+    bool _donuk;
+
+    Vector3 ItkiYerel() =>
+        _itki.LengthSquared() < 1e-6f || _pose.GetParent() is not Node3D ust ? Vector3.Zero : ust.GlobalBasis.Inverse() * _itki;
+
     /// Saldırı hareketi (öne atılma).
     public void PlayAttack()
     {
@@ -592,10 +597,17 @@ public partial class MonsterView : Node3D
         _attackT = 0;
     }
 
-    /// Darbe alınca kısa sarsılma.
-    public void PlayHit()
+    Vector3 _itki;           // darbede geriye itilme (dünya yönü × m), kendiliğinden söner; yalnız görüntü
+    double _durT;            // vuruş duraksaması: animasyon bu kadar daha donuk (sn)
+
+    /// Darbe alınca kısa sarsılma. yon: darbenin gittiği yön (dünya; sıfırsa itilme yok), guc 0..1, dur: duraksama (sn).
+    public void PlayHit(Vector3 yon = default, float guc = 0.45f, float dur = 0f)
     {
         if (_dead || _kind == "") return;
+        yon.Y = 0;
+        // Küçük yaratık çok, dev yaratık az savrulur.
+        if (yon.LengthSquared() > 1e-6f) _itki = yon.Normalized() * (0.1f + 0.2f * guc) / Mathf.Max(1f, Height * 0.6f);
+        if (dur > 0f && _durT <= 0) _durT = dur;
         // Saldırı animasyonu darbeyle kesilmesin: o sırada yalnız kodla kısa sarsılma.
         if (_anim != null && _t >= _actionUntil && Oynat("hit", 0.05)) return;
         _hitT = 0;
@@ -628,6 +640,17 @@ public partial class MonsterView : Node3D
     {
         if (_kind == "" || _pose == null) return;
         float dt = (float)delta;
+        // Duraksama: klip donar, saat ilerlemez (saldırı/darbe klibi kaldığı yerden sürer).
+        if (_durT > 0)
+        {
+            _durT -= delta;
+            if (_anim != null && !_dead)
+            {
+                if (_durT > 0) { if (_anim.IsPlaying()) { _donuk = true; _anim.Pause(); } return; }
+            }
+        }
+        if (_donuk) { _donuk = false; if (_anim != null && !_dead) _anim.Play(); }
+        _itki *= Mathf.Exp(-11f * dt);
         _t += dt;
         bool moving = (DemoWalk || GetParent() is RemoteEntity re && re.Moving) && !_dead;
         _walk = Mathf.MoveToward(_walk, moving ? 1f : 0f, dt * 5f);
@@ -667,7 +690,7 @@ public partial class MonsterView : Node3D
                 if (a >= 1f) _attackT = -1;
                 else ileri.Z = Mathf.Sin(a * Mathf.Pi) * 0.2f * _len / _k;
             }
-            _pose.Position = ileri;
+            _pose.Position = ileri + ItkiYerel();
             if (_hitT >= 0)
             {
                 _hitT += delta;
@@ -746,7 +769,7 @@ public partial class MonsterView : Node3D
             }
         }
 
-        _pose.Position = pos;
+        _pose.Position = pos + ItkiYerel();
         _pose.RotationDegrees = rot;
         _pose.Scale = new Vector3(_k * _wide, _k, _k * _wide) * scl;
 

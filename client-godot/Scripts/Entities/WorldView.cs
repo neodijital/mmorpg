@@ -344,7 +344,8 @@ public partial class WorldView : Node3D
         if (!ElementFx.Cizilsin(benim, pos)) return;
         // Atılım, Arkadan Vuruş, Gölge Vuruşu: ışıltı yerine kendi efekti (5. aşama).
         if (ElementFx.OzelVurus(this, c.SkillId, hedef, boy, c.Kind == CombatKind.Crit)) return;
-        ElementFx.Isilti(this, pos, v.VurusRengi, c.Kind == CombatKind.Crit);
+        ElementFx.Isilti(this, pos, v.VurusRengi, c.Kind == CombatKind.Crit,
+            hedef.GlobalPosition - v.GlobalPosition);
     }
 
     /// Element efekti, vurulanın sarsılması.
@@ -355,8 +356,20 @@ public partial class WorldView : Node3D
         {
             if (c.TargetId != c.AttackerId)
             {
-                PlayerView(c.TargetId, myId)?.PlayHit();
-                MonsterView(c.TargetId)?.PlayHit();
+                bool kritik = c.Kind == CombatKind.Crit;
+                float guc = kritik ? 1f : 0.45f;
+                var vuran = PlayerView(c.AttackerId, myId);
+                bool yonlu = Govde(c.AttackerId, myId, out var vg, out _) & Govde(c.TargetId, myId, out var hg, out _);
+                Vector3 kaynak = yonlu ? vg.GlobalPosition : default, hedef = yonlu ? hg.GlobalPosition : default;
+                if (yonlu) PlayerView(c.TargetId, myId)?.PlayHit(kaynak, guc);
+                else PlayerView(c.TargetId, myId)?.PlayHit();
+                // Yakın dövüşte silah hedefe takılır: vuran ve vurulan çok kısa durur.
+                bool yakin = vuran != null && !vuran.YayTutuyor && Element.OfSkill(c.SkillId) == Elem.Yok;
+                float dur = !yakin ? 0f : kritik ? 0.09f : 0.05f;
+                if (dur > 0f) vuran.Durakla(dur);
+                MonsterView(c.TargetId)?.PlayHit(yonlu ? hedef - kaynak : Vector3.Zero, guc, dur);
+                if (yonlu && c.AttackerId == myId) CameraRig.Instance?.Tepki(hedef - kaynak, yakin ? guc : guc * 0.6f);
+                else if (yonlu && c.TargetId == myId) CameraRig.Instance?.Tepki(hedef - kaynak, guc * 0.8f);
             }
         }
     }

@@ -68,7 +68,9 @@ public partial class CharacterView : Node3D
     static readonly Dictionary<string, PackedScene> SceneCache = new Dictionary<string, PackedScene>();
     static readonly Dictionary<string, Material> MatCache = new Dictionary<string, Material>();
 
-    static double Now => Time.GetTicksMsec() / 1000.0;
+    /// Geliştirici denemesi (VurusTest): saat kare sayısıyla ilerlesin, yavaş çizimde de her kare 1/60 sn olsun.
+    public static double? DevSaat;
+    static double Now => DevSaat ?? Time.GetTicksUsec() / 1e6;
 
     // ------------------------------------------------------------ kurulum
 
@@ -128,6 +130,7 @@ public partial class CharacterView : Node3D
         IncEldiven.Uygula(Model);                 // çıplak ele ince siyah eldiven
         Stil.Uygula(Model, Stil.Tur.Karakter);   // ortak toon stili (silah kendi gölgelendiricisiyle sonra takılır)
         SetupAnimations();
+        VurusKur();
         InitWeapon();
         InitGear();
         _lastPos = GlobalPosition;
@@ -425,6 +428,7 @@ public partial class CharacterView : Node3D
         _idle = Pick(all, "idle_weapon") ?? Pick(all, "idle");
         _walk = Pick(all, "walk");
         _run = Pick(all, "run_weapon") ?? Pick(all, "run");
+        _savasDur = Pick(all, "idle_combat");
         _death = Pick(all, "death") ?? Pick(all, "defeat");
         _hit = Pick(all, "recievehit") ?? Pick(all, "receivehit") ?? Pick(all, "hit");
 
@@ -441,7 +445,7 @@ public partial class CharacterView : Node3D
         }
         if (_spells.Count == 0) _spells.AddRange(_attacks);
 
-        foreach (var n in new[] { _idle, _walk, _run })
+        foreach (var n in new[] { _idle, _walk, _run, _savasDur })
             if (n != null) _anim.GetAnimation(n).LoopMode = Animation.LoopModeEnum.Linear;
         foreach (var n in new[] { _death, _hit })
             if (n != null) _anim.GetAnimation(n).LoopMode = Animation.LoopModeEnum.None;
@@ -598,7 +602,6 @@ public partial class CharacterView : Node3D
             // Klipsiz güçlendirme (Kalkan Duruşu) saldırı savuruşu oynatmasın: efekti yeter.
             if (sk != null && sk.Kind == "guclendirme") return;
             _lastSkill = skillId ?? "";
-            _vurusAni = 0;
             PlayAttack(!string.IsNullOrEmpty(skillId));
             return;
         }
@@ -629,7 +632,7 @@ public partial class CharacterView : Node3D
         string name = SkillLib + "/" + clip;
         if (_anim == null || !_anim.HasAnimation(name)) return;
         float len = (float)_anim.GetAnimation(name).Length;
-        float impact = ClipTiming(_skillKey, clip)?.vurus ?? 0f;
+        float impact = DegmeAni(clip, _anim.GetAnimation(name), ClipTiming(_skillKey, clip)?.vurus ?? 0f);
         float gcd = GameDB.GlobalCooldown;
         float start = 0f, speed = 1f;
         if (len > gcd)
@@ -638,11 +641,7 @@ public partial class CharacterView : Node3D
             start = Mathf.Max(0f, impact - 0.2f * speed); // vuruştan ~0,2 sn (gerçek zaman) önce
             speed = Mathf.Clamp((len - start) / gcd, 1f, MaxClipSpeed);
         }
-        _current = name;
-        _anim.Play(name, 0.08);
-        _anim.Seek(start, true);
-        _anim.SpeedScale = speed;
-        _actionUntil = Now + (len - start) / speed;
+        Eylem(name, start, speed, 0.08);
         _vurusAni = impact > start ? Now + (impact - start) / speed : 0;
         _lastClip = clip;
         _lastClipAt = Now;
@@ -734,6 +733,7 @@ public partial class CharacterView : Node3D
     {
         if (_anim == null || name == null) return;
         _current = name;
+        _eylem = null;
         _anim.Play(name, blend);
         _anim.Seek(0, true);
         _anim.SpeedScale = 1f;
@@ -748,7 +748,7 @@ public partial class CharacterView : Node3D
         if (_dead) return;
         var list = skill ? _spells : _attacks;
         if (list.Count == 0) return;
-        PlayOnce(list[_attackIndex++ % list.Count]);
+        SaldiriOynat(list[_attackIndex++ % list.Count]);
     }
 
     /// Hasar alınca kısa sarsılma (saldırı oynarken kesmez).
@@ -775,6 +775,9 @@ public partial class CharacterView : Node3D
 
     void PlayDeath(bool instant)
     {
+        _eylem = null;
+        _ustte = false;
+        _ust?.Bitir();
         if (_anim == null || _death == null)
         {
             // Animasyonsuz modelde yere yatır.
@@ -811,13 +814,12 @@ public partial class CharacterView : Node3D
         }
         if (_anim == null || _dead) return;
         bool moving = _speed >= 0.2f;
-        if (Now < _actionUntil && !moving) return; // saldırı/vurulma bitene kadar dokunma
-        if (moving && Now < _actionUntil) _actionUntil = 0; // yürümeye başladı: saldırıyı kes
+        if (EylemSuruyor(moving)) return; // saldırı/vurulma bitene kadar dokunma
 
         // Yürüme/koşu geçişi: iki doğal hızın ortası, titremesin diye küçük bir boşlukla.
         float runAt = (AnimWalkSpeed + AnimRunSpeed) * 0.5f;
         bool run = _run != null && (_current == _run ? _speed > runAt * 0.85f : _speed > runAt);
-        if (!moving) Play(_idle, 0.25);
+        if (!moving) Play(BeklemeKlibi, 0.25);
         else if (run) Play(_run, 0.25);
         else Play(_walk ?? _run, 0.25);
         // Animasyon hızını gerçek hıza uydur: ayak yerde kaymasın.

@@ -157,6 +157,7 @@ public partial class DevAutomation : Node
             if (a == "--silah-ikon") { await WeaponIcons(); return; }
             if (a == "--zirh-ikon") { await ArmorIcons(); return; }
             if (a == "--skill-animasyon") { await SkillAnimTest(); return; }
+            if (a == "--vurus-hissi") { await VurusTest(); return; }   // VurusTest.cs
             if (a == "--skill-zamanlama") { await SkillZamanlamaTest(); return; }
             if (a == "--yakin-efekt") { await YakinEfektVitrini(); return; }
             if (a == "--okcu") { await OkcuTest(); return; }
@@ -263,6 +264,7 @@ public partial class DevAutomation : Node
             else if (a == "--pil-ekrani") { await PilEkraniTest(ui, client); return; }   // PilEkraniTest.cs
             else if (a == "--klan") { await KlanTest(ui, client); return; }   // KlanTest.cs
             else if (a == "--akicilik") { await AkicilikTest(); return; }   // AkicilikTest.cs
+            else if (a == "--savas") { await SavasTest(client); return; }   // VurusTest.cs
             else if (a == "--harita-gecis") { await HaritaGecisTest(client); return; }   // HaritaGecisTest.cs
 
         client.SendChat(ChatChannel.ChatLocal, "Merhaba, burası yakın sohbet!");
@@ -4803,12 +4805,9 @@ public partial class DevAutomation : Node
         return (float)((x1 - x0 + 1) * (y1 - y0 + 1)) / (W * H);
     }
 
-    /// --skill-zamanlama (0.115.0): skill klibi tuşa basınca başlar, sunucunun "skill başladı" haberi ve vuruş olayı aynı
-    /// klibi yeniden başlatmaz, vuruş anı bilinir (hasar yazısı oraya ertelenir); buff/hareket klipleri oynar.
-    async Task SkillZamanlamaTest()
+    /// Sunucusuz denemeler için yeteneklerin kodu, türü ve klibi (server/data/yetenekler.yaml).
+    static void SahteYetenekler()
     {
-        await Wait(0.5);
-        GameUI.Instance.Visible = false;
         // Sahte oyun verisi: yetenekler.yaml'dan kod, sınıf, tür, anim.
         var data = new GameData { GlobalCooldownMs = 1000 };
         string yaml = ProjectSettings.GlobalizePath("res://") + "../server/data/yetenekler.yaml";
@@ -4824,6 +4823,15 @@ public partial class DevAutomation : Node
         }
         data.Items.Add(new ItemDef { Id = "egitim_yayi", Type = "silah", WeaponKind = "yay", Model = "yay_yer_tutucu", Color = "#b0b0b0" });
         GameDB.Onizleme = data;
+    }
+
+    /// --skill-zamanlama (0.115.0): skill klibi tuşa basınca başlar, sunucunun "skill başladı" haberi ve vuruş olayı aynı
+    /// klibi yeniden başlatmaz, vuruş anı bilinir (hasar yazısı oraya ertelenir); buff/hareket klipleri oynar.
+    async Task SkillZamanlamaTest()
+    {
+        await Wait(0.5);
+        GameUI.Instance.Visible = false;
+        SahteYetenekler();
         var stage = new Node3D { Name = "Vitrin", Position = new Vector3(0, 400, 0) };
         GetTree().Root.AddChild(stage);
         stage.AddChild(new MeshInstance3D

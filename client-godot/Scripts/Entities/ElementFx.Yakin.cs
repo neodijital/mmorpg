@@ -49,8 +49,9 @@ public static partial class ElementFx
     }
 
     /// Yakın dövüş vuruşunun ışıltısı: hedefin gövdesinde silah renginde (renk) kısa parlama, çapraz yıldız çizgisi ve
-    /// kıvılcımlar. Kritikte 1,5 kat ve biraz daha çok kıvılcım.
-    public static void Isilti(Node parent, Vector3 pos, Color renk, bool kritik)
+    /// kıvılcımlar. Kritikte 1,5 kat ve biraz daha çok kıvılcım. yon: darbenin gittiği yön; kıvılcımlar hedefin arkasına
+    /// doğru saçılır (sıfırsa her yöne).
+    public static void Isilti(Node parent, Vector3 pos, Color renk, bool kritik, Vector3 yon = default)
     {
         float k = kritik ? 1.5f : 1f;
         // Gri/beyaz silahta ışıltı sıcak beyaz olsun; renkli silahta rengi doygun kalsın.
@@ -74,6 +75,15 @@ public static partial class ElementFx
         p.InitialVelocityMax = 4.5f * k;
         p.DampingMin = p.DampingMax = 8f;
         p.Gravity = new Vector3(0, -3f, 0);
+        yon.Y = 0;
+        if (yon.LengthSquared() > 1e-6f)
+        {
+            p.Direction = (yon.Normalized() + Vector3.Up * 0.35f).Normalized();
+            p.Spread = 50f;
+            p.InitialVelocityMin = 3.5f * k;
+            p.InitialVelocityMax = 7f * k;
+            p.Gravity = new Vector3(0, -7f, 0);
+        }
         o.Tik = (r, t) =>
         {
             float a = Mathf.Clamp(t / 0.22f, 0f, 1f);

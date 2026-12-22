@@ -59,8 +59,22 @@ public partial class CameraRig : Camera3D
     {
         Yaw = Mathf.PosMod(Mathf.RadToDeg(targetYawRad) + 180f, 360f);
         if (Target == null) return;
-        Position = Goal(out var look);
+        Position = _yer = Goal(out var look);
         LookAt(look);
+    }
+
+    Vector3 _yer;            // yumuşatılmış yer, vuruş tepkisi eklenmeden
+    Vector3 _tepki, _tepkiHiz;
+    const float EngelPayi = 0.35f, EnYakin = 1.4f;
+    float _yakin = 1f;       // engel yüzünden yaklaşma: 1 = tam uzaklık
+
+    /// Vuruş tepkisi: kamera darbenin yönünde çok hafif itilir ve yay gibi döner. guc 0..1.
+    public void Tepki(Vector3 yon, float guc)
+    {
+        yon.Y = 0;
+        if (yon.LengthSquared() < 1e-6f) return;
+        var h = yon.Normalized() * (1.6f * guc) + Vector3.Down * (0.6f * guc);
+        if (h.LengthSquared() > _tepkiHiz.LengthSquared()) _tepkiHiz = h;   // üst üste vuruşlar birikmesin
     }
 
     Vector3 Goal(out Vector3 look)
@@ -78,8 +92,20 @@ public partial class CameraRig : Camera3D
     {
         if (Target == null || !Target.Visible) return;
         var goal = Goal(out var look);
-        if (Position.DistanceSquaredTo(goal) > 50f * 50f) Position = goal;
-        else Position = Position.Lerp(goal, 1f - Mathf.Exp(-Smooth * (float)delta));
-        LookAt(look);
+        float dt = (float)delta;
+        if (_yer.DistanceSquaredTo(goal) > 50f * 50f) _yer = goal;
+        else _yer = _yer.Lerp(goal, 1f - Mathf.Exp(-Smooth * dt));
+        // Araya kütük, kaya girerse karaktere yaklaş (çabuk), yol açılınca yavaşça geri çekil.
+        float boy = look.DistanceTo(_yer), acik = KameraEngel.Uzaklik(look, _yer);
+        float oran = acik >= boy ? 1f : Mathf.Max(acik - EngelPayi, EnYakin) / Mathf.Max(boy, 0.01f);
+        _yakin = Mathf.Lerp(_yakin, Mathf.Min(oran, 1f), 1f - Mathf.Exp(-(oran < _yakin ? 18f : 3f) * dt));
+        // Kritik sönümlü yay (kesin çözüm: düşük FPS'te de kararlı).
+        const float W = 16f;
+        var b = _tepkiHiz + _tepki * W;
+        float e = Mathf.Exp(-W * dt);
+        _tepkiHiz = (_tepkiHiz - b * (W * dt)) * e;
+        _tepki = (_tepki + b * dt) * e;
+        Position = look.Lerp(_yer, _yakin) + _tepki;
+        LookAt(look + _tepki * 0.6f);
     }
 }

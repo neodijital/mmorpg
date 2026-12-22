@@ -805,6 +805,7 @@ public static class Nature
             // Görünme mesafesi grafik kademesinden (GraphicsQuality.Profiller: SusKucuk / SusAgac / SusKenar).
             GraphicsQuality.SusKaydet(mmi, dec.Edge ? GraphicsQuality.SusTur.Kenar
                 : dec.Small ? GraphicsQuality.SusTur.Kucuk : GraphicsQuality.SusTur.Agac);
+            if (!dec.Small && !dec.Tree) KameraEngel.Izle(mmi);
             parent.AddChild(mmi);
         }
     }
