@@ -434,6 +434,51 @@ python3 kale_yaprak.py eski/vadi_kale.glb client-godot/Harita/vadi_kale.glb
   işlemez (glb `extras.kale_yaprak`).
 - Gölgelendirici aynı yaprak rengi ölçüsüyle ağaçlara taş duvar yerine yaprak (çimen) ayrıntısı biner.
 
+## Kalenin ağaçlarını değiştirme (`kale_agac.py`, `agac_uret.py`)
+
+0.149.0'da kalenin kendi ağaçları, çalıları ve servileri modelden silindi. `kale_agac.py` onları siler, açılan delikleri
+yamar, dipteki tümsekleri zemine indirir ve yerlerine konacakların listesini (`[x, y, z, tür, ölçek, yön]`) yazar.
+`kale_yaprak.py`'den sonra, `kale_kenar.py`'den önce çalıştırılır; girdisi ağaçları silinmemiş kaledir:
+
+```
+python3 kale_agac.py eski/vadi_kale.glb client-godot/Harita/vadi_kale.glb client-godot/Harita/vadi_agac.json
+```
+
+`agac_uret.py` yeni modelleri ve yaprak dokusunu üretir (numpy, pillow, scipy). Dokular Poly Haven "Island Tree 01"
+(CC0) `leaves_diff`, `leaves_alpha`, `branches_diff`, 1k:
+
+```
+python3 agac_uret.py yaprak_renk.png yaprak_alfa.png kabuk.png client-godot/Doga/Agac
+```
+
+## Şehir zemininin kenarları (`kale_kenar.py`)
+
+Meydanın ızgarayla kesilmiş kenarının eteğini siler, kenarı yumuşak bir çizgiye çeker ve o çizgiye taş bordür dizer;
+adanın çimeni üstünde havada kalan bahçe kenarlarına yere inen yamaç ekler. `kale_agac.py`'den sonra,
+`kale_arka.py`'den önce çalıştırılır (numpy, scipy, contourpy). `.ada` dosyasına dokunmaz:
+
+```
+python3 kale_kenar.py eski/vadi_kale.glb client-godot/Harita/vadi_kale.glb client-godot/Harita/vadi_bordur.glb
+```
+
+## Kalenin görünen arka yüzleri (`kale_arka.py`)
+
+Yürünen yerlerden her yöne ışın atar, arkasından görülen üçgenlerin ters yüzlü kopyasını ekler (kırık kulelerin içinden
+gökyüzü görünmesin). `kale_kenar.py`'den sonra, `kale_kaya.py`'den önce çalıştırılır (numpy, embreex):
+
+```
+python3 kale_arka.py eski/vadi_kale.glb client-godot/Harita/vadi.ada client-godot/Harita/vadi_kale.glb
+```
+
+## Kalenin kayaları (`kale_kaya.py`)
+
+Kaleyle kayalar tek örgü. Araç çevresi eğimli yüzlerden oluşan, yere değen köşeleri kaya sayıp köşe rengine yazar (R: 1 duvar,
+0 kaya); gölgelendirici oraya taş duvar yerine kaya dokusu döşer. En sona çalıştırılır (numpy, scipy):
+
+```
+python3 kale_kaya.py eski/vadi_kale.glb client-godot/Harita/vadi_kale.glb
+```
+
 ## İki ayaklı binek kuşu (`binek_kus.py`)
 
 `binek.py`'nin iki ayaklı sürümü: iki bacağı (uyluk, inik, ayak), gövde, boyun, baş, kuyruk ve iki kanadı iskeletler;

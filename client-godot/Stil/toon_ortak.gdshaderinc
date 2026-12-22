@@ -10,6 +10,7 @@
 // İçeren gölgelendirici isteğe bağlı olarak önce şunları tanımlar:
 //   #define TOON_RIM        kenar parlaklığı (rim_guc, rim_renk uniform'larıyla)
 //   #define TOON_CANLI      1.0: hep canlı sayılan (silah); yoksa TOON_RIM'li malzemede canli uniform'u (Stil.Cevir verir)
+//   #define TOON_YAPRAK     yaprak: parlama yok (güneşe karşı beyazlıyordu), ışık yaprağın arkasına da biraz geçer
 //   #define TOON_AYRINTI    normal + metal/pürüzlülük haritalı karakter ve zırh (toon_ayrinti.gdshader)
 
 global uniform float stil_doygunluk;     // 1: dokunun kendi doygunluğu
@@ -52,6 +53,9 @@ vec3 canli_renk(vec3 c) {
 
 void light() {
 	float ndl = dot(NORMAL, LIGHT);
+#ifdef TOON_YAPRAK
+	DIFFUSE_LIGHT += LIGHT_COLOR * max((ndl + 0.4) / 1.4, 0.0) * ATTENUATION / PI;
+#else
 	float d = max(ndl, 0.0);
 	if (d > 0.0) {
 		DIFFUSE_LIGHT += LIGHT_COLOR * d * ATTENUATION / PI;
@@ -71,6 +75,7 @@ void light() {
 #endif
 		SPECULAR_LIGHT += s;
 	}
+#endif
 #ifdef TOON_RIM
 	if (rim_guc > 0.0 && stil_kalite > 0.5 && LIGHT_IS_DIRECTIONAL) {
 #ifdef TOON_AYRINTI

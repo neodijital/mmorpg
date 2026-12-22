@@ -173,6 +173,74 @@ public partial class DevAutomation
         await KameraEngelTest();
     }
 
+    /// Şehirde yürünen noktalarda sekiz yöne bakar; duvarın araya girdiği en kötü yerleri önce/sonra çeker.
+    async Task KaleKameraTest(GameUI ui)
+    {
+        for (int i = 0; i < 200 && (!WorldBuilder.TumuKuruldu || WorldBuilder.YuklemeEkraniAcik); i++) await Wait(0.2);
+        var rig = CameraRig.Instance;
+        var eski = rig.Target;
+        ui.Hud.Visible = false;
+        await Wait(5.0);   // üçgenler arka planda kurulur
+        int bakis = 0, kapali = 0, dip = 0;
+        var kotu = new System.Collections.Generic.List<(float d, Vector3 p, float yaw)>();
+        var sw = new System.Diagnostics.Stopwatch();
+        // Şehir ya da --arena ile düello arenasının içi (bütün haritalar kurulu olmalı: --tek-harita verme).
+        float x0 = 462, x1 = 632, z0 = 362, z1 = 552, adim = 5;
+        if (System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--arena") >= 0)
+        {
+            var ar = GetTree().Root.FindChild("Model_duello_arena", true, false) as Node3D ?? throw new System.Exception("arena kurulmadı");
+            var m = ar.GlobalPosition;
+            (x0, x1, z0, z1, adim) = (m.X - 45, m.X + 45, m.Z - 45, m.Z + 45, 3);
+        }
+        for (float x = x0; x < x1; x += adim)
+            for (float z = z0; z < z1; z += adim)
+            {
+                if (!Terrain.Walkable(x, z)) continue;
+                var bas = new Vector3(x, WorldBuilder.GroundHeight(x, z) + rig.LookHeight, z);
+                for (int k = 0; k < 8; k++)
+                {
+                    var rot = Basis.FromEuler(new Vector3(Mathf.DegToRad(-rig.Pitch), Mathf.DegToRad(k * 45f), 0));
+                    var son = bas + rot * new Vector3(0, 0, rig.Distance);
+                    sw.Start();
+                    float d = KameraEngel.Uzaklik(bas, son);
+                    sw.Stop();
+                    bakis++;
+                    if (d < rig.Distance - 0.05f) { kapali++; kotu.Add((d, bas - Vector3.Up * rig.LookHeight, k * 45f)); }
+                    if (d < 1.4f) dip++;
+                }
+            }
+        GD.Print($"[OTO-TEST] kamera: {bakis} bakış, duvar araya giren {kapali}, 1,4 m'den yakın {dip}, sorgu ortalama {sw.Elapsed.TotalMilliseconds * 1000 / bakis:0} µs; bakılan süs {KameraEngel.Sayi / bakis}, üçgen araması {(float)KameraEngel.Cagri / bakis:0.0}");
+        if (kapali == 0) throw new System.Exception("kale hiç engel sayılmadı");
+        kotu.Sort((a, b) => a.d.CompareTo(b.d));
+        var gov = new CharacterView { Name = "Deneme" };
+        AddChild(gov);
+        gov.Setup(CharacterClass.ClassWarrior, Faction.First);
+        rig.Target = gov;
+        int hata = 0;
+        for (int i = 0; i < 6; i++)
+        {
+            var (d, p, yaw) = kotu[kotu.Count * (2 * i + 1) / 12];
+            gov.GlobalPosition = p;
+            gov.Rotation = new Vector3(0, Mathf.DegToRad(yaw + 180f), 0);
+            rig.Yaw = yaw;
+            KameraEngel.Kapali = true;
+            await Wait(2.0);
+            await Shot($"kale{i}_once");
+            KameraEngel.Kapali = false;
+            await Wait(2.0);
+            await Shot($"kale{i}_sonra");
+            var bak = p + Vector3.Up * rig.LookHeight;
+            float son = rig.GlobalPosition.DistanceTo(bak);
+            bool acik = son <= 1.6f || KameraEngel.Uzaklik(bak, rig.GlobalPosition, 0f) >= son - 0.01f;
+            GD.Print($"[OTO-TEST] kale {i}: {p.X:0},{p.Z:0} yön {yaw:0}, engel {d:0.0} m, kamera {son:0.0} m, araya giren {(acik ? "yok" : "VAR")}");
+            if (!acik) hata++;
+        }
+        rig.Target = eski;
+        gov.QueueFree();
+        GD.Print(hata == 0 ? "[OTO-TEST] BAŞARILI" : $"[OTO-TEST] HATA ({hata})");
+        GetTree().Quit(hata == 0 ? 0 : 1);
+    }
+
     /// Kamera ile karakter arasına kütük/kaya girince kamera yaklaşmalı, engel yokken tam uzaklıkta kalmalı.
     async Task KameraEngelTest()
     {
