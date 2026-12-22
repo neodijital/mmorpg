@@ -302,6 +302,7 @@ public static class RockFormations
                 VisibilityRangeEndMargin = 10f,
             };
             KameraEngel.Izle(mmi);
+            GolgeVekili.Kur(mmi);
             root.AddChild(mmi);
         }
         GD.Print($"[Kaya] {parent.Name} ({th.Key}): {nBig} büyük oluşum, {nSmall} kaya, {buckets.Count} çizim grubu");

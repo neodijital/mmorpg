@@ -132,7 +132,7 @@ python silah_kit.py -- <sayfa.fbx> <basecolor.png> cikti "kilic_runlu:0.17,0.6,0
 python silah_hazirla.py cikti/kilic_runlu.glb kilic_runlu.glb -1 profil
 ```
 
-### Silah başına kendi dokusu (`silah_pisir.py`, 0.153.0)
+### Silah başına kendi dokusu (`silah_pisir.py`, 0.154.0)
 
 `silah_kit.py` sayfanın ortak dokusunu 512 px'e küçültür, 5-6 silahlık sayfada silah bulanık kalır. `silah_pisir.py` milyon üçgenli
 Tripo sayfasını (HD v3.1, 25 kredi, `pbr` açık) bağlı parçalarına ayırır ve her silaha yeni UV ile kendi renk, kabartma, pürüzlülük
@@ -513,6 +513,19 @@ Kredi harcamaz: Poly Haven `fern_02` modelinden (CC0) `Kit_Egrelti_a/b` ve ortak
 ```
 python egrelti_uret.py <fern_02 klasörü> client-godot/Doga/Bitki
 ```
+
+## Kalenin gölge modeli (`kale_golge.py`)
+
+Kalenin güneş gölgesini düşüren, oyunda görünmeyen sade kopya: 295 bin → 79 bin üçgen. Kale her değiştiğinde **en son**,
+`kale_kaya.py`'den sonra çalıştırılır; atlanırsa eski kalenin gölgesi kalır (bpy, Python 3.13):
+
+```
+python3 kale_golge.py client-godot/Harita/vadi_kale.glb client-godot/Harita/vadi_kale_golge.glb
+```
+
+Parça adları kaledekiyle aynı kalır, oyun eşi ada göre bulur (`Island.GolgeModelleri`). Korunanlar: 64 m'lik parçaların açık
+kenarları (yoksa aradan ışık sızar) ve surların üst 2 metresi (yoksa mazgal dişleri gölgede kaybolur). Alçak zemin yüzleri 30 cm
+aşağı iner (yoksa yamaçta çizgi çizgi gölge olur). `.import` dosyasında `generate_lods=false`.
 
 ## İki ayaklı binek kuşu (`binek_kus.py`)
 

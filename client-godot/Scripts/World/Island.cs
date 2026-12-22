@@ -89,6 +89,19 @@ public static class Island
     /// Haritada hazır kale var mı (Island.Build kurduysa). Varsa eski kare surlar, evler ve fener dizisi kurulmaz.
     public static bool HasCitadel;
 
+    /// Kale parçalarının sade gölge örgüleri (tools/meshy/kale_golge.py): parça adı → örgü. Dosya yoksa boş.
+    static Dictionary<string, Mesh> GolgeModelleri(string path)
+    {
+        var d = new Dictionary<string, Mesh>();
+        if (!ResourceLoader.Exists(path)) return d;
+        var kok = ResourceLoader.Load<PackedScene>(path).Instantiate<Node3D>();
+        var l = new List<MeshInstance3D>();
+        Collect(kok, l);
+        foreach (var mi in l) d[mi.Name.ToString()] = mi.Mesh;
+        kok.Free();
+        return d;
+    }
+
     static bool BuildCitadel(Node3D parent, string baseName)
     {
         var path = "res://Harita/" + baseName + "_kale.glb";
@@ -98,6 +111,7 @@ public static class Island
         parent.AddChild(model);
         var meshes = new List<MeshInstance3D>();
         Collect(model, meshes);
+        var golgeler = GolgeModelleri("res://Harita/" + baseName + "_kale_golge.glb");
         var mats = new Dictionary<Material, Material>();
         ulong engelUs = 0;
         foreach (var mi in meshes)
@@ -128,6 +142,7 @@ public static class Island
                 if (!mats.TryGetValue(src, out var dst)) mats[src] = dst = DetailMaterial(src);
                 mi.SetSurfaceOverrideMaterial(s, dst);
             }
+            GolgeVekili.Kur(mi, golge: golgeler.GetValueOrDefault(mi.Name.ToString()));
         }
         BuildCurb(parent, "res://Harita/" + baseName + "_bordur.glb");
         BuildLanterns(parent, "res://Harita/" + baseName + "_fener.json");
