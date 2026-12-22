@@ -151,7 +151,9 @@ public partial class WorldBuilder
         GameUI.Instance?.Yukleme.Kapat();
     }
 
-    /// Haritanın büyük dosyalarını arka plan iş parçacıklarında okur; ekran donmaz, çubuk ilerler.
+    /// Haritanın büyük dosyalarını arka planda okur; ekran donmaz, çubuk ilerler.
+    /// Dosyalar birer birer istenir: hepsi birden istenince birkaç iş parçacığı aynı anda ekran kartına doku ve mesh aktarıyor,
+    /// Godot 4.8 çizicisi orada kilitlenip oyunu donduruyordu (giriş ekranında görüldü, 22.12.2026).
     async Task<List<Resource>> OnYukle(MapDef m)
     {
         var bekleyen = new List<string>();
@@ -159,8 +161,8 @@ public partial class WorldBuilder
         {
             // Zaten bellekte olan (iki haritada da kullanılan) dosya istenmez: boşaltmada C# sarmalayıcısı toplanmış kaynağı
             // LoadThreadedGet ile geri almak Godot'da "Handle is not initialized" hatası yazıyor.
-            if (!string.IsNullOrEmpty(yol) && !bekleyen.Contains(yol) && ResourceLoader.Exists(yol) && !ResourceLoader.HasCached(yol)
-                && ResourceLoader.LoadThreadedRequest(yol) == Error.Ok) bekleyen.Add(yol);
+            if (!string.IsNullOrEmpty(yol) && !bekleyen.Contains(yol) && ResourceLoader.Exists(yol) && !ResourceLoader.HasCached(yol))
+                bekleyen.Add(yol);
         }
         if (!string.IsNullOrEmpty(m.Terrain?.Heightmap))
         {
@@ -173,18 +175,15 @@ public partial class WorldBuilder
         foreach (var sp in m.Spawns) Ekle(MonsterView.Dosya(sp.MonsterId));
 
         var tut = new List<Resource>();
-        int toplam = bekleyen.Count;
-        while (bekleyen.Count > 0)
+        for (int i = 0; i < bekleyen.Count; i++)
         {
-            for (int i = bekleyen.Count - 1; i >= 0; i--)
-            {
-                var d = ResourceLoader.LoadThreadedGetStatus(bekleyen[i]);
-                if (d == ResourceLoader.ThreadLoadStatus.InProgress) continue;
-                if (d == ResourceLoader.ThreadLoadStatus.Loaded) tut.Add(ResourceLoader.LoadThreadedGet(bekleyen[i]));
-                bekleyen.RemoveAt(i);
-            }
-            GameUI.Instance?.Yukleme.Ilerle(0.05f + 0.8f * (toplam - bekleyen.Count) / toplam);
-            await Kare();
+            var yol = bekleyen[i];
+            // Önceki dosyanın bağımlılığı olarak bu arada yüklenmiş olabilir.
+            if (ResourceLoader.HasCached(yol) || ResourceLoader.LoadThreadedRequest(yol) != Error.Ok) continue;
+            while (ResourceLoader.LoadThreadedGetStatus(yol) == ResourceLoader.ThreadLoadStatus.InProgress) await Kare();
+            if (ResourceLoader.LoadThreadedGetStatus(yol) == ResourceLoader.ThreadLoadStatus.Loaded)
+                tut.Add(ResourceLoader.LoadThreadedGet(yol));
+            GameUI.Instance?.Yukleme.Ilerle(0.05f + 0.8f * (i + 1) / bekleyen.Count);
         }
         return tut;
     }

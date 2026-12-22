@@ -118,6 +118,19 @@ public partial class CharacterView
         { "yay_valor", (0.50f, 1.0f, true) }, // silah_ekle.py, yay varsayılanı
         { "yay_titan", (0.50f, 1.0f, true) }, // silah_ekle.py, yay varsayılanı
         { "yay_dragonlord", (0.50f, 1.0f, true) }, // silah_ekle.py, yay varsayılanı
+        { "yay_egitim", (0.50f, 1.0f, true) }, // silah_ekle.py, yay varsayılanı
+        { "yay_avci", (0.50f, 1.0f, true) }, // silah_ekle.py, yay varsayılanı
+        { "yay_gumus", (0.50f, 1.0f, true) }, // silah_ekle.py, yay varsayılanı
+        { "yay_mithril", (0.50f, 1.0f, true) }, // silah_ekle.py, yay varsayılanı
+        { "yay_runlu", (0.50f, 1.0f, true) }, // silah_ekle.py, yay varsayılanı
+        { "yay_yildiz", (0.50f, 1.0f, true) }, // silah_ekle.py, yay varsayılanı
+        { "yay_goksel", (0.50f, 1.0f, true) }, // silah_ekle.py, yay varsayılanı
+        { "yay_haydut", (0.50f, 1.0f, true) }, // silah_ekle.py, yay varsayılanı
+        { "yay_gulyabani", (0.50f, 1.0f, true) }, // silah_ekle.py, yay varsayılanı
+        { "yay_gece", (0.50f, 1.0f, true) }, // silah_ekle.py, yay varsayılanı
+        { "yay_akrep", (0.50f, 1.0f, true) }, // silah_ekle.py, yay varsayılanı
+        { "yay_kara_cam", (0.50f, 1.0f, true) }, // silah_ekle.py, yay varsayılanı
+        { "yay_cark", (0.50f, 1.0f, true) }, // silah_ekle.py, yay varsayılanı
     };
 
     /// Model eşyanın rengine boyanır mı: yalnız eski "ozel_*" modeller (mavi kristalleri eşyanın rengine döner).

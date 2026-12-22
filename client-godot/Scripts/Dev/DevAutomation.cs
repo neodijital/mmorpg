@@ -30,7 +30,7 @@
 //   --kaya: Kızıl Kanyon'un Meshy kumtaşı sütunları ve kayaları (RockFormations.cs): beş oluşuma oyun kamerası yüksekliğinden
 //   --silahlar: sunucusuz; 4 sınıf × 2 ırk karakterin elinde geçici modelli silahlar (ozel_*, eşyanın rengine boyalı):
 //               durma, saldırı, yakın planlar ve standart silahın boyanmış hali
-//   --yaylar: sunucusuz; Okçu yolunun yer tutucu yayı (Silahlar/yay_yer_tutucu.glb) Çeviklerin elinde (0.75.0)
+//   --yaylar: sunucusuz; Okçu yolunun 13 Tripo yayı (0.132.5) ve kıyas için yer tutucu, Çeviklerin elinde
 //   --yeni-silahlar: sunucusuz; kendi renkli Meshy silahları (kilic_*, hancer_*, asa_*, topuz_*, balta_*, pala) sınıfların elinde
 //   --skill-zamanlama: sunucusuz; skill klibinin vuruş anı (CharacterView.VurusAni), aynı kullanımda tekrar istenince
 //                (tuş, "skill başladı" haberi, vuruş) klibin baştan başlamaması, Kalkan Duruşu blok klibi (0.122.0),
@@ -3786,15 +3786,26 @@ public partial class DevAutomation : Node
         GetTree().Quit();
     }
 
-    /// --yaylar: Okçu yolunun yer tutucu yayı, iki ırkın Çevik'inin elinde (durma, saldırı, yakın).
+    /// --yaylar: Okçu yolunun yayları, iki ırkın Çevik'inin elinde (durma, saldırı, yakın).
     async Task BowLineup()
     {
         var R = CharacterClass.ClassRogue;
+        // 0.132.5: yer tutucunun yerine gelen 13 Tripo yayı (iki sıra, durma/saldırı/yakın).
+        var H = Faction.First; var E = Faction.Second;
         await WeaponLineup(new (CharacterClass, Faction, string, string, string)[]
         {
-            (R, Faction.First, "yay_yer_tutucu", "#b0b0b0", "Twigbow"), (R, Faction.Second, "yay_yer_tutucu", "#f0e890", "Skypiercer"),
-            (R, Faction.First, "hancer_celik", "#c8c8d0", "Stinger (kıyas)"),
-        }, "yay_", false);
+            (R, H, "yay_egitim", "#b0b0b0", "Twigbow"), (R, E, "yay_avci", "#e0e0f0", "Huntbow"),
+            (R, H, "yay_gumus", "#d0d4dc", "Ashbow"), (R, E, "yay_mithril", "#8fd0e0", "Hawkstring"),
+            (R, H, "yay_runlu", "#6a8ae0", "Galebow"), (R, E, "yay_yildiz", "#b0c8ff", "Starshot"),
+            (R, H, "yay_goksel", "#f0e890", "Skypiercer"),
+        }, "yay1_", false);
+        await WeaponLineup(new (CharacterClass, Faction, string, string, string)[]
+        {
+            (R, E, "yay_haydut", "#4a7ad0", "Thornshot"), (R, H, "yay_gulyabani", "#6b8e23", "Gravestring"),
+            (R, E, "yay_gece", "#20203a", "Duskwing"), (R, H, "yay_akrep", "#4a7ad0", "Venomarc"),
+            (R, E, "yay_kara_cam", "#4a7ad0", "Obsidarc"), (R, H, "yay_cark", "#b45aff", "Fortune Bow"),
+            (R, E, "yay_yer_tutucu", "#b0b0b0", "Yer tutucu (kıyas)"),
+        }, "yay2_", false);
     }
 
     /// --yeni-silahlar: Aralık 2026'da gelen kendi renkli Meshy silahları, her biri onu kullanan sınıfın elinde
@@ -5500,6 +5511,7 @@ public partial class DevAutomation : Node
         GrafikIzleyici.TestIsi = null;
 
         await IsinmaOtoTest(ui, gi);
+        await TelefonTavanTest(gi);
 
         GrafikIzleyici.TestFps = null;
         GrafikIzleyici.TestIsi = null;
@@ -5508,8 +5520,56 @@ public partial class DevAutomation : Node
         GD.Print("[OTO-TEST] BAŞARILI");
     }
 
+    /// Telefonda otomatik seçim en çok Orta; eski otomatik Yüksek Orta'ya iner, oyuncunun seçtiği Yüksek kalır.
+    /// Termal durum 0 iken bile headroom (TestPay) 0,85'te kısar, 1,0'da FPS 30 yapar, 0,80'de beklemede kalır.
+    async Task TelefonTavanTest(GrafikIzleyici gi)
+    {
+        void Check(bool ok, string what)
+        {
+            GD.Print($"[OTO-TEST] {(ok ? "TAMAM" : "HATA ")} telefon: {what} (ölçek {GraphicsQuality.EtkinOlcek:0.00}, fps {Engine.MaxFps}, kayıtlı {GraphicsQuality.Current})");
+            if (!ok) throw new Exception("telefon: " + what);
+        }
+        float eski = Settings.GraphicsAutoFps;
+        Check(GrafikIzleyici.OtoKademe(60) == GraphicsQuality.Level.Yuksek, "masaüstünde 60 FPS → Yüksek");
+        GrafikIzleyici.TestTelefon = true;
+        Check(GrafikIzleyici.OtoKademe(60) == GraphicsQuality.Level.Dengeli, "telefonda 60 FPS → Orta");
+        Check(GrafikIzleyici.OtoKademe(20) == GraphicsQuality.Level.PilTasarrufu, "telefonda 20 FPS → Düşük");
+        GraphicsQuality.Set(GraphicsQuality.Level.Yuksek);
+        Settings.GraphicsAutoFps = -1;
+        Check(!gi.OtoTavanUygula() && GraphicsQuality.Current == GraphicsQuality.Level.Yuksek, "oyuncunun seçtiği Yüksek kaldı");
+        Settings.GraphicsAutoFps = 60;
+        Check(gi.OtoTavanUygula() && GraphicsQuality.Current == GraphicsQuality.Level.Dengeli, "eski otomatik Yüksek → Orta");
+        await Wait(1);
+        await Shot("telefon_orta_notu");
+
+        gi.IsiSifirla();
+        GrafikIzleyici.TestIsiAralik = 1.0;
+        GrafikIzleyici.TestIsi = 0;
+        GrafikIzleyici.TestPay = 0.80f;
+        await Wait(3);
+        Check(!GrafikIzleyici.SinirVar, "headroom 0,80'de kısma yok");
+        GrafikIzleyici.TestPay = 0.88f;
+        for (int i = 0; i < 100 && !GrafikIzleyici.SinirVar; i++) await Wait(0.1);
+        Check(GraphicsQuality.EtkinOlcek < 0.851f - 0.05f && Engine.MaxFps == 60, "durum 0, headroom 0,88 → ölçek indi");
+        GrafikIzleyici.TestPay = 0.80f;
+        await Wait(2);
+        float olcek = GraphicsQuality.EtkinOlcek;
+        await Wait(65);
+        Check(Mathf.IsEqualApprox(GraphicsQuality.EtkinOlcek, olcek), "headroom 0,80'de 65 sn: ne indi ne döndü");
+        GrafikIzleyici.TestPay = 1.02f;
+        await Wait(3);
+        Check(Engine.MaxFps == 30, "headroom 1,02 → FPS 30");
+        GrafikIzleyici.TestPay = 0.5f;
+        for (int i = 0; i < 900 && GrafikIzleyici.SinirVar; i++) await Wait(0.1);
+        Check(!GrafikIzleyici.SinirVar && Engine.MaxFps == 60, "headroom 0,50 → Orta'ya döndü");
+
+        GrafikIzleyici.TestPay = null;
+        GrafikIzleyici.TestTelefon = false;
+        Settings.GraphicsAutoFps = eski;
+    }
+
     /// Isınınca otomatik düşür (açık): termal 2 → ölçek 0,1 adımlarla 0,6'ya, soru yok, kayıtlı kademe aynı;
-    /// termal 3 → FPS 30; termal 0 → 60 sn sonra adım adım Yüksek'e dönüş. Okuma aralığı 1 sn'ye kısaltılır.
+    /// dipte hâlâ 2 ise ya da termal 3 → FPS 30; termal 0 → 60 sn sonra adım adım Yüksek'e dönüş. Okuma aralığı 1 sn'ye kısaltılır.
     async Task IsinmaOtoTest(GameUI ui, GrafikIzleyici gi)
     {
         var vp = GetTree().Root;
@@ -5549,9 +5609,10 @@ public partial class DevAutomation : Node
         Check(notGoruldu, "ekranda ısınma notu çıktı");
         Check(ui.MessageTitle == "", "soru sorulmadı");
         Check(GraphicsQuality.Current == GraphicsQuality.Level.Yuksek && Settings.GraphicsLevel == 2, "kayıtlı kademe değişmedi");
-        Check(Engine.MaxFps == 60, "durum 2'de FPS aynı");
+        Check(Engine.MaxFps == 60, "ölçek 0,6'ya inene kadar FPS aynı");
         await Wait(3);
         Check(Mathf.IsEqualApprox(vp.Scaling3DScale, 0.6f), "0,6'nın altına inmedi");
+        Check(Engine.MaxFps == 30, "ölçek dipte ve hâlâ sıcakken FPS 30");
 
         GrafikIzleyici.TestIsi = 3;
         await Wait(2.5);

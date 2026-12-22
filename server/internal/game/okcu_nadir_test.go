@@ -30,9 +30,11 @@ var rareBows = []struct{ bow, dagger, ad string }{
 	{"efsane_akinci_yayi", "efsane_akinci_silahi", "Dragonlord Bow"},
 }
 
-// Yavuz'un Tripo'dan gelen gerçek yay modelleri (20.12.2026); diğer yaylar yer tutucuda.
+// Gerçek yay modelleri: Yavuz'un Tripo yayları (20.12.2026) ve nadir yaylar (Tripo, 22.12.2026).
 func gercekYayModeli(kod string) string {
-	m := map[string]string{"akinci_yayi": "yay_valor", "kahraman_akinci_yayi": "yay_titan", "efsane_akinci_yayi": "yay_dragonlord"}
+	m := map[string]string{"akinci_yayi": "yay_valor", "kahraman_akinci_yayi": "yay_titan", "efsane_akinci_yayi": "yay_dragonlord",
+		"haydut_yayi": "yay_haydut", "gulyabani_yayi": "yay_gulyabani", "gece_yayi": "yay_gece", "akrep_yayi": "yay_akrep",
+		"kara_cam_yayi": "yay_kara_cam"}
 	if v, ok := m[kod]; ok {
 		return v
 	}
