@@ -101,7 +101,7 @@ public partial class LocalPlayer : Node3D
 
     void HandleState(ClientState s)
     {
-        if (s == ClientState.InWorld && !Active) Spawn();
+        if (s == ClientState.InWorld && (!Active || Client.YeniOturum)) Spawn();   // sunucu yeniden başladıysa karakter de yeni
         if (s == ClientState.Disconnected)
         {
             Active = false;

@@ -280,6 +280,7 @@ public partial class DevAutomation : Node
             else if (a == "--giris-verisi-yaz") { await GirisVerisiYaz(); return; }   // GirisFotoTest.cs
             else if (a == "--foto") { await FotoTest(ui); return; }
             else if (a == "--pil-ekrani") { await PilEkraniTest(ui, client); return; }   // PilEkraniTest.cs
+            else if (a == "--baglanti") { await BaglantiTest(ui, client); return; }   // BaglantiTest.cs
             else if (a == "--klan") { await KlanTest(ui, client); return; }   // KlanTest.cs
             else if (a == "--akicilik") { await AkicilikTest(); return; }   // AkicilikTest.cs
             else if (a == "--savas") { await SavasTest(client); return; }   // VurusTest.cs
@@ -291,9 +292,9 @@ public partial class DevAutomation : Node
         await Wait(1.0);
         await Shot("sohbet");
 
-        // Joystick: ekranın sol altına dokun, yukarı sürükle, 2 sn tut.
+        // Joystick: dairesinin ortasına dokun (altında sohbet var), yukarı sürükle, 2 sn tut.
         var win = (Vector2)DisplayServer.WindowGetSize();
-        var start = new Vector2(win.X * 0.15f, win.Y * 0.78f);
+        var start = new Vector2(win.X * 0.15f, win.Y * 0.53f);
         var startPos = LocalPlayer.Instance.Position;
         Touch(0, start, true);
         for (int i = 1; i <= 5; i++)
@@ -517,7 +518,7 @@ public partial class DevAutomation : Node
         for (int i = 0; i < 10; i++) { await Wait(0.3); GD.Print($"[OTO-TEST] boşta {i}: {LocalPlayer.Instance.Position} auto={(LocalPlayer.Instance.AutoTarget != null)}"); }
         await Shot("gecit_sonrasi");
         var win = (Vector2)DisplayServer.WindowGetSize();
-        var start = new Vector2(win.X * 0.15f, win.Y * 0.78f);
+        var start = new Vector2(win.X * 0.15f, win.Y * 0.53f);
         var startPos = LocalPlayer.Instance.Position;
         Touch(0, start, true);
         for (int i = 1; i <= 5; i++)
@@ -1386,7 +1387,7 @@ public partial class DevAutomation : Node
             await Wait(2.5);
             // Biraz içeri yürü (giriş yolu ağaçsız).
             var win = (Vector2)DisplayServer.WindowGetSize();
-            var start = new Vector2(win.X * 0.15f, win.Y * 0.78f);
+            var start = new Vector2(win.X * 0.15f, win.Y * 0.53f);
             Touch(0, start, true);
             Drag(0, start + new Vector2(win.X * 0.05f, -win.Y * 0.12f), new Vector2(win.X * 0.05f, -win.Y * 0.12f));
             await Wait(4.0);
@@ -1526,7 +1527,7 @@ public partial class DevAutomation : Node
         if (pc.Attacking) throw new Exception("durdur çalışmadı");
         // Joystick ile geri çekil; bırakınca canavara geri dönmemeli.
         var win = (Vector2)DisplayServer.WindowGetSize();
-        var start = new Vector2(win.X * 0.15f, win.Y * 0.78f);
+        var start = new Vector2(win.X * 0.15f, win.Y * 0.53f);
         Touch(0, start, true);
         for (int i = 1; i <= 5; i++) { Drag(0, start + new Vector2(0, win.Y * 0.03f * i), new Vector2(0, win.Y * 0.03f)); await Wait(0.05); }
         await Wait(1.5);
@@ -2295,7 +2296,7 @@ public partial class DevAutomation : Node
     {
         var lp = LocalPlayer.Instance;
         var win = (Vector2)DisplayServer.WindowGetSize();
-        var start = new Vector2(win.X * 0.15f, win.Y * 0.78f);
+        var start = new Vector2(win.X * 0.15f, win.Y * 0.53f);
         var q0 = lp.Position;
         Touch(0, start, true);
         for (int i = 1; i <= 5; i++)

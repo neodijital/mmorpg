@@ -118,6 +118,22 @@ namespace Mmo.Net
         int _gamePort;
         string _resumeToken;
         bool _reconnecting;
+
+        // Kopan oturumu kendiliğinden yeniden açmak için (yalnız bellekte; Logout siler).
+        string _kullanici, _sifre;
+        long _karakter;
+        /// InWorld'e yeni bir oyun oturumuyla mı gelindi (giriş ya da sunucu yeniden başlayınca kendiliğinden giriş)?
+        /// Devam jetonuyla dönülünce false: karakter dünyada kalmıştı.
+        public bool YeniOturum { get; private set; }
+
+        /// Sunucu kapanırken attığı oyuncuya bu yazıyı yollar (server/internal/game/world.go → shutdown).
+        const string SunucuKapaniyor = "sunucu kapanıyor";
+        /// Sunucudan bu kadar süre hiç paket gelmezse (5 sn'de bir ping yanıtı gelmeli) bağlantı ölmüş sayılır: Wi-Fi'dan
+        /// mobil veriye geçince soket çoğu zaman hata vermeden donuyor, oyun dakikalarca hareketsiz kalıyordu.
+        const long SessizlikMs = 12000;
+        /// Sunucu yeniden başlarken (güncelleme) en uzun bekleme.
+        const int YenidenGirisSn = 150;
+        long _sonPoll, _sessizlikBasi;
         DateTime _lastPing = DateTime.MinValue;
         bool _disposed;
 
@@ -130,24 +146,54 @@ namespace Mmo.Net
             return _login;
         }
 
+        /// Login sunucusuna istek. Yanıt gelmezse bağlantı bırakılır: sonraki deneme ölü sokette beklemesin.
+        /// oturum: istek giriş yapılmış olmasını ister. Login sunucusu 2 dakika sessiz bağlantıyı kapatır (karakter
+        /// oluşturma ekranında kolayca geçer); o zaman aynı bilgilerle yeniden girilir.
+        async Task<Envelope> LoginRequest(Envelope env, bool oturum)
+        {
+            if (oturum && (_login == null || _login.IsClosed) && _kullanici != null)
+            {
+                try { await GirisYap(_kullanici, _sifre); }
+                catch (Exception)
+                {
+                    _login?.Dispose();   // giriş yapılmamış açık bağlantı kalmasın
+                    _login = null;
+                    throw;
+                }
+            }
+            var c = await LoginConn();
+            try { return await c.RequestAsync(env); }
+            catch (Exception)
+            {
+                c.Dispose();
+                if (_login == c) _login = null;
+                throw;
+            }
+        }
+
+        async Task GirisYap(string username, string password)
+        {
+            var r = await LoginRequest(new Envelope
+            {
+                LoginReq = new LoginRequest { Username = username, Password = password, ClientVersion = ClientVersion }
+            }, false);
+            Check(r.LoginResp?.Result);
+        }
+
         public async Task RegisterAsync(string username, string password)
         {
-            var c = await LoginConn();
-            var r = await c.RequestAsync(new Envelope
+            var r = await LoginRequest(new Envelope
             {
                 RegisterReq = new RegisterRequest { Username = username, Password = password, ClientVersion = ClientVersion }
-            });
+            }, false);
             Check(r.RegisterResp?.Result);
         }
 
         public async Task LoginAsync(string username, string password)
         {
-            var c = await LoginConn();
-            var r = await c.RequestAsync(new Envelope
-            {
-                LoginReq = new LoginRequest { Username = username, Password = password, ClientVersion = ClientVersion }
-            });
-            Check(r.LoginResp?.Result);
+            await GirisYap(username, password);
+            _kullanici = username;
+            _sifre = password;
             SetState(ClientState.LoggedIn);
         }
 
@@ -186,17 +232,17 @@ namespace Mmo.Net
 
         public async Task<CharacterListResponse> GetCharactersAsync()
         {
-            var r = await (await LoginConn()).RequestAsync(new Envelope { CharListReq = new CharacterListRequest() });
+            var r = await LoginRequest(new Envelope { CharListReq = new CharacterListRequest() }, true);
             Check(r.CharListResp?.Result);
             return r.CharListResp;
         }
 
         public async Task<CharacterSummary> CreateCharacterAsync(string name, CharacterClass cls, Faction faction)
         {
-            var r = await (await LoginConn()).RequestAsync(new Envelope
+            var r = await LoginRequest(new Envelope
             {
                 CreateCharReq = new CreateCharacterRequest { Name = name, Class = cls, Faction = faction }
-            });
+            }, true);
             Check(r.CreateCharResp?.Result);
             return r.CreateCharResp.Character;
         }
@@ -204,10 +250,18 @@ namespace Mmo.Net
         /// Karakteri seçer, oyun sunucusuna bağlanır ve dünyaya girer.
         public async Task EnterWorldAsync(long characterId)
         {
-            var r = await (await LoginConn()).RequestAsync(new Envelope
+            CloseGame();
+            var (conn, w) = await DunyayaBaglan(characterId);
+            DunyayaGir(conn, w, characterId);
+        }
+
+        /// Karakteri seçip oyun sunucusuna bağlanır; istemcinin durumuna henüz dokunmaz.
+        async Task<(NetConnection, EnterWorldResponse)> DunyayaBaglan(long characterId)
+        {
+            var r = await LoginRequest(new Envelope
             {
                 SelectCharReq = new SelectCharacterRequest { CharacterId = characterId }
-            });
+            }, true);
             Check(r.SelectCharResp?.Result);
             var sel = r.SelectCharResp;
 
@@ -217,20 +271,38 @@ namespace Mmo.Net
 
             _gameHost = sel.GameHost;
             _gamePort = sel.GamePort;
-            CloseGame();
-            _game = await NetConnection.ConnectAsync(_gameHost, _gamePort);
-            var e = await _game.RequestAsync(new Envelope
+            var conn = await NetConnection.ConnectAsync(_gameHost, _gamePort);
+            try
             {
-                EnterWorldReq = new EnterWorldRequest { WorldToken = sel.WorldToken, ClientVersion = ClientVersion }
-            });
-            Check(e.EnterWorldResp?.Result);
-            World = e.EnterWorldResp;
+                var e = await conn.RequestAsync(new Envelope
+                {
+                    EnterWorldReq = new EnterWorldRequest { WorldToken = sel.WorldToken, ClientVersion = ClientVersion }
+                });
+                Check(e.EnterWorldResp?.Result);
+                return (conn, e.EnterWorldResp);
+            }
+            catch (Exception)
+            {
+                conn.Dispose();
+                throw;
+            }
+        }
+
+        /// Yeni oyun oturumunu başlatır. Bağlantı ancak burada Poll'a açılır: ilk paketler (çanta, durum) eski
+        /// oturumun verisi silindikten sonra işlenir.
+        void DunyayaGir(NetConnection conn, EnterWorldResponse w, long characterId)
+        {
+            CloseGame();
+            World = w;
             Me = null;
             Inventory = null;
             Bank = null;
             Rewards = null;
             Mounts = null;
-            _resumeToken = World.ResumeToken;
+            _karakter = characterId;
+            _resumeToken = w.ResumeToken;
+            _game = conn;
+            YeniOturum = true;
             SetState(ClientState.InWorld);
         }
 
@@ -455,6 +527,15 @@ namespace Mmo.Net
         {
             if (_disposed) return;
             var g = _game;
+            // Ana iş parçacığı durakladıysa (uygulama arka plandaydı, harita kuruluyordu) sessizlik baştan sayılır ve
+            // hemen ping atılır: sunucu hâlâ oradaysa yanıtı gelir.
+            long an = Environment.TickCount64;
+            if (an - _sonPoll > 2000)
+            {
+                _sessizlikBasi = an;
+                _lastPing = DateTime.MinValue;
+            }
+            _sonPoll = an;
             if (g != null)
             {
                 if (AgTaklidi.Acik)
@@ -463,11 +544,11 @@ namespace Mmo.Net
                     long simdi = AgTaklidi.SimdiMs;
                     while (_bekleyen.Count > 0 && _bekleyen.Peek().Item1 <= simdi) Dispatch(_bekleyen.Dequeue().Item2);
                 }
-                else while (g.TryDequeue(out var env)) Dispatch(env);
+                else while (g == _game && g.TryDequeue(out var env)) Dispatch(env);
 
                 if (State == ClientState.InWorld)
                 {
-                    if (g.IsClosed)
+                    if (g.IsClosed || an - Math.Max(g.SonAlinanMs, _sessizlikBasi) > SessizlikMs)
                     {
                         StartReconnect();
                     }
@@ -572,6 +653,11 @@ namespace Mmo.Net
                     break;
                 case Envelope.PayloadOneofCase.MailSendResult: Raise(OnMailSendResult, env.MailSendResult); break;
                 case Envelope.PayloadOneofCase.Kick:
+                    if (env.Kick.Message == SunucuKapaniyor && !string.IsNullOrEmpty(_resumeToken))
+                    {
+                        StartReconnect(true); // güncelleme: açılınca kendiliğinden dön
+                        break;
+                    }
                     // Atıldıysak yeniden bağlanmaya çalışma.
                     _resumeToken = null;
                     CloseGame();
@@ -589,63 +675,19 @@ namespace Mmo.Net
             if (State == ClientState.InWorld && (_game == null || _game.IsClosed)) StartReconnect();
         }
 
-        async void StartReconnect()
+        async void StartReconnect(bool sunucuKapandi = false)
         {
             if (_reconnecting || string.IsNullOrEmpty(_resumeToken)) return;
             _reconnecting = true;
+            string jeton = _resumeToken;
             SetState(ClientState.Reconnecting);
             CloseGame();
-
-            int graceSec = World != null && World.ResumeGraceSeconds > 0 ? World.ResumeGraceSeconds : 30;
-            var deadline = DateTime.UtcNow.AddSeconds(graceSec);
-            int delayMs = 500;
             try
             {
-                while (!_disposed && DateTime.UtcNow < deadline)
-                {
-                    NetConnection conn = null;
-                    try
-                    {
-                        conn = await NetConnection.ConnectAsync(_gameHost, _gamePort, 4000);
-                        var r = await conn.RequestAsync(new Envelope
-                        {
-                            ResumeReq = new ResumeRequest { ResumeToken = _resumeToken }
-                        }, 5000);
-                        // Beklerken oyuncu çıkış yaptıysa (Logout jetonu siler) ya da istemci kapandıysa
-                        // eski oturuma geri dönme.
-                        if (_disposed || string.IsNullOrEmpty(_resumeToken)) return;
-                        var rr = r.ResumeResp;
-                        if (rr == null || rr.Result == ResultCode.ErrInvalidToken)
-                            break; // sunucu bizi çoktan çıkarmış (bağlantı finally'de kapanır)
-                        if (rr.Result != ResultCode.Ok) throw new NetException(rr.Result);
-                        _game = conn;
-                        conn = null; // artık _game'in; aşağıdaki finally kapatmasın
-                        _resumeToken = rr.ResumeToken;
-                        if (World != null)
-                        {
-                            World.EntityId = rr.EntityId;
-                            World.Position = rr.Position;
-                            World.Yaw = rr.Yaw;
-                        }
-                        SetState(ClientState.InWorld);
-                        // Sunucu görüş listemizi sıfırladı: bir sonraki WorldUpdate herkesi yeniden spawn eder.
-                        Raise(OnCorrection, new PositionCorrection { Position = rr.Position, Yaw = rr.Yaw });
-                        return;
-                    }
-                    catch (Exception)
-                    {
-                        // Zaman aşımı ya da hata: açılmış ama kullanılmayan bağlantıyı hemen kapat
-                        // (yoksa her deneme bir soket ve bir okuma iş parçacığı bırakırdı).
-                        conn?.Dispose();
-                        conn = null;
-                        await Task.Delay(delayMs);
-                        delayMs = Math.Min(delayMs * 2, 4000);
-                    }
-                    finally
-                    {
-                        conn?.Dispose();
-                    }
-                }
+                // Sunucu kapanırken jeton da silinir: doğrudan yeniden girilir.
+                bool dondu = !sunucuKapandi && await JetonlaDon(jeton);
+                if (!dondu && !Birakildi(jeton)) dondu = await YenidenGir(jeton);
+                if (dondu || Birakildi(jeton)) return;
                 _resumeToken = null;
                 SetState(ClientState.Disconnected);
                 Raise(OnSessionLost);
@@ -654,6 +696,96 @@ namespace Mmo.Net
             {
                 _reconnecting = false;
             }
+        }
+
+        /// Beklerken oyuncu çıkış yaptı (Logout jetonu siler) ya da istemci kapandı: eski oturuma dönülmez.
+        bool Birakildi(string jeton) => _disposed || _resumeToken != jeton;
+
+        /// Devam jetonuyla dönmeyi dener; karakter dünyada beklediği sürece (ResumeGrace) uğraşır.
+        async Task<bool> JetonlaDon(string jeton)
+        {
+            int graceSec = World != null && World.ResumeGraceSeconds > 0 ? World.ResumeGraceSeconds : 30;
+            var deadline = DateTime.UtcNow.AddSeconds(graceSec);
+            int delayMs = 500;
+            while (!Birakildi(jeton) && DateTime.UtcNow < deadline)
+            {
+                NetConnection conn = null;
+                try
+                {
+                    conn = await NetConnection.ConnectAsync(_gameHost, _gamePort, 4000);
+                    var r = await conn.RequestAsync(new Envelope
+                    {
+                        ResumeReq = new ResumeRequest { ResumeToken = jeton }
+                    }, 5000);
+                    if (Birakildi(jeton)) return false;
+                    var rr = r.ResumeResp;
+                    if (rr == null || rr.Result == ResultCode.ErrInvalidToken)
+                        return false; // sunucu bizi çoktan çıkarmış (bağlantı finally'de kapanır)
+                    if (rr.Result != ResultCode.Ok) throw new NetException(rr.Result);
+                    _game = conn;
+                    conn = null; // artık _game'in; aşağıdaki finally kapatmasın
+                    _resumeToken = rr.ResumeToken;
+                    if (World != null)
+                    {
+                        World.EntityId = rr.EntityId;
+                        World.Position = rr.Position;
+                        World.Yaw = rr.Yaw;
+                    }
+                    YeniOturum = false;
+                    SetState(ClientState.InWorld);
+                    // Sunucu görüş listemizi sıfırladı: bir sonraki WorldUpdate herkesi yeniden spawn eder.
+                    Raise(OnCorrection, new PositionCorrection { Position = rr.Position, Yaw = rr.Yaw });
+                    return true;
+                }
+                catch (Exception)
+                {
+                    // Zaman aşımı ya da hata: açılmış ama kullanılmayan bağlantıyı hemen kapat
+                    // (yoksa her deneme bir soket ve bir okuma iş parçacığı bırakırdı).
+                    conn?.Dispose();
+                    conn = null;
+                    await Task.Delay(delayMs);
+                    delayMs = Math.Min(delayMs * 2, 4000);
+                }
+                finally
+                {
+                    conn?.Dispose();
+                }
+            }
+            return false;
+        }
+
+        /// Oturum sunucuda kalmadı (sunucu güncellendi ya da uygulama uzun süre arkadaydı): aynı bilgilerle giriş yapıp
+        /// aynı karakterle dünyaya döner. Sunucu kapalıyken açılmasını bekler.
+        async Task<bool> YenidenGir(string jeton)
+        {
+            if (_kullanici == null || _karakter == 0) return false;
+            var deadline = DateTime.UtcNow.AddSeconds(YenidenGirisSn);
+            int delayMs = 1000;
+            while (!Birakildi(jeton) && DateTime.UtcNow < deadline)
+            {
+                try
+                {
+                    var (conn, w) = await DunyayaBaglan(_karakter);
+                    if (Birakildi(jeton))
+                    {
+                        conn.Dispose();
+                        return false;
+                    }
+                    DunyayaGir(conn, w, _karakter);
+                    return true;
+                }
+                catch (NetException e) when (e.Code is ResultCode.ErrInvalidCredentials or ResultCode.ErrAccountBanned
+                    or ResultCode.ErrVersionMismatch or ResultCode.ErrCharacterNotFound)
+                {
+                    return false; // beklemek düzeltmez
+                }
+                catch (Exception)
+                {
+                    await Task.Delay(delayMs);
+                    delayMs = Math.Min(delayMs * 2, 5000);
+                }
+            }
+            return false;
         }
 
         // ---------------- Yardımcılar ----------------
@@ -714,6 +846,8 @@ namespace Mmo.Net
         public void Logout()
         {
             _resumeToken = null;
+            _kullanici = _sifre = null;
+            _karakter = 0;
             CloseGame();
             _login?.Dispose();
             _login = null;

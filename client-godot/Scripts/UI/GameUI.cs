@@ -127,6 +127,9 @@ public partial class GameUI : CanvasLayer
         UiKit.Corner(_toasts, 0.5f, 0f, new Vector2(0, 126), new Vector2(1300, 0));
 
         _reconnect = Overlay(top, "Bağlantı koptu, yeniden bağlanılıyor...", 0.55f, out _);
+        // Sunucu güncellenirken bekleme uzayabilir: isteyen beklemeden giriş ekranına dönsün.
+        var birak = UiKit.Button(_reconnect, "Giriş ekranına dön", Logout, UiTheme.Dark, UiTheme.FontNormal, 90);
+        UiKit.Corner(birak, 0.5f, 0.68f, Vector2.Zero, new Vector2(520, 90));
         _busy = Overlay(top, "Lütfen bekle...", 0.6f, out _busyText);
         var guncelleme = new UpdateChecker { Name = "Guncelleme" };
         guncelleme.BuildBar(top); // indirme çubuğu: mesaj kutusunun altında kalsın
@@ -441,7 +444,8 @@ public partial class GameUI : CanvasLayer
         if (s == ClientState.InWorld)
         {
             // Yeniden bağlanmada (Reconnecting → InWorld) sohbet geçmişi korunur.
-            if (_lastState != ClientState.Reconnecting) Hud.ResetForNewSession();
+            // Sunucu yeniden başladıysa oturum yenidir: açık pencereler ve eski durum silinir.
+            if (_lastState != ClientState.Reconnecting || Client.YeniOturum) Hud.ResetForNewSession();
             Show(Hud);
         }
         else if (s == ClientState.Disconnected && (_lastState == ClientState.InWorld || _lastState == ClientState.Reconnecting))

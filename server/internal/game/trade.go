@@ -257,7 +257,7 @@ func offerValid(inv *Inventory, offers []tradeOffer) bool {
 			return false
 		}
 		s := inv.Slots[o.slot]
-		if s.ID != o.id || s.Plus != o.plus || s.Count < o.count {
+		if s.ID != o.id || s.Plus != o.plus || s.Count < o.count || s.Wear > 0 {
 			return false
 		}
 	}

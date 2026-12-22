@@ -31,6 +31,9 @@ public partial class VirtualJoystick : Control
         Reset();
     }
 
+    /// Nokta, ekranda çizili joystick dairesinin üstünde mi?
+    public bool Ustunde(Vector2 local) => local.DistanceTo(_base) <= Radius + 30;
+
     public void Begin(int index, Vector2 local)
     {
         if (Engaged) return; // ikinci parmak joystick'i ele geçirmesin
@@ -67,7 +70,7 @@ public partial class VirtualJoystick : Control
         if (what == NotificationApplicationPaused || what == NotificationApplicationFocusOut) Release();
     }
 
-    void Release()
+    public void Release()
     {
         Reset();
         if (LocalPlayer.Instance != null) LocalPlayer.Instance.MoveInput = Vector2.Zero;

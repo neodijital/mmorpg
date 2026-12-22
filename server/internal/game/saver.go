@@ -2,9 +2,13 @@ package game
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	"sync"
+	"sync/atomic"
 	"time"
+
+	"github.com/jackc/pgx/v5/pgconn"
 
 	"mmo/internal/store"
 )
@@ -21,7 +25,12 @@ type Saver struct {
 	order   []saverEntry
 	wake    chan struct{}
 	done    chan struct{}
+	// stopping: sunucu kapanıyor; ulaşılamayan veritabanı uzun beklenmez.
+	stopping atomic.Bool
 }
+
+// saverOutage: veritabanına ulaşılamazken bir kaydın en uzun deneme süresi.
+const saverOutage = 10 * time.Minute
 
 type saverEntry struct {
 	charID int64
@@ -100,6 +109,10 @@ func (s *Saver) drain() {
 // Run, stop kapanana kadar kayıtları yazar; kapandıktan sonra kuyrukta kalanları da yazıp döner.
 func (s *Saver) Run(stop <-chan struct{}) {
 	defer close(s.done)
+	go func() {
+		<-stop
+		s.stopping.Store(true)
+	}()
 	for {
 		s.drain()
 		select {
@@ -114,8 +127,12 @@ func (s *Saver) Run(stop <-chan struct{}) {
 // Wait, Run bitene kadar bekler.
 func (s *Saver) Wait() { <-s.done }
 
+// retry, yazma başarılı olana kadar dener. Veritabanı isteği reddettiyse (kural ihlali vb.) 5 denemede bırakır: aynı
+// istek yine reddedilir, sıradakiler beklemesin. Veritabanına ulaşılamıyorsa saverOutage boyunca dener; yoksa kısa bir
+// kesintide pazar, banka ve posta işlemleri sessizce kaybolurdu. Kapanışta bekleme kısadır.
 func (s *Saver) retry(what string, fn func(ctx context.Context) error) {
-	for attempt := 1; attempt <= 5; attempt++ {
+	start := time.Now()
+	for attempt := 1; ; attempt++ {
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		err := fn(ctx)
 		cancel()
@@ -123,8 +140,27 @@ func (s *Saver) retry(what string, fn func(ctx context.Context) error) {
 			return
 		}
 		s.log.Error(what+" yazılamadı", "deneme", attempt, "hata", err)
-		time.Sleep(time.Duration(attempt) * 300 * time.Millisecond)
+		outage := !refusedByDB(err) && time.Since(start) < saverOutage && !s.stopping.Load()
+		if attempt >= 5 && !outage {
+			s.log.Error(what+" bırakıldı, kayıp olabilir", "deneme", attempt)
+			return
+		}
+		time.Sleep(min(time.Duration(attempt)*300*time.Millisecond, 5*time.Second))
 	}
+}
+
+// refusedByDB: veritabanı isteği anladı ve reddetti mi? Bağlantı (08), kaynak (53), yönetici kapatması ve açılış (57)
+// ile kilit çakışması (40) hataları geçicidir, ret sayılmaz.
+func refusedByDB(err error) bool {
+	var pg *pgconn.PgError
+	if !errors.As(err, &pg) || len(pg.Code) < 2 {
+		return false
+	}
+	switch pg.Code[:2] {
+	case "08", "40", "53", "57":
+		return false
+	}
+	return true
 }
 
 func (s *Saver) write(c *store.Character) {

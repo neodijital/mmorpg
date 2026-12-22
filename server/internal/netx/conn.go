@@ -27,6 +27,7 @@ const (
 
 	sendQueueSize = 512
 	writeTimeout  = 10 * time.Second
+	burstSeconds  = 6
 )
 
 var ErrPacketTooLarge = errors.New("paket çok büyük")
@@ -182,13 +183,15 @@ func (c *Conn) writeLoop() {
 
 // ReadLoop paketleri okur ve her biri için handle'ı çağırır. idle süresince paket
 // gelmezse bağlantı kapanır (istemci düzenli Ping göndermelidir).
-// maxPerSecond > 0 ise saniyede bundan fazla paket gönderen istemci atılır.
+// maxPerSecond > 0 ise ortalama bundan hızlı paket gönderen istemci atılır (burstSeconds saniyelik birikme payıyla).
 func (c *Conn) ReadLoop(idle time.Duration, maxPerSecond int, handle func(*pb.Envelope) error) error {
 	defer c.Close()
 	r := bufio.NewReaderSize(c.nc, 16*1024)
 	var buf []byte
-	windowStart := time.Now()
-	count := 0
+	// Paket sınırı biriken haktır: mobil bağlantı birkaç saniye takılınca bekleyen paketler birlikte gelir, oyuncu
+	// bunun için atılmaz. Ortalama yine saniyede maxPerSecond'ı geçemez.
+	credit := float64(maxPerSecond * burstSeconds)
+	last := time.Now()
 	for {
 		if idle > 0 {
 			_ = c.nc.SetReadDeadline(time.Now().Add(idle))
@@ -200,11 +203,9 @@ func (c *Conn) ReadLoop(idle time.Duration, maxPerSecond int, handle func(*pb.En
 		}
 		if maxPerSecond > 0 {
 			now := time.Now()
-			if now.Sub(windowStart) >= time.Second {
-				windowStart, count = now, 0
-			}
-			count++
-			if count > maxPerSecond {
+			credit = min(credit+now.Sub(last).Seconds()*float64(maxPerSecond), float64(maxPerSecond*burstSeconds))
+			last = now
+			if credit--; credit < 0 {
 				return errors.New("paket sınırı aşıldı")
 			}
 		}

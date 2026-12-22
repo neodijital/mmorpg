@@ -62,7 +62,9 @@ public partial class HudTouch : Control
                         return;
                     }
                 GetViewport().GuiReleaseFocus(); // oyun alanına dokununca sohbet klavyesi kapansın
-                bool inStickZone = local.Position.X < Size.X * JoystickWidth && local.Position.Y > Size.Y * (1 - JoystickHeight);
+                // Sohbet açıkken joystick yukarı kayar; çizili dairesinin üst yarısı bölgenin dışında kalıyordu.
+                bool inStickZone = local.Position.X < Size.X * JoystickWidth && local.Position.Y > Size.Y * (1 - JoystickHeight)
+                    || Joystick.Ustunde(local.Position);
                 var pc = PlayerCombat.Instance;
                 if (inStickZone && !Joystick.Engaged) Joystick.Begin(t.Index, local.Position);
                 else if (pc?.Aiming != null && _aimTouch < 0 && _camTouches.Count == 0 && pc.AimAt(t.Position))
@@ -151,14 +153,26 @@ public partial class HudTouch : Control
         return a.DistanceTo(it.Current);
     }
 
+    /// Parmakların kalktığı buraya ulaşmayacak (mesaj kutusu açıldı, uygulama arkaya atıldı): hepsi kalkmış sayılır.
+    /// Yoksa karakter kendi kendine yürümeyi sürdürür, kamera da tek parmakla dönmek yerine yakınlaşırdı.
+    void HepsiniBirak()
+    {
+        _camTouches.Clear();
+        _tapStart.Clear();
+        foreach (var b in Buttons) b.CancelHold();
+        _aimTouch = -1;
+    }
+
+    public override void _Process(double delta)
+    {
+        if (!(GameUI.Instance?.ModalOpen ?? false) && !FotoModu.Acik) return;
+        if (Joystick.Engaged) Joystick.Release();
+        if (_camTouches.Count > 0 || _aimTouch >= 0) HepsiniBirak();
+    }
+
     public override void _Notification(int what)
     {
-        if (what == NotificationVisibilityChanged && !IsVisibleInTree())
-        {
-            _camTouches.Clear();
-            _tapStart.Clear();
-            foreach (var b in Buttons) b.CancelHold();
-            _aimTouch = -1;
-        }
+        if (what == NotificationVisibilityChanged && !IsVisibleInTree()) HepsiniBirak();
+        if (what == NotificationApplicationPaused || what == NotificationApplicationFocusOut) HepsiniBirak();
     }
 }
