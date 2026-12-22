@@ -31,7 +31,7 @@
 //   --silahlar: sunucusuz; 4 sınıf × 2 ırk karakterin elinde geçici modelli silahlar (ozel_*, eşyanın rengine boyalı):
 //               durma, saldırı, yakın planlar ve standart silahın boyanmış hali
 //   --yaylar: sunucusuz; Okçu yolunun 13 Tripo yayı (0.132.5) ve kıyas için yer tutucu, Çeviklerin elinde
-//   --tripo-silahlar [--sira=0..8]: sunucusuz; 0.154.0'da gelen 30, 0.155.0'da gelen 20 (sıra 5-8) Tripo silahı sınıfların elinde (kılıç, hançer, asa, topuz, gürz)
+//   --tripo-silahlar [--sira=0..8]: sunucusuz; 0.154.0'da gelen 30, 0.156.0'da gelen 20 (sıra 5-8) Tripo silahı sınıfların elinde (kılıç, hançer, asa, topuz, gürz)
 //   --yeni-silahlar: sunucusuz; kendi renkli Meshy silahları (kilic_*, hancer_*, asa_*, topuz_*, balta_*, pala) sınıfların elinde
 //   --skill-zamanlama: sunucusuz; skill klibinin vuruş anı (CharacterView.VurusAni), aynı kullanımda tekrar istenince
 //                (tuş, "skill başladı" haberi, vuruş) klibin baştan başlamaması, Kalkan Duruşu blok klibi (0.122.0),
@@ -3903,7 +3903,7 @@ public partial class DevAutomation : Node
         }, "yay2_", false);
     }
 
-    /// --tripo-silahlar: 0.154.0'da gelen 30 Tripo silahı (kılıç, hançer, asa, Zekâ topuzu, gürz; sıra 0-4) ve 0.155.0'da gelen
+    /// --tripo-silahlar: 0.154.0'da gelen 30 Tripo silahı (kılıç, hançer, asa, Zekâ topuzu, gürz; sıra 0-4) ve 0.156.0'da gelen
     /// 20 kutu/boss/çark unique silahı (kılıç, hançer, asa, topuz + gürz; sıra 5-8). --sira=0..8: yalnız o sıra.
     async Task TripoWeaponLineup()
     {

@@ -84,28 +84,28 @@
 | `efsane_akinci_yayi` | Dragonlord Bow | Çevik | yay | 60 | unique | `yay_dragonlord` | var | gerçek | 3B |
 | `efsane_kam_silahi` | Dragonlord Staff | Büyücü | asa | 60 | unique | `asa_dragonlord` | var | gerçek | 3B |
 | `efsane_otaci_silahi` | Dragonlord Scepter | Sağlıkçı | topuz | 60 | unique | `topuz_dragonlord` | var | gerçek | 3B |
-| `safir_kilic` | Sapphire Edge | Savaşçı | kilic | 15 | unique | `ozel_kilic` | var | gerçek | 3B |
-| `yakut_ejder_kilici` | Ruby Drake | Savaşçı | kilic | 20 | unique | `ozel_kilic` | var | gerçek | 3B |
-| `gul_dikeni_kilici` | Rosethorn | Savaşçı | kilic | 25 | unique | `ozel_kilic` | var | gerçek | 3B |
-| `bordo_firtina_kilici` | Crimson Storm | Savaşçı | kilic | 30 | unique | `ozel_kilic` | var | gerçek | 3B |
-| `zumrut_dis_hancer` | Emerald Fang | Çevik | hancer | 15 | unique | `ozel_hancer` | var | gerçek | 3B |
-| `gece_gulu_hanceri` | Nightrose | Çevik | hancer | 20 | unique | `ozel_hancer` | var | gerçek | 3B |
-| `buz_kesen_hancer` | Frostbite | Çevik | hancer | 25 | unique | `ozel_hancer` | var | gerçek | 3B |
-| `kan_pencesi_hancer` | Bloodclaw | Çevik | hancer | 30 | unique | `ozel_hancer` | var | gerçek | 3B |
-| `gul_kristali_asasi` | Rose Crystal | Büyücü | asa | 15 | unique | `ozel_asa` | var | gerçek | 3B |
-| `buzul_asasi` | Glacius | Büyücü | asa | 20 | unique | `ozel_asa` | var | gerçek | 3B |
-| `alev_asasi` | Flamecaller | Büyücü | asa | 25 | unique | `ozel_asa` | var | gerçek | 3B |
-| `zumrut_yildiz_asasi` | Emerald Star | Büyücü | asa | 30 | unique | `ozel_asa` | var | gerçek | 3B |
-| `yaprak_topuzu` | Verdant | Sağlıkçı | topuz | 15 | unique | `ozel_topuz` | var | gerçek | 3B |
-| `gul_isigi_topuzu` | Roselight | Sağlıkçı | topuz | 20 | unique | `ozel_topuz` | var | gerçek | 3B |
-| `gok_topuzu` | Skyhammer | Sağlıkçı | topuz | 25 | unique | `ozel_topuz` | var | gerçek | 3B |
-| `bordo_kutsal_topuz` | Crimson Saint | Sağlıkçı | topuz | 30 | unique | `ozel_topuz` | var | gerçek | 3B |
-| `cark_kilici` | Fortune Blade | Savaşçı | kilic | 60 | unique | `ozel_kilic` | var | gerçek | 3B |
+| `safir_kilic` | Sapphire Edge | Savaşçı | kilic | 15 | unique | `kilic_safir` | var | gerçek | 3B |
+| `yakut_ejder_kilici` | Ruby Drake | Savaşçı | kilic | 20 | unique | `kilic_yakut` | var | gerçek | 3B |
+| `gul_dikeni_kilici` | Rosethorn | Savaşçı | kilic | 25 | unique | `kilic_gul` | var | gerçek | 3B |
+| `bordo_firtina_kilici` | Crimson Storm | Savaşçı | kilic | 30 | unique | `kilic_firtina` | var | gerçek | 3B |
+| `zumrut_dis_hancer` | Emerald Fang | Çevik | hancer | 15 | unique | `hancer_zumrut` | var | gerçek | 3B |
+| `gece_gulu_hanceri` | Nightrose | Çevik | hancer | 20 | unique | `hancer_gece_gulu` | var | gerçek | 3B |
+| `buz_kesen_hancer` | Frostbite | Çevik | hancer | 25 | unique | `hancer_buz_kesen` | var | gerçek | 3B |
+| `kan_pencesi_hancer` | Bloodclaw | Çevik | hancer | 30 | unique | `hancer_kan` | var | gerçek | 3B |
+| `gul_kristali_asasi` | Rose Crystal | Büyücü | asa | 15 | unique | `asa_gul` | var | gerçek | 3B |
+| `buzul_asasi` | Glacius | Büyücü | asa | 20 | unique | `asa_buzul` | var | gerçek | 3B |
+| `alev_asasi` | Flamecaller | Büyücü | asa | 25 | unique | `asa_alev` | var | gerçek | 3B |
+| `zumrut_yildiz_asasi` | Emerald Star | Büyücü | asa | 30 | unique | `asa_zumrut` | var | gerçek | 3B |
+| `yaprak_topuzu` | Verdant | Sağlıkçı | topuz | 15 | unique | `topuz_yaprak` | var | gerçek | 3B |
+| `gul_isigi_topuzu` | Roselight | Sağlıkçı | topuz | 20 | unique | `topuz_gul` | var | gerçek | 3B |
+| `gok_topuzu` | Skyhammer | Sağlıkçı | topuz | 25 | unique | `topuz_gok` | var | gerçek | 3B |
+| `bordo_kutsal_topuz` | Crimson Saint | Sağlıkçı | topuz | 30 | unique | `topuz_bordo` | var | gerçek | 3B |
+| `cark_kilici` | Fortune Blade | Savaşçı | kilic | 60 | unique | `kilic_cark` | var | gerçek | 3B |
 | `cark_hanceri` | Fortune Fang | Çevik | hancer | 60 | unique | `hancer_kor` | var | gerçek | 3B |
 | `cark_yayi` | Fortune Bow | Çevik | yay | 60 | unique | `yay_cark` | var | gerçek | 3B |
-| `cark_asasi` | Fortune Staff | Büyücü | asa | 60 | unique | `ozel_asa` | var | gerçek | 3B |
-| `cark_topuzu` | Fortune Scepter | Sağlıkçı | topuz | 60 | unique | `ozel_topuz` | var | gerçek | 3B |
-| `cark_gurzu` | Fortune Mace | Sağlıkçı | gurz | 60 | unique | `ozel_gurz` | var | gerçek | 3B |
+| `cark_asasi` | Fortune Staff | Büyücü | asa | 60 | unique | `asa_cark` | var | gerçek | 3B |
+| `cark_topuzu` | Fortune Scepter | Sağlıkçı | topuz | 60 | unique | `topuz_cark` | var | gerçek | 3B |
+| `cark_gurzu` | Fortune Mace | Sağlıkçı | gurz | 60 | unique | `gurz_cark` | var | gerçek | 3B |
 
 ## Özet
 

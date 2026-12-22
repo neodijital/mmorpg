@@ -151,7 +151,7 @@ Sonra `--import`; çıkan `.jpg.import` dosyalarında `compress/mode=2`, `mipmap
 gaps" yaz; yine de kimi silah ters ya da eksik gelir, bozukları tek bir telafi sayfasında topla.
 
 Topuz başı tek yüzlü geldiyse (arkası düz) `silah_ekle.py`'den önce `python tools/meshy/silah_aynala.py -- cikti/topuz_gul.glb`:
-ön yüzü arkaya aynalar (0.155.0; Verdant, Roselight, Skyhammer, Crimson Saint böyle yapıldı).
+ön yüzü arkaya aynalar (0.156.0; Verdant, Roselight, Skyhammer, Crimson Saint böyle yapıldı).
 
 ## Ağaç ve çimen (`cards.py`)
 
