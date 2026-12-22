@@ -14,7 +14,8 @@ import (
 // (bkz. join) iki karakter aynı bankayı aynı anda değiştiremez.
 
 // bankFor, hesabın bankası. Bellekte yoksa girişte veritabanından okunan JSON'dan kurulur.
-func (w *World) bankFor(accountID int64, saved []byte) *Inventory {
+// sinif: girişteki karakterin sınıf kodu (kalkan zırhların göçü için; bellekteki banka yeniden kurulmaz).
+func (w *World) bankFor(accountID int64, sinif string, saved []byte) *Inventory {
 	if b := w.banks[accountID]; b != nil {
 		return b
 	}
@@ -25,7 +26,7 @@ func (w *World) bankFor(accountID int64, saved []byte) *Inventory {
 		b = NewInventory(size)
 	} else {
 		var dropped []string
-		b, _, dropped = LoadInventory(d, size, saved, []byte("{}"))
+		b, _, dropped = LoadInventory(d, size, sinif, saved, []byte("{}"))
 		if len(dropped) > 0 {
 			w.log.Warn("veri dosyasında olmayan eşyalar bankadan düştü", "hesap", accountID, "esyalar", dropped)
 		}
@@ -62,7 +63,7 @@ func (w *World) handleBankOpen(p *Player) {
 		return
 	}
 	if p.conn != nil {
-		p.conn.Send(w.bankStateMsg(w.bankFor(p.char.AccountID, nil)))
+		p.conn.Send(w.bankStateMsg(w.bankFor(p.char.AccountID, "", nil)))
 	}
 }
 
@@ -83,7 +84,7 @@ func (w *World) handleBankDeposit(p *Player, req *pb.BankDepositRequest) {
 	if !w.bankReady(p) {
 		return
 	}
-	b := w.bankFor(p.char.AccountID, nil)
+	b := w.bankFor(p.char.AccountID, "", nil)
 	if msg := w.transfer(p.inv, int(req.Slot), b, int(req.To), int(req.Count)); msg != "" {
 		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, msg)
 		return
@@ -95,7 +96,7 @@ func (w *World) handleBankWithdraw(p *Player, req *pb.BankWithdrawRequest) {
 	if !w.bankReady(p) {
 		return
 	}
-	b := w.bankFor(p.char.AccountID, nil)
+	b := w.bankFor(p.char.AccountID, "", nil)
 	if msg := w.transfer(b, int(req.Slot), p.inv, int(req.To), int(req.Count)); msg != "" {
 		w.sendError(p, pb.ResultCode_ERR_INVENTORY_FULL, msg)
 		return
@@ -107,7 +108,7 @@ func (w *World) handleBankMove(p *Player, req *pb.BankMoveRequest) {
 	if !w.bankReady(p) {
 		return
 	}
-	b := w.bankFor(p.char.AccountID, nil)
+	b := w.bankFor(p.char.AccountID, "", nil)
 	if req.To < 0 {
 		return
 	}

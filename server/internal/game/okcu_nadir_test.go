@@ -110,12 +110,12 @@ func TestRareBowDrops(t *testing.T) {
 			}
 		}
 	}
-	// havuz → (hançer, eski toplam)
+	// havuz → (hançer, eski toplam); Çayırlar ve Kanyon 23.12.2026: kalkan nadir zırhlarla 40 → 20, 70 → 60
 	pools := map[string]struct {
 		dagger string
 		total  float64
 	}{
-		"nadir_cayirlar": {"haydut_hanceri", 40}, "nadir_kanyon": {"akrep_ignesi_hancer", 70},
+		"nadir_cayirlar": {"haydut_hanceri", 20}, "nadir_kanyon": {"akrep_ignesi_hancer", 60},
 		"nadir_kul": {"kara_cam_hanceri", 220}, "unique_k3": {"akinci_hanceri", 270},
 		"unique_kahraman_3": {"kahraman_akinci_silahi", 200}, "unique_efsane_3": {"efsane_akinci_silahi", 200},
 	}

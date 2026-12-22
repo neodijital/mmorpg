@@ -457,57 +457,6 @@ model_ikonu:
   # Zırhlar
   kumas_zirh:          { taban: cevik_plaka,    sinif: cevik,    renk: "#a08060" }
   kumas_cubbe:         { taban: buyucu_deri,    sinif: buyucu,   renk: "#8070a0" }
-  deri_zirh:           { taban: cevik_plaka,    sinif: cevik,    renk: "#8b5a2b" }
-  buyulu_cubbe:        { taban: buyucu_deri,    sinif: buyucu,   renk: "#6040a0" }
-  zincir_zirh:         { taban: kara_plaka,     sinif: savasci,  renk: "#5c5c66" }
-  golge_yelegi:        { taban: cevik_plaka,    sinif: cevik,    renk: "#4a4a66" }
-  bilge_cubbesi:       { taban: buyucu_deri,    sinif: buyucu,   renk: "#4050c0" }
-  kurt_postu_zirh:     { taban: cevik_plaka,    sinif: cevik,    renk: "#a0a0a0" }
-  tas_kalkan_zirhi:    { taban: kara_plaka,     sinif: savasci,  renk: "#7d7d70" }
-  suru_lideri_postu:   { taban: cevik_plaka,    sinif: cevik,    renk: "#9a9aa6" }
-  kara_ayi_postu:      { taban: kara_plaka,     sinif: savasci,  renk: "#5a4030" }
-  agac_kabugu_zirh:    { taban: saglikci_pullu, sinif: saglikci, renk: "#8a6a40" }
-  zombi_bezi_cubbe:    { taban: buyucu_deri,    sinif: buyucu,   renk: "#7a8a60" }
-  yilan_derisi_yelek:  { taban: cevik_plaka,    sinif: cevik,    renk: "#5a9a50" }
-  sis_cubbesi:         { taban: saglikci_pullu, sinif: saglikci, renk: "#a8b8c8" }
-  akrep_kabugu_zirh:   { taban: kara_plaka,     sinif: savasci,  renk: "#b05a30" }
-  semender_pulu_zirh:  { taban: kara_plaka,     sinif: savasci,  renk: "#c04a2a" }
-  magma_kabugu_zirh:   { taban: saglikci_pullu, sinif: saglikci, renk: "#a03a1a" }
-  kara_cam_yelek:      { taban: cevik_plaka,    sinif: cevik,    renk: "#3a3048" }
-  komutan_plaka_zirhi: { taban: kara_plaka,     sinif: savasci,  renk: "#c8a050" }
-  alev_cubbesi:        { taban: buyucu_deri,    sinif: buyucu,   renk: "#e05020" }
-  general_yelegi:      { taban: cevik_plaka,    sinif: cevik,    renk: "#7a2a3a" }
   # Kasklar
-  deri_kask:           { taban: cevik_plaka,    sinif: cevik,    renk: "#8b5a2b" }
-  demir_kask:          { taban: kara_plaka,     sinif: savasci,  renk: "#5c5c66" }
-  tepegoz_migferi:     { taban: kara_plaka,     sinif: savasci,  renk: "#c08030" }
-  tilki_kurku_baslik:  { taban: cevik_plaka,    sinif: cevik,    renk: "#e07a30" }
-  saman_basligi:       { taban: buyucu_deri,    sinif: buyucu,   renk: "#7a6a50" }
-  goblin_krali_taci:   { taban: kara_plaka,     sinif: savasci,  renk: "#b0b040" }
-  akbaba_tuyu_baslik:  { taban: cevik_plaka,    sinif: cevik,    renk: "#8a7060" }
-  savas_beyi_migferi:  { taban: kara_plaka,     sinif: savasci,  renk: "#a04030" }
-  ustabasi_migferi:    { taban: kara_plaka,     sinif: savasci,  renk: "#8a7a60" }
-  kul_cadisi_sapkasi:  { taban: buyucu_deri,    sinif: buyucu,   renk: "#5a5560" }
-  kor_taci:            { taban: buyucu_deri,    sinif: buyucu,   renk: "#e06a20" }
-  kor_migferi:         { taban: kara_plaka,     sinif: savasci,  renk: "#d05a20" }
-  alev_tuyu_baslik:    { taban: cevik_plaka,    sinif: cevik,    renk: "#e08a30" }
   # Eldivenler (Büyücü/Sağlıkçı Gümüş setinde eldiven modeli yok: Savaşçı/Çevik tabanı)
-  deri_eldiven:        { taban: cevik_plaka,    sinif: cevik,    renk: "#8b5a2b" }
-  demir_eldiven:       { taban: kara_plaka,     sinif: savasci,  renk: "#5c5c66" }
-  domuz_derisi_eldiven: { taban: cevik_plaka,   sinif: cevik,    renk: "#c08040" }
-  ag_eldiven:          { taban: cevik_plaka,    sinif: cevik,    renk: "#e0e0e0" }
-  ayi_pencesi_eldiven: { taban: kara_plaka,     sinif: savasci,  renk: "#8a6040" }
-  okcu_eldiveni:       { taban: cevik_plaka,    sinif: cevik,    renk: "#b08050" }
-  kertenkele_pulu_eldiven: { taban: cevik_plaka, sinif: cevik,   renk: "#6aa050" }
-  ork_deri_eldiven:    { taban: cevik_plaka,    sinif: cevik,    renk: "#6a7a40" }
-  semender_derisi_eldiven: { taban: cevik_plaka, sinif: cevik,   renk: "#c04a2a" }
-  alev_oku_eldiveni:   { taban: cevik_plaka,    sinif: cevik,    renk: "#e06a20" }
-  yavru_pulu_eldiven:  { taban: kara_plaka,     sinif: savasci,  renk: "#b04030" }
   # Çizmeler
-  deri_cizme:          { taban: cevik_plaka,    sinif: cevik,    renk: "#8b5a2b" }
-  demir_cizme:         { taban: kara_plaka,     sinif: savasci,  renk: "#5c5c66" }
-  tavsan_kurku_cizme:  { taban: cevik_plaka,    sinif: cevik,    renk: "#ece6da" }
-  kurbaga_derisi_cizme: { taban: cevik_plaka,   sinif: cevik,    renk: "#5aa050" }
-  solucan_derisi_cizme: { taban: cevik_plaka,   sinif: cevik,    renk: "#c07a80" }
-  kul_postu_cizme:     { taban: cevik_plaka,    sinif: cevik,    renk: "#6a6460" }
-  magma_derisi_cizme:  { taban: kara_plaka,     sinif: savasci,  renk: "#b03a1a" }

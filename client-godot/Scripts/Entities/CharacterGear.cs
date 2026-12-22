@@ -65,7 +65,30 @@ public partial class CharacterView
         public string Model = "";
         public int Plus;
         public readonly List<Node> Nodes = new List<Node>();
+        /// Kapalı eldiven/çizmenin (KapaliUzuv) örttüğü uzuvlar: altta kalan gövde ve zırh üçgenleri çizilmez.
+        public readonly List<Ortu> Ortuler = new List<Ortu>();
+        /// Kapalı kaskın (KapaliKask) altında kalan saç ve kulak: çizilmez, kaskın içinden taşmaz.
+        public BasOrtu? Bas;
+        /// Kapalı çizmelerin (KapaliUzuv) dizi ve ayak bileği, gövde mesh'inin uzayında; Nodes ile aynı sırada.
+        public readonly List<(Vector3 diz, Vector3 bilek)> Konc = new List<(Vector3, Vector3)>();
     }
+
+    /// Kaskın örttüğü baş bölgesi, kaskın kendi uzayında (metre, göz hizası 0): Ust'ten yukarısı ve yanlarda |x| > Yan olup
+    /// Alt'tan yukarıda kalan yer. Kaska: gövde mesh'inin uzayından kask uzayına.
+    record struct BasOrtu(string Model, Transform3D Kaska, float Ust, float Yan, float Alt);
+
+    /// Başı saran kasklar → (Ust, Yan, Alt).
+    static readonly Dictionary<string, (float ust, float yan, float alt)> KapaliKask = new Dictionary<string, (float, float, float)>
+    {
+        { "kask_kor", (0.05f, 0.085f, -0.10f) },
+        { "kask_demir_kubbe", (0.06f, 0.085f, -0.10f) },
+        { "kask_alev_tuyu", (0.045f, 0.085f, -0.05f) },
+        { "kask_kul_cadisi", (0.01f, 0.1f, -0.03f) },
+    };
+
+    /// Örtülen uzuv: üst kemik (baldır/önkol), alt kemikler (ayak ve parmak / el) ve üst kemikte örtünün başladığı yer
+    /// (0 = diz/dirsek, 1 = ayak bileği/bilek).
+    record struct Ortu(string Ust, string Alt, string Uc, float T);
 
     readonly Dictionary<EquipSlot, (string id, int plus)> _gearWant = new Dictionary<EquipSlot, (string, int)>();
     readonly Dictionary<EquipSlot, GearPiece> _gear = new Dictionary<EquipSlot, GearPiece>();
@@ -101,6 +124,7 @@ public partial class CharacterView
         _gearBody = null;
         _bodyMeshes.Clear();
         _bodyTrim = -1;
+        _bodyOrtu = "";
         _bodyOrig.Clear();
         _gearSkel = Model == null ? null : FindNode<Skeleton3D>(Model);
         if (_gearSkel == null) return;
@@ -179,6 +203,26 @@ public partial class CharacterView
         bool full = _gear.TryGetValue(EquipSlot.EquipArmor, out var armor) && armor.Nodes.Count > 0 &&
                     armor.Nodes[0] is MeshInstance3D { Skin: not null } am && !am.HasMeta(UstuneMeta);
         int mask = -1; // -1: gövde olduğu gibi; 0: gizli; diğer: yalnız bu bölgeler
+        var ortuler = new List<Ortu>();
+        foreach (var p in _gear.Values) ortuler.AddRange(p.Ortuler);
+        BasOrtu? bas = _gear.TryGetValue(EquipSlot.EquipHelmet, out var kask) ? kask.Bas : null;
+        // Uzun cübbenin altında yüksek çizmenin koncu kumaştan taşar: baldırın üst yarısı kesilir.
+        bool uzunEtek = full && armor.Nodes[0] is MeshInstance3D ea && UzunEtek(ea);
+        if (uzunEtek)
+            for (int i = 0; i < ortuler.Count; i++)
+                if (ortuler[i].Alt == "leftfoot" || ortuler[i].Alt == "rightfoot") ortuler[i] = ortuler[i] with { T = Mathf.Max(ortuler[i].T, EtekKonc) };
+        if (_gear.TryGetValue(EquipSlot.EquipBoots, out var cizme))
+            for (int i = 0; i < cizme.Konc.Count && i < cizme.Nodes.Count; i++)
+            {
+                if (cizme.Nodes[i] is not MeshInstance3D cm || !IsInstanceValid(cm)) continue;
+                if (!cm.HasMeta(AsilMeta)) cm.SetMeta(AsilMeta, cm.Mesh);
+                var asil = cm.GetMeta(AsilMeta).As<ArrayMesh>();
+                var (diz, bilek) = cizme.Konc[i];
+                var ab = bilek - diz;
+                cm.Mesh = !uzunEtek ? asil : UcgenEle(asil, (arr, verts) =>
+                    System.Array.ConvertAll(verts, v => (v - diz).Dot(ab) / ab.LengthSquared() < EtekKonc));
+            }
+        string ortuKey = string.Join(";", ortuler) + "|" + bas?.Model;
         if (full)
         {
             int setRegions = 0;
@@ -195,12 +239,15 @@ public partial class CharacterView
             }
             mask = (KeepHead | KeepHands | KeepFeet) & ~setRegions;
             int cut = mask;
+            // Kapalı eldiven/çizme takılıyken altından karakterin kendi eli/ayağı gösterilmez.
+            if (Kapali(EquipSlot.EquipGloves)) mask &= ~KeepHands;
+            if (Kapali(EquipSlot.EquipBoots)) mask &= ~KeepFeet;
             foreach (var n in armor.Nodes)
             {
                 if (n is not MeshInstance3D mi || !IsInstanceValid(mi) || mi.Skin == null) continue;
                 if (!mi.HasMeta(AsilMeta)) mi.SetMeta(AsilMeta, mi.Mesh);
                 var orig = mi.GetMeta(AsilMeta).As<ArrayMesh>();
-                if (orig != null) mi.Mesh = cut == 0 ? orig : TrimmedBody(orig, mi.Skin, _gearSkel, cut, true);
+                if (orig != null) mi.Mesh = Ortulu(cut == 0 ? orig : TrimmedBody(orig, mi.Skin, _gearSkel, cut, true), mi.Skin, ortuler);
             }
         }
         else
@@ -216,16 +263,215 @@ public partial class CharacterView
                 if (!Worn(EquipSlot.EquipBoots)) mask |= KeepFeet;
             }
         }
-        if (mask == _bodyTrim) return;
+        if (mask == _bodyTrim && ortuKey == _bodyOrtu) return;
         _bodyTrim = mask;
+        _bodyOrtu = ortuKey;
         foreach (var m in _bodyMeshes)
         {
             if (!IsInstanceValid(m)) continue;
             m.Visible = mask != 0;
             if (!_bodyOrig.TryGetValue(m, out var orig)) _bodyOrig[m] = orig = m.Mesh as ArrayMesh;
             if (orig == null || m.Skin == null) continue;
-            m.Mesh = mask <= 0 ? orig : TrimmedBody(orig, m.Skin, _gearSkel, mask);
+            m.Mesh = Ortulu(mask <= 0 ? orig : TrimmedBody(orig, m.Skin, _gearSkel, mask), m.Skin, ortuler, bas);
         }
+    }
+
+    bool Kapali(EquipSlot slot) => _gear.TryGetValue(slot, out var p) && p.Ortuler.Count > 0;
+
+    static readonly Dictionary<string, ArrayMesh> OrtuCache = new Dictionary<string, ArrayMesh>();
+
+    /// Mesh'in, kapalı eldiven, çizme ve kaskın örttüğü üçgenleri (üç köşesi de örtünün altında) atılmış kopyası.
+    ArrayMesh Ortulu(ArrayMesh orig, Skin skin, List<Ortu> ortuler, BasOrtu? bas = null)
+    {
+        if (orig == null || skin == null || (ortuler.Count == 0 && bas == null)) return orig;
+        string key = orig.GetInstanceId() + "|" + string.Join(";", ortuler) + "|" + bas?.Model;
+        if (OrtuCache.TryGetValue(key, out var cached)) return cached;
+        int n = skin.GetBindCount();
+        var ad = new string[n];
+        var yer = new Dictionary<string, Vector3>();
+        for (int i = 0; i < n; i++)
+        {
+            string name = skin.GetBindName(i);
+            int bi = skin.GetBindBone(i);
+            if (string.IsNullOrEmpty(name) && bi >= 0) name = _gearSkel.GetBoneName(bi);
+            ad[i] = Norm(name ?? "");
+            yer[ad[i]] = skin.GetBindPose(i).AffineInverse().Origin;
+        }
+        var ust = new (Vector3 a, Vector3 ab, float t)?[n]; // baldır/önkol: örtünün altı t'den sonra
+        var tam = new bool[n];                              // ayak, parmak, el: tamamı örtülü
+        foreach (var o in ortuler)
+            for (int i = 0; i < n; i++)
+            {
+                if (ad[i] == o.Ust && yer.TryGetValue(o.Alt, out var b)) ust[i] = (yer[o.Ust], b - yer[o.Ust], o.T);
+                else if (ad[i] == o.Alt || ad[i] == o.Uc) tam[i] = true;
+            }
+        var mesh = UcgenEle(orig, (arr, verts) =>
+        {
+            var ortuk = new bool[verts.Length];
+            var bv = arr[(int)Mesh.ArrayType.Bones];
+            var wv = arr[(int)Mesh.ArrayType.Weights];
+            if (bv.VariantType != Variant.Type.PackedInt32Array || wv.VariantType != Variant.Type.PackedFloat32Array) return ortuk;
+            var bo = bv.AsInt32Array();
+            var w = wv.AsFloat32Array();
+            int per = bo.Length / verts.Length;
+            for (int v = 0; v < verts.Length; v++)
+            {
+                if (bas is { } bb)
+                {
+                    var q = bb.Kaska * verts[v];
+                    if (q.Y > bb.Ust || (q.Y > bb.Alt && Mathf.Abs(q.X) > bb.Yan && Mathf.Abs(q.X) < 0.2f && Mathf.Abs(q.Z) < 0.2f))
+                    {
+                        ortuk[v] = true;
+                        continue;
+                    }
+                }
+                int best = 0;
+                for (int k = 1; k < per; k++) if (w[v * per + k] > w[v * per + best]) best = k;
+                int bind = bo[v * per + best];
+                if (bind < 0 || bind >= n) continue;
+                ortuk[v] = tam[bind] || (ust[bind] is var (a, ab, t) && (verts[v] - a).Dot(ab) / ab.LengthSquared() > t);
+            }
+            return ortuk;
+        });
+        OrtuCache[key] = mesh;
+        return mesh;
+    }
+
+    /// Mesh'in, üç köşesi de sec'te işaretli üçgenleri atılmış kopyası (yüzey sırası, malzeme ve ağırlıklar aynı kalır).
+    static ArrayMesh UcgenEle(ArrayMesh orig, System.Func<Godot.Collections.Array, Vector3[], bool[]> sec)
+    {
+        var mesh = new ArrayMesh();
+        for (int b = 0; b < orig.GetBlendShapeCount(); b++) mesh.AddBlendShape(orig.GetBlendShapeName(b));
+        mesh.BlendShapeMode = orig.BlendShapeMode;
+        for (int s = 0; s < orig.GetSurfaceCount(); s++)
+        {
+            var arr = orig.SurfaceGetArrays(s);
+            var verts = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+            var iv = arr[(int)Mesh.ArrayType.Index];
+            if (iv.VariantType == Variant.Type.PackedInt32Array && verts.Length > 0)
+            {
+                var at = sec(arr, verts);
+                var idx = iv.AsInt32Array();
+                var kept = new List<int>(idx.Length);
+                for (int q = 0; q + 2 < idx.Length; q += 3)
+                    if (!(at[idx[q]] && at[idx[q + 1]] && at[idx[q + 2]]))
+                    {
+                        kept.Add(idx[q]); kept.Add(idx[q + 1]); kept.Add(idx[q + 2]);
+                    }
+                if (kept.Count == 0) { kept.Add(0); kept.Add(0); kept.Add(0); }   // yüzey sırası (malzemeler) bozulmasın
+                arr[(int)Mesh.ArrayType.Index] = kept.ToArray();
+            }
+            var shapes = new Godot.Collections.Array<Godot.Collections.Array>();
+            foreach (var sh in orig.SurfaceGetBlendShapeArrays(s)) shapes.Add(sh);
+            var flags = (Mesh.ArrayFormat)((long)orig.SurfaceGetFormat(s) & (long)Mesh.ArrayFormat.FlagUse8BoneWeights);
+            mesh.AddSurfaceFromArrays(orig.SurfaceGetPrimitiveType(s), arr, shapes, null, flags);
+            mesh.SurfaceSetMaterial(s, orig.SurfaceGetMaterial(s));
+        }
+        return mesh;
+    }
+
+    /// Uzun cübbe altında çizmenin göründüğü yer: baldırın bu oranından (0 = diz, 1 = bilek) aşağısı.
+    const float EtekKonc = 0.55f;
+    static readonly Dictionary<ulong, bool> EtekCache = new Dictionary<ulong, bool>();
+
+    /// Tam zırh diz altına inen cübbe mi: bacağın dışında kalan etek köşelerinden (kalça ya da uyluk kemiğine bağlı) yeterince
+    /// çoğu dizin belirgin altında. Yalnız ortadan sarkan önlük (iki bacağın arası) sayılmaz.
+    bool UzunEtek(MeshInstance3D zirh)
+    {
+        var asil = (zirh.HasMeta(AsilMeta) ? zirh.GetMeta(AsilMeta).As<ArrayMesh>() : null) ?? zirh.Mesh as ArrayMesh;
+        if (asil == null || zirh.Skin == null) return false;
+        if (EtekCache.TryGetValue(asil.GetInstanceId(), out bool uzun)) return uzun;
+        int n = zirh.Skin.GetBindCount();
+        var etek = new bool[n];
+        Vector3 diz = default, bilek = default;
+        for (int i = 0; i < n; i++)
+        {
+            string name = zirh.Skin.GetBindName(i);
+            int bi = zirh.Skin.GetBindBone(i);
+            if (string.IsNullOrEmpty(name) && bi >= 0) name = _gearSkel.GetBoneName(bi);
+            name = Norm(name ?? "");
+            etek[i] = name is "hips" or "leftupleg" or "rightupleg";
+            var yer = zirh.Skin.GetBindPose(i).AffineInverse().Origin;
+            if (name == "leftleg") diz = yer;
+            if (name == "leftfoot") bilek = yer;
+        }
+        var baldir = bilek - diz;
+        int say = 0;
+        if (baldir.LengthSquared() > 1e-10f)
+            for (int s = 0; s < asil.GetSurfaceCount(); s++)
+            {
+                var arr = asil.SurfaceGetArrays(s);
+                var verts = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+                var bo = arr[(int)Mesh.ArrayType.Bones].AsInt32Array();
+                var w = arr[(int)Mesh.ArrayType.Weights].AsFloat32Array();
+                if (verts.Length == 0 || bo.Length == 0) continue;
+                int per = bo.Length / verts.Length;
+                for (int v = 0; v < verts.Length; v++)
+                {
+                    int best = 0;
+                    for (int k = 1; k < per; k++) if (w[v * per + k] > w[v * per + best]) best = k;
+                    int bind = bo[v * per + best];
+                    if (bind < 0 || bind >= n || !etek[bind]) continue;
+                    if (Mathf.Abs(verts[v].X) > Mathf.Abs(diz.X) && (verts[v] - diz).Dot(baldir) / baldir.LengthSquared() > 0.25f) say++;
+                }
+            }
+        EtekCache[asil.GetInstanceId()] = uzun = say > 100;
+        return uzun;
+    }
+
+    /// Kapalı eldiven/çizmeyi uzva oturtan kaydırma. Modelin koncu düz durur, baldır ve önkol ise dinlenme pozunda eğiktir:
+    /// koncun her yükseklikteki ortası, kemiğin o yükseklikteki yerine kaydırılır (bilekte yumuşak geçişle; el ve ayak yerinde
+    /// kalır). yon: koncun uzandığı yön (mesh uzayı). Dönen T: örtünün üst kemikte başladığı yer (Ortu.T).
+    static (System.Func<Vector3, Vector3> kaydir, float t) OturtUzva(Node3D root, Transform3D xf, Vector3 yon, float unit,
+        List<(string bone, Transform3D bind, Vector3 a, Vector3 b)> chain)
+    {
+        const int Dilim = 12;
+        Vector3 ustEklem = chain[0].a, altEklem = chain[1].a, uzuv = ustEklem - altEklem;
+        float boy = uzuv.Dot(yon);
+        var e1 = yon.Cross(Mathf.Abs(yon.Y) < 0.9f ? Vector3.Up : Vector3.Right).Normalized();
+        var e2 = yon.Cross(e1).Normalized();
+        var pts = new List<Vector3>();
+        float hMax = 0;
+        foreach (var src in MeshesUnder(root))
+        {
+            if (src.Mesh == null) continue;
+            var nodeXf = xf * RelativeTo(src, root);
+            for (int si = 0; si < src.Mesh.GetSurfaceCount(); si++)
+                foreach (var v in src.Mesh.SurfaceGetArrays(si)[(int)Mesh.ArrayType.Vertex].AsVector3Array())
+                {
+                    var p = nodeXf * v - altEklem;
+                    var q = new Vector3(p.Dot(yon), p.Dot(e1), p.Dot(e2));
+                    pts.Add(q);
+                    hMax = Mathf.Max(hMax, q.X);
+                }
+        }
+        if (boy <= 1e-5f || hMax <= 1e-5f) return (null, 1f);
+        // Koncun ortası: her dilimde köşelerin kutusunun ortası; boş dilim komşusundan alır, sonra komşularla yumuşatılır.
+        var mn = new Vector2[Dilim]; var mx = new Vector2[Dilim]; var dolu = new bool[Dilim];
+        foreach (var q in pts)
+        {
+            if (q.X < 0) continue;
+            int k = Mathf.Min((int)(q.X / hMax * Dilim), Dilim - 1);
+            var c = new Vector2(q.Y, q.Z);
+            (mn[k], mx[k]) = dolu[k] ? (mn[k].Min(c), mx[k].Max(c)) : (c, c);
+            dolu[k] = true;
+        }
+        var orta = new Vector2[Dilim];
+        for (int k = 0; k < Dilim; k++) orta[k] = dolu[k] ? (mn[k] + mx[k]) * 0.5f : k > 0 ? orta[k - 1] : Vector2.Zero;
+        var yum = new Vector2[Dilim];
+        for (int k = 0; k < Dilim; k++) yum[k] = (orta[Mathf.Max(k - 1, 0)] + orta[k] * 2 + orta[Mathf.Min(k + 1, Dilim - 1)]) / 4;
+        Vector3 Kaydir(Vector3 p)
+        {
+            float h = (p - altEklem).Dot(yon);
+            float g = Mathf.SmoothStep(-0.07f * unit, 0.03f * unit, h);
+            if (g <= 0) return p;
+            float hh = Mathf.Max(h, 0), kf = Mathf.Clamp(hh / hMax * Dilim - 0.5f, 0, Dilim - 1);
+            int k0 = (int)kf, k1 = Mathf.Min(k0 + 1, Dilim - 1);
+            var c = yum[k0].Lerp(yum[k1], kf - k0);
+            var u = uzuv * (hh / boy);
+            return p + (e1 * (u.Dot(e1) - c.X) + e2 * (u.Dot(e2) - c.Y)) * g;
+        }
+        return (Kaydir, Mathf.Clamp(1 - (hMax - 0.04f * unit) / boy, 0, 1));
     }
 
     /// İki giyim modeli aynı setten mi: tür önekinden (zirh_, kask_, eldiven_, cizme_) sonraki ad aynı.
@@ -240,13 +486,26 @@ public partial class CharacterView
 
     /// Yalnız zırhı olan (miğfer/eldiven/çizme eşyası olmayan) unique setler: yuva boşken zırhın kendi
     /// eldiven ve çizmesi görünür; başka bir eldiven/çizme takılınca o bölge kesilir. Baş her zaman karakterin.
-    public static readonly HashSet<string> OwnExtremities = new HashSet<string> { "zirh_valor", "zirh_titan", "zirh_dragonlord" };
+    public static readonly HashSet<string> OwnExtremities = new HashSet<string>
+    {
+        "zirh_valor", "zirh_titan", "zirh_dragonlord",
+        "zirh_komutan", "zirh_akrep", "zirh_kara_cam", "zirh_alev", "zirh_magma", // set dışı nadir gövdeler (23.12.2026)
+    };
 
     /// Kendi iç giysisiyle gelen (gövdeyi baştan ayağa saran) parçalı zırhlar.
     static readonly HashSet<string> CoversBody = new HashSet<string> { "zirh_kara_plaka" };
 
+    /// Eli ya da ayağı tamamen saran eldiven ve çizmeler: koninin ekseni karakterin önkoluna/baldırına oturtulur (OturtUzva)
+    /// ve altında kalan el, ayak, kendi giysisi ya da zırh parçası çizilmez (içinden taşmaz).
+    static readonly HashSet<string> KapaliUzuv = new HashSet<string>
+    {
+        "eldiven_ork_deri", "eldiven_semender", "eldiven_alev_oku", "eldiven_yavru_pulu", "eldiven_kertenkele",
+        "cizme_kurbaga", "cizme_solucan", "cizme_kul_postu", "cizme_magma_derisi", "cizme_tavsan",
+    };
+
     const int KeepHead = 1, KeepHands = 2, KeepFeet = 4;
     int _bodyTrim = -1;
+    string _bodyOrtu = "";
     readonly Dictionary<MeshInstance3D, ArrayMesh> _bodyOrig = new Dictionary<MeshInstance3D, ArrayMesh>();
     static readonly Dictionary<(ulong, int), ArrayMesh> TrimCache = new Dictionary<(ulong, int), ArrayMesh>();
 
@@ -379,7 +638,16 @@ public partial class CharacterView
             {
                 var local = new Transform3D(Basis.Identity.Scaled(Vector3.One * fit.Item2), fit.Item1);
                 if (socks.Count == 2 && i == 0) local = new Transform3D(Basis.Identity.Scaled(new Vector3(-1, 1, 1)), Vector3.Zero) * local;
-                var mi = SkinToChain(inst, socks[i].Mesh * local, socks[i].Chain);
+                var xf = socks[i].Mesh * local;
+                var chain = socks[i].Chain;
+                System.Func<Vector3, Vector3> kaydir = null;
+                if (KapaliUzuv.Contains(model) && chain.Count >= 2)
+                {
+                    var yon = (xf.Basis * (slot == EquipSlot.EquipGloves ? Vector3.Left : Vector3.Up)).Normalized();
+                    (kaydir, float t) = OturtUzva(inst, xf, yon, socks[i].Mesh.Basis.X.Length(), chain);
+                    piece.Ortuler.Add(new Ortu(Norm(chain[0].bone), Norm(chain[1].bone), chain.Count > 2 ? Norm(chain[2].bone) : "", t));
+                }
+                var mi = SkinToChain(inst, xf, chain, kaydir);
                 if (mi == null) continue;
                 mi.Name = "Giyim_" + slot + (i > 0 ? "_" + i : "");
                 _gearSkel.AddChild(mi);
@@ -389,6 +657,7 @@ public partial class CharacterView
                 mi.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
                 mi.SetMeta(UstuneMeta, true);
                 piece.Nodes.Add(mi);
+                if (kaydir != null && slot == EquipSlot.EquipBoots) piece.Konc.Add((chain[0].a, chain[1].a));
             }
             inst.QueueFree();
             return;
@@ -403,6 +672,8 @@ public partial class CharacterView
             var local = new Transform3D(Basis.Identity.Scaled(Vector3.One * fit.Item2), fit.Item1);
             if (socks.Count == 2 && i == 0) local = new Transform3D(Basis.Identity.Scaled(new Vector3(-1, 1, 1)), Vector3.Zero) * local;
             node.Transform = s.Bind * s.Mesh * local;
+            if (slot == EquipSlot.EquipHelmet && KapaliKask.TryGetValue(model, out var ko))
+                piece.Bas = new BasOrtu(model, (s.Mesh * local).AffineInverse(), ko.ust, ko.yan, ko.alt);
             att.AddChild(node);
             Stil.Uygula(node, Stil.Tur.Karakter);
             foreach (var mi in MeshesUnder(node)) mi.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
@@ -418,7 +689,8 @@ public partial class CharacterView
 
     /// Statik giyim modelini gövde mesh'inin uzayına (xf) koyar ve her köşeyi zincirdeki en yakın iki kemiğe bağlar
     /// (kemik parçasına uzaklığın 4. kuvvetiyle ters orantılı ağırlık). Aynalı (sol) yerleşimde üçgenler ters çevrilir.
-    static MeshInstance3D SkinToChain(Node3D root, Transform3D xf, List<(string bone, Transform3D bind, Vector3 a, Vector3 b)> chain)
+    static MeshInstance3D SkinToChain(Node3D root, Transform3D xf, List<(string bone, Transform3D bind, Vector3 a, Vector3 b)> chain,
+        System.Func<Vector3, Vector3> kaydir = null)
     {
         var seg = new List<(Vector3 a, Vector3 b)>();
         foreach (var c in chain) seg.Add((c.a, c.b));
@@ -444,6 +716,7 @@ public partial class CharacterView
                 for (int j = 0; j < v.Length; j++)
                 {
                     var p = nodeXf * v[j];
+                    if (kaydir != null) p = kaydir(p);
                     v[j] = p;
                     if (nrm != null) nrm[j] = (nb * nrm[j]).Normalized();
                     if (tan != null)

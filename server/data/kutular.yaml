@@ -12,7 +12,11 @@ kutular:
       - { esya: "kucuk_can_iksiri x10", sans: 60 }
       - { esya: "kucuk_mana_iksiri x10", sans: 40 }
       - { esya: "orta_can_iksiri x3", sans: 15 }
-      - { esya: domuz_derisi_eldiven, sans: 2 }
+      # kalkan nadir zırhın yerine Gümüş set parçası (23.12.2026): her biri ayrı zar, toplam %2
+      - { esya: gumus_plaka_eldiven, sans: 0.5 }
+      - { esya: gumus_deri_eldiven, sans: 0.5 }
+      - { esya: gumus_kumas_eldiven, sans: 0.5 }
+      - { esya: gumus_pullu_eldiven, sans: 0.5 }
       - { esya: yildiz_tasi_yuzugu, sans: 0.05 }
 
   - esya: gumus_kutu
@@ -21,7 +25,11 @@ kutular:
       - { esya: "orta_can_iksiri x10", sans: 60 }
       - { esya: "orta_mana_iksiri x10", sans: 40 }
       - { esya: "buyuk_can_iksiri x3", sans: 15 }
-      - { esya: kurt_postu_zirh, sans: 3 }
+      # kalkan nadir zırhın yerine Gümüş set parçası (23.12.2026): her biri ayrı zar, toplam %3
+      - { esya: gumus_plaka_zirh, sans: 0.75 }
+      - { esya: gumus_deri_yelek, sans: 0.75 }
+      - { esya: gumus_cubbe, sans: 0.75 }
+      - { esya: gumus_pullu_zirh, sans: 0.75 }
       # özel kutu silahları (kaynak: kutu): her biri ayrı zar, toplam ~%2
       - { esya: safir_kilic, sans: 0.5 }
       - { esya: zumrut_dis_hancer, sans: 0.5 }

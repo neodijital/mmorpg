@@ -107,7 +107,7 @@ func TestRemovedWeaponsMigrate(t *testing.T) {
 	w := testWorld()
 	slots, _ := json.Marshal([]savedSlot{{S: 0, ID: "celik_kilic", N: 1, P: 4}, {S: 1, ID: "kucuk_can_iksiri", N: 5}})
 	equip, _ := json.Marshal(map[string]string{"silah": equipValue("sert_kilic", 7, 0)})
-	inv, _, dropped := LoadInventory(w.data, 10, slots, equip)
+	inv, _, dropped := LoadInventory(w.data, 10, "", slots, equip)
 	if len(dropped) != 0 {
 		t.Fatalf("hiçbir eşya düşmemeli: %v", dropped)
 	}
@@ -130,5 +130,29 @@ func TestRemovedWeaponsMigrate(t *testing.T) {
 	w.applyDeliveries(p, []store.Delivery{{ID: 1, ItemID: "celik_hancer", Count: 1, Plus: 3, Reason: "Pazar"}})
 	if i := slotOf(p, "egitim_hanceri"); i < 0 || p.inv.Slots[i].Plus != 3 {
 		t.Error("teslimattaki kalkan silah dönüşmüş gelmeli")
+	}
+}
+
+// Kalkan nadir zırhlar (23.12.2026) taşıyan karakterin sınıfının set parçasına döner; artı ve aşınma korunur.
+func TestRemovedRareArmorMigrates(t *testing.T) {
+	w := testWorld()
+	slots, _ := json.Marshal([]savedSlot{{S: 0, ID: "demir_eldiven", N: 1, P: 5}, {S: 1, ID: "semender_pulu_zirh", N: 1, P: 2}})
+	equip, _ := json.Marshal(map[string]string{"kask": equipValue("goblin_krali_taci", 7, 12), "zirh": equipValue("sis_cubbesi", 3, 0)})
+	inv, _, dropped := LoadInventory(w.data, 10, "saglikci", slots, equip)
+	if len(dropped) != 0 {
+		t.Fatalf("hiçbir eşya düşmemeli: %v", dropped)
+	}
+	if s := inv.Slots[0]; s.ID != "gumus_pullu_eldiven" || s.Plus != 5 {
+		t.Errorf("ortak eldiven Sağlıkçı parçasına dönmeli: %v", s)
+	}
+	if s := inv.Slots[1]; s.ID != "mithril_plaka_zirh" || s.Plus != 2 {
+		t.Errorf("Savaşçı zırhı Savaşçı'nın kalmalı: %v", s)
+	}
+	h, z := pb.EquipSlot_EQUIP_HELMET, pb.EquipSlot_EQUIP_ARMOR
+	if inv.Equip[h] != "gumus_pullu_kask" || inv.EquipPlus[h] != 7 || inv.EquipWear[h] != 12 {
+		t.Errorf("takılı kask: %s +%d aşınma %d", inv.Equip[h], inv.EquipPlus[h], inv.EquipWear[h])
+	}
+	if inv.Equip[z] != "altin_pullu_zirh" || inv.EquipPlus[z] != 3 {
+		t.Errorf("takılı zırh: %s +%d", inv.Equip[z], inv.EquipPlus[z])
 	}
 }

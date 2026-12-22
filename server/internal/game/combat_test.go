@@ -218,7 +218,7 @@ func TestInventorySaveLoad(t *testing.T) {
 	p, _ := join(t, w, 1, "Ayse", 100, 100)
 	p.inv.Add(w.data, "kucuk_can_iksiri", 1500) // 10 + 1500: 1000'lik yığın + 510
 	w.saveAsync(p)
-	inv, fresh, dropped := LoadInventory(w.data, 30, p.char.Inventory, p.char.Equipment)
+	inv, fresh, dropped := LoadInventory(w.data, 30, "", p.char.Inventory, p.char.Equipment)
 	if fresh || len(dropped) != 0 || inv.Count("kucuk_can_iksiri") != 1510 || inv.Equip[pb.EquipSlot_EQUIP_WEAPON] != "egitim_kilici" {
 		t.Fatalf("envanter geri yüklenemedi: %+v %v", inv, dropped)
 	}

@@ -78,6 +78,25 @@ havuzlar:
   # nadir_<harita> (bölgedeki normal canavarların nadir eşyaları),
   # ozel_<canavar> (elit ve bekçinin kendi nadirleri), kademe_<T>_<A> (elit ve bekçinin kademe eşyası:
   # silah, zırh ve takılar), iksir_<can>_<mana> (elitin iksiri). Kurgu belgesi 13.7.
+  # Sv1-9 canavarların kendi nadir zırhı kalkınca (Yavuz 23.12.2026) yerine gelen rastgele Gümüş set parçası
+  - kod: gumus_zirh
+    esyalar:
+      - { esya: gumus_plaka_zirh, agirlik: 10 }
+      - { esya: gumus_migfer, agirlik: 10 }
+      - { esya: gumus_plaka_eldiven, agirlik: 10 }
+      - { esya: gumus_plaka_cizme, agirlik: 10 }
+      - { esya: gumus_deri_yelek, agirlik: 10 }
+      - { esya: gumus_baslik, agirlik: 10 }
+      - { esya: gumus_deri_eldiven, agirlik: 10 }
+      - { esya: gumus_deri_cizme, agirlik: 10 }
+      - { esya: gumus_cubbe, agirlik: 10 }
+      - { esya: gumus_sapka, agirlik: 10 }
+      - { esya: gumus_kumas_eldiven, agirlik: 10 }
+      - { esya: gumus_sandalet, agirlik: 10 }
+      - { esya: gumus_pullu_zirh, agirlik: 10 }
+      - { esya: gumus_pullu_kask, agirlik: 10 }
+      - { esya: gumus_pullu_eldiven, agirlik: 10 }
+      - { esya: gumus_pullu_cizme, agirlik: 10 }
   - kod: normal_k15
     esyalar:
       - { esya: gumus_kilic, agirlik: 10 }
@@ -411,32 +430,24 @@ havuzlar:
   - kod: nadir_cayirlar
     esyalar:
       - { esya: tavsan_kurku_cizme, agirlik: 10 }
-      - { esya: tilki_kurku_baslik, agirlik: 10 }
       - { esya: haydut_hanceri, agirlik: 5 }
       - { esya: haydut_yayi, agirlik: 5 }
-      - { esya: ayi_pencesi_eldiven, agirlik: 10 }
   - kod: nadir_orman
     esyalar:
       - { esya: goblin_disi_kupe, agirlik: 10 }
       - { esya: sarmasik_asasi, agirlik: 10 }
-      - { esya: okcu_eldiveni, agirlik: 10 }
-      - { esya: kara_ayi_postu, agirlik: 10 }
       - { esya: yasayan_dal_topuz, agirlik: 10 }
       - { esya: ari_ignesi_yuzuk, agirlik: 10 }
-      - { esya: saman_basligi, agirlik: 10 }
   - kod: nadir_bataklik
     esyalar:
       - { esya: kurbaga_derisi_cizme, agirlik: 10 }
       - { esya: kan_emici_yuzuk, agirlik: 10 }
       - { esya: kertenkele_pulu_eldiven, agirlik: 10 }
-      - { esya: zombi_bezi_cubbe, agirlik: 10 }
       - { esya: kertenkele_kilici, agirlik: 10 }
       - { esya: cadi_asasi, agirlik: 10 }
-      - { esya: yilan_derisi_yelek, agirlik: 10 }
       - { esya: trol_derisi_kemer, agirlik: 10 }
   - kod: nadir_kanyon
     esyalar:
-      - { esya: akbaba_tuyu_baslik, agirlik: 10 }
       - { esya: akrep_ignesi_hancer, agirlik: 5 }
       - { esya: akrep_yayi, agirlik: 5 }
       - { esya: ork_kilici, agirlik: 10 }
@@ -557,7 +568,6 @@ havuzlar:
       - { esya: efsane_otaci_cizmesi, agirlik: 10 }
   - kod: ozel_suru_lideri_kurt
     esyalar:
-      - { esya: suru_lideri_postu, agirlik: 10 }
       - { esya: kurt_disi_kolye, agirlik: 10 }
   - kod: iksir_kucuk_kucuk
     esyalar:
@@ -593,7 +603,6 @@ havuzlar:
       - { esya: gumus_pullu_cizme, agirlik: 10 }
   - kod: ozel_yasli_agac_ruhu
     esyalar:
-      - { esya: agac_kabugu_zirh, agirlik: 10 }
       - { esya: yosun_kolye, agirlik: 10 }
   - kod: iksir_orta_orta
     esyalar:
@@ -601,7 +610,6 @@ havuzlar:
       - { esya: orta_mana_iksiri, agirlik: 10 }
   - kod: ozel_goblin_krali
     esyalar:
-      - { esya: goblin_krali_taci, agirlik: 10 }
       - { esya: kral_muhru_yuzuk, agirlik: 10 }
   - kod: kademe_25_20
     esyalar:
@@ -653,7 +661,6 @@ havuzlar:
       - { esya: orta_mana_iksiri, agirlik: 10 }
   - kod: ozel_sis_cadisi
     esyalar:
-      - { esya: sis_cubbesi, agirlik: 10 }
       - { esya: sis_kupesi, agirlik: 10 }
   - kod: kademe_30_30
     esyalar:
@@ -741,7 +748,6 @@ havuzlar:
       - { esya: kehribar_platin_kolye, agirlik: 10 }
   - kod: ozel_ork_savas_beyi
     esyalar:
-      - { esya: savas_beyi_migferi, agirlik: 10 }
       - { esya: savas_beyi_kemeri, agirlik: 10 }
   - kod: kademe_40_40
     esyalar:
@@ -785,7 +791,6 @@ havuzlar:
       - { esya: kehribar_mithril_kolye, agirlik: 10 }
   - kod: ozel_yasli_semender
     esyalar:
-      - { esya: semender_pulu_zirh, agirlik: 10 }
       - { esya: kor_tasi_kolye, agirlik: 10 }
   - kod: iksir_dev_buyuk
     esyalar:
@@ -793,7 +798,6 @@ havuzlar:
       - { esya: buyuk_mana_iksiri, agirlik: 10 }
   - kod: ozel_lanetli_ustabasi
     esyalar:
-      - { esya: ustabasi_migferi, agirlik: 10 }
       - { esya: ocak_muhru_yuzuk, agirlik: 10 }
   - kod: kademe_45_40
     esyalar:
@@ -977,7 +981,6 @@ havuzlar:
       - { esya: kehribar_goksel_kolye, agirlik: 10 }
   - kod: ozel_kor_generali
     esyalar:
-      - { esya: general_yelegi, agirlik: 10 }
       - { esya: kor_kalbi_kolye, agirlik: 10 }
   - kod: ozel_kor_bekcisi
     esyalar:
