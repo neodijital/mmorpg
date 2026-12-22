@@ -9,7 +9,7 @@ import (
 
 func TestDropFactorLevelGap(t *testing.T) {
 	d := loadTestData()
-	rare := d.Items["domuz_derisi_eldiven"]
+	rare := d.Items["tavsan_kurku_cizme"]
 	potion := d.Items["kucuk_can_iksiri"]
 	scroll := d.Items["hafif_parsomen"]
 	cases := []struct {

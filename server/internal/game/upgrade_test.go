@@ -21,14 +21,14 @@ func TestScrollForTiers(t *testing.T) {
 			t.Errorf("orta +%d: %s, beklenen %s", target, got, want)
 		}
 	}
-	if d.Upgradable(d.Items["alp_yuzugu"]) || !d.Upgradable(d.Items["deri_kask"]) {
+	if d.Upgradable(d.Items["alp_yuzugu"]) || !d.Upgradable(d.Items["gumus_migfer"]) {
 		t.Error("yüzük yükseltilemez, kask yükseltilir")
 	}
 	// +10 = taban × 2,2
 	if atk, _ := PlusStats(d, light, 10); atk != int32(float64(light.Saldiri)*2.2+0.5) {
 		t.Errorf("+10 saldırı %d", atk)
 	}
-	if _, arm := PlusStats(d, d.Items["zincir_zirh"], 3); arm != 29 { // 22 × 1,3 = 28,6
+	if _, arm := PlusStats(d, d.Items["gumus_plaka_zirh"], 3); arm != 31 { // 24 × 1,3 = 31,2
 		t.Errorf("+3 zırh %d", arm)
 	}
 }
@@ -80,7 +80,7 @@ func TestUpgradeFirstThreeAlwaysSucceed(t *testing.T) {
 	}
 	// kayıt ve geri yükleme artıyı korur
 	w.saveAsync(p)
-	inv, _, _ := LoadInventory(w.data, 30, p.char.Inventory, p.char.Equipment)
+	inv, _, _ := LoadInventory(w.data, 30, "", p.char.Inventory, p.char.Equipment)
 	if inv.Equip[pb.EquipSlot_EQUIP_WEAPON] != "suvari_kilici" || inv.EquipPlus[pb.EquipSlot_EQUIP_WEAPON] != 3 {
 		t.Fatalf("artı kaydedilmeli: %v %v", inv.Equip, inv.EquipPlus)
 	}

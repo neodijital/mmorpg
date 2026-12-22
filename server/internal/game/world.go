@@ -492,7 +492,7 @@ func (w *World) join(e evJoin) joinResult {
 	w.loadCombatState(p, ch)
 	p.loadSocial(e.friends, e.blocks)
 	w.applyGM(p)
-	w.bankFor(ch.AccountID, e.bank)
+	w.bankFor(ch.AccountID, w.data.Classes[p.Class].Kod, e.bank)
 	w.players[p.ID] = p
 	w.byAccount[ch.AccountID] = p
 	w.byName[strings.ToLower(ch.Name)] = p
@@ -541,7 +541,7 @@ func (w *World) loadCombatState(p *Player, ch *store.Character) {
 	p.alloc = gamedata.Stats{Guc: ch.StatStr, Cev: ch.StatDex, Zeka: ch.StatInt, Day: ch.StatVit}
 	p.exp = max(ch.Exp, 0)
 	p.gold = max(ch.Gold, 0)
-	inv, fresh, dropped := LoadInventory(d, d.Genel.Envanter.YuvaSayisi, ch.Inventory, ch.Equipment)
+	inv, fresh, dropped := LoadInventory(d, d.Genel.Envanter.YuvaSayisi, d.Classes[p.Class].Kod, ch.Inventory, ch.Equipment)
 	p.inv = inv
 	if fresh {
 		w.giveStarterKit(p)

@@ -191,8 +191,9 @@ func (inv *Inventory) MarshalDB() (slots, equip []byte) {
 }
 
 // LoadInventory, veritabanındaki JSON'dan envanteri kurar. Veri dosyasından silinmiş eşyalar atlanır.
+// sinif: sahibin sınıf kodu; ortak kalkan zırhlar o sınıfın set parçasına döner.
 // İlk değer, kaydın hiç olmadığını (yeni karakter) bildirir.
-func LoadInventory(data *gamedata.Data, size int, slots, equip []byte) (inv *Inventory, fresh bool, dropped []string) {
+func LoadInventory(data *gamedata.Data, size int, sinif string, slots, equip []byte) (inv *Inventory, fresh bool, dropped []string) {
 	inv = NewInventory(size)
 	if slots == nil && equip == nil {
 		return inv, true, nil
@@ -201,7 +202,7 @@ func LoadInventory(data *gamedata.Data, size int, slots, equip []byte) (inv *Inv
 	_ = json.Unmarshal(slots, &ss)
 	var overflow []savedSlot
 	for _, s := range ss {
-		s.ID = gamedata.MigrateItemID(s.ID) // kalkan silah → yerine geçen (artı korunur)
+		s.ID = gamedata.MigrateItemIDFor(s.ID, sinif) // kalkan silah ya da zırh → yerine geçen (artı korunur)
 		if data.Items[s.ID] == nil {
 			dropped = append(dropped, s.ID)
 			continue
@@ -222,7 +223,7 @@ func LoadInventory(data *gamedata.Data, size int, slots, equip []byte) (inv *Inv
 	for slot, name := range equipNames {
 		if v := eq[name]; v != "" {
 			id, plus, wear := parseEquipValue(v)
-			id = gamedata.MigrateItemID(id)
+			id = gamedata.MigrateItemIDFor(id, sinif)
 			if it := data.Items[id]; it != nil && canWear(it, slot) {
 				inv.Equip[slot], inv.EquipPlus[slot], inv.EquipWear[slot] = id, plus, wear
 			} else {

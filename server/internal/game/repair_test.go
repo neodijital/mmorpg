@@ -65,7 +65,7 @@ func TestWearAndRepair(t *testing.T) {
 		t.Fatalf("çantaya inen silah aşınmasını ve artısını korumalı: %+v", p.inv.Slots)
 	}
 	sl, eq := p.inv.MarshalDB()
-	inv2, _, _ := LoadInventory(w.data, len(p.inv.Slots), sl, eq)
+	inv2, _, _ := LoadInventory(w.data, len(p.inv.Slots), "", sl, eq)
 	if inv2.Slots[bag].Wear != gamedata.MaxWear {
 		t.Fatalf("kayıttan dönen çanta eşyası aşınmasını korumalı: %+v", inv2.Slots[bag])
 	}
@@ -75,7 +75,7 @@ func TestWearAndRepair(t *testing.T) {
 	}
 	w.equip(p, bag, it)
 	sl, eq = p.inv.MarshalDB()
-	inv2, _, _ = LoadInventory(w.data, len(p.inv.Slots), sl, eq)
+	inv2, _, _ = LoadInventory(w.data, len(p.inv.Slots), "", sl, eq)
 	if inv2.EquipWear[pb.EquipSlot_EQUIP_WEAPON] != gamedata.MaxWear || inv2.EquipPlus[pb.EquipSlot_EQUIP_WEAPON] != 7 {
 		t.Fatalf("kayıttan dönen giyili eşya aşınmasını ve artısını korumalı: %d / +%d",
 			inv2.EquipWear[pb.EquipSlot_EQUIP_WEAPON], inv2.EquipPlus[pb.EquipSlot_EQUIP_WEAPON])

@@ -135,9 +135,9 @@ func TestOpenBox(t *testing.T) {
 	q, _ := join(t, w2, 2, "Veli", h.X, h.Z+2)
 	q.inv.Add(w2.data, "bronz_kutu", 1)
 	for i := 0; i < 200; i++ {
-		q.inv.Add(w2.data, "domuz_derisi_eldiven", 1)
+		q.inv.Add(w2.data, "gumus_plaka_eldiven", 1)
 	}
-	w2.data.Boxes["bronz_kutu"].Icerik = []gamedata.BoxRoll{{Sans: 100, Item: gamedata.ItemCount{Item: "domuz_derisi_eldiven", Count: 1}}, {Sans: 100, Item: gamedata.ItemCount{Item: "kurt_postu_zirh", Count: 1}}}
+	w2.data.Boxes["bronz_kutu"].Icerik = []gamedata.BoxRoll{{Sans: 100, Item: gamedata.ItemCount{Item: "gumus_plaka_eldiven", Count: 1}}, {Sans: 100, Item: gamedata.ItemCount{Item: "gumus_plaka_zirh", Count: 1}}}
 	w2.handleUseItem(q, &pb.UseItemRequest{Slot: slotOf(q, "bronz_kutu")})
 	if q.inv.Count("bronz_kutu") != 1 {
 		t.Fatal("çanta doluyken kutu geri verilmeli")

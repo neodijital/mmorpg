@@ -328,7 +328,7 @@ func (w *World) applyDeliveries(p *Player, ds []store.Delivery) {
 	var notes []string
 	for _, d := range ds {
 		if d.ItemID != "" {
-			d.ItemID = gamedata.MigrateItemID(d.ItemID)
+			d.ItemID = gamedata.MigrateItemIDFor(d.ItemID, w.data.Classes[p.Class].Kod)
 			if w.data.Items[d.ItemID] == nil {
 				done = append(done, d.ID) // eşya veri dosyasından silinmiş
 				continue

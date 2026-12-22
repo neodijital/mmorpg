@@ -42,7 +42,7 @@ canavarlar:
     dusenler:
       - { esya: hafif_parsomen, sans: 0.3 }
       - { esya: kucuk_can_iksiri, sans: 5 }
-      - { esya: domuz_derisi_eldiven, sans: 0.5 }
+      - { havuz: gumus_zirh, sans: 0.5 }
 
   - kod: boz_kurt
     ad: Gri Kurt
@@ -65,7 +65,7 @@ canavarlar:
       - { esya: hafif_parsomen, sans: 0.4 }
       - { esya: kucuk_can_iksiri, sans: 5 }
       - { esya: kucuk_mana_iksiri, sans: 3 }
-      - { esya: kurt_postu_zirh, sans: 0.4 }
+      - { havuz: gumus_zirh, sans: 0.4 }
 
   - kod: dev_orumcek
     ad: Dev Örümcek
@@ -88,7 +88,7 @@ canavarlar:
       - { esya: hafif_parsomen, sans: 0.5 }
       - { esya: kucuk_can_iksiri, sans: 5 }
       - { esya: kucuk_mana_iksiri, sans: 3 }
-      - { esya: ag_eldiven, sans: 0.4 }
+      - { havuz: gumus_zirh, sans: 0.4 }
 
   - kod: gulyabani
     ad: Hortlak
@@ -136,7 +136,6 @@ canavarlar:
       - { esya: hafif_parsomen, sans: 1 }
       - { esya: buyuk_can_iksiri, sans: 3 }
       - { esya: orta_mana_iksiri, sans: 3 }
-      - { esya: tas_kalkan_zirhi, sans: 0.4 }
       - { havuz: normal_k30, sans: 0.8 }
       - { havuz: aks_k30, sans: 0.4 }
 
@@ -305,7 +304,7 @@ canavarlar:
       - { esya: hafif_parsomen, sans: 0.34 }
       - { esya: kucuk_can_iksiri, sans: 5 }
       - { esya: kucuk_mana_iksiri, sans: 3 }
-      - { esya: tilki_kurku_baslik, sans: 0.4 }
+      - { havuz: gumus_zirh, sans: 0.4 }
 
   - kod: haydut_ciragi
     ad: Haydut Çırağı
@@ -352,7 +351,7 @@ canavarlar:
       - { esya: hafif_parsomen, sans: 0.58 }
       - { esya: kucuk_can_iksiri, sans: 5 }
       - { esya: kucuk_mana_iksiri, sans: 3 }
-      - { esya: ayi_pencesi_eldiven, sans: 0.4 }
+      - { havuz: gumus_zirh, sans: 0.4 }
 
   - kod: suru_lideri_kurt  # elit
     ad: Sürü Lideri Kurt
@@ -473,7 +472,6 @@ canavarlar:
       - { esya: hafif_parsomen, sans: 0.74 }
       - { esya: orta_can_iksiri, sans: 5 }
       - { esya: orta_mana_iksiri, sans: 3 }
-      - { esya: okcu_eldiveni, sans: 0.4 }
       - { havuz: normal_k15, sans: 0.8 }
 
   - kod: kara_ayi
@@ -497,7 +495,6 @@ canavarlar:
       - { esya: hafif_parsomen, sans: 0.78 }
       - { esya: orta_can_iksiri, sans: 5 }
       - { esya: orta_mana_iksiri, sans: 3 }
-      - { esya: kara_ayi_postu, sans: 0.4 }
       - { havuz: normal_k15, sans: 0.8 }
 
   - kod: agac_ruhu
@@ -569,7 +566,6 @@ canavarlar:
       - { esya: hafif_parsomen, sans: 0.9 }
       - { esya: orta_can_iksiri, sans: 5 }
       - { esya: orta_mana_iksiri, sans: 3 }
-      - { esya: saman_basligi, sans: 0.4 }
       - { havuz: normal_k15, sans: 0.8 }
 
   - kod: yasli_agac_ruhu  # elit
@@ -722,7 +718,6 @@ canavarlar:
       - { esya: hafif_parsomen, sans: 1.0 }
       - { esya: buyuk_can_iksiri, sans: 3 }
       - { esya: orta_mana_iksiri, sans: 3 }
-      - { esya: zombi_bezi_cubbe, sans: 0.4 }
       - { havuz: normal_k20, sans: 0.8 }
       - { havuz: aks_k20, sans: 0.4 }
 
@@ -801,7 +796,6 @@ canavarlar:
       - { esya: hafif_parsomen, sans: 1.0 }
       - { esya: buyuk_can_iksiri, sans: 3 }
       - { esya: orta_mana_iksiri, sans: 3 }
-      - { esya: yilan_derisi_yelek, sans: 0.4 }
       - { havuz: normal_k25, sans: 0.8 }
       - { havuz: aks_k20, sans: 0.4 }
 
@@ -903,7 +897,6 @@ canavarlar:
       - { esya: hafif_parsomen, sans: 1.0 }
       - { esya: buyuk_can_iksiri, sans: 3 }
       - { esya: orta_mana_iksiri, sans: 3 }
-      - { esya: akbaba_tuyu_baslik, sans: 0.4 }
       - { havuz: normal_k25, sans: 0.8 }
       - { havuz: aks_k20, sans: 0.4 }
 

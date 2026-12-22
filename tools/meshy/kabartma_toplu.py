@@ -23,9 +23,12 @@ def bilgi(p):
 # boyasız metali çok olan yaratıklar; kalanlarda gri renk post, taş ya da kemiktir, metal sayılmaz
 METALLI = ('kor_sovalyesi', 'demir_tulpar', 'ork_savascisi', 'jungle_fat_warrior')
 
+# deri ve kürk eldiven/çizme: gri post metal sayılmasın
+DERI = ('ork_deri', 'semender', 'alev_oku', 'kertenkele', 'kurbaga', 'solucan', 'kul_postu', 'tavsan', 'kask_alev_tuyu', 'kask_kul_cadisi')
+
 def ayar(klasor, ad):
     """(zirh_yont ayarları, normal boyutu, orm boyutu)"""
-    kumas = 'buyucu' in ad or 'saglikci' in ad
+    kumas = 'buyucu' in ad or 'saglikci' in ad or any(d in ad for d in DERI)
     if klasor not in ('Karakterler', 'Giyim', 'Silahlar'):   # yaratık, binek, NPC, yapı
         return ['--notr=' + ('0.7' if ad[:-4] in METALLI else '0'), '--cekic=0', '--olcekle'], 512, 256
     if klasor == 'Silahlar': return ['--notr=0', '--cekic=0'], 512, 256

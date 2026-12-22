@@ -6165,7 +6165,7 @@ public partial class DevAutomation : Node
         foreach (var kod in new[] {
             "gumus_plaka_zirh", "gumus_migfer", "altin_plaka_zirh", "altin_migfer", "mithril_plaka_zirh", "mithril_migfer",
             "gumus_kilic", "mithril_kilic", "gumus_hancer", "mithril_hancer", "gumus_cubbe", "altin_cubbe", "mithril_cubbe",
-            "gumus_pullu_zirh", "mithril_topuz", "kurt_postu_zirh", "tepegoz_migferi", "alp_zirhi", "alp_yuzugu",
+            "gumus_pullu_zirh", "mithril_topuz", "akrep_kabugu_zirh", "tepegoz_migferi", "alp_zirhi", "alp_yuzugu",
             "kahraman_alp_zirhi", "kahraman_kam_silahi", "efsane_alp_zirhi", "efsane_otaci_zirhi" })
             await Gm("/ver " + kod);
         await Gm("/ver kucuk_can_iksiri x37");

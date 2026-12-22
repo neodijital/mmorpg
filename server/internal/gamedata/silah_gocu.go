@@ -1,5 +1,7 @@
 package gamedata
 
+import "slices"
+
 // WeaponMigration: oyundan kalkan silahların kodu → kayıtlı olanın dönüştüğü silah (Yavuz kararı 18.12.2026,
 // "Silah isimleri ve stat şartı" belgesi). Normal silah kademeleri her 10 seviyeye çıkınca 5, 15, 25, 35, 45 ve 55.
 // seviyedeki 24 silah kalktı; elde, çantada, bankada, pazar ilanında ya da teslimat bekleyen silah artısı korunarak
@@ -49,13 +51,78 @@ var ArmorMigration = map[string]string{
 	"yildiz_pullu_kask": "mithril_pullu_kask", "yildiz_pullu_zirh": "mithril_pullu_zirh", "yildiz_sandalet": "mithril_sandalet", "yildiz_sapka": "mithril_sapka",
 }
 
+// nadirZirh: 23.12.2026'da kalkan bir zırhın gittiği set, yuvası ve giyebilen sınıfları (eski esyalar.yaml satırından).
+type nadirZirh struct {
+	set, yuva string
+	siniflar  []string
+}
+
+var herkes = []string{"savasci", "cevik", "buyucu", "saglikci"}
+
+// RareArmorMigration: set dışı nadir ve başlangıç zırhları azaldı (Yavuz kararı 23.12.2026: gövde, kask, eldiven ve
+// çizmede beşer nadir kalsın). Kalkan 31 parça artısı korunarak aynı yuvadaki set parçasına döner; set, eski parçanın
+// seviyesine göredir: 1-24 → Gümüş, 25-39 → Altın Kakmalı, 40+ → Mithril (giyen yeni parçayı da giyebilir).
+// Set parçaları sınıfa özel olduğundan hedef, taşıyan karakterin sınıfına göre seçilir (MigrateItemIDFor).
+var RareArmorMigration = map[string]nadirZirh{
+	"buyulu_cubbe":         {"gumus", "zirh", []string{"buyucu", "saglikci"}},
+	"deri_zirh":            {"gumus", "zirh", []string{"savasci", "cevik"}},
+	"kurt_postu_zirh":      {"gumus", "zirh", []string{"savasci", "cevik"}},
+	"suru_lideri_postu":    {"gumus", "zirh", []string{"savasci", "cevik"}},
+	"bilge_cubbesi":        {"gumus", "zirh", []string{"buyucu", "saglikci"}},
+	"zincir_zirh":          {"gumus", "zirh", []string{"savasci"}},
+	"golge_yelegi":         {"gumus", "zirh", []string{"cevik"}},
+	"kara_ayi_postu":       {"gumus", "zirh", []string{"savasci"}},
+	"agac_kabugu_zirh":     {"gumus", "zirh", []string{"saglikci"}},
+	"zombi_bezi_cubbe":     {"gumus", "zirh", []string{"buyucu"}},
+	"yilan_derisi_yelek":   {"gumus", "zirh", []string{"cevik"}},
+	"tilki_kurku_baslik":   {"gumus", "kask", herkes},
+	"deri_kask":            {"gumus", "kask", herkes},
+	"demir_kask":           {"gumus", "kask", herkes},
+	"saman_basligi":        {"gumus", "kask", []string{"buyucu", "saglikci"}},
+	"goblin_krali_taci":    {"gumus", "kask", herkes},
+	"domuz_derisi_eldiven": {"gumus", "eldiven", herkes},
+	"deri_eldiven":         {"gumus", "eldiven", herkes},
+	"ag_eldiven":           {"gumus", "eldiven", herkes},
+	"ayi_pencesi_eldiven":  {"gumus", "eldiven", herkes},
+	"demir_eldiven":        {"gumus", "eldiven", herkes},
+	"okcu_eldiveni":        {"gumus", "eldiven", herkes},
+	"deri_cizme":           {"gumus", "cizme", herkes},
+	"demir_cizme":          {"gumus", "cizme", herkes},
+	"tas_kalkan_zirhi":     {"altin", "zirh", []string{"savasci"}},
+	"sis_cubbesi":          {"altin", "zirh", []string{"saglikci"}},
+	"akbaba_tuyu_baslik":   {"altin", "kask", []string{"cevik"}},
+	"savas_beyi_migferi":   {"altin", "kask", []string{"savasci"}},
+	"semender_pulu_zirh":   {"mithril", "zirh", []string{"savasci"}},
+	"general_yelegi":       {"mithril", "zirh", []string{"cevik"}},
+	"ustabasi_migferi":     {"mithril", "kask", []string{"savasci"}},
+}
+
+// setParcasi: sınıf → yuva → set parçasının kod eki (gumus_/altin_/mithril_ + ek).
+var setParcasi = map[string]map[string]string{
+	"savasci":  {"zirh": "plaka_zirh", "kask": "migfer", "eldiven": "plaka_eldiven", "cizme": "plaka_cizme"},
+	"cevik":    {"zirh": "deri_yelek", "kask": "baslik", "eldiven": "deri_eldiven", "cizme": "deri_cizme"},
+	"buyucu":   {"zirh": "cubbe", "kask": "sapka", "eldiven": "kumas_eldiven", "cizme": "sandalet"},
+	"saglikci": {"zirh": "pullu_zirh", "kask": "pullu_kask", "eldiven": "pullu_eldiven", "cizme": "pullu_cizme"},
+}
+
 // MigrateItemID: kayıtlı bir eşya kodunu güncel koduna çevirir (kalkan silah ya da zırh → yerine geçen; diğerleri aynı).
-func MigrateItemID(id string) string {
+// Sahibin sınıfı bilinmiyorsa (pazar ilanı, posta) kullanılır; sınıf biliniyorsa MigrateItemIDFor.
+func MigrateItemID(id string) string { return MigrateItemIDFor(id, "") }
+
+// MigrateItemIDFor: MigrateItemID gibi, ama birden çok sınıfın giyebildiği kalkan zırh, sinif (siniflar.yaml kodu) onu
+// giyebiliyorsa o sınıfın set parçasına döner; giyemiyorsa ya da sinif boşsa eşyanın ilk sınıfınınkine.
+func MigrateItemIDFor(id, sinif string) string {
 	if to, ok := WeaponMigration[id]; ok {
 		return to
 	}
 	if to, ok := ArmorMigration[id]; ok {
 		return to
+	}
+	if z, ok := RareArmorMigration[id]; ok {
+		if !slices.Contains(z.siniflar, sinif) {
+			sinif = z.siniflar[0]
+		}
+		return z.set + "_" + setParcasi[sinif][z.yuva]
 	}
 	return id
 }
@@ -76,6 +143,17 @@ func (d *Data) validateWeaponMigration(bad func(string, ...any)) {
 		}
 		if it := d.Items[to]; it == nil || (it.Tur != "zirh" && it.Tur != "kask" && it.Tur != "eldiven" && it.Tur != "cizme") {
 			bad("zırh göçü: %s → %s: hedef zırh parçası esyalar.yaml'da yok", from, to)
+		}
+	}
+	for from, z := range RareArmorMigration {
+		if d.Items[from] != nil {
+			bad("zırh göçü: %s esyalar.yaml'da hâlâ var (kalkan zırhlar silinmeli)", from)
+		}
+		for _, sinif := range z.siniflar {
+			to := MigrateItemIDFor(from, sinif)
+			if it := d.Items[to]; it == nil || it.Tur != z.yuva || !slices.Contains(it.Siniflar, sinif) {
+				bad("zırh göçü: %s (%s) → %s: o sınıfın giyebildiği %s parçası esyalar.yaml'da yok", from, sinif, to, z.yuva)
+			}
 		}
 	}
 }
