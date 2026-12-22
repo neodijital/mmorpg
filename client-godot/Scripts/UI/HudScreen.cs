@@ -429,7 +429,7 @@ public partial class HudScreen : UiScreen
         iv.AddChild(line);
         _gold = UiKit.Label(line, "", UiTheme.FontSmall - 10, HudArt.Gold);
         _gold.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        _ping = UiKit.Label(line, "", UiTheme.FontSmall - 12, UiTheme.TextDim, HorizontalAlignment.Right);
+        _ping = UiKit.Label(line, "", UiTheme.FontSmall - 8, UiTheme.TextDim, HorizontalAlignment.Right);
         _ping.AutowrapMode = TextServer.AutowrapMode.Off;
     }
 
@@ -583,7 +583,7 @@ public partial class HudScreen : UiScreen
         _gold.Text = me != null ? $"{me.Gold:N0} Gold" : "";
         int ms = Client.PingMs;
         int near = WorldView.Instance?.PlayerCount ?? 0;
-        _ping.Text = $"Yakında {near} oyuncu · Ping {(ms > 0 ? ms + " ms" : "-")}";
+        _ping.Text = (near > 0 ? $"Yakında {near}  •  " : "") + (ms > 0 ? $"Ping {ms} ms" : "Ping -");
         _ping.AddThemeColorOverride("font_color", ms <= 0 ? UiTheme.TextDim
             : ms < 120 ? new Color(0.5f, 0.88f, 0.5f) : ms < 250 ? new Color(0.88f, 0.75f, 0.38f) : UiTheme.Error);
         _statsBtn.SetDot(me != null && me.FreePoints > 0 ? me.FreePoints.ToString() : "");

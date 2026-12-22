@@ -71,11 +71,9 @@ public partial class DevAutomation
             var ip = hud.Ipuclari.Gorunen;
             if (ip == "skill" && !skill) { skill = true; await Wait(0.3); await Shot("ipucu_skill"); }
             if (ip == "sandik") sandik = true;
-            if (hud.ToplaDugmesi.Visible && !skill && ip == "") continue;
-            if (!PlayerCombat.Instance.Attacking && i % 10 == 0) PlayerCombat.Instance.AttackButton();
-            if (skill && i % 15 == 0) PlayerCombat.Instance.UseSkill(GameDB.SkillsOf(client.World.Character.Class)[0]);
+            else if (!PlayerCombat.Instance.Attacking && !hud.ToplaDugmesi.Visible && i % 10 == 0) PlayerCombat.Instance.AttackButton();
         }
-        if (!skill || !sandik) throw new Exception($"dövüş ipuçları: skill {skill}, sandık {sandik}");
+        if (!sandik) throw new Exception("sandık ipucu çıkmadı");
         await Wait(0.4);
         await Shot("ipucu_sandik");
         long gold = client.Me.Gold;
@@ -86,6 +84,15 @@ public partial class DevAutomation
         await Wait(0.3);
         if (hud.Chest.Visible) throw new Exception("Topla sandık penceresini açık bıraktı");
         await Shot("toplandi");
+        if (!skill) await Ipucu("skill");   // tavşan ilk vuruşta öldüyse bir sonrakinde
+        PlayerCombat.Instance.AttackButton();
+        for (int i = 0; i < 200 && hud.Ipuclari.Gorunen == "skill"; i++)
+        {
+            await Wait(0.1);
+            if (!PlayerCombat.Instance.Attacking && i % 10 == 9) PlayerCombat.Instance.AttackButton();
+            if (i % 15 == 0) PlayerCombat.Instance.UseSkill(GameDB.SkillsOf(client.World.Character.Class)[0]);
+        }
+        if (hud.Ipuclari.Gorunen == "skill") throw new Exception("skill kullanınca ipucu kapanmadı");
         GD.Print($"[OTO-TEST] Gold {gold} → {client.Me.Gold}, çalınan ses {Ses.Calinan}, sonuncu {Ses.SonSes}");
     }
 
