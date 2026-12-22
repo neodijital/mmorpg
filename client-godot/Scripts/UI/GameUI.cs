@@ -405,7 +405,7 @@ public partial class GameUI : CanvasLayer
     void HandleServerError(ErrorResponse e)
     {
         string text = string.IsNullOrEmpty(e.Message) ? GameTexts.Error(e.Result) : e.Message;
-        if (_current == Hud) Hud.Chat.AddSystem(text, UiTheme.Error);
+        if (_current == Hud) Hud.CombatLog.AddInfo(text, UiTheme.Error);
         else Toast(text);
     }
 }

@@ -139,7 +139,7 @@ public partial class HudScreen : UiScreen
         CombatLog = new CombatLog { Name = "DovusKaydi" };
         AddChild(CombatLog);
         UiKit.Corner(CombatLog, 0f, 1f, new Vector2(20 + ChatW + 10, ChatBottom), new Vector2(LogW, ChatH - 76));
-        Chat.SystemSink = CombatLog.AddInfo;
+        Chat.InfoSink = CombatLog.AddInfo;
         // Joystick'in duruş yeri sohbetin üstüne çıksın (parmak nereye değerse orada belirir).
         Joystick.RestBottom = ChatBottom + ChatH + 40;
 
@@ -368,7 +368,7 @@ public partial class HudScreen : UiScreen
             {
                 string what = n.Returned ? $"Posta iade edildi: {n.FromName} almadı · {n.Subject}" : $"Yeni posta: {n.FromName} · {n.Subject}";
                 Ui.Toast(what, 4);
-                Chat.AddSystem(what + " (Menü → Posta)", new Color(1f, 0.85f, 0.45f));
+                CombatLog.AddInfo(what + " (Menü → Posta)", new Color(1f, 0.85f, 0.45f));
                 if (MailWin.Visible) Client.MailListRequest();
             }
         };

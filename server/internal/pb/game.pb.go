@@ -323,7 +323,7 @@ const (
 	ChatChannel_CHAT_WHISPER  ChatChannel = 2 // tek kişiye
 	ChatChannel_CHAT_SYSTEM   ChatChannel = 3 // sunucudan sadece sana (XP, eşya kazandın vb.)
 	ChatChannel_CHAT_ANNOUNCE ChatChannel = 4 // sunucudan herkese (nadir eşya duyurusu vb.)
-	ChatChannel_CHAT_TRADE    ChatChannel = 5 // Pazar kanalı: tüm sunucu, alım-satım konuşmaları ve pazar duyuruları
+	ChatChannel_CHAT_TRADE    ChatChannel = 5 // Pazar kanalı: yalnız pazarın olduğu harita, alım-satım konuşmaları ve pazar duyuruları
 	ChatChannel_CHAT_PARTY    ChatChannel = 6 // partideki herkes (partide değilsen gönderilemez)
 	ChatChannel_CHAT_KILL     ChatChannel = 7 // PvP haritasında kim kimi yendi: o haritadaki herkese (ChatMessage.kill). 0.53.0+
 	ChatChannel_CHAT_EVENT    ChatChannel = 8 // Etkinlik duyurusu (sunucudan herkese): sohbette sarı [Duyuru] satırı + ekranın üstünde kayan yazı.
@@ -2595,6 +2595,7 @@ type ChatMessage struct {
 	ItemId        string                 `protobuf:"bytes,5,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"`    // metinde geçen eşya (istemci adını nadirliğinin renginde gösterir)
 	Kill          *KillInfo              `protobuf:"bytes,6,opt,name=kill,proto3" json:"kill,omitempty"`                      // CHAT_KILL: kim kimi yendi (eski istemci text'i düz satır olarak yazar)
 	EventId       string                 `protobuf:"bytes,7,opt,name=event_id,json=eventId,proto3" json:"event_id,omitempty"` // CHAT_EVENT: duyurunun etkinliği (davet süresindeyse [Katıl] bağlantısı için)
+	News          bool                   `protobuf:"varint,8,opt,name=news,proto3" json:"news,omitempty"`                     // CHAT_SYSTEM: etkinlik haberi, sohbette görünür; false = bilgi satırı, sohbetin yanındaki kutuya. 0.145.0+
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2676,6 +2677,13 @@ func (x *ChatMessage) GetEventId() string {
 		return x.EventId
 	}
 	return ""
+}
+
+func (x *ChatMessage) GetNews() bool {
+	if x != nil {
+		return x.News
+	}
+	return false
 }
 
 // PvP öldürme satırı: adlar ırk renginde, seviyeleriyle.
@@ -17213,7 +17221,7 @@ const file_game_proto_rawDesc = "" +
 	"\achannel\x18\x01 \x01(\x0e2\x10.mmo.ChatChannelR\achannel\x12\x12\n" +
 	"\x04text\x18\x02 \x01(\tR\x04text\x12\x1f\n" +
 	"\vtarget_name\x18\x03 \x01(\tR\n" +
-	"targetName\"\xe7\x01\n" +
+	"targetName\"\xfb\x01\n" +
 	"\vChatMessage\x12*\n" +
 	"\achannel\x18\x01 \x01(\x0e2\x10.mmo.ChatChannelR\achannel\x12\x1b\n" +
 	"\tfrom_name\x18\x02 \x01(\tR\bfromName\x12$\n" +
@@ -17221,7 +17229,8 @@ const file_game_proto_rawDesc = "" +
 	"\x04text\x18\x04 \x01(\tR\x04text\x12\x17\n" +
 	"\aitem_id\x18\x05 \x01(\tR\x06itemId\x12!\n" +
 	"\x04kill\x18\x06 \x01(\v2\r.mmo.KillInfoR\x04kill\x12\x19\n" +
-	"\bevent_id\x18\a \x01(\tR\aeventId\"\x9f\x02\n" +
+	"\bevent_id\x18\a \x01(\tR\aeventId\x12\x12\n" +
+	"\x04news\x18\b \x01(\bR\x04news\"\x9f\x02\n" +
 	"\bKillInfo\x12\x16\n" +
 	"\x06killer\x18\x01 \x01(\tR\x06killer\x123\n" +
 	"\x0ekiller_faction\x18\x02 \x01(\x0e2\f.mmo.FactionR\rkillerFaction\x12!\n" +

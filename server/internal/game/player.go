@@ -129,10 +129,20 @@ func (w *World) sendError(p *Player, code pb.ResultCode, msg string) {
 	}
 }
 
+// sendSystem, oyuncunun kendi işiyle ilgili bilgi satırı (alınan Gold, eşya, buff, hata...). İstemci bunu sohbete değil
+// yanındaki bilgi kutusuna yazar (0.145.0); etkinlik haberi için sendNews.
 func (w *World) sendSystem(p *Player, text string) {
 	if p.conn != nil {
 		p.conn.Send(&pb.Envelope{Payload: &pb.Envelope_ChatMsg{ChatMsg: &pb.ChatMessage{
 			Channel: pb.ChatChannel_CHAT_SYSTEM, Text: text}}})
+	}
+}
+
+// sendNews, tek oyuncuya giden etkinlik haberi (dalga, tur, maç saati...): istemci sohbette gösterir.
+func (w *World) sendNews(p *Player, text string) {
+	if p.conn != nil {
+		p.conn.Send(&pb.Envelope{Payload: &pb.Envelope_ChatMsg{ChatMsg: &pb.ChatMessage{
+			Channel: pb.ChatChannel_CHAT_SYSTEM, Text: text, News: true}}})
 	}
 }
 

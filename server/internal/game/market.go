@@ -106,8 +106,13 @@ func (w *World) handleMarketList(p *Player, seq uint32, req *pb.MarketListReques
 		ID: w.nextListingID, SellerCharID: p.char.ID, SellerName: p.Name, ItemID: itemID, Count: count, Plus: plus,
 		Price: req.Price, CreatedAt: now, ExpiresAt: now.Add(time.Duration(pz.IlanSuresiSaat) * time.Hour),
 	}
+	op := &store.MarketOp{InsertListings: []store.Listing{*l}, Chars: []*store.Character{w.snapshot(p)}}
+	if w.countListings(p.char.ID) == 0 {
+		// İlk ilan: veritabanında kapanmış bir tezgâhtan kalan tabela sunucu yeniden başlayınca geri gelmesin.
+		op.StallTitles = []store.StallTitle{{CharacterID: p.char.ID, Title: w.sellerInfo[p.char.ID].Title}}
+	}
 	w.market[l.ID] = l
-	w.saver.Market(&store.MarketOp{InsertListings: []store.Listing{*l}, Chars: []*store.Character{w.snapshot(p)}})
+	w.saver.Market(op)
 	p.lastSave = now
 	hadStall := w.stalls[p.char.ID] != nil
 	w.syncStall(p.char.ID)
@@ -257,7 +262,11 @@ func (w *World) handleMarketBuy(p *Player, seq uint32, req *pb.MarketBuyRequest)
 			Reason: fmt.Sprintf("Pazarda %d × %s satıldı (vergi %d)", n, itemName, tax)}}
 	}
 	w.saver.Market(op)
-	w.syncStall(l.SellerCharID)
+	if all {
+		w.listingGone(l.SellerCharID, l.ItemID)
+	} else {
+		w.syncStall(l.SellerCharID)
+	}
 	if w.notable(l.ItemID, l.Plus) {
 		w.tradeChat(w.data.Genel.Pazar.Alan.Ad, fmt.Sprintf("%s, %s tezgâhından %s aldı!", p.Name, l.SellerName, itemName), l.ItemID)
 	}
@@ -278,7 +287,7 @@ func (w *World) handleMarketCancel(p *Player, seq uint32, req *pb.MarketCancelRe
 	p.inv.AddPlus(w.data, l.ItemID, l.Count, l.Plus)
 	p.invDirty = true
 	w.saver.Market(&store.MarketOp{DeleteListings: []int64{l.ID}, Chars: []*store.Character{w.snapshot(p)}})
-	w.syncStall(p.char.ID)
+	w.listingGone(p.char.ID, l.ItemID)
 	w.marketResp(p, seq, cancelResp(pb.ResultCode_OK, "ilan kaldırıldı, eşya envanterine döndü"))
 }
 
@@ -306,7 +315,7 @@ func (w *World) expireListings(now time.Time) {
 				Reason: "Pazardaki " + name + " satılmadı"}}
 		}
 		w.saver.Market(op)
-		w.syncStall(l.SellerCharID)
+		w.listingGone(l.SellerCharID, l.ItemID)
 	}
 }
 
