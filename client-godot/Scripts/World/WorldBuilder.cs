@@ -6,6 +6,7 @@
 // Diğer haritalar (bölgeler) sunucudan GameData ile gelir; dünyada X ekseninde yan yana dizilir
 // ve her biri kendi temasıyla (Nature.Themes: dokular ve bitki çeşitleri) çizilir. Karakterin bulunduğu haritanın
 // paleti (gökyüzü, sis, güneş, model renkleri) StilOrtam'da yumuşakça uygulanır.
+// Bellekte yalnız bulunulan harita durur; yükleme, boşaltma ve yükleme ekranı HaritaYukleyici.cs'te.
 
 using Godot;
 
@@ -20,12 +21,13 @@ public partial class WorldBuilder : Node3D
     readonly System.Collections.Generic.HashSet<int> _built = new System.Collections.Generic.HashSet<int>();
     static WorldBuilder _instance;
 
-    /// Bütün haritalar kuruldu mu? (Otomatik grafik ölçümü kurulum takılmaları bitince başlar; GrafikIzleyici.cs.)
+    /// Gereken harita (testlerde: bütün haritalar) kuruldu mu? (Otomatik grafik ölçümü kurulum takılmaları bitince başlar; GrafikIzleyici.cs.)
     public static bool TumuKuruldu
     {
         get
         {
             if (_instance == null || !GameDB.Ready) return false;
+            if (!Hepsi) return !_instance._yukleniyor && _instance._aktif != 0 && _instance._aktif == _instance.Hedef();
             int n = 0;
             foreach (var _ in GameDB.Maps) n++;
             return n > 0 && _instance._built.Count >= n;
@@ -78,9 +80,10 @@ public partial class WorldBuilder : Node3D
     void Yenile()
     {
         Terrain.Sifirla();
-        foreach (var c in GetChildren())
-            if (c.Name.ToString().StartsWith("Harita")) c.QueueFree();
+        HaritalariSil();
         _built.Clear();
+        _aktif = 0;
+        _nesil++;
     }
 
     /// Gökyüzü, güneş, sis ve ortam ışığı tek yerden (Stil.cs → StilOrtam): her bölgenin paleti
@@ -103,18 +106,19 @@ public partial class WorldBuilder : Node3D
                 foreach (var m in GameDB.Maps)
                 {
                     if (m.Terrain != null) Terrain.Start(m);          // arka planda hesaplanır, bitince kurulur
-                    else if (_built.Add(m.Id)) BuildMap(m, null);      // eski sunucu: düz zemin
+                    else if (Hepsi && _built.Add(m.Id)) BuildMap(m, null);      // eski sunucu: düz zemin
                 }
             }
         }
-        // Arazisi hesaplanan haritayı kur (karede bir tane: takılma olmasın).
+        // Arazisi hesaplanan haritayı devreye al; testlerde hemen kur (karede bir tane), oyunda gereken harita yüklenir.
         if (GameDB.Ready)
         {
             var t = Terrain.Poll();
             if (t != null) WorldView.Instance?.Uyandir(); // duran varlıklar yeni arazinin yüksekliğine otursun
-            if (t != null)
+            if (t != null && Hepsi)
                 foreach (var m in GameDB.Maps)
                     if (m.Id == t.MapId && _built.Add(m.Id)) BuildMap(m, t);
+            if (!Hepsi) HaritaDenetle();
         }
     }
 

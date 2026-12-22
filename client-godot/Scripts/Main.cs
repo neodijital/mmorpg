@@ -21,6 +21,8 @@ public partial class Main : Node3D
 #endif
         bool girisTesti = System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--giris-kamera") >= 0;
         GirisKamerasi.Kapali = oto && !girisTesti;
+        // Testler birçok haritaya birden bakar: hepsi kurulur. --tek-harita: oyundaki gibi yalnız bulunulan harita.
+        WorldBuilder.Hepsi = oto && System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--tek-harita") < 0;
         if (!GirisKamerasi.Kapali) DunyaOnbellek.Yukle();
         AddChild(new WorldBuilder { Name = "World" });
         AddChild(new WorldView { Name = "Players" });

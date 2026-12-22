@@ -468,7 +468,7 @@ public partial class HudScreen : UiScreen
 
     public override void _UnhandledKeyInput(InputEvent e)
     {
-        if (!Visible || GameUI.IsTyping || FotoModu.Acik || e is not InputEventKey k || !k.Pressed || k.Echo) return;
+        if (!Visible || GameUI.IsTyping || FotoModu.Acik || WorldBuilder.YuklemeEkraniAcik || e is not InputEventKey k || !k.Pressed || k.Echo) return;
         if (Smith.Busy) return; // Demirci animasyonu sürerken kısayollar (çanta, harita…) açılmaz
         var pc = PlayerCombat.Instance;
         switch (k.Keycode)

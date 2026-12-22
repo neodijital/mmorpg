@@ -153,6 +153,7 @@ public partial class LocalPlayer : Node3D
         Vector2 input = MoveInput;
         if (input.LengthSquared() < 0.01f && !GameUI.IsTyping) input = KeyboardInput();
         input = input.LimitLength(1f);
+        if (WorldBuilder.YuklemeEkraniAcik) input = Vector2.Zero;   // harita kuruluyor
         if (FotoModu.Acik) input = Vector2.Zero;   // fotoğraf modunda WASD serbest kamerayı yürütür
         // Sersem, donmuş ya da kafesteyken yürünmez (sunucu da kabul etmez); etkiler adın üstünde görünür.
         var fx = Client.Me?.Effects;

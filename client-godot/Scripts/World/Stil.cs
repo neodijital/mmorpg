@@ -30,6 +30,10 @@ public static class Stil
     static Shader _tek, _iki, _ayrinti, _ayrintiTek;
     static readonly Dictionary<(ulong, Tur, Color), ShaderMaterial> Cache = new();
 
+    /// Harita boşaltılınca (HaritaYukleyici.cs): eski haritanın malzemeleri ve dokuları bırakılır. Ekrandaki modeller kendi
+    /// malzemelerini tutmaya devam eder.
+    public static void Bosalt() => Cache.Clear();
+
     static Shader Tek => _tek ??= ResourceLoader.Exists(ShaderPath) ? GD.Load<Shader>(ShaderPath) : null;
     static Shader Iki => _iki ??= ResourceLoader.Exists(IkiYuzPath) ? GD.Load<Shader>(IkiYuzPath) : null;
     static Shader Ayrinti => _ayrinti ??= ResourceLoader.Exists(AyrintiPath) ? GD.Load<Shader>(AyrintiPath) : null;
@@ -540,16 +544,28 @@ public partial class StilOrtam : Node3D
         if (hemen) { _now = _to; Uygula(_now); LutYaz(_to.LutVeri, _to.LutVeri, 1f); _lutSon = 1f; }
     }
 
+    /// Karakterin bulunduğu haritanın palet anahtarı; bilinmiyorsa null.
+    static string Bulunulan()
+    {
+        var me = LocalPlayer.Instance;
+        if (!GameDB.Ready || me == null || GameDB.MapAt(me.Position.X, me.Position.Z) is not { } map) return null;
+        return map.Id == JungleDekor.MapId ? JungleDekor.PaletAnahtari(me.Position.Z - map.Min.Z) : map.Id.ToString();
+    }
+
+    /// Yükleme ekranı kapanırken: bulunulan haritanın paletine beklemeden geç.
+    public void HemenGec()
+    {
+        if (SabitBolge == null && Bulunulan() is { } k) Gec(k, true);
+    }
+
     public override void _Process(double delta)
     {
         _check -= delta;
         if (_check <= 0)
         {
             _check = 0.5;
-            var me = LocalPlayer.Instance;
             if (SabitBolge != null) Gec(SabitBolge, _key != SabitBolge);
-            else if (GameDB.Ready && me != null && GameDB.MapAt(me.Position.X, me.Position.Z) is { } map)
-                Gec(map.Id == JungleDekor.MapId ? JungleDekor.PaletAnahtari(me.Position.Z - map.Min.Z) : map.Id.ToString());
+            else if (Bulunulan() is { } k) Gec(k);
         }
         if (_t < 1f)
         {

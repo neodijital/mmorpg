@@ -15,6 +15,13 @@ public static class Castle
 
     static readonly Dictionary<string, Mesh> _meshes = new Dictionary<string, Mesh>();
 
+    /// Harita boşaltılınca (HaritaYukleyici.cs).
+    public static void Bosalt()
+    {
+        _meshes.Clear();
+        _stone = null;
+    }
+
     /// .glb sahnesindeki ilk mesh (Kenney modellerinde tek mesh var).
     static Mesh Load(string name)
     {

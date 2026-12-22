@@ -170,6 +170,28 @@ public partial class MonsterView : Node3D
         return ps;
     }
 
+    /// Harita boşaltılınca (HaritaYukleyici.cs): canavar modelleri ve dokuları bırakılır.
+    public static void Bosalt()
+    {
+        Cache.Clear();
+        MixamoCache.Clear();
+    }
+
+    /// Canavarın model dosyası (modeli yoksa var olmayan bir yol döner).
+    public static string Dosya(string id)
+    {
+        var info = Models.TryGetValue(id, out var mi) ? mi : new ModelInfo(id, 1f, "");
+        string f = info.Yol ?? info.File;
+        return f.StartsWith("res://") ? f : ModelDir + f + ".glb";
+    }
+
+    /// Canavarın modelini önbelleğe alır (yükleme ekranı): ilk göründüğünde oyun takılmasın.
+    public static void OnYukle(string id)
+    {
+        var info = Models.TryGetValue(id, out var mi) ? mi : new ModelInfo(id, 1f, "");
+        LoadModel(info.Yol ?? info.File);
+    }
+
     /// Modelin bütün yüzeylerine renk çarpanı verir (malzemenin kopyasıyla; aynı modeli kullanan diğerleri etkilenmez).
     public static void Tint(Node n, Color c)
     {

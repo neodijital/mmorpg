@@ -9,7 +9,7 @@ public static class Settings
     public const string DefaultServerHost = "185.210.93.176";
     public const int LoginPort = 7000;
     /// Sunucudaki min_client_version'dan küçükse giriş reddedilir.
-    public const int ClientVersion = 10; // 10: arkadaş listesi ve posta (sunucu socialMinClient); 9: klan (sunucu clanMinClient); 8: takas güven şartı (PR 126); 7: düelloda maç iksirleri; 6: Düello Sezonu ve Etkinlikler penceresi (duelMinClient); 2: geçitler ve çoklu harita (sunucu gateMinClient); 3: arazi (sunucu terrainMinClient); 4: geçit listesi (gateListMinClient); 5: etkinlik duyurusu (duyuruMinClient)
+    public const int ClientVersion = 11; // 11: yükleme ekranı, MapLoaded (sunucu loadingMinClient); 10: arkadaş listesi ve posta (sunucu socialMinClient); 9: klan (sunucu clanMinClient); 8: takas güven şartı (PR 126); 7: düelloda maç iksirleri; 6: Düello Sezonu ve Etkinlikler penceresi (duelMinClient); 2: geçitler ve çoklu harita (sunucu gateMinClient); 3: arazi (sunucu terrainMinClient); 4: geçit listesi (gateListMinClient); 5: etkinlik duyurusu (duyuruMinClient)
     /// Uygulama sürümü: TEK KAYNAK project.godot → [application] config/version ve config/version_code.
     /// APK'nın sürüm adı da oradan gelir (export_presets.cfg'de version/name boş); version/code ön ayarda da aynı olmalı.
     /// Açılışta sunucudaki (server/guncelleme) APK'nın kodu bundan büyükse "Güncelle" sorulur.
@@ -69,6 +69,17 @@ public static class Settings
     {
         get => (string)Cfg.GetValue("hesap", "kullanici", "");
         set { Cfg.SetValue("hesap", "kullanici", value); Save(); }
+    }
+
+    /// En son oynanan harita: giriş ekranının arkasında o yüklenir, oyuna girince beklenmez (HaritaYukleyici.cs).
+    public static int SonHarita
+    {
+        get
+        {
+            var v = Cfg.GetValue("oyun", "son_harita", 1);
+            return v.VariantType == Variant.Type.Int ? (int)v : 1;
+        }
+        set { if (value != SonHarita) { Cfg.SetValue("oyun", "son_harita", value); Save(); } }
     }
 
     /// Grafik kalitesi (GraphicsQuality.Level): 0 düşük (pil tasarrufu), 1 orta (varsayılan), 2 yüksek.

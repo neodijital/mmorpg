@@ -343,6 +343,13 @@ void fragment() {
         KumeAyarla(k, P);
     }
 
+    /// Boşaltılan haritanın süslerini listelerden çıkarır (HaritaYukleyici.cs).
+    public static void SilinenleriUnut()
+    {
+        _suslar.RemoveAll(s => !GodotObject.IsInstanceValid(s.node));
+        _kumeler.RemoveAll(k => !GodotObject.IsInstanceValid(k.Node));
+    }
+
     static void SusAyarla(GeometryInstance3D gi, SusTur tur, Profil p) =>
         gi.VisibilityRangeEnd = tur switch { SusTur.Kucuk => p.SusKucuk, SusTur.Agac => p.SusAgac, _ => p.SusKenar };
 

@@ -210,7 +210,7 @@ func (w *World) emitCast(p *Player, skill, item string, target uint32) {
 // ---- Can, ölüm, dirilme ----
 
 func (w *World) damagePlayer(p *Player, amount int32, now time.Time) {
-	if p.Dead {
+	if p.Dead || p.loading(now) {
 		return
 	}
 	amount = w.absorbDamage(p, amount, now)
@@ -299,7 +299,11 @@ func (w *World) teleport(p *Player, x, z float32) {
 	if p.inst != 0 && (p.event == nil || !p.event.cfg.Map.Contains(x, z)) && (p.duel == nil || !w.data.Duel.Map.Contains(x, z)) {
 		w.setInst(&p.Entity, 0) // örnekten (Jungle odasından) çıktı: ana dünyaya döner
 	}
+	from := w.mapID(p.X, p.Z)
 	p.X, p.Z = w.grid.Clamp(x, z)
+	if w.mapID(p.X, p.Z) != from {
+		w.startLoading(p, time.Now())
+	}
 	p.Moving = false
 	p.dirty = true
 	w.grid.Moved(&p.Entity)

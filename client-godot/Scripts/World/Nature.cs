@@ -429,6 +429,32 @@ public static class Nature
         return mesh;
     }
 
+    /// Önceki haritanın model, doku ve malzemelerini bırakır (HaritaYukleyici.cs).
+    public static void Bosalt()
+    {
+        _tex.Clear();
+        _meshes.Clear();
+        _mats.Clear();
+        _kitMats.Clear();
+        _cardMats.Clear();
+    }
+
+    /// Temanın zemin dokuları ve süs modelleri: yükleme ekranı bunları arka planda okur.
+    public static IEnumerable<string> Dosyalar(Theme th)
+    {
+        foreach (var t in new[] { th.TexA, th.TexB, th.TexPath, th.TexRock, th.TexPlaza })
+        {
+            if (string.IsNullOrEmpty(t)) continue;
+            yield return TexDir + t;
+            yield return TexDir + System.IO.Path.GetFileNameWithoutExtension(t) + "_nor.jpg";
+        }
+        foreach (var liste in new[] { th.Decors, th.EdgeDecors })
+            if (liste != null)
+                foreach (var d in liste)
+                    if (KartCimen || !KartCimenMi(d))
+                        foreach (var m in d.Models) yield return ModelDir + m + ".obj";
+    }
+
     static readonly Dictionary<Color, StandardMaterial3D> _mats = new Dictionary<Color, StandardMaterial3D>();
     static StandardMaterial3D SharedMat(Color c)
     {

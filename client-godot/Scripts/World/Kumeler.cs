@@ -220,6 +220,14 @@ public static class Kumeler
     public static readonly Dictionary<int, (int kume, int cizim, int ornek, long ucgen)> Ozet = new();
 
     static readonly Dictionary<Mesh, long> _ucgen = new();
+
+    /// Harita boşaltılınca (HaritaYukleyici.cs).
+    public static void Bosalt()
+    {
+        _ucgen.Clear();
+        Merkezler.Clear();
+        Ozet.Clear();
+    }
     static long Ucgen(Mesh m)
     {
         if (_ucgen.TryGetValue(m, out var n)) return n;
