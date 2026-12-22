@@ -44,8 +44,8 @@ public partial class MonsterView : Node3D
         ["goblin_okcusu"] = new("orman_goblini", 1.0f, "iki", new Color(0.85f, 1f, 0.8f)),
         ["goblin_samani"] = new("orman_goblini", 1.0f, "iki", new Color(0.85f, 0.75f, 1f)),
         ["goblin_krali"] = new("orman_goblini", 1.0f, "iki", new Color(1.15f, 1.0f, 0.75f)),
-        // Taş Dev 0.94.0'dan beri Mixamo iskeletli ve animasyonlu (Creature Pack: bekleme, yürüme, koşu, yumruk, ölüm).
-        ["tas_dev"] = new("tas_dev", 0.8f, "iki", Yuru: 1.89f, Kos: 3.38f),
+        // Taş Dev 0.147.0'dan beri Tripo modeli (kızıl kanyon taşı); hareketleri Mixamo Creature Pack'ten (olum_aktar.py).
+        ["tas_dev"] = new("tas_dev", 0.8f, "iki", Yuru: 1.79f, Kos: 3.2f),
         // Aralık 2026'nın ikinci model paketi (modeller dosyada son boylarında, K = 1):
         ["alev_kartali"] = new("alev_kartali", 1.0f, "iki"),
         ["kara_cam_akrebi"] = new("kara_cam_akrebi", 1.0f, "bocek"),
@@ -118,7 +118,7 @@ public partial class MonsterView : Node3D
         ["jungle_orumcek"] = new("dev_orumcek", 1.0f, "bocek", new Color(0.6f, 1.1f, 0.55f)),
         ["jungle_trol"] = new("bataklik_trolu", 1.0f, "iki", new Color(0.85f, 0.75f, 0.5f)),
         ["jungle_akrep"] = new("kara_cam_akrebi", 1.0f, "bocek", new Color(1.6f, 1.9f, 0.7f)),
-        ["jungle_tas_muhafiz"] = new("tas_dev", 0.8f, "iki", new Color(0.7f, 1.0f, 0.62f), Yuru: 1.89f, Kos: 3.38f),
+        ["jungle_tas_muhafiz"] = new("tas_dev", 0.8f, "iki", new Color(0.55f, 0.72f, 0.48f), Yuru: 1.79f, Kos: 3.2f),
         ["jungle_harpi"] = new("harpi", 1.0f, "iki", new Color(0.7f, 1.15f, 1.0f)),
         ["kabile_savascisi"] = new("ork_savascisi", 1.0f, "iki", new Color(0.9f, 0.75f, 0.6f)),
         ["kabile_okcusu"] = new("ork_okcusu", 1.0f, "iki", new Color(0.9f, 0.8f, 0.65f)),

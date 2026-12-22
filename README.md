@@ -552,6 +552,10 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   `Scripts/Entities/AyakZemin.cs` (iskelet klibi oynadıktan sonra). Kendi karakterinde her kademede, başka oyuncularda kameraya
   30 m içinde en çok 0 / 4 / 10 kişide açıktır (`GraphicsQuality.Profiller → YuruyusKatmani`); binekte kapalıdır. Deneme:
   `--oto-test --hareket` (`--fixed-fps 60` ile; `--bolum=1..3` ayrı ayrı, `--elf`, `--sinif-kodu=0..3`).
+- **Yeni Taş Dev (0.147.0, Yavuz 22.12.2026):** iri üçgenli eski model yerine kızıl kanyon taşından yeni Tripo modeli (12 bin üçgen,
+  çatlaklar yüksek kopyadan kabartma). Ağır yürüyüş, koşu, yumruk ve ölüm Mixamo Creature Pack'ten, darbe Tripo'dan. Jungle Taş
+  Muhafız aynı modelin yosunlu tonu. Can, hasar, boyut değişmedi. Hazırlama `client-godot/Canavarlar/KAYNAKLAR.md`; deneme
+  `--oto-test --canavar-dizisi=tas_dev:1.6` ve (sunuculu) `--canavar-yerinde=tas_dev:1.6:4:400:290`.
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;
   `server/guncelleme/` klasöründe daha yeni bir APK varsa "Güncelle" der ve tarayıcıyla indirtir. APK depoda tutulmaz
   (GitHub 100 MB sınırı): PR main'e birleşince GitHub Actions APK'yı derleyip GitHub Releases'e ekler, sunucunun otomatik güncelleme betiği oradan kendisi indirir.
