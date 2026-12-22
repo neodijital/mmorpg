@@ -16,11 +16,12 @@ gold_ucret: 1000000       # Yavuz kararı 19.12.2026
 gold_gunluk_en_fazla: 5   # Yavuz kararı 19.12.2026
 
 dilimler:
-  - { esya: "dev_can_iksiri x30", sans: 25 }
+  - { esya: "dev_can_iksiri x30", sans: 14.5 }  # 25 idi; Atak SC dilimleri buradan ayrıldı (23.12.2026)
   - { esya: cark_kilici, sans: 0.05 }
   - { gold: 100000, sans: 15 }
   - { esya: "can_sc x10", sans: 2.5 }
   - { esya: gumus_kutu, sans: 14 }
+  - { esya: atak_sc, sans: 8 }             # Yavuz isteği 23.12.2026; oranlar Can ve Defans SC ile aynı
   - { secenek: [cark_hanceri, cark_yayi], sans: 0.05 }
   - { esya: orta_parsomen, sans: 10 }
   - { esya: "defans_sc x10", sans: 2.5 }
@@ -30,5 +31,6 @@ dilimler:
   - { esya: "koruma_tilsimi x3", sans: 0.8 }
   - { esya: koruma_tilsimi, sans: 6 }
   - { secenek: [cark_topuzu, cark_gurzu], sans: 0.05 }
+  - { esya: "atak_sc x10", sans: 2.5 }
   - { esya: altin_kutu, sans: 5 }
   - { esya: yuksek_parsomen, sans: 3 }
