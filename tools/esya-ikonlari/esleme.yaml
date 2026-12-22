@@ -22,11 +22,6 @@ gruplar:
 
 esyalar:
   # ---- İksirler ve parşömenler
-  kucuk_can_iksiri:  { ikon: lorc/standing-potion }
-  orta_can_iksiri:   { ikon: delapouite/health-potion }
-  buyuk_can_iksiri:  { ikon: lorc/heart-bottle }
-  kucuk_mana_iksiri: { ikon: caro-asercion/round-potion }
-  orta_mana_iksiri:  { ikon: delapouite/magic-potion }
   hafif_parsomen:    { ikon: lorc/scroll-unfurled }
   orta_parsomen:     { ikon: lorc/tied-scroll }
   yuksek_parsomen:   { ikon: delapouite/scroll-quill }
@@ -209,9 +204,6 @@ esyalar:
   simurg_tuyu_kupesi:   { ikon: delapouite/drop-earrings, rozet: lorc/feather, rozet_renk: "#ff7a3c" }
 
   # ---- Aşama 2: Kül Dağları (kademe 35-60, Mithril/Kadim/Göksel takılar, nadirler, Kahraman ve Efsane setleri, iksirler)
-  dev_can_iksiri: { ikon: lorc/fire-bottle }
-  buyuk_mana_iksiri: { ikon: lorc/bubbling-flask }
-  dev_mana_iksiri: { ikon: lorc/fizzing-flask }
   obsidyen_plaka_zirh: { ikon: lorc/breastplate }
   obsidyen_migfer: { ikon: lorc/heavy-helm }
   obsidyen_plaka_eldiven: { ikon: lorc/mailed-fist }

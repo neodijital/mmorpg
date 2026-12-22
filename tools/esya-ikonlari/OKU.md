@@ -57,6 +57,18 @@ kaplı çizilir (0.132.2, Yavuz); zırh ikonuna önkol ve el alınmaz (T/A pozu 
 Unique setlerin (Valor/Titan/Dragonlord) miğferi ayrı modeldir (`kask_<set>_<sınıf>.glb`), o çizilir. Bazı cübbeli
 modellerde el çıplak: eldiven ikonu da çıplak el görünür (oyunda da öyle). `uret.py` bu eşyaları atlar.
 
+## İksirler (0.158.0)
+
+Can ve Mana iksirlerinin ikonu Yavuz'un dört Tripo şişe modelinden çizilir (küçük, orta, büyük, dev). Aynı şişe can için
+kırmızı, mana için mavi sıvıyla boyanır; mantar, deri bağ ve metal süs kendi renginde kalır. Oyunda 3B şişe yoktur, yalnız
+ikondur. Yeniden çizmek için (modeller proje dosyalarında `iksir/` klasöründe, depoda değil):
+```
+npm i --prefix /tmp/iksir three@0.170
+node tools/esya-ikonlari/iksir_ciz.js <modeller klasörü> /tmp/iksir/node_modules/three [deneme çıktısı]
+```
+Açı (`yaw`) ve boyanacak renk aralığı (`sivi`) dosyanın başındaki `BOYLAR` tablosunda, iki sıvı rengi `RENKLER`'de.
+`uret.py` iksirleri atlar, `esleme.yaml`'da satırları yoktur.
+
 ## Modeli olmayan zırh, miğfer, eldiven, çizme (0.132.4)
 
 Yavuz (21.12.2026): düz simgeli "basit eşya" grubu kalmasın. Kendi modeli olmayan 53 giyim eşyasının ikonu da 3B çizilir:

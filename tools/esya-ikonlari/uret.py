@@ -11,6 +11,7 @@ Eşlemesi olmayan eşya atlanır ve uyarı yazılır.
 (godot --path client-godot -- --oto-test --silah-ikon), üstüne sembol yazılmaz.
 Aynı şekilde Giyim/ klasöründe modeli olan zırh, kask, eldiven ve çizme de atlanır (--oto-test --zirh-ikon); esleme.yaml
 model_ikonu bölümündekiler de (modeli yok, ikonu bir set modelinin boyanmışı).
+İksirler de atlanır: ikonları şişe modellerinden iksir_ciz.js ile çizilir.
 Gerekenler: Python 3 + PyYAML + Pillow, Node.js + Playwright (Chromium).
 """
 import json, os, subprocess, sys, tempfile
@@ -51,7 +52,9 @@ def giyim_modeli_var(model):
 
 def model_ikonlu(it):
     """İkonu 3B modelden çizilen eşya: modeli olan silah (yer tutucu yay hariç, 15 yay aynı modelde) ve modeli olan
-    zırh/kask/eldiven/çizme."""
+    zırh/kask/eldiven/çizme; iksirlerin hepsi (iksir_ciz.js)."""
+    if it.get('tur') == 'iksir':
+        return True
     model = it.get('model')
     if not model:
         return False
