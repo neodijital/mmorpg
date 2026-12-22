@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"math"
 	"math/rand/v2"
+	"runtime/debug"
 	"strings"
 	"time"
 	"unicode"
@@ -89,7 +90,9 @@ type Player struct {
 
 	known    map[uint32]uint32 // gördüğü varlık → son görüldüğü tick
 	lastMove time.Time
-	lastChat time.Time
+	// moveSpare: ağ takılması için biriken yürüme payı (metre, bkz. moveAllowed).
+	moveSpare float32
+	lastChat  time.Time
 	// clientVer: istemcinin protokol sürümü; geçitler 2 ve üstünü ister (eski istemci başka haritada yürüyemez).
 	clientVer    int32
 	lastRecall   time.Time
@@ -248,9 +251,12 @@ type World struct {
 	byAccount map[int64]*Player
 	byName    map[string]*Player // küçük harf isim
 	byResume  map[string]*Player
-	delayed   []delayedFn // efekt bitince çalışacak işler (kutu/yükseltme duyuruları)
-	nextID    uint32
-	tick      uint32
+	// recentLeft: son bir dakikada çıkan karakterlerin son hâli; badTicks: art arda çöken tick sayısı.
+	recentLeft map[int64]leftChar
+	badTicks   int
+	delayed    []delayedFn // efekt bitince çalışacak işler (kutu/yükseltme duyuruları)
+	nextID     uint32
+	tick       uint32
 
 	data        *gamedata.Data
 	monsters    map[uint32]*Monster
@@ -326,6 +332,7 @@ func NewWorld(cfg WorldConfig, saver *Saver, stats *Stats, log *slog.Logger) *Wo
 		byAccount:     make(map[int64]*Player),
 		byName:        make(map[string]*Player),
 		byResume:      make(map[string]*Player),
+		recentLeft:    make(map[int64]leftChar),
 		stats:         stats,
 		data:          cfg.Data,
 		monsters:      make(map[uint32]*Monster),
@@ -378,6 +385,15 @@ func (w *World) Populate() {
 	w.setupEvents(time.Now())
 }
 
+// leftChar: oyundan yeni çıkan karakterin son hâli (join, veritabanındaki satır yerine bunu kullanır).
+type leftChar struct {
+	char *store.Character
+	at   time.Time
+}
+
+// recentLeftKeep: son hâl bu kadar tutulur; kayıt o zamana kadar çoktan yazılmıştır.
+const recentLeftKeep = time.Minute
+
 // Post, dünya döngüsüne bir olay gönderir (her goroutine'den çağrılabilir).
 func (w *World) Post(ev any) { w.events <- ev }
 
@@ -392,10 +408,17 @@ func (w *World) Run(ctx context.Context) {
 			w.shutdown()
 			return
 		case ev := <-w.events:
-			w.handle(ev)
+			w.safely("olay", func() { w.handle(ev) }, ev)
 		case <-ticker.C:
 			start := time.Now()
-			w.doTick()
+			if w.safely("tick", w.doTick, nil) {
+				w.badTicks = 0
+			} else if w.badTicks++; w.badTicks >= maxBadTicks {
+				// Dünya kendine gelemiyor: herkesi kaydedip kapan, servis yeniden başlatsın.
+				w.log.Error("dünya döngüsü art arda çöktü, sunucu kapanıyor", "tick", w.badTicks)
+				w.shutdown()
+				return
+			}
 			took := time.Since(start)
 			w.stats.TickMicros.Set(took.Microseconds())
 			if took > period {
@@ -403,6 +426,39 @@ func (w *World) Run(ctx context.Context) {
 			}
 		}
 	}
+}
+
+// maxBadTicks: art arda bu kadar tick çökerse (10 saniye) dünya kapanır.
+const maxBadTicks = 100
+
+// safely, fn'i çalıştırır; panik olursa yığınıyla loglar ve false döner. Tek bir oyuncunun paketi ya da tek bir
+// canavar yüzünden sunucu herkes için kapanmasın, son kayıttan sonraki ilerleme kaybolmasın.
+func (w *World) safely(what string, fn func(), ev any) (ok bool) {
+	defer func() {
+		r := recover()
+		if r == nil {
+			return
+		}
+		ok = false
+		w.log.Error("dünya döngüsünde panik", "yer", what, "olay", fmt.Sprintf("%T", ev), "hata", r, "yigin", string(debug.Stack()))
+		var reply chan joinResult // giriş bekleyen bağlantı sonsuza kadar beklemesin
+		switch e := ev.(type) {
+		case evJoin:
+			reply = e.reply
+		case evResume:
+			reply = e.reply
+		case evPacket:
+			w.log.Error("panik yapan paket", "oyuncu", e.player.Name, "paket", fmt.Sprintf("%T", e.env.Payload))
+		}
+		if reply != nil {
+			select {
+			case reply <- joinResult{resp: enterResp(pb.ResultCode_ERR_INTERNAL)}:
+			default:
+			}
+		}
+	}()
+	fn()
+	return true
 }
 
 func (w *World) handle(ev any) {
@@ -468,6 +524,12 @@ func (w *World) join(e evJoin) joinResult {
 		w.nextID = 1
 	}
 	ch := e.char
+	if l, ok := w.recentLeft[ch.ID]; ok {
+		// Az önce çıktı: kaydı veritabanına henüz yazılmamış olabilir, okunan satır eski kalır. Bellekteki son hâli esas.
+		c := *l.char
+		ch = &c
+		delete(w.recentLeft, ch.ID)
+	}
 	x, z := ch.X, ch.Z
 	if h := w.data.MapAt(x, z); (h == nil && len(w.data.Maps) > 0) || (h != nil && h.ID != ch.MapID) || w.data.IsEventMap(h) ||
 		!w.grid.InBounds(x, z) || (e.clientVer < gateMinClient && !w.onCityMap(x, z)) {
@@ -636,6 +698,9 @@ func (w *World) removePlayer(p *Player, reason string) {
 		delete(w.byChar, p.char.ID)
 	}
 	w.saveAsync(p)
+	if p.bot == nil {
+		w.recentLeft[p.char.ID] = leftChar{char: w.snapshot(p), at: time.Now()}
+	}
 	w.stats.Players.Set(int64(len(w.players)))
 	w.log.Info("oyuncu çıktı", "isim", p.Name, "neden", reason, "toplam", len(w.players))
 	// Diğer oyuncuların görüş listesinden bir sonraki tick'te otomatik düşer.
@@ -826,8 +891,7 @@ func (w *World) handleMove(p *Player, req *pb.MoveRequest) {
 		w.correct(p)
 		return
 	}
-	dt := float32(min(now.Sub(p.lastMove).Seconds(), 1.0))
-	allowed := w.cfg.MoveSpeed*w.speedMul(p, now)*dt*1.25 + 0.5 // ağ gecikmesi için pay; binekte daha hızlı
+	allowed := w.moveAllowed(p, now)
 	dx, dz := nx-p.X, nz-p.Z
 	dist := float32(math.Sqrt(float64(dx*dx + dz*dz)))
 	if dist > allowed || !w.sameMap(p.X, p.Z, nx, nz) || !w.canWalk(p, nx, nz) || !w.jungleAllows(p, nx, nz) || !w.duelAllows(p, nx, nz) {
@@ -837,6 +901,7 @@ func (w *World) handleMove(p *Player, req *pb.MoveRequest) {
 		return
 	}
 	p.lastMove = now
+	p.moveSpare = max(0, p.moveSpare-dist)
 	if dist > 0 || p.Yaw != yaw || p.Moving != req.Moving {
 		if dist > 0.05 {
 			p.lastStep = now
@@ -850,6 +915,23 @@ func (w *World) handleMove(p *Player, req *pb.MoveRequest) {
 		w.checkGate(p)
 		w.checkTreasure(p)
 	}
+}
+
+// Mobil ağda bağlantı kısa süre takılınca istemcinin konum paketleri birikip birlikte gelir: aralarında neredeyse hiç
+// süre geçmez, ama her biri 0,1 saniyelik yolu bildirir. Yalnız son paketten geçen süreye bakmak dürüst oyuncuyu geri
+// çekiyordu. Bu yüzden kullanılmayan yürüme payı moveSpareMax saniyeye kadar birikir. Pay gerçek hızın yalnız
+// moveSpareRate katıyla dolar, yani uzun vadede kimse bundan hızlı gidemez.
+const (
+	moveSpareRate = 1.05
+	moveSpareMax  = 2.0 // saniye
+)
+
+// moveAllowed: bu pakette gidilebilecek en uzun yol. Son paketten geçen süreyi biriken paya da ekler.
+func (w *World) moveAllowed(p *Player, now time.Time) float32 {
+	since := float32(max(now.Sub(p.lastMove).Seconds(), 0))
+	speed := w.cfg.MoveSpeed * w.speedMul(p, now) // binekte daha hızlı
+	p.moveSpare = min(p.moveSpare+speed*moveSpareRate*since, speed*moveSpareMax)
+	return max(speed*min(since, 1)*1.25+0.5, p.moveSpare)
 }
 
 func (w *World) correct(p *Player) {
@@ -994,6 +1076,11 @@ func (w *World) doTick() {
 		w.rollPvPWeek(now)
 		for _, p := range w.players {
 			w.expireTimed(p, now)
+		}
+		for id, l := range w.recentLeft {
+			if now.Sub(l.at) > recentLeftKeep {
+				delete(w.recentLeft, id)
+			}
 		}
 	}
 	if iv := w.data.Genel.Pazar.TellalAraligi; iv > 0 && w.tellal != nil && now.After(w.nextTellal) {

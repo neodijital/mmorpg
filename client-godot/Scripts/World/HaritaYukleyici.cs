@@ -70,7 +70,7 @@ public partial class WorldBuilder
             return;
         }
         if (h != 0 && h != _aktif && Tanim(h) is { } m) { _ = Yukle(m); return; }
-        if (!Oyunda) _haber = 0;
+        if (!Oyunda || NetworkManager.Instance.Client.State == ClientState.Reconnecting) _haber = 0;   // dönünce yeniden bildirilir
         else if (h != 0 && h == _aktif && _haber != h && NetworkManager.Instance.Client.State == ClientState.InWorld)
         {
             _haber = h;
