@@ -222,7 +222,7 @@ public partial class RemoteEntity : Node3D
                 break;
             default:
             {
-                View ??= Add(new CharacterView { Name = "View" });
+                View ??= Add(new CharacterView { Name = "View", Yuruyus = CharacterView.YuruyusTuru.Baskasi });
                 View.Setup(info.Class, info.Faction);
                 View.SetWeapon(info.Weapon, info.WeaponPlus);
                 View.SetGear(info.Gear);

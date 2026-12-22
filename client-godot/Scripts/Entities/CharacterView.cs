@@ -799,9 +799,10 @@ public partial class CharacterView : Node3D
         d.Y = 0;
         _lastPos = p;
         float instant = d.Length() / dt;
-        if (instant > 30f) instant = 0; // ışınlanma/düzeltme
+        if (instant > 30f) { instant = 0; _yuruyus?.Sifirla(); } // ışınlanma/düzeltme
         _speed = Mathf.Lerp(_speed, instant, 1f - Mathf.Exp(-10f * dt));
 
+        YuruyusGuncelle(dt);
         if (_mount != null)
         {
             _mount.Drive(_speed);
@@ -819,12 +820,107 @@ public partial class CharacterView : Node3D
         // Yürüme/koşu geçişi: iki doğal hızın ortası, titremesin diye küçük bir boşlukla.
         float runAt = (AnimWalkSpeed + AnimRunSpeed) * 0.5f;
         bool run = _run != null && (_current == _run ? _speed > runAt * 0.85f : _speed > runAt);
-        if (!moving) Play(BeklemeKlibi, 0.25);
-        else if (run) Play(_run, 0.25);
-        else Play(_walk ?? _run, 0.25);
+        if (!moving) Play(BeklemeKlibi, 0.3);
+        else AdimKlibi(run ? _run : _walk ?? _run);
         // Animasyon hızını gerçek hıza uydur: ayak yerde kaymasın.
         if (_current == _walk) _anim.SpeedScale = Mathf.Clamp(_speed / AnimWalkSpeed, 0.5f, 2.2f);
         else if (_current == _run) _anim.SpeedScale = Mathf.Clamp(_speed / AnimRunSpeed, 0.6f, 1.5f);
         else _anim.SpeedScale = 1f;
+    }
+
+    // ------------------------------------------------------------ yürüyüş (AyakZemin)
+
+    const float YuruyusMesafe = 30f;     // bundan uzaktaki karakterde ayak ve gövde katmanı çalışmaz (m)
+    double _yuruyusBak;
+
+    /// Ayak ve dönüş katmanı (AyakZemin) kimde çalışır. Varsayılan kapalı: envanter vitrini, tezgâhtaki satıcı.
+    public enum YuruyusTuru { Yok, Kendi, Baskasi }
+    public YuruyusTuru Yuruyus = YuruyusTuru.Yok;
+    static int _yuruyen;                 // katmanı açık olan başka oyuncular
+    bool _yuruyenSayildi;
+
+    public override void _ExitTree()
+    {
+        if (_yuruyenSayildi) _yuruyen--;
+        _yuruyenSayildi = false;
+    }
+
+    void YuruyusAc(bool ac)
+    {
+        if (ac && !_yuruyus.Active) _yuruyus.Sifirla();
+        _yuruyus.Active = ac;
+        bool say = ac && Yuruyus == YuruyusTuru.Baskasi;
+        if (say != _yuruyenSayildi) _yuruyen += say ? 1 : -1;
+        _yuruyenSayildi = say;
+    }
+
+    void YuruyusGuncelle(float dt)
+    {
+        if (_yuruyus == null) return;
+        _yuruyusBak -= dt;
+        if (_yuruyusBak <= 0)
+        {
+            _yuruyusBak = 0.3;
+            bool ac = _mount == null && Yuruyus != YuruyusTuru.Yok;
+            if (ac && Yuruyus == YuruyusTuru.Baskasi)
+            {
+                // Kalabalıkta yalnız sınırlı sayıda oyuncu (grafik kademesine göre); kendi karakterimiz hep.
+                var cam = GetViewport()?.GetCamera3D();
+                ac = (cam == null || cam.GlobalPosition.DistanceSquaredTo(GlobalPosition) < YuruyusMesafe * YuruyusMesafe)
+                    && _yuruyen - (_yuruyenSayildi ? 1 : 0) < GraphicsQuality.P.YuruyusKatmani;
+            }
+            YuruyusAc(ac);
+        }
+        else if (_mount != null && _yuruyus.Active) YuruyusAc(false);
+        _yuruyus.Hiz = _speed;
+        _yuruyus.Olu = _dead;
+        _yuruyus.Eylemde = Now < _actionUntil;
+    }
+
+    /// Yürüme ↔ koşu geçişinde adım evresi korunur: aynı ayak önde kalır, ayaklar birbirine karışmaz.
+    void AdimKlibi(string ad)
+    {
+        if (_anim == null || ad == null || ad == _current) return;
+        double evre = 0;
+        bool adimda = false;
+        if ((_current == _walk || _current == _run) && _current != null && _anim.CurrentAnimation == _current)
+        {
+            var eski = _anim.GetAnimation(_current);
+            evre = _anim.CurrentAnimationPosition / eski.Length - SolAdim(eski);
+            adimda = true;
+        }
+        Play(ad, 0.25);
+        var yeni = _anim.GetAnimation(ad);
+        // Duruştan kalkışta da sol adımın başından: ilk adım hep tam atılır.
+        _anim.Seek(Mathf.PosMod(SolAdim(yeni) + (adimda ? evre : -0.25), 1.0) * yeni.Length, true);
+    }
+
+    static readonly Dictionary<ulong, float> _solAdim = new();
+
+    /// Klipte sol uyluğun en önde olduğu an (0..1).
+    float SolAdim(Animation a)
+    {
+        ulong id = a.GetInstanceId();
+        if (_solAdim.TryGetValue(id, out float v)) return v;
+        var sk = FindNode<Skeleton3D>(Model);
+        int ust = sk?.FindBone("LeftUpLeg") ?? -1, iz = -1, kalca = sk?.FindBone("Hips") ?? -1, kIz = -1;
+        for (int t = 0; t < a.GetTrackCount(); t++)
+        {
+            if (a.TrackGetType(t) != Animation.TrackType.Rotation3D || a.TrackGetPath(t) is not { } y || y.GetSubNameCount() == 0) continue;
+            int b = sk?.FindBone(y.GetSubName(0)) ?? -1;
+            if (b >= 0 && b == ust) iz = t;
+            if (b >= 0 && b == kalca) kIz = t;
+        }
+        float en = float.MinValue, an = 0f;
+        if (iz >= 0)
+            for (int i = 0; i < 32; i++)
+            {
+                double t = a.Length * i / 32.0;
+                var q = a.RotationTrackInterpolate(iz, t);
+                if (kIz >= 0) q = a.RotationTrackInterpolate(kIz, t) * q;
+                float z = (q.Normalized() * Vector3.Up).Z;   // kemik +Y boyunca uzanır; karakter +Z'ye bakar
+                if (z > en) { en = z; an = i / 32f; }
+            }
+        return _solAdim[id] = an;
     }
 }

@@ -14,6 +14,7 @@
 //     (Doga/arazi_ortak.gdshaderinc).
 //   - Rüzgârda sallanan çimenin sıklığı ve mesafesi (Cimen.cs).
 //   - Havada süzülen bölge parçacıkları (HavaParcacik.cs): 30 / 60 / 100.
+//   - Ayağı yamaca oturan başka oyuncu (AyakZemin.cs): 0 / 4 / 10.
 // Otomatik seçim (ilk girişte ölçüm, telefonda en çok Orta; zayıf cihaz hiç ölçülmeden Düşük'te açılır) ve "grafiği düşürelim mi?" önerisi:
 // GrafikIzleyici.cs. Ayar dosyasındaki değerler (0, 1, 2) ve kod içi adlar (PilTasarrufu, Dengeli, Yuksek) eskisi gibi.
 
@@ -71,6 +72,8 @@ public static class GraphicsQuality
         public float Efekt;
         // Havada süzülen bölge parçacıkları (HavaParcacik.cs): bölgedeki bütün türlerin toplamı
         public int HavaParcacik;
+        // Ayağı yamaca oturan, yumuşak dönen başka oyuncu sayısı (AyakZemin.cs); kendi karakterimizde her kademede açık
+        public int YuruyusKatmani;
         // Rüzgârda sallanan çimen (Cimen.cs): m² başına tutam, bittiği uzaklık (m), tutamdaki yaprak, kıvrımlı yaprak (3 üçgen) mı
         public float CimenSiklik, CimenMesafe;
         public int CimenYaprak;
@@ -87,7 +90,7 @@ public static class GraphicsQuality
             SusKucuk = 100f, SusAgac = 220f, SusKenar = 85f, KumeOran = 0.5f,
             KumeKucukler = false, KumeGolge = false,
             YukseklikSisi = false, GunesParlama = false, HavaPerspektif = 0f,
-            Huzme = 0f, ZeminNormal = false, Glow = 0f, Efekt = 0.5f, HavaParcacik = 30,
+            Huzme = 0f, ZeminNormal = false, Glow = 0f, Efekt = 0.5f, HavaParcacik = 30, YuruyusKatmani = 0,
             CimenSiklik = 2.5f, CimenMesafe = 14f, CimenYaprak = 8, CimenAyrinti = false,
         },
         new Profil   // Dengeli
@@ -98,7 +101,7 @@ public static class GraphicsQuality
             SusKucuk = 160f, SusAgac = 280f, SusKenar = 136f, KumeOran = 0.8f,
             KumeKucukler = true, KumeGolge = false,
             YukseklikSisi = true, GunesParlama = false, HavaPerspektif = 0.6f,
-            Huzme = 0.5f, ZeminNormal = true, Glow = 0.6f, Efekt = 1f, HavaParcacik = 60,
+            Huzme = 0.5f, ZeminNormal = true, Glow = 0.6f, Efekt = 1f, HavaParcacik = 60, YuruyusKatmani = 4,
             CimenSiklik = 11f, CimenMesafe = 22f, CimenYaprak = 9, CimenAyrinti = false,
         },
         new Profil   // Yüksek
@@ -109,7 +112,7 @@ public static class GraphicsQuality
             SusKucuk = 200f, SusAgac = 320f, SusKenar = 170f, KumeOran = 1f,
             KumeKucukler = true, KumeGolge = true,
             YukseklikSisi = true, GunesParlama = true, HavaPerspektif = 0.6f,
-            Huzme = 1f, ZeminNormal = true, Glow = 0.85f, Efekt = 1f, HavaParcacik = 100,
+            Huzme = 1f, ZeminNormal = true, Glow = 0.85f, Efekt = 1f, HavaParcacik = 100, YuruyusKatmani = 10,
             CimenSiklik = 9f, CimenMesafe = 27f, CimenYaprak = 9, CimenAyrinti = true,
         },
     };

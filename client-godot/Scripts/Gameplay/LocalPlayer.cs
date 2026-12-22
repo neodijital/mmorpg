@@ -43,7 +43,7 @@ public partial class LocalPlayer : Node3D
         Instance = this;
         if (View == null)
         {
-            View = new CharacterView { Name = "View" };
+            View = new CharacterView { Name = "View", Yuruyus = CharacterView.YuruyusTuru.Kendi };
             AddChild(View);
             Tag = new NameTag { Name = "Tag" };
             AddChild(Tag);

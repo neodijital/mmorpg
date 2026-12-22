@@ -546,6 +546,12 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   1,0'ı aşıp beyaza patlıyor, glow eşiğini geçip hâle yapıyordu. Karakter, NPC, yaratık, binek ve silahta açık renkler
   yumuşak bir omuzla koyulaşır (`Stil/toon_ortak.gdshaderinc` → `canli_renk`, `Stil.Cevir` → `canli`), zırh parlaması
   sınırlıdır; koyu renkler ve çevre aynı. PvP'deki altın kenar çizgisi zayıflatıldı. Deneme: `--oto-test --karakter-isigi`.
+- **Hareket geçişleri (0.146.0, Yavuz 22.12.2026):** karakterin ayakları yamaca oturur, gövde dönüşte birden değil 0,3 sn'de
+  döner ve içe yatar, kalkışta öne, duruşta geriye eğilir; yerinde dönerken ayaklar sırayla kalkar, ölen karakter yamacın eğimine
+  yatar. Yürüme ile koşu arasında adım evresi korunur. Yalnız görüntüdür: hareketin başlaması, konum ve sunucu değişmedi. Katman
+  `Scripts/Entities/AyakZemin.cs` (iskelet klibi oynadıktan sonra). Kendi karakterinde her kademede, başka oyuncularda kameraya
+  30 m içinde en çok 0 / 4 / 10 kişide açıktır (`GraphicsQuality.Profiller → YuruyusKatmani`); binekte kapalıdır. Deneme:
+  `--oto-test --hareket` (`--fixed-fps 60` ile; `--bolum=1..3` ayrı ayrı, `--elf`, `--sinif-kodu=0..3`).
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;
   `server/guncelleme/` klasöründe daha yeni bir APK varsa "Güncelle" der ve tarayıcıyla indirtir. APK depoda tutulmaz
   (GitHub 100 MB sınırı): PR main'e birleşince GitHub Actions APK'yı derleyip GitHub Releases'e ekler, sunucunun otomatik güncelleme betiği oradan kendisi indirir.
