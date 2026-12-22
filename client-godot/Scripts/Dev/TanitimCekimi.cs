@@ -268,7 +268,7 @@ public sealed class TanitimSahnesi
         {
             SesSimdi("patlama", 1f);
             SarsSimdi(0.35f, 0.7f);
-            ElementFx.BuyukPatlama(Kok, Y(x, z), r * 0.6f);
+            ElementFx.BuyukPatlama(Kok, Y(x, z), r * 0.85f);
             Isik(Y(x, z, 2f), new Color(1f, 0.55f, 0.2f), 14f, r * 4f, 0.8f);
             foreach (var m in olenler) m.SetDead(true);
         });
@@ -351,8 +351,48 @@ public partial class WorldBuilder
 
 public static partial class ElementFx
 {
+    /// Gökten çapraz inen, arkasında alev ve duman bırakan meteor (0,6 sn'de yere değer; patlamayı sahne verir).
     public static void TanitimMeteor(Node parent, Vector3 m, Vector3 kaynak, float r)
-        => Meteor(parent, m, r, kaynak);
+    {
+        const float Dusme = 0.6f;
+        var ileri = ((m - kaynak) with { Y = 0 }).Normalized();
+        var bas = m + ileri * 9f + ileri.Cross(Vector3.Up) * 9f + Vector3.Up * 13f;   // karede görünsün diye hedefin arkasından gelir
+        var o = Kok(parent, bas, Dusme + 1.6f, "Meteor");
+        var top = new Node3D();
+        o.AddChild(top);
+        float b = r * 0.13f;
+        top.AddChild(new MeshInstance3D
+        {
+            Mesh = new SphereMesh { Radius = b, Height = b * 2f, RadialSegments = 12, Rings = 6 },
+            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.2f, 0.09f, 0.05f), EmissionEnabled = true, Emission = new Color(1f, 0.5f, 0.15f), EmissionEnergyMultiplier = 2.2f },
+        });
+        top.AddChild(new OmniLight3D { LightColor = new Color(1f, 0.55f, 0.2f), LightEnergy = 7f, OmniRange = 14f });
+        CpuParticles3D P(int n, float omur, float boy, Color x, Color y, bool add)
+        {
+            var q = Parcacik(top, n, omur, boy, x, y, tekSefer: false, add: add);
+            q.EmissionShape = CpuParticles3D.EmissionShapeEnum.Sphere;
+            q.EmissionSphereRadius = b * 0.6f;
+            q.Spread = 180f;
+            q.InitialVelocityMax = 1.2f;
+            q.Gravity = new Vector3(0, 1.5f, 0);
+            q.FixedFps = 0;
+            return q;
+        }
+        var iz = new[]
+        {
+            P(90, 0.9f, b * 2.4f, new Color(0.2f, 0.14f, 0.11f, 0.55f), new Color(0.12f, 0.1f, 0.1f, 0.3f), false),
+            P(220, 0.5f, b * 2.3f, new Color(1f, 0.55f, 0.14f, 0.9f), new Color(0.75f, 0.14f, 0.02f, 0.6f), false),
+            P(160, 0.28f, b * 1.8f, new Color(1f, 0.85f, 0.45f, 0.9f), new Color(1f, 0.4f, 0.08f, 0.6f), true),
+        };
+        o.Tik = (k, t) =>
+        {
+            float a = Mathf.Clamp(t / Dusme, 0f, 1f);
+            top.GlobalPosition = bas.Lerp(m + Vector3.Up * 0.3f, a * (0.55f + 0.45f * a));
+            if (a < 1f) return;
+            foreach (var q in iz) q.Emitting = false;
+            foreach (var c in top.GetChildren()) if (c is MeshInstance3D or OmniLight3D) ((Node3D)c).Visible = false;
+        };
+    }
 
     /// Her yöne saçılıp düşen kıvılcımlar.
     public static void Kivilcim(Node parent, Vector3 yer, Color c, int adet, float hiz)
