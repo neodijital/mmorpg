@@ -9,12 +9,10 @@ Hepsi iskeletsiz; hareketleri kod verir (`Scripts/Entities/MonsterView.cs`). Haz
 | `boz_kurt.glb` | giant_mythical_white_wolf | 4,6 milyon → 8 bin | Gri Kurt (griye boyalı), Sürü Lideri Kurt (koyu) |
 | `dev_orumcek.glb` | Emberclaw_Scorpion (örümcek) | 4,0 milyon → 8 bin | Dev Örümcek |
 | `boz_ayi.glb` | model_20260821 | 3,3 bin | Boz Ayı, Kara Ayı (koyu) |
-| `orman_goblini.glb` | Dungeon_Goblin_Warlord | 3,0 milyon → 8 bin | Orman Goblini, Goblin Okçusu, Goblin Şamanı, Goblin Kralı (renk farkıyla) |
 | `sandik.glb` | Rune_etched_Treasure | 32 bin → 4 bin | ölen canavarın ganimet sandığı, etkinlik hazinesi |
 | `bataklik_trolu.glb` | Siege_Colossus_Tower_Shield | → 8 bin | Bataklık Trolü (yeşile çalan), Trol Şefi (koyu) |
 | `ork_savascisi.glb` | Armored_Orc_Warrior | → 8 bin | Ork Savaşçısı, Ork Savaş Beyi (altın tonlu) |
 | `ork_okcusu.glb` | Hobgoblin_Archer | → 8 bin | Ork Okçusu |
-| `harpi.glb` | Grimfeather_Wanderer | → 8 bin | Harpi, Kanyon Akbabası (kahveye çalan) |
 | `alev_kartali.glb` | Emberwing_Harbinger | → 8 bin | Alev Kartalı |
 | `kara_cam_akrebi.glb` | Molten_Scorpion | → 8 bin | Kara Cam Akrebi, Kum Akrebi (soluk), Dev Akrep |
 | `ates_semenderi.glb` | Spined_Sentinel | → 8 bin | Ateş Semenderi (turuncu), Yaşlı Semender (kızıl) |
@@ -165,7 +163,6 @@ elementalinde cast_a_spell), hit_to_body_01. Ölüm yine kodla devrilir. `tools/
 | `tas_golem.glb` | Kömür Golemi, Lav Golemi, Lav Devi, Volkan Devi |
 | `ork_savascisi.glb` | Ork Savaşçısı, Ork Savaş Beyi, Kabile Savaşçısı, Kabile Şefi |
 | `goblin_cekicli.glb` | Orman Goblini |
-| `orman_goblini.glb` | Goblin Okçusu, Goblin Şamanı, Goblin Kralı |
 | `ates_elementali.glb` | Ateş Elementali, Alev Cini, Ruh Yakan, Kor Lordu, Kor Bekçisi |
 
 ## Bütün canavarlara iskelet ve klip (istemci 0.129.0, 21 Aralık 2026)
@@ -225,3 +222,21 @@ python tools/tripo/canavar_rig.py -- iskeletli_c.glb cikti/tas_dev.glb 12000 3.0
 python tools/tripo/olum_aktar.py cikti tas_dev                                                    # HEPSI listesi: bütün klipler
 python tools/meshy/doku_ayrinti.py cikti/tas_dev.glb kabartma --renk=0 --harita=512 --orm=256
 ```
+
+# Gerçekçi yaratıklar, silahlar ve gerçek vuruşlar (istemci 0.164.0, 23 Aralık 2026)
+
+Yavuz'un gece verdiği 1.000 kredilik izinle Tripo Studio'da metinden üretildi (HD v3.1, 120 bin üçgen): `haydut`, `haydut_reisi`,
+`gulyabani` (Hortlak, Ocak Hortlağı), `ustabasi` (Lanetli Ustabaşı), `goblin` (dört goblin), `kertenkele` (iki kertenkele), `tilki`,
+`tavsan`, `akbaba` (Kanyon Akbabası), `harpya` (Harpi, Tapınak Harpisi), `ejder_yavrusu`, `yarasa`. Eski KayKit iskeletleri, Quaternius
+kurt/yarasa/ejder, `cayir_tavsani`, `harpi`, `kertenkele_adam`, `orman_goblini`, `goblin_cekicli` oyundan çıktı (git geçmişinde durur).
+
+Adımlar Yeni Taş Dev ile aynı; farklar:
+- `canavar_rig.py ... --kuyruk=5`: insansı iskelete kuyruk kemikleri ekler (kertenkele), hareketini `olum_aktar.py` yazar.
+- `canavar_hareket.py`: `kanatli` (akbaba, harpya, ejder yavrusu, yarasa) ve `kos_dort` (kurt, ayı, domuz, aygır, tilki, Kül Ejderi'ne
+  dört nala koşu klibi `run`).
+- `olum_aktar.py` → `HEPSI`: 24 insansının saldırıları Mixamo'dan; çoğunda iki vuruş (`attack`, `attack2`), oyun sırayla oynatır.
+  Tripo'nun 5-7 saniyelik `slash` / `cast_a_spell` klipleri dosyalardan atıldı.
+- `klip_hizi.py`: yürüme/koşu kliplerinin yerdeki hızını ölçer, `MonsterView.KlipHizi` satırlarını yazar. Klip değişince yeniden çalıştır.
+- `canavar_silah.py`: `Silah/` klasöründeki 700 üçgenlik silahlar (oyuncu silahlarından küçültüldü). `MonsterView.SilahTak` elin parmak
+  kemiklerinden yön bulup takar; ölünce silah yere düşer.
+- `zirh_yont.py` bu modellerde 10 GB'a kadar bellek ister: teker teker çalıştır, o sırada oyunu açma.
