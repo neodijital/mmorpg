@@ -438,7 +438,7 @@ python3 kale_yaprak.py eski/vadi_kale.glb client-godot/Harita/vadi_kale.glb
 
 0.149.0'da kalenin kendi ağaçları, çalıları ve servileri modelden silindi. `kale_agac.py` onları siler, açılan delikleri
 yamar, dipteki tümsekleri zemine indirir ve yerlerine konacakların listesini (`[x, y, z, tür, ölçek, yön]`) yazar.
-`kale_yaprak.py`'den sonra, en sona çalıştırılır; girdisi ağaçları silinmemiş kaledir:
+`kale_yaprak.py`'den sonra, `kale_kenar.py`'den önce çalıştırılır; girdisi ağaçları silinmemiş kaledir:
 
 ```
 python3 kale_agac.py eski/vadi_kale.glb client-godot/Harita/vadi_kale.glb client-godot/Harita/vadi_agac.json
@@ -449,6 +449,16 @@ python3 kale_agac.py eski/vadi_kale.glb client-godot/Harita/vadi_kale.glb client
 
 ```
 python3 agac_uret.py yaprak_renk.png yaprak_alfa.png kabuk.png client-godot/Doga/Agac
+```
+
+## Şehir zemininin kenarları (`kale_kenar.py`)
+
+Meydanın ızgarayla kesilmiş kenarının eteğini siler, kenarı yumuşak bir çizgiye çeker ve o çizgiye taş bordür dizer;
+adanın çimeni üstünde havada kalan bahçe kenarlarına yere inen yamaç ekler. `kale_agac.py`'den sonra, en sona
+çalıştırılır (numpy, scipy, contourpy). `.ada` dosyasına dokunmaz:
+
+```
+python3 kale_kenar.py eski/vadi_kale.glb client-godot/Harita/vadi_kale.glb client-godot/Harita/vadi_bordur.glb
 ```
 
 ## İki ayaklı binek kuşu (`binek_kus.py`)
