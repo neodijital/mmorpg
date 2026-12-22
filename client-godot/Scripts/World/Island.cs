@@ -99,6 +99,7 @@ public static class Island
         var meshes = new List<MeshInstance3D>();
         Collect(model, meshes);
         var mats = new Dictionary<Material, Material>();
+        ulong engelUs = 0;
         foreach (var mi in meshes)
         {
             // Kalenin ortasındaki meydan (tools/meshy/kale_meydan.py): ortadaki yapıların yerine düz zemin, taş döşeme
@@ -113,6 +114,9 @@ public static class Island
                 continue;
             }
             bool small = mi.Name.ToString().StartsWith("Yapi_");
+            ulong t1 = Time.GetTicksUsec();
+            KameraEngel.Izle(mi, 0.6f);   // şehir zemini 0: sokak ve çim üçgenleri dışarıda
+            engelUs += Time.GetTicksUsec() - t1;
             // Kale parçaları 64 m, anıt ve yapılar tek parça: uzaktakiler çizilmez, gölgeyi yalnız yakındakiler atar.
             mi.VisibilityRangeEnd = small ? 420f : 760f;
             mi.VisibilityRangeEndMargin = 30f;
@@ -125,8 +129,10 @@ public static class Island
                 mi.SetSurfaceOverrideMaterial(s, dst);
             }
         }
+        BuildCurb(parent, "res://Harita/" + baseName + "_bordur.glb");
         BuildLanterns(parent, "res://Harita/" + baseName + "_fener.json");
-        GD.Print($"[Kale] {path}: {meshes.Count} parça");
+        SehirAgaclari.Kur(parent, "res://Harita/" + baseName + "_agac.json");
+        GD.Print($"[Kale] {path}: {meshes.Count} parça, kamera engeli {engelUs / 1000} ms");
         return true;
     }
 
@@ -146,9 +152,36 @@ public static class Island
         m.SetShaderParameter("cobble_n", Nature.Tex("cobblestone_square_nor.jpg"));
         m.SetShaderParameter("wall", Nature.Tex("castle_wall_varriation.jpg"));
         m.SetShaderParameter("wall_n", Nature.Tex("castle_wall_varriation_nor.jpg"));
+        m.SetShaderParameter("rock", Nature.Tex("mossy_rock.jpg"));
+        m.SetShaderParameter("rock_n", Nature.Tex("mossy_rock_nor.jpg"));
         m.SetShaderParameter("grass", Nature.Tex("leafy_grass.jpg"));
         m.SetShaderParameter("grass_n", Nature.Tex("leafy_grass_nor.jpg"));
         return m;
+    }
+
+    /// Meydanın kenarındaki taş bordür (tools/meshy/kale_kenar.py): tek örgü, taş dokulu.
+    static void BuildCurb(Node3D parent, string path)
+    {
+        if (!ResourceLoader.Exists(path)) return;
+        var model = ResourceLoader.Load<PackedScene>(path).Instantiate<Node3D>();
+        model.Name = "Bordur";
+        parent.AddChild(model);
+        var mat = Stil.Cevir(new StandardMaterial3D
+        {
+            AlbedoTexture = Nature.Tex("large_grey_tiles.jpg"),
+            AlbedoColor = new Color(1f, 0.95f, 0.86f),
+            NormalEnabled = true,
+            NormalTexture = Nature.Tex("large_grey_tiles_nor.jpg"),
+            Roughness = 0.9f,
+            MetallicSpecular = 0.3f,
+        }, Stil.Tur.Bina);
+        var meshes = new List<MeshInstance3D>();
+        Collect(model, meshes);
+        foreach (var mi in meshes)
+        {
+            mi.MaterialOverride = mat;
+            mi.VisibilityRangeEnd = 260f;
+        }
     }
 
     /// Fener direkleri: [[x, z, yön derece], ...] (kale_kur.py). Tek MultiMesh.

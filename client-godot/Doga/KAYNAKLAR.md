@@ -137,3 +137,12 @@ Yavuz'un Tripo hesabında yazıdan üretildi (HD, v3.1); `tools/tripo/dekor_hazi
 
 Çökmüş kule, taş kemer, katedraller, dev meşe, banyan, cevher, fener ve tahta çitin OBJ'lerinde yüzey normalleri boştu (0,0,0);
 `tools/meshy/normal_onar.py` ile hesaplandı. Yeni bir `Kit_` OBJ'sinde de bir kez çalıştırmak yeter, dolu normallere dokunmaz.
+
+## Şehir ağaçları (`Agac/`, 0.149.0)
+
+Modeller `tools/meshy/agac_uret.py` ile bu proje için üretildi. Dokuları Poly Haven'dan (CC0):
+
+| Dosya | Nerede | Asıl ad | Yazar | Kaynak | Lisans |
+|---|---|---|---|---|---|
+| `yaprak.png` | Yaprak demetleri (tek tek yapraklardan dizildi) | Island Tree 01, leaves | Poly Haven (yazar adı kaynak sayfasında) | https://polyhaven.com/a/island_tree_01 | [CC0](https://polyhaven.com/license) |
+| `kabuk.jpg` | Gövde ve dallar | Island Tree 01, branches | Poly Haven (yazar adı kaynak sayfasında) | https://polyhaven.com/a/island_tree_01 | [CC0](https://polyhaven.com/license) |
