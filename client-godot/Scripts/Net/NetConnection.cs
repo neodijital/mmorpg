@@ -32,6 +32,10 @@ namespace Mmo.Net
         /// Bağlantı koptuysa veya kapatıldıysa true.
         public bool IsClosed => _closed;
 
+        long _sonAlinan = Environment.TickCount64;
+        /// Sunucudan en son paket geldiği an (Environment.TickCount64).
+        public long SonAlinanMs => Interlocked.Read(ref _sonAlinan);
+
         /// Kopma nedeni (varsa).
         public Exception CloseReason { get; private set; }
 
@@ -117,6 +121,7 @@ namespace Mmo.Net
                     var body = new byte[len];
                     ReadExactly(body, len);
                     var env = Envelope.Parser.ParseFrom(body);
+                    Interlocked.Exchange(ref _sonAlinan, Environment.TickCount64);
 
                     if (env.Seq != 0 && _pending.TryRemove(env.Seq, out var tcs))
                         tcs.TrySetResult(env);

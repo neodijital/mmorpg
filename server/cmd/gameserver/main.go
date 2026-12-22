@@ -8,6 +8,8 @@ import (
 	"net"
 	"net/http"
 	_ "net/http/pprof" // /debug/pprof (performans analizi)
+	"os"
+	"sync/atomic"
 	"time"
 
 	"mmo/internal/app"
@@ -147,8 +149,13 @@ func main() {
 	world.LoadPvPRanking(week, pvp)
 
 	worldDone := make(chan struct{})
+	var worldFailed atomic.Bool
 	go func() {
 		world.Run(ctx)
+		if ctx.Err() == nil { // dünya kendisi durdu (art arda panik): süreç de kapansın, servis yeniden başlatsın
+			worldFailed.Store(true)
+			cancel()
+		}
 		close(worldDone)
 	}()
 
@@ -193,4 +200,7 @@ func main() {
 		log.Error("kayıtlar 30 sn içinde bitmedi")
 	}
 	log.Info("oyun sunucusu kapandı")
+	if worldFailed.Load() {
+		os.Exit(1)
+	}
 }
