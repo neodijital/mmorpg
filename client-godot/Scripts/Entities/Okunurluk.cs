@@ -210,11 +210,11 @@ public partial class PvpIsaret : Node3D
         if (_view?.Model == null) return;
         _padModel = _view.Model;
         // Kenar parlaklığı ırkın ikinci renginde (altın / gümüş), modele hafif ırk tonu.
-        Stil.Ton(_view.Model, ana, 0.12f, ikinci, 1.25f);
+        Stil.Ton(_view.Model, ana, 0.12f, ikinci, 0.35f);
         // Omuzluklar: iskeletin üst kol kemiklerine (Meshy ve Quaternius iskeletleri).
         var skel = Find<Skeleton3D>(_view.Model);
         if (skel == null) return;
-        var padMat = Stil.Cevir(new StandardMaterial3D { AlbedoColor = ana, Emission = ana * 0.25f, EmissionEnabled = true }, Stil.Tur.Karakter);
+        var padMat = Stil.Cevir(new StandardMaterial3D { AlbedoColor = ana, Emission = ana * 0.1f, EmissionEnabled = true }, Stil.Tur.Karakter);
         float k = Olcek(skel);
         foreach (var bone in new[] { "LeftArm", "RightArm", "UpperArm.L", "UpperArm.R", "mixamorig:LeftArm", "mixamorig:RightArm" })
         {
