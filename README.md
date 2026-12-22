@@ -538,6 +538,10 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   bulunur (`CharacterView.Vurus.cs`, `DegmeAni`); `vurus.json` savuruşun bittiği andır, temas değil. Kamera ile karakter
   arasına kütük, kaya ya da harabe girerse kamera yaklaşır (`World/KameraEngel.cs`; ağaçlar ve şehrin kalesi dışında).
   Deneme: `--oto-test --vurus-hissi` (sunucusuz, `--fixed-fps 60` ile), `--savas` ve `--savas --kamera-engel` (yerel sunucuyla).
+- **Karakter parlaklığı (0.144.0, Yavuz 22.12.2026: "parlaklık nedeniyle seçilmez halde"):** açık renkli cübbe ve zırh güneşte
+  1,0'ı aşıp beyaza patlıyor, glow eşiğini geçip hâle yapıyordu. Karakter, NPC, yaratık, binek ve silahta açık renkler
+  yumuşak bir omuzla koyulaşır (`Stil/toon_ortak.gdshaderinc` → `canli_renk`, `Stil.Cevir` → `canli`), zırh parlaması
+  sınırlıdır; koyu renkler ve çevre aynı. PvP'deki altın kenar çizgisi zayıflatıldı. Deneme: `--oto-test --karakter-isigi`.
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;
   `server/guncelleme/` klasöründe daha yeni bir APK varsa "Güncelle" der ve tarayıcıyla indirtir. APK depoda tutulmaz
   (GitHub 100 MB sınırı): PR main'e birleşince GitHub Actions APK'yı derleyip GitHub Releases'e ekler, sunucunun otomatik güncelleme betiği oradan kendisi indirir.
