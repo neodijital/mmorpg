@@ -3,6 +3,7 @@
 //     uzar ya da bükülür, taban eğime yatar, kalça alçaktaki ayağa yetişecek kadar iner.
 //   - Dönüş yumuşar: karakterin yönü (LocalPlayer, RemoteEntity) anında değişir, gövde kısa sürede yetişir ve dönerken içe
 //     yatar; dururken dönünce ayaklar sırayla kalkar.
+//   - Koşudan duruşta öne basan ayak yerde kilitlenir; bekleme pozuna ayaklar sürünerek değil birer adımla geçer.
 //   - Kalkışta gövde öne, duruşta hafif geriye yatar.
 // Ölen karakter yamacın eğimine yatar. Binekte kapalıdır (RidePose). Eski Quaternius iskeletinde yoktur.
 
@@ -14,8 +15,8 @@ public partial class AyakZemin : SkeletonModifier3D
     static readonly Vector3 TabanOrta = new(0, 0.07f, 0);   // ayak kemiğinin ucuna (parmaklara) doğru, iskelet uzayı
     const float DonusHizi = 12f;         // gövdenin en çok dönme hızı (radyan/sn)
 
-    /// Bir bacağın kemikleri ve dinlenme pozundaki bilek yüksekliği (iskelet uzayı).
-    struct Bacak { public int Ust, Alt, Ayak; public float Bilek; }
+    /// Bir bacağın kemikleri, dinlenme pozundaki bilek ve parmak ucu yüksekliği (iskelet uzayı).
+    struct Bacak { public int Ust, Alt, Ayak, Uc; public float Bilek, UcYer; }
 
     int _kalca;
     int[] _govde;                // ölünce yere yatan başlıca kemikler
@@ -30,9 +31,84 @@ public partial class AyakZemin : SkeletonModifier3D
     float _adimGuc;
     Vector3 _olumNormal = Vector3.Up;
 
+    // Ayak kilidi (0.160.0): ayak dünyada bir yere bağlanır, sonra klipteki yerine bir adımla ya da hızla döner.
+    enum Kilit { Yok, Bekler, Bagli, Adim, Birak }
+    readonly Kilit[] _kilit = new Kilit[2];
+    readonly Vector3[] _kilitYer = new Vector3[2];
+    readonly float[] _kilitSure = new float[2];
+    readonly float[] _ucIndir = new float[2];   // duruşta arkadaki ayağın ucu yere değsin (m)
+    const float AdimSuresi = 0.26f;      // duruştan beklemeye geçerken bir ayağın adımı (sn)
+    const float KilitUzak = 0.5f;        // klipteki yerinden bu kadar uzaklaşan ayak bırakılır (m)
+
+    /// Bu ayak (0 sol, 1 sağ) yere bastığı anda olduğu yerde kalsın.
+    public void Kilitle(int ayak)
+    {
+        _kilit[ayak] = Kilit.Bekler;
+        _kilit[1 - ayak] = Kilit.Yok;
+    }
+
+    /// Kilidi adım atarak bırak: önce arkadaki ayak, sonra kilitli olan.
+    public void AdimlaBirak()
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            bool bagli = _kilit[i] == Kilit.Bagli;
+            if (!bagli) _kilitYer[i] = new Vector3(float.NaN, 0, 0);   // bir sonraki karede klipteki yerinden
+            _kilit[i] = Kilit.Adim;
+            _kilitSure[i] = bagli ? -AdimSuresi * 0.8f : 0f;
+        }
+    }
+
+    /// Kilidi hemen bırak (yeniden koştu, saldırdı).
+    public void KilitBirak()
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            if (_kilit[i] is Kilit.Yok or Kilit.Birak) continue;
+            bool bos = _kilit[i] == Kilit.Bekler || float.IsNaN(_kilitYer[i].X);
+            _kilit[i] = bos ? Kilit.Yok : Kilit.Birak;
+            _kilitSure[i] = 0f;
+        }
+    }
+
+    /// Klipteki ayak yerini (iskelet uzayı) kilide göre kaydırır; adımda kalkış yüksekliğini (m) verir.
+    float KilitUygula(int i, in Transform3D g, ref Vector3 yerel, float basiyor, float dt)
+    {
+        if (_kilit[i] == Kilit.Yok) return 0f;
+        var klip = g * yerel;
+        if (_kilit[i] == Kilit.Bekler)
+        {
+            if (basiyor < 0.9f) return 0f;
+            _kilit[i] = Kilit.Bagli;
+            _kilitYer[i] = klip;
+        }
+        else if (float.IsNaN(_kilitYer[i].X)) _kilitYer[i] = klip;
+        var fark = _kilitYer[i] - klip;
+        fark.Y = 0;
+        float kat = 1f, kalk = 0f;
+        if (_kilit[i] == Kilit.Bagli && fark.LengthSquared() > KilitUzak * KilitUzak)
+        {
+            _kilit[i] = Kilit.Birak;
+            _kilitSure[i] = 0f;
+        }
+        else if (_kilit[i] is Kilit.Adim or Kilit.Birak)
+        {
+            _kilitSure[i] += dt;
+            bool adim = _kilit[i] == Kilit.Adim;
+            float s = Mathf.Clamp(_kilitSure[i] / (adim ? AdimSuresi : 0.12f), 0f, 1f);
+            kat = 1f - Mathf.SmoothStep(0f, 1f, s);
+            if (adim) kalk = Mathf.Sin(s * Mathf.Pi) * Mathf.Min(0.09f, fark.Length() * 0.4f);
+            if (s >= 1f) _kilit[i] = Kilit.Yok;
+        }
+        fark = fark.LimitLength(KilitUzak);
+        yerel = g.AffineInverse() * (klip + fark * kat);
+        return kalk;
+    }
+
     /// CharacterView her karede yazar.
     public float Hiz;            // yatay hız (m/sn)
     public bool Olu, Eylemde;
+    public float OneEk;          // kalkışta öne yatma (radyan, CharacterView.Kosu.cs)
     /// Ayak yerleri buraya yazılır (temas gölgesi).
     public TemasGolgesi Golge;
 
@@ -49,11 +125,12 @@ public partial class AyakZemin : SkeletonModifier3D
         for (int i = 0; i < 2; i++)
         {
             string t = i == 0 ? "Left" : "Right";
-            var b = new Bacak { Ust = sk.FindBone(t + "UpLeg"), Alt = sk.FindBone(t + "Leg"), Ayak = sk.FindBone(t + "Foot") };
+            var b = new Bacak { Ust = sk.FindBone(t + "UpLeg"), Alt = sk.FindBone(t + "Leg"), Ayak = sk.FindBone(t + "Foot"), Uc = sk.FindBone(t + "ToeBase") };
             // Zincir doğrudan kalçaya bağlı olmalı (Meshy iskeleti).
             if (a._kalca < 0 || b.Ust < 0 || b.Alt < 0 || b.Ayak < 0 || sk.GetBoneParent(b.Ust) != a._kalca
                 || sk.GetBoneParent(b.Alt) != b.Ust || sk.GetBoneParent(b.Ayak) != b.Alt) { a.Free(); return null; }
             b.Bilek = sk.GetBoneGlobalRest(b.Ayak).Origin.Y;
+            if (b.Uc >= 0) b.UcYer = sk.GetBoneGlobalRest(b.Uc).Origin.Y;
             a._bacak[i] = b;
         }
         var govde = new System.Collections.Generic.List<int>();
@@ -85,6 +162,7 @@ public partial class AyakZemin : SkeletonModifier3D
             _yon = gercekYon;
             _yonHiz = _one = _yan = _inis = _adimGuc = 0f;
             _fark[0] = _fark[1] = 0f;
+            _kilit[0] = _kilit[1] = Kilit.Yok;
             _yavas = Hiz;
         }
 
@@ -103,7 +181,7 @@ public partial class AyakZemin : SkeletonModifier3D
         // Yatma: dönerken içe, kalkışta öne, duruşta geriye.
         _yavas = Mathf.Lerp(_yavas, Hiz, Yaklas(5f, dt));
         float yanHedef = Olu ? 0f : Mathf.Clamp(-_yonHiz * Hiz * 0.006f, -0.16f, 0.16f);
-        float oneHedef = Olu ? 0f : Mathf.Clamp((Hiz - _yavas) * 0.045f, -0.10f, 0.16f);
+        float oneHedef = Olu ? 0f : Mathf.Clamp((Hiz - _yavas) * 0.045f, -0.10f, 0.16f) + OneEk;
         _yan = Mathf.Lerp(_yan, yanHedef, Yaklas(12f, dt));
         _one = Mathf.Lerp(_one, oneHedef, Yaklas(14f, dt));
 
@@ -162,19 +240,24 @@ public partial class AyakZemin : SkeletonModifier3D
             // Yamaçta dururken adım biraz toplanır; yoksa açık duruşlu kliplerde bacak çok gerilir.
             float topla = 1f - Mathf.Min(Mathf.Abs(_fark[i]) * 1.6f, 0.35f) * Mathf.Clamp(1f - Hiz, 0f, 1f);
             yerel = new Vector3(yerel.X * topla, yerel.Y, yerel.Z * topla);
+            // Yere yakınken taban eğime yatar; adımda havadayken klipteki gibi kalır.
+            float basiyor = 1f - Mathf.SmoothStep(0.05f, 0.22f, (fp.Origin.Y - _bacak[i].Bilek) * olcek);
+            float kilitKalk = KilitUygula(i, g, ref yerel, basiyor, dt);
+            // Bacak oranı Mixamo'nunkinden farklı: duruşta geride kalan ayağın ucu havada kalmasın.
+            float uc = _kilit[1 - i] == Kilit.Bagli && _bacak[i].Uc >= 0
+                ? Mathf.Clamp((sk.GetBoneGlobalPose(_bacak[i].Uc).Origin.Y - _bacak[i].UcYer) * olcek, 0f, 0.25f) : 0f;
+            _ucIndir[i] = Mathf.Lerp(_ucIndir[i], uc, Yaklas(18f, dt));
             var dunya = g * yerel;
             float f = Mathf.Clamp(Yukseklik(dunya.X, dunya.Z) - yer, -AzamiFark, AzamiFark);
             _fark[i] = Mathf.Lerp(_fark[i], f, Yaklas(25f, dt));
             enAlcak = Mathf.Min(enAlcak, _fark[i]);
-            // Yere yakınken taban eğime yatar; adımda havadayken klipteki gibi kalır.
-            float basiyor = 1f - Mathf.SmoothStep(0.05f, 0.22f, (fp.Origin.Y - _bacak[i].Bilek) * olcek);
             const float D = 0.12f;
             var n = new Vector3(Yukseklik(dunya.X - D, dunya.Z) - Yukseklik(dunya.X + D, dunya.Z), 2f * D,
                 Yukseklik(dunya.X, dunya.Z - D) - Yukseklik(dunya.X, dunya.Z + D)).Normalized();
             basma[i] = basiyor;
             var ny = Vector3.Up.Lerp((g.Basis.Inverse() * n).Normalized(), basiyor * 0.9f).Normalized();
             taban[i] = (new Quaternion(Vector3.Up, ny) * don * fp.Basis.GetRotationQuaternion()).Normalized();
-            float kalk = _adimGuc * 0.07f * Mathf.Max(0f, Mathf.Sin(_adim * Mathf.Pi + i * Mathf.Pi));
+            float kalk = _adimGuc * 0.07f * Mathf.Max(0f, Mathf.Sin(_adim * Mathf.Pi + i * Mathf.Pi)) + kilitKalk - _ucIndir[i];
             hedef[i] = yerel + Vector3.Up * ((_fark[i] + kalk) / olcek);
         }
         // Koşarken ayak yere kısa süre değer: kalça her adımda inip kalkmasın.

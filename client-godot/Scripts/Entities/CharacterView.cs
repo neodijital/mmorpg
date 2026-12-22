@@ -133,7 +133,7 @@ public partial class CharacterView : Node3D
         VurusKur();
         InitWeapon();
         InitGear();
-        _lastPos = GlobalPosition;
+        _lastPos = GercekYer;
         if (_dead) PlayDeath(true);
         if (mount != null) SetMount(mount);
     }
@@ -560,6 +560,9 @@ public partial class CharacterView : Node3D
                         if (td.TryGetValue("adim", out var adim))
                             foreach (var (irk, hiz) in adim.AsGodotDictionary())
                                 _adim[sinif.AsString() + "/" + ad.AsString() + "/" + irk.AsString()] = (float)hiz.AsDouble();
+                        if (td.TryGetValue("kalan", out var kalan))
+                            foreach (var (irk, yol) in kalan.AsGodotDictionary())
+                                _kalan[sinif.AsString() + "/" + ad.AsString() + "/" + irk.AsString()] = yol.AsFloat32Array();
                     }
                     _vurus[sinif.AsString()] = d;
                 }
@@ -573,9 +576,11 @@ public partial class CharacterView : Node3D
     {
         if (key == null) return null;
         ClipTiming(key, clip); // vurus.json'u yükler
-        var p = key.Split('_');
-        return p.Length == 2 && _adim.TryGetValue(p[0] + "/" + clip + "/" + p[1], out var h) ? h : null;
+        return _adim.TryGetValue(AdimAnahtari(key, clip), out var h) ? h : null;
     }
+
+    /// "savasci_insan", "kos" → "savasci/kos/insan" (_adim ve _kalan anahtarı).
+    static string AdimAnahtari(string key, string clip) => key?.Split('_') is { Length: 2 } p ? p[0] + "/" + clip + "/" + p[1] : "";
 
     /// Bu karakterde oynatılabilen skill klibi mi (Animasyonlar/<sınıf>_<ırk>.glb'de var mı).
     public bool HasSkillClip(string clip) =>
@@ -794,13 +799,14 @@ public partial class CharacterView : Node3D
     {
         float dt = (float)delta;
         if (dt <= 0) return;
-        var p = GlobalPosition;
+        var p = GercekYer;
         var d = p - _lastPos;
         d.Y = 0;
         _lastPos = p;
         float instant = d.Length() / dt;
-        if (instant > 30f) { instant = 0; _yuruyus?.Sifirla(); } // ışınlanma/düzeltme
-        _speed = Mathf.Lerp(_speed, instant, 1f - Mathf.Exp(-10f * dt));
+        if (instant > 30f) { instant = 0; d = Vector3.Zero; _yuruyus?.Sifirla(); KosuSifirla(); } // ışınlanma/düzeltme
+        _speed = Mathf.Lerp(_speed, instant, 1f - Mathf.Exp(-dt / GeriSuresi));   // görünen gövdenin hızı (Kosu.cs)
+        if (_anim != null) KosuGuncelle(d, instant, dt);
 
         YuruyusGuncelle(dt);
         if (_mount != null)
@@ -814,17 +820,22 @@ public partial class CharacterView : Node3D
             return;
         }
         if (_anim == null || _dead) return;
-        bool moving = _speed >= 0.2f;
-        if (EylemSuruyor(moving)) return; // saldırı/vurulma bitene kadar dokunma
+        bool moving = _speed >= 0.2f && (!Durdu || _current == _walk);
+        if (EylemSuruyor(_speed >= 0.2f && !Durdu)) return; // saldırı/vurulma bitene kadar dokunma
 
         // Yürüme/koşu geçişi: iki doğal hızın ortası, titremesin diye küçük bir boşlukla.
         float runAt = (AnimWalkSpeed + AnimRunSpeed) * 0.5f;
-        bool run = _run != null && (_current == _run ? _speed > runAt * 0.85f : _speed > runAt);
-        if (!moving) Play(BeklemeKlibi, 0.3);
+        float hiz = DevEskiKosu ? _speed : Mathf.Max(_speed, _anlik);   // kalkışta yürümeye uğramadan koşar
+        bool run = _run != null && (_current == _run ? hiz > runAt * 0.85f : hiz > runAt);
+        if (!moving)
+        {
+            if (DurusOynat()) return;
+            Play(BeklemeKlibi, 0.3);
+        }
         else AdimKlibi(run ? _run : _walk ?? _run);
         // Animasyon hızını gerçek hıza uydur: ayak yerde kaymasın.
         if (_current == _walk) _anim.SpeedScale = Mathf.Clamp(_speed / AnimWalkSpeed, 0.5f, 2.2f);
-        else if (_current == _run) _anim.SpeedScale = Mathf.Clamp(_speed / AnimRunSpeed, 0.6f, 1.5f);
+        else if (_current == _run) _anim.SpeedScale = Mathf.Clamp(_speed / AnimRunSpeed, 0.45f, 1.5f);
         else _anim.SpeedScale = 1f;
     }
 
@@ -891,7 +902,8 @@ public partial class CharacterView : Node3D
             evre = _anim.CurrentAnimationPosition / eski.Length - SolAdim(eski);
             adimda = true;
         }
-        Play(ad, 0.25);
+        if (!adimda && ad == _run) KalkisBasla();
+        Play(ad, adimda ? 0.25 : 0.18);
         var yeni = _anim.GetAnimation(ad);
         // Duruştan kalkışta da sol adımın başından: ilk adım hep tam atılır.
         _anim.Seek(Mathf.PosMod(SolAdim(yeni) + (adimda ? evre : -0.25), 1.0) * yeni.Length, true);

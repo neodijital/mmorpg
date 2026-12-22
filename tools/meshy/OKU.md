@@ -283,6 +283,8 @@ python tools/meshy/mixamo_klip.py savasci          # yalnız bir sınıf
   yüksekliği kalça boyu oranıyla ölçeklenir.
 - `vurus.json`: klip süresi ve vuruş anı (ellerin en hızlı savuruşunun durduğu an). Oyun klibi olay geldiğinde vuruştan biraz
   önceden başlatır ve kalanı ortak beklemeye sığacak kadar (en çok 2,5 kat) hızlandırır (`CharacterView.PlaySkill`).
+- `mixamo/ortak/`: dört sınıfa da giren klipler. `mixamo_klip.py`'deki `AYNA` listesindeki klip sağı solu çevrilmiş olarak da
+  yazılır (`<klip>_ayna`), `DURAN` listesindekine `vurus.json`'da `kalan` (kare başına duracağı yere kalan yol, m) eklenir.
 - With Skin FBX'i `mixamo_paket.py` tek üçgene indirip yazar: mesh tamamen silinirse FBX'e bind pozu yazılmıyor ve Blender
   ilk kareyi dinlenme pozu sanıyor (klip bozulur).
 - Yeni klip: FBX'i `mixamo/<sinif>/<ad>.fbx` olarak koy, `mixamo_klip.py <sinif>`, skill'e `anim: <ad>` yaz, sunucuyu yeniden
