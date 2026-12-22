@@ -47,7 +47,6 @@ public static class JungleDekor
         EdgeDecors = new[] { new Nature.Decor(1f, 0.4f, 0.8f, "Kit_TasYosun") { Small = true, Edge = true, Rock = true } },
     };
 
-    static readonly Color EgreltiTonu = new(0.42f, 1.25f, 0.45f);   // modelin eğreltisi kızıl; ormanda yeşil
     /// Yıkık katedral modeli neredeyse kara (yanık gotik); tapınakta açık taş rengi.
     public static readonly Color KatedralTonu = new(2.3f, 2.3f, 2.1f);
 
@@ -61,7 +60,7 @@ public static class JungleDekor
         {
             new Nature.Decor(1.6f, 11f, 15f, "Kit_BatakAgac") { Tree = true },
             new Nature.Decor(0.5f, 12f, 16f, "Kit_KadimAgac") { Tree = true },
-            new Nature.Decor(5.5f, 1.2f, 2.3f, "Kit_Egrelti") { Small = true, Ton = EgreltiTonu },
+            new Nature.Decor(5.5f, 1.7f, 3.0f, "Kit_Egrelti_a", "Kit_Egrelti_b") { Small = true, Yerine = true },
             new Nature.Decor(0.8f, 0.8f, 1.2f, "Kit_CicekBeyaz") { Small = true },
             new Nature.Decor(0.9f, 1.4f, 3.0f, "Kit_TasYosun") { Rock = true },
             new Nature.Decor(0.6f, 1.6f, 3.0f, "Kit_Kutuk"),
@@ -72,7 +71,7 @@ public static class JungleDekor
             new Nature.Decor(1.8f, 8f, 12f, "Kit_BatakKuru") { Tree = true },
             new Nature.Decor(1.6f, 1.8f, 3.4f, "Kit_Kutuk", "Kit_KutukBos"),
             new Nature.Decor(1.6f, 0.8f, 1.5f, "Kit_MantarMor", "Kit_MantarTuruncu") { Small = true },
-            new Nature.Decor(1.0f, 0.9f, 1.4f, "Kit_Egrelti") { Small = true, Ton = EgreltiTonu },
+            new Nature.Decor(1.0f, 1.3f, 2.0f, "Kit_Egrelti_a", "Kit_Egrelti_b") { Small = true, Yerine = true },
         }, 75);
         batak.Water = 0.52f;
         batak.WaterColor = new Color(0.10f, 0.12f, 0.07f);
@@ -81,7 +80,7 @@ public static class JungleDekor
         {
             new Nature.Decor(0.35f, 11f, 14f, "Kit_BatakAgac") { Tree = true },
             new Nature.Decor(1.6f, 1.0f, 2.4f, "Kit_TasYosun") { Rock = true },
-            new Nature.Decor(1.5f, 0.8f, 1.4f, "Kit_Egrelti") { Small = true, Ton = EgreltiTonu },
+            new Nature.Decor(1.5f, 1.2f, 2.0f, "Kit_Egrelti_a", "Kit_Egrelti_b") { Small = true, Yerine = true },
         }, 55);
         tapinak.TileA = 6f;
         var kabile = Tema("jungle_kabile", "forrest_ground_03.jpg", "red_sand.jpg", 0.38f, new Color(0.62f, 0.60f, 0.50f), new[]

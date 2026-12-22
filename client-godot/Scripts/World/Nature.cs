@@ -23,6 +23,7 @@ public static class Nature
         public bool Water;          // sadece bataklıkta su kenarına (nilüfer)
         public bool Tree;           // ağaç: korular halinde toplanır
         public bool Rock;           // kaya: dik yamaçlara da konur
+        public bool Yerine;         // model rastgele değil yerinden seçilir: sonradan çeşit eklemek dizilişi değiştirmez
         public Color? Ton;          // bu süsün kendi renk çarpanı (temanın DecorTint'ine ek)
         public bool Cimen;          // rüzgârda sallanan çimen (Cimen.cs): giriş meydanında da biter
         public bool Edge;           // yol kenarı süsü (Theme.EdgeDecors): yolun boş tutulan şeridine girebilir
@@ -136,7 +137,7 @@ public static class Nature
                 new Decor(0.6f, 1.6f, 2.6f, "Kit_TasYosun") { Rock = true },
                 new Decor(0.8f, 1.6f, 3.2f, "Kit_Kutuk", "Kit_KutukBos"),
                 new Decor(1.2f, 0.6f, 1.1f, "Kit_MantarKirmizi", "Kit_MantarMor", "Kit_MantarTuruncu") { Small = true },
-                new Decor(2.0f, 1.0f, 1.5f, "Kit_Egrelti") { Small = true },   // kart çimen kapalı: 1.2 → 2.0
+                new Decor(2.0f, 1.4f, 2.2f, "Kit_Egrelti_a", "Kit_Egrelti_b") { Small = true, Yerine = true },   // kart çimen kapalı: 1.2 → 2.0
                 new Decor(0.6f, 0.7f, 1.0f, "Kit_CicekBeyaz", "Kit_Lavanta") { Small = true },
             },
         },
@@ -169,7 +170,7 @@ public static class Nature
                 new Decor(3.2f, 1.0f, 1.5f, "Meshy_Cimen_Kuru_a", "Meshy_Cimen_Kuru_b", "Meshy_Cimen_Kuru_c", "Meshy_Cimen_Basak_a", "Meshy_Cimen_Basak_b", "Meshy_Cimen_Basak_c") { Small = true },
                 new Decor(0.8f, 1.6f, 3.2f, "Kit_Kutuk", "Kit_KutukBos"),
                 new Decor(0.8f, 0.6f, 1.0f, "Kit_MantarKirmizi", "Kit_MantarMor", "Kit_MantarTuruncu") { Small = true },
-                new Decor(1.6f, 1.0f, 1.4f, "Kit_Egrelti") { Small = true },   // kart çimen kapalı: 0.6 → 1.6
+                new Decor(1.6f, 1.3f, 2.0f, "Kit_Egrelti_a", "Kit_Egrelti_b") { Small = true, Yerine = true },   // kart çimen kapalı: 0.6 → 1.6
             },
         },
         new Theme
@@ -418,6 +419,11 @@ public static class Nature
         for (int s = 0; s < mesh.GetSurfaceCount(); s++)
         {
             var old = mesh.SurfaceGetMaterial(s) as BaseMaterial3D;
+            if (old?.AlbedoTexture != null && name.StartsWith("Kit_Egrelti"))
+            {
+                mesh.SurfaceSetMaterial(s, YaprakMat(old.AlbedoTexture));
+                continue;
+            }
             if (old?.AlbedoTexture != null && name.StartsWith("Kit_"))
             {
                 // Meshy kit parçası (Doga/Bitki/Kit_*): gerçek 3B, ortak doku atlası; kart değil.
@@ -469,6 +475,7 @@ public static class Nature
         _meshes.Clear();
         _mats.Clear();
         _kitMats.Clear();
+        _yaprakMats.Clear();
         _cardMats.Clear();
     }
 
@@ -524,6 +531,20 @@ public static class Nature
         }
         _kitMats[tex] = m;
         return m;
+    }
+
+    static readonly Dictionary<Texture2D, ShaderMaterial> _yaprakMats = new();
+
+    /// Eğrelti gibi saydam kenarlı, kıvrık yapraklı bitki (tools/meshy/egrelti_uret.py): şehir ağaçlarının yaprak malzemesi.
+    static ShaderMaterial YaprakMat(Texture2D tex)
+    {
+        if (_yaprakMats.TryGetValue(tex, out var m)) return m;
+        m = new ShaderMaterial { Shader = GD.Load<Shader>("res://Doga/Agac/agac_yaprak.gdshader") };
+        m.SetShaderParameter("albedo_tex", tex);
+        m.SetShaderParameter("boy", 1f);
+        m.SetShaderParameter("ton", new Color(0.80f, 0.81f, 0.74f));   // orman gölgesi: açık sarı-yeşil değil koyu yeşil
+        m.SetShaderParameter("ruzgar", 4f);   // model alçak (boyu 0,4): sallanma boyun karesiyle azalır
+        return _yaprakMats[tex] = m;
     }
 
     static readonly Dictionary<Texture2D, StandardMaterial3D> _cardMats = new Dictionary<Texture2D, StandardMaterial3D>();
@@ -630,7 +651,8 @@ public static class Nature
                 if (!dec.Water && w > 1f - th.Water - 0.08f) return false;
             }
             if (keepOut(p, dec)) return false;
-            string model = dec.Models[rnd.RandiRange(0, dec.Models.Length - 1)];
+            // Yerine: çeşit sayısı değişse de haritadaki diziliş aynı kalır (rastgele dizisi harcanmaz).
+            string model = dec.Models[dec.Yerine ? (Mathf.Abs((int)(p.X * 7f) + (int)(p.Y * 11f)) % dec.Models.Length) : rnd.RandiRange(0, dec.Models.Length - 1)];
             float s = rnd.RandfRange(dec.MinScale, dec.MaxScale);
             var basis = new Basis(Vector3.Up, rnd.RandfRange(0, Mathf.Tau)).Scaled(new Vector3(s, s, s));
             int cell;
