@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://bw37w37ejkjf7"
+path="res://.godot/imported/Kit_Saman.obj-83e2629004fa7a921a26d5d6b9e1682b.mesh"
+
+[deps]
+
+files=["res://.godot/imported/Kit_Saman.obj-83e2629004fa7a921a26d5d6b9e1682b.mesh"]
+
+source_file="res://Doga/Bitki/Kit_Saman.obj"
+dest_files=["res://.godot/imported/Kit_Saman.obj-83e2629004fa7a921a26d5d6b9e1682b.mesh", "res://.godot/imported/Kit_Saman.obj-83e2629004fa7a921a26d5d6b9e1682b.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

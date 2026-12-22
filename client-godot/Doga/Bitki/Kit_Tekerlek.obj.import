@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://c5k3lri02iuaa"
+path="res://.godot/imported/Kit_Tekerlek.obj-25b448f51b6f2d18dddd3de263acee5f.mesh"
+
+[deps]
+
+files=["res://.godot/imported/Kit_Tekerlek.obj-25b448f51b6f2d18dddd3de263acee5f.mesh"]
+
+source_file="res://Doga/Bitki/Kit_Tekerlek.obj"
+dest_files=["res://.godot/imported/Kit_Tekerlek.obj-25b448f51b6f2d18dddd3de263acee5f.mesh", "res://.godot/imported/Kit_Tekerlek.obj-25b448f51b6f2d18dddd3de263acee5f.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false
