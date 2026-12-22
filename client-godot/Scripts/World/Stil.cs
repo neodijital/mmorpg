@@ -71,6 +71,7 @@ public static class Stil
             if (bm.RoughnessTexture != null) m.SetShaderParameter("orm_tex", bm.RoughnessTexture);
             else m.SetShaderParameter("metal_guc", 0f);
         }
+        if (!bill && tur is (Tur.Karakter or Tur.Npc or Tur.Canavar or Tur.Binek)) m.SetShaderParameter("canli", 1f);
         m.SetShaderParameter("vertex_renk", bm.VertexColorUseAsAlbedo ? 1f : 0f);
         if (bm.EmissionEnabled) m.SetShaderParameter("emission_color", bm.Emission * bm.EmissionEnergyMultiplier);
         if (iki && !ayrinti) m.SetShaderParameter("alpha_scissor", cut ? bm.AlphaScissorThreshold : 0f);

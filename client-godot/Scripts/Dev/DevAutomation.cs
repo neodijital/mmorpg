@@ -169,6 +169,7 @@ public partial class DevAutomation : Node
             if (a == "--cark") { await WheelShowcase(); return; }
             if (a == "--halka") { await RingLineup(); return; }
             if (a == "--okunurluk") { await ReadabilityShowcase(); return; }
+            if (a == "--karakter-isigi") { await KarakterIsigiTest(); return; }   // KarakterIsigiTest.cs
             if (a == "--elementler") { await ElementShowcase(); return; }
             if (a == "--giris-kamera") { await GirisKameraTest(); return; }   // GirisFotoTest.cs
         }

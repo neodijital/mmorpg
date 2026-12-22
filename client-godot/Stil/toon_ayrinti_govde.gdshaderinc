@@ -29,7 +29,7 @@ void fragment() {
 		c = mix(c, ton * L / max(stil_luma(ton), 0.05), ton_guc);
 	}
 	duz_normal = NORMAL;
-	ALBEDO = c;
+	ALBEDO = canli_renk(c);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 	vec3 orm = texture(orm_tex, UV).rgb;

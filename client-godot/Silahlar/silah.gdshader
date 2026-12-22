@@ -6,6 +6,7 @@ shader_type spatial;
 render_mode cull_disabled;
 
 // Işık: ortak (karakterle aynı, Stil/toon_ortak.gdshaderinc). Bölge doygunluğu uygulanmaz (nadirlik rengi).
+#define TOON_CANLI 1.0
 #include "res://Stil/toon_ortak.gdshaderinc"
 // Yükseltme ışıltısı (aura_power > 0 ise): kenar ve ağız boyunca EMISSION (Silahlar/isilti_ortak.gdshaderinc).
 #include "res://Silahlar/isilti_ortak.gdshaderinc"
@@ -43,7 +44,7 @@ void fragment() {
 	vec3 albedo_t = mix(metal, gem, m);
 	vec3 emis_t = tint * (m * 1.4 * pulse + rim * 0.6) * glow;
 	vec3 emis_o = c * own * 0.9 * pulse * glow + tint * rim * 0.9 * max(glow - 1.0, 0.0);
-	ALBEDO = mix(c, albedo_t, tint_mix);
+	ALBEDO = canli_renk(mix(c, albedo_t, tint_mix));
 	METALLIC = mix(0.45 * (1.0 - own), 0.55 * (1.0 - m), tint_mix);
 	ROUGHNESS = mix(mix(0.5, 0.25, own), mix(0.38, 0.18, m), tint_mix);
 	if (ayrinti > 0.5 && stil_kalite > 0.5) {

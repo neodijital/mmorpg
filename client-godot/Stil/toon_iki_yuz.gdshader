@@ -27,7 +27,7 @@ void fragment() {
 		float L = stil_luma(c);
 		c = mix(c, ton * L / max(stil_luma(ton), 0.05), ton_guc);
 	}
-	ALBEDO = c;
+	ALBEDO = canli_renk(c);
 	ALPHA = t.a;
 	ALPHA_SCISSOR_THRESHOLD = alpha_scissor;
 	ROUGHNESS = 1.0;

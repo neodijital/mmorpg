@@ -9,6 +9,7 @@
 //
 // İçeren gölgelendirici isteğe bağlı olarak önce şunları tanımlar:
 //   #define TOON_RIM        kenar parlaklığı (rim_guc, rim_renk uniform'larıyla)
+//   #define TOON_CANLI      1.0: hep canlı sayılan (silah); yoksa TOON_RIM'li malzemede canli uniform'u (Stil.Cevir verir)
 //   #define TOON_AYRINTI    normal + metal/pürüzlülük haritalı karakter ve zırh (toon_ayrinti.gdshader)
 
 global uniform float stil_doygunluk;     // 1: dokunun kendi doygunluğu
@@ -16,6 +17,10 @@ global uniform float stil_kalite;        // 0: düşük grafik (ağır kısımla
 #ifdef TOON_RIM
 uniform float rim_guc = 0.0;
 uniform vec3 rim_renk : source_color = vec3(1.0);
+#ifndef TOON_CANLI
+uniform float canli = 0.0;       // 1: karakter, NPC, yaratık, binek (parlaklık sınırı)
+#define TOON_CANLI canli
+#endif
 #endif
 
 #ifdef TOON_AYRINTI
@@ -30,6 +35,20 @@ float stil_luma(vec3 c) {
 vec3 stil_renk(vec3 c) {
 	return mix(vec3(stil_luma(c)), c, stil_doygunluk);
 }
+
+#ifdef TOON_CANLI
+// Karakter dokuları çevreden çok daha açık (beyaz cübbe, gümüş plaka): güneşte 1,0'ı aşıp beyaza patlıyor ve glow
+// eşiğini geçip hâle yapıyordu (0.144.0). Açık renkler yumuşak bir omuzla koyulaşır, koyular aynı kalır; sıra bozulmaz.
+vec3 canli_renk(vec3 c) {
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	float k = 1.0 / (1.0 + max(pow(stil_luma(c), 2.2) - 0.12, 0.0) * 2.0);   // OpenGL'de renk burada sRGB
+	k = pow(k, 1.0 / 2.2);
+#else
+	float k = 1.0 / (1.0 + max(stil_luma(c) - 0.12, 0.0) * 2.0);
+#endif
+	return c * mix(1.0, k, TOON_CANLI);
+}
+#endif
 
 void light() {
 	float ndl = dot(NORMAL, LIGHT);
@@ -46,7 +65,11 @@ void light() {
 		float lh = max(dot(LIGHT, H), 0.05);
 		float D = min(a2 / (PI * q * q), 40.0);
 		vec3 f0 = mix(vec3(0.04), ALBEDO, METALLIC);
-		SPECULAR_LIGHT += LIGHT_COLOR * d * ATTENUATION * D * f0 / (4.0 * lh * lh * (ROUGHNESS + 0.5));
+		vec3 s = LIGHT_COLOR * d * ATTENUATION * D * f0 / (4.0 * lh * lh * (ROUGHNESS + 0.5));
+#ifdef TOON_CANLI
+		s /= 1.0 + stil_luma(s) * 2.5 * TOON_CANLI;   // zırhın parlaması beyaz lekeye dönmesin
+#endif
+		SPECULAR_LIGHT += s;
 	}
 #ifdef TOON_RIM
 	if (rim_guc > 0.0 && stil_kalite > 0.5 && LIGHT_IS_DIRECTIONAL) {
@@ -55,7 +78,8 @@ void light() {
 #else
 		float r = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 #endif
-		r = smoothstep(0.66, 0.86, r) * smoothstep(-0.3, 0.4, ndl) * (0.35 + 0.65 * ATTENUATION) * 0.7;
+		// En uçtaki pikseller (0,93 üstü) dışarıda: MSAA orada normali taşırıyor, kenar boyunca altın noktalar çıkıyordu.
+		r = smoothstep(0.55, 0.85, r) * (1.0 - smoothstep(0.88, 0.96, r)) * smoothstep(-0.3, 0.4, ndl) * (0.35 + 0.65 * ATTENUATION) * 0.7;
 		SPECULAR_LIGHT += rim_renk * LIGHT_COLOR * r * rim_guc / PI;
 	}
 #endif
