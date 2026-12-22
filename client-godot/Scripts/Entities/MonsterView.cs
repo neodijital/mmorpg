@@ -562,7 +562,10 @@ public partial class MonsterView : Node3D
         if (!_roller.ContainsKey("idle") || !_roller.ContainsKey("walk")) { _roller.Clear(); return; }
         foreach (var rol in new[] { "idle", "walk", "run" })
             if (_roller.TryGetValue(rol, out var ad) && ap.GetAnimation(ad) is Animation an)
+            {
                 an.LoopMode = Animation.LoopModeEnum.Linear;
+                KaymayiAl(an);
+            }
         foreach (var rol in new[] { "attack", "hit", "death" })
             if (_roller.TryGetValue(rol, out var ad) && ap.GetAnimation(ad) is Animation an)
                 an.LoopMode = Animation.LoopModeEnum.None;
@@ -570,6 +573,24 @@ public partial class MonsterView : Node3D
         _anim.Play(_roller["idle"]);
         _anim.Seek(GD.Randf() * 0.8f, true);   // sürüdekiler aynı anda kıpırdamasın
         _loco = "idle";
+    }
+
+    /// Tripo'nun hazır yürüme ve koşu klipleri kalçayı ileri taşır; canavarın yerini oyun verdiği için model önden gider,
+    /// döngü başa sarınca geri sıçrar. İlk ve son kare arasındaki kayma kareler boyunca çıkarılır: klip yerinde yürür.
+    /// Klip aynı modelin bütün canavarlarında ortaktır; ilk seferden sonra kayma kalmadığı için yeniden işlenmez.
+    static void KaymayiAl(Animation an)
+    {
+        for (int iz = 0; iz < an.GetTrackCount(); iz++)
+        {
+            int son = an.TrackGetKeyCount(iz) - 1;
+            if (son < 1 || an.TrackGetType(iz) != Animation.TrackType.Position3D || an.TrackIsCompressed(iz)) continue;
+            var ilk = an.TrackGetKeyValue(iz, 0).AsVector3();
+            var kayma = an.TrackGetKeyValue(iz, son).AsVector3() - ilk;
+            if (kayma.Length() < 0.01f) continue;
+            double t0 = an.TrackGetKeyTime(iz, 0), uzun = an.TrackGetKeyTime(iz, son) - t0;
+            for (int k = 1; k <= son; k++)
+                an.TrackSetKeyValue(iz, k, an.TrackGetKeyValue(iz, k).AsVector3() - kayma * (float)((an.TrackGetKeyTime(iz, k) - t0) / uzun));
+        }
     }
 
     /// Bir kerelik animasyon (saldırı, darbe); bitene kadar yürüme/bekleme beklemeye alınır.
