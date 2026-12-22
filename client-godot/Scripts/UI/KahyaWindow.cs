@@ -9,6 +9,8 @@ using Mmo.Net.Proto;
 
 public partial class KahyaWindow : GameWindow
 {
+    const int DragSlack = 16; // parmak bundan çok kayarsa dokunma değil kaydırma
+
     HBoxContainer _days;
     RichTextLabel _dayInfo;
     int _picked; // dokunulan günün kartı (0: bugünün)
@@ -19,27 +21,37 @@ public partial class KahyaWindow : GameWindow
 
     public KahyaWindow() : base("Ödüller ve Görevler", new Vector2(1600, 940))
     {
-        UiKit.Label(Body, "Giriş Ödülü: her gün gel, ödülünü al. Bir gün kaçırırsan 1. güne dönersin.", UiTheme.FontSmall, UiTheme.TextDim);
+        // Sayfanın tamamı tek parça kayar: kartların ve butonların üstünden de sürüklenebilir. Önce yalnız görev listesi
+        // kendi küçük kutusunda kayıyordu; süreli ödül yazısı uzayınca pencere ekrandan taşıp alttaki buton görünmüyordu.
+        var page = Scroll(Body);
+        page.AddThemeConstantOverride("separation", 12);
+        page.GetParent<ScrollContainer>().ScrollDeadzone = DragSlack;
+
+        UiKit.Label(page, "Giriş Ödülü: her gün gel, ödülünü al. Bir gün kaçırırsan 1. güne dönersin.", UiTheme.FontSmall, UiTheme.TextDim);
         _days = new HBoxContainer();
         _days.AddThemeConstantOverride("separation", 10);
-        Body.AddChild(_days);
+        page.AddChild(_days);
         _dayInfo = new RichTextLabel { BbcodeEnabled = true, FitContent = true, ScrollActive = false, MouseFilter = MouseFilterEnum.Ignore };
         _dayInfo.AddThemeFontSizeOverride("normal_font_size", UiTheme.FontSmall - 2);
-        Body.AddChild(_dayInfo);
-        _claim = UiKit.Button(Body, "Bugünün ödülünü al", () => Client.ClaimLoginReward(), UiTheme.AccentDark, UiTheme.FontNormal, 80);
+        page.AddChild(_dayInfo);
+        _claim = UiKit.Button(page, "Bugünün ödülünü al", () => Client.ClaimLoginReward(), UiTheme.AccentDark, UiTheme.FontNormal, 80);
+        _claim.MouseFilter = MouseFilterEnum.Pass;
 
-        UiKit.Label(Body, "Günlük Görevler", UiTheme.FontNormal, UiTheme.Accent);
-        _quests = Scroll(Body, 260);
-        _reset = UiKit.Label(Body, "", UiTheme.FontSmall, UiTheme.TextDim);
+        UiKit.Label(page, "Günlük Görevler", UiTheme.FontNormal, UiTheme.Accent);
+        _quests = new VBoxContainer();
+        _quests.AddThemeConstantOverride("separation", 8);
+        page.AddChild(_quests);
+        _reset = UiKit.Label(page, "", UiTheme.FontSmall, UiTheme.TextDim);
 
         // Puan sıfırlama: dağıtılmış bütün puanlar geri gelir, fiyat seviyeyle artar (genel.yaml → stat).
-        _statReset = UiKit.Button(Body, "Puanları sıfırla", () =>
+        _statReset = UiKit.Button(page, "Puanları sıfırla", () =>
         {
             long price = Client.Me?.StatResetPrice ?? 0;
             GameUI.Instance?.ShowConfirm("Puanları Sıfırla",
                 $"Dağıttığın bütün özellik puanları geri gelir, sonra yeniden dağıtabilirsin.\nFiyatı: {price:N0} Gold", "Sıfırla",
                 () => Client.ResetStats());
         }, UiTheme.AccentDark, UiTheme.FontSmall, 64);
+        _statReset.MouseFilter = MouseFilterEnum.Pass;
         Action<MountState> h = _ => Refresh(); // süreli binek/peri gelince son aktif an yazılsın
         Listen(c => c.OnMountState += h, c => c.OnMountState -= h);
     }
@@ -84,14 +96,17 @@ public partial class KahyaWindow : GameWindow
         bool done = d.Day < st.LoginDay || (d.Day == st.LoginDay && st.LoginClaimed);
         bool today = d.Day == st.LoginDay && !st.LoginClaimed;
         bool picked = d.Day == (_picked > 0 ? _picked : st.LoginDay);
-        var card = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 250) };
+        var card = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 250), MouseFilter = MouseFilterEnum.Pass };
         var sb = UiTheme.Box(today ? new Color(0.32f, 0.24f, 0.08f, 0.97f) : UiTheme.PanelLight, 12);
         sb.BorderColor = picked ? new Color(0.62f, 0.9f, 1f) : today ? UiTheme.Accent : done ? new Color(0.35f, 0.6f, 0.35f) : new Color(0.3f, 0.32f, 0.38f);
         sb.SetBorderWidthAll(today || picked ? 4 : 2);
         int day = d.Day;
+        var down = Vector2.Zero;
         card.GuiInput += e =>
         {
-            if (e is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false })
+            if (e is not InputEventMouseButton { ButtonIndex: MouseButton.Left } mb) return;
+            if (mb.Pressed) down = mb.GlobalPosition;
+            else if (mb.GlobalPosition.DistanceTo(down) <= DragSlack)
             {
                 _picked = day;
                 Refresh();
@@ -199,13 +214,21 @@ public partial class KahyaWindow : GameWindow
             reward += (reward != "" ? " · " : "") + GameDB.ColoredName(it.ItemId) + (it.Count > 1 ? $" x{it.Count}" : "");
         txt.Text = $"[b]{q.Name}[/b]   [color=#{pc}]{monster} {q.Have}/{q.Need}[/color]\n[color=#a0a4ad]Ödül:[/color] {reward}";
         row.AddChild(txt);
-        if (q.Claimed) UiKit.Label(row, "✓ Teslim edildi", UiTheme.FontSmall, new Color(0.55f, 0.85f, 0.55f));
+        if (q.Claimed)
+        {
+            // Satır kaydırma kapalı olmalı: genişliği olmayan yazı harf harf alt alta iner, satır uzar ve listede boşluk açılır.
+            var done = UiKit.Label(row, "✓ Teslim edildi", UiTheme.FontSmall, new Color(0.55f, 0.85f, 0.55f));
+            done.AutowrapMode = TextServer.AutowrapMode.Off;
+            done.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        }
         else
         {
             string id = q.Id;
             var b = SmallButton(row, "Teslim Et", () => Client.ClaimQuest(id), ready ? UiTheme.AccentDark : (Color?)null);
             b.Disabled = !ready;
             b.CustomMinimumSize = new Vector2(200, 70);
+            b.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+            b.MouseFilter = MouseFilterEnum.Pass;
         }
     }
 }
