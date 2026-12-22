@@ -528,6 +528,18 @@ python cicek_uret.py <periwinkle_plant klasörü> client-godot/Doga/Bitki
 
 Yeni `.png.import` elle ayarlanır: `compress/mode=2`, mipmap açık, `preserve_alpha_test_coverage=true`, eşik 0,45.
 
+## Orman tabanı süsleri (`orman_uret.py`)
+
+Kredi harcamaz: mantarlar, kütük, kesik gövde, yosunlu taş (ortak atlas `Kit_Orman.jpg`, 2048) ve devrik ağaç
+(`Kit_Devrik.jpg`, 1024). Yüksek üçgenli kaynaktan renk, temas gölgesi ve kabartma pişirilir (Cycles, 2 dakika kadar).
+Gereken Poly Haven ve ambientCG dosyaları betiğin başında.
+
+```
+python orman_uret.py <kaynak klasörü> client-godot/Doga/Bitki
+```
+
+Oyunun güneşi güçlü: gerçek mantar renkleri soluk pembe görünüyordu, `KOYU` ile yarıya indirildi.
+
 ## Kalenin gölge modeli (`kale_golge.py`)
 
 Kalenin güneş gölgesini düşüren, oyunda görünmeyen sade kopya: 295 bin → 79 bin üçgen. Kale her değiştiğinde **en son**,
