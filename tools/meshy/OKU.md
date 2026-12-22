@@ -454,11 +454,20 @@ python3 agac_uret.py yaprak_renk.png yaprak_alfa.png kabuk.png client-godot/Doga
 ## Şehir zemininin kenarları (`kale_kenar.py`)
 
 Meydanın ızgarayla kesilmiş kenarının eteğini siler, kenarı yumuşak bir çizgiye çeker ve o çizgiye taş bordür dizer;
-adanın çimeni üstünde havada kalan bahçe kenarlarına yere inen yamaç ekler. `kale_agac.py`'den sonra, en sona
-çalıştırılır (numpy, scipy, contourpy). `.ada` dosyasına dokunmaz:
+adanın çimeni üstünde havada kalan bahçe kenarlarına yere inen yamaç ekler. `kale_agac.py`'den sonra,
+`kale_arka.py`'den önce çalıştırılır (numpy, scipy, contourpy). `.ada` dosyasına dokunmaz:
 
 ```
 python3 kale_kenar.py eski/vadi_kale.glb client-godot/Harita/vadi_kale.glb client-godot/Harita/vadi_bordur.glb
+```
+
+## Kalenin görünen arka yüzleri (`kale_arka.py`)
+
+Yürünen yerlerden her yöne ışın atar, arkasından görülen üçgenlerin ters yüzlü kopyasını ekler (kırık kulelerin içinden
+gökyüzü görünmesin). `kale_kenar.py`'den sonra, en sona çalıştırılır (numpy, embreex):
+
+```
+python3 kale_arka.py eski/vadi_kale.glb client-godot/Harita/vadi.ada client-godot/Harita/vadi_kale.glb
 ```
 
 ## İki ayaklı binek kuşu (`binek_kus.py`)

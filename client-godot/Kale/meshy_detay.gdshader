@@ -25,11 +25,12 @@ uniform float tile_grass = 2.0;
 uniform float tile_yer_cimen = 4.0;                       // adanın çimeniyle aynı doku, ölçek ve renk (ada_ortak)
 uniform vec3 cimen_tint = vec3(0.47, 0.63, 0.40);
 uniform vec3 tas_ort = vec3(0.226, 0.188, 0.150);         // kalenin taş yerlerinin ortalama rengi
+uniform vec3 duvar_ort = vec3(0.34, 0.30, 0.26);
 uniform float yer_near = 45.0;
 uniform float yer_far = 110.0;
 uniform float strength = 0.75;
-uniform float fade_near = 22.0;
-uniform float fade_far = 60.0;
+uniform float fade_near = 40.0;
+uniform float fade_far = 110.0;
 
 // Yer hesabı doğrusal renkle yapılır; OpenGL yedeğinde dokular ve ALBEDO sRGB'dir.
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
@@ -54,26 +55,35 @@ void fragment() {
 	float k = strength * fade * (1.0 - isBlue);
 	vec3 N = wn;
 	vec3 col = c;
-	float yer = smoothstep(0.55, 0.72, wn.y) * (1.0 - isBlue);
+	// Dokunun hangi yandan döşeneceğine yüzün kendi yönü karar verir: yumuşatılmış normal alçak basamak ve duvar dibinde
+	// yukarı bakıyor, doku çizgi çizgi uzuyordu.
+	vec3 gn = normalize(cross(dFdx(wpos), dFdy(wpos)));
+	if (dot(gn, CAMERA_POSITION_WORLD - wpos) < 0.0) gn = -gn;
+	float yer = smoothstep(0.55, 0.72, gn.y) * (1.0 - isBlue);
 	if (yer < 1.0 && k > 0.01) {
 		vec3 dc;
 		vec3 n;
 		float avg;
+		vec3 taban = c;
 		if (isLeaf > 0.5) {
 			// Yeşil dik yüz: kalenin ağaç ve çalıları (taş duvar deseni onları tuğla gibi gösteriyordu), yaprak ayrıntısı.
-			vec2 uv = tas_duvar_uv(wpos, wn, tile_grass);
-			n = tas_duvar_n(nrm_unpack(texture(grass_n, uv)), wn);
+			vec2 uv = tas_duvar_uv(wpos, gn, tile_grass);
+			n = tas_duvar_n(nrm_unpack(texture(grass_n, uv)), gn);
 			dc = texture(grass, uv).rgb;
 			avg = 0.40;   // çimenin ortalaması ~0,25: yaprak biraz koyulur (taş desenli eski hâli kadar koyu)
 		} else {
-			vec2 uv = tas_duvar_uv(wpos, wn, tile_wall);
-			n = tas_duvar_n(nrm_unpack(texture(wall_n, uv)), wn);
+			vec2 uv = tas_duvar_uv(wpos, gn, tile_wall);
+			n = tas_duvar_n(nrm_unpack(texture(wall_n, uv)), gn);
 			dc = texture(wall, uv).rgb;
-			avg = 0.45;
+			avg = 0.36;
+			// Meshy'nin fırça izi gibi koyu lekeleri yakında silikleşir; renkli yerler (bayrak, kapı, kiremit) kendi renginde kalır.
+			float gri = 1.0 - smoothstep(0.07, 0.16, max(cs.r, max(cs.g, cs.b)) - min(cs.r, min(cs.g, cs.b)));
+			taban = mix(c, ekrana(duvar_ort), 0.55 * gri);
 		}
 		// Ayrıntının yalnız açık-koyu deseni: Meshy'nin rengi korunur.
-		float m = clamp(luma(dc) / avg, 0.45, 1.6);
-		col = c * mix(1.0, m, k);
+		float m = clamp(luma(dogrusal(dc)) / avg, 0.35, 1.7);
+		m = ekrana(vec3(m)).x;
+		col = mix(c, taban, k) * mix(1.0, m, k);
 		N = normalize(wn + n * 0.8 * k);
 	}
 	if (yer > 0.0) {

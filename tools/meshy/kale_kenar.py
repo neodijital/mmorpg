@@ -1,11 +1,12 @@
-# Şehir zemininin kenarlarını düzeltir (0.149.0). kale_agac.py'den SONRA, en sonda çalıştırılır.
+# Şehir zemininin kenarlarını düzeltir (0.149.0). kale_agac.py'den SONRA, kale_arka.py'den ÖNCE çalıştırılır.
 #
 #   python3 kale_kenar.py <eski vadi_kale.glb> <yeni vadi_kale.glb> <vadi_bordur.glb>
 #
 # 1. Meydanın kenarı (kale_meydan.py) 0,5 m'lik ızgarayla kesildiği için testere dişiydi, eteği çizgili bir perde gibi
 #    duruyordu. Etek silinir; yerine kenarın yumuşatılmış çizgisi boyunca taş taş bordür konur (vadi_bordur.glb).
-# 2. Adanın çimeninin üstünde havada kalan bahçe kenarlarına (0,1-1,3 m) yere inen yamaç eklenir. Yamaç kenarın kendi
+# 2. Adanın çimeninin üstünde havada kalan bahçe kenarlarına (1 m'ye kadar) yere inen yamaç eklenir. Yamaç kenarın kendi
 #    renginden okur, gölgelendirici (Kale/meshy_detay.gdshader) üstüne çimen ya da taş döşer.
+#    Daha yüksek açık kenarların (sarayın terası) altına dik taş duvar iner.
 # 3. Etekten kopuk kalmış ince dik kırıntılar silinir.
 # Yürünen yer (vadi.ada) değişmez: hepsi yalnız görüntü.
 import sys, json, struct
@@ -59,6 +60,8 @@ yol = [q for q in contour_generator(X0 + (np.arange(nx) + .5) * H, Z0 + (np.aran
 etek = (np.abs(ny) < .05) & (np.abs(alt - TABAN) < .01) & (np.abs(oku(uzak, mer[:, 0], mer[:, 2])) < 2.5)
 kal = np.where(~etek)[0]; v = V[kal]; m = V.max() + 1
 par = connected_components(coo_matrix((np.ones(2 * len(v)), (np.r_[v[:, 0], v[:, 1]], np.r_[v[:, 1], v[:, 2]])), (m, m)), False)[1][v[:, 0]]
+kopuk = np.zeros(m, bool); kopuk[v] = (np.bincount(par)[par] < 100)[:, None]   # ağaç yerlerinin yamaları: kendi etekleri var, yamaç eklenmez
+minik = np.zeros(m, bool); minik[v] = (np.bincount(par, np.linalg.norm(nr[kal], axis=1) / 2)[par] < 5)[:, None]   # küçük yamaların ucu kesilmez, delik açılır
 say = np.bincount(par); dik = np.zeros(len(say)); np.maximum.at(dik, par, np.abs(ny[kal]))
 sil = etek.copy(); sil[kal[(say[par] < 12) & (dik[par] < .3)]] = True
 print('etek', etek.sum(), 'kopuk kırıntı', (sil & ~etek).sum())
@@ -75,7 +78,9 @@ K = np.zeros((m, 3)); K[V.ravel()] = T.reshape(-1, 3)
 u, nk = yolagac.query(K[:, [0, 2]]); ice = oku(yum, K[:, 0], K[:, 2]) > .5
 cek = zk & (K[:, 1] < 1.6) & ((kenarda & (u < 1.0)) | (ice & (u < 2.5)))
 K[cek, 0], K[cek, 2] = yT0[nk[cek]].T; print('yola çekilen köşe', cek.sum()); T = K[V]
-nr = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); alan = np.linalg.norm(nr, axis=1); sil |= (alan < 1e-5) & zem
+nr = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); alan = np.linalg.norm(nr, axis=1); sil |= (alan < 1e-5) & zem; ilksil = sil.copy()
+sil |= cek[V].any(1) & (ust < 1.6) & (np.abs(nr[:, 1]) < .5 * alan)          # çizgiye çekilince dikleşen kırıntı: bordür zaten örter
+sil |= (oku(yum, T[..., 0].mean(1), T[..., 2].mean(1)) > .58) & (T[..., 1].max(1) < 1.6) & (T[..., 1].min(1) > -.9)   # meydana taşan kırıntı
 
 # --- sivri uçlar: iki kenarı açık, ucu dar zemin üçgenleri (yamaç bunların çevresinde bıçak gibi kıvrılıyordu) ---
 for tur in range(6):
@@ -85,7 +90,7 @@ for tur in range(6):
     n = 0
     for i in np.where(~sil & (ny > .6) & (ust < 1.35))[0]:
         ac = [say[tuple(sorted((V[i, a], V[i, (a + 1) % 3])))] == 1 for a in range(3)]
-        if sum(ac) < 2 or yolagac.query(mer[i][[0, 2]])[0] < 1: continue
+        if sum(ac) < 2 or minik[V[i, 0]] or yolagac.query(mer[i][[0, 2]])[0] < 1: continue
         u = [k for k in range(3) if ac[k] and ac[k - 1]]
         for k in u:
             p, q = T[i, (k + 1) % 3] - T[i, k], T[i, k - 1] - T[i, k]
@@ -100,11 +105,32 @@ for i in np.where(~sil)[0]:
     for a, b in ((0, 1), (1, 2), (2, 0)):
         k = (V[i, a], V[i, b]); k = k if k[0] < k[1] else k[::-1]; say[k] += 1
         if yer[i]: sahip[k] = (i, a, b)
+# Daha yüksek açık kenarlar (0,95-2,6 m): yere kadar dik istinat duvarı; gölgelendirici taş duvar döşer.
+dT, dN, dU = [], [], []
+uclar = {}
+for i in np.where(~sil)[0]:
+    for a, b in ((0, 1), (1, 2), (2, 0)):
+        k = tuple(sorted((V[i, a], V[i, b])))
+        if say[k] == 1: uclar[k] = (i, a, b)
+for k, (i, a, b) in uclar.items():
+    A, B = T[i, a], T[i, b]
+    if kopuk[k[0]] or not .95 < max(A[1], B[1]) < 2.6 or min(A[1], B[1]) < .05 or yolagac.query(((A + B) / 2)[[0, 2]])[0] < 1.5: continue
+    n = np.array([B[2] - A[2], 0, A[0] - B[0]]); L = np.linalg.norm(n)
+    if L < .02: continue
+    n /= L
+    if n @ ((A + B) / 2 - T[i].mean(0)) < 0: n = -n
+    A2, B2 = A * [1, 0, 1] - [0, .4, 0], B * [1, 0, 1] - [0, .4, 0]
+    for t, w in (((A, B, A2), (Uv[i, a], Uv[i, b], Uv[i, a])), ((B, B2, A2), (Uv[i, b], Uv[i, b], Uv[i, a]))):
+        t, w = np.array(t), np.array(w)
+        if np.cross(t[1] - t[0], t[2] - t[0]) @ n < 0: t, w = t[::-1], w[::-1]
+        dT.append(t); dN.append(np.tile(n, (3, 1))); dU.append(w)
+print('istinat duvarı üçgeni', len(dT))
 kenar = []
 for k, n in say.items():
     if n != 1 or k not in sahip: continue
+    if kopuk[k[0]]: continue
     i, a, b = sahip[k]; A, B = T[i, a], T[i, b]; h = (A[1] + B[1]) / 2; o = (A + B) / 2
-    if h < .03 or max(A[1], B[1]) > 1.35 or yolagac.query(o[[0, 2]])[0] < .3: continue
+    if h < .03 or max(A[1], B[1]) > .95 or yolagac.query(o[[0, 2]])[0] < .3: continue
     e = B - A; dis = np.array([e[2], 0, -e[0]]); L = np.linalg.norm(dis)
     if L < .02: continue
     dis /= L
@@ -132,7 +158,7 @@ for i, a, b, dis, L in kenar:
         if np.linalg.norm(f) < 1e-5: continue
         if f[1] < 0: t, n, w = t[::-1], n[::-1], w[::-1]
         yT.append(t); yN.append(n); yU.append(w)
-yT, yN, yU = map(np.array, (yT, yN, yU)); print('yamaç kenarı', len(kenar), 'üçgen', len(yT))
+yT, yN, yU = map(np.array, (yT, yN, yU)); yT, yN, yU = [np.concatenate(q) for q in ((yT, dT), (yN, dN), (yU, dU))]; print('yamaç kenarı', len(kenar), 'üçgen', len(yT))
 
 # --- kaleyi yaz ---
 kut = [(q['P'].min(0), q['P'].max(0)) for q in parca]; ait = np.array([min(range(len(parca)), key=lambda k: np.linalg.norm(np.maximum(0, np.maximum(kut[k][0] - c, c - kut[k][1]))[[0, 2]])) for c in yT.mean(1)])
@@ -160,7 +186,7 @@ yaz(dst, j, [yeni.get(i, view(i)) for i in range(len(j['bufferViews']))])
 
 # --- bordür: yol boyunca kenarı pahlı taşlar ---
 rng = np.random.default_rng(5)
-f = ~sil & (ny > .6) & (ust < 1.6); w = rng.dirichlet((1, 1, 1), (f.sum(), 12)); nok = np.einsum('nki,nij->nkj', w, T[f]).reshape(-1, 3)
+f = ~ilksil & (ny > .6) & (ust < 1.6); w = rng.dirichlet((1, 1, 1), (f.sum(), 12)); nok = np.einsum('nki,nij->nkj', w, T[f]).reshape(-1, 3)
 nok = np.concatenate([nok, T[f].reshape(-1, 3)]); nok = nok[np.abs(oku(uzak, nok[:, 0], nok[:, 2])) < 2]; agac = cKDTree(nok[:, [0, 2]])
 bP, bN, bU, bI = [], [], [], []
 TAS = np.array([(30, 10, 172, 130), (182, 10, 276, 130), (290, 10, 392, 130), (42, 150, 154, 264), (168, 150, 284, 264), (300, 150, 392, 264), (12, 280, 130, 392), (144, 280, 246, 392), (260, 280, 392, 392)]) / 400   # doku üstündeki taşlar (x0, y0, x1, y1)
