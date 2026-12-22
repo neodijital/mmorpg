@@ -58,11 +58,11 @@ public static class TanitimSahneleri
             // Atlılar kaleye dörtnala; kamera arkalarından yükselip kaleyi açar.
             var a = s.Kisi(Sav, Insan, 542, 640, 180); a.SetMount("at");
             var b = s.Kisi(Buy, Elf, 538.5f, 643, 180, "kahraman"); b.SetMount("at");
-            var c = s.Kisi(Cev, Elf, 545.5f, 644, 180, "kahraman"); c.SetMount("kartal");
-            foreach (var (v, x) in new[] { (a, 542f), (b, 538.5f), (c, 545.5f) }) { s.Git(v, -2f, x, 500, 9.6f); Nal(s, v, new Color(0.62f, 0.5f, 0.36f)); }
+            var c = s.Kisi(Cev, Elf, 545.2f, 636, 180, "kahraman"); c.SetMount("kartal");
+            foreach (var (v, x) in new[] { (a, 542f), (b, 538.5f), (c, 545.2f) }) { s.Git(v, -2f, x, 500, 9.6f); Nal(s, v, new Color(0.62f, 0.5f, 0.36f)); }
             s.Kam(0f, 538.6f, 629.5f, 0.9f, 542, 612, 2.0f, 46);
-            s.Kam(2.0f, 539.5f, 611f, 3.2f, 542, 580, 4.5f, 48);
-            s.Kam(4.0f, 541f, 592f, 9f, 542, 505, 11f, 52);
+            s.Kam(2.0f, 539.2f, 612.5f, 2.4f, 542, 580, 4.6f, 48);
+            s.Kam(4.0f, 540.4f, 597f, 4.6f, 542, 545, 8f, 52);
             s.Ses(0f, "nal", 0.8f);
         }, Altin(-125f, 20f, 1.15f)),
 
