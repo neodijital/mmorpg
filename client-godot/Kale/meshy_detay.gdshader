@@ -1,6 +1,6 @@
 // Hazır kale (Harita/<ad>_kale.glb: Meshy kalesi, anıt, evler): Meshy'nin tek renk dokusu yakından bulanık (210 m'lik kale
-// tek 4096 px dokuda). Rengi o dokudan gelir; yakında, kameraya 60 m'ye kadar, üstüne gerçek dokunun ayrıntısı (açık-koyu
-// deseni ve kabartısı) biner: duvarlar taş duvar, yeşil dik yüzler yaprak. Yerlerde renk de gerçek dokudandır (çimen ya
+// tek 4096 px dokuda). Rengi o dokudan gelir; yakında, kameraya 110 m'ye kadar, üstüne gerçek dokunun ayrıntısı (açık-koyu
+// deseni ve kabartısı) biner: duvarlar taş duvar, yeşil dik yüzler yaprak, kayalar (köşe rengi, tools/meshy/kale_kaya.py) kaya. Yerlerde renk de gerçek dokudandır (çimen ya
 // da taş döşeme; hangisi olduğunu Meshy söyler, sınır gürültüyle dağılır). Mavi çatılara dokunulmaz. Ağaçların ince kabuğuna arka yüz modelde eklidir (tools/meshy/kale_yaprak.py).
 // Doku dünya koordinatıyla döşenir (modelin UV'si renk için; ortak kısım Kale/tas_ortak.gdshaderinc, sur.gdshader da
 // kullanır). Telefon için: piksel başına 3, çimen-taş sınırında 5 doku okuması.
@@ -19,12 +19,16 @@ uniform sampler2D wall : source_color, filter_linear_mipmap_anisotropic, repeat_
 uniform sampler2D wall_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D grass : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D grass_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D rock : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D rock_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float tile_floor = 2.6;
+uniform float tile_rock = 4.5;
 uniform float tile_wall = 3.2;
 uniform float tile_grass = 2.0;
 uniform float tile_yer_cimen = 4.0;                       // adanın çimeniyle aynı doku, ölçek ve renk (ada_ortak)
 uniform vec3 cimen_tint = vec3(0.47, 0.63, 0.40);
 uniform vec3 tas_ort = vec3(0.226, 0.188, 0.150);         // kalenin taş yerlerinin ortalama rengi
+uniform float kaya_avg = 0.16;
 uniform vec3 duvar_ort = vec3(0.34, 0.30, 0.26);
 uniform float yer_near = 45.0;
 uniform float yer_far = 110.0;
@@ -51,6 +55,7 @@ void fragment() {
 	// eşikler tools/meshy/kale_yaprak.py ile aynı). Taş beyaz-gri olduğu için G ≈ B kalır.
 	vec3 cl = dogrusal(c);
 	vec3 cs = sqrt(cl);
+	float kaya = 1.0 - COLOR.r;   // tools/meshy/kale_kaya.py
 	float isLeaf = smoothstep(0.04, 0.08, cs.g - cs.b) * smoothstep(-0.045, -0.015, cs.g - cs.r);
 	float k = strength * fade * (1.0 - isBlue);
 	vec3 N = wn;
@@ -59,18 +64,24 @@ void fragment() {
 	// yukarı bakıyor, doku çizgi çizgi uzuyordu.
 	vec3 gn = normalize(cross(dFdx(wpos), dFdy(wpos)));
 	if (dot(gn, CAMERA_POSITION_WORLD - wpos) < 0.0) gn = -gn;
-	float yer = smoothstep(0.55, 0.72, gn.y) * (1.0 - isBlue);
+	float yer = smoothstep(mix(0.55, 0.9, kaya), mix(0.72, 0.98, kaya), gn.y) * (1.0 - isBlue);   // kayanın üstü de kaya kalsın
 	if (yer < 1.0 && k > 0.01) {
 		vec3 dc;
 		vec3 n;
 		float avg;
 		vec3 taban = c;
-		if (isLeaf > 0.5) {
+		if (isLeaf > 0.5 && kaya < 0.5) {
 			// Yeşil dik yüz: kalenin ağaç ve çalıları (taş duvar deseni onları tuğla gibi gösteriyordu), yaprak ayrıntısı.
 			vec2 uv = tas_duvar_uv(wpos, gn, tile_grass);
 			n = tas_duvar_n(nrm_unpack(texture(grass_n, uv)), gn);
 			dc = texture(grass, uv).rgb;
 			avg = 0.40;   // çimenin ortalaması ~0,25: yaprak biraz koyulur (taş desenli eski hâli kadar koyu)
+		} else if (kaya > 0.5) {
+			vec2 uv = tas_duvar_uv(wpos, gn, tile_rock);
+			n = tas_duvar_n(nrm_unpack(texture(rock_n, uv)), gn) * 1.4;
+			dc = texture(rock, uv).rgb;
+			avg = kaya_avg;
+			taban = mix(c, ekrana(vec3(0.25, 0.235, 0.20)), 0.35);
 		} else {
 			vec2 uv = tas_duvar_uv(wpos, gn, tile_wall);
 			n = tas_duvar_n(nrm_unpack(texture(wall_n, uv)), gn);

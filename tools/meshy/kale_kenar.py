@@ -80,7 +80,8 @@ cek = zk & (K[:, 1] < 1.6) & ((kenarda & (u < 1.0)) | (ice & (u < 2.5)))
 K[cek, 0], K[cek, 2] = yT0[nk[cek]].T; print('yola çekilen köşe', cek.sum()); T = K[V]
 nr = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); alan = np.linalg.norm(nr, axis=1); sil |= (alan < 1e-5) & zem; ilksil = sil.copy()
 sil |= cek[V].any(1) & (ust < 1.6) & (np.abs(nr[:, 1]) < .5 * alan)          # çizgiye çekilince dikleşen kırıntı: bordür zaten örter
-sil |= (oku(yum, T[..., 0].mean(1), T[..., 2].mean(1)) > .58) & (T[..., 1].max(1) < 1.6) & (T[..., 1].min(1) > -.9)   # meydana taşan kırıntı
+ic = oku(yum, T[..., 0].ravel(), T[..., 2].ravel()).reshape(-1, 3)
+sil |= ((ic.mean(1) > .58) | ((ic.max(1) > .64) & (T[..., 1].max(1) > TABAN) & (alan < 1.2))) & (T[..., 1].max(1) < 1.6) & (T[..., 1].min(1) > -.9)   # meydana taşan kırıntı
 
 # --- sivri uçlar: iki kenarı açık, ucu dar zemin üçgenleri (yamaç bunların çevresinde bıçak gibi kıvrılıyordu) ---
 for tur in range(6):
@@ -105,7 +106,7 @@ for i in np.where(~sil)[0]:
     for a, b in ((0, 1), (1, 2), (2, 0)):
         k = (V[i, a], V[i, b]); k = k if k[0] < k[1] else k[::-1]; say[k] += 1
         if yer[i]: sahip[k] = (i, a, b)
-# Daha yüksek açık kenarlar (0,95-2,6 m): yere kadar dik istinat duvarı; gölgelendirici taş duvar döşer.
+# Daha yüksek açık kenarlar (0,95-3,6 m): yere kadar dik istinat duvarı; gölgelendirici taş duvar döşer.
 dT, dN, dU = [], [], []
 uclar = {}
 for i in np.where(~sil)[0]:
@@ -114,7 +115,7 @@ for i in np.where(~sil)[0]:
         if say[k] == 1: uclar[k] = (i, a, b)
 for k, (i, a, b) in uclar.items():
     A, B = T[i, a], T[i, b]
-    if kopuk[k[0]] or not .95 < max(A[1], B[1]) < 2.6 or min(A[1], B[1]) < .05 or yolagac.query(((A + B) / 2)[[0, 2]])[0] < 1.5: continue
+    if kopuk[k[0]] or not .95 < max(A[1], B[1]) < 3.6 or min(A[1], B[1]) < .05 or yolagac.query(((A + B) / 2)[[0, 2]])[0] < 1.5: continue
     n = np.array([B[2] - A[2], 0, A[0] - B[0]]); L = np.linalg.norm(n)
     if L < .02: continue
     n /= L

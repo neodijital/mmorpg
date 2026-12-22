@@ -464,10 +464,19 @@ python3 kale_kenar.py eski/vadi_kale.glb client-godot/Harita/vadi_kale.glb clien
 ## Kalenin görünen arka yüzleri (`kale_arka.py`)
 
 Yürünen yerlerden her yöne ışın atar, arkasından görülen üçgenlerin ters yüzlü kopyasını ekler (kırık kulelerin içinden
-gökyüzü görünmesin). `kale_kenar.py`'den sonra, en sona çalıştırılır (numpy, embreex):
+gökyüzü görünmesin). `kale_kenar.py`'den sonra, `kale_kaya.py`'den önce çalıştırılır (numpy, embreex):
 
 ```
 python3 kale_arka.py eski/vadi_kale.glb client-godot/Harita/vadi.ada client-godot/Harita/vadi_kale.glb
+```
+
+## Kalenin kayaları (`kale_kaya.py`)
+
+Kaleyle kayalar tek örgü. Araç çevresi eğimli yüzlerden oluşan, yere değen köşeleri kaya sayıp köşe rengine yazar (R: 1 duvar,
+0 kaya); gölgelendirici oraya taş duvar yerine kaya dokusu döşer. En sona çalıştırılır (numpy, scipy):
+
+```
+python3 kale_kaya.py eski/vadi_kale.glb client-godot/Harita/vadi_kale.glb
 ```
 
 ## İki ayaklı binek kuşu (`binek_kus.py`)

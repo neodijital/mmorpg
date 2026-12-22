@@ -1,7 +1,7 @@
 # Kalenin delik ve yırtık yerlerinden görünen arka yüzleri kapatır (0.149.0). Kale tek yüz çizildiği için (cull_back) kırık
 # kulelerin ve ince duvarların arkasından gökyüzü görünüyordu; bütün kaleyi iki yüzlü çizmek telefonda pahalı. Araç,
 # yürünen yerlerden (vadi.ada) her yöne ışın atar ve yalnız arkasından görülen üçgenlerin ters yüzlü kopyasını ekler.
-# kale_kenar.py'den SONRA, en sonda çalıştırılır. numpy ve embreex ister.
+# kale_kenar.py'den SONRA, kale_kaya.py'den ÖNCE çalıştırılır. numpy ve embreex ister.
 #
 #   python3 kale_arka.py <eski vadi_kale.glb> <vadi.ada> <yeni vadi_kale.glb>
 import sys, json, struct

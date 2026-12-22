@@ -152,6 +152,8 @@ public static class Island
         m.SetShaderParameter("cobble_n", Nature.Tex("cobblestone_square_nor.jpg"));
         m.SetShaderParameter("wall", Nature.Tex("castle_wall_varriation.jpg"));
         m.SetShaderParameter("wall_n", Nature.Tex("castle_wall_varriation_nor.jpg"));
+        m.SetShaderParameter("rock", Nature.Tex("mossy_rock.jpg"));
+        m.SetShaderParameter("rock_n", Nature.Tex("mossy_rock_nor.jpg"));
         m.SetShaderParameter("grass", Nature.Tex("leafy_grass.jpg"));
         m.SetShaderParameter("grass_n", Nature.Tex("leafy_grass_nor.jpg"));
         return m;
