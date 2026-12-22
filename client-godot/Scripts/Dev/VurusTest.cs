@@ -2,6 +2,10 @@
 //   Saat kare sayısıyla ilerler (her kare 1/60 sn, --fixed-fps 60 ile çalıştır): yavaş çizimde de savuruşun kareleri doğru
 //   aralıkta görünür. Yürüyen savaşçı vururken bacaklar yürüyüşte, üst gövde saldırıda mı; duraksama ve toparlanma oluyor mu.
 
+// --oto-test --savas (yerel sunucuyla, --tek-harita --sinif=1): geçitle Orman'a gider, girişin ilerisindeki
+//   yaratıkla dövüşür. Denerken sunucunun data/bolgeler.yaml kopyasında orman 520,125'e zayıf bir yaratık koy.
+//   --kamera-engel eklenirse dövüşü atlar, yalnız kütük/kaya önünde kameranın yaklaşmasını dener.
+
 using System.Threading.Tasks;
 using Godot;
 using Mmo.Net.Proto;
@@ -114,5 +118,101 @@ public partial class DevAutomation
         CharacterView.DevSaat = null;
         GD.Print(hata == 0 ? "[OTO-TEST] BAŞARILI" : $"[OTO-TEST] HATA ({hata})");
         GetTree().Quit(hata == 0 ? 0 : 1);
+    }
+
+    async Task SavasTest(Mmo.Net.GameClient client)
+    {
+        for (int i = 0; i < 200 && (!WorldBuilder.TumuKuruldu || WorldBuilder.YuklemeEkraniAcik); i++) await Wait(0.2);
+        var pc = PlayerCombat.Instance;
+        RemoteEntity m = null;
+        // Geçitle Orman'a (Çayırlar'da kapıya yürümek uzun sürer); yaratık varış yerinin yakınında olmalı.
+        await WalkTo(new Vector3(577, 0, 492), 3f);
+        for (int i = 0; i < 50 && Nearest(EntityKind.Npc, x => x.TypeId == GateView.TypeId) == null; i++) await Wait(0.2);
+        await WalkTo(Nearest(EntityKind.Npc, x => x.TypeId == GateView.TypeId).GlobalPosition, 3f);
+        await Wait(0.5);
+        client.GateTravel(2);
+        await Wait(3.0);
+        for (int i = 0; i < 300 && (!WorldBuilder.TumuKuruldu || WorldBuilder.YuklemeEkraniAcik); i++) await Wait(0.2);
+        if (System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--kamera-engel") >= 0) { await KameraEngelTest(); return; }   // yalnız kamera
+        for (int k = 1; k <= 5 && m == null; k++)
+        {
+            m = Nearest(EntityKind.Monster, null);
+            if (m == null) await WalkTo(LocalPlayer.Instance.GlobalPosition + new Vector3(0, 0, 12), 2f);
+        }
+        if (m == null) throw new System.Exception("yaratık bulunamadı");
+        await WalkTo(m.GlobalPosition, 5f);
+        int vurus = 0, darbe = 0;
+        WorldView.Instance.OnCombat += c =>
+        {
+            if (c.AttackerId == client.MyEntityId) vurus++;
+            else if (c.TargetId == client.MyEntityId) darbe++;
+        };
+        pc.Select(m);
+        if (!pc.Attacking) pc.AttackButton();
+        for (int i = 0; i < 14; i++)
+        {
+            await Wait(0.6);
+            if (IsInstanceValid(m))   // kamera dövüşü yandan görsün
+            {
+                var d = m.GlobalPosition - LocalPlayer.Instance.GlobalPosition;
+                CameraRig.Instance.Yaw = Mathf.RadToDeg(Mathf.Atan2(d.X, d.Z)) + 115f;
+            }
+            await Shot("savas");
+            if (!IsInstanceValid(m) || m.Dead)
+            {
+                m = Nearest(EntityKind.Monster, null);
+                if (m == null) break;
+                pc.Select(m);
+                if (!pc.Attacking) pc.AttackButton();
+            }
+        }
+        GD.Print($"[OTO-TEST] vuruş {vurus}, alınan darbe {darbe}");
+        if (vurus == 0) throw new System.Exception("hiç vurulamadı");
+        await KameraEngelTest();
+    }
+
+    /// Kamera ile karakter arasına kütük/kaya girince kamera yaklaşmalı, engel yokken tam uzaklıkta kalmalı.
+    async Task KameraEngelTest()
+    {
+        var rig = CameraRig.Instance;
+        var eski = rig.Target;
+        var yer = LocalPlayer.Instance.GlobalPosition;
+        int sayi = 0;
+        var yakin = new System.Collections.Generic.List<(float d, Vector3 c, float r)>();
+        foreach (var (c, r) in KameraEngel.Hepsi())
+        {
+            sayi++;
+            if (r > 2.2f && r < 6f) yakin.Add((c.DistanceTo(yer), c, r));
+        }
+        yakin.Sort((x, y) => x.d.CompareTo(y.d));
+        var hedef = new Node3D();
+        AddChild(hedef);
+        rig.Target = hedef;
+        int kisaldi = 0, goruntu = 0;
+        for (int i = 0; i < 8 && i < yakin.Count; i++)
+        {
+            var (_, c, r) = yakin[i];
+            var p = c + new Vector3(0, 0, r + 0.6f);
+            p.Y = WorldBuilder.GroundHeight(p.X, p.Z);
+            hedef.GlobalPosition = p;
+            rig.Yaw = 0f;                       // engel arkada kalır: önü açık
+            await Wait(1.5);
+            float acik = rig.GlobalPosition.DistanceTo(p + Vector3.Up * rig.LookHeight);
+            rig.Yaw = 180f;                     // engel arada
+            await Wait(2.5);
+            var bak = p + Vector3.Up * rig.LookHeight;
+            float kapali = rig.GlobalPosition.DistanceTo(bak);
+            float ilk = KameraEngel.Uzaklik(bak, rig.GlobalPosition, 0f);
+            bool onAcik = ilk >= kapali - 0.01f || kapali < 1.6f;   // 1,4 m'den fazla yaklaşmaz
+            GD.Print($"[OTO-TEST] kamera engeli {i}: önü açık {acik:0.0} m, engel arada {kapali:0.0} m, araya giren {(onAcik ? "yok" : "VAR")}");
+            if (!onAcik) throw new System.Exception("kamera engelin arkasında kaldı");
+            if (kapali < acik - 0.5f) { kisaldi++; if (goruntu++ < 2) await Shot("engel"); }
+        }
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        for (int i = 0; i < 1000; i++) KameraEngel.Uzaklik(yer + Vector3.Up, yer + new Vector3(0, 2, 5));
+        GD.Print($"[OTO-TEST] kamera engeli: {sayi} süs, sorgu {sw.Elapsed.TotalMilliseconds:0.0} µs");
+        rig.Target = eski;
+        hedef.QueueFree();
+        if (kisaldi == 0) throw new System.Exception("kamera hiçbir engelde yaklaşmadı");
     }
 }

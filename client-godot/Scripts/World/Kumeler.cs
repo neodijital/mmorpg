@@ -243,6 +243,9 @@ public static class Kumeler
         return n;
     }
 
+    static bool AgacMi(string model) => model.Contains("Agac") || model.Contains("Koru") || model.Contains("Hus")
+        || model.Contains("Sogut") || model.Contains("BatakKuru");
+
     public static void Build(Node3D parent, Ortam o)
     {
         Oku();
@@ -514,6 +517,7 @@ public static class Kumeler
             // Grafik kademesi (GraphicsQuality): mesafe × kademe oranı; Pil'de yalnız büyükler (gölge düşürenler),
             // gölge yalnız Yüksek'te.
             GraphicsQuality.KumeKaydet(mmi, vis, golge);
+            if (golge && !AgacMi(model)) KameraEngel.Izle(mmi);
             root.AddChild(mmi);
             ornek += kv.Value.Count;
             ucgen += Ucgen(mesh) * kv.Value.Count;

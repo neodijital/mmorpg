@@ -293,14 +293,16 @@ public static class RockFormations
                 mm.SetInstanceTransform(i, items[i].Item1);
                 mm.SetInstanceColor(i, items[i].Item2);
             }
-            root.AddChild(new MultiMeshInstance3D
+            var mmi = new MultiMeshInstance3D
             {
                 Name = kv.Key.Item1 + "_" + kv.Key.Item2,
                 Multimesh = mm,
                 CastShadow = GeometryInstance3D.ShadowCastingSetting.On,
                 VisibilityRangeEnd = big ? 450f : 280f,
                 VisibilityRangeEndMargin = 10f,
-            });
+            };
+            KameraEngel.Izle(mmi);
+            root.AddChild(mmi);
         }
         GD.Print($"[Kaya] {parent.Name} ({th.Key}): {nBig} büyük oluşum, {nSmall} kaya, {buckets.Count} çizim grubu");
     }

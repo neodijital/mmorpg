@@ -68,14 +68,16 @@ public static class Isaretler
                 root = new Node3D { Name = "Isaretler" };
                 parent.AddChild(root);
             }
-            root.AddChild(new MultiMeshInstance3D
+            var mmi = new MultiMeshInstance3D
             {
                 Name = l.Kind,
                 Multimesh = mm,
                 CastShadow = GeometryInstance3D.ShadowCastingSetting.On,
                 VisibilityRangeEnd = Gorunurluk,
                 VisibilityRangeEndMargin = 20f,
-            });
+            };
+            KameraEngel.Izle(mmi);
+            root.AddChild(mmi);
             Konanlar.Add((mapId, l.Kind, xf.Origin, s));
             GD.Print($"[İşaret] harita {mapId}: {l.Kind} ({l.X:0}, {l.Z:0}) taban {y:0.0} m, boy {s:0} m");
         }
