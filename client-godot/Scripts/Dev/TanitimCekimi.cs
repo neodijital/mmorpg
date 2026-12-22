@@ -363,15 +363,15 @@ public static partial class ElementFx
         float b = r * 0.13f;
         top.AddChild(new MeshInstance3D
         {
-            Mesh = new SphereMesh { Radius = b, Height = b * 2f, RadialSegments = 12, Rings = 6 },
-            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.2f, 0.09f, 0.05f), EmissionEnabled = true, Emission = new Color(1f, 0.5f, 0.15f), EmissionEnergyMultiplier = 2.2f },
+            Mesh = new SphereMesh { Radius = b * 0.6f, Height = b * 1.2f, RadialSegments = 12, Rings = 6 },
+            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.2f, 0.09f, 0.05f), EmissionEnabled = true, Emission = new Color(1f, 0.72f, 0.35f), EmissionEnergyMultiplier = 4f },
         });
         top.AddChild(new OmniLight3D { LightColor = new Color(1f, 0.55f, 0.2f), LightEnergy = 7f, OmniRange = 14f });
         CpuParticles3D P(int n, float omur, float boy, Color x, Color y, bool add)
         {
             var q = Parcacik(top, n, omur, boy, x, y, tekSefer: false, add: add);
             q.EmissionShape = CpuParticles3D.EmissionShapeEnum.Sphere;
-            q.EmissionSphereRadius = b * 0.6f;
+            q.EmissionSphereRadius = 0.65f;   // bir karede ~1 m düşer: iz boncuk boncuk kalmasın
             q.Spread = 180f;
             q.InitialVelocityMax = 1.2f;
             q.Gravity = new Vector3(0, 1.5f, 0);
@@ -381,8 +381,8 @@ public static partial class ElementFx
         var iz = new[]
         {
             P(90, 0.9f, b * 2.4f, new Color(0.2f, 0.14f, 0.11f, 0.55f), new Color(0.12f, 0.1f, 0.1f, 0.3f), false),
-            P(220, 0.5f, b * 2.3f, new Color(1f, 0.55f, 0.14f, 0.9f), new Color(0.75f, 0.14f, 0.02f, 0.6f), false),
-            P(160, 0.28f, b * 1.8f, new Color(1f, 0.85f, 0.45f, 0.9f), new Color(1f, 0.4f, 0.08f, 0.6f), true),
+            P(320, 0.5f, b * 2.4f, new Color(1f, 0.55f, 0.14f, 0.9f), new Color(0.75f, 0.14f, 0.02f, 0.6f), false),
+            P(260, 0.28f, b * 2f, new Color(1f, 0.85f, 0.45f, 0.9f), new Color(1f, 0.4f, 0.08f, 0.6f), true),
         };
         o.Tik = (k, t) =>
         {

@@ -23,14 +23,14 @@ VIDEO = {
         muzik=[(0, "Dm", .3), (3.5, "Bb", .55), (5.5, "F", .65), (7.5, "C", .8), (9.5, "Gm", .95), (10.5, "A", 1)], yuksel=(9.5, 11.5)),
     "savas": dict(
         ad="diyarlar-15sn-savas", sure=15.0, vurus=.5, son=12.0,
-        plan=[("parti", .2, 2.5), ("savasci", .2, 2.0), ("okcu", .1, 1.5), ("buyucu", .5, 2.0), ("saglikci", .3, 1.5), ("ejder_savas", 1.6, 2.5)],
+        plan=[("parti", .2, 2.5), ("savasci", .2, 2.0), ("okcu", .1, 1.5), ("buyucu", .5, 2.0), ("saglikci", .3, 1.5), ("ejder_savas", 2.0, 2.5)],
         yazi=[("Dört sınıf", .5, 2.3, "alt"), ("Savaşçı", 2.6, 4.3, "alt"), ("Çevik", 4.6, 5.9, "alt"), ("Büyücü", 6.1, 7.8, "alt"), ("Sağlıkçı", 8.1, 9.4, "alt")],
         slogan="Sınıfını seç. Savaşa katıl.",
         muzik=[(0, "Dm", .45), (2.5, "Dm", .85), (4.5, "Bb", .85), (6.0, "F", .9), (8.0, "C", .9), (9.5, "Gm", 1), (11.0, "A", 1)], yuksel=(10.0, 12.0)),
     "ana": dict(
         ad="diyarlar-30sn-ana-fragman", sure=30.0, vurus=.5, son=26.5,
         plan=[("kale", .2, 3.0), ("orman", .4, 1.5), ("bataklik", .5, 1.5), ("kanyon", .4, 1.5), ("iblis", 0, 2.0), ("suvari", .2, 2.5), ("parti", .8, 1.5),
-              ("savasci", .3, 1.5), ("okcu", .2, 1.0), ("buyucu", .8, 1.5), ("pvp", 1.6, 2.5), ("ejder", .8, 2.5), ("ejder_savas", 1.6, 2.5), ("son", .2, 1.5)],
+              ("savasci", .3, 1.5), ("okcu", .2, 1.0), ("buyucu", .8, 1.5), ("pvp", 1.6, 2.5), ("ejder", 1.1, 2.5), ("ejder_savas", 2.0, 2.5), ("son", 1.4, 1.5)],
         yazi=[("Büyük bir dünya", .7, 2.8, "alt"), ("Karanlık yürüyor", 7.8, 9.3, "alt"), ("Yol arkadaşlarını topla", 9.8, 12.8, "alt"),
               ("Gücünü göster", 13.3, 16.8, "alt"), ("Meydan senin", 17.4, 19.3, "alt"), ("Ejderhayla yüzleş", 22.3, 24.6, "alt")],
         slogan="Diyarını seç. Savaşa katıl.",
@@ -148,8 +148,8 @@ def kur(v, kareler, cikti, yalniz=None):
     wav = f"{cikti}/{v['ad']}.wav"; sesi_yap(v, kareler, wav)
     yol = f"{cikti}/{v['ad']}.mp4"
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{EN}x{BOY}", "-r", str(FPS), "-i", "-", "-i", wav,
-        "-vf", "unsharp=5:5:0.35,eq=contrast=1.05:saturation=1.08,vignette=angle=0.42,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
-        "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-maxrate", "24M", "-bufsize", "48M", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+        "-vf", "unsharp=5:5:0.35,eq=contrast=1.04:saturation=1.08:gamma=1.06,vignette=angle=0.32,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
+        "-c:v", "libx264", "-preset", "fast", "-crf", "17", "-maxrate", "24M", "-bufsize", "48M", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
         "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", "-shortest", yol], stdin=subprocess.PIPE)
     for i in range(n): p.stdin.write(kare(i).tobytes())
     p.stdin.close(); assert p.wait() == 0; os.remove(wav); print(yol, flush=True)
