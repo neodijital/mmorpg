@@ -228,6 +228,7 @@ public partial class DevAutomation : Node
             else if (a == "--ciftlik") { await HomesteadTour(ui, "ciftlik", 3); return; }
             else if (a == "--kumeler") { await HomesteadTour(ui, null, 2); return; }
             else if (a == "--isaretler") { await IsaretTour(ui); return; }
+            else if (a.StartsWith("--canavar-yerinde=")) { await CanavarYerinde(ui, a["--canavar-yerinde=".Length..]); return; }
             else if (a == "--jungle") { await JungleTour(ui); return; }   // Jungle'ın aşamaları (etkinlik başlamadan)
             else if (a == "--pazar") { await BazaarTour(ui, client); return; }
             else if (a == "--pazar-al") { await MarketPartialBuyTest(ui, client); return; }
@@ -1182,6 +1183,36 @@ public partial class DevAutomation : Node
     }
 
     /// Jungle'ın dört aşaması ve arenası (JungleDekor.cs): her birinin girişinden oyun kamerası gibi ve yukarıdan.
+    /// --canavar-yerinde=kod:boyut:harita:x:z — canavarın üç kopyası kendi bölgesinin ışığında (sunucu canavarı değil).
+    async Task CanavarYerinde(GameUI ui, string ayar)
+    {
+        var p = ayar.Split(':');
+        float F(int i) => float.Parse(p[i], System.Globalization.CultureInfo.InvariantCulture);
+        int harita = int.Parse(p[2]);
+        for (int i = 0; i < 90 && !WorldBuilder.Kuruldu(harita); i++) await Wait(0.5);
+        float x = Terrain.ForMap(harita).OffX + F(3), z = F(4);
+        ui.Hud.Visible = false;
+        if (LocalPlayer.Instance != null) LocalPlayer.Instance.Visible = false;
+        Vector3 Yer(float dx, float dz) => new(x + dx, WorldBuilder.GroundHeight(x + dx, z + dz), z + dz);
+        var v = new MonsterView[3];
+        for (int i = 0; i < 3; i++)
+        {
+            v[i] = new MonsterView { Position = Yer((i - 1) * 3.6f, i == 1 ? 0f : 2f), RotationDegrees = new Vector3(0, 180 + (1 - i) * 25, 0) };
+            GetTree().Root.AddChild(v[i]);
+            v[i].Setup(new MonsterDef { Id = p[0], Scale = F(1) });
+        }
+        var hedef = new Node3D { Position = Yer(0, 0) + Vector3.Up };
+        GetTree().Root.AddChild(hedef);
+        var cam = CameraRig.Instance;
+        cam.Target = hedef; cam.Yaw = 180f; cam.Distance = 9f; cam.Pitch = 10f;
+        await Wait(3);
+        await Shot($"{p[0]}_yakin");
+        cam.Distance = 16f; cam.Pitch = 22f;
+        await Wait(1.5);
+        await Shot($"{p[0]}_uzak");
+        GetTree().Quit();
+    }
+
     async Task JungleTour(GameUI ui)
     {
         var cam = CameraRig.Instance;

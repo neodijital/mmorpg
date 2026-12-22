@@ -10,7 +10,6 @@ Hepsi iskeletsiz; hareketleri kod verir (`Scripts/Entities/MonsterView.cs`). Haz
 | `dev_orumcek.glb` | Emberclaw_Scorpion (örümcek) | 4,0 milyon → 8 bin | Dev Örümcek |
 | `boz_ayi.glb` | model_20260821 | 3,3 bin | Boz Ayı, Kara Ayı (koyu) |
 | `orman_goblini.glb` | Dungeon_Goblin_Warlord | 3,0 milyon → 8 bin | Orman Goblini, Goblin Okçusu, Goblin Şamanı, Goblin Kralı (renk farkıyla) |
-| `tas_dev.glb` | RockGolemCreature3D | 5,9 milyon → 9,5 bin | Taş Dev, Jungle Taş Muhafız (0.94.0'dan beri Mixamo iskeletli ve animasyonlu, aşağıda) |
 | `sandik.glb` | Rune_etched_Treasure | 32 bin → 4 bin | ölen canavarın ganimet sandığı, etkinlik hazinesi |
 | `bataklik_trolu.glb` | Siege_Colossus_Tower_Shield | → 8 bin | Bataklık Trolü (yeşile çalan), Trol Şefi (koyu) |
 | `ork_savascisi.glb` | Armored_Orc_Warrior | → 8 bin | Ork Savaşçısı, Ork Savaş Beyi (altın tonlu) |
@@ -86,7 +85,7 @@ canavarın gerçek hızına uydurur ve hızlıyken koşuya geçer. Kaynak FBX'le
 
 | Dosya | Mixamo klipleri (Creature Pack) | Yürüme / koşu | Kullanan canavarlar |
 |---|---|---|---|
-| `tas_dev.glb` | Idle: mutant breathing idle, Walk: mutant walking, Run: mutant run, Attack: mutant punch, Death: mutant dying (darbe klibi yok: kodla sarsılır) | 1,89 / 3,38 m/sn | Taş Dev, Jungle Taş Muhafız |
+| `tas_dev.glb` (0.146.0'a kadarki eski model; yenisi en altta) | Idle: mutant breathing idle, Walk: mutant walking, Run: mutant run, Attack: mutant punch, Death: mutant dying (darbe klibi yok: kodla sarsılır) | 1,89 / 3,38 m/sn | Taş Dev, Jungle Taş Muhafız |
 
 ## Aralık 2026 üçüncü paket (istemci 0.61.0, Yavuz'un yüklediği modeller)
 
@@ -211,3 +210,18 @@ kabartma değişmedi. Hepsi kredisiz, kendi araçlarımızla yazıldı:
 Bir model yeniden iskeletlenirse önce `canavar_rig.py`, sonra bu iki araç çalıştırılır; `canavar_hareket.py` içindeki `YARATIK`
 tablosunda kemik sıra numaraları yeni iskelete göre yazılmalıdır. Ölüm en çok 2,2 sn (ceset 3 sn görünür).
 Görmek için: `--oto-test --canavar-dizisi=boz_kurt:1,harpi:1`.
+
+# Yeni Taş Dev (istemci 0.147.0, 22 Aralık 2026)
+
+`tas_dev.glb`: Yavuz'un onayıyla Tripo Studio'da metinden üretildi (HD v3.1, 198 bin üçgen), biped iskelet ve hazır
+`hit_to_body_01` klibi aldı. Kullanan: Taş Dev, Jungle Taş Muhafız (yosun yeşili). Bekleme, yürüme, koşu, yumruk ve ölüm
+`mixamo/canavar/tas_dev/` kliplerinden aktarıldı (kredisiz). Yürüme / koşu 1,79 / 3,2 m/sn. Adımlar:
+
+```
+gltf-transform copy ham.glb ham_c.glb ; gltf-transform copy iskeletli.glb iskeletli_c.glb        # meshopt çözülür
+python tools/tripo/canavar_glb.py -- ham_c.glb statik.glb 12000 3.0 -90 tas_dev
+python tools/meshy/zirh_yont.py -- ham_c.glb statik.glb - kabartma --boyut=2048 --notr=0 --cekic=0 --olcekle
+python tools/tripo/canavar_rig.py -- iskeletli_c.glb cikti/tas_dev.glb 12000 3.0 -90 tas_dev
+python tools/tripo/olum_aktar.py cikti tas_dev                                                    # HEPSI listesi: bütün klipler
+python tools/meshy/doku_ayrinti.py cikti/tas_dev.glb kabartma --renk=0 --harita=512 --orm=256
+```

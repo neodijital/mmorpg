@@ -13,9 +13,15 @@ KOK = os.path.join(BU, '..', '..', 'mixamo')
 KLIP = {   # ad: (dosya, başlangıç sn, bitiş sn, hedef süre sn). Ceset 3 sn görünür: klip 2,2 sn'yi geçmesin.
     'agir': ('canavar/tas_dev/mutant dying.fbx', 0, None, 2.2),
     'geri': ('cevik/yay_olum.fbx', 0, None, 2.0),
+    # Bütün hareketi Mixamo'dan alan ağır devler (HEPSI): süre None = klibin kendi süresi.
+    'idle': ('canavar/tas_dev/mutant breathing idle.fbx', 0, None, None),
+    'walk': ('canavar/tas_dev/mutant walking.fbx', 0, None, None),
+    'run': ('canavar/tas_dev/mutant run.fbx', 0, None, None),
+    'attack': ('canavar/tas_dev/mutant punch.fbx', 0, None, None),
 }
+HEPSI = ['tas_dev']   # bekleme, yürüme, koşu ve yumruk da aktarılır; yürüme/koşu hızı yazdırılır (MonsterView → Yuru, Kos)
 YARATIK = {
-    'agir': ['ogre', 'bataklik_trolu', 'tas_golem', 'tepegoz', 'lav_titani', 'jungle_fat_warrior', 'agac_ruhu', 'kara_cam_muhafiz', 'curuk_zombi', 'iblis'],
+    'agir': ['ogre', 'bataklik_trolu', 'tas_golem', 'tepegoz', 'lav_titani', 'jungle_fat_warrior', 'agac_ruhu', 'kara_cam_muhafiz', 'curuk_zombi', 'iblis', 'tas_dev'],
     'geri': ['cadi', 'ork_buyucusu', 'ork_okcusu', 'ork_savascisi', 'orman_goblini', 'goblin_cekicli', 'kertenkele_adam', 'kanatli_iblis', 'ates_elementali', 'kor_sovalyesi'],
 }
 # Elinde uzun/büyük eşya olanlar: yere düşerken kollar gövdenin yanına iner, asa/kalkan yere saplanmaz, gövdeye koşut yatar.
@@ -41,6 +47,7 @@ def mixamo_oku(ad):
     act = arm.animation_data.action; sc = bpy.context.scene
     f0, f1 = act.frame_range; fps = sc.render.fps
     f1 = min(f1, f0 + bit * fps) if bit else f1; f0 += bas * fps
+    sure = sure or (f1 - f0) / fps
     kisa = {b.name.split(':')[-1]: b.name for b in arm.data.bones}
     mw = np.array(arm.matrix_world); Rw = mw[:3, :3] / np.cbrt(np.linalg.det(mw[:3, :3]))
     din = {k: Rw @ np.array(arm.data.bones[n].matrix_local)[:3, :3] for k, n in kisa.items()}
@@ -56,7 +63,7 @@ def mixamo_oku(ad):
     return D, h, yer
 
 
-def aktar(g, veri, ad):
+def aktar(g, veri, ad, klip='death'):
     s = Iskelet(g); D, h, yer = veri
     ix = {g.names[n]: i for i, n in enumerate(g.joints)}
     ters = {ix[t]: m for m, t in ESLE.items() if t in ix}
@@ -72,12 +79,13 @@ def aktar(g, veri, ad):
     ana = g.J[np.arange(len(g.J)), g.W.argmax(1)]
     gv = np.array([v for v in s.kos if ana[v] not in kol])
     n = len(D); don_, kon = [], []
+    yt = .7 if klip == 'death' else 0      # ölüm dışında yatay kayma yok: canavar sunucunun verdiği yerde oynar
     zs = np.arange(n) / FPS
     for f in range(n):
         Q = np.zeros((s.n, 3, 3)); p = np.zeros((s.n, 3))
-        gir = min(1.0, f / 5)      # ilk karelerde yaratığın kendi duruşundan geçiş
-        q = f / (n - 1); in_ = np.clip((q - .45) / .3, 0, 1); in_ = in_ * in_ * (3 - 2 * in_) if ad in KOL_IN else 0
-        yn = np.clip((q - .42) / .34, 0, 1); yan = don(z=YAN.get(ad, 0) * yn * yn * (3 - 2 * yn))
+        gir = min(1.0, f / 5) if klip == 'death' else 1.0      # ilk karelerde yaratığın kendi duruşundan geçiş
+        q = f / (n - 1); in_ = np.clip((q - .45) / .3, 0, 1); in_ = in_ * in_ * (3 - 2 * in_) if ad in KOL_IN and klip == 'death' else 0
+        yn = np.clip((q - .42) / .34, 0, 1); yan = don(z=(YAN.get(ad, 0) if klip == 'death' else 0) * yn * yn * (3 - 2 * yn))
         for i in s.sira:
             u = s.ust[i]
             if i in ters:
@@ -87,7 +95,7 @@ def aktar(g, veri, ad):
                 if in_ and ters[i][-3:] in ('Arm', 'and'): Q[i] = arasi_kuat(Q[i], Q[ix['Spine02']], in_)
             else: Q[i] = Q[u] if u >= 0 else D[f]['Hips'] if gir == 1 else arasi_kuat(I3, D[f]['Hips'], gir)
             p[i] = s.p0[i] if u < 0 else p[u] + Q[u] @ (s.p0[i] - s.p0[u])
-        hed = s.p0[kalca] + (np.array([h[f][0] * .7, h[f][1] - 1, h[f][2] * .7])) * boy * gir
+        hed = s.p0[kalca] + (np.array([h[f][0] * yt, h[f][1] - 1, h[f][2] * yt])) * boy * gir
         p = p + (hed - p[kalca])
         T, R, S = s.yerel(Q, p)
         y = g.skin(s.dunya(T, R, S), g.P[gv], g.J[gv], g.W[gv])[:, 1]
@@ -100,7 +108,8 @@ def aktar(g, veri, ad):
     kon[:, k0] = sum(yp[i:i + n] * w for i, w in enumerate((.1, .2, .4, .2, .1)))
     for k in range(1, n):
         t = (don_[k] * don_[k - 1]).sum(1) < 0; don_[k][t] *= -1
-    g.ekle('death', zs, {j: don_[:, j] for j in g.joints}, {k0: kon[:, k0]})
+    if klip in ('walk', 'run'): print(ad, klip, 'hız', round(float(np.hypot(*(h[-1] - h[0])[[0, 2]])) * boy / zs[-1], 2), 'm/sn')
+    g.ekle(klip, zs, {j: don_[:, j] for j in g.joints}, {k0: kon[:, k0]})
 
 
 def oturt(g):
@@ -139,9 +148,11 @@ if __name__ == '__main__':
             if not yalniz:
                 if tur not in veri: veri[tur] = mixamo_oku(tur)
                 aktar(g, veri[tur], ad)
+                for k in ('idle', 'walk', 'run', 'attack') if ad in HEPSI else ():
+                    aktar(g, mixamo_oku(k), ad, k)
             r = oturt(g); g.kaydet(os.path.join(kok, ad + '.glb'))
             g.genis = g.H * 1.15
-            if on: onizle(g, on, ad, ['death'])
+            if on: onizle(g, on, ad, ['idle', 'walk', 'run', 'attack', 'death'] if ad in HEPSI else ['death'])
             print(ad, tur, r, flush=True)
     for ad in [x for x in a if not any(x in v for v in YARATIK.values())]:   # insan biçimli olmayan: yalnız ayakları oturt
         g = Glb(os.path.join(kok, ad + '.glb')); print(ad, oturt(g)); g.kaydet(os.path.join(kok, ad + '.glb'))
