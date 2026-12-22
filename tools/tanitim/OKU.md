@@ -24,5 +24,3 @@ Oyunun kendi haritaları, karakterleri, yaratıkları ve efektleriyle sinematik 
 Yazı tipi: `font/Cinzel.ttf` (The Cinzel Project Authors, SIL Open Font License 1.1, `font/OFL.txt`). Küçük harf `i` noktasız çizildiği için bütün yazılar büyük harfe çevrilir.
 
 Videolar depoya konmaz.
-
-Çekimde yürüyen Tripo yaratıklarının klibindeki ileri kayma `TanitimCekimi.YerindeYuru` ile çıkarılır; oyunun kendisi (MonsterView) bunu yapmıyor.

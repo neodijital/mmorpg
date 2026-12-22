@@ -103,35 +103,7 @@ public sealed class TanitimSahnesi
         v.GlobalPosition = Y(x, z);
         v.RotationDegrees = new Vector3(0, yon, 0);
         v.Setup(d);
-        YerindeYuru(v);
         return v;
-    }
-
-    /// Tripo'nun yürüme ve koşu klipleri kalçayı ileri taşıyor, döngü başa sarınca yaratık geri sıçrıyordu:
-    /// konumu Git verdiği için klipteki birikmiş kayma kareler boyunca çıkarılır.
-    static void YerindeYuru(Node kok)
-    {
-        foreach (var n in kok.FindChildren("*", "AnimationPlayer", true, false))
-        {
-            var ap = (AnimationPlayer)n;
-            foreach (var ad in ap.GetAnimationList())
-            {
-                var kucuk = ad.ToLowerInvariant();
-                if (!kucuk.Contains("walk") && !kucuk.Contains("run")) continue;
-                var an = ap.GetAnimation(ad);
-                for (int iz = 0; iz < an.GetTrackCount(); iz++)
-                {
-                    int son = an.TrackGetKeyCount(iz) - 1;
-                    if (an.TrackGetType(iz) != Animation.TrackType.Position3D || son < 1) continue;
-                    var ilk = an.TrackGetKeyValue(iz, 0).AsVector3();
-                    var kayma = an.TrackGetKeyValue(iz, son).AsVector3() - ilk;
-                    if (kayma.Length() < 0.05f) continue;
-                    double t0 = an.TrackGetKeyTime(iz, 0), uz = an.TrackGetKeyTime(iz, son) - t0;
-                    for (int k = 1; k <= son; k++)
-                        an.TrackSetKeyValue(iz, k, an.TrackGetKeyValue(iz, k).AsVector3() - kayma * (float)((an.TrackGetKeyTime(iz, k) - t0) / uz));
-                }
-            }
-        }
     }
 
     /// Düğümü sahne saatiyle bas anından başlayarak hedefe yürütür (m/sn); yere basar, gittiği yöne döner.
