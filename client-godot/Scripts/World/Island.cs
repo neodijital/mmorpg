@@ -130,6 +130,7 @@ public static class Island
             }
         }
         BuildLanterns(parent, "res://Harita/" + baseName + "_fener.json");
+        SehirAgaclari.Kur(parent, "res://Harita/" + baseName + "_agac.json");
         GD.Print($"[Kale] {path}: {meshes.Count} parça, kamera engeli {engelUs / 1000} ms");
         return true;
     }

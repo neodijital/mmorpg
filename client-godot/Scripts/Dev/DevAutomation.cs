@@ -64,6 +64,7 @@
 //   --halka: sunucusuz; seçim halkası renkleri: canavar, boss, düşman ırk, parti arkadaşı, dost oyuncu, NPC, tezgâh
 //   --efekt: sunucusuz; Hazinedar'da kutu açma ve Demirci'de yükseltme (başarılı / yandı) efektinin karelerini alır
 //   --cark: sunucusuz; Şans Çarkı penceresi (sahte veriyle): boşta dönüş, çevirme, sonuç ve Gold'lu hak
+//   --bak=x,y,z:x,y,z;...: serbest kamera; her çiftte ilk noktadan ikinciye bakıp görüntü alır (arayüzsüz)
 //   --kale-kamera [--arena]: şehirde (ya da düello arenasında) duvar dibinde kamera (KameraEngel): yürünen yerlerde sekiz yöne bakıp araya giren var mı ölçer
 //   --kale: hazır kale (vadi_kale.glb): doğuş, havadan kale/anıt/Agora/kapı, her NPC'nin yanında "Aç" düğmesi, düğmeyle
 //           dükkânı açma, güney kapısının dışı, büyük harita
@@ -251,6 +252,7 @@ public partial class DevAutomation : Node
             else if (a == "--kul") { await AshTour(ui); return; }
             else if (a == "--kaya") { await RockTour(); return; }
             else if (a == "--ada") { await IslandTour(ui); return; }
+            else if (a.StartsWith("--bak=")) { await Bak(ui, a["--bak=".Length..]); return; }
             else if (a == "--kale-kamera") { await KaleKameraTest(ui); return; }   // VurusTest.cs
             else if (a == "--kale") { await CitadelTour(ui); return; }
             else if (a == "--meydan") { await PlazaTour(ui); return; }
@@ -3000,6 +3002,30 @@ public partial class DevAutomation : Node
         await Wait(1.0);
         await Shot("meydan_09_buyuk_harita");
         ui.Hud.ToggleWorldMap();
+    }
+
+    async Task Bak(GameUI ui, string liste)
+    {
+        for (int i = 0; i < 200 && (!WorldBuilder.TumuKuruldu || WorldBuilder.YuklemeEkraniAcik); i++) await Wait(0.2);
+        ui.Hud.Visible = false;
+        var cam = new Camera3D { Fov = 60, Far = 2000 };
+        GetTree().Root.AddChild(cam);
+        cam.MakeCurrent();
+        static Vector3 V(string s)
+        {
+            var p = System.Array.ConvertAll(s.Split(','), x => float.Parse(x, System.Globalization.CultureInfo.InvariantCulture));
+            return new Vector3(p[0], p[1], p[2]);
+        }
+        foreach (var c in liste.Split(';'))
+        {
+            var u = c.Split(':');
+            cam.GlobalPosition = V(u[0]);
+            cam.LookAt(V(u[1]));
+            await Wait(1.5);
+            await Shot("bak");
+        }
+        GD.Print("[OTO-TEST] BAŞARILI");
+        GetTree().Quit(0);
     }
 
     async Task CitadelTour(GameUI ui)
