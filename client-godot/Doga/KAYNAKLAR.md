@@ -126,7 +126,7 @@ Yavuz'un Tripo hesabında yazıdan üretildi (HD, v3.1); `tools/tripo/dekor_hazi
 | Dosya | Ne | Üçgen | Nerede |
 |---|---|---|---|
 | `Kit_Granit` | yosunlu granit kaya | 1600 | Çayırlar, Orman, Bataklık |
-| `Kit_Devrik` | yosunlu devrik ağaç gövdesi | 2200 | Çayırlar, Orman, Bataklık |
+| `Kit_Devrik` | yosunlu devrik ağaç (0.157.0'dan beri Poly Haven taraması, CC0: `tools/meshy/orman_uret.py`) | 2200 | Çayırlar, Orman, Bataklık |
 | `Kit_YikikDuvar` | yıkık taş duvar | 2600 | Çayırlar, Orman |
 | `Kit_BatakKuru` | yosun sarkan kuru bataklık ağacı | 3600 | Orman, Bataklık, Jungle |
 | `Kit_Kumtasi` | katmanlı kızıl kumtaşı | 1300 | Kızıl Kanyon, Jungle |
