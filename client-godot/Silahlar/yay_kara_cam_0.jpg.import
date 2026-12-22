@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ioyogwg62c4l"
-path="res://.godot/imported/yay_kara_cam_0.jpg-7a9240a0eb44201ec1c485cbf7b8b796.ctex"
+path.s3tc="res://.godot/imported/yay_kara_cam_0.jpg-7a9240a0eb44201ec1c485cbf7b8b796.s3tc.ctex"
+path.etc2="res://.godot/imported/yay_kara_cam_0.jpg-7a9240a0eb44201ec1c485cbf7b8b796.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "57baff859f4c22d2ec0471e298e09bb9"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Silahlar/yay_kara_cam_0.jpg"
-dest_files=["res://.godot/imported/yay_kara_cam_0.jpg-7a9240a0eb44201ec1c485cbf7b8b796.ctex"]
+dest_files=["res://.godot/imported/yay_kara_cam_0.jpg-7a9240a0eb44201ec1c485cbf7b8b796.s3tc.ctex", "res://.godot/imported/yay_kara_cam_0.jpg-7a9240a0eb44201ec1c485cbf7b8b796.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

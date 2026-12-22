@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cfkowjasexu18"
-path="res://.godot/imported/yay_cark_0.jpg-b527ef56b01221dd0ce9709b4951f668.ctex"
+path.s3tc="res://.godot/imported/yay_cark_0.jpg-b527ef56b01221dd0ce9709b4951f668.s3tc.ctex"
+path.etc2="res://.godot/imported/yay_cark_0.jpg-b527ef56b01221dd0ce9709b4951f668.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "6cc96c0e4f1b3701d539b24432a05d96"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Silahlar/yay_cark_0.jpg"
-dest_files=["res://.godot/imported/yay_cark_0.jpg-b527ef56b01221dd0ce9709b4951f668.ctex"]
+dest_files=["res://.godot/imported/yay_cark_0.jpg-b527ef56b01221dd0ce9709b4951f668.s3tc.ctex", "res://.godot/imported/yay_cark_0.jpg-b527ef56b01221dd0ce9709b4951f668.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

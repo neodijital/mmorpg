@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://chd0vcgiq7fk6"
-path="res://.godot/imported/yay_gulyabani_0.jpg-273e655527ee545af5507e8d805d3b13.ctex"
+path.s3tc="res://.godot/imported/yay_gulyabani_0.jpg-273e655527ee545af5507e8d805d3b13.s3tc.ctex"
+path.etc2="res://.godot/imported/yay_gulyabani_0.jpg-273e655527ee545af5507e8d805d3b13.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "699c66abb848ff48d68c9d866f3bbb26"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Silahlar/yay_gulyabani_0.jpg"
-dest_files=["res://.godot/imported/yay_gulyabani_0.jpg-273e655527ee545af5507e8d805d3b13.ctex"]
+dest_files=["res://.godot/imported/yay_gulyabani_0.jpg-273e655527ee545af5507e8d805d3b13.s3tc.ctex", "res://.godot/imported/yay_gulyabani_0.jpg-273e655527ee545af5507e8d805d3b13.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

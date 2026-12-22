@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://daolgd8fujqgr"
-path="res://.godot/imported/yay_yildiz_0.jpg-08bf57efcbadd4667f3093495341e94c.ctex"
+path.s3tc="res://.godot/imported/yay_yildiz_0.jpg-08bf57efcbadd4667f3093495341e94c.s3tc.ctex"
+path.etc2="res://.godot/imported/yay_yildiz_0.jpg-08bf57efcbadd4667f3093495341e94c.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "8dce7feeb3d4544b5aeb37b791f226a6"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Silahlar/yay_yildiz_0.jpg"
-dest_files=["res://.godot/imported/yay_yildiz_0.jpg-08bf57efcbadd4667f3093495341e94c.ctex"]
+dest_files=["res://.godot/imported/yay_yildiz_0.jpg-08bf57efcbadd4667f3093495341e94c.s3tc.ctex", "res://.godot/imported/yay_yildiz_0.jpg-08bf57efcbadd4667f3093495341e94c.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
