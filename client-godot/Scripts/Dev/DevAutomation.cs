@@ -76,6 +76,7 @@
 //          kamptan çıkış, havadan ada, iki kamp ve büyük harita. Karakter genel.yaml → pvp.min_seviye'de olmalı.
 //   --kopru: nehrin köprüleri (Bridges.cs, Harita/vadi_kopru.json): her köprü havadan, sonra batı kapısından çıkıp
 //            Batı köprüsünden yürüyerek karşıya geçer (oyuncu gözünden). --isim=<GM karakter> ile (yoldaki canavarlar)
+//   --tanitim: sunucusuz; tanıtım videosunun sinematik çekimleri, kare kare (TanitimCekimi.cs, TanitimSahneleri.cs)
 //   --giris-kamera, --giris-verisi-yaz, --foto: giriş ekranının dolaşan kamerası ve fotoğraf modu (GirisFotoTest.cs)
 //   --pil-ekrani: boşta pil ekranı açılma/kapanma ve engelleri (PilEkraniTest.cs)
 //   --gorsel-olcum: görsel iyileştirmelerden önce/sonra ölçüm (Scripts/Dev/GorselOlcum.cs). Oyuna girer; her kalite kademesinde
@@ -174,6 +175,7 @@ public partial class DevAutomation : Node
             if (a == "--hareket") { await HareketTest(); return; }   // HareketTest.cs
             if (a == "--karakter-isigi") { await KarakterIsigiTest(); return; }   // KarakterIsigiTest.cs
             if (a == "--elementler") { await ElementShowcase(); return; }
+            if (a == "--tanitim") { await TanitimCekimi(); return; }   // TanitimCekimi.cs
             if (a == "--giris-kamera") { await GirisKameraTest(); return; }   // GirisFotoTest.cs
         }
         await Wait(1.0);

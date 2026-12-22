@@ -34,6 +34,8 @@ tools/*
 !tools/canavar-modelleri/
 !tools/gorsel-olcum/
 !tools/silah-durum/
+!tools/tanitim/
+__pycache__/
 
 # Godot projesinin proje/çözüm dosyaları depoda kalmalı
 !client-godot/*.csproj
