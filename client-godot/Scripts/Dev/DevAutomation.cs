@@ -31,6 +31,7 @@
 //   --silahlar: sunucusuz; 4 sınıf × 2 ırk karakterin elinde geçici modelli silahlar (ozel_*, eşyanın rengine boyalı):
 //               durma, saldırı, yakın planlar ve standart silahın boyanmış hali
 //   --yaylar: sunucusuz; Okçu yolunun 13 Tripo yayı (0.132.5) ve kıyas için yer tutucu, Çeviklerin elinde
+//   --tripo-silahlar [--sira=0..4]: sunucusuz; 0.153.0'da gelen 30 Tripo silahı sınıfların elinde (kılıç, hançer, asa, topuz, gürz)
 //   --yeni-silahlar: sunucusuz; kendi renkli Meshy silahları (kilic_*, hancer_*, asa_*, topuz_*, balta_*, pala) sınıfların elinde
 //   --skill-zamanlama: sunucusuz; skill klibinin vuruş anı (CharacterView.VurusAni), aynı kullanımda tekrar istenince
 //                (tuş, "skill başladı" haberi, vuruş) klibin baştan başlamaması, Kalkan Duruşu blok klibi (0.122.0),
@@ -157,6 +158,7 @@ public partial class DevAutomation : Node
             if (a == "--silahlar") { await WeaponLineup(); return; }
             if (a == "--yeni-silahlar") { await NewWeaponLineup(); return; }
             if (a == "--unique-silahlar") { await UniqueWeaponLineup(); return; }
+            if (a == "--tripo-silahlar") { await TripoWeaponLineup(); return; }
             if (a == "--yaylar") { await BowLineup(); return; }
             if (a == "--silah-ikon") { await WeaponIcons(); return; }
             if (a == "--zirh-ikon") { await ArmorIcons(); return; }
@@ -3899,6 +3901,64 @@ public partial class DevAutomation : Node
             (R, E, "yay_kara_cam", "#4a7ad0", "Obsidarc"), (R, H, "yay_cark", "#b45aff", "Fortune Bow"),
             (R, E, "yay_yer_tutucu", "#b0b0b0", "Yer tutucu (kıyas)"),
         }, "yay2_", false);
+    }
+
+    /// --tripo-silahlar: 0.153.0'da gelen 30 Tripo silahı (kılıç, hançer, asa, Zekâ topuzu, gürz), her tür ayrı sırada. --sira=0..4: yalnız o sıra.
+    async Task TripoWeaponLineup()
+    {
+        var W = CharacterClass.ClassWarrior; var R = CharacterClass.ClassRogue; var M = CharacterClass.ClassMage; var P = CharacterClass.ClassPriest;
+        var H = Faction.First; var E = Faction.Second;
+        var rows = new (string prefix, (CharacterClass, Faction, string, string, string)[] list)[]
+        {
+            ("tripo_kilic_", new (CharacterClass, Faction, string, string, string)[]
+            {
+                (W, H, "kilic_reis", "#4a7ad0", "Outrider"),
+                (W, E, "kilic_gumus", "#d0d4dc", "Falcora"),
+                (W, H, "kilic_kertenkele", "#4a7ad0", "Scalebiter"),
+                (W, E, "kilic_mithril", "#8fd0e0", "Rapcore"),
+                (W, H, "kilic_yildiz", "#b0c8ff", "Stormrend"),
+            }),
+            ("tripo_hancer_", new (CharacterClass, Faction, string, string, string)[]
+            {
+                (R, H, "hancer_keskin", "#e0e0f0", "Krisk"),
+                (R, E, "hancer_gulyabani", "#6b8e23", "Ghoulfang"),
+                (R, H, "hancer_gumus", "#d0d4dc", "Jamdar"),
+                (R, E, "hancer_runlu", "#6a8ae0", "Cleavor"),
+                (R, H, "hancer_yildiz", "#b0c8ff", "Miraje"),
+            }),
+            ("tripo_asa_", new (CharacterClass, Faction, string, string, string)[]
+            {
+                (M, H, "asa_gumus", "#d0d4dc", "Starcaller"),
+                (M, E, "asa_mithril", "#8fd0e0", "Lycanis"),
+                (M, H, "asa_totem", "#4a7ad0", "Totemfire"),
+                (M, E, "asa_runlu", "#6a8ae0", "Salamar"),
+                (M, H, "asa_yildiz", "#b0c8ff", "Elixion"),
+                (M, E, "asa_ruh_atesi", "#4a7ad0", "Soulpyre"),
+            }),
+            ("tripo_topuz_", new (CharacterClass, Faction, string, string, string)[]
+            {
+                (P, H, "topuz_egitim", "#b0b0b0", "Cudgel"),
+                (P, E, "topuz_kutsal", "#ffe08a", "Tusk"),
+                (P, H, "topuz_dal", "#4a7ad0", "Barkmaul"),
+                (P, E, "topuz_gumus", "#d0d4dc", "Lobran"),
+                (P, H, "topuz_runlu", "#6a8ae0", "Totarion"),
+                (P, E, "topuz_yildiz", "#b0c8ff", "Ironpact"),
+                (P, H, "topuz_goksel", "#f0e890", "Hellcrush"),
+                (P, E, "topuz_kor_isigi", "#4a7ad0", "Cinderlight"),
+            }),
+            ("tripo_gurz_", new (CharacterClass, Faction, string, string, string)[]
+            {
+                (P, H, "gurz_tunc", "#ffe08a", "Bruxor"),
+                (P, E, "gurz_demir", "#d0d4dc", "Crushel"),
+                (P, H, "gurz_trol", "#4a7ad0", "Grimmaul"),
+                (P, E, "gurz_runlu", "#6a8ae0", "Thundrax"),
+                (P, H, "gurz_yildiz", "#b0c8ff", "Ragnor"),
+                (P, E, "gurz_goksel", "#f0e890", "Doomcrest"),
+            }),
+        };
+        string only = OS.GetCmdlineUserArgs().FirstOrDefault(x => x.StartsWith("--sira="))?.Substring(7);
+        for (int i = 0; i < rows.Length; i++)
+            if (only == null || only == i.ToString()) await WeaponLineup(rows[i].list, rows[i].prefix, false);
     }
 
     /// --yeni-silahlar: Aralık 2026'da gelen kendi renkli Meshy silahları, her biri onu kullanan sınıfın elinde

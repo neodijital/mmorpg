@@ -2,6 +2,8 @@
 # python silah_hazirla.py <girdi.glb> <cikti.glb> <1|-1> [profil]   (önce glb_doku_kucult.py ile 512 px doku)
 # 1/-1: PCA ekseninin yönü; "profil" verilirse boy boyunca genişlik yazılır: baş (balçak, kristal) y=1 tarafında olmalı.
 import json, struct, sys, numpy as np
+DIK = '--dik' in sys.argv   # silah kaynakta zaten dik duruyor (+Y): eksen PCA'dan değil Y'den alınır (iri başlı gürzde PCA eğiliyor)
+sys.argv = [x for x in sys.argv if x != '--dik']
 src, dst, flip = sys.argv[1], sys.argv[2], float(sys.argv[3])
 b = open(src,'rb').read()
 L = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20+L])
@@ -16,7 +18,10 @@ P = np.frombuffer(bytes(data[poff:poff+n*12]), dtype='<f4').reshape(n,3).astype(
 na, noff = view(prim['attributes']['NORMAL'])
 N = np.frombuffer(bytes(data[noff:noff+n*12]), dtype='<f4').reshape(n,3).astype(np.float64)
 c = P.mean(0); C = np.cov((P-c).T); w, V = np.linalg.eigh(C)
-ax = V[:,2]*flip; wx = V[:,1]; wz = np.cross(wx, ax); wx = np.cross(ax, wz)
+ax = V[:,2]*flip; wx = V[:,1]
+if DIK:
+    ax = np.array([0., flip, 0.]); w2, V2 = np.linalg.eigh(C[::2, ::2]); wx = np.array([V2[0,1], 0., V2[1,1]])
+wz = np.cross(wx, ax); wx = np.cross(ax, wz)
 R = np.stack([wx, ax, wz])  # satırlar: yeni X, Y, Z
 Q = (P-c) @ R.T; NN = N @ R.T
 y0, y1 = Q[:,1].min(), Q[:,1].max(); Ln = y1-y0
