@@ -237,6 +237,7 @@ public partial class DevAutomation : Node
             else if (a == "--yer-buyu") { await GroundSpellTest(ui, client); return; }
             else if (a == "--alan-efekt") { await AreaFxTest(ui, client); return; }
             else if (a == "--gorevler") { await QuestLogTest(ui, client); return; }
+            else if (a == "--kahya") { await KahyaTest(ui, client); return; }   // KahyaTest.cs
             else if (a == "--peri") { await PeriTest(ui, client); return; }
             else if (a == "--harita-gorevleri") { await MapQuestTest(ui, client); return; }
             else if (a == "--ayarlar") { await GraphicsTest(ui); return; }
