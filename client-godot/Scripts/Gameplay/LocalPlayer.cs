@@ -187,7 +187,15 @@ public partial class LocalPlayer : Node3D
         float speed = _speed * (mount != null && mount.Speed > 1f ? mount.Speed : 1f);
         if (dead) input = Vector2.Zero;
         bool moving = input.LengthSquared() > 0.01f;
-        if (moving) AutoTarget = null; // oyuncu kendisi yürüyor
+        var oto = OtoYuruyus.Instance;
+        if (moving)   // oyuncu kendisi yürüyor
+        {
+            AutoTarget = null;
+            if (oto != null && oto.Aktif) oto.Birak();
+        }
+        // Otomatik yürüyüş: bir hedefe (canavar, NPC) yürünüyorsa o önce gelir.
+        Vector2? nokta = !moving && AutoTarget == null && !dead && !GameTexts.Immobile(fx) && !WorldBuilder.YuklemeEkraniAcik
+            ? oto?.SiradakiNokta(new Vector2(Position.X, Position.Z)) : null;
 
         if (!moving && AutoTarget != null && !dead)
         {
@@ -202,12 +210,21 @@ public partial class LocalPlayer : Node3D
                 {
                     var dir = to / dist;
                     float step = Mathf.Min(speed * dt, dist - AutoStop);
-                    var p = Blocked(ClampToMap(Position + dir * step));
-                    Position = RemoteEntity.Ground(p.X, p.Z);
-                    float yaw = Mathf.Atan2(dir.X, dir.Z);
-                    Rotation = new Vector3(0, Mathf.LerpAngle(Rotation.Y, yaw, 1f - Mathf.Exp(-20f * dt)), 0);
+                    Adim(dir, step, dt);
                     moving = true;
                 }
+            }
+        }
+        else if (nokta is Vector2 n)
+        {
+            var to = new Vector3(n.X - Position.X, 0, n.Y - Position.Z);
+            float dist = to.Length();
+            if (dist > 0.01f)
+            {
+                Adim(to / dist, Mathf.Min(speed * dt, dist), dt);
+                moving = true;
+                // Kamera yavaşça arkaya geçsin; oyuncu parmağıyla çeviriyorsa ona bırakır.
+                CameraRig.Instance?.ArkayaDon(Rotation.Y, dt);
             }
         }
         else if (moving)
@@ -248,6 +265,15 @@ public partial class LocalPlayer : Node3D
             Client.SendMove(Position.X, Position.Z, yawDeg, moving);
         }
         _wasMoving = moving;
+    }
+
+    /// Verilen yönde bir adım at ve o yöne dön (hedefe ya da otomatik yürüyüşte noktaya giderken).
+    void Adim(Vector3 dir, float step, float dt)
+    {
+        var p = Blocked(ClampToMap(Position + dir * step));
+        Position = RemoteEntity.Ground(p.X, p.Z);
+        float yaw = Mathf.Atan2(dir.X, dir.Z);
+        Rotation = new Vector3(0, Mathf.LerpAngle(Rotation.Y, yaw, 1f - Mathf.Exp(-20f * dt)), 0);
     }
 
     /// Dağın dik yamacına, uçuruma ya da sura yürünmez (sunucu da aynı hesapla denetler, Terrain.cs).

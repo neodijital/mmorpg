@@ -48,8 +48,19 @@ public partial class CameraRig : Camera3D
 
     public void Orbit(float deltaYaw, float deltaPitch = 0f)
     {
+        _elle = Time.GetTicksMsec();
         Yaw = Mathf.PosMod(Yaw + deltaYaw, 360f);
         Pitch = Mathf.Clamp(Pitch + deltaPitch, MinPitch, MaxPitch);
+    }
+
+    ulong _elle;   // oyuncunun kamerayı en son çevirdiği an
+
+    /// Otomatik yürüyüşte kamera yavaşça karakterin arkasına geçer (oyuncu son 3 saniyede çevirmediyse).
+    public void ArkayaDon(float targetYawRad, float dt)
+    {
+        if (_elle != 0 && Time.GetTicksMsec() - _elle < 3000) return;
+        float hedef = targetYawRad + Mathf.Pi, simdi = Mathf.DegToRad(Yaw);
+        Yaw = Mathf.PosMod(Mathf.RadToDeg(Mathf.LerpAngle(simdi, hedef, 1f - Mathf.Exp(-1.6f * dt))), 360f);
     }
 
     public void Zoom(float delta) => Distance = Mathf.Clamp(Distance + delta, MinDistance, MaxDistance);

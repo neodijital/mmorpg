@@ -192,6 +192,7 @@ public partial class PlayerCombat : Node
             case EntityKind.Chest:
             case EntityKind.Npc:
             case EntityKind.Stall:
+                YuruyusuBirak();
                 _interact = e;
                 Mark(e);
                 break;
@@ -264,6 +265,23 @@ public partial class PlayerCombat : Node
         return map != null && map.Pvp && (Client.Me?.Level ?? 0) >= map.PvpMinLevel;
     }
 
+    /// maxDist içindeki en yakın, bu türden canlı canavar (otomatik yürüyüş varınca seçsin diye).
+    public RemoteEntity EnYakinTur(string typeId, float maxDist) => EnemiesByDistance(maxDist).Find(e => e.Kind == EntityKind.Monster && e.TypeId == typeId);
+
+    /// Otomatik yürüyüş başlıyor: saldırıyı ve yürünen hedefi bırak (seçili hedef kalır).
+    public void YuruyusBasliyor()
+    {
+        if (Attacking) StopAttack();
+        _pendingSkill = null;
+        _interact = null;
+        if (LocalPlayer.Instance != null) LocalPlayer.Instance.AutoTarget = null;
+    }
+
+    static void YuruyusuBirak()
+    {
+        if (OtoYuruyus.Instance is { Aktif: true } y) y.Birak();
+    }
+
     float MyRange => GameDB.AttackRange(Client.World?.Character?.Class ?? CharacterClass.ClassNone);
 
     /// Saldır butonu: saldırıyorsa durdurur; değilse seçili canavara (yoksa en yakınına) saldırır.
@@ -291,6 +309,7 @@ public partial class PlayerCombat : Node
 
     void StartAttack(RemoteEntity t)
     {
+        YuruyusuBirak();
         Attacking = true;
         Client.Attack(t.EntityId);
         Chase();
@@ -397,6 +416,7 @@ public partial class PlayerCombat : Node
             SetTarget(t);
         }
         // Seçili düşmana skill basıldı: skill'den sonra normal vuruşlar da ona devam etsin.
+        if (needsTarget) YuruyusuBirak();
         if (needsTarget && !Attacking)
         {
             Attacking = true;

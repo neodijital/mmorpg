@@ -248,6 +248,8 @@ public partial class DevAutomation : Node
             else if (a == "--alan-efekt") { await AreaFxTest(ui, client); return; }
             else if (a == "--gorevler") { await QuestLogTest(ui, client); return; }
             else if (a == "--kahya") { await KahyaTest(ui, client); return; }   // KahyaTest.cs
+            else if (a == "--oto-yuru") { await OtoYuruTest(ui, client); return; }   // OtoYuruTest.cs
+            else if (a == "--arayuz") { await ArayuzTuru(ui, client); return; }   // ArayuzTuru.cs
             else if (a == "--peri") { await PeriTest(ui, client); return; }
             else if (a == "--harita-gorevleri") { await MapQuestTest(ui, client); return; }
             else if (a == "--ayarlar") { await GraphicsTest(ui); return; }

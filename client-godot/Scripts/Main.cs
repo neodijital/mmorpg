@@ -33,6 +33,7 @@ public partial class Main : Node3D
         var cam = new CameraRig { Name = "Camera", Target = player };
         AddChild(cam);
 
+        AddChild(new OtoYuruyus { Name = "OtoYuruyus" });           // görev hedefine / haritada dokunulan yere yürüme
         AddChild(new PlayerCombat { Name = "Dovus" });
         AddChild(new GameUI { Name = "UI" });
         AddChild(new GrafikIzleyici { Name = "GrafikIzleyici" });   // ilk girişte kademe ölçümü, düşürme önerisi
