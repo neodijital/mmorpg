@@ -3,7 +3,7 @@
 // Amaç: telefonlarda oyunun gerçekte nasıl çalıştığını görmek (hangi cihazda kaç FPS, ne zaman ısınıyor, nerede
 // takılıyor). Kişisel bilgi yok: cihaz modeli, ekran kartı, bellek, Android sürümü ve oyunun kendi sayıları.
 //   - Sayılan süre: dünyadayken, uygulama öndeyken; pil ekranı (10 FPS) ve fotoğraf modu açıkken sayılmaz.
-//     1 sn'den uzun kareler (harita kurulumu, geçit) yükleme sayılır, ortalamaya girmez.
+//     Yükleme ekranı ve 1 sn'den uzun kareler ortalamaya girmez.
 //   - Cihaz bilgisi bağlantının ilk özetinde gider; sunucu sonrakilere aynısını yazar.
 //   - Son çökmenin özeti (CokmeKaydi.Bekleyen) oturumun ilk özetinde bir kez gider.
 // Maliyet: mesaj ~80-150 bayt, 50 sn'de bir; kare başına yalnız bir dizi yazımı.
@@ -70,7 +70,7 @@ public partial class PerformansOzeti : Node
         var client = NetworkManager.Instance?.Client;
         if (client != _client) { _client = client; _cihazGitti = false; Sifirla(); }
         if (client == null || client.State != ClientState.InWorld) { _cihazGitti = false; Sifirla(); return; }
-        if (!_odak || PilEkrani.Acik || FotoModu.Acik || delta >= YuklemeKaresi) return;
+        if (!_odak || WorldBuilder.YuklemeEkraniAcik || PilEkrani.Acik || FotoModu.Acik || delta >= YuklemeKaresi) return;
 
         float ms = (float)(delta * 1000.0);
         if (_kare < _kareMs.Length) _kareMs[_kare] = ms;

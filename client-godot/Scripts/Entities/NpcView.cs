@@ -85,6 +85,9 @@ public partial class NpcView : Node3D
         _ => null,
     };
 
+    /// Harita boşaltılınca (HaritaYukleyici.cs).
+    public static void Bosalt() => SceneCache.Clear();
+
     static PackedScene LoadFirst(string basePath)
     {
         foreach (var ext in Extensions)

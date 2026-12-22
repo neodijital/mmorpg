@@ -32,6 +32,8 @@ public partial class GameUI : CanvasLayer
     public CharacterSelectScreen CharacterSelect { get; private set; }
     public CharacterCreateScreen CharacterCreate { get; private set; }
     public HudScreen Hud { get; private set; }
+    /// Haritalar arası geçişte oyunun üstünü örten ekran (HaritaYukleyici.cs açar ve kapatır).
+    public YuklemeEkrani Yukleme { get; private set; }
 
     Control _backdrop, _busy, _reconnect, _msgBox;
     Label _busyText, _msgTitle, _msgBody, _toast;
@@ -112,6 +114,10 @@ public partial class GameUI : CanvasLayer
 
         // Kutu açma / yükseltme efekti (oyun ekranının ve pencerelerin üstünde, bildirimlerin altında).
         top.AddChild(UiKit.Fill(new RevealFx { Name = "Efekt" }));
+
+        // Yükleme ekranı oyunu ve pencereleri örter; bağlantı ve hata mesajları üstünde kalır.
+        Yukleme = new YuklemeEkrani { Name = "Yukleme" };
+        top.AddChild(UiKit.Fill(Yukleme));
 
         // Üst katmanlar: bildirim, yeniden bağlanma, bekleme, mesaj kutusu.
         _toast = UiKit.Label(top, "", UiTheme.FontNormal, null, HorizontalAlignment.Center);
@@ -286,6 +292,7 @@ public partial class GameUI : CanvasLayer
     {
         if (FotoModu.Acik) FotoModu.Instance.Kapat();
         else if (_msgBox.Visible) _msgBox.Visible = false;
+        else if (WorldBuilder.YuklemeEkraniAcik) return;
         else _current?.OnBack();
     }
 

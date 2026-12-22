@@ -1189,6 +1189,14 @@ message WheelSpinResponse {
   WheelState state = 6;         // çevirmeden sonraki haklar
 }
 
+// ---- Yükleme ekranı (istemci → sunucu, yanıtsız) ----
+
+// İstemci oyuna girince ya da başka haritaya geçince haritayı kurup yükleme ekranını kapattığında gönderir. O ana kadar
+// (en çok 40 sn) sunucu oyuncuyu korur (server/internal/game/loading.go). İstemci 11+ (loadingMinClient).
+message MapLoaded {
+  int32 map_id = 1;   // kurulan harita; oyuncu bu arada başka haritaya geçtiyse yok sayılır
+}
+
 // ---- Performans özeti (istemci → sunucu, yanıtsız) ----
 
 // Oyun ~50 sn'de bir son dönemin kare hızı, ısınma ve bellek özetini gönderir (client-godot PerformansOzeti.cs).
@@ -1686,6 +1694,8 @@ message Envelope {
     WheelSpinResponse wheel_spin_resp = 277;
     // performans özeti (perf.go)
     PerfSummary perf_summary = 278;
+    // yükleme ekranı (loading.go)
+    MapLoaded map_loaded = 279;
   }
 }
 

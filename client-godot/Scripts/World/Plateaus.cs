@@ -28,6 +28,13 @@ public static class Plateaus
 
     static readonly Dictionary<string, (PackedScene scene, Aabb box)> Cache = new Dictionary<string, (PackedScene, Aabb)>();
 
+    /// Harita boşaltılınca (HaritaYukleyici.cs).
+    public static void Bosalt()
+    {
+        Cache.Clear();
+        AshMats.Clear();
+    }
+
     static (PackedScene scene, Aabb box) Load(string path)
     {
         if (Cache.TryGetValue(path, out var c)) return c;

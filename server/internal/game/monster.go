@@ -286,7 +286,7 @@ func (w *World) faceToward(m *Monster, tx, tz float32) {
 }
 
 func (w *World) validMonsterTarget(m *Monster, p *Player) bool {
-	return p != nil && p.inst == m.inst && !p.Dead && !w.inSafeZone(p.X, p.Z) && !p.fx.has(gamedata.FxInvisible, time.Now()) &&
+	return p != nil && p.inst == m.inst && !p.Dead && !p.loading(time.Now()) && !w.inSafeZone(p.X, p.Z) && !p.fx.has(gamedata.FxInvisible, time.Now()) &&
 		within(p.X, p.Z, m.homeX, m.homeZ, w.data.KovalamaMesafesi+m.area.Yaricap+m.def.Menzil+5)
 }
 
@@ -327,7 +327,7 @@ func (w *World) updateMonster(m *Monster, now time.Time, dt float32) {
 					return
 				}
 				p := w.players[e.ID]
-				if p == nil || p.Dead || p.conn == nil || w.inSafeZone(p.X, p.Z) || p.fx.has(gamedata.FxInvisible, now) {
+				if p == nil || p.Dead || p.conn == nil || p.loading(now) || w.inSafeZone(p.X, p.Z) || p.fx.has(gamedata.FxInvisible, now) {
 					return
 				}
 				if d := dist2(m.X, m.Z, p.X, p.Z); d <= bestD {

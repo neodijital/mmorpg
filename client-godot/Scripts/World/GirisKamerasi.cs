@@ -169,6 +169,13 @@ public partial class GirisKamerasi : Node3D
         return t == null || t.Ready;
     }
 
+    /// Bu haritada dolaşan kameranın rotası var mı? (Giriş ekranında hangi harita yüklensin: HaritaYukleyici.cs.)
+    public static bool RotaVar(int harita)
+    {
+        if (Instance != null) foreach (var r in Instance._rotalar) if (r.Harita == harita) return true;
+        return false;
+    }
+
     static Mmo.Net.Proto.MapDef Harita(int id)
     {
         foreach (var m in GameDB.Maps) if (m.Id == id) return m;

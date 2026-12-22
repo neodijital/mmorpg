@@ -570,6 +570,13 @@ public static class JungleDekor
 
     static readonly Dictionary<(string, Color, bool), Material> _mat = new();
 
+    /// Harita boşaltılınca (HaritaYukleyici.cs).
+    public static void Bosalt()
+    {
+        _mat.Clear();
+        _kazik = _cadir = _alev = null;
+    }
+
     /// Zemin dokularından (Doga/Zemin) dokulu toon malzeme: haritaya dokusuz süs konmaz (Yavuz, 17.12.2026).
     static Material Malzeme(string doku, Color ton, bool ikiYuz = false)
     {

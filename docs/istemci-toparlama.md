@@ -60,7 +60,7 @@ Denetlenen sürüm: `main` @ `01db1a7` (0.92.0).
   `NameTag`, `MonsterView`, `CharacterView`, `SelectionRing`, `PvpIsaret`. `RemoteEntity`, dururken bile her karede
   `Terrain.Height` hesaplıyor.
 - **`FloatingText`:** Her karede `GetChildren()` çağırıyor, bu da çöp toplayıcıyı yoruyor. Havuzlama yok.
-- **`WorldBuilder`:** Tüm haritaları açılışta kurup bellekte tutuyor.
+- **`WorldBuilder`:** Tüm haritaları açılışta kurup bellekte tutuyor. (22.12.2026'da değişti: yükleme ekranı, aşağıda.)
 - **Koşulsuz yeniden çizim:** `EventJoinIcon` ve `ToolCanvas` her karede `QueueRedraw()` çağırıyor.
 - **Canavar havuzu yok:** `RemoteEntity`'ler her spawn'da yeniden oluşturuluyor.
 
@@ -111,7 +111,7 @@ Her maddeden önce ve sonra FPS ölçün.
 - [x] Küçük/büyük harita: sabit kısım bir kez çizilir, yalnız kaydırılır (profilde en pahalı C# işiydi; PR 139)
 - [ ] Canavar `RemoteEntity` havuzu. Ertelendi: `PlayerCombat`, `LocalPlayer.AutoTarget` ve `ElementFx` eski varlığı `IsInstanceValid` ile tanıyor; havuzda geri dönen düğüm başka canavar olarak "canlı" görünür. Önce bu referanslar kimlik (id) ile tutulmalı.
 - [x] `GameDB.SkillLockBadge`: yuva kilit rozeti önbellekten (PR 138)
-- [ ] `WorldBuilder`: yalnız oyuncunun haritasını ve komşularını kur, kurulumu karelere yay. En riskli madde; sona bırakın. Ölçüm (PR 139): girişte 10 harita kuruluyor, şehir 928 ms, diğerleri 28–301 ms; uzaktaki haritalar ~70 MB RAM, ~110 MB görüntü belleği. Tembel kurulum belleği kazandırır ama geçitte 30–300 ms takılma getirir. Karar (Yavuz, 19.12.2026): akıcılık öncelikli, şimdilik yapılmıyor; bellek sorunu yaşayan cihaz çıkarsa yeniden bakılır.
+- [x] `WorldBuilder`: bellekte yalnız bulunulan harita, geçişte yükleme ekranı (Yavuz kararı 22.12.2026, `HaritaYukleyici.cs`). Eski not: yalnız oyuncunun haritasını ve komşularını kur, kurulumu karelere yay. En riskli madde; sona bırakın. Ölçüm (PR 139): girişte 10 harita kuruluyor, şehir 928 ms, diğerleri 28–301 ms; uzaktaki haritalar ~70 MB RAM, ~110 MB görüntü belleği. Tembel kurulum belleği kazandırır ama geçitte 30–300 ms takılma getirir. Karar (Yavuz, 19.12.2026): akıcılık öncelikli, şimdilik yapılmıyor; bellek sorunu yaşayan cihaz çıkarsa yeniden bakılır.
 
 ### Aşama 3: Bağımlılık yönünü düzeltme
 

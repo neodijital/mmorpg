@@ -91,7 +91,7 @@ func (w *World) pvpMap(x, z float32) *gamedata.Harita {
 }
 
 // canHurtPlayer: a, b'ye saldırabilir mi (ikisi de aynı PvP haritasında, ayrı ırktan, yeterli seviyede;
-// b ölü, görünmez ya da doğma korumasında değil).
+// b ölü, görünmez, doğma korumasında ya da haritayı yüklüyor değil).
 func (w *World) canHurtPlayer(a, b *Player, now time.Time) bool {
 	if a == nil || b == nil || a == b || a.Dead || b.Dead {
 		return false
@@ -110,7 +110,7 @@ func (w *World) canHurtPlayer(a, b *Player, now time.Time) bool {
 	if a.Level < min || b.Level < min {
 		return false
 	}
-	return !now.Before(b.pvpSafeUntil) && !b.fx.has(gamedata.FxInvisible, now)
+	return !now.Before(b.pvpSafeUntil) && !b.loading(now) && !b.fx.has(gamedata.FxInvisible, now)
 }
 
 // pvpDamage, oyuncunun oyuncuya vuruşu. Ölürse ölüm PvP sayılır (killPlayer → pvpDeath).

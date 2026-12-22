@@ -263,6 +263,11 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   elektrik, Alev Yağmuru, Meteor, Buz Kafesi (`WorldUpdate.areas`), donmuş hedefte buz kabuğu; Pil tasarrufunda yarı
   parçacık. Ayarlar → Teşekkürler'de yazarlar. Deneme: `--oto-test --okunurluk`, `--canavarlar3`, `--elementler`,
   `--alan-efekt` (büyücü, LEVEL=60).
+- **Yükleme ekranı (0.141.0):** telefonun belleğinde yalnız bulunulan harita durur. Oyuna girince ve başka haritaya
+  geçince haritanın adı ve ilerleme çubuğuyla yükleme ekranı çıkar, eski harita canavarlarıyla boşaltılır, yenisi kurulur
+  (`client-godot/Scripts/World/HaritaYukleyici.cs`). Sunucu bu sürede oyuncuyu korur: hasar almaz, hedef olmaz; koruma
+  yükleme bitince, oyuncu yürüyünce ya da saldırınca, en geç 40 sn sonra biter (`server/internal/game/loading.go`).
+  Deneme: `--oto-test --tek-harita --harita-gecis`. Diğer oto-testlerde bütün haritalar eskisi gibi birden kurulur.
 - **Geçitler (0.41.0):** her haritada bir geçit taşı (Savaş Ovası'nda her kampta bir); dokununca gidilebilecek bütün
   haritaların listesi açılır. Eski istemci taşa gelince güncelleme uyarısı alır (protokol 4).
 - **Yeni PvP haritası (0.42.0):** Savaş Ovası artık Meshy'de yapılmış bir ada (Emerald Crag Isle): çayırlar, aralarda

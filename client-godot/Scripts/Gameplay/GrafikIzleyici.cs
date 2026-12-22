@@ -189,7 +189,8 @@ public partial class GrafikIzleyici : Node
         // Boşta pil ekranı FPS'i 10'a indirir ve 3B'yi kapatır: o sırada ve kapandıktan hemen sonra ölçüm yok.
         if (PilEkrani.Acik || PilEkrani.YeniKapandi) { Sifirla(); return; }
         var ui = GameUI.Instance;
-        bool oyunda = ui != null && ui.InGame && NetworkManager.Instance?.Client?.State == ClientState.InWorld;
+        bool oyunda = ui != null && ui.InGame && NetworkManager.Instance?.Client?.State == ClientState.InWorld
+            && !WorldBuilder.YuklemeEkraniAcik;
 
         if (_olcum != Olcum.Yok) { OlcumAdim(delta, oyunda, ui); return; }
 

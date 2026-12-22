@@ -228,6 +228,9 @@ namespace Mmo.Net
         }
 
         /// Performans özeti (PerformansOzeti.cs); yanıtı yok.
+        /// Harita kuruldu, yükleme ekranı kapandı (sunucudaki yükleme koruması biter).
+        public void SendMapLoaded(int mapId) => SendGame(new Envelope { MapLoaded = new MapLoaded { MapId = mapId } });
+
         public void SendPerf(PerfSummary ozet) => SendGame(new Envelope { PerfSummary = ozet });
 
         public void Attack(uint targetId) => SendGame(new Envelope { AttackReq = new AttackRequest { TargetId = targetId } });

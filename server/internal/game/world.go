@@ -157,6 +157,7 @@ type Player struct {
 
 	// PvP (pvp.go)
 	pvpKiller    *Player               // şu an vuran oyuncu (damagePlayer'ın içinde; ölümü PvP sayar)
+	loadingUntil time.Time             // istemci haritayı yüklüyor: hasar almaz, hedef olmaz (loading.go)
 	pvpSafeUntil time.Time             // PvP haritasında dirilince öbür ırktan hasar almaz
 	pvpKills     map[int64][]time.Time // öldürdüğü karakter → puan aldığı anlar (aynı hedef sınırı)
 	pvpFight     pvpFight              // son PvP dövüşünde yediği hasar (ölüm logu, pvp.go)
@@ -450,6 +451,7 @@ func (w *World) join(e evJoin) joinResult {
 				w.teleport(old, w.data.Genel.Sehir.X, w.data.Genel.Sehir.Z)
 			}
 			w.attach(old, e.conn)
+			w.startLoading(old, time.Now())
 			w.friendsRefresh(old)
 			w.applyDeliveries(old, e.deliveries)
 			return joinResult{player: old, resp: w.enterWorldOK(old)}
@@ -496,6 +498,7 @@ func (w *World) join(e evJoin) joinResult {
 	w.byChar[ch.ID] = p
 	w.grid.Add(&p.Entity)
 	w.attach(p, e.conn)
+	w.startLoading(p, time.Now())
 	w.applyDeliveries(p, e.deliveries)
 	w.socialOnJoin(p)
 	w.clanOnJoin(p)
@@ -654,8 +657,10 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 	case *pb.Envelope_ChatSend:
 		w.handleChat(p, m.ChatSend)
 	case *pb.Envelope_AttackReq:
+		p.loadingUntil = time.Time{}
 		w.handleAttack(p, m.AttackReq)
 	case *pb.Envelope_UseSkillReq:
+		p.loadingUntil = time.Time{}
 		w.handleUseSkill(p, m.UseSkillReq)
 	case *pb.Envelope_UseItemReq:
 		w.handleUseItem(p, m.UseItemReq)
@@ -697,6 +702,8 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 		w.handleWheelInfo(p, env.Seq)
 	case *pb.Envelope_WheelSpinReq:
 		w.handleWheelSpin(p, env.Seq, m.WheelSpinReq)
+	case *pb.Envelope_MapLoaded:
+		w.handleMapLoaded(p, m.MapLoaded)
 	case *pb.Envelope_PerfSummary:
 		w.handlePerfSummary(p, m.PerfSummary)
 	case *pb.Envelope_MergeReq:
@@ -836,6 +843,9 @@ func (w *World) handleMove(p *Player, req *pb.MoveRequest) {
 		p.X, p.Z, p.Yaw, p.Moving = nx, nz, yaw, req.Moving
 		p.dirty = true
 		w.grid.Moved(&p.Entity)
+		if req.Moving {
+			p.loadingUntil = time.Time{} // yürüyorsa yüklemesi bitmiştir
+		}
 		w.checkGate(p)
 		w.checkTreasure(p)
 	}
