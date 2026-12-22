@@ -12,9 +12,8 @@ bazılarına köşede küçük bir ikinci ikon (rozet) kondu. Üretim aracı ve 
 
 | Yazar | Sayfa | Kullanılan ikon sayısı |
 |---|---|---|
-| Caro Asercion | — | 1 |
-| Delapouite | https://delapouite.com | 25 |
-| Lorc | https://lorcblog.blogspot.com | 32 |
+| Delapouite | https://delapouite.com | 23 |
+| Lorc | https://lorcblog.blogspot.com | 27 |
 | Lucas | — | 2 |
 | Skoll | — | 3 |
 
@@ -24,14 +23,6 @@ Lisans metni: https://creativecommons.org/licenses/by/3.0/legalcode
 
 | Eşya | Dosya | İkon (yazar/ad) | Rozet |
 |---|---|---|---|
-| Küçük Can İksiri | `kucuk_can_iksiri.png` | [standing-potion](https://game-icons.net/1x1/lorc/standing-potion.html) (Lorc) |  |
-| Orta Can İksiri | `orta_can_iksiri.png` | [health-potion](https://game-icons.net/1x1/delapouite/health-potion.html) (Delapouite) |  |
-| Büyük Can İksiri | `buyuk_can_iksiri.png` | [heart-bottle](https://game-icons.net/1x1/lorc/heart-bottle.html) (Lorc) |  |
-| Küçük Mana İksiri | `kucuk_mana_iksiri.png` | [round-potion](https://game-icons.net/1x1/caro-asercion/round-potion.html) (Caro Asercion) |  |
-| Orta Mana İksiri | `orta_mana_iksiri.png` | [magic-potion](https://game-icons.net/1x1/delapouite/magic-potion.html) (Delapouite) |  |
-| Dev Can İksiri | `dev_can_iksiri.png` | [fire-bottle](https://game-icons.net/1x1/lorc/fire-bottle.html) (Lorc) |  |
-| Büyük Mana İksiri | `buyuk_mana_iksiri.png` | [bubbling-flask](https://game-icons.net/1x1/lorc/bubbling-flask.html) (Lorc) |  |
-| Dev Mana İksiri | `dev_mana_iksiri.png` | [fizzing-flask](https://game-icons.net/1x1/lorc/fizzing-flask.html) (Lorc) |  |
 | Bakır Yüzük | `bakir_yuzuk.png` | [ring](https://game-icons.net/1x1/delapouite/ring.html) (Delapouite) |  |
 | Gümüş Yüzük | `gumus_yuzuk.png` | [swirl-ring](https://game-icons.net/1x1/lorc/swirl-ring.html) (Lorc) |  |
 | Bakır Küpe | `bakir_kupe.png` | [pearl-earring](https://game-icons.net/1x1/delapouite/pearl-earring.html) (Delapouite) |  |
