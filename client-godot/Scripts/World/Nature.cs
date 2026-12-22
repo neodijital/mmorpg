@@ -181,7 +181,7 @@ public static class Nature
             TexRock = "cliff_side.jpg", TileRock = 12f, RockTint = new Color(0.92f, 0.78f, 0.70f), RockHeight = 14f,
             TileA = 6f, TileB = 7f, BAmount = 0.40f, Tint = new Color(0.80f, 0.72f, 0.68f), PathWidth = 6f,
             Palette = { ["Green"] = C("#5f7a3a"), ["Wood"] = C("#6a4a34") },
-            Count = 1100, Groves = 25, GroveRadius = 20f, GroveShare = 0.3f,
+            Hucre = 64f, Count = 1100, Groves = 25, GroveRadius = 20f, GroveShare = 0.3f,
             EdgeDecors = new[]
             {
                 new Decor(2.0f, 0.45f, 0.8f, "Meshy_Cimen_Kuru_a", "Meshy_Cimen_Kuru_b") { Small = true, Edge = true },
@@ -212,7 +212,7 @@ public static class Nature
             Water = 0.28f, WaterColor = new Color(1.0f, 0.36f, 0.06f), WaterGlow = 1.8f,   // Water: sunucu lav.go lavMiktar ile aynı
             DecorTint = new Color(0.40f, 0.36f, 0.34f),
             Palette = { ["Wood"] = C("#2a2220"), ["Green"] = C("#3a3530"), ["DarkGreen"] = C("#2c2824"), ["Rock"] = C("#2c2826") },
-            Count = 1000, Groves = 22, GroveRadius = 22f, GroveShare = 0.45f,
+            Hucre = 64f, Count = 1000, Groves = 22, GroveRadius = 22f, GroveShare = 0.45f,
             EdgeDecors = new[]
             {
                 new Decor(1.2f, 0.45f, 0.75f, "Meshy_Cimen_Kuru_a", "Meshy_Cimen_Kuru_b") { Small = true, Edge = true },
@@ -840,6 +840,7 @@ public static class Nature
             GraphicsQuality.SusKaydet(mmi, dec.Edge ? GraphicsQuality.SusTur.Kenar
                 : dec.Small ? GraphicsQuality.SusTur.Kucuk : GraphicsQuality.SusTur.Agac, dec.Small && !dec.Edge ? th.KucukOran : 1f);
             if (!dec.Small && !dec.Tree) KameraEngel.Izle(mmi);
+            if (!dec.Small) GolgeVekili.Kur(mmi);
             parent.AddChild(mmi);
         }
     }

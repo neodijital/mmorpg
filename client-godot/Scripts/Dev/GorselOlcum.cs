@@ -39,7 +39,7 @@ public partial class DevAutomation
 
     const string OlcumCsvBaslik =
         "kademe,bolge,nokta,harita_x,harita_z,yon,kaydirildi,kare_sayisi,ort_fps,en_dusuk_fps,yuzde1_dusuk_fps," +
-        "ort_kare_ms,en_uzun_kare_ms,cizim_cagrisi,ucgen,nesne,cozunurluk,olcek_3d,fps_siniri,goruntu,buyutme";
+        "ort_kare_ms,en_uzun_kare_ms,cizim_cagrisi,ucgen,nesne,cozunurluk,olcek_3d,fps_siniri,goruntu,buyutme,golge_cizim,golge_ucgen";
 
     static string Inv(double v, string f = "0.##") => v.ToString(f, CultureInfo.InvariantCulture);
 
@@ -217,7 +217,7 @@ public partial class DevAutomation
 
                         // Kare kare ölç.
                         var kare = new List<double>();
-                        double cizim = 0, ucgen = 0, nesne = 0;
+                        double cizim = 0, ucgen = 0, nesne = 0, gCizim = 0, gUcgen = 0;
                         ulong t0 = Time.GetTicksUsec(), son = t0;
                         while ((son - t0) / 1e6 < sure)
                         {
@@ -228,6 +228,9 @@ public partial class DevAutomation
                             cizim += Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame);
                             ucgen += Performance.GetMonitor(Performance.Monitor.RenderTotalPrimitivesInFrame);
                             nesne += Performance.GetMonitor(Performance.Monitor.RenderTotalObjectsInFrame);
+                            // Bunların içindeki güneş gölgesinin payı.
+                            gCizim += RenderingServer.ViewportGetRenderInfo(root.GetViewportRid(), RenderingServer.ViewportRenderInfoType.Shadow, RenderingServer.ViewportRenderInfo.DrawCallsInFrame);
+                            gUcgen += RenderingServer.ViewportGetRenderInfo(root.GetViewportRid(), RenderingServer.ViewportRenderInfoType.Shadow, RenderingServer.ViewportRenderInfo.PrimitivesInFrame);
                         }
                         int n = kare.Count;
                         double ortMs = kare.Average(), maxMs = kare.Max();
@@ -242,12 +245,13 @@ public partial class DevAutomation
                             Inv(cizim / n, "0"), Inv(ucgen / n, "0"), Inv(nesne / n, "0"),
                             $"{cs.X}x{cs.Y}", Inv(root.Scaling3DScale, "0.##"), Engine.MaxFps.ToString(CultureInfo.InvariantCulture),
                             ad + ".png",
-                            root.Scaling3DMode.ToString().ToLowerInvariant() + (GraphicsQuality.KeskinlestirmeAcik ? "+keskin" : ""));
+                            root.Scaling3DMode.ToString().ToLowerInvariant() + (GraphicsQuality.KeskinlestirmeAcik ? "+keskin" : ""),
+                            Inv(gCizim / n, "0"), Inv(gUcgen / n, "0"));
                         satirlar.Append(satir).Append('\n');
                         // Her noktadan sonra yaz: yarıda kesilirse eldekiler kaybolmasın.
                         System.IO.File.WriteAllText(csvPath, satirlar.ToString(), new UTF8Encoding(false));
                         GD.Print($"[OLCUM] {sira}/{toplam} {ad}: {1000.0 / ortMs:0.0} FPS (en düşük {1000.0 / maxMs:0.0}, %1 {1000.0 / yuzde1Ms:0.0}), " +
-                            $"{cizim / n:0} çizim, {ucgen / n:0} üçgen, {nesne / n:0} nesne");
+                            $"{cizim / n:0} çizim, {ucgen / n:0} üçgen, {nesne / n:0} nesne; gölge {gCizim / n:0} çizim, {gUcgen / n:0} üçgen");
                     }
                 }
             }
