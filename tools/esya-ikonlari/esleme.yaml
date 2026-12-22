@@ -22,11 +22,6 @@ gruplar:
 
 esyalar:
   # ---- İksirler ve parşömenler
-  hafif_parsomen:    { ikon: lorc/scroll-unfurled }
-  orta_parsomen:     { ikon: lorc/tied-scroll }
-  yuksek_parsomen:   { ikon: delapouite/scroll-quill }
-  yuce_parsomen:     { ikon: lorc/scroll-unfurled, rozet: lorc/rainbow-star, rozet_renk: "#ffe070" }
-  birlestirme_parsomen: { ikon: lorc/scroll-unfurled, rozet: delapouite/diamond-ring, rozet_renk: "#ffd0f0" }
 
   # ---- Silahlar: Savaşçı (kılıç)
   # ---- Silahlar: Çevik (hançer)

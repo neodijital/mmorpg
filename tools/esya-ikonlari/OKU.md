@@ -69,6 +69,17 @@ node tools/esya-ikonlari/iksir_ciz.js <modeller klasörü> /tmp/iksir/node_modul
 Açı (`yaw`) ve boyanacak renk aralığı (`sivi`) dosyanın başındaki `BOYLAR` tablosunda, iki sıvı rengi `RENKLER`'de.
 `uret.py` iksirleri atlar, `esleme.yaml`'da satırları yoktur.
 
+## Scroll'lar ve Koruma Tılsımı (0.160.0)
+
+Beş `parsomen`, beş `sc` ve `koruma_tilsimi` ikonu iki Tripo modelinden (kurdeleli rulo, sekiz kollu tılsım) çizilir:
+```
+node tools/esya-ikonlari/scroll_ciz.js <modeller> /tmp/iksir/node_modules/three [deneme çıktısı] [kod1,kod2]
+```
+`<modeller>` içinde `scroll.glb` ve `tilsim.glb` olmalı (proje dosyalarında `scroll/`, depoda değil). Kurdele rengi sınıfı
+gösterir: Low yeşil, Middle mavi, High mor, Superior altın; sınıf yükseldikçe ışıma ve şimşek artar. Buff scroll'larında
+mühürde kılıç/kalkan/kalp vardır, düello sürümlerinin mührü gümüştür. Accessory Scroll'da taşlı yüzük durur. Arkadaki
+yarı saydam ışıma kutunun zemin rengini kapatmaz. Renk ve güç `IKONLAR` tablosundadır.
+
 ## Modeli olmayan zırh, miğfer, eldiven, çizme (0.132.4)
 
 Yavuz (21.12.2026): düz simgeli "basit eşya" grubu kalmasın. Kendi modeli olmayan 53 giyim eşyasının ikonu da 3B çizilir:
