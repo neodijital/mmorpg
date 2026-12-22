@@ -30,7 +30,7 @@
 //   --kaya: Kızıl Kanyon'un Meshy kumtaşı sütunları ve kayaları (RockFormations.cs): beş oluşuma oyun kamerası yüksekliğinden
 //   --silahlar: sunucusuz; 4 sınıf × 2 ırk karakterin elinde geçici modelli silahlar (ozel_*, eşyanın rengine boyalı):
 //               durma, saldırı, yakın planlar ve standart silahın boyanmış hali
-//   --yaylar: sunucusuz; Okçu yolunun yer tutucu yayı (Silahlar/yay_yer_tutucu.glb) Çeviklerin elinde (0.75.0)
+//   --yaylar: sunucusuz; Okçu yolunun 13 Tripo yayı (0.132.5) ve kıyas için yer tutucu, Çeviklerin elinde
 //   --yeni-silahlar: sunucusuz; kendi renkli Meshy silahları (kilic_*, hancer_*, asa_*, topuz_*, balta_*, pala) sınıfların elinde
 //   --skill-zamanlama: sunucusuz; skill klibinin vuruş anı (CharacterView.VurusAni), aynı kullanımda tekrar istenince
 //                (tuş, "skill başladı" haberi, vuruş) klibin baştan başlamaması, Kalkan Duruşu blok klibi (0.122.0),
@@ -3785,15 +3785,26 @@ public partial class DevAutomation : Node
         GetTree().Quit();
     }
 
-    /// --yaylar: Okçu yolunun yer tutucu yayı, iki ırkın Çevik'inin elinde (durma, saldırı, yakın).
+    /// --yaylar: Okçu yolunun yayları, iki ırkın Çevik'inin elinde (durma, saldırı, yakın).
     async Task BowLineup()
     {
         var R = CharacterClass.ClassRogue;
+        // 0.132.5: yer tutucunun yerine gelen 13 Tripo yayı (iki sıra, durma/saldırı/yakın).
+        var H = Faction.First; var E = Faction.Second;
         await WeaponLineup(new (CharacterClass, Faction, string, string, string)[]
         {
-            (R, Faction.First, "yay_yer_tutucu", "#b0b0b0", "Twigbow"), (R, Faction.Second, "yay_yer_tutucu", "#f0e890", "Skypiercer"),
-            (R, Faction.First, "hancer_celik", "#c8c8d0", "Stinger (kıyas)"),
-        }, "yay_", false);
+            (R, H, "yay_egitim", "#b0b0b0", "Twigbow"), (R, E, "yay_avci", "#e0e0f0", "Huntbow"),
+            (R, H, "yay_gumus", "#d0d4dc", "Ashbow"), (R, E, "yay_mithril", "#8fd0e0", "Hawkstring"),
+            (R, H, "yay_runlu", "#6a8ae0", "Galebow"), (R, E, "yay_yildiz", "#b0c8ff", "Starshot"),
+            (R, H, "yay_goksel", "#f0e890", "Skypiercer"),
+        }, "yay1_", false);
+        await WeaponLineup(new (CharacterClass, Faction, string, string, string)[]
+        {
+            (R, E, "yay_haydut", "#4a7ad0", "Thornshot"), (R, H, "yay_gulyabani", "#6b8e23", "Gravestring"),
+            (R, E, "yay_gece", "#20203a", "Duskwing"), (R, H, "yay_akrep", "#4a7ad0", "Venomarc"),
+            (R, E, "yay_kara_cam", "#4a7ad0", "Obsidarc"), (R, H, "yay_cark", "#b45aff", "Fortune Bow"),
+            (R, E, "yay_yer_tutucu", "#b0b0b0", "Yer tutucu (kıyas)"),
+        }, "yay2_", false);
     }
 
     /// --yeni-silahlar: Aralık 2026'da gelen kendi renkli Meshy silahları, her biri onu kullanan sınıfın elinde

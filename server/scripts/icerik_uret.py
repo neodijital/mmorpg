@@ -153,8 +153,12 @@ SILAH_MODELI = {
     "mithril_hancer": "hancer_buz", "mithril_topuz": "topuz_buz", "celik_gurz": "topuz_buz", "runlu_kilic": "kilic_runlu",
     "cadi_asasi": "asa_yesil", "akrep_ignesi_hancer": "hancer_yesil", "usta_cekici_topuz": "cekic_safir",
     "efsane_akinci_silahi": "hancer_kor",
-    # Yavuz'un Tripo yayları (20.12.2026); diğer yaylar yer tutucu (YAY_MODELI).
+    # Yavuz'un Tripo yayları (20.12.2026) ve kalan 13 yay (Tripo, 22.12.2026); yeni yay eklenirse YAY_MODELI yer tutucu.
     "kahraman_akinci_yayi": "yay_titan", "efsane_akinci_yayi": "yay_dragonlord",
+    "egitim_yayi": "yay_egitim", "avci_yayi": "yay_avci", "gumus_yay": "yay_gumus", "mithril_yay": "yay_mithril",
+    "runlu_yay": "yay_runlu", "yildiz_yay": "yay_yildiz", "goksel_yay": "yay_goksel", "haydut_yayi": "yay_haydut",
+    "gulyabani_yayi": "yay_gulyabani", "gece_yayi": "yay_gece", "akrep_yayi": "yay_akrep",
+    "kara_cam_yayi": "yay_kara_cam", "cark_yayi": "yay_cark",
     "goksel_kilic": "kilic_pembe", "goksel_hancer": "hancer_pembe", "goksel_asa": "asa_pembe",
     "ork_kilici": "pala", "kara_cam_hanceri": "hancer_kizil", "alev_ozu_asasi": "asa_kizil",
     "kul_kesen_kilic": "kilic_kizil", "magma_topuzu": "topuz_kizil", "haydut_hanceri": "hancer_kukri", "sarmasik_asasi": "asa_ulu_agac",

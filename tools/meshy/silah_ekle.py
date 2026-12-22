@@ -3,6 +3,9 @@
 Kullanım (depo kökünden ya da herhangi bir yerden; Python 3.13 + `pip install bpy numpy pyyaml`):
   python tools/meshy/silah_ekle.py <indirilen.glb|.fbx> <model_adi> <esya_kodu[,esya_kodu...]> [seçenekler]
 
+Tripo'nun glb dışa aktarımı EXT_meshopt_compression ile sıkıştırılmış gelir, pip'teki bpy açamaz: önce çöz
+  npx @gltf-transform/cli copy indirilen.glb cozuk.glb && npx @gltf-transform/cli dequantize cozuk.glb cozuk.glb
+
 Seçenekler:
   --sayfa=xmin,xmax,zmin,zmax[:egik=k,c,sol|sag]
         Dosya çok silahlı bir "silah sayfası"ysa bu silahın kutusu (silah_kit.py biçimi; önden bakış x sağ, z yukarı).
@@ -17,6 +20,7 @@ Yaptıkları, sırayla:
   1. (--sayfa varsa) silah_kit.py ile sayfadan bu silahı ayırır; yoksa silah_fbx.py ile çevirir: tek mesh, ≤ 4000 üçgen,
      512 px renk dokusu.
   2. silah_hazirla.py: uzun eksen +Y, sap y=0, uç y=1 → client-godot/Silahlar/<model_adi>.glb
+     (yayda ardından yay_duzle.py: ip/kavis düzlemi yer tutucununki gibi)
   3. Scripts/Entities/CharacterWeapon.cs → WeaponFit'e silah türüne göre varsayılan satır (yoksa).
   4. server/data/esyalar.yaml: verilen eşyaların model alanı = <model_adi>, "# gecici" yorumu kalkar.
   5. tools/esya-ikonlari/esleme.yaml'dan bu eşyaların sembol satırı kalkar (ikon artık modelden).
@@ -194,6 +198,9 @@ def main():
         yon = int(yon) if yon else profil_yonu(ham, tur)
         hedef = os.path.join(CLIENT, 'Silahlar', model + '.glb')
         calistir([sys.executable, os.path.join(HERE, 'silah_hazirla.py'), ham, hedef, str(yon)])
+        if tur == 'yay':  # yayın ip/kavis düzlemi yer tutucununki gibi olsun (yay_duzle.py)
+            calistir([sys.executable, os.path.join(HERE, 'yay_duzle.py'),
+                      os.path.join(CLIENT, 'Silahlar', 'yay_yer_tutucu.glb'), hedef])
     weaponfit_ekle(model, tur)
     esyalari_guncelle(kodlar, model)
     esleme_sil(set(kodlar))

@@ -100,3 +100,16 @@ dokusuz). Yavuz'un yay modelleri (Rogue Bow Hunter / Noble) depoya gelince büt�
 | `yay_titan.glb` | tripo_convert_487e5995-1ba8-46db-938a-8159e25da8b6.fbx | Çevik | Titan Bow | 20.12.2026 |
 | `yay_dragonlord.glb` | tripo_convert_885704a8-a933-4fea-b835-dec2bb0d4395.fbx | Çevik | Dragonlord Bow | 20.12.2026 |
 | `ok.glb` (ok efekti, ElementFx.Ok; silah değil) | tripo_convert_e6908d57-ef70-4e6f-a223-cd653b811039.fbx (arrow 3d model.zip) | Okçu oku | — | 21.12.2026 |
+| `yay_egitim.glb` | Tripo metinden (Smart Mesh Nexus v2) | Çevik | Twigbow | 22.12.2026 |
+| `yay_avci.glb` | Tripo metinden (Smart Mesh Nexus v2) | Çevik | Huntbow | 22.12.2026 |
+| `yay_gumus.glb` | Tripo metinden (Smart Mesh Nexus v2) | Çevik | Ashbow | 22.12.2026 |
+| `yay_mithril.glb` | Tripo metinden (Smart Mesh Nexus v2) | Çevik | Hawkstring | 22.12.2026 |
+| `yay_yildiz.glb` | Tripo metinden (Smart Mesh Nexus v2) | Çevik | Starshot | 22.12.2026 |
+| `yay_goksel.glb` | Tripo metinden (Smart Mesh Nexus v2) | Çevik | Skypiercer | 22.12.2026 |
+| `yay_haydut.glb` | Tripo metinden (Smart Mesh Nexus v2) | Çevik | Thornshot | 22.12.2026 |
+| `yay_gulyabani.glb` | Tripo metinden (Smart Mesh Nexus v2) | Çevik | Gravestring | 22.12.2026 |
+| `yay_akrep.glb` | Tripo metinden (Smart Mesh Nexus v2) | Çevik | Venomarc | 22.12.2026 |
+| `yay_kara_cam.glb` | Tripo metinden (Smart Mesh Nexus v2) | Çevik | Obsidarc | 22.12.2026 |
+| `yay_cark.glb` | Tripo metinden (Smart Mesh Nexus v2) | Çevik | Fortune Bow | 22.12.2026 |
+| `yay_runlu.glb` | Tripo metinden (Smart Mesh Nexus v2) | Çevik | Galebow | 22.12.2026 |
+| `yay_gece.glb` | Tripo metinden (Smart Mesh Nexus v2) | Çevik | Duskwing | 22.12.2026 |
