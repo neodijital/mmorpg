@@ -74,6 +74,8 @@ message CharacterSummary {
   Faction faction = 4;
   int32 level = 5;
   int32 map_id = 6;
+  // Takılı eşyalar: karakter seçme ekranındaki 3B görünüş (yalnız karakter listesinde dolu).
+  repeated EquippedItem equipped = 7;
 }
 
 // ---------- Login sunucusu ----------
@@ -91,10 +93,20 @@ message LoginRequest {
   string username = 1;
   string password = 2;
   int32 client_version = 3;
+  // "Bu cihazda açık kal": şifreyle girişte true ise cevapta device_token gelir.
+  bool remember = 4;
+  // Doluysa kullanıcı adı ve şifre yerine bu anahtarla girilir (şifre cihazda saklanmaz).
+  string device_token = 5;
 }
 message LoginResponse {
   ResultCode result = 1;
   int64 account_id = 2;
+  string device_token = 3;  // remember istendiyse yeni anahtar
+  string username = 4;      // hesabın adı (anahtarla girişte istemci bilmeyebilir)
+}
+// Çıkış yapıldı: cihaz anahtarını iptal et. Cevabı yoktur.
+message ForgetDeviceRequest {
+  string device_token = 1;
 }
 
 message CharacterListRequest {}
@@ -1538,6 +1550,7 @@ message Envelope {
     CreateCharacterResponse create_char_resp = 17;
     SelectCharacterRequest select_char_req = 18;
     SelectCharacterResponse select_char_resp = 19;
+    ForgetDeviceRequest forget_device_req = 20;
 
     // oyun
     EnterWorldRequest enter_world_req = 30;

@@ -23,6 +23,7 @@ public partial class LocalPlayer : Node3D
 
     /// Joystick kullanılmıyorken buna doğru yürünür (hedef, sandık, NPC). AutoStop metre kala durur.
     public Node3D AutoTarget;
+    public readonly Dolasma Dolasma = new();
     public float AutoStop = 2f;
 
     public CharacterView View { get; private set; }
@@ -206,11 +207,12 @@ public partial class LocalPlayer : Node3D
                 to.Y = 0;
                 float dist = to.Length();
                 if (dist <= AutoStop) AutoTarget = null;
-                else
+                else if (Dolasma.Nokta(new Vector2(Position.X, Position.Z), AutoTarget, AutoStop, dt) is Vector2 ara)
                 {
-                    var dir = to / dist;
-                    float step = Mathf.Min(speed * dt, dist - AutoStop);
-                    Adim(dir, step, dt);
+                    // Önü açıksa hedefin kendisi, değilse engelin çevresinden dolaşan yolun sıradaki noktası.
+                    var yon = new Vector3(ara.X - Position.X, 0, ara.Y - Position.Z);
+                    float araUzak = yon.Length();
+                    if (araUzak > 0.01f) Adim(yon / araUzak, Mathf.Min(speed * dt, Mathf.Min(araUzak, dist - AutoStop)), dt);
                     moving = true;
                 }
             }

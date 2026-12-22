@@ -151,6 +151,39 @@ namespace Mmo.Net
             SetState(ClientState.LoggedIn);
         }
 
+        /// Şifreyle giriş; cevapta "bu cihazda açık kal" anahtarı gelir (eski sunucuda boş).
+        public async Task<string> LoginRememberAsync(string username, string password)
+        {
+            var r = await (await LoginConn()).RequestAsync(new Envelope
+            {
+                LoginReq = new LoginRequest { Username = username, Password = password, ClientVersion = ClientVersion, Remember = true }
+            });
+            Check(r.LoginResp?.Result);
+            SetState(ClientState.LoggedIn);
+            return r.LoginResp.DeviceToken;
+        }
+
+        /// Cihaz anahtarıyla (şifresiz) giriş; hesabın kullanıcı adını verir.
+        public async Task<string> LoginWithDeviceAsync(string token)
+        {
+            var r = await (await LoginConn()).RequestAsync(new Envelope
+            {
+                LoginReq = new LoginRequest { DeviceToken = token, ClientVersion = ClientVersion }
+            });
+            Check(r.LoginResp?.Result);
+            SetState(ClientState.LoggedIn);
+            return r.LoginResp.Username;
+        }
+
+        /// Cihaz anahtarını sunucuda iptal eder (çıkış). Cevabı yok; oyuncu bekletilmez, ulaşılamazsa anahtar süresi
+        /// dolunca düşer.
+        public async Task ForgetDeviceAsync(string token)
+        {
+            using var c = await NetConnection.ConnectAsync(LoginHost, LoginPort);
+            c.Send(new Envelope { ForgetDeviceReq = new ForgetDeviceRequest { DeviceToken = token } });
+            await Task.Delay(1000);
+        }
+
         public async Task<CharacterListResponse> GetCharactersAsync()
         {
             var r = await (await LoginConn()).RequestAsync(new Envelope { CharListReq = new CharacterListRequest() });

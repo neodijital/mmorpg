@@ -35,6 +35,8 @@ public partial class Main : Node3D
 
         AddChild(new OtoYuruyus { Name = "OtoYuruyus" });           // görev hedefine / haritada dokunulan yere yürüme
         AddChild(new PlayerCombat { Name = "Dovus" });
+        AddChild(new Olaylar { Name = "Olaylar" });                 // seviye, görev, eşya, can: tek yerden duyurulur
+        AddChild(new Ses { Name = "Ses" });                         // efekt, ortam ve müzik
         AddChild(new GameUI { Name = "UI" });
         AddChild(new GrafikIzleyici { Name = "GrafikIzleyici" });   // ilk girişte kademe ölçümü, düşürme önerisi
         AddChild(new GirisKamerasi { Name = "GirisKamerasi" });     // giriş ekranının arkasında dolaşan kamera

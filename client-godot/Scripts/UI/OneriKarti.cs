@@ -1,0 +1,195 @@
+// Sol tarafta, görev takipçisinin altında küçük öneri kartı: çantaya takılıdan daha iyi bir eşya girince "Tak",
+// dağıtılmamış stat puanı varken "Dağıt". Tek dokunuşla yapılır ya da × ile kapatılır; kapatılan öneri yinelenmez.
+
+using System;
+using System.Collections.Generic;
+using Godot;
+using Mmo.Net;
+using Mmo.Net.Proto;
+
+public partial class OneriKarti : PanelContainer
+{
+    public Action OnStats;
+
+    readonly EsyaResmi _resim;
+    readonly RichTextLabel _yazi;
+    readonly Button _yap;
+    readonly HashSet<string> _kapatilan = new();
+    string _anahtar = "";      // şu an gösterilen öneri
+    int _puanKapali = -1;      // puan önerisi bu seviyede kapatıldı
+    double _sonra;
+    Action _isle;
+
+    static GameClient Client => NetworkManager.Instance.Client;
+
+    /// Denemeler için: gösterilen önerinin anahtarı ("esya:…", "puan"; yoksa boş) ve düğmesi.
+    public string Anahtar => Visible ? _anahtar : "";
+    public Button Dugme => _yap;
+
+    public OneriKarti()
+    {
+        MouseFilter = MouseFilterEnum.Stop;
+        var sb = UiTheme.Box(new Color(0.03f, 0.05f, 0.05f, 0.72f), 10);
+        sb.BorderColor = new Color(0.45f, 0.8f, 0.45f, 0.7f);
+        sb.SetBorderWidthAll(2);
+        sb.SetCornerRadiusAll(12);
+        AddThemeStyleboxOverride("panel", sb);
+        var h = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        h.AddThemeConstantOverride("separation", 10);
+        AddChild(h);
+        _resim = new EsyaResmi { CustomMinimumSize = new Vector2(76, 76), SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        h.AddChild(_resim);
+        _yazi = new RichTextLabel
+        {
+            BbcodeEnabled = true, FitContent = true, ScrollActive = false, MouseFilter = MouseFilterEnum.Ignore,
+            SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter,
+        };
+        _yazi.AddThemeFontSizeOverride("normal_font_size", UiTheme.FontSmall - 4);
+        _yazi.AddThemeFontSizeOverride("bold_font_size", UiTheme.FontSmall - 2);
+        h.AddChild(_yazi);
+        _yap = UiKit.Button(h, "Tak", () => { var i = _isle; Kapat(); i?.Invoke(); }, new Color(0.18f, 0.45f, 0.2f), UiTheme.FontNormal - 2, 76);
+        _yap.CustomMinimumSize = new Vector2(112, 76);
+        _yap.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        var x = UiKit.Button(h, "×", Kapat, UiTheme.Button, UiTheme.FontNormal, 76);
+        x.CustomMinimumSize = new Vector2(60, 76);
+        x.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        Visible = false;
+    }
+
+    public void Sifirla()
+    {
+        _kapatilan.Clear();
+        _puanKapali = -1;
+        Visible = false;
+        _anahtar = "";
+    }
+
+    void Kapat()
+    {
+        if (_anahtar == "puan") _puanKapali = Client.Me?.Level ?? 0;
+        else if (_anahtar != "") _kapatilan.Add(_anahtar);
+        Visible = false;
+        _anahtar = "";
+        _sonra = 0.6;   // sunucunun cevabı gelsin
+    }
+
+    public override void _Process(double delta)
+    {
+        _sonra -= delta;
+        if (_sonra > 0) return;
+        _sonra = 0.5;
+        Yenile();
+    }
+
+    void Yenile()
+    {
+        var me = Client.Me;
+        if (me == null || me.Dead || Client.InDuel || !GameDB.Ready) { Visible = false; _anahtar = ""; return; }
+        if (DahaIyi(out var st, out var yerine))
+        {
+            string k = $"esya:{st.ItemId}+{st.Plus}";
+            if (_anahtar == k && Visible) return;
+            _anahtar = k;
+            var it = GameDB.Item(st.ItemId);
+            _resim.ItemId = st.ItemId;
+            _resim.Visible = _resim.HasIcon;
+            _yazi.Text = $"[b]{GameDB.ColoredName(st.ItemId, st.Plus)}[/b]\n" + Fark(it, st.Plus, yerine);
+            _yap.Text = "Tak";
+            string id = st.ItemId;
+            int plus = st.Plus;
+            _isle = () =>
+            {
+                // Bu arada yer değiştirmiş olabilir: eşyayı şimdiki yuvasında bul.
+                foreach (var s in Client.Inventory.Items)
+                    if (s.ItemId == id && s.Plus == plus) { Client.UseItem(s.Slot); return; }
+            };
+            Visible = true;
+            return;
+        }
+        if (me.FreePoints > 0 && _puanKapali != me.Level)
+        {
+            if (_anahtar == "puan" && Visible) return;
+            _anahtar = "puan";
+            _resim.Visible = false;
+            _yazi.Text = $"[b]{me.FreePoints} stat puanın var[/b]\n[color=#a0a4ad]Dağıt, güçlen[/color]";
+            _yap.Text = "Dağıt";
+            _isle = () => OnStats?.Invoke();
+            Visible = true;
+            return;
+        }
+        Visible = false;
+        _anahtar = "";
+    }
+
+    // ---------------- Hangi eşya daha iyi ----------------
+
+    static int Puan(ItemDef it, int plus)
+    {
+        if (it == null) return 0;
+        var (a, d) = GameDB.Power(it, plus);
+        int stat = GameDB.AccStat(it, it.Str, plus) + GameDB.AccStat(it, it.Dex, plus) + GameDB.AccStat(it, it.Int, plus) + GameDB.AccStat(it, it.Vit, plus);
+        int direnc = GameDB.AccElem(it, it.FireResist, plus) + GameDB.AccElem(it, it.IceResist, plus) + GameDB.AccElem(it, it.LightningResist, plus) +
+                     GameDB.AccDef(it, it.SwordDefense, plus) + GameDB.AccDef(it, it.DaggerDefense, plus);
+        return a + d + stat + direnc;
+    }
+
+    /// Karakter bu eşyayı takabilir mi (sunucudaki kuralın aynısı: sınıf; silahta stat şartı, diğerlerinde seviye).
+    static bool Takabilir(ItemDef it)
+    {
+        var c = Client.World?.Character;
+        if (c == null || (it.Classes.Count > 0 && !it.Classes.Contains(c.Class))) return false;
+        return it.Type == "silah" ? GameDB.MeetsStatReq(it) : (Client.Me?.Level ?? 0) >= it.Level;
+    }
+
+    /// Çantadaki, takılıdan belirgin iyi olan ilk eşya. Hiçbir değeri düşürmeyen değişiklik önerilir: saldırıyı artırıp
+    /// canı düşüren bir eşyanın kararı oyuncunundur. Silahta oyun tarzını değiştiren (yay/hançer, asa/topuz) önerilmez.
+    bool DahaIyi(out ItemStack en, out EquippedItem yerine)
+    {
+        en = null;
+        yerine = null;
+        var inv = Client.Inventory;
+        if (inv == null) return false;
+        int enFark = 0;
+        foreach (var s in inv.Items)
+        {
+            var it = GameDB.Item(s.ItemId);
+            if (it == null || it.EquipSlot == EquipSlot.EquipNone || !Takabilir(it) || _kapatilan.Contains($"esya:{s.ItemId}+{s.Plus}")) continue;
+            // Bütün yuvalar doluysa sunucu ilkinin yerine takar (yüzük ve küpe ikişer): onunla karşılaştır.
+            var (bos, takili) = GameDB.WornFor(it, inv);
+            if (!bos)
+                foreach (var e in inv.Equipped)
+                    if (e.Slot == GameDB.SameSlots(it.EquipSlot)[0]) takili = e;
+            var w = takili != null && !bos ? GameDB.Item(takili.ItemId) : null;
+            if (w != null)
+            {
+                if (it.Type == "silah" && (w.WeaponKind != it.WeaponKind || w.ReqStat != it.ReqStat)) continue;
+                if (Dusuyor(it, s.Plus, w, takili.Plus)) continue;
+            }
+            int fark = Puan(it, s.Plus) - Puan(w, w != null ? takili.Plus : 0);
+            if (fark <= enFark) continue;
+            (en, enFark, yerine) = (s, fark, w != null ? takili : null);
+        }
+        return en != null;
+    }
+
+    static bool Dusuyor(ItemDef n, int np, ItemDef o, int op)
+    {
+        var (na, nd) = GameDB.Power(n, np);
+        var (oa, od) = GameDB.Power(o, op);
+        return na < oa || nd < od || GameDB.AccStat(n, n.Str, np) < GameDB.AccStat(o, o.Str, op) || GameDB.AccStat(n, n.Dex, np) < GameDB.AccStat(o, o.Dex, op) ||
+               GameDB.AccStat(n, n.Int, np) < GameDB.AccStat(o, o.Int, op) || GameDB.AccStat(n, n.Vit, np) < GameDB.AccStat(o, o.Vit, op);
+    }
+
+    static string Fark(ItemDef it, int plus, EquippedItem yerine)
+    {
+        if (yerine == null) return "[color=#7ee07e]Bu yuvan boş[/color]";
+        var w = GameDB.Item(yerine.ItemId);
+        var (na, nd) = GameDB.Power(it, plus);
+        var (oa, od) = GameDB.Power(w, yerine.Plus);
+        var p = new List<string>();
+        if (na > oa) p.Add($"Saldırı +{na - oa}");
+        if (nd > od) p.Add($"Defans +{nd - od}");
+        if (p.Count == 0) p.Add("Bonusları daha iyi");
+        return $"[color=#7ee07e]{string.Join("  ", p)}[/color]";
+    }
+}

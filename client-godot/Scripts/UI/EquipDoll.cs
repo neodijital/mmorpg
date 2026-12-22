@@ -43,12 +43,8 @@ public partial class EquipDoll : PanelContainer
 
     readonly Dictionary<EquipSlot, ItemSlot> _slots = new Dictionary<EquipSlot, ItemSlot>();
     readonly Control _area;
-    readonly SubViewportContainer _viewBox;
-    readonly SubViewport _vp;
-    readonly CharacterView _view;
+    readonly KarakterVitrin _viewBox;
     readonly Label _hint;
-    float _yaw;
-    bool _dragging;
 
     GameClient Client => NetworkManager.Instance.Client;
 
@@ -65,35 +61,9 @@ public partial class EquipDoll : PanelContainer
         _area = new Control { ClipContents = true, MouseFilter = MouseFilterEnum.Pass };
         AddChild(_area);
 
-        // Ortada karakter: kendi dünyası olan küçük bir 3B sahne (oyun dünyasından bağımsız ışık ve kamera).
-        _viewBox = new SubViewportContainer { Stretch = true, MouseFilter = MouseFilterEnum.Stop };
+        // Ortada karakter (oyun dünyasından bağımsız ışık ve kamera).
+        _viewBox = new KarakterVitrin();
         _area.AddChild(_viewBox);
-        _vp = new SubViewport
-        {
-            OwnWorld3D = true, TransparentBg = true, Msaa3D = Viewport.Msaa.Msaa4X,
-            RenderTargetUpdateMode = SubViewport.UpdateMode.WhenParentVisible,
-        };
-        _viewBox.AddChild(_vp);
-        var env = new Godot.Environment
-        {
-            BackgroundMode = Godot.Environment.BGMode.ClearColor,
-            AmbientLightSource = Godot.Environment.AmbientSource.Color,
-            AmbientLightColor = new Color(0.78f, 0.8f, 0.86f), AmbientLightEnergy = 0.9f,
-            TonemapMode = Godot.Environment.ToneMapper.Filmic,
-        };
-        _vp.AddChild(new WorldEnvironment { Environment = env });
-        var sun = new DirectionalLight3D { LightEnergy = 1.25f, ShadowEnabled = false };
-        _vp.AddChild(sun);
-        sun.RotationDegrees = new Vector3(-35, 25, 0);
-        var rim = new DirectionalLight3D { LightEnergy = 0.55f, LightColor = new Color(0.75f, 0.85f, 1f), ShadowEnabled = false };
-        _vp.AddChild(rim);
-        rim.RotationDegrees = new Vector3(-20, 200, 0);
-        _view = new CharacterView { Name = "Vitrin" };
-        _vp.AddChild(_view);
-        var cam = new Camera3D { Fov = 30, Current = true };
-        _vp.AddChild(cam);
-        cam.Transform = new Transform3D(Basis.Identity, new Vector3(0, 1.05f, 4.6f)).LookingAt(new Vector3(0, 0.98f, 0), Vector3.Up);
-        _viewBox.GuiInput += ViewInput;
 
         foreach (var slot in AllSlots())
         {
@@ -149,39 +119,11 @@ public partial class EquipDoll : PanelContainer
         s.Position = pos;
     }
 
-    void ViewInput(InputEvent e)
-    {
-        switch (e)
-        {
-            case InputEventMouseButton mb when mb.ButtonIndex == MouseButton.Left:
-                _dragging = mb.Pressed;
-                break;
-            case InputEventScreenTouch st:
-                _dragging = st.Pressed;
-                break;
-            case InputEventMouseMotion mm when _dragging:
-                Turn(mm.Relative.X);
-                break;
-            case InputEventScreenDrag sd:
-                Turn(sd.Relative.X);
-                break;
-        }
-    }
-
-    void Turn(float dx)
-    {
-        _yaw += dx * 0.6f;
-        _view.RotationDegrees = new Vector3(0, _yaw, 0);
-        _viewBox.AcceptEvent();
-    }
-
     public void Refresh()
     {
         var inv = Client.Inventory;
         var c = Client.World?.Character;
         foreach (var s in _slots.Values) s.Set(null, 0);
-        string wpn = "";
-        int wplus = 0;
         if (inv != null)
             foreach (var eq in inv.Equipped)
             {
@@ -190,12 +132,8 @@ public partial class EquipDoll : PanelContainer
                     s.Set(eq.ItemId, 1, eq.Plus);
                     s.Wear = eq.Wear;
                 }
-                if (eq.Slot == EquipSlot.EquipWeapon) (wpn, wplus) = (eq.ItemId, eq.Plus);
             }
-        if (c != null) _view.Setup(c.Class, c.Faction);
-        _view.SetWeapon(wpn, wplus);
-        _view.SetGear(inv?.Equipped);
-        _view.SetDead(false);
+        if (c != null) _viewBox.Goster(c.Class, c.Faction, inv?.Equipped);
     }
 
     void SlotPressed(EquipSlot slot)

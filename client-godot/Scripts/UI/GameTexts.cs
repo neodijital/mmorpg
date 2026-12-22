@@ -11,7 +11,7 @@ public static class GameTexts
 {
     /// Giriş ekranında görünen oyun adı (henüz kesinleşmedi).
     public const string GameTitle = "Diyarlar";
-    public const string GameSubtitle = "Mobil MMORPG — Prototip";
+    public const string GameSubtitle = "Ortaçağ Diyarlarında Macera";
 
     public static string ClassName(CharacterClass c)
     {

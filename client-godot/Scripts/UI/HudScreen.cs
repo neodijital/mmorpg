@@ -184,6 +184,8 @@ public partial class HudScreen : UiScreen
         AddChild(NpcPrompt);
         NpcPrompt.Hidden = () => _windows.Exists(w => w.Visible);
 
+        BuildKolaylik();
+
         // Pencereler.
         Inventory = AddWindow(new InventoryWindow { Name = "Canta" });
         Stats = AddWindow(new StatsWindow { Name = "Karakter" });
@@ -334,7 +336,7 @@ public partial class HudScreen : UiScreen
 
         Client.OnPlayerState += _ => RefreshPanels();
         Client.OnInventory += _ => RefreshPanels();
-        Client.OnChest += c => Chest.Show(c);
+        Client.OnChest += SandikGeldi;
         Client.OnRewardState += OnRewards;
         Client.OnBoxOpened += OnBoxOpened;
         Client.OnServerError += OnBoxError;
@@ -374,7 +376,7 @@ public partial class HudScreen : UiScreen
         };
         Client.OnTradeState += st => { if (st != null && st.Open) TradeInvite.Visible = false; };
         Client.OnPartyState += st => PartyFrame.Set(st);
-        Client.OnGameData += _ => { _lastLevel = -1; _rewardHinted = false; EventBanner.Visible = false; EventJoin.Clear(); Ticker.Clear(); PartyInvite.Visible = false; TradeInvite.Visible = false; ClanInvite.Visible = false; FriendInvite.Visible = false; };
+        Client.OnGameData += _ => { _lastLevel = -1; _rewardHinted = false; Oneri.Sifirla(); EventBanner.Visible = false; EventJoin.Clear(); Ticker.Clear(); PartyInvite.Visible = false; TradeInvite.Visible = false; ClanInvite.Visible = false; FriendInvite.Visible = false; };
     }
 
     public override void _Notification(int what)
@@ -561,6 +563,7 @@ public partial class HudScreen : UiScreen
     {
         if (!Visible) return;
         UpdateCombat();
+        UpdateKolaylik(delta);
         double now = Time.GetTicksMsec() / 1000.0;
         if (now < _nextRefresh) return;
         _nextRefresh = now + 0.5;

@@ -16,6 +16,7 @@ public partial class IconButton : Button
         Flat = true;
         FocusMode = FocusModeEnum.None;
         CustomMinimumSize = new Vector2(size, size + (caption != "" ? 34 : 0));
+        Pressed += UiKit.Tik;
         AddThemeStyleboxOverride("normal", new StyleBoxEmpty());
         AddThemeStyleboxOverride("hover", new StyleBoxEmpty());
         AddThemeStyleboxOverride("pressed", new StyleBoxEmpty());

@@ -372,6 +372,7 @@ public partial class RevealFx : Control
             _nextHit++;
             _fx.Burst(_fx.Center + new Vector2(0, -20), 28, new Color(1f, 0.6f, 0.15f), 380, 0.55f, 900);
             _fx.GlowPulse = 1f;
+            Ses.Cal("ors", -4);
             _icon.Scale = new Vector2(1.18f, 0.8f);
         }
         _icon.Scale = _icon.Scale.Lerp(Vector2.One, Mathf.Clamp(dt * 9, 0, 1));
@@ -407,6 +408,7 @@ public partial class RevealFx : Control
             if (def != null && (def.Rare || def.Unique)) special = true;
         }
         var c = special ? GameDB.UniqueColor : BoxColor(_itemId);
+        Ses.Cal(special ? "nadir" : "sandik");
         _flash.Color = new Color(1, 0.97f, 0.85f, 0.95f);
         _chestView.Visible = false;
         _icon.Visible = false;
@@ -428,6 +430,7 @@ public partial class RevealFx : Control
     void RevealUpgrade()
     {
         var r = _up;
+        Ses.Cal(r.Success ? "basari" : r.CharmSaved ? "zayiflat" : "kirildi");
         if (r.Success)
         {
             var gold = new Color(1f, 0.82f, 0.3f);

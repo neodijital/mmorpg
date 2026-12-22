@@ -217,6 +217,7 @@ public partial class DevAutomation : Node
         ui.Show(ui.CharacterSelect);
         await Wait(0.3);
         await Shot("karakter_sec");
+        if (Array.IndexOf(OS.GetCmdlineUserArgs(), "--giris") >= 0) { await GirisTest(ui, client); return; }   // GirisTest.cs
 
         ui.EnterWorld(c.Id);
         for (int i = 0; i < 100 && client.State != ClientState.InWorld; i++) await Wait(0.1);
@@ -249,6 +250,7 @@ public partial class DevAutomation : Node
             else if (a == "--gorevler") { await QuestLogTest(ui, client); return; }
             else if (a == "--kahya") { await KahyaTest(ui, client); return; }   // KahyaTest.cs
             else if (a == "--oto-yuru") { await OtoYuruTest(ui, client); return; }   // OtoYuruTest.cs
+            else if (a == "--ilk-adim") { await IlkAdimTest(ui, client); return; }   // IlkAdimTest.cs
             else if (a == "--arayuz") { await ArayuzTuru(ui, client); return; }   // ArayuzTuru.cs
             else if (a == "--peri") { await PeriTest(ui, client); return; }
             else if (a == "--harita-gorevleri") { await MapQuestTest(ui, client); return; }

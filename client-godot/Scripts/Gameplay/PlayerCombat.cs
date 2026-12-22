@@ -341,6 +341,9 @@ public partial class PlayerCombat : Node
         return list;
     }
 
+    /// maxDist içinde saldırılabilir düşman var mı.
+    public bool DusmanVar(float maxDist) => EnemiesByDistance(maxDist).Count > 0;
+
     /// Hedef butonu (Yavuz isteği 20.12.2026; klavyede Z/Tab): en yakın saldırılabilir düşmanı seçer, saldırmaz.
     /// Seçili hedef zaten en yakınsa (tekrar basınca) bir sonraki en yakına geçer. Uzaktaysa Saldır'a ya da skill'e
     /// basınca üstüne yürünür.

@@ -1,5 +1,6 @@
 // Yol bulma: arazinin yürünebilirlik ızgarasında (Terrain.cs, 2 m'lik kareler; sunucudakiyle aynı) A* ile iki nokta arası yol.
-// Otomatik yürüyüş (Gameplay/OtoYuruyus.cs) kullanır: şehrin surları, kaya ve su çevresinden dolaşır.
+// Otomatik yürüyüş (Gameplay/OtoYuruyus.cs) ve dokunulan hedefe yürüme (Gameplay/Dolasma.cs) kullanır: şehrin
+// surları, kaya ve su çevresinden dolaşır.
 // Ağır olabilir (uzun yolda yüz binlerce kare): arka planda (Task.Run) çağrılır, yalnız hazır ızgarayı okur.
 
 using System;
@@ -91,7 +92,7 @@ public static class YolBul
     }
 
     /// İki nokta arası, iki yanında yarım metre payla açık mı.
-    static bool Serbest(TerrainMap t, Vector2 a, Vector2 b)
+    public static bool Serbest(TerrainMap t, Vector2 a, Vector2 b)
     {
         var d = b - a;
         float l = d.Length();

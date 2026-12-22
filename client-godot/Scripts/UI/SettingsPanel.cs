@@ -1,4 +1,4 @@
-// Ayarlar (Menü → Ayarlar): grafik kalitesi (seçim hemen uygulanır ve cihazda saklanır), boşta pil ekranı süresi ve Teşekkürler: oyunda
+// Ayarlar (Menü → Ayarlar): grafik kalitesi (seçim hemen uygulanır ve cihazda saklanır), ses ve müzik düzeyi, boşta pil ekranı süresi ve Teşekkürler: oyunda
 // kullanılan hazır varlıkların yazarları. CC BY lisanslı her şeyin yazarı burada anılmak zorunda (lisans şartı);
 // CC0 olanlar zorunlu değil ama yine de anılıyor. Kaynak listeleri: */KAYNAKLAR.md.
 
@@ -38,7 +38,7 @@ public partial class SettingsPanel : Control
             if (e is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Left) Close();
         };
 
-        var panel = new PanelContainer { CustomMinimumSize = new Vector2(900, 0) };
+        var panel = new PanelContainer { CustomMinimumSize = new Vector2(1660, 0) };
         panel.AddThemeStyleboxOverride("panel", HudArt.PanelBox(20, 0.95f));
         AddChild(panel);
         UiKit.CenterAt(panel, 0.5f, 0.5f);
@@ -59,8 +59,18 @@ public partial class SettingsPanel : Control
         var ana = v;
         var ayar = new VBoxContainer();
         ayar.AddThemeConstantOverride("separation", 14);
-        ana.AddChild(ayar);
-        _ayarlar = ayar;
+        // İki sütun: solda grafik, sağda ses, kamera ve pil. Tek sütun telefonda ekrandan taşıyordu.
+        var sutunlar = new HBoxContainer();
+        sutunlar.AddThemeConstantOverride("separation", 40);
+        ana.AddChild(sutunlar);
+        _ayarlar = sutunlar;
+        var sag = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        sag.AddThemeConstantOverride("separation", 14);
+        ayar.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        ayar.SizeFlagsStretchRatio = sag.SizeFlagsStretchRatio = 1;
+        ayar.CustomMinimumSize = sag.CustomMinimumSize = new Vector2(780, 0);
+        sutunlar.AddChild(ayar);
+        sutunlar.AddChild(sag);
         v = ayar;
         UiKit.Label(v, "Grafik kalitesi", UiTheme.FontNormal, UiTheme.Text);
         UiKit.Label(v, "Telefon ısınıyorsa Orta ya da Düşük seç.",
@@ -101,6 +111,23 @@ public partial class SettingsPanel : Control
             }, UiTheme.Button, UiTheme.FontNormal, 80);
             b.CustomMinimumSize = new Vector2(160, 80);
             _isi[i] = b;
+        }
+        v = sag;
+        UiKit.Label(v, "Ses", UiTheme.FontNormal, UiTheme.Text);
+        _ses = Duzey(v, "Efektler", d => { Settings.SesDuzeyi = d; Ses.Instance?.Duzeyler(); Ses.Cal("vurus"); });
+        _muzik = Duzey(v, "Müzik", d => { Settings.MuzikDuzeyi = d; Ses.Instance?.Duzeyler(); });
+        var titSira = new HBoxContainer();
+        titSira.AddThemeConstantOverride("separation", 12);
+        v.AddChild(titSira);
+        var titAd = UiKit.Label(titSira, "Titreşim", UiTheme.FontNormal, UiTheme.Text);
+        titAd.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        titAd.VerticalAlignment = VerticalAlignment.Center;
+        _titresim = new Button[2];
+        for (int i = 0; i < 2; i++)
+        {
+            bool acik = i == 0;
+            _titresim[i] = UiKit.Button(titSira, acik ? "Açık" : "Kapalı", () => { Settings.Titresim = acik; Refresh(); }, UiTheme.Button, UiTheme.FontNormal, 80);
+            _titresim[i].CustomMinimumSize = new Vector2(160, 80);
         }
         // Kamera duruşu (CameraRig.cs).
         var kamSira = new HBoxContainer();
@@ -160,6 +187,29 @@ public partial class SettingsPanel : Control
         Visible = false;
     }
 
+    static readonly string[] DuzeyAdlari = { "Kapalı", "Az", "Orta", "Yüksek" };
+    Button[] _ses, _muzik, _titresim;
+
+    /// "Ad   Kapalı Az Orta Yüksek" satırı.
+    Button[] Duzey(Control v, string ad, System.Action<int> sec)
+    {
+        var sira = new HBoxContainer();
+        sira.AddThemeConstantOverride("separation", 10);
+        v.AddChild(sira);
+        var l = UiKit.Label(sira, ad, UiTheme.FontNormal - 4, UiTheme.TextDim);
+        l.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        l.VerticalAlignment = VerticalAlignment.Center;
+        l.AutowrapMode = TextServer.AutowrapMode.Off;
+        var b = new Button[DuzeyAdlari.Length];
+        for (int i = 0; i < b.Length; i++)
+        {
+            int d = i;
+            b[i] = UiKit.Button(sira, DuzeyAdlari[i], () => { sec(d); Refresh(); }, UiTheme.Button, UiTheme.FontNormal - 4, 80);
+            b[i].CustomMinimumSize = new Vector2(144, 80);
+        }
+        return b;
+    }
+
     Button _geri;
 
     /// Ayarlar ile Teşekkürler arasında geçiş.
@@ -186,6 +236,12 @@ public partial class SettingsPanel : Control
         }
         for (int i = 0; i < _isi.Length; i++) Sec(_isi[i], (i == 0) == Settings.IsinmaOto);
         for (int i = 0; i < _kamera.Length; i++) Sec(_kamera[i], (i == 1) == Settings.KameraYuksek);
+        for (int i = 0; i < DuzeyAdlari.Length; i++)
+        {
+            Sec(_ses[i], i == Settings.SesDuzeyi);
+            Sec(_muzik[i], i == Settings.MuzikDuzeyi);
+        }
+        for (int i = 0; i < 2; i++) Sec(_titresim[i], (i == 0) == Settings.Titresim);
         int dk = Settings.BostaPilDakika;
         for (int i = 0; i < _pil.Length; i++)
         {
