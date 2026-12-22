@@ -173,6 +173,14 @@ SILAH_MODELI = {
     "yildiz_topuz": "topuz_yildiz", "goksel_topuz": "topuz_goksel", "kor_isigi_topuzu": "topuz_kor_isigi",
     "tunc_gurz": "gurz_tunc", "demir_gurz": "gurz_demir", "trol_sefi_topuzu": "gurz_trol",
     "runlu_gurz": "gurz_runlu", "yildiz_gurz": "gurz_yildiz", "goksel_gurz": "gurz_goksel",
+    # Kutu, boss ve Şans Çarkı unique silahları (Tripo silah sayfaları, 22.12.2026)
+    "safir_kilic": "kilic_safir", "yakut_ejder_kilici": "kilic_yakut", "gul_dikeni_kilici": "kilic_gul",
+    "bordo_firtina_kilici": "kilic_firtina", "cark_kilici": "kilic_cark", "zumrut_dis_hancer": "hancer_zumrut",
+    "gece_gulu_hanceri": "hancer_gece_gulu", "buz_kesen_hancer": "hancer_buz_kesen", "kan_pencesi_hancer": "hancer_kan",
+    "gul_kristali_asasi": "asa_gul", "buzul_asasi": "asa_buzul", "alev_asasi": "asa_alev",
+    "zumrut_yildiz_asasi": "asa_zumrut", "cark_asasi": "asa_cark", "yaprak_topuzu": "topuz_yaprak",
+    "gul_isigi_topuzu": "topuz_gul", "gok_topuzu": "topuz_gok", "bordo_kutsal_topuz": "topuz_bordo",
+    "cark_topuzu": "topuz_cark", "cark_gurzu": "gurz_cark", "cark_hanceri": "hancer_cark",
 }
 
 
