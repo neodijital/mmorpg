@@ -152,7 +152,7 @@ işaretleri takar ve önden/yandan çeker (işaretler yalnız bu testte var).
   miğfer/eldiven/çizme bölgesi yalnız aynı set parçası takılıyken açılır.
 - `iskelet_aktar.py`'de "Bone Heat ... failed" ve VEKIL_AGIRLIKSIZ = hepsi çıkarsa eklem json'una `"voxel": 0.018` (veya 0.022) yaz.
 
-## Set dışı nadir zırhlar (0.158.0)
+## Set dışı nadir zırhlar (0.159.0)
 - 5 gövde `zirh_{komutan,akrep}_savasci`, `zirh_kara_cam_cevik`, `zirh_alev_buyucu`, `zirh_magma_saglikci` (`_insan` ve `_elf`), `OwnExtremities` listesinde.
   5 kask `kask_{kor,alev_tuyu,kor_taci,kul_cadisi,demir_kubbe}`, 5 eldiven `eldiven_{ork_deri,semender,alev_oku,yavru_pulu,kertenkele}`,
   5 çizme `cizme_{kurbaga,solucan,kul_postu,magma_derisi,tavsan}`. Hepsi Tripo text_to_model HD v3.1, 25 kredi (toplam 675, iki elf gövdesi yeniden üretildi).
