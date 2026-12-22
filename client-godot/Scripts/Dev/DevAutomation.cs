@@ -2016,6 +2016,7 @@ public partial class DevAutomation : Node
         Item("dev_can_iksiri", "Dev Can İksiri", "iksir", "#6a0000");
         Item("can_sc", "Can SC", "sc", "#40c050");
         Item("defans_sc", "Defans SC", "sc", "#e0b030");
+        Item("atak_sc", "Atak SC", "sc", "#e04040");
         Item("gumus_kutu", "Gümüş Kutu", "kutu", "#c0c0c0");
         Item("altin_kutu", "Altın Kutu", "kutu", "#ffd700");
         Item("orta_parsomen", "Middle Class Upgrade Scroll", "parsomen", "#6fa8dc");
@@ -2038,11 +2039,12 @@ public partial class DevAutomation : Node
             foreach (var (id, n) in items) s.Items.Add(new ItemStack { ItemId = id, Count = n });
             st.Slices.Add(s);
         }
-        Slice(25, 0, ("dev_can_iksiri", 30));
+        Slice(14.5, 0, ("dev_can_iksiri", 30));
         Slice(0.05, 0, ("cark_kilici", 1));
         Slice(15, 100000);
         Slice(2.5, 0, ("can_sc", 10));
         Slice(14, 0, ("gumus_kutu", 1));
+        Slice(8, 0, ("atak_sc", 1));
         Slice(0.05, 0, ("cark_hanceri", 1), ("cark_yayi", 1));
         Slice(10, 0, ("orta_parsomen", 1));
         Slice(2.5, 0, ("defans_sc", 10));
@@ -2052,6 +2054,7 @@ public partial class DevAutomation : Node
         Slice(0.8, 0, ("koruma_tilsimi", 3));
         Slice(6, 0, ("koruma_tilsimi", 1));
         Slice(0.05, 0, ("cark_topuzu", 1), ("cark_gurzu", 1));
+        Slice(2.5, 0, ("atak_sc", 10));
         Slice(5, 0, ("altin_kutu", 1));
         Slice(3, 0, ("yuksek_parsomen", 1));
 

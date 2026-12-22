@@ -324,8 +324,8 @@ public partial class WheelCanvas : Control
         {
             var s = _slices[i];
             float am = rot + i * step + step / 2;
-            var p = c + new Vector2(Mathf.Cos(am), Mathf.Sin(am)) * r * 0.68f;
-            float isz = Mathf.Min(r * 0.26f, 96);
+            var p = c + new Vector2(Mathf.Cos(am), Mathf.Sin(am)) * r * 0.76f;
+            float isz = Mathf.Min(Mathf.Min(r * 0.26f, r * 0.76f * step * 0.86f), 96); // dilim çoksa ikonlar komşuya taşmasın
             var font = GetThemeDefaultFont();
             if (s.Items.Count > 0)
             {

@@ -185,8 +185,8 @@ esyalar:
   - { kod: birlestirme_parsomen, ad: Accessory Scroll, tur: parsomen, fiyat: 500000, dukkanda: true, yigin: 1000, renk: "#e07fd0",
       aciklama: "Demirci'de 3 aynı nadir ya da unique takıyı (aynı artılı) bir üst artıya birleştirir." }
 
-  # Buff parşömenleri (SC; genel.yaml → buff). Kullanınca 60 dk buff verir, çantada yığılır. Nereden çıkacakları
-  # sonra kararlaştırılacak (Yavuz, 17.12.2026); şimdilik yalnız GM /ver sc ile verilir: dükkânda yok, fiyatı 0.
+  # Buff parşömenleri (SC; genel.yaml → buff). Kullanınca 60 dk buff verir, çantada yığılır. Yavuz kararı:
+  # Şans Çarkı'ndan (cark.yaml; Atak SC 23.12.2026) ve GM /ver sc ile gelir: dükkânda yok, fiyatı 0.
   - { kod: atak_sc,   ad: Atak SC,   tur: sc, buff: sc_atak,   fiyat: 0, yigin: 1000, renk: "#e04040", aciklama: "60 dk fiziksel saldırı +%10. Büyü hasarını artırmaz. Savaş Narası ile üst üste binmez." }
   - { kod: defans_sc, ad: Defans SC, tur: sc, buff: sc_defans, fiyat: 0, yigin: 1000, renk: "#e0b030", aciklama: "60 dk defans +150. Üzerinde Şifacı'nın Defans buff'ı varken kullanılamaz." }
   - { kod: can_sc,    ad: Can SC,    tur: sc, buff: sc_can,    fiyat: 0, yigin: 1000, renk: "#40c050", aciklama: "60 dk azami can +1800. Üzerinde Şifacı'nın Can buff'ı varken kullanılamaz." }
