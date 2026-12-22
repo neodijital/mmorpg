@@ -514,6 +514,17 @@ Kredi harcamaz: Poly Haven `fern_02` modelinden (CC0) `Kit_Egrelti_a/b` ve ortak
 python egrelti_uret.py <fern_02 klasörü> client-godot/Doga/Bitki
 ```
 
+## Kır çiçekleri (`cicek_uret.py`)
+
+Kredi harcamaz: Poly Haven `periwinkle_plant` modelinden (CC0) `Kit_CicekMor` ve `Kit_CicekBeyaz`'ı yazar; iki renk aynı
+modelin iki dokusudur. Her yaprak ve çiçek 4 üçgenlik eğri bir karta iner, çiçekler göz hizasından seçilsin diye dışa döner.
+
+```
+python cicek_uret.py <periwinkle_plant klasörü> client-godot/Doga/Bitki
+```
+
+Yeni `.png.import` elle ayarlanır: `compress/mode=2`, mipmap açık, `preserve_alpha_test_coverage=true`, eşik 0,45.
+
 ## Kalenin gölge modeli (`kale_golge.py`)
 
 Kalenin güneş gölgesini düşüren, oyunda görünmeyen sade kopya: 295 bin → 79 bin üçgen. Kale her değiştiğinde **en son**,

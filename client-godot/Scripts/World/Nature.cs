@@ -101,7 +101,7 @@ public static class Nature
                 new Decor(0.06f, 3.5f, 5.0f, "Kit_YikikDuvar"),
                 new Decor(5.0f, 0.85f, 1.3f, "Meshy_Cimen_Yesil_a", "Meshy_Cimen_Yesil_b", "Meshy_Cimen_Yesil_c", "Meshy_Cimen_Basak_a", "Meshy_Cimen_Basak_b", "Meshy_Cimen_Basak_c") { Small = true },
                 new Decor(0.4f, 1.6f, 2.4f, "Kit_KutukBos", "Kit_Kutuk"),
-                new Decor(1.4f, 0.7f, 1.1f, "Kit_Lavanta", "Kit_CicekBeyaz") { Small = true },   // kart çimen kapalı: 0.8 → 1.4
+                new Decor(1.4f, 0.7f, 1.1f, "Kit_CicekMor", "Kit_CicekBeyaz") { Small = true },   // kart çimen kapalı: 0.8 → 1.4
             },
         },
         new Theme
@@ -138,7 +138,7 @@ public static class Nature
                 new Decor(0.8f, 1.6f, 3.2f, "Kit_Kutuk", "Kit_KutukBos"),
                 new Decor(1.2f, 0.6f, 1.1f, "Kit_MantarKirmizi", "Kit_MantarMor", "Kit_MantarTuruncu") { Small = true },
                 new Decor(2.0f, 1.4f, 2.2f, "Kit_Egrelti_a", "Kit_Egrelti_b") { Small = true, Yerine = true },   // kart çimen kapalı: 1.2 → 2.0
-                new Decor(0.6f, 0.7f, 1.0f, "Kit_CicekBeyaz", "Kit_Lavanta") { Small = true },
+                new Decor(0.6f, 0.7f, 1.0f, "Kit_CicekBeyaz", "Kit_CicekMor") { Small = true },
             },
         },
         new Theme
@@ -419,9 +419,9 @@ public static class Nature
         for (int s = 0; s < mesh.GetSurfaceCount(); s++)
         {
             var old = mesh.SurfaceGetMaterial(s) as BaseMaterial3D;
-            if (old?.AlbedoTexture != null && name.StartsWith("Kit_Egrelti"))
+            if (old?.AlbedoTexture != null && (name.StartsWith("Kit_Egrelti") || name.StartsWith("Kit_Cicek")))
             {
-                mesh.SurfaceSetMaterial(s, YaprakMat(old.AlbedoTexture));
+                mesh.SurfaceSetMaterial(s, YaprakMat(old.AlbedoTexture, name.StartsWith("Kit_Cicek")));
                 continue;
             }
             if (old?.AlbedoTexture != null && name.StartsWith("Kit_"))
@@ -536,13 +536,13 @@ public static class Nature
     static readonly Dictionary<Texture2D, ShaderMaterial> _yaprakMats = new();
 
     /// Eğrelti gibi saydam kenarlı, kıvrık yapraklı bitki (tools/meshy/egrelti_uret.py): şehir ağaçlarının yaprak malzemesi.
-    static ShaderMaterial YaprakMat(Texture2D tex)
+    static ShaderMaterial YaprakMat(Texture2D tex, bool cicek)
     {
         if (_yaprakMats.TryGetValue(tex, out var m)) return m;
         m = new ShaderMaterial { Shader = GD.Load<Shader>("res://Doga/Agac/agac_yaprak.gdshader") };
         m.SetShaderParameter("albedo_tex", tex);
         m.SetShaderParameter("boy", 1f);
-        m.SetShaderParameter("ton", new Color(0.80f, 0.81f, 0.74f));   // orman gölgesi: açık sarı-yeşil değil koyu yeşil
+        m.SetShaderParameter("ton", cicek ? new Color(0.94f, 0.94f, 0.94f) : new Color(0.80f, 0.81f, 0.74f));   // eğrelti: açık sarı-yeşil değil koyu yeşil
         m.SetShaderParameter("ruzgar", 4f);   // model alçak (boyu 0,4): sallanma boyun karesiyle azalır
         return _yaprakMats[tex] = m;
     }

@@ -1,5 +1,6 @@
 // Şehrin ağaç ve çalıları (0.149.0): kalenin kendi kabuk ağaçları silindi (tools/meshy/kale_agac.py), yerlerine gerçek
-// dallı, yaprak kartlı hafif modeller (Doga/Agac, tools/meshy/agac_uret.py). Tür başına tek MultiMesh.
+// dallı, yaprak kartlı hafif modeller (Doga/Agac, tools/meshy/agac_uret.py). Tür ve 48 m'lik küme başına bir
+// MultiMesh, gölgesi ayrı sade örgüden.
 
 using System.Collections.Generic;
 using Godot;
@@ -7,6 +8,7 @@ using Godot;
 public static class SehirAgaclari
 {
     const string Klasor = "res://Doga/Agac/";
+    const float Kume = 48f;        // küme kenarı (m)
 
     /// liste: [[x, y, z, tür, ölçek, yön derece], ...] (Harita/<ad>_agac.json).
     public static void Kur(Node3D parent, string liste)
@@ -39,10 +41,62 @@ public static class SehirAgaclari
             yaprak.SetShaderParameter("ruzgar", tur.StartsWith("agac") ? 1f : 0.4f);
             for (int s = 0; s < mesh.GetSurfaceCount(); s++)
                 mesh.SurfaceSetMaterial(s, s == mesh.GetSurfaceCount() - 1 ? yaprak : kabuk);
-            var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = mesh, InstanceCount = yerler.Count };
-            for (int i = 0; i < yerler.Count; i++) mm.SetInstanceTransform(i, yerler[i]);
-            parent.AddChild(new MultiMeshInstance3D { Name = "Sehir_" + tur, Multimesh = mm, VisibilityRangeEnd = 420f });
+            // Kümeler: görünmeyen ağaç çizilmez. Gölge ayrı ve sade: yaprak kartlarının yarısı, ince dallar yok.
+            var sade = GolgeOrgusu(mesh);
+            var kumeler = new Dictionary<Vector2I, List<Transform3D>>();
+            foreach (var t in yerler)
+            {
+                var k = new Vector2I(Mathf.FloorToInt(t.Origin.X / Kume), Mathf.FloorToInt(t.Origin.Z / Kume));
+                if (!kumeler.TryGetValue(k, out var l)) kumeler[k] = l = new List<Transform3D>();
+                l.Add(t);
+            }
+            foreach (var (k, l) in kumeler)
+            {
+                parent.AddChild(Coklu($"Sehir_{tur}_{k.X}_{k.Y}", mesh, l, GeometryInstance3D.ShadowCastingSetting.Off));
+                parent.AddChild(Coklu($"Sehir_{tur}_{k.X}_{k.Y}_golge", sade, l, GeometryInstance3D.ShadowCastingSetting.ShadowsOnly));
+            }
         }
         GD.Print($"[Şehir] {veri.Count} ağaç ve çalı, {turler.Count} tür");
+    }
+
+    static MultiMeshInstance3D Coklu(string ad, Mesh mesh, List<Transform3D> yerler, GeometryInstance3D.ShadowCastingSetting golge)
+    {
+        var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = mesh, InstanceCount = yerler.Count };
+        for (int i = 0; i < yerler.Count; i++) mm.SetInstanceTransform(i, yerler[i]);
+        return new MultiMeshInstance3D { Name = ad, Multimesh = mm, VisibilityRangeEnd = 420f, CastShadow = golge };
+    }
+
+    /// Yalnız gölgeye çizilen sade kopya. Yaprak kartı 5 köşe, 4 üçgen (agac_uret.py kart()): iki karttan biri kalır, 1,35 kat
+    /// büyür ve düzleşir (2 üçgen). Kabukta yalnız gövde kalır (ilk tüp: 7 halka, 8 kenar).
+    static ArrayMesh GolgeOrgusu(Mesh asil)
+    {
+        const int KartKose = 5, GovdeIndis = 6 * 8 * 6;
+        var sonuc = new ArrayMesh();
+        int son = asil.GetSurfaceCount() - 1;
+        for (int s = 0; s <= son; s++)
+        {
+            var d = asil.SurfaceGetArrays(s);
+            if (s < son)
+            {
+                var ix = d[(int)Mesh.ArrayType.Index].AsInt32Array();
+                d[(int)Mesh.ArrayType.Index] = ix[..Mathf.Min(GovdeIndis, ix.Length)];
+            }
+            else
+            {
+                var p = d[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+                var ix = new List<int>();
+                for (int k = 0; k + KartKose <= p.Length; k += KartKose * 2)
+                {
+                    var orta = (p[k] + p[k + 1] + p[k + 2] + p[k + 3]) / 4f;
+                    for (int i = 0; i < 4; i++) p[k + i] = orta + (p[k + i] - orta) * 1.35f;
+                    ix.AddRange(new[] { k, k + 1, k + 2, k, k + 2, k + 3 });
+                }
+                d[(int)Mesh.ArrayType.Vertex] = p;
+                d[(int)Mesh.ArrayType.Index] = ix.ToArray();
+            }
+            sonuc.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, d);
+            sonuc.SurfaceSetMaterial(s, asil.SurfaceGetMaterial(s));
+        }
+        return sonuc;
     }
 }
