@@ -314,7 +314,7 @@ func (w *World) enterEvent(p *Player, ev *eventRun, x, z float32) {
 	if ev.cfg.Tur == "jungle" {
 		return // jungle.go kendi mesajını yazar
 	}
-	w.sendSystem(p, fmt.Sprintf("%s'na geldin. Etkinlik %s'de başlıyor; bitince geldiğin yere döneceksin.",
+	w.sendNews(p, fmt.Sprintf("%s'na geldin. Etkinlik %s'de başlıyor; bitince geldiğin yere döneceksin.",
 		ev.cfg.Map.Ad, ev.inviteUntil.In(istanbul).Format("15:04:05")))
 }
 
@@ -333,7 +333,7 @@ func (w *World) pruneEvent(ev *eventRun) {
 		ev.dirty = true
 		if inWorld {
 			w.sendEventStatus(p, ev, false)
-			w.sendSystem(p, ev.cfg.Ad+" etkinliğinden ayrıldın; ödül alamazsın.")
+			w.sendNews(p, ev.cfg.Ad+" etkinliğinden ayrıldın; ödül alamazsın.")
 		}
 	}
 }
@@ -546,7 +546,7 @@ func (w *World) nextWave(ev *eventRun, now time.Time) {
 		}
 	}
 	for _, e := range ev.joined {
-		w.sendSystem(e.p, fmt.Sprintf("%d. dalga geliyor!", ev.wave))
+		w.sendNews(e.p, fmt.Sprintf("%d. dalga geliyor!", ev.wave))
 	}
 }
 

@@ -340,3 +340,91 @@ func TestMarketPartialBuy(t *testing.T) {
 		t.Fatalf("kalan 7 tane 84 Gold'a alınmalı ve ilan kapanmalı: gold %d", buyer.gold)
 	}
 }
+
+// chatTexts, bağlantıya gelen sohbet satırlarını (verilen kanal) boşaltıp döndürür.
+func chatTexts(c *testClient, ch pb.ChatChannel) (out []string) {
+	for {
+		select {
+		case env := <-c.in:
+			if m := env.GetChatMsg(); m != nil && m.Channel == ch {
+				out = append(out, m.Text)
+			}
+		case <-time.After(50 * time.Millisecond):
+			return
+		}
+	}
+}
+
+// Tabela eskiyince silinir: adı geçen mal satıştan kalkınca ya da son ilan bitince (Yavuz bildirimi, 22.12.2026).
+func TestStallTitleCleared(t *testing.T) {
+	setup := func(title string) (*World, *Player) {
+		w := testWorld()
+		p, _ := join(t, w, 1, "Satıcı", 100, 100)
+		now := time.Now()
+		for id, it := range map[int64]string{10: "gumus_pullu_cizme", 11: "kucuk_can_iksiri"} {
+			w.market[id] = &store.Listing{ID: id, SellerCharID: p.char.ID, SellerName: "Satıcı", ItemID: it, Count: 1,
+				Price: 10, CreatedAt: now, ExpiresAt: now.Add(time.Hour)}
+		}
+		w.handleStallTitle(p, 1, &pb.StallTitleRequest{Title: title})
+		return w, p
+	}
+	// Adı geçen mal (kademesi yazılmadan) kalkınca silinir, veritabanına da yazılır.
+	w, p := setup("Pullu Çizme Satışta")
+	w.handleMarketCancel(p, 2, &pb.MarketCancelRequest{ListingId: 10})
+	if st := w.stalls[p.char.ID]; st == nil || st.title != "" {
+		t.Fatalf("tezgâh kalmalı, tabelası silinmeli: %+v", st)
+	}
+	if op := lastOp(t, w); len(op.StallTitles) != 1 || op.StallTitles[0].Title != "" {
+		t.Fatalf("silinen tabela kaydedilmeli: %+v", op)
+	}
+	// Başka mal kalkınca durur; son ilan da bitince silinir, yeni tezgâhta eski yazı çıkmaz.
+	w, p = setup("Pullu Çizme Satışta")
+	w.handleMarketCancel(p, 2, &pb.MarketCancelRequest{ListingId: 11})
+	if w.stalls[p.char.ID].title == "" {
+		t.Fatal("adı geçen mal satıştayken tabela durmalı")
+	}
+	w, p = setup("Ucuz mallar!")
+	w.handleMarketCancel(p, 2, &pb.MarketCancelRequest{ListingId: 10})
+	if w.stalls[p.char.ID].title == "" {
+		t.Fatal("mal adı geçmeyen tabela ilan kaldıkça durmalı")
+	}
+	w.market[11].ExpiresAt = time.Now().Add(-time.Second)
+	w.expireListings(time.Now())
+	if w.stalls[p.char.ID] != nil || w.sellerInfo[p.char.ID].Title != "" {
+		t.Fatal("son ilan bitince tezgâh ve tabela kalkmalı")
+	}
+}
+
+// Pazar kanalını yalnız pazarın haritasındakiler okur ve yazar.
+func TestTradeChatOnlyMarketMap(t *testing.T) {
+	w := testWorld()
+	a := w.data.Genel.Pazar.Alan
+	var ox, oz float32
+	for _, h := range w.data.Maps {
+		if h != w.marketMap() {
+			ox, oz = h.Entry()
+			break
+		}
+	}
+	in, ci := join(t, w, 1, "Icerde", a.X, a.Z)
+	out, co := join(t, w, 2, "Disarda", a.X, a.Z)
+	out.X, out.Z = ox, oz
+	if w.onMarketMap(out) {
+		t.Fatal("deneme oyuncusu başka haritada olmalı")
+	}
+	w.handleChat(in, &pb.ChatSend{Channel: pb.ChatChannel_CHAT_TRADE, Text: "SAT kılıç"})
+	w.tradeChat(a.Ad, "duyuru", "")
+	if got := chatTexts(ci, pb.ChatChannel_CHAT_TRADE); len(got) != 2 {
+		t.Fatalf("pazarın haritasında iki satır görünmeli: %q", got)
+	}
+	if got := chatTexts(co, pb.ChatChannel_CHAT_TRADE); len(got) != 0 {
+		t.Fatalf("başka haritada görünmemeli: %q", got)
+	}
+	w.handleChat(out, &pb.ChatSend{Channel: pb.ChatChannel_CHAT_TRADE, Text: "AL iksir"})
+	if got := chatTexts(co, pb.ChatChannel_CHAT_SYSTEM); len(got) != 1 {
+		t.Fatalf("yazan uyarılmalı: %q", got)
+	}
+	if got := chatTexts(ci, pb.ChatChannel_CHAT_TRADE); len(got) != 0 {
+		t.Fatalf("başka haritadan yazılan iletilmemeli: %q", got)
+	}
+}

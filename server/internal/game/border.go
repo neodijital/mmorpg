@@ -92,7 +92,7 @@ func (w *World) joinBorder(p *Player, ev *eventRun, bx, bz float32) {
 	p.event = ev
 	ev.dirty = true
 	w.updateMinority(ev)
-	w.sendSystem(p, fmt.Sprintf("%s'na geldin. Bayrakların yanında dur, ele geçir ve koru. Savaş %s'de bitiyor; bitince girdiğin geçide döneceksin.",
+	w.sendNews(p, fmt.Sprintf("%s'na geldin. Bayrakların yanında dur, ele geçir ve koru. Savaş %s'de bitiyor; bitince girdiğin geçide döneceksin.",
 		ev.cfg.Map.Ad, ev.endAt.In(istanbul).Format("15:04")))
 }
 
@@ -185,7 +185,7 @@ func (w *World) runBorder(ev *eventRun, now time.Time) {
 // borderSay: savaştakilere sistem mesajı.
 func (w *World) borderSay(ev *eventRun, text string) {
 	for _, e := range ev.joined {
-		w.sendSystem(e.p, text)
+		w.sendNews(e.p, text)
 	}
 }
 

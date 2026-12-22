@@ -307,7 +307,7 @@ enum ChatChannel {
   CHAT_WHISPER = 2; // tek kişiye
   CHAT_SYSTEM = 3;  // sunucudan sadece sana (XP, eşya kazandın vb.)
   CHAT_ANNOUNCE = 4; // sunucudan herkese (nadir eşya duyurusu vb.)
-  CHAT_TRADE = 5;    // Pazar kanalı: tüm sunucu, alım-satım konuşmaları ve pazar duyuruları
+  CHAT_TRADE = 5;    // Pazar kanalı: yalnız pazarın olduğu harita, alım-satım konuşmaları ve pazar duyuruları
   CHAT_PARTY = 6;    // partideki herkes (partide değilsen gönderilemez)
   CHAT_KILL = 7;     // PvP haritasında kim kimi yendi: o haritadaki herkese (ChatMessage.kill). 0.53.0+
   CHAT_EVENT = 8;    // Etkinlik duyurusu (sunucudan herkese): sohbette sarı [Duyuru] satırı + ekranın üstünde kayan yazı.
@@ -329,6 +329,7 @@ message ChatMessage {
   string item_id = 5;   // metinde geçen eşya (istemci adını nadirliğinin renginde gösterir)
   KillInfo kill = 6;    // CHAT_KILL: kim kimi yendi (eski istemci text'i düz satır olarak yazar)
   string event_id = 7;  // CHAT_EVENT: duyurunun etkinliği (davet süresindeyse [Katıl] bağlantısı için)
+  bool news = 8;        // CHAT_SYSTEM: etkinlik haberi, sohbette görünür; false = bilgi satırı, sohbetin yanındaki kutuya. 0.145.0+
 }
 
 // PvP öldürme satırı: adlar ırk renginde, seviyeleriyle.

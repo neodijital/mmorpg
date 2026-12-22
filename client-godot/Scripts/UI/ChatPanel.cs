@@ -1,13 +1,15 @@
 // Oyun içi sohbet: mesaj geçmişi, kanal seçimi (Yakın / Genel / Pazar / Fısıltı), yazı kutusu.
 //  - Pazar kanalı: alım-satım konuşmaları ("SAT +7 kılıç", "AL iksir") ve pazar meydanı duyuruları.
+//    Sunucu bunu yalnız pazarın olduğu haritadakilere yollar; başka haritada ve PvP'de görünmez.
 //  - Bir mesajdaki isme dokun = o kişiye fısıltı moduna geç.
 //  - Parti kanalı (partideyken): sadece parti üyeleri görür, uzakta olsalar da.
 //  - Klan kanalı (klandayken, 0.87.0): sadece klan üyeleri görür ("/k mesaj").
 //  - Kısayollar: "/k mesaj" klan, "/pt mesaj" parti, "/p mesaj" pazar, "/g mesaj" genel, "/y mesaj" yakın, "/w isim mesaj" fısıltı, "/r mesaj" son fısıldayana cevap.
 //  - Yakın sohbet mesajları konuşanın başının üstünde balon olarak da görünür.
 //  - PvP haritasında kim kimi yendi (sunucu: CHAT_KILL): "Yavuz yendi: Elif (326, 204)", kendi ırkın mavi, öbür ırk kırmızı.
-//    PvP haritasında sohbete yalnız oyuncuların yazdıkları ve öldürme satırları düşer; sunucunun bilgi satırları
-//    (diriltti, hata...) yanındaki dövüş kaydına gider (SystemSink).
+//  - Sohbet yazışmalar, duyurular ve etkinlik haberleri içindir. Bilgi satırları (alınan Gold ve eşya, "henüz hazır
+//    değil" gibi hatalar...) her haritada yanındaki bilgi kutusuna gider (InfoSink → CombatLog). Komutların çok satırlı
+//    cevapları (/pvp sıralaması, GM yardımı) kutuya sığmadığı için sohbette kalır.
 //  - Etkinlik duyuruları (sunucu: CHAT_EVENT) sarı, kalın "[Duyuru] ..." satırı; bu sarı oyuncuların kanal
 //    renklerinin hiçbirine yakın değildir ve oyuncu yazıları BBCode'dan arındırıldığı için taklit edilemez. Oyuncunun
 //    o etkinliğe daveti varsa satırın sonunda [Katıl] çıkar: dokununca başvurur (HudScreen → EventJoinDock).
@@ -43,8 +45,8 @@ public partial class ChatPanel : VBoxContainer
     string _lastWhisperTo = "", _lastWhisperFrom = "";
     int _unread, _lines;
     bool _collapsed;
-    /// PvP haritasındayken sunucunun bilgi satırları buraya gider (HudScreen: dövüş kaydı).
-    public System.Action<string> SystemSink;
+    /// Sunucunun bilgi satırları buraya gider (HudScreen: sohbetin sağındaki kutu).
+    public System.Action<string> InfoSink;
     /// [Katıl] bağlantısı: oyuncunun bu etkinliğe açık daveti var mı / başvur (süre dolduysa false).
     public System.Func<string, bool> CanJoinEvent, JoinEvent;
     const string JoinMeta = "katil:";
@@ -126,8 +128,7 @@ public partial class ChatPanel : VBoxContainer
         switch (m.Channel)
         {
             case ChatChannel.ChatSystem:
-                var lp = LocalPlayer.Instance;
-                if (SystemSink != null && lp != null && Irk.PvpHaritasi(lp.GlobalPosition)) SystemSink(m.Text);
+                if (InfoSink != null && !m.News && !m.Text.Contains('\n')) InfoSink(m.Text);
                 else AddSystem(m.Text, SystemColor);
                 return;
             case ChatChannel.ChatKill:

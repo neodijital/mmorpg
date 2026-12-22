@@ -8,6 +8,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"mmo/internal/gamedata"
 	"mmo/internal/pb"
 	"mmo/internal/store"
 )
@@ -155,6 +156,50 @@ func (w *World) syncStall(charID int64) {
 	w.grid.Add(&st.Entity)
 }
 
+// listingGone, satıcının bir ilanı tamamen bitince (satıldı, kaldırıldı, süresi doldu) çağrılır. Tabela eskidiyse
+// (hiç ilan kalmadı ya da tabelada adı geçen mal artık tezgâhta yok) silinir: yoksa sohbette dönmeye devam eder,
+// sonra kurulan tezgâhta da eski yazı çıkardı.
+func (w *World) listingGone(charID int64, itemID string) {
+	info := w.sellerInfo[charID]
+	if info.Title != "" && w.stallTitleStale(charID, info.Title, itemID) {
+		info.Title = ""
+		w.sellerInfo[charID] = info
+		w.saver.Market(&store.MarketOp{StallTitles: []store.StallTitle{{CharacterID: charID}}})
+		if p := w.byChar[charID]; p != nil {
+			w.sendSystem(p, "Tezgâhının tabelası kaldırıldı: yazdığı mal artık satışta değil.")
+		}
+	}
+	w.syncStall(charID)
+}
+
+func (w *World) stallTitleStale(charID int64, title, goneItem string) bool {
+	now := time.Now()
+	left := false
+	mentioned := w.titleMentions(title, goneItem)
+	for _, l := range w.market {
+		if l.SellerCharID != charID || !now.Before(l.ExpiresAt) {
+			continue
+		}
+		left = true
+		if mentioned && w.titleMentions(title, l.ItemID) {
+			return false // aynı adla anılan başka bir mal hâlâ satışta
+		}
+	}
+	return !left || mentioned
+}
+
+// titleMentions: tabelada eşyanın adı geçiyor mu. Oyuncular kademeyi yazmaz ("Gümüş Pullu Çizme" için
+// "Pullu Çizme satışta"), bu yüzden adın son iki kelimesi yeter.
+func (w *World) titleMentions(title, itemID string) bool {
+	it := w.data.Items[itemID]
+	if it == nil {
+		return false
+	}
+	words := strings.Fields(trLower.String(it.Ad))
+	words = words[max(0, len(words)-2):]
+	return strings.Contains(strings.Join(strings.Fields(trLower.String(title)), " "), strings.Join(words, " "))
+}
+
 func (w *World) removeStall(st *Stall) {
 	w.grid.Remove(&st.Entity)
 	delete(w.stalls, st.charID)
@@ -214,15 +259,32 @@ func (w *World) handleStallTitle(p *Player, seq uint32, req *pb.StallTitleReques
 	w.marketResp(p, seq, stallTitleResp(pb.ResultCode_OK, msg, title))
 }
 
-// tradeChat, Pazar kanalına sunucudan bir duyuru yazar (herkese).
-func (w *World) tradeChat(from string, text, itemID string) {
-	msg := &pb.Envelope{Payload: &pb.Envelope_ChatMsg{ChatMsg: &pb.ChatMessage{
-		Channel: pb.ChatChannel_CHAT_TRADE, FromName: from, Text: text, ItemId: itemID}}}
+// marketMap, pazar meydanının bulunduğu harita.
+func (w *World) marketMap() *gamedata.Harita {
+	a := w.data.Genel.Pazar.Alan
+	return w.mapAt(a.X, a.Z)
+}
+
+// onMarketMap: oyuncu pazarın haritasında mı (Pazar kanalını yalnız oradakiler okur ve yazar).
+func (w *World) onMarketMap(p *Player) bool {
+	return p.inst == 0 && w.mapAt(p.X, p.Z) == w.marketMap()
+}
+
+// sendTrade, Pazar kanalı mesajını pazarın haritasındaki oyunculara yollar (Yavuz kararı, 22.12.2026:
+// PvP'de ya da başka haritada görünmez).
+func (w *World) sendTrade(msg *pb.Envelope) {
 	for _, op := range w.players {
-		if op.conn != nil {
+		if op.conn != nil && w.onMarketMap(op) {
 			op.conn.Send(msg)
 		}
 	}
+}
+
+// tradeChat, Pazar kanalına sunucudan bir duyuru yazar.
+func (w *World) tradeChat(from string, text, itemID string) {
+	msg := &pb.Envelope{Payload: &pb.Envelope_ChatMsg{ChatMsg: &pb.ChatMessage{
+		Channel: pb.ChatChannel_CHAT_TRADE, FromName: from, Text: text, ItemId: itemID}}}
+	w.sendTrade(msg)
 }
 
 // notable: Pazar kanalında duyurulacak kadar değerli bir mal mı (nadir/unique ya da yüksek artı).

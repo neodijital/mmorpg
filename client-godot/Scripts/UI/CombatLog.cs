@@ -1,5 +1,5 @@
-// Dövüş kaydı (sol alt, sohbetin sağında): kullandığın skill'ler ve harcadığın MP, verdiğin ve aldığın hasar,
-// iyileştirmeler. Sadece senin vuruşların ve sana gelen vuruşlar yazılır; başkalarının dövüşü kaydı doldurmaz.
+// Bilgi kutusu / dövüş kaydı (sol alt, sohbetin sağında): kullandığın skill'ler ve harcadığın MP, verdiğin ve aldığın
+// hasar, iyileştirmeler; ayrıca alınan Gold, eşya, XP ve hatalar gibi bilgi satırları (AddInfo). Sadece senin vuruşların ve sana gelen vuruşlar yazılır; başkalarının dövüşü kaydı doldurmaz.
 // Dokunmaları geçirir (altındaki joystick / kamera çalışır).
 
 using Godot;
@@ -102,8 +102,9 @@ public partial class CombatLog : PanelContainer
         }
     }
 
-    /// Sunucunun bilgi satırı (PvP haritasında sohbet yerine buraya gelir).
-    public void AddInfo(string text) => Add("• " + UiKit.EscapeBb(text), InfoColor);
+    /// Bilgi satırı (alınan Gold, eşya, hata...): sohbet yerine buraya gelir.
+    public void AddInfo(string text) => AddInfo(text, InfoColor);
+    public void AddInfo(string text, Color color) => Add("• " + UiKit.EscapeBb(text), color);
 
     static string NameOf(uint id)
     {

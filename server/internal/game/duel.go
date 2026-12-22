@@ -624,7 +624,7 @@ func (w *World) notifyDuelMatch(r int, m *duelMatch, third bool) {
 	rn := w.duelRoundName(r, third)
 	for _, pair := range [][2]int64{{m.A, m.B}, {m.B, m.A}} {
 		if p := w.byChar[pair[0]]; p != nil && w.players[p.ID] == p {
-			w.sendSystem(p, fmt.Sprintf("%s: %s maçın %s, rakibin %s. Saatinde davet gelecek; gelmezsen elenirsin.",
+			w.sendNews(p, fmt.Sprintf("%s: %s maçın %s, rakibin %s. Saatinde davet gelecek; gelmezsen elenirsin.",
 				w.data.Duel.Ad, rn, when, w.duelName(pair[1])))
 		}
 	}
@@ -640,7 +640,7 @@ func (w *World) duelLoginNote(p *Player) {
 	if opp == p.char.ID {
 		opp = m.B
 	}
-	w.sendSystem(p, fmt.Sprintf("%s: %s maçın %s, rakibin %s.", w.data.Duel.Ad, w.duelRoundName(r, third),
+	w.sendNews(p, fmt.Sprintf("%s: %s maçın %s, rakibin %s.", w.data.Duel.Ad, w.duelRoundName(r, third),
 		duelDayTime(w.duelMatchTime(r, m)), w.duelName(opp)))
 }
 
@@ -726,7 +726,7 @@ func (w *World) startDueMatches(now time.Time) {
 			m.Warned = true
 			for _, id := range []int64{m.A, m.B} {
 				if p := w.byChar[id]; p != nil && w.players[p.ID] == p {
-					w.sendSystem(p, fmt.Sprintf("%s: %s maçın %d dakika sonra (%s). Hazır ol!", w.data.Duel.Ad,
+					w.sendNews(p, fmt.Sprintf("%s: %s maçın %d dakika sonra (%s). Hazır ol!", w.data.Duel.Ad,
 						w.duelRoundName(r, third), int(math.Ceil(at.Sub(now).Minutes())), at.In(istanbul).Format("15:04")))
 				}
 			}
@@ -839,7 +839,7 @@ func (w *World) duelAccept(p *Player) {
 	x, z := w.duelStart(l, p)
 	w.teleport(p, x, z)
 	w.resetDuelFighter(p)
-	w.sendSystem(p, "Düello Arenası'na geldin. Rakibin gelince geri sayım başlar.")
+	w.sendNews(p, "Düello Arenası'na geldin. Rakibin gelince geri sayım başlar.")
 	if l.side[0].arrived && l.side[1].arrived {
 		w.duelCountdown(l, now)
 	}
@@ -926,7 +926,7 @@ func (w *World) runDuelLive(l *duelLive, now time.Time) bool {
 			l.phaseEnd = now.Add(time.Duration(c.MacSn) * time.Second)
 			for _, sd := range l.side {
 				if sd.p != nil {
-					w.sendSystem(sd.p, "Dövüş başladı!")
+					w.sendNews(sd.p, "Dövüş başladı!")
 				}
 			}
 			w.sendDuelState(l)
@@ -1000,7 +1000,7 @@ func (w *World) endDuel(l *duelLive, win *duelSide, played bool, why string, now
 	for _, sd := range l.side {
 		if p := sd.p; p != nil {
 			p.target = 0
-			w.sendSystem(p, w.data.Duel.Ad+": "+l.result)
+			w.sendNews(p, w.data.Duel.Ad+": "+l.result)
 		}
 	}
 	w.resolveDuelReady(now)

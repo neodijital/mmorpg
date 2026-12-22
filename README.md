@@ -319,7 +319,7 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   yenince o haritadaki herkesin sohbetine "Ali yendi: Elif (326, 204)" satırı düşer: kendi ırkın mavi, öbür ırk kırmızı,
   parantezde ölenin yeri (küçük haritadaki koordinat; `CHAT_KILL`, `ChatMessage.kill`; eski istemci düz metin görür).
   PvP haritasında sohbete yalnız oyuncuların yazdıkları ve bu satırlar düşer: "seni yendi / yendin / puan" satırları
-  gönderilmez (puan PvP penceresinde), diriltme ve hata gibi bilgi satırları dövüş kaydına gider. Başka oyuncuların canı (ırkı ne olursa olsun) sadece
+  gönderilmez (puan PvP penceresinde). Başka oyuncuların canı (ırkı ne olursa olsun) sadece
   dokunup seçince görünür: baş üstünde ve hedef kutusunda sayısız çubuk (canavarda sayı kalır). Kod: `HudScreen.Build`,
   `CombatLog.cs`, `ChatPanel.AddKill`, `RemoteEntity.SetHp`, sunucuda `World.killFeed`. Test: `--oto-test --pvp-arayuz --isim=Yavuz`.
 - **PvP test botları (GM):** GM karakteriyle PvP haritasında (Savaş Ovası, War Camp Area) sohbete **`/bot`** yazınca
@@ -538,6 +538,10 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   bulunur (`CharacterView.Vurus.cs`, `DegmeAni`); `vurus.json` savuruşun bittiği andır, temas değil. Kamera ile karakter
   arasına kütük, kaya ya da harabe girerse kamera yaklaşır (`World/KameraEngel.cs`; ağaçlar ve şehrin kalesi dışında).
   Deneme: `--oto-test --vurus-hissi` (sunucusuz, `--fixed-fps 60` ile), `--savas` ve `--savas --kamera-engel` (yerel sunucuyla).
+- **Sohbet düzeni (0.145.0, Yavuz 22.12.2026):** sohbette yazışmalar, duyurular ve etkinlik haberleri görünür; alınan Gold, eşya,
+  XP ve hata gibi bilgi satırları her haritada sağdaki kutuya (`CombatLog`) düşer. Sunucuda `sendSystem` = kutu,
+  `sendNews` (`ChatMessage.news`) = sohbet. Pazar kanalını yalnız pazarın haritasındakiler okur ve yazar (`World.sendTrade`).
+  Tezgâhın son ilanı bitince ya da tabelada adı geçen mal satıştan kalkınca tabela silinir (`World.listingGone`).
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;
   `server/guncelleme/` klasöründe daha yeni bir APK varsa "Güncelle" der ve tarayıcıyla indirtir. APK depoda tutulmaz
   (GitHub 100 MB sınırı): PR main'e birleşince GitHub Actions APK'yı derleyip GitHub Releases'e ekler, sunucunun otomatik güncelleme betiği oradan kendisi indirir.

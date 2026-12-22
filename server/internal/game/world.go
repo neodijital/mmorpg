@@ -2,6 +2,7 @@ package game
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 	"math"
 	"math/rand/v2"
@@ -926,7 +927,13 @@ func (w *World) handleChat(p *Player, req *pb.ChatSend) {
 				}
 			}
 		})
-	case pb.ChatChannel_CHAT_GLOBAL, pb.ChatChannel_CHAT_TRADE:
+	case pb.ChatChannel_CHAT_TRADE:
+		if !w.onMarketMap(p) {
+			w.sendSystem(p, fmt.Sprintf("Pazar sohbeti yalnız pazarın olduğu haritada (%s) yazılır ve okunur.", w.marketMap().Ad))
+			return
+		}
+		w.sendTrade(msg)
+	case pb.ChatChannel_CHAT_GLOBAL:
 		for _, op := range w.players {
 			if op.conn != nil {
 				op.conn.Send(msg)

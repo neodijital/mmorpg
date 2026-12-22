@@ -283,7 +283,7 @@ public partial class PilEkrani : CanvasLayer
         if (GameUI.Instance != null) GameUI.Instance.Visible = true;
 
         string ozet = Ozet();
-        if (ozet != "") GameUI.Instance?.Hud?.Chat?.AddSystem("Boştayken: " + ozet, HudArt.Gold);
+        if (ozet != "") GameUI.Instance?.Hud?.CombatLog?.AddInfo("Boştayken: " + ozet, HudArt.Gold);
         GD.Print($"[Pil] kapandı: {neden} (fps {Engine.MaxFps}) {ozet}");
     }
 

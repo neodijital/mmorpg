@@ -115,7 +115,7 @@ func (w *World) inviteJungle(ev *eventRun, inv *pb.EventInvite) int {
 		}
 		p.conn.Send(&pb.Envelope{Payload: &pb.Envelope_EventInvite{EventInvite: inv}})
 		if w.junglePrio[p.char.ID] {
-			w.sendSystem(p, ev.cfg.Ad+": geçen turda eşleşme bulamadığın için bu tur önceliklisin. Başvurmayı unutma!")
+			w.sendNews(p, ev.cfg.Ad+": geçen turda eşleşme bulamadığın için bu tur önceliklisin. Başvurmayı unutma!")
 		}
 		n++
 	}
@@ -141,7 +141,7 @@ func (w *World) applyJungle(p *Player, ev *eventRun) {
 		return
 	}
 	jr.applied[p.char.ID] = &jungleApplicant{p: p, order: len(jr.applied)}
-	w.sendSystem(p, fmt.Sprintf("%s başvurun alındı. Başvuru %s'de kapanınca seviyene göre %d kişilik bir partiye yerleşip rakip ırkın bir partisiyle eşleşeceksin.",
+	w.sendNews(p, fmt.Sprintf("%s başvurun alındı. Başvuru %s'de kapanınca seviyene göre %d kişilik bir partiye yerleşip rakip ırkın bir partisiyle eşleşeceksin.",
 		ev.cfg.Ad, ev.inviteUntil.In(istanbul).Format("15:04:05"), ev.cfg.Jungle.PartiBoyu))
 }
 
@@ -240,7 +240,7 @@ func (w *World) matchJungle(ev *eventRun, now time.Time) bool {
 	for _, a := range list {
 		if !w.jungleEligible(a.p, ev) {
 			if w.players[a.p.ID] == a.p {
-				w.sendSystem(a.p, cfg.Ad+": eşleşme anında katılamadın (ölü, başka etkinlikte ya da seviyen uymuyor).")
+				w.sendNews(a.p, cfg.Ad+": eşleşme anında katılamadın (ölü, başka etkinlikte ya da seviyen uymuyor).")
 			}
 			continue
 		}
@@ -257,7 +257,7 @@ func (w *World) matchJungle(ev *eventRun, now time.Time) bool {
 		if p.conn != nil {
 			p.conn.Send(&pb.Envelope{Payload: &pb.Envelope_EventNotice{EventNotice: &pb.EventNotice{Text: jungleNoMatchMsg, Seconds: 10}}})
 		}
-		w.sendSystem(p, cfg.Ad+": "+jungleNoMatchMsg)
+		w.sendNews(p, cfg.Ad+": "+jungleNoMatchMsg)
 		w.log.Info("jungle: eşleşme yok", "oyuncu", p.Name, "irk", factionName(p.Faction), "seviye", p.Level)
 	}
 	if len(pairs) == 0 {
@@ -365,7 +365,7 @@ func (w *World) formJungleParty(ev *eventRun, room *jungleRoom, lane *jungleLane
 		if other != nil {
 			msg += fmt.Sprintf(" Rakip: %s partisi (ortalama %.1f).", factionName(other.faction), other.avg)
 		}
-		w.sendSystem(p, msg)
+		w.sendNews(p, msg)
 	}
 	w.sendPartyState(pt, true)
 }
@@ -421,9 +421,9 @@ func (w *World) openJungleGate(ev *eventRun, room *jungleRoom, lane *jungleLane)
 		}
 		switch {
 		case e.p.Faction == lane.faction:
-			w.sendSystem(e.p, mine)
+			w.sendNews(e.p, mine)
 		case other != "":
-			w.sendSystem(e.p, other)
+			w.sendNews(e.p, other)
 		}
 	}
 }
@@ -629,7 +629,7 @@ func (w *World) clearJungle(ev *eventRun) {
 func (w *World) roomSay(ev *eventRun, room *jungleRoom, text string) {
 	for _, e := range ev.joined {
 		if e.p.inst == room.inst {
-			w.sendSystem(e.p, text)
+			w.sendNews(e.p, text)
 		}
 	}
 }
