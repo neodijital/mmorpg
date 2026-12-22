@@ -146,7 +146,7 @@ public partial class CharacterView
     bool _fitReady;
     Transform3D _fitBind;    // el kemiğinin bind pozu (mesh uzayı → kemik uzayı)
     Vector3 _fitHand, _fitAxis, _fitWide; // standart silahın elde tutulduğu nokta, uç yönü, geniş yüzü (mesh uzayı)
-    float _fitLen;
+    float _fitLen, _fitUc;   // boy; elden uca uzaklık
     string _fitBone;
     float _bodyH;            // karakterin boyu (mesh uzayı, silahla aynı ölçü)
     string _leftBone;        // sol el kemiği (çift hançer)
@@ -401,6 +401,7 @@ public partial class CharacterView
             var att = NewAttachment(skel, bone, name);
             var mi = new MeshInstance3D { Mesh = _stdWeapon.Mesh, Transform = bind * xf };
             att.AddChild(mi);
+            if (copy) IzEkle(mi, _fitHand + _fitAxis * (_fitUc * 0.3f), _fitHand + _fitAxis * _fitUc, kind);
             if (copy) mi.MaterialOverride = mat;
             else { mi.MaterialOverride = auraMat; mi.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; }
             if (copy && auraMat != null)
@@ -455,6 +456,7 @@ public partial class CharacterView
                 n.QueueFree();
             }
         _weaponNodes.Clear();
+        IzSil();
         if (_stdWeapon == null) return;
 
         if (_wModel != "" && _fitReady && AttachModel(_wModel, _wColor ?? Colors.White, _wGlow, _wAura))
@@ -582,6 +584,7 @@ public partial class CharacterView
         _fitAxis = a;
         _fitWide = wide;
         _fitLen = max - min;
+        _fitUc = max - sh;
         _fitHand = c + a * sh;
         return _fitLen > 0.05f;
     }
@@ -627,6 +630,7 @@ public partial class CharacterView
             var inst = scene.Instantiate<Node3D>();
             inst.Transform = bind * xf;
             att.AddChild(inst);
+            IzEkle(inst, Vector3.Up * Mathf.Lerp(fit.Item1, 1f, 0.3f), Vector3.Up, kind);
             PaintWeapon(inst, color, glowing ? 1.6f : 1.0f, WeaponTinted(model), aura, span);
             if (aura == null) return;
             // Kıvılcım ucu: yayda üst kol, asa/topuzda baş, kılıçta uç (hepsi y=1).
