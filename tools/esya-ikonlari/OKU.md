@@ -71,14 +71,19 @@ Açı (`yaw`) ve boyanacak renk aralığı (`sivi`) dosyanın başındaki `BOYLA
 
 ## Scroll'lar ve Koruma Tılsımı (0.160.0)
 
-Beş `parsomen`, beş `sc` ve `koruma_tilsimi` ikonu iki Tripo modelinden (kurdeleli rulo, sekiz kollu tılsım) çizilir:
+Beş `parsomen`, beş `sc` ve `koruma_tilsimi` ikonu dört Tripo modelinden (kurdeleli rulo, sekiz kollu tılsım,
+scroll tutan zırhlı el, açık ferman) çizilir:
 ```
 node tools/esya-ikonlari/scroll_ciz.js <modeller> /tmp/iksir/node_modules/three [deneme çıktısı] [kod1,kod2]
 ```
-`<modeller>` içinde `scroll.glb` ve `tilsim.glb` olmalı (proje dosyalarında `scroll/`, depoda değil). Kurdele rengi sınıfı
-gösterir: Low yeşil, Middle mavi, High mor, Superior altın; sınıf yükseldikçe ışıma ve şimşek artar. Buff scroll'larında
-mühürde kılıç/kalkan/kalp vardır, düello sürümlerinin mührü gümüştür. Accessory Scroll'da taşlı yüzük durur. Arkadaki
+`<modeller>` içinde `scroll.glb`, `tilsim.glb`, `el.glb` ve `ferman.glb` olmalı (proje dosyalarında `scroll/`, depoda değil). Kurdele rengi sınıfı
+gösterir: Low yeşil, Middle mavi, High mor, Superior altın; sınıf yükseldikçe ışıma ve şimşek artar. Accessory Scroll'da taşlı yüzük durur. Arkadaki
 yarı saydam ışıma kutunun zemin rengini kapatmaz. Renk ve güç `IKONLAR` tablosundadır.
+
+Buff scroll'ları (SC) 0.162.0'dan beri bilerek başka tasarımdadır (Yavuz: yükseltme scroll'larına benzemesin): çerçeveli,
+renkli zeminli kare. Atak turuncu zeminde scroll tutan zırhlı yumruk, Defans mavi zeminde kalkan mühürlü açık ferman, Can
+yeşil zeminde kalp mühürlü ferman; düello sürümlerinin çerçevesi ve mührü gümüştür. SC'lerin derecesi olmadığı için zemin
+kutu rengiyle çakışmaz.
 
 ## Modeli olmayan zırh, miğfer, eldiven, çizme (0.132.4)
 

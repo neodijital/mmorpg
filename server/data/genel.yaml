@@ -306,7 +306,7 @@ pvp:
 # (MP ve bekleme harcanmaz), üstünde Şifacı'nın Can/Defans buff'ı varken o türden SC okunamaz (parşömen harcanmaz);
 # var olan buff silinmez. SC ile SC'nin, Şifacı buff'ı ile Şifacı buff'ının karşılaşmasında en yüksek olan kalır
 # (eşitse yenisi süreyi yeniler). Atak SC'nin Şifacı karşılığı yok, her zaman basılır; Savaşçı'nın Savaş Narası ile
-# üst üste binmez: ikisi birlikteyken fiziksel saldırıya yalnız büyüğü sayılır (toplam %10). Ölünce hepsi düşer. Değerler seviyeye göre değişmez. SC'ler şimdilik yalnız GM /ver sc ile verilir.
+# üst üste binmez: ikisi birlikteyken fiziksel saldırıya yalnız büyüğü sayılır (toplam %10). Ölünce hepsi düşer. Değerler seviyeye göre değişmez. SC'ler Şans Çarkı'ndan (cark.yaml), düello sürümleri Düello Sezonu'ndan gelir.
 # Kaynak: 60. seviye, test botlarının donanımı (Kadim +5, Kadim takılar): ortalama can 1966, defans 417.
 buff:
   sc_sure_dk: 60    # dakika: Atak/Defans/Can SC ve düello sürümleri — Yavuz isteği 18.12.2026 (önce 10)
