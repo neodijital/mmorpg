@@ -17,6 +17,7 @@ void vertex() {
 	float d = distance(taban.xz, oyuncu.xz) / mesafe;
 	// Cimen.cs → Gorunen aynı payı hesaplar (görünmeyecek örnekler hiç çizilmez).
 	float olcek = smoothstep(0.0, 0.15, 1.0 - 0.65 * COLOR.a - d);
+	olcek *= smoothstep(1.0, 3.0, distance(taban, CAMERA_POSITION_WORLD));   // merceğin önünü kapatmasın
 	VERTEX *= vec3(olcek * (1.0 + 0.7 * d), olcek, olcek * (1.0 + 0.7 * d));   // uzakta az ama geniş yaprak
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float e = boy * boy * olcek;
@@ -33,12 +34,15 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = renk * mix(0.30, 1.15, boy);
+	vec3 c = renk * mix(0.30, 1.0, boy);
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	// OpenGL çizici ALBEDO'yu sRGB sayar (dokular orada çevrilmeden okunur); renk ise doğrusal geliyor.
+	c = pow(c, vec3(1.0 / 2.2));
+#endif
+	ALBEDO = c;
 	AO = mix(0.35, 1.0, boy);
 	ROUGHNESS = 0.9;
-	BACKLIGHT = renk * 0.35 * boy;     // güneş yaprağın içinden geçer
-	// Mobile çizici cull_disabled'da arka yüzün normalini kendisi çevirir; çimende iki yüz de yukarı baksın.
-#if CURRENT_RENDERER != RENDERER_COMPATIBILITY
+	BACKLIGHT = c * 0.28 * boy;     // güneş yaprağın içinden geçer
+	// Çizici cull_disabled'da arka yüzün normalini kendisi çevirir; çimende iki yüz de yukarı baksın.
 	if (!FRONT_FACING) NORMAL = -NORMAL;
-#endif
 }

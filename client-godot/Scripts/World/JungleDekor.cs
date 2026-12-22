@@ -69,7 +69,7 @@ public static class JungleDekor
         var batak = Tema("jungle_batak", "brown_mud_02.jpg", "mud_forest.jpg", 0.35f, new Color(0.62f, 0.58f, 0.48f), new[]
         {
             new Nature.Decor(1.6f, 8f, 11f, "Kit_Sogut") { Tree = true },
-            new Nature.Decor(1.8f, 7f, 10f, "Kit_KuruAgac") { Tree = true },
+            new Nature.Decor(1.8f, 8f, 12f, "Kit_BatakKuru") { Tree = true },
             new Nature.Decor(1.6f, 1.8f, 3.4f, "Kit_Kutuk", "Kit_KutukBos"),
             new Nature.Decor(1.6f, 0.8f, 1.5f, "Kit_MantarMor", "Kit_MantarTuruncu") { Small = true },
             new Nature.Decor(1.0f, 0.9f, 1.4f, "Kit_Egrelti") { Small = true, Ton = EgreltiTonu },
@@ -87,7 +87,7 @@ public static class JungleDekor
         var kabile = Tema("jungle_kabile", "forrest_ground_03.jpg", "red_sand.jpg", 0.38f, new Color(0.62f, 0.60f, 0.50f), new[]
         {
             new Nature.Decor(0.6f, 7f, 10f, "Kit_KuruAgac") { Tree = true },
-            new Nature.Decor(1.2f, 1.0f, 2.4f, "Kit_Kaya") { Rock = true },
+            new Nature.Decor(1.2f, 1.0f, 2.8f, "Kit_Kumtasi") { Rock = true },
             new Nature.Decor(0.9f, 1.2f, 2.0f, "Kit_Kutuk"),
         }, 32);
         _arena = Tema("jungle_arena", "forrest_ground_01.jpg", "grass001.jpg", 0.40f, new Color(0.66f, 0.62f, 0.50f), new[]

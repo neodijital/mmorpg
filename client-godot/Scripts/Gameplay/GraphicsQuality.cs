@@ -27,9 +27,9 @@ public static class GraphicsQuality
     public static readonly string[] Names = { "Düşük", "Orta", "Yüksek" };
     public static readonly string[] Notes =
     {
-        "30 FPS · gölge yok · %67 çözünürlük · seyrek çimen. En az pil, zayıf telefonlar için.",
-        "60 FPS · yumuşak gölge · %85 çözünürlük · ışık huzmeleri · hafif parlama. Önerilen.",
-        "60 FPS · ayrıntılı gölge · tam çözünürlük · parlama · hava perspektifi. En çok ısınır.",
+        "30 FPS · gölge yok · seyrek çimen. En az pil harcar.",
+        "60 FPS · gölge · sık çimen · ışık huzmeleri. Önerilen.",
+        "60 FPS · tam çözünürlük · en uzak çimen. En çok ısınır.",
     };
 
 
@@ -110,7 +110,7 @@ public static class GraphicsQuality
             KumeKucukler = true, KumeGolge = true,
             YukseklikSisi = true, GunesParlama = true, HavaPerspektif = 0.6f,
             Huzme = 1f, ZeminNormal = true, Glow = 0.85f, Efekt = 1f, HavaParcacik = 100,
-            CimenSiklik = 14f, CimenMesafe = 28f, CimenYaprak = 9, CimenAyrinti = true,
+            CimenSiklik = 9f, CimenMesafe = 27f, CimenYaprak = 9, CimenAyrinti = true,
         },
     };
 

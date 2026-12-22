@@ -21,11 +21,12 @@ public static class Stil
 
     public const string ShaderPath = "res://Stil/toon.gdshader";
     public const string IkiYuzPath = "res://Stil/toon_iki_yuz.gdshader";
+    public const string KartPath = "res://Stil/toon_kart.gdshader";
     public const string AyrintiPath = "res://Stil/toon_ayrinti.gdshader";
 
     public const string AyrintiTekPath = "res://Stil/toon_ayrinti_tek.gdshader";
 
-    static Shader _tek, _iki, _ayrinti, _ayrintiTek;
+    static Shader _tek, _iki, _kart, _ayrinti, _ayrintiTek;
     static readonly Dictionary<(ulong, Tur, Color), ShaderMaterial> Cache = new();
 
     /// Harita boşaltılınca (HaritaYukleyici.cs): eski haritanın malzemeleri ve dokuları bırakılır. Ekrandaki modeller kendi
@@ -34,6 +35,7 @@ public static class Stil
 
     static Shader Tek => _tek ??= ResourceLoader.Exists(ShaderPath) ? GD.Load<Shader>(ShaderPath) : null;
     static Shader Iki => _iki ??= ResourceLoader.Exists(IkiYuzPath) ? GD.Load<Shader>(IkiYuzPath) : null;
+    static Shader Kart => _kart ??= ResourceLoader.Exists(KartPath) ? GD.Load<Shader>(KartPath) : null;
     static Shader Ayrinti => _ayrinti ??= ResourceLoader.Exists(AyrintiPath) ? GD.Load<Shader>(AyrintiPath) : null;
     static Shader AyrintiTek => _ayrintiTek ??= ResourceLoader.Exists(AyrintiTekPath) ? GD.Load<Shader>(AyrintiTekPath) : null;
 
@@ -52,7 +54,7 @@ public static class Stil
         bool cut = bm.Transparency is BaseMaterial3D.TransparencyEnum.AlphaScissor or BaseMaterial3D.TransparencyEnum.AlphaHash
             or BaseMaterial3D.TransparencyEnum.AlphaDepthPrePass;
         bool iki = cut || bill || bm.CullMode == BaseMaterial3D.CullModeEnum.Disabled;
-        var sh = iki ? Iki : Tek;
+        var sh = bill ? Kart : iki ? Iki : Tek;
         // Normal haritası olan (kesmesiz) model: kabartma ve metal parlaması gösteren sürüm (tools/meshy/doku_ayrinti.py).
         bool ayrinti = !cut && !bill && bm.NormalTexture != null && Ayrinti != null;
         // Karakter ve zırh hep iki yüzlü (açık etek ve yaka içleri); diğerlerinde malzemenin kendi ayarı geçerli.
@@ -72,7 +74,6 @@ public static class Stil
         m.SetShaderParameter("vertex_renk", bm.VertexColorUseAsAlbedo ? 1f : 0f);
         if (bm.EmissionEnabled) m.SetShaderParameter("emission_color", bm.Emission * bm.EmissionEnergyMultiplier);
         if (iki && !ayrinti) m.SetShaderParameter("alpha_scissor", cut ? bm.AlphaScissorThreshold : 0f);
-        if (bill) m.SetShaderParameter("billboard_y", 1f);
         m.RenderPriority = bm.RenderPriority;
         Cache[key] = m;
         return m;

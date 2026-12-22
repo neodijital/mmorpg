@@ -520,6 +520,16 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   (Çayırlar, Orman, Bataklık); Çayırlar'da kalenin çevresinde 7 çiftlik avlusu: kuyu, tahta çit, fıçılar, taş bank
   (`Scripts/Game/Homesteads.cs`). Taş geçit (dokusu parçalı) ve taş döşeme (eğik gelmiş) alınmadı. Vitrinler:
   `--canavarlar5`, `--yeni-silahlar`, `--dekor-yeni` (sunucusuz), `--ciftlik` (sunucuyla).
+- **Gerçekçi görünüm (0.142.0, Yavuz 22.12.2026; örnek: Death Stranding ve Red Dead Redemption mobil):** çizgi film ışığı,
+  kenar ışığı, renk tablosu (LUT), palete çekme ve pastel deneme kalktı; yukarıdaki 0.51.0, 0.92.0 ve 0.131.0 maddeleri artık geçersiz.
+  Işık `Stil/toon_ortak.gdshaderinc` içinde (ad eskiden kaldı): açıya göre yumuşak aydınlık ve pürüzlülüğe göre parlama.
+  Kenar parlaklığı yalnız PvP'de rakip ve dostu ayırır. Gökyüzü gerçek bulut fotoğrafıdır (`Stil/gokyuzu.gdshader`,
+  `Stil/gok/bulutlu.exr`), ortam ışığını da verir; bölge havası `Stil/bolge_paletleri.json`'dan. Kamera artık karakterin
+  arkasında ve alçakta (5,5 m, 12 derece); eski bakış Ayarlar → Kamera → Yukarıdan. Çimen gerçek 3B'dir ve rüzgârda
+  sallanır (`Scripts/World/Cimen.cs`, `Doga/cimen.gdshader`; sıklığı grafik kademesine, rengi ve gürlüğü palete bağlı),
+  ağaçlar `Stil/ruzgar.gdshaderinc` ile sallanır. 7 yeni Tripo süsü: `Doga/KAYNAKLAR.md`. Düzelen eski hatalar: huş ve koru
+  kartları kendi gölgesiyle ortadan ikiye bölünüyordu (`Stil/toon_kart.gdshader`), çökmüş kule ve kemer gibi modellerin
+  normalleri boştu (`tools/meshy/normal_onar.py`), OpenGL yedeğinde iki yüzlü malzemelerin arka yüzü ters ışık alıyordu.
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;
   `server/guncelleme/` klasöründe daha yeni bir APK varsa "Güncelle" der ve tarayıcıyla indirtir. APK depoda tutulmaz
   (GitHub 100 MB sınırı): PR main'e birleşince GitHub Actions APK'yı derleyip GitHub Releases'e ekler, sunucunun otomatik güncelleme betiği oradan kendisi indirir.

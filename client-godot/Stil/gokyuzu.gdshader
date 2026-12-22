@@ -24,4 +24,8 @@ void sky() {
 	c = mix(c, ufuk, exp(-max(d.y, 0.0) / max(pus * 0.5, 0.001)) * min(pus * 3.0, 1.0));
 	// Ufkun hemen altı pus renginde kalır: haritanın bittiği yerden boşluğa bakınca kahverengi bir şerit görünmesin.
 	COLOR = mix(c, alt, smoothstep(0.15, 0.6, -d.y));
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	// OpenGL çizici gökyüzünün rengini sRGB sayar (sahnenin kalanı doğrusal): çevrilmezse gök gece gibi karanlık kalıyordu.
+	COLOR = mix(pow(COLOR, vec3(1.0 / 2.4)) * 1.055 - 0.055, COLOR * 12.92, lessThan(COLOR, vec3(0.0031308)));
+#endif
 }

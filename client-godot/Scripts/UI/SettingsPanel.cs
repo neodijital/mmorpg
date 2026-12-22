@@ -25,8 +25,8 @@ public partial class SettingsPanel : Control
         "Kenney: Castle Kit (kale ve surlar)\n\n" +
         "DOKULAR — lisans CC0\n" +
         "ambientCG; Poly Haven: Rob Tuytel, Rico Cilliers, Dario Barresi, James Ray Cock, Jenelle van Heerden, " +
-        "Amal Kumar, Rohit Seervi; eye-candy.xyz\n\n" +
-        "Canavar, binek ve özel silah modellerinin bir kısmı Meshy.ai ile üretildi.";
+        "Amal Kumar, Rohit Seervi, Greg Zaal ve Jarod Guest (gökyüzü); eye-candy.xyz\n\n" +
+        "Canavar, binek ve özel silah ve çevre modellerinin bir kısmı Meshy.ai ve Tripo3D ile üretildi.";
 
     public override void _Ready()
     {
@@ -63,14 +63,14 @@ public partial class SettingsPanel : Control
         _ayarlar = ayar;
         v = ayar;
         UiKit.Label(v, "Grafik kalitesi", UiTheme.FontNormal, UiTheme.Text);
-        UiKit.Label(v, "Telefon ısınıyorsa veya pil çabuk bitiyorsa Orta ya da Düşük seç.",
+        UiKit.Label(v, "Telefon ısınıyorsa Orta ya da Düşük seç.",
             UiTheme.FontSmall, UiTheme.TextDim);
         _oto = UiKit.Label(v, "", UiTheme.FontSmall, UiTheme.TextDim);
 
         for (int i = 2; i >= 0; i--)
         {
             int level = i;
-            var t = new MenuTile("ayarlar", GraphicsQuality.Names[i], new Vector2(0, 110), true) { Note = GraphicsQuality.Notes[i] };
+            var t = new MenuTile("ayarlar", GraphicsQuality.Names[i], new Vector2(0, 90), true) { Note = GraphicsQuality.Notes[i] };
             t.Pressed += () =>
             {
                 GraphicsQuality.Set((GraphicsQuality.Level)level);
@@ -124,7 +124,7 @@ public partial class SettingsPanel : Control
         }
         // Boşta pil ekranı (PilEkrani.cs): bu kadar dakika dokunulmazsa 3B durur, siyah bilgi ekranı açılır.
         UiKit.Label(v, "Boşta pil ekranı", UiTheme.FontNormal, UiTheme.Text);
-        UiKit.Label(v, "Telefona bu süre dokunmazsan oyun siyah bir bilgi ekranına geçer, ısınmaz. Yukarı kaydırınca döner.",
+        UiKit.Label(v, "Bu süre dokunmazsan ekran kararır; yukarı kaydırınca döner.",
             UiTheme.FontSmall, UiTheme.TextDim).AutowrapMode = TextServer.AutowrapMode.WordSmart;
         var pilSira = new HBoxContainer();
         pilSira.AddThemeConstantOverride("separation", 12);

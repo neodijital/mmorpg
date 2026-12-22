@@ -44,7 +44,4 @@ void fragment() {
 		ALBEDO *= 1.0 - 0.3 * orm.b * metal_guc;   // yansıma yokken gümüş bembeyaz görünmesin
 	}
 	EMISSION = emission_color;
-#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
-	if (!FRONT_FACING) NORMAL = -NORMAL;
-#endif
 }
