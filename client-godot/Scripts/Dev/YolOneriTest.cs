@@ -45,6 +45,29 @@ public partial class DevAutomation
             for (int i = 0; i < 600 && yuru.Aktif; i++) await Wait(0.1);
         }
 
+        // Görev kalmayınca takipçinin göndereceği canavar: her seviyede bulunmalı ve seviyeyi geçmemeli.
+        foreach (int sv in new[] { 1, 4, 8, 12, 20, 33, 47, 60 })
+        {
+            if (OtoYuruyus.UygunCanavar(sv) is not var (h, m)) throw new Exception($"seviye {sv} için canavar yok");
+            GD.Print($"[OTO-TEST] seviye {sv}: {m} (harita {h})");
+        }
+        // Bütün görevleri kilitli bir oyuncu: takipçi "yeni görev şu seviyede" der ve canavara yürütür.
+        var gercek = client.Rewards;
+        var sahte = gercek.Clone();
+        sahte.Quests.Clear();
+        foreach (var q in sahte.MapQuests) { q.Guardian = q.MapId == 1; q.MinLevel = q.Guardian ? 1 : 61; }
+        void Odul(RewardState r) => client.GetType().GetProperty("Rewards").GetSetMethod(true).Invoke(client, new object[] { r });
+        Odul(sahte);
+        await Wait(1.2);
+        await Shot("takip_kas");
+        hud.GorevGit.EmitSignal(BaseButton.SignalName.Pressed);
+        await Wait(1);
+        GD.Print($"[OTO-TEST] görevsiz Git: {yuru.Aktif} {yuru.GorevId}");
+        if (!yuru.Aktif || yuru.GorevId != "kas") throw new Exception("görevsizken Git canavara yürütmedi");
+        yuru.Birak();
+        Odul(gercek);
+        await Wait(1);
+
         if (oneri.Anahtar == "odul") throw new Exception("Kâhya görevi sürerken ödül önerilmemeli");
         hud.GorevGit.EmitSignal(BaseButton.SignalName.Pressed);
         for (int i = 0; i < 600 && yuru.Aktif; i++) await Wait(0.1);

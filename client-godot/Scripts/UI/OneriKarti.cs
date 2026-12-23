@@ -96,7 +96,9 @@ public partial class OneriKarti : PanelContainer
     void Yenile()
     {
         var me = Client.Me;
-        if (PlayerCombat.Instance?.Attacking ?? false) _sonDovus = Simdi;
+        // Hasar almak da sunucuda dövüş sayılır.
+        if ((PlayerCombat.Instance?.Attacking ?? false) || (me != null && me.Hp < _sonCan)) _sonDovus = Simdi;
+        _sonCan = me?.Hp ?? 0;
         if (me == null || me.Dead || Client.InDuel || !GameDB.Ready) { Visible = false; _anahtar = ""; return; }
         if (DahaIyi(out var st, out var yerine))
         {
@@ -140,7 +142,8 @@ public partial class OneriKarti : PanelContainer
     /// Yürüyüş bundan uzunsa bineğe binmek önerilir (m).
     const float BinekYolu = 45f;
     /// Sunucu dövüşten hemen sonra bindirmez (binekler.yaml → dovus_sonrasi_sn 5); o kadar önerme.
-    const double DovusSonrasi = 5.5;
+    const double DovusSonrasi = 6.5;
+    int _sonCan;
     /// Avdan yalnız takı ya da zırh için geri çağırmaya değecek Gold.
     const long BolGold = 2000;
     double _sonDovus = -100;
