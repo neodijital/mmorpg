@@ -51,7 +51,12 @@ public partial class DevAutomation
             hud.CloseWindows();
             client.SendChat(ChatChannel.ChatLocal, "/temizle");
             await Wait(1.5);
-            foreach (var k in new[] { "gumus_migfer", "gumus_baslik", "gumus_plaka_zirh", "gumus_hancer", "kurt_disi_kolye", "kucuk_can_iksiri 5" })
+            // Kendi sınıfının (Büyücü) eşyası: takılıdan kötüsü gider, boş yuvaya uyanı kalır.
+            client.SendChat(ChatChannel.ChatLocal, "/ver altin_cubbe");
+            await Wait(1.2);
+            foreach (var s in client.Inventory.Items) if (s.ItemId == "altin_cubbe") { client.UseItem(s.Slot); break; }
+            await Wait(1);
+            foreach (var k in new[] { "gumus_cubbe", "gumus_sapka", "gumus_migfer", "gumus_baslik", "gumus_plaka_zirh", "gumus_hancer", "kurt_disi_kolye", "kucuk_can_iksiri 5" })
             {
                 client.SendChat(ChatChannel.ChatLocal, "/ver " + k);
                 await Wait(1.2);
@@ -75,7 +80,7 @@ public partial class DevAutomation
             var duran = new System.Collections.Generic.List<string>();
             foreach (var s in client.Inventory.Items) duran.Add(s.ItemId);
             GD.Print($"[OTO-TEST] {once} eşyadan duran: {string.Join(", ", duran)}; Gold +{client.Me.Gold - gold}");
-            if (duran.Contains("gumus_migfer") || duran.Contains("gumus_hancer") || !duran.Contains("kurt_disi_kolye") || !duran.Contains("kucuk_can_iksiri") || client.Me.Gold <= gold)
+            if (duran.Contains("gumus_migfer") || duran.Contains("gumus_hancer") || duran.Contains("gumus_cubbe") || !duran.Contains("gumus_sapka") || !duran.Contains("kurt_disi_kolye") || !duran.Contains("kucuk_can_iksiri") || client.Me.Gold <= gold)
                 throw new Exception("toplu satış yanlış");
         }
         if (Array.IndexOf(OS.GetCmdlineUserArgs(), "--toplu") >= 0)
