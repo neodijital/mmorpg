@@ -6,6 +6,7 @@ using System;
 using System.Threading.Tasks;
 using Godot;
 using Mmo.Net;
+using Mmo.Net.Proto;
 
 public partial class DevAutomation
 {
@@ -47,6 +48,38 @@ public partial class DevAutomation
         await Bak("banka", h.OpenBank, h.Bank);
         await Bak("kahya", h.OpenKahya, h.Kahya);
         await Bak("hazinedar", h.OpenTreasury, h.Treasury);
+    }
+
+    /// --npc-turu: şehirdeki her NPC'ye yürür, penceresini açık görüntüler (bunlar uzaktan açılmaz); --npc=ad,ad ile seçilir. --isim=Yavuz (GM) ile
+    /// çanta dolu olur.
+    async Task NpcTuru(GameUI ui, GameClient client)
+    {
+        for (int i = 0; i < 900 && (client.Rewards == null || WorldBuilder.YuklemeEkraniAcik); i++) await Wait(0.1);
+        var h = ui.Hud;
+        foreach (var k in new[] { "/gold 25000", "/ver bronz_kutu 3", "/ver altin_kutu 1", "/ver kristal_asa", "/ver hafif_parsomen 5", "/ver kask" })
+        {
+            client.SendChat(ChatChannel.ChatLocal, k);
+            await Wait(0.5);
+        }
+        var secim = System.Array.Find(OS.GetCmdlineUserArgs(), a => a.StartsWith("--npc="))?["--npc=".Length..];
+        foreach (var npc in (secim ?? "kahya,hazinedar,demirci,bankaci,tellal,tuccar,pvp_tuccar,gecit").Split(','))
+        {
+            h.CloseWindows();
+            await Wait(0.3);
+            OtoYuruyus.Instance.NpcyeGit(npc, npc + " bulunamadı");
+            for (int i = 0; i < 700 && !h.PencereAcik; i++) await Wait(0.1);
+            if (!h.PencereAcik) { GD.Print($"[OTO-TEST] penceresi açılmadı: {npc}"); continue; }
+            await Wait(1.2);
+            await Shot(npc);
+            Tasma(h, npc);
+            if (npc == "tuccar")
+            {
+                h.Shop.DevSelect(true, null);
+                await Wait(0.4);
+                await Shot("tuccar_sat");
+                Tasma(h, "tuccar_sat");
+            }
+        }
     }
 
     /// Ekranın dışına taşan görünür kontroller ve sığmayan (kesilen) tek satır yazılar.

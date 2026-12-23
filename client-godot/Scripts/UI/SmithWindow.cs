@@ -179,8 +179,8 @@ public partial class SmithWindow : GameWindow
         _stage.AddChild(_anvil);
 
         // Yuvalar: ortada büyük Eşya; altta Parşömen, Tılsım | Ek, Ek, Ek.
-        var itemC = new Vector2(StageW / 2, 26 + BigSlot / 2);
-        float rowY = 270;
+        var itemC = new Vector2(StageW / 2, 14 + BigSlot / 2);
+        float rowY = 252;
         var pos = new Vector2[Specs.Length];
         pos[0] = itemC - new Vector2(BigSlot, BigSlot) / 2;
         float x = 34;
