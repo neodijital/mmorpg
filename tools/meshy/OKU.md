@@ -547,6 +547,18 @@ python cicek_uret.py <periwinkle_plant klasörü> client-godot/Doga/Bitki
 
 Yeni `.png.import` elle ayarlanır: `compress/mode=2`, mipmap açık, `preserve_alpha_test_coverage=true`, eşik 0,45.
 
+## Şehrin çiçekleri (`cicekli_uret.py`, `sehir_sus.py`)
+
+`cicekli_uret.py` kredi ve indirme istemez: çiçekli ağaçların dokusunu çizer ve saksıların çiçek öbeğini yazar (ağaç modeli yeşil
+ağaçlarınkiyle aynı). `sehir_sus.py` Tripo'dan gelen saksıyı oyuna hazırlar (boy, yön, doku, üçgen; `sakin`: pembeleri yeşile çevirir, renkleri soldurur).
+
+```
+python cicekli_uret.py client-godot/Doga/Agac
+python sehir_sus.py acik.glb client-godot/Doga/Sehir/cicek_saksi.glb 1.5 0 1024 1000 sakin
+```
+
+Yerler `client-godot/Harita/vadi_sus.json`'da. Yeni dokuların `.import`'u: `compress/mode=2`, `_normal` için `normal_map=1`.
+
 ## Orman tabanı süsleri (`orman_uret.py`)
 
 Kredi harcamaz: mantarlar, kütük, kesik gövde, yosunlu taş (ortak atlas `Kit_Orman.jpg`, 2048) ve devrik ağaç

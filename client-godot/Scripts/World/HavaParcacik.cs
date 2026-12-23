@@ -1,8 +1,9 @@
 // Havada parçacık: her bölgeye kendi havasını veren, kameranın çevresinde süzülen küçük parçacıklar.
 //   Fısıldayan Orman: düşen yaprak ve polen, Sisli Bataklık: yanıp sönen ateş böceği,
-//   Kül Dağları: yağan kül ve yükselen kıvılcım, Kızıl Kanyon: rüzgârla savrulan toz. Çayırlar'da yok.
+//   Kül Dağları: yağan kül ve yükselen kıvılcım, Kızıl Kanyon: rüzgârla savrulan toz. Çayırlar'da yok,
+//   yalnız şehrin içinde: tek tük süzülen beyaz taç yaprağı ("1_sehir").
 // Tarif Stil/bolge_paletleri.json'da her bölgenin "parcacik" listesinde: [{ "tur": "yaprak", "pay": 0.6 }, ...]
-// (tur: yaprak, polen, atesbocegi, kul, kivilcim, toz; pay: kademenin parçacık bütçesinden payı; renk isteğe bağlı).
+// (tur: tacyapragi, yaprak, polen, atesbocegi, kul, kivilcim, toz; pay: kademenin parçacık bütçesinden payı; renk isteğe bağlı).
 //
 // Telefon için en ucuz yol: tür başına bir CPUParticles3D (bir çizim çağrısı; GL Compatibility'de güvenilir, GPU
 // parçacığı gibi gölgelendirici derlemesi yok), ışıksız ve gölgesiz dörtgen, prosedürel doku (dosya yok, ElementFx gibi).
@@ -115,6 +116,13 @@ public partial class HavaParcacik : Node3D
             Boy = new Vector2(0.4f, 0.24f), Omur = 9f, Renk = new Color(0.58f, 0.46f, 0.20f, 0.85f),
             Yercekimi = new Vector3(0.12f, -0.32f, 0.05f), HizMin = 0.1f, HizMax = 0.5f, Sonum = 0.05f, AciHiz = 110f,
             OrtaY = 2f, Dolgu = 0.8f,
+        },
+        // Çiçek açmış ağaçlardan süzülen taç yaprağı (şehir): küçük, hafif, rüzgârla yana kayar.
+        "tacyapragi" => new TurAyar
+        {
+            Boy = new Vector2(0.15f, 0.10f), Omur = 11f, Renk = new Color(0.88f, 0.85f, 0.76f, 1f),
+            Yercekimi = new Vector3(0.14f, -0.20f, 0.06f), Yon = new Vector3(1f, -0.3f, 0.4f), Yayilma = 60f,
+            HizMin = 0.3f, HizMax = 0.9f, Sonum = 0.04f, AciHiz = 140f, OrtaY = 1f, Dolgu = 0.85f, OlcekMin = 0.75f, OlcekMax = 1.35f,
         },
         // Polen: havada asılı, ışıklı küçük nokta.
         "polen" => new TurAyar

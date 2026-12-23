@@ -193,8 +193,6 @@ public partial class DevAutomation
                 {
                     var m = maps[b.Harita];
                     var terrain = Terrain.ForMap(b.Harita);
-                    StilOrtam.SabitBolge = b.Harita.ToString();
-                    StilOrtam.Instance?.Gec(StilOrtam.SabitBolge, true);
                     foreach (var p in b.Noktalar)
                     {
                         sira++;
@@ -202,6 +200,8 @@ public partial class DevAutomation
                         if (kaydi)
                             GD.Print($"[OLCUM] kaydırıldı: {b.Kod}/{p.Ad} ({p.X:0},{p.Z:0}) yürünemez → ({lx:0.#},{lz:0.#})");
                         float wx = m.Min.X + lx, wz = lz;
+                        StilOrtam.SabitBolge = StilOrtam.Anahtar(b.Harita, wx, wz, lz);
+                        StilOrtam.Instance?.Gec(StilOrtam.SabitBolge, true);
                         isaret.GlobalPosition = new Vector3(wx, WorldBuilder.GroundHeight(wx, wz), wz);
                         cam.Distance = kamUzak;
                         cam.Pitch = kamEgim;

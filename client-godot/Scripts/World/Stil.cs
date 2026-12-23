@@ -388,7 +388,14 @@ public partial class StilOrtam : Node3D
     {
         var me = LocalPlayer.Instance;
         if (!GameDB.Ready || me == null || GameDB.MapAt(me.Position.X, me.Position.Z) is not { } map) return null;
-        return map.Id == JungleDekor.MapId ? JungleDekor.PaletAnahtari(me.Position.Z - map.Min.Z) : map.Id.ToString();
+        return Anahtar(map.Id, me.Position.X, me.Position.Z, me.Position.Z - map.Min.Z);
+    }
+
+    /// Haritanın içindeki yere göre palet: Jungle'ın aşamaları ve şehrin surlarının içi ("<harita>_sehir").
+    public static string Anahtar(int harita, float x, float z, float yerelZ)
+    {
+        if (harita == JungleDekor.MapId) return JungleDekor.PaletAnahtari(yerelZ);
+        return SehirSusleri.Icinde(harita, x, z) ? harita + "_sehir" : harita.ToString();
     }
 
     /// Yükleme ekranı kapanırken: bulunulan haritanın paletine beklemeden geç.

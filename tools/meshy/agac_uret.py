@@ -12,9 +12,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
 
-renk, alfa, kabuk, cikti = sys.argv[1:5]
-os.makedirs(cikti, exist_ok=True)
-rng = np.random.default_rng(7)
+rng = np.random.default_rng(7)   # cicekli_uret.py de bu dosyadaki geometriyi kullanır
 
 # --- yaprak demeti atlası: 2×2 demet, 1024 px ---
 def yapraklar():
@@ -52,15 +50,16 @@ def demet(Y, S=1024):   # iki kat büyük çizilir, sonra küçülür
         tuval.alpha_composite(y, (int(np.clip(c + r * np.cos(a) - y.width / 2, 0, S - y.width)), int(np.clip(c + r * np.sin(a) - y.height / 2, 0, S - y.height))))
     return tuval.resize((S // 2, S // 2), Image.LANCZOS)
 
-Y = yapraklar()
-atlas = Image.new('RGBA', (1024, 1024))
-for i in range(4): atlas.paste(demet(Y), (i % 2 * 512, i // 2 * 512))
-e = np.asarray(atlas).copy()
-bos = e[..., 3] < 100      # saydam yere en yakın yaprağın rengi: uzakta kenarlar kararmaz
-idx = ndimage.distance_transform_edt(bos, return_distances=False, return_indices=True)
-e[..., :3] = e[..., :3][tuple(idx)]
-Image.fromarray(e).save(os.path.join(cikti, 'yaprak.png'))
-Image.open(kabuk).convert('RGB').resize((512, 512), Image.LANCZOS).save(os.path.join(cikti, 'kabuk.jpg'), quality=88)
+def atlas_yaz():
+    Y = yapraklar()
+    atlas = Image.new('RGBA', (1024, 1024))
+    for i in range(4): atlas.paste(demet(Y), (i % 2 * 512, i // 2 * 512))
+    e = np.asarray(atlas).copy()
+    bos = e[..., 3] < 100      # saydam yere en yakın yaprağın rengi: uzakta kenarlar kararmaz
+    idx = ndimage.distance_transform_edt(bos, return_distances=False, return_indices=True)
+    e[..., :3] = e[..., :3][tuple(idx)]
+    Image.fromarray(e).save(os.path.join(cikti, 'yaprak.png'))
+    Image.open(kabuk).convert('RGB').resize((512, 512), Image.LANCZOS).save(os.path.join(cikti, 'kabuk.jpg'), quality=88)
 
 # --- geometri ---
 class Yuzey:
@@ -145,7 +144,7 @@ def servi(R, H, n):   # ince uzun: yaprakları yukarı bakan sık sütun
         kart(yp, m, birim(dis + rng.normal(size=3) * .22), R * rng.uniform(1.15, 1.4) * (1 - .45 * t ** 3), birim(dis + [0, .1, 0]), .62 + .38 * t)
     return [('yaprak', yp)]
 
-def yaz(ad, yuzler):
+def yaz(cikti, ad, yuzler):
     j = dict(asset=dict(version='2.0', generator='agac_uret.py'), scene=0, scenes=[dict(nodes=[0])], nodes=[dict(mesh=0, name=ad)], meshes=[dict(name=ad, primitives=[])], materials=[], accessors=[], bufferViews=[])
     B = b''
     def ak(a, ct, tip, hedef):
@@ -163,9 +162,13 @@ def yaz(ad, yuzler):
     open(os.path.join(cikti, ad + '.glb'), 'wb').write(struct.pack('<4sII', b'glTF', 2, 28 + len(s) + len(B)) + struct.pack('<I4s', len(s), b'JSON') + s + struct.pack('<I4s', len(B), b'BIN\0') + B)
     print(ad, {m: len(y.I) // 3 for m, y in yuzler})
 
-yaz('agac_a', agac(8.5, 3.3, .24, 8, 8, .30))     # geniş taçlı
-yaz('agac_b', agac(10.5, 2.9, .24, 9, 8, .28))    # uzun
-yaz('agac_c', agac(6.2, 2.3, .16, 6, 8, .30))     # küçük süs ağacı
-yaz('cali_a', cali(1.1, 1.5, 46))
-yaz('cali_b', cali(1.5, 1.1, 52))
-yaz('servi', servi(.75, 4.6, 74))
+if __name__ == '__main__':
+    renk, alfa, kabuk, cikti = sys.argv[1:5]
+    os.makedirs(cikti, exist_ok=True)
+    atlas_yaz()
+    yaz(cikti, 'agac_a', agac(8.5, 3.3, .24, 8, 8, .30))     # geniş taçlı
+    yaz(cikti, 'agac_b', agac(10.5, 2.9, .24, 9, 8, .28))    # uzun
+    yaz(cikti, 'agac_c', agac(6.2, 2.3, .16, 6, 8, .30))     # küçük süs ağacı
+    yaz(cikti, 'cali_a', cali(1.1, 1.5, 46))
+    yaz(cikti, 'cali_b', cali(1.5, 1.1, 52))
+    yaz(cikti, 'servi', servi(.75, 4.6, 74))
