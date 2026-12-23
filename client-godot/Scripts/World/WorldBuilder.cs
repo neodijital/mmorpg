@@ -249,7 +249,7 @@ public partial class WorldBuilder : Node3D
                 if (hazirKale && dc < cityRadius + 4f) return true; // hazır kalenin damlarına ot bitmesin
             }
             // Dik yamaçta ve uçurumda ağaç/çalı olmaz (kayalar olabilir).
-            if (terrain != null && !terrain.WalkableLocal(p.X - area.Position.X, p.Y) && !d.Rock) return true;
+            if (terrain != null && !terrain.WalkableLocal(p.X - area.Position.X, p.Y) && !d.Rock && !d.Dag) return true;
             return false;
         }
         // Yol kenarı süsleri yalnız zemin.gdshader'ın boyalı yolu olan haritalarda (hazır modelli adada yol boyası yok).

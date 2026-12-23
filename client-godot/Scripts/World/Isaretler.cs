@@ -13,7 +13,7 @@ using Godot;
 
 public static class Isaretler
 {
-    /// Görünürlük mesafesi (m). Kameranın çizim sınırı 400 m (CameraRig.Far): oradan sonrası zaten sisle kapanır.
+    /// Görünürlük mesafesi (m); oradan sonrası zaten sisle kapanır (kameranın çizim sınırı 1200 m, CameraRig.Far).
     public const float Gorunurluk = 600f;
 
     /// Çizilen yapılar: (harita id, yapı kodu, dünyadaki tabanı, boyu). Vitrin (--oto-test --isaretler) için.

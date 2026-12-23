@@ -174,3 +174,8 @@ malzemesi şehir ağaçlarının yaprak gölgelendiricisidir (`Doga/Agac/agac_ya
 | Dosya | Kaynak |
 |---|---|
 | `Sehir/dev_at.glb`, `Sehir/dev_at_ayna.glb` | At: Tripo HD v3.1, metinden, dokusuz (Yavuz'un hesabı, 23.12.2026); CC0 değil, üretildiği hesabın koşullarına bağlı. Kaide ve taş dokusu `tools/meshy/dev_at.py` (Poly Haven aerial_rocks_02, CC0) |
+
+## Çam kartı (0.194.0)
+
+`Bitki/Kart_Cam.png` (dört çeşit yan yana) ve `Kart_Cam.obj` (8 üçgen): Poly Haven [fir_tree_01](https://polyhaven.com/a/fir_tree_01)
+(CC0; Rob Tuytel, Rico Cilliers) modelinin `tools/meshy/kart_ciz.py` ile çizilmiş görünüşleri. Orman'ın çamları ve dağ yamaçları.

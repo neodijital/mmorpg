@@ -644,3 +644,8 @@ python kabartma_toplu.py esle.json gecici/ [--sadece=model1,model2] [--is=2]    
 - ORM: R = AO, G = pürüzlülük, B = metal. `toon_ayrinti.gdshader` (giyim, gövde) ve `silah.gdshader` Orta/Yüksek'te okur.
 - `.import`: VRAM sıkıştırmalı + mipmap; normal haritasında `process/size_limit` zırh ve gövdede 512, silahta 256.
   1024/512 ile yakın çekimde fark görülmedi, APK'da ~60 MB ham doku kazandırdı. Yeni modelde aynısını elle ver.
+
+### Ağaç kartı (`kart_ciz.py`, 0.194.0)
+
+`python kart_ciz.py <ağaç.blend> client-godot/Doga/Bitki/Kart_Cam.png nesne:açı:yükseklik ×4`: 3B ağacın dört görünüşünü yan yana
+dizen saydam atlas. Örgüsü (`Kart_Cam.obj`) ağacın siluetine göre daralan 8 üçgendir: boş piksel az boyansın.
