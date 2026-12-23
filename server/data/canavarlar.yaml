@@ -2,7 +2,7 @@
 # seviye: tek sayı (25) veya aralık ("1-3"). Aralıklıysa her canavar doğarken rastgele seviye alır;
 #         en düşük seviyenin üstündeki her seviye için HP, saldırı, zırh, XP ve Gold seviye_artisi kadar artar.
 # saldirgan: true ise yaklaşan oyuncuya kendisi saldırır (gorus metre içinde); false ise sadece vurulunca.
-# yeniden_dogma: saniye.  hiz: metre/saniye.  saldiri_araligi: saniye.  menzil: metre.
+# yeniden_dogma: saniye (Yavuz 23.12.2026: 28. seviyeye kadar en çok 30, üstü 35; elit, bekçi ve boss ayrı).  hiz: metre/saniye.  saldiri_araligi: saniye.  menzil: metre.
 # dusenler: eşya kodu ve şansı (yüzde: 0.3 = %0,3). Her ölümde her satır ayrı ayrı denenir.
 # dusenler satırında esya yerine havuz yazılabilir: { havuz: unique_k1, sans: 2 } havuzdan bir eşya verir.
 # kesin_nadir: true ise her ölümde "nadir" işaretli düşenlerden biri kesin düşer (eski kural).
@@ -106,7 +106,7 @@ canavarlar:
     hiz: 4.5
     saldiri_araligi: 2.0
     menzil: 2.5
-    yeniden_dogma: 35
+    yeniden_dogma: 30
     gorunum: insansi
     renk: "#4b5e3c"
     boyut: 1.2
@@ -131,7 +131,7 @@ canavarlar:
     hiz: 3.5
     saldiri_araligi: 2.4
     menzil: 3
-    yeniden_dogma: 56
+    yeniden_dogma: 30
     gorunum: dev
     renk: "#7d7d70"
     boyut: 1.6
@@ -155,7 +155,7 @@ canavarlar:
     hiz: 5
     saldiri_araligi: 2.0
     menzil: 2.5
-    yeniden_dogma: 45
+    yeniden_dogma: 35
     gorunum: insansi
     renk: "#1e1e30"
     boyut: 1.3
@@ -346,7 +346,7 @@ canavarlar:
     hiz: 4
     saldiri_araligi: 2.2
     menzil: 2.5
-    yeniden_dogma: 31
+    yeniden_dogma: 30
     gorunum: domuz
     renk: "#6b4a2b"
     boyut: 1.3
@@ -420,7 +420,7 @@ canavarlar:
     hiz: 4.5
     saldiri_araligi: 1.8
     menzil: 2
-    yeniden_dogma: 33
+    yeniden_dogma: 30
     gorunum: insansi
     renk: "#5a8a3a"
     boyut: 0.8
@@ -443,7 +443,7 @@ canavarlar:
     hiz: 1
     saldiri_araligi: 2.0
     menzil: 3.5
-    yeniden_dogma: 35
+    yeniden_dogma: 30
     gorunum: bitki
     renk: "#3f7a2a"
     boyut: 1.1
@@ -467,7 +467,7 @@ canavarlar:
     hiz: 4.5
     saldiri_araligi: 2.2
     menzil: 10
-    yeniden_dogma: 37
+    yeniden_dogma: 30
     gorunum: insansi
     renk: "#4f7a35"
     boyut: 0.85
@@ -490,7 +490,7 @@ canavarlar:
     hiz: 4.5
     saldiri_araligi: 2.2
     menzil: 2.5
-    yeniden_dogma: 38
+    yeniden_dogma: 30
     gorunum: domuz
     renk: "#2a2420"
     boyut: 1.4
@@ -513,7 +513,7 @@ canavarlar:
     hiz: 3.5
     saldiri_araligi: 2.4
     menzil: 3
-    yeniden_dogma: 40
+    yeniden_dogma: 30
     gorunum: dev
     renk: "#6b8f4a"
     boyut: 1.3
@@ -537,7 +537,7 @@ canavarlar:
     hiz: 6
     saldiri_araligi: 1.5
     menzil: 2
-    yeniden_dogma: 41
+    yeniden_dogma: 30
     gorunum: bocek
     renk: "#d8b020"
     boyut: 0.8
@@ -561,7 +561,7 @@ canavarlar:
     hiz: 4.5
     saldiri_araligi: 2.4
     menzil: 10
-    yeniden_dogma: 42
+    yeniden_dogma: 30
     gorunum: insansi
     renk: "#6a4a8a"
     boyut: 0.85
@@ -636,7 +636,7 @@ canavarlar:
     hiz: 4
     saldiri_araligi: 2.0
     menzil: 2.5
-    yeniden_dogma: 44
+    yeniden_dogma: 30
     gorunum: domuz
     ortam: su   # su kenarında doğar (lav.go)
     renk: "#4a7a3a"
@@ -662,7 +662,7 @@ canavarlar:
     hiz: 3
     saldiri_araligi: 2.0
     menzil: 2
-    yeniden_dogma: 45
+    yeniden_dogma: 30
     gorunum: yilan
     ortam: su   # su kenarında doğar (lav.go)
     renk: "#4a2a2a"
@@ -688,7 +688,7 @@ canavarlar:
     hiz: 5
     saldiri_araligi: 1.8
     menzil: 2.5
-    yeniden_dogma: 47
+    yeniden_dogma: 30
     gorunum: insansi
     renk: "#5a7a4a"
     boyut: 1.0
@@ -713,7 +713,7 @@ canavarlar:
     hiz: 3
     saldiri_araligi: 2.4
     menzil: 2.5
-    yeniden_dogma: 48
+    yeniden_dogma: 30
     gorunum: insansi
     renk: "#6a7a5a"
     boyut: 1.0
@@ -737,7 +737,7 @@ canavarlar:
     hiz: 5
     saldiri_araligi: 1.8
     menzil: 2.5
-    yeniden_dogma: 49
+    yeniden_dogma: 30
     gorunum: insansi
     renk: "#3a6a3a"
     boyut: 1.1
@@ -764,7 +764,7 @@ canavarlar:
     hiz: 4.5
     saldiri_araligi: 2.4
     menzil: 10
-    yeniden_dogma: 51
+    yeniden_dogma: 30
     gorunum: insansi
     renk: "#5a3a6a"
     boyut: 1.0
@@ -790,7 +790,7 @@ canavarlar:
     hiz: 5
     saldiri_araligi: 1.8
     menzil: 3
-    yeniden_dogma: 52
+    yeniden_dogma: 30
     gorunum: yilan
     ortam: su   # su kenarında doğar (lav.go)
     renk: "#2a5a6a"
@@ -815,7 +815,7 @@ canavarlar:
     hiz: 4
     saldiri_araligi: 2.4
     menzil: 3
-    yeniden_dogma: 54
+    yeniden_dogma: 30
     gorunum: dev
     renk: "#5a6a4a"
     boyut: 1.5
@@ -892,7 +892,7 @@ canavarlar:
     hiz: 6
     saldiri_araligi: 1.8
     menzil: 2.5
-    yeniden_dogma: 55
+    yeniden_dogma: 30
     gorunum: kus
     renk: "#6a4a3a"
     boyut: 1.0
@@ -916,7 +916,7 @@ canavarlar:
     hiz: 5
     saldiri_araligi: 1.8
     menzil: 2.5
-    yeniden_dogma: 58
+    yeniden_dogma: 30
     gorunum: bocek
     renk: "#c08a4a"
     boyut: 1.0
@@ -942,7 +942,7 @@ canavarlar:
     hiz: 5
     saldiri_araligi: 2.0
     menzil: 2.5
-    yeniden_dogma: 59
+    yeniden_dogma: 30
     gorunum: insansi
     renk: "#6a8a4a"
     boyut: 1.2
@@ -967,7 +967,7 @@ canavarlar:
     hiz: 5
     saldiri_araligi: 2.2
     menzil: 11
-    yeniden_dogma: 60
+    yeniden_dogma: 35
     gorunum: insansi
     renk: "#6a7a4a"
     boyut: 1.1
@@ -992,7 +992,7 @@ canavarlar:
     hiz: 4
     saldiri_araligi: 2.4
     menzil: 3.5
-    yeniden_dogma: 60
+    yeniden_dogma: 35
     gorunum: yilan
     renk: "#b08a5a"
     boyut: 1.6
@@ -1017,7 +1017,7 @@ canavarlar:
     hiz: 4.5
     saldiri_araligi: 2.4
     menzil: 11
-    yeniden_dogma: 60
+    yeniden_dogma: 35
     gorunum: insansi
     renk: "#7a4a6a"
     boyut: 1.1
@@ -1042,7 +1042,7 @@ canavarlar:
     hiz: 6
     saldiri_araligi: 1.6
     menzil: 2.5
-    yeniden_dogma: 60
+    yeniden_dogma: 35
     gorunum: kus
     renk: "#8a5a7a"
     boyut: 1.1
@@ -1119,7 +1119,7 @@ canavarlar:
     hiz: 5.5
     saldiri_araligi: 1.8
     menzil: 2.5
-    yeniden_dogma: 60
+    yeniden_dogma: 35
     gorunum: kurt
     renk: "#5a5550"
     boyut: 1.0
@@ -1144,7 +1144,7 @@ canavarlar:
     hiz: 4.5
     saldiri_araligi: 2.0
     menzil: 3
-    yeniden_dogma: 60
+    yeniden_dogma: 35
     gorunum: yilan
     ortam: lav   # lav kıyısında doğar (lav.go)
     renk: "#d0501a"
@@ -1170,7 +1170,7 @@ canavarlar:
     hiz: 5
     saldiri_araligi: 1.8
     menzil: 2.5
-    yeniden_dogma: 60
+    yeniden_dogma: 35
     gorunum: bocek
     renk: "#c8b830"
     boyut: 1.0
@@ -1195,7 +1195,7 @@ canavarlar:
     hiz: 3.5
     saldiri_araligi: 2.4
     menzil: 3
-    yeniden_dogma: 60
+    yeniden_dogma: 35
     gorunum: dev
     renk: "#2a2826"
     boyut: 1.5
@@ -1220,7 +1220,7 @@ canavarlar:
     hiz: 6.5
     saldiri_araligi: 1.6
     menzil: 2.5
-    yeniden_dogma: 60
+    yeniden_dogma: 35
     gorunum: kus
     renk: "#3a3236"
     boyut: 0.9
@@ -1245,7 +1245,7 @@ canavarlar:
     hiz: 4.5
     saldiri_araligi: 2.0
     menzil: 2.5
-    yeniden_dogma: 60
+    yeniden_dogma: 35
     gorunum: insansi
     renk: "#8a6a50"
     boyut: 1.1
@@ -1323,7 +1323,7 @@ canavarlar:
     hiz: 3.5
     saldiri_araligi: 2.4
     menzil: 3
-    yeniden_dogma: 60
+    yeniden_dogma: 35
     gorunum: dev
     ortam: lav   # lav kıyısında doğar (lav.go)
     renk: "#c04010"
@@ -1349,7 +1349,7 @@ canavarlar:
     hiz: 5
     saldiri_araligi: 1.8
     menzil: 2.5
-    yeniden_dogma: 60
+    yeniden_dogma: 35
     gorunum: bocek
     renk: "#1a1420"
     boyut: 1.1
@@ -1375,7 +1375,7 @@ canavarlar:
     hiz: 6
     saldiri_araligi: 1.7
     menzil: 2.5
-    yeniden_dogma: 60
+    yeniden_dogma: 35
     gorunum: kurt
     renk: "#6a1a10"
     boyut: 1.1
@@ -1400,7 +1400,7 @@ canavarlar:
     hiz: 4.5
     saldiri_araligi: 2.2
     menzil: 8
-    yeniden_dogma: 60
+    yeniden_dogma: 35
     gorunum: elemental
     renk: "#ff7a20"
     boyut: 1.2
@@ -1425,7 +1425,7 @@ canavarlar:
     hiz: 4.5
     saldiri_araligi: 2.4
     menzil: 11
-    yeniden_dogma: 60
+    yeniden_dogma: 35
     gorunum: insansi
     renk: "#5a4a5a"
     boyut: 1.0
@@ -1450,7 +1450,7 @@ canavarlar:
     hiz: 4
     saldiri_araligi: 2.4
     menzil: 3.5
-    yeniden_dogma: 60
+    yeniden_dogma: 35
     gorunum: yilan
     ortam: lav   # lav kıyısında doğar (lav.go)
     renk: "#e0501a"
@@ -1528,7 +1528,7 @@ canavarlar:
     hiz: 5
     saldiri_araligi: 2.2
     menzil: 11
-    yeniden_dogma: 60
+    yeniden_dogma: 35
     gorunum: insansi
     renk: "#4a1020"
     boyut: 1.1
@@ -1553,7 +1553,7 @@ canavarlar:
     hiz: 5.5
     saldiri_araligi: 2.0
     menzil: 8
-    yeniden_dogma: 60
+    yeniden_dogma: 35
     gorunum: elemental
     renk: "#ffb020"
     boyut: 1.1
@@ -1578,7 +1578,7 @@ canavarlar:
     hiz: 6.5
     saldiri_araligi: 1.6
     menzil: 2.5
-    yeniden_dogma: 60
+    yeniden_dogma: 35
     gorunum: kus
     renk: "#5a0a14"
     boyut: 1.2
@@ -1603,7 +1603,7 @@ canavarlar:
     hiz: 3.5
     saldiri_araligi: 2.6
     menzil: 3.5
-    yeniden_dogma: 60
+    yeniden_dogma: 35
     gorunum: dev
     renk: "#4a4440"
     boyut: 1.9
@@ -1681,7 +1681,7 @@ canavarlar:
     hiz: 5.5
     saldiri_araligi: 2.0
     menzil: 3
-    yeniden_dogma: 60
+    yeniden_dogma: 35
     gorunum: ejder
     renk: "#c03018"
     boyut: 1.3
@@ -1706,7 +1706,7 @@ canavarlar:
     hiz: 5
     saldiri_araligi: 2.0
     menzil: 2.5
-    yeniden_dogma: 60
+    yeniden_dogma: 35
     gorunum: insansi
     renk: "#7a2a14"
     boyut: 1.2
@@ -1731,7 +1731,7 @@ canavarlar:
     hiz: 4.5
     saldiri_araligi: 2.4
     menzil: 11
-    yeniden_dogma: 60
+    yeniden_dogma: 35
     gorunum: elemental
     renk: "#8a4aff"
     boyut: 1.1
@@ -1756,7 +1756,7 @@ canavarlar:
     hiz: 7
     saldiri_araligi: 1.6
     menzil: 2.5
-    yeniden_dogma: 60
+    yeniden_dogma: 35
     gorunum: kus
     renk: "#ff6a1a"
     boyut: 1.3
@@ -1781,7 +1781,7 @@ canavarlar:
     hiz: 3.5
     saldiri_araligi: 2.6
     menzil: 3.5
-    yeniden_dogma: 60
+    yeniden_dogma: 35
     gorunum: dev
     renk: "#3a2018"
     boyut: 2.2

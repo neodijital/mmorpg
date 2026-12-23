@@ -774,7 +774,7 @@ def monster_yaml(m, zone):
     st = mon_stats(lo)
     r = ROLE[rol]
     gold = [round(st["gold"][0] * r["gold"]), round(st["gold"][1] * r["gold"])]
-    respawn = {"normal": min(60, round(20 + 1.4 * lo)), "elit": 600, "bekci": 3600}[rol]
+    respawn = {"normal": min(30, round(20 + 1.4 * lo)) if lo <= 28 else 35, "elit": 600, "bekci": 3600}[rol]
     can, mana = potion(lo)
     parsomen = min(1.0, round(0.3 + 0.04 * (lo - 1), 2))
     drops = []
