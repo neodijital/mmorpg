@@ -36,12 +36,7 @@ func (w *World) bankFor(accountID int64, sinif string, saved []byte) *Inventory 
 }
 
 func (w *World) bankStateMsg(b *Inventory) *pb.Envelope {
-	st := &pb.BankState{Size: int32(len(b.Slots))}
-	for i, s := range b.Slots {
-		if s.ID != "" {
-			st.Items = append(st.Items, &pb.ItemStack{Slot: int32(i), ItemId: s.ID, Count: int32(s.Count), Plus: int32(s.Plus)})
-		}
-	}
+	st := &pb.BankState{Size: int32(len(b.Slots)), Items: b.stacksPB()}
 	return &pb.Envelope{Payload: &pb.Envelope_BankState{BankState: st}}
 }
 
@@ -189,6 +184,11 @@ func (w *World) transfer(src *Inventory, si int, dst *Inventory, di int, count i
 	if s.Wear > 0 && (src != dst || di < 0) {
 		return "Aşınmış eşya bankaya konamaz; önce çantandan tamir et."
 	}
+	if di < 0 && s.Until > 0 { // çıkarılmış kostüm bonusunu ve süresini korur
+		if di = dst.FreeSlot(); di < 0 {
+			return "Yer yok."
+		}
+	}
 	if di < 0 {
 		placed := dst.AddPlus(w.data, s.ID, count, s.Plus)
 		if placed == 0 {
@@ -203,7 +203,9 @@ func (w *World) transfer(src *Inventory, si int, dst *Inventory, di int, count i
 	d := dst.Slots[di]
 	switch {
 	case d.ID == "":
-		dst.Slots[di] = Slot{ID: s.ID, Count: count, Plus: s.Plus, Wear: s.Wear}
+		moved := s
+		moved.Count = count
+		dst.Slots[di] = moved
 		src.Take(si, count)
 	case d.ID == s.ID && d.Plus == 0 && s.Plus == 0 && it.Yigin > 1 && d.Count < it.Yigin:
 		n := min(count, it.Yigin-d.Count)

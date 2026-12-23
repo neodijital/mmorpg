@@ -9,6 +9,8 @@
 #   ayar.json (isteğe bağlı): {"don": [x, y, z] (derece, Blender ekseni, ölçeklemeden önce), "boy": m,
 #                              "ucgen": N, "doku": px, "kaydir": [x, y, z] (m, Blender ekseni, en son),
 #                              "pca": 1 (eğik eldiveni eksenlere oturt), "ayna": 1 (sol el/ayak geldiyse sağa çevir),
+#                              "esnet": [sx, sy, sz] (boydan sonra eksen eksen çarpan), "kanat": [x, oran] (başın
+#                              dışına taşan kanadın x'ten sonrası bu oranda kısalır),
 #                              "orta": eldivende elin ortasının dirsekten parmağa oranı (0,42)}
 # Blender ekseni: +Z yukarı, +Y karakterin önü (glTF'e -Z olarak çıkar), +X karakterin sağı.
 # Tripo Studio GLB'si +X'e bakar ve meshopt sıkıştırmalıdır: önce `gltf-transform copy`.
@@ -77,7 +79,12 @@ if TUR == 'cizme': piv = Vector((c.x, c.y, mn.z))
 elif TUR == 'eldiven': piv = Vector((mn.x + (mx.x - mn.x) * J.get('orta', 0.42), c.y, c.z))   # bilekten parmağa (uzun kolluklu eldivende büyük)
 else: piv = c
 sh = Vector(J.get('kaydir', (0, 0, 0)))
-for v in me.vertices: v.co = (v.co - piv) * k + sh
+es = J.get('esnet', (1, 1, 1))
+kx, kk = J.get('kanat', (9, 1))
+for v in me.vertices:
+    c_ = (v.co - piv) * k
+    if abs(c_.x) > kx: c_.x = math.copysign(kx + (abs(c_.x) - kx) * kk, c_.x)
+    v.co = Vector((c_.x * es[0], c_.y * es[1], c_.z * es[2])) + sh
 me.update()
 
 # Doku: modelin kendi renk dokusu, küçültülmüş; malzeme yalnız renk (toon stili oyunda kodla)

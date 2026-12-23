@@ -165,7 +165,20 @@ işaretleri takar ve önden/yandan çeker (işaretler yalnız bu testte var).
 - Model bacakları önlü arkalı (yürür gibi) gelirse iskelete oturmaz: istemde "both legs straight and side by side, both feet at the same depth",
   negatifte "walking, stride, one leg forward".
 
-## Kendi modeli olmayan kask, eldiven, çizme (0.185.0)
+## Süreli kostüm: Warie (0.184.0)
+- Çevik: `zirh_warie_cevik.glb` (14 bin üçgen; insan ve elf aynı modeli giyer, iskelet adları ortak) ve `kask_warie_cevik.glb` (8 bin üçgen).
+  Tripo text_to_model HD v3.1; kaynaklar `/mnt/project-files/kostum/kaynak/` (depoda değil).
+- Zırh: `tripo_karakter.py` (14000 üçgen, 1.85, `{"don_z":-90,"kopuk_esik":0}`) → `iskelet_aktar.py` (`68c95b6^:cevik_elf.glb`,
+  `eklemler/zirh_warie_cevik_insan.json`; `bas_disi`: yukarı uzanan omuz tüyleri başa bağlanmasın) → `zirh_yont.py` → `doku_ayrinti.py`.
+- Kask: `giyim_parca.py` `{"don":[0,0,90],"boy":0.3,"ucgen":8000}`; Tripo mavi verdi, renk dokusu griye çevrildi (mor taş kaldı).
+  Açık yüzlü ama yanakları kapalı: `CharacterGear.KapaliKask` saç ve kulağın örtülen yerini çizmez.
+- Mor taşlar `toon_ayrinti_govde.gdshaderinc` → `mucevher_guc` ile kendi ışığını verir (dokusunun adında `_warie_` geçen giyim).
+- Savaşçı, Büyücü, Sağlıkçı (0.186.0): aynı yol, `eklemler/zirh_warie_<sınıf>.json`; renk `warie_renk.py`, cübbelerde `zirh_yont.py --notr=0.6`.
+  Kasklar `don` [0,0,90], 8000 üçgen: sağlıkçı boy 0.3; büyücü tacı boy 0.3, `kaydir` z 0.09 (saçı örtmez, `KapaliKask`'ta yok);
+  savaşçı boy 0.55, `esnet` [1,0.88,0.85], `kanat` [0.105,0.55] (kabartması esnetilmemiş kopyadan pişti: `zirh_yont.py` esnemiş kaskı kaynakla eşleyemez).
+- Büyücüde bone heat `voxel` 0.02'de hiç tutmadı (eller bacağa uzuyordu), 0.012'de tuttu; `iskelet_aktar.py` artık UYARI yazar.
+
+## Kendi modeli olmayan kask, eldiven, çizme (0.187.0)
 - `kask_altin`, `eldiven_mithril`, `cizme_valor`... gibi 51 eşyanın .glb'si yoktur; eskiden yalnız aynı setin zırhıyla görünürdü.
   `CharacterGear.OduncTak` parçayı setin tam zırhından (`zirh_<set>_<sınıf>_<ırk>`) keser ve ayrı parça olarak takar: her zırhla ve
   zırhsız görünür. Ödünç kask başın tamamıdır (yüz setin modelinden gelir), karakterin kendi başı çizilmez.

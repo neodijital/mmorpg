@@ -448,7 +448,7 @@ public static class GameDB
         {
             var b = new List<string>();
             foreach (var k in CostumeBonuses) b.Add(CostumeBonusText(it.Costume, k));
-            stats.Add("Birini seç: " + string.Join(" · ", b));
+            stats.Add("Bonusu (biri seçilir): " + string.Join(" · ", b));
         }
         foreach (var st in stats) sb.Append($"[color={Good}]• {st}[/color]\n");
         if (it.Bound) sb.Append($"[color={Dim}]Karakterine bağlı: takas edilemez, satılamaz.[/color]\n");
@@ -466,22 +466,34 @@ public static class GameDB
     /// Seçilebilen bonuslar, düğme sırasıyla.
     public static readonly string[] CostumeBonuses = { "can", "defans", "atak" };
 
-    /// "Can +200": bonusun bu karakterin seviyesindeki değeri (can ve defans seviyeyle orantılı).
+    /// "Can +200": bonusun yazısı (her seviyede aynı).
     public static string CostumeBonusText(CostumeDef c, string bonus)
     {
-        int Olcek(int v)
-        {
-            int lv = Me.Level;
-            return lv <= 0 || c.FullLevel <= 0 || lv >= c.FullLevel ? v
-                : (int)System.Math.Round(v * (double)lv / c.FullLevel, System.MidpointRounding.AwayFromZero);
-        }
         return bonus switch
         {
-            "can" => $"Can +{Olcek(c.Hp)}",
-            "defans" => $"Defans +{Olcek(c.Armor)}",
+            "can" => $"Can +{c.Hp}",
+            "defans" => $"Defans +{c.Armor}",
             "atak" => $"Atak +%{(c.AttackPermille / 10f).ToString("0.#", new System.Globalization.CultureInfo("tr-TR"))}",
             _ => "",
         };
+    }
+
+    /// Bonusu seçilmiş kostümün bilgi satırları (üstünde ya da çıkarılmış hâlde çantada, bankada).
+    public static string CostumeStateText(string itemId, string bonus, long expiresMs)
+    {
+        var def = Item(itemId)?.Costume;
+        var until = System.DateTimeOffset.FromUnixTimeMilliseconds(expiresMs).ToLocalTime();
+        return $"[color=#7ee07e]Seçilen bonus: {(def == null ? "" : CostumeBonusText(def, bonus))}[/color]\n" +
+               $"[color=#ffd27a]Son aktif: {UntilText(until)}[/color]";
+    }
+
+    /// Çantada ya da bankada duran çıkarılmış kostümün bilgi satırları; başka eşyada null (kart kendi alt satırını yazar).
+    public static string StoredCostumeText(IEnumerable<ItemStack> items, int slot)
+    {
+        if (items != null)
+            foreach (var st in items)
+                if (st.Slot == slot) return st.ExpiresMs > 0 ? CostumeStateText(st.ItemId, st.Bonus, st.ExpiresMs) : null;
+        return null;
     }
 
     /// Üstündeki kostüm (bu yuvadaki); yoksa null.

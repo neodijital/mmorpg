@@ -827,6 +827,8 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 		w.handlePartyLeader(p, m.PartyLeaderReq)
 	case *pb.Envelope_CostumeHideReq:
 		w.handleCostumeHide(p, m.CostumeHideReq)
+	case *pb.Envelope_CostumeRemoveReq:
+		w.handleCostumeRemove(p, m.CostumeRemoveReq)
 	case *pb.Envelope_MountToggleReq:
 		w.handleMountToggle(p, m.MountToggleReq)
 	case *pb.Envelope_DuelInfoReq:
