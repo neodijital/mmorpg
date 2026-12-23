@@ -29,7 +29,8 @@
     "ad": "Kızıl Kanyon", "gok_renk": "#fff4e8", "gok_doygunluk": 0.9, "gok_pus": 0.35, "ufuk": "#d8b796",
     "ortam_alt": "#7a5040", "sis": "#c4a183", "sis_yogunluk": 0.0024, "sis_yukseklik": -3.0,
     "sis_yukseklik_yogunluk": 0.015, "sis_gunes": 0.3, "gunes": "#ffcf96", "gunes_guc": 3.6, "gunes_yukseklik": 26,
-    "doygunluk": 0.8, "gunes_yon": -70, "parcacik": [{"tur": "toz", "pay": 1}]
+    "doygunluk": 0.8, "gunes_yon": -70,
+    "cimen": {"renk": "#857a5c", "kuru": "#b3a282", "siklik": 0.45, "boy": 0.9}, "parcacik": [{"tur": "toz", "pay": 1}]
   },
   "5": {
     "ad": "Er Meydanı", "gok_pus": 0.35, "ufuk": "#cdbda4", "ortam_alt": "#6a5a44", "sis": "#b5a78f",
@@ -41,6 +42,7 @@
     "ufuk": "#80736c", "ortam_alt": "#54463e", "sis": "#766b66", "sis_yogunluk": 0.0042, "sis_yukseklik": 0.0,
     "sis_yukseklik_yogunluk": 0.012, "sis_gunes": 0.35, "gunes": "#ffcaa2", "gunes_guc": 3.0, "gunes_yukseklik": 32,
     "gunes_yon": -45, "ortam_guc": 1.0, "doygunluk": 0.65,
+    "cimen": {"renk": "#5a544f", "kuru": "#8f867e", "siklik": 0.4, "boy": 0.75},
     "parcacik": [{"tur": "kul", "pay": 0.65}, {"tur": "kivilcim", "pay": 0.35}]
   },
   "7": {
