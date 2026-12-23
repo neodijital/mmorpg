@@ -397,6 +397,14 @@ const (
 // IsBow: eşya yay mı (nil değilse).
 func (it *Item) IsBow() bool { return it != nil && it.SilahTuru == WeaponBow }
 
+// HPPerLevel: sınıfın seviye başına canı; weapon takılı ve stat şartı tutan silah (yoksa nil).
+func (c *Class) HPPerLevel(weapon *Item) int32 {
+	if c.HancerHPSeviyeBasi > 0 && weapon != nil && !weapon.IsBow() {
+		return c.HancerHPSeviyeBasi
+	}
+	return c.HPSeviyeBasi
+}
+
 // PvpMult: öbür ırktan oyuncuya vuruşta skill'in çarpanı (pvp_carpan yazılmamışsa carpan).
 func (s *Skill) PvpMult() float64 {
 	if s.PvpCarpan > 0 {
@@ -590,8 +598,10 @@ type Class struct {
 	SeviyeBasi     Stats   `yaml:"seviye_basi"`
 	HP             int32   `yaml:"hp"`
 	HPSeviyeBasi   int32   `yaml:"hp_seviye_basi"`
-	MP             int32   `yaml:"mp"`
-	MPSeviyeBasi   int32   `yaml:"mp_seviye_basi"`
+	// HancerHPSeviyeBasi: hançer (yay dışındaki silah) takılıyken hp_seviye_basi yerine geçer (0 = yok; Çevik 31).
+	HancerHPSeviyeBasi int32 `yaml:"hancer_hp_seviye_basi"`
+	MP                 int32 `yaml:"mp"`
+	MPSeviyeBasi       int32 `yaml:"mp_seviye_basi"`
 	// ZirhCarpani: eşyadan ve Dayanıklılık'tan gelen zırhın sınıf çarpanı (0 = 1; Çevik 1.10). Buff'ın düz
 	// Defans'ı buna girmez.
 	ZirhCarpani float64 `yaml:"zirh_carpani"`
@@ -1787,6 +1797,9 @@ func Load(dir string) (*Data, error) {
 		}
 		if c.HP <= 0 {
 			bad("siniflar.yaml: %s: hp 0'dan büyük olmalı", c.Kod)
+		}
+		if c.HancerHPSeviyeBasi < 0 {
+			bad("siniflar.yaml: %s: hancer_hp_seviye_basi eksi olamaz", c.Kod)
 		}
 		if c.ZirhCarpani < 0 || c.ZirhBuyuDirenci < 0 {
 			bad("siniflar.yaml: %s: zirh_carpani ve zirh_buyu_direnci eksi olamaz", c.Kod)

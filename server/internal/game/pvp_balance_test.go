@@ -391,7 +391,7 @@ func TestRogueArmorMultiplier(t *testing.T) {
 	if want := int32(math.Round(float64(base) * 1.1)); with != want {
 		t.Fatalf("Çevik zırhı %d × 1,10 = %d olmalı: %d", base, want, with)
 	}
-	if lv := w.data.Classes[pb.CharacterClass_CLASS_ROGUE]; p.MaxHP != lv.HP+59*19+p.dv.Stats.Day*w.data.HPDayaniklilik {
-		t.Fatalf("Çevik canı seviye başı 19: %d", p.MaxHP)
+	if lv := w.data.Classes[pb.CharacterClass_CLASS_ROGUE]; p.MaxHP != lv.HP+59*31+p.dv.Stats.Day*w.data.HPDayaniklilik {
+		t.Fatalf("hançerli Çevik canı seviye başı 31: %d", p.MaxHP)
 	}
 }

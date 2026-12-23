@@ -66,7 +66,8 @@ func computeDerived(d *gamedata.Data, class pb.CharacterClass, level int32, allo
 	own := d.BaseStats(class, level).Add(alloc) // karakterin kendi statı: stat şartı buna bakar
 	st := own
 	var weaponAtk, gearArmor int32
-	var worn []string // giyili eşya kodları (set sayımı)
+	var worn []string         // giyili eşya kodları (set sayımı)
+	var weapon *gamedata.Item // takılı ve şartı tutan silah
 	var r derived
 	// Saldırıyı büyüten stat: takılı silahın stat şartının statı (Güç şartlı topuz Güç'le), silahsızken ya da silah
 	// şartı tutmuyorken sınıfın ana statı.
@@ -79,8 +80,11 @@ func computeDerived(d *gamedata.Data, class pb.CharacterClass, level int32, allo
 				worn = append(worn, it.Kod) // set parçası olarak yine sayılır
 				continue
 			}
-			if it.IsWeapon() && it.Req.Stat != "" {
-				scale = it.Req.Stat
+			if it.IsWeapon() {
+				weapon = it
+				if it.Req.Stat != "" {
+					scale = it.Req.Stat
+				}
 			}
 			worn = append(worn, it.Kod)
 			if it.IsAccessory() {
@@ -123,7 +127,7 @@ func computeDerived(d *gamedata.Data, class pb.CharacterClass, level int32, allo
 		st.Day = int32(math.Round(float64(st.Day) * vitMul))
 	}
 	r.Stats = st
-	r.MaxHP = max(1, cl.HP+(level-1)*cl.HPSeviyeBasi+st.Day*d.HPDayaniklilik+mods.hpAdd)
+	r.MaxHP = max(1, cl.HP+(level-1)*cl.HPPerLevel(weapon)+st.Day*d.HPDayaniklilik+mods.hpAdd)
 	r.MaxMP = max(0, cl.MP+(level-1)*cl.MPSeviyeBasi+st.Zeka*d.MPZeka)
 	r.Attack = max(1, weaponAtk+int32(math.Round(float64(st.Get(scale))*dv.AnaOzellikCarpani)))
 	r.HealPower = max(1, weaponAtk+int32(math.Round(float64(st.Zeka)*d.Genel.Sifa.ZekaCarpani)))
