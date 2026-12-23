@@ -21,7 +21,8 @@ siniflar:
     seviye_basi: { guc: 1, cev: 1, zeka: 0, day: 1 }  # Yavuz 18.12.2026 (önce 2/1/0/2)
     hp: 160
     # Yavuz ilkesi 19.12.2026: en yüksek can ve savunma Savaşçı'da olur (16 ile 60. seviyede canı Çevik'in altındaydı).
-    hp_seviye_basi: 24   # Claude önerisi 19.12.2026, iç testte ayarlanacak (17.12'de 16, ondan önce 22)
+    # Yavuz kararı 23.12.2026: canı Knight Online'daki gibi Büyücü'nün ~%150'si (60. sv, Göksel +7, Can SC ile 4856 → 5918; Büyücü 3957).
+    hp_seviye_basi: 42   # önce 24 (19.12.2026), 16 (17.12.2026)
     zirh_carpani: 1.15   # Claude önerisi 19.12.2026, iç testte ayarlanacak: eşya + Dayanıklılık zırhına %15 (ağır zırh)
     zirh_buyu_direnci: 0.10  # Claude önerisi 19.12.2026 (Yavuz onayı: dene): zırhın %10'u alev, buz ve yıldırım direncine eklenir
     mp: 40
