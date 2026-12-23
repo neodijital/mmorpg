@@ -867,6 +867,21 @@ type Drop struct {
 	Sans  float64 `yaml:"sans"` // yüzde
 }
 
+// Ofke: dövüş SonraSn saniyeyi aşınca bossun saldırısı Artis kadar artar; sonra her HerSn saniyede bir bu kadar daha.
+type Ofke struct {
+	SonraSn float64 `yaml:"sonra_sn"`
+	HerSn   float64 `yaml:"her_sn"`
+	Artis   float64 `yaml:"artis"`
+}
+
+// Mul: dövüşün sec. saniyesinde saldırı çarpanı.
+func (o *Ofke) Mul(sec float64) float64 {
+	if o == nil || sec < o.SonraSn {
+		return 1
+	}
+	return 1 + o.Artis*(1+math.Floor((sec-o.SonraSn)/o.HerSn))
+}
+
 // KesinDrop, bossun her ölüşünde kesin düşen eşya.
 type KesinDrop struct {
 	Esya string `yaml:"esya"`
@@ -906,6 +921,7 @@ type Monster struct {
 	Renk           string     `yaml:"renk"`
 	Boyut          float32    `yaml:"boyut"`
 	Boss           bool       `yaml:"boss"`
+	Ofke           *Ofke      `yaml:"ofke"`  // yalnız boss: dövüş uzayınca saldırısı artar
 	Bekci          bool       `yaml:"bekci"` // bölge bekçisi: genel.yaml → bekci dilimlerinde çıkar (13.7)
 	// Ortam: yaşadığı zemin (lav.go). "" = sıradan (lavda ve suda doğmaz, oraya dolaşmaz); "lav" = lav kıyısında doğar,
 	// lavda durabilir; "su" = su kenarında doğar, suda durabilir (bataklık birikintileri).
@@ -1981,6 +1997,9 @@ func Load(dir string) (*Data, error) {
 			if dr.Sans <= 0 || dr.Sans > 100 {
 				bad("canavarlar.yaml: %s: %s şansı 0 ile 100 arasında olmalı (yüzde)", m.Kod, name)
 			}
+		}
+		if o := m.Ofke; o != nil && (!m.Boss || o.SonraSn <= 0 || o.HerSn <= 0 || o.Artis <= 0) {
+			bad("canavarlar.yaml: %s: ofke yalnız bossta olur; sonra_sn, her_sn ve artis 0'dan büyük olmalı", m.Kod)
 		}
 		if m.Bekci && m.Boss {
 			bad("canavarlar.yaml: %s: bir canavar hem boss hem bekci olamaz", m.Kod)

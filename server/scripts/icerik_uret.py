@@ -645,6 +645,8 @@ BOSSES = [
      [("dev_can_iksiri", 5), ("yuksek_parsomen", 2), ("dev_mana_iksiri", 3)],
      [("unique_efsane_3", 60), ("unique_efsane_2", 30), ("unique_efsane_1", 10)], 15, 35),
 ]
+# DİKKAT: canavarlar.yaml'daki boss canı, saldırısı, hızı ve öfkesi 23.12.2026'da elle ayarlandı (3-4 kişilik
+# gruba göre, BOSS_SIM ölçümü); bu çarpanlar eski, tek kişilik değerleri üretir.
 BOSS_MUL = dict(hp=8, saldiri=1.4, zirh=1.3, xp=8, gold=10)
 
 

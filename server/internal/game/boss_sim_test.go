@@ -1,0 +1,251 @@
+package game
+
+import (
+	"fmt"
+	"math"
+	"os"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"mmo/internal/gamedata"
+	"mmo/internal/pb"
+)
+
+// Harita bossu ölçümü (Yavuz isteği 23.12.2026: boss tek oyuncuyla kesilemesin, 3-4 kişi çabalayarak kessin).
+// Gerçek zamanlı; yalnız BOSS_SIM=1 ile:
+//
+//	BOSS_SIM=1 go test -run TestBossSim -v -timeout 40m ./internal/game
+//
+// BOSS_SIM_BOSS: boss kodları (virgülle; varsayılan hepsi). BOSS_SIM_TEKRAR: varsayılan 3.
+// Tek oyuncu bilerek güçlüdür: bossun haritasının en üst seviyesinde (en çok boss + 8), eşya +5, en iyi iksir, bütün SC'ler. Grup bossun
+// 3 seviye üstü (en çok 60), eşya +3; bir kez SC'li, bir kez SC'siz ölçülür. Botlar gerçek oyuncunun skill, menzil,
+// bekleme ve MP denetimlerinden geçer; bossun yapay zekâsı gerçektir. Büyücü ve Okçu menzilinden vurur, kaçmaz.
+
+type bossSimResult struct {
+	secs    float64 // boss kaç saniyede öldü; -1 = kesilemedi
+	dead    int     // ölen oyuncu
+	el      float64 // dövüşün süresi
+	hpLeft  float64 // bossta kalan can oranı (kesilemediyse, son bir an önceki)
+	potions int     // içilen iksir
+}
+
+func bossFight(t *testing.T, kod string, team []botBuild, lvl int32, plus int, buff bool) bossSimResult {
+	w := testWorld()
+	w.cfg.MaxPlayers = 50
+	cfg := &w.data.Genel.GM.TestBotlari
+	cfg.Acik, cfg.Buff, cfg.EsyaSeviyesi, cfg.Arti, cfg.Iksir, cfg.DirilmeSn = true, buff, lvl, plus, 1000, 1e6
+	const bx, bz = 600, 600
+	gm := pvpPlayer(t, w, 1, "GM", 1, 60, 300, 300)
+	var ps []*Player
+	for i, bb := range team {
+		ps = append(ps, w.spawnBuildBot(gm, true, i, bb, pb.Faction_FACTION_FIRST, lvl, bx-8, bz+float32(i), i, len(team)))
+	}
+	w.testBots = nil // yapay zekâsını bu test sürer
+	boss := testMonster(w, kod, bx, bz)
+	reach := func(p *Player) float32 {
+		if r := float32(w.meleeRange(p)); r > 3 {
+			return r * 0.8
+		}
+		return 1.5
+	}
+	count := func() (n int) {
+		for _, p := range ps {
+			n += int(p.inv.Count(p.bot.hpPotion))
+		}
+		return
+	}
+	pot0 := count()
+	start := time.Now()
+	left := 1.0
+	res := func(secs float64) bossSimResult {
+		dead := 0
+		for _, p := range ps {
+			if p.Dead {
+				dead++
+			}
+		}
+		return bossSimResult{secs: secs, dead: dead, el: time.Since(start).Seconds(), hpLeft: left, potions: pot0 - count()}
+	}
+	for n := 0; time.Since(start) < 12*time.Minute; n++ {
+		time.Sleep(100 * time.Millisecond)
+		now := time.Now()
+		alive := 0
+		for k, p := range ps {
+			if p.Dead {
+				continue
+			}
+			alive++
+			if k > 0 && n < 10 { // önce ilk oyuncu (tank) çeksin
+				continue
+			}
+			if !within(p.X, p.Z, boss.X, boss.Z, reach(p)+1) {
+				a := float64(k) * math.Pi / 2
+				w.teleport(p, boss.X+reach(p)*float32(math.Cos(a)), boss.Z+reach(p)*float32(math.Sin(a)))
+			}
+			if p.target != boss.ID {
+				w.handleAttack(p, &pb.AttackRequest{TargetId: boss.ID})
+			}
+			w.botPotions(p, now)
+			w.bossBotCast(p, ps, boss, now)
+		}
+		if alive == 0 {
+			return res(-1)
+		}
+		w.doTick()
+		if boss.Dead {
+			return res(time.Since(start).Seconds())
+		}
+		if boss.state == mChase {
+			left = float64(boss.HP) / float64(boss.MaxHP)
+		}
+	}
+	return res(-1)
+}
+
+// bossBotCast: canı %60'ın altındaki en zayıf dosta şifa; yoksa hazır olan en güçlü hasar skill'i ya da eksik güçlendirme.
+func (w *World) bossBotCast(p *Player, ps []*Player, boss *Monster, now time.Time) {
+	if now.Before(p.gcdUntil) {
+		return
+	}
+	var weak *Player
+	for _, o := range ps {
+		if !o.Dead && float64(o.HP) < float64(o.MaxHP)*0.6 && (weak == nil || float64(o.HP)/float64(o.MaxHP) < float64(weak.HP)/float64(weak.MaxHP)) {
+			weak = o
+		}
+	}
+	for _, sk := range p.bot.skills {
+		if weak != nil && sk.Tur == gamedata.SkillHeal && w.skillReady(p, sk, now) {
+			w.castBot(p, sk, weak.ID, nil)
+			return
+		}
+	}
+	for _, sk := range p.bot.skills {
+		if !w.skillReady(p, sk, now) || sk.Hareket != "" || sk.BuffBozma {
+			continue
+		}
+		switch sk.Tur {
+		case gamedata.SkillDamage, gamedata.SkillDebuff:
+			var pt *pb.Vec2
+			if sk.Alan == gamedata.AreaGround {
+				pt = &pb.Vec2{X: boss.X, Z: boss.Z}
+			}
+			w.castBot(p, sk, boss.ID, pt)
+			return
+		case gamedata.SkillBuff:
+			if sk.Temizle || slices.ContainsFunc(sk.Etkiler, func(e gamedata.SkillEffect) bool {
+				return e.Tur == gamedata.FxInvisible || gamedata.BuffGroup(e.Tur) != "" || p.fx.has(e.Tur, now)
+			}) {
+				continue
+			}
+			w.castBot(p, sk, p.ID, nil)
+			return
+		}
+	}
+}
+
+// bossSoloLevel: tek oyuncunun ölçüldüğü seviye: bossun haritasının bandının üst ucu, en çok boss + 8.
+func bossSoloLevel(d *gamedata.Data, kod string) int32 {
+	lvl := d.Monsters[kod].Seviye.Min + 8
+	for _, b := range d.Bosses {
+		if b.Canavar == kod {
+			if h := d.MapAt(b.X, b.Z); h != nil && h.Seviye.Max > 0 {
+				lvl = min(lvl, h.Seviye.Max)
+			}
+		}
+	}
+	return lvl
+}
+
+func TestBossSim(t *testing.T) {
+	if os.Getenv("BOSS_SIM") == "" {
+		t.Skip("BOSS_SIM=1 ile çalışır (gerçek zamanlı, uzun)")
+	}
+	d := loadTestData()
+	kods := []string{"demir_tulpar", "sahmeran", "tepegoz", "kara_cam_kolosu", "lav_titani", "kul_ejderi"}
+	if v := os.Getenv("BOSS_SIM_BOSS"); v != "" {
+		kods = strings.Split(v, ",")
+	}
+	rep := 3
+	if n, err := strconv.Atoi(os.Getenv("BOSS_SIM_TEKRAR")); err == nil && n > 0 {
+		rep = n
+	}
+	S, C, B, H := botBuilds[0], botBuilds[1], botBuilds[3], botBuilds[4]
+	type run struct {
+		name string
+		team []botBuild
+		solo bool
+		buff bool
+	}
+	var runs []run
+	for _, bb := range botBuilds {
+		runs = append(runs, run{"tek " + buildName(d, bb), []botBuild{bb}, true, true})
+	}
+	for _, buff := range []bool{true, false} {
+		sc := " SC'siz"
+		if buff {
+			sc = " SC'li"
+		}
+		runs = append(runs,
+			run{"2 kişi SH" + sc, []botBuild{S, H}, false, buff},
+			run{"3 kişi SCH" + sc, []botBuild{S, C, H}, false, buff},
+			run{"3 kişi SCB" + sc, []botBuild{S, C, B}, false, buff},
+			run{"4 kişi SCBH" + sc, []botBuild{S, C, B, H}, false, buff},
+			run{"4 kişi SSCB" + sc, []botBuild{S, S, C, B}, false, buff})
+	}
+	out := make([][][]bossSimResult, len(kods))
+	var mu sync.Mutex
+	var wg sync.WaitGroup
+	for ki, kod := range kods {
+		out[ki] = make([][]bossSimResult, len(runs))
+		for ri, r := range runs {
+			lvl, plus := d.Monsters[kod].Seviye.Min+3, 3
+			if r.solo {
+				lvl, plus = bossSoloLevel(d, kod), 5
+			}
+			lvl = min(lvl, d.MaxLevel)
+			for range rep {
+				wg.Add(1)
+				go func() {
+					defer wg.Done()
+					x := bossFight(t, kod, r.team, lvl, plus, r.buff)
+					mu.Lock()
+					out[ki][ri] = append(out[ki][ri], x)
+					mu.Unlock()
+				}()
+			}
+		}
+	}
+	wg.Wait()
+	for ki, kod := range kods {
+		m := d.Monsters[kod]
+		var sb strings.Builder
+		fmt.Fprintf(&sb, "\n%s: sv %d, can %d, saldırı %d, zırh %d", m.Ad, m.Seviye.Min, m.HP, m.Saldiri, m.Zirh)
+		for ri, r := range runs {
+			win, secs, dead, left, el, pot := 0, 0.0, 0, 0.0, 0.0, 0
+			for _, x := range out[ki][ri] {
+				if x.secs >= 0 {
+					win++
+					secs += x.secs
+					dead += x.dead
+				} else {
+					left += x.hpLeft
+					el += x.el
+				}
+				pot += x.potions
+			}
+			fmt.Fprintf(&sb, "\n  %-24s kesti %d/%d", r.name, win, rep)
+			if win > 0 {
+				fmt.Fprintf(&sb, " · %.0f sn · ölen ort. %.1f", secs/float64(win), float64(dead)/float64(win))
+			}
+			if win < rep {
+				fmt.Fprintf(&sb, " · kesemeyen %.0f sn'de öldü, bossta kalan can %%%.0f", el/float64(rep-win), 100*left/float64(rep-win))
+			}
+			fmt.Fprintf(&sb, " · iksir %d", pot/rep)
+		}
+		t.Log(sb.String())
+	}
+}
