@@ -1,9 +1,10 @@
 // Bölge zemininin (zemin.gdshader) rengi ve maskeleri (piksel başına). Bir maske ya da renk değişecekse burada değiştir.
 //
-// İçeren dosya önce ZTEX(s, uv) makrosunu tanımlar (zemin.gdshader: texture(s, uv)).
+// İçeren dosya önce ZTEX(s, uv) (renk dokusu) ve NTEX(s, uv) (gürültü) makrolarını tanımlar: zemin.gdshader ikisinde de
+// texture(s, uv), zemin_uzak.gdshader renkte dokunun en küçük kademesi.
 // Normal haritası gibi yalnız pikselde anlamlı okumalar buraya girmez (vertex'te okunmaz).
 //
-// Piksel başına doku okuması (zemin, renk dokuları; normaller zemin.gdshader'da): düz zeminde 6; yol, omuz ya da meydanda 7; kaya yamacında +2.
+// Piksel başına doku okuması (zemin, renk dokuları; normaller zemin.gdshader'da): düz zeminde 4-6; yol, omuz ya da meydanda 7; kaya yamacında +1-2.
 // Yol ve meydan dokusu yalnız kendi bandında okunur.
 
 #include "res://Doga/arazi_ortak.gdshaderinc"
@@ -106,11 +107,20 @@ float kale_yolu(vec2 p, float wob, float hw) {
 	return min(d, length((k - vec2(63.0, 0.0)) * vec2(1.0, 0.8)) - 9.0 + hw);
 }
 
+// Kaya dokusunun yandan yansıtılan payı (0: üstten, 1: yandan) ve yandakinin x yüzü payı. zemin.gdshader normali de bunlarla.
+float kaya_yan(vec3 n) {
+	return smoothstep(0.18, 0.48, 1.0 - n.y);
+}
+
+float kaya_x(vec3 n) {
+	return smoothstep(-0.18, 0.18, abs(n.x) - abs(n.z));
+}
+
 ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm) {
 	ZeminOrnek z;
-	float nBig = ZTEX(noise_tex, p * 0.0035).r;           // ~285 m'lik lekeler
-	float nMid = ZTEX(noise_tex, p * 0.013 + 0.31).r;     // ~75 m
-	float nSmall = ZTEX(noise_tex, p * 0.06 + 0.77).r;    // ~16 m
+	float nBig = NTEX(noise_tex, p * 0.0035).r;           // ~285 m'lik lekeler
+	float nMid = NTEX(noise_tex, p * 0.013 + 0.31).r;     // ~75 m
+	float nSmall = NTEX(noise_tex, p * 0.06 + 0.77).r;    // ~16 m
 	z.n_small = nSmall;
 	z.n_mid = nMid;
 	z.m_kaya = 0.0;
@@ -126,15 +136,20 @@ ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm) {
 	z.islak = 0.0;
 
 	// Ana doku: iki farklı açı/ölçekte okuyup karıştır (tekrar deseni kaybolur).
-	vec3 a1 = ZTEX(tex_a, p / tile_a).rgb;
-	vec3 a2 = ZTEX(tex_a, zemin_rot(p, 0.9) / (tile_a * 1.37) + 0.5).rgb;
+	// Ağırlığı sıfır olan örnek okunmaz (0,3'ün altında ve 0,7'nin üstünde tek okuma).
 	z.w_a2 = smoothstep(0.3, 0.7, nMid);
-	vec3 col = mix(a1, a2, z.w_a2);
+	vec3 col = vec3(0.0);
+	if (z.w_a2 < 0.999) col = ZTEX(tex_a, p / tile_a).rgb * (1.0 - z.w_a2);
+	if (z.w_a2 > 0.001) col += ZTEX(tex_a, zemin_rot(p, 0.9) / (tile_a * 1.37) + 0.5).rgb * z.w_a2;
 
 	// İkinci doku lekeleri.
-	vec3 b = ZTEX(tex_b, zemin_rot(p, -0.5) / tile_b).rgb;
+	// Lekeye uzak yerde (parlaklık farkı 0,16'yı aşamaz) ve yolun omzu dışında ikinci doku hiç okunmaz.
+	float leke = nBig * 0.65 + nSmall * 0.35;
+	vec3 b = vec3(0.0);
+	bool bOku = leke > 1.0 - b_amount - 0.21;
+	if (bOku) b = ZTEX(tex_b, zemin_rot(p, -0.5) / tile_b).rgb;
 	// Kenar dokuların parlaklığına göre kırpılır: b'nin taşı/yaprağı çimenin arasından çıkar, bulanık geçiş kalmaz.
-	float mb = smoothstep(1.0 - b_amount - 0.05, 1.0 - b_amount + 0.05, nBig * 0.65 + nSmall * 0.35 + (luma(b) - luma(col)) * 0.16);
+	float mb = bOku ? smoothstep(1.0 - b_amount - 0.05, 1.0 - b_amount + 0.05, leke + (luma(b) - luma(col)) * 0.16) : 0.0;
 	col = mix(col, b, mb);
 	z.m_b = mb;
 
@@ -152,10 +167,21 @@ ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm) {
 		mr = smoothstep(0.25, 0.75, mr + (nSmall - 0.5) * 0.3);
 		z.m_kaya = mr;
 		if (mr > 0.001) {
-			vec2 uvSide = abs(wnorm.x) > abs(wnorm.z) ? vec2(p.y, wy) : vec2(p.x, wy);
-			vec3 rTop = ZTEX(tex_rock, p / tile_rock).rgb;
-			vec3 rSide = ZTEX(tex_rock, uvSide / tile_rock).rgb;
-			vec3 rc = mix(rTop, rSide, smoothstep(0.35, 0.75, 1.0 - wnorm.y)) * rock_tint;
+			// Dik yüzde yandan yansıtma. 45 dereceye bakan yüzde iki yan (x ve z) karışır: tek yandan yansıtınca doku
+			// çizgi çizgi uzuyor, yan değişince dikiş görünüyordu. Ağırlığı sıfır olan yön okunmaz (çoğu piksel 1 okuma).
+			float yan = kaya_yan(wnorm);
+			vec3 rc = vec3(0.0);
+			if (yan < 0.99) rc = ZTEX(tex_rock, p / tile_rock).rgb;
+			if (yan > 0.01) {
+				float wx = kaya_x(wnorm);
+				vec3 rs = vec3(0.0);
+				if (wx > 0.01) rs += ZTEX(tex_rock, vec2(p.y, wy) / tile_rock).rgb * wx;
+				if (wx < 0.99) rs += ZTEX(tex_rock, vec2(p.x, wy) / tile_rock).rgb * (1.0 - wx);
+				rc = mix(rc, rs, yan);
+			}
+			// Katman ve leke: yamaç boyunca yatay şeritler ve oluklarda koyulaşan kaya (doku okumadan).
+			float serit = vnoise(vec2(wy * 0.22 + nMid * 5.0, (p.x + p.y) * 0.012));
+			rc *= rock_tint * (0.72 + 0.34 * serit + 0.24 * nSmall);
 			col = mix(col, rc, mr);
 		}
 	}
@@ -227,6 +253,7 @@ ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm) {
 		float dd = d - (nSmall - 0.5) * 1.6 - (fn - 0.5) * 1.4;
 		// Yol dokusu yalnız yolda ve omuzda okunur (bant dışında bütün harita 1 okuma kazanır).
 		if (dd < hw + path_shoulder + 0.8) {
+			if (!bOku) b = ZTEX(tex_b, zemin_rot(p, -0.5) / tile_b).rgb;   // omuzun toprağı
 			vec3 pt = ZTEX(tex_path, p / tile_path).rgb;
 			float pl = luma(pt);
 			// Yolun kendisi: kenarda dokunun açık taşları dışarı taşar, koyu yerleri çimene/toprağa karışır.

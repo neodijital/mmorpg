@@ -16,7 +16,7 @@ using System.Threading.Tasks;
 using Godot;
 using Mmo.Net.Proto;
 
-public sealed class TerrainMap
+public sealed partial class TerrainMap
 {
     public const double CellSize = 2.0;
     public const double DefMaxSlope = 1.0;
@@ -309,6 +309,7 @@ public sealed class TerrainMap
         MeshN = mn;
         MeshH = mh;
         _blocked = blocked;
+        if (_hmRaw == null) DagKabartma();   // yalnız görüntü, yalnız yürünmez yerde (DagBicimi.cs)
     }
 
     public bool Ready => _blocked != null;
@@ -415,50 +416,88 @@ public sealed class TerrainMap
         int quads = MeshN - 1;
         int Satir(float z) => (int)Math.Clamp(Math.Round((z + (double)Skirt) / MeshStep), 0, quads);
         int j0 = Satir(zBas), j1 = Satir(zSon);
+        var uzakMat = UzakMalzeme(mat);
         for (int cj = j0; cj < j1; cj += quadsPerChunk)
             for (int ci = 0; ci < quads; ci += quadsPerChunk)
             {
                 int qi = Math.Min(quadsPerChunk, quads - ci), qj = Math.Min(quadsPerChunk, j1 - cj);
-                int vw = qi + 1, vh = qj + 1;
-                var verts = new Vector3[vw * vh];
-                var norms = new Vector3[vw * vh];
-                for (int j = 0; j < vh; j++)
-                    for (int i = 0; i < vw; i++)
-                    {
-                        int gi = ci + i, gj = cj + j;
-                        float x = gi * MeshStep - Skirt, z = gj * MeshStep - Skirt;
-                        verts[j * vw + i] = new Vector3(OffX + x, MeshH[gj * MeshN + gi], z);
-                        float hl = MeshH[gj * MeshN + Math.Max(gi - 1, 0)], hr = MeshH[gj * MeshN + Math.Min(gi + 1, MeshN - 1)];
-                        float hd = MeshH[Math.Max(gj - 1, 0) * MeshN + gi], hu = MeshH[Math.Min(gj + 1, MeshN - 1) * MeshN + gi];
-                        norms[j * vw + i] = new Vector3(hl - hr, 2 * MeshStep, hd - hu).Normalized();
-                    }
-                var idx = new int[qi * qj * 6];
-                int k = 0;
-                for (int j = 0; j < qj; j++)
-                    for (int i = 0; i < qi; i++)
-                    {
-                        int a = j * vw + i, b = a + 1, c = a + vw, d = c + 1;
-                        // SurfaceLocal ile aynı bölme: (a, b, c) ve (b, d, c). Godot'da ön yüz saat yönünde.
-                        idx[k++] = a; idx[k++] = b; idx[k++] = c;
-                        idx[k++] = b; idx[k++] = d; idx[k++] = c;
-                    }
-                var arr = new Godot.Collections.Array();
-                arr.Resize((int)Mesh.ArrayType.Max);
-                arr[(int)Mesh.ArrayType.Vertex] = verts;
-                arr[(int)Mesh.ArrayType.Normal] = norms;
-                arr[(int)Mesh.ArrayType.Index] = idx;
-                var mesh = new ArrayMesh();
-                mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr);
-                mesh.SurfaceSetMaterial(0, mat);
-                parent.AddChild(new MeshInstance3D
+                void Ekle(string ad, int adim, float bas, float son, Material m)
                 {
-                    Name = $"Zemin_{ci}_{cj}",
-                    Mesh = mesh,
-                    CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-                    VisibilityRangeEnd = 520f,
-                    VisibilityRangeEndMargin = 20f,
-                });
+                    var mesh = ParcaOrgusu(ci, cj, qi, qj, adim);
+                    mesh.SurfaceSetMaterial(0, m);
+                    parent.AddChild(new MeshInstance3D
+                    {
+                        Name = $"{ad}_{ci}_{cj}",
+                        Mesh = mesh,
+                        CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+                        VisibilityRangeBegin = bas,
+                        VisibilityRangeEnd = son,
+                    });
+                }
+                // Yakında tam ızgara; uzakta dörtte bir üçgenli sade örgü, haritanın öbür ucuna kadar: dağlar yarısından
+                // kesik durmasın (eskiden 520 m'den ötesi hiç çizilmiyordu).
+                if (qi % UzakAdim != 0 || qj % UzakAdim != 0) { Ekle("Zemin", 1, 0f, 0f, mat); continue; }
+                Ekle("Zemin", 1, 0f, UzakBaslangic, mat);
+                Ekle("ZeminUzak", UzakAdim, UzakBaslangic, 0f, uzakMat);
             }
+    }
+
+    /// Zemin malzemesinin uzak parçalar için ucuz gölgelendiricili kopyası (Doga/zemin_uzak.gdshader).
+    static Material UzakMalzeme(Material mat)
+    {
+        if (mat is not ShaderMaterial sm || sm.Shader?.ResourcePath != "res://Doga/zemin.gdshader") return mat;
+        var u = new ShaderMaterial { Shader = GD.Load<Shader>("res://Doga/zemin_uzak.gdshader") };
+        foreach (var d in u.Shader.GetShaderUniformList())
+        {
+            var ad = d.AsGodotDictionary()["name"].AsString();
+            var v = sm.GetShaderParameter(ad);
+            if (v.VariantType != Variant.Type.Nil) u.SetShaderParameter(ad, v);
+        }
+        return u;
+    }
+
+    const float UzakBaslangic = 300f;   // parçanın ortası bundan uzaktaysa sade örgü
+    const int UzakAdim = 2;             // sade örgünün ızgara adımı (MeshStep katı)
+
+    /// Izgaranın (ci, cj) köşesinden başlayan qi × qj karelik parçası; adim: kaç karede bir köşe.
+    ArrayMesh ParcaOrgusu(int ci, int cj, int qi, int qj, int adim)
+    {
+        qi /= adim;
+        qj /= adim;
+        int vw = qi + 1, vh = qj + 1;
+        var verts = new Vector3[vw * vh];
+        var norms = new Vector3[vw * vh];
+        var renk = new Color[vw * vh];   // r: oyukluk (DagBicimi.cs)
+        for (int j = 0; j < vh; j++)
+            for (int i = 0; i < vw; i++)
+            {
+                int gi = ci + i * adim, gj = cj + j * adim;
+                float x = gi * MeshStep - Skirt, z = gj * MeshStep - Skirt;
+                verts[j * vw + i] = new Vector3(OffX + x, MeshH[gj * MeshN + gi], z);
+                float hl = MeshH[gj * MeshN + Math.Max(gi - 1, 0)], hr = MeshH[gj * MeshN + Math.Min(gi + 1, MeshN - 1)];
+                float hd = MeshH[Math.Max(gj - 1, 0) * MeshN + gi], hu = MeshH[Math.Min(gj + 1, MeshN - 1) * MeshN + gi];
+                norms[j * vw + i] = new Vector3(hl - hr, 2 * MeshStep, hd - hu).Normalized();
+                renk[j * vw + i] = new Color(Oyuk(gi, gj), 1f, 1f);
+            }
+        var idx = new int[qi * qj * 6];
+        int k = 0;
+        for (int j = 0; j < qj; j++)
+            for (int i = 0; i < qi; i++)
+            {
+                int a = j * vw + i, b = a + 1, c = a + vw, d = c + 1;
+                // SurfaceLocal ile aynı bölme: (a, b, c) ve (b, d, c). Godot'da ön yüz saat yönünde.
+                idx[k++] = a; idx[k++] = b; idx[k++] = c;
+                idx[k++] = b; idx[k++] = d; idx[k++] = c;
+            }
+        var arr = new Godot.Collections.Array();
+        arr.Resize((int)Mesh.ArrayType.Max);
+        arr[(int)Mesh.ArrayType.Vertex] = verts;
+        arr[(int)Mesh.ArrayType.Normal] = norms;
+        arr[(int)Mesh.ArrayType.Color] = renk;
+        arr[(int)Mesh.ArrayType.Index] = idx;
+        var mesh = new ArrayMesh();
+        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr);
+        return mesh;
     }
 }
 
