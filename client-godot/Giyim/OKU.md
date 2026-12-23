@@ -158,7 +158,7 @@ işaretleri takar ve önden/yandan çeker (işaretler yalnız bu testte var).
   5 çizme `cizme_{kurbaga,solucan,kul_postu,magma_derisi,tavsan}`. Hepsi Tripo text_to_model HD v3.1, 25 kredi (toplam 675, iki elf gövdesi yeniden üretildi).
 - `CharacterGear.KapaliUzuv`: uzun eldiven/çizmenin koncu önkol/baldır eksenine kaydırılır (`OturtUzva`), altında kalan gövde ve zırh üçgenleri
   çizilmez (`Ortulu`). Yeni uzun eldiven/çizme gelince adını bu listeye ekle.
-- `KapaliKask`: kaskın içinden taşan saç/kulak kesilir (kask uzayında yükseklik ve yan sınırı, metre).
+- Kaskın içinden taşan saç/kulak: aşağıda "Kaskın baş dolgusu" (0.187.0; eski `KapaliKask` listesi kalktı).
 - `UzunEtek`: diz altına inen cübbede yüksek çizmenin koncu baldırın yarısından yukarıda kesilir (yoksa kumaştan taşar).
 - `giyim_parca.py`: eldiven `{"pca":1,"boy":0.40,"orta":0.68}` ya da dik gelen modelde `"don":[0,-90,180]` (sol el geldiyse `"ayna":1`),
   çizme boy 0.58 (burun -Y ise `"don":[0,0,180]`, +X ise 90), kask +X'e bakıyorsa `don` z 90, -Y'ye bakıyorsa 180.
@@ -171,9 +171,28 @@ işaretleri takar ve önden/yandan çeker (işaretler yalnız bu testte var).
 - Zırh: `tripo_karakter.py` (14000 üçgen, 1.85, `{"don_z":-90,"kopuk_esik":0}`) → `iskelet_aktar.py` (`68c95b6^:cevik_elf.glb`,
   `eklemler/zirh_warie_cevik_insan.json`; `bas_disi`: yukarı uzanan omuz tüyleri başa bağlanmasın) → `zirh_yont.py` → `doku_ayrinti.py`.
 - Kask: `giyim_parca.py` `{"don":[0,0,90],"boy":0.3,"ucgen":8000}`; Tripo mavi verdi, renk dokusu griye çevrildi (mor taş kaldı).
-  Açık yüzlü ama yanakları kapalı: `CharacterGear.KapaliKask` saç ve kulağın örtülen yerini çizmez.
+  Açık yüzlü ama yanakları kapalı: saç ve kulak baş dolgusuyla içeride kalır.
 - Mor taşlar `toon_ayrinti_govde.gdshaderinc` → `mucevher_guc` ile kendi ışığını verir (dokusunun adında `_warie_` geçen giyim).
 - Savaşçı, Büyücü, Sağlıkçı (0.186.0): aynı yol, `eklemler/zirh_warie_<sınıf>.json`; renk `warie_renk.py`, cübbelerde `zirh_yont.py --notr=0.6`.
-  Kasklar `don` [0,0,90], 8000 üçgen: sağlıkçı boy 0.3; büyücü tacı boy 0.3, `kaydir` z 0.09 (saçı örtmez, `KapaliKask`'ta yok);
+  Kasklar `don` [0,0,90], 8000 üçgen: sağlıkçı boy 0.3; büyücü tacı boy 0.3, `kaydir` z 0.09 (saçı örtmez);
   savaşçı boy 0.55, `esnet` [1,0.88,0.85], `kanat` [0.105,0.55] (kabartması esnetilmemiş kopyadan pişti: `zirh_yont.py` esnemiş kaskı kaynakla eşleyemez).
 - Büyücüde bone heat `voxel` 0.02'de hiç tutmadı (eller bacağa uzuyordu), 0.012'de tuttu; `iskelet_aktar.py` artık UYARI yazar.
+
+## Kendi modeli olmayan kask, eldiven, çizme (0.185.0)
+- `kask_altin`, `eldiven_mithril`, `cizme_valor`... gibi 51 eşyanın .glb'si yoktur; eskiden yalnız aynı setin zırhıyla görünürdü.
+  `CharacterGear.OduncTak` parçayı setin tam zırhından (`zirh_<set>_<sınıf>_<ırk>`) keser ve ayrı parça olarak takar: her zırhla ve
+  zırhsız görünür. Ödünç kask başın tamamıdır (yüz setin modelinden gelir), karakterin kendi başı çizilmez; kendi setinin
+  zırhıyla da ayrı parçadır.
+- Eldiven önkolun %40'ını, çizme baldırın %45'ini kaplar; cübbe eteği ya da bol yen varsa (`Gevsek`) yalnız el/ayak alınır.
+  Parça, giyenin bileğine kaydırılır (`OduncOturt`).
+- `MigferAltta`: miğferin alt yarısı ya da çenesi boyun kemiğine bağlı modeller. Miğfersiz giyilince yüzde parça kalıyorsa buraya ekle.
+- Yeni set eklenince `zirh_<set>` her sınıf ve ırkta varsa parçalar kendiliğinden görünür. Kontrol ve görüntü:
+  `--oto-test --odunc-parca [--parca=altin] [--zirh=mithril|yok] [--elf]` (görünmeyen parçayı "GÖRÜNMÜYOR" diye yazar).
+
+## Kaskın baş dolgusu (0.187.0, `Scripts/Entities/CharacterGear.KaskDolgu.cs`)
+- Kendi modeli olan kask: başın ortasından her yöne kaskın iç duvarına uzaklık ölçülür (`DolguKur`), karakterin başı bu sınırın içine
+  çekilir (`BasDolgulu`). Yüz, ten rengi ve açık yerdeki saç aynı kalır. Yeni kask için ayar gerekmez; liste yok.
+- Tam zırhtan alınan kask: o modellerde kasklı baş, kasksız baş kadar (tepe kemikten 0,16 m; karakterde 0,19-0,20) yapılmış, küçük ve
+  omuzlara gömük kalıyordu. `OduncKaskOturt` 1,22 kat büyütüp tepesini saç tepesinin 1,5 cm üstüne getirir. İstisnalar: `OduncKaskAyar`.
+- Yan ya da öne yatık gelen kask modeli: `KaskDon` (derece). Sınıf/ırka özel boy ve yer: `GearFit` ("model|sınıf|ırk").
+- Bütün kasklar yakından: `--oto-test --kasklar [--sinif-ad=savasci] [--zirh=titan|mithril|yok] [--elf]`.
