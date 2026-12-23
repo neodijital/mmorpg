@@ -200,3 +200,14 @@ işaretleri takar ve önden/yandan çeker (işaretler yalnız bu testte var).
   omuzlara gömük kalıyordu. `OduncKaskOturt` 1,22 kat büyütüp tepesini saç tepesinin 1,5 cm üstüne getirir. İstisnalar: `OduncKaskAyar`.
 - Yan ya da öne yatık gelen kask modeli: `KaskDon` (derece). Sınıf/ırka özel boy ve yer: `GearFit` ("model|sınıf|ırk").
 - Bütün kasklar yakından: `--oto-test --kasklar [--sinif-ad=savasci] [--zirh=titan|mithril|yok] [--elf]`.
+
+## Zırhın karakterde temiz durması (0.194.0)
+- Kendi setinin ödünç kaskı/kukuletası (Gümüş, Altın Kakmalı, Mithril): baş zırhtan kesilmez, zırhla tek parça büyütülür (`KaskliZirh`); kumaş yırtılmaz.
+- Kask takılı değilken bu zırhların yakası üçgen üçgen değil, boyundan geçen eğik bir düzlemle düz kesilir (`CharacterGear.YakaKes.cs`:
+  `YakaZirh`, istisna `YakaAyar`; sarkık kenarlı şapka `SarkikSapka`).
+- Dik yakayı delen saç/topuz ve gövdenin kendi yakası boyna toplanır (`EnseDar`, `EnseTopuz`, `YakaliGovde`).
+- Kaskın yeri ve boyu: `GearFit`, "model|sınıf|ırk" ya da "model|sınıf". Altı kapalı şapka: `TabanliSapka`.
+- Tam zırh modelinin kendi çenesi/saçı: `tools/meshy/bas_bagla.py` (ayarlar `bas_bagla/ayarlar.json`); iki katlı pelerin: `pelerin_yumusat.py`;
+  cübbe altındaki bacak: `bacak_daralt.py`. Üçü de yalnız .glb'yi yerinde değiştirir; yeniden ayarlamadan önce dosyanın git'teki eski hâline dön.
+- Deneme (sunucusuz, set başına 4 resim: dört yan, koşu, vuruş): `--oto-test --zirh-turu [--sinif-ad=cevik] [--set=valor,mithril | zirh+kask] [--elf] [--yalniz-zirh]`.
+- `kask_valor_saglikci` ve `kask_dragonlord_savasci` 0.194.0'da yenilendi (Tripo HD v3.1, `{"don":[0,0,90],"boy":0.30}` ve 0.33; ham glb: proje dosyalarında tripo/kask-gece/).

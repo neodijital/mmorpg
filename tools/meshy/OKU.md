@@ -619,6 +619,14 @@ Normal haritası olan karakter/zırh oyunda `Stil/toon_ayrinti.gdshader` ile çi
 
 Doku klasöründe `*basecolor*`, `*normal*`, `*metallic*`, `*roughness*` adları aranır. Deneme: `--oto-test --giyim-vitrin=...`.
 
+### Tam zırhı karaktere uydurma (0.194.0)
+
+```
+python bas_bagla.py <zirh.glb> <cikti.glb> [--onizleme=x.jpg]     # modelin kendi çenesi, boynu, saçı başa bağlanır (başla birlikte gizlenir)
+python pelerin_yumusat.py <zirh.glb> <cikti.glb> [--astar=0.06]   # iki katlı pelerinin astarı dış yüzden çıkmaz
+python bacak_daralt.py <zirh.glb> <cikti.glb>                       # koşarken diz cübbeyi delmez
+```
+
 ### Yüksek detaylı kopyadan kabartma (`zirh_yont.py`, `kabartma_toplu.py`, 0.137.0)
 
 Betik kaynak modeli Blender'da ~4 milyon üçgene böler (400 binden büyük kaynak bölünmez), plaka kenarlarını, oymaları,
