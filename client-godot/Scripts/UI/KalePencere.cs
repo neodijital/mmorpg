@@ -32,7 +32,7 @@ public partial class KalePencere : GameWindow
     public KalePencere() : base("Kale Savaşı", new Vector2(1320, 980))
     {
         var kart = new PanelContainer();
-        var sb = HudArt.PanelBox(18, 0.9f, 16);
+        var sb = HudArt.DuzKutu(18, 0.9f, 16);
         sb.BgColor = new Color(0.10f, 0.085f, 0.075f, 0.95f);
         kart.AddThemeStyleboxOverride("panel", sb);
         Body.AddChild(kart);

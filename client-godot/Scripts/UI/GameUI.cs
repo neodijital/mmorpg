@@ -97,11 +97,16 @@ public partial class GameUI : CanvasLayer
         // Menü ekranlarının arka planı (oyun dünyasını örter).
         _backdrop = UiKit.Fill(new ColorRect { Name = "ArkaPlan", Color = UiTheme.Background });
         top.AddChild(_backdrop);
-        var glow = new Panel { MouseFilter = Control.MouseFilterEnum.Ignore };
-        var gs = UiTheme.Box(new Color(UiTheme.Accent, 0.035f));
-        gs.SetCornerRadiusAll(900);
-        glow.AddThemeStyleboxOverride("panel", gs);
-        _backdrop.AddChild(UiKit.Corner(glow, 0.5f, 0.5f, Vector2.Zero, new Vector2(1600, 1600)));
+        // Ortada sönen sıcak ışık (kenarı görünmez).
+        _backdrop.AddChild(UiKit.Fill(new TextureRect
+        {
+            MouseFilter = Control.MouseFilterEnum.Ignore, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.Scale,
+            Texture = new GradientTexture2D
+            {
+                Width = 256, Height = 256, Fill = GradientTexture2D.FillEnum.Radial, FillFrom = new Vector2(0.5f, 0.55f), FillTo = new Vector2(1.05f, 0.55f),
+                Gradient = new Gradient { Offsets = new[] { 0f, 0.5f, 1f }, Colors = new[] { new Color("#2b2a33"), new Color("#171a26"), new Color("#0a0c13") } },
+            },
+        }));
 
         // Ekranlar, çentikli telefonlarda güvenli alanın içinde.
         _root = new SafeArea { Name = "GuvenliAlan", MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -168,7 +173,7 @@ public partial class GameUI : CanvasLayer
         var dim = UiKit.Fill(new ColorRect { Color = new Color(0, 0, 0, 0.6f) });
         parent.AddChild(dim);
         var v = UiKit.Card(dim, 1000, out var panel);
-        panel.AddThemeStyleboxOverride("panel", UiTheme.Box(UiTheme.PanelLight, 44));
+        panel.AddThemeStyleboxOverride("panel", UiDoku.Pencere(44));
         _msgTitle = UiKit.Title(v, "", UiTheme.FontLarge);
         _msgBody = UiKit.Label(v, "", UiTheme.FontNormal, null, HorizontalAlignment.Center);
         _msgOkBtn = UiKit.Button(v, "Tamam", () =>

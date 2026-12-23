@@ -51,7 +51,7 @@ public partial class LoginScreen : UiScreen
     void BuildServerPanel()
     {
         var p = new PanelContainer();
-        p.AddThemeStyleboxOverride("panel", UiTheme.Box(UiTheme.PanelLight, 32));
+        p.AddThemeStyleboxOverride("panel", UiDoku.Kart(32));
         AddChild(p);
         UiKit.Corner(p, 1f, 1f, new Vector2(30, 120), new Vector2(700, 300));
         var v = new VBoxContainer();

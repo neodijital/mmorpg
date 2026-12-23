@@ -48,7 +48,7 @@ public partial class SettingsPanel : Control
 
         var head = new HBoxContainer();
         v.AddChild(head);
-        var title = UiKit.Label(head, "AYARLAR", UiTheme.FontLarge, HudArt.Gold);
+        var title = UiKit.Baslik(UiKit.Label(head, "AYARLAR", UiTheme.FontLarge, HudArt.Gold));
         title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         title.VerticalAlignment = VerticalAlignment.Center;
         _baslik = title;

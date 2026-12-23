@@ -180,7 +180,7 @@ public partial class PartyRow : Button
 
         bool off = !m.Online, dead = m.Dead, far = Far();
         float dim = off || dead ? 0.5f : 1f;
-        var font = ThemeDB.FallbackFont;
+        var font = UiYazi.Kalin;
         string name = (m.Leader ? "★ " : "") + m.Name;
         string lvl = $"Sv {m.Level}";
         var nameCol = new Color(m.Leader ? HudArt.Gold : Colors.White, dim);

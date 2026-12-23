@@ -23,7 +23,7 @@ public partial class ItemPopup : PanelContainer
     public ItemPopup()
     {
         CustomMinimumSize = new Vector2(900, 0);
-        AddThemeStyleboxOverride("panel", UiTheme.Box(UiTheme.PanelLight, 24));
+        AddThemeStyleboxOverride("panel", UiDoku.Kart(26));
         var v = new VBoxContainer();
         AddChild(v);
         var top = new HBoxContainer();
@@ -143,13 +143,17 @@ public partial class ItemPopup : PanelContainer
         foreach (var c in _buttons.GetChildren()) { _buttons.RemoveChild(c); c.QueueFree(); }
         _countBox.Visible = false;
         _buyBtn = null;
+        bool ilk = true;
         foreach (var (label, act) in actions)
         {
+            // İlk iş (Tak, Kullan) altın renkli öne çıkar; silmek kırmızı.
+            Color? renk = label == "Sil" ? UiTheme.Danger : ilk ? UiTheme.AccentDark : null;
+            ilk = false;
             var a = act;
-            var b = UiKit.Button(_buttons, label, () => { Visible = false; a(); }, null, UiTheme.FontSmall, 76);
+            var b = UiKit.Button(_buttons, label, () => { Visible = false; a(); }, renk, UiTheme.FontSmall, 76);
             b.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         }
-        var close = UiKit.Button(_buttons, "Vazgeç", () => Visible = false, UiTheme.Danger, UiTheme.FontSmall, 76);
+        var close = UiKit.Button(_buttons, "Vazgeç", () => Visible = false, null, UiTheme.FontSmall, 76);
         close.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         Visible = true;
         MoveToFront();

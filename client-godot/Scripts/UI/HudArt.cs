@@ -69,7 +69,7 @@ public static partial class HudArt
     /// Ortalanmış, dış çizgili yazı.
     public static void Text(CanvasItem ci, string text, Vector2 center, int fs, Color col, int outline = 6)
     {
-        var font = ThemeDB.FallbackFont;
+        var font = UiYazi.Kalin;
         var lines = text.Split('\n');
         float lh = fs * 1.1f;
         float y = center.Y - lh * (lines.Length - 1) / 2 + fs * 0.35f;
@@ -95,8 +95,12 @@ public static partial class HudArt
         ci.DrawStyleBox(sb, r);
     }
 
-    /// Paneller için koyu, ince altın kenarlı kutu.
-    public static StyleBoxFlat PanelBox(int padding = 16, float alpha = 0.62f, int radius = 22)
+    /// Paneller: oyunun üstünde duranlar yarı saydam ve ince altın kenarlı, opak olanlar (0,9 ve üstü) pencere çerçeveli.
+    public static StyleBox PanelBox(int padding = 16, float alpha = 0.62f) =>
+        alpha >= 0.9f ? UiDoku.Pencere(padding + 10) : UiDoku.Hud(padding, alpha);
+
+    /// Koyu, ince altın kenarlı düz kutu (rengi ve kenarı sonradan değişen yerler).
+    public static StyleBoxFlat DuzKutu(int padding = 16, float alpha = 0.62f, int radius = 22)
     {
         var b = new StyleBoxFlat
         {
