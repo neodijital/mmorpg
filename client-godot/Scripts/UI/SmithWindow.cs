@@ -402,7 +402,7 @@ public partial class SmithWindow : GameWindow
         if (it == null)
         {
             sb.Append("[color=#a0a4ad]Çantadan yükseltilecek eşyayı Eşya yuvasına koy (dokun ya da sürükle).\n" +
-                      "Takı birleştirmek için 3 aynı takıyı Ek yuvalara, Accessory Scroll'u Scroll yuvasına koy.[/color]");
+                      "Takı birleştirmek için 3 aynı takıyı Takı yuvalarına, Accessory Scroll'u Scroll yuvasına koy.[/color]");
             _info.Text = sb.ToString();
             _go.Disabled = true;
             _go.Text = "Yükselt";
