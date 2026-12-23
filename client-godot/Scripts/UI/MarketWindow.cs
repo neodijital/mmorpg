@@ -326,12 +326,17 @@ public partial class MarketWindow : GameWindow
         ClearChildren(_list);
         int max = Client.Data?.MarketMaxListings ?? 0;
         string where = Client.Data?.City?.BazaarName ?? "pazar meydanı";
-        _status.Text = _results.Count == 0
-                ? (_tab == Tab.Mine ? $"Hiç ilanın yok. Bir eşya koyunca tezgâhın {where} içinde kurulur." :
-                   _seller != "" ? "Bu tezgâhta mal kalmamış." :
-                   _query.Text.Trim() == "" && _minPlus.Text.Trim() == "" && _tur == "" && !_uygun
-                       ? "Şu an satılık eşya yok. İlk tezgâhı sen aç: Sat sayfasından çantandaki bir eşyayı koy, oyundan çıksan da satılır."
-                       : "Bu aramaya uyan eşya yok. Hepsi'ne bas, adı kısalt ya da \"Bana uygun\"u kapat.")
+        if (_results.Count == 0)
+        {
+            var (baslik, yazi) =
+                _tab == Tab.Mine ? ("Hiç ilanın yok", $"Sat sayfasından bir eşya koyunca tezgâhın {where} içinde kurulur.") :
+                _seller != "" ? ("Bu tezgâhta mal kalmamış", "") :
+                _query.Text.Trim() == "" && _minPlus.Text.Trim() == "" && _tur == "" && !_uygun
+                    ? ("Şu an satılık eşya yok", "İlk tezgâhı sen aç: Sat sayfasından bir eşya koy, oyundan çıksan da satılır.")
+                    : ("Bu aramaya uyan eşya yok", "Hepsi'ne bas, adı kısalt ya da \"Bana uygun\"u kapat.");
+            UiKit.BosDurum(_list, "pazar", baslik, yazi);
+        }
+        _status.Text = _results.Count == 0 ? ""
             : _tab == Tab.Mine ? $"{_results.Count} ilanın var (en fazla {max}). Tezgâhın {where} içinde, oyundan çıksan da açık."
             : _seller != "" ? $"{_results.Count} mal" : $"{_results.Count} ilan";
         foreach (var l in _results)

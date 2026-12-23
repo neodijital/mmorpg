@@ -147,6 +147,9 @@ public static partial class HudArt
     /// Eski sunucu ikon bilgisi göndermezse genel kılıç ikonu.
     public static string SkillIcon(SkillDef sk) => SkillArt.Has(sk) ? "skill:" + sk.Id : "darbe";
 
+    /// Bineğin ikonu: kuş binekte kartal başı, ötekilerde at başı.
+    public static string BinekIkonu(MountDef m) => m?.Model == "kartal" ? "kus" : "binek";
+
     public static bool IsSkillKey(string key) => key != null && key.StartsWith("skill:");
 
     /// "skill:<kod>" anahtarının skill'i (değilse null).

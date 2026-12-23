@@ -31,6 +31,7 @@ Kaynak: [game-icons.net](https://game-icons.net), `@iconify-json/game-icons` npm
 | Simgeler/arayuz/posta.svg | [envelope](https://game-icons.net/1x1/lorc/envelope.html) | [Lorc](http://lorcblog.blogspot.com) | Posta |
 | Simgeler/arayuz/harita.svg | [treasure-map](https://game-icons.net/1x1/lorc/treasure-map.html) | [Lorc](http://lorcblog.blogspot.com) | Harita |
 | Simgeler/arayuz/binek.svg | [horse-head](https://game-icons.net/1x1/delapouite/horse-head.html) | [Lorc](http://lorcblog.blogspot.com) ve [Delapouite](https://delapouite.com) (sitede ikisinin de aynı adlı ikonu var) | Binek |
+| Simgeler/arayuz/kus.svg | [eagle-head](https://game-icons.net/1x1/delapouite/eagle-head.html) | [Delapouite](https://delapouite.com) | Koşucu Kartal bineği |
 | Simgeler/arayuz/cark.svg | [cartwheel](https://game-icons.net/1x1/lorc/cartwheel.html) | [Lorc](http://lorcblog.blogspot.com) | Şans Çarkı |
 | Simgeler/arayuz/store.svg | [gems](https://game-icons.net/1x1/lorc/gems.html) | [Lorc](http://lorcblog.blogspot.com) | Store |
 | Simgeler/arayuz/ayarlar.svg | [cog](https://game-icons.net/1x1/lorc/cog.html) | [Lorc](http://lorcblog.blogspot.com) | Ayarlar |
@@ -51,7 +52,7 @@ beyaza boyandı; oyunda ikon tipinin renkli zemininin ve çerçevesinin üstünd
 | Dosya | game-icons.net | Yazar | Kullanıldığı yer |
 |---|---|---|---|
 | Simgeler/skill/delapouite_blindfold.svg | [blindfold](https://game-icons.net/1x1/delapouite/blindfold.html) | [Delapouite](https://delapouite.com) | Kör Eden Toz (cevik) |
-| Simgeler/skill/delapouite_charging.svg | [charging](https://game-icons.net/1x1/delapouite/charging.html) | [Delapouite](https://delapouite.com) | Atılım (savasci), Atılış (duello) |
+| Simgeler/skill/delapouite_charging-bull.svg | [charging-bull](https://game-icons.net/1x1/delapouite/charging-bull.html) | [Delapouite](https://delapouite.com) | Atılım (savasci), Atılış (duello) |
 | Simgeler/skill/delapouite_cross-shield.svg | [cross-shield](https://game-icons.net/1x1/delapouite/cross-shield.html) | [Delapouite](https://delapouite.com) | Koruma Duası (saglikci) |
 | Simgeler/skill/delapouite_healing.svg | [healing](https://game-icons.net/1x1/delapouite/healing.html) | [Delapouite](https://delapouite.com) | Toplu Şifa (saglikci), İyileştirme (duello) |
 | Simgeler/skill/delapouite_invisible.svg | [invisible](https://game-icons.net/1x1/delapouite/invisible.html) | [Delapouite](https://delapouite.com) | Gölgeye Karış (cevik) |

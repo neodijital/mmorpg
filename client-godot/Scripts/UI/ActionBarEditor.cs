@@ -23,7 +23,7 @@ public partial class ActionBarEditor : Control
     public Action<bool> SetPvp;
     ModeSwitch _mode;
 
-    const float ItemSize = 116, ItemGap = 30, RowGap = 66;
+    const float ItemSize = 116, ItemGap = 54, RowGap = 82;
 
     struct PaletteItem
     {
@@ -143,7 +143,7 @@ public partial class ActionBarEditor : Control
         if (ms != null)
             foreach (var m in GameDB.AllMounts)
                 if (ms.Owned.Contains(m.Id))
-                    _items.Add(new PaletteItem { Action = HudScreen.MountAction(m.Id), Icon = "binek", Name = m.Name, Mount = m, Note = $"Hız ×{m.Speed:0.0#}" });
+                    _items.Add(new PaletteItem { Action = HudScreen.MountAction(m.Id), Icon = HudArt.BinekIkonu(m), Name = m.Name, Mount = m, Note = $"Hız ×{m.Speed:0.0#}" });
         // Sahip olunan yardımcılar (peri): yuvaya konunca basılıp çağrılır / gönderilir.
         if (ms != null)
             foreach (var c in GameDB.AllCompanions)
@@ -236,9 +236,12 @@ public partial class ActionBarEditor : Control
                 _palette.DrawArc(sc, 20, 0, Mathf.Tau, 24, new Color(HudArt.Gold, 0.8f), 2, true);
                 HudArt.Text(_palette, Slots[at].Slot, sc, 22, Colors.White, 0);
             }
-            HudArt.Text(_palette, Short(it.Name), c + new Vector2(0, r + 24), it.Name.Length > 10 ? 18 : 21, new Color(1f, 0.93f, 0.78f), 5);
+            // İsim kısaltılmaz: sığmayan iki satıra iner, altındaki not (MP) da bir satır kayar.
+            string isim = IkiSatir(it.Name);
+            float ek = isim.Contains('\n') ? 24 : 0;
+            HudArt.Text(_palette, isim, c + new Vector2(0, r + 20 + ek / 2), 22, new Color(1f, 0.93f, 0.78f), 5);
             if (!string.IsNullOrEmpty(it.Note))
-                HudArt.Text(_palette, it.Note, c + new Vector2(0, r + 49), 18, it.Locked ? new Color(1f, 0.85f, 0.55f) : new Color(0.75f, 0.88f, 1f), 4);
+                HudArt.Text(_palette, it.Note, c + new Vector2(0, r + 46 + ek), 20, it.Locked ? new Color(1f, 0.85f, 0.55f) : new Color(0.75f, 0.88f, 1f), 4);
         }
         // Kaydırma çubuğu: hepsi sığmıyorsa sağda.
         if (MaxScroll > 1)
@@ -255,8 +258,15 @@ public partial class ActionBarEditor : Control
         }
     }
 
-    /// Uzun isimler yuvarlağın altına sığsın.
-    static string Short(string name) => name.Length <= 13 ? name : name.Substring(0, 11).TrimEnd() + "…";
+    /// Yuvarlağın altına sığmayan ismi ortasına en yakın boşluktan böler.
+    static string IkiSatir(string name)
+    {
+        if (UiYazi.Kalin.GetStringSize(name, HorizontalAlignment.Left, -1, 22).X <= ItemSize + ItemGap - 8) return name;
+        int en = -1;
+        for (int i = 0; i < name.Length; i++)
+            if (name[i] == ' ' && (en < 0 || Mathf.Abs(i - name.Length / 2) < Mathf.Abs(en - name.Length / 2))) en = i;
+        return en < 0 ? name : name[..en] + "\n" + name[(en + 1)..];
+    }
 
     // ---------------- Sürükle-bırak ----------------
 

@@ -118,7 +118,7 @@ public partial class SmithWindow : GameWindow
     public ItemPopup Popup;
     public bool Busy => _busy;
 
-    const float StageW = 880, StageH = 420, BigSlot = 190, SmallSlot = 118;
+    const float StageW = 880, StageH = 392, BigSlot = 190, SmallSlot = 118;
     const float FxScale = 0.6f;
 
     public SmithWindow() : base("Demirci · Yükseltme", new Vector2(1660, 980))
@@ -209,13 +209,9 @@ public partial class SmithWindow : GameWindow
             slot.Tapped += () => SlotTapped(idx);
             _stage.AddChild(slot);
             _slots[i] = slot;
-            var cap = UiKit.Label(_stage, spec.Caption, UiTheme.FontSmall - 6, spec.Locked ? new Color(UiTheme.TextDim, 0.6f) : UiTheme.TextDim, HorizontalAlignment.Center);
-            cap.Position = new Vector2(pos[i].X - 20, pos[i].Y + s + 8);
-            cap.Size = new Vector2(s + 40, 30);
-            cap.MouseFilter = MouseFilterEnum.Ignore;
             SetFrame(i, false);
         }
-        var sep = new ColorRect { Color = new Color(0.4f, 0.36f, 0.3f, 0.5f), Position = new Vector2(34 + 2 * (SmallSlot + 22) + 14, rowY - 6), Size = new Vector2(3, SmallSlot + 44), MouseFilter = MouseFilterEnum.Ignore };
+        var sep = new ColorRect { Color = new Color(0.4f, 0.36f, 0.3f, 0.5f), Position = new Vector2(34 + 2 * (SmallSlot + 22) + 14, rowY - 6), Size = new Vector2(3, SmallSlot + 12), MouseFilter = MouseFilterEnum.Ignore };
         _stage.AddChild(sep);
 
         _stage.AddChild(_fx);

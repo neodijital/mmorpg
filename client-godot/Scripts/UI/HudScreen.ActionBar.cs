@@ -211,7 +211,7 @@ public partial class HudScreen
                 string mid = a.Substring(6);
                 var ms = Client.Mounts;
                 bool have = ms != null && ms.Owned.Contains(mid);
-                b.Icon = "binek";
+                b.Icon = HudArt.BinekIkonu(GameDB.Mount(a.Substring(6)));
                 b.Locked = ms != null && !have;
                 b.Badge = !have ? "Yok" : ms.Active == mid ? "İn" : "Bin";
                 continue;

@@ -47,7 +47,7 @@ public partial class MountWindow : GameWindow
             bool riding = have && st.Active == m.Id;
             if (have) owned++;
             string id = m.Id;
-            Row("binek", m.Id, m.Name, m.Color, "binek", have, riding, riding ? "Binildi" : "",
+            Row("binek", m.Id, m.Name, m.Color, HudArt.BinekIkonu(m), have, riding, riding ? "Binildi" : "",
                 $"[color=#9fd8ff]Hız ×{m.Speed:0.0#}[/color]", m.Description,
                 have ? "" : $"{GameDB.ItemName(m.ItemId)}: kutulardan ve etkinlik ödüllerinden çıkar. Yakında mağazada.",
                 riding ? "İn" : "Bin", () =>

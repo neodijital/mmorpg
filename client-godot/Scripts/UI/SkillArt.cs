@@ -49,8 +49,9 @@ public static class SkillArt
     public static bool Has(SkillDef sk) => sk != null && !string.IsNullOrEmpty(sk.IconType);
 
     /// Sembolün dokusu (yoksa null).
+    /// "charging" bir pil resmi çıktı (atılma değil, şarj): sunucudaki ad aynı kalır, koşan boğa çizilir.
     public static Texture2D Symbol(string icon) =>
-        string.IsNullOrEmpty(icon) ? null : Simge.Al("skill/" + icon.Replace('/', '_'));
+        string.IsNullOrEmpty(icon) ? null : Simge.Al("skill/" + (icon == "delapouite/charging" ? "delapouite/charging-bull" : icon).Replace('/', '_'));
 
     static readonly Dictionary<string, Vector2[]> Unit = new();
 
