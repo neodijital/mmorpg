@@ -48,6 +48,10 @@ lights_and_shadows/directional_shadow/soft_shadow_filter_quality.mobile=1
 
 [shader_globals]
 
+stil_oyuncu={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
 isilti_kazanc={
 "type": "float",
 "value": 1.0
