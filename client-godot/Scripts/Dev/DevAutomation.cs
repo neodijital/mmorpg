@@ -262,6 +262,7 @@ public partial class DevAutomation : Node
             else if (a == "--kul") { await AshTour(ui); return; }
             else if (a == "--kaya") { await RockTour(); return; }
             else if (a == "--ada") { await IslandTour(ui); return; }
+            else if (a == "--agac-arkasi") { await AgacArkasi(ui); return; }
             else if (a.StartsWith("--bak=")) { await Bak(ui, a["--bak=".Length..]); return; }
             else if (a == "--kale-kamera") { await KaleKameraTest(ui); return; }   // VurusTest.cs
             else if (a == "--kale") { await CitadelTour(ui); return; }
@@ -1195,6 +1196,43 @@ public partial class DevAutomation : Node
         }
         StilOrtam.SabitBolge = null;
         GetTree().Quit();
+    }
+
+    /// --agac-arkasi: karakter bir kart ağacın (huş) hemen arkasında; ağaç seyrelmeden ve seyrelince (toon_kart.gdshader).
+    async Task AgacArkasi(GameUI ui)
+    {
+        for (int i = 0; i < 200 && (!WorldBuilder.TumuKuruldu || WorldBuilder.YuklemeEkraniAcik); i++) await Wait(0.2);
+        ui.Hud.Visible = false;
+        var ben = LocalPlayer.Instance.GlobalPosition;
+        Vector3? yer = null;
+        foreach (var n in GetTree().Root.FindChildren("*", "MultiMeshInstance3D", true, false))
+        {
+            var mmi = (MultiMeshInstance3D)n;
+            var mat = mmi.MaterialOverride ?? mmi.Multimesh?.Mesh?.SurfaceGetMaterial(0);
+            if (mat is not ShaderMaterial sm || sm.Shader?.ResourcePath != Stil.KartPath) continue;
+            for (int i = 0; i < mmi.Multimesh.InstanceCount; i++)
+            {
+                var p = mmi.GlobalTransform * mmi.Multimesh.GetInstanceTransform(i).Origin;
+                if (yer == null || p.DistanceSquaredTo(ben) < yer.Value.DistanceSquaredTo(ben)) yer = p;
+            }
+        }
+        if (yer == null) throw new System.Exception("kart ağaç yok");
+        var cam = CameraRig.Instance;
+        var hedef = new CharacterView { Yuruyus = CharacterView.YuruyusTuru.Kendi };
+        GetTree().Root.AddChild(hedef);
+        hedef.Setup(CharacterClass.ClassWarrior, Faction.First);
+        var h = yer.Value + new Vector3(0.2f, 0, -2.6f);
+        hedef.Position = h with { Y = WorldBuilder.GroundHeight(h.X, h.Z) };
+        cam.Target = hedef;
+        cam.SnapBehind(Mathf.Pi);
+        await Wait(1.5);
+        await Shot("agac_seyrek");
+        cam.SetProcess(false);
+        RenderingServer.GlobalShaderParameterSet("stil_oyuncu", Vector4.Zero);
+        await Wait(0.5);
+        await Shot("agac_dolu");
+        GD.Print("[OTO-TEST] BAŞARILI");
+        GetTree().Quit(0);
     }
 
     /// Jungle'ın dört aşaması ve arenası (JungleDekor.cs): her birinin girişinden oyun kamerası gibi ve yukarıdan.

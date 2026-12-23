@@ -38,6 +38,7 @@ public partial class CameraRig : Camera3D
     public override void _ExitTree()
     {
         if (Instance == this) Instance = null;
+        RenderingServer.GlobalShaderParameterSet("stil_oyuncu", Vector4.Zero);
     }
 
     public override void _Ready()
@@ -122,5 +123,7 @@ public partial class CameraRig : Camera3D
         _tepki = (_tepki + b * dt) * e;
         Position = look.Lerp(_yer, _yakin) + _tepki;
         LookAt(look + _tepki * 0.6f);
+        // Aradaki kart ağaçlar seyrelir (Stil/toon_kart.gdshader).
+        RenderingServer.GlobalShaderParameterSet("stil_oyuncu", new Vector4(look.X, look.Y, look.Z, 1f));
     }
 }
