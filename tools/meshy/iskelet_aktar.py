@@ -256,9 +256,12 @@ if J.get('bas_disi'):
 # birbirinin içinden geçer, kumaş yırtık gibi görünür. "etek": [z_alt, z_ust, r]: bu yükseklikte bacak ekseninden r'den
 # uzak (bacağın kendisi değil, kumaş) köşelerin ağırlığı yalnız (x, z)'ye göre verilir: ortada kalça, yanlara ve aşağı
 # indikçe o yanın uyluğu. Aynı (x, z)'deki katmanlar aynı ağırlığı alır, birlikte hareket eder.
+# "etek_uyluk": [güç, üs] (0.75, 1): uyluğun payı güç * t^üs; adımda diz kumaşı deliyorsa büyüt (0.95, 0.5).
+# "etek_baldir": 0-1, arkadaki kumaşın diz altında baldıra bağlanan payı.
 # İsteğe bağlı 4. değer x_max: |x| bundan büyükse dokunulmaz (kola bağlı sarkık geniş yenler etekten sayılmasın).
 if J.get('etek'):
     za, zu, rr = J['etek'][:3]; xm = J['etek'][3] if len(J['etek']) > 3 else 9.0; ne = 0
+    guc, us = J.get('etek_uyluk', (0.75, 1))
     def legdist(p, S):
         hh, tt = H[S + 'UpLeg'], H[S + 'Foot']; ab = tt - hh
         t = max(0, min(1, (p - hh).dot(ab) / ab.length_squared))
@@ -271,10 +274,15 @@ if J.get('etek'):
         if legdist(p, S) < rr: continue
         t = (zu - p.z) / (zu - za)
         sx = min(1.0, abs(p.x) / 0.15); sx = sx * sx * (3 - 2 * sx)
-        wl = 0.75 * t * sx
+        wl = guc * t ** us * sx
         for g in list(v.groups): body.vertex_groups[g.group].remove([v.index])
         body.vertex_groups['Hips'].add([v.index], 1 - wl, 'REPLACE')
-        if wl > 0.001: body.vertex_groups[S + 'UpLeg'].add([v.index], wl, 'REPLACE')
+        # arkadaki kumaş diz altında baldırla kalkar (koşuda geri kalkan ayak deliyordu)
+        diz, on = H[S + 'Leg'], H[S + 'ToeBase'].y - H[S + 'Foot'].y
+        ark = min(1.0, max(0.0, (p.y - diz.y) * (-1 if on > 0 else 1) / 0.08 + 0.5))
+        wb = wl * J.get('etek_baldir', 0) * ark * max(0, min(1, (diz.z + 0.08 - p.z) / 0.25))
+        if wb > 0.001: body.vertex_groups[S + 'Leg'].add([v.index], wb, 'REPLACE')
+        if wl > 0.001: body.vertex_groups[S + 'UpLeg'].add([v.index], wl - wb, 'REPLACE')
         ne += 1
     print('ETEK', ne)
 unw = [v for v in me.vertices if not any(g.weight > 0.01 for g in v.groups)]

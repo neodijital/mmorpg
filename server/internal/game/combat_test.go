@@ -299,3 +299,23 @@ func TestRegionShop(t *testing.T) {
 		t.Fatal("uzaktan alışveriş olmamalı")
 	}
 }
+
+// Ölen canavarın etkisi cesetteyken bitip görünüşü yeniden yollamamalı (istemcide ceset ayağa kalkıyordu).
+func TestDeadMonsterLosesEffects(t *testing.T) {
+	w := testWorld()
+	p, _ := join(t, w, 1, "Ayse", 100, 100)
+	m := testMonster(w, "yaban_domuzu", 101, 100)
+	now := time.Now()
+	if !w.applyEffect(p, &m.Entity, &m.fx, gamedata.SkillEffect{Tur: gamedata.FxSlow, Oran: -0.4, Sure: 1}, now) || len(m.Effects) != 1 {
+		t.Fatalf("yavaşlatma tutmalı: %v", m.Effects)
+	}
+	w.damageMonster(m, p, m.HP, now)
+	if !m.Dead || len(m.Effects) != 0 || !m.lookDirty {
+		t.Fatalf("ölünce etkiler hemen silinip gönderilmeli: ölü=%v %v", m.Dead, m.Effects)
+	}
+	m.lookDirty = false
+	w.updateMonster(m, now.Add(2*time.Second), 0.1)
+	if m.lookDirty {
+		t.Fatal("cesedin görünüşü yeniden gönderilmemeli")
+	}
+}

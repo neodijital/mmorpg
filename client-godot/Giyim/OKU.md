@@ -177,6 +177,10 @@ işaretleri takar ve önden/yandan çeker (işaretler yalnız bu testte var).
   Kasklar `don` [0,0,90], 8000 üçgen: sağlıkçı boy 0.3; büyücü tacı boy 0.3, `kaydir` z 0.09 (saçı örtmez, `KapaliKask`'ta yok);
   savaşçı boy 0.55, `esnet` [1,0.88,0.85], `kanat` [0.105,0.55] (kabartması esnetilmemiş kopyadan pişti: `zirh_yont.py` esnemiş kaskı kaynakla eşleyemez).
 - Büyücüde bone heat `voxel` 0.02'de hiç tutmadı (eller bacağa uzuyordu), 0.012'de tuttu; `iskelet_aktar.py` artık UYARI yazar.
+- Elf seti (0.188.0): `{zirh,kask}_warie_<sınıf>_elf.glb`, 4 zırh + 4 kask (Tripo HD v3.1). `_elf` yoksa ortak model giyilir. İskelet kaynağı insanınkiyle aynı,
+  eklemler `zirh_warie_<sınıf>_elf.json` (hepsi `voxel` 0.012). Doku zaten parlak gümüş: `warie_renk.py … 0 0.1`; kasklarda griye çevirme yok
+  (yalnız sağlıkçı `… 1 1`, yoksa yanaklara mor benek düşer). Kask boyu savaşçı 0.33, çevik 0.3, sağlıkçı 0.31, taç 0.25 ve `kaydir` z 0.1.
+- Uzun cübbe koşuda delinirse `iskelet_aktar.py`: `etek_uyluk` (kumaş uylukla daha çok gider), `etek_baldir` (arka kumaş baldırla kalkar).
 
 ## Kendi modeli olmayan kask, eldiven, çizme (0.187.0)
 - `kask_altin`, `eldiven_mithril`, `cizme_valor`... gibi 51 eşyanın .glb'si yoktur; eskiden yalnız aynı setin zırhıyla görünürdü.

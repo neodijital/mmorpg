@@ -36,6 +36,7 @@
 //   --skill-zamanlama: sunucusuz; skill klibinin vuruş anı (CharacterView.VurusAni), aynı kullanımda tekrar istenince
 //                (tuş, "skill başladı" haberi, vuruş) klibin baştan başlamaması, Kalkan Duruşu blok klibi (0.122.0),
 //                eskiden hiç oynamayan buff/hareket kliplerinin oynaması (0.115.0; 0.122.0: Işınlanma, Arındıran Vuruş, Kaçış Atışı yeni klipleri)
+//   --olum: sunucusuz; bütün canavarlar ölünce yere yatıyor mu, cesetteki etki bitince ayağa kalkan var mı (OlumTest.cs).
 //   --canavar-yuruyus: sunucusuz; bütün canavarlar yerinde yürür, klip döngüsünde geri sıçrayan var mı (CanavarYuruyusTest.cs).
 //   --yakin-efekt: sunucusuz; yakın dövüş ışıltısı (gri, altın, pembe ışıltılı silah, kritik), can/mana iksiri,
 //                  Şifa ve Diriltme ışığı; kare kare (0.116.0)
@@ -170,6 +171,7 @@ public partial class DevAutomation : Node
             if (a == "--vurus-hissi") { await VurusTest(); return; }   // VurusTest.cs
             if (a == "--skill-zamanlama") { await SkillZamanlamaTest(); return; }
             if (a == "--yakin-efekt") { await YakinEfektVitrini(); return; }
+            if (a == "--olum") { await OlumTest(); return; }
             if (a == "--canavar-yuruyus") { await CanavarYuruyusTest(); return; }
             if (a == "--okcu") { await OkcuTest(); return; }
             if (a == "--buyu") { await BuyuVitrini(); return; }
