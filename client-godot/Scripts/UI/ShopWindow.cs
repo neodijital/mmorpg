@@ -53,6 +53,9 @@ public partial class ShopWindow : GameWindow
 
     /// Öneri kartından gelindi: dükkân açılınca bu eşyanın sekmesi ve bilgisi açılır (bir kez).
     public static string Onerilen;
+    /// "Çantan doldu" önerisinden gelindi: dükkân Sat sayfasında açılır (bir kez).
+    public static bool SatisAc;
+    public bool SatisAcik => _sellMode;
 
     ItemPopup Popup => GameUI.Instance?.Hud?.Popup;
 
@@ -76,9 +79,9 @@ public partial class ShopWindow : GameWindow
         }
         if (npc != null) _shop = GameDB.ShopAt(npc.GlobalPosition.X, npc.GlobalPosition.Z);
         TitleLabel.Text = _shop != null && !string.IsNullOrEmpty(_shop.Name) ? _shop.Name + " · Dükkân" : "Tüccar";
-        UiKit.SetButtonColor(_tabBuy, _sellMode ? UiTheme.Button : UiTheme.AccentDark);
-        UiKit.SetButtonColor(_tabSell, _sellMode ? UiTheme.AccentDark : UiTheme.Button);
         _gold.Text = Gold(Client.Me?.Gold ?? 0);
+        if (SatisAc) _sellMode = true;
+        SatisAc = false;
         ItemDef onerilen = null;
         if (Onerilen != null)
         {
@@ -90,6 +93,8 @@ public partial class ShopWindow : GameWindow
                 _cat = Array.Find(Categories, c => Array.IndexOf(c.types, onerilen.Type) >= 0).key ?? _cat;
             }
         }
+        UiKit.SetButtonColor(_tabBuy, _sellMode ? UiTheme.Button : UiTheme.AccentDark);
+        UiKit.SetButtonColor(_tabSell, _sellMode ? UiTheme.AccentDark : UiTheme.Button);
         ClearChildren(_grid);
         ClearChildren(_cats);
         if (_sellMode) ShowSell();
@@ -163,6 +168,43 @@ public partial class ShopWindow : GameWindow
         Popup?.Show(it.Id, 1, acts, 0, price);
     }
 
+    /// "Gereksizleri Sat": işe yaramayan sıradan silah ve zırhları tek onayla satar (telefonda tek tek dokunmak yorucu).
+    void TopluSat(InventoryState inv)
+    {
+        var satilacak = new List<ItemStack>();
+        if (inv != null)
+            foreach (var st in inv.Items)
+                if (OneriKarti.Gereksiz(st, inv)) satilacak.Add(st.Clone());
+        if (satilacak.Count == 0) return;
+        long toplam = 0;
+        var sayi = new Dictionary<string, int>();
+        foreach (var st in satilacak)
+        {
+            toplam += GameDB.SellPrice(GameDB.Item(st.ItemId), 0) * st.Count;
+            string ad = GameDB.Item(st.ItemId).Name;
+            sayi[ad] = sayi.GetValueOrDefault(ad) + st.Count;
+        }
+        var adlar = new List<string>();
+        foreach (var (ad, k) in sayi) adlar.Add(k > 1 ? $"{ad} x{k}" : ad);
+        string liste = adlar.Count <= 10 ? string.Join(", ", adlar) : string.Join(", ", adlar.GetRange(0, 9)) + $" ve {adlar.Count - 9} çeşit daha";
+        _cats.Visible = true;
+        var b = UiKit.Button(_cats, $"Gereksizleri Sat ({satilacak.Count} eşya, {Gold(toplam)})", () =>
+            GameUI.Instance?.ShowConfirm("Gereksizleri Sat",
+                $"{liste}\n\nToplam {Gold(toplam)}. Sana yaramayan sıradan silah ve zırhlar satılır; takı, nadir ve yükseltilmiş eşyalara dokunulmaz.",
+                "Sat", () => Sat(satilacak)), UiTheme.AccentDark, UiTheme.FontSmall, 66);
+        b.CustomMinimumSize = new Vector2(620, 66);
+    }
+
+    void Sat(List<ItemStack> liste)
+    {
+        // Onay beklerken çanta değişmiş olabilir: yuvada hâlâ aynı eşya duruyorsa sat.
+        var inv = Client.Inventory;
+        if (inv == null) return;
+        foreach (var st in liste)
+            foreach (var s in inv.Items)
+                if (s.Slot == st.Slot && s.ItemId == st.ItemId && s.Plus == st.Plus && s.Count == st.Count) Client.ShopSell(s.Slot, s.Count);
+    }
+
     void ShowSell()
     {
         _cats.Visible = false;
@@ -185,6 +227,7 @@ public partial class ShopWindow : GameWindow
                 });
                 n++;
             }
+        TopluSat(inv);
         _hint.Text = n == 0 ? "Tüccara satılabilecek eşyan yok." : "Satmak istediğin eşyaya dokun.";
     }
 

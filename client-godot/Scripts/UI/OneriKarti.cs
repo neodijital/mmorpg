@@ -165,7 +165,7 @@ public partial class OneriKarti : PanelContainer
         if (inv != null && inv.Size > 0 && inv.Items.Count >= inv.Size)
         {
             if (OtoYuruyus.YakinTuccar() != null && !(PlayerCombat.Instance?.NearNpc("tuccar") ?? false) &&
-                Goster("canta", "Çantan doldu", "Fazlasını tüccara sat", "Git", () => y.TuccaraGit())) return true;
+                Goster("canta", "Çantan doldu", "Fazlasını tüccara sat", "Git", () => { ShopWindow.SatisAc = true; y.TuccaraGit(); })) return true;
         }
         else _kapatilan.Remove("canta");   // yer açıldı: bir daha dolunca yine söylenir
 
@@ -338,6 +338,25 @@ public partial class OneriKarti : PanelContainer
             yerine = takili;
         }
         return Math.Max(0, Puan(it, plus) - Puan(w, w != null ? takili.Plus : 0));
+    }
+
+    /// Avdan gelen, elden çıkarılınca hiçbir şey kaybettirmeyen eşya: tüccarın kendisinin de sattığı, yükseltilmemiş
+    /// silah ya da zırh parçası; oyuncunun işine yaramıyor (başka sınıfın ya da takılıdan iyi değil). Takılar birleştirmede,
+    /// nadir ve unique eşyalar pazarda değerlidir, sayılmaz. Kendi sınıfının ileride takacağı eşya da sayılmaz.
+    public static bool Gereksiz(ItemStack st, InventoryState inv)
+    {
+        var it = GameDB.Item(st.ItemId);
+        if (it == null || st.Plus > 0 || it.Rare || it.Unique || it.Source != "" || it.SellPrice <= 0) return false;
+        if (it.Type is not ("silah" or "zirh" or "kask" or "eldiven" or "cizme") || !System.Linq.Enumerable.Contains(GameDB.ShopItems, it.Id)) return false;
+        var sinif = Client.World?.Character?.Class ?? CharacterClass.ClassNone;
+        if (it.Classes.Count > 0 && !it.Classes.Contains(sinif)) return true;
+        // Kendi sınıfınınki ancak her yönden takılıdan kötü ya da eşitse: saldırıyı artırıp canı düşürenin kararı oyuncunun.
+        var (bos, takili) = GameDB.WornFor(it, inv);
+        var w = bos || takili == null ? null : GameDB.Item(takili.ItemId);
+        if (w == null || !Takabilir(it) || w.WeaponKind != it.WeaponKind || w.ReqStat != it.ReqStat) return false;
+        var (na, nd) = GameDB.Power(it, 0);
+        var (oa, od) = GameDB.Power(w, takili.Plus);
+        return na <= oa && nd <= od && it.Str <= w.Str && it.Dex <= w.Dex && it.Int <= w.Int && it.Vit <= w.Vit;
     }
 
     /// Tüccarın sattığı, Gold'un yettiği ve takılıdan en çok kazandıran eşya (yoksa null).

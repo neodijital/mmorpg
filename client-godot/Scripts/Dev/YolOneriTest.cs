@@ -45,6 +45,48 @@ public partial class DevAutomation
             for (int i = 0; i < 600 && yuru.Aktif; i++) await Wait(0.1);
         }
 
+        async Task TopluSatis()
+        {
+            // Gereksizleri Sat: işe yaramayan sıradan eşya gider; takı, nadir, yükseltilmiş ve ilerisi için olanlar kalır.
+            hud.CloseWindows();
+            client.SendChat(ChatChannel.ChatLocal, "/temizle");
+            await Wait(1.5);
+            foreach (var k in new[] { "gumus_migfer", "gumus_baslik", "gumus_plaka_zirh", "gumus_hancer", "kurt_disi_kolye", "kucuk_can_iksiri 5" })
+            {
+                client.SendChat(ChatChannel.ChatLocal, "/ver " + k);
+                await Wait(1.2);
+            }
+            int once = client.Inventory.Items.Count;
+            long gold = client.Me.Gold;
+            hud.OpenShop();
+            hud.Shop.DevSelect(true, null);
+            await Wait(0.5);
+            await Shot("toplu_sat");
+            Button top = null;
+            foreach (var n in hud.Shop.FindChildren("*", "Button", true, false))
+                if (n is Button b && b.IsVisibleInTree() && b.Text.StartsWith("Gereksizleri Sat")) top = b;
+            if (top == null) throw new Exception("Gereksizleri Sat düğmesi yok");
+            GD.Print($"[OTO-TEST] {top.Text}");
+            top.EmitSignal(BaseButton.SignalName.Pressed);
+            await Wait(0.5);
+            await Shot("toplu_sat_onay");
+            ui.PressMessageOk();
+            await Wait(2);
+            var duran = new System.Collections.Generic.List<string>();
+            foreach (var s in client.Inventory.Items) duran.Add(s.ItemId);
+            GD.Print($"[OTO-TEST] {once} eşyadan duran: {string.Join(", ", duran)}; Gold +{client.Me.Gold - gold}");
+            if (duran.Contains("gumus_migfer") || duran.Contains("gumus_hancer") || !duran.Contains("kurt_disi_kolye") || !duran.Contains("kucuk_can_iksiri") || client.Me.Gold <= gold)
+                throw new Exception("toplu satış yanlış");
+        }
+        if (Array.IndexOf(OS.GetCmdlineUserArgs(), "--toplu") >= 0)
+        {
+            // Açılış şehrin ortasında: önce tüccara.
+            yuru.TuccaraGit(silahli: true);
+            await Var("Tüccar", () => hud.Shop.Visible);
+            await TopluSatis();
+            return;
+        }
+
         if (Array.IndexOf(OS.GetCmdlineUserArgs(), "--yollar") >= 0)
         {
             // Her haritada girişten (ilk geçit; şehir varsa meydan) her canavar bölgesine, tüccara ve geçide yol var mı.
@@ -196,5 +238,7 @@ public partial class DevAutomation
         await Var("Tüccar", () => hud.PencereAcik);
         await Wait(0.5);
         await Shot("tuccar_acildi");
+        if (!hud.Shop.SatisAcik) throw new Exception("dolu çantada dükkân Sat sayfasında açılmadı");
+        await TopluSatis();
     }
 }
