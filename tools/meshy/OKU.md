@@ -619,7 +619,7 @@ Normal haritası olan karakter/zırh oyunda `Stil/toon_ayrinti.gdshader` ile çi
 
 Doku klasöründe `*basecolor*`, `*normal*`, `*metallic*`, `*roughness*` adları aranır. Deneme: `--oto-test --giyim-vitrin=...`.
 
-### Tam zırhı karaktere uydurma (0.193.0)
+### Tam zırhı karaktere uydurma (0.194.0)
 
 ```
 python bas_bagla.py <zirh.glb> <cikti.glb> [--onizleme=x.jpg]     # modelin kendi çenesi, boynu, saçı başa bağlanır (başla birlikte gizlenir)
