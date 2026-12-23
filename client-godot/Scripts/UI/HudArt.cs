@@ -184,11 +184,29 @@ public static partial class HudArt
 
     static Color Tint(Color own, Color col, bool mono) => mono ? col : new Color(own, own.A * col.A);
 
+    // Arayüz ikonlarının resimleri (Simgeler/arayuz, game-icons.net; yazarlar CREDITS.md'de). Burada olmayan anahtar aşağıda
+    // çizgiyle çizilir. null da saklanır: olmayan dosya her karede aranmaz.
+    static readonly System.Collections.Generic.Dictionary<string, Texture2D> _simge = new();
+    static Texture2D Simge(string key)
+    {
+        if (_simge.TryGetValue(key, out var t)) return t;
+        string yol = $"res://Simgeler/arayuz/{key}.svg";
+        return _simge[key] = ResourceLoader.Exists(yol) ? GD.Load<Texture2D>(yol) : null;
+    }
+
     static void DrawIcon(CanvasItem ci, string key, Vector2 c, float s, Color col, bool mono)
     {
+        // Can ve mana iksiri: çantadaki şişenin kendi resmi, kendi renginde (tek renkli istenince boyanır).
+        string sise = key == "iksir_can" ? "orta_can_iksiri" : key == "iksir_mana" ? "orta_mana_iksiri" : null;
+        if ((sise != null ? GameDB.ItemIcon(sise) : Simge(key)) is Texture2D resim)
+        {
+            if (ci.TextureFilter != CanvasItem.TextureFilterEnum.LinearWithMipmaps) ci.TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps;
+            float e = s * (sise != null ? 1.15f : 1f);
+            ci.DrawTextureRect(resim, new Rect2(c - Vector2.One * e / 2, Vector2.One * e), false, sise != null && !mono ? new Color(1, 1, 1, col.A) : col);
+            return;
+        }
         switch (key)
         {
-            case "kilic": Sword(ci, c, s, -45, 1f, Tint(new Color(0.9f, 0.93f, 1f), col, mono), Tint(Gold, col, mono)); break;
             case "hancer": Sword(ci, c, s * 0.82f, -45, 0.62f, Tint(new Color(0.85f, 0.95f, 0.9f), col, mono), Tint(new Color(0.55f, 0.85f, 0.5f), col, mono)); break;
             case "darbe":
                 Burst(ci, c + new Vector2(s * 0.12f, -s * 0.12f), s * 0.62f, 8, Tint(new Color(1f, 0.6f, 0.2f), col, mono));
@@ -236,16 +254,6 @@ public static partial class HudArt
             case "iksir_mana": Potion(ci, c, s, Tint(new Color(0.25f, 0.45f, 0.95f), col, mono), col, mono); break;
 
             // ---- tek renkli arayüz ikonları ----
-            case "canta":
-                Poly(ci, c, s, 0, col, -0.62f, -0.2f, 0.62f, -0.2f, 0.72f, 0.82f, -0.72f, 0.82f);
-                ci.DrawArc(c + new Vector2(0, -s * 0.12f), s * 0.2f, Mathf.Pi, Mathf.Tau, 16, col, s * 0.07f, true);
-                ci.DrawRect(new Rect2(c + new Vector2(-s * 0.36f, -s * 0.12f), new Vector2(s * 0.72f, s * 0.05f)), new Color(0, 0, 0, 0.35f * col.A));
-                ci.DrawRect(new Rect2(c + new Vector2(-s * 0.07f, -s * 0.02f), new Vector2(s * 0.14f, s * 0.12f)), new Color(0, 0, 0, 0.35f * col.A));
-                break;
-            case "kisi":
-                ci.DrawCircle(c + new Vector2(0, -s * 0.2f), s * 0.2f, col);
-                Poly(ci, c, s, 0, col, -0.7f, 0.85f, -0.62f, 0.3f, -0.35f, 0.1f, 0.35f, 0.1f, 0.62f, 0.3f, 0.7f, 0.85f);
-                break;
             case "menu":
                 for (int i = 0; i < 4; i++)
                 {
@@ -253,130 +261,11 @@ public static partial class HudArt
                     ci.DrawRect(new Rect2(c + o - Vector2.One * s * 0.13f, Vector2.One * s * 0.26f), col);
                 }
                 break;
-            case "pazar":
-                Poly(ci, c, s, 0, col, -0.8f, -0.25f, -0.6f, -0.75f, 0.6f, -0.75f, 0.8f, -0.25f);
-                for (int i = 0; i < 4; i++)
-                    ci.DrawCircle(c + new Vector2((-0.6f + i * 0.4f) * s / 2, -s * 0.12f), s * 0.1f, col);
-                ci.DrawRect(new Rect2(c + new Vector2(-s * 0.33f, -s * 0.02f), new Vector2(s * 0.08f, s * 0.42f)), col);
-                ci.DrawRect(new Rect2(c + new Vector2(s * 0.25f, -s * 0.02f), new Vector2(s * 0.08f, s * 0.42f)), col);
-                ci.DrawRect(new Rect2(c + new Vector2(-s * 0.42f, s * 0.32f), new Vector2(s * 0.84f, s * 0.1f)), col);
-                break;
-            case "cikis":
-                ci.DrawPolyline(new[] { c + new Vector2(s * 0.05f, -s * 0.38f), c + new Vector2(-s * 0.35f, -s * 0.38f), c + new Vector2(-s * 0.35f, s * 0.38f), c + new Vector2(s * 0.05f, s * 0.38f) }, col, s * 0.08f, true);
-                ci.DrawLine(c + new Vector2(-s * 0.1f, 0), c + new Vector2(s * 0.3f, 0), col, s * 0.09f, true);
-                Poly(ci, c + new Vector2(s * 0.3f, 0), s * 0.36f, 0, col, -0.2f, -0.8f, 0.9f, 0, -0.2f, 0.8f);
-                break;
-            case "sehir":
-                // Ev: çatı, gövde, kapı
-                Poly(ci, c, s, 0, col, -0.8f, -0.05f, 0f, -0.8f, 0.8f, -0.05f);
-                ci.DrawRect(new Rect2(c + new Vector2(-s * 0.3f, -s * 0.06f), new Vector2(s * 0.6f, s * 0.46f)), col);
-                ci.DrawRect(new Rect2(c + new Vector2(-s * 0.08f, s * 0.12f), new Vector2(s * 0.16f, s * 0.28f)), new Color(0, 0, 0, 0.45f * col.A));
-                break;
-            case "degistir":
-                ci.DrawArc(c, s * 0.3f, -Mathf.Pi * 0.95f, -Mathf.Pi * 0.1f, 20, col, s * 0.08f, true);
-                ci.DrawArc(c, s * 0.3f, Mathf.Pi * 0.05f, Mathf.Pi * 0.9f, 20, col, s * 0.08f, true);
-                Poly(ci, Rot(c, s * 0.6f, 0, 0.95f, -0.2f), s * 0.3f, 90, col, -0.9f, -0.8f, 0.9f, 0, -0.9f, 0.8f);
-                Poly(ci, Rot(c, s * 0.6f, 0, -0.95f, 0.2f), s * 0.3f, -90, col, -0.9f, -0.8f, 0.9f, 0, -0.9f, 0.8f);
-                break;
-            case "kilit":
-                ci.DrawArc(c + new Vector2(0, -s * 0.1f), s * 0.18f, Mathf.Pi, Mathf.Tau, 16, col, s * 0.08f, true);
-                ci.DrawLine(c + new Vector2(-s * 0.18f, -s * 0.1f), c + new Vector2(-s * 0.18f, s * 0.02f), col, s * 0.08f);
-                ci.DrawLine(c + new Vector2(s * 0.18f, -s * 0.1f), c + new Vector2(s * 0.18f, s * 0.02f), col, s * 0.08f);
-                RoundRect(ci, new Rect2(c + new Vector2(-s * 0.3f, 0), new Vector2(s * 0.6f, s * 0.42f)), col, (int)(s * 0.06f));
-                break;
-            case "foto":
-                // Fotoğraf makinesi: gövde, üstte vizör, ortada mercek
-                RoundRect(ci, new Rect2(c + new Vector2(-s * 0.42f, -s * 0.22f), new Vector2(s * 0.84f, s * 0.56f)), col, (int)(s * 0.07f));
-                ci.DrawRect(new Rect2(c + new Vector2(-s * 0.16f, -s * 0.34f), new Vector2(s * 0.32f, s * 0.14f)), col);
-                ci.DrawCircle(c + new Vector2(0, s * 0.06f), s * 0.19f, new Color(0, 0, 0, 0.5f * col.A));
-                ci.DrawCircle(c + new Vector2(0, s * 0.06f), s * 0.11f, col);
-                break;
-            case "ayarlar":
-                for (int i = 0; i < 8; i++)
-                    Poly(ci, c, s, i * 45, col, -0.13f, -0.82f, 0.13f, -0.82f, 0.16f, -0.5f, -0.16f, -0.5f);
-                ci.DrawArc(c, s * 0.27f, 0, Mathf.Tau, 32, col, s * 0.16f, true);
-                break;
-            case "gorev":
-                RoundRect(ci, new Rect2(c + new Vector2(-s * 0.32f, -s * 0.4f), new Vector2(s * 0.64f, s * 0.8f)), col, (int)(s * 0.05f));
-                for (int i = 0; i < 3; i++)
-                    ci.DrawRect(new Rect2(c + new Vector2(-s * 0.2f, -s * 0.22f + i * s * 0.17f), new Vector2(s * 0.4f, s * 0.05f)), new Color(0, 0, 0, 0.5f * col.A));
-                ci.DrawCircle(c + new Vector2(s * 0.3f, s * 0.36f), s * 0.14f, col);
-                Text(ci, "!", c + new Vector2(s * 0.3f, s * 0.35f), (int)(s * 0.24f), new Color(0, 0, 0, 0.8f * col.A), 0);
-                break;
-            case "klan":
-                Poly(ci, c, s, 0, col, -0.7f, -0.75f, 0.7f, -0.75f, 0.7f, 0f, 0f, 0.85f, -0.7f, 0f);
-                Poly(ci, c, s * 0.55f, 0, new Color(0, 0, 0, 0.35f * col.A), -0.7f, -0.75f, 0.7f, -0.75f, 0.7f, 0f, 0f, 0.85f, -0.7f, 0f);
-                break;
             case "siralama":
                 ci.DrawRect(new Rect2(c + new Vector2(-s * 0.4f, -s * 0.05f), new Vector2(s * 0.24f, s * 0.4f)), col);
                 ci.DrawRect(new Rect2(c + new Vector2(-s * 0.12f, -s * 0.3f), new Vector2(s * 0.24f, s * 0.65f)), col);
                 ci.DrawRect(new Rect2(c + new Vector2(s * 0.16f, s * 0.08f), new Vector2(s * 0.24f, s * 0.27f)), col);
                 Text(ci, "1", c + new Vector2(0, -s * 0.1f), (int)(s * 0.24f), new Color(0, 0, 0, 0.6f * col.A), 0);
-                break;
-            case "parti":
-                // Üç kişi: ortadaki önde.
-                foreach (float dx in new[] { -0.3f, 0.3f })
-                {
-                    var sc = new Color(col, col.A * 0.65f);
-                    ci.DrawCircle(c + new Vector2(s * dx, -s * 0.2f), s * 0.13f, sc);
-                    Poly(ci, c + new Vector2(s * dx, -s * 0.02f), s * 0.6f, 0, sc, -0.7f, 0.85f, -0.62f, 0.3f, -0.35f, 0.1f, 0.35f, 0.1f, 0.62f, 0.3f, 0.7f, 0.85f);
-                }
-                ci.DrawCircle(c + new Vector2(0, -s * 0.14f), s * 0.17f, col);
-                Poly(ci, c + new Vector2(0, s * 0.1f), s * 0.75f, 0, col, -0.7f, 0.85f, -0.62f, 0.3f, -0.35f, 0.1f, 0.35f, 0.1f, 0.62f, 0.3f, 0.7f, 0.85f);
-                break;
-            case "arkadas":
-                ci.DrawCircle(c + new Vector2(s * 0.16f, -s * 0.22f), s * 0.15f, new Color(col, col.A * 0.7f));
-                Poly(ci, c + new Vector2(s * 0.16f, 0), s * 0.75f, 0, new Color(col, col.A * 0.7f), -0.7f, 0.85f, -0.62f, 0.3f, -0.35f, 0.1f, 0.35f, 0.1f, 0.62f, 0.3f, 0.7f, 0.85f);
-                ci.DrawCircle(c + new Vector2(-s * 0.12f, -s * 0.16f), s * 0.17f, col);
-                Poly(ci, c + new Vector2(-s * 0.12f, s * 0.08f), s * 0.8f, 0, col, -0.7f, 0.85f, -0.62f, 0.3f, -0.35f, 0.1f, 0.35f, 0.1f, 0.62f, 0.3f, 0.7f, 0.85f);
-                break;
-            case "posta":
-                // Zarf: gövde, kapak üçgeni ve mühür
-                RoundRect(ci, new Rect2(c + new Vector2(-s * 0.72f, -s * 0.48f), new Vector2(s * 1.44f, s * 0.96f)), col, (int)(s * 0.06f));
-                Poly(ci, c, s, 0, new Color(0, 0, 0, 0.45f * col.A), -0.72f, -0.48f, 0.72f, -0.48f, 0f, 0.12f);
-                Poly(ci, c, s, 0, col, -0.6f, -0.48f, 0.6f, -0.48f, 0f, 0.02f);
-                ci.DrawCircle(c + new Vector2(0, s * 0.02f), s * 0.13f, Tint(new Color(0.8f, 0.15f, 0.12f), col, mono));
-                break;
-            case "yetenek":
-                Star(ci, c, s * 0.85f, col, col);
-                break;
-            case "hedef":
-                // Nişangâh: halka, dört çentik ve ortada nokta (en yakın düşmanı seç)
-                ci.DrawArc(c, s * 0.52f, 0, Mathf.Tau, 32, col, s * 0.1f, true);
-                for (int k = 0; k < 4; k++)
-                {
-                    var dir = Vector2.Right.Rotated(k * Mathf.Pi / 2);
-                    ci.DrawLine(c + dir * s * 0.3f, c + dir * s * 0.85f, col, s * 0.1f, true);
-                }
-                ci.DrawCircle(c, s * 0.12f, col);
-                break;
-            case "etkinlik":
-                ci.DrawLine(c + new Vector2(-s * 0.3f, -s * 0.42f), c + new Vector2(-s * 0.3f, s * 0.42f), col, s * 0.07f, true);
-                Poly(ci, c, s, 0, col, -0.55f, -0.8f, 0.7f, -0.55f, -0.55f, -0.05f);
-                break;
-            case "store":
-                // Alışveriş çantası ve üstünde değerli taş (tek renkte taş, çantadan oyulmuş gibi görünür)
-                Poly(ci, c, s, 0, col, -0.62f, -0.28f, 0.62f, -0.28f, 0.72f, 0.82f, -0.72f, 0.82f);
-                ci.DrawArc(c + new Vector2(0, -s * 0.14f), s * 0.17f, Mathf.Pi, Mathf.Tau, 16, col, s * 0.06f, true);
-                {
-                    var gem = mono ? new Color(0.06f, 0.07f, 0.11f, col.A) : new Color(0.2f, 0.75f, 0.95f, col.A);
-                    var facet = mono ? new Color(col, col.A * 0.45f) : new Color(0.75f, 0.95f, 1f, col.A);
-                    var gc = c + new Vector2(0, s * 0.15f);
-                    Poly(ci, gc, s * 0.4f, 0, gem, 0, -0.9f, 0.75f, -0.25f, 0, 0.95f, -0.75f, -0.25f);
-                    Poly(ci, gc, s * 0.4f, 0, facet, 0, -0.9f, 0.3f, -0.25f, -0.3f, -0.25f);
-                }
-                break;
-            case "cark":
-                // Şans çarkı: dilimli daire, göbek ve üstte kırmızı işaretçi
-                ci.DrawCircle(c + new Vector2(0, s * 0.05f), s * 0.4f, col);
-                for (int k = 0; k < 8; k += 2)
-                {
-                    float a0 = k * Mathf.Tau / 8, a1 = a0 + Mathf.Tau / 8;
-                    Poly(ci, c + new Vector2(0, s * 0.05f), s * 0.7f, 0, new Color(0, 0, 0, 0.4f * col.A), 0, 0, Mathf.Cos(a0), Mathf.Sin(a0),
-                        Mathf.Cos((a0 + a1) / 2), Mathf.Sin((a0 + a1) / 2), Mathf.Cos(a1), Mathf.Sin(a1));
-                }
-                ci.DrawCircle(c + new Vector2(0, s * 0.05f), s * 0.07f, col);
-                Poly(ci, c, s, 0, new Color(0.9f, 0.25f, 0.2f, col.A), -0.18f, -0.92f, 0.18f, -0.92f, 0f, -0.55f);
                 break;
             case "ors":
                 // Örs ve çekiç
@@ -384,23 +273,6 @@ public static partial class HudArt
                 Poly(ci, c, s, 0, col, -0.75f, 0.1f, -0.95f, -0.05f, -0.75f, -0.05f);
                 ci.DrawLine(c + new Vector2(-s * 0.05f, -s * 0.05f), c + new Vector2(s * 0.3f, -s * 0.42f), col, s * 0.07f, true);
                 Poly(ci, c + new Vector2(-s * 0.08f, -s * 0.3f), s * 0.5f, -45, col, -0.6f, -0.25f, 0.6f, -0.25f, 0.6f, 0.25f, -0.6f, 0.25f);
-                break;
-            case "harita":
-                // Katlanmış harita ve üstünde konum iğnesi
-                Poly(ci, c, s, 0, col, -0.8f, -0.6f, -0.28f, -0.78f, -0.28f, 0.62f, -0.8f, 0.8f);
-                Poly(ci, c, s, 0, new Color(col, col.A * 0.75f), -0.22f, -0.78f, 0.25f, -0.6f, 0.25f, 0.8f, -0.22f, 0.62f);
-                Poly(ci, c, s, 0, col, 0.31f, -0.6f, 0.8f, -0.78f, 0.8f, 0.62f, 0.31f, 0.8f);
-                ci.DrawCircle(c + new Vector2(s * 0.02f, -s * 0.12f), s * 0.16f, new Color(0.9f, 0.25f, 0.2f, col.A));
-                Poly(ci, c + new Vector2(s * 0.02f, -s * 0.12f), s * 0.32f, 0, new Color(0.9f, 0.25f, 0.2f, col.A), -0.45f, 0.2f, 0.45f, 0.2f, 0, 1.0f);
-                ci.DrawCircle(c + new Vector2(s * 0.02f, -s * 0.12f), s * 0.06f, new Color(1, 1, 1, col.A));
-                break;
-            case "binek":
-                // At başı (sola bakan): boyun, alın, burun; koyu yele ve göz
-                Poly(ci, c, s, 0, col, 0.1f, -0.85f, 0.25f, -0.6f, 0.55f, -0.4f, 0.75f, 0.15f, 0.7f, 0.85f, 0.05f, 0.85f,
-                    0f, 0.25f, -0.35f, 0.25f, -0.7f, 0.15f, -0.78f, -0.05f, -0.4f, -0.45f, -0.05f, -0.62f);
-                Poly(ci, c, s, 0, new Color(0, 0, 0, 0.35f * col.A), 0.25f, -0.6f, 0.55f, -0.4f, 0.75f, 0.15f, 0.7f, 0.6f, 0.52f, 0.1f, 0.35f, -0.35f);
-                ci.DrawCircle(c + new Vector2(-s * 0.1f, -s * 0.15f), s * 0.05f, new Color(0, 0, 0, 0.7f * col.A));
-                ci.DrawCircle(c + new Vector2(-s * 0.33f, s * 0.04f), s * 0.03f, new Color(0, 0, 0, 0.5f * col.A));
                 break;
             case "peri":
             {
@@ -420,6 +292,16 @@ public static partial class HudArt
                     ci.DrawCircle(c + new Vector2(dx * s, dy * s), r * s, Tint(new Color(1f, 1f, 0.85f), col, mono));
                 break;
             }
+            case "hedef":
+                // Nişangâh: halka, dört çentik ve ortada nokta (en yakın düşmanı seç)
+                ci.DrawArc(c, s * 0.52f, 0, Mathf.Tau, 32, col, s * 0.1f, true);
+                for (int k = 0; k < 4; k++)
+                {
+                    var dir = Vector2.Right.Rotated(k * Mathf.Pi / 2);
+                    ci.DrawLine(c + dir * s * 0.3f, c + dir * s * 0.85f, col, s * 0.1f, true);
+                }
+                ci.DrawCircle(c, s * 0.12f, col);
+                break;
             case "kapat":
                 ci.DrawLine(c + new Vector2(-s * 0.28f, -s * 0.28f), c + new Vector2(s * 0.28f, s * 0.28f), col, s * 0.1f, true);
                 ci.DrawLine(c + new Vector2(s * 0.28f, -s * 0.28f), c + new Vector2(-s * 0.28f, s * 0.28f), col, s * 0.1f, true);

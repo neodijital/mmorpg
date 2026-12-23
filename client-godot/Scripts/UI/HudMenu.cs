@@ -156,7 +156,7 @@ public partial class HudMenu : Control
         if (c == null) return;
         var me = client.Me;
         _card.Set(c.Name, c.Class, c.Faction, me?.Level ?? c.Level,
-            me != null && me.ExpNext > 0 ? (float)me.Exp / me.ExpNext : 0, me?.FreePoints ?? 0);
+            me == null ? 0 : me.ExpNext > 0 ? (float)me.Exp / me.ExpNext : 1, me?.FreePoints ?? 0);
         int ready = QuestLogWindow.ReadyCount(client.Rewards);
         _quests.SetBadge(ready > 0 ? $"{ready} hazır" : QuestLogWindow.Summary(client.Rewards), ready > 0);
         // Okunmamış posta ve bekleyen arkadaşlık isteği rozeti.
