@@ -24,7 +24,7 @@ public partial class OneriKarti : PanelContainer
 
     static GameClient Client => NetworkManager.Instance.Client;
 
-    /// Denemeler için: gösterilen önerinin anahtarı ("esya:…", "puan", "canta", "al:…", "odul", "kutu", "binek"; yoksa boş) ve düğmesi.
+    /// Denemeler için: gösterilen önerinin anahtarı ("esya:…", "puan", "canta", "al:…", "iksir:…", "odul", "kutu", "binek"; yoksa boş) ve düğmesi.
     public string Anahtar => Visible ? _anahtar : "";
     public Button Dugme => _yap;
 
@@ -167,6 +167,27 @@ public partial class OneriKarti : PanelContainer
         }
         else _kapatilan.Remove("canta");   // yer açıldı: bir daha dolunca yine söylenir
 
+        // İksiri az oyuncu ölmeden dükkâna uğrasın; doldurunca öneri bir daha azalana kadar susar.
+        if (me.Level >= 3 && inv != null && inv.Items.Count < inv.Size)
+        {
+            foreach (bool can in new[] { true, false })
+            {
+                if (PlayerCombat.IksirGucu(inv, can) > (can ? me.MaxHp * 2L : me.MaxMp)) { _kapatilan.Remove(can ? "iksir" : "iksir_mana"); continue; }
+                if (_kapatilan.Contains(can ? "iksir" : "iksir_mana") || !IksirAz(inv, me, can) || UygunIksir(me, can) is not { } ik) continue;
+                if (OtoYuruyus.YakinTuccar() == null || (PlayerCombat.Instance?.NearNpc("tuccar") ?? false)) continue;
+                string id = ik.Id;
+                if (Goster(can ? "iksir" : "iksir_mana", can ? "Can iksirin bitiyor" : "Mana iksirin bitiyor", $"Tüccarda: {ik.Name}", "Git",
+                        () =>
+                        {
+                            // Aynı dükkâna ikinci kez çağırmasın: öbür iksir de orada.
+                            _kapatilan.Add("iksir");
+                            _kapatilan.Add("iksir_mana");
+                            ShopWindow.Onerilen = id;
+                            y.TuccaraGit();
+                        })) return true;
+            }
+        }
+
         var lp = LocalPlayer.Instance;
         var harita = lp == null ? null : GameDB.MapAt(lp.Position.X, lp.Position.Z);
         bool sehirde = harita?.City != null && new Vector2(lp.Position.X, lp.Position.Z).DistanceTo(new Vector2(harita.City.X, harita.City.Z)) <= harita.CityRadius;
@@ -208,6 +229,27 @@ public partial class OneriKarti : PanelContainer
         _isle = isle;
         Visible = true;
         return true;
+    }
+
+    /// İksirler bir can çubuğunu (manada yarısını) dolduramıyorsa azdır.
+    static bool IksirAz(InventoryState inv, PlayerState me, bool can) =>
+        PlayerCombat.IksirGucu(inv, can) < (can ? me.MaxHp : me.MaxMp / 2);
+
+    /// Oyuncuya uyan dükkân iksiri: çubuğun en çok üçte birini dolduran, 20 tanesine Gold'un yettiği en büyüğü.
+    public static ItemDef UygunIksir(PlayerState me, bool can)
+    {
+        ItemDef en = null;
+        int enDolum = 0, kucuk = int.MaxValue;
+        ItemDef enKucuk = null;
+        foreach (var id in GameDB.ShopItems)
+        {
+            var it = GameDB.Item(id);
+            int dolum = it?.Type != "iksir" ? 0 : can ? it.HealHp : it.HealMp;
+            if (dolum <= 0 || it.Price <= 0 || it.Price * 20 > me.Gold) continue;
+            if (dolum < kucuk) (enKucuk, kucuk) = (it, dolum);
+            if (dolum <= (can ? me.MaxHp : me.MaxMp) / 3 && dolum > enDolum) (en, enDolum) = (it, dolum);
+        }
+        return en ?? enKucuk;
     }
 
     // ---------------- Hangi eşya daha iyi ----------------

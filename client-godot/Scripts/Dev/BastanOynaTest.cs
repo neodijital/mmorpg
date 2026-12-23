@@ -114,6 +114,21 @@ public partial class DevAutomation
                 sonGit = 0;
                 continue;
             }
+            if (o.StartsWith("iksir") && !pc.Attacking)
+            {
+                var ik = OneriKarti.UygunIksir(me, o == "iksir");
+                Yaz($"öneri: {o} ({ik?.Id})");
+                hud.Oneri.Dugme.EmitSignal(BaseButton.SignalName.Pressed);
+                for (int i = 0; i < 1200 && OtoYuruyus.Instance.Aktif && !client.Me.Dead; i++) await Wait(0.1);
+                for (int i = 0; i < 50 && !hud.Popup.Visible; i++) await Wait(0.1);
+                if (!hud.Popup.Visible) { Yaz("dükkân iksiri açmadı"); await Shot("dukkan_acilmadi"); }
+                else { int n = (int)System.Math.Min(60, client.Me.Gold / 2 / ik.Price); client.ShopBuy(ik.Id, n); Yaz($"alındı: {ik.Id} x{n}"); }
+                await Wait(1);
+                hud.Popup.Visible = false;
+                hud.CloseWindows();
+                sonGit = 0;
+                continue;
+            }
             if (o == "odul") { client.ClaimLoginReward(); }
 
             if (hud.Kahya.Visible && !client.Rewards.LoginClaimed) { Yaz("giriş ödülü alındı"); client.ClaimLoginReward(); await Wait(1); hud.CloseWindows(); }

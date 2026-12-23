@@ -593,7 +593,7 @@ public partial class PlayerCombat : Node
         me.AutoStop = System.Math.Max(range + t.Radius - 0.6f, 1.0f);
     }
 
-    /// İksir: tür "hp" veya "mp"; envanterdeki en küçük uygun iksiri içer.
+    /// İksir: tür "hp" veya "mp"; çantadan eksiği kapatmaya yeten en küçük iksiri, yetecek olan yoksa en büyüğünü içer.
     public void DrinkPotion(bool hp)
     {
         if (Dead || Now < _potionUntil) return;
@@ -605,7 +605,8 @@ public partial class PlayerCombat : Node
             _potionUntil = Now + 0.5;
             return;
         }
-        int slot = FindPotion(hp);
+        var ben = Client.Me;
+        int slot = IksirYuvasi(Client.Inventory, hp, ben == null ? 0 : hp ? ben.MaxHp - ben.Hp : ben.MaxMp - ben.Mp);
         if (slot < 0)
         {
             GameUI.Instance?.Toast(hp ? "Can iksirin yok" : "Mana iksirin yok");
@@ -629,21 +630,30 @@ public partial class PlayerCombat : Node
         return n;
     }
 
-    int FindPotion(bool hp)
+    /// Çantadaki iksirlerin toplam dolduracağı can (ya da mana).
+    public static long IksirGucu(InventoryState inv, bool hp)
     {
-        var inv = Client.Inventory;
+        long n = 0;
+        if (inv == null) return 0;
+        foreach (var s in inv.Items)
+            if (GameDB.Item(s.ItemId) is { Type: "iksir" } it) n += (long)(hp ? it.HealHp : it.HealMp) * s.Count;
+        return n;
+    }
+
+    /// İçilecek iksirin çanta yuvası (yoksa -1): eksiği kapatan en küçüğü, kapatan yoksa en büyüğü.
+    /// Hep en küçüğü içmek, çantada 700'lük iksir dururken bekleme süresini 60'lıkla harcatıp öldürüyordu.
+    public static int IksirYuvasi(InventoryState inv, bool hp, int eksik)
+    {
         if (inv == null) return -1;
-        int best = -1, bestHeal = int.MaxValue;
+        int best = -1, bestHeal = 0;
         foreach (var s in inv.Items)
         {
             var it = GameDB.Item(s.ItemId);
             if (it == null || it.Type != "iksir") continue;
             int heal = hp ? it.HealHp : it.HealMp;
-            if (heal > 0 && heal < bestHeal)
-            {
-                best = s.Slot;
-                bestHeal = heal;
-            }
+            if (heal <= 0) continue;
+            bool iyi = best < 0 || (heal >= eksik ? bestHeal < eksik || heal < bestHeal : heal > bestHeal);
+            if (iyi) (best, bestHeal) = (s.Slot, heal);
         }
         return best;
     }

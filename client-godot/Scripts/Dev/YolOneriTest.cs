@@ -117,6 +117,17 @@ public partial class DevAutomation
             return;
         }
 
+        // İksir seçimi: eksiği kapatan en küçük iksir, kapatan yoksa en büyüğü; çantadaki sıradan bağımsız.
+        foreach (var sira in new[] { "kucuk,orta,dev", "dev,orta,kucuk", "orta,dev,kucuk" })
+        {
+            var canta = new InventoryState();
+            foreach (var ad in sira.Split(',')) canta.Items.Add(new ItemStack { Slot = canta.Items.Count, ItemId = ad + "_can_iksiri", Count = 5 });
+            foreach (var (eksik, beklenen) in new[] { (0, "kucuk"), (50, "kucuk"), (100, "orta"), (300, "dev"), (2000, "dev") })
+                if (canta.Items[PlayerCombat.IksirYuvasi(canta, true, eksik)].ItemId != beklenen + "_can_iksiri")
+                    throw new Exception($"iksir seçimi yanlış: {sira}, eksik {eksik}");
+        }
+        GD.Print("[OTO-TEST] iksir seçimi doğru");
+
         // Görev kalmayınca takipçinin göndereceği canavar: her seviyede bulunmalı ve seviyeyi geçmemeli.
         foreach (int sv in new[] { 1, 4, 8, 12, 20, 33, 47, 60 })
         {

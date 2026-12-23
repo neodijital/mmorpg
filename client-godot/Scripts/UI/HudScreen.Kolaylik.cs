@@ -85,6 +85,7 @@ public partial class HudScreen
         if (me.FreePoints > 0) return $"{me.FreePoints} stat puanın duruyor. Karakter penceresinden dağıtınca güçlenirsin.";
         if ((PlayerCombat.Instance?.PotionCount(true) ?? 0) == 0) return "Can iksirin kalmamıştı. Tüccardan al, canın azalınca kırmızı iksire bas.";
         var inv = Client.Inventory;
+        if (PlayerCombat.IksirGucu(inv, true) < me.MaxHp / 2) return "Can iksirin çok az. Tüccardan canına uyan iksirden bolca al.";
         if (OneriKarti.DukkandaIyi(inv, me.Gold, null, out _) is { } al) return $"Gold'un {al.Name} almaya yetiyor. Tüccara uğra, daha güçlü dön.";
         var t = PlayerCombat.Instance?.Target;
         if (t != null && t.Kind == EntityKind.Monster && t.Level > me.Level) return $"{t.DisplayName} senden güçlü (Sv {t.Level}). Partiyle dene ya da biraz seviye atla.";
