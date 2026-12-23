@@ -146,7 +146,7 @@ yetenekler:
     mp: 1
     mp_yuzde: 2  # Yavuz 20.12.2026 (önce 4 MP/sn)
     bekleme: 0.2
-    menzil: 14
+    menzil: 25
     tur: hasar
     ikon_tipi: hasar
     ikon: lorc/fireball
@@ -161,7 +161,7 @@ yetenekler:
     seviye: 5
     mp: 20
     bekleme: 7
-    menzil: 14
+    menzil: 25
     tur: hasar
     ikon_tipi: hasar
     ikon: lorc/ice-bolt
@@ -176,7 +176,7 @@ yetenekler:
     seviye: 10
     mp: 35
     bekleme: 12
-    menzil: 14
+    menzil: 25
     tur: hasar
     ikon_tipi: hasar
     ikon: lorc/fire-zone
@@ -463,7 +463,7 @@ yetenekler:
     aciklama: "Saldırı × 1,5; hedefin canı %30'un altındaysa × 2,0."
 
   # ---- Çevik: Okçu yolu (kurgu 4.1; Yavuz isteği 18.12.2026, 4. aşama) ----
-  # Yalnız yay takılıyken çalışır (silah_turu: yay); menzil yazılmadığı için genel.yaml → yay.menzil (18 m).
+  # Yalnız yay takılıyken çalışır (silah_turu: yay); menzil yazılmadığı için genel.yaml → yay.menzil (21 m).
   # Seviye ve MP'ler Claude önerisi (Yavuz onayı 18.12.2026), iç testte ayarlanacak.
   - kod: tekli_ok
     ad: Tekli Ok
@@ -640,8 +640,8 @@ yetenekler:
     mp: 50
     bekleme: 30
     # Yer hedefli: oyuncu kafesi kendinden en fazla bu kadar uzağa koyar. Önce 0 yazıyordu: 0 sınıfın saldırı
-    # menzili (Büyücü 14 m) demek olduğu için davranış aynı, artık açıkça yazılı (Claude önerisi 17.12.2026, iç testte ayarlanacak).
-    menzil: 14
+    # menzili (Büyücü 25 m; 23.12.2026, önce 14) demek olduğu için davranış aynı, artık açıkça yazılı (Claude önerisi 17.12.2026, iç testte ayarlanacak).
+    menzil: 25
     tur: zayiflatma
     ikon_tipi: kontrol
     ikon: lorc/ice-cube
@@ -650,7 +650,7 @@ yetenekler:
     carpan: 0
     etkiler:
       - { tur: kok, sure: 3 }
-    aciklama: "14 m'ye kadar uzakta seçtiğin yerin 6 m çevresindeki düşmanlar 3 sn hareket edemez."
+    aciklama: "25 m'ye kadar uzakta seçtiğin yerin 6 m çevresindeki düşmanlar 3 sn hareket edemez."
   - kod: meteor
     ad: Meteor
     sinif: buyucu

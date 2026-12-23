@@ -430,8 +430,8 @@ func TestKarar_PvPDengesi(t *testing.T) {
 			t.Errorf("%s bekleme %v olmalı: %v", kod, cd, sk[kod].Bekleme)
 		}
 	}
-	if s := sk["buz_kafesi"]; s.Menzil != 14 || s.Yaricap != 6 || s.Alan != AreaGround {
-		t.Errorf("Buz Kafesi: yer hedefli, 14 m menzil, 6 m yarıçap: %+v", s)
+	if s := sk["buz_kafesi"]; s.Menzil != 25 || s.Yaricap != 6 || s.Alan != AreaGround {
+		t.Errorf("Buz Kafesi: yer hedefli, 25 m menzil, 6 m yarıçap: %+v", s)
 	}
 	effect := func(kod, tur string) *SkillEffect {
 		for i, e := range sk[kod].Etkiler {
