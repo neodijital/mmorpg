@@ -16,6 +16,9 @@ type Slot struct {
 	Count int
 	Plus  int
 	Wear  int // aşınma, on binde (0 sağlam, gamedata.MaxWear kırık); yalnız yığılmayan giyim eşyalarında
+	// Çıkarılmış kostümün baştan seçilen bonusu ve son aktif anı (Unix ms; 0: süresi başlamamış). Bkz. costume.go.
+	Bonus string
+	Until int64
 }
 
 // Inventory, oyuncunun çantası ve giydikleri. Sadece dünya döngüsü dokunur.
@@ -125,6 +128,12 @@ type savedSlot struct {
 	N  int    `json:"n"`
 	P  int    `json:"p,omitempty"` // artı
 	W  int    `json:"w,omitempty"` // aşınma (on binde)
+	B  string `json:"b,omitempty"` // çıkarılmış kostümün bonusu
+	U  int64  `json:"u,omitempty"` // çıkarılmış kostümün son aktif anı (Unix ms)
+}
+
+func (s savedSlot) slot() Slot {
+	return Slot{ID: s.ID, Count: s.N, Plus: s.P, Wear: min(max(s.W, 0), gamedata.MaxWear), Bonus: s.B, Until: s.U}
 }
 
 // equipValue, giyilen eşyanın kayıttaki biçimi: "kod", artılıysa "kod+5", aşınmışsa sonuna "@1200" (on binde).
@@ -174,7 +183,7 @@ func (inv *Inventory) MarshalDB() (slots, equip []byte) {
 	var ss []savedSlot
 	for i, s := range inv.Slots {
 		if s.ID != "" {
-			ss = append(ss, savedSlot{i, s.ID, s.Count, s.Plus, s.Wear})
+			ss = append(ss, savedSlot{i, s.ID, s.Count, s.Plus, s.Wear, s.Bonus, s.Until})
 		}
 	}
 	if ss == nil {
@@ -227,12 +236,20 @@ func LoadInventory(data *gamedata.Data, size int, sinif string, slots, equip []b
 			continue
 		}
 		if s.S >= 0 && s.S < size && inv.Slots[s.S].ID == "" {
-			inv.Slots[s.S] = Slot{s.ID, s.N, s.P, min(max(s.W, 0), gamedata.MaxWear)}
+			inv.Slots[s.S] = s.slot()
 		} else {
 			overflow = append(overflow, s) // yuva sayısı azaltılmışsa
 		}
 	}
 	for _, s := range overflow {
+		if s.U > 0 { // çıkarılmış kostüm bonusunu ve süresini korur
+			if free := inv.FreeSlot(); free >= 0 {
+				inv.Slots[free] = s.slot()
+			} else {
+				dropped = append(dropped, s.ID)
+			}
+			continue
+		}
 		if inv.AddPlus(data, s.ID, s.N, s.P) != s.N {
 			dropped = append(dropped, s.ID)
 		}
@@ -253,13 +270,20 @@ func LoadInventory(data *gamedata.Data, size int, sinif string, slots, equip []b
 	return inv, false, dropped
 }
 
-func (inv *Inventory) toPB() *pb.InventoryState {
-	st := &pb.InventoryState{Size: int32(len(inv.Slots))}
+// stacksPB, dolu yuvaların istemciye giden biçimi (çanta ve banka).
+func (inv *Inventory) stacksPB() []*pb.ItemStack {
+	var out []*pb.ItemStack
 	for i, s := range inv.Slots {
 		if s.ID != "" {
-			st.Items = append(st.Items, &pb.ItemStack{Slot: int32(i), ItemId: s.ID, Count: int32(s.Count), Plus: int32(s.Plus), Wear: int32(s.Wear)})
+			out = append(out, &pb.ItemStack{Slot: int32(i), ItemId: s.ID, Count: int32(s.Count), Plus: int32(s.Plus),
+				Wear: int32(s.Wear), Bonus: s.Bonus, ExpiresMs: s.Until})
 		}
 	}
+	return out
+}
+
+func (inv *Inventory) toPB() *pb.InventoryState {
+	st := &pb.InventoryState{Size: int32(len(inv.Slots)), Items: inv.stacksPB()}
 	for slot := range equipNames {
 		if inv.Equip[slot] != "" {
 			st.Equipped = append(st.Equipped, &pb.EquippedItem{Slot: slot, ItemId: inv.Equip[slot], Plus: int32(inv.EquipPlus[slot]), Wear: int32(inv.EquipWear[slot])})

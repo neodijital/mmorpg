@@ -365,6 +365,8 @@ namespace Mmo.Net
             SendGame(new Envelope { UseSkillReq = new UseSkillRequest { SkillId = skillId, Point = new Vec2 { X = x, Z = z } } });
         /// Kostümü tak: bonus "atak", "defans" ya da "can" (parça zaten üstündeyse süre uzar, bonus değişmez).
         public void WearCostume(int slot, string bonus) => SendGame(new Envelope { UseItemReq = new UseItemRequest { Slot = slot, Option = bonus ?? "" } });
+        /// Kostümü çıkarıp çantaya koy; bonusu ve süresi eşyada kalır.
+        public void RemoveCostume(EquipSlot slot) => SendGame(new Envelope { CostumeRemoveReq = new CostumeRemoveRequest { Slot = slot } });
         public void HideCostume(EquipSlot slot, bool hidden) => SendGame(new Envelope { CostumeHideReq = new CostumeHideRequest { Slot = slot, Hidden = hidden } });
         public void UseItem(int slot) => SendGame(new Envelope { UseItemReq = new UseItemRequest { Slot = slot } });
         public void Unequip(EquipSlot slot) => SendGame(new Envelope { UnequipReq = new UnequipRequest { EquipSlot = slot } });

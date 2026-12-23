@@ -116,3 +116,75 @@ func TestBoundItemsCannotLeave(t *testing.T) {
 		t.Fatal("bağlı eşya tüccara satılmamalı")
 	}
 }
+
+// Kostüm istendiği an çantaya çıkarılır; baştan seçilen bonus ve süre eşyada kalır (Yavuz kararı 23.12.2026).
+func TestCostumeRemoveKeepsBonus(t *testing.T) {
+	w, p := costumePlayer(t, 60)
+	base := p.dv.MaxHP
+	const armor = pb.EquipSlot_EQUIP_COSTUME_ARMOR
+	remove := func() { w.handleCostumeRemove(p, &pb.CostumeRemoveRequest{Slot: armor}) }
+	wear := func(slot int32, bonus string) { w.handleUseItem(p, &pb.UseItemRequest{Slot: slot, Option: bonus}) }
+
+	wearCostume(w, p, "warie_zirhi_7", "can")
+	until := p.progress.Kostum["zirh"].Until
+	kept := Slot{ID: "warie_zirhi_7", Count: 1, Bonus: "can", Until: until}
+	remove()
+	if p.inv.Slots[0] != kept || p.progress.Kostum["zirh"] != nil || p.dv.MaxHP != base || p.HP > p.MaxHP {
+		t.Fatalf("çıkarılınca: %+v, azami can %d", p.inv.Slots[0], p.dv.MaxHP)
+	}
+
+	// Çantada, bankada ve kayıtta bonusu ile süresi kaybolmaz.
+	if msg := w.transfer(p.inv, 0, p.inv, 4, 0); msg != "" || p.inv.Slots[4] != kept {
+		t.Fatalf("çantada taşınınca: %q %+v", msg, p.inv.Slots[4])
+	}
+	bank := NewInventory(3)
+	if msg := w.transfer(p.inv, 4, bank, -1, 0); msg != "" || bank.Slots[0] != kept {
+		t.Fatalf("bankada: %q %+v", msg, bank.Slots[0])
+	}
+	bank.Slots[2], bank.Slots[0] = bank.Slots[0], Slot{}
+	js, _ := bank.MarshalDB()
+	if bank, _, _ = LoadInventory(w.data, 2, "", js, []byte("{}")); bank.Slots[0] != kept { // 3. yuva artık yok
+		t.Fatalf("kayıttan sonra: %+v", bank.Slots[0])
+	}
+	if msg := w.transfer(bank, 0, p.inv, -1, 0); msg != "" || p.inv.Slots[0] != kept {
+		t.Fatalf("bankadan alınca: %q %+v", msg, p.inv.Slots[0])
+	}
+
+	// Yeniden giyerken istenen bonusa bakılmaz; tak çıkar can doldurmaz.
+	p.HP = 100
+	wear(0, "atak")
+	if o := p.progress.Kostum["zirh"]; o == nil || o.Bonus != "can" || o.Until != until || p.dv.MaxHP != base+200 || p.HP != 100 {
+		t.Fatalf("yeniden giyince: %+v, can %d/%d", o, p.HP, p.dv.MaxHP)
+	}
+	if p.inv.Slots[0].ID != "" {
+		t.Fatal("giyilen kostüm çantada kalmamalı")
+	}
+
+	// Üstünde kostüm varken çantadaki çıkarılmış olan giyilirse yer değiştirirler.
+	remove()
+	p.inv.Slots[1] = Slot{ID: "warie_zirhi_7", Count: 1}
+	wear(1, "defans")
+	wear(0, "")
+	if p.progress.Kostum["zirh"].Bonus != "can" || p.inv.Slots[0].Bonus != "defans" || p.inv.Slots[0].Until == 0 {
+		t.Fatalf("yer değiştirme: %+v / %+v", p.progress.Kostum["zirh"], p.inv.Slots[0])
+	}
+
+	// Çanta doluyken çıkmaz.
+	for i := range p.inv.Slots {
+		if p.inv.Slots[i].ID == "" {
+			p.inv.Slots[i] = Slot{ID: "warie_kaski_7", Count: 1}
+		}
+	}
+	remove()
+	if p.progress.Kostum["zirh"] == nil {
+		t.Fatal("çanta doluyken kostüm kaybolmamalı")
+	}
+
+	// Süresi çantada ve bankada da işler; takılmamış kostüm kalır.
+	w.banks[p.char.AccountID] = NewInventory(2)
+	w.banks[p.char.AccountID].Slots[1] = Slot{ID: "warie_kaski_7", Count: 1, Bonus: "atak", Until: until}
+	w.expireCostumes(p, time.UnixMilli(until).Add(time.Hour))
+	if p.inv.Slots[0].ID != "" || p.inv.Slots[1].ID != "warie_kaski_7" || w.banks[p.char.AccountID].Slots[1].ID != "" {
+		t.Fatal("süresi dolan çıkarılmış kostüm çantadan ve bankadan silinmeli, takılmamış olan kalmalı")
+	}
+}

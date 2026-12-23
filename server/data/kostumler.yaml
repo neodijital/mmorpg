@@ -3,6 +3,8 @@
 # devam eder. Yükseltilmez, aşınmaz.
 # - Çantadaki kostüm eşyası (tur: kostum) takılırken oyuncu TEK bonus seçer: atak, defans ya da can; süre o an başlar ve
 #   bonus sonradan değişmez. Aynı parça süresi dolmadan yeniden kullanılırsa süreye eklenir (bonus aynı kalır).
+# - Oyuncu kostümü istediği zaman çıkarıp çantasına (ve bankasına) koyar; baştan seçtiği bonus eşyada kalır, yeniden
+#   giyerken sorulmaz (Yavuz kararı 23.12.2026). Çantadayken bonus vermez ama süresi işler; süresi dolunca silinir.
 # - Bonuslar her seviyede ve her sınıfta aynıdır (Yavuz kararı 23.12.2026). atak bir orandır (0.02 = saldırı +%2: normal
 #   vuruş, fiziksel skill ve büyü; şifa gücünü artırmaz).
 # - Düello Sezonu'nda sayılmaz (herkes turnuva değerleriyle dövüşür).

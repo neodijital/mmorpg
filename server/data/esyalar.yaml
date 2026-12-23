@@ -689,5 +689,5 @@ esyalar:
   # ---------------- Süreli kostümler (kostumler.yaml) ----------------
   # tur: kostum → takılınca bonus seçilir ve süre başlar. bagli: true → takas edilemez, pazara, postaya konamaz, satılamaz
   # (mağaza açılınca aynı kostüm orada satılacak; Yavuz isteği 23.12.2026).
-  - { kod: warie_kaski_7, ad: Warie Kaskı (7 gün), tur: kostum, seviye: 1, nadir: true, bagli: true, kaynak: cark, model: kask_warie, renk: "#b98cff", aciklama: "Gerçek kaskının üstüne giyilir. Takarken bir bonus seçersin; 7 gün sürer." }
-  - { kod: warie_zirhi_7, ad: Warie Zırhı (7 gün), tur: kostum, seviye: 1, nadir: true, bagli: true, kaynak: cark, model: zirh_warie, renk: "#b98cff", aciklama: "Gövdeyi, kolları ve ayakları kaplar, gerçek zırhının üstüne giyilir. Takarken bir bonus seçersin; 7 gün sürer." }
+  - { kod: warie_kaski_7, ad: Warie Kaskı (7 gün), tur: kostum, seviye: 1, nadir: true, bagli: true, kaynak: cark, model: kask_warie, renk: "#b98cff", aciklama: "Gerçek kaskının üstüne giyilir. İlk takışta seçtiğin bonus değişmez; 7 gün sürer. İstediğin an çıkarıp çantana koyabilirsin." }
+  - { kod: warie_zirhi_7, ad: Warie Zırhı (7 gün), tur: kostum, seviye: 1, nadir: true, bagli: true, kaynak: cark, model: zirh_warie, renk: "#b98cff", aciklama: "Gövdeyi, kolları ve ayakları kaplar, gerçek zırhının üstüne giyilir. İlk takışta seçtiğin bonus değişmez; 7 gün sürer. İstediğin an çıkarıp çantana koyabilirsin." }

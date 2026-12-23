@@ -77,14 +77,17 @@ public partial class CharacterView
     /// Alt'tan yukarıda kalan yer. Kaska: gövde mesh'inin uzayından kask uzayına.
     record struct BasOrtu(string Model, Transform3D Kaska, float Ust, float Yan, float Alt);
 
-    /// Başı saran kasklar → (Ust, Yan, Alt).
+    /// Başı saran kasklar → (Ust, Yan, Alt). Sınıflara ayrı modeli olan kaskta anahtar <model>_<sınıf> (taç saçı örtmez).
     static readonly Dictionary<string, (float ust, float yan, float alt)> KapaliKask = new Dictionary<string, (float, float, float)>
     {
         { "kask_kor", (0.05f, 0.085f, -0.10f) },
         { "kask_demir_kubbe", (0.06f, 0.085f, -0.10f) },
         { "kask_alev_tuyu", (0.045f, 0.085f, -0.05f) },
         { "kask_kul_cadisi", (0.01f, 0.1f, -0.03f) },
-        { "kask_warie", (0.03f, 0.085f, -0.15f) }, // açık yüzlü, yanakları kapalı
+        // Açık yüzlü, yanakları kapalı. Büyücünün tacı saçı örtmediği için burada yok.
+        { "kask_warie_savasci", (0.03f, 0.085f, -0.15f) },
+        { "kask_warie_cevik", (0.03f, 0.085f, -0.15f) },
+        { "kask_warie_saglikci", (0.03f, 0.085f, -0.15f) },
     };
 
     /// Örtülen uzuv: üst kemik (baldır/önkol), alt kemikler (ayak ve parmak / el) ve üst kemikte örtünün başladığı yer
@@ -698,7 +701,7 @@ public partial class CharacterView
             var local = new Transform3D(Basis.Identity.Scaled(Vector3.One * fit.Item2), fit.Item1);
             if (socks.Count == 2 && i == 0) local = new Transform3D(Basis.Identity.Scaled(new Vector3(-1, 1, 1)), Vector3.Zero) * local;
             node.Transform = CusseOf(s.Bone) * s.Bind * s.Mesh * local;
-            if (slot == EquipSlot.EquipHelmet && KapaliKask.TryGetValue(model, out var ko))
+            if (slot == EquipSlot.EquipHelmet && (KapaliKask.TryGetValue(model + "_" + ClassFile(Class), out var ko) || KapaliKask.TryGetValue(model, out ko)))
                 piece.Bas = new BasOrtu(model, (s.Mesh * local).AffineInverse(), ko.ust, ko.yan, ko.alt);
             att.AddChild(node);
             Stil.Uygula(node, Stil.Tur.Karakter);

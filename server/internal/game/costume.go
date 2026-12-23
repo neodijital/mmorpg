@@ -5,7 +5,9 @@ package game
 // Çantadaki kostüm eşyası takılırken oyuncu tek bonus seçer; eşya harcanır, parça karaktere süreli yazılır
 // (Progress.Kostum: yer → parça). Kostüm gerçek zırhın üstüne giyilir, ayrı iki yuvası vardır (InventoryState.costumes).
 // Görünüşü EntityInfo.gear'de EQUIP_COSTUME_* yuvalarıyla gider; gizlenen kostümün bonusu yine çalışır.
-// Süre dakikada bir ve girişte denetlenir (expireCostumes).
+// Oyuncu kostümü istediği an çıkarıp çantasına koyar (handleCostumeRemove): baştan seçtiği bonus ve son aktif an eşyada
+// kalır (Slot.Bonus, Slot.Until), süre işlemeye devam eder; yeniden giyerken bonus sorulmaz (Yavuz kararı 23.12.2026).
+// Süre dakikada bir ve girişte denetlenir (expireCostumes): üstünde, çantada ve bankada.
 
 import (
 	"fmt"
@@ -100,12 +102,16 @@ func (w *World) useCostume(p *Player, slot int, it *gamedata.Item, bonus string)
 		return
 	}
 	now := time.Now()
+	if p.inv.Slots[slot].Until > 0 {
+		w.wearStoredCostume(p, slot, ci, now)
+		return
+	}
 	add := time.Duration(ci.Gun) * 24 * time.Hour
 	cur, _ := w.costumeOf(p, ci.Piece.Yer, now)
 	var text string
 	if cur != nil {
 		if w.data.Costume.ByItem[cur.Item].Piece != ci.Piece {
-			w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "üstündeki kostümün süresi dolmadan başkası takılamaz")
+			w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "önce üstündeki kostümü çıkar")
 			return
 		}
 		cur.Until = time.UnixMilli(cur.Until).Add(add).UnixMilli()
@@ -130,6 +136,57 @@ func (w *World) useCostume(p *Player, slot int, it *gamedata.Item, bonus string)
 	w.saveAsync(p)
 }
 
+// wearStoredCostume: çıkarılmış kostüm yeniden giyildi; bonusu ve bitişi eskisi gibi. Üstünde aynı yerin kostümü varsa
+// onunla yer değiştirir. Tak çıkar can doldurmasın diye can artmaz (buffStatsChanged değil recalc).
+func (w *World) wearStoredCostume(p *Player, slot int, ci *gamedata.CostumeItem, now time.Time) {
+	s := p.inv.Slots[slot]
+	if s.Until <= now.UnixMilli() {
+		w.expireCostumes(p, now)
+		return
+	}
+	cur, _ := w.costumeOf(p, ci.Piece.Yer, now)
+	p.inv.Slots[slot] = Slot{}
+	if cur != nil {
+		p.inv.Slots[slot] = cur.slot()
+	}
+	if p.progress.Kostum == nil {
+		p.progress.Kostum = map[string]*CostumeOwn{}
+	}
+	p.progress.Kostum[ci.Piece.Yer] = &CostumeOwn{Item: s.ID, Bonus: s.Bonus, Until: s.Until}
+	w.costumeMoved(p)
+}
+
+// slot: kostümün çantadaki hâli.
+func (o *CostumeOwn) slot() Slot { return Slot{ID: o.Item, Count: 1, Bonus: o.Bonus, Until: o.Until} }
+
+func (w *World) costumeMoved(p *Player) {
+	p.invDirty = true
+	p.stateDirty = true
+	w.recalc(p)
+	w.saveAsync(p)
+}
+
+// handleCostumeRemove: kostümü çıkarıp çantaya koyar.
+func (w *World) handleCostumeRemove(p *Player, req *pb.CostumeRemoveRequest) {
+	for _, cp := range costumePlaces {
+		if cp.slot != req.Slot {
+			continue
+		}
+		o, _ := w.costumeOf(p, cp.place, time.Now())
+		if o == nil {
+			return
+		}
+		free := p.inv.FreeSlot()
+		if free < 0 {
+			w.sendError(p, pb.ResultCode_ERR_INVENTORY_FULL, "envanterin dolu")
+			return
+		}
+		p.inv.Slots[free] = o.slot()
+		delete(p.progress.Kostum, cp.place)
+		w.costumeMoved(p)
+	}
+}
+
 func costumeName(c *gamedata.CostumePiece) string {
 	if c.Yer == gamedata.CostumeHead {
 		return c.Set + " Kaskı"
@@ -151,26 +208,51 @@ func (w *World) handleCostumeHide(p *Player, req *pb.CostumeHideRequest) {
 	}
 }
 
-// expireCostumes, süresi dolan (ya da veriden kalkan) kostümleri çıkarır.
+// expireCostumes, süresi dolan (ya da veriden kalkan) kostümleri kaldırır: üstünden, çantasından ve bankasından.
 func (w *World) expireCostumes(p *Player, now time.Time) {
 	if p.progress == nil {
 		return
 	}
 	changed := false
+	note := func(id string) {
+		ci := w.data.Costume.ByItem[id]
+		if ci == nil {
+			return
+		}
+		text := costumeName(ci.Piece) + ": süresi doldu, bonusu kalktı."
+		if p.conn == nil || !p.ready { // girişte ya da bağlantı kopukken: girince yazılır
+			p.pendingNotes = append(p.pendingNotes, text)
+		} else {
+			w.sendSystem(p, text)
+		}
+	}
 	for place, o := range p.progress.Kostum {
 		if o != nil && o.Until > now.UnixMilli() {
 			continue
 		}
 		delete(p.progress.Kostum, place)
 		changed = true
-		if o == nil || w.data.Costume.ByItem[o.Item] == nil {
-			continue
+		if o != nil {
+			note(o.Item)
 		}
-		text := costumeName(w.data.Costume.ByItem[o.Item].Piece) + ": süresi doldu, bonusu kalktı."
-		if p.conn == nil || !p.ready { // girişte ya da bağlantı kopukken: girince yazılır
-			p.pendingNotes = append(p.pendingNotes, text)
-		} else {
-			w.sendSystem(p, text)
+	}
+	dropExpired := func(inv *Inventory) bool {
+		dropped := false
+		for i, s := range inv.Slots {
+			if s.Until > 0 && s.Until <= now.UnixMilli() {
+				inv.Slots[i] = Slot{}
+				dropped = true
+				note(s.ID)
+			}
+		}
+		return dropped
+	}
+	if dropExpired(p.inv) {
+		p.invDirty = true
+	}
+	if p.char != nil {
+		if b := w.banks[p.char.AccountID]; b != nil && dropExpired(b) {
+			w.bankChanged(p, b)
 		}
 	}
 	if changed {

@@ -136,10 +136,12 @@ public partial class InventoryWindow : GameWindow
         if (string.IsNullOrEmpty(s.ItemId)) return;
         var it = GameDB.Item(s.ItemId);
         var acts = new List<(string, Action)>();
+        string stored = GameDB.StoredCostumeText(Client.Inventory?.Items, idx); // çıkarılmış kostüm: bonusu seçilmiş, süresi işliyor
         if (it != null && it.Type == "iksir") acts.Add(("Kullan", () => Client.UseItem(idx)));
         // Kutular çantadan açılmaz: Hazinedar'a götürülür (TreasuryWindow).
         else if (it != null && it.Type == "binek") acts.Add(("Bineği Öğren", () => Client.UseItem(idx)));
         else if (it != null && it.Type == "sc") acts.Add(("Oku (60 dk buff)", () => Client.UseItem(idx))); // süre: genel.yaml → buff.sc_sure_dk
+        else if (stored != null) acts.Add(("Giy", () => Client.WearCostume(idx, "")));
         else if (it?.Costume != null)
         {
             if (GameDB.CostumeOn(Client.Inventory, it.Costume.Slot) != null)
@@ -164,7 +166,15 @@ public partial class InventoryWindow : GameWindow
         if (nearSmith && GameDB.Upgradable(it)) acts.Add(("Yükselt", () => GameUI.Instance?.Hud?.OpenSmith(idx)));
         else if (nearSmith && GameDB.Mergeable(it) && s.Plus < GameDB.MergeMax(it)) acts.Add(("Birleştir", () => GameUI.Instance?.Hud?.OpenSmith(idx)));
         acts.Add(("Sil", () => AskDelete(idx)));
-        Popup.Show(s.ItemId, s.Count, acts, s.Plus, wear: s.Wear);
+        Popup.Show(s.ItemId, s.Count, acts, s.Plus, stored, wear: s.Wear);
+    }
+
+    /// Çantada bu yerin çıkarılmış (bonusu seçilmiş) kostümü var mı.
+    bool HasStored(EquipSlot slot)
+    {
+        foreach (var st in Client.Inventory.Items)
+            if (st.ExpiresMs > 0 && GameDB.Item(st.ItemId)?.Costume?.Slot == slot) return true;
+        return false;
     }
 
     /// Kostüm takılmadan önce sorar: seçilen bonus değişmez, süre hemen başlar.
@@ -174,7 +184,8 @@ public partial class InventoryWindow : GameWindow
         var it = GameDB.Item(id);
         if (it?.Costume == null) return;
         GameUI.Instance?.ShowConfirm(it.Name,
-            $"{GameDB.CostumeBonusText(it.Costume, bonus)} bonusuyla takılsın mı?\nBonus sonradan değişmez, {it.Costume.Days} günlük süre hemen başlar.",
+            $"{GameDB.CostumeBonusText(it.Costume, bonus)} bonusuyla takılsın mı?\nBonus sonradan değişmez, {it.Costume.Days} günlük süre hemen başlar." +
+            (HasStored(it.Costume.Slot) ? "\n\nÇantanda bonusu seçilmiş bir tane daha var. Onun süresini uzatmak için önce onu giy." : ""),
             "Tak", () =>
             {
                 if (_slots[idx].ItemId == id) Client.WearCostume(idx, bonus); // onay beklerken yuva değişmiş olabilir
