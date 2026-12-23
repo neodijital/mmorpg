@@ -458,19 +458,7 @@ public static class GameDB
         if (it == null || it.EquipSlot == EquipSlot.EquipNone) return "";
         var inv = NetworkManager.Instance?.Client?.Inventory;
         if (inv == null) return "";
-        // Aynı yuvaya giden takılı eşyalar (yüzük/küpe ikişer): en zayıfıyla karşılaştır.
-        EquippedItem worn = null;
-        int wornScore = int.MaxValue;
-        bool emptySlot = false;
-        var slots = SameSlots(it.EquipSlot);
-        foreach (var s in slots)
-        {
-            EquippedItem e = null;
-            foreach (var x in inv.Equipped) if (x.Slot == s && !string.IsNullOrEmpty(x.ItemId)) e = x;
-            if (e == null) { emptySlot = true; continue; }
-            var (a, d) = Power(Item(e.ItemId), e.Plus);
-            if (a + d < wornScore) { wornScore = a + d; worn = e; }
-        }
+        var (emptySlot, worn) = WornFor(it, inv);
         if (emptySlot || worn == null) return $"[color={Dim}]Bu yuvada takılı eşyan yok.[/color]";
         var w = Item(worn.ItemId);
         var (na, nd) = Power(it, plus);
@@ -497,7 +485,25 @@ public static class GameDB
         return $"[color={Dim}]Takılıya göre ({UiKit.EscapeBb(ItemName(worn.ItemId, worn.Plus))}):[/color] {diff}";
     }
 
-    static EquipSlot[] SameSlots(EquipSlot s)
+    /// Bu eşyanın yerini alacağı takılı eşya: aynı yuvaya giden takılılardan (yüzük/küpe ikişer) en zayıfı. Boş yuva varsa bos.
+    public static (bool bos, EquippedItem takili) WornFor(ItemDef it, InventoryState inv)
+    {
+        EquippedItem worn = null;
+        int wornScore = int.MaxValue;
+        bool emptySlot = false;
+        foreach (var s in SameSlots(it.EquipSlot))
+        {
+            EquippedItem e = null;
+            foreach (var x in inv.Equipped) if (x.Slot == s && !string.IsNullOrEmpty(x.ItemId)) e = x;
+            if (e == null) { emptySlot = true; continue; }
+            var (a, d) = Power(Item(e.ItemId), e.Plus);
+            if (a + d < wornScore) { wornScore = a + d; worn = e; }
+        }
+        return (emptySlot, worn);
+    }
+
+    /// Aynı tür eşyanın gidebildiği yuvalar; hepsi doluysa sunucu ilkinin yerine takar.
+    public static EquipSlot[] SameSlots(EquipSlot s)
     {
         switch (s)
         {

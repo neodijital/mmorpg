@@ -105,10 +105,14 @@ public static class UiKit
         var b = new Button { Text = text, CustomMinimumSize = new Vector2(0, minHeight), FocusMode = Control.FocusModeEnum.None };
         b.AddThemeFontSizeOverride("font_size", fontSize);
         if (color.HasValue) SetButtonColor(b, color.Value);
+        b.Pressed += Tik;
         if (onClick != null) b.Pressed += onClick;
         parent.AddChild(b);
         return b;
     }
+
+    /// Düğmeye basma sesi.
+    public static void Tik() => Ses.Cal("tik", -4);
 
     public static void SetButtonColor(Button b, Color c)
     {

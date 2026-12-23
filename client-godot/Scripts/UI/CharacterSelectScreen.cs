@@ -1,32 +1,41 @@
-// Karakter seçme ekranı: hesabın karakterleri kart olarak dizilir (hesap başı en fazla 3).
-// Karta dokun = seç, seçili karta tekrar dokun veya "Oyuna Gir" = dünyaya gir.
+// Karakter seçme ekranı: solda hesabın karakterleri (hesap başı en fazla 3), ortada seçilenin 3B görünüşü
+// (takılı eşyalarıyla, parmakla çevrilir). Karta dokun = seç; "Oyuna Gir" ya da seçili karta tekrar dokun = gir.
 
 using Godot;
 using Mmo.Net.Proto;
 
 public partial class CharacterSelectScreen : UiScreen
 {
-    HBoxContainer _slots;
+    VBoxContainer _slots;
     Label _account;
     Button _enter;
+    KarakterVitrin _vitrin;
 
     protected override void Build()
     {
         var head = new VBoxContainer();
         AddChild(head);
-        UiKit.Corner(head, 0.5f, 0f, new Vector2(0, 30), new Vector2(1200, 160));
-        UiKit.Title(head, "Karakterini Seç", UiTheme.FontTitle - 8);
-        _account = UiKit.Label(head, "", UiTheme.FontSmall, UiTheme.TextDim, HorizontalAlignment.Center);
+        UiKit.Corner(head, 0f, 0f, new Vector2(50, 30), new Vector2(600, 150));
+        UiKit.Title(head, "Karakterini Seç", UiTheme.FontTitle - 14).HorizontalAlignment = HorizontalAlignment.Left;
+        _account = UiKit.Label(head, "", UiTheme.FontSmall, UiTheme.TextDim);
 
-        _slots = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
-        _slots.AddThemeConstantOverride("separation", 40);
+        _slots = new VBoxContainer();
+        _slots.AddThemeConstantOverride("separation", 20);
         AddChild(_slots);
-        UiKit.CenterAt(_slots, 0.5f, 0.5f);
+        UiKit.Corner(_slots, 0f, 0f, new Vector2(50, 200), new Vector2(600, 640));
 
-        var logout = UiKit.Button(this, "Çıkış Yap", () => Ui.Logout(), UiTheme.Danger);
-        UiKit.Corner(logout, 0f, 1f, new Vector2(40, 40), new Vector2(320, 100));
-        _enter = UiKit.Button(this, "Oyuna Gir", EnterSelected, UiTheme.AccentDark, UiTheme.FontLarge, 120);
-        UiKit.Corner(_enter, 1f, 1f, new Vector2(40, 40), new Vector2(460, 120));
+        var logout = UiKit.Button(this, "Çıkış Yap", () => Ui.Logout(), null, UiTheme.FontNormal, 90);
+        UiKit.Corner(logout, 0f, 1f, new Vector2(50, 40), new Vector2(300, 90));
+        _enter = UiKit.Button(this, "Oyuna Gir", EnterSelected, UiTheme.AccentDark, UiTheme.FontLarge, 130);
+        UiKit.Corner(_enter, 1f, 1f, new Vector2(50, 40), new Vector2(480, 130));
+        VisibilityChanged += () => { if (!Visible) VitriniKaldir(); };
+    }
+
+    /// Vitrin yalnız ekran açıkken durur: oyundayken modeli ve kendi 3B dünyası bellekte kalmasın.
+    void VitriniKaldir()
+    {
+        _vitrin?.QueueFree();
+        _vitrin = null;
     }
 
     public override void OnShow()
@@ -46,59 +55,76 @@ public partial class CharacterSelectScreen : UiScreen
             if (i < count) MakeCharacterCard(list.Characters[i]);
             else MakeEmptyCard();
         }
-        _enter.Disabled = Ui.FindCharacter(Ui.SelectedCharacterId) == null;
+        var secili = Ui.FindCharacter(Ui.SelectedCharacterId);
+        _enter.Disabled = secili == null;
+        if (secili == null) { VitriniKaldir(); return; }
+        if (_vitrin == null)
+        {
+            _vitrin = new KarakterVitrin(kaide: true);
+            AddChild(_vitrin);
+            MoveChild(_vitrin, 0);
+            UiKit.Fill(_vitrin);
+            _vitrin.OffsetLeft = 680;
+            _vitrin.OffsetRight = -200;
+            _vitrin.Kadraj(5.5f, 0.84f);
+        }
+        _vitrin.Goster(secili.Class, secili.Faction, secili.Equipped);
+        _vitrin.Duzelt(-12);
     }
 
     void MakeCharacterCard(CharacterSummary c)
     {
         bool selected = c.Id == Ui.SelectedCharacterId;
-        var card = new Button { CustomMinimumSize = new Vector2(420, 500), FocusMode = FocusModeEnum.None };
-        var style = UiTheme.Box(selected ? UiTheme.PanelLight : UiTheme.Panel);
+        var card = new Button { CustomMinimumSize = new Vector2(600, 196), FocusMode = FocusModeEnum.None };
+        var style = UiTheme.Box(selected ? UiTheme.PanelLight : new Color(UiTheme.Panel, 0.85f));
         if (selected)
         {
             style.BorderColor = UiTheme.Accent;
             style.SetBorderWidthAll(5);
         }
-        card.AddThemeStyleboxOverride("normal", style);
-        card.AddThemeStyleboxOverride("hover", style);
-        card.AddThemeStyleboxOverride("pressed", style);
+        foreach (var hal in new[] { "normal", "hover", "pressed" }) card.AddThemeStyleboxOverride(hal, style);
         card.Pressed += () =>
         {
             if (Ui.SelectedCharacterId == c.Id) EnterSelected();
             else
             {
+                Ses.Cal("dokun");
                 Ui.SelectedCharacterId = c.Id;
                 Rebuild();
             }
         };
         _slots.AddChild(card);
 
-        var v = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.Center };
-        card.AddChild(v);
-        UiKit.Fill(v);
+        var h = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        h.AddThemeConstantOverride("separation", 26);
+        card.AddChild(UiKit.Fill(h));
+        h.OffsetLeft = 26;
+        h.OffsetRight = -20;
 
-        // Sınıf rengindeki "portre" (model gelince buraya küçük resim konabilir).
-        var center = new CenterContainer { MouseFilter = MouseFilterEnum.Ignore };
-        v.AddChild(center);
-        var portrait = new PanelContainer { CustomMinimumSize = new Vector2(180, 180), MouseFilter = MouseFilterEnum.Ignore };
-        var ps = UiTheme.Box(GameTexts.ClassColor(c.Class), 0);
-        ps.SetCornerRadiusAll(90);
+        // Sınıf rengindeki daire ve sınıfın simgesi.
+        var portrait = new PanelContainer { CustomMinimumSize = new Vector2(130, 130), MouseFilter = MouseFilterEnum.Ignore, SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        var ps = UiTheme.Box(GameTexts.ClassColor(c.Class).Darkened(0.35f), 22);
+        ps.SetCornerRadiusAll(65);
         portrait.AddThemeStyleboxOverride("panel", ps);
-        center.AddChild(portrait);
-        var initial = UiKit.Label(portrait, c.Name.Length > 0 ? c.Name.Substring(0, 1).ToUpperInvariant() : "?", 90,
-            Colors.White, HorizontalAlignment.Center);
-        initial.VerticalAlignment = VerticalAlignment.Center;
+        h.AddChild(portrait);
+        portrait.AddChild(new TextureRect
+        {
+            Texture = Simge.Sinif(c.Class), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Ignore,
+        });
 
-        UiKit.Label(v, c.Name, UiTheme.FontLarge, null, HorizontalAlignment.Center);
-        UiKit.Label(v, $"Seviye {c.Level}", UiTheme.FontNormal, UiTheme.TextDim, HorizontalAlignment.Center);
-        UiKit.Label(v, GameTexts.ClassName(c.Class), UiTheme.FontNormal, UiTheme.TextDim, HorizontalAlignment.Center);
-        UiKit.Label(v, GameTexts.FactionName(c.Faction), UiTheme.FontNormal, GameTexts.FactionColor(c.Faction), HorizontalAlignment.Center);
+        var v = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.Center, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        v.AddThemeConstantOverride("separation", 2);
+        h.AddChild(v);
+        UiKit.Label(v, c.Name, UiTheme.FontLarge);
+        UiKit.Label(v, $"Seviye {c.Level}  •  {GameTexts.ClassName(c.Class)}", UiTheme.FontNormal, UiTheme.TextDim);
+        UiKit.Label(v, GameTexts.FactionName(c.Faction), UiTheme.FontSmall, GameTexts.FactionColor(c.Faction));
     }
 
     void MakeEmptyCard()
     {
-        var card = UiKit.Button(_slots, "+\nYeni Karakter", () => Ui.Show(Ui.CharacterCreate), new Color(1, 1, 1, 0.06f), UiTheme.FontLarge);
-        card.CustomMinimumSize = new Vector2(420, 500);
+        var card = UiKit.Button(_slots, "+  Yeni Karakter", () => Ui.Show(Ui.CharacterCreate), new Color(UiTheme.Panel, 0.6f), UiTheme.FontLarge);
+        card.CustomMinimumSize = new Vector2(600, 196);
         card.AddThemeColorOverride("font_color", UiTheme.TextDim);
     }
 

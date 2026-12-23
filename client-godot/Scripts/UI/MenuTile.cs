@@ -27,6 +27,7 @@ public partial class MenuTile : Button
         Flat = true;
         FocusMode = FocusModeEnum.None;
         CustomMinimumSize = size;
+        Pressed += UiKit.Tik;
         foreach (var s in new[] { "normal", "hover", "pressed", "focus" })
             AddThemeStyleboxOverride(s, new StyleBoxEmpty());
     }
@@ -58,7 +59,14 @@ public partial class MenuTile : Button
             float y = Size.Y / 2 + fs * 0.35f - (Note != "" ? 14 : 0);
             DrawStringOutline(font, new Vector2(x, y), Caption, HorizontalAlignment.Left, -1, fs, 5, new Color(0, 0, 0, 0.8f));
             DrawString(font, new Vector2(x, y), Caption, HorizontalAlignment.Left, -1, fs, tc);
-            if (Note != "") DrawString(font, new Vector2(x, y + 34), Note, HorizontalAlignment.Left, -1, 22, new Color(0.8f, 0.8f, 0.85f, 0.6f));
+            if (Note != "")
+            {
+                // Uzun açıklama kutudan taşmasın: önce küçülür, yine sığmazsa kesilir.
+                float yer = Size.X - x - 14;
+                int nfs = 22;
+                while (nfs > 18 && font.GetStringSize(Note, HorizontalAlignment.Left, -1, nfs).X > yer) nfs--;
+                DrawString(font, new Vector2(x, y + 34), Note, HorizontalAlignment.Left, yer, nfs, new Color(0.85f, 0.85f, 0.9f, 0.75f));
+            }
         }
         else
         {

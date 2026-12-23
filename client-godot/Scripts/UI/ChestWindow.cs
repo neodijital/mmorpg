@@ -45,6 +45,7 @@ public partial class ChestWindow : PanelContainer
             if (c.ChestId == ChestId) Close();
             return;
         }
+        if (!Visible || ChestId != c.ChestId) Ses.Cal("sandik", -4);
         ChestId = c.ChestId;
         _c = c;
         Visible = true;

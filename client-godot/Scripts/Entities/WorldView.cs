@@ -105,8 +105,9 @@ public partial class WorldView : Node3D
         }
         foreach (var h in u.Hps)
         {
-            if (_entities.TryGetValue(h.EntityId, out var e) && IsInstanceValid(e))
-                e.SetHp(h.Hp, h.MaxHp, h.Dead);
+            if (!_entities.TryGetValue(h.EntityId, out var e) || !IsInstanceValid(e)) continue;
+            if (h.Dead && !e.Dead && e.Kind == EntityKind.Monster) Ses.Cal("canavar_olum", e.GlobalPosition, -4);
+            e.SetHp(h.Hp, h.MaxHp, h.Dead);
         }
         // Başlayan skill'ler önce: klip başlar, vuruş anı bilinir; aynı tick'teki vuruşun yazısı ve efekti o ana ertelenir.
         foreach (var k in u.Casts) ShowCast(k, myId);
@@ -118,6 +119,7 @@ public partial class WorldView : Node3D
             var merkez = new Vector3(a.Center.X, WorldBuilder.GroundHeight(a.Center.X, a.Center.Z), a.Center.Z);
             Vector3? kaynak = Govde(a.CasterId, myId, out var n, out _) ? n.GlobalPosition : null;
             if (ElementFx.Cizilsin(a.CasterId == myId, merkez)) ElementFx.Alan(this, a.SkillId, merkez, kaynak);
+            Ses.Alan(a.SkillId, merkez, a.CasterId == myId);
         }
         // Yaydan çıkan oklar (Okçu yolu): değdiği varlığın gövdesine, değmediyse menzilin sonuna uçar.
         foreach (var a in u.Arrows)
@@ -142,6 +144,7 @@ public partial class WorldView : Node3D
             var a2 = a;
             Ertele(VurusBekle(a.CasterId, a.SkillId, myId), () =>
             {
+                Ses.Cal("ok_at", cikis, a2.CasterId == myId ? -4 : -4 + Ses.Baskasi);
                 Vector3 c2 = Govde(a2.CasterId, myId, out var v2, out float b2) ? v2.GlobalPosition + Vector3.Up * b2 * 0.7f : cikis;
                 // Değen ok hedefe saplanır, ucunda yayın renginde ışıltı (yakın dövüşteki ışıltının aynısı).
                 Color? renk = saplan != null && Element.OfSkill(a2.SkillId) == Elem.Yok ? PlayerView(a2.CasterId, myId)?.VurusRengi : null;
@@ -155,6 +158,7 @@ public partial class WorldView : Node3D
     /// basınca başlamıştır (PlayerCombat.KlibiBaslat); aynı klip yeniden başlamaz.
     void ShowCast(SkillCast k, uint myId)
     {
+        if (Govde(k.CasterId, myId, out var kaynak, out _)) Ses.SkillBasladi(k, kaynak.GlobalPosition, k.CasterId == myId);
         if (!string.IsNullOrEmpty(k.ItemId))
         {
             // İksir ya da SC: animasyon yok, içenin ayağının altında halka; can yeşil, mana mavi, SC altın.
@@ -286,6 +290,7 @@ public partial class WorldView : Node3D
         var vuran = PlayerView(c.AttackerId, myId);
         vuran?.PlaySkill(c.SkillId); // skill'in kendi klibi (yetenekler.yaml → anim) yoksa olağan saldırı/büyü
         MonsterView(c.AttackerId)?.PlayAttack();
+        if (vuran != null && c.TargetId != c.AttackerId) Ses.Savurma(vuran, vuran.GlobalPosition, c.AttackerId == myId);
         double bekle = VurusBekle(c.AttackerId, c.SkillId, myId);
         // Yayla vuruş: yazı ve sarsılma ok değince (ok klibin vuruş anında çıkar, OkUcus kadar uçar).
         if (vuran != null && vuran.YayTutuyor && c.TargetId != c.AttackerId && Element.OfSkill(c.SkillId) == Elem.Yok
@@ -299,6 +304,7 @@ public partial class WorldView : Node3D
         AnimateHit(c, myId);
         YakinVeSifa(c, myId);
         if (!HeadOf(c.TargetId, out var pos)) return;
+        Ses.Vurus(c, pos, myId, PlayerView(c.AttackerId, myId));
         bool mine = c.AttackerId == myId;
         bool onMe = c.TargetId == myId;
         if (!mine && !onMe) return; // başkalarının vuruşları ekranı doldurmasın

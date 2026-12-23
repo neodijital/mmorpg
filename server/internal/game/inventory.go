@@ -2,6 +2,7 @@ package game
 
 import (
 	"encoding/json"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -188,6 +189,24 @@ func (inv *Inventory) MarshalDB() (slots, equip []byte) {
 	slots, _ = json.Marshal(ss)
 	equip, _ = json.Marshal(eq)
 	return
+}
+
+// EquippedFromDB, kayıttaki takılı eşyalar (yuva sırasıyla): login sunucusunun karakter listesindeki görünüş için.
+// Eşya kodları denetlenmez; istemci tanımadığını çizmez.
+func EquippedFromDB(equip []byte) []*pb.EquippedItem {
+	eq := map[string]string{}
+	if len(equip) == 0 || json.Unmarshal(equip, &eq) != nil {
+		return nil
+	}
+	var out []*pb.EquippedItem
+	for slot := range pb.EquipSlot_name {
+		if v := eq[equipNames[pb.EquipSlot(slot)]]; v != "" {
+			id, plus, _ := parseEquipValue(v)
+			out = append(out, &pb.EquippedItem{Slot: pb.EquipSlot(slot), ItemId: id, Plus: int32(plus)})
+		}
+	}
+	slices.SortFunc(out, func(a, b *pb.EquippedItem) int { return int(a.Slot - b.Slot) })
+	return out
 }
 
 // LoadInventory, veritabanındaki JSON'dan envanteri kurar. Veri dosyasından silinmiş eşyalar atlanır.

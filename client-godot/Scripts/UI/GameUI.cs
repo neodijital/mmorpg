@@ -22,7 +22,7 @@ public partial class GameUI : CanvasLayer
     // Oturum bilgileri (sadece bellekte; şifre diske yazılmaz).
     public string Username { get; private set; } = "";
     string _password = "";
-    public CharacterListResponse Characters { get; private set; }
+    public CharacterListResponse Characters { get; set; }
     public long SelectedCharacterId { get; set; }
 
     Control _root;          // güvenli alan
@@ -36,9 +36,10 @@ public partial class GameUI : CanvasLayer
     public YuklemeEkrani Yukleme { get; private set; }
 
     Control _backdrop, _busy, _reconnect, _msgBox;
-    Label _busyText, _msgTitle, _msgBody, _toast;
+    Label _busyText, _msgTitle, _msgBody;
+    VBoxContainer _toasts;
     Action _msgOk;
-    double _toastUntil;
+    readonly System.Collections.Generic.List<(string yazi, double sure)> _bekleyenToast = new();
     bool _busyFlag, _intentionalLogout;
     ClientState _lastState;
 
@@ -120,11 +121,10 @@ public partial class GameUI : CanvasLayer
         top.AddChild(UiKit.Fill(Yukleme));
 
         // Üst katmanlar: bildirim, yeniden bağlanma, bekleme, mesaj kutusu.
-        _toast = UiKit.Label(top, "", UiTheme.FontNormal, null, HorizontalAlignment.Center);
-        _toast.AddThemeConstantOverride("outline_size", 10);
-        _toast.AddThemeColorOverride("font_outline_color", Colors.Black);
-        UiKit.Corner(_toast, 0.5f, 0f, new Vector2(0, 110), new Vector2(1400, 80));
-        _toast.Visible = false;
+        _toasts = new VBoxContainer { Name = "Bildirimler", MouseFilter = Control.MouseFilterEnum.Ignore };
+        _toasts.AddThemeConstantOverride("separation", 8);
+        top.AddChild(_toasts);
+        UiKit.Corner(_toasts, 0.5f, 0f, new Vector2(0, 126), new Vector2(1300, 0));
 
         _reconnect = Overlay(top, "Bağlantı koptu, yeniden bağlanılıyor...", 0.55f, out _);
         // Sunucu güncellenirken bekleme uzayabilir: isteyen beklemeden giriş ekranına dönsün.
@@ -230,13 +230,36 @@ public partial class GameUI : CanvasLayer
     }
 
     /// Görünen kısa bildirimin yazısı (görünmüyorsa boş). Testler için.
-    public string ToastText => _toast.Visible ? _toast.Text : "";
+    public string ToastText
+    {
+        get
+        {
+            for (int i = _toasts.GetChildCount() - 1; i >= 0; i--)
+                if (_toasts.GetChild(i) is Bildirim b && b.Kalan > 0) return b.Yazi;
+            return "";
+        }
+    }
 
+    /// Üstte kısa bildirim. Birkaçı üst üste gelirse alt alta durur (en çok 3), aynısı yinelenmez; yükleme ekranı
+    /// açıkken gelenler harita görününce gösterilir.
     public void Toast(string text, double seconds = 3)
     {
-        _toast.Text = text;
-        _toast.Visible = true;
-        _toastUntil = Time.GetTicksMsec() / 1000.0 + seconds;
+        if (WorldBuilder.YuklemeEkraniAcik)
+        {
+            if (!_bekleyenToast.Exists(x => x.yazi == text)) _bekleyenToast.Add((text, seconds));
+            return;
+        }
+        Bildirim ilk = null;
+        int n = 0;
+        foreach (var c in _toasts.GetChildren())
+        {
+            if (c is not Bildirim b || b.Kalan <= 0) continue;
+            if (b.Yazi == text) { b.Kalan = seconds; return; }
+            ilk ??= b;
+            n++;
+        }
+        if (n >= 3) ilk.Kalan = 0;
+        _toasts.AddChild(new Bildirim(text, seconds));
     }
 
     void SetBusy(bool on, string text = null)
@@ -269,7 +292,11 @@ public partial class GameUI : CanvasLayer
 
     public override void _Process(double delta)
     {
-        if (_toast.Visible && Time.GetTicksMsec() / 1000.0 > _toastUntil) _toast.Visible = false;
+        if (_bekleyenToast.Count > 0 && !WorldBuilder.YuklemeEkraniAcik)
+        {
+            foreach (var (yazi, sure) in _bekleyenToast) Toast(yazi, sure);
+            _bekleyenToast.Clear();
+        }
         if (_busy.Visible)
         {
             // Bekleme kutusu hafifçe "nefes alsın": bir şeylerin olduğu belli olsun.
@@ -315,12 +342,46 @@ public partial class GameUI : CanvasLayer
     /// Giriş yapar, karakter listesini alır ve uygun ekrana geçer.
     public async Task LoginAndListAsync(string user, string pass)
     {
-        await Client.LoginAsync(user, pass);
-        Username = user;
+        if (Settings.AcikKal)
+        {
+            string yeni = await Client.LoginRememberAsync(user, pass);
+            AnahtariUnut();   // önceki girişin anahtarı boşta kalmasın
+            if (!string.IsNullOrEmpty(yeni)) Settings.CihazAnahtari = yeni;
+        }
+        else await Client.LoginAsync(user, pass);
         _password = pass;
+        await KarakterlereGec(user);
+    }
+
+    /// Kayıtlı cihaz anahtarıyla şifresiz giriş ("Devam Et"). Anahtar artık geçersizse silinir.
+    public async Task CihazlaGirAsync()
+    {
+        string user;
+        try { user = await Client.LoginWithDeviceAsync(Settings.CihazAnahtari); }
+        catch (NetException e) when (e.Code == ResultCode.ErrInvalidToken)
+        {
+            Settings.CihazAnahtari = "";
+            throw;
+        }
+        await KarakterlereGec(user);
+    }
+
+    async Task KarakterlereGec(string user)
+    {
+        Username = user;
         Settings.LastUser = user;
         await RefreshCharactersAsync();
         Show(Characters.Characters.Count == 0 ? CharacterCreate : CharacterSelect);
+    }
+
+    /// Kayıtlı cihaz anahtarını hem telefondan hem sunucudan siler.
+    async void AnahtariUnut()
+    {
+        string eski = Settings.CihazAnahtari;
+        if (string.IsNullOrEmpty(eski)) return;
+        Settings.CihazAnahtari = "";
+        try { await Client.ForgetDeviceAsync(eski); }
+        catch (Exception e) { GD.PushWarning("[Giriş] cihaz anahtarı sunucuda silinemedi: " + e.Message); }
     }
 
     public async Task RefreshCharactersAsync()
@@ -345,18 +406,19 @@ public partial class GameUI : CanvasLayer
             ShowMessage("Oyuna girilemedi", GameTexts.Describe(e), BackToCharacterSelect));
     }
 
-    /// Oyundan çıkıp karakter seçme ekranına döner (bellekteki bilgilerle yeniden giriş yapar).
+    /// Oyundan çıkıp karakter seçme ekranına döner (cihaz anahtarıyla ya da bellekteki bilgilerle yeniden giriş yapar).
     public void BackToCharacterSelect()
     {
         _intentionalLogout = true;
         Client.Logout();
         _intentionalLogout = false;
-        if (string.IsNullOrEmpty(Username) || string.IsNullOrEmpty(_password))
+        bool cihaz = !string.IsNullOrEmpty(Settings.CihazAnahtari);
+        if (!cihaz && (string.IsNullOrEmpty(Username) || string.IsNullOrEmpty(_password)))
         {
             Show(Login);
             return;
         }
-        Run(() => LoginAndListAsync(Username, _password), "Karakterler yükleniyor...", e =>
+        Run(() => cihaz ? CihazlaGirAsync() : LoginAndListAsync(Username, _password), "Karakterler yükleniyor...", e =>
         {
             Show(Login);
             ShowMessage("Bağlantı sorunu", GameTexts.Describe(e));
@@ -368,6 +430,7 @@ public partial class GameUI : CanvasLayer
         _intentionalLogout = true;
         Client.Logout();
         _intentionalLogout = false;
+        AnahtariUnut();
         _password = "";
         Characters = null;
         Show(Login);

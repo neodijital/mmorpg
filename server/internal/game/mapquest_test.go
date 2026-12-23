@@ -32,28 +32,32 @@ func TestHaritaGorevSehirTuru(t *testing.T) {
 	if !p.progress.mapQuests().Done[first.Kod] || p.exp != xp+first.Odul.XP {
 		t.Fatalf("Kâhya'nın yanında görev bitmeli ve XP gelmeli: %d → %d", xp, p.exp)
 	}
-	// Sıradaki görev (Tüccar) uzaktayken bitmez.
+	// Sıradaki görev (Demirci) uzaktayken bitmez.
 	next := currentMapQuest(p, ch)
-	if next == nil || next.NPC != "tuccar" {
-		t.Fatalf("sıradaki Tüccar olmalı: %+v", next)
+	if next == nil || next.NPC != "demirci" {
+		t.Fatalf("sıradaki Demirci olmalı: %+v", next)
 	}
 	w.updateMapQuests()
 	if p.progress.mapQuests().Done[next.Kod] {
-		t.Fatal("Tüccar'a gitmeden bitmemeli")
+		t.Fatal("Demirci'ye gitmeden bitmemeli")
 	}
-	gold := p.gold
+	xp = p.exp
 	w.teleport(p, next.X, next.Z+3)
 	w.updateMapQuests()
-	if !p.progress.mapQuests().Done[next.Kod] || p.gold != gold+next.Odul.Gold {
-		t.Fatalf("Tüccar'da bitmeli ve Gold gelmeli: %d → %d", gold, p.gold)
+	if !p.progress.mapQuests().Done[next.Kod] || p.exp != xp+next.Odul.XP {
+		t.Fatalf("Demirci'de bitmeli ve XP gelmeli: %d → %d", xp, p.exp)
 	}
 	// Bölümün geri kalanı: her hedefe git.
 	for q := currentMapQuest(p, ch); q != nil; q = currentMapQuest(p, ch) {
 		if q.Kind != gamedata.MapQuestVisit {
 			t.Fatalf("şehir bölümünde gitme görevi olmalı: %s", q.Kod)
 		}
+		gold := p.gold
 		w.teleport(p, q.X+1, q.Z+1)
 		w.updateMapQuests()
+		if p.gold != gold+q.Odul.Gold {
+			t.Fatalf("%s: ödül Gold'u gelmeli: %d → %d", q.Kod, gold, p.gold)
+		}
 		if !p.progress.mapQuests().Done[q.Kod] {
 			t.Fatalf("%s: hedefte bitmeli (%v, %v)", q.Kod, q.X, q.Z)
 		}

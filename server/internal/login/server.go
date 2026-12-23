@@ -16,6 +16,7 @@ import (
 	"golang.org/x/crypto/bcrypt"
 
 	"mmo/internal/config"
+	"mmo/internal/game"
 	"mmo/internal/netx"
 	"mmo/internal/pb"
 	"mmo/internal/session"
@@ -111,7 +112,14 @@ func (s *Server) dispatch(ctx context.Context, c *netx.Conn, st *connState, env 
 	case *pb.Envelope_RegisterReq:
 		return wrapRegister(s.register(ctx, c, m.RegisterReq))
 	case *pb.Envelope_LoginReq:
-		return wrapLogin(s.login(ctx, c, st, m.LoginReq))
+		return &pb.Envelope{Payload: &pb.Envelope_LoginResp{LoginResp: s.login(ctx, c, st, m.LoginReq)}}
+	case *pb.Envelope_ForgetDeviceReq:
+		if t := m.ForgetDeviceReq.DeviceToken; validDeviceToken(t) {
+			if err := s.store.RemoveDevice(ctx, t); err != nil {
+				s.log.Error("cihaz anahtarı silinemedi", "hata", err)
+			}
+		}
+		return nil
 	case *pb.Envelope_CharListReq:
 		return &pb.Envelope{Payload: &pb.Envelope_CharListResp{CharListResp: s.charList(ctx, st)}}
 	case *pb.Envelope_CreateCharReq:
@@ -128,9 +136,8 @@ func wrapRegister(r pb.ResultCode) *pb.Envelope {
 	return &pb.Envelope{Payload: &pb.Envelope_RegisterResp{RegisterResp: &pb.RegisterResponse{Result: r}}}
 }
 
-func wrapLogin(r pb.ResultCode, accountID int64) *pb.Envelope {
-	return &pb.Envelope{Payload: &pb.Envelope_LoginResp{LoginResp: &pb.LoginResponse{Result: r, AccountId: accountID}}}
-}
+// validDeviceToken: session.NewToken biçimi (32 karakter); saçma uzunlukta girdi veritabanına gitmesin.
+func validDeviceToken(t string) bool { return len(t) >= 16 && len(t) <= 64 }
 
 func (s *Server) versionOK(v int32) bool {
 	return s.cfg.MinClientVersion == 0 || v >= s.cfg.MinClientVersion
@@ -211,25 +218,63 @@ func (s *Server) register(ctx context.Context, c *netx.Conn, req *pb.RegisterReq
 	return pb.ResultCode_OK
 }
 
-func (s *Server) login(ctx context.Context, c *netx.Conn, st *connState, req *pb.LoginRequest) (pb.ResultCode, int64) {
+func (s *Server) login(ctx context.Context, c *netx.Conn, st *connState, req *pb.LoginRequest) *pb.LoginResponse {
+	acc, code := s.authenticate(ctx, c, req)
+	if code != pb.ResultCode_OK {
+		return &pb.LoginResponse{Result: code}
+	}
+	if acc.BannedUntil != nil && acc.BannedUntil.After(time.Now()) {
+		return &pb.LoginResponse{Result: pb.ResultCode_ERR_ACCOUNT_BANNED}
+	}
+	st.accountID = acc.ID
+	st.username = acc.Username
+	_ = s.store.TouchLogin(ctx, acc.ID, c.RemoteIP)
+	resp := &pb.LoginResponse{Result: pb.ResultCode_OK, AccountId: acc.ID, Username: acc.Username}
+	if req.Remember && req.DeviceToken == "" {
+		// Anahtar verilemezse giriş yine geçerlidir; oyuncu bir dahaki sefere şifresini yazar.
+		if t := session.NewToken(); s.store.AddDevice(ctx, acc.ID, t) == nil {
+			resp.DeviceToken = t
+		} else {
+			s.log.Error("cihaz anahtarı kaydedilemedi", "hesap", acc.ID)
+		}
+	}
+	return resp
+}
+
+// authenticate, girişin sahibini bulur: cihaz anahtarı doluysa onunla, değilse kullanıcı adı ve şifreyle.
+func (s *Server) authenticate(ctx context.Context, c *netx.Conn, req *pb.LoginRequest) (*store.Account, pb.ResultCode) {
 	if !s.versionOK(req.ClientVersion) {
-		return pb.ResultCode_ERR_VERSION_MISMATCH, 0
+		return nil, pb.ResultCode_ERR_VERSION_MISMATCH
 	}
 	limitKey := "login:" + c.RemoteIP
 	if n, err := s.sessions.Failures(ctx, limitKey); err == nil && n >= int64(s.cfg.Login.MaxFailedLoginsPerMinute) {
-		return pb.ResultCode_ERR_RATE_LIMITED, 0
+		return nil, pb.ResultCode_ERR_RATE_LIMITED
 	}
-	fail := func() (pb.ResultCode, int64) {
+	fail := func(code pb.ResultCode) (*store.Account, pb.ResultCode) {
 		_, _ = s.sessions.CountFailure(ctx, limitKey, time.Minute)
-		return pb.ResultCode_ERR_INVALID_CREDENTIALS, 0
+		return nil, code
+	}
+	if req.DeviceToken != "" {
+		if !validDeviceToken(req.DeviceToken) {
+			return fail(pb.ResultCode_ERR_INVALID_TOKEN)
+		}
+		acc, err := s.store.AccountByDevice(ctx, req.DeviceToken)
+		if errors.Is(err, store.ErrNotFound) {
+			return fail(pb.ResultCode_ERR_INVALID_TOKEN)
+		}
+		if err != nil {
+			s.log.Error("cihaz anahtarı okunamadı", "hata", err)
+			return nil, pb.ResultCode_ERR_INTERNAL
+		}
+		return acc, pb.ResultCode_OK
 	}
 	if !ValidUsername(req.Username) || !ValidPassword(req.Password) {
-		return fail()
+		return fail(pb.ResultCode_ERR_INVALID_CREDENTIALS)
 	}
 	acc, err := s.store.AccountByUsername(ctx, req.Username)
 	if err != nil && !errors.Is(err, store.ErrNotFound) {
 		s.log.Error("hesap okunamadı", "hata", err)
-		return pb.ResultCode_ERR_INTERNAL, 0
+		return nil, pb.ResultCode_ERR_INTERNAL
 	}
 	hash := s.dummyHash
 	if acc != nil {
@@ -238,15 +283,9 @@ func (s *Server) login(ctx context.Context, c *netx.Conn, st *connState, req *pb
 	var cmpErr error
 	s.withHashSlot(func() { cmpErr = bcrypt.CompareHashAndPassword(hash, []byte(req.Password)) })
 	if acc == nil || cmpErr != nil {
-		return fail()
+		return fail(pb.ResultCode_ERR_INVALID_CREDENTIALS)
 	}
-	if acc.BannedUntil != nil && acc.BannedUntil.After(time.Now()) {
-		return pb.ResultCode_ERR_ACCOUNT_BANNED, 0
-	}
-	st.accountID = acc.ID
-	st.username = acc.Username
-	_ = s.store.TouchLogin(ctx, acc.ID, c.RemoteIP)
-	return pb.ResultCode_OK, acc.ID
+	return acc, pb.ResultCode_OK
 }
 
 func toSummary(ch *store.Character) *pb.CharacterSummary {
@@ -271,7 +310,9 @@ func (s *Server) charList(ctx context.Context, st *connState) *pb.CharacterListR
 	}
 	resp := &pb.CharacterListResponse{Result: pb.ResultCode_OK, MaxCharacters: int32(s.cfg.Login.MaxCharacters)}
 	for _, ch := range chars {
-		resp.Characters = append(resp.Characters, toSummary(ch))
+		sum := toSummary(ch)
+		sum.Equipped = game.EquippedFromDB(ch.Equipment)
+		resp.Characters = append(resp.Characters, sum)
 	}
 	return resp
 }
