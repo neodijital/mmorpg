@@ -26,6 +26,7 @@ public static class Nature
         public bool Yerine;         // model rastgele değil yerinden seçilir: sonradan çeşit eklemek dizilişi değiştirmez
         public Color? Ton;          // bu süsün kendi renk çarpanı (temanın DecorTint'ine ek)
         public bool Cimen;          // rüzgârda sallanan çimen (Cimen.cs): giriş meydanında da biter
+        public bool Dag;            // yalnız yürünmeyen dağ yamacına (Theme.DagSus): dik yamaç yasağı işlemez, gölge düşürmez
         public bool Edge;           // yol kenarı süsü (Theme.EdgeDecors): yolun boş tutulan şeridine girebilir
         public Decor(float weight, float minS, float maxS, params string[] models)
         { Weight = weight; MinScale = minS; MaxScale = maxS; Models = models; }
@@ -57,6 +58,9 @@ public static class Nature
         public Decor[] EdgeDecors;
         public float EdgeEvery = 3.5f;          // yol boyunca, her yanda ortalama kaç metrede bir öbek (1-2 süs)
         public int Count = 900;                 // haritadaki toplam süs sayısı (sik = 1 iken)
+        /// Dağ yamaçlarının ağacı (yürünmeyen yer): kameraya dönen kart, ağaç başına 8 üçgen, 128 m'lik parça başına tek çizim.
+        public Decor DagSus;
+        public float DagAralik = 9f;            // yamaçta iki ağaç arası ortalama (m)
         public int Groves = 45;                 // koru (ağaç kümesi) sayısı
         public float GroveRadius = 28f;         // bir korunun yaklaşık yarıçapı (metre)
         public float Hucre = CellSize;          // süs parçasının kenarı (m): parça tek çizim, görünmeyeni çizilmez, uzağı sadeleşir
@@ -81,6 +85,7 @@ public static class Nature
             TexRock = "aerial_rocks_02.jpg", RockTint = new Color(0.78f, 0.78f, 0.74f), RockHeight = 20f,
             TileA = 5f, TileB = 8f, BAmount = 0.30f, Tint = new Color(0.60f, 0.64f, 0.56f), PathWidth = 5f,
             Palette = { ["Green"] = C("#3d6a2b"), ["DarkGreen"] = C("#2c5223") },
+            DagSus = new Decor(1f, 9f, 15f, "Kart_Cam") { Dag = true, Ton = new Color(0.72f, 0.78f, 0.70f) }, DagAralik = 11f,
             Count = 1700,
             EdgeDecors = new[]
             {
@@ -112,7 +117,8 @@ public static class Nature
             TexRock = "aerial_rocks_02.jpg", RockTint = new Color(0.62f, 0.66f, 0.58f), RockHeight = 24f,
             TileA = 5f, TileB = 6f, BAmount = 0.50f, Tint = new Color(0.56f, 0.60f, 0.52f), PathWidth = 5f,
             Palette = { ["Green"] = C("#2a5627"), ["DarkGreen"] = C("#1d4121") },
-            Count = 1600, Groves = 55, GroveRadius = 32f, GroveShare = 0.85f,
+            DagSus = new Decor(1f, 10f, 17f, "Kart_Cam") { Dag = true, Ton = new Color(0.68f, 0.76f, 0.70f) }, DagAralik = 9f,
+            Count = 1700, Groves = 55, GroveRadius = 32f, GroveShare = 0.85f,
             Hucre = 64f, KucukOran = 0.6f,   // ormanda 80 m ötedeki eğrelti ağaçların arasında zaten seçilmiyor
             EdgeDecors = new[]
             {
@@ -121,6 +127,8 @@ public static class Nature
             },
             Decors = new[]
             {
+                // Çam (Poly Haven Fir Tree 01, CC0; tools/meshy/kart_ciz.py): ormanın asıl ağacı, dokusunda dört çeşit.
+                new Decor(4.2f, 11.0f, 18.0f, "Kart_Cam") { Tree = true, Ton = new Color(0.68f, 0.76f, 0.70f) },
                 new Decor(3.4f, 10.0f, 14.0f, "Meshy_Koru_a", "Meshy_Koru_b", "Meshy_Koru_c") { Tree = true },
                 new Decor(1.2f, 10.0f, 14.0f, "Meshy_Hus_a", "Meshy_Hus_b", "Meshy_Hus_c") { Tree = true },
                 // Meshy "Whispering Wetland Grove" ağaçları (gerçek 3B, dokulu): yosunlu yaşlı ağaç, kuru ağaç.
@@ -149,6 +157,7 @@ public static class Nature
             TexRock = "mossy_rock.jpg", RockTint = new Color(0.62f, 0.64f, 0.56f), RockHeight = 18f,
             TileA = 6f, TileB = 7f, BAmount = 0.30f, Water = 0.30f, Tint = new Color(0.66f, 0.70f, 0.62f), PathWidth = 4.5f,
             Palette = { ["Green"] = C("#4a5628"), ["DarkGreen"] = C("#3a4423"), ["Wood"] = C("#4a3a2c") },
+            DagSus = new Decor(1f, 8f, 14f, "Kart_Cam") { Dag = true, Ton = new Color(0.62f, 0.62f, 0.46f) }, DagAralik = 13f,
             Count = 1900, Groves = 50, GroveRadius = 26f, GroveShare = 0.7f,
             Hucre = 64f, KucukOran = 0.6f,
             EdgeDecors = new[]
@@ -453,7 +462,7 @@ public static class Nature
     // Rüzgârda sallanan ağaçlar ve gücü (Stil/ruzgar.gdshaderinc). Kemer ağaç kaya gibi kalındır, sallanmaz.
     static readonly Dictionary<string, float> Sallanan = new()
     {
-        ["Kit_KadimAgac"] = 0.7f, ["Kit_Sogut"] = 1.2f, ["Kit_BatakAgac"] = 0.8f, ["Kit_KuruAgac"] = 0.4f, ["Kit_BatakKuru"] = 0.5f, ["Kit_YanikAgac"] = 0.3f, ["Meshy_Koru"] = 1f, ["Meshy_Hus"] = 1f,
+        ["Kit_KadimAgac"] = 0.7f, ["Kit_Sogut"] = 1.2f, ["Kit_BatakAgac"] = 0.8f, ["Kit_KuruAgac"] = 0.4f, ["Kit_BatakKuru"] = 0.5f, ["Kit_YanikAgac"] = 0.3f, ["Meshy_Koru"] = 1f, ["Meshy_Hus"] = 1f, ["Kart_Cam"] = 0.7f,
     };
     static readonly Dictionary<(ulong, float), Material> _ruzgarMats = new();
 
@@ -465,6 +474,7 @@ public static class Nature
         if (_ruzgarMats.TryGetValue((m.GetInstanceId(), guc), out var r)) return r;
         var d = (ShaderMaterial)sm.Duplicate();
         d.SetShaderParameter("ruzgar", guc);
+        if (name == "Kart_Cam") d.SetShaderParameter("atlas", 4f);   // dokuda yan yana dört çam
         return _ruzgarMats[(m.GetInstanceId(), guc)] = d;
     }
 
@@ -489,6 +499,7 @@ public static class Nature
             yield return TexDir + t;
             yield return TexDir + System.IO.Path.GetFileNameWithoutExtension(t) + "_nor.jpg";
         }
+        if (th.DagSus != null) foreach (var m in th.DagSus.Models) yield return ModelDir + m + ".obj";
         foreach (var liste in new[] { th.Decors, th.EdgeDecors })
             if (liste != null)
                 foreach (var d in liste)
@@ -627,7 +638,7 @@ public static class Nature
         int n = (int)(th.Count * (density > 0 ? density : 1f));
         // (model, parça, yol kenarı mı) → örnekler
         var buckets = new Dictionary<(string, int, bool), List<(Transform3D, Color)>>();
-        var decorOf = new Dictionary<(string, bool), Decor>();
+        var decorOf = new Dictionary<(string, bool, bool), Decor>();
         int ng = Mathf.Max(1, th.Groves), ne = extraGroves?.Count ?? 0;
         var groves = new Vector2[ng + ne];
         for (int g = 0; g < ne; g++) groves[ng + g] = extraGroves[g];
@@ -671,6 +682,7 @@ public static class Nature
             }
             float v = rnd.RandfRange(0.85f, 1.12f);
             var tintC = new Color(v * rnd.RandfRange(0.96f, 1.04f), v, v * rnd.RandfRange(0.94f, 1.02f)) * th.DecorTint * (dec.Ton ?? Colors.White);
+            if (dec.Dag) cell += 1000000;   // aynı modeli düzlükte de kullanan temada ayrı parça (gölgesiz)
             var bkey = (model, cell, dec.Edge);
             if (!buckets.TryGetValue(bkey, out var list)) buckets[bkey] = list = new List<(Transform3D, Color)>();
             float y = dec.Water ? 0.02f : -0.05f;
@@ -692,7 +704,7 @@ public static class Nature
             }
             list.Add((new Transform3D(basis, new Vector3(p.X, y, p.Y)), tintC));
             if (dec.Tree) trees?.Add(new Vector3(p.X, y, p.Y));   // ışık huzmeleri ağaç aralarına (IsikHuzmesi.cs)
-            decorOf[(model, dec.Edge)] = dec;
+            decorOf[(model, dec.Edge, dec.Dag)] = dec;
             return true;
         }
 
@@ -759,6 +771,24 @@ public static class Nature
             }
         }
 
+        // Dağ yamaçlarına ağaç: uzaktan görünen dağlar ormanla kaplı dursun (oyuncu oraya çıkamaz). Ayrı tohum: öbür süslerin
+        // yeri kaymaz. Öbek öbek (gürültü) ve çok dik kayada yok.
+        if (terrain != null && th.DagSus != null)
+        {
+            var anaRnd = rnd;
+            rnd = new RandomNumberGenerator { Seed = seed ^ 0xDA6A6ACUL };
+            int want = (int)(area.Size.X * area.Size.Y / (th.DagAralik * th.DagAralik));
+            for (int i = 0; i < want; i++)
+            {
+                var p = new Vector2(area.Position.X + rnd.RandfRange(8, area.Size.X - 8), area.Position.Y + rnd.RandfRange(8, area.Size.Y - 8));
+                float lx = p.X - terrain.OffX;
+                if (terrain.WalkableLocal(lx, p.Y) || terrain.NormalLocal(lx, p.Y).Y < 0.52f) continue;
+                if (NoiseAt(p, 0.013f, 0.31f) * 0.6f + NoiseAt(p, 0.06f, 0.77f) * 0.4f < 0.40f) continue;
+                Put(p, th.DagSus);
+            }
+            rnd = anaRnd;
+        }
+
         // Yol kenarı: boyalı yolun (kıvrımıyla birlikte) iki kenarına küçük taş ve çimen tutamları, 2-3'lü öbekler.
         int edgePlaced = 0;
         if (path.HasValue && th.EdgeDecors != null && th.EdgeDecors.Length > 0 && path.Value.Width > 0f)
@@ -816,7 +846,7 @@ public static class Nature
         {
             var mesh = Model(kv.Key.Item1, th, rockColor);
             if (mesh == null) continue;
-            var dec = decorOf[(kv.Key.Item1, kv.Key.Item3)];
+            var dec = decorOf[(kv.Key.Item1, kv.Key.Item3, kv.Key.Item2 >= 1000000)];
             var items = kv.Value;
             var mm = new MultiMesh
             {
@@ -834,14 +864,14 @@ public static class Nature
             {
                 Name = kv.Key.Item1 + "_" + kv.Key.Item2 + (kv.Key.Item3 ? "_kenar" : ""),
                 Multimesh = mm,
-                CastShadow = dec.Small ? GeometryInstance3D.ShadowCastingSetting.Off : GeometryInstance3D.ShadowCastingSetting.On,
+                CastShadow = dec.Small || dec.Dag ? GeometryInstance3D.ShadowCastingSetting.Off : GeometryInstance3D.ShadowCastingSetting.On,
                 VisibilityRangeEndMargin = 10f,
             };
             // Görünme mesafesi grafik kademesinden (GraphicsQuality.Profiller: SusKucuk / SusAgac / SusKenar).
             GraphicsQuality.SusKaydet(mmi, dec.Edge ? GraphicsQuality.SusTur.Kenar
                 : dec.Small ? GraphicsQuality.SusTur.Kucuk : GraphicsQuality.SusTur.Agac, dec.Small && !dec.Edge ? th.KucukOran : 1f);
-            if (!dec.Small && !dec.Tree) KameraEngel.Izle(mmi);
-            if (!dec.Small) GolgeVekili.Kur(mmi);
+            if (!dec.Small && !dec.Tree && !dec.Dag) KameraEngel.Izle(mmi);
+            if (!dec.Small && !dec.Dag) GolgeVekili.Kur(mmi);
             parent.AddChild(mmi);
         }
     }
