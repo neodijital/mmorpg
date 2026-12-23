@@ -236,6 +236,7 @@ public partial class DevAutomation : Node
         for (int i = 0; i < 100 && client.State != ClientState.InWorld; i++) await Wait(0.1);
         if (client.State != ClientState.InWorld) throw new Exception("dünyaya girilemedi");
         await Wait(2.0);
+        for (int i = 0; i < 600 && WorldBuilder.YuklemeEkraniAcik; i++) await Wait(0.1); // yazılım çiziminde yükleme uzun sürer
         await Shot("oyun");
         if (Array.IndexOf(OS.GetCmdlineUserArgs(), "--etkinlik") >= 0)
         {
@@ -440,6 +441,7 @@ public partial class DevAutomation : Node
                 m = Nearest(EntityKind.Monster, null);
                 if (m == null) continue;
             }
+            long expM = client.Me.Exp;
             GD.Print($"[OTO-TEST] hedef: {m.DisplayName} ({m.GlobalPosition.DistanceTo(LocalPlayer.Instance.GlobalPosition):0} m)");
             pc.Select(m);
             if (!pc.Attacking) pc.AttackButton(); // dokunmak yalnız seçer
@@ -455,7 +457,7 @@ public partial class DevAutomation : Node
                     shot = true;
                 }
                 if (client.Me.Hp < client.Me.MaxHp / 3) pc.DrinkPotion(true);
-                if (!IsInstanceValid(m) || m.Dead || client.Me.Dead) break;
+                if (!IsInstanceValid(m) || m.Dead || client.Me.Dead || client.Me.Exp > expM) break;
             }
             if (client.Me.Dead)
             {
@@ -464,7 +466,7 @@ public partial class DevAutomation : Node
                 await Wait(1.5);
                 continue;
             }
-            if (IsInstanceValid(m) && m.Dead) kills++;
+            if ((IsInstanceValid(m) && m.Dead) || client.Me.Exp > expM) kills++; // ölen canavarın düğümü kaldırılmış olabilir
         }
         GD.Print($"[OTO-TEST] öldürülen: {kills}, kazanılan XP: {client.Me.Exp - exp0}, Gold: {client.Me.Gold}");
 
@@ -560,7 +562,8 @@ public partial class DevAutomation : Node
     /// Parmakla basılı tutup sürükleme (eşya karesinden başka bir kareye).
     async Task HoldDrag(Control from, Control to)
     {
-        Vector2 Center(Control c) => c.GetScreenTransform() * (c.Size / 2);
+        Vector2 Center(Control c) => c.GetScreenTransform() * (c.Size / 2)
+            * ((Vector2)DisplayServer.WindowGetSize() / GetViewport().GetVisibleRect().Size); // pencere pikseli (Tap gibi)
         var a = Center(from);
         var b = Center(to);
         GD.Print($"[OTO-TEST] sürükle {(from as ItemSlot)?.Group}:{(from as ItemSlot)?.Index} {a} -> {(to as ItemSlot)?.Group}:{(to as ItemSlot)?.Index} {b}");
@@ -627,7 +630,8 @@ public partial class DevAutomation : Node
         // Sayfalar arası: eşyayı 3. sayfa düğmesinin üstünde beklet, sayfa açılınca 5. kareye bırak (yuva 74).
         {
             var from = Slot("banka", 9);
-            Vector2 Center(Control c) => c.GetScreenTransform() * (c.Size / 2);
+            Vector2 Center(Control c) => c.GetScreenTransform() * (c.Size / 2)
+                * ((Vector2)DisplayServer.WindowGetSize() / GetViewport().GetVisibleRect().Size);
             var a = Center(from);
             var pb = Center(bank.PageButtons[2]);
             Touch(0, a, true);
@@ -1440,6 +1444,7 @@ public partial class DevAutomation : Node
     async Task<bool> GoTo(PlayerCombat pc, string npc)
     {
         var e = Nearest(EntityKind.Npc, x => x.TypeId == npc);
+        for (int i = 0; e == null && i < 40; i++) { await Wait(0.1); e = Nearest(EntityKind.Npc, x => x.TypeId == npc); }
         if (e == null)
         {
             GD.Print("[OTO-TEST] NPC görünmüyor: " + npc);
@@ -6037,7 +6042,7 @@ public partial class DevAutomation : Node
         Check(smith.SlotOf(SmithWindow.SlotKind.Item).ItemId == "suvari_kilici", "kılıç sürükleyerek Eşya yuvasına kondu");
         await HoldDrag(smith.BagSlot(Bag("orta_parsomen")), smith.SlotOf(SmithWindow.SlotKind.Scroll));
         await Wait(0.3);
-        Check(smith.ScrollFrameRed && smith.Hint.Contains("Hafif") && smith.UpgradeButton.Disabled,
+        Check(smith.ScrollFrameRed && smith.Hint.Contains("Low Class") && smith.UpgradeButton.Disabled,
             $"yanlış parşömen: yuva kırmızı, yazı \"{smith.Hint}\", Yükselt kapalı");
         await Shot("yanlis_parsomen");
         // Kılıcı Parşömen yuvasına sürüklemek reddedilir.
