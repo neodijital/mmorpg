@@ -376,7 +376,7 @@ public static partial class ElementFx
         o.AddChild(parla);
 
         int n = N((sonuk ? 14 : 30) * (kritik ? 1.3f : 1f));
-        var p = Parcacik(o, n, 0.55f, 0.36f * k, e == Elem.Alev ? new Color(1.8f, 1f, 0.3f, c.A) : c.Lightened(0.25f),
+        var p = Parcacik(o, n, 0.55f, (e == Elem.Yildirim ? 0.13f : 0.36f) * k, e == Elem.Alev ? new Color(1.8f, 1f, 0.3f, c.A) : c.Lightened(0.25f),
             c.Darkened(0.25f) with { A = c.A }, add: e == Elem.Yildirim);
         if (e == Elem.Alev) Obek(p);
         if (e == Elem.Buz && !sonuk) Kirinti(o, k);
