@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"slices"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -68,7 +69,13 @@ func (s *Saver) Save(c *store.Character) {
 func (s *Saver) Market(op *store.MarketOp) {
 	s.mu.Lock()
 	for _, c := range op.Chars {
+		if _, ok := s.pending[c.ID]; !ok {
+			continue
+		}
 		delete(s.pending, c.ID) // işlem daha yeni hâli taşıyor
+		// Sıradaki yeri de silinir: kalsaydı bundan sonraki kayıt o eski yere geçer, işlemden önce yazılır ve
+		// işlemin taşıdığı daha eski hâl üstüne yazılırdı.
+		s.order = slices.DeleteFunc(s.order, func(e saverEntry) bool { return e.op == nil && e.charID == c.ID })
 	}
 	s.order = append(s.order, saverEntry{op: op})
 	s.mu.Unlock()

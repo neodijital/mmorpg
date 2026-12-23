@@ -327,6 +327,9 @@ func (w *World) applyDeliveries(p *Player, ds []store.Delivery) {
 	var done []int64
 	var notes []string
 	for _, d := range ds {
+		if w.delivered[d.ID] {
+			continue // az önceki girişte verildi, silme işlemi daha veritabanına yazılmamış
+		}
 		if d.ItemID != "" {
 			d.ItemID = gamedata.MigrateItemIDFor(d.ItemID, w.data.Classes[p.Class].Kod)
 			if w.data.Items[d.ItemID] == nil {
@@ -348,6 +351,9 @@ func (w *World) applyDeliveries(p *Player, ds []store.Delivery) {
 	}
 	if len(done) == 0 {
 		return
+	}
+	for _, id := range done {
+		w.delivered[id] = true
 	}
 	p.invDirty, p.stateDirty = true, true
 	w.saver.Market(&store.MarketOp{DeleteDeliveries: done, Chars: []*store.Character{w.snapshot(p)}})
