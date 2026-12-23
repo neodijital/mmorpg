@@ -133,6 +133,6 @@ public partial class CharacterView
     /// Duruyorken ya da yavaşken koşmaya başladı: gövde öne yatar.
     void KalkisBasla()
     {
-        if (!DevEskiKosu && Yuruyus != YuruyusTuru.Yok) _kalkis = YayTutuyor ? 0.12f : 0.30f;   // yay koşusu zaten öne eğik
+        if (!DevEskiKosu && Yuruyus != YuruyusTuru.Yok) _kalkis = 0.30f;
     }
 }
