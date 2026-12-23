@@ -79,7 +79,8 @@ public partial class DevAutomation
         }
         await Bak("sohbet", h.Chat);
         h.OpenMarket(); await Bak("pazar", h.Market);
-        h.CloseWindows(); h.MailWin.Request(); await Bak("posta", h.MailWin);
+        h.CloseWindows(); h.MailWin.ComposeTo("Deneme"); await Bak("posta", h.MailWin);
+        h.CloseWindows(); h.Market.StartSell(0); await Bak("satis", h.Market);
         h.CloseWindows(); h.Friends.Request(); await Bak("arkadas", h.Friends);
         KlavyePayi.DenemeBoyu = 0;
         GD.Print($"[OTO-TEST] KLAVYE TESTİ {(hata == 0 ? "BAŞARILI" : "BAŞARISIZ")}: {hata} hata");
