@@ -20,23 +20,41 @@ public static class UiTheme
     public static readonly Color InputBg = new Color(0.05f, 0.06f, 0.08f, 0.92f);
     public static readonly Color Dark = new Color(0, 0, 0, 0.5f);
 
-    public const int FontSmall = 28;
-    public const int FontNormal = 34;
-    public const int FontLarge = 44;
+    public const int FontSmall = 30;
+    public const int FontNormal = 36;
+    public const int FontLarge = 46;
     public const int FontTitle = 72;
-    public const int Radius = 18;
+    public const int Radius = 10;
 
     public static Theme Build()
     {
-        var t = new Theme { DefaultFontSize = FontNormal };
+        var t = new Theme { DefaultFontSize = FontNormal, DefaultFont = UiYazi.Metin };
 
-        t.SetStylebox("panel", "PanelContainer", Box(Panel));
+        t.SetStylebox("panel", "PanelContainer", UiDoku.Pencere(28));
         t.SetStylebox("panel", "Panel", Box(Panel));
+        t.SetFont("bold_font", "RichTextLabel", UiYazi.Kalin);
+        t.SetFont("font", "Button", UiYazi.Kalin);
 
-        t.SetStylebox("normal", "Button", Box(Button, 14));
-        t.SetStylebox("hover", "Button", Box(Button.Lightened(0.08f), 14));
-        t.SetStylebox("pressed", "Button", Box(Button.Darkened(0.2f), 14));
-        t.SetStylebox("disabled", "Button", Box(new Color(Button, 0.5f), 14));
+        t.SetStylebox("normal", "Button", UiDoku.Dugme(Button));
+        t.SetStylebox("hover", "Button", UiDoku.Dugme(Button.Lightened(0.08f)));
+        t.SetStylebox("pressed", "Button", UiDoku.Dugme(Button, basili: true));
+        t.SetStylebox("disabled", "Button", UiDoku.Dugme(Button, kapali: true));
+
+        // Kaydırma çubuğu: ince, altın tutamaklı.
+        foreach (var tur in new[] { "VScrollBar", "HScrollBar" })
+        {
+            var ray = Box(new Color(0, 0, 0, 0.35f), 0);
+            ray.ContentMarginLeft = ray.ContentMarginRight = ray.ContentMarginTop = ray.ContentMarginBottom = 5;
+            ray.SetCornerRadiusAll(5);
+            t.SetStylebox("scroll", tur, ray);
+            t.SetStylebox("scroll_focus", tur, ray);
+            foreach (var (ad, renk) in new[] { ("grabber", new Color(HudArt.Gold, 0.45f)), ("grabber_highlight", new Color(HudArt.Gold, 0.65f)), ("grabber_pressed", HudArt.Gold) })
+            {
+                var tut = Box(renk, 0);
+                tut.SetCornerRadiusAll(5);
+                t.SetStylebox(ad, tur, tut);
+            }
+        }
         t.SetStylebox("focus", "Button", new StyleBoxEmpty());
         t.SetColor("font_color", "Button", Text);
         t.SetColor("font_hover_color", "Button", Colors.White);
@@ -63,14 +81,117 @@ public static class UiTheme
         return t;
     }
 
+    /// Düz renkli kutu (liste satırları, küçük kartlar). Çerçeveli pencere ve düğmeler: UiDoku.
     public static StyleBoxFlat Box(Color c, int padding = 28)
     {
         var b = new StyleBoxFlat { BgColor = c };
         b.SetCornerRadiusAll(Radius);
         b.SetContentMarginAll(padding);
         b.AntiAliasing = true;
+        if (c == PanelLight) // liste satırları: ince, soluk kenar
+        {
+            b.BorderColor = new Color(HudArt.Gold, 0.16f);
+            b.SetBorderWidthAll(1);
+        }
         return b;
     }
+}
+
+/// Oyunun yazı tipleri (Yazi/KAYNAKLAR.md). Bulunmayan işaretler (▲ ✓ ★) Godot'nun kendi yazı tipinden gelir.
+public static class UiYazi
+{
+    static Font _metin, _kalin, _baslik;
+    public static Font Metin => _metin ??= Yukle("BarlowSemiCondensed-Medium");
+    public static Font Kalin => _kalin ??= Yukle("BarlowSemiCondensed-Bold");
+    /// Başlıklar ve büyük düğmeler.
+    public static Font Baslik => _baslik ??= Yukle("Philosopher-Bold");
+
+    static Font Yukle(string ad)
+    {
+        var f = GD.Load<FontFile>($"res://Yazi/{ad}.ttf");
+        if (f == null) return ThemeDB.FallbackFont;
+        return new FontVariation { BaseFont = f, Fallbacks = new Godot.Collections.Array<Font> { ThemeDB.FallbackFont } };
+    }
+}
+
+/// İki doku katını üst üste çizen kutu: rengi değişen gövde + rengi sabit altın kenar.
+public partial class KatliKutu : StyleBox
+{
+    public StyleBox Alt, Ust;
+    public override void _Draw(Rid ci, Rect2 r)
+    {
+        Alt?.Draw(ci, r);
+        Ust?.Draw(ci, r);
+    }
+}
+
+/// Çerçeveli arayüz dokuları (tools/arayuz/doku_uret.py çizer; paylar oradaki ölçülerle aynı olmalı).
+public static class UiDoku
+{
+    static readonly System.Collections.Generic.Dictionary<string, StyleBoxTexture> _doku = new();
+    static readonly System.Collections.Generic.Dictionary<(Color, int, int), StyleBox> _dugme = new();
+
+    static StyleBoxTexture Doku(string ad, float pay, float tasma, Color? renk = null)
+    {
+        string k = ad + (renk?.ToHtml() ?? "");
+        if (_doku.TryGetValue(k, out var s)) return s;
+        s = new StyleBoxTexture { Texture = GD.Load<Texture2D>($"res://Arayuz/{ad}.png"), ModulateColor = renk ?? Colors.White };
+        s.SetTextureMarginAll(pay);
+        s.SetExpandMarginAll(tasma);
+        return _doku[k] = s;
+    }
+
+    static StyleBoxTexture Payli(StyleBoxTexture s, float ic)
+    {
+        var y = (StyleBoxTexture)s.Duplicate();
+        y.SetContentMarginAll(ic);
+        return y;
+    }
+
+    /// Pencere: altın çerçeve, köşe süsleri, gölge.
+    public static StyleBox Pencere(float ic = 28) => Payli(Doku("pencere", 76, 10), ic);
+
+    /// Pencerenin içinden öne çıkan kart (eşya bilgisi, mesaj kutusu).
+    public static StyleBox Kart(float ic = 24) => Payli(Doku("kart", 32, 5), ic);
+
+    /// Oyunun üstünde duran panel: yarı saydam zemin, ince altın kenar.
+    public static StyleBox Hud(float ic = 12, float alfa = 0.62f)
+    {
+        var k = new KatliKutu { Alt = Doku("hud_zemin", 24, 1, new Color(1, 1, 1, alfa)), Ust = Doku("hud_kenar", 24, 1) };
+        k.SetContentMarginAll(ic);
+        return k;
+    }
+
+    /// Kabartmalı düğme. Aynı renkteki düğmeler aynı kutuyu paylaşır.
+    public static StyleBox Dugme(Color c, bool basili = false, bool kapali = false, int ic = 14)
+    {
+        var k = (c, (basili ? 1 : 0) + (kapali ? 2 : 0), ic);
+        if (_dugme.TryGetValue(k, out var hazir)) return hazir;
+        // Gövde dokusu alta doğru koyulaşır: verilen renk ortada tutsun diye biraz açılır.
+        var renk = kapali ? new Color(c.Lerp(new Color(0.2f, 0.21f, 0.24f), 0.6f), c.A * 0.7f) : new Color(c.Lightened(0.1f), c.A);
+        var b = new KatliKutu
+        {
+            Alt = Doku(basili ? "dugme_basili" : "dugme", 22, 2, renk),
+            Ust = Doku("dugme_kenar", 22, 2, new Color(1, 1, 1, kapali ? 0.25f : Mathf.Clamp(c.A * 1.2f, 0, basili ? 1f : 0.85f))),
+        };
+        b.SetContentMarginAll(ic);
+        return _dugme[k] = b;
+    }
+
+    static StyleBoxTexture _yuva, _yuvaBas;
+    /// Eşya yuvası: içe çökük koyu kare.
+    public static StyleBox Yuva(bool basili = false) => basili
+        ? _yuvaBas ??= YuvaKutu(new Color(1.5f, 1.4f, 1.2f))
+        : _yuva ??= YuvaKutu(Colors.White);
+
+    static StyleBoxTexture YuvaKutu(Color renk)
+    {
+        var s = Payli(Doku("yuva", 12, 0, renk), 6);
+        s.ModulateColor = renk;
+        return s;
+    }
+
+    public static Texture2D Resim(string ad) => GD.Load<Texture2D>($"res://Arayuz/{ad}.png");
 }
 
 public static class UiKit
@@ -95,7 +216,19 @@ public static class UiKit
     public static Label Title(Node parent, string text, int size = UiTheme.FontLarge + 8)
     {
         var l = Label(parent, text, size, UiTheme.Accent, HorizontalAlignment.Center);
-        l.AddThemeConstantOverride("outline_size", 0);
+        Baslik(l);
+        return l;
+    }
+
+    /// Yazıyı başlık yapar: oyunun başlık yazı tipi, koyu dış çizgi ve gölge.
+    public static Label Baslik(Label l)
+    {
+        l.AddThemeFontOverride("font", UiYazi.Baslik);
+        l.AddThemeConstantOverride("outline_size", 6);
+        l.AddThemeColorOverride("font_outline_color", new Color(0.05f, 0.03f, 0.01f, 0.85f));
+        l.AddThemeColorOverride("font_shadow_color", new Color(0, 0, 0, 0.5f));
+        l.AddThemeConstantOverride("shadow_offset_y", 3);
+        l.AddThemeConstantOverride("shadow_offset_x", 0);
         return l;
     }
 
@@ -104,6 +237,7 @@ public static class UiKit
     {
         var b = new Button { Text = text, CustomMinimumSize = new Vector2(0, minHeight), FocusMode = Control.FocusModeEnum.None };
         b.AddThemeFontSizeOverride("font_size", fontSize);
+        if (fontSize >= UiTheme.FontLarge) b.AddThemeFontOverride("font", UiYazi.Baslik);
         if (color.HasValue) SetButtonColor(b, color.Value);
         b.Pressed += Tik;
         if (onClick != null) b.Pressed += onClick;
@@ -116,9 +250,10 @@ public static class UiKit
 
     public static void SetButtonColor(Button b, Color c)
     {
-        b.AddThemeStyleboxOverride("normal", UiTheme.Box(c, 14));
-        b.AddThemeStyleboxOverride("hover", UiTheme.Box(c.Lightened(0.08f), 14));
-        b.AddThemeStyleboxOverride("pressed", UiTheme.Box(c.Darkened(0.2f), 14));
+        b.AddThemeStyleboxOverride("normal", UiDoku.Dugme(c));
+        b.AddThemeStyleboxOverride("hover", UiDoku.Dugme(c.Lightened(0.08f)));
+        b.AddThemeStyleboxOverride("pressed", UiDoku.Dugme(c, basili: true));
+        b.AddThemeStyleboxOverride("disabled", UiDoku.Dugme(c, kapali: true));
     }
 
     public static LineEdit Input(Node parent, string placeholder, int maxLength = 0, bool secret = false,

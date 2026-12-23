@@ -52,6 +52,23 @@ public partial class ChatPanel : VBoxContainer
     const string JoinMeta = "katil:";
     float? _openTop;
 
+    // Bir süre yazışma olmayınca zemin ve yazı soluklaşır (oyun görünsün); yeni mesajda ya da yazarken eski haline döner.
+    const float DoluZemin = 0.45f, BosZemin = 0.12f, BosYazi = 0.7f;
+    const double SolmaBekle = 12;
+    StyleBoxFlat _zemin;
+    double _sessiz;
+    float _solma;
+
+    public override void _Process(double delta)
+    {
+        _sessiz = _input.HasFocus() || _target.HasFocus() ? 0 : _sessiz + delta;
+        float hedef = _sessiz > SolmaBekle ? 1 : 0;
+        if (_solma == hedef) return;
+        _solma = Mathf.MoveToward(_solma, hedef, (float)delta * (hedef > 0 ? 1.2f : 6f));
+        _zemin.BgColor = new Color(0, 0, 0, Mathf.Lerp(DoluZemin, BosZemin, _solma));
+        _log.Modulate = new Color(1, 1, 1, Mathf.Lerp(1, BosYazi, _solma));
+    }
+
     PanelContainer _logPanel;
     RichTextLabel _log;
     LineEdit _input, _target;
@@ -66,7 +83,8 @@ public partial class ChatPanel : VBoxContainer
         Alignment = AlignmentMode.End;
 
         _logPanel = new PanelContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
-        _logPanel.AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0, 0, 0, 0.45f), 10));
+        _zemin = UiTheme.Box(new Color(0, 0, 0, DoluZemin), 10);
+        _logPanel.AddThemeStyleboxOverride("panel", _zemin);
         AddChild(_logPanel);
         _log = new RichTextLabel
         {
@@ -254,6 +272,7 @@ public partial class ChatPanel : VBoxContainer
 
     void AddLine(string bb, Color color)
     {
+        _sessiz = 0;
         if (_lines >= MaxLines)
         {
             _log.RemoveParagraph(0);

@@ -221,7 +221,7 @@ public partial class MapView : Control
     /// Arka planlı yazı; dolu yerlere denk gelmesin diye birkaç konum dener.
     static void Label(CanvasItem ci, string text, Vector2 c, float r, int fs, Color col, List<Rect2> used, bool strong, bool below = false)
     {
-        var font = ThemeDB.FallbackFont;
+        var font = UiYazi.Kalin;
         var sz = font.GetStringSize(text, HorizontalAlignment.Left, -1, fs) + new Vector2(14, 6);
         var tries = new List<Vector2>();
         Vector2 up = c + new Vector2(0, -r - sz.Y / 2 - 3), down = c + new Vector2(0, r + sz.Y / 2 + 3);
@@ -530,7 +530,7 @@ public partial class WorldMapWindow : Control
 
         // Sol: harita karesi (ekran yüksekliğine sığar)
         var mapFrame = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore };
-        mapFrame.AddThemeStyleboxOverride("panel", HudArt.PanelBox(6, 0.95f, 14));
+        mapFrame.AddThemeStyleboxOverride("panel", UiDoku.Hud(6, 0.95f));
         AddChild(mapFrame);
         mapFrame.AnchorTop = 0; mapFrame.AnchorBottom = 1;
         mapFrame.OffsetLeft = 30; mapFrame.OffsetTop = 24; mapFrame.OffsetBottom = -24;
@@ -553,7 +553,7 @@ public partial class WorldMapWindow : Control
         v.AddChild(head);
         var hv = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         head.AddChild(hv);
-        _title = UiKit.Label(hv, "", UiTheme.FontLarge, HudArt.Gold);
+        _title = UiKit.Baslik(UiKit.Label(hv, "", UiTheme.FontLarge, HudArt.Gold));
         _sub = UiKit.Label(hv, "", UiTheme.FontSmall - 4, UiTheme.TextDim);
         var close = new IconButton("kapat", "", 86);
         close.Pressed += Close;

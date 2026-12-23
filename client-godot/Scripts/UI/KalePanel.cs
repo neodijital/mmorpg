@@ -61,10 +61,10 @@ public partial class KalePanel : Control
     {
         MouseFilter = MouseFilterEnum.Ignore;
         Visible = false;
-        _zemin = HudArt.PanelBox(0, 0.72f, 16);
+        _zemin = HudArt.DuzKutu(0, 0.72f, 16);
         _benim = new StyleBoxFlat { BgColor = new Color(1f, 0.85f, 0.45f, 0.13f), AntiAliasing = true };
         _benim.SetCornerRadiusAll(14);
-        _orta = HudArt.PanelBox(0, 0.92f, 14);
+        _orta = HudArt.DuzKutu(0, 0.92f, 14);
         _orta.BorderColor = new Color(HudArt.Gold, 0.8f);
         for (int i = 0; i < 4; i++)
         {
@@ -152,7 +152,7 @@ public partial class KalePanel : Control
 
     void Yazi(string s, Vector2 p, int fs, Color c, float en = -1, HorizontalAlignment hiza = HorizontalAlignment.Left)
     {
-        var font = ThemeDB.FallbackFont;
+        var font = UiYazi.Kalin;
         if (en > 0 && font.GetStringSize(s, HorizontalAlignment.Left, -1, fs).X > en)
         {
             while (s.Length > 1 && font.GetStringSize(s + "…", HorizontalAlignment.Left, -1, fs).X > en) s = s[..^1];
@@ -176,11 +176,11 @@ public partial class KalePanel : Control
             Yazi(t.Name, new Vector2(x + 53, 31), 18, t.Id == d.MyTeam ? new Color(1f, 0.93f, 0.75f) : UiTheme.Text, Hucre - 58);
             Yazi(t.Points.ToString(), new Vector2(x + 53, 65), 31, Kale.Renk(t.Id));
             // Önde olan klanın puanının yanında taç.
-            float pw = ThemeDB.FallbackFont.GetStringSize(t.Points.ToString(), HorizontalAlignment.Left, -1, 31).X;
+            float pw = UiYazi.Kalin.GetStringSize(t.Points.ToString(), HorizontalAlignment.Left, -1, 31).X;
             if (t.Points > 0 && t.Points == enCok) Tac(new Vector2(x + 53 + pw + 15, 54), 10, HudArt.Gold);
             // Alandaki kişi sayısı, sağda.
             Yazi(t.Players.ToString(), new Vector2(x + 53, 64), 17, UiTheme.TextDim, Hucre - 64, HorizontalAlignment.Right);
-            float kx = x + Hucre - 11 - ThemeDB.FallbackFont.GetStringSize(t.Players.ToString(), HorizontalAlignment.Left, -1, 17).X - 10;
+            float kx = x + Hucre - 11 - UiYazi.Kalin.GetStringSize(t.Players.ToString(), HorizontalAlignment.Left, -1, 17).X - 10;
             DrawCircle(new Vector2(kx, 53), 3.2f, UiTheme.TextDim);
             DrawArc(new Vector2(kx, 64), 5.2f, Mathf.Pi, Mathf.Tau, 12, UiTheme.TextDim, 3.5f, true);
         }
@@ -207,7 +207,7 @@ public partial class KalePanel : Control
         var (uyari, renk) = Uyari(d);
         if (uyari != "")
         {
-            float uw = ThemeDB.FallbackFont.GetStringSize(uyari, HorizontalAlignment.Left, -1, 23).X + 36;
+            float uw = UiYazi.Kalin.GetStringSize(uyari, HorizontalAlignment.Left, -1, 23).X + 36;
             HudArt.RoundRect(this, new Rect2(W / 2 - uw / 2, UstH + 45, uw, 31), new Color(0.05f, 0.05f, 0.07f, 0.62f), 14);
             HudArt.Text(this, uyari, new Vector2(W / 2, UstH + 60), 23, renk, 4);
         }
