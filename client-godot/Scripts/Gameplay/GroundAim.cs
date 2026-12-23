@@ -72,6 +72,7 @@ public partial class GroundDisc : MeshInstance3D
 {
     public bool Marker; // hedef dairesi: içe akan halkalar ve ortada nişangâh
     public float Fill = 0.2f, Edge = 0.04f;
+    public int Tur;     // 0 düz halka, 1 yanan yer (köz, is), 2 kırağı (büyünün bıraktığı iz; nişan daireleri hep 0)
 
     const int Rings = 10, Segments = 72;
     const float Lift = 0.18f;
@@ -90,6 +91,14 @@ uniform float fill = 0.2;
 uniform float edge = 0.04;
 uniform float marker = 1.0;
 uniform float fade = 1.0;
+uniform int tur = 0;
+varying vec3 yer;
+float karma(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+float gur(vec2 p) {
+    vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(karma(i), karma(i + vec2(1.0, 0.0)), f.x), mix(karma(i + vec2(0.0, 1.0)), karma(i + vec2(1.0)), f.x), f.y);
+}
+void vertex() { yer = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
     vec2 p = UV * 2.0 - 1.0;
     float r = length(p);
@@ -105,6 +114,22 @@ void fragment() {
     float alpha = (rim * pulse + halo + inner + wave + cross) * smoothstep(1.02, 0.98, r);
     ALBEDO = mix(col.rgb, vec3(1.0), rim * 0.3);
     ALPHA = clamp(alpha, 0.0, 1.0) * col.a * fade;
+    if (tur > 0) {
+        // Kenarı düzensiz leke: büyünün yerde bıraktığı iz. Alanın sınırı okunur kalır.
+        float n = gur(yer.xz * 1.6) * 0.6 + gur(yer.xz * 4.3) * 0.4;
+        float ince = gur(yer.xz * 9.0) * 0.6 + gur(yer.xz * 21.0) * 0.4;
+        float leke = smoothstep(1.0, 0.72, r + (n - 0.5) * 0.3);
+        float kenar = smoothstep(0.16, 0.0, abs(r - 0.9 + (n - 0.5) * 0.16)) * smoothstep(0.2, 0.6, ince);
+        if (tur == 1) {
+            // Is, arasında yanıp sönen köz öbekleri, kenarda ilerleyen alev çizgisi.
+            float koz = clamp(smoothstep(0.62, 0.86, ince * 0.5 + n * 0.75 - 0.03) * (0.7 + 0.3 * sin(TIME * 4.0 + n * 30.0)) + kenar, 0.0, 1.0) * fade;
+            ALBEDO = mix(vec3(0.035, 0.025, 0.02), vec3(1.5, 0.42, 0.05), koz);
+            ALPHA = clamp(leke * 0.62 + koz * 0.7, 0.0, 0.92) * smoothstep(1.02, 0.95, r) * smoothstep(0.0, 0.5, fade);
+        } else {
+            ALBEDO = mix(vec3(0.55, 0.78, 0.9), vec3(0.95, 0.99, 1.0), clamp(kenar + ince * 0.9 - 0.15, 0.0, 1.0));
+            ALPHA = clamp(leke * (0.2 + 0.75 * smoothstep(0.25, 0.8, ince * 0.6 + n * 0.4)) + kenar * 0.4, 0.0, 0.9) * smoothstep(1.02, 0.95, r) * fade;
+        }
+    }
 }";
 
     public override void _Ready()
@@ -114,6 +139,7 @@ void fragment() {
         _mat.SetShaderParameter("fill", Fill);
         _mat.SetShaderParameter("edge", Edge);
         _mat.SetShaderParameter("marker", Marker ? 1f : 0f);
+        _mat.SetShaderParameter("tur", Tur);
         MaterialOverride = _mat;
         CastShadow = ShadowCastingSetting.Off;
         TopLevel = true;

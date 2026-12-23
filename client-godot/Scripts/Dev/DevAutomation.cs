@@ -3451,8 +3451,12 @@ public partial class DevAutomation : Node
         ElementFx.Alan(stage, "meteor", new Vector3(1f, 0, -2f), buyucu.GlobalPosition);
         await Wait(0.3);
         await Shot("meteor_dusus");
-        await Wait(0.42);
+        await Wait(0.34);
         await Shot("meteor_patlama");
+        await Wait(0.2);
+        await Shot("meteor_patlama2");
+        await Wait(0.6);
+        await Shot("meteor_yanik");
         await Wait(1.6);
         cam.Position = new Vector3(0f, 9f, 15f);
         cam.LookAt(new Vector3(0f, 0.5f, -1f));
