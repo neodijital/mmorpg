@@ -161,3 +161,10 @@ Kullanılan CC0 kaynaklar: [pine_bark](https://polyhaven.com/a/pine_bark), [bark
 `Kit_Egrelti_a` ve `_b` (1100 ve 784 üçgen, ortak doku `Kit_Egrelti.png`): Poly Haven [fern_02](https://polyhaven.com/a/fern_02) (CC0),
 `tools/meshy/egrelti_uret.py` ile. Meshy'nin eski `Kit_Egrelti` modelinin (1800 üçgen) yerine geçti. Yaprak kenarı saydamlıkla kesilir,
 malzemesi şehir ağaçlarının yaprak gölgelendiricisidir (`Doga/Agac/agac_yaprak.gdshader`).
+
+## Şehrin çiçekleri (0.179.0)
+
+| Dosya | Kaynak |
+|---|---|
+| `Agac/kiraz_a.glb`, `kiraz_b.glb`, `saksi_cicek.glb`, `cicek.png`, `tac_yaprak.png` | Projenin kendi aracı (`tools/meshy/kiraz_uret.py`); fotoğraf ya da indirme yok |
+| `Sehir/cicek_kemer.glb`, `Sehir/cicek_saksi.glb` | Tripo HD v3.1, metinden (Yavuz'un hesabı, 23.12.2026); CC0 değil, üretildiği hesabın koşullarına bağlı |

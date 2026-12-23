@@ -55,14 +55,14 @@ public static class Bazaar
         }
         Island.Lanterns(root, "PazarFenerleri", spots);
 
-        // Meydanın adı: kuzey girişinde, yolun üstünde, yerden yüksekte duran yazı (kemer/direk yok).
+        // Meydanın adı: kuzey girişinde, yolun üstünde, yerden yüksekte duran yazı.
         root.AddChild(new Label3D
         {
             Text = string.IsNullOrEmpty(c.BazaarName) ? "Pazar" : c.BazaarName,
             FontSize = 64, OutlineSize = 10, PixelSize = 0.014f,
             Modulate = new Color(1f, 0.86f, 0.45f), OutlineModulate = new Color(0.2f, 0.1f, 0.03f),
             Billboard = BaseMaterial3D.BillboardModeEnum.FixedY,
-            Position = new Vector3(cx, y + 4.5f, cz - hz),
+            Position = new Vector3(cx, y + 7.1f, cz - hz),   // çiçekli kemerin üstünde (SehirSusleri.cs)
             VisibilityRangeEnd = 120f,
         });
     }

@@ -1,6 +1,8 @@
 // Şehrin ağaç ve çalıları (0.149.0): kalenin kendi kabuk ağaçları silindi (tools/meshy/kale_agac.py), yerlerine gerçek
 // dallı, yaprak kartlı hafif modeller (Doga/Agac, tools/meshy/agac_uret.py). Tür ve 48 m'lik küme başına bir
 // MultiMesh, gölgesi ayrı sade örgüden.
+// Çiçek açmış ağaçlar (0.179.0, kiraz_a..b, tools/meshy/kiraz_uret.py): aynı düzen, yaprak yerine çiçek kartı. Yerleri ve
+// hangi yeşil ağacın çiçekliye döneceği Harita/<ad>_sus.json'da (SehirSusleri.cs).
 
 using System.Collections.Generic;
 using Godot;
@@ -10,11 +12,14 @@ public static class SehirAgaclari
     const string Klasor = "res://Doga/Agac/";
     const float Kume = 48f;        // küme kenarı (m)
 
-    /// liste: [[x, y, z, tür, ölçek, yön derece], ...] (Harita/<ad>_agac.json).
-    public static void Kur(Node3D parent, string liste)
+    /// liste: [[x, y, z, tür, ölçek, yön derece], ...] (Harita/<ad>_agac.json). ek: aynı biçimde yeni ağaçlar.
+    /// cicekli: [[x, z], ...]; bu noktalara en yakın ağaç (3 m içinde) çiçek açmış olanla değişir.
+    public static void Kur(Node3D parent, string liste, Godot.Collections.Array ek = null, Godot.Collections.Array cicekli = null)
     {
         if (!FileAccess.FileExists(liste)) return;
         var veri = Json.ParseString(FileAccess.GetFileAsString(liste)).AsGodotArray();
+        foreach (var c in cicekli ?? new()) CicekliYap(veri, c.AsGodotArray());
+        if (ek != null) veri.AddRange(ek);
         var turler = new Dictionary<string, List<Transform3D>>();
         foreach (var v in veri)
         {
@@ -26,7 +31,9 @@ public static class SehirAgaclari
             l.Add(new Transform3D(b, new Vector3((float)e[0].AsDouble(), (float)e[1].AsDouble(), (float)e[2].AsDouble())));
         }
         var kabuk = Stil.Cevir(new StandardMaterial3D { AlbedoTexture = GD.Load<Texture2D>(Klasor + "kabuk.jpg"), Roughness = 1f }, Stil.Tur.Doga);
+        var koyuKabuk = Stil.Cevir(new StandardMaterial3D { AlbedoTexture = GD.Load<Texture2D>(Klasor + "kabuk.jpg"), AlbedoColor = new Color(0.76f, 0.62f, 0.57f), Roughness = 1f }, Stil.Tur.Doga);
         var yaprakDoku = GD.Load<Texture2D>(Klasor + "yaprak.png");
+        var cicekDoku = GD.Load<Texture2D>(Klasor + "cicek.png");
         var golgelendirici = GD.Load<Shader>(Klasor + "agac_yaprak.gdshader");
         foreach (var (tur, yerler) in turler)
         {
@@ -35,12 +42,14 @@ public static class SehirAgaclari
             var mi = tmp as MeshInstance3D ?? tmp.FindChildren("*", "MeshInstance3D", true, false)[0] as MeshInstance3D;
             var mesh = (Mesh)mi!.Mesh.Duplicate();
             tmp.Free();
+            bool cicek = tur.StartsWith("kiraz");
             var yaprak = new ShaderMaterial { Shader = golgelendirici };
-            yaprak.SetShaderParameter("albedo_tex", yaprakDoku);
+            yaprak.SetShaderParameter("albedo_tex", cicek ? cicekDoku : yaprakDoku);
+            if (cicek) yaprak.SetShaderParameter("ton", new Color(0.86f, 0.81f, 0.83f));   // güneşte glow eşiğini (1,0) aşmasın
             yaprak.SetShaderParameter("boy", mesh.GetAabb().End.Y);
-            yaprak.SetShaderParameter("ruzgar", tur.StartsWith("agac") ? 1f : 0.4f);
+            yaprak.SetShaderParameter("ruzgar", cicek || tur.StartsWith("agac") ? 1f : 0.4f);
             for (int s = 0; s < mesh.GetSurfaceCount(); s++)
-                mesh.SurfaceSetMaterial(s, s == mesh.GetSurfaceCount() - 1 ? yaprak : kabuk);
+                mesh.SurfaceSetMaterial(s, s == mesh.GetSurfaceCount() - 1 ? yaprak : cicek ? koyuKabuk : kabuk);
             // Kümeler: görünmeyen ağaç çizilmez. Gölge ayrı ve sade: yaprak kartlarının yarısı, ince dallar yok.
             var sade = GolgeOrgusu(mesh);
             var kumeler = new Dictionary<Vector2I, List<Transform3D>>();
@@ -57,6 +66,20 @@ public static class SehirAgaclari
             }
         }
         GD.Print($"[Şehir] {veri.Count} ağaç ve çalı, {turler.Count} tür");
+    }
+
+    static void CicekliYap(Godot.Collections.Array veri, Godot.Collections.Array yer)
+    {
+        float x = (float)yer[0].AsDouble(), z = (float)yer[1].AsDouble(), enYakin = 3f;
+        Godot.Collections.Array secilen = null;
+        foreach (var v in veri)
+        {
+            var e = v.AsGodotArray();
+            float d = new Vector2((float)e[0].AsDouble() - x, (float)e[2].AsDouble() - z).Length();
+            if (d < enYakin && e[3].AsString().StartsWith("agac")) { enYakin = d; secilen = e; }
+        }
+        if (secilen == null) { GD.PushWarning($"[Şehir] çiçekliye dönecek ağaç yok: {x}, {z}"); return; }
+        secilen[3] = secilen[3].AsString() == "agac_c" ? "kiraz_b" : "kiraz_a";
     }
 
     static MultiMeshInstance3D Coklu(string ad, Mesh mesh, List<Transform3D> yerler, GeometryInstance3D.ShadowCastingSetting golge)

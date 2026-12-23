@@ -146,7 +146,7 @@ public static class Island
         }
         BuildCurb(parent, "res://Harita/" + baseName + "_bordur.glb");
         BuildLanterns(parent, "res://Harita/" + baseName + "_fener.json");
-        SehirAgaclari.Kur(parent, "res://Harita/" + baseName + "_agac.json");
+        SehirSusleri.Kur(parent, baseName);   // ağaçlar, çiçekler, fener ipleri
         GD.Print($"[Kale] {path}: {meshes.Count} parça, kamera engeli {engelUs / 1000} ms");
         return true;
     }

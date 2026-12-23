@@ -162,6 +162,7 @@ public partial class Cimen : Node3D
         var p = GraphicsQuality.P;
         int kademe = (int)GraphicsQuality.Etkin;
         string bolge = StilOrtam.Instance?.Bolge ?? "";
+        if (bolge.EndsWith("_sehir")) bolge = bolge[..^6];   // şehir kapısından geçerken çimen aynı kalır, yeniden kurulmaz
         int harita = GameDB.Ready ? GameDB.MapAt(m.X, m.Z)?.Id ?? 0 : 0;
         _alanlar.TryGetValue(harita, out var alan);
         if (kademe != _kademe || alan != _alan || bolge != _bolge)
