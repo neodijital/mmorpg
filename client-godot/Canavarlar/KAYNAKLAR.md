@@ -195,6 +195,10 @@ Bir model yeniden iskeletlenirse önce `canavar_rig.py`, sonra bu iki araç çal
 tablosunda kemik sıra numaraları yeni iskelete göre yazılmalıdır. Ölüm en çok 2,2 sn (ceset 3 sn görünür).
 Görmek için: `--oto-test --canavar-dizisi=boz_kurt:1,harpi:1`.
 
+Semender (Ateş Semenderi, Yaşlı Semender, Jungle kertenkelesi) 0.187.1'den beri ölünce sırtüstü devrilir: eski klip karnının
+üstüne yayıyordu, alçak gövdede ayakta duruyor gibi görünüyordu. Yeni model ya da klipten sonra `--oto-test --olum` çalıştır:
+bütün yaratıkları öldürür, yere yatmayanı yazar (sunucusuz, `--headless --fixed-fps 30`, birkaç saniye).
+
 # Yeni Taş Dev (istemci 0.147.0, 22 Aralık 2026)
 
 `tas_dev.glb`: Yavuz'un onayıyla Tripo Studio'da metinden üretildi (HD v3.1, 198 bin üçgen), biped iskelet ve hazır

@@ -466,6 +466,10 @@ func (w *World) killMonster(m *Monster, now time.Time) {
 	m.hpDirty = true
 	m.state = mDead
 	m.target = 0
+	// Etkiler ölümle biter: cesette sürüp sonradan bitseydi görünüş yeniden gider, 0.187.1'den eski istemci
+	// modeli baştan kurup cesedi ayağa kaldırırdı.
+	m.fx = effects{}
+	syncFx(&m.Entity, &m.fx, now)
 	m.despawnAt = now.Add(3 * time.Second) // ölüm hâli istemcide biraz görünsün
 	m.respawnAt = now.Add(time.Duration(m.def.YenidenDogma * float64(time.Second)))
 	if m.def.Bekci {

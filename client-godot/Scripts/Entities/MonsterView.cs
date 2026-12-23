@@ -250,8 +250,20 @@ public partial class MonsterView : Node3D
     /// Hareketi modelin animasyonlarıyla mı oynatıyor (vitrin ve test için).
     public bool Animasyonlu => _anim != null;
 
+    MonsterDef _def;            // kurulu modelin tanımı
+
+    /// Modeli kurar. Üstündeki etki değişen yaratık sunucudan yeniden gelir (RemoteEntity.Init): aynı tanımla model
+    /// yeniden kurulmaz. Kurulsaydı yatan ceset ayağa kalkar, yaşayanın saldırı/yürüme klibi yarıda kesilirdi.
     public void Setup(MonsterDef def)
     {
+        if (def != null && ReferenceEquals(def, _def) && IsInstanceValid(_body)) return;
+        _def = def;
+        _silahDus?.Kill();
+        _silahDus = null;
+        _dead = false;          // yeni model ayakta başlar; ölüyse ardından gelen SetDead yatırır
+        _deadT = _attackT = _hitT = -1;
+        _actionUntil = 0;
+        _donuk = false;
         foreach (var c in GetChildren()) c.QueueFree();
         float s = def?.Scale > 0 ? def.Scale : 1f;
         var color = GameDB.ParseColor(def?.Color, new Color(0.5f, 0.4f, 0.3f));
