@@ -7,7 +7,7 @@ using Mmo.Net.Proto;
 
 public partial class CharacterView
 {
-    const double SavasDurusu = 5.0;          // son vuruş ya da darbeden sonra dövüş duruşunda kalınan süre (sn)
+    const double SavasDurusu = 2.5;          // son vuruş ya da darbeden sonra dövüş duruşunda kalınan süre (sn; Yavuz 24.12.2026: 5 → 2,5)
     const float SaldiriSuresi = 1.0f;        // olağan saldırı klibi vuruştan sonra en çok bu kadar sürer (sn)
 
     UstGovde _ust;

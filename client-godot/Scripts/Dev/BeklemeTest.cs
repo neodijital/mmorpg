@@ -46,7 +46,7 @@ public partial class DevAutomation
                 foreach (var (aci, ad) in new[] { (20f, "on"), (90f, "yan"), (200f, "arka") })
                 {
                     foreach (var k in liste) { k.yer.Visible = k.elf == elf; k.yer.RotationDegrees = new Vector3(0, aci, 0); }
-                    // Dövüş beklemesi oyunda vuruştan sonra 5 sn sürer; burada klip doğrudan oynatılır (yaylı Çevik'te yoktur).
+                    // Dövüş beklemesi oyunda vuruştan sonra 2,5 sn sürer; burada klip doğrudan oynatılır (yaylı Çevik'te yoktur).
                     if (dovus) foreach (var k in liste)
                     {
                         if (k.ad.StartsWith("yay")) continue;
