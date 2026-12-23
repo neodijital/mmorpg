@@ -1,7 +1,8 @@
 // Şehrin seyrek çiçekleri (0.181.0; Yavuz, 23.12.2026: "ara ara serpiştir yeter", renkler sakin, Japon havası olmasın): yeşil
 // ağaçların arasında birbirinden uzak dört pembe ağaç, Agora'nın kuzey girişinin iki yanında kısa flama ipi, birkaç
 // taş çiçek saksısı. Havadaki tek tük yaprak ve ışık "1_sehir" paletinden (Stil/bolge_paletleri.json).
-// Yerleri Harita/<ad>_sus.json'da. Yalnız görüntü: çarpışma yok, sunucu ve oyun kuralı değişmez.
+// Güney kapısının (ana giriş) önünde karşılıklı şaha kalkmış iki dev at heykeli durur (0.182.0).
+// Yerleri Harita/<ad>_sus.json'da. Yalnız görüntü (heykellerin kaidesi dışında çarpışma yok).
 //
 // Çizim yükü: her çeşit tek MultiMesh (direk ve ipler tek örgü); ağaç, saksı ve direkler gölge atar.
 
@@ -44,6 +45,30 @@ public static class SehirSusleri
         Model(kok, "cicek_saksi", yerler, 130f, golge: true);
         SaksiCicekleri(kok, yerler);
         FlamaIpleri(kok, L("direk"), L("ip"));
+        foreach (var v in L("heykel")) { var e = v.AsGodotArray(); DevAt(kok, F(e[0]), F(e[1]), F(e[2]) > 0); }
+    }
+
+    /// Kale girişindeki 30 m'lik zırhlı at heykeli (tools/meshy/dev_at.py): dev_at doğuya, dev_at_ayna batıya bakar.
+    /// Kaidesi yürünmez: server/data/haritalar.yaml → engeller. Uzaktan görünsün diye görüş sınırı yok.
+    static void DevAt(Node3D kok, float x, float z, bool ayna)
+    {
+        string ad = ayna ? "dev_at_ayna" : "dev_at";
+        if (!ResourceLoader.Exists(Klasor + ad + ".glb")) { GD.PushError($"[Şehir] heykel modeli yok: {ad}"); return; }
+        // Aynadaki eşin dosyasında doku yok: malzemeler ilk modelin aynı adlı parçasından.
+        var dokulu = GD.Load<PackedScene>(Klasor + "dev_at.glb").Instantiate<Node3D>();
+        var at = GD.Load<PackedScene>(Klasor + ad + ".glb").Instantiate<Node3D>();
+        at.Name = ayna ? "DevAtDogu" : "DevAtBati";
+        at.Position = new Vector3(x, Terrain.Height(x, z), z);
+        foreach (var n in at.FindChildren("*", "MeshInstance3D", true, false))
+        {
+            var mi = (MeshInstance3D)n;
+            var malzeme = (dokulu.FindChild(mi.Name, true, false) as MeshInstance3D)?.Mesh.SurfaceGetMaterial(0);
+            mi.Mesh = (Mesh)mi.Mesh.Duplicate();
+            mi.Mesh.SurfaceSetMaterial(0, malzeme);
+            Stil.UygulaMesh(mi.Mesh, Stil.Tur.Bina);
+        }
+        dokulu.Free();
+        kok.AddChild(at);
     }
 
     static float F(Variant v) => (float)v.AsDouble();

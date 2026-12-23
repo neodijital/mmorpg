@@ -170,6 +170,7 @@ func (d *Data) buildTerrain(bad func(string, ...any)) {
 				def.Blocks = append(CastleBlocks(s.X-h.OffX, s.Z, s.Sur), CityBuildingBlocks(s.X-h.OffX, s.Z, s.Sur)...)
 			}
 			def.Blocks = append(def.Blocks, campBlocks(h)...)
+			def.Blocks = append(def.Blocks, engelBlocks(h)...)
 			h.TerrainDef = def
 			h.Terrain = terrain.Build(def)
 			var cityR float32
@@ -289,11 +290,21 @@ func (d *Data) buildTerrain(bad func(string, ...any)) {
 		place(a.Cukur, terrain.KindHollow, 18, 40, 1.2, 2.5, false)
 		def.Blocks = append(def.Blocks, campBlocks(h)...)
 		def.Blocks = append(def.Blocks, d.modelBlocks(h, bad)...)
+		def.Blocks = append(def.Blocks, engelBlocks(h)...)
 		h.TerrainDef = def
 		h.Terrain = terrain.Build(def)
 		d.placeIsaretler(h, cityR, bad)
 		d.checkTerrain(h, bad)
 	}
+}
+
+// engelBlocks: haritalar.yaml → engeller (elle yazılan yürünmez kutular).
+func engelBlocks(h *Harita) []terrain.Box {
+	out := make([]terrain.Box, 0, len(h.Engeller))
+	for _, k := range h.Engeller {
+		out = append(out, terrain.Box{MinX: k[0] - k[2], MinZ: k[1] - k[3], MaxX: k[0] + k[2], MaxZ: k[1] + k[3]})
+	}
+	return out
 }
 
 // modelBlocks: haritaya konan modelin yürünmez kutuları (haritalar.yaml → engel_dosyasi; tools/meshy/kale_savas.py üretir).

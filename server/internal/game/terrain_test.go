@@ -42,6 +42,21 @@ func TestWallsBlockNewClient(t *testing.T) {
 	}
 }
 
+// Güney kapısının önündeki dev at heykellerinin kaidesi yürünmez, aralarından kapıya yürünür (haritalar.yaml → engeller).
+func TestDevAtKaideleri(t *testing.T) {
+	g := loadTestData().Maps[0].Terrain
+	for _, x := range []float32{514.5, 555.5} {
+		if g.Walkable(x, 573) {
+			t.Errorf("heykel kaidesi yürünür: x=%.1f", x)
+		}
+	}
+	for z := float32(545); z <= 600; z += 2 {
+		if !g.Walkable(535, z) {
+			t.Errorf("kapı yolu kapalı: z=%.0f", z)
+		}
+	}
+}
+
 // Canavarlar yürünebilir yerlerde ve birbirinden aralıklı doğar.
 func TestMonstersSpreadOut(t *testing.T) {
 	w := testWorld()
