@@ -3514,8 +3514,11 @@ type PlayerState struct {
 	StatResetPrice int64       `protobuf:"varint,25,opt,name=stat_reset_price,json=statResetPrice,proto3" json:"stat_reset_price,omitempty"`        // Kâhya'da puan sıfırlamanın bu seviyedeki fiyatı (Gold)
 	HealPower      int32       `protobuf:"varint,26,opt,name=heal_power,json=healPower,proto3" json:"heal_power,omitempty"`                         // şifa gücü = eşya saldırısı + Zekâ × sifa.zeka_carpani (Sağlıkçı'nın iki yolu, 0.74.0+)
 	EffectPausedMs []int32     `protobuf:"varint,27,rep,packed,name=effect_paused_ms,json=effectPausedMs,proto3" json:"effect_paused_ms,omitempty"` // EntityInfo.effect_paused_ms gibi, kendi üstümdeki etkiler için
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Üstümdeki yavaşlatmaların toplamı (yüzde): 0 = yok, 40 = %40 yavaş, 100 = yürüyemez. İstemci yürüyüş hızını
+	// bu kadar düşürür. 0.173.0+
+	SlowPct       int32 `protobuf:"varint,28,opt,name=slow_pct,json=slowPct,proto3" json:"slow_pct,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *PlayerState) Reset() {
@@ -3735,6 +3738,13 @@ func (x *PlayerState) GetEffectPausedMs() []int32 {
 		return x.EffectPausedMs
 	}
 	return nil
+}
+
+func (x *PlayerState) GetSlowPct() int32 {
+	if x != nil {
+		return x.SlowPct
+	}
+	return 0
 }
 
 // StatInfo: bir statın eşyasız değeri ve o stata 1 puan basılırsa savaş değerlerinin ne kadar değişeceği
@@ -17392,7 +17402,7 @@ const file_game_proto_rawDesc = "" +
 	"\bchest_id\x18\x01 \x01(\rR\achestId\x12\x12\n" +
 	"\x04gold\x18\x02 \x01(\x03R\x04gold\x12$\n" +
 	"\x05items\x18\x03 \x03(\v2\x0e.mmo.ItemStackR\x05items\x12\x16\n" +
-	"\x06closed\x18\x04 \x01(\bR\x06closed\"\xc4\x05\n" +
+	"\x06closed\x18\x04 \x01(\bR\x06closed\"\xdf\x05\n" +
 	"\vPlayerState\x12\x14\n" +
 	"\x05level\x18\x01 \x01(\x05R\x05level\x12\x10\n" +
 	"\x03exp\x18\x02 \x01(\x03R\x03exp\x12\x19\n" +
@@ -17424,7 +17434,8 @@ const file_game_proto_rawDesc = "" +
 	"\x10stat_reset_price\x18\x19 \x01(\x03R\x0estatResetPrice\x12\x1d\n" +
 	"\n" +
 	"heal_power\x18\x1a \x01(\x05R\thealPower\x12(\n" +
-	"\x10effect_paused_ms\x18\x1b \x03(\x05R\x0eeffectPausedMs\"\x9d\x01\n" +
+	"\x10effect_paused_ms\x18\x1b \x03(\x05R\x0eeffectPausedMs\x12\x19\n" +
+	"\bslow_pct\x18\x1c \x01(\x05R\aslowPct\"\x9d\x01\n" +
 	"\bStatInfo\x12\x12\n" +
 	"\x04base\x18\x01 \x01(\x05R\x04base\x12\x19\n" +
 	"\bd_attack\x18\x02 \x01(\x05R\adAttack\x12\x17\n" +

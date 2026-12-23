@@ -474,6 +474,9 @@ message PlayerState {
   int64 stat_reset_price = 25;  // Kâhya'da puan sıfırlamanın bu seviyedeki fiyatı (Gold)
   int32 heal_power = 26;        // şifa gücü = eşya saldırısı + Zekâ × sifa.zeka_carpani (Sağlıkçı'nın iki yolu, 0.74.0+)
   repeated int32 effect_paused_ms = 27; // EntityInfo.effect_paused_ms gibi, kendi üstümdeki etkiler için
+  // Üstümdeki yavaşlatmaların toplamı (yüzde): 0 = yok, 40 = %40 yavaş, 100 = yürüyemez. İstemci yürüyüş hızını
+  // bu kadar düşürür. 0.173.0+
+  int32 slow_pct = 28;
 }
 
 // StatInfo: bir statın eşyasız değeri ve o stata 1 puan basılırsa savaş değerlerinin ne kadar değişeceği
