@@ -35,6 +35,7 @@ tools/*
 !tools/gorsel-olcum/
 !tools/silah-durum/
 !tools/tanitim/
+!tools/arayuz/
 __pycache__/
 
 # Godot projesinin proje/çözüm dosyaları depoda kalmalı

@@ -595,7 +595,7 @@ namespace Mmo.Net
                     else if ((DateTime.UtcNow - _lastPing).TotalSeconds >= 5)
                     {
                         _lastPing = DateTime.UtcNow;
-                        g.Send(new Envelope { Ping = new Ping { ClientTimeMs = NowMs() } });
+                        g.Send(new Envelope { Ping = new Ping { ClientTimeMs = Environment.TickCount64 } });
                     }
                 }
             }
@@ -608,7 +608,10 @@ namespace Mmo.Net
                 case Envelope.PayloadOneofCase.WorldUpdate: Raise(OnWorldUpdate, env.WorldUpdate); break;
                 case Envelope.PayloadOneofCase.Correction: Raise(OnCorrection, env.Correction); break;
                 case Envelope.PayloadOneofCase.ChatMsg: Raise(OnChat, env.ChatMsg); break;
-                case Envelope.PayloadOneofCase.Pong: PingMs = (int)(NowMs() - env.Pong.ClientTimeMs); break;
+                case Envelope.PayloadOneofCase.Pong:
+                    PingMs = (int)(Environment.TickCount64 - env.Pong.ClientTimeMs);
+                    SunucuSaati.Olc(env.Pong.ServerTimeMs, PingMs);
+                    break;
                 case Envelope.PayloadOneofCase.Error: Raise(OnServerError, env.Error); break;
                 case Envelope.PayloadOneofCase.GameData:
                     // Yeni giriş: partideysek sunucu hemen ardından PartyState gönderir.
@@ -850,8 +853,6 @@ namespace Mmo.Net
             if (code == null) throw new NetException(ResultCode.ErrInternal);
             if (code.Value != ResultCode.Ok) throw new NetException(code.Value);
         }
-
-        static long NowMs() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
         /// Bir olay dinleyicisi hata verince çağrılır (NetworkManager Godot konsoluna yazar).
         /// Hata yutulur: aynı olayın diğer dinleyicileri ve sıradaki paketler yine işlenir.

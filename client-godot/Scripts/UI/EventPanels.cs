@@ -63,7 +63,7 @@ public partial class EventTicker : Control
             return;
         }
         _text = "★  " + _queue.Dequeue() + "  ★";
-        _w = ThemeDB.FallbackFont.GetStringSize(_text, HorizontalAlignment.Left, -1, Fs).X;
+        _w = UiYazi.Kalin.GetStringSize(_text, HorizontalAlignment.Left, -1, Fs).X;
         _x = Size.X;
         _pass = 0;
         SetShown(true);
@@ -96,7 +96,7 @@ public partial class EventTicker : Control
         // Yarı saydam koyu zemin, alt kenarında ince altın çizgi.
         DrawRect(new Rect2(Vector2.Zero, Size), new Color(0.05f, 0.04f, 0.02f, 0.5f));
         DrawLine(new Vector2(0, Size.Y - 1), new Vector2(Size.X, Size.Y - 1), new Color(HudArt.Gold, 0.55f), 2);
-        var font = ThemeDB.FallbackFont;
+        var font = UiYazi.Kalin;
         var p = new Vector2(_x, Size.Y / 2 + Fs * 0.35f);
         DrawStringOutline(font, p, _text, HorizontalAlignment.Left, -1, Fs, 5, new Color(0, 0, 0, 0.85f));
         DrawString(font, p, _text, HorizontalAlignment.Left, -1, Fs, TextColor);
@@ -289,7 +289,7 @@ public partial class EventJoinIcon : Button
         foreach (var st in new[] { "normal", "hover", "pressed", "focus" }) AddThemeStyleboxOverride(st, new StyleBoxEmpty());
     }
 
-    public int SecondsLeft => (int)Math.Ceiling((_until - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()) / 1000.0);
+    public int SecondsLeft => (int)Math.Ceiling((_until - SunucuSaati.SimdiMs) / 1000.0);
 
     public override void _Process(double delta) => QueueRedraw();
 
@@ -366,7 +366,7 @@ public partial class EventBanner : PanelContainer
     void Update()
     {
         if (_st == null) return;
-        long left = Math.Max(0, (_st.EndsMs - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()) / 1000);
+        long left = Math.Max(0, (_st.EndsMs - SunucuSaati.SimdiMs) / 1000);
         string s = $"{_st.Name} · {left / 60}:{left % 60:00} · {_st.Players} kişi";
         if (!string.IsNullOrEmpty(_st.Info)) s += "\n" + _st.Info;
         _text.Text = s;

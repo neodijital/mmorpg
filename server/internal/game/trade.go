@@ -32,6 +32,10 @@ import (
 // tradeMinClient: güven şartını (gold_lock) gösterebilen en eski istemci (Settings.ClientVersion, 0.86.0).
 const tradeMinClient = 8
 
+// tradeLookTime: karşı teklif değişince kabul bu kadar beklenir. Yoksa tam kabul edilirken eşyasını çeken, eski teklife
+// bakıp basılan "Kabul Ediyorum"u yeni teklifle tamamlatabilirdi.
+const tradeLookTime = 1200 * time.Millisecond
+
 type tradeOffer struct {
 	slot  int // sahibinin çantasındaki yuva
 	id    string
@@ -44,6 +48,7 @@ type Trade struct {
 	offers   [2][]tradeOffer
 	gold     [2]int64
 	accepted [2]bool
+	changed  [2]time.Time // tarafın teklifini son değiştirdiği an
 }
 
 type tradeInvite struct {
@@ -223,6 +228,7 @@ func (w *World) handleTradeOffer(p *Player, req *pb.TradeSetOffer) {
 	tr.offers[s] = offers
 	tr.gold[s] = req.Gold
 	tr.accepted = [2]bool{}
+	tr.changed[s] = time.Now()
 	w.sendTradeState(tr, "")
 }
 
@@ -238,6 +244,10 @@ func (w *World) handleTradeAccept(p *Player, req *pb.TradeAccept) {
 	}
 	if lock := w.goldLock(p); req.Accept && tr.hasGold() && lock != "" {
 		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, lock)
+		return
+	}
+	if req.Accept && time.Since(tr.changed[1-s]) < tradeLookTime {
+		w.sendError(p, pb.ResultCode_ERR_COOLDOWN, "Karşı teklif az önce değişti. Bir daha bak, sonra kabul et.")
 		return
 	}
 	tr.accepted[s] = req.Accept

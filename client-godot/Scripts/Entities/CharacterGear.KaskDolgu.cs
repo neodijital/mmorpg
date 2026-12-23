@@ -36,6 +36,10 @@ public partial class CharacterView
         return Mathf.PosMod((int)Mathf.Floor((Mathf.Atan2(d.X, d.Z) / Mathf.Tau + 0.5f) * DolguBoylam), DolguBoylam);
     }
 
+    /// İçi kenar hizasında kapalı şapkalar: bu taban duvar sayılırsa başın tepesi basılır, şapka havada kalır.
+    static readonly HashSet<string> TabanliSapka = new HashSet<string> { "kask_dragonlord|ClassMage" };
+    const float TabanYaricap = 0.12f, TabanUst = 0.12f;
+
     /// Kendi modeli olan kaskın dolgusu.
     BasDolgu DolguKur(string model, Node3D kask, Transform3D kaska)
     {
@@ -59,12 +63,18 @@ public partial class CharacterView
         o.Y = DolguOrta;
         var ic = new float[DolguEnlem * DolguBoylam];
         System.Array.Fill(ic, float.PositiveInfinity);
+        bool tabanli = TabanliSapka.Contains(anahtar[..anahtar.LastIndexOf('|')]);
         foreach (var (mesh, xf) in parcalar)
         {
             var ucgen = mesh.GetFaces();
             for (int i = 0; i + 2 < ucgen.Length; i += 3)
             {
                 Vector3 a = xf * ucgen[i] - o, b = xf * ucgen[i + 1] - o, c = xf * ucgen[i + 2] - o;
+                if (tabanli)
+                {
+                    var g = (a + b + c) / 3f;
+                    if (new Vector2(g.X, g.Z).Length() < TabanYaricap && Mathf.Abs((b - a).Cross(c - a).Normalized().Y) > 0.7f && g.Y < TabanUst) continue;
+                }
                 float kenar = Mathf.Max((b - a).Length(), Mathf.Max((c - b).Length(), (a - c).Length()));
                 float yakin = Mathf.Max(Mathf.Min(a.Length(), Mathf.Min(b.Length(), c.Length())), 0.02f);
                 int adim = Mathf.Clamp(Mathf.CeilToInt(kenar / (yakin * 0.05f)), 1, 24);
@@ -185,6 +195,7 @@ public partial class CharacterView
         // Kemiğe göre: tepe tepeye, önden arkaya ortası başın ortasına.
         var kay = new Vector3(0, b.ust + tepe - k.ust * boy, (b.on + b.arka - (k.on + k.arka) * boy) * 0.5f);
         var xf = new Transform3D(Basis.Identity.Scaled(Vector3.One * boy), k.kemik + kay - k.kemik * boy);
+        parca.KaskXf = xf;
         var skin = (Skin)mi.Skin.Duplicate();
         for (int i = 0; i < skin.GetBindCount(); i++) skin.SetBindPose(i, skin.GetBindPose(i) * xf);
         mi.Skin = skin;
@@ -198,11 +209,49 @@ public partial class CharacterView
         }
     }
 
+    static readonly Dictionary<ulong, ArrayMesh> KaskliCache = new Dictionary<ulong, ArrayMesh>();
+    /// Büyütmenin boyunda başladığı ve tamamlandığı yer (0 = boyun kemiği, 1 = baş kemiği) ve boyun ekseninden uzaklığı (m).
+    const float KaskliAlt = -0.7f, KaskliUst = 0.6f, KaskliIc = 0.15f, KaskliDis = 0.24f;
+
+    /// Tam zırhın, kasklı başı giyene göre büyütülmüş (kask: OduncKaskOturt'un dönüşümü) kopyası. Büyütme omuzdan başa
+    /// yumuşak artar: kukuleta ve boyunluk, başı ayrı parça olarak takılmış gibi ortasından yırtılmaz.
+    ArrayMesh KaskliZirh(ArrayMesh asil, Skin skin, Transform3D kask)
+    {
+        if (KaskliCache.TryGetValue(asil.GetInstanceId(), out var hazir)) return hazir;
+        var (ad, yer) = Baglar(skin);
+        if (!yer.TryGetValue("neck", out var boyun) || !yer.TryGetValue("head", out var bas)) return asil;
+        var mesh = new ArrayMesh();
+        for (int s = 0; s < asil.GetSurfaceCount(); s++)
+        {
+            var arr = asil.SurfaceGetArrays(s);
+            var kose = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+            var bo = arr[(int)Mesh.ArrayType.Bones].AsInt32Array();
+            var w = arr[(int)Mesh.ArrayType.Weights].AsFloat32Array();
+            int per = kose.Length > 0 ? bo.Length / kose.Length : 0;
+            for (int v = 0; v < kose.Length; v++)
+            {
+                float basta = 0;
+                for (int k = 0; k < per; k++)
+                    if (bo[v * per + k] is var b && b >= 0 && b < ad.Length && ad[b].Contains("head")) basta += w[v * per + k];
+                var ab = bas - boyun;
+                float t = (kose[v] - boyun).Dot(ab) / ab.LengthSquared();
+                float uzak = new Vector2(kose[v].X - boyun.X, kose[v].Z - boyun.Z).Length();
+                float g = Mathf.SmoothStep(KaskliAlt, KaskliUst, t) * (1 - Mathf.SmoothStep(KaskliIc, KaskliDis, uzak));
+                g = Mathf.Max(g, Mathf.SmoothStep(0f, 1f, Mathf.Min(basta, 1f)));
+                if (g > 0) kose[v] = kose[v].Lerp(kask * kose[v], g);
+            }
+            arr[(int)Mesh.ArrayType.Vertex] = kose;
+            var bayrak = (Mesh.ArrayFormat)((long)asil.SurfaceGetFormat(s) & (long)Mesh.ArrayFormat.FlagUse8BoneWeights);
+            mesh.AddSurfaceFromArrays(asil.SurfaceGetPrimitiveType(s), arr, null, null, bayrak);
+            mesh.SurfaceSetMaterial(s, asil.SurfaceGetMaterial(s));
+        }
+        return KaskliCache[asil.GetInstanceId()] = mesh;
+    }
+
     /// Dik durmayan kask modellerinin düzeltmesi (derece: öne/arkaya, sağa/sola).
     static readonly Dictionary<string, Vector2> KaskDon = new Dictionary<string, Vector2>
     {
         { "kask_cevik_plaka", new Vector2(0, -33) },
         { "kask_buyucu_deri", new Vector2(0, -15) },
-        { "kask_valor|ClassPriest", new Vector2(35, 0) },
     };
 }

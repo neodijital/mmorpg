@@ -257,7 +257,7 @@ public partial class ActionButton : Control
 
     void DrawPill(Vector2 c, string text, int fs, Color col)
     {
-        var font = ThemeDB.FallbackFont;
+        var font = UiYazi.Kalin;
         float w = font.GetStringSize(text, HorizontalAlignment.Left, -1, fs).X + fs * 0.8f;
         float h = fs * 1.2f;
         HudArt.RoundRect(this, new Rect2(c.X - w / 2, c.Y - h / 2, w, h), new Color(0.02f, 0.03f, 0.06f, 0.85f), (int)(h / 2), new Color(HudArt.Gold, 0.45f), 1);

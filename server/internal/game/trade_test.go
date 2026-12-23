@@ -37,6 +37,33 @@ func tradePair(t *testing.T) (*World, *Player, *Player) {
 	return w, a, b
 }
 
+// acceptTrade: p karşı teklife baktıktan sonra (tradeLookTime geçmiş) kabul eder.
+func acceptTrade(w *World, p *Player) {
+	if tr := w.tradeOf(p); tr != nil {
+		tr.changed = [2]time.Time{}
+	}
+	w.handleTradeAccept(p, &pb.TradeAccept{Accept: true})
+}
+
+// Karşı taraf tam kabul edilirken eşyasını çekerse, eski teklife bakıp basılan kabul sayılmaz.
+func TestTradeAcceptWaitsAfterChange(t *testing.T) {
+	w, a, b := tradePair(t)
+	a.inv.Add(w.data, "tepegoz_migferi", 1)
+	w.handleTradeOffer(b, &pb.TradeSetOffer{Gold: 500})
+	w.handleTradeOffer(a, &pb.TradeSetOffer{Items: []*pb.TradeOfferItem{{Slot: 0}}})
+	w.tradeOf(a).changed = [2]time.Time{}
+	w.handleTradeOffer(a, &pb.TradeSetOffer{}) // miğferi çeker ve hemen kabul eder
+	w.handleTradeAccept(a, &pb.TradeAccept{Accept: true})
+	w.handleTradeAccept(b, &pb.TradeAccept{Accept: true}) // B miğferi gördüğü için basmıştı
+	if tr := w.tradeOf(b); tr == nil || tr.accepted[1] || b.gold != 1000 {
+		t.Fatal("yeni değişen teklif hemen kabul edilmemeli")
+	}
+	acceptTrade(w, b) // baktı, yine de istiyor
+	if w.tradeOf(b) != nil || b.gold != 500 {
+		t.Fatal("bekleyince takas olmalı")
+	}
+}
+
 func TestTradeSwap(t *testing.T) {
 	w, a, b := tradePair(t)
 	a.inv.Slots[3] = Slot{ID: "tepegoz_baltasi", Count: 1, Plus: 7}
@@ -46,11 +73,11 @@ func TestTradeSwap(t *testing.T) {
 
 	w.handleTradeOffer(a, &pb.TradeSetOffer{Items: []*pb.TradeOfferItem{{Slot: 3}, {Slot: int32(potSlot), Count: 20}}, Gold: 300})
 	w.handleTradeOffer(b, &pb.TradeSetOffer{Items: []*pb.TradeOfferItem{{Slot: 0}}, Gold: 50})
-	w.handleTradeAccept(a, &pb.TradeAccept{Accept: true})
+	acceptTrade(w, a)
 	if w.tradeOf(a) == nil {
 		t.Fatal("tek taraf kabul edince takas bitmemeli")
 	}
-	w.handleTradeAccept(b, &pb.TradeAccept{Accept: true})
+	acceptTrade(w, b)
 	if w.tradeOf(a) != nil || w.tradeOf(b) != nil {
 		t.Fatal("iki taraf kabul edince takas kapanmalı")
 	}
@@ -78,10 +105,10 @@ func TestTradeOfferChangeResetsAccept(t *testing.T) {
 	w, a, b := tradePair(t)
 	a.inv.Add(w.data, "tepegoz_migferi", 1)
 	w.handleTradeOffer(a, &pb.TradeSetOffer{Items: []*pb.TradeOfferItem{{Slot: 0}}})
-	w.handleTradeAccept(b, &pb.TradeAccept{Accept: true})
+	acceptTrade(w, b)
 	// A son anda teklifi değiştirir: B'nin kabulü düşmeli, takas olmamalı.
 	w.handleTradeOffer(a, &pb.TradeSetOffer{})
-	w.handleTradeAccept(a, &pb.TradeAccept{Accept: true})
+	acceptTrade(w, a)
 	tr := w.tradeOf(a)
 	if tr == nil || tr.accepted[1] {
 		t.Fatal("teklif değişince karşı tarafın kabulü düşmeli")
@@ -114,8 +141,8 @@ func TestTradeItemMovedAfterOffer(t *testing.T) {
 	w.handleTradeOffer(a, &pb.TradeSetOffer{Items: []*pb.TradeOfferItem{{Slot: 0}}})
 	// A, teklif ettiği +7'yi kaldırıp yerine +0 koyar.
 	a.inv.Slots[0] = Slot{ID: "tepegoz_baltasi", Count: 1}
-	w.handleTradeAccept(a, &pb.TradeAccept{Accept: true})
-	w.handleTradeAccept(b, &pb.TradeAccept{Accept: true})
+	acceptTrade(w, a)
+	acceptTrade(w, b)
 	if b.inv.Count("tepegoz_baltasi") != 0 || w.tradeOf(a) == nil {
 		t.Fatal("değişen eşya ile takas olmamalı, takas açık kalmalı")
 	}
@@ -128,15 +155,15 @@ func TestTradeInventoryFull(t *testing.T) {
 		b.inv.Slots[i] = Slot{ID: "tepegoz_yuzugu", Count: 1}
 	}
 	w.handleTradeOffer(a, &pb.TradeSetOffer{Items: []*pb.TradeOfferItem{{Slot: 0}}})
-	w.handleTradeAccept(a, &pb.TradeAccept{Accept: true})
-	w.handleTradeAccept(b, &pb.TradeAccept{Accept: true})
+	acceptTrade(w, a)
+	acceptTrade(w, b)
 	if a.inv.Count("tepegoz_migferi") != 1 || b.inv.Count("tepegoz_migferi") != 0 || w.tradeOf(a) == nil {
 		t.Fatal("çanta doluyken hiçbir şey değişmemeli")
 	}
 	// B de bir yüzük verirse yer açılır ve takas olur.
 	w.handleTradeOffer(b, &pb.TradeSetOffer{Items: []*pb.TradeOfferItem{{Slot: 4}}})
-	w.handleTradeAccept(a, &pb.TradeAccept{Accept: true})
-	w.handleTradeAccept(b, &pb.TradeAccept{Accept: true})
+	acceptTrade(w, a)
+	acceptTrade(w, b)
 	if a.inv.Count("tepegoz_yuzugu") != 1 || b.inv.Count("tepegoz_migferi") != 1 {
 		t.Fatal("yer açılınca takas olmalı")
 	}
@@ -258,16 +285,16 @@ func TestTradeGoldNeedsPlayTime(t *testing.T) {
 
 	// Karşı taraf Gold koyarsa kabul edemez (Gold içeren takası yapamaz).
 	w.handleTradeOffer(a, &pb.TradeSetOffer{Gold: 500})
-	w.handleTradeAccept(a, &pb.TradeAccept{Accept: true})
-	w.handleTradeAccept(b, &pb.TradeAccept{Accept: true})
+	acceptTrade(w, a)
+	acceptTrade(w, b)
 	if w.tradeOf(b) == nil || w.tradeOf(b).accepted[1] || b.gold != 1000 || a.gold != 1000 {
 		t.Fatal("Gold içeren takası kabul edememeli, hiçbir şey değişmemeli")
 	}
 
 	// Gold çıkınca eşya takası olur.
 	w.handleTradeOffer(a, &pb.TradeSetOffer{})
-	w.handleTradeAccept(a, &pb.TradeAccept{Accept: true})
-	w.handleTradeAccept(b, &pb.TradeAccept{Accept: true})
+	acceptTrade(w, a)
+	acceptTrade(w, b)
 	if w.tradeOf(b) != nil || a.inv.Count("tepegoz_migferi") != 1 {
 		t.Fatal("Gold'suz eşya takası olmalı")
 	}
@@ -281,8 +308,8 @@ func TestTradeGoldAfterPlayTime(t *testing.T) {
 		t.Fatal("oturum süresi de sayılmalı")
 	}
 	w.handleTradeOffer(b, &pb.TradeSetOffer{Gold: 400})
-	w.handleTradeAccept(a, &pb.TradeAccept{Accept: true})
-	w.handleTradeAccept(b, &pb.TradeAccept{Accept: true})
+	acceptTrade(w, a)
+	acceptTrade(w, b)
 	if a.gold != 1400 || b.gold != 600 {
 		t.Fatalf("şartı karşılayan Gold verebilmeli: a=%d b=%d", a.gold, b.gold)
 	}
@@ -372,8 +399,8 @@ func TestBigTradeLog(t *testing.T) {
 			a.char.AccountCreatedAt = time.Now().Add(-49 * time.Hour)
 			buf := captureLog(w)
 			c.setup(w, a, b)
-			w.handleTradeAccept(a, &pb.TradeAccept{Accept: true})
-			w.handleTradeAccept(b, &pb.TradeAccept{Accept: true})
+			acceptTrade(w, a)
+			acceptTrade(w, b)
 			if w.tradeOf(a) != nil {
 				t.Fatal("takas tamamlanmalı")
 			}

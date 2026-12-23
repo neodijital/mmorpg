@@ -682,6 +682,17 @@ public partial class CharacterView : Node3D
         return (float)_anim.GetAnimation(name).Length;
     }
 
+    /// Geliştirme: koşu klibinin donmuş bir karesi.
+    public void DevKos(float at)
+    {
+        if (_anim == null || _run == null) return;
+        _current = _run;
+        _anim.Play(_run, 0);
+        _anim.Seek(at, true);
+        _anim.SpeedScale = 0f;
+        _actionUntil = Now + 3600;
+    }
+
     public static (float sure, float vurus)? DevClipTiming(string sinifIrk, string clip) => ClipTiming(sinifIrk, clip);
 
     public IEnumerable<string> SkillClips()

@@ -619,6 +619,14 @@ Normal haritası olan karakter/zırh oyunda `Stil/toon_ayrinti.gdshader` ile çi
 
 Doku klasöründe `*basecolor*`, `*normal*`, `*metallic*`, `*roughness*` adları aranır. Deneme: `--oto-test --giyim-vitrin=...`.
 
+### Tam zırhı karaktere uydurma (0.194.0)
+
+```
+python bas_bagla.py <zirh.glb> <cikti.glb> [--onizleme=x.jpg]     # modelin kendi çenesi, boynu, saçı başa bağlanır (başla birlikte gizlenir)
+python pelerin_yumusat.py <zirh.glb> <cikti.glb> [--astar=0.06]   # iki katlı pelerinin astarı dış yüzden çıkmaz
+python bacak_daralt.py <zirh.glb> <cikti.glb>                       # koşarken diz cübbeyi delmez
+```
+
 ### Yüksek detaylı kopyadan kabartma (`zirh_yont.py`, `kabartma_toplu.py`, 0.137.0)
 
 Betik kaynak modeli Blender'da ~4 milyon üçgene böler (400 binden büyük kaynak bölünmez), plaka kenarlarını, oymaları,
@@ -644,3 +652,8 @@ python kabartma_toplu.py esle.json gecici/ [--sadece=model1,model2] [--is=2]    
 - ORM: R = AO, G = pürüzlülük, B = metal. `toon_ayrinti.gdshader` (giyim, gövde) ve `silah.gdshader` Orta/Yüksek'te okur.
 - `.import`: VRAM sıkıştırmalı + mipmap; normal haritasında `process/size_limit` zırh ve gövdede 512, silahta 256.
   1024/512 ile yakın çekimde fark görülmedi, APK'da ~60 MB ham doku kazandırdı. Yeni modelde aynısını elle ver.
+
+### Ağaç kartı (`kart_ciz.py`, 0.194.0)
+
+`python kart_ciz.py <ağaç.blend> client-godot/Doga/Bitki/Kart_Cam.png nesne:açı:yükseklik ×4`: 3B ağacın dört görünüşünü yan yana
+dizen saydam atlas. Örgüsü (`Kart_Cam.obj`) ağacın siluetine göre daralan 8 üçgendir: boş piksel az boyansın.
