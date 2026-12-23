@@ -247,7 +247,12 @@ public partial class DevAutomation : Node
         await Wait(2.0);
         for (int i = 0; i < 600 && WorldBuilder.YuklemeEkraniAcik; i++) await Wait(0.1); // yazılım çiziminde yükleme uzun sürer
         await Shot("oyun");
-        if (Array.IndexOf(OS.GetCmdlineUserArgs(), "--etkinlik") >= 0)
+        // --hizli: buradan sonra 3B dünya çizilmez, yalnız arayüz (yazılımsal çizimde kat kat hızlı). Arayüz ve NPC turları
+        // kendi HUD görüntülerinden sonra kapatır.
+        var tumu = OS.GetCmdlineUserArgs();
+        if (Array.IndexOf(tumu, "--hizli") >= 0 && Array.IndexOf(tumu, "--arayuz") < 0 && Array.IndexOf(tumu, "--npc-turu") < 0)
+            GetViewport().Disable3D = true;
+        if (Array.IndexOf(tumu, "--etkinlik") >= 0)
         {
             for (int i = 0; i < 50 && !ui.Hud.Ticker.Visible; i++) await Wait(0.1);
             if (ui.Hud.Ticker.Visible) await Shot("etkinlik_uyari");
@@ -625,6 +630,14 @@ public partial class DevAutomation : Node
                 if (n.Group == g && n.Index == idx && n.IsVisibleInTree()) return n;
             return null;
         }
+        // Yeni karakterin çantasında tek yığın olabilir: GM (--isim=Yavuz) ikinci eşyayı kendi verir.
+        if (client.Inventory.Items.Count < 2)
+        {
+            client.SendChat(ChatChannel.ChatLocal, "/ver kucuk_mana_iksiri 10");
+            await Wait(0.8);
+            client.SendChat(ChatChannel.ChatLocal, "/ver egitim_kilici");
+            for (int i = 0; i < 30 && client.Inventory.Items.Count < 2; i++) await Wait(0.1);
+        }
         var inv = client.Inventory;
         if (inv.Items.Count < 2) throw new Exception("çantada en az iki eşya olmalı");
         int s0 = inv.Items[0].Slot, s1 = inv.Items[1].Slot;
@@ -744,6 +757,38 @@ public partial class DevAutomation : Node
         ui.Hud.OpenMarket();
         await Wait(1.5);
         await Shot("pazar_ara_tanesi");
+        // GM (--isim=Yavuz, 60. seviye Savaşçı): iki silah daha koy; tür düğmesi ve "Bana uygun" doğru süzüyor mu?
+        foreach (var kod in new[] { "kristal_asa", "alp_kilici" })
+        {
+            client.SendChat(ChatChannel.ChatLocal, "/ver " + kod);
+            int yer = -1;
+            for (int i = 0; i < 40 && yer < 0; i++)
+            {
+                await Wait(0.1);
+                foreach (var it in client.Inventory.Items) if (it.ItemId == kod) yer = it.Slot;
+            }
+            if (yer < 0) throw new Exception($"/ver {kod} gelmedi");
+            ui.Hud.Market.StartSell(yer);
+            await Wait(0.3);
+            ui.Hud.Market.DevFillSell(1, 5000);
+            ui.Hud.Market.DevListNow();
+            await Wait(1.0);
+        }
+        ui.Hud.Market.Close();
+        ui.Hud.OpenMarket();
+        await Wait(1.0);
+        async Task Beklenen(string ne, Action bas, Func<string, bool> dogru)
+        {
+            bas();
+            await Wait(1.0);
+            string var = ui.Hud.Market.DevIlanlar();
+            GD.Print($"[OTO-TEST] pazar süzgeci {ne}: {var}");
+            if (!dogru(var)) throw new Exception($"pazar süzgeci {ne} yanlış: {var}");
+        }
+        await Beklenen("silah", () => ui.Hud.Market.DevTur("silah"), v => v.Contains("kristal_asa") && v.Contains("alp_kilici") && !v.Contains("iksir"));
+        await Shot("pazar_silah");
+        await Beklenen("silah, bana uygun", ui.Hud.Market.DevUygun, v => !v.Contains("kristal_asa") && !v.Contains("iksir"));
+        await Beklenen("hızlı iki basış", () => { ui.Hud.Market.DevTur("silah"); ui.Hud.Market.DevTur("iksir"); }, v => v.Contains("iksir") && !v.Contains("kilic"));
         ui.Hud.Market.Close();
     }
 

@@ -239,6 +239,12 @@ public partial class MapView : Control
             if (ok) break;
         }
         if (!ok) rect = new Rect2(tries[0] - sz / 2, sz);
+        // Kenardaki bölgenin yazısı haritanın dışına taşıp kesilmesin.
+        if (ci is Control { } katman && katman.GetParent() is MapView gorunum)
+        {
+            var sol = -katman.Position;
+            rect.Position = rect.Position.Clamp(sol + new Vector2(4, 4), sol + gorunum.Size - sz - new Vector2(4, 4));
+        }
         used.Add(rect);
         HudArt.RoundRect(ci, rect, new Color(0.02f, 0.03f, 0.05f, strong ? 0.9f : 0.68f), (int)(sz.Y / 2), strong ? new Color(1, 1, 1, 0.8f) : null, 2);
         HudArt.Text(ci, text, rect.GetCenter(), fs, strong ? Colors.White : col, 0);
@@ -283,7 +289,7 @@ public partial class MapView : Control
             ci.DrawArc(c, r, 0, Mathf.Tau, 40, new Color(HudArt.Gold, 0.8f), 2, true);
             HudArt.Icon(ci, "sehir", c, Mathf.Clamp(r * 0.9f, 16, Big ? 40 : 26), HudArt.Gold, shadow: true, mono: true);
             var city = NetworkManager.Instance?.Client?.Data?.City;
-            if (Big) Label(ci, string.IsNullOrEmpty(city?.Name) ? "Şehir" : city.Name, c, r, 19, HudArt.Gold, used, false, below: true);
+            if (Big) Label(ci, string.IsNullOrEmpty(city?.Name) ? "Şehir" : city.Name, c, r, 22, HudArt.Gold, used, false, below: true);
             // Pazar meydanı: şehrin içinde turkuaz dikdörtgen.
             if (city?.BazaarCenter != null && city.BazaarWidth > 0)
             {
@@ -294,7 +300,7 @@ public partial class MapView : Control
                 {
                     ci.DrawRect(rect, new Color(ChatPanel.TradeColor, 0.3f));
                     ci.DrawRect(rect, new Color(ChatPanel.TradeColor, 0.9f), false, 2);
-                    if (Big) Label(ci, city.BazaarName, rect.GetCenter(), rect.Size.Y / 2, 16, ChatPanel.TradeColor, used, false, below: true);
+                    if (Big) Label(ci, city.BazaarName, rect.GetCenter(), rect.Size.Y / 2, 18, ChatPanel.TradeColor, used, false, below: true);
                 }
             }
         }
@@ -309,7 +315,7 @@ public partial class MapView : Control
             ci.DrawCircle(c, r, new Color(col, hl ? 0.35f : 0.26f));
             ci.DrawArc(c, r, 0, Mathf.Tau, 32, new Color(col, 0.9f), hl ? 4 : 2, true);
             bool elite = s.Count <= 2;
-            if (elite) HudArt.Icon(ci, "yildiz", c, Mathf.Clamp(r * 0.9f, 12, 24), new Color(1f, 0.85f, 0.3f), shadow: true, mono: true);
+            if (elite) HudArt.Icon(ci, "yildiz", Big ? c - new Vector2(0, r) : c, Mathf.Clamp(r * 0.9f, 12, 24), new Color(1f, 0.85f, 0.3f), shadow: true, mono: true);
         }
 
         // Geçitler
@@ -330,7 +336,7 @@ public partial class MapView : Control
             ci.DrawArc(c, d * 0.62f, 0, Mathf.Tau, 24, HudArt.Gold, 2, true);
             HudArt.Icon(ci, "iksir_can", c, d, HudArt.Gold, shadow: false);
             used.Add(new Rect2(c - new Vector2(d, d) * 0.62f, new Vector2(d, d) * 1.24f)); // yazılar simgenin üstüne binmesin
-            if (Big) Label(ci, string.IsNullOrEmpty(sh.Name) ? "Tüccar" : sh.Name + " (Tüccar)", c, d * 0.62f, 17, HudArt.Gold, used, false, below: false);
+            if (Big) Label(ci, string.IsNullOrEmpty(sh.Name) ? "Tüccar" : sh.Name + " (Tüccar)", c, d * 0.62f, 19, HudArt.Gold, used, false, below: false);
         }
         if (!Big) return;
 
@@ -353,18 +359,32 @@ public partial class MapView : Control
                 n++;
             }
             var c = Local(sum.X / n, sum.Y / n);
-            Label(ci, (n > 1 ? "Geçitler → " : "Geçit → ") + string.Join(" / ", names), c, 14, 17, new Color(0.88f, 0.78f, 1f), used, false, below: true);
+            string yazi = n == 1 && names[0] == "Geçit" ? "Geçit" : (n > 1 ? "Geçitler → " : "Geçit → ") + string.Join(" / ", names);
+            Label(ci, yazi, c, 14, 19, new Color(0.88f, 0.78f, 1f), used, false, below: true);
         }
 
-        // Büyük haritada bölge adları: üst üste binmesin diye önce üstüne, olmazsa altına, olmazsa yanına.
+        // Büyük haritada bölge yazıları: seviye her dairenin içinde, canavarın adı yalnız bir yerde (şehre en yakın
+        // bölgesinde; seçiliyse hepsinde). Her daireye ad yazınca harita yazıdan görünmüyordu.
+        var adli = new Dictionary<string, MapSpawn>();
+        float Uzak(MapSpawn s) => Map.City == null ? 0 : new Vector2(s.Center.X - Map.City.X, s.Center.Z - Map.City.Z).LengthSquared();
+        foreach (var s in Map.Spawns)
+            if (!adli.TryGetValue(s.MonsterId, out var o) || Uzak(s) < Uzak(o)) adli[s.MonsterId] = s;
         foreach (var s in Map.Spawns)
         {
             var c = Local(s.Center.X, s.Center.Z);
-            float r = Mathf.Max(s.Radius * sc, 9);
+            var renk = SpawnColor(s, level).Lightened(0.55f);
+            if (s.Count > 2)
+                HudArt.Text(ci, s.MinLevel == s.MaxLevel ? $"{s.MinLevel}" : $"{s.MinLevel}-{s.MaxLevel}", c, 21, renk, 6);
+        }
+        foreach (var s in Map.Spawns)
+        {
             bool hl = Highlight != null && Highlight == s.MonsterId;
-            string text = (GameDB.Monster(s.MonsterId)?.Name ?? s.MonsterId) + "  " +
-                          (s.MinLevel == s.MaxLevel ? $"Sv {s.MinLevel}" : $"Sv {s.MinLevel}-{s.MaxLevel}");
-            Label(ci, text, c, r, hl ? 20 : 17, SpawnColor(s, level).Lightened(0.55f), used, hl);
+            if (!hl && adli[s.MonsterId] != s) continue;
+            var c = Local(s.Center.X, s.Center.Z);
+            float r = Mathf.Max(s.Radius * sc, 9);
+            string ad = GameDB.Monster(s.MonsterId)?.Name ?? s.MonsterId;
+            if (s.Count <= 2) ad += s.MinLevel == s.MaxLevel ? $"  Sv {s.MinLevel}" : $"  Sv {s.MinLevel}-{s.MaxLevel}";
+            Label(ci, ad, c, r, hl ? 23 : 21, SpawnColor(s, level).Lightened(0.55f), used, hl);
         }
     }
 
@@ -575,7 +595,7 @@ public partial class WorldMapWindow : Control
         Legend(legend, new Color(1f, 0.85f, 0.3f), "★ Güçlü tek canavar");
 
         v.AddChild(new ColorRect { Color = new Color(HudArt.Gold, 0.3f), CustomMinimumSize = new Vector2(0, 2), MouseFilter = MouseFilterEnum.Ignore });
-        UiKit.Label(v, "Canavarlar (dokun: haritada göster)", UiTheme.FontSmall - 6, UiTheme.TextDim);
+        UiKit.Label(v, "Canavarlar (ada dokun: haritada göster · Git: oraya yürü)", UiTheme.FontSmall - 6, UiTheme.TextDim);
         var scroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         v.AddChild(scroll);
         _list = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
@@ -687,17 +707,19 @@ public partial class WorldMapWindow : Control
         int i = 0;
         foreach (var m in GameDB.Maps)
         {
-            if (i++ % 2 == 0)
+            if (i++ % 3 == 0)
             {
                 row = new HBoxContainer();
                 row.AddThemeConstantOverride("separation", 6);
                 _tabs.AddChild(row);
             }
             var map = m;
-            string text = m.Name + (here?.Id == m.Id ? "  (buradasın)" : "");
-            var b = UiKit.Button(row, text, () => Show(map), m == _shown || m.Id == _shown?.Id ? UiTheme.AccentDark : UiTheme.Button, 22, 60);
+            string text = (here?.Id == m.Id ? "◆ " : "") + m.Name + (m.MinLevel > 0 && m.Spawns.Count > 0 ? $"  {m.MinLevel}-{m.MaxLevel}" : "");
+            var b = UiKit.Button(row, text, () => Show(map), m == _shown || m.Id == _shown?.Id ? UiTheme.AccentDark : UiTheme.Button, 24, 66);
+            b.ClipText = true;
             b.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         }
+        for (; i % 3 != 0; i++) row.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
     }
 
     void BuildList()
@@ -717,25 +739,35 @@ public partial class WorldMapWindow : Control
                 order.Add(s.MonsterId);
             }
         }
+        var ben = LocalPlayer.Instance;
+        bool burada = ben != null && GameDB.MapAt(ben.GlobalPosition.X, ben.GlobalPosition.Z)?.Id == _shown.Id;
         order.Sort((a, b) => rows[a].s.MinLevel != rows[b].s.MinLevel ? rows[a].s.MinLevel.CompareTo(rows[b].s.MinLevel) : string.CompareOrdinal(a, b));
         foreach (var id in order)
         {
             var (s, count, areas) = rows[id];
             string name = GameDB.Monster(id)?.Name ?? id;
             string lv = s.MinLevel == s.MaxLevel ? $"Sv {s.MinLevel}" : $"Sv {s.MinLevel}-{s.MaxLevel}";
-            var b = new Button { Text = $"{name}   {lv}   ×{count}" + (areas > 1 ? $"  ({areas} yer)" : ""), Alignment = HorizontalAlignment.Left, CustomMinimumSize = new Vector2(0, 56), FocusMode = FocusModeEnum.None };
-            b.AddThemeFontSizeOverride("font_size", 24);
+            var b = new Button { Text = $"{name}   {lv}   ×{count}" + (areas > 1 ? $"  ({areas} yer)" : ""), Alignment = HorizontalAlignment.Left, CustomMinimumSize = new Vector2(0, 66), FocusMode = FocusModeEnum.None, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+            b.AddThemeFontSizeOverride("font_size", 26);
             var col = MapView.SpawnColor(s, level);
             var sb = UiTheme.Box(new Color(0.08f, 0.09f, 0.13f, 0.95f), 10);
+            sb.SetCornerRadiusAll(0);
+            sb.SetBorderWidthAll(0);
             sb.BorderColor = new Color(col, 0.9f);
             sb.BorderWidthLeft = 8;
+            sb.ContentMarginLeft = 22;
             b.AddThemeStyleboxOverride("normal", sb);
             var sbh = (StyleBoxFlat)sb.Duplicate();
             sbh.BgColor = new Color(0.16f, 0.18f, 0.26f, 0.95f);
             b.AddThemeStyleboxOverride("hover", sbh);
             b.AddThemeStyleboxOverride("pressed", sbh);
             b.Pressed += () => _view.Highlight = _view.Highlight == id ? null : id;
-            _list.AddChild(b);
+            var satir = new HBoxContainer();
+            satir.AddThemeConstantOverride("separation", 8);
+            _list.AddChild(satir);
+            satir.AddChild(b);
+            if (burada)
+                UiKit.Button(satir, "Git", () => { Close(); OtoYuruyus.Instance?.CanavaraGit(id, _shown.Id, "harita:" + id); }, UiTheme.AccentDark, 26, 66).CustomMinimumSize = new Vector2(110, 66);
         }
         if (order.Count == 0) UiKit.Label(_list, "Bu haritada canavar bölgesi yok.", UiTheme.FontSmall - 4, UiTheme.TextDim);
     }

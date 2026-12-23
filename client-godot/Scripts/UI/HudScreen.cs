@@ -64,7 +64,7 @@ public partial class HudScreen : UiScreen
 
     HudTouch _touch;
     RichTextLabel _info;
-    Label _ping, _gold;
+    Label _ping, _gold, _yakin;
     UiBar _hp, _mp;
     XpStrip _xp;
     PortraitView _portrait;
@@ -76,7 +76,7 @@ public partial class HudScreen : UiScreen
     QuestTracker _questTracker;
     WorldMapWindow _worldMap;
     Control _target;
-    Label _targetName;
+    Label _targetName, _targetNot;
     UiBar _targetHp;
     KontrolSatiri _targetCc, _myCc;
     BuffSatiri _myBuffs;
@@ -404,7 +404,7 @@ public partial class HudScreen : UiScreen
     }
 
     // Sol üst oyuncu kutusu ve sol alt sohbet / dövüş kaydı ölçüleri.
-    const float InfoW = 520, InfoH = 128;
+    const float InfoW = 520, InfoH = 146;
     const float TopRightW = 4 * 108 + 3 * 14;
     const float ChatW = 600, ChatH = 300, LogW = 440, ChatBottom = 52; // ChatBottom: XP şeridinin (44) üstü
 
@@ -439,14 +439,18 @@ public partial class HudScreen : UiScreen
         _info.AddThemeConstantOverride("outline_size", 5);
         _info.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.8f));
         iv.AddChild(_info);
-        _hp = new UiBar(new Color(0.82f, 0.16f, 0.14f), 24);
-        _mp = new UiBar(new Color(0.2f, 0.42f, 0.92f), 20);
+        _hp = new UiBar(new Color(0.82f, 0.16f, 0.14f), 34);
+        _mp = new UiBar(new Color(0.2f, 0.42f, 0.92f), 27);
         iv.AddChild(_hp);
         iv.AddChild(_mp);
         var line = new HBoxContainer();
         iv.AddChild(line);
-        _gold = UiKit.Label(line, "", UiTheme.FontSmall - 10, HudArt.Gold);
+        line.AddThemeConstantOverride("separation", 14);
+        _gold = UiKit.Label(line, "", UiTheme.FontSmall - 6, HudArt.Gold);
+        _gold.AutowrapMode = TextServer.AutowrapMode.Off;
         _gold.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        _yakin = UiKit.Label(line, "", UiTheme.FontSmall - 8, UiTheme.TextDim, HorizontalAlignment.Right);
+        _yakin.AutowrapMode = TextServer.AutowrapMode.Off;
         _ping = UiKit.Label(line, "", UiTheme.FontSmall - 8, UiTheme.TextDim, HorizontalAlignment.Right);
         _ping.AutowrapMode = TextServer.AutowrapMode.Off;
     }
@@ -601,10 +605,11 @@ public partial class HudScreen : UiScreen
         _portrait.Set(c.Class, level);
         _info.Text = $"[b]{UiKit.EscapeBb(c.Name)}[/b]   {GameTexts.ClassName(c.Class)}   " +
                      $"[color=#{UiKit.Hex(GameTexts.FactionColor(c.Faction))}]{GameTexts.FactionName(c.Faction)}[/color]";
-        _gold.Text = me != null ? $"{me.Gold:N0} Gold" : "";
+        _gold.Text = me != null ? $"{UiKit.Sayi(me.Gold)} Gold" : "";
         int ms = Client.PingMs;
         int near = WorldView.Instance?.PlayerCount ?? 0;
-        _ping.Text = (near > 0 ? $"Yakında {near}  •  " : "") + (ms > 0 ? $"Ping {ms} ms" : "Ping -");
+        _yakin.Text = near > 0 ? $"Yakında {near}" : "";
+        _ping.Text = ms > 0 ? $"{ms} ms" : "- ms";
         _ping.AddThemeColorOverride("font_color", ms <= 0 ? UiTheme.TextDim
             : ms < 120 ? new Color(0.5f, 0.88f, 0.5f) : ms < 250 ? new Color(0.88f, 0.75f, 0.38f) : UiTheme.Error);
         _statsBtn.SetDot(me != null && me.FreePoints > 0 ? me.FreePoints.ToString() : "");

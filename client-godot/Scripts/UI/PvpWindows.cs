@@ -67,6 +67,10 @@ public partial class GateWindow : GameWindow
             text.AddThemeFontSizeOverride("normal_font_size", UiTheme.FontSmall + 4);
             string col = e.Event ? "#ffb060" : e.Pvp ? "#ff7a6a" : "#ffe3a0";
             string lv = e.MinLevel > 0 ? $"  [color=#9fd8ff]Sv {e.MinLevel}-{e.MaxLevel}[/color]" : "";
+            // Seviyene göre: uygun bölge yeşil, erken gidilen kırmızı.
+            int benim = Client.Me?.Level ?? 0;
+            if (benim > 0 && e.MinLevel > 0 && !e.Pvp && !e.Event)
+                lv += benim < e.MinLevel - 2 ? "  [color=#ff7a6a]Sana zor[/color]" : benim <= e.MaxLevel ? "  [color=#7ee07e]Seviyene uygun[/color]" : "";
             if (e.MapId == hedef) lv += "  [color=#7ee07e]Görevin burada[/color]";
             string note = string.IsNullOrEmpty(e.Note) ? "" : $"\n[color=#a0a4ad]{UiKit.EscapeBb(e.Note)}[/color]";
             text.Text = $"[color={col}]{UiKit.EscapeBb(e.Name)}[/color]{lv}{note}";
@@ -128,17 +132,7 @@ public partial class PvpWindow : GameWindow
             UiKit.Label(_list, "PvP Tüccarı", UiTheme.FontNormal, UiTheme.Accent);
             foreach (var m in r.Shop)
             {
-                var row = new HBoxContainer();
-                row.AddThemeConstantOverride("separation", 16);
-                _list.AddChild(row);
-                var text = new RichTextLabel
-                {
-                    BbcodeEnabled = true, FitContent = true, ScrollActive = false,
-                    SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore,
-                };
-                text.AddThemeFontSizeOverride("normal_font_size", UiTheme.FontSmall + 4);
-                text.Text = $"{GameDB.ColoredName(m.ItemId)}  [color=#9fd8ff]{m.Price} puan[/color]";
-                row.AddChild(text);
+                var row = Row(_list, m.ItemId, 1, $"[color=#9fd8ff]{UiKit.Sayi(m.Price)} puan[/color]");
                 string id = m.ItemId;
                 long unit = m.Price, have = r.MyTotal;
                 var def = GameDB.Item(id);
@@ -153,7 +147,7 @@ public partial class PvpWindow : GameWindow
             }
         }
 
-        UiKit.Label(_list, $"Haftanın sıralaması ({r.Week})", UiTheme.FontNormal, UiTheme.Accent);
+        UiKit.Label(_list, "Haftanın sıralaması" + (DateTime.TryParse(r.Week, System.Globalization.CultureInfo.InvariantCulture, out var hafta) ? $" ({hafta.ToString("d MMMM", UiKit.Tr)} haftası)" : ""), UiTheme.FontNormal, UiTheme.Accent);
         if (r.Top.Count == 0) UiKit.Label(_list, "Bu hafta henüz puan yok.", UiTheme.FontSmall, UiTheme.TextDim);
         foreach (var e in r.Top)
             UiKit.Label(_list, $"{e.Rank}. {e.Name}  ·  {GameTexts.FactionName(e.Faction)}  ·  Sv {e.Level}  ·  {e.Points} puan",
