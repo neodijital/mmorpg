@@ -1,0 +1,208 @@
+// Kaskın içindeki baş dolgusu ve kaskın başa göre boyu (Yavuz, 23.12.2026: "kaskı yüzle birlikte bir bütün oturtmalıyız").
+// - Kendi modeli olan kask (Giyim/kask_*.glb): karakterin başı, ten rengi ve yüzü aynı kalarak kaskın iç duvarına göre
+//   küçülür; saç, kulak ve yanak kaskı delemez. Kaskın açık yerinden (yüz, tacın üstü) görünen kısım değişmez.
+// - Tam zırhtan alınan kask (OduncTak) kendi yüzüyle gelir. O modellerde kasklı baş, kasksız baş kadar yapıldığı ve baş
+//   kemiği 4 cm yukarıda durduğu için küçük ve omuzlara gömük kalıyordu: burada büyütülüp giyenin baş tepesine oturtulur.
+
+using System.Collections.Generic;
+using Godot;
+using Mmo.Net.Proto;
+
+public partial class CharacterView
+{
+    /// Kaskın altında kalan baş. Kaska: gövde mesh'inin uzayından kask uzayına (metre, göz hizası 0). Orta: başın ortası,
+    /// Ic: ondan her yöne kaskın iç duvarına uzaklık (Enlem × Boylam; kask olmayan yönde sonsuz); ikisi kask uzayında.
+    class BasDolgu
+    {
+        public string Anahtar;
+        public Transform3D Kaska;
+        public Vector3 Orta;
+        public float[] Ic;
+    }
+
+    const int DolguEnlem = 36, DolguBoylam = 72;
+    /// Dolgu, kaskın iç duvarından bu oranda ve bu kadar (metre) içeride kalır.
+    const float DolguPay = 0.95f, DolguBosluk = 0.004f;
+    /// Başın ortasının göz hizasına (kask uzayında 0) göre yeri: şapkaların altı kapalı siperinin altında kalır.
+    const float DolguOrta = -0.015f;
+    /// Kask kenarından her adımda (5°) dolgunun genişleyebileceği oran.
+    const float DolguArtis = 1.08f;
+    static readonly Dictionary<string, BasDolgu> DolguCache = new Dictionary<string, BasDolgu>();
+    static readonly Dictionary<(ulong, string), ArrayMesh> DolguluCache = new Dictionary<(ulong, string), ArrayMesh>();
+
+    static int DolguYon(Vector3 d, out int enlem)
+    {
+        enlem = Mathf.Clamp((int)((Mathf.Asin(Mathf.Clamp(d.Y / d.Length(), -1f, 1f)) / Mathf.Pi + 0.5f) * DolguEnlem), 0, DolguEnlem - 1);
+        return Mathf.PosMod((int)Mathf.Floor((Mathf.Atan2(d.X, d.Z) / Mathf.Tau + 0.5f) * DolguBoylam), DolguBoylam);
+    }
+
+    /// Kendi modeli olan kaskın dolgusu.
+    BasDolgu DolguKur(string model, Node3D kask, Transform3D kaska)
+    {
+        string anahtar = model + "|" + Class + "|" + Race;
+        if (DolguCache.TryGetValue(anahtar, out var hazir)) return hazir;
+        var parcalar = new List<(Mesh, Transform3D)>();
+        foreach (var mi in MeshesUnder(kask))
+        {
+            var xf = Transform3D.Identity;
+            for (Node3D n = mi; n != null && n != kask; n = n.GetParent() as Node3D) xf = n.Transform * xf;
+            if (mi.Mesh != null) parcalar.Add((mi.Mesh, xf));
+        }
+        return DolguKur(anahtar, parcalar, kaska);
+    }
+
+    /// parcalar: kaskın mesh'leri ve kask uzayına dönüşümleri.
+    BasDolgu DolguKur(string anahtar, List<(Mesh mesh, Transform3D xf)> parcalar, Transform3D kaska)
+    {
+        if (BasOlcu(_gearBody.Mesh as ArrayMesh, _gearBody.Skin) is not { } bas) return null;
+        var o = kaska * (bas.kemik + new Vector3(0, 0, (bas.on + bas.arka) * 0.5f));
+        o.Y = DolguOrta;
+        var ic = new float[DolguEnlem * DolguBoylam];
+        System.Array.Fill(ic, float.PositiveInfinity);
+        foreach (var (mesh, xf) in parcalar)
+        {
+            var ucgen = mesh.GetFaces();
+            for (int i = 0; i + 2 < ucgen.Length; i += 3)
+            {
+                Vector3 a = xf * ucgen[i] - o, b = xf * ucgen[i + 1] - o, c = xf * ucgen[i + 2] - o;
+                float kenar = Mathf.Max((b - a).Length(), Mathf.Max((c - b).Length(), (a - c).Length()));
+                float yakin = Mathf.Max(Mathf.Min(a.Length(), Mathf.Min(b.Length(), c.Length())), 0.02f);
+                int adim = Mathf.Clamp(Mathf.CeilToInt(kenar / (yakin * 0.05f)), 1, 24);
+                for (int p = 0; p <= adim; p++)
+                    for (int q = 0; q <= adim - p; q++)
+                    {
+                        var d = a + (b - a) * ((float)p / adim) + (c - a) * ((float)q / adim);
+                        float r = d.Length();
+                        if (r < 1e-4f) continue;
+                        int boylam = DolguYon(d, out int enlem);
+                        ref float h = ref ic[enlem * DolguBoylam + boylam];
+                        if (r < h) h = r;
+                    }
+            }
+        }
+        // Kaskın kenarında dolgu duvarın içinden geçmesin: ilk komşu duvar kadar, sonrakiler yavaş yavaş genişler.
+        for (int tur = 0; tur < 5; tur++)
+        {
+            var once = (float[])ic.Clone();
+            float artis = tur == 0 ? 1f : DolguArtis;
+            for (int e = 0; e < DolguEnlem; e++)
+                for (int b = 0; b < DolguBoylam; b++)
+                {
+                    ref float m = ref ic[e * DolguBoylam + b];
+                    for (int de = -1; de <= 1; de++)
+                        for (int db = -1; db <= 1; db++)
+                            m = Mathf.Min(m, once[Mathf.Clamp(e + de, 0, DolguEnlem - 1) * DolguBoylam + Mathf.PosMod(b + db, DolguBoylam)] * artis);
+                }
+        }
+        return DolguCache[anahtar] = new BasDolgu { Anahtar = anahtar, Kaska = kaska, Orta = o, Ic = ic };
+    }
+
+    /// Gövdenin, başı kaskın içine sığdırılmış kopyası.
+    ArrayMesh BasDolgulu(ArrayMesh asil, Skin skin, BasDolgu dolgu)
+    {
+        if (asil == null || dolgu == null) return asil;
+        var anahtar = (asil.GetInstanceId(), dolgu.Anahtar);
+        if (DolguluCache.TryGetValue(anahtar, out var hazir)) return hazir;
+        var (ad, _) = Baglar(skin);
+        var geri = dolgu.Kaska.AffineInverse();
+        var mesh = new ArrayMesh { BlendShapeMode = asil.BlendShapeMode };
+        for (int b = 0; b < asil.GetBlendShapeCount(); b++) mesh.AddBlendShape(asil.GetBlendShapeName(b));
+        for (int s = 0; s < asil.GetSurfaceCount(); s++)
+        {
+            var arr = asil.SurfaceGetArrays(s);
+            var kose = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+            var kemik = EnAgirKemik(arr, kose.Length);
+            if (kemik != null)
+            {
+                for (int v = 0; v < kose.Length; v++)
+                {
+                    if (kemik[v] < 0 || kemik[v] >= ad.Length || !ad[kemik[v]].Contains("head")) continue;
+                    var d = dolgu.Kaska * kose[v] - dolgu.Orta;
+                    float r = d.Length();
+                    if (r < 1e-4f) continue;
+                    int boylam = DolguYon(d, out int enlem);
+                    float sinir = dolgu.Ic[enlem * DolguBoylam + boylam] * DolguPay - DolguBosluk;
+                    if (r > sinir) kose[v] = geri * (dolgu.Orta + d * (Mathf.Max(sinir, 0.02f) / r));
+                }
+                arr[(int)Mesh.ArrayType.Vertex] = kose;
+            }
+            var sekil = new Godot.Collections.Array<Godot.Collections.Array>();
+            foreach (var sh in asil.SurfaceGetBlendShapeArrays(s)) sekil.Add(sh);
+            var bayrak = (Mesh.ArrayFormat)((long)asil.SurfaceGetFormat(s) & (long)Mesh.ArrayFormat.FlagUse8BoneWeights);
+            mesh.AddSurfaceFromArrays(asil.SurfaceGetPrimitiveType(s), arr, sekil, null, bayrak);
+            mesh.SurfaceSetMaterial(s, asil.SurfaceGetMaterial(s));
+        }
+        return DolguluCache[anahtar] = mesh;
+    }
+
+    static readonly Dictionary<ulong, (Vector3, float, float, float)?> BasOlcuCache = new Dictionary<ulong, (Vector3, float, float, float)?>();
+
+    /// Mesh'in başı: baş kemiğinin yeri ve başın orta şeridinin ondan yukarı, öne ve arkaya uzaklığı.
+    (Vector3 kemik, float ust, float on, float arka)? BasOlcu(ArrayMesh mesh, Skin skin)
+    {
+        if (mesh == null || skin == null) return null;
+        if (BasOlcuCache.TryGetValue(mesh.GetInstanceId(), out var hazir)) return hazir;
+        var (ad, yer) = Baglar(skin);
+        (Vector3, float, float, float)? sonuc = null;
+        if (yer.TryGetValue("head", out var h))
+        {
+            float ust = 0, on = 0, arka = 0;
+            for (int s = 0; s < mesh.GetSurfaceCount(); s++)
+            {
+                var arr = mesh.SurfaceGetArrays(s);
+                var kose = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+                var kemik = EnAgirKemik(arr, kose.Length);
+                if (kemik == null) continue;
+                for (int v = 0; v < kose.Length; v++)
+                {
+                    if (kemik[v] < 0 || kemik[v] >= ad.Length || !ad[kemik[v]].Contains("head")) continue;
+                    var d = kose[v] - h;
+                    if (Mathf.Abs(d.X) > 0.04f) continue;
+                    ust = Mathf.Max(ust, d.Y); on = Mathf.Max(on, d.Z); arka = Mathf.Min(arka, d.Z);
+                }
+            }
+            if (ust > 0.01f) sonuc = (h, ust, on, arka);
+        }
+        return BasOlcuCache[mesh.GetInstanceId()] = sonuc;
+    }
+
+    /// Tam zırhtan alınan kaskın büyütmesi ve tepesinin karakterin saç tepesinden yüksekliği (m).
+    const float OduncKaskBoy = 1.22f, OduncKaskTepe = 0.015f;
+    /// dolgu: yüzü örten ama çenesi olmayan kask; giyenin başı içinde dolgu olarak kalır.
+    static readonly Dictionary<(string, CharacterClass, Faction), (float boy, float tepe, bool dolgu)> OduncKaskAyar =
+        new Dictionary<(string, CharacterClass, Faction), (float, float, bool)>
+    {
+        { ("zirh_mithril", CharacterClass.ClassWarrior, Faction.Second), (1.4f, -0.065f, true) }, // boynuzlu: başı iyice küçük yapılmış
+        { ("zirh_altin", CharacterClass.ClassMage, Faction.First), (1.12f, 0.015f, false) },     // yüzü açık başlık
+        { ("zirh_mithril", CharacterClass.ClassRogue, Faction.First), (1.12f, 0.01f, false) },   // sivri kukuleta
+    };
+
+    /// Ödünç kaskı giyenin başına göre büyütür ve oturtur.
+    void OduncKaskOturt(MeshInstance3D mi, ArrayMesh asil, string zirh, GearPiece parca)
+    {
+        if (_gearBody == null || BasOlcu(asil, mi.Skin) is not { } k || BasOlcu(_gearBody.Mesh as ArrayMesh, _gearBody.Skin) is not { } b) return;
+        var (boy, tepe, dolgu) = OduncKaskAyar.TryGetValue((zirh, Class, Race), out var a) ? a : (OduncKaskBoy, OduncKaskTepe, false);
+        // Kemiğe göre: tepe tepeye, önden arkaya ortası başın ortasına.
+        var kay = new Vector3(0, b.ust + tepe - k.ust * boy, (b.on + b.arka - (k.on + k.arka) * boy) * 0.5f);
+        var xf = new Transform3D(Basis.Identity.Scaled(Vector3.One * boy), k.kemik + kay - k.kemik * boy);
+        var skin = (Skin)mi.Skin.Duplicate();
+        for (int i = 0; i < skin.GetBindCount(); i++) skin.SetBindPose(i, skin.GetBindPose(i) * xf);
+        mi.Skin = skin;
+        if (!dolgu || !_sockets.TryGetValue("bas", out var soket) || soket.Count == 0) return;
+        string anahtar = zirh + "|odunc|" + Class + "|" + Race;
+        if (!DolguCache.TryGetValue(anahtar, out parca.Bas))
+        {
+            var kaska = soket[0].Mesh.AffineInverse();
+            var govdeye = new Transform3D(Basis.Identity, b.kemik - k.kemik) * xf; // zırhın uzayından gövdeninkine
+            parca.Bas = DolguKur(anahtar, new List<(Mesh, Transform3D)> { (mi.Mesh, kaska * govdeye) }, kaska);
+        }
+    }
+
+    /// Dik durmayan kask modellerinin düzeltmesi (derece: öne/arkaya, sağa/sola).
+    static readonly Dictionary<string, Vector2> KaskDon = new Dictionary<string, Vector2>
+    {
+        { "kask_cevik_plaka", new Vector2(0, -33) },
+        { "kask_buyucu_deri", new Vector2(0, -15) },
+        { "kask_valor|ClassPriest", new Vector2(35, 0) },
+    };
+}

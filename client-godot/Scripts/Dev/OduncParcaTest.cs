@@ -48,7 +48,7 @@ public partial class DevAutomation
         }
         GD.Print($"[OTO-TEST] ödünç parça: {bakilan} parça bakıldı, {eksik} görünmüyor ({irk})");
 
-        // Oyundaki yol (SetGear): zırh ve kask değiştikçe ödünç kask yalnız başka setin zırhıyla ayrı parça olarak görünür.
+        // Oyundaki yol (SetGear): zırh ve kask değiştikçe ödünç kask her zırhla ayrı parçadır (kendi setinin zırhıyla da: boyu orada ayarlanır); çizme yalnız başka setin zırhıyla.
         var veri = new GameData();
         foreach (var m in new[] { "kask_altin", "zirh_altin", "zirh_mithril", "cizme_altin" }) veri.Items.Add(new ItemDef { Id = m, Model = m });
         GameDB.Onizleme = veri;
@@ -66,7 +66,7 @@ public partial class DevAutomation
         }
         Bak("mithril zırh + altın kask", true, false, Zirh("zirh_mithril"), kaskE);
         Bak("çizme de takıldı", true, true, Zirh("zirh_mithril"), kaskE, cizmeE);
-        Bak("altın zırha geçildi", false, false, Zirh("zirh_altin"), kaskE, cizmeE);
+        Bak("altın zırha geçildi", true, false, Zirh("zirh_altin"), kaskE, cizmeE);
         Bak("zırh çıkarıldı", true, true, kaskE, cizmeE);
         Bak("kask çıkarıldı", false, true, cizmeE);
         Bak("mithril zırh yeniden", true, false, Zirh("zirh_mithril"), kaskE);
