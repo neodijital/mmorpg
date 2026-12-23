@@ -11,10 +11,10 @@
     "ad": "Çayırlar", "gunes_yukseklik": 32, "cimen": {"renk": "#738a4b", "kuru": "#ac9e72", "siklik": 1, "boy": 1}
   },
   "1_sehir": {
-    "_not": "Şehrin surlarının içi (SehirSusleri.Icinde): biraz daha sıcak ışık, süzülen taç yaprakları. Güneşin yönü Çayırlar'la aynı.",
+    "_not": "Şehrin surlarının içi (SehirSusleri.Icinde): biraz daha sıcak ışık, tek tük süzülen taç yaprağı. Güneşin yönü Çayırlar'la aynı.",
     "ad": "Aurelia", "gunes_yukseklik": 32, "gunes": "#ffd9ac", "gunes_guc": 3.6, "ufuk": "#d0c5c6", "sis": "#b3b4c0",
     "ortam_alt": "#74604f", "ortam_guc": 0.9, "doygunluk": 1.08,
-    "parcacik": [{"tur": "tacyapragi", "pay": 1}]
+    "parcacik": [{"tur": "tacyapragi", "pay": 0.3}]
   },
   "2": {
     "ad": "Fısıldayan Orman", "gok_renk": "#e8f0e6", "gok_doygunluk": 0.75, "gok_pus": 0.45, "ufuk": "#a3b2a6",

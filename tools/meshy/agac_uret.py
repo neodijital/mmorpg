@@ -12,7 +12,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
 
-rng = np.random.default_rng(7)   # kiraz_uret.py de bu dosyadaki geometriyi kullanır
+rng = np.random.default_rng(7)   # cicekli_uret.py de bu dosyadaki geometriyi kullanır
 
 # --- yaprak demeti atlası: 2×2 demet, 1024 px ---
 def yapraklar():

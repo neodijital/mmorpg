@@ -1,12 +1,15 @@
 # Tripo'nun şehir süsünü (GLB) oyuna hazırlar: boyu metreye getirir, tabanı y = 0'a ve ortaya alır, döndürür, dokuları küçültür.
-# Üçgen sayısı verilirse model UV'si korunarak azaltılır (saksının çiçekleri oyunda kiraz_uret.py'nin öbeğiyle örtülür). Kredi harcamaz.
+# Üçgen sayısı verilirse model UV'si korunarak azaltılır (saksının çiçekleri oyunda cicekli_uret.py'nin öbeğiyle örtülür). Kredi harcamaz.
 #
-#   python3 sehir_sus.py <model.glb> <çıktı.glb> <genişlik m> [yön derece] [doku px] [üçgen]
+#   python3 sehir_sus.py <model.glb> <çıktı.glb> <genişlik m> [yön derece] [doku px] [üçgen] [sakin]
 #   (pip install bpy; Tripo'nun EXT_meshopt_compression'ını önce açın: npx @gltf-transform/cli copy model.glb acik.glb)
 #
-# Kullanılanlar: cicek_kemer.glb 6.2 90 1024 9000, cicek_saksi.glb 1.5 0 1024 1000 (Doga/Sehir, SehirSusleri.cs).
+# sakin: pembe çiçekler yaprak yeşiline döner, beyazlar kırılır, renkler soluklaşır (Yavuz, 23.12.2026: "kemer çok renkli").
+#
+# Kullanılanlar: cicek_kemer.glb 6.2 90 1024 9000 sakin, cicek_saksi.glb 1.5 0 1024 1000 sakin (Doga/Sehir, SehirSusleri.cs).
 import sys, math
 import bpy
+import numpy as np
 from mathutils import Matrix, Vector
 
 src, dst, gen = sys.argv[1], sys.argv[2], float(sys.argv[3])
@@ -32,6 +35,14 @@ ad = dst.replace('\\', '/').split('/')[-1][:-4]
 o.name = o.data.name = o.data.materials[0].name = ad
 for im in bpy.data.images:
     if im.size[0] > px: im.scale(px, px)
+    if 'Color' in im.name and 'sakin' in sys.argv:
+        p = np.array(im.pixels[:], np.float32).reshape(-1, 4); c = p[:, :3]
+        l = (c @ np.array([.299, .587, .114], np.float32))[:, None]
+        pembe = np.clip((c[:, :1] - c[:, 1:2]) / .10 - .3, 0, 1) * np.clip((c[:, 2:3] - c[:, 1:2] * .88) / .06, 0, 1) * np.clip((l - .25) / .1, 0, 1)
+        c = c * (1 - pembe) + l * .72 * np.array([.80, 1.0, .52], np.float32) * pembe
+        l = (c @ np.array([.299, .587, .114], np.float32))[:, None]
+        c = l + (c - l) * .82; c *= 1 - .22 * np.clip((l - .45) / .4, 0, 1)
+        p[:, :3] = np.clip(c, 0, 1); im.pixels[:] = p.ravel(); im.update(); im.pack()
     im.name = 'normal' if 'Normal' in im.name else 'orm' if 'ORM' in im.name else 'renk'
 for q in list(bpy.context.scene.objects):
     if q is not o: bpy.data.objects.remove(q)

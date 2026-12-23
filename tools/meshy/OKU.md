@@ -547,14 +547,14 @@ python cicek_uret.py <periwinkle_plant klasörü> client-godot/Doga/Bitki
 
 Yeni `.png.import` elle ayarlanır: `compress/mode=2`, mipmap açık, `preserve_alpha_test_coverage=true`, eşik 0,45.
 
-## Şehrin çiçekleri (`kiraz_uret.py`, `sehir_sus.py`)
+## Şehrin çiçekleri (`cicekli_uret.py`, `sehir_sus.py`)
 
-`kiraz_uret.py` kredi ve indirme istemez: çiçek dokusunu çizer, `agac_uret.py`'nin geometrisiyle çiçekli ağaçları ve saksıların
-çiçek öbeğini yazar. `sehir_sus.py` Tripo'dan gelen kemer ve saksıyı oyuna hazırlar (boy, yön, doku, üçgen).
+`cicekli_uret.py` kredi ve indirme istemez: çiçekli ağaçların dokusunu çizer ve saksıların çiçek öbeğini yazar (ağaç modeli yeşil
+ağaçlarınkiyle aynı). `sehir_sus.py` Tripo'dan gelen kemer ve saksıyı oyuna hazırlar (boy, yön, doku, üçgen; `sakin`: pembeleri yeşile çevirir, renkleri soldurur).
 
 ```
-python kiraz_uret.py client-godot/Doga/Agac
-python sehir_sus.py acik.glb client-godot/Doga/Sehir/cicek_kemer.glb 6.2 90 1024 9000
+python cicekli_uret.py client-godot/Doga/Agac
+python sehir_sus.py acik.glb client-godot/Doga/Sehir/cicek_kemer.glb 6.2 90 1024 9000 sakin
 ```
 
 Yerler `client-godot/Harita/vadi_sus.json`'da. Yeni dokuların `.import`'u: `compress/mode=2`, `_normal` için `normal_map=1`.

@@ -1,7 +1,7 @@
 // Havada parçacık: her bölgeye kendi havasını veren, kameranın çevresinde süzülen küçük parçacıklar.
 //   Fısıldayan Orman: düşen yaprak ve polen, Sisli Bataklık: yanıp sönen ateş böceği,
 //   Kül Dağları: yağan kül ve yükselen kıvılcım, Kızıl Kanyon: rüzgârla savrulan toz. Çayırlar'da yok,
-//   yalnız şehrin içinde: süzülen pembe taç yaprağı ("1_sehir").
+//   yalnız şehrin içinde: tek tük süzülen beyaz taç yaprağı ("1_sehir").
 // Tarif Stil/bolge_paletleri.json'da her bölgenin "parcacik" listesinde: [{ "tur": "yaprak", "pay": 0.6 }, ...]
 // (tur: tacyapragi, yaprak, polen, atesbocegi, kul, kivilcim, toz; pay: kademenin parçacık bütçesinden payı; renk isteğe bağlı).
 //
@@ -104,7 +104,6 @@ public partial class HavaParcacik : Node3D
         public float AciHiz;                    // ekranda dönme (derece/sn)
         public float OlcekMin = 0.7f, OlcekMax = 1.3f;
         public float KutuY = 1f, OrtaY;         // kutunun dikey boyu çarpanı, ortanın kameranın önündeki noktaya göre yüksekliği
-        public float Kat = 1f;                  // bütçe çarpanı (çok küçük dörtgenler daha kalabalık olabilir)
         public bool Yanip;                      // ateş böceği: ömrü boyunca yanıp söner
         public float Dolgu = 0.35f;             // doku: dolu ortanın yarıçapı (0..1)
     }
@@ -121,7 +120,7 @@ public partial class HavaParcacik : Node3D
         // Çiçek açmış ağaçlardan süzülen taç yaprağı (şehir): küçük, hafif, rüzgârla yana kayar.
         "tacyapragi" => new TurAyar
         {
-            Boy = new Vector2(0.15f, 0.10f), Omur = 11f, Renk = new Color(0.92f, 0.52f, 0.64f, 1f), Kat = 2.5f,
+            Boy = new Vector2(0.15f, 0.10f), Omur = 11f, Renk = new Color(0.88f, 0.85f, 0.76f, 1f),
             Yercekimi = new Vector3(0.14f, -0.20f, 0.06f), Yon = new Vector3(1f, -0.3f, 0.4f), Yayilma = 60f,
             HizMin = 0.3f, HizMax = 0.9f, Sonum = 0.04f, AciHiz = 140f, OrtaY = 1f, Dolgu = 0.85f, OlcekMin = 0.75f, OlcekMax = 1.35f,
         },
@@ -274,7 +273,7 @@ public partial class HavaParcacik : Node3D
         if (toplam <= 0f) return;
         foreach (var t in list)
         {
-            int adet = Mathf.RoundToInt(_butce * t.Pay / Mathf.Max(1f, toplam) * Tur(t.Tur).Kat);
+            int adet = Mathf.RoundToInt(_butce * t.Pay / Mathf.Max(1f, toplam));
             if (adet <= 0) continue;
             _yayicilar.Add(Kur(bolge, t, adet));
         }
