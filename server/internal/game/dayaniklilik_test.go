@@ -9,6 +9,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 
 	"mmo/internal/pb"
+	"mmo/internal/store"
 )
 
 // Mobil ağ takılınca biriken konum paketleri birlikte gelir: dürüst oyuncu geri çekilmez.
@@ -58,6 +59,22 @@ func TestRejoinUsesLatestState(t *testing.T) {
 	}
 	if len(w.recentLeft) != 0 {
 		t.Fatal("kullanılan son hâl silinmeli")
+	}
+}
+
+// Verilen teslimat, silinmesi veritabanına yazılmadan yeniden girişte ikinci kez gelirse verilmez.
+func TestDeliveryNotGivenTwice(t *testing.T) {
+	w := testWorld()
+	w.saver = NewSaver(nil, w.log)
+	ds := []store.Delivery{{ID: 9, CharacterID: 1, Gold: 50, Reason: "deneme"}}
+	p, _ := join(t, w, 1, "Alan", 520, 440)
+	w.applyDeliveries(p, ds)
+	want := p.gold
+	w.removePlayer(p, "deneme")
+	p2, _ := join(t, w, 1, "Alan", 520, 440)
+	w.applyDeliveries(p2, ds)
+	if p2.gold != want {
+		t.Fatalf("teslimat bir kez verilmeli: gold=%d, beklenen %d", p2.gold, want)
 	}
 }
 
