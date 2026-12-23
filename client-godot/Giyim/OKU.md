@@ -164,3 +164,13 @@ işaretleri takar ve önden/yandan çeker (işaretler yalnız bu testte var).
   çizme boy 0.58 (burun -Y ise `"don":[0,0,180]`, +X ise 90), kask +X'e bakıyorsa `don` z 90, -Y'ye bakıyorsa 180.
 - Model bacakları önlü arkalı (yürür gibi) gelirse iskelete oturmaz: istemde "both legs straight and side by side, both feet at the same depth",
   negatifte "walking, stride, one leg forward".
+
+## Kendi modeli olmayan kask, eldiven, çizme (0.185.0)
+- `kask_altin`, `eldiven_mithril`, `cizme_valor`... gibi 51 eşyanın .glb'si yoktur; eskiden yalnız aynı setin zırhıyla görünürdü.
+  `CharacterGear.OduncTak` parçayı setin tam zırhından (`zirh_<set>_<sınıf>_<ırk>`) keser ve ayrı parça olarak takar: her zırhla ve
+  zırhsız görünür. Ödünç kask başın tamamıdır (yüz setin modelinden gelir), karakterin kendi başı çizilmez.
+- Eldiven önkolun %40'ını, çizme baldırın %45'ini kaplar; cübbe eteği ya da bol yen varsa (`Gevsek`) yalnız el/ayak alınır.
+  Parça, giyenin bileğine kaydırılır (`OduncOturt`).
+- `MigferAltta`: miğferin alt yarısı ya da çenesi boyun kemiğine bağlı modeller. Miğfersiz giyilince yüzde parça kalıyorsa buraya ekle.
+- Yeni set eklenince `zirh_<set>` her sınıf ve ırkta varsa parçalar kendiliğinden görünür. Kontrol ve görüntü:
+  `--oto-test --odunc-parca [--parca=altin] [--zirh=mithril|yok] [--elf]` (görünmeyen parçayı "GÖRÜNMÜYOR" diye yazar).
