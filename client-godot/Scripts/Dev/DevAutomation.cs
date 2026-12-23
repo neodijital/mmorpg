@@ -246,7 +246,12 @@ public partial class DevAutomation : Node
         await Wait(2.0);
         for (int i = 0; i < 600 && WorldBuilder.YuklemeEkraniAcik; i++) await Wait(0.1); // yazılım çiziminde yükleme uzun sürer
         await Shot("oyun");
-        if (Array.IndexOf(OS.GetCmdlineUserArgs(), "--etkinlik") >= 0)
+        // --hizli: buradan sonra 3B dünya çizilmez, yalnız arayüz (yazılımsal çizimde kat kat hızlı). Arayüz ve NPC turları
+        // kendi HUD görüntülerinden sonra kapatır.
+        var tumu = OS.GetCmdlineUserArgs();
+        if (Array.IndexOf(tumu, "--hizli") >= 0 && Array.IndexOf(tumu, "--arayuz") < 0 && Array.IndexOf(tumu, "--npc-turu") < 0)
+            GetViewport().Disable3D = true;
+        if (Array.IndexOf(tumu, "--etkinlik") >= 0)
         {
             for (int i = 0; i < 50 && !ui.Hud.Ticker.Visible; i++) await Wait(0.1);
             if (ui.Hud.Ticker.Visible) await Shot("etkinlik_uyari");
@@ -623,6 +628,14 @@ public partial class DevAutomation : Node
             foreach (var n in ItemSlot.DropTargets)
                 if (n.Group == g && n.Index == idx && n.IsVisibleInTree()) return n;
             return null;
+        }
+        // Yeni karakterin çantasında tek yığın olabilir: GM (--isim=Yavuz) ikinci eşyayı kendi verir.
+        if (client.Inventory.Items.Count < 2)
+        {
+            client.SendChat(ChatChannel.ChatLocal, "/ver kucuk_mana_iksiri 10");
+            await Wait(0.8);
+            client.SendChat(ChatChannel.ChatLocal, "/ver egitim_kilici");
+            for (int i = 0; i < 30 && client.Inventory.Items.Count < 2; i++) await Wait(0.1);
         }
         var inv = client.Inventory;
         if (inv.Items.Count < 2) throw new Exception("çantada en az iki eşya olmalı");

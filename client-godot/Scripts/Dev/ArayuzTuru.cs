@@ -11,6 +11,16 @@ using Mmo.Net.Proto;
 
 public partial class DevAutomation
 {
+    /// Takılıyla karşılaştırması olan ilk çanta yuvası (yoksa 0): eşya kartının iki sütunlu hâli de görünsün.
+    static int KiyasYuvasi(GameClient client)
+    {
+        var inv = client.Inventory;
+        if (inv == null) return 0;
+        foreach (var s in inv.Items)
+            if (GameDB.Karsilastir(GameDB.Item(s.ItemId), s.Plus).takili != null) return s.Slot;
+        return 0;
+    }
+
     async Task ArayuzTuru(GameUI ui, GameClient client)
     {
         for (int i = 0; i < 100 && client.Me == null; i++) await Wait(0.1);
@@ -38,13 +48,31 @@ public partial class DevAutomation
             (kapat ?? (() => (kok as GameWindow)?.Close()))();
             await Wait(0.1);
         }
+        // Yalnız istenince (--bolum=hedef): en yakın tavşana yürü, seç; hedef kutusu ve seviye rengi 3B dünyayla görünsün.
+        if (bolum != null && Array.IndexOf(bolum, "hedef") >= 0)
+        {
+            OtoYuruyus.Instance.CanavaraGit("cayir_tavsani", 0, "deneme");
+            RemoteEntity m = null;
+            for (int i = 0; i < 600 && m == null; i++)
+            {
+                await Wait(0.1);
+                m = Nearest(EntityKind.Monster, x => x.GlobalPosition.DistanceTo(LocalPlayer.Instance.GlobalPosition) < 12);
+            }
+            if (m == null) throw new Exception("yürüyünce canavar bulunamadı");
+            OtoYuruyus.Instance.Birak();
+            PlayerCombat.Instance.Select(m);
+            GetViewport().Disable3D = false;
+            await Wait(1.0);
+            await Shot("hedef");
+            Tasma(h, "hedef");
+        }
         await Bak("menu", h.ToggleMenu, h, h.ToggleMenu);
         await Bak("harita", h.ToggleWorldMap, h, h.ToggleWorldMap);
         await Bak("canta", h.Inventory.Open, h.Inventory);
         if (Array.IndexOf(args, "--dolu") >= 0)
             await Bak("canta_sirali", () => { h.Inventory.Open(); h.Inventory.Sirala(); }, h.Inventory, () => { });
         for (int i = 0; i < 40 && h.Inventory.Siraliyor; i++) await Wait(0.1);
-        await Bak("canta_kart", () => { h.Inventory.Open(); h.Inventory.SlotPressed(0); }, h.Popup, () => { h.Popup.Visible = false; h.Inventory.Close(); });
+        await Bak("canta_kart", () => { h.Inventory.Open(); h.Inventory.SlotPressed(KiyasYuvasi(client)); }, h.Popup, () => { h.Popup.Visible = false; h.Inventory.Close(); });
         await Bak("karakter", h.Stats.Open, h.Stats);
         await Bak("gorev_harita", h.Quests.OpenMap, h.Quests);
         await Bak("pazar", h.OpenMarket, h.Market);

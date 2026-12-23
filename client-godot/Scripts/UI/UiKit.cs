@@ -346,5 +346,9 @@ public static class UiKit
     /// BBCode etiketlerini etkisizleştirir (oyuncunun yazdığı metin için).
     public static string EscapeBb(string s) => string.IsNullOrEmpty(s) ? "" : s.Replace("[", "[lb]");
 
+    public static readonly System.Globalization.CultureInfo Tr = new System.Globalization.CultureInfo("tr-TR");
+    /// Binlik ayraçlı sayı, her yerde aynı: 1.250.000 (telefonun dili ne olursa olsun).
+    public static string Sayi(long n) => n.ToString("N0", Tr);
+
     public static string Hex(Color c) => c.ToHtml(false);
 }

@@ -367,7 +367,7 @@ public partial class PilEkrani : CanvasLayer
         }
         _buff.Text = BuffYazisi();
         long g = (me?.Gold ?? _acilisGold) - _acilisGold;
-        _gold.Text = g > 0 ? $"+{g:N0} Gold toplandı" : "Henüz Gold toplanmadı";
+        _gold.Text = g > 0 ? $"+{UiKit.Sayi(g)} Gold toplandı" : "Henüz Gold toplanmadı";
         _esya.Text = EsyaYazisi(8);
     }
 
@@ -376,7 +376,7 @@ public partial class PilEkrani : CanvasLayer
         float oran = max > 0 ? Mathf.Clamp((float)v / max, 0, 1) : 0;
         var zemin = (Control)dolu.GetParent();
         dolu.Size = new Vector2(zemin.Size.X * oran, zemin.Size.Y);
-        yazi.Text = $"{ad} {v:N0} / {max:N0}";
+        yazi.Text = $"{ad} {UiKit.Sayi(v)} / {UiKit.Sayi(max)}";
     }
 
     string BuffYazisi()
@@ -421,7 +421,7 @@ public partial class PilEkrani : CanvasLayer
     {
         var parca = new List<string>();
         long g = (Client?.Me?.Gold ?? _acilisGold) - _acilisGold;
-        if (g > 0) parca.Add($"+{g:N0} Gold");
+        if (g > 0) parca.Add($"+{UiKit.Sayi(g)} Gold");
         int adet = 0;
         foreach (var v in _toplanan.Values) adet += v;
         if (adet > 0) parca.Add($"{adet} eşya");

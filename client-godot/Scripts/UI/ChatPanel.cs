@@ -62,10 +62,10 @@ public partial class ChatPanel : VBoxContainer
     public override void _Process(double delta)
     {
         _sessiz = _input.HasFocus() || _target.HasFocus() ? 0 : _sessiz + delta;
-        float hedef = _sessiz > SolmaBekle ? 1 : 0;
+        float hedef = _sessiz > SolmaBekle || (_lines == 0 && _sessiz > 0) ? 1 : 0;   // hiç satır yokken boş kutu görünmesin
         if (_solma == hedef) return;
         _solma = Mathf.MoveToward(_solma, hedef, (float)delta * (hedef > 0 ? 1.2f : 6f));
-        _zemin.BgColor = new Color(0, 0, 0, Mathf.Lerp(DoluZemin, BosZemin, _solma));
+        _zemin.BgColor = new Color(0, 0, 0, Mathf.Lerp(DoluZemin, _lines > 0 ? BosZemin : 0, _solma));
         _log.Modulate = new Color(1, 1, 1, Mathf.Lerp(1, BosYazi, _solma));
     }
 
@@ -99,6 +99,9 @@ public partial class ChatPanel : VBoxContainer
         _log.AddThemeConstantOverride("outline_size", 5);
         _log.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.8f));
         _log.MetaClicked += meta => OnMeta(meta.AsString());
+        // Zemin soluklaşınca yazı çimenin üstünde kalır: ince koyu kenar okunur tutar.
+        _log.AddThemeConstantOverride("outline_size", 5);
+        _log.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.75f));
         _logPanel.AddChild(_log);
 
         // Alt satır: [–] [kanal] [kime] [mesaj.........] [Gönder]

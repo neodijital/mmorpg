@@ -13,15 +13,19 @@ public partial class HudScreen
         var p = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore };
         p.AddThemeStyleboxOverride("panel", HudArt.PanelBox(12, 0.6f));
         AddChild(p);
-        UiKit.Corner(p, 0.5f, 0f, new Vector2(0, 20), new Vector2(460, 104));
+        UiKit.Corner(p, 0.5f, 0f, new Vector2(0, 16), new Vector2(520, 112));
         p.OffsetLeft += 140; p.OffsetRight += 140; // sol üst bilgi kutusu ile sağ üst butonların arasında
         var v = new VBoxContainer();
         v.AddThemeConstantOverride("separation", 4);
         p.AddChild(v);
         _targetName = UiKit.Label(v, "", UiTheme.FontSmall, null, HorizontalAlignment.Center);
         _targetName.AutowrapMode = TextServer.AutowrapMode.Off;
-        _targetHp = new UiBar(new Color(0.75f, 0.18f, 0.16f), 30);
+        _targetHp = new UiBar(new Color(0.75f, 0.18f, 0.16f), 36);
         v.AddChild(_targetHp);
+        // Seviyesi çok düşük canavarda nadir eşya azalır ya da hiç düşmez (kurgu 10.3): oyuncu boşuna kesmesin.
+        _targetNot = UiKit.Label(v, "", UiTheme.FontSmall - 6, UiTheme.TextDim, HorizontalAlignment.Center);
+        _targetNot.AutowrapMode = TextServer.AutowrapMode.Off;
+        _targetNot.Visible = false;
         // Hedefin kontrol etkileri (simge + kalan süre).
         _targetCc = new KontrolSatiri(40) { Visible = false };
         v.AddChild(_targetCc);
@@ -38,25 +42,25 @@ public partial class HudScreen
 
         // Dokunduğun oyuncu kendi ırkındansa ve partinde değilse: "Partiye davet".
         _partyInviteBtn = UiKit.Button(this, "Partiye davet", InviteTarget, new Color(0.16f, 0.36f, 0.5f), UiTheme.FontSmall, 64);
-        UiKit.Corner(_partyInviteBtn, 0.5f, 0f, new Vector2(0, 132), new Vector2(300, 64));
+        UiKit.Corner(_partyInviteBtn, 0.5f, 0f, new Vector2(0, 176), new Vector2(300, 64));
         _partyInviteBtn.OffsetLeft += 140; _partyInviteBtn.OffsetRight += 140;
         _partyInviteBtn.Visible = false;
 
         // Dokunduğun herhangi bir oyuncuyla (ırkı fark etmez): "Takas".
         _tradeBtn = UiKit.Button(this, "Takas", TradeTarget, new Color(0.5f, 0.38f, 0.12f), UiTheme.FontSmall, 64);
-        UiKit.Corner(_tradeBtn, 0.5f, 0f, new Vector2(0, 132), new Vector2(300, 64));
+        UiKit.Corner(_tradeBtn, 0.5f, 0f, new Vector2(0, 176), new Vector2(300, 64));
         _tradeBtn.OffsetLeft += 140; _tradeBtn.OffsetRight += 140;
         _tradeBtn.Visible = false;
 
         // Klandaysan (Lider ya da Yardımcı) ve dokunduğun oyuncu kendi ırkından, klansızsa: "Klana davet" (0.87.0).
         _clanInviteBtn = UiKit.Button(this, "Klana davet", ClanInviteTarget, new Color(0.18f, 0.42f, 0.2f), UiTheme.FontSmall, 64);
-        UiKit.Corner(_clanInviteBtn, 0.5f, 0f, new Vector2(0, 132), new Vector2(300, 64));
+        UiKit.Corner(_clanInviteBtn, 0.5f, 0f, new Vector2(0, 176), new Vector2(300, 64));
         _clanInviteBtn.OffsetLeft += 140; _clanInviteBtn.OffsetRight += 140;
         _clanInviteBtn.Visible = false;
 
         // Arkadaş ekle (0.89.0): dokunduğun kendi ırkından oyuncu arkadaş listende değilse: "Arkadaş ekle".
         _friendBtn = UiKit.Button(this, "Arkadaş ekle", FriendTarget, new Color(0.12f, 0.42f, 0.38f), UiTheme.FontSmall, 64);
-        UiKit.Corner(_friendBtn, 0.5f, 0f, new Vector2(0, 132), new Vector2(300, 64));
+        UiKit.Corner(_friendBtn, 0.5f, 0f, new Vector2(0, 176), new Vector2(300, 64));
         _friendBtn.OffsetLeft += 140; _friendBtn.OffsetRight += 140;
         _friendBtn.Visible = false;
     }
@@ -99,13 +103,19 @@ public partial class HudScreen
         if (t != null)
         {
             // Ad ve renk yalnız hedef, seviye ya da ad değişince (tema rengi ezmek her karede yeniden düzen ister).
-            if (newTarget || t.Level != _shownTargetLevel || t.DisplayName != _shownTargetName)
+            int benim = me?.Level ?? 0;
+            if (newTarget || t.Level != _shownTargetLevel || t.DisplayName != _shownTargetName || benim != _hedefBenimSeviyem)
             {
+                _hedefBenimSeviyem = benim;
                 _shownTargetLevel = t.Level;
                 _shownTargetName = t.DisplayName;
-                string lvl = t.Level > 0 ? $"Sv {t.Level}  " : "";
-                _targetName.Text = lvl + t.DisplayName;
-                _targetName.AddThemeColorOverride("font_color", t.Kind == EntityKind.Monster ? new Color(1f, 0.75f, 0.6f) : UiTheme.Text);
+                bool canavar = t.Kind == EntityKind.Monster;
+                bool boss = canavar && (GameDB.Monster(t.TypeId)?.Boss ?? false);
+                _targetName.Text = (boss ? "BOSS  " : "") + (t.Level > 0 ? $"Sv {t.Level}  " : "") + t.DisplayName;
+                var (renk, not) = canavar && benim > 0 ? SeviyeRengi(t.Level - benim, boss) : (UiTheme.Text, "");
+                _targetName.AddThemeColorOverride("font_color", renk);
+                _targetNot.Text = not;
+                _targetNot.Visible = not != "";
             }
             // Oyuncunun canı sayıyla yazılmaz: sadece çubuğun doluluğu (canavarda sayı kalır).
             if (newTarget || t.Hp != _shownTargetHp || t.MaxHp != _shownTargetMaxHp)
@@ -124,7 +134,7 @@ public partial class HudScreen
         _tradeBtn.Visible = t != null && t.Kind == EntityKind.Player && t.EntityId != Client.MyEntityId && !Kiralik(t) && !Client.InTrade && !Client.InDuel && !Client.InCastle;
         _modeSwitch.Visible = !Client.InDuel; // maçta yuva modu yok: bar turnuvanın ortak skill'leri
         // "Partiye davet" görünüyorsa Takas onun altına iner.
-        float ty = _partyInviteBtn.Visible ? 204 : 132;
+        float ty = _partyInviteBtn.Visible ? 248 : 176;
         _tradeBtn.OffsetTop = ty; _tradeBtn.OffsetBottom = ty + 64;
         _clanInviteBtn.Visible = CanClanInvite(t) && !Client.InDuel && !Client.InCastle;
         float cy = ty + (_tradeBtn.Visible ? 72 : 0);
@@ -170,10 +180,23 @@ public partial class HudScreen
         }
     }
 
+    /// Canavarın adının rengi, bana göre seviye farkından (fark = canavar - ben): kırmızı çok güçlü, turuncu güçlü,
+    /// sarı denk, yeşil kolay, gri artık kazandırmaz. Alt sınırlar nadir eşya kuralıyla aynı (genel.yaml
+    /// nadir_seviye_farki 5, sonra her seviyede %20 azalır); bosslara o kural uygulanmaz.
+    static (Color, string) SeviyeRengi(int fark, bool boss)
+    {
+        if (fark >= 5) return (new Color(1f, 0.38f, 0.32f), "");
+        if (fark >= 2) return (new Color(1f, 0.66f, 0.32f), "");
+        if (fark > -5) return (new Color(1f, 0.90f, 0.55f), "");
+        if (boss) return (new Color(0.62f, 0.90f, 0.55f), "");
+        return fark > -9 ? (new Color(0.62f, 0.90f, 0.55f), "Seviyesi düşük: XP ve nadir eşya az")
+            : (new Color(0.68f, 0.70f, 0.74f), "Seviyesi çok düşük: nadir eşya düşmez, XP çok az");
+    }
+
     // Son gösterilen değerler (UpdateCombat yalnız değişince yazı üretir). -1: henüz gösterilmedi.
     int _shownHp = -1, _shownMaxHp = -1, _shownMp = -1, _shownMaxMp = -1, _shownXpLevel = -1;
     long _shownExp = -1, _shownExpNext = -1;
-    int _shownTargetLevel = -1, _shownTargetHp = -1, _shownTargetMaxHp = -1;
+    int _hedefBenimSeviyem = -1, _shownTargetLevel = -1, _shownTargetHp = -1, _shownTargetMaxHp = -1;
     string _shownTargetName;
 
     // Yuva rozetleri ("12", "30 MP") her karede yeniden üretilmesin diye önbellek.
