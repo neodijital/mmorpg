@@ -9,6 +9,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 
 	"mmo/internal/pb"
+	"mmo/internal/store"
 )
 
 // Mobil ağ takılınca biriken konum paketleri birlikte gelir: dürüst oyuncu geri çekilmez.
@@ -61,6 +62,22 @@ func TestRejoinUsesLatestState(t *testing.T) {
 	}
 }
 
+// Verilen teslimat, silinmesi veritabanına yazılmadan yeniden girişte ikinci kez gelirse verilmez.
+func TestDeliveryNotGivenTwice(t *testing.T) {
+	w := testWorld()
+	w.saver = NewSaver(nil, w.log)
+	ds := []store.Delivery{{ID: 9, CharacterID: 1, Gold: 50, Reason: "deneme"}}
+	p, _ := join(t, w, 1, "Alan", 520, 440)
+	w.applyDeliveries(p, ds)
+	want := p.gold
+	w.removePlayer(p, "deneme")
+	p2, _ := join(t, w, 1, "Alan", 520, 440)
+	w.applyDeliveries(p2, ds)
+	if p2.gold != want {
+		t.Fatalf("teslimat bir kez verilmeli: gold=%d, beklenen %d", p2.gold, want)
+	}
+}
+
 // Bir olayın paniği dünyayı durdurmaz; girişi bekleyen bağlantı yanıt alır.
 func TestPanicDoesNotStopWorld(t *testing.T) {
 	w := testWorld()
@@ -103,5 +120,28 @@ func TestSaverKeepsTryingDuringOutage(t *testing.T) {
 	}
 	if got := <-done; got != [2]int{7, 7} {
 		t.Fatalf("kesintide yazılana kadar denenmeli: %v", got)
+	}
+}
+
+// Kuyruk birikmişken: kayıt, pazar işlemi, yeni kayıt. Yeni kayıt en son yazılmalı, yoksa işlemin taşıdığı eski hâl
+// üstüne yazılır.
+func TestSaverKeepsOrderAroundMarketOp(t *testing.T) {
+	s := NewSaver(nil, testWorld().log)
+	s.Save(&store.Character{ID: 1, Gold: 1})
+	s.Market(&store.MarketOp{Chars: []*store.Character{{ID: 1, Gold: 2}}})
+	s.Save(&store.Character{ID: 1, Gold: 3})
+	var got []int64
+	for {
+		c, op, ok := s.next()
+		if !ok {
+			break
+		}
+		if op != nil {
+			c = op.Chars[0]
+		}
+		got = append(got, c.Gold)
+	}
+	if len(got) != 2 || got[0] != 2 || got[1] != 3 {
+		t.Fatalf("yazma sırası bozuk: %v", got)
 	}
 }
