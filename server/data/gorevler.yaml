@@ -105,7 +105,7 @@ harita_gorevleri:
       - { kod: cayirlar_suru_lideri_kurt, ad: "Sürünün Lideri", seviye: 7, canavar: suru_lideri_kurt, adet: 1, odul: { xp: 2200, gold: 2950 },
           aciklama: "Sürü Lideri Kurt güçlüdür (elit). Gerekirse bir parti kur: parti üyeleri de görevi sayar." }
       - { kod: cayirlar_haydut_reisi, ad: "Haydut Reisi", seviye: 8, canavar: haydut_reisi, adet: 1, odul: { xp: 2000, gold: 13500 },
-          aciklama: "Haydutların reisi adanın kuzeyinde, saatte bir çıkar. Onu yenen Fısıldayan Orman'a hazırdır." }
+          aciklama: "Haydutların reisi adanın kuzeyinde, günde en çok 3 kez, belirsiz bir saatte çıkar. Onu yenen Fısıldayan Orman'a hazırdır." }
   - kod: orman
     bolum: "Fısıldayan Orman"
     harita: orman
@@ -133,7 +133,7 @@ harita_gorevleri:
       - { kod: orman_yasli_agac_ruhu, ad: "Yaşlı Ağaç Ruhu", seviye: 15, canavar: yasli_agac_ruhu, adet: 1, odul: { xp: 18000, gold: 7000 },
           aciklama: "Ormanın kalbindeki Yaşlı Ağaç Ruhu elittir; parti kurmak iyi olur." }
       - { kod: orman_goblin_krali, ad: "Goblin Kralı", seviye: 16, canavar: goblin_krali, adet: 1, odul: { xp: 16000, gold: 30000 },
-          aciklama: "Goblin Kralı ormanın en güneyinde, saatte bir çıkar." }
+          aciklama: "Goblin Kralı ormanın en güneyinde, günde en çok 3 kez, belirsiz bir saatte çıkar." }
   - kod: bataklik
     bolum: "Sisli Bataklık"
     harita: bataklik
@@ -161,7 +161,7 @@ harita_gorevleri:
       - { kod: bataklik_trol_sefi, ad: "Trol Şefi", seviye: 23, canavar: trol_sefi, adet: 1, odul: { xp: 69000, gold: 12500 },
           aciklama: "Trol Şefi elittir; bataklığın ortasında gezer." }
       - { kod: bataklik_sis_cadisi, ad: "Sis Cadısı", seviye: 24, canavar: sis_cadisi, adet: 1, odul: { xp: 69000, gold: 55000 },
-          aciklama: "Sis Cadısı bataklığın en güneyinde, saatte bir çıkar." }
+          aciklama: "Sis Cadısı bataklığın en güneyinde, günde en çok 3 kez, belirsiz bir saatte çıkar." }
   - kod: kanyon
     bolum: "Kızıl Kanyon"
     harita: kanyon
@@ -189,7 +189,7 @@ harita_gorevleri:
       - { kod: kanyon_dev_akrep, ad: "Dev Akrep", seviye: 32, canavar: dev_akrep, adet: 1, odul: { xp: 190000, gold: 19500 },
           aciklama: "Dev Akrep elittir; kanyonun ortasında gezer." }
       - { kod: kanyon_ork_savas_beyi, ad: "Ork Savaş Beyi", seviye: 32, canavar: ork_savas_beyi, adet: 1, odul: { xp: 200000, gold: 80000 },
-          aciklama: "Ork Savaş Beyi kanyonun en güneyinde, saatte bir çıkar." }
+          aciklama: "Ork Savaş Beyi kanyonun en güneyinde, günde en çok 3 kez, belirsiz bir saatte çıkar." }
   - kod: kul_etekler
     bolum: "Kül Dağları · Etekler"
     harita: kul
@@ -213,7 +213,7 @@ harita_gorevleri:
       - { kod: kul_etekler_yasli_semender, ad: "Yaşlı Semender", seviye: 39, canavar: yasli_semender, adet: 1, odul: { xp: 520000, gold: 28000 },
           aciklama: "Yaşlı Semender elittir; eteklerin ortasında." }
       - { kod: kul_etekler_lanetli_ustabasi, ad: "Lanetli Ustabaşı", seviye: 40, canavar: lanetli_ustabasi, adet: 1, odul: { xp: 550000, gold: 115000 },
-          aciklama: "Lanetli Ustabaşı Etekler'in bittiği yerde, saatte bir çıkar." }
+          aciklama: "Lanetli Ustabaşı Etekler'in bittiği yerde, günde en çok 3 kez, belirsiz bir saatte çıkar." }
   - kod: savas_ovasi
     bolum: "Savaş Ovası"
     harita: savas_ovasi
@@ -239,7 +239,7 @@ harita_gorevleri:
       - { kod: kul_karacam_kara_cam_muhafiz, ad: "Kara Cam Muhafız", seviye: 47, canavar: kara_cam_muhafiz, adet: 1, odul: { xp: 1200000, gold: 38000 },
           aciklama: "Kara Cam Muhafızları elittir; kuşağın ortasında." }
       - { kod: kul_karacam_kor_lordu, ad: "Kor Lordu", seviye: 48, canavar: kor_lordu, adet: 1, odul: { xp: 1200000, gold: 155000 },
-          aciklama: "Kor Lordu kuşağın sonunda, saatte bir çıkar. Onu yenen 50. seviyeyi görür." }
+          aciklama: "Kor Lordu kuşağın sonunda, günde en çok 3 kez, belirsiz bir saatte çıkar. Onu yenen 50. seviyeyi görür." }
   - kod: kul_iblis
     bolum: "Kül Dağları · İblis Kapısı"
     harita: kul
@@ -257,7 +257,7 @@ harita_gorevleri:
       - { kod: kul_iblis_iblis_komutani, ad: "İblis Komutanı", seviye: 51, canavar: iblis_komutani, adet: 1, odul: { xp: 1000000, gold: 46500 },
           aciklama: "İblis Komutanları elittir." }
       - { kod: kul_iblis_lav_devi, ad: "Lav Devi", seviye: 52, canavar: lav_devi, adet: 1, odul: { xp: 1200000, gold: 190000 },
-          aciklama: "Lav Devi kuşağın sonunda, saatte bir çıkar." }
+          aciklama: "Lav Devi kuşağın sonunda, günde en çok 3 kez, belirsiz bir saatte çıkar." }
   - kod: kul_zirve
     bolum: "Kül Dağları · Zirve"
     harita: kul
@@ -275,4 +275,4 @@ harita_gorevleri:
       - { kod: kul_zirve_kor_generali, ad: "Kor Generali", seviye: 55, canavar: kor_generali, adet: 1, odul: { xp: 750000, gold: 55000 },
           aciklama: "Kor Generalleri elittir." }
       - { kod: kul_zirve_kor_bekcisi, ad: "Kor Bekçisi", seviye: 55, canavar: kor_bekcisi, adet: 1, odul: { xp: 750000, gold: 215000 },
-          aciklama: "Kor Bekçisi dağın en uç noktasında, saatte bir çıkar. Onu yenen Kül Dağları'nın efendisidir." }
+          aciklama: "Kor Bekçisi dağın en uç noktasında, günde en çok 3 kez, belirsiz bir saatte çıkar. Onu yenen Kül Dağları'nın efendisidir." }

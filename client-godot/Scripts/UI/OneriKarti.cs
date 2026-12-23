@@ -1,5 +1,6 @@
 // Sol tarafta, görev takipçisinin altında küçük öneri kartı: çantaya takılıdan daha iyi bir eşya girince "Tak",
-// dağıtılmamış stat puanı varken "Dağıt". Tek dokunuşla yapılır ya da × ile kapatılır; kapatılan öneri yinelenmez.
+// dağıtılmamış stat puanı varken "Dağıt", çanta dolunca "Tüccar", şehirdeyken alınmamış ödül ya da kapalı kutu varsa
+// "Git", Gold'u yetip takılıdan iyi olan dükkân eşyası varsa "Git", uzun yolda bineği varken "Bin". Tek dokunuşla yapılır ya da × ile kapatılır; kapatılan öneri yinelenmez.
 
 using System;
 using System.Collections.Generic;
@@ -17,12 +18,13 @@ public partial class OneriKarti : PanelContainer
     readonly HashSet<string> _kapatilan = new();
     string _anahtar = "";      // şu an gösterilen öneri
     int _puanKapali = -1;      // puan önerisi bu seviyede kapatıldı
+    int _alKapali = -1;        // dükkân önerisi bu seviyede bir kez çıktı: silah dışında yenisi söylenmez (dükkânda işaretli)
     double _sonra;
     Action _isle;
 
     static GameClient Client => NetworkManager.Instance.Client;
 
-    /// Denemeler için: gösterilen önerinin anahtarı ("esya:…", "puan"; yoksa boş) ve düğmesi.
+    /// Denemeler için: gösterilen önerinin anahtarı ("esya:…", "puan", "canta", "al:…", "odul", "kutu", "binek"; yoksa boş) ve düğmesi.
     public string Anahtar => Visible ? _anahtar : "";
     public Button Dugme => _yap;
 
@@ -47,7 +49,7 @@ public partial class OneriKarti : PanelContainer
         _yazi.AddThemeFontSizeOverride("normal_font_size", UiTheme.FontSmall - 4);
         _yazi.AddThemeFontSizeOverride("bold_font_size", UiTheme.FontSmall - 2);
         h.AddChild(_yazi);
-        _yap = UiKit.Button(h, "Tak", () => { var i = _isle; Kapat(); i?.Invoke(); }, new Color(0.18f, 0.45f, 0.2f), UiTheme.FontNormal - 2, 76);
+        _yap = UiKit.Button(h, "Tak", Yap, new Color(0.18f, 0.45f, 0.2f), UiTheme.FontNormal - 2, 76);
         _yap.CustomMinimumSize = new Vector2(112, 76);
         _yap.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         var x = UiKit.Button(h, "×", Kapat, UiTheme.Button, UiTheme.FontNormal, 76);
@@ -59,15 +61,25 @@ public partial class OneriKarti : PanelContainer
     public void Sifirla()
     {
         _kapatilan.Clear();
-        _puanKapali = -1;
+        _puanKapali = _alKapali = -1;
         Visible = false;
         _anahtar = "";
     }
 
-    void Kapat()
+    void Yap()
+    {
+        var i = _isle;
+        // Binek: sunucu reddederse (dövüş yeni bittiyse) birazdan yeniden önerilsin.
+        if (_anahtar == "binek") { Visible = false; _anahtar = ""; _sonra = 6; }
+        else Kapat();
+        i?.Invoke();
+    }
+
+    public void Kapat()
     {
         if (_anahtar == "puan") _puanKapali = Client.Me?.Level ?? 0;
         else if (_anahtar != "") _kapatilan.Add(_anahtar);
+        if (_anahtar.StartsWith("al:")) _alKapali = Client.Me?.Level ?? 0;
         Visible = false;
         _anahtar = "";
         _sonra = 0.6;   // sunucunun cevabı gelsin
@@ -84,6 +96,9 @@ public partial class OneriKarti : PanelContainer
     void Yenile()
     {
         var me = Client.Me;
+        // Hasar almak da sunucuda dövüş sayılır.
+        if ((PlayerCombat.Instance?.Attacking ?? false) || (me != null && me.Hp < _sonCan)) _sonDovus = Simdi;
+        _sonCan = me?.Hp ?? 0;
         if (me == null || me.Dead || Client.InDuel || !GameDB.Ready) { Visible = false; _anahtar = ""; return; }
         if (DahaIyi(out var st, out var yerine))
         {
@@ -117,17 +132,113 @@ public partial class OneriKarti : PanelContainer
             Visible = true;
             return;
         }
+        if (Yol(me)) return;
         Visible = false;
         _anahtar = "";
     }
 
+    // ---------------- Yol gösteren öneriler ----------------
+
+    /// Yürüyüş bundan uzunsa bineğe binmek önerilir (m).
+    const float BinekYolu = 45f;
+    /// Sunucu dövüşten hemen sonra bindirmez (binekler.yaml → dovus_sonrasi_sn 5); o kadar önerme.
+    const double DovusSonrasi = 6.5;
+    int _sonCan;
+    /// Avdan yalnız takı ya da zırh için geri çağırmaya değecek Gold.
+    const long BolGold = 2000;
+    double _sonDovus = -100;
+    static double Simdi => Time.GetTicksMsec() / 1000.0;
+
+    bool Yol(PlayerState me)
+    {
+        var y = OtoYuruyus.Instance;
+        if (y == null) return false;
+        if (y.Aktif)
+        {
+            // Yoldayken yalnız binek: başka bir yere çağırmak yürüyüşü böler.
+            var ms = Client.Mounts;
+            if (ms == null || ms.Active != "" || ms.Owned.Count == 0 || Simdi - _sonDovus < DovusSonrasi || (y.Kalan < BinekYolu && _anahtar != "binek")) return false;
+            var m = GameDB.Mount(ms.Owned[0]);
+            if (m == null) return false;
+            string id = m.Id;
+            return Goster("binek", m.Name, "Yol uzun, binekle daha hızlı", "Bin", () => Client.ToggleMount(id));
+        }
+        if (PlayerCombat.Instance?.Attacking ?? false) return false;
+
+        var inv = Client.Inventory;
+        if (inv != null && inv.Size > 0 && inv.Items.Count >= inv.Size)
+        {
+            if (OtoYuruyus.YakinTuccar() != null && !(PlayerCombat.Instance?.NearNpc("tuccar") ?? false) &&
+                Goster("canta", "Çantan doldu", "Fazlasını tüccara sat", "Git", () => y.TuccaraGit())) return true;
+        }
+        else _kapatilan.Remove("canta");   // yer açıldı: bir daha dolunca yine söylenir
+
+        var lp = LocalPlayer.Instance;
+        var harita = lp == null ? null : GameDB.MapAt(lp.Position.X, lp.Position.Z);
+        bool sehirde = harita?.City != null && new Vector2(lp.Position.X, lp.Position.Z).DistanceTo(new Vector2(harita.City.X, harita.City.Z)) <= harita.CityRadius;
+        // Şehir turu ve ilk ödül bölünmesin: 3. seviyeden sonra. Şehir dışındayken yalnız silah için ya da
+        // Gold bolken geri çağırılır; bir seviyede bir kez.
+        if (me.Level >= 3 && (Client.Rewards?.LoginClaimed ?? false) && inv != null && inv.Items.Count < inv.Size && OtoYuruyus.YakinTuccar(silahli: true) != null && !(PlayerCombat.Instance?.NearNpc("tuccar") ?? false) &&
+            DukkandaIyi(inv, me.Gold, _alKapali == me.Level || (!sehirde && me.Gold < BolGold), sehirde ? 1 : 3, out var eski) is { } al)
+        {
+            string id = al.Id;
+            if (Goster("al:" + id, $"Tüccarda: {al.Name}", Fark(al, 0, eski), "Git", () => { ShopWindow.Onerilen = id; y.TuccaraGit(silahli: true); })) return true;
+        }
+
+        // Kalan öneriler yalnız şehirde; "Kâhya ile Tanış" bitmeden görev takipçisi zaten oraya götürür.
+        if (!sehirde) return false;
+        var od = Client.Rewards;
+        if (od == null) return false;
+        foreach (var q in od.MapQuests)
+            if (q.Id == "aurelia_kahya" && !q.Done) return false;
+        int hazir = QuestLogWindow.ReadyCount(od);
+        if ((!od.LoginClaimed || hazir > 0) && !(PlayerCombat.Instance?.NearNpc("kahya") ?? false) &&
+            Goster(od.LoginClaimed ? "odul:" + hazir : "odul", od.LoginClaimed ? "Görev ödülün hazır" : $"{od.LoginDay}. gün ödülün hazır", "Kâhya'dan al", "Git", y.KahyayaGit)) return true;
+        if (inv == null || (PlayerCombat.Instance?.NearNpc("hazinedar") ?? false)) return false;
+        int kutu = 0;
+        foreach (var s in inv.Items) if (TreasuryWindow.IsBox(GameDB.Item(s.ItemId))) kutu += s.Count;
+        if (kutu == 0) { _kapatilan.Remove("kutu"); return false; }
+        return Goster("kutu", $"{kutu} kutun var", "Hazinedar'da aç", "Git", y.HazinedaraGit);
+    }
+
+    /// Simgesiz öneri. Oyuncu kapattıysa false.
+    bool Goster(string anahtar, string baslik, string alt, string dugme, Action isle)
+    {
+        if (_kapatilan.Contains(anahtar)) return false;
+        if (_anahtar == anahtar && Visible) return true;
+        _anahtar = anahtar;
+        _resim.Visible = false;
+        _yazi.Text = $"[b]{baslik}[/b]\n[color=#a0a4ad]{alt}[/color]";
+        _yap.Text = dugme;
+        _isle = isle;
+        Visible = true;
+        return true;
+    }
+
     // ---------------- Hangi eşya daha iyi ----------------
+
+    /// Eşyanın karaktere yarayan statları: ana stat (takılı silahın istediği; yoksa sınıfınki) ve Dayanıklılık.
+    /// Büyücüye Güç kolyesi önerilmesin.
+    static int Stat(ItemDef it, int plus)
+    {
+        string ana = "";
+        if (Client.Inventory != null)
+            foreach (var e in Client.Inventory.Equipped)
+                if (GameDB.Item(e.ItemId) is { Type: "silah" } w && !string.IsNullOrEmpty(w.ReqStat)) ana = w.ReqStat;
+        if (ana == "")
+            ana = (Client.World?.Character?.Class ?? CharacterClass.ClassNone) switch
+            {
+                CharacterClass.ClassWarrior => "guc", CharacterClass.ClassRogue => "cev", _ => "zeka",
+            };
+        int s = ana switch { "guc" => it.Str, "cev" => it.Dex, "zeka" => it.Int, _ => 0 };
+        return GameDB.AccStat(it, s, plus) + GameDB.AccStat(it, it.Vit, plus);
+    }
 
     static int Puan(ItemDef it, int plus)
     {
         if (it == null) return 0;
         var (a, d) = GameDB.Power(it, plus);
-        int stat = GameDB.AccStat(it, it.Str, plus) + GameDB.AccStat(it, it.Dex, plus) + GameDB.AccStat(it, it.Int, plus) + GameDB.AccStat(it, it.Vit, plus);
+        int stat = Stat(it, plus);
         int direnc = GameDB.AccElem(it, it.FireResist, plus) + GameDB.AccElem(it, it.IceResist, plus) + GameDB.AccElem(it, it.LightningResist, plus) +
                      GameDB.AccDef(it, it.SwordDefense, plus) + GameDB.AccDef(it, it.DaggerDefense, plus);
         return a + d + stat + direnc;
@@ -153,31 +264,56 @@ public partial class OneriKarti : PanelContainer
         foreach (var s in inv.Items)
         {
             var it = GameDB.Item(s.ItemId);
-            if (it == null || it.EquipSlot == EquipSlot.EquipNone || !Takabilir(it) || _kapatilan.Contains($"esya:{s.ItemId}+{s.Plus}")) continue;
-            // Bütün yuvalar doluysa sunucu ilkinin yerine takar (yüzük ve küpe ikişer): onunla karşılaştır.
-            var (bos, takili) = GameDB.WornFor(it, inv);
-            if (!bos)
-                foreach (var e in inv.Equipped)
-                    if (e.Slot == GameDB.SameSlots(it.EquipSlot)[0]) takili = e;
-            var w = takili != null && !bos ? GameDB.Item(takili.ItemId) : null;
-            if (w != null)
-            {
-                if (it.Type == "silah" && (w.WeaponKind != it.WeaponKind || w.ReqStat != it.ReqStat)) continue;
-                if (Dusuyor(it, s.Plus, w, takili.Plus)) continue;
-            }
-            int fark = Puan(it, s.Plus) - Puan(w, w != null ? takili.Plus : 0);
+            if (it == null || _kapatilan.Contains($"esya:{s.ItemId}+{s.Plus}")) continue;
+            int fark = Fayda(it, s.Plus, inv, out var takili);
             if (fark <= enFark) continue;
-            (en, enFark, yerine) = (s, fark, w != null ? takili : null);
+            (en, enFark, yerine) = (s, fark, takili);
         }
         return en != null;
+    }
+
+    /// Eşyayı takmak ne kadar kazandırır (0: takılamaz ya da takılıdan iyi değil). yerine: çıkacak eşya, yuva boşsa null.
+    public static int Fayda(ItemDef it, int plus, InventoryState inv, out EquippedItem yerine)
+    {
+        yerine = null;
+        if (it == null || inv == null || it.EquipSlot == EquipSlot.EquipNone || !Takabilir(it)) return 0;
+        // Bütün yuvalar doluysa sunucu ilkinin yerine takar (yüzük ve küpe ikişer): onunla karşılaştır.
+        var (bos, takili) = GameDB.WornFor(it, inv);
+        if (!bos)
+            foreach (var e in inv.Equipped)
+                if (e.Slot == GameDB.SameSlots(it.EquipSlot)[0]) takili = e;
+        var w = takili != null && !bos ? GameDB.Item(takili.ItemId) : null;
+        if (w != null)
+        {
+            if (it.Type == "silah" && (w.WeaponKind != it.WeaponKind || w.ReqStat != it.ReqStat)) return 0;
+            if (Dusuyor(it, plus, w, takili.Plus)) return 0;
+            yerine = takili;
+        }
+        return Math.Max(0, Puan(it, plus) - Puan(w, w != null ? takili.Plus : 0));
+    }
+
+    /// Tüccarın sattığı, Gold'un yettiği ve takılıdan en çok kazandıran eşya (yoksa null). kat: silah dışında Gold
+    /// fiyatın en az bu kadar katı olmalı.
+    ItemDef DukkandaIyi(InventoryState inv, long gold, bool yalnizSilah, int kat, out EquippedItem yerine)
+    {
+        yerine = null;
+        ItemDef en = null;
+        int enFark = 0;
+        foreach (var id in GameDB.ShopItems)
+        {
+            var it = GameDB.Item(id);
+            if (it == null || it.Price <= 0 || it.Price > gold || _kapatilan.Contains("al:" + id) || (it.Type != "silah" && (yalnizSilah || it.Price * kat > gold))) continue;
+            int fark = Fayda(it, 0, inv, out var y);
+            if (fark > enFark) (en, enFark, yerine) = (it, fark, y);
+        }
+        return en;
     }
 
     static bool Dusuyor(ItemDef n, int np, ItemDef o, int op)
     {
         var (na, nd) = GameDB.Power(n, np);
         var (oa, od) = GameDB.Power(o, op);
-        return na < oa || nd < od || GameDB.AccStat(n, n.Str, np) < GameDB.AccStat(o, o.Str, op) || GameDB.AccStat(n, n.Dex, np) < GameDB.AccStat(o, o.Dex, op) ||
-               GameDB.AccStat(n, n.Int, np) < GameDB.AccStat(o, o.Int, op) || GameDB.AccStat(n, n.Vit, np) < GameDB.AccStat(o, o.Vit, op);
+        return na < oa || nd < od || Stat(n, np) < Stat(o, op);
     }
 
     static string Fark(ItemDef it, int plus, EquippedItem yerine)

@@ -20,14 +20,14 @@ bolgeler:
 
 # >>> icerik_uret (otomatik üretildi, scripts/icerik_uret.py)
   # İçerik planı Aşama 1. harita yazılmayanlar şehrin haritasında (Çayırlar).
-  - { canavar: yaban_domuzu, x: 716, z: 452, yaricap: 32, adet: 5 }
-  - { canavar: yaban_domuzu, x: 544, z: 628, yaricap: 32, adet: 5 }
-  - { canavar: yaban_domuzu, x: 368, z: 452, yaricap: 32, adet: 5 }
-  - { canavar: yaban_domuzu, x: 544, z: 276, yaricap: 32, adet: 5 }
-  - { canavar: cayir_tavsani, x: 672, z: 584, yaricap: 30, adet: 4 }
-  - { canavar: cayir_tavsani, x: 412, z: 584, yaricap: 30, adet: 4 }
-  - { canavar: cayir_tavsani, x: 412, z: 320, yaricap: 30, adet: 4 }
-  - { canavar: cayir_tavsani, x: 672, z: 320, yaricap: 30, adet: 4 }
+  - { canavar: yaban_domuzu, x: 716, z: 452, yaricap: 32, adet: 7 }
+  - { canavar: yaban_domuzu, x: 544, z: 628, yaricap: 32, adet: 7 }
+  - { canavar: yaban_domuzu, x: 368, z: 452, yaricap: 32, adet: 7 }
+  - { canavar: yaban_domuzu, x: 544, z: 276, yaricap: 32, adet: 7 }
+  - { canavar: cayir_tavsani, x: 672, z: 584, yaricap: 30, adet: 6 }
+  - { canavar: cayir_tavsani, x: 412, z: 584, yaricap: 30, adet: 6 }
+  - { canavar: cayir_tavsani, x: 412, z: 320, yaricap: 30, adet: 6 }
+  - { canavar: cayir_tavsani, x: 672, z: 320, yaricap: 30, adet: 6 }
   - { canavar: sinsi_tilki, x: 788, z: 540, yaricap: 35, adet: 5 }
   - { canavar: sinsi_tilki, x: 588, z: 724, yaricap: 35, adet: 5 }
   - { canavar: sinsi_tilki, x: 296, z: 364, yaricap: 35, adet: 5 }
