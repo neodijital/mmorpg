@@ -29,6 +29,43 @@ public partial class DevAutomation
         ulong kare0 = Engine.GetProcessFrames();
         void Yaz(string s) => GD.Print($"[OTO-TEST] {Saat() - t0,5:0} sn  {(Engine.GetProcessFrames() - kare0) / Mathf.Max(1, Saat() - t0):0} fps  sv {client.Me.Level}  {s}");
 
+        // --bolum=N: önce geçitle o haritaya geç, oradaki bölümü oyna (GM karakteriyle hızlı bakış).
+        int bolum = 0;
+        foreach (var a in args) if (a.StartsWith("--bolum=")) bolum = int.Parse(a.Substring(8));
+        if (bolum > 1)
+        {
+            // GM donansın: her türden verilenlerin takılmaya değer olanlarını tak, kalanını sil.
+            foreach (var st in new[] { StatType.StatInt, StatType.StatVit, StatType.StatDex })
+                for (int k = 0; k < 40 && client.Me.FreePoints >= 5; k++) { client.AddStat(st, 5); await Wait(0.1); }
+            foreach (var tur in new[] { "silah buyucu", "zirh", "zirh", "zirh", "kask", "kask", "eldiven", "eldiven", "cizme", "cizme", "kolye" })
+            {
+                client.SendChat(ChatChannel.ChatLocal, "/ver " + tur);
+                await Wait(1.2);
+                for (int k = 0; k < 6; k++)
+                {
+                    int en = 0, yuva = -1;
+                    foreach (var st in client.Inventory.Items)
+                    {
+                        int f = OneriKarti.Fayda(GameDB.Item(st.ItemId), st.Plus, client.Inventory, out _);
+                        if (f > en) (en, yuva) = (f, st.Slot);
+                    }
+                    if (yuva < 0) break;
+                    client.UseItem(yuva);
+                    await Wait(0.6);
+                }
+                client.SendChat(ChatChannel.ChatLocal, "/temizle");
+                await Wait(0.6);
+            }
+            client.SendChat(ChatChannel.ChatLocal, "/ver buyuk_can_iksiri 200");
+            await Wait(0.6);
+            var g = GameDB.MapAt(LocalPlayer.Instance.Position.X, LocalPlayer.Instance.Position.Z).Gates[0].Pos;
+            OtoYuruyus.Instance.Git(new Vector2(g.X, g.Z), 2f);
+            for (int i = 0; i < 900 && OtoYuruyus.Instance.Aktif; i++) await Wait(0.1);
+            client.GateTravel(bolum);
+            for (int i = 0; i < 600 && (GameDB.MapAt(LocalPlayer.Instance.Position.X, LocalPlayer.Instance.Position.Z)?.Id != bolum || WorldBuilder.YuklemeEkraniAcik); i++) await Wait(0.1);
+            Yaz($"harita {GameDB.MapAt(LocalPlayer.Instance.Position.X, LocalPlayer.Instance.Position.Z)?.Id}");
+        }
+
         while (Saat() - t0 < sure)
         {
             await Wait(0.25);

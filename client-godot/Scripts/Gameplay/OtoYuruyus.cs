@@ -153,16 +153,16 @@ public partial class OtoYuruyus : Node
             {
                 if (s.MonsterId != canavar) continue;
                 float d = ben.DistanceTo(new Vector2(s.Center.X, s.Center.Z));
-                // Zaten bu bölgedeyiz ama boşta canavarı kalmamış. Yenisi 20-30 saniyede doğar, öbür bölge çoğu zaman daha
-                // uzak; o kadar beklendiği hâlde yoksa (kalabalık) öbür bölgeye.
-                if (d < s.Radius && PlayerCombat.Instance?.EnYakinTur(canavar, 40f, true) == null)
-                {
-                    double simdi = Time.GetTicksMsec() / 1000.0;
-                    if (_bosBolge != s) (_bosBolge, _bosIlk) = (s, simdi);
-                    if (simdi - _bosIlk > BosBekleme) { bos = s; continue; }
-                }
-                else if (_bosBolge == s) _bosBolge = null;
+                // Bu bölgede boşta canavar kalmamış.
+                if (d < s.Radius + 5 && PlayerCombat.Instance?.EnYakinTur(canavar, 40f, true) == null) { bos ??= s; continue; }
+                if (_bosalan.TryGetValue(s, out var ne) && Simdi - ne < BosBekleme) continue;   // az önce boş bulundu
                 if (d < enUzak) { enUzak = d; en = s; }
+            }
+            // Boş bölgede yenisi 20-30 saniyede doğar: öbür bölge yakınsa hemen, uzaksa ancak o kadar bekleyince gidilir.
+            if (bos != null)
+            {
+                if (!_bosalan.TryGetValue(bos, out var ilk) || Simdi - ilk > 3 * BosBekleme) _bosalan[bos] = ilk = Simdi;
+                if (enUzak > YakinBolge && Simdi - ilk < BosBekleme) en = bos;
             }
             en ??= bos;
             if (en != null)
@@ -267,8 +267,8 @@ public partial class OtoYuruyus : Node
 
     /// Boş bölgede bu kadar beklendikten sonra "Git" öbür bölgeye götürür (sn).
     const double BosBekleme = 20;
-    MapSpawn _bosBolge;
-    double _bosIlk;
+    const float YakinBolge = 110;
+    readonly Dictionary<MapSpawn, double> _bosalan = new();   // bölge → boş bulunduğu an
 
     static void CanavarSec(string canavar)
     {
