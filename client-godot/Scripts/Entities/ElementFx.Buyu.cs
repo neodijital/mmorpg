@@ -50,8 +50,14 @@ public static partial class ElementFx
         if (!GodotObject.IsInstanceValid(el)) return;
         sure = Mathf.Clamp(sure, 0.2f, 0.9f);
         var o = Kok(el, Vector3.Zero, sure + 0.18f, "Hazirlik", topLevel: false);
-        var (top, tm) = Pano(o, Vector2.One * 0.32f, c.Lightened(0.25f));
-        var (hale, hm) = Pano(o, Vector2.One * 0.6f, c, BaseMaterial3D.BillboardModeEnum.Enabled, HalkaDoku());
+        bool alev = c == Element.Alev, buz = c == Element.Buz, yildirim = c == Element.Yildirim;
+        var (top, tm) = Pano(o, Vector2.One * (alev || buz || yildirim ? 0.24f : 0.32f), c.Lightened(0.25f));
+        // Elementin kendisi elde toplanır: avuçta alev, dönen buz kristali ya da parmaklar arasında arklar.
+        MeshInstance3D oz = alev ? Alev(0.1f, 0f, 1.6f, 2.5f) : buz ? Cisim(Kristal(1, true), Buz(0.8f)) : null;
+        if (oz != null) o.AddChild(oz);
+        float sonArk = 0f;
+        var (hale, hm) = Pano(o, Vector2.One * 0.45f, c, BaseMaterial3D.BillboardModeEnum.Enabled, HalkaDoku());
+        hale.Visible = oz == null && !yildirim;
         var p = Parcacik(o, N(14), 0.35f, 0.06f, c.Lightened(0.4f), c with { A = 0.8f }, tekSefer: false, yerel: true, add: true);
         p.EmissionShape = CpuParticles3D.EmissionShapeEnum.Sphere;
         p.EmissionSphereRadius = 0.28f;
@@ -62,6 +68,18 @@ public static partial class ElementFx
         p.Gravity = Vector3.Zero;
         o.Tik = (r, t) =>
         {
+            if (oz != null)
+            {
+                float b0 = t < sure ? Mathf.SmoothStep(0f, 1f, t / sure) : 1f - Mathf.Clamp((t - sure) / 0.14f, 0f, 1f);
+                oz.Scale = Vector3.One * Mathf.Max(b0, 0.01f) * (alev ? 0.15f : 0.26f);
+                if (buz) oz.Rotation = new Vector3(0.4f, t * 7f, 0);
+            }
+            if (yildirim && t < sure && t >= sonArk)
+            {
+                sonArk = t + 0.09f;
+                Vector3 Uc() => r.GlobalPosition + new Vector3(GD.Randf() - 0.5f, GD.Randf() - 0.5f, GD.Randf() - 0.5f).Normalized() * 0.24f;
+                Simsek(r, Uc(), Uc(), false, 0.22f);
+            }
             if (t < sure)
             {
                 float a = t / sure;
@@ -79,7 +97,8 @@ public static partial class ElementFx
             tm.AlbedoColor = tm.AlbedoColor with { A = 0.85f * (1f - b) };
             hale.Scale = Vector3.One * Mathf.Lerp(0.6f, 1.6f, b);
             hm.AlbedoColor = hm.AlbedoColor with { A = 0.5f * (1f - b) };
-            top.Visible = hale.Visible = b < 1f;
+            top.Visible = b < 1f;
+            hale.Visible &= b < 1f;
         };
     }
 
@@ -130,30 +149,16 @@ public static partial class ElementFx
         };
     }
 
-    /// Mana Kalkanı: karakteri saran mavi küre (yarı saydam kabuk ve kenar halkası) bir an parlar, 0,9 sn'de söner.
+    /// Mana Kalkanı: karakteri saran mavi küre (Stil/efekt_kalkan.gdshader) aşağıdan yukarı kurulur, bir an parlar, 0,9 sn'de söner.
     public static void ManaKalkani(Node3D govde, float boy)
     {
         if (!GodotObject.IsInstanceValid(govde)) return;
         var o = Kok(govde, new Vector3(0, boy * 0.5f, 0), 1f, "ManaKalkani", topLevel: false);
-        float r = Mathf.Max(0.7f, boy * 0.55f);
-        var km = new StandardMaterial3D
-        {
-            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
-            BlendMode = BaseMaterial3D.BlendModeEnum.Add,
-            AlbedoColor = ManaRenk with { A = 0.25f },
-            CullMode = BaseMaterial3D.CullModeEnum.Back,
-            DisableReceiveShadows = true,
-            RimEnabled = false,
-        };
-        var kure = new MeshInstance3D
-        {
-            Mesh = new SphereMesh { Radius = r, Height = r * 2f, RadialSegments = 16, Rings = 8 },
-            MaterialOverride = km,
-            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-        };
+        float r = Mathf.Max(0.8f, boy * 0.62f);
+        var km = new ShaderMaterial { Shader = Golgelendirici("efekt_kalkan"), RenderPriority = Ustte };
+        km.SetShaderParameter("renk", ManaRenk with { A = 1f });
+        var kure = Cisim(KalkanKure, km);
         o.AddChild(kure);
-        var (kenar, em) = Pano(o, Vector2.One * r * 2.15f, ManaRenk.Lightened(0.2f), BaseMaterial3D.BillboardModeEnum.Enabled, HalkaDoku());
         var p = Parcacik(o, N(16), 0.5f, 0.08f, ManaRenk.Lightened(0.5f), ManaRenk with { A = 0.6f }, tekSefer: true, yerel: true, add: true);
         p.EmissionShape = CpuParticles3D.EmissionShapeEnum.SphereSurface;
         p.EmissionSphereRadius = r;
@@ -164,12 +169,10 @@ public static partial class ElementFx
         {
             float a = Mathf.Clamp(t / 0.9f, 0f, 1f);
             float s = t < 0.15f ? Mathf.Lerp(0.6f, 1.05f, t / 0.15f) : 1.05f - 0.05f * a;
-            kure.Scale = Vector3.One * s;
-            kenar.Scale = Vector3.One * s;
-            float al = t < 0.15f ? 1f : 1f - (a - 0.15f) / 0.85f;
-            km.AlbedoColor = km.AlbedoColor with { A = 0.18f * al };
-            em.AlbedoColor = em.AlbedoColor with { A = 0.6f * al };
-            kure.Visible = kenar.Visible = a < 1f;
+            kure.Scale = new Vector3(0.82f, 1f, 0.82f) * r * s;
+            km.SetShaderParameter("acilis", Mathf.Clamp(t / 0.25f, 0f, 1f));
+            km.SetShaderParameter("guc", t < 0.3f ? 1f : 1f - (a - 0.33f) / 0.67f);
+            kure.Visible = a < 1f;
         };
     }
 

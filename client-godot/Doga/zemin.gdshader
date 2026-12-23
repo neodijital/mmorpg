@@ -118,8 +118,8 @@ void fragment() {
 	}
 	// Islak yer (su kıyısı) ve su: gök yansır (motorun kendi yansıması, pürüzlülükten). Islaklık kabartıyı biraz düzler.
 	if (z.islak > 0.0) {
-		ROUGHNESS = mix(ROUGHNESS, 0.32, z.islak);
-		SPECULAR = mix(SPECULAR, 0.5, z.islak);
+		ROUGHNESS = mix(ROUGHNESS, 0.52, z.islak);
+		SPECULAR = mix(SPECULAR, 0.15, z.islak);   // 0,5 alçak güneşte çamuru bembeyaz yakıyordu
 	}
 	if (z.m_su > 0.0 && water_glow <= 0.0) {
 		// Hafif kıpırtı: iki gürültünün eğimi (hesapla; doku okuması artmaz).
@@ -130,8 +130,8 @@ void fragment() {
 		              vnoise(q1 + vec2(0.0, 0.15)) + vnoise(q2 + vec2(0.0, 0.35)) * 0.5 - o);
 		vec3 sN = normalize((VIEW_MATRIX * vec4(normalize(vec3(-e.x * 0.22, 1.0, -e.y * 0.22)), 0.0)).xyz);
 		NORMAL = normalize(mix(NORMAL, sN, z.m_su));
-		ROUGHNESS = mix(ROUGHNESS, 0.14, z.m_su);
-		SPECULAR = mix(SPECULAR, 0.65, z.m_su);
+		ROUGHNESS = mix(ROUGHNESS, 0.42, z.m_su);
+		SPECULAR = mix(SPECULAR, 0.13, z.m_su);   // daha parlağı alçak güneşte gölü bembeyaz yakıyor
 	}
 	if (z.lava > 0.0) {
 		// Lav (21.12.2026, Yavuz: "çok parlak ve yapay"): yüzeyin çoğu soğumuş kara bazalt kabuk. Kabuk plakalara

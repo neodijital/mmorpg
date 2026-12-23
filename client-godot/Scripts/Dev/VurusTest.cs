@@ -63,12 +63,14 @@ public partial class DevAutomation
 
         foreach (var (cls, skill, ad) in new[] {
             (CharacterClass.ClassWarrior, "", "savasci"), (CharacterClass.ClassWarrior, "yarma", "savasci_yarma"),
-            (CharacterClass.ClassWarrior, "sersemletme_darbesi", "savasci_sersem"), (CharacterClass.ClassRogue, "", "cevik"), (CharacterClass.ClassPriest, "arindiran_vurus", "saglikci") })
+            (CharacterClass.ClassWarrior, "sersemletme_darbesi", "savasci_sersem"), (CharacterClass.ClassRogue, "", "cevik"), (CharacterClass.ClassPriest, "arindiran_vurus", "saglikci"),
+            (CharacterClass.ClassMage, "", "buyucu_olagan"), (CharacterClass.ClassPriest, "", "saglikci_olagan"), (CharacterClass.ClassPriest, "", "saglikci_topuz") })
         {
             if (yalniz != "" && yalniz != ad) continue;
             v = new CharacterView { Name = ad };
             sahne.AddChild(v);
             v.Setup(cls, Faction.First);
+            if (ad == "saglikci_topuz") v.SetWeapon("guc_topuzu", 0);   // yakın dövüş: topuz savurur
             var ap = (AnimationPlayer)v.FindChildren("*", "AnimationPlayer", true, false)[0];
             yuru = Vector3.Zero;
             await Kare(20);

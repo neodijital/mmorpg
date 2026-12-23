@@ -36,6 +36,8 @@ public partial class WorldView : Node3D
         foreach (var e in _entities.Values) if (IsInstanceValid(e)) e.PartiGuncelle();
     }
 
+    public override void _Process(double delta) => YaratikYeri.Guncelle(delta, _entities.Values);
+
     public override void _ExitTree()
     {
         if (Instance == this) Instance = null;

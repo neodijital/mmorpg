@@ -9,6 +9,7 @@
 // Bütün modeller yüklenirken ortak toon stiline çevrilir (Stil.cs).
 // Bir modeli başka canavarlarda renk/boy farkıyla kullanmak için MonsterView.Models tablosuna satır ekle.
 
+using System.Collections.Generic;
 using Godot;
 using Mmo.Net.Proto;
 
@@ -24,9 +25,11 @@ public partial class MonsterView : Node3D
     /// Boy: 0 değilse model K yerine bu boya (m) ölçeklenir (dosyadaki ölçeği farklı hazır paketler için).
     /// Yol: Canavarlar/ dışındaki tam yol (ör. karakter paketi). Doku: Quaternius karakter dokusu takılsın.
     /// Yuru/Kos: animasyonlu modelde yürüme/koşu klibinin dosyadaki ölçekte gittiği yol (m/sn). Verilirse klip hızı
-    /// canavarın gerçek hızına uydurulur (ayak kaymaz) ve hızlı giderken koşu klibine geçilir. mixamo_canavar.py yazar.
+    /// canavarın gerçek hızına uydurulur (ayak kaymaz) ve hızlı giderken koşu klibine geçilir. Verilmezse KlipHizi tablosundan.
+    /// Silah: eline takılan silah (Canavarlar/Silah/<ad>.glb); Atak: saldırı klibinin adı ("attack" yerine, ör. okçuda yay çekme).
     record ModelInfo(string File, float K, string Kind, Color? Tint = null, float Wide = 1f,
-        float Boy = 0f, string Yol = null, bool Doku = false, float Yuru = 0f, float Kos = 0f);
+        float Boy = 0f, string Yol = null, bool Doku = false, float Yuru = 0f, float Kos = 0f,
+        string Silah = null, string Atak = null);
 
     // Modellerin dosyadaki boyu (m): domuz 1,0; çekiçli goblin 1,2; çürük zombi 2,0; kara cam muhafız 1,9; kurt 1,3; ayı 1,6; örümcek 0,9; goblin 1,4; taş dev 3,0;
     // alev kartalı 1,6; kara cam akrebi 0,9; harpi 1,8; ateş semenderi 0,7; trol 2,0; ork savaşçısı 1,8; ork okçusu 1,7;
@@ -40,10 +43,10 @@ public partial class MonsterView : Node3D
         ["boz_ayi"] = new("boz_ayi", 0.8f, "dort"),
         ["kara_ayi"] = new("boz_ayi", 0.8f, "dort", new Color(0.38f, 0.33f, 0.32f)),
         // Orman Goblini 0.61.0'dan beri Tripo modeli (çekiçli, 1,2 m); goblin okçusu, şamanı ve kralı eski Meshy goblinini kullanır.
-        ["orman_goblini"] = new("goblin_cekicli", 1.0f, "iki"),
-        ["goblin_okcusu"] = new("orman_goblini", 1.0f, "iki", new Color(0.85f, 1f, 0.8f)),
-        ["goblin_samani"] = new("orman_goblini", 1.0f, "iki", new Color(0.85f, 0.75f, 1f)),
-        ["goblin_krali"] = new("orman_goblini", 1.0f, "iki", new Color(1.15f, 1.0f, 0.75f)),
+        ["orman_goblini"] = new("goblin", 1f, "iki", Silah: "topuz_dal"),
+        ["goblin_okcusu"] = new("goblin", 1f, "iki", new Color(0.88f, 1f, 0.82f), Silah: "yay_egitim", Atak: "attack_yay"),
+        ["goblin_samani"] = new("goblin", 1f, "iki", new Color(0.9f, 0.82f, 1f), Silah: "asa_totem", Atak: "attack_asa"),
+        ["goblin_krali"] = new("goblin", 1f, "iki", new Color(1.12f, 1.0f, 0.8f), 1.1f, Silah: "balta_demir"),
         // Taş Dev 0.147.0'dan beri Tripo modeli (kızıl kanyon taşı); hareketleri Mixamo Creature Pack'ten (olum_aktar.py).
         ["tas_dev"] = new("tas_dev", 0.8f, "iki", Yuru: 1.79f, Kos: 3.2f),
         // Aralık 2026'nın ikinci model paketi (modeller dosyada son boylarında, K = 1):
@@ -51,8 +54,8 @@ public partial class MonsterView : Node3D
         ["kara_cam_akrebi"] = new("kara_cam_akrebi", 1.0f, "bocek"),
         ["kum_akrebi"] = new("kara_cam_akrebi", 1.0f, "bocek", new Color(0.95f, 0.8f, 0.6f)),
         ["dev_akrep"] = new("kara_cam_akrebi", 1.0f, "bocek", new Color(1.3f, 0.9f, 0.65f)),
-        ["harpi"] = new("harpi", 1.0f, "iki", new Color(1.1f, 0.95f, 1.1f)),
-        ["kanyon_akbabasi"] = new("harpi", 1.0f, "iki", new Color(1.5f, 1.15f, 0.9f)),
+        ["harpi"] = new("harpya", 1f, "iki"),
+        ["kanyon_akbabasi"] = new("akbaba", 1f, "iki"),
         ["ates_semenderi"] = new("ates_semenderi", 1.0f, "dort", new Color(1.35f, 0.75f, 0.45f)),
         ["yasli_semender"] = new("ates_semenderi", 1.0f, "dort", new Color(1.2f, 0.55f, 0.35f)),
         ["bataklik_trolu"] = new("bataklik_trolu", 1.0f, "iki", new Color(0.85f, 1.0f, 0.8f)),
@@ -77,15 +80,15 @@ public partial class MonsterView : Node3D
         // Modeller dosyada son boylarında (K = 1; bosslarda K boyu küçültür, yaml'daki büyük "boyut" çarpılınca dev kalsın).
         // Tavşan 1,0; sarmaşık 1,6; ağaç ruhu 2,2; eşekarısı 1,2; kurbağa 1,0; sülük 1,2; kertenkele 1,9; cadı 1,7;
         // solucan 1,8; ork büyücüsü 1,8; kükürt böceği 1,0; elemental 2,0; iblis 2,0; kanatlı iblis 1,7; kor şövalyesi 2,0.
-        ["cayir_tavsani"] = new("cayir_tavsani", 1.0f, "dort"),
+        ["cayir_tavsani"] = new("tavsan", 1f, "dort"),
         ["zehirli_sarmasik"] = new("zehirli_sarmasik", 1.0f, "bocek"),
         ["agac_ruhu"] = new("agac_ruhu", 1.0f, "iki"),
         ["yasli_agac_ruhu"] = new("agac_ruhu", 1.0f, "iki", new Color(0.82f, 0.78f, 0.7f)),
         ["dev_esekarisi"] = new("dev_esekarisi", 1.0f, "bocek"),
         ["bataklik_kurbagasi"] = new("bataklik_kurbagasi", 1.0f, "dort"),
         ["suluk_yigini"] = new("suluk_yigini", 1.0f, "bocek"),
-        ["kertenkele_adam"] = new("kertenkele_adam", 1.0f, "iki"),
-        ["kertenkele_savascisi"] = new("kertenkele_adam", 1.0f, "iki", new Color(0.72f, 0.95f, 1.1f)),
+        ["kertenkele_adam"] = new("kertenkele", 1f, "iki"),
+        ["kertenkele_savascisi"] = new("kertenkele", 1f, "iki", new Color(0.75f, 0.92f, 1.05f), Silah: "kilic_kertenkele"),
         ["bataklik_cadisi"] = new("cadi", 1.0f, "iki"),
         ["sis_cadisi"] = new("cadi", 1.0f, "iki", new Color(0.8f, 0.95f, 1.15f)),
         ["kul_cadisi"] = new("cadi", 1.0f, "iki", new Color(1.15f, 0.8f, 0.68f)),
@@ -119,26 +122,41 @@ public partial class MonsterView : Node3D
         ["jungle_trol"] = new("bataklik_trolu", 1.0f, "iki", new Color(0.85f, 0.75f, 0.5f)),
         ["jungle_akrep"] = new("kara_cam_akrebi", 1.0f, "bocek", new Color(1.6f, 1.9f, 0.7f)),
         ["jungle_tas_muhafiz"] = new("tas_dev", 0.8f, "iki", new Color(0.55f, 0.72f, 0.48f), Yuru: 1.79f, Kos: 3.2f),
-        ["jungle_harpi"] = new("harpi", 1.0f, "iki", new Color(0.7f, 1.15f, 1.0f)),
+        ["jungle_harpi"] = new("harpya", 1f, "iki", new Color(0.75f, 1.0f, 0.88f)),
         ["kabile_savascisi"] = new("ork_savascisi", 1.0f, "iki", new Color(0.9f, 0.75f, 0.6f)),
         ["kabile_okcusu"] = new("ork_okcusu", 1.0f, "iki", new Color(0.9f, 0.8f, 0.65f)),
         ["kabile_sefi"] = new("ork_savascisi", 1.0f, "iki", new Color(1.25f, 0.7f, 0.5f)),
         // Jungle Fat Warrior: kendi modeli (Tripo HD v3.5, iskeletli; 21.12.2026), yana biraz geniş (göbekli), boyut 3,2 ile ~6,4 m.
         ["jungle_fat_warrior"] = new("jungle_fat_warrior", 1.0f, "iki", Wide: 1.12f),
         // Animasyonlu hazır modeller (Adım 3, CC0; Canavarlar/KAYNAKLAR.md). Boyları yaml'daki "boyut" ile çarpılır.
-        ["gulyabani"] = new("kaykit/iskelet_minion", 1f, "iki", new Color(0.78f, 0.95f, 0.8f), Boy: 1.7f),
-        ["ocak_hortlagi"] = new("kaykit/iskelet_rogue", 1f, "iki", new Color(1.15f, 0.78f, 0.6f), Boy: 1.9f),
-        ["lanetli_ustabasi"] = new("kaykit/iskelet_warrior", 1f, "iki", new Color(0.95f, 0.8f, 0.75f), Boy: 1.9f),
+        ["gulyabani"] = new("gulyabani", 1f, "iki"),
+        ["ocak_hortlagi"] = new("gulyabani", 1f, "iki", new Color(0.92f, 0.68f, 0.56f)),
+        ["lanetli_ustabasi"] = new("ustabasi", 1f, "iki", Silah: "gurz_demir"),
         // Sinsi Tilki: Quaternius'un animasyonlu kurdu, küçük ve turuncuya boyalı (paketteki tilki animasyonsuz ve yan yatık).
         // Önü +Z'ye çevrilmiş .glb (tools/canavar-modelleri/kurt_glb.py); 0,6 m gerçek boydur, eski FBX'te kutu şişkin ölçülüyordu.
-        ["sinsi_tilki"] = new("quaternius/kurt", 1f, "dort", new Color(1.35f, 0.5f, 0.18f), Boy: 0.6f),
-        ["kul_yarasasi"] = new("quaternius/yarasa", 1f, "iki", new Color(0.65f, 0.55f, 0.55f), Boy: 1.2f,
-            Yol: "res://Canavarlar/quaternius/yarasa.fbx"),
-        ["ejder_yavrusu"] = new("quaternius/ejder", 1f, "dort", new Color(1.15f, 0.7f, 0.6f), Boy: 1.6f,
-            Yol: "res://Canavarlar/quaternius/ejder.fbx"),
-        ["haydut_ciragi"] = new("Rogue", 1f, "iki", null, Boy: 1.75f, Yol: "res://Karakterler/Kaynak/Rogue.fbx", Doku: true),
-        ["haydut_reisi"] = new("Rogue", 1f, "iki", new Color(1.2f, 1.05f, 0.8f), 1.15f, Boy: 1.6f,
-            Yol: "res://Karakterler/Kaynak/Rogue.fbx", Doku: true),
+        ["sinsi_tilki"] = new("tilki", 1f, "dort"),
+        ["kul_yarasasi"] = new("yarasa", 1f, "iki", new Color(0.8f, 0.76f, 0.76f)),
+        ["ejder_yavrusu"] = new("ejder_yavrusu", 1f, "iki"),
+        ["haydut_ciragi"] = new("haydut", 1f, "iki", Silah: "kilic_celik"),
+        ["haydut_reisi"] = new("haydut_reisi", 1f, "iki", Silah: "kilic_reis"),
+    };
+
+    /// Yürüme ve koşu kliplerinin dosyadaki boyda yerde aldığı yol (m/sn); tools/tripo/klip_hizi.py ölçer, klip değişince
+    /// yeniden yazılır. Koşu klibi olmayanda ikinci sayı 0. Tabloda olmayan (uçan, sürünen) yaratığın klibi hep aynı hızda oynar.
+    static readonly System.Collections.Generic.Dictionary<string, (float Yuru, float Kos)> KlipHizi = new()
+    {
+        ["agac_ruhu"] = (1.09f, 3.92f), ["ates_elementali"] = (1.11f, 4.02f), ["ates_semenderi"] = (0.91f, 0.00f),
+        ["bataklik_kurbagasi"] = (0.56f, 0.00f), ["bataklik_trolu"] = (1.43f, 5.18f), ["boz_ayi"] = (1.57f, 5.04f),
+        ["boz_kurt"] = (0.61f, 6.74f), ["cadi"] = (0.90f, 3.20f), ["curuk_zombi"] = (0.77f, 2.77f),
+        ["demir_tulpar"] = (0.62f, 8.23f), ["dev_orumcek"] = (1.25f, 0.00f), ["goblin"] = (0.80f, 2.88f),
+        ["gulyabani"] = (1.17f, 4.32f), ["haydut"] = (1.18f, 4.28f), ["haydut_reisi"] = (1.27f, 4.59f),
+        ["iblis"] = (0.98f, 3.53f), ["jungle_fat_warrior"] = (1.05f, 3.78f), ["kanatli_iblis"] = (0.83f, 2.98f),
+        ["kara_cam_akrebi"] = (1.14f, 0.00f), ["kara_cam_muhafiz"] = (1.20f, 4.34f), ["kertenkele"] = (1.17f, 4.17f),
+        ["kor_sovalyesi"] = (1.26f, 4.54f), ["kukurt_bocegi"] = (1.27f, 0.00f), ["kul_ejderi"] = (1.11f, 6.18f),
+        ["lav_titani"] = (1.44f, 5.21f), ["ogre"] = (1.47f, 5.33f), ["ork_buyucusu"] = (0.78f, 2.83f),
+        ["ork_okcusu"] = (1.06f, 3.84f), ["ork_savascisi"] = (1.21f, 4.37f), ["tas_golem"] = (1.08f, 3.91f),
+        ["tavsan"] = (1.57f, 0.00f), ["tepegoz"] = (1.33f, 4.82f), ["tilki"] = (0.53f, 3.20f), ["ustabasi"] = (1.26f, 4.55f),
+        ["yaban_domuzu"] = (0.85f, 5.73f),
     };
 
     /// Animasyon adı eşleme tablosu: hangi paketin hangi adı hangi harekete karşılık gelir. "Armature|Idle" gibi
@@ -150,6 +168,7 @@ public partial class MonsterView : Node3D
         ("run", new[] { "run", "running_a", "running", "gallop", "run_forward", "kos" }),
         ("attack", new[] { "attack", "1h_melee_attack_chop", "dagger_attack", "unarmed_melee_attack_punch_a", "bite_front",
             "bite", "punch", "sword_attack", "headbutt", "kick", "attack_1", "saldiri", "slash", "chop", "cast_a_spell", "box_01" }),
+        ("attack2", new[] { "attack2" }),   // ikinci vuruş (olum_aktar.py HEPSI): saldırılar tekdüze olmasın
         ("hit", new[] { "hit", "hit_a", "hitreact", "hit_reaction", "recievehit", "receivehit", "hitrecieve", "damage", "darbe", "hit_to_body_01" }),
         ("death", new[] { "death", "death_a", "die", "dead", "dying", "olum" }),
     };
@@ -249,8 +268,8 @@ public partial class MonsterView : Node3D
         _anim = null;
         _roller.Clear();
         _loco = null;
-        _yuru = info.Yuru;
-        _kos = info.Kos;
+        _silah = _silahBag = null;
+        (_yuru, _kos) = info.Yuru > 0 ? (info.Yuru, info.Kos) : KlipHizi.GetValueOrDefault(info.File);
         _sonYerVar = false;
         var mixamo = def != null ? MixamoYukle(info.File) : null;
         if (def != null && (mixamo != null || LoadModel(info.Yol ?? info.File) is PackedScene))
@@ -278,7 +297,8 @@ public partial class MonsterView : Node3D
             _len = Mathf.Max(box.Size.Z, box.Size.X) * k * _wide;
             _kind = info.Kind;
             GozleriBagla(m);
-            AnimHazirla(m);
+            AnimHazirla(m, info.Atak);
+            if (info.Silah != null) SilahTak(m, info.Silah);
             // Kanat ve kuyruk gölgeyi büyütmesin diye boy da hesaba girer.
             if (def != null) TemasGolgesi.Kur(this, Mathf.Clamp(Mathf.Min(_len * 0.55f, Height * 0.6f + 0.25f), 0.35f, 3f), 0.55f);
             return;
@@ -534,7 +554,7 @@ public partial class MonsterView : Node3D
 
     /// Modelin AnimationPlayer'ı varsa animasyonları rollere (bekle, yürü, koş, saldırı, darbe, ölüm) eşler.
     /// Beklemesi ya da yürümesi olmayan modelde hareket kodla verilmeye devam eder.
-    void AnimHazirla(Node m)
+    void AnimHazirla(Node m, string atak = null)
     {
         var ap = Bul<AnimationPlayer>(m);
         if (ap == null) return;
@@ -553,6 +573,7 @@ public partial class MonsterView : Node3D
         foreach (var (rol, liste) in AnimAdlari)
             foreach (var a in liste)
                 if (adlar.TryGetValue(a, out var tam)) { _roller[rol] = tam; break; }
+        if (atak != null && adlar.TryGetValue(atak, out var ozel)) { _roller["attack"] = ozel; _roller.Remove("attack2"); }
         if (!_roller.ContainsKey("walk") && _roller.TryGetValue("run", out var r)) _roller["walk"] = r;
         // Uçan yaratıkta (yarasa, ejder) ayrı bekleme yok: havada kanat çırpması hem bekleme hem yürüme.
         // Tripo'nun dört/altı/sekiz ayaklı hazır klibi yalnız yürüme (canavar_klip.py artık bekleme de yazıyor; bu yedek):
@@ -566,13 +587,106 @@ public partial class MonsterView : Node3D
                 an.LoopMode = Animation.LoopModeEnum.Linear;
                 KaymayiAl(an);
             }
-        foreach (var rol in new[] { "attack", "hit", "death" })
+        foreach (var rol in new[] { "attack", "attack2", "hit", "death" })
             if (_roller.TryGetValue(rol, out var ad) && ap.GetAnimation(ad) is Animation an)
                 an.LoopMode = Animation.LoopModeEnum.None;
         _anim = ap;
         _anim.Play(_roller["idle"]);
         _anim.Seek(GD.Randf() * 0.8f, true);   // sürüdekiler aynı anda kıpırdamasın
         _loco = "idle";
+    }
+
+    /// Silahların gerçek boyu (m; yaratık 1,8 m iken) ve elin tuttuğu yer (kabzadan itibaren boyun oranı).
+    static readonly System.Collections.Generic.Dictionary<string, (float Boy, float Tutus)> SilahBoyu = new()
+    {
+        ["kilic_celik"] = (0.9f, 0.1f), ["kilic_reis"] = (0.95f, 0.1f), ["kilic_kertenkele"] = (0.9f, 0.1f),
+        ["gurz_demir"] = (0.68f, 0.18f), ["topuz_dal"] = (0.75f, 0.15f), ["balta_demir"] = (0.8f, 0.2f),
+        ["yay_egitim"] = (1.3f, 0.5f), ["asa_totem"] = (1.45f, 0.45f),
+    };
+
+    /// Yaratığın eline silah takar. Tripo iskeletlerinde el kemiğinin eksenleri modelden modele değişir; bu yüzden yön
+    /// parmaklardan bulunur: kabza serçe parmaktan işaret parmağına uzanır, avucun ortasından geçer. Yay sol eldedir.
+    void SilahTak(Node3D m, string ad)
+    {
+        var sk = Bul<Skeleton3D>(m);
+        if (sk == null || LoadModel("Silah/" + ad) is not PackedScene ps) return;
+        bool yay = ad.StartsWith("yay");
+        string y = yay ? "L_" : "R_";
+        int el = sk.FindBone(y + "Hand"), isaret = sk.FindBone(y + "Index1"), serce = sk.FindBone(y + "Pinky1"), orta = sk.FindBone(y + "Mid1");
+        if (el < 0 || isaret < 0 || serce < 0 || orta < 0) return;
+        Vector3 Yer(int b) => sk.GetBoneGlobalRest(b).Origin;
+        var elYeri = Yer(orta).Lerp(Yer(el), 0.25f);
+        var parmak = (Yer(orta) - Yer(el)).Normalized();
+        var kabza = Yer(isaret) - Yer(serce);
+        kabza = (kabza - parmak * kabza.Dot(parmak)).Normalized();
+        var avuc = kabza.Cross(parmak).Normalized() * (yay ? -1f : 1f);   // avuç içinin baktığı yön
+        // Kol sarkarken silah dümdüz ileri uzanmasın, ucu öne aşağı baksın: kabza bilekten parmaklara doğru yatık durur.
+        if (!yay) (kabza, parmak) = (kabza.Rotated(avuc, 0.55f), parmak.Rotated(avuc, 0.55f));
+        // İskeletin birimi modelden modele değişir: boylar modelin dünya boyundan geri hesaplanır.
+        float olcek = 1f;
+        for (Node3D n = sk; n != null && n != m.GetParent(); n = n.GetParent() as Node3D) olcek *= n.Scale.Y;
+        var (boy, tutus) = SilahBoyu.GetValueOrDefault(ad, (1f, 0.12f));
+        float kemikBoy = Bounds(m).Size.Y / Mathf.Max(olcek, 1e-4f);     // iskelet biriminde yaratığın boyu
+        float uzun = boy / 1.8f * kemikBoy;
+        // Silah dosyasında uzun eksen +Y, ağız ±X: ağız parmakların baktığı yöne gelir.
+        var b = new Basis(parmak, kabza, parmak.Cross(kabza)).Scaled(Vector3.One * uzun);
+        var tut = elYeri + avuc * kemikBoy * 0.016f - kabza * uzun * tutus;
+        var bag = new BoneAttachment3D { Name = "Silah", BoneName = sk.GetBoneName(el) };
+        sk.AddChild(bag);
+        var s = ps.Instantiate<Node3D>();
+        Stil.Uygula(s, Stil.Tur.Canavar);
+        // Uzakta silah birkaç piksel: ayrı çizim çağrısına değmez.
+        foreach (var g in s.FindChildren("*", "GeometryInstance3D", true, false))
+            if (g is GeometryInstance3D gi) (gi.VisibilityRangeEnd, gi.VisibilityRangeEndMargin) = (32f, 3f);
+        s.Transform = sk.GetBoneGlobalRest(el).AffineInverse() * new Transform3D(b, tut);
+        bag.AddChild(s);
+        _silah = s;
+        _silahElde = s.Transform;
+        _silahBag = bag;
+    }
+
+    Node3D _silah, _silahBag;     // eldeki silah ve bağlı olduğu el
+    Transform3D _silahElde;       // eldeki yeri (yeniden doğunca geri konur)
+    Tween _silahDus;
+
+    /// Ölünce silah elden düşüp yere yatar (elde kalırsa ceset yatarken gürz havaya dikiliyor); dirilince ele döner.
+    void SilahBirak(bool dus)
+    {
+        if (_silah == null || !IsInstanceValid(_silah) || !_silah.IsInsideTree()) return;
+        _silahDus?.Kill();
+        _silahDus = null;
+        if (!dus)
+        {
+            if (_silah.GetParent() != _silahBag) _silah.Reparent(_silahBag, false);
+            _silah.Transform = _silahElde;
+            return;
+        }
+        if (_silah.GetParent() == this) return;
+        _silah.Reparent(this);
+        var ilk = _silah.Transform;
+        var olcek = ilk.Basis.Scale;
+        var uzun = ilk.Basis.Y.Normalized();
+        uzun.Y = 0;
+        if (uzun.LengthSquared() < 0.02f) uzun = Vector3.Back;
+        uzun = uzun.Normalized();
+        // Yassı yüzü (Z) yukarı bakacak biçimde yatar; ağırlık merkezi olduğu yere düşer.
+        var yatik = new Basis(uzun.Cross(Vector3.Up), uzun, Vector3.Up);
+        var orta = ilk * new Vector3(0, 0.5f, 0);
+        orta.Y = 0.06f * olcek.Y;
+        var q0 = ilk.Basis.Orthonormalized().GetRotationQuaternion();
+        var q1 = yatik.Orthonormalized().GetRotationQuaternion();
+        var orta0 = ilk * new Vector3(0, 0.5f, 0);
+        var silah = _silah;
+        _silahDus = CreateTween();
+        _silahDus.TweenInterval(0.45);
+        _silahDus.TweenMethod(Callable.From((float a) =>
+        {
+            if (!IsInstanceValid(silah)) return;
+            var b = new Basis(q0.Slerp(q1, Mathf.Min(1f, a * 1.15f))).Scaled(olcek);
+            var o = orta0.Lerp(orta, a);
+            o.Y = Mathf.Lerp(orta0.Y, orta.Y, a * a);     // serbest düşüş
+            silah.Transform = new Transform3D(b, o - b * new Vector3(0, 0.5f, 0));
+        }), 0f, 1f, 0.42);
     }
 
     /// Tripo'nun hazır yürüme ve koşu klipleri kalçayı ileri taşır; canavarın yerini oyun verdiği için model önden gider,
@@ -600,14 +714,14 @@ public partial class MonsterView : Node3D
         _anim.Play(ad, karisim);
         _anim.Seek(0, true);
         // Tripo hazır klipleri uzun (slash ~5 sn): saldırı en çok 1,3 sn, darbe 0,6 sn sürsün diye hızlandırılır.
-        float uzun = (float)_anim.CurrentAnimationLength, sinir = rol == "attack" ? 1.3f : rol == "hit" ? 0.6f : 99f;
+        float uzun = (float)_anim.CurrentAnimationLength, sinir = rol is "attack" or "attack2" ? 1.4f : rol == "hit" ? 0.6f : 99f;
         _anim.SpeedScale = uzun > sinir ? uzun / sinir : 1f;
         _actionUntil = _t + uzun / _anim.SpeedScale - karisim;
         _loco = null;
         return true;
     }
 
-    bool _donuk;
+    bool _donuk, _ikinciVurus;
 
     Vector3 ItkiYerel() =>
         _itki.LengthSquared() < 1e-6f || _pose.GetParent() is not Node3D ust ? Vector3.Zero : ust.GlobalBasis.Inverse() * _itki;
@@ -616,7 +730,13 @@ public partial class MonsterView : Node3D
     public void PlayAttack()
     {
         if (_dead || _kind == "") return;
-        if (_anim != null) { if (Oynat("attack")) return; }
+        if (_anim != null)
+        {
+            // İki vuruşu olan yaratık çoğunlukla sırayla, arada bir aynısını yineleyerek saldırır.
+            if (GD.Randf() < 0.7f) _ikinciVurus = !_ikinciVurus;
+            if (_ikinciVurus && Oynat("attack2")) return;
+            if (Oynat("attack")) return;
+        }
         _attackT = 0;
     }
 
@@ -640,6 +760,7 @@ public partial class MonsterView : Node3D
     public void SetDead(bool dead)
     {
         if (_body == null) return;
+        if (dead != _dead) SilahBirak(dead);
         if (_kind == "")
         {
             _body.RotationDegrees = dead ? new Vector3(0, 0, 90) : Vector3.Zero;
@@ -675,7 +796,7 @@ public partial class MonsterView : Node3D
         if (_donuk) { _donuk = false; if (_anim != null && !_dead) _anim.Play(); }
         _itki *= Mathf.Exp(-11f * dt);
         _t += dt;
-        bool moving = (DemoWalk || GetParent() is RemoteEntity re && re.Moving) && !_dead;
+        bool moving = (DemoWalk || GetParent() is RemoteEntity re && (re.Moving || re.Kayiyor)) && !_dead;
         _walk = Mathf.MoveToward(_walk, moving ? 1f : 0f, dt * 5f);
         if (_anim != null && !_dead && _t >= _actionUntil)
         {
@@ -693,8 +814,8 @@ public partial class MonsterView : Node3D
                     _hiz = Mathf.Lerp(_hiz, d.Length() / dt, Mathf.Min(1f, dt * 6f));
                 }
                 if (DemoWalk && _hiz < 0.1f) _hiz = _yuru * _k;   // vitrinde yerinde yürür
-                if (_kos > 0 && _roller.ContainsKey("run") && _hiz > _yuru * _k * 1.4f) rol = "run";
-                hizOrani = Mathf.Clamp(_hiz / ((rol == "run" ? _kos : _yuru) * _k), 0.6f, 1.6f);
+                if (_kos > 0 && _roller.ContainsKey("run") && _hiz > _yuru * _k * (_loco == "run" ? 1.15f : 1.4f)) rol = "run";
+                hizOrani = Mathf.Clamp(_hiz / ((rol == "run" ? _kos : _yuru) * _k), 0.6f, 2.2f);
             }
             if (rol != _loco) { _anim.Play(_roller[rol], 0.2); if (_idleDur && rol == "idle") _anim.Seek(0, true); _loco = rol; }
             _anim.SpeedScale = _idleDur && rol == "idle" ? 0f : hizOrani;

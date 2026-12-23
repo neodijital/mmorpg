@@ -13,7 +13,10 @@ uniform vec4 albedo_color : source_color = vec4(1.0);
 uniform float vertex_renk = 0.0;
 uniform float alpha_scissor = 0.5;
 
+global uniform vec4 stil_oyuncu;   // kendi karakterimizin göğsü (CameraRig yazar); w = 0: kapalı
+
 varying vec3 kart_normal;   // görüş uzayında
+varying flat float seffaf;  // ağaç kamera ile karakterin arasındaysa 1'e yaklaşır
 
 void vertex() {
 	vec3 yuvarlak = vec3(VERTEX.x * 2.4, 0.25 + VERTEX.y * 0.5, 0.75);   // kart 1 birim eninde ve boyunda, kökü 0'da
@@ -25,6 +28,11 @@ void vertex() {
 		vec4(normalize(cross(INV_VIEW_MATRIX[0].xyz, vec3(0.0, 1.0, 0.0))), 0.0),
 		MODEL_MATRIX[3]);
 	kart_normal = mat3(don) * yuvarlak;
+	// Gövde karakterin önüne girince ağaç seyrelir: dövüş ağacın arkasında kalmasın. Bütün kart için tek karar (köşede).
+	vec3 kok = (VIEW_MATRIX * vec4(MODEL_MATRIX[3].xyz, 1.0)).xyz;
+	vec3 oy = (VIEW_MATRIX * vec4(stil_oyuncu.xyz, 1.0)).xyz;
+	float yan = abs(kok.x - oy.x * kok.z / min(oy.z, -0.1));
+	seffaf = stil_oyuncu.w * smoothstep(2.2, 1.2, yan) * smoothstep(0.3, 1.0, kok.z - oy.z) * step(kok.z, 0.5);
 	MODELVIEW_MATRIX = don * mat4(
 		vec4(length(MODEL_MATRIX[0].xyz), 0.0, 0.0, 0.0),
 		vec4(0.0, length(MODEL_MATRIX[1].xyz), 0.0, 0.0),
@@ -37,6 +45,7 @@ void fragment() {
 	ALBEDO = stil_renk(t.rgb * mix(vec3(1.0), COLOR.rgb, vertex_renk));
 	ALPHA = t.a;
 	ALPHA_SCISSOR_THRESHOLD = alpha_scissor;
+	if (!IN_SHADOW_PASS && seffaf > 0.0 && fract(52.9829189 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715)))) < seffaf * 0.8) discard;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;   // şart: varsayılan 0,5 ile Mobile çizicide gök ışığı bozuluyor, güneşe karşı bakınca ağaç simsiyah kalıyordu (0.148.0)
 	NORMAL = normalize(kart_normal);

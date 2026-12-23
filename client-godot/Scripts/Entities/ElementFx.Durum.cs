@@ -301,18 +301,14 @@ public static partial class ElementFx
         }
     }
 
-    /// Hilal kesik: hedefin göğsünde çapraz uzanan, hızla açılıp sönen yay; golge: arkasında mor-siyah duman.
+    /// Hilal kesik: hedefin göğsünde çapraz uzanan, bir uçtan ötekine açılıp lif lif sönen yay (Stil/efekt_kesik); golge: arkasında mor-siyah duman.
     static void Hilal(Node parent, Vector3 pos, Color c, bool kritik, bool golge)
     {
         float k = kritik ? 1.35f : 1f;
         var o = Kok(parent, pos, 0.6f, "Hilal");
-        var kol = new Node3D();
-        o.AddChild(kol);
-        var (h, m) = Pano(kol, new Vector2(1.1f, 0.7f) * k, c, BaseMaterial3D.BillboardModeEnum.Enabled, HalkaDoku());
-        h.Position = new Vector3(0, -0.15f, 0);
-        var (cizgi, cm) = Pano(kol, new Vector2(1.0f * k, 0.06f), c.Lightened(0.45f));
-        float aci = (float)GD.RandRange(-0.9, -0.4);
-        h.Rotation = cizgi.Rotation = new Vector3(0, 0, aci);
+        var (kesik, m) = GolgePano(o, "efekt_kesik", 1.5f * k, c);
+        // Çapraz kesik: yarısı sağdan sola, yarısı soldan sağa.
+        m.SetShaderParameter("aci", (float)GD.RandRange(0.35, 0.95) + (GD.Randf() < 0.5f ? 0f : Mathf.Pi / 2f));
         if (golge)
         {
             var d = Parcacik(o, N(10), 0.6f, 0.3f, c with { A = 0.6f }, new Color(0.08f, 0.05f, 0.1f, 0.4f));
@@ -333,11 +329,9 @@ public static partial class ElementFx
         p.DampingMin = p.DampingMax = 7f;
         o.Tik = (r, t) =>
         {
-            float a = Mathf.Clamp(t / 0.25f, 0f, 1f);
-            kol.Scale = new Vector3(Mathf.Lerp(0.4f, 1.15f, Mathf.Sqrt(a)), 1f, 1f);
-            m.AlbedoColor = m.AlbedoColor with { A = 0.9f * (1f - a * a) };
-            cm.AlbedoColor = cm.AlbedoColor with { A = 1f - a };
-            h.Visible = cizgi.Visible = a < 1f;
+            float a = Mathf.Clamp(t / 0.3f, 0f, 1f);
+            m.SetShaderParameter("ilerleme", a);
+            kesik.Visible = a < 1f;
         };
     }
 
@@ -346,14 +340,13 @@ public static partial class ElementFx
     {
         float k = kritik ? 1.3f : 1f;
         var o = Kok(parent, ayak + Vector3.Up * 0.06f, 0.7f, "Sok");
-        var (h, m) = Pano(o, Vector2.One * 2.2f * k, new Color(1f, 0.9f, 0.7f), BaseMaterial3D.BillboardModeEnum.Disabled, HalkaDoku());
+        var (h, m) = GolgePano(o, "efekt_dalga", 2.6f * k, TozRenk);
         h.RotationDegrees = new Vector3(-90, 0, 0);
         TozHalkasi(o, 0.4f, 12, k);
         o.Tik = (r, t) =>
         {
-            float a = Mathf.Clamp(t / 0.35f, 0f, 1f);
-            h.Scale = Vector3.One * Mathf.Lerp(0.2f, 1f, Mathf.Sqrt(a));
-            m.AlbedoColor = m.AlbedoColor with { A = 0.85f * (1f - a) };
+            float a = Mathf.Clamp(t / 0.45f, 0f, 1f);
+            m.SetShaderParameter("ilerleme", a);
             h.Visible = a < 1f;
         };
     }
@@ -361,7 +354,8 @@ public static partial class ElementFx
     /// Yerden dışa savrulan toz (r: başlangıç yarıçapı).
     static void TozHalkasi(Node3D o, float r, int n, float k)
     {
-        var p = Parcacik(o, N(n), 0.7f, 0.35f * k, TozRenk with { A = 0.7f }, TozRenk.Darkened(0.3f) with { A = 0.3f });
+        var p = Obek(Parcacik(o, N(n), 0.8f, 0.6f * k, TozRenk with { A = 0.6f }, TozRenk.Darkened(0.3f) with { A = 0.25f }), kabar: true);
+        p.Position = new Vector3(0, 0.22f * k, 0);   // öbek yere girip düz kesilmesin
         p.EmissionShape = CpuParticles3D.EmissionShapeEnum.Ring;
         p.EmissionRingAxis = Vector3.Up;
         p.EmissionRingRadius = r;
@@ -380,32 +374,16 @@ public static partial class ElementFx
     public static void YerSarsintisi(Node parent, Vector3 merkez, float yaricap)
     {
         var o = Kok(parent, merkez + Vector3.Up * 0.06f, 0.9f, "YerSarsintisi");
-        var (dalga, dm) = Pano(o, Vector2.One * yaricap * 2f, new Color(1f, 0.85f, 0.6f), BaseMaterial3D.BillboardModeEnum.Disabled, HalkaDoku());
+        var (dalga, dm) = GolgePano(o, "efekt_dalga", yaricap * 2f, TozRenk);
         dalga.RotationDegrees = new Vector3(-90, 0, 0);
-        // Çatlaklar: merkezden dışa uzanan koyu ince çizgiler.
-        var catlak = new Node3D();
-        o.AddChild(catlak);
-        var cms = new List<StandardMaterial3D>();
-        for (int i = 0; i < 7; i++)
-        {
-            var (c, cm) = Pano(catlak, new Vector2(0.08f, yaricap * 0.8f), new Color(0.2f, 0.12f, 0.06f, 0.85f),
-                BaseMaterial3D.BillboardModeEnum.Disabled);
-            cm.BlendMode = BaseMaterial3D.BlendModeEnum.Mix;
-            float a = i * Mathf.Tau / 7f + (float)GD.RandRange(-0.2, 0.2);
-            c.Rotation = new Vector3(-Mathf.Pi / 2, a, 0);
-            c.Position = new Vector3(Mathf.Sin(a), 0.01f, Mathf.Cos(a)) * yaricap * 0.45f;
-            cms.Add(cm);
-        }
+        // Çatlaklar: araziye yapışık daire üstünde (GroundDisc.Tur 3), merkezden dışa kırılarak uzanır.
+        Halka(parent, merkez, yaricap, new Color(0.2f, 0.12f, 0.06f), 1.6f, tur: 3);
         TozHalkasi(o, 0.8f, 20, 1.3f);
         o.Tik = (r, t) =>
         {
-            float a = Mathf.Clamp(t / 0.4f, 0f, 1f);
-            dalga.Scale = Vector3.One * Mathf.Lerp(0.15f, 1f, Mathf.Sqrt(a));
-            dm.AlbedoColor = dm.AlbedoColor with { A = 0.8f * (1f - a) };
+            float a = Mathf.Clamp(t / 0.55f, 0f, 1f);
+            dm.SetShaderParameter("ilerleme", a);
             dalga.Visible = a < 1f;
-            catlak.Scale = Vector3.One * Mathf.Clamp(t / 0.12f, 0f, 1f);
-            float b = Mathf.Clamp((t - 0.45f) / 0.4f, 0f, 1f);
-            foreach (var cm in cms) cm.AlbedoColor = cm.AlbedoColor with { A = 0.85f * (1f - b) };
         };
     }
 
@@ -414,7 +392,7 @@ public static partial class ElementFx
     {
         if (!GodotObject.IsInstanceValid(hedef)) return;
         var o = Kok(hedef, new Vector3(0, boy - 0.1f, 0), 1.1f, "TozBulutu", topLevel: false);
-        var p = Parcacik(o, N(16), 0.9f, 0.4f, TozRenk with { A = 0.75f }, TozRenk.Darkened(0.2f) with { A = 0.3f }, yerel: true);
+        var p = Obek(Parcacik(o, N(16), 0.9f, 0.55f, TozRenk with { A = 0.75f }, TozRenk.Darkened(0.2f) with { A = 0.3f }, yerel: true), kabar: true);
         p.EmissionShape = CpuParticles3D.EmissionShapeEnum.Sphere;
         p.EmissionSphereRadius = 0.15f;
         p.Spread = 180f;

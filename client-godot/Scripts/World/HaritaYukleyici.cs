@@ -123,6 +123,7 @@ public partial class WorldBuilder
             WorldView.Instance?.Uyandir();
             StilOrtam.Instance?.HemenGec();
             GameUI.Instance?.Yukleme.Ilerle(1f);
+            ElementFx.Isindir(GetViewport().GetCamera3D());
             await Kare(3);   // ilk kareler (gölgelendirici, doku aktarımı) ekran kapalıyken çizilsin
             GD.Print($"[Harita] {m.Id} yüklendi: {saat.ElapsedMilliseconds} ms (boşaltma {bos}, okuma {oku - bos}, kurulum {kur - oku}, ilk kareler {saat.ElapsedMilliseconds - kur})");
         }

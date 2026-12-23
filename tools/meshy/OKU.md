@@ -44,6 +44,13 @@ elf sağlıkçı, Kâhya ve Demirci böyle yapıldı.
 Deri ağırlıkları: Meshy modelleri kopuk parçalardan oluşur, bone heat doğrudan çalışmaz; betik kapalı bir vekil (voxel remesh)
 üzerinde bone heat hesaplar, en yakın yüzeyden modele aktarır; vekilde olmayan ince yerler (kol, pelerin) kemiğe uzaklıkla ağırlık alır.
 
+### Şehir NPC'leri (`eklem_tahmin.py` + `../tripo/npc_bekleme.py`)
+
+T-pozunda üretilen NPC'de eklemler elle yazılmaz: `python eklem_tahmin.py statik.glb eklemler/npc_x.json <boyun_z> [baş tepesi] [etek_z]`,
+sonra `iskelet_aktar.py -- ../../client-godot/Karakterler/savasci_insan.glb statik.glb eklemler/npc_x.json x.glb Idle 0`. En son
+`python ../tripo/npc_bekleme.py ../../client-godot/NPC x:tuccar[:ayna]` savaş duruşu yerine sakin bekleme (`Idle`) ve oyuncu
+yaklaşınca oynayan selamı (`Selam`) yazar; kaynak klipler `mixamo/npc` içindedir.
+
 ## Tripo3D karakterleri (`tripo_karakter.py`)
 
 Tripo'dan inen karakter FBX'i 50 bin üçgen, 1 birim boyda ve dokular yanındaki `.fbm` klasöründe gelir; modelin elinde

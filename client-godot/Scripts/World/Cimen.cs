@@ -3,7 +3,7 @@
 //   - Parça başına bir MultiMesh (bir çizim çağrısı); kameranın görmediği parça çizilmez. Doku ve saydamlık yok.
 //   - Uzağa doğru seyrelir: tutamların sırası var, uzaktaki parçada yalnız ilk sıradakiler çizilir (Doga/cimen.gdshader).
 //   - Sıklık, mesafe ve yaprak ayrıntısı grafik kademesinden (GraphicsQuality), renk ve bölge payı
-//     Stil/bolge_paletleri.json → cimen'den gelir; orada yazılmayan bölgede (Kanyon, Kül, Er Meydanı) çimen yok.
+//     Stil/bolge_paletleri.json → cimen'den gelir; orada yazılmayan bölgede (Er Meydanı) çimen yok.
 //   - Bitmediği yerler: yol, su, kaya, dik yamaç, şehir, kamp, geçit (WorldBuilder haritayı kurarken Kaydet ile verir).
 // Tutamların yeri arka planda hesaplanır, ana iş parçacığı yalnız hazır listeyi MultiMesh'e yazar.
 
@@ -263,6 +263,8 @@ public partial class Cimen : Node3D
             // Pay hem sıklığı hem boyu azaltır: çimen yola ve kayaya doğru kısalıp biter.
             if (pay <= 0.05f || r1 > pay * 1.4f) continue;
             float obek = Nature.NoiseAt(p, 0.09f, 0.13f);
+            // Seyrek bölgede (Kanyon, Kül) eşit serpilmez, öbek öbek biter.
+            if (t.Siklik < 0.5f && r2 > Mathf.SmoothStep(0.42f, 0.68f, obek)) continue;
             float s = Mathf.Lerp(0.55f, 1.25f, obek) * (0.8f + 0.4f * r2) * Mathf.Lerp(0.45f, 1f, pay) * t.Boy;
             var b = new Basis(Vector3.Up, don).Scaled(new Vector3(s, s, s));
             float y = a.Arazi.SurfaceLocal(p.X - a.Arazi.OffX, p.Y) - 0.02f;

@@ -23,8 +23,8 @@ public static class Bazaar
         var paving = new ShaderMaterial { Shader = GD.Load<Shader>("res://Doga/doseme.gdshader") };
         paving.SetShaderParameter("albedo_tex", Nature.Tex("pavingstones009.jpg"));
         paving.SetShaderParameter("nor_tex", Nature.Tex("pavingstones009_nor.jpg"));
-        paving.SetShaderParameter("tint", new Color(0.78f, 0.68f, 0.56f));
-        paving.SetShaderParameter("uv_scale", new Vector2((w + 6) / 4f, (d + 6) / 4f));
+        paving.SetShaderParameter("tint", new Color(0.70f, 0.72f, 0.78f));
+        paving.SetShaderParameter("uv_scale", new Vector2((w + 6) / 2.8f, (d + 6) / 2.8f));
         root.AddChild(new MeshInstance3D
         {
             Name = "Doseme",
