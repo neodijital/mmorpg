@@ -29,6 +29,7 @@ type Dovus struct {
 	DayaniklilikZirhCarpan float64 `yaml:"dayaniklilik_zirh_carpani"`
 	RastgeleSapma          float64 `yaml:"rastgele_sapma"`
 	ZirhEtkisi             float64 `yaml:"zirh_etkisi"`
+	NormalVurusOrani       float64 `yaml:"normal_vurus_orani"` // oyuncunun normal vuruşu (R), skill'siz
 	EnAzHasarOrani         float64 `yaml:"en_az_hasar_orani"`
 	KritikTaban            float64 `yaml:"kritik_taban"`
 	KritikCeviklikBasina   float64 `yaml:"kritik_ceviklik_basina"`
@@ -2313,6 +2314,9 @@ func Load(dir string) (*Data, error) {
 	}
 	if a := g.PvP.IyilestirmeAzalmasi; g.PvP.HasarCarpani < 0 || g.PvP.IyilestirmeCarpani < 0 || a.BaslangicDk < 0 || a.DakikaBasina < 0 {
 		bad("genel.yaml: pvp.hasar_carpani, pvp.iyilestirme_carpani ve pvp.iyilestirme_azalmasi eksi olamaz")
+	}
+	if g.Dovus.NormalVurusOrani <= 0 {
+		bad("genel.yaml: dovus: normal_vurus_orani 0'dan büyük olmalı")
 	}
 	if g.Dovus.BuyuCarpani <= 0 || g.Dovus.DirencOlcegi <= 0 {
 		bad("genel.yaml: dovus.buyu_carpani ve dovus.direnc_olcegi 0'dan büyük olmalı")

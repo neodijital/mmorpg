@@ -449,6 +449,14 @@ func (w *World) attackInterval(p *Player) float64 {
 	return w.data.Classes[p.Class].SaldiriAraligi
 }
 
+// normalHitMul: normal vuruşun (R) hasar oranı (genel.yaml → dovus.normal_vurus_orani); düello maçı ayrı dengelendi: 1.
+func (w *World) normalHitMul(p *Player) float64 {
+	if p.duel != nil {
+		return 1
+	}
+	return w.data.Genel.Dovus.NormalVurusOrani
+}
+
 func (w *World) attackRange(p *Player, base float64, f foe) float32 {
 	return float32(base+w.data.Genel.Dovus.MenzilPayi) + f.radius()
 }
@@ -477,7 +485,8 @@ func (w *World) updatePlayerCombat(p *Player, now time.Time) {
 			p.nextAttack = now.Add(time.Duration(w.attackInterval(p) * float64(time.Second)))
 			p.lastCombat = now
 			w.breakInvisibility(p)
-			amount, kind := rollHit(w.data, w.rng, p.fighter(), f.fighter(), 1, 0, "")
+			k := w.normalHitMul(p)
+			amount, kind := rollHitZ(w.data, w.rng, p.fighter(), f.fighter(), k, 0, "", k)
 			amount = w.pvpScale(f, amount)
 			if p.duel == nil && w.activeWeapon(p).IsBow() {
 				w.emitArrow(p, "", t.X, t.Z, t.ID)

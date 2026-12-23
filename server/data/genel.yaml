@@ -8,6 +8,10 @@ dovus:
   # Hasar = Saldırı × skill çarpanı × rastgele(1 - sapma, 1 + sapma) − Zırh × zirh_etkisi
   rastgele_sapma: 0.10
   zirh_etkisi: 0.5
+  # Saldır butonunun kendiliğinden yaptığı normal vuruşun (R) hasar oranı (Yavuz isteği 24.12.2026, önce 1: skill'ler
+  # kadar vuruyordu). Zırhın düşen payı da aynı oranda azalır, yani her hedefte eski hasarın tam %60'ı. Canavarların
+  # vuruşuna, skill'lere, düello maçına ve kale kapısına işlemez. 1: eskisi gibi.
+  normal_vurus_orani: 0.6
   # Hasar en az saldırının bu kadarı olur (0.15 = %15)
   en_az_hasar_orani: 0.15
   # Kritik şansı = kritik_taban + Çeviklik × kritik_ceviklik_basina (en fazla kritik_en_fazla)
