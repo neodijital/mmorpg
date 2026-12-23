@@ -312,27 +312,27 @@ func TestControlDiminishingCategories(t *testing.T) {
 	}
 }
 
-// Buz Kafesi yer hedefli: kendinden 14 m'ye kadar uzaktaki bir noktaya konur.
+// Buz Kafesi yer hedefli: kendinden 25 m'ye kadar uzaktaki bir noktaya konur.
 func TestIceCageGroundRange(t *testing.T) {
 	w := detPvPWorld()
 	mage := fighterOf(t, w, 1, "Buyucu", 1, pb.CharacterClass_CLASS_MAGE, 100, 100)
 	sk := w.data.Skills["buz_kafesi"]
-	if sk.Alan != gamedata.AreaGround || sk.Menzil != 14 || sk.Yaricap != 6 || sk.Bekleme != 30 {
-		t.Fatalf("Buz Kafesi: yer hedefli, menzil 14, yarıçap 6, bekleme 30 olmalı: %+v", sk)
+	if sk.Alan != gamedata.AreaGround || sk.Menzil != 25 || sk.Yaricap != 6 || sk.Bekleme != 30 {
+		t.Fatalf("Buz Kafesi: yer hedefli, menzil 25, yarıçap 6, bekleme 30 olmalı: %+v", sk)
 	}
-	enemy := fighterOf(t, w, 2, "Elif", 2, pb.CharacterClass_CLASS_WARRIOR, 114, 100)
+	enemy := fighterOf(t, w, 2, "Elif", 2, pb.CharacterClass_CLASS_WARRIOR, 125, 100)
 	clear(mage.cooldowns)
 	mage.gcdUntil = time.Time{}
-	w.handleUseSkill(mage, &pb.UseSkillRequest{SkillId: "buz_kafesi", Point: &pb.Vec2{X: 114, Z: 100}})
+	w.handleUseSkill(mage, &pb.UseSkillRequest{SkillId: "buz_kafesi", Point: &pb.Vec2{X: 125, Z: 100}})
 	if !enemy.fx.has(gamedata.FxRoot, time.Now()) {
-		t.Fatal("14 m'deki noktaya kafes konmalı")
+		t.Fatal("25 m'deki noktaya kafes konmalı")
 	}
-	far := fighterOf(t, w, 3, "Uzak", 2, pb.CharacterClass_CLASS_WARRIOR, 100, 117)
+	far := fighterOf(t, w, 3, "Uzak", 2, pb.CharacterClass_CLASS_WARRIOR, 100, 128)
 	clear(mage.cooldowns)
 	mage.gcdUntil = time.Time{}
-	w.handleUseSkill(mage, &pb.UseSkillRequest{SkillId: "buz_kafesi", Point: &pb.Vec2{X: 100, Z: 117}})
+	w.handleUseSkill(mage, &pb.UseSkillRequest{SkillId: "buz_kafesi", Point: &pb.Vec2{X: 100, Z: 128}})
 	if far.fx.has(gamedata.FxRoot, time.Now()) || !mage.cooldowns["buz_kafesi"].IsZero() {
-		t.Fatal("17 m'deki nokta menzil dışı olmalı")
+		t.Fatal("28 m'deki nokta menzil dışı olmalı")
 	}
 }
 
