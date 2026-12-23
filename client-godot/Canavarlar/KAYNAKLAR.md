@@ -27,7 +27,7 @@ Modelin içinde `AnimationPlayer` varsa `MonsterView` hareketleri onunla oynatı
 paketlerin farklı animasyon adları `MonsterView.AnimAdlari` tablosuyla eşlenir. Animasyonu olmayan modeller eskisi gibi
 kodla oynar. Görmek için `--oto-test --canavarlar3`.
 
-0.164.0'da KayKit ve Quaternius modelleri (iskeletler, yarasa, ejder, kurt, Rogue haydut) oyundan çıkarıldı; yerlerine bu belgenin
+0.166.0'da KayKit ve Quaternius modelleri (iskeletler, yarasa, ejder, kurt, Rogue haydut) oyundan çıkarıldı; yerlerine bu belgenin
 sonundaki Tripo modelleri geldi. Eski dosyalar git geçmişinde.
 
 ## En çok görülen 10 canavar (bölgelerdeki doğma noktası sayısına göre; 17.12.2026 durumu)
@@ -210,7 +210,7 @@ python tools/tripo/olum_aktar.py cikti tas_dev                                  
 python tools/meshy/doku_ayrinti.py cikti/tas_dev.glb kabartma --renk=0 --harita=512 --orm=256
 ```
 
-# Gerçekçi yaratıklar, silahlar ve gerçek vuruşlar (istemci 0.164.0, 23 Aralık 2026)
+# Gerçekçi yaratıklar, silahlar ve gerçek vuruşlar (istemci 0.166.0, 23 Aralık 2026)
 
 Yavuz'un gece verdiği 1.000 kredilik izinle Tripo Studio'da metinden üretildi (HD v3.1, 120 bin üçgen): `haydut`, `haydut_reisi`,
 `gulyabani` (Hortlak, Ocak Hortlağı), `ustabasi` (Lanetli Ustabaşı), `goblin` (dört goblin), `kertenkele` (iki kertenkele), `tilki`,

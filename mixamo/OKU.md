@@ -15,5 +15,5 @@ Oyuna çevirmek: `python tools/meshy/mixamo_canavar.py` → `client-godot/Canava
 
 ## NPC'ler (`mixamo/npc/`)
 
-`tuccar.glb` ve `pazarci.fbx`: 0.164.0'a kadar oyundaki Mixamo NPC'leri. Modelleri artık kullanılmıyor, sakin bekleme klipleri bütün
+`tuccar.glb` ve `pazarci.fbx`: 0.166.0'a kadar oyundaki Mixamo NPC'leri. Modelleri artık kullanılmıyor, sakin bekleme klipleri bütün
 şehir NPC'lerine aktarılıyor: `python tools/tripo/npc_bekleme.py client-godot/NPC <ad>:tuccar[:ayna] ...`.

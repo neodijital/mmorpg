@@ -147,7 +147,7 @@ Kurallar: model ayak tabanı yerde, yüzü **+Z** yönüne bakacak; animasyon ad
 
 ### NPC modelleri (Tüccar, Hazinedar, Demirci, Tellal)
 
-Şehirdeki yedi NPC'nin de gerçekçi modeli var (Demirci Meshy, ötekiler Tripo; 0.164.0). Her dosyada `Idle` (sakin bekleme) ve
+Şehirdeki yedi NPC'nin de gerçekçi modeli var (Demirci Meshy, ötekiler Tripo; 0.166.0). Her dosyada `Idle` (sakin bekleme) ve
 `Selam` (oyuncu yaklaşınca bir kez) klibi bulunur; ikisini de `tools/tripo/npc_bekleme.py` yazar. İsim plakasında adın altında
 unvanı yazar. Oyuncu 7 metre yaklaşınca NPC ona döner ve selam verir.
 
