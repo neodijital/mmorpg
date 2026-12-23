@@ -137,7 +137,7 @@ public partial class OneriKarti : PanelContainer
     // ---------------- Yol gösteren öneriler ----------------
 
     /// Yürüyüş bundan uzunsa bineğe binmek önerilir (m).
-    const float BinekYolu = 45f;
+    const float BinekYolu = 80f;
     /// Sunucu dövüşten hemen sonra bindirmez (binekler.yaml → dovus_sonrasi_sn 5); o kadar önerme.
     const double DovusSonrasi = 6.5;
     /// Avdan yalnız takı ya da zırh için geri çağırmaya değecek Gold.
