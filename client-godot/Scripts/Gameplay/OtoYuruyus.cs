@@ -195,8 +195,8 @@ public partial class OtoYuruyus : Node
         else GameUI.Instance?.Toast(bulunamadi);
     }
 
-    /// Bu haritadaki en yakın tüccarın yeri (yoksa null).
-    public static Vector2? YakinTuccar()
+    /// Bu haritadaki en yakın tüccarın yeri (yoksa null). silahli: yalnız iksir satanlar sayılmaz.
+    public static Vector2? YakinTuccar(bool silahli = false)
     {
         var burasi = Burasi();
         if (burasi == null) return null;
@@ -204,6 +204,7 @@ public partial class OtoYuruyus : Node
         Vector2? en = null;
         foreach (var t in burasi.Shops)
         {
+            if (silahli && t.Types_.Count > 0 && !t.Types_.Contains("silah")) continue;   // yalnız iksir satan gezgin tüccar
             var p = new Vector2(t.Pos.X, t.Pos.Z);
             if (en == null || ben.DistanceTo(p) < ben.DistanceTo(en.Value)) en = p;
         }
@@ -240,10 +241,10 @@ public partial class OtoYuruyus : Node
     const string TuccarId = "tuccar";
 
     /// En yakın tüccara yürü ve dükkânını aç.
-    public void TuccaraGit()
+    public void TuccaraGit(bool silahli = false)
     {
         if (Aktif && GorevId == TuccarId) { Birak(); return; }
-        if (YakinTuccar() is not Vector2 p) return;
+        if (YakinTuccar(silahli) is not Vector2 p) return;
         Git(p, GameDB.ShopRange - 2f, () =>
         {
             RemoteEntity en = null;

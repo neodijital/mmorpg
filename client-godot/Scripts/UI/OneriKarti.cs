@@ -1,6 +1,6 @@
 // Sol tarafta, görev takipçisinin altında küçük öneri kartı: çantaya takılıdan daha iyi bir eşya girince "Tak",
 // dağıtılmamış stat puanı varken "Dağıt", çanta dolunca "Tüccar", şehirdeyken alınmamış ödül ya da kapalı kutu varsa
-// "Git", uzun yolda bineği varken "Bin". Tek dokunuşla yapılır ya da × ile kapatılır; kapatılan öneri yinelenmez.
+// "Git", Gold'u yetip takılıdan iyi olan dükkân eşyası varsa "Git", uzun yolda bineği varken "Bin". Tek dokunuşla yapılır ya da × ile kapatılır; kapatılan öneri yinelenmez.
 
 using System;
 using System.Collections.Generic;
@@ -18,12 +18,13 @@ public partial class OneriKarti : PanelContainer
     readonly HashSet<string> _kapatilan = new();
     string _anahtar = "";      // şu an gösterilen öneri
     int _puanKapali = -1;      // puan önerisi bu seviyede kapatıldı
+    int _alKapali = -1;        // dükkân önerisi bu seviyede bir kez çıktı: silah dışında yenisi söylenmez (dükkânda işaretli)
     double _sonra;
     Action _isle;
 
     static GameClient Client => NetworkManager.Instance.Client;
 
-    /// Denemeler için: gösterilen önerinin anahtarı ("esya:…", "puan", "canta", "odul", "kutu", "binek"; yoksa boş) ve düğmesi.
+    /// Denemeler için: gösterilen önerinin anahtarı ("esya:…", "puan", "canta", "al:…", "odul", "kutu", "binek"; yoksa boş) ve düğmesi.
     public string Anahtar => Visible ? _anahtar : "";
     public Button Dugme => _yap;
 
@@ -60,7 +61,7 @@ public partial class OneriKarti : PanelContainer
     public void Sifirla()
     {
         _kapatilan.Clear();
-        _puanKapali = -1;
+        _puanKapali = _alKapali = -1;
         Visible = false;
         _anahtar = "";
     }
@@ -78,6 +79,7 @@ public partial class OneriKarti : PanelContainer
     {
         if (_anahtar == "puan") _puanKapali = Client.Me?.Level ?? 0;
         else if (_anahtar != "") _kapatilan.Add(_anahtar);
+        if (_anahtar.StartsWith("al:")) _alKapali = Client.Me?.Level ?? 0;
         Visible = false;
         _anahtar = "";
         _sonra = 0.6;   // sunucunun cevabı gelsin
@@ -162,14 +164,23 @@ public partial class OneriKarti : PanelContainer
         if (inv != null && inv.Size > 0 && inv.Items.Count >= inv.Size)
         {
             if (OtoYuruyus.YakinTuccar() != null && !(PlayerCombat.Instance?.NearNpc("tuccar") ?? false) &&
-                Goster("canta", "Çantan doldu", "Fazlasını tüccara sat", "Git", y.TuccaraGit)) return true;
+                Goster("canta", "Çantan doldu", "Fazlasını tüccara sat", "Git", () => y.TuccaraGit())) return true;
         }
         else _kapatilan.Remove("canta");   // yer açıldı: bir daha dolunca yine söylenir
 
-        // Kalan öneriler yalnız şehirde; "Kâhya ile Tanış" bitmeden görev takipçisi zaten oraya götürür.
         var lp = LocalPlayer.Instance;
         var harita = lp == null ? null : GameDB.MapAt(lp.Position.X, lp.Position.Z);
-        if (harita?.City == null || new Vector2(lp.Position.X, lp.Position.Z).DistanceTo(new Vector2(harita.City.X, harita.City.Z)) > harita.CityRadius) return false;
+        bool sehirde = harita?.City != null && new Vector2(lp.Position.X, lp.Position.Z).DistanceTo(new Vector2(harita.City.X, harita.City.Z)) <= harita.CityRadius;
+        // Şehir turu ve ilk ödül bölünmesin: 3. seviyeden sonra. Şehir dışındayken yalnız silah için geri çağırılır.
+        if (me.Level >= 3 && (Client.Rewards?.LoginClaimed ?? false) && inv != null && inv.Items.Count < inv.Size && OtoYuruyus.YakinTuccar(silahli: true) != null && !(PlayerCombat.Instance?.NearNpc("tuccar") ?? false) &&
+            DukkandaIyi(inv, me.Gold, !sehirde || _alKapali == me.Level, out var eski) is { } al)
+        {
+            string id = al.Id;
+            if (Goster("al:" + id, $"Tüccarda: {al.Name}", Fark(al, 0, eski), "Git", () => { ShopWindow.Onerilen = id; y.TuccaraGit(silahli: true); })) return true;
+        }
+
+        // Kalan öneriler yalnız şehirde; "Kâhya ile Tanış" bitmeden görev takipçisi zaten oraya götürür.
+        if (!sehirde) return false;
         var od = Client.Rewards;
         if (od == null) return false;
         foreach (var q in od.MapQuests)
@@ -230,23 +241,48 @@ public partial class OneriKarti : PanelContainer
         foreach (var s in inv.Items)
         {
             var it = GameDB.Item(s.ItemId);
-            if (it == null || it.EquipSlot == EquipSlot.EquipNone || !Takabilir(it) || _kapatilan.Contains($"esya:{s.ItemId}+{s.Plus}")) continue;
-            // Bütün yuvalar doluysa sunucu ilkinin yerine takar (yüzük ve küpe ikişer): onunla karşılaştır.
-            var (bos, takili) = GameDB.WornFor(it, inv);
-            if (!bos)
-                foreach (var e in inv.Equipped)
-                    if (e.Slot == GameDB.SameSlots(it.EquipSlot)[0]) takili = e;
-            var w = takili != null && !bos ? GameDB.Item(takili.ItemId) : null;
-            if (w != null)
-            {
-                if (it.Type == "silah" && (w.WeaponKind != it.WeaponKind || w.ReqStat != it.ReqStat)) continue;
-                if (Dusuyor(it, s.Plus, w, takili.Plus)) continue;
-            }
-            int fark = Puan(it, s.Plus) - Puan(w, w != null ? takili.Plus : 0);
+            if (it == null || _kapatilan.Contains($"esya:{s.ItemId}+{s.Plus}")) continue;
+            int fark = Fayda(it, s.Plus, inv, out var takili);
             if (fark <= enFark) continue;
-            (en, enFark, yerine) = (s, fark, w != null ? takili : null);
+            (en, enFark, yerine) = (s, fark, takili);
         }
         return en != null;
+    }
+
+    /// Eşyayı takmak ne kadar kazandırır (0: takılamaz ya da takılıdan iyi değil). yerine: çıkacak eşya, yuva boşsa null.
+    public static int Fayda(ItemDef it, int plus, InventoryState inv, out EquippedItem yerine)
+    {
+        yerine = null;
+        if (it == null || inv == null || it.EquipSlot == EquipSlot.EquipNone || !Takabilir(it)) return 0;
+        // Bütün yuvalar doluysa sunucu ilkinin yerine takar (yüzük ve küpe ikişer): onunla karşılaştır.
+        var (bos, takili) = GameDB.WornFor(it, inv);
+        if (!bos)
+            foreach (var e in inv.Equipped)
+                if (e.Slot == GameDB.SameSlots(it.EquipSlot)[0]) takili = e;
+        var w = takili != null && !bos ? GameDB.Item(takili.ItemId) : null;
+        if (w != null)
+        {
+            if (it.Type == "silah" && (w.WeaponKind != it.WeaponKind || w.ReqStat != it.ReqStat)) return 0;
+            if (Dusuyor(it, plus, w, takili.Plus)) return 0;
+            yerine = takili;
+        }
+        return Math.Max(0, Puan(it, plus) - Puan(w, w != null ? takili.Plus : 0));
+    }
+
+    /// Tüccarın sattığı, Gold'un yettiği ve takılıdan en çok kazandıran eşya (yoksa null).
+    ItemDef DukkandaIyi(InventoryState inv, long gold, bool yalnizSilah, out EquippedItem yerine)
+    {
+        yerine = null;
+        ItemDef en = null;
+        int enFark = 0;
+        foreach (var id in GameDB.ShopItems)
+        {
+            var it = GameDB.Item(id);
+            if (it == null || it.Price <= 0 || it.Price > gold || _kapatilan.Contains("al:" + id) || (yalnizSilah && it.Type != "silah")) continue;
+            int fark = Fayda(it, 0, inv, out var y);
+            if (fark > enFark) (en, enFark, yerine) = (it, fark, y);
+        }
+        return en;
     }
 
     static bool Dusuyor(ItemDef n, int np, ItemDef o, int op)

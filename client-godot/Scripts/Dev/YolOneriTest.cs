@@ -28,7 +28,7 @@ public partial class DevAutomation
             if (!oneri.Anahtar.StartsWith(ad)) throw new Exception($"öneri çıkmadı: {ad} (görünen: {oneri.Anahtar})");
             GD.Print($"[OTO-TEST] öneri: {ad}");
             await Wait(0.3);
-            await Shot("oneri_" + ad);
+            await Shot("oneri_" + ad.TrimEnd(':'));
         }
         void Bas() => oneri.Dugme.EmitSignal(BaseButton.SignalName.Pressed);
         async Task Var(string ne, Func<bool> acildi)
@@ -65,6 +65,16 @@ public partial class DevAutomation
         if (client.Mounts.Active == "") throw new Exception("bineğe binilmedi");
         if (!yuru.Aktif) throw new Exception("binince yürüyüş durdu");
         await Var("Tüccar", () => hud.PencereAcik);
+        await Uzaklas(0, 0);
+
+        // Gold gelince: dükkândaki daha iyi eşya, varınca bilgisi açık.
+        client.SendChat(ChatChannel.ChatLocal, "/gold 5000");
+        await Oneri("al:");
+        Bas();
+        await Var("Dükkânda önerilen eşya", () => hud.Shop.Visible && hud.Popup.Visible);
+        await Wait(0.5);
+        await Shot("dukkan_onerilen");
+        hud.Popup.Visible = false;
         await Uzaklas(0, 0);
 
         client.SendChat(ChatChannel.ChatLocal, "/ver bronz_kutu 3");

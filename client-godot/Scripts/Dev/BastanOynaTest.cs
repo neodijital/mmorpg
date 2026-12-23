@@ -53,6 +53,20 @@ public partial class DevAutomation
 
             string o = hud.Oneri.Anahtar;
             if (o.StartsWith("esya") || o == "binek") { Yaz("öneri: " + o); hud.Oneri.Dugme.EmitSignal(BaseButton.SignalName.Pressed); }
+            if (o.StartsWith("al:") && !pc.Attacking)
+            {
+                Yaz("öneri: " + o);
+                hud.Oneri.Dugme.EmitSignal(BaseButton.SignalName.Pressed);
+                for (int i = 0; i < 1200 && OtoYuruyus.Instance.Aktif && !client.Me.Dead; i++) await Wait(0.1);
+                for (int i = 0; i < 50 && !hud.Popup.Visible; i++) await Wait(0.1);
+                if (!hud.Popup.Visible) { Yaz("dükkân eşyayı açmadı"); await Shot("dukkan_acilmadi"); }
+                else { client.ShopBuy(o.Substring(3), 1); Yaz("alındı: " + o.Substring(3)); }
+                await Wait(1);
+                hud.Popup.Visible = false;
+                hud.CloseWindows();
+                sonGit = 0;
+                continue;
+            }
             if (o == "odul") { client.ClaimLoginReward(); }
 
             if (hud.Kahya.Visible && !client.Rewards.LoginClaimed) { Yaz("giriş ödülü alındı"); client.ClaimLoginReward(); await Wait(1); hud.CloseWindows(); }
