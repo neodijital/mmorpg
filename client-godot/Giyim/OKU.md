@@ -177,7 +177,17 @@ işaretleri takar ve önden/yandan çeker (işaretler yalnız bu testte var).
   Kasklar `don` [0,0,90], 8000 üçgen: sağlıkçı boy 0.3; büyücü tacı boy 0.3, `kaydir` z 0.09 (saçı örtmez, `KapaliKask`'ta yok);
   savaşçı boy 0.55, `esnet` [1,0.88,0.85], `kanat` [0.105,0.55] (kabartması esnetilmemiş kopyadan pişti: `zirh_yont.py` esnemiş kaskı kaynakla eşleyemez).
 - Büyücüde bone heat `voxel` 0.02'de hiç tutmadı (eller bacağa uzuyordu), 0.012'de tuttu; `iskelet_aktar.py` artık UYARI yazar.
-- Elf seti (0.187.0): `{zirh,kask}_warie_<sınıf>_elf.glb`, 4 zırh + 4 kask (Tripo HD v3.1). `_elf` yoksa ortak model giyilir. İskelet kaynağı insanınkiyle aynı,
+- Elf seti (0.188.0): `{zirh,kask}_warie_<sınıf>_elf.glb`, 4 zırh + 4 kask (Tripo HD v3.1). `_elf` yoksa ortak model giyilir. İskelet kaynağı insanınkiyle aynı,
   eklemler `zirh_warie_<sınıf>_elf.json` (hepsi `voxel` 0.012). Doku zaten parlak gümüş: `warie_renk.py … 0 0.1`; kasklarda griye çevirme yok
   (yalnız sağlıkçı `… 1 1`, yoksa yanaklara mor benek düşer). Kask boyu savaşçı 0.33, çevik 0.3, sağlıkçı 0.31, taç 0.25 ve `kaydir` z 0.1.
 - Uzun cübbe koşuda delinirse `iskelet_aktar.py`: `etek_uyluk` (kumaş uylukla daha çok gider), `etek_baldir` (arka kumaş baldırla kalkar).
+
+## Kendi modeli olmayan kask, eldiven, çizme (0.187.0)
+- `kask_altin`, `eldiven_mithril`, `cizme_valor`... gibi 51 eşyanın .glb'si yoktur; eskiden yalnız aynı setin zırhıyla görünürdü.
+  `CharacterGear.OduncTak` parçayı setin tam zırhından (`zirh_<set>_<sınıf>_<ırk>`) keser ve ayrı parça olarak takar: her zırhla ve
+  zırhsız görünür. Ödünç kask başın tamamıdır (yüz setin modelinden gelir), karakterin kendi başı çizilmez.
+- Eldiven önkolun %40'ını, çizme baldırın %45'ini kaplar; cübbe eteği ya da bol yen varsa (`Gevsek`) yalnız el/ayak alınır.
+  Parça, giyenin bileğine kaydırılır (`OduncOturt`).
+- `MigferAltta`: miğferin alt yarısı ya da çenesi boyun kemiğine bağlı modeller. Miğfersiz giyilince yüzde parça kalıyorsa buraya ekle.
+- Yeni set eklenince `zirh_<set>` her sınıf ve ırkta varsa parçalar kendiliğinden görünür. Kontrol ve görüntü:
+  `--oto-test --odunc-parca [--parca=altin] [--zirh=mithril|yok] [--elf]` (görünmeyen parçayı "GÖRÜNMÜYOR" diye yazar).
