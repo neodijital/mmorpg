@@ -22,6 +22,9 @@ public partial class VirtualJoystick : Control
 
     Vector2 RestPos => new Vector2(Radius + 150, Size.Y - Radius - RestBottom);
 
+    /// Joystick'in duruş yeri, ekran koordinatında (ilk adım ipuçları gösterir).
+    public Rect2 DurusAlani => new(GlobalPosition + RestPos - Vector2.One * (Radius + 30), Vector2.One * (Radius + 30) * 2);
+
     public override void _Ready()
     {
         MouseFilter = MouseFilterEnum.Ignore;

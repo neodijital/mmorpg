@@ -120,7 +120,7 @@ namespace Mmo.Net
         bool _reconnecting;
 
         // Kopan oturumu kendiliğinden yeniden açmak için (yalnız bellekte; Logout siler).
-        string _kullanici, _sifre;
+        LoginRequest _giris;   // kullanıcı adı ve şifre ya da cihaz anahtarı
         long _karakter;
         /// InWorld'e yeni bir oyun oturumuyla mı gelindi (giriş ya da sunucu yeniden başlayınca kendiliğinden giriş)?
         /// Devam jetonuyla dönülünce false: karakter dünyada kalmıştı.
@@ -151,13 +151,15 @@ namespace Mmo.Net
         /// oluşturma ekranında kolayca geçer); o zaman aynı bilgilerle yeniden girilir.
         async Task<Envelope> LoginRequest(Envelope env, bool oturum)
         {
-            if (oturum && (_login == null || _login.IsClosed) && _kullanici != null)
+            if (oturum && (_login == null || _login.IsClosed) && _giris != null)
             {
-                try { await GirisYap(_kullanici, _sifre); }
-                catch (Exception)
+                try { await GirisYap(_giris); }
+                catch (Exception e)
                 {
                     _login?.Dispose();   // giriş yapılmamış açık bağlantı kalmasın
                     _login = null;
+                    // Cihaz anahtarı iptal edilmiş: beklemek düzeltmez (YenidenGir bu koda bakar).
+                    if (e is NetException { Code: ResultCode.ErrInvalidToken }) throw new NetException(ResultCode.ErrInvalidCredentials);
                     throw;
                 }
             }
@@ -171,13 +173,11 @@ namespace Mmo.Net
             }
         }
 
-        async Task GirisYap(string username, string password)
+        async Task<LoginResponse> GirisYap(LoginRequest istek)
         {
-            var r = await LoginRequest(new Envelope
-            {
-                LoginReq = new LoginRequest { Username = username, Password = password, ClientVersion = ClientVersion }
-            }, false);
+            var r = await LoginRequest(new Envelope { LoginReq = istek }, false);
             Check(r.LoginResp?.Result);
+            return r.LoginResp;
         }
 
         public async Task RegisterAsync(string username, string password)
@@ -191,10 +191,40 @@ namespace Mmo.Net
 
         public async Task LoginAsync(string username, string password)
         {
-            await GirisYap(username, password);
-            _kullanici = username;
-            _sifre = password;
+            var istek = new LoginRequest { Username = username, Password = password, ClientVersion = ClientVersion };
+            await GirisYap(istek);
+            _giris = istek;
             SetState(ClientState.LoggedIn);
+        }
+
+        /// Şifreyle giriş; cevapta "bu cihazda açık kal" anahtarı gelir (eski sunucuda boş).
+        public async Task<string> LoginRememberAsync(string username, string password)
+        {
+            var istek = new LoginRequest { Username = username, Password = password, ClientVersion = ClientVersion };
+            var r = await GirisYap(new LoginRequest(istek) { Remember = true });
+            // Kopunca yeniden giriş anahtarla olur; şifre bellekte tutulmaz.
+            _giris = r.DeviceToken == "" ? istek : new LoginRequest { DeviceToken = r.DeviceToken, ClientVersion = ClientVersion };
+            SetState(ClientState.LoggedIn);
+            return r.DeviceToken;
+        }
+
+        /// Cihaz anahtarıyla (şifresiz) giriş; hesabın kullanıcı adını verir.
+        public async Task<string> LoginWithDeviceAsync(string token)
+        {
+            var istek = new LoginRequest { DeviceToken = token, ClientVersion = ClientVersion };
+            var r = await GirisYap(istek);
+            _giris = istek;
+            SetState(ClientState.LoggedIn);
+            return r.Username;
+        }
+
+        /// Cihaz anahtarını sunucuda iptal eder (çıkış). Cevabı yok; oyuncu bekletilmez, ulaşılamazsa anahtar süresi
+        /// dolunca düşer.
+        public async Task ForgetDeviceAsync(string token)
+        {
+            using var c = await NetConnection.ConnectAsync(LoginHost, LoginPort);
+            c.Send(new Envelope { ForgetDeviceReq = new ForgetDeviceRequest { DeviceToken = token } });
+            await Task.Delay(1000);
         }
 
         public async Task<CharacterListResponse> GetCharactersAsync()
@@ -725,7 +755,7 @@ namespace Mmo.Net
         /// aynı karakterle dünyaya döner. Sunucu kapalıyken açılmasını bekler.
         async Task<bool> YenidenGir(string jeton)
         {
-            if (_kullanici == null || _karakter == 0) return false;
+            if (_giris == null || _karakter == 0) return false;
             var deadline = DateTime.UtcNow.AddSeconds(YenidenGirisSn);
             int delayMs = 1000;
             while (!Birakildi(jeton) && DateTime.UtcNow < deadline)
@@ -813,7 +843,7 @@ namespace Mmo.Net
         public void Logout()
         {
             _resumeToken = null;
-            _kullanici = _sifre = null;
+            _giris = null;
             _karakter = 0;
             CloseGame();
             _login?.Dispose();

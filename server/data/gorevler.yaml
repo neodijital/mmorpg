@@ -65,14 +65,13 @@ gorevler:
 #     varis: true             bölümün haritasına gir
 #   odul: { xp: N, gold: N }  eşya verilmez (ödül kendiliğinden verilir, çanta dolu olabilir).
 harita_gorevleri:
+  # Sıra, Kâhya'dan başlayıp şehri tek turda dolaşır (en kısa yürüyüş); değiştirince yolun boyuna da bak.
   - kod: aurelia
     bolum: "Aurelia'ya Hoş Geldin"
     harita: cayirlar
     gorevler:
       - { kod: aurelia_kahya, ad: "Kâhya ile Tanış", seviye: 1, npc: kahya, odul: { xp: 120 },
           aciklama: "Çeşmeli binanın önündeki Kâhya Theodora'yı bul. Giriş ödülünü ve günlük görevlerini her gün ondan alırsın." }
-      - { kod: aurelia_tuccar, ad: "Tüccarın Dükkânı", seviye: 1, npc: tuccar, odul: { xp: 81, gold: 500 },
-          aciklama: "Doğu kapısının yanındaki Tüccar Hermes'e uğra. İksir ve eşya buradan alınır, ganimet buraya satılır." }
       - { kod: aurelia_demirci, ad: "Demircinin Örsü", seviye: 1, npc: demirci, odul: { xp: 86 },
           aciklama: "Batıdaki Demirci Hephaistos'u bul. Eşyalarını burada yükseltirsin (+1, +2...)." }
       - { kod: aurelia_hazinedar, ad: "Hazinedarın Sandığı", seviye: 1, npc: hazinedar, odul: { xp: 120 },
@@ -81,6 +80,8 @@ harita_gorevleri:
           aciklama: "Kuzeydeki Bankacı Crassus'u ziyaret et. Bankaya koyduğunu hesabındaki üç karakter de görür." }
       - { kod: aurelia_agora, ad: "Agora Meydanı", seviye: 1, yer: agora, odul: { xp: 120 },
           aciklama: "Şehrin güneyindeki pazar meydanı Agora'ya in. Oyuncuların tezgâhları burada durur; Menü → Pazar her yerden açılır." }
+      - { kod: aurelia_tuccar, ad: "Tüccarın Dükkânı", seviye: 1, npc: tuccar, odul: { xp: 81, gold: 500 },
+          aciklama: "Doğu kapısının yanındaki Tüccar Hermes'e uğra. İksir ve eşya buradan alınır, ganimet buraya satılır." }
       - { kod: aurelia_gecit, ad: "Geçit Taşı", seviye: 1, npc: gecit, odul: { xp: 150 },
           aciklama: "Şehrin geçit taşına dokun. Diğer haritalara buradan gidilir; her haritada bir geçit taşı vardır." }
   - kod: cayirlar
@@ -88,7 +89,7 @@ harita_gorevleri:
     harita: cayirlar
     gorevler:
       - { kod: cayirlar_cayir_tavsani, ad: "Tavşan Avı", seviye: 2, canavar: cayir_tavsani, adet: 10, odul: { xp: 220 },
-          aciklama: "Şehir surlarının hemen dışındaki çayırlarda tavşanlar otlar. Canavara dokun, karakterin kendisi saldırır." }
+          aciklama: "Şehir surlarının hemen dışındaki çayırlarda tavşanlar otlar. Canavara dokunup seç, sonra Saldır düğmesine bas." }
       - { kod: cayirlar_yaban_domuzu, ad: "Tarla Bekçisi", seviye: 2, canavar: yaban_domuzu, adet: 12, odul: { xp: 370, gold: 185 },
           aciklama: "Yaban domuzları tarlaları eşiyor. Düşen sandığa dokun, içindeki Gold ve eşya senin." }
       - { kod: cayirlar_sinsi_tilki, ad: "Sinsi Tilkiler", seviye: 3, canavar: sinsi_tilki, adet: 12, odul: { xp: 440 },

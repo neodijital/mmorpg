@@ -184,6 +184,8 @@ public partial class HudScreen : UiScreen
         AddChild(NpcPrompt);
         NpcPrompt.Hidden = () => _windows.Exists(w => w.Visible);
 
+        BuildKolaylik();
+
         // Pencereler.
         Inventory = AddWindow(new InventoryWindow { Name = "Canta" });
         Stats = AddWindow(new StatsWindow { Name = "Karakter" });
@@ -334,7 +336,7 @@ public partial class HudScreen : UiScreen
 
         Client.OnPlayerState += _ => RefreshPanels();
         Client.OnInventory += _ => RefreshPanels();
-        Client.OnChest += c => Chest.Show(c);
+        Client.OnChest += SandikGeldi;
         Client.OnRewardState += OnRewards;
         Client.OnBoxOpened += OnBoxOpened;
         Client.OnServerError += OnBoxError;
@@ -374,7 +376,7 @@ public partial class HudScreen : UiScreen
         };
         Client.OnTradeState += st => { if (st != null && st.Open) TradeInvite.Visible = false; };
         Client.OnPartyState += st => PartyFrame.Set(st);
-        Client.OnGameData += _ => { _lastLevel = -1; _rewardHinted = false; EventBanner.Visible = false; EventJoin.Clear(); Ticker.Clear(); PartyInvite.Visible = false; TradeInvite.Visible = false; ClanInvite.Visible = false; FriendInvite.Visible = false; };
+        Client.OnGameData += _ => { _lastLevel = -1; _rewardHinted = false; Oneri.Sifirla(); EventBanner.Visible = false; EventJoin.Clear(); Ticker.Clear(); PartyInvite.Visible = false; TradeInvite.Visible = false; ClanInvite.Visible = false; FriendInvite.Visible = false; };
     }
 
     public override void _Notification(int what)
@@ -427,7 +429,7 @@ public partial class HudScreen : UiScreen
         iv.AddChild(line);
         _gold = UiKit.Label(line, "", UiTheme.FontSmall - 10, HudArt.Gold);
         _gold.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        _ping = UiKit.Label(line, "", UiTheme.FontSmall - 12, UiTheme.TextDim, HorizontalAlignment.Right);
+        _ping = UiKit.Label(line, "", UiTheme.FontSmall - 8, UiTheme.TextDim, HorizontalAlignment.Right);
         _ping.AutowrapMode = TextServer.AutowrapMode.Off;
     }
 
@@ -561,6 +563,7 @@ public partial class HudScreen : UiScreen
     {
         if (!Visible) return;
         UpdateCombat();
+        UpdateKolaylik(delta);
         double now = Time.GetTicksMsec() / 1000.0;
         if (now < _nextRefresh) return;
         _nextRefresh = now + 0.5;
@@ -580,7 +583,7 @@ public partial class HudScreen : UiScreen
         _gold.Text = me != null ? $"{me.Gold:N0} Gold" : "";
         int ms = Client.PingMs;
         int near = WorldView.Instance?.PlayerCount ?? 0;
-        _ping.Text = $"Yakında {near} oyuncu · Ping {(ms > 0 ? ms + " ms" : "-")}";
+        _ping.Text = (near > 0 ? $"Yakında {near}  •  " : "") + (ms > 0 ? $"Ping {ms} ms" : "Ping -");
         _ping.AddThemeColorOverride("font_color", ms <= 0 ? UiTheme.TextDim
             : ms < 120 ? new Color(0.5f, 0.88f, 0.5f) : ms < 250 ? new Color(0.88f, 0.75f, 0.38f) : UiTheme.Error);
         _statsBtn.SetDot(me != null && me.FreePoints > 0 ? me.FreePoints.ToString() : "");

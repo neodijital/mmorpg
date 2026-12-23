@@ -1,4 +1,4 @@
-// Karakter oluşturma: ad, sınıf (4) ve ırk (2) seçimi.
+// Karakter oluşturma: solda sınıf (4), sağda ırk (2) ve ad, ortada seçilenin 3B görünüşü (parmakla çevrilir).
 
 using System.Collections.Generic;
 using Godot;
@@ -13,6 +13,8 @@ public partial class CharacterCreateScreen : UiScreen
     LineEdit _name;
     Label _error, _classDesc, _factionDesc;
     Button _back;
+    Control _orta;
+    KarakterVitrin _vitrin;
     CharacterClass _class = CharacterClass.ClassWarrior;
     Faction _faction = Faction.First;
     readonly Dictionary<CharacterClass, Button> _classButtons = new Dictionary<CharacterClass, Button>();
@@ -23,14 +25,14 @@ public partial class CharacterCreateScreen : UiScreen
         var title = UiKit.Title(this, "Yeni Karakter", UiTheme.FontTitle - 8);
         UiKit.Corner(title, 0.5f, 0f, new Vector2(0, 30), new Vector2(1200, 100));
 
-        // İki sütun: solda sınıf, sağda ırk + ad.
+        // Solda sınıf, ortada karakter, sağda ırk + ad.
         var cols = new HBoxContainer();
         cols.AddThemeConstantOverride("separation", 40);
         AddChild(cols);
         cols.AnchorLeft = 0; cols.AnchorRight = 1; cols.AnchorTop = 0; cols.AnchorBottom = 1;
-        cols.OffsetLeft = 60; cols.OffsetRight = -60; cols.OffsetTop = 150; cols.OffsetBottom = -40;
+        cols.OffsetLeft = 60; cols.OffsetRight = -60; cols.OffsetTop = 130; cols.OffsetBottom = -40;
 
-        var left = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        var left = new PanelContainer { CustomMinimumSize = new Vector2(570, 0) };
         cols.AddChild(left);
         var lv = new VBoxContainer();
         left.AddChild(lv);
@@ -50,7 +52,10 @@ public partial class CharacterCreateScreen : UiScreen
         _classDesc = UiKit.Label(lv, "", UiTheme.FontNormal, UiTheme.TextDim);
         _classDesc.SizeFlagsVertical = SizeFlags.ExpandFill;
 
-        var right = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        _orta = new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
+        cols.AddChild(_orta);
+
+        var right = new PanelContainer { CustomMinimumSize = new Vector2(570, 0) };
         cols.AddChild(right);
         var rv = new VBoxContainer();
         rv.AddThemeConstantOverride("separation", 12);
@@ -69,7 +74,7 @@ public partial class CharacterCreateScreen : UiScreen
             _factionButtons[f] = b;
         }
         _factionDesc = UiKit.Label(rv, "", UiTheme.FontSmall, UiTheme.TextDim);
-        UiKit.Label(rv, "Karakter adı (2-16 harf/rakam, boşluksuz)", UiTheme.FontSmall, UiTheme.TextDim);
+        UiKit.Label(rv, "Adı (2-16 harf ya da rakam, boşluksuz)", UiTheme.FontSmall, UiTheme.TextDim);
         _name = UiKit.Input(rv, "adını yaz", 16);
         _name.TextSubmitted += _ => DoCreate();
         _error = UiKit.ErrorLine(rv);
@@ -85,6 +90,42 @@ public partial class CharacterCreateScreen : UiScreen
 
         SelectClass(_class);
         SelectFaction(_faction);
+        VisibilityChanged += () => { if (!Visible) VitriniKaldir(); };
+    }
+
+    /// Vitrin yalnız ekran açıkken durur (bkz. CharacterSelectScreen).
+    void VitriniKaldir()
+    {
+        _vitrin?.QueueFree();
+        _vitrin = null;
+    }
+
+    static readonly Dictionary<CharacterClass, string[]> Baslangic = new()
+    {
+        [CharacterClass.ClassWarrior] = new[] { "egitim_kilici", "kumas_zirh" },
+        [CharacterClass.ClassRogue] = new[] { "egitim_hanceri", "kumas_zirh" },
+        [CharacterClass.ClassMage] = new[] { "egitim_asasi", "kumas_cubbe" },
+        [CharacterClass.ClassPriest] = new[] { "egitim_topuzu", "kumas_cubbe" },
+    };
+
+    /// Seçilen sınıf ve ırkı başlangıç eşyalarıyla göster.
+    void Goster(bool gosteri)
+    {
+        if (!Visible) return;
+        if (_vitrin == null)
+        {
+            _vitrin = new KarakterVitrin(kaide: true);
+            _orta.AddChild(UiKit.Fill(_vitrin));
+            _vitrin.Kadraj(5.5f, 0.84f);
+            _vitrin.Duzelt(-12);
+        }
+        var e = Baslangic[_class];
+        _vitrin.Goster(_class, _faction, new[]
+        {
+            new EquippedItem { Slot = EquipSlot.EquipWeapon, ItemId = e[0] },
+            new EquippedItem { Slot = EquipSlot.EquipArmor, ItemId = e[1] },
+        });
+        if (gosteri) _vitrin.Karakter.PlayAttack(true);   // seçilen sınıf silahını bir kez savurur
     }
 
     void SelectClass(CharacterClass c)
@@ -92,6 +133,7 @@ public partial class CharacterCreateScreen : UiScreen
         _class = c;
         foreach (var kv in _classButtons) UiKit.SetButtonColor(kv.Value, kv.Key == c ? UiTheme.AccentDark : UiTheme.Button);
         _classDesc.Text = GameTexts.ClassName(c) + "\n" + GameTexts.ClassDescription(c);
+        Goster(true);
     }
 
     void SelectFaction(Faction f)
@@ -110,7 +152,11 @@ public partial class CharacterCreateScreen : UiScreen
             kv.Value.AddThemeStyleboxOverride("pressed", box);
         }
         _factionDesc.Text = GameTexts.FactionDescription(f);
+        Goster(false);
     }
+
+    /// Testler için (GirisTest.cs).
+    public void DevSec(int sinif, int irk) { SelectFaction(Factions[irk]); SelectClass(Classes[sinif]); }
 
     bool HasCharacters => Ui.Characters != null && Ui.Characters.Characters.Count > 0;
 
@@ -120,6 +166,7 @@ public partial class CharacterCreateScreen : UiScreen
         _name.Text = "";
         // İlk karakterse geri dönülecek liste yok; "Geri" çıkış yapar.
         _back.Text = HasCharacters ? "Geri" : "Çıkış Yap";
+        Goster(false);
     }
 
     void DoCreate()

@@ -55,6 +55,7 @@ public abstract partial class GameWindow : PanelContainer
 
     public void Open()
     {
+        if (!Visible) Ses.Cal("ac", -4);
         Visible = true;
         MoveToFront();
         Refresh();
@@ -64,6 +65,7 @@ public abstract partial class GameWindow : PanelContainer
     {
         if (!Visible || !CanClose()) return;
         Visible = false;
+        Ses.Cal("kapat", -6);
         Closed?.Invoke();
     }
 

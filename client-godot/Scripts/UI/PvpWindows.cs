@@ -49,7 +49,12 @@ public partial class GateWindow : GameWindow
             return;
         }
         _info.Text = "Gitmek istediğin yeri seç.";
-        foreach (var e in _last.Entries)
+        // Görev için gelindiyse gidilecek harita en üstte ve vurgulu.
+        int hedef = OtoYuruyus.Instance?.GecitHedefi ?? 0;
+        var sira = new System.Collections.Generic.List<GateListEntry>(_last.Entries);
+        int hi = sira.FindIndex(x => x.MapId == hedef);
+        if (hi > 0) { var h = sira[hi]; sira.RemoveAt(hi); sira.Insert(0, h); }
+        foreach (var e in sira)
         {
             var row = new HBoxContainer();
             row.AddThemeConstantOverride("separation", 16);
@@ -62,12 +67,14 @@ public partial class GateWindow : GameWindow
             text.AddThemeFontSizeOverride("normal_font_size", UiTheme.FontSmall + 4);
             string col = e.Event ? "#ffb060" : e.Pvp ? "#ff7a6a" : "#ffe3a0";
             string lv = e.MinLevel > 0 ? $"  [color=#9fd8ff]Sv {e.MinLevel}-{e.MaxLevel}[/color]" : "";
+            if (e.MapId == hedef) lv += "  [color=#7ee07e]Görevin burada[/color]";
             string note = string.IsNullOrEmpty(e.Note) ? "" : $"\n[color=#a0a4ad]{UiKit.EscapeBb(e.Note)}[/color]";
             text.Text = $"[color={col}]{UiKit.EscapeBb(e.Name)}[/color]{lv}{note}";
             row.AddChild(text);
             int id = e.MapId;
             var b = SmallButton(row, e.Available ? "Git" : "Kapalı", () =>
             {
+                OtoYuruyus.Instance?.GecitUnut();
                 Client.GateTravel(id);
                 Close();
             }, e.Available ? UiTheme.AccentDark : UiTheme.Danger);

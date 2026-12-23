@@ -42,10 +42,10 @@ public partial class HudMenu : Control
         _card = new CharacterCard();
         _card.Pressed += () => Run(OnStats);
         lv.AddChild(_card);
-        Tile(lv, "sehir", "Dönüş", true, () => Run(OnReturnToCity), note: "Bulunduğun bölgenin girişine ışınlan (dövüşte olmaz)");
+        Tile(lv, "sehir", "Dönüş", true, () => Run(OnReturnToCity), note: "Bölgenin girişine ışınlan (dövüşte olmaz)");
         Tile(lv, "degistir", "Karakter Değiştir", true, () => Run(OnSwitchCharacter), note: "Karakter seçme ekranına dön");
-        Tile(lv, "klan", "Klan Bilgisi", true, () => Run(OnClan), note: "Üyeler, bağış, klan dükkânı · sohbette /k");
-        Tile(lv, "etkinlik", "Etkinlikler", true, () => Run(OnEvents), note: "Katıldıkların ve yaklaşan etkinlikler · Düello Sezonu");
+        Tile(lv, "klan", "Klan Bilgisi", true, () => Run(OnClan), note: "Üyeler, bağış, dükkân · sohbette /k");
+        Tile(lv, "etkinlik", "Etkinlikler", true, () => Run(OnEvents), note: "Yaklaşan etkinlikler · Düello Sezonu");
         lv.AddChild(new Control { SizeFlagsVertical = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
         var market = Tile(lv, "pazar", "PAZAR", true, () => Run(OnMarket), note: "Her yerden al-sat · tezgâhın meydanda");
         market.Highlight = true;

@@ -108,7 +108,7 @@ public partial class QuestLogWindow : GameWindow
     Control QuestCard(QuestInfo q, bool nearKahya)
     {
         bool isReady = !q.Claimed && q.Have >= q.Need;
-        var card = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        var card = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Pass };
         var sb = UiTheme.Box(isReady ? new Color(0.24f, 0.19f, 0.07f, 0.97f) : UiTheme.PanelLight, 20);
         sb.BorderColor = q.Claimed ? new Color(Done, 0.6f) : isReady ? UiTheme.Accent : new Color(0.3f, 0.32f, 0.38f);
         sb.SetBorderWidthAll(isReady ? 3 : 2);
@@ -170,15 +170,23 @@ public partial class QuestLogWindow : GameWindow
                 b.CustomMinimumSize = new Vector2(220, 80);
                 b.SizeFlagsVertical = SizeFlags.ShrinkCenter;
             }
-            else
-            {
-                var hint = UiKit.Label(row, "Kâhya'ya\nteslim et", UiTheme.FontSmall - 2, Ready, HorizontalAlignment.Center);
-                hint.AutowrapMode = TextServer.AutowrapMode.Off;
-                hint.CustomMinimumSize = new Vector2(220, 0);
-                hint.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-            }
+            else GitButonu(row, "Kâhya'ya Git", () => OtoYuruyus.Instance?.KahyayaGit());
+        }
+        else if (!q.Claimed)
+        {
+            string canavar = q.MonsterId, id = q.Id;
+            GitButonu(row, "Git", () => OtoYuruyus.Instance?.CanavaraGit(canavar, 0, id));
         }
         return card;
+    }
+
+    /// Kartın sağındaki "Git": pencereyi kapatıp karakteri hedefe yürütür.
+    void GitButonu(Control row, string yazi, Action git)
+    {
+        var b = SmallButton(row, yazi, () => { Close(); OtoYuruyus.Instance?.Birak(); git(); }, UiTheme.AccentDark);
+        b.CustomMinimumSize = new Vector2(220, 80);
+        b.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        b.MouseFilter = MouseFilterEnum.Pass;   // parmakla kaydırınca liste kaysın
     }
 
     // ---- Harita görevleri ----
@@ -246,7 +254,7 @@ public partial class QuestLogWindow : GameWindow
     Control MapQuestCard(MapQuestInfo q, int level)
     {
         bool isLocked = level < q.MinLevel;
-        var card = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        var card = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Pass };
         var sb = UiTheme.Box(UiTheme.PanelLight, 20);
         sb.BorderColor = isLocked ? new Color(0.3f, 0.32f, 0.38f) : UiTheme.Accent;
         sb.SetBorderWidthAll(2);
@@ -254,9 +262,13 @@ public partial class QuestLogWindow : GameWindow
         card.AddThemeStyleboxOverride("panel", sb);
         if (isLocked) card.Modulate = new Color(1, 1, 1, 0.6f);
 
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", 20);
+        card.AddChild(row);
         var v = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         v.AddThemeConstantOverride("separation", 6);
-        card.AddChild(v);
+        row.AddChild(v);
+        if (!isLocked) GitButonu(row, "Git", () => OtoYuruyus.Instance?.GoreveGit(q));
 
         var head = new HBoxContainer();
         v.AddChild(head);
@@ -292,7 +304,7 @@ public partial class QuestLogWindow : GameWindow
         return card;
     }
 
-    static Control Bar(float frac, Color fill)
+    public static ProgressBar Bar(float frac, Color fill)
     {
         frac = Mathf.Clamp(frac, 0, 1);
         var bar = new ProgressBar
@@ -326,30 +338,48 @@ public partial class QuestLogWindow : GameWindow
     }
 }
 
-/// Ekranda, küçük haritanın solunda: sıradaki harita görevi ("Fısıldayan Orman 3/12 · Orman Goblini kes: 7/20").
-/// Bulunduğun haritanın görevi önce gelir. Dokununca Görevler penceresi Harita Görevleri sekmesiyle açılır.
+/// Sol üstte, oyuncu kutusunun altında: sıradaki görev ve "Git" düğmesi. Sıra: bulunduğun haritanın görevi, seviyene
+/// uyan başka harita görevi, teslime hazır günlük görev, süren günlük görev; hiçbiri yoksa sıradaki görevin açılacağı seviye.
+/// Yazıya dokununca Görevler penceresi açılır; "Git" karakteri hedefe yürütür (OtoYuruyus.cs), yürürken "Dur" olur.
 public partial class QuestTracker : PanelContainer
 {
     public Action OnOpen;
     Label _head, _goal;
+    Button _git;
+    ProgressBar _bar;
     double _since = 1;
     string _shown = "";
+    Action _yuru;
+    string _yuruId = "";
+    bool _dur;
+
+    /// Denemeler için: "Git" düğmesi (gizliyse null).
+    public Button GitDugmesi => _git.Visible ? _git : null;
 
     public QuestTracker()
     {
         MouseFilter = MouseFilterEnum.Stop;
-        var sb = UiTheme.Box(new Color(0.03f, 0.04f, 0.06f, 0.62f), 12);
+        var sb = UiTheme.Box(new Color(0.03f, 0.04f, 0.06f, 0.62f), 10);
         sb.BorderColor = new Color(HudArt.Gold, 0.55f);
         sb.SetBorderWidthAll(2);
         sb.SetCornerRadiusAll(12);
         AddThemeStyleboxOverride("panel", sb);
-        var v = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        var h = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        h.AddThemeConstantOverride("separation", 10);
+        AddChild(h);
+        var v = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsHorizontal = SizeFlags.ExpandFill, Alignment = BoxContainer.AlignmentMode.Center };
         v.AddThemeConstantOverride("separation", 2);
-        AddChild(v);
+        h.AddChild(v);
         _head = UiKit.Label(v, "", UiTheme.FontSmall - 6, HudArt.Gold);
-        _goal = UiKit.Label(v, "", UiTheme.FontSmall - 4, UiTheme.Text);
+        _goal = UiKit.Label(v, "", UiTheme.FontSmall - 2, UiTheme.Text);
         _head.AutowrapMode = _goal.AutowrapMode = TextServer.AutowrapMode.Off;
         _head.ClipText = _goal.ClipText = true;
+        _head.TextOverrunBehavior = _goal.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+        _bar = QuestLogWindow.Bar(0, HudArt.Gold);
+        _bar.CustomMinimumSize = new Vector2(0, 8);
+        v.AddChild(_bar);
+        _git = UiKit.Button(h, "Git", () => { _yuru?.Invoke(); _since = 1; }, UiTheme.AccentDark, UiTheme.FontNormal, 80);
+        _git.CustomMinimumSize = new Vector2(116, 80);
         Visible = false;
     }
 
@@ -370,13 +400,61 @@ public partial class QuestTracker : PanelContainer
         var client = NetworkManager.Instance?.Client;
         var lp = LocalPlayer.Instance;
         var here = lp != null ? GameDB.MapAt(lp.GlobalPosition.X, lp.GlobalPosition.Z) : null;
-        var q = QuestLogWindow.Current(client?.Rewards, client?.Me?.Level ?? 1, here);
-        string text = q == null ? "" : $"{q.ChainName}  {q.Step}/{q.Steps}\n{q.Name}: {QuestLogWindow.GoalText(q)}";
+        var st = client?.Rewards;
+        int level = client?.Me?.Level ?? 1;
+        var (bas, hedef, oran) = Sec(st, level, here);
+        var y = OtoYuruyus.Instance;
+        bool dur = _yuru != null && y != null && y.Aktif && y.GorevId == _yuruId;
+        if (dur != _dur)
+        {
+            _dur = dur;
+            _git.Text = dur ? "Dur" : "Git";
+            UiKit.SetButtonColor(_git, dur ? UiTheme.Danger : UiTheme.AccentDark);
+        }
+        if (dur && y.Kalan > 0) hedef = $"Yürüyor… {y.Kalan:0} m";
+        string text = $"{bas}|{hedef}|{oran}|{_yuru != null}";
         if (text == _shown) return;
         _shown = text;
-        Visible = q != null;
-        if (q == null) return;
-        _head.Text = $"Görev · {q.ChainName}  {q.Step}/{q.Steps}";
-        _goal.Text = q.MonsterId != "" ? QuestLogWindow.GoalText(q) : q.Name;
+        Visible = bas != "" && !(client?.InDuel ?? false);
+        _head.Text = bas;
+        _goal.Text = hedef;
+        _bar.Visible = oran >= 0;
+        _bar.Value = Mathf.Max(0, oran);
+        _git.Visible = _yuru != null;
+    }
+
+    /// Gösterilecek görev: başlık, hedef satırı, ilerleme (0..1; -1 çubuk yok). _yuru / _yuruId'yi de ayarlar.
+    (string, string, float) Sec(RewardState st, int level, MapDef here)
+    {
+        _yuru = null;
+        _yuruId = "";
+        if (st == null) return ("", "", -1);
+        static OtoYuruyus Y() => OtoYuruyus.Instance;
+        var q = QuestLogWindow.Current(st, level, here);
+        if (q != null)
+        {
+            _yuru = () => Y()?.GoreveGit(q);
+            _yuruId = q.Id;
+            bool kes = q.MonsterId != "";
+            return ($"{q.ChainName}  {q.Step}/{q.Steps}", kes ? QuestLogWindow.GoalText(q) : q.Name, kes && q.Need > 0 ? (float)q.Have / q.Need : -1);
+        }
+        foreach (var d in st.Quests)
+            if (!d.Claimed && d.Have >= d.Need)
+            {
+                _yuru = () => Y()?.KahyayaGit();
+                _yuruId = "kahya";
+                return ("Günlük görev hazır!", $"{d.Name}: ödülü Kâhya'dan al", 1);
+            }
+        foreach (var d in st.Quests)
+            if (!d.Claimed)
+            {
+                _yuru = () => Y()?.CanavaraGit(d.MonsterId, 0, d.Id);
+                _yuruId = d.Id;
+                return ("Günlük görev", $"{GameDB.Monster(d.MonsterId)?.Name ?? d.Name} kes: {d.Have}/{d.Need}", d.Need > 0 ? (float)d.Have / d.Need : -1);
+            }
+        MapQuestInfo sonra = null;
+        foreach (var m in st.MapQuests)
+            if (!m.Done && (sonra == null || m.MinLevel < sonra.MinLevel)) sonra = m;
+        return sonra == null ? ("", "", -1) : ("Sıradaki görev", $"{sonra.Name}: {sonra.MinLevel}. seviyede açılır", -1);
     }
 }

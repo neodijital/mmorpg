@@ -1,0 +1,260 @@
+// Otomatik yürüyüş: görev takipçisindeki "Git", Görevler penceresindeki "Git" ve büyük haritada bir yere dokunmak
+// karakteri oraya yürütür (yol: World/YolBul.cs). Yalnız yürütür; saldırmaz, konuşmaz.
+//   - Joystick'e dokunmak, saldırmak, bir şeye dokunup ona yürümek, ölmek ya da harita değişmek yürüyüşü bitirir.
+//   - Kesme görevinde canavarın en yakın bölgesine gider, varınca o canavardan birini seçer (saldırıyı oyuncu başlatır).
+//   - Görev başka haritadaysa en yakın geçit taşına gider ve geçit listesini açar.
+
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Godot;
+using Mmo.Net;
+using Mmo.Net.Proto;
+
+public partial class OtoYuruyus : Node
+{
+    public static OtoYuruyus Instance { get; private set; }
+
+    /// Yürüyor mu (ya da yolu hesaplanıyor).
+    public bool Aktif { get; private set; }
+    /// Yürüyüşü başlatan görevin kodu (haritadan yürünüyorsa boş).
+    public string GorevId { get; private set; } = "";
+    /// Haritada gösterilecek kalan yol (dünya x, z).
+    public IReadOnlyList<Vector2> Yol => _yol;
+    /// Hedefe kalan yol (m).
+    public float Kalan { get; private set; }
+    /// Gidilecek başka harita: geçit penceresi o satırı öne çıkarır (0: yok).
+    public int GecitHedefi { get; private set; }
+
+    public void GecitUnut() => GecitHedefi = 0;
+
+    List<Vector2> _yol = new();
+    Vector2 _hedef;
+    float _dur;          // hedefe bu kadar kala biter
+    Action _varinca;
+    int _harita, _istek;
+    Vector2 _sonYer;
+    double _takili;
+    bool _yenidenDenendi;
+
+    static GameClient Client => NetworkManager.Instance.Client;
+
+    public override void _EnterTree() => Instance = this;
+    public override void _ExitTree() { if (Instance == this) Instance = null; }
+
+    static Vector2 Duz(Vector3 v) => new(v.X, v.Z);
+
+    // ---------------- Başlatma ----------------
+
+    /// Bulunulan haritada bir noktaya yürü.
+    public void Git(Vector2 hedef, float dur = 1f, Action varinca = null, string gorev = "")
+    {
+        var lp = LocalPlayer.Instance;
+        if (lp == null || !lp.Active || (Client.Me?.Dead ?? true)) return;
+        PlayerCombat.Instance?.YuruyusBasliyor();
+        Birak();
+        GorevId = gorev;
+        _hedef = hedef;
+        _dur = dur;
+        _varinca = varinca;
+        _harita = GameDB.MapAt(lp.Position.X, lp.Position.Z)?.Id ?? 0;
+        _yenidenDenendi = false;
+        Aktif = true;
+        Hesapla();
+    }
+
+    async void Hesapla()
+    {
+        int istek = ++_istek;
+        var from = Duz(LocalPlayer.Instance.Position);
+        var t = Terrain.At(from.X, from.Y);
+        var hedef = _hedef;
+        _yol = new();
+        _takili = 0;
+        _sonYer = from;
+        List<Vector2> yol;
+        try { yol = await Task.Run(() => YolBul.Bul(t, from, hedef)); }
+        catch (Exception e) { GD.PushWarning("[Yol] " + e); yol = new(); }
+        if (!IsInstanceValid(this) || istek != _istek || !Aktif) return;
+        if (yol.Count == 0)
+        {
+            Birak();
+            GameUI.Instance?.Toast("Oraya yürünecek yol bulunamadı");
+            return;
+        }
+        _yol = yol;
+    }
+
+    public void Birak()
+    {
+        Aktif = false;
+        GorevId = "";
+        _yol = new();
+        _varinca = null;
+        _istek++;
+        Kalan = 0;
+    }
+
+    // ---------------- Görev ----------------
+
+    /// Harita görevinin hedefine yürü. Zaten o göreve yürünüyorsa durdurur.
+    public void GoreveGit(MapQuestInfo q)
+    {
+        if (q == null) return;
+        if (Aktif && GorevId == q.Id) { Birak(); return; }
+        if (q.HasTarget && q.Target != null) NoktayaGit(q.MapId, new Vector2(q.Target.X, q.Target.Z), 2.5f, q.Id);
+        else if (q.MonsterId != "") CanavaraGit(q.MonsterId, q.MapId, q.Id);
+        else HaritayaGit(q.MapId, q.Id);
+    }
+
+    void NoktayaGit(int harita, Vector2 p, float dur, string id)
+    {
+        if (Burasi()?.Id == harita) Git(p, dur, null, id);
+        else HaritayaGit(harita, id);
+    }
+
+    static MapDef Burasi()
+    {
+        var lp = LocalPlayer.Instance;
+        return lp == null ? null : GameDB.MapAt(lp.Position.X, lp.Position.Z);
+    }
+
+    /// Canavarın en yakın bölgesine yürü; harita 0 ise canavarın doğduğu ilk harita (günlük görev). Aynı düğmeye
+    /// ikinci basış durdurur.
+    public void CanavaraGit(string canavar, int harita, string id)
+    {
+        if (Aktif && GorevId == id) { Birak(); return; }
+        var burasi = Burasi();
+        var lp = LocalPlayer.Instance;
+        if (burasi == null || lp == null) return;
+        var ben = Duz(lp.Position);
+        if (harita == 0 || harita == burasi.Id)
+        {
+            // Zaten görünen biri varsa ona, yoksa en yakın bölgesine.
+            if (PlayerCombat.Instance?.EnYakinTur(canavar, 25f) is RemoteEntity e)
+            {
+                PlayerCombat.Instance.Select(e);
+                Git(Duz(e.GlobalPosition), 8f, () => CanavarSec(canavar), id);
+                return;
+            }
+            MapSpawn en = null;
+            float enUzak = float.MaxValue;
+            foreach (var s in burasi.Spawns)
+            {
+                if (s.MonsterId != canavar) continue;
+                float d = ben.DistanceTo(new Vector2(s.Center.X, s.Center.Z));
+                if (d < enUzak) { enUzak = d; en = s; }
+            }
+            if (en != null)
+            {
+                Git(new Vector2(en.Center.X, en.Center.Z), Mathf.Clamp(en.Radius * 0.4f, 3f, 12f), () => CanavarSec(canavar), id);
+                return;
+            }
+        }
+        if (harita == 0)
+            foreach (var m in GameDB.Maps)
+                foreach (var s in m.Spawns)
+                    if (harita == 0 && s.MonsterId == canavar) harita = m.Id;
+        if (harita != 0) HaritayaGit(harita, id);
+    }
+
+    const string KahyaId = "kahya";
+
+    /// Hazır günlük görevi teslim etmek için Kâhya'ya yürü ve penceresini aç. Kâhya görünmüyorsa önce şehre.
+    public void KahyayaGit(bool tekrar = true)
+    {
+        if (Aktif && GorevId == KahyaId) { Birak(); return; }
+        var burasi = Burasi();
+        if (burasi == null) return;
+        if (burasi.City == null || burasi.CityRadius <= 0)
+        {
+            foreach (var m in GameDB.Maps)
+                if (m.City != null && m.CityRadius > 0) { HaritayaGit(m.Id, KahyaId); return; }
+            return;
+        }
+        foreach (var e in WorldView.Instance.Entities)
+        {
+            if (!IsInstanceValid(e) || e.Kind != EntityKind.Npc || e.TypeId != KahyaId) continue;
+            Git(Duz(e.GlobalPosition), GameDB.ShopRange - 2f, () => { if (IsInstanceValid(e)) PlayerCombat.Instance?.Select(e); }, KahyaId);
+            return;
+        }
+        if (tekrar) Git(new Vector2(burasi.City.X, burasi.City.Z), 6f, () => KahyayaGit(false), KahyaId);
+        else GameUI.Instance?.Toast("Kâhya şehirde, çeşmeli binanın önünde");
+    }
+
+    static void CanavarSec(string canavar)
+    {
+        var pc = PlayerCombat.Instance;
+        var e = pc?.EnYakinTur(canavar, 40f);
+        if (e != null) pc.Select(e);
+        GameUI.Instance?.Toast(e != null
+            ? $"{e.DisplayName} seçildi. Saldır'a bas!"
+            : $"{GameDB.Monster(canavar)?.Name} buralarda doğar, birazdan çıkar");
+    }
+
+    /// Başka haritaya: en yakın geçit taşına yürü, varınca geçit listesini aç.
+    void HaritayaGit(int harita, string id)
+    {
+        var burasi = Burasi();
+        var lp = LocalPlayer.Instance;
+        if (burasi == null || lp == null) return;
+        MapGate en = null;
+        float enUzak = float.MaxValue;
+        var ben = Duz(lp.Position);
+        foreach (var g in burasi.Gates)
+        {
+            float d = ben.DistanceTo(new Vector2(g.Pos.X, g.Pos.Z));
+            if (d < enUzak) { enUzak = d; en = g; }
+        }
+        if (en == null)
+        {
+            GameUI.Instance?.Toast("Bu haritada geçit taşı yok; Dönüş düğmesini kullan");
+            return;
+        }
+        string ad = "";
+        foreach (var m in GameDB.Maps) if (m.Id == harita) ad = m.Name;
+        Git(new Vector2(en.Pos.X, en.Pos.Z), 3f, () =>
+        {
+            GecitHedefi = harita;
+            GameUI.Instance?.Hud?.OpenGates();
+        }, id);
+        GameUI.Instance?.Toast($"{ad} için geçit taşına gidiliyor");
+    }
+
+    // ---------------- Her kare ----------------
+
+    /// LocalPlayer sorar: şu an yürünecek nokta (yoksa null). Varılan noktaları kendisi geçer.
+    public Vector2? SiradakiNokta(Vector2 ben)
+    {
+        if (!Aktif) return null;
+        while (_yol.Count > 1 && ben.DistanceTo(_yol[0]) < 0.8f) _yol.RemoveAt(0);
+        if (_yol.Count == 0) return null;
+        return _yol[0];
+    }
+
+    public override void _Process(double delta)
+    {
+        if (!Aktif) return;
+        var lp = LocalPlayer.Instance;
+        if (Client.State != ClientState.InWorld || lp == null || (Client.Me?.Dead ?? true) ||
+            (Burasi()?.Id ?? 0) != _harita) { Birak(); return; }
+        if (_yol.Count == 0) return;   // hesaplanıyor
+        var ben = Duz(lp.Position);
+        Kalan = YolBul.Uzunluk(ben, _yol);
+        if (Kalan <= _dur || (_yol.Count == 1 && ben.DistanceTo(_yol[0]) < 0.5f))
+        {
+            var v = _varinca;
+            Birak();
+            v?.Invoke();
+            return;
+        }
+        // Takılınca (hareket eden engel, sunucunun geri çekmesi) yolu bir kez yeniden hesapla, yine olmazsa bırak.
+        if (ben.DistanceTo(_sonYer) > 0.7f) { _sonYer = ben; _takili = 0; return; }
+        if (GameTexts.Immobile(Client.Me?.Effects)) return;
+        _takili += delta;
+        if (_takili < 1.5) return;
+        if (_yenidenDenendi) { Birak(); GameUI.Instance?.Toast("Yol kapandı, biraz elle yürü"); return; }
+        _yenidenDenendi = true;
+        Hesapla();
+    }
+}

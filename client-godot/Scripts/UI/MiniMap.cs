@@ -370,6 +370,20 @@ public partial class MapView : Control
             }
         }
 
+        // Otomatik yürüyüşün kalan yolu.
+        if (here && OtoYuruyus.Instance is { Aktif: true } y && y.Yol.Count > 0)
+        {
+            var once = ToScreen(lp.GlobalPosition.X, lp.GlobalPosition.Z);
+            var yolRengi = new Color(0.4f, 0.95f, 1f, 0.9f);
+            foreach (var n in y.Yol)
+            {
+                var p = ToScreen(n.X, n.Y);
+                ci.DrawLine(once, p, yolRengi, Big ? 4 : 3);
+                once = p;
+            }
+            Dot(ci, once, Big ? 9 : 6, yolRengi);
+        }
+
         // Oyuncu: kameranın baktığı yöne görüş konisi ve ok
         if (here)
         {
@@ -478,7 +492,8 @@ public partial class WorldMapWindow : Control
         mapFrame.AnchorTop = 0; mapFrame.AnchorBottom = 1;
         mapFrame.OffsetLeft = 30; mapFrame.OffsetTop = 24; mapFrame.OffsetBottom = -24;
         mapFrame.OffsetRight = 30 + 1032;
-        _view = new MapView { Big = true, ClipContents = true };
+        _view = new MapView { Big = true, ClipContents = true, MouseFilter = MouseFilterEnum.Stop };
+        _view.GuiInput += HaritayaDokun;
         mapFrame.AddChild(_view);
 
         // Sağ panel
@@ -561,6 +576,22 @@ public partial class WorldMapWindow : Control
 
     public void Close() => Visible = false;
 
+    /// Büyük haritada bir yere dokunuldu: bulunduğun haritaysa oraya yürü.
+    void HaritayaDokun(InputEvent e)
+    {
+        if (e is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } mb || _shown == null) return;
+        _view.AcceptEvent();
+        var lp = LocalPlayer.Instance;
+        if (lp == null || GameDB.MapAt(lp.GlobalPosition.X, lp.GlobalPosition.Z)?.Id != _shown.Id)
+        {
+            GameUI.Instance?.Toast("Başka haritaya geçit taşından gidilir");
+            return;
+        }
+        var v = _view.View;
+        OtoYuruyus.Instance?.Git(v.Position + mb.Position / _view.Size * v.Size);
+        Close();
+    }
+
     public void Toggle()
     {
         if (Visible) Close();
@@ -576,7 +607,7 @@ public partial class WorldMapWindow : Control
         {
             _view.View = ContentRect(map);
             _title.Text = map.Name;
-            _sub.Text = map.MinLevel > 0 ? $"Seviye {map.MinLevel}-{map.MaxLevel} bölgesi" : "";
+            _sub.Text = (map.MinLevel > 0 ? $"Seviye {map.MinLevel}-{map.MaxLevel} bölgesi · " : "") + "Haritada bir yere dokun: oraya yürü";
         }
         BuildTabs();
         BuildList();

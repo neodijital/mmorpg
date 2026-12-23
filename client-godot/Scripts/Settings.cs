@@ -1,5 +1,5 @@
 // Ayarlar: sunucu adresi ve son kullanıcı adı cihazda saklanır (user://ayarlar.cfg).
-// Şifre asla diske yazılmaz.
+// Şifre asla diske yazılmaz; "açık kal" için sunucunun verdiği iptal edilebilir anahtar saklanır.
 
 using Godot;
 
@@ -69,6 +69,30 @@ public static class Settings
     {
         get => (string)Cfg.GetValue("hesap", "kullanici", "");
         set { Cfg.SetValue("hesap", "kullanici", value); Save(); }
+    }
+
+    /// "Bu cihazda açık kal": sunucunun verdiği, iptal edilebilir giriş anahtarı (şifre değil). Yalnız alındığı
+    /// sunucu adresinde geçerlidir; yoksa boş.
+    public static string CihazAnahtari
+    {
+        get => (string)Cfg.GetValue("hesap", "cihaz_sunucu", "") == ServerHost ? (string)Cfg.GetValue("hesap", "cihaz_anahtari", "") : "";
+        set
+        {
+            Cfg.SetValue("hesap", "cihaz_anahtari", value ?? "");
+            Cfg.SetValue("hesap", "cihaz_sunucu", string.IsNullOrEmpty(value) ? "" : ServerHost);
+            Save();
+        }
+    }
+
+    /// Giriş ekranındaki "Bu cihazda açık kal" seçimi.
+    public static bool AcikKal
+    {
+        get
+        {
+            var v = Cfg.GetValue("hesap", "acik_kal", true);
+            return v.VariantType != Variant.Type.Bool || (bool)v;
+        }
+        set { Cfg.SetValue("hesap", "acik_kal", value); Save(); }
     }
 
     /// En son oynanan harita: giriş ekranının arkasında o yüklenir, oyuna girince beklenmez (HaritaYukleyici.cs).
@@ -147,6 +171,36 @@ public static class Settings
         }
         set { Cfg.SetValue("grafik", "isinma_oto", value); Save(); }
     }
+
+    /// Ses ve müzik düzeyi (Ses.cs): 0 kapalı, 1 az, 2 orta, 3 yüksek.
+    public static int SesDuzeyi { get => Duzey("efekt", 2); set { Cfg.SetValue("ses", "efekt", value); Save(); } }
+    public static int MuzikDuzeyi { get => Duzey("muzik", 1); set { Cfg.SetValue("ses", "muzik", value); Save(); } }
+
+    static int Duzey(string ad, int varsayilan)
+    {
+        var v = Cfg.GetValue("ses", ad, varsayilan);
+        return v.VariantType == Variant.Type.Int ? Mathf.Clamp((int)v, 0, 3) : varsayilan;
+    }
+
+    /// Önemli anlarda (seviye, ölüm, can azalması) telefonu kısa titret.
+    public static bool Titresim
+    {
+        get
+        {
+            var v = Cfg.GetValue("ses", "titresim", true);
+            return v.VariantType != Variant.Type.Bool || (bool)v;
+        }
+        set { Cfg.SetValue("ses", "titresim", value); Save(); }
+    }
+
+    /// Yeni oyuncu ipuçlarından (IlkAdimlar.cs) bu cihazda bitirilenler.
+    public static bool IpucuBitti(string ad)
+    {
+        var v = Cfg.GetValue("ipucu", ad, false);
+        return v.VariantType == Variant.Type.Bool && (bool)v;
+    }
+
+    public static void IpucuBitir(string ad) { Cfg.SetValue("ipucu", ad, true); Save(); }
 
     /// Boşta pil ekranı (PilEkrani.cs): bu kadar dakika girdi yoksa açılır; 0 = kapalı. Seçenekler 0/1/2/5, varsayılan 2.
     public static int BostaPilDakika
