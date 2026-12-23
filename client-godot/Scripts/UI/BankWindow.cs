@@ -44,7 +44,7 @@ public partial class SlotDrag : Control
         SrcIndex = src.Index;
         _pos = at;
         _hover = Find(_pos);
-        if (OS.HasFeature("mobile")) Input.VibrateHandheld(25);
+        if (Settings.Titresim && OS.HasFeature("mobile")) Input.VibrateHandheld(25);
         QueueRedraw();
     }
 

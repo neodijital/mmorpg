@@ -148,7 +148,7 @@ public partial class OtoYuruyus : Node
                 return;
             }
             MapSpawn en = null, bos = null;
-            float enUzak = float.MaxValue;
+            float enUzak = float.MaxValue, enPuan = float.MaxValue;
             foreach (var s in burasi.Spawns)
             {
                 if (s.MonsterId != canavar) continue;
@@ -156,7 +156,9 @@ public partial class OtoYuruyus : Node
                 // Bu bölgede boşta canavar kalmamış.
                 if (d < s.Radius + 5 && PlayerCombat.Instance?.EnYakinTur(canavar, 40f, true) == null) { bos ??= s; continue; }
                 if (_bosalan.TryGetValue(s, out var ne) && Simdi - ne < BosBekleme) continue;   // az önce boş bulundu
-                if (d < enUzak) { enUzak = d; en = s; }
+                // Tek canavarlık yakın yer yerine biraz uzaktaki kalabalık paket: canavar başına yol.
+                float puan = (d + 30) / Mathf.Max(1, s.Count);
+                if (puan < enPuan) (enPuan, enUzak, en) = (puan, d, s);
             }
             // Boş bölgede yenisi 20-30 saniyede doğar: öbür bölge yakınsa hemen, uzaksa ancak o kadar bekleyince gidilir.
             if (bos != null)
@@ -184,7 +186,7 @@ public partial class OtoYuruyus : Node
     public void HazinedaraGit() => NpcyeGit("hazinedar", "Hazinedar şehirde, anıtın merdiveninin dibinde");
 
     /// Şehirdeki bir NPC'ye yürü ve penceresini aç. Görünmüyorsa önce şehrin ortasına (başka haritadaysa geçide).
-    void NpcyeGit(string npc, string bulunamadi, bool tekrar = true)
+    public void NpcyeGit(string npc, string bulunamadi, bool tekrar = true)
     {
         if (Aktif && GorevId == npc) { Birak(); return; }
         var burasi = Burasi();
@@ -282,7 +284,7 @@ public partial class OtoYuruyus : Node
     }
 
     /// Başka haritaya: en yakın geçit taşına yürü, varınca geçit listesini aç.
-    void HaritayaGit(int harita, string id)
+    public void HaritayaGit(int harita, string id)
     {
         var burasi = Burasi();
         var lp = LocalPlayer.Instance;

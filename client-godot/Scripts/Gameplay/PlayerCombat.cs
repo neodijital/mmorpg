@@ -270,7 +270,9 @@ public partial class PlayerCombat : Node
     public RemoteEntity EnYakinTur(string typeId, float maxDist, bool yalnizBos = false)
     {
         var liste = EnemiesByDistance(maxDist).FindAll(e => e.Kind == EntityKind.Monster && e.TypeId == typeId);
-        return liste.Find(e => e.Hp >= e.MaxHp) ?? (yalnizBos || liste.Count == 0 ? null : liste[0]);
+        var ben = LocalPlayer.Instance?.GlobalPosition ?? Vector3.Zero;
+        // Dibimizdeki yaralı canavar büyük olasılıkla bizimle dövüşüyor (alan büyüsü): o da boşta sayılır.
+        return liste.Find(e => e.Hp >= e.MaxHp || e.GlobalPosition.DistanceTo(ben) < 12) ?? (yalnizBos || liste.Count == 0 ? null : liste[0]);
     }
 
     /// Otomatik yürüyüş başlıyor: saldırıyı ve yürünen hedefi bırak (seçili hedef kalır).
