@@ -635,6 +635,9 @@ public partial class MonsterView : Node3D
         sk.AddChild(bag);
         var s = ps.Instantiate<Node3D>();
         Stil.Uygula(s, Stil.Tur.Canavar);
+        // Uzakta silah birkaç piksel: ayrı çizim çağrısına değmez.
+        foreach (var g in s.FindChildren("*", "GeometryInstance3D", true, false))
+            if (g is GeometryInstance3D gi) (gi.VisibilityRangeEnd, gi.VisibilityRangeEndMargin) = (32f, 3f);
         s.Transform = sk.GetBoneGlobalRest(el).AffineInverse() * new Transform3D(b, tut);
         bag.AddChild(s);
         _silah = s;

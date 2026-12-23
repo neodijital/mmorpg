@@ -5089,6 +5089,7 @@ public partial class DevAutomation : Node
             else if (t.StartsWith("anim:")) cur.Anim = Val("anim:");
         }
         data.Items.Add(new ItemDef { Id = "egitim_yayi", Type = "silah", WeaponKind = "yay", Model = "yay_yer_tutucu", Color = "#b0b0b0" });
+        data.Items.Add(new ItemDef { Id = "guc_topuzu", Type = "silah", Model = "topuz_kutsal", Color = "#ffe08a", ReqStat = "guc" });
         GameDB.Onizleme = data;
     }
 
