@@ -1,4 +1,4 @@
-// Şehrin seyrek çiçekleri (0.179.0; Yavuz, 23.12.2026: "ara ara serpiştir yeter", renkler sakin, Japon havası olmasın): yeşil
+// Şehrin seyrek çiçekleri (0.181.0; Yavuz, 23.12.2026: "ara ara serpiştir yeter", renkler sakin, Japon havası olmasın): yeşil
 // ağaçların arasında birbirinden uzak dört pembe ağaç, Agora'nın kuzey girişinin iki yanında kısa flama ipi, birkaç
 // taş çiçek saksısı. Havadaki tek tük yaprak ve ışık "1_sehir" paletinden (Stil/bolge_paletleri.json).
 // Yerleri Harita/<ad>_sus.json'da. Yalnız görüntü: çarpışma yok, sunucu ve oyun kuralı değişmez.

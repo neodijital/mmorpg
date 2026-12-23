@@ -1,7 +1,7 @@
 // Şehrin ağaç ve çalıları (0.149.0): kalenin kendi kabuk ağaçları silindi (tools/meshy/kale_agac.py), yerlerine gerçek
 // dallı, yaprak kartlı hafif modeller (Doga/Agac, tools/meshy/agac_uret.py). Tür ve 48 m'lik küme başına bir
 // MultiMesh, gölgesi ayrı sade örgüden.
-// Çiçekli ağaçlar (0.179.0): aynı modeller, türün sonunda "_cicek"; yaprak yerine pembe çiçekli doku (tools/meshy/cicekli_uret.py).
+// Çiçekli ağaçlar (0.181.0): aynı modeller, türün sonunda "_cicek"; yaprak yerine pembe çiçekli doku (tools/meshy/cicekli_uret.py).
 // Hangi yeşil ağacın çiçekliye döneceği Harita/<ad>_sus.json'da (SehirSusleri.cs).
 
 using System.Collections.Generic;

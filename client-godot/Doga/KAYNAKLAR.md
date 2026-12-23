@@ -162,7 +162,7 @@ Kullanılan CC0 kaynaklar: [pine_bark](https://polyhaven.com/a/pine_bark), [bark
 `tools/meshy/egrelti_uret.py` ile. Meshy'nin eski `Kit_Egrelti` modelinin (1800 üçgen) yerine geçti. Yaprak kenarı saydamlıkla kesilir,
 malzemesi şehir ağaçlarının yaprak gölgelendiricisidir (`Doga/Agac/agac_yaprak.gdshader`).
 
-## Şehrin çiçekleri (0.179.0)
+## Şehrin çiçekleri (0.181.0)
 
 | Dosya | Kaynak |
 |---|---|

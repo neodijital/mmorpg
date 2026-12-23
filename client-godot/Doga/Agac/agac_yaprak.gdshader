@@ -26,7 +26,7 @@ void fragment() {
 	ALBEDO = stil_renk(t.rgb * COLOR.rgb * ton);
 	ALPHA = t.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.45;
-	// Kamera tacın içine girince ya da taç karakterin önüne gelince yapraklar seyrelir (0.179.0, meydanın kenarındaki ağaçlar).
+	// Kamera tacın içine girince ya da taç karakterin önüne gelince yapraklar seyrelir (0.181.0, meydanın kenarındaki ağaçlar).
 	if (!IN_SHADOW_PASS) {
 		float seffaf = smoothstep(5.0, 2.5, -VERTEX.z);
 		if (stil_oyuncu.w > 0.0) {
