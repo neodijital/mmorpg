@@ -27,8 +27,9 @@ type Progress struct {
 	MapQuests   *MapQuestProgress `json:"harita_gorev,omitempty"` // tek seferlik harita görevleri (mapquest.go)
 	// StatSurum: karakterin puanlarının dağıtıldığı stat kuralı sürümü (genel.yaml → stat.stat_kurali_surumu; stats.go).
 	StatSurum int32          `json:"stat_surum,omitempty"`
-	Klan      *ClanProgress  `json:"klan,omitempty"` // klan parası, günlük bağış, haftalık dükkân (clan.go)
-	Cark      *WheelProgress `json:"cark,omitempty"` // Şans Çarkı'nın günlük hakları (wheel.go)
+	Klan      *ClanProgress  `json:"klan,omitempty"`    // klan parası, günlük bağış, haftalık dükkân (clan.go)
+	Cark      *WheelProgress `json:"cark,omitempty"`    // Şans Çarkı'nın günlük hakları (wheel.go)
+	Kiralik   []*hire        `json:"kiralik,omitempty"` // kiraladığı parti botları (kiralik.go)
 }
 
 type QuestProgress struct {

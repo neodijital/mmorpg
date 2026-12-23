@@ -160,11 +160,17 @@ func (w *World) handlePartyInviteReply(p *Player, req *pb.PartyInviteReply) {
 func (w *World) handlePartyLeave(p *Player) {
 	if pt := w.partyOf(p); pt != nil {
 		w.leaveParty(pt, p.char.ID, p.Name+" partiden ayrıldı.")
+		return
 	}
+	w.handleHireWait(p, &pb.HireWaitRequest{Waiting: true}) // yalnız kiralık botlarla: hepsi beklemeye geçer
 }
 
 func (w *World) handlePartyKick(p *Player, req *pb.PartyKickRequest) {
 	pt := w.partyOf(p)
+	if h := w.hireByChar(p, req.CharacterId); pt == nil && h != nil {
+		w.handleHireWait(p, &pb.HireWaitRequest{Id: h.No, Waiting: true})
+		return
+	}
 	if pt == nil || pt.leader != p.char.ID {
 		w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, "sadece parti lideri üye çıkarabilir")
 		return

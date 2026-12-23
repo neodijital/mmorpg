@@ -121,7 +121,7 @@ public partial class HudScreen
         _myBuffs.Set(me?.Effects, LocalPlayer.Instance?.Sureler);
 
         _partyInviteBtn.Visible = CanInvite(t) && !Client.InDuel;
-        _tradeBtn.Visible = t != null && t.Kind == EntityKind.Player && t.EntityId != Client.MyEntityId && !Client.InTrade && !Client.InDuel && !Client.InCastle;
+        _tradeBtn.Visible = t != null && t.Kind == EntityKind.Player && t.EntityId != Client.MyEntityId && !Kiralik(t) && !Client.InTrade && !Client.InDuel && !Client.InCastle;
         _modeSwitch.Visible = !Client.InDuel; // maçta yuva modu yok: bar turnuvanın ortak skill'leri
         // "Partiye davet" görünüyorsa Takas onun altına iner.
         float ty = _partyInviteBtn.Visible ? 204 : 132;
@@ -189,10 +189,13 @@ public partial class HudScreen
         return s;
     }
 
+    /// Kiralık parti botu mu (sunucu "Kiralık Savaşçı" gibi adlandırır; oyuncu adında boşluk olamaz).
+    static bool Kiralik(RemoteEntity t) => t.Kind == EntityKind.Player && t.DisplayName != null && t.DisplayName.StartsWith("Kiralık ");
+
     bool CanInvite(RemoteEntity t)
     {
         var c = Client.World?.Character;
-        if (t == null || c == null || t.Kind != EntityKind.Player || t.Faction != c.Faction || !Kale.Dostum(t)) return false;
+        if (t == null || c == null || t.Kind != EntityKind.Player || t.Faction != c.Faction || !Kale.Dostum(t) || Kiralik(t)) return false;
         var st = Client.Party;
         if (st == null || st.Members.Count == 0) return true;
         bool iLead = false;
@@ -207,7 +210,7 @@ public partial class HudScreen
     bool CanBefriend(RemoteEntity t)
     {
         var c = Client.World?.Character;
-        if (t == null || c == null || t.Kind != EntityKind.Player || t.Faction != c.Faction || t.EntityId == Client.MyEntityId) return false;
+        if (t == null || c == null || t.Kind != EntityKind.Player || t.Faction != c.Faction || t.EntityId == Client.MyEntityId || Kiralik(t)) return false;
         var fl = Client.Friends;
         if (fl == null) return true;
         foreach (var f in fl.Friends) if (f.Online && f.Name == t.DisplayName) return false;
@@ -235,7 +238,7 @@ public partial class HudScreen
         var c = Client.World?.Character;
         var ci = Client.Clan;
         if (t == null || c == null || ci == null || !ci.InClan || ci.MyRole == ClanRole.ClanMember) return false;
-        return t.Kind == EntityKind.Player && t.EntityId != Client.MyEntityId && t.Faction == c.Faction &&
+        return t.Kind == EntityKind.Player && t.EntityId != Client.MyEntityId && t.Faction == c.Faction && !Kiralik(t) &&
                string.IsNullOrEmpty(t.Clan) && ci.Members.Count < ci.MaxMembers;
     }
 

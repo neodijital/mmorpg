@@ -70,7 +70,20 @@ namespace Mmo.Net
         public PartyState Party { get; private set; }
         public event Action<PartyState> OnPartyState;
         public event Action<PartyInvite> OnPartyInvite;
-        public bool InParty => Party != null && Party.Members.Count > 0;
+        /// Gerçek oyuncularla parti. Kiralık botlarla parti (yalnız sana özel) burada sayılmaz: InHiredParty.
+        public bool InParty => Party != null && Party.Members.Count > 0 && !InHiredParty;
+        public bool InHiredParty
+        {
+            get
+            {
+                if (Party != null)
+                    foreach (var m in Party.Members) if (m.Hired) return true;
+                return false;
+            }
+        }
+        /// Kiralık parti üyeleri (sunucu kiralik.go): istenince ve kiralama değişince gelir.
+        public HireInfo Hire { get; private set; }
+        public event Action<HireInfo> OnHireInfo;
 
         /// Klan (0.87.0, sunucu clan.go): son ClanInfo (Klan Bilgisi açılınca ve klan değişince gelir).
         public ClanInfo Clan { get; private set; }
@@ -461,6 +474,11 @@ namespace Mmo.Net
         public void TradeAccept(bool accept) => SendGame(new Envelope { TradeAccept = new TradeAccept { Accept = accept } });
         public void TradeCancel() => SendGame(new Envelope { TradeCancel = new TradeCancel() });
         public void PartyLeave() => SendGame(new Envelope { PartyLeaveReq = new PartyLeaveRequest() });
+        public void HireInfoReq() => SendGame(new Envelope { HireInfoReq = new HireInfoRequest() });
+        public void HireMember(string kind) => SendGame(new Envelope { HireReq = new HireRequest { Kind = kind ?? "" } });
+        /// Kiralık üyeyi beklemeye alır (waiting) ya da çağırır.
+        public void HireWait(long id, bool waiting) =>
+            SendGame(new Envelope { HireWaitReq = new HireWaitRequest { Id = id, Waiting = waiting } });
         public void PartyKick(long characterId) =>
             SendGame(new Envelope { PartyKickReq = new PartyKickRequest { CharacterId = characterId } });
         public void PartyMakeLeader(long characterId) =>
@@ -591,6 +609,7 @@ namespace Mmo.Net
                     // Yeni giriş: partideysek sunucu hemen ardından PartyState gönderir.
                     Party = null;
                     Raise(OnPartyState, null);
+                    Hire = null;
                     Trade = null; // yeni girişte açık takas kalmaz
                     Duel = null;
                     Raise(OnTradeState, null);
@@ -652,6 +671,10 @@ namespace Mmo.Net
                 case Envelope.PayloadOneofCase.PartyState:
                     Party = env.PartyState;
                     Raise(OnPartyState, Party);
+                    break;
+                case Envelope.PayloadOneofCase.HireInfo:
+                    Hire = env.HireInfo;
+                    Raise(OnHireInfo, Hire);
                     break;
                 case Envelope.PayloadOneofCase.PartyInvite: Raise(OnPartyInvite, env.PartyInvite); break;
                 case Envelope.PayloadOneofCase.ClanInfo:

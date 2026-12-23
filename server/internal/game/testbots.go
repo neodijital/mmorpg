@@ -296,29 +296,7 @@ func (w *World) spawnBuildBot(owner *Player, friendly bool, index int, bb botBui
 	} else {
 		p.Yaw = owner.Yaw + 180
 	}
-	// Serbest puanlar: üçte ikisi ana özelliğe (stat sınırına kadar), kalanı Dayanıklılık'a (o da sınıra kadar).
-	free := d.FreePointsTotal(level)
-	main := free * 2 / 3
-	base := d.BaseStats(class, level)
-	limit := d.Genel.Stat.Sinir
-	mainStat := d.Classes[class].AnaOzellik
-	if bb.yol == botAtak {
-		mainStat = "guc" // Atak Sağlıkçısı: Güç topuzu için
-	}
-	switch mainStat {
-	case "guc":
-		main = min(main, max(0, limit-base.Guc))
-		p.alloc.Guc = main
-	case "cev":
-		main = min(main, max(0, limit-base.Cev))
-		p.alloc.Cev = main
-	default:
-		main = min(main, max(0, limit-base.Zeka))
-		p.alloc.Zeka = main
-	}
-	p.alloc.Day = min(free-main, max(0, limit-base.Day))
-	p.inv = NewInventory(d.Genel.Envanter.YuvaSayisi)
-	w.equipBotGear(p, cfg.EsyaSeviyesi, cfg.Arti, bb.yol)
+	w.outfitBot(p, cfg.EsyaSeviyesi, cfg.Arti)
 	b := p.bot
 	b.hpPotion, b.mpPotion = bestPotions(d)
 	if cfg.Iksir > 0 && b.hpPotion != "" {
@@ -339,6 +317,47 @@ func (w *World) spawnBuildBot(owner *Player, friendly bool, index int, bb botBui
 		b.mount = d.Binek.Order[0].Kod
 		p.progress.Mounts = []string{b.mount}
 	}
+	w.recalc(p)
+	p.HP, p.MP = p.MaxHP, p.dv.MaxMP
+	w.botScrolls(p)
+
+	w.players[p.ID] = p
+	w.byName[strings.ToLower(name)] = p
+	w.byChar[id] = p
+	w.grid.Add(&p.Entity)
+	w.testBots = append(w.testBots, p)
+	return p
+}
+
+// outfitBot: botun sınıfına, seviyesine ve oyun tarzına göre serbest puanlarını dağıtır, eşyasını takar (en çok esyaSv.
+// seviye, +arti) ve skill'lerini sıralar. Değerleri hesaplamaz (recalc).
+func (w *World) outfitBot(p *Player, esyaSv int32, arti int) {
+	d, class, level, b := w.data, p.Class, p.Level, p.bot
+	p.alloc = gamedata.Stats{}
+	// Serbest puanlar: üçte ikisi ana özelliğe (stat sınırına kadar), kalanı Dayanıklılık'a (o da sınıra kadar).
+	free := d.FreePointsTotal(level)
+	main := free * 2 / 3
+	base := d.BaseStats(class, level)
+	limit := d.Genel.Stat.Sinir
+	mainStat := d.Classes[class].AnaOzellik
+	if b.yol == botAtak {
+		mainStat = "guc" // Atak Sağlıkçısı: Güç topuzu için
+	}
+	switch mainStat {
+	case "guc":
+		main = min(main, max(0, limit-base.Guc))
+		p.alloc.Guc = main
+	case "cev":
+		main = min(main, max(0, limit-base.Cev))
+		p.alloc.Cev = main
+	default:
+		main = min(main, max(0, limit-base.Zeka))
+		p.alloc.Zeka = main
+	}
+	p.alloc.Day = min(free-main, max(0, limit-base.Day))
+	p.inv = NewInventory(d.Genel.Envanter.YuvaSayisi)
+	w.equipBotGear(p, esyaSv, arti, b.yol)
+	b.skills = nil
 	for _, sk := range d.SkillOrder {
 		if sk.Class == class && sk.Seviye <= level {
 			b.skills = append(b.skills, sk)
@@ -360,16 +379,6 @@ func (w *World) spawnBuildBot(owner *Player, friendly bool, index int, bb botBui
 		}
 		return 0
 	})
-	w.recalc(p)
-	p.HP, p.MP = p.MaxHP, p.dv.MaxMP
-	w.botScrolls(p)
-
-	w.players[p.ID] = p
-	w.byName[strings.ToLower(name)] = p
-	w.byChar[id] = p
-	w.grid.Add(&p.Entity)
-	w.testBots = append(w.testBots, p)
-	return p
 }
 
 // equipBotGear: her yuvaya, sınıfın takabildiği, seviyesi lv'yi geçmeyen en iyi normal (nadir/unique/boss olmayan)
