@@ -382,7 +382,9 @@ public partial class HudScreen : UiScreen
     public override void _Notification(int what)
     {
         // Statik olay silinmiş ekranı tutmasın.
-        if (what == NotificationPredelete) PlayerCombat.NpcInteracted -= OnNpcInteracted;
+        if (what != NotificationPredelete) return;
+        PlayerCombat.NpcInteracted -= OnNpcInteracted;
+        if (Olaylar.Instance is { } o) o.GorevBitti -= IlkOdul;
     }
 
     // Sol üst oyuncu kutusu ve sol alt sohbet / dövüş kaydı ölçüleri.

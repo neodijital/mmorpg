@@ -9336,6 +9336,7 @@ type MapQuestInfo struct {
 	RewardGold    int64                  `protobuf:"varint,15,opt,name=reward_gold,json=rewardGold,proto3" json:"reward_gold,omitempty"`
 	HasTarget     bool                   `protobuf:"varint,16,opt,name=has_target,json=hasTarget,proto3" json:"has_target,omitempty"` // gidilecek bir yer var (target, dünya koordinatı)
 	Target        *Vec2                  `protobuf:"bytes,17,opt,name=target,proto3" json:"target,omitempty"`
+	Guardian      bool                   `protobuf:"varint,18,opt,name=guardian,proto3" json:"guardian,omitempty"` // hedef bölge bekçisi: günde en çok 3 kez, belirsiz saatte çıkar (görev takipçisi en sona bırakır)
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -9487,6 +9488,13 @@ func (x *MapQuestInfo) GetTarget() *Vec2 {
 		return x.Target
 	}
 	return nil
+}
+
+func (x *MapQuestInfo) GetGuardian() bool {
+	if x != nil {
+		return x.Guardian
+	}
+	return false
 }
 
 type ClaimLoginRewardRequest struct {
@@ -17901,7 +17909,7 @@ const file_game_proto_rawDesc = "" +
 	"\x06quests\x18\x04 \x03(\v2\x0e.mmo.QuestInfoR\x06quests\x12\"\n" +
 	"\rnext_reset_ms\x18\x05 \x01(\x03R\vnextResetMs\x120\n" +
 	"\n" +
-	"map_quests\x18\x06 \x03(\v2\x11.mmo.MapQuestInfoR\tmapQuests\"\xc7\x03\n" +
+	"map_quests\x18\x06 \x03(\v2\x11.mmo.MapQuestInfoR\tmapQuests\"\xe3\x03\n" +
 	"\fMapQuestInfo\x12\x19\n" +
 	"\bchain_id\x18\x01 \x01(\tR\achainId\x12\x1d\n" +
 	"\n" +
@@ -17924,7 +17932,8 @@ const file_game_proto_rawDesc = "" +
 	"rewardGold\x12\x1d\n" +
 	"\n" +
 	"has_target\x18\x10 \x01(\bR\thasTarget\x12!\n" +
-	"\x06target\x18\x11 \x01(\v2\t.mmo.Vec2R\x06target\"\x19\n" +
+	"\x06target\x18\x11 \x01(\v2\t.mmo.Vec2R\x06target\x12\x1a\n" +
+	"\bguardian\x18\x12 \x01(\bR\bguardian\"\x19\n" +
 	"\x17ClaimLoginRewardRequest\".\n" +
 	"\x11ClaimQuestRequest\x12\x19\n" +
 	"\bquest_id\x18\x01 \x01(\tR\aquestId\"\\\n" +

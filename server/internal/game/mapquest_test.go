@@ -173,3 +173,24 @@ func TestHaritaGorevDengesi(t *testing.T) {
 	run(true)
 	t.Logf("bölüm sonu seviyeleri: %v", all)
 }
+
+// Bölge bekçisi görevi istemciye işaretli gider: takipçi oyuncuyu belirsiz saatte çıkan bekçiye kilitlemez.
+func TestHaritaGorevBekciIsareti(t *testing.T) {
+	w := testWorld()
+	p, _ := join(t, w, 1, "Ayse", 100, 100)
+	ch := chainByKod(t, w.data, "cayirlar")
+	mq := p.progress.mapQuests()
+	for i := range ch.Gorevler {
+		q := &ch.Gorevler[i]
+		for _, info := range w.mapQuestInfos(p) {
+			if info.ChainId != ch.Kod {
+				continue
+			}
+			want := q.Canavar != "" && w.data.Monsters[q.Canavar].Bekci
+			if info.Id != q.Kod || info.Guardian != want {
+				t.Fatalf("%s: bekçi işareti %v olmalı: %+v", q.Kod, want, info)
+			}
+		}
+		mq.Done[q.Kod] = true
+	}
+}

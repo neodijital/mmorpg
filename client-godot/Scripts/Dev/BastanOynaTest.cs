@@ -1,0 +1,107 @@
+// Baştan oynama denemesi (DevAutomation): --oto-test --tek-harita --bastan-oyna [--sure=1500] [--sinif=1..4]
+// Yeni bir karakteri oyuncunun gördüğü düğmelerle oynar: görev takipçisinde "Git", "Saldır", skill, "Topla", iksir,
+// öneri kartı. GM komutu kullanmaz. Her görevin süresini, ölümleri ve iksirleri yazar; amaç yeni oyuncunun takılacağı yeri
+// ve boşlukları bulmak (denge ölçümü değildir). Görev 6 dakika ilerlemezse neden takıldığını yazıp durur.
+
+using System;
+using System.Globalization;
+using System.Threading.Tasks;
+using Godot;
+using Mmo.Net;
+using Mmo.Net.Proto;
+
+public partial class DevAutomation
+{
+    async Task BastanOynaTest(GameUI ui, GameClient client, string[] args)
+    {
+        double sure = 1500;
+        foreach (var a in args)
+            if (a.StartsWith("--sure=")) sure = double.Parse(a.Substring(7), CultureInfo.InvariantCulture);
+        for (int i = 0; i < 900 && (client.Rewards == null || WorldBuilder.YuklemeEkraniAcik); i++) await Wait(0.1);
+        var hud = ui.Hud;
+        var pc = PlayerCombat.Instance;
+        var sinif = client.World.Character.Class;
+        double Saat() => Time.GetTicksMsec() / 1000.0;
+        double t0 = Saat(), gorevBasi = t0, ilerleme = t0, sonGit = 0, sonIksir = 0, sonSkill = 0;
+        string gorev = "";
+        int sayac = -1, olum = 0, iksir = 0, seviye = client.Me.Level, siradaki = 0;
+        bool olu = false;
+        void Yaz(string s) => GD.Print($"[OTO-TEST] {Saat() - t0,5:0} sn  sv {client.Me.Level}  {s}");
+
+        while (Saat() - t0 < sure)
+        {
+            await Wait(0.25);
+            var me = client.Me;
+            if (me.Dead)
+            {
+                if (!olu) { olu = true; olum++; Yaz($"ÖLDÜ ({olum}), görev {gorev}"); await Wait(1); await Shot("oldu_" + olum); }
+                client.Revive();
+                await Wait(1);
+                continue;
+            }
+            olu = false;
+            if (me.Level != seviye) { seviye = me.Level; Yaz($"seviye {seviye}, Gold {me.Gold}, can iksiri {pc.PotionCount(true)}"); }
+            if (me.FreePoints > 0)
+            {
+                var ana = sinif switch { CharacterClass.ClassWarrior => StatType.StatStr, CharacterClass.ClassRogue => StatType.StatDex, _ => StatType.StatInt };
+                client.AddStat(ana, me.FreePoints);
+                await Wait(0.5);
+            }
+            if (me.Hp < me.MaxHp * 0.4f && Saat() - sonIksir > 2 && pc.PotionCount(true) > 0) { sonIksir = Saat(); iksir++; pc.DrinkPotion(true); }
+            if (me.Mp < me.MaxMp * 0.2f && Saat() - sonIksir > 2 && pc.PotionCount(false) > 0) { sonIksir = Saat(); pc.DrinkPotion(false); }
+
+            string o = hud.Oneri.Anahtar;
+            if (o.StartsWith("esya") || o == "binek") { Yaz("öneri: " + o); hud.Oneri.Dugme.EmitSignal(BaseButton.SignalName.Pressed); }
+            if (o == "odul") { client.ClaimLoginReward(); }
+
+            if (hud.Kahya.Visible && !client.Rewards.LoginClaimed) { Yaz("giriş ödülü alındı"); client.ClaimLoginReward(); await Wait(1); hud.CloseWindows(); }
+            // Görev yoksa takipçi seviyeye uygun canavara gönderir: o zaman sayaç XP'dir.
+            var q = QuestLogWindow.Current(client.Rewards, me.Level, GameDB.MapAt(LocalPlayer.Instance.Position.X, LocalPlayer.Instance.Position.Z))
+                    ?? new MapQuestInfo { Id = "kas" + me.Level, Have = (int)me.Exp };
+            if (q.Id != gorev)
+            {
+                if (gorev != "") Yaz($"bitti: {gorev}, {Saat() - gorevBasi:0} sn, Gold {me.Gold}");
+                if (q.Id.StartsWith("kas")) await Shot(q.Id);
+                gorev = q.Id;
+                (gorevBasi, ilerleme, sayac, sonGit) = (Saat(), Saat(), -1, 0);
+            }
+            if (q.Have != sayac) { if (sayac >= 0 && q.MonsterId != "") Yaz($"{q.MonsterId} {q.Have}/{q.Need}, can {me.Hp}/{me.MaxHp}"); sayac = q.Have; ilerleme = Saat(); }
+            if (Saat() - ilerleme > 360)
+            {
+                Yaz($"TAKILDI: {gorev} {q.Have}/{q.Need}, yer {LocalPlayer.Instance.Position}, hedef {pc.Target?.DisplayName}");
+                await Shot("takildi");
+                throw new Exception("görev ilerlemiyor: " + gorev);
+            }
+
+            if (hud.Gates.Visible) { Yaz("geçit penceresi açıldı"); await Shot("gecit"); return; }
+            if (hud.ToplaDugmesi.Visible && !pc.Attacking) { hud.ToplaDugmesi.EmitSignal(BaseButton.SignalName.Pressed); await Wait(0.8); continue; }
+            if (OtoYuruyus.Instance.Aktif) continue;
+            var t = pc.Target;
+            if (!q.HasTarget && t != null && !t.Dead && t.Kind == EntityKind.Monster)
+            {
+                if (!pc.Attacking) pc.AttackButton();
+                if (Saat() - sonSkill > 1.2)
+                {
+                    sonSkill = Saat();
+                    var sk = GameDB.SkillsOf(sinif);
+                    for (int i = 0; i < sk.Count; i++)
+                    {
+                        var s = sk[siradaki++ % sk.Count];
+                        if (s.Level > me.Level || s.Target == "yer" || s.Area == "yer" || s.Target == "olu_dost" || pc.CooldownLeft(s.Id) > 0 || me.Mp < GameDB.SkillMp(s)) continue;
+                        if (s.Target == "dost" && me.Hp > me.MaxHp * 0.7f) continue;
+                        pc.UseSkill(s);
+                        break;
+                    }
+                }
+                continue;
+            }
+            if (Saat() - sonGit > 2 && hud.GorevGit != null)
+            {
+                sonGit = Saat();
+                hud.CloseWindows();
+                hud.GorevGit.EmitSignal(BaseButton.SignalName.Pressed);
+            }
+        }
+        Yaz($"süre doldu; görev {gorev}, ölüm {olum}, içilen can iksiri {iksir}, Gold {client.Me.Gold}");
+    }
+}

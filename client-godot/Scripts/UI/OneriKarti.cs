@@ -1,5 +1,6 @@
 // Sol tarafta, görev takipçisinin altında küçük öneri kartı: çantaya takılıdan daha iyi bir eşya girince "Tak",
-// dağıtılmamış stat puanı varken "Dağıt". Tek dokunuşla yapılır ya da × ile kapatılır; kapatılan öneri yinelenmez.
+// dağıtılmamış stat puanı varken "Dağıt", çanta dolunca "Tüccar", şehirdeyken alınmamış ödül ya da kapalı kutu varsa
+// "Git", uzun yolda bineği varken "Bin". Tek dokunuşla yapılır ya da × ile kapatılır; kapatılan öneri yinelenmez.
 
 using System;
 using System.Collections.Generic;
@@ -22,7 +23,7 @@ public partial class OneriKarti : PanelContainer
 
     static GameClient Client => NetworkManager.Instance.Client;
 
-    /// Denemeler için: gösterilen önerinin anahtarı ("esya:…", "puan"; yoksa boş) ve düğmesi.
+    /// Denemeler için: gösterilen önerinin anahtarı ("esya:…", "puan", "canta", "odul", "kutu", "binek"; yoksa boş) ve düğmesi.
     public string Anahtar => Visible ? _anahtar : "";
     public Button Dugme => _yap;
 
@@ -47,7 +48,7 @@ public partial class OneriKarti : PanelContainer
         _yazi.AddThemeFontSizeOverride("normal_font_size", UiTheme.FontSmall - 4);
         _yazi.AddThemeFontSizeOverride("bold_font_size", UiTheme.FontSmall - 2);
         h.AddChild(_yazi);
-        _yap = UiKit.Button(h, "Tak", () => { var i = _isle; Kapat(); i?.Invoke(); }, new Color(0.18f, 0.45f, 0.2f), UiTheme.FontNormal - 2, 76);
+        _yap = UiKit.Button(h, "Tak", Yap, new Color(0.18f, 0.45f, 0.2f), UiTheme.FontNormal - 2, 76);
         _yap.CustomMinimumSize = new Vector2(112, 76);
         _yap.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         var x = UiKit.Button(h, "×", Kapat, UiTheme.Button, UiTheme.FontNormal, 76);
@@ -64,7 +65,16 @@ public partial class OneriKarti : PanelContainer
         _anahtar = "";
     }
 
-    void Kapat()
+    void Yap()
+    {
+        var i = _isle;
+        // Binek: sunucu reddederse (dövüş yeni bittiyse) birazdan yeniden önerilsin.
+        if (_anahtar == "binek") { Visible = false; _anahtar = ""; _sonra = 6; }
+        else Kapat();
+        i?.Invoke();
+    }
+
+    public void Kapat()
     {
         if (_anahtar == "puan") _puanKapali = Client.Me?.Level ?? 0;
         else if (_anahtar != "") _kapatilan.Add(_anahtar);
@@ -117,8 +127,70 @@ public partial class OneriKarti : PanelContainer
             Visible = true;
             return;
         }
+        if (Yol(me)) return;
         Visible = false;
         _anahtar = "";
+    }
+
+    // ---------------- Yol gösteren öneriler ----------------
+
+    /// Yürüyüş bundan uzunsa bineğe binmek önerilir (m).
+    const float BinekYolu = 45f;
+
+    bool Yol(PlayerState me)
+    {
+        var y = OtoYuruyus.Instance;
+        if (y == null) return false;
+        if (y.Aktif)
+        {
+            // Yoldayken yalnız binek: başka bir yere çağırmak yürüyüşü böler.
+            var ms = Client.Mounts;
+            if (ms == null || ms.Active != "" || ms.Owned.Count == 0 || ms.CooldownMs > 0 || (y.Kalan < BinekYolu && _anahtar != "binek")) return false;
+            var m = GameDB.Mount(ms.Owned[0]);
+            if (m == null) return false;
+            string id = m.Id;
+            return Goster("binek", m.Name, "Yol uzun, binekle daha hızlı", "Bin", () => Client.ToggleMount(id));
+        }
+        if (PlayerCombat.Instance?.Attacking ?? false) return false;
+
+        var inv = Client.Inventory;
+        if (inv != null && inv.Size > 0 && inv.Items.Count >= inv.Size)
+        {
+            if (OtoYuruyus.YakinTuccar() != null && !(PlayerCombat.Instance?.NearNpc("tuccar") ?? false) &&
+                Goster("canta", "Çantan doldu", "Fazlasını tüccara sat", "Git", y.TuccaraGit)) return true;
+        }
+        else _kapatilan.Remove("canta");   // yer açıldı: bir daha dolunca yine söylenir
+
+        // Kalan öneriler yalnız şehirde; "Kâhya ile Tanış" bitmeden görev takipçisi zaten oraya götürür.
+        var lp = LocalPlayer.Instance;
+        var harita = lp == null ? null : GameDB.MapAt(lp.Position.X, lp.Position.Z);
+        if (harita?.City == null || new Vector2(lp.Position.X, lp.Position.Z).DistanceTo(new Vector2(harita.City.X, harita.City.Z)) > harita.CityRadius) return false;
+        var od = Client.Rewards;
+        if (od == null) return false;
+        foreach (var q in od.MapQuests)
+            if (q.Id == "aurelia_kahya" && !q.Done) return false;
+        int hazir = QuestLogWindow.ReadyCount(od);
+        if ((!od.LoginClaimed || hazir > 0) && !(PlayerCombat.Instance?.NearNpc("kahya") ?? false) &&
+            Goster(od.LoginClaimed ? "odul:" + hazir : "odul", od.LoginClaimed ? "Görev ödülün hazır" : $"{od.LoginDay}. gün ödülün hazır", "Kâhya'dan al", "Git", y.KahyayaGit)) return true;
+        if (inv == null || (PlayerCombat.Instance?.NearNpc("hazinedar") ?? false)) return false;
+        int kutu = 0;
+        foreach (var s in inv.Items) if (TreasuryWindow.IsBox(GameDB.Item(s.ItemId))) kutu += s.Count;
+        if (kutu == 0) { _kapatilan.Remove("kutu"); return false; }
+        return Goster("kutu", $"{kutu} kutun var", "Hazinedar'da aç", "Git", y.HazinedaraGit);
+    }
+
+    /// Simgesiz öneri. Oyuncu kapattıysa false.
+    bool Goster(string anahtar, string baslik, string alt, string dugme, Action isle)
+    {
+        if (_kapatilan.Contains(anahtar)) return false;
+        if (_anahtar == anahtar && Visible) return true;
+        _anahtar = anahtar;
+        _resim.Visible = false;
+        _yazi.Text = $"[b]{baslik}[/b]\n[color=#a0a4ad]{alt}[/color]";
+        _yap.Text = dugme;
+        _isle = isle;
+        Visible = true;
+        return true;
     }
 
     // ---------------- Hangi eşya daha iyi ----------------

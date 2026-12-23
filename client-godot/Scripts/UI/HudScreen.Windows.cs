@@ -35,7 +35,7 @@ public partial class HudScreen
         }
     }
 
-    void CloseWindows(GameWindow except = null)
+    public void CloseWindows(GameWindow except = null)
     {
         foreach (var w in _windows) if (w != except) w.Close();
         SlotDrag.Instance?.Cancel();

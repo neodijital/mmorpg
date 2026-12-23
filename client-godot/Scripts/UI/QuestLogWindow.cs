@@ -194,7 +194,8 @@ public partial class QuestLogWindow : GameWindow
     /// Oyuncunun seviyesinde yapılabilen (kilitli değil, bitmemiş) görev mi.
     public static bool IsOpen(MapQuestInfo q, int level) => !q.Done && level >= q.MinLevel;
 
-    /// Ekrandaki görev takipçisi için: bulunduğun haritadaki açık görev, yoksa seviyene uyan ilk açık görev.
+    /// Ekrandaki görev takipçisi için: bulunduğun haritadaki açık görev, yoksa seviyene uyan ilk açık görev. Bölge bekçisi
+    /// görevi sayılmaz (bekçi günde en çok 3 kez, belirsiz saatte çıkar; oyuncuyu bekletmesin), yalnız bekçi görünürse sayılır.
     public static MapQuestInfo Current(RewardState st, int level, MapDef here)
     {
         if (st == null) return null;
@@ -202,7 +203,13 @@ public partial class QuestLogWindow : GameWindow
         foreach (var q in st.MapQuests)
         {
             if (!IsOpen(q, level)) continue;
-            if (here != null && q.MapId == here.Id) return q;
+            if (q.Guardian)
+            {
+                if (PlayerCombat.Instance?.EnYakinTur(q.MonsterId, 60f) != null) return q;
+                continue;
+            }
+            if (first != null && (here == null || first.MapId == here.Id)) continue;
+            if (here != null && q.MapId == here.Id) { first = q; continue; }
             first ??= q;
         }
         return first;
@@ -339,7 +346,8 @@ public partial class QuestLogWindow : GameWindow
 }
 
 /// Sol üstte, oyuncu kutusunun altında: sıradaki görev ve "Git" düğmesi. Sıra: bulunduğun haritanın görevi, seviyene
-/// uyan başka harita görevi, teslime hazır günlük görev, süren günlük görev; hiçbiri yoksa sıradaki görevin açılacağı seviye.
+/// uyan başka harita görevi, teslime hazır günlük görev, süren günlük görev; hiçbiri yoksa sıradaki görevin açılacağı
+/// seviyeye kadar seviyene uygun canavar, o da yoksa kalan bölge bekçisi.
 /// Yazıya dokununca Görevler penceresi açılır; "Git" karakteri hedefe yürütür (OtoYuruyus.cs), yürürken "Dur" olur.
 public partial class QuestTracker : PanelContainer
 {
@@ -452,9 +460,28 @@ public partial class QuestTracker : PanelContainer
                 _yuruId = d.Id;
                 return ("Günlük görev", $"{GameDB.Monster(d.MonsterId)?.Name ?? d.Name} kes: {d.Have}/{d.Need}", d.Need > 0 ? (float)d.Have / d.Need : -1);
             }
-        MapQuestInfo sonra = null;
+        MapQuestInfo sonra = null, bekci = null;
         foreach (var m in st.MapQuests)
-            if (!m.Done && (sonra == null || m.MinLevel < sonra.MinLevel)) sonra = m;
+            if (m.Done) continue;
+            else if (m.Guardian && level >= m.MinLevel) bekci ??= m;
+            else if (sonra == null || m.MinLevel < sonra.MinLevel) sonra = m;
+        var me = NetworkManager.Instance.Client.Me;
+        if ((sonra != null || (me?.ExpNext ?? 0) > 0) && OtoYuruyus.UygunCanavar(level) is var (harita, canavar))
+        {
+            _yuru = () => Y()?.CanavaraGit(canavar, harita, KasId);
+            _yuruId = KasId;
+            string ad = GameDB.Monster(canavar)?.Name ?? canavar;
+            float oran = me != null && me.ExpNext > 0 ? (float)me.Exp / me.ExpNext : -1;
+            return (sonra != null ? $"{sonra.MinLevel}. seviyede yeni görev" : "Seviye atla", $"Sana uygun: {ad}", oran);
+        }
+        if (bekci != null)
+        {
+            _yuru = () => Y()?.GoreveGit(bekci);
+            _yuruId = bekci.Id;
+            return ("Bölge bekçisi", $"{bekci.Name}: belirsiz saatte çıkar", -1);
+        }
         return sonra == null ? ("", "", -1) : ("Sıradaki görev", $"{sonra.Name}: {sonra.MinLevel}. seviyede açılır", -1);
     }
+
+    const string KasId = "kas";
 }

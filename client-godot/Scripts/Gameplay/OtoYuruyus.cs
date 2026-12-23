@@ -158,28 +158,90 @@ public partial class OtoYuruyus : Node
         if (harita != 0) HaritayaGit(harita, id);
     }
 
-    const string KahyaId = "kahya";
+    /// Hazır günlük görevi teslim etmek ya da giriş ödülünü almak için Kâhya'ya yürü ve penceresini aç.
+    public void KahyayaGit() => NpcyeGit("kahya", "Kâhya şehirde, çeşmeli binanın önünde");
+    /// Kutuları açmak için Hazinedar'a.
+    public void HazinedaraGit() => NpcyeGit("hazinedar", "Hazinedar şehirde, anıtın merdiveninin dibinde");
 
-    /// Hazır günlük görevi teslim etmek için Kâhya'ya yürü ve penceresini aç. Kâhya görünmüyorsa önce şehre.
-    public void KahyayaGit(bool tekrar = true)
+    /// Şehirdeki bir NPC'ye yürü ve penceresini aç. Görünmüyorsa önce şehrin ortasına (başka haritadaysa geçide).
+    void NpcyeGit(string npc, string bulunamadi, bool tekrar = true)
     {
-        if (Aktif && GorevId == KahyaId) { Birak(); return; }
+        if (Aktif && GorevId == npc) { Birak(); return; }
         var burasi = Burasi();
         if (burasi == null) return;
         if (burasi.City == null || burasi.CityRadius <= 0)
         {
             foreach (var m in GameDB.Maps)
-                if (m.City != null && m.CityRadius > 0) { HaritayaGit(m.Id, KahyaId); return; }
+                if (m.City != null && m.CityRadius > 0) { HaritayaGit(m.Id, npc); return; }
             return;
         }
         foreach (var e in WorldView.Instance.Entities)
         {
-            if (!IsInstanceValid(e) || e.Kind != EntityKind.Npc || e.TypeId != KahyaId) continue;
-            Git(Duz(e.GlobalPosition), GameDB.ShopRange - 2f, () => { if (IsInstanceValid(e)) PlayerCombat.Instance?.Select(e); }, KahyaId);
+            if (!IsInstanceValid(e) || e.Kind != EntityKind.Npc || e.TypeId != npc) continue;
+            Git(Duz(e.GlobalPosition), GameDB.ShopRange - 2f, () => { if (IsInstanceValid(e)) PlayerCombat.Instance?.Select(e); }, npc);
             return;
         }
-        if (tekrar) Git(new Vector2(burasi.City.X, burasi.City.Z), 6f, () => KahyayaGit(false), KahyaId);
-        else GameUI.Instance?.Toast("Kâhya şehirde, çeşmeli binanın önünde");
+        if (tekrar) Git(new Vector2(burasi.City.X, burasi.City.Z), 6f, () => NpcyeGit(npc, bulunamadi, false), npc);
+        else GameUI.Instance?.Toast(bulunamadi);
+    }
+
+    /// Bu haritadaki en yakın tüccarın yeri (yoksa null).
+    public static Vector2? YakinTuccar()
+    {
+        var burasi = Burasi();
+        if (burasi == null) return null;
+        var ben = Duz(LocalPlayer.Instance.Position);
+        Vector2? en = null;
+        foreach (var t in burasi.Shops)
+        {
+            var p = new Vector2(t.Pos.X, t.Pos.Z);
+            if (en == null || ben.DistanceTo(p) < ben.DistanceTo(en.Value)) en = p;
+        }
+        return en;
+    }
+
+    static bool Bekci(string canavar)
+    {
+        if (Client.Rewards != null)
+            foreach (var q in Client.Rewards.MapQuests) if (q.Guardian && q.MonsterId == canavar) return true;
+        return false;
+    }
+
+    /// Oyuncunun seviyesine en uygun canavar ve haritası: seviyesini geçmeyen en güçlüsü; eşitse bulunduğu harita.
+    /// Tek başına doğanlar (elit, bekçi) ve PvP haritaları önerilmez.
+    public static (int Harita, string Canavar)? UygunCanavar(int seviye)
+    {
+        int burasi = Burasi()?.Id ?? 0;
+        (int, string)? en = null;
+        int enPuan = int.MinValue;
+        foreach (var m in GameDB.Maps)
+        {
+            if (m.Pvp) continue;
+            foreach (var s in m.Spawns)
+            {
+                if (s.Count < 2 || s.MinLevel <= 0 || s.MinLevel > seviye) continue;
+                int puan = s.MinLevel * 2 + (m.Id == burasi ? 1 : 0);
+                if (puan > enPuan) { enPuan = puan; en = (m.Id, s.MonsterId); }
+            }
+        }
+        return en;
+    }
+
+    const string TuccarId = "tuccar";
+
+    /// En yakın tüccara yürü ve dükkânını aç.
+    public void TuccaraGit()
+    {
+        if (Aktif && GorevId == TuccarId) { Birak(); return; }
+        if (YakinTuccar() is not Vector2 p) return;
+        Git(p, GameDB.ShopRange - 2f, () =>
+        {
+            RemoteEntity en = null;
+            foreach (var e in WorldView.Instance.Entities)
+                if (IsInstanceValid(e) && e.Kind == EntityKind.Npc && e.TypeId == TuccarId &&
+                    (en == null || Duz(e.GlobalPosition).DistanceTo(p) < Duz(en.GlobalPosition).DistanceTo(p))) en = e;
+            if (en != null) PlayerCombat.Instance?.Select(en);
+        }, TuccarId);
     }
 
     static void CanavarSec(string canavar)
@@ -189,6 +251,7 @@ public partial class OtoYuruyus : Node
         if (e != null) pc.Select(e);
         GameUI.Instance?.Toast(e != null
             ? $"{e.DisplayName} seçildi. Saldır'a bas!"
+            : Bekci(canavar) ? $"{GameDB.Monster(canavar)?.Name} şu an yok. Günde en çok 3 kez, belirsiz bir saatte çıkar"
             : $"{GameDB.Monster(canavar)?.Name} buralarda doğar, birazdan çıkar");
     }
 
