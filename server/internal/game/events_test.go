@@ -262,6 +262,7 @@ func TestEventAnnounceNewAndOldClient(t *testing.T) {
 	w := testWorld()
 	w.setupEvents(time.Now())
 	ev := w.timedEvents[0]
+	w.timedEvents = w.timedEvents[:1] // gerçek saat başka bir etkinliğin duyuru dakikasına denk gelirse karışmasın
 	yeni, ty := join(t, w, 1, "Yeni", 300, 300)
 	eski, te := join(t, w, 2, "Eski", 310, 300)
 	yeni.clientVer, eski.clientVer = duyuruMinClient, duyuruMinClient-1

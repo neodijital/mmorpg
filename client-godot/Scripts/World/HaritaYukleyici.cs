@@ -173,6 +173,7 @@ public partial class WorldBuilder
             Ekle("res://Harita/" + ad + "_kale_golge.glb");
         }
         if (m.Model != null) Ekle("res://Harita/" + m.Model.Name + ".glb");
+        if (m.Id == KaleSahnesi.MapId) Ekle("res://Harita/savas_kapisi.glb");
         foreach (var yol in Nature.Dosyalar(Nature.ThemeFor(m.Id, GameDB.ParseColor(m.GroundColor, new Color(0.27f, 0.42f, 0.21f))))) Ekle(yol);
         foreach (var sp in m.Spawns) Ekle(MonsterView.Dosya(sp.MonsterId));
 
@@ -202,6 +203,7 @@ public partial class WorldBuilder
     {
         Nature.Bosalt();
         JungleDekor.Bosalt();
+        KaleSahnesi.Bosalt();
         Castle.Bosalt();
         Plateaus.Bosalt();
         Kumeler.Bosalt();

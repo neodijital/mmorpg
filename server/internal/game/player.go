@@ -293,6 +293,9 @@ func (w *World) handleRevive(p *Player) {
 	if !p.Dead || p.duel != nil { // maçta yenilen, maç bitince eski hâliyle döner
 		return
 	}
+	if w.castleRevive(p, time.Now()) { // Kale Savaşı: beklemeli, klanının yerinde
+		return
+	}
 	o := w.data.Genel.Olum
 	p.Dead = false
 	p.HP = max(1, int32(math.Round(float64(p.MaxHP)*o.DirilmeHPOrani)))
@@ -387,6 +390,12 @@ func (w *World) handleAttack(p *Player, req *pb.AttackRequest) {
 		p.stateDirty = true
 		return
 	}
+	if g := w.castleGateByID(p, req.TargetId); g != nil {
+		w.dismount(p, time.Now())
+		p.target = g.ent.ID
+		p.stateDirty = true
+		return
+	}
 	f := w.foeByID(p, req.TargetId, time.Now())
 	if !f.ok() {
 		w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, "geçersiz hedef")
@@ -455,7 +464,9 @@ func (w *World) updatePlayerCombat(p *Player, now time.Time) {
 	}
 	if p.target != 0 {
 		f := w.foeByID(p, p.target, now)
-		if !f.ok() {
+		if g := w.castleGateByID(p, p.target); g != nil {
+			w.hitGate(p, g, now)
+		} else if !f.ok() {
 			p.target = 0
 			p.stateDirty = true
 		} else if t := f.ent(); now.After(p.nextAttack) && !p.fx.stunned(now) && !w.bowOnTheRun(p, now) && within(p.X, p.Z, t.X, t.Z, w.attackRange(p, w.meleeRange(p), f)) {

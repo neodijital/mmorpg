@@ -69,6 +69,10 @@ type eventRun struct {
 
 	// jungle (jungle.go)
 	jungle *jungleRun
+
+	// kale (castle.go, castle_war.go)
+	castle    *castleWar
+	kaleHazir bool // açılış denetimi (setupCastle) yapıldı
 }
 
 // setupEvents, etkinliklerin ilk saatlerini hesaplar. Ortam değişkeni DIYARLAR_ETKINLIK_TEST=kod verilirse
@@ -135,14 +139,14 @@ func (w *World) eventByCode(kod string) *eventRun {
 // updateEvents saniyede bir çağrılır.
 func (w *World) updateEvents(now time.Time) {
 	for _, ev := range w.timedEvents {
+		if ev.cfg.Tur == "kale" {
+			w.updateCastle(ev, now) // kendi akışı var: kayıt, kadro, savaş (castle_war.go)
+			continue
+		}
 		switch ev.phase {
 		case evIdle:
 			if ev.testSoon && len(w.players) > 0 {
-				delay := 20
-				if v, err := strconv.Atoi(os.Getenv("DIYARLAR_ETKINLIK_TEST_SN")); err == nil && v > 0 {
-					delay = v
-				}
-				ev.testSoon, ev.next = false, now.Add(time.Duration(delay)*time.Second)
+				ev.testSoon, ev.next = false, now.Add(time.Duration(eventTestDelay())*time.Second)
 			}
 			if ev.next.IsZero() {
 				continue
@@ -190,6 +194,14 @@ func (w *World) updateEvents(now time.Time) {
 			}
 		}
 	}
+}
+
+// eventTestDelay: denemede (DIYARLAR_ETKINLIK_TEST) ilk oyuncu girdikten kaç saniye sonra başlasın.
+func eventTestDelay() int {
+	if v, err := strconv.Atoi(os.Getenv("DIYARLAR_ETKINLIK_TEST_SN")); err == nil && v > 0 {
+		return v
+	}
+	return 20
 }
 
 // warnEvent, başlamadan önce herkese duyurur.
@@ -276,6 +288,10 @@ func (w *World) handleEventReply(p *Player, req *pb.EventReply) {
 		return
 	}
 	ev := w.eventByCode(req.EventId)
+	if ev != nil && ev.cfg.Tur == "kale" {
+		w.handleCastleEnter(p)
+		return
+	}
 	now := time.Now()
 	switch {
 	case ev == nil || ev.phase != evInvite || !now.Before(ev.inviteUntil):
@@ -305,14 +321,14 @@ func (w *World) enterEvent(p *Player, ev *eventRun, x, z float32) {
 	p.target = 0
 	p.openChest = 0
 	r := 6.0
-	if ev.cfg.Tur == "jungle" {
+	if ev.cfg.Tur == "jungle" || ev.cfg.Tur == "kale" {
 		r = 2
 	}
 	w.teleport(p, x+float32(w.rng.Float64()*2*r-r), z+float32(w.rng.Float64()*2*r-r))
 	p.stateDirty = true
 	ev.dirty = true
-	if ev.cfg.Tur == "jungle" {
-		return // jungle.go kendi mesajını yazar
+	if ev.cfg.Tur == "jungle" || ev.cfg.Tur == "kale" {
+		return // kendi mesajını yazar
 	}
 	w.sendNews(p, fmt.Sprintf("%s'na geldin. Etkinlik %s'de başlıyor; bitince geldiğin yere döneceksin.",
 		ev.cfg.Map.Ad, ev.inviteUntil.In(istanbul).Format("15:04:05")))
@@ -328,10 +344,13 @@ func (w *World) pruneEvent(ev *eventRun) {
 		}
 		delete(ev.joined, id)
 		delete(ev.score, id)
+		w.castleLeave(p, time.Now())
 		p.event = nil
 		w.setInst(&p.Entity, 0)
 		ev.dirty = true
-		if inWorld {
+		if inWorld && ev.cfg.Tur == "kale" {
+			w.sendNews(p, "Kale Savaşı'ndan çıktın. Etkinlikler → Kale Savaşı'ndan geri dönebilirsin.")
+		} else if inWorld {
 			w.sendEventStatus(p, ev, false)
 			w.sendNews(p, ev.cfg.Ad+" etkinliğinden ayrıldın; ödül alamazsın.")
 		}
@@ -363,6 +382,7 @@ func (w *World) finishEvent(ev *eventRun, now time.Time) {
 			w.finishBorder(ev, now)
 		case "jungle":
 			w.rewardJungle(ev)
+		case "kale": // ödül endCastle'da verildi
 		default:
 			w.rewardEvent(ev)
 		}
@@ -370,6 +390,7 @@ func (w *World) finishEvent(ev *eventRun, now time.Time) {
 	for id, e := range ev.joined {
 		p := e.p
 		delete(ev.joined, id)
+		w.castleLeave(p, now)
 		p.event = nil
 		if w.players[p.ID] != p {
 			w.setInst(&p.Entity, 0)
@@ -468,6 +489,9 @@ func (w *World) sendEventStatus(p *Player, ev *eventRun, active bool) {
 func (w *World) eventInfo(p *Player, ev *eventRun) string {
 	if ev.cfg.Tur == "sinir" {
 		return w.borderInfo(p, ev)
+	}
+	if ev.cfg.Tur == "kale" {
+		return "" // göstergesi ayrı (CastleState)
 	}
 	if ev.cfg.Tur == "jungle" && ev.phase == evRunning {
 		return w.jungleInfo(p, ev)

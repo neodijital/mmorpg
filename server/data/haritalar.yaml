@@ -390,3 +390,40 @@ haritalar:
       tohum: 101
       ozel:
         - { tur: cukur, x: 300, z: 512, yaricap: 120, yukseklik: 12 }
+
+  # Taht Vadisi (Klan Kale Savaşı, Yavuz onayı 23.12.2026; etkinlikler.yaml → kale_savasi). Geçidi yok: savaşa kadrodaki
+  # oyuncular savaş penceresinden girer. Ortadaki altıgen kale ve üç savaş kulesi tek model (Harita/savas_kalesi.glb;
+  # tools/meshy/kale_savas.py, CC0 taramalar); aynı araç duvarların yürünmez kutularını engel_dosyasi'na yazar.
+  # Kamplar kapıların karşısında, 200 m uzakta. Harita üçe katlanan simetridir: hiçbir kampın yolu ötekinden kısa değil.
+  - kod: taht_vadisi
+    id: 11
+    ad: Taht Vadisi
+    seviye: "35-60"
+    giris: [512, 712]
+    zemin: "#4c5030"
+    agac: "#4a5a2c"
+    kaya: "#6a6256"
+    sis: "#b79a78"
+    sik: 0.8
+    pvp: true
+    kamplar: [[512, 712], [338.795, 412]]
+    model: { ad: savas_kalesi, x: 512, z: 512, y: 0 }
+    engel_dosyasi: savas_kalesi.json
+    arazi:
+      engebe: 1.6
+      dag: 95
+      dag_kalinlik: 225
+      tepe: 0
+      ic_dag: 0
+      yayla: 0
+      cukur: 0
+      tohum: 118
+      yolsuz: true
+      ozel:
+        - { tur: duz, x: 512, z: 512, yaricap: 82 }
+        - { tur: duz, x: 512, z: 712, yaricap: 26 }
+        - { tur: duz, x: 338.795, z: 412, yaricap: 26 }
+        - { tur: duz, x: 685.205, z: 412, yaricap: 26 }
+        - { tur: duz, x: 512, z: 312, yaricap: 18 }
+        - { tur: duz, x: 685.205, z: 612, yaricap: 18 }
+        - { tur: duz, x: 338.795, z: 612, yaricap: 18 }

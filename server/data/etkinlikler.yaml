@@ -8,7 +8,7 @@
 #   Sıralama: Canavar Dalgaları'nda canavarlara verilen toplam hasar, Hazine Avı'nda toplanan sandık sayısı.
 #   Çantada yer yoksa ödül bir sonraki girişte verilir.
 # - acik: false yazılan etkinlik hiç başlamaz.
-# - tur: dalga | hazine | sinir | jungle
+# - tur: dalga | hazine | sinir | jungle | kale
 #     dalga: dalgalar sırayla gelir. Dalga temizlenince (ya da dalga_suresi_sn dolunca) sonraki gelir.
 #            Son dalga da temizlenirse etkinlik erken biter. Canavarlar girişin etrafında dogma_yaricap içinde doğar.
 #     hazine: haritaya "adet" sandık dağılır (girişten en fazla yaricap metre). Üstüne yürüyen toplar, yerine yenisi çıkar.
@@ -136,3 +136,69 @@ etkinlikler:
         - ad: Kabile Kampı
           z: [390, 452]
           canavarlar: ["kabile_savascisi x5", "kabile_okcusu x3", "kabile_sefi x1"]
+
+  # Klan Kale Savaşı (Yavuz onayı 23.12.2026: aynı ırktan klanlar da vuruşur, SC kapalı ve herkese eşit buff, pazar 22.00).
+  # Kod: server/internal/game/castle.go (kayıt, kadro, kasa) ve castle_war.go (savaş). Sayılar Claude önerisi 23.12.2026,
+  # iç testte ayarlanacak.
+  # Kalenin sahibi ile en çok üç rakip klan savaşır. Dostluk ırka değil klana bağlıdır. Klan lideri ya da yardımcısı
+  # kayıt_kapanis_dk kalana kadar kaydettirir; giriş giris_dk kala açılır, o sırada vuruşulmaz.
+  # kale:
+  #   merkez, kapi_*, kule_*, uzaklik, ic_avlu: yerleşim. Haritadaki modelle (tools/meshy/kale_savas.py) aynı kalmalı.
+  #   kapi_cani / kapi_vurus_sn: bir oyuncu kapi_vurus_sn'de bir 1 can götürür; sınıf ve silah fark etmez. Kırılan kapı açık kalır.
+  #   taht_sn / kule_sn: dairede tek klan bu kadar saniye kalınca orası onun olur (ölü ve görünmez sayılmaz).
+  #   taht_puani / kule_puani: her puan_aralik_sn'de. Taht yalnız sahibi dairedeyken puan verir, kulelerin başında durmak gerekmez.
+  #   iki_kat_dk: son dakikalarda puanlar iki kat. Fark kapanamayacak kadar açılınca savaş erken biter.
+  #   seri_sinir: bu kadar hafta üst üste kazanan, sonraki savaşa kampta başlar (taht boş) ve en çok iki rakip alınır.
+  #   kasa_payi / kasa_siniri: pazar vergisinin bu kadarı kasaya girer; kayıt kapanınca sahibin kadrosuna eşit bölünüp postalanır.
+  # odul: kazanan: kazanan klandan kişi başı; herkes: öbür klanlardan kişi başı. İkisi de katilim_orani şartıyla.
+  - kod: kale_savasi
+    tur: kale
+    ad: Kale Savaşı
+    aciklama: "Klanlar Taht Vadisi'ndeki kale için savaşır. Tahtı ve kuleleri tut, puan topla, kalenin sahibi ol. Lider ya da yardımcı kaydettirir."
+    harita: taht_vadisi
+    saatler: ["22:00"]
+    gunler: [pazar]
+    sure_dk: 40
+    min_seviye: 35
+    odul: { herkes: gumus_kutu, kazanan: [altin_kutu] }
+    kale:
+      merkez: [512, 512]
+      kapi_uzaklik: 52
+      kapi_yari: 4.5
+      kapi_acilari: [90, 210, 330]
+      kule_acilari: [30, 150, 270]
+      uzaklik: 200
+      kamp_yaricap: 22
+      ic_avlu: [-13, -53, 13, -32]
+      taht_yaricap: 12
+      kule_yaricap: 12
+      kapi_menzili: 7
+      kapi_cani: 300
+      kapi_vurus_sn: 2
+      en_fazla_rakip: 3
+      asil: 15
+      yedek: 5
+      klan_seviye: 2
+      en_az_uye: 8
+      uyelik_saat: 72
+      kayit_ucreti: 1000000
+      siralama_uye: 10
+      kayit_kapanis_dk: 120
+      giris_dk: 10
+      yedek_gec_sn: 180
+      taht_sn: 20
+      kule_sn: 10
+      puan_aralik_sn: 6
+      taht_puani: 10
+      kule_puani: 2
+      iki_kat_dk: 10
+      dirilme_sn: 10
+      dirilme_ic_sn: 30
+      seri_sinir: 3
+      kazanan_para: 300
+      katilan_para: 100
+      kazanan_xp: 1000
+      katilan_xp: 300
+      katilim_orani: 0.5
+      kasa_payi: 0.2
+      kasa_siniri: 15000000

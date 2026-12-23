@@ -54,6 +54,7 @@ type Entity struct {
 	EffectPaused []time.Time
 	Wares        []*pb.StallWare // pazar tezgâhının vitrini: satılan ilk 4 mal (stalls.go)
 	Clan         string          // oyuncunun klanının adı (clan.go; klansızsa boş)
+	Team         int32           // Kale Savaşı'ndaki klanı (castle_war.go; savaş dışında 0)
 
 	lookDirty bool // görünüşü (silahı) değişti: görenlere spawns ile yeniden gönderilir
 	dirty     bool // bu tick'te hareket etti mi
@@ -77,12 +78,15 @@ func (e *Entity) info() *pb.EntityInfo {
 		EffectPausedMs: msLeft(e.EffectPaused),
 		StallWares:     e.Wares,
 		Clan:           e.Clan,
+		Team:           e.Team,
 	}
 }
 
 // Player, dünyadaki bir oyuncu. Tüm alanlarına sadece dünya döngüsü dokunur.
 type Player struct {
 	Entity
+	castle      *castleSide // Kale Savaşı'ndaki klanı (castle_war.go; savaşta değilse nil)
+	castleFx    []castleFx  // savaşa girerken üstünde olan buff'lar: çıkınca geri gelir
 	char        *store.Character
 	conn        *netx.Conn // nil ise bağlantı kopmuş, geri dönmesi bekleniyor
 	resumeToken string
@@ -307,8 +311,9 @@ type World struct {
 
 	pvpRank     map[int64]*pvpRankEntry // bu haftanın PvP puanları (pvp.go)
 	pvpRankWeek string
-	pvpAwards   pvpAwards // haftanın ilk 10'una verilen unvanlar (pvp_awards.go)
-	raceBonus   raceBonus // Sınır Savaşı'nı kazanan ırkın XP bonusu (border.go)
+	pvpAwards   pvpAwards   // haftanın ilk 10'una verilen unvanlar (pvp_awards.go)
+	castle      castleState // kalenin sahibi, kayıtlar ve kasa (castle.go)
+	raceBonus   raceBonus   // Sınır Savaşı'nı kazanan ırkın XP bonusu (border.go)
 
 	testBots   []*Player // GM'in /bot ile çağırdığı PvP test botları (testbots.go)
 	botsPaused bool      // /bot dur
@@ -569,6 +574,7 @@ func (w *World) join(e evJoin) joinResult {
 	w.applyDeliveries(p, e.deliveries)
 	w.socialOnJoin(p)
 	w.clanOnJoin(p)
+	w.castleOnJoin(p)
 	if w.stalls[ch.ID] != nil {
 		w.syncStall(ch.ID) // seviyesi değişmiş olabilir
 	}
@@ -872,6 +878,14 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 		w.handleClanDonate(p, m.ClanDonateReq)
 	case *pb.Envelope_ClanShopBuyReq:
 		w.handleClanShopBuy(p, m.ClanShopBuyReq)
+	case *pb.Envelope_CastleInfoReq:
+		w.sendCastleInfo(p, "")
+	case *pb.Envelope_CastleRegisterReq:
+		w.handleCastleRegister(p)
+	case *pb.Envelope_CastleRosterReq:
+		w.handleCastleRoster(p, m.CastleRosterReq)
+	case *pb.Envelope_CastleEnterReq:
+		w.handleCastleEnter(p)
 	}
 }
 
@@ -898,7 +912,7 @@ func (w *World) handleMove(p *Player, req *pb.MoveRequest) {
 	allowed := w.moveAllowed(p, now)
 	dx, dz := nx-p.X, nz-p.Z
 	dist := float32(math.Sqrt(float64(dx*dx + dz*dz)))
-	if dist > allowed || !w.sameMap(p.X, p.Z, nx, nz) || !w.canWalk(p, nx, nz) || !w.jungleAllows(p, nx, nz) || !w.duelAllows(p, nx, nz) {
+	if dist > allowed || !w.sameMap(p.X, p.Z, nx, nz) || !w.canWalk(p, nx, nz) || !w.jungleAllows(p, nx, nz) || !w.duelAllows(p, nx, nz) || !w.castleAllows(p, nx, nz) {
 		w.stats.Corrections.Add(1)
 		w.correct(p)
 		p.lastMove = now
@@ -1119,6 +1133,9 @@ func (w *World) doTick() {
 			if pt := w.partyOf(p); pt != nil {
 				w.sendPartyStateTo(p, w.partyStateMsg(pt)) // yeniden bağlanınca partiyi görsün
 			}
+			if p.clientVer >= castleMinClient && w.castle.Sahip != 0 {
+				p.conn.Send(w.castleOwnerMsg())
+			}
 			p.mountDirty = true
 			if w.unreadMail(p.char.ID) > 0 {
 				w.mailNotice(p.char.ID, nil) // okunmamış posta rozeti
@@ -1216,6 +1233,11 @@ func (w *World) doTick() {
 	for _, ev := range w.timedEvents {
 		for _, f := range ev.flags {
 			f.ent.lookDirty = false
+		}
+		if ev.castle != nil {
+			for _, g := range ev.castle.gates {
+				g.ent.hpDirty = false
+			}
 		}
 	}
 	for _, p := range w.players {

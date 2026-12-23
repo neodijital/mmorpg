@@ -3,6 +3,14 @@
 Oyunun içindeki jenerik: Ayarlar → Teşekkürler. Diğer kaynak listeleri: `Simgeler/KAYNAKLAR.md` (sınıf ve kontrol
 simgeleri), `Esya/KAYNAKLAR.md` (eşya ikonları), `Canavarlar/KAYNAKLAR.md`, `Stil/` altındaki lisans dosyaları.
 
+## Klan Kale Savaşı'nın kalesi
+
+`Harita/savas_kalesi.glb` ve `Harita/savas_kapisi.glb` (`tools/meshy/kale_savas.py`), hepsi **CC0 1.0**: Poly Haven
+[modular_fort_01](https://polyhaven.com/a/modular_fort_01), [large_castle_door](https://polyhaven.com/a/large_castle_door),
+[gothic_statue](https://polyhaven.com/a/gothic_statue), [dark_wood](https://polyhaven.com/a/dark_wood),
+[quatrefoil_jacquard_fabric](https://polyhaven.com/a/quatrefoil_jacquard_fabric); ambientCG
+[Metal048A](https://ambientcg.com/view?id=Metal048A) (yalnız tahtın altını).
+
 ## Skill ve buff simgeleri
 
 Kaynak: [game-icons.net](https://game-icons.net) (GitHub: https://github.com/game-icons/icons, 17.12.2026'da alındı).

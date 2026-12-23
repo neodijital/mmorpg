@@ -106,6 +106,14 @@ namespace Mmo.Net
         public DuelState Duel { get; private set; }
         public bool InDuel => Duel != null && Duel.Active;
         public event Action<DuelState> OnDuelState;
+        /// Klan Kale Savaşı (0.174.0): savaştaki durum (saniyede bir), pencere bilgisi, sonuç ve kalenin sahibi. Kale.cs.
+        public CastleState Castle { get; private set; }
+        public bool InCastle => Castle != null && Castle.Active;
+        public event Action<CastleState> OnCastleState;
+        public event Action<CastleInfo> OnCastleInfo;
+        public event Action<CastleResult> OnCastleResult;
+        public CastleOwner CastleOwner { get; private set; }
+        public event Action<CastleOwner> OnCastleOwner;
         /// Etkinlikler penceresi: bütün etkinlikler (katıldıkların önce, sonra yaklaşanlar).
         public event Action<EventList> OnEventList;
         public event Action<PvpRankingResponse> OnPvpRanking;
@@ -381,6 +389,18 @@ namespace Mmo.Net
         public void ClaimQuest(string questId) =>
             SendGame(new Envelope { ClaimQuestReq = new ClaimQuestRequest { QuestId = questId } });
 
+        // ---- Klan Kale Savaşı ----
+        public void CastleInfoReq() => SendGame(new Envelope { CastleInfoReq = new CastleInfoRequest() });
+        public void CastleRegister() => SendGame(new Envelope { CastleRegisterReq = new CastleRegisterRequest() });
+        public void CastleEnter() => SendGame(new Envelope { CastleEnterReq = new CastleEnterRequest() });
+        public void CastleRoster(System.Collections.Generic.IEnumerable<long> asil, System.Collections.Generic.IEnumerable<long> yedek)
+        {
+            var r = new CastleRosterRequest();
+            r.Starters.AddRange(asil);
+            r.Reserves.AddRange(yedek);
+            SendGame(new Envelope { CastleRosterReq = r });
+        }
+
         // ---- Klan ----
         public void ClanInfoReq() => SendGame(new Envelope { ClanInfoReq = new ClanInfoRequest() });
         public void ClanCreate(string name) => SendGame(new Envelope { ClanCreateReq = new ClanCreateRequest { Name = name ?? "" } });
@@ -615,6 +635,16 @@ namespace Mmo.Net
                 case Envelope.PayloadOneofCase.DuelState:
                     Duel = env.DuelState;
                     Raise(OnDuelState, Duel);
+                    break;
+                case Envelope.PayloadOneofCase.CastleState:
+                    Castle = env.CastleState.Active ? env.CastleState : null;
+                    Raise(OnCastleState, Castle);
+                    break;
+                case Envelope.PayloadOneofCase.CastleInfo: Raise(OnCastleInfo, env.CastleInfo); break;
+                case Envelope.PayloadOneofCase.CastleResult: Raise(OnCastleResult, env.CastleResult); break;
+                case Envelope.PayloadOneofCase.CastleOwner:
+                    CastleOwner = env.CastleOwner;
+                    Raise(OnCastleOwner, CastleOwner);
                     break;
                 case Envelope.PayloadOneofCase.PvpRankingResp: Raise(OnPvpRanking, env.PvpRankingResp); break;
                 case Envelope.PayloadOneofCase.EventStatus: Raise(OnEventStatus, env.EventStatus); break;

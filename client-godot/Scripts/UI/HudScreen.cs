@@ -40,6 +40,9 @@ public partial class HudScreen : UiScreen
     public WheelWindow Wheel { get; private set; }
     public DuelWindow DuelWin { get; private set; }
     public DuelBanner DuelBanner { get; private set; }
+    public KalePanel KaleSerit { get; private set; }
+    public KalePencere KaleWin { get; private set; }
+    public KaleSonuc KaleBitti { get; private set; }
     bool _duelBar; // Düello maçında: skill barı turnuvanın ortak skill'leri (kaydedilmez)
     public SmithWindow Smith { get; private set; }
     public BankWindow Bank { get; private set; }
@@ -80,6 +83,7 @@ public partial class HudScreen : UiScreen
     Button _partyInviteBtn, _tradeBtn, _clanInviteBtn, _friendBtn;
     Control _death;
     Label _deathText;
+    Button _dirilBtn;
     IconButton _statsBtn;
     ActionButton _attack;
     IconButton _editBar;
@@ -208,6 +212,9 @@ public partial class HudScreen : UiScreen
         Wheel = AddWindow(new WheelWindow { Name = "SansCarki" });
         DuelWin = AddWindow(new DuelWindow { Name = "Duello" });
         Events.OnOpenDuel = () => { Events.Close(); DuelWin.Request(); };
+        KaleWin = AddWindow(new KalePencere { Name = "KalePenceresi" });
+        KaleBitti = AddWindow(new KaleSonuc { Name = "KaleSonucu" });
+        Events.OnOpenCastle = () => { Events.Close(); KaleWin.Request(); };
         Pvp = AddWindow(new PvpWindow { Name = "PvP" });
         Trade = AddWindow(new TradeWindow { Name = "Takas" });
         Friends = AddWindow(new FriendsWindow { Name = "Arkadaslar" });
@@ -225,6 +232,14 @@ public partial class HudScreen : UiScreen
         DuelBanner.AnchorTop = DuelBanner.AnchorBottom = 0f;
         DuelBanner.OffsetLeft = -150; DuelBanner.OffsetRight = 450;
         DuelBanner.OffsetTop = 24; DuelBanner.OffsetBottom = 110;
+        // Kale Savaşı'nın göstergesi: karakter paneli ile sağ üst butonların arasında.
+        KaleSerit = new KalePanel { Name = "KaleSeridi" };
+        AddChild(KaleSerit);
+        UiKit.Corner(KaleSerit, 0.5f, 0f, new Vector2(0, 8), new Vector2(KalePanel.W, KalePanel.H));
+        float kaleX = (20 + InfoW - 20 - TopRightW) / 2;
+        KaleSerit.OffsetLeft += kaleX; KaleSerit.OffsetRight += kaleX;
+        KaleSerit.OnShown = _ => ShiftTopCenter(Ticker?.Visible ?? false);
+        KaleSerit.OnDuyuru = Kutlama.Duyur;
         // Üst ortada, sol üstteki karakter panelinin sağında.
         EventBanner.AnchorLeft = EventBanner.AnchorRight = 0.5f;
         EventBanner.AnchorTop = EventBanner.AnchorBottom = 0f;
@@ -342,7 +357,8 @@ public partial class HudScreen : UiScreen
         Client.OnServerError += OnBoxError;
         // Etkinlik daveti ortada pencere açmaz: kenarda yanıp sönen simge (PvP'de, dövüşte de aynı).
         Client.OnEventInvite += inv => EventJoin.Add(inv);
-        Client.OnEventStatus += st => EventBanner.Set(st);
+        Client.OnEventStatus += st => { EventBanner.Set(st); if (Client.InCastle) EventBanner.Visible = false; };
+        Client.OnCastleState += st => { KaleSerit.Set(st); if (st != null) EventBanner.Visible = false; };
         Client.OnDuelState += st =>
         {
             DuelBanner.Set(st);
@@ -440,7 +456,10 @@ public partial class HudScreen : UiScreen
     float _topShift;
     void ShiftTopCenter(bool tickerOn)
     {
-        float want = tickerOn ? EventTicker.H - 14 : 0;
+        float duyuru = tickerOn ? EventTicker.H - 14 : 0;
+        // Kale göstergesi duyurunun altına, öbürleri göstergenin de altına iner.
+        if (KaleSerit != null) { KaleSerit.OffsetTop = 8 + duyuru; KaleSerit.OffsetBottom = 8 + duyuru + KalePanel.H; }
+        float want = duyuru + (KaleSerit?.Visible ?? false ? KalePanel.H - 8 : 0);
         float d = want - _topShift;
         if (d == 0) return;
         _topShift = want;
@@ -463,7 +482,7 @@ public partial class HudScreen : UiScreen
         box.AddChild(v);
         UiKit.Title(v, "Öldün");
         _deathText = UiKit.Label(v, "", UiTheme.FontSmall, UiTheme.TextDim, HorizontalAlignment.Center);
-        UiKit.Button(v, "Dönüş Noktasında Diril", () => Client.Revive(), UiTheme.AccentDark, UiTheme.FontNormal, 100);
+        _dirilBtn = UiKit.Button(v, "Dönüş Noktasında Diril", () => Client.Revive(), UiTheme.AccentDark, UiTheme.FontNormal, 100);
         _death = dim;
         _death.Visible = false;
     }

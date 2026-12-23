@@ -157,11 +157,12 @@ public partial class WorldBuilder : Node3D
         }
         // PvP haritasında ırk kamplarının surları: şehrin eski kalesiyle aynı modeller (Kenney Castle Kit), dört kapı.
         foreach (var c in m.Camps)
-            if (c.Half > 0) Castle.Build(node, c);
+            if (c.Half > 0 && m.Id != KaleSahnesi.MapId) Castle.Build(node, c);
         // Sunucunun yaylalarına Meshy platosu (Plateaus.cs).
         Plateaus.Build(node, m.Id, terrain);
         // Haritaya konan hazır model (Düello Arenası; MapModels.cs).
-        if (m.Model != null) MapModels.Build(node, m.Model, terrain);
+        if (m.Id == KaleSahnesi.MapId) node.AddChild(new KaleSahnesi { Name = "KaleSahnesi", Harita = m, Arazi = terrain });
+        else if (m.Model != null) MapModels.Build(node, m.Model, terrain);
         // Şehirde fener direkleri (CityDecor.cs). Hazır kalede fenerler kale_kur.py'nin yerlerinde (Island.cs).
         if (city.HasValue && !(terrain != null && terrain.HasHeightmap && Island.HasCitadel))
             CityDecor.Build(node, city.Value, Mathf.Max(12f, m.CityRadius * 0.4f), th.PathWidth,
@@ -171,6 +172,7 @@ public partial class WorldBuilder : Node3D
         if (cityDef?.BazaarCenter != null && cityDef.BazaarCenter.X >= m.Min.X && cityDef.BazaarCenter.X <= m.Max.X
             && cityDef.BazaarCenter.Z >= m.Min.Z && cityDef.BazaarCenter.Z <= m.Max.Z)
             Bazaar.Build(node, cityDef);
+        if (city.HasValue && Island.HasCitadel) node.AddChild(new KaleBayragi { Name = "KaleBayragi" });   // kaleyi tutan klanın sancağı
     }
 
     Node3D BuildZone(string name, int mapId, Nature.Theme th, Rect2 area, float density, ulong seed, Color? rock,
@@ -180,6 +182,8 @@ public partial class WorldBuilder : Node3D
         AddChild(node);
         float plazaR = city.HasValue ? Mathf.Max(12f, cityRadius * 0.4f) : 0f;
         var groundMat = Nature.GroundMaterial(th, area, city, plazaR, city.HasValue);
+        bool kale = mapId == KaleSahnesi.MapId;   // Taht Vadisi: kendi yolları ve meydanı (KaleSahnesi.cs)
+        if (kale) KaleSahnesi.Zemin((ShaderMaterial)groundMat, area);
         // Hazır modelli harita (Meshy adası, Island.cs): zemin modelin kendisi, şehrin içi kendi döşemesiyle.
         bool jungle = mapId == JungleDekor.MapId && terrain != null && !terrain.HasHeightmap;   // zemini ve süsleri aşama aşama: JungleDekor.cs
         if (jungle) { }
@@ -222,6 +226,11 @@ public partial class WorldBuilder : Node3D
         bool Blocked(Vector2 p, Nature.Decor d)
         {
             foreach (var (fc, fr) in bigFlats) if (p.DistanceSquaredTo(fc) < fr * fr) return true;
+            if (kale)
+            {
+                if (KaleSahnesi.Dolu(p - area.Position, d)) return true;
+                return terrain != null && !terrain.WalkableLocal(p.X - area.Position.X, p.Y) && !d.Rock;
+            }
             foreach (var (ic, ir) in isaretAlan) if (p.DistanceSquaredTo(ic) < ir * ir) return true;
             // Yollar (şehirde dört yöne, bölgelerde güneyden kuzeye) ve geçitler açık kalsın. Yol kenarı süsleri
             // (küçük taş, çimen tutamı) bu şeride girer: Nature.Scatter onları yolun boyalı kenarına dizer.
@@ -244,7 +253,7 @@ public partial class WorldBuilder : Node3D
             return false;
         }
         // Yol kenarı süsleri yalnız zemin.gdshader'ın boyalı yolu olan haritalarda (hazır modelli adada yol boyası yok).
-        Nature.PathInfo? pathInfo = terrain != null && terrain.HasHeightmap ? null : new Nature.PathInfo
+        Nature.PathInfo? pathInfo = kale || (terrain != null && terrain.HasHeightmap) ? null : new Nature.PathInfo
         {
             Center = center, Width = th.PathWidth, EastWest = city.HasValue,
             ZRange = new Vector2(area.Position.Y - 50, area.End.Y + 50),
@@ -254,7 +263,7 @@ public partial class WorldBuilder : Node3D
             Cimen.Kaydet(new Cimen.Alan
             {
                 MapId = mapId, Sinir = area, Arazi = terrain, Tema = jungle ? p => JungleDekor.TemaBul(p.Y - area.Position.Y) : _ => th, Yasak = p => Blocked(p, cimenDecor),
-                Yol = pathInfo, Ustten = terrain.HasHeightmap ? UsttenGoruntu(terrain) : null,
+                Yol = kale ? new Nature.PathInfo() : pathInfo, Ustten = terrain.HasHeightmap ? UsttenGoruntu(terrain) : null,
             });
         var trees = new System.Collections.Generic.List<Vector3>();
         if (jungle) JungleDekor.Build(node, terrain, area, seed, Blocked, trees);

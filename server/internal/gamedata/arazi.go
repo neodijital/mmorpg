@@ -2,6 +2,7 @@ package gamedata
 
 import (
 	"bytes"
+	"encoding/json"
 	"fmt"
 	"math"
 	"math/rand/v2"
@@ -24,6 +25,7 @@ type Arazi struct {
 	Yayla       int         `yaml:"yayla"`        // rastgele yayla/kaya kütlesi (kenarı uçurum)
 	Cukur       int         `yaml:"cukur"`        // rastgele çukur (bataklık gölcüğü)
 	Ozel        []AraziOzel `yaml:"ozel"`         // elle konan tepe/dağ/yayla/çukur
+	Yolsuz      bool        `yaml:"yolsuz"`       // haritanın ortasından geçen kuzey-güney yolu (düzlenen şerit) olmasın
 	// Hazır yükseklik haritası (data/arazi/ içinde, ör. aurelia.ada; tools/meshy/ada_kur.py üretir). Yazılırsa
 	// yukarıdakilerin hepsi yok sayılır: arazi, şehrin düzlüğü dahil, dosyadan gelir. İstemcide aynı dosya olmalı.
 	YukseklikHaritasi string `yaml:"yukseklik_haritasi"`
@@ -196,7 +198,7 @@ func (d *Data) buildTerrain(bad func(string, ...any)) {
 			def.Flats = append(def.Flats, terrain.Flat{X: cx, Z: cz, R: r, Blend: 35})
 			cityR = r
 			keep = append(keep, circle{cx, cz, r + 60})
-		} else {
+		} else if !a.Yolsuz {
 			def.Roads = append(def.Roads, terrain.Road{X0: h.Size / 2, Z0: 0, X1: h.Size / 2, Z1: h.Size, W: 6, Blend: 22})
 		}
 		def.Flats = append(def.Flats, terrain.Flat{X: h.Giris[0], Z: h.Giris[1], R: 18, Blend: 20})
@@ -286,11 +288,39 @@ func (d *Data) buildTerrain(bad func(string, ...any)) {
 		place(a.Tepe, terrain.KindHill, 40, 100, 6, 18, false)
 		place(a.Cukur, terrain.KindHollow, 18, 40, 1.2, 2.5, false)
 		def.Blocks = append(def.Blocks, campBlocks(h)...)
+		def.Blocks = append(def.Blocks, d.modelBlocks(h, bad)...)
 		h.TerrainDef = def
 		h.Terrain = terrain.Build(def)
 		d.placeIsaretler(h, cityR, bad)
 		d.checkTerrain(h, bad)
 	}
+}
+
+// modelBlocks: haritaya konan modelin yürünmez kutuları (haritalar.yaml → engel_dosyasi; tools/meshy/kale_savas.py üretir).
+func (d *Data) modelBlocks(h *Harita, bad func(string, ...any)) []terrain.Box {
+	if h.EngelDosyasi == "" {
+		return nil
+	}
+	if h.Model == nil {
+		bad("haritalar.yaml: %s: engel_dosyasi için model de yazılmalı", h.Kod)
+		return nil
+	}
+	b, err := os.ReadFile(filepath.Join(d.dir, h.EngelDosyasi))
+	if err != nil {
+		bad("haritalar.yaml: %s: engel_dosyasi: %v", h.Kod, err)
+		return nil
+	}
+	var list [][4]float32
+	if err := json.Unmarshal(b, &list); err != nil {
+		bad("%s: %v", h.EngelDosyasi, err)
+		return nil
+	}
+	out := make([]terrain.Box, 0, len(list))
+	for _, k := range list {
+		x, z := h.Model.X+k[0], h.Model.Z+k[1]
+		out = append(out, terrain.Box{MinX: x - k[2], MinZ: z - k[3], MaxX: x + k[2], MaxZ: z + k[3]})
+	}
+	return out
 }
 
 // checkTerrain: canavar bölgelerinin merkezi, giriş, geçitler, tüccar ve şehir yürünebilir olmalı.

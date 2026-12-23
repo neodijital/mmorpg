@@ -223,8 +223,7 @@ public partial class PlayerCombat : Node
                 return GameDB.Monster(e.TypeId)?.Boss == true ? SelectionRing.Boss : SelectionRing.Monster;
             case EntityKind.Player:
             {
-                var my = Client.World?.Character?.Faction ?? Faction.None;
-                if (my != Faction.None && e.Faction != Faction.None && e.Faction != my) return SelectionRing.Enemy;
+                if (!Kale.Dostum(e)) return SelectionRing.Enemy;
                 if (Client.InParty)
                     foreach (var m in Client.Party.Members)
                         if (m.EntityId == e.EntityId) return SelectionRing.Party;
@@ -256,6 +255,13 @@ public partial class PlayerCombat : Node
         // Düello maçında yalnız rakip (ırkı ve haritanın PvP ayarı fark etmez); arenada canavar yok.
         if (Client.InDuel) return e.Kind == EntityKind.Player && e.EntityId == Client.Duel.OpponentId;
         if (e.Kind == EntityKind.Monster) return true;
+        // Kale Savaşı: başka klandan herkes ve (tahtı biz tutmuyorsak) kapalı kapılar; hazırlıkta kimse.
+        if (Client.InCastle)
+        {
+            if (Client.Castle.Phase != 1) return false;
+            if (e.Kind == EntityKind.Npc) return Kale.KapiVurulur(e);
+            return e.Kind == EntityKind.Player && e.Team != 0 && !Kale.Dostum(e);
+        }
         if (e.Kind != EntityKind.Player) return false;
         var my = Client.World?.Character?.Faction ?? Faction.None;
         if (my == Faction.None || e.Faction == Faction.None || e.Faction == my) return false;
@@ -344,6 +350,13 @@ public partial class PlayerCombat : Node
         var p = me.GlobalPosition;
         foreach (var e in WorldView.Instance.Entities)
             if (Hostile(e) && e.GlobalPosition.DistanceSquaredTo(p) <= maxDist * maxDist) list.Add(e);
+        // Kale kapısı en sona: yakında rakip varken Saldır kapıya gitmesin.
+        if (Client.InCastle)
+        {
+            list.Sort((a, b) => a.Kind != b.Kind ? (a.Kind == EntityKind.Npc ? 1 : -1)
+                : a.GlobalPosition.DistanceSquaredTo(p).CompareTo(b.GlobalPosition.DistanceSquaredTo(p)));
+            return list;
+        }
         list.Sort((a, b) => a.GlobalPosition.DistanceSquaredTo(p).CompareTo(b.GlobalPosition.DistanceSquaredTo(p)));
         return list;
     }
@@ -404,7 +417,7 @@ public partial class PlayerCombat : Node
         }
         if (sk.Target == "dost" || sk.Target == "olu_dost")
         {
-            bool ally = t != null && t.Kind == EntityKind.Player && t.Faction == Client.World?.Character?.Faction;
+            bool ally = t != null && t.Kind == EntityKind.Player && Kale.Dostum(t);
             if (sk.Target == "olu_dost" && (!ally || !t.Dead))
             {
                 GameUI.Instance?.Toast("Ölmüş bir dost oyuncu seç");
@@ -415,9 +428,14 @@ public partial class PlayerCombat : Node
             return;
         }
         bool needsTarget = sk.Area != "kendi_cevresi"; // hasar ve zayıflatma: seçili düşman
-        if (needsTarget && !Hostile(t))
+        if (needsTarget && (!Hostile(t) || t.Kind == EntityKind.Npc))
         {
             t = NearestEnemy(sk.Range + 10);
+            if (t != null && t.Kind == EntityKind.Npc)
+            {
+                GameUI.Instance?.Toast("Kapı skill ile kırılmaz, Saldır'a bas");
+                return;
+            }
             if (t == null)
             {
                 GameUI.Instance?.Toast("Önce bir hedef seç");

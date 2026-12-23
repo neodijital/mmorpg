@@ -99,6 +99,9 @@ func (w *World) canHurtPlayer(a, b *Player, now time.Time) bool {
 	if a.duel != nil || b.duel != nil { // Düello Sezonu: yalnız aynı maçın rakibine, dövüş aşamasında (ırk fark etmez)
 		return duelFighting(a, b)
 	}
+	if a.castle != nil || b.castle != nil { // Kale Savaşı: dostluk klana bağlı, ırk fark etmez (castle_war.go)
+		return castleFight(a, b) && !b.loading(now) && !b.fx.has(gamedata.FxInvisible, now)
+	}
 	if a.Faction == pb.Faction_FACTION_NONE || b.Faction == pb.Faction_FACTION_NONE || a.Faction == b.Faction || a.inst != b.inst {
 		return false
 	}
@@ -190,6 +193,10 @@ func pvpKillPoints(c gamedata.PvPKurali, killerLv, victimLv int32) int64 {
 
 // pvpDeath, killPlayer'dan: PvP ölümünde puanları dağıtır (XP/Gold kaybı yoktur).
 func (w *World) pvpDeath(killer, v *Player, now time.Time) {
+	if v.castle != nil {
+		w.castleDeath(killer, v)
+		return
+	}
 	c := w.data.Genel.PvP
 	w.killFeed(killer, v)
 	// Sohbete "seni yendi / yendin / puan" satırı yazılmaz (Yavuz isteği 17.12.2026): herkes öldürme satırını

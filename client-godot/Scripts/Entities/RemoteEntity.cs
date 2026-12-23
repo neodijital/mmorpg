@@ -33,6 +33,8 @@ public partial class RemoteEntity : Node3D
     public string Title { get; private set; } = "";
     /// Oyuncunun klanının adı (klansızsa boş).
     public string Clan { get; private set; } = "";
+    /// Kale Savaşı'ndaki takımı (1..4; savaşta değilse 0).
+    public int Team { get; private set; }
 
     public CharacterView View { get; private set; }
     public NameTag Tag { get; private set; }
@@ -165,6 +167,7 @@ public partial class RemoteEntity : Node3D
         OwnerId = info.OwnerId;
         Title = info.Title;
         Clan = info.Clan ?? "";
+        Team = info.Team;
         Name = $"{Kind}_{info.EntityId}";
         _target = Ground(info.Position.X, info.Position.Z);
         _targetYaw = Mathf.DegToRad(info.Yaw);
@@ -223,6 +226,11 @@ public partial class RemoteEntity : Node3D
                 Tag.Set(info.Name, new Color(0.55f, 1f, 0.5f));
                 Tag.SetTitle("Aşamanın yaratıklarını kes, kapı açılsın");
                 break;
+            case EntityKind.Npc when info.TypeId == Kale.KapiTuru: // Kale Savaşı kapısı: kanatları KaleSahnesi çizer (uzaktan da)
+                TopHeight = 6.4f;
+                Radius = 2.6f;
+                Tag.Set("", Colors.White);
+                break;
             case EntityKind.Npc when info.TypeId == "hazine": // etkinlik: üstüne yürüyünce toplanan hazine sandığı
                 _chest ??= Add(new ChestView { Name = "Hazine" });
                 _chest.Setup(true, true);
@@ -265,17 +273,23 @@ public partial class RemoteEntity : Node3D
                 _companionId = info.Companion ?? "";
                 _companion = CompanionView.Sync(this, _companion, info.Dead ? null : _companionId, View, () => View?.MountLift ?? 0f);
                 // Öbür ırkın adı kırmızı, kendi ırkın mavi, parti üyesi sarı; solunda sınıf simgesi.
-                bool enemy = myFaction != Faction.None && info.Faction != Faction.None && info.Faction != myFaction;
+                // Kale Savaşı'nda ırk değil klan: rakip kendi adıyla değil klanının adı ve rengiyle görünür.
+                bool enemy = !Kale.Dostum(this);
                 _adRengi = Irk.AdRengi(info.Faction, myFaction);
+                if (Team != 0)
+                {
+                    _adRengi = enemy ? Kale.Renk(Team) : new Color(0.96f, 0.96f, 0.92f);   // kendi klanın beyaz: klan renklerinden biri mavi
+                    if (enemy && Kale.TakimAdi(Team) is { Length: > 0 } klan) DisplayName = klan;
+                }
                 _oyuncu = true;
-                Tag.Set(info.Name, Irk.PartideMi(info.EntityId) ? Irk.PartiAdi : _adRengi);
+                Tag.Set(DisplayName, Irk.PartideMi(info.EntityId) ? Irk.PartiAdi : _adRengi);
                 Tag.SetOutline(Irk.AdCizgi(info.Faction, myFaction));
-                Tag.SetClassIcon(Simge.Sinif(info.Class), enemy ? Irk.Ikinci(info.Faction) : new Color(0.9f, 0.9f, 0.9f));
+                Tag.SetClassIcon(Simge.Sinif(info.Class), enemy ? (Team != 0 ? Kale.Renk(Team) : Irk.Ikinci(info.Faction)) : new Color(0.9f, 0.9f, 0.9f));
                 Tag.SetEnemy(enemy);   // öbür ırk: başın üstünde kırmızı üçgen (uzaktan da)
                 if (_pvp == null) { _pvp = new PvpIsaret { Name = "PvpIsaret" }; AddChild(_pvp); }
-                _pvp.Setup(View, info.Faction);
-                Tag.SetTitle(info.Title); // haftanın PvP unvanı (yoksa boş)
-                Tag.SetClan(info.Clan);   // klanının adı (yoksa boş; 0.87.0)
+                _pvp.Setup(View, info.Faction, Team);
+                Tag.SetTitle(Team != 0 && enemy ? "" : info.Title); // haftanın PvP unvanı (yoksa boş)
+                Tag.SetClan(Team != 0 && enemy ? "" : info.Clan);   // klanının adı (yoksa boş; 0.87.0)
                 _hp ??= Add(new HpBar { Name = "Can" });
                 break;
             }

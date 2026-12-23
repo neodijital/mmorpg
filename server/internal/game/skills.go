@@ -448,7 +448,7 @@ func (w *World) friendlyTarget(p *Player, targetID uint32, rng float32) (*Player
 		return p, true // düelloda dost yok: iyileştirme ve kalkan hep kendine
 	}
 	t := w.players[targetID]
-	if t == nil || t.Dead || t.Faction != p.Faction || t.inst != p.inst {
+	if t == nil || t.Dead || !ally(t, p) || t.inst != p.inst {
 		return p, true
 	}
 	if !within(p.X, p.Z, t.X, t.Z, rng) {
@@ -466,7 +466,7 @@ func (w *World) alliesAround(p *Player, x, z, r float32) []*Player {
 	var out []*Player
 	w.grid.ForEachNear(p.inst, x, z, 1, func(e *Entity) {
 		if e.Kind == KindPlayer {
-			if t := w.players[e.ID]; t != nil && !t.Dead && t.Faction == p.Faction && within(x, z, t.X, t.Z, r) {
+			if t := w.players[e.ID]; t != nil && !t.Dead && ally(t, p) && within(x, z, t.X, t.Z, r) {
 				out = append(out, t)
 			}
 		}
@@ -575,7 +575,7 @@ func (w *World) buffSkill(p *Player, sk *gamedata.Skill, targetID uint32, rng fl
 func (w *World) reviveSkill(p *Player, sk *gamedata.Skill, targetID uint32, rng float32, now time.Time) {
 	t := w.players[targetID]
 	switch {
-	case t == nil || t == p || !t.Dead || t.Faction != p.Faction || t.inst != p.inst:
+	case t == nil || t == p || !t.Dead || !ally(t, p) || t.inst != p.inst:
 		w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, "ölmüş bir dost oyuncu seç")
 		return
 	case now.Sub(t.diedAt) > time.Duration(sk.DiriltmeSuresi*float64(time.Second)):
@@ -602,7 +602,7 @@ func (w *World) skillMove(p *Player, tx, tz float32) {
 	for i := 1; i <= steps; i++ {
 		f := float32(i) / float32(steps)
 		x, z := p.X+dx*f, p.Z+dz*f
-		if !w.sameMap(p.X, p.Z, x, z) || !w.canWalk(p, x, z) || !w.jungleAllows(p, x, z) || !w.duelAllows(p, x, z) {
+		if !w.sameMap(p.X, p.Z, x, z) || !w.canWalk(p, x, z) || !w.jungleAllows(p, x, z) || !w.duelAllows(p, x, z) || !w.castleAllows(p, x, z) {
 			break
 		}
 		lx, lz = x, z

@@ -247,6 +247,7 @@ func (w *World) handleMarketBuy(p *Player, seq uint32, req *pb.MarketBuyRequest)
 		l.Price -= cost
 		op.UpdateListings = []store.ListingQty{{ID: l.ID, Count: l.Count, Price: l.Price}}
 	}
+	w.castleTax(op, tax) // verginin payı kalenin kasasına
 	itemName := plusName(w.data.Items[l.ItemID].Ad, l.Plus)
 	left := ""
 	if !all {

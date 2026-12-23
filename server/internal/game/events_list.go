@@ -58,6 +58,9 @@ func (w *World) handleEventList(p *Player) {
 			if ev.phase == evInvite {
 				e.Info = "Başvuru açık"
 			}
+		case c.Tur == "kale" && w.castle.Kesin:
+			e.StartMs = ev.next.UnixMilli()
+			e.Info = "Kadrolar belli oldu"
 		case !ev.next.IsZero():
 			e.StartMs = ev.next.UnixMilli()
 		}

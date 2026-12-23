@@ -85,8 +85,8 @@ public partial class HudScreen
                 _xp.Set(xp, $"Sv {me.Level}   EXP %{xp * 100:0.00}");
             }
             _death.Visible = me.Dead && !Client.InDuel; // maçta yenilen dirilmez, maç bitince eski hâliyle döner
-            if (!me.Dead) { _canliExp = me.Exp; _canliSeviye = me.Level; _olumOgudu = null; }
-            else _deathText.Text = OlumYazisi(me);
+            if (!me.Dead) { _canliExp = me.Exp; _canliSeviye = me.Level; _olumOgudu = null; _olumMs = 0; }
+            else OlumEkrani(me);
             if (me.Level != _lastLevel) SetupSkills(me.Level);
         }
 
@@ -121,15 +121,15 @@ public partial class HudScreen
         _myBuffs.Set(me?.Effects, LocalPlayer.Instance?.Sureler);
 
         _partyInviteBtn.Visible = CanInvite(t) && !Client.InDuel;
-        _tradeBtn.Visible = t != null && t.Kind == EntityKind.Player && t.EntityId != Client.MyEntityId && !Client.InTrade && !Client.InDuel;
+        _tradeBtn.Visible = t != null && t.Kind == EntityKind.Player && t.EntityId != Client.MyEntityId && !Client.InTrade && !Client.InDuel && !Client.InCastle;
         _modeSwitch.Visible = !Client.InDuel; // maçta yuva modu yok: bar turnuvanın ortak skill'leri
         // "Partiye davet" görünüyorsa Takas onun altına iner.
         float ty = _partyInviteBtn.Visible ? 204 : 132;
         _tradeBtn.OffsetTop = ty; _tradeBtn.OffsetBottom = ty + 64;
-        _clanInviteBtn.Visible = CanClanInvite(t) && !Client.InDuel;
+        _clanInviteBtn.Visible = CanClanInvite(t) && !Client.InDuel && !Client.InCastle;
         float cy = ty + (_tradeBtn.Visible ? 72 : 0);
         _clanInviteBtn.OffsetTop = cy; _clanInviteBtn.OffsetBottom = cy + 64;
-        _friendBtn.Visible = CanBefriend(t) && !Client.InDuel;
+        _friendBtn.Visible = CanBefriend(t) && !Client.InDuel && !Client.InCastle;
         float fy = cy + (_clanInviteBtn.Visible ? 72 : 0);
         _friendBtn.OffsetTop = fy; _friendBtn.OffsetBottom = fy + 64;
 
@@ -192,7 +192,7 @@ public partial class HudScreen
     bool CanInvite(RemoteEntity t)
     {
         var c = Client.World?.Character;
-        if (t == null || c == null || t.Kind != EntityKind.Player || t.Faction != c.Faction) return false;
+        if (t == null || c == null || t.Kind != EntityKind.Player || t.Faction != c.Faction || !Kale.Dostum(t)) return false;
         var st = Client.Party;
         if (st == null || st.Members.Count == 0) return true;
         bool iLead = false;

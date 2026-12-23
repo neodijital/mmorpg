@@ -81,6 +81,10 @@ func (w *World) handleUseItem(p *Player, req *pb.UseItemRequest) {
 		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "düello maçında eşya kullanılamaz")
 		return
 	}
+	if p.castle != nil && it.IsBuffScroll() {
+		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "Kale Savaşı'nda buff parşömeni kullanılmaz; herkese aynı buff verilir")
+		return
+	}
 	switch {
 	case it.IsPotion():
 		w.drinkPotion(p, slot, it)
@@ -406,6 +410,7 @@ func (w *World) gameDataMsg() *pb.Envelope {
 	gd.Upgrade = &pb.UpgradeConfig{MaxPlus: int32(u.EnYuksek), SuccessPercent: u.Basari, BonusPercent: u.Kazanc,
 		BurnFrom: int32(u.YanmaBaslangici), FeeRatio: u.UcretOrani, Types: u.Turler,
 		CharmItem: u.KorumaTilsimi}
+	gd.Castle = w.castleLayoutMsg()
 	if t := d.Genel.Tamir; t.Acik {
 		gd.Repair = &pb.RepairConfig{Enabled: true, FeeRatio: t.UcretOrani, PlusFactor: t.ArtiCarpani,
 			MaxWear: gamedata.MaxWear, WarnWear: int32(t.UyariEsigi)}

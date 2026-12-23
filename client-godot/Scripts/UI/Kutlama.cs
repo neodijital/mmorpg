@@ -127,6 +127,9 @@ public partial class Kutlama : Control
         if (t) _tehlike.Visible = true;
     }
 
+    /// Kale Savaşı'nın duyuruları (KalePanel).
+    public void Duyur(string baslik, string alt, Color renk) => Goster(new Duyuru(baslik, alt, renk, 2.4f, false));
+
     void Goster(Duyuru d)
     {
         // Oyuncu uzun süre bakmadıysa eski duyurular birikmesin.
