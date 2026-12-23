@@ -173,7 +173,8 @@ public partial class OneriKarti : PanelContainer
         // Şehir turu ve ilk ödül bölünmesin: 3. seviyeden sonra. Şehir dışındayken yalnız silah için ya da
         // Gold bolken geri çağırılır; bir seviyede bir kez.
         if (me.Level >= 3 && (Client.Rewards?.LoginClaimed ?? false) && inv != null && inv.Items.Count < inv.Size && OtoYuruyus.YakinTuccar(silahli: true) != null && !(PlayerCombat.Instance?.NearNpc("tuccar") ?? false) &&
-            DukkandaIyi(inv, me.Gold, _alKapali == me.Level || (!sehirde && me.Gold < BolGold), sehirde ? 1 : 3, out var eski) is { } al)
+            DukkandaIyi(inv, me.Gold, it => !_kapatilan.Contains("al:" + it.Id) && (it.Type == "silah" ||
+                (_alKapali != me.Level && (sehirde || (me.Gold >= BolGold && it.Price * 3 <= me.Gold)))), out var eski) is { } al)
         {
             string id = al.Id;
             if (Goster("al:" + id, $"Tüccarda: {al.Name}", Fark(al, 0, eski), "Git", () => { ShopWindow.Onerilen = id; y.TuccaraGit(silahli: true); })) return true;
@@ -286,9 +287,8 @@ public partial class OneriKarti : PanelContainer
         return Math.Max(0, Puan(it, plus) - Puan(w, w != null ? takili.Plus : 0));
     }
 
-    /// Tüccarın sattığı, Gold'un yettiği ve takılıdan en çok kazandıran eşya (yoksa null). kat: silah dışında Gold
-    /// fiyatın en az bu kadar katı olmalı.
-    ItemDef DukkandaIyi(InventoryState inv, long gold, bool yalnizSilah, int kat, out EquippedItem yerine)
+    /// Tüccarın sattığı, Gold'un yettiği ve takılıdan en çok kazandıran eşya (yoksa null).
+    public static ItemDef DukkandaIyi(InventoryState inv, long gold, Func<ItemDef, bool> uygun, out EquippedItem yerine)
     {
         yerine = null;
         ItemDef en = null;
@@ -296,7 +296,7 @@ public partial class OneriKarti : PanelContainer
         foreach (var id in GameDB.ShopItems)
         {
             var it = GameDB.Item(id);
-            if (it == null || it.Price <= 0 || it.Price > gold || _kapatilan.Contains("al:" + id) || (it.Type != "silah" && (yalnizSilah || it.Price * kat > gold))) continue;
+            if (it == null || it.Price <= 0 || it.Price > gold || !(uygun?.Invoke(it) ?? true)) continue;
             int fark = Fayda(it, 0, inv, out var y);
             if (fark > enFark) (en, enFark, yerine) = (it, fark, y);
         }

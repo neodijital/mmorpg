@@ -45,6 +45,25 @@ public partial class DevAutomation
             for (int i = 0; i < 600 && yuru.Aktif; i++) await Wait(0.1);
         }
 
+        if (Array.IndexOf(OS.GetCmdlineUserArgs(), "--olum") >= 0)
+        {
+            // Ölüm ekranı: yerelde ölü sayılıp birkaç durumun yazısı görüntülenir.
+            var me = client.Me.Clone();
+            async Task Ol(string ad, int puan, long gold)
+            {
+                var d = me.Clone();
+                (d.Dead, d.FreePoints, d.Gold, d.Hp, d.Exp) = (true, puan, gold, 0, me.Exp);
+                client.GetType().GetProperty("Me").GetSetMethod(true).Invoke(client, new object[] { d });
+                await Wait(0.4);
+                await Shot("olum_" + ad);
+                client.GetType().GetProperty("Me").GetSetMethod(true).Invoke(client, new object[] { me.Clone() });
+                await Wait(0.4);
+            }
+            await Ol("puan", 4, 0);
+            await Ol("gold", 0, 50000);
+            await Ol("genel", 0, 0);
+            return;
+        }
         if (Array.IndexOf(OS.GetCmdlineUserArgs(), "--donus") >= 0)
         {
             // Şehirden uzaklaş, dövüş bitmiş say: tüccara "Git" yolu Dönüş'le kısaltmalı.
