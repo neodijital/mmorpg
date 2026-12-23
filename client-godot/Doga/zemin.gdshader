@@ -2,7 +2,7 @@
 // Dokular dünya koordinatıyla (metre) döşenir; tekrar eden desen, aynı dokunun döndürülmüş ikinci
 // örneğiyle ve büyük ölçekli parlaklık farkıyla gizlenir. Yolun iki yanında toprak/çakıl omzu.
 // Renk ve maskeler Doga/zemin_ortak.gdshaderinc'te.
-// Telefon için piksel başına doku okuması (renk): düz zeminde 6; yol, omuz ya da meydanda 7; kaya yamacında +2.
+// Telefon için piksel başına doku okuması (renk): düz zeminde 4-6; yol, omuz ya da meydanda 7; kaya yamacında +1-2.
 // Normal + pürüzlülük haritaları (Doga/Zemin/<ad>_nor.jpg) yalnız Orta ve Yüksek kademede ve kameraya 45 m'den
 // yakın zeminde okunur (Doga/arazi_ortak.gdshaderinc → zemin_normal). Her katmanın (ana a, ikinci b, kaya, yol, meydan)
 // normali, rengiyle aynı oranda karışır; ağırlığı sıfır olan katmanın _nor dokusu okunmaz. Düz çimende +1 (ana dokunun
@@ -14,6 +14,7 @@ render_mode diffuse_lambert, specular_schlick_ggx;
 #include "res://Stil/toon_ortak.gdshaderinc"
 
 #define ZTEX(s, uv) texture(s, uv)
+#define NTEX(s, uv) texture(s, uv)
 #include "res://Doga/zemin_ortak.gdshaderinc"
 
 // Paketli dokular: rg = OpenGL yönlü normal (x, y), b = pürüzlülük (Nature.cs verir; yoksa varsayılan düz normal,
@@ -55,7 +56,7 @@ void vertex() {
 
 void fragment() {
 	ZeminOrnek z = zemin_ornek(wpos, wy, wnorm);
-	ALBEDO = stil_renk(z.col);
+	ALBEDO = stil_renk(z.col) * mix(1.0, 0.45 + 0.55 * COLOR.r, z.m_kaya);   // oluk dibi koyu (DagBicimi.cs)
 	ROUGHNESS = z.rough;
 	SPECULAR = z.spec;
 	// Normal + pürüzlülük: yalnız Orta/Yüksek'te yakında (kN > 0). Katmanlar renkteki sırayla ve aynı ağırlıkla karışır
@@ -85,7 +86,7 @@ void fragment() {
 		if (z.m_kaya * ustSu > 0.01) {
 			// Kaya: baskın yansıtmanın normali (düzde üstten, dikte yandan; zemin_ortak'taki kaya rengiyle aynı uv).
 			vec2 uvSide = abs(wnorm.x) > abs(wnorm.z) ? vec2(wpos.y, wy) : vec2(wpos.x, wy);
-			bool side = smoothstep(0.35, 0.75, 1.0 - wnorm.y) > 0.5;
+			bool side = kaya_yan(wnorm) > 0.5;
 			vec4 rt = texture(tex_rock_n, (side ? uvSide : wpos) / tile_rock);
 			vec3 rn = nrm_unpack(rt);
 			vec3 rN = side ? normalize(wnorm + (abs(wnorm.x) > abs(wnorm.z) ? vec3(0.0, rn.y, rn.x) : vec3(rn.x, rn.y, 0.0)) * k)
