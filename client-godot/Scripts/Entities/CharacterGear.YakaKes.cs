@@ -27,10 +27,30 @@ public partial class CharacterView
         ("zirh_buyucu_deri", CharacterClass.ClassMage, Faction.First),
     };
 
+    /// Tacı başka zırhla takılınca saçla birlikte kendi yeşil yakası da gelen model (elf Büyücü): yaka renginden ayıklanır.
+    static readonly HashSet<(string, CharacterClass, Faction)> YesilYaka = new HashSet<(string, CharacterClass, Faction)>
+    {
+        ("zirh_altin", CharacterClass.ClassMage, Faction.Second),
+    };
+
+    /// Omuzluğunun ucu boyna yakın modeller: taç ya da saçla birlikte omuzluk kırıntısı gelmesin (m).
+    static readonly Dictionary<(string, CharacterClass, Faction), float> KaskYaricap = new Dictionary<(string, CharacterClass, Faction), float>
+    {
+        [("zirh_altin", CharacterClass.ClassPriest, Faction.Second)] = 0.14f,
+        [("zirh_mithril", CharacterClass.ClassMage, Faction.Second)] = 0.15f,
+    };
+
+    static bool Yesil(Image img, Vector2 u)
+    {
+        var c = img.GetPixel(Mathf.Clamp((int)(Mathf.PosMod(u.X, 1f) * img.GetWidth()), 0, img.GetWidth() - 1),
+            Mathf.Clamp((int)(Mathf.PosMod(u.Y, 1f) * img.GetHeight()), 0, img.GetHeight() - 1));
+        return c.H > 0.24f && c.H < 0.55f && c.S > 0.2f;
+    }
+
     static readonly Dictionary<(ulong, bool, float), ArrayMesh> YakaCache = new Dictionary<(ulong, bool, float), ArrayMesh>();
 
     /// Mesh'in düzlemin altında (ust: üstünde) kalan parçası.
-    ArrayMesh YakaKes(ArrayMesh asil, Skin skin, float yer, bool ust, bool sarkik)
+    ArrayMesh YakaKes(ArrayMesh asil, Skin skin, float yer, bool ust, bool sarkik, bool yesilsiz = false, float yaricap = YakaYaricap)
     {
         var anahtar = (asil.GetInstanceId(), ust, yer);
         if (YakaCache.TryGetValue(anahtar, out var hazir)) return hazir;
@@ -43,6 +63,9 @@ public partial class CharacterView
             var arr = asil.SurfaceGetArrays(s);
             var kose = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
             var kemik = EnAgirKemik(arr, kose.Length);
+            var uv = arr[(int)Mesh.ArrayType.TexUV].AsVector2Array();
+            var img = yesilsiz && uv.Length == kose.Length && asil.SurfaceGetMaterial(s) is BaseMaterial3D { AlbedoTexture: { } tex }
+                ? IncEldiven.ImageOf(tex) : null;
             // f > 0: düzlemin üstü. Eksenden uzakta yalnız başa bağlı olanlar (boynuz, şapka kenarı) üstte sayılır.
             var f = new float[kose.Length];
             for (int v = 0; v < kose.Length; v++)
@@ -52,7 +75,8 @@ public partial class CharacterView
                 bool basta = kemik != null && kemik[v] >= 0 && kemik[v] < ad.Length && ad[kemik[v]].Contains("head");
                 if (basta && sarkik && new Vector2(d.X, d.Z).Length() > 0.13f) f[v] = Mathf.Max(f[v], 0.01f);
                 if (sarkik && !basta && d.Y > 0.03f && new Vector2(d.X, d.Z).Length() > 0.15f) { f[v] = ust ? 0.01f : -0.01f; continue; }
-                if (!basta) f[v] = Mathf.Min(f[v], YakaYaricap - new Vector2(d.X, d.Z).Length());
+                if (!basta) f[v] = Mathf.Min(f[v], yaricap - new Vector2(d.X, d.Z).Length());
+                if (img != null && d.Y < 0.16f && Yesil(img, uv[v])) f[v] = Mathf.Min(f[v], -0.01f);
                 if (!ust) f[v] = -f[v];
                 if (f[v] == 0) f[v] = 1e-6f;
             }
@@ -118,6 +142,7 @@ public partial class CharacterView
     /// yaka: saç yerine boyundaki giysi yakası, her yönden.
     ArrayMesh SacIceri(ArrayMesh asil, Skin skin, bool yaka)
     {
+        const float BoyunUzat = 0.09f, CeneOn = 0.105f;   // boyun ekseninin bundan önünde kalan boyna bağlı köşeler çenedir
         const float EnseCap = 0.055f;   // toplanan saçın boyun ekseninden en çok uzaklığı (m)
         if (SacCache.TryGetValue((asil.GetInstanceId(), yaka), out var hazir)) return hazir;
         var (ad, konum) = Baglar(skin);
@@ -133,11 +158,18 @@ public partial class CharacterView
             var img = yaka && Class == CharacterClass.ClassPriest && uv.Length == kose.Length &&
                       asil.SurfaceGetMaterial(s) is BaseMaterial3D { AlbedoTexture: { } tex } ? IncEldiven.ImageOf(tex) : null;
             bool kumas(int v) => img != null && kose[v].Y < bas.Y + 0.04f && !IncEldiven.Ten(img, uv[v]);
+            // Aynı gövdenin boynu kısa kesik: aşağı uzatılır ki açık yakalı zırhta (Titan) başla gövde arasında boşluk kalmasın.
+            if (yaka && Class == CharacterClass.ClassPriest)
+                for (int v = 0; v < kose.Length; v++)
+                    if (kose[v].Y < boyun.Y + 0.04f && kose[v].Y > boyun.Y - 0.12f && new Vector2(kose[v].X - boyun.X, kose[v].Z - boyun.Z).Length() < 0.2f &&
+                        kemik != null && kemik[v] >= 0 && kemik[v] < ad.Length && (ad[kemik[v]].Contains("neck") || kumas(v)))
+                        kose[v].Y -= BoyunUzat * Mathf.SmoothStep(boyun.Y + 0.04f, boyun.Y - 0.01f, kose[v].Y) *
+                                     Mathf.SmoothStep(CeneOn, CeneOn - 0.02f, kose[v].Z - boyun.Z);
             for (int v = 0; v < kose.Length; v++)
             {
                 var d = new Vector3(kose[v].X - boyun.X, 0, kose[v].Z - boyun.Z);
                 float r = d.Length();
-                if (r <= EnseCap || r > 0.2f || kose[v].Y < boyun.Y - 0.08f) continue;
+                if (r <= EnseCap || (yaka && d.Z > CeneOn - 0.01f) || r > 0.2f || kose[v].Y < boyun.Y - (yaka ? 0.2f : 0.08f)) continue;
                 if (yaka && (kemik == null || kemik[v] < 0 || kemik[v] >= ad.Length || (ad[kemik[v]].Contains("head") && !kumas(v)))) continue;
                 float k = yaka ? 1 : Mathf.SmoothStep(bas.Y + 0.05f, bas.Y - 0.02f, kose[v].Y) * Mathf.SmoothStep(0.03f, -0.02f, d.Z);
                 kose[v] -= d * (k * (1 - (EnseCap + (r - EnseCap) * 0.25f) / r));

@@ -623,7 +623,7 @@ Doku klasöründe `*basecolor*`, `*normal*`, `*metallic*`, `*roughness*` adları
 
 ```
 python bas_bagla.py <zirh.glb> <cikti.glb> [--onizleme=x.jpg]     # modelin kendi çenesi, boynu, saçı başa bağlanır (başla birlikte gizlenir)
-python pelerin_yumusat.py <zirh.glb> <cikti.glb> [--astar=0.035]   # iki katlı pelerinin astarı dış yüzden çıkmaz
+python pelerin_yumusat.py <zirh.glb> <cikti.glb> [--astar=0.06]   # iki katlı pelerinin astarı dış yüzden çıkmaz
 python bacak_daralt.py <zirh.glb> <cikti.glb>                       # koşarken diz cübbeyi delmez
 ```
 

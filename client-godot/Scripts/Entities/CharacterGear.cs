@@ -383,7 +383,9 @@ public partial class CharacterView
             }
             if (!OduncCache.TryGetValue((am.GetInstanceId(), bolge), out var parca))
                 OduncCache[(am.GetInstanceId(), bolge)] = parca = Sikistir(slot == EquipSlot.EquipHelmet
-                    ? YakaKes(am, mi.Skin, MigferAltta.TryGetValue((zirh, Class, Race), out float mb) ? Mathf.Min(mb, YakaKask) : YakaKask, true, SarkikSapka.Contains((zirh, Class, Race)))
+                    ? YakaKes(am, mi.Skin, MigferAltta.TryGetValue((zirh, Class, Race), out float mb) ? Mathf.Min(mb, YakaKask) : YakaKask, true, SarkikSapka.Contains((zirh, Class, Race)),
+                        YesilYaka.Contains((zirh, Class, Race)),
+                        KaskYaricap.TryGetValue((zirh, Class, Race), out float ky) ? ky : YakaYaricap)
                     : OduncBolge(am, mi.Skin, piece.Ortuler));
             mi.Mesh = parca;
             if (slot == EquipSlot.EquipHelmet) OduncKaskOturt(mi, am, zirh, piece);
@@ -495,7 +497,6 @@ public partial class CharacterView
     {
         { ("zirh_mithril", CharacterClass.ClassWarrior, Faction.First), -0.6f },
         { ("zirh_mithril", CharacterClass.ClassWarrior, Faction.Second), -1f }, // yüzün alt yarısı ve çene boyunda
-        { ("zirh_titan", CharacterClass.ClassWarrior, Faction.First), -0.6f }, // modelin kendi çenesi
         { ("zirh_mithril", CharacterClass.ClassPriest, Faction.First), 0.3f }, // modelin kendi çenesi
     };
     /// Uzvun ekseninden uzaklık / uzvun boyu: bundan uzak köşe uzvu sarmaz (etek ya da bol yen).
