@@ -55,7 +55,7 @@ public partial class HudScreen
         if (Olaylar.Instance is { } o) o.GorevBitti += IlkOdul;
     }
 
-    /// "Kâhya ile Tanış" bitince giriş ödülü (içinde 7 günlük at var) penceresi kendiliğinden açılır: yeni oyuncu
+    /// "Kâhya ile Tanış" bitince giriş ödülü (içinde at denemesi var) penceresi kendiliğinden açılır: yeni oyuncu
     /// Kâhya'ya ayrıca dokunması gerektiğini bilmeyip ödülü almadan geçiyordu.
     async void IlkOdul(MapQuestInfo q)
     {

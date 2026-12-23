@@ -1,7 +1,7 @@
 // Binek penceresi (Menü → Binek): bütün binekler ve yardımcılar (peri); sahip olunanlarda "Bin / İn" ya da
 // "Çağır / Gönder" ve "Yuvaya Koy".
 // Bineğe sahip olmak için mührü (kutulardan ve etkinlik ödüllerinden çıkar) çantada "Bineği Öğren" denir.
-// Günlük giriş ödülü 7 günlük binek ve 7 günlük peri verir: süreli olanların kartına dokununca son aktif tarih ve saat yazar.
+// İlk giriş ödülü bir kez kısa binek ve peri denemesi verir: süreli olanların kartına dokununca son aktif tarih ve saat yazar.
 // Yuvaya konan binek/yardımcı skill gibi basılarak kullanılır (HudScreen → "binek:<kod>", "yardimci:<kod>").
 
 using System;
@@ -49,7 +49,7 @@ public partial class MountWindow : GameWindow
             string id = m.Id;
             Row("binek", m.Id, m.Name, m.Color, "binek", have, riding, riding ? "Binildi" : "",
                 $"[color=#9fd8ff]Hız ×{m.Speed:0.0#}[/color]", m.Description,
-                have ? "" : $"{GameDB.ItemName(m.ItemId)}: kutulardan ve etkinlik ödüllerinden çıkar. Günlük giriş ödülü de 7 günlük verir.",
+                have ? "" : $"{GameDB.ItemName(m.ItemId)}: kutulardan ve etkinlik ödüllerinden çıkar. Yakında mağazada.",
                 riding ? "İn" : "Bin", () =>
                 {
                     Client.ToggleMount(riding ? "" : id);
@@ -72,12 +72,12 @@ public partial class MountWindow : GameWindow
             string id = c.Id;
             Row("yardimci", c.Id, c.Name, c.Color, "peri", have, with, with ? "Yanında" : "",
                 $"[color=#9fd8ff]Sandık toplar · {c.PickupRange:0} m[/color]", c.Description,
-                have ? "" : "Günlük giriş ödülünden 7 günlük gelir (Kâhya).",
+                have ? "" : "İlk giriş ödülünde (Kâhya) bir kez denenir. Yakında mağazada.",
                 with ? "Gönder" : "Çağır", () => Client.ToggleCompanion(with ? "" : id));
         }
         _info.Text = owned > 0
             ? "Bineğe ve periye buradan ya da yetenek yuvasından (skill gibi) basarak binersin / çağırırsın. Peri yanındayken sandıklarını kendisi toplar. Süreli olanların kartına dokun: son aktif tarih ve saat yazar."
-            : "Henüz bineğin yok. Binek mühürleri kutulardan (Gümüş, Altın Kutu) ve etkinlik ödüllerinden çıkar; günlük giriş ödülü de 7 günlük binek ve peri verir.";
+            : "Henüz bineğin yok. Binek mühürleri kutulardan (Gümüş, Altın Kutu) ve etkinlik ödüllerinden çıkar; Kâhya'nın ilk giriş ödülünde binek ve peri bir kez denenir.";
     }
 
     void Row(string kind, string id, string name, string color, string icon, bool have, bool active, string status,

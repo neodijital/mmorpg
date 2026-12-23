@@ -8,7 +8,7 @@ import (
 	"mmo/internal/pb"
 )
 
-// Günlük giriş ödülünün 1. günü 7 günlük Doru At ve 7 günlük Işık Perisi verir; süre dolunca ikisi de gider.
+// Günlük giriş ödülünün 1. günü Doru At ve Işık Perisi denemesi verir (2 gün, bir kez); süre dolunca ikisi de gider.
 func TestLoginGivesTimedMountAndCompanion(t *testing.T) {
 	w := testWorld()
 	k := w.data.Genel.Sehir.Kahya
@@ -25,26 +25,40 @@ func TestLoginGivesTimedMountAndCompanion(t *testing.T) {
 		t.Fatalf("ödülle at ve peri gelmeli: %+v", p.progress.Sureli)
 	}
 	until := w.timedUntil(p, timedMount, "at", now)
-	if d := until.Sub(now); d < 7*24*time.Hour-time.Minute || d > 7*24*time.Hour+time.Minute {
-		t.Fatalf("7 gün olmalı: %v", d)
+	if d := until.Sub(now); d < 48*time.Hour-time.Minute || d > 48*time.Hour+time.Minute {
+		t.Fatalf("2 gün olmalı: %v", d)
 	}
 	st := w.mountStateMsg(p, now).GetMountState()
 	if len(st.Timed) != 2 || st.Owned[0] != "at" || st.Companions[0] != "peri" || st.Timed[0].ExpiresMs != until.UnixMilli() {
 		t.Fatalf("istemciye süreli sahiplik ve son aktif an gitmeli: %+v", st)
 	}
 	rs := w.rewardStateMsg(p, now).GetRewardState()
-	if len(rs.LoginDays[0].Timed) != 2 || rs.LoginDays[0].Timed[1].Kind != "yardimci" || rs.LoginDays[0].Timed[1].Days != 7 {
+	if len(rs.LoginDays[0].Timed) != 2 || rs.LoginDays[0].Timed[1].Kind != "yardimci" || rs.LoginDays[0].Timed[1].Days != 2 {
 		t.Fatalf("kartta süreli ödül görünmeli: %+v", rs.LoginDays[0])
 	}
 
-	// Yeniden alınınca süre birikmez (gün kaçırıp 1. günü tekrar almak).
-	w.grantTimed(p, w.data.LoginDays[0].Timed[0], now)
+	// Seri başa dönünce (gün kaçırıp 1. günü tekrar almak) deneme uzamaz; Gold ve eşyalar yine gelir.
+	again := func() {
+		t.Helper()
+		p.progress.LoginDay, p.progress.LoginDate = 1, "2000-01-01"
+		for _, d := range w.rewardStateMsg(p, now).GetRewardState().LoginDays {
+			if len(d.Timed) != 0 {
+				t.Fatalf("kullanılmış deneme kartta görünmemeli: %+v", d)
+			}
+		}
+		gold, boxes := p.gold, p.inv.Count("bronz_kutu")
+		w.handleClaimLogin(p)
+		if p.gold != gold+w.data.LoginDays[0].Gold || p.inv.Count("bronz_kutu") != boxes+1 {
+			t.Fatal("1. günün öbür ödülleri yine verilmeli")
+		}
+	}
+	again()
 	if !w.timedUntil(p, timedMount, "at", now).Equal(until) {
 		t.Fatal("süre üst üste eklenmemeli")
 	}
 
 	// Kayıttan geri gelir.
-	if pr := loadProgress(p.progress.marshal()); pr.Sureli["binek:at"] != until.UnixMilli() {
+	if pr := loadProgress(p.progress.marshal()); pr.Sureli["binek:at"] != until.UnixMilli() || pr.Denenen["binek:at"] == "" {
 		t.Fatalf("süreli sahiplik kaydedilmeli: %+v", pr.Sureli)
 	}
 
@@ -66,6 +80,28 @@ func TestLoginGivesTimedMountAndCompanion(t *testing.T) {
 	w.handleCompanionToggle(p, &pb.CompanionToggleRequest{CompanionId: "peri"})
 	if p.Companion != "" {
 		t.Fatal("süresi dolan peri çağrılmamalı")
+	}
+
+	// Süre dolduktan sonraki 1. günde de yeniden verilmez.
+	w.teleport(p, k.X, k.Z+2)
+	again()
+	if w.ownsMount(p, "at") || w.ownsCompanion(p, "peri") {
+		t.Fatal("deneme ikinci kez verilmemeli")
+	}
+}
+
+// Kural değişmeden önce 7 günlük ödülü almış karakter: süresi sürer, dolunca yeni deneme almaz.
+func TestOldTimedRewardCountsAsTrial(t *testing.T) {
+	w := testWorld()
+	k := w.data.Genel.Sehir.Kahya
+	p, _ := join(t, w, 1, "Ayse", k.X, k.Z+2)
+	now := time.Now()
+	p.progress.Sureli = map[string]int64{"binek:at": now.Add(5 * 24 * time.Hour).UnixMilli(), "yardimci:peri": now.Add(-time.Second).UnixMilli()}
+	until := p.progress.Sureli["binek:at"]
+	w.expireTimed(p, now)
+	w.handleClaimLogin(p)
+	if p.progress.LoginDay != 1 || p.progress.Sureli["binek:at"] != until || w.ownsCompanion(p, "peri") {
+		t.Fatalf("eski ödül deneme sayılmalı: %+v", p.progress)
 	}
 }
 
