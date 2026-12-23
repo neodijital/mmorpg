@@ -99,8 +99,9 @@ public partial class KaleSahnesi : Node3D
     {
         _bez.Clear();
         _ahsap = _demir = null;
-        _mangal = _kazik = null;
-        _yontma = null;
+        _mangal = null;
+        System.Array.Clear(_kazik);
+        _kabuk = null;
     }
 
     // ---------------------------------------------------------------- kurulum
@@ -219,7 +220,8 @@ public partial class KaleSahnesi : Node3D
         return m;
     }
 
-    static Material _ahsap, _demir, _yontma;
+    static Material _ahsap, _demir;
+    static StandardMaterial3D _kabuk;
     static Material Ahsap => IsInstanceValid(_ahsap) ? _ahsap : _ahsap = new StandardMaterial3D
     {
         AlbedoTexture = GD.Load<Texture2D>("res://Doga/Agac/kabuk.jpg"), AlbedoColor = new Color(0.42f, 0.33f, 0.25f), Roughness = 0.9f, MetallicSpecular = 0.2f,
@@ -542,22 +544,54 @@ public partial class KaleSahnesi : Node3D
         return _mangal = st.Commit();
     }
 
-    static ArrayMesh _kazik;
+    static readonly ArrayMesh[] _kazik = new ArrayMesh[4];
 
-    /// Kabuğu soyulmuş, ucu yontulmuş kazık; uçtaki taze yontma açık renk.
-    static ArrayMesh Kazik()
+    static StandardMaterial3D KabukMalzeme => IsInstanceValid(_kabuk) ? _kabuk : _kabuk = new StandardMaterial3D
     {
-        if (IsInstanceValid(_kazik)) return _kazik;
+        AlbedoTexture = GD.Load<Texture2D>("res://Doga/Agac/kabuk.jpg"), VertexColorUseAsAlbedo = true, Roughness = 0.95f, MetallicSpecular = 0.15f,
+    };
+
+    /// Kabuklu ağaç gövdesinden kazık (k: 0-2): hafif eğri, boğumlu, ucu baltayla dört yüzlü yontulmuş, dibi çamurlu.
+    /// k = 3: kazıkların yaslandığı yatay kütük (iki ucu kesik).
+    static ArrayMesh Kazik(int k)
+    {
+        if (IsInstanceValid(_kazik[k])) return _kazik[k];
+        const int Yuz = 9;
+        var r = new RandomNumberGenerator { Seed = (ulong)(71 + k) };
+        bool kutuk = k == 3;
+        float[] y = kutuk ? new[] { 0f, 0.02f, 0.7f, 1.5f, 2.3f, 3.1f, 3.78f, 3.8f } : new[] { 0f, 0.35f, 0.8f, 1.3f, 1.8f, 2.25f, 2.42f, 2.75f, 3.05f };
+        float faz = r.RandfRange(0, 6), egri = kutuk ? 0.03f : r.RandfRange(0.05f, 0.10f);
+        var budak = new float[Yuz];
+        for (int i = 0; i < Yuz; i++) budak[i] = r.RandfRange(0.86f, 1.12f);
         var st = new SurfaceTool();
         st.Begin(Mesh.PrimitiveType.Triangles);
-        st.AppendFrom(new CylinderMesh { TopRadius = 0.13f, BottomRadius = 0.17f, Height = 2.6f, RadialSegments = 8, Rings = 1 }, 0, new Transform3D(Basis.Identity, new Vector3(0, 1.3f, 0)));
-        st.SetMaterial(Ahsap);
-        var m = st.Commit();
-        var uc = new SurfaceTool();
-        uc.Begin(Mesh.PrimitiveType.Triangles);
-        uc.AppendFrom(new CylinderMesh { TopRadius = 0.01f, BottomRadius = 0.13f, Height = 0.75f, RadialSegments = 6, Rings = 1 }, 0, new Transform3D(Basis.Identity, new Vector3(0, 2.97f, 0)));
-        uc.SetMaterial(_yontma = new StandardMaterial3D { AlbedoTexture = GD.Load<Texture2D>("res://Doga/Agac/kabuk.jpg"), AlbedoColor = new Color(0.85f, 0.68f, 0.48f), Roughness = 0.85f, MetallicSpecular = 0.2f });
-        return _kazik = uc.Commit(m);
+        for (int h = 0; h < y.Length; h++)
+        {
+            bool uc = !kutuk && h >= 6, kesik = kutuk && (h == 0 || h == y.Length - 1);
+            float cap = kesik ? 0.02f : kutuk ? 0.13f : uc ? 0.125f * (3.05f - y[h]) / 0.63f + 0.008f : Mathf.Lerp(0.18f, 0.135f, y[h] / 2.42f);
+            cap *= uc || kesik ? 1f : r.RandfRange(0.92f, 1.08f);
+            var orta = new Vector3(Mathf.Cos(faz), 0, Mathf.Sin(faz)) * egri * Mathf.Sin(y[h] / 3.05f * Mathf.Pi);
+            var renk = uc ? new Color(0.98f, 0.90f, 0.78f) : kesik ? new Color(0.9f, 0.82f, 0.7f)
+                : !kutuk && h < 3 ? new Color(0.40f, 0.33f, 0.27f).Lerp(new Color(0.70f, 0.62f, 0.54f), h / 2f) : new Color(0.72f, 0.64f, 0.56f);
+            for (int i = 0; i <= Yuz; i++)
+            {
+                float a = i * Mathf.Tau / Yuz;
+                // Yontulmuş uç dört düz yüz: açı en yakın yüze göre daralır.
+                float duz = uc && h > 6 ? 0.80f / Mathf.Max(Mathf.Abs(Mathf.Cos(a + faz)), Mathf.Abs(Mathf.Sin(a + faz))) : budak[i % Yuz];
+                st.SetColor(renk);
+                st.SetUV(new Vector2(i / (float)Yuz, (uc ? y[h] * 0.35f : y[h]) * 0.9f + k * 0.23f));
+                st.AddVertex(orta + new Vector3(Mathf.Cos(a) * cap * duz, y[h], Mathf.Sin(a) * cap * duz));
+            }
+        }
+        for (int h = 0; h < y.Length - 1; h++)
+            for (int i = 0; i < Yuz; i++)
+            {
+                int a = h * (Yuz + 1) + i, b = a + Yuz + 1;
+                foreach (int n in new[] { a, a + 1, b, a + 1, b + 1, b }) st.AddIndex(n);
+            }
+        st.GenerateNormals();
+        st.SetMaterial(KabukMalzeme);
+        return _kazik[k] = st.Commit();
     }
 
     void MangalKoy(Obek o, Vector3 yer)
@@ -578,7 +612,22 @@ public partial class KaleSahnesi : Node3D
             var p = a + dogrultu * t;
             p.Y = Yukseklik(p) - 0.35f;
             var bz = new Basis(Vector3.Up, yaw + _r.RandfRange(-0.12f, 0.12f)) * new Basis(Vector3.Right, _r.RandfRange(0.62f, 0.85f));
-            Ekle(o, Kazik(), new Transform3D(bz.Scaled(Vector3.One * _r.RandfRange(0.7f, 0.95f)), p), true);
+            Ekle(o, Kazik(_r.RandiRange(0, 2)), new Transform3D(bz.Scaled(Vector3.One * _r.RandfRange(0.7f, 0.95f)), p), true);
+        }
+        // Kazıkların altından geçen, uçları yere gömülü kısa ayaklara oturan kütük.
+        for (float t = 0; t < uz; t += 3.4f)
+        {
+            float boy = Mathf.Min(1f, (uz - t + 0.4f) / 3.8f);
+            var p = a + dogrultu * (t - 0.2f) + yon * 0.80f;
+            var q = p + dogrultu * 3.8f * boy;
+            p.Y = Yukseklik(p) + 0.42f;
+            q.Y = Yukseklik(q) + 0.42f;
+            var ek = (q - p).Normalized();
+            var yan = ek.Cross(Vector3.Up).Normalized();
+            Ekle(o, Kazik(3), new Transform3D(new Basis(yan, ek * boy, yan.Cross(ek)), p), true);
+            var ayak = p + dogrultu * 0.35f;
+            ayak.Y = Yukseklik(ayak) - 2.35f;
+            Ekle(o, Kazik(1), new Transform3D(new Basis(Vector3.Up, t), ayak + yon * 0.2f), true);
         }
     }
 
