@@ -231,10 +231,16 @@ public partial class ItemSlot : Button
         {
             if (EmptyText != "")
             {
-                int fs0 = (int)(Size.Y * 0.18f);
+                // Telefonda okunacak kadar büyük, uzun ad (Kostüm Kask) kareye sığacak kadar küçülür.
+                int fs0 = (int)(Size.Y * 0.25f);
                 float w0 = font.GetStringSize(EmptyText, HorizontalAlignment.Left, -1, fs0).X;
+                if (w0 > Size.X - 12)
+                {
+                    fs0 = (int)(fs0 * (Size.X - 12) / w0);
+                    w0 = font.GetStringSize(EmptyText, HorizontalAlignment.Left, -1, fs0).X;
+                }
                 DrawString(font, new Vector2((Size.X - w0) / 2, Size.Y / 2 + fs0 * 0.35f), EmptyText,
-                    HorizontalAlignment.Left, -1, fs0, new Color(1, 1, 1, 0.3f));
+                    HorizontalAlignment.Left, -1, fs0, new Color(1, 1, 1, 0.42f));
             }
             return;
         }

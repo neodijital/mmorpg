@@ -516,38 +516,49 @@ public static class GameDB
         return list;
     }
 
-    /// Giyilebilir eşyayı, aynı yuvada şu an takılı olanla karşılaştırır ("Takılı: Deri Zırh  Defans +4 ▲").
-    /// Giyilemeyen eşyada boş döner.
-    public static string CompareEquipped(ItemDef it, int plus = 0)
+    /// Eşyanın sayısal değerleri (ad, değer, yüzde mi), artısı işlenmiş; sıfırlar da var (karşılaştırma için sıra hep aynı).
+    static (string ad, int deger, bool yuzde)[] Degerler(ItemDef it, int plus)
     {
-        if (it == null || it.EquipSlot == EquipSlot.EquipNone) return "";
-        var inv = NetworkManager.Instance?.Client?.Inventory;
-        if (inv == null) return "";
-        var (emptySlot, worn) = WornFor(it, inv);
-        if (emptySlot || worn == null) return $"[color={Dim}]Bu yuvada takılı eşyan yok.[/color]";
-        var w = Item(worn.ItemId);
-        var (na, nd) = Power(it, plus);
-        var (oa, od) = Power(w, worn.Plus);
-        var parts = new List<string>();
-        void Diff(string name, int n, int o)
+        if (it == null) return System.Array.Empty<(string, int, bool)>();
+        var (atk, def) = Power(it, plus);
+        return new[]
         {
+            ("Saldırı", atk, false), ("Defans", def, false),
+            ("Güç", AccStat(it, it.Str, plus), false), ("Çeviklik", AccStat(it, it.Dex, plus), false),
+            ("Zekâ", AccStat(it, it.Int, plus), false), ("Dayanıklılık", AccStat(it, it.Vit, plus), false),
+            ("Alev Direnci", AccElem(it, it.FireResist, plus), false), ("Buz Direnci", AccElem(it, it.IceResist, plus), false),
+            ("Yıldırım Direnci", AccElem(it, it.LightningResist, plus), false),
+            ("Kılıç Savunması", AccDef(it, it.SwordDefense, plus), true), ("Hançer Savunması", AccDef(it, it.DaggerDefense, plus), true),
+        };
+    }
+
+    /// Takılıyla karşılaştırma tablosu (BBCode): takılı → bu, farkı yeşil/kırmızı. Takılmayan eşyada ya da yuva boşsa takili null.
+    public static (EquippedItem takili, string tablo) Karsilastir(ItemDef it, int plus = 0)
+    {
+        if (it == null || it.EquipSlot == EquipSlot.EquipNone) return (null, "");
+        // Sınıfına uymayan eşya takılamaz: karşılaştırmak yanıltır.
+        if (Me.Class != CharacterClass.ClassNone && it.Classes.Count > 0 && !it.Classes.Contains(Me.Class)) return (null, "");
+        var inv = NetworkManager.Instance?.Client?.Inventory;
+        if (inv == null) return (null, "");
+        var (emptySlot, worn) = WornFor(it, inv);
+        if (emptySlot || worn == null) return (null, $"[color={Dim}]Bu yuvada takılı eşyan yok.[/color]");
+        var yeni = Degerler(it, plus);
+        var eski = Degerler(Item(worn.ItemId), worn.Plus);
+        var sb = new System.Text.StringBuilder("[table=3]");
+        bool fark = false;
+        for (int i = 0; i < yeni.Length; i++)
+        {
+            var (ad, n, yuzde) = yeni[i];
+            int o = i < eski.Length ? eski[i].deger : 0;
+            if (n == 0 && o == 0) continue;
+            string on = yuzde ? "%" : "";
             int d = n - o;
-            if (d > 0) parts.Add($"[color={Good}]{name} +{d} ▲[/color]");
-            else if (d < 0) parts.Add($"[color={Bad}]{name} {d} ▼[/color]");
+            fark |= d != 0;
+            string f = d == 0 ? $"[color={Dim}]=[/color]" : d > 0 ? $"[color={Good}]▲ {on}{d}[/color]" : $"[color={Bad}]▼ {on}{-d}[/color]";
+            sb.Append($"[cell padding=0,2,14,2][color={Dim}]{ad}[/color][/cell][cell padding=0,2,14,2]{on}{o} → {on}{n}[/cell][cell padding=0,2,0,2]{f}[/cell]");
         }
-        Diff("Saldırı", na, oa);
-        Diff("Defans", nd, od);
-        Diff("Güç", AccStat(it, it.Str, plus), w == null ? 0 : AccStat(w, w.Str, worn.Plus));
-        Diff("Çeviklik", AccStat(it, it.Dex, plus), w == null ? 0 : AccStat(w, w.Dex, worn.Plus));
-        Diff("Zekâ", AccStat(it, it.Int, plus), w == null ? 0 : AccStat(w, w.Int, worn.Plus));
-        Diff("Dayanıklılık", AccStat(it, it.Vit, plus), w == null ? 0 : AccStat(w, w.Vit, worn.Plus));
-        Diff("Alev Direnci", AccElem(it, it.FireResist, plus), w == null ? 0 : AccElem(w, w.FireResist, worn.Plus));
-        Diff("Buz Direnci", AccElem(it, it.IceResist, plus), w == null ? 0 : AccElem(w, w.IceResist, worn.Plus));
-        Diff("Yıldırım Direnci", AccElem(it, it.LightningResist, plus), w == null ? 0 : AccElem(w, w.LightningResist, worn.Plus));
-        Diff("Kılıç Savunması", AccDef(it, it.SwordDefense, plus), w == null ? 0 : AccDef(w, w.SwordDefense, worn.Plus));
-        Diff("Hançer Savunması", AccDef(it, it.DaggerDefense, plus), w == null ? 0 : AccDef(w, w.DaggerDefense, worn.Plus));
-        string diff = parts.Count == 0 ? $"[color={Dim}]aynı güçte[/color]" : string.Join("  ", parts);
-        return $"[color={Dim}]Takılıya göre ({UiKit.EscapeBb(ItemName(worn.ItemId, worn.Plus))}):[/color] {diff}";
+        sb.Append("[/table]");
+        return (worn, fark ? sb.ToString() : $"[color={Dim}]Takılıyla aynı güçte.[/color]");
     }
 
     /// Bu eşyanın yerini alacağı takılı eşya: aynı yuvaya giden takılılardan (yüzük/küpe ikişer) en zayıfı. Boş yuva varsa bos.

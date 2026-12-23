@@ -208,7 +208,7 @@ public abstract partial class GameWindow : PanelContainer
         return b;
     }
 
-    protected static string Gold(long g) => g.ToString("N0", new System.Globalization.CultureInfo("tr-TR")) + " Gold";
+    protected static string Gold(long g) => UiKit.Sayi(g) + " Gold";
 
     protected void Fail(ResultCode code, string message)
     {

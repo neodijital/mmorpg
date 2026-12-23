@@ -100,7 +100,7 @@ public partial class HudScreen
     {
         long kayip = me.Level == _canliSeviye ? _canliExp - me.Exp : 0;
         _olumOgudu ??= OlumOgudu(me);
-        return (kayip > 0 ? $"{kayip:N0} XP kaybettin." : "XP kaybetmedin.") +
+        return (kayip > 0 ? $"{UiKit.Sayi(kayip)} XP kaybettin." : "XP kaybetmedin.") +
                " Bulunduğun bölgenin girişinde dirilirsin (şehirdeysen şehirde).\n\n" + _olumOgudu;
     }
 

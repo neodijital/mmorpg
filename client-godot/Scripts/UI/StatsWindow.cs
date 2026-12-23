@@ -15,6 +15,8 @@ public partial class StatsWindow : GameWindow
 
     RichTextLabel _info;
     RichTextLabel _side;
+    Label _xpYazi;
+    ProgressBar _xpCubuk;
     Label _free;
     readonly Dictionary<StatType, RichTextLabel> _values = new Dictionary<StatType, RichTextLabel>();
     readonly Dictionary<StatType, Button> _plus = new Dictionary<StatType, Button>();
@@ -42,7 +44,18 @@ public partial class StatsWindow : GameWindow
         _info = new RichTextLabel { BbcodeEnabled = true, FitContent = true, ScrollActive = false, MouseFilter = MouseFilterEnum.Ignore };
         _info.AddThemeFontSizeOverride("normal_font_size", UiTheme.FontSmall + 2);
         _info.AddThemeFontSizeOverride("bold_font_size", UiTheme.FontSmall + 4);
-        Body.AddChild(_info);
+        var ust0 = new HBoxContainer();
+        ust0.AddThemeConstantOverride("separation", 24);
+        Body.AddChild(ust0);
+        _info.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        ust0.AddChild(_info);
+        // Seviye ilerlemesi: sayının yanında çubuk (bir bakışta ne kadar kaldığı görünür).
+        var xpKutu = new VBoxContainer { CustomMinimumSize = new Vector2(620, 0), SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        xpKutu.AddThemeConstantOverride("separation", 6);
+        ust0.AddChild(xpKutu);
+        _xpYazi = UiKit.Label(xpKutu, "", UiTheme.FontSmall - 2, UiTheme.TextDim, HorizontalAlignment.Right);
+        _xpCubuk = QuestLogWindow.Bar(0, UiTheme.Accent);
+        xpKutu.AddChild(_xpCubuk);
 
         var cols = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
         cols.AddThemeConstantOverride("separation", 24);
@@ -74,8 +87,7 @@ public partial class StatsWindow : GameWindow
             BbcodeEnabled = true, FitContent = true, ScrollActive = false, MouseFilter = MouseFilterEnum.Ignore,
             SizeFlagsHorizontal = SizeFlags.ExpandFill,
         };
-        // Sol tarafta ekipman bölümü de olduğu için bu sütun biraz dar: yazı bir boy küçük (adlar tek satıra sığsın).
-        _side.AddThemeFontSizeOverride("normal_font_size", UiTheme.FontSmall - 2);
+        _side.AddThemeFontSizeOverride("normal_font_size", UiTheme.FontSmall);
         _side.AddThemeFontSizeOverride("bold_font_size", UiTheme.FontSmall + 2);
         _side.AddThemeConstantOverride("table_h_separation", 12);
         _side.AddThemeConstantOverride("table_v_separation", 4);
@@ -183,9 +195,11 @@ public partial class StatsWindow : GameWindow
         _doll.Refresh();
         var g = SumGear();
 
-        string xp = me.ExpNext > 0 ? $"{me.Exp:N0} / {me.ExpNext:N0}" : "en üst seviye";
+        float oran = me.ExpNext > 0 ? Mathf.Clamp((float)((double)me.Exp / me.ExpNext), 0, 1) : 1;
+        _xpYazi.Text = me.ExpNext > 0 ? $"XP {UiKit.Sayi(me.Exp)} / {UiKit.Sayi(me.ExpNext)}  ·  %{(oran * 100).ToString("0.0", UiKit.Tr)}" : "En üst seviye";
+        _xpCubuk.Value = oran * _xpCubuk.MaxValue;
         _info.Text = $"[b]{UiKit.EscapeBb(c.Name)}[/b]  ·  {GameTexts.ClassName(c.Class)}  ·  Seviye {me.Level}\n" +
-                     $"[color={Dim}]XP[/color] {xp}     [color={Head}]{Gold(me.Gold)}[/color]";
+                     $"[color={Head}]{Gold(me.Gold)}[/color]";
 
         // Stat kuralı (kurgu 2): her stat "taban (+eşya)"; taban = otomatik + serbest (sınıra sayılan), eşya ve buff ayrı.
         // "+" basmadan önce 1 puanın etkisi önizlenir (sunucu hesaplar); stat sınıra gelince "+" kapanır.
@@ -213,8 +227,7 @@ public partial class StatsWindow : GameWindow
         if (!_adimBtn.Visible) _adim = 1;
         _adimBtn.Text = "+" + _adim;
         _free.Text = duel ? "Düello maçı: herkesin puanı eşit dağıtılmış, puan dağıtılmaz"
-            : (me.FreePoints > 0 ? $"Puan: {me.FreePoints}" : "Puan yok, seviye atlayınca gelir")
-              + (cap > 0 ? $"\nBir stat en çok {cap} (eşya hariç)" : "");
+            : (me.FreePoints > 0 ? $"Puan: {me.FreePoints}" : "Puan yok") + (cap > 0 ? $"  ·  sınır {cap}" : "");
 
         var sb = new System.Text.StringBuilder();
         sb.Append($"[b][color={Head}]Savaş Değerleri[/color][/b]\n[table=4]");
@@ -234,20 +247,27 @@ public partial class StatsWindow : GameWindow
                     sb.Append($"[color=#ff6b6b]⚠ {UiKit.EscapeBb(w.Name)} için {w.ReqValue} {GameDB.StatName(w.ReqStat)} gerekli: " +
                               "silahın saldırısı sayılmıyor.[/color]\n\n");
 
-        sb.Append($"[b][color={Head}]Bonus Statlar[/color][/b]  [color={Dim}](takılı eşyalardan)[/color]\n[table=4]");
-        sb.Append(Cell("Saldırı", Bonus(g.Atk)));
-        sb.Append(Cell("Defans", Bonus(g.Def)));
-        sb.Append(Cell("Güç", Bonus(g.Str)));
-        sb.Append(Cell("Çeviklik", Bonus(g.Dex)));
-        sb.Append(Cell("Zekâ", Bonus(g.Int)));
-        sb.Append(Cell("Dayanıklılık", Bonus(g.Vit)));
-        sb.Append(Cell("Alev Direnci", Bonus(g.Fire)));
-        sb.Append(Cell("Buz Direnci", Bonus(g.Ice)));
-        sb.Append(Cell("Yıldırım Direnci", Bonus(g.Lightning)));
-        sb.Append(Cell("Kılıç Savunması", Bonus(g.Sword, "%")));
-        sb.Append(Cell("Hançer Savunması", Bonus(g.Dagger, "%")));
-        sb.Append(Cell("", ""));
-        sb.Append("[/table]");
+        // Yalnız olan bonuslar yazılır; boş satırlar ("—") tabloyu okunmaz yapıyordu.
+        sb.Append($"[b][color={Head}]Eşya Bonusları[/color][/b]\n");
+        var bonuslar = new List<string>();
+        void Ekle(string ad, int v, string on = "+") { if (v != 0) bonuslar.Add(Cell(ad, Bonus(v, on))); }
+        Ekle("Saldırı", g.Atk);
+        Ekle("Defans", g.Def);
+        Ekle("Güç", g.Str);
+        Ekle("Çeviklik", g.Dex);
+        Ekle("Zekâ", g.Int);
+        Ekle("Dayanıklılık", g.Vit);
+        Ekle("Alev Direnci", g.Fire);
+        Ekle("Buz Direnci", g.Ice);
+        Ekle("Yıldırım Direnci", g.Lightning);
+        Ekle("Kılıç Savunması", g.Sword, "%");
+        Ekle("Hançer Savunması", g.Dagger, "%");
+        if (bonuslar.Count == 0) sb.Append($"[color={Dim}]Takılı eşyalarından bonus gelmiyor.[/color]");
+        else
+        {
+            if (bonuslar.Count % 2 == 1) bonuslar.Add(Cell("", ""));
+            sb.Append("[table=4]" + string.Concat(bonuslar) + "[/table]");
+        }
 
         if (me.Effects.Count > 0)
         {
