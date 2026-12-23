@@ -45,6 +45,37 @@ public partial class DevAutomation
             for (int i = 0; i < 600 && yuru.Aktif; i++) await Wait(0.1);
         }
 
+        if (Array.IndexOf(OS.GetCmdlineUserArgs(), "--yollar") >= 0)
+        {
+            // Her haritada girişten (ilk geçit; şehir varsa meydan) her canavar bölgesine, tüccara ve geçide yol var mı.
+            int kotu = 0, bakilan = 0;
+            foreach (var m in GameDB.Maps)
+            {
+                var bas = m.City != null && m.CityRadius > 0 ? new Vector2(m.City.X, m.City.Z) : m.Gates.Count > 0 ? new Vector2(m.Gates[0].Pos.X, m.Gates[0].Pos.Z) : Vector2.Zero;
+                if (bas == Vector2.Zero) { GD.Print($"[OTO-TEST] {m.Name}: giriş yok, atlandı"); continue; }
+                var t = Terrain.At(bas.X, bas.Y);
+                if (t == null || !t.Ready) { GD.Print($"[OTO-TEST] {m.Name}: arazi hazır değil"); continue; }
+                var hedefler = new System.Collections.Generic.List<(string, Vector2, float)>();
+                foreach (var s in m.Spawns) hedefler.Add((s.MonsterId, new Vector2(s.Center.X, s.Center.Z), Mathf.Max(6, s.Radius * 0.8f)));
+                foreach (var s in m.Shops) hedefler.Add(("tüccar", new Vector2(s.Pos.X, s.Pos.Z), 6));
+                foreach (var g in m.Gates) hedefler.Add(("geçit", new Vector2(g.Pos.X, g.Pos.Z), 4));
+                double enUzunMs = 0;
+                foreach (var (ad, yer, pay) in hedefler)
+                {
+                    ulong u0 = Time.GetTicksUsec();
+                    var yol = await Task.Run(() => YolBul.Bul(t, bas, yer));
+                    enUzunMs = Math.Max(enUzunMs, (Time.GetTicksUsec() - u0) / 1000.0);
+                    bakilan++;
+                    float kalan = yol.Count == 0 ? bas.DistanceTo(yer) : yol[^1].DistanceTo(yer);
+                    if (kalan <= pay) continue;
+                    kotu++;
+                    GD.Print($"[OTO-TEST] ULAŞILMIYOR {m.Name}: {ad} ({yer.X - m.Min.X:0}, {yer.Y:0}) kalan {kalan:0} m");
+                }
+                GD.Print($"[OTO-TEST] {m.Name}: {hedefler.Count} hedef, en uzun hesap {enUzunMs:0} ms");
+            }
+            GD.Print($"[OTO-TEST] toplam {bakilan} hedef, ulaşılamayan {kotu}");
+            return;
+        }
         if (Array.IndexOf(OS.GetCmdlineUserArgs(), "--olum") >= 0)
         {
             // Ölüm ekranı: yerelde ölü sayılıp birkaç durumun yazısı görüntülenir.
