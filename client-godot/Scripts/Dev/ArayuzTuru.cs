@@ -94,8 +94,8 @@ public partial class DevAutomation
 
     static readonly string[] DoluCanta =
     {
-        "/gold 1250000", "/ver kucuk_can_iksiri 40", "/ver bronz_kutu 3", "/ver kristal_asa", "/ver hafif_parsomen 5", "/ver kask", "/ver altin_kutu 1",
-        "/ver buyuk_can_iksiri 120", "/ver alp_kilici", "/ver altin_baslik", "/ver kehribar_altin_yuzuk", "/ver mithril_plaka_zirh", "/ver egitim_kilici",
+        "/gold 1250000", "/ver alp_kilici", "/ver kucuk_can_iksiri 40", "/ver bronz_kutu 3", "/ver kristal_asa", "/ver hafif_parsomen 5", "/ver kask", "/ver altin_kutu 1",
+        "/ver buyuk_can_iksiri 120", "/ver altin_baslik", "/ver kehribar_altin_yuzuk", "/ver mithril_plaka_zirh", "/ver egitim_kilici",
         "/ver kahraman_alp_migferi", "/ver kan_emici_yuzuk", "/ver kucuk_can_iksiri 25", "/ver kor_kemeri", "/ver trol_disi_kolye",
     };
 

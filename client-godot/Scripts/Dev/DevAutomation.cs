@@ -756,6 +756,38 @@ public partial class DevAutomation : Node
         ui.Hud.OpenMarket();
         await Wait(1.5);
         await Shot("pazar_ara_tanesi");
+        // GM (--isim=Yavuz, 60. seviye Savaşçı): iki silah daha koy; tür düğmesi ve "Bana uygun" doğru süzüyor mu?
+        foreach (var kod in new[] { "kristal_asa", "alp_kilici" })
+        {
+            client.SendChat(ChatChannel.ChatLocal, "/ver " + kod);
+            int yer = -1;
+            for (int i = 0; i < 40 && yer < 0; i++)
+            {
+                await Wait(0.1);
+                foreach (var it in client.Inventory.Items) if (it.ItemId == kod) yer = it.Slot;
+            }
+            if (yer < 0) throw new Exception($"/ver {kod} gelmedi");
+            ui.Hud.Market.StartSell(yer);
+            await Wait(0.3);
+            ui.Hud.Market.DevFillSell(1, 5000);
+            ui.Hud.Market.DevListNow();
+            await Wait(1.0);
+        }
+        ui.Hud.Market.Close();
+        ui.Hud.OpenMarket();
+        await Wait(1.0);
+        async Task Beklenen(string ne, Action bas, Func<string, bool> dogru)
+        {
+            bas();
+            await Wait(1.0);
+            string var = ui.Hud.Market.DevIlanlar();
+            GD.Print($"[OTO-TEST] pazar süzgeci {ne}: {var}");
+            if (!dogru(var)) throw new Exception($"pazar süzgeci {ne} yanlış: {var}");
+        }
+        await Beklenen("silah", () => ui.Hud.Market.DevTur("silah"), v => v.Contains("kristal_asa") && v.Contains("alp_kilici") && !v.Contains("iksir"));
+        await Shot("pazar_silah");
+        await Beklenen("silah, bana uygun", ui.Hud.Market.DevUygun, v => !v.Contains("kristal_asa") && !v.Contains("iksir"));
+        await Beklenen("hızlı iki basış", () => { ui.Hud.Market.DevTur("silah"); ui.Hud.Market.DevTur("iksir"); }, v => v.Contains("iksir") && !v.Contains("kilic"));
         ui.Hud.Market.Close();
     }
 

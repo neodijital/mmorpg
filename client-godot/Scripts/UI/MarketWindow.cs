@@ -203,6 +203,10 @@ public partial class MarketWindow : GameWindow
         UpdateSellInfo();
     }
     public void DevListNow() => ListItem();
+    /// Oto-test: tür düğmesine / "Bana uygun"a bas; ekrandaki ilanların eşya kodları.
+    public void DevTur(string tur) => _turBtn[Array.FindIndex(Turler, t => t.tur == tur)].EmitSignal(BaseButton.SignalName.Pressed);
+    public void DevUygun() => _uygunBtn.EmitSignal(BaseButton.SignalName.Pressed);
+    public string DevIlanlar() => string.Join(",", _results.ConvertAll(l => l.ItemId));
     /// Oto-test: Ara sonuçlarındaki başkasının ilk ilanına Satın Al'a bas; ilan yoksa false.
     public bool DevBuyFirst()
     {
