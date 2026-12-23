@@ -75,7 +75,8 @@ func TestPvPDamageMultiplier(t *testing.T) {
 	}
 
 	// Normal saldırı da çarpılır.
-	raw, _ = rollHit(w.data, w.rng, war.fighter(), foe{p: foeP}.fighter(), 1, 0, "")
+	k := w.normalHitMul(war)
+	raw, _ = rollHitZ(w.data, w.rng, war.fighter(), foe{p: foeP}.fighter(), k, 0, "", k)
 	war.target, war.nextAttack = foeP.ID, time.Time{}
 	hp = foeP.HP
 	w.updatePlayerCombat(war, time.Now())

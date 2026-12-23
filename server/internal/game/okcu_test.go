@@ -274,7 +274,8 @@ func TestBowAutoAttackPvPMultiplier(t *testing.T) {
 		foeP := fighterOf(t, w, 2, "Elif", 2, pb.CharacterClass_CLASS_WARRIOR, 102, 100)
 		foeP.HP, foeP.MaxHP = 1_000_000, 1_000_000
 		equipWeapon(w, p, kod)
-		raw, _ := rollHit(w.data, w.rng, p.fighter(), foeP.fighter(), 1, 0, "")
+		k := w.normalHitMul(p)
+		raw, _ := rollHitZ(w.data, w.rng, p.fighter(), foeP.fighter(), k, 0, "", k)
 		p.target = foeP.ID
 		w.updatePlayerCombat(p, time.Now())
 		if got, want := foeP.MaxHP-foeP.HP, round35(w, raw); got != want {
