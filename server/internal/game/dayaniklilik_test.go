@@ -3,6 +3,7 @@ package game
 import (
 	"context"
 	"errors"
+	"math"
 	"testing"
 	"time"
 
@@ -143,5 +144,25 @@ func TestSaverKeepsOrderAroundMarketOp(t *testing.T) {
 	}
 	if len(got) != 2 || got[0] != 2 || got[1] != 3 {
 		t.Fatalf("yazma sırası bozuk: %v", got)
+	}
+}
+
+// Dev bir tutara ücret eklenince toplam taşıp eksiye dönmemeli: posta gitmez, kimsenin Gold'u değişmez.
+func TestMailGoldOverflow(t *testing.T) {
+	w := testWorld()
+	a, _ := join(t, w, 1, "Gonderen", 520, 440)
+	b, _ := join(t, w, 2, "Alici", 520, 440)
+	a.Level, b.Level = 60, 60
+	a.char.PlaySeconds, b.char.PlaySeconds = 360000, 360000
+	a.gold = 1000
+	for _, g := range []int64{math.MaxInt64, math.MaxInt64 - 1, 1 << 62, 1001} {
+		w.handleMailSend(a, &pb.MailSendRequest{To: "Alici", Subject: "x", Gold: g})
+		if a.gold != 1000 || len(w.mail[2]) != 0 {
+			t.Fatalf("%d Gold'luk posta gitmemeli: gold=%d posta=%d", g, a.gold, len(w.mail[2]))
+		}
+	}
+	w.handleMailSend(a, &pb.MailSendRequest{To: "Alici", Subject: "x", Gold: 500})
+	if a.gold != 1000-500-w.mailFee(500) || len(w.mail[2]) != 1 {
+		t.Fatalf("yeterli Gold varken posta gitmeli: gold=%d posta=%d", a.gold, len(w.mail[2]))
 	}
 }

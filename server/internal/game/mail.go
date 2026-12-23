@@ -164,7 +164,8 @@ func (w *World) checkMail(p *Player, req *pb.MailSendRequest) string {
 		return fmt.Sprintf("Postayla Gold ya da eşya göndermek için en az %d. seviye olmalısın. Yalnız yazı gönderebilirsin.", guven.EnAzSeviye)
 	case req.Gold > 0 && w.goldLock(p) != "":
 		return strings.NewReplacer("Gold takası", "Postayla Gold göndermek", "Eşya takası yapabilirsin", "Eşya gönderebilirsin").Replace(w.goldLock(p))
-	case p.gold < req.Gold+w.mailFee(req.Gold):
+	// Önce tutarın kendisi: dev bir sayıya ücret eklenince toplam taşar, eksiye döner ve yoktan Gold çıkardı.
+	case p.gold < req.Gold || p.gold-req.Gold < w.mailFee(req.Gold):
 		return fmt.Sprintf("Yeterli Gold yok: %s Gold ve %s Gold ücret gerekir.", groupDigits(req.Gold), groupDigits(w.mailFee(req.Gold)))
 	}
 	used := map[int32]bool{}
