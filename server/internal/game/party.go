@@ -78,6 +78,10 @@ func (w *World) handlePartyInvite(p *Player, req *pb.PartyInviteRequest) {
 		w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, fmt.Sprintf("parti üyeleri arasındaki seviye farkı en fazla %d olabilir", w.partyCfg().EnFazlaSeviyeFarki))
 		return
 	}
+	if inv, ok := w.partyInvites[t.char.ID]; ok && inv.from != p.char.ID && time.Now().Before(inv.expires) {
+		w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, t.Name+" başka bir parti davetine bakıyor, biraz sonra dene")
+		return
+	}
 	exp := time.Now().Add(time.Duration(w.partyCfg().DavetSuresi * float64(time.Second)))
 	w.partyInvites[t.char.ID] = partyInvite{from: p.char.ID, expires: exp}
 	n := int32(1)

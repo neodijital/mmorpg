@@ -134,7 +134,7 @@ public partial class KalePanel : Control
             if (!a.Gates[i].Open && b.Gates[i].Open) OnDuyuru?.Invoke($"{KapiAdi[i]} kapısı kırıldı", "", new Color(1f, 0.72f, 0.45f));
     }
 
-    static long Simdi => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+    static long Simdi => SunucuSaati.SimdiMs;
     static string Saat(long sn) => $"{sn / 60}:{sn % 60:00}";
 
     public override void _Process(double delta)

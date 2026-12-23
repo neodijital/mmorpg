@@ -65,7 +65,7 @@ public partial class PartyInvitePanel : PanelContainer
     void UpdateTimer()
     {
         if (_inv == null) return;
-        long left = (_inv.ExpiresMs - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()) / 1000;
+        long left = (_inv.ExpiresMs - SunucuSaati.SimdiMs) / 1000;
         if (left <= 0)
         {
             _inv = null;
@@ -343,7 +343,7 @@ public partial class PartyWindow : GameWindow
 
     static string Left(long expiresMs)
     {
-        long m = Math.Max(1, (expiresMs - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()) / 60000);
+        long m = Math.Max(1, (expiresMs - SunucuSaati.SimdiMs) / 60000);
         return m >= 60 ? $"{m / 60} saat {m % 60} dk" : $"{m} dk";
     }
 
