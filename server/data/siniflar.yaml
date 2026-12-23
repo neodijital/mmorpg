@@ -40,9 +40,9 @@ siniflar:
     seviye_basi: { guc: 0, cev: 1, zeka: 0, day: 1 }  # Yavuz 18.12.2026 (önce 1/2/0/1)
     hp: 130
     hp_seviye_basi: 19   # Claude önerisi 17.12.2026, iç testte ayarlanacak (önce 16)
-    # Yavuz kararı 23.12.2026: hançerlinin canı eski canı ile Savaşçı'nınkinin ortasında (60. sv, Göksel +7, Can SC ile
-    # 4467 → 5175; Savaşçı 5918). Yalnız hançer takılıyken hp_seviye_basi yerine geçer, yay takılıyken 19 kalır.
-    hancer_hp_seviye_basi: 31
+    # Yavuz kararı 23.12.2026: hançerlinin canı ~4800 (60. sv, Göksel +7, Can SC ile
+    # 4467 → 4821; Savaşçı 5918). Yalnız hançer takılıyken hp_seviye_basi yerine geçer, yay takılıyken 19 kalır.
+    hancer_hp_seviye_basi: 25
     zirh_carpani: 1.10   # Claude önerisi 17.12.2026, iç testte ayarlanacak: eşya + Dayanıklılık zırhına %10 (60. sv Göksel +7: 460 → 506)
     mp: 50
     mp_seviye_basi: 5

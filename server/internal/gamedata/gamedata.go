@@ -598,7 +598,7 @@ type Class struct {
 	SeviyeBasi     Stats   `yaml:"seviye_basi"`
 	HP             int32   `yaml:"hp"`
 	HPSeviyeBasi   int32   `yaml:"hp_seviye_basi"`
-	// HancerHPSeviyeBasi: hançer (yay dışındaki silah) takılıyken hp_seviye_basi yerine geçer (0 = yok; Çevik 31).
+	// HancerHPSeviyeBasi: hançer (yay dışındaki silah) takılıyken hp_seviye_basi yerine geçer (0 = yok; Çevik 25).
 	HancerHPSeviyeBasi int32 `yaml:"hancer_hp_seviye_basi"`
 	MP                 int32 `yaml:"mp"`
 	MPSeviyeBasi       int32 `yaml:"mp_seviye_basi"`
