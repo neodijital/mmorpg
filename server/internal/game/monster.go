@@ -50,6 +50,7 @@ type Monster struct {
 	lastHit uint32
 	fx      effects   // süreli etkiler (effects.go)
 	isBoss  bool      // zamanlamayı boss.go yapar; kendiliğinden yeniden doğmaz
+	reachAt time.Time // boss: dövüşte hedefine en son yetiştiği an (sıfır = dövüşmüyor)
 	event   *eventRun // etkinlik canavarı: yeniden doğmaz, ölünce dünyadan silinir
 }
 
@@ -60,6 +61,17 @@ func (m *Monster) fighter() fighter {
 		Armor:    int32(math.Round(float64(m.armor) * m.fx.mul(gamedata.FxArmor, now))),
 		Miss:     m.fx.sum(gamedata.FxBlind, now),
 		SpellMul: m.fx.mul(gamedata.FxSpell, now)}
+}
+
+// bossStuckAfter: boss bu kadar süre hiçbir hedefine yetişemezse (kayanın üstünden vurulmak gibi) evine döner, canı dolar.
+const bossStuckAfter = 10 * time.Second
+
+// bossStuck: boss bossStuckAfter boyunca kimseye yetişemedi mi (evine dönmeli).
+func (m *Monster) bossStuck(now time.Time) bool {
+	if m.reachAt.IsZero() {
+		m.reachAt = now
+	}
+	return now.Sub(m.reachAt) >= bossStuckAfter
 }
 
 // radius, canavarın gövde yarıçapı: menzil hesabında eklenir (büyük canavara uzaktan vurulabilir).
@@ -217,6 +229,7 @@ func (w *World) respawnMonster(m *Monster, now time.Time) {
 	m.Moving = false
 	m.wandering = false
 	clear(m.dmg)
+	m.reachAt = time.Time{}
 	m.lastHit = 0
 	m.X, m.Z = w.randomPointIn(m.area, m)
 	m.homeX, m.homeZ = m.X, m.Z
@@ -366,6 +379,10 @@ func (w *World) updateMonster(m *Monster, now time.Time, dt float32) {
 			m.state, m.target = mReturn, 0
 			return
 		}
+		if m.def.Boss && m.bossStuck(now) {
+			m.state, m.target = mReturn, 0
+			return
+		}
 		reach := m.def.Menzil + 0.4
 		if !within(m.X, m.Z, p.X, p.Z, reach) {
 			if m.fx.rooted(now) {
@@ -374,6 +391,7 @@ func (w *World) updateMonster(m *Monster, now time.Time, dt float32) {
 			w.moveToward(m, p.X, p.Z, m.def.Hiz*dt, m.def.Menzil*0.8)
 			return
 		}
+		m.reachAt = now
 		w.faceToward(m, p.X, p.Z)
 		if now.After(m.nextAttack) {
 			m.nextAttack = now.Add(time.Duration(m.def.SaldiriAraligi * float64(time.Second)))
@@ -386,6 +404,7 @@ func (w *World) updateMonster(m *Monster, now time.Time, dt float32) {
 		}
 
 	case mReturn:
+		m.reachAt = time.Time{}
 		ox, oz := m.X, m.Z
 		arrived := w.moveToward(m, m.homeX, m.homeZ, m.def.Hiz*1.5*dt, 0)
 		if !arrived && ox == m.X && oz == m.Z {
