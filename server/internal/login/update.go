@@ -6,6 +6,7 @@ package login
 //
 //   GET /surum            → {"kod":3,"ad":"0.3.0","boyut":44395345,"dosya":"/indir/diyarlar-0.3.0-3.apk"}
 //   GET /indir/<dosya>    → APK dosyası (yarıda kalan indirme devam ettirilebilir)
+//   GET /fark/<dosya>     → APK'nın dökümü: telefon yalnız değişen parçaları indirsin (fark.go)
 //
 // APK'lar update_dir klasöründe (varsayılan server\guncelleme) "diyarlar-<ad>-<kod>.apk" adıyla durur;
 // en büyük kodlu olan en yeni sürüm sayılır.
@@ -70,9 +71,11 @@ func (s *Server) updateHandler() http.Handler {
 			http.Error(w, "güncelleme yok", http.StatusNotFound)
 			return
 		}
+		go s.fark.get(info.file) // döküm, telefon istemeden hazır olsun
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(info)
 	})
+	mux.HandleFunc("/fark/", s.serveFark)
 	mux.HandleFunc("/indir/", func(w http.ResponseWriter, r *http.Request) {
 		name := filepath.Base(r.URL.Path)
 		if !apkName.MatchString(name) {
