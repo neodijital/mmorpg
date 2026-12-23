@@ -289,7 +289,7 @@ public partial class EventJoinIcon : Button
         foreach (var st in new[] { "normal", "hover", "pressed", "focus" }) AddThemeStyleboxOverride(st, new StyleBoxEmpty());
     }
 
-    public int SecondsLeft => (int)Math.Ceiling((_until - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()) / 1000.0);
+    public int SecondsLeft => (int)Math.Ceiling((_until - SunucuSaati.SimdiMs) / 1000.0);
 
     public override void _Process(double delta) => QueueRedraw();
 
@@ -366,7 +366,7 @@ public partial class EventBanner : PanelContainer
     void Update()
     {
         if (_st == null) return;
-        long left = Math.Max(0, (_st.EndsMs - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()) / 1000);
+        long left = Math.Max(0, (_st.EndsMs - SunucuSaati.SimdiMs) / 1000);
         string s = $"{_st.Name} · {left / 60}:{left % 60:00} · {_st.Players} kişi";
         if (!string.IsNullOrEmpty(_st.Info)) s += "\n" + _st.Info;
         _text.Text = s;

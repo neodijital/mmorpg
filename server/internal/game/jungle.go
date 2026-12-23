@@ -222,7 +222,10 @@ func (w *World) matchJungle(ev *eventRun, now time.Time) bool {
 	}
 	// Geçerli başvuranlar: öncelikliler önde, sonra başvuru sırasıyla.
 	list := make([]*jungleApplicant, 0, len(jr.applied))
-	for _, a := range jr.applied {
+	for id, a := range jr.applied {
+		if p := w.byChar[id]; p != nil {
+			a.p = p // başvurduktan sonra çıkıp yeniden giren oyuncunun başvurusu geçerli kalsın
+		}
 		list = append(list, a)
 	}
 	slices.SortFunc(list, func(a, b *jungleApplicant) int {

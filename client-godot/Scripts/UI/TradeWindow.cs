@@ -63,7 +63,7 @@ public partial class TradeInvitePanel : PanelContainer
     void UpdateTimer()
     {
         if (_inv == null) return;
-        long left = (_inv.ExpiresMs - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()) / 1000;
+        long left = (_inv.ExpiresMs - SunucuSaati.SimdiMs) / 1000;
         if (left <= 0)
         {
             _inv = null;
