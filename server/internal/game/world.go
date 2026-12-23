@@ -636,6 +636,10 @@ func (w *World) loadCombatState(p *Player, ch *store.Character) {
 	w.applyPvPTitle(p, time.Now())
 	w.refreshQuests(p, time.Now())
 	w.expireTimed(p, time.Now())
+	w.expireCostumes(p, time.Now())
+	if len(p.progress.Kostum) > 0 {
+		w.recalc(p) // kostüm bonusu (progress ilk hesaptan sonra yüklendi)
+	}
 	if c := p.progress.Yardimci; c != "" && w.ownsCompanion(p, c) { // çağrılı yardımcı yine yanında
 		p.Companion = c
 	} else {
@@ -821,6 +825,8 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 		w.handlePartyKick(p, m.PartyKickReq)
 	case *pb.Envelope_PartyLeaderReq:
 		w.handlePartyLeader(p, m.PartyLeaderReq)
+	case *pb.Envelope_CostumeHideReq:
+		w.handleCostumeHide(p, m.CostumeHideReq)
 	case *pb.Envelope_MountToggleReq:
 		w.handleMountToggle(p, m.MountToggleReq)
 	case *pb.Envelope_DuelInfoReq:
@@ -1105,6 +1111,7 @@ func (w *World) doTick() {
 		w.rollPvPWeek(now)
 		for _, p := range w.players {
 			w.expireTimed(p, now)
+			w.expireCostumes(p, now)
 		}
 		for id, l := range w.recentLeft {
 			if now.Sub(l.at) > recentLeftKeep {
@@ -1221,7 +1228,7 @@ func (w *World) doTick() {
 		}
 		if p.invDirty {
 			p.invDirty = false
-			p.conn.Send(&pb.Envelope{Payload: &pb.Envelope_Inventory{Inventory: p.inv.toPB()}})
+			p.conn.Send(w.inventoryMsg(p, now))
 		}
 		if p.lookDirty {
 			p.stateDirty = true // kendi etkileri (kalan süreleriyle) PlayerState'te gider

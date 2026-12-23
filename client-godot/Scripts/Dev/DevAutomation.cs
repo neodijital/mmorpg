@@ -267,6 +267,7 @@ public partial class DevAutomation : Node
             else if (a == "--gorevler") { await QuestLogTest(ui, client); return; }
             else if (a == "--kahya") { await KahyaTest(ui, client); return; }   // KahyaTest.cs
             else if (a == "--kiralik") { await KiralikTest(ui, client); return; }   // KiralikTest.cs
+            else if (a == "--kostum") { await KostumTest(ui, client); return; }   // KostumTest.cs
             else if (a == "--oto-yuru") { await OtoYuruTest(ui, client); return; }   // OtoYuruTest.cs
             else if (a == "--ilk-adim") { await IlkAdimTest(ui, client); return; }   // IlkAdimTest.cs
             else if (a == "--klavye") { await KlavyeTuru(ui, client); return; }   // ArayuzTuru.cs

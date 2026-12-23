@@ -106,6 +106,7 @@ public partial class CharacterView
             foreach (var e in items)
                 if (e != null && e.Slot != EquipSlot.EquipWeapon && !string.IsNullOrEmpty(e.ItemId))
                     want[e.Slot] = (e.ItemId, e.Plus);
+        KostumUygula(want);
         bool same = want.Count == _gearWant.Count;
         if (same)
             foreach (var kv in want)
@@ -114,6 +115,25 @@ public partial class CharacterView
         _gearWant.Clear();
         foreach (var kv in want) _gearWant[kv.Key] = kv.Value;
         ApplyGear();
+    }
+
+    /// Süreli kostüm gerçek zırhın yerine görünür: kostüm kaskı kaskın, kostüm zırhı gövde, eldiven, çizme ve kemerin
+    /// yerine (elleri ve ayakları da kaplar). Kostümün modeli bu sürümde yoksa altındaki eşya görünmeye devam eder.
+    void KostumUygula(Dictionary<EquipSlot, (string id, int plus)> want)
+    {
+        bool Al(EquipSlot kostum, EquipSlot yuva)
+        {
+            if (!want.Remove(kostum, out var k)) return false;
+            string model = GameDB.Item(k.id)?.Model;
+            if (string.IsNullOrEmpty(model) || LoadGear(model) == null) return false;
+            want[yuva] = (k.id, 0);
+            return true;
+        }
+        Al(EquipSlot.EquipCostumeHelmet, EquipSlot.EquipHelmet);
+        if (!Al(EquipSlot.EquipCostumeArmor, EquipSlot.EquipArmor)) return;
+        want.Remove(EquipSlot.EquipGloves);
+        want.Remove(EquipSlot.EquipBoots);
+        want.Remove(EquipSlot.EquipBelt);
     }
 
     /// Model kurulunca (Setup) çağrılır: soketleri ölç, takılı eşyaları yeniden tak.
@@ -492,6 +512,7 @@ public partial class CharacterView
     {
         "zirh_valor", "zirh_titan", "zirh_dragonlord",
         "zirh_komutan", "zirh_akrep", "zirh_kara_cam", "zirh_alev", "zirh_magma", // set dışı nadir gövdeler (23.12.2026)
+        "zirh_warie", // süreli kostüm: eller ve ayaklar kostümün parçası
     };
 
     /// Kendi iç giysisiyle gelen (gövdeyi baştan ayağa saran) parçalı zırhlar.

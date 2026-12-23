@@ -1,5 +1,5 @@
 # Eşyalar. Kurgu belgesi: "8. Gold ve iksirler", "9. Envanter ve ekipman", "10. Nadir eşyalar".
-# tur: iksir | silah | zirh | kask | eldiven | cizme | yuzuk | kupe | kemer | kolye | parsomen | kutu | binek | sc | diger
+# tur: iksir | silah | zirh | kask | eldiven | cizme | yuzuk | kupe | kemer | kolye | parsomen | kutu | binek | sc | diger | kostum
 #      sc: buff parşömeni; buff alanı verdiği etkiyi yazar (sc_atak, sc_defans, sc_can; değerler genel.yaml → buff)
 #      kutu: yalnız şehirdeki Hazinedar'da açılır (çantada "Aç" yok), içinden çıkanlar kutular.yaml'da yazılı
 #      binek: bineğin mührü; çantada "Bineği Öğren" denince binek karaktere öğrenilir (binekler.yaml)
@@ -685,3 +685,9 @@ esyalar:
   - { kod: cark_asasi,  ad: Fortune Staff,   tur: silah, siniflar: [buyucu],   stat_sarti: { zeka: 200 }, seviye: 60, saldiri: 200, zeka: 26, fiyat: 160000, unique: true, kaynak: cark, model: asa_cark, renk: "#b45aff", aciklama: "Sadece Şans Çarkı'ndan çıkar." }
   - { kod: cark_topuzu, ad: Fortune Scepter, tur: silah, siniflar: [saglikci], stat_sarti: { zeka: 200 }, seviye: 60, saldiri: 185, zeka: 26, fiyat: 160000, unique: true, kaynak: cark, model: topuz_cark, renk: "#b45aff", aciklama: "Sadece Şans Çarkı'ndan çıkar." }
   - { kod: cark_gurzu,  ad: Fortune Mace,    tur: silah, siniflar: [saglikci], stat_sarti: { guc: 200 },  seviye: 60, saldiri: 185, guc: 26,  fiyat: 160000, unique: true, kaynak: cark, model: gurz_cark, renk: "#b45aff", aciklama: "Sadece Şans Çarkı'ndan çıkar." }
+
+  # ---------------- Süreli kostümler (kostumler.yaml) ----------------
+  # tur: kostum → takılınca bonus seçilir ve süre başlar. bagli: true → takas edilemez, pazara, postaya konamaz, satılamaz
+  # (mağaza açılınca aynı kostüm orada satılacak; Yavuz isteği 23.12.2026).
+  - { kod: warie_kaski_7, ad: Warie Kaskı (7 gün), tur: kostum, seviye: 1, nadir: true, bagli: true, kaynak: cark, model: kask_warie, renk: "#ffd98a", aciklama: "Gerçek kaskının üstüne giyilir. Takarken bir bonus seçersin; 7 gün sürer." }
+  - { kod: warie_zirhi_7, ad: Warie Zırhı (7 gün), tur: kostum, seviye: 1, nadir: true, bagli: true, kaynak: cark, model: zirh_warie, renk: "#ffd98a", aciklama: "Gövdeyi, kolları ve ayakları kaplar, gerçek zırhının üstüne giyilir. Takarken bir bonus seçersin; 7 gün sürer." }

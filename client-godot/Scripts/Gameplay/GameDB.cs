@@ -341,6 +341,7 @@ public static class GameDB
             case "kutu": return "Kutu";
             case "binek": return "Binek Mührü";
             case "sc": return "Buff Scroll";
+            case "kostum": return "Kostüm";
             default: return "Eşya";
         }
     }
@@ -358,6 +359,8 @@ public static class GameDB
             case EquipSlot.EquipEarring1: case EquipSlot.EquipEarring2: return "Küpe";
             case EquipSlot.EquipBelt: return "Kemer";
             case EquipSlot.EquipNecklace: return "Kolye";
+            case EquipSlot.EquipCostumeHelmet: return "Kostüm Kask";
+            case EquipSlot.EquipCostumeArmor: return "Kostüm Zırh";
             default: return "";
         }
     }
@@ -396,7 +399,7 @@ public static class GameDB
         if (it.Source == "boss" || it.Source == "kutu" || it.Source == "cark")
         {
             string where = it.Source == "boss" ? "Sadece bosslardan düşer" : it.Source == "cark" ? "Sadece Şans Çarkı'ndan çıkar" : "Sadece kutulardan çıkar";
-            sb.Append($"[color=#{ItemColor(it).Lightened(0.25f).ToHtml(false)}]◆ Özel silah · {where}[/color]\n");
+            sb.Append($"[color=#{ItemColor(it).Lightened(0.25f).ToHtml(false)}]◆ {(it.Costume != null ? "Özel kostüm" : "Özel silah")} · {where}[/color]\n");
         }
 
         var me = Me;
@@ -441,7 +444,14 @@ public static class GameDB
         if (it.LightningResist > 0) stats.Add($"Yıldırım Direnci +{AccElem(it, it.LightningResist, plus)}" + Base(it.LightningResist));
         if (it.SwordDefense > 0) stats.Add($"Kılıç Savunması %{AccDef(it, it.SwordDefense, plus)}" + Base(it.SwordDefense));
         if (it.DaggerDefense > 0) stats.Add($"Hançer Savunması %{AccDef(it, it.DaggerDefense, plus)}" + Base(it.DaggerDefense));
+        if (it.Costume != null)
+        {
+            var b = new List<string>();
+            foreach (var k in CostumeBonuses) b.Add(CostumeBonusText(it.Costume, k));
+            stats.Add("Birini seç: " + string.Join(" · ", b));
+        }
         foreach (var st in stats) sb.Append($"[color={Good}]• {st}[/color]\n");
+        if (it.Bound) sb.Append($"[color={Dim}]Karakterine bağlı: takas edilemez, satılamaz.[/color]\n");
         if (stats.Count == 0 && IsMergeScroll(it.Id)) sb.Append($"[color={Good}]• Demirci'de takı birleştirmekte kullanılır[/color]\n");
         else if (stats.Count == 0 && it.Type == "parsomen") sb.Append($"[color={Good}]• Demirci'de eşya yükseltmekte kullanılır[/color]\n");
         int mx = MergeMax(it);
@@ -449,6 +459,49 @@ public static class GameDB
         sb.Append(DescribeSet(it));
         if (!string.IsNullOrEmpty(it.Description)) sb.Append($"[i][color={Dim}]{it.Description}[/color][/i]\n");
         return sb.ToString().TrimEnd();
+    }
+
+    // ---- Süreli kostüm (sunucu: kostumler.yaml, costume.go) ----
+
+    /// Seçilebilen bonuslar, düğme sırasıyla.
+    public static readonly string[] CostumeBonuses = { "can", "defans", "atak" };
+
+    /// "Can +200": bonusun bu karakterin seviyesindeki değeri (can ve defans seviyeyle orantılı).
+    public static string CostumeBonusText(CostumeDef c, string bonus)
+    {
+        int Olcek(int v)
+        {
+            int lv = Me.Level;
+            return lv <= 0 || c.FullLevel <= 0 || lv >= c.FullLevel ? v
+                : (int)System.Math.Round(v * (double)lv / c.FullLevel, System.MidpointRounding.AwayFromZero);
+        }
+        return bonus switch
+        {
+            "can" => $"Can +{Olcek(c.Hp)}",
+            "defans" => $"Defans +{Olcek(c.Armor)}",
+            "atak" => $"Atak +%{(c.AttackPermille / 10f).ToString("0.#", new System.Globalization.CultureInfo("tr-TR"))}",
+            _ => "",
+        };
+    }
+
+    /// Üstündeki kostüm (bu yuvadaki); yoksa null.
+    public static CostumeState CostumeOn(InventoryState inv, EquipSlot slot)
+    {
+        if (inv != null)
+            foreach (var c in inv.Costumes)
+                if (c.Slot == slot) return c;
+        return null;
+    }
+
+    /// Kendi karakterimizde görünen eşyalar: takılılar ve gizlenmemiş kostümler (başkalarında EntityInfo.gear).
+    public static List<EquippedItem> VisibleGear(InventoryState inv)
+    {
+        var list = new List<EquippedItem>();
+        if (inv == null) return list;
+        list.AddRange(inv.Equipped);
+        foreach (var c in inv.Costumes)
+            if (!c.Hidden) list.Add(new EquippedItem { Slot = c.Slot, ItemId = c.ItemId });
+        return list;
     }
 
     /// Giyilebilir eşyayı, aynı yuvada şu an takılı olanla karşılaştırır ("Takılı: Deri Zırh  Defans +4 ▲").

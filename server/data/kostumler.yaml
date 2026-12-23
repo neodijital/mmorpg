@@ -1,0 +1,29 @@
+# Süreli kostüm seti (Yavuz isteği 23.12.2026; Knight Online'daki Valkyrie seti gibi). İki parça: kask ve zırh. Zırh parçası
+# gövdeyi, kolları, elleri ve ayakları birlikte kaplar. Kostüm gerçek zırhın ÜSTÜNE giyilir: alttaki eşyalar çalışmaya
+# devam eder. Yükseltilmez, aşınmaz.
+# - Çantadaki kostüm eşyası (tur: kostum) takılırken oyuncu TEK bonus seçer: atak, defans ya da can; süre o an başlar ve
+#   bonus sonradan değişmez. Aynı parça süresi dolmadan yeniden kullanılırsa süreye eklenir (bonus aynı kalır).
+# - can ve defans en üst seviyedeki değerdir, karakterin seviyesiyle orantılı büyür (30. seviyede yarısı). atak bir
+#   orandır (0.02 = saldırı +%2: normal vuruş, fiziksel skill ve büyü; şifa gücünü artırmaz), her seviyede aynıdır.
+# - Düello Sezonu'nda sayılmaz (herkes turnuva değerleriyle dövüşür).
+# - model: client-godot/Giyim/<model>_<sınıf>_<ırk>.glb. Model yoksa altındaki gerçek zırh görünür.
+
+parcalar:
+  # Tam set: can 300, defans 40, atak %3 (Yavuz kararı 23.12.2026). Parçalara bölünüşü Claude önerisi.
+  - kod: warie_zirh
+    set: Warie
+    yer: zirh          # zirh | kask
+    can: 200
+    defans: 25
+    atak: 0.02
+  - kod: warie_kask
+    set: Warie
+    yer: kask
+    can: 100
+    defans: 15
+    atak: 0.01
+
+# Kostüm eşyaları (esyalar.yaml → tur: kostum): hangi parça, kaç gün.
+esyalar:
+  - { esya: warie_kaski_7, parca: warie_kask, gun: 7 }
+  - { esya: warie_zirhi_7, parca: warie_zirh, gun: 7 }
