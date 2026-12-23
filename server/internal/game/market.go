@@ -87,6 +87,9 @@ func (w *World) handleMarketList(p *Player, seq uint32, req *pb.MarketListReques
 	case slot < 0 || slot >= len(p.inv.Slots) || p.inv.Slots[slot].ID == "" || count < 1 || count > p.inv.Slots[slot].Count:
 		w.marketResp(p, seq, listResp(pb.ResultCode_ERR_BAD_REQUEST, "geçersiz eşya veya adet"))
 		return
+	case w.bound(p.inv.Slots[slot].ID):
+		w.marketResp(p, seq, listResp(pb.ResultCode_ERR_BAD_REQUEST, boundMsg))
+		return
 	case p.inv.Slots[slot].Wear > 0:
 		w.marketResp(p, seq, listResp(pb.ResultCode_ERR_BAD_REQUEST, wearMsg))
 		return

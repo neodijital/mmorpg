@@ -94,6 +94,8 @@ func (w *World) handleUseItem(p *Player, req *pb.UseItemRequest) {
 		w.openBox(p, slot, it)
 	case it.IsMountSeal():
 		w.learnMount(p, slot, it)
+	case it.IsCostume():
+		w.useCostume(p, slot, it, req.Option)
 	case it.IsBuffScroll():
 		w.useBuffScroll(p, slot, it)
 	default:
@@ -316,6 +318,7 @@ func (w *World) gameDataMsg() *pb.Envelope {
 			FireResist: it.AlevDirenci, IceResist: it.BuzDirenci, LightningResist: it.YildirimDirenci,
 			SwordDefense: it.KilicSavunmasi, DaggerDefense: it.HancerSavunmasi,
 			ReqStat: it.Req.Stat, ReqValue: it.Req.Value, WeaponKind: it.SilahTuru, Grade: itemGrade(d, it),
+			Bound: it.Bagli, Costume: costumeDef(d, it),
 		})
 		if d.Upgradable(it) {
 			if t := d.TierOf(it); t != nil {

@@ -55,6 +55,7 @@ func (r resists) of(elem string) int32 {
 type statMods struct {
 	vitMul          float64
 	hpAdd, armorAdd int32
+	atkRate         float64 // kostüm: saldırı bu oranda artar (şifa gücü artmaz)
 	// gm: GM'in silahı stat şartını tutmasa da sayılır (GM her şeyi takar).
 	gm bool
 }
@@ -130,6 +131,7 @@ func computeDerived(d *gamedata.Data, class pb.CharacterClass, level int32, allo
 	r.MaxHP = max(1, cl.HP+(level-1)*cl.HPPerLevel(weapon)+st.Day*d.HPDayaniklilik+mods.hpAdd)
 	r.MaxMP = max(0, cl.MP+(level-1)*cl.MPSeviyeBasi+st.Zeka*d.MPZeka)
 	r.Attack = max(1, weaponAtk+int32(math.Round(float64(st.Get(scale))*dv.AnaOzellikCarpani)))
+	r.Attack += int32(math.Round(float64(r.Attack) * mods.atkRate))
 	r.HealPower = max(1, weaponAtk+int32(math.Round(float64(st.Zeka)*d.Genel.Sifa.ZekaCarpani)))
 	armor := float64(gearArmor) + math.Round(float64(st.Day)*dv.DayaniklilikZirhCarpan)
 	if cl.ZirhCarpani > 0 {

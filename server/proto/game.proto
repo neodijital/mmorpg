@@ -377,6 +377,7 @@ message UseSkillRequest {
 // Envanterdeki eşyayı kullan: iksirse içer, ekipmansa giyer.
 message UseItemRequest {
   int32 slot = 1;
+  string option = 2;   // kostümde seçilen bonus: "atak", "defans", "can"
 }
 
 message UnequipRequest {
@@ -443,6 +444,10 @@ enum EquipSlot {
   EQUIP_EARRING2 = 9;
   EQUIP_BELT = 10;
   EQUIP_NECKLACE = 11;
+  // Süreli kostüm (kostumler.yaml, 0.183.0+): gerçek zırhın üstüne giyilir. EquippedItem olarak yalnız EntityInfo.gear'de
+  // (görünüş), kendi karakterinde InventoryState.costumes içinde gelir.
+  EQUIP_COSTUME_HELMET = 12;
+  EQUIP_COSTUME_ARMOR = 13;   // gövde, kollar, eller ve ayaklar
 }
 
 // Kendi karakterimin durumu; değişince gönderilir.
@@ -510,6 +515,31 @@ message InventoryState {
   int32 size = 1;
   repeated ItemStack items = 2;     // sadece dolu yuvalar
   repeated EquippedItem equipped = 3;
+  repeated CostumeState costumes = 4; // üstündeki süreli kostümler
+}
+
+message CostumeState {
+  EquipSlot slot = 1;       // EQUIP_COSTUME_HELMET ya da EQUIP_COSTUME_ARMOR
+  string item_id = 2;
+  string bonus = 3;         // "atak", "defans", "can"
+  int64 expires_ms = 4;     // son aktif an (Unix ms)
+  bool hidden = 5;          // gizli: görünmez, bonusu çalışır
+}
+
+// Kostümü gizle ya da göster.
+message CostumeHideRequest {
+  EquipSlot slot = 1;
+  bool hidden = 2;
+}
+
+// Kostüm eşyasının seçilebilen bonusları.
+message CostumeDef {
+  EquipSlot slot = 1;
+  int32 days = 2;
+  int32 hp = 3;             // full_level seviyesindeki değer; seviyeyle orantılı
+  int32 armor = 4;          // aynı
+  int32 attack_permille = 5; // binde (20 = +%2), her seviyede aynı
+  int32 full_level = 6;
 }
 
 // Bir skill kullanıldı (kullanana gönderilir: bekleme süresini göstermek için).
@@ -564,6 +594,8 @@ message ItemDef {
   // "mithril" (esyalar.yaml → derece) ya da unique setin kodu: "temel" (Valor), "kahraman" (Titan), "efsane"
   // (Dragonlord; setler.yaml'dan). Boşsa zemin nadir/unique bayrağına göre seçilir.
   string grade = 33;
+  bool bound = 34;          // karaktere bağlı: takas, pazar, posta ve satış yok (0.183.0+)
+  CostumeDef costume = 35;  // yalnız type "kostum"
 }
 
 message SkillDef {
@@ -1776,6 +1808,8 @@ message Envelope {
     HireInfo hire_info = 291;
     HireRequest hire_req = 292;
     HireWaitRequest hire_wait_req = 293;
+    // süreli kostüm (300)
+    CostumeHideRequest costume_hide_req = 300;
   }
 }
 

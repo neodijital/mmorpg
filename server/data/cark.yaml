@@ -16,7 +16,7 @@ gold_ucret: 1000000       # Yavuz kararı 19.12.2026
 gold_gunluk_en_fazla: 5   # Yavuz kararı 19.12.2026
 
 dilimler:
-  - { esya: "dev_can_iksiri x30", sans: 14.5 }  # 25 idi; Atak SC dilimleri buradan ayrıldı (23.12.2026)
+  - { esya: "dev_can_iksiri x30", sans: 13 }  # 25 idi; Atak SC dilimleri buradan ayrıldı (23.12.2026)
   - { esya: cark_kilici, sans: 0.05 }
   - { gold: 100000, sans: 15 }
   - { esya: "can_sc x10", sans: 2.5 }
@@ -34,3 +34,6 @@ dilimler:
   - { esya: "atak_sc x10", sans: 2.5 }
   - { esya: altin_kutu, sans: 5 }
   - { esya: yuksek_parsomen, sans: 3 }
+  # Süreli Warie kostümü (Yavuz isteği 23.12.2026; şanslar Claude önerisi, Dev Can İksiri diliminden alındı: 14,5 → 13)
+  - { esya: warie_kaski_7, sans: 1 }
+  - { esya: warie_zirhi_7, sans: 0.5 }

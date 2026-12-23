@@ -40,6 +40,7 @@ func (w *World) recalc(p *Player) {
 		armorAdd: int32(math.Round(p.fx.buffSum(gamedata.BuffDefans, now))),
 		gm:       p.gm,
 	}
+	w.addCostumeMods(p, &mods, now)
 	p.dv = computeDerived(w.data, p.Class, p.Level, p.alloc, p.inv, mods)
 	p.statInfo = w.statPreview(p, mods)
 	if p.duel != nil {
@@ -66,7 +67,7 @@ func (w *World) recalc(p *Player) {
 		p.Weapon, p.WeaponPlus = wpn, plus
 		p.lookDirty = true
 	}
-	if gear := gearLook(p.inv); !sameGear(gear, p.Gear) {
+	if gear := append(gearLook(p.inv), w.costumeLook(p, now)...); !sameGear(gear, p.Gear) {
 		p.Gear = gear
 		p.lookDirty = true
 	}

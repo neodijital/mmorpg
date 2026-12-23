@@ -1,17 +1,22 @@
-; Godot 4.8 proje dosyası. Editörden ayar değiştirince Godot bu dosyayı kendisi günceller.
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
 
 config_version=5
 
 [application]
 
 config/name="Diyarlar"
-config/version="0.182.0"
-config/version_code=214
 config/description="Mobil MMORPG istemcisi (prototip)"
+config/version="0.183.0"
 run/main_scene="res://Main.tscn"
 config/features=PackedStringArray("4.8", "C#", "Mobile")
 config/icon="res://icon.svg"
-run/low_processor_mode=false
+config/version_code=215
 
 [debug]
 
@@ -38,13 +43,10 @@ pointing/emulate_touch_from_mouse=true
 [rendering]
 
 renderer/rendering_method="mobile"
-renderer/rendering_method.mobile="mobile"
-rendering_device/fallback_to_opengl3=true
 textures/vram_compression/import_etc2_astc=true
-textures/default_filters/anisotropic_filtering_level=2
-anti_aliasing/quality/msaa_3d=1
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality=1
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality.mobile=1
+anti_aliasing/quality/msaa_3d=1
 
 [shader_globals]
 

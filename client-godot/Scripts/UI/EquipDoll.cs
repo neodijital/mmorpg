@@ -5,7 +5,7 @@
 //   [Zırh]                      [Kolye]
 //   [Eldiven]   karakter        [Kemer]
 //   [Çizme]                 [Yüzük 1][Yüzük 2]
-//   [Silah]
+//   [Silah]                 [Kostüm Kask][Kostüm Zırh]
 //
 // Sol sütun tek, sağ sütun iki yuva genişliğinde; küpe ve yüzükler sağda yan yana, kolye ve kemer onların ortasında.
 // Hangi küpe/yüzüğün karakterin hangi kulağında / elinde göründüğü CharacterGear.cs'de. Yuvaya dokununca eşyanın
@@ -33,6 +33,7 @@ public partial class EquipDoll : PanelContainer
         new[] { EquipSlot.EquipNecklace },
         new[] { EquipSlot.EquipBelt },
         new[] { EquipSlot.EquipRing1, EquipSlot.EquipRing2 },
+        new[] { EquipSlot.EquipCostumeHelmet, EquipSlot.EquipCostumeArmor }, // süreli kostüm
     };
 
     static IEnumerable<EquipSlot> AllSlots()
@@ -123,7 +124,7 @@ public partial class EquipDoll : PanelContainer
     {
         var inv = Client.Inventory;
         var c = Client.World?.Character;
-        foreach (var s in _slots.Values) s.Set(null, 0);
+        foreach (var s in _slots.Values) { s.Set(null, 0); s.Modulate = Colors.White; }
         if (inv != null)
             foreach (var eq in inv.Equipped)
             {
@@ -133,13 +134,31 @@ public partial class EquipDoll : PanelContainer
                     s.Wear = eq.Wear;
                 }
             }
-        if (c != null) _viewBox.Goster(c.Class, c.Faction, inv?.Equipped);
+        if (inv != null)
+            foreach (var k in inv.Costumes)
+                if (_slots.TryGetValue(k.Slot, out var s))
+                {
+                    s.Set(k.ItemId, 1);
+                    s.Modulate = new Color(1, 1, 1, k.Hidden ? 0.45f : 1f); // gizli kostüm soluk
+                }
+        if (c != null) _viewBox.Goster(c.Class, c.Faction, GameDB.VisibleGear(inv));
     }
 
     void SlotPressed(EquipSlot slot)
     {
         var s = _slots[slot];
         if (string.IsNullOrEmpty(s.ItemId)) return;
+        if (GameDB.CostumeOn(Client.Inventory, slot) is { } k)
+        {
+            var def = GameDB.Item(k.ItemId)?.Costume;
+            var until = DateTimeOffset.FromUnixTimeMilliseconds(k.ExpiresMs).ToLocalTime();
+            string alt = $"[color=#7ee07e]Seçilen bonus: {(def == null ? "" : GameDB.CostumeBonusText(def, k.Bonus))}[/color]\n" +
+                         $"[color=#ffd27a]Son aktif: {GameDB.UntilText(until)}[/color]" +
+                         (k.Hidden ? "\n[color=#a0a4ad]Gizli: görünmüyor, bonusu çalışıyor.[/color]" : "");
+            GameUI.Instance?.Hud?.Popup?.Show(s.ItemId, 1,
+                new[] { (k.Hidden ? "Göster" : "Gizle", (Action)(() => Client.HideCostume(slot, !k.Hidden))) }, 0, alt, compare: false);
+            return;
+        }
         GameUI.Instance?.Hud?.Popup?.Show(s.ItemId, 1, new[] { ("Çıkar", (Action)(() => Client.Unequip(slot))) }, s.Plus, compare: false, wear: s.Wear);
     }
 }

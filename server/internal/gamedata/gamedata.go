@@ -1288,6 +1288,8 @@ type Item struct {
 	// Derece: zırh/silah setinin derecesi: gumus, altin (Altın Kakmalı), mithril. Yalnız çanta kutusunun zemin
 	// rengini seçer (istemci); oyun kuralına etkisi yok. Unique set parçalarında yazılmaz, setler.yaml'dan gelir.
 	Derece string `yaml:"derece"`
+	// Bagli: karaktere bağlı; takas edilemez, pazara ve postaya konamaz, Tüccar'a satılamaz.
+	Bagli bool `yaml:"bagli"`
 
 	Slot    pb.EquipSlot        `yaml:"-"`
 	Classes []pb.CharacterClass `yaml:"-"`
@@ -1541,10 +1543,11 @@ type Data struct {
 	MapQuestChains []*MapQuestChain
 	MapQuests      map[string]*MapQuest
 
-	Binek MountData // binekler.yaml (binek.go)
-	Duel  *Duel     // duello.yaml (duello.go)
-	Wheel *Wheel    // cark.yaml: Şans Çarkı (cark.go)
-	Klan  Clan      // klanlar.yaml (klan.go)
+	Binek   MountData // binekler.yaml (binek.go)
+	Duel    *Duel     // duello.yaml (duello.go)
+	Wheel   *Wheel    // cark.yaml: Şans Çarkı (cark.go)
+	Costume Costumes  // kostumler.yaml: süreli kostüm seti (kostum.go)
+	Klan    Clan      // klanlar.yaml (klan.go)
 
 	// XPForLevel[L] = L. seviyeyi bitirmek için gereken XP (L = 1..MaxLevel-1).
 	XPForLevel []int64
@@ -1587,7 +1590,7 @@ func SlotsFor(s pb.EquipSlot) []pb.EquipSlot {
 }
 
 // ItemTypes, geçerli eşya türleri.
-var ItemTypes = []string{"iksir", "silah", "zirh", "kask", "eldiven", "cizme", "yuzuk", "kupe", "kemer", "kolye", "parsomen", "kutu", "binek", "sc", "diger"}
+var ItemTypes = []string{"iksir", "silah", "zirh", "kask", "eldiven", "cizme", "yuzuk", "kupe", "kemer", "kolye", "parsomen", "kutu", "binek", "sc", "diger", "kostum"}
 
 func readYAML(dir, name string, out any) error {
 	path := filepath.Join(dir, name)
@@ -2455,6 +2458,7 @@ func Load(dir string) (*Data, error) {
 	d.loadMounts(bad)
 	d.loadDuel(bad)
 	d.loadWheel(bad)
+	d.loadCostumes(bad)
 	d.loadMergeAndSets(bad)
 	d.loadClans(bad)
 	d.loadMapQuests(qf.HaritaGorevleri, bad)

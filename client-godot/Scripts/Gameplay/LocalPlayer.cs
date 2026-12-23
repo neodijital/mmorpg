@@ -87,7 +87,7 @@ public partial class LocalPlayer : Node3D
     {
         var (id, plus) = EquippedWeapon(inv);
         View?.SetWeapon(id, plus);
-        View?.SetGear(inv?.Equipped);
+        View?.SetGear(GameDB.VisibleGear(inv));
     }
 
     /// Kuşanılan silahın kodu ve artısı (ışıltı için).
@@ -121,7 +121,7 @@ public partial class LocalPlayer : Node3D
         View.Setup(w.Character.Class, w.Character.Faction);
         var (wpn, wplus) = EquippedWeapon(Client.Inventory);
         View.SetWeapon(wpn, wplus);
-        View.SetGear(Client.Inventory?.Equipped);
+        View.SetGear(GameDB.VisibleGear(Client.Inventory));
         Tag.SetHeight(View.NameTagHeight);
         Tag.Set(w.Character.Name, Irk.DostAdi);   // kendi ırkımız mavi
         Tag.SetClassIcon(Simge.Sinif(w.Character.Class), new Color(0.85f, 1f, 0.85f));

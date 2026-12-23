@@ -32,6 +32,8 @@ type Progress struct {
 	Klan      *ClanProgress  `json:"klan,omitempty"`    // klan parası, günlük bağış, haftalık dükkân (clan.go)
 	Cark      *WheelProgress `json:"cark,omitempty"`    // Şans Çarkı'nın günlük hakları (wheel.go)
 	Kiralik   []*hire        `json:"kiralik,omitempty"` // kiraladığı parti botları (kiralik.go)
+	// Kostum: üstündeki süreli kostümler, "kask" / "zirh" → parça (costume.go).
+	Kostum map[string]*CostumeOwn `json:"kostum,omitempty"`
 }
 
 type QuestProgress struct {

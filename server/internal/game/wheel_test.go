@@ -29,7 +29,7 @@ func TestWheelData(t *testing.T) {
 		cls := map[pb.CharacterClass]bool{}
 		for _, ic := range s.Choices {
 			it := d.Items[ic.Item]
-			if it.Kaynak != "cark" {
+			if it.Kaynak != "cark" || it.IsCostume() { // süreli kostüm silah değil (costume_test.go)
 				continue
 			}
 			for _, cl := range it.Classes {
