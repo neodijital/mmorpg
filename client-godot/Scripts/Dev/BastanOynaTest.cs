@@ -62,6 +62,16 @@ public partial class DevAutomation
                 if (!hud.Popup.Visible) { Yaz("dükkân eşyayı açmadı"); await Shot("dukkan_acilmadi"); }
                 else { client.ShopBuy(o.Substring(3), 1); Yaz("alındı: " + o.Substring(3)); }
                 await Wait(1);
+                // Dükkândayken "Seninkinden iyi" işaretli öbür eşyalar da alınır (iksire 500 Gold kalsın).
+                foreach (var id in GameDB.ShopItems)
+                    if (GameDB.Item(id) is { } it && it.Price + 500 <= client.Me.Gold && OneriKarti.Fayda(it, 0, client.Inventory, out _) > 0)
+                    {
+                        client.ShopBuy(id, 1);
+                        await Wait(0.6);
+                        foreach (var s in client.Inventory.Items) if (s.ItemId == id) { client.UseItem(s.Slot); break; }
+                        await Wait(0.6);
+                        Yaz("dükkândan: " + id);
+                    }
                 hud.Popup.Visible = false;
                 hud.CloseWindows();
                 sonGit = 0;
