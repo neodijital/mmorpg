@@ -47,7 +47,7 @@ siniflar:
     ad: Büyücü
     aciklama: Ateş ve buzla uzaktan büyük hasar, ama kırılgan.
     ana_ozellik: zeka
-    menzil: 14
+    menzil: 25            # Yavuz isteği 23.12.2026, önce 14
     saldiri_araligi: 2.0
     baslangic: { guc: 5, cev: 8, zeka: 15, day: 7 }
     seviye_basi: { guc: 0, cev: 0, zeka: 1, day: 1 }  # Yavuz 18.12.2026 (önce 0/1/2/1)

@@ -32,8 +32,8 @@ func TestBuildBotsGear(t *testing.T) {
 		}
 		switch b.bot.yol {
 		case botOkcu:
-			if !wp.IsBow() || w.meleeRange(b) != 12 {
-				t.Fatalf("%s: yay takmalı ve 12 m'den vurmalı (%s)", b.Name, wp.Kod)
+			if !wp.IsBow() || w.meleeRange(b) != 21 {
+				t.Fatalf("%s: yay takmalı ve 21 m'den vurmalı (%s)", b.Name, wp.Kod)
 			}
 		case botAtak:
 			if wp.Req.Stat != "guc" || w.meleeRange(b) != 2.5 || ownStats(w.data, b).Guc < wp.Req.Value {

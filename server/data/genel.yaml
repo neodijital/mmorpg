@@ -364,7 +364,7 @@ sifa:
 
 # Çevik'in Okçu yolu (Yavuz isteği 18.12.2026; kurgu 4.1). Yay takılıyken normal saldırı ve yay skill'leri.
 yay:
-  menzil: 12            # metre (yay skill'lerinde menzil yazılmazsa bu)
+  menzil: 21            # metre (yay skill'lerinde menzil yazılmazsa bu; Yavuz isteği 23.12.2026, önce 12)
   saldiri_araligi: 1.6  # saniyede bir vuruş (hançerde siniflar.yaml → cevik.saldiri_araligi)
   # Üçlü/Beşli Ok'ta her ok bir ışındır; hedefin gövdesine (yarıçap) bu kadar yaklaşan ok değer. Hedef yakınsa
   # birden çok ok aynı kişiye değebilir.
