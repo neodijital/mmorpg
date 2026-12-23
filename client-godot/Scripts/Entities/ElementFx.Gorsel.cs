@@ -17,6 +17,21 @@ public static partial class ElementFx
         return s;
     }
 
+    static readonly QuadMesh BirimKare = new() { Size = Vector2.One };
+
+    /// Gölgelendiriciyle çizilen düz kare (boy m): renk ve tohum verilir, "ilerleme" 0 → 1 Tik'te değişir.
+    static (MeshInstance3D, ShaderMaterial) GolgePano(Node3D o, string ad, float boy, Color c)
+    {
+        var m = new ShaderMaterial { Shader = Golgelendirici(ad), RenderPriority = Ustte };
+        c = c.SrgbToLinear();
+        m.SetShaderParameter("renk", new Vector3(c.R, c.G, c.B));
+        m.SetShaderParameter("tohum", GD.Randf() * 20f);
+        var mi = Cisim(BirimKare, m);
+        mi.Scale = Vector3.One * boy;
+        o.AddChild(mi);
+        return (mi, m);
+    }
+
     static Texture2D _duman;
 
     /// Alev ve duman parçacıklarının dokusu: kenarı düzensiz, içi bulutlu öbek (düz yuvarlak nokta yerine).
@@ -186,6 +201,8 @@ public static partial class ElementFx
         var kalkan = Cisim(KalkanKure, new ShaderMaterial { Shader = Golgelendirici("efekt_kalkan"), RenderPriority = Ustte });
         kalkan.Scale = Vector3.One * 0.05f;
         o.AddChild(kalkan);
+        foreach (var ad in new[] { "efekt_kesik", "efekt_dalga" })
+            GolgePano(o, ad, 0.05f, Colors.White).Item2.SetShaderParameter("ilerleme", 0.4f);
         Obek(Parcacik(o, 2, 0.3f, 0.05f, Colors.White, Colors.White, tekSefer: false));
         Parcacik(o, 2, 0.3f, 0.05f, Colors.White, Colors.White, tekSefer: false, add: true);
         Simsek(o, onu, onu + Vector3.Up * 0.2f, false, 0.1f);
