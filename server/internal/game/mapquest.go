@@ -145,6 +145,9 @@ func (w *World) mapQuestInfos(p *Player) []*pb.MapQuestInfo {
 		info.Id, info.Name, info.Description = q.Kod, q.Ad, q.Aciklama
 		info.MonsterId, info.Need, info.Have = q.Canavar, q.Need(), min(mq.Have[q.Kod], q.Need())
 		info.MinLevel, info.RewardXp, info.RewardGold = q.Seviye, q.Odul.XP, q.Odul.Gold
+		if m := w.data.Monsters[q.Canavar]; m != nil {
+			info.Guardian = m.Bekci
+		}
 		if q.Kind == gamedata.MapQuestVisit {
 			info.HasTarget, info.Target = true, &pb.Vec2{X: q.X, Z: q.Z}
 		}

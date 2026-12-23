@@ -1149,6 +1149,7 @@ message MapQuestInfo {
   int64 reward_gold = 15;
   bool has_target = 16;     // gidilecek bir yer var (target, dünya koordinatı)
   Vec2 target = 17;
+  bool guardian = 18;       // hedef bölge bekçisi: günde en çok 3 kez, belirsiz saatte çıkar (görev takipçisi en sona bırakır)
 }
 
 message ClaimLoginRewardRequest {}

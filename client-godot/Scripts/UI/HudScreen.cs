@@ -182,7 +182,7 @@ public partial class HudScreen : UiScreen
         // NPC'nin yanına gelince üstünde "Aç" düğmesi (pencerelerin altında kalır).
         NpcPrompt = new NpcPrompt { Name = "NpcDugmesi" };
         AddChild(NpcPrompt);
-        NpcPrompt.Hidden = () => _windows.Exists(w => w.Visible);
+        NpcPrompt.Hidden = () => _windows.Exists(w => w.Visible) || (Kutlama?.Gorunen ?? "") != "";   // duyurunun üstüne binmesin
 
         BuildKolaylik();
 
@@ -382,7 +382,9 @@ public partial class HudScreen : UiScreen
     public override void _Notification(int what)
     {
         // Statik olay silinmiş ekranı tutmasın.
-        if (what == NotificationPredelete) PlayerCombat.NpcInteracted -= OnNpcInteracted;
+        if (what != NotificationPredelete) return;
+        PlayerCombat.NpcInteracted -= OnNpcInteracted;
+        if (Olaylar.Instance is { } o) o.GorevBitti -= IlkOdul;
     }
 
     // Sol üst oyuncu kutusu ve sol alt sohbet / dövüş kaydı ölçüleri.

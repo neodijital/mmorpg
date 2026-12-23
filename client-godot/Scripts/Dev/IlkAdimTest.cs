@@ -49,6 +49,17 @@ public partial class DevAutomation
                 if (!OtoYuruyus.Instance.Aktif && i > 20 && d == "") break;
             }
             await Wait(0.8);
+            if (g == 0)
+            {
+                // İlk görev Kâhya'da biter: ödül penceresi kendiliğinden açılmalı.
+                for (int i = 0; i < 40 && !hud.Kahya.Visible; i++) await Wait(0.1);
+                if (!hud.Kahya.Visible) throw new Exception("Kâhya'nın ödül penceresi açılmadı");
+                await Wait(0.3);
+                await Shot("ilk_odul");
+                client.ClaimLoginReward();
+                for (int i = 0; i < 50 && !client.Rewards.LoginClaimed; i++) await Wait(0.1);
+                hud.CloseWindows();
+            }
         }
         if (!seviye || !gorev) throw new Exception($"duyuru görülmedi: görev {gorev}, seviye {seviye}");
         if (hud.Oneri.Anahtar != "puan") throw new Exception("puan önerisi çıkmadı");

@@ -52,6 +52,17 @@ public partial class HudScreen
         AddChild(Kutlama);
         Ipuclari = UiKit.Fill(new IlkAdimlar(this) { Name = "Ipuclari" });
         AddChild(Ipuclari);
+        if (Olaylar.Instance is { } o) o.GorevBitti += IlkOdul;
+    }
+
+    /// "Kâhya ile Tanış" bitince giriş ödülü (içinde 7 günlük at var) penceresi kendiliğinden açılır: yeni oyuncu
+    /// Kâhya'ya ayrıca dokunması gerektiğini bilmeyip ödülü almadan geçiyordu.
+    async void IlkOdul(MapQuestInfo q)
+    {
+        if (q.Id != "aurelia_kahya" || (Client.Rewards?.LoginClaimed ?? true)) return;
+        await ToSignal(GetTree().CreateTimer(1.6), SceneTreeTimer.SignalName.Timeout);   // önce görev duyurusu görülsün
+        if (IsInstanceValid(this) && !PencereAcik && !(Client.Rewards?.LoginClaimed ?? true) && (PlayerCombat.Instance?.NearNpc("kahya") ?? false))
+            OpenKahya();
     }
 
     /// En yakın kendi sandığın (yoksa null).

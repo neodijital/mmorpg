@@ -51,6 +51,9 @@ public partial class ShopWindow : GameWindow
         sc.AddChild(_grid);
     }
 
+    /// Öneri kartından gelindi: dükkân açılınca bu eşyanın sekmesi ve bilgisi açılır (bir kez).
+    public static string Onerilen;
+
     ItemPopup Popup => GameUI.Instance?.Hud?.Popup;
 
     // Geliştirici aracı (DevAutomation) için: sekme seç, n. karta dokun.
@@ -76,10 +79,22 @@ public partial class ShopWindow : GameWindow
         UiKit.SetButtonColor(_tabBuy, _sellMode ? UiTheme.Button : UiTheme.AccentDark);
         UiKit.SetButtonColor(_tabSell, _sellMode ? UiTheme.AccentDark : UiTheme.Button);
         _gold.Text = Gold(Client.Me?.Gold ?? 0);
+        ItemDef onerilen = null;
+        if (Onerilen != null)
+        {
+            onerilen = Wares().Find(it => it.Id == Onerilen);
+            Onerilen = null;
+            if (onerilen != null)
+            {
+                _sellMode = false;
+                _cat = Array.Find(Categories, c => Array.IndexOf(c.types, onerilen.Type) >= 0).key ?? _cat;
+            }
+        }
         ClearChildren(_grid);
         ClearChildren(_cats);
         if (_sellMode) ShowSell();
         else ShowBuy();
+        if (onerilen != null) BuyInfo(onerilen);
     }
 
     /// Bu tüccarın sattığı ve oyuncunun sınıfına uyan eşyalar.
@@ -127,7 +142,8 @@ public partial class ShopWindow : GameWindow
             bool tooLow = weapon ? !GameDB.MeetsStatReq(it) : myLevel > 0 && it.Level > myLevel;
             string need = weapon ? $"{it.ReqValue} {GameDB.StatName(it.ReqStat)}" : $"Sv {it.Level}";
             var item = it;
-            Card(it.Id, 1, 0, Gold(it.Price), tooLow ? $"{Gold(it.Price)} · {need}" : null, () => BuyInfo(item));
+            bool iyi = !tooLow && OneriKarti.Fayda(it, 0, Client.Inventory, out _) > 0;
+            Card(it.Id, 1, 0, Gold(it.Price) + (iyi ? "\n[color=#7ee07e]Seninkinden iyi[/color]" : ""), tooLow ? $"{Gold(it.Price)} · {need}" : null, () => BuyInfo(item));
         }
     }
 
