@@ -9,10 +9,12 @@ sifirlama_saati: 0
 # bir gün kaçırırsan 1. güne dönersin. 7. günden sonra yine 1. gün başlar.
 # esyalar: "kod" veya "kod xADET".
 # binek / yardimci: süreli binek ve yardımcı, "kod GÜN" (binekler.yaml). Alınınca o kadar gün kullanılır; Menü → Binek'te
-# kartına dokununca son aktif tarih ve saat yazar. Yeniden alınınca süre birikmez, alındığı andan GÜN kadar uzar.
-# (Yavuz, 17.12.2026: her giriş döngüsünde 7 günlük binek ve 7 günlük peri.)
+# kartına dokununca son aktif tarih ve saat yazar. Deneme karakter başına BİR KEZ verilir: seri başa dönünce ya da gün
+# kaçırılınca yeniden gelmez, kart da artık göstermez.
+# (Yavuz, 23.12.2026: binek ve peri mağazada satılacak; önce her döngüde 7'şer gün veriliyordu, oyuncu hep sahipti.
+#  2 günlük süre ve 1. güne eklenen Bronz Kutu: Claude önerisi, ayarlanabilir.)
 giris_odulu:
-  - { gun: 1, gold: 100, esyalar: ["kucuk_can_iksiri x10"], binek: "at 7", yardimci: "peri 7" }
+  - { gun: 1, gold: 100, esyalar: ["kucuk_can_iksiri x10", "bronz_kutu"], binek: "at 2", yardimci: "peri 2" }
   - { gun: 2, gold: 150, esyalar: ["bronz_kutu"] }
   - { gun: 3, gold: 200, esyalar: ["kucuk_mana_iksiri x10", "bronz_kutu"] }
   - { gun: 4, gold: 300, esyalar: ["gumus_kutu"] }

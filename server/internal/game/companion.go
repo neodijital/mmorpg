@@ -2,9 +2,10 @@ package game
 
 // Yardımcılar (peri) ve süreli binekler (veri: binekler.yaml → yardimcilar, gorevler.yaml → giris_odulu).
 //
-// - Günlük giriş ödülü 7 günlük binek ve 7 günlük peri verebilir ("binek: at 7", "yardimci: peri 7"). Süreli
-//   sahiplik Progress.Sureli'de "binek:at" / "yardimci:peri" → son aktif an (Unix ms) olarak durur. Aynısı yeniden
-//   alınınca süre üst üste eklenmez, "şimdi + gün"e uzar (gün kaçırıp 1. günü tekrar almak süreyi biriktirmez).
+// - Günlük giriş ödülü kısa bir binek ve peri denemesi verebilir ("binek: at 2", "yardimci: peri 2"). Süreli
+//   sahiplik Progress.Sureli'de "binek:at" / "yardimci:peri" → son aktif an (Unix ms) olarak durur. Deneme karakter
+//   başına bir kezdir (Progress.Denenen): seri başa dönse ya da gün kaçırılsa da yeniden verilmez, çünkü binek ve
+//   peri mağazada satılacak ürünlerdir.
 // - Yardımcı binek gibi çağrılır (Menü → Binek ya da yetenek yuvası), aynı tuşla gönderilir. Çağrılıyken oyuncunun
 //   yanında uçar ve sahibinin toplama_mesafesi içindeki sandıklarını kendiliğinden toplar (Gold + eşya; çanta doluysa
 //   eşyalar sandıkta kalır). Çağrılı yardımcı kaydedilir: oyundan çıkıp girince yine yanındadır.
@@ -13,6 +14,7 @@ package game
 import (
 	"fmt"
 	"slices"
+	"strings"
 	"time"
 
 	"mmo/internal/gamedata"
@@ -47,6 +49,32 @@ func (w *World) ownsCompanion(p *Player, id string) bool {
 	return slices.Contains(p.progress.Yardimcilar, id) || !w.timedUntil(p, timedComp, id, time.Now()).IsZero()
 }
 
+// trialUsed: bu binek/yardımcının denemesi verilmiş mi (deneme kuralından önce alınmış, hâlâ süren ödül de sayılır).
+func (w *World) trialUsed(p *Player, tr gamedata.TimedReward, now time.Time) bool {
+	_, used := p.progress.Denenen[timedKey(tr.Kind, tr.ID)]
+	return used || !w.timedUntil(p, tr.Kind, tr.ID, now).IsZero()
+}
+
+func (p *Player) markTrial(key, day string) {
+	if p.progress.Denenen == nil {
+		p.progress.Denenen = map[string]string{}
+	}
+	p.progress.Denenen[key] = day
+}
+
+// shownTrials, giriş ödülü kartında görünecek denemeler: kullanılmamış olanlar ve bugün bu günün ödülüyle alınanlar.
+func (w *World) shownTrials(p *Player, d gamedata.LoginDay, now time.Time) []gamedata.TimedReward {
+	today := w.gameDay(now)
+	claimedToday := p.progress.LoginDate == today && p.progress.LoginDay == d.Gun
+	var out []gamedata.TimedReward
+	for _, tr := range d.Timed {
+		if !w.trialUsed(p, tr, now) || (claimedToday && p.progress.Denenen[timedKey(tr.Kind, tr.ID)] == today) {
+			out = append(out, tr)
+		}
+	}
+	return out
+}
+
 // grantTimed, giriş ödülünün süreli binek/yardımcısını verir; oyuncuya ne zamana dek kullanabileceğini yazar.
 func (w *World) grantTimed(p *Player, tr gamedata.TimedReward, now time.Time) {
 	var name string
@@ -68,7 +96,7 @@ func (w *World) grantTimed(p *Player, tr gamedata.TimedReward, now time.Time) {
 		return
 	}
 	if permanent {
-		w.sendSystem(p, fmt.Sprintf("%s zaten kalıcı olarak sende; %d günlük ödül eklenmedi.", name, tr.Days))
+		w.sendSystem(p, fmt.Sprintf("%s zaten kalıcı olarak sende; %d günlük deneme eklenmedi.", name, tr.Days))
 		return
 	}
 	if p.progress.Sureli == nil {
@@ -77,12 +105,13 @@ func (w *World) grantTimed(p *Player, tr gamedata.TimedReward, now time.Time) {
 	key := timedKey(tr.Kind, tr.ID)
 	until := now.Add(time.Duration(tr.Days) * 24 * time.Hour).UnixMilli()
 	p.progress.Sureli[key] = max(p.progress.Sureli[key], until)
+	p.markTrial(key, w.gameDay(now))
 	p.mountDirty = true
 	where := "Menü → Binek'ten bin"
 	if tr.Kind == timedComp {
 		where = "Menü → Binek'ten çağır; sandıklarını senin için toplar"
 	}
-	w.sendSystem(p, fmt.Sprintf("%d günlük %s: %s'e kadar senin. %s.", tr.Days, name,
+	w.sendSystem(p, fmt.Sprintf("%d günlük %s denemesi: %s'e kadar senin. %s.", tr.Days, name,
 		time.UnixMilli(p.progress.Sureli[key]).In(istanbul).Format("02.01.2006 15:04"), where))
 	w.log.Info("süreli ödül", "oyuncu", p.Name, "tur", tr.Kind, "kod", tr.ID, "gun", tr.Days)
 }
@@ -98,6 +127,10 @@ func (w *World) expireTimed(p *Player, now time.Time) {
 			continue
 		}
 		delete(p.progress.Sureli, key)
+		if _, ok := p.progress.Denenen[key]; !ok { // deneme kuralından önce alınmış
+			p.markTrial(key, "")
+			p.rewardsDirty = true
+		}
 		p.mountDirty = true
 		var name string
 		switch {
@@ -123,7 +156,10 @@ func (w *World) expireTimed(p *Player, now time.Time) {
 		if name == "" {
 			continue
 		}
-		text := fmt.Sprintf("%s: süresi doldu. Günlük giriş ödülünden yeniden alabilirsin.", name)
+		text := name + ": deneme süresi doldu. Yakında mağazada."
+		if strings.HasPrefix(key, timedMount+":") {
+			text = name + ": deneme süresi doldu. Yakında mağazada; kalıcı mührü kutulardan da çıkar."
+		}
 		if p.conn == nil || !p.ready { // girişte ya da bağlantı kopukken: girince yazılır
 			p.pendingNotes = append(p.pendingNotes, text)
 		} else {
