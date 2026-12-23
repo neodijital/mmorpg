@@ -37,7 +37,6 @@ ESLEME = {
     # Yay tutarken duruş, yürüme, koşma, ölüm, darbe (animasyon yol haritası 3. aşama, 0.119.0).
     ('cevik', 'yay_dur'): ['longbow/standing idle 01.fbx'],
     ('cevik', 'yay_yuru'): ['longbow/standing walk forward.fbx'],
-    ('cevik', 'yay_kos'): ['longbow/standing run forward.fbx'],
     ('cevik', 'yay_olum'): ['longbow/standing death backward 01.fbx'],
     ('cevik', 'yay_darbe'): ['longbow/standing react small from front.fbx'],
     ('buyucu', 'tek_el'): ['büyücü/Standing 1H Magic Attack 01.fbx'],
@@ -58,6 +57,7 @@ ESLEME = {
 #   mixamo/saglikci/savurma.fbx   ← Standing Melee Attack Horizontal (Arındıran Vuruş)
 #   mixamo/buyucu/isinlanma.fbx   ← Standing 1H Magic Attack 03      (Işınlanma)
 #   mixamo/cevik/yay_kacis.fbx    ← longbow/standing dodge backward  (Kaçış Atışı; paketteydi)
+#   mixamo/cevik/yay_kos.fbx      ← Running (Yavuz, 23.12.2026; longbow/standing run forward yerine)
 
 
 def deriyi_at(src, dst):

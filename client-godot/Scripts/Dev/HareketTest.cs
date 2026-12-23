@@ -16,11 +16,13 @@ public partial class DevAutomation
         var sinif = CharacterClass.ClassWarrior;
         var irk = Faction.First;
         bool yay = false;
-        string bolum = "";   // boş: hepsi; 1 duruş, 2 yürüyüş ve koşu, 3 dönüş, kalkış, ölüm, 4 düz yerde kalkış ve duruş (0.157.0 ile karşılaştırma) (ayrı ayrı aynı anda çalıştırılabilir)
+        float filmHiz = 4.75f;   // 5. bölümün hızı (m/sn)
+        string bolum = "";   // boş: hepsi; 1 duruş, 2 yürüyüş ve koşu, 3 dönüş, kalkış, ölüm, 4 düz yerde kalkış ve duruş (0.157.0 ile karşılaştırma) 5 düz yerde koşunun bir turu yandan ve arkadan, ayak kayması (yalnız istenince; --hiz=) (ayrı ayrı aynı anda çalıştırılabilir)
         foreach (var a in OS.GetCmdlineUserArgs())
         {
             if (a.StartsWith("--sinif-kodu=")) sinif = new[] { CharacterClass.ClassWarrior, CharacterClass.ClassRogue, CharacterClass.ClassMage, CharacterClass.ClassPriest }[int.Parse(a["--sinif-kodu=".Length..])];
             if (a.StartsWith("--bolum=")) bolum = a["--bolum=".Length..];
+            if (a.StartsWith("--hiz=")) filmHiz = a["--hiz=".Length..].ToFloat();
             if (a == "--elf") irk = Faction.Second;
             if (a == "--yay") (sinif, yay) = (CharacterClass.ClassRogue, true);
         }
@@ -86,6 +88,9 @@ public partial class DevAutomation
         // Duruşta kayma: öne atılan ayağın yerdeyken yatay yolu (arkadakinin ucu klipte de sürünür).
         bool kaymaOlc = false;
         float basanKayma = 0, kaymaEski = 0;
+        bool kosuOlc = false;                    // koşuda yere basan (parmağı yerden en çok 3 cm yukarıda) ayakların yolu
+        float kosuYol = 0;
+        int kosuKare = 0;
         var ayakOnce = new Vector3[2];
         var ayakYol = new float[2];
         sk.SkeletonUpdated += () =>
@@ -102,6 +107,7 @@ public partial class DevAutomation
                 var p = sk.GlobalTransform * sk.GetBoneGlobalPose(parmak[i]).Origin;
                 (ayakOnce[i], ayakYol[i]) = (p, new Vector2(p.X - ayakOnce[i].X, p.Z - ayakOnce[i].Z).Length());
                 if (p.X > ayakOnce[one].X) one = i;
+                if (kosuOlc && p.Y - H(p.X, p.Z) - parmakY < 0.03f) { kosuYol += ayakYol[i]; kosuKare++; }
             }
             if (kaymaOlc && ayakOnce[one].Y - H(ayakOnce[one].X, ayakOnce[one].Z) - parmakY < 0.03f) basanKayma += ayakYol[one];
             var sol = sk.GlobalTransform * sk.GetBoneGlobalPose(uyluk[0]).Origin - sk.GlobalTransform * sk.GetBoneGlobalPose(uyluk[1]).Origin;
@@ -254,6 +260,28 @@ public partial class DevAutomation
             }
             CharacterView.DevEskiKosu = false;
             RenderingServer.RenderLoopEnabled = true;
+            duz = false;
+            ZeminKur();
+        }
+        if (bolum == "5")
+        {
+            // 7) Düz yerde koşu: bir turdan uzun film ve yere basan ayağın kayması (koşu klibini değerlendirmek için).
+            duz = true;
+            ZeminKur();
+            foreach (var (aci, ad) in new[] { (0f, "yan"), (-90f, "arka") })
+            {
+                yer.Position = new Vector3(-9f, Taban, 0);
+                camAci = aci;
+                yuru = new Vector3(filmHiz, 0, 0);
+                await Kare(50);
+                kosuYol = 0; kosuKare = 0; kosuOlc = true;
+                await Kare(60);
+                kosuOlc = false;
+                GD.Print($"[OTO-TEST] koşu ({ad}): basan ayak saniyede {(kosuKare > 0 ? kosuYol / kosuKare * 60f : 0f):0.00} m kayıyor, klip hızı {((AnimationPlayer)v.FindChildren("*", "AnimationPlayer", true, false)[0]).SpeedScale:0.00}x");
+                yer.Position = new Vector3(-3f, Taban, 0);
+                await Kare(20);
+                for (int i = 0; i < 24; i++) { await Kare(2); await Shot($"kosu_{ad}_{i:00}"); }
+            }
             duz = false;
             ZeminKur();
         }
