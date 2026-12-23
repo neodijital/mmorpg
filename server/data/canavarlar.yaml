@@ -13,6 +13,9 @@
 # Nadir, unique ve parşömenlerin şansı, oyuncu canavardan çok yüksek seviyeliyse azalır (genel.yaml: drop).
 # Ölen canavarın yerine sandık düşer: içinde Gold ve düşen eşyalar olur, sadece canavarı kesen açabilir.
 # boss: true olanlar bolgeler.yaml'da değil, bosslar.yaml'daki zamanlamayla çıkar.
+# Harita bossları (Yavuz 23.12.2026): 25. seviye ve üstü 3-4 kişilik gruba göredir, değerler BOSS_SIM ölçümüyle seçildi
+#   (internal/game/boss_sim_test.go); hızları oyuncudan (6 m/sn) yüksektir. 25. seviyenin altındakiler (Demir Aygır,
+#   Yılan Kraliçesi) oyun başında kimse pes etmesin diye eski can, saldırı ve zırhlarının yalnız 2 katıdır.
 # ortam: yaşadığı zemin. Yazılmazsa sıradan: lavda ve suda doğmaz, oraya dolaşmaz. lav: lav kıyısında doğar, lavda
 #        durabilir (haritalar.yaml → lav: true). su: bataklık su birikintilerinin kenarında doğar (haritalar.yaml → su: true).
 #        -check-data uygun zemini olmayan bölgeyi uyarır.
@@ -170,9 +173,9 @@ canavarlar:
   - kod: demir_tulpar
     ad: Demir Aygır
     seviye: 12
-    hp: 6000
-    saldiri: 70
-    zirh: 30
+    hp: 12000
+    saldiri: 140
+    zirh: 60
     xp: 2500
     gold: [1500, 3000]
     saldirgan: true
@@ -200,9 +203,9 @@ canavarlar:
   - kod: sahmeran
     ad: Yılan Kraliçesi
     seviye: 18
-    hp: 10000
-    saldiri: 110
-    zirh: 45
+    hp: 20000
+    saldiri: 220
+    zirh: 90
     xp: 4000
     gold: [2500, 5000]
     saldirgan: true
@@ -231,14 +234,14 @@ canavarlar:
   - kod: tepegoz
     ad: Kiklop
     seviye: 25
-    hp: 15000
-    saldiri: 160
+    hp: 300000
+    saldiri: 950
     zirh: 70
     xp: 6000
     gold: [4000, 7500]
     saldirgan: true
     gorus: 15
-    hiz: 4
+    hiz: 6.5
     saldiri_araligi: 2.5
     menzil: 4
     yeniden_dogma: 60
@@ -1846,14 +1849,14 @@ canavarlar:
   - kod: kara_cam_kolosu  # dünya bossu (bosslar.yaml)
     ad: Kara Cam Kolosu
     seviye: 42
-    hp: 38960
-    saldiri: 274
+    hp: 440000
+    saldiri: 1100
     zirh: 120
     xp: 15552
     gold: [9050, 15150]
     saldirgan: true
     gorus: 15
-    hiz: 4.5
+    hiz: 6.5
     saldiri_araligi: 2.4
     menzil: 4
     yeniden_dogma: 60
@@ -1877,14 +1880,14 @@ canavarlar:
   - kod: lav_titani  # dünya bossu (bosslar.yaml)
     ad: Lav Titanı
     seviye: 52
-    hp: 58560
-    saldiri: 339
+    hp: 550000
+    saldiri: 1200
     zirh: 148
     xp: 22960
     gold: [13150, 22000]
     saldirgan: true
     gorus: 15
-    hiz: 4.5
+    hiz: 6.5
     saldiri_araligi: 2.4
     menzil: 4
     yeniden_dogma: 60
@@ -1909,14 +1912,14 @@ canavarlar:
   - kod: kul_ejderi  # dünya bossu (bosslar.yaml)
     ad: Kül Ejderi
     seviye: 60
-    hp: 77120
-    saldiri: 391
+    hp: 620000
+    saldiri: 1350
     zirh: 172
     xp: 29920
     gold: [16950, 28350]
     saldirgan: true
     gorus: 15
-    hiz: 4.5
+    hiz: 6.5
     saldiri_araligi: 2.4
     menzil: 4
     yeniden_dogma: 60
