@@ -721,8 +721,13 @@ public partial class FxOmur : Node3D
 
     /// Ekranda o an oynayan efekt sayısı (ElementFx.Cizilsin bütçesi).
     public static int Aktif { get; private set; }
-    public override void _EnterTree() => Aktif++;
-    public override void _ExitTree() => Aktif--;
+    bool _sayildi;   // başka bir efektin parçası (elde çakan arklar) ayrıca sayılmaz
+    public override void _EnterTree()
+    {
+        _sayildi = GetParent() is not FxOmur;
+        if (_sayildi) Aktif++;
+    }
+    public override void _ExitTree() { if (_sayildi) Aktif--; }
 
     public override void _Process(double delta)
     {
