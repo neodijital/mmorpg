@@ -143,6 +143,8 @@ public partial class OneriKarti : PanelContainer
     /// Avdan yalnız takı ya da zırh için geri çağırmaya değecek Gold.
     const long BolGold = 2000;
 
+    readonly long[] _iksirEnCok = new long[2];   // öneri kapandığından beri çantadaki en çok iksir (can, mana)
+
     bool Yol(PlayerState me)
     {
         var y = OtoYuruyus.Instance;
@@ -172,11 +174,20 @@ public partial class OneriKarti : PanelContainer
         {
             foreach (bool can in new[] { true, false })
             {
-                if (PlayerCombat.IksirGucu(inv, can) > (can ? me.MaxHp * 2L : me.MaxMp)) { _kapatilan.Remove(can ? "iksir" : "iksir_mana"); continue; }
-                if (_kapatilan.Contains(can ? "iksir" : "iksir_mana") || !IksirAz(inv, me, can) || UygunIksir(me, can) is not { } ik) continue;
+                string ad = can ? "iksir" : "iksir_mana";
+                if (_kapatilan.Contains(ad))
+                {
+                    // Kapatıldıktan sonra yenisi alınıp onlar da harcandıysa yine söylenir; hiç almayan rahatsız edilmez.
+                    long guc = PlayerCombat.IksirGucu(inv, can);
+                    long enCok = _iksirEnCok[can ? 0 : 1] = Math.Max(_iksirEnCok[can ? 0 : 1], guc);
+                    if (guc >= enCok / 3 || enCok == 0) continue;
+                    _kapatilan.Remove(ad);
+                }
+                _iksirEnCok[can ? 0 : 1] = 0;
+                if (!IksirAz(inv, me, can) || UygunIksir(me, can) is not { } ik) continue;
                 if (OtoYuruyus.YakinTuccar() == null || (PlayerCombat.Instance?.NearNpc("tuccar") ?? false)) continue;
                 string id = ik.Id;
-                if (Goster(can ? "iksir" : "iksir_mana", can ? "Can iksirin bitiyor" : "Mana iksirin bitiyor", $"Tüccarda: {ik.Name}", "Git",
+                if (Goster(ad, can ? "Can iksirin bitiyor" : "Mana iksirin bitiyor", $"Tüccarda: {ik.Name}", "Git",
                         () =>
                         {
                             // Aynı dükkâna ikinci kez çağırmasın: öbür iksir de orada.

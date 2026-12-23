@@ -56,8 +56,10 @@ public partial class DevAutomation
                 client.SendChat(ChatChannel.ChatLocal, "/temizle");
                 await Wait(0.6);
             }
+            await Wait(1.5);   // sunucu art arda komutları yutar
             client.SendChat(ChatChannel.ChatLocal, "/ver buyuk_can_iksiri 200");
-            await Wait(0.6);
+            await Wait(1.5);
+            Yaz($"can iksiri {PlayerCombat.Instance.PotionCount(true)}");
             var g = GameDB.MapAt(LocalPlayer.Instance.Position.X, LocalPlayer.Instance.Position.Z).Gates[0].Pos;
             OtoYuruyus.Instance.Git(new Vector2(g.X, g.Z), 2f);
             for (int i = 0; i < 900 && OtoYuruyus.Instance.Aktif; i++) await Wait(0.1);
