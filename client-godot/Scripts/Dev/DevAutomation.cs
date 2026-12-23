@@ -1211,7 +1211,7 @@ public partial class DevAutomation : Node
         GetTree().Quit();
     }
 
-    /// --agac-arkasi: karakter bir kart ağacın (huş) hemen arkasında; ağaç seyrelmeden ve seyrelince (toon_kart.gdshader).
+    /// --agac-arkasi: karakter bir kart ağacın (huş) hemen arkasında; ağaç seyrelmeden ve seyrelince (toon_kart.gdshader); sonra ganimet ışığı.
     async Task AgacArkasi(GameUI ui)
     {
         for (int i = 0; i < 200 && (!WorldBuilder.TumuKuruldu || WorldBuilder.YuklemeEkraniAcik); i++) await Wait(0.2);
@@ -1244,6 +1244,18 @@ public partial class DevAutomation : Node
         RenderingServer.GlobalShaderParameterSet("stil_oyuncu", Vector4.Zero);
         await Wait(0.5);
         await Shot("agac_dolu");
+        // Ganimet sandığı: sıradan ve nadir, karakterin iki yanında.
+        for (int i = -1; i <= 1; i += 2)
+        {
+            var s = new ChestView();
+            GetTree().Root.AddChild(s);
+            var y = hedef.Position + new Vector3(i * 1.3f, 0, -1.5f);
+            s.Position = y with { Y = WorldBuilder.GroundHeight(y.X, y.Z) };
+            s.Setup(true, i > 0);
+        }
+        cam.SetProcess(true);
+        await Wait(1.5);
+        await Shot("agac_sandik");
         GD.Print("[OTO-TEST] BAŞARILI");
         GetTree().Quit(0);
     }
