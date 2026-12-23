@@ -6207,6 +6207,7 @@ public partial class DevAutomation : Node
 
     async Task Shot(string name)
     {
+        if (DisplayServer.GetName() == "headless") return;   // görüntüsüz (hızlı) koşu: --headless
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         var img = GetViewport().GetTexture().GetImage();
         string path = $"{_out}/{++_shot:00}_{name}.png";

@@ -26,7 +26,8 @@ public partial class DevAutomation
         string gorev = "";
         int sayac = -1, olum = 0, iksir = 0, seviye = client.Me.Level, siradaki = 0;
         bool olu = false;
-        void Yaz(string s) => GD.Print($"[OTO-TEST] {Saat() - t0,5:0} sn  sv {client.Me.Level}  {s}");
+        ulong kare0 = Engine.GetProcessFrames();
+        void Yaz(string s) => GD.Print($"[OTO-TEST] {Saat() - t0,5:0} sn  {(Engine.GetProcessFrames() - kare0) / Mathf.Max(1, Saat() - t0):0} fps  sv {client.Me.Level}  {s}");
 
         while (Saat() - t0 < sure)
         {

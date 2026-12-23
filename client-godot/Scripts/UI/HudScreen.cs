@@ -182,7 +182,7 @@ public partial class HudScreen : UiScreen
         // NPC'nin yanına gelince üstünde "Aç" düğmesi (pencerelerin altında kalır).
         NpcPrompt = new NpcPrompt { Name = "NpcDugmesi" };
         AddChild(NpcPrompt);
-        NpcPrompt.Hidden = () => _windows.Exists(w => w.Visible);
+        NpcPrompt.Hidden = () => _windows.Exists(w => w.Visible) || (Kutlama?.Gorunen ?? "") != "";   // duyurunun üstüne binmesin
 
         BuildKolaylik();
 

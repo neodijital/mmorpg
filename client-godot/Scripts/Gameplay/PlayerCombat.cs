@@ -265,8 +265,13 @@ public partial class PlayerCombat : Node
         return map != null && map.Pvp && (Client.Me?.Level ?? 0) >= map.PvpMinLevel;
     }
 
-    /// maxDist içindeki en yakın, bu türden canlı canavar (otomatik yürüyüş varınca seçsin diye).
-    public RemoteEntity EnYakinTur(string typeId, float maxDist) => EnemiesByDistance(maxDist).Find(e => e.Kind == EntityKind.Monster && e.TypeId == typeId);
+    /// maxDist içindeki en yakın, bu türden canlı canavar (otomatik yürüyüş varınca seçsin diye). Canı tam olan (kimsenin
+    /// dövüşmediği) önce gelir; yalnizBos: canı eksik olanlar hiç sayılmaz.
+    public RemoteEntity EnYakinTur(string typeId, float maxDist, bool yalnizBos = false)
+    {
+        var liste = EnemiesByDistance(maxDist).FindAll(e => e.Kind == EntityKind.Monster && e.TypeId == typeId);
+        return liste.Find(e => e.Hp >= e.MaxHp) ?? (yalnizBos || liste.Count == 0 ? null : liste[0]);
+    }
 
     /// Otomatik yürüyüş başlıyor: saldırıyı ve yürünen hedefi bırak (seçili hedef kalır).
     public void YuruyusBasliyor()

@@ -131,20 +131,30 @@ public partial class OtoYuruyus : Node
         if (harita == 0 || harita == burasi.Id)
         {
             // Zaten görünen biri varsa ona, yoksa en yakın bölgesine.
-            if (PlayerCombat.Instance?.EnYakinTur(canavar, 25f) is RemoteEntity e)
+            if (PlayerCombat.Instance?.EnYakinTur(canavar, 25f, true) is RemoteEntity e)
             {
                 PlayerCombat.Instance.Select(e);
                 Git(Duz(e.GlobalPosition), 8f, () => CanavarSec(canavar), id);
                 return;
             }
-            MapSpawn en = null;
+            MapSpawn en = null, bos = null;
             float enUzak = float.MaxValue;
             foreach (var s in burasi.Spawns)
             {
                 if (s.MonsterId != canavar) continue;
                 float d = ben.DistanceTo(new Vector2(s.Center.X, s.Center.Z));
+                // Zaten bu bölgedeyiz ama boşta canavarı kalmamış. Yenisi 20-30 saniyede doğar, öbür bölge çoğu zaman daha
+                // uzak; o kadar beklendiği hâlde yoksa (kalabalık) öbür bölgeye.
+                if (d < s.Radius && PlayerCombat.Instance?.EnYakinTur(canavar, 40f, true) == null)
+                {
+                    double simdi = Time.GetTicksMsec() / 1000.0;
+                    if (_bosBolge != s) (_bosBolge, _bosIlk) = (s, simdi);
+                    if (simdi - _bosIlk > BosBekleme) { bos = s; continue; }
+                }
+                else if (_bosBolge == s) _bosBolge = null;
                 if (d < enUzak) { enUzak = d; en = s; }
             }
+            en ??= bos;
             if (en != null)
             {
                 Git(new Vector2(en.Center.X, en.Center.Z), Mathf.Clamp(en.Radius * 0.4f, 3f, 12f), () => CanavarSec(canavar), id);
@@ -243,6 +253,11 @@ public partial class OtoYuruyus : Node
             if (en != null) PlayerCombat.Instance?.Select(en);
         }, TuccarId);
     }
+
+    /// Boş bölgede bu kadar beklendikten sonra "Git" öbür bölgeye götürür (sn).
+    const double BosBekleme = 20;
+    MapSpawn _bosBolge;
+    double _bosIlk;
 
     static void CanavarSec(string canavar)
     {
