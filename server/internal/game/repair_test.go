@@ -73,6 +73,12 @@ func TestWearAndRepair(t *testing.T) {
 	if msg := w.transfer(p.inv, bag, NewInventory(10), -1, 1); msg == "" {
 		t.Fatal("aşınmış eşya bankaya konamamalı")
 	}
+	// Bankadaki eşyayı onun üstüne bırakınca da (yer değiştirme) bankaya geçmez.
+	bank := NewInventory(10)
+	bank.Slots[0] = Slot{ID: "tepegoz_migferi", Count: 1}
+	if msg := w.transfer(bank, 0, p.inv, bag, 0); msg == "" || bank.Slots[0].Wear != 0 || p.inv.Slots[bag].ID != "goksel_kilic" {
+		t.Fatal("aşınmış eşya yer değiştirerek de bankaya geçmemeli")
+	}
 	w.equip(p, bag, it)
 	sl, eq = p.inv.MarshalDB()
 	inv2, _, _ = LoadInventory(w.data, len(p.inv.Slots), "", sl, eq)

@@ -279,7 +279,7 @@ public partial class MarketWindow : GameWindow
             : _seller != "" ? $"{_results.Count} mal" : $"{_results.Count} ilan";
         foreach (var l in _results)
         {
-            var left = TimeSpan.FromMilliseconds(Math.Max(0, l.ExpiresAtMs - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()));
+            var left = TimeSpan.FromMilliseconds(Math.Max(0, l.ExpiresAtMs - SunucuSaati.SimdiMs));
             string extra = (l.Count > 1 ? $"Tanesi {Gold(l.Price / l.Count)} (hepsi {Gold(l.Price)})" : Gold(l.Price)) +
                            $" · {UiKit.EscapeBb(l.SellerName)} · {(int)left.TotalHours} sa kaldı";
             var row = Row(_list, l.ItemId, l.Count, extra, l.Plus);

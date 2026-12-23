@@ -444,6 +444,9 @@ func (w *World) handleClanInvite(p *Player, req *pb.ClanInviteRequest) {
 	case t == p:
 		w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, "Kendini davet edemezsin.")
 		return
+	case blockedBy(t, p):
+		w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, "Davet gönderilemedi.")
+		return
 	case t.Faction != c.faction:
 		w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, "Klana yalnız kendi ırkından oyuncular girebilir.")
 		return
@@ -458,6 +461,10 @@ func (w *World) handleClanInvite(p *Player, req *pb.ClanInviteRequest) {
 		return
 	case w.clanJoinWait(t, now) > 0:
 		w.sendError(p, pb.ResultCode_ERR_COOLDOWN, t.Name+" klandan yeni ayrıldı; "+waitText(w.clanJoinWait(t, now))+" sonra davet edilebilir.")
+		return
+	}
+	if inv, ok := w.clanInvites[t.char.ID]; ok && inv.from != p.char.ID && now.Before(inv.expires) {
+		w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, t.Name+" başka bir klan davetine bakıyor, biraz sonra dene.")
 		return
 	}
 	exp := now.Add(cfg.InviteWait())

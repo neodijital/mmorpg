@@ -62,7 +62,7 @@ public partial class FriendInvitePanel : PanelContainer
     void UpdateTimer()
     {
         if (_inv == null) return;
-        long left = (_inv.ExpiresMs - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()) / 1000;
+        long left = (_inv.ExpiresMs - SunucuSaati.SimdiMs) / 1000;
         if (left <= 0)
         {
             _inv = null;
@@ -496,7 +496,7 @@ public partial class MailWindow : GameWindow
             UiTheme.FontSmall - 4, UiTheme.TextDim);
         if (m.ExpiresMs > 0)
         {
-            double days = (m.ExpiresMs - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()) / 86_400_000.0;
+            double days = (m.ExpiresMs - SunucuSaati.SimdiMs) / 86_400_000.0;
             UiKit.Label(_detail, days >= 1 ? $"Ekler {Math.Ceiling(days):0} gün içinde alınmazsa göndericiye döner." : "Ekler bugün alınmazsa göndericiye döner.",
                 UiTheme.FontSmall - 4, new Color(1f, 0.75f, 0.45f));
         }

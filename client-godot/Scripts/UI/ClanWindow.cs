@@ -90,7 +90,7 @@ public partial class ClanWindow : GameWindow
     static string Ago(long ms)
     {
         if (ms <= 0) return "çevrimdışı";
-        var s = (DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - ms) / 1000;
+        var s = (SunucuSaati.SimdiMs - ms) / 1000;
         if (s < 3600) return $"{Math.Max(1, s / 60)} dk önce";
         if (s < 86400) return $"{s / 3600} saat önce";
         return $"{s / 86400} gün önce";
@@ -423,7 +423,7 @@ public partial class ClanInvitePanel : PanelContainer
     void UpdateTimer()
     {
         if (_inv == null) return;
-        long left = (_inv.ExpiresMs - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()) / 1000;
+        long left = (_inv.ExpiresMs - SunucuSaati.SimdiMs) / 1000;
         if (left <= 0)
         {
             _inv = null;

@@ -211,6 +211,8 @@ func (w *World) transfer(src *Inventory, si int, dst *Inventory, di int, count i
 		n := min(count, it.Yigin-d.Count)
 		dst.Slots[di].Count += n
 		src.Take(si, n)
+	case d.Wear > 0 && src != dst: // yer değiştirince çantadaki aşınmış eşya bankaya geçerdi
+		return "Aşınmış eşya bankaya konamaz; önce çantandan tamir et."
 	case count == s.Count:
 		src.Slots[si], dst.Slots[di] = d, s
 	default:

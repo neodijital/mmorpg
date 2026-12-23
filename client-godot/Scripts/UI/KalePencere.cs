@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Godot;
+using Mmo.Net;
 using Mmo.Net.Proto;
 
 public partial class KalePencere : GameWindow
@@ -115,7 +116,7 @@ public partial class KalePencere : GameWindow
 
     static string Kalan(long ms)
     {
-        long s = Math.Max(0, (ms - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()) / 1000);
+        long s = Math.Max(0, (ms - SunucuSaati.SimdiMs) / 1000);
         return s >= 86400 ? $"{s / 86400} gün {s % 86400 / 3600} saat" : s >= 3600 ? $"{s / 3600} saat {s % 3600 / 60} dk" : $"{s / 60}:{s % 60:00}";
     }
 
