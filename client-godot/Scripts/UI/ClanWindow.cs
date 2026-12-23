@@ -25,9 +25,6 @@ public partial class ClanWindow : GameWindow
     HBoxContainer _bottom;
     Tab _tab = Tab.Members;
     double _poll;
-    // İki dokunuşla onaylanan düğme (ayrıl, dağıt, çıkar, devret): ilk dokunuşta "Emin misin?" olur.
-    string _armed = "";
-    double _armedUntil;
 
     public ClanWindow() : base("Klan Bilgisi", new Vector2(1300, 960))
     {
@@ -78,11 +75,7 @@ public partial class ClanWindow : GameWindow
             _poll = 0;
             Client.ClanInfoReq();
         }
-        if (_armed != "" && Time.GetTicksMsec() / 1000.0 > _armedUntil)
-        {
-            _armed = "";
-            Refresh();
-        }
+        TickConfirm();
     }
 
     static string Num(long n) => n.ToString("N0", Tr);
@@ -107,28 +100,6 @@ public partial class ClanWindow : GameWindow
     {
         long m = ms / 60000;
         return m >= 60 ? $"{m / 60} saat {m % 60} dakika" : $"{Math.Max(1, m)} dakika";
-    }
-
-    /// İki dokunuşla çalışan düğme: ilk dokunuşta yazısı "Emin misin?" olur, 4 sn içinde ikinci dokunuş işi yapar.
-    Button Confirm(Node parent, string key, string text, Action act, Color color, float w = 200)
-    {
-        bool armed = _armed == key;
-        var b = UiKit.Button(parent, armed ? "Emin misin?" : text, () =>
-        {
-            if (_armed == key)
-            {
-                _armed = "";
-                act();
-            }
-            else
-            {
-                _armed = key;
-                _armedUntil = Time.GetTicksMsec() / 1000.0 + 4;
-            }
-            Refresh();
-        }, armed ? UiTheme.Danger : color, UiTheme.FontSmall, 70);
-        b.CustomMinimumSize = new Vector2(w, 70);
-        return b;
     }
 
     public override void Refresh()

@@ -180,6 +180,9 @@ type Player struct {
 	duelLevel int32    // maçtaki seviye (duello.yaml → degerler.seviye)
 	duelPots  [2]int32 // maçta kalan can ve mana iksiri (duello.yaml → iksir)
 
+	hire     *hire  // kiralık parti botu ise kiralama kaydı (kiralik.go); gerçek oyuncuda nil
+	hireSent string // gönderilen son kiralık parti durumunun özeti (boş: gönderilmedi)
+
 	bot *testBot // PvP test botu ise yapay zekâsı (testbots.go); gerçek oyuncuda nil
 }
 
@@ -316,6 +319,7 @@ type World struct {
 	raceBonus   raceBonus   // Sınır Savaşı'nı kazanan ırkın XP bonusu (border.go)
 
 	testBots   []*Player // GM'in /bot ile çağırdığı PvP test botları (testbots.go)
+	hiredBots  int       // dünyadaki kiralık botlar (oyuncu kapasitesinden sayılmaz)
 	botsPaused bool      // /bot dur
 	botBuffs   *bool     // /bot buffli | buffsuz (nil: genel.yaml gm.test_botlari.buff)
 
@@ -524,7 +528,7 @@ func (w *World) join(e evJoin) joinResult {
 		}
 		w.removePlayer(old, "aynı hesapla başka karakter girdi")
 	}
-	if len(w.players) >= w.cfg.MaxPlayers {
+	if len(w.players)-w.hiredBots >= w.cfg.MaxPlayers {
 		return joinResult{resp: enterResp(pb.ResultCode_ERR_SERVER_FULL)}
 	}
 
@@ -686,6 +690,7 @@ func (w *World) removePlayer(p *Player, reason string) {
 	if p.bot == nil && len(w.testBots) > 0 {
 		w.removeTestBots(p) // GM çıkınca çağırdığı botlar da gider
 	}
+	w.removeHires(p) // kiraladığı botlar da gider (süreleri kayıtta kalır)
 	if p.conn != nil {
 		p.conn.SendAndClose(&pb.Envelope{Payload: &pb.Envelope_Kick{Kick: &pb.Kick{Message: reason}}})
 		p.conn = nil
@@ -878,6 +883,12 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 		w.handleClanDonate(p, m.ClanDonateReq)
 	case *pb.Envelope_ClanShopBuyReq:
 		w.handleClanShopBuy(p, m.ClanShopBuyReq)
+	case *pb.Envelope_HireInfoReq:
+		w.sendHireInfo(p)
+	case *pb.Envelope_HireReq:
+		w.handleHire(p, m.HireReq)
+	case *pb.Envelope_HireWaitReq:
+		w.handleHireWait(p, m.HireWaitReq)
 	case *pb.Envelope_CastleInfoReq:
 		w.sendCastleInfo(p, "")
 	case *pb.Envelope_CastleRegisterReq:
@@ -1109,6 +1120,7 @@ func (w *World) doTick() {
 	}
 	w.updateZones(now)
 	w.updateTestBots(now)
+	w.updateHires(now)
 	for _, p := range w.players {
 		w.updatePlayerEffects(p, now)
 		w.updatePlayerCombat(p, now)
@@ -1133,6 +1145,7 @@ func (w *World) doTick() {
 			if pt := w.partyOf(p); pt != nil {
 				w.sendPartyStateTo(p, w.partyStateMsg(pt)) // yeniden bağlanınca partiyi görsün
 			}
+			p.hireSent = "" // kiralık parti durumu bir sonraki saniyede yeniden gider
 			if p.clientVer >= castleMinClient && w.castle.Sahip != 0 {
 				p.conn.Send(w.castleOwnerMsg())
 			}

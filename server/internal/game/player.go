@@ -48,6 +48,9 @@ func (w *World) recalc(p *Player) {
 		p.dv = w.duelDerived()
 		p.duelLevel = w.data.Duel.Degerler.Seviye
 	}
+	if p.hire != nil { // kiralık bot oyuncudan zayıftır
+		w.weakenHire(&p.dv)
+	}
 	if p.MaxHP != p.dv.MaxHP {
 		p.MaxHP = p.dv.MaxHP
 		p.hpDirty = true

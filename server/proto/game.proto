@@ -1330,6 +1330,7 @@ message PartyMember {
   int32 map_id = 13;
   Vec2 position = 14;
   bool next_loot = 15;      // sıradaki ganimet bu üyeye düşecek
+  bool hired = 16;          // kiralık bot (kiralik.go): ganimet almaz, lider yapılamaz; "Çıkar" onu beklemeye alır
 }
 
 // Partinin durumu: değişince ve saniyede bir (can/konum için) gelir. members boşsa partide değilsin.
@@ -1337,6 +1338,51 @@ message PartyState {
   repeated PartyMember members = 1;
   int32 max_members = 2;
   float share_range = 3;    // XP/Gold/ganimet bu mesafedeki üyelere paylaşılır (m)
+}
+
+// ---- Kiralık parti üyeleri (genel.yaml → kiralik; server/internal/game/kiralik.go). İstemci 13+ ----
+// Partisi olmayan oyuncu Gold'la en fazla birkaç bot kiralar; botlar yalnız ona özel partide, normal haritalarda
+// yanında dövüşür. Durumları PartyState ile gelir (PartyMember.hired).
+
+message HireInfoRequest {}
+
+message HireRequest {
+  string kind = 1;          // HireOffer.kind
+}
+
+// Kiralanmış botu beklemeye al (waiting) ya da yanına çağır. Süresi beklerken de işler.
+message HireWaitRequest {
+  int64 id = 1;             // HiredBot.id; 0: hepsi
+  bool waiting = 2;
+}
+
+message HireOffer {
+  string kind = 1;
+  string name = 2;
+  CharacterClass class = 3;
+  string description = 4;
+}
+
+message HiredBot {
+  int64 id = 1;
+  string kind = 2;
+  string name = 3;
+  CharacterClass class = 4;
+  int64 expires_ms = 5;
+  bool waiting = 6;         // oyuncu beklemeye aldı
+  bool present = 7;         // şu an yanında
+}
+
+message HireInfo {
+  repeated HireOffer offers = 1;
+  repeated HiredBot bots = 2;
+  int32 max = 3;
+  int64 price = 4;          // bir botun şu anki seviyedeki fiyatı
+  int32 hours = 5;
+  int32 max_level = 6;      // bu seviyeden sonra kiralanamaz (0: sınır yok)
+  string blocked = 7;       // şu an kiralanamıyorsa nedeni
+  string away = 8;          // botlar şu an gelemiyorsa nedeni (parti, savaş, etkinlik)
+  int32 return_seconds = 9; // ölen bot bu kadar saniyede döner
 }
 
 
@@ -1725,6 +1771,11 @@ message Envelope {
     CastleState castle_state = 285;
     CastleResult castle_result = 286;
     CastleOwner castle_owner = 287;
+    // kiralık parti üyeleri (290-293; kiralik.go). İstemci 13+
+    HireInfoRequest hire_info_req = 290;
+    HireInfo hire_info = 291;
+    HireRequest hire_req = 292;
+    HireWaitRequest hire_wait_req = 293;
   }
 }
 

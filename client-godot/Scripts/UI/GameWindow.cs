@@ -74,6 +74,40 @@ public abstract partial class GameWindow : PanelContainer
     /// false dönerse pencere kapanmaz (ör. Demirci'de yükseltme animasyonu sürerken).
     protected virtual bool CanClose() => true;
 
+    // Confirm düğmesinin beklediği ikinci dokunuş ("": yok).
+    protected string _armed = "";
+    double _armedUntil;
+
+    /// İki dokunuşla çalışan düğme: ilk dokunuşta yazısı "Emin misin?" olur, 4 sn içinde ikinci dokunuş işi yapar.
+    protected Button Confirm(Node parent, string key, string text, Action act, Color color, float w = 200)
+    {
+        bool armed = _armed == key;
+        var b = UiKit.Button(parent, armed ? "Emin misin?" : text, () =>
+        {
+            if (_armed == key)
+            {
+                _armed = "";
+                act();
+            }
+            else
+            {
+                _armed = key;
+                _armedUntil = Time.GetTicksMsec() / 1000.0 + 4;
+            }
+            Refresh();
+        }, armed ? UiTheme.Danger : color, UiTheme.FontSmall, 70);
+        b.CustomMinimumSize = new Vector2(w, 70);
+        return b;
+    }
+
+    /// Confirm'in süresi dolunca düğmeyi eski yazısına döndürür (pencerenin _Process'inden).
+    protected void TickConfirm()
+    {
+        if (_armed == "" || Time.GetTicksMsec() / 1000.0 <= _armedUntil) return;
+        _armed = "";
+        Refresh();
+    }
+
     /// Kaydırılabilir liste alanı.
     protected VBoxContainer Scroll(Control parent, float minHeight = 0)
     {

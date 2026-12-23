@@ -224,7 +224,7 @@ public partial class PlayerCombat : Node
             case EntityKind.Player:
             {
                 if (!Kale.Dostum(e)) return SelectionRing.Enemy;
-                if (Client.InParty)
+                if (Client.Party != null)
                     foreach (var m in Client.Party.Members)
                         if (m.EntityId == e.EntityId) return SelectionRing.Party;
                 return SelectionRing.Friend;

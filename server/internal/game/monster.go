@@ -476,20 +476,23 @@ func (w *World) killMonster(m *Monster, now time.Time) {
 	var winner *Player
 	var winParty *Party
 	if w.data.Genel.Dovus.OdulKime == "son_vurus" {
-		winner = w.players[m.lastHit]
+		winner = hirer(w.players[m.lastHit])
 		winParty = w.partyOf(winner)
 	} else {
 		var best int64
 		partyDmg := map[*Party]int64{}
 		partyTop := map[*Party]*Player{}
+		// Kiralık botun hasarı kiralayanındır: oyuncu tek başına kesmiş gibi ödül alır.
+		byPlayer := map[*Player]int64{}
 		for id, dmg := range m.dmg {
-			p := w.players[id]
-			if p == nil {
-				continue
+			if p := hirer(w.players[id]); p != nil {
+				byPlayer[p] += dmg
 			}
+		}
+		for p, dmg := range byPlayer {
 			if pt := w.partyOf(p); pt != nil {
 				partyDmg[pt] += dmg
-				if t := partyTop[pt]; t == nil || m.dmg[t.ID] < dmg {
+				if t := partyTop[pt]; t == nil || byPlayer[t] < dmg {
 					partyTop[pt] = p
 				}
 				continue

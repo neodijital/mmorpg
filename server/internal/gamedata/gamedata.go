@@ -230,6 +230,29 @@ type Parti struct {
 	DavetSuresi        float64 `yaml:"davet_suresi"`
 }
 
+// Kiralik: Gold'la kiralanan parti botları (game/kiralik.go). Açıklamalar genel.yaml → kiralik.
+type Kiralik struct {
+	Acik            bool    `yaml:"acik"`
+	EnFazla         int     `yaml:"en_fazla"`
+	SureSaat        int     `yaml:"sure_saat"`
+	EnFazlaSeviye   int32   `yaml:"en_fazla_seviye"` // 0: sınır yok
+	Fiyat           int64   `yaml:"fiyat"`           // en üst seviyede bir botun fiyatı
+	FiyatUssu       float64 `yaml:"fiyat_ussu"`
+	SaldiriCarpani  float64 `yaml:"saldiri_carpani"`
+	CanCarpani      float64 `yaml:"can_carpani"`
+	SifaCarpani     float64 `yaml:"sifa_carpani"`
+	DonusSn         float64 `yaml:"donus_sn"`
+	IsinlanmaMesafe float32 `yaml:"isinlanma_mesafesi"`
+}
+
+// Price: bir botun level. seviyedeki oyuncuya fiyatı: fiyat × (seviye / en üst seviye)^fiyat_ussu, okunur bir sayıya
+// (iki anlamlı basamak) yuvarlanır.
+func (k Kiralik) Price(level, maxLevel int32) int64 {
+	v := float64(k.Fiyat) * math.Pow(float64(max(level, 1))/float64(max(maxLevel, 1)), k.FiyatUssu)
+	step := math.Pow(10, max(math.Floor(math.Log10(max(v, 1)))-1, 0))
+	return max(int64(math.Round(v/step)*step), 100)
+}
+
 // Takas: iki oyuncu pazar kurmadan, yüz yüze eşya ve Gold değiş tokuşu yapar (game/trade.go).
 type Takas struct {
 	Mesafe      float64    `yaml:"mesafe"`        // iki oyuncu en fazla bu kadar metre uzakta olabilir
@@ -279,6 +302,7 @@ type Genel struct {
 	Pazar     Pazar       `yaml:"pazar"`
 	Drop      DropKurali  `yaml:"drop"`
 	Parti     Parti       `yaml:"parti"`
+	Kiralik   Kiralik     `yaml:"kiralik"`
 	Takas     Takas       `yaml:"takas"`
 	Arkadas   Arkadas     `yaml:"arkadas"`
 	Posta     Posta       `yaml:"posta"`
@@ -2321,6 +2345,10 @@ func Load(dir string) (*Data, error) {
 	}
 	if g.Parti.PaylasimMesafesi < 0 || g.Parti.XPBonusUyeBasina < 0 || g.Parti.DavetSuresi < 0 {
 		bad("genel.yaml: parti değerleri eksi olamaz")
+	}
+	if k := g.Kiralik; k.Acik && (k.EnFazla < 1 || k.EnFazla > 7 || k.SureSaat < 1 || k.EnFazlaSeviye < 0 || k.Fiyat < 1 || k.FiyatUssu < 0 ||
+		k.SaldiriCarpani <= 0 || k.CanCarpani <= 0 || k.SifaCarpani <= 0 || k.DonusSn < 1 || k.IsinlanmaMesafe < 15) {
+		bad("genel.yaml: kiralik değerleri eksik ya da hatalı")
 	}
 	if g.Takas.Mesafe == 0 {
 		g.Takas.Mesafe = 12
