@@ -122,3 +122,26 @@ func TestSaverKeepsTryingDuringOutage(t *testing.T) {
 		t.Fatalf("kesintide yazılana kadar denenmeli: %v", got)
 	}
 }
+
+// Kuyruk birikmişken: kayıt, pazar işlemi, yeni kayıt. Yeni kayıt en son yazılmalı, yoksa işlemin taşıdığı eski hâl
+// üstüne yazılır.
+func TestSaverKeepsOrderAroundMarketOp(t *testing.T) {
+	s := NewSaver(nil, testWorld().log)
+	s.Save(&store.Character{ID: 1, Gold: 1})
+	s.Market(&store.MarketOp{Chars: []*store.Character{{ID: 1, Gold: 2}}})
+	s.Save(&store.Character{ID: 1, Gold: 3})
+	var got []int64
+	for {
+		c, op, ok := s.next()
+		if !ok {
+			break
+		}
+		if op != nil {
+			c = op.Chars[0]
+		}
+		got = append(got, c.Gold)
+	}
+	if len(got) != 2 || got[0] != 2 || got[1] != 3 {
+		t.Fatalf("yazma sırası bozuk: %v", got)
+	}
+}
