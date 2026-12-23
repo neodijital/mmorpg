@@ -96,9 +96,6 @@ public partial class OneriKarti : PanelContainer
     void Yenile()
     {
         var me = Client.Me;
-        // Hasar almak da sunucuda dövüş sayılır.
-        if ((PlayerCombat.Instance?.Attacking ?? false) || (me != null && me.Hp < _sonCan)) _sonDovus = Simdi;
-        _sonCan = me?.Hp ?? 0;
         if (me == null || me.Dead || Client.InDuel || !GameDB.Ready) { Visible = false; _anahtar = ""; return; }
         if (DahaIyi(out var st, out var yerine))
         {
@@ -143,11 +140,8 @@ public partial class OneriKarti : PanelContainer
     const float BinekYolu = 45f;
     /// Sunucu dövüşten hemen sonra bindirmez (binekler.yaml → dovus_sonrasi_sn 5); o kadar önerme.
     const double DovusSonrasi = 6.5;
-    int _sonCan;
     /// Avdan yalnız takı ya da zırh için geri çağırmaya değecek Gold.
     const long BolGold = 2000;
-    double _sonDovus = -100;
-    static double Simdi => Time.GetTicksMsec() / 1000.0;
 
     bool Yol(PlayerState me)
     {
@@ -157,7 +151,7 @@ public partial class OneriKarti : PanelContainer
         {
             // Yoldayken yalnız binek: başka bir yere çağırmak yürüyüşü böler.
             var ms = Client.Mounts;
-            if (ms == null || ms.Active != "" || ms.Owned.Count == 0 || Simdi - _sonDovus < DovusSonrasi || (y.Kalan < BinekYolu && _anahtar != "binek")) return false;
+            if (ms == null || ms.Active != "" || ms.Owned.Count == 0 || y.DovussuzSure < DovusSonrasi || (y.Kalan < BinekYolu && _anahtar != "binek")) return false;
             var m = GameDB.Mount(ms.Owned[0]);
             if (m == null) return false;
             string id = m.Id;

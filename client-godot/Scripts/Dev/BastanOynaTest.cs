@@ -98,7 +98,27 @@ public partial class DevAutomation
                 throw new Exception("görev ilerlemiyor: " + gorev);
             }
 
-            if (hud.Gates.Visible) { Yaz("geçit penceresi açıldı"); await Shot("gecit"); return; }
+            if (hud.Gates.Visible)
+            {
+                // Listede görevin haritası en üstte: ilk açık "Git".
+                await Wait(1);
+                Button git = null;
+                foreach (var n in hud.Gates.FindChildren("*", "Button", true, false))
+                    if (git == null && n is Button { Text: "Git", Disabled: false } b) git = b;
+                if (git == null) { Yaz("geçitte açık harita yok"); await Shot("gecit"); return; }
+                int eski = GameDB.MapAt(LocalPlayer.Instance.Position.X, LocalPlayer.Instance.Position.Z)?.Id ?? 0;
+                git.EmitSignal(BaseButton.SignalName.Pressed);
+                int yeni = eski;
+                for (int i = 0; i < 600 && (yeni == eski || WorldBuilder.YuklemeEkraniAcik); i++)
+                {
+                    await Wait(0.1);
+                    yeni = GameDB.MapAt(LocalPlayer.Instance.Position.X, LocalPlayer.Instance.Position.Z)?.Id ?? 0;
+                }
+                Yaz($"harita {eski} → {yeni}");
+                if (yeni == eski) throw new Exception("geçitten geçilemedi");
+                sonGit = 0;
+                continue;
+            }
             if (hud.ToplaDugmesi.Visible && !pc.Attacking) { hud.ToplaDugmesi.EmitSignal(BaseButton.SignalName.Pressed); await Wait(0.8); continue; }
             if (OtoYuruyus.Instance.Aktif) continue;
             var t = pc.Target;

@@ -1,4 +1,4 @@
-// Yol gösteren öneriler denemesi (DevAutomation): --oto-test --tek-harita --yol-oneri --isim=Yavuz (yerel sunucuyla,
+// Yol gösteren öneriler denemesi (DevAutomation): --oto-test --tek-harita --yol-oneri --isim=Yavuz [--donus] (yerel sunucuyla,
 // yeni açılmış GM karakteri). Sırayla: Kâhya görevi, alınmamış ödül önerisi, ödülden gelen binekle uzun yolda "Bin",
 // kutu önerisi, dolu çantada tüccar önerisi; her birinin düğmesi doğru pencereyi açıyor mu.
 
@@ -43,6 +43,28 @@ public partial class DevAutomation
             var c = GameDB.MapAt(LocalPlayer.Instance.Position.X, LocalPlayer.Instance.Position.Z).City;
             yuru.Git(new Vector2(c.X + x, c.Z + z), 3f);
             for (int i = 0; i < 600 && yuru.Aktif; i++) await Wait(0.1);
+        }
+
+        if (Array.IndexOf(OS.GetCmdlineUserArgs(), "--donus") >= 0)
+        {
+            // Şehirden uzaklaş, dövüş bitmiş say: tüccara "Git" yolu Dönüş'le kısaltmalı.
+            await Uzaklas(-210, 60);   // tüccar şehrin doğusunda
+            var uzak = LocalPlayer.Instance.Position;
+            GD.Print($"[OTO-TEST] uzakta: {uzak}");
+            yuru.TuccaraGit();
+            double t0 = Time.GetTicksMsec() / 1000.0;
+            bool isin = false;
+            var onceki = uzak;
+            for (int i = 0; i < 1200 && !hud.Shop.Visible; i++)
+            {
+                await Wait(0.1);
+                var p = LocalPlayer.Instance.Position;
+                isin |= p.DistanceTo(onceki) > 40;
+                onceki = p;
+            }
+            GD.Print($"[OTO-TEST] tüccara {Time.GetTicksMsec() / 1000.0 - t0:0} sn, ışınlandı {isin}");
+            if (!isin || !hud.Shop.Visible) throw new Exception("Dönüş kullanılmadı ya da dükkân açılmadı");
+            return;
         }
 
         // Görev kalmayınca takipçinin göndereceği canavar: her seviyede bulunmalı ve seviyeyi geçmemeli.
