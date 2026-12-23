@@ -390,9 +390,10 @@ func TestKarar_PvPDengesi(t *testing.T) {
 	if d.Genel.Dovus.KontrolAzalmaPenceresi != 15 || len(d.Genel.Dovus.KontrolAzalmaKategorileri) != 3 {
 		t.Error("kontrol azalması: 15 sn, 3 kategori")
 	}
-	// Yavuz ilkesi 19.12.2026: en yüksek can ve savunma Savaşçı'da (hp_seviye_basi 16 → 24, zirh_carpani 1.15).
-	if c := d.Classes[pb.CharacterClass_CLASS_WARRIOR]; c.HPSeviyeBasi != 24 || c.ZirhCarpani != 1.15 {
-		t.Errorf("Savaşçı hp_seviye_basi 24, zirh_carpani 1.15 olmalı: %d / %v", c.HPSeviyeBasi, c.ZirhCarpani)
+	// Yavuz ilkesi 19.12.2026: en yüksek can ve savunma Savaşçı'da (zirh_carpani 1.15).
+	// Yavuz kararı 23.12.2026: canı Büyücü'nün ~%150'si, Knight Online'daki gibi (hp_seviye_basi 24 → 42).
+	if c := d.Classes[pb.CharacterClass_CLASS_WARRIOR]; c.HPSeviyeBasi != 42 || c.ZirhCarpani != 1.15 {
+		t.Errorf("Savaşçı hp_seviye_basi 42, zirh_carpani 1.15 olmalı: %d / %v", c.HPSeviyeBasi, c.ZirhCarpani)
 	}
 	if s := d.Skills["sersemletme_darbesi"]; s.Bekleme != 12 {
 		t.Errorf("Sersemletme Darbesi bekleme 12 olmalı: %v", s.Bekleme)
