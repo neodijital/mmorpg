@@ -300,6 +300,7 @@ public partial class DevAutomation : Node
             else if (a == "--foto") { await FotoTest(ui); return; }
             else if (a == "--pil-ekrani") { await PilEkraniTest(ui, client); return; }   // PilEkraniTest.cs
             else if (a == "--baglanti") { await BaglantiTest(ui, client); return; }   // BaglantiTest.cs
+            else if (a == "--kale-savasi") { await KaleTest(ui, client); return; }   // KaleTest.cs
             else if (a == "--klan") { await KlanTest(ui, client); return; }   // KlanTest.cs
             else if (a == "--akicilik") { await AkicilikTest(); return; }   // AkicilikTest.cs
             else if (a == "--savas") { await SavasTest(client); return; }   // VurusTest.cs

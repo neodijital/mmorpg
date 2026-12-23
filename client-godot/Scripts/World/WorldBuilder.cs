@@ -172,6 +172,7 @@ public partial class WorldBuilder : Node3D
         if (cityDef?.BazaarCenter != null && cityDef.BazaarCenter.X >= m.Min.X && cityDef.BazaarCenter.X <= m.Max.X
             && cityDef.BazaarCenter.Z >= m.Min.Z && cityDef.BazaarCenter.Z <= m.Max.Z)
             Bazaar.Build(node, cityDef);
+        if (city.HasValue && Island.HasCitadel) node.AddChild(new KaleBayragi { Name = "KaleBayragi" });   // kaleyi tutan klanın sancağı
     }
 
     Node3D BuildZone(string name, int mapId, Nature.Theme th, Rect2 area, float density, ulong seed, Color? rock,

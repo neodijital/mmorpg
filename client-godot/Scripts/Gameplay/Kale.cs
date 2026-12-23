@@ -21,7 +21,7 @@ public static class Kale
     /// Takım renkleri: kızıl, lacivert, zümrüt, altın (sancak bezi). 0: sahipsiz.
     static readonly Color[] Bez =
     {
-        new(0.42f, 0.40f, 0.37f), new(0.50f, 0.045f, 0.05f), new(0.05f, 0.13f, 0.44f), new(0.03f, 0.29f, 0.14f), new(0.66f, 0.42f, 0.05f),
+        new(0.42f, 0.40f, 0.37f), new(0.50f, 0.045f, 0.05f), new(0.05f, 0.13f, 0.44f), new(0.03f, 0.29f, 0.14f), new(0.40f, 0.205f, 0.018f),
     };
     /// Aynı renklerin yazı ve göstergede okunan açık hâli.
     static readonly Color[] Yazi =

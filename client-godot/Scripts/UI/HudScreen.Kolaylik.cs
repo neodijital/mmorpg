@@ -71,6 +71,30 @@ public partial class HudScreen
     int _canliSeviye;
     string _olumOgudu;   // ölüm anında bir kez seçilir
 
+    ulong _olumMs;       // ne zaman öldün (0: yaşıyorsun)
+    string _dirilYazi;
+
+    /// Kale Savaşı'nda bekleme süresi sayılır, sonra kampta (tahtı tutan klan iç avluda) dirilinir; kayıp yoktur.
+    void OlumEkrani(PlayerState me)
+    {
+        if (_olumMs == 0) _olumMs = Time.GetTicksMsec();
+        string dugme = "Dönüş Noktasında Diril";
+        bool hazir = true;
+        if (Client.InCastle && Kale.Yer is { } yer)
+        {
+            bool icerde = Kale.Takim(Kale.Takimim)?.Base == 0;
+            double kalan = (icerde ? yer.RespawnOwnerSec : yer.RespawnSec) - (Time.GetTicksMsec() - _olumMs) / 1000.0;
+            hazir = kalan <= 0;
+            dugme = hazir ? icerde ? "İç avluda diril" : "Kampta diril" : $"{Mathf.CeilToInt(kalan)} sn sonra dirilebilirsin";
+            _deathText.Text = "Savaşta ölünce bir şey kaybetmezsin." +
+                (icerde ? " Taht sizde: iç avluda, dolu canla doğarsın." : " Kampında, dolu canla doğarsın.");
+        }
+        else _deathText.Text = OlumYazisi(me);
+        if (_dirilYazi == dugme) return;
+        _dirilYazi = _dirilBtn.Text = dugme;
+        _dirilBtn.Disabled = !hazir;
+    }
+
     /// Ne kaybettin, nerede dirileceksin ve bir dahakine ne işe yarar.
     string OlumYazisi(PlayerState me)
     {

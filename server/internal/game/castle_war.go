@@ -274,6 +274,7 @@ func (w *World) enterCastle(p *Player, ev *eventRun, s *castleSide, now time.Tim
 	p.castle = s
 	w.enterEvent(p, ev, x, z)
 	p.Team, p.lookDirty = s.id, true
+	w.sendCastleStates(ev, now) // rakipler görünmeden önce klanların adı ve rengi bilinsin
 	// Kendi parşömenleri savaş boyunca kenarda durur, çıkınca kalan süresiyle geri gelir.
 	p.castleFx = nil
 	for _, e := range p.fx.list {
@@ -654,6 +655,7 @@ func (w *World) castleDeath(killer, v *Player) {
 	if f := ev.castle.fighters[v.char.ID]; f != nil {
 		f.deaths++
 	}
+	// Satırı yalnız iki klan görür (60 kişilik savaşta sohbet akıp gitmesin).
 	// Karşı klanın oyuncuları adlarıyla değil klanlarıyla görünür.
 	name := func(to, p *Player) string {
 		if to.castle == p.castle {
@@ -663,7 +665,7 @@ func (w *World) castleDeath(killer, v *Player) {
 	}
 	h := ev.cfg.Map
 	for _, e := range ev.joined {
-		if op := e.p; op.conn != nil && op.castle != nil {
+		if op := e.p; op.conn != nil && op.castle != nil && (op.castle == killer.castle || op.castle == v.castle) {
 			a, b := name(op, killer), name(op, v)
 			op.conn.Send(&pb.Envelope{Payload: &pb.Envelope_ChatMsg{ChatMsg: &pb.ChatMessage{
 				Channel: pb.ChatChannel_CHAT_KILL, FromName: "Kale", Text: fmt.Sprintf("%s, %s'i yendi.", a, b),
@@ -770,7 +772,7 @@ func (w *World) endCastle(ev *eventRun, now time.Time) {
 		p := w.byChar[id]
 		if cw.test {
 			got = true
-			text = "Deneme savaşı: ödül verilmez"
+			note = "Deneme savaşı: ödül verilmez, kalenin sahibi değişmez."
 		} else if got && id > 0 {
 			items, para := reward(f.side)
 			text = fmt.Sprintf("%s, %d klan parası", describeReward(w.data, 0, items), para)

@@ -518,6 +518,16 @@ Kredi harcamaz: eşyayı koddan kurar, Poly Haven (CC0) dokularıyla tek 1024 do
 python kume_model.py <poly haven klasörü> client-godot/Doga/Bitki Kit_OdunYigini
 ```
 
+## Klan Kale Savaşı'nın kalesi (`kale_savas.py`)
+
+Kredi harcamaz: Poly Haven ve ambientCG taramalarından (CC0) surları, kuleleri, avluyu ve tahtı kurar; `savas_kalesi.glb`,
+`savas_kapisi.glb` ve sunucunun yürünmez kutularını (`server/data/savas_kalesi.json`) yazar. Gereken dosyalar betiğin
+başında. Duvarların yeri değişirse `etkinlikler.yaml` → `kale` ölçülerini de değiştir.
+
+```
+python -I kale_savas.py <poly haven klasörü> client-godot/Harita server/data/savas_kalesi.json [önizleme.jpg]
+```
+
 ## Eğrelti (`egrelti_uret.py`)
 
 Kredi harcamaz: Poly Haven `fern_02` modelinden (CC0) `Kit_Egrelti_a/b` ve ortak dokuyu yazar. Gereken dosyalar betiğin başında.

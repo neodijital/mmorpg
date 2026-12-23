@@ -15,7 +15,7 @@ public partial class EventsWindow : GameWindow
     VBoxContainer _list;
     Label _info;
     EventList _last;
-    public Action OnOpenDuel;
+    public Action OnOpenDuel, OnOpenCastle;
 
     public EventsWindow() : base("Etkinlikler", new Vector2(1200, 900))
     {
@@ -114,9 +114,9 @@ public partial class EventsWindow : GameWindow
                     (string.IsNullOrEmpty(e.Info) ? "" : $"\n[color=#e8e6df]{UiKit.EscapeBb(e.Info)}[/color]") +
                     (string.IsNullOrEmpty(e.Description) ? "" : $"\n[color=#8a8e96]{UiKit.EscapeBb(e.Description)}[/color]");
         row.AddChild(text);
-        if (e.Id == "duello")
+        if (e.Id is "duello" or "kale_savasi")
         {
-            var b = SmallButton(row, "Aç", () => OnOpenDuel?.Invoke(), UiTheme.AccentDark);
+            var b = SmallButton(row, "Aç", () => (e.Id == "duello" ? OnOpenDuel : OnOpenCastle)?.Invoke(), UiTheme.AccentDark);
             b.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         }
     }

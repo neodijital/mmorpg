@@ -406,6 +406,7 @@ public partial class QuestTracker : PanelContainer
         if (_since < 0.5) return;
         _since = 0;
         var client = NetworkManager.Instance?.Client;
+        if (client?.InCastle ?? false) { Visible = false; _shown = ""; return; }   // savaşta yol gösterilmez
         var lp = LocalPlayer.Instance;
         var here = lp != null ? GameDB.MapAt(lp.GlobalPosition.X, lp.GlobalPosition.Z) : null;
         var st = client?.Rewards;

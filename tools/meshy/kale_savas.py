@@ -1,9 +1,11 @@
 # Klan Kale Savaşı'nın kalesi (Harita/savas_kalesi.glb), kapı kanatları (Harita/savas_kapisi.glb) ve sunucunun yürünmez
 # kutuları (server/data/savas_kalesi.json). Kredisiz: Poly Haven taramaları (CC0): modular_fort_01, large_castle_door,
-# gothic_statue. Taht ve basamakları burada modellenir.
+# gothic_statue, quatrefoil_jacquard_fabric (dokuma), dark_wood; ambientCG Metal048A (altın). Taht ve basamakları burada
+# modellenir, halının deseni burada çizilir.
 #
 #   python -I kale_savas.py <poly haven klasörü> <client-godot/Harita> <server/data/savas_kalesi.json> [önizleme.jpg]
-#   (pip install bpy; klasörde <ad>/<ad>.gltf, 2k dokular)
+#   (pip install bpy pillow; klasörde <ad>/<ad>.gltf, 2k dokular; taht/ altında 1k: quatrefoil_jacquard_fabric_diff.jpg
+#    ve _nor_gl.jpg, dark_wood_diff.jpg ve _nor_gl.jpg, m/Metal048A_1K-JPG_Color.jpg ve _NormalGL.jpg)
 #
 # Yerleşim (kalenin ortası 0,0; oyun ekseni x doğu, z güney; açı x'ten z'ye): altıgen, köşeleri 60 m'de. Kapılar 90, 210
 # ve 330 derecede, dışarıdaki savaş kuleleri 30, 150 ve 270 derecede 200 m'de, taht ortada, iç avlu 270 derecede.
@@ -153,13 +155,74 @@ avlu = birlestir('IcAvlu', l)
 TRIM = next(m for m in bpy.data.materials if m.name.startswith('modular_fort_01_trim'))
 
 
-def malzeme(ad, renk, metal, puruz):
-    m = bpy.data.materials.new(ad); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']
-    b.inputs['Base Color'].default_value = (*renk, 1); b.inputs['Metallic'].default_value = metal; b.inputs['Roughness'].default_value = puruz
+def dokular():
+    """Tahtın dokuları: koyu kızıl zeminde altın işlemeli halı (kenarda bordür), koyu ceviz, eskimiş altın."""
+    import tempfile
+    from PIL import Image, ImageChops, ImageDraw, ImageFilter
+    d, N, K = tempfile.mkdtemp(), 512, 4
+    ac = lambda ad: Image.open(f'{KAYNAK}/taht/{ad}').convert('RGB').resize((N, N), Image.LANCZOS)
+    ton = lambda im, r: ImageChops.multiply(im, Image.new('RGB', (N, N), r))
+    ince = Image.open(f'{KAYNAK}/taht/quatrefoil_jacquard_fabric_diff.jpg').convert('L').resize((N, N), Image.LANCZOS)
+    ort = sum(ince.getdata()) / (N * N)
+    ince = ince.point(lambda v: max(0, min(255, int(200 + (v - ort) * 9))))          # dokumanın iplikleri
+    m = Image.new('L', (N * K, N * K), 0); c = ImageDraw.Draw(m); B = N * K
+    for x0, x1 in ((0.035, 0.05), (0.13, 0.142)):
+        for a0, a1 in ((x0, x1), (1 - x1, 1 - x0)): c.rectangle((a0 * B, 0, a1 * B, B), fill=255)
+    def baklava(x, y, r, dolu=255): c.polygon([(x, y - r), (x + r, y), (x, y + r), (x - r, y)], fill=dolu)
+    for i in range(12):                                                              # bordürde baklava dizisi
+        for x in (0.09, 0.91): baklava(x * B, (i + 0.5) / 12 * B, 0.022 * B)
+    def cicek(x, y, r):
+        for k in range(8):
+            a = k * math.pi / 4; q = r * (1.0 if k % 2 == 0 else 0.7); w = r * 0.24
+            ux, uy = math.cos(a), math.sin(a)
+            c.polygon([(x, y), (x + ux * q * 0.55 - uy * w, y + uy * q * 0.55 + ux * w), (x + ux * q, y + uy * q), (x + ux * q * 0.55 + uy * w, y + uy * q * 0.55 - ux * w)], fill=255)
+        c.ellipse((x - r * 0.24, y - r * 0.24, x + r * 0.24, y + r * 0.24), fill=0); c.ellipse((x - r * 0.15, y - r * 0.15, x + r * 0.15, y + r * 0.15), fill=255)
+    for y in (0.25, 0.75):                                                           # kafes içinde çiçekler
+        cicek(0.5 * B, y * B, 0.115 * B)
+    for y in (0, 0.5, 1):
+        for x in (0.28, 0.72): cicek(x * B, y * B, 0.062 * B)
+    for y in (0, 0.5):
+        for s0 in (-1, 1):
+            c.line([((0.5 + s0 * 0.33) * B, (y + 0.0) * B), (0.5 * B, (y + 0.02) * B)], fill=0, width=1)
+            c.line([(0.5 * B, (y + 0.03) * B), ((0.5 + s0 * 0.31) * B, (y + 0.25) * B), (0.5 * B, (y + 0.47) * B)], fill=190, width=int(0.007 * B))
+    m = m.resize((N, N), Image.LANCZOS)
+    zemin = ton(Image.merge('RGB', [ince] * 3), (92, 10, 16))
+    kenar = ton(Image.merge('RGB', [ince] * 3), (52, 8, 16))
+    bant = Image.new('L', (N, N), 0); bc = ImageDraw.Draw(bant)
+    for a0, a1 in ((0.05, 0.13), (0.87, 0.95)): bc.rectangle((a0 * N, 0, a1 * N, N), fill=255)
+    zemin.paste(kenar, mask=bant)
+    zemin.paste(ton(Image.merge('RGB', [ince] * 3), (176, 118, 44)), mask=m)
+    zemin.save(f'{d}/taht_hali_diff.png'); ac('quatrefoil_jacquard_fabric_nor_gl.jpg').save(f'{d}/taht_hali_nor.png')
+    ton(ac('dark_wood_diff.jpg'), (165, 140, 120)).save(f'{d}/taht_ahsap_diff.png'); ac('dark_wood_nor_gl.jpg').save(f'{d}/taht_ahsap_nor.png')
+    ton(ac('m/Metal048A_1K-JPG_Color.jpg'), (150, 112, 66)).save(f'{d}/taht_altin_diff.png'); ac('m/Metal048A_1K-JPG_NormalGL.jpg').save(f'{d}/taht_altin_nor.png')
+    return d
+
+
+def malzeme(klasor, ad, metal, puruz):
+    m = bpy.data.materials.new(ad); m.use_nodes = True; t = m.node_tree; b = t.nodes['Principled BSDF']
+    b.inputs['Metallic'].default_value = metal; b.inputs['Roughness'].default_value = puruz
+    r = t.nodes.new('ShaderNodeTexImage'); r.image = bpy.data.images.load(f'{klasor}/{ad}_diff.png'); t.links.new(r.outputs[0], b.inputs['Base Color'])
+    n = t.nodes.new('ShaderNodeTexImage'); n.image = bpy.data.images.load(f'{klasor}/{ad}_nor.png'); n.image.colorspace_settings.name = 'Non-Color'
+    nm = t.nodes.new('ShaderNodeNormalMap'); t.links.new(n.outputs[0], nm.inputs['Color']); t.links.new(nm.outputs[0], b.inputs['Normal'])
     return m
 
 
-ALTIN, KADIFE, AHSAP = malzeme('taht_altin', (0.62, 0.40, 0.13), 0.9, 0.38), malzeme('taht_kadife', (0.17, 0.012, 0.02), 0, 0.85), malzeme('taht_ahsap', (0.075, 0.04, 0.022), 0, 0.55)
+DOKU = dokular()
+ALTIN, KADIFE, AHSAP = malzeme(DOKU, 'taht_altin', 0.85, 0.42), malzeme(DOKU, 'taht_hali', 0, 0.9), malzeme(DOKU, 'taht_ahsap', 0, 0.5)
+
+
+def kutu_uv(o, fn):
+    """Yüzün yönüne göre düz izdüşüm: fn(x, y, z, normal) → (u, v)."""
+    uv = o.data.uv_layers.new(name='UVMap')
+    for p in o.data.polygons:
+        for li in p.loop_indices: uv.data[li].uv = fn(*o.data.vertices[o.data.loops[li].vertex_index].co, p.normal)
+
+
+def olcekli(olcek):
+    def fn(x, y, z, n):
+        if abs(n.z) > 0.6: return x / olcek, y / olcek
+        return ((z / olcek, x / olcek) if abs(n.y) > abs(n.x) else (z / olcek, y / olcek))
+    return fn
 
 
 def orgu(ad, kur, mat, pah=0.0, puruzsuz=False):
@@ -224,7 +287,7 @@ def tepe(bm):
     n = 5
     bm.faces.new(v[:n]); bm.faces.new(v[n:][::-1])
     for i in range(n): bm.faces.new((v[(i + 1) % n], v[i], v[n + i], v[n + (i + 1) % n]))
-o = orgu('tepe', tepe, TRIM, 0.04); tas_uv(o, sira=(0.0, 0.13)); l.append(o)
+o = orgu('tepe', tepe, TRIM, 0.04); tas_uv(o, sira=(0.375, 0.8)); l.append(o)
 # Taht
 T = KZ
 def ahsap(bm):
@@ -234,14 +297,15 @@ def ahsap(bm):
     for s in (-1, 1):
         kutu(bm, s * 0.82 - 0.14, s * 0.82 + 0.14, -0.45, 1.2, T + 0.7, T + 1.22)
         kutu(bm, s * 0.85 - 0.13, s * 0.85 + 0.13, 0.9, 1.3, T + 0.7, T + 3.25)
-o = orgu('taht', ahsap, AHSAP, 0.03); l.append(o)
+o = orgu('taht', ahsap, AHSAP, 0.03); kutu_uv(o, olcekli(0.9)); l.append(o)
 def kumas(bm):
     kutu(bm, -0.66, 0.66, -0.42, 0.95, T + 0.7, T + 0.86)
     kutu(bm, -0.62, 0.62, 0.86, 0.98, T + 0.95, T + 2.65)
     # Tahttan güney kapısına inen halı: basamaklara oturur
     for y0, y1, z in ((-3.78, -0.5, 0.98), (-4.68, -3.72, 0.64), (-5.58, -4.62, 0.32)): kutu(bm, -0.85, 0.85, y0, y1, z - 0.02, z + 0.025)
     for y, z0, z1 in ((-3.8, 0.62, 1.0), (-4.7, 0.3, 0.66), (-5.6, 0.0, 0.34)): kutu(bm, -0.85, 0.85, y - 0.03, y + 0.02, z0, z1)
-o = orgu('kumas', kumas, KADIFE, 0.02); l.append(o)
+o = orgu('kumas', kumas, KADIFE, 0.02)
+kutu_uv(o, lambda x, y, z, n: ((x + 0.85) / 1.7, (y if abs(n.z) > 0.6 else z) / 1.7)); l.append(o)
 def altin(bm):
     for s in (-1, 1):
         kutu(bm, s * 0.82 - 0.17, s * 0.82 + 0.17, -0.5, 1.0, T + 1.2, T + 1.28)
@@ -257,11 +321,13 @@ def altin(bm):
         bmesh.ops.create_cone(bm, cap_ends=True, segments=4, radius1=0.2, radius2=0.015, depth=h, matrix=Matrix.Translation((x, 1.1, T + 2.9 + h / 2)) @ Matrix.Diagonal((1, 0.5, 1, 1)))
     # Arkalıktaki güneş kabartması
     bmesh.ops.create_cone(bm, cap_ends=True, segments=24, radius1=0.55, radius2=0.5, depth=0.12, matrix=Matrix.Translation((0, 1.6, T + 4.45)) @ Matrix.Rotation(math.pi / 2, 4, 'X'))
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=24, radius1=0.36, radius2=0.28, depth=0.1, matrix=Matrix.Translation((0, 1.52, T + 4.45)) @ Matrix.Rotation(math.pi / 2, 4, 'X'))
+    bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=8, radius=0.2, matrix=Matrix.Translation((0, 1.48, T + 4.45)) @ Matrix.Diagonal((1, 0.6, 1, 1)))
     for i in range(12):
         a = i * math.pi / 6; u = 0.42 if i % 2 else 0.62
         bmesh.ops.create_cone(bm, cap_ends=True, segments=4, radius1=0.11, radius2=0.01, depth=u,
             matrix=Matrix.Translation((math.cos(a) * (0.5 + u / 2), 1.62, T + 4.45 + math.sin(a) * (0.5 + u / 2))) @ Matrix.Rotation(math.pi / 2 - a, 4, 'Y') @ Matrix.Diagonal((1, 0.4, 1, 1)))
-o = orgu('altin', altin, ALTIN, 0.0); l.append(o)
+o = orgu('altin', altin, ALTIN, 0.0); kutu_uv(o, olcekli(0.8)); l.append(o)
 for o in l:
     if not o.data.uv_layers: o.data.uv_layers.new(name='UVMap')
     o.data.uv_layers[0].name = 'UVMap'
@@ -279,7 +345,7 @@ heykel = birlestir('Heykel', [parca(hm, Matrix.Diagonal((1.75, 1.75, 1.75, 1)) @
 
 
 def kaide(bm): kutu(bm, -1.35, 1.35, -1.35, 1.35, -0.2, 0.35); kutu(bm, -1.15, 1.15, -1.15, 1.15, 0.3, 1.25); kutu(bm, -1.3, 1.3, -1.3, 1.3, 1.2, 1.42)
-k = orgu('kaide', kaide, TRIM, 0.04); tas_uv(k, sira=(0.375, 0.5))
+k = orgu('kaide', kaide, TRIM, 0.04); tas_uv(k, sira=(0.375, 0.75))
 heykel.data.transform(Matrix.Translation((0, 0, 1.4)))
 heykel.data.uv_layers[0].name = 'UVMap'
 heykel = birlestir('Heykel', [heykel, k])
@@ -373,7 +439,7 @@ with open(KUTU, 'w') as f:
 print('## kutu', len(kutular))
 
 if ONIZLEME:
-    zem = orgu('zem', lambda bm: kutu(bm, -300, 300, -300, 300, -1, 0), malzeme('z', (0.12, 0.1, 0.07), 0, 1))
+    zem = orgu('zem', lambda bm: kutu(bm, -300, 300, -300, 300, -1, 0), TRIM)
     S = bpy.context.scene; w = bpy.data.worlds.new('w'); S.world = w; w.use_nodes = True
     w.node_tree.nodes['Background'].inputs[0].default_value = (.5, .6, .75, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .7
     g = bpy.data.objects.new('s', bpy.data.lights.new('s', 'SUN')); g.data.energy = 4; g.rotation_euler = (0.9, 0.1, 0.6); kol.objects.link(g)

@@ -32,9 +32,9 @@ public partial class KaleSahnesi : Node3D
         Key = "taht_vadisi", RefGround = C("#4c5030"),
         TexA = "grass004.jpg", TexB = "forrest_ground_03.jpg", TexPath = "rocky_trail.jpg", TexPlaza = "cobblestone_square.jpg",
         TexRock = "aerial_rocks_02.jpg", RockTint = new Color(0.76f, 0.73f, 0.66f), RockHeight = 20f,
-        TileA = 5f, TileB = 6f, BAmount = 0.42f, Tint = new Color(0.62f, 0.60f, 0.47f), PathWidth = 6.5f,
-        Saturation = 0.92f, PathBright = 0.82f, PuruzAlt = 0.75f,
-        CimenSerpme = 11f, Count = 1500, Groves = 46, GroveRadius = 26f, GroveShare = 0.72f, Hucre = 64f, KucukOran = 0.7f,
+        TileA = 5f, TileB = 6f, BAmount = 0.42f, Tint = new Color(0.60f, 0.62f, 0.48f), PathWidth = 6.5f,
+        Saturation = 0.92f, PathBright = 0.66f, PuruzAlt = 0.75f,
+        CimenSerpme = 11f, Count = 3600, Groves = 74, GroveRadius = 27f, GroveShare = 0.72f, Hucre = 64f, KucukOran = 0.7f,
         Decors = new[]
         {
             new Nature.Decor(2.6f, 9f, 13f, "Meshy_Koru_a", "Meshy_Koru_b", "Meshy_Koru_c") { Tree = true },
@@ -99,7 +99,8 @@ public partial class KaleSahnesi : Node3D
     {
         _bez.Clear();
         _ahsap = _demir = null;
-        _mangal = null;
+        _mangal = _kazik = null;
+        _yontma = null;
     }
 
     // ---------------------------------------------------------------- kurulum
@@ -211,14 +212,14 @@ public partial class KaleSahnesi : Node3D
 
     static readonly Dictionary<Vector2, PlaneMesh> _bez = new();
 
-    static Mesh Bez(Vector2 boy)
+    internal static Mesh Bez(Vector2 boy)
     {
         if (!_bez.TryGetValue(boy, out var m) || !IsInstanceValid(m))
             _bez[boy] = m = new PlaneMesh { Size = boy, SubdivideWidth = 5, SubdivideDepth = 13, Orientation = PlaneMesh.OrientationEnum.Z, CenterOffset = new Vector3(0, -boy.Y / 2, 0) };
         return m;
     }
 
-    static Material _ahsap, _demir;
+    static Material _ahsap, _demir, _yontma;
     static Material Ahsap => IsInstanceValid(_ahsap) ? _ahsap : _ahsap = new StandardMaterial3D
     {
         AlbedoTexture = GD.Load<Texture2D>("res://Doga/Agac/kabuk.jpg"), AlbedoColor = new Color(0.42f, 0.33f, 0.25f), Roughness = 0.9f, MetallicSpecular = 0.2f,
@@ -229,7 +230,7 @@ public partial class KaleSahnesi : Node3D
     };
 
     /// Sancağın kolu: yatay ağaç, iki ucunda sivri demir. En 1 m; örnek X'te uzatılır.
-    static ArrayMesh Kol()
+    internal static ArrayMesh Kol()
     {
         var st = new SurfaceTool();
         st.Begin(Mesh.PrimitiveType.Triangles);
@@ -247,7 +248,7 @@ public partial class KaleSahnesi : Node3D
     }
 
     /// Yere ya da burca dikilen direk (1 m; örnek Y'de uzatılır) ve tepesindeki demir uç.
-    static ArrayMesh Direk()
+    internal static ArrayMesh Direk()
     {
         var st = new SurfaceTool();
         st.Begin(Mesh.PrimitiveType.Triangles);
@@ -541,6 +542,24 @@ public partial class KaleSahnesi : Node3D
         return _mangal = st.Commit();
     }
 
+    static ArrayMesh _kazik;
+
+    /// Kabuğu soyulmuş, ucu yontulmuş kazık; uçtaki taze yontma açık renk.
+    static ArrayMesh Kazik()
+    {
+        if (IsInstanceValid(_kazik)) return _kazik;
+        var st = new SurfaceTool();
+        st.Begin(Mesh.PrimitiveType.Triangles);
+        st.AppendFrom(new CylinderMesh { TopRadius = 0.13f, BottomRadius = 0.17f, Height = 2.6f, RadialSegments = 8, Rings = 1 }, 0, new Transform3D(Basis.Identity, new Vector3(0, 1.3f, 0)));
+        st.SetMaterial(Ahsap);
+        var m = st.Commit();
+        var uc = new SurfaceTool();
+        uc.Begin(Mesh.PrimitiveType.Triangles);
+        uc.AppendFrom(new CylinderMesh { TopRadius = 0.01f, BottomRadius = 0.13f, Height = 0.75f, RadialSegments = 6, Rings = 1 }, 0, new Transform3D(Basis.Identity, new Vector3(0, 2.97f, 0)));
+        uc.SetMaterial(_yontma = new StandardMaterial3D { AlbedoTexture = GD.Load<Texture2D>("res://Doga/Agac/kabuk.jpg"), AlbedoColor = new Color(0.85f, 0.68f, 0.48f), Roughness = 0.85f, MetallicSpecular = 0.2f });
+        return _kazik = uc.Commit(m);
+    }
+
     void MangalKoy(Obek o, Vector3 yer)
     {
         yer.Y = Yukseklik(yer);
@@ -559,7 +578,7 @@ public partial class KaleSahnesi : Node3D
             var p = a + dogrultu * t;
             p.Y = Yukseklik(p) - 0.35f;
             var bz = new Basis(Vector3.Up, yaw + _r.RandfRange(-0.12f, 0.12f)) * new Basis(Vector3.Right, _r.RandfRange(0.62f, 0.85f));
-            Ekle(o, JungleDekor.Kazik(), new Transform3D(bz.Scaled(Vector3.One * _r.RandfRange(0.7f, 0.95f)), p), true);
+            Ekle(o, Kazik(), new Transform3D(bz.Scaled(Vector3.One * _r.RandfRange(0.7f, 0.95f)), p), true);
         }
     }
 
@@ -634,6 +653,16 @@ public partial class KaleSahnesi : Node3D
                 Koy(y2, _r.Randf() < 0.5f ? "Kit_Fici" : "Kit_SandikEski", Q(x, r), _r.RandfRange(0.9f, 1.2f), _r.RandfRange(0, 360), egik: _r.RandfRange(0, 1) < 0.4f ? 85 : 0);
             foreach (var (x, r) in new[] { (-22f, 82f), (24f, 104f), (-26f, 124f), (21f, 148f), (-20f, 140f), (28f, 84f) })
                 Koy(y2, "Kit_Kutuk", Q(x + _r.RandfRange(-3, 3), r + _r.RandfRange(-3, 3)), _r.RandfRange(1.1f, 1.7f), _r.RandfRange(0, 360));
+            // Surların önünde kayalar ve yanmış ağaçlar: açık alanda göz derinliği tutsun.
+            foreach (int i in new[] { -1, 1 })
+            {
+                foreach (var (x, r, b) in new[] { (17f, 69f, 2.6f), (20.5f, 71f, 1.7f), (34f, 72f, 3.4f), (31f, 96f, 2.2f), (44f, 92f, 4.2f), (47f, 95f, 2.0f), (38f, 118f, 2.8f) })
+                    Koy(y2, "Kit_Granit", Q(i * x + _r.RandfRange(-3, 3), r + _r.RandfRange(-3, 3)), b * _r.RandfRange(0.85f, 1.15f), _r.RandfRange(0, 360), gomulme: 0.18f);
+                foreach (var (x, r) in new[] { (27f, 90f), (41f, 106f), (23f, 128f) })
+                    Koy(y2, "Kit_KuruAgac", Q(i * x + _r.RandfRange(-4, 4), r + _r.RandfRange(-4, 4)), _r.RandfRange(6.5f, 9f), _r.RandfRange(0, 360));
+                for (int k2 = 0; k2 < 7; k2++)
+                    Koy(y2, "Kit_TasYosun", Q(i * _r.RandfRange(12, 46), _r.RandfRange(64, 120)), _r.RandfRange(0.7f, 1.5f), _r.RandfRange(0, 360), false);
+            }
             foreach (int i in new[] { -1, 1 }) MangalKoy(y2, Q(i * 4.9f, 60.6f));
             Bitir("Yol" + k, y2, 190f);
         }

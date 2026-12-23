@@ -278,7 +278,7 @@ public partial class RemoteEntity : Node3D
                 _adRengi = Irk.AdRengi(info.Faction, myFaction);
                 if (Team != 0)
                 {
-                    _adRengi = enemy ? Kale.Renk(Team) : Irk.DostAdi;
+                    _adRengi = enemy ? Kale.Renk(Team) : new Color(0.96f, 0.96f, 0.92f);   // kendi klanın beyaz: klan renklerinden biri mavi
                     if (enemy && Kale.TakimAdi(Team) is { Length: > 0 } klan) DisplayName = klan;
                 }
                 _oyuncu = true;

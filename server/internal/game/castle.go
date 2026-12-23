@@ -628,13 +628,13 @@ func (w *World) castleInfo(p *Player, ev *eventRun, now time.Time) *pb.CastleInf
 
 func castleRules(ev *eventRun) string {
 	k := &ev.cfg.Kale
-	return fmt.Sprintf("Her klan %d kişiyle savaşır, %d yedeği olur. Yalnız kendi klanın dosttur.\n"+
+	return fmt.Sprintf("Kadro: her klan %d kişiyle savaşır, %d yedeği olur. Yalnız kendi klanın dosttur.\n"+
 		"Taht: dairesinde klanın %d saniye tek başına kalırsa sizin olur. Biriniz dairede durduğu sürece dakikada %d puan verir.\n"+
 		"Kuleler: %d saniyede alınır, her biri dakikada %d puan verir; başında beklemek gerekmez.\n"+
 		"Kapılar: vura vura kırılır, her sınıf aynı hızda kırar. Tahtı tutan klan kapılardan geçer.\n"+
-		"Son %d dakikada puanlar iki kat. Ölen %d saniye sonra kampında dirilir (tahtı tutan klan %d saniye, iç avluda).\n"+
-		"Buff parşömeni kullanılmaz; herkese aynı Can ve Defans buff'ı verilir. Ölünce kayıp yoktur.\n"+
-		"Kale bir hafta sizin olur: pazar vergisinin %%%.0f'i kasanızda birikir ve kadroya bölünür.",
+		"Süre: son %d dakikada puanlar iki kat. Ölen %d saniye sonra kampında dirilir (tahtı tutan klan %d saniye, iç avluda).\n"+
+		"Eşitlik: buff parşömeni kullanılmaz; herkese aynı Can ve Defans buff'ı verilir. Ölünce kayıp yoktur.\n"+
+		"Ödül: kale bir hafta sizin olur: pazar vergisinin %%%.0f'i kasanızda birikir ve kadroya bölünür.",
 		k.Asil, k.Yedek, k.TahtSn, k.TahtPuani*60/int64(k.PuanAralikSn), k.KuleSn, k.KulePuani*60/int64(k.PuanAralikSn),
 		k.IkiKatDk, k.DirilmeSn, k.DirilmeIcSn, k.KasaPayi*100)
 }

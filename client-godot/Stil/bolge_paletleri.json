@@ -87,11 +87,11 @@
     "parcacik": [{"tur": "kivilcim", "pay": 0.5}, {"tur": "toz", "pay": 0.3}]
   },
   "11": {
-    "ad": "Taht Vadisi (kale savaşı): gün batımı", "gok_renk": "#ffeedd", "gok_doygunluk": 0.9, "gok_guc": 0.85, "gok_pus": 0.4,
-    "ufuk": "#dcb795", "ortam_alt": "#5c4c3a", "sis": "#b79c88", "sis_yogunluk": 0.0026, "sis_yukseklik": 0.5,
-    "sis_yukseklik_yogunluk": 0.012, "sis_gunes": 0.45, "gunes": "#ffc489", "gunes_guc": 3.7, "gunes_yukseklik": 23,
+    "ad": "Taht Vadisi (kale savaşı): gün batımı", "gok_renk": "#fff3e6", "gok_doygunluk": 0.9, "gok_guc": 0.85, "gok_pus": 0.4,
+    "ufuk": "#d6bfa6", "ortam_alt": "#5c4c3a", "sis": "#aa9c92", "sis_yogunluk": 0.0021, "sis_yukseklik": 0.5,
+    "sis_yukseklik_yogunluk": 0.012, "sis_gunes": 0.45, "gunes": "#ffd0a0", "gunes_guc": 3.7, "gunes_yukseklik": 23,
     "gunes_yon": -38, "doygunluk": 0.92,
-    "cimen": {"renk": "#6f7446", "kuru": "#a89463", "siklik": 0.7, "boy": 0.95},
+    "cimen": {"renk": "#67743f", "kuru": "#a89463", "siklik": 0.7, "boy": 0.95},
     "parcacik": [{"tur": "kivilcim", "pay": 0.35}, {"tur": "toz", "pay": 0.65}]
   }
 }

@@ -96,7 +96,7 @@ public partial class OneriKarti : PanelContainer
     void Yenile()
     {
         var me = Client.Me;
-        if (me == null || me.Dead || Client.InDuel || !GameDB.Ready) { Visible = false; _anahtar = ""; return; }
+        if (me == null || me.Dead || Client.InDuel || Client.InCastle || !GameDB.Ready) { Visible = false; _anahtar = ""; return; }
         if (DahaIyi(out var st, out var yerine))
         {
             string k = $"esya:{st.ItemId}+{st.Plus}";
