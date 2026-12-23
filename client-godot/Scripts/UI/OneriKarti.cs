@@ -211,11 +211,28 @@ public partial class OneriKarti : PanelContainer
 
     // ---------------- Hangi eşya daha iyi ----------------
 
+    /// Eşyanın karaktere yarayan statları: ana stat (takılı silahın istediği; yoksa sınıfınki) ve Dayanıklılık.
+    /// Büyücüye Güç kolyesi önerilmesin.
+    static int Stat(ItemDef it, int plus)
+    {
+        string ana = "";
+        if (Client.Inventory != null)
+            foreach (var e in Client.Inventory.Equipped)
+                if (GameDB.Item(e.ItemId) is { Type: "silah" } w && !string.IsNullOrEmpty(w.ReqStat)) ana = w.ReqStat;
+        if (ana == "")
+            ana = (Client.World?.Character?.Class ?? CharacterClass.ClassNone) switch
+            {
+                CharacterClass.ClassWarrior => "guc", CharacterClass.ClassRogue => "cev", _ => "zeka",
+            };
+        int s = ana switch { "guc" => it.Str, "cev" => it.Dex, "zeka" => it.Int, _ => 0 };
+        return GameDB.AccStat(it, s, plus) + GameDB.AccStat(it, it.Vit, plus);
+    }
+
     static int Puan(ItemDef it, int plus)
     {
         if (it == null) return 0;
         var (a, d) = GameDB.Power(it, plus);
-        int stat = GameDB.AccStat(it, it.Str, plus) + GameDB.AccStat(it, it.Dex, plus) + GameDB.AccStat(it, it.Int, plus) + GameDB.AccStat(it, it.Vit, plus);
+        int stat = Stat(it, plus);
         int direnc = GameDB.AccElem(it, it.FireResist, plus) + GameDB.AccElem(it, it.IceResist, plus) + GameDB.AccElem(it, it.LightningResist, plus) +
                      GameDB.AccDef(it, it.SwordDefense, plus) + GameDB.AccDef(it, it.DaggerDefense, plus);
         return a + d + stat + direnc;
@@ -289,8 +306,7 @@ public partial class OneriKarti : PanelContainer
     {
         var (na, nd) = GameDB.Power(n, np);
         var (oa, od) = GameDB.Power(o, op);
-        return na < oa || nd < od || GameDB.AccStat(n, n.Str, np) < GameDB.AccStat(o, o.Str, op) || GameDB.AccStat(n, n.Dex, np) < GameDB.AccStat(o, o.Dex, op) ||
-               GameDB.AccStat(n, n.Int, np) < GameDB.AccStat(o, o.Int, op) || GameDB.AccStat(n, n.Vit, np) < GameDB.AccStat(o, o.Vit, op);
+        return na < oa || nd < od || Stat(n, np) < Stat(o, op);
     }
 
     static string Fark(ItemDef it, int plus, EquippedItem yerine)
