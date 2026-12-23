@@ -69,6 +69,36 @@ public partial class DevAutomation
         await Bas("Süreyi");
         await Bekle(() => Ust(EquipSlot.EquipCostumeArmor).ExpiresMs - bitis == 7L * 86400_000, "süre 7 gün uzadı");
         await Shot("kostum_takili");
+        // Dünyada: önden, yandan, arkadan ve koşarken (kostümün modeli olan sınıfta görünür; --sinif=2).
+        hud.Inventory.Close();
+        var cam = CameraRig.Instance;
+        (float uzak, float egim, float yon) = (cam.Distance, cam.Pitch, cam.Yaw);
+        cam.Distance = 3.2f; cam.Pitch = 6f;
+        ui.Visible = false;
+        float on = Mathf.RadToDeg(LocalPlayer.Instance.Rotation.Y);
+        foreach (var (aci, ad) in new[] { (0f, "on"), (-40f, "capraz"), (180f, "arka") })
+        {
+            cam.Yaw = on + aci;
+            await Wait(1.0);
+            await Shot("kostum_dunya_" + ad);
+        }
+        cam.Distance = 5f;
+        var hedef = new Node3D();
+        AddChild(hedef);
+        hedef.GlobalPosition = LocalPlayer.Instance.GlobalPosition + new Vector3(14, 0, 0);
+        LocalPlayer.Instance.AutoTarget = hedef;
+        for (int i = 0; i < 4; i++)
+        {
+            await Wait(0.35);
+            cam.Yaw = Mathf.RadToDeg(LocalPlayer.Instance.Rotation.Y) + 90f;
+            await Shot("kostum_kosu_" + i);
+        }
+        LocalPlayer.Instance.AutoTarget = null;
+        hedef.QueueFree();
+        ui.Visible = true;
+        cam.Distance = uzak; cam.Pitch = egim; cam.Yaw = yon;
+        hud.Inventory.Open();
+        await Wait(0.8);
         foreach (var n in ui.FindChildren("*", "Button", true, false))
             if (n is ItemSlot { Group: "takili" } s && s.IsVisibleInTree() && s.Index == (int)EquipSlot.EquipCostumeArmor)
             {

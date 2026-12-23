@@ -14,6 +14,7 @@ uniform float gok_guc = 1.0;           // metal olmayan yerin göğü yansıtmas
 uniform float metal_guc = 0.85;       // tam metal (1.0) yalnız yansıma gösterir; biraz kendi rengi kalsın
 uniform float ao_guc = 0.75;         // plaka altı ve oyukların koyuluğu (haritasında AO olmayan modeli etkilemez)
 uniform vec3 emission_color : source_color = vec3(0.0);
+uniform float mucevher_guc = 0.0;      // mor taşların kendi ışığı (Warie kostümü; Stil.MucevherIsigi), 0: yok
 uniform vec3 ton : source_color = vec3(1.0);   // ek renk tonu (PvP'de ırk rengi)
 uniform float ton_guc = 0.0;
 
@@ -44,4 +45,9 @@ void fragment() {
 		ALBEDO *= 1.0 - 0.3 * orm.b * metal_guc;   // yansıma yokken gümüş bembeyaz görünmesin
 	}
 	EMISSION = emission_color;
+	if (mucevher_guc > 0.0) {
+		vec3 t = texture(albedo_tex, UV).rgb;
+		float mor = smoothstep(0.06, 0.2, (min(t.r, t.b) - t.g) / max(t.b, 0.01)) * smoothstep(0.08, 0.25, t.b);
+		EMISSION += t * vec3(1.2, 0.5, 1.5) * mor * mucevher_guc * (0.75 + 0.25 * sin(TIME * 2.2));   // yavaş nabız
+	}
 }

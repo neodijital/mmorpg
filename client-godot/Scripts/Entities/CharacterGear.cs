@@ -84,6 +84,7 @@ public partial class CharacterView
         { "kask_demir_kubbe", (0.06f, 0.085f, -0.10f) },
         { "kask_alev_tuyu", (0.045f, 0.085f, -0.05f) },
         { "kask_kul_cadisi", (0.01f, 0.1f, -0.03f) },
+        { "kask_warie", (0.03f, 0.085f, -0.15f) }, // açık yüzlü, yanakları kapalı
     };
 
     /// Örtülen uzuv: üst kemik (baldır/önkol), alt kemikler (ayak ve parmak / el) ve üst kemikte örtünün başladığı yer
