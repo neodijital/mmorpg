@@ -141,6 +141,8 @@ public partial class OneriKarti : PanelContainer
     const float BinekYolu = 45f;
     /// Sunucu dövüşten hemen sonra bindirmez (binekler.yaml → dovus_sonrasi_sn 5); o kadar önerme.
     const double DovusSonrasi = 5.5;
+    /// Avdan yalnız takı ya da zırh için geri çağırmaya değecek Gold.
+    const long BolGold = 2000;
     double _sonDovus = -100;
     static double Simdi => Time.GetTicksMsec() / 1000.0;
 
@@ -174,7 +176,7 @@ public partial class OneriKarti : PanelContainer
         // Şehir turu ve ilk ödül bölünmesin: 3. seviyeden sonra. Şehir dışındayken yalnız silah için ya da
         // Gold bolken geri çağırılır; bir seviyede bir kez.
         if (me.Level >= 3 && (Client.Rewards?.LoginClaimed ?? false) && inv != null && inv.Items.Count < inv.Size && OtoYuruyus.YakinTuccar(silahli: true) != null && !(PlayerCombat.Instance?.NearNpc("tuccar") ?? false) &&
-            DukkandaIyi(inv, me.Gold, _alKapali == me.Level, sehirde ? 1 : 3, out var eski) is { } al)
+            DukkandaIyi(inv, me.Gold, _alKapali == me.Level || (!sehirde && me.Gold < BolGold), sehirde ? 1 : 3, out var eski) is { } al)
         {
             string id = al.Id;
             if (Goster("al:" + id, $"Tüccarda: {al.Name}", Fark(al, 0, eski), "Git", () => { ShopWindow.Onerilen = id; y.TuccaraGit(silahli: true); })) return true;
