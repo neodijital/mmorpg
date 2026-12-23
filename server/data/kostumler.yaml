@@ -3,8 +3,8 @@
 # devam eder. Yükseltilmez, aşınmaz.
 # - Çantadaki kostüm eşyası (tur: kostum) takılırken oyuncu TEK bonus seçer: atak, defans ya da can; süre o an başlar ve
 #   bonus sonradan değişmez. Aynı parça süresi dolmadan yeniden kullanılırsa süreye eklenir (bonus aynı kalır).
-# - can ve defans en üst seviyedeki değerdir, karakterin seviyesiyle orantılı büyür (30. seviyede yarısı). atak bir
-#   orandır (0.02 = saldırı +%2: normal vuruş, fiziksel skill ve büyü; şifa gücünü artırmaz), her seviyede aynıdır.
+# - Bonuslar her seviyede ve her sınıfta aynıdır (Yavuz kararı 23.12.2026). atak bir orandır (0.02 = saldırı +%2: normal
+#   vuruş, fiziksel skill ve büyü; şifa gücünü artırmaz).
 # - Düello Sezonu'nda sayılmaz (herkes turnuva değerleriyle dövüşür).
 # - model: client-godot/Giyim/<model>_<sınıf>_<ırk>.glb. Model yoksa altındaki gerçek zırh görünür.
 

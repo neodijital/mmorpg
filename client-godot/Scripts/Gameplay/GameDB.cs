@@ -466,19 +466,13 @@ public static class GameDB
     /// Seçilebilen bonuslar, düğme sırasıyla.
     public static readonly string[] CostumeBonuses = { "can", "defans", "atak" };
 
-    /// "Can +200": bonusun bu karakterin seviyesindeki değeri (can ve defans seviyeyle orantılı).
+    /// "Can +200": bonusun yazısı (her seviyede aynı).
     public static string CostumeBonusText(CostumeDef c, string bonus)
     {
-        int Olcek(int v)
-        {
-            int lv = Me.Level;
-            return lv <= 0 || c.FullLevel <= 0 || lv >= c.FullLevel ? v
-                : (int)System.Math.Round(v * (double)lv / c.FullLevel, System.MidpointRounding.AwayFromZero);
-        }
         return bonus switch
         {
-            "can" => $"Can +{Olcek(c.Hp)}",
-            "defans" => $"Defans +{Olcek(c.Armor)}",
+            "can" => $"Can +{c.Hp}",
+            "defans" => $"Defans +{c.Armor}",
             "atak" => $"Atak +%{(c.AttackPermille / 10f).ToString("0.#", new System.Globalization.CultureInfo("tr-TR"))}",
             _ => "",
         };

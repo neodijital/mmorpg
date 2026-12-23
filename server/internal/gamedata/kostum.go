@@ -1,9 +1,6 @@
 package gamedata
 
-import (
-	"math"
-	"slices"
-)
+import "slices"
 
 // kostumler.yaml: süreli kostüm seti (Warie; Yavuz isteği 23.12.2026). Açıklamalar dosyanın kendisinde.
 
@@ -31,14 +28,6 @@ type CostumePiece struct {
 	Can    int32   `yaml:"can"`
 	Defans int32   `yaml:"defans"`
 	Atak   float64 `yaml:"atak"`
-}
-
-// Scaled: en üst seviyedeki değerin (can, defans) bu seviyedeki karşılığı.
-func (c *CostumePiece) Scaled(v, level, maxLevel int32) int32 {
-	if maxLevel <= 0 || level >= maxLevel {
-		return v
-	}
-	return int32(math.Round(float64(v) * float64(level) / float64(maxLevel)))
 }
 
 // CostumeItem: çantadaki kostüm eşyası.
