@@ -64,6 +64,8 @@ public partial class NpcView : Node3D
             AddChild(_model);
             Stil.Uygula(_model, Stil.Tur.Npc);
             FitHeight();
+            // Kale modelinin taşı burada yükseklik haritasından bir karış yukarıda: ayakları taşa gömülüyordu.
+            if (TypeId == "bankaci") _model.Position += new Vector3(0, 0.17f, 0);
             SetupAnimations();
         }
         else

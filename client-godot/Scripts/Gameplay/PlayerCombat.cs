@@ -443,7 +443,7 @@ public partial class PlayerCombat : Node
         var p = me.GlobalPosition;
         var t = Target;
         if (!Hostile(t) || !InRange(t, sk.Range)) t = NearestEnemy(sk.Range);
-        if (t != null && InRange(t, sk.Range)) AimPoint = t.GlobalPosition;
+        if (t != null && InRange(t, sk.Range)) AimPoint = t.SunucuYeri;
         else
         {
             var fwd = Vector3.Forward;

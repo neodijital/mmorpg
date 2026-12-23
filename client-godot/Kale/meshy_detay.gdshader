@@ -131,6 +131,6 @@ void fragment() {
 	}
 	ALBEDO = stil_renk(col);
 	ROUGHNESS = 0.88;
-	SPECULAR = 0.3;
+	SPECULAR = mix(0.3, 0.08, yer);   // alçak güneşe karşı meydanın taşı beyaza yanıyordu
 	NORMAL = normalize((VIEW_MATRIX * vec4(N, 0.0)).xyz);
 }

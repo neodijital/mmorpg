@@ -793,7 +793,7 @@ public partial class MonsterView : Node3D
         if (_donuk) { _donuk = false; if (_anim != null && !_dead) _anim.Play(); }
         _itki *= Mathf.Exp(-11f * dt);
         _t += dt;
-        bool moving = (DemoWalk || GetParent() is RemoteEntity re && re.Moving) && !_dead;
+        bool moving = (DemoWalk || GetParent() is RemoteEntity re && (re.Moving || re.Kayiyor)) && !_dead;
         _walk = Mathf.MoveToward(_walk, moving ? 1f : 0f, dt * 5f);
         if (_anim != null && !_dead && _t >= _actionUntil)
         {

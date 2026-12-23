@@ -75,6 +75,40 @@ public partial class RemoteEntity : Node3D
     Vector3 _duzeltme;
     bool _tahminde;
 
+    // Kalabalıkta canavarların iç içe girmemesi için görünen yerin kayması (YaratikYeri hesaplar; sunucudaki yer değişmez).
+    Vector2 _kaymaHedef;
+    float _kaymaAci, _kaymaAciHedef;
+    /// Şu an çizilen kayma (x, z).
+    public Vector2 Kayma { get; private set; }
+    public Vector2 KaymaIstenen => _kaymaHedef;
+    /// Kayarken adım atsın (MonsterView yürüme klibi).
+    public bool Kayiyor { get; private set; }
+    /// Sunucunun bildiği yer: alan büyüsü nişanı ve kayma hesabı bununla.
+    public Vector3 SunucuYeri => Position - new Vector3(Kayma.X, 0, Kayma.Y);
+
+    public void KaymaHedefi(Vector2 kayma, float aci)
+    {
+        if (kayma.LengthSquared() < 0.0025f) { kayma = Vector2.Zero; aci = 0f; }
+        if (kayma.DistanceSquaredTo(_kaymaHedef) < 1e-6f && Mathf.Abs(aci - _kaymaAciHedef) < 1e-3f) return;
+        _kaymaHedef = kayma;
+        _kaymaAciHedef = aci;
+        SetProcess(true);
+    }
+
+    /// Kaymayı hedefine yaklaştırır; oturduysa true.
+    bool KaymaIsle(float dt)
+    {
+        if (Kayma == _kaymaHedef && _kaymaAci == _kaymaAciHedef) { Kayiyor = false; return true; }
+        var once = Kayma;
+        float k = 1f - Mathf.Exp(-5f * dt);
+        Kayma = Kayma.MoveToward(Kayma.Lerp(_kaymaHedef, k), 3f * dt);   // yan adım, ışınlanma değil
+        _kaymaAci = Mathf.LerpAngle(_kaymaAci, _kaymaAciHedef, k);
+        Kayiyor = dt > 0 && Kayma.DistanceTo(once) > 0.5f * dt;
+        if (Kayma.DistanceSquaredTo(_kaymaHedef) < 1e-5f && Mathf.Abs(Mathf.AngleDifference(_kaymaAci, _kaymaAciHedef)) < 2e-3f)
+            (Kayma, _kaymaAci) = (_kaymaHedef, _kaymaAciHedef);
+        return false;
+    }
+
     public override void _EnterTree()
     {
         if (Tag != null) return;
@@ -141,7 +175,7 @@ public partial class RemoteEntity : Node3D
         {
             _sayi = 0;
             _duzeltme = Vector3.Zero;
-            Position = _target;
+            Position = _target; Kayma = Vector2.Zero;
             Rotation = new Vector3(0, _targetYaw, 0);
         }
         TampanaEkle(tick == 0 ? AgSaati.SonTick : tick, info.Position.X, info.Position.Z, _targetYaw, info.Moving);
@@ -284,7 +318,7 @@ public partial class RemoteEntity : Node3D
                 _sayi = 0;
                 _duzeltme = Vector3.Zero;
                 _tahminde = false;
-                Position = _target;
+                Position = _target; Kayma = Vector2.Zero;
                 Rotation = new Vector3(0, _targetYaw, 0);
                 Moving = moving;
             }
@@ -324,7 +358,7 @@ public partial class RemoteEntity : Node3D
             // (görüntü geri sekmesin).
             _tahminde = false;
             var ham = Ornekle(AgSaati.CizimTick, out _, out _, out _);
-            _duzeltme = new Vector3(Position.X - ham.X, 0, Position.Z - ham.Z);
+            _duzeltme = new Vector3(Position.X - Kayma.X - ham.X, 0, Position.Z - Kayma.Y - ham.Z);
             if (_duzeltme.LengthSquared() > AtlamaKaresi) _duzeltme = Vector3.Zero;
         }
     }
@@ -451,13 +485,15 @@ public partial class RemoteEntity : Node3D
         _duzeltme *= sondur;
         if (_duzeltme.LengthSquared() < 1e-6f) _duzeltme = Vector3.Zero;
         p += _duzeltme;
+        bool oturdu = KaymaIsle((float)delta);
+        p += new Vector3(Kayma.X, 0, Kayma.Y);
         p.Y = WorldBuilder.GroundHeight(p.X, p.Z);   // arazi sonradan hazır olabilir
         Position = p;
-        Rotation = new Vector3(0, yaw, 0);
+        Rotation = new Vector3(0, yaw + _kaymaAci, 0);
         // Hedefe vardı: duran varlık her karede arazi yüksekliği hesaplamasın. Yeni konum (SetTarget) ya da yeni
         // arazi (WorldView.Uyandir) gelince yeniden açılır.
         // İleri tahminde durduysa _tahminde açık kalır: sonraki örnek gelince geri sekme yumuşatılır.
-        if (bitti && _duzeltme == Vector3.Zero) SetProcess(false);
+        if (bitti && oturdu && _duzeltme == Vector3.Zero) SetProcess(false);
     }
 
     /// 0.101.0'a kadarki yol: son konuma üstel yumuşatma (ölçümde karşılaştırma için --eski-yumusatma).

@@ -27,23 +27,10 @@ Modelin içinde `AnimationPlayer` varsa `MonsterView` hareketleri onunla oynatı
 paketlerin farklı animasyon adları `MonsterView.AnimAdlari` tablosuyla eşlenir. Animasyonu olmayan modeller eskisi gibi
 kodla oynar. Görmek için `--oto-test --canavarlar3`.
 
-| Dosya | Kaynak | Lisans | İndirme | Kullanan canavarlar |
-|---|---|---|---|---|
-| `kaykit/iskelet_minion.glb` | KayKit Character Pack: Skeletons 1.0, Skeleton_Minion — Kay Lousberg, https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0 (commit 15b62b9) | CC0 1.0 (`kaykit/LICENSE.txt`) | 17.12.2026 | Hortlak (gulyabani, yeşile çalan) |
-| `kaykit/iskelet_rogue.glb` | aynı paket, Skeleton_Rogue | CC0 1.0 | 17.12.2026 | Ocak Hortlağı (köz tonlu) |
-| `kaykit/iskelet_warrior.glb` | aynı paket, Skeleton_Warrior | CC0 1.0 | 17.12.2026 | Lanetli Ustabaşı (boss) |
-| `quaternius/yarasa.fbx` | Quaternius "LowPoly Animated Monsters", Bat — OpenGameArt kopyası: https://github.com/zuujis-cc0/opengameart-quaternius-3d-art (`lowpoly-animated-monsters`), asıl sayfa https://opengameart.org/content/lowpoly-animated-monsters | CC0 1.0 (`quaternius/License.txt`) | 17.12.2026 | Kül Yarasası (küle çalan) |
-| `quaternius/ejder.fbx` | aynı paket, Dragon | CC0 1.0 | 17.12.2026 | Ejder Yavrusu (kızıla çalan) |
-| `quaternius/kurt.glb` (kaynak `kurt.fbx`, `tools/canavar-modelleri/kurt_glb.py` ile çevrildi) | Quaternius "Animated Animales Low Poly" (Animal Pack Vol.2), Wolf — aynı arşiv (`animated-animales-low-poly`), asıl sayfa https://opengameart.org/content/animated-animales-low-poly | CC0 1.0 (arşivin `LICENSE` dosyası) | 17.12.2026 | Sinsi Tilki (küçük, turuncuya boyalı; paketteki tilki animasyonsuz ve yan yatık olduğu için) |
-| `res://Karakterler/Kaynak/Rogue.fbx` (zaten projede) | Quaternius RPG Characters, Rogue | CC0 1.0 (`Karakterler/Kaynak/License.txt`) | — | Haydut Çırağı, Haydut Reisi (yana geniş, altın tonlu) |
+0.164.0'da KayKit ve Quaternius modelleri (iskeletler, yarasa, ejder, kurt, Rogue haydut) oyundan çıkarıldı; yerlerine bu belgenin
+sonundaki Tripo modelleri geldi. Eski dosyalar git geçmişinde.
 
-Lisans sayfası indirmeden önce okundu: paketin `LICENSE.txt` dosyası "Creative Commons Zero, CC0 … free to use in personal,
-educational and commercial projects" diyor (atıf zorunlu değil; yine de Teşekkürler ekranında anılıyor).
-Hazırlama (`tools/canavar-modelleri/glb_kirp.py`): paketin 70+ animasyonundan yalnız Idle, Walking_A, Running_A,
-1H_Melee_Attack_Chop, Unarmed_Melee_Attack_Punch_A, Hit_A, Death_A tutuldu; 1024 px doku 512 px'e indirildi.
-Üçgen: ~5,3 bin (sınır 8 bin), dosya 0,6 MB.
-
-## En çok görülen 10 canavar (bölgelerdeki doğma noktası sayısına göre)
+## En çok görülen 10 canavar (bölgelerdeki doğma noktası sayısına göre; 17.12.2026 durumu)
 
 | # | Canavar | Doğma noktası | Model | Hareket |
 |---|---|---|---|---|
