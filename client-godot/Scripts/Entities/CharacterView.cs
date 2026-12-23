@@ -113,6 +113,13 @@ public partial class CharacterView : Node3D
                 AnimWalkSpeed = st.walk;
                 AnimRunSpeed = st.run;
             }
+            if (Cusseli)
+            {
+                Model.Scale *= CusseBoy;
+                NameTagHeight *= CusseBoy;
+                AnimWalkSpeed *= CusseBoy;
+                AnimRunSpeed *= CusseBoy;
+            }
         }
         else if (LoadFirst(BaseDir + BaseModel(cls, IsElf)) is PackedScene built)
         {

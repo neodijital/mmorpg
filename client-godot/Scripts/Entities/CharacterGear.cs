@@ -130,6 +130,8 @@ public partial class CharacterView
         if (_gearSkel == null) return;
         CollectBodyMeshes(Model);
         _sockets = MeasureSockets();
+        CusseKur(_gearSkel);
+        foreach (var m in _bodyMeshes) CusseUygula(m, true);
         ApplyGear();
     }
 
@@ -614,6 +616,7 @@ public partial class CharacterView
                 _gearSkel.AddChild(mi);
                 mi.Transform = xf;
                 mi.Skeleton = mi.GetPathTo(_gearSkel);
+                CusseUygula(mi, true);
                 IncEldiven.Uygula(mi);   // eldiveni modellenmemiş tam zırhta çıplak ele ince siyah eldiven
                 Stil.Uygula(mi, Stil.Tur.Karakter);
                 piece.Nodes.Add(mi);
@@ -653,6 +656,7 @@ public partial class CharacterView
                 _gearSkel.AddChild(mi);
                 mi.Transform = RelativeTo(_gearBody, _gearSkel);
                 mi.Skeleton = mi.GetPathTo(_gearSkel);
+                CusseUygula(mi, false);
                 Stil.Uygula(mi, Stil.Tur.Karakter);
                 mi.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
                 mi.SetMeta(UstuneMeta, true);
@@ -671,7 +675,7 @@ public partial class CharacterView
             // Çiftlerde ilk soket sol taraftır: model aynalanır (sağ el/ayak için yapılmış model sola da uysun).
             var local = new Transform3D(Basis.Identity.Scaled(Vector3.One * fit.Item2), fit.Item1);
             if (socks.Count == 2 && i == 0) local = new Transform3D(Basis.Identity.Scaled(new Vector3(-1, 1, 1)), Vector3.Zero) * local;
-            node.Transform = s.Bind * s.Mesh * local;
+            node.Transform = CusseOf(s.Bone) * s.Bind * s.Mesh * local;
             if (slot == EquipSlot.EquipHelmet && KapaliKask.TryGetValue(model, out var ko))
                 piece.Bas = new BasOrtu(model, (s.Mesh * local).AffineInverse(), ko.ust, ko.yan, ko.alt);
             att.AddChild(node);

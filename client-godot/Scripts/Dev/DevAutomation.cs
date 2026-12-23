@@ -143,6 +143,9 @@ public partial class DevAutomation : Node
         {
             if (a == "--karakterler") { await CharacterLineup(); return; }
             if (a == "--giyim-soket") { await GearSocketLineup(); return; }
+            if (a == "--cusse") { await CusseTest(); return; }   // CusseTest.cs
+            // --cusse-yok: Savaşçı iri yapısı olmadan (önce/sonra karşılaştırması)
+            if (a == "--cusse-yok") CharacterView.DevCusseKapali = true;
             // --giyim-vitrin=[sinif:cevik,]kask:model,zirh:model,eldiven:model,cizme:model (Giyim/<model>.glb, sunucusuz)
             if (a.StartsWith("--giyim-vitrin=")) { await GearSetLineup(a.Substring(15)); return; }
             if (a == "--canavarlar") { await MonsterLineup(false); return; }
