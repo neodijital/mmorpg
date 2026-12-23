@@ -561,8 +561,6 @@ public static partial class ElementFx
         };
     }
 
-    static float Yer(float x, float z) => WorldBuilder.GroundHeight(x, z);
-
     /// Alev Yağmuru: dairenin üstünden 1,3 sn yağan ateş çizgileri, yerde köz.
     static void AlevYagmuru(Node parent, Vector3 m, float r)
     {
@@ -682,7 +680,7 @@ public static partial class ElementFx
             float boy = 1.3f + (i % 3) * 0.35f;
             var d = Diken(Vector3.Zero, boy, a);
             o.AddChild(d);
-            float y = Yer(x, z) - m.Y;
+            float y = GroundDisc.YerDuz(m, x, z) - m.Y;
             d.Position = new Vector3(x - m.X, y - boy * 0.08f, z - m.Z);
             dikenler.Add((d, y - boy * 0.08f, boy));
         }

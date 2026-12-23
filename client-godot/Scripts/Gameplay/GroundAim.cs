@@ -181,6 +181,26 @@ void fragment() {
         Rebuild();
     }
 
+    /// Duvarın üstü de arazi yüksekliğine sayılır: ani yükselişte halka duvara tırmanmaz, dibinde düz kalır.
+    /// Basamak ve yamaç geçer. Yükseliş geçerliyse yer, değilse float.MinValue.
+    static float Tirmanma(float son, float yer, float adim) => yer - son > 0.03f + 0.9f * adim ? float.MinValue : yer;
+
+    /// (x, z) noktasının yüksekliği; merkezle arasında duvar varsa duvarın dibi.
+    public static float YerDuz(Vector3 merkez, float x, float z)
+    {
+        var d = new Vector2(x - merkez.X, z - merkez.Z);
+        float boy = d.Length();
+        int n = Mathf.Max(1, Mathf.CeilToInt(boy / 0.4f));
+        float son = WorldBuilder.GroundHeight(merkez.X, merkez.Z), sonK = 0f;
+        for (int i = 1; i <= n; i++)
+        {
+            float k = (float)i / n;
+            float y = Tirmanma(son, WorldBuilder.GroundHeight(merkez.X + d.X * k, merkez.Z + d.Y * k), (k - sonK) * boy);
+            if (y > float.MinValue) (son, sonK) = (y, k);
+        }
+        return son;
+    }
+
     void Rebuild()
     {
         if (_mesh == null || float.IsNaN(_center.X) || _radius <= 0) return;
@@ -190,6 +210,9 @@ void fragment() {
         float cy = Mathf.Max(_center.Y - 50f, WorldBuilder.GroundHeight(_center.X, _center.Z));
         verts[0] = new Vector3(_center.X, cy + Lift, _center.Z);
         uvs[0] = new Vector2(0.5f, 0.5f);
+        // Her ışının son geçerli noktası: x merkeze uzaklık, y yükseklik.
+        var kenar = new Vector2[Segments];
+        System.Array.Fill(kenar, new Vector2(0f, cy));
         // Halkalar dışa doğru sıklaşsın: kenar çizgisi düzgün dursun.
         for (int ri = 0; ri <= Rings; ri++)
         {
@@ -201,7 +224,10 @@ void fragment() {
                 var off = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * f;
                 float x = _center.X + off.X * _radius, z = _center.Z + off.Y * _radius;
                 int i = 1 + ri * Segments + si;
-                verts[i] = new Vector3(x, WorldBuilder.GroundHeight(x, z) + Lift, z);
+                float yatay = f * _radius;
+                float y = Tirmanma(kenar[si].Y, WorldBuilder.GroundHeight(x, z), yatay - kenar[si].X);
+                if (y > float.MinValue) kenar[si] = new Vector2(yatay, y);
+                verts[i] = new Vector3(x, kenar[si].Y + Lift, z);
                 uvs[i] = new Vector2(0.5f + off.X * 0.5f, 0.5f + off.Y * 0.5f);
             }
         }

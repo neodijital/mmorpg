@@ -17,8 +17,10 @@ varying float arka;
 void vertex() {
 	yer = normalize(VERTEX);
 	arka = max(yer.z, 0.0);
-	float n = ef_gurultu(yer * 2.4 + vec3(tohum, TIME * 2.0, tohum));
-	VERTEX *= 0.82 + 0.36 * n;
+	// İki ölçek ve küçük oynama: tek büyük ölçekte küre köşeli bir kutuya benziyordu.
+	vec3 q = yer * 2.4 + vec3(tohum, TIME * 2.0, tohum);
+	float n = ef_gurultu(q) * 0.55 + ef_gurultu(q.yzx * 1.9 + yer.zxy) * 0.45;
+	VERTEX *= 0.88 + 0.24 * n;
 	VERTEX.xy *= 1.0 - 0.55 * arka * arka * step(0.001, kuyruk);
 	VERTEX.z += arka * arka * kuyruk;
 }
