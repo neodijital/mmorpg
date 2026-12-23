@@ -11361,7 +11361,7 @@ type HireInfo struct {
 	Max           int32                  `protobuf:"varint,3,opt,name=max,proto3" json:"max,omitempty"`
 	Price         int64                  `protobuf:"varint,4,opt,name=price,proto3" json:"price,omitempty"` // bir botun şu anki seviyedeki fiyatı
 	Hours         int32                  `protobuf:"varint,5,opt,name=hours,proto3" json:"hours,omitempty"`
-	MaxLevel      int32                  `protobuf:"varint,6,opt,name=max_level,json=maxLevel,proto3" json:"max_level,omitempty"`                // bu seviyeden sonra kiralanamaz (0: sınır yok)
+	MaxLevel      int32                  `protobuf:"varint,6,opt,name=max_level,json=maxLevel,proto3" json:"max_level,omitempty"`                // botun seviyesi bunu geçmez (0: sınır yok)
 	Blocked       string                 `protobuf:"bytes,7,opt,name=blocked,proto3" json:"blocked,omitempty"`                                   // şu an kiralanamıyorsa nedeni
 	Away          string                 `protobuf:"bytes,8,opt,name=away,proto3" json:"away,omitempty"`                                         // botlar şu an gelemiyorsa nedeni (parti, savaş, etkinlik)
 	ReturnSeconds int32                  `protobuf:"varint,9,opt,name=return_seconds,json=returnSeconds,proto3" json:"return_seconds,omitempty"` // ölen bot bu kadar saniyede döner

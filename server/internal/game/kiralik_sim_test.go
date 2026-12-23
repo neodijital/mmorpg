@@ -40,7 +40,6 @@ type hireOwner struct {
 func hireSimWorld(t *testing.T, o hireOwner, kinds []string) (*World, *Player, *testBot, func()) {
 	w := testWorld()
 	w.rng = rand.New(rand.NewPCG(o.tohum, 7))
-	w.data.Genel.Kiralik.EnFazlaSeviye = 0 // sınırın üstünü de ölçebilelim
 	if v := strings.Split(os.Getenv("KIRALIK_SIM_CARPAN"), ","); len(v) == 3 {
 		k := &w.data.Genel.Kiralik
 		k.SaldiriCarpani, _ = strconv.ParseFloat(v[0], 64)

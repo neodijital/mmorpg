@@ -101,8 +101,6 @@ func (w *World) hireBlocked(p *Player) string {
 	switch {
 	case p.Dead:
 		return "Ölüyken kiralanamaz."
-	case k.EnFazlaSeviye > 0 && p.Level > k.EnFazlaSeviye && !p.gm: // GM her seviyede deneyebilir
-		return fmt.Sprintf("Parti üyesi yalnız %d. seviyeye kadar kiralanır.", k.EnFazlaSeviye)
 	case len(p.progress.Kiralik) >= k.EnFazla:
 		return fmt.Sprintf("En fazla %d üye kiralayabilirsin.", k.EnFazla)
 	}
@@ -121,7 +119,7 @@ func (w *World) handleHire(p *Player, req *pb.HireRequest) {
 		return
 	}
 	k := w.hireCfg()
-	price := k.Price(p.Level, w.data.MaxLevel)
+	price := k.Price(k.BotLevel(p.Level), w.data.MaxLevel)
 	if p.gold < price {
 		w.sendError(p, pb.ResultCode_ERR_NOT_ENOUGH_GOLD, "yeterli Gold yok")
 		return
@@ -175,8 +173,8 @@ func (w *World) sendHireInfo(p *Player) {
 		return
 	}
 	k := w.hireCfg()
-	msg := &pb.HireInfo{Max: int32(k.EnFazla), Price: k.Price(p.Level, w.data.MaxLevel), Hours: int32(k.SureSaat),
-		MaxLevel: k.EnFazlaSeviye, Blocked: w.hireBlocked(p), Away: w.hireAway(p), ReturnSeconds: int32(k.DonusSn)}
+	msg := &pb.HireInfo{Max: int32(k.EnFazla), Price: k.Price(k.BotLevel(p.Level), w.data.MaxLevel), Hours: int32(k.SureSaat),
+		MaxLevel: k.BotEnFazlaSv, Blocked: w.hireBlocked(p), Away: w.hireAway(p), ReturnSeconds: int32(k.DonusSn)}
 	for _, h := range hireKinds {
 		msg.Offers = append(msg.Offers, &pb.HireOffer{Kind: h.kod, Name: h.ad, Class: h.build.class, Description: h.aciklama})
 	}
@@ -284,8 +282,8 @@ func (w *World) updateHiresOf(p *Player, now time.Time) {
 				b.hpDirty = true
 				w.placeHire(b, p)
 			}
-		case b.Level != p.Level: // oyuncu seviye atladı
-			b.Level = p.Level
+		case b.Level != w.hireCfg().BotLevel(p.Level): // oyuncu seviye atladı
+			b.Level = w.hireCfg().BotLevel(p.Level)
 			w.outfitBot(b, b.Level, 0)
 			w.recalc(b)
 			b.HP, b.lookDirty, b.hpDirty = b.MaxHP, true, true
@@ -302,11 +300,12 @@ func (w *World) spawnHire(c *hire, kind *hireKind) {
 	}
 	id := -int64(w.nextID) // gerçek karakterlerle (pozitif numaralar) karışmaz
 	name := "Kiralık " + kind.ad
+	lvl := w.hireCfg().BotLevel(o.Level)
 	p := &Player{
-		Entity: Entity{ID: w.nextID, Kind: KindPlayer, Name: name, Class: kind.build.class, Faction: o.Faction, Level: o.Level,
+		Entity: Entity{ID: w.nextID, Kind: KindPlayer, Name: name, Class: kind.build.class, Faction: o.Faction, Level: lvl,
 			X: o.X, Z: o.Z, Yaw: o.Yaw, cell: -1, inst: o.inst},
 		char: &store.Character{ID: id, AccountID: id, Name: name, Class: int16(kind.build.class), Faction: int16(o.Faction),
-			Level: o.Level},
+			Level: lvl},
 		clientVer: math.MaxInt32,
 		known:     make(map[uint32]uint32),
 		lastSave:  time.Now(),
