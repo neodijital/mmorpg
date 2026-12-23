@@ -17,7 +17,7 @@ public partial class DevAutomation
         var irk = Faction.First;
         bool yay = false;
         float filmHiz = 4.75f;   // 5. bölümün hızı (m/sn)
-        string bolum = "";   // boş: hepsi; 1 duruş, 2 yürüyüş ve koşu, 3 dönüş, kalkış, ölüm, 4 düz yerde kalkış ve duruş (0.157.0 ile karşılaştırma) 5 düz yerde koşunun bir turu yandan ve arkadan, ayak kayması (yalnız istenince; --hiz=) (ayrı ayrı aynı anda çalıştırılabilir)
+        string bolum = "";   // boş: hepsi; 1 duruş, 2 yürüyüş ve koşu, 3 dönüş, kalkış, ölüm, 4 düz yerde kalkış ve duruş (0.157.0 ile karşılaştırma) 5 düz yerde koşunun bir turu yandan ve arkadan ve önden, ayak kayması (yalnız istenince; --hiz=) (ayrı ayrı aynı anda çalıştırılabilir)
         foreach (var a in OS.GetCmdlineUserArgs())
         {
             if (a.StartsWith("--sinif-kodu=")) sinif = new[] { CharacterClass.ClassWarrior, CharacterClass.ClassRogue, CharacterClass.ClassMage, CharacterClass.ClassPriest }[int.Parse(a["--sinif-kodu=".Length..])];
@@ -268,7 +268,7 @@ public partial class DevAutomation
             // 7) Düz yerde koşu: bir turdan uzun film ve yere basan ayağın kayması (koşu klibini değerlendirmek için).
             duz = true;
             ZeminKur();
-            foreach (var (aci, ad) in new[] { (0f, "yan"), (-90f, "arka") })
+            foreach (var (aci, ad) in new[] { (0f, "yan"), (-90f, "arka"), (90f, "on") })
             {
                 yer.Position = new Vector3(-9f, Taban, 0);
                 camAci = aci;

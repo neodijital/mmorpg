@@ -466,7 +466,8 @@ public partial class CharacterView : Node3D
     // ------------------------------------------------------------ yay duruşu (0.119.0)
     //
     // Yay tutan Çevik (Okçu yolu) Longbow paketinin klipleriyle durur, yürür, koşar, darbe alır ve ölür (skill/yay_dur,
-    // yay_yuru, yay_kos, yay_darbe, yay_olum; mixamo/cevik/). Hançere geçince karakterin kendi klipleri döner.
+    // yay_yuru, yay_kos, yay_darbe, yay_olum; mixamo/cevik/). Yürüme ve koşma karakterin kendi adımıdır, yalnız sol kol yayı
+    // yanda tutar (tools/meshy/mixamo_klip.py → YAY_KENDI). Hançere geçince karakterin kendi klipleri döner.
 
     (string idle, string walk, string run, string death, string hit, float walkHiz, float runHiz) _durus0;
 

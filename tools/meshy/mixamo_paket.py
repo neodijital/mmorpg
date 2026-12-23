@@ -57,7 +57,6 @@ ESLEME = {
 #   mixamo/saglikci/savurma.fbx   ← Standing Melee Attack Horizontal (Arındıran Vuruş)
 #   mixamo/buyucu/isinlanma.fbx   ← Standing 1H Magic Attack 03      (Işınlanma)
 #   mixamo/cevik/yay_kacis.fbx    ← longbow/standing dodge backward  (Kaçış Atışı; paketteydi)
-#   mixamo/cevik/yay_kos.fbx      ← Running (Yavuz, 23.12.2026; longbow/standing run forward yerine)
 
 
 def deriyi_at(src, dst):
