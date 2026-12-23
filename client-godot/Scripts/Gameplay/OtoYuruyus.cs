@@ -36,6 +36,14 @@ public partial class OtoYuruyus : Node
     Vector2 _sonYer;
     double _takili;
     bool _yenidenDenendi;
+    bool _donus;
+    double _sonDonus = -100;
+    double _sonDovus = -100;
+    int _sonCan;
+
+    static double Simdi => Time.GetTicksMsec() / 1000.0;
+    /// Son vuruştan ya da son alınan hasardan beri geçen süre (sn).
+    public double DovussuzSure => Simdi - _sonDovus;
 
     static GameClient Client => NetworkManager.Instance.Client;
 
@@ -46,8 +54,9 @@ public partial class OtoYuruyus : Node
 
     // ---------------- Başlatma ----------------
 
-    /// Bulunulan haritada bir noktaya yürü.
-    public void Git(Vector2 hedef, float dur = 1f, Action varinca = null, string gorev = "")
+    /// Bulunulan haritada bir noktaya yürü. donus: hedef şehirde ve yol uzunsa "Dönüş"le kısaltılır (Dönüş düğmesinin
+    /// aynısı; sunucu dövüşten 10 sn sonra ve 30 sn'de bir izin verir, o ana kadar yürünür).
+    public void Git(Vector2 hedef, float dur = 1f, Action varinca = null, string gorev = "", bool donus = false)
     {
         var lp = LocalPlayer.Instance;
         if (lp == null || !lp.Active || (Client.Me?.Dead ?? true)) return;
@@ -59,6 +68,7 @@ public partial class OtoYuruyus : Node
         _varinca = varinca;
         _harita = GameDB.MapAt(lp.Position.X, lp.Position.Z)?.Id ?? 0;
         _yenidenDenendi = false;
+        _donus = donus;
         Aktif = true;
         Hesapla();
     }
@@ -143,16 +153,16 @@ public partial class OtoYuruyus : Node
             {
                 if (s.MonsterId != canavar) continue;
                 float d = ben.DistanceTo(new Vector2(s.Center.X, s.Center.Z));
-                // Zaten bu bölgedeyiz ama boşta canavarı kalmamış. Yenisi 20-30 saniyede doğar, öbür bölge çoğu zaman daha
-                // uzak; o kadar beklendiği hâlde yoksa (kalabalık) öbür bölgeye.
-                if (d < s.Radius && PlayerCombat.Instance?.EnYakinTur(canavar, 40f, true) == null)
-                {
-                    double simdi = Time.GetTicksMsec() / 1000.0;
-                    if (_bosBolge != s) (_bosBolge, _bosIlk) = (s, simdi);
-                    if (simdi - _bosIlk > BosBekleme) { bos = s; continue; }
-                }
-                else if (_bosBolge == s) _bosBolge = null;
+                // Bu bölgede boşta canavar kalmamış.
+                if (d < s.Radius + 5 && PlayerCombat.Instance?.EnYakinTur(canavar, 40f, true) == null) { bos ??= s; continue; }
+                if (_bosalan.TryGetValue(s, out var ne) && Simdi - ne < BosBekleme) continue;   // az önce boş bulundu
                 if (d < enUzak) { enUzak = d; en = s; }
+            }
+            // Boş bölgede yenisi 20-30 saniyede doğar: öbür bölge yakınsa hemen, uzaksa ancak o kadar bekleyince gidilir.
+            if (bos != null)
+            {
+                if (!_bosalan.TryGetValue(bos, out var ilk) || Simdi - ilk > 3 * BosBekleme) _bosalan[bos] = ilk = Simdi;
+                if (enUzak > YakinBolge && Simdi - ilk < BosBekleme) en = bos;
             }
             en ??= bos;
             if (en != null)
@@ -188,10 +198,10 @@ public partial class OtoYuruyus : Node
         foreach (var e in WorldView.Instance.Entities)
         {
             if (!IsInstanceValid(e) || e.Kind != EntityKind.Npc || e.TypeId != npc) continue;
-            Git(Duz(e.GlobalPosition), GameDB.ShopRange - 2f, () => { if (IsInstanceValid(e)) PlayerCombat.Instance?.Select(e); }, npc);
+            Git(Duz(e.GlobalPosition), GameDB.ShopRange - 2f, () => { if (IsInstanceValid(e)) PlayerCombat.Instance?.Select(e); }, npc, donus: true);
             return;
         }
-        if (tekrar) Git(new Vector2(burasi.City.X, burasi.City.Z), 6f, () => NpcyeGit(npc, bulunamadi, false), npc);
+        if (tekrar) Git(new Vector2(burasi.City.X, burasi.City.Z), 6f, () => NpcyeGit(npc, bulunamadi, false), npc, donus: true);
         else GameUI.Instance?.Toast(bulunamadi);
     }
 
@@ -252,13 +262,13 @@ public partial class OtoYuruyus : Node
                 if (IsInstanceValid(e) && e.Kind == EntityKind.Npc && e.TypeId == TuccarId &&
                     (en == null || Duz(e.GlobalPosition).DistanceTo(p) < Duz(en.GlobalPosition).DistanceTo(p))) en = e;
             if (en != null) PlayerCombat.Instance?.Select(en);
-        }, TuccarId);
+        }, TuccarId, donus: true);
     }
 
     /// Boş bölgede bu kadar beklendikten sonra "Git" öbür bölgeye götürür (sn).
     const double BosBekleme = 20;
-    MapSpawn _bosBolge;
-    double _bosIlk;
+    const float YakinBolge = 110;
+    readonly Dictionary<MapSpawn, double> _bosalan = new();   // bölge → boş bulunduğu an
 
     static void CanavarSec(string canavar)
     {
@@ -311,8 +321,24 @@ public partial class OtoYuruyus : Node
         return _yol[0];
     }
 
+    /// Uzun yolda "Dönüş": şehir merkezinden hedefe kalan yol belirgin kısaysa. Bir yürüyüşte bir kez.
+    void DonusDene(Vector2 ben)
+    {
+        if (!_donus || DovussuzSure < 10.5 || Simdi - _sonDonus < 31) return;
+        var sehir = Burasi()?.City;
+        if (sehir == null) return;
+        var merkez = new Vector2(sehir.X, sehir.Z);
+        if (merkez.DistanceTo(_hedef) + 100 > Kalan || ben.DistanceTo(merkez) < 60) return;
+        _donus = false;
+        _sonDonus = Simdi;
+        Client.SendChat(ChatChannel.ChatLocal, "/sehir");
+    }
+
     public override void _Process(double delta)
     {
+        var can = Client.Me?.Hp ?? 0;
+        if ((PlayerCombat.Instance?.Attacking ?? false) || can < _sonCan) _sonDovus = Simdi;
+        _sonCan = can;
         if (!Aktif) return;
         var lp = LocalPlayer.Instance;
         if (Client.State != ClientState.InWorld || lp == null || (Client.Me?.Dead ?? true) ||
@@ -327,6 +353,9 @@ public partial class OtoYuruyus : Node
             v?.Invoke();
             return;
         }
+        // Işınlandı (Dönüş): yolu yeni yerden hesapla.
+        if (ben.DistanceTo(_sonYer) > 25) { Hesapla(); return; }
+        DonusDene(ben);
         // Takılınca (hareket eden engel, sunucunun geri çekmesi) yolu bir kez yeniden hesapla, yine olmazsa bırak.
         if (ben.DistanceTo(_sonYer) > 0.7f) { _sonYer = ben; _takili = 0; return; }
         if (GameTexts.Immobile(Client.Me?.Effects)) return;

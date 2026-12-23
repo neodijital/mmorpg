@@ -1,4 +1,4 @@
-// Yol gösteren öneriler denemesi (DevAutomation): --oto-test --tek-harita --yol-oneri --isim=Yavuz (yerel sunucuyla,
+// Yol gösteren öneriler denemesi (DevAutomation): --oto-test --tek-harita --yol-oneri --isim=Yavuz [--donus] (yerel sunucuyla,
 // yeni açılmış GM karakteri). Sırayla: Kâhya görevi, alınmamış ödül önerisi, ödülden gelen binekle uzun yolda "Bin",
 // kutu önerisi, dolu çantada tüccar önerisi; her birinin düğmesi doğru pencereyi açıyor mu.
 
@@ -43,6 +43,78 @@ public partial class DevAutomation
             var c = GameDB.MapAt(LocalPlayer.Instance.Position.X, LocalPlayer.Instance.Position.Z).City;
             yuru.Git(new Vector2(c.X + x, c.Z + z), 3f);
             for (int i = 0; i < 600 && yuru.Aktif; i++) await Wait(0.1);
+        }
+
+        if (Array.IndexOf(OS.GetCmdlineUserArgs(), "--yollar") >= 0)
+        {
+            // Her haritada girişten (ilk geçit; şehir varsa meydan) her canavar bölgesine, tüccara ve geçide yol var mı.
+            int kotu = 0, bakilan = 0;
+            foreach (var m in GameDB.Maps)
+            {
+                var bas = m.City != null && m.CityRadius > 0 ? new Vector2(m.City.X, m.City.Z) : m.Gates.Count > 0 ? new Vector2(m.Gates[0].Pos.X, m.Gates[0].Pos.Z) : Vector2.Zero;
+                if (bas == Vector2.Zero) { GD.Print($"[OTO-TEST] {m.Name}: giriş yok, atlandı"); continue; }
+                var t = Terrain.At(bas.X, bas.Y);
+                if (t == null || !t.Ready) { GD.Print($"[OTO-TEST] {m.Name}: arazi hazır değil"); continue; }
+                var hedefler = new System.Collections.Generic.List<(string, Vector2, float)>();
+                foreach (var s in m.Spawns) hedefler.Add((s.MonsterId, new Vector2(s.Center.X, s.Center.Z), Mathf.Max(6, s.Radius * 0.8f)));
+                foreach (var s in m.Shops) hedefler.Add(("tüccar", new Vector2(s.Pos.X, s.Pos.Z), 6));
+                foreach (var g in m.Gates) hedefler.Add(("geçit", new Vector2(g.Pos.X, g.Pos.Z), 4));
+                double enUzunMs = 0;
+                foreach (var (ad, yer, pay) in hedefler)
+                {
+                    ulong u0 = Time.GetTicksUsec();
+                    var yol = await Task.Run(() => YolBul.Bul(t, bas, yer));
+                    enUzunMs = Math.Max(enUzunMs, (Time.GetTicksUsec() - u0) / 1000.0);
+                    bakilan++;
+                    float kalan = yol.Count == 0 ? bas.DistanceTo(yer) : yol[^1].DistanceTo(yer);
+                    if (kalan <= pay) continue;
+                    kotu++;
+                    GD.Print($"[OTO-TEST] ULAŞILMIYOR {m.Name}: {ad} ({yer.X - m.Min.X:0}, {yer.Y:0}) kalan {kalan:0} m");
+                }
+                GD.Print($"[OTO-TEST] {m.Name}: {hedefler.Count} hedef, en uzun hesap {enUzunMs:0} ms");
+            }
+            GD.Print($"[OTO-TEST] toplam {bakilan} hedef, ulaşılamayan {kotu}");
+            return;
+        }
+        if (Array.IndexOf(OS.GetCmdlineUserArgs(), "--olum") >= 0)
+        {
+            // Ölüm ekranı: yerelde ölü sayılıp birkaç durumun yazısı görüntülenir.
+            var me = client.Me.Clone();
+            async Task Ol(string ad, int puan, long gold)
+            {
+                var d = me.Clone();
+                (d.Dead, d.FreePoints, d.Gold, d.Hp, d.Exp) = (true, puan, gold, 0, me.Exp);
+                client.GetType().GetProperty("Me").GetSetMethod(true).Invoke(client, new object[] { d });
+                await Wait(0.4);
+                await Shot("olum_" + ad);
+                client.GetType().GetProperty("Me").GetSetMethod(true).Invoke(client, new object[] { me.Clone() });
+                await Wait(0.4);
+            }
+            await Ol("puan", 4, 0);
+            await Ol("gold", 0, 50000);
+            await Ol("genel", 0, 0);
+            return;
+        }
+        if (Array.IndexOf(OS.GetCmdlineUserArgs(), "--donus") >= 0)
+        {
+            // Şehirden uzaklaş, dövüş bitmiş say: tüccara "Git" yolu Dönüş'le kısaltmalı.
+            await Uzaklas(-210, 60);   // tüccar şehrin doğusunda
+            var uzak = LocalPlayer.Instance.Position;
+            GD.Print($"[OTO-TEST] uzakta: {uzak}");
+            yuru.TuccaraGit();
+            double t0 = Time.GetTicksMsec() / 1000.0;
+            bool isin = false;
+            var onceki = uzak;
+            for (int i = 0; i < 1200 && !hud.Shop.Visible; i++)
+            {
+                await Wait(0.1);
+                var p = LocalPlayer.Instance.Position;
+                isin |= p.DistanceTo(onceki) > 40;
+                onceki = p;
+            }
+            GD.Print($"[OTO-TEST] tüccara {Time.GetTicksMsec() / 1000.0 - t0:0} sn, ışınlandı {isin}");
+            if (!isin || !hud.Shop.Visible) throw new Exception("Dönüş kullanılmadı ya da dükkân açılmadı");
+            return;
         }
 
         // Görev kalmayınca takipçinin göndereceği canavar: her seviyede bulunmalı ve seviyeyi geçmemeli.
