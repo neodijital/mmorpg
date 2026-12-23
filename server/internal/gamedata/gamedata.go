@@ -235,8 +235,8 @@ type Kiralik struct {
 	Acik            bool    `yaml:"acik"`
 	EnFazla         int     `yaml:"en_fazla"`
 	SureSaat        int     `yaml:"sure_saat"`
-	EnFazlaSeviye   int32   `yaml:"en_fazla_seviye"` // 0: sınır yok
-	Fiyat           int64   `yaml:"fiyat"`           // en üst seviyede bir botun fiyatı
+	BotEnFazlaSv    int32   `yaml:"bot_en_fazla_seviye"` // 0: sınır yok
+	Fiyat           int64   `yaml:"fiyat"`               // en üst seviyede bir botun fiyatı
 	FiyatUssu       float64 `yaml:"fiyat_ussu"`
 	SaldiriCarpani  float64 `yaml:"saldiri_carpani"`
 	CanCarpani      float64 `yaml:"can_carpani"`
@@ -245,7 +245,15 @@ type Kiralik struct {
 	IsinlanmaMesafe float32 `yaml:"isinlanma_mesafesi"`
 }
 
-// Price: bir botun level. seviyedeki oyuncuya fiyatı: fiyat × (seviye / en üst seviye)^fiyat_ussu, okunur bir sayıya
+// BotLevel: level. seviyedeki oyuncunun botunun seviyesi.
+func (k Kiralik) BotLevel(level int32) int32 {
+	if k.BotEnFazlaSv > 0 {
+		return min(level, k.BotEnFazlaSv)
+	}
+	return level
+}
+
+// Price: level. seviyedeki bir botun fiyatı: fiyat × (seviye / en üst seviye)^fiyat_ussu, okunur bir sayıya
 // (iki anlamlı basamak) yuvarlanır.
 func (k Kiralik) Price(level, maxLevel int32) int64 {
 	v := float64(k.Fiyat) * math.Pow(float64(max(level, 1))/float64(max(maxLevel, 1)), k.FiyatUssu)
@@ -2346,7 +2354,7 @@ func Load(dir string) (*Data, error) {
 	if g.Parti.PaylasimMesafesi < 0 || g.Parti.XPBonusUyeBasina < 0 || g.Parti.DavetSuresi < 0 {
 		bad("genel.yaml: parti değerleri eksi olamaz")
 	}
-	if k := g.Kiralik; k.Acik && (k.EnFazla < 1 || k.EnFazla > 7 || k.SureSaat < 1 || k.EnFazlaSeviye < 0 || k.Fiyat < 1 || k.FiyatUssu < 0 ||
+	if k := g.Kiralik; k.Acik && (k.EnFazla < 1 || k.EnFazla > 7 || k.SureSaat < 1 || k.BotEnFazlaSv < 0 || k.Fiyat < 1 || k.FiyatUssu < 0 ||
 		k.SaldiriCarpani <= 0 || k.CanCarpani <= 0 || k.SifaCarpani <= 0 || k.DonusSn < 1 || k.IsinlanmaMesafe < 15) {
 		bad("genel.yaml: kiralik değerleri eksik ya da hatalı")
 	}

@@ -192,11 +192,11 @@ kiralik:
   acik: true
   en_fazla: 3
   sure_saat: 24
-  # Bu seviyeden sonra kiralanamaz (0 = sınır yok); süren kiralama biter bitmez durur. Claude önerisi 23.12.2026, ölçüm:
-  # KIRALIK_SIM=1 go test ./internal/game -run TestHireSim -v. 45: 42. seviyelik boss (Kara Cam Kolosu) dahil.
-  en_fazla_seviye: 45
+  # Her seviyedeki oyuncu kiralar, ama botun seviyesi bunu geçmez (Yavuz kararı 23.12.2026; 0 = sınır yok).
+  bot_en_fazla_seviye: 45
   # Bot oyuncunun seviyesinde gelir, oyuncu seviye atladıkça o da atlar. Eşyası o seviyenin dükkân eşyasıdır (+0).
-  # Bir botun fiyatı = fiyat × (oyuncunun seviyesi / en üst seviye) ^ fiyat_ussu. Bot sayısı kadar ödenir.
+  # Bir botun fiyatı = fiyat × (botun seviyesi / en üst seviye) ^ fiyat_ussu. Bot sayısı kadar ödenir.
+  # Ölçüm: KIRALIK_SIM=1 go test ./internal/game -run TestHireSim -v
   fiyat: 1000000
   fiyat_ussu: 2.5
   # Aynı seviye ve eşyadaki oyuncuya göre saldırı, azami can ve şifa gücü.

@@ -1379,7 +1379,7 @@ message HireInfo {
   int32 max = 3;
   int64 price = 4;          // bir botun şu anki seviyedeki fiyatı
   int32 hours = 5;
-  int32 max_level = 6;      // bu seviyeden sonra kiralanamaz (0: sınır yok)
+  int32 max_level = 6;      // botun seviyesi bunu geçmez (0: sınır yok)
   string blocked = 7;       // şu an kiralanamıyorsa nedeni
   string away = 8;          // botlar şu an gelemiyorsa nedeni (parti, savaş, etkinlik)
   int32 return_seconds = 9; // ölen bot bu kadar saniyede döner

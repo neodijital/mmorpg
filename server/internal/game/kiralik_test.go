@@ -60,12 +60,18 @@ func TestHirePriceMaxAndLevelLimit(t *testing.T) {
 		t.Fatal("oyuncu seviye atlayınca bot da atlamalı")
 	}
 
-	w.data.Genel.Kiralik.EnFazlaSeviye = 30
-	for i, lvl := range []int32{30, 31} {
+	// Her seviyede kiralanır; botun seviyesi ve fiyatı sınırda durur.
+	w.data.Genel.Kiralik.BotEnFazlaSv = 30
+	for i, lvl := range []int32{29, 30, 60} {
 		q := hirePlayer(t, w, int64(10+i), "Sinir"+string(rune('A'+i)), lvl, 1<<40)
 		w.handleHire(q, &pb.HireRequest{Kind: "okcu"})
-		if got := len(hireBots(q)) == 1; got != (lvl == 30) {
-			t.Fatalf("seviye %d: kiralandı mı %v", lvl, got)
+		want := min(lvl, 30)
+		bs := hireBots(q)
+		if len(bs) != 1 || bs[0].Level != want || 1<<40-q.gold != k.Price(want, w.data.MaxLevel) {
+			t.Fatalf("seviye %d: bot %d. seviyede ve o seviyenin fiyatında olmalı", lvl, want)
+		}
+		if w.updateHiresOf(q, time.Now()); bs[0].Level != want {
+			t.Fatalf("seviye %d: bot sınırı geçmemeli", lvl)
 		}
 	}
 }
@@ -255,7 +261,7 @@ func TestHireConfig(t *testing.T) {
 		t.Fatal(err)
 	}
 	k := d.Genel.Kiralik
-	if !k.Acik || k.EnFazla != 3 || k.SureSaat != 24 || k.DonusSn != 60 {
-		t.Fatalf("Yavuz'un kuralları: 3 bot, 24 saat, 60 sn: %+v", k)
+	if !k.Acik || k.EnFazla != 3 || k.SureSaat != 24 || k.DonusSn != 60 || k.BotEnFazlaSv != 45 {
+		t.Fatalf("Yavuz'un kuralları: 3 bot, 24 saat, 60 sn, en çok 45. seviye: %+v", k)
 	}
 }
