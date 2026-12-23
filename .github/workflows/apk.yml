@@ -101,6 +101,18 @@ jobs:
           unzip -q "Godot_v${GODOT_VERSION}_mono_linux_x86_64.zip"
           rm "Godot_v${GODOT_VERSION}_mono_linux_x86_64.zip"
 
+      # İçe aktarılmış dosyalar (.godot/imported) derlemeden derlemeye saklanır. Godot model dosyalarını (.scn) her içe
+      # aktarmada farklı baytlarla yazıyor: saklanmazsa hiçbir şey değişmeyen sürümde bile telefon ~115 MB fazladan
+      # indirir (istemci yalnız değişen parçaları alır, Net/ApkIndir.cs). Kaynağı değişen dosyayı Godot yine kendisi
+      # yeniden içe aktarır (.md5). Önbellek yoksa ya da silinmişse derleme yine olur, yalnız o sürüm büyük iner.
+      - name: İçe aktarılmış dosyalar (önbellekten)
+        if: steps.surum.outputs.var == '0'
+        uses: actions/cache/restore@v4
+        with:
+          path: client-godot/.godot/imported
+          key: iceaktarim-${{ env.GODOT_VERSION }}-${{ github.sha }}
+          restore-keys: iceaktarim-${{ env.GODOT_VERSION }}-
+
       - name: APK'yı derle
         if: steps.surum.outputs.var == '0'
         id: derle
@@ -112,6 +124,14 @@ jobs:
           export KEYSTORE="$RUNNER_TEMP/diyarlar-debug.keystore"
           export CIKTI="$RUNNER_TEMP/cikti"
           .github/scripts/apk-derle.sh
+
+      - name: İçe aktarılmış dosyaları sakla
+        if: steps.surum.outputs.var == '0'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: client-godot/.godot/imported
+          key: iceaktarim-${{ env.GODOT_VERSION }}-${{ github.sha }}
 
       - name: Release'i yayımla
         if: steps.surum.outputs.var == '0'

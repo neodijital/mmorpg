@@ -4,6 +4,8 @@ Bu klasördeki en yeni APK, login sunucusunun portundan (7000) telefonlara sunul
 
 - `http://SUNUCU:7000/surum` → en yeni sürümün bilgisi
 - `http://SUNUCU:7000/indir/<dosya>` → APK
+- `http://SUNUCU:7000/fark/<dosya>` → APK'nın dökümü: 0.165.0'dan beri telefon yalnız değişen parçaları indirir, yarıda
+  kalan indirme kaldığı yerden sürer (`server/internal/login/fark.go`, `client-godot/Scripts/Net/ApkIndir.cs`)
 
 Oyun açılışta `/surum`'a bakar; buradaki APK'nın kodu telefondakinden büyükse "Güncelle" sorar.
 Güncelle'ye basınca APK oyunun içinde, ekranın üstündeki çubukla iner (0.94.9'dan beri); inince Android'in kurulum

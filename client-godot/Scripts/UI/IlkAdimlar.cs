@@ -72,11 +72,11 @@ public partial class IlkAdimlar : Control
         Ekle("git", "Yolu arama: \"Git\"e bas, karakterin görevin yerine kendisi yürür.",
             () => _hud.GorevGit != null, () => OtoYuruyus.Instance is { Aktif: true }, () => Alan(_hud.GorevGit));
         Ekle("saldir", "Bir canavar seç, sonra Saldır'a bas. Karakterin üstüne yürüyüp vurmaya başlar.",
-            () => Hedefte() || Yakinda(18f), () => PlayerCombat.Instance is { Attacking: true }, () => Alan(_hud.SaldirDugmesi));
+            () => Hedefte() || Yakinda(25f), () => PlayerCombat.Instance is { Attacking: true }, () => Alan(_hud.SaldirDugmesi));
         Ekle("sandik", "Canavardan sandık düştü. \"Topla\"ya bas, içindekiler senin olsun.",
             () => _hud.ToplaDugmesi.Visible, () => _sandik, () => Alan(_hud.ToplaDugmesi));
         Ekle("skill", "Skill'ine de bas: normal vuruştan çok daha sert vurur.",
-            () => _bitti.Contains("saldir") && (Hedefte() || Yakinda(18f)) && _hud.IlkSkill != null, () => _skill, () => Alan(_hud.IlkSkill));
+            () => _bitti.Contains("saldir") && (Hedefte() || Yakinda(25f)) && _hud.IlkSkill != null, () => _skill, () => Alan(_hud.IlkSkill));
         Ekle("iksir", "Canın azalıyor. İksir iç!",
             () => Client.Me is { Dead: false } m && m.Hp < m.MaxHp * 0.55f && _hud.CanIksiri != null, () => _iksir, () => Alan(_hud.CanIksiri));
 

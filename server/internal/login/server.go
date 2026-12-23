@@ -39,6 +39,7 @@ type Server struct {
 	// Güncelleme (HTTP) bağlantıları; ilk HTTP isteğinde kurulur.
 	httpOnce  sync.Once
 	httpConns *chanListener
+	fark      farkCache
 }
 
 func NewServer(cfg config.Config, st *store.Store, ss *session.Store, log *slog.Logger) *Server {

@@ -185,6 +185,19 @@ public partial class DevAutomation : Node
         await Wait(1.0);
         await Shot("giris");
 
+        if (Array.IndexOf(OS.GetCmdlineUserArgs(), "--guncelleme-test") >= 0)
+        {
+            // Yerel login sunucusunun update_dir klasöründe daha yeni kodlu bir APK olmalı; --eski-apk= ile kurulu sayılacak APK.
+            await Wait(2.0);
+            await Shot("guncelleme_soru");
+            ui.PressMessageOk();
+            await Wait(0.3);
+            await Shot("guncelleme_iniyor");
+            await Wait(20);
+            await Shot("guncelleme_hazir");
+            return;
+        }
+
         foreach (var a in OS.GetCmdlineUserArgs())
             if (a.StartsWith("--vitrin=")) { await Showcase(ui, client, a.Substring(9)); return; }
         foreach (var a in OS.GetCmdlineUserArgs())
