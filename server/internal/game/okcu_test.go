@@ -15,12 +15,12 @@ func TestBowRangeAndInterval(t *testing.T) {
 	w := testWorld()
 	p := skillUser(t, w, 1, "Okcu", pb.CharacterClass_CLASS_ROGUE, 100, 100)
 	y := w.data.Genel.Yay
-	if y.Menzil != 12 || y.SaldiriAraligi != 1.6 {
-		t.Fatalf("genel.yaml → yay: menzil 12, saldiri_araligi 1.6 olmalı (%v, %v)", y.Menzil, y.SaldiriAraligi)
+	if y.Menzil != 18 || y.SaldiriAraligi != 1.6 {
+		t.Fatalf("genel.yaml → yay: menzil 18, saldiri_araligi 1.6 olmalı (%v, %v)", y.Menzil, y.SaldiriAraligi)
 	}
 	equipWeapon(w, p, "goksel_yay")
-	if r, a := w.meleeRange(p), w.attackInterval(p); r != 12 || a != 1.6 {
-		t.Fatalf("yayla menzil %v, aralık %v; beklenen 12 ve 1,6", r, a)
+	if r, a := w.meleeRange(p), w.attackInterval(p); r != 18 || a != 1.6 {
+		t.Fatalf("yayla menzil %v, aralık %v; beklenen 18 ve 1,6", r, a)
 	}
 	equipWeapon(w, p, "goksel_hancer")
 	if r, a := w.meleeRange(p), w.attackInterval(p); r != 2.5 || a != 1.3 {
@@ -77,8 +77,8 @@ func TestBowSkillWeaponLock(t *testing.T) {
 		}
 	}
 	for _, kod := range []string{"tekli_ok", "nisanci_atisi", "uclu_ok", "besli_ok", "kacis_atisi"} {
-		if sk := d.Skills[kod]; sk.SilahTuru != gamedata.WeaponBow || sk.Menzil != 12 {
-			t.Errorf("%s yalnız yayla ve 12 m'den çalışmalı", kod)
+		if sk := d.Skills[kod]; sk.SilahTuru != gamedata.WeaponBow || sk.Menzil != 18 {
+			t.Errorf("%s yalnız yayla ve 18 m'den çalışmalı", kod)
 		}
 	}
 

@@ -48,7 +48,7 @@ type testBot struct {
 // Oyun tarzları (sınıf oyun tarzları 5. aşama, Yavuz isteği 18.12.2026): /bot yollar her taraftan bu altı tarzı
 // birer bot olarak çağırır; ölçüm testleri (PVP_TTK, PVP_SIM, PVE_SIM) de bunları kullanır.
 const (
-	botOkcu = "okcu" // Çevik, yay: 8-12 m'den vurur, yaklaşana Kaçış Atışı
+	botOkcu = "okcu" // Çevik, yay: menzilin %80-90'ından (14-16 m) vurur, yaklaşana Kaçış Atışı
 	botAtak = "atak" // Sağlıkçı, Güç topuzu: puanlar Güç'e, yakına girip Kutsal Darbe / Arındıran Vuruş
 	// Sınıfın olağan yolu, adı açıkça yazılsın diye (davranış "" ile aynı).
 	botHancer = "hancer"
