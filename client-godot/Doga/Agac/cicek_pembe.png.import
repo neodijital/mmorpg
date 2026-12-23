@@ -2,21 +2,18 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bj3hfgdr1h4l6"
-path.s3tc="res://.godot/imported/cicek_kemer_renk.jpg-0e1b4c16af972da16482a22381db8f47.s3tc.ctex"
-path.etc2="res://.godot/imported/cicek_kemer_renk.jpg-0e1b4c16af972da16482a22381db8f47.etc2.ctex"
+uid="uid://3bojdfvaodg3"
+path.s3tc="res://.godot/imported/cicek_pembe.png-9e5be9ad874f7b2d8bec4e3c1dd21246.s3tc.ctex"
+path.etc2="res://.godot/imported/cicek_pembe.png-9e5be9ad874f7b2d8bec4e3c1dd21246.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
-generator_parameters={
-"md5": "8fe94f10565769379688d4cd8c7d6507"
-}
 
 [deps]
 
-source_file="res://Doga/Sehir/cicek_kemer_renk.jpg"
-dest_files=["res://.godot/imported/cicek_kemer_renk.jpg-0e1b4c16af972da16482a22381db8f47.s3tc.ctex", "res://.godot/imported/cicek_kemer_renk.jpg-0e1b4c16af972da16482a22381db8f47.etc2.ctex"]
+source_file="res://Doga/Agac/cicek_pembe.png"
+dest_files=["res://.godot/imported/cicek_pembe.png-9e5be9ad874f7b2d8bec4e3c1dd21246.s3tc.ctex", "res://.godot/imported/cicek_pembe.png-9e5be9ad874f7b2d8bec4e3c1dd21246.etc2.ctex"]
 
 [params]
 
@@ -31,8 +28,8 @@ compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
-mipmaps/preserve_alpha_test_coverage=false
-mipmaps/alpha_test_threshold=0.5
+mipmaps/preserve_alpha_test_coverage=true
+mipmaps/alpha_test_threshold=0.45
 roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0

@@ -6,7 +6,7 @@
 #
 # sakin: pembe çiçekler yaprak yeşiline döner, beyazlar kırılır, renkler soluklaşır (Yavuz, 23.12.2026: "kemer çok renkli").
 #
-# Kullanılanlar: cicek_kemer.glb 6.2 90 1024 9000 sakin, cicek_saksi.glb 1.5 0 1024 1000 sakin (Doga/Sehir, SehirSusleri.cs).
+# Kullanılan: cicek_saksi.glb 1.5 0 1024 1000 sakin (Doga/Sehir, SehirSusleri.cs).
 import sys, math
 import bpy
 import numpy as np

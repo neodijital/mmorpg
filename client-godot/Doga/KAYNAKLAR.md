@@ -166,5 +166,5 @@ malzemesi şehir ağaçlarının yaprak gölgelendiricisidir (`Doga/Agac/agac_ya
 
 | Dosya | Kaynak |
 |---|---|
-| `Agac/saksi_cicek.glb`, `Agac/cicek.png` | Projenin kendi aracı (`tools/meshy/cicekli_uret.py`); fotoğraf ya da indirme yok |
-| `Sehir/cicek_kemer.glb`, `Sehir/cicek_saksi.glb` | Tripo HD v3.1, metinden (Yavuz'un hesabı, 23.12.2026); CC0 değil, üretildiği hesabın koşullarına bağlı |
+| `Agac/saksi_cicek.glb`, `Agac/cicek.png`, `Agac/cicek_pembe.png` | Projenin kendi aracı (`tools/meshy/cicekli_uret.py`); fotoğraf ya da indirme yok |
+| `Sehir/cicek_saksi.glb` | Tripo HD v3.1, metinden (Yavuz'un hesabı, 23.12.2026); CC0 değil, üretildiği hesabın koşullarına bağlı |

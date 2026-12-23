@@ -1,7 +1,7 @@
-# Şehrin seyrek çiçekli ağaçlarının kart dokusu (Doga/Agac/cicek.png: yeşil yaprak arasında kırık beyaz elma/alıç çiçeği) ve taş
-# saksıların çiçek öbeği (saksi_cicek.glb). Ağacın modeli yeşil ağaçlarınkiyle aynı (agac_a..c), yalnız dokusu değişir.
+# Şehrin seyrek çiçekli ağaçlarının kart dokusu (Doga/Agac/cicek_pembe.png: yeşil yaprak arasında pembe çiçek) ve taş
+# saksıların çiçek öbeği (saksi_cicek.glb, kırık beyaz cicek.png). Ağacın modeli yeşil ağaçlarınkiyle aynı (agac_a..c), yalnız dokusu değişir.
 # İndirme gerekmez: çiçek ve yaprak burada çizilir, geometri agac_uret.py'nindir.
-# Bilerek beyaz ve yeşil: pembe kiraz ağacı şehre Japon havası veriyordu (Yavuz, 23.12.2026).
+# Pembe ağaç şehirde en çok 3-4 tane ve birbirinden uzak durur (Yavuz, 23.12.2026: çoğu Japon havası veriyor).
 #
 #   python3 cicekli_uret.py <çıktı klasörü>          (client-godot/Doga/Agac)
 #
@@ -43,16 +43,18 @@ def cicek(px, ton):
     return t
 
 TON = [((196, 176, 150), (226, 220, 204)), ((206, 190, 164), (232, 227, 212)), ((200, 172, 156), (226, 212, 200))]
+PEMBE = [((196, 92, 124), (236, 176, 192)), ((206, 112, 140), (242, 198, 208)), ((184, 78, 112), (226, 150, 172))]
 YESIL = [((52, 70, 30), (98, 118, 52)), ((44, 62, 28), (84, 106, 48)), ((62, 78, 34), (116, 130, 62))]
 
-def demet(C, Y, S=1024):
+def demet(C, Y, S=1024, yesil=(.62, .45)):
+    """yesil: (alttaki yalnız yaprak payı, üstte yaprak olasılığı)."""
     tuval = Image.new('RGBA', (S, S)); d = ImageDraw.Draw(tuval); c = S / 2
     for _ in range(11):
         a = rng.uniform(0, 2 * np.pi); r = S * rng.uniform(.28, .42)
         d.line([(c, c), (c + r * .5 * np.cos(a + .2), c + r * .5 * np.sin(a + .2)), (c + r * np.cos(a), c + r * np.sin(a))], fill=(70, 46, 42, 255), width=8)
     n = 360
     for k in range(n):
-        t = k / n; a = rng.uniform(0, 2 * np.pi); yaprak = t < .62 or rng.uniform() < .45     # çiçekler üstte ve seyrek
+        t = k / n; a = rng.uniform(0, 2 * np.pi); yaprak = t < yesil[0] or rng.uniform() < yesil[1]     # çiçekler üstte
         r = S * .41 * np.sqrt(rng.uniform()) * (1 - .15 * t) * (1 + .14 * np.sin(4 * a + 1))
         if yaprak: b = int(S * rng.uniform(.075, .115)); q = Y[rng.integers(len(Y))].resize((int(b * .55), b), Image.LANCZOS)
         else: b = int(S * rng.uniform(.055, .085)); q = C[rng.integers(len(C))].resize((b, int(b * rng.uniform(.62, 1))), Image.LANCZOS)
@@ -79,10 +81,11 @@ def saksi_tepesi(R=.80, H=.72, taban=.74):
 
 if __name__ == '__main__':
     cikti = sys.argv[1]; os.makedirs(cikti, exist_ok=True)
-    C = [cicek(256, TON[i % 3]) for i in range(9)]
     Y = [tac(128, *q) for q in YESIL]
-    atlas = Image.new('RGBA', (1024, 1024))
-    for i in range(4): atlas.paste(demet(C, Y), (i % 2 * 512, i // 2 * 512))
-    kenar_doldur(atlas, 100).save(os.path.join(cikti, 'cicek.png'))
+    for ad, tonlar, yesil in (('cicek', TON, (.62, .45)), ('cicek_pembe', PEMBE, (.22, .12))):
+        C = [cicek(256, tonlar[i % 3]) for i in range(9)]
+        atlas = Image.new('RGBA', (1024, 1024))
+        for i in range(4): atlas.paste(demet(C, Y, yesil=yesil), (i % 2 * 512, i // 2 * 512))
+        kenar_doldur(atlas, 100).save(os.path.join(cikti, ad + '.png'))
     A.rng = np.random.default_rng(5)
     A.yaz(cikti, 'saksi_cicek', saksi_tepesi())

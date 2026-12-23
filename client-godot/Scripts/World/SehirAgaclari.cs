@@ -1,7 +1,7 @@
 // Şehrin ağaç ve çalıları (0.149.0): kalenin kendi kabuk ağaçları silindi (tools/meshy/kale_agac.py), yerlerine gerçek
 // dallı, yaprak kartlı hafif modeller (Doga/Agac, tools/meshy/agac_uret.py). Tür ve 48 m'lik küme başına bir
 // MultiMesh, gölgesi ayrı sade örgüden.
-// Çiçekli ağaçlar (0.179.0): aynı modeller, türün sonunda "_cicek"; yaprak yerine beyaz çiçekli doku (tools/meshy/cicekli_uret.py).
+// Çiçekli ağaçlar (0.179.0): aynı modeller, türün sonunda "_cicek"; yaprak yerine pembe çiçekli doku (tools/meshy/cicekli_uret.py).
 // Hangi yeşil ağacın çiçekliye döneceği Harita/<ad>_sus.json'da (SehirSusleri.cs).
 
 using System.Collections.Generic;
@@ -31,7 +31,7 @@ public static class SehirAgaclari
         }
         var kabuk = Stil.Cevir(new StandardMaterial3D { AlbedoTexture = GD.Load<Texture2D>(Klasor + "kabuk.jpg"), Roughness = 1f }, Stil.Tur.Doga);
         var yaprakDoku = GD.Load<Texture2D>(Klasor + "yaprak.png");
-        var cicekDoku = GD.Load<Texture2D>(Klasor + "cicek.png");
+        var cicekDoku = GD.Load<Texture2D>(Klasor + "cicek_pembe.png");
         var golgelendirici = GD.Load<Shader>(Klasor + "agac_yaprak.gdshader");
         foreach (var (tur, yerler) in turler)
         {

@@ -1,9 +1,9 @@
 // Şehrin seyrek çiçekleri (0.179.0; Yavuz, 23.12.2026: "ara ara serpiştir yeter", renkler sakin, Japon havası olmasın): yeşil
-// ağaçların arasında birkaç beyaz çiçekli ağaç, Agora'nın kuzey girişinde sarmaşıklı kemer ve iki yanında kısa flama ipi, birkaç
+// ağaçların arasında birbirinden uzak dört pembe ağaç, Agora'nın kuzey girişinin iki yanında kısa flama ipi, birkaç
 // taş çiçek saksısı. Havadaki tek tük yaprak ve ışık "1_sehir" paletinden (Stil/bolge_paletleri.json).
 // Yerleri Harita/<ad>_sus.json'da. Yalnız görüntü: çarpışma yok, sunucu ve oyun kuralı değişmez.
 //
-// Çizim yükü: her çeşit tek MultiMesh (direk ve ipler tek örgü); ağaç, kemer, saksı ve direkler gölge atar.
+// Çizim yükü: her çeşit tek MultiMesh (direk ve ipler tek örgü); ağaç, saksı ve direkler gölge atar.
 
 using System.Collections.Generic;
 using Godot;
@@ -43,8 +43,6 @@ public static class SehirSusleri
         foreach (var v in L("saksi")) { var e = v.AsGodotArray(); yerler.Add(Yer(F(e[0]), F(e[1]), F(e[3]), F(e[2]))); }
         Model(kok, "cicek_saksi", yerler, 130f, golge: true);
         SaksiCicekleri(kok, yerler);
-        // Kemerler ayrı ayrı: uzaktaki kendi sade hâline (LOD) düşebilsin, görünmeyen çizilmesin.
-        foreach (var v in L("kemer")) { var e = v.AsGodotArray(); Model(kok, "cicek_kemer", new() { Yer(F(e[0]), F(e[1]), F(e[2]), 1f) }, 300f, golge: true); }
         FlamaIpleri(kok, L("direk"), L("ip"));
     }
 
