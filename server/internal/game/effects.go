@@ -372,6 +372,12 @@ func (w *World) applyEffect(caster *Player, target *Entity, fx *effects, se game
 		target.dirty = true
 	}
 	syncFx(target, fx, now)
+	if se.Tur == gamedata.FxSlow {
+		// İkinci yavaşlatma etki listesini değiştirmeyebilir (daha uzunu sürüyorsa), ama PlayerState.slow_pct değişir.
+		if t := w.players[target.ID]; t != nil && target.Kind == KindPlayer {
+			t.stateDirty = true
+		}
+	}
 	return true
 }
 

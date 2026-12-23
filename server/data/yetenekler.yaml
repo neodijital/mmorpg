@@ -766,8 +766,8 @@ yetenekler:
     alan: tek
     carpan: 0
     etkiler:
-      - { tur: yavas, oran: -0.4, sure: 6 }  # Claude önerisi 17.12.2026, iç testte ayarlanacak (önce -0.3)
-    aciklama: "Düşman 6 sn %40 yavaşlar."
+      - { tur: yavas, oran: -0.4, sure: 3.5 }  # Yavuz kararı 23.12.2026 (önce 6 sn; oyuncularda ilk kez işliyor)
+    aciklama: "Düşman 3,5 sn %40 yavaşlar."
   - kod: diriltme
     ad: Diriltme
     sinif: saglikci

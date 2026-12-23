@@ -120,6 +120,7 @@ func (w *World) playerStateMsg(p *Player) *pb.Envelope {
 		TargetId: p.target, CritChance: float32(p.dv.Crit), Effects: p.Effects, EffectMs: msLeft(p.EffectEnds),
 		StatInfo: p.statInfo, StatCap: w.data.Genel.Stat.Sinir, StatResetPrice: w.data.Genel.Stat.ResetPrice(p.Level),
 		HealPower: p.dv.HealPower, EffectPausedMs: msLeft(p.EffectPaused),
+		SlowPct: int32(math.Round((1 - p.fx.mul(gamedata.FxSlow, time.Now())) * 100)),
 	}}}
 }
 

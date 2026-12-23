@@ -454,8 +454,8 @@ func TestKarar_PvPDengesi(t *testing.T) {
 	if e := effect("buyu_kesen_vurus", FxSpell); e.Oran != -0.1 || e.Sure != 3 {
 		t.Errorf("Büyü Kesen Vuruş: önceki etki kalmalı: %+v", e)
 	}
-	if e := effect("halsizlik", FxSlow); e.Oran != -0.4 || e.Sure != 6 {
-		t.Errorf("Halsizlik: 6 sn -0.4: %+v", e)
+	if e := effect("halsizlik", FxSlow); e.Oran != -0.4 || e.Sure != 3.5 {
+		t.Errorf("Halsizlik: 3,5 sn -0.4: %+v", e)
 	}
 	// Takı dirençleri belgedekinin 0,55 katı; Göksel örnekleri.
 	for kod, want := range map[string][3]int32{"yakut_goksel_yuzuk": {25, 0, 0}, "safir_goksel_kupe": {0, 25, 0},
