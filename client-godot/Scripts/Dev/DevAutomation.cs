@@ -169,6 +169,7 @@ public partial class DevAutomation : Node
             if (a == "--silah-ikon") { await WeaponIcons(); return; }
             if (a == "--zirh-ikon") { await ArmorIcons(); return; }
             if (a == "--skill-animasyon") { await SkillAnimTest(); return; }
+            if (a == "--serit") { await SeritTest(); return; }   // SeritTest.cs
             if (a == "--vurus-hissi") { await VurusTest(); return; }   // VurusTest.cs
             if (a == "--skill-zamanlama") { await SkillZamanlamaTest(); return; }
             if (a == "--yakin-efekt") { await YakinEfektVitrini(); return; }
