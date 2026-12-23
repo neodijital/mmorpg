@@ -251,12 +251,15 @@ type World struct {
 	byAccount map[int64]*Player
 	byName    map[string]*Player // küçük harf isim
 	byResume  map[string]*Player
-	// recentLeft: son bir dakikada çıkan karakterlerin son hâli; badTicks: art arda çöken tick sayısı.
+	// recentLeft: az önce çıkan karakterlerin (recentLeftKeep) son hâli; badTicks: art arda çöken tick sayısı.
 	recentLeft map[int64]leftChar
-	badTicks   int
-	delayed    []delayedFn // efekt bitince çalışacak işler (kutu/yükseltme duyuruları)
-	nextID     uint32
-	tick       uint32
+	// delivered: sunucu açıldığından beri verilen teslimatlar. Hızlı çıkıp giren oyuncuya, silinmesi daha
+	// yazılmamış teslimat ikinci kez verilmez.
+	delivered map[int64]bool
+	badTicks  int
+	delayed   []delayedFn // efekt bitince çalışacak işler (kutu/yükseltme duyuruları)
+	nextID    uint32
+	tick      uint32
 
 	data        *gamedata.Data
 	monsters    map[uint32]*Monster
@@ -333,6 +336,7 @@ func NewWorld(cfg WorldConfig, saver *Saver, stats *Stats, log *slog.Logger) *Wo
 		byName:        make(map[string]*Player),
 		byResume:      make(map[string]*Player),
 		recentLeft:    make(map[int64]leftChar),
+		delivered:     make(map[int64]bool),
 		stats:         stats,
 		data:          cfg.Data,
 		monsters:      make(map[uint32]*Monster),
@@ -391,8 +395,8 @@ type leftChar struct {
 	at   time.Time
 }
 
-// recentLeftKeep: son hâl bu kadar tutulur; kayıt o zamana kadar çoktan yazılmıştır.
-const recentLeftKeep = time.Minute
+// recentLeftKeep: son hâl bu kadar tutulur. Veritabanı kesintisinde kayıt saverOutage kadar gecikebilir.
+const recentLeftKeep = saverOutage + time.Minute
 
 // Post, dünya döngüsüne bir olay gönderir (her goroutine'den çağrılabilir).
 func (w *World) Post(ev any) { w.events <- ev }
