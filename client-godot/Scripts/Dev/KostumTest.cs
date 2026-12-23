@@ -43,7 +43,7 @@ public partial class DevAutomation
         foreach (var id in new[] { "warie_kaski_7", "warie_zirhi_7", "warie_zirhi_7" })
         {
             client.SendChat(ChatChannel.ChatLocal, "/ver " + id);
-            await Wait(0.7);
+            await Wait(1.2);
         }
         await Bekle(() => Yuva("warie_zirhi_7") >= 0 && Yuva("warie_kaski_7") >= 0, "parçalar çantada");
         int can = client.Me.MaxHp;

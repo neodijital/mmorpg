@@ -8,6 +8,7 @@
 using System;
 using System.Globalization;
 using Godot;
+using Mmo.Net;
 using Mmo.Net.Proto;
 
 public partial class EventsWindow : GameWindow
@@ -46,14 +47,14 @@ public partial class EventsWindow : GameWindow
         // Etkinlik saatleri sunucuda İstanbul saatiyle yazılır (gün/saat metni); tarih de aynı saat diliminde (UTC+3, yaz saati yok).
         var tr = TimeSpan.FromHours(3);
         var t = DateTimeOffset.FromUnixTimeMilliseconds(ms).ToOffset(tr).DateTime;
-        var today = DateTimeOffset.UtcNow.ToOffset(tr).Date;
+        var today = DateTimeOffset.FromUnixTimeMilliseconds(SunucuSaati.SimdiMs).ToOffset(tr).Date;
         string day = t.Date == today ? "Bugün" : t.Date == today.AddDays(1) ? "Yarın" : t.ToString("dddd", Tr);
         return $"{day} {t:HH\\:mm}";
     }
 
     static string Left(long ms)
     {
-        var s = (ms - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()) / 1000;
+        var s = (ms - SunucuSaati.SimdiMs) / 1000;
         if (s <= 0) return "";
         if (s < 3600) return $"{s / 60 + 1} dk sonra";
         if (s < 86400) return $"{s / 3600} sa {s % 3600 / 60} dk sonra";
@@ -244,7 +245,7 @@ public partial class DuelBanner : PanelContainer
     void Update()
     {
         if (_st == null) return;
-        long left = Math.Max(0, (_st.PhaseEndsMs - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + 999) / 1000);
+        long left = Math.Max(0, (_st.PhaseEndsMs - SunucuSaati.SimdiMs + 999) / 1000);
         string clock = $"{left / 60}:{left % 60:00}";
         string line = _st.Phase switch
         {

@@ -65,7 +65,7 @@ public partial class HudMenu : Control
 
         var head = new HBoxContainer();
         rv.AddChild(head);
-        var title = UiKit.Label(head, "MENÜ", UiTheme.FontLarge, HudArt.Gold);
+        var title = UiKit.Baslik(UiKit.Label(head, "MENÜ", UiTheme.FontLarge, HudArt.Gold));
         title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         title.VerticalAlignment = VerticalAlignment.Center;
         title.AddThemeConstantOverride("outline_size", 6);
@@ -203,7 +203,7 @@ public partial class CharacterCard : Button
         float pr = 84;
         HudArt.Portrait(this, new Vector2(24 + pr, 30 + pr), pr, _class, _level);
 
-        var font = ThemeDB.FallbackFont;
+        var font = UiYazi.Kalin;
         float x = 24 + pr * 2 + 28;
         void Line(string text, float y, int fs, Color col)
         {

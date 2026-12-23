@@ -190,6 +190,14 @@ func TestBlockStopsWhisperInviteTradeAndFriend(t *testing.T) {
 	if msg := errorText(ca); msg != "Davet gönderilemedi." {
 		t.Fatalf("parti daveti kesilmeli: %q", msg)
 	}
+	a.gold, a.Level = 2_000_000, 30
+	a.clientVer, b.clientVer = max(a.clientVer, clanMinClient), max(b.clientVer, clanMinClient)
+	mustCreateClan(t, w, a, "Engelli")
+	ca.drain()
+	w.handleClanInvite(a, &pb.ClanInviteRequest{TargetName: "Bora"})
+	if msg := errorText(ca); msg != "Davet gönderilemedi." {
+		t.Fatalf("klan daveti kesilmeli: %q", msg)
+	}
 	b.X, b.Z = 102, 100
 	w.handleTradeRequest(a, &pb.TradeRequest{TargetName: "Bora"})
 	if msg := errorText(ca); msg != "Takas isteği gönderilemedi." {
@@ -201,7 +209,7 @@ func TestBlockStopsWhisperInviteTradeAndFriend(t *testing.T) {
 	}
 	if findPacket(cb, func(e *pb.Envelope) bool {
 		return e.GetChatMsg() != nil && e.GetChatMsg().Channel == pb.ChatChannel_CHAT_WHISPER ||
-			e.GetPartyInvite() != nil || e.GetTradeInvite() != nil || e.GetFriendInvite() != nil
+			e.GetPartyInvite() != nil || e.GetClanInvite() != nil || e.GetTradeInvite() != nil || e.GetFriendInvite() != nil
 	}) != nil {
 		t.Fatal("engelleyene hiçbir şey gitmemeli")
 	}

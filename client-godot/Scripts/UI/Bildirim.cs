@@ -22,7 +22,7 @@ public partial class Bildirim : PanelContainer
         AddThemeStyleboxOverride("panel", sb);
         var l = UiKit.Label(this, yazi, UiTheme.FontNormal, null, HorizontalAlignment.Center);
         // Kısa yazı kendi genişliğinde dursun, uzunu satıra bölünsün.
-        float w = ThemeDB.FallbackFont.GetStringSize(yazi, HorizontalAlignment.Left, -1, UiTheme.FontNormal).X;
+        float w = UiYazi.Kalin.GetStringSize(yazi, HorizontalAlignment.Left, -1, UiTheme.FontNormal).X;
         if (w <= 1200) l.AutowrapMode = TextServer.AutowrapMode.Off;
         else l.CustomMinimumSize = new Vector2(1200, 0);
     }

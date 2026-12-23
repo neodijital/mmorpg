@@ -53,7 +53,7 @@ public partial class MenuTile : Button
         {
             float s = Mathf.Min(Size.Y * 0.62f, 80);
             HudArt.Icon(this, IconKey, new Vector2(24 + s / 2, Size.Y / 2), s, ic, shadow: true, mono: true);
-            var font = ThemeDB.FallbackFont;
+            var font = UiYazi.Kalin;
             int fs = 34;
             float x = 24 + s + 28;
             float y = Size.Y / 2 + fs * 0.35f - (Note != "" ? 14 : 0);
@@ -76,7 +76,7 @@ public partial class MenuTile : Button
         }
         if (Soon)
         {
-            var font = ThemeDB.FallbackFont;
+            var font = UiYazi.Kalin;
             const int fs = 18;
             float w = font.GetStringSize("YAKINDA", HorizontalAlignment.Left, -1, fs).X + 16;
             var pr = new Rect2(Size.X - w - 8, 8, w, 26);
@@ -85,7 +85,7 @@ public partial class MenuTile : Button
         }
         else if (Badge != "")
         {
-            var font = ThemeDB.FallbackFont;
+            var font = UiYazi.Kalin;
             const int fs = 22;
             float w = font.GetStringSize(Badge, HorizontalAlignment.Left, -1, fs).X + 20;
             var pr = new Rect2(Size.X - w - 8, 8, w, 32);

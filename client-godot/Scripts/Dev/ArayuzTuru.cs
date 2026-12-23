@@ -1,6 +1,7 @@
 // Arayüz turu (DevAutomation): --oto-test --tek-harita --arayuz (yerel sunucuyla)
 // Bütün pencereleri sırayla açar, ekran görüntüsünü alır ve ekrandan taşan pencereleri / kesilen yazıları günlüğe yazar.
-// Telefon oranında denemek için pencereyi 1600x720 (20:9) aç.
+// Telefon oranında denemek için pencereyi 1600x720 (20:9) aç. --hizli: HUD görüntüsünden sonra 3B dünya çizilmez
+// (yazılımsal çizimde tur 5 dakika yerine 1 dakika); --bolum=canta,pazar yalnız bu pencereler.
 
 using System;
 using System.Threading.Tasks;
@@ -18,8 +19,18 @@ public partial class DevAutomation
         var h = ui.Hud;
         await Shot("hud");
         Tasma(h, "hud");
+        var args = OS.GetCmdlineUserArgs();
+        if (Array.IndexOf(args, "--hizli") >= 0) GetViewport().Disable3D = true;
+        var bolum = Array.Find(args, a => a.StartsWith("--bolum="))?["--bolum=".Length..].Split(',');
+        // --dolu (GM: --isim=Yavuz): çanta her türden eşyayla dolar, bir kısmı takılır.
+        if (Array.IndexOf(args, "--dolu") >= 0)
+        {
+            foreach (var k in DoluCanta) { client.SendChat(ChatChannel.ChatLocal, k); await Wait(0.75); }
+            await Wait(0.5);
+        }
         async Task Bak(string ad, Action ac, Control kok, Action kapat = null)
         {
+            if (bolum != null && Array.IndexOf(bolum, ad) < 0) return;
             ac();
             await Wait(0.7);
             await Shot(ad);
@@ -30,6 +41,9 @@ public partial class DevAutomation
         await Bak("menu", h.ToggleMenu, h, h.ToggleMenu);
         await Bak("harita", h.ToggleWorldMap, h, h.ToggleWorldMap);
         await Bak("canta", h.Inventory.Open, h.Inventory);
+        if (Array.IndexOf(args, "--dolu") >= 0)
+            await Bak("canta_sirali", () => { h.Inventory.Open(); h.Inventory.Sirala(); }, h.Inventory, () => { });
+        for (int i = 0; i < 40 && h.Inventory.Siraliyor; i++) await Wait(0.1);
         await Bak("canta_kart", () => { h.Inventory.Open(); h.Inventory.SlotPressed(0); }, h.Popup, () => { h.Popup.Visible = false; h.Inventory.Close(); });
         await Bak("karakter", h.Stats.Open, h.Stats);
         await Bak("gorev_harita", h.Quests.OpenMap, h.Quests);
@@ -49,6 +63,13 @@ public partial class DevAutomation
         await Bak("kahya", h.OpenKahya, h.Kahya);
         await Bak("hazinedar", h.OpenTreasury, h.Treasury);
     }
+
+    static readonly string[] DoluCanta =
+    {
+        "/gold 1250000", "/ver kucuk_can_iksiri 40", "/ver bronz_kutu 3", "/ver kristal_asa", "/ver hafif_parsomen 5", "/ver kask", "/ver altin_kutu 1",
+        "/ver buyuk_can_iksiri 120", "/ver alp_kilici", "/ver altin_baslik", "/ver kehribar_altin_yuzuk", "/ver mithril_plaka_zirh", "/ver egitim_kilici",
+        "/ver kahraman_alp_migferi", "/ver kan_emici_yuzuk", "/ver kucuk_can_iksiri 25", "/ver kor_kemeri", "/ver trol_disi_kolye",
+    };
 
     /// --klavye: ekranın alt %55'i klavyeymiş gibi, görünen her yazı kutusuna yazılır; kutu klavyenin üstünde kalmalı.
     async Task KlavyeTuru(GameUI ui, GameClient client)
@@ -97,6 +118,7 @@ public partial class DevAutomation
             client.SendChat(ChatChannel.ChatLocal, k);
             await Wait(0.5);
         }
+        if (Array.IndexOf(OS.GetCmdlineUserArgs(), "--hizli") >= 0) GetViewport().Disable3D = true;
         var secim = System.Array.Find(OS.GetCmdlineUserArgs(), a => a.StartsWith("--npc="))?["--npc=".Length..];
         foreach (var npc in (secim ?? "kahya,hazinedar,demirci,bankaci,tellal,tuccar,pvp_tuccar,gecit").Split(','))
         {
