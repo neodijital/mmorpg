@@ -349,7 +349,7 @@ public partial class HudScreen : UiScreen
         // Eşya sürükle bırak katmanı (her şeyin üstünde çizilir, dokunuşları engellemez).
         AddChild(UiKit.Fill(new SlotDrag { Name = "Surukle" }));
 
-        Client.OnPlayerState += _ => RefreshPanels();
+        Client.OnPlayerState += DurumGeldi;
         Client.OnInventory += _ => RefreshPanels();
         Client.OnChest += SandikGeldi;
         Client.OnRewardState += OnRewards;
