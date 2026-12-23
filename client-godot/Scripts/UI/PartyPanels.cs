@@ -351,7 +351,8 @@ public partial class PartyWindow : GameWindow
     {
         if (hi == null) return;
         UiKit.Label(_list, $"Kiralık üyeler {hi.Bots.Count}/{hi.Max}", UiTheme.FontNormal, UiTheme.Accent);
-        UiKit.Label(_list, "Seninle aynı seviyede gelir, seni takip eder ve yalnız sen Saldır'a basınca saldırır. " +
+        UiKit.Label(_list, (hi.MaxLevel > 0 ? $"Seninle aynı seviyede gelir (en fazla {hi.MaxLevel})" : "Seninle aynı seviyede gelir") +
+                           ", seni takip eder ve yalnız sen Saldır'a basınca saldırır. " +
                            "Bütün XP, Gold ve ganimet senin olur. Gerçek partiye, savaşa, PvP haritasına ve etkinliğe gelmezler. " +
                            $"Ölen üye {hi.ReturnSeconds} saniye sonra döner.", UiTheme.FontSmall - 2, UiTheme.TextDim);
         if (hi.Away != "" && hi.Bots.Count > 0) UiKit.Label(_list, hi.Away, UiTheme.FontSmall, UiTheme.Error);

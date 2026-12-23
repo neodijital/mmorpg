@@ -50285,7 +50285,7 @@ namespace Mmo.Net.Proto {
     public const int MaxLevelFieldNumber = 6;
     private int maxLevel_;
     /// <summary>
-    /// bu seviyeden sonra kiralanamaz (0: sınır yok)
+    /// botun seviyesi bunu geçmez (0: sınır yok)
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
