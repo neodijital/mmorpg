@@ -123,7 +123,8 @@ class Glb:
                 kul.update(p['attributes'].values())
                 if 'indices' in p: kul.add(p['indices'])
                 for t in p.get('targets', []): kul.update(t.values())
-        for k in j.get('skins', []): kul.add(k['inverseBindMatrices'])
+        iskelet = [k for k in j.get('skins', []) if 'inverseBindMatrices' in k]   # yalnız iskelet dosyasında (Animasyonlar) yok
+        for k in iskelet: kul.add(k['inverseBindMatrices'])
         for a in j['animations']:
             for x in a['samplers']: kul.update((x['input'], x['output']))
         ys = {e: y for y, e in enumerate(sorted(kul))}
@@ -133,7 +134,7 @@ class Glb:
                 p['attributes'] = {k: ys[v] for k, v in p['attributes'].items()}
                 if 'indices' in p: p['indices'] = ys[p['indices']]
                 if 'targets' in p: p['targets'] = [{k: ys[v] for k, v in t.items()} for t in p['targets']]
-        for k in j.get('skins', []): k['inverseBindMatrices'] = ys[k['inverseBindMatrices']]
+        for k in iskelet: k['inverseBindMatrices'] = ys[k['inverseBindMatrices']]
         for a in j['animations']:
             for x in a['samplers']: x['input'] = ys[x['input']]; x['output'] = ys[x['output']]
         kv = sorted({a['bufferView'] for a in j['accessors']} | {i['bufferView'] for i in j.get('images', []) if 'bufferView' in i})

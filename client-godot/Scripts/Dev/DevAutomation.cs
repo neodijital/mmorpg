@@ -184,6 +184,7 @@ public partial class DevAutomation : Node
             if (a == "--halka") { await RingLineup(); return; }
             if (a == "--okunurluk") { await ReadabilityShowcase(); return; }
             if (a == "--hareket") { await HareketTest(); return; }   // HareketTest.cs
+            if (a == "--bekleme") { await BeklemeTest(); return; }   // BeklemeTest.cs
             if (a == "--karakter-isigi") { await KarakterIsigiTest(); return; }   // KarakterIsigiTest.cs
             if (a == "--elementler") { await ElementShowcase(); return; }
             if (a == "--tanitim") { await TanitimCekimi(); return; }   // TanitimCekimi.cs
