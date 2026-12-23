@@ -59,6 +59,9 @@ func (w *World) handlePartyInvite(p *Player, req *pb.PartyInviteRequest) {
 	case inJungle(p) || inJungle(t):
 		w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, "Jungle sürerken parti değiştirilemez")
 		return
+	case (t.castle != nil || p.castle != nil) && !ally(t, p):
+		w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, "Kale Savaşı'nda yalnız savaştaki klan arkadaşlarınla parti kurabilirsin")
+		return
 	case t.Faction != p.Faction:
 		w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, "sadece kendi ırkından oyuncularla parti kurabilirsin")
 		return
@@ -127,7 +130,7 @@ func (w *World) handlePartyInviteReply(p *Player, req *pb.PartyInviteReply) {
 		w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, "Jungle sürerken parti değiştirilemez")
 		return
 	}
-	if from.Faction != p.Faction {
+	if from.Faction != p.Faction || !ally(from, p) {
 		return
 	}
 	pt := w.partyOf(from)

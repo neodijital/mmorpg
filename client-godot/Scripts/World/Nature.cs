@@ -237,6 +237,7 @@ public static class Nature
     {
         switch (mapId)
         {
+            case KaleSahnesi.MapId: return KaleSahnesi.Tema;   // renge göre seçime (Themes) katılmaz
             case 1: return Themes[0];
             case 2: return Themes[1];
             case 3: return Themes[2];

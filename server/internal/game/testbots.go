@@ -621,10 +621,14 @@ func (w *World) botThink(p *Player, now time.Time) {
 	enemy := w.botPickEnemy(p, h, now)
 	if enemy == nil {
 		b.enemy = 0
-		if p.target != 0 {
+		if p.target != 0 && w.castleGateByID(p, p.target) == nil {
 			w.handleAttack(p, &pb.AttackRequest{TargetId: 0})
 		}
-		w.botIdleGoal(p, h)
+		if p.castle != nil {
+			w.castleBotGoal(p)
+		} else {
+			w.botIdleGoal(p, h)
+		}
 		return
 	}
 	b.enemy = enemy.ID
@@ -697,7 +701,7 @@ func (w *World) botThink(p *Player, now time.Time) {
 	// göl) varılıyorsa peşine düşmez, yerinde bekler: iki taraf engelin çevresinde birbirini kovalayıp dönmesin.
 	// Okçu yaklaşan düşmandan yürüyerek kaçmaz: koşarken ok atılamadığı için (yay.durma_suresi) durup vurur,
 	// arayı yalnız Kaçış Atışı ile açar (yukarıda).
-	if b.friendly && d > reach && b.path != nil && b.pathLen > 2*d+10 {
+	if b.friendly && p.castle == nil && d > reach && b.path != nil && b.pathLen > 2*d+10 {
 		b.goal = nil
 	} else if d > reach*0.9 {
 		keep := max(reach*0.6, 1.2)
@@ -736,7 +740,7 @@ func (w *World) botSupport(p *Player, h *gamedata.Harita, now time.Time) bool {
 	var hurt, dead *Player
 	worst := botHealBelow
 	for _, op := range w.players {
-		if op.Faction != p.Faction || !h.Contains(op.X, op.Z) || !within(p.X, p.Z, op.X, op.Z, 30) {
+		if !ally(op, p) || !h.Contains(op.X, op.Z) || !within(p.X, p.Z, op.X, op.Z, 30) {
 			continue
 		}
 		if op.Dead {
@@ -801,7 +805,7 @@ func (w *World) botBuffAllies(p *Player, h *gamedata.Harita, now time.Time) bool
 		}
 		rng := w.skillRange(p, sk)
 		for _, op := range w.players {
-			if op.Dead || op.Faction != p.Faction || !h.Contains(op.X, op.Z) || !within(p.X, p.Z, op.X, op.Z, rng) ||
+			if op.Dead || !ally(op, p) || !h.Contains(op.X, op.Z) || !within(p.X, p.Z, op.X, op.Z, rng) ||
 				op.fx.buffSum(g, now) >= w.data.Genel.Buff.Value(sk.Etkiler[0].Tur) || op.fx.buffLocked(sk.Etkiler[0].Tur, now) ||
 				op.fx.pausedLeft(sk.Etkiler[0].Tur, now) > 0 {
 				continue
@@ -820,13 +824,13 @@ func (w *World) botPickEnemy(p *Player, h *gamedata.Harita, now time.Time) *Play
 	if view <= 0 {
 		view = 50
 	}
-	if cur := w.players[b.enemy]; cur != nil && w.canHurtPlayer(p, cur, now) && within(p.X, p.Z, cur.X, cur.Z, view*1.3) {
+	if cur := w.players[b.enemy]; cur != nil && w.canHurtPlayer(p, cur, now) && (p.castle == nil || w.castleBotSees(p, cur)) && within(p.X, p.Z, cur.X, cur.Z, view*1.3) {
 		return cur
 	}
 	var best *Player
 	bestD := view * view
 	for _, op := range w.players {
-		if op.Faction == p.Faction || !w.canHurtPlayer(p, op, now) {
+		if ally(op, p) || (p.castle != nil && !w.castleBotSees(p, op)) || !w.canHurtPlayer(p, op, now) {
 			continue
 		}
 		if d := dist2(p.X, p.Z, op.X, op.Z); d < bestD {

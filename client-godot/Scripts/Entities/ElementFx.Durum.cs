@@ -387,6 +387,9 @@ public static partial class ElementFx
         };
     }
 
+    /// Yerden kalkan toz halkası (kale kapısı kırılınca).
+    public static void Toz(Node parent, Vector3 yer, float k) => TozHalkasi(Kok(parent, yer, 1.4f, "Toz"), 1.2f, 26, k);
+
     /// Kör Eden Toz: hedefin başında patlayan sarımsı toz bulutu.
     public static void TozBulutu(Node3D hedef, float boy)
     {

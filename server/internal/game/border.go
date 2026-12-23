@@ -255,4 +255,5 @@ func (w *World) LoadWorldState(kv map[string][]byte) {
 	}
 	w.loadPvPAwards(kv)
 	w.loadDuel(kv)
+	w.loadCastle(kv)
 }

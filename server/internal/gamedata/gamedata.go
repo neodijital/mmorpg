@@ -1051,6 +1051,9 @@ type Harita struct {
 		Y  float32 `yaml:"y"`
 	} `yaml:"model"`
 
+	// EngelDosyasi: modelin yürünmez kutuları (data/ içinde JSON: [[x, z, yarı en, yarı boy], ...], modelin ortasına göre).
+	EngelDosyasi string `yaml:"engel_dosyasi"`
+
 	// İşaret yapıları (isaret.go): uzaktan görünen büyük modeller. Kurala uyan ve modeli olanlar IsaretYerleri'ne girer.
 	Isaretler     []Isaret     `yaml:"isaretler"`
 	IsaretYerleri []IsaretYeri `yaml:"-"`
@@ -1091,7 +1094,7 @@ type Event struct {
 	SureDk    int      `yaml:"sure_dk"`
 	MinSeviye int32    `yaml:"min_seviye"`
 	Acik      *bool    `yaml:"acik"` // yazılmazsa açık
-	Tur       string   `yaml:"tur"`  // dalga | hazine | sinir | jungle
+	Tur       string   `yaml:"tur"`  // dalga | hazine | sinir | jungle | kale
 	Gunler    []string `yaml:"gunler"`
 	Odul      struct {
 		Herkes  string   `yaml:"herkes"`
@@ -1107,6 +1110,7 @@ type Event struct {
 	} `yaml:"hazine"`
 	Sinir  SinirSavasi  `yaml:"sinir"`
 	Jungle JungleKurali `yaml:"jungle"`
+	Kale   KaleKurali   `yaml:"kale"`
 
 	Map   *Harita               `yaml:"-"`
 	Times [][2]int              `yaml:"-"` // [saat, dakika]
@@ -2513,8 +2517,10 @@ func (d *Data) loadEvents(ef *eventsFile, bad func(string, ...any)) {
 			}
 		case "jungle":
 			d.checkJungle(e, bad)
+		case "kale":
+			d.checkKale(e, bad)
 		default:
-			bad("etkinlikler.yaml: %s: tur %q tanınmıyor (dalga, hazine, sinir veya jungle)", e.Kod, e.Tur)
+			bad("etkinlikler.yaml: %s: tur %q tanınmıyor (dalga, hazine, sinir, jungle veya kale)", e.Kod, e.Tur)
 		}
 		d.Events = append(d.Events, e)
 	}

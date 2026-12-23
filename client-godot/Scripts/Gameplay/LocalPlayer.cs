@@ -286,11 +286,14 @@ public partial class LocalPlayer : Node3D
     /// bina köşeleri ve çapraz yamaçlar basamak basamaktır; yalnız eksenlerde kaymak orada karakteri durduruyordu.
     static readonly float[] SlideAngles = { 25f, -25f, 50f, -50f, 75f, -75f };
 
+    /// Yol açık mı: arazi ve (Kale Savaşı'nda) kapalı kapılar, başkasının kampı.
+    static bool Acik(Vector3 a, Vector3 b) => Terrain.PathWalkable(a.X, a.Z, b.X, b.Z) && Kale.Gecilir(a, b);
+
     Vector3 Blocked(Vector3 p)
     {
         var o = Position;
         if (!Terrain.Walkable(o.X, o.Z)) return p;                 // yürünemeyen yerde kaldıysa çıkabilsin
-        if (Terrain.PathWalkable(o.X, o.Z, p.X, p.Z)) return p;
+        if (Acik(o, p)) return p;
         var d = new Vector2(p.X - o.X, p.Z - o.Z);
         if (d.LengthSquared() < 1e-8f) return o;
         // Eksenler: hangisi isteğe daha yakınsa önce o.
@@ -299,14 +302,14 @@ public partial class LocalPlayer : Node3D
         {
             bool useX = (k == 0) == xFirst;
             var q = useX ? new Vector3(p.X, p.Y, o.Z) : new Vector3(o.X, p.Y, p.Z);
-            if ((useX ? Mathf.Abs(d.X) : Mathf.Abs(d.Y)) > 0.3f * d.Length() && Terrain.PathWalkable(o.X, o.Z, q.X, q.Z)) return q;
+            if ((useX ? Mathf.Abs(d.X) : Mathf.Abs(d.Y)) > 0.3f * d.Length() && Acik(o, q)) return q;
         }
         foreach (float deg in SlideAngles)
         {
             float a = Mathf.DegToRad(deg);
             var r = d.Rotated(a) * Mathf.Cos(a);
             var q = new Vector3(o.X + r.X, p.Y, o.Z + r.Y);
-            if (Terrain.PathWalkable(o.X, o.Z, q.X, q.Z)) return q;
+            if (Acik(o, q)) return q;
         }
         return o;
     }

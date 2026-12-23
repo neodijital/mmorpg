@@ -472,7 +472,7 @@ public static class JungleDekor
 
     static Mesh _kazik, _cadir, _alev;
 
-    static Mesh Kazik()
+    public static Mesh Kazik()
     {
         if (_kazik != null) return _kazik;
         var st = new SurfaceTool();

@@ -177,6 +177,47 @@ public partial class MapView : Control
         HudArt.Text(ci, "!", c, Big ? 30 : 17, HudArt.Gold, 0);
     }
 
+    /// Kale Savaşı: taht ve kuleler (tutan klanın renginde, alınırken dolan halka), kapılar ve kamplar.
+    void DrawKale(CanvasItem ci, float pulse)
+    {
+        if (Kale.Yer is not { } l || l.MapId != Map.Id) return;
+        var d = Kale.Durum;
+        void Nokta(Vec2 p, CastlePoint pt, string simge, float r)
+        {
+            var c = ToScreen(p.X, p.Z);
+            int sahip = pt?.Owner ?? 0;
+            Dot(ci, c, r + 2, new Color(0, 0, 0, 0.75f));
+            Dot(ci, c, r, Kale.BezRengi(sahip));
+            ci.DrawArc(c, r + 1, 0, Mathf.Tau, 28, new Color(HudArt.Gold, 0.9f), 2, true);
+            if (pt != null && pt.CapBy != 0)
+                ci.DrawArc(c, r + 5, -Mathf.Pi / 2, -Mathf.Pi / 2 + Mathf.Tau * pt.CapPct / 100f, 32, new Color(Kale.Renk(pt.CapBy), 0.6f + 0.4f * pulse), 4, true);
+            HudArt.Icon(ci, simge, c, r * 1.3f, Colors.White, shadow: true, mono: true);
+        }
+        float k = Big ? 1.7f : 1f;
+        if (d != null)
+            foreach (var t in d.Teams)
+            {
+                if (t.Base < 1 || t.Base > l.Camps.Count) continue;
+                var c = ToScreen(l.Camps[t.Base - 1].X, l.Camps[t.Base - 1].Z);
+                float r = l.CampRadius * Scale;
+                ci.DrawCircle(c, r, new Color(Kale.Renk(t.Id), 0.22f));
+                ci.DrawArc(c, r, 0, Mathf.Tau, 32, new Color(Kale.Renk(t.Id), 0.9f), 2, true);
+                if (Big) HudArt.Text(ci, t.Name, c, 18, Kale.Renk(t.Id), 5);
+            }
+        for (int i = 0; i < l.GateAngles.Count; i++)
+        {
+            float a = Mathf.DegToRad(l.GateAngles[i]);
+            var n = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+            var c = ToScreen(l.Center.X + n.X * l.Apothem, l.Center.Z + n.Y * l.Apothem);
+            var yan = new Vector2(-n.Y, n.X) * (Big ? 12 : 7);
+            bool acik = d != null && i < d.Gates.Count && d.Gates[i].Open;
+            ci.DrawLine(c - yan, c + yan, new Color(0, 0, 0, 0.7f), Big ? 9 : 6);
+            ci.DrawLine(c - yan, c + yan, acik ? new Color(0.45f, 0.9f, 0.4f) : new Color(0.75f, 0.5f, 0.25f), Big ? 5 : 3.5f);
+        }
+        for (int i = 0; i < l.Towers.Count; i++) Nokta(l.Towers[i], d != null && i < d.Towers.Count ? d.Towers[i] : null, "sehir", 8 * k);
+        Nokta(l.Center, d?.Throne, "yildiz", 11 * k);
+    }
+
     /// Arka planlı yazı; dolu yerlere denk gelmesin diye birkaç konum dener.
     static void Label(CanvasItem ci, string text, Vector2 c, float r, int fs, Color col, List<Rect2> used, bool strong, bool below = false)
     {
@@ -345,6 +386,7 @@ public partial class MapView : Control
                 ci.DrawArc(c, r + 6 + 6 * pulse, 0, Mathf.Tau, 32, new Color(1, 1, 1, 0.8f - 0.5f * pulse), 3, true);
             }
         DrawQuestMarks(ci, level, pulse);
+        DrawKale(ci, pulse);
 
         // Görünürdeki varlıklar (sadece oyuncunun bulunduğu haritada)
         var lp = LocalPlayer.Instance;
@@ -359,8 +401,9 @@ public partial class MapView : Control
                 switch (e.Kind)
                 {
                     case EntityKind.Monster: col = new Color(1f, 0.3f, 0.25f); r = 3.5f; break;
+                    case EntityKind.Npc when e.TypeId == Kale.KapiTuru: continue;   // DrawKale çizer
                     case EntityKind.Npc: col = new Color(1f, 0.85f, 0.2f); r = 5f; break;
-                    case EntityKind.Player: col = new Color(0.45f, 0.7f, 1f); r = 4.5f; break;
+                    case EntityKind.Player: col = e.Team != 0 && !Kale.Dostum(e) ? Kale.Renk(e.Team) : new Color(0.45f, 0.7f, 1f); r = 4.5f; break;
                     default: continue;
                 }
                 var c = ToScreen(e.GlobalPosition.X, e.GlobalPosition.Z);

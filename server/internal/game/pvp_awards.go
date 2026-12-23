@@ -62,9 +62,7 @@ func (w *World) awardPvPWeek(week string, list []*pvpRankEntry, now time.Time) {
 	gold := w.data.Genel.PvP.HaftalikOdul
 	// Eski unvanlar düşer.
 	for id := range w.pvpAwards.Titles {
-		if p := w.byChar[id]; p != nil && p.Title != "" {
-			p.Title, p.lookDirty = "", true
-		}
+		defer w.refreshTitle(id)
 	}
 	aw := pvpAwards{Week: week, Until: now.Add(7 * 24 * time.Hour), Titles: map[int64]string{}}
 	op := &store.MarketOp{}
@@ -125,21 +123,17 @@ func (w *World) rollPvPWeek(now time.Time) {
 		clear(w.pvpRank)
 	}
 	if len(w.pvpAwards.Titles) > 0 && !now.Before(w.pvpAwards.Until) {
-		for id := range w.pvpAwards.Titles {
-			if p := w.byChar[id]; p != nil && p.Title != "" {
-				p.Title, p.lookDirty = "", true
-			}
-		}
+		old := w.pvpAwards.Titles
 		w.pvpAwards.Titles = nil
+		for id := range old {
+			w.refreshTitle(id)
+		}
 	}
 }
 
-// applyPvPTitle: girişte unvanı varsa ad altında görünsün.
+// applyPvPTitle: girişte unvanı (PvP ya da kale) varsa ad altında görünsün.
 func (w *World) applyPvPTitle(p *Player, now time.Time) {
-	if p.char == nil || !now.Before(w.pvpAwards.Until) {
-		return
-	}
-	if t := w.pvpAwards.Titles[p.char.ID]; t != "" {
-		p.Title = t
+	if p.char != nil {
+		p.Title = w.playerTitle(p.char.ID, now)
 	}
 }

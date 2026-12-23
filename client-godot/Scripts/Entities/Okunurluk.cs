@@ -185,10 +185,12 @@ public partial class PvpIsaret : Node3D
     double _check;
     Node3D _padModel;   // omuzlukların takıldığı model (model değişince yeniden takılır)
 
-    public void Setup(CharacterView view, Faction race)
+    int _takim;   // Kale Savaşı'nda klanın rengi (Kale.cs); 0: ırkın rengi
+
+    public void Setup(CharacterView view, Faction race, int takim = 0)
     {
         _view = view;
-        if (race != _race) { _race = race; Kaldir(); _on = false; }
+        if (race != _race || takim != _takim) { _race = race; _takim = takim; Kaldir(); _on = false; }
     }
 
     public override void _Process(double delta)
@@ -205,8 +207,8 @@ public partial class PvpIsaret : Node3D
 
     void Tak()
     {
-        var ana = Irk.Ana(_race);
-        var ikinci = Irk.Ikinci(_race);
+        var ana = _takim != 0 ? Kale.BezRengi(_takim) * 1.5f : Irk.Ana(_race);
+        var ikinci = _takim != 0 ? Kale.Renk(_takim) : Irk.Ikinci(_race);
         if (_view?.Model == null) return;
         _padModel = _view.Model;
         // Kenar parlaklığı ırkın ikinci renginde (altın / gümüş), modele hafif ırk tonu.

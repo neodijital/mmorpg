@@ -40,6 +40,10 @@ uniform vec2 path_z_range = vec2(-100000.0, 100000.0);  // kuzey-güney yolunun 
 // Yolu enine kesen iki toprak şerit (dünya z'si; yarı eni 3 m). Jungle'ın komşu aşamaları kapıların altındaki bu şeritte
 // birleşir (JungleDekor.cs). Yoksa uzakta kalır.
 uniform vec2 esik_z = vec2(-100000.0, 100000.0);
+// Taht Vadisi (Kale Savaşı, KaleSahnesi.cs): xy kalenin ortası, z kampların ve kulelerin uzaklığı (0: kale yok), w kapı yönü
+// (radyan). Üç kapıdan kamplara giden yollar, kampları kulelere bağlayan halka yol, çiğnenmiş kamp ve kule meydanları;
+// meydan (plaza) da surların içini dolduran altıgen olur. Kale üç kere kendini tekrarladığı için tek dilim hesaplanır.
+uniform vec4 kale = vec4(0.0);
 uniform float path_shoulder = 1.6;       // yolun iki yanındaki toprak/çakıl omzunun genişliği (m); 0: omuz yok
 uniform vec3 shoulder_tint = vec3(0.95, 0.88, 0.78);    // omuzun toprağı: ikinci doku (b) bu tonla, yol dokusuyla karışık
 // Meydan (şehir): taş döşeme daire.
@@ -77,6 +81,29 @@ struct ZeminOrnek {
 vec2 zemin_rot(vec2 p, float a) {
 	float c = cos(a), s = sin(a);
 	return vec2(c * p.x - s * p.y, s * p.x + c * p.y);
+}
+
+// p'nin kalenin tek dilimindeki yeri: x kapı yönünde, y yana (kapı ekseninden ±60 derece).
+vec2 kale_dilim(vec2 p) {
+	vec2 q = p - kale.xy;
+	float a = mod(atan(q.y, q.x) - kale.w + 1.0471976, 2.0943951) - 1.0471976;
+	return length(q) * vec2(cos(a), abs(sin(a)));
+}
+
+// En yakın kale yolunun ekseni (m). wob: yolun kıvrımı; kapıda ve kampta yol düz gelir. hw: yolun yarı eni.
+float kale_yolu(vec2 p, float wob, float hw) {
+	vec2 k = kale_dilim(p);
+	float R = kale.z;
+	wob *= smoothstep(62.0, 95.0, k.x) * (1.0 - smoothstep(R - 50.0, R - 22.0, k.x));
+	float d = k.x < R ? abs(k.y + wob) : length(k - vec2(R, 0.0));
+	vec2 yon = vec2(-0.5, 0.8660254);                       // kamptan yanındaki kuleye
+	vec2 h = k - vec2(R, 0.0);
+	float t = clamp(dot(h, yon), 0.0, R);
+	d = min(d, length(h - yon * t) + 1.2);
+	d = min(d, length(h) - 15.0 + hw);                      // kamp
+	d = min(d, length(k - vec2(R * 0.5, R * 0.8660254)) - 10.5 + hw);   // savaş kulesi
+	// Kapının önü: gelip gidenin çiğnediği yer yelpaze gibi açılır.
+	return min(d, length((k - vec2(63.0, 0.0)) * vec2(1.0, 0.8)) - 9.0 + hw);
 }
 
 ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm) {
@@ -191,6 +218,7 @@ ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm) {
 		float d = 1e6;
 		if (path_ns > 0.5 && p.y > path_z_range.x && p.y < path_z_range.y) d = min(d, abs(p.x - path_center.x + wob));
 		if (path_ew > 0.5) d = min(d, abs(p.y - path_center.y + wob));
+		if (kale.z > 0.0) d = min(d, kale_yolu(p, wob, path_width * 0.5));
 		// Kayaya tırmanmaz: dik yamaçta şerit biter.
 		d = min(d, min(abs(p.y - esik_z.x), abs(p.y - esik_z.y)) - 3.0 + path_width * 0.5 + z.m_kaya * 8.0);
 		// Kenarı dağıtan ince gürültü (~1,5 m ve ~0,4 m).
@@ -227,7 +255,12 @@ ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm) {
 
 	// Meydan.
 	if (plaza_radius > 0.0) {
-		float d = distance(p, plaza_center) + (nSmall - 0.5) * 3.0;
+		float d = distance(p, plaza_center);
+		if (kale.z > 0.0) {   // altıgen avlu
+			vec2 k = kale_dilim(p);
+			d = max(k.x, k.x * 0.5 + k.y * 0.8660254);
+		}
+		d += (nSmall - 0.5) * 3.0;
 		float mq = 1.0 - smoothstep(plaza_radius - 1.0, plaza_radius + 0.5, d);
 		z.m_meydan = mq;
 		if (mq > 0.0) {   // meydan dokusu yalnız meydanda okunur

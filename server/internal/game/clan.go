@@ -555,6 +555,7 @@ func (w *World) handleClanDisband(p *Player) {
 		}
 	}
 	w.clanWrite(&store.MarketOp{ClanDeletes: []int64{c.id}})
+	w.castleClanGone(c.id, time.Now())
 	w.sendSystem(p, c.name+" klanı dağıldı.")
 	w.sendClanInfo(p)
 	w.log.Info("klan dağıldı", "klan", c.name, "lider", p.Name)

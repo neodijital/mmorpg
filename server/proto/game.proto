@@ -228,6 +228,7 @@ message EntityInfo {
   // Oyuncuda: klanının adı (klansızsa boş). İstemci adın altında <Klan> diye yazar. Klana girip çıkınca spawns ile
   // yeniden gelir. İstemci 9+
   string clan = 33;
+  int32 team = 34;           // Kale Savaşı'nda oyuncunun klanı (CastleTeam.id, 1..4; savaş dışında 0): aynı sayı dost, farklı sayı düşman
 }
 
 // Tezgâh vitrinindeki bir mal.
@@ -649,6 +650,7 @@ message GameData {
   // Ortak bekleme (genel.yaml → dovus.ortak_bekleme, ms): istemci skill klibini bu süreye sığacak kadar hızlandırır.
   int32 global_cooldown_ms = 67;
   RepairConfig repair = 68;         // tamir (genel.yaml → tamir); yoksa ya da enabled değilse tamir kapalı
+  CastleLayout castle = 69;         // Klan Kale Savaşı'nın yerleşimi (etkinlikler.yaml → kale); yoksa savaş yok
 }
 
 // Tamir (genel.yaml → tamir; Yavuz kararı 19.12.2026). Giyilen silah ve zırhlar canavar kestikçe ve ölünce aşınır;
@@ -1714,6 +1716,15 @@ message Envelope {
     PerfSummary perf_summary = 278;
     // yükleme ekranı (loading.go)
     MapLoaded map_loaded = 279;
+    // Klan Kale Savaşı (280-289; castle.go, castle_war.go). İstemci 12+ (sunucu castleMinClient)
+    CastleInfoRequest castle_info_req = 280;
+    CastleInfo castle_info = 281;
+    CastleRegisterRequest castle_register_req = 282;
+    CastleRosterRequest castle_roster_req = 283;
+    CastleEnterRequest castle_enter_req = 284;
+    CastleState castle_state = 285;
+    CastleResult castle_result = 286;
+    CastleOwner castle_owner = 287;
   }
 }
 
@@ -1960,4 +1971,134 @@ message ClanDonateRequest {
 
 message ClanShopBuyRequest {
   string id = 1;
+}
+
+// ---- Klan Kale Savaşı (Yavuz onayı 23.12.2026; server/data/etkinlikler.yaml → tur: kale) ----
+// Haftada bir, sahibi olan klan ile en çok üç rakip klan aynı kale için savaşır. Dostluk ırka değil klana bağlıdır
+// (EntityInfo.team). Puan taht ve üç kuleden gelir.
+
+message CastleLayout {
+  int32 map_id = 1;
+  Vec2 center = 2;               // kalenin (tahtın) ortası, dünya koordinatı
+  float apothem = 3;             // ortadan kapıların ortasına uzaklık
+  float gate_half = 4;           // kapı geçişinin yarı genişliği (sunucu kapalı kapıyı bu çizgide kapatır)
+  repeated float gate_angles = 5;  // derece, x'ten z'ye
+  float throne_radius = 6;
+  float tower_radius = 7;
+  repeated Vec2 towers = 8;
+  repeated Vec2 camps = 9;
+  float camp_radius = 10;        // başkasının kampına girilmez, kendi kampında vuruşulmaz
+  Vec2 inner_min = 11;           // tahtı tutan klanın dirildiği iç avlu
+  Vec2 inner_max = 12;
+  int32 respawn_sec = 13;
+  int32 respawn_owner_sec = 14;  // tahtı tutan klan
+}
+
+message CastleTeam {
+  int32 id = 1;                  // 1..4
+  string name = 2;               // klanın adı
+  int32 points = 3;
+  int32 players = 4;             // savaş alanındaki kişi
+  int32 base = 5;                // 0: iç avlu, 1..3: kamp
+}
+
+message CastlePoint {
+  int32 owner = 1;               // tutan takım (0: kimse)
+  int32 cap_by = 2;              // ele geçirmekte olan takım
+  int32 cap_pct = 3;             // 0..100
+  bool contested = 4;            // birden çok klan alanda: sayaç durur
+}
+
+message CastleGateState {
+  uint32 entity_id = 1;
+  int32 hp = 2;
+  int32 max_hp = 3;
+  bool open = 4;
+}
+
+// Savaştakilere saniyede bir.
+message CastleState {
+  bool active = 1;               // false: savaştan çıktın, göstergeyi kapat
+  int32 phase = 2;               // 0: hazırlık (vuruşma yok), 1: savaş
+  int64 starts_ms = 3;
+  int64 ends_ms = 4;
+  int32 my_team = 5;
+  repeated CastleTeam teams = 6;
+  CastlePoint throne = 7;
+  repeated CastlePoint towers = 8;
+  repeated CastleGateState gates = 9;
+  bool double_points = 10;       // son dakikalar: puanlar iki kat
+  bool holder_present = 11;      // tahtı tutan klandan biri taht dairesinde (değilse taht puan vermez)
+  int32 reward_sec = 12;         // ödül için alanda (kamp dışında) geçirilmesi gereken kalan süre
+}
+
+message CastleResult {
+  int32 winner = 1;              // 0: kazanan yok
+  repeated CastleTeam teams = 2; // puana göre sıralı
+  int32 my_team = 3;
+  string reward = 4;             // "1 Altın Kutu, 300 klan parası" (ödül yoksa boş)
+  string note = 5;
+  int32 kills = 6;
+  int32 deaths = 7;
+}
+
+// Kalenin sahibi: girişte ve değişince herkese (şehirdeki kaleye bayrağı ve adı asılır).
+message CastleOwner {
+  string clan = 1;               // boş: sahibi yok
+  int32 color = 2;               // 1..4 (CastleTeam.id ile aynı renkler)
+}
+
+message CastleInfoRequest {}
+message CastleRegisterRequest {}
+message CastleEnterRequest {}
+message CastleRosterRequest {
+  repeated int64 starters = 1;
+  repeated int64 reserves = 2;
+}
+
+message CastleApplicant {
+  string clan = 1;
+  int32 members = 2;             // şartları tutan üye
+  int64 pvp_points = 3;          // en iyi üyelerin haftalık PvP puanı (sıralama ölçüsü)
+  bool selected = 4;             // savaşa giriyor
+  bool mine = 5;
+  bool owner = 6;
+}
+
+message CastleMember {
+  int64 character_id = 1;
+  string name = 2;
+  CharacterClass class = 3;
+  int32 level = 4;
+  int32 slot = 5;                // 0: yok, 1: asil, 2: yedek
+  string blocked = 6;            // savaşamıyorsa nedeni
+  int64 pvp_points = 7;
+  bool online = 8;
+}
+
+message CastleInfo {
+  string owner = 1;
+  int32 owner_color = 2;
+  int32 streak = 3;
+  int64 treasury = 4;
+  int64 treasury_cap = 5;        // haftalık sınır
+  int64 start_ms = 6;            // sıradaki savaş (0: planlanmadı)
+  int64 register_until_ms = 7;
+  int64 enter_from_ms = 8;
+  int64 end_ms = 9;
+  int32 phase = 10;              // 0: kayıt açık, 1: kayıt kapandı, 2: giriş açık, 3: savaş sürüyor
+  repeated CastleApplicant applicants = 11;
+  bool registered = 12;          // klanın kayıtlı ya da kalenin sahibi
+  bool can_register = 13;
+  string register_note = 14;     // kaydolunamıyorsa nedeni ya da kaydın durumu
+  int64 fee = 15;
+  repeated CastleMember roster = 16;  // klan kayıtlıysa üyeler
+  bool can_edit = 17;
+  int32 max_starters = 18;
+  int32 max_reserves = 19;
+  bool can_enter = 20;
+  string enter_note = 21;
+  string last_result = 22;
+  string message = 23;           // son isteğin sonucu
+  string rules = 24;
 }
