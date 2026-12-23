@@ -173,3 +173,7 @@ işaretleri takar ve önden/yandan çeker (işaretler yalnız bu testte var).
 - Kask: `giyim_parca.py` `{"don":[0,0,90],"boy":0.3,"ucgen":8000}`; Tripo mavi verdi, renk dokusu griye çevrildi (mor taş kaldı).
   Açık yüzlü ama yanakları kapalı: `CharacterGear.KapaliKask` saç ve kulağın örtülen yerini çizmez.
 - Mor taşlar `toon_ayrinti_govde.gdshaderinc` → `mucevher_guc` ile kendi ışığını verir (dokusunun adında `_warie_` geçen giyim).
+- Savaşçı, Büyücü, Sağlıkçı (0.186.0): aynı yol, `eklemler/zirh_warie_<sınıf>.json`; renk `warie_renk.py`, cübbelerde `zirh_yont.py --notr=0.6`.
+  Kasklar `don` [0,0,90], 8000 üçgen: sağlıkçı boy 0.3; büyücü tacı boy 0.3, `kaydir` z 0.09 (saçı örtmez, `KapaliKask`'ta yok);
+  savaşçı boy 0.55, `esnet` [1,0.88,0.85], `kanat` [0.105,0.55] (kabartması esnetilmemiş kopyadan pişti: `zirh_yont.py` esnemiş kaskı kaynakla eşleyemez).
+- Büyücüde bone heat `voxel` 0.02'de hiç tutmadı (eller bacağa uzuyordu), 0.012'de tuttu; `iskelet_aktar.py` artık UYARI yazar.

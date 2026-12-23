@@ -88,6 +88,8 @@ func (d *Data) loadCostumes(bad func(string, ...any)) {
 			continue
 		case ci.Gun < 1:
 			bad("kostumler.yaml: %s: gun en az 1 olmalı", ci.Esya)
+		case it.Yigin > 1:
+			bad("kostumler.yaml: %s yığılamaz (çıkarılınca bonusu ve süresi yuvada durur)", ci.Esya)
 		case c.ByItem[ci.Esya] != nil:
 			bad("kostumler.yaml: %s iki kez yazılmış", ci.Esya)
 		}

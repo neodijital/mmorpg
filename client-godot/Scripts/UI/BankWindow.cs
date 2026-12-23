@@ -353,6 +353,7 @@ public partial class BankWindow : GameWindow
         if (s == null || string.IsNullOrEmpty(s.ItemId) || Popup == null) return;
         var acts = new List<(string, Action)>();
         int count = s.Count;
+        string stored = GameDB.StoredCostumeText(group == "canta" ? Client.Inventory?.Items : Client.Bank?.Items, idx);
         if (group == "canta")
         {
             acts.Add(("Bankaya Koy", () => Client.BankDeposit(idx)));
@@ -363,6 +364,6 @@ public partial class BankWindow : GameWindow
             acts.Add(("Çantaya Al", () => Client.BankWithdraw(idx)));
             if (count > 1) acts.Add(("1 Tane Al", () => Client.BankWithdraw(idx, -1, 1)));
         }
-        Popup.Show(s.ItemId, s.Count, acts, s.Plus);
+        Popup.Show(s.ItemId, s.Count, acts, s.Plus, stored);
     }
 }

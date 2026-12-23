@@ -191,6 +191,7 @@ sel([proxy, arm], arm)
 bpy.ops.object.parent_set(type='ARMATURE_AUTO')
 pu = sum(1 for v in proxy.data.vertices if not any(g.weight > 0.01 for g in v.groups))
 print('VEKIL_AGIRLIKSIZ', pu, '/', len(proxy.data.vertices))
+if pu > 0.5 * len(proxy.data.vertices): print('UYARI: bone heat tutmadi, "voxel" degerini degistir (0.015, 0.025)')
 for b in ad.bones:
     if b.use_deform and b.name not in body.vertex_groups: body.vertex_groups.new(name=b.name)
 dt = body.modifiers.new('dt', 'DATA_TRANSFER'); dt.object = proxy
@@ -241,7 +242,7 @@ if J.get('bas_ustu'):
 if J.get('bas_disi'):
     nd = 0
     for v in me.vertices:
-        if abs(v.co.x) < J['bas_disi']: continue
+        if abs(v.co.x) < J['bas_disi'] or not v.groups: continue   # ağırlıksızlar aşağıda en yakın kemiğe bağlanır
         for ad_ in ('Head', 'neck'):
             gi = body.vertex_groups[ad_].index if ad_ in body.vertex_groups else -1
             if any(g.group == gi and g.weight > 0 for g in v.groups):

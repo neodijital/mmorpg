@@ -150,13 +150,14 @@ public partial class EquipDoll : PanelContainer
         if (string.IsNullOrEmpty(s.ItemId)) return;
         if (GameDB.CostumeOn(Client.Inventory, slot) is { } k)
         {
-            var def = GameDB.Item(k.ItemId)?.Costume;
-            var until = DateTimeOffset.FromUnixTimeMilliseconds(k.ExpiresMs).ToLocalTime();
-            string alt = $"[color=#7ee07e]Seçilen bonus: {(def == null ? "" : GameDB.CostumeBonusText(def, k.Bonus))}[/color]\n" +
-                         $"[color=#ffd27a]Son aktif: {GameDB.UntilText(until)}[/color]" +
+            string alt = GameDB.CostumeStateText(k.ItemId, k.Bonus, k.ExpiresMs) +
                          (k.Hidden ? "\n[color=#a0a4ad]Gizli: görünmüyor, bonusu çalışıyor.[/color]" : "");
             GameUI.Instance?.Hud?.Popup?.Show(s.ItemId, 1,
-                new[] { (k.Hidden ? "Göster" : "Gizle", (Action)(() => Client.HideCostume(slot, !k.Hidden))) }, 0, alt, compare: false);
+                new[]
+                {
+                    ("Çıkar", (Action)(() => Client.RemoveCostume(slot))),
+                    (k.Hidden ? "Göster" : "Gizle", () => Client.HideCostume(slot, !k.Hidden)),
+                }, 0, alt, compare: false);
             return;
         }
         GameUI.Instance?.Hud?.Popup?.Show(s.ItemId, 1, new[] { ("Çıkar", (Action)(() => Client.Unequip(slot))) }, s.Plus, compare: false, wear: s.Wear);

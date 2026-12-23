@@ -502,6 +502,9 @@ message ItemStack {
   int32 count = 3;
   int32 plus = 4;   // yükseltme seviyesi (+0 … +10)
   int32 wear = 5;   // aşınma, on binde (0 sağlam, 10000 kırık; genel.yaml → tamir). 0.95.0+
+  // Çıkarılıp çantaya konan kostüm: baştan seçilen bonusu ve son aktif anı (Unix ms). Süresi çantada da işler. 0.186.0+
+  string bonus = 6;     // "atak", "defans", "can"; takılmamış kostümde ve öteki eşyalarda boş
+  int64 expires_ms = 7; // 0: süresi başlamamış
 }
 
 message EquippedItem {
@@ -530,6 +533,11 @@ message CostumeState {
 message CostumeHideRequest {
   EquipSlot slot = 1;
   bool hidden = 2;
+}
+
+// Kostümü çıkarıp çantaya koy (boş yuva gerekir); bonusu ve süresi eşyada kalır (ItemStack.bonus, expires_ms).
+message CostumeRemoveRequest {
+  EquipSlot slot = 1;
 }
 
 // Kostüm eşyasının seçilebilen bonusları.
@@ -1808,8 +1816,9 @@ message Envelope {
     HireInfo hire_info = 291;
     HireRequest hire_req = 292;
     HireWaitRequest hire_wait_req = 293;
-    // süreli kostüm (300)
+    // süreli kostüm (300-301)
     CostumeHideRequest costume_hide_req = 300;
+    CostumeRemoveRequest costume_remove_req = 301;
   }
 }
 
