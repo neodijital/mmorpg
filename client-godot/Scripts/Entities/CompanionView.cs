@@ -58,6 +58,12 @@ public partial class CompanionView : Node3D
             _anim = m.FindChild("AnimationPlayer", true, false) as AnimationPlayer;
             foreach (var a in new[] { "Fly", "Idle" })
                 if (_anim != null && _anim.HasAnimation(a)) { _anim.Play(a); break; }
+            // Peri modeli kanatsızdır: kanatlar ve hale kodla (çırpar, içinden ışık geçer). Omuz hizası, sırt -Z.
+            if (model == "peri")
+            {
+                Hale(color, 0.6f);
+                Kanatlar(color, 1.35f, 0.075f, -0.03f);
+            }
         }
         else
         {
@@ -82,21 +88,14 @@ public partial class CompanionView : Node3D
         // kapkara çiziliyordu; gündüz ışığında perinin kendi parıltısı ve halesi yetiyor.
     }
 
-    /// Kodla çizilen peri: parlayan gövde, baş, saç, etek ve iki çift ince, yarı saydam kanat.
+    /// Modeli yoksa kodla çizilen peri: parlayan gövde, baş, saç, etek ve iki çift ince, yarı saydam kanat.
     void BuildFairy(Color color)
     {
         var skin = Glow(new Color(1f, 0.9f, 0.82f), 0.35f);
         var dress = Glow(color, 1.6f);
         var hair = Glow(new Color(1f, 0.86f, 0.45f), 0.5f);
 
-        // Hale: her yöne bakan yumuşak ışık topu.
-        var halo = new MeshInstance3D
-        {
-            Mesh = new QuadMesh { Size = new Vector2(0.42f, 0.42f) },
-            MaterialOverride = HaloMaterial(color),
-            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-        };
-        _body.AddChild(halo);
+        Hale(color, 0.42f);
 
         // Etek (koni) ve gövde.
         Part(new CylinderMesh { TopRadius = 0.018f, BottomRadius = 0.05f, Height = 0.11f, RadialSegments = 10, Rings = 1 },
@@ -114,20 +113,34 @@ public partial class CompanionView : Node3D
             arm.RotationDegrees = new Vector3(0, 0, 28 * s);
         }
 
+        Kanatlar(color, 1f, 0f, 0f);
+    }
+
+    /// Hale: her yöne bakan yumuşak ışık topu.
+    void Hale(Color color, float boy) => _body.AddChild(new MeshInstance3D
+    {
+        Mesh = new QuadMesh { Size = Vector2.One * boy },
+        MaterialOverride = HaloMaterial(color),
+        CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+    });
+
+    /// Sırttaki iki çift kanat; olcek ve yer modele göre.
+    void Kanatlar(Color color, float olcek, float ust, float sirt)
+    {
         // Kanatlar: sırtta, üst çift büyük, alt çift küçük. Pivot gövdede; çırpınca Y ekseninde döner.
         var wingMat = WingMaterial(color);
         var wings = new System.Collections.Generic.List<Node3D>();
         foreach (var (size, y, tilt) in new[] { (new Vector2(0.17f, 0.13f), 0.05f, 22f), (new Vector2(0.11f, 0.085f), -0.005f, -24f) })
             for (int s = -1; s <= 1; s += 2)
             {
-                var pivot = new Node3D { Position = new Vector3(0.006f * s, y, -0.02f) };
+                var pivot = new Node3D { Position = new Vector3(0.006f * s, y * olcek + ust, -0.02f + sirt) };
                 pivot.SetMeta("side", s);
                 _body.AddChild(pivot);
                 var w = new MeshInstance3D
                 {
-                    Mesh = new QuadMesh { Size = size },
+                    Mesh = new QuadMesh { Size = size * olcek },
                     MaterialOverride = wingMat,
-                    Position = new Vector3(size.X * 0.5f * s, 0, 0),
+                    Position = new Vector3(size.X * olcek * 0.5f * s, 0, 0),
                     RotationDegrees = new Vector3(0, 0, tilt * s),
                     CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
                 };

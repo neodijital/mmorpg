@@ -1353,6 +1353,8 @@ public partial class DevAutomation : Node
         Canavar("jungle_tas_muhafiz", 1.5f, 4, 341, 190); Canavar("jungle_harpi", 1.2f, -4, 338, 170);
         Canavar("kabile_savascisi", 1.3f, -4, 416, 170); Canavar("kabile_sefi", 1.7f, 4, 419, 195);
         Canavar("jungle_fat_warrior", 3.2f, 0, 512, 180);
+        string yalniz = "";
+        foreach (var a in OS.GetCmdlineUserArgs()) if (a.StartsWith("--asama=")) yalniz = a["--asama=".Length..];
         // Kapalı aşama kapısı yakından ve uzaktan; --kapi: yalnız o.
         var kapi = new JungleGateView { Name = "Kapi", Position = new Vector3(t.OffX + 512f, WorldBuilder.GroundHeight(t.OffX + 512f, 232f), 232f) };
         kapi.Setup(80);
@@ -1370,6 +1372,7 @@ public partial class DevAutomation : Node
         if (System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--kapi") >= 0) { GD.Print("[OTO-TEST] BAŞARILI"); GetTree().Quit(); return; }
         foreach (var (ad, z) in new[] { ("0_giris", 90f), ("1_sarmasik", 182f), ("2_batak", 248f), ("3_tapinak", 328f), ("4_kabile", 406f), ("5_arena", 490f), ("6_kuzey_tapinak", 1024f - 328f) })
         {
+            if (yalniz != "" && !ad.Contains(yalniz)) continue;   // --jungle --asama=batak
             StilOrtam.SabitBolge = JungleDekor.PaletAnahtari(z);
             StilOrtam.Instance?.Gec(StilOrtam.SabitBolge, true);
             hedef.GlobalPosition = new Vector3(t.OffX + 512f, WorldBuilder.GroundHeight(t.OffX + 512f, z) + 1f, z);
