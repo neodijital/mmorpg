@@ -143,6 +143,9 @@ public partial class DevAutomation : Node
         {
             if (a == "--karakterler") { await CharacterLineup(); return; }
             if (a == "--giyim-soket") { await GearSocketLineup(); return; }
+            if (a == "--cusse") { await CusseTest(); return; }   // CusseTest.cs
+            // --cusse-yok: Savaşçı iri yapısı olmadan (önce/sonra karşılaştırması)
+            if (a == "--cusse-yok") CharacterView.DevCusseKapali = true;
             // --giyim-vitrin=[sinif:cevik,]kask:model,zirh:model,eldiven:model,cizme:model (Giyim/<model>.glb, sunucusuz)
             if (a.StartsWith("--giyim-vitrin=")) { await GearSetLineup(a.Substring(15)); return; }
             if (a == "--canavarlar") { await MonsterLineup(false); return; }
@@ -1914,7 +1917,7 @@ public partial class DevAutomation : Node
         hud.Quests.Close();
     }
 
-    /// --peri (GM adıyla: --isim=Yavuz): Kâhya'dan 1. günün ödülü (7 günlük at + peri), Binek penceresinde son aktif
+    /// --peri (GM adıyla: --isim=Yavuz): Kâhya'dan 1. günün ödülü (at + peri denemesi), Binek penceresinde son aktif
     /// tarih, periyi çağır, /sandik ile düşen sandıkları perinin toplaması, binekte peri.
     async Task PeriTest(GameUI ui, GameClient client)
     {
@@ -1929,7 +1932,7 @@ public partial class DevAutomation : Node
         await Wait(0.6);
         await Shot("kahya_alindi");
         GD.Print($"[OTO-TEST] süreli: {string.Join(", ", client.Mounts.Timed)}");
-        if (!client.Mounts.Companions.Contains("peri") || !client.Mounts.Owned.Contains("at")) throw new Exception("7 günlük binek ve peri gelmedi");
+        if (!client.Mounts.Companions.Contains("peri") || !client.Mounts.Owned.Contains("at")) throw new Exception("binek ve peri denemesi gelmedi");
         hud.Kahya.Close();
 
         hud.Mounts.Open();

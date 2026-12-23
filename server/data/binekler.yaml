@@ -32,8 +32,8 @@ binekler:
 # ---------------- Yardımcılar ----------------
 # Binek gibi çağrılır (Menü → Binek ya da yetenek yuvası), aynı tuşla gönderilir. Çağrılıyken oyuncunun omzunun
 # yanında küçük bir peri olarak uçar ve sahibinin toplama_mesafesi (metre) içindeki sandıklarını kendiliğinden toplar
-# (Gold + eşya; çanta doluysa eşyalar sandıkta kalır). Şimdilik yalnız günlük giriş ödülünden süreli gelir
-# (gorevler.yaml → giris_odulu → yardimci: "peri 7").
+# (Gold + eşya; çanta doluysa eşyalar sandıkta kalır). Şimdilik yalnız günlük giriş ödülünden, karakter
+# başına bir kez kısa deneme olarak gelir (gorevler.yaml → giris_odulu → yardimci: "peri 2"); mağazada satılacak.
 # model: istemcideki görünüş: client-godot/Yardimcilar/<model>.glb (perinin kanatları kodla: CompanionView.cs). Yeni model
 # oraya aynı adla konur.
 yardimcilar:

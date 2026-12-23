@@ -277,7 +277,7 @@ public partial class HudScreen
         if (ms == null || def == null) return;
         if (!ms.Companions.Contains(id))
         {
-            Ui.Toast($"{def.Name} sende yok: günlük giriş ödülünden 7 günlük gelir");
+            Ui.Toast($"{def.Name} sende yok: ilk giriş ödülünde bir kez denenir, yakında mağazada");
             return;
         }
         Client.ToggleCompanion(ms.Companion == id ? "" : id);

@@ -20,7 +20,9 @@ type Progress struct {
 	Quests    []QuestProgress `json:"gorevler"`
 	Mounts    []string        `json:"binekler,omitempty"` // öğrenilmiş binekler (mount.go)
 	// Süreli binek/yardımcı: "binek:at" / "yardimci:peri" → son aktif an (Unix ms) (companion.go).
-	Sureli      map[string]int64  `json:"sureli,omitempty"`
+	Sureli map[string]int64 `json:"sureli,omitempty"`
+	// Denenen: giriş ödülündeki denemesi kullanılmış binek/yardımcı (anahtar Sureli'deki gibi) → verildiği oyun günü.
+	Denenen     map[string]string `json:"denenen,omitempty"`
 	Yardimcilar []string          `json:"yardimcilar,omitempty"`  // kalıcı yardımcılar (şimdilik yalnız GM)
 	Yardimci    string            `json:"yardimci,omitempty"`     // çağrılı yardımcı (girişte yine yanında olur)
 	PvP         *PvPProgress      `json:"pvp,omitempty"`          // PvP puanı (pvp.go)
@@ -124,7 +126,7 @@ func (w *World) rewardStateMsg(p *Player, now time.Time) *pb.Envelope {
 	st := &pb.RewardState{NextResetMs: w.nextReset(now).UnixMilli()}
 	for _, d := range w.data.LoginDays {
 		st.LoginDays = append(st.LoginDays, &pb.LoginRewardDay{Day: int32(d.Gun), Gold: d.Gold, Items: itemStacks(d.Items),
-			Timed: timedRewardsPB(d.Timed)})
+			Timed: timedRewardsPB(w.shownTrials(p, d, now))})
 	}
 	day, claimed := w.loginStatus(p, now)
 	st.LoginDay, st.LoginClaimed = int32(day), claimed
@@ -211,10 +213,14 @@ func (w *World) handleClaimLogin(p *Player) {
 	p.progress.LoginDay, p.progress.LoginDate = day, w.gameDay(now)
 	p.rewardsDirty = true
 	w.sendSystem(p, fmt.Sprintf("%d. gün giriş ödülü: %s", day, describeReward(w.data, r.Gold, r.Items)))
+	granted := false
 	for _, tr := range r.Timed {
-		w.grantTimed(p, tr, now)
+		if !w.trialUsed(p, tr, now) {
+			w.grantTimed(p, tr, now)
+			granted = true
+		}
 	}
-	if len(r.Timed) > 0 {
+	if granted {
 		w.saveAsync(p)
 	}
 }

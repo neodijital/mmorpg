@@ -36,6 +36,7 @@ public partial class CharacterView
         _durBit = 0;
         var sk = Model != null ? FindNode<Skeleton3D>(Model) : null;
         _ust = _anim != null ? UstGovde.Kur(sk) : null;
+        if (_ust != null && Cusseli) OmuzAc.Kur(sk);
         if (_yuruyenSayildi) { _yuruyen--; _yuruyenSayildi = false; }   // model değişti, eski katman gitti
         _yuruyus = _anim != null ? AyakZemin.Kur(sk) : null;   // UstGovde'den sonra: ayaklar en son yere oturur
         if (Yuruyus != YuruyusTuru.Yok) _golge ??= TemasGolgesi.Kur(this, GolgeYaricap, 0.5f);
