@@ -39,6 +39,10 @@ public static class Stil
     static Shader Ayrinti => _ayrinti ??= ResourceLoader.Exists(AyrintiPath) ? GD.Load<Shader>(AyrintiPath) : null;
     static Shader AyrintiTek => _ayrintiTek ??= ResourceLoader.Exists(AyrintiTekPath) ? GD.Load<Shader>(AyrintiTekPath) : null;
 
+    /// Mor taşları kendiliğinden parlayan giyim (renk dokusunun adında geçer; toon_ayrinti_govde.gdshaderinc).
+    static readonly string[] MucevherliDoku = { "_warie_" };
+    const float MucevherIsigi = 7f;
+
     /// Bir malzemenin toon karşılığı. Saydam (karışımlı), ışıksız, tam billboard ve zaten özel gölgelendiricili
     /// malzemeler olduğu gibi döner (efektler, haleler, silah ışıltısı). tint: albedoya çarpılan renk.
     public static Material Cevir(Material src, Tur tur, Color? tint = null)
@@ -74,6 +78,8 @@ public static class Stil
         if (!bill && tur is (Tur.Karakter or Tur.Npc or Tur.Canavar or Tur.Binek)) m.SetShaderParameter("canli", 1f);
         m.SetShaderParameter("vertex_renk", bm.VertexColorUseAsAlbedo ? 1f : 0f);
         if (bm.EmissionEnabled) m.SetShaderParameter("emission_color", bm.Emission * bm.EmissionEnergyMultiplier);
+        if (ayrinti && bm.AlbedoTexture != null && System.Array.Exists(MucevherliDoku, bm.AlbedoTexture.ResourcePath.Contains))
+            m.SetShaderParameter("mucevher_guc", MucevherIsigi);
         if (iki && !ayrinti) m.SetShaderParameter("alpha_scissor", cut ? bm.AlphaScissorThreshold : 0f);
         m.RenderPriority = bm.RenderPriority;
         Cache[key] = m;

@@ -534,12 +534,12 @@ message CostumeHideRequest {
 
 // Kostüm eşyasının seçilebilen bonusları.
 message CostumeDef {
+  reserved 6; // full_level (0.183.0): bonus artık seviyeyle ölçeklenmez
   EquipSlot slot = 1;
   int32 days = 2;
-  int32 hp = 3;             // full_level seviyesindeki değer; seviyeyle orantılı
+  int32 hp = 3;
   int32 armor = 4;          // aynı
   int32 attack_permille = 5; // binde (20 = +%2), her seviyede aynı
-  int32 full_level = 6;
 }
 
 // Bir skill kullanıldı (kullanana gönderilir: bekleme süresini göstermek için).

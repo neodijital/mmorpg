@@ -4203,10 +4203,9 @@ type CostumeDef struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	Slot           EquipSlot              `protobuf:"varint,1,opt,name=slot,proto3,enum=mmo.EquipSlot" json:"slot,omitempty"`
 	Days           int32                  `protobuf:"varint,2,opt,name=days,proto3" json:"days,omitempty"`
-	Hp             int32                  `protobuf:"varint,3,opt,name=hp,proto3" json:"hp,omitempty"`                                               // full_level seviyesindeki değer; seviyeyle orantılı
+	Hp             int32                  `protobuf:"varint,3,opt,name=hp,proto3" json:"hp,omitempty"`
 	Armor          int32                  `protobuf:"varint,4,opt,name=armor,proto3" json:"armor,omitempty"`                                         // aynı
 	AttackPermille int32                  `protobuf:"varint,5,opt,name=attack_permille,json=attackPermille,proto3" json:"attack_permille,omitempty"` // binde (20 = +%2), her seviyede aynı
-	FullLevel      int32                  `protobuf:"varint,6,opt,name=full_level,json=fullLevel,proto3" json:"full_level,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -4272,13 +4271,6 @@ func (x *CostumeDef) GetArmor() int32 {
 func (x *CostumeDef) GetAttackPermille() int32 {
 	if x != nil {
 		return x.AttackPermille
-	}
-	return 0
-}
-
-func (x *CostumeDef) GetFullLevel() int32 {
-	if x != nil {
-		return x.FullLevel
 	}
 	return 0
 }
@@ -19570,16 +19562,14 @@ const file_game_proto_rawDesc = "" +
 	"\x06hidden\x18\x05 \x01(\bR\x06hidden\"P\n" +
 	"\x12CostumeHideRequest\x12\"\n" +
 	"\x04slot\x18\x01 \x01(\x0e2\x0e.mmo.EquipSlotR\x04slot\x12\x16\n" +
-	"\x06hidden\x18\x02 \x01(\bR\x06hidden\"\xb2\x01\n" +
+	"\x06hidden\x18\x02 \x01(\bR\x06hidden\"\x99\x01\n" +
 	"\n" +
 	"CostumeDef\x12\"\n" +
 	"\x04slot\x18\x01 \x01(\x0e2\x0e.mmo.EquipSlotR\x04slot\x12\x12\n" +
 	"\x04days\x18\x02 \x01(\x05R\x04days\x12\x0e\n" +
 	"\x02hp\x18\x03 \x01(\x05R\x02hp\x12\x14\n" +
 	"\x05armor\x18\x04 \x01(\x05R\x05armor\x12'\n" +
-	"\x0fattack_permille\x18\x05 \x01(\x05R\x0eattackPermille\x12\x1d\n" +
-	"\n" +
-	"full_level\x18\x06 \x01(\x05R\tfullLevel\"G\n" +
+	"\x0fattack_permille\x18\x05 \x01(\x05R\x0eattackPermilleJ\x04\b\x06\x10\a\"G\n" +
 	"\tSkillUsed\x12\x19\n" +
 	"\bskill_id\x18\x01 \x01(\tR\askillId\x12\x1f\n" +
 	"\vcooldown_ms\x18\x02 \x01(\x05R\n" +

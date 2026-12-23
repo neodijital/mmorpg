@@ -236,6 +236,21 @@ if J.get('bas_ustu'):
         for g in list(v.groups): body.vertex_groups[g.group].remove([v.index])
         body.vertex_groups['Head'].add([v.index], 1.0, 'REPLACE'); nb += 1
     print('BAS_USTU', nb)
+# Yukarı uzanan omuzluk (tüy, diken) başa yakınsa uçları başa/boyna bağlanır, baş kesilince ya da dönünce uzar.
+# "bas_disi": |x|; bundan dıştaki köşeler baş ve boyundan ayrılır, o yanın omuz ve üst kol ağırlığı kalır.
+if J.get('bas_disi'):
+    nd = 0
+    for v in me.vertices:
+        if abs(v.co.x) < J['bas_disi']: continue
+        for ad_ in ('Head', 'neck'):
+            gi = body.vertex_groups[ad_].index if ad_ in body.vertex_groups else -1
+            if any(g.group == gi and g.weight > 0 for g in v.groups):
+                body.vertex_groups[gi].remove([v.index]); nd += 1
+        kalan = sum(g.weight for g in v.groups)
+        if kalan < 0.05: body.vertex_groups[('Left' if v.co.x > 0 else 'Right') + 'Shoulder'].add([v.index], 1.0, 'REPLACE')
+        else:
+            for g in v.groups: g.weight /= kalan
+    print('BAS_DISI', nd)
 # Uzun cübbe/pelerin (etek): kumaşın üst üste katmanları (cübbe, pelerin, önlük) farklı kemiklere bağlanırsa yürürken
 # birbirinin içinden geçer, kumaş yırtık gibi görünür. "etek": [z_alt, z_ust, r]: bu yükseklikte bacak ekseninden r'den
 # uzak (bacağın kendisi değil, kumaş) köşelerin ağırlığı yalnız (x, z)'ye göre verilir: ortada kalça, yanlara ve aşağı

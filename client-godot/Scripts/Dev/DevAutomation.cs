@@ -4691,7 +4691,13 @@ public partial class DevAutomation : Node
         var rxSinif = new System.Text.RegularExpressions.Regex(@"siniflar:\s*\[\s*(\w+)");
         var list = new System.Collections.Generic.List<(string kod, string tur, string model, string sinif)>();
         string ck = null, ct = null, cm = null, cs = null;
-        void Flush() { if (ck != null && cm != null && ct is "zirh" or "kask" or "eldiven" or "cizme") list.Add((ck, ct, cm, cs ?? "")); ck = ct = cm = cs = null; }
+        void Flush()
+        {
+            // Süreli kostüm (tur: kostum): parçanın türü model adında; sınıfı yok, ilk modeli olan Çevik'le çizilir.
+            if (ct == "kostum" && cm != null) { ct = cm.Split('_')[0]; cs = "cevik"; }
+            if (ck != null && cm != null && ct is "zirh" or "kask" or "eldiven" or "cizme") list.Add((ck, ct, cm, cs ?? ""));
+            ck = ct = cm = cs = null;
+        }
         foreach (var raw in System.IO.File.ReadAllLines(yaml))
         {
             var line = raw.Split('#')[0];

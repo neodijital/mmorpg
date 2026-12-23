@@ -49,12 +49,12 @@ func TestCostumeFullSetBonuses(t *testing.T) {
 	}
 }
 
-func TestCostumeScalesWithLevel(t *testing.T) {
-	w, p := costumePlayer(t, 30)
+func TestCostumeSameAtEveryLevel(t *testing.T) {
+	w, p := costumePlayer(t, 1)
 	base := p.dv.MaxHP
 	wearCostume(w, p, "warie_zirhi_7", "can")
-	if got := p.dv.MaxHP - base; got != 100 {
-		t.Fatalf("30. seviyede zırh +100 can vermeli: %d", got)
+	if got := p.dv.MaxHP - base; got != 200 {
+		t.Fatalf("1. seviyede de zırh +200 can vermeli: %d", got)
 	}
 }
 

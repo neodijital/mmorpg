@@ -164,3 +164,12 @@ işaretleri takar ve önden/yandan çeker (işaretler yalnız bu testte var).
   çizme boy 0.58 (burun -Y ise `"don":[0,0,180]`, +X ise 90), kask +X'e bakıyorsa `don` z 90, -Y'ye bakıyorsa 180.
 - Model bacakları önlü arkalı (yürür gibi) gelirse iskelete oturmaz: istemde "both legs straight and side by side, both feet at the same depth",
   negatifte "walking, stride, one leg forward".
+
+## Süreli kostüm: Warie (0.184.0)
+- Çevik: `zirh_warie_cevik.glb` (14 bin üçgen; insan ve elf aynı modeli giyer, iskelet adları ortak) ve `kask_warie_cevik.glb` (8 bin üçgen).
+  Tripo text_to_model HD v3.1; kaynaklar `/mnt/project-files/kostum/kaynak/` (depoda değil).
+- Zırh: `tripo_karakter.py` (14000 üçgen, 1.85, `{"don_z":-90,"kopuk_esik":0}`) → `iskelet_aktar.py` (`68c95b6^:cevik_elf.glb`,
+  `eklemler/zirh_warie_cevik_insan.json`; `bas_disi`: yukarı uzanan omuz tüyleri başa bağlanmasın) → `zirh_yont.py` → `doku_ayrinti.py`.
+- Kask: `giyim_parca.py` `{"don":[0,0,90],"boy":0.3,"ucgen":8000}`; Tripo mavi verdi, renk dokusu griye çevrildi (mor taş kaldı).
+  Açık yüzlü ama yanakları kapalı: `CharacterGear.KapaliKask` saç ve kulağın örtülen yerini çizmez.
+- Mor taşlar `toon_ayrinti_govde.gdshaderinc` → `mucevher_guc` ile kendi ışığını verir (dokusunun adında `_warie_` geçen giyim).

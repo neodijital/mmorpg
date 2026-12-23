@@ -58,9 +58,9 @@ func (w *World) addCostumeMods(p *Player, mods *statMods, now time.Time) {
 		}
 		switch o.Bonus {
 		case gamedata.CostumeHP:
-			mods.hpAdd += ci.Piece.Scaled(ci.Piece.Can, p.Level, w.data.MaxLevel)
+			mods.hpAdd += ci.Piece.Can
 		case gamedata.CostumeArmor:
-			mods.armorAdd += ci.Piece.Scaled(ci.Piece.Defans, p.Level, w.data.MaxLevel)
+			mods.armorAdd += ci.Piece.Defans
 		case gamedata.CostumeAttack:
 			mods.atkRate += ci.Piece.Atak
 		}
@@ -189,7 +189,7 @@ func costumeDef(d *gamedata.Data, it *gamedata.Item) *pb.CostumeDef {
 		slot = pb.EquipSlot_EQUIP_COSTUME_HELMET
 	}
 	return &pb.CostumeDef{Slot: slot, Days: int32(ci.Gun), Hp: ci.Piece.Can, Armor: ci.Piece.Defans,
-		AttackPermille: int32(math.Round(ci.Piece.Atak * 1000)), FullLevel: d.MaxLevel}
+		AttackPermille: int32(math.Round(ci.Piece.Atak * 1000))}
 }
 
 // boundMsg: karaktere bağlı eşya takasa, pazara ya da postaya konunca.
