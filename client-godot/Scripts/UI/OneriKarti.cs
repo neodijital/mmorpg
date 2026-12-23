@@ -24,7 +24,7 @@ public partial class OneriKarti : PanelContainer
 
     static GameClient Client => NetworkManager.Instance.Client;
 
-    /// Denemeler için: gösterilen önerinin anahtarı ("esya:…", "puan", "canta", "al:…", "odul", "kutu", "binek"; yoksa boş) ve düğmesi.
+    /// Denemeler için: gösterilen önerinin anahtarı ("esya:…", "puan", "canta", "al:…", "iksir:…", "odul", "kutu", "binek"; yoksa boş) ve düğmesi.
     public string Anahtar => Visible ? _anahtar : "";
     public Button Dugme => _yap;
 
@@ -143,6 +143,8 @@ public partial class OneriKarti : PanelContainer
     /// Avdan yalnız takı ya da zırh için geri çağırmaya değecek Gold.
     const long BolGold = 2000;
 
+    readonly long[] _iksirEnCok = new long[2];   // öneri kapandığından beri çantadaki en çok iksir (can, mana)
+
     bool Yol(PlayerState me)
     {
         var y = OtoYuruyus.Instance;
@@ -163,9 +165,39 @@ public partial class OneriKarti : PanelContainer
         if (inv != null && inv.Size > 0 && inv.Items.Count >= inv.Size)
         {
             if (OtoYuruyus.YakinTuccar() != null && !(PlayerCombat.Instance?.NearNpc("tuccar") ?? false) &&
-                Goster("canta", "Çantan doldu", "Fazlasını tüccara sat", "Git", () => y.TuccaraGit())) return true;
+                Goster("canta", "Çantan doldu", "Fazlasını tüccara sat", "Git", () => { ShopWindow.SatisAc = true; y.TuccaraGit(); })) return true;
         }
         else _kapatilan.Remove("canta");   // yer açıldı: bir daha dolunca yine söylenir
+
+        // İksiri az oyuncu ölmeden dükkâna uğrasın; doldurunca öneri bir daha azalana kadar susar.
+        if (me.Level >= 3 && inv != null && inv.Items.Count < inv.Size)
+        {
+            foreach (bool can in new[] { true, false })
+            {
+                string ad = can ? "iksir" : "iksir_mana";
+                if (_kapatilan.Contains(ad))
+                {
+                    // Kapatıldıktan sonra yenisi alınıp onlar da harcandıysa yine söylenir; hiç almayan rahatsız edilmez.
+                    long guc = PlayerCombat.IksirGucu(inv, can);
+                    long enCok = _iksirEnCok[can ? 0 : 1] = Math.Max(_iksirEnCok[can ? 0 : 1], guc);
+                    if (guc >= enCok / 3 || enCok == 0) continue;
+                    _kapatilan.Remove(ad);
+                }
+                _iksirEnCok[can ? 0 : 1] = 0;
+                if (!IksirAz(inv, me, can) || UygunIksir(me, can) is not { } ik) continue;
+                if (OtoYuruyus.YakinTuccar() == null || (PlayerCombat.Instance?.NearNpc("tuccar") ?? false)) continue;
+                string id = ik.Id;
+                if (Goster(ad, can ? "Can iksirin bitiyor" : "Mana iksirin bitiyor", $"Tüccarda: {ik.Name}", "Git",
+                        () =>
+                        {
+                            // Aynı dükkâna ikinci kez çağırmasın: öbür iksir de orada.
+                            _kapatilan.Add("iksir");
+                            _kapatilan.Add("iksir_mana");
+                            ShopWindow.Onerilen = id;
+                            y.TuccaraGit();
+                        })) return true;
+            }
+        }
 
         var lp = LocalPlayer.Instance;
         var harita = lp == null ? null : GameDB.MapAt(lp.Position.X, lp.Position.Z);
@@ -208,6 +240,27 @@ public partial class OneriKarti : PanelContainer
         _isle = isle;
         Visible = true;
         return true;
+    }
+
+    /// İksirler bir can çubuğunu (manada yarısını) dolduramıyorsa azdır.
+    static bool IksirAz(InventoryState inv, PlayerState me, bool can) =>
+        PlayerCombat.IksirGucu(inv, can) < (can ? me.MaxHp : me.MaxMp / 2);
+
+    /// Oyuncuya uyan dükkân iksiri: çubuğun en çok üçte birini dolduran, 20 tanesine Gold'un yettiği en büyüğü.
+    public static ItemDef UygunIksir(PlayerState me, bool can)
+    {
+        ItemDef en = null;
+        int enDolum = 0, kucuk = int.MaxValue;
+        ItemDef enKucuk = null;
+        foreach (var id in GameDB.ShopItems)
+        {
+            var it = GameDB.Item(id);
+            int dolum = it?.Type != "iksir" ? 0 : can ? it.HealHp : it.HealMp;
+            if (dolum <= 0 || it.Price <= 0 || it.Price * 20 > me.Gold) continue;
+            if (dolum < kucuk) (enKucuk, kucuk) = (it, dolum);
+            if (dolum <= (can ? me.MaxHp : me.MaxMp) / 3 && dolum > enDolum) (en, enDolum) = (it, dolum);
+        }
+        return en ?? enKucuk;
     }
 
     // ---------------- Hangi eşya daha iyi ----------------
@@ -285,6 +338,25 @@ public partial class OneriKarti : PanelContainer
             yerine = takili;
         }
         return Math.Max(0, Puan(it, plus) - Puan(w, w != null ? takili.Plus : 0));
+    }
+
+    /// Avdan gelen, elden çıkarılınca hiçbir şey kaybettirmeyen eşya: tüccarın kendisinin de sattığı, yükseltilmemiş
+    /// silah ya da zırh parçası; oyuncunun işine yaramıyor (başka sınıfın ya da takılıdan iyi değil). Takılar birleştirmede,
+    /// nadir ve unique eşyalar pazarda değerlidir, sayılmaz. Kendi sınıfının ileride takacağı eşya da sayılmaz.
+    public static bool Gereksiz(ItemStack st, InventoryState inv)
+    {
+        var it = GameDB.Item(st.ItemId);
+        if (it == null || st.Plus > 0 || it.Rare || it.Unique || it.Source != "" || it.SellPrice <= 0) return false;
+        if (it.Type is not ("silah" or "zirh" or "kask" or "eldiven" or "cizme") || !System.Linq.Enumerable.Contains(GameDB.ShopItems, it.Id)) return false;
+        var sinif = Client.World?.Character?.Class ?? CharacterClass.ClassNone;
+        if (it.Classes.Count > 0 && !it.Classes.Contains(sinif)) return true;
+        // Kendi sınıfınınki ancak her yönden takılıdan kötü ya da eşitse: saldırıyı artırıp canı düşürenin kararı oyuncunun.
+        var (bos, takili) = GameDB.WornFor(it, inv);
+        var w = bos || takili == null ? null : GameDB.Item(takili.ItemId);
+        if (w == null || !Takabilir(it) || w.WeaponKind != it.WeaponKind || w.ReqStat != it.ReqStat) return false;
+        var (na, nd) = GameDB.Power(it, 0);
+        var (oa, od) = GameDB.Power(w, takili.Plus);
+        return na <= oa && nd <= od && it.Str <= w.Str && it.Dex <= w.Dex && it.Int <= w.Int && it.Vit <= w.Vit;
     }
 
     /// Tüccarın sattığı, Gold'un yettiği ve takılıdan en çok kazandıran eşya (yoksa null).

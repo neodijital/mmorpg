@@ -560,8 +560,8 @@ public partial class SkillInfoCard : PanelContainer
         _icon.Set(icon, false, true);
         _name.Text = hp ? "Can İksiri" : "Mana İksiri";
         _meta.Text = $"Çantanda {n} adet";
-        _desc.Text = hp ? "Basınca çantandaki en küçük can iksirini içersin; canın hemen dolar."
-                        : "Basınca çantandaki en küçük mana iksirini içersin; MP'n hemen dolar.";
+        _desc.Text = hp ? "Basınca eksilen canına en uygun can iksirini içersin; canın hemen dolar."
+                        : "Basınca eksilen MP'ne en uygun mana iksirini içersin; MP'n hemen dolar.";
         _desc.AddThemeColorOverride("font_color", UiTheme.Text);
     }
 
