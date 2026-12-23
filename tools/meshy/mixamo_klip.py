@@ -43,14 +43,13 @@ IRKLAR = ['insan', 'elf']
 ORTAK = 'ortak'
 AYNA = {'kos_dur'}
 DURAN = {'kos_dur'}
-# Bacağı ayak yolundan çözülen koşular {(sınıf, klip): adım katı} (ayak_yolu). Klibin doğal hızı oyundaki hızın çok
-# altındaysa oyun yetişemez (CharacterView klibi en çok 1,5 kat hızlandırır) ve ayak kayar: adım bu katla uzatılır.
-ADIM_KATI = {('cevik', 'yay_kos'): 1.6}
-AYAK_KALDIRMA = 2.0   # bu kliplerde öne giden ayağın yerden yüksekliği de artırılır (uzun adımda ayak sürünmesin)
-# Silahsız klipte yay tutan sol kol {(sınıf, klip): (kaynak klip, salınım, el dönüşü)}: kolun ortalama duruşu kaynak klipten gelir (yay
-# dik, gövdenin solunda), klibin kendi kol salınımından yalnız bu oran kalır. Yoksa yay kolla savrulup gövdeye girer.
-# El ayrıca düşey eksende bu kadar (derece) dışa döner: yayın arkada kalan alt ucu bacağa değmesin.
-YAY_KOLU = {('cevik', 'yay_kos'): ('yay_yuru', 0.10, -20)}
+# Yay tutarken yürüme ve koşma {(sınıf, klip): (karakterin kendi klibi, kol salınımı)}: gövde ve bacaklar karakterin kendi
+# yürüyüşünden gelir. Mixamo'nun yaylı yürüyüşü (iki büklüm, yan yan) ve "Running" klibi (kısa adım, içe basan ayak) bu
+# bacaklarda paytak duruyordu ve oyunun hızında ayak kayıyordu. Sol kol YAY_KOLU klibinin ortalama duruşunda durur (yay
+# dik, gövdenin solunda), kendi salınımından yalnız bu oran kalır; yoksa yay kolla savrulup gövdeye girer.
+YAY_KENDI = {('cevik', 'yay_yuru'): ('Walk', 0.15), ('cevik', 'yay_kos'): ('Run', 0.10)}
+YAY_KOLU = 'yay_yuru'
+YAY_EL = -20   # el düşey eksende bu kadar (derece) dışa döner: yayın arkada kalan alt ucu bacağa değmesin
 
 # Adıyla eşlenen kemikler (Meshy adı → mixamorig adı). Omurga zinciri hiyerarşiden bulunur.
 AD_ESLEME = {
@@ -130,6 +129,7 @@ class Hedef:
     """Karakter .glb'sinin iskeleti: düğümler, ebeveynler, dinlenme pozunda dünya dönüş/konumları, eşleme."""
 
     def __init__(self, path):
+        self.yol = path
         self.j = j = glb_oku(path)
         self.N = N = j['nodes']
         self.par = {c: i for i, nd in enumerate(N) for c in nd.get('children', [])}
@@ -268,61 +268,64 @@ def vurus_ani(P, fps):
     return (k + 1) / fps
 
 
-def ayak_yolu(h, wt, P, hips_y, oran, kat):
-    """Bacakların dünya dönüşlerini (wt), parmak kökü kaynaktaki yolu izleyecek biçimde değiştirir. Kaynak iskeletin bacak
-    oranları karakterinkinden çok farklıysa açıları kopyalamak ayağı yerden kaldırır ve kaydırır. Yol `oran` ile
-    ölçeklenir, öne arkaya ayrıca `kat` ile uzatılır; diz iki kemik çözümüyle bulunur, ayağın dünya dönüşü değişmez."""
-    ustu = 0.0
-    hips = h.ad['Hips']
-    for yan in ('Left', 'Right'):
-        ust, alt, ayak, parmak = (h.ad[yan + k] for k in ('UpLeg', 'Leg', 'Foot', 'ToeBase'))
-
-        def kemik(i, c):   # dünya vektörü: dinlenme pozundaki vektör, dinlenmeden bu kareye dönüşle
-            return qrot(qmul(wt[i], qinv(h.wq[i])), np.broadcast_to(h.wp[c] - h.wp[i], (len(wt[i]), 3)))
-        k, u, a, f = kemik(hips, ust), kemik(ust, alt), kemik(alt, ayak), kemik(ayak, parmak)
-        lu, la = np.linalg.norm(u[0]), np.linalg.norm(a[0])
-        kaynak = P[yan + 'ToeBase']
-        yer = np.median(np.sort(kaynak[:, 1])[:8])   # basarken parmak kökünün yüksekliği
-        hedef = k + u + a + f                        # kalçaya göre parmak kökü; yana açıklık olduğu gibi kalır
-        hedef[:, 1] = h.wp[parmak][1] + (kaynak[:, 1] - yer) * oran * AYAK_KALDIRMA - hips_y
-        hedef[:, 2] = (kaynak[:, 2] - P['Hips'][:, 2]) * oran * kat
-        hedef = hedef - f - k
-        boy = np.linalg.norm(hedef, axis=1)
-        ustu = max(ustu, float((boy / (lu + la)).max()))
-        yon = hedef / boy[:, None]
-        boy = np.minimum(boy, (lu + la) * 0.995)
-        hedef = yon * boy[:, None]
-        # Diz, eski dizin baktığı yanda.
-        bx = (lu ** 2 - la ** 2 + boy ** 2) / (2 * boy)
-        by = np.sqrt(np.maximum(lu ** 2 - bx ** 2, 0))
-        d = u - yon * np.sum(u * yon, 1)[:, None]
-        d /= np.linalg.norm(d, axis=1)[:, None]
-        u2 = yon * bx[:, None] + d * by[:, None]
-        for i, eski, yeni in ((ust, u, u2), (alt, a, hedef - u2)):
-            wt[i] = qmul(np.array([qbetween(e, y) for e, y in zip(eski, yeni)]), wt[i])
-    print(f'  adım {kat} kat: bacak en çok boyunun %{ustu * 100:.0f} kadarına uzanıyor')
+def ortalama(q):
+    o = (q * np.sign(q @ q[0])[:, None]).sum(0)
+    return o / np.linalg.norm(o)
 
 
-def yay_kolu(rest, Q, rest2, Q2, salinim, el):
-    """Q'nun sol kolunu (omuz hariç) Q2'nin ortalama duruşuna çeker; kendi salınımının `salinim` kadarı kalır."""
-    def ortalama(q):
-        o = (q * np.sign(q @ q[0])[:, None]).sum(0)
-        return o / np.linalg.norm(o)
-    Q = dict(Q)
-    for k in ('LeftArm', 'LeftForeArm', 'LeftHand'):
-        fark = qmul(Q[k], qinv(ortalama(Q[k])))
+def kendi_klip(h, ad):
+    """Karakterin kendi .glb'sindeki klip: zaman, {düğüm: [kare q]}, Hips yerel konumları."""
+    b = open(h.yol, 'rb').read()
+    veri = b[28 + struct.unpack('<I', b[12:16])[0]:]
+
+    def oku(i):
+        a = h.j['accessors'][i]
+        v = h.j['bufferViews'][a['bufferView']]
+        k = {'SCALAR': 1, 'VEC3': 3, 'VEC4': 4}[a['type']]
+        assert a['componentType'] == 5126 and 'byteStride' not in v
+        return np.frombuffer(veri, '<f4', a['count'] * k, v.get('byteOffset', 0) + a.get('byteOffset', 0)).reshape(-1, k).astype(float)
+    anim = next(a for a in h.j['animations'] if a['name'] == ad)
+    iz = {(c['target']['node'], c['target']['path']): anim['samplers'][c['sampler']] for c in anim['channels']}
+    zaman = oku(iz[h.ad['Hips'], 'rotation']['input'])[:, 0]
+    yerel = {i: oku(iz[i, 'rotation']['output']) for i in h.esleme}
+    assert all(len(q) == len(zaman) for q in yerel.values())
+    return zaman, yerel, oku(iz[h.ad['Hips'], 'translation']['output'])
+
+
+def dunya_donus(h, yerel, i):
+    """Klipte kemiğin kare kare dünya dönüşü."""
+    if i not in yerel:
+        return h.wq[i][None, :]
+    return qmul(dunya_donus(h, yerel, h.par[i]), yerel[i])
+
+
+def yay_kolu(h, yerel, kaynak, salinim):
+    """Klibin sol kolunu (omuz hariç) kaynak klipteki ortalama duruşa çeker; kendi salınımının `salinim` kadarı kalır."""
+    kol = [h.ad[k] for k in ('LeftArm', 'LeftForeArm', 'LeftHand')]
+    hedef = []
+    for i in kol:
+        q = dunya_donus(h, yerel, i)
+        fark = qmul(q, qinv(ortalama(q)))
         fark *= np.where(fark[:, 3] < 0, -1.0, 1.0)[:, None]
         fark = fark * salinim + np.array([0, 0, 0, 1.0]) * (1 - salinim)
         fark /= np.linalg.norm(fark, axis=1)[:, None]
-        durus = qmul(qmul(ortalama(Q2[k]), qinv(rest2[k][0])), rest[k][0])   # dinlenmeden dönüş aynı, dinlenme pozu bu klibin
-        if k == 'LeftHand':
-            y = np.radians(el) / 2
+        durus = ortalama(dunya_donus(h, kaynak, i))
+        if i == kol[-1]:
+            y = np.radians(YAY_EL) / 2
             durus = qmul(np.array([0, np.sin(y), 0, np.cos(y)]), durus)
-        Q[k] = qmul(fark, durus)
-    return Q
+        hedef.append(qmul(fark, durus))
+    yerel = dict(yerel)
+    ust = dunya_donus(h, yerel, h.par[kol[0]])
+    for i, q in zip(kol, hedef):
+        yerel[i] = qmul(qinv(ust), q)
+        for k in range(1, len(q)):
+            if np.dot(yerel[i][k], yerel[i][k - 1]) < 0:
+                yerel[i][k] = -yerel[i][k]
+        ust = q
+    return yerel
 
 
-def aktar(h, rest, Q, P, adim_kati=None):
+def aktar(h, rest, Q, P):
     """Hedef iskelet için kare kare yerel dönüşler {düğüm: [kare q]} ve Hips yerel konumları."""
     n = len(Q['Hips'])
     # Kemik başına dinlenme yönü farkı Q_b (dünya), yaprak kemiklerde ebeveyninki.
@@ -344,8 +347,6 @@ def aktar(h, rest, Q, P, adim_kati=None):
     hips = h.ad['Hips']
     oran = h.wp[hips][1] / rest['Hips'][1][1]
     dy = (P['Hips'][:, 1] - rest['Hips'][1][1]) * oran
-    if adim_kati:
-        ayak_yolu(h, wt, P, h.wp[hips][1] + dy, oran, adim_kati)
     yerel = {}
     for i in h.esleme:
         p = h.par[i]
@@ -469,10 +470,9 @@ def main():
             # Yürüme/koşma klibinin doğal hızı (m/sn, ırk başına): kalçanın yatay yolu / süre, karakterin kalça boyu
             # oranıyla. Klip yerinde oynar; oyun bu hıza göre klip hızını ayarlar (ayak kaymasın).
             yol = float(np.linalg.norm((P['Hips'][-1] - P['Hips'][0])[[0, 2]]))
-            kat = ADIM_KATI.get((sinif, ad))
-            hiz = yol / float(zaman[-1]) * (kat or 1) if zaman[-1] > 0 else 0.0
+            hiz = yol / float(zaman[-1]) if zaman[-1] > 0 else 0.0
             for irk, h in hedefler.items():
-                yerel, hips_t = aktar(h, rest, Q, P, kat)
+                yerel, hips_t = aktar(h, rest, Q, P)
                 klipler[irk].append((ad, zaman, yerel, hips_t))
                 oran = h.wp[h.ad['Hips']][1] / rest['Hips'][1][1]
                 if ad.removesuffix('_ayna') in DURAN:
@@ -483,13 +483,20 @@ def main():
             print(f'{sinif}/{ad}: {n} kare, {zaman[-1]:.2f} sn, vuruş {vurus[sinif][ad]["vurus"]:.2f} sn', flush=True)
         for ad, yollar in dosyalar:
             rest, Q, P, fps = mixamo_oku(yollar)
-            if (sinif, ad) in YAY_KOLU:
-                kaynak, salinim, el = YAY_KOLU[sinif, ad]
-                rest2, Q2, _, _ = mixamo_oku(dict(dosyalar)[kaynak])
-                Q = yay_kolu(rest, Q, rest2, Q2, salinim, el)
             ekle(sinif, ad, rest, Q, P, fps)
             if ad in AYNA:
                 ekle(sinif, ad + '_ayna', rest, *aynala(Q, P, rest), fps)
+        for (s, ad), (kendi, salinim) in YAY_KENDI.items():
+            if s != sinif:
+                continue
+            rest, Q, P, _ = mixamo_oku(dict(dosyalar)[YAY_KOLU])
+            for irk, h in hedefler.items():
+                zaman, yerel, hips_t = kendi_klip(h, kendi)
+                yerel = yay_kolu(h, yerel, aktar(h, rest, Q, P)[0], salinim)
+                klipler[irk] = [k for k in klipler[irk] if k[0] != ad] + [(ad, zaman, yerel, hips_t)]
+            sure = round(float(zaman[-1]), 3)
+            vurus[sinif][ad] = {'sure': sure, 'vurus': sure}   # "adim" yok: hız karakterin kendi klibininki (MeshyStride)
+            print(f'{sinif}/{ad}: kendi {kendi} klibi, sol kol {YAY_KOLU} duruşunda')
         for irk, h in hedefler.items():
             yol = os.path.join(CIKTI, f'{sinif}_{irk}.glb')
             boy = glb_yaz(h, klipler[irk], yol)

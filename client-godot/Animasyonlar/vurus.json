@@ -355,12 +355,8 @@
    "vurus": 0.933
   },
   "yay_kos": {
-   "adim": {
-    "elf": 3.536,
-    "insan": 3.499
-   },
-   "sure": 0.833,
-   "vurus": 0.567
+   "sure": 0.667,
+   "vurus": 0.667
   },
   "yay_olum": {
    "adim": {
@@ -371,12 +367,8 @@
    "vurus": 2.0
   },
   "yay_yuru": {
-   "adim": {
-    "elf": 1.112,
-    "insan": 1.1
-   },
-   "sure": 1.2,
-   "vurus": 1.2
+   "sure": 1.042,
+   "vurus": 1.042
   }
  },
  "saglikci": {
