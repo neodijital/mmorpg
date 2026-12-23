@@ -98,10 +98,7 @@ public partial class RevealFx : Control
         AddChild(_flash);
 
         _card = new PanelContainer { MouseFilter = MouseFilterEnum.Stop, CustomMinimumSize = new Vector2(980, 0) };
-        var cs = UiTheme.Box(UiTheme.PanelLight, 36);
-        cs.BorderColor = UiTheme.Accent;
-        cs.SetBorderWidthAll(4);
-        _card.AddThemeStyleboxOverride("panel", cs);
+        _card.AddThemeStyleboxOverride("panel", UiDoku.Pencere(42));
         AddChild(_card);
         var v = new VBoxContainer();
         v.AddThemeConstantOverride("separation", 14);

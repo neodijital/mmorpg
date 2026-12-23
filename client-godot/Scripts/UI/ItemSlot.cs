@@ -129,6 +129,8 @@ public partial class ItemSlot : Button
     public int Plus;
     /// Aşınma (on binde; tamir sistemi). Set sıfırlar, çağıran sonra atar; bilgi kartına taşınır.
     public int Wear;
+    /// Takılıdan daha iyi (çantada yeşil ok). Set sıfırlar, çağıran sonra atar.
+    public bool DahaIyi;
     public string EmptyText = "";
     /// 0'dan büyükse bu kare Gold'u gösterir (sandıkta ilk kare).
     public long Gold;
@@ -156,6 +158,8 @@ public partial class ItemSlot : Button
         CustomMinimumSize = new Vector2(size, size);
         FocusMode = FocusModeEnum.None;
         ClipText = true;
+        foreach (var s in new[] { "normal", "hover", "disabled" }) AddThemeStyleboxOverride(s, UiDoku.Yuva());
+        AddThemeStyleboxOverride("pressed", UiDoku.Yuva(basili: true));
         Pressed += () =>
         {
             if (_suppressTap) { _suppressTap = false; return; }
@@ -210,6 +214,7 @@ public partial class ItemSlot : Button
         Count = count;
         Plus = plus;
         Wear = 0;
+        DahaIyi = false;
         QueueRedraw();
     }
 
@@ -235,12 +240,13 @@ public partial class ItemSlot : Button
         }
         var it = GameDB.Item(ItemId);
         var col = GameDB.ItemColor(it);
-        var inner = r.Grow(-8);
+        var inner = r.Grow(-Mathf.Max(4, Size.X * 0.045f));
         var icon = GameDB.ItemIcon(ItemId);
         if (icon != null)
         {
             DrawIconSlot(inner, it, icon, font);
             DrawUnmet(inner, it);
+            if (DahaIyi) IyiOku(inner);
             return;
         }
         DrawRect(inner, col.Darkened(0.55f));
@@ -271,6 +277,20 @@ public partial class ItemSlot : Button
         }
         Simge.EsyaSiniflari(this, it, inner);
         DrawUnmet(inner, it);
+    }
+
+    /// Sağ üstte yeşil yukarı ok: takarsan güçlenirsin.
+    void IyiOku(Rect2 inner)
+    {
+        float k = Size.X * 0.13f;
+        var c = new Vector2(inner.End.X - k - 3, inner.Position.Y + k + 3);
+        DrawCircle(c, k + 2, new Color(0, 0, 0, 0.75f));
+        DrawCircle(c, k, new Color(0.13f, 0.5f, 0.18f));
+        DrawColoredPolygon(new[]
+        {
+            c + new Vector2(0, -k * 0.68f), c + new Vector2(k * 0.66f, k * 0.05f), c + new Vector2(k * 0.24f, k * 0.05f), c + new Vector2(k * 0.24f, k * 0.62f),
+            c + new Vector2(-k * 0.24f, k * 0.62f), c + new Vector2(-k * 0.24f, k * 0.05f), c + new Vector2(-k * 0.66f, k * 0.05f),
+        }, new Color(0.8f, 1f, 0.75f));
     }
 
     /// Stat şartı tutmayan silah: kırmızı örtü ve kırmızı çerçeve (takılamaz; takılıysa saldırısı sayılmaz).

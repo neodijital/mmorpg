@@ -40,23 +40,105 @@ public partial class InventoryWindow : GameWindow
         var hint = UiKit.Label(bottom, "Eşyayı silmek için basılı tutup\nçöp kutusuna sürükle (geri alınamaz)", UiTheme.FontSmall - 2, UiTheme.TextDim);
         hint.AutowrapMode = TextServer.AutowrapMode.Off;
         hint.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        // İkon lisansı (CC BY 3.0) yazar adı ister; ayrıntı: Esya/KAYNAKLAR.md.
-        left.AddChild(new Control { SizeFlagsVertical = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
-        var credit = UiKit.Label(left, "Eşya ikonları: Lorc, Delapouite, Skoll, Lucas, DarkZaitzev, Caro Asercion, Sbed, Willdabeast, Sparker, Kier Heyl — game-icons.net, CC BY 3.0",
-            UiTheme.FontSmall - 8, new Color(UiTheme.TextDim, 0.6f));
-        credit.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        credit.CustomMinimumSize = new Vector2(540, 0);
+        // İkonların yazarları (CC BY 3.0): Ayarlar → Teşekkürler (SettingsPanel.TesekkurMetni).
 
         // Sağ: çanta yuvaları.
         var right = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         h.AddChild(right);
-        UiKit.Label(right, "Çanta (dokun: kullan / tak / sat · basılı tut ve sürükle: yerini değiştir)", UiTheme.FontSmall, UiTheme.TextDim);
+        var ust = new HBoxContainer();
+        right.AddChild(ust);
+        _doluluk = UiKit.Label(ust, "", UiTheme.FontNormal);
+        _doluluk.AutowrapMode = TextServer.AutowrapMode.Off;
+        _doluluk.VerticalAlignment = VerticalAlignment.Center;
+        _doluluk.SizeFlagsVertical = SizeFlags.Fill;
+        var ipucu = UiKit.Label(ust, "Dokun: kullan, tak, sat  ·  Basılı tut: taşı", UiTheme.FontSmall - 4, UiTheme.TextDim, HorizontalAlignment.Center);
+        ipucu.AutowrapMode = TextServer.AutowrapMode.Off;
+        ipucu.VerticalAlignment = VerticalAlignment.Center;
+        ipucu.SizeFlagsVertical = SizeFlags.Fill;
+        ipucu.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        _sirala = SmallButton(ust, "Sırala", Sirala);
         var sc = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         right.AddChild(sc);
         _grid = new GridContainer { Columns = 6 };
         _grid.AddThemeConstantOverride("h_separation", 8);
         _grid.AddThemeConstantOverride("v_separation", 8);
         sc.AddChild(_grid);
+    }
+
+    Label _doluluk;
+    Button _sirala;
+    bool _siraliyor;
+    public bool Siraliyor => _siraliyor;
+
+    /// Çantayı düzenler: aynı eşyanın yığınlarını birleştirir, eşyaları türüne ve değerine göre baştan dizer. Sunucuda
+    /// ayrı bir istek yoktur: sürükle bırakla aynı taşıma istekleri art arda gider (saniyede ~25; sınır 50).
+    public async void Sirala()
+    {
+        if (_siraliyor || Client.Inventory == null) return;
+        if (GameUI.Instance?.Hud?.Trade?.Visible ?? false) { GameUI.Instance.Toast("Takas sürerken çanta sıralanmaz."); return; }
+        _siraliyor = true;
+        _sirala.Disabled = true;
+        foreach (var (from, to) in SiralamaAdimlari(Client.Inventory))
+        {
+            Client.MoveItem(from, to);
+            await ToSignal(GetTree().CreateTimer(0.04), SceneTreeTimer.SignalName.Timeout);
+            if (!IsInstanceValid(this)) return;
+            if (!IsVisibleInTree()) break;   // pencere kapandı: gerisi bozulmadan kalır
+        }
+        _siraliyor = false;
+        _sirala.Disabled = false;
+        Refresh();
+    }
+
+    /// Sıralamak için gereken taşımalar. Sunucunun kuralıyla (yığın birleşir, yoksa yer değişir) yerinde denenir.
+    public static List<(int from, int to)> SiralamaAdimlari(InventoryState inv)
+    {
+        int n = inv.Size > 0 ? inv.Size : 30;
+        var y = new (string id, int adet, int arti)[n];
+        foreach (var s in inv.Items)
+            if (s.Slot >= 0 && s.Slot < n) y[s.Slot] = (s.ItemId, s.Count, s.Plus);
+        var adim = new List<(int, int)>();
+        // Önce yığınlar.
+        for (int i = 0; i < n; i++)
+        {
+            int en = GameDB.Item(y[i].id)?.MaxStack ?? 1;
+            if (string.IsNullOrEmpty(y[i].id) || y[i].arti > 0 || en <= 1) continue;
+            for (int j = i + 1; j < n && y[i].adet < en; j++)
+            {
+                if (y[j].id != y[i].id || y[j].arti > 0) continue;
+                int k = Math.Min(en - y[i].adet, y[j].adet);
+                adim.Add((j, i));
+                y[i].adet += k;
+                y[j].adet -= k;
+                if (y[j].adet == 0) y[j] = default;
+            }
+        }
+        for (int i = 0; i < n; i++)
+        {
+            int en = -1;
+            for (int j = i; j < n; j++)
+                if (!string.IsNullOrEmpty(y[j].id) && (en < 0 || Once(y[j], y[en]))) en = j;
+            if (en < 0) break;
+            if (en == i) continue;
+            adim.Add((en, i));
+            (y[i], y[en]) = (y[en], y[i]);
+        }
+        return adim;
+    }
+
+    static readonly string[] TurSirasi =
+        { "iksir", "sc", "silah", "zirh", "kask", "eldiven", "cizme", "kemer", "kolye", "kupe", "yuzuk", "kostum", "binek", "parsomen" };
+
+    static bool Once((string id, int adet, int arti) a, (string id, int adet, int arti) b)
+    {
+        if (a.id == b.id) return a.arti != b.arti ? a.arti > b.arti : a.adet > b.adet;
+        ItemDef x = GameDB.Item(a.id), z = GameDB.Item(b.id);
+        int Tur(ItemDef d) { int t = Array.IndexOf(TurSirasi, d?.Type ?? ""); return t < 0 ? TurSirasi.Length : t; }
+        int Derece(ItemDef d) => d == null ? 0 : d.Unique ? 2 : d.Rare ? 1 : 0;
+        if (Tur(x) != Tur(z)) return Tur(x) < Tur(z);
+        if (Derece(x) != Derece(z)) return Derece(x) > Derece(z);
+        if ((x?.Level ?? 0) != (z?.Level ?? 0)) return (x?.Level ?? 0) > (z?.Level ?? 0);
+        return string.CompareOrdinal(a.id, b.id) < 0;
     }
 
     Button _repair;
@@ -101,7 +183,7 @@ public partial class InventoryWindow : GameWindow
         while (_slots.Count < n)
         {
             int idx = _slots.Count;
-            var slot = new ItemSlot(118) { Group = "canta", Index = idx, Draggable = true, OnDrop = Dropped };
+            var slot = new ItemSlot(128) { Group = "canta", Index = idx, Draggable = true, OnDrop = Dropped };
             slot.Tapped += () => SlotPressed(idx);
             _grid.AddChild(slot);
             _slots.Add(slot);
@@ -123,8 +205,12 @@ public partial class InventoryWindow : GameWindow
                 {
                     _slots[st.Slot].Set(st.ItemId, st.Count, st.Plus);
                     _slots[st.Slot].Wear = st.Wear;
+                    _slots[st.Slot].DahaIyi = OneriKarti.Fayda(GameDB.Item(st.ItemId), st.Plus, inv, out _) > 0;
                 }
         }
+        int dolu = inv?.Items.Count ?? 0;
+        _doluluk.Text = $"{dolu} / {size}";
+        _doluluk.AddThemeColorOverride("font_color", dolu >= size ? UiTheme.Error : dolu >= size - 3 ? UiTheme.Accent : UiTheme.Text);
         _doll.Refresh();
         _gold.Text = Gold(Client.Me?.Gold ?? 0);
         ShowRepair();

@@ -11,7 +11,7 @@ public partial class HudScreen
     void BuildTarget()
     {
         var p = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore };
-        p.AddThemeStyleboxOverride("panel", HudArt.PanelBox(12, 0.6f, 18));
+        p.AddThemeStyleboxOverride("panel", HudArt.PanelBox(12, 0.6f));
         AddChild(p);
         UiKit.Corner(p, 0.5f, 0f, new Vector2(0, 20), new Vector2(460, 104));
         p.OffsetLeft += 140; p.OffsetRight += 140; // sol üst bilgi kutusu ile sağ üst butonların arasında
