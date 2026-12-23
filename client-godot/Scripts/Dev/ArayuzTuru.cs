@@ -50,6 +50,41 @@ public partial class DevAutomation
         await Bak("hazinedar", h.OpenTreasury, h.Treasury);
     }
 
+    /// --klavye: ekranın alt %55'i klavyeymiş gibi, görünen her yazı kutusuna yazılır; kutu klavyenin üstünde kalmalı.
+    async Task KlavyeTuru(GameUI ui, GameClient client)
+    {
+        for (int i = 0; i < 900 && (client.Me == null || WorldBuilder.YuklemeEkraniAcik); i++) await Wait(0.1);
+        var h = ui.Hud;
+        var pay = ui.GetNode<KlavyePayi>("KlavyePayi");
+        int hata = 0;
+        async Task Bak(string ad, Control kok)
+        {
+            await Wait(0.7);
+            foreach (string tur in new[] { "LineEdit", "TextEdit" })
+                foreach (var n in kok.FindChildren("*", tur, true, false))
+                {
+                    if (n is not Control k || !k.IsVisibleInTree()) continue;
+                    KlavyePayi.DenemeBoyu = DisplayServer.WindowGetSize().Y * 55 / 100;
+                    k.GrabFocus();
+                    await Wait(1.0);
+                    float alt = k.GetGlobalRect().End.Y - pay.Kayma, ust = k.GetGlobalRect().Position.Y - pay.Kayma, sinir = k.GetViewportRect().Size.Y * 0.45f;
+                    bool iyi = ust >= 0 && (alt <= sinir || k is TextEdit);
+                    if (!iyi) hata++;
+                    GD.Print($"[OTO-TEST] klavye {ad} '{(k as LineEdit)?.PlaceholderText}': kayma {pay.Kayma:0}, kutu {ust:0}-{alt:0}, klavye {sinir:0}: {(iyi ? "iyi" : "HATALI")}");
+                    await Shot("klavye_" + ad);
+                    k.ReleaseFocus();
+                    await Wait(0.8);
+                    if (pay.Kayma != 0) { hata++; GD.Print($"[OTO-TEST] HATALI: klavye kapandı, arayüz inmedi ({pay.Kayma})"); }
+                }
+        }
+        await Bak("sohbet", h.Chat);
+        h.OpenMarket(); await Bak("pazar", h.Market);
+        h.CloseWindows(); h.MailWin.Request(); await Bak("posta", h.MailWin);
+        h.CloseWindows(); h.Friends.Request(); await Bak("arkadas", h.Friends);
+        KlavyePayi.DenemeBoyu = 0;
+        GD.Print($"[OTO-TEST] KLAVYE TESTİ {(hata == 0 ? "BAŞARILI" : "BAŞARISIZ")}: {hata} hata");
+    }
+
     /// --npc-turu: şehirdeki her NPC'ye yürür, penceresini açık görüntüler (bunlar uzaktan açılmaz); --npc=ad,ad ile seçilir. --isim=Yavuz (GM) ile
     /// çanta dolu olur.
     async Task NpcTuru(GameUI ui, GameClient client)
@@ -66,7 +101,10 @@ public partial class DevAutomation
         {
             h.CloseWindows();
             await Wait(0.3);
-            OtoYuruyus.Instance.NpcyeGit(npc, npc + " bulunamadı");
+            // Tüccar ve geçit şehrin ortasından görünmez; oyundaki gibi bilinen yerlerine yürünür.
+            if (npc == "tuccar") OtoYuruyus.Instance.TuccaraGit(true);
+            else if (npc == "gecit") OtoYuruyus.Instance.HaritayaGit(2, npc);
+            else OtoYuruyus.Instance.NpcyeGit(npc, npc + " bulunamadı");
             for (int i = 0; i < 700 && !h.PencereAcik; i++) await Wait(0.1);
             if (!h.PencereAcik) { GD.Print($"[OTO-TEST] penceresi açılmadı: {npc}"); continue; }
             await Wait(1.2);

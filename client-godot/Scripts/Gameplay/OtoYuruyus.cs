@@ -284,7 +284,7 @@ public partial class OtoYuruyus : Node
     }
 
     /// Başka haritaya: en yakın geçit taşına yürü, varınca geçit listesini aç.
-    void HaritayaGit(int harita, string id)
+    public void HaritayaGit(int harita, string id)
     {
         var burasi = Burasi();
         var lp = LocalPlayer.Instance;
