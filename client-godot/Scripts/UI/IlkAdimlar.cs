@@ -137,7 +137,7 @@ public partial class IlkAdimlar : Control
         foreach (var a in _adimlar)
             if (!_bitti.Contains(a.Ad) && a.Yapildi()) Bitir(a);
         // Pencere, menü ya da yükleme ekranı açıkken bekle.
-        if (WorldBuilder.YuklemeEkraniAcik || me.Dead || _hud.PencereAcik || (GameUI.Instance?.ModalOpen ?? false))
+        if (WorldBuilder.YuklemeEkraniAcik || me.Dead || _hud.PencereAcik || GameUI.IsTyping || (GameUI.Instance?.ModalOpen ?? false))
         {
             _kutu.Visible = false;
             _yer = null;
@@ -183,8 +183,11 @@ public partial class IlkAdimlar : Control
     /// Kutu, gösterdiği yerin üstünde (sığmıyorsa altında), ekranın içinde.
     void Yerlestir()
     {
+        // Satır kaydıran yazı, eni verilmeden önce boyunu harf harf alt alta hesaplar: kutu ekran boyunda açılıyordu.
+        if (_yazi.Size.X < 470) _yazi.Size = new Vector2(470, 0);
         _kutu.ResetSize();
         var s = _kutu.Size;
+        _kutu.Modulate = new Color(1, 1, 1, s.Y > 400 ? 0 : 1);   // yerleşene kadar görünmesin
         var ekran = Size;
         Vector2 pos;
         if (_yer is Rect2 r)

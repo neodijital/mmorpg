@@ -76,6 +76,7 @@ public partial class GameUI : CanvasLayer
         // Android "geri" tuşunu kendimiz yönetelim (uygulamayı direkt kapatmasın).
         GetTree().QuitOnGoBack = false;
         Build();
+        AddChild(new KlavyePayi(this) { Name = "KlavyePayi" });
 
         Client.OnStateChanged += HandleState;
         Client.OnKicked += HandleKicked;

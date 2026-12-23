@@ -179,8 +179,8 @@ public partial class SmithWindow : GameWindow
         _stage.AddChild(_anvil);
 
         // Yuvalar: ortada büyük Eşya; altta Parşömen, Tılsım | Ek, Ek, Ek.
-        var itemC = new Vector2(StageW / 2, 26 + BigSlot / 2);
-        float rowY = 270;
+        var itemC = new Vector2(StageW / 2, 14 + BigSlot / 2);
+        float rowY = 252;
         var pos = new Vector2[Specs.Length];
         pos[0] = itemC - new Vector2(BigSlot, BigSlot) / 2;
         float x = 34;
@@ -402,7 +402,7 @@ public partial class SmithWindow : GameWindow
         if (it == null)
         {
             sb.Append("[color=#a0a4ad]Çantadan yükseltilecek eşyayı Eşya yuvasına koy (dokun ya da sürükle).\n" +
-                      "Takı birleştirmek için 3 aynı takıyı Ek yuvalara, Accessory Scroll'u Scroll yuvasına koy.[/color]");
+                      "Takı birleştirmek için 3 aynı takıyı Takı yuvalarına, Accessory Scroll'u Scroll yuvasına koy.[/color]");
             _info.Text = sb.ToString();
             _go.Disabled = true;
             _go.Text = "Yükselt";
