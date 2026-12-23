@@ -1256,6 +1256,17 @@ public partial class DevAutomation : Node
         cam.SetProcess(true);
         await Wait(1.5);
         await Shot("agac_sandik");
+        // Sınır Savaşı bayrağı: sahipsiz ve iki ırkın.
+        for (int i = 0; i < 3; i++)
+        {
+            var b = new FlagView();
+            GetTree().Root.AddChild(b);
+            var y = hedef.Position + new Vector3(-4.5f + i * 4.2f, 0, -7f);
+            b.Position = y with { Y = WorldBuilder.GroundHeight(y.X, y.Z) };
+            b.SetOwner(i == 0 ? default : i == 1 ? Faction.First : Faction.Second);
+        }
+        await Wait(1.0);
+        await Shot("agac_bayrak");
         GD.Print("[OTO-TEST] BAŞARILI");
         GetTree().Quit(0);
     }
