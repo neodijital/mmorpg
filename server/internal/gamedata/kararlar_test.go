@@ -481,8 +481,8 @@ func TestKarar_CevikPvPDengesi(t *testing.T) {
 	if c.HPSeviyeBasi != 19 || c.ZirhCarpani != 1.10 {
 		t.Errorf("Çevik: hp_seviye_basi 19, zirh_carpani 1.10: %d / %v", c.HPSeviyeBasi, c.ZirhCarpani)
 	}
-	if c.HancerHPSeviyeBasi != 31 { // Yavuz kararı 23.12.2026
-		t.Errorf("Çevik: hancer_hp_seviye_basi 31 olmalı: %d", c.HancerHPSeviyeBasi)
+	if c.HancerHPSeviyeBasi != 25 { // Yavuz kararı 23.12.2026
+		t.Errorf("Çevik: hancer_hp_seviye_basi 25 olmalı: %d", c.HancerHPSeviyeBasi)
 	}
 	for _, k := range []pb.CharacterClass{pb.CharacterClass_CLASS_MAGE, pb.CharacterClass_CLASS_PRIEST} {
 		if d.Classes[k].ZirhCarpani != 0 {

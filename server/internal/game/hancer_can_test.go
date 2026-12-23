@@ -6,7 +6,7 @@ import (
 	"mmo/internal/pb"
 )
 
-// Hançer takılı Çevik'in canı seviye başına 31, yay takılıyken ve silahsızken 19 artar (Yavuz kararı 23.12.2026).
+// Hançer takılı Çevik'in canı seviye başına 25, yay takılıyken ve silahsızken 19 artar (Yavuz kararı 23.12.2026).
 func TestDaggerRogueHP(t *testing.T) {
 	d := loadTestData()
 	rogue := pb.CharacterClass_CLASS_ROGUE
@@ -22,7 +22,7 @@ func TestDaggerRogueHP(t *testing.T) {
 	if bow != bare {
 		t.Errorf("yaylı Çevik'in canı değişmemeli: yay %d, silahsız %d", bow, bare)
 	}
-	if dagger != bare+59*12 {
-		t.Errorf("hançerli Çevik'in canı 59×12 fazla olmalı: %d, silahsız %d", dagger, bare)
+	if dagger != bare+59*6 {
+		t.Errorf("hançerli Çevik'in canı 59×6 fazla olmalı: %d, silahsız %d", dagger, bare)
 	}
 }
