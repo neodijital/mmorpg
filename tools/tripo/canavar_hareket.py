@@ -464,6 +464,53 @@ def kartal(s, c):
     s.klip('death', 1.5, o, 'olum')
 
 
+def kanatli(s, c):
+    """Akbaba, ejder yavrusu, yarasa: dinlenme pozunda kanatları açık iki ayaklılar. Beklerken kanatlar yana iner (havada=True:
+    asılı kalıp çırpar), yürürken alçaktan uçar, vururken kanat açıp atılır, ölünce kanatları serili yüzüstü düşer.
+    sol/sag: kanadın [kök, dirsek, uç...] kemikleri; bacaklar: (kalça, diz, bilek)."""
+    H = s.H; T = c.get('adim', .8); L, R_ = c['sol'], c['sag']; bo = c['boyun']; ku = c['kuyruk']; hv = c.get('havada', False)
+    nb = len(s.bacaklar); my = c.get('govde_y', .5) * H; yk = c.get('yuk', .12); eg = c.get('egik', 26); gn = c.get('genlik', 40)
+    ka = c.get('kapa', (-48, 34, 30))      # beklerken: aşağı inme, geri dönme, dirsekten kıvrılma
+    def kan(z1, z2=0, y1=0, y2=0, x1=0):
+        d = {L[0]: don(z=z1, y=y1, x=x1), R_[0]: don(z=-z1, y=-y1, x=x1), L[1]: don(z=z2, y=y2), R_[1]: don(z=-z2, y=-y2)}
+        return d
+    def bacak(w, geri=.12, yukari=.10):    # gövdeye bağlı, havada geriye sarkan ayaklar
+        return {i: ((0, 0, 0), w, (0, yukari * H, -geri * H)) for i in range(nb)}
+    def cirp(f, g=1.0): return kan(6 + gn * g * np.cos(f), gn * .55 * g * np.cos(f - 1.0), 4 * np.sin(f), 0, 6 * np.sin(f))
+    # ---- bekleme
+    def bek(t):
+        if hv:
+            f = 2 * np.pi * t / T
+            return dict(b=(0, H * (yk * .8 - .05 * np.cos(f + .5)), 0), piv=(0, my, 0), R=don(x=4 + 2 * np.sin(f)), ayak=bacak(1, .05, .04), d=bir(cirp(f, .8), dag(bo, x=-3 * np.sin(f)), dag(ku, x=8 * np.sin(f - 1))))
+        w = 2 * np.pi * t / TB; n = np.sin(w); bak = e(t, (0, 0), (.9, 0), (1.3, 1), (2.2, 1), (2.6, -.6), (3.3, -.6), (3.7, 0))
+        return dict(b=(0, -.008 * H * (1 + n), 0), piv=(0, my, 0), R=don(x=1.5 * n), d=bir(kan(ka[0] + 2.5 * n, 0, ka[1], ka[2] + 2 * n), dag(bo, x=-3 * n, y=24 * bak, z=5 * bak), dag(ku, y=9 * np.sin(w - .8), x=2 * n)))
+    TB = 4.0
+    s.klip('idle', T if hv else TB, bek, None if hv else 'alt', True)
+    # ---- uçuş (yürüme)
+    def uc(t):
+        f = 2 * np.pi * t / T
+        return dict(b=(0, H * (yk - .06 * np.cos(f + .5)), 0), piv=(0, my, 0), R=don(x=eg + 3 * np.sin(f)), ayak=bacak(1), d=bir(cirp(f), dag(bo, x=-eg * .9 - 4 * np.sin(f)), dag(ku, x=9 * np.sin(f - 1.2) + c.get('kuyruk_uc', 0))))
+    s.klip('walk', T, uc, None, True)
+    # ---- saldırı: kanatlar havaya, geri çekilme, atılıp gaga/diş
+    def f(t):
+        hav = e(t, (0, 0), (0.24, 1), (0.42, .85), (0.75, 0)); v = e(t, (0, 0), (0.24, -1), (0.38, 1), (0.5, .9), (0.95, 0)); g = max(v, 0); r = max(-v, 0)
+        ac = e(t, (0, ka[0] if not hv else 0), (0.22, 48), (0.38, -26), (0.52, 34), (0.95, ka[0] if not hv else 0)); kp = 0 if hv else e(t, (0, 1), (0.16, 0), (0.7, 0), (0.95, 1))
+        return dict(b=(0, H * (.16 * hav + (yk * .8 if hv else 0)), H * (.36 * g - .1 * r)), piv=(0, my, 0), R=don(x=-20 * r + 12 * g), ayak=bacak(1 if hv else hav, -.1, .08),
+                    d=bir(kan(ac, ac * .3, ka[1] * kp, ka[2] * kp), dag(bo, x=-46 * r + 34 * g), dag(ku, x=-20 * r + 14 * g)))
+    s.klip('attack', 1.0, f, None if hv else 'alt')
+    def dr(t):
+        g = e(t, (0, 0), (0.1, 1), (0.22, .7), (0.5, 0)); kp = 0 if hv else 1
+        return dict(b=(0, H * ((yk * .8 if hv else 0) - .03 * g), -.09 * H * g), piv=(0, my, 0), R=don(x=-9 * g, z=6 * g), ayak=bacak(1 if hv else 0, .05, .04), d=bir(kan(ka[0] * kp + 30 * g, 0, ka[1] * kp, ka[2] * kp), dag(bo, x=-24 * g, y=22 * g), dag(ku, x=16 * g)))
+    s.klip('hit', 0.5, dr, None if hv else 'alt')
+    # ---- ölüm
+    ol = c.get('olum', dict(kok=(4, 0), dirsek=(6, 0), boyun=(-30, 50), don=78))
+    def o(t):
+        r = e(t, (0, 0), (0.16, 1), (0.42, 0)); y = e(t, (0.22, 0), (0.78, 1), (0.86, .95), (0.96, 1)); bs = e(t, (0.4, 0), (0.95, 1), (1.05, .92), (1.15, 1)); kp = 0 if hv else (1 - y) * (1 - r)
+        return dict(b=(0, H * (yk * .8 if hv else 0) * (1 - y), -.2 * H * y), piv=(0, my, 0), R=don(x=-14 * r + ol['don'] * y, z=9 * y), yerde=e(t, (0.3, 0), (0.7, 1)), ayak=bacak(e(t, (0.1, 1 if hv else 0), (0.5, 1)), .06, .02),
+                    d=bir(kan(ka[0] * kp + 58 * r + ol['kok'][0] * y, 16 * r + ol['dirsek'][0] * y, ka[1] * kp + ol['kok'][1] * y, ka[2] * kp + ol['dirsek'][1] * y), dag(bo, x=-20 * r + ol['boyun'][0] * bs, y=ol['boyun'][1] * bs), dag(ku, x=14 * r + ol.get('kuyruk', 0) * y)))
+    s.klip('death', 1.5, o, 'olum')
+
+
 # ---------------------------------------------------------------- dokunaçlılar
 def suluk(s, c):
     H = s.H; T = 1.2
@@ -527,6 +574,20 @@ def yuru_bocek(s, c):
             y, z = _adim((t / T + faz[i]) % 1, .42 * H, .2 * H); ay[i] = ((0, y, z), 0, (0, 0, 0))
         return dict(b=(0, H * .02 * np.cos(2 * w), 0), piv=(0, .4 * H, 0), R=don(x=1.5 * np.cos(2 * w), y=3 * np.sin(w), z=2 * np.sin(w)), ayak=ay, d=c.get('ek_yuru', lambda w: {})(w))
     s.klip('walk', T, f, 'alt', True)
+
+
+def kos_dort(s, c):
+    """Dört nala koşu: arka ayaklar birlikte iter, gövde uzar, ön ayaklar karşılar; omurga açılıp kapanır."""
+    H = s.H; T = c.get('kos', .5); B = c.get('kos_boy', .95) * H; sol = [s.p0[b[2]][0] > np.mean([s.p0[x[2]][0] for x in s.bacaklar]) for b in s.bacaklar]
+    def f(t):
+        q = t / T; w = 2 * np.pi * q; ay = {}
+        for i in range(4):
+            on = c['on'][i]; y, z = _adim((q + (.5 if on else 0) + (.1 if sol[i] else 0)) % 1, B, (.22 if on else .18) * H, .36)
+            ay[i] = ((0, y, z + (.04 if on else -.02) * H), 0, (0, 0, 0))
+        a = np.sin(w - .3)
+        return dict(b=(0, H * (.05 * np.cos(2 * w + .6) - c.get('kos_cok', .05)), .03 * H * np.sin(w)), piv=(0, 0, 0), R=don(x=6 * a), ayak=ay,
+                    d=bir(dag(c.get('omurga', []), x=9 * np.cos(w)), dag(c['boyun'], x=-9 * a + c.get('kos_bas', 6)), dag(c.get('kuyruk', []), x=c.get('kos_kuyruk', 26) + 9 * np.sin(w - 1.2))))
+    s.klip('run', T, f, 'alt', True)
 
 
 def yuru_dort(s, c):
@@ -613,14 +674,14 @@ def ejder_olum(s, c):
 ON4 = [0, 0, 1, 1]
 YARATIK = {
     # bacaklar: (kalça, diz, bilek); on: ön ayak mı; kalca: gövde dönüş merkezi (z)
-    'boz_kurt': dict(b=[(1, 2, 3), (5, 6, 7), (20, 21, 22), (25, 26, 27)], on=ON4, kalca=-.35, boyun=[30, 31, 32, 33], kuyruk=[10, 11, 12], omurga=[14, 15, 16], yan=-1, kuyruk_ac={10: dict(z=-46)}, f=[isir, dort_olum]),
-    'boz_ayi': dict(b=[(4, 5, 6), (9, 10, 11), (18, 19, 20), (25, 26, 27)], on=ON4, kalca=-.9, boyun=[30, 31], omurga=[14, 15, 16], pence=2, pence2=3, f=[pence, dort_olum]),
-    'yaban_domuzu': dict(b=[(3, 4, 5), (6, 7, 8), (15, 16, 17), (20, 21, 22)], on=ON4, kalca=-.5, boyun=[24, 25, 26], kuyruk=[2], omurga=[10, 11, 12], f=[tos, dort_olum]),
+    'boz_kurt': dict(b=[(1, 2, 3), (5, 6, 7), (20, 21, 22), (25, 26, 27)], on=ON4, kalca=-.35, boyun=[30, 31, 32, 33], kuyruk=[10, 11, 12], omurga=[14, 15, 16], yan=-1, kuyruk_ac={10: dict(z=-46)}, f=[kos_dort, isir, dort_olum]),
+    'boz_ayi': dict(b=[(4, 5, 6), (9, 10, 11), (18, 19, 20), (25, 26, 27)], on=ON4, kalca=-.9, boyun=[30, 31], omurga=[14, 15, 16], pence=2, pence2=3, kos=.62, kos_boy=.7, f=[kos_dort, pence, dort_olum]),
+    'yaban_domuzu': dict(b=[(3, 4, 5), (6, 7, 8), (15, 16, 17), (20, 21, 22)], on=ON4, kalca=-.5, boyun=[24, 25, 26], kuyruk=[2], omurga=[10, 11, 12], kos=.42, kos_boy=.85, kos_kuyruk=0, f=[kos_dort, tos, dort_olum]),
     'ates_semenderi': dict(b=[(8, 9, 10), (13, 14, 15), (24, 25, 26), (29, 30, 31)], on=ON4, kalca=-.25, boyun=[36], kuyruk=[1, 2, 3, 4], omurga=[21, 22], guc=.9, com=.06, f=[yuru_dort, isir, yayil]),
     'bataklik_kurbagasi': dict(b=[(10, 11, 12), (4, 5, 6), (17, 18, 19), (21, 22, 23)], on=ON4, kalca=-.35, boyun=[24, 25], omurga=[15], guc=1.1, com=.08, govde_y=.4, zip=.3, kiv=(1.0, .3, 1.0), adim=.7, zipla=.3, egim=.7, f=[zipla, isir, bocek_olum]),
     'cayir_tavsani': dict(b=[(2, 3, 4), (7, 8, 9), (16, 17, 18), (21, 22, 23)], on=ON4, kalca=-.25, boyun=[25, 26], kuyruk=[12], omurga=[13, 14], guc=.9, adim=.5, ek_yuru=lambda w: {28: don(x=-14 - 12 * np.cos(w)), 30: don(x=-14 - 12 * np.cos(w + .4))}, f=[zipla, isir, dort_olum]),
-    'demir_tulpar': dict(b=[(10, 11, 12), (14, 15, 16), (24, 25, 26), (29, 30, 31)], on=ON4, kalca=-.5, boyun=[28, 33], kuyruk=[2, 3], omurga=[18, 19], f=[sahlan, dort_olum]),
-    'kul_ejderi': dict(b=[(1, 2, 3), (17, 18, 19), (29, 30, 31), (68, 69, 71)], on=ON4, kalca=-.2, boyun=[77, 78, 79, 80], kuyruk=[9, 10, 11, 12, 13, 14, 15], omurga=[25, 26], f=[ejder, ejder_olum]),
+    'demir_tulpar': dict(b=[(10, 11, 12), (14, 15, 16), (24, 25, 26), (29, 30, 31)], on=ON4, kalca=-.5, boyun=[28, 33], kuyruk=[2, 3], omurga=[18, 19], kos=.55, kos_boy=.85, kos_kuyruk=18, f=[kos_dort, sahlan, dort_olum]),
+    'kul_ejderi': dict(b=[(1, 2, 3), (17, 18, 19), (29, 30, 31), (68, 69, 71)], on=ON4, kalca=-.2, boyun=[77, 78, 79, 80], kuyruk=[9, 10, 11, 12, 13, 14, 15], omurga=[25, 26], kos=.7, kos_boy=.6, kos_kuyruk=6, kos_bas=0, f=[kos_dort, ejder, ejder_olum]),
     'dev_orumcek': dict(b=[(10, 12, 14), (16, 17, 18), (27, 28, 30), (42, 43, 45), (2, 3, 4), (20, 22, 24), (32, 33, 35), (37, 38, 40)], govde_y=.45, faz=[0, .5, .25, .75, .5, .25, .75, 0], f=[yuru_bocek, orumcek, bocek_olum]),
     'kara_cam_akrebi': dict(b=[(5, 6, 7), (9, 10, 11), (13, 14, 15), (22, 23, 24), (29, 30, 31)], govde_y=.35, zip=.4, adim=.6, faz=[0, .5, .15, .5, .85], ek_yuru=lambda w: {17: don(z=5 * np.sin(w), x=3 * np.cos(2 * w)), 18: don(z=5 * np.sin(w - .6)), 25: don(y=6 * np.sin(w)), 32: don(y=6 * np.sin(w + .8))}, f=[yuru_bocek, akrep, bocek_olum]),
     'kukurt_bocegi': dict(b=[(12, 13, 14), (15, 16, 17), (18, 19, 20), (21, 22, 23)], govde_y=.45, kalca=-.4, boyun=[25], eg=20, kal=26, guc=.8, zip=.4, adim=.6, faz=[0, .5, .5, 0], ek_yuru=lambda w: {25: don(x=3 * np.cos(2 * w), y=-4 * np.sin(w)), 7: don(y=14 * np.sin(w)), 9: don(y=14 * np.sin(w))}, f=[yuru_bocek, tos, bocek_olum]),
@@ -628,6 +689,12 @@ YARATIK = {
     'quaternius/kurt': dict(b=[(18, 19, 20), (22, 23, 24), (5, 6, 7), (9, 10, 11)], on=ON4, kalca=-1.76, boyun=[2, 3], kuyruk=[13, 14, 15, 16], omurga=[1], yan=-1, f=[isir, darbe, dort_olum]),
     'kobra': dict(f=[kobra]), 'solucan': dict(f=[solucan]), 'sahmeran': dict(f=[sahmeran]),
     'harpi': dict(b=[(2, 3, 4), (7, 8, 9)], f=[harpi]), 'alev_kartali': dict(b=[], f=[kartal]),
+    'tilki': dict(b=[(1, 2, 3), (5, 6, 7), (16, 17, 18), (26, 27, 28)], on=ON4, kalca=-.2, boyun=[20, 21], kuyruk=[30, 31, 32], omurga=[11, 12, 13], f=[kos_dort, isir, darbe, dort_olum]),
+    'tavsan': dict(b=[(6, 7, 8), (9, 10, 11), (15, 16, 17), (20, 21, 22)], on=ON4, kalca=-.25, boyun=[25, 26], kuyruk=[5], omurga=[13, 14], guc=.9, adim=.5, ek_yuru=lambda w: {29: don(x=-14 - 12 * np.cos(w))}, f=[zipla, isir, darbe, dort_olum]),
+    'akbaba': dict(b=[(9, 10, 11), (21, 22, 23)], kapa=(-56, 48, 62), sol=[40, 41], sag=[35, 36], boyun=[32, 33], kuyruk=[19, 20], olum=dict(kok=(-6, 0), dirsek=(-10, 0), boyun=(-10, 55), don=50, kuyruk=-34), f=[kanatli]),
+    'ejder_yavrusu': dict(b=[(12, 13, 14), (19, 20, 21)], kapa=(-52, 30, 24), sol=[45, 46], sag=[29, 30], boyun=[61, 62, 63], kuyruk=[3, 4, 5, 6, 7], adim=.9, olum=dict(kok=(-14, 10), dirsek=(-14, 0), boyun=(-20, 60), don=66, kuyruk=-78), f=[kanatli]),
+    'harpya': dict(b=[(3, 4, 7), (12, 13, 16)], kapa=(-30, 40, 40), sol=[25, 26], sag=[55, 56], boyun=[49, 50], kuyruk=[], adim=.85, genlik=34, olum=dict(kok=(-8, 0), dirsek=(-8, 0), boyun=(-20, 55), don=74), f=[kanatli]),
+    'yarasa': dict(b=[(12, 14, 15), (18, 19, 20)], sol=[27, 28], sag=[39, 40], boyun=[25, 26], kuyruk=[2, 3], adim=.5, havada=True, yuk=.35, genlik=46, olum=dict(kok=(-46, 0), dirsek=(-30, 0), boyun=(-30, 40), don=70, kuyruk=-20), f=[kanatli]),
     'suluk_yigini': dict(f=[suluk]), 'zehirli_sarmasik': dict(f=[sarmasik]),
 }
 

@@ -66,17 +66,18 @@ public partial class SilahIzi : MeshInstance3D
             {
                 float t = k / (float)Ara;
                 double yas = an - Mathf.Lerp(b.An, d.An, t);
-                float al = Mathf.Lerp(b.Guc, d.Guc, t) * Mathf.Clamp(1f - (float)(yas / Omur), 0f, 1f) * 0.38f;
-                Kose(b.Dip.CubicInterpolate(d.Dip, a.Dip, e.Dip, t) - govde, 0f, al);
-                Kose(b.Uc.CubicInterpolate(d.Uc, a.Uc, e.Uc, t) - govde, 1f, al);
+                float y = Mathf.Clamp((float)(yas / Omur), 0f, 1f);
+                float al = Mathf.Lerp(b.Guc, d.Guc, t) * (1f - y) * (1f - y) * 0.75f;
+                Kose(b.Dip.CubicInterpolate(d.Dip, a.Dip, e.Dip, t) - govde, 0f, y, al);
+                Kose(b.Uc.CubicInterpolate(d.Uc, a.Uc, e.Uc, t) - govde, 1f, y, al);
             }
         }
         _mesh.SurfaceEnd();
 
-        void Kose(Vector3 p, float u, float al)
+        void Kose(Vector3 p, float u, float y, float al)
         {
             _mesh.SurfaceSetColor(c with { A = al });
-            _mesh.SurfaceSetUV(new Vector2(u, 0));
+            _mesh.SurfaceSetUV(new Vector2(u, y));
             _mesh.SurfaceAddVertex(p);
         }
     }

@@ -5,8 +5,8 @@ config_version=5
 [application]
 
 config/name="Diyarlar"
-config/version="0.171.0"
-config/version_code=203
+config/version="0.172.0"
+config/version_code=204
 config/description="Mobil MMORPG istemcisi (prototip)"
 run/main_scene="res://Main.tscn"
 config/features=PackedStringArray("4.8", "C#", "Mobile")
@@ -48,6 +48,10 @@ lights_and_shadows/directional_shadow/soft_shadow_filter_quality.mobile=1
 
 [shader_globals]
 
+stil_oyuncu={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
 isilti_kazanc={
 "type": "float",
 "value": 1.0

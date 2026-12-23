@@ -72,6 +72,7 @@ public partial class GroundDisc : MeshInstance3D
 {
     public bool Marker; // hedef dairesi: içe akan halkalar ve ortada nişangâh
     public float Fill = 0.2f, Edge = 0.04f;
+    public int Tur;     // 0 düz halka, 1 yanan yer (köz, is), 2 kırağı, 3 yarılan yer (büyünün bıraktığı iz; nişan daireleri hep 0)
 
     const int Rings = 10, Segments = 72;
     const float Lift = 0.18f;
@@ -90,6 +91,14 @@ uniform float fill = 0.2;
 uniform float edge = 0.04;
 uniform float marker = 1.0;
 uniform float fade = 1.0;
+uniform int tur = 0;
+varying vec3 yer;
+float karma(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+float gur(vec2 p) {
+    vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(karma(i), karma(i + vec2(1.0, 0.0)), f.x), mix(karma(i + vec2(0.0, 1.0)), karma(i + vec2(1.0)), f.x), f.y);
+}
+void vertex() { yer = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
     vec2 p = UV * 2.0 - 1.0;
     float r = length(p);
@@ -105,6 +114,31 @@ void fragment() {
     float alpha = (rim * pulse + halo + inner + wave + cross) * smoothstep(1.02, 0.98, r);
     ALBEDO = mix(col.rgb, vec3(1.0), rim * 0.3);
     ALPHA = clamp(alpha, 0.0, 1.0) * col.a * fade;
+    if (tur > 0) {
+        // Kenarı düzensiz leke: büyünün yerde bıraktığı iz. Alanın sınırı okunur kalır.
+        float n = gur(yer.xz * 1.6) * 0.6 + gur(yer.xz * 4.3) * 0.4;
+        float ince = gur(yer.xz * 9.0) * 0.6 + gur(yer.xz * 21.0) * 0.4;
+        float leke = smoothstep(1.0, 0.72, r + (n - 0.5) * 0.3);
+        float kenar = smoothstep(0.16, 0.0, abs(r - 0.9 + (n - 0.5) * 0.16)) * smoothstep(0.2, 0.6, ince);
+        if (tur == 3) {
+            // Yarılan yer: gürültüyle kırılan ışınsal çatlaklar, aralarında kısa bağlantılar; dışa doğru incelir.
+            float aci = atan(p.y, p.x) / 6.2832;
+            float kir = (gur(vec2(r * 5.0, aci * 6.0 + 9.0)) - 0.5) * 0.055 + (gur(vec2(r * 17.0, 3.0)) - 0.5) * 0.02;
+            float d1 = abs(fract((aci + kir) * 9.0) - 0.5) / 9.0 * 6.2832 * r;
+            float isin = smoothstep(0.022 * (1.1 - r), 0.004, d1) * smoothstep(0.98, 0.6, r + (n - 0.5) * 0.5) * smoothstep(0.9, 0.72, r);
+            float bag = smoothstep(0.035, 0.0, abs(n - 0.5)) * smoothstep(0.55, 0.15, r);
+            ALBEDO = vec3(0.07, 0.05, 0.035);
+            ALPHA = clamp(max(isin, bag * 0.8) * 0.9 + leke * smoothstep(0.8, 0.0, r) * 0.25, 0.0, 0.92) * fade;
+        } else if (tur == 1) {
+            // Is, arasında yanıp sönen köz öbekleri, kenarda ilerleyen alev çizgisi.
+            float koz = clamp(smoothstep(0.62, 0.86, ince * 0.5 + n * 0.75 - 0.03) * (0.7 + 0.3 * sin(TIME * 4.0 + n * 30.0)) + kenar, 0.0, 1.0) * fade;
+            ALBEDO = mix(vec3(0.035, 0.025, 0.02), vec3(1.5, 0.42, 0.05), koz);
+            ALPHA = clamp(leke * 0.62 + koz * 0.7, 0.0, 0.92) * smoothstep(1.02, 0.95, r) * smoothstep(0.0, 0.5, fade);
+        } else {
+            ALBEDO = mix(vec3(0.55, 0.78, 0.9), vec3(0.95, 0.99, 1.0), clamp(kenar + ince * 0.9 - 0.15, 0.0, 1.0));
+            ALPHA = clamp(leke * (0.2 + 0.75 * smoothstep(0.25, 0.8, ince * 0.6 + n * 0.4)) + kenar * 0.4, 0.0, 0.9) * smoothstep(1.02, 0.95, r) * fade;
+        }
+    }
 }";
 
     public override void _Ready()
@@ -114,6 +148,7 @@ void fragment() {
         _mat.SetShaderParameter("fill", Fill);
         _mat.SetShaderParameter("edge", Edge);
         _mat.SetShaderParameter("marker", Marker ? 1f : 0f);
+        _mat.SetShaderParameter("tur", Tur);
         MaterialOverride = _mat;
         CastShadow = ShadowCastingSetting.Off;
         TopLevel = true;
@@ -146,6 +181,26 @@ void fragment() {
         Rebuild();
     }
 
+    /// Duvarın üstü de arazi yüksekliğine sayılır: ani yükselişte halka duvara tırmanmaz, dibinde düz kalır.
+    /// Basamak ve yamaç geçer. Yükseliş geçerliyse yer, değilse float.MinValue.
+    static float Tirmanma(float son, float yer, float adim) => yer - son > 0.03f + 0.9f * adim ? float.MinValue : yer;
+
+    /// (x, z) noktasının yüksekliği; merkezle arasında duvar varsa duvarın dibi.
+    public static float YerDuz(Vector3 merkez, float x, float z)
+    {
+        var d = new Vector2(x - merkez.X, z - merkez.Z);
+        float boy = d.Length();
+        int n = Mathf.Max(1, Mathf.CeilToInt(boy / 0.4f));
+        float son = WorldBuilder.GroundHeight(merkez.X, merkez.Z), sonK = 0f;
+        for (int i = 1; i <= n; i++)
+        {
+            float k = (float)i / n;
+            float y = Tirmanma(son, WorldBuilder.GroundHeight(merkez.X + d.X * k, merkez.Z + d.Y * k), (k - sonK) * boy);
+            if (y > float.MinValue) (son, sonK) = (y, k);
+        }
+        return son;
+    }
+
     void Rebuild()
     {
         if (_mesh == null || float.IsNaN(_center.X) || _radius <= 0) return;
@@ -155,6 +210,9 @@ void fragment() {
         float cy = Mathf.Max(_center.Y - 50f, WorldBuilder.GroundHeight(_center.X, _center.Z));
         verts[0] = new Vector3(_center.X, cy + Lift, _center.Z);
         uvs[0] = new Vector2(0.5f, 0.5f);
+        // Her ışının son geçerli noktası: x merkeze uzaklık, y yükseklik.
+        var kenar = new Vector2[Segments];
+        System.Array.Fill(kenar, new Vector2(0f, cy));
         // Halkalar dışa doğru sıklaşsın: kenar çizgisi düzgün dursun.
         for (int ri = 0; ri <= Rings; ri++)
         {
@@ -166,7 +224,10 @@ void fragment() {
                 var off = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * f;
                 float x = _center.X + off.X * _radius, z = _center.Z + off.Y * _radius;
                 int i = 1 + ri * Segments + si;
-                verts[i] = new Vector3(x, WorldBuilder.GroundHeight(x, z) + Lift, z);
+                float yatay = f * _radius;
+                float y = Tirmanma(kenar[si].Y, WorldBuilder.GroundHeight(x, z), yatay - kenar[si].X);
+                if (y > float.MinValue) kenar[si] = new Vector2(yatay, y);
+                verts[i] = new Vector3(x, kenar[si].Y + Lift, z);
                 uvs[i] = new Vector2(0.5f + off.X * 0.5f, 0.5f + off.Y * 0.5f);
             }
         }

@@ -28,6 +28,7 @@ void fragment() {
 		vec4 t = texture(nor_tex, UV);
 		NORMAL_MAP = vec3(t.rg, 1.0);
 		NORMAL_MAP_DEPTH = normal_strength * kN;
-		ROUGHNESS = mix(rough_base, t.b, kN);
+		ROUGHNESS = mix(rough_base, max(t.b, 0.8), kN);
 	}
+	SPECULAR = 0.08;   // alçak güneşe karşı meydan bembeyaz yanıyordu
 }

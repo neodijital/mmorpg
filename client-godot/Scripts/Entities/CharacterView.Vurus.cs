@@ -114,7 +114,9 @@ public partial class CharacterView
     void SaldiriOynat(string ad)
     {
         var a = _anim.GetAnimation(ad);
-        float len = (float)a.Length, vurus = ElVurusu(a, 0f, 99f), hiz = 1f, bas = 0f;
+        string klip = ad.StartsWith(SkillLib + "/") ? ad[(SkillLib.Length + 1)..] : null;   // skill klibinin vuruş anı vurus.json'da
+        float len = (float)a.Length, hiz = 1f, bas = 0f;
+        float vurus = klip != null ? DegmeAni(klip, a, ClipTiming(_skillKey, klip)?.vurus ?? 0f) : ElVurusu(a, 0f, 99f);
         if (vurus > 0f)
         {
             hiz = Mathf.Clamp((len - vurus) / SaldiriSuresi, 1.15f, 2f);

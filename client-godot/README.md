@@ -147,19 +147,21 @@ Kurallar: model ayak tabanı yerde, yüzü **+Z** yönüne bakacak; animasyon ad
 
 ### NPC modelleri (Tüccar, Hazinedar, Demirci, Tellal)
 
-Model yokken her NPC mesleğine göre renkli bir yer tutucu olarak görünür (tüccar sarıklı, pazarcı şapkalı ve sepetli,
-demirci önlüklü ve çekiçli). İsim plakasında adın altında unvanı yazar (‹Dükkân›, ‹Pazar›, ‹Eşya Yükseltme›).
-Oyuncu 7 metre yaklaşınca NPC ona döner.
+Şehirdeki yedi NPC'nin de gerçekçi modeli var (Demirci Meshy, ötekiler Tripo; 0.172.0). Her dosyada `Idle` (sakin bekleme) ve
+`Selam` (oyuncu yaklaşınca bir kez) klibi bulunur; ikisini de `tools/tripo/npc_bekleme.py` yazar. İsim plakasında adın altında
+unvanı yazar. Oyuncu 7 metre yaklaşınca NPC ona döner ve selam verir.
 
 | Dosya | Ne için |
 |---|---|
-| `NPC/tuccar.fbx` | Tüccar: model + durma animasyonu **tek dosyada** |
-| `NPC/hazinedar.fbx` | Hazinedar (yoksa eski `pazarci.fbx` kullanılır) |
-| `NPC/tellal.fbx` | Tellal (pazar meydanındaki duyurucu) |
-| `NPC/demirci.glb` | Demirci (Meshy modeli, `tools/meshy/iskelet_aktar.py`) |
-| `NPC/kahya.glb` | Kâhya: ödüller ve görevler (Meshy modeli, aynı yolla) |
-| `NPC/varsayilan.fbx` | Özel modeli olmayan NPC'ler (ileride eklenecekler) |
-| `NPC/tuccar_selam.fbx` (pazarci_selam, demirci_selam) | (İsteğe bağlı) Oyuncu yaklaşınca bir kez oynar |
+| `NPC/tuccar.glb` | Tüccar (şehirde ve bölgelerde) |
+| `NPC/hazinedar.glb` | Hazinedar Midas |
+| `NPC/tellal.glb` | Tellal Cassius |
+| `NPC/demirci.glb` | Demirci Hephaistos |
+| `NPC/kahya.glb` | Kâhya Theodora |
+| `NPC/bankaci.glb` | Bankacı Crassus |
+| `NPC/pvp_tuccar.glb` | PvP Tüccarı Ares |
+| `NPC/varsayilan.fbx` | Özel modeli olmayan NPC'ler (yoksa renkli yer tutucu çizilir) |
+| `NPC/<kod>_selam.fbx` | (İsteğe bağlı) Modelin içindeki `Selam` yerine ayrı dosyadan selam |
 
 Ad, sunucudaki NPC kodudur (`server/data/genel.yaml` → `sehir`). `.fbx` yerine `.glb` / `.gltf` / `.tscn` de olur.
 Model çok büyük/küçük gelirse (santimetre/metre farkı) kod onu kendiliğinden ~1,8 m boya getirir.

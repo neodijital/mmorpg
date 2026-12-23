@@ -1,16 +1,12 @@
 using Godot;
 using Mmo.Net.Proto;
 
-/// Yerdeki sandık. Kendi sandığın parlar; nadir eşyalı sandık altın rengidir.
+/// Yerdeki sandık. Kendi sandığının üstünde ince bir ışık durur; nadir eşyalı sandık altın rengidir.
 public partial class ChestView : Node3D
 {
-    MeshInstance3D _glow;
-    double _t;
-
     public void Setup(bool mine, bool rare)
     {
         foreach (var c in GetChildren()) c.QueueFree();
-        _glow = null;
         // Meshy'de üretilmiş runik sandık (0,7 m, 4 bin üçgen). Nadir eşyalısı altın renge boyanır.
         if (MonsterView.LoadModel("sandik") is PackedScene ps)
         {
@@ -30,18 +26,19 @@ public partial class ChestView : Node3D
         if (mine) AddGlow(rare);
     }
 
+    static Shader _isik;
+    static Mesh _kart;
+
     void AddGlow(bool rare)
     {
-        var c = rare ? new Color(1f, 0.8f, 0.2f, 0.35f) : new Color(0.5f, 1f, 0.5f, 0.3f);
-        var m = new StandardMaterial3D { AlbedoColor = c, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-            Transparency = BaseMaterial3D.TransparencyEnum.Alpha };
-        _glow = Mat.Part(this, new CylinderMesh { TopRadius = 0.05f, BottomRadius = 0.7f, Height = 2.5f }, m, new Vector3(0, 1.25f, 0));
-    }
-
-    public override void _Process(double delta)
-    {
-        if (_glow == null) return;
-        _t += delta;
-        _glow.Scale = new Vector3(1, 0.85f + 0.15f * Mathf.Sin((float)_t * 3), 1);
+        _isik ??= GD.Load<Shader>("res://Stil/ganimet_isigi.gdshader");
+        _kart ??= new QuadMesh { Size = new Vector2(0.9f, 2.6f), CenterOffset = new Vector3(0, 1.3f, 0) };
+        var m = new ShaderMaterial { Shader = _isik };
+        m.SetShaderParameter("renk", rare ? new Color(1f, 0.72f, 0.25f) : new Color(0.62f, 0.95f, 0.72f));
+        m.SetShaderParameter("guc", rare ? 1f : 0.75f);
+        AddChild(new MeshInstance3D
+        {
+            Name = "Isik", Mesh = _kart, MaterialOverride = m, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+        });
     }
 }

@@ -12,3 +12,8 @@ Eksik: savasci/kalkan (Kalkan Duruşu), saglikci/savurma (Arındıran Vuruş): b
 
 `model.fbx`: Mixamo auto-rigger'dan "With Skin" inen iskeletli model; yanındakiler "Without Skin" klipler (Mixamo adlarıyla).
 Oyuna çevirmek: `python tools/meshy/mixamo_canavar.py` → `client-godot/Canavarlar/<model>.glb` (ayrıntı `client-godot/Canavarlar/KAYNAKLAR.md`).
+
+## NPC'ler (`mixamo/npc/`)
+
+`tuccar.glb` ve `pazarci.fbx`: 0.166.0'a kadar oyundaki Mixamo NPC'leri. Modelleri artık kullanılmıyor, sakin bekleme klipleri bütün
+şehir NPC'lerine aktarılıyor: `python tools/tripo/npc_bekleme.py client-godot/NPC <ad>:tuccar[:ayna] ...`.

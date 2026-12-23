@@ -280,6 +280,7 @@ public partial class DevAutomation : Node
             else if (a == "--kul") { await AshTour(ui); return; }
             else if (a == "--kaya") { await RockTour(); return; }
             else if (a == "--ada") { await IslandTour(ui); return; }
+            else if (a == "--agac-arkasi") { await AgacArkasi(ui); return; }
             else if (a.StartsWith("--bak=")) { await Bak(ui, a["--bak=".Length..]); return; }
             else if (a == "--kale-kamera") { await KaleKameraTest(ui); return; }   // VurusTest.cs
             else if (a == "--kale") { await CitadelTour(ui); return; }
@@ -1218,6 +1219,66 @@ public partial class DevAutomation : Node
         GetTree().Quit();
     }
 
+    /// --agac-arkasi: karakter bir kart ağacın (huş) hemen arkasında; ağaç seyrelmeden ve seyrelince (toon_kart.gdshader); sonra ganimet ışığı.
+    async Task AgacArkasi(GameUI ui)
+    {
+        for (int i = 0; i < 200 && (!WorldBuilder.TumuKuruldu || WorldBuilder.YuklemeEkraniAcik); i++) await Wait(0.2);
+        ui.Hud.Visible = false;
+        var ben = LocalPlayer.Instance.GlobalPosition;
+        Vector3? yer = null;
+        foreach (var n in GetTree().Root.FindChildren("*", "MultiMeshInstance3D", true, false))
+        {
+            var mmi = (MultiMeshInstance3D)n;
+            var mat = mmi.MaterialOverride ?? mmi.Multimesh?.Mesh?.SurfaceGetMaterial(0);
+            if (mat is not ShaderMaterial sm || sm.Shader?.ResourcePath != Stil.KartPath) continue;
+            for (int i = 0; i < mmi.Multimesh.InstanceCount; i++)
+            {
+                var p = mmi.GlobalTransform * mmi.Multimesh.GetInstanceTransform(i).Origin;
+                if (yer == null || p.DistanceSquaredTo(ben) < yer.Value.DistanceSquaredTo(ben)) yer = p;
+            }
+        }
+        if (yer == null) throw new System.Exception("kart ağaç yok");
+        var cam = CameraRig.Instance;
+        var hedef = new CharacterView { Yuruyus = CharacterView.YuruyusTuru.Kendi };
+        GetTree().Root.AddChild(hedef);
+        hedef.Setup(CharacterClass.ClassWarrior, Faction.First);
+        var h = yer.Value + new Vector3(0.2f, 0, -2.6f);
+        hedef.Position = h with { Y = WorldBuilder.GroundHeight(h.X, h.Z) };
+        cam.Target = hedef;
+        cam.SnapBehind(Mathf.Pi);
+        await Wait(1.5);
+        await Shot("agac_seyrek");
+        cam.SetProcess(false);
+        RenderingServer.GlobalShaderParameterSet("stil_oyuncu", Vector4.Zero);
+        await Wait(0.5);
+        await Shot("agac_dolu");
+        // Ganimet sandığı: sıradan ve nadir, karakterin iki yanında.
+        for (int i = -1; i <= 1; i += 2)
+        {
+            var s = new ChestView();
+            GetTree().Root.AddChild(s);
+            var y = hedef.Position + new Vector3(i * 1.3f, 0, -1.5f);
+            s.Position = y with { Y = WorldBuilder.GroundHeight(y.X, y.Z) };
+            s.Setup(true, i > 0);
+        }
+        cam.SetProcess(true);
+        await Wait(1.5);
+        await Shot("agac_sandik");
+        // Sınır Savaşı bayrağı: sahipsiz ve iki ırkın.
+        for (int i = 0; i < 3; i++)
+        {
+            var b = new FlagView();
+            GetTree().Root.AddChild(b);
+            var y = hedef.Position + new Vector3(-4.5f + i * 4.2f, 0, -7f);
+            b.Position = y with { Y = WorldBuilder.GroundHeight(y.X, y.Z) };
+            b.SetOwner(i == 0 ? default : i == 1 ? Faction.First : Faction.Second);
+        }
+        await Wait(1.0);
+        await Shot("agac_bayrak");
+        GD.Print("[OTO-TEST] BAŞARILI");
+        GetTree().Quit(0);
+    }
+
     /// Jungle'ın dört aşaması ve arenası (JungleDekor.cs): her birinin girişinden oyun kamerası gibi ve yukarıdan.
     /// --canavar-yerinde=kod:boyut:harita:x:z[:su|yamac],... — bir savaşçı ve canavarın iki kopyası, bölgenin kendi ışığında
     /// (sunucu canavarı değil). su: verilen yere en yakın su kıyısı; yamac: en yakın dik yamacın dibi.
@@ -1296,8 +1357,26 @@ public partial class DevAutomation : Node
         Canavar("jungle_tas_muhafiz", 1.5f, 4, 341, 190); Canavar("jungle_harpi", 1.2f, -4, 338, 170);
         Canavar("kabile_savascisi", 1.3f, -4, 416, 170); Canavar("kabile_sefi", 1.7f, 4, 419, 195);
         Canavar("jungle_fat_warrior", 3.2f, 0, 512, 180);
+        string yalniz = "";
+        foreach (var a in OS.GetCmdlineUserArgs()) if (a.StartsWith("--asama=")) yalniz = a["--asama=".Length..];
+        // Kapalı aşama kapısı yakından ve uzaktan; --kapi: yalnız o.
+        var kapi = new JungleGateView { Name = "Kapi", Position = new Vector3(t.OffX + 512f, WorldBuilder.GroundHeight(t.OffX + 512f, 232f), 232f) };
+        kapi.Setup(80);
+        GetTree().Root.AddChild(kapi);
+        StilOrtam.SabitBolge = JungleDekor.PaletAnahtari(225f);
+        StilOrtam.Instance?.Gec(StilOrtam.SabitBolge, true);
+        foreach (var (dz, uzak, egim) in new[] { (5f, 5f, 8f), (14f, 14f, 16f) })
+        {
+            hedef.GlobalPosition = new Vector3(t.OffX + 512f, WorldBuilder.GroundHeight(t.OffX + 512f, 232f - dz) + 1.2f, 232f - dz);
+            cam.Yaw = 180f; cam.Distance = uzak; cam.Pitch = egim;
+            await Wait(1.5);
+            await Shot("jungle_kapi");
+        }
+        kapi.QueueFree();
+        if (System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--kapi") >= 0) { GD.Print("[OTO-TEST] BAŞARILI"); GetTree().Quit(); return; }
         foreach (var (ad, z) in new[] { ("0_giris", 90f), ("1_sarmasik", 182f), ("2_batak", 248f), ("3_tapinak", 328f), ("4_kabile", 406f), ("5_arena", 490f), ("6_kuzey_tapinak", 1024f - 328f) })
         {
+            if (yalniz != "" && !ad.Contains(yalniz)) continue;   // --jungle --asama=batak
             StilOrtam.SabitBolge = JungleDekor.PaletAnahtari(z);
             StilOrtam.Instance?.Gec(StilOrtam.SabitBolge, true);
             hedef.GlobalPosition = new Vector3(t.OffX + 512f, WorldBuilder.GroundHeight(t.OffX + 512f, z) + 1f, z);
@@ -3399,8 +3478,12 @@ public partial class DevAutomation : Node
         ElementFx.Alan(stage, "meteor", new Vector3(1f, 0, -2f), buyucu.GlobalPosition);
         await Wait(0.3);
         await Shot("meteor_dusus");
-        await Wait(0.42);
+        await Wait(0.34);
         await Shot("meteor_patlama");
+        await Wait(0.2);
+        await Shot("meteor_patlama2");
+        await Wait(0.6);
+        await Shot("meteor_yanik");
         await Wait(1.6);
         cam.Position = new Vector3(0f, 9f, 15f);
         cam.LookAt(new Vector3(0f, 0.5f, -1f));
@@ -3412,6 +3495,14 @@ public partial class DevAutomation : Node
         cam.LookAt(new Vector3(5f, 1f, 0f));
         await Wait(0.3);
         await Shot("buz_kabugu");
+        cam.Position = new Vector3(-7f, 6f, 9f);
+        cam.LookAt(new Vector3(-7f, 0.5f, 1f));
+        ElementFx.YerSarsintisi(stage, buyucu.GlobalPosition, 5f);
+        ElementFx.ManaKalkani(buyucu, bv.NameTagHeight);
+        await Wait(0.12);
+        await Shot("yer_sarsintisi_1");
+        await Wait(0.3);
+        await Shot("yer_sarsintisi_2");
         GetTree().Quit();
     }
 
@@ -5037,6 +5128,7 @@ public partial class DevAutomation : Node
             else if (t.StartsWith("anim:")) cur.Anim = Val("anim:");
         }
         data.Items.Add(new ItemDef { Id = "egitim_yayi", Type = "silah", WeaponKind = "yay", Model = "yay_yer_tutucu", Color = "#b0b0b0" });
+        data.Items.Add(new ItemDef { Id = "guc_topuzu", Type = "silah", Model = "topuz_kutsal", Color = "#ffe08a", ReqStat = "guc" });
         GameDB.Onizleme = data;
     }
 

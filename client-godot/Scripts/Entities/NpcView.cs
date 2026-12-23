@@ -2,11 +2,8 @@
 // Oyuncu yaklaşınca ona döner ve (varsa) selam animasyonunu bir kez oynatır.
 //
 // MODEL EKLEMEK (kod gerekmez) — ayrıntı: client-godot/README.md, "NPC modelleri":
-//   res://NPC/tuccar.fbx          ← model + durma animasyonu tek dosyada (Mixamo: "With Skin")
-//   res://NPC/hazinedar.fbx      ← yoksa eski pazarci.fbx kullanılır (Hazinedar, eski Pazarcı'nın yerinde)
-//   res://NPC/tellal.fbx
-//   res://NPC/demirci.glb         ← Meshy modeli + bekleme animasyonu (tools/meshy/iskelet_aktar.py)
-//   res://NPC/kahya.glb
+//   res://NPC/tuccar.glb          ← model + "Idle" (bekleme) ve "Selam" klipleri tek dosyada (tools/tripo/npc_bekleme.py)
+//   res://NPC/hazinedar.glb, tellal.glb, demirci.glb, kahya.glb, bankaci.glb, pvp_tuccar.glb
 //   res://NPC/varsayilan.fbx      ← o NPC'ye özel model yoksa bu kullanılır
 //   res://NPC/tuccar_selam.fbx    ← (isteğe bağlı) yaklaşınca bir kez oynar (Mixamo: "Without Skin")
 // .fbx yerine .glb / .gltf / .tscn de olur. Ad, sunucudaki NPC kodudur (server/data/genel.yaml → sehir).
@@ -67,6 +64,8 @@ public partial class NpcView : Node3D
             AddChild(_model);
             Stil.Uygula(_model, Stil.Tur.Npc);
             FitHeight();
+            // Kale modelinin taşı burada yükseklik haritasından bir karış yukarıda: ayakları taşa gömülüyordu.
+            if (TypeId == "bankaci") _model.Position += new Vector3(0, 0.17f, 0);
             SetupAnimations();
         }
         else
@@ -78,10 +77,10 @@ public partial class NpcView : Node3D
         }
     }
 
-    /// NPC'nin adı değiştiyse eski model dosyası (Hazinedar = eski Pazarcı'nın modeli).
+    /// Kendi modeli olmayan NPC'nin kullanacağı başka NPC modeli.
     static string OldModel(string typeId) => typeId switch
     {
-        "hazinedar" => "pazarci",
+        "bolge_tuccar" => "tuccar",
         _ => null,
     };
 
@@ -179,6 +178,13 @@ public partial class NpcView : Node3D
                 }
             }
             tmp.Free();
+        }
+
+        // Selam modelin kendi içindeyse (tools/tripo/npc_bekleme.py) o kullanılır.
+        if (_greet == null && _anim.HasAnimation("Selam"))
+        {
+            _greet = "Selam";
+            _anim.GetAnimation(_greet).LoopMode = Animation.LoopModeEnum.None;
         }
 
         if (_idle != null)

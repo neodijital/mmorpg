@@ -9,12 +9,10 @@ Hepsi iskeletsiz; hareketleri kod verir (`Scripts/Entities/MonsterView.cs`). Haz
 | `boz_kurt.glb` | giant_mythical_white_wolf | 4,6 milyon → 8 bin | Gri Kurt (griye boyalı), Sürü Lideri Kurt (koyu) |
 | `dev_orumcek.glb` | Emberclaw_Scorpion (örümcek) | 4,0 milyon → 8 bin | Dev Örümcek |
 | `boz_ayi.glb` | model_20260821 | 3,3 bin | Boz Ayı, Kara Ayı (koyu) |
-| `orman_goblini.glb` | Dungeon_Goblin_Warlord | 3,0 milyon → 8 bin | Orman Goblini, Goblin Okçusu, Goblin Şamanı, Goblin Kralı (renk farkıyla) |
 | `sandik.glb` | Rune_etched_Treasure | 32 bin → 4 bin | ölen canavarın ganimet sandığı, etkinlik hazinesi |
 | `bataklik_trolu.glb` | Siege_Colossus_Tower_Shield | → 8 bin | Bataklık Trolü (yeşile çalan), Trol Şefi (koyu) |
 | `ork_savascisi.glb` | Armored_Orc_Warrior | → 8 bin | Ork Savaşçısı, Ork Savaş Beyi (altın tonlu) |
 | `ork_okcusu.glb` | Hobgoblin_Archer | → 8 bin | Ork Okçusu |
-| `harpi.glb` | Grimfeather_Wanderer | → 8 bin | Harpi, Kanyon Akbabası (kahveye çalan) |
 | `alev_kartali.glb` | Emberwing_Harbinger | → 8 bin | Alev Kartalı |
 | `kara_cam_akrebi.glb` | Molten_Scorpion | → 8 bin | Kara Cam Akrebi, Kum Akrebi (soluk), Dev Akrep |
 | `ates_semenderi.glb` | Spined_Sentinel | → 8 bin | Ateş Semenderi (turuncu), Yaşlı Semender (kızıl) |
@@ -29,23 +27,10 @@ Modelin içinde `AnimationPlayer` varsa `MonsterView` hareketleri onunla oynatı
 paketlerin farklı animasyon adları `MonsterView.AnimAdlari` tablosuyla eşlenir. Animasyonu olmayan modeller eskisi gibi
 kodla oynar. Görmek için `--oto-test --canavarlar3`.
 
-| Dosya | Kaynak | Lisans | İndirme | Kullanan canavarlar |
-|---|---|---|---|---|
-| `kaykit/iskelet_minion.glb` | KayKit Character Pack: Skeletons 1.0, Skeleton_Minion — Kay Lousberg, https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0 (commit 15b62b9) | CC0 1.0 (`kaykit/LICENSE.txt`) | 17.12.2026 | Hortlak (gulyabani, yeşile çalan) |
-| `kaykit/iskelet_rogue.glb` | aynı paket, Skeleton_Rogue | CC0 1.0 | 17.12.2026 | Ocak Hortlağı (köz tonlu) |
-| `kaykit/iskelet_warrior.glb` | aynı paket, Skeleton_Warrior | CC0 1.0 | 17.12.2026 | Lanetli Ustabaşı (boss) |
-| `quaternius/yarasa.fbx` | Quaternius "LowPoly Animated Monsters", Bat — OpenGameArt kopyası: https://github.com/zuujis-cc0/opengameart-quaternius-3d-art (`lowpoly-animated-monsters`), asıl sayfa https://opengameart.org/content/lowpoly-animated-monsters | CC0 1.0 (`quaternius/License.txt`) | 17.12.2026 | Kül Yarasası (küle çalan) |
-| `quaternius/ejder.fbx` | aynı paket, Dragon | CC0 1.0 | 17.12.2026 | Ejder Yavrusu (kızıla çalan) |
-| `quaternius/kurt.glb` (kaynak `kurt.fbx`, `tools/canavar-modelleri/kurt_glb.py` ile çevrildi) | Quaternius "Animated Animales Low Poly" (Animal Pack Vol.2), Wolf — aynı arşiv (`animated-animales-low-poly`), asıl sayfa https://opengameart.org/content/animated-animales-low-poly | CC0 1.0 (arşivin `LICENSE` dosyası) | 17.12.2026 | Sinsi Tilki (küçük, turuncuya boyalı; paketteki tilki animasyonsuz ve yan yatık olduğu için) |
-| `res://Karakterler/Kaynak/Rogue.fbx` (zaten projede) | Quaternius RPG Characters, Rogue | CC0 1.0 (`Karakterler/Kaynak/License.txt`) | — | Haydut Çırağı, Haydut Reisi (yana geniş, altın tonlu) |
+0.172.0'da KayKit ve Quaternius modelleri (iskeletler, yarasa, ejder, kurt, Rogue haydut) oyundan çıkarıldı; yerlerine bu belgenin
+sonundaki Tripo modelleri geldi. Eski dosyalar git geçmişinde.
 
-Lisans sayfası indirmeden önce okundu: paketin `LICENSE.txt` dosyası "Creative Commons Zero, CC0 … free to use in personal,
-educational and commercial projects" diyor (atıf zorunlu değil; yine de Teşekkürler ekranında anılıyor).
-Hazırlama (`tools/canavar-modelleri/glb_kirp.py`): paketin 70+ animasyonundan yalnız Idle, Walking_A, Running_A,
-1H_Melee_Attack_Chop, Unarmed_Melee_Attack_Punch_A, Hit_A, Death_A tutuldu; 1024 px doku 512 px'e indirildi.
-Üçgen: ~5,3 bin (sınır 8 bin), dosya 0,6 MB.
-
-## En çok görülen 10 canavar (bölgelerdeki doğma noktası sayısına göre)
+## En çok görülen 10 canavar (bölgelerdeki doğma noktası sayısına göre; 17.12.2026 durumu)
 
 | # | Canavar | Doğma noktası | Model | Hareket |
 |---|---|---|---|---|
@@ -165,7 +150,6 @@ elementalinde cast_a_spell), hit_to_body_01. Ölüm yine kodla devrilir. `tools/
 | `tas_golem.glb` | Kömür Golemi, Lav Golemi, Lav Devi, Volkan Devi |
 | `ork_savascisi.glb` | Ork Savaşçısı, Ork Savaş Beyi, Kabile Savaşçısı, Kabile Şefi |
 | `goblin_cekicli.glb` | Orman Goblini |
-| `orman_goblini.glb` | Goblin Okçusu, Goblin Şamanı, Goblin Kralı |
 | `ates_elementali.glb` | Ateş Elementali, Alev Cini, Ruh Yakan, Kor Lordu, Kor Bekçisi |
 
 ## Bütün canavarlara iskelet ve klip (istemci 0.129.0, 21 Aralık 2026)
@@ -225,3 +209,21 @@ python tools/tripo/canavar_rig.py -- iskeletli_c.glb cikti/tas_dev.glb 12000 3.0
 python tools/tripo/olum_aktar.py cikti tas_dev                                                    # HEPSI listesi: bütün klipler
 python tools/meshy/doku_ayrinti.py cikti/tas_dev.glb kabartma --renk=0 --harita=512 --orm=256
 ```
+
+# Gerçekçi yaratıklar, silahlar ve gerçek vuruşlar (istemci 0.172.0, 23 Aralık 2026)
+
+Yavuz'un gece verdiği 1.000 kredilik izinle Tripo Studio'da metinden üretildi (HD v3.1, 120 bin üçgen): `haydut`, `haydut_reisi`,
+`gulyabani` (Hortlak, Ocak Hortlağı), `ustabasi` (Lanetli Ustabaşı), `goblin` (dört goblin), `kertenkele` (iki kertenkele), `tilki`,
+`tavsan`, `akbaba` (Kanyon Akbabası), `harpya` (Harpi, Tapınak Harpisi), `ejder_yavrusu`, `yarasa`. Eski KayKit iskeletleri, Quaternius
+kurt/yarasa/ejder, `cayir_tavsani`, `harpi`, `kertenkele_adam`, `orman_goblini`, `goblin_cekicli` oyundan çıktı (git geçmişinde durur).
+
+Adımlar Yeni Taş Dev ile aynı; farklar:
+- `canavar_rig.py ... --kuyruk=5`: insansı iskelete kuyruk kemikleri ekler (kertenkele), hareketini `olum_aktar.py` yazar.
+- `canavar_hareket.py`: `kanatli` (akbaba, harpya, ejder yavrusu, yarasa) ve `kos_dort` (kurt, ayı, domuz, aygır, tilki, Kül Ejderi'ne
+  dört nala koşu klibi `run`).
+- `olum_aktar.py` → `HEPSI`: 24 insansının saldırıları Mixamo'dan; çoğunda iki vuruş (`attack`, `attack2`), oyun sırayla oynatır.
+  Tripo'nun 5-7 saniyelik `slash` / `cast_a_spell` klipleri dosyalardan atıldı.
+- `klip_hizi.py`: yürüme/koşu kliplerinin yerdeki hızını ölçer, `MonsterView.KlipHizi` satırlarını yazar. Klip değişince yeniden çalıştır.
+- `canavar_silah.py`: `Silah/` klasöründeki 700 üçgenlik silahlar (oyuncu silahlarından küçültüldü). `MonsterView.SilahTak` elin parmak
+  kemiklerinden yön bulup takar; ölünce silah yere düşer.
+- `zirh_yont.py` bu modellerde 10 GB'a kadar bellek ister: teker teker çalıştır, o sırada oyunu açma.

@@ -751,9 +751,29 @@ public partial class CharacterView : Node3D
     public void PlayAttack(bool skill)
     {
         if (_dead) return;
-        var list = skill ? _spells : _attacks;
+        var list = skill ? _spells : OlaganSaldirilar();
         if (list.Count == 0) return;
         SaldiriOynat(list[_attackIndex++ % list.Count]);
+    }
+
+    readonly List<string> _olagan = new();
+
+    /// Olağan saldırıda sırayla oynanan klipler. Büyücü ve Sağlıkçı'nın modelinde tek saldırı var, hep aynı hareketi
+    /// yapıyorlardı: yanına eldeki silaha uyan skill klipleri katılır (Güç topuzuyla Sağlıkçı topuz savurur).
+    List<string> OlaganSaldirilar()
+    {
+        string[] ek = Class switch
+        {
+            CharacterClass.ClassMage => new[] { "tek_el" },
+            CharacterClass.ClassPriest when GameDB.Item(_weaponId)?.ReqStat == "guc" => new[] { "savurma", "darbe" },
+            CharacterClass.ClassPriest => new[] { "saldiri_buyu" },
+            _ => null,
+        };
+        if (ek == null) return _attacks;
+        _olagan.Clear();
+        _olagan.AddRange(_attacks);
+        foreach (var k in ek) if (HasSkillClip(k)) _olagan.Add(SkillLib + "/" + k);
+        return _olagan;
     }
 
     /// Hasar alınca kısa sarsılma (saldırı oynarken kesmez).

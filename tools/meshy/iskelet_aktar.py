@@ -38,6 +38,10 @@ MW = old.matrix_world.copy()
 SB = {b.name: (MW @ b.head_local, MW @ b.tail_local, (MW.to_3x3() @ b.matrix_local.to_3x3()).normalized(),
                b.parent.name if b.parent else None, b.use_deform) for b in old.data.bones}
 ORDER = [b.name for b in old.data.bones]
+if 'head_end' not in SB:   # oyundaki karakterlerde baş ucu kemikleri atılmış: boy oranı için yerleri insan ölçüsünden
+    _h, _t, _r, _p, _d = SB['Head']
+    SB['head_end'] = (_h + Vector((0, 0, .2)), _h + Vector((0, 0, .25)), _r, 'Head', False)
+    SB['headfront'] = (_h + Vector((0, -.1, .08)), _h + Vector((0, -.15, .08)), _r, 'Head', False)
 SL = {b.name: (b.head_local.copy(), b.tail_local.copy(), b.matrix_local.to_3x3().normalized()) for b in old.data.bones}
 inv = MW.inverted()
 actions = list(bpy.data.actions)

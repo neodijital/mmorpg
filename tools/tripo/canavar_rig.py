@@ -5,6 +5,9 @@
 # boy_m 0: boy değişmez (zaten işlenmiş, oyundaki glb yeniden işlenirken).
 # Bekleme/saldırı/darbe (ve hiç yoksa yürüme) klibi eksikse canavar_klip.py kodla yazar (insan dışı Tripo iskeletleri).
 # ucan: kanatlı yaratık, beklerken de kanat çırpar.
+# --kuyruk=<sayı>[,<başlangıç>]: insansı Tripo iskeletinde kuyruk kemiği yoktur (kuyruk kalçaya yapışık gider). Kalçanın
+#   arkasında <başlangıç>tan (modelin boyuna oran, 0.12) uzakta kalan köşelere Kuyruk1..n kemikleri verilir;
+#   hareketini olum_aktar.py yazar.
 # sert: eldeki sert eşya (kalkan, tahta) kemikler arasında harmanlanınca lastik gibi bükülür. "KEMIK:x>0.3" ya da
 #   "KEMIK:x<-0.3" (birden çoksa ; ile): Tripo'nun içe aktarılmış koordinatında (boy ~1, ölçeklemeden önce) eşiği geçen
 #   köşelerin bütün ağırlığı tek kemiğe verilir, eşya o kemikle katı döner. "HEDEF=kalıp1,kalıp2" (fnmatch): kalıba uyan
@@ -12,6 +15,8 @@
 #   parmaklar ayrı bükülmez, kolun alt yarısı ön kolla düz kalır).
 import bpy, sys, math
 a = sys.argv[sys.argv.index('--') + 1:]
+kuyruk = next((x[9:].split(',') for x in a if x.startswith('--kuyruk=')), None)
+a = [x for x in a if not x.startswith('--kuyruk=')]
 src, out, T, H, yaw, name = a[0], a[1], int(a[2]), float(a[3]), float(a[4]), a[5]
 prev = a[6] if len(a) > 6 and a[6] != '-' else None
 sert = a[7] if len(a) > 7 and a[7] != '-' else ''
@@ -71,6 +76,32 @@ for kural in [k for k in sert.split(';') if k and '=' not in k]:
                 o.vertex_groups[g.group].remove([v.index])
             hedef.add([v.index], 1.0, 'REPLACE'); n += 1
     print('sert', kemik, kosul, n, 'köşe', flush=True)
+if kuyruk:
+    import numpy as np
+    from mathutils import Vector
+    kn = int(kuyruk[0]); boy = max(_z) - min(_z); esik = float(kuyruk[1] if len(kuyruk) > 1 else 0.12) * boy
+    on = Vector((math.sin(math.radians(-yaw)), -math.cos(math.radians(-yaw)), 0))
+    W = np.array([o.matrix_world @ v.co for v in me.vertices]); bas = np.array(arm.matrix_world @ arm.data.bones['Hip'].head_local)
+    d = (W - bas) @ -np.array(on)                               # kalçadan geriye uzaklık
+    ad = {g.index: g.name for g in o.vertex_groups}
+    bacak = np.array([sum(g.weight for g in v.groups if any(k in ad[g.group] for k in ('Calf', 'Foot', 'Toe', 'Knee', 'Hand', 'arm'))) for v in me.vertices])
+    kq = (d > esik * .5) & ~((bacak > .3) & (d < esik * 1.8))
+    son = d[kq].max(); sin = np.linspace(esik, son, kn + 1)
+    orta = [np.median(W[kq & (abs(d - s) < (son - esik) / kn * .35)], 0) for s in sin]   # kuyruğun orta çizgisi
+    bpy.context.view_layer.objects.active = arm; bpy.ops.object.mode_set(mode='EDIT')
+    ters = arm.matrix_world.inverted(); ust = arm.data.edit_bones['Hip']
+    for i in range(kn):
+        b = arm.data.edit_bones.new(f'Kuyruk{i + 1}'); b.head = ters @ Vector(orta[i]); b.tail = ters @ Vector(orta[i + 1]); b.parent = ust; ust = b
+    bpy.ops.object.mode_set(mode='OBJECT'); bpy.context.view_layer.objects.active = o
+    vg = [o.vertex_groups.new(name=f'Kuyruk{i + 1}') for i in range(kn)]
+    for v in np.flatnonzero(kq):
+        v = int(v); w = min(1.0, max(0.0, (d[v] - esik * .5) / esik)); w = w * w * (3 - 2 * w)
+        eski = [(g.group, g.weight) for g in me.vertices[v].groups]
+        for gi, x in eski: o.vertex_groups[gi].add([v], x * (1 - w), 'REPLACE') if w < 1 else o.vertex_groups[gi].remove([v])
+        u = np.interp(d[v], sin, np.arange(kn + 1)) - .5; i = int(np.clip(np.floor(u), 0, kn - 1)); k = float(np.clip(u - i, 0, 1)) if i + 1 < kn else 0.0
+        vg[i].add([v], w * (1 - k), 'ADD')
+        if k > 0: vg[i + 1].add([v], w * k, 'ADD')
+    print('kuyruk', kn, 'kemik', int(kq.sum()), 'köşe', flush=True)
 tris = sum(len(p.vertices) - 2 for p in me.polygons)
 for _ in range(5):
     if tris <= T * 1.05: break

@@ -179,7 +179,7 @@ public partial class LocalPlayer : Node3D
         var mount = dead ? null : GameDB.Mount(Client.Mounts?.Active);
         View.SetMount(mount?.Model);
         // Yardımcı (peri): çağrılıysa omzunun yanında uçar; ölünce görünmez.
-        Companion = CompanionView.Sync(this, Companion, dead ? null : Client.Mounts?.Companion, View, () => View.MountLift, true);
+        Companion = CompanionView.Sync(this, Companion, dead ? null : Client.Mounts?.Companion, View, () => View.MountLift);
         if (View.MountModel != _shownMount)
         {
             _shownMount = View.MountModel;

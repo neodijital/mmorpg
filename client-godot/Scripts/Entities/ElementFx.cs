@@ -187,31 +187,28 @@ public static partial class ElementFx
         o.AddChild(govde);
         if (e == Elem.Buz)
         {
-            // Buz mızrağı: uzun sivri kristal.
-            var m = new MeshInstance3D
-            {
-                Mesh = new CylinderMesh { TopRadius = 0f, BottomRadius = 0.13f, Height = 0.9f, RadialSegments = 5, Rings = 1 },
-                MaterialOverride = Parlak(new Color(0.75f, 0.97f, 1f, 0.9f), add: false),
-                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-                RotationDegrees = new Vector3(-90, 0, 0),   // ucu ileri (-Z)
-            };
+            // Buz mızrağı: uzun sivri kristal, ucu ileri (-Z).
+            var m = Cisim(Kristal(1, false), Buz(0.8f));
+            m.Transform = new Transform3D(new Basis(Vector3.Right, -Mathf.Pi / 2) * Basis.FromScale(new Vector3(0.75f, 1.15f, 0.75f)),
+                new Vector3(0, 0, 0.6f));
             govde.AddChild(m);
         }
+        else govde.AddChild(Alev(0.3f, 3f, 1.8f, 5f));
         var cekirdek = new MeshInstance3D
         {
-            Mesh = new QuadMesh { Size = Vector2.One * (e == Elem.Alev ? 1.0f : 0.6f) },
+            Mesh = new QuadMesh { Size = Vector2.One * (e == Elem.Alev ? 1.5f : 0.9f) },
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
         };
         // QuadMesh + Particles billboard malzemesi tek ağda da kameraya döner.
         var cm = (StandardMaterial3D)ParcaMat(true).Duplicate();
         cm.BillboardMode = BaseMaterial3D.BillboardModeEnum.Enabled;
         cm.VertexColorUseAsAlbedo = false;
-        cm.AlbedoColor = e == Elem.Alev ? new Color(1f, 0.75f, 0.35f) : new Color(0.75f, 0.97f, 1f);
+        cm.AlbedoColor = e == Elem.Alev ? new Color(1f, 0.5f, 0.15f, 0.55f) : new Color(0.45f, 0.8f, 1f, 0.45f);
         cekirdek.MaterialOverride = cm;
         govde.AddChild(cekirdek);
         // İz: dünyada kalan parçacıklar.
         var iz = e == Elem.Alev
-            ? Parcacik(govde, N(26), 0.4f, 0.55f, new Color(1f, 0.62f, 0.12f), new Color(0.75f, 0.15f, 0.02f, 0.8f), tekSefer: false)
+            ? Obek(Parcacik(govde, N(26), 0.4f, 0.5f, new Color(1.6f, 0.7f, 0.15f, 0.8f), new Color(0.6f, 0.12f, 0.02f, 0.5f), tekSefer: false))
             : Parcacik(govde, N(26), 0.4f, 0.32f, new Color(0.7f, 0.95f, 1f), new Color(0.2f, 0.7f, 0.95f, 0.8f), tekSefer: false);
         iz.EmissionShape = CpuParticles3D.EmissionShapeEnum.Sphere;
         iz.EmissionSphereRadius = 0.12f;
@@ -358,59 +355,6 @@ public static partial class ElementFx
         };
     }
 
-    /// Yıldırım: iki nokta arasında zikzak çizgi (mor kalın dış, beyaz ince çekirdek), 0,22 sn titreyip söner.
-    static void Simsek(Node parent, Vector3 from, Vector3 to, bool sonuk, float kalinlik = 1f)
-    {
-        var o = Kok(parent, Vector3.Zero, 0.34f, "Simsek");
-        var dis = Sonuk(Element.Yildirim, sonuk);
-        var parcalar = new List<(MeshInstance3D dis, MeshInstance3D ic)>();
-        const int Parca = 7;
-        for (int i = 0; i < Parca; i++)
-        {
-            var a = new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.11f, 0.11f, 1f) * kalinlik },
-                MaterialOverride = Parlak(dis, add: false), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
-            var b = new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.035f, 0.035f, 1f) * kalinlik },
-                MaterialOverride = Parlak(Element.Cekirdek), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
-            o.AddChild(a);
-            o.AddChild(b);
-            parcalar.Add((a, b));
-        }
-        var rng = new RandomNumberGenerator();
-        float sonraki = 0f;
-        void Kir()
-        {
-            var noktalar = new Vector3[Parca + 1];
-            float uz = from.DistanceTo(to);
-            for (int i = 0; i <= Parca; i++)
-            {
-                float t = (float)i / Parca;
-                var p = from.Lerp(to, t);
-                if (i > 0 && i < Parca)
-                    p += new Vector3(rng.RandfRange(-1, 1), rng.RandfRange(-1, 1), rng.RandfRange(-1, 1)) * Mathf.Min(0.5f, uz * 0.06f);
-                noktalar[i] = p;
-            }
-            for (int i = 0; i < Parca; i++)
-            {
-                var a = noktalar[i];
-                var b = noktalar[i + 1];
-                float l = a.DistanceTo(b);
-                foreach (var mi in new[] { parcalar[i].dis, parcalar[i].ic })
-                {
-                    mi.GlobalPosition = (a + b) / 2;
-                    if (l > 0.01f) mi.LookAt(b, Mathf.Abs((b - a).Normalized().Y) > 0.95f ? Vector3.Right : Vector3.Up);
-                    mi.Scale = new Vector3(1, 1, l);
-                }
-            }
-        }
-        o.Tik = (k, t) =>
-        {
-            if (t >= sonraki) { Kir(); sonraki = t + 0.06f; }
-            bool gorunur = t < 0.2f || Mathf.PosMod(t * 30f, 2f) < 1f;
-            foreach (var (a, b) in parcalar) { a.Visible = gorunur; b.Visible = gorunur; }
-        };
-        Kir();
-    }
-
     /// Çarpma: parçacık patlaması ve kısa parlama. Sönükte (dirençli hedef) yarı sayıda, gri ve küçük.
     public static void Carpma(Node parent, Vector3 pos, Elem e, bool sonuk, bool kritik = false)
     {
@@ -432,8 +376,10 @@ public static partial class ElementFx
         o.AddChild(parla);
 
         int n = N((sonuk ? 14 : 30) * (kritik ? 1.3f : 1f));
-        var p = Parcacik(o, n, 0.55f, 0.36f * k, e == Elem.Alev ? new Color(1f, 0.8f, 0.3f) : c.Lightened(0.25f),
+        var p = Parcacik(o, n, 0.55f, (e == Elem.Yildirim ? 0.13f : 0.36f) * k, e == Elem.Alev ? new Color(1.8f, 1f, 0.3f, c.A) : c.Lightened(0.25f),
             c.Darkened(0.25f) with { A = c.A }, add: e == Elem.Yildirim);
+        if (e == Elem.Alev) Obek(p);
+        if (e == Elem.Buz && !sonuk) Kirinti(o, k);
         p.EmissionShape = CpuParticles3D.EmissionShapeEnum.Sphere;
         p.EmissionSphereRadius = 0.2f;
         p.Spread = 180f;
@@ -478,7 +424,7 @@ public static partial class ElementFx
             case Elem.Alev:
             {
                 var o = Kok(hedef, Vector3.Up * boy * 0.3f, 1.6f, ad, topLevel: false);
-                var p = Parcacik(o, N(sonuk ? 10 : 20), 0.6f, 0.38f, new Color(1f, 0.7f, 0.2f), new Color(0.85f, 0.2f, 0.02f, c.A), tekSefer: false);
+                var p = Obek(Parcacik(o, N(sonuk ? 10 : 20), 0.6f, 0.42f, new Color(1.7f, 0.85f, 0.2f, c.A), new Color(0.8f, 0.16f, 0.02f, c.A * 0.8f), tekSefer: false));
                 p.EmissionShape = CpuParticles3D.EmissionShapeEnum.Box;
                 p.EmissionBoxExtents = new Vector3(r, boy * 0.3f, r);
                 p.Direction = Vector3.Up;
@@ -540,23 +486,10 @@ public static partial class ElementFx
         var o = new Node3D { Name = "DonKabugu" };
         hedef.AddChild(o);
         float r = Mathf.Clamp(boy * 0.32f, 0.45f, 1.6f);
-        var kabuk = new MeshInstance3D
-        {
-            Mesh = new CylinderMesh { TopRadius = r * 0.8f, BottomRadius = r, Height = boy * 1.05f, RadialSegments = 6, Rings = 1 },
-            MaterialOverride = Parlak(new Color(0.45f, 0.85f, 1f, 0.32f), add: false),
-            Position = Vector3.Up * boy * 0.52f,
-            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-        };
+        // Gövdeyi saran saydam kristal: yanlara açık, içindeki donmuş hedef görünür.
+        var kabuk = Cisim(Kristal(5, false), Buz(0.32f));
+        kabuk.Scale = new Vector3(r * 6.6f, boy * 1.35f, r * 6.6f);
         o.AddChild(kabuk);
-        // Kenarlarda parlayan kristal çizgiler: kabuğun katkılı ince kopyası.
-        var kenar = new MeshInstance3D
-        {
-            Mesh = new CylinderMesh { TopRadius = r * 0.82f, BottomRadius = r * 1.02f, Height = boy * 1.07f, RadialSegments = 6, Rings = 1 },
-            MaterialOverride = Parlak(new Color(Element.Buz.R, Element.Buz.G, Element.Buz.B, 0.25f)),
-            Position = kabuk.Position,
-            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-        };
-        o.AddChild(kenar);
         // Ayak dibinde birkaç diken.
         for (int i = 0; i < 5; i++)
         {
@@ -565,16 +498,30 @@ public static partial class ElementFx
         }
     }
 
+    /// Yerden çıkan kristal öbeği: dipten boy kadar yükselir, dışa yatıktır.
     static MeshInstance3D Diken(Vector3 pos, float boy, float aci)
     {
-        return new MeshInstance3D
-        {
-            Mesh = new CylinderMesh { TopRadius = 0f, BottomRadius = boy * 0.22f, Height = boy, RadialSegments = 5, Rings = 1 },
-            MaterialOverride = Parlak(new Color(0.7f, 0.95f, 1f, 0.85f), add: false),
-            Position = pos + Vector3.Up * boy * 0.4f,
-            Rotation = new Vector3(Mathf.Cos(aci) * 0.35f, aci, -Mathf.Sin(aci) * 0.35f),
-            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-        };
+        var d = Cisim(Kristal(Mathf.PosMod(Mathf.RoundToInt(aci * 7f), 4), true), Buz(0.78f));
+        d.Position = pos - Vector3.Up * boy * 0.08f;
+        d.Rotation = new Vector3(Mathf.Sin(aci) * 0.3f, 0, -Mathf.Cos(aci) * 0.3f);
+        d.Scale = new Vector3(boy * 1.25f, boy, boy * 1.25f);
+        return d;
+    }
+
+    /// Buz çarpınca savrulan kristal kırıkları.
+    static void Kirinti(Node3D o, float k)
+    {
+        var p = Parcacik(o, N(10), 0.6f, 0f, Colors.White, Colors.White);
+        p.Mesh = Kristal(2, false);
+        p.MaterialOverride = Buz(0.8f);
+        p.Direction = Vector3.Up;
+        p.Spread = 80f;
+        p.InitialVelocityMin = 2.5f * k;
+        p.InitialVelocityMax = 5f * k;
+        p.Gravity = new Vector3(0, -14f, 0);
+        p.ScaleAmountMin = 0.14f * k;
+        p.ScaleAmountMax = 0.3f * k;
+        p.ParticleFlagAlignY = true;
     }
 
     // ------------------------------------------------------------ alan (yere atılan büyüler)
@@ -593,15 +540,15 @@ public static partial class ElementFx
         }
         if (e == Elem.Yok && skillId.Contains("buz")) e = Elem.Buz;
         if (e == Elem.Yok) return;
-        Halka(parent, merkez, r, Element.Renk(e), 1.2f);
+        Halka(parent, merkez, r, Element.Renk(e), 1.2f, tur: e == Elem.Alev ? 1 : e == Elem.Buz ? 2 : 0);
         Carpma(parent, merkez + Vector3.Up * 0.5f, e, false, true);
     }
 
-    /// Yere yapışık, sönerek kaybolan halka (araziyi izler).
-    static void Halka(Node parent, Vector3 merkez, float r, Color c, float sure, float buyume = 0f)
+    /// Yere yapışık, sönerek kaybolan halka (araziyi izler). tur: 1 yanan yer, 2 kırağı (GroundDisc.Tur).
+    static void Halka(Node parent, Vector3 merkez, float r, Color c, float sure, float buyume = 0f, int tur = 0)
     {
         var o = Kok(parent, merkez, sure, "AlanHalka");
-        var d = new GroundDisc { Marker = false, Fill = 0.16f, Edge = 0.05f };
+        var d = new GroundDisc { Marker = false, Fill = 0.16f, Edge = 0.05f, Tur = tur };
         o.AddChild(d);
         d.Set(merkez, r, c with { A = 0.9f });
         o.Tik = (k, t) =>
@@ -614,15 +561,13 @@ public static partial class ElementFx
         };
     }
 
-    static float Yer(float x, float z) => WorldBuilder.GroundHeight(x, z);
-
     /// Alev Yağmuru: dairenin üstünden 1,3 sn yağan ateş çizgileri, yerde köz.
     static void AlevYagmuru(Node parent, Vector3 m, float r)
     {
-        Halka(parent, m, r, Element.Alev, 2.2f);
+        Halka(parent, m, r, Element.Alev, 2.6f, tur: 1);
         var o = Kok(parent, m + Vector3.Up * 9f, 2.0f, "AlevYagmuru");
-        var p = Parcacik(o, N(56), 0.55f, 0f, new Color(1f, 0.85f, 0.35f), new Color(0.95f, 0.3f, 0.02f), tekSefer: false,
-            boyut: new Vector2(0.28f, 1.6f), bb: BaseMaterial3D.BillboardModeEnum.FixedY);   // dikey ateş çizgileri
+        var p = Parcacik(o, N(56), 0.55f, 0f, new Color(2f, 1.2f, 0.4f), new Color(1.3f, 0.35f, 0.02f), tekSefer: false,
+            boyut: new Vector2(0.24f, 1.9f), bb: BaseMaterial3D.BillboardModeEnum.FixedY);   // dikey ateş çizgileri
         p.EmissionShape = CpuParticles3D.EmissionShapeEnum.Box;
         p.EmissionBoxExtents = new Vector3(r * 0.75f, 0.5f, r * 0.75f);
         p.Direction = Vector3.Down;
@@ -632,7 +577,7 @@ public static partial class ElementFx
         p.Gravity = new Vector3(0, -9f, 0);
         p.ScaleAmountMin = 0.8f;
         p.ScaleAmountMax = 1.2f;
-        var koz = Parcacik(o, N(28), 0.8f, 0.35f, new Color(1f, 0.7f, 0.2f), new Color(0.6f, 0.12f, 0.02f, 0.8f), tekSefer: false);
+        var koz = Obek(Parcacik(o, N(28), 0.7f, 1.0f, new Color(1.7f, 0.85f, 0.2f), new Color(0.6f, 0.12f, 0.02f, 0.6f), tekSefer: false));
         koz.Position = Vector3.Down * 9f;
         koz.EmissionShape = CpuParticles3D.EmissionShapeEnum.Box;
         koz.EmissionBoxExtents = new Vector3(r * 0.75f, 0.1f, r * 0.75f);
@@ -656,14 +601,14 @@ public static partial class ElementFx
         var bas = m - yon * 7f + Vector3.Up * 14f;
         const float Dusme = 0.6f;
         var o = Kok(parent, bas, Dusme + 1.4f, "Meteor");
-        var top = new MeshInstance3D
-        {
-            Mesh = new SphereMesh { Radius = 0.7f, Height = 1.4f, RadialSegments = 10, Rings = 6 },
-            MaterialOverride = Parlak(new Color(1f, 0.45f, 0.1f), add: false),
-            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-        };
+        var top = new Node3D();
         o.AddChild(top);
-        var iz = Parcacik(top, N(30), 0.45f, 1.1f, new Color(1f, 0.6f, 0.15f), new Color(0.35f, 0.08f, 0.02f, 0.7f), tekSefer: false);
+        // Kaya, çevresinde öne yapışan alev ve geriye uzayan kuyruk (gidiş yönü -Z).
+        top.LookAtFromPosition(bas, m + Vector3.Up * 0.5f, Vector3.Up);
+        var kaya = Kaya(0.72f);
+        top.AddChild(kaya);
+        top.AddChild(Alev(0.95f, 4.5f, 1.9f, 5f));
+        var iz = Obek(Parcacik(top, N(30), 0.6f, 1.5f, new Color(1.6f, 0.6f, 0.12f, 0.8f), new Color(0.1f, 0.07f, 0.06f, 0.4f), tekSefer: false), kabar: true);
         iz.EmissionShape = CpuParticles3D.EmissionShapeEnum.Sphere;
         iz.EmissionSphereRadius = 0.5f;
         iz.Gravity = new Vector3(0, 2f, 0);
@@ -675,9 +620,10 @@ public static partial class ElementFx
         {
             float a = Mathf.Clamp(t / Dusme, 0f, 1f);
             top.GlobalPosition = bas.Lerp(m + Vector3.Up * 0.5f, a * (0.4f + 0.6f * a));   // hızlanarak düşer
+            kaya.Rotation = new Vector3(t * 5f, t * 2f, 0);
             if (a < 1f || patladi) return;
             patladi = true;
-            top.Visible = false;
+            foreach (var ch in top.GetChildren()) if (ch is MeshInstance3D mi) mi.Visible = false;   // duman izi asılı kalsın
             iz.Emitting = false;
             golge.Visible = false;
             Patlama(parent, m, r);
@@ -686,18 +632,31 @@ public static partial class ElementFx
 
     static void Patlama(Node parent, Vector3 m, float r)
     {
-        Halka(parent, m, r, Element.Alev, 1.2f, 0.25f);
-        var o = Kok(parent, m + Vector3.Up * 0.4f, 1.3f, "MeteorPatlama");
-        var ates = Parcacik(o, N(36), 0.8f, 1.7f, new Color(1f, 0.72f, 0.2f), new Color(0.45f, 0.1f, 0.02f, 0.75f));
+        Halka(parent, m, r, Element.Alev, 0.5f, 0.25f);          // şok halkası
+        Halka(parent, m, r * 0.85f, Element.Alev, 2.8f, tur: 1);  // yanık yer
+        var o = Kok(parent, m + Vector3.Up * 0.4f, 1.5f, "MeteorPatlama");
+        // Ateş topu: hızla kabarır, dilim dilim erir.
+        var top = Alev(0.1f, 0f, 2.6f, 1.2f);
+        var tm = (ShaderMaterial)top.MaterialOverride;
+        o.AddChild(top);
+        o.Tik = (k, t) =>
+        {
+            float a = Mathf.Clamp(t / 0.6f, 0f, 1f);
+            top.Visible = a < 1f;
+            top.Scale = Vector3.One * r * 0.62f * (1f - Mathf.Pow(1f - a, 3f));
+            top.Position = Vector3.Up * a * r * 0.3f;
+            tm.SetShaderParameter("sonme", Mathf.SmoothStep(0.2f, 1f, a));
+        };
+        var ates = Obek(Parcacik(o, N(36), 1.1f, 2.0f, new Color(1.7f, 0.75f, 0.18f, 0.9f), new Color(0.13f, 0.09f, 0.08f, 0.5f)), kabar: true);
         ates.EmissionShape = CpuParticles3D.EmissionShapeEnum.Sphere;
         ates.EmissionSphereRadius = 0.8f;
         ates.Direction = Vector3.Up;
         ates.Spread = 75f;
-        ates.InitialVelocityMin = 6f;
-        ates.InitialVelocityMax = 12f;
-        ates.DampingMin = ates.DampingMax = 4f;
-        ates.Gravity = new Vector3(0, 2f, 0);
-        var tas = Parcacik(o, N(16), 1.0f, 0.22f, new Color(1f, 0.7f, 0.3f), new Color(0.35f, 0.15f, 0.05f));
+        ates.InitialVelocityMin = 5f;
+        ates.InitialVelocityMax = 11f;
+        ates.DampingMin = ates.DampingMax = 7f;
+        ates.Gravity = new Vector3(0, 2.5f, 0);
+        var tas = Parcacik(o, N(16), 1.0f, 0.2f, new Color(2f, 1.1f, 0.4f), new Color(0.9f, 0.25f, 0.05f));
         tas.Direction = Vector3.Up;
         tas.Spread = 60f;
         tas.InitialVelocityMin = 6f;
@@ -710,10 +669,10 @@ public static partial class ElementFx
     static void BuzKafesi(Node parent, Vector3 m, float r)
     {
         const float Sure = 3.2f;
-        Halka(parent, m, r, Element.Buz, Sure);
+        Halka(parent, m, r, Element.Buz, Sure, tur: 2);
         var o = Kok(parent, m, Sure, "BuzKafesi");
         int n = Carpan < 1f ? 8 : 14;
-        var dikenler = new List<(MeshInstance3D mi, float y)>();
+        var dikenler = new List<(MeshInstance3D mi, float y, float boy)>();
         for (int i = 0; i < n; i++)
         {
             float a = i * Mathf.Tau / n;
@@ -721,11 +680,11 @@ public static partial class ElementFx
             float boy = 1.3f + (i % 3) * 0.35f;
             var d = Diken(Vector3.Zero, boy, a);
             o.AddChild(d);
-            float y = Yer(x, z) - m.Y;
-            d.Position = new Vector3(x - m.X, y + boy * 0.4f, z - m.Z);
-            dikenler.Add((d, y + boy * 0.4f));
+            float y = GroundDisc.YerDuz(m, x, z) - m.Y;
+            d.Position = new Vector3(x - m.X, y - boy * 0.08f, z - m.Z);
+            dikenler.Add((d, y - boy * 0.08f, boy));
         }
-        var sis = Parcacik(o, N(36), 1.4f, 0.9f, new Color(0.85f, 0.97f, 1f, 0.5f), Element.Buz with { A = 0.3f }, tekSefer: false);
+        var sis = Obek(Parcacik(o, N(36), 1.6f, 1.8f, new Color(0.85f, 0.95f, 1f, 0.28f), new Color(0.7f, 0.88f, 1f, 0.18f), tekSefer: false));
         sis.EmissionShape = CpuParticles3D.EmissionShapeEnum.Ring;
         sis.EmissionRingAxis = Vector3.Up;
         sis.EmissionRingRadius = r * 0.95f;
@@ -741,10 +700,9 @@ public static partial class ElementFx
             float cik = Mathf.SmoothStep(0f, 0.2f, t);
             float bat = 1f - Mathf.SmoothStep(Sure - 0.35f, Sure, t);
             float s = Mathf.Min(cik, bat);
-            foreach (var (mi, y) in dikenler)
+            foreach (var (mi, y, boy) in dikenler)
             {
-                mi.Scale = new Vector3(1, Mathf.Max(s, 0.01f), 1);
-                mi.Position = mi.Position with { Y = y - (1f - s) * 0.6f };
+                mi.Position = mi.Position with { Y = y - (1f - s) * boy * 1.1f };   // yerin içinden çıkar, yere batar
             }
             if (t > Sure - 0.8f) sis.Emitting = false;
         };
@@ -761,8 +719,13 @@ public partial class FxOmur : Node3D
 
     /// Ekranda o an oynayan efekt sayısı (ElementFx.Cizilsin bütçesi).
     public static int Aktif { get; private set; }
-    public override void _EnterTree() => Aktif++;
-    public override void _ExitTree() => Aktif--;
+    bool _sayildi;   // başka bir efektin parçası (elde çakan arklar) ayrıca sayılmaz
+    public override void _EnterTree()
+    {
+        _sayildi = GetParent() is not FxOmur;
+        if (_sayildi) Aktif++;
+    }
+    public override void _ExitTree() { if (_sayildi) Aktif--; }
 
     public override void _Process(double delta)
     {
