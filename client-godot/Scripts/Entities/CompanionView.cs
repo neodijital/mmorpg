@@ -32,14 +32,14 @@ public partial class CompanionView : Node3D
     float _fly = -1f;
     const float FlyOut = 0.35f, FlyStay = 0.3f, FlyBack = 0.45f;
 
-    public static CompanionView Create(string model, Color color, bool withLight)
+    public static CompanionView Create(string model, Color color)
     {
         var v = new CompanionView { Name = "Yardimci", Model = model, TopLevel = true };
-        v.Build(model, color, withLight);
+        v.Build(model, color);
         return v;
     }
 
-    void Build(string model, Color color, bool withLight)
+    void Build(string model, Color color)
     {
         _body = new Node3D { Name = "Govde" };
         AddChild(_body);
@@ -78,8 +78,8 @@ public partial class CompanionView : Node3D
         _burst.Emitting = false;
         AddChild(_burst);
 
-        if (withLight)
-            _body.AddChild(new OmniLight3D { LightColor = color, LightEnergy = 0.7f, OmniRange = 2.6f, ShadowEnabled = false });
+        // Gerçek ışık (OmniLight3D) yok: Mobile çizicide ışık yeni bir yüzeye ilk değdiğinde şehir döşemesi birkaç saniye
+        // kapkara çiziliyordu; gündüz ışığında perinin kendi parıltısı ve halesi yetiyor.
     }
 
     /// Kodla çizilen peri: parlayan gövde, baş, saç, etek ve iki çift ince, yarı saydam kanat.
@@ -245,14 +245,14 @@ void fragment() {
     }
 
     /// Sahibin yanındaki periyi istenen yardımcıya getirir (id boşsa ya da ölüyse kaldırır); yeni görünüşü döner.
-    public static CompanionView Sync(Node3D owner, CompanionView cur, string id, Node3D anchor, Func<float> lift, bool local)
+    public static CompanionView Sync(Node3D owner, CompanionView cur, string id, Node3D anchor, Func<float> lift)
     {
         var def = GameDB.Companion(id);
         string model = def?.Model;
         if (cur != null && IsInstanceValid(cur) && cur.Model == model) return cur;
         if (cur != null && IsInstanceValid(cur)) cur.QueueFree();
         if (def == null) return null;
-        var v = Create(model, GameDB.ParseColor(def.Color, new Color(0.62f, 0.9f, 1f)), local);
+        var v = Create(model, GameDB.ParseColor(def.Color, new Color(0.62f, 0.9f, 1f)));
         v.Anchor = anchor;
         v.Lift = lift;
         owner.AddChild(v);

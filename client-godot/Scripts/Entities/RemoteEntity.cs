@@ -263,7 +263,7 @@ public partial class RemoteEntity : Node3D
                 View.SetMount(GameDB.Mount(info.Mount)?.Model);
                 TopHeight = View.NameTagHeight + View.MountLift;
                 _companionId = info.Companion ?? "";
-                _companion = CompanionView.Sync(this, _companion, info.Dead ? null : _companionId, View, () => View?.MountLift ?? 0f, false);
+                _companion = CompanionView.Sync(this, _companion, info.Dead ? null : _companionId, View, () => View?.MountLift ?? 0f);
                 // Öbür ırkın adı kırmızı, kendi ırkın mavi, parti üyesi sarı; solunda sınıf simgesi.
                 bool enemy = myFaction != Faction.None && info.Faction != Faction.None && info.Faction != myFaction;
                 _adRengi = Irk.AdRengi(info.Faction, myFaction);
@@ -431,7 +431,7 @@ public partial class RemoteEntity : Node3D
         // Ölen oyuncunun perisi görünmez, dirilince geri gelir.
         if (Kind == EntityKind.Player && View != null && (_companion == null) != (dead || _companionId == ""))
         {
-            _companion = CompanionView.Sync(this, _companion, dead ? null : _companionId, View, () => View?.MountLift ?? 0f, false);
+            _companion = CompanionView.Sync(this, _companion, dead ? null : _companionId, View, () => View?.MountLift ?? 0f);
             if (_ekranDisi) GorunusIsle(false); // yeni peri de ekran dışındayken durgun kalsın
         }
         if (_hp != null)
