@@ -559,6 +559,18 @@ python sehir_sus.py acik.glb client-godot/Doga/Sehir/cicek_saksi.glb 1.5 0 1024 
 
 Yerler `client-godot/Harita/vadi_sus.json`'da. Yeni dokuların `.import`'u: `compress/mode=2`, `_normal` için `normal_map=1`.
 
+## Dev at heykelleri (`dev_at.py`)
+
+Tripo'dan dokusuz gelen 1 milyon üçgenlik atı 26 bin üçgene indirir, taş rengini ve yüksek modelin kabartmasını pişirir, kaidesini
+kurar; aynadaki eşi dokusuz ayrı dosyadır (malzemeyi `SehirSusleri.cs` ilk modelden verir). Yaklaşık 1,5 dakika.
+
+```
+npx gltf-transform copy ham.glb acik.glb
+python3 -I dev_at.py acik.glb ../../client-godot/Doga/Zemin/aerial_rocks_02.jpg ../../client-godot/Doga/Sehir
+```
+
+Kaidenin ölçüsü ya da yeri değişirse `server/data/haritalar.yaml → engeller` de değişmeli.
+
 ## Orman tabanı süsleri (`orman_uret.py`)
 
 Kredi harcamaz: mantarlar, kütük, kesik gövde, yosunlu taş (ortak atlas `Kit_Orman.jpg`, 2048) ve devrik ağaç

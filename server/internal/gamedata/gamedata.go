@@ -1096,6 +1096,9 @@ type Harita struct {
 	// EngelDosyasi: modelin yürünmez kutuları (data/ içinde JSON: [[x, z, yarı en, yarı boy], ...], modelin ortasına göre).
 	EngelDosyasi string `yaml:"engel_dosyasi"`
 
+	// Engeller: elle yazılan yürünmez kutular [x, z, yarı en, yarı boy], haritanın kendi koordinatı (ör. dev heykel kaidesi).
+	Engeller [][4]float32 `yaml:"engeller"`
+
 	// İşaret yapıları (isaret.go): uzaktan görünen büyük modeller. Kurala uyan ve modeli olanlar IsaretYerleri'ne girer.
 	Isaretler     []Isaret     `yaml:"isaretler"`
 	IsaretYerleri []IsaretYeri `yaml:"-"`

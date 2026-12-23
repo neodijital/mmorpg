@@ -80,6 +80,9 @@ haritalar:
     # ortasında Meshy kalesi. Arazi formülden değil dosyadan gelir: server/data/arazi/vadi.ada (istemcide
     # client-godot/Harita/vadi.ada, aynı dosya). Üretimi: tools/meshy/OKU.md → "Kale ve ana harita".
     arazi: { yukseklik_haritasi: vadi.ada }
+    # Yürünmez kutular [x, z, yarı en, yarı boy]: güney kapısının önündeki iki dev at heykelinin kaidesi (0.182.0;
+    # modeller client-godot/Harita/vadi_sus.json → heykel, aynı yerlerde).
+    engeller: [[514.5, 573, 11, 8.2], [555.5, 573, 11, 8.2]]
     # Uzaktan görünen işaret yapıları (yukarıdaki isaret_yapilari; yer seçimi: yola 40-170 m, çevresinden yüksek,
     # önü yola dönük). Modeli olmayanlar oyunda atlanır.
     isaretler:

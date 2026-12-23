@@ -168,3 +168,9 @@ malzemesi şehir ağaçlarının yaprak gölgelendiricisidir (`Doga/Agac/agac_ya
 |---|---|
 | `Agac/saksi_cicek.glb`, `Agac/cicek.png`, `Agac/cicek_pembe.png` | Projenin kendi aracı (`tools/meshy/cicekli_uret.py`); fotoğraf ya da indirme yok |
 | `Sehir/cicek_saksi.glb` | Tripo HD v3.1, metinden (Yavuz'un hesabı, 23.12.2026); CC0 değil, üretildiği hesabın koşullarına bağlı |
+
+## Dev at heykelleri (0.182.0)
+
+| Dosya | Kaynak |
+|---|---|
+| `Sehir/dev_at.glb`, `Sehir/dev_at_ayna.glb` | At: Tripo HD v3.1, metinden, dokusuz (Yavuz'un hesabı, 23.12.2026); CC0 değil, üretildiği hesabın koşullarına bağlı. Kaide ve taş dokusu `tools/meshy/dev_at.py` (Poly Haven aerial_rocks_02, CC0) |
