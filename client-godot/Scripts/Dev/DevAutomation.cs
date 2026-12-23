@@ -3491,6 +3491,14 @@ public partial class DevAutomation : Node
         cam.LookAt(new Vector3(5f, 1f, 0f));
         await Wait(0.3);
         await Shot("buz_kabugu");
+        cam.Position = new Vector3(-7f, 6f, 9f);
+        cam.LookAt(new Vector3(-7f, 0.5f, 1f));
+        ElementFx.YerSarsintisi(stage, buyucu.GlobalPosition, 5f);
+        ElementFx.ManaKalkani(buyucu, bv.NameTagHeight);
+        await Wait(0.12);
+        await Shot("yer_sarsintisi_1");
+        await Wait(0.3);
+        await Shot("yer_sarsintisi_2");
         GetTree().Quit();
     }
 

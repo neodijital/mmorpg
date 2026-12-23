@@ -72,7 +72,7 @@ public partial class GroundDisc : MeshInstance3D
 {
     public bool Marker; // hedef dairesi: içe akan halkalar ve ortada nişangâh
     public float Fill = 0.2f, Edge = 0.04f;
-    public int Tur;     // 0 düz halka, 1 yanan yer (köz, is), 2 kırağı (büyünün bıraktığı iz; nişan daireleri hep 0)
+    public int Tur;     // 0 düz halka, 1 yanan yer (köz, is), 2 kırağı, 3 yarılan yer (büyünün bıraktığı iz; nişan daireleri hep 0)
 
     const int Rings = 10, Segments = 72;
     const float Lift = 0.18f;
@@ -120,7 +120,16 @@ void fragment() {
         float ince = gur(yer.xz * 9.0) * 0.6 + gur(yer.xz * 21.0) * 0.4;
         float leke = smoothstep(1.0, 0.72, r + (n - 0.5) * 0.3);
         float kenar = smoothstep(0.16, 0.0, abs(r - 0.9 + (n - 0.5) * 0.16)) * smoothstep(0.2, 0.6, ince);
-        if (tur == 1) {
+        if (tur == 3) {
+            // Yarılan yer: gürültüyle kırılan ışınsal çatlaklar, aralarında kısa bağlantılar; dışa doğru incelir.
+            float aci = atan(p.y, p.x) / 6.2832;
+            float kir = (gur(vec2(r * 5.0, aci * 6.0 + 9.0)) - 0.5) * 0.055 + (gur(vec2(r * 17.0, 3.0)) - 0.5) * 0.02;
+            float d1 = abs(fract((aci + kir) * 9.0) - 0.5) / 9.0 * 6.2832 * r;
+            float isin = smoothstep(0.022 * (1.1 - r), 0.004, d1) * smoothstep(0.98, 0.6, r + (n - 0.5) * 0.5) * smoothstep(0.9, 0.72, r);
+            float bag = smoothstep(0.035, 0.0, abs(n - 0.5)) * smoothstep(0.55, 0.15, r);
+            ALBEDO = vec3(0.07, 0.05, 0.035);
+            ALPHA = clamp(max(isin, bag * 0.8) * 0.9 + leke * smoothstep(0.8, 0.0, r) * 0.25, 0.0, 0.92) * fade;
+        } else if (tur == 1) {
             // Is, arasında yanıp sönen köz öbekleri, kenarda ilerleyen alev çizgisi.
             float koz = clamp(smoothstep(0.62, 0.86, ince * 0.5 + n * 0.75 - 0.03) * (0.7 + 0.3 * sin(TIME * 4.0 + n * 30.0)) + kenar, 0.0, 1.0) * fade;
             ALBEDO = mix(vec3(0.035, 0.025, 0.02), vec3(1.5, 0.42, 0.05), koz);

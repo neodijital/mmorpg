@@ -361,7 +361,7 @@ public static partial class ElementFx
     /// Yerden dışa savrulan toz (r: başlangıç yarıçapı).
     static void TozHalkasi(Node3D o, float r, int n, float k)
     {
-        var p = Parcacik(o, N(n), 0.7f, 0.35f * k, TozRenk with { A = 0.7f }, TozRenk.Darkened(0.3f) with { A = 0.3f });
+        var p = Obek(Parcacik(o, N(n), 0.8f, 0.6f * k, TozRenk with { A = 0.6f }, TozRenk.Darkened(0.3f) with { A = 0.25f }), kabar: true);
         p.EmissionShape = CpuParticles3D.EmissionShapeEnum.Ring;
         p.EmissionRingAxis = Vector3.Up;
         p.EmissionRingRadius = r;
@@ -382,20 +382,8 @@ public static partial class ElementFx
         var o = Kok(parent, merkez + Vector3.Up * 0.06f, 0.9f, "YerSarsintisi");
         var (dalga, dm) = Pano(o, Vector2.One * yaricap * 2f, new Color(1f, 0.85f, 0.6f), BaseMaterial3D.BillboardModeEnum.Disabled, HalkaDoku());
         dalga.RotationDegrees = new Vector3(-90, 0, 0);
-        // Çatlaklar: merkezden dışa uzanan koyu ince çizgiler.
-        var catlak = new Node3D();
-        o.AddChild(catlak);
-        var cms = new List<StandardMaterial3D>();
-        for (int i = 0; i < 7; i++)
-        {
-            var (c, cm) = Pano(catlak, new Vector2(0.08f, yaricap * 0.8f), new Color(0.2f, 0.12f, 0.06f, 0.85f),
-                BaseMaterial3D.BillboardModeEnum.Disabled);
-            cm.BlendMode = BaseMaterial3D.BlendModeEnum.Mix;
-            float a = i * Mathf.Tau / 7f + (float)GD.RandRange(-0.2, 0.2);
-            c.Rotation = new Vector3(-Mathf.Pi / 2, a, 0);
-            c.Position = new Vector3(Mathf.Sin(a), 0.01f, Mathf.Cos(a)) * yaricap * 0.45f;
-            cms.Add(cm);
-        }
+        // Çatlaklar: araziye yapışık daire üstünde (GroundDisc.Tur 3), merkezden dışa kırılarak uzanır.
+        Halka(parent, merkez, yaricap, new Color(0.2f, 0.12f, 0.06f), 1.6f, tur: 3);
         TozHalkasi(o, 0.8f, 20, 1.3f);
         o.Tik = (r, t) =>
         {
@@ -403,9 +391,6 @@ public static partial class ElementFx
             dalga.Scale = Vector3.One * Mathf.Lerp(0.15f, 1f, Mathf.Sqrt(a));
             dm.AlbedoColor = dm.AlbedoColor with { A = 0.8f * (1f - a) };
             dalga.Visible = a < 1f;
-            catlak.Scale = Vector3.One * Mathf.Clamp(t / 0.12f, 0f, 1f);
-            float b = Mathf.Clamp((t - 0.45f) / 0.4f, 0f, 1f);
-            foreach (var cm in cms) cm.AlbedoColor = cm.AlbedoColor with { A = 0.85f * (1f - b) };
         };
     }
 
@@ -414,7 +399,7 @@ public static partial class ElementFx
     {
         if (!GodotObject.IsInstanceValid(hedef)) return;
         var o = Kok(hedef, new Vector3(0, boy - 0.1f, 0), 1.1f, "TozBulutu", topLevel: false);
-        var p = Parcacik(o, N(16), 0.9f, 0.4f, TozRenk with { A = 0.75f }, TozRenk.Darkened(0.2f) with { A = 0.3f }, yerel: true);
+        var p = Obek(Parcacik(o, N(16), 0.9f, 0.55f, TozRenk with { A = 0.75f }, TozRenk.Darkened(0.2f) with { A = 0.3f }, yerel: true), kabar: true);
         p.EmissionShape = CpuParticles3D.EmissionShapeEnum.Sphere;
         p.EmissionSphereRadius = 0.15f;
         p.Spread = 180f;

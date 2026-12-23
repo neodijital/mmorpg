@@ -74,6 +74,10 @@ public static partial class ElementFx
     static SphereMesh _kure;
     static SphereMesh Kure => _kure ??= new SphereMesh { Radius = 1f, Height = 2f, RadialSegments = 20, Rings = 12 };
 
+    static SphereMesh _kalkanKure;
+    /// Kenarı düz çizgi vermesin diye daha sık küre (kalkanın kenarı ekranda büyük durur).
+    static SphereMesh KalkanKure => _kalkanKure ??= new SphereMesh { Radius = 1f, Height = 2f, RadialSegments = 32, Rings = 16 };
+
     static MeshInstance3D Cisim(Mesh ag, Material m) => new()
     {
         Mesh = ag, MaterialOverride = m, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
@@ -179,6 +183,9 @@ public static partial class ElementFx
         o.AddChild(Kaya(0.05f));
         var buz = Diken(Vector3.Zero, 0.1f, 0f);
         o.AddChild(buz);
+        var kalkan = Cisim(KalkanKure, new ShaderMaterial { Shader = Golgelendirici("efekt_kalkan"), RenderPriority = Ustte });
+        kalkan.Scale = Vector3.One * 0.05f;
+        o.AddChild(kalkan);
         Obek(Parcacik(o, 2, 0.3f, 0.05f, Colors.White, Colors.White, tekSefer: false));
         Parcacik(o, 2, 0.3f, 0.05f, Colors.White, Colors.White, tekSefer: false, add: true);
         Simsek(o, onu, onu + Vector3.Up * 0.2f, false, 0.1f);
