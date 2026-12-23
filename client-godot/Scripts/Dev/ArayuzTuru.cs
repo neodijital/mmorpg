@@ -1,6 +1,7 @@
 // Arayüz turu (DevAutomation): --oto-test --tek-harita --arayuz (yerel sunucuyla)
 // Bütün pencereleri sırayla açar, ekran görüntüsünü alır ve ekrandan taşan pencereleri / kesilen yazıları günlüğe yazar.
-// Telefon oranında denemek için pencereyi 1600x720 (20:9) aç.
+// Telefon oranında denemek için pencereyi 1600x720 (20:9) aç. --hizli: HUD görüntüsünden sonra 3B dünya çizilmez
+// (yazılımsal çizimde tur 5 dakika yerine 1 dakika); --bolum=canta,pazar yalnız bu pencereler.
 
 using System;
 using System.Threading.Tasks;
@@ -10,6 +11,16 @@ using Mmo.Net.Proto;
 
 public partial class DevAutomation
 {
+    /// Takılıyla karşılaştırması olan ilk çanta yuvası (yoksa 0): eşya kartının iki sütunlu hâli de görünsün.
+    static int KiyasYuvasi(GameClient client)
+    {
+        var inv = client.Inventory;
+        if (inv == null) return 0;
+        foreach (var s in inv.Items)
+            if (GameDB.Karsilastir(GameDB.Item(s.ItemId), s.Plus).takili != null) return s.Slot;
+        return 0;
+    }
+
     async Task ArayuzTuru(GameUI ui, GameClient client)
     {
         for (int i = 0; i < 100 && client.Me == null; i++) await Wait(0.1);
@@ -18,8 +29,18 @@ public partial class DevAutomation
         var h = ui.Hud;
         await Shot("hud");
         Tasma(h, "hud");
+        var args = OS.GetCmdlineUserArgs();
+        if (Array.IndexOf(args, "--hizli") >= 0) GetViewport().Disable3D = true;
+        var bolum = Array.Find(args, a => a.StartsWith("--bolum="))?["--bolum=".Length..].Split(',');
+        // --dolu (GM: --isim=Yavuz): çanta her türden eşyayla dolar, bir kısmı takılır.
+        if (Array.IndexOf(args, "--dolu") >= 0)
+        {
+            foreach (var k in DoluCanta) { client.SendChat(ChatChannel.ChatLocal, k); await Wait(0.75); }
+            await Wait(0.5);
+        }
         async Task Bak(string ad, Action ac, Control kok, Action kapat = null)
         {
+            if (bolum != null && Array.IndexOf(bolum, ad) < 0) return;
             ac();
             await Wait(0.7);
             await Shot(ad);
@@ -27,10 +48,31 @@ public partial class DevAutomation
             (kapat ?? (() => (kok as GameWindow)?.Close()))();
             await Wait(0.1);
         }
+        // Yalnız istenince (--bolum=hedef): en yakın tavşana yürü, seç; hedef kutusu ve seviye rengi 3B dünyayla görünsün.
+        if (bolum != null && Array.IndexOf(bolum, "hedef") >= 0)
+        {
+            OtoYuruyus.Instance.CanavaraGit("cayir_tavsani", 0, "deneme");
+            RemoteEntity m = null;
+            for (int i = 0; i < 600 && m == null; i++)
+            {
+                await Wait(0.1);
+                m = Nearest(EntityKind.Monster, x => x.GlobalPosition.DistanceTo(LocalPlayer.Instance.GlobalPosition) < 12);
+            }
+            if (m == null) throw new Exception("yürüyünce canavar bulunamadı");
+            OtoYuruyus.Instance.Birak();
+            PlayerCombat.Instance.Select(m);
+            GetViewport().Disable3D = false;
+            await Wait(1.0);
+            await Shot("hedef");
+            Tasma(h, "hedef");
+        }
         await Bak("menu", h.ToggleMenu, h, h.ToggleMenu);
         await Bak("harita", h.ToggleWorldMap, h, h.ToggleWorldMap);
         await Bak("canta", h.Inventory.Open, h.Inventory);
-        await Bak("canta_kart", () => { h.Inventory.Open(); h.Inventory.SlotPressed(0); }, h.Popup, () => { h.Popup.Visible = false; h.Inventory.Close(); });
+        if (Array.IndexOf(args, "--dolu") >= 0)
+            await Bak("canta_sirali", () => { h.Inventory.Open(); h.Inventory.Sirala(); }, h.Inventory, () => { });
+        for (int i = 0; i < 40 && h.Inventory.Siraliyor; i++) await Wait(0.1);
+        await Bak("canta_kart", () => { h.Inventory.Open(); h.Inventory.SlotPressed(KiyasYuvasi(client)); }, h.Popup, () => { h.Popup.Visible = false; h.Inventory.Close(); });
         await Bak("karakter", h.Stats.Open, h.Stats);
         await Bak("gorev_harita", h.Quests.OpenMap, h.Quests);
         await Bak("pazar", h.OpenMarket, h.Market);
@@ -49,6 +91,13 @@ public partial class DevAutomation
         await Bak("kahya", h.OpenKahya, h.Kahya);
         await Bak("hazinedar", h.OpenTreasury, h.Treasury);
     }
+
+    static readonly string[] DoluCanta =
+    {
+        "/gold 1250000", "/ver alp_kilici", "/ver kucuk_can_iksiri 40", "/ver bronz_kutu 3", "/ver kristal_asa", "/ver hafif_parsomen 5", "/ver kask", "/ver altin_kutu 1",
+        "/ver buyuk_can_iksiri 120", "/ver altin_baslik", "/ver kehribar_altin_yuzuk", "/ver mithril_plaka_zirh", "/ver egitim_kilici",
+        "/ver kahraman_alp_migferi", "/ver kan_emici_yuzuk", "/ver kucuk_can_iksiri 25", "/ver kor_kemeri", "/ver trol_disi_kolye",
+    };
 
     /// --klavye: ekranın alt %55'i klavyeymiş gibi, görünen her yazı kutusuna yazılır; kutu klavyenin üstünde kalmalı.
     async Task KlavyeTuru(GameUI ui, GameClient client)
@@ -97,6 +146,7 @@ public partial class DevAutomation
             client.SendChat(ChatChannel.ChatLocal, k);
             await Wait(0.5);
         }
+        if (Array.IndexOf(OS.GetCmdlineUserArgs(), "--hizli") >= 0) GetViewport().Disable3D = true;
         var secim = System.Array.Find(OS.GetCmdlineUserArgs(), a => a.StartsWith("--npc="))?["--npc=".Length..];
         foreach (var npc in (secim ?? "kahya,hazinedar,demirci,bankaci,tellal,tuccar,pvp_tuccar,gecit").Split(','))
         {

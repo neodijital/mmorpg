@@ -40,7 +40,9 @@ public partial class IconButton : Button
         bool down = ButtonPressed || GetDrawMode() == DrawMode.Pressed;
         bool hover = GetDrawMode() == DrawMode.Hover;
         DrawCircle(c + new Vector2(0, 3), r + 2, new Color(0, 0, 0, 0.4f));
-        HudArt.Orb(this, c, r, new Color(HudArt.Navy, 0.92f), down ? HudArt.NavyLight.Lightened(0.15f) : hover ? HudArt.NavyLight.Lightened(0.08f) : HudArt.NavyLight, 6);
+        if (IconKey == "kapat") // pencerelerdeki KapatDugmesi ile aynı kırmızı
+            HudArt.Orb(this, c, r, new Color(0.28f, 0.05f, 0.05f), down ? new Color(0.45f, 0.1f, 0.09f) : new Color(0.72f, 0.2f, 0.17f), 8);
+        else HudArt.Orb(this, c, r, new Color(HudArt.Navy, 0.92f), down ? HudArt.NavyLight.Lightened(0.15f) : hover ? HudArt.NavyLight.Lightened(0.08f) : HudArt.NavyLight, 6);
         HudArt.GoldRing(this, c, r, Mathf.Max(3, r * 0.08f));
         HudArt.Icon(this, IconKey, c, r * 1.05f, new Color(1f, 0.93f, 0.78f), shadow: true, mono: true);
         if (Caption != "") HudArt.Text(this, Caption, new Vector2(Size.X / 2, Size.Y - 14), 22, new Color(1f, 0.93f, 0.78f), 5);

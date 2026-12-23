@@ -7,6 +7,34 @@ using Godot;
 using Mmo.Net;
 using Mmo.Net.Proto;
 
+/// Pencerenin sağ üstündeki yuvarlak kapatma düğmesi (dokunma alanı 84×76).
+public partial class KapatDugmesi : Button
+{
+    public KapatDugmesi(Action kapat)
+    {
+        CustomMinimumSize = new Vector2(84, 76);
+        FocusMode = FocusModeEnum.None;
+        Flat = true;
+        foreach (var s in new[] { "normal", "hover", "pressed", "focus" }) AddThemeStyleboxOverride(s, new StyleBoxEmpty());
+        Pressed += UiKit.Tik;
+        Pressed += kapat;
+    }
+
+    public KapatDugmesi() : this(null) { }
+
+    public override void _Draw()
+    {
+        var c = Size / 2;
+        float r = 32;
+        bool bas = GetDrawMode() == DrawMode.Pressed;
+        DrawCircle(c + new Vector2(0, 3), r + 1, new Color(0, 0, 0, 0.4f));
+        HudArt.Orb(this, c, r, new Color(0.28f, 0.05f, 0.05f), bas ? new Color(0.45f, 0.1f, 0.09f) : new Color(0.72f, 0.2f, 0.17f), 8);
+        HudArt.GoldRing(this, c, r, 4);
+        foreach (int y in new[] { 1, -1 })
+            DrawLine(c + new Vector2(-10, -10 * y), c + new Vector2(10, 10 * y), new Color(1f, 0.93f, 0.8f), 5.5f, true);
+    }
+}
+
 /// Ortada açılan, başlıklı ve kapatma butonlu pencere tabanı.
 public abstract partial class GameWindow : PanelContainer
 {
@@ -36,16 +64,24 @@ public abstract partial class GameWindow : PanelContainer
     protected GameWindow(string title, Vector2 size)
     {
         CustomMinimumSize = size;
-        AddThemeStyleboxOverride("panel", UiTheme.Box(UiTheme.Panel, 24));
+        AddThemeStyleboxOverride("panel", UiDoku.Pencere(28));
         var v = new VBoxContainer();
         v.AddThemeConstantOverride("separation", 14);
         AddChild(v);
         var head = new HBoxContainer();
         v.AddChild(head);
-        TitleLabel = UiKit.Label(head, title, UiTheme.FontLarge, UiTheme.Accent);
+        head.AddThemeConstantOverride("separation", 14);
+        head.AddChild(new TextureRect { Texture = UiDoku.Resim("elmas"), StretchMode = TextureRect.StretchModeEnum.KeepCentered, MouseFilter = MouseFilterEnum.Ignore });
+        TitleLabel = UiKit.Baslik(UiKit.Label(head, title, UiTheme.FontLarge + 2, HudArt.Gold));
         TitleLabel.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        var close = UiKit.Button(head, "Kapat", Close, UiTheme.Danger, UiTheme.FontSmall, 70);
-        close.CustomMinimumSize = new Vector2(150, 70);
+        TitleLabel.VerticalAlignment = VerticalAlignment.Center;
+        TitleLabel.SizeFlagsVertical = SizeFlags.Fill;
+        head.AddChild(new KapatDugmesi(Close));
+        v.AddChild(new TextureRect
+        {
+            Texture = UiDoku.Resim("ayrac"), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.Scale,
+            CustomMinimumSize = new Vector2(0, 12), MouseFilter = MouseFilterEnum.Ignore,
+        });
         Body = new VBoxContainer();
         Body.AddThemeConstantOverride("separation", 12);
         Body.SizeFlagsVertical = SizeFlags.ExpandFill;
@@ -55,10 +91,26 @@ public abstract partial class GameWindow : PanelContainer
 
     public void Open()
     {
-        if (!Visible) Ses.Cal("ac", -4);
+        bool yeni = !Visible;
+        if (yeni) Ses.Cal("ac", -4);
         Visible = true;
         MoveToFront();
         Refresh();
+        if (yeni) Belir();
+    }
+
+    Tween _belir;
+
+    /// Pencere açılırken kısa belirme (0,12 sn): biraz küçükten büyür. Dokunma hemen çalışır.
+    void Belir()
+    {
+        _belir?.Kill();
+        PivotOffset = Size / 2;
+        Scale = new Vector2(0.96f, 0.96f);
+        Modulate = new Color(1, 1, 1, 0.2f);
+        _belir = CreateTween().SetParallel();
+        _belir.TweenProperty(this, "scale", Vector2.One, 0.12).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
+        _belir.TweenProperty(this, "modulate:a", 1f, 0.12);
     }
 
     public void Close()
@@ -156,7 +208,7 @@ public abstract partial class GameWindow : PanelContainer
         return b;
     }
 
-    protected static string Gold(long g) => g.ToString("N0", new System.Globalization.CultureInfo("tr-TR")) + " Gold";
+    protected static string Gold(long g) => UiKit.Sayi(g) + " Gold";
 
     protected void Fail(ResultCode code, string message)
     {

@@ -10,6 +10,10 @@ public partial class ItemPopup : PanelContainer
     RichTextLabel _text;
     EsyaResmi _icon;
     HBoxContainer _buttons;
+    // Sağdaki "Takılı olan" bölümü: takılmamış, yerine eşya takılı bir eşyada açılır.
+    PanelContainer _kiyas;
+    EsyaResmi _kiyasResim;
+    RichTextLabel _kiyasAd, _kiyasTablo;
     // Adet seçimi (ShowCount): yığılan eşyayı tüccardan alırken.
     VBoxContainer _countBox;
     LineEdit _countEdit;
@@ -23,7 +27,7 @@ public partial class ItemPopup : PanelContainer
     public ItemPopup()
     {
         CustomMinimumSize = new Vector2(900, 0);
-        AddThemeStyleboxOverride("panel", UiTheme.Box(UiTheme.PanelLight, 24));
+        AddThemeStyleboxOverride("panel", UiDoku.Kart(26));
         var v = new VBoxContainer();
         AddChild(v);
         var top = new HBoxContainer();
@@ -35,11 +39,43 @@ public partial class ItemPopup : PanelContainer
         _text.AddThemeFontSizeOverride("normal_font_size", UiTheme.FontSmall);
         _text.AddThemeFontSizeOverride("bold_font_size", UiTheme.FontNormal);
         top.AddChild(_text);
+        KiyasKur(top);
         BuildCountBox(v);
         _buttons = new HBoxContainer();
         _buttons.AddThemeConstantOverride("separation", 10);
         v.AddChild(_buttons);
         Visible = false;
+    }
+
+    void KiyasKur(HBoxContainer top)
+    {
+        _kiyas = new PanelContainer { Visible = false, SizeFlagsVertical = SizeFlags.ShrinkBegin, MouseFilter = MouseFilterEnum.Ignore };
+        var sb = new StyleBoxFlat { BgColor = new Color(0, 0, 0, 0.30f), BorderColor = new Color(UiTheme.Accent, 0.35f) };
+        sb.SetCornerRadiusAll(UiTheme.Radius);
+        sb.SetBorderWidthAll(2);
+        sb.SetContentMarginAll(16);
+        _kiyas.AddThemeStyleboxOverride("panel", sb);
+        top.AddChild(_kiyas);
+        var v = new VBoxContainer();
+        v.AddThemeConstantOverride("separation", 10);
+        _kiyas.AddChild(v);
+        var bas = new HBoxContainer();
+        bas.AddThemeConstantOverride("separation", 12);
+        v.AddChild(bas);
+        _kiyasResim = new EsyaResmi { CustomMinimumSize = new Vector2(76, 76), SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        bas.AddChild(_kiyasResim);
+        _kiyasAd = Yazi(bas, 330);
+        _kiyasAd.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        _kiyasTablo = Yazi(v, 418);
+    }
+
+    static RichTextLabel Yazi(Container ust, float en)
+    {
+        var t = new RichTextLabel { BbcodeEnabled = true, FitContent = true, ScrollActive = false, MouseFilter = MouseFilterEnum.Ignore, SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(en, 0) };
+        t.AddThemeFontSizeOverride("normal_font_size", UiTheme.FontSmall);
+        t.AddThemeFontSizeOverride("bold_font_size", UiTheme.FontSmall);
+        ust.AddChild(t);
+        return t;
     }
 
     void BuildCountBox(VBoxContainer v)
@@ -135,7 +171,18 @@ public partial class ItemPopup : PanelContainer
         string wearLine = GameDB.WearLine(wear);
         _icon.ItemId = itemId;
         _icon.Visible = _icon.HasIcon;
-        string cmp = compare ? GameDB.CompareEquipped(it, plus) : "";
+        var (takili, tablo) = compare ? GameDB.Karsilastir(it, plus) : (null, "");
+        string cmp = takili == null ? tablo : "";
+        _kiyas.Visible = takili != null;
+        if (takili != null)
+        {
+            _kiyasResim.ItemId = takili.ItemId;
+            _kiyasResim.Visible = _kiyasResim.HasIcon;
+            _kiyasAd.Text = $"[color=#a0a4ad]Takılı olan[/color]\n[b]{GameDB.ColoredName(takili.ItemId, takili.Plus)}[/b]";
+            _kiyasTablo.Text = tablo;
+        }
+        // Yanında karşılaştırma varken açıklama daralır; kart 1600x720 telefonda da ekrana sığar.
+        _text.CustomMinimumSize = new Vector2(takili != null ? 620 : 720, 0);
         footer ??= it != null && it.SellPrice > 0 ? $"[color=#a0a4ad]Tüccara satış: {GameDB.SellPrice(it, plus)} Gold[/color]" : "";
         _text.Text = $"[b]{GameDB.ColoredName(itemId, plus)}[/b]" +
                      (count > 1 ? $"  x{count}" : "") + "\n" + GameDB.Describe(it, plus) +
@@ -143,13 +190,17 @@ public partial class ItemPopup : PanelContainer
         foreach (var c in _buttons.GetChildren()) { _buttons.RemoveChild(c); c.QueueFree(); }
         _countBox.Visible = false;
         _buyBtn = null;
+        bool ilk = true;
         foreach (var (label, act) in actions)
         {
+            // İlk iş (Tak, Kullan) altın renkli öne çıkar; silmek kırmızı.
+            Color? renk = label == "Sil" ? UiTheme.Danger : ilk ? UiTheme.AccentDark : null;
+            ilk = false;
             var a = act;
-            var b = UiKit.Button(_buttons, label, () => { Visible = false; a(); }, null, UiTheme.FontSmall, 76);
+            var b = UiKit.Button(_buttons, label, () => { Visible = false; a(); }, renk, UiTheme.FontSmall, 76);
             b.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         }
-        var close = UiKit.Button(_buttons, "Vazgeç", () => Visible = false, UiTheme.Danger, UiTheme.FontSmall, 76);
+        var close = UiKit.Button(_buttons, "Vazgeç", () => Visible = false, null, UiTheme.FontSmall, 76);
         close.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         Visible = true;
         MoveToFront();

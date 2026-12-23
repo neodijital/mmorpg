@@ -48,7 +48,7 @@ public partial class KahyaWindow : GameWindow
         {
             long price = Client.Me?.StatResetPrice ?? 0;
             GameUI.Instance?.ShowConfirm("Puanları Sıfırla",
-                $"Dağıttığın bütün özellik puanları geri gelir, sonra yeniden dağıtabilirsin.\nFiyatı: {price:N0} Gold", "Sıfırla",
+                $"Dağıttığın bütün özellik puanları geri gelir, sonra yeniden dağıtabilirsin.\nFiyatı: {UiKit.Sayi(price)} Gold", "Sıfırla",
                 () => Client.ResetStats());
         }, UiTheme.AccentDark, UiTheme.FontSmall, 64);
         _statReset.MouseFilter = MouseFilterEnum.Pass;
@@ -87,7 +87,7 @@ public partial class KahyaWindow : GameWindow
         _reset.Text = $"Görevler ve günlük ödül {reset:HH:mm}'de yenilenir.";
         var me = Client.Me;
         long price = me?.StatResetPrice ?? 0;
-        _statReset.Text = $"Özellik puanlarını sıfırla ({price:N0} Gold)";
+        _statReset.Text = $"Özellik puanlarını sıfırla ({UiKit.Sayi(price)} Gold)";
         _statReset.Disabled = me == null || Client.InDuel || me.Gold < price;
     }
 

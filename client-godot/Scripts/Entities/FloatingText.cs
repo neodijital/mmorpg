@@ -39,6 +39,7 @@ public partial class FloatingText : Label3D
             {
                 Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
                 FixedSize = true,
+                Font = UiYazi.Kalin,
                 FontSize = 56,
                 OutlineSize = 14,
                 OutlineModulate = new Color(0, 0, 0, 0.9f),

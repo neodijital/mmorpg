@@ -16,7 +16,7 @@ public partial class SkillTip : PanelContainer
         MouseFilter = MouseFilterEnum.Ignore;
         ZIndex = 50;
         CustomMinimumSize = new Vector2(520, 0);
-        AddThemeStyleboxOverride("panel", HudArt.PanelBox(16, 0.94f, 18));
+        AddThemeStyleboxOverride("panel", UiDoku.Kart(22));
         var h = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         h.AddThemeConstantOverride("separation", 16);
         AddChild(h);

@@ -15,7 +15,19 @@ public partial class MarketWindow : GameWindow
     Label _status;
     int _page;
     List<MarketListing> _results = new List<MarketListing>();
-    bool _hasMore, _loading;
+    bool _hasMore, _loading, _tekrar;
+
+    // Tür düğmeleri (sunucu türe göre süzer) ve "Bana uygun" (sınıfı, seviyesi ya da stat şartı tutmayanlar gizlenir).
+    static readonly (string tur, string ad)[] Turler =
+    {
+        ("", "Hepsi"), ("silah", "Silah"), ("zirh", "Zırh"), ("kask", "Kask"), ("eldiven", "Eldiven"), ("cizme", "Çizme"), ("yuzuk", "Yüzük"),
+        ("kupe", "Küpe"), ("kolye", "Kolye"), ("kemer", "Kemer"), ("iksir", "İksir"), ("parsomen", "Scroll"), ("kutu", "Kutu"),
+    };
+    readonly Button[] _turBtn = new Button[Turler.Length];
+    HBoxContainer _turBar;
+    Button _uygunBtn;
+    string _tur = "";
+    bool _uygun;
 
     // Satış formu
     VBoxContainer _sellForm;
@@ -90,7 +102,17 @@ public partial class MarketWindow : GameWindow
         _minPlus.CustomMinimumSize = new Vector2(190, 76);
         _minPlus.VirtualKeyboardType = LineEdit.VirtualKeyboardTypeEnum.Number;
         _minPlus.TextSubmitted += _ => Search(0);
+        _uygunBtn = SmallButton(_searchBar, "Bana uygun", () => { _uygun = !_uygun; TurRenkleri(); Search(0); });
         SmallButton(_searchBar, "Ara", () => Search(0), UiTheme.AccentDark);
+        _turBar = new HBoxContainer();
+        _turBar.AddThemeConstantOverride("separation", 6);
+        Body.AddChild(_turBar);
+        for (int i = 0; i < Turler.Length; i++)
+        {
+            string tur = Turler[i].tur;
+            _turBtn[i] = UiKit.Button(_turBar, Turler[i].ad, () => { _tur = tur; TurRenkleri(); Search(0); }, null, UiTheme.FontSmall - 4, 66);
+            _turBtn[i].SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        }
 
         _status = UiKit.Label(Body, "", UiTheme.FontSmall, UiTheme.TextDim);
         _list = Scroll(Body);
@@ -139,6 +161,23 @@ public partial class MarketWindow : GameWindow
     /// İlanlarım sekmesi (tezgâh tabelası burada).
     public void ShowMine() => SetTab(Tab.Mine);
 
+    void TurRenkleri()
+    {
+        for (int i = 0; i < Turler.Length; i++) UiKit.SetButtonColor(_turBtn[i], Turler[i].tur == _tur ? UiTheme.AccentDark : UiTheme.Button);
+        UiKit.SetButtonColor(_uygunBtn, _uygun ? UiTheme.AccentDark : UiTheme.Button);
+    }
+
+    /// Bu eşyayı şimdi takabilir / kullanabilir miyim?
+    bool BanaUygun(string itemId)
+    {
+        var it = GameDB.Item(itemId);
+        var me = Client.Me;
+        var c = Client.World?.Character;
+        if (it == null || me == null || c == null) return true;
+        if (it.Classes.Count > 0 && !it.Classes.Contains(c.Class)) return false;
+        return string.IsNullOrEmpty(it.ReqStat) ? me.Level >= it.Level : GameDB.MeetsStatReq(it);
+    }
+
     void SetTab(Tab t)
     {
         _tab = t;
@@ -164,6 +203,10 @@ public partial class MarketWindow : GameWindow
         UpdateSellInfo();
     }
     public void DevListNow() => ListItem();
+    /// Oto-test: tür düğmesine / "Bana uygun"a bas; ekrandaki ilanların eşya kodları.
+    public void DevTur(string tur) => _turBtn[Array.FindIndex(Turler, t => t.tur == tur)].EmitSignal(BaseButton.SignalName.Pressed);
+    public void DevUygun() => _uygunBtn.EmitSignal(BaseButton.SignalName.Pressed);
+    public string DevIlanlar() => string.Join(",", _results.ConvertAll(l => l.ItemId));
     /// Oto-test: Ara sonuçlarındaki başkasının ilk ilanına Satın Al'a bas; ilan yoksa false.
     public bool DevBuyFirst()
     {
@@ -182,6 +225,8 @@ public partial class MarketWindow : GameWindow
         bool stall = _tab == Tab.Search && _seller != "";
         _stallBar.Visible = stall;
         _searchBar.Visible = _tab == Tab.Search && !stall;
+        _turBar.Visible = _searchBar.Visible;
+        TurRenkleri();
         _signBar.Visible = _tab == Tab.Mine;
         if (city != null && city.StallTitleMax > 0) _sign.MaxLength = city.StallTitleMax;
         _sellForm.Visible = _tab == Tab.Sell && _sellSlot >= 0;
@@ -195,6 +240,8 @@ public partial class MarketWindow : GameWindow
         _seller = "";
         _query.Text = "";
         _minPlus.Text = "";
+        _tur = "";
+        _uygun = false;
         Refresh();
         Search(0);
     }
@@ -229,28 +276,37 @@ public partial class MarketWindow : GameWindow
 
     async void Search(int page)
     {
-        if (_loading) return;
+        // Arama sürerken başka türe basıldı: bitince yeni seçimle baştan aranır.
+        if (_loading) { _tekrar |= page == 0; return; }
         _loading = true;
         _status.Text = "Aranıyor...";
         try
         {
-            var r = await Client.MarketSearchAsync(new MarketSearchRequest
-            {
-                Query = _query.Text.Trim(),
-                MinPlus = _seller != "" ? 0 : int.TryParse(_minPlus.Text.Trim().TrimStart('+'), out int mp) ? mp : 0,
-                OnlyMine = _tab == Tab.Mine,
-                SellerName = _tab == Tab.Search ? _seller : "",
-                Page = page,
-            });
-            if (r.Result != ResultCode.Ok)
-            {
-                _status.Text = GameTexts.Error(r.Result);
-                return;
-            }
+            bool ara = _tab == Tab.Search && _seller == "";
             if (page == 0) _results.Clear();
-            _results.AddRange(r.Listings);
-            _page = page;
-            _hasMore = r.HasMore;
+            // "Bana uygun" sayfanın çoğunu eleyebilir: liste boş kalmasın diye en çok 5 sayfa peş peşe istenir.
+            for (int sayfa = page, yeni = 0; sayfa < page + 5; sayfa++)
+            {
+                var r = await Client.MarketSearchAsync(new MarketSearchRequest
+                {
+                    Query = _query.Text.Trim(),
+                    MinPlus = _seller != "" ? 0 : int.TryParse(_minPlus.Text.Trim().TrimStart('+'), out int mp) ? mp : 0,
+                    Type = ara ? _tur : "",
+                    OnlyMine = _tab == Tab.Mine,
+                    SellerName = _tab == Tab.Search ? _seller : "",
+                    Page = sayfa,
+                });
+                if (r.Result != ResultCode.Ok)
+                {
+                    _status.Text = GameTexts.Error(r.Result);
+                    return;
+                }
+                foreach (var l in r.Listings)
+                    if (!ara || !_uygun || BanaUygun(l.ItemId)) { _results.Add(l); yeni++; }
+                _page = sayfa;
+                _hasMore = r.HasMore;
+                if (!_hasMore || !ara || !_uygun || yeni >= 10) break;
+            }
             ShowResults();
         }
         catch (Exception e)
@@ -261,6 +317,7 @@ public partial class MarketWindow : GameWindow
         {
             _loading = false;
         }
+        if (_tekrar && IsInstanceValid(this) && Visible) { _tekrar = false; Search(0); }
     }
 
     void ShowResults()
@@ -272,14 +329,14 @@ public partial class MarketWindow : GameWindow
         _status.Text = _results.Count == 0
                 ? (_tab == Tab.Mine ? $"Hiç ilanın yok. Bir eşya koyunca tezgâhın {where} içinde kurulur." :
                    _seller != "" ? "Bu tezgâhta mal kalmamış." :
-                   _query.Text.Trim() == "" && _minPlus.Text.Trim() == ""
+                   _query.Text.Trim() == "" && _minPlus.Text.Trim() == "" && _tur == "" && !_uygun
                        ? "Şu an satılık eşya yok. İlk tezgâhı sen aç: Sat sayfasından çantandaki bir eşyayı koy, oyundan çıksan da satılır."
-                       : "Bu aramaya uyan eşya yok. Adı kısaltarak ya da kutuyu boş bırakarak yeniden dene.")
+                       : "Bu aramaya uyan eşya yok. Hepsi'ne bas, adı kısalt ya da \"Bana uygun\"u kapat.")
             : _tab == Tab.Mine ? $"{_results.Count} ilanın var (en fazla {max}). Tezgâhın {where} içinde, oyundan çıksan da açık."
             : _seller != "" ? $"{_results.Count} mal" : $"{_results.Count} ilan";
         foreach (var l in _results)
         {
-            var left = TimeSpan.FromMilliseconds(Math.Max(0, l.ExpiresAtMs - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()));
+            var left = TimeSpan.FromMilliseconds(Math.Max(0, l.ExpiresAtMs - SunucuSaati.SimdiMs));
             string extra = (l.Count > 1 ? $"Tanesi {Gold(l.Price / l.Count)} (hepsi {Gold(l.Price)})" : Gold(l.Price)) +
                            $" · {UiKit.EscapeBb(l.SellerName)} · {(int)left.TotalHours} sa kaldı";
             var row = Row(_list, l.ItemId, l.Count, extra, l.Plus);

@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Godot;
+using Mmo.Net;
 using Mmo.Net.Proto;
 
 public partial class KalePencere : GameWindow
@@ -31,7 +32,7 @@ public partial class KalePencere : GameWindow
     public KalePencere() : base("Kale Savaşı", new Vector2(1320, 980))
     {
         var kart = new PanelContainer();
-        var sb = HudArt.PanelBox(18, 0.9f, 16);
+        var sb = HudArt.DuzKutu(18, 0.9f, 16);
         sb.BgColor = new Color(0.10f, 0.085f, 0.075f, 0.95f);
         kart.AddThemeStyleboxOverride("panel", sb);
         Body.AddChild(kart);
@@ -115,7 +116,7 @@ public partial class KalePencere : GameWindow
 
     static string Kalan(long ms)
     {
-        long s = Math.Max(0, (ms - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()) / 1000);
+        long s = Math.Max(0, (ms - SunucuSaati.SimdiMs) / 1000);
         return s >= 86400 ? $"{s / 86400} gün {s % 86400 / 3600} saat" : s >= 3600 ? $"{s / 3600} saat {s % 3600 / 60} dk" : $"{s / 60}:{s % 60:00}";
     }
 

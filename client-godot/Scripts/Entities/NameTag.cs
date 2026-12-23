@@ -32,6 +32,7 @@ public partial class NameTag : Node3D
         SetProcess(false);
         _name = new Label3D
         {
+            Font = UiYazi.Kalin,
             Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
             FontSize = 48,
             OutlineSize = 14,
@@ -46,6 +47,7 @@ public partial class NameTag : Node3D
         // NPC unvanı ("‹Dükkân›"): adın hemen altında, küçük ve soluk.
         _title = new Label3D
         {
+            Font = UiYazi.Kalin,
             Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
             FontSize = 34,
             OutlineSize = 10,
@@ -62,6 +64,7 @@ public partial class NameTag : Node3D
         // Oyuncunun klanı ("<Kurt Ordusu>", 0.87.0): adın altında (unvan varsa onun da altında), yeşil ve küçük.
         _clan = new Label3D
         {
+            Font = UiYazi.Kalin,
             Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
             FontSize = 32,
             OutlineSize = 10,
@@ -78,6 +81,7 @@ public partial class NameTag : Node3D
         // Süreli etkiler ("Sersem · Yavaş"): adın üstünde, küçük ve sarımsı (kurgu 4.1).
         _fx = new Label3D
         {
+            Font = UiYazi.Kalin,
             Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
             FontSize = 32,
             OutlineSize = 10,
@@ -124,6 +128,7 @@ public partial class NameTag : Node3D
 
         _bubble = new Label3D
         {
+            Font = UiYazi.Kalin,
             Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
             FontSize = 40,
             OutlineSize = 12,
@@ -299,6 +304,7 @@ public partial class NameTag : Node3D
             };
             var time = new Label3D
             {
+                Font = UiYazi.Kalin,
                 Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FixedSize = true, PixelSize = LabelPx,
                 FontSize = 28, OutlineSize = 9, OutlineModulate = new Color(0, 0, 0, 0.9f), Modulate = Colors.White,
                 Offset = new Vector2(x0 + i * step, timeY), NoDepthTest = true, RenderPriority = 13, VisibilityRangeEnd = 45f,
