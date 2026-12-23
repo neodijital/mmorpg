@@ -13,10 +13,9 @@
 # Nadir, unique ve parşömenlerin şansı, oyuncu canavardan çok yüksek seviyeliyse azalır (genel.yaml: drop).
 # Ölen canavarın yerine sandık düşer: içinde Gold ve düşen eşyalar olur, sadece canavarı kesen açabilir.
 # boss: true olanlar bolgeler.yaml'da değil, bosslar.yaml'daki zamanlamayla çıkar.
-# Harita bossları tek oyuncuya göre değil, 3-4 kişilik gruba göredir (Yavuz 23.12.2026). Değerler BOSS_SIM ölçümüyle
-#   seçildi (internal/game/boss_sim_test.go). Hızları oyuncudan (6 m/sn) yüksektir: koşarak kaçıp vurmak işe yaramaz.
-# ofke: (yalnız boss) dövüş sonra_sn saniyeyi aşınca saldırısı artis kadar (0.2 = %20) artar, her her_sn saniyede bir
-#       bu kadar daha. Boss evine dönünce ya da ölünce sıfırlanır.
+# Harita bossları (Yavuz 23.12.2026): 25. seviye ve üstü 3-4 kişilik gruba göredir, değerler BOSS_SIM ölçümüyle seçildi
+#   (internal/game/boss_sim_test.go); hızları oyuncudan (6 m/sn) yüksektir. 25. seviyenin altındakiler (Demir Aygır,
+#   Yılan Kraliçesi) oyun başında kimse pes etmesin diye eski can, saldırı ve zırhlarının yalnız 2 katıdır.
 # ortam: yaşadığı zemin. Yazılmazsa sıradan: lavda ve suda doğmaz, oraya dolaşmaz. lav: lav kıyısında doğar, lavda
 #        durabilir (haritalar.yaml → lav: true). su: bataklık su birikintilerinin kenarında doğar (haritalar.yaml → su: true).
 #        -check-data uygun zemini olmayan bölgeyi uyarır.
@@ -174,14 +173,14 @@ canavarlar:
   - kod: demir_tulpar
     ad: Demir Aygır
     seviye: 12
-    hp: 140000
-    saldiri: 400
-    zirh: 30
+    hp: 12000
+    saldiri: 140
+    zirh: 60
     xp: 2500
     gold: [1500, 3000]
     saldirgan: true
     gorus: 14
-    hiz: 6.5
+    hiz: 6
     saldiri_araligi: 2.0
     menzil: 3
     yeniden_dogma: 60
@@ -189,7 +188,6 @@ canavarlar:
     renk: "#7a8090"
     boyut: 2.5
     boss: true
-    ofke: { sonra_sn: 210, her_sn: 10, artis: 0.2 }
     dusenler:
       - { esya: yuce_parsomen, sans: 5 }
       - { esya: koruma_tilsimi, sans: 15 }  # Koruma Tılsımı (kurgu 10.7)
@@ -205,14 +203,14 @@ canavarlar:
   - kod: sahmeran
     ad: Yılan Kraliçesi
     seviye: 18
-    hp: 210000
-    saldiri: 600
-    zirh: 45
+    hp: 20000
+    saldiri: 220
+    zirh: 90
     xp: 4000
     gold: [2500, 5000]
     saldirgan: true
     gorus: 14
-    hiz: 6.5
+    hiz: 4.5
     saldiri_araligi: 2.2
     menzil: 4
     yeniden_dogma: 60
@@ -220,7 +218,6 @@ canavarlar:
     renk: "#c9a227"
     boyut: 2.5
     boss: true
-    ofke: { sonra_sn: 210, her_sn: 10, artis: 0.2 }
     dusenler:
       - { esya: yuce_parsomen, sans: 10 }
       - { esya: koruma_tilsimi, sans: 15 }  # Koruma Tılsımı (kurgu 10.7)
@@ -237,8 +234,8 @@ canavarlar:
   - kod: tepegoz
     ad: Kiklop
     seviye: 25
-    hp: 260000
-    saldiri: 800
+    hp: 300000
+    saldiri: 950
     zirh: 70
     xp: 6000
     gold: [4000, 7500]
@@ -252,7 +249,6 @@ canavarlar:
     renk: "#a0703c"
     boyut: 3.0
     boss: true
-    ofke: { sonra_sn: 210, her_sn: 10, artis: 0.2 }
     dusenler:
       - { esya: yuce_parsomen, sans: 20 }
       - { esya: koruma_tilsimi, sans: 15 }  # Koruma Tılsımı (kurgu 10.7)
@@ -1854,7 +1850,7 @@ canavarlar:
     ad: Kara Cam Kolosu
     seviye: 42
     hp: 440000
-    saldiri: 1050
+    saldiri: 1100
     zirh: 120
     xp: 15552
     gold: [9050, 15150]
@@ -1868,7 +1864,6 @@ canavarlar:
     renk: "#241c2c"
     boyut: 3.2
     boss: true
-    ofke: { sonra_sn: 210, her_sn: 10, artis: 0.2 }
     dusenler:
       - { esya: yuce_parsomen, sans: 20 }
       - { esya: koruma_tilsimi, sans: 15 }
@@ -1900,7 +1895,6 @@ canavarlar:
     renk: "#e0400a"
     boyut: 3.6
     boss: true
-    ofke: { sonra_sn: 210, her_sn: 10, artis: 0.2 }
     dusenler:
       - { esya: yuce_parsomen, sans: 25 }
       - { esya: koruma_tilsimi, sans: 15 }
@@ -1933,7 +1927,6 @@ canavarlar:
     renk: "#3a3434"
     boyut: 4.0
     boss: true
-    ofke: { sonra_sn: 210, her_sn: 10, artis: 0.2 }
     dusenler:
       - { esya: yuce_parsomen, sans: 35 }
       - { esya: koruma_tilsimi, sans: 15 }
