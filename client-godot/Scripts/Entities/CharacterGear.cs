@@ -45,7 +45,16 @@ public partial class CharacterView
     static readonly Dictionary<string, (Vector3 offset, float scale)> GearFit = new Dictionary<string, (Vector3, float)>
     {
         { "cizme_kara_plaka", (Vector3.Zero, 1.15f) }, // ince çizme, savaşçının kendi çizmesinin içinde kalıyordu
-        { "kask_dragonlord|ClassWarrior|Second", (new Vector3(0, -0.02f, 0), 1.1f) }, // elf Savaşçı'nın çenesi altından taşıyordu
+        // Büyücü şapkaları: başa küçük geliyor, tepede asılı duruyordu.
+        { "kask_valor|ClassMage", (new Vector3(0, -0.025f, 0), 1.22f) },
+        { "kask_titan|ClassMage", (new Vector3(0, -0.005f, 0), 1.18f) },
+        { "kask_dragonlord|ClassMage", (new Vector3(0, -0.06f, -0.01f), 1.28f) },
+        // Çevik maskeli kaskları: çene maskenin altından taşıyordu (insanın çenesi elfinkinden aşağıda).
+        { "kask_valor|ClassRogue|First", (new Vector3(0, -0.035f, 0.005f), 1.1f) },
+        { "kask_titan|ClassRogue|First", (new Vector3(0, -0.04f, 0.005f), 1.12f) },
+        { "kask_dragonlord|ClassRogue|First", (new Vector3(0, -0.065f, 0.005f), 1.14f) },
+        { "kask_dragonlord|ClassRogue|Second", (new Vector3(0, -0.015f, 0), 1.04f) },
+        { "kask_titan|ClassPriest|First", (new Vector3(0, 0.055f, 0), 1f) },   // taç gözlere iniyordu
     };
 
     /// Bir soket: bağlı olduğu kemik, kemiğin bind pozu (mesh uzayı → kemik uzayı) ve soketin mesh uzayındaki dönüşümü.
@@ -77,6 +86,8 @@ public partial class CharacterView
         /// Ödünç eldiven/çizmenin alındığı zırh mesh'i ve derisi (OduncOturt).
         public ArrayMesh OduncAsil;
         public Skin OduncSkin;
+        /// Ödünç kaskın zırhın uzayında büyütülüp oturtulması (OduncKaskOturt).
+        public Transform3D? KaskXf;
     }
 
     /// Örtülen uzuv: üst kemik (baldır/önkol), alt kemikler (ayak ve parmak / el) ve üst kemikte örtünün başladığı yer
@@ -260,7 +271,7 @@ public partial class CharacterView
                 bool worn = _gear.TryGetValue(slot, out var p) && p.Nodes.Count > 0;
                 // Unique setlerin miğferi ayrı modeldir (tam zırh başsız üretildi): zırhın baş bölgesi açılmaz, miğfer görünür.
                 bool own = OwnExtremities.Contains(armor.Model);
-                bool same = p != null && SameSet(armor.Model, p.Model) && !(region == KeepHead && (own || p.Odunc != 0));
+                bool same = p != null && SameSet(armor.Model, p.Model) && !(region == KeepHead && (own || (p.Odunc != 0 && p.KaskXf == null)));
                 if (same || (!worn && region != KeepHead && own)) setRegions |= region;
                 if (p != null)
                     foreach (var n in p.Nodes)
@@ -268,6 +279,10 @@ public partial class CharacterView
             }
             mask = (KeepHead | KeepHands | KeepFeet) & ~setRegions;
             int cut = mask;
+            // Kendi setinin kaskıyla: baş zırhtan kesilmez, zırhla tek parça büyütülür (KaskliZirh). Yüzü örtüp çenesi olmayan
+            // kaskta giyenin başı içeride dolgu olarak kalır.
+            Transform3D? kaskXf = (cut & KeepHead) == 0 ? kask?.KaskXf : null;
+            if (kaskXf != null) { oduncBas = false; if (bas != null) mask |= KeepHead; }
             // Kapalı eldiven/çizme takılıyken altından karakterin kendi eli/ayağı gösterilmez.
             if (Kapali(EquipSlot.EquipGloves)) mask &= ~KeepHands;
             if (Kapali(EquipSlot.EquipBoots)) mask &= ~KeepFeet;
@@ -277,13 +292,20 @@ public partial class CharacterView
                 if (!mi.HasMeta(AsilMeta)) mi.SetMeta(AsilMeta, mi.Mesh);
                 var orig = mi.GetMeta(AsilMeta).As<ArrayMesh>();
                 if (orig == null) continue;
-                var kesik = orig;
-                if ((cut & KeepHead) != 0 && MigferAltta.TryGetValue((armor.Model, Class, Race), out float mb))
+                var kesik = kaskXf is { } kx ? KaskliZirh(orig, mi.Skin, kx) : orig;
+                int kes = cut;
+                if ((cut & KeepHead) != 0 && !OwnExtremities.Contains(armor.Model))
+                {
+                    kesik = YakaKes(orig, mi.Skin, YakaAyar.TryGetValue((armor.Model, Class, Race), out float yy) ? yy : YakaZirh, false,
+                        SarkikSapka.Contains((armor.Model, Class, Race)));
+                    kes &= ~KeepHead;
+                }
+                else if ((cut & KeepHead) != 0 && MigferAltta.TryGetValue((armor.Model, Class, Race), out float mb))
                 {
                     if (!MigfersizCache.TryGetValue(orig.GetInstanceId(), out kesik))
                         MigfersizCache[orig.GetInstanceId()] = kesik = OduncBolge(orig, mi.Skin, new List<Ortu>(), mb, true);
                 }
-                mi.Mesh = Ortulu(cut == 0 ? kesik : TrimmedBody(kesik, mi.Skin, _gearSkel, cut, true), mi.Skin, ortuler);
+                mi.Mesh = Ortulu(kes == 0 ? kesik : TrimmedBody(kesik, mi.Skin, _gearSkel, kes, true), mi.Skin, ortuler);
             }
         }
         else
@@ -312,7 +334,9 @@ public partial class CharacterView
             m.Visible = mask != 0;
             if (!_bodyOrig.TryGetValue(m, out var orig)) _bodyOrig[m] = orig = m.Mesh as ArrayMesh;
             if (orig == null || m.Skin == null) continue;
-            var kafa = BasDolgulu(orig, m.Skin, bas);
+            bool yakali = YakaliGovde.Contains((Class, Race));
+            bool topla = full && (yakali || EnseDar.Contains((armor.Model, Class, Race)) || (bas != null && EnseTopuz.Contains((Class, Race))));
+            var kafa = BasDolgulu(topla ? SacIceri(orig, m.Skin, yakali) : orig, m.Skin, bas);
             var govde = Ortulu(mask <= 0 ? kafa : TrimmedBody(kafa, m.Skin, _gearSkel, mask), m.Skin, ortuler);
             m.Mesh = oduncBas ? TrimmedBody(govde, m.Skin, _gearSkel, KeepHead, true) : govde;
         }
@@ -358,8 +382,9 @@ public partial class CharacterView
                 (piece.OduncAsil, piece.OduncSkin) = (am, mi.Skin);
             }
             if (!OduncCache.TryGetValue((am.GetInstanceId(), bolge), out var parca))
-                OduncCache[(am.GetInstanceId(), bolge)] = parca = Sikistir(OduncBolge(am, mi.Skin, piece.Ortuler,
-                    MigferAltta.TryGetValue((zirh, Class, Race), out float mb) ? mb : OduncBoyun));
+                OduncCache[(am.GetInstanceId(), bolge)] = parca = Sikistir(slot == EquipSlot.EquipHelmet
+                    ? YakaKes(am, mi.Skin, MigferAltta.TryGetValue((zirh, Class, Race), out float mb) ? Mathf.Min(mb, YakaKask) : YakaKask, true, SarkikSapka.Contains((zirh, Class, Race)))
+                    : OduncBolge(am, mi.Skin, piece.Ortuler));
             mi.Mesh = parca;
             if (slot == EquipSlot.EquipHelmet) OduncKaskOturt(mi, am, zirh, piece);
         }
@@ -941,7 +966,8 @@ public partial class CharacterView
             inst.QueueFree();
             return;
         }
-        var fit = GearFit.TryGetValue(model + "|" + Class + "|" + Race, out var f) || GearFit.TryGetValue(model, out f) ? f : (Vector3.Zero, 1f);
+        var fit = GearFit.TryGetValue(model + "|" + Class + "|" + Race, out var f) || GearFit.TryGetValue(model + "|" + Class, out f) ||
+                  GearFit.TryGetValue(model, out f) ? f : (Vector3.Zero, 1f);
         // Eldiven ve çizme: sokete sabit takılınca bilek/ayak bileği bükülünce kopar (uzun çizme baldırda kalmaz). Bunun
         // yerine model soket yerine konup köşeleri o anda en yakın kemiklere (önkol/el, baldır/ayak/parmak) bağlanır.
         // Gövde zırhı da (iskeletsiz, ayrı parçalardan kurulmuş göğüslük ve etek) aynı yolla gövde kemiklerine bağlanır ve
