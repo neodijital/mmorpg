@@ -47,22 +47,40 @@ public partial class NpcView : Node3D
         _ => "",
     };
 
-    public void Setup(string typeId)
+    /// Bölge tüccarları şehirdeki tüccarla aynı koddadır (tuccar); hikâyedeki kişiliklerine göre başka NPC'nin modelini
+    /// renklendirerek kullanırlar (hikaye.yaml → kisiler; portreleri de böyle: HikayeResimleriTest.cs).
+    static readonly Dictionary<string, (string Model, Color Ton)> KisiGorunusu = new()
     {
-        if (_model != null && typeId == TypeId) return;
+        ["silvanus"] = ("tuccar", new Color("#c4e0b4")),
+        ["charon"] = ("hazinedar", new Color("#a8c4cc")),
+        ["ptolemaios"] = ("bankaci", new Color("#f0c088")),
+        ["vulcanus"] = ("demirci", new Color("#dca890")),
+    };
+
+    string _kisi = "";
+
+    /// ad: sunucudaki adı; yalnız bölge tüccarını tanımak için.
+    public void Setup(string typeId, string ad = "")
+    {
+        string kisi = typeId == "tuccar" ? GameDB.KisiKodu(ad) : "";
+        if (_model != null && typeId == TypeId && kisi == _kisi) return;
+        _kisi = kisi;
         _model?.QueueFree();
         _anim = null;
         _idle = _greet = null;
         TypeId = typeId ?? "";
 
-        var scene = LoadFirst(ModelDir + TypeId) ?? (OldModel(TypeId) is string old ? LoadFirst(ModelDir + old) : null)
+        Color? ton = null;
+        string dosya = TypeId;
+        if (KisiGorunusu.TryGetValue(_kisi, out var g)) (dosya, ton) = (g.Model, g.Ton);
+        var scene = LoadFirst(ModelDir + dosya) ?? (OldModel(TypeId) is string old ? LoadFirst(ModelDir + old) : null)
                     ?? LoadFirst(ModelDir + "varsayilan");
         if (scene != null)
         {
             _model = scene.Instantiate<Node3D>();
             _model.Name = "Model";
             AddChild(_model);
-            Stil.Uygula(_model, Stil.Tur.Npc);
+            Stil.Uygula(_model, Stil.Tur.Npc, ton);
             FitHeight();
             // Kale modelinin taşı burada yükseklik haritasından bir karış yukarıda: ayakları taşa gömülüyordu.
             if (TypeId == "bankaci") _model.Position += new Vector3(0, 0.17f, 0);

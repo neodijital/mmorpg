@@ -347,6 +347,7 @@ func (w *World) rewardKill(p *Player, m *Monster) {
 	w.sendSystem(p, fmt.Sprintf("%s öldü: +%d XP", def.Ad, xp))
 	w.addXP(p, xp)
 	w.questKill(p, def.Kod)
+	w.bossDefeated(m, []*Player{p})
 	w.wearGear(p, w.data.Genel.Tamir.KesimAsinma)
 
 	got := w.rollDrops(p, m)

@@ -570,3 +570,31 @@ yaratiklar:
   kabile_okcusu: "Okunun ucuna kurbağa zehri sürer. Kurbağadan önce izin istediğini gördüm. Benden istemedi."
   kabile_sefi: "\"Tapınakta ne var?\" diye sordum. \"Uyuyan\" dedi. \"Kim?\" dedim. \"Sus\" dedi. Fısıldayarak dedi, dikkatimi çeken bu oldu."
   jungle_fat_warrior: "Göbeğine kaya çarptı, kaya özür diledi. Kabilenin en iyi savaşçısı ve en iyi aşçısı. İkisi arasında bağ olduğuna eminim."
+
+# Dünya bossları için tellalın sözleri; boss duyurusunun arkasına eklenir (en çok 90 harf).
+# geldi: ortaya çıkınca.  yenildi: kesilince (yenenlerin adından sonra).  gitti: kimse yenemeden süresi dolunca.
+duyurular:
+  demir_tulpar:
+    geldi: "Nal sesleri ağaçların arasından geliyor!"
+    yenildi: "Orman bu gece nal sesi duymadan uyuyacak."
+    gitti: "Nal sesleri uzaklaştı."
+  sahmeran:
+    geldi: "Bataklıkta sular geri çekildi, yılanlar yol açıyor!"
+    yenildi: "Sırlarını yine yanında götürdü."
+    gitti: "Sular eski yerine döndü."
+  tepegoz:
+    geldi: "Kanyondan kaya yağıyor, başınıza dikkat!"
+    yenildi: "Kanyonda gözünü kırpmadan uyuyan tek kişi o."
+    gitti: "Mağarasına dönerken bir kaya daha attı."
+  kara_cam_kolosu:
+    geldi: "Bir kale duvarı ayağa kalktı ve yürüyor!"
+    yenildi: "Kırıkları bir daha birleşene kadar rahatız."
+    gitti: "Yeniden duvar oldu, bekliyor."
+  lav_titani:
+    geldi: "Dağın yanı yarıldı, içinden biri çıktı!"
+    yenildi: "Lav yatağına çekildi, taş yeniden taş oldu."
+    gitti: "Lavın içine geri battı."
+  kul_ejderi:
+    geldi: "Gökten kül yağıyor. Mühür titriyor. Toplanın!"
+    yenildi: "Diyarlar bir kez daha gün ışığına uyanacak!"
+    gitti: "Başını yeniden dağa yasladı, ama gözü açık."

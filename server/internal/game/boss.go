@@ -255,7 +255,7 @@ func (w *World) updateBosses(now time.Time) {
 			if now.After(bs.expireAt) && m.state != mChase {
 				w.despawnBoss(bs)
 				w.saveBossPlans()
-				w.announce(fmt.Sprintf("%s kimse onu yenemeden ortadan kayboldu.", m.def.Ad))
+				w.announceBoss(fmt.Sprintf("%s kimse onu yenemeden ortadan kayboldu.", m.def.Ad), w.data.Story.Bosses[m.def.Kod].Gitti)
 			}
 			continue
 		}
@@ -272,10 +272,10 @@ func (w *World) updateBosses(now time.Time) {
 				bs.alive = true
 				bs.expireAt = now.Add(time.Duration(bs.cfg.KalmaSuresiDk * float64(time.Minute)))
 				if h := w.data.MapAt(m.X, m.Z); h != nil && h != w.data.Maps[0] {
-					w.announce(fmt.Sprintf("%s belirdi! Yer: %s (%d. seviye)", m.def.Ad, h.Ad, m.Level))
+					w.announceBoss(fmt.Sprintf("%s belirdi! Yer: %s (%d. seviye).", m.def.Ad, h.Ad, m.Level), w.data.Story.Bosses[m.def.Kod].Geldi)
 				} else {
-					w.announce(fmt.Sprintf("%s %s belirdi! (%d. seviye)", m.def.Ad,
-						direction(m.X-w.data.Genel.Sehir.X, m.Z-w.data.Genel.Sehir.Z), m.Level))
+					w.announceBoss(fmt.Sprintf("%s %s belirdi! (%d. seviye)", m.def.Ad,
+						direction(m.X-w.data.Genel.Sehir.X, m.Z-w.data.Genel.Sehir.Z), m.Level), w.data.Story.Bosses[m.def.Kod].Geldi)
 				}
 				w.log.Info("boss çıktı", "boss", m.def.Ad, "sonraki", fmtTimes(bs.times))
 			}
