@@ -1,5 +1,6 @@
 // Yükleme ekranı: haritalar arası geçişte ve oyuna girişte, harita kurulurken oyunun üstünü örter (HaritaYukleyici.cs).
-// Haritanın adı, seviye aralığı ve ilerleme çubuğu. Açıkken dokunmalar oyuna geçmez; kapanırken kısa sürede solar.
+// Arkada haritanın kendi resmi (Arayuz/yukleme/<harita no>.jpg, tools/yukleme-resimleri), altta haritanın adı, seviye aralığı,
+// ilerleme çubuğu ve bir bilgi. Resim yoksa düz zemin. Açıkken dokunmalar oyuna geçmez; kapanırken kısa sürede solar.
 
 using Godot;
 using Mmo.Net.Proto;
@@ -29,6 +30,7 @@ public partial class YuklemeEkrani : ColorRect
     double _bilgiKalan;
 
     Label _ad, _seviye, _bilgi;
+    TextureRect _resim;
     ProgressBar _cubuk;
     float _hedef;
     bool _kapaniyor;
@@ -37,10 +39,23 @@ public partial class YuklemeEkrani : ColorRect
     {
         Color = new Color(UiTheme.Background, 1f);
         MouseFilter = MouseFilterEnum.Stop;
-        var v = new VBoxContainer { CustomMinimumSize = new Vector2(900, 0), MouseFilter = MouseFilterEnum.Ignore };
-        v.AddThemeConstantOverride("separation", 22);
+        _resim = UiKit.Fill(new TextureRect
+        {
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, MouseFilter = MouseFilterEnum.Ignore,
+        });
+        AddChild(_resim);
+        // Yazılar resmin üstünde okunsun: alttan yukarı açılan karartma.
+        var gecis = new Gradient { Offsets = new[] { 0f, 0.45f, 1f }, Colors = new[] { new Color(0, 0, 0, 0.08f), new Color(0, 0, 0, 0.06f), new Color(0.02f, 0.03f, 0.05f, 0.94f) } };
+        AddChild(UiKit.Fill(new TextureRect
+        {
+            Texture = new GradientTexture2D { Gradient = gecis, Width = 4, Height = 128, FillFrom = Vector2.Zero, FillTo = new Vector2(0, 1) },
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.Scale, MouseFilter = MouseFilterEnum.Ignore,
+        }));
+        var v = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.End };
+        v.AddThemeConstantOverride("separation", 14);
         AddChild(v);
-        UiKit.CenterAt(v, 0.5f, 0.5f);
+        v.AnchorLeft = v.AnchorRight = 0.5f; v.AnchorTop = 0; v.AnchorBottom = 1;
+        v.OffsetLeft = -650; v.OffsetRight = 650; v.OffsetBottom = -40;
         _ad = UiKit.Title(v, "", UiTheme.FontLarge + 26);
         _seviye = UiKit.Label(v, "", UiTheme.FontNormal, null, HorizontalAlignment.Center);
         _cubuk = new ProgressBar
@@ -54,9 +69,8 @@ public partial class YuklemeEkrani : ColorRect
         _cubuk.AddThemeStyleboxOverride("background", zemin);
         _cubuk.AddThemeStyleboxOverride("fill", dolu);
         v.AddChild(_cubuk);
-        UiKit.Label(v, "Yükleniyor...", UiTheme.FontSmall, UiTheme.TextDim, HorizontalAlignment.Center);
         _bilgi = UiKit.Label(v, "", UiTheme.FontNormal, null, HorizontalAlignment.Center);
-        _bilgi.CustomMinimumSize = new Vector2(900, 130);   // satır sayısı değişince üstteki çubuk oynamasın
+        _bilgi.CustomMinimumSize = new Vector2(1300, 90);   // satır sayısı değişince üstteki çubuk oynamasın
         _bilgi.VerticalAlignment = VerticalAlignment.Center;
         Visible = false;
     }
@@ -66,6 +80,8 @@ public partial class YuklemeEkrani : ColorRect
         _ad.Text = m.Name;
         _seviye.Text = m.MinLevel > 0 && m.MaxLevel > 0 ? $"Seviye {m.MinLevel}-{m.MaxLevel}" : "";
         _seviye.Visible = _seviye.Text != "";
+        string yol = $"res://Arayuz/yukleme/{m.Id}.jpg";
+        _resim.Texture = ResourceLoader.Exists(yol) ? GD.Load<Texture2D>(yol) : null;
         _cubuk.Value = 0;
         _hedef = 0.05f;
         _kapaniyor = false;
@@ -98,6 +114,8 @@ public partial class YuklemeEkrani : ColorRect
         }
         float a = Modulate.A - dt / SolmaSuresi;
         Modulate = new Color(1, 1, 1, Mathf.Max(a, 0f));
-        if (a <= 0f) Visible = false;
+        if (a > 0f) return;
+        Visible = false;
+        _resim.Texture = null;   // oyun sürerken bellekte durmasın
     }
 }

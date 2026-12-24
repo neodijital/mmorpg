@@ -2,6 +2,7 @@
 //   --giris-kamera        sunucusuz (önbellekteki oyun verisiyle): her rotanın başından, ortasından, sonundan kare;
 //                         sonra giriş ve karakter seçme ekranı dünyanın önünde. Önbellek yoksa önce --giris-verisi-yaz.
 //                         --rota=ad1,ad2 yalnız o rotalar.
+//                         --yukleme-resmi --rota-dosyasi=<json>: yükleme ekranının harita resimleri (tools/yukleme-resimleri).
 //   --giris-verisi-yaz    oyuna girer, sunucunun oyun verisini res://Harita/giris_verisi.bin'e yazar (APK'daki kopya;
 //                         ilk kurulumda giriş ekranının arkası bununla kurulur). Haritalar değişince yeniden üret.
 //   --foto                oyuna girer, fotoğraf modunu açar: alçak açı, adlar açık/gizli, yüksek çözünürlüklü çekim,
@@ -22,6 +23,9 @@ public partial class DevAutomation
         string tek = null;
         foreach (var a in OS.GetCmdlineUserArgs()) if (a.StartsWith("--rota=")) tek = a.Substring(7);
 
+        bool resim = Array.IndexOf(OS.GetCmdlineUserArgs(), "--yukleme-resmi") >= 0;
+        if (resim) GraphicsQuality.Set(GraphicsQuality.Level.Yuksek);
+
         // Bütün haritalar kurulsun (arazi arka planda hesaplanıyor).
         for (int i = 0; i < 1800 && !WorldBuilder.TumuKuruldu; i++) await Wait(0.1);
         GD.Print($"[OTO-TEST] haritalar kuruldu: {WorldBuilder.TumuKuruldu}");
@@ -34,6 +38,14 @@ public partial class DevAutomation
             gk.Sabitle = 0.02f;
             // Rotayı değiştirmek için mevcut olanı bitir.
             await RotaBekle(gk, r.Ad);
+            if (resim)   // yükleme ekranının harita resimleri: arayüzsüz tek kare (tools/yukleme-resimleri)
+            {
+                ui.Visible = false;
+                await Wait(3.0);
+                await Shot(r.Ad);
+                ui.Visible = true;
+                continue;
+            }
             foreach (var k in new[] { 0.1f, 0.5f, 0.9f })
             {
                 gk.Sabitle = k;
@@ -41,6 +53,7 @@ public partial class DevAutomation
                 await Shot($"rota_{r.Ad}_{(int)(k * 100):00}");
             }
         }
+        if (resim) return;
         gk.Zorla = null;
         gk.Sabitle = 0.5f;
         await Wait(1.0);
