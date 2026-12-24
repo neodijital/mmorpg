@@ -478,16 +478,25 @@ func (w *World) castSlow(p *Player, sk *gamedata.Skill, f foe, now time.Time) {
 	w.applyEffect(p, &p.Entity, &p.fx, gamedata.SkillEffect{Tur: gamedata.FxSlow, Oran: -c.BuyuYavaslama, Sure: c.BuyuYavaslamaSn}, now)
 }
 
-// pvpSpellScale: düşük seviyede Büyücü'nün öbür ırktan oyuncuya büyüsü zayıflar (pvp.buyu_seviye_azalma). SC'lerin sabit defansı
-// fiziksel vuruşu düşük seviyede çok daha fazla keser, büyüyü hiç kesmez; Büyücü bu yüzden 45 ve altında çok üstündü. Sağlıkçı'nın
-// büyüsüne uygulanmaz: o zaten zayıf kalıyordu.
+// pvpSpellScale: skill'in öbür ırktan oyuncuya vuruşunu düşük seviyede dengeler. SC'lerin sabit defansı fiziksel vuruşu düşük
+// seviyede çok daha fazla keser, büyüyü hiç kesmez: en üst seviyenin altındaki her seviye için Büyücü'nün büyüsü
+// pvp.buyu_seviye_azalma kadar zayıflar, yay skill'leri pvp.yay_seviye_artis kadar güçlenir. Öbürleri ölçümde dengeliydi.
 func (w *World) pvpSpellScale(p *Player, sk *gamedata.Skill, f foe, amount int32) int32 {
-	k := w.data.Genel.PvP.BuyuSeviyeAzalma
 	gap := w.data.MaxLevel - p.Level
-	if f.p == nil || sk.Duel || p.Class != pb.CharacterClass_CLASS_MAGE || sk.Element == "" || amount <= 0 || k <= 0 || gap <= 0 {
+	if f.p == nil || sk.Duel || amount <= 0 || gap <= 0 {
 		return amount
 	}
-	return max(1, int32(math.Round(float64(amount)*max(0, 1-k*float64(gap)))))
+	k := 0.0
+	switch {
+	case p.Class == pb.CharacterClass_CLASS_MAGE && sk.Element != "":
+		k = -w.data.Genel.PvP.BuyuSeviyeAzalma
+	case sk.SilahTuru == gamedata.WeaponBow:
+		k = w.data.Genel.PvP.YaySeviyeArtis
+	}
+	if k == 0 {
+		return amount
+	}
+	return max(1, int32(math.Round(float64(amount)*max(0, 1+k*float64(gap)))))
 }
 
 // pvpHealMul: PvP haritasındaki oyuncuya yapılan iyileştirmenin ve kalkanın çarpanı: pvp.iyilestirme_carpani ×

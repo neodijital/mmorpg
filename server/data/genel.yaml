@@ -335,6 +335,8 @@ pvp:
   # Büyücü'nün öbür ırktan oyuncuya büyüsü, 60'ın altındaki her seviye için bu oranda azalır (45. seviyede %15, 35'te %25).
   # SC'lerin sabit defansı fiziksel vuruşu düşük seviyede çok keser, büyüyü hiç kesmez. Canavara karşı değişmez.
   buyu_seviye_azalma: 0.01  # 1v1 ölçümü 25.12.2026: Büyücü 35. seviyede dövüşlerin ~%80'ini kazanıyordu
+  # Aynı sebeple yay skill'leri 60'ın altındaki her seviye için bu oranda güçlenir (45'te %7,5, 35'te %12,5).
+  yay_seviye_artis: 0.005  # 1v1 ölçümü 25.12.2026: Okçu 35. seviyede %25 kazanıyordu, bununla %42
   # PvP haritasında oyunculara yapılan iyileştirme (skill'ler, Kutsal Alan) ve kalkanlar (Işık Kalkanı) bununla
   # çarpılır. İksirler bu kurala girmez.
   iyilestirme_carpani: 0.45  # Claude önerisi 17.12.2026, iç testte ayarlanacak
