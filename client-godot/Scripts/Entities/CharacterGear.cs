@@ -24,6 +24,7 @@
 
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using Mmo.Net.Proto;
 
@@ -158,6 +159,7 @@ public partial class CharacterView
         _bodyTrim = -1;
         _bodyOrtu = "";
         _bodyOrig.Clear();
+        _yuzeyMalzeme.Clear();
         _gearSkel = Model == null ? null : FindNode<Skeleton3D>(Model);
         if (_gearSkel == null) return;
         CollectBodyMeshes(Model);
@@ -271,11 +273,11 @@ public partial class CharacterView
                 var asil = cm.GetMeta(AsilMeta).As<ArrayMesh>();
                 var (diz, bilek) = cizme.Konc[i];
                 var ab = bilek - diz;
-                if (!uzunEtek) { cm.Mesh = asil; continue; }
+                if (!uzunEtek) { MeshTak(cm, asil); continue; }
                 if (!KoncCache.TryGetValue(asil.GetInstanceId(), out var kisa))
                     KoncCache[asil.GetInstanceId()] = kisa = UcgenEle(asil, (arr, verts) =>
                         System.Array.ConvertAll(verts, v => (v - diz).Dot(ab) / ab.LengthSquared() < EtekKonc));
-                cm.Mesh = kisa;
+                MeshTak(cm, kisa);
             }
         // Ödünç kask başın tamamıdır (yüzüyle birlikte): karakterin kendi başı çizilmez, boynu kalır.
         bool oduncBas = kask != null && kask.Odunc != 0 && kask.Bas == null;
@@ -322,7 +324,7 @@ public partial class CharacterView
                     if (!MigfersizCache.TryGetValue(orig.GetInstanceId(), out kesik))
                         MigfersizCache[orig.GetInstanceId()] = kesik = OduncBolge(orig, mi.Skin, new List<Ortu>(), mb, true);
                 }
-                mi.Mesh = Ortulu(kes == 0 ? kesik : TrimmedBody(kesik, mi.Skin, _gearSkel, kes, true), mi.Skin, ortuler);
+                MeshTak(mi, Ortulu(kes == 0 ? kesik : TrimmedBody(kesik, mi.Skin, _gearSkel, kes, true), mi.Skin, ortuler));
             }
         }
         else
@@ -341,7 +343,7 @@ public partial class CharacterView
         if (full && armor.Nodes[0] is MeshInstance3D zo)
             OduncOturt((zo.HasMeta(AsilMeta) ? zo.GetMeta(AsilMeta).As<ArrayMesh>() : null) ?? zo.Mesh as ArrayMesh, zo.Skin);
         else if (_gearBody != null && IsInstanceValid(_gearBody))
-            OduncOturt(_bodyOrig.TryGetValue(_gearBody, out var go) ? go : _gearBody.Mesh as ArrayMesh, _gearBody.Skin);
+            OduncOturt(AsilGovde, _gearBody.Skin);
         if (mask == _bodyTrim && ortuKey == _bodyOrtu) return;
         _bodyTrim = mask;
         _bodyOrtu = ortuKey;
@@ -355,7 +357,7 @@ public partial class CharacterView
             bool topla = full && (yakali || EnseDar.Contains((armor.Model, Class, Race)) || (bas != null && EnseTopuz.Contains((Class, Race))));
             var kafa = BasDolgulu(topla ? SacIceri(orig, m.Skin, yakali) : orig, m.Skin, bas, full);
             var govde = Ortulu(mask <= 0 ? kafa : TrimmedBody(kafa, m.Skin, _gearSkel, mask), m.Skin, ortuler);
-            m.Mesh = oduncBas ? TrimmedBody(govde, m.Skin, _gearSkel, KeepHead, true) : govde;
+            MeshTak(m, oduncBas ? TrimmedBody(govde, m.Skin, _gearSkel, KeepHead, true) : govde);
         }
     }
 
@@ -602,50 +604,108 @@ public partial class CharacterView
     static readonly ConcurrentDictionary<(ulong, int), ArrayMesh> OduncCache = new();
 
     /// Mesh'in, hiçbir üçgenin kullanmadığı köşeleri atılmış kopyası (tam zırhın bütün köşeleri boşuna işlenmesin).
-    static ArrayMesh Sikistir(ArrayMesh orig)
+    static ArrayMesh Sikistir(ArrayMesh orig) => orig.GetBlendShapeCount() > 0 ? orig : Ciz(orig).mesh;
+
+    static readonly ConcurrentDictionary<ulong, (ArrayMesh mesh, int[] yuzey)> CizCache = new();
+
+    /// Kesilmiş mesh'in çizilecek hâli: kullanılmayan köşeler ve boş kalan yüzeyler atılır. Kesim adımları köşe ve yüzey
+    /// sırasını korur; gizli gövdenin 7-17 bin köşesi yine her karede kemiklerle taşınıp ayrı çizilirdi.
+    /// yuzey: kalan yüzeylerin orig'deki sırası (düğümün kendi malzemeleri için).
+    static (ArrayMesh mesh, int[] yuzey) Ciz(ArrayMesh orig)
     {
-        if (orig.GetBlendShapeCount() > 0) return orig;
-        var mesh = new ArrayMesh();
-        for (int s = 0; s < orig.GetSurfaceCount(); s++)
+        if (CizCache.TryGetValue(orig.GetInstanceId(), out var hazir)) return hazir;
+        int sayi = orig.GetSurfaceCount();
+        var veri = new Godot.Collections.Array[sayi];
+        var kalan = new List<int>();
+        bool fazla = false;
+        for (int s = 0; s < sayi; s++)
         {
-            var arr = MeshVeri.Al(orig, s);
-            var idx = arr[(int)Mesh.ArrayType.Index].AsInt32Array();
+            veri[s] = MeshVeri.Al(orig, s);
+            int n = veri[s][(int)Mesh.ArrayType.Vertex].AsVector3Array().Length;
+            var iv = veri[s][(int)Mesh.ArrayType.Index];
+            var idx = iv.VariantType == Variant.Type.PackedInt32Array ? iv.AsInt32Array() : System.Array.Empty<int>();
+            if (idx.Length == 0) { kalan.Add(s); continue; }                  // sırasız yüzey: olduğu gibi
+            if (System.Array.TrueForAll(idx, i => i == idx[0])) { fazla = true; continue; } // boş yüzey
+            kalan.Add(s);
+            fazla |= new HashSet<int>(idx).Count < n * 0.95f;
+        }
+        if (!fazla) return CizCache[orig.GetInstanceId()] = (orig, Enumerable.Range(0, sayi).ToArray());
+        if (kalan.Count == 0) kalan.Add(0);
+        var mesh = new ArrayMesh();
+        for (int b = 0; b < orig.GetBlendShapeCount(); b++) mesh.AddBlendShape(orig.GetBlendShapeName(b));
+        mesh.BlendShapeMode = orig.BlendShapeMode;
+        foreach (int s in kalan)
+        {
+            var arr = veri[s];
+            var sekil = new Godot.Collections.Array<Godot.Collections.Array>();
+            if (orig.GetBlendShapeCount() > 0) foreach (var sh in MeshVeri.AnaIs(() => orig.SurfaceGetBlendShapeArrays(s))) sekil.Add(sh);
             int n = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array().Length;
-            if (idx.Length == 0 || n == 0) return orig;
-            var yeni = new int[n];
-            System.Array.Fill(yeni, -1);
-            var eski = new List<int>();
-            for (int i = 0; i < idx.Length; i++)
+            var iv = arr[(int)Mesh.ArrayType.Index];
+            if (iv.VariantType == Variant.Type.PackedInt32Array)
             {
-                if (yeni[idx[i]] < 0) { yeni[idx[i]] = eski.Count; eski.Add(idx[i]); }
-                idx[i] = yeni[idx[i]];
-            }
-            T[] Sec<T>(T[] a)
-            {
-                int per = a.Length / n;
-                var b = new T[eski.Count * per];
-                for (int i = 0; i < eski.Count; i++) System.Array.Copy(a, eski[i] * per, b, i * per, per);
-                return b;
-            }
-            for (int k = 0; k < arr.Count; k++)
-            {
-                if (k == (int)Mesh.ArrayType.Index) { arr[k] = idx; continue; }
-                switch (arr[k].VariantType)
+                var idx = iv.AsInt32Array();
+                var yeni = new int[n];
+                System.Array.Fill(yeni, -1);
+                var eski = new List<int>();
+                for (int i = 0; i < idx.Length; i++)
                 {
-                    case Variant.Type.PackedVector3Array: arr[k] = Sec(arr[k].AsVector3Array()); break;
-                    case Variant.Type.PackedVector2Array: arr[k] = Sec(arr[k].AsVector2Array()); break;
-                    case Variant.Type.PackedColorArray: arr[k] = Sec(arr[k].AsColorArray()); break;
-                    case Variant.Type.PackedFloat32Array: arr[k] = Sec(arr[k].AsFloat32Array()); break;
-                    case Variant.Type.PackedInt32Array: arr[k] = Sec(arr[k].AsInt32Array()); break;
-                    case Variant.Type.PackedByteArray: arr[k] = Sec(arr[k].AsByteArray()); break;
+                    if (yeni[idx[i]] < 0) { yeni[idx[i]] = eski.Count; eski.Add(idx[i]); }
+                    idx[i] = yeni[idx[i]];
                 }
+                KoseSec(arr, n, eski);
+                foreach (var sh in sekil) KoseSec(sh, n, eski);
+                arr[(int)Mesh.ArrayType.Index] = idx;
             }
             var flags = (Mesh.ArrayFormat)((long)orig.SurfaceGetFormat(s) & (long)Mesh.ArrayFormat.FlagUse8BoneWeights);
-            MeshVeri.Ekle(mesh, orig.SurfaceGetPrimitiveType(s), arr, null, null, flags);
-            mesh.SurfaceSetMaterial(s, orig.SurfaceGetMaterial(s));
+            MeshVeri.Ekle(mesh, orig.SurfaceGetPrimitiveType(s), arr, sekil, null, flags);
+            mesh.SurfaceSetMaterial(mesh.GetSurfaceCount() - 1, orig.SurfaceGetMaterial(s));
         }
-        return mesh;
+        return CizCache[orig.GetInstanceId()] = (mesh, kalan.ToArray());
     }
+
+    /// Yüzey (ya da şekil) verisinde yalnız verilen köşeleri, verilen sırayla bırakır.
+    static void KoseSec(Godot.Collections.Array arr, int n, List<int> koseler)
+    {
+        T[] Sec<T>(T[] a)
+        {
+            int per = a.Length / n;
+            var b = new T[koseler.Count * per];
+            for (int i = 0; i < koseler.Count; i++) System.Array.Copy(a, koseler[i] * per, b, i * per, per);
+            return b;
+        }
+        for (int k = 0; k < arr.Count; k++)
+        {
+            if (k == (int)Mesh.ArrayType.Index) continue;
+            switch (arr[k].VariantType)
+            {
+                case Variant.Type.PackedVector3Array: arr[k] = Sec(arr[k].AsVector3Array()); break;
+                case Variant.Type.PackedVector2Array: arr[k] = Sec(arr[k].AsVector2Array()); break;
+                case Variant.Type.PackedColorArray: arr[k] = Sec(arr[k].AsColorArray()); break;
+                case Variant.Type.PackedFloat32Array: arr[k] = Sec(arr[k].AsFloat32Array()); break;
+                case Variant.Type.PackedInt32Array: arr[k] = Sec(arr[k].AsInt32Array()); break;
+                case Variant.Type.PackedByteArray: arr[k] = Sec(arr[k].AsByteArray()); break;
+            }
+        }
+    }
+
+    /// Düğümün kendi malzemeleri, asıl mesh'in yüzey sırasıyla.
+    readonly Dictionary<MeshInstance3D, Material[]> _yuzeyMalzeme = new();
+
+    /// Kesilmiş mesh'i düğüme çizilecek hâliyle takar; düğümün kendi malzemeleri kalan yüzeylere yeniden dağıtılır.
+    void MeshTak(MeshInstance3D mi, ArrayMesh kesik)
+    {
+        if (!_yuzeyMalzeme.TryGetValue(mi, out var malzeme))
+        {
+            foreach (var eski in _yuzeyMalzeme.Keys.Where(k => !IsInstanceValid(k)).ToList()) _yuzeyMalzeme.Remove(eski);
+                _yuzeyMalzeme[mi] = malzeme = Enumerable.Range(0, mi.GetSurfaceOverrideMaterialCount()).Select(i => mi.GetSurfaceOverrideMaterial(i)).ToArray();
+        }
+        var (mesh, yuzey) = Ciz(kesik);
+        mi.Mesh = mesh;
+        for (int i = 0; i < yuzey.Length; i++) mi.SetSurfaceOverrideMaterial(i, yuzey[i] < malzeme.Length ? malzeme[yuzey[i]] : null);
+    }
+
+    /// Gövdenin kesilmemiş mesh'i (ölçüler bundan alınır; takılı mesh'in örtülü köşeleri atılmış olabilir).
+    ArrayMesh AsilGovde => _bodyOrig.TryGetValue(_gearBody, out var m) ? m : _gearBody.Mesh as ArrayMesh;
 
     /// Mesh'in, kapalı eldiven, çizme ve kaskın örttüğü üçgenleri (üç köşesi de örtünün altında) atılmış kopyası.
     ArrayMesh Ortulu(ArrayMesh orig, Skin skin, List<Ortu> ortuler)
@@ -1015,7 +1075,7 @@ public partial class CharacterView
                 var xf = socks[i].Mesh * local;
                 var chain = socks[i].Chain;
                 bool kapali = KapaliUzuv.Contains(model) && chain.Count >= 2;
-                var anahtar = (scene.GetInstanceId(), _gearBody.Mesh.GetInstanceId(), slot, i);
+                var anahtar = (scene.GetInstanceId(), AsilGovde.GetInstanceId(), slot, i);
                 if (!ZincirCache.TryGetValue(anahtar, out var bagli))
                 {
                     System.Func<Vector3, Vector3> kaydir = null;
