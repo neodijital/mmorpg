@@ -58,6 +58,7 @@ public partial class CharacterView
         { "kask_altin|ClassMage|Second", (new Vector3(0, 0.055f, 0), 1.08f) },
         { "kask_mithril|ClassMage|Second", (new Vector3(0, 0.065f, 0), 1.08f) },
         { "kask_saglikci_pullu|ClassPriest|Second", (new Vector3(0, 0.055f, 0), 1.08f) },
+        { "kask_buyucu_deri|ClassMage|Second", (new Vector3(0, 0.055f, 0), 1.08f) },
         { "kask_altin|ClassPriest|Second", (new Vector3(0, 0.075f, 0), 1.17f) },
         { "kask_mithril|ClassPriest|Second", (new Vector3(0, 0.09f, 0), 1.14f) },
         { "kask_titan|ClassPriest|First", (new Vector3(0, 0.055f, 0), 1f) },   // taç gözlere iniyordu
@@ -835,6 +836,7 @@ public partial class CharacterView
     static readonly HashSet<(string, CharacterClass, Faction)> AyriTac = new HashSet<(string, CharacterClass, Faction)>
     {
         ("kask_altin", CharacterClass.ClassMage, Faction.Second),
+        ("kask_buyucu_deri", CharacterClass.ClassMage, Faction.Second),
         ("kask_mithril", CharacterClass.ClassMage, Faction.Second),
         ("kask_saglikci_pullu", CharacterClass.ClassPriest, Faction.Second),
         ("kask_altin", CharacterClass.ClassPriest, Faction.Second),
@@ -1032,7 +1034,7 @@ public partial class CharacterView
             // Çiftlerde ilk soket sol taraftır: model aynalanır (sağ el/ayak için yapılmış model sola da uysun).
             var local = new Transform3D(Basis.Identity.Scaled(Vector3.One * fit.Item2), fit.Item1);
             if (socks.Count == 2 && i == 0) local = new Transform3D(Basis.Identity.Scaled(new Vector3(-1, 1, 1)), Vector3.Zero) * local;
-            if (slot == EquipSlot.EquipHelmet && (KaskDon.TryGetValue(model + "|" + Class, out var don) || KaskDon.TryGetValue(model, out don)))
+            if (slot == EquipSlot.EquipHelmet && (KaskDon.TryGetValue(model + "|" + Class + "|" + Race, out var don) || KaskDon.TryGetValue(model + "|" + Class, out don) || KaskDon.TryGetValue(model, out don)))
                 local *= new Transform3D(Basis.FromEuler(new Vector3(Mathf.DegToRad(don.X), Mathf.DegToRad(don.Y), 0)), Vector3.Zero);
             node.Transform = CusseOf(s.Bone) * s.Bind * s.Mesh * local;
             if (slot == EquipSlot.EquipHelmet && _gearBody != null && !AyriTac.Contains((model, Class, Race))) piece.Bas = DolguKur(model, node, (s.Mesh * local).AffineInverse());

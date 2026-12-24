@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Zırhın kumaşında kalmış yuvarlak deliği yamayla kapatır (0.200.1: elf Büyücü nadir cübbesinin omzu).
+"""Zırhın kumaşında kalmış yuvarlak deliği yamayla kapatır (0.201.0: elf Büyücü nadir cübbesinin omzu).
 
 Yama, deliğin çevresindeki yüzeyi izleyen yuvarlak bir kumaş parçasıdır. Dokusu, delikten görünen (artık yamanın altında
 kalan) iç katın dokudaki yerine, çevre renginden doldurularak yazılır; doku boyutu değişmez. Kemik ağırlıkları çevredeki
@@ -107,7 +107,15 @@ def main():
     ekle(g.p["indices"], (uc + n0).reshape(-1, 1))
     while len(g.bin) % 4: g.bin.append(0)
     g.j["buffers"][0]["byteLength"] = len(g.bin)
-    g.renk_yaz(img, o.get("doku"))
+    dosya = o.get("doku")
+    g.renk_yaz(img, dosya)
+    for hangi in ("normal", "orm"):   # iç katın kabartması ve gölgesi yamada görünmesin: düz kabartma, çevrenin ortalama parlaklığı
+        if g.doku_no(hangi) is None: continue
+        t = g.renk(hangi).copy(); h, w = t.shape[:2]; cevre = uu[(R > r1) & (R < r1 * 1.3) & np.isfinite(zb)]
+        deger = (128, 128, 255) if hangi == "normal" else np.median(t[(cevre[:, 1] % 1 * h).astype(int).clip(0, h - 1), (cevre[:, 0] % 1 * w).astype(int).clip(0, w - 1)], 0)
+        yy, xx = np.mgrid[0:h, 0:w]; k = np.stack([(xx + .5) / w, (yy + .5) / h, np.ones(xx.shape)], -1) @ L
+        t[np.hypot(k[..., 0] - N / 2, k[..., 1] - N / 2) / (N / 2) * yari < r0 * 1.1] = deger
+        g.renk_yaz(t, dosya and dosya.replace(".jpg", f"_{hangi}.jpg"), hangi)
     g.kaydet(arg[1]); print("yama:", len(yp), "köşe", len(uc), "üçgen")
 
 

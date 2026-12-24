@@ -63,16 +63,23 @@ class Glb:
         ters = self.oku(s["inverseBindMatrices"]).reshape(-1, 4, 4).transpose(0, 2, 1)
         return {self.j["nodes"][d]["name"].lower(): (i, np.linalg.inv(ters[i])[:3, 3]) for i, d in enumerate(s["joints"])}
 
-    def renk(self):
-        m = self.j["materials"][self.p.get("material", 0)]["pbrMetallicRoughness"]["baseColorTexture"]["index"]
+    def doku_no(self, hangi):
+        """Malzemenin dokusu: renk, normal ya da orm (yoksa None)."""
+        m = self.j["materials"][self.p.get("material", 0)]
+        d = m.get("normalTexture") if hangi == "normal" else m["pbrMetallicRoughness"].get(
+            "baseColorTexture" if hangi == "renk" else "metallicRoughnessTexture")
+        return d and d["index"]
+
+    def renk(self, hangi="renk"):
+        m = self.doku_no(hangi)
         v = self.j["bufferViews"][self.j["images"][self.j["textures"][m]["source"]]["bufferView"]]
         o = v.get("byteOffset", 0)
         return np.asarray(Image.open(io.BytesIO(self.bin[o:o + v["byteLength"]])).convert("RGB"))
 
-    def renk_yaz(self, img, dosya=None):
+    def renk_yaz(self, img, dosya=None, hangi="renk"):
         """Renk dokusunu değiştirir (glb içinde ve istenirse Godot'un çıkardığı .jpg dosyasında, aynı baytlar)."""
         t = io.BytesIO(); Image.fromarray(img).save(t, "JPEG", quality=92, subsampling=0)
-        m = self.j["materials"][self.p.get("material", 0)]["pbrMetallicRoughness"]["baseColorTexture"]["index"]
+        m = self.doku_no(hangi)
         v = self.j["bufferViews"][self.j["images"][self.j["textures"][m]["source"]]["bufferView"]]
         d, o, eski = t.getvalue(), v.get("byteOffset", 0), v["byteLength"]
         fark = len(d) + (-len(d) % 4) - (eski + (-eski % 4))
