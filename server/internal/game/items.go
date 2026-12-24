@@ -175,7 +175,7 @@ func (w *World) useBuffScroll(p *Player, slot int, it *gamedata.Item) {
 	p.stateDirty = true
 }
 
-// equip, çantadaki eşyayı takar. yuva: yüzük ve küpede "1" ya da "2" o yuvayı seçer (0.226.0+ istemci); boşsa ilk boş
+// equip, çantadaki eşyayı takar. yuva: yüzük ve küpede "1" ya da "2" o yuvayı seçer (0.228.0+ istemci); boşsa ilk boş
 // yuva, o da yoksa ilki.
 func (w *World) equip(p *Player, slot int, it *gamedata.Item, yuva string) {
 	if !it.AllowedFor(p.Class) && !p.gm { // GM her şeyi takar (gm.go)

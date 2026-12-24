@@ -31,7 +31,7 @@ public partial class SettingsPanel : Control
     public override void _Ready()
     {
         MouseFilter = MouseFilterEnum.Stop;
-        var dim = UiKit.Fill(new ColorRect { Color = new Color(0, 0, 0, 0.55f) });
+        var dim = UiKit.Fill(new Perde { Color = new Color(0, 0, 0, 0.55f) });
         AddChild(dim);
         dim.GuiInput += e =>
         {

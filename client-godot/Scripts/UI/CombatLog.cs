@@ -18,7 +18,7 @@ public partial class CombatLog : PanelContainer
     static readonly Color TakeColor = new Color(1f, 0.5f, 0.45f);
     static readonly Color HealColor = new Color(0.5f, 1f, 0.55f);
     static readonly Color MissColor = new Color(0.7f, 0.7f, 0.7f);
-    static readonly Color InfoColor = new Color(0.62f, 0.85f, 0.62f);
+    static readonly Color InfoColor = new Color(0.72f, 0.96f, 0.72f);
 
     RichTextLabel _log;
     int _lines;
@@ -33,7 +33,7 @@ public partial class CombatLog : PanelContainer
     public override void _Ready()
     {
         MouseFilter = MouseFilterEnum.Ignore;
-        AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0, 0, 0, 0.45f), 8));
+        AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0, 0, 0, 0.55f), 8));
         _log = new RichTextLabel
         {
             BbcodeEnabled = true,

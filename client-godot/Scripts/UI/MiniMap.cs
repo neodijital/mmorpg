@@ -542,11 +542,13 @@ public partial class WorldMapWindow : Control
     Label _title, _sub;
     VBoxContainer _tabs, _list;
     MapDef _shown;
+    const float SagPanel = 580;   // sağ panelin en az genişliği
+    float _kare = 1032;           // harita karesinin kenarı
 
     public override void _Ready()
     {
         MouseFilter = MouseFilterEnum.Stop;
-        AddChild(UiKit.Fill(new ColorRect { Color = new Color(0, 0, 0, 0.78f), MouseFilter = MouseFilterEnum.Ignore }));
+        AddChild(UiKit.Fill(new Perde { Color = new Color(0, 0, 0, 0.78f), MouseFilter = MouseFilterEnum.Ignore }));
 
         // Sol: harita karesi (ekran yüksekliğine sığar)
         var mapFrame = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore };
@@ -611,7 +613,11 @@ public partial class WorldMapWindow : Control
         if (what == NotificationResized && _view != null)
         {
             var frame = _view.GetParent<Control>();
-            float h = Size.Y - 48;
+            // Tablet gibi dar ekranda sağ panele yer kalsın: kare küçülür, dikeyde ortalanır.
+            float h = Mathf.Max(200, Mathf.Min(Size.Y - 48, Size.X - 80 - SagPanel));
+            _kare = h;
+            float pay = Mathf.Max(24, (Size.Y - h) / 2);
+            frame.OffsetTop = pay; frame.OffsetBottom = -pay;
             frame.OffsetRight = 30 + h;
             var right = GetChild<Control>(GetChildCount() - 1);
             right.OffsetLeft = 30 + h + 20;
@@ -718,6 +724,10 @@ public partial class WorldMapWindow : Control
             var b = UiKit.Button(row, text, () => Show(map), m == _shown || m.Id == _shown?.Id ? UiTheme.AccentDark : UiTheme.Button, 24, 66);
             b.ClipText = true;
             b.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            // Uzun ad dar panelde kesilmesin: yazı sığana kadar küçülür.
+            float en = (Size.X - 80 - _kare - 66) / 3 - b.GetThemeStylebox("normal").GetMinimumSize().X;
+            for (int punto = 24; punto > 17 && b.GetThemeFont("font").GetStringSize(text, HorizontalAlignment.Left, -1, punto).X > en; punto--)
+                b.AddThemeFontSizeOverride("font_size", punto - 1);
         }
         for (; i % 3 != 0; i++) row.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
     }
