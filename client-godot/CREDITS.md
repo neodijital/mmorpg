@@ -11,6 +11,36 @@ simgeleri), `Esya/KAYNAKLAR.md` (eşya ikonları), `Canavarlar/KAYNAKLAR.md`, `S
 [quatrefoil_jacquard_fabric](https://polyhaven.com/a/quatrefoil_jacquard_fabric); ambientCG
 [Metal048A](https://ambientcg.com/view?id=Metal048A) (yalnız tahtın altını).
 
+## Arayüz simgeleri
+
+Kaynak: [game-icons.net](https://game-icons.net), `@iconify-json/game-icons` npm paketinden (24.12.2026). Lisans: **CC BY 3.0**
+(https://creativecommons.org/licenses/by/3.0/). Değişiklik: sembol beyaza boyandı, oyunda düğmenin rengiyle çizilir (`HudArt.Icon`).
+
+| Dosya | game-icons.net | Yazar | Kullanıldığı yer |
+|---|---|---|---|
+| Simgeler/arayuz/canta.svg | [knapsack](https://game-icons.net/1x1/lorc/knapsack.html) | [Lorc](http://lorcblog.blogspot.com) | Çanta |
+| Simgeler/arayuz/kisi.svg | [visored-helm](https://game-icons.net/1x1/lorc/visored-helm.html) | [Lorc](http://lorcblog.blogspot.com) | Karakter |
+| Simgeler/arayuz/sehir.svg | [medieval-gate](https://game-icons.net/1x1/delapouite/medieval-gate.html) | [Delapouite](https://delapouite.com) | Dönüş, şehir |
+| Simgeler/arayuz/degistir.svg | [cycle](https://game-icons.net/1x1/lorc/cycle.html) | [Lorc](http://lorcblog.blogspot.com) | Karakter Değiştir |
+| Simgeler/arayuz/klan.svg | [knight-banner](https://game-icons.net/1x1/delapouite/knight-banner.html) | [Delapouite](https://delapouite.com) | Klan |
+| Simgeler/arayuz/etkinlik.svg | [trophy-cup](https://game-icons.net/1x1/delapouite/trophy-cup.html) | [Delapouite](https://delapouite.com) | Etkinlikler |
+| Simgeler/arayuz/pazar.svg | [shop](https://game-icons.net/1x1/delapouite/shop.html) | [Delapouite](https://delapouite.com) | Pazar |
+| Simgeler/arayuz/gorev.svg | [scroll-quill](https://game-icons.net/1x1/delapouite/scroll-quill.html) | [Delapouite](https://delapouite.com) | Görevler |
+| Simgeler/arayuz/parti.svg | [three-friends](https://game-icons.net/1x1/delapouite/three-friends.html) | [Delapouite](https://delapouite.com) | Parti |
+| Simgeler/arayuz/arkadas.svg | [shaking-hands](https://game-icons.net/1x1/delapouite/shaking-hands.html) | [Delapouite](https://delapouite.com) | Arkadaşlar |
+| Simgeler/arayuz/posta.svg | [envelope](https://game-icons.net/1x1/lorc/envelope.html) | [Lorc](http://lorcblog.blogspot.com) | Posta |
+| Simgeler/arayuz/harita.svg | [treasure-map](https://game-icons.net/1x1/lorc/treasure-map.html) | [Lorc](http://lorcblog.blogspot.com) | Harita |
+| Simgeler/arayuz/binek.svg | [horse-head](https://game-icons.net/1x1/delapouite/horse-head.html) | [Lorc](http://lorcblog.blogspot.com) ve [Delapouite](https://delapouite.com) (sitede ikisinin de aynı adlı ikonu var) | Binek |
+| Simgeler/arayuz/kus.svg | [eagle-head](https://game-icons.net/1x1/delapouite/eagle-head.html) | [Delapouite](https://delapouite.com) | Koşucu Kartal bineği |
+| Simgeler/arayuz/cark.svg | [cartwheel](https://game-icons.net/1x1/lorc/cartwheel.html) | [Lorc](http://lorcblog.blogspot.com) | Şans Çarkı |
+| Simgeler/arayuz/store.svg | [gems](https://game-icons.net/1x1/lorc/gems.html) | [Lorc](http://lorcblog.blogspot.com) | Store |
+| Simgeler/arayuz/ayarlar.svg | [cog](https://game-icons.net/1x1/lorc/cog.html) | [Lorc](http://lorcblog.blogspot.com) | Ayarlar |
+| Simgeler/arayuz/foto.svg | [photo-camera](https://game-icons.net/1x1/delapouite/photo-camera.html) | [Delapouite](https://delapouite.com) | Fotoğraf |
+| Simgeler/arayuz/cikis.svg | [exit-door](https://game-icons.net/1x1/delapouite/exit-door.html) | [Delapouite](https://delapouite.com) | Çıkış |
+| Simgeler/arayuz/kilit.svg | [padlock](https://game-icons.net/1x1/lorc/padlock.html) | [Lorc](http://lorcblog.blogspot.com) | Kilitli yuva |
+| Simgeler/arayuz/yetenek.svg | [spell-book](https://game-icons.net/1x1/delapouite/spell-book.html) | [Delapouite](https://delapouite.com) | Yetenekler |
+| Simgeler/arayuz/kilic.svg | [broadsword](https://game-icons.net/1x1/lorc/broadsword.html) | [Lorc](http://lorcblog.blogspot.com) | Saldır düğmesi |
+
 ## Skill ve buff simgeleri
 
 Kaynak: [game-icons.net](https://game-icons.net) (GitHub: https://github.com/game-icons/icons, 17.12.2026'da alındı).
@@ -22,7 +52,7 @@ beyaza boyandı; oyunda ikon tipinin renkli zemininin ve çerçevesinin üstünd
 | Dosya | game-icons.net | Yazar | Kullanıldığı yer |
 |---|---|---|---|
 | Simgeler/skill/delapouite_blindfold.svg | [blindfold](https://game-icons.net/1x1/delapouite/blindfold.html) | [Delapouite](https://delapouite.com) | Kör Eden Toz (cevik) |
-| Simgeler/skill/delapouite_charging.svg | [charging](https://game-icons.net/1x1/delapouite/charging.html) | [Delapouite](https://delapouite.com) | Atılım (savasci), Atılış (duello) |
+| Simgeler/skill/delapouite_charging-bull.svg | [charging-bull](https://game-icons.net/1x1/delapouite/charging-bull.html) | [Delapouite](https://delapouite.com) | Atılım (savasci), Atılış (duello) |
 | Simgeler/skill/delapouite_cross-shield.svg | [cross-shield](https://game-icons.net/1x1/delapouite/cross-shield.html) | [Delapouite](https://delapouite.com) | Koruma Duası (saglikci) |
 | Simgeler/skill/delapouite_healing.svg | [healing](https://game-icons.net/1x1/delapouite/healing.html) | [Delapouite](https://delapouite.com) | Toplu Şifa (saglikci), İyileştirme (duello) |
 | Simgeler/skill/delapouite_invisible.svg | [invisible](https://game-icons.net/1x1/delapouite/invisible.html) | [Delapouite](https://delapouite.com) | Gölgeye Karış (cevik) |

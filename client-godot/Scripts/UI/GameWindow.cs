@@ -28,8 +28,8 @@ public partial class KapatDugmesi : Button
         float r = 32;
         bool bas = GetDrawMode() == DrawMode.Pressed;
         DrawCircle(c + new Vector2(0, 3), r + 1, new Color(0, 0, 0, 0.4f));
-        HudArt.Orb(this, c, r, new Color(0.28f, 0.05f, 0.05f), bas ? new Color(0.45f, 0.1f, 0.09f) : new Color(0.72f, 0.2f, 0.17f), 8);
-        HudArt.GoldRing(this, c, r, 4);
+        HudArt.Orb(this, c, r, new Color(0.28f, 0.05f, 0.05f), bas ? new Color(0.45f, 0.1f, 0.09f) : new Color(0.72f, 0.2f, 0.17f));
+        HudArt.GoldRing(this, c, r + 2);
         foreach (int y in new[] { 1, -1 })
             DrawLine(c + new Vector2(-10, -10 * y), c + new Vector2(10, 10 * y), new Color(1f, 0.93f, 0.8f), 5.5f, true);
     }
