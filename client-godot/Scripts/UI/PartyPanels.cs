@@ -2,6 +2,7 @@
 //  - PartyInvitePanel : sana gelen davet (Kabul / Reddet), süre dolunca kapanır.
 //  - PartyFrame       : HUD'da üyelerin adı, seviyesi, HP/MP'si; lider ★, sıradaki ganimet ◆. Satıra dokun = üyeyi hedef al (iyileştirmek için).
 //  - PartyWindow      : Menü → Parti. İsimle davet, üye listesi, lider için "Lider yap" / "Çıkar", "Partiden ayrıl".
+//    "Parti Ara" sayfası: ilan koy, ilana katıl (PartyWindow.Ara.cs; sunucu: party_board.go).
 //    Gerçek partisi olmayan oyuncu burada kiralık üye tutar (sunucu: server/internal/game/kiralik.go).
 // Ganimet sandığa düşmez: sırayla yakındaki üyelerin çantasına girer. XP ve Gold yakındakilere bölünür.
 
@@ -186,8 +187,9 @@ public partial class PartyWindow : GameWindow
 
     public PartyWindow() : base("Parti", new Vector2(1240, 900))
     {
+        SekmeKur();
         _rules = UiKit.Label(Body, "", UiTheme.FontSmall - 2, UiTheme.TextDim);
-        var row = new HBoxContainer();
+        var row = _davetSatiri = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 12);
         Body.AddChild(row);
         _name = UiKit.Input(row, "oyuncunun adı", 16, false, UiTheme.FontNormal, 84);
@@ -195,6 +197,7 @@ public partial class PartyWindow : GameWindow
         _name.TextSubmitted += _ => Invite();
         var inv = UiKit.Button(row, "Davet Et", Invite, new Color(0.2f, 0.5f, 0.25f), UiTheme.FontNormal, 84);
         inv.CustomMinimumSize = new Vector2(260, 84);
+        IlanSatiriKur();
         _head = UiKit.Label(Body, "", UiTheme.FontNormal, UiTheme.Accent);
         _list = Scroll(Body, 380);
         _leave = UiKit.Button(Body, "Partiden Ayrıl", () => Client.PartyLeave(), UiTheme.Danger, UiTheme.FontNormal, 84);
@@ -203,6 +206,8 @@ public partial class PartyWindow : GameWindow
         Listen(c => c.OnPartyState += onParty, c => c.OnPartyState -= onParty);
         Action<HireInfo> onHire = _ => Yenile();
         Listen(c => c.OnHireInfo += onHire, c => c.OnHireInfo -= onHire);
+        Action<PartyBoard> onBoard = _ => Yenile();
+        Listen(c => c.OnPartyBoard += onBoard, c => c.OnPartyBoard -= onBoard);
         VisibilityChanged += () => { _poll = 0; _shown = null; };
     }
 
@@ -226,7 +231,8 @@ public partial class PartyWindow : GameWindow
         if (_poll <= 0)
         {
             _poll = 5;
-            Client.HireInfoReq();
+            if (_ara) Client.PartyBoardSend(PartyBoardAction.BoardList);
+            else Client.HireInfoReq();
         }
         TickConfirm();
     }
@@ -246,6 +252,8 @@ public partial class PartyWindow : GameWindow
     public override void Refresh()
     {
         if (!Visible) return;
+        SekmeYaz();
+        if (_ara) { AraYenile(); return; }
         var st = Client.Party;
         var c = Client.World?.Character;
         string key = ListKey(st, Client.Hire);
@@ -264,7 +272,7 @@ public partial class PartyWindow : GameWindow
         {
             bool hired = Client.Hire?.Bots.Count > 0;
             _head.Text = hired ? "Kiralık üyelerinlesin" : "Partide değilsin";
-            if (!hired) UiKit.Label(_list, "Adını yaz ya da oyuncuya dokunup \"Partiye davet\" de. Kabul edince lider sen olursun.",
+            if (!hired) UiKit.Label(_list, "Adını yaz, oyuncuya dokunup \"Partiye davet\" de ya da \"Parti Ara\" sayfasına bak.",
                 UiTheme.FontSmall, UiTheme.TextDim);
             HireSection(Client.Hire);
             return;

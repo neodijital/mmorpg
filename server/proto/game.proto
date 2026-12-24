@@ -404,6 +404,7 @@ message ChatMessage {
   string item_id = 5;   // metinde geçen eşya (istemci adını nadirliğinin renginde gösterir)
   KillInfo kill = 6;    // CHAT_KILL: kim kimi yendi (eski istemci text'i düz satır olarak yazar)
   string event_id = 7;  // CHAT_EVENT: duyurunun etkinliği (davet süresindeyse [Katıl] bağlantısı için)
+  bool official = 9;    // yazan yetkili (GM): sohbette işaretli görünür, taklidi olmaz
   bool news = 8;        // CHAT_SYSTEM: etkinlik haberi, sohbette görünür; false = bilgi satırı, sohbetin yanındaki kutuya. 0.145.0+
 }
 
@@ -1468,6 +1469,38 @@ message PartyInviteReply {
 
 message PartyLeaveRequest {}
 
+// Parti Ara: ilan listesi (Menü → Parti → Parti Ara). Cevabı her zaman PartyBoard. Kendi ırkının ilanları görünür.
+enum PartyBoardAction {
+  BOARD_LIST = 0;
+  BOARD_POST = 1;           // ilanını koy ya da yazısını değiştir
+  BOARD_REMOVE = 2;
+  BOARD_JOIN = 3;           // partinin ilanı: doğrudan katıl; tek oyuncunun ilanı: ona parti daveti gider
+}
+message PartyBoardRequest {
+  PartyBoardAction action = 1;
+  string note = 2;          // BOARD_POST
+  int64 character_id = 3;   // BOARD_JOIN: ilanın sahibi
+}
+message PartyBoardEntry {
+  int64 character_id = 1;   // partide lider, değilse arayan oyuncu
+  string name = 2;
+  CharacterClass class = 3;
+  int32 level = 4;
+  string map_name = 5;
+  int32 members = 6;        // 1: henüz partisi yok
+  string note = 7;
+  int32 min_level = 8;      // bu seviyeler arasındaki oyuncu katılabilir
+  int32 max_level = 9;
+  string blocked = 10;      // sana uymuyorsa nedeni
+}
+message PartyBoard {
+  repeated PartyBoardEntry entries = 1;
+  bool posted = 2;          // kendi ilanın listede
+  string note = 3;          // kendi ilanının yazısı
+  string post_blocked = 4;  // ilan koyamıyorsan nedeni
+  int32 max_note = 5;
+}
+
 // Lider bir üyeyi partiden çıkarır.
 message PartyKickRequest {
   int64 character_id = 1;
@@ -1959,6 +1992,8 @@ message Envelope {
     RestoreCharacterRequest restore_char_req = 322;
     DeleteAccountRequest delete_account_req = 323;
     AccountResult account_result = 324;
+    PartyBoardRequest party_board_req = 325;
+    PartyBoard party_board = 326;
   }
 }
 

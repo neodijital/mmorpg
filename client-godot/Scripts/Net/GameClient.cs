@@ -544,6 +544,12 @@ namespace Mmo.Net
 
         public void TradeAccept(bool accept) => SendGame(new Envelope { TradeAccept = new TradeAccept { Accept = accept } });
         public void TradeCancel() => SendGame(new Envelope { TradeCancel = new TradeCancel() });
+        /// Parti Ara ilanları (Menü → Parti → Parti Ara).
+        public PartyBoard Board { get; private set; }
+        public event Action<PartyBoard> OnPartyBoard;
+        public void PartyBoardSend(PartyBoardAction action, string note = "", long characterId = 0) =>
+            SendGame(new Envelope { PartyBoardReq = new PartyBoardRequest { Action = action, Note = note ?? "", CharacterId = characterId } });
+
         public void PartyLeave() => SendGame(new Envelope { PartyLeaveReq = new PartyLeaveRequest() });
         public void HireInfoReq() => SendGame(new Envelope { HireInfoReq = new HireInfoRequest() });
         public void HireMember(string kind) => SendGame(new Envelope { HireReq = new HireRequest { Kind = kind ?? "" } });
@@ -694,6 +700,7 @@ namespace Mmo.Net
                 case Envelope.PayloadOneofCase.GameData:
                     // Yeni giriş: partideysek sunucu hemen ardından PartyState gönderir.
                     Party = null;
+                    Board = null;
                     Raise(OnPartyState, null);
                     Hire = null;
                     Trade = null; // yeni girişte açık takas kalmaz
@@ -761,6 +768,10 @@ namespace Mmo.Net
                 case Envelope.PayloadOneofCase.HireInfo:
                     Hire = env.HireInfo;
                     Raise(OnHireInfo, Hire);
+                    break;
+                case Envelope.PayloadOneofCase.PartyBoard:
+                    Board = env.PartyBoard;
+                    Raise(OnPartyBoard, Board);
                     break;
                 case Envelope.PayloadOneofCase.PartyInvite: Raise(OnPartyInvite, env.PartyInvite); break;
                 case Envelope.PayloadOneofCase.ClanInfo:
