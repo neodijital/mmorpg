@@ -224,3 +224,4 @@ işaretleri takar ve önden/yandan çeker (işaretler yalnız bu testte var).
 - Tepesi başın çok üstünde olan kask (sivri şapka, yüksek taç) gözlere iner: `OduncKaskAyar` ikinci sayı (tepe) büyütülür. Şapkayla gelen yaka: `SapkaYaka`.
   Kaskla gelen omuzluk kırıntısı: `KaskYaricap`. İnsan Büyücü'nün gümüş şapkasının kenarı tamamen başa bağlandı (arkası yırtılıyordu).
 - `--zirh-turu --duruslar=binek` ata binmiş hâli, `--duruslar=klip@saniye,...` skill anını gösterir (klip adları: `Animasyonlar/`).
+- `--zirh-turu --duruslar=pencere [--elf]` bütün setleri karakter penceresinin ışığında tek resimde gösterir. Penceredeki metal parlaklığı `KarakterVitrin.Yansima` (yalnız yansımada görünen stüdyo göğü, 0.215.0).

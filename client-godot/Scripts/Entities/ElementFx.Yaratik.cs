@@ -94,4 +94,20 @@ public static partial class ElementFx
         Dalga(parent, ayak, 2.4f, TozRenk.Lightened(0.15f), 0.45f);
         Toz(parent, ayak + Vector3.Up * 0.06f, 0.7f);
     }
+
+    /// Boss yere yıkıldı (0.215.0): gövdesinden yükselen ışık, geniş dalga ve toz. Ganimeti kesenler uzaktan da görsün.
+    public static void BossOlumu(Node3D boss, float boy)
+    {
+        if (!GodotObject.IsInstanceValid(boss) || !boss.IsInsideTree()) return;
+        var parent = boss.GetParent();
+        var yer = boss.GlobalPosition;
+        float r = Mathf.Clamp(boy * 0.5f, 1.2f, 3.8f);
+        var o = Kok(parent, yer, 2.6f, "BossOlumu");
+        var (s, sm) = Sutun(o, r * 0.8f, boy + 3f, AltinRenk);
+        Yukselen(o, 34, AltinRenk, r, 3.2f, 1.9f, 0.16f);
+        Parla(o, new Vector3(0, boy * 0.4f, 0), AltinRenk, boy * 1.6f, 0.5f);
+        Dalga(parent, yer, 7f, new Color(1f, 0.82f, 0.5f), 0.9f);
+        TozHalkasi(o, r, 26, 1.6f);
+        o.Tik = (n, t) => { float a = Mathf.Clamp((t - 0.1f) / 1.8f, 0f, 1f); sm.SetShaderParameter("ilerleme", a); s.Visible = a < 1f; };
+    }
 }
