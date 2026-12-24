@@ -92,10 +92,11 @@ public static partial class ElementFx
         var d = new GroundDisc { Marker = false, Fill = 0.1f, Edge = 0.04f, Tur = tur };
         o.AddChild(d);
         d.Set(merkez, r, c);
+        float soluk = DaireSolukluk;
         o.Tik = (k, t) =>
         {
             float a = Mathf.Clamp(t / 0.22f, 0f, 1f);
-            d.SetAlpha(a * (1f - Mathf.SmoothStep(sure - Mathf.Min(0.6f, sure * 0.5f), sure, t)));
+            d.SetAlpha(soluk * a * (1f - Mathf.SmoothStep(sure - Mathf.Min(0.6f, sure * 0.5f), sure, t)));
         };
     }
 
