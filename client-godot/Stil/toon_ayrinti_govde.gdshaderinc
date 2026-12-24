@@ -23,7 +23,7 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 c = (texture(albedo_tex, UV) * albedo_color).rgb * mix(vec3(1.0), COLOR.rgb, vertex_renk);
+	vec3 c = canli_doku(albedo_tex, UV) * albedo_color.rgb * mix(vec3(1.0), COLOR.rgb, vertex_renk);
 	c = stil_renk(c);
 	if (ton_guc > 0.0) {
 		float L = stil_luma(c);
@@ -35,7 +35,7 @@ void fragment() {
 	SPECULAR = 0.0;
 	vec3 orm = texture(orm_tex, UV).rgb;
 	ALBEDO *= mix(1.0, orm.r, ao_guc);
-	if (stil_kalite > 0.5) {
+	if (canli_ayrinti()) {
 		NORMAL_MAP = texture(normal_tex, UV).rgb;
 		NORMAL_MAP_DEPTH = normal_guc;
 		METALLIC = orm.b * metal_guc;

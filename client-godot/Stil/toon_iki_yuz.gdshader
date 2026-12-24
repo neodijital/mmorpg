@@ -21,6 +21,7 @@ void vertex() {
 
 void fragment() {
 	vec4 t = texture(albedo_tex, UV) * albedo_color;
+	if (canli > 0.5) t.rgb = canli_doku(albedo_tex, UV) * albedo_color.rgb;
 	vec3 c = t.rgb * mix(vec3(1.0), COLOR.rgb, vertex_renk);
 	c = stil_renk(c);
 	if (ton_guc > 0.0) {
