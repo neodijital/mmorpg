@@ -114,7 +114,8 @@ public partial class PilEkrani : CanvasLayer
     public override void _Notification(int what)
     {
         // Uygulama arka plana gidip dönünce sayaç baştan başlasın.
-        if (what == NotificationApplicationResumed || what == NotificationApplicationFocusIn) _bosta = 0;
+        // Arka plana geçerken basılı parmağın kalktığı bildirilmeyebilir: basılı kalırsa ekran bir daha hiç açılmaz.
+        if (what == NotificationApplicationResumed || what == NotificationApplicationFocusIn) { _bosta = 0; _parmak.Clear(); }
     }
 
     // ------------------------------------------------------------ arayüz

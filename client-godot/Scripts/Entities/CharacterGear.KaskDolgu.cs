@@ -59,7 +59,7 @@ public partial class CharacterView
     /// parcalar: kaskın mesh'leri ve kask uzayına dönüşümleri.
     BasDolgu DolguKur(string anahtar, List<(Mesh mesh, Transform3D xf)> parcalar, Transform3D kaska)
     {
-        if (BasOlcu(_gearBody.Mesh as ArrayMesh, _gearBody.Skin) is not { } bas) return null;
+        if (BasOlcu(AsilGovde, _gearBody.Skin) is not { } bas) return null;
         var o = kaska * (bas.kemik + new Vector3(0, 0, (bas.on + bas.arka) * 0.5f));
         o.Y = DolguOrta;
         var ic = new float[DolguEnlem * DolguBoylam];
@@ -225,7 +225,7 @@ public partial class CharacterView
     /// Ödünç kaskı giyenin başına göre büyütür ve oturtur.
     void OduncKaskOturt(MeshInstance3D mi, ArrayMesh asil, string zirh, GearPiece parca)
     {
-        if (_gearBody == null || BasOlcu(asil, mi.Skin) is not { } k || BasOlcu(_gearBody.Mesh as ArrayMesh, _gearBody.Skin) is not { } b) return;
+        if (_gearBody == null || BasOlcu(asil, mi.Skin) is not { } k || BasOlcu(AsilGovde, _gearBody.Skin) is not { } b) return;
         var (boy, tepe, dolgu) = OduncKaskAyar.TryGetValue((zirh, Class, Race), out var a) ? a : (OduncKaskBoy, OduncKaskTepe, false);
         // Kemiğe göre: tepe tepeye, önden arkaya ortası başın ortasına.
         var kay = new Vector3(0, b.ust + tepe - k.ust * boy, (b.on + b.arka - (k.on + k.arka) * boy) * 0.5f);

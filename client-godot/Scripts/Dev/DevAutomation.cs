@@ -148,7 +148,9 @@ public partial class DevAutomation : Node
             if (a == "--odunc-parca") { await OduncParcaTest(); return; }   // OduncParcaTest.cs
             if (a == "--kasklar") { await KaskTest(); return; }   // KaskTest.cs
             if (a == "--zirh-turu") { await ZirhTuruTest(); return; }   // ZirhTuruTest.cs
+            if (a == "--silah-turu") { await SilahTuruTest(); return; }   // SilahTuruTest.cs
             if (a == "--giyim-suresi") { await GiyimSuresiTest(); return; }   // GiyimSuresiTest.cs
+            if (a == "--kalabalik-olcum") { await KalabalikOlcum(); return; }   // KalabalikOlcum.cs
             // --cusse-yok: Savaşçı iri yapısı olmadan (önce/sonra karşılaştırması)
             if (a == "--cusse-yok") CharacterView.DevCusseKapali = true;
             // --giyim-vitrin=[sinif:cevik,]kask:model,zirh:model,eldiven:model,cizme:model (Giyim/<model>.glb, sunucusuz)
@@ -1877,6 +1879,19 @@ public partial class DevAutomation : Node
         if (!efekt) throw new Exception("meteor efekti çizilmedi (WorldUpdate.areas)");
         await Wait(0.4);
         await Shot("meteor_efekt");
+
+        // Ortak bekleme (1 sn) sürerken atılan yer büyüsü kaybolmamalı: nişan açık kalır, kilit bitince kendiliğinden atılır.
+        await Wait(1.5);
+        client.UseSkillAt("buz_kafesi", me.GlobalPosition.X + 3, me.GlobalPosition.Z);
+        for (int i = 0; i < 20 && pc.CooldownLeft("buz_kafesi") <= 0; i++) await Wait(0.05);
+        if (pc.CooldownLeft("buz_kafesi") <= 0) throw new Exception("buz kafesi atılmadı");
+        var yagmur = GameDB.Skill("alev_yagmuru");
+        pc.UseSkill(yagmur);
+        pc.UseSkill(yagmur);
+        if (pc.Aiming == null) throw new Exception("kilit sürerken nişan kapandı: atış boşa gitti");
+        for (int i = 0; i < 40 && pc.CooldownLeft("alev_yagmuru") <= 0; i++) await Wait(0.05);
+        GD.Print($"[OTO-TEST] kilit bitince atıldı: bekleme {pc.CooldownLeft("alev_yagmuru"):0.0} sn, nişan={(pc.Aiming != null)}");
+        if (pc.CooldownLeft("alev_yagmuru") <= 0 || pc.Aiming != null) throw new Exception("kilit bitince atılmadı");
     }
 
     /// --alan-efekt (büyücü, LEVEL=60): Meteor, Alev Yağmuru, Buz Kafesi sunucuya gerçekten atılır; sunucunun alan olayı
@@ -3720,6 +3735,7 @@ public partial class DevAutomation : Node
     /// --binekler: binekli karakterler (sunucusuz vitrin).
     async Task MountLineup()
     {
+        FxOmur.DevSinirsiz = true;   // sahne oyuncudan uzakta kurulur
         await Wait(0.5);
         GameUI.Instance.Visible = false;
         var stage = new Node3D { Name = "Vitrin", Position = new Vector3(0, 400, 0) };
@@ -3732,6 +3748,10 @@ public partial class DevAutomation : Node
         });
         var riders = new[] { (CharacterClass.ClassWarrior, Faction.First, "at"), (CharacterClass.ClassMage, Faction.Second, "kartal"),
                              (CharacterClass.ClassRogue, Faction.Second, "at"), (CharacterClass.ClassPriest, Faction.First, "kartal") };
+        var veri = new Mmo.Net.Proto.GameData();
+        veri.Items.Add(new Mmo.Net.Proto.ItemDef { Id = "deneme_yayi", Type = "silah", WeaponKind = "yay", Model = "yay_valor", Color = "#d4a017" });
+        veri.Items.Add(new Mmo.Net.Proto.ItemDef { Id = "deneme_topuzu", Type = "silah", WeaponKind = "topuz", Model = "topuz", Color = "#d4a017" });
+        GameDB.Onizleme = veri;
         var views = new System.Collections.Generic.List<CharacterView>();
         for (int i = 0; i < riders.Length; i++)
         {
@@ -3740,6 +3760,7 @@ public partial class DevAutomation : Node
             stage.AddChild(v);
             v.Position = new Vector3(-6f + i * 4f, 0, 0);
             v.Setup(cls, race);
+            v.SetWeapon(new[] { "", "", "deneme_yayi", "deneme_topuzu" }[i]);
             v.SetMount(mount);
             views.Add(v);
         }
@@ -3784,9 +3805,28 @@ public partial class DevAutomation : Node
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
         await Shot("binek_arkadan");
+        // Dörtnalda yakından: her binici önden-yandan ve arkadan (dizgin eli, eğilme, silahın yeri, toz).
+        for (int i = 0; i < views.Count; i++)
+            foreach (var (yer, ad) in new[] { (new Vector3(2.6f, 2.5f, 3.4f), "on"), (new Vector3(-3.4f, 2.6f, -2.6f), "arka") })
+            {
+                for (int f = 0; f < 25; f++)
+                {
+                    float dt = (float)GetProcessDeltaTime();
+                    foreach (var v in views) v.Position += new Vector3(9.6f * Mathf.Max(dt, 0.016f), 0, 0);
+                    cam.Position = views[i].Position + yer;
+                    cam.LookAt(stage.ToGlobal(views[i].Position + new Vector3(0, 1.7f, 0)));
+                    await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                }
+                await Shot($"dortnala_{i}_{ad}");
+            }
         foreach (var v in views) v.SetMount(null);
         await Wait(0.5);
         await Shot("binekten_indi");
+        cam.Position = views[0].Position + new Vector3(4.5f, 2.6f, 3f);
+        cam.LookAt(stage.ToGlobal(views[0].Position + new Vector3(0, 1.2f, 0)));
+        views[0].SetMount("at");
+        await Wait(0.25);
+        await Shot("binis_efekti");
         GetTree().Quit();
     }
 
@@ -5695,7 +5735,7 @@ public partial class DevAutomation : Node
         Bak(ElementFx.OzelVurus(stage, "arkadan_vurus", kisiler[1], boy, false), "Arkadan Vuruş özel efekt");
         Bak(ElementFx.OzelVurus(stage, "golge_vurusu", kisiler[2], boy, true), "Gölge Vuruşu özel efekt");
         Bak(!ElementFx.OzelVurus(stage, "yarma", kisiler[2], boy, false), "Yarma özel değil (ışıltı)");
-        ElementFx.TozBulutu(kisiler[3], boy);
+        ElementFx.TozBulutu(kisiler[3].GetParent(), kisiler[3].GlobalPosition + new Vector3(0, boy * 0.85f, 0), boy);
         ElementFx.YerSarsintisi(stage, kisiler[4].GlobalPosition, 5f);
         await Wait(0.1);
         await Shot("ozel_1");

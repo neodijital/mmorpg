@@ -170,6 +170,12 @@ public partial class ActionBarEditor : Control
         foreach (var s in Slots) s.Highlight = on;
     }
 
+    public override void _Notification(int what)
+    {
+        // Sürüklerken arka plana geçildi: parmağın kalktığı bildirilmeyebilir, o zaman yeni dokunuşlar yok sayılırdı.
+        if (what == NotificationApplicationPaused || what == NotificationApplicationFocusOut) CancelDrag();
+    }
+
     void CancelDrag()
     {
         _pressTouch = -1;

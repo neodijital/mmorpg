@@ -32,7 +32,7 @@ public static partial class ElementFx
         switch (CharacterView.DuelloEsi(sk.Id))
         {
             case "yer_sarsintisi": YerSarsintisi(parent, ayak, r); break;
-            case "kor_eden_toz": if (h != null) TozBulutu(h, hboy); break;
+            case "kor_eden_toz": if (h != null) TozAt(parent, k, boy, h, hboy); break;
             case "yarma": Savurma(k, boy * 0.52f, r, renk); break;
             case "savas_narasi": Nara(parent, k, ayak, boy, r); break;
             case "demir_irade": DemirIrade(k, boy); break;

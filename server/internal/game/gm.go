@@ -24,10 +24,12 @@ var trFolder = strings.NewReplacer(
 
 func trFold(s string) string { return strings.ToLower(trFolder.Replace(s)) }
 
+// isGMName: yalnız büyük/küçük harf farkı yok sayılır. Karakter adları da veritabanında böyle tektir (lower(name));
+// Türkçe harfler sadeleştirilseydi (trFold) "Yavüz" adını alan herkes GM olurdu.
 func (w *World) isGMName(name string) bool {
-	n := trFold(name)
+	n := strings.ToLower(name)
 	for _, g := range w.data.Genel.GM.Karakterler {
-		if trFold(g) == n {
+		if strings.ToLower(g) == n {
 			return true
 		}
 	}

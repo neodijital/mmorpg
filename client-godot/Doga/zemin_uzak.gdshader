@@ -1,5 +1,5 @@
 // Bölge zemininin uzak parçaları (Terrain.cs → ZeminUzak, 300 m'den ötesi): zemin.gdshader ile aynı maskeler ve renkler, ama
-// dokuların yalnız en küçük kademesi (tek ortalama renk) okunur; kabartma, su kıpırtısı ve lav ayrıntısı yok. O uzaklıkta
+// dokuların yalnız en küçük kademesi (tek ortalama renk) okunur (yamaç kayası iri ölçekte ve gerçek dokusuyla: dağlar düz boya gibi durmasın); kabartma, su kıpırtısı ve lav ayrıntısı yok. O uzaklıkta
 // doku deseni zaten bir pikselin altında: görüntü aynı kalır, telefon uzak dağlar için çok daha az iş yapar.
 shader_type spatial;
 render_mode diffuse_lambert, specular_disabled;
@@ -8,6 +8,7 @@ render_mode diffuse_lambert, specular_disabled;
 
 #define ZTEX(s, uv) textureLod(s, uv, 7.0)
 #define NTEX(s, uv) texture(s, uv)
+#define KTEX(s, uv) texture(s, uv)
 #include "res://Doga/zemin_ortak.gdshaderinc"
 
 varying vec2 wpos;
@@ -22,7 +23,7 @@ void vertex() {
 }
 
 void fragment() {
-	ZeminOrnek z = zemin_ornek(wpos, wy, wnorm);
+	ZeminOrnek z = zemin_ornek(wpos, wy, wnorm, 1000.0);
 	ALBEDO = stil_renk(z.col) * mix(1.0, 0.45 + 0.55 * COLOR.r, z.m_kaya);
 	ALBEDO = cimen_boya(ALBEDO, (1.0 - 0.6 * z.m_b) * (1.0 - z.m_kaya) * (1.0 - z.m_su) * (1.0 - z.m_yol) * (1.0 - z.m_meydan), z.n_mid, z.n_small, 1000.0);
 	ROUGHNESS = 1.0;
