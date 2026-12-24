@@ -30,12 +30,25 @@ public partial class DevAutomation
         // Takılan kareler: 50 ms'yi aşanlar ve en uzunu.
         int takilan = 0;
         double enUzun = 0, onceki = Time.GetTicksUsec() / 1000.0;
+        // Uzun karede ağaca giren düğümler ve çöp toplama: takılmanın nedeni buradan görülür.
+        var giren = new System.Collections.Generic.List<string>();
+        GetTree().NodeAdded += n => { if (giren.Count < 400) giren.Add(n.GetType().Name + ":" + n.Name); };
+        bool olcum = false;
+        int cop = GC.CollectionCount(0), cop2 = GC.CollectionCount(2);
         GetTree().ProcessFrame += () =>
         {
             double t = Time.GetTicksUsec() / 1000.0, d = t - onceki;
             onceki = t;
-            if (d > 50) { takilan++; GD.Print($"[OTO-TEST] uzun kare {d:0} ms"); }
-            enUzun = Mathf.Max(enUzun, d);
+            int c0 = GC.CollectionCount(0), c2 = GC.CollectionCount(2);
+            if (d > 50 && !olcum)   // dakikalık bellek ölçümünün zorla çöp toplaması sayılmaz
+            {
+                takilan++;
+                GD.Print($"[OTO-TEST] uzun kare {d:0} ms (process {Performance.GetMonitor(Performance.Monitor.TimeProcess) * 1000:0}, çöp {c0 - cop}/{c2 - cop2}), yeni {giren.Count} düğüm: {string.Join(" ", giren.GetRange(0, Math.Min(giren.Count, 14)))}");
+            }
+            (cop, cop2) = (c0, c2);
+            giren.Clear();
+            if (!olcum) enUzun = Mathf.Max(enUzun, d);
+            olcum = false;
         };
         void Yaz(string s) => GD.Print($"[OTO-TEST] {Saat() - t0,5:0} sn  {(Engine.GetProcessFrames() - kare0) / Mathf.Max(1, Saat() - t0):0} fps  sv {client.Me.Level}  {s}");
         // Bağlantı durumu değişince yazılır (kopma, oyuna dönüş, giriş ekranı).
@@ -48,6 +61,7 @@ public partial class DevAutomation
         {
             if (Saat() - sonOlcum < 60) return;
             sonOlcum = Saat();
+            olcum = true;
             double M(Performance.Monitor m) => Performance.GetMonitor(m);
             Yaz($"bellek: motor {M(Performance.Monitor.MemoryStatic) / 1048576:0} MB, C# {GC.GetTotalMemory(true) / 1048576.0:0} MB, nesne {M(Performance.Monitor.ObjectCount):0}, " +
                 $"kaynak {M(Performance.Monitor.ObjectResourceCount):0}, düğüm {M(Performance.Monitor.ObjectNodeCount):0}, sahipsiz {M(Performance.Monitor.ObjectOrphanNodeCount):0}");

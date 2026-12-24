@@ -38,9 +38,34 @@ public partial class DevAutomation
             foreach (var k in DoluCanta) { client.SendChat(ChatChannel.ChatLocal, k); await Wait(0.75); }
             await Wait(0.5);
         }
+        // --acilis: resim çekilmez; her pencerenin ilk ve ikinci açılışındaki en uzun kare yazılır (yazılımsal çizicide değil, başsız ölç).
+        bool olc = Array.IndexOf(args, "--acilis") >= 0;
+        async Task<double> AcilisSuresi(Action ac)
+        {
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            double onceki = Time.GetTicksUsec() / 1000.0, en = 0;
+            ac();
+            for (int i = 0; i < 40; i++)
+            {
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                double t = Time.GetTicksUsec() / 1000.0;
+                (en, onceki) = (Math.Max(en, t - onceki), t);
+            }
+            return en;
+        }
         async Task Bak(string ad, Action ac, Control kok, Action kapat = null)
         {
             if (bolum != null && Array.IndexOf(bolum, ad) < 0) return;
+            if (olc)
+            {
+                double ilk = await AcilisSuresi(ac);
+                (kapat ?? (() => (kok as GameWindow)?.Close()))();
+                await Wait(0.3);
+                GD.Print($"[OTO-TEST] açılış {ad}: ilk {ilk:0} ms, ikinci {await AcilisSuresi(ac):0} ms");
+                (kapat ?? (() => (kok as GameWindow)?.Close()))();
+                await Wait(0.3);
+                return;
+            }
             ac();
             await Wait(0.7);
             await Shot(ad);
