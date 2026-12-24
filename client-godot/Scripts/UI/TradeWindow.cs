@@ -11,72 +11,19 @@ using Godot;
 using Mmo.Net;
 using Mmo.Net.Proto;
 
-public partial class TradeInvitePanel : PanelContainer
+public partial class TradeInvitePanel : DavetPaneli
 {
-    Label _text, _timer;
-    TradeInvite _inv;
-    GameClient Client => NetworkManager.Instance.Client;
+    string _kim;
 
-    public TradeInvitePanel()
-    {
-        var sb = UiTheme.Box(new Color(0.12f, 0.10f, 0.05f, 0.97f), 30);
-        sb.BorderColor = UiTheme.Accent;
-        sb.SetBorderWidthAll(4);
-        sb.SetCornerRadiusAll(16);
-        AddThemeStyleboxOverride("panel", sb);
-        var v = new VBoxContainer();
-        v.AddThemeConstantOverride("separation", 14);
-        AddChild(v);
-        UiKit.Label(v, "TAKAS İSTEĞİ", UiTheme.FontSmall, UiTheme.TextDim, HorizontalAlignment.Center);
-        _text = UiKit.Label(v, "", UiTheme.FontNormal, UiTheme.Text, HorizontalAlignment.Center);
-        _text.CustomMinimumSize = new Vector2(760, 0);
-        UiKit.Label(v, "İkiniz de eşya ve Gold koyup kabul edince takas olur.",
-            UiTheme.FontSmall - 2, UiTheme.TextDim, HorizontalAlignment.Center);
-        _timer = UiKit.Label(v, "", UiTheme.FontSmall, UiTheme.Text, HorizontalAlignment.Center);
-        var h = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
-        h.AddThemeConstantOverride("separation", 30);
-        v.AddChild(h);
-        var yes = UiKit.Button(h, "Kabul Et", () => Reply(true), new Color(0.2f, 0.5f, 0.25f), UiTheme.FontNormal, 90);
-        yes.CustomMinimumSize = new Vector2(280, 90);
-        var no = UiKit.Button(h, "Reddet", () => Reply(false), UiTheme.Danger, UiTheme.FontNormal, 90);
-        no.CustomMinimumSize = new Vector2(280, 90);
-        Visible = false;
-    }
+    public TradeInvitePanel() : base("takas", "Takas İsteği", UiTheme.Accent, "İkiniz de eşya ve Gold koyup kabul edince takas olur.") { }
 
     public void Show(TradeInvite inv)
     {
-        _inv = inv;
-        _text.Text = $"{inv.FromName} seninle takas yapmak istiyor.";
-        Visible = true;
-        MoveToFront();
-        UpdateTimer();
+        _kim = inv.FromName;
+        Goster($"{inv.FromName} seninle takas yapmak istiyor.", inv.ExpiresMs);
     }
 
-    public void Reply(bool accept)
-    {
-        if (_inv == null) return;
-        Client.TradeReply(_inv.FromName, accept);
-        _inv = null;
-        Visible = false;
-    }
-
-    void UpdateTimer()
-    {
-        if (_inv == null) return;
-        long left = (_inv.ExpiresMs - SunucuSaati.SimdiMs) / 1000;
-        if (left <= 0)
-        {
-            _inv = null;
-            Visible = false;
-            return;
-        }
-        _timer.Text = $"Cevap için {left} saniye";
-    }
-
-    public override void _Process(double delta)
-    {
-        if (Visible) UpdateTimer();
-    }
+    protected override void Cevapla(bool kabul) => NetworkManager.Instance.Client.TradeReply(_kim, kabul);
 }
 
 public partial class TradeWindow : GameWindow

@@ -40,10 +40,14 @@ public partial class Kutlama : Control
         AddChild(_serit);
         UiKit.Corner(_serit, 0.5f, 0f, new Vector2(0, 205), new Vector2(1100, 150));
         // Yanlara doğru sönen koyu zemin ve altında altın çizgi.
+        // Büyük duyuruda (seviye, bölüm sonu) yazının arkasında yayılan altın ışık.
+        _isik = new Control { MouseFilter = MouseFilterEnum.Ignore, Visible = false, Material = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Add } };
+        _isik.Draw += IsikCiz;
+        _serit.AddChild(_isik);
         _serit.AddChild(Gecis(new Color(0, 0, 0, 0.62f), 0, 150));
         _cizgi = Gecis(HudArt.Gold, 146, 4);
         _serit.AddChild(_cizgi);
-        _baslik = UiKit.Label(_serit, "", 60, HudArt.Gold, HorizontalAlignment.Center);
+        _baslik = UiKit.Baslik(UiKit.Label(_serit, "", 60, HudArt.Gold, HorizontalAlignment.Center));
         _alt = UiKit.Label(_serit, "", UiTheme.FontNormal - 2, UiTheme.Text, HorizontalAlignment.Center);
         foreach (var l in new[] { _baslik, _alt })
         {
@@ -64,7 +68,31 @@ public partial class Kutlama : Control
         o.CanAzaldi += Tehlike;
     }
 
+    /// Kenarı yumuşakça sıfıra inen ışık lekesi.
+    static readonly GradientTexture2D Hale = new()
+    {
+        Gradient = new Gradient { Offsets = new[] { 0f, 0.45f, 1f }, Colors = new[] { Colors.White, new Color(1, 1, 1, 0.3f), new Color(1, 1, 1, 0) } },
+        Fill = GradientTexture2D.FillEnum.Radial, FillFrom = new Vector2(0.5f, 0.5f), FillTo = new Vector2(1f, 0.5f), Width = 128, Height = 128,
+    };
+
     TextureRect _cizgi;
+    Control _isik;
+
+    /// Ortadan yayılan altın ışık ve yavaşça dönen ışınlar.
+    void IsikCiz()
+    {
+        var c = new Vector2(550, 60);
+        float ac = 1 - Mathf.Pow(1 - Mathf.Min(1, _t / 0.7f), 3);
+        float r = 340 * ac;
+        _isik.DrawTextureRect(Hale, new Rect2(c.X - r, c.Y - r, 2 * r, 2 * r), false, new Color(1f, 0.72f, 0.25f, 0.5f));
+        for (int i = 0; i < 14; i++)
+        {
+            float a = Mathf.Tau * i / 14 + _t * 0.22f, en = i % 2 == 0 ? 0.075f : 0.045f, boy = (i % 2 == 0 ? 360 : 280) * ac;
+            var renk = new Color(1f, 0.8f, 0.4f, 0.2f);
+            _isik.DrawPolygon(new[] { c, c + Vector2.FromAngle(a - en) * boy, c + Vector2.FromAngle(a + en) * boy },
+                new[] { renk, new Color(renk, 0), new Color(renk, 0) });
+        }
+    }
 
     static TextureRect Gecis(Color c, float y, float boy)
     {
@@ -93,7 +121,7 @@ public partial class Kutlama : Control
 
     static readonly System.Globalization.CultureInfo Tr = new("tr-TR");
 
-    void Seviye(int seviye, List<SkillDef> acilan)
+    public void Seviye(int seviye, List<SkillDef> acilan)
     {
         var alt = new List<string>();
         foreach (var sk in acilan) alt.Add("Yeni skill: " + sk.Name);
@@ -156,13 +184,15 @@ public partial class Kutlama : Control
             _t = 0;
             _baslik.Text = _acik.Baslik;
             _alt.Text = _acik.Alt;
-            _baslik.AddThemeFontSizeOverride("font_size", _acik.Buyuk ? 62 : 44);
+            _baslik.AddThemeFontSizeOverride("font_size", _acik.Buyuk ? 72 : 46);
             _baslik.AddThemeColorOverride("font_color", _acik.Renk);
             _baslik.OffsetBottom = _acik.Alt == "" ? 146 : 88;
             _serit.PivotOffset = new Vector2(550, 75);
+            _isik.Visible = _acik.Buyuk;
             _serit.Visible = true;
         }
         _t += dt;
+        if (_isik.Visible) _isik.QueueRedraw();
         float son = _acik.Sure;
         // Sırada bekleyen varsa biraz çabuk geç.
         if (_sira.Count > 0) son *= 0.7f;

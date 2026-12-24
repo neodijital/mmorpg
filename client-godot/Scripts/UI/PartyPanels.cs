@@ -11,81 +11,30 @@ using Godot;
 using Mmo.Net;
 using Mmo.Net.Proto;
 
-public partial class PartyInvitePanel : PanelContainer
+public partial class PartyInvitePanel : DavetPaneli
 {
-    Label _text, _timer;
-    PartyInvite _inv;
-    GameClient Client => NetworkManager.Instance.Client;
+    string _kim;
 
-    public PartyInvitePanel()
-    {
-        var sb = UiTheme.Box(new Color(0.07f, 0.12f, 0.16f, 0.97f), 30);
-        sb.BorderColor = new Color(0.45f, 0.8f, 1f);
-        sb.SetBorderWidthAll(4);
-        sb.SetCornerRadiusAll(16);
-        AddThemeStyleboxOverride("panel", sb);
-        var v = new VBoxContainer();
-        v.AddThemeConstantOverride("separation", 14);
-        AddChild(v);
-        UiKit.Label(v, "PARTİ DAVETİ", UiTheme.FontSmall, UiTheme.TextDim, HorizontalAlignment.Center);
-        _text = UiKit.Label(v, "", UiTheme.FontNormal, UiTheme.Text, HorizontalAlignment.Center);
-        _text.CustomMinimumSize = new Vector2(760, 0);
-        UiKit.Label(v, "Partide ganimet sırayla üyelerin çantasına düşer; XP ve Gold yakındakilere bölünür.",
-            UiTheme.FontSmall - 2, UiTheme.TextDim, HorizontalAlignment.Center);
-        _timer = UiKit.Label(v, "", UiTheme.FontSmall, UiTheme.Text, HorizontalAlignment.Center);
-        var h = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
-        h.AddThemeConstantOverride("separation", 30);
-        v.AddChild(h);
-        var yes = UiKit.Button(h, "Kabul Et", () => Reply(true), new Color(0.2f, 0.5f, 0.25f), UiTheme.FontNormal, 90);
-        yes.CustomMinimumSize = new Vector2(280, 90);
-        var no = UiKit.Button(h, "Reddet", () => Reply(false), UiTheme.Danger, UiTheme.FontNormal, 90);
-        no.CustomMinimumSize = new Vector2(280, 90);
-        Visible = false;
-    }
+    public PartyInvitePanel() : base("parti", "Parti Daveti", new Color(0.5f, 0.82f, 1f), "Ganimet sırayla üyelerin çantasına düşer; XP ve Gold yakındakilere bölünür.") { }
 
     public void Show(PartyInvite inv)
     {
-        _inv = inv;
-        _text.Text = inv.Members > 1
+        _kim = inv.FromName;
+        Goster(inv.Members > 1
             ? $"{inv.FromName} seni partisine çağırıyor ({inv.Members}/{PartyFrame.MaxMembers} kişi)."
-            : $"{inv.FromName} seninle parti kurmak istiyor.";
-        Visible = true;
-        MoveToFront();
-        UpdateTimer();
+            : $"{inv.FromName} seninle parti kurmak istiyor.", inv.ExpiresMs);
     }
 
-    public void Reply(bool accept)
-    {
-        if (_inv == null) return;
-        Client.ReplyParty(_inv.FromName, accept);
-        _inv = null;
-        Visible = false;
-    }
-
-    void UpdateTimer()
-    {
-        if (_inv == null) return;
-        long left = (_inv.ExpiresMs - SunucuSaati.SimdiMs) / 1000;
-        if (left <= 0)
-        {
-            _inv = null;
-            Visible = false;
-            return;
-        }
-        _timer.Text = $"Cevap için {left} saniye";
-    }
-
-    public override void _Process(double delta)
-    {
-        if (Visible) UpdateTimer();
-    }
+    protected override void Cevapla(bool kabul) => NetworkManager.Instance.Client.ReplyParty(_kim, kabul);
 }
 
 /// HUD'daki parti listesi (partide değilsen görünmez).
 public partial class PartyFrame : VBoxContainer
 {
     public static int MaxMembers = 8;
-    public const float RowHeight = 48;
+    /// Satır boyu: beş kişiye kadar rahat okunur; kalabalık partide liste skill yuvalarına inmesin diye sıkışır.
+    public const float RowHeight = 60, SikRowHeight = 48;
+    public const int GenisSinir = 5;
     readonly List<PartyRow> _rows = new List<PartyRow>();
     GameClient Client => NetworkManager.Instance.Client;
 
@@ -113,6 +62,7 @@ public partial class PartyFrame : VBoxContainer
         for (int i = 0; i < _rows.Count; i++)
         {
             _rows[i].Visible = i < n;
+            _rows[i].CustomMinimumSize = new Vector2(PartyRow.Width, n <= GenisSinir ? RowHeight : SikRowHeight);
             if (i < n) _rows[i].Set(st.Members[i], st.Members[i].EntityId == me, st.ShareRange);
         }
     }
@@ -138,7 +88,7 @@ public partial class PartyFrame : VBoxContainer
 /// Parti listesindeki bir üye: sınıf renginde şerit, ad ve seviye, HP ve MP çubukları.
 public partial class PartyRow : Button
 {
-    public const float Width = 290;
+    public const float Width = 310;
     public PartyMember Member { get; private set; }
     bool _me;
     float _range;
@@ -184,17 +134,20 @@ public partial class PartyRow : Button
 
         bool off = !m.Online, dead = m.Dead, far = Far();
         float dim = off || dead ? 0.5f : 1f;
+        bool sik = CustomMinimumSize.Y < PartyFrame.RowHeight;
+        float y1 = sik ? 20 : 25;
+        int fs = sik ? 20 : 23;
         var font = UiYazi.Kalin;
         string name = (m.Leader ? "★ " : "") + m.Name;
         string lvl = $"Sv {m.Level}";
         var nameCol = new Color(m.Leader ? HudArt.Gold : Colors.White, dim);
         // Adın başında sınıf simgesi (balta savaşçı, bıçak çevik, şapka büyücü, şifa sağlıkçı).
-        Simge.SinifRozeti(this, m.Class, new Vector2(26, 13), 20, dim);
-        DrawStringOutline(font, new Vector2(40, 20), name, HorizontalAlignment.Left, Size.X - 132, 18, 4, new Color(0, 0, 0, 0.8f));
-        DrawString(font, new Vector2(40, 20), name, HorizontalAlignment.Left, Size.X - 132, 18, nameCol);
-        string status = off ? "bağlantı yok" : dead ? "ölü" : far ? "uzakta" : lvl;
+        Simge.SinifRozeti(this, m.Class, new Vector2(28, sik ? 13 : 17), sik ? 21 : 25, dim);
+        DrawStringOutline(font, new Vector2(46, y1), name, HorizontalAlignment.Left, Size.X - 146, fs, 4, new Color(0, 0, 0, 0.8f));
+        DrawString(font, new Vector2(46, y1), name, HorizontalAlignment.Left, Size.X - 146, fs, nameCol);
+        string status = off ? "koptu" : dead ? "ölü" : far ? "uzakta" : lvl;
         var stCol = off || dead ? UiTheme.Error : far ? new Color(0.9f, 0.75f, 0.4f) : UiTheme.TextDim;
-        DrawString(font, new Vector2(Size.X - 104, 20), status, HorizontalAlignment.Right, 92, 16, stCol);
+        DrawString(font, new Vector2(Size.X - 112, y1 - 1), status, HorizontalAlignment.Right, 98, fs - 3, stCol);
         if (m.NextLoot)
         {
             // Sıradaki ganimet bu üyeye düşecek.
@@ -206,10 +159,10 @@ public partial class PartyRow : Button
         float bx = 18, bw = Size.X - 28;
         float hp = m.MaxHp > 0 ? Mathf.Clamp((float)m.Hp / m.MaxHp, 0, 1) : 0;
         float mp = m.MaxMp > 0 ? Mathf.Clamp((float)m.Mp / m.MaxMp, 0, 1) : 0;
-        var hpR = new Rect2(bx, 26, bw, 11);
+        var hpR = new Rect2(bx, sik ? 26 : 33, bw, sik ? 11 : 14);
         DrawRect(hpR, new Color(0, 0, 0, 0.6f));
         if (hp > 0) DrawRect(new Rect2(hpR.Position, new Vector2(bw * hp, hpR.Size.Y)), new Color(0.82f, 0.16f, 0.14f, dim));
-        var mpR = new Rect2(bx, 39, bw, 5);
+        var mpR = new Rect2(bx, sik ? 39 : 49, bw, sik ? 5 : 6);
         DrawRect(mpR, new Color(0, 0, 0, 0.6f));
         if (mp > 0) DrawRect(new Rect2(mpR.Position, new Vector2(bw * mp, mpR.Size.Y)), new Color(0.2f, 0.42f, 0.92f, dim));
     }
