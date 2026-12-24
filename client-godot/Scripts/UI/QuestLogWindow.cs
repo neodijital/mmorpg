@@ -64,6 +64,13 @@ public partial class QuestLogWindow : GameWindow
         Open();
     }
 
+    /// Günlük Görevler sekmesiyle aç.
+    public void OpenDaily()
+    {
+        _daily = true;
+        Open();
+    }
+
     public override void Refresh()
     {
         if (!Visible) return;
@@ -136,29 +143,11 @@ public partial class QuestLogWindow : GameWindow
         var mon = GameDB.Monster(q.MonsterId);
         string monster = mon?.Name ?? q.MonsterId;
         string where = WhereText(q.MonsterId);
-        int left = Math.Max(0, q.Need - q.Have);
-        string goal = $"{monster} kes: {q.Have}/{q.Need}";
-        if (!q.Claimed && left > 0) goal += $"  ·  {left} tane kaldı";
-        UiKit.Label(v, goal, UiTheme.FontSmall + 2, isReady || q.Claimed ? Done : UiTheme.Text);
-        if (where != "" && !q.Claimed && left > 0)
-            UiKit.Label(v, where, UiTheme.FontSmall - 4, UiTheme.TextDim);
+        HedefSatiri(v, $"{monster} kes: {q.Have}/{q.Need}", isReady || q.Claimed ? "" : where, isReady || q.Claimed ? Done : UiTheme.Text);
 
         v.AddChild(Bar(q.Need > 0 ? (float)q.Have / q.Need : 1f, q.Claimed ? Done : isReady ? Ready : UiTheme.Accent));
 
-        // Ödül.
-        var txt = new RichTextLabel
-        {
-            BbcodeEnabled = true, FitContent = true, ScrollActive = false, MouseFilter = MouseFilterEnum.Ignore,
-            SizeFlagsHorizontal = SizeFlags.ExpandFill,
-        };
-        txt.AddThemeFontSizeOverride("normal_font_size", UiTheme.FontSmall - 2);
-        string reward = "";
-        if (q.RewardGold > 0) reward += $"[color=#e0a838]{q.RewardGold} Gold[/color]";
-        if (q.RewardXp > 0) reward += (reward != "" ? " · " : "") + $"{q.RewardXp} XP";
-        foreach (var it in q.RewardItems)
-            reward += (reward != "" ? " · " : "") + GameDB.ColoredName(it.ItemId) + (it.Count > 1 ? $" x{it.Count}" : "");
-        txt.Text = $"[color=#a0a4ad]Ödül:[/color] {reward}";
-        v.AddChild(txt);
+        OdulSeridi.Yap(v, q.RewardGold, q.RewardXp, OdulSeridi.Esyalar(q));
 
         // Sağda: Kâhya'nın yanındaysan teslim et, değilsen nereye gideceğini söyle.
         if (isReady)
@@ -178,6 +167,20 @@ public partial class QuestLogWindow : GameWindow
             GitButonu(row, "Git", () => OtoYuruyus.Instance?.CanavaraGit(canavar, 0, id));
         }
         return card;
+    }
+
+    /// Solda hedef, sağda nerede olduğu (tek satır; sığmayan yer adı "…" ile kısalır).
+    static void HedefSatiri(Node v, string hedef, string nerede, Color renk)
+    {
+        var h = UiKit.Add(v, new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore });
+        h.AddThemeConstantOverride("separation", 20);
+        UiKit.Label(h, hedef, UiTheme.FontSmall + 2, renk).AutowrapMode = TextServer.AutowrapMode.Off;
+        if (nerede == "") return;
+        var y = UiKit.Label(h, nerede, UiTheme.FontSmall - 2, UiTheme.TextDim, HorizontalAlignment.Right);
+        y.AutowrapMode = TextServer.AutowrapMode.Off;
+        y.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+        y.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        y.SizeFlagsVertical = SizeFlags.ShrinkCenter;
     }
 
     /// Kartın sağındaki "Git": pencereyi kapatıp karakteri hedefe yürütür.
@@ -245,8 +248,7 @@ public partial class QuestLogWindow : GameWindow
             _reset.Text = "";
             return;
         }
-        _summary.Text = $"Her haritanın tek seferlik görevleri · {open} sürüyor · {locked} kilitli · {done} bölüm bitti\n" +
-                        "Görev bitince ödülü hemen verilir, Kâhya'ya gitmen gerekmez.";
+        _summary.Text = $"{open} görev sürüyor · {locked} kilitli · {done} bölüm bitti. Ödül görev bitince hemen verilir.";
         // Önce açık görevler, sonra kilitliler (seviyeye göre), en sonda biten bölümler.
         foreach (var q in st.MapQuests) if (IsOpen(q, level)) _list.AddChild(MapQuestCard(q, level));
         var lockedList = new List<MapQuestInfo>();
@@ -289,25 +291,11 @@ public partial class QuestLogWindow : GameWindow
         if (isLocked) return card; // kilitli görev kısa: bölüm, ad ve açılacağı seviye
         if (q.Description != "") UiKit.Label(v, q.Description, UiTheme.FontSmall - 4, UiTheme.TextDim);
 
-        UiKit.Label(v, GoalText(q), UiTheme.FontSmall + 2, UiTheme.Text);
+        HedefSatiri(v, GoalText(q), q.MonsterId != "" ? WhereText(q.MonsterId) : "", UiTheme.Text);
         if (q.MonsterId != "")
-        {
-            string where = WhereText(q.MonsterId);
-            if (where != "") UiKit.Label(v, where, UiTheme.FontSmall - 4, UiTheme.TextDim);
             v.AddChild(Bar(q.Need > 0 ? (float)q.Have / q.Need : 0f, UiTheme.Accent));
-        }
 
-        var txt = new RichTextLabel
-        {
-            BbcodeEnabled = true, FitContent = true, ScrollActive = false, MouseFilter = MouseFilterEnum.Ignore,
-            SizeFlagsHorizontal = SizeFlags.ExpandFill,
-        };
-        txt.AddThemeFontSizeOverride("normal_font_size", UiTheme.FontSmall - 2);
-        var tr = new System.Globalization.CultureInfo("tr-TR");
-        string reward = q.RewardXp > 0 ? q.RewardXp.ToString("N0", tr) + " XP" : "";
-        if (q.RewardGold > 0) reward += (reward != "" ? " · " : "") + $"[color=#e0a838]{Gold(q.RewardGold)}[/color]";
-        txt.Text = $"[color=#a0a4ad]Ödül:[/color] {reward}";
-        v.AddChild(txt);
+        OdulSeridi.Yap(v, q.RewardGold, q.RewardXp);
         return card;
     }
 

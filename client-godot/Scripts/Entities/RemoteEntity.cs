@@ -119,7 +119,13 @@ public partial class RemoteEntity : Node3D
         // Ekran dışındaki varlığın animasyonu (iskelet, yürüme sallantısı, bayrak/sandık hareketi) durur;
         // ekrana girince kaldığı yerden sürer. Konum güncellemesi (bu düğüm) ve ad etiketi çalışmaya devam eder.
         _ekran = new VisibleOnScreenNotifier3D { Name = "Ekran" };
-        _ekran.ScreenExited += () => GorunusIsle(false);
+        // Oyuncu ekran dışına atılmış olabilir (Geri Sıçrama): gövdesi hâlâ ekranda kayıyordur, bitince dursun.
+        _ekran.ScreenExited += () =>
+        {
+            _ekranDisi = true;
+            if (View == null || !IsInsideTree()) { GorunusIsle(false); return; }
+            GetTree().CreateTimer(0.4).Timeout += () => { if (IsInstanceValid(this) && _ekranDisi) GorunusIsle(false); };
+        };
         _ekran.ScreenEntered += () => GorunusIsle(true);
         AddChild(_ekran);
     }

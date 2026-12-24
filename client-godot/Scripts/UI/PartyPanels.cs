@@ -248,18 +248,17 @@ public partial class PartyWindow : GameWindow
         string race = c != null ? GameTexts.FactionName(c.Faction) : "";
         float range = st?.ShareRange > 0 ? st.ShareRange : 60;
         bool inParty = Client.InParty;
-        _rules.Text = $"Sadece kendi ırkından ({race}) oyuncularla parti kurabilirsin, en fazla {PartyFrame.MaxMembers} kişi." +
-                      (!inParty ? "" : " Partinin kestiği canavarın ganimeti sandığa düşmez: eşyalar sırayla " +
-                      $"({range:0} m içindeki) üyelerin çantasına girer (◆ sıradaki üye). Çantası dolu olan atlanır. " +
-                      "XP ve Gold yakındaki üyelere bölünür, kalabalık parti biraz fazla XP alır.");
+        _rules.Text = !inParty
+            ? $"Yalnız kendi ırkından ({race}) oyuncularla, en fazla {PartyFrame.MaxMembers} kişi."
+            : $"Eşyalar {range:0} m içindeki üyelerin çantasına sırayla girer (◆ sıradaki), çantası dolu olan atlanır. " +
+              "XP ve Gold yakındakilere bölünür; kalabalık parti biraz fazla XP alır.";
         ClearChildren(_list);
         _leave.Visible = inParty;
         if (!inParty)
         {
             bool hired = Client.Hire?.Bots.Count > 0;
             _head.Text = hired ? "Kiralık üyelerinlesin" : "Partide değilsin";
-            if (!hired) UiKit.Label(_list, "Bir oyuncuyu davet et; kabul edince parti kurulur ve lider sen olursun. " +
-                               "Oyuncuya dokunup üstteki \"Partiye davet\" butonuyla da davet edebilirsin.",
+            if (!hired) UiKit.Label(_list, "Adını yaz ya da oyuncuya dokunup \"Partiye davet\" de. Kabul edince lider sen olursun.",
                 UiTheme.FontSmall, UiTheme.TextDim);
             HireSection(Client.Hire);
             return;
@@ -310,9 +309,8 @@ public partial class PartyWindow : GameWindow
         if (hi == null) return;
         UiKit.Label(_list, $"Kiralık üyeler {hi.Bots.Count}/{hi.Max}", UiTheme.FontNormal, UiTheme.Accent);
         UiKit.Label(_list, (hi.MaxLevel > 0 ? $"Seninle aynı seviyede gelir (en fazla {hi.MaxLevel})" : "Seninle aynı seviyede gelir") +
-                           ", seni takip eder ve yalnız sen Saldır'a basınca saldırır. " +
-                           "Bütün XP, Gold ve ganimet senin olur. Gerçek partiye, savaşa, PvP haritasına ve etkinliğe gelmezler. " +
-                           $"Ölen üye {hi.ReturnSeconds} saniye sonra döner.", UiTheme.FontSmall - 2, UiTheme.TextDim);
+                           ", sen saldırınca saldırır; XP, Gold ve ganimet hep senin. " +
+                           $"PvP haritasına, savaşa, etkinliğe gelmez. Ölen {hi.ReturnSeconds} saniye sonra döner.", UiTheme.FontSmall - 2, UiTheme.TextDim);
         if (hi.Away != "" && hi.Bots.Count > 0) UiKit.Label(_list, hi.Away, UiTheme.FontSmall, UiTheme.Error);
         foreach (var b in hi.Bots)
         {
