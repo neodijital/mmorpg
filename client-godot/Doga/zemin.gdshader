@@ -15,6 +15,7 @@ render_mode diffuse_lambert, specular_schlick_ggx;
 
 #define ZTEX(s, uv) texture(s, uv)
 #define NTEX(s, uv) texture(s, uv)
+#define KTEX(s, uv) texture(s, uv)
 #include "res://Doga/zemin_ortak.gdshaderinc"
 
 // Paketli dokular: rg = OpenGL yönlü normal (x, y), b = pürüzlülük (Nature.cs verir; yoksa varsayılan düz normal,
@@ -55,10 +56,11 @@ void vertex() {
 }
 
 void fragment() {
-	ZeminOrnek z = zemin_ornek(wpos, wy, wnorm);
+	float uzak = distance(vec3(wpos.x, wy, wpos.y), CAMERA_POSITION_WORLD);
+	ZeminOrnek z = zemin_ornek(wpos, wy, wnorm, uzak);
 	ALBEDO = stil_renk(z.col) * mix(1.0, 0.45 + 0.55 * COLOR.r, z.m_kaya);   // oluk dibi koyu (DagBicimi.cs)
 	ALBEDO = cimen_boya(ALBEDO, (1.0 - 0.6 * z.m_b) * (1.0 - z.m_kaya) * (1.0 - z.m_su) * (1.0 - z.m_yol) * (1.0 - z.m_meydan),
-		z.n_mid, z.n_small, distance(vec3(wpos.x, wy, wpos.y), CAMERA_POSITION_WORLD));
+		z.n_mid, z.n_small, uzak);
 	ROUGHNESS = z.rough;
 	SPECULAR = z.spec;
 	// Normal + pürüzlülük: yalnız Orta/Yüksek'te yakında (kN > 0). Katmanlar renkteki sırayla ve aynı ağırlıkla karışır
@@ -89,12 +91,17 @@ void fragment() {
 			// Kaya: baskın yansıtmanın normali (düzde üstten, dikte yandan; zemin_ortak'taki kaya rengiyle aynı uv).
 			vec2 uvSide = abs(wnorm.x) > abs(wnorm.z) ? vec2(wpos.y, wy) : vec2(wpos.x, wy);
 			bool side = kaya_yan(wnorm) > 0.5;
-			vec4 rt = texture(tex_rock_n, (side ? uvSide : wpos) / tile_rock);
+			vec4 rt = texture(tex_rock_n, ((side ? uvSide : wpos) + kaya_buk(z.n_mid, z.n_small)) / tile_rock);
 			vec3 rn = nrm_unpack(rt);
 			vec3 rN = side ? normalize(wnorm + (abs(wnorm.x) > abs(wnorm.z) ? vec3(0.0, rn.y, rn.x) : vec3(rn.x, rn.y, 0.0)) * k)
 			               : nrm_top(rn, wnorm, k);
 			N = mix(N, rN, z.m_kaya);
 			r = mix(r, rt.b, z.m_kaya);
+		}
+		// Kum/kül örtüsü: alttaki kabartı yumuşar, üstünde rüzgârın bıraktığı ince dalgalar (~45 cm, hesapla).
+		if (z.m_ortu > 0.02) {
+			float d = cos(dot(wpos, vec2(11.2, 8.4)) + z.n_small * 11.0) * 0.20 * kN;
+			N = mix(N, normalize(mix(wnorm, N, 0.45) + vec3(0.80 * d, 0.0, 0.60 * d)), z.m_ortu);
 		}
 		// Oyuk koyuluğu: kabartının güneşe değil göğe de kapalı kalan dik kenarları biraz koyulaşır (doku okumadan).
 		ALBEDO *= 1.0 - 0.38 * kN * smoothstep(0.10, 0.75, length(N - wnorm)) * (1.0 - z.m_su);
@@ -118,6 +125,10 @@ void fragment() {
 		NORMAL = normalize((VIEW_MATRIX * vec4(normalize(N), 0.0)).xyz);
 		r = mix(r, mix(rough_min, 1.0, r), 1.0 - z.m_su);   // su/lavın kendi pürüzlülüğü sıkıştırılmaz
 		ROUGHNESS = mix(z.rough, r, kN);
+	} else if (z.m_ortu > 0.02) {
+		// Düşük kademe (kabartma yok) ve uzak: kumun dalgası renkte hafif bir gölge olarak görünür.
+		float u = 1.0 - smoothstep(10.0, 34.0, distance(vec3(wpos.x, wy, wpos.y), CAMERA_POSITION_WORLD));
+		ALBEDO *= 1.0 + 0.09 * u * z.m_ortu * cos(dot(wpos, vec2(11.2, 8.4)) + z.n_small * 11.0);
 	}
 	// Islak yer (su kıyısı) ve su: gök yansır (motorun kendi yansıması, pürüzlülükten). Islaklık kabartıyı biraz düzler.
 	if (z.islak > 0.0) {
