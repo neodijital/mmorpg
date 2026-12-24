@@ -600,11 +600,12 @@ public partial class CharacterView : Node3D
     public void PlaySkill(string skillId)
     {
         if (_dead) return;
+        HareketSkill(skillId);
         string clip = null;
         // Normal saldırı oynayan skill animasyonunu kesmez (animasyon kilidi; yalnız hasar yazısı çıkar).
         if (string.IsNullOrEmpty(skillId) && Now < _skillUntil) return;
         var sk = string.IsNullOrEmpty(skillId) ? null : GameDB.Skill(skillId);
-        if (sk != null) clip = sk.Anim;
+        if (sk != null) clip = DuelloKlibi(sk.Id, Class, GameDB.IsBow(GameDB.Item(_weaponId))) ?? sk.Anim;
         else if (Class == CharacterClass.ClassRogue && GameDB.IsBow(GameDB.Item(_weaponId))) clip = "yay_atis";
         if (!string.IsNullOrEmpty(skillId)) _skillUntil = Now + GameDB.GlobalCooldown;
         if (!HasSkillClip(clip))
@@ -874,7 +875,9 @@ public partial class CharacterView : Node3D
         d.Y = 0;
         _lastPos = p;
         float instant = d.Length() / dt;
-        if (instant > 30f) { instant = 0; d = Vector3.Zero; _yuruyus?.Sifirla(); KosuSifirla(); } // ışınlanma/düzeltme
+        var sicrama = d;
+        if (instant > 30f) { instant = 0; d = Vector3.Zero; _yuruyus?.Sifirla(); KosuSifirla(); AtilmaBasla(sicrama); } // ışınlanma/düzeltme/atılma
+        AtilmaGuncelle(dt);
         _speed = Mathf.Lerp(_speed, instant, 1f - Mathf.Exp(-dt / GeriSuresi));   // görünen gövdenin hızı (Kosu.cs)
         if (_anim != null) KosuGuncelle(d, instant, dt);
 
