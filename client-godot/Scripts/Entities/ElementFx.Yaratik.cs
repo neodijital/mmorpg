@@ -1,4 +1,4 @@
-// Yaratık saldırılarının görünüşü (0.206.0): menzilli yaratık ok, ateş ya da büyü topu atar; vuruş mermi değince olur.
+// Yaratık saldırılarının görünüşü (0.207.0): menzilli yaratık ok, ateş ya da büyü topu atar; vuruş mermi değince olur.
 // Yakın dövüşen yaratığın vuruşunda oyuncularınki gibi küçük ışıltı, bossun vuruşunda ayrıca yere yayılan darbe.
 // Yalnız görseldir: hasar, menzil ve saldırı hızı sunucudadır (WorldView.ShowCombat çağırır).
 
