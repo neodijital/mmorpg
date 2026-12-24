@@ -30,6 +30,7 @@ void fragment() {
 		// Kamera → karakter çizgisine uzaklık; karakterin arkasındaki dallar etkilenmez.
 		vec2 yan = VERTEX.xy - oy.xy * VERTEX.z / min(oy.z, -0.1);
 		float seffaf = smoothstep(2.6, 1.4, length(yan)) * smoothstep(0.3, 1.0, VERTEX.z - oy.z);
+		seffaf = max(seffaf, smoothstep(4.0, 2.0, -VERTEX.z));   // kamera dalların içine girince
 		if (seffaf > 0.0 && fract(52.9829189 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715)))) < seffaf * 0.92) discard;
 	}
 	vec4 t = vec4(canli_doku(albedo_tex, UV), 1.0) * albedo_color;

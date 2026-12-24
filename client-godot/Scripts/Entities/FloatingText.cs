@@ -8,10 +8,11 @@ public partial class FloatingText : Node3D
     double _life;
     const double Duration = 1.1;
     const float Yuksel = 130f;   // ömrü boyunca yükselme (etiket pikseli: uzaklıktan bağımsız)
+    const float AdPayi = 46f;    // adın üstünden başlar
     uint _target;
     float _it, _itHedef;         // yeni gelen yazılar bunu bu kadar yukarı itti
     float Boy => 62f * _buyuk;   // satır yüksekliği
-    float Yer => _it + Yuksel * (float)(_life / Duration);
+    float Yer => AdPayi + _it + Yuksel * (float)(_life / Duration);
 
     // Ekran çözünürlüğünde çizilir (EkranYazisi.cs). Boyutlar "yazının pikseli": 0,0009 m, size ile büyür.
     EkranYazisi _yazi;
@@ -77,7 +78,7 @@ public partial class FloatingText : Node3D
             if (!Live.TryGetValue(target, out var list)) Live[target] = list = new();
             list.RemoveAll(x => !IsInstanceValid(x));
             // Yeniden eskiye: her yazı altındakinin üstüne sığacak kadar itilir. Hepsi aynı hızla yükseldiği için ara korunur.
-            float ust = t.Boy * 0.5f;
+            float ust = AdPayi + t.Boy * 0.5f;
             for (int i = list.Count - 1; i >= 0; i--)
             {
                 var x = list[i];
@@ -90,7 +91,7 @@ public partial class FloatingText : Node3D
         // Ekranda küçük rastgele yan kaydırma; yazının kendi pikseliyle, büyük yazıda size'a bölünür.
         t._kayma = new Vector2((float)GD.RandRange(-26, 26) / size, 0);
         t.GlobalPosition = pos;
-        t._yazi.Kaydir = 0;
+        t._yazi.Kaydir = AdPayi;
         t._yazi.Modulate = Colors.White;
         t._yazi.Scale = Vector2.One * t.Patlama();
         t._yazi.Yenile(true);
