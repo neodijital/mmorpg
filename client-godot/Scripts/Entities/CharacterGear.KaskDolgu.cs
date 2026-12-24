@@ -107,16 +107,26 @@ public partial class CharacterView
         return DolguCache[anahtar] = new BasDolgu { Anahtar = anahtar, Kaska = kaska, Orta = o, Ic = ic };
     }
 
+    /// Göz delikli kapalı kasklar: içerideki baş ve boyun gölgede çizilir.
+    static readonly HashSet<string> GolgeliKask = new HashSet<string>
+    {
+        "kask_dragonlord|ClassWarrior", "kask_titan|ClassWarrior", "kask_titan|ClassRogue", "kask_dragonlord|ClassRogue", "kask_valor|ClassRogue",
+    };
+    /// Koyu, hafif ten renginde gölge.
+    static readonly StandardMaterial3D KaskGolgesi = new StandardMaterial3D { AlbedoColor = new Color(0.075f, 0.05f, 0.04f), Roughness = 1f };
+
+    /// zirhli: tam zırh takılı, gövdeden yalnız baş ve boyun görünüyor.
     /// Gövdenin, başı kaskın içine sığdırılmış kopyası.
-    ArrayMesh BasDolgulu(ArrayMesh asil, Skin skin, BasDolgu dolgu)
+    ArrayMesh BasDolgulu(ArrayMesh asil, Skin skin, BasDolgu dolgu, bool zirhli)
     {
         if (asil == null || dolgu == null) return asil;
-        var anahtar = (asil.GetInstanceId(), dolgu.Anahtar);
+        var anahtar = (asil.GetInstanceId(), dolgu.Anahtar + (zirhli ? "|zirhli" : ""));
         if (DolguluCache.TryGetValue(anahtar, out var hazir)) return hazir;
         var (ad, _) = Baglar(skin);
         var geri = dolgu.Kaska.AffineInverse();
         var mesh = new ArrayMesh { BlendShapeMode = asil.BlendShapeMode };
         for (int b = 0; b < asil.GetBlendShapeCount(); b++) mesh.AddBlendShape(asil.GetBlendShapeName(b));
+        var golgeler = new List<(int, List<int>, Godot.Collections.Array, Godot.Collections.Array<Godot.Collections.Array>, Mesh.ArrayFormat)>();
         for (int s = 0; s < asil.GetSurfaceCount(); s++)
         {
             var arr = asil.SurfaceGetArrays(s);
@@ -139,8 +149,30 @@ public partial class CharacterView
             var sekil = new Godot.Collections.Array<Godot.Collections.Array>();
             foreach (var sh in asil.SurfaceGetBlendShapeArrays(s)) sekil.Add(sh);
             var bayrak = (Mesh.ArrayFormat)((long)asil.SurfaceGetFormat(s) & (long)Mesh.ArrayFormat.FlagUse8BoneWeights);
+            // Göz delikli kapalı kaskta giyenin gözü deliğe denk gelmez, delikte düz ten görünürdü: baş ve boyun gölgede kalır.
+            var golge = new List<int>();
+            if (kemik != null && GolgeliKask.Contains(dolgu.Anahtar[..dolgu.Anahtar.LastIndexOf('|')]))
+            {
+                bool Icte(int v) => kemik[v] >= 0 && kemik[v] < ad.Length && (ad[kemik[v]].Contains("head") || ad[kemik[v]].Contains("neck"));
+                var idx = arr[(int)Mesh.ArrayType.Index].AsInt32Array();
+                var kalan = new List<int>(idx.Length);
+                for (int i = 0; i + 2 < idx.Length; i += 3)
+                    {
+                    int say = (Icte(idx[i]) ? 1 : 0) + (Icte(idx[i + 1]) ? 1 : 0) + (Icte(idx[i + 2]) ? 1 : 0);
+                    (say >= (zirhli ? 1 : 3) ? golge : kalan).AddRange(new[] { idx[i], idx[i + 1], idx[i + 2] });
+                }
+                if (kalan.Count == 0) kalan.AddRange(new[] { 0, 0, 0 });   // yüzey sırası bozulmasın
+                arr[(int)Mesh.ArrayType.Index] = kalan.ToArray();
+            }
             mesh.AddSurfaceFromArrays(asil.SurfaceGetPrimitiveType(s), arr, sekil, null, bayrak);
-            mesh.SurfaceSetMaterial(s, asil.SurfaceGetMaterial(s));
+            mesh.SurfaceSetMaterial(mesh.GetSurfaceCount() - 1, asil.SurfaceGetMaterial(s));
+            if (golge.Count > 0) golgeler.Add((s, golge, arr, sekil, bayrak));
+        }
+        foreach (var (s, golge, arr, sekil, bayrak) in golgeler)
+        {
+            arr[(int)Mesh.ArrayType.Index] = golge.ToArray();
+            mesh.AddSurfaceFromArrays(asil.SurfaceGetPrimitiveType(s), arr, sekil, null, bayrak);
+            mesh.SurfaceSetMaterial(mesh.GetSurfaceCount() - 1, KaskGolgesi);
         }
         return DolguluCache[anahtar] = mesh;
     }
