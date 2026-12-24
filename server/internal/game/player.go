@@ -522,7 +522,7 @@ func (w *World) spendSkill(p *Player, sk *gamedata.Skill, now time.Time, target 
 	w.dismount(p, now)
 	if sk.MPYuzde > 0 {
 		// Azami MP'nin yüzdesi (mp_yuzde); küsurat birikir.
-		p.mpFrac += float64(p.dv.MaxMP) * sk.MPYuzde / 100
+		p.mpFrac += float64(p.dv.MaxMP) * sk.MPYuzde / 100 * w.comboMana(p, sk)
 		n := int32(p.mpFrac)
 		p.mpFrac -= float64(n)
 		p.MP = max(0, p.MP-n)
@@ -533,9 +533,10 @@ func (w *World) spendSkill(p *Player, sk *gamedata.Skill, now time.Time, target 
 	p.cooldowns[sk.Kod] = now.Add(cd)
 	lock := w.data.Genel.Dovus.OrtakBekleme
 	if sk.Ana {
-		lock = min(lock, sk.Bekleme) // ana skill yalnız kendi beklemesi kadar kilitler (Yavuz 20.12.2026: 0,2 sn)
+		lock = min(lock, sk.Bekleme) // ana skill yalnız kendi beklemesi kadar kilitler (Yavuz 24.12.2026: 1 sn, kilitle aynı)
 	}
 	p.gcdUntil = now.Add(time.Duration(lock * float64(time.Second)))
+	w.comboBasla(p, sk, now)
 	// Ana skill dışındaki her skill animasyon kilidi boyunca ana skill'i basamaz: kaybettirdiği süre (saniye) telafi
 	// olarak bu skill'in (ya da hasarsızsa sonraki) ilk hasar vuruşuna eklenir; saniyedeki hasar değişmez.
 	if !sk.Ana && !sk.Duel && w.data.Genel.Dovus.TelafiSuresi > 0 && w.anaSkill(p) != nil {

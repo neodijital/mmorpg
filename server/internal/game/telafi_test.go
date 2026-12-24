@@ -7,7 +7,7 @@ import (
 	"mmo/internal/pb"
 )
 
-// Ana skill ve telafi (Yavuz isteği 20.12.2026): saniyede bir basılan ana skill'in saniyedeki hasarı eski
+// Ana skill ve telafi (Yavuz isteği 20.12.2026): 1 sn'de bir basılan ana skill'in saniyedeki hasarı eski
 // beklemeli hâliyle aynı kalır; başka bir skill basmak kaybettirdiği ana vuruşu telafi olarak geri verir.
 
 func telafiWorld() *World {
@@ -16,7 +16,7 @@ func telafiWorld() *World {
 	return w
 }
 
-// 4 sn'de 1 × 1,8'lik Güçlü Darbe ile 20 × 0,09'luk (zırh payı 1/20) Güçlü Darbe zırhlı canavara aynı vurur.
+// 4 sn'de 1 × 1,8'lik Güçlü Darbe ile 4 × 0,45'lik (zırh payı 1/4) Güçlü Darbe zırhlı canavara aynı vurur.
 func TestAnaSkillSameDamagePerSecond(t *testing.T) {
 	w := detPvPWorld()
 	war := fighterOf(t, w, 1, "Savas", 1, pb.CharacterClass_CLASS_WARRIOR, 100, 100)
@@ -28,18 +28,18 @@ func TestAnaSkillSameDamagePerSecond(t *testing.T) {
 	}
 	old, _ := rollHit(w.data, w.rng, war.fighter(), def, 1.8, 0, "")
 	hp, mp := m.HP, war.MP
-	for range 20 {
+	for range 4 {
 		cast(w, war, "guclu_darbe", m.ID)
 	}
 	if got := hp - m.HP; got < old-10 || got > old+10 { // vuruş başına yuvarlama payı
-		t.Fatalf("20 Güçlü Darbe eski tek vuruşa (%d) eşit olmalı, vurdu %d", old, got)
+		t.Fatalf("4 Güçlü Darbe eski tek vuruşa (%d) eşit olmalı, vurdu %d", old, got)
 	}
-	// Yavuz 20.12.2026: dolu MP 8 sn (40 basış) Güçlü Darbe'ye yeter: 20 basış azami MP'nin yarısı.
+	// Yavuz 20.12.2026: dolu MP 8 sn (8 basış) Güçlü Darbe'ye yeter: 4 basış azami MP'nin yarısı.
 	if spent, want := mp-war.MP, war.dv.MaxMP/2; spent < want-1 || spent > want {
-		t.Fatalf("20 Güçlü Darbe azami MP'nin yarısını (%d) harcamalı: %d", want, spent)
+		t.Fatalf("4 Güçlü Darbe azami MP'nin yarısını (%d) harcamalı: %d", want, spent)
 	}
-	if lock := war.gcdUntil.Sub(time.Now()).Seconds(); lock > 0.21 {
-		t.Fatalf("ana skill yalnız 0,2 sn kilitlemeli: %.2f", lock)
+	if lock := war.gcdUntil.Sub(time.Now()).Seconds(); lock < 0.9 || lock > 1.01 {
+		t.Fatalf("ana skill animasyon kilidi kadar (1 sn) kilitlemeli: %.2f", lock)
 	}
 }
 
@@ -52,7 +52,7 @@ func TestTelafiOnDamageSkill(t *testing.T) {
 	def := foe{m: m}.fighter()
 	ana := w.data.Skills["guclu_darbe"]
 	own, _ := rollHit(w.data, w.rng, war.fighter(), def, 3.0, 0, "")
-	n := w.data.Genel.Dovus.OrtakBekleme / ana.Bekleme // kilitte kaybedilen ana vuruş sayısı (5)
+	n := w.data.Genel.Dovus.OrtakBekleme / ana.Bekleme // kilitte kaybedilen ana vuruş sayısı (1)
 	extra, _ := rollHitZ(w.data, w.rng, war.fighter(), def, ana.Carpan*n, 0, "", ana.ZirhPayi*n)
 	hp := m.HP
 	cast(w, war, "kahraman_vurusu", m.ID)
@@ -82,7 +82,7 @@ func TestTelafiAfterBuff(t *testing.T) {
 	hp := m.HP
 	cast(w, war, "guclu_darbe", m.ID)
 	if got := hp - m.HP; got != one+tel {
-		t.Fatalf("buff'tan sonraki Güçlü Darbe 1 + 5 vuruş (%d) etmeli, vurdu %d", one+tel, got)
+		t.Fatalf("buff'tan sonraki Güçlü Darbe 1 + 1 vuruş (%d) etmeli, vurdu %d", one+tel, got)
 	}
 
 	cast(w, war, "savas_narasi", war.ID)
@@ -119,7 +119,7 @@ func TestTelafiOnlyWithAnaSkill(t *testing.T) {
 	}
 }
 
-// Yavuz 20.12.2026 (KO oranları): dolu MP, Savaşçı'da 40 Güçlü Darbe'ye (8 sn), Büyücü'de 50 Ateş Topu'na (10 sn),
+// Yavuz 20.12.2026 (KO oranları): dolu MP, Savaşçı'da 8 Güçlü Darbe'ye (8 sn), Büyücü'de 10 Ateş Topu'na (10 sn),
 // Hançer Çevik'te 20 hançer skill'ine yeter.
 func TestAnaSkillMPPool(t *testing.T) {
 	w := detPvPWorld()
@@ -129,7 +129,7 @@ func TestAnaSkillMPPool(t *testing.T) {
 		class pb.CharacterClass
 		skill string
 		want  int
-	}{{pb.CharacterClass_CLASS_WARRIOR, "guclu_darbe", 40}, {pb.CharacterClass_CLASS_MAGE, "ates_topu", 50}} {
+	}{{pb.CharacterClass_CLASS_WARRIOR, "guclu_darbe", 8}, {pb.CharacterClass_CLASS_MAGE, "ates_topu", 10}} {
 		p := fighterOf(t, w, int64(10+i), "P", 1, c.class, 100, 100)
 		p.MP = p.dv.MaxMP
 		sk := w.data.Skills[c.skill]

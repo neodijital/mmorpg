@@ -135,6 +135,7 @@ type Player struct {
 	potionUntil time.Time
 	// Telafi (genel.yaml → dovus.telafi_suresi): ana skill dışında kullanılan skill'lerin kilit yüzünden ana skill'e
 	// basılamayan süresi (saniye); telafiUntil'e kadar ilk hasar vuruşuna o kadar ana vuruş olarak eklenir.
+	combo       comboDurum // animasyonu adımla kesme (combo.go)
 	telafi      float64
 	telafiUntil time.Time
 	mpFrac      float64 // yüzdeyle MP harcayan skill'lerin (mp_yuzde) henüz düşülmemiş MP küsuratı
@@ -951,6 +952,7 @@ func (w *World) handleMove(p *Player, req *pb.MoveRequest) {
 	}
 	p.lastMove = now
 	p.moveSpare = max(0, p.moveSpare-dist)
+	defer w.comboAdim(p, dist, req.Moving, now) // lastStep güncellendikten sonra
 	if dist > 0 || p.Yaw != yaw || p.Moving != req.Moving {
 		if dist > 0.05 {
 			p.lastStep = now
