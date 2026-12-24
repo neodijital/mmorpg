@@ -325,6 +325,7 @@ public partial class SmithWindow : GameWindow
                 if (st.Slot >= 0 && st.Slot < _bag.Count)
                 {
                     _bag[st.Slot].Set(st.ItemId, st.Count, st.Plus);
+                    _bag[st.Slot].Kilitli = st.Locked;
                     used++;
                 }
         // Yuvaya konmuş eşya çantada soluk görünür (yerinden oynamaz).

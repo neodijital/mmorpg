@@ -254,6 +254,8 @@ public partial class GameUI : CanvasLayer
         _msgCancelBtn.Visible = false;
         _msgTitle.Text = title;
         _msgBody.Text = body;
+        // Uzun yazı (oyun kuralları) küçük harfle ekrana sığar.
+        _msgBody.AddThemeFontSizeOverride("font_size", body.Length > 400 ? UiTheme.FontSmall - 2 : UiTheme.FontNormal);
         _msgOk = onOk;
         _msgBox.Visible = true;
         _msgBox.MoveToFront();

@@ -64,10 +64,10 @@ public partial class HudScreen
         _friendBtn.OffsetLeft += 140; _friendBtn.OffsetRight += 140;
         _friendBtn.Visible = false;
 
-        // Seçili oyuncunun adının yanında: şikâyet (içinde engelleme de var).
+        // Seçili oyuncunun düğmelerinin en altında: şikâyet (içinde engelleme de var).
         _reportBtn = UiKit.Button(this, "Şikâyet", () => { if (PlayerCombat.Instance?.Target is { } t) SikayetEt(t.DisplayName, t.EntityId); }, UiTheme.Dark, UiTheme.FontSmall, 64);
-        UiKit.Corner(_reportBtn, 0.5f, 0f, new Vector2(0, 40), new Vector2(150, 64));
-        _reportBtn.OffsetLeft += 485; _reportBtn.OffsetRight += 485;
+        UiKit.Corner(_reportBtn, 0.5f, 0f, new Vector2(0, 176), new Vector2(300, 64));
+        _reportBtn.OffsetLeft += 140; _reportBtn.OffsetRight += 140;
         _reportBtn.Visible = false;
     }
 
@@ -162,6 +162,8 @@ public partial class HudScreen
         _friendBtn.Visible = CanBefriend(t) && !Client.InDuel && !Client.InCastle;
         float fy = cy + (_clanInviteBtn.Visible ? 72 : 0);
         _friendBtn.OffsetTop = fy; _friendBtn.OffsetBottom = fy + 64;
+        float sy = fy + (_friendBtn.Visible ? 72 : 0);
+        _reportBtn.OffsetTop = sy; _reportBtn.OffsetBottom = sy + 64;
 
         _attack.Active = pc?.Attacking ?? false;
         var aiming = pc?.Aiming;

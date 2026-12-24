@@ -103,6 +103,9 @@ type Player struct {
 	lastPublic   string // herkese açık kanala yazdığı son satır (tekrar sınırı)
 	lastPublicAt time.Time
 	standing     store.Standing // hesabın süren cezası
+	// Tüccara bu oturumda satılanlar, eskiden yeniye (lock.go)
+	sold   []soldItem
+	soldID int64
 	// clientVer: istemcinin protokol sürümü; geçitler 2 ve üstünü ister (eski istemci başka haritada yürüyemez).
 	clientVer    int32
 	appCode      int32     // uygulamanın sürüm kodu (surum.go)
@@ -316,6 +319,7 @@ type World struct {
 	chatLog       map[int64][]chatLine     // karakter → son sohbet satırları (şikâyet kanıtı)
 	reportLog     map[int64][]time.Time    // hesap → son bir saatteki bildirimleri
 	reported      map[reportKey]time.Time  // aynı şikâyetin tekrarı
+	sales         map[itemKey][]salePrice  // pazardaki son satışların tane fiyatı (prices.go)
 	standings     map[int64]store.Standing // bu oturumda verilen cezalar (veritabanından yeni)
 	lookupSync    bool                     // test: charLookup'ı arka plana atmadan hemen çağır
 
@@ -384,6 +388,7 @@ func NewWorld(cfg WorldConfig, saver *Saver, stats *Stats, log *slog.Logger) *Wo
 		reportLog:     make(map[int64][]time.Time),
 		reported:      make(map[reportKey]time.Time),
 		standings:     make(map[int64]store.Standing),
+		sales:         make(map[itemKey][]salePrice),
 		mail:          make(map[int64][]*store.Mail),
 		market:        make(map[int64]*store.Listing),
 		stalls:        make(map[int64]*Stall),
@@ -844,6 +849,12 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 		w.handleInvMove(p, m.InvMoveReq)
 	case *pb.Envelope_InvDeleteReq:
 		w.handleInvDelete(p, m.InvDeleteReq)
+	case *pb.Envelope_ItemLockReq:
+		w.handleItemLock(p, m.ItemLockReq)
+	case *pb.Envelope_ShopBuybackReq:
+		w.handleShopBuyback(p, m.ShopBuybackReq)
+	case *pb.Envelope_MarketPriceReq:
+		w.handleMarketPrice(p, env.Seq, m.MarketPriceReq)
 	case *pb.Envelope_BankOpenReq:
 		w.handleBankOpen(p)
 	case *pb.Envelope_BankDepositReq:

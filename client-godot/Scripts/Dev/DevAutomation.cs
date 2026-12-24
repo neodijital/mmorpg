@@ -308,6 +308,7 @@ public partial class DevAutomation : Node
             else if (a == "--parti") { await PartyTest(ui, client); return; }
             else if (a == "--sosyal") { await SocialTest(ui, client); return; }   // SosyalTest.cs
             else if (a == "--sikayet") { await SikayetTest(ui, client); return; }   // SikayetTest.cs
+            else if (a == "--esya-guven") { await EsyaGuvenTest(ui, client); return; }   // EsyaGuvenTest.cs
             else if (a == "--yayla") { await PlateauTour(); return; }
             else if (a == "--kul") { await AshTour(ui); return; }
             else if (a == "--kaya") { await RockTour(); return; }

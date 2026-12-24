@@ -515,6 +515,7 @@ message ItemStack {
   // Çıkarılıp çantaya konan kostüm: baştan seçilen bonusu ve son aktif anı (Unix ms). Süresi çantada da işler. 0.186.0+
   string bonus = 6;     // "atak", "defans", "can"; takılmamış kostümde ve öteki eşyalarda boş
   int64 expires_ms = 7; // 0: süresi başlamamış
+  bool locked = 8;      // oyuncu kilitledi: satılamaz, silinemez, verilemez, Demirci'ye konamaz (ItemLockRequest)
 }
 
 message EquippedItem {
@@ -522,6 +523,27 @@ message EquippedItem {
   string item_id = 2;
   int32 plus = 3;
   int32 wear = 4;   // aşınma, on binde (0 sağlam, 10000 kırık). 0.95.0+
+  bool locked = 5;  // kilit takarken ve çıkarırken eşyayla gider
+}
+
+// Eşya kilidi: yalnız giyilen türden eşyalar (silah, zırh, takı). equip doluysa takılı eşya, değilse çantadaki yuva.
+message ItemLockRequest {
+  int32 slot = 1;
+  EquipSlot equip = 2;
+  bool locked = 3;
+}
+
+// Bu oturumda tüccara satılanlar (yeniden eskiye). Aynı Gold'a geri alınır; oyundan çıkınca silinir.
+message SoldItem {
+  int64 id = 1;
+  ItemStack item = 2;
+  int64 price = 3;   // hepsinin fiyatı
+}
+message SoldList {
+  repeated SoldItem items = 1;
+}
+message ShopBuybackRequest {
+  int64 id = 1;
 }
 
 message InventoryState {
@@ -1072,6 +1094,18 @@ message MarketListing {
   int64 expires_at_ms = 6;
   bool mine = 7;
   int32 plus = 8;
+  int64 typical_price = 9; // bu eşyanın (aynı artı) son satışlarda tane fiyatının ortası; yeterli kayıt yoksa 0
+}
+
+// Satış formu: eşyanın bugünkü fiyatları.
+message MarketPriceRequest {
+  string item_id = 1;
+  int32 plus = 2;
+}
+message MarketPriceInfo {
+  int64 typical = 1;  // MarketListing.typical_price
+  int64 lowest = 2;   // açık ilanlarda en ucuz tane fiyatı (ilan yoksa 0)
+  int32 listings = 3; // açık ilan sayısı (kendininkiler dahil değil)
 }
 
 message MarketSearchRequest {
@@ -1861,6 +1895,11 @@ message Envelope {
     ReportRequest report_req = 310;
     ReportResult report_result = 311;
     AppealRequest appeal_req = 312;
+    ItemLockRequest item_lock_req = 313;
+    SoldList sold_list = 314;
+    ShopBuybackRequest shop_buyback_req = 315;
+    MarketPriceRequest market_price_req = 316;
+    MarketPriceInfo market_price_info = 317;
   }
 }
 

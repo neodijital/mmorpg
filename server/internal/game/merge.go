@@ -43,6 +43,9 @@ func (w *World) mergeCheck(p *Player, slots []int32) (it *gamedata.Item, plus, s
 		seen[s] = true
 		sl := p.inv.Slots[s]
 		cur := d.Items[sl.ID]
+		if sl.Lock {
+			return nil, 0, -1, pb.ResultCode_ERR_BAD_REQUEST, lockMsg
+		}
 		if k == 0 {
 			it, plus = cur, sl.Plus
 			if !d.Mergeable(it) {

@@ -23,7 +23,9 @@ func (f *fakeMod) OpenReport(_ context.Context, id int64) (*store.Report, error)
 	}
 	return f.r, nil
 }
-func (f *fakeMod) SanctionsFor(context.Context, int64, int) ([]store.Sanction, error) { return nil, nil }
+func (f *fakeMod) SanctionsFor(context.Context, int64, int) ([]store.Sanction, error) {
+	return nil, nil
+}
 
 func reportAnswer(tc *testClient) *pb.ReportResult {
 	env := findPacket(tc, func(e *pb.Envelope) bool { return e.GetReportResult() != nil })

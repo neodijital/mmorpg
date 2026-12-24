@@ -221,6 +221,25 @@ func (s *Store) LoadMarket(ctx context.Context) ([]Listing, int64, error) {
 	return out, maxID, err
 }
 
+// RecentSales, son 30 günün satışları (eskiden yeniye, en çok limit): pazardaki tipik fiyat için.
+func (s *Store) RecentSales(ctx context.Context, limit int) ([]Sale, error) {
+	rows, err := s.db.Query(ctx, `SELECT listing_id, seller_char_id, buyer_char_id, item_id, count, plus, price, tax FROM (
+		SELECT * FROM market_sales WHERE sold_at > now() - interval '30 days' ORDER BY id DESC LIMIT $1) x ORDER BY id`, limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []Sale
+	for rows.Next() {
+		var x Sale
+		if err := rows.Scan(&x.ListingID, &x.SellerCharID, &x.BuyerCharID, &x.ItemID, &x.Count, &x.Plus, &x.Price, &x.Tax); err != nil {
+			return nil, err
+		}
+		out = append(out, x)
+	}
+	return out, rows.Err()
+}
+
 func (s *Store) DeliveriesFor(ctx context.Context, charID int64) ([]Delivery, error) {
 	rows, err := s.db.Query(ctx, `SELECT id, character_id, COALESCE(item_id, ''), count, gold, reason, plus
 		FROM character_deliveries WHERE character_id = $1 ORDER BY id`, charID)

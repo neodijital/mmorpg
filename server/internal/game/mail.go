@@ -188,6 +188,9 @@ func (w *World) checkMail(p *Player, req *pb.MailSendRequest) string {
 		if w.bound(p.inv.Slots[it.Slot].ID) {
 			return boundMsg
 		}
+		if p.inv.Slots[it.Slot].Lock {
+			return lockMsg
+		}
 		if p.inv.Slots[it.Slot].Wear > 0 {
 			return wearMsg
 		}

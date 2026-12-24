@@ -108,6 +108,7 @@ namespace Mmo.Net
         public FriendList Friends { get; private set; }
         public event Action<FriendList> OnFriendList;
         public event Action<ReportResult> OnReportResult;
+        public event Action<SoldList> OnSoldList;
         public event Action<FriendInvite> OnFriendInvite;
         /// Posta kutusu (kutu açılınca ve değişince gelir) ve okunmamış posta sayısı (bildirimle de güncellenir).
         public MailList Mail { get; private set; }
@@ -532,6 +533,16 @@ namespace Mmo.Net
             return await g.RequestAsync(env);
         }
 
+        public void LockItem(int slot, EquipSlot equip, bool locked) =>
+            SendGame(new Envelope { ItemLockReq = new ItemLockRequest { Slot = slot, Equip = equip, Locked = locked } });
+        /// Tüccara bu oturumda satılanlar (yeniden eskiye); null: henüz satış yok.
+        public SoldList Sold { get; private set; }
+        public void ShopBuyback(long id) => SendGame(new Envelope { ShopBuybackReq = new ShopBuybackRequest { Id = id } });
+
+        /// Eşyanın pazardaki tipik ve en ucuz tane fiyatı.
+        public async Task<MarketPriceInfo> MarketPriceAsync(string itemId, int plus) =>
+            (await GameRequest(new Envelope { MarketPriceReq = new MarketPriceRequest { ItemId = itemId, Plus = plus } })).MarketPriceInfo;
+
         public async Task<MarketSearchResponse> MarketSearchAsync(MarketSearchRequest req) =>
             (await GameRequest(new Envelope { MarketSearchReq = req })).MarketSearchResp;
 
@@ -744,6 +755,7 @@ namespace Mmo.Net
                     UnreadMail = env.MailNotice.Unread;
                     Raise(OnMailNotice, env.MailNotice);
                     break;
+                case Envelope.PayloadOneofCase.SoldList: Sold = env.SoldList; Raise(OnSoldList, env.SoldList); break;
                 case Envelope.PayloadOneofCase.ReportResult: Raise(OnReportResult, env.ReportResult); break;
                 case Envelope.PayloadOneofCase.MailSendResult: Raise(OnMailSendResult, env.MailSendResult); break;
                 case Envelope.PayloadOneofCase.Kick:
