@@ -48,9 +48,11 @@ public partial class GameUI : CanvasLayer
     /// Oyun ekranı (HUD) açık mı? (Giriş ve karakter ekranlarında false.)
     public bool InGame => _current != null && _current == Hud;
     /// Mesaj kutusu veya bekleme perdesi açık mı? (Açıkken oyun alanına dokunma yok sayılır.)
-    public bool ModalOpen => (_msgBox?.Visible ?? false) || (_busy?.Visible ?? false) || (Yazi?.Visible ?? false);
+    public bool ModalOpen => (_msgBox?.Visible ?? false) || (_busy?.Visible ?? false) || (Yazi?.Visible ?? false) || (Form?.Visible ?? false);
     /// Şikâyet, hata bildirimi, öneri ve itiraz yazılan kutu.
     public YaziKutusu Yazi { get; private set; }
+    public FormKutusu Form { get; private set; }
+    public HesapPaneli Hesap { get; private set; }
     /// Açık mesaj kutusunun başlığı (kapalıysa boş). Otomatik test için.
     public string MessageTitle => _msgBox.Visible ? _msgTitle.Text : "";
     /// Mesaj kutusunun onay düğmesine bas (otomatik test).
@@ -137,6 +139,10 @@ public partial class GameUI : CanvasLayer
 
         Yazi = UiKit.Fill(new YaziKutusu { Name = "YaziKutusu" });
         top.AddChild(Yazi);
+        Hesap = UiKit.Fill(new HesapPaneli(this) { Name = "Hesap" });
+        top.AddChild(Hesap);
+        Form = UiKit.Fill(new FormKutusu { Name = "FormKutusu" });
+        top.AddChild(Form);
 
         _reconnect = Overlay(top, "Bağlantı koptu, yeniden bağlanılıyor...", 0.55f, out _);
         // Sunucu güncellenirken bekleme uzayabilir: isteyen beklemeden giriş ekranına dönsün.
@@ -294,6 +300,11 @@ public partial class GameUI : CanvasLayer
         _toasts.AddChild(new Bildirim(text, seconds));
     }
 
+    /// Deneme aracı için: bekleme kutusu açık mı, mesaj kutusunda ne yazıyor, kutuyu kapat.
+    public bool Mesgul => _busy.Visible;
+    public string MesajYazisi => _msgBox.Visible ? _msgBody.Text : "";
+    public void MesajKapat() => _msgBox.Visible = false;
+
     void SetBusy(bool on, string text = null)
     {
         _busyFlag = on;
@@ -356,6 +367,8 @@ public partial class GameUI : CanvasLayer
         if (FotoModu.Acik) FotoModu.Instance.Kapat();
         else if (_msgBox.Visible) _msgBox.Visible = false;
         else if (Yazi.Visible) Yazi.Kapat();
+        else if (Form.Visible) Form.Kapat();
+        else if (Hesap.Visible) Hesap.Kapat();
         else if (WorldBuilder.YuklemeEkraniAcik) return;
         else _current?.OnBack();
     }
@@ -405,7 +418,21 @@ public partial class GameUI : CanvasLayer
         Username = user;
         Settings.LastUser = user;
         await RefreshCharactersAsync();
-        Show(Characters.Characters.Count == 0 ? CharacterCreate : CharacterSelect);
+        // Silinen karakteri olan oyuncu geri alabilsin diye karakteri kalmasa da seçme ekranına gelir.
+        Show(Characters.Characters.Count == 0 && Characters.Deleted.Count == 0 ? CharacterCreate : CharacterSelect);
+        if (!Client.SilmeIptalOldu) return;
+        Client.SilmeIptalOldu = false;
+        ShowMessage("Tekrar hoş geldin", "Hesabın silinmeyi bekliyordu. Giriş yaptığın için silme iptal edildi, her şey yerinde.");
+    }
+
+    /// Şifreyi değiştirir; bu cihaz açık kalıyorsa yeni anahtarı saklar (eskisini sunucu düşürdü).
+    public async Task<AccountResult> SifreDegistirAsync(string eski, string yeni)
+    {
+        var r = await Client.ChangePasswordAsync(eski, yeni);
+        if (!r.Ok) return r;
+        _password = yeni;
+        if (!string.IsNullOrEmpty(Settings.CihazAnahtari)) Settings.CihazAnahtari = r.DeviceToken;
+        return r;
     }
 
     /// Kayıtlı cihaz anahtarını hem telefondan hem sunucudan siler.

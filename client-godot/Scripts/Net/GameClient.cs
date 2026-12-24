@@ -213,6 +213,7 @@ namespace Mmo.Net
             if (r.LoginResp?.Result == ResultCode.ErrAccountBanned)
                 throw new NetException(ResultCode.ErrAccountBanned) { BanReason = r.LoginResp.BanReason, BannedUntilMs = r.LoginResp.BannedUntilMs };
             Check(r.LoginResp?.Result);
+            if (r.LoginResp.DeletionCancelled) SilmeIptalOldu = true;
             return r.LoginResp;
         }
 
@@ -220,6 +221,37 @@ namespace Mmo.Net
         public async Task<ReportResult> AppealAsync(string text) =>
             (await LoginRequest(new Envelope { AppealReq = new AppealRequest { Text = text ?? "" } }, false)).ReportResult
             ?? throw new NetException(ResultCode.ErrInternal);
+
+        // ---- Hesap işlemleri (HesapPaneli.cs, giriş ekranı) ----
+
+        /// Son girişte bekleyen hesap silme iptal oldu; okuyan sıfırlar.
+        public bool SilmeIptalOldu { get; set; }
+
+        async Task<AccountResult> Hesap(Envelope env, bool oturum = true) =>
+            (await LoginRequest(env, oturum)).AccountResult ?? throw new NetException(ResultCode.ErrInternal);
+
+        /// Olduysa cevapta bu cihazın yeni anahtarı gelir; kopunca yeniden giriş onunla yapılır.
+        public async Task<AccountResult> ChangePasswordAsync(string eski, string yeni)
+        {
+            var r = await Hesap(new Envelope { ChangePasswordReq = new ChangePasswordRequest { OldPassword = eski, NewPassword = yeni } });
+            if (r.Ok && r.DeviceToken != "") _giris = new LoginRequest { DeviceToken = r.DeviceToken, ClientVersion = ClientVersion, AppCode = AppCode };
+            return r;
+        }
+
+        public Task<AccountResult> RecoveryCodeAsync(string sifre) =>
+            Hesap(new Envelope { RecoveryCodeReq = new RecoveryCodeRequest { Password = sifre } });
+
+        public Task<AccountResult> RecoverAsync(string user, string kod, string yeni) =>
+            Hesap(new Envelope { RecoverReq = new RecoverRequest { Username = user, Code = kod, NewPassword = yeni } }, false);
+
+        public Task<AccountResult> DeleteCharacterAsync(long id, string ad) =>
+            Hesap(new Envelope { DeleteCharReq = new DeleteCharacterRequest { CharacterId = id, Name = ad } });
+
+        public Task<AccountResult> RestoreCharacterAsync(long id) =>
+            Hesap(new Envelope { RestoreCharReq = new RestoreCharacterRequest { CharacterId = id } });
+
+        public Task<AccountResult> DeleteAccountAsync(string sifre) =>
+            Hesap(new Envelope { DeleteAccountReq = new DeleteAccountRequest { Password = sifre } });
 
         public async Task RegisterAsync(string username, string password)
         {
