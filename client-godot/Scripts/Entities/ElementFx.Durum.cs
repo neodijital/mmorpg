@@ -110,7 +110,7 @@ public static partial class ElementFx
     /// İşaretlerin önceliği (en çok DurumIsaretleri.Azami tanesi görünür): önce kontrol etkileri, sonra debuff, sonra buff.
     public static readonly string[] IsaretSirasi =
     {
-        "sersem", "susturma", "kor", "kok", "yavas", "iyilestirme_azaltma", "zirh",
+        "sersem", "susturma", "kor", "kok", "yavas", "iyilestirme_azaltma", "zirh", "buyu_hasari",
         "kalkan", "mana_kalkani", "alinan_hasar", "saldiri", "kontrol_bagisikligi", "gorunmez",
         "sifaci_can", "sifaci_defans", "dayaniklilik",
     };
@@ -138,6 +138,7 @@ public static partial class ElementFx
             case "yavas": DonenHalka(o, 0.06f, 1.1f, YavasRenk, 0.5f); break;
             case "iyilestirme_azaltma": Kabarcik(o, boy, ZehirRenk); break;
             case "zirh": Damla(o, boy, ErimeRenk); break;
+            case "buyu_hasari": DonenHalka(o, boy * 0.75f, 0.55f, BuyuKesenRenk, -1.8f, egik: true); break;
             case "saldiri": Nabiz(o, NaraRenk); break;
             case "alinan_hasar": DonenHalka(o, boy * 0.5f, 0.8f, CelikRenk, 1.2f); break;
             case "kalkan": DonenHalka(o, boy * 0.5f, 0.85f, KutsalRenk, 1.4f); break;

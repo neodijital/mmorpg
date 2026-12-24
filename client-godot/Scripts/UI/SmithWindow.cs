@@ -588,7 +588,7 @@ public partial class SmithWindow : GameWindow
             var item = PlacedStack(SlotKind.Item);
             GameUI.Instance.ShowConfirm("Eşya yanabilir",
                 $"Koruma Tılsımı takılı değil. +{item.Plus + 1} başarısız olursa {GameDB.ItemName(item.ItemId, item.Plus)} YANAR (kalıcı olarak silinir).\n\nEmin misin?",
-                "Evet, yükselt", Go);
+                "Evet, yükselt", Go, tehlikeli: true);
             return;
         }
         Go();
