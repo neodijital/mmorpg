@@ -150,16 +150,19 @@ public static partial class ElementFx
     }
 
     /// Mana Kalkanı: karakteri saran mavi küre (Stil/efekt_kalkan.gdshader) aşağıdan yukarı kurulur, bir an parlar, 0,9 sn'de söner.
-    public static void ManaKalkani(Node3D govde, float boy)
+    public static void ManaKalkani(Node3D govde, float boy) => Kabuk(govde, boy, ManaRenk, 1f);
+
+    /// Gövdeyi saran büyü kabuğu (Mana Kalkanı mavi, Işık Kalkanı altın).
+    static void Kabuk(Node3D govde, float boy, Color c, float sure)
     {
         if (!GodotObject.IsInstanceValid(govde)) return;
-        var o = Kok(govde, new Vector3(0, boy * 0.5f, 0), 1f, "ManaKalkani", topLevel: false);
+        var o = Kok(govde, new Vector3(0, boy * 0.5f, 0), sure, "Kabuk", topLevel: false);
         float r = Mathf.Max(0.8f, boy * 0.62f);
         var km = new ShaderMaterial { Shader = Golgelendirici("efekt_kalkan"), RenderPriority = Ustte };
-        km.SetShaderParameter("renk", ManaRenk with { A = 1f });
+        km.SetShaderParameter("renk", c with { A = 1f });
         var kure = Cisim(KalkanKure, km);
         o.AddChild(kure);
-        var p = Parcacik(o, N(16), 0.5f, 0.08f, ManaRenk.Lightened(0.5f), ManaRenk with { A = 0.6f }, tekSefer: true, yerel: true, add: true);
+        var p = Parcacik(o, N(16), 0.5f, 0.08f, c.Lightened(0.5f), c with { A = 0.6f }, tekSefer: true, yerel: true, add: true);
         p.EmissionShape = CpuParticles3D.EmissionShapeEnum.SphereSurface;
         p.EmissionSphereRadius = r;
         p.Spread = 180f;
@@ -167,7 +170,7 @@ public static partial class ElementFx
         p.Gravity = Vector3.Zero;
         o.Tik = (rr, t) =>
         {
-            float a = Mathf.Clamp(t / 0.9f, 0f, 1f);
+            float a = Mathf.Clamp(t / (sure * 0.9f), 0f, 1f);
             float s = t < 0.15f ? Mathf.Lerp(0.6f, 1.05f, t / 0.15f) : 1.05f - 0.05f * a;
             kure.Scale = new Vector3(0.82f, 1f, 0.82f) * r * s;
             km.SetShaderParameter("acilis", Mathf.Clamp(t / 0.25f, 0f, 1f));
@@ -184,8 +187,8 @@ public static partial class ElementFx
     {
         var o = Kok(parent, cikis, 0.7f, "IsinlanmaCikis");
         float h = boy + 1.2f;
-        var (sutun, sm) = Pano(o, new Vector2(0.9f, h), IsinlanmaRenk, BaseMaterial3D.BillboardModeEnum.FixedY);
-        sutun.Position = new Vector3(0, h * 0.5f, 0);
+        var (sutun, sm) = Sutun(o, 0.6f, h + 0.8f, IsinlanmaRenk);
+        Muhur(parent, cikis, 1.1f, IsinlanmaRenk, 0.7f);
         var p = Parcacik(o, N(20), 0.45f, 0.1f, new Color(0.9f, 0.85f, 1f), IsinlanmaRenk with { A = 0.7f }, add: true);
         p.Position = new Vector3(0, boy * 0.5f, 0);
         p.EmissionShape = CpuParticles3D.EmissionShapeEnum.Sphere;
@@ -197,8 +200,7 @@ public static partial class ElementFx
         o.Tik = (r, t) =>
         {
             float a = Mathf.Clamp(t / 0.45f, 0f, 1f);
-            sutun.Scale = new Vector3(1f - a * 0.85f, 1f + a * 0.4f, 1f);
-            sm.AlbedoColor = sm.AlbedoColor with { A = 0.75f * (1f - a) };
+            sm.SetShaderParameter("ilerleme", a);
             sutun.Visible = a < 1f;
         };
         if (!GodotObject.IsInstanceValid(varan)) return;
@@ -210,8 +212,7 @@ public static partial class ElementFx
             var v = Kok(varan, new Vector3(0, 0.06f, 0), 0.6f, "IsinlanmaVaris", topLevel: false);
             var (halka, hm) = Pano(v, Vector2.One * 1.8f, IsinlanmaRenk, BaseMaterial3D.BillboardModeEnum.Disabled, HalkaDoku());
             halka.RotationDegrees = new Vector3(-90, 0, 0);
-            var (parla, pm) = Pano(v, new Vector2(0.9f, h), IsinlanmaRenk.Lightened(0.3f), BaseMaterial3D.BillboardModeEnum.FixedY);
-            parla.Position = new Vector3(0, h * 0.5f, 0);
+            var (parla, pm) = Sutun(v, 0.6f, h + 0.8f, IsinlanmaRenk, iner: true);
             var q = Parcacik(v, N(14), 0.4f, 0.09f, new Color(0.9f, 0.85f, 1f), IsinlanmaRenk with { A = 0.6f }, yerel: true, add: true);
             q.Position = new Vector3(0, boy * 0.5f, 0);
             q.EmissionShape = CpuParticles3D.EmissionShapeEnum.Sphere;
@@ -226,8 +227,7 @@ public static partial class ElementFx
                 float a = Mathf.Clamp(t / 0.5f, 0f, 1f);
                 halka.Scale = Vector3.One * Mathf.Lerp(0.3f, 1.3f, Mathf.Sqrt(a));
                 hm.AlbedoColor = hm.AlbedoColor with { A = 1f - a * a };
-                parla.Scale = new Vector3(1f - a, 1f, 1f);
-                pm.AlbedoColor = pm.AlbedoColor with { A = 0.7f * (1f - a) };
+                pm.SetShaderParameter("ilerleme", a);
                 halka.Visible = parla.Visible = a < 1f;
             };
         };

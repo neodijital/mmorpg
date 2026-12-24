@@ -167,8 +167,10 @@ public static partial class ElementFx
     public static void Vurus(Node parent, Func<Vector3> kaynak, Node3D hedef, float hedefBoy, Elem e, bool menzilli,
         bool sonuk, bool kritik)
     {
-        if (e == Elem.Yok || hedef == null) return;
-        Vector3 Hedef() => GodotObject.IsInstanceValid(hedef) ? hedef.GlobalPosition + Vector3.Up * hedefBoy * 0.55f : Vector3.Zero;
+        if (e == Elem.Yok || !GodotObject.IsInstanceValid(hedef)) return;
+        // Hedef mermi yoldayken silinirse (görüşten çıktı) mermi son görüldüğü yere gider.
+        var son = hedef.GlobalPosition + Vector3.Up * hedefBoy * 0.55f;
+        Vector3 Hedef() => GodotObject.IsInstanceValid(hedef) && hedef.IsInsideTree() ? son = hedef.GlobalPosition + Vector3.Up * hedefBoy * 0.55f : son;
         void Var()
         {
             if (!GodotObject.IsInstanceValid(hedef)) return;
@@ -214,10 +216,11 @@ public static partial class ElementFx
         cm.AlbedoColor = e == Elem.Alev ? new Color(1f, 0.5f, 0.15f, 0.55f) : new Color(0.45f, 0.8f, 1f, 0.45f);
         cekirdek.MaterialOverride = cm;
         govde.AddChild(cekirdek);
-        // İz: dünyada kalan parçacıklar.
+        // İz: kesintisiz şerit, çevresinde seyrek kopan alev/kırağı parçacıkları.
+        var serit = new IzSeridi(o, e == Elem.Alev ? 0.34f : 0.17f, e == Elem.Alev ? 0.3f : 0.26f, c.Lightened(0.2f), ates: e == Elem.Alev);
         var iz = e == Elem.Alev
-            ? Obek(Parcacik(govde, N(26), 0.4f, 0.5f, new Color(1.6f, 0.7f, 0.15f, 0.8f), new Color(0.6f, 0.12f, 0.02f, 0.5f), tekSefer: false))
-            : Parcacik(govde, N(26), 0.4f, 0.32f, new Color(0.7f, 0.95f, 1f), new Color(0.2f, 0.7f, 0.95f, 0.8f), tekSefer: false);
+            ? Obek(Parcacik(govde, N(14), 0.4f, 0.26f, new Color(1.6f, 0.7f, 0.15f, 0.8f), new Color(0.6f, 0.12f, 0.02f, 0.5f), tekSefer: false))
+            : Parcacik(govde, N(14), 0.4f, 0.13f, new Color(0.7f, 0.95f, 1f), new Color(0.2f, 0.7f, 0.95f, 0.8f), tekSefer: false);
         iz.EmissionShape = CpuParticles3D.EmissionShapeEnum.Sphere;
         iz.EmissionSphereRadius = 0.12f;
         iz.Gravity = e == Elem.Alev ? new Vector3(0, 1.5f, 0) : new Vector3(0, -1.5f, 0);
@@ -228,10 +231,11 @@ public static partial class ElementFx
         bool vardi = false;
         o.Tik = (k, t) =>
         {
-            if (vardi) return;
+            if (vardi) { serit.Guncelle(default, t, bitti: true); return; }
             float a = Mathf.Clamp(t / sure, 0f, 1f);
             var hedef = to();
             var p = from.Lerp(hedef, a) + Vector3.Up * Mathf.Sin(a * Mathf.Pi) * 0.4f;
+            serit.Guncelle(p, t);
             var yon = hedef - from;
             govde.GlobalPosition = p;
             if (yon.LengthSquared() > 0.01f) govde.LookAt(p + yon, Vector3.Up);
@@ -312,18 +316,17 @@ public static partial class ElementFx
     /// Gövde ahşap, uç çelik, arkada beyaz tüyler; arkasında kısa, soluk bir iz.
     /// saplan: oku yiyen varlık (boşa giden okta null). Verilirse ok değdiği anda ucunda silah renginde (isilti)
     /// küçük ışıltı çıkar, ok 0,8 sn hedefe saplı kalıp onunla birlikte yürür (animasyon yol haritası 3. aşama).
-    public static void Ok(Node parent, Vector3 from, Func<Vector3> to, Node3D saplan = null, Color? isilti = null)
+    /// skill: Nişancı Atışı altın ve kalın, yelpaze atışları açık mavi iz bırakır; gerisi ince beyaz.
+    public static void Ok(Node parent, Vector3 from, Func<Vector3> to, Node3D saplan = null, Color? isilti = null, string skill = null)
     {
         float sure = OkUcus(from.DistanceTo(to()));
         var o = Kok(parent, from, sure + (saplan != null ? Sapli + 0.05f : 0.05f), "Ok");
         var govde = new Node3D();
         o.AddChild(govde);
         OkGovdesi(govde);
-        var iz = Parcacik(govde, N(10), 0.18f, 0.08f, new Color(1f, 1f, 0.95f, 0.5f), new Color(0.8f, 0.8f, 0.8f, 0f), tekSefer: false);
-        iz.Spread = 0f;
-        iz.InitialVelocityMin = 0f;
-        iz.InitialVelocityMax = 0f;
-        iz.Gravity = Vector3.Zero;
+        bool nisanci = skill == "nisanci_atisi";
+        var izRenk = nisanci ? AltinRenk : skill is "uclu_ok" or "besli_ok" ? new Color(0.55f, 0.85f, 1f) : new Color(0.95f, 0.96f, 0.9f);
+        var iz = new IzSeridi(o, nisanci ? 0.09f : 0.045f, nisanci ? 0.22f : 0.14f, izRenk, lif: 0.3f);
 
         bool vardi = false;
         Transform3D yerel = default;
@@ -331,6 +334,7 @@ public static partial class ElementFx
         {
             if (vardi)
             {
+                iz.Guncelle(default, t, bitti: true);
                 // Saplı ok: hedefle birlikte yürür, sonunda küçülüp kaybolur.
                 if (!GodotObject.IsInstanceValid(saplan) || !govde.Visible) { govde.Visible = false; return; }
                 float kalan = sure + Sapli - t;
@@ -346,19 +350,20 @@ public static partial class ElementFx
             // Kavisin teğeti yönünde baksın.
             var ileri = (hedef - from) + Vector3.Up * Mathf.Cos(a * Mathf.Pi) * Mathf.Pi * kavis;
             govde.GlobalPosition = p;
+            iz.Guncelle(p, t);
             if (ileri.LengthSquared() > 0.0001f && Mathf.Abs(ileri.Normalized().Dot(Vector3.Up)) < 0.99f)
                 govde.LookAt(p + ileri, Vector3.Up);
             if (a >= 1f)
             {
                 vardi = true;
-                iz.Emitting = false;
                 if (saplan == null || !GodotObject.IsInstanceValid(saplan)) { govde.Visible = false; return; }
                 // Okun ortası hedefin göğüs merkezine vardı: geri çekilir, ucu merkezin 0,1 m önünde kalır (gövdeye
                 // girmiş görünür, öbür yandan çıkmaz). Işıltı ucun girdiği yüzeyde.
                 var ileriYon = -govde.GlobalTransform.Basis.Z.Normalized();
                 govde.GlobalPosition = p - ileriYon * (OkBoyu * 0.5f + 0.1f);
                 yerel = saplan.GlobalTransform.AffineInverse() * govde.GlobalTransform;
-                if (isilti is Color renk) Isilti(parent, p - ileriYon * 0.18f, renk, false);
+                if (isilti is Color renk) Isilti(parent, p - ileriYon * 0.18f, renk, nisanci);
+                if (nisanci) Parla(Kok(parent, p - ileriYon * 0.4f, 0.3f, "NisanciIsabet"), Vector3.Zero, AltinRenk, 1.3f, 0.2f);
             }
         };
     }
@@ -562,7 +567,7 @@ public static partial class ElementFx
         o.Tik = (k, t) =>
         {
             float a = Mathf.Clamp(t / sure, 0f, 1f);
-            d.SetAlpha(a < 0.15f ? a / 0.15f : 1f - Mathf.SmoothStep(0.6f, 1f, a));
+            d.SetAlpha(t < 0.08f ? t / 0.08f : 1f - Mathf.SmoothStep(0.6f, 1f, a));
             if (buyume <= 0f) return;   // büyüyen halka her kare yeniden kurulur: yalnız kısa patlamada
             d.SetScale(1f + buyume * a);
             d.Set(merkez, r, c with { A = 0.9f });
@@ -585,7 +590,7 @@ public static partial class ElementFx
         p.Gravity = new Vector3(0, -9f, 0);
         p.ScaleAmountMin = 0.8f;
         p.ScaleAmountMax = 1.2f;
-        var koz = Obek(Parcacik(o, N(28), 0.7f, 1.0f, new Color(1.7f, 0.85f, 0.2f), new Color(0.6f, 0.12f, 0.02f, 0.6f), tekSefer: false));
+        var koz = Obek(Parcacik(o, N(34), 0.6f, 0.5f, new Color(1.7f, 0.85f, 0.2f), new Color(0.6f, 0.12f, 0.02f, 0.6f), tekSefer: false));
         koz.Position = Vector3.Down * 9f;
         koz.EmissionShape = CpuParticles3D.EmissionShapeEnum.Box;
         koz.EmissionBoxExtents = new Vector3(r * 0.75f, 0.1f, r * 0.75f);
@@ -596,8 +601,8 @@ public static partial class ElementFx
         koz.Gravity = new Vector3(0, -2f, 0);
         o.Tik = (k, t) =>
         {
-            if (t > 1.3f) p.Emitting = false;
-            if (t > 1.5f) koz.Emitting = false;
+            p.Emitting = t < 1.3f;
+            koz.Emitting = t is > 0.4f and < 1.6f;   // ilk ateş yere değince
         };
     }
 

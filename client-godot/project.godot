@@ -12,11 +12,11 @@ config_version=5
 
 config/name="Diyarlar"
 config/description="Mobil MMORPG istemcisi (prototip)"
-config/version="0.199.0"
+config/version="0.200.0"
 run/main_scene="res://Main.tscn"
 config/features=PackedStringArray("4.8", "C#", "Mobile")
 config/icon="res://icon.svg"
-config/version_code=232
+config/version_code=233
 
 [debug]
 
@@ -50,14 +50,6 @@ anti_aliasing/quality/msaa_3d=1
 
 [shader_globals]
 
-stil_cimen={
-"type": "vec4",
-"value": Vector4(0, 0, 0, 0)
-}
-stil_cimen_kuru={
-"type": "vec4",
-"value": Vector4(0, 0, 0, 22)
-}
 stil_oyuncu={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)

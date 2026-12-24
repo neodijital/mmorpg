@@ -802,6 +802,13 @@ public partial class KaleSahnesi : Node3D
             KirikParcalari(k);
         }
         else if (kirik && k.Can < 0) k.Devrilme = 1f;   // geldiğimizde zaten kırıktı
+        if (k.Kirik && !kirik && k.Sag != null)
+        {
+            // Savaş bitti ya da yenisi başladı: devrilen kanat menteşesine döner.
+            k.Devrilme = 0f;
+            k.Sag.Position = new Vector3(3.3f, 0, 0);
+            k.Sag.RemoveMeta("oturdu");
+        }
         k.Kirik = kirik;
         k.Can = can;
     }
