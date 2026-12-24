@@ -127,10 +127,10 @@ public static class GameTexts
             case ResultCode.ErrInvalidCredentials: return "Kullanıcı adı veya şifre yanlış.";
             case ResultCode.ErrUsernameTaken: return "Bu kullanıcı adı alınmış.";
             case ResultCode.ErrInvalidUsername: return "Kullanıcı adı 3-20 karakter olmalı; sadece İngilizce harf, rakam ve _ içerebilir.";
-            case ResultCode.ErrInvalidPassword: return "Şifre 6-64 karakter olmalı.";
+            case ResultCode.ErrInvalidPassword: return "Şifre 6-64 karakter olmalı; kullanıcı adın ya da 123456 gibi kolay bir şifre olamaz.";
             case ResultCode.ErrAccountBanned: return "Bu hesap engellenmiş.";
             case ResultCode.ErrNameTaken: return "Bu karakter adı alınmış.";
-            case ResultCode.ErrInvalidName: return "Karakter adı 2-16 harf/rakam olmalı, harfle başlamalı, boşluk içermemeli.";
+            case ResultCode.ErrInvalidName: return "Karakter adı 2-16 harf/rakam olmalı, harfle başlamalı, boşluk içermemeli, harfler tek alfabeden olmalı.";
             case ResultCode.ErrCharacterLimit: return "Karakter sınırına ulaştın.";
             case ResultCode.ErrCharacterNotFound: return "Karakter bulunamadı.";
             case ResultCode.ErrInvalidToken: return "Oturum geçersiz. Tekrar giriş yap.";
