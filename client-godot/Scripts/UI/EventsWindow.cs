@@ -88,6 +88,26 @@ public partial class EventsWindow : GameWindow
         if (_last.Entries.Count == 0) UiKit.Label(_list, "Şu an planlı etkinlik yok.", UiTheme.FontSmall, UiTheme.TextDim);
     }
 
+    /// Satırın solunda büyük saat: hangi gün, saat kaçta, ne kadar kaldı (bir saatten az kaldıysa yeşil).
+    void SaatKutusu(Container row, EventListEntry e)
+    {
+        var kutu = UiKit.Add(row, new PanelContainer { CustomMinimumSize = new Vector2(210, 0), SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore });
+        var sb = UiTheme.Box(new Color(0.05f, 0.06f, 0.1f, 0.75f), 10);
+        sb.SetCornerRadiusAll(8);
+        kutu.AddThemeStyleboxOverride("panel", sb);
+        var v = UiKit.Add(kutu, new VBoxContainer());
+        v.AddThemeConstantOverride("separation", -4);
+        void Yaz(string t, int boy, Color c) => UiKit.Label(v, t, boy, c, HorizontalAlignment.Center).AutowrapMode = TextServer.AutowrapMode.Off;
+        var yesil = new Color(0.5f, 0.9f, 0.5f);
+        if (e.Running) { Yaz("Şu an", UiTheme.FontSmall, yesil); Yaz("sürüyor", UiTheme.FontNormal, yesil); return; }
+        if (e.StartMs <= 0) { Yaz("Tarih yok", UiTheme.FontSmall, UiTheme.TextDim); return; }
+        string ne = When(e.StartMs);
+        int b = ne.LastIndexOf(' ');
+        if (b > 0) Yaz(ne[..b], UiTheme.FontSmall - 4, UiTheme.TextDim);
+        Yaz(ne[(b + 1)..], UiTheme.FontLarge, UiTheme.Accent);
+        Yaz(Left(e.StartMs), UiTheme.FontSmall - 4, e.StartMs - SunucuSaati.SimdiMs < 3600000 ? yesil : UiTheme.Text);
+    }
+
     void AddRow(EventListEntry e)
     {
         var box = new PanelContainer();
@@ -102,18 +122,22 @@ public partial class EventsWindow : GameWindow
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 16);
         box.AddChild(row);
+        SaatKutusu(row, e);
         var text = new RichTextLabel
         {
             BbcodeEnabled = true, FitContent = true, ScrollActive = false,
-            SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore,
+            SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore,
         };
         text.AddThemeFontSizeOverride("normal_font_size", UiTheme.FontSmall);
+        text.AddThemeFontSizeOverride("bold_font_size", UiTheme.FontNormal);
         string lv = e.MinLevel > 0 ? (e.MaxLevel > 0 ? $"Sv {e.MinLevel}-{e.MaxLevel}" : $"Sv {e.MinLevel}+") : "";
-        string when = e.Running ? "[color=#7fe07f]Şu an sürüyor[/color]" : e.StartMs > 0 ? $"[color=#ffe3a0]{When(e.StartMs)}[/color] [color=#a0a4ad]({Left(e.StartMs)})[/color]" : "";
-        text.Text = $"[b][color=#ffb060]{UiKit.EscapeBb(e.Name)}[/color][/b]  {when}\n" +
-                    $"[color=#9fd8ff]{UiKit.EscapeBb(e.MapName)}[/color]  [color=#a0a4ad]{lv} · {UiKit.EscapeBb(e.Days)}[/color]" +
+        int benim = Client.Me?.Level ?? 0;
+        bool uygun = benim >= e.MinLevel && (e.MaxLevel <= 0 || benim <= e.MaxLevel);
+        if (lv != "") lv = $"[color=#{(uygun ? "7fe07f" : "ff8a7a")}]{lv}[/color] · ";
+        text.Text = $"[b][color=#ffc070]{UiKit.EscapeBb(e.Name)}[/color][/b]\n" +
+                    $"[color=#9fd8ff]{UiKit.EscapeBb(e.MapName)}[/color] · {lv}[color=#b4b8c0]{UiKit.EscapeBb(e.Days)}[/color]" +
                     (string.IsNullOrEmpty(e.Info) ? "" : $"\n[color=#e8e6df]{UiKit.EscapeBb(e.Info)}[/color]") +
-                    (string.IsNullOrEmpty(e.Description) ? "" : $"\n[color=#8a8e96]{UiKit.EscapeBb(e.Description)}[/color]");
+                    (string.IsNullOrEmpty(e.Description) ? "" : $"\n[color=#b4b8c0]{UiKit.EscapeBb(e.Description)}[/color]");
         row.AddChild(text);
         if (e.Id is "duello" or "kale_savasi")
         {

@@ -33,8 +33,7 @@ public partial class WheelWindow : GameWindow
         var right = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, Alignment = BoxContainer.AlignmentMode.Center };
         right.AddThemeConstantOverride("separation", 22);
         row.AddChild(right);
-        var info = UiKit.Label(right, "Her gün 1 bedava çevirme. Bedava hakkın bitince 1.000.000 Gold'la günde 5 kez daha çevirebilirsin. " +
-            "Her sınıfın oyundaki en güçlü silahı yalnız bu çarktan çıkar!", UiTheme.FontSmall - 2, UiTheme.TextDim);
+        var info = UiKit.Label(right, "Her sınıfın oyundaki en güçlü silahı yalnız bu çarktan çıkar!", UiTheme.FontSmall, UiTheme.TextDim);
         info.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _rights = UiKit.Label(right, "", UiTheme.FontSmall, UiTheme.Text);
         _rights.AutowrapMode = TextServer.AutowrapMode.WordSmart;
@@ -86,7 +85,8 @@ public partial class WheelWindow : GameWindow
         int level = me?.Level ?? 0;
         long gold = me?.Gold ?? 0;
         var reset = DateTimeOffset.FromUnixTimeMilliseconds(_st.NextResetMs).ToLocalTime();
-        _rights.Text = $"Bedava hak: {_st.FreeLeft}/{_st.FreeDaily}   ·   Gold'lu hak: {_st.GoldLeft}/{_st.GoldDaily}\n" +
+        _rights.Text = $"Bedava hak: {_st.FreeLeft}/{_st.FreeDaily}\n" +
+                       $"Gold'lu hak: {_st.GoldLeft}/{_st.GoldDaily} (her biri {Gold(_st.GoldCost)})\n" +
                        $"Haklar {reset:HH:mm}'de yenilenir.";
         if (!_st.Enabled)
         {
