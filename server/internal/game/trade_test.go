@@ -197,6 +197,22 @@ func TestTradeCancelOnLeave(t *testing.T) {
 	}
 }
 
+// Telefonun ağı sessizce ölüp oyuncu geri dönünce: arada değişen teklifi görmemiştir, takas eski hâliyle sürmemeli.
+func TestTradeCancelsOnReconnect(t *testing.T) {
+	w, a, b := tradePair(t)
+	w.handleTradeOffer(b, &pb.TradeSetOffer{Gold: 500})
+	c := newTestClient(t)
+	if res := w.resume(evResume{conn: c.conn, token: a.resumeToken}); res.player != a {
+		t.Fatal("devam başarısız")
+	}
+	if w.tradeOf(a) != nil || w.tradeOf(b) != nil {
+		t.Fatal("yeniden bağlanınca takas kapanmalı")
+	}
+	if st := c.next(t).GetTradeState(); st == nil || st.Open || st.Message == "" {
+		t.Fatalf("dönen oyuncuya takasın kapandığı bildirilmeli: %v", st)
+	}
+}
+
 func TestTradeCommand(t *testing.T) {
 	if n, ok := isTradeCommand("/takas  Elif "); !ok || n != "Elif" {
 		t.Fatalf("komut: %q %v", n, ok)

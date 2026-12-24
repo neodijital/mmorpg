@@ -152,9 +152,13 @@ namespace Mmo.Net
         /// Sunucudan bu kadar süre hiç paket gelmezse (5 sn'de bir ping yanıtı gelmeli) bağlantı ölmüş sayılır: Wi-Fi'dan
         /// mobil veriye geçince soket çoğu zaman hata vermeden donuyor, oyun dakikalarca hareketsiz kalıyordu.
         const long SessizlikMs = 12000;
+        /// Uygulama arka plandan döndü (ana iş parçacığı DonusEsigiMs'den uzun durdu): soket o arada çoğu zaman sessizce
+        /// ölmüştür. İlk paket bu kadar sürede gelmezse 12 sn beklenmez, yeniden bağlanılır.
+        const long DonusSessizlikMs = 4000, DonusEsigiMs = 8000;
         /// Sunucu yeniden başlarken (güncelleme) en uzun bekleme.
         const int YenidenGirisSn = 150;
         long _sonPoll, _sessizlikBasi;
+        bool _donus;   // arka plandan dönüldü, henüz paket gelmedi
         DateTime _lastPing = DateTime.MinValue;
         bool _disposed;
 
@@ -572,6 +576,7 @@ namespace Mmo.Net
             long an = Environment.TickCount64;
             if (an - _sonPoll > 2000)
             {
+                _donus = _sonPoll > 0 && an - _sonPoll > DonusEsigiMs;
                 _sessizlikBasi = an;
                 _lastPing = DateTime.MinValue;
             }
@@ -588,7 +593,8 @@ namespace Mmo.Net
 
                 if (State == ClientState.InWorld)
                 {
-                    if (g.IsClosed || an - Math.Max(g.SonAlinanMs, _sessizlikBasi) > SessizlikMs)
+                    if (g.SonAlinanMs > _sessizlikBasi) _donus = false;
+                    if (g.IsClosed || an - Math.Max(g.SonAlinanMs, _sessizlikBasi) > (_donus ? DonusSessizlikMs : SessizlikMs))
                     {
                         StartReconnect();
                     }
