@@ -89,7 +89,7 @@ func (w *World) handleUseItem(p *Player, req *pb.UseItemRequest) {
 	case it.IsPotion():
 		w.drinkPotion(p, slot, it)
 	case it.Slot != pb.EquipSlot_EQUIP_NONE:
-		w.equip(p, slot, it)
+		w.equip(p, slot, it, req.Option)
 	case it.IsBox():
 		w.openBox(p, slot, it)
 	case it.IsMountSeal():
@@ -175,7 +175,9 @@ func (w *World) useBuffScroll(p *Player, slot int, it *gamedata.Item) {
 	p.stateDirty = true
 }
 
-func (w *World) equip(p *Player, slot int, it *gamedata.Item) {
+// equip, çantadaki eşyayı takar. yuva: yüzük ve küpede "1" ya da "2" o yuvayı seçer (0.228.0+ istemci); boşsa ilk boş
+// yuva, o da yoksa ilki.
+func (w *World) equip(p *Player, slot int, it *gamedata.Item, yuva string) {
 	if !it.AllowedFor(p.Class) && !p.gm { // GM her şeyi takar (gm.go)
 		w.sendError(p, pb.ResultCode_ERR_WRONG_CLASS, it.Ad+" senin sınıfın için değil")
 		return
@@ -195,6 +197,14 @@ func (w *World) equip(p *Player, slot int, it *gamedata.Item) {
 	es := freeEquipSlot(p.inv, it)
 	if es == pb.EquipSlot_EQUIP_NONE {
 		es = gamedata.SlotsFor(it.Slot)[0] // hepsi doluysa ilkinin yerine
+	}
+	if slots := gamedata.SlotsFor(it.Slot); len(slots) == 2 {
+		switch yuva {
+		case "1":
+			es = slots[0]
+		case "2":
+			es = slots[1]
+		}
 	}
 	old, oldPlus, oldWear := p.inv.Equip[es], p.inv.EquipPlus[es], p.inv.EquipWear[es]
 	p.inv.Equip[es], p.inv.EquipPlus[es], p.inv.EquipWear[es] = it.Kod, p.inv.Slots[slot].Plus, p.inv.Slots[slot].Wear

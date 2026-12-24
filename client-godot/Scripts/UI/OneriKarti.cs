@@ -113,7 +113,7 @@ public partial class OneriKarti : PanelContainer
             {
                 // Bu arada yer değiştirmiş olabilir: eşyayı şimdiki yuvasında bul.
                 foreach (var s in Client.Inventory.Items)
-                    if (s.ItemId == id && s.Plus == plus) { Client.UseItem(s.Slot); return; }
+                    if (s.ItemId == id && s.Plus == plus) { Tak(s); return; }
             };
             Visible = true;
             return;
@@ -280,6 +280,16 @@ public partial class OneriKarti : PanelContainer
             };
         int s = ana switch { "guc" => it.Str, "cev" => it.Dex, "zeka" => it.Int, _ => 0 };
         return GameDB.AccStat(it, s, plus) + GameDB.AccStat(it, it.Vit, plus);
+    }
+
+    /// Takılı eşyanın bu karaktere yararı.
+    public static int Puan(EquippedItem e) => Puan(GameDB.Item(e.ItemId), e.Plus);
+
+    /// Çantadaki eşyayı takar: boş yuva yoksa zayıf olan takılının yerine.
+    public static void Tak(ItemStack s)
+    {
+        var (bos, takili) = GameDB.WornFor(GameDB.Item(s.ItemId), Client.Inventory);
+        Client.Equip(s.Slot, bos || takili == null ? EquipSlot.EquipNone : takili.Slot);
     }
 
     static int Puan(ItemDef it, int plus)

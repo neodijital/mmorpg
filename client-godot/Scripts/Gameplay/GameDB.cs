@@ -566,8 +566,8 @@ public static class GameDB
         return (worn, fark ? sb.ToString() : $"[color={Dim}]Takılıyla aynı güçte.[/color]");
     }
 
-    /// Bu eşyanın yerini alacağı takılı eşya. Yüzük ve küpede iki yuva da doluysa sunucu ilkinin yerine takar
-    /// (items.go → equip): karşılaştırma da onunla. Boş yuva varsa bos.
+    /// Bu eşyanın yerini alacağı takılı eşya. Yüzük ve küpede iki yuva da doluysa zayıf olanı:
+    /// karşılaştırma da "Tak" da onunla (GameClient.Equip yuvayı sunucuya söyler). Boş yuva varsa bos.
     public static (bool bos, EquippedItem takili) WornFor(ItemDef it, InventoryState inv)
     {
         EquippedItem worn = null;
@@ -577,12 +577,12 @@ public static class GameDB
             EquippedItem e = null;
             foreach (var x in inv.Equipped) if (x.Slot == s && !string.IsNullOrEmpty(x.ItemId)) e = x;
             if (e == null) emptySlot = true;
-            else worn ??= e;
+            else if (worn == null || OneriKarti.Puan(e) < OneriKarti.Puan(worn)) worn = e;
         }
         return (emptySlot, worn);
     }
 
-    /// Aynı tür eşyanın gidebildiği yuvalar; hepsi doluysa sunucu ilkinin yerine takar.
+    /// Aynı tür eşyanın gidebildiği yuvalar; hangisine takılacağını WornFor söyler.
     public static EquipSlot[] SameSlots(EquipSlot s)
     {
         switch (s)

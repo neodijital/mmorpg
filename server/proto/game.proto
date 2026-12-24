@@ -377,7 +377,7 @@ message UseSkillRequest {
 // Envanterdeki eşyayı kullan: iksirse içer, ekipmansa giyer.
 message UseItemRequest {
   int32 slot = 1;
-  string option = 2;   // kostümde seçilen bonus: "atak", "defans", "can"
+  string option = 2;   // kostümde seçilen bonus: "atak", "defans", "can"; yüzük ve küpede "1", "2": takılacağı yuva
 }
 
 message UnequipRequest {
