@@ -413,7 +413,7 @@ func TestKarar_PvPDengesi(t *testing.T) {
 		t.Errorf("Güçlü Darbe: ana, 0.1 sn, canavara 0.45, PvP 0.58, azami MP'nin %%12,5'i, zırh payı 0.25: %+v", s)
 	}
 	// 24.12.2026: animasyon kilidi 1 sn; bütün ana skill'lerin kendi beklemesi 0,1 sn (düğmede süre saymaz); combo değerleri.
-	if dv := d.Genel.Dovus; dv.OrtakBekleme != 1 || dv.Combo != (Combo{Acik: true, EnErken: 0.1, Adim: 0.3, Sure: 0.3, Mana: 0.5}) {
+	if dv := d.Genel.Dovus; dv.OrtakBekleme != 1 || dv.Combo != (Combo{Acik: true, EnErken: 0.1, Adim: 0.3, Sure: 0.3, Mana: 0.5, Kisalma: 0.5}) {
 		t.Errorf("animasyon kilidi 1 sn, combo 0.1 sn / 0.3 m / 0.3 sn / mana 0.5 olmalı: %v %+v", dv.OrtakBekleme, dv.Combo)
 	}
 	for _, s := range sk {

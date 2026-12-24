@@ -31,6 +31,7 @@ type Combo struct {
 	Adim    float64 `yaml:"adim"`     // en az kaç metre
 	Sure    float64 `yaml:"sure"`     // iki skill arası en az kaç saniye
 	Mana    float64 `yaml:"mana"`     // combo'dan sonraki ana skill'in mana katı
+	Kisalma float64 `yaml:"kisalma"`  // ana skill'i olmayanın (Hançer Çevik) bekleyen hasar skill'leri combo başına bu kadar saniye kısalır
 }
 
 type Dovus struct {

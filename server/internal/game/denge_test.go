@@ -106,3 +106,31 @@ func TestPvPWeeklyPartialPrize(t *testing.T) {
 		t.Fatalf("10 puanla birinci %d Gold ve unvan almalı: %d %q", want, got, p.Title)
 	}
 }
+
+// Hançer Çevik'in ana skill'i yok: combo'su bekleyen hasar skill'lerini kısaltır; ana skill'i olanınkini kısaltmaz.
+func TestComboKisaltma(t *testing.T) {
+	w := testWorld()
+	now := time.Now()
+	k := time.Duration(w.data.Genel.Dovus.Combo.Kisalma * float64(time.Second))
+	for _, c := range []struct {
+		silah string
+		want  time.Duration
+	}{{"goksel_hancer", 5*time.Second - k}, {"goksel_yay", 5 * time.Second}} {
+		p := skillUser(t, w, 1, "Cevik"+c.silah, pb.CharacterClass_CLASS_ROGUE, 300, 300)
+		equipWeapon(w, p, c.silah)
+		for _, sk := range w.data.SkillsByClass[p.Class] {
+			p.cooldowns[sk.Kod] = now.Add(5 * time.Second)
+		}
+		w.comboKisalt(p, now)
+		kod := "golge_vurusu"
+		if c.silah == "goksel_yay" {
+			kod = "nisanci_atisi"
+		}
+		if got := p.cooldowns[kod].Sub(now); got != c.want {
+			t.Errorf("%s: %s beklemesi %v, beklenen %v", c.silah, kod, got, c.want)
+		}
+		if got := p.cooldowns["golgeye_karis"].Sub(now); got != 5*time.Second {
+			t.Errorf("hasarsız skill kısalmamalı: %v", got)
+		}
+	}
+}

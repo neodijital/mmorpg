@@ -32,7 +32,7 @@ import (
 // PVP_SIM_KACAN=1: Büyücü ve Şifa Sağlıkçı yakın dövüşçüden koşarak uzak durur (iyi oynayan oyuncu gibi),
 // PVP_SIM_YOLLAR=1: 1'e 1'ler altı oyun tarzıyla (Hançer/Okçu Çevik, Şifa/Atak Sağlıkçı; botBuilds).
 
-// combo: botlar her skill'den sonra combo adımı atar (PVP_SIM_KOMBO=1 ya da tarz adı, ör. Okçu: A tarafı combo'lu, B combosuz, aynı tarz).
+// combo: botlar her skill'den sonra combo adımı atar (PVP_SIM_KOMBO=1 ya da tarz adı, ör. Okçu: A tarafı combo'lu, B combosuz, aynı tarz; hepsi: iki taraf da combo'lu).
 type simSide struct {
 	classes []botBuild
 	buffed  bool
@@ -141,9 +141,11 @@ func simFight(t *testing.T, hasar, iyil float64, a, b simSide, limit time.Durati
 		// Sıra sabit kalsaydı önce işlenen taraf hep önce vururdu.
 		w.rng.Shuffle(len(w.testBots), func(i, j int) { w.testBots[i], w.testBots[j] = w.testBots[j], w.testBots[i] })
 		w.doTick()
-		if a.combo {
-			for _, p := range sides[0] {
-				botCombo(w, p)
+		for i, side := range []simSide{a, b} {
+			for _, p := range sides[i] {
+				if side.combo {
+					botCombo(w, p)
+				}
 			}
 		}
 		now := time.Now()
@@ -337,16 +339,17 @@ func TestPvPSim(t *testing.T) {
 				for i, ca := range ones {
 					for _, cb := range ones[i:] {
 						n := buildName(d, ca) + " - " + buildName(d, cb)
-						if v := os.Getenv("PVP_SIM_KOMBO"); v != "" { // aynı tarz: combo yapan - yapmayan
+						if v := os.Getenv("PVP_SIM_KOMBO"); v != "" && v != "hepsi" { // aynı tarz: combo yapan - yapmayan
 							if ca == cb && (v == "1" || strings.Contains(buildName(d, ca), v)) {
 								jobs = append(jobs, job{"1v1 combo'lu - combosuz " + buildName(d, ca), k,
 									simSide{classes: []botBuild{ca}, buffed: true, combo: true}, simSide{classes: []botBuild{cb}, buffed: true}, 3 * time.Minute})
 							}
 							continue
 						}
+						herkes := os.Getenv("PVP_SIM_KOMBO") == "hepsi" // iki taraf da combo yapar
 						one := func(c botBuild) []botBuild { return []botBuild{c} }
 						if os.Getenv("PVP_SIM_YALNIZ_BUFFLI") != "" { // yalnız iki tarafı da buff'lı 1'e 1'ler
-							jobs = append(jobs, job{"1v1 buff'lı " + n, k, simSide{classes: one(ca), buffed: true}, simSide{classes: one(cb), buffed: true}, 3 * time.Minute})
+							jobs = append(jobs, job{"1v1 buff'lı " + n, k, simSide{classes: one(ca), buffed: true, combo: herkes}, simSide{classes: one(cb), buffed: true, combo: herkes}, 3 * time.Minute})
 							continue
 						}
 						jobs = append(jobs,
@@ -401,7 +404,7 @@ func TestPvPSim(t *testing.T) {
 			g.logs = append(g.logs, r.firstClass+" "+r.firstLog)
 		}
 	}
-	if only == "1v1" && os.Getenv("PVP_SIM_YALNIZ_BUFFLI") != "" && os.Getenv("PVP_SIM_KOMBO") == "" {
+	if only == "1v1" && os.Getenv("PVP_SIM_YALNIZ_BUFFLI") != "" && (os.Getenv("PVP_SIM_KOMBO") == "" || os.Getenv("PVP_SIM_KOMBO") == "hepsi") {
 		for k := range hs {
 			tab := map[[2]int][]simResult{}
 			for i, j := range jobs {

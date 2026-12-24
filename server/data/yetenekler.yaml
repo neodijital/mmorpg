@@ -821,8 +821,8 @@ yetenekler:
     ikon: lorc/hammer-drop
     alan: tek
     carpan: 2.0
-    pvp_carpan: 3.6  # 1v1 ölçümü 25.12.2026; Atak Sağlıkçı 60. seviyede 1v1'lerin %14'ünü kazanıyordu
-    aciklama: "Güç topuzuyla ağır bir yakın vuruş: saldırı × 2,0 fiziksel (oyunculara × 3,6). Güç topuzu takılıyken çalışır."
+    pvp_carpan: 4.2  # 1v1 ölçümü 25.12.2026; Atak Sağlıkçı 60. seviyede 1v1'lerin %14'ünü kazanıyordu
+    aciklama: "Güç topuzuyla ağır bir yakın vuruş: saldırı × 2,0 fiziksel (oyunculara × 4,2). Güç topuzu takılıyken çalışır."
   - kod: arindiran_vurus
     ad: Arındıran Vuruş
     sinif: saglikci
@@ -837,8 +837,8 @@ yetenekler:
     ikon: lorc/spiked-mace
     alan: tek
     carpan: 1.5
-    pvp_carpan: 2.9  # 1v1 ölçümü 25.12.2026
-    aciklama: "Güç topuzuyla hızlı bir yakın vuruş: saldırı × 1,5 fiziksel (oyunculara × 2,9). Güç topuzu takılıyken çalışır."
+    pvp_carpan: 3.4  # 1v1 ölçümü 25.12.2026
+    aciklama: "Güç topuzuyla hızlı bir yakın vuruş: saldırı × 1,5 fiziksel (oyunculara × 3,4). Güç topuzu takılıyken çalışır."
   - kod: buyu_bozma
     ad: Büyü Bozma
     sinif: saglikci

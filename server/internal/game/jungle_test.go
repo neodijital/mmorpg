@@ -357,7 +357,7 @@ func TestJungleSixRoomsBotScenario(t *testing.T) {
 				if p.Faction == win {
 					want = 1
 				}
-				if p.inv.Count("altin_kutu") != want || p.inv.Count("bronz_kutu") != 1 {
+				if p.inv.Count("altin_kutu") != want || p.inv.Count("gumus_kutu") != 1 {
 					t.Fatalf("%s: ödül yanlış", p.Name)
 				}
 			}
@@ -410,7 +410,7 @@ func TestJunglePriorityNextRound(t *testing.T) {
 	// Süre dolar: oda boss kesilmeden kapanır, herkes yalnız "herkes" ödülünü alır.
 	ev.endAt = now.Add(-time.Second)
 	w.updateEvents(now)
-	if ev.phase != evIdle || w.grid.Layers() != 0 || humans[0].inst != 0 || humans[0].inv.Count("bronz_kutu") != 1 {
+	if ev.phase != evIdle || w.grid.Layers() != 0 || humans[0].inst != 0 || humans[0].inv.Count("gumus_kutu") != 1 {
 		t.Fatal("süre dolunca oda kapanmalı")
 	}
 
@@ -497,7 +497,7 @@ func TestJungleStagesGatesAndBoss(t *testing.T) {
 	if a.inv.Count("altin_kutu") != 1 || humans[1].inv.Count("altin_kutu") != 1 || quit.inv.Count("altin_kutu") != 0 {
 		t.Fatal("kazanan partide sona kalanlar kazanan ödülünü almalı")
 	}
-	if elves[0].inv.Count("altin_kutu") != 0 || elves[0].inv.Count("bronz_kutu") != 1 {
+	if elves[0].inv.Count("altin_kutu") != 0 || elves[0].inv.Count("gumus_kutu") != 1 {
 		t.Fatal("kaybeden parti yalnız herkes ödülünü almalı")
 	}
 	if w.data.MapAt(a.X, a.Z) == h {
