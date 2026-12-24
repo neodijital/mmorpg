@@ -37,10 +37,10 @@ chains=[
   (N,'demirci',0,"Demircinin Örsü","Batıdaki Demirci Hephaistos'u bul. Eşyalarını burada yükseltirsin (+1, +2...)."),
   (N,'hazinedar',0,"Hazinedarın Sandığı","Anıtın merdiveninin dibindeki Hazinedar Midas'a git. Kutular yalnız onun yanında açılır."),
   (N,'bankaci',0,"Ortak Banka","Kuzeydeki Bankacı Crassus'u ziyaret et. Bankaya koyduğunu hesabındaki üç karakter de görür."),
-  (Y,'agora',0,"Agora Meydanı","Şehrin güneyindeki pazar meydanı Agora'ya in. Oyuncuların tezgâhları burada durur; Menü → Pazar her yerden açılır."),
+  (Y,'agora',0,"Agora Meydanı","Şehrin ortasındaki pazar yerine, Agora Meydanı'na git. Oyuncuların tezgâhları burada durur; Menü → Pazar her yerden açılır."),
   (N,'gecit',0,"Geçit Taşı","Şehrin geçit taşına dokun. Diğer haritalara buradan gidilir; her haritada bir geçit taşı vardır."),
  ]),
- dict(kod='cayirlar', bolum="Çayırlar", harita='cayirlar', a=3, b=10, q=[
+ dict(kod='cayirlar', bolum="Agora", harita='cayirlar', a=3, b=10, q=[
   (K,'cayir_tavsani',10,"Tavşan Avı","Şehir surlarının hemen dışındaki çayırlarda tavşanlar otlar. Canavara dokun, karakterin kendisi saldırır."),
   (K,'yaban_domuzu',12,"Tarla Bekçisi","Yaban domuzları tarlaları eşiyor. Düşen sandığa dokun, içindeki Gold ve eşya senin."),
   (K,'sinsi_tilki',12,"Sinsi Tilkiler","Tilkiler saldırgandır, yaklaşınca kendileri saldırır. Canın azalırsa iksir iç."),
