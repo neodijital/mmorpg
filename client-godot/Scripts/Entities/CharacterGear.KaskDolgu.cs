@@ -285,5 +285,9 @@ public partial class CharacterView
     {
         { "kask_cevik_plaka", new Vector2(0, -33) },
         { "kask_buyucu_deri", new Vector2(0, -15) },
+        // elf taçlarının önü kalkık, arkası ensede durur
+        { "kask_altin|ClassMage", new Vector2(-10, 0) }, { "kask_mithril|ClassMage", new Vector2(-10, 0) },
+        { "kask_saglikci_pullu|ClassPriest", new Vector2(-10, 0) }, { "kask_altin|ClassPriest", new Vector2(-10, 0) },
+        { "kask_mithril|ClassPriest", new Vector2(-10, 0) },
     };
 }

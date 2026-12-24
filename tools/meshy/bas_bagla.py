@@ -16,6 +16,8 @@ daha yakın olan köşeler alınır, sonuç komşularla yumuşatılır. Ayar (ba
   "ten_dis": 0 → ten aranmaz, yalnız iç silindir ve kutular (giysisi ten renginde olan modeller)
   "sac": {"hedef":[r,g,b], "kutu":[...], "ton":[ton0,ton1,kroma0,kroma1]} omza inen saçı karakterin saç rengine boyar (kesilirse sırtta delik kalır)
   "ekle": [[xmin,xmax,ymin,ymax,zmin,zmax], ...] her durumda başa bağlanan kutular (boyun kemiğine göre; +y yukarı, +z ön)
+  "cek": {"alt":y0, "ust":y1, "arka":z, "ileri":m, "en":oran} sırttaki uzun saçın kesilen ucunu enseye yaklaştırır: z'den gerideki
+     açık renkli köşeler y0'dan y1'e doğru artarak "ileri" kadar öne gelir ve "en" oranında daralır (düz kesik basamak kalmaz)
   "cikar": aynı biçimde, hiç dokunulmayan kutular
 """
 import io, json, struct, sys
@@ -246,6 +248,17 @@ def main():
         ust = [ciz(P, F, uv, img, kalan, yu[F].any(1), boyun, birim, a) for a in (0, 50, 90, 180)]
         alt = [ciz(P, F, uv, img, kalan & ~yu[F].any(1), np.zeros(len(F), bool), boyun, birim, a) for a in (0, 50, 90, 180)]
         Image.fromarray(np.vstack([np.hstack(ust), np.hstack(alt)])).save(sec_["onizleme"], quality=88)
+    if "cek" in ayar:
+        c, Q = ayar["cek"], (P - boyun) / birim
+        h, w = img.shape[:2]
+        acik = lab(img[(uv[:, 1] % 1 * h).astype(int).clip(0, h - 1), (uv[:, 0] % 1 * w).astype(int).clip(0, w - 1)].astype(float))[:, 0] > 50
+        # dikişte ayrılmış köşeler birlikte hareket etsin
+        n = esas.max() + 1
+        sac_ = (np.bincount(esas, acik, n) > 0)[esas] & (Q[:, 2] < c["arka"]) & (np.abs(Q[:, 0]) < 0.14)
+        t = np.clip((Q[:, 1] - c["alt"]) / (c["ust"] - c["alt"]), 0, 1); t = t * t * (3 - 2 * t) * sac_
+        P[:, 2] += np.minimum(t * c["ileri"], np.maximum(c["arka"] - Q[:, 2], 0)) * birim
+        P[:, 0] = boyun[0] + (P[:, 0] - boyun[0]) * (1 - t * (1 - c["en"]))
+        g.yaz(g.p["attributes"]["POSITION"], P.astype(np.float32))
     J, W = g.ozellik("JOINTS_0"), g.ozellik("WEIGHTS_0")
     y = yeni[esas]
     J[y] = [kem["head"][0], 0, 0, 0]
