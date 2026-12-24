@@ -186,6 +186,7 @@ public partial class DevAutomation : Node
             if (a == "--cark") { await WheelShowcase(); return; }
             if (a == "--halka") { await RingLineup(); return; }
             if (a == "--okunurluk") { await ReadabilityShowcase(); return; }
+            if (a == "--efekt-yuku") { await EfektYukuTest(); return; }   // EfektYukuTest.cs
             if (a == "--hareket") { await HareketTest(); return; }   // HareketTest.cs
             if (a == "--bekleme") { await BeklemeTest(); return; }   // BeklemeTest.cs
             if (a == "--karakter-isigi") { await KarakterIsigiTest(); return; }   // KarakterIsigiTest.cs

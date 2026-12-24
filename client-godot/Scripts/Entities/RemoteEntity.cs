@@ -490,6 +490,32 @@ public partial class RemoteEntity : Node3D
         Tag.Visible = !dead || Kind == EntityKind.Player;
     }
 
+    const float BatmaSuresi = 1.1f;     // cesedin toprağa gömülmesi (sn)
+    const float BelirmeUzak = 22f;      // bundan yakında beliren yaratık topraktan yükselir; uzaktakiler görüş sınırına girmiştir
+
+    /// Görüşten çıktı ya da ölüp kalktı: yakındaki yaratık cesedi bir anda yok olmaz, yavaşça toprağa gömülür.
+    public void Git()
+    {
+        if (!Dead || _monster == null || _ekranDisi || !Yakin(40f)) { QueueFree(); return; }
+        SetSelected(false);
+        Tag.Visible = false;
+        var t = CreateTween();
+        t.TweenProperty(_monster, "position:y", _monster.Position.Y - Mathf.Clamp(_monster.Height * 0.55f, 0.5f, 2.5f), BatmaSuresi)
+            .SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.In);
+        t.TweenCallback(Callable.From(QueueFree));
+    }
+
+    /// Yeni doğan yaratık yakındaysa kısa sürede büyüyerek belirir.
+    public void Belir()
+    {
+        if (_monster == null || Dead || !Yakin(BelirmeUzak)) return;
+        _monster.Scale = Vector3.One * 0.35f;
+        CreateTween().TweenProperty(_monster, "scale", Vector3.One, 0.45f).SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
+        if (ElementFx.Cizilsin(false, GlobalPosition)) ElementFx.Toz(GetParent(), GlobalPosition + Vector3.Up * 0.06f, 0.55f);
+    }
+
+    bool Yakin(float m) => FxOmur.DevSinirsiz || LocalPlayer.Instance is { Active: true } ben && ben.GlobalPosition.DistanceSquaredTo(GlobalPosition) < m * m;
+
     /// Ayak altı seçim halkası. color: hedefin türüne göre (SelectionRing renkleri).
     public void SetSelected(bool on, Color color = default)
     {
