@@ -397,10 +397,18 @@ public partial class HudScreen : UiScreen
 
     public override void _Notification(int what)
     {
+        if (what == NotificationResized && _modeSwitch != null) Callable.From(KayitGenisligi).CallDeferred();   // düğmeler yerleşince
         // Statik olay silinmiş ekranı tutmasın.
         if (what != NotificationPredelete) return;
         PlayerCombat.NpcInteracted -= OnNpcInteracted;
         if (Olaylar.Instance is { } o) o.GorevBitti -= IlkOdul;
+    }
+
+    /// Dar ekranda (tablet, çentikli 16:9) dövüş kaydı daralır, Normal/PvP düğmesinin altına girmez.
+    void KayitGenisligi()
+    {
+        float bos = _modeSwitch.GetGlobalRect().Position.X - GetGlobalRect().Position.X - 12 - CombatLog.OffsetLeft;
+        CombatLog.OffsetRight = CombatLog.OffsetLeft + Mathf.Clamp(bos, 240, LogW);
     }
 
     // Sol üst oyuncu kutusu ve sol alt sohbet / dövüş kaydı ölçüleri.
@@ -477,7 +485,7 @@ public partial class HudScreen : UiScreen
 
     void BuildDeath()
     {
-        var dim = UiKit.Fill(new ColorRect { Color = new Color(0.25f, 0, 0, 0.35f), MouseFilter = MouseFilterEnum.Ignore });
+        var dim = UiKit.Fill(new Perde { Color = new Color(0.25f, 0, 0, 0.35f), MouseFilter = MouseFilterEnum.Ignore });
         AddChild(dim);
         var box = new PanelContainer { CustomMinimumSize = new Vector2(820, 0) };
         dim.AddChild(box);

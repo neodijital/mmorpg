@@ -106,11 +106,13 @@ public abstract partial class GameWindow : PanelContainer
     void Belir()
     {
         _belir?.Kill();
-        PivotOffset = Size / 2;
-        Scale = new Vector2(0.96f, 0.96f);
+        PivotOffsetRatio = new Vector2(0.5f, 0.5f);
+        // Ekrandan geniş pencere (çentikli dar ekran) sığacak kadar küçülür. Boy sayılmaz: yazılar yerleşene kadar yanlıştır.
+        float olcek = Mathf.Min(1, ((GetParentControl()?.Size.X ?? 1920) - 16) / GetCombinedMinimumSize().X);
+        Scale = Vector2.One * (0.96f * olcek);
         Modulate = new Color(1, 1, 1, 0.2f);
         _belir = CreateTween().SetParallel();
-        _belir.TweenProperty(this, "scale", Vector2.One, 0.12).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
+        _belir.TweenProperty(this, "scale", Vector2.One * olcek, 0.12).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
         _belir.TweenProperty(this, "modulate:a", 1f, 0.12);
     }
 
