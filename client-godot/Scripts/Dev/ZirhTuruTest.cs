@@ -3,6 +3,7 @@
 //   --set=x+y: x zırhının üstüne y setinin kask, eldiven ve çizmesi (karışık giyim).
 //   --duruslar=binek: at üstünde altı yön; --duruslar=klip@an,...: o skill kliplerinin donmuş kareleri (ör. blok@0.5).
 //   --yalniz-zirh: kask, eldiven ve çizme takılmaz.
+//   --uzak=7: modeller uzaktaki seyrek hâliyle çizilir (yaklaşık 7 kat uzaktan bakış, yakından incelenir).
 
 using System;
 using System.Collections.Generic;
@@ -29,6 +30,7 @@ public partial class DevAutomation
             if (a.StartsWith("--duruslar=")) durus = a["--duruslar=".Length..];
             if (a == "--elf") irk = Faction.Second;
             if (a == "--yalniz-zirh") yalnizZirh = true;
+            if (a.StartsWith("--uzak=")) GetViewport().MeshLodThreshold = float.Parse(a["--uzak=".Length..], System.Globalization.CultureInfo.InvariantCulture);
         }
         var siniflar = new (CharacterClass sinif, string ad, string setler)[]
         {
