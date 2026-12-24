@@ -346,6 +346,23 @@ public static class UiKit
     /// BBCode etiketlerini etkisizleştirir (oyuncunun yazdığı metin için).
     public static string EscapeBb(string s) => string.IsNullOrEmpty(s) ? "" : s.Replace("[", "[lb]");
 
+    /// Boş liste: ortada soluk ikon, başlık ve ne yapılacağını söyleyen tek cümle (köşede kaybolan küçük yazı yerine).
+    public static VBoxContainer BosDurum(Node parent, string ikon, string baslik, string yazi = "")
+    {
+        var v = Add(parent, new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill });
+        v.AddThemeConstantOverride("separation", 10);
+        Add(v, new Control { CustomMinimumSize = new Vector2(0, 28), MouseFilter = Control.MouseFilterEnum.Ignore });
+        var res = Add(v, new Control { CustomMinimumSize = new Vector2(0, 120), MouseFilter = Control.MouseFilterEnum.Ignore });
+        res.Draw += () => HudArt.Icon(res, ikon, res.Size / 2, 112, new Color(HudArt.Gold, 0.55f), shadow: false, mono: true);
+        var b = Label(v, baslik, UiTheme.FontNormal, UiTheme.Text);
+        b.HorizontalAlignment = HorizontalAlignment.Center;
+        if (yazi == "") return v;
+        var y = Label(v, yazi, UiTheme.FontSmall, UiTheme.TextDim);
+        y.HorizontalAlignment = HorizontalAlignment.Center;
+        y.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        return v;
+    }
+
     public static readonly System.Globalization.CultureInfo Tr = new System.Globalization.CultureInfo("tr-TR");
     /// Binlik ayraçlı sayı, her yerde aynı: 1.250.000 (telefonun dili ne olursa olsun).
     public static string Sayi(long n) => n.ToString("N0", Tr);

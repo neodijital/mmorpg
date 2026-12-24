@@ -144,15 +144,12 @@ public partial class ActionButton : Control
     void DrawAttack(Vector2 c, float r)
     {
         DrawCircle(c + new Vector2(0, r * 0.05f), r * 1.02f, new Color(0, 0, 0, 0.5f));
-        HudArt.Orb(this, c, r, HudArt.GoldDark.Darkened(0.3f), HudArt.Gold, 6);
         float inner = r * 0.84f;
         // Saldırırken: koyu kırmızı küre, nabız gibi atan halka, ortada "dur" karesi.
-        if (Active) HudArt.Orb(this, c, inner, new Color(0.3f, 0.03f, 0.03f), new Color(0.85f, 0.16f, 0.12f), 14);
-        else HudArt.Orb(this, c, inner, new Color(0.45f, 0.07f, 0.03f), new Color(1f, 0.62f, 0.2f), 14);
-        // Sol üstte parlak yansıma.
-        DrawCircle(c + new Vector2(-inner * 0.3f, -inner * 0.42f), inner * 0.22f, new Color(1, 1, 1, 0.16f));
-        DrawCircle(c + new Vector2(-inner * 0.34f, -inner * 0.46f), inner * 0.1f, new Color(1, 1, 1, 0.22f));
-        DrawArc(c, inner, 0, Mathf.Tau, 64, new Color(0.3f, 0.08f, 0.02f, 0.8f), 3, true);
+        if (Active) HudArt.Orb(this, c, inner, new Color(0.3f, 0.03f, 0.03f), new Color(0.92f, 0.2f, 0.15f));
+        else HudArt.Orb(this, c, inner, new Color(0.45f, 0.07f, 0.03f), new Color(1f, 0.62f, 0.2f));
+        HudArt.Daire(this, "daire_cam", c, inner, Colors.White);
+        HudArt.GoldRing(this, c, r, kalin: true);
         var ic = c + new Vector2(0, -inner * 0.14f);
         if (Active)
         {
@@ -180,7 +177,7 @@ public partial class ActionButton : Control
             DrawSkillSlot(c, r, sk);
         else
         {
-            HudArt.Orb(this, c, r, HudArt.Navy, Style == Kind.Item ? new Color(0.22f, 0.2f, 0.26f) : HudArt.NavyLight, 8);
+            HudArt.Orb(this, c, r, HudArt.Navy, Style == Kind.Item ? new Color(0.22f, 0.2f, 0.26f) : HudArt.NavyLight);
             var ic = Locked ? new Color(0.6f, 0.6f, 0.65f, 0.45f) : Colors.White;
             if (Icon != "") HudArt.Icon(this, Icon, c + new Vector2(0, Badge != "" ? -r * 0.06f : 0), r * 1.05f, ic, shadow: true, mono: Locked);
             else HudArt.Text(this, Text, c, (int)(r * 0.3f), ic, 4);
@@ -205,9 +202,8 @@ public partial class ActionButton : Control
                 HudArt.Icon(this, "kilit", c + new Vector2(0, -r * 0.12f), r * 0.75f, new Color(0.95f, 0.88f, 0.7f, 0.9f), shadow: true, mono: true);
             }
 
-            var ring = NoMana && !Locked ? new Color(0.95f, 0.25f, 0.2f) : HudArt.Gold;
-            DrawArc(c, r, 0, Mathf.Tau, 56, new Color(HudArt.GoldDark, 0.9f), Mathf.Max(4, r * 0.08f), true);
-            DrawArc(c, r - 1, 0, Mathf.Tau, 56, new Color(ring, NoMana && !Locked ? 0.95f : 0.8f), Mathf.Max(2, r * 0.035f), true);
+            HudArt.GoldRing(this, c, r + 2);
+            if (NoMana && !Locked) DrawArc(c, r - 1, 0, Mathf.Tau, 56, new Color(0.95f, 0.25f, 0.2f, 0.95f), Mathf.Max(2, r * 0.05f), true);
 
             if (Cooldown > 0 && CooldownText != "")
                 HudArt.Text(this, CooldownText, c, (int)(r * 0.62f), Colors.White, 8);
@@ -240,9 +236,7 @@ public partial class ActionButton : Control
         float tr = r * 0.95f;
         SkillArt.Tile(this, c, tr, sk, Locked);
         if (Cooldown > 0) SkillArt.Cooldown(this, c, tr, sk.IconType, Cooldown);
-        if (Locked)
-            HudArt.Icon(this, "kilit", c + new Vector2(0, -r * 0.12f), r * 0.75f, new Color(0.95f, 0.88f, 0.7f, 0.9f), shadow: true, mono: true);
-        else if (NoMana)
+        if (!Locked && NoMana)   // kilitli olan sönük çizilir, altındaki rozet nedenini yazar (Sv 25, Yay)
             SkillArt.Outline(this, c, tr, sk.IconType, new Color(0.95f, 0.25f, 0.2f, 0.95f), Mathf.Max(3, r * 0.08f));
         if (Cooldown > 0 && CooldownText != "")
             HudArt.Text(this, CooldownText, c, (int)(r * 0.62f), Colors.White, 8);

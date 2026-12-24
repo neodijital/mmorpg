@@ -100,13 +100,13 @@ public partial class BuffSimge : Control
         if (paused)
         {
             // Büyü Bozma: gri simge ve gri halka; üstünde etkisizliğin geri sayımı.
-            HudArt.Orb(this, c, r, new Color(0.2f, 0.2f, 0.22f), new Color(0.35f, 0.35f, 0.38f), 6);
+            HudArt.Orb(this, c, r, new Color(0.2f, 0.2f, 0.22f), new Color(0.35f, 0.35f, 0.38f));
             HudArt.Icon(this, HudArt.BuffIcon(Code), c + new Vector2(0, -r * 0.08f), r * 1.5f, new Color(0.6f, 0.6f, 0.62f, 0.8f), shadow: true, mono: true);
             DrawArc(c, r, 0, Mathf.Tau, 40, new Color(0.55f, 0.55f, 0.58f, 0.9f), 2.5f, true);
         }
         else
         {
-            HudArt.Orb(this, c, r, HudArt.Navy, HudArt.NavyLight, 6);
+            HudArt.Orb(this, c, r, HudArt.Navy, HudArt.NavyLight);
             HudArt.Icon(this, HudArt.BuffIcon(Code), c + new Vector2(0, -r * 0.08f), r * 1.5f, new Color(1, 1, 1, a), shadow: true);
             DrawArc(c, r, 0, Mathf.Tau, 40, new Color(HudArt.Gold, 0.85f * a), 2.5f, true);
         }

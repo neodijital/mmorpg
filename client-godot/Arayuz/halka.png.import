@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://daakp7rl3fodc"
-path="res://.godot/imported/delapouite_charging.svg-48793f9abef146a4d152e7bbc39a9695.ctex"
+uid="uid://c18d35j371tif"
+path="res://.godot/imported/halka.png-fc9b5f50f83d641e3fea6fba05e3260e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Simgeler/skill/delapouite_charging.svg"
-dest_files=["res://.godot/imported/delapouite_charging.svg-48793f9abef146a4d152e7bbc39a9695.ctex"]
+source_file="res://Arayuz/halka.png"
+dest_files=["res://.godot/imported/halka.png-fc9b5f50f83d641e3fea6fba05e3260e.ctex"]
 
 [params]
 
@@ -41,6 +41,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

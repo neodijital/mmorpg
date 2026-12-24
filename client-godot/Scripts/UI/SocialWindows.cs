@@ -173,14 +173,14 @@ public partial class FriendsWindow : GameWindow
         }
         if (_showBlocked)
         {
-            if (nb == 0) UiKit.Label(_list, "Engellediğin kimse yok.", UiTheme.FontSmall, UiTheme.TextDim);
+            if (nb == 0) UiKit.BosDurum(_list, "kilit", "Engellediğin kimse yok");
             foreach (var b in fl.Blocked) BlockedRow(b);
             return;
         }
         foreach (var r in fl.Requests) RequestRow(r);
         if (nf == 0)
-            UiKit.Label(_list, "Listende kimse yok. Bir oyuncunun adını yazıp \"İstek Gönder\"e bas ya da oyuncuya dokunup \"Arkadaş ekle\" de.",
-                UiTheme.FontSmall, UiTheme.TextDim).AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            UiKit.BosDurum(_list, "arkadas", "Listende henüz kimse yok",
+                "Yukarıya bir oyuncunun adını yaz ya da oyuncuya dokunup \"Arkadaş ekle\"ye bas.");
         foreach (var f in fl.Friends) FriendRow(f);
     }
 
@@ -446,7 +446,7 @@ public partial class MailWindow : GameWindow
             return;
         }
         if (ml.Mails.Count == 0)
-            UiKit.Label(_mailList, "Posta kutun boş.", UiTheme.FontSmall, UiTheme.TextDim);
+            UiKit.BosDurum(_mailList, "posta", "Posta kutun boş");
         if (Find(_selected) == null) _selected = ml.Mails.Count > 0 ? ml.Mails[0].Id : 0;
         foreach (var m in ml.Mails) MailRow(m);
         var cur = Find(_selected);
@@ -489,7 +489,8 @@ public partial class MailWindow : GameWindow
         ClearChildren(_detail);
         if (m == null)
         {
-            UiKit.Label(_detail, "Okumak için soldan bir posta seç.", UiTheme.FontSmall, UiTheme.TextDim);
+            if (Client.Mail?.Mails.Count > 0) UiKit.Label(_detail, "Okumak için soldan bir posta seç.", UiTheme.FontSmall, UiTheme.TextDim);
+            else UiKit.BosDurum(_detail, "canta", "Arkadaşına eşya ya da Gold yolla", "Posta Yaz'a bas, ekine çantandan eşya koy.");
             return;
         }
         UiKit.Label(_detail, m.Subject, UiTheme.FontNormal, UiTheme.Accent).AutowrapMode = TextServer.AutowrapMode.WordSmart;
