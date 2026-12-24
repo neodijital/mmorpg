@@ -419,6 +419,7 @@ func (w *World) sendBack(h *gamedata.Harita, e *eventEntry) {
 	if w.players[p.ID] != p || w.data.MapAt(p.X, p.Z) != h {
 		return
 	}
+	w.collectEventChests(p, h)
 	p.target = 0
 	p.openChest = 0
 	x, z := w.unstuck(e.backX, e.backZ)
@@ -427,6 +428,25 @@ func (w *World) sendBack(h *gamedata.Harita, e *eventEntry) {
 	}
 	w.teleport(p, x, z)
 	p.stateDirty = true
+}
+
+// collectEventChests: oyuncunun etkinlik haritasında açmadan kalan sandıkları. Etkinlik son canavarla birlikte biter ve
+// oyuncu aynı anda gönderilir: son düşen sandığa yürümeye vakti olmazdı.
+func (w *World) collectEventChests(p *Player, h *gamedata.Harita) {
+	for _, c := range w.chests {
+		if c.ownerChr != p.char.ID || w.data.MapAt(c.X, c.Z) != h {
+			continue
+		}
+		if c.gold > 0 {
+			p.gold += c.gold
+			p.stateDirty = true
+			w.sendSystem(p, fmt.Sprintf("Açmadığın sandık: +%d Gold", c.gold))
+		}
+		if len(c.items) > 0 {
+			w.giveOrDeliver(p, c.items, "Açmadığın sandık")
+		}
+		w.removeChest(c)
+	}
 }
 
 // rewardEvent: sona kalan herkese "herkes" kutusu, puanı olan ilk sıralara "sira" kutuları.
