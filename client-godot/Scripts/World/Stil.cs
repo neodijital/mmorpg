@@ -9,7 +9,7 @@
 //              Orta ve Yüksek'te glow ve hava perspektifi (uzak yerler göğün rengine karışır).
 // Çizici Mobile (Vulkan); Vulkan'ı olmayan telefonda Compatibility'ye (OpenGL) düşülür, shader'lar ikisinde de çalışır:
 // custom light(), global uniform. SSAO, SSR, SDFGI, volumetrik sis Mobile'da yok, kullanılmaz. Düşük grafikte (GraphicsQuality)
-// kabartma, metal ve kenar parlaklığı kapanır (stil_kalite = 0).
+// çevrede kabartma ve metal, her yerde kenar parlaklığı kapanır (stil_kalite = 0,4).
 
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -139,9 +139,10 @@ public static class Stil
         foreach (var c in n.GetChildren()) Ton(c, ton, guc, rim, rimGuc);
     }
 
-    /// Düşük grafikte ağır kısımlar (kabartma, metal, kenar parlaklığı) kapanır.
-    public static void KaliteUygula(bool dusuk) =>
-        RenderingServer.GlobalShaderParameterSet("stil_kalite", dusuk ? 0f : 1f);
+    /// Düşük grafikte çevrede kabartma ve metal, her yerde kenar parlaklığı kapanır; karakter, yaratık ve silahta kabartma ve
+    /// metal açık kalır (toon_ortak.gdshaderinc → canli_ayrinti).
+    public static void KaliteUygula(GraphicsQuality.Profil p) =>
+        RenderingServer.GlobalShaderParameterSet("stil_kalite", p.MalzemeAyrinti ? 1f : p.KarakterAyrinti ? 0.4f : 0f);
 }
 
 /// Bir bölgenin görünüşü (Stil/bolge_paletleri.json'daki bir satır), doğrusal renk uzayında.

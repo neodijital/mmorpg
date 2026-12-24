@@ -27,7 +27,7 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 c = texture(albedo_tex, UV).rgb;
+	vec3 c = canli_doku(albedo_tex, UV);
 	float mx = max(c.r, max(c.g, c.b));
 	float mn = min(c.r, min(c.g, c.b));
 	float sat = mx > 0.001 ? (mx - mn) / mx : 0.0;
@@ -47,7 +47,7 @@ void fragment() {
 	ALBEDO = canli_renk(mix(c, albedo_t, tint_mix));
 	METALLIC = mix(0.45 * (1.0 - own), 0.55 * (1.0 - m), tint_mix);
 	ROUGHNESS = mix(mix(0.5, 0.25, own), mix(0.38, 0.18, m), tint_mix);
-	if (ayrinti > 0.5 && stil_kalite > 0.5) {
+	if (ayrinti > 0.5 && canli_ayrinti()) {
 		vec2 orm = texture(orm_tex, UV).rg;
 		NORMAL_MAP = texture(normal_tex, UV).rgb;
 		ALBEDO *= mix(1.0, orm.r, 0.75);
