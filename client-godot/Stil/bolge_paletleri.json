@@ -57,7 +57,7 @@
   "8": {
     "ad": "War Camp Area", "gok_renk": "#e8d8cc", "gok_doygunluk": 0.5, "gok_guc": 0.8, "gok_pus": 0.45,
     "ufuk": "#a98f7c", "ortam_alt": "#584a3c", "sis": "#94806f", "sis_yogunluk": 0.0036, "gunes": "#ffc890",
-    "gunes_guc": 3.0, "gunes_yukseklik": 28
+    "gunes_guc": 3.0, "gunes_yukseklik": 28, "doygunluk": 0.8
   },
   "9": {
     "ad": "Jungle", "gok_renk": "#e2eee2", "gok_doygunluk": 0.7, "gok_pus": 0.5, "ufuk": "#9db4a2",
