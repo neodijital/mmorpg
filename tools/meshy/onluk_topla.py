@@ -5,10 +5,11 @@ Otomatik iskelet kumaşın sol yarısını sol, sağ yarısını sağ bacağa ba
 dönüyordu. Kumaş renginden bulunur, kalçadan aşağı indikçe iki uyluğa dengeli bağlanır: adımda ortada düz sarkar, eğilince
 bacakla gelir. Yalnız JOINTS_0/WEIGHTS_0 değişir.
 
-  python3 onluk_topla.py <girdi.glb> <cikti.glb> [--renk=mavi|kizil|buz] [--konum=0.1 [--alt=0.3]] [--en=0.2] [--pay=0.6] [--yan=0.35] [--genis=3]
+  python3 onluk_topla.py <girdi.glb> <cikti.glb> [--renk=mavi|kizil|buz] [--konum=0.1 [--alt=0.3]] [--en=0.2] [--pay=0.6] [--yan=0.35] [--genis=3] [--doy=0.45]
     konum: renk ayırt etmiyorsa bacak eksenine bundan uzak orta ön bölge de kumaş sayılır, alt yüksekliğine kadar (m)
     en: gövde ortasından bu uzaklığa kadarki kumaş   pay: uçta uylukların toplam payı (kalanı kalça)
     yan: kendi tarafındaki uyluğa ek eğilim (0: tam ortak, 1: eskisi gibi yelpaze)   genis: renkli köşelerden kenar süsüne yayılma adımı
+    doy: en az doygunluk; zırhın metali de kumaşın tonundaysa yükseltilir
 """
 import colorsys
 import sys
@@ -22,7 +23,7 @@ def main():
     arg = [a for a in sys.argv[1:] if not a.startswith("--")]
     o = dict(a[2:].split("=", 1) for a in sys.argv[1:] if a.startswith("--"))
     en, pay, yan, genis = float(o.get("en", .2)), float(o.get("pay", .6)), float(o.get("yan", .35)), int(o.get("genis", 3))
-    ton, sapma, doy = TON.get(o.get("renk"), (0, -1, 2))
+    ton, sapma, doy = TON.get(o.get("renk"), (0, -1, 2)); doy = float(o.get("doy", doy))
     g = Glb(arg[0]); at = g.p["attributes"]
     P, UV, J, W = (g.ozellik(k) for k in ("POSITION", "TEXCOORD_0", "JOINTS_0", "WEIGHTS_0")); X = P.astype(float)
     F = g.oku(g.p["indices"]).reshape(-1, 3).astype(int); k = {a.split(":")[-1]: v for a, v in g.kemikler().items()}
