@@ -47,6 +47,7 @@ public partial class MountView : Node3D
     Transform3D _riderOld;
     Node _riderParent;
     RidePose _pose;
+    CpuParticles3D _toz;
 
     /// Modeli yükler; dosya yoksa null.
     public static MountView Create(string model)
@@ -129,6 +130,14 @@ public partial class MountView : Node3D
         }
     }
 
+    /// Silahı tutan el (yay solda) ve o elin iskelet uzayındaki yönü (null: klipteki gibi).
+    public void SilahEli(bool sol, Basis? el)
+    {
+        if (_pose == null) return;
+        _pose.SolSilah = sol;
+        _pose.SilahYon = el;
+    }
+
     /// Biniciyi indir: eski yerine ve dönüşümüne geri koyar.
     public void Unseat()
     {
@@ -143,7 +152,8 @@ public partial class MountView : Node3D
     }
 
     /// Her kare CharacterView çağırır: gerçek yer hızına (m/sn) göre animasyon.
-    public void Drive(float speed)
+    /// eylem: binici bir klip oynatıyor (skill, selam); kolları dizgini bırakır.
+    public void Drive(float speed, bool eylem = false, float dt = 0.016f)
     {
         if (_anim == null) return;
         bool moving = speed >= 0.3f;
@@ -155,6 +165,18 @@ public partial class MountView : Node3D
         if (_current == _walk) _anim.SpeedScale = Mathf.Clamp(speed / _spec.Walk, 0.5f, 2.2f);
         else if (_current == _run) _anim.SpeedScale = Mathf.Clamp(speed / _spec.Run, 0.6f, 1.6f);
         else _anim.SpeedScale = 1f;
+        if (_pose != null)
+        {
+            float k = 1f - Mathf.Exp(-dt * 5f);
+            _pose.Hiz = Mathf.Lerp(_pose.Hiz, _current == _run ? 1f : _current == _walk ? 0.25f : 0f, k);
+            _pose.Kol = Mathf.Lerp(_pose.Kol, eylem ? 0f : 1f, 1f - Mathf.Exp(-dt * 10f));
+            double boy = _anim.CurrentAnimationLength;
+            _pose.Evre = boy > 0 ? (float)(_anim.CurrentAnimationPosition / boy) : 0f;
+        }
+        // Dörtnalda toynak tozu; parçacık düğümü ilk koşuda kurulur.
+        bool toz = _current == _run && ElementFx.Yakinda(GlobalPosition);
+        if (toz) _toz ??= ElementFx.ToynakTozu(this);
+        if (_toz != null && _toz.Emitting != toz) _toz.Emitting = toz;
     }
 
     void Play(string n)
@@ -209,43 +231,109 @@ public partial class MountView : Node3D
     }
 }
 
-/// Binicinin oturuşu: animasyondan sonra bacak kemiklerini eyere göre büker (uyluk öne-yana, baldır aşağı).
+/// Binicinin oturuşu: animasyondan sonra bacak kemiklerini eyere göre büker (uyluk öne-yana, baldır aşağı), sol el
+/// dizgini tutar, sağ kol silahıyla gövdeye yakın durur; dörtnalda gövde öne eğilir ve adımla birlikte yaylanır.
 /// Meshy iskeleti (LeftUpLeg/LeftLeg/LeftFoot...) ve Quaternius iskeleti (UpperLeg.L...) için kemik adları denenir.
 public partial class RidePose : SkeletonModifier3D
 {
     /// Uylukların yana açılması (0,5 at; 1 geniş sırtlı ayı).
     public float Spread = 0.5f;
+    /// 0 duruyor … 1 dörtnala: gövdenin öne eğilmesi.
+    public float Hiz;
+    /// Bineğin adım evresi (0-1): binici her adımda hafifçe yaylanır.
+    public float Evre;
+    /// 0: kollar klipteki gibi (skill, selam); 1: dizgin tutuşu.
+    public float Kol = 1f;
 
-    static readonly string[][] Chains =
+    /// Silah sol elde (yay): dizgini sağ el tutar.
+    public bool SolSilah;
+    /// Silah elinin iskelet uzayındaki yönü; null: klipteki yön korunur.
+    public Basis? SilahYon;
+
+    static readonly string[][] Bacaklar =
     {
         new[] { "LeftUpLeg", "LeftLeg", "LeftFoot" }, new[] { "RightUpLeg", "RightLeg", "RightFoot" },
         new[] { "UpperLeg.L", "LowerLeg.L", "Foot.L" }, new[] { "UpperLeg.R", "LowerLeg.R", "Foot.R" },
     };
 
-    public override void _ProcessModificationWithDelta(double delta)
+    Skeleton3D _sk;
+    readonly List<(int Ust, int Alt, int Uc, float Yan)> _bacak = new List<(int, int, int, float)>();
+    int _bel = -1, _gogus = -1, _bas = -1;
+    (int Ust, int Alt, int Uc) _sol, _sag;
+
+    void Bul(Skeleton3D sk)
     {
-        var sk = GetSkeleton();
-        if (sk == null) return;
-        foreach (var c in Chains)
+        _sk = sk;
+        _bacak.Clear();
+        foreach (var c in Bacaklar)
         {
             int up = sk.FindBone(c[0]), low = sk.FindBone(c[1]), foot = sk.FindBone(c[2]);
             if (up < 0 || low < 0 || foot < 0) continue;
             // Sol bacak +X tarafında (iskeletin dinlenme pozundan).
-            float side = Mathf.Sign(sk.GetBoneGlobalRest(up).Origin.X);
-            if (side == 0) side = c[0].Contains("Left") || c[0].EndsWith(".L") ? 1 : -1;
-            Aim(sk, up, low, new Vector3(side * Spread, -0.45f + (Spread - 0.5f) * 0.3f, 0.75f).Normalized());
-            Aim(sk, low, foot, new Vector3(side * (0.12f + (Spread - 0.5f) * 0.5f), -1f, -0.12f).Normalized());
+            float yan = Mathf.Sign(sk.GetBoneGlobalRest(up).Origin.X);
+            if (yan == 0) yan = c[0].Contains("Left") || c[0].EndsWith(".L") ? 1 : -1;
+            _bacak.Add((up, low, foot, yan));
+        }
+        _bel = sk.FindBone("Spine");
+        _gogus = sk.FindBone("Spine01");
+        _bas = sk.FindBone("neck");
+        _sol = (sk.FindBone("LeftArm"), sk.FindBone("LeftForeArm"), sk.FindBone("LeftHand"));
+        _sag = (sk.FindBone("RightArm"), sk.FindBone("RightForeArm"), sk.FindBone("RightHand"));
+    }
+
+    public override void _ProcessModificationWithDelta(double delta)
+    {
+        var sk = GetSkeleton();
+        if (sk == null) return;
+        if (sk != _sk) Bul(sk);
+        foreach (var (up, low, foot, yan) in _bacak)
+        {
+            Aim(sk, up, low, new Vector3(yan * Spread, -0.45f + (Spread - 0.5f) * 0.3f, 0.75f).Normalized());
+            Aim(sk, low, foot, new Vector3(yan * (0.12f + (Spread - 0.5f) * 0.5f), -1f, -0.12f).Normalized());
+        }
+        float yay = Mathf.Sin(Evre * Mathf.Tau) * 0.055f * Hiz;
+        float egim = 0.05f + 0.34f * Hiz + yay;
+        Egil(sk, _bel, egim * 0.55f);
+        Egil(sk, _gogus, egim * 0.45f);
+        Egil(sk, _bas, -egim * 0.75f);   // baş ileri bakar
+        if (Kol <= 0.01f) return;
+        float sars = yay * 1.6f;
+        var (dizgin, silah) = SolSilah ? (_sag, _sol) : (_sol, _sag);
+        float y = SolSilah ? -1f : 1f;   // dizgin elinin tarafı (sol +X)
+        if (dizgin.Ust >= 0 && dizgin.Alt >= 0 && dizgin.Uc >= 0)
+        {
+            Aim(sk, dizgin.Ust, dizgin.Alt, new Vector3(y * 0.26f, -0.86f, 0.42f + 0.2f * Hiz).Normalized(), Kol);
+            Aim(sk, dizgin.Alt, dizgin.Uc, new Vector3(y * -0.42f, -0.12f + sars, 0.9f).Normalized(), Kol);
+        }
+        if (silah.Ust >= 0 && silah.Alt >= 0 && silah.Uc >= 0)
+        {
+            var el = sk.GetBoneGlobalPose(silah.Uc).Basis;   // kılıç klipteki yönünde kalsın (aşağı)
+            if (SilahYon is Basis yon) el = new Basis(el.GetRotationQuaternion().Slerp(yon.GetRotationQuaternion(), Kol));
+            Aim(sk, silah.Ust, silah.Alt, new Vector3(y * (SolSilah ? -0.62f : -0.36f), -0.9f, SolSilah ? 0f : -0.22f).Normalized(), Kol);
+            Aim(sk, silah.Alt, silah.Uc, new Vector3(y * -0.24f, -0.93f, (SolSilah ? 0.5f : 0.16f) + sars).Normalized(), Kol);
+            sk.SetBonePoseRotation(silah.Uc, (sk.GetBoneGlobalPose(silah.Alt).Basis.Inverse() * el).GetRotationQuaternion());
         }
     }
 
-    /// Kemiği, çocuğuna doğru olan yönü "dir" olacak şekilde döndürür (iskelet uzayında).
-    static void Aim(Skeleton3D sk, int bone, int child, Vector3 dir)
+    /// Kemiği iskelet uzayında öne (+) ya da geriye (-) eğer.
+    static void Egil(Skeleton3D sk, int bone, float aci)
     {
-        var g = sk.GetBoneGlobalPose(bone);
-        var cur = (sk.GetBoneGlobalPose(child).Origin - g.Origin).Normalized();
+        if (bone < 0) return;
+        Dondur(sk, bone, new Quaternion(Vector3.Right, aci));
+    }
+
+    /// Kemiği, çocuğuna doğru olan yönü "dir" olacak şekilde döndürür (iskelet uzayında).
+    static void Aim(Skeleton3D sk, int bone, int child, Vector3 dir, float agirlik = 1f)
+    {
+        var cur = (sk.GetBoneGlobalPose(child).Origin - sk.GetBoneGlobalPose(bone).Origin).Normalized();
         if (cur.LengthSquared() < 0.5f) return;
         var rot = new Quaternion(cur, dir);
-        var newBasis = new Basis(rot) * g.Basis;
+        Dondur(sk, bone, agirlik >= 1f ? rot : Quaternion.Identity.Slerp(rot, agirlik));
+    }
+
+    static void Dondur(Skeleton3D sk, int bone, Quaternion rot)
+    {
+        var newBasis = new Basis(rot) * sk.GetBoneGlobalPose(bone).Basis;
         int parent = sk.GetBoneParent(bone);
         var pb = parent >= 0 ? sk.GetBoneGlobalPose(parent).Basis : Basis.Identity;
         sk.SetBonePoseRotation(bone, (pb.Inverse() * newBasis).GetRotationQuaternion());

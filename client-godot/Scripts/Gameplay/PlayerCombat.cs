@@ -44,6 +44,8 @@ public partial class PlayerCombat : Node
     public Vector3 AimPoint { get; private set; }
     public bool AimInRange { get; private set; }
     GroundAim _aim;
+    /// Atışa basıldı ama animasyon kilidi sürüyor: kilit bitince daire neredeyse oraya atılır.
+    bool _atisBekliyor;
     SkillDef _castSkill;     // sunucuya gönderilen son yer büyüsü (onaylanınca daire parlar)
     Vector3 _castPoint;
 
@@ -514,6 +516,7 @@ public partial class PlayerCombat : Node
             return;
         }
         _pendingSkill = null;
+        _atisBekliyor = false;
         Aiming = sk;
         var p = me.GlobalPosition;
         var t = Target;
@@ -535,6 +538,7 @@ public partial class PlayerCombat : Node
     public void CancelAim()
     {
         Aiming = null;
+        _atisBekliyor = false;
         _aim?.HideAim();
     }
 
@@ -558,10 +562,12 @@ public partial class PlayerCombat : Node
         UpdateAim();
         if (!AimInRange)
         {
+            _atisBekliyor = false;
             GameUI.Instance?.Toast($"Çok uzak: {sk.Name} en fazla {sk.Range:0} m uzağa atılır");
             return;
         }
-        if (CooldownLeft(sk.Id) > 0) return;
+        // Kilit bitmeden giden isteği sunucu geri çevirir ve atış boşa giderdi: nişan açık kalır, hazır olunca atılır.
+        if (ReadyIn(sk.Id) > 0) { _atisBekliyor = true; return; }
         Client.UseSkillAt(sk.Id, AimPoint.X, AimPoint.Z);
         LocalPlayer.Instance?.FaceTowards(AimPoint);
         KlibiBaslat(sk);
@@ -712,6 +718,7 @@ public partial class PlayerCombat : Node
         if (me == null) return;
         if (_kopanHedef != 0) KopandanDevam();
         if (Aiming != null) UpdateAim(); // oyuncu yürürken menzil halkası da gelsin
+        if (_atisBekliyor && ReadyIn(Aiming.Id) <= 0) ConfirmAim();
 
         // Hedef kayboldu/öldü.
         if (TargetId != 0)
@@ -782,7 +789,8 @@ public partial class PlayerCombat : Node
         if (_pendingSkill != null && Target != null)
         {
             var sk = GameDB.Skill(_pendingSkill);
-            if (sk != null && InRange(Target, sk.Range))
+            // Yolda başka skill kullanıldıysa kilit bitsin; yoksa sunucu geri çevirir ve skill kaybolur.
+            if (sk != null && ReadyIn(sk.Id) <= 0 && InRange(Target, sk.Range))
             {
                 Client.UseSkill(sk.Id, TargetId);
                 KlibiBaslat(sk);
