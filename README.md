@@ -16,10 +16,14 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
 
 - **Login sunucusu (port 7000):** kayıt, giriş (şifreler bcrypt ile saklanır), karakter listesi,
   karakter oluşturma (hesap başı 3), karakter seçince oyun sunucusuna tek kullanımlık jetonla yönlendirme.
-  Kaba kuvvet girişlerine karşı IP başına deneme sınırı var.
+  Kaba kuvvet girişlerine karşı IP başına ve hesap başına deneme sınırı var (hesabın sahibi son girdiği adresten ve
+  "bu cihazda açık kal" anahtarıyla her zaman girer). 123456 gibi kolay şifreyle hesap açılmaz. Adlar tek alfabeden
+  olur; GM karakterinin adını ve benzerlerini başkası alamaz. Bir adresten açılabilecek bağlantı sayısı sınırlıdır
+  (`max_connections_per_ip`).
 - **Oyun sunucusu (port 7100):** tek harita (1024×1024 m), saniyede 10 güncelleme (ayarlanabilir),
   harita 32 m'lik karelere bölünür ve her oyuncu sadece çevresindekileri görür (AOI).
-  Hareket sunucuda doğrulanır (hız hilesi / ışınlanma reddedilir), yakın/genel/fısıltı sohbet,
+  Hareket sunucuda doğrulanır (hız hilesi / ışınlanma reddedilir; uzun vadede kimse kendi hızının 1,05 katını aşamaz),
+  davet ve sorgu yağmuru oyuncu başına sınırlıdır (`internal/game/istek.go`), yakın/genel/fısıltı sohbet,
   oyuncu verisi düzenli olarak ve çıkışta veritabanına yazılır.
 - **Mobil için yeniden bağlanma:** bağlantı koparsa karakter 30 sn oyunda bekler; istemci
   "devam jetonu" ile geri bağlanır ve kaldığı yerden devam eder. Aynı hesapla ikinci cihazdan

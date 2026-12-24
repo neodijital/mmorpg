@@ -16,6 +16,7 @@ import (
 	"mmo/internal/db"
 	"mmo/internal/game"
 	"mmo/internal/gamedata"
+	"mmo/internal/netx"
 	"mmo/internal/session"
 	"mmo/internal/store"
 )
@@ -181,7 +182,7 @@ func main() {
 		IdleTimeout: gc.IdleTimeout.Duration, MaxPPS: gc.MaxPacketsPerSecond,
 		MinVersion: cfg.MinClientVersion,
 	}
-	if err := srv.Serve(ctx, ln); err != nil {
+	if err := srv.Serve(ctx, netx.NewListener(ln, gc.MaxConnsPerIP, gc.MaxPlayers+gc.MaxPlayers/2+100)); err != nil {
 		log.Error("sunucu durdu", "hata", err)
 		cancel()
 	}

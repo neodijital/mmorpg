@@ -81,20 +81,25 @@ func (s *Store) ConsumeWorldTicket(ctx context.Context, token string) (WorldTick
 	return t, nil
 }
 
-// CountFailure, anahtar için pencere süresi içindeki başarısızlık sayısını artırır ve döndürür.
+// CountFailure, anahtar için pencere süresi içindeki deneme sayısını artırır ve döndürür.
 func (s *Store) CountFailure(ctx context.Context, key string, window time.Duration) (int64, error) {
 	k := "rl:" + key
-	n, err := s.rdb.Incr(ctx, k).Result()
-	if err != nil {
+	var incr *redis.IntCmd
+	var ttl *redis.DurationCmd
+	if _, err := s.rdb.Pipelined(ctx, func(p redis.Pipeliner) error {
+		incr, ttl = p.Incr(ctx, k), p.TTL(ctx, k)
+		return nil
+	}); err != nil {
 		return 0, err
 	}
-	if n == 1 {
-		// Eski Redis sürümleriyle (ve Windows alternatifleriyle) uyumlu olsun diye EXPIRE NX yerine.
+	// Süresi olmayan sayaç ilk denemedir ya da önceki EXPIRE yazılamamıştır (bağlantı koptu): ikincisinde süre
+	// verilmezse o adres sonsuza kadar engelli kalırdı. (EXPIRE NX eski Redis ve Windows alternatiflerinde yok.)
+	if ttl.Val() < 0 {
 		if err := s.rdb.Expire(ctx, k, window).Err(); err != nil {
-			return n, err
+			return incr.Val(), err
 		}
 	}
-	return n, nil
+	return incr.Val(), nil
 }
 
 // Failures, anahtarın mevcut başarısızlık sayısını döndürür.

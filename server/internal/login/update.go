@@ -77,7 +77,7 @@ func (s *Server) route(ctx context.Context, nc net.Conn) {
 	pc := &peekedConn{Conn: nc, r: br}
 	if string(head) == "GET " || string(head) == "HEAD" {
 		s.httpOnce.Do(func() { s.startHTTP(ctx) })
-		s.httpConns.push(pc)
+		s.httpConns.push(&httpConn{pc})
 		return
 	}
 	s.handleConn(ctx, netx.NewConn(pc))
@@ -104,6 +104,17 @@ type peekedConn struct {
 }
 
 func (c *peekedConn) Read(p []byte) (int, error) { return c.r.Read(p) }
+
+// httpConn: indirmeyi başlatıp okumayı bırakan istemci bağlantıyı sonsuza kadar açık tutamasın. Her yazmanın süresi
+// vardır; yavaş ama ilerleyen indirme kesilmez.
+type httpConn struct{ *peekedConn }
+
+const httpYazmaSuresi = 60 * time.Second
+
+func (c *httpConn) Write(p []byte) (int, error) {
+	_ = c.SetWriteDeadline(time.Now().Add(httpYazmaSuresi))
+	return c.peekedConn.Write(p)
+}
 
 // chanListener, elle verilen bağlantıları http.Server'a dinleyici gibi sunar.
 type chanListener struct {

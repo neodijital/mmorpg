@@ -132,6 +132,12 @@ func (s *Server) serveFark(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
+	// Yalnız en yeni sürümün dökümü verilir: hesaplamak yüzlerce MB okumaktır ve bellekte tek döküm durur; eski ve
+	// yeni sürümü dönüşümlü isteyen biri sunucuyu sürekli disk okutmaya zorlayabilirdi.
+	if son, ok := apk.Latest(s.cfg.Login.UpdateDir); !ok || filepath.Base(son.File) != name {
+		http.NotFound(w, r)
+		return
+	}
 	data, mod, err := s.fark.get(filepath.Join(s.cfg.Login.UpdateDir, name))
 	if err != nil {
 		http.NotFound(w, r) // telefon bütün dosyayı indirir
