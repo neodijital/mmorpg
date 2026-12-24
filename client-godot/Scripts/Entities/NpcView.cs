@@ -141,6 +141,7 @@ public partial class NpcView : Node3D
     {
         _anim = FindAnimationPlayer(_model);
         if (_anim == null) return;
+        SeyrekKlip.Ekle(_anim, this);
 
         // Durma animasyonu: adında "idle" geçen; yoksa Mixamo'nun "mixamo_com"u; yoksa en uzunu.
         // (Mixamo dosyalarında bir de boş/kısa "Take 001" olur, o atlanır.)

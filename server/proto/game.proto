@@ -257,6 +257,15 @@ message EntityMove {
   string mount = 5;          // oyuncuda: bindiği binek (boşsa yaya); binince/inince de gelir
 }
 
+// Yaya varlıkların (oyuncu, canavar) hareketi, sütun sütun: i. hareket = entity_ids[i], xs[i], zs[i], yaws[i].
+// EntityMove hareket başına ~24 bayt tutar, bu ~10; kalabalıkta trafiğin çoğu harekettir. Binekli oyuncu EntityMove ile gelir.
+message PackedMoves {
+  repeated uint32 entity_ids = 1;
+  repeated uint32 xs = 2;    // konum, santimetre
+  repeated uint32 zs = 3;
+  repeated uint32 yaws = 4;  // yön (tam tur 1024) x 2, yürüyorsa + 1
+}
+
 // Her tick'te tek pakette: görüş alanına girenler, çıkanlar, hareket edenler.
 message WorldUpdate {
   uint32 tick = 1;
@@ -267,6 +276,7 @@ message WorldUpdate {
   repeated CombatEvent combat = 6;    // bu tick'teki vuruşlar (hasar yazıları için)
   repeated AreaCast areas = 7;        // bu tick'te yere atılan alan skill'leri (efekt için); istemci 0.51.0+
   repeated ArrowShot arrows = 8;      // bu tick'te yaydan çıkan oklar (efekt için); istemci 0.75.0+
+  PackedMoves packed_moves = 10;      // moves'un sık gelen kısmı, sıkışık biçimde; istemci sürümü 14+
   repeated SkillCast casts = 9;       // bu tick'te başlayan skill'ler ve içilen iksirler (animasyon/efekt için); istemci 0.115.0+
 }
 

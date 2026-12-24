@@ -27,6 +27,9 @@ public partial class EkranYazisi : Node2D
     internal double Bak;             // engele yeniden bakılacak an
     internal float Alfa = -1f;
     internal int Sira = int.MinValue;
+    internal bool Gorunen;           // Visible'ın kopyası: her karede motora sorulmasın
+    internal double Uyku;            // uzakta ya da ekran dışında kapandı: bu ana kadar bakılmaz
+    internal Vector2 Yer = new(float.NaN, 0);
 
     public override void _Draw() => Boya?.Invoke(this, K);
 
@@ -91,6 +94,7 @@ public partial class EkranYazilari : CanvasLayer
     double _an;
 
     const double BakAralik = 0.2;      // engele bakma aralığı (sn)
+    const double UykuSn = 0.1;         // görünmeyen yazıya yeniden bakma aralığı (sn)
 
     public static EkranYazisi Ekle(EkranYazisi y)
     {
@@ -124,6 +128,7 @@ public partial class EkranYazilari : CanvasLayer
         for (int i = _hepsi.Count - 1; i >= 0; i--)
         {
             var y = _hepsi[i];
+            if (_an < y.Uyku) continue;
             if (!IsInstanceValid(y.Sahip))
             {
                 _hepsi[i] = _hepsi[^1];
@@ -135,31 +140,37 @@ public partial class EkranYazilari : CanvasLayer
             var dunya = y.Sahip.GlobalPosition + new Vector3(0, y.Yukari, 0);
             var p = ters * dunya;
             float uzak = -p.Z;
-            if (uzak < yakin || p.LengthSquared() > y.Menzil * y.Menzil) { Kapat(y); continue; }
+            if (uzak < yakin || p.LengthSquared() > y.Menzil * y.Menzil) { Kapat(y); y.Uyku = _an + UykuSn; continue; }
             var yer = new Vector2(boy.X * 0.5f + p.X / uzak * odak, boy.Y * 0.5f - p.Y / uzak * odak);
             // Ekranın epey dışındaysa çizme (en geniş yazı ~600 birim).
-            if (yer.X < -300 || yer.X > boy.X + 300 || yer.Y < -100 || yer.Y > boy.Y + 200) { Kapat(y); continue; }
+            if (yer.X < -300 || yer.X > boy.X + 300 || yer.Y < -100 || yer.Y > boy.Y + 200) { Kapat(y); y.Uyku = _an + UykuSn; continue; }
             if (y.Engelli && _an >= y.Bak)
             {
                 y.Bak = _an + BakAralik;
                 y.Acik = Acik(dunya, kt.Origin);
             }
             float hedef = y.Acik || !y.Engelli ? 1f : 0f;
-            float alfa = !y.Visible && y.Alfa < 0 ? hedef : Mathf.MoveToward(Mathf.Max(y.Alfa, 0f), hedef, (float)delta * 8f);
+            float alfa = !y.Gorunen && y.Alfa < 0 ? hedef : Mathf.MoveToward(Mathf.Max(y.Alfa, 0f), hedef, (float)delta * 8f);
             if (alfa != y.Alfa) { y.Alfa = alfa; y.SelfModulate = new Color(1, 1, 1, alfa); }
-            if (alfa <= 0f) { if (y.Visible) y.Visible = false; continue; }
+            if (alfa <= 0f) { Goster(y, false); continue; }
             if (Mathf.Abs(y.K - k) > k * 0.01f) { y.K = k; y.QueueRedraw(); }
-            y.Position = (yer * ekran).Round() / ekran;
+            yer = (yer * ekran).Round() / ekran;
+            if (yer != y.Yer) y.Position = y.Yer = yer;
             int sira = 4000 - (int)Mathf.Min(uzak * 40f, 4000f);   // yakındaki üstte
             if (sira != y.Sira) y.ZIndex = y.Sira = sira;
-            if (!y.Visible) y.Visible = true;
+            Goster(y, true);
         }
     }
 
     static void Kapat(EkranYazisi y)
     {
         y.Alfa = -1f;     // yeniden belirince solmadan açılır
-        if (y.Visible) y.Visible = false;
+        Goster(y, false);
+    }
+
+    static void Goster(EkranYazisi y, bool gorunsun)
+    {
+        if (y.Gorunen != gorunsun) y.Visible = y.Gorunen = gorunsun;
     }
 
     /// Yazının noktası kameradan görünüyor mu (arazi ve büyük süsler; ağaç ve karakterler sayılmaz).
