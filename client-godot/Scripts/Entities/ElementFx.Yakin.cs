@@ -132,37 +132,4 @@ public static partial class ElementFx
             halka.Visible = a < 1f;
         };
     }
-
-    /// İyileştirme hedefe ulaştı: yukarıdan inen yumuşak ışık sütunu ve süzülen parıltılar (0,6 sn), hedefle yürür.
-    /// diriltme: altın ve daha uzun.
-    public static void Sifa(Node3D hedef, float boy, bool diriltme)
-    {
-        if (!GodotObject.IsInstanceValid(hedef)) return;
-        var c = diriltme ? new Color(1f, 0.85f, 0.4f) : IksirCan;
-        float sure = diriltme ? 1.1f : 0.6f;
-        var o = Kok(hedef, Vector3.Zero, sure + 0.5f, "Sifa", topLevel: false);
-        float h = boy + 0.9f;
-        var (sutun, sm) = Pano(o, new Vector2(diriltme ? 1.1f : 0.8f, h), c, BaseMaterial3D.BillboardModeEnum.FixedY);
-        sutun.Position = new Vector3(0, h * 0.5f, 0);
-        var p = Parcacik(o, N(diriltme ? 16 : 12), 0.8f, 0.1f, c.Lightened(0.4f), c with { A = 0.6f }, tekSefer: true, yerel: true, add: true);
-        p.Position = new Vector3(0, h, 0);
-        p.Explosiveness = 0.5f;
-        p.EmissionShape = CpuParticles3D.EmissionShapeEnum.Box;
-        p.EmissionBoxExtents = new Vector3(0.35f, 0.1f, 0.35f);
-        p.Direction = Vector3.Down;
-        p.Spread = 10f;
-        p.InitialVelocityMin = 1.5f;
-        p.InitialVelocityMax = 2.5f;
-        p.Gravity = Vector3.Zero;
-        o.Tik = (r, t) =>
-        {
-            // Sütun yukarıdan aşağı uzanır, sonra söner.
-            float a = Mathf.Clamp(t / sure, 0f, 1f);
-            float in_ = Mathf.Clamp(a / 0.3f, 0f, 1f);
-            sutun.Scale = new Vector3(1f - 0.4f * a, in_, 1f);
-            sutun.Position = new Vector3(0, h - h * 0.5f * in_, 0);
-            sm.AlbedoColor = sm.AlbedoColor with { A = (a < 0.3f ? 0.85f : 0.85f * (1f - (a - 0.3f) / 0.7f)) };
-            sutun.Visible = a < 1f;
-        };
-    }
 }

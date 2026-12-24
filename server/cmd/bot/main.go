@@ -45,6 +45,8 @@ var (
 	flagRace    = flag.Int("irk", 0, "yeni karakterlerin ırkı: 1 insan, 2 elf (0 = rastgele)")
 	flagParty   = flag.String("parti", "", "bu oyuncuyla parti kur ve peşinden git (boş = parti yok)")
 	flagCenter  = flag.String("merkez", "", "\"x,z\": botlar bu noktanın -spread yarıçapında dolaşır (boş = harita ortası, serbest dolaşma)")
+	flagEvent   = flag.Bool("etkinlik", false, "bütün etkinlik davetlerini kabul et, etkinlikte karşı ırktan oyunculara da saldır")
+	flagRandom  = flag.Bool("rastgele", false, "her adımda rastgele içerikli birkaç paket yolla (rastgele.go; yalnız yerel sunucuda)")
 	flagDuel    = flag.Bool("duello", false, "Düello Sezonu'na kayıt ol, maç davetini kabul et ve maçta rakibe vur (-version 7 ile)")
 )
 
@@ -52,6 +54,7 @@ type counters struct {
 	online, loginOK, enterOK, errors          atomic.Int64
 	updates, spawns, despawns, moves, chatsIn atomic.Int64
 	corrections, resumes, resumeFail, sentPkt atomic.Int64
+	eventJoins                                atomic.Int64
 	rttSum, rttCount                          atomic.Int64
 	hits, kills, chests, deaths, levelUps     atomic.Int64
 	skills, potions, rares, gameErrors        atomic.Int64
@@ -268,7 +271,9 @@ type botState struct {
 	minX, minZ  float32
 	maxX, maxZ  float32
 	resumeToken string
-	blocked     bool // sunucu geri çekti: yeni hedef seçilecek
+	inEvent     bool       // etkinlik yerine ışınlandı (-etkinlik)
+	race        pb.Faction // kendi ırkı
+	blocked     bool       // sunucu geri çekti: yeni hedef seçilecek
 
 	// dövüş
 	myID    uint32
@@ -305,6 +310,7 @@ type botEnt struct {
 	x, z  float32
 	dead  bool
 	owner uint32
+	race  pb.Faction
 }
 
 func playSession(ctx context.Context, i int, name string) error {
@@ -442,6 +448,9 @@ func playConn(ctx context.Context, c *client, st *botState, tx, tz *float32) err
 					st.mu.Lock()
 					st.duelInvite = true
 					st.mu.Unlock()
+				} else if *flagEvent {
+					stats.eventJoins.Add(1)
+					_ = c.send(&pb.Envelope{Payload: &pb.Envelope_EventReply{EventReply: &pb.EventReply{EventId: m.EventInvite.EventId, Accept: true}}})
 				}
 			case *pb.Envelope_DuelState:
 				st.mu.Lock()
@@ -468,7 +477,14 @@ func playConn(ctx context.Context, c *client, st *botState, tx, tz *float32) err
 			case *pb.Envelope_Correction:
 				stats.corrections.Add(1)
 				st.mu.Lock()
-				st.x, st.z = m.Correction.Position.X, m.Correction.Position.Z
+				nx, nz := m.Correction.Position.X, m.Correction.Position.Z
+				if *flagEvent && math.Hypot(float64(nx-st.x), float64(nz-st.z)) > 100 {
+					// Etkinlik haritasına (ya da geri) ışınlandı: orada dolaşsın.
+					st.inEvent = !st.inEvent
+					st.minX, st.maxX, st.minZ, st.maxZ = nx-70, nx+70, nz-70, nz+70
+					st.target = 0
+				}
+				st.x, st.z = nx, nz
 				st.blocked = true // duvara ya da suya dayandı: aynı hedefe itmeye devam etmesin
 				st.mu.Unlock()
 			case *pb.Envelope_ChatMsg:
@@ -521,6 +537,16 @@ func playConn(ctx context.Context, c *client, st *botState, tx, tz *float32) err
 				}
 				if busy {
 					continue
+				}
+			}
+			if *flagRandom {
+				for range 4 {
+					st.mu.Lock()
+					e := st.rastgelePaket()
+					st.mu.Unlock()
+					if err := c.send(e); err != nil {
+						return err
+					}
 				}
 			}
 			if *flagParty != "" {
@@ -628,7 +654,10 @@ func (st *botState) applyUpdate(u *pb.WorldUpdate) {
 	st.mu.Lock()
 	defer st.mu.Unlock()
 	for _, e := range u.Spawns {
-		st.ents[e.EntityId] = &botEnt{name: e.Name, kind: e.Kind, x: e.Position.X, z: e.Position.Z, dead: e.Dead, owner: e.OwnerId}
+		st.ents[e.EntityId] = &botEnt{name: e.Name, kind: e.Kind, x: e.Position.X, z: e.Position.Z, dead: e.Dead, owner: e.OwnerId, race: e.Faction}
+		if e.EntityId == st.myID {
+			st.race = e.Faction
+		}
 	}
 	for _, id := range u.Despawns {
 		delete(st.ents, id)
@@ -705,6 +734,11 @@ func (st *botState) fight(now time.Time, tx, tz *float32) ([]*pb.Envelope, bool)
 		st.target = 0
 		// Şehirdeki güvenli alandan çıkmış, en fazla 50 m uzaktaki canavar.
 		id, m, d := st.nearest(3, func(e *botEnt) bool { return !e.dead })
+		if st.inEvent && st.race != 0 {
+			if pid, pl, pd := st.nearest(1, func(e *botEnt) bool { return !e.dead && e.race != 0 && e.race != st.race }); pl != nil && pd < 40 {
+				id, m, d = pid, pl, pd
+			}
+		}
 		if m == nil || d > 50 {
 			return out, false // dolaş
 		}

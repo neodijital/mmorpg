@@ -191,8 +191,8 @@ func (w *World) checkMail(p *Player, req *pb.MailSendRequest) string {
 }
 
 func (w *World) handleMailSend(p *Player, req *pb.MailSendRequest) {
-	req.Subject = strings.TrimSpace(req.Subject)
-	req.Body = strings.TrimSpace(req.Body)
+	req.Subject = cleanText(req.Subject, false)
+	req.Body = cleanText(req.Body, true)
 	if p.mailBusy {
 		mailResult(p, false, "Önceki posta hâlâ gönderiliyor.")
 		return
