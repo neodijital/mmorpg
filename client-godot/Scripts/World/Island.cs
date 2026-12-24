@@ -155,7 +155,7 @@ public static class Island
     static Material DetailMaterial(Material src)
     {
         var bm = src as BaseMaterial3D;
-        var sh = GD.Load<Shader>("res://Kale/meshy_detay.gdshader");
+        var sh = ZeminSade.Yukle("res://Kale/meshy_detay.gdshader");
         if (bm?.AlbedoTexture == null || sh == null)
         {
             if (bm != null) { bm.Metallic = 0f; bm.MetallicSpecular = 0.3f; bm.Roughness = 0.88f; }
@@ -313,7 +313,7 @@ public static class Island
         var src = mi.Mesh.SurfaceGetMaterial(0) as BaseMaterial3D;
         var macro = src?.AlbedoTexture;
         if (macro == null) return null;
-        var m = new ShaderMaterial { Shader = GD.Load<Shader>("res://Doga/ada.gdshader") };
+        var m = new ShaderMaterial { Shader = ZeminSade.Yukle("res://Doga/ada.gdshader") };
         m.SetShaderParameter("macro_tex", macro);
         m.SetShaderParameter("noise_tex", Nature.Noise());
         m.SetShaderParameter("grass_a", Nature.Tex("leafy_grass.jpg"));
@@ -336,7 +336,7 @@ public static class Island
 
     static ShaderMaterial CityMaterial(Vector2 center, float half, float plazaR, float avenueW)
     {
-        var sh = GD.Load<Shader>("res://Doga/sehir.gdshader");
+        var sh = ZeminSade.Yukle("res://Doga/sehir.gdshader");
         if (sh == null) return null;
         var m = new ShaderMaterial { Shader = sh };
         m.SetShaderParameter("noise_tex", Nature.Noise());

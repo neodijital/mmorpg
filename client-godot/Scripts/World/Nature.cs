@@ -318,7 +318,7 @@ public static class Nature
 
     public static Material GroundMaterial(Theme th, Rect2 area, Vector2? plaza, float plazaRadius, bool crossRoads)
     {
-        _groundShader ??= GD.Load<Shader>("res://Doga/zemin.gdshader");
+        _groundShader ??= ZeminSade.Yukle("res://Doga/zemin.gdshader");
         var m = new ShaderMaterial { Shader = _groundShader };
         m.SetShaderParameter("tex_a", Tex(th.TexA));
         m.SetShaderParameter("tex_b", Tex(th.TexB) ?? Tex(th.TexA));

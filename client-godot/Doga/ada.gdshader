@@ -15,10 +15,12 @@ render_mode diffuse_burley, specular_schlick_ggx, cull_disabled;
 #include "res://Stil/toon_ortak.gdshaderinc"
 
 uniform sampler2D macro_tex : source_color, filter_linear_mipmap, repeat_disable;
+#ifndef ZEMIN_SADE   // Scripts/World/ZeminSade.cs
 uniform sampler2D grass_a_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D dirt_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D rock_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D snow_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+#endif
 uniform float normal_strength = 1.5;
 
 #define ZTEX(s, uv) texture(s, uv)
@@ -44,6 +46,7 @@ void fragment() {
 	// Normal haritaları yalnız Orta ve Yüksek kademede yakında (kN > 0); yoksa yüzeyin kendi normali ve hiç okunmaz.
 	float kN = zemin_normal_yakin(wpos, CAMERA_POSITION_WORLD);
 	vec3 N = wn;
+#ifndef ZEMIN_SADE
 	if (kN > 0.0) {
 		vec3 nT = nrm_unpack(texture(grass_a_n, wpos.xz / tile_grass));
 		if (a.w_dirt > 0.01) nT = mix(nT, nrm_unpack(texture(dirt_n, a.ud)), a.dirt_edge);
@@ -58,6 +61,7 @@ void fragment() {
 		if (a.snow_mix > 0.01)
 			N = normalize(mix(N, nrm_top(nrm_unpack(texture(snow_n, wpos.xz / tile_snow)), wn, normal_strength * kN), a.snow_mix));
 	}
+#endif
 	if (a.w_water > 0.01) N = normalize(mix(N, a.water_n, a.shore));
 
 	ALBEDO = cimen_boya(stil_renk(a.col), (1.0 - 0.8 * a.dirt_edge) * (1.0 - a.w_rock) * (1.0 - a.snow_mix) * (1.0 - a.shore),
