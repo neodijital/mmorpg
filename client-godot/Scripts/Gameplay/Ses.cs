@@ -25,7 +25,7 @@ public partial class Ses : Node
     static readonly float[] MuzikDb = { -80f, -22f, -14f, -7f };
 
     readonly Dictionary<string, List<AudioStream>> _sesler = new();
-    readonly Dictionary<string, ulong> _sonCalma = new();
+    readonly Dictionary<string, (ulong an, float db)> _sonCalma = new();
     readonly AudioStreamPlayer[] _calici = new AudioStreamPlayer[CaliciSayisi];
     int _sira;
     AudioStreamPlayer _ortam, _muzik;
@@ -44,6 +44,8 @@ public partial class Ses : Node
     {
         _efektBus = BusEkle("Efekt");
         _muzikBus = BusEkle("Muzik");
+        // Kalabalık dövüşte üst üste binen sesler sınırı aşıp hoparlörde cızırdamasın.
+        if (AudioServer.GetBusEffectCount(0) == 0) AudioServer.AddBusEffect(0, new AudioEffectHardLimiter { CeilingDb = -0.5f });
         for (int i = 0; i < CaliciSayisi; i++)
         {
             _calici[i] = new AudioStreamPlayer { Bus = "Efekt" };
@@ -138,8 +140,8 @@ public partial class Ses : Node
     {
         if (Settings.SesDuzeyi == 0 || !_sesler.TryGetValue(ad, out var l)) return;
         ulong now = Time.GetTicksMsec();
-        if (_sonCalma.TryGetValue(ad, out var son) && now - son < AyniAra) return;
-        _sonCalma[ad] = now;
+        if (_sonCalma.TryGetValue(ad, out var son) && now - son.an < AyniAra && db < son.db + 3f) return;   // kendi vuruşunu başkasınınki susturmasın
+        _sonCalma[ad] = (now, db);
         // Boş çalıcı; hepsi doluysa en eskisi.
         AudioStreamPlayer c = null;
         for (int i = 0; i < CaliciSayisi && c == null; i++)

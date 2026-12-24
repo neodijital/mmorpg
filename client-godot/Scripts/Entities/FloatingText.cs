@@ -2,14 +2,18 @@ using Godot;
 using Mmo.Net.Proto;
 
 /// Yükselip kaybolan hasar/iyileştirme yazısı. Kalabalıkta üst üste binmesin diye ekranda küçük rastgele kaydırma
-/// alır ve aynı hedefe art arda gelenler bir satır yukarıdan başlar. Dirençli büyüde yanında küçük kalkan simgesi.
+/// alır; aynı hedefe yeni yazı gelince eskiler yukarı itilir, sayılar birbirini örtmez. Dirençli büyüde yanında küçük kalkan simgesi.
 public partial class FloatingText : Node3D
 {
     double _life;
     const double Duration = 1.1;
-    Vector3 _start;
+    const float Yuksel = 130f;   // ömrü boyunca yükselme (etiket pikseli: uzaklıktan bağımsız)
+    const float AdPayi = 46f;    // adın üstünden başlar
+    const int EnCok = 5;         // bir hedefin üstünde aynı anda okunur kalan yazı
     uint _target;
-    int _slot, _span = 1;
+    float _it, _itHedef;         // yeni gelen yazılar bunu bu kadar yukarı itti
+    float Boy => 62f * _buyuk;   // satır yüksekliği
+    float Yer => AdPayi + _it + Yuksel * (float)(_life / Duration);
 
     // Ekran çözünürlüğünde çizilir (EkranYazisi.cs). Boyutlar "yazının pikseli": 0,0009 m, size ile büyür.
     EkranYazisi _yazi;
@@ -68,27 +72,31 @@ public partial class FloatingText : Node3D
             t.GetParent()?.RemoveChild(t);
             parent.AddChild(t);
         }
-        // Aynı hedefin yazıları: ilk boş satır (0, 1, 2...; satır ekranda ~60 px yukarı). Büyük yazı (kritik) iki satır kaplar.
-        int span = size > 1.2f ? 2 : 1;
-        int slot = 0;
+        t._it = t._itHedef = 0;
+        t._target = target;
         if (target != 0)
         {
             if (!Live.TryGetValue(target, out var list)) Live[target] = list = new();
-            list.RemoveAll(x => !IsInstanceValid(x) || x._life > 0.5);
-            bool Busy(int s) => list.Exists(x => s >= x._slot && s < x._slot + x._span);
-            while (slot < 6 && (Busy(slot) || (span == 2 && Busy(slot + 1)))) slot++;
+            list.RemoveAll(x => !IsInstanceValid(x));
+            // Yeniden eskiye: her yazı altındakinin üstüne sığacak kadar itilir. Hepsi aynı hızla yükseldiği için ara korunur.
+            float ust = AdPayi + t.Boy * 0.5f;
+            for (int i = list.Count - 1; i >= 0; i--)
+            {
+                var x = list[i];
+                float yer = x._itHedef + x.Yer - x._it, gerek = ust + x.Boy * 0.5f;
+                if (yer < gerek) x._itHedef += gerek - yer;
+                ust = Mathf.Max(yer, gerek) + x.Boy * 0.5f;
+                // Sürüye dalınca sayılar kule olmasın: beşinciden eskisi hemen söner.
+                if (list.Count - i >= EnCok) x._life = Mathf.Max(x._life, Duration * 0.85);
+            }
             list.Add(t);
         }
-        t._target = target;
-        t._slot = slot;
-        t._span = span;
-        // Ekranda rastgele kaydırma (piksel; FixedSize olduğu için uzaklıktan bağımsız). Offset yazının kendi pikseliyle:
-        // büyük yazıda aynı ekran mesafesi için size'a bölünür.
-        float y = (slot + (span - 1) * 0.5f) * 60f + (float)GD.RandRange(-6, 6);
-        t._kayma = new Vector2((float)GD.RandRange(-34, 34) / size, y / size);
-        t._start = pos + new Vector3((float)GD.RandRange(-0.15, 0.15), 0, (float)GD.RandRange(-0.15, 0.15));
-        t.GlobalPosition = t._start;
+        // Ekranda küçük rastgele yan kaydırma; yazının kendi pikseliyle, büyük yazıda size'a bölünür.
+        t._kayma = new Vector2((float)GD.RandRange(-26, 26) / size, 0);
+        t.GlobalPosition = pos;
+        t._yazi.Kaydir = AdPayi;
         t._yazi.Modulate = Colors.White;
+        t._yazi.Scale = Vector2.One * t.Patlama();
         t._yazi.Yenile(true);
     }
 
@@ -96,9 +104,20 @@ public partial class FloatingText : Node3D
     {
         _life += delta;
         float k = (float)(_life / Duration);
-        GlobalPosition = _start + new Vector3(0, k * 1.2f, 0);
+        _it = Mathf.Lerp(_it, _itHedef, Mathf.Min(1f, (float)delta * 18f));
+        _yazi.Kaydir = Yer;
+        _yazi.Scale = Vector2.One * Patlama();
         _yazi.Modulate = new Color(1, 1, 1, Mathf.Max(0f, 1 - k * k));   // dış çizgi ve simge de birlikte söner
         if (_life >= Duration) Finish();
+    }
+
+    /// Vuruş hissi: yazı büyük belirir ve hemen yerine oturur; kritikte daha belirgin.
+    float Patlama()
+    {
+        bool kritik = _buyuk > 1.2f;
+        float sure = kritik ? 0.16f : 0.1f;
+        float kalan = Mathf.Max(0f, 1f - (float)_life / sure);
+        return 1f + (kritik ? 0.7f : 0.3f) * kalan * kalan;
     }
 
     /// Süresi biten yazı: havuz doluysa silinir, değilse gizlenip havuza girer.

@@ -468,6 +468,7 @@ public static class Nature
     static readonly Dictionary<string, float> Sallanan = new()
     {
         ["Kit_KadimAgac"] = 0.7f, ["Kit_Sogut"] = 1.2f, ["Kit_BatakAgac"] = 0.8f, ["Kit_KuruAgac"] = 0.4f, ["Kit_BatakKuru"] = 0.5f, ["Kit_YanikAgac"] = 0.3f, ["Meshy_Koru"] = 1f, ["Meshy_Hus"] = 1f, ["Kart_Cam"] = 0.7f,
+        ["Kit_AgacKemer"] = 0f,
     };
     static readonly Dictionary<(ulong, float), Material> _ruzgarMats = new();
 
@@ -479,6 +480,7 @@ public static class Nature
         if (_ruzgarMats.TryGetValue((m.GetInstanceId(), guc), out var r)) return r;
         var d = (ShaderMaterial)sm.Duplicate();
         d.SetShaderParameter("ruzgar", guc);
+        if (name.StartsWith("Kit_") && d.Shader?.ResourcePath == Stil.ShaderPath) d.Shader = GD.Load<Shader>(Stil.AgacPath);   // kamerayla karakterin arasında seyrelir
         if (name == "Kart_Cam") d.SetShaderParameter("atlas", 4f);   // dokuda yan yana dört çam
         return _ruzgarMats[(m.GetInstanceId(), guc)] = d;
     }

@@ -292,7 +292,7 @@ func (w *World) killPlayer(p *Player) {
 		loss := int64(math.Round(float64(p.gold) * o.GoldKayipOrani))
 		if loss > 0 {
 			p.gold -= loss
-			msg += fmt.Sprintf(" %d Gold kaybettin.", loss)
+			msg += fmt.Sprintf(" %s Gold kaybettin.", binlik(loss))
 		}
 	}
 	w.sendSystem(p, msg)

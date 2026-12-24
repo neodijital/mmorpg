@@ -85,7 +85,7 @@ func (w *World) awardPvPWeek(week string, list []*pvpRankEntry, now time.Time) {
 			p.gold += prize
 			p.stateDirty = true
 			p.Title, p.lookDirty = title, true
-			w.sendSystem(p, fmt.Sprintf("%s: %d Gold. Unvanın bir hafta boyunca \"%s\".", reason, prize, title))
+			w.sendSystem(p, fmt.Sprintf("%s: %s Gold. Unvanın bir hafta boyunca \"%s\".", reason, binlik(prize), title))
 			op.Chars = append(op.Chars, w.snapshot(p))
 		} else {
 			op.Deliveries = append(op.Deliveries, store.Delivery{CharacterID: e.charID, Gold: prize, Reason: reason})

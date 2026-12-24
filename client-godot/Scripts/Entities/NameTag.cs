@@ -29,7 +29,7 @@ public partial class NameTag : Node3D
         // Her varlıkta bir etiket var: kare güncellemesi yalnız konuşma balonu ya da süreli etki varken açık
         // (ShowChat / SetEffects açar, _Process işi bitince kapatır).
         SetProcess(false);
-        _ad = EkranYazilari.Ekle(new EkranYazisi { Sahip = this, Boya = AdCiz, Dolu = _isim != "" });
+        _ad = EkranYazilari.Ekle(new EkranYazisi { Sahip = this, Boya = AdCiz, Dolu = _isim != "", AdBoyu = AdBoyu, Oncelikli = _oncelikli });
         // Üçgen adlardan (45 m) uzağa da görünür; duvar arkasında da (eskiden de öyleydi).
         _ust = EkranYazilari.Ekle(new EkranYazisi { Sahip = this, Boya = UstCiz, Menzil = 90f, Engelli = false });
     }
@@ -63,6 +63,29 @@ public partial class NameTag : Node3D
         }
     }
     bool _adGizli;
+
+    /// Seçili hedef ve oyuncunun kendisi: kalabalıkta adı başka adların altında kalsa da gizlenmez.
+    public bool Oncelikli
+    {
+        get => _oncelikli;
+        set { _oncelikli = value; if (_ad != null) _ad.Oncelikli = value; }
+    }
+    bool _oncelikli;
+
+    /// Ad satırının boyu (etiket pikseli). Unvan ve klan satırı sayılmaz; ölçü ad ya da punto değişince alınır.
+    Vector2 AdBoyu()
+    {
+        if (_olculen != _isim || _olcuPunto != _punto)
+        {
+            (_olculen, _olcuPunto) = (_isim, _punto);
+            _boy = UiYazi.Kalin.GetStringSize(_isim, HorizontalAlignment.Left, -1, _punto);
+            _boy.Y = _punto;
+        }
+        return _simge == null ? _boy : _boy + new Vector2(90f, 0);   // solundaki sınıf simgesi (ortalı ölçü, iki yana)
+    }
+    string _olculen;
+    int _olcuPunto;
+    Vector2 _boy;
 
     void AdYenile() => _ad?.Yenile(!_adGizli && (_isim != "" || _unvan != "" || _klan != "" || _simge != null));
 
@@ -221,10 +244,12 @@ public partial class NameTag : Node3D
         _soz = text ?? "";
         _balon ??= EkranYazilari.Ekle(new EkranYazisi
         {
-            Sahip = this, Yukari = 0.6f, Menzil = 30f,
+            Sahip = this, Menzil = 30f,
             Boya = (ci, k) => EkranYazisi.Yaz(ci, k, _soz, 40, 12, new Color(1f, 1f, 0.85f), new Color(0, 0, 0, 0.9f),
                 EkranYazisi.Dikey.Alt, 0, 0, 420),
         });
+        // Adın hemen üstünde (ekran pikseliyle: yakında da uzakta da ada binmez); simge ve üçgen varsa onların da üstünde.
+        _balon.Kaydir = 62f + (_cc.Count > 0 ? 50f : 0f) + (_dusman ? 34f : 0f) + (_etkiYazi != "" ? 44f : 0f);
         _balon.Yenile(_soz != "");
         SetProcess(true);
         _bubbleUntil = Time.GetTicksMsec() / 1000.0 + seconds;

@@ -270,7 +270,7 @@ func (w *World) handleShopBuy(p *Player, req *pb.ShopBuyRequest) {
 	p.inv.Add(w.data, it.Kod, count)
 	p.gold -= cost
 	p.invDirty, p.stateDirty = true, true
-	w.sendSystem(p, fmt.Sprintf("%d × %s aldın (−%d Gold)", count, it.Ad, cost))
+	w.sendSystem(p, fmt.Sprintf("%d × %s aldın (−%s Gold)", count, it.Ad, binlik(cost)))
 }
 
 func (w *World) sellPrice(it *gamedata.Item) int64 { return itemSellPrice(w.data, it, 0) }
@@ -304,7 +304,7 @@ func (w *World) handleShopSell(p *Player, req *pb.ShopSellRequest) {
 	p.invDirty, p.stateDirty = true, true
 	sold.Count = count
 	w.rememberSold(p, sold, gain)
-	w.sendSystem(p, fmt.Sprintf("%d × %s sattın (+%d Gold)", count, plusName(it.Ad, plus), gain))
+	w.sendSystem(p, fmt.Sprintf("%d × %s sattın (+%s Gold)", count, plusName(it.Ad, plus), binlik(gain)))
 }
 
 // gameDataMsg, istemciye girişte gönderilen oyun verisi (isimler, skill'ler, eşyalar).

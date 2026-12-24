@@ -132,7 +132,7 @@ func (w *World) handleHire(p *Player, req *pb.HireRequest) {
 		c.No = max(c.No, o.No+1)
 	}
 	p.progress.Kiralik = append(p.progress.Kiralik, c)
-	w.sendSystem(p, fmt.Sprintf("Kiralık %s %d saatliğine seninle (-%d Gold). Sen saldırınca saldırır.", kind.ad, k.SureSaat, price))
+	w.sendSystem(p, fmt.Sprintf("Kiralık %s %d saatliğine seninle (-%s Gold). Sen saldırınca saldırır.", kind.ad, k.SureSaat, binlik(price)))
 	w.log.Info("parti botu kiralandı", "oyuncu", p.Name, "seviye", p.Level, "tur", c.Tur, "fiyat", price)
 	w.updateHiresOf(p, now)
 	w.saveAsync(p) // ödenen Gold ile kiralama birlikte yazılsın

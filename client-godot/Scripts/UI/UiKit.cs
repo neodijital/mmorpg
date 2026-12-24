@@ -210,7 +210,44 @@ public static class UiKit
         if (color.HasValue) l.AddThemeColorOverride("font_color", color.Value);
         l.MouseFilter = Control.MouseFilterEnum.Ignore;
         parent.AddChild(l);
+        if (parent is HBoxContainer) Callable.From(() => TekSatir(l)).CallDeferred();
         return l;
+    }
+
+    /// Yan yana dizilen satırda genişliği verilmemiş yazı bir harf eninde kalır ve harf harf alt alta iner: sarma kapanır.
+    static void TekSatir(Label l)
+    {
+        if (!GodotObject.IsInstanceValid(l)) return;
+        if (l.CustomMinimumSize.X <= 0 && (l.SizeFlagsHorizontal & Control.SizeFlags.Expand) == 0) l.AutowrapMode = TextServer.AutowrapMode.Off;
+    }
+
+    /// Kural listesi (kale savaşı, düello): her satır "Başlık: metin", başlıklar solda altın renkli sütunda.
+    public static void Kurallar(Node parent, string metin)
+    {
+        foreach (var k in metin.Split('\n'))
+        {
+            int i = k.IndexOf(':');
+            string bas = i is > 0 and < 12 ? k[..i] : "", son = bas != "" ? k[(i + 1)..].Trim() : k;
+            if (son.Length > 0) son = char.ToUpper(son[0], Tr) + son[1..];
+            var h = new HBoxContainer();
+            h.AddThemeConstantOverride("separation", 12);
+            parent.AddChild(h);
+            var l = Label(h, bas == "" ? "•" : bas, UiTheme.FontSmall - 2, bas == "" ? UiTheme.TextDim : new Color(1f, 0.89f, 0.63f));
+            l.CustomMinimumSize = new Vector2(150, 0);
+            l.VerticalAlignment = VerticalAlignment.Top;
+            l.SizeFlagsVertical = Control.SizeFlags.ShrinkBegin;
+            Label(h, son, UiTheme.FontSmall - 2, UiTheme.Text).SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        }
+    }
+
+    /// Giriş ve kayıt ekranının sol yarısı: oyunun adı ve alt başlığı.
+    public static void OyunAdi(Control ekran)
+    {
+        var kutu = new VBoxContainer { CustomMinimumSize = new Vector2(900, 0), MouseFilter = Control.MouseFilterEnum.Ignore };
+        ekran.AddChild(kutu);
+        CenterAt(kutu, 0.27f, 0.5f);
+        Title(kutu, GameTexts.GameTitle, UiTheme.FontTitle + 56);
+        Disli(Label(kutu, GameTexts.GameSubtitle, UiTheme.FontNormal + 4, null, HorizontalAlignment.Center));
     }
 
     public static Label Title(Node parent, string text, int size = UiTheme.FontLarge + 8)

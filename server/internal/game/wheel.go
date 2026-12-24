@@ -83,7 +83,7 @@ func (w *World) handleWheelSpin(p *Player, seq uint32, req *pb.WheelSpinRequest)
 			fail(pb.ResultCode_ERR_BAD_REQUEST, "bedava hakkın bitti")
 			return
 		case p.gold < c.GoldUcret:
-			fail(pb.ResultCode_ERR_NOT_ENOUGH_GOLD, fmt.Sprintf("çevirmek için %d Gold gerekli", c.GoldUcret))
+			fail(pb.ResultCode_ERR_NOT_ENOUGH_GOLD, fmt.Sprintf("çevirmek için %s Gold gerekli", binlik(c.GoldUcret)))
 			return
 		}
 	}
@@ -125,7 +125,7 @@ func (w *World) handleWheelSpin(p *Player, seq uint32, req *pb.WheelSpinRequest)
 
 	how := "bedava"
 	if paid {
-		how = fmt.Sprintf("%d Gold", c.GoldUcret)
+		how = fmt.Sprintf("%s Gold", binlik(c.GoldUcret))
 	}
 	w.log.Info("şans çarkı", "oyuncu", p.Name, "odeme", how, "dilim", idx, "gold", s.Gold, "esya", got)
 	line := "Şans Çarkı: " + describeReward(w.data, s.Gold, got)

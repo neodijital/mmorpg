@@ -18,7 +18,8 @@ public partial class YaziKutusu : ColorRect
     readonly Label _baslik, _aciklama, _sayac;
     readonly GridContainer _secenekler;
     readonly TextEdit _yazi;
-    readonly Button _ek, _gonder;
+    readonly OnayKutusu _ek;
+    readonly Button _gonder;
     Action<int, string, bool> _onGonder;
     int _secili = -1, _enAz;
     bool _ekAcik;
@@ -42,7 +43,7 @@ public partial class YaziKutusu : ColorRect
         _yazi.TextChanged += Yenile;
         v.AddChild(_yazi);
         _sayac = UiKit.Label(v, "", UiTheme.FontSmall - 4, UiTheme.TextDim, HorizontalAlignment.Right);
-        _ek = UiKit.Button(v, "", () => { _ekAcik = !_ekAcik; Yenile(); }, new Color(1, 1, 1, 0.05f), UiTheme.FontSmall, 70);
+        _ek = UiKit.Add(v, new OnayKutusu("", acik => _ekAcik = acik));
         var sira = new HBoxContainer();
         sira.AddThemeConstantOverride("separation", 16);
         v.AddChild(sira);
@@ -107,7 +108,8 @@ public partial class YaziKutusu : ColorRect
         for (int i = 0; i < _secenekler.GetChildCount(); i++)
             UiKit.SetButtonColor((Button)_secenekler.GetChild(i), i == _secili ? UiTheme.AccentDark : UiTheme.Button);
         _ek.Visible = _ekYazi != "";
-        _ek.Text = _ekYazi + ": " + (_ekAcik ? "EVET" : "HAYIR");
+        _ek.Text = _ekYazi;
+        _ek.Isaretli = _ekAcik;
         _gonder.Disabled = n < _enAz || (_secenekler.Visible && _secili < 0);
     }
 

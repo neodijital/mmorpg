@@ -360,7 +360,7 @@ func (w *World) applyDeliveries(p *Player, ds []store.Delivery) {
 		done = append(done, d.ID)
 		note := d.Reason
 		if d.Gold > 0 {
-			note += fmt.Sprintf(": +%d Gold", d.Gold)
+			note += fmt.Sprintf(": +%s Gold", binlik(d.Gold))
 		}
 		notes = append(notes, note)
 	}

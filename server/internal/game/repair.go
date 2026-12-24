@@ -96,7 +96,7 @@ func (w *World) handleRepair(p *Player, seq uint32) {
 		return
 	}
 	if p.gold < cost {
-		fail(pb.ResultCode_ERR_NOT_ENOUGH_GOLD, fmt.Sprintf("tamir için %d Gold gerekli", cost))
+		fail(pb.ResultCode_ERR_NOT_ENOUGH_GOLD, fmt.Sprintf("tamir için %s Gold gerekli", binlik(cost)))
 		return
 	}
 	p.gold -= cost
@@ -109,7 +109,7 @@ func (w *World) handleRepair(p *Player, seq uint32) {
 	p.invDirty, p.stateDirty = true, true
 	w.recalc(p)
 	w.saveAsync(p)
-	msg := fmt.Sprintf("%d eşya tamir edildi (-%d Gold)", n, cost)
+	msg := fmt.Sprintf("%d eşya tamir edildi (-%s Gold)", n, binlik(cost))
 	w.marketResp(p, seq, &pb.Envelope{Payload: &pb.Envelope_RepairResp{RepairResp: &pb.RepairResponse{
 		Result: pb.ResultCode_OK, Message: msg, Cost: cost, Repaired: int32(n)}}})
 }

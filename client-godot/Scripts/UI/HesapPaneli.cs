@@ -94,11 +94,11 @@ public partial class HesapPaneli : ColorRect
         {
             _ui.Characters.HasRecovery = true;
             Yenile();
-            _ui.ShowConfirm("Kurtarma kodun", r.Code + "\n\n" + r.Message, "Kopyala", () =>
+            _ui.ShowConfirm("Kurtarma kodun", r.Message, "Kopyala", () =>
             {
                 DisplayServer.ClipboardSet(r.Code);
                 _ui.Toast("Kod kopyalandı. Güvenli bir yere yapıştır.");
-            }, iptal: "Yazdım, kapat");
+            }, iptal: "Yazdım, kapat", one: r.Code);
         });
 
     public void KarakterSil(CharacterSummary c) => _ui.Form.Ac($"{c.Name} silinsin mi?",

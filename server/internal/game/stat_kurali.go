@@ -90,7 +90,7 @@ func (w *World) handleStatReset(p *Player) {
 	}
 	price := d.Genel.Stat.ResetPrice(p.Level)
 	if p.gold < price {
-		w.sendError(p, pb.ResultCode_ERR_NOT_ENOUGH_GOLD, fmt.Sprintf("puan sıfırlama %d Gold", price))
+		w.sendError(p, pb.ResultCode_ERR_NOT_ENOUGH_GOLD, fmt.Sprintf("puan sıfırlama %s Gold", binlik(price)))
 		return
 	}
 	p.gold -= price
@@ -98,7 +98,7 @@ func (w *World) handleStatReset(p *Player) {
 	w.recalc(p)
 	p.dirty = true
 	w.saveAsync(p)
-	w.sendSystem(p, fmt.Sprintf("Puanların sıfırlandı (%d Gold). %d puanı yeniden dağıtabilirsin.", price, w.freePoints(p)))
+	w.sendSystem(p, fmt.Sprintf("Puanların sıfırlandı (%s Gold). %d puanı yeniden dağıtabilirsin.", binlik(price), w.freePoints(p)))
 }
 
 // migrateStatRule: stat kuralı sürümü değiştiyse eski kuralla dağıtılmış bütün puanları bir kere bedava iade eder.

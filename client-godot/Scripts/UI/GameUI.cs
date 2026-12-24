@@ -39,7 +39,7 @@ public partial class GameUI : CanvasLayer
 
     TextureRect _arkaIsik;
     Control _backdrop, _busy, _reconnect, _msgBox;
-    Label _busyText, _msgTitle, _msgBody;
+    Label _busyText, _msgTitle, _msgOne, _msgBody;
     const float BildirimUst = 126;
     VBoxContainer _toasts;
     Action _msgOk;
@@ -192,6 +192,7 @@ public partial class GameUI : CanvasLayer
         var v = UiKit.Card(dim, 1000, out var panel);
         panel.AddThemeStyleboxOverride("panel", UiDoku.Pencere(44));
         _msgTitle = UiKit.Title(v, "", UiTheme.FontLarge);
+        _msgOne = UiKit.Label(v, "", UiTheme.FontLarge + 14, HudArt.Gold, HorizontalAlignment.Center);
         _msgBody = UiKit.Label(v, "", UiTheme.FontNormal, null, HorizontalAlignment.Center);
         _msgOkBtn = UiKit.Button(v, "Tamam", () =>
         {
@@ -236,9 +237,11 @@ public partial class GameUI : CanvasLayer
     }
 
     /// Onay kutusu: okText basılınca onOk çalışır, iptal kapatır. tehlikeli: geri alınamayan iş (silme, çıkarma, engelleme); onay düğmesi kırmızı olur.
-    public void ShowConfirm(string title, string body, string okText, Action onOk, bool tehlikeli = false, string iptal = "Vazgeç")
+    public void ShowConfirm(string title, string body, string okText, Action onOk, bool tehlikeli = false, string iptal = "Vazgeç", string one = "")
     {
         ShowMessage(title, body, onOk);
+        _msgOne.Text = one;   // büyük yazılan satır (kurtarma kodu)
+        _msgOne.Visible = one != "";
         _msgOkBtn.Text = okText;
         _msgCancelBtn.Text = iptal;
         if (tehlikeli) UiKit.SetButtonColor(_msgOkBtn, UiTheme.Danger);
@@ -267,7 +270,10 @@ public partial class GameUI : CanvasLayer
         _msgTitle.Text = title;
         _msgBody.Text = body;
         // Uzun yazı (oyun kuralları) küçük harfle ekrana sığar.
-        _msgBody.AddThemeFontSizeOverride("font_size", body.Length > 400 ? UiTheme.FontSmall - 2 : UiTheme.FontNormal);
+        bool uzun = body.Length > 400;
+        _msgBody.AddThemeFontSizeOverride("font_size", uzun ? UiTheme.FontSmall - 2 : UiTheme.FontNormal);
+        _msgBody.HorizontalAlignment = uzun ? HorizontalAlignment.Left : HorizontalAlignment.Center;
+        _msgOne.Visible = false;
         _msgOk = onOk;
         _msgBox.Visible = true;
         _msgBox.MoveToFront();
@@ -308,7 +314,7 @@ public partial class GameUI : CanvasLayer
 
     /// Deneme aracı için: bekleme kutusu açık mı, mesaj kutusunda ne yazıyor, kutuyu kapat.
     public bool Mesgul => _busy.Visible;
-    public string MesajYazisi => _msgBox.Visible ? _msgBody.Text : "";
+    public string MesajYazisi => _msgBox.Visible ? (_msgOne.Visible ? _msgOne.Text + "\n" : "") + _msgBody.Text : "";
     public void MesajKapat() => _msgBox.Visible = false;
 
     void SetBusy(bool on, string text = null)

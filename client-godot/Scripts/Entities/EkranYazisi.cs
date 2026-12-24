@@ -16,6 +16,7 @@ public partial class EkranYazisi : Node2D
 
     public Node3D Sahip;
     public float Yukari;             // sahibin bu kadar üstünde (m)
+    public float Kaydir;             // ekranda yukarı kayma (etiket pikseli); değişince yeniden çizilmez
     public float Menzil = 45f;       // kameraya bundan uzakta çizilmez (m)
     public bool Engelli = true;      // duvar ve tepe arkasında gizlenir
     public Action<CanvasItem, float> Boya;   // (tuval, bir etiket pikselinin ekrandaki boyu)
@@ -30,6 +31,13 @@ public partial class EkranYazisi : Node2D
     internal bool Gorunen;           // Visible'ın kopyası: her karede motora sorulmasın
     internal double Uyku;            // uzakta ya da ekran dışında kapandı: bu ana kadar bakılmaz
     internal Vector2 Yer = new(float.NaN, 0);
+
+    /// Karakter adları: kalabalıkta üst üste binenlerden yakındaki kalır, arkadaki solar (hedef ve kendi adın hep kalır).
+    public Func<Vector2> AdBoyu;     // yazının boyu, etiket pikseli (null: seyreltilmez)
+    public bool Oncelikli;
+    internal bool Aday, Ortulu;      // ekranda ve önü açık · yakındaki bir ad örtüyor
+    internal float Uzak;
+    internal Vector2 Nokta;
 
     public override void _Draw() => Boya?.Invoke(this, K);
 
@@ -94,6 +102,12 @@ public partial class EkranYazilari : CanvasLayer
     double _an;
 
     const double BakAralik = 0.2;      // engele bakma aralığı (sn)
+    const double SeyrekAralik = 0.15;  // binen adlara bakma aralığı (sn)
+    const float SeyrekGizle = 0.12f, SeyrekAc = 0.05f;   // örtülen pay: bundan çoksa gizlenir, bundan azsa geri gelir
+    double _seyrekAn;
+    readonly List<EkranYazisi> _adlar = new();
+    readonly List<Rect2> _kutular = new();
+
     const double UykuSn = 0.1;         // görünmeyen yazıya yeniden bakma aralığı (sn)
 
     public static EkranYazisi Ekle(EkranYazisi y)
@@ -129,6 +143,7 @@ public partial class EkranYazilari : CanvasLayer
         {
             var y = _hepsi[i];
             if (_an < y.Uyku) continue;
+            y.Aday = false;
             if (!IsInstanceValid(y.Sahip))
             {
                 _hepsi[i] = _hepsi[^1];
@@ -141,7 +156,7 @@ public partial class EkranYazilari : CanvasLayer
             var p = ters * dunya;
             float uzak = -p.Z;
             if (uzak < yakin || p.LengthSquared() > y.Menzil * y.Menzil) { Kapat(y); y.Uyku = _an + UykuSn; continue; }
-            var yer = new Vector2(boy.X * 0.5f + p.X / uzak * odak, boy.Y * 0.5f - p.Y / uzak * odak);
+            var yer = new Vector2(boy.X * 0.5f + p.X / uzak * odak, boy.Y * 0.5f - p.Y / uzak * odak - y.Kaydir * k);
             // Ekranın epey dışındaysa çizme (en geniş yazı ~600 birim).
             if (yer.X < -300 || yer.X > boy.X + 300 || yer.Y < -100 || yer.Y > boy.Y + 200) { Kapat(y); y.Uyku = _an + UykuSn; continue; }
             if (y.Engelli && _an >= y.Bak)
@@ -149,7 +164,9 @@ public partial class EkranYazilari : CanvasLayer
                 y.Bak = _an + BakAralik;
                 y.Acik = Acik(dunya, kt.Origin);
             }
-            float hedef = y.Acik || !y.Engelli ? 1f : 0f;
+            bool acik = y.Acik || !y.Engelli;
+            if (y.AdBoyu != null) (y.Aday, y.Uzak, y.Nokta) = (acik, uzak, yer);
+            float hedef = acik && !y.Ortulu ? 1f : 0f;
             float alfa = !y.Gorunen && y.Alfa < 0 ? hedef : Mathf.MoveToward(Mathf.Max(y.Alfa, 0f), hedef, (float)delta * 8f);
             if (alfa != y.Alfa) { y.Alfa = alfa; y.SelfModulate = new Color(1, 1, 1, alfa); }
             if (alfa <= 0f) { Goster(y, false); continue; }
@@ -159,6 +176,31 @@ public partial class EkranYazilari : CanvasLayer
             int sira = 4000 - (int)Mathf.Min(uzak * 40f, 4000f);   // yakındaki üstte
             if (sira != y.Sira) y.ZIndex = y.Sira = sira;
             Goster(y, true);
+        }
+        if (_an < _seyrekAn) return;
+        _seyrekAn = _an + SeyrekAralik;
+        Seyrelt(k);
+    }
+
+    /// Ekrandaki adları önce öncelikli, sonra yakından uzağa dizer; önceki adların örttüğü ad gizlenir.
+    void Seyrelt(float k)
+    {
+        _adlar.Clear();
+        _kutular.Clear();
+        foreach (var y in _hepsi)
+            if (y.AdBoyu == null) continue;
+            else if (y.Aday) _adlar.Add(y);
+            else y.Ortulu = false;
+        _adlar.Sort((a, b) => a.Oncelikli != b.Oncelikli ? (a.Oncelikli ? -1 : 1) : a.Uzak.CompareTo(b.Uzak));
+        foreach (var y in _adlar)
+        {
+            var boy = y.AdBoyu() * k;
+            var kutu = new Rect2(y.Nokta - boy * 0.5f, boy);
+            float ortulen = 0;
+            if (!y.Oncelikli)
+                foreach (var o in _kutular) ortulen = Mathf.Max(ortulen, kutu.Intersection(o).Area);
+            y.Ortulu = ortulen > kutu.Area * (y.Ortulu ? SeyrekAc : SeyrekGizle);
+            if (!y.Ortulu) _kutular.Add(kutu);
         }
     }
 

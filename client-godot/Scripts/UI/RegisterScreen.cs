@@ -9,18 +9,24 @@ public partial class RegisterScreen : UiScreen
 
     protected override void Build()
     {
-        var card = UiKit.Card(this, 840, out _);
+        // Giriş ekranıyla aynı yerleşim: solda oyunun adı, sağda kart.
+        UiKit.OyunAdi(this);
+        var card = UiKit.Card(this, 800, out _, 0.72f);
         UiKit.Title(card, "Yeni Hesap");
-        UiKit.Label(card, "Kullanıcı adı 3-20 karakter (İngilizce harf, rakam, _)  •  Şifre en az 6 karakter",
-            UiTheme.FontSmall, UiTheme.TextDim, HorizontalAlignment.Center);
+        UiKit.Label(card, "Kullanıcı adı (3-20 harf ya da rakam, Türkçe harf olmaz)", UiTheme.FontSmall, UiTheme.TextDim);
         _user = UiKit.UsernameOnly(UiKit.Input(card, "kullanıcı adı seç", 20));
+        UiKit.Label(card, "Şifre (en az 6 karakter)", UiTheme.FontSmall, UiTheme.TextDim);
         _pass = UiKit.Input(card, "şifre", 64, secret: true);
         _pass2 = UiKit.Input(card, "şifreyi tekrar yaz", 64, secret: true);
-        UiKit.Button(card, "Hesap açarak oyun kurallarını kabul edersin. Kuralları oku",
-            () => Ui.ShowMessage("Oyun kuralları", Kurallar.Metin + "\n\n" + Kurallar.Cezalar), new Color(1, 1, 1, 0.05f), UiTheme.FontSmall, 64);
         _error = UiKit.ErrorLine(card);
         UiKit.Button(card, "Hesabı Oluştur", DoRegister, UiTheme.AccentDark, UiTheme.FontLarge, 100);
-        UiKit.Button(card, "Geri", OnBack, null, UiTheme.FontNormal, 80);
+        UiKit.Label(card, "Hesap açarak oyun kurallarını kabul edersin.", UiTheme.FontSmall, UiTheme.TextDim, HorizontalAlignment.Center);
+        var alt = new HBoxContainer();
+        alt.AddThemeConstantOverride("separation", 12);
+        card.AddChild(alt);
+        UiKit.Button(alt, "Geri", OnBack, null, UiTheme.FontSmall, 80).SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        UiKit.Button(alt, "Kuralları oku", () => Ui.ShowMessage("Oyun kuralları", Kurallar.Metin + "\n\n" + Kurallar.Cezalar),
+            null, UiTheme.FontSmall, 80).SizeFlagsHorizontal = SizeFlags.ExpandFill;
 
         _user.TextSubmitted += _ => _pass.GrabFocus();
         _pass.TextSubmitted += _ => _pass2.GrabFocus();

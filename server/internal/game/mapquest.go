@@ -113,7 +113,7 @@ func (w *World) completeMapQuest(p *Player, q *gamedata.MapQuest) {
 		if reward != "" {
 			reward += ", "
 		}
-		reward += fmt.Sprintf("+%d Gold", q.Odul.Gold)
+		reward += fmt.Sprintf("+%s Gold", binlik(q.Odul.Gold))
 		p.gold += q.Odul.Gold
 		p.stateDirty = true
 	}
