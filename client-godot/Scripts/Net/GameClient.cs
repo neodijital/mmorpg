@@ -67,7 +67,10 @@ namespace Mmo.Net
         public event Action<BankState> OnBank;
         /// Kâhya: giriş ödülü serisi ve günlük görevler (sunucu değiştikçe gönderir).
         public RewardState Rewards { get; private set; }
+        /// Yaratık Defteri'nin sayıları; defter açılınca istenir (AskBeastBook), o zamana dek null.
+        public BeastBook Beasts { get; private set; }
         public event Action<RewardState> OnRewardState;
+        public event Action<BeastBook> OnBeastBook;
         public event Action<BoxOpened> OnBoxOpened;
         /// Saatli etkinlik daveti ve katıldığın etkinliğin durumu.
         public event Action<EventInvite> OnEventInvite;
@@ -368,6 +371,7 @@ namespace Mmo.Net
             Inventory = null;
             Bank = null;
             Rewards = null;
+            Beasts = null;
             Mounts = null;
             _karakter = characterId;
             _resumeToken = w.ResumeToken;
@@ -468,6 +472,8 @@ namespace Mmo.Net
             SendGame(new Envelope { CompanionToggleReq = new CompanionToggleRequest { CompanionId = id ?? "" } });
         public void ClaimLoginReward() => SendGame(new Envelope { ClaimLoginReq = new ClaimLoginRewardRequest() });
         /// Bir hikâye anlatımı görüldü ("acilis", "son" ya da bölümün kodu): bir daha kendiliğinden oynamaz.
+        public void AskBeastBook() => SendGame(new Envelope { BeastBookReq = new BeastBookRequest() });
+
         public void StorySeen(string id) =>
             SendGame(new Envelope { StorySeenReq = new StorySeenRequest { Id = id } });
 
@@ -737,6 +743,10 @@ namespace Mmo.Net
                 case Envelope.PayloadOneofCase.RewardState:
                     Rewards = env.RewardState;
                     Raise(OnRewardState, Rewards);
+                    break;
+                case Envelope.PayloadOneofCase.BeastBook:
+                    Beasts = env.BeastBook;
+                    Raise(OnBeastBook, Beasts);
                     break;
                 case Envelope.PayloadOneofCase.BoxOpened: Raise(OnBoxOpened, env.BoxOpened); break;
                 case Envelope.PayloadOneofCase.MountState:

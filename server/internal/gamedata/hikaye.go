@@ -54,6 +54,8 @@ type storyFile struct {
 	Bolumler  map[string]storyBolum   `yaml:"bolumler"`
 	Haritalar map[string][]string     `yaml:"haritalar"`
 	Selamlar  map[string][]storySelam `yaml:"selamlar"`
+	// Yaratiklar: Yaratık Defteri; canavar kodu → Ptolemaios'un notu.
+	Yaratiklar map[string]string `yaml:"yaratiklar"`
 }
 
 // Story, istemciye girişte gönderilen hikâye. Açılış iki ırka farklı anlatılır, gerisi ortaktır.
@@ -163,6 +165,20 @@ func (d *Data) loadStory(sf *storyFile, bad func(string, ...any)) {
 		}
 	}
 
+	for kod, yazi := range sf.Yaratiklar {
+		if d.Monsters[kod] == nil {
+			bad(file+"yaratiklar: %q canavarlar.yaml'da yok", kod)
+		}
+		if n := utf8.RuneCountInString(yazi); n == 0 || n > storyLineMax {
+			bad(file+"yaratiklar: %s: not boş ya da %d harften uzun", kod, storyLineMax)
+		}
+	}
+	for _, m := range d.MonsterOrder {
+		if yazi := sf.Yaratiklar[m.Kod]; yazi != "" {
+			st.Beasts = append(st.Beasts, &pb.StoryBeast{Id: m.Kod, Text: yazi})
+		}
+	}
+
 	slides := func(where string, list []storyKare, f pb.Faction) []*pb.StorySlide {
 		out := make([]*pb.StorySlide, 0, len(list))
 		for i, k := range list {
@@ -179,6 +195,6 @@ func (d *Data) loadStory(sf *storyFile, bad func(string, ...any)) {
 	}
 	for _, f := range []pb.Faction{pb.Faction_FACTION_FIRST, pb.Faction_FACTION_SECOND} {
 		d.Story.byRace[f] = &pb.Story{People: st.People, Chapters: st.Chapters, ShardQuests: st.ShardQuests, Tips: st.Tips,
-			Greetings: st.Greetings, Opening: slides("acilis", sf.Acilis, f), Ending: slides("son", sf.Son, f)}
+			Greetings: st.Greetings, Beasts: st.Beasts, Opening: slides("acilis", sf.Acilis, f), Ending: slides("son", sf.Son, f)}
 	}
 }
