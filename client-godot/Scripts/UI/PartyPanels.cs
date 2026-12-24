@@ -61,7 +61,8 @@ public partial class PartyFrame : VBoxContainer
         int mapId = Client.World?.Character?.MapId ?? 0;
         for (int i = 0; i < _rows.Count; i++)
         {
-            _rows[i].Visible = i < n;
+            // Yedi satırdan fazlası skill yuvalarının üstüne biner: tam partide kendi satırın yazılmaz (canın sol üstte zaten var).
+            _rows[i].Visible = i < n && !(n > 7 && st.Members[i].EntityId == me);
             _rows[i].CustomMinimumSize = new Vector2(PartyRow.Width, n <= GenisSinir ? RowHeight : SikRowHeight);
             if (i < n) _rows[i].Set(st.Members[i], st.Members[i].EntityId == me, st.ShareRange);
         }
