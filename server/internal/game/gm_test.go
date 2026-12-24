@@ -71,3 +71,14 @@ func TestGMCharacter(t *testing.T) {
 		t.Fatal("GM olmayan sınırı aşmamalı")
 	}
 }
+
+// Benzer yazılan ad GM olmamalı: "Yavüz" veritabanında ayrı bir ad, herkes alabilir.
+func TestGMNameLookalike(t *testing.T) {
+	w := testWorld()
+	w.data.Genel.GM.Karakterler = []string{"Yavuz"}
+	for name, want := range map[string]bool{"Yavuz": true, "yavuz": true, "YAVUZ": true, "Yavüz": false, "Yâvuz": false, "Yavuz1": false} {
+		if got := w.isGMName(name); got != want {
+			t.Errorf("isGMName(%q) = %v, beklenen %v", name, got, want)
+		}
+	}
+}
