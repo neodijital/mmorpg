@@ -106,6 +106,7 @@ public partial class NameTag : Node3D
             Visible = false,
             Shaded = false,
             AlphaCut = SpriteBase3D.AlphaCutMode.Discard,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,   // yazı gibi: yere gölge düşürmez (Label3D'de zaten kapalı)
         };
         AddChild(_classIcon);
         _enemy = new Sprite3D
@@ -119,6 +120,7 @@ public partial class NameTag : Node3D
             NoDepthTest = true,
             RenderPriority = 11,
             AlphaCut = SpriteBase3D.AlphaCutMode.Discard,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
             VisibilityRangeEnd = 90f,   // adlardan (45 m) uzağa da görünür
             Visible = false,
         };
@@ -301,6 +303,7 @@ public partial class NameTag : Node3D
                 Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FixedSize = true, PixelSize = LabelPx * 40f / IconPx,
                 Offset = new Vector2((x0 + i * step) * k, iconY * k), Shaded = false, NoDepthTest = true, RenderPriority = 12,
                 AlphaCut = SpriteBase3D.AlphaCutMode.Discard, VisibilityRangeEnd = 45f,
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
             };
             var time = new Label3D
             {
