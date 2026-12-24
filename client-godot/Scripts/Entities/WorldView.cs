@@ -190,7 +190,7 @@ public partial class WorldView : Node3D
             return;
         }
         var v = PlayerView(k.CasterId, myId);
-        v?.PlaySkill(k.SkillId);
+        v?.PlaySkill(k.SkillId, true);
         if (v != null) BuyuEfekti(k, v, myId);
         if (v != null) OzelSkill(k, v, myId);
     }

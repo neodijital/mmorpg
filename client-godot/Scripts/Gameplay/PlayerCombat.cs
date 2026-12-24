@@ -34,7 +34,7 @@ public partial class PlayerCombat : Node
     // bir basarken basış erken düşse de kaybolmasın, sunucu "hazır değil" demesin).
     string _queuedSkill;
     double _queuedAt;
-    const double QueueWindow = 0.4;
+    const double QueueWindow = 0.6;
     double _nextChase;
 
     /// Yere atılan alan büyüsü için nişan alınıyor mu (Meteor, Alev Yağmuru...): seçili büyü, yoksa null.
@@ -122,6 +122,20 @@ public partial class PlayerCombat : Node
 
     void HandleSkillUsed(SkillUsed s)
     {
+        if (s.Combo)
+        {
+            // Vuruştan sonra bir adım atıldı: animasyonun kalanı kesilir, sıradaki skill kilit bitmeden basılır.
+            _gcdUntil = Now + s.CooldownMs / 1000.0;
+            if (GameDB.Skill(s.SkillId) is { } ks && ks.CooldownMs <= GameDB.GlobalCooldown * 1000f)
+                _cooldownUntil[s.SkillId] = _gcdUntil;   // ana skill'in kendi beklemesi de kısalır
+            if (LocalPlayer.Instance is { } ben)
+            {
+                ben.View?.KomboKes();
+                if (ben.View != null)
+                    FloatingText.Spawn(ben.GetParent(), ben.GlobalPosition + new Vector3(0, ben.View.NameTagHeight, 0), "Combo", new Color(1f, 0.82f, 0.35f), 0.7f);
+            }
+            return;
+        }
         if (_castSkill != null && s.SkillId == _castSkill.Id)
         {
             _aim?.Flash(_castPoint, _castSkill.Radius, GroundAim.ElementColor(_castSkill.Element));
@@ -129,7 +143,7 @@ public partial class PlayerCombat : Node
         }
         _cooldownUntil[s.SkillId] = Now + s.CooldownMs / 1000.0;
         _cooldownTotal[s.SkillId] = s.CooldownMs / 1000.0;
-        // Ana skill (bekleme 0,2 sn) yalnız kendi beklemesi kadar kilitler; diğerleri animasyon kilidi kadar.
+        // Her skill animasyon kilidi kadar (1 sn) kilitler; tuşa seri basmak bunu kısaltmaz, combo kısaltır.
         _gcdUntil = Now + System.Math.Min(GameDB.GlobalCooldown, s.CooldownMs / 1000.0);
     }
 
@@ -498,7 +512,7 @@ public partial class PlayerCombat : Node
         if (me == null || me.Dead || me.Mp < GameDB.SkillMp(sk)) return;
         foreach (var e in me.Effects)
             if (e == "sersem" || e == "don" || e == "susturma") return;
-        LocalPlayer.Instance?.View?.PlaySkill(sk.Id);
+        LocalPlayer.Instance?.View?.PlaySkill(sk.Id, true);
     }
 
     // ---------------- Yere atılan büyüler ----------------

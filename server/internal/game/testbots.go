@@ -536,6 +536,10 @@ func (w *World) botTick(p *Player, now time.Time, dt float32) {
 		w.botScrolls(p)
 		b.nextThink = now.Add(botThinkEvery)
 		w.botThink(p, now)
+		// Kilit düşünme aralığından önce bitecekse hemen ardından düşün: seri basan oyuncu gibi, vuruş kaybetmeden.
+		if p.gcdUntil.After(now) && p.gcdUntil.Before(b.nextThink) {
+			b.nextThink = p.gcdUntil
+		}
 	}
 	w.botMove(p, now, dt)
 }

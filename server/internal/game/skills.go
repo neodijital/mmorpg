@@ -388,7 +388,7 @@ func (w *World) skillHit(p *Player, sk *gamedata.Skill, f foe, now time.Time) {
 func (w *World) skillMPNeed(p *Player, sk *gamedata.Skill) int32 {
 	need := sk.MP
 	if sk.MPYuzde > 0 {
-		need = max(need, int32(math.Floor(float64(p.dv.MaxMP)*sk.MPYuzde/100+p.mpFrac)))
+		need = max(need, int32(math.Floor(float64(p.dv.MaxMP)*sk.MPYuzde/100*w.comboMana(p, sk)+p.mpFrac)))
 	}
 	return need
 }

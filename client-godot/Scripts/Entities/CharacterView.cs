@@ -607,7 +607,8 @@ public partial class CharacterView : Node3D
     /// Skill kullanıldığında: skill'in klibi varsa (yetenekler.yaml → anim) o, yayla normal saldırıda yay_atis,
     /// yoksa bugünkü saldırı/büyü animasyonu. Kendi karakterimizde tuşa basınca (PlayerCombat), diğer oyuncularda
     /// sunucunun "skill başladı" haberiyle (WorldUpdate.casts) başlar; vuruş olayı da çağırır (eski sunucu, normal saldırı).
-    public void PlaySkill(string skillId)
+    /// yeniKullanim: tuşa basış ya da "skill başladı" haberi (her kullanımda bir kez); combo'da önceki klip bitmeden gelir.
+    public void PlaySkill(string skillId, bool yeniKullanim = false)
     {
         if (_dead) return;
         HareketSkill(skillId);
@@ -630,11 +631,19 @@ public partial class CharacterView : Node3D
             return;
         }
         // Aynı skill bir kullanımda birden çok kez istenir (tuşa basış, "skill başladı" haberi, her vuruş: alan büyüsü,
-        // çoklu ok, 0,2 sn'de bir basılan ana skill): klip bitmeden baştan başlatma (ana skill'de vuruşlar sürerken bir
-        // savuruş tamamlanır, sonraki baştan başlar).
-        if (clip == _lastClip && Now < _actionUntil - 0.05) return;
+        // çoklu ok): klip bitmeden baştan başlatma. Yeni kullanım (en az 0,5 sn sonra gelir) baştan başlatır.
+        if (clip == _lastClip && Now < _actionUntil - 0.05 && !(yeniKullanim && Now - _lastClipAt > 0.5)) return;
         _lastSkill = skillId ?? "";
         PlayClip(clip);
+    }
+
+    /// Combo: vuruştan sonra atılan adım skill klibinin kalanını keser.
+    public void KomboKes()
+    {
+        if (_dead) return;
+        _skillUntil = 0;
+        _lastClip = _lastSkill = null;
+        _actionUntil = System.Math.Min(_actionUntil, Now);
     }
 
     string _lastSkill;

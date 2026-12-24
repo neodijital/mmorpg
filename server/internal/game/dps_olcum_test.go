@@ -63,6 +63,9 @@ func TestDPSOlcum(t *testing.T) {
 						p.MP = p.dv.MaxMP                 // MP bitmesin; harcananı say
 						before := p.MP
 						w.pveBotStep(p, m, now)
+						if os.Getenv("DPS_OLCUM_KOMBO") != "" { // her skill'den sonra combo adımı
+							botCombo(w, p)
+						}
 						spent += int64(before - p.MP)
 						p.MP = p.dv.MaxMP
 						w.doTick()
