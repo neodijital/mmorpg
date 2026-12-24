@@ -409,10 +409,11 @@ public partial class QuestTracker : PanelContainer
             UiKit.SetButtonColor(_git, dur ? UiTheme.Danger : UiTheme.AccentDark);
         }
         if (dur && y.Kalan > 0) hedef = $"Yürüyor… {y.Kalan:0} m";
-        string text = $"{bas}|{hedef}|{oran}|{_yuru != null}";
+        bool mac = client?.InDuel ?? false;
+        string text = $"{bas}|{hedef}|{oran}|{_yuru != null}|{mac}";
         if (text == _shown) return;
         _shown = text;
-        Visible = bas != "" && !(client?.InDuel ?? false);
+        Visible = bas != "" && !mac;
         _head.Text = bas;
         _goal.Text = hedef;
         _bar.Visible = oran >= 0;
