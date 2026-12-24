@@ -297,7 +297,7 @@ public partial class InventoryWindow : GameWindow
             var now = _slots[idx];
             if (now.ItemId != id || now.Plus != plus) return;
             Client.DeleteItem(idx, count);
-        });
+        }, tehlikeli: true);
     }
 
     /// Çantadaki eşya sürüklenip bırakıldı: başka yuvaya (yer değiştir), takılı eşya yuvasına (tak) ya da çöp kutusuna (sil).

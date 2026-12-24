@@ -2511,6 +2511,7 @@ public partial class DevAutomation : Node
         ui.EnterWorld(ui.Characters.Characters[0].Id);
         for (int i = 0; i < 100 && client.State != ClientState.InWorld; i++) await Wait(0.1);
         for (int i = 0; i < 50 && client.Inventory == null; i++) await Wait(0.1);
+        for (int y = 0; y < 600 && WorldBuilder.YuklemeEkraniAcik; y++) await Wait(0.1);   // yükleme ekranı dokunmayı keser
         await Wait(1.5);
         var inv = client.Inventory;
         if (inv == null || inv.Items.Count == 0) throw new Exception("çantada eşya yok");
