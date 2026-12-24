@@ -46,6 +46,7 @@ public static class Nature
         public float WaterGlow;                 // > 0: su değil kendi ışığıyla parlayan lav (Kül Dağları)
         public Color DecorTint = Colors.White;  // bütün süslerin (ağaç, kaya, Meshy kit parçaları) renk çarpanı
         public Color Tint = Colors.White;
+        public Color TintB = Colors.White;       // ikinci dokunun kendi tonu (turuncu yaprak lekesi çimenin yanında bağırmasın)
         public float Saturation = 1f, PathBright = 1f;
         public float PathWidth = 5f;
         public float PuruzAlt = 0.6f, SuPuruz = 0.45f;   // zeminin en düşük pürüzlülüğü ve suyunki (yüksek: güneşe karşı parlamaz)
@@ -115,7 +116,7 @@ public static class Nature
             Key = "orman", RefGround = C("#2f4a26"),
             TexA = "grass001.jpg", TexB = "brown_mud_leaves_01.jpg", TexPath = "forest_ground_04.jpg",
             TexRock = "aerial_rocks_02.jpg", RockTint = new Color(0.62f, 0.66f, 0.58f), RockHeight = 24f,
-            TileA = 5f, TileB = 6f, BAmount = 0.50f, Tint = new Color(0.56f, 0.60f, 0.52f), PathWidth = 5f,
+            TileA = 5f, TileB = 6f, BAmount = 0.50f, TintB = new Color(0.62f, 0.78f, 0.74f), Tint = new Color(0.56f, 0.60f, 0.52f), PathWidth = 5f,
             Palette = { ["Green"] = C("#2a5627"), ["DarkGreen"] = C("#1d4121") },
             DagSus = new Decor(1f, 10f, 17f, "Kart_Cam") { Dag = true, Ton = new Color(0.68f, 0.76f, 0.70f) }, DagAralik = 9f,
             Count = 1700, Groves = 55, GroveRadius = 32f, GroveShare = 0.85f,
@@ -333,6 +334,7 @@ public static class Nature
         m.SetShaderParameter("tile_b", th.TileB);
         m.SetShaderParameter("tile_path", th.TilePath);
         m.SetShaderParameter("b_amount", th.BAmount);
+        m.SetShaderParameter("b_tint", new Vector3(th.TintB.R, th.TintB.G, th.TintB.B));
         m.SetShaderParameter("tint", new Vector3(th.Tint.R, th.Tint.G, th.Tint.B));
         m.SetShaderParameter("water_amount", th.Water);
         if (th.WaterColor.HasValue)

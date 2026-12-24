@@ -19,6 +19,7 @@ public partial class CharacterView
     {
         [("zirh_mithril", CharacterClass.ClassWarrior, Faction.First)] = -0.15f,   // vizörlü boyunluk çeneye değiyordu
         [("zirh_altin", CharacterClass.ClassWarrior, Faction.First)] = -0.12f,
+        [("zirh_mithril", CharacterClass.ClassMage, Faction.Second)] = 0.75f,         // sırttaki uzun saç başın saçına değsin
     };
 
     /// Geniş kenarı boyun hizasına inen şapkalar: başa bağlı uzak köşeler yükseklikten bağımsız şapkadan sayılır.
@@ -117,6 +118,7 @@ public partial class CharacterView
     static readonly HashSet<(string, CharacterClass, Faction)> EnseDar = new HashSet<(string, CharacterClass, Faction)>
     {
         ("zirh_valor", CharacterClass.ClassMage, Faction.First),
+        ("zirh_mithril", CharacterClass.ClassMage, Faction.Second),
         ("zirh_titan", CharacterClass.ClassMage, Faction.First),
         ("zirh_altin", CharacterClass.ClassMage, Faction.First),
         ("zirh_mithril", CharacterClass.ClassMage, Faction.First),

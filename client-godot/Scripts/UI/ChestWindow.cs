@@ -17,10 +17,7 @@ public partial class ChestWindow : PanelContainer
 
     public ChestWindow()
     {
-        var box = UiTheme.Box(new Color(0.05f, 0.05f, 0.07f, 0.92f), 8);
-        box.BorderColor = new Color(0.55f, 0.45f, 0.25f, 0.9f);
-        box.SetBorderWidthAll(2);
-        AddThemeStyleboxOverride("panel", box);
+        AddThemeStyleboxOverride("panel", UiDoku.Kart(14));
         var v = new VBoxContainer();
         v.AddThemeConstantOverride("separation", 6);
         AddChild(v);
@@ -31,10 +28,10 @@ public partial class ChestWindow : PanelContainer
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 4);
         v.AddChild(row);
-        var all = UiKit.Button(row, "Hepsi", () => Client.TakeChest(ChestId, -1, true), UiTheme.AccentDark, UiTheme.FontSmall - 4, 56);
+        var all = UiKit.Button(row, "Hepsi", () => Client.TakeChest(ChestId, -1, true), UiTheme.AccentDark, UiTheme.FontSmall, 72);
         all.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        var x = UiKit.Button(row, "X", Close, UiTheme.Danger, UiTheme.FontSmall - 4, 56);
-        x.CustomMinimumSize = new Vector2(64, 56);
+        var x = UiKit.Button(row, "×", Close, UiTheme.Button, UiTheme.FontNormal, 72);
+        x.CustomMinimumSize = new Vector2(76, 72);
         Visible = false;
     }
 

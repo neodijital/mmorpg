@@ -400,71 +400,17 @@ public partial class ClanWindow : GameWindow
 }
 
 /// Sana gelen klan daveti: Kabul / Reddet, süre dolunca kapanır.
-public partial class ClanInvitePanel : PanelContainer
+public partial class ClanInvitePanel : DavetPaneli
 {
-    Label _text, _timer;
-    ClanInvite _inv;
-    GameClient Client => NetworkManager.Instance.Client;
+    string _kim;
 
-    public ClanInvitePanel()
-    {
-        var sb = UiTheme.Box(new Color(0.07f, 0.14f, 0.08f, 0.97f), 30);
-        sb.BorderColor = new Color(0.55f, 1f, 0.55f);
-        sb.SetBorderWidthAll(4);
-        sb.SetCornerRadiusAll(16);
-        AddThemeStyleboxOverride("panel", sb);
-        var v = new VBoxContainer();
-        v.AddThemeConstantOverride("separation", 14);
-        AddChild(v);
-        UiKit.Label(v, "KLAN DAVETİ", UiTheme.FontSmall, UiTheme.TextDim, HorizontalAlignment.Center);
-        _text = UiKit.Label(v, "", UiTheme.FontNormal, UiTheme.Text, HorizontalAlignment.Center);
-        _text.CustomMinimumSize = new Vector2(760, 0);
-        _text.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        UiKit.Label(v, "Kendi isteğinle ayrılırsan 24 saat başka klana giremezsin.",
-            UiTheme.FontSmall - 2, UiTheme.TextDim, HorizontalAlignment.Center);
-        _timer = UiKit.Label(v, "", UiTheme.FontSmall, UiTheme.Text, HorizontalAlignment.Center);
-        var h = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
-        h.AddThemeConstantOverride("separation", 30);
-        v.AddChild(h);
-        var yes = UiKit.Button(h, "Kabul Et", () => Reply(true), new Color(0.2f, 0.5f, 0.25f), UiTheme.FontNormal, 90);
-        yes.CustomMinimumSize = new Vector2(280, 90);
-        var no = UiKit.Button(h, "Reddet", () => Reply(false), UiTheme.Danger, UiTheme.FontNormal, 90);
-        no.CustomMinimumSize = new Vector2(280, 90);
-        Visible = false;
-    }
+    public ClanInvitePanel() : base("klan", "Klan Daveti", new Color(0.6f, 0.95f, 0.6f), "Kendi isteğinle ayrılırsan 24 saat başka klana giremezsin.") { }
 
     public void Show(ClanInvite inv)
     {
-        _inv = inv;
-        _text.Text = $"{inv.FromName} seni <{inv.ClanName}> klanına çağırıyor ({inv.ClanLevel}. seviye, {inv.Members} üye).";
-        Visible = true;
-        MoveToFront();
-        UpdateTimer();
+        _kim = inv.ClanName;
+        Goster($"{inv.FromName} seni <{inv.ClanName}> klanına çağırıyor ({inv.ClanLevel}. seviye, {inv.Members} üye).", inv.ExpiresMs);
     }
 
-    public void Reply(bool accept)
-    {
-        if (_inv == null) return;
-        Client.ReplyClan(_inv.ClanName, accept);
-        _inv = null;
-        Visible = false;
-    }
-
-    void UpdateTimer()
-    {
-        if (_inv == null) return;
-        long left = (_inv.ExpiresMs - SunucuSaati.SimdiMs) / 1000;
-        if (left <= 0)
-        {
-            _inv = null;
-            Visible = false;
-            return;
-        }
-        _timer.Text = $"Cevap için {left} saniye";
-    }
-
-    public override void _Process(double delta)
-    {
-        if (Visible) UpdateTimer();
-    }
+    protected override void Cevapla(bool kabul) => NetworkManager.Instance.Client.ReplyClan(_kim, kabul);
 }

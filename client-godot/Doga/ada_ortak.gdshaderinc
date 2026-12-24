@@ -35,6 +35,8 @@ struct AdaOrnek {
 	vec2 ur;           // kaya dokusunun koordinatı
 	float shore;
 	vec3 water_n;
+	float n_big;
+	float n_mid;
 };
 
 // m: Meshy haritasının rengi (macro_tex), wpos: dünya konumu, wn: yüzey normali (dünya), cam: kameranın konumu.
@@ -133,6 +135,8 @@ AdaOrnek ada_ornek(vec3 m, vec3 wpos, vec3 wn, vec3 cam) {
 	col = mix(col, m * 0.92, far * 0.55);
 
 	a.col = col;
+	a.n_big = nBig;
+	a.n_mid = nMid;
 	a.rough = rough;
 	a.spec = spec;
 	a.w_water = wWater;
