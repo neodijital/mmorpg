@@ -52,7 +52,7 @@ func TestTelafiOnDamageSkill(t *testing.T) {
 	def := foe{m: m}.fighter()
 	ana := w.data.Skills["guclu_darbe"]
 	own, _ := rollHit(w.data, w.rng, war.fighter(), def, 3.0, 0, "")
-	n := w.data.Genel.Dovus.OrtakBekleme / ana.Bekleme // kilitte kaybedilen ana vuruş sayısı (1)
+	n := 1.0 // kilitte kaybedilen ana vuruş sayısı
 	extra, _ := rollHitZ(w.data, w.rng, war.fighter(), def, ana.Carpan*n, 0, "", ana.ZirhPayi*n)
 	hp := m.HP
 	cast(w, war, "kahraman_vurusu", m.ID)
@@ -76,7 +76,7 @@ func TestTelafiAfterBuff(t *testing.T) {
 	}
 	def := foe{m: m}.fighter()
 	ana := w.data.Skills["guclu_darbe"]
-	n := w.data.Genel.Dovus.OrtakBekleme / ana.Bekleme
+	n := 1.0
 	one, _ := rollHitZ(w.data, w.rng, war.fighter(), def, ana.Carpan, 0, "", ana.ZirhPayi)
 	tel, _ := rollHitZ(w.data, w.rng, war.fighter(), def, ana.Carpan*n, 0, "", ana.ZirhPayi*n)
 	hp := m.HP

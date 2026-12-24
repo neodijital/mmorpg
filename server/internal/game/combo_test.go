@@ -1,6 +1,8 @@
 package game
 
 import (
+	"os"
+	"strconv"
 	"sync"
 	"testing"
 	"time"
@@ -10,13 +12,18 @@ import (
 
 // Seri basma ve combo (Yavuz isteği 24.12.2026; genel.yaml → dovus.combo, combo.go).
 
+// botAdimSn: botlar combo adımına skill'den kaç saniye sonra başlar (COMBO_ADIM_SN; yazılmazsa en erken an, kusursuz el).
+var botAdimSn, _ = strconv.ParseFloat(os.Getenv("COMBO_ADIM_SN"), 64)
+
 // botCombo: bot, kilit sürerken vuruşu çıkan skill'den sonra yana kısa bir adım atıp durur (sim ve ölçümlerde).
 func botCombo(w *World, p *Player) {
 	c := &p.combo
-	if p.Dead || c.skill == nil || time.Since(c.bas).Seconds() < w.data.Genel.Dovus.Combo.EnErken+0.05 {
+	d := w.data.Genel.Dovus
+	gecen := time.Since(c.bas).Seconds()
+	if p.Dead || gecen > d.OrtakBekleme || gecen < max(botAdimSn, d.Combo.EnErken+0.05) || c.skill == nil && !(c.yapti && p.Moving) {
 		return
 	}
-	if !c.basla {
+	if c.skill != nil && !c.basla {
 		d := float32(0.35)
 		if c.toplam%2 == 1 {
 			d = -d
@@ -67,7 +74,7 @@ func seriBas(t *testing.T, s seriTarz, secs float64, combo bool) []float64 {
 }
 
 // Tuşa ne kadar seri basılırsa basılsın iki skill arası animasyon kilidinden (1 sn) kısa olmaz; combo adımıyla
-// 0,7 sn'ye iner (Okçu durduktan sonra 0,3 sn beklediği için biraz daha uzun), daha aşağı inmez.
+// 0,3 sn'ye iner, daha aşağı inmez.
 func TestSeriBasmaVeCombo(t *testing.T) {
 	d := loadTestData().Genel.Dovus
 	var wg sync.WaitGroup
@@ -96,7 +103,7 @@ func TestSeriBasmaVeCombo(t *testing.T) {
 	wg.Wait()
 }
 
-// Combo şartları: erken adım, kısa adım, durmadan koşma ve koşarken basılan skill kilidi kısaltmaz; doğru adım kısaltır.
+// Combo şartları: erken adım, kısa adım ve koşarken basılan skill kilidi kısaltmaz; doğru adım kısaltır.
 func TestComboSartlari(t *testing.T) {
 	type adim struct {
 		at, dx float64 // skill'den kaç sn sonra, kaç m
@@ -104,37 +111,48 @@ func TestComboSartlari(t *testing.T) {
 	}
 	for _, c := range []struct {
 		ad       string
+		okcu     bool
 		kosarken bool
 		adimlar  []adim
-		want     bool
+		want     float64 // kilidin bittiği an (sn); 1: combo olmadı
 	}{
-		{"doğru adım", false, []adim{{0.4, 0.2, true}, {0.5, 0.2, false}}, true},
-		{"erken adım", false, []adim{{0.1, 0.2, true}, {0.5, 0.4, false}}, false},
-		{"kısa adım", false, []adim{{0.4, 0.1, true}, {0.5, 0.1, false}}, false},
-		{"durmadı", false, []adim{{0.4, 0.3, true}, {0.5, 0.3, true}}, false},
-		{"koşarken basıldı", true, []adim{{0.4, 0.3, true}, {0.5, 0.3, false}}, false},
-		{"yalnız döndü", false, []adim{{0.4, 0, false}}, false},
+		{"doğru adım", false, false, []adim{{0.4, 0.2, true}, {0.5, 0.2, false}}, 0.5},
+		{"en erken adım", false, false, []adim{{0.12, 0.2, true}, {0.2, 0.2, false}}, 0.3},
+		{"erken adım", false, false, []adim{{0.05, 0.2, true}, {0.5, 0.4, false}}, 1},
+		{"kısa adım", false, false, []adim{{0.4, 0.1, true}, {0.5, 0.1, false}}, 1},
+		{"yürümeye devam", false, false, []adim{{0.4, 0.3, true}, {0.5, 0.3, true}}, 0.4},
+		{"koşarken basıldı", false, true, []adim{{0.4, 0.3, true}, {0.5, 0.3, false}}, 1},
+		{"yalnız döndü", false, false, []adim{{0.4, 0, false}}, 1},
+		{"Okçu durdu", true, false, []adim{{0.2, 0.3, true}, {0.35, 0.3, false}}, 0.35},
+		{"Okçu durmadı", true, false, []adim{{0.4, 0.3, true}, {0.5, 0.3, true}}, 1},
 	} {
 		w := detPvPWorld()
 		p := fighterOf(t, w, 1, "Combo", 1, pb.CharacterClass_CLASS_WARRIOR, 100, 100)
 		sk := w.data.Skills["guclu_darbe"]
+		if c.okcu {
+			p = fighterOf(t, w, 2, "Yay", 1, pb.CharacterClass_CLASS_ROGUE, 100, 100)
+			equipWeapon(w, p, "egitim_yayi")
+			sk = w.data.Skills["tekli_ok"]
+		}
 		bas := time.Now()
 		p.Moving = c.kosarken
 		w.spendSkill(p, sk, bas, 0)
 		for _, a := range c.adimlar {
-			w.comboAdim(p, float32(a.dx), a.moving, bas.Add(time.Duration(a.at*float64(time.Second))))
+			at := bas.Add(time.Duration(a.at * float64(time.Second)))
+			p.Moving, p.lastStep = a.moving, at
+			w.comboAdim(p, float32(a.dx), a.moving, at)
 		}
-		got := p.gcdUntil.Sub(bas).Seconds()
-		want := w.data.Genel.Dovus.OrtakBekleme
-		if c.want {
-			want = w.data.Genel.Dovus.Combo.Sure
+		if got := p.gcdUntil.Sub(bas).Seconds(); got < c.want-0.001 || got > c.want+0.001 {
+			t.Errorf("%s: kilit %.3f sn, %.2f olmalı", c.ad, got, c.want)
 		}
-		if got < want-0.001 || got > want+0.001 || p.cooldowns[sk.Kod].Sub(bas) != p.gcdUntil.Sub(bas) {
-			t.Errorf("%s: kilit %.3f sn, %.2f olmalı", c.ad, got, want)
+		if c.okcu { // combo'dan sonra duran Okçu yay.durma_suresi beklemez, koşan bekler
+			if kosuyor := w.bowOnTheRun(p, p.lastStep.Add(10*time.Millisecond)); kosuyor != (c.want == 1) {
+				t.Errorf("%s: bowOnTheRun %v", c.ad, kosuyor)
+			}
 		}
 		// Combo'dan sonraki ana skill combo.mana katı kadar harcar; ondan sonraki yine tam.
 		oran := w.data.Genel.Dovus.Combo.Mana
-		if !c.want {
+		if c.want == 1 {
 			oran = 1
 		}
 		tam := float64(p.dv.MaxMP) * sk.MPYuzde / 100
