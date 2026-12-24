@@ -32,18 +32,18 @@ dovus:
   # basılamaz. İstemci skill klibini bu süreye sığdırır. Ana skill (yetenekler.yaml → ana) da bu kadar
   # kilitler (Yavuz 24.12.2026; önce yalnız 0,2 sn). Tuşa seri basmak kilidi kısaltmaz, yalnız combo kısaltır.
   ortak_bekleme: 1.0
-  # Combo (Yavuz isteği 24.12.2026, Knight Online'daki W-S adımı): dururken basılan skill'in vuruşu çıktıktan sonra bir
-  # adım atıp duran oyuncu animasyonun kalanını keser; sonraki skill kilit bitmeden basılabilir. Değerler Claude önerisi,
-  # iç testte ayarlanacak. Adım erken başlarsa (en_erken'den önce) o skill'in combo'su kaçar; koşarken basılan skill
-  # combo olmaz. Okçu durduktan sonra yine yay.durma_suresi bekler.
+  # Combo (Yavuz isteği 24.12.2026, Knight Online'daki W-S adımı): dururken basılan skill'den sonra atılan adım
+  # animasyonun kalanını keser; sonraki skill hemen basılabilir. Yavuz 24.12.2026: 0,7 sn alt sınırı kalktı. Adım
+  # en_erken'den önce başlarsa o skill'in combo'su kaçar; koşarken basılan skill combo olmaz. Okçu adımdan sonra durmalı,
+  # ama yay.durma_suresi kadar beklemez.
   combo:
     acik: true
-    en_erken: 0.3  # skill'den sonra adım en erken bu kadar saniyede başlar (vuruş ~0,24 sn'de çıkar)
+    en_erken: 0.1  # skill'den sonra adım en erken bu kadar saniyede başlar
     adim: 0.3      # en az bu kadar metre yürünür
-    sure: 0.7      # iki skill arası combo ile en az bu kadar saniye olur (combosuz ortak_bekleme)
+    sure: 0.3      # iki skill arası combo ile de en az bu kadar saniye: ok ve vuruş ~0,24 sn'de çıkar (Claude önerisi)
     mana: 0.5      # combo'dan sonraki ana skill mananın bu kadarını harcar (1 iken combo yapan Okçu üstün gelmiyordu)
   # Telafi (saniye): ana skill dışındaki bir skill kilit boyunca ana skill'i bastırmaz; kaybettirdiği vuruşlar (kilit
-  # ÷ ana skill beklemesi, 1 sn ÷ 1 = 1) bu süre içindeki ilk hasar vuruşuna eklenir (en çok 2 skill'lik birikir). Böylece saniyedeki hasar eski düzenle aynı kalır.
+  # başına 1) bu süre içindeki ilk hasar vuruşuna eklenir (en çok 2 skill'lik birikir). Böylece saniyedeki hasar eski düzenle aynı kalır.
   telafi_suresi: 3
   # Menzil kontrolünde ağ gecikmesi için pay (metre)
   menzil_payi: 1.5

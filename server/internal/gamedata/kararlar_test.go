@@ -408,17 +408,17 @@ func TestKarar_PvPDengesi(t *testing.T) {
 	if e := sk["guclu_darbe"].Etkiler; len(e) != 1 || e[0].Tur != FxHealTaken || e[0].Oran != -0.3 || e[0].Sure != 6 {
 		t.Errorf("Güçlü Darbe: iyilestirme_azaltma -0.3, 6 sn olmalı: %+v", e)
 	}
-	// Yavuz isteği 24.12.2026: Güçlü Darbe ana skill, animasyon kilidiyle aynı 1 sn'de bir (önce 0,2); 4 sn'deki 1,8 / 2,5 değerlerinin 4'te biri.
-	if s := sk["guclu_darbe"]; !s.Ana || s.Bekleme != 1 || s.Carpan != 0.45 || s.PvpCarpan != 0.625 || s.MPYuzde != 12.5 || s.ZirhPayi != 0.25 {
-		t.Errorf("Güçlü Darbe: ana, 1 sn, canavara 0.45, PvP 0.625, azami MP'nin %%12,5'i, zırh payı 0.25: %+v", s)
+	// Yavuz isteği 24.12.2026: Güçlü Darbe ana skill, kendi beklemesi 0,1 sn (animasyon kilidi 1 sn); 4 sn'deki 1,8 / 2,5 değerlerinin 4'te biri.
+	if s := sk["guclu_darbe"]; !s.Ana || s.Bekleme != 0.1 || s.Carpan != 0.45 || s.PvpCarpan != 0.625 || s.MPYuzde != 12.5 || s.ZirhPayi != 0.25 {
+		t.Errorf("Güçlü Darbe: ana, 0.1 sn, canavara 0.45, PvP 0.625, azami MP'nin %%12,5'i, zırh payı 0.25: %+v", s)
 	}
-	// 24.12.2026: animasyon kilidi 1 sn; bütün ana skill'ler kilitle aynı beklemede; combo değerleri.
-	if dv := d.Genel.Dovus; dv.OrtakBekleme != 1 || dv.Combo != (Combo{Acik: true, EnErken: 0.3, Adim: 0.3, Sure: 0.7, Mana: 0.5}) {
-		t.Errorf("animasyon kilidi 1 sn, combo 0.3 sn / 0.3 m / 0.7 sn / mana 0.5 olmalı: %v %+v", dv.OrtakBekleme, dv.Combo)
+	// 24.12.2026: animasyon kilidi 1 sn; bütün ana skill'lerin kendi beklemesi 0,1 sn (düğmede süre saymaz); combo değerleri.
+	if dv := d.Genel.Dovus; dv.OrtakBekleme != 1 || dv.Combo != (Combo{Acik: true, EnErken: 0.1, Adim: 0.3, Sure: 0.3, Mana: 0.5}) {
+		t.Errorf("animasyon kilidi 1 sn, combo 0.1 sn / 0.3 m / 0.3 sn / mana 0.5 olmalı: %v %+v", dv.OrtakBekleme, dv.Combo)
 	}
 	for _, s := range sk {
-		if s.Ana && s.Bekleme != d.Genel.Dovus.OrtakBekleme {
-			t.Errorf("%s: ana skill beklemesi animasyon kilidiyle aynı olmalı: %v", s.Kod, s.Bekleme)
+		if s.Ana && s.Bekleme != 0.1 {
+			t.Errorf("%s: ana skill beklemesi 0,1 sn olmalı: %v", s.Kod, s.Bekleme)
 		}
 	}
 	if c := d.Classes[pb.CharacterClass_CLASS_WARRIOR]; c.ZirhBuyuDirenci != 0.10 {
@@ -431,9 +431,9 @@ func TestKarar_PvPDengesi(t *testing.T) {
 	if pv.IksirCarpani != 0.45 || pv.KendineIyilestirmeCarpani != 0.6 {
 		t.Errorf("pvp: iksir_carpani 0.45, kendine_iyilestirme_carpani 0.6 olmalı: %v / %v", pv.IksirCarpani, pv.KendineIyilestirmeCarpani)
 	}
-	// Yavuz isteği 24.12.2026: Kutsal Işık ana skill, 1 sn'de bir (önce 0,2); 3 sn'deki 1,6 / 2,0'ın üçte biri.
-	if s := sk["kutsal_isik"]; !s.Ana || s.Bekleme != 1 || s.Carpan != 0.53333 || s.PvpCarpan != 0.66667 {
-		t.Errorf("Kutsal Işık: ana, 1 sn, canavara 0.53333, PvP 0.66667: %v / %v", s.Carpan, s.PvpCarpan)
+	// Yavuz isteği 24.12.2026: Kutsal Işık ana skill, kendi beklemesi 0,1 sn; 3 sn'deki 1,6 / 2,0'ın üçte biri.
+	if s := sk["kutsal_isik"]; !s.Ana || s.Bekleme != 0.1 || s.Carpan != 0.53333 || s.PvpCarpan != 0.66667 {
+		t.Errorf("Kutsal Işık: ana, 0.1 sn, canavara 0.53333, PvP 0.66667: %v / %v", s.Carpan, s.PvpCarpan)
 	}
 	for kod, cd := range map[string]float64{"atilim": 15, "demir_irade": 45, "isinlanma": 15, "buz_kafesi": 30} {
 		if sk[kod].Bekleme != cd {
