@@ -325,11 +325,7 @@ public partial class OneriKarti : PanelContainer
     {
         yerine = null;
         if (it == null || inv == null || it.EquipSlot == EquipSlot.EquipNone || !Takabilir(it)) return 0;
-        // Bütün yuvalar doluysa sunucu ilkinin yerine takar (yüzük ve küpe ikişer): onunla karşılaştır.
         var (bos, takili) = GameDB.WornFor(it, inv);
-        if (!bos)
-            foreach (var e in inv.Equipped)
-                if (e.Slot == GameDB.SameSlots(it.EquipSlot)[0]) takili = e;
         var w = takili != null && !bos ? GameDB.Item(takili.ItemId) : null;
         if (w != null)
         {

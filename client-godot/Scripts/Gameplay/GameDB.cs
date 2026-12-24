@@ -566,19 +566,18 @@ public static class GameDB
         return (worn, fark ? sb.ToString() : $"[color={Dim}]Takılıyla aynı güçte.[/color]");
     }
 
-    /// Bu eşyanın yerini alacağı takılı eşya: aynı yuvaya giden takılılardan (yüzük/küpe ikişer) en zayıfı. Boş yuva varsa bos.
+    /// Bu eşyanın yerini alacağı takılı eşya. Yüzük ve küpede iki yuva da doluysa sunucu ilkinin yerine takar
+    /// (items.go → equip): karşılaştırma da onunla. Boş yuva varsa bos.
     public static (bool bos, EquippedItem takili) WornFor(ItemDef it, InventoryState inv)
     {
         EquippedItem worn = null;
-        int wornScore = int.MaxValue;
         bool emptySlot = false;
         foreach (var s in SameSlots(it.EquipSlot))
         {
             EquippedItem e = null;
             foreach (var x in inv.Equipped) if (x.Slot == s && !string.IsNullOrEmpty(x.ItemId)) e = x;
-            if (e == null) { emptySlot = true; continue; }
-            var (a, d) = Power(Item(e.ItemId), e.Plus);
-            if (a + d < wornScore) { wornScore = a + d; worn = e; }
+            if (e == null) emptySlot = true;
+            else worn ??= e;
         }
         return (emptySlot, worn);
     }
