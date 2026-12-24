@@ -1,10 +1,12 @@
 // --baglanti: oyun sürerken sunucu yeniden başlatılır (deneyen kişi elle yapar: "SUNUCUYU YENİDEN BAŞLAT" yazınca).
 // Oyuncu giriş ekranına düşmeden aynı karakterle dönmeli, çantası dolu olmalı ve yürüyebilmeli.
+// --kopma-saldiri: saldırırken kısa kopma (sunucuya dokunulmaz).
 
 using System;
 using System.Threading.Tasks;
 using Godot;
 using Mmo.Net;
+using Mmo.Net.Proto;
 
 public partial class DevAutomation
 {
@@ -53,5 +55,43 @@ public partial class DevAutomation
         float yol = LocalPlayer.Instance.Position.DistanceTo(p0);
         GD.Print($"[OTO-TEST] dönüş: varlık {eski} → {client.MyEntityId}, çevrede {WorldView.Instance.Count} varlık, yürünen {yol:0.0} m");
         if (yol < 3f) throw new Exception("döndükten sonra yürünemiyor");
+    }
+
+    /// --kopma-saldiri: saldırırken bağlantı kesilir; dönünce saldırı kaldığı yerden sürmeli (düğme ve sunucu aynı şeyi söylemeli).
+    async Task KopmaSaldiriTest(GameClient client)
+    {
+        for (int i = 0; i < 300 && (!WorldBuilder.TumuKuruldu || WorldBuilder.YuklemeEkraniAcik); i++) await Wait(0.2);
+        var pc = PlayerCombat.Instance;
+        RemoteEntity m = null;
+        // Şehrin dışındaki tavşanlara oyuncunun "Git" düğmesiyle; varınca biri seçilir.
+        OtoYuruyus.Instance.CanavaraGit("cayir_tavsani", 0, "deneme");
+        for (int i = 0; i < 1200 && OtoYuruyus.Instance.Aktif; i++) await Wait(0.1);
+        for (int i = 0; i < 30 && pc.Target == null; i++) await Wait(0.1);
+        m = pc.Target ?? Nearest(EntityKind.Monster, null) ?? throw new Exception("yaratık bulunamadı");
+        uint id = m.EntityId;
+        pc.Select(m);
+        if (!pc.Attacking) pc.AttackButton();
+        await Wait(0.3);
+        if (!pc.Attacking) throw new Exception("saldırı başlamadı");
+        bool koptu = false;   // yerel sunucuya dönüş birkaç kare sürer
+        client.OnStateChanged += st => koptu |= st == ClientState.Reconnecting;
+        client.DevKopar();
+        for (int i = 0; i < 50 && !koptu; i++) await Wait(0.1);
+        if (!koptu) throw new Exception("kopma fark edilmedi");
+        for (int i = 0; i < 300 && client.State == ClientState.Reconnecting; i++) await Wait(0.1);
+        if (client.State != ClientState.InWorld || client.YeniOturum) throw new Exception("aynı oturuma dönülmedi: " + client.State);
+        int vurus = 0;
+        WorldView.Instance.OnCombat += c => { if (c.AttackerId == client.MyEntityId) vurus++; };
+        bool surdu = false, oldu = false;
+        for (int i = 0; i < 60 && !surdu && !oldu; i++)
+        {
+            await Wait(0.05);
+            surdu = pc.Attacking && pc.TargetId == id;
+            oldu = !WorldView.Instance.TryGet(id, out var e) ? i > 30 : e.Dead;
+        }
+        await Wait(3.5);
+        GD.Print($"[OTO-TEST] kopma sonrası: saldırı sürüyor {surdu}, hedef bu arada öldü {oldu}, vuruş {vurus}");
+        if (!surdu && !oldu) throw new Exception("dönünce saldırı sürmedi");
+        if (!pc.Attacking && !oldu) { int v = vurus; await Wait(3); if (vurus > v) throw new Exception("düğme Saldır diyor ama sunucu vuruyor"); }
     }
 }

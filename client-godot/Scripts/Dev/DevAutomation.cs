@@ -286,6 +286,7 @@ public partial class DevAutomation : Node
             else if (a == "--npc-turu") { await NpcTuru(ui, client); return; }   // ArayuzTuru.cs
             else if (a == "--yol-oneri") { await YolOneriTest(ui, client); return; }   // YolOneriTest.cs
             else if (a == "--bastan-oyna") { await BastanOynaTest(ui, client, OS.GetCmdlineUserArgs()); return; }   // BastanOynaTest.cs
+            else if (a == "--cop-olcumu") { await CopOlcumTest(ui, client); return; }   // CopOlcumTest.cs
             else if (a == "--arayuz") { await ArayuzTuru(ui, client); return; }   // ArayuzTuru.cs
             else if (a == "--peri") { await PeriTest(ui, client); return; }
             else if (a == "--harita-gorevleri") { await MapQuestTest(ui, client); return; }
@@ -317,6 +318,7 @@ public partial class DevAutomation : Node
             else if (a == "--foto") { await FotoTest(ui); return; }
             else if (a == "--pil-ekrani") { await PilEkraniTest(ui, client); return; }   // PilEkraniTest.cs
             else if (a == "--baglanti") { await BaglantiTest(ui, client); return; }   // BaglantiTest.cs
+            else if (a == "--kopma-saldiri") { await KopmaSaldiriTest(client); return; }   // BaglantiTest.cs
             else if (a == "--kale-savasi") { await KaleTest(ui, client); return; }   // KaleTest.cs
             else if (a == "--klan") { await KlanTest(ui, client); return; }   // KlanTest.cs
             else if (a == "--akicilik") { await AkicilikTest(); return; }   // AkicilikTest.cs
