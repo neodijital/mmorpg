@@ -29,7 +29,8 @@ public partial class MapView : Control
     {
         public Action<Layer> Paint;
         public Layer() => MouseFilter = MouseFilterEnum.Ignore;
-        public override void _Draw() => Paint?.Invoke(this);
+        public CizimOnbellek Onbellek;   // küçük haritanın sabit katmanı: tek dokuda durur
+        public override void _Draw() { if (Onbellek?.Hazir != true) Paint?.Invoke(this); }
     }
 
     readonly Layer _static = new(), _dynamic = new();
@@ -82,9 +83,21 @@ public partial class MapView : Control
             // Boyut önemli: Control kendi dikdörtgeni ekran dışındaysa hiç çizilmez (görünürlük kırpması).
             _static.Size = new Vector2((Map.Max.X - Map.Min.X) * sx, (Map.Max.Z - Map.Min.Z) * sy);
             _static.QueueRedraw();
+            // Küçük harita 180 dolayında daire, halka ve simge; değişmediği sürece tek doku olarak kayar.
+            if (!Big)
+            {
+                _static.Onbellek ??= new CizimOnbellek(_static, PaintStatic, 0f, 2048, kayar: true);
+                _static.Onbellek.Birak();
+                _static.Onbellek.Tazele();
+            }
         }
         // Sabit katman haritanın sol üst köşesine oturur; görünüm kayınca yalnızca konumu değişir.
         _static.Position = ToScreen(Map.Min.X, Map.Min.Z);
+        if (_static.Onbellek is { } o)
+        {
+            o.Adim();
+            if (o.Hazir) o.Hizala();
+        }
         _dynamic.QueueRedraw();
     }
 
@@ -254,7 +267,7 @@ public partial class MapView : Control
     public override void _Draw() => DrawRect(new Rect2(Vector2.Zero, Size), Map == null ? new Color(0.05f, 0.06f, 0.09f) : new Color(0.04f, 0.05f, 0.07f));
 
     /// Değişmeyen kısım: zemin, ızgara, şehir, bölgeler, geçitler, tüccarlar ve büyük haritadaki yazılar.
-    void PaintStatic(Layer ci)
+    void PaintStatic(CanvasItem ci)
     {
         // Çizildiği andaki durum (alanlar bu arada değişmiş olabilir; sonraki Refresh yakalar).
         var Map = _sMap;
