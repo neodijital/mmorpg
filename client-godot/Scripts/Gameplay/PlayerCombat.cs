@@ -77,8 +77,35 @@ public partial class PlayerCombat : Node
     {
         if (s != ClientState.InWorld)
         {
+            // Bağlantı kısa kopunca sunucu saldırıyı sürdürür: dönünce aynı hedefle devam edilir (yoksa karakter
+            // vururken düğmede "Saldır" yazıyordu).
+            if (s == ClientState.Reconnecting && Attacking) _kopanHedef = TargetId;
+            else if (s != ClientState.Reconnecting) _kopanHedef = 0;
             ClearTarget(false);
             CancelAim();
+        }
+        else if (Client.YeniOturum) _kopanHedef = 0;
+        else _kopanSon = Now + 3;
+    }
+
+    uint _kopanHedef;
+    double _kopanSon;
+
+    /// Bağlantı geri geldi: kopmadan önce vurduğumuz hedef görününce saldırıya devam; gelmezse sunucuya "dur" de.
+    void KopandanDevam()
+    {
+        uint id = _kopanHedef;
+        if (TargetId != 0 || Attacking || Dead) { _kopanHedef = 0; return; }   // oyuncu bu arada başka bir şey yaptı
+        if (WorldView.Instance != null && WorldView.Instance.TryGet(id, out var e) && Hostile(e))
+        {
+            _kopanHedef = 0;
+            SetTarget(e);
+            StartAttack(e);
+        }
+        else if (Now > _kopanSon)
+        {
+            _kopanHedef = 0;
+            Client.Attack(0);
         }
     }
 
@@ -683,6 +710,7 @@ public partial class PlayerCombat : Node
         if (Client.State != ClientState.InWorld) return;
         var me = LocalPlayer.Instance;
         if (me == null) return;
+        if (_kopanHedef != 0) KopandanDevam();
         if (Aiming != null) UpdateAim(); // oyuncu yürürken menzil halkası da gelsin
 
         // Hedef kayboldu/öldü.
