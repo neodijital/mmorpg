@@ -297,6 +297,14 @@ public static partial class ElementFx
             case "atilim": Sok(parent, hedef.GlobalPosition, kritik); return true;
             case "arkadan_vurus": Hilal(parent, gogus, ArkadanRenk, kritik, false); return true;
             case "golge_vurusu": Hilal(parent, gogus, GolgeRenk, kritik, true); return true;
+            case "kahraman_vurusu": Kahraman(parent, hedef.GlobalPosition, gogus, kritik); return true;
+            case "sersemletme_darbesi": Sersemletme(parent, hedef, boy, kritik); return true;
+            case "zehirli_hancer": Zehir(parent, gogus, kritik); return true;
+            case "zayiflatan_kesik": Zayiflatan(parent, hedef, boy, gogus, kritik); return true;
+            case "buyu_kesen_vurus": BuyuKesen(parent, hedef, boy, gogus, kritik); return true;
+            case "kutsal_darbe": KutsalVurus(parent, hedef.GlobalPosition, gogus, kritik, false); return true;
+            case "arindiran_vurus": KutsalVurus(parent, hedef.GlobalPosition, gogus, kritik, true); return true;
+            case "olum_darbesi": OlumDarbesi(parent, gogus, kritik); return true;
             default: return false;
         }
     }
@@ -305,7 +313,7 @@ public static partial class ElementFx
     static void Hilal(Node parent, Vector3 pos, Color c, bool kritik, bool golge)
     {
         float k = kritik ? 1.35f : 1f;
-        var o = Kok(parent, pos, 0.6f, "Hilal");
+        var o = Kok(parent, Onu(parent, pos, 0.3f), 0.6f, "Hilal");
         var (kesik, m) = GolgePano(o, "efekt_kesik", 1.5f * k, c);
         // Çapraz kesik: yarısı sağdan sola, yarısı soldan sağa.
         m.SetShaderParameter("aci", (float)GD.RandRange(0.35, 0.95) + (GD.Randf() < 0.5f ? 0f : Mathf.Pi / 2f));
@@ -354,8 +362,8 @@ public static partial class ElementFx
     /// Yerden dışa savrulan toz (r: başlangıç yarıçapı).
     static void TozHalkasi(Node3D o, float r, int n, float k)
     {
-        var p = Obek(Parcacik(o, N(n), 0.8f, 0.6f * k, TozRenk with { A = 0.6f }, TozRenk.Darkened(0.3f) with { A = 0.25f }), kabar: true);
-        p.Position = new Vector3(0, 0.22f * k, 0);   // öbek yere girip düz kesilmesin
+        var p = Obek(Parcacik(o, N(n), 0.9f, 0.95f * k, TozRenk.Lightened(0.2f) with { A = 0.95f }, TozRenk.Darkened(0.3f) with { A = 0.25f }), kabar: true);
+        p.Position = new Vector3(0, 0.4f * k, 0);   // öbek yere girip düz kesilmesin
         p.EmissionShape = CpuParticles3D.EmissionShapeEnum.Ring;
         p.EmissionRingAxis = Vector3.Up;
         p.EmissionRingRadius = r;
@@ -364,10 +372,10 @@ public static partial class ElementFx
         p.Direction = new Vector3(0, 0.3f, 0);
         p.Spread = 80f;
         p.RadialAccelMin = p.RadialAccelMax = 6f * k;
-        p.InitialVelocityMin = 0.5f;
-        p.InitialVelocityMax = 1.2f;
-        p.DampingMin = p.DampingMax = 3f;
-        p.Gravity = new Vector3(0, -1f, 0);
+        p.InitialVelocityMin = 0.7f;
+        p.InitialVelocityMax = 1.8f;
+        p.DampingMin = p.DampingMax = 2.5f;
+        p.Gravity = new Vector3(0, 0.4f, 0);
     }
 
     /// Yer Sarsıntısı: savaşçının çevresinde (yaricap m) açılan çatlak halkası, dalga ve toz.
