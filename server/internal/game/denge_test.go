@@ -156,4 +156,13 @@ func TestPvPSpellScale(t *testing.T) {
 	if got := w.pvpSpellScale(p, w.data.Skills["kutsal_isik"], foe{p: op}, 1000); got != 1000 {
 		t.Errorf("Sağlıkçı'nın büyüsü azalmamalı: %d", got)
 	}
+	p.Class = pb.CharacterClass_CLASS_ROGUE
+	ok := w.data.Skills["tekli_ok"]
+	if got, want := w.pvpSpellScale(p, ok, foe{p: op}, 1000), int32(1000+20000*w.data.Genel.PvP.YaySeviyeArtis); got != want || got <= 1000 {
+		t.Errorf("yay skill'i 20 seviye altta %d, beklenen %d", got, want)
+	}
+	p.Level = w.data.MaxLevel
+	if got := w.pvpSpellScale(p, ok, foe{p: op}, 1000); got != 1000 {
+		t.Errorf("yay skill'i en üst seviyede artmamalı: %d", got)
+	}
 }
