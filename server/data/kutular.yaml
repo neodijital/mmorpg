@@ -1,6 +1,8 @@
 # Ödül kutuları: çantada "Aç" denince ne çıkar. Kurgu belgesi: "12. Görevler ve ödüller".
 # esya: esyalar.yaml'daki "tur: kutu" olan eşyanın kodu.
 # gold: [en az, en çok] — her açılışta bu aralıkta Gold çıkar.
+# seviye_gold: [en az, en çok] — ek olarak, açanın seviyesindeki normal canavarın Gold'unun bu kadar katı (60. seviyede
+#         1 kat ~2.400 Gold). Eskiden Altın Kutu 60. seviyede bir canavar kadar Gold veriyordu.
 # icerik: her satır ayrı bir zar. sans yüzdedir (100 = her zaman, 0.1 = binde bir).
 #         "esya x5" yazılırsa 5 tane çıkar. Nadir eşya çıkınca herkese duyurulur.
 # Çanta doluysa kutu açılmaz (önce yer aç).
@@ -8,6 +10,7 @@
 kutular:
   - esya: bronz_kutu
     gold: [50, 150]
+    seviye_gold: [2, 4]     # 60. seviyede 5-10 bin Gold
     icerik:
       - { esya: "kucuk_can_iksiri x10", sans: 60 }
       - { esya: "kucuk_mana_iksiri x10", sans: 40 }
@@ -21,6 +24,7 @@ kutular:
 
   - esya: gumus_kutu
     gold: [200, 500]
+    seviye_gold: [8, 16]    # 60. seviyede 19-39 bin Gold
     icerik:
       - { esya: "orta_can_iksiri x10", sans: 60 }
       - { esya: "orta_mana_iksiri x10", sans: 40 }
@@ -40,6 +44,7 @@ kutular:
 
   - esya: altin_kutu
     gold: [1000, 2500]
+    seviye_gold: [25, 50]   # 60. seviyede 60-121 bin Gold
     icerik:
       - { esya: "buyuk_can_iksiri x10", sans: 70 }
       - { esya: "orta_mana_iksiri x20", sans: 50 }

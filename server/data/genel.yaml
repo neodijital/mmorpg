@@ -306,6 +306,9 @@ pvp:
   # Biten haftanın ilk 10'u Gold alır (çevrimdışıysa teslimat kutusuna) ve bir hafta adının altında unvan taşır.
   # haftalik_odul: 1., 2., ... oyuncunun Gold'u (Yavuz kararı 16.12.2026, "şimdilik").
   haftalik_odul: [10000000, 3000000, 2000000, 1000000, 1000000, 1000000, 1000000, 500000, 500000, 500000]
+  # Ödülün tamamı için o hafta en az tam_odul_puani puan gerekir; azıyla sıraya giren oranla alır (250 puan = yarısı).
+  # Eskiden oyuncu azken haftada tek öldürme (10 puan) 10 milyon Gold getiriyordu. Unvan her durumda verilir.
+  tam_odul_puani: 500  # Claude önerisi 25.12.2026
   # unvanlar: 1., 2., ... sıranın unvanı; liste kısaysa sonuncusu sonraki sıralara da verilir.
   unvanlar: ["Savaş Şampiyonu", "Savaş Kahramanı"]
   # PvP tüccarı (şehirde, sehir.pvp_tuccar): toplam PvP puanıyla satar (kurgu 16.4). Fiyatlar Claude'un önerisi
@@ -319,6 +322,11 @@ pvp:
   # 10-30 sn sürsün, eşleşme başına kazanma oranı %40-60 olsun. Canavarlara (PvE) karşı hiçbir şey değişmez.
   # Oyuncunun öbür ırktan oyuncuya verdiği her hasar (fiziksel ve büyü) bununla çarpılır.
   hasar_carpani: 0.35  # Claude önerisi 17.12.2026, iç testte ayarlanacak
+  # Öbür ırktan oyuncuya büyü (Büyücü'nün ve Sağlıkçı'nın hasar skill'leri) vuran kısa süre yavaş yürür. Herkes aynı
+  # hızda koştuğu için yakın dövüşçü, büyüsünü koşarak atanı hiç yakalayamıyordu: ölçümde kaçan Büyücü Savaşçı'yı %98,
+  # Hançer'i %100 yeniyordu. Canavara büyü atarken ve düello maçında yavaşlama yok. 0 = kapalı.
+  buyu_yavaslama: 0.45     # 1v1 ölçümü 25.12.2026
+  buyu_yavaslama_sn: 1.2
   # PvP haritasında oyunculara yapılan iyileştirme (skill'ler, Kutsal Alan) ve kalkanlar (Işık Kalkanı) bununla
   # çarpılır. İksirler bu kurala girmez.
   iyilestirme_carpani: 0.45  # Claude önerisi 17.12.2026, iç testte ayarlanacak
@@ -327,9 +335,9 @@ pvp:
   iksir_carpani: 0.45  # Claude önerisi 19.12.2026 (Yavuz onayı: dene), iç testte ayarlanacak
   # PvP haritasında oyuncunun KENDİNE yaptığı iyileştirme ve kalkan, iyilestirme_carpani'nın üstüne bununla da
   # çarpılır; dosta yapılan değişmez. (Şifa Sağlıkçı 1'e 1'de herkesi yeniyordu.)
-  kendine_iyilestirme_carpani: 0.6  # Claude önerisi 19.12.2026 (Yavuz onayı: dene), iç testte ayarlanacak
+  kendine_iyilestirme_carpani: 0.55  # 1v1 ölçümü 25.12.2026 (önce 0.6)
   # Güç topuzlu Atak Sağlıkçısı'nda yukarıdakinin yerine bu kullanılır (0.6 ile 1'e 1 toplam galibiyeti %8'e düşmüştü).
-  kendine_iyilestirme_guc_silahi: 0.8  # Yavuz kararı 19.12.2026
+  kendine_iyilestirme_guc_silahi: 1.0  # 1v1 ölçümü 25.12.2026 (önce 0.8, Yavuz kararı 19.12.2026): Atak Sağlıkçı en zayıf sınıftı
   # Uzun dövüşte iyileştirme azalması (PvP haritasında, iyileştirme ve kalkanlara): dövüşün baslangic_dk'sı
   # dolunca dakika_basina kadar azalır, sonraki her tam dakikada bir o kadar daha (2. dk %6, 3. dk %12...;
   # en fazla %100). Dövüş dışına çıkınca (yenilenme.dovus_disi_sure) sıfırlanır.

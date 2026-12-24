@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"os"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -14,11 +15,12 @@ import (
 	"testing"
 	"time"
 
+	"mmo/internal/gamedata"
 	"mmo/internal/pb"
 )
 
-// PvP dövüş simülasyonu (buff dengesi, 17.12.2026): sunucu içi test botlarını gerçek zamanlı dövüştürür ve PvP ölüm
-// logundan süreleri ölçer. Uzun sürer (birkaç dakika); yalnız PVP_SIM=1 ile çalışır:
+// PvP dövüş simülasyonu (buff dengesi, 17.12.2026): sunucu içi test botlarını dövüştürür ve PvP ölüm
+// logundan süreleri ölçer. Saat sahtedir (sim_saat_test.go); yalnız PVP_SIM=1 ile çalışır:
 //
 //	PVP_SIM=1 go test -run TestPvPSim -v -timeout 30m ./internal/game
 //
@@ -26,6 +28,8 @@ import (
 // PVP_SIM_TEKRAR: tekrar sayısı, PVP_SIM_IKSIR: botların iksir sayısı (boşsa genel.yaml; 0 = iksirsiz),
 // PVP_SIM_IKSIR_TUR: botların can iksiri (ör. buyuk_can_iksiri: 900, Dev'in 2000'inin ~0,45'i; PvP'de iksiri
 // zayıflatmanın yerine geçer), PVP_SIM_SADECE: 1v1 ya da 4v4, PVP_SIM_BUFFSUZ_1V1=1: iki tarafı da buff'sız 1v1'ler de,
+// PVP_SIM_SEVIYE, PVP_SIM_ESYA, PVP_SIM_ARTI: botların seviyesi (60), eşya seviyesi ve artısı (boşsa genel.yaml),
+// PVP_SIM_KACAN=1: Büyücü ve Şifa Sağlıkçı yakın dövüşçüden koşarak uzak durur (iyi oynayan oyuncu gibi),
 // PVP_SIM_YOLLAR=1: 1'e 1'ler altı oyun tarzıyla (Hançer/Okçu Çevik, Şifa/Atak Sağlıkçı; botBuilds).
 
 // combo: botlar her skill'den sonra combo adımı atar (PVP_SIM_KOMBO=1 ya da tarz adı, ör. Okçu: A tarafı combo'lu, B combosuz, aynı tarz).
@@ -44,8 +48,14 @@ type simResult struct {
 }
 
 // runSim: A tarafı (ırk 1) ile B tarafı (ırk 2) 8 m arayla dizilir ve dövüşür. limit: en uzun süre.
-func runSim(t *testing.T, hasar, iyil float64, a, b simSide, limit time.Duration) simResult {
+func runSim(t *testing.T, hasar, iyil float64, a, b simSide, limit time.Duration) (res simResult) {
+	simSaati(t, func(t *testing.T) { res = simFight(t, hasar, iyil, a, b, limit) })
+	return
+}
+
+func simFight(t *testing.T, hasar, iyil float64, a, b simSide, limit time.Duration) simResult {
 	w := pvpWorld()
+	simHazirla(w)
 	// PVP_SIM_IKSIR_DEGER: iksirlerin can değeri, ör. "dev_can_iksiri=700,buyuk_can_iksiri=450" (veri dosyası değişmez).
 	for _, kv := range strings.Split(os.Getenv("PVP_SIM_IKSIR_DEGER"), ",") {
 		if k, v, ok := strings.Cut(strings.TrimSpace(kv), "="); ok {
@@ -66,8 +76,10 @@ func runSim(t *testing.T, hasar, iyil float64, a, b simSide, limit time.Duration
 	w.log = slog.New(&deathHook{Handler: slog.NewTextHandler(&lockedWriter{w: &buf, mu: &mu}, nil), at: &deaths, mu: &mu})
 	cfg := &w.data.Genel.GM.TestBotlari
 	cfg.Acik, cfg.DirilmeSn, cfg.Buff = true, 1e6, true
+	lvl := int32(envInt("PVP_SIM_SEVIYE", 60))
+	cfg.EsyaSeviyesi, cfg.Arti = int32(envInt("PVP_SIM_ESYA", int(min(cfg.EsyaSeviyesi, lvl)))), envInt("PVP_SIM_ARTI", cfg.Arti)
 	w.data.Genel.PvP.HasarCarpani, w.data.Genel.PvP.IyilestirmeCarpani = hasar, iyil
-	gm := pvpPlayer(t, w, 1, "Yavuz", 1, 60, 950, 950)
+	gm := simOyuncu(t, w, "Yavuz", 950, 950)
 	gm.gm = true
 	gm.pvpSafeUntil = time.Now().Add(time.Hour)
 	var sides [2][]*Player
@@ -76,7 +88,8 @@ func runSim(t *testing.T, hasar, iyil float64, a, b simSide, limit time.Duration
 		for i, c := range side.classes {
 			x := float32(500) + float32(i)*2.5
 			z := float32(496) + float32(si)*8
-			p := w.spawnBuildBot(gm, si == 0, i, c, faction, 60, x, z, i, len(side.classes))
+			p := w.spawnBuildBot(gm, si == 0, i, c, faction, lvl, x, z, i, len(side.classes))
+			p.bot.kacan = os.Getenv("PVP_SIM_KACAN") != ""
 			if !side.buffed {
 				p.bot.noBuff = true
 				p.fx = effects{}
@@ -124,7 +137,9 @@ func runSim(t *testing.T, hasar, iyil float64, a, b simSide, limit time.Duration
 	var start time.Time
 	deadline := time.Now().Add(limit)
 	for time.Now().Before(deadline) {
-		time.Sleep(simTik())
+		time.Sleep(simTik() + simAdim)
+		// Sıra sabit kalsaydı önce işlenen taraf hep önce vururdu.
+		w.rng.Shuffle(len(w.testBots), func(i, j int) { w.testBots[i], w.testBots[j] = w.testBots[j], w.testBots[i] })
 		w.doTick()
 		if a.combo {
 			for _, p := range sides[0] {
@@ -231,9 +246,61 @@ func envFloats(name string, def float64) []float64 {
 	return out
 }
 
+func envInt(name string, def int) int {
+	if n, err := strconv.Atoi(os.Getenv(name)); err == nil {
+		return n
+	}
+	return def
+}
+
+// simTablo: 1'e 1'lerin kazanma tablosu: satırın sütuna karşı kazanma yüzdesi (berabere yarım sayılır) / ortanca süre.
+func simTablo(d *gamedata.Data, ones []botBuild, res map[[2]int][]simResult) string {
+	var sb strings.Builder
+	sb.WriteString("\nkazanma % (ortanca sn, bitmeyen %)")
+	for _, b := range ones {
+		sb.WriteString(" | " + buildName(d, b))
+	}
+	sb.WriteString(" | toplam (ayna hariç)")
+	for i, a := range ones {
+		sb.WriteString("\n" + buildName(d, a))
+		tot, n := 0.0, 0
+		for j := range ones {
+			rs, flip := res[[2]int{i, j}], 0
+			if j < i {
+				rs, flip = res[[2]int{j, i}], 1
+			}
+			win, draw := 0.0, 0
+			var secs []float64
+			for _, r := range rs {
+				switch {
+				case r.winner < 0:
+					win, draw = win+0.5, draw+1
+				case r.winner == flip:
+					win++
+				}
+				if r.wipe >= 0 {
+					secs = append(secs, r.wipe)
+				}
+			}
+			med := -1.0
+			if len(secs) > 0 {
+				sort.Float64s(secs)
+				med = secs[len(secs)/2]
+			}
+			c := max(1, len(rs))
+			fmt.Fprintf(&sb, " | %.0f (%.0f, %d)", 100*win/float64(c), med, 100*draw/c)
+			if i != j {
+				tot, n = tot+win, n+len(rs)
+			}
+		}
+		fmt.Fprintf(&sb, " | %.0f", 100*tot/float64(max(1, n)))
+	}
+	return sb.String()
+}
+
 func TestPvPSim(t *testing.T) {
 	if os.Getenv("PVP_SIM") == "" {
-		t.Skip("PVP_SIM=1 ile çalışır (gerçek zamanlı, uzun)")
+		t.Skip("PVP_SIM=1 ile çalışır (uzun)")
 	}
 	d := loadTestData()
 	hs := envFloats("PVP_SIM_HASAR", d.Genel.PvP.HasarCarpani)
@@ -295,8 +362,9 @@ func TestPvPSim(t *testing.T) {
 		}
 	}
 	results := make([]simResult, len(jobs))
+	idx := func(b botBuild) int { return slices.Index(ones, b) }
 	var wg sync.WaitGroup
-	sem := make(chan struct{}, 64)
+	sem := make(chan struct{}, 8)
 	for i, j := range jobs {
 		wg.Add(1)
 		go func() {
@@ -332,6 +400,19 @@ func TestPvPSim(t *testing.T) {
 		if r.firstLog != "" {
 			g.logs = append(g.logs, r.firstClass+" "+r.firstLog)
 		}
+	}
+	if only == "1v1" && os.Getenv("PVP_SIM_YALNIZ_BUFFLI") != "" && os.Getenv("PVP_SIM_KOMBO") == "" {
+		for k := range hs {
+			tab := map[[2]int][]simResult{}
+			for i, j := range jobs {
+				if j.k == k {
+					q := [2]int{idx(j.a.classes[0]), idx(j.b.classes[0])}
+					tab[q] = append(tab[q], results[i])
+				}
+			}
+			t.Logf("hasar %.2f iyil %.2f%s", hs[k], is[min(k, len(is)-1)], simTablo(d, ones, tab))
+		}
+		return
 	}
 	sort.Strings(keys)
 	for _, k := range keys {

@@ -8,6 +8,13 @@
 saat_araligi: [10, 24]   # 10:00 ile 24:00 arası
 en_az_ara_dk: 120
 
+# Öfke: dövüş baslangic_dk dakikayı geçince bossun saldırısı dakika_basina oranında artar, sonra her tam dakikada bir o
+# kadar daha (7. dk ×1,75, 8. dk ×2,5...). Boss evine dönünce sıfırlanır. Sağlıkçılı 2-4 kişi 2-7,5 dakikada kesiyor;
+# öfkesizken Atak Sağlıkçı 42 ve 52. seviye bossları tek başına 10,5 dakikada kesebiliyordu (25.12.2026 ölçümü).
+ofke:
+  baslangic_dk: 7
+  dakika_basina: 0.75
+
 bosslar:
   # harita: haritalar.yaml'daki kod (yazılmazsa Çayırlar); x, z haritanın kendi koordinatı.
   # Kül Dağları (kurgu belgesi 14. bölüm)

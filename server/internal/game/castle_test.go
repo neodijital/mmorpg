@@ -334,7 +334,7 @@ func TestCastleEndRewards(t *testing.T) {
 	if got := w.clanProg(ps[1][3], now).Para; got != 0 {
 		t.Fatalf("savaşın yarısında olmayan ödül almamalı: %d", got)
 	}
-	if ps[1][0].inv.Count(ev.cfg.Odul.Kazanan[0]) != 1 || ps[0][0].inv.Count(ev.cfg.Odul.Herkes) != 1 {
+	if ps[1][0].inv.Count(ev.cfg.Odul.Kazanan[0]) != len(ev.cfg.Odul.Kazanan) || ps[0][0].inv.Count(ev.cfg.Odul.Herkes) != 1 {
 		t.Fatal("kutular verilmeli")
 	}
 	if w.castle.Para[off.char.ID] != k.KazananPara {

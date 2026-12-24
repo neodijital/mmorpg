@@ -401,16 +401,16 @@ func TestKarar_PvPDengesi(t *testing.T) {
 	sk := d.Skills
 	// 19.12.2026 denge ölçümü (Yavuz onayı: dene): Savaşçı'nın iki ana vuruşu oyunculara daha sert, zırhının %10'u
 	// büyü direnci; PvP'de can iksiri × 0.45, kendine iyileştirme × 0.6.
-	if s := sk["kahraman_vurusu"]; s.Carpan != 3.0 || s.PvpCarpan != 3.3 {
-		t.Errorf("Kahraman Vuruşu: canavara 3.0, PvP 3.3: %v / %v", s.Carpan, s.PvpCarpan)
+	if s := sk["kahraman_vurusu"]; s.Carpan != 3.0 || s.PvpCarpan != 2.7 { // 25.12.2026 ölçümü (önce 3.3)
+		t.Errorf("Kahraman Vuruşu: canavara 3.0, PvP 2.7: %v / %v", s.Carpan, s.PvpCarpan)
 	}
 	// 19.12.2026 (Yavuz: devam): Güçlü Darbe hedefin aldığı iyileştirmeyi 6 sn %30 azaltır.
 	if e := sk["guclu_darbe"].Etkiler; len(e) != 1 || e[0].Tur != FxHealTaken || e[0].Oran != -0.3 || e[0].Sure != 6 {
 		t.Errorf("Güçlü Darbe: iyilestirme_azaltma -0.3, 6 sn olmalı: %+v", e)
 	}
 	// Yavuz isteği 24.12.2026: Güçlü Darbe ana skill, animasyon kilidiyle aynı 1 sn'de bir (önce 0,2); 4 sn'deki 1,8 / 2,5 değerlerinin 4'te biri.
-	if s := sk["guclu_darbe"]; !s.Ana || s.Bekleme != 1 || s.Carpan != 0.45 || s.PvpCarpan != 0.625 || s.MPYuzde != 12.5 || s.ZirhPayi != 0.25 {
-		t.Errorf("Güçlü Darbe: ana, 1 sn, canavara 0.45, PvP 0.625, azami MP'nin %%12,5'i, zırh payı 0.25: %+v", s)
+	if s := sk["guclu_darbe"]; !s.Ana || s.Bekleme != 1 || s.Carpan != 0.45 || s.PvpCarpan != 0.58 || s.MPYuzde != 12.5 || s.ZirhPayi != 0.25 {
+		t.Errorf("Güçlü Darbe: ana, 1 sn, canavara 0.45, PvP 0.58, azami MP'nin %%12,5'i, zırh payı 0.25: %+v", s)
 	}
 	// 24.12.2026: animasyon kilidi 1 sn; bütün ana skill'ler kilitle aynı beklemede; combo değerleri.
 	if dv := d.Genel.Dovus; dv.OrtakBekleme != 1 || dv.Combo != (Combo{Acik: true, EnErken: 0.3, Adim: 0.3, Sure: 0.7, Mana: 0.5}) {
@@ -424,16 +424,16 @@ func TestKarar_PvPDengesi(t *testing.T) {
 	if c := d.Classes[pb.CharacterClass_CLASS_WARRIOR]; c.ZirhBuyuDirenci != 0.10 {
 		t.Errorf("Savaşçı zirh_buyu_direnci 0.10 olmalı: %v", c.ZirhBuyuDirenci)
 	}
-	// Yavuz kararı 19.12.2026: Atak Sağlıkçısı'nda (Güç silahı) kendine iyileştirme 0.8, Atılım beklemesi 15 sn.
-	if pv.KendineIyilestirmeGucSilahi != 0.8 || sk["atilim"].Bekleme != 15 {
-		t.Errorf("pvp.kendine_iyilestirme_guc_silahi 0.8, Atılım bekleme 15 olmalı: %v / %v", pv.KendineIyilestirmeGucSilahi, sk["atilim"].Bekleme)
+	// 25.12.2026 ölçümü: Atak Sağlıkçısı'nda (Güç silahı) kendine iyileştirme 1.0 (19.12.2026'da 0.8 idi). Yavuz kararı 19.12.2026: Atılım beklemesi 15 sn.
+	if pv.KendineIyilestirmeGucSilahi != 1.0 || sk["atilim"].Bekleme != 15 {
+		t.Errorf("pvp.kendine_iyilestirme_guc_silahi 1.0, Atılım bekleme 15 olmalı: %v / %v", pv.KendineIyilestirmeGucSilahi, sk["atilim"].Bekleme)
 	}
-	if pv.IksirCarpani != 0.45 || pv.KendineIyilestirmeCarpani != 0.6 {
-		t.Errorf("pvp: iksir_carpani 0.45, kendine_iyilestirme_carpani 0.6 olmalı: %v / %v", pv.IksirCarpani, pv.KendineIyilestirmeCarpani)
+	if pv.IksirCarpani != 0.45 || pv.KendineIyilestirmeCarpani != 0.55 {
+		t.Errorf("pvp: iksir_carpani 0.45, kendine_iyilestirme_carpani 0.55 olmalı: %v / %v", pv.IksirCarpani, pv.KendineIyilestirmeCarpani)
 	}
 	// Yavuz isteği 24.12.2026: Kutsal Işık ana skill, 1 sn'de bir (önce 0,2); 3 sn'deki 1,6 / 2,0'ın üçte biri.
-	if s := sk["kutsal_isik"]; !s.Ana || s.Bekleme != 1 || s.Carpan != 0.53333 || s.PvpCarpan != 0.66667 {
-		t.Errorf("Kutsal Işık: ana, 1 sn, canavara 0.53333, PvP 0.66667: %v / %v", s.Carpan, s.PvpCarpan)
+	if s := sk["kutsal_isik"]; !s.Ana || s.Bekleme != 1 || s.Carpan != 0.85 || s.PvpCarpan != 0.66667 {
+		t.Errorf("Kutsal Işık: ana, 1 sn, canavara 0.85 (25.12.2026; önce 0.53333), PvP 0.66667: %v / %v", s.Carpan, s.PvpCarpan)
 	}
 	for kod, cd := range map[string]float64{"atilim": 15, "demir_irade": 45, "isinlanma": 15, "buz_kafesi": 30} {
 		if sk[kod].Bekleme != cd {
@@ -483,8 +483,8 @@ func TestKarar_PvPDengesi(t *testing.T) {
 // Çevik PvP dengesi (Yavuz isteği 17.12.2026): Gölge Vuruşu oyunculara 2,0; Çevik can/sv 19, zırh × 1,10.
 func TestKarar_CevikPvPDengesi(t *testing.T) {
 	d := loadRepo(t)
-	if s := d.Skills["golge_vurusu"]; s.Carpan != 2.5 || s.PvpCarpan != 1.7 {
-		t.Errorf("Gölge Vuruşu: canavara 2.5, oyuncuya 1.7 (19.12.2026; önce 2.0): %v / %v", s.Carpan, s.PvpCarpan)
+	if s := d.Skills["golge_vurusu"]; s.Carpan != 2.5 || s.PvpCarpan != 1.85 {
+		t.Errorf("Gölge Vuruşu: canavara 2.5, oyuncuya 1.85 (25.12.2026; önce 1.7): %v / %v", s.Carpan, s.PvpCarpan)
 	}
 	c := d.Classes[pb.CharacterClass_CLASS_ROGUE]
 	if c.HPSeviyeBasi != 19 || c.ZirhCarpani != 1.10 {

@@ -85,6 +85,11 @@ func (h *Harita) buildLava() {
 	if !h.Lav || h.Terrain == nil || h.TerrainDef == nil {
 		return
 	}
+	if g, ok := h.memoGrid("lav"); ok {
+		h.lavGrid = g
+		return
+	}
+	defer func() { h.memoStore("lav", h.lavGrid) }()
 	n := int(h.Size / terrain.CellSize)
 	h.lavGrid = make([]bool, n*n)
 	roadX := float64(h.OffX + h.Size/2)
@@ -98,6 +103,29 @@ func (h *Harita) buildLava() {
 			h.lavGrid[j*n+i] = w > 1-lavMiktar-lavEsik
 		}
 	}
+}
+
+// memoGrid, memoStore: lav ve su ızgaralarının test önbelleği (terrain.Memo; oyunda kapalı). Izgaralar yüklendikten sonra
+// değişmez, kopyalanmadan paylaşılır.
+func (h *Harita) memoGrid(kind string) ([]bool, bool) {
+	if terrain.Memo == nil {
+		return nil, false
+	}
+	v, ok := terrain.Memo.Load(h.memoKey(kind))
+	if !ok {
+		return nil, false
+	}
+	return v.([]bool), true
+}
+
+func (h *Harita) memoStore(kind string, g []bool) {
+	if terrain.Memo != nil {
+		terrain.Memo.Store(h.memoKey(kind), g)
+	}
+}
+
+func (h *Harita) memoKey(kind string) string {
+	return fmt.Sprintf("%s/%v/%s", kind, h.OffX, h.TerrainDef.Key())
 }
 
 // lavAt: haritanın kendi koordinatında (x, z) lav (ya da lav kıyısı) mı.
@@ -232,6 +260,11 @@ func (d *Data) buildSu(h *Harita, bad func(string, ...any)) {
 		}
 		suGurultu = b
 	}
+	if g, ok := h.memoGrid("su"); ok {
+		h.suGrid = g
+		return
+	}
+	defer func() { h.memoStore("su", h.suGrid) }()
 	n := int(h.Size / terrain.CellSize)
 	h.suGrid = make([]bool, n*n)
 	for j := 0; j < n; j++ {

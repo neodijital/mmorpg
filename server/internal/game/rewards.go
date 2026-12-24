@@ -6,6 +6,7 @@ package game
 import (
 	"encoding/json"
 	"fmt"
+	"math"
 	"time"
 
 	"mmo/internal/gamedata"
@@ -127,7 +128,7 @@ func itemStacks(items []gamedata.ItemCount) []*pb.ItemStack {
 func (w *World) rewardStateMsg(p *Player, now time.Time) *pb.Envelope {
 	st := &pb.RewardState{NextResetMs: w.nextReset(now).UnixMilli()}
 	for _, d := range w.data.LoginDays {
-		st.LoginDays = append(st.LoginDays, &pb.LoginRewardDay{Day: int32(d.Gun), Gold: d.Gold, Items: itemStacks(d.Items),
+		st.LoginDays = append(st.LoginDays, &pb.LoginRewardDay{Day: int32(d.Gun), Gold: d.GoldFor(p.Level), Items: itemStacks(d.Items),
 			Timed: timedRewardsPB(w.shownTrials(p, d, now))})
 	}
 	day, claimed := w.loginStatus(p, now)
@@ -209,12 +210,13 @@ func (w *World) handleClaimLogin(p *Player) {
 		return
 	}
 	r := w.data.LoginDays[day-1]
-	if !w.give(p, r.Gold, r.Items) {
+	gold := r.GoldFor(p.Level)
+	if !w.give(p, gold, r.Items) {
 		return
 	}
 	p.progress.LoginDay, p.progress.LoginDate = day, w.gameDay(now)
 	p.rewardsDirty = true
-	w.sendSystem(p, fmt.Sprintf("%d. gün giriş ödülü: %s", day, describeReward(w.data, r.Gold, r.Items)))
+	w.sendSystem(p, fmt.Sprintf("%d. gün giriş ödülü: %s", day, describeReward(w.data, gold, r.Items)))
 	granted := false
 	for _, tr := range r.Timed {
 		if !w.trialUsed(p, tr, now) {
@@ -272,6 +274,9 @@ func (w *World) openBox(p *Player, slot int, it *gamedata.Item) {
 	gold := box.Gold[0]
 	if box.Gold[1] > box.Gold[0] {
 		gold += w.rng.Int64N(box.Gold[1] - box.Gold[0] + 1)
+	}
+	if k := box.SeviyeGold; k[1] > 0 {
+		gold += int64(math.Round((k[0] + w.rng.Float64()*(k[1]-k[0])) * gamedata.CanavarGold(p.Level)))
 	}
 	var got []gamedata.ItemCount
 	for _, r := range box.Icerik {

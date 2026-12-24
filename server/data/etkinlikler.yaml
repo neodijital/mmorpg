@@ -115,7 +115,7 @@ etkinlikler:
     saatler: ["14:00", "01:00"]
     sure_dk: 30
     min_seviye: 50  # Yavuz kararı 17.12.2026: giriş 50–60. seviye
-    odul: { herkes: bronz_kutu, kazanan: [altin_kutu] }
+    odul: { herkes: gumus_kutu, kazanan: [altin_kutu] }
     jungle:
       parti_boyu: 8         # Yavuz kararı 17.12.2026
       en_fazla_seviye: 60   # Yavuz kararı 17.12.2026
@@ -160,7 +160,7 @@ etkinlikler:
     gunler: [pazar]
     sure_dk: 40
     min_seviye: 35
-    odul: { herkes: gumus_kutu, kazanan: [altin_kutu] }
+    odul: { herkes: gumus_kutu, kazanan: [altin_kutu, altin_kutu, altin_kutu] }  # Claude önerisi 25.12.2026 (önce 1; haftada bir savaş)
     kale:
       merkez: [512, 512]
       kapi_uzaklik: 52

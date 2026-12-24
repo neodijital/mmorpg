@@ -487,20 +487,25 @@ type BekciKurali struct {
 
 // PvPKurali: ırklar arası PvP (kurgu 16). Açıklamalar genel.yaml → pvp.
 type PvPKurali struct {
-	MinSeviye          int32    `yaml:"min_seviye"`
-	OldurmePuani       int64    `yaml:"oldurme_puani"`
-	OlumPuani          int64    `yaml:"olum_puani"`
-	SeviyeFarki        int32    `yaml:"seviye_farki"`
-	DusukCarpan        float64  `yaml:"dusuk_carpan"`
-	YuksekCarpan       float64  `yaml:"yuksek_carpan"`
-	AyniHedefSinir     int      `yaml:"ayni_hedef_sinir"`
-	AyniHedefPencereDk float64  `yaml:"ayni_hedef_pencere_dk"`
-	DogmaKorumasiSn    float64  `yaml:"dogma_korumasi_sn"`
-	HaftalikOdul       []int64  `yaml:"haftalik_odul"` // haftanın 1., 2., ... oyuncusunun Gold'u (en fazla 10)
-	Unvanlar           []string `yaml:"unvanlar"`      // 1., 2., ... sıranın unvanı; liste kısaysa sonuncusu sonrakilere
-	Tuccar             []PvPMal `yaml:"tuccar"`        // PvP tüccarının malları
+	MinSeviye          int32   `yaml:"min_seviye"`
+	OldurmePuani       int64   `yaml:"oldurme_puani"`
+	OlumPuani          int64   `yaml:"olum_puani"`
+	SeviyeFarki        int32   `yaml:"seviye_farki"`
+	DusukCarpan        float64 `yaml:"dusuk_carpan"`
+	YuksekCarpan       float64 `yaml:"yuksek_carpan"`
+	AyniHedefSinir     int     `yaml:"ayni_hedef_sinir"`
+	AyniHedefPencereDk float64 `yaml:"ayni_hedef_pencere_dk"`
+	DogmaKorumasiSn    float64 `yaml:"dogma_korumasi_sn"`
+	HaftalikOdul       []int64 `yaml:"haftalik_odul"` // haftanın 1., 2., ... oyuncusunun Gold'u (en fazla 10)
+	// TamOdulPuani: haftalık Gold ödülünün tamamı için gereken puan; azıyla biten oranla alır (0 = hep tamamı).
+	TamOdulPuani int64    `yaml:"tam_odul_puani"`
+	Unvanlar     []string `yaml:"unvanlar"` // 1., 2., ... sıranın unvanı; liste kısaysa sonuncusu sonrakilere
+	Tuccar       []PvPMal `yaml:"tuccar"`   // PvP tüccarının malları
 	// Oyuncunun öbür ırktan oyuncuya verdiği her hasar (fiziksel ve büyü) bununla çarpılır. Yazılmazsa 1.
 	HasarCarpani float64 `yaml:"hasar_carpani"`
+	// Öbür ırktan oyuncuya büyü vuran, buyu_yavaslama_sn boyunca bu oranda yavaş yürür (0 = kapalı).
+	BuyuYavaslama   float64 `yaml:"buyu_yavaslama"`
+	BuyuYavaslamaSn float64 `yaml:"buyu_yavaslama_sn"`
 	// PvP haritasında oyunculara yapılan iyileştirme ve kalkanlar bununla çarpılır. Yazılmazsa 1.
 	IyilestirmeCarpani float64 `yaml:"iyilestirme_carpani"`
 	// PvP haritasında can iksirlerinin doldurduğu can bununla çarpılır (mana iksirleri değişmez). Yazılmazsa 1.
@@ -1399,10 +1404,26 @@ type Boss struct {
 	KalmaSuresiDk float64 `yaml:"kalma_suresi_dk"`
 }
 
+// BossOfke: dünya bossu dövüş baslangic_dk'yı geçince öfkelenir: saldırısı hemen dakika_basina oranında artar, sonra
+// her tam dakikada bir o kadar daha. baslangic_dk 0 = kapalı.
+type BossOfke struct {
+	BaslangicDk  float64 `yaml:"baslangic_dk"`
+	DakikaBasina float64 `yaml:"dakika_basina"`
+}
+
+// Carpan: dövüş elapsed süredir sürüyorsa bossun saldırı çarpanı.
+func (o BossOfke) Carpan(elapsed time.Duration) float64 {
+	if o.BaslangicDk <= 0 || elapsed.Minutes() < o.BaslangicDk {
+		return 1
+	}
+	return 1 + o.DakikaBasina*(math.Floor(elapsed.Minutes()-o.BaslangicDk)+1)
+}
+
 type bossesFile struct {
-	SaatAraligi [2]int `yaml:"saat_araligi"`
-	EnAzAraDk   int    `yaml:"en_az_ara_dk"`
-	Bosslar     []Boss `yaml:"bosslar"`
+	Ofke        BossOfke `yaml:"ofke"`
+	SaatAraligi [2]int   `yaml:"saat_araligi"`
+	EnAzAraDk   int      `yaml:"en_az_ara_dk"`
+	Bosslar     []Boss   `yaml:"bosslar"`
 }
 
 // ---------------- kutular.yaml ----------------
@@ -1414,11 +1435,20 @@ type BoxRoll struct {
 	Item ItemCount `yaml:"-"`
 }
 
+// CanavarGold: verilen seviyedeki normal canavarın yaklaşık Gold'u (canavarlar.yaml: XP formülünün %65'i).
+func CanavarGold(level int32) float64 {
+	l := float64(level)
+	return 0.65 * (20 + 8*l + 0.9*l*l)
+}
+
 type Box struct {
-	Esya     string       `yaml:"esya"`
-	Gold     [2]int64     `yaml:"gold"`
-	Icerik   []BoxRoll    `yaml:"icerik"`
-	Rastgele *BoxRastgele `yaml:"rastgele"` // varsa ayrıca eşya listesinden kesin 1 eşya (Jungle taşları)
+	Esya string   `yaml:"esya"`
+	Gold [2]int64 `yaml:"gold"`
+	// SeviyeGold: gold'a ek olarak, açanın seviyesindeki normal canavarın Gold'unun (CanavarGold) bu kadar katı
+	// [en az, en çok]. Kutunun değeri böylece oyuncuyla büyür.
+	SeviyeGold [2]float64   `yaml:"seviye_gold"`
+	Icerik     []BoxRoll    `yaml:"icerik"`
+	Rastgele   *BoxRastgele `yaml:"rastgele"` // varsa ayrıca eşya listesinden kesin 1 eşya (Jungle taşları)
 }
 
 // BoxRastgele: kutudan (taştan) esyalar.yaml'daki belli türlerden kesin bir eşya çıkar. Eşyanın şansı
@@ -1460,15 +1490,22 @@ type Reward struct {
 }
 
 type LoginDay struct {
-	Gun     int      `yaml:"gun"`
-	Gold    int64    `yaml:"gold"`
-	Esyalar []string `yaml:"esyalar"`
+	Gun  int   `yaml:"gun"`
+	Gold int64 `yaml:"gold"`
+	// SeviyeGold: gold'a ek olarak, oyuncunun seviyesindeki normal canavarın Gold'unun (CanavarGold) bu kadar katı.
+	SeviyeGold float64  `yaml:"seviye_gold"`
+	Esyalar    []string `yaml:"esyalar"`
 	// Süreli binek ve yardımcı: "kod GÜN" (ör. "at 7"). Alınınca o kadar gün kullanılır (binekler.yaml).
 	Binek    string `yaml:"binek"`
 	Yardimci string `yaml:"yardimci"`
 
 	Items []ItemCount   `yaml:"-"`
 	Timed []TimedReward `yaml:"-"`
+}
+
+// GoldFor: ödülün verilen seviyedeki oyuncuya Gold'u.
+func (l LoginDay) GoldFor(level int32) int64 {
+	return l.Gold + int64(math.Round(l.SeviyeGold*CanavarGold(level)))
 }
 
 type Quest struct {
@@ -1528,6 +1565,7 @@ type Data struct {
 
 	BossHours  [2]int // [başlangıç, bitiş) saat
 	BossMinGap int    // dakika
+	BossOfke   BossOfke
 	Bosses     []Boss
 
 	Items     map[string]*Item
@@ -2150,7 +2188,10 @@ func Load(dir string) (*Data, error) {
 	}
 
 	// Bosslar
-	d.BossHours, d.BossMinGap = bf.SaatAraligi, bf.EnAzAraDk
+	d.BossHours, d.BossMinGap, d.BossOfke = bf.SaatAraligi, bf.EnAzAraDk, bf.Ofke
+	if bf.Ofke.BaslangicDk < 0 || bf.Ofke.DakikaBasina < 0 {
+		bad("bosslar.yaml: ofke eksi olamaz")
+	}
 	if d.BossHours[0] < 0 || d.BossHours[1] > 24 || d.BossHours[1] <= d.BossHours[0] {
 		bad("bosslar.yaml: saat_araligi [başlangıç, bitiş] 0-24 arasında olmalı, örnek [10, 24]")
 	}
@@ -2194,6 +2235,8 @@ func Load(dir string) (*Data, error) {
 			continue
 		case b.Gold[0] < 0 || b.Gold[1] < b.Gold[0]:
 			bad("kutular.yaml: %s: gold [en az, en çok] biçiminde olmalı", b.Esya)
+		case b.SeviyeGold[0] < 0 || b.SeviyeGold[1] < b.SeviyeGold[0]:
+			bad("kutular.yaml: %s: seviye_gold [en az, en çok] biçiminde olmalı", b.Esya)
 		}
 		for j := range b.Icerik {
 			r := &b.Icerik[j]
@@ -2228,8 +2271,8 @@ func Load(dir string) (*Data, error) {
 		if g.Gun != i+1 {
 			bad("gorevler.yaml: giris_odulu: %d. satırın günü %d olmalı (sırayla 1, 2, 3...)", i+1, i+1)
 		}
-		if g.Gold < 0 {
-			bad("gorevler.yaml: giris_odulu: %d. gün: gold eksi olamaz", g.Gun)
+		if g.Gold < 0 || g.SeviyeGold < 0 {
+			bad("gorevler.yaml: giris_odulu: %d. gün: gold ve seviye_gold eksi olamaz", g.Gun)
 		}
 		for _, e := range g.Esyalar {
 			if ic, ok := parseItemCount(fmt.Sprintf("gorevler.yaml: giris_odulu %d. gün", g.Gun), e); ok {
@@ -2314,6 +2357,9 @@ func Load(dir string) (*Data, error) {
 	if t := g.Tamir; t.KesimAsinma < 0 || t.OlumAsinma < 0 || t.UcretOrani < 0 || t.ArtiCarpani < 0 || t.UyariEsigi < 0 || t.UyariEsigi > MaxWear {
 		bad("genel.yaml: tamir: değerler eksi olamaz, uyari_esigi en fazla %d", MaxWear)
 	}
+	if g.PvP.BuyuYavaslama < 0 || g.PvP.BuyuYavaslama >= 1 || g.PvP.BuyuYavaslamaSn < 0 {
+		bad("genel.yaml: pvp.buyu_yavaslama 0 ile 1 arasında, buyu_yavaslama_sn 0 ya da daha büyük olmalı")
+	}
 	if g.PvP.IksirCarpani == 0 {
 		g.PvP.IksirCarpani = 1
 	}
@@ -2376,6 +2422,9 @@ func Load(dir string) (*Data, error) {
 		if m.Puan <= 0 {
 			bad("genel.yaml: pvp.tuccar: %s fiyatı 0'dan büyük olmalı", m.Esya)
 		}
+	}
+	if g.PvP.TamOdulPuani < 0 {
+		bad("genel.yaml: pvp.tam_odul_puani eksi olamaz")
 	}
 	if len(g.PvP.HaftalikOdul) > 10 {
 		bad("genel.yaml: pvp.haftalik_odul en fazla 10 sıra")

@@ -5,6 +5,7 @@ import (
 	"io"
 	"log/slog"
 	"net"
+	"sync"
 	"testing"
 	"time"
 
@@ -16,8 +17,10 @@ import (
 	"mmo/internal/terrain"
 )
 
+func init() { terrain.Memo = &sync.Map{} } // arazi testler arasında bir kez hesaplanır
+
 func loadTestData() *gamedata.Data {
-	d, err := gamedata.Load("../../data")
+	d, err := gamedata.Load(simVeri())
 	if err != nil {
 		panic(err)
 	}

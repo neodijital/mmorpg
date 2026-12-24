@@ -51,6 +51,8 @@ type Monster struct {
 	fx      effects   // süreli etkiler (effects.go)
 	isBoss  bool      // zamanlamayı boss.go yapar; kendiliğinden yeniden doğmaz
 	reachAt time.Time // boss: dövüşte hedefine en son yetiştiği an (sıfır = dövüşmüyor)
+	fightAt time.Time // boss: bu dövüşte ilk vurulduğu an (öfke süresi buradan sayılır; sıfır = dövüşmüyor)
+	ofkeli  bool      // öfkelendiği duyuruldu
 	event   *eventRun // etkinlik canavarı: yeniden doğmaz, ölünce dünyadan silinir
 }
 
@@ -72,6 +74,24 @@ func (m *Monster) bossStuck(now time.Time) bool {
 		m.reachAt = now
 	}
 	return now.Sub(m.reachAt) >= bossStuckAfter
+}
+
+// bossOfke: uzayan dövüşte dünya bossunun saldırı çarpanı (bosslar.yaml → ofke): yeterli hasarı olmayan tek oyuncu,
+// kendini iyileştire iyileştire bossu kesemesin. Etkinlik bosslarında (Jungle) yok.
+func (w *World) bossOfke(m *Monster, now time.Time) float64 {
+	if !m.def.Boss || m.event != nil || m.fightAt.IsZero() {
+		return 1
+	}
+	k := w.data.BossOfke.Carpan(now.Sub(m.fightAt))
+	if k > 1 && !m.ofkeli {
+		m.ofkeli = true
+		for id := range m.dmg {
+			if p := w.players[id]; p != nil {
+				w.sendNews(p, m.Name+" öfkelendi! Vuruşları her dakika daha da ağırlaşacak.")
+			}
+		}
+	}
+	return k
 }
 
 // radius, canavarın gövde yarıçapı: menzil hesabında eklenir (büyük canavara uzaktan vurulabilir).
@@ -230,6 +250,7 @@ func (w *World) respawnMonster(m *Monster, now time.Time) {
 	m.wandering = false
 	clear(m.dmg)
 	m.reachAt = time.Time{}
+	m.fightAt, m.ofkeli = time.Time{}, false
 	m.lastHit = 0
 	m.X, m.Z = w.randomPointIn(m.area, m)
 	m.homeX, m.homeZ = m.X, m.Z
@@ -395,7 +416,7 @@ func (w *World) updateMonster(m *Monster, now time.Time, dt float32) {
 		w.faceToward(m, p.X, p.Z)
 		if now.After(m.nextAttack) {
 			m.nextAttack = now.Add(time.Duration(m.def.SaldiriAraligi * float64(time.Second)))
-			amount, kind := rollHit(w.data, w.rng, m.fighter(), p.fighter(), 1, 0, "")
+			amount, kind := rollHit(w.data, w.rng, m.fighter(), p.fighter(), w.bossOfke(m, now), 0, "")
 			w.emitCombat(m.ID, p.ID, "", amount, kind, p.X, p.Z)
 			p.lastCombat = now
 			if kind != pb.CombatKind_MISS {
@@ -405,6 +426,7 @@ func (w *World) updateMonster(m *Monster, now time.Time, dt float32) {
 
 	case mReturn:
 		m.reachAt = time.Time{}
+		m.fightAt, m.ofkeli = time.Time{}, false
 		ox, oz := m.X, m.Z
 		arrived := w.moveToward(m, m.homeX, m.homeZ, m.def.Hiz*1.5*dt, 0)
 		if !arrived && ox == m.X && oz == m.Z {
@@ -450,6 +472,9 @@ func (w *World) damageMonster(m *Monster, p *Player, amount int32, now time.Time
 	m.hpDirty = true
 	m.dmg[p.ID] += int64(amount)
 	m.lastHit = p.ID
+	if m.fightAt.IsZero() {
+		m.fightAt = now
+	}
 	if m.state == mIdle {
 		m.state, m.target, m.wandering = mChase, p.ID, false
 	}
