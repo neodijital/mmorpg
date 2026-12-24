@@ -71,7 +71,9 @@ public partial class NpcPrompt : Control
         if (cam.IsPositionBehind(top)) { Visible = false; return; }
         var p = cam.UnprojectPosition(top);
         var vp = GetViewportRect().Size;
-        var pos = new Vector2(p.X - Size.X / 2, p.Y - Size.Y - 28);
+        // NPC selam veriyorsa sözü düğmenin altında kalsın.
+        float balon = Hikaye.Instance?.SelamVeren == Npc.EntityId ? 70 : 0;
+        var pos = new Vector2(p.X - Size.X / 2, p.Y - Size.Y - 28 - balon);
         // Ekranın dışına taşmasın; üstteki düğmelerin altında kalsın.
         pos.X = Mathf.Clamp(pos.X, 10, vp.X - Size.X - 10);
         pos.Y = Mathf.Clamp(pos.Y, 160, vp.Y - Size.Y - 60);

@@ -1555,6 +1555,8 @@ type Data struct {
 	MapQuestChains []*MapQuestChain
 	MapQuests      map[string]*MapQuest
 
+	Story *Story // hikaye.yaml (hikaye.go)
+
 	Binek   MountData // binekler.yaml (binek.go)
 	Duel    *Duel     // duello.yaml (duello.go)
 	Wheel   *Wheel    // cark.yaml: Şans Çarkı (cark.go)
@@ -1646,6 +1648,7 @@ func Load(dir string) (*Data, error) {
 	}
 	var boxf boxesFile
 	var qf questsFile
+	var stf storyFile
 	var cf classesFile
 	var mf monstersFile
 	var af areasFile
@@ -1666,7 +1669,7 @@ func Load(dir string) (*Data, error) {
 		{"genel.yaml", &d.Genel}, {"siniflar.yaml", &cf}, {"yetenekler.yaml", &sf},
 		{"canavarlar.yaml", &mf}, {"bolgeler.yaml", &af}, {"esyalar.yaml", &itf}, {"seviyeler.yaml", &lf},
 		{"bosslar.yaml", &bf}, {"havuzlar.yaml", &pf}, {"yukseltme.yaml", &d.Upgrade},
-		{"haritalar.yaml", &hf}, {"kutular.yaml", &boxf}, {"gorevler.yaml", &qf}, {"etkinlikler.yaml", &ef},
+		{"haritalar.yaml", &hf}, {"kutular.yaml", &boxf}, {"gorevler.yaml", &qf}, {"hikaye.yaml", &stf}, {"etkinlikler.yaml", &ef},
 	} {
 		if err := readYAML(dir, f.name, f.out); err != nil {
 			errs = append(errs, err)
@@ -2480,6 +2483,7 @@ func Load(dir string) (*Data, error) {
 	d.loadMergeAndSets(bad)
 	d.loadClans(bad)
 	d.loadMapQuests(qf.HaritaGorevleri, bad)
+	d.loadStory(&stf, bad)
 
 	if len(errs) > 0 {
 		return nil, errors.Join(errs...)

@@ -80,6 +80,8 @@
 //   --kopru: nehrin köprüleri (Bridges.cs, Harita/vadi_kopru.json): her köprü havadan, sonra batı kapısından çıkıp
 //            Batı köprüsünden yürüyerek karşıya geçer (oyuncu gözünden). --isim=<GM karakter> ile (yoldaki canavarlar)
 //   --tanitim: sunucusuz; tanıtım videosunun sinematik çekimleri, kare kare (TanitimCekimi.cs, TanitimSahneleri.cs)
+//   --hikaye: açılış, konuşma kutusu, Görevler → Hikâye (HikayeTest.cs)
+//   --kisi-portreleri, --hikaye-resimleri: konuşma kutusunun portreleri, açılış ve son resimleri (HikayeResimleriTest.cs)
 //   --giris-kamera, --giris-verisi-yaz, --foto: giriş ekranının dolaşan kamerası ve fotoğraf modu (GirisFotoTest.cs)
 //   --pil-ekrani: boşta pil ekranı açılma/kapanma ve engelleri (PilEkraniTest.cs)
 //   --gorsel-olcum: görsel iyileştirmelerden önce/sonra ölçüm (Scripts/Dev/GorselOlcum.cs). Oyuna girer; her kalite kademesinde
@@ -196,6 +198,7 @@ public partial class DevAutomation : Node
             if (a == "--karakter-isigi") { await KarakterIsigiTest(); return; }   // KarakterIsigiTest.cs
             if (a == "--elementler") { await ElementShowcase(); return; }
             if (a == "--tanitim") { await TanitimCekimi(); return; }   // TanitimCekimi.cs
+            if (a == "--kisi-portreleri") { await KisiPortreleri(); return; }   // HikayeResimleriTest.cs
             if (a == "--giris-kamera") { await GirisKameraTest(); return; }   // GirisFotoTest.cs
         }
         await Wait(1.0);
@@ -292,6 +295,7 @@ public partial class DevAutomation : Node
             else if (a == "--oto-yuru") { await OtoYuruTest(ui, client); return; }   // OtoYuruTest.cs
             else if (a == "--ilk-adim") { await IlkAdimTest(ui, client); return; }   // IlkAdimTest.cs
             else if (a == "--klavye") { await KlavyeTuru(ui, client); return; }   // ArayuzTuru.cs
+            else if (a == "--hikaye") { await HikayeTest(ui, client); return; }   // HikayeTest.cs
             else if (a == "--npc-turu") { await NpcTuru(ui, client); return; }   // ArayuzTuru.cs
             else if (a == "--yol-oneri") { await YolOneriTest(ui, client); return; }   // YolOneriTest.cs
             else if (a == "--bastan-oyna") { await BastanOynaTest(ui, client, OS.GetCmdlineUserArgs()); return; }   // BastanOynaTest.cs
