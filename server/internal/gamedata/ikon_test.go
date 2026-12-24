@@ -18,7 +18,11 @@ func TestSkillIcons(t *testing.T) {
 			t.Errorf("%s: ikon_tipi ve ikon yazılmalı", s.Kod)
 			continue
 		}
-		f := "../../../client-godot/Simgeler/skill/" + strings.Replace(s.Ikon, "/", "_", 1) + ".svg"
+		ikon := s.Ikon
+		if ikon == "delapouite/charging" { // istemci bunun yerine koşan boğayı çizer (SkillArt.cs)
+			ikon = "delapouite/charging-bull"
+		}
+		f := "../../../client-godot/Simgeler/skill/" + strings.Replace(ikon, "/", "_", 1) + ".svg"
 		if _, err := os.Stat(f); err != nil {
 			t.Errorf("%s: sembol dosyası yok: %s (tools/skill-ikonlari/hazirla.py)", s.Kod, f)
 		}
