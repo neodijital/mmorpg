@@ -10,7 +10,7 @@ using Mmo.Net.Proto;
 public partial class CombatLog : PanelContainer
 {
     public int MaxLines = 40;
-    public const int Font = 20;
+    public const int Font = 24;
 
     static readonly Color UseColor = new Color(0.6f, 0.82f, 1f);
     static readonly Color DealColor = new Color(0.95f, 0.95f, 0.9f);
@@ -33,7 +33,7 @@ public partial class CombatLog : PanelContainer
     public override void _Ready()
     {
         MouseFilter = MouseFilterEnum.Ignore;
-        AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0, 0, 0, 0.38f), 8));
+        AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0, 0, 0, 0.3f), 8));
         _log = new RichTextLabel
         {
             BbcodeEnabled = true,
@@ -128,6 +128,7 @@ public partial class CombatLog : PanelContainer
     void Add(string bb, Color color)
     {
         if (_log == null) return;
+        if (_bos >= Bekle + Sonme) Clear();   // kutu kaybolmuştu: eski satırlar yenisiyle geri gelmesin
         _bos = 0;
         if (_lines >= MaxLines)
         {

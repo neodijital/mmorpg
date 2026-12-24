@@ -626,6 +626,7 @@ python bas_bagla.py <zirh.glb> <cikti.glb> [--onizleme=x.jpg]     # modelin kend
 python pelerin_yumusat.py <zirh.glb> <cikti.glb> [--astar=0.06]   # iki katlı pelerinin astarı dış yüzden çıkmaz
 python bacak_daralt.py <zirh.glb> <cikti.glb>                       # koşarken diz cübbeyi delmez
 python etek_yumusat.py <zirh.glb> <cikti.glb> [--tur=40]           # koşarken cübbenin etek ucu parçalanmaz
+python delik_yama.py <zirh.glb> <cikti.glb> --merkez=x,y,z --yon=x,y,z --doku=renk.jpg   # kumaştaki yuvarlak deliği kapatır
 ```
 
 ### Yüksek detaylı kopyadan kabartma (`zirh_yont.py`, `kabartma_toplu.py`, 0.137.0)

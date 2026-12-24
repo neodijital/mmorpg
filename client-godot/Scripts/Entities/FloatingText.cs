@@ -48,6 +48,7 @@ public partial class FloatingText : Label3D
             };
         t.Text = text;
         t.Modulate = color;
+        t.OutlineModulate = new Color(0, 0, 0, 0.9f);
         t.PixelSize = 0.0009f * size;
         t._life = 0;
         t.Idle = false;
@@ -101,6 +102,7 @@ public partial class FloatingText : Label3D
         var m = Modulate;
         m.A = 1 - k * k;
         Modulate = m;
+        OutlineModulate = new Color(0, 0, 0, 0.9f * m.A * m.A);   // dış çizgi de sönsün: yazı kaybolunca siyah gölgesi kalıyordu
         if (_icon != null) _icon.Modulate = _icon.Modulate with { A = m.A }; // (önceden her karede GetChildren dizisi)
         if (_life >= Duration) Finish();
     }
