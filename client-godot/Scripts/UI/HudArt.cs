@@ -202,7 +202,7 @@ public static partial class HudArt
     static void DrawIcon(CanvasItem ci, string key, Vector2 c, float s, Color col, bool mono)
     {
         // Can ve mana iksiri: çantadaki şişenin kendi resmi, kendi renginde (tek renkli istenince boyanır).
-        string sise = key == "iksir_can" ? "orta_can_iksiri" : key == "iksir_mana" ? "orta_mana_iksiri" : null;
+        string sise = key == "iksir_can" ? "orta_can_iksiri" : key == "iksir_mana" ? "orta_mana_iksiri" : key == "kutu" ? "altin_kutu" : null;
         if ((sise != null ? GameDB.ItemIcon(sise) : Simge(key)) is Texture2D resim)
         {
             if (ci.TextureFilter != CanvasItem.TextureFilterEnum.LinearWithMipmaps) ci.TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps;
@@ -212,6 +212,31 @@ public static partial class HudArt
         }
         switch (key)
         {
+            case "altin":   // üst üste üç para
+                for (int i = 2; i >= 0; i--)
+                {
+                    var p = c + new Vector2((i - 1) * s * 0.22f, i == 1 ? -s * 0.14f : s * 0.08f);
+                    var para = Tint(new Color(0.95f, 0.76f, 0.25f), col, mono);
+                    ci.DrawCircle(p, s * 0.27f, para.Darkened(0.45f), true, -1, true);
+                    ci.DrawCircle(p, s * 0.21f, para, true, -1, true);
+                }
+                break;
+            case "xp":      // dört uçlu yıldız
+            {
+                var uc = new Vector2[8];
+                for (int i = 0; i < 8; i++) uc[i] = c + Vector2.Up.Rotated(i * Mathf.Pi / 4) * s * (i % 2 == 0 ? 0.48f : 0.17f);
+                ci.DrawColoredPolygon(uc, Tint(new Color(0.45f, 0.75f, 1f), col, mono));
+                ci.DrawCircle(c, s * 0.12f, Tint(new Color(0.9f, 0.97f, 1f), col, mono), true, -1, true);
+                break;
+            }
+            case "kalite1": case "kalite2": case "kalite3":   // grafik kademesi: dolu çubuk sayısı
+                for (int i = 0; i < 3; i++)
+                {
+                    float boy = s * (0.32f + 0.24f * i);
+                    ci.DrawRect(new Rect2(c.X - s * 0.4f + i * s * 0.29f, c.Y + s * 0.4f - boy, s * 0.21f, boy),
+                        new Color(col, col.A * (i <= key[6] - '1' ? 1f : 0.25f)));
+                }
+                break;
             case "hancer": Sword(ci, c, s * 0.82f, -45, 0.62f, Tint(new Color(0.85f, 0.95f, 0.9f), col, mono), Tint(new Color(0.55f, 0.85f, 0.5f), col, mono)); break;
             case "darbe":
                 Burst(ci, c + new Vector2(s * 0.12f, -s * 0.12f), s * 0.62f, 8, Tint(new Color(1f, 0.6f, 0.2f), col, mono));

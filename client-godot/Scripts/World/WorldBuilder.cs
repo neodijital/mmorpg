@@ -188,7 +188,11 @@ public partial class WorldBuilder : Node3D
         bool jungle = mapId == JungleDekor.MapId && terrain != null && !terrain.HasHeightmap;   // zemini ve süsleri aşama aşama: JungleDekor.cs
         if (jungle) { }
         else if (terrain != null && terrain.HasHeightmap) Island.Build(node, terrain, groundMat, city, castleHalf, plazaR, gateW);
-        else if (terrain != null) terrain.BuildMeshes(node, groundMat);
+        else if (terrain != null)
+        {
+            terrain.BuildMeshes(node, groundMat);
+            if (mapId == Yanardag.MapId) Yanardag.Kur(node, terrain);
+        }
         else
             node.AddChild(new MeshInstance3D
             {

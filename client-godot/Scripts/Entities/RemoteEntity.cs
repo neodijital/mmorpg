@@ -119,7 +119,13 @@ public partial class RemoteEntity : Node3D
         // Ekran dışındaki varlığın animasyonu (iskelet, yürüme sallantısı, bayrak/sandık hareketi) durur;
         // ekrana girince kaldığı yerden sürer. Konum güncellemesi (bu düğüm) ve ad etiketi çalışmaya devam eder.
         _ekran = new VisibleOnScreenNotifier3D { Name = "Ekran" };
-        _ekran.ScreenExited += () => GorunusIsle(false);
+        // Oyuncu ekran dışına atılmış olabilir (Geri Sıçrama): gövdesi hâlâ ekranda kayıyordur, bitince dursun.
+        _ekran.ScreenExited += () =>
+        {
+            _ekranDisi = true;
+            if (View == null || !IsInsideTree()) { GorunusIsle(false); return; }
+            GetTree().CreateTimer(0.4).Timeout += () => { if (IsInstanceValid(this) && _ekranDisi) GorunusIsle(false); };
+        };
         _ekran.ScreenEntered += () => GorunusIsle(true);
         AddChild(_ekran);
     }
@@ -163,7 +169,10 @@ public partial class RemoteEntity : Node3D
         TypeId = info.TypeId;
         Class = info.Class;
         Faction = info.Faction;
+        // Yakındaki oyuncu seviye atladı (düello seviyesi 2'den çok birden değişir, kutlanmaz).
+        bool atladi = Kind == EntityKind.Player && Level > 0 && info.Level > Level && info.Level <= Level + 2 && IsInsideTree();
         Level = info.Level;
+        if (atladi && ElementFx.Cizilsin(false, GlobalPosition)) ElementFx.SeviyeAtladi(this, TopHeight - 0.35f);
         OwnerId = info.OwnerId;
         Title = info.Title;
         Clan = info.Clan ?? "";
@@ -267,7 +276,7 @@ public partial class RemoteEntity : Node3D
                 View ??= Add(new CharacterView { Name = "View", Yuruyus = CharacterView.YuruyusTuru.Baskasi, Kayar = true, Etiket = Tag });
                 View.Setup(info.Class, info.Faction);
                 View.SetWeapon(info.Weapon, info.WeaponPlus);
-                View.SetGear(info.Gear);
+                View.SetGearSirayla(info.Gear);
                 View.SetMount(GameDB.Mount(info.Mount)?.Model);
                 TopHeight = View.NameTagHeight + View.MountLift;
                 _companionId = info.Companion ?? "";
@@ -480,6 +489,32 @@ public partial class RemoteEntity : Node3D
         if (View != null && Kind == EntityKind.Player) View.SetDead(dead);
         Tag.Visible = !dead || Kind == EntityKind.Player;
     }
+
+    const float BatmaSuresi = 1.1f;     // cesedin toprağa gömülmesi (sn)
+    const float BelirmeUzak = 22f;      // bundan yakında beliren yaratık topraktan yükselir; uzaktakiler görüş sınırına girmiştir
+
+    /// Görüşten çıktı ya da ölüp kalktı: yakındaki yaratık cesedi bir anda yok olmaz, yavaşça toprağa gömülür.
+    public void Git()
+    {
+        if (!Dead || _monster == null || _ekranDisi || !Yakin(40f)) { QueueFree(); return; }
+        SetSelected(false);
+        Tag.Visible = false;
+        var t = CreateTween();
+        t.TweenProperty(_monster, "position:y", _monster.Position.Y - Mathf.Clamp(_monster.Height * 0.55f, 0.5f, 2.5f), BatmaSuresi)
+            .SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.In);
+        t.TweenCallback(Callable.From(QueueFree));
+    }
+
+    /// Yeni doğan yaratık yakındaysa kısa sürede büyüyerek belirir.
+    public void Belir()
+    {
+        if (_monster == null || Dead || !Yakin(BelirmeUzak)) return;
+        _monster.Scale = Vector3.One * 0.35f;
+        CreateTween().TweenProperty(_monster, "scale", Vector3.One, 0.45f).SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
+        if (ElementFx.Cizilsin(false, GlobalPosition)) ElementFx.Toz(GetParent(), GlobalPosition + Vector3.Up * 0.06f, 0.55f);
+    }
+
+    bool Yakin(float m) => FxOmur.DevSinirsiz || LocalPlayer.Instance is { Active: true } ben && ben.GlobalPosition.DistanceSquaredTo(GlobalPosition) < m * m;
 
     /// Ayak altı seçim halkası. color: hedefin türüne göre (SelectionRing renkleri).
     public void SetSelected(bool on, Color color = default)

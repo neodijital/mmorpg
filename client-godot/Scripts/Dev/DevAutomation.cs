@@ -148,6 +148,7 @@ public partial class DevAutomation : Node
             if (a == "--odunc-parca") { await OduncParcaTest(); return; }   // OduncParcaTest.cs
             if (a == "--kasklar") { await KaskTest(); return; }   // KaskTest.cs
             if (a == "--zirh-turu") { await ZirhTuruTest(); return; }   // ZirhTuruTest.cs
+            if (a == "--giyim-suresi") { await GiyimSuresiTest(); return; }   // GiyimSuresiTest.cs
             // --cusse-yok: Savaşçı iri yapısı olmadan (önce/sonra karşılaştırması)
             if (a == "--cusse-yok") CharacterView.DevCusseKapali = true;
             // --giyim-vitrin=[sinif:cevik,]kask:model,zirh:model,eldiven:model,cizme:model (Giyim/<model>.glb, sunucusuz)
@@ -185,6 +186,7 @@ public partial class DevAutomation : Node
             if (a == "--cark") { await WheelShowcase(); return; }
             if (a == "--halka") { await RingLineup(); return; }
             if (a == "--okunurluk") { await ReadabilityShowcase(); return; }
+            if (a == "--efekt-yuku") { await EfektYukuTest(); return; }   // EfektYukuTest.cs
             if (a == "--hareket") { await HareketTest(); return; }   // HareketTest.cs
             if (a == "--bekleme") { await BeklemeTest(); return; }   // BeklemeTest.cs
             if (a == "--karakter-isigi") { await KarakterIsigiTest(); return; }   // KarakterIsigiTest.cs
@@ -4240,6 +4242,7 @@ public partial class DevAutomation : Node
 
     /// --model-vitrin=Gecit/gecit,NPC/demirci,Kit_Kuyu: sunucusuz; her modeli tek başına, oyundaki malzemesiyle yakından çeker.
     /// Yol res:// altındaki .glb (uzantısız); "Kit_" ile başlayan Doga/Bitki parçasıdır. Hepsi 2 m'lik kutuya sığdırılır.
+    /// Canavarlar/boz_kurt@kul_kurdu: modeli o türün renk tonuyla çeker.
     async Task ModelLineup(string[] modeller)
     {
         await Wait(0.5);
@@ -4261,9 +4264,11 @@ public partial class DevAutomation : Node
             if (ad.StartsWith("Kit_")) m = new MeshInstance3D { Mesh = Nature.Model(ad, Nature.Themes[0], null) };
             else
             {
-                m = GD.Load<PackedScene>("res://" + ad + ".glb").Instantiate<Node3D>();
+                var parca = ad.Split('@');
+                m = GD.Load<PackedScene>("res://" + parca[0] + ".glb").Instantiate<Node3D>();
                 // Düello arenası oyunda kendi malzemesiyle durur (MapModels).
-                if (!ad.StartsWith("Harita/")) Stil.Uygula(m, ad.StartsWith("NPC/") ? Stil.Tur.Npc : ad.StartsWith("Canavarlar/") ? Stil.Tur.Canavar : ad.StartsWith("Binekler/") ? Stil.Tur.Binek : Stil.Tur.Bina);
+                if (!ad.StartsWith("Harita/")) Stil.Uygula(m, ad.StartsWith("NPC/") ? Stil.Tur.Npc : ad.StartsWith("Canavarlar/") ? Stil.Tur.Canavar : ad.StartsWith("Binekler/") ? Stil.Tur.Binek : Stil.Tur.Bina,
+                    parca.Length > 1 ? MonsterView.Ton(parca[1]) : null);
             }
             stage.AddChild(m);
             Aabb kutu = default; bool ilk = true;

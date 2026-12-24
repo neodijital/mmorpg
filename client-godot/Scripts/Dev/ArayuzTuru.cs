@@ -65,7 +65,30 @@ public partial class DevAutomation
             await Wait(1.0);
             await Shot("hedef");
             Tasma(h, "hedef");
+            // Dövüş yazıları ve düşen sandık.
+            PlayerCombat.Instance.AttackButton();
+            for (int i = 0; i < 100 && IsInstanceValid(m) && m.Hp >= m.MaxHp; i++) await Wait(0.05);
+            await Wait(0.15);
+            await Shot("dovus");
+            for (int i = 0; i < 300 && IsInstanceValid(m) && !m.Dead; i++) await Wait(0.1);
+            await Wait(1.0);
+            await Shot("kesildi");
+            var sandik = Nearest(EntityKind.Chest, e => e.OwnerId == client.MyEntityId);
+            if (sandik != null)
+            {
+                PlayerCombat.Instance.Select(sandik);
+                for (int i = 0; i < 100 && !h.Chest.Visible; i++) await Wait(0.1);
+                await Wait(0.3);
+                await Shot("sandik");
+                h.Chest.Close();
+            }
+            if (Array.IndexOf(args, "--hizli") >= 0) GetViewport().Disable3D = true;
         }
+        long biter = SunucuSaati.SimdiMs + 45000;
+        await Bak("davet_parti", () => h.PartyInvite.Show(new PartyInvite { FromName = "Bora", Members = 3, ExpiresMs = biter }), h.PartyInvite, () => h.PartyInvite.Visible = false);
+        await Bak("davet_klan", () => h.ClanInvite.Show(new ClanInvite { FromName = "Bora", ClanName = "Kurt Ordusu", ClanLevel = 3, Members = 24, ExpiresMs = biter }), h.ClanInvite, () => h.ClanInvite.Visible = false);
+        await Bak("davet_takas", () => h.TradeInvite.Show(new TradeInvite { FromName = "Bora", ExpiresMs = biter }), h.TradeInvite, () => h.TradeInvite.Visible = false);
+        await Bak("duyuru_seviye", () => h.Kutlama.Seviye(25, new System.Collections.Generic.List<SkillDef> { GameDB.Skill("savas_narasi") ?? new SkillDef { Name = "Savaş Narası" } }), h.Kutlama, () => { });
         await Bak("menu", h.ToggleMenu, h, h.ToggleMenu);
         await Bak("harita", h.ToggleWorldMap, h, h.ToggleWorldMap);
         await Bak("canta", h.Inventory.Open, h.Inventory);
@@ -75,6 +98,7 @@ public partial class DevAutomation
         await Bak("canta_kart", () => { h.Inventory.Open(); h.Inventory.SlotPressed(KiyasYuvasi(client)); }, h.Popup, () => { h.Popup.Visible = false; h.Inventory.Close(); });
         await Bak("karakter", h.Stats.Open, h.Stats);
         await Bak("gorev_harita", h.Quests.OpenMap, h.Quests);
+        await Bak("gorev_gunluk", h.Quests.OpenDaily, h.Quests);
         await Bak("pazar", h.OpenMarket, h.Market);
         await Bak("parti", h.Party.Open, h.Party);
         await Bak("klan", h.Clan.Request, h.Clan);

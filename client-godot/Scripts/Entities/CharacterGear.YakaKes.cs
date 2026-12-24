@@ -3,6 +3,7 @@
 // tırtıklı kumaş, çenede vizör ya da maske parçası kalıyordu. Burada boyundan geçen, öne doğru alçalan bir düzlem kullanılır ve
 // düzlemin üstüne denk gelen üçgenler ortasından bölünür: kenar düz bir yaka gibi biter.
 
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using Godot;
 using Mmo.Net.Proto;
@@ -53,7 +54,7 @@ public partial class CharacterView
         return c.H > 0.24f && c.H < 0.55f && c.S > 0.2f;
     }
 
-    static readonly Dictionary<(ulong, bool, float), ArrayMesh> YakaCache = new Dictionary<(ulong, bool, float), ArrayMesh>();
+    static readonly ConcurrentDictionary<(ulong, bool, float), ArrayMesh> YakaCache = new();
 
     /// Mesh'in düzlemin altında (ust: üstünde) kalan parçası.
     ArrayMesh YakaKes(ArrayMesh asil, Skin skin, float yer, bool ust, bool sarkik, bool yesilsiz = false, float yaricap = YakaYaricap)
@@ -66,7 +67,7 @@ public partial class CharacterView
         var mesh = new ArrayMesh();
         for (int s = 0; s < asil.GetSurfaceCount(); s++)
         {
-            var arr = asil.SurfaceGetArrays(s);
+            var arr = MeshVeri.Al(asil, s);
             var kose = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
             var kemik = EnAgirKemik(arr, kose.Length);
             var uv = arr[(int)Mesh.ArrayType.TexUV].AsVector2Array();
@@ -116,7 +117,7 @@ public partial class CharacterView
             KoseEkle(arr, kose.Length, yeni);
             arr[(int)Mesh.ArrayType.Index] = kalan.ToArray();
             var bayrak = (Mesh.ArrayFormat)((long)asil.SurfaceGetFormat(s) & (long)Mesh.ArrayFormat.FlagUse8BoneWeights);
-            mesh.AddSurfaceFromArrays(asil.SurfaceGetPrimitiveType(s), arr, null, null, bayrak);
+            MeshVeri.Ekle(mesh, asil.SurfaceGetPrimitiveType(s), arr, null, null, bayrak);
             mesh.SurfaceSetMaterial(s, asil.SurfaceGetMaterial(s));
         }
         return YakaCache[anahtar] = mesh;
@@ -146,7 +147,7 @@ public partial class CharacterView
         (CharacterClass.ClassRogue, Faction.Second),
     };
 
-    static readonly Dictionary<(ulong, bool), ArrayMesh> SacCache = new Dictionary<(ulong, bool), ArrayMesh>();
+    static readonly ConcurrentDictionary<(ulong, bool), ArrayMesh> SacCache = new();
 
     /// Gövdenin ensede kalan saçını boyna doğru toplar: baş kemiğinin hizasında hiç, boyun kemiğine inerken en çok.
     /// yaka: saç yerine boyundaki giysi yakası, her yönden.
@@ -160,7 +161,7 @@ public partial class CharacterView
         var mesh = new ArrayMesh();
         for (int s = 0; s < asil.GetSurfaceCount(); s++)
         {
-            var arr = asil.SurfaceGetArrays(s);
+            var arr = MeshVeri.Al(asil, s);
             var kose = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
             var kemik = yaka ? EnAgirKemik(arr, kose.Length) : null;
             // Kısa saçlı insan Sağlıkçı'nın yakasının üst kenarı başa bağlı: ten renginde olmayanlar da yakadır.
@@ -186,7 +187,7 @@ public partial class CharacterView
             }
             arr[(int)Mesh.ArrayType.Vertex] = kose;
             var bayrak = (Mesh.ArrayFormat)((long)asil.SurfaceGetFormat(s) & (long)Mesh.ArrayFormat.FlagUse8BoneWeights);
-            mesh.AddSurfaceFromArrays(asil.SurfaceGetPrimitiveType(s), arr, null, null, bayrak);
+            MeshVeri.Ekle(mesh, asil.SurfaceGetPrimitiveType(s), arr, null, null, bayrak);
             mesh.SurfaceSetMaterial(s, asil.SurfaceGetMaterial(s));
         }
         return SacCache[(asil.GetInstanceId(), yaka)] = mesh;

@@ -22,6 +22,7 @@
 // hareket eder. Zırh yuvasında böyle bir model takılınca karakterin kendi gövdesi gizlenir (Meshy'de "aynı karakter,
 // başka zırhla" üretilip aynı iskelete bağlanan model). Kask/eldiven/çizmede deriye bağlı model gövdenin üstüne giyilir.
 
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using Godot;
 using Mmo.Net.Proto;
@@ -176,6 +177,13 @@ public partial class CharacterView
     void ApplyGear()
     {
         if (_sockets == null) return;
+        MeshVeri.Basla();
+        try { GiyimiTak(); }
+        finally { MeshVeri.Bitir(); }
+    }
+
+    void GiyimiTak()
+    {
         // Değişen yuvaları sök.
         foreach (var slot in new List<EquipSlot>(_gear.Keys))
         {
@@ -263,8 +271,11 @@ public partial class CharacterView
                 var asil = cm.GetMeta(AsilMeta).As<ArrayMesh>();
                 var (diz, bilek) = cizme.Konc[i];
                 var ab = bilek - diz;
-                cm.Mesh = !uzunEtek ? asil : UcgenEle(asil, (arr, verts) =>
-                    System.Array.ConvertAll(verts, v => (v - diz).Dot(ab) / ab.LengthSquared() < EtekKonc));
+                if (!uzunEtek) { cm.Mesh = asil; continue; }
+                if (!KoncCache.TryGetValue(asil.GetInstanceId(), out var kisa))
+                    KoncCache[asil.GetInstanceId()] = kisa = UcgenEle(asil, (arr, verts) =>
+                        System.Array.ConvertAll(verts, v => (v - diz).Dot(ab) / ab.LengthSquared() < EtekKonc));
+                cm.Mesh = kisa;
             }
         // Ödünç kask başın tamamıdır (yüzüyle birlikte): karakterin kendi başı çizilmez, boynu kalır.
         bool oduncBas = kask != null && kask.Odunc != 0 && kask.Bas == null;
@@ -350,7 +361,9 @@ public partial class CharacterView
 
     bool Kapali(EquipSlot slot) => _gear.TryGetValue(slot, out var p) && p.Ortuler.Count > 0;
 
-    static readonly Dictionary<string, ArrayMesh> OrtuCache = new Dictionary<string, ArrayMesh>();
+    /// Uzun cübbe altında üst yarısı kesilmiş çizme koncu.
+    static readonly ConcurrentDictionary<ulong, ArrayMesh> KoncCache = new();
+    static readonly ConcurrentDictionary<string, ArrayMesh> OrtuCache = new();
 
     /// Ödünç eldiven ve çizmenin başladığı yer (Ortu.T): eldiven önkolun, çizme baldırın alt yarısını kaplar.
     const float OduncEldiven = 0.6f;
@@ -367,7 +380,7 @@ public partial class CharacterView
         string zirh = "zirh" + model.Substring(ek);
         var scene = LoadGear(zirh);
         if (scene == null) return;
-        var deneme = scene.Instantiate<Node3D>();
+        var deneme = MeshVeri.Kopya(scene);
         var skinned = new List<MeshInstance3D>();
         CollectSkinned(deneme, skinned);
         bool tam = skinned.Count > 0;
@@ -437,7 +450,7 @@ public partial class CharacterView
         o.Boy <= 0 || o.T >= 1 || boy <= 1e-5f ? o.T : Mathf.Min(o.T * o.Boy / boy + OduncBinme, 1f);
     const float OduncBinme = 0.06f;
 
-    static readonly Dictionary<(ulong, string), Vector3?> HalkaCache = new Dictionary<(ulong, string), Vector3?>();
+    static readonly ConcurrentDictionary<(ulong, string), Vector3?> HalkaCache = new();
 
     /// Bileğin (el ya da ayak) ortasının kemik eksenine göre yeri: modellerin uzuvları kemiğe birkaç cm kayık oturur.
     Vector3? BilekKaymasi(ArrayMesh mesh, Skin skin, string ust, string alt)
@@ -451,7 +464,7 @@ public partial class CharacterView
             var (x, y, z) = (new List<float>(), new List<float>(), new List<float>());
             for (int s = 0; s < mesh.GetSurfaceCount(); s++)
             {
-                var arr = mesh.SurfaceGetArrays(s);
+                var arr = MeshVeri.Al(mesh, s);
                 var verts = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
                 var kemik = EnAgirKemik(arr, verts.Length);
                 if (kemik == null) continue;
@@ -510,8 +523,8 @@ public partial class CharacterView
     /// Bilekten aşağıda sınır ayağın boyu kadardır (ötesi etek ucu kırıntısı).
     const float AyakUzaklik = 0.75f;
 
-    static readonly Dictionary<ulong, ArrayMesh> MigfersizCache = new Dictionary<ulong, ArrayMesh>();
-    static readonly Dictionary<(ulong, bool), bool> GevsekCache = new Dictionary<(ulong, bool), bool>();
+    static readonly ConcurrentDictionary<ulong, ArrayMesh> MigfersizCache = new();
+    static readonly ConcurrentDictionary<(ulong, bool), bool> GevsekCache = new();
 
     /// Zırhın önkolu (kol) ya da baldırı bol kumaş mı: uzvun örtülecek ucundaki köşelerin belirgin bölümü eksenden uzak.
     /// Böyle zırhta yen/etek ortasından kesilmez, yalnız el ya da ayak değişir.
@@ -523,7 +536,7 @@ public partial class CharacterView
         int say = 0, uzakta = 0;
         for (int s = 0; s < asil.GetSurfaceCount(); s++)
         {
-            var arr = asil.SurfaceGetArrays(s);
+            var arr = MeshVeri.Al(asil, s);
             var verts = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
             var kemik = EnAgirKemik(arr, verts.Length);
             if (kemik == null) continue;
@@ -586,7 +599,7 @@ public partial class CharacterView
         return sonuc;
     }
 
-    static readonly Dictionary<(ulong, int), ArrayMesh> OduncCache = new Dictionary<(ulong, int), ArrayMesh>();
+    static readonly ConcurrentDictionary<(ulong, int), ArrayMesh> OduncCache = new();
 
     /// Mesh'in, hiçbir üçgenin kullanmadığı köşeleri atılmış kopyası (tam zırhın bütün köşeleri boşuna işlenmesin).
     static ArrayMesh Sikistir(ArrayMesh orig)
@@ -595,7 +608,7 @@ public partial class CharacterView
         var mesh = new ArrayMesh();
         for (int s = 0; s < orig.GetSurfaceCount(); s++)
         {
-            var arr = orig.SurfaceGetArrays(s);
+            var arr = MeshVeri.Al(orig, s);
             var idx = arr[(int)Mesh.ArrayType.Index].AsInt32Array();
             int n = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array().Length;
             if (idx.Length == 0 || n == 0) return orig;
@@ -628,7 +641,7 @@ public partial class CharacterView
                 }
             }
             var flags = (Mesh.ArrayFormat)((long)orig.SurfaceGetFormat(s) & (long)Mesh.ArrayFormat.FlagUse8BoneWeights);
-            mesh.AddSurfaceFromArrays(orig.SurfaceGetPrimitiveType(s), arr, null, null, flags);
+            MeshVeri.Ekle(mesh, orig.SurfaceGetPrimitiveType(s), arr, null, null, flags);
             mesh.SurfaceSetMaterial(s, orig.SurfaceGetMaterial(s));
         }
         return mesh;
@@ -690,7 +703,7 @@ public partial class CharacterView
         mesh.BlendShapeMode = orig.BlendShapeMode;
         for (int s = 0; s < orig.GetSurfaceCount(); s++)
         {
-            var arr = orig.SurfaceGetArrays(s);
+            var arr = MeshVeri.Al(orig, s);
             var verts = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
             var iv = arr[(int)Mesh.ArrayType.Index];
             if (iv.VariantType == Variant.Type.PackedInt32Array && verts.Length > 0)
@@ -707,9 +720,9 @@ public partial class CharacterView
                 arr[(int)Mesh.ArrayType.Index] = kept.ToArray();
             }
             var shapes = new Godot.Collections.Array<Godot.Collections.Array>();
-            foreach (var sh in orig.SurfaceGetBlendShapeArrays(s)) shapes.Add(sh);
+            if (orig.GetBlendShapeCount() > 0) foreach (var sh in MeshVeri.AnaIs(() => orig.SurfaceGetBlendShapeArrays(s))) shapes.Add(sh);
             var flags = (Mesh.ArrayFormat)((long)orig.SurfaceGetFormat(s) & (long)Mesh.ArrayFormat.FlagUse8BoneWeights);
-            mesh.AddSurfaceFromArrays(orig.SurfaceGetPrimitiveType(s), arr, shapes, null, flags);
+            MeshVeri.Ekle(mesh, orig.SurfaceGetPrimitiveType(s), arr, shapes, null, flags);
             mesh.SurfaceSetMaterial(s, orig.SurfaceGetMaterial(s));
         }
         return mesh;
@@ -717,7 +730,7 @@ public partial class CharacterView
 
     /// Uzun cübbe altında çizmenin göründüğü yer: baldırın bu oranından (0 = diz, 1 = bilek) aşağısı.
     const float EtekKonc = 0.55f;
-    static readonly Dictionary<ulong, bool> EtekCache = new Dictionary<ulong, bool>();
+    static readonly ConcurrentDictionary<ulong, bool> EtekCache = new();
 
     /// Tam zırh diz altına inen cübbe mi: bacağın dışında kalan etek köşelerinden (kalça ya da uyluk kemiğine bağlı) yeterince
     /// çoğu dizin belirgin altında. Yalnız ortadan sarkan önlük (iki bacağın arası) sayılmaz.
@@ -745,7 +758,7 @@ public partial class CharacterView
         if (baldir.LengthSquared() > 1e-10f)
             for (int s = 0; s < asil.GetSurfaceCount(); s++)
             {
-                var arr = asil.SurfaceGetArrays(s);
+                var arr = MeshVeri.Al(asil, s);
                 var verts = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
                 var bo = arr[(int)Mesh.ArrayType.Bones].AsInt32Array();
                 var w = arr[(int)Mesh.ArrayType.Weights].AsFloat32Array();
@@ -782,7 +795,7 @@ public partial class CharacterView
             if (src.Mesh == null) continue;
             var nodeXf = xf * RelativeTo(src, root);
             for (int si = 0; si < src.Mesh.GetSurfaceCount(); si++)
-                foreach (var v in src.Mesh.SurfaceGetArrays(si)[(int)Mesh.ArrayType.Vertex].AsVector3Array())
+                foreach (var v in MeshVeri.Al(src.Mesh, si)[(int)Mesh.ArrayType.Vertex].AsVector3Array())
                 {
                     var p = nodeXf * v - altEklem;
                     var q = new Vector3(p.Dot(yon), p.Dot(e1), p.Dot(e2));
@@ -866,7 +879,7 @@ public partial class CharacterView
     int _bodyTrim = -1;
     string _bodyOrtu = "";
     readonly Dictionary<MeshInstance3D, ArrayMesh> _bodyOrig = new Dictionary<MeshInstance3D, ArrayMesh>();
-    static readonly Dictionary<(ulong, int), ArrayMesh> TrimCache = new Dictionary<(ulong, int), ArrayMesh>();
+    static readonly ConcurrentDictionary<(ulong, int), ArrayMesh> TrimCache = new();
 
     /// Gövde mesh'inin, köşesi en çok "tutulan" kemiklere (baş/boyun, eller, ayaklar) bağlı üçgenlerinden oluşan kopyası.
     /// cut: tersi, bu bölgelere değen üçgenler atılır (tam zırhtan miğfer/eldiven/çizme kesmek; baş bölgesine boyun
@@ -893,7 +906,7 @@ public partial class CharacterView
         mesh.BlendShapeMode = orig.BlendShapeMode;
         for (int s = 0; s < orig.GetSurfaceCount(); s++)
         {
-            var arr = orig.SurfaceGetArrays(s);
+            var arr = MeshVeri.Al(orig, s);
             var verts = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
             var bv = arr[(int)Mesh.ArrayType.Bones];
             var wv = arr[(int)Mesh.ArrayType.Weights];
@@ -931,9 +944,9 @@ public partial class CharacterView
             if (kept.Count == 0) { kept.Add(0); kept.Add(0); kept.Add(0); }   // yüzey sırası (malzemeler) bozulmasın
             arr[(int)Mesh.ArrayType.Index] = kept.ToArray();
             var shapes = new Godot.Collections.Array<Godot.Collections.Array>();
-            foreach (var sh in orig.SurfaceGetBlendShapeArrays(s)) shapes.Add(sh);
+            if (orig.GetBlendShapeCount() > 0) foreach (var sh in MeshVeri.AnaIs(() => orig.SurfaceGetBlendShapeArrays(s))) shapes.Add(sh);
             var flags = (Mesh.ArrayFormat)((long)orig.SurfaceGetFormat(s) & (long)Mesh.ArrayFormat.FlagUse8BoneWeights);
-            mesh.AddSurfaceFromArrays(orig.SurfaceGetPrimitiveType(s), arr, shapes, null, flags);
+            MeshVeri.Ekle(mesh, orig.SurfaceGetPrimitiveType(s), arr, shapes, null, flags);
             mesh.SurfaceSetMaterial(s, orig.SurfaceGetMaterial(s));
         }
         TrimCache[key] = mesh;
@@ -958,7 +971,7 @@ public partial class CharacterView
 
     void AttachGear(EquipSlot slot, string model, PackedScene scene, GearPiece piece)
     {
-        var inst = scene.Instantiate<Node3D>();
+        var inst = MeshVeri.Kopya(scene);
         // Deriye bağlı model (tam zırh, giyilen kask/eldiven/çizme): mesh'ler karakterin iskeletine bağlanır.
         var skinned = new List<MeshInstance3D>();
         CollectSkinned(inst, skinned);
@@ -1001,14 +1014,23 @@ public partial class CharacterView
                 if (socks.Count == 2 && i == 0) local = new Transform3D(Basis.Identity.Scaled(new Vector3(-1, 1, 1)), Vector3.Zero) * local;
                 var xf = socks[i].Mesh * local;
                 var chain = socks[i].Chain;
-                System.Func<Vector3, Vector3> kaydir = null;
-                if (KapaliUzuv.Contains(model) && chain.Count >= 2)
+                bool kapali = KapaliUzuv.Contains(model) && chain.Count >= 2;
+                var anahtar = (scene.GetInstanceId(), _gearBody.Mesh.GetInstanceId(), slot, i);
+                if (!ZincirCache.TryGetValue(anahtar, out var bagli))
                 {
-                    var yon = (xf.Basis * (slot == EquipSlot.EquipGloves ? Vector3.Left : Vector3.Up)).Normalized();
-                    (kaydir, float t) = OturtUzva(inst, xf, yon, socks[i].Mesh.Basis.X.Length(), chain);
-                    piece.Ortuler.Add(new Ortu(Norm(chain[0].bone), Norm(chain[1].bone), chain.Count > 2 ? Norm(chain[2].bone) : "", t));
+                    System.Func<Vector3, Vector3> kaydir = null;
+                    float yer = 1f;
+                    if (kapali)
+                    {
+                        var yon = (xf.Basis * (slot == EquipSlot.EquipGloves ? Vector3.Left : Vector3.Up)).Normalized();
+                        (kaydir, yer) = OturtUzva(inst, xf, yon, socks[i].Mesh.Basis.X.Length(), chain);
+                    }
+                    var (orgu, deri) = SkinToChain(inst, xf, chain, kaydir);
+                    ZincirCache[anahtar] = bagli = (orgu, deri, yer, kaydir != null);
                 }
-                var mi = SkinToChain(inst, xf, chain, kaydir);
+                if (kapali) piece.Ortuler.Add(new Ortu(Norm(chain[0].bone), Norm(chain[1].bone), chain.Count > 2 ? Norm(chain[2].bone) : "", bagli.t));
+                // Deri kopyadır: iri gövdeye göre yerinde genişletilir (CusseUygula).
+                var mi = bagli.orgu == null ? null : new MeshInstance3D { Mesh = bagli.orgu, Skin = (Skin)bagli.deri.Duplicate() };
                 if (mi == null) continue;
                 mi.Name = "Giyim_" + slot + (i > 0 ? "_" + i : "");
                 _gearSkel.AddChild(mi);
@@ -1019,7 +1041,7 @@ public partial class CharacterView
                 mi.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
                 mi.SetMeta(UstuneMeta, true);
                 piece.Nodes.Add(mi);
-                if (kaydir != null && slot == EquipSlot.EquipBoots) piece.Konc.Add((chain[0].a, chain[1].a));
+                if (bagli.oturdu && slot == EquipSlot.EquipBoots) piece.Konc.Add((chain[0].a, chain[1].a));
             }
             inst.QueueFree();
             return;
@@ -1027,7 +1049,7 @@ public partial class CharacterView
         for (int i = 0; i < socks.Count; i++)
         {
             var s = socks[i];
-            var node = i == 0 ? inst : scene.Instantiate<Node3D>();
+            var node = i == 0 ? inst : MeshVeri.Kopya(scene);
             var att = new BoneAttachment3D { Name = "Giyim_" + slot + (i > 0 ? "_" + i : ""), BoneName = s.Bone };
             _gearSkel.AddChild(att);
             // Çiftlerde ilk soket sol taraftır: model aynalanır (sağ el/ayak için yapılmış model sola da uysun).
@@ -1044,6 +1066,10 @@ public partial class CharacterView
         }
     }
 
+    /// Zincire bağlanmış örgü ve derisi (SkinToChain): (model, gövde, yuva, taraf) başına bir kez hesaplanır.
+    /// t: kapalı eldiven/çizmenin üst kemikte başladığı yer; oturdu: koncu uzva kaydırıldı mı (OturtUzva).
+    static readonly ConcurrentDictionary<(ulong, ulong, EquipSlot, int), (ArrayMesh orgu, Skin deri, float t, bool oturdu)> ZincirCache = new();
+
     static void CollectSkinned(Node n, List<MeshInstance3D> list)
     {
         if (n is MeshInstance3D mi && mi.Skin != null) list.Add(mi);
@@ -1052,7 +1078,7 @@ public partial class CharacterView
 
     /// Statik giyim modelini gövde mesh'inin uzayına (xf) koyar ve her köşeyi zincirdeki en yakın iki kemiğe bağlar
     /// (kemik parçasına uzaklığın 4. kuvvetiyle ters orantılı ağırlık). Aynalı (sol) yerleşimde üçgenler ters çevrilir.
-    static MeshInstance3D SkinToChain(Node3D root, Transform3D xf, List<(string bone, Transform3D bind, Vector3 a, Vector3 b)> chain,
+    static (ArrayMesh orgu, Skin deri) SkinToChain(Node3D root, Transform3D xf, List<(string bone, Transform3D bind, Vector3 a, Vector3 b)> chain,
         System.Func<Vector3, Vector3> kaydir = null)
     {
         var seg = new List<(Vector3 a, Vector3 b)>();
@@ -1065,7 +1091,7 @@ public partial class CharacterView
             var nodeXf = xf * RelativeTo(src, root);
             for (int si = 0; si < src.Mesh.GetSurfaceCount(); si++)
             {
-                var arr = src.Mesh.SurfaceGetArrays(si);
+                var arr = MeshVeri.Al(src.Mesh, si);
                 var v = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
                 var nVar = arr[(int)Mesh.ArrayType.Normal];
                 var nrm = nVar.VariantType == Variant.Type.PackedVector3Array ? nVar.AsVector3Array() : null;
@@ -1118,15 +1144,15 @@ public partial class CharacterView
                         arr[(int)Mesh.ArrayType.Index] = idx;
                     }
                 }
-                outMesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr);
+                MeshVeri.Ekle(outMesh, Mesh.PrimitiveType.Triangles, arr);
                 var mat = src.GetActiveMaterial(si);
                 if (mat != null) outMesh.SurfaceSetMaterial(outMesh.GetSurfaceCount() - 1, mat);
             }
         }
-        if (outMesh.GetSurfaceCount() == 0) return null;
+        if (outMesh.GetSurfaceCount() == 0) return (null, null);
         var skin = new Skin();
         foreach (var c in chain) skin.AddNamedBind(c.bone, c.bind);
-        return new MeshInstance3D { Mesh = outMesh, Skin = skin };
+        return (outMesh, skin);
     }
 
     /// n'nin root'a göre dönüşümü (root dahil değil).
@@ -1180,6 +1206,9 @@ public partial class CharacterView
 
     static string Norm(string s) => s.ToLowerInvariant().Replace("mixamorig:", "").Replace(" ", "");
 
+    /// Aynı gövdeli her karakterin soketleri aynıdır: gövde bir kez ölçülür.
+    static readonly ConcurrentDictionary<ulong, Dictionary<string, List<GearSocket>>> SoketCache = new();
+
     /// Gövde mesh'lerinden kemik kutularını çıkarıp soketleri hesaplar. Ölçülemezse boş sözlük.
     Dictionary<string, List<GearSocket>> MeasureSockets()
     {
@@ -1196,6 +1225,13 @@ public partial class CharacterView
         }
         if (body == null || body.Skin == null) return result;
         _gearBody = body;
+        ulong govde = body.Mesh.GetInstanceId();
+        return SoketCache.TryGetValue(govde, out var hazir) ? hazir : SoketCache[govde] = SoketleriOlc(body);
+    }
+
+    Dictionary<string, List<GearSocket>> SoketleriOlc(MeshInstance3D body)
+    {
+        var result = new Dictionary<string, List<GearSocket>>();
         var skin = body.Skin;
         var bindOf = new Dictionary<string, (int bind, Transform3D pose)>();
         for (int i = 0; i < skin.GetBindCount(); i++)
@@ -1231,7 +1267,7 @@ public partial class CharacterView
         float minY = float.MaxValue, maxY = float.MinValue;
         for (int s = 0; s < body.Mesh.GetSurfaceCount(); s++)
         {
-            var arr = body.Mesh.SurfaceGetArrays(s);
+            var arr = MeshVeri.Al(body.Mesh, s);
             var verts = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
             var bv = arr[(int)Mesh.ArrayType.Bones];
             var wv = arr[(int)Mesh.ArrayType.Weights];
@@ -1397,6 +1433,27 @@ public partial class CharacterView
         if (scene != null) AttachGear(slot, model, scene, piece);
         else OduncTak(slot, model, piece); // modelsiz parça tam zırhın bölgesidir
         ApplyGearVisibility();
+    }
+
+    /// Geliştirici aracı: bütün parçaları oyundaki gibi (SetGear) tek seferde takar.
+    public void DevGiydir(params (EquipSlot slot, string model)[] parcalar)
+    {
+        if (_sockets == null) return;
+        MeshVeri.Basla();
+        try
+        {
+            foreach (var (slot, model) in parcalar)
+            {
+                var piece = new GearPiece { ItemId = "dev_" + slot, Model = model };
+                _gear[slot] = piece;
+                _gearWant[slot] = (piece.ItemId, 0);
+                var scene = LoadGear(model);
+                if (scene != null) AttachGear(slot, model, scene, piece);
+                else OduncTak(slot, model, piece);
+            }
+            ApplyGearVisibility();
+        }
+        finally { MeshVeri.Bitir(); }
     }
 
     /// Geliştirici aracı: yuvadaki parçanın çizdiği üçgen sayısı (0: karakterde görünmüyor).

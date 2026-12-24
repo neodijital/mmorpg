@@ -18,8 +18,8 @@ public static partial class ElementFx
     static readonly Color BuyuKesenRenk = new(0.5f, 0.55f, 1f);
 
     /// Efekti klibin vuruş anında başlayan (hedefe değmesi beklenmeyen) skill mi.
-    public static bool SkillAniVar(string id) => id is "yer_sarsintisi" or "kor_eden_toz" or "yarma" or "savas_narasi"
-        or "demir_irade" or "kalkan_durusu" or "golgeye_karis" or "geri_sicrama" or "nisanci_atisi" or "kacis_atisi"
+    public static bool SkillAniVar(string id) => CharacterView.DuelloEsi(id) is "yer_sarsintisi" or "kor_eden_toz" or "yarma" or "savas_narasi"
+        or "demir_irade" or "kalkan_durusu" or "golgeye_karis" or "nisanci_atisi"
         or "toplu_sifa" or "kutsal_alan" or "kutsama" or "koruma_duasi" or "isik_kalkani" or "arindirma" or "lanet"
         or "halsizlik" or "zirh_eritme" or "buyu_bozma";
 
@@ -29,7 +29,7 @@ public static partial class ElementFx
         var ayak = k.GlobalPosition;
         float r = sk.Radius > 0 ? sk.Radius : 3f;
         if (KutsalAni(parent, sk, k, boy, h, hboy)) return;
-        switch (sk.Id)
+        switch (CharacterView.DuelloEsi(sk.Id))
         {
             case "yer_sarsintisi": YerSarsintisi(parent, ayak, r); break;
             case "kor_eden_toz": if (h != null) TozBulutu(h, hboy); break;
@@ -38,7 +38,6 @@ public static partial class ElementFx
             case "demir_irade": DemirIrade(k, boy); break;
             case "kalkan_durusu": KalkanDurusu(k, boy); break;
             case "golgeye_karis": GolgeDumani(parent, ayak, boy); break;
-            case "geri_sicrama" or "kacis_atisi": Kalkis(parent, ayak); break;
             case "nisanci_atisi": if (h != null) Simge(h, hboy * 0.6f, 1.3f, 2, new Color(1f, 0.35f, 0.25f), 0.75f); break;
         }
     }
@@ -150,6 +149,11 @@ public static partial class ElementFx
         readonly MeshInstance3D _mi;
         readonly ShaderMaterial _m;
         readonly float _en, _omur;
+        const int AzamiNokta = 24;
+        readonly ArrayMesh _ag = new();
+        readonly Vector3[] _kose = new Vector3[AzamiNokta * 2], _yon = new Vector3[AzamiNokta * 2];
+        readonly Vector2[] _uv = new Vector2[AzamiNokta * 2], _uv2 = new Vector2[AzamiNokta * 2];
+        readonly Godot.Collections.Array _dizi = new();
 
         public IzSeridi(FxOmur o, float en, float omur, Color c, bool ates = false, float lif = 1f)
         {
@@ -160,7 +164,8 @@ public static partial class ElementFx
             _m.SetShaderParameter("renk", new Vector3(l.R, l.G, l.B));
             _m.SetShaderParameter("ates", ates ? 1f : 0f);
             _m.SetShaderParameter("lif", lif);
-            _mi = Cisim(null, _m);
+            _dizi.Resize((int)Mesh.ArrayType.Max);
+            _mi = Cisim(_ag, _m);
             _mi.TopLevel = true;
             _mi.ExtraCullMargin = en;
             o.AddChild(_mi);
@@ -171,15 +176,29 @@ public static partial class ElementFx
         public void Guncelle(Vector3 yer, float t, bool bitti = false)
         {
             if (!bitti && (_nokta.Count == 0 || _nokta[0].yer.DistanceSquaredTo(yer) > 0.0025f)) _nokta.Insert(0, (yer, t));
-            while (_nokta.Count > 0 && (t - _nokta[^1].an > _omur || _nokta.Count > 24)) _nokta.RemoveAt(_nokta.Count - 1);
+            while (_nokta.Count > 0 && (t - _nokta[^1].an > _omur || _nokta.Count > AzamiNokta)) _nokta.RemoveAt(_nokta.Count - 1);
             _mi.Visible = _nokta.Count >= 2;
             if (!_mi.Visible) return;
-            var y = new Vector3[_nokta.Count];
-            for (int i = 0; i < y.Length; i++) y[i] = _nokta[i].yer;
-            var st = new SurfaceTool();
-            st.Begin(Mesh.PrimitiveType.Triangles);
-            Serit(st, y, _en, 1f, true);
-            _mi.Mesh = st.Commit();
+            // Her kare kurulur: SurfaceTool yerine doğrudan diziler (motorla konuşma nokta başına değil, bir kez).
+            int n = _nokta.Count;
+            for (int s = 0; s < AzamiNokta; s++)
+            {
+                int i = Math.Min(s, n - 1);   // kalan köşeler son noktada üst üste: diziler yeniden ayrılmaz
+                float a = (float)i / (n - 1);
+                var yon = (_nokta[Math.Min(i + 1, n - 1)].yer - _nokta[Math.Max(i - 1, 0)].yer).Normalized();
+                int k = s * 2;
+                _kose[k] = _kose[k + 1] = _nokta[i].yer;
+                _yon[k] = _yon[k + 1] = yon;
+                _uv[k] = new Vector2(0, a);
+                _uv[k + 1] = new Vector2(1, a);
+                _uv2[k] = _uv2[k + 1] = new Vector2(_en * (1f - 0.8f * a), 1f - a);
+            }
+            _dizi[(int)Mesh.ArrayType.Vertex] = _kose;
+            _dizi[(int)Mesh.ArrayType.Normal] = _yon;
+            _dizi[(int)Mesh.ArrayType.TexUV] = _uv;
+            _dizi[(int)Mesh.ArrayType.TexUV2] = _uv2;
+            _ag.ClearSurfaces();
+            _ag.AddSurfaceFromArrays(Mesh.PrimitiveType.TriangleStrip, _dizi);
             _m.SetShaderParameter("guc", 1f - 0.8f * Mathf.Clamp((t - _nokta[0].an) / _omur, 0f, 1f));
         }
     }
@@ -380,11 +399,34 @@ public static partial class ElementFx
         p.Gravity = Vector3.Zero;
     }
 
-    /// Sıçrayışın kalktığı yerde toz (Geri Sıçrama, Kaçış Atışı).
+    /// Sıçrayışın kalktığı yerde toz (Atılım, Geri Sıçrama, Kaçış Atışı).
     public static void Kalkis(Node parent, Vector3 ayak)
     {
         var o = Kok(parent, ayak + Vector3.Up * 0.06f, 1f, "Kalkis");
         TozHalkasi(o, 0.3f, 14, 1f);
         Dalga(parent, ayak, 1.5f, TozRenk.Lightened(0.2f), 0.4f);
+    }
+
+    /// Atılmada (CharacterView.Atilma.cs) gövdenin arkasında kalan iz: Atılım silah renginde, Arkadan Vuruş gölge
+    /// moru, Geri Sıçrama ve Kaçış Atışı soluk rüzgâr. sure: kaymanın süresi.
+    public static void AtilmaIzi(Node3D govde, string kod, float boy, Color silah, float sure)
+    {
+        if (!Cizilsin(false, govde.GlobalPosition)) return;
+        var (c, en) = kod switch
+        {
+            "atilim" => (silah.S < 0.15f ? new Color(0.95f, 0.93f, 0.85f) : silah.Lightened(0.3f), 0.32f),
+            "arkadan_vurus" => (new Color(0.55f, 0.25f, 0.95f), 0.3f),
+            _ => (new Color(0.8f, 0.92f, 1f), 0.16f),
+        };
+        const float Omur = 0.28f;
+        var o = Kok(govde.GetParent(), govde.GlobalPosition, sure + Omur + 0.1f, "AtilmaIzi");
+        var iz = new[] { new IzSeridi(o, en, Omur, c), new IzSeridi(o, en * 0.7f, Omur, c) };
+        o.Tik = (n, t) =>
+        {
+            if (!GodotObject.IsInstanceValid(govde)) return;
+            bool bitti = t > sure;
+            for (int i = 0; i < 2; i++) iz[i].Guncelle(govde.GlobalPosition + Vector3.Up * boy * (i == 0 ? 0.6f : 0.28f), t, bitti);
+        };
+        if (kod != "arkadan_vurus") Kalkis(govde.GetParent(), govde.GlobalPosition);
     }
 }

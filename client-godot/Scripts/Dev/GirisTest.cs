@@ -19,10 +19,12 @@ public partial class DevAutomation
         }
 
         if (Settings.CihazAnahtari == "") throw new Exception("girişte cihaz anahtarı saklanmadı");
+        if (!GameDB.Ready) DunyaOnbellek.Yukle();   // oyuncuda açılışta yüklenir (yetenek listesi bundan)
         ui.Show(ui.CharacterCreate);
         foreach (var (sinif, irk) in new[] { (0, 0), (1, 1), (2, 0), (3, 1) })
         {
             ui.CharacterCreate.DevSec(sinif, irk);
+            if (sinif > 0) ui.CharacterCreate.DevYetenek(sinif);
             await Wait(0.7);
             await Shot($"olustur_{sinif}_{irk}");
         }

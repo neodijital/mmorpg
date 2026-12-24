@@ -6,13 +6,15 @@
 // değişmez). Sonuç kaynak örgü başına önbellekte tutulur: aynı modeli giyen her karakter aynı örgüyü kullanır.
 // Ten ölçüsü ikon aracındakiyle aynı (DevAutomation.ArmorIcons): ton 2-30°, doygunluk 0,16-0,85, parlaklık 0,28+.
 
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using Godot;
 
 public static class IncEldiven
 {
-    static readonly Dictionary<Mesh, Mesh> Cache = new();
-    static readonly Dictionary<Texture2D, Image> Images = new();
+    static readonly ConcurrentDictionary<Mesh, Mesh> Cache = new();
+    [System.ThreadStatic] static Dictionary<Texture2D, Image> _images;
+    static Dictionary<Texture2D, Image> Images => _images ??= new();
 
     /// Eldivenin rengi: neredeyse siyah, az parlak (ince deri).
     public static readonly StandardMaterial3D Malzeme = new()
@@ -35,13 +37,20 @@ public static class IncEldiven
         foreach (var c in n.GetChildren()) Uygula(c);
     }
 
+    /// Dokunun çözülmüş hâli; giydirme bitince bırakılır (her biri 4-5 MB, tutulursa görülen her zırhla bellek dolar).
     internal static Image ImageOf(Texture2D tex)
     {
         if (Images.TryGetValue(tex, out var img)) return img;
-        img = tex.GetImage();
+        img = MeshVeri.AnaIs(tex.GetImage);
         if (img != null && img.IsCompressed() && img.Decompress() != Error.Ok) img = null;
-        Images[tex] = img;
+        if (MeshVeri.Acik) Images[tex] = img;
         return img;
+    }
+
+    internal static void DokulariBirak()
+    {
+        foreach (var img in Images.Values) img?.Dispose();
+        Images.Clear();
     }
 
     internal static bool Ten(Image img, Vector2 u)
@@ -80,7 +89,7 @@ public static class IncEldiven
         int bareTotal = 0;
         for (int s = 0; s < n; s++)
         {
-            var arr = arrays[s] = am.SurfaceGetArrays(s);
+            var arr = arrays[s] = MeshVeri.Al(am, s);
             var verts = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
             var idxV = arr[(int)Mesh.ArrayType.Index];
             int[] idx = idxV.VariantType == Variant.Type.PackedInt32Array ? idxV.AsInt32Array() : null;
@@ -216,7 +225,7 @@ public static class IncEldiven
             if (idx.Length == 0) return;
             arr[(int)Mesh.ArrayType.Index] = idx;
             var flags = (Mesh.ArrayFormat)am.SurfaceGetFormat(s) & Mesh.ArrayFormat.FlagUse8BoneWeights;
-            res.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr, null, null, flags);
+            MeshVeri.Ekle(res, Mesh.PrimitiveType.Triangles, arr, null, null, flags);
             res.SurfaceSetMaterial(res.GetSurfaceCount() - 1, m);
         }
         for (int s = 0; s < n; s++) Add(arrays[s], keepIdx[s], am.SurfaceGetMaterial(s), s);

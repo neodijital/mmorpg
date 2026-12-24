@@ -76,7 +76,7 @@ public partial class MountWindow : GameWindow
                 with ? "Gönder" : "Çağır", () => Client.ToggleCompanion(with ? "" : id));
         }
         _info.Text = owned > 0
-            ? "Bineğe ve periye buradan ya da yetenek yuvasından (skill gibi) basarak binersin / çağırırsın. Peri yanındayken sandıklarını kendisi toplar. Süreli olanların kartına dokun: son aktif tarih ve saat yazar."
+            ? "Buradan ya da yetenek yuvasından binersin, periyi çağırırsın. Süreli olanın kartına dokununca bitiş saati yazar."
             : "Henüz bineğin yok. Binek mühürleri kutulardan (Gümüş, Altın Kutu) ve etkinlik ödüllerinden çıkar; Kâhya'nın ilk giriş ödülünde binek ve peri bir kez denenir.";
     }
 

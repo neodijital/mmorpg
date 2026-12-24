@@ -2,7 +2,7 @@
 //   Her skill gerçek oyun akışıyla (WorldView'a sahte WorldUpdate: casts, combat, areas, arrows) oynar; klip, efekt ve
 //   vuruş anı kare kare tek görüntüde yan yana durur. Animasyon ya da efekt değişince önce/sonra bakmak için.
 //   --sinif=savasci,cevik,okcu,buyucu,saglikci   --skill=kod1,kod2 ("vurus": normal saldırı, "olum", "darbe")
-//   --elf   --kamera=arka|yan|yakin   --anlar=0.1,0.2,...   --hedef=<canavar kodu>   --kos (koşarken kullanır)
+//   --elf   --kamera=arka|yan|yakin   --anlar=0.1,0.2,...   --hedef=<canavar kodu,...> ("darbe" ile yaratık saldırıları)   --kos (koşarken kullanır)
 
 using System;
 using System.Collections.Generic;
@@ -15,7 +15,7 @@ public partial class DevAutomation
 {
     async Task SeritTest()
     {
-        string siniflar = "savasci,cevik,okcu,buyucu,saglikci", skiller = null, kamera = "yan", hedefKod = "ork_savascisi";
+        string siniflar = "savasci,cevik,okcu,buyucu,saglikci", skiller = null, kamera = "yan", hedefler = "ork_savascisi";
         var anlar = new[] { 0.05f, 0.12f, 0.2f, 0.28f, 0.36f, 0.45f, 0.55f, 0.7f, 0.85f, 1.05f, 1.3f, 1.7f };
         var irk = Faction.First;
         bool kos = false;
@@ -24,7 +24,7 @@ public partial class DevAutomation
             if (a.StartsWith("--sinif=")) siniflar = a["--sinif=".Length..];
             else if (a.StartsWith("--skill=")) skiller = a["--skill=".Length..];
             else if (a.StartsWith("--kamera=")) kamera = a["--kamera=".Length..];
-            else if (a.StartsWith("--hedef=")) hedefKod = a["--hedef=".Length..];
+            else if (a.StartsWith("--hedef=")) hedefler = a["--hedef=".Length..];
             else if (a.StartsWith("--anlar=")) anlar = a["--anlar=".Length..].Split(',').Select(x => x.ToFloat()).ToArray();
             else if (a == "--elf") irk = Faction.Second;
             else if (a == "--kos") kos = true;
@@ -68,13 +68,18 @@ public partial class DevAutomation
                 if (sk.Class != cls || yay != (sk.WeaponKind == "yay") && cls == CharacterClass.ClassRogue && sk.WeaponKind != "") continue;
                 liste.Add(sk.Id);
             }
-            liste.Insert(0, "vurus"); liste.Add("darbe"); liste.Add("olum");
+            foreach (var sk in GameDB.Onizleme.Skills) if (sk.Id.StartsWith("duello_")) liste.Add(sk.Id);
+            liste.Insert(0, "vurus"); liste.Add("darbe"); liste.Add("olum"); if (skiller?.Contains("seviye") == true) liste.Add("seviye"); if (skiller?.Contains("ceset") == true) liste.Add("ceset");
+            foreach (var hedefKod in hedefler.Split(','))
             foreach (var kod in liste)
             {
                 if (skiller != null && !skiller.Split(',').Contains(kod)) continue;
                 var sk = GameDB.Skill(kod);
+                float atla = kod switch { "atilim" => 5.4f, "duello_atilis" => 5.6f, "arkadan_vurus" => 8.4f, "geri_sicrama" => -6f, "kacis_atisi" => -5f, "isinlanma" => 10f, _ => 0f };   // sunucunun skillMove'u
                 bool uzak = yay || cls == CharacterClass.ClassMage && kod != "vurus" && kod != "donduran_dokunus" || sk != null && sk.Range > 4f;
                 bool dost = sk != null && (sk.Kind is "iyilestirme" or "guclendirme" or "diriltme" or "hareket");
+                if (kod == "darbe") uzak = ElementFx.YaratikAtis(hedefKod).tur != ElementFx.YaratikAtisi.Yok;
+                if (kod.StartsWith("duello_")) uzak = kod == "duello_atilis";
                 float d = uzak ? 7f : 1.9f;
                 uint ben = ++kimlik, o = ++kimlik;
                 Vec2 V(float x, float z) => new() { X = x, Z = z };
@@ -96,6 +101,7 @@ public partial class DevAutomation
 
                 // Kamera
                 float orta = hedefVar ? (dost ? 1.5f : d * 0.5f) : 0f;
+                if (atla < 0f || !hedefVar) orta = atla * 0.5f;
                 var yer = new Vector3(ox, WorldBuilder.GroundHeight(ox, oz), oz);
                 if (kamera == "arka")
                 {
@@ -105,6 +111,7 @@ public partial class DevAutomation
                 else
                 {
                     float uz = kamera == "yakin" ? 3.4f : Mathf.Max(5.2f, d * 1.05f);
+                    if (atla != 0f) uz = 12f;
                     if (sk != null && sk.Area is "yer" or "kendi_cevresi" && kamera != "yakin") uz = 7.5f;
                     cam.GlobalPosition = yer + new Vector3(kamera == "yakin" ? 0.9f : orta, uz * 0.26f + 0.9f, uz);
                     cam.LookAt(yer + new Vector3(kamera == "yakin" ? 0.3f : orta, 1.15f, 0));
@@ -119,6 +126,8 @@ public partial class DevAutomation
                 string sid = kod == "vurus" ? "" : kod;
                 float hx = ox + (hedefVar && !dost ? d : dost && hedefVar ? 3f : 0f);
                 if (kod == "olum") u.Hps.Add(new EntityHp { EntityId = ben, Hp = 0, MaxHp = 1000, Dead = true });
+                else if (kod == "seviye") { var e = Kisi(ben, ox, oz, 90); e.Level = 61; u.Spawns.Add(e); }
+                else if (kod == "ceset") u.Hps.Add(new EntityHp { EntityId = o, Hp = 0, MaxHp = 1000, Dead = true });
                 else if (kod == "darbe") u.Combat.Add(new CombatEvent { AttackerId = o, TargetId = ben, Amount = 120, Kind = CombatKind.Hit });
                 else
                 {
@@ -130,6 +139,7 @@ public partial class DevAutomation
                             float aci = Mathf.DegToRad((i - (n - 1) / 2f) * (n > 1 ? sk.FanAngle / (n - 1) : 0f));
                             u.Arrows.Add(new ArrowShot { CasterId = ben, SkillId = sid, From = V(ox, oz), To = V(ox + Mathf.Cos(aci) * 21, oz + Mathf.Sin(aci) * 21), TargetId = i == n / 2 ? o : 0 });
                         }
+                    if (atla != 0f) u.Moves.Add(new EntityMove { EntityId = ben, Position = V(ox + atla, oz), Yaw = kod == "arkadan_vurus" ? 270 : 90 });
                     if (sk == null || sk.Kind == "hasar") u.Combat.Add(new CombatEvent { AttackerId = ben, TargetId = o, SkillId = sid, Amount = 420, Kind = CombatKind.Hit });
                     else if (sk.Kind is "iyilestirme" or "diriltme") u.Combat.Add(new CombatEvent { AttackerId = ben, TargetId = hedefVar ? o : ben, SkillId = sid, Amount = 420, Kind = CombatKind.Heal });
                 }
@@ -139,10 +149,32 @@ public partial class DevAutomation
                 double vurus = kisi.View.VurusAni(sid);
                 Image sayfa = null;
                 int k = 0, sut = 4;
+                int kare = 0;
+                bool gitti = false;
                 while (k < anlar.Length)
                 {
+                    if (kod == "ceset" && !gitti && saat - bas >= 1.5)   // sunucu cesedi kaldırır, 1,5 sn sonra yenisi doğar
+                    {
+                        gitti = true;
+                        var c = new WorldUpdate { Tick = tick++ };
+                        c.Despawns.Add(o);
+                        dunya.DevGuncelle(c);
+                    }
+                    if (kod == "ceset" && gitti && saat - bas >= 3.0 && !dunya.TryGet(o, out _))
+                    {
+                        var c = new WorldUpdate { Tick = tick++ };
+                        c.Spawns.Add(new EntityInfo { EntityId = o, Kind = 3, Name = "", TypeId = hedefKod, Level = 40, Position = V(ox + d, oz), Yaw = 270, Hp = 1000, MaxHp = 1000 });
+                        dunya.DevGuncelle(c);
+                    }
+                    // Koşarken: 10 Hz konum paketleri (4,75 m/sn), kamera yanında gider.
+                    if (kos && kare++ % 6 == 0)
+                    {
+                        var m = new WorldUpdate { Tick = tick++ };
+                        m.Moves.Add(new EntityMove { EntityId = ben, Position = V(ox + kare / 60f * 4.75f, oz), Yaw = 90, Moving = true });
+                        dunya.DevGuncelle(m);
+                    }
+                    if (kos) cam.GlobalPosition = kisi.GlobalPosition + new Vector3(0.4f, 1.6f, 4.2f);
                     bool al = saat - bas >= anlar[k] - 0.009;
-                    if (kos) kisi.View.Position += Vector3.Zero;
                     RenderingServer.RenderLoopEnabled = al;
                     if (al)
                     {
@@ -157,7 +189,7 @@ public partial class DevAutomation
                     }
                     await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
                 }
-                string dosya = $"{_out}/{sinif}_{(irk == Faction.Second ? "elf" : "insan")}_{kod}_{kamera}.jpg";
+                string dosya = $"{_out}/{(kod is "darbe" or "ceset" && hedefKod != "ork_savascisi" ? hedefKod.Replace('_', '-') : sinif)}_{(irk == Faction.Second ? "elf" : "insan")}_{kod}_{kamera}.jpg";
                 sayfa.SaveJpg(dosya, 0.88f);
                 GD.Print($"[OTO-TEST] şerit {sinif}/{kod}: vuruş anı {(vurus > 0 ? vurus - bas : 0):0.00} sn, klip {sk?.Anim} → {dosya}");
                 u = new WorldUpdate { Tick = tick++ };

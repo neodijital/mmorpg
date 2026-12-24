@@ -5,6 +5,7 @@
 // ekseninden dışarı açılır. Gövde ve giyilen bütün zırhlar aynı kemiklere bağlı olduğundan hepsi aynı oranda genişler, zırh
 // gövdeden ayrılmaz; animasyonlar olduğu gibi oynar. Baş büyümez (küçük kalan baş gövdeyi daha iri gösterir, kask da oturur).
 
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using Godot;
 using Mmo.Net.Proto;
@@ -38,7 +39,7 @@ public partial class CharacterView
 
     /// Kemik adı (Norm) → kemik uzayında genişletme. Savaşçı değilse null.
     Dictionary<string, Transform3D> _cusse;
-    static readonly Dictionary<(ulong skin, Faction irk), (Skin asil, Skin genis)> CusseSkin = new();
+    static readonly ConcurrentDictionary<(ulong skin, Faction irk), (Skin asil, Skin genis)> CusseSkin = new();
 
     bool Cusseli => !_builtIn && Class == CharacterClass.ClassWarrior && !DevCusseKapali;
 

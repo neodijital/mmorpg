@@ -181,14 +181,30 @@ public partial class WorldBuilder
         for (int i = 0; i < bekleyen.Count; i++)
         {
             var yol = bekleyen[i];
-            // Önceki dosyanın bağımlılığı olarak bu arada yüklenmiş olabilir.
-            if (ResourceLoader.HasCached(yol) || ResourceLoader.LoadThreadedRequest(yol) != Error.Ok) continue;
-            while (ResourceLoader.LoadThreadedGetStatus(yol) == ResourceLoader.ThreadLoadStatus.InProgress) await Kare();
-            if (ResourceLoader.LoadThreadedGetStatus(yol) == ResourceLoader.ThreadLoadStatus.Loaded)
-                tut.Add(ResourceLoader.LoadThreadedGet(yol));
+            if (await ArkadaOku(yol) is { } kaynak) tut.Add(kaynak);
             GameUI.Instance?.Yukleme.Ilerle(0.05f + 0.8f * (i + 1) / bekleyen.Count);
         }
         return tut;
+    }
+
+    static bool _okunuyor;
+
+    /// Bir dosyayı arka planda okur; dosyalar birer birer okunur (bkz. OnYukle). Bellekteyse ya da okunamazsa null.
+    public static async Task<Resource> ArkadaOku(string yol)
+    {
+        // Beklenen kare sahne ağacınındır: hiçbir düğümün silinmesi okumayı yarıda bırakamaz.
+        var agac = (SceneTree)Engine.GetMainLoop();
+        while (_okunuyor) await agac.ToSignal(agac, SceneTree.SignalName.ProcessFrame);
+        // Önceki dosyanın bağımlılığı olarak bu arada yüklenmiş olabilir.
+        if (ResourceLoader.HasCached(yol) || ResourceLoader.LoadThreadedRequest(yol) != Error.Ok) return null;
+        _okunuyor = true;
+        try
+        {
+            while (ResourceLoader.LoadThreadedGetStatus(yol) == ResourceLoader.ThreadLoadStatus.InProgress)
+                await agac.ToSignal(agac, SceneTree.SignalName.ProcessFrame);
+            return ResourceLoader.LoadThreadedGetStatus(yol) == ResourceLoader.ThreadLoadStatus.Loaded ? ResourceLoader.LoadThreadedGet(yol) : null;
+        }
+        finally { _okunuyor = false; }
     }
 
     void HaritalariSil()
