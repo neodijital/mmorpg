@@ -73,7 +73,9 @@ public partial class DevAutomation
         await Wait(0.3);
         Check(GraphicsQuality.Current == GraphicsQuality.Level.PilTasarrufu && gi.AkiciBasamak == 0, "kabul edince Düşük, koruma baştan");
 
-        // Düşük: hedef 30; ölçek 0,45'in altına inmez.
+        // Düşük, hedef 30 seçiliyken; ölçek 0,45'in altına inmez.
+        Settings.DusukFps = 30;
+        GraphicsQuality.Apply();
         await Oyna(12, () => 12);
         Check(Olcek() >= GraphicsQuality.EnAzOlcek - 0.001f && GraphicsQuality.AkiciHafif, "Düşük'te de hafifledi, ölçek sınırı korundu");
         Settings.DusukFps = 60;
@@ -82,7 +84,7 @@ public partial class DevAutomation
         Check(Engine.MaxFps == 60, "Düşük'te 60 FPS seçilebiliyor");
         await Oyna(10, () => 36);
         Check(Engine.MaxFps == 30, "Düşük'te 60 tutmayınca düzenli 30'a indi");
-        Settings.DusukFps = 30;
+        Settings.DusukFps = 60;
 
         Settings.IsinmaOto = false;
         await Wait(0.3);

@@ -172,12 +172,12 @@ public static class Settings
         set { Cfg.SetValue("grafik", "isinma_oto", value); Save(); }
     }
 
-    /// Düşük kademenin kare hızı: 30 (pil tasarrufu) ya da 60 (akıcı).
+    /// Düşük kademenin kare hızı: 60 (varsayılan; yetişemeyen telefonu Akici.cs 30'a indirir) ya da 30 (pil tasarrufu).
     public static int DusukFps
     {
         get
         {
-            var v = Cfg.GetValue("grafik", "dusuk_fps", 30);
+            var v = Cfg.GetValue("grafik", "dusuk_fps", 60);
             return v.VariantType == Variant.Type.Int && (int)v == 60 ? 60 : 30;
         }
         set { Cfg.SetValue("grafik", "dusuk_fps", value); Save(); }
