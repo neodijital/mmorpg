@@ -81,13 +81,13 @@ harita_gorevleri:
       - { kod: aurelia_bankaci, ad: "Ortak Banka", seviye: 1, npc: bankaci, odul: { xp: 130 },
           aciklama: "Kuzeydeki Bankacı Crassus'u ziyaret et. Bankaya koyduğunu hesabındaki üç karakter de görür." }
       - { kod: aurelia_agora, ad: "Agora Meydanı", seviye: 1, yer: agora, odul: { xp: 120 },
-          aciklama: "Şehrin güneyindeki pazar meydanı Agora'ya in. Oyuncuların tezgâhları burada durur; Menü → Pazar her yerden açılır." }
+          aciklama: "Şehrin ortasındaki pazar yerine, Agora Meydanı'na git. Oyuncuların tezgâhları burada durur; Menü → Pazar her yerden açılır." }
       - { kod: aurelia_tuccar, ad: "Tüccarın Dükkânı", seviye: 1, npc: tuccar, odul: { xp: 81, gold: 500 },
           aciklama: "Doğu kapısının yanındaki Tüccar Hermes'e uğra. İksir ve eşya buradan alınır, ganimet buraya satılır." }
       - { kod: aurelia_gecit, ad: "Geçit Taşı", seviye: 1, npc: gecit, odul: { xp: 150 },
           aciklama: "Şehrin geçit taşına dokun. Diğer haritalara buradan gidilir; her haritada bir geçit taşı vardır." }
   - kod: cayirlar
-    bolum: "Çayırlar"
+    bolum: "Agora"
     harita: cayirlar
     gorevler:
       - { kod: cayirlar_cayir_tavsani, ad: "Tavşan Avı", seviye: 2, canavar: cayir_tavsani, adet: 10, odul: { xp: 220 },

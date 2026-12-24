@@ -151,7 +151,7 @@ pazar:
   # x, z: meydanın ortası. genislik (doğu-batı) / derinlik (kuzey-güney) metre. aralik: yan yana iki
   # tezgâh arası, sira_arasi: iki sıra arası, yol: ortadan güney kapısına giden yolun genişliği.
   # Kalenin tam ortasındaki açık meydanda (vadi.json → meydan.cokgen); pazar o çokgenin içinde kalmalı.
-  alan: { ad: "Agora", x: 551, z: 457, genislik: 46, derinlik: 42, aralik: 5, sira_arasi: 8, yol: 10 }
+  alan: { ad: "Agora Meydanı", x: 551, z: 457, genislik: 46, derinlik: 42, aralik: 5, sira_arasi: 8, yol: 10 }
   # Bu artı ve üstündeki eşyalar (nadir ve unique eşyaların hepsi) pazara konunca ve satılınca Pazar sohbetinde duyurulur.
   duyuru_arti: 5
   # Tellal bu kadar saniyede bir meydandakilere seslenir (0 = susar).

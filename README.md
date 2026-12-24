@@ -69,7 +69,7 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   Ayrıntı: [client-godot/README.md](client-godot/README.md) bölüm 4.
 - **Harita görevleri (0.49.0):** günlük görevlerin yanında her haritanın tek seferlik görev zinciri
   (`gorevler.yaml → harita_gorevleri`): Aurelia turu (Kâhya, Tüccar, Demirci, Hazinedar, Bankacı, Agora, geçit taşı),
-  Çayırlar, Fısıldayan Orman, Sisli Bataklık, Kızıl Kanyon, Kül Dağları'nın dört kuşağı ve Savaş Ovası; toplam 95 görev.
+  Agora (eski adı Çayırlar), Fısıldayan Orman, Sisli Bataklık, Kızıl Kanyon, Kül Dağları'nın dört kuşağı ve Savaş Ovası; toplam 95 görev.
   Görevler bölüm içinde sırayla açılır, seviyesi yetmeyen görev kilitli görünür. Türleri: canavar kes, NPC'ye / pazar
   meydanına / geçit taşına git, haritaya var. Bitince ödül (XP, bazen biraz Gold) Kâhya'ya gitmeden hemen verilir.
   Görevlerin hepsini yapan oyuncu Kara Cam bölümünün sonunda 50. seviyeye ulaşır, sonrakiler ~57'ye taşır, 60 kasılır
@@ -648,6 +648,7 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
 - **Bulut gölgeleri (0.234.0, 24.12.2026, gece çalışması, yalnız istemci):** açık arazide 60-100 metrelik yumuşak bulut gölgeleri rüzgârla yavaşça geziyor, çayır tek düze durmuyor. Karakter, yaratık ve binalar kararmaz; koyuluk bölgeye göre (`Stil/bolge_paletleri.json` → `bulut`). Uzak dağların kayası daha az doku okur, dağın görünmeyen katmanları hesaplanmaz.
 - **Rastgele dokunuş denemesi (24.12.2026, gece çalışması, yalnız geliştirici aracı):** `--oto-test --rastgele-dokunus [--sure=60] [--tohum=N] [--isim=Yavuz]` görünen düğmelere, boş yerlere ve yazı kutularına rastgele basar; `--arayuz --dokun` bunu bütün pencerelerde tek tek yapar. Hata günlükte `ERROR:` satırıdır, üstündeki "dokunuş" satırı nedenini gösterir.
 - **Sade zemin (0.235.0, 0.236.0, 24.12.2026, yalnız istemci):** Oppo Reno 3 Pro'da Orta ve Yüksek kademede yakın zemin çizilmiyordu. PowerVR ve Adreno 620 ekran kartlı telefonlarda ve Oppo Reno 3 Pro modellerinde zemin, Çayırlar, şehir ve kale gölgelendiricileri `ZEMIN_SADE` tanımıyla derlenir (`Scripts/World/ZeminSade.cs`): kabartma dokuları, su yansıması ve lav plakaları çıkar. Öteki telefonlar aynı kalır. Deneme: `--sade-zemin`.
+- **Çayırlar'ın adı Agora oldu (24.12.2026, Yavuz, yalnız sunucu verisi):** haritanın ve görev bölümünün oyuncuya görünen adı Agora (`haritalar.yaml`, `gorevler.yaml`). Kod (`cayirlar`) ve id (1) aynı, kayıtlar etkilenmez; bu belgedeki ve koddaki "Çayırlar" aynı haritadır. Şehrin adı Aurelia kaldı; ortadaki pazar yerinin adı harita ile karışmasın diye "Agora"dan "Agora Meydanı"na döndü (`genel.yaml` → `pazar.alan.ad`).
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;
   `server/guncelleme/` klasöründe daha yeni bir APK varsa "Güncelle" der ve tarayıcıyla indirtir. APK depoda tutulmaz
   (GitHub 100 MB sınırı): PR main'e birleşince GitHub Actions APK'yı derleyip GitHub Releases'e ekler, sunucunun otomatik güncelleme betiği oradan kendisi indirir.
