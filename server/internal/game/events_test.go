@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"mmo/internal/gamedata"
 	"mmo/internal/pb"
 	"mmo/internal/session"
 	"mmo/internal/store"
@@ -332,5 +333,33 @@ func TestEventAcceptDuringDuel(t *testing.T) {
 	w.handleEventReply(p, &pb.EventReply{EventId: ev.cfg.Kod, Accept: true})
 	if p.event != ev {
 		t.Fatal("maç bitince davet hâlâ geçerliyse girebilmeli")
+	}
+}
+
+// Etkinlik son canavarla biter ve oyuncu aynı anda gönderilir: açmadığı sandıklar kendisine verilir; ana dünyadaki
+// sandığı ve başkasının sandığı yerinde kalır.
+func TestEventEndDeliversUnopenedChests(t *testing.T) {
+	w := testWorld()
+	w.setupEvents(time.Now())
+	ev := w.timedEvents[0]
+	a, _ := join(t, w, 1, "Ayse", 300, 300)
+	b, _ := join(t, w, 2, "Veli", 310, 300)
+	drop := func(p *Player, gold int64, items ...gamedata.ItemCount) {
+		w.dropChest(p, &Monster{Entity: Entity{X: p.X, Z: p.Z}}, gold, items)
+	}
+	drop(a, 7)
+	startEvent(t, w, ev, a, b)
+	drop(a, 50, gamedata.ItemCount{Item: "kucuk_can_iksiri", Count: 3})
+	drop(a, 20)
+	drop(b, 5)
+	gold, potions := a.gold, a.inv.Count("kucuk_can_iksiri")
+	// b etkinlik bitmeden çıktı: sandığı kendiliğinden verilmez, süresi dolunca kalkar.
+	w.teleport(b, w.data.Genel.Sehir.X, w.data.Genel.Sehir.Z)
+	w.finishEvent(ev, time.Now())
+	if a.gold != gold+70 || a.inv.Count("kucuk_can_iksiri") != potions+3 {
+		t.Fatalf("açılmayan sandıklar verilmeli: Gold +%d, iksir +%d", a.gold-gold, a.inv.Count("kucuk_can_iksiri")-potions)
+	}
+	if len(w.chests) != 2 {
+		t.Fatalf("ana dünyadaki ve başkasının sandığı kalmalı: %d", len(w.chests))
 	}
 }

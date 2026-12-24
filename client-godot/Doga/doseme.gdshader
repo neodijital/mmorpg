@@ -21,7 +21,15 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = texture(albedo_tex, UV).rgb * tint.rgb;
+	vec3 col = texture(albedo_tex, UV).rgb * tint.rgb;
+	// Tek düze durmasın: gelip geçilen yer aşınmış (sıcak, açık), kuytular nemli (soğuk, koyu), nemlinin derzlerinde yosun.
+	// Hesaplanan gürültü (doku okuması yok).
+	float g1 = vnoise(wpos.xz * 0.075), g2 = vnoise(wpos.xz * 0.31 + 17.0);
+	float leke = smoothstep(0.28, 0.68, g1 * 0.68 + g2 * 0.32);
+	float ara = 1.0 - smoothstep(0.03, 0.13, dot(col, vec3(0.333)));
+	col *= mix(vec3(0.76, 0.79, 0.82), vec3(1.14, 1.08, 1.00), leke);
+	col = mix(col, vec3(0.07, 0.10, 0.035), ara * (1.0 - leke) * 0.4);
+	ALBEDO = col;
 	ROUGHNESS = rough_base;
 	float kN = zemin_normal_yakin(wpos, CAMERA_POSITION_WORLD);
 	if (kN > 0.0) {
