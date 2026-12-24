@@ -17,7 +17,7 @@ public partial class CharacterSelectScreen : UiScreen
         AddChild(head);
         UiKit.Corner(head, 0f, 0f, new Vector2(50, 30), new Vector2(600, 150));
         UiKit.Title(head, "Karakterini Seç", UiTheme.FontTitle - 14).HorizontalAlignment = HorizontalAlignment.Left;
-        _account = UiKit.Label(head, "", UiTheme.FontSmall, UiTheme.TextDim);
+        _account = UiKit.Disli(UiKit.Label(head, "", UiTheme.FontSmall));
 
         _slots = new VBoxContainer();
         _slots.AddThemeConstantOverride("separation", 20);
