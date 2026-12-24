@@ -101,6 +101,8 @@ public partial class DevAutomation
         h.CloseSettings();
         await Wait(0.3);
         await Shot("hud_solak");
+        var konusma = h.Konusma.GetGlobalRect();
+        Emin(tam.Encloses(konusma) && !konusma.Intersects(h.SaldirDugmesi.GetGlobalRect()) && !konusma.Intersects(h.Joystick.DurusYeri), $"solak: konuşma kutusu tuşları örtmüyor {konusma}");
         orta = h.Joystick.DurusAlani.GetCenter() + new Vector2(-250, 80);
         Touch(1, Pencere(orta), true);
         await Wait(0.1);

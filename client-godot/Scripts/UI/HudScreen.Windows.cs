@@ -82,7 +82,8 @@ public partial class HudScreen
         UpdateMenuDot();
         if (_gameMenu.Visible) _gameMenu.Refresh();
         // Girişte bir kez: alınacak ödül varsa hatırlat.
-        if (_rewardHinted) return;
+        // İlk seviyede görev takipçisi zaten Kâhya'yı gösterir; bildirim açılış anlatımının üstüne çıkardı.
+        if (_rewardHinted || Client.Me is not { Level: > 1 }) return;
         _rewardHinted = true;
         bool questReady = false;
         foreach (var q in st.Quests) if (!q.Claimed && q.Have >= q.Need) questReady = true;

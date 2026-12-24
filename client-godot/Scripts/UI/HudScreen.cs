@@ -429,6 +429,23 @@ public partial class HudScreen : UiScreen
         Konusma.OffsetRight = CombatLog.OffsetRight = CombatLog.OffsetLeft + Mathf.Clamp(bos, 240, LogW);
     }
 
+    /// Hikâyenin konuşma kutusu sohbetin üstünde açılır: sohbet taşınınca (solak düzeni) onunla gider, skill tuşlarını örtmez.
+    void KonusmaYeri()
+    {
+        const float en = ChatW + 10 + LogW;
+        float x = 20, alt = -ChatBottom;
+        if (_gSohbet.Ozel)
+        {
+            var s = _gSohbet.Yer();
+            x = Mathf.Clamp(s.GetCenter().X > Size.X / 2 ? s.End.X - en : s.Position.X, 20, Mathf.Max(20, Size.X - en - 20));
+            alt = Mathf.Min(s.End.Y - Size.Y, -ChatBottom);
+        }
+        Konusma.OffsetLeft = x;
+        if (_gSohbet.Ozel || _gKayit.Ozel || _gBeceri.Ozel) Konusma.OffsetRight = x + en;
+        Konusma.OffsetBottom = alt;
+        Konusma.OffsetTop = alt - ChatH;
+    }
+
     // Sol üst oyuncu kutusu ve sol alt sohbet / dövüş kaydı ölçüleri.
     const float InfoW = 520, InfoH = 146;
     const float TopRightW = 4 * 108 + 3 * 14;
@@ -457,6 +474,7 @@ public partial class HudScreen : UiScreen
     void DuzenDegisti()
     {
         KayitGenisligi();
+        KonusmaYeri();
         var oyuncu = _gOyuncu.Yer();
         Ticker.OffsetLeft = oyuncu.Position.Y < EventTicker.H ? Mathf.Min(oyuncu.End.X + 16, Size.X * 0.5f) : 20 + InfoW + 16;
     }

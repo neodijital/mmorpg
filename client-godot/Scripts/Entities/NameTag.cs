@@ -51,7 +51,20 @@ public partial class NameTag : Node3D
         AdYenile();
     }
 
-    void AdYenile() => _ad?.Yenile(_isim != "" || _unvan != "" || _klan != "" || _simge != null);
+    /// Ad satırı gizlenir, konuşma balonu ve etkiler kalır (NpcPrompt: oyuncunun adı konuştuğu NPC'nin adını örtmesin).
+    public bool AdGizli
+    {
+        get => _adGizli;
+        set
+        {
+            if (_adGizli == value) return;
+            _adGizli = value;
+            AdYenile();
+        }
+    }
+    bool _adGizli;
+
+    void AdYenile() => _ad?.Yenile(!_adGizli && (_isim != "" || _unvan != "" || _klan != "" || _simge != null));
 
     /// Ad satırı bağlantı noktasında ortalı; altında unvan ya da klan varsa noktanın üstüne çıkar.
     void AdCiz(CanvasItem ci, float k)
