@@ -51,7 +51,12 @@ public partial class DevAutomation
         bool binek = durus == "binek";
         if (binek) duruslar = new (float, string, float)[] { (0, "", 0), (50, "", 0), (90, "", 0), (180, "", 0), (140, "", 0), (-50, "", 0) };
         else if (durus != "" && durus != "pencere")
-            duruslar = Array.ConvertAll(durus.Split(','), d => (25f, d.Split('@')[0], float.Parse(d.Split('@')[1], System.Globalization.CultureInfo.InvariantCulture)));
+            duruslar = Array.ConvertAll(durus.Split(','), d =>   // klip@saniye[:açı]
+            {
+                var p = d.Split('@', ':');
+                float S(int i) => float.Parse(p[i], System.Globalization.CultureInfo.InvariantCulture);
+                return (p.Length > 2 ? S(2) : 25f, p[0], S(1));
+            });
         float ara = binek ? 1.9f : 1.2f;
         foreach (var (sinif, ad, hepsiSet) in siniflar)
         {

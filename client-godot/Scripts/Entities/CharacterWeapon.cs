@@ -184,6 +184,9 @@ public partial class CharacterView
         { "hancer_cark", (0.17f, 1.0f, false) }, // silah_ekle.py, hançer varsayılanı
     };
 
+    /// Elde duruşu tanımlı bütün modeller (SilahTuruTest).
+    public static IEnumerable<string> SilahModelleri => WeaponFit.Keys;
+
     /// Model eşyanın rengine boyanır mı: yalnız eski "ozel_*" modeller (mavi kristalleri eşyanın rengine döner).
     /// Diğerleri Meshy'de kendi renkleriyle üretildi (kızıl, buz, pembe, mor...), dokuları olduğu gibi kalır.
     public static bool WeaponTinted(string model) => model != null && model.StartsWith("ozel_");
@@ -239,6 +242,16 @@ public partial class CharacterView
 
     /// Sol eldeki yayın tutma noktası çevresindeki dönüşü (radyan, model x ekseni).
     public static float YayDonus = Mathf.Pi / 2;
+
+    /// Yayın kabzası modelin orta çizgisinde değil (model, kutusunun ortasına göre durur): kabzanın x'i (boyun oranı) ve
+    /// kirişi öne bakan modeller (ters: 180° çevrilir). Yoksa yay avucun yanında havada duruyordu.
+    static readonly Dictionary<string, (float kabza, bool ters)> YayKabza = new Dictionary<string, (float, bool)>
+    {
+        { "yay_akrep", (0.15f, false) }, { "yay_avci", (0.11f, false) }, { "yay_cark", (0.03f, false) }, { "yay_dragonlord", (-0.13f, true) },
+        { "yay_egitim", (0.13f, false) }, { "yay_gece", (0.02f, false) }, { "yay_goksel", (-0.02f, false) }, { "yay_gulyabani", (0.04f, false) },
+        { "yay_gumus", (0.04f, false) }, { "yay_haydut", (0.04f, false) }, { "yay_kara_cam", (0.03f, false) }, { "yay_mithril", (0.04f, false) },
+        { "yay_runlu", (0.06f, false) }, { "yay_titan", (-0.29f, true) }, { "yay_valor", (-0.25f, true) }, { "yay_yildiz", (0.13f, false) },
+    };
 
     /// Elinde yay var mı (Okçu yolu): yakın dövüş ışıltısı almaz.
     public bool YayTutuyor => GameDB.IsBow(GameDB.Item(_weaponId));
@@ -696,7 +709,8 @@ public partial class CharacterView
         string kind = WeaponKind(model);
         float len = (KindLength.TryGetValue(kind, out var kl) ? _bodyH * kl : _fitLen) * fit.Item2;
         var axis = _fitAxis;
-        if (fit.Item3 && axis.Y < 0) axis = -axis;
+        // Savaşçı gürzü ve çekici kılıç gibi tutar (klipleri kılıç klipleri): başı yukarı bakınca önkolun içinde kayboluyordu.
+        if (fit.Item3 && axis.Y < 0 && Class != CharacterClass.ClassWarrior) axis = -axis;
         var y = axis * len;
         var x = _fitWide * len;
         var z = _fitWide.Cross(axis).Normalized() * len;
@@ -729,8 +743,11 @@ public partial class CharacterView
             // Yay: kılıç gibi yerleşince Longbow bekleme pozunda yatay kalıyor; tutma noktası çevresinde model x ekseninde
             // 90° döner, kollar yukarı-aşağı olur (--okcu ölçümü).
             if (solYay)
+            {
+                var (kabza, ters) = YayKabza.TryGetValue(model, out var yk) ? yk : (0f, false);
                 sol *= new Transform3D(Basis.Identity, new Vector3(0, fit.Item1, 0)) * new Transform3D(new Basis(Vector3.Right, YayDonus), Vector3.Zero)
-                    * new Transform3D(Basis.Identity, new Vector3(0, -fit.Item1, 0));
+                    * new Transform3D(ters ? new Basis(Vector3.Up, Mathf.Pi) : Basis.Identity, new Vector3(ters ? kabza : -kabza, -fit.Item1, 0));
+            }
             One(_leftBone, _leftBind, sol, "OzelSilahSol");
         }
         return true;
