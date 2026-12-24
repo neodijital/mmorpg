@@ -54,6 +54,8 @@ uniform float plaza_radius = 0.0;        // 0: meydan yok
 // Su birikintileri (bataklık).
 uniform float water_amount : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 water_color : source_color = vec3(0.07, 0.10, 0.07);
+uniform vec3 water_sky : source_color = vec3(0.50, 0.55, 0.52);     // suda yansıyan göğün rengi
+uniform vec3 water_algae : source_color = vec3(0.27, 0.31, 0.14);   // su mercimeği
 // > 0 ise su değil lav: renk kendi ışığıyla parlar (Kül Dağları) ve bölgenin soluk renginden etkilenmez.
 uniform float water_glow = 0.0;
 uniform float water_rough = 0.45;   // suyun pürüzlülüğü (0,8 üstünde güneşin sert parlaması görünmez)
@@ -69,6 +71,7 @@ struct ZeminOrnek {
 	float n_mid;
 	float m_kaya;    // 0..1: kaya dokusu
 	float m_su;      // 0..1: su ya da lav
+	float su_ic;     // 0..1: suyun kenarından (0) ortasına (1)
 	float m_yol;     // 0..1: yol şeridi ve iki yanındaki toprak/çakıl omzu (omuz en çok 0,9)
 	float m_meydan;  // 0..1: meydan
 	// Katman ağırlıkları, renkte karıştıkları sırayla (zemin.gdshader normalleri de aynı oranda karıştırır):
@@ -126,6 +129,7 @@ ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm) {
 	z.n_mid = nMid;
 	z.m_kaya = 0.0;
 	z.m_su = 0.0;
+	z.su_ic = 0.0;
 	z.m_yol = 0.0;
 	z.m_meydan = 0.0;
 	z.lava_ic = 0.0;
@@ -191,6 +195,8 @@ ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm) {
 	float lava = 0.0;
 	if (water_amount > 0.0) {
 		float w = nBig * 0.55 + nMid * 0.45 - clamp(wy, -2.5, 3.0) * 0.12;
+		// Suyun kıyısı girintili (~1,5 ve ~0,4 m): bulanık leke gibi durmasın. Sunucunun payı (suEsik) bu farkı karşılar.
+		if (water_glow <= 0.0) w += (vnoise(p * 0.7 + 2.0) * 0.65 + vnoise(p * 2.7) * 0.35 - 0.5) * 0.024;
 		// Lav (Kül Dağları): gürültü dokusu yerine hesapla üretilen pürüzsüz gürültü (vnoise; ~80, ~33 ve ~9 m). Doku 8 bit
 		// olduğu için lavın keskin kenarında basamaklar kare kare görünüyordu; bu alan kayan noktalı, basamaksız. Çukura
 		// az bağlı: göller vadiye/yola dizilmez. Nature.cs LavAlani aynısını hesaplar (lavın içine süs konmasın).
@@ -216,11 +222,12 @@ ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm) {
 		// Lavın kenarı dar ve net (soğumuş kabuk çizgisi); su kenarı eskisi gibi yumuşak.
 		// Lavda bant ekrandaki değişime göre (fwidth): küçük gölde gürültü tepesi yassı olduğundan sabit bant bütün gölü
 		// yarı saydam, bulanık bir lekeye çeviriyordu (21.12.2026). Böyle kenar her gölde 1-2 piksel net.
-		float bant = water_glow > 0.0 ? max(fwidth(w) * 1.5, 0.0015) : 0.05;
+		float bant = water_glow > 0.0 ? max(fwidth(w) * 1.5, 0.0015) : 0.014;
 		float mw = smoothstep(1.0 - water_amount, 1.0 - water_amount + bant, w);
 		float shore = smoothstep(1.0 - water_amount - (water_glow > 0.0 ? 0.03 : 0.07), 1.0 - water_amount, w);
 		z.m_su = mw;
 		if (water_glow <= 0.0) {
+			z.su_ic = smoothstep(1.0 - water_amount, 1.0 - water_amount + 0.10, w);
 			// Islak kıyı: suyun dışında geniş, dalgalı bir şerit; çukur (koyu) yerler daha ıslak.
 			float isl = smoothstep(1.0 - water_amount - 0.11, 1.0 - water_amount - 0.01, w - (luma(col) - 0.25) * 0.05);
 			z.islak = isl * (1.0 - z.m_kaya);

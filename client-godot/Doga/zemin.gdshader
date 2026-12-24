@@ -125,15 +125,29 @@ void fragment() {
 		SPECULAR = mix(SPECULAR, 0.15, z.islak);   // 0,5 alçak güneşte çamuru bembeyaz yakıyordu
 	}
 	if (z.m_su > 0.0 && water_glow <= 0.0) {
-		// Hafif kıpırtı: iki gürültünün eğimi (hesapla; doku okuması artmaz).
+		// Durgun bataklık suyu (hesapla; doku okuması artmaz): hafif kıpırtı, göğün rengi ve bulutları yüzeyde yansır
+		// (alçak bakışta çok, tepeden az), kıyıya yakın yerlerde yeşil su mercimeği yüzer.
 		float t = TIME * 0.35;
 		vec2 q1 = wpos * 0.9 + vec2(t, t * 0.6), q2 = wpos * 2.3 - vec2(t * 0.8, -t);
 		float o = vnoise(q1) + vnoise(q2) * 0.5;
 		vec2 e = vec2(vnoise(q1 + vec2(0.15, 0.0)) + vnoise(q2 + vec2(0.35, 0.0)) * 0.5 - o,
 		              vnoise(q1 + vec2(0.0, 0.15)) + vnoise(q2 + vec2(0.0, 0.35)) * 0.5 - o);
-		vec3 sN = normalize((VIEW_MATRIX * vec4(normalize(vec3(-e.x * 0.22, 1.0, -e.y * 0.22)), 0.0)).xyz);
+		vec3 sW = normalize(vec3(-e.x * 0.22, 1.0, -e.y * 0.22));
+		vec3 bak = normalize(vec3(wpos.x, wy, wpos.y) - CAMERA_POSITION_WORLD);
+		vec3 yan = reflect(bak, sW);
+		float bulut = smoothstep(0.35, 0.75, vnoise(yan.xz / max(yan.y, 0.12) * 1.3 + 7.0) * 0.7 + vnoise(yan.xz / max(yan.y, 0.12) * 3.7) * 0.3);
+		float fres = 0.10 + 0.75 * pow(1.0 - clamp(-dot(bak, sW), 0.0, 1.0), 3.0);
+		// Su mercimeği: iri adacıklar, kenarı ince taneli; kıyıda sık, ortada seyrek.
+		float tane = vnoise(wpos * 24.0) * 0.6 + vnoise(wpos * 11.0) * 0.4;
+		float ada = vnoise(wpos * 0.28 + 4.0) * 0.62 + vnoise(wpos * 1.1 + 9.0) * 0.26 + tane * 0.12;
+		float mer = smoothstep(0.60, 0.625, ada + (1.0 - z.su_ic) * 0.12) * z.m_su;
+		float ayna = z.m_su * (1.0 - mer);
+		ALBEDO = mix(ALBEDO, stil_renk(water_algae) * (0.45 + 1.0 * tane), mer * 0.92);
+		ALBEDO *= 1.0 - fres * ayna;
+		EMISSION += water_sky * (0.72 + 0.42 * bulut) * fres * ayna;
+		vec3 sN = normalize((VIEW_MATRIX * vec4(sW, 0.0)).xyz);
 		NORMAL = normalize(mix(NORMAL, sN, z.m_su));
-		ROUGHNESS = mix(ROUGHNESS, 0.42, z.m_su);
+		ROUGHNESS = mix(ROUGHNESS, mix(0.42, 0.9, mer), z.m_su);
 		SPECULAR = mix(SPECULAR, 0.13, z.m_su);   // daha parlağı alçak güneşte gölü bembeyaz yakıyor
 	}
 	if (z.lava > 0.0) {
