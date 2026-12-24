@@ -70,6 +70,20 @@ public partial class DevAutomation
             for (int i = 0; i < 100 && IsInstanceValid(m) && m.Hp >= m.MaxHp; i++) await Wait(0.05);
             await Wait(0.15);
             await Shot("dovus");
+            // Dolu parti (uydurma üyeler): biri ölmek üzere, biri ölü, biri kopuk, biri uzakta; skill'ler beklemede.
+            var parti = new PartyState { MaxMembers = 8, ShareRange = 40 };
+            var adlar = new[] { "Yavuz", "Boraçelikkalkan", "Selin", "Kürşat", "Gökçe", "Tolga", "İpek", "Mert" };
+            for (int i = 0; i < adlar.Length; i++)
+                parti.Members.Add(new PartyMember
+                {
+                    EntityId = i == 0 ? client.MyEntityId : 900000u + (uint)i, Name = adlar[i], Class = (CharacterClass)(i % 4 + 1), Level = 58 + i % 3,
+                    Leader = i == 1, Online = i != 6, Dead = i == 5, NextLoot = i == 3, MaxHp = 2000, Hp = i == 2 ? 380 : i == 5 ? 0 : 2000 - i * 170, MaxMp = 500, Mp = 500 - i * 50,
+                });
+            h.PartyFrame.Set(parti);
+            for (int i = 0; i < 4; i++) if (h.ActionBar[i].StartsWith("skill:")) { PlayerCombat.Instance.UseSkill(GameDB.Skill(h.ActionBar[i][6..])); await Wait(0.8); }
+            await Shot("dovus_parti");
+            Tasma(h, "dovus_parti");
+            h.PartyFrame.Set(null);
             for (int i = 0; i < 300 && IsInstanceValid(m) && !m.Dead; i++) await Wait(0.1);
             await Wait(1.0);
             await Shot("kesildi");
@@ -223,5 +237,29 @@ public partial class DevAutomation
             foreach (var k in n.GetChildren()) Gez(k, kayan);
         }
         Gez(kok, false);
+        Binisme(kok, ad);
+    }
+
+    /// Üst üste binen düğmeler: iki düğmenin ortak alanı küçüğünün %15'inden büyükse yazar (iç içe olanlar ve kayan listeler sayılmaz).
+    static void Binisme(Control kok, string ad)
+    {
+        var dugmeler = new System.Collections.Generic.List<Control>();
+        void Gez(Node n)
+        {
+            if (n is Control c && !c.IsVisibleInTree() || n is ScrollContainer) return;
+            if (n is BaseButton b) dugmeler.Add(b);
+            foreach (var k in n.GetChildren()) Gez(k);
+        }
+        Gez(kok);
+        for (int i = 0; i < dugmeler.Count; i++)
+            for (int j = i + 1; j < dugmeler.Count; j++)
+            {
+                var (a, b) = (dugmeler[i], dugmeler[j]);
+                if (a.IsAncestorOf(b) || b.IsAncestorOf(a)) continue;
+                var (ra, rb) = (a.GetGlobalRect(), b.GetGlobalRect());
+                float ortak = ra.Intersection(rb).Area, kucuk = Mathf.Min(ra.Area, rb.Area);
+                if (kucuk > 0 && ortak > kucuk * 0.15f)
+                    GD.Print($"[OTO-TEST] BİNİŞME {ad}: {kok.GetPathTo(a)} {ra} / {kok.GetPathTo(b)} {rb}");
+            }
     }
 }

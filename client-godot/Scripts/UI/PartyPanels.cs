@@ -33,7 +33,7 @@ public partial class PartyFrame : VBoxContainer
 {
     public static int MaxMembers = 8;
     /// Satır boyu: beş kişiye kadar rahat okunur; kalabalık partide liste skill yuvalarına inmesin diye sıkışır.
-    public const float RowHeight = 60, SikRowHeight = 48;
+    public const float RowHeight = 60, SikRowHeight = 46;
     public const int GenisSinir = 5;
     readonly List<PartyRow> _rows = new List<PartyRow>();
     GameClient Client => NetworkManager.Instance.Client;
@@ -57,6 +57,7 @@ public partial class PartyFrame : VBoxContainer
             AddChild(r);
             _rows.Add(r);
         }
+        AddThemeConstantOverride("separation", n <= GenisSinir ? 4 : 2);
         uint me = Client.MyEntityId;
         int mapId = Client.World?.Character?.MapId ?? 0;
         for (int i = 0; i < _rows.Count; i++)
@@ -130,7 +131,10 @@ public partial class PartyRow : Button
         var r = new Rect2(Vector2.Zero, Size);
         bool down = GetDrawMode() == DrawMode.Pressed;
         var cc = GameTexts.ClassColor(m.Class);
-        HudArt.RoundRect(this, r, new Color(0.04f, 0.05f, 0.08f, down ? 0.92f : 0.8f), 10, _me ? new Color(HudArt.Gold, 0.7f) : new Color(1, 1, 1, 0.12f), _me ? 2 : 1);
+        // Canı azalan üye kırmızı çerçeveyle öne çıkar (Şifacı kime bakacağını görsün).
+        bool tehlike = m.Online && !m.Dead && m.MaxHp > 0 && m.Hp < m.MaxHp * Olaylar.TehlikeOrani;
+        if (tehlike) HudArt.RoundRect(this, r, new Color(0.3f, 0.04f, 0.04f, 0.88f), 10, new Color(1f, 0.32f, 0.26f), 3);
+        else HudArt.RoundRect(this, r, new Color(0.04f, 0.05f, 0.08f, down ? 0.92f : 0.8f), 10, _me ? new Color(HudArt.Gold, 0.7f) : new Color(1, 1, 1, 0.12f), _me ? 2 : 1);
         DrawRect(new Rect2(4, 6, 6, Size.Y - 12), cc);
 
         bool off = !m.Online, dead = m.Dead, far = Far();

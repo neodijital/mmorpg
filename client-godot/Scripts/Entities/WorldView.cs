@@ -139,7 +139,7 @@ public partial class WorldView : Node3D
             Ertele(AlanBekle(a.CasterId, a.SkillId, myId), () =>
             {
                 if (ElementFx.Cizilsin(a1.CasterId == myId, merkez)) ElementFx.Alan(this, a1.SkillId, merkez, kaynak);
-                if (a1.SkillId == "meteor") Ertele(ElementFx.AlanInis("meteor"), () => Sars(merkez, 1.2f));
+                if (a1.SkillId == "meteor") Ertele(ElementFx.AlanInis("meteor"), () => Sars(merkez, a1.CasterId == myId ? 1.2f : 0.5f));
                 Ses.Alan(a1.SkillId, merkez, a1.CasterId == myId);
             });
         }
@@ -213,7 +213,7 @@ public partial class WorldView : Node3D
             if (k.TargetId != 0) Govde(k.TargetId, myId, out h, out hb);
             if (!ElementFx.Cizilsin(k.CasterId == myId || k.TargetId == myId, g.GlobalPosition)) return;
             ElementFx.SkillAni(this, sk, g, boy, h, hb, v.VurusRengi);
-            if (sk.Id == "yer_sarsintisi") Sars(g.GlobalPosition, 1f);
+            if (sk.Id == "yer_sarsintisi") Sars(g.GlobalPosition, k.CasterId == myId ? 1f : 0.4f);
         });
     }
 
