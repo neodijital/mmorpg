@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"maps"
 	"math"
 	"math/rand/v2"
 	"runtime/debug"
@@ -852,6 +853,8 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 		w.handleClaimLogin(p)
 	case *pb.Envelope_StorySeenReq:
 		w.handleStorySeen(p, m.StorySeenReq)
+	case *pb.Envelope_BeastBookReq:
+		p.conn.Send(&pb.Envelope{Payload: &pb.Envelope_BeastBook{BeastBook: &pb.BeastBook{Kills: maps.Clone(w.beasts(p))}}})
 	case *pb.Envelope_ClaimQuestReq:
 		w.handleClaimQuest(p, m.ClaimQuestReq)
 	case *pb.Envelope_EventReply:

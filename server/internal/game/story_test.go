@@ -128,3 +128,31 @@ func TestGunlukGorevSeviyeleri(t *testing.T) {
 		}
 	}
 }
+
+// Yaratık Defteri: her canavarın notu var, ilk kesiş haber verilir, eski karakter bitmiş görevlerinin sayısıyla başlar.
+func TestYaratikDefteri(t *testing.T) {
+	w := testWorld()
+	notlu := map[string]bool{}
+	for _, b := range w.data.Story.For(pb.Faction_FACTION_FIRST).Beasts {
+		notlu[b.Id] = true
+	}
+	for _, m := range w.data.MonsterOrder {
+		if !notlu[m.Kod] {
+			t.Errorf("hikaye.yaml → yaratiklar: %s (%s) için not yok", m.Kod, m.Ad)
+		}
+	}
+	p, _ := join(t, w, 1, "Ayse", 100, 100)
+	w.questKill(p, "boz_kurt")
+	w.questKill(p, "boz_kurt")
+	if got := loadProgress(p.progress.marshal()).MapQuests.Kills; len(got) != 1 || got["boz_kurt"] != 2 {
+		t.Fatalf("defter: %v", got)
+	}
+
+	eski, _ := join(t, w, 2, "Bora", 100, 100)
+	var q = w.data.MapQuests["cayirlar_boz_kurt"]
+	eski.progress.MapQuests = &MapQuestProgress{Done: map[string]bool{q.Kod: true, "aurelia_kahya": true, "eski_gorev": true}}
+	w.questKill(eski, "cayir_tavsani")
+	if got := w.beasts(eski); len(got) != 2 || got["boz_kurt"] != q.Adet || got["cayir_tavsani"] != 1 {
+		t.Fatalf("eski karakterin defteri: %v", got)
+	}
+}

@@ -42,3 +42,27 @@ func (w *World) storyQuestDone(p *Player, q *gamedata.MapQuest) {
 		w.announce(fmt.Sprintf("%s Güneş Mührü'nün sekiz parçasını bir araya getirdi!", p.Name))
 	}
 }
+
+// beasts, oyuncunun Yaratık Defteri: canavar kodu → kesilen. Defterden önce oynamış karakterde bitmiş kesme
+// görevlerinin sayılarıyla başlar.
+func (w *World) beasts(p *Player) map[string]int32 {
+	mq := p.progress.mapQuests()
+	if mq.Kills == nil {
+		mq.Kills = map[string]int32{}
+		for kod := range mq.Done {
+			if q := w.data.MapQuests[kod]; q != nil && q.Kind == gamedata.MapQuestKill {
+				mq.Kills[q.Canavar] += q.Adet
+			}
+		}
+	}
+	return mq.Kills
+}
+
+// beastKill, kesilen canavarı deftere yazar; ilk kesişte haber verir.
+func (w *World) beastKill(p *Player, monster string) {
+	kills := w.beasts(p)
+	kills[monster]++
+	if m := w.data.Monsters[monster]; m != nil && kills[monster] == 1 {
+		w.sendSystem(p, fmt.Sprintf("Yaratık Defteri: %s (%d/%d)", m.Ad, len(kills), len(w.data.Monsters)))
+	}
+}

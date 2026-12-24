@@ -81,6 +81,7 @@
 //            Batı köprüsünden yürüyerek karşıya geçer (oyuncu gözünden). --isim=<GM karakter> ile (yoldaki canavarlar)
 //   --tanitim: sunucusuz; tanıtım videosunun sinematik çekimleri, kare kare (TanitimCekimi.cs, TanitimSahneleri.cs)
 //   --hikaye: açılış, konuşma kutusu, Görevler → Hikâye (HikayeTest.cs)
+//   --yaratik-resimleri: Yaratık Defteri'nin resimleri (HikayeResimleriTest.cs)
 //   --kisi-portreleri, --hikaye-resimleri: konuşma kutusunun portreleri, açılış ve son resimleri (HikayeResimleriTest.cs)
 //   --giris-kamera, --giris-verisi-yaz, --foto: giriş ekranının dolaşan kamerası ve fotoğraf modu (GirisFotoTest.cs)
 //   --pil-ekrani: boşta pil ekranı açılma/kapanma ve engelleri (PilEkraniTest.cs)
@@ -198,6 +199,7 @@ public partial class DevAutomation : Node
             if (a == "--karakter-isigi") { await KarakterIsigiTest(); return; }   // KarakterIsigiTest.cs
             if (a == "--elementler") { await ElementShowcase(); return; }
             if (a == "--tanitim") { await TanitimCekimi(); return; }   // TanitimCekimi.cs
+            if (a == "--yaratik-resimleri") { await YaratikResimleri(); return; }   // HikayeResimleriTest.cs
             if (a == "--kisi-portreleri") { await KisiPortreleri(); return; }   // HikayeResimleriTest.cs
             if (a == "--giris-kamera") { await GirisKameraTest(); return; }   // GirisFotoTest.cs
         }

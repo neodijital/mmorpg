@@ -18,6 +18,8 @@ type MapQuestProgress struct {
 	Have map[string]int32 `json:"sayi,omitempty"`  // süren kesme görevlerinin sayacı
 	// Story: görülen anlatımlar (story.go): "acilis", "son" ya da bölümün kodu.
 	Story []string `json:"hikaye,omitempty"`
+	// Kills: Yaratık Defteri; canavar kodu → kesilen (story.go). nil: defterden önceki kayıt ya da yeni karakter.
+	Kills map[string]int32 `json:"yaratik,omitempty"`
 }
 
 func (pr *Progress) mapQuests() *MapQuestProgress {
