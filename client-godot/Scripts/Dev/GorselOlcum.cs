@@ -4,6 +4,9 @@
 // Her kademe (GraphicsQuality) × bölge × nokta için: <kademe>_<bolge>_<nokta>.png ve olcum.csv'ye bir satır.
 // Seçenekler: --cikti=KLASÖR --kademe=pil,dengeli,yuksek --bolge=cayirlar,orman,... --sure=10 --kilitsiz
 //             --kamera=arka (oyunun alçak kamerası; yazılmazsa eski 15 m, 45°)
+//             --arayuz (arayüz ölçüm boyunca açık kalır)
+//             --dene="ad:Alan=değer+Alan=değer;ad2:..." her kademeyi bir de bu GraphicsQuality.Profil değerleriyle ölçer
+//               (ör. "keskinsiz:Keskin=false;cimensiz:CimenSiklik=0+gizle=Cimen"); gizle: bu türden düğümler çizilmez
 //             --noktalar=DOSYA (varsayılan: depodaki tools/gorsel-olcum/noktalar.json)
 // İki ölçümü karşılaştırmak: python tools/gorsel-olcum/karsilastir.py ONCE SONRA -o fark.html
 
@@ -91,6 +94,25 @@ public partial class DevAutomation
         return (x, z, false);
     }
 
+    /// Kademenin kopyası, "Alan=değer" yazılanlar değişmiş; gizle=Tür o türden düğümleri gizler (gizli listesine ekler).
+    GraphicsQuality.Profil ProfilFarki(GraphicsQuality.Profil asil, string[] fark, List<Node3D> gizli)
+    {
+        var p = asil.Kopya();
+        foreach (var f in fark)
+        {
+            var (ad, deger) = (f[..f.IndexOf('=')], f[(f.IndexOf('=') + 1)..]);
+            if (ad == "gizle")
+            {
+                foreach (var n in GetTree().Root.FindChildren("*", "Node3D", true, false))
+                    if (n is Node3D n3 && n3.Visible && n.GetType().Name == deger) { n3.Visible = false; gizli.Add(n3); }
+                continue;
+            }
+            var alan = typeof(GraphicsQuality.Profil).GetField(ad) ?? throw new Exception("--dene: bilinmeyen alan " + ad);
+            alan.SetValue(p, Convert.ChangeType(deger, alan.FieldType, CultureInfo.InvariantCulture));
+        }
+        return p;
+    }
+
     async Task VisualBenchmark(GameUI ui)
     {
         // ---- seçenekler
@@ -114,6 +136,14 @@ public partial class DevAutomation
                 if (!bolgeler.Any(b => b.Kod == k))
                     throw new Exception($"bilinmeyen bölge: {k} ({string.Join(", ", bolgeler.Select(b => b.Kod))})");
             bolgeler = bolgeler.Where(b => istek.Contains(b.Kod)).ToList();
+        }
+        // --dene: kademenin kendisi + üstüne yazılmış her hali ayrı satır.
+        var kosular = new List<(string kod, GraphicsQuality.Level lv, string[] fark)>();
+        foreach (var (kod, lv) in kademeler)
+        {
+            kosular.Add((kod, lv, Array.Empty<string>()));
+            foreach (var d in (Arg("--dene=") ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries))
+                kosular.Add(($"{kod}-{d[..d.IndexOf(':')]}", lv, d[(d.IndexOf(':') + 1)..].Split('+')));
         }
         double sure = 10;
         if (Arg("--sure=") is { } ss && !double.TryParse(ss, NumberStyles.Float, CultureInfo.InvariantCulture, out sure))
@@ -166,12 +196,15 @@ public partial class DevAutomation
         }
         void HepsiniGizle()
         {
-            if (ui != null) Gizle(ui);
+            bool arayuz = args.Contains("--arayuz");
+            if (ui != null && !arayuz) Gizle(ui);
             if (LocalPlayer.Instance != null) Gizle(LocalPlayer.Instance);
             if (WorldView.Instance != null) Gizle(WorldView.Instance);   // oyuncular, canavarlar, NPC'ler, sandıklar
             // Keskinleştirme (GraphicsQuality.OlcekUygula) arayüz değil, 3B görüntünün parçası: ölçülür.
-            foreach (var n in root.GetChildren()) if (n is CanvasLayer && n.Name != "Keskinlestirme") Gizle(n);
+            foreach (var n in root.GetChildren()) if (!arayuz && n is CanvasLayer && n.Name != "Keskinlestirme") Gizle(n);
         }
+        var asil = (GraphicsQuality.Profil[])GraphicsQuality.Profiller.Clone();
+        var farkGizli = new List<Node3D>();
         var isaret = new Node3D { Name = "OlcumIsaretci" };
         root.AddChild(isaret);
 
@@ -179,9 +212,12 @@ public partial class DevAutomation
         {
             HepsiniGizle();
             cam.Target = isaret;
-            int toplam = kademeler.Count * bolgeler.Sum(b => b.Noktalar.Count), sira = 0;
-            foreach (var (kod, lv) in kademeler)
+            int toplam = kosular.Count * bolgeler.Sum(b => b.Noktalar.Count), sira = 0;
+            foreach (var (kod, lv, fark) in kosular)
             {
+                foreach (var n in farkGizli) if (IsInstanceValid(n)) n.Visible = true;
+                farkGizli.Clear();
+                GraphicsQuality.Profiller[(int)lv] = ProfilFarki(asil[(int)lv], fark, farkGizli);
                 GraphicsQuality.Apply(lv);   // ayar dosyasına yazmaz
                 if (kilitsiz)
                 {
@@ -272,6 +308,8 @@ public partial class DevAutomation
                     else if (n is Node3D n3) n3.Visible = true;
                 }
             isaret.QueueFree();
+            foreach (var n in farkGizli) if (IsInstanceValid(n)) n.Visible = true;
+            asil.CopyTo(GraphicsQuality.Profiller, 0);
             GraphicsQuality.Apply();
             DisplayServer.WindowSetVsyncMode(oldVsync);
         }
