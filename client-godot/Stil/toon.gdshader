@@ -6,6 +6,7 @@ shader_type spatial;
 render_mode cull_back;
 
 #define TOON_RIM
+#define TOON_BULUT
 #include "res://Stil/toon_ortak.gdshaderinc"
 #include "res://Stil/ruzgar.gdshaderinc"
 
@@ -17,6 +18,7 @@ uniform vec3 ton : source_color = vec3(1.0);   // ek renk tonu (PvP'de ırk reng
 uniform float ton_guc = 0.0;          // 0: ton yok; 1: tam ton (parlaklık korunur)
 
 void vertex() {
+	gunes_payi = mix(bulut_golgesi((MODEL_MATRIX * vec4(VERTEX, 1.0)).xz, TIME), 1.0, canli);   // karakter ve yaratık kararmaz
 	if (ruzgar > 0.0) VERTEX = ruzgar_salla(VERTEX, MODEL_MATRIX[3].xyz);
 }
 

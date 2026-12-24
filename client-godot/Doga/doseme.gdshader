@@ -5,6 +5,7 @@ shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 
 #include "res://Doga/arazi_ortak.gdshaderinc"
+#include "res://Stil/bulut.gdshaderinc"
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D nor_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -29,7 +30,7 @@ void fragment() {
 	float ara = 1.0 - smoothstep(0.03, 0.13, dot(col, vec3(0.333)));
 	col *= mix(vec3(0.76, 0.79, 0.82), vec3(1.14, 1.08, 1.00), leke);
 	col = mix(col, vec3(0.07, 0.10, 0.035), ara * (1.0 - leke) * 0.4);
-	ALBEDO = col;
+	ALBEDO = col * mix(1.0, bulut_golgesi(wpos.xz, TIME), 0.7);   // düzlem dört köşeli: burada piksel başına
 	ROUGHNESS = rough_base;
 	float kN = zemin_normal_yakin(wpos, CAMERA_POSITION_WORLD);
 	if (kN > 0.0) {

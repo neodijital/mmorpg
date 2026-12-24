@@ -11,6 +11,7 @@ shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx, cull_disabled;
 
 #include "res://Doga/arazi_ortak.gdshaderinc"
+#define TOON_BULUT
 #include "res://Stil/toon_ortak.gdshaderinc"
 
 uniform sampler2D macro_tex : source_color, filter_linear_mipmap, repeat_disable;
@@ -28,6 +29,7 @@ varying vec3 wnrm;
 
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	gunes_payi = bulut_golgesi(wpos.xz, TIME);
 	wnrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
 
