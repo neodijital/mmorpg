@@ -93,6 +93,7 @@ type Player struct {
 	conn        *netx.Conn // nil ise bağlantı kopmuş, geri dönmesi bekleniyor
 	resumeToken string
 	linkdeadAt  time.Time
+	link        linkState // bağlantının sessizliği (kopma.go)
 
 	known    map[uint32]uint32 // gördüğü varlık → son görüldüğü tick
 	lastMove time.Time
@@ -1361,6 +1362,7 @@ func (w *World) doTick() {
 	}
 	for _, p := range w.players {
 		p.dirty, p.hpDirty, p.lookDirty = false, false, false
+		p.sampleLink()
 		if p.conn == nil && p.bot == nil && now.Sub(p.linkdeadAt) > w.cfg.ResumeGrace {
 			w.removePlayer(p, "bağlantı zaman aşımı")
 			continue
