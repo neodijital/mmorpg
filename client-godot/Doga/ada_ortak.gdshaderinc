@@ -43,6 +43,10 @@ struct AdaOrnek {
 AdaOrnek ada_ornek(vec3 m, vec3 wpos, vec3 wn, vec3 cam) {
 	AdaOrnek a;
 	vec2 p = wpos.xz;
+	vec3 mHam = m;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	m = pow(m, vec3(2.2));   // OpenGL çizicide doku sRGB gelir: eşikler tutmuyor, çimenlik kayaya dönüyordu
+#endif
 	float nBig = ZTEX(noise_tex, p * 0.0045).r;
 	float nMid = ZTEX(noise_tex, p * 0.021 + 0.37).r;
 
@@ -71,7 +75,13 @@ AdaOrnek ada_ornek(vec3 m, vec3 wpos, vec3 wn, vec3 cam) {
 	a.dirt_edge = 0.0;
 	a.ud = rot2(p, -0.4) / tile_dirt;
 	if (wDirt > 0.01) {
-		vec3 dc = ZTEX(dirt, a.ud).rgb * vec3(0.74, 0.70, 0.58);
+		vec3 dc = ZTEX(dirt, a.ud).rgb;
+		// Doku kiremit kızılı: boz kahverengi toprak.
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+		dc = mix(vec3(luma(dc)), dc, 0.55) * vec3(0.80, 0.74, 0.62);
+#else
+		dc = mix(vec3(luma(dc)), dc, 0.58) * vec3(0.72, 0.62, 0.46);
+#endif
 		// Kenar: toprak çimenin arasından kırpık çıksın (dokunun parlaklığına göre).
 		float edge = smoothstep(0.25, 0.75, wDirt + (luma(dc) - 0.35) * 0.9);
 		col = mix(col, dc, edge);
@@ -81,6 +91,11 @@ AdaOrnek ada_ornek(vec3 m, vec3 wpos, vec3 wn, vec3 cam) {
 	// Büyük ölçekli renk farkları haritadan (koyu ormanlık yerler, sararmış çayırlar).
 	vec3 ref = vec3(0.36, 0.52, 0.20);
 	vec3 macroMul = clamp(m / ref, vec3(0.45), vec3(1.6));
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	macroMul = pow(macroMul, vec3(1.0 / 2.2));
+#endif
+	// Toprakta yalnız açık/koyu farkı kalsın: haritanın kızıllığı toprağı pembeleştiriyordu.
+	macroMul = mix(macroMul, vec3(min(luma(macroMul), 1.15)), a.dirt_edge);
 	col *= mix(vec3(1.0), macroMul, macro_tint * (1.0 - wDirt * 0.6));
 	col *= 0.82 + nBig * 0.16 + nMid * 0.2;
 
@@ -139,7 +154,7 @@ AdaOrnek ada_ornek(vec3 m, vec3 wpos, vec3 wn, vec3 cam) {
 
 	// Uzakta ayrıntı yerine haritanın kendi rengi (desen titremesin, dağlar seçilsin).
 	float far = smoothstep(140.0, 420.0, length(cam - wpos));
-	col = mix(col, m * 0.92, far * 0.55);
+	col = mix(col, mHam * 0.92, far * 0.55);
 
 	a.col = col;
 	a.n_big = nBig;

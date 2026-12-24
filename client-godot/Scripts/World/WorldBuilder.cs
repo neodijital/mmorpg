@@ -182,6 +182,8 @@ public partial class WorldBuilder : Node3D
         AddChild(node);
         float plazaR = city.HasValue ? Mathf.Max(12f, cityRadius * 0.4f) : 0f;
         var groundMat = Nature.GroundMaterial(th, area, city, plazaR, city.HasValue);
+        // War Camp'in kızıl ışığında su mercimeği fosforlu sarı duruyordu.
+        if (mapId == 8 && groundMat is ShaderMaterial gsm) gsm.SetShaderParameter("water_algae", new Color(0.17f, 0.18f, 0.08f));
         bool kale = mapId == KaleSahnesi.MapId;   // Taht Vadisi: kendi yolları ve meydanı (KaleSahnesi.cs)
         if (kale) KaleSahnesi.Zemin((ShaderMaterial)groundMat, area);
         // Hazır modelli harita (Meshy adası, Island.cs): zemin modelin kendisi, şehrin içi kendi döşemesiyle.

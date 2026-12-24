@@ -132,8 +132,8 @@ void fragment() {
 	}
 	// Islak yer (su kıyısı) ve su: gök yansır (motorun kendi yansıması, pürüzlülükten). Islaklık kabartıyı biraz düzler.
 	if (z.islak > 0.0) {
-		ROUGHNESS = mix(ROUGHNESS, 0.52, z.islak);
-		SPECULAR = mix(SPECULAR, 0.15, z.islak);   // 0,5 alçak güneşte çamuru bembeyaz yakıyordu
+		ROUGHNESS = mix(ROUGHNESS, 0.60, z.islak);
+		SPECULAR = mix(SPECULAR, 0.05, z.islak);   // 0,5 ve 0,15 alçak güneşe karşı bakınca çamuru bembeyaz yakıyordu
 	}
 	if (z.m_su > 0.0 && water_glow <= 0.0) {
 		// Durgun bataklık suyu (hesapla; doku okuması artmaz): hafif kıpırtı, göğün rengi ve bulutları yüzeyde yansır

@@ -37,12 +37,12 @@ void fragment() {
 	vec3 c = renk * mix(0.30, 1.0, boy);
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 	// OpenGL çizici ALBEDO'yu sRGB sayar (dokular orada çevrilmeden okunur); renk ise doğrusal geliyor.
-	c = pow(c, vec3(1.0 / 2.2));
+	c = pow(c, vec3(1.0 / 2.2)) * 0.86;
 #endif
 	ALBEDO = c;
 	AO = mix(0.35, 1.0, boy);
 	ROUGHNESS = 0.9;
-	BACKLIGHT = c * 0.28 * boy;     // güneş yaprağın içinden geçer
+	BACKLIGHT = renk * mix(0.30, 1.0, boy) * 0.28 * boy;     // güneş yaprağın içinden geçer
 	// Çizici cull_disabled'da arka yüzün normalini kendisi çevirir; çimende iki yüz de yukarı baksın.
 	if (!FRONT_FACING) NORMAL = -NORMAL;
 }
