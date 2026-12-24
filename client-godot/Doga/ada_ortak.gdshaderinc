@@ -92,8 +92,15 @@ AdaOrnek ada_ornek(vec3 m, vec3 wpos, vec3 wn, vec3 cam) {
 		float side = smoothstep(0.45, 0.75, 1.0 - up);
 		a.rock_side = side;
 		a.ur = mix(p, uvSide, step(0.5, side)) / tile_rock;
+		// Döşeme belli olmasın: doku geniş ve yumuşak bir dalgayla kaydırılır (hesapla; okuma artmaz).
+		a.ur += (vec2(vnoise(a.ur * 0.55 + 3.0), vnoise(a.ur * 0.55 + 41.0)) - 0.5) * 0.9;
 		vec3 rc = ZTEX(rock, a.ur).rgb * vec3(0.92, 0.92, 0.90);
 		rc *= mix(1.0, clamp(luma(m) / 0.45, 0.6, 1.4), 0.4);
+		// Yatay katmanlar, yukarıdan inen koyu su izleri ve iri lekeler: uçurum tek desenli duvar kâğıdı gibi durmasın.
+		float yatay = uvSide.x;
+		float serit = vnoise(vec2(wpos.y * 0.16 + nMid * 4.0, yatay * 0.010));
+		float iz = vnoise(vec2(yatay * 0.33, wpos.y * 0.035)) * side;
+		rc *= (0.66 + 0.36 * serit + 0.30 * nBig) * (1.0 - 0.38 * smoothstep(0.52, 0.80, iz));
 		col = mix(col, rc, wRock);
 		spec = mix(spec, 0.35, wRock);
 	}
