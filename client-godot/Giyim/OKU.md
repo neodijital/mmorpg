@@ -233,6 +233,7 @@ işaretleri takar ve önden/yandan çeker (işaretler yalnız bu testte var).
 - `tools/meshy/onluk_topla.py ESKİ.glb YENİ.glb --renk=mavi|kizil|buz [--konum=.. --alt=.. --genis=..]` bacakların arasında sarkan ön/arka kumaşı
   toplar: kumaş iki bacağa birden bağlıyken koşuda yelpaze gibi açılıyordu (0.229.0, 15 set). Rengi zırhtan ayrılmayan kumaşta `--konum` ile
   yer verilir: insan Valor Savaşçı `--renk=mavi --konum=0.1 --alt=.45 --genis=2`, elf Warie Sağlıkçı `--konum=0.12 --alt=.25 --genis=1`,
-  insan Magma Sağlıkçı `--konum=0.13`. Her seferinde git'teki özgün dosyadan başla. İnsan Mithril Savaşçı'da bozuyor, uygulanmadı.
+  insan Magma Sağlıkçı `--konum=0.13`. Her seferinde git'teki özgün dosyadan başla. Zırhın metali kumaşla aynı
+  tondaysa doygunluk sınırı yükseltilir: insan Mithril Savaşçı `--renk=buz --doy=.45 --en=.12 --genis=1` (0.230.0).
 - `tools/meshy/etek_ic_yap.py` elf Valor Sağlıkçı'nın etek içini baştan kurar (koyu astar ile bacak tek parçaydı).
 - `--zirh-turu --uzak=7` uzak kademeleri (LOD) yakından çizdirir: karakter uzaktan yaklaşırken görünecek hâli denetlemek için.
