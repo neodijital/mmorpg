@@ -69,7 +69,7 @@ public partial class DevAutomation
                 liste.Add(sk.Id);
             }
             foreach (var sk in GameDB.Onizleme.Skills) if (sk.Id.StartsWith("duello_")) liste.Add(sk.Id);
-            liste.Insert(0, "vurus"); liste.Add("darbe"); liste.Add("olum");
+            liste.Insert(0, "vurus"); liste.Add("darbe"); liste.Add("olum"); if (skiller?.Contains("seviye") == true) liste.Add("seviye");
             foreach (var hedefKod in hedefler.Split(','))
             foreach (var kod in liste)
             {
@@ -126,6 +126,7 @@ public partial class DevAutomation
                 string sid = kod == "vurus" ? "" : kod;
                 float hx = ox + (hedefVar && !dost ? d : dost && hedefVar ? 3f : 0f);
                 if (kod == "olum") u.Hps.Add(new EntityHp { EntityId = ben, Hp = 0, MaxHp = 1000, Dead = true });
+                else if (kod == "seviye") { var e = Kisi(ben, ox, oz, 90); e.Level = 61; u.Spawns.Add(e); }
                 else if (kod == "darbe") u.Combat.Add(new CombatEvent { AttackerId = o, TargetId = ben, Amount = 120, Kind = CombatKind.Hit });
                 else
                 {
@@ -147,10 +148,18 @@ public partial class DevAutomation
                 double vurus = kisi.View.VurusAni(sid);
                 Image sayfa = null;
                 int k = 0, sut = 4;
+                int kare = 0;
                 while (k < anlar.Length)
                 {
+                    // Koşarken: 10 Hz konum paketleri (4,75 m/sn), kamera yanında gider.
+                    if (kos && kare++ % 6 == 0)
+                    {
+                        var m = new WorldUpdate { Tick = tick++ };
+                        m.Moves.Add(new EntityMove { EntityId = ben, Position = V(ox + kare / 60f * 4.75f, oz), Yaw = 90, Moving = true });
+                        dunya.DevGuncelle(m);
+                    }
+                    if (kos) cam.GlobalPosition = kisi.GlobalPosition + new Vector3(0.4f, 1.6f, 4.2f);
                     bool al = saat - bas >= anlar[k] - 0.009;
-                    if (kos) kisi.View.Position += Vector3.Zero;
                     RenderingServer.RenderLoopEnabled = al;
                     if (al)
                     {

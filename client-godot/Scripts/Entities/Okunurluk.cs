@@ -50,6 +50,20 @@ public static class Irk
 /// game-icons.net simgeleri (Simgeler/ klasörü, beyaz; rengi Modulate ile verilir).
 public static class Simge
 {
+    /// Sağ üstte yeşil yukarı ok: takarsan güçlenirsin.
+    public static void IyiOku(CanvasItem ci, Rect2 inner, float kutu)
+    {
+        float k = kutu * 0.13f;
+        var c = new Vector2(inner.End.X - k - 3, inner.Position.Y + k + 3);
+        ci.DrawCircle(c, k + 2, new Color(0, 0, 0, 0.75f));
+        ci.DrawCircle(c, k, new Color(0.13f, 0.5f, 0.18f));
+        ci.DrawColoredPolygon(new[]
+        {
+            c + new Vector2(0, -k * 0.68f), c + new Vector2(k * 0.66f, k * 0.05f), c + new Vector2(k * 0.24f, k * 0.05f), c + new Vector2(k * 0.24f, k * 0.62f),
+            c + new Vector2(-k * 0.24f, k * 0.62f), c + new Vector2(-k * 0.24f, k * 0.05f), c + new Vector2(-k * 0.66f, k * 0.05f),
+        }, new Color(0.8f, 1f, 0.75f));
+    }
+
     public const string Dir = "res://Simgeler/";
     static readonly Dictionary<string, Texture2D> Cache = new();
 

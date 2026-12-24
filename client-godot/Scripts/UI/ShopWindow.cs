@@ -155,7 +155,7 @@ public partial class ShopWindow : GameWindow
             string need = weapon ? $"{it.ReqValue} {GameDB.StatName(it.ReqStat)}" : $"Sv {it.Level}";
             var item = it;
             bool iyi = !tooLow && OneriKarti.Fayda(it, 0, Client.Inventory, out _) > 0;
-            Card(it.Id, 1, 0, Gold(it.Price) + (iyi ? "\n[color=#7ee07e]Seninkinden iyi[/color]" : ""), tooLow ? $"{Gold(it.Price)} · {need}" : null, () => BuyInfo(item));
+            Card(it.Id, 1, 0, Gold(it.Price) + (iyi ? "\n[color=#7ee07e]Seninkinden iyi[/color]" : ""), tooLow ? $"{Gold(it.Price)} · {need}" : null, () => BuyInfo(item), iyi);
         }
     }
 
@@ -239,13 +239,14 @@ public partial class ShopWindow : GameWindow
     }
 
     /// İkonlu kart: kare, altında ad ve fiyat. warn varsa (ör. seviye yetmiyor) kart soluk ve uyarı kırmızı.
-    void Card(string itemId, int count, int plus, string price, string warn, Action onTap)
+    void Card(string itemId, int count, int plus, string price, string warn, Action onTap, bool iyi = false)
     {
         var v = new VBoxContainer { CustomMinimumSize = new Vector2(214, 0) };
         v.AddThemeConstantOverride("separation", 2);
         _grid.AddChild(v);
         var slot = new ItemSlot(150) { SizeFlagsHorizontal = SizeFlags.ShrinkCenter };
         slot.Set(itemId, count, plus);
+        slot.DahaIyi = iyi;
         slot.Pressed += onTap;
         v.AddChild(slot);
         var name = new RichTextLabel
