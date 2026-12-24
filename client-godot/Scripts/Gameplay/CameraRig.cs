@@ -106,6 +106,7 @@ public partial class CameraRig : Camera3D
     Vector3 Goal(out Vector3 look)
     {
         look = Target.GlobalPosition + Vector3.Up * LookHeight;
+        if (Target is LocalPlayer ben && ben.View != null) look += ben.View.AtilmaKaymasi;   // atılmada görünen gövdeyle kayar
         var rot = Basis.FromEuler(new Vector3(Mathf.DegToRad(-Pitch), Mathf.DegToRad(Yaw), 0));
         var p = look + rot * new Vector3(0, 0, Distance);
         // Tepeye/yamaca gömülmesin.

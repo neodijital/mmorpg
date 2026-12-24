@@ -16,6 +16,7 @@
 // veya ırktan bağımsız Karakterler/<sınıf>.glb. Bu dosyalar varsa hazır modelin yerine onlar kullanılır.
 // Animasyon adında idle / walk / run / attack / death geçmesi yeterli.
 
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using Godot;
 using Mmo.Net.Proto;
@@ -65,7 +66,7 @@ public partial class CharacterView : Node3D
     Vector3 _lastPos;
     float _speed;
 
-    static readonly Dictionary<string, PackedScene> SceneCache = new Dictionary<string, PackedScene>();
+    static readonly ConcurrentDictionary<string, PackedScene> SceneCache = new();
     static readonly Dictionary<string, Material> MatCache = new Dictionary<string, Material>();
 
     /// Geliştirici denemesi (VurusTest): saat kare sayısıyla ilerlesin, yavaş çizimde de her kare 1/60 sn olsun.
@@ -134,12 +135,17 @@ public partial class CharacterView : Node3D
             Model = MakePlaceholder(cls);
             AddChild(Model);
         }
-        IncEldiven.Uygula(Model);                 // çıplak ele ince siyah eldiven
-        Stil.Uygula(Model, Stil.Tur.Karakter);   // ortak toon stili (silah kendi gölgelendiricisiyle sonra takılır)
-        SetupAnimations();
-        VurusKur();
-        InitWeapon();
-        InitGear();
+        MeshVeri.Basla();
+        try
+        {
+            IncEldiven.Uygula(Model);                 // çıplak ele ince siyah eldiven
+            Stil.Uygula(Model, Stil.Tur.Karakter);   // ortak toon stili (silah kendi gölgelendiricisiyle sonra takılır)
+            SetupAnimations();
+            VurusKur();
+            InitWeapon();
+            InitGear();
+        }
+        finally { MeshVeri.Bitir(); }
         _lastPos = GercekYer;
         if (_dead) PlayDeath(true);
         if (mount != null) SetMount(mount);
@@ -211,7 +217,7 @@ public partial class CharacterView : Node3D
             string path = basePath + ext;
             if (SceneCache.TryGetValue(path, out var cached)) return cached;
             if (!ResourceLoader.Exists(path)) continue;
-            var s = ResourceLoader.Load<PackedScene>(path);
+            var s = MeshVeri.AnaIs(() => ResourceLoader.Load<PackedScene>(path));
             SceneCache[path] = s;
             return s;
         }
@@ -600,11 +606,12 @@ public partial class CharacterView : Node3D
     public void PlaySkill(string skillId)
     {
         if (_dead) return;
+        HareketSkill(skillId);
         string clip = null;
         // Normal saldırı oynayan skill animasyonunu kesmez (animasyon kilidi; yalnız hasar yazısı çıkar).
         if (string.IsNullOrEmpty(skillId) && Now < _skillUntil) return;
         var sk = string.IsNullOrEmpty(skillId) ? null : GameDB.Skill(skillId);
-        if (sk != null) clip = sk.Anim;
+        if (sk != null) clip = DuelloKlibi(sk.Id, Class, GameDB.IsBow(GameDB.Item(_weaponId))) ?? sk.Anim;
         else if (Class == CharacterClass.ClassRogue && GameDB.IsBow(GameDB.Item(_weaponId))) clip = "yay_atis";
         if (!string.IsNullOrEmpty(skillId)) _skillUntil = Now + GameDB.GlobalCooldown;
         if (!HasSkillClip(clip))
@@ -867,6 +874,7 @@ public partial class CharacterView : Node3D
 
     public override void _Process(double delta)
     {
+        BekleyenGiyim();
         float dt = (float)delta;
         if (dt <= 0) return;
         var p = GercekYer;
@@ -874,7 +882,9 @@ public partial class CharacterView : Node3D
         d.Y = 0;
         _lastPos = p;
         float instant = d.Length() / dt;
-        if (instant > 30f) { instant = 0; d = Vector3.Zero; _yuruyus?.Sifirla(); KosuSifirla(); } // ışınlanma/düzeltme
+        var sicrama = d;
+        if (instant > 30f) { instant = 0; d = Vector3.Zero; _yuruyus?.Sifirla(); KosuSifirla(); AtilmaBasla(sicrama); } // ışınlanma/düzeltme/atılma
+        AtilmaGuncelle(dt);
         _speed = Mathf.Lerp(_speed, instant, 1f - Mathf.Exp(-dt / GeriSuresi));   // görünen gövdenin hızı (Kosu.cs)
         if (_anim != null) KosuGuncelle(d, instant, dt);
 

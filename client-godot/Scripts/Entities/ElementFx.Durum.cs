@@ -292,7 +292,7 @@ public static partial class ElementFx
     {
         if (!GodotObject.IsInstanceValid(hedef)) return false;
         var gogus = hedef.GlobalPosition + Vector3.Up * boy * 0.6f;
-        switch (skillId)
+        switch (CharacterView.DuelloEsi(skillId))
         {
             case "atilim": Sok(parent, hedef.GlobalPosition, kritik); return true;
             case "arkadan_vurus": Hilal(parent, gogus, ArkadanRenk, kritik, false); return true;
