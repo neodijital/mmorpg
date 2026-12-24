@@ -315,7 +315,7 @@ public partial class BankWindow : GameWindow
                 used++;
                 counts[st.Slot / PerPage]++;
                 int local = st.Slot - start;
-                if (local >= 0 && local < PerPage) _bank[local].Set(st.ItemId, st.Count, st.Plus);
+                if (local >= 0 && local < PerPage) { _bank[local].Set(st.ItemId, st.Count, st.Plus); _bank[local].Kilitli = st.Locked; }
             }
         _bankInfo.Text = bank == null ? "Banka (açılıyor…)" : $"Banka ({used}/{_bankSize})  ·  Sayfa {_page + 1}/{PageCount}";
         BuildPageBar(counts);
@@ -325,7 +325,7 @@ public partial class BankWindow : GameWindow
         foreach (var s in _bag) s.Set(null, 0);
         if (inv != null)
             foreach (var st in inv.Items)
-                if (st.Slot >= 0 && st.Slot < _bag.Count) _bag[st.Slot].Set(st.ItemId, st.Count, st.Plus);
+                if (st.Slot >= 0 && st.Slot < _bag.Count) { _bag[st.Slot].Set(st.ItemId, st.Count, st.Plus); _bag[st.Slot].Kilitli = st.Locked; }
     }
 
     void Dropped(ItemSlot src, ItemSlot to)

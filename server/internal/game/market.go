@@ -90,6 +90,9 @@ func (w *World) handleMarketList(p *Player, seq uint32, req *pb.MarketListReques
 	case w.bound(p.inv.Slots[slot].ID):
 		w.marketResp(p, seq, listResp(pb.ResultCode_ERR_BAD_REQUEST, boundMsg))
 		return
+	case p.inv.Slots[slot].Lock:
+		w.marketResp(p, seq, listResp(pb.ResultCode_ERR_BAD_REQUEST, lockMsg))
+		return
 	case p.inv.Slots[slot].Wear > 0:
 		w.marketResp(p, seq, listResp(pb.ResultCode_ERR_BAD_REQUEST, wearMsg))
 		return
@@ -188,8 +191,15 @@ func (w *World) handleMarketSearch(p *Player, seq uint32, req *pb.MarketSearchRe
 	size := w.data.Genel.Pazar.SayfaBoyu
 	start := max(int(req.Page), 0) * size
 	resp := &pb.MarketSearchResponse{Result: pb.ResultCode_OK}
+	typical := map[itemKey]int64{}
 	for i := start; i < len(found) && i < start+size; i++ {
-		resp.Listings = append(resp.Listings, w.listingPB(found[i], p.char.ID))
+		pb := w.listingPB(found[i], p.char.ID)
+		k := itemKey{found[i].ItemID, found[i].Plus}
+		if _, ok := typical[k]; !ok {
+			typical[k] = w.typicalPrice(k.id, k.plus)
+		}
+		pb.TypicalPrice = typical[k]
+		resp.Listings = append(resp.Listings, pb)
 	}
 	resp.HasMore = len(found) > start+size
 	w.marketResp(p, seq, &pb.Envelope{Payload: &pb.Envelope_MarketSearchResp{MarketSearchResp: resp}})
@@ -233,6 +243,7 @@ func (w *World) handleMarketBuy(p *Player, seq uint32, req *pb.MarketBuyRequest)
 	}
 	all := n == l.Count
 	p.gold -= cost
+	w.addSale(l.ItemID, l.Plus, salePrice{l.SellerCharID, p.char.ID, cost / int64(n)})
 	p.inv.AddPlus(w.data, l.ItemID, n, l.Plus)
 	p.invDirty, p.stateDirty = true, true
 	tax := marketTax(w.data.Genel.Pazar, cost)

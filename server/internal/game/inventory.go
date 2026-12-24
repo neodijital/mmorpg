@@ -19,6 +19,7 @@ type Slot struct {
 	// Çıkarılmış kostümün baştan seçilen bonusu ve son aktif anı (Unix ms; 0: süresi başlamamış). Bkz. costume.go.
 	Bonus string
 	Until int64
+	Lock  bool // oyuncunun kilidi (lock.go); yalnız giyilen türden eşyada
 }
 
 // Inventory, oyuncunun çantası ve giydikleri. Sadece dünya döngüsü dokunur.
@@ -27,6 +28,7 @@ type Inventory struct {
 	Equip     [gamedata.EquipSlotCount]string // pb.EquipSlot sırasıyla (0 kullanılmaz)
 	EquipPlus [gamedata.EquipSlotCount]int    // giyilen eşyanın artısı
 	EquipWear [gamedata.EquipSlotCount]int    // giyilen eşyanın aşınması (on binde)
+	EquipLock [gamedata.EquipSlotCount]bool   // giyilen eşyanın kilidi
 }
 
 func NewInventory(size int) *Inventory { return &Inventory{Slots: make([]Slot, size)} }
@@ -130,10 +132,11 @@ type savedSlot struct {
 	W  int    `json:"w,omitempty"` // aşınma (on binde)
 	B  string `json:"b,omitempty"` // çıkarılmış kostümün bonusu
 	U  int64  `json:"u,omitempty"` // çıkarılmış kostümün son aktif anı (Unix ms)
+	K  bool   `json:"k,omitempty"` // kilitli
 }
 
 func (s savedSlot) slot() Slot {
-	return Slot{ID: s.ID, Count: s.N, Plus: s.P, Wear: min(max(s.W, 0), gamedata.MaxWear), Bonus: s.B, Until: s.U}
+	return Slot{ID: s.ID, Count: s.N, Plus: s.P, Wear: min(max(s.W, 0), gamedata.MaxWear), Bonus: s.B, Until: s.U, Lock: s.K}
 }
 
 // equipValue, giyilen eşyanın kayıttaki biçimi: "kod", artılıysa "kod+5", aşınmışsa sonuna "@1200" (on binde).
@@ -179,11 +182,15 @@ func canWear(it *gamedata.Item, slot pb.EquipSlot) bool {
 	return false
 }
 
+// equipLockKey: takılı eşyaların kaydında kilitli yuvaların adları ("silah,kask"). Eşya değerinin yanına değil ayrı
+// anahtara yazılır: sunucu eski sürüme dönerse eski kod bilmediği anahtarı atlar, eşyanın artısı bozulmaz.
+const equipLockKey = "kilit"
+
 func (inv *Inventory) MarshalDB() (slots, equip []byte) {
 	var ss []savedSlot
 	for i, s := range inv.Slots {
 		if s.ID != "" {
-			ss = append(ss, savedSlot{i, s.ID, s.Count, s.Plus, s.Wear, s.Bonus, s.Until})
+			ss = append(ss, savedSlot{i, s.ID, s.Count, s.Plus, s.Wear, s.Bonus, s.Until, s.Lock})
 		}
 	}
 	if ss == nil {
@@ -194,6 +201,15 @@ func (inv *Inventory) MarshalDB() (slots, equip []byte) {
 		if inv.Equip[slot] != "" {
 			eq[name] = equipValue(inv.Equip[slot], inv.EquipPlus[slot], inv.EquipWear[slot])
 		}
+	}
+	var kilit []string
+	for slot, name := range equipNames {
+		if inv.Equip[slot] != "" && inv.EquipLock[slot] {
+			kilit = append(kilit, name)
+		}
+	}
+	if len(kilit) > 0 {
+		eq[equipLockKey] = strings.Join(kilit, ",")
 	}
 	slots, _ = json.Marshal(ss)
 	equip, _ = json.Marshal(eq)
@@ -242,7 +258,7 @@ func LoadInventory(data *gamedata.Data, size int, sinif string, slots, equip []b
 		}
 	}
 	for _, s := range overflow {
-		if s.U > 0 { // çıkarılmış kostüm bonusunu ve süresini korur
+		if s.U > 0 || s.K { // çıkarılmış kostümün süresi, kilitli eşyanın kilidi korunur
 			if free := inv.FreeSlot(); free >= 0 {
 				inv.Slots[free] = s.slot()
 			} else {
@@ -256,12 +272,14 @@ func LoadInventory(data *gamedata.Data, size int, sinif string, slots, equip []b
 	}
 	eq := map[string]string{}
 	_ = json.Unmarshal(equip, &eq)
+	kilitli := strings.Split(eq[equipLockKey], ",")
 	for slot, name := range equipNames {
 		if v := eq[name]; v != "" {
 			id, plus, wear := parseEquipValue(v)
 			id = gamedata.MigrateItemIDFor(id, sinif)
 			if it := data.Items[id]; it != nil && canWear(it, slot) {
 				inv.Equip[slot], inv.EquipPlus[slot], inv.EquipWear[slot] = id, plus, wear
+				inv.EquipLock[slot] = slices.Contains(kilitli, name)
 			} else {
 				dropped = append(dropped, id)
 			}
@@ -276,7 +294,7 @@ func (inv *Inventory) stacksPB() []*pb.ItemStack {
 	for i, s := range inv.Slots {
 		if s.ID != "" {
 			out = append(out, &pb.ItemStack{Slot: int32(i), ItemId: s.ID, Count: int32(s.Count), Plus: int32(s.Plus),
-				Wear: int32(s.Wear), Bonus: s.Bonus, ExpiresMs: s.Until})
+				Wear: int32(s.Wear), Bonus: s.Bonus, ExpiresMs: s.Until, Locked: s.Lock})
 		}
 	}
 	return out
@@ -286,7 +304,7 @@ func (inv *Inventory) toPB() *pb.InventoryState {
 	st := &pb.InventoryState{Size: int32(len(inv.Slots)), Items: inv.stacksPB()}
 	for slot := range equipNames {
 		if inv.Equip[slot] != "" {
-			st.Equipped = append(st.Equipped, &pb.EquippedItem{Slot: slot, ItemId: inv.Equip[slot], Plus: int32(inv.EquipPlus[slot]), Wear: int32(inv.EquipWear[slot])})
+			st.Equipped = append(st.Equipped, &pb.EquippedItem{Slot: slot, ItemId: inv.Equip[slot], Plus: int32(inv.EquipPlus[slot]), Wear: int32(inv.EquipWear[slot]), Locked: inv.EquipLock[slot]})
 		}
 	}
 	return st

@@ -136,6 +136,10 @@ func (w *World) handleInvDelete(p *Player, req *pb.InventoryDeleteRequest) {
 		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "O yuva boş.")
 		return
 	}
+	if p.inv.Slots[slot].Lock {
+		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, lockMsg)
+		return
+	}
 	if tr := w.tradeOf(p); tr != nil {
 		for _, o := range tr.offers[tr.side(p.char.ID)] {
 			if o.slot == slot {
@@ -184,7 +188,7 @@ func (w *World) transfer(src *Inventory, si int, dst *Inventory, di int, count i
 	if s.Wear > 0 && (src != dst || di < 0) {
 		return "Aşınmış eşya bankaya konamaz; önce çantandan tamir et."
 	}
-	if di < 0 && s.Until > 0 { // çıkarılmış kostüm bonusunu ve süresini korur
+	if di < 0 && (s.Until > 0 || s.Lock) { // çıkarılmış kostümün süresi, kilitli eşyanın kilidi korunur
 		if di = dst.FreeSlot(); di < 0 {
 			return "Yer yok."
 		}

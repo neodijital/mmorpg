@@ -26,6 +26,7 @@ public partial class CharacterView
 
     Vector3 _geri;                           // görünen yer - gerçek yer (dünya, yatay)
     double _durdu;                           // gerçek yer bu kadar süredir kıpırdamıyor (sn)
+    bool _kaymaSifir;                        // Position en son sıfıra yazıldı
     float _anlik;                            // gerçek hız (az yumuşatılmış)
     string _durus;                           // oynayan duruş klibi
     float[] _durusYol;                       // o klipte kare başına kalan yol (m)
@@ -35,7 +36,11 @@ public partial class CharacterView
 
     static readonly Dictionary<string, float[]> _kalan = new();   // "sinif/klip/irk" → vurus.json "kalan"
 
-    Vector3 GercekYer => Kayar && GetParent() is Node3D sahip ? sahip.GlobalPosition : GlobalPosition;
+    Vector3 GercekYer => Kayar && Tasiyan is { } sahip ? sahip.GlobalPosition : GlobalPosition;
+
+    /// Karakterin yerini tutan düğüm (ağaca girince bir kez bulunur; görünüm başka düğüme taşınırsa yenilenir).
+    Node3D Tasiyan => _tasiyan ??= GetParent() as Node3D;
+    Node3D _tasiyan;
 
     /// Her karede, klip seçilmeden önce. yol: gerçek yerin bu karedeki yatay yolu.
     void KosuGuncelle(Vector3 yol, float hiz, float dt)
@@ -74,7 +79,9 @@ public partial class CharacterView
 
     void KaymaYaz()
     {
-        if (!Kayar || GetParent() is not Node3D sahip) return;
+        if (!Kayar || Tasiyan is not { } sahip) return;
+        if (_geri == Vector3.Zero && _atilma == Vector3.Zero && _kaymaSifir) return;   // duran karakter
+        _kaymaSifir = _geri == Vector3.Zero && _atilma == Vector3.Zero;
         var yer = Vector3.Zero;
         if (_geri != Vector3.Zero || _atilma != Vector3.Zero)
         {

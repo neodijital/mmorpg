@@ -209,6 +209,9 @@ public partial class MarketWindow : GameWindow
     public void DevTur(string tur) => _turBtn[Array.FindIndex(Turler, t => t.tur == tur)].EmitSignal(BaseButton.SignalName.Pressed);
     public void DevUygun() => _uygunBtn.EmitSignal(BaseButton.SignalName.Pressed);
     public string DevIlanlar() => string.Join(",", _results.ConvertAll(l => l.ItemId));
+    /// Oto-test: bu ilanın Satın Al'ına / çantadaki yuvanın Seç'ine bas.
+    public void DevBuy(MarketListing l) => Buy(l);
+    public void DevSell(int slot) { SetTab(Tab.Sell); PickForSale(slot); }
     /// Oto-test: Ara sonuçlarındaki başkasının ilk ilanına Satın Al'a bas; ilan yoksa false.
     public bool DevBuyFirst()
     {
@@ -339,7 +342,8 @@ public partial class MarketWindow : GameWindow
         {
             var left = TimeSpan.FromMilliseconds(Math.Max(0, l.ExpiresAtMs - SunucuSaati.SimdiMs));
             string extra = (l.Count > 1 ? $"Tanesi {Gold(l.Price / l.Count)} (hepsi {Gold(l.Price)})" : Gold(l.Price)) +
-                           $" · {UiKit.EscapeBb(l.SellerName)} · {(int)left.TotalHours} sa kaldı";
+                           $" · {UiKit.EscapeBb(l.SellerName)} · {(int)left.TotalHours} sa kaldı" +
+                           (!l.Mine && Kat(l) >= PahaliKat ? $" · [color=#ff6b6b]normalin {Kat(l):0.#} katı[/color]" : "");
             var row = Row(_list, l.ItemId, l.Count, extra, l.Plus,
                 iyi: !l.Mine && OneriKarti.Fayda(GameDB.Item(l.ItemId), l.Plus, Client.Inventory, out _) > 0);
             var id = l.Id;
@@ -367,11 +371,27 @@ public partial class MarketWindow : GameWindow
         {
             long unit = l.Price / l.Count;
             var id = l.Id;
-            GameUI.Instance?.Hud?.Popup?.ShowCount(l.ItemId, unit, gold, "Gold", l.Count, n => BuyCount(id, n, unit * n),
+            GameUI.Instance?.Hud?.Popup?.ShowCount(l.ItemId, unit, gold, "Gold", l.Count, n => Onayla(l, unit * n, () => BuyCount(id, n, unit * n)),
                 $"[color=#a0a4ad]Bu ilanda {l.Count} tane var · satıcı {UiKit.EscapeBb(l.SellerName)}[/color]", l.Plus);
             return;
         }
-        BuyCount(l.Id, 0, l.Price);
+        Onayla(l, l.Price, () => BuyCount(l.Id, 0, l.Price));
+    }
+
+    /// Tane fiyatı son satışların kaç katı (bilinmiyorsa 0).
+    static double Kat(MarketListing l) => l.TypicalPrice > 0 ? (double)l.Price / l.Count / l.TypicalPrice : 0;
+    const double PahaliKat = 2;
+
+    /// Yanlış dokunuşla büyük harcama olmasın: normalinden pahalı ilanda ya da elindeki Gold'un dörtte birini aşan alışta sorar.
+    void Onayla(MarketListing l, long tutar, Action al)
+    {
+        double kat = Kat(l);
+        long gold = Client.Me?.Gold ?? 0;
+        bool pahali = kat >= PahaliKat;
+        if (gold < tutar || (!pahali && tutar * 4 < gold)) { al(); return; }
+        string yazi = $"{GameDB.ItemName(l.ItemId, l.Plus)} için {Gold(tutar)} ödeyeceksin.";
+        if (pahali) yazi += $"\n\nDikkat: bu eşyanın tanesi genelde {Gold(l.TypicalPrice)} civarı. Bu ilan {kat:0.#} katı.";
+        GameUI.Instance.ShowConfirm(pahali ? "Fiyat normalden yüksek" : "Satın al", yazi, "Satın Al", al, tehlikeli: pahali);
     }
 
     /// n = 0: hepsi.
@@ -423,6 +443,7 @@ public partial class MarketWindow : GameWindow
         if (inv == null) return;
         foreach (var st in inv.Items)
         {
+            if (st.Locked) continue;
             var row = Row(_list, st.ItemId, st.Count, GameDB.TypeName(GameDB.Item(st.ItemId)?.Type), st.Plus);
             int slot = st.Slot;
             SmallButton(row, _sellSlot == slot ? "Seçili" : "Seç", () => PickForSale(slot),
@@ -440,8 +461,24 @@ public partial class MarketWindow : GameWindow
         _count.Text = st.Count.ToString();
         _price.Text = "";
         _sellForm.Visible = true;
+        _fiyat = null;
         ShowSellList();
         UpdateSellInfo();
+        FiyatSor(st.ItemId, st.Plus);
+    }
+
+    MarketPriceInfo _fiyat;   // seçili eşyanın bugünkü fiyatları (gelene kadar null)
+
+    async void FiyatSor(string id, int plus)
+    {
+        try
+        {
+            var f = await Client.MarketPriceAsync(id, plus);
+            if (!IsInstanceValid(this) || _sellId != id || _sellPlus != plus) return;
+            _fiyat = f;
+            UpdateSellInfo();
+        }
+        catch (Exception e) { GD.PushWarning("[Pazar] fiyat sorulamadı: " + e.Message); }
     }
 
     ItemStack FindSlot(int slot)
@@ -497,6 +534,9 @@ public partial class MarketWindow : GameWindow
             return;
         }
         _sellInfo.Text = $"{GameDB.ItemName(st.ItemId, st.Plus)}  ·  çantada {st.Count}";
+        if (_fiyat != null)
+            _sellInfo.Text += (_fiyat.Typical > 0 ? $"  ·  genelde ~{Gold(_fiyat.Typical)}" : "") +
+                              (_fiyat.Lowest > 0 ? $"  ·  en ucuz ilan {Gold(_fiyat.Lowest)}" : "  ·  başka ilan yok");
         int tax = Client.Data?.MarketTaxPercent ?? 0;
         int.TryParse(_count.Text.Trim(), out int n);
         long.TryParse(_price.Text.Trim(), out long unit);
@@ -538,6 +578,15 @@ public partial class MarketWindow : GameWindow
             return;
         }
         int slot = _sellSlot;
+        long normal = _fiyat?.Typical > 0 ? _fiyat.Typical : _fiyat?.Lowest ?? 0;
+        if (normal > 0 && unit * 3 <= normal)
+            GameUI.Instance.ShowConfirm("Fiyat düşük", $"Tanesini {Gold(unit)} yazdın. Bugünkü fiyatı yaklaşık {Gold(normal)}. Yine de konsun mu?",
+                "İlana Koy", () => IlanaKoy(slot, count, price), tehlikeli: true);
+        else IlanaKoy(slot, count, price);
+    }
+
+    void IlanaKoy(int slot, int count, long price)
+    {
         GameUI.Instance.Run(async () =>
         {
             var r = await Client.MarketListAsync(slot, count, price);

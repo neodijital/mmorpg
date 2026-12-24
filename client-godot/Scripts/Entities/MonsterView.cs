@@ -606,6 +606,7 @@ public partial class MonsterView : Node3D
             if (_roller.TryGetValue(rol, out var ad) && ap.GetAnimation(ad) is Animation an)
                 an.LoopMode = Animation.LoopModeEnum.None;
         _anim = ap;
+        SeyrekKlip.Ekle(ap, this);
         _anim.Play(_roller["idle"]);
         _anim.Seek(GD.Randf() * 0.8f, true);   // sürüdekiler aynı anda kıpırdamasın
         _loco = "idle";

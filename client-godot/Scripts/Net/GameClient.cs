@@ -21,6 +21,9 @@ namespace Mmo.Net
     {
         public ResultCode Code { get; }
         public NetException(ResultCode code) : base(code.ToString()) { Code = code; }
+        /// ErrAccountBanned: cezanın sebebi ve bitişi (Unix ms); bilinmiyorsa boş ve 0.
+        public string BanReason { get; init; } = "";
+        public long BannedUntilMs { get; init; }
     }
 
     public sealed class GameClient : IDisposable
@@ -104,6 +107,8 @@ namespace Mmo.Net
         /// Arkadaş listesi (0.85.0): istenince ve her değişimde gelir.
         public FriendList Friends { get; private set; }
         public event Action<FriendList> OnFriendList;
+        public event Action<ReportResult> OnReportResult;
+        public event Action<SoldList> OnSoldList;
         public event Action<FriendInvite> OnFriendInvite;
         /// Posta kutusu (kutu açılınca ve değişince gelir) ve okunmamış posta sayısı (bildirimle de güncellenir).
         public MailList Mail { get; private set; }
@@ -205,9 +210,48 @@ namespace Mmo.Net
         async Task<LoginResponse> GirisYap(LoginRequest istek)
         {
             var r = await LoginRequest(new Envelope { LoginReq = istek }, false);
+            if (r.LoginResp?.Result == ResultCode.ErrAccountBanned)
+                throw new NetException(ResultCode.ErrAccountBanned) { BanReason = r.LoginResp.BanReason, BannedUntilMs = r.LoginResp.BannedUntilMs };
             Check(r.LoginResp?.Result);
+            if (r.LoginResp.DeletionCancelled) SilmeIptalOldu = true;
             return r.LoginResp;
         }
+
+        /// Kapalı hesabın itirazı: girişi az önce reddedilen bağlantıdan gider (kopmuşsa sunucu yeniden giriş ister).
+        public async Task<ReportResult> AppealAsync(string text) =>
+            (await LoginRequest(new Envelope { AppealReq = new AppealRequest { Text = text ?? "" } }, false)).ReportResult
+            ?? throw new NetException(ResultCode.ErrInternal);
+
+        // ---- Hesap işlemleri (HesapPaneli.cs, giriş ekranı) ----
+
+        /// Son girişte bekleyen hesap silme iptal oldu; okuyan sıfırlar.
+        public bool SilmeIptalOldu { get; set; }
+
+        async Task<AccountResult> Hesap(Envelope env, bool oturum = true) =>
+            (await LoginRequest(env, oturum)).AccountResult ?? throw new NetException(ResultCode.ErrInternal);
+
+        /// Olduysa cevapta bu cihazın yeni anahtarı gelir; kopunca yeniden giriş onunla yapılır.
+        public async Task<AccountResult> ChangePasswordAsync(string eski, string yeni)
+        {
+            var r = await Hesap(new Envelope { ChangePasswordReq = new ChangePasswordRequest { OldPassword = eski, NewPassword = yeni } });
+            if (r.Ok && r.DeviceToken != "") _giris = new LoginRequest { DeviceToken = r.DeviceToken, ClientVersion = ClientVersion, AppCode = AppCode };
+            return r;
+        }
+
+        public Task<AccountResult> RecoveryCodeAsync(string sifre) =>
+            Hesap(new Envelope { RecoveryCodeReq = new RecoveryCodeRequest { Password = sifre } });
+
+        public Task<AccountResult> RecoverAsync(string user, string kod, string yeni) =>
+            Hesap(new Envelope { RecoverReq = new RecoverRequest { Username = user, Code = kod, NewPassword = yeni } }, false);
+
+        public Task<AccountResult> DeleteCharacterAsync(long id, string ad) =>
+            Hesap(new Envelope { DeleteCharReq = new DeleteCharacterRequest { CharacterId = id, Name = ad } });
+
+        public Task<AccountResult> RestoreCharacterAsync(long id) =>
+            Hesap(new Envelope { RestoreCharReq = new RestoreCharacterRequest { CharacterId = id } });
+
+        public Task<AccountResult> DeleteAccountAsync(string sifre) =>
+            Hesap(new Envelope { DeleteAccountReq = new DeleteAccountRequest { Password = sifre } });
 
         public async Task RegisterAsync(string username, string password)
         {
@@ -485,6 +529,9 @@ namespace Mmo.Net
         public void FriendRemove(long characterId) => SendGame(new Envelope { FriendRemoveReq = new FriendRemoveRequest { CharacterId = characterId } });
         public void Block(string name, long characterId = 0) =>
             SendGame(new Envelope { BlockReq = new BlockRequest { Name = name ?? "", CharacterId = characterId } });
+        /// Oyuncu şikâyeti (hedefle) ya da destek yazısı (ReportBug, ReportAppeal, ReportIdea). Cevabı OnReportResult.
+        public void Report(ReportReason reason, string note, string name = "", uint entityId = 0) =>
+            SendGame(new Envelope { ReportReq = new ReportRequest { Reason = reason, Note = note ?? "", TargetName = name ?? "", TargetId = entityId } });
         public void Unblock(long characterId) => SendGame(new Envelope { BlockReq = new BlockRequest { CharacterId = characterId, Unblock = true } });
 
         // ---- Posta ----
@@ -521,6 +568,16 @@ namespace Mmo.Net
             if (State != ClientState.InWorld || g == null) throw new NetException(ResultCode.ErrNotAuthenticated);
             return await g.RequestAsync(env);
         }
+
+        public void LockItem(int slot, EquipSlot equip, bool locked) =>
+            SendGame(new Envelope { ItemLockReq = new ItemLockRequest { Slot = slot, Equip = equip, Locked = locked } });
+        /// Tüccara bu oturumda satılanlar (yeniden eskiye); null: henüz satış yok.
+        public SoldList Sold { get; private set; }
+        public void ShopBuyback(long id) => SendGame(new Envelope { ShopBuybackReq = new ShopBuybackRequest { Id = id } });
+
+        /// Eşyanın pazardaki tipik ve en ucuz tane fiyatı.
+        public async Task<MarketPriceInfo> MarketPriceAsync(string itemId, int plus) =>
+            (await GameRequest(new Envelope { MarketPriceReq = new MarketPriceRequest { ItemId = itemId, Plus = plus } })).MarketPriceInfo;
 
         public async Task<MarketSearchResponse> MarketSearchAsync(MarketSearchRequest req) =>
             (await GameRequest(new Envelope { MarketSearchReq = req })).MarketSearchResp;
@@ -734,6 +791,8 @@ namespace Mmo.Net
                     UnreadMail = env.MailNotice.Unread;
                     Raise(OnMailNotice, env.MailNotice);
                     break;
+                case Envelope.PayloadOneofCase.SoldList: Sold = env.SoldList; Raise(OnSoldList, env.SoldList); break;
+                case Envelope.PayloadOneofCase.ReportResult: Raise(OnReportResult, env.ReportResult); break;
                 case Envelope.PayloadOneofCase.MailSendResult: Raise(OnMailSendResult, env.MailSendResult); break;
                 case Envelope.PayloadOneofCase.Kick:
                     if (env.Kick.Message == SunucuKapaniyor && !string.IsNullOrEmpty(_resumeToken))
