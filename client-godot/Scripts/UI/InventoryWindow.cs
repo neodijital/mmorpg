@@ -205,6 +205,7 @@ public partial class InventoryWindow : GameWindow
                 {
                     _slots[st.Slot].Set(st.ItemId, st.Count, st.Plus);
                     _slots[st.Slot].Wear = st.Wear;
+                    _slots[st.Slot].Kilitli = st.Locked;
                     _slots[st.Slot].DahaIyi = OneriKarti.Fayda(GameDB.Item(st.ItemId), st.Plus, inv, out _) > 0;
                 }
         }
@@ -244,18 +245,20 @@ public partial class InventoryWindow : GameWindow
             foreach (var st in Client.Inventory.Items) if (st.Slot == idx) { OneriKarti.Tak(st); return; }
         }));
         bool nearShop = PlayerCombat.Instance?.NearNpc("tuccar") ?? false;
-        if (nearShop && it != null && it.SellPrice > 0)
+        bool kilitli = s.Kilitli;   // kilitli eşya elden çıkarılamaz, o düğmeler hiç görünmez
+        if (nearShop && !kilitli && it != null && it.SellPrice > 0)
         {
             int count = s.Count;
             acts.Add(("Tüccara Sat", () => Client.ShopSell(idx, count)));
         }
         // Pazar her yerden açılır (Menü → Pazar); tezgâh şehrin pazar meydanında kurulur.
-        if (OnSellToMarket != null && it?.Bound != true) acts.Add(("Pazara Koy", () => OnSellToMarket(idx)));
-        bool nearSmith = PlayerCombat.Instance?.NearNpc("demirci") ?? false;
+        if (OnSellToMarket != null && !kilitli && it?.Bound != true) acts.Add(("Pazara Koy", () => OnSellToMarket(idx)));
+        bool nearSmith = !kilitli && (PlayerCombat.Instance?.NearNpc("demirci") ?? false);
         if (nearSmith && GameDB.Upgradable(it)) acts.Add(("Yükselt", () => GameUI.Instance?.Hud?.OpenSmith(idx)));
         else if (nearSmith && GameDB.Mergeable(it) && s.Plus < GameDB.MergeMax(it)) acts.Add(("Birleştir", () => GameUI.Instance?.Hud?.OpenSmith(idx)));
-        acts.Add(("Sil", () => AskDelete(idx)));
+        if (!kilitli) acts.Add(("Sil", () => AskDelete(idx)));
         Popup.Show(s.ItemId, s.Count, acts, s.Plus, stored, wear: s.Wear);
+        if (it != null && it.EquipSlot != EquipSlot.EquipNone) Popup.Kilit(kilitli, () => Client.LockItem(idx, EquipSlot.EquipNone, !kilitli));
     }
 
     /// Çantada bu yerin çıkarılmış (bonusu seçilmiş) kostümü var mı.

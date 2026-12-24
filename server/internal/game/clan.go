@@ -11,6 +11,7 @@ import (
 	"mmo/internal/gamedata"
 	"mmo/internal/pb"
 	"mmo/internal/store"
+	"mmo/internal/suzgec"
 )
 
 // Klan (lonca), ilk aşama (Yavuz isteği 19.12.2026; değerler data/klanlar.yaml). Klan savaşı ve kale yok.
@@ -141,6 +142,9 @@ func cleanClanName(raw string, cfg *gamedata.Clan) (string, string) {
 	}
 	if n < cfg.Ad.EnAz || n > cfg.Ad.EnCok {
 		return "", fmt.Sprintf("Klan adı %d-%d harf olmalı.", cfg.Ad.EnAz, cfg.Ad.EnCok)
+	}
+	if !suzgec.AdUygun(strings.ReplaceAll(name, " ", "")) || suzgec.Yildizla(name) != name {
+		return "", "Bu klan adı kullanılamaz."
 	}
 	return name, ""
 }

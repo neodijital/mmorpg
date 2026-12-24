@@ -105,6 +105,13 @@ message LoginResponse {
   int64 account_id = 2;
   string device_token = 3;  // remember istendiyse yeni anahtar
   string username = 4;      // hesabın adı (anahtarla girişte istemci bilmeyebilir)
+  // ERR_ACCOUNT_BANNED ise: cezanın sebebi ve bitişi (Unix ms). Aynı bağlantıdan AppealRequest gönderilebilir.
+  string ban_reason = 5;
+  int64 banned_until_ms = 6;
+}
+// Kapalı hesabın itirazı. Yalnız girişi ERR_ACCOUNT_BANNED dönen bağlantıda geçer. Cevabı ReportResult.
+message AppealRequest {
+  string text = 1;
 }
 // Çıkış yapıldı: cihaz anahtarını iptal et. Cevabı yoktur.
 message ForgetDeviceRequest {
@@ -518,6 +525,7 @@ message ItemStack {
   // Çıkarılıp çantaya konan kostüm: baştan seçilen bonusu ve son aktif anı (Unix ms). Süresi çantada da işler. 0.186.0+
   string bonus = 6;     // "atak", "defans", "can"; takılmamış kostümde ve öteki eşyalarda boş
   int64 expires_ms = 7; // 0: süresi başlamamış
+  bool locked = 8;      // oyuncu kilitledi: satılamaz, silinemez, verilemez, Demirci'ye konamaz (ItemLockRequest)
 }
 
 message EquippedItem {
@@ -525,6 +533,27 @@ message EquippedItem {
   string item_id = 2;
   int32 plus = 3;
   int32 wear = 4;   // aşınma, on binde (0 sağlam, 10000 kırık). 0.95.0+
+  bool locked = 5;  // kilit takarken ve çıkarırken eşyayla gider
+}
+
+// Eşya kilidi: yalnız giyilen türden eşyalar (silah, zırh, takı). equip doluysa takılı eşya, değilse çantadaki yuva.
+message ItemLockRequest {
+  int32 slot = 1;
+  EquipSlot equip = 2;
+  bool locked = 3;
+}
+
+// Bu oturumda tüccara satılanlar (yeniden eskiye). Aynı Gold'a geri alınır; oyundan çıkınca silinir.
+message SoldItem {
+  int64 id = 1;
+  ItemStack item = 2;
+  int64 price = 3;   // hepsinin fiyatı
+}
+message SoldList {
+  repeated SoldItem items = 1;
+}
+message ShopBuybackRequest {
+  int64 id = 1;
 }
 
 message InventoryState {
@@ -1075,6 +1104,18 @@ message MarketListing {
   int64 expires_at_ms = 6;
   bool mine = 7;
   int32 plus = 8;
+  int64 typical_price = 9; // bu eşyanın (aynı artı) son satışlarda tane fiyatının ortası; yeterli kayıt yoksa 0
+}
+
+// Satış formu: eşyanın bugünkü fiyatları.
+message MarketPriceRequest {
+  string item_id = 1;
+  int32 plus = 2;
+}
+message MarketPriceInfo {
+  int64 typical = 1;  // MarketListing.typical_price
+  int64 lowest = 2;   // açık ilanlarda en ucuz tane fiyatı (ilan yoksa 0)
+  int32 listings = 3; // açık ilan sayısı (kendininkiler dahil değil)
 }
 
 message MarketSearchRequest {
@@ -1149,6 +1190,33 @@ message Kick {
 message ErrorResponse {
   ResultCode result = 1;
   string message = 2;
+}
+
+// ---- Şikâyet ve destek (sunucu: internal/game/report.go) ----
+
+enum ReportReason {
+  REPORT_OTHER = 0;
+  REPORT_ABUSE = 1;    // küfür, hakaret, taciz
+  REPORT_CHEAT = 2;    // hile, bot, makro
+  REPORT_SCAM = 3;     // dolandırıcılık
+  REPORT_ADVERT = 4;   // reklam, gerçek parayla satış
+  REPORT_NAME = 5;     // uygunsuz isim
+  // Oyuncu hedefi olmayanlar (Ayarlar → Destek)
+  REPORT_BUG = 10;
+  REPORT_APPEAL = 11;  // cezaya itiraz
+  REPORT_IDEA = 12;
+}
+
+// Oyuncu şikâyeti (target_id ya da target_name dolu) veya destek yazısı (ikisi de boş).
+message ReportRequest {
+  ReportReason reason = 1;
+  uint32 target_id = 2;     // dokunulan oyuncunun varlık numarası
+  string target_name = 3;   // sohbetten: oyuncu çevrimdışı da olabilir
+  string note = 4;
+}
+message ReportResult {
+  bool ok = 1;
+  string message = 2;       // oyuncuya gösterilecek cümle
 }
 
 // Kablodaki her paket bir Envelope'tur.
@@ -1833,6 +1901,15 @@ message Envelope {
     // süreli kostüm (300-301)
     CostumeHideRequest costume_hide_req = 300;
     CostumeRemoveRequest costume_remove_req = 301;
+    // şikâyet ve destek (report.go; itiraz login sunucusunda)
+    ReportRequest report_req = 310;
+    ReportResult report_result = 311;
+    AppealRequest appeal_req = 312;
+    ItemLockRequest item_lock_req = 313;
+    SoldList sold_list = 314;
+    ShopBuybackRequest shop_buyback_req = 315;
+    MarketPriceRequest market_price_req = 316;
+    MarketPriceInfo market_price_info = 317;
   }
 }
 
