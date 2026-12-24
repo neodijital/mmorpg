@@ -11,6 +11,7 @@ import (
 	"mmo/internal/gamedata"
 	"mmo/internal/pb"
 	"mmo/internal/store"
+	"mmo/internal/suzgec"
 )
 
 // Pazar meydanı (genel.yaml → pazar.alan). Pazarda ilanı olan her oyuncunun şehrin pazar meydanında
@@ -239,6 +240,14 @@ func (w *World) handleStallTitle(p *Player, seq uint32, req *pb.StallTitleReques
 		w.marketResp(p, seq, stallTitleResp(pb.ResultCode_ERR_BAD_REQUEST, fmt.Sprintf("tabela en fazla %d harf olabilir", max), ""))
 		return
 	}
+	if m := p.muteText(time.Now()); m != "" && title != "" {
+		w.marketResp(p, seq, stallTitleResp(pb.ResultCode_ERR_BAD_REQUEST, m, ""))
+		return
+	}
+	if suzgec.Reklam(title) || suzgec.Yildizla(title) != title {
+		w.marketResp(p, seq, stallTitleResp(pb.ResultCode_ERR_BAD_REQUEST, "Tabelaya küfür, site adresi ve telefon numarası yazılamaz.", ""))
+		return
+	}
 	info := w.sellerInfo[p.char.ID]
 	info.Class, info.Faction, info.Level, info.Title = int16(p.Class), int16(p.Faction), p.Level, title
 	w.sellerInfo[p.char.ID] = info
@@ -272,9 +281,10 @@ func (w *World) onMarketMap(p *Player) bool {
 
 // sendTrade, Pazar kanalı mesajını pazarın haritasındaki oyunculara yollar (Yavuz kararı, 22.12.2026:
 // PvP'de ya da başka haritada görünmez).
-func (w *World) sendTrade(msg *pb.Envelope) {
+// from: yazan oyuncu (duyuruda nil); onu engelleyenlere gitmez.
+func (w *World) sendTrade(msg *pb.Envelope, from *Player) {
 	for _, op := range w.players {
-		if op.conn != nil && w.onMarketMap(op) {
+		if op.conn != nil && w.onMarketMap(op) && !blockedBy(op, from) {
 			op.conn.Send(msg)
 		}
 	}
@@ -284,7 +294,7 @@ func (w *World) sendTrade(msg *pb.Envelope) {
 func (w *World) tradeChat(from string, text, itemID string) {
 	msg := &pb.Envelope{Payload: &pb.Envelope_ChatMsg{ChatMsg: &pb.ChatMessage{
 		Channel: pb.ChatChannel_CHAT_TRADE, FromName: from, Text: text, ItemId: itemID}}}
-	w.sendTrade(msg)
+	w.sendTrade(msg, nil)
 }
 
 // notable: Pazar kanalında duyurulacak kadar değerli bir mal mı (nadir/unique ya da yüksek artı).

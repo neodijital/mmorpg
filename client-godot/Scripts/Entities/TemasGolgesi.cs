@@ -13,6 +13,7 @@ public partial class TemasGolgesi : MeshInstance3D
     static float _kat = 1f;
 
     float _r;
+    Node3D _sahip;
     Vector3 _yer = new(float.NaN, 0, 0);
 
     /// yaricap: gölgenin yarıçapı (m, dünya).
@@ -23,7 +24,7 @@ public partial class TemasGolgesi : MeshInstance3D
         _mat.SetShaderParameter("kat", _kat);
         var g = new TemasGolgesi
         {
-            Name = "TemasGolgesi", Mesh = _karo, MaterialOverride = _mat, _r = yaricap, TopLevel = true,
+            Name = "TemasGolgesi", Mesh = _karo, MaterialOverride = _mat, _r = yaricap, _sahip = sahip, TopLevel = true,
             CastShadow = ShadowCastingSetting.Off, VisibilityRangeEnd = Gorunur, ProcessPriority = 10,
         };
         sahip.AddChild(g);
@@ -59,9 +60,8 @@ public partial class TemasGolgesi : MeshInstance3D
 
     public override void _Process(double delta)
     {
-        if (GetParent() is not Node3D s || !s.IsVisibleInTree()) return;
-        var p = s.GlobalPosition;
-        if (p.IsEqualApprox(_yer)) return;
+        var p = _sahip.GlobalPosition;
+        if (p.IsEqualApprox(_yer) || !_sahip.IsVisibleInTree()) return;
         _yer = p;
         // Arazinin eğimine yatar: karonun dört kenarındaki yükseklikten.
         float h = AyakZemin.Yukseklik(p.X, p.Z), d = _r * 0.7f;

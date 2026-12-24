@@ -296,6 +296,7 @@ public partial class DevAutomation : Node
             else if (a == "--duzen") { await DuzenTest(ui, client); return; }   // DuzenTest.cs
             else if (a == "--yol-oneri") { await YolOneriTest(ui, client); return; }   // YolOneriTest.cs
             else if (a == "--bastan-oyna") { await BastanOynaTest(ui, client, OS.GetCmdlineUserArgs()); return; }   // BastanOynaTest.cs
+            else if (a == "--kalabalik-sehir") { await KalabalikSehirTest(ui); return; }   // KalabalikSehirTest.cs
             else if (a == "--cop-olcumu") { await CopOlcumTest(ui, client); return; }   // CopOlcumTest.cs
             else if (a == "--pencere-dokunus") { await PencereDokunusTest(ui, client); return; }   // PencereDokunusTest.cs
             else if (a == "--rastgele-dokunus") { await RastgeleDokunusTest(ui, client); return; }   // RastgeleDokunusTest.cs
@@ -308,6 +309,10 @@ public partial class DevAutomation : Node
             else if (a == "--grafik-oto") { await GrafikOtoTest(ui); return; }
             else if (a == "--parti") { await PartyTest(ui, client); return; }
             else if (a == "--sosyal") { await SocialTest(ui, client); return; }   // SosyalTest.cs
+            else if (a == "--parti-ara") { await PartiAraTest(ui, client); return; }   // PartiAraTest.cs
+            else if (a == "--hesap") { await HesapTest(ui, client); return; }   // HesapTest.cs
+            else if (a == "--sikayet") { await SikayetTest(ui, client); return; }   // SikayetTest.cs
+            else if (a == "--esya-guven") { await EsyaGuvenTest(ui, client); return; }   // EsyaGuvenTest.cs
             else if (a == "--yayla") { await PlateauTour(); return; }
             else if (a == "--kul") { await AshTour(ui); return; }
             else if (a == "--kaya") { await RockTour(); return; }

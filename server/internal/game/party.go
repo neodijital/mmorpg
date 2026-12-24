@@ -126,39 +126,47 @@ func (w *World) handlePartyInviteReply(p *Player, req *pb.PartyInviteReply) {
 		w.sendSystem(from, p.Name+" parti davetini reddetti.")
 		return
 	}
+	w.joinParty(p, from)
+}
+
+// joinParty, p'yi from'un partisine katar; from'un partisi yoksa onun liderliğinde kurar. Olmazsa nedenini yazar.
+func (w *World) joinParty(p, from *Player) bool {
 	if w.partyOf(p) != nil {
 		w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, "zaten bir partidesin")
-		return
+		return false
 	}
 	if inJungle(p) || inJungle(from) {
 		w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, "Jungle sürerken parti değiştirilemez")
-		return
+		return false
 	}
 	if from.Faction != p.Faction || !ally(from, p) {
-		return
+		return false
 	}
 	pt := w.partyOf(from)
+	switch {
+	case pt != nil && pt.leader != from.char.ID:
+		w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, "davet eden artık parti lideri değil")
+		return false
+	case pt != nil && len(pt.members) >= w.partyCfg().EnFazlaUye:
+		w.sendError(p, pb.ResultCode_ERR_LIMIT_REACHED, "parti dolu")
+		return false
+	case !w.partyLevelOK(pt, from, p):
+		w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, fmt.Sprintf("parti üyeleri arasındaki seviye farkı en fazla %d olabilir", w.partyCfg().EnFazlaSeviyeFarki))
+		return false
+	}
 	if pt == nil {
 		w.nextPartyID++
 		pt = &Party{id: w.nextPartyID, leader: from.char.ID, members: []int64{from.char.ID}}
 		w.parties[pt.id] = pt
 		w.partyByChar[from.char.ID] = pt
-	} else if pt.leader != from.char.ID {
-		w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, "davet eden artık parti lideri değil")
-		return
-	}
-	if len(pt.members) >= w.partyCfg().EnFazlaUye {
-		w.sendError(p, pb.ResultCode_ERR_LIMIT_REACHED, "parti dolu")
-		return
-	}
-	if !w.partyLevelOK(pt, from, p) {
-		w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, fmt.Sprintf("parti üyeleri arasındaki seviye farkı en fazla %d olabilir", w.partyCfg().EnFazlaSeviyeFarki))
-		return
 	}
 	pt.members = append(pt.members, p.char.ID)
 	w.partyByChar[p.char.ID] = pt
+	delete(w.partyInvites, p.char.ID)
+	delete(w.board, p.char.ID)
 	w.partyNotice(pt, p.Name+" partiye katıldı.")
 	w.sendPartyState(pt, true)
+	return true
 }
 
 func (w *World) handlePartyLeave(p *Player) {
@@ -316,11 +324,13 @@ func (w *World) updateParties(now time.Time) {
 			delete(w.partyInvites, id)
 		}
 	}
+	w.sweepBoard(now)
 }
 
 // partyOnRemove: oyuncu oyundan tamamen çıkınca partiden ayrılır.
 func (w *World) partyOnRemove(p *Player) {
 	delete(w.partyInvites, p.char.ID)
+	delete(w.board, p.char.ID)
 	if pt := w.partyOf(p); pt != nil {
 		w.leaveParty(pt, p.char.ID, p.Name+" oyundan çıktı.")
 	}

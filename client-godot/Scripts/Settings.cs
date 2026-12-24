@@ -9,7 +9,7 @@ public static class Settings
     public const string DefaultServerHost = "185.210.93.176";
     public const int LoginPort = 7000;
     /// Sunucudaki min_client_version'dan küçükse giriş reddedilir.
-    public const int ClientVersion = 13; // 13: kiralık parti üyeleri; 12: Klan Kale Savaşı (sunucu castleMinClient); 11: yükleme ekranı, MapLoaded (sunucu loadingMinClient); 10: arkadaş listesi ve posta (sunucu socialMinClient); 9: klan (sunucu clanMinClient); 8: takas güven şartı (PR 126); 7: düelloda maç iksirleri; 6: Düello Sezonu ve Etkinlikler penceresi (duelMinClient); 2: geçitler ve çoklu harita (sunucu gateMinClient); 3: arazi (sunucu terrainMinClient); 4: geçit listesi (gateListMinClient); 5: etkinlik duyurusu (duyuruMinClient)
+    public const int ClientVersion = 14; // 14: sıkışık hareketler (sunucu packedMovesMinClient); 13: kiralık parti üyeleri; 12: Klan Kale Savaşı (sunucu castleMinClient); 11: yükleme ekranı, MapLoaded (sunucu loadingMinClient); 10: arkadaş listesi ve posta (sunucu socialMinClient); 9: klan (sunucu clanMinClient); 8: takas güven şartı (PR 126); 7: düelloda maç iksirleri; 6: Düello Sezonu ve Etkinlikler penceresi (duelMinClient); 2: geçitler ve çoklu harita (sunucu gateMinClient); 3: arazi (sunucu terrainMinClient); 4: geçit listesi (gateListMinClient); 5: etkinlik duyurusu (duyuruMinClient)
     /// Uygulama sürümü: TEK KAYNAK project.godot → [application] config/version ve config/version_code.
     /// APK'nın sürüm adı da oradan gelir (export_presets.cfg'de version/name boş); version/code ön ayarda da aynı olmalı.
     /// Açılışta sunucudaki (server/guncelleme) APK'nın kodu bundan büyükse "Güncelle" sorulur.
@@ -242,10 +242,19 @@ public static class Settings
     static bool? _joySabit;
 
     /// Ses ve müzik düzeyi (Ses.cs): 0 kapalı, 1 az, 2 orta, 3 yüksek.
-    public static int SesDuzeyi { get => Duzey("efekt", 2); set { Cfg.SetValue("ses", "efekt", value); Save(); } }
-    public static int MuzikDuzeyi { get => Duzey("muzik", 1); set { Cfg.SetValue("ses", "muzik", value); Save(); } }
+    public static int SesDuzeyi { get => Duzey("efekt", 2); set { Cfg.SetValue("ses", "efekt", value); _duzey.Clear(); Save(); } }
+    public static int MuzikDuzeyi { get => Duzey("muzik", 1); set { Cfg.SetValue("ses", "muzik", value); _duzey.Clear(); Save(); } }
+
+    // Ses düzeyini her karede okuyan var (Ses.cs): değer değişene kadar ayar dosyasına sorulmaz.
+    static readonly System.Collections.Generic.Dictionary<string, int> _duzey = new();
 
     static int Duzey(string ad, int varsayilan)
+    {
+        if (!_duzey.TryGetValue(ad, out int d)) _duzey[ad] = d = DuzeyOku(ad, varsayilan);
+        return d;
+    }
+
+    static int DuzeyOku(string ad, int varsayilan)
     {
         var v = Cfg.GetValue("ses", ad, varsayilan);
         return v.VariantType == Variant.Type.Int ? Mathf.Clamp((int)v, 0, 3) : varsayilan;

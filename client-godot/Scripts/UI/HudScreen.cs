@@ -350,7 +350,7 @@ public partial class HudScreen : UiScreen
         _settings.OnDuzen = OpenDuzen;
         _gameMenu.OnPhoto = () => { CloseWindows(); FotoModu.Instance?.Ac(); };
 
-        _touch.Blockers.AddRange(new Control[] { _playerPanel, Chat, _topRight, _miniMap, _questTracker, _worldMap, _gameMenu, _death, Popup, _barEditor, _editBar, _targetBtn, _modeSwitch, _settings, _duzen, PartyInvite, _partyInviteBtn, TradeInvite, _tradeBtn, ClanInvite, _clanInviteBtn, FriendInvite, _friendBtn });
+        _touch.Blockers.AddRange(new Control[] { _playerPanel, Chat, _topRight, _miniMap, _questTracker, _worldMap, _gameMenu, _death, Popup, _barEditor, _editBar, _targetBtn, _modeSwitch, _settings, _duzen, PartyInvite, _partyInviteBtn, TradeInvite, _tradeBtn, ClanInvite, _clanInviteBtn, FriendInvite, _friendBtn, _reportBtn });
         _touch.Blockers.Add(PartyFrame);
         foreach (var w in _windows) _touch.Blockers.Add(w);
         _touch.HitBlockers.Add(EventJoin.HitTest);
@@ -389,6 +389,7 @@ public partial class HudScreen : UiScreen
         Chat.JoinEvent = EventJoin.Join;
         Client.OnPartyInvite += inv => PartyInvite.Show(inv);
         Client.OnTradeInvite += inv => TradeInvite.Show(inv);
+        Client.OnReportResult += r => GameUI.Instance?.Toast(r.Message, 5);
         // Arkadaş listesi ve posta (0.85.0)
         Client.OnFriendInvite += inv => { FriendInvite.Show(inv); UpdateMenuDot(); };
         // Pencerelerin kendi yenilemesi pencerede (Listen); burada yalnız menüdeki kırmızı nokta.

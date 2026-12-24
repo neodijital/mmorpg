@@ -132,6 +132,8 @@ public partial class ItemSlot : Button
     public int Plus;
     /// Aşınma (on binde; tamir sistemi). Set sıfırlar, çağıran sonra atar; bilgi kartına taşınır.
     public int Wear;
+    /// Oyuncunun kilitlediği eşya (sağ üstte kilit). Set sıfırlar, çağıran sonra atar.
+    public bool Kilitli;
     /// Takılıdan daha iyi (çantada yeşil ok). Set sıfırlar, çağıran sonra atar.
     public bool DahaIyi;
     public string EmptyText = "";
@@ -218,6 +220,7 @@ public partial class ItemSlot : Button
         Plus = plus;
         Wear = 0;
         DahaIyi = false;
+        Kilitli = false;
         QueueRedraw();
     }
 
@@ -264,6 +267,12 @@ public partial class ItemSlot : Button
             DrawIconSlot(inner, it, icon, font);
             DrawUnmet(inner, it);
             if (DahaIyi) Simge.IyiOku(this, inner, Size.X);
+            if (Kilitli)
+            {
+                var k = new Vector2(inner.End.X - Size.X * 0.14f, inner.Position.Y + Size.X * 0.15f);
+                DrawCircle(k, Size.X * 0.13f, new Color(0, 0, 0, 0.72f));
+                HudArt.Icon(this, "kilit", k, Size.X * 0.17f, new Color(1f, 0.86f, 0.5f), mono: true);
+            }
             return;
         }
         DrawRect(inner, col.Darkened(0.55f));

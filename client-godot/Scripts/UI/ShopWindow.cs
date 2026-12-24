@@ -12,9 +12,9 @@ public partial class ShopWindow : GameWindow
     GridContainer _grid;
     HBoxContainer _cats;
     Label _gold, _hint;
-    bool _sellMode;
+    bool _sellMode, _geriAl;   // _geriAl: satılanları geri alma sayfası
     string _cat = "iksir";
-    Button _tabBuy, _tabSell;
+    Button _tabBuy, _tabSell, _tabBack;
     MapShop _shop;
     object _cizilen;   // kartların kurulduğu durum (Refresh)
 
@@ -33,8 +33,10 @@ public partial class ShopWindow : GameWindow
         var top = new HBoxContainer();
         top.AddThemeConstantOverride("separation", 12);
         Body.AddChild(top);
-        _tabBuy = UiKit.Button(top, "Satın Al", () => { _sellMode = false; Refresh(); }, null, UiTheme.FontNormal, 76);
-        _tabSell = UiKit.Button(top, "Sat", () => { _sellMode = true; Refresh(); }, null, UiTheme.FontNormal, 76);
+        _tabBuy = UiKit.Button(top, "Satın Al", () => { _sellMode = _geriAl = false; Refresh(); }, null, UiTheme.FontNormal, 76);
+        _tabSell = UiKit.Button(top, "Sat", () => { _sellMode = true; _geriAl = false; Refresh(); }, null, UiTheme.FontNormal, 76);
+        _tabBack = UiKit.Button(top, "Geri Al", () => { _sellMode = false; _geriAl = true; Refresh(); }, null, UiTheme.FontNormal, 76);
+        _tabBack.CustomMinimumSize = new Vector2(260, 76);
         _tabBuy.CustomMinimumSize = _tabSell.CustomMinimumSize = new Vector2(260, 76);
         top.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
         _gold = UiKit.Label(top, "", UiTheme.FontNormal, UiTheme.Accent);
@@ -61,7 +63,7 @@ public partial class ShopWindow : GameWindow
     ItemPopup Popup => GameUI.Instance?.Hud?.Popup;
 
     // Geliştirici aracı (DevAutomation) için: sekme seç, n. karta dokun.
-    public void DevSelect(bool sell, string cat) { _sellMode = sell; if (cat != null) _cat = cat; Refresh(); }
+    public void DevSelect(bool sell, string cat, bool geriAl = false) { _sellMode = sell; _geriAl = geriAl; if (cat != null) _cat = cat; Refresh(); }
     public void DevTap(int n)
     {
         int i = 0;
@@ -83,10 +85,10 @@ public partial class ShopWindow : GameWindow
         // HUD bu pencereyi yarım saniyede bir yeniler (uzaklaşınca kapansın). Kartlar aynıysa yeniden kurulmaz:
         // önceden parmağın altındaki kart silinip yenisi geliyor, dokunuşların bir kısmı boşa gidiyordu.
         var me = Client.Me;
-        var icerik = (_sellMode, _cat, _shop, Client.Inventory, GameDB.ShopItems, me?.Level, me?.Str, me?.Dex, me?.Int, me?.Vit);
+        var icerik = (_sellMode, _geriAl, Client.Sold, _cat, _shop, Client.Inventory, GameDB.ShopItems, me?.Level, me?.Str, me?.Dex, me?.Int, me?.Vit);
         if (icerik.Equals(_cizilen) && !SatisAc && Onerilen == null) return;
         TitleLabel.Text = _shop != null && !string.IsNullOrEmpty(_shop.Name) ? _shop.Name + " · Dükkân" : "Tüccar";
-        if (SatisAc) _sellMode = true;
+        if (SatisAc) { _sellMode = true; _geriAl = false; }
         SatisAc = false;
         ItemDef onerilen = null;
         if (Onerilen != null)
@@ -95,17 +97,19 @@ public partial class ShopWindow : GameWindow
             Onerilen = null;
             if (onerilen != null)
             {
-                _sellMode = false;
+                _sellMode = _geriAl = false;
                 _cat = Array.Find(Categories, c => Array.IndexOf(c.types, onerilen.Type) >= 0).key ?? _cat;
             }
         }
-        UiKit.SetButtonColor(_tabBuy, _sellMode ? UiTheme.Button : UiTheme.AccentDark);
+        UiKit.SetButtonColor(_tabBuy, _sellMode || _geriAl ? UiTheme.Button : UiTheme.AccentDark);
+        UiKit.SetButtonColor(_tabBack, _geriAl ? UiTheme.AccentDark : UiTheme.Button);
         UiKit.SetButtonColor(_tabSell, _sellMode ? UiTheme.AccentDark : UiTheme.Button);
         ClearChildren(_grid);
         ClearChildren(_cats);
-        if (_sellMode) ShowSell();
+        if (_geriAl) ShowBack();
+        else if (_sellMode) ShowSell();
         else ShowBuy();
-        _cizilen = (_sellMode, _cat, _shop, Client.Inventory, GameDB.ShopItems, me?.Level, me?.Str, me?.Dex, me?.Int, me?.Vit);
+        _cizilen = (_sellMode, _geriAl, Client.Sold, _cat, _shop, Client.Inventory, GameDB.ShopItems, me?.Level, me?.Str, me?.Dex, me?.Int, me?.Vit);
         if (onerilen != null) BuyInfo(onerilen);
     }
 
@@ -216,12 +220,13 @@ public partial class ShopWindow : GameWindow
     {
         _cats.Visible = false;
         var inv = Client.Inventory;
-        int n = 0;
+        int n = 0, kilitli = 0;
         if (inv != null)
             foreach (var st in inv.Items)
             {
                 var it = GameDB.Item(st.ItemId);
                 if (it == null || it.SellPrice <= 0) continue;
+                if (st.Locked) { kilitli++; continue; }
                 int slot = st.Slot, cnt = st.Count, plus = st.Plus;
                 var iid = st.ItemId;
                 long price = GameDB.SellPrice(it, plus);
@@ -235,7 +240,26 @@ public partial class ShopWindow : GameWindow
                 n++;
             }
         TopluSat(inv);
-        _hint.Text = n == 0 ? "Tüccara satılabilecek eşyan yok." : "Satmak istediğin eşyaya dokun.";
+        _hint.Text = n == 0 ? "Tüccara satılabilecek eşyan yok." : "Satmak istediğin eşyaya dokun. Yanlış sattığını \"Geri Al\"dan aynı fiyata alırsın.";
+        if (kilitli > 0) _hint.Text += $" {kilitli} kilitli eşyan gösterilmiyor.";
+    }
+
+    /// Bu oturumda satılanlar: satıldığı fiyata geri alınır.
+    void ShowBack()
+    {
+        _cats.Visible = false;
+        int n = Client.Sold?.Items.Count ?? 0;
+        _hint.Text = n == 0 ? "Bu oturumda tüccara bir şey satmadın. Yanlışlıkla sattığın eşya burada görünür."
+            : "Son sattıkların. Aynı fiyata geri alabilirsin; oyundan çıkınca bu liste silinir.";
+        for (int i = 0; i < n; i++)
+        {
+            var x = Client.Sold.Items[i];
+            long id = x.Id;
+            string fiyat = $"[color=#e0a838]Geri alma fiyatı: {Gold(x.Price)}[/color]" +
+                           ((Client.Me?.Gold ?? 0) < x.Price ? "  [color=#ff6b6b]Gold'un yetmiyor[/color]" : "");
+            Card(x.Item.ItemId, x.Item.Count, x.Item.Plus, Gold(x.Price), null, () =>
+                Popup?.Show(x.Item.ItemId, x.Item.Count, new (string, Action)[] { ("Geri Al", () => Client.ShopBuyback(id)) }, x.Item.Plus, fiyat, wear: x.Item.Wear));
+        }
     }
 
     /// İkonlu kart: kare, altında ad ve fiyat. warn varsa (ör. seviye yetmiyor) kart soluk ve uyarı kırmızı.

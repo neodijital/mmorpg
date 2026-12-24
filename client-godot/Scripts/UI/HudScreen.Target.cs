@@ -63,7 +63,23 @@ public partial class HudScreen
         UiKit.Corner(_friendBtn, 0.5f, 0f, new Vector2(0, 176), new Vector2(300, 64));
         _friendBtn.OffsetLeft += 140; _friendBtn.OffsetRight += 140;
         _friendBtn.Visible = false;
+
+        // Seçili oyuncunun düğmelerinin en altında: şikâyet (içinde engelleme de var).
+        _reportBtn = UiKit.Button(this, "Şikâyet", () => { if (PlayerCombat.Instance?.Target is { } t) SikayetEt(t.DisplayName, t.EntityId); }, UiTheme.Dark, UiTheme.FontSmall, 64);
+        UiKit.Corner(_reportBtn, 0.5f, 0f, new Vector2(0, 176), new Vector2(300, 64));
+        _reportBtn.OffsetLeft += 140; _reportBtn.OffsetRight += 140;
+        _reportBtn.Visible = false;
     }
+
+    Button _reportBtn;
+
+    /// Şikâyet kutusunu açar; gönderilince sonucu sunucu söyler (OnReportResult).
+    public static void SikayetEt(string ad, uint varlik = 0) => GameUI.Instance?.Yazi.Sikayet(ad, (sebep, yazi, engelle) =>
+    {
+        var c = NetworkManager.Instance.Client;
+        c.Report(sebep, yazi, ad, varlik);
+        if (engelle) c.Block(ad);
+    });
 
     /// Her kare: çubuklar, hedef, bekleme süreleri.
     void UpdateCombat()
@@ -134,6 +150,7 @@ public partial class HudScreen
         _myBuffs.Set(me?.Effects, LocalPlayer.Instance?.Sureler);
 
         _partyInviteBtn.Visible = CanInvite(t) && !Client.InDuel;
+        _reportBtn.Visible = t != null && t.Kind == EntityKind.Player && t.EntityId != Client.MyEntityId && !Kiralik(t);
         _tradeBtn.Visible = t != null && t.Kind == EntityKind.Player && t.EntityId != Client.MyEntityId && !Kiralik(t) && !Client.InTrade && !Client.InDuel && !Client.InCastle;
         _modeSwitch.Visible = !Client.InDuel; // maçta yuva modu yok: bar turnuvanın ortak skill'leri
         // "Partiye davet" görünüyorsa Takas onun altına iner.
@@ -145,6 +162,8 @@ public partial class HudScreen
         _friendBtn.Visible = CanBefriend(t) && !Client.InDuel && !Client.InCastle;
         float fy = cy + (_clanInviteBtn.Visible ? 72 : 0);
         _friendBtn.OffsetTop = fy; _friendBtn.OffsetBottom = fy + 64;
+        float sy = fy + (_friendBtn.Visible ? 72 : 0);
+        _reportBtn.OffsetTop = sy; _reportBtn.OffsetBottom = sy + 64;
 
         _attack.Active = pc?.Attacking ?? false;
         var aiming = pc?.Aiming;

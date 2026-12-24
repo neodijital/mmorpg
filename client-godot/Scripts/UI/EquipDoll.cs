@@ -133,6 +133,7 @@ public partial class EquipDoll : PanelContainer
                 {
                     s.Set(eq.ItemId, 1, eq.Plus);
                     s.Wear = eq.Wear;
+                    s.Kilitli = eq.Locked;
                 }
             }
         if (inv != null)
@@ -162,5 +163,7 @@ public partial class EquipDoll : PanelContainer
             return;
         }
         GameUI.Instance?.Hud?.Popup?.Show(s.ItemId, 1, new[] { ("Çıkar", (Action)(() => Client.Unequip(slot))) }, s.Plus, compare: false, wear: s.Wear);
+        bool kilitli = s.Kilitli;
+        GameUI.Instance?.Hud?.Popup?.Kilit(kilitli, () => Client.LockItem(0, slot, !kilitli));
     }
 }

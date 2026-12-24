@@ -406,7 +406,7 @@ func playConn(ctx context.Context, c *client, st *botState, tx, tz *float32) err
 				stats.updates.Add(1)
 				stats.spawns.Add(int64(len(m.WorldUpdate.Spawns)))
 				stats.despawns.Add(int64(len(m.WorldUpdate.Despawns)))
-				stats.moves.Add(int64(len(m.WorldUpdate.Moves)))
+				stats.moves.Add(int64(len(m.WorldUpdate.Moves) + len(m.WorldUpdate.GetPackedMoves().GetEntityIds())))
 				st.applyUpdate(m.WorldUpdate)
 			case *pb.Envelope_GameData:
 				st.mu.Lock()
@@ -665,6 +665,13 @@ func (st *botState) applyUpdate(u *pb.WorldUpdate) {
 	for _, m := range u.Moves {
 		if e := st.ents[m.EntityId]; e != nil {
 			e.x, e.z = m.Position.X, m.Position.Z
+		}
+	}
+	if pm := u.PackedMoves; pm != nil {
+		for i, id := range pm.EntityIds {
+			if e := st.ents[id]; e != nil {
+				e.x, e.z = float32(pm.Xs[i])/100, float32(pm.Zs[i])/100
+			}
 		}
 	}
 	for _, h := range u.Hps {

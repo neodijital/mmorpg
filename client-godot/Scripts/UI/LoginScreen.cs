@@ -39,7 +39,11 @@ public partial class LoginScreen : UiScreen
         _acikKal = UiKit.Add(card, new OnayKutusu("Bu cihazda açık kal", acik => Settings.AcikKal = acik));
         _error = UiKit.ErrorLine(card);
         UiKit.Button(card, "Giriş Yap", DoLogin, UiTheme.AccentDark, UiTheme.FontLarge, 100);
-        UiKit.Button(card, "Hesabın yok mu? Kayıt ol", () => Ui.Show(Ui.Register), null, UiTheme.FontNormal, 80);
+        var alt = new HBoxContainer();
+        alt.AddThemeConstantOverride("separation", 12);
+        card.AddChild(alt);
+        UiKit.Button(alt, "Yeni hesap aç", () => Ui.Show(Ui.Register), null, UiTheme.FontSmall, 80).SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        UiKit.Button(alt, "Şifremi unuttum", SifremiUnuttum, null, UiTheme.FontSmall, 80).SizeFlagsHorizontal = SizeFlags.ExpandFill;
 
         _user.TextSubmitted += _ => _pass.GrabFocus();
         _pass.TextSubmitted += _ => DoLogin();
@@ -165,6 +169,24 @@ public partial class LoginScreen : UiScreen
             else _devamHata.Text = GameTexts.Describe(e);
         });
     }
+
+    /// Kurtarma koduyla (Hesap penceresinden önceden alınır) yeni şifre koyar.
+    public void SifremiUnuttum() => Ui.Form.Ac("Şifremi unuttum",
+        "Hesap bölümünden aldığın kurtarma kodunu ve yeni şifreni yaz. Kodun yoksa şifre yenilenemez.", "Şifremi yenile",
+        new[]
+        {
+            new FormKutusu.Alan("kullanıcı adın", EnFazla: 20, KullaniciAdi: true, Deger: _user.Text), new FormKutusu.Alan("kurtarma kodu (XXXX-XXXX-XXXX-XXXX)", EnFazla: 24),
+            new FormKutusu.Alan("yeni şifre", true), new FormKutusu.Alan("yeni şifreyi tekrar yaz", true),
+        },
+        d => GameTexts.CheckUsername(d[0].Trim()) ?? (d[1].Trim().Length == 0 ? "Kurtarma kodunu yaz." : null)
+            ?? GameTexts.CheckPassword(d[2]) ?? (d[2] != d[3] ? "Şifreler aynı değil." : null),
+        d => Ui.Client.RecoverAsync(d[0].Trim(), d[1], d[2]),
+        r =>
+        {
+            KartSec(false);
+            _pass.Text = "";
+            Ui.ShowMessage("Şifren yenilendi", r.Message);
+        });
 
     /// Kayıt ekranından gelince kullanıcı adını doldurmak için.
     public void Prefill(string user) => _user.Text = user;

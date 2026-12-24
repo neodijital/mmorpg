@@ -7,7 +7,7 @@ using Godot;
 public partial class SettingsPanel : Control
 {
     readonly MenuTile[] _tiles = new MenuTile[3];
-    Control _ayarlar, _tesekkur;
+    Control _ayarlar, _tesekkur, _destek;
     Label _baslik, _oto;
     Button[] _pil;
     Button[] _isi, _kamera;
@@ -177,7 +177,11 @@ public partial class SettingsPanel : Control
             b.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             _pil[i] = b;
         }
-        UiKit.Button(v, "Teşekkürler", () => Goster(Sayfa.Tesekkur), UiTheme.Button, UiTheme.FontNormal, 80);
+        var altSira = new HBoxContainer();
+        altSira.AddThemeConstantOverride("separation", 12);
+        v.AddChild(altSira);
+        UiKit.Button(altSira, "Destek ve kurallar", () => Goster(Sayfa.Destek), UiTheme.AccentDark, UiTheme.FontNormal, 80).SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        UiKit.Button(altSira, "Teşekkürler", () => Goster(Sayfa.Tesekkur), UiTheme.Button, UiTheme.FontNormal, 80).SizeFlagsHorizontal = SizeFlags.ExpandFill;
 
         // Teşekkürler: kaydırılabilir yazar listesi.
         var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(0, 560), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
@@ -188,6 +192,7 @@ public partial class SettingsPanel : Control
         UiKit.Label(tv, "Diyarlar'da kullanılan hazır varlıkların yazarlarına teşekkürler.", UiTheme.FontNormal, UiTheme.Text);
         UiKit.Label(tv, TesekkurMetni, UiTheme.FontSmall, UiTheme.TextDim);
         _tesekkur = scroll;
+        _destek = DestekKur(ana);
         _ayrinti = AyrintiKur(ana);
         _geri = UiKit.Button(ana, "Geri", () => Goster(Sayfa.Ayarlar), UiTheme.Button, UiTheme.FontNormal, 80);
         Goster(Sayfa.Ayarlar);
@@ -242,7 +247,7 @@ public partial class SettingsPanel : Control
 
     Button _geri;
 
-    public enum Sayfa { Ayarlar, Ayrinti, Tesekkur }
+    public enum Sayfa { Ayarlar, Ayrinti, Tesekkur, Destek }
 
     /// Sayfalar arasında geçiş.
     public void Goster(Sayfa s)
@@ -250,8 +255,9 @@ public partial class SettingsPanel : Control
         _ayarlar.Visible = s == Sayfa.Ayarlar;
         _ayrinti.Visible = s == Sayfa.Ayrinti;
         _tesekkur.Visible = s == Sayfa.Tesekkur;
+        _destek.Visible = s == Sayfa.Destek;
         _geri.Visible = s != Sayfa.Ayarlar;
-        _baslik.Text = s switch { Sayfa.Tesekkur => "TEŞEKKÜRLER", Sayfa.Ayrinti => "AYRINTILI GRAFİK AYARLARI", _ => "AYARLAR" };
+        _baslik.Text = s switch { Sayfa.Tesekkur => "TEŞEKKÜRLER", Sayfa.Ayrinti => "AYRINTILI GRAFİK AYARLARI", Sayfa.Destek => "DESTEK VE KURALLAR", _ => "AYARLAR" };
         Refresh();
     }
 

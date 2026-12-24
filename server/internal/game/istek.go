@@ -39,10 +39,12 @@ func istekTuruOf(payload any) istekTuru {
 	case *pb.Envelope_MarketSearchReq, *pb.Envelope_PvpRankingReq, *pb.Envelope_GateListReq, *pb.Envelope_WheelInfoReq,
 		*pb.Envelope_BankOpenReq, *pb.Envelope_DuelInfoReq, *pb.Envelope_EventListReq, *pb.Envelope_FriendListReq,
 		*pb.Envelope_MailListReq, *pb.Envelope_MailReadReq, *pb.Envelope_ClanInfoReq, *pb.Envelope_HireInfoReq,
-		*pb.Envelope_CastleInfoReq, *pb.Envelope_CastleRosterReq:
+		*pb.Envelope_CastleInfoReq, *pb.Envelope_CastleRosterReq, *pb.Envelope_MarketPriceReq,
+		*pb.Envelope_PartyBoardReq:
 		return istekSorgu
 	case *pb.Envelope_PartyInviteReq, *pb.Envelope_TradeReq, *pb.Envelope_FriendAddReq, *pb.Envelope_ClanInviteReq,
-		*pb.Envelope_FriendRemoveReq, *pb.Envelope_BlockReq, *pb.Envelope_StallTitleReq, *pb.Envelope_MailSendReq:
+		*pb.Envelope_FriendRemoveReq, *pb.Envelope_BlockReq, *pb.Envelope_StallTitleReq, *pb.Envelope_MailSendReq,
+		*pb.Envelope_ReportReq:
 		return istekSosyal
 	}
 	return istekSerbest

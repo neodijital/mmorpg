@@ -273,6 +273,11 @@ func (w *World) killPlayer(p *Player) {
 		w.pvpDeath(killer, p, p.diedAt)
 		return
 	}
+	if p.linkLost(p.diedAt) {
+		p.pendingNotes = append(p.pendingNotes, linkDeathText) // dönünce görsün
+		w.sendSystem(p, linkDeathText)
+		return
+	}
 	w.wearGear(p, w.data.Genel.Tamir.OlumAsinma) // canavara ölüm eşyaları aşındırır (PvP ölümünde kayıp yok)
 	msg := "Öldün."
 	if p.Level >= o.CezaBaslangicSeviyes && o.XPKayipOrani > 0 {

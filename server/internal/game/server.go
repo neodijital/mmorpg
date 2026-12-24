@@ -171,8 +171,13 @@ func (s *Server) enterWorld(ctx context.Context, c *netx.Conn, req *pb.EnterWorl
 		s.Log.Error("engeller okunamadı", "hata", err)
 		return joinResult{resp: enterResp(pb.ResultCode_ERR_INTERNAL)}
 	}
+	standing, err := s.Store.StandingFor(ctx, ticket.AccountID)
+	if err != nil {
+		s.Log.Error("ceza durumu okunamadı", "hata", err)
+		return joinResult{resp: enterResp(pb.ResultCode_ERR_INTERNAL)}
+	}
 	reply := make(chan joinResult, 1)
-	s.World.Post(evJoin{conn: c, ticket: ticket, char: ch, deliveries: deliveries, bank: bank, friends: friends, blocks: blocks,
+	s.World.Post(evJoin{standing: standing, conn: c, ticket: ticket, char: ch, deliveries: deliveries, bank: bank, friends: friends, blocks: blocks,
 		clientVer: req.ClientVersion, appCode: req.AppCode, reply: reply})
 	return <-reply
 }

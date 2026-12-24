@@ -72,6 +72,10 @@ type MarketOp struct {
 	ClanMemberSaves   []ClanMemberRow
 	ClanMemberDeletes []int64
 	ClanDeletes       []int64
+	// Şikâyet, destek ve cezalar (report.go).
+	Reports      []Report
+	ReportCloses []ReportClose
+	Sanctions    []Sanction
 }
 
 // WorldKV: world_state tablosunda bir anahtar ve JSON değeri.
@@ -183,6 +187,9 @@ func (s *Store) ApplyMarketOp(ctx context.Context, op *MarketOp) error {
 		if err := applySocial(ctx, tx, op); err != nil {
 			return err
 		}
+		if err := applyModeration(ctx, tx, op); err != nil {
+			return err
+		}
 		return applyClanOp(ctx, tx, op)
 	})
 }
@@ -212,6 +219,25 @@ func (s *Store) LoadMarket(ctx context.Context) ([]Listing, int64, error) {
 		(SELECT COALESCE(MAX(id), 0) FROM market_listings),
 		(SELECT COALESCE(MAX(listing_id), 0) FROM market_sales))`).Scan(&maxID)
 	return out, maxID, err
+}
+
+// RecentSales, son 30 günün satışları (eskiden yeniye, en çok limit): pazardaki tipik fiyat için.
+func (s *Store) RecentSales(ctx context.Context, limit int) ([]Sale, error) {
+	rows, err := s.db.Query(ctx, `SELECT listing_id, seller_char_id, buyer_char_id, item_id, count, plus, price, tax FROM (
+		SELECT * FROM market_sales WHERE sold_at > now() - interval '30 days' ORDER BY id DESC LIMIT $1) x ORDER BY id`, limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []Sale
+	for rows.Next() {
+		var x Sale
+		if err := rows.Scan(&x.ListingID, &x.SellerCharID, &x.BuyerCharID, &x.ItemID, &x.Count, &x.Plus, &x.Price, &x.Tax); err != nil {
+			return nil, err
+		}
+		out = append(out, x)
+	}
+	return out, rows.Err()
 }
 
 func (s *Store) DeliveriesFor(ctx context.Context, charID int64) ([]Delivery, error) {

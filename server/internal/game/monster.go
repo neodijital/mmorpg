@@ -153,7 +153,12 @@ func (w *World) randomPointAround(cx, cz, r float32, self *Monster, a *gamedata.
 		def = self.def
 	}
 	habitat := def != nil && def.Ortam != ""
-	for try := range 30 {
+	// Kıyı arayan canavar daha çok dener: 18 denemede su canavarının beşte biri kıyı bulamıyordu.
+	kiyi, dene := 0, 30
+	if habitat {
+		kiyi, dene = 60, 72
+	}
+	for try := range dene {
 		ang := w.rng.Float64() * 2 * math.Pi
 		rr := float32(math.Sqrt(w.rng.Float64())) * r
 		x := cx + rr*float32(math.Cos(ang))
@@ -166,14 +171,14 @@ func (w *World) randomPointAround(cx, cz, r float32, self *Monster, a *gamedata.
 			continue
 		}
 		// Lav (su) canavarı önce kıyıyı dener (12 m içinde lav/su), bulamazsa bölgenin herhangi bir yerinde doğar.
-		if habitat && try < 18 && !w.data.NearHabitat(def, x, z, 12) {
+		if try < kiyi && !w.data.NearHabitat(def, x, z, 12) {
 			continue
 		}
 		if !found {
 			fx, fz, found = x, z, true
 		}
 		// Son denemelerde aralık şartından vazgeç (bölge çok doluysa yine de doğsun).
-		if try >= 24 || !w.crowded(x, z, self, spacingOf(a)) {
+		if try >= dene-6 || !w.crowded(x, z, self, spacingOf(a)) {
 			return x, z
 		}
 	}

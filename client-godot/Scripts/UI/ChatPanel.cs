@@ -55,7 +55,7 @@ public partial class ChatPanel : VBoxContainer
     PanelContainer _logPanel;
     RichTextLabel _log;
     LineEdit _input, _target;
-    Button _channelBtn, _toggleBtn;
+    Button _channelBtn, _toggleBtn, _reportBtn;
 
     GameClient Client => NetworkManager.Instance.Client;
 
@@ -94,6 +94,14 @@ public partial class ChatPanel : VBoxContainer
         _channelBtn.CustomMinimumSize = new Vector2(108, RowH);
         _target = UiKit.Input(row, "kime?", 16, false, ChatFont, RowH);
         _target.CustomMinimumSize = new Vector2(130, RowH);
+        // Fısıltı kanalında: adı yazan kişiyi şikâyet et ya da engelle (sohbette bir ada dokununca buraya gelinir).
+        _reportBtn = UiKit.Button(row, "!", () =>
+        {
+            string ad = (_target.Text ?? "").Trim();
+            if (ad.Length > 0) HudScreen.SikayetEt(ad);
+            else AddSystem("Şikâyet etmek için önce kişinin adına dokun.", UiTheme.Error);
+        }, UiTheme.Danger, ChatFont, RowH);
+        _reportBtn.CustomMinimumSize = new Vector2(52, RowH);
         _input = UiKit.Input(row, "mesaj yaz...", 200, false, ChatFont, RowH);
         _input.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _input.TextSubmitted += _ => Send();
@@ -123,6 +131,8 @@ public partial class ChatPanel : VBoxContainer
     {
         bool mine = m.FromEntityId == Client.MyEntityId;
         string from = mine ? $"[b]{UiKit.EscapeBb(m.FromName)}[/b]" : $"[url={UiKit.EscapeBb(m.FromName)}][b]{UiKit.EscapeBb(m.FromName)}[/b][/url]";
+        // Yetkili işareti sunucudan gelir; adına "GM" yazan biri bunu taşıyamaz.
+        if (m.Official) from = $"[color=#{UiKit.Hex(HudArt.Gold)}][b][lb]YETKİLİ][/b][/color] {from}";
         string text = UiKit.EscapeBb(m.Text);
         string line;
         Color color;
@@ -181,6 +191,8 @@ public partial class ChatPanel : VBoxContainer
                 {
                     _lastWhisperFrom = m.FromName;
                     line = $"[Fısıltı] {from}: {text}";
+                    if (!m.Official && m.Text.ToLower(UiKit.Tr) is var kucuk && (kucuk.Contains("şifre") || kucuk.Contains("sifre") || kucuk.Contains("kurtarma kod")))
+                        CallDeferred(MethodName.SifreUyarisi);
                 }
                 break;
             default:
@@ -191,6 +203,8 @@ public partial class ChatPanel : VBoxContainer
         }
         AddLine(line.Replace("[Genel]", "[lb]Genel]").Replace("[Fısıltı]", "[lb]Fısıltı]").Replace("[Pazar]", "[lb]Pazar]").Replace("[Parti]", "[lb]Parti]").Replace("[Klan]", "[lb]Klan]"), color);
     }
+
+    void SifreUyarisi() => AddSystem("Şifreni ve kurtarma kodunu kimseye verme. Gerçek yetkili bunları sormaz, adının önünde altın renkli YETKİLİ yazar.", UiTheme.Error);
 
     /// "Yavuz yendi: Elif (326, 204)": kendi ırkın mavi, öbür ırk kırmızı; parantezde ölenin yeri (küçük haritadaki
     /// koordinat). İçinde sen varsan satır kalın.
@@ -369,7 +383,7 @@ public partial class ChatPanel : VBoxContainer
         _channelBtn.Text = label;
         _channelBtn.AddThemeColorOverride("font_color", c);
         _channelBtn.AddThemeColorOverride("font_hover_color", c);
-        _target.Visible = _channel == ChatChannel.ChatWhisper;
+        _target.Visible = _reportBtn.Visible = _channel == ChatChannel.ChatWhisper;
     }
 
     void ToggleCollapsed()
