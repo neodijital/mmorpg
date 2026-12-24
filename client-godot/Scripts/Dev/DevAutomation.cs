@@ -5733,7 +5733,7 @@ public partial class DevAutomation : Node
         Bak(ElementFx.OzelVurus(stage, "arkadan_vurus", kisiler[1], boy, false), "Arkadan Vuruş özel efekt");
         Bak(ElementFx.OzelVurus(stage, "golge_vurusu", kisiler[2], boy, true), "Gölge Vuruşu özel efekt");
         Bak(!ElementFx.OzelVurus(stage, "yarma", kisiler[2], boy, false), "Yarma özel değil (ışıltı)");
-        ElementFx.TozBulutu(kisiler[3], boy);
+        ElementFx.TozBulutu(kisiler[3].GetParent(), kisiler[3].GlobalPosition + new Vector3(0, boy * 0.85f, 0), boy);
         ElementFx.YerSarsintisi(stage, kisiler[4].GlobalPosition, 5f);
         await Wait(0.1);
         await Shot("ozel_1");
