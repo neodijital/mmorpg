@@ -122,7 +122,7 @@ public static partial class ElementFx
         if (!arindiran) Dalga(parent, ayak, 1.7f * k, KutsalRenk, 0.42f);
     }
 
-    /// Seviye atlama (0.208.0): altın sütun, yerde mühür, dışa açılan dalga ve uzun süre yükselen ışıltılar.
+    /// Seviye atlama (0.211.0): altın sütun, yerde mühür, dışa açılan dalga ve uzun süre yükselen ışıltılar.
     public static void SeviyeAtladi(Node3D kisi, float boy)
     {
         if (!GodotObject.IsInstanceValid(kisi) || !kisi.IsInsideTree()) return;

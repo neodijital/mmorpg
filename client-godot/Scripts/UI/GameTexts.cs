@@ -30,7 +30,7 @@ public static class GameTexts
         switch (c)
         {
             case CharacterClass.ClassWarrior: return "Ağır zırh ve kalkan. Ön safta durur, darbeleri karşılar.";
-            case CharacterClass.ClassRogue: return "Hızlı ve sinsi. Yakın dövüşte yüksek kritik hasar verir.";
+            case CharacterClass.ClassRogue: return "Hançerle yakından ya da yayla uzaktan vurur. Kritik hasarı yüksek.";
             case CharacterClass.ClassMage: return "Ateş ve buzla uzaktan büyük hasar, ama kırılgan.";
             case CharacterClass.ClassPriest: return "İyileştirir, dostlarını ayakta tutar. Orta hasar.";
             default: return "";

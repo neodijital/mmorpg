@@ -155,7 +155,7 @@ public static class UiDoku
     public static StyleBox Kart(float ic = 24) => Payli(Doku("kart", 32, 5), ic);
 
     /// Oyunun üstünde duran panel: yarı saydam zemin, ince altın kenar.
-    public static StyleBox Hud(float ic = 12, float alfa = 0.62f)
+    public static StyleBox Hud(float ic = 12, float alfa = 0.74f)
     {
         var k = new KatliKutu { Alt = Doku("hud_zemin", 24, 1, new Color(1, 1, 1, alfa)), Ust = Doku("hud_kenar", 24, 1) };
         k.SetContentMarginAll(ic);
