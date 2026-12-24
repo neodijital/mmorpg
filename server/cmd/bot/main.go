@@ -268,6 +268,7 @@ type botState struct {
 	minX, minZ  float32
 	maxX, maxZ  float32
 	resumeToken string
+	blocked     bool // sunucu geri çekti: yeni hedef seçilecek
 
 	// dövüş
 	myID    uint32
@@ -468,6 +469,7 @@ func playConn(ctx context.Context, c *client, st *botState, tx, tz *float32) err
 				stats.corrections.Add(1)
 				st.mu.Lock()
 				st.x, st.z = m.Correction.Position.X, m.Correction.Position.Z
+				st.blocked = true // duvara ya da suya dayandı: aynı hedefe itmeye devam etmesin
 				st.mu.Unlock()
 			case *pb.Envelope_ChatMsg:
 				stats.chatsIn.Add(1)
@@ -541,6 +543,10 @@ func playConn(ctx context.Context, c *client, st *botState, tx, tz *float32) err
 					continue
 				}
 				st.mu.Lock()
+			}
+			if st.blocked {
+				st.blocked = false
+				*tx, *tz = st.x, st.z
 			}
 			dx, dz := *tx-st.x, *tz-st.z
 			d := float32(math.Sqrt(float64(dx*dx + dz*dz)))

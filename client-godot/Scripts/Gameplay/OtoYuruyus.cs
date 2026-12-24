@@ -36,6 +36,7 @@ public partial class OtoYuruyus : Node
     Vector2 _sonYer;
     double _takili;
     bool _yenidenDenendi;
+    Vector2 _takilmaYeri;      // son takılınan yer: buradan uzaklaşınca yeni takılma için bir hak daha
     bool _donus;
     double _sonDonus = -100;
     double _sonDovus = -100;
@@ -359,12 +360,19 @@ public partial class OtoYuruyus : Node
         if (ben.DistanceTo(_sonYer) > 25) { Hesapla(); return; }
         DonusDene(ben);
         // Takılınca (hareket eden engel, sunucunun geri çekmesi) yolu bir kez yeniden hesapla, yine olmazsa bırak.
-        if (ben.DistanceTo(_sonYer) > 0.7f) { _sonYer = ben; _takili = 0; return; }
+        if (ben.DistanceTo(_sonYer) > 0.7f)
+        {
+            _sonYer = ben;
+            _takili = 0;
+            if (_yenidenDenendi && ben.DistanceTo(_takilmaYeri) > 10) _yenidenDenendi = false;
+            return;
+        }
         if (GameTexts.Immobile(Client.Me?.Effects)) return;
         _takili += delta;
         if (_takili < 1.5) return;
         if (_yenidenDenendi) { Birak(); GameUI.Instance?.Toast("Yol kapandı, biraz elle yürü"); return; }
         _yenidenDenendi = true;
+        _takilmaYeri = ben;
         Hesapla();
     }
 }

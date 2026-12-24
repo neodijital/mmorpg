@@ -15,7 +15,8 @@ public partial class MarketWindow : GameWindow
     Label _status;
     int _page;
     List<MarketListing> _results = new List<MarketListing>();
-    bool _hasMore, _loading, _tekrar;
+    bool _hasMore;
+    int _arama;        // son aramanın numarası: sekme değişince eskisinin geç gelen sonucu gösterilmez
 
     // Tür düğmeleri (sunucu türe göre süzer) ve "Bana uygun" (sınıfı, seviyesi ya da stat şartı tutmayanlar gizlenir).
     static readonly (string tur, string ad)[] Turler =
@@ -32,6 +33,7 @@ public partial class MarketWindow : GameWindow
     // Satış formu
     VBoxContainer _sellForm;
     int _sellSlot = -1;
+    string _sellId = ""; int _sellPlus;   // seçilen eşya: çanta dizilince yuvada başka eşya olabilir
     LineEdit _count, _price;
     Label _sellInfo;
     RichTextLabel _sellTotal;
@@ -276,14 +278,12 @@ public partial class MarketWindow : GameWindow
 
     async void Search(int page)
     {
-        // Arama sürerken başka türe basıldı: bitince yeni seçimle baştan aranır.
-        if (_loading) { _tekrar |= page == 0; return; }
-        _loading = true;
+        int no = ++_arama;
+        if (page == 0) _results.Clear();   // öbür sekmenin ilanları burada durmasın
         _status.Text = "Aranıyor...";
         try
         {
             bool ara = _tab == Tab.Search && _seller == "";
-            if (page == 0) _results.Clear();
             // "Bana uygun" sayfanın çoğunu eleyebilir: liste boş kalmasın diye en çok 5 sayfa peş peşe istenir.
             for (int sayfa = page, yeni = 0; sayfa < page + 5; sayfa++)
             {
@@ -296,6 +296,7 @@ public partial class MarketWindow : GameWindow
                     SellerName = _tab == Tab.Search ? _seller : "",
                     Page = sayfa,
                 });
+                if (no != _arama || !IsInstanceValid(this)) return;   // bu arada yeni arama başladı
                 if (r.Result != ResultCode.Ok)
                 {
                     _status.Text = GameTexts.Error(r.Result);
@@ -311,13 +312,8 @@ public partial class MarketWindow : GameWindow
         }
         catch (Exception e)
         {
-            _status.Text = GameTexts.Describe(e);
+            if (no == _arama && IsInstanceValid(this)) _status.Text = GameTexts.Describe(e);
         }
-        finally
-        {
-            _loading = false;
-        }
-        if (_tekrar && IsInstanceValid(this) && Visible) { _tekrar = false; Search(0); }
     }
 
     void ShowResults()
@@ -412,7 +408,7 @@ public partial class MarketWindow : GameWindow
             var r = await Client.MarketCancelAsync(id);
             if (r.Result != ResultCode.Ok) Fail(r.Result, r.Message);
             else GameUI.Instance.Toast(string.IsNullOrEmpty(r.Message) ? "İlan kaldırıldı, eşya çantana döndü." : r.Message);
-            _results.RemoveAll(x => x.Id == id);
+            if (r.Result is ResultCode.Ok or ResultCode.ErrNotFound) _results.RemoveAll(x => x.Id == id);
             ShowResults();
         });
     }
@@ -438,6 +434,8 @@ public partial class MarketWindow : GameWindow
         _sellSlot = slot;
         var st = FindSlot(slot);
         if (st == null) return;
+        _sellId = st.ItemId;
+        _sellPlus = st.Plus;
         _count.Text = st.Count.ToString();
         _price.Text = "";
         _sellForm.Visible = true;
@@ -462,9 +460,19 @@ public partial class MarketWindow : GameWindow
         return l;
     }
 
-    void StepCount(int d)
+    /// Satış formunda seçili eşya; yuvasında artık başka bir eşya varsa seçim düşer (yanlış eşya ilana konmasın).
+    ItemStack Secili()
     {
         var st = FindSlot(_sellSlot);
+        if (st != null && st.ItemId == _sellId && st.Plus == _sellPlus) return st;
+        _sellSlot = -1;
+        _sellForm.Visible = false;
+        return null;
+    }
+
+    void StepCount(int d)
+    {
+        var st = Secili();
         if (st == null) return;
         int.TryParse(_count.Text.Trim(), out int n);
         n = d == int.MaxValue ? st.Count : Math.Clamp(n + d, 1, st.Count);
@@ -480,7 +488,7 @@ public partial class MarketWindow : GameWindow
 
     void UpdateSellInfo()
     {
-        var st = FindSlot(_sellSlot);
+        var st = Secili();
         if (st == null)
         {
             _sellInfo.Text = "";
@@ -505,8 +513,13 @@ public partial class MarketWindow : GameWindow
 
     void ListItem()
     {
-        var st = FindSlot(_sellSlot);
-        if (st == null) return;
+        var st = Secili();
+        if (st == null)
+        {
+            ShowSellList();
+            GameUI.Instance.Toast("Çantan değişti; satacağın eşyayı yeniden seç.");
+            return;
+        }
         if (!int.TryParse(_count.Text.Trim(), out int count) || count < 1 || count > st.Count)
         {
             GameUI.Instance.Toast($"Adet 1 ile {st.Count} arasında olmalı.");

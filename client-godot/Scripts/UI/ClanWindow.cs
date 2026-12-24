@@ -70,7 +70,7 @@ public partial class ClanWindow : GameWindow
         if (!Visible) return;
         // Açıkken arada bir tazele (üyelerin çevrimiçi durumu).
         _poll += delta;
-        if (_poll >= 15)
+        if (_poll >= 15 && !Yaziyor(_createName) && !Yaziyor(_inviteName))   // ad yazılırken liste kurulursa klavye kapanır
         {
             _poll = 0;
             Client.ClanInfoReq();
@@ -108,6 +108,7 @@ public partial class ClanWindow : GameWindow
         // Yazılmakta olan adlar tazelemede kaybolmasın.
         string createText = IsInstanceValid(_createName) ? _createName.Text : "";
         string inviteText = IsInstanceValid(_inviteName) ? _inviteName.Text : "";
+        bool createOdak = Yaziyor(_createName), inviteOdak = Yaziyor(_inviteName);
         _createName = null;
         _inviteName = null;
         ClearChildren(_list);
@@ -117,7 +118,19 @@ public partial class ClanWindow : GameWindow
         {
             if (_createName != null) _createName.Text = createText;
             if (_inviteName != null) _inviteName.Text = inviteText;
+            if (createOdak) YazmayaDon(_createName);
+            if (inviteOdak) YazmayaDon(_inviteName);
         }
+    }
+
+    static bool Yaziyor(LineEdit e) => e != null && IsInstanceValid(e) && e.HasFocus();
+
+    /// Yeni kurulan kutuda yazmaya kaldığı yerden devam (klan bilgisi yazarken gelirse).
+    static void YazmayaDon(LineEdit e)
+    {
+        if (e == null) return;
+        e.CaretColumn = e.Text.Length;
+        e.CallDeferred(LineEdit.MethodName.Edit);
     }
 
     void Build()

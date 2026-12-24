@@ -130,8 +130,8 @@ public partial class PartyFrame : VBoxContainer
     public override void _Process(double delta)
     {
         if (!Visible) return;
-        // Mesafe göstergesi (uzakta mı?) her kare kendi konumuma göre güncellenir.
-        foreach (var r in _rows) if (r.Visible) r.QueueRedraw();
+        // Mesafe göstergesi (uzakta mı?) kendi konumuma göre değişince satır yeniden çizilir.
+        foreach (var r in _rows) if (r.Visible) r.UzaklikDenetle();
     }
 }
 
@@ -168,10 +168,14 @@ public partial class PartyRow : Button
         return new Vector2(a.X - Member.Position.X, a.Z - Member.Position.Z).Length() > _range;
     }
 
+    bool _uzakCizildi;
+    public void UzaklikDenetle() { if (Far() != _uzakCizildi) QueueRedraw(); }
+
     public override void _Draw()
     {
         var m = Member;
         if (m == null) return;
+        _uzakCizildi = Far();
         var r = new Rect2(Vector2.Zero, Size);
         bool down = GetDrawMode() == DrawMode.Pressed;
         var cc = GameTexts.ClassColor(m.Class);
