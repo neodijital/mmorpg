@@ -33,7 +33,7 @@ public partial class CombatLog : PanelContainer
     public override void _Ready()
     {
         MouseFilter = MouseFilterEnum.Ignore;
-        AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0, 0, 0, 0.3f), 8));
+        AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0, 0, 0, 0.45f), 8));
         _log = new RichTextLabel
         {
             BbcodeEnabled = true,

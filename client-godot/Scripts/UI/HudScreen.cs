@@ -420,7 +420,7 @@ public partial class HudScreen : UiScreen
     {
         // Sol üst: portre + ad satırı, HP / MP, Gold ve ping.
         var info = new PanelContainer();
-        info.AddThemeStyleboxOverride("panel", HudArt.PanelBox(8, 0.55f));
+        info.AddThemeStyleboxOverride("panel", HudArt.PanelBox(8, 0.74f));
         AddChild(info);
         UiKit.Corner(info, 0f, 0f, new Vector2(20, 16), new Vector2(InfoW, InfoH));
         _playerPanel = info;
