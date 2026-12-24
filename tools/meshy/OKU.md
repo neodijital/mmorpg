@@ -658,6 +658,11 @@ python kabartma_toplu.py esle.json gecici/ [--sadece=model1,model2] [--is=2]    
 - `.import`: VRAM sıkıştırmalı + mipmap; normal haritasında `process/size_limit` zırh ve gövdede 512, silahta 256.
   1024/512 ile yakın çekimde fark görülmedi, APK'da ~60 MB ham doku kazandırdı. Yeni modelde aynısını elle ver.
 
+### Ağaçların dibi ve çam gövdesi (`agac_dip.py`, `cam_govde.py`, 0.220.0)
+
+`python agac_dip.py client-godot/Doga/Bitki`: Meshy ağaç kartlarının düz kesik tabanını siler. `python cam_govde.py <eski Kart_Cam.png> <yeni>`:
+çam kartının gövdesini kalınlaştırır ve kabuk boyar. Kartlar yeniden çizilirse ikisi de yeniden çalıştırılır.
+
 ### Kurt kürkü (`kurt_kurk.py`, 0.209.0)
 
 `python kurt_kurk.py <eski.glb> client-godot/Canavarlar/boz_kurt.glb client-godot/Canavarlar/boz_kurt_boz_kurt.jpg`: dokuyu modeldeki yere göre
