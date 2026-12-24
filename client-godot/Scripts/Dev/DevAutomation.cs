@@ -302,6 +302,7 @@ public partial class DevAutomation : Node
             else if (a == "--peri") { await PeriTest(ui, client); return; }
             else if (a == "--harita-gorevleri") { await MapQuestTest(ui, client); return; }
             else if (a == "--ayarlar") { await GraphicsTest(ui); return; }
+            else if (a == "--grafik-ayrinti") { await GrafikAyrintiTest(ui); return; }   // GrafikAyrintiTest.cs
             else if (a == "--akici-koruma") { await AkiciKorumaTest(ui); return; }   // AkiciKorumaTest.cs
             else if (a == "--grafik-oto") { await GrafikOtoTest(ui); return; }
             else if (a == "--parti") { await PartyTest(ui, client); return; }
@@ -5883,7 +5884,7 @@ public partial class DevAutomation : Node
         ui.Hud.OpenSettings();
         await Wait(0.5);
         await Shot("ayarlar");
-        ui.Hud.SettingsView.Goster(true);
+        ui.Hud.SettingsView.Goster(SettingsPanel.Sayfa.Tesekkur);
         await Wait(0.3);
         await Shot("tesekkurler");
         ui.Hud.CloseSettings();

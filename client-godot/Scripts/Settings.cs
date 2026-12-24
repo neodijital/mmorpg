@@ -172,15 +172,34 @@ public static class Settings
         set { Cfg.SetValue("grafik", "isinma_oto", value); Save(); }
     }
 
-    /// Düşük kademenin kare hızı: 60 (varsayılan; yetişemeyen telefonu Akici.cs 30'a indirir) ya da 30 (pil tasarrufu).
-    public static int DusukFps
+    /// Kare hızı sınırı: 30, 60 (varsayılan; yetişemeyen telefonu Akici.cs 30'a indirir), 90 ya da 120. Kademeden bağımsız.
+    /// 0.242.0 ve öncesinde yalnız Düşük için "dusuk_fps" vardı: orada 30 seçmiş oyuncu, kendisi yeni seçim yapana kadar
+    /// Düşük'te 30'da kalır.
+    public static int FpsSiniri
     {
         get
         {
-            var v = Cfg.GetValue("grafik", "dusuk_fps", 60);
-            return v.VariantType == Variant.Type.Int && (int)v == 60 ? 60 : 30;
+            var v = Cfg.GetValue("grafik", "fps_siniri", 0);
+            int f = v.VariantType == Variant.Type.Int ? (int)v : 0;
+            if (System.Array.IndexOf(GraphicsQuality.FpsSecenekleri, f) >= 0) return f;
+            var eski = Cfg.GetValue("grafik", "dusuk_fps", 60);
+            return GraphicsLevel == 0 && eski.VariantType == Variant.Type.Int && (int)eski == 30 ? 30 : 60;
         }
-        set { Cfg.SetValue("grafik", "dusuk_fps", value); Save(); }
+        set { Cfg.SetValue("grafik", "fps_siniri", value); Save(); }
+    }
+
+    /// Ayrıntılı grafik ayarlarında oyuncunun kademeden farklı seçtiği satır (GraphicsQuality.Ayrinti.cs); -1 kademeden.
+    public static int GrafikOzel(string kod)
+    {
+        var v = Cfg.GetValue("grafik_ozel", kod, -1);
+        return v.VariantType == Variant.Type.Int ? Mathf.Max(-1, (int)v) : -1;
+    }
+
+    public static void SetGrafikOzel(string kod, int secenek)
+    {
+        if (secenek >= 0) Cfg.SetValue("grafik_ozel", kod, secenek);
+        else if (Cfg.HasSectionKey("grafik_ozel", kod)) Cfg.EraseSectionKey("grafik_ozel", kod);
+        Save();
     }
 
     /// Ekranın üstünde küçük hız yazısı (HizGostergesi.cs). Varsayılan kapalı.

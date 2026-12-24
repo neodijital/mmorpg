@@ -53,7 +53,8 @@ public partial class Cimen : Node3D
     readonly List<(int, int)> _istenen = new(), _silinecek = new();
     ShaderMaterial _mat;
     Mesh _tutam;
-    int _kademe = -1, _adet;
+    int _adet;
+    (float siklik, float mesafe, int yaprak, bool ayrinti) _kademe = (-1, 0, 0, false);   // çimenin kurulduğu değerler
     string _bolge = "";
     Alan _alan;
     Tarif _tarif;
@@ -160,7 +161,7 @@ public partial class Cimen : Node3D
         _kontrol = 0.1;
 
         var p = GraphicsQuality.P;
-        int kademe = (int)GraphicsQuality.Etkin + (GraphicsQuality.AkiciHafif ? 10 : 0);
+        var kademe = (p.CimenSiklik, p.CimenMesafe, p.CimenYaprak, p.CimenAyrinti);
         string bolge = StilOrtam.Instance?.Bolge ?? "";
         if (bolge.EndsWith("_sehir")) bolge = bolge[..^6];   // şehir kapısından geçerken çimen aynı kalır, yeniden kurulmaz
         int harita = GameDB.Ready ? GameDB.MapAt(m.X, m.Z)?.Id ?? 0 : 0;

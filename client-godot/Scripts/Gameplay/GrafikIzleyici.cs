@@ -10,7 +10,7 @@
 //    seçince. Eskiden otomatik Yüksek seçilmiş telefon ilk açılışta bir kez Orta'ya alınır.
 //    Otomatik seçilmiş kademe başka çizicide ölçülmüşse (0.104.0'da Compatibility → Mobile) bir kez yeniden ölçülür.
 // 2. Akıcılık koruması (GrafikIzleyici.Akici.cs): kare hızı hedefin altında kalınca 3B görüntü basamak basamak hafifler.
-//    Düşük FPS: koruma da yetmezse, oyunda son 30 sn'nin ortalaması hedefin (Engine.MaxFps) %80'inin altındaysa "grafiği düşürelim mi?" (kademeyi oyun seçmişse sormadan iner).
+//    Düşük FPS: koruma da yetmezse, oyunda son 30 sn'nin ortalaması hedefin (HedefFps) %80'inin altındaysa "grafiği düşürelim mi?" (kademeyi oyun seçmişse sormadan iner).
 //    Haritaya girişten / bekleme perdesinden sonraki ilk 20 sn, arka planda geçen süre ve yükleme takılmaları sayılmaz.
 // 3. Isınma (Android 10+): PowerManager.getCurrentThermalStatus 15 sn'de bir okunur. Android 11+'ta yanında
 //    getThermalHeadroom (10 sn sonrası için tahmin; 1,0 = ağır kısılma sınırı) okunur ve erken uyarır: 0,85 ve üstü
@@ -59,6 +59,9 @@ public partial class GrafikIzleyici : Node
     public static bool TestTelefon;
     /// Deneme için: termal okuma aralığı (sn); null = 15 sn.
     public static double? TestIsiAralik;
+
+    /// Korumanın ve düşürme sorusunun tutturmaya çalıştığı hız. Oyuncu 90 ya da 120 seçse de 60: ekstra kare için görüntü bozulmaz.
+    static float HedefFps => Engine.MaxFps > 0 ? Mathf.Min(Engine.MaxFps, 60) : 60;
 
     enum Olcum { Yok, Bekliyor, Isiniyor, Olcuyor }
     Olcum _olcum = Olcum.Yok;
@@ -217,7 +220,7 @@ public partial class GrafikIzleyici : Node
         bool akiciVar = AkiciAdim(delta);
 
         if (_soruBekliyor) { Sor(ui); return; }
-        if (_soruldu || GraphicsQuality.Etkin == GraphicsQuality.Level.PilTasarrufu) return;
+        if (_soruldu || (GraphicsQuality.Etkin == GraphicsQuality.Level.PilTasarrufu && GraphicsQuality.OzelSayisi == 0)) return;
 
         // Isınma sınırı varken FPS düşüşü ısınmadandır, onu sınır çözer: soru sorulmaz.
         // Akıcılık koruması daha hafifleyebiliyorsa önce o denesin.
@@ -246,6 +249,7 @@ public partial class GrafikIzleyici : Node
                 if (!WorldBuilder.TumuKuruldu || ui.ModalOpen) return;
                 AkiciSifirla();
                 GraphicsQuality.Apply(GraphicsQuality.Level.Yuksek);   // ayar dosyasına yazmaz
+                Engine.MaxFps = 60;   // oyuncunun 30 FPS sınırı ölçümü yanıltmasın
                 _olcum = Olcum.Isiniyor;
                 _olcumT = 0;
                 GD.Print("[Grafik] ilk giriş ölçümü başladı (Yüksek)");
@@ -292,7 +296,7 @@ public partial class GrafikIzleyici : Node
         double s = 0;
         for (int i = 0; i < Pencere; i++) { k += _kare[i]; s += _sure[i]; }
         float fps = TestFps ?? (float)(k / s);
-        float hedef = Engine.MaxFps > 0 ? Engine.MaxFps : 60;
+        float hedef = HedefFps;
         if (fps < hedef * Oran)
         {
             GD.Print($"[Grafik] son {Pencere} sn ortalama {fps:0.0} FPS (hedef {hedef}) → düşürme önerisi");
@@ -339,7 +343,9 @@ public partial class GrafikIzleyici : Node
             float yeni = Mathf.Max(MinOlcek, Yuvarla(simdi - OlcekAdim));
             // Ölçek dipteyken hâlâ sıcaksa geriye kalan en büyük yük kare hızı: işlemciyi de ekran kartını da yarıya indirir.
             bool dipte = simdi <= MinOlcek + 0.001f;
-            int? fps = d >= AgirEsik || dipte ? IsiFps : GraphicsQuality.TermalFps;
+            int? fps = d >= AgirEsik || dipte ? IsiFps
+                : Settings.FpsSiniri > 60 ? Math.Min(60, GraphicsQuality.TermalFps ?? 60)   // önce 60'ın üstü gider
+                : GraphicsQuality.TermalFps;
             if (yeni >= simdi - 0.001f && fps == GraphicsQuality.TermalFps && SinirVar) return;
             GraphicsQuality.TermalSinir(yeni, fps);
             GD.Print($"[Grafik] termal durum {d} → ölçek {yeni:0.00}, fps {(fps?.ToString() ?? "kademe")} " +
@@ -456,8 +462,10 @@ public partial class GrafikIzleyici : Node
         _soruBekliyor = false;
         _soruldu = true;
         var simdi = GraphicsQuality.Etkin;
-        if (simdi == GraphicsQuality.Level.PilTasarrufu) return;
-        var alt = (GraphicsQuality.Level)((int)simdi - 1);
+        bool ozel = GraphicsQuality.OzelSayisi > 0;
+        if (simdi == GraphicsQuality.Level.PilTasarrufu && !ozel) return;
+        // Düşük'te satırları kendisi yükseltmişse öneri, Düşük'ün kendi değerlerine dönmek.
+        var alt = (GraphicsQuality.Level)Math.Max(0, (int)simdi - 1);
         // Kademeyi oyun seçmişse (oyuncu değil) sormadan iner.
         if (Settings.IsinmaOto && Settings.GraphicsAutoFps > 0)
         {
@@ -470,7 +478,9 @@ public partial class GrafikIzleyici : Node
             return;
         }
         ui.ShowConfirm("Grafik ayarını düşürelim mi?",
-            $"{_soruNeden}\nGrafiği {GraphicsQuality.Names[(int)simdi]} → {GraphicsQuality.Names[(int)alt]} yapalım mı? " +
+            $"{_soruNeden}\n" + (simdi == alt ? "Ayrıntılı ayarları Düşük'ün hazır değerlerine döndürelim mi? "
+                : $"Grafiği {GraphicsQuality.Names[(int)simdi]} → {GraphicsQuality.Names[(int)alt]} yapalım mı? " +
+                  (ozel ? "Ayrıntılı ayarlardaki seçimlerin de sıfırlanır. " : "")) +
             "Menü → Ayarlar'dan istediğin zaman değiştirebilirsin.",
             "Düşür", () =>
             {

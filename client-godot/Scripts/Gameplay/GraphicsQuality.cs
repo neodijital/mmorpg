@@ -2,7 +2,7 @@
 // buradan okur ve kademe değişince Apply hepsini günceller. Telefonun ısınması/pil tüketimi için asıl yük 3D çizim:
 // Çizici Mobile (Vulkan, 0.104.0); Vulkan'ı olmayan telefonda Godot kendiliğinden Compatibility'ye (OpenGL) düşer, o zaman
 // yalnız Mobile'a özel ayarlar (hava perspektifi) etkisiz kalır, gerisi aynı çalışır.
-//   - Kare hızı, 3D çözünürlük (arayüz her zaman tam çözünürlükte), MSAA, renk bantlaşmasını kırma (debanding).
+//   - Kare hızı (kademeden bağımsız: Settings.FpsSiniri), 3D çözünürlük (arayüz her zaman tam çözünürlükte), MSAA, renk bantlaşmasını kırma (debanding).
 //     Ölçek 1'in altındayken 3B görüntü Bilinear büyütülür, ardından hafifçe keskinleştirilir (FSR 1.0'ın RCAS adımı;
 //     Godot'nun FSR'si yalnız Forward+ çizicide var, Mobile ve OpenGL'de Bilinear'a döner). Ayrıntı: OlcekUygula.
 //   - Güneş gölgesi (parça sayısı, mesafe, gölge dokusu, kenar yumuşatma, parçalar arası geçiş).
@@ -16,12 +16,12 @@
 //   - Havada süzülen bölge parçacıkları (HavaParcacik.cs): 30 / 60 / 100.
 //   - Ayağı yamaca oturan başka oyuncu (AyakZemin.cs): 0 / 4 / 10.
 // Otomatik seçim (ilk girişte ölçüm, telefonda en çok Orta; zayıf cihaz hiç ölçülmeden Düşük'te açılır) ve "grafiği düşürelim mi?" önerisi:
-// GrafikIzleyici.cs. Ayar dosyasındaki değerler (0, 1, 2) ve kod içi adlar (PilTasarrufu, Dengeli, Yuksek) eskisi gibi.
+// GrafikIzleyici.cs. Oyuncunun tek tek değiştirdiği satırlar: GraphicsQuality.Ayrinti.cs. Ayar dosyasındaki değerler (0, 1, 2) ve kod içi adlar (PilTasarrufu, Dengeli, Yuksek) eskisi gibi.
 
 using System.Collections.Generic;
 using Godot;
 
-public static class GraphicsQuality
+public static partial class GraphicsQuality
 {
     public enum Level { PilTasarrufu = 0, Dengeli = 1, Yuksek = 2 }
 
@@ -29,8 +29,8 @@ public static class GraphicsQuality
     public static readonly string[] Notes =
     {
         "Gölge yok · seyrek çimen. En akıcı, en az pil harcayan.",
-        "60 FPS · gölge · sık çimen · ışık huzmeleri. Önerilen.",
-        "60 FPS · tam çözünürlük · en uzak çimen. En çok ısınır.",
+        "Gölge · sık çimen · ışık huzmeleri. Önerilen.",
+        "Tam çözünürlük · en uzak çimen. En çok ısınır.",
     };
 
 
@@ -38,7 +38,6 @@ public static class GraphicsQuality
     public sealed class Profil
     {
         // Ekran
-        public int Fps;
         public float Olcek3D;
         public bool Msaa;
         // Gökyüzü ve sisteki renk geçişlerinde basamak olmasın (Mobile'ın 10 bit ara görüntüsü için)
@@ -96,7 +95,7 @@ public static class GraphicsQuality
         {
             // 0,67 ve kenar yumuşatmasızken karakterler bulanık ve tırtıklıydı (Yavuz, 24.12.2026). 2x MSAA telefonun karo
             // belleğinde ucuz; yetişemeyen telefonu akıcılık koruması eski çözünürlüğe kadar indirir.
-            Fps = 30, Olcek3D = 0.8f, Msaa = true, Debanding = false,
+            Olcek3D = 0.8f, Msaa = true, Debanding = false,
             Golge = false, GolgeParca = 2, GolgeMesafe = 45f, GolgeDokusu = 2048, GolgeYumusak = 0, GolgeGecis = false,
             MalzemeAyrinti = false, KarakterAyrinti = true,
             SusKucuk = 100f, SusAgac = 220f, SusKenar = 85f, KumeOran = 0.5f,
@@ -108,7 +107,7 @@ public static class GraphicsQuality
         },
         new Profil   // Dengeli
         {
-            Fps = 60, Olcek3D = 0.85f, Msaa = true, Debanding = true,
+            Olcek3D = 0.85f, Msaa = true, Debanding = true,
             Golge = true, GolgeParca = 2, GolgeMesafe = 45f, GolgeDokusu = 2048, GolgeYumusak = 1, GolgeGecis = false,
             MalzemeAyrinti = true, KarakterAyrinti = true,
             SusKucuk = 160f, SusAgac = 280f, SusKenar = 136f, KumeOran = 0.8f,
@@ -120,7 +119,7 @@ public static class GraphicsQuality
         },
         new Profil   // Yüksek
         {
-            Fps = 60, Olcek3D = 1f, Msaa = true, Debanding = true,
+            Olcek3D = 1f, Msaa = true, Debanding = true,
             Golge = true, GolgeParca = 4, GolgeMesafe = 60f, GolgeDokusu = 4096, GolgeYumusak = 2, GolgeGecis = true,
             MalzemeAyrinti = true, KarakterAyrinti = true,
             SusKucuk = 200f, SusAgac = 320f, SusKenar = 170f, KumeOran = 1f,
@@ -144,10 +143,10 @@ public static class GraphicsQuality
     /// Şu an çizimde geçerli olan kademe: uygulanmışsa o, yoksa kayıtlı seçim. Görsel sistemler buna bakar.
     public static Level Etkin => Applied >= 0 ? Applied : Current;
 
-    /// Şu an geçerli kademenin değerleri (akıcılık koruması son basamaktaysa hafif hali).
+    /// Şu an geçerli kademenin değerleri, oyuncunun değiştirdiği satırlarla (akıcılık koruması son basamaktaysa hafif hali).
     public static Profil P => ProfilOf(Etkin);
 
-    static Profil ProfilOf(Level q) => AkiciHafif && !_termalYok ? HafifHali(Profiller[(int)q]) : Profiller[(int)q];
+    static Profil ProfilOf(Level q) => AkiciHafif && !_termalYok ? HafifHali(Ozellestir(Profiller[(int)q])) : Ozellestir(Profiller[(int)q]);
 
     /// Bir kademenin hafif hali: çözünürlük düşürmek yetmediğinde köşe, çizim ve tam ekran geçiş yükü de azalır.
     /// Karakter, yaratık ve efektin kendisi aynı kalır; giden, uzaktaki küçük süsler ve ışık incelikleri.
@@ -178,13 +177,15 @@ public static class GraphicsQuality
     }
     static Profil _hafifAsil, _hafif;
 
-    public static void Set(Level level)
+    /// Kademeyi kaydeder ve uygular; oyuncunun tek tek değiştirdiği satırlar silinir (ozelKalsin değilse).
+    public static void Set(Level level, bool ozelKalsin = false)
     {
+        if (!ozelKalsin) OzelSil();
         Settings.GraphicsLevel = (int)level;
         Apply();
     }
 
-    public static void Apply() => Apply(Current);
+    public static void Apply() => Uygula(Current, true, true);
 
     // ------------------------------------------------------------ ısınma sınırı
 
@@ -232,8 +233,8 @@ public static class GraphicsQuality
     {
         get
         {
-            int f = Etkin == Level.PilTasarrufu ? Settings.DusukFps : P.Fps;
-            if (_termalYok || f <= 0) return f;
+            int f = Settings.FpsSiniri;
+            if (_termalYok) return f;
             if (AkiciFps is int a) f = Mathf.Min(f, a);
             return TermalFps is int t ? Mathf.Min(f, t) : f;
         }
@@ -247,7 +248,7 @@ public static class GraphicsQuality
         AkiciOlcek = olcek;
         AkiciFps = fps;
         AkiciHafif = hafif;
-        if (tam && !_termalYok) Apply(Etkin);
+        if (tam && !_termalYok) Uygula(Etkin, true, !_ozelYok);
         if (!PilEkrani.Acik) Engine.MaxFps = EtkinFps;
         if (Engine.GetMainLoop() is SceneTree tree && tree.Root != null) OlcekUygula(tree.Root, EtkinOlcek);
     }
@@ -338,9 +339,13 @@ void fragment() {
 
     /// Kademeyi ayar dosyasına yazmadan uygular (görsel ölçüm --gorsel-olcum kademeleri böyle dener).
     /// termal=false: ısınma sınırı bu uygulamada yok sayılır (fotoğraf modu); sonraki Apply() geri getirir.
-    public static void Apply(Level q, bool termal = true)
+    /// Oyuncunun tek tek değiştirdiği satırlar da yok sayılır.
+    public static void Apply(Level q, bool termal = true) => Uygula(q, termal, false);
+
+    static void Uygula(Level q, bool termal, bool ozel)
     {
         Applied = q;
+        _ozelYok = !ozel;
         _termalYok = !termal;
         var p = ProfilOf(q);
         Engine.MaxFps = EtkinFps;

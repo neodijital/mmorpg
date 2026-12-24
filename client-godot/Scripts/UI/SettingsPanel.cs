@@ -112,12 +112,7 @@ public partial class SettingsPanel : Control
             b.CustomMinimumSize = new Vector2(160, 80);
             _isi[i] = b;
         }
-        _dusukFps = Ikili(v, "Düşük kademede kare hızı", "60", "30", ilk =>
-        {
-            Settings.DusukFps = ilk ? 60 : 30;
-            GrafikIzleyici.Instance?.AkiciSifirla();
-            GraphicsQuality.Apply();
-        });
+        _ayrintiAc = UiKit.Button(v, "Ayrıntılı ayarlar", () => Goster(Sayfa.Ayrinti), UiTheme.Button, UiTheme.FontNormal, 80);
         _hiz = Ikili(v, "Hız göstergesi", "Açık", "Kapalı", ilk => { Settings.HizGoster = ilk; HizGostergesi.Instance?.Uygula(); });
         v = sag;
         UiKit.Label(v, "Ses", UiTheme.FontNormal, UiTheme.Text);
@@ -176,7 +171,7 @@ public partial class SettingsPanel : Control
             b.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             _pil[i] = b;
         }
-        UiKit.Button(v, "Teşekkürler", () => Goster(true), UiTheme.Button, UiTheme.FontNormal, 80);
+        UiKit.Button(v, "Teşekkürler", () => Goster(Sayfa.Tesekkur), UiTheme.Button, UiTheme.FontNormal, 80);
 
         // Teşekkürler: kaydırılabilir yazar listesi.
         var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(0, 560), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
@@ -186,15 +181,15 @@ public partial class SettingsPanel : Control
         scroll.AddChild(tv);
         UiKit.Label(tv, "Diyarlar'da kullanılan hazır varlıkların yazarlarına teşekkürler.", UiTheme.FontNormal, UiTheme.Text);
         UiKit.Label(tv, TesekkurMetni, UiTheme.FontSmall, UiTheme.TextDim);
-        UiKit.Button(ana, "Geri", () => Goster(false), UiTheme.Button, UiTheme.FontNormal, 80);
         _tesekkur = scroll;
-        _geri = (Button)ana.GetChild(ana.GetChildCount() - 1);
-        Goster(false);
+        _ayrinti = AyrintiKur(ana);
+        _geri = UiKit.Button(ana, "Geri", () => Goster(Sayfa.Ayarlar), UiTheme.Button, UiTheme.FontNormal, 80);
+        Goster(Sayfa.Ayarlar);
 
         Visible = false;
     }
 
-    Button[] _dusukFps, _hiz;
+    Button[] _hiz;
 
     /// "Ad   [ilk] [ikinci]" satırı; sec(true) ilk düğme.
     Button[] Ikili(Control v, string ad, string ilk, string ikinci, System.Action<bool> sec)
@@ -240,13 +235,17 @@ public partial class SettingsPanel : Control
 
     Button _geri;
 
-    /// Ayarlar ile Teşekkürler arasında geçiş.
-    public void Goster(bool tesekkur)
+    public enum Sayfa { Ayarlar, Ayrinti, Tesekkur }
+
+    /// Sayfalar arasında geçiş.
+    public void Goster(Sayfa s)
     {
-        _ayarlar.Visible = !tesekkur;
-        _tesekkur.Visible = tesekkur;
-        _geri.Visible = tesekkur;
-        _baslik.Text = tesekkur ? "TEŞEKKÜRLER" : "AYARLAR";
+        _ayarlar.Visible = s == Sayfa.Ayarlar;
+        _ayrinti.Visible = s == Sayfa.Ayrinti;
+        _tesekkur.Visible = s == Sayfa.Tesekkur;
+        _geri.Visible = s != Sayfa.Ayarlar;
+        _baslik.Text = s switch { Sayfa.Tesekkur => "TEŞEKKÜRLER", Sayfa.Ayrinti => "AYRINTILI GRAFİK AYARLARI", _ => "AYARLAR" };
+        Refresh();
     }
 
     void Refresh()
@@ -257,6 +256,13 @@ public partial class SettingsPanel : Control
         _oto.Visible = fps >= 0;
         if (fps >= 0)
             _oto.Text = fps > 0 ? $"Cihazına göre otomatik seçildi (ölçülen {fps:0} FPS)." : "Cihazına göre otomatik seçildi.";
+        int ozel = GraphicsQuality.OzelSayisi;
+        if (ozel > 0)
+        {
+            _oto.Visible = true;
+            _oto.Text = $"Ayrıntılı ayarlarda {ozel} seçimin var. Hazır bir seviye seçersen sıfırlanır.";
+        }
+        AyrintiYenile();
         for (int i = 0; i < _tiles.Length; i++)
         {
             _tiles[i].Highlight = i == cur;
@@ -265,7 +271,6 @@ public partial class SettingsPanel : Control
         for (int i = 0; i < _isi.Length; i++) Sec(_isi[i], (i == 0) == Settings.IsinmaOto);
         for (int i = 0; i < 2; i++)
         {
-            Sec(_dusukFps[i], (i == 0) == (Settings.DusukFps == 60));
             Sec(_hiz[i], (i == 0) == Settings.HizGoster);
         }
         for (int i = 0; i < _kamera.Length; i++) Sec(_kamera[i], (i == 1) == Settings.KameraYuksek);
@@ -295,8 +300,7 @@ public partial class SettingsPanel : Control
 
     public void Open()
     {
-        Refresh();
-        Goster(false);
+        Goster(Sayfa.Ayarlar);
         Visible = true;
         MoveToFront();
     }

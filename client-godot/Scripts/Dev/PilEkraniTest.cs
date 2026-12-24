@@ -19,7 +19,7 @@ public partial class DevAutomation
         for (int i = 0; i < 1800 && !WorldBuilder.TumuKuruldu; i++) await Wait(0.1);
         await Wait(2.0);
         int kayitliDk = Settings.BostaPilDakika;
-        int hedefFps = GraphicsQuality.P.Fps;
+        int hedefFps = GraphicsQuality.EtkinFps;
         GD.Print($"[OTO-TEST] pil: ayar {kayitliDk} dk, kademe {GraphicsQuality.Etkin}, fps {Engine.MaxFps}");
         if (kayitliDk != PilEkrani.VarsayilanDakika && kayitliDk != 0)
             GD.Print("[OTO-TEST] pil: ayar dosyasında eski seçim var (varsayılan 2 dk)");
