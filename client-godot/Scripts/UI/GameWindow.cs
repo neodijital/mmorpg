@@ -42,6 +42,8 @@ public abstract partial class GameWindow : PanelContainer
     protected Label TitleLabel;
     protected GameClient Client => NetworkManager.Instance.Client;
     public event Action Closed;
+    /// Pencere öne geldi (HudScreen arkasını karartır).
+    public event Action Acildi;
 
     readonly List<Action> _unsubscribe = new List<Action>();
 
@@ -96,6 +98,7 @@ public abstract partial class GameWindow : PanelContainer
         if (yeni) Ses.Cal("ac", -4);
         Visible = true;
         MoveToFront();
+        Acildi?.Invoke();
         Refresh();
         if (yeni) Belir();
     }

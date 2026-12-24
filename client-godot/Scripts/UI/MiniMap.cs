@@ -313,7 +313,7 @@ public partial class MapView : Control
                 {
                     ci.DrawRect(rect, new Color(ChatPanel.TradeColor, 0.3f));
                     ci.DrawRect(rect, new Color(ChatPanel.TradeColor, 0.9f), false, 2);
-                    if (Big) Label(ci, city.BazaarName, rect.GetCenter(), rect.Size.Y / 2, 18, ChatPanel.TradeColor, used, false, below: true);
+                    if (Big) Label(ci, city.BazaarName, rect.GetCenter(), rect.Size.Y / 2, 21, ChatPanel.TradeColor, used, false, below: true);
                 }
             }
         }
@@ -349,7 +349,7 @@ public partial class MapView : Control
             ci.DrawArc(c, d * 0.62f, 0, Mathf.Tau, 24, HudArt.Gold, 2, true);
             HudArt.Icon(ci, "iksir_can", c, d, HudArt.Gold, shadow: false);
             used.Add(new Rect2(c - new Vector2(d, d) * 0.62f, new Vector2(d, d) * 1.24f)); // yazılar simgenin üstüne binmesin
-            if (Big) Label(ci, string.IsNullOrEmpty(sh.Name) ? "Tüccar" : sh.Name + " (Tüccar)", c, d * 0.62f, 19, HudArt.Gold, used, false, below: false);
+            if (Big) Label(ci, string.IsNullOrEmpty(sh.Name) ? "Tüccar" : sh.Name + " (Tüccar)", c, d * 0.62f, 21, HudArt.Gold, used, false, below: false);
         }
         if (!Big) return;
 
@@ -373,7 +373,7 @@ public partial class MapView : Control
             }
             var c = Local(sum.X / n, sum.Y / n);
             string yazi = n == 1 && names[0] == "Geçit" ? "Geçit" : (n > 1 ? "Geçitler → " : "Geçit → ") + string.Join(" / ", names);
-            Label(ci, yazi, c, 14, 19, new Color(0.88f, 0.78f, 1f), used, false, below: true);
+            Label(ci, yazi, c, 14, 21, new Color(0.88f, 0.78f, 1f), used, false, below: true);
         }
 
         // Büyük haritada bölge yazıları: seviye her dairenin içinde, canavarın adı yalnız bir yerde (şehre en yakın
@@ -515,7 +515,7 @@ public partial class MiniMap : Control
         border.OffsetBottom = -34;
 
         _title = new Label { HorizontalAlignment = HorizontalAlignment.Center, MouseFilter = MouseFilterEnum.Ignore, ClipText = true };
-        _title.AddThemeFontSizeOverride("font_size", 20);
+        _title.AddThemeFontSizeOverride("font_size", 24);
         _title.AddThemeConstantOverride("outline_size", 5);
         _title.AddThemeColorOverride("font_outline_color", Colors.Black);
         _title.AddThemeColorOverride("font_color", new Color(1f, 0.93f, 0.78f));
@@ -644,7 +644,7 @@ public partial class WorldMapWindow : Control
         parent.AddChild(h);
         var dot = new ColorRect { Color = c, CustomMinimumSize = new Vector2(18, 18), SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore };
         h.AddChild(dot);
-        var l = UiKit.Label(h, text, 20, UiTheme.Text);
+        var l = UiKit.Label(h, text, 23, UiTheme.Text);
         l.AutowrapMode = TextServer.AutowrapMode.Off;
     }
 

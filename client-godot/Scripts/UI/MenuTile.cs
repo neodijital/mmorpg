@@ -63,8 +63,8 @@ public partial class MenuTile : Button
             {
                 // Uzun açıklama kutudan taşmasın: önce küçülür, yine sığmazsa kesilir.
                 float yer = Size.X - x - 14;
-                int nfs = 22;
-                while (nfs > 18 && font.GetStringSize(Note, HorizontalAlignment.Left, -1, nfs).X > yer) nfs--;
+                int nfs = 25;
+                while (nfs > 21 && font.GetStringSize(Note, HorizontalAlignment.Left, -1, nfs).X > yer) nfs--;
                 DrawString(font, new Vector2(x, y + 34), Note, HorizontalAlignment.Left, yer, nfs, new Color(0.85f, 0.85f, 0.9f, 0.75f));
             }
         }
@@ -72,12 +72,12 @@ public partial class MenuTile : Button
         {
             float s = Mathf.Min(Size.X, Size.Y) * 0.42f;
             HudArt.Icon(this, IconKey, new Vector2(Size.X / 2, Size.Y * 0.4f), s, ic, shadow: true, mono: true);
-            HudArt.Text(this, Caption, new Vector2(Size.X / 2, Size.Y * 0.8f), 26, tc, 5);
+            HudArt.Text(this, Caption, new Vector2(Size.X / 2, Size.Y * 0.8f), 28, tc, 5);
         }
         if (Soon)
         {
             var font = UiYazi.Kalin;
-            const int fs = 18;
+            const int fs = 20;
             float w = font.GetStringSize("YAKINDA", HorizontalAlignment.Left, -1, fs).X + 16;
             var pr = new Rect2(Size.X - w - 8, 8, w, 26);
             HudArt.RoundRect(this, pr, new Color(0.25f, 0.27f, 0.33f, 0.9f), 13);

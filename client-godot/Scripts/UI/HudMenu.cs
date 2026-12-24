@@ -210,17 +210,17 @@ public partial class CharacterCard : Button
             DrawStringOutline(font, new Vector2(x, y), text, HorizontalAlignment.Left, Size.X - x - 16, fs, 5, new Color(0, 0, 0, 0.8f));
             DrawString(font, new Vector2(x, y), text, HorizontalAlignment.Left, Size.X - x - 16, fs, col);
         }
-        Line("KARAKTER BİLGİSİ", 50, 20, new Color(HudArt.Gold, 0.85f));
+        Line("KARAKTER BİLGİSİ", 50, 22, new Color(HudArt.Gold, 0.85f));
         Line(_name, 96, 40, Colors.White);
         Line($"Sv {_level}  ·  {GameTexts.ClassName(_class)}", 138, 28, new Color(0.9f, 0.9f, 0.92f));
         Line(GameTexts.FactionName(_faction), 176, 26, GameTexts.FactionColor(_faction));
 
         // EXP çubuğu
-        var bar = new Rect2(24, Size.Y - 42, Size.X - 48, 22);
+        var bar = new Rect2(24, Size.Y - 44, Size.X - 48, 26);
         HudArt.RoundRect(this, bar, new Color(0, 0, 0, 0.6f), 11, new Color(HudArt.Gold, 0.4f), 1);
         if (_exp > 0.01f)
             HudArt.RoundRect(this, new Rect2(bar.Position + new Vector2(3, 3), new Vector2((bar.Size.X - 6) * _exp, bar.Size.Y - 6)), new Color(0.86f, 0.62f, 0.16f), 8);
-        HudArt.Text(this, $"EXP %{_exp * 100:0.00}", bar.GetCenter(), 18, Colors.White, 4);
+        HudArt.Text(this, GameTexts.XpYuzde(_exp), bar.GetCenter(), 21, Colors.White, 4);
 
         if (_points > 0)
         {

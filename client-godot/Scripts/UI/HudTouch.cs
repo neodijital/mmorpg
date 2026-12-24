@@ -1,5 +1,5 @@
 // Oyun ekranındaki dokunmaları dağıtır:
-//   - Sol alt bölgede başlayan dokunma → joystick
+//   - Sol alt bölgede (solak düzeninde sağ alt) başlayan dokunma → joystick; sabit joystick'te yalnız dairesinde başlayan
 //   - Başka boş yerde başlayan dokunma → kamera (tek parmak döndür, iki parmak yakınlaş)
 //   - Butonlar, sohbet gibi arayüz parçalarının üstündeki dokunmalar → onlara bırakılır (skill yuvası parmak
 //     kalkınca çalışır; uzun basınca bilgi kutusu açılır, skill çalışmaz)
@@ -63,7 +63,8 @@ public partial class HudTouch : Control
                     }
                 GetViewport().GuiReleaseFocus(); // oyun alanına dokununca sohbet klavyesi kapansın
                 // Sohbet açıkken joystick yukarı kayar; çizili dairesinin üst yarısı bölgenin dışında kalıyordu.
-                bool inStickZone = local.Position.X < Size.X * JoystickWidth && local.Position.Y > Size.Y * (1 - JoystickHeight)
+                float x = Joystick.Sagda ? Size.X - local.Position.X : local.Position.X;
+                bool inStickZone = !Settings.JoystickSabit && x < Size.X * JoystickWidth && local.Position.Y > Size.Y * (1 - JoystickHeight)
                     || Joystick.Ustunde(local.Position);
                 var pc = PlayerCombat.Instance;
                 if (inStickZone && !Joystick.Engaged) Joystick.Begin(t.Index, local.Position);

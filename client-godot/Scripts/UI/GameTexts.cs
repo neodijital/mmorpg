@@ -9,6 +9,9 @@ using Godot;
 
 public static class GameTexts
 {
+    /// Seviye ilerlemesi: "XP %12,5".
+    public static string XpYuzde(float oran) => "XP %" + (oran * 100).ToString("0.0", UiKit.Tr);
+
     /// Giriş ekranında görünen oyun adı (henüz kesinleşmedi).
     public const string GameTitle = "Diyarlar";
     public const string GameSubtitle = "Ortaçağ Diyarlarında Macera";

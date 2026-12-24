@@ -112,7 +112,13 @@ public partial class SettingsPanel : Control
             b.CustomMinimumSize = new Vector2(160, 80);
             _isi[i] = b;
         }
-        _ayrintiAc = UiKit.Button(v, "Ayrıntılı ayarlar", () => Goster(Sayfa.Ayrinti), UiTheme.Button, UiTheme.FontNormal, 80);
+        var acSira = new HBoxContainer();
+        acSira.AddThemeConstantOverride("separation", 12);
+        v.AddChild(acSira);
+        _ayrintiAc = UiKit.Button(acSira, "Ayrıntılı ayarlar", () => Goster(Sayfa.Ayrinti), UiTheme.Button, UiTheme.FontNormal, 80);
+        // Joystick, skill, sohbet ve haritanın yeri, boyu (EkranDuzeni.cs).
+        var duzen = UiKit.Button(acSira, "Ekran düzeni", () => OnDuzen?.Invoke(), UiTheme.Button, UiTheme.FontNormal, 80);
+        _ayrintiAc.SizeFlagsHorizontal = duzen.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _hiz = Ikili(v, "Hız göstergesi", "Açık", "Kapalı", ilk => { Settings.HizGoster = ilk; HizGostergesi.Instance?.Uygula(); });
         v = sag;
         UiKit.Label(v, "Ses", UiTheme.FontNormal, UiTheme.Text);
@@ -189,6 +195,7 @@ public partial class SettingsPanel : Control
         Visible = false;
     }
 
+    public System.Action OnDuzen;
     Button[] _hiz;
 
     /// "Ad   [ilk] [ikinci]" satırı; sec(true) ilk düğme.

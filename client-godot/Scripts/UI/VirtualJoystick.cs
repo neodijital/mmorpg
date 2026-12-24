@@ -1,4 +1,5 @@
 // Ekran joystick'i (sol alt). "Yüzen" tipte: parmağın değdiği yerde belirir, sürükleyince karakter yürür.
+// Yerini, boyunu ve sabit durup durmayacağını oyuncu seçer (EkranDuzeni.cs).
 // Dokunmaları HudTouch yönlendirir (çoklu dokunma: bir parmak joystick'te, diğeri kamerada olabilir).
 // Değeri her karede LocalPlayer.MoveInput'a yazar.
 
@@ -7,7 +8,10 @@ using Godot;
 public partial class VirtualJoystick : Control
 {
     /// Tutamağın merkezden en fazla uzaklaşacağı mesafe (arayüz birimi).
-    public float Radius = 120f;
+    public float Radius => 120f * Boy;
+    /// Oyuncunun seçtiği boy ve duruş yerinin varsayılandan kayması (Ayarlar → Ekran düzeni).
+    public float Boy = 1f;
+    Vector2 _kayma;
     /// Bu orandan az itmeler yok sayılır.
     public float DeadZone = 0.12f;
 
@@ -20,14 +24,42 @@ public partial class VirtualJoystick : Control
     /// Duruş yerinin ekranın altından uzaklığı (altında sohbet varsa onun üstü).
     public float RestBottom = 130f;
 
-    Vector2 RestPos => new Vector2(Radius + 150, Size.Y - Radius - RestBottom);
+    Vector2 RestPos
+    {
+        get
+        {
+            float r = Radius + 30;
+            var p = new Vector2(270, Size.Y - 120 - RestBottom) + _kayma;
+            return new Vector2(Mathf.Clamp(p.X, r, Mathf.Max(r, Size.X - r)), Mathf.Clamp(p.Y, r, Mathf.Max(r, Size.Y - r)));
+        }
+    }
+
+    /// Duruş yeri ekranın sağında mı (solak düzeni)?
+    public bool Sagda => RestPos.X > Size.X / 2;
+
+    /// Duruş yeri, kendi koordinatında.
+    public Rect2 DurusYeri => new(RestPos - Vector2.One * (Radius + 30), Vector2.One * (Radius + 30) * 2);
+
+    /// Duruş yerinin merkezini taşır.
+    public void Tasi(Vector2 merkez)
+    {
+        _kayma += merkez - RestPos;
+        _kayma = RestPos - new Vector2(270, Size.Y - 120 - RestBottom);   // ekranın kenarında kalan kısım birikmesin
+        Reset();
+    }
+
+    public void Kaydet() { Settings.SetDuzen("joystick", _kayma, Boy); Reset(); }
+    public void Sifirla() { (_kayma, Boy) = (Vector2.Zero, 1); Kaydet(); }
+    /// Boy ya da sabitlik değişince.
+    public void Uygula() => Reset();
 
     /// Joystick'in duruş yeri, ekran koordinatında (ilk adım ipuçları gösterir).
-    public Rect2 DurusAlani => new(GlobalPosition + RestPos - Vector2.One * (Radius + 30), Vector2.One * (Radius + 30) * 2);
+    public Rect2 DurusAlani => new(GlobalPosition + DurusYeri.Position, DurusYeri.Size);
 
     public override void _Ready()
     {
         MouseFilter = MouseFilterEnum.Ignore;
+        (_kayma, Boy) = Settings.Duzen("joystick");
         Reset();
     }
 
@@ -38,7 +70,8 @@ public partial class VirtualJoystick : Control
     {
         if (Engaged) return; // ikinci parmak joystick'i ele geçirmesin
         TouchIndex = index;
-        _base = local;
+        // Sabit joystick yerinden oynamaz: itme, dairenin ortasından ölçülür.
+        _base = Settings.JoystickSabit ? RestPos : local;
         Move(local);
     }
 
@@ -86,6 +119,6 @@ public partial class VirtualJoystick : Control
         float a = Engaged ? 1f : 0.6f;
         DrawCircle(_base, Radius + 30, new Color(1, 1, 1, 0.10f * a));
         DrawArc(_base, Radius + 30, 0, Mathf.Tau, 64, new Color(1, 1, 1, 0.25f * a), 4, true);
-        DrawCircle(_base + _handle, 62, new Color(1, 1, 1, 0.55f * a));
+        DrawCircle(_base + _handle, 62 * Boy, new Color(1, 1, 1, 0.55f * a));
     }
 }

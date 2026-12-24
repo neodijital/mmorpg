@@ -293,6 +293,7 @@ public partial class DevAutomation : Node
             else if (a == "--ilk-adim") { await IlkAdimTest(ui, client); return; }   // IlkAdimTest.cs
             else if (a == "--klavye") { await KlavyeTuru(ui, client); return; }   // ArayuzTuru.cs
             else if (a == "--npc-turu") { await NpcTuru(ui, client); return; }   // ArayuzTuru.cs
+            else if (a == "--duzen") { await DuzenTest(ui, client); return; }   // DuzenTest.cs
             else if (a == "--yol-oneri") { await YolOneriTest(ui, client); return; }   // YolOneriTest.cs
             else if (a == "--bastan-oyna") { await BastanOynaTest(ui, client, OS.GetCmdlineUserArgs()); return; }   // BastanOynaTest.cs
             else if (a == "--cop-olcumu") { await CopOlcumTest(ui, client); return; }   // CopOlcumTest.cs

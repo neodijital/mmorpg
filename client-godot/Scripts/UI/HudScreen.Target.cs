@@ -36,7 +36,7 @@ public partial class HudScreen
         UiKit.Corner(_myCc, 0.5f, 0.64f, new Vector2(0, 0), new Vector2(520, 90));
         // Buff çubuğu: sol üstteki oyuncu kutusunun sağında (SC'ler, Şifacı buff'ları; üstlerinde kalan süre).
         _myBuffs = new BuffSatiri(62) { Visible = false };
-        AddChild(_myBuffs);
+        _gOyuncu.AddChild(_myBuffs);
         UiKit.Corner(_myBuffs, 0f, 0f, new Vector2(20 + InfoW + 10, 22), new Vector2(330, 62));
         _target.Visible = false;
 
@@ -86,7 +86,7 @@ public partial class HudScreen
             {
                 _shownExp = me.Exp; _shownExpNext = me.ExpNext; _shownXpLevel = me.Level;
                 float xp = me.ExpNext > 0 ? (float)me.Exp / me.ExpNext : 1;
-                _xp.Set(xp, $"Sv {me.Level}   EXP %{xp * 100:0.00}");
+                _xp.Set(xp, $"Sv {me.Level}   " + (me.ExpNext > 0 ? GameTexts.XpYuzde(xp) : "En üst seviye"));
             }
             _death.Visible = me.Dead && !Client.InDuel; // maçta yenilen dirilmez, maç bitince eski hâliyle döner
             if (!me.Dead) { _canliExp = me.Exp; _canliSeviye = me.Level; _olumOgudu = null; _olumMs = 0; }

@@ -45,7 +45,7 @@ public partial class IconButton : Button
         else HudArt.Orb(this, c, r, new Color(HudArt.Navy, 0.92f), down ? HudArt.NavyLight.Lightened(0.15f) : hover ? HudArt.NavyLight.Lightened(0.08f) : HudArt.NavyLight);
         HudArt.GoldRing(this, c, r + 2);
         HudArt.Icon(this, IconKey, c, r * 1.05f, new Color(1f, 0.93f, 0.78f), shadow: true, mono: true);
-        if (Caption != "") HudArt.Text(this, Caption, new Vector2(Size.X / 2, Size.Y - 14), 23, new Color(1f, 0.95f, 0.84f), 8);
+        if (Caption != "") HudArt.Text(this, Caption, new Vector2(Size.X / 2, Size.Y - 14), 26, new Color(1f, 0.95f, 0.84f), 8);
         if (Dot != "")
         {
             var dc = c + new Vector2(r * 0.72f, -r * 0.72f);

@@ -18,8 +18,10 @@ public partial class HudScreen
         //   8  1  [      ]
         //   E  Q  Hedef Düzenle
         var anchor = new Control { MouseFilter = MouseFilterEnum.Ignore };
-        AddChild(anchor);
         const float boxW = 520, boxH = 520;
+        // Normal/PvP düğmesi kutunun solundan 252 taşar.
+        _gBeceri = Grup("beceri", "Skill ve saldırı", 1, 1, () => new Rect2(Size.X - 24 - boxW - 252, Size.Y - 44 - boxH + 10, boxW + 252, boxH - 10));
+        _gBeceri.AddChild(anchor);
         UiKit.Corner(anchor, 1f, 1f, new Vector2(24, 44), new Vector2(boxW, boxH));
 
         const float attack = 228, slot = 108, gap = 18, pitch = slot + 26;
