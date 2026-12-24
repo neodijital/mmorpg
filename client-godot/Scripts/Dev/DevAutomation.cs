@@ -140,6 +140,7 @@ public partial class DevAutomation : Node
         var client = NetworkManager.Instance.Client;
         if (!string.IsNullOrEmpty(host)) client.LoginHost = host;
         AgSecenekleri();   // --ag-gecikme / --ag-oynama / --ag-kayip / --eski-yumusatma (AkicilikTest.cs)
+        if (Array.IndexOf(OS.GetCmdlineUserArgs(), "--uzun-kare") >= 0) _uzunKare = new UzunKare(GetTree());   // BastanOynaTest.cs
         foreach (var a in OS.GetCmdlineUserArgs())
         {
             if (a == "--karakterler") { await CharacterLineup(); return; }

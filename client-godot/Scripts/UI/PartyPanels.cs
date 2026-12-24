@@ -8,6 +8,7 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using Google.Protobuf;
 using Mmo.Net;
 using Mmo.Net.Proto;
 
@@ -236,7 +237,8 @@ public partial class PartyWindow : GameWindow
         if (st != null)
             foreach (var m in st.Members)
                 sb.Append($"|{m.CharacterId},{m.Name},{m.Level},{m.Online},{m.Dead},{m.Leader},{m.NextLoot}");
-        sb.Append('|').Append(hi).Append('|').Append((Client.Me?.Gold ?? 0) >= (hi?.Price ?? 0));
+        // Mesajın kendisi yazılmaz: protobuf'un ToString'i JSON'dur, ilk çağrısı pencereyi 80 ms geciktiriyordu.
+        sb.Append('|').Append(hi == null ? "" : Convert.ToBase64String(hi.ToByteArray())).Append('|').Append((Client.Me?.Gold ?? 0) >= (hi?.Price ?? 0));
         if (hi != null) foreach (var b in hi.Bots) sb.Append('|').Append(Left(b.ExpiresMs));
         return sb.ToString();
     }
