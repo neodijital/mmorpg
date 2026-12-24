@@ -51,6 +51,14 @@ public static class GameDB
         return null;
     }
 
+    /// Hikâyedeki kişinin kodu, adından; tanınmıyorsa "".
+    public static string KisiKodu(string ad)
+    {
+        if (Hikaye is { } h && !string.IsNullOrEmpty(ad))
+            foreach (var k in h.People) if (k.Name == ad) return k.Id;
+        return "";
+    }
+
     static void Rebuild(GameData d)
     {
         _src = d;
@@ -276,7 +284,7 @@ public static class GameDB
         return types.Count;
     }
 
-        static string MainStatName(CharacterClass c) => c switch
+    static string MainStatName(CharacterClass c) => c switch
     {
         CharacterClass.ClassWarrior => "Güç", CharacterClass.ClassRogue => "Çeviklik", _ => "Zekâ",
     };
@@ -289,7 +297,8 @@ public static class GameDB
         int worn = SetWorn(set);
         var sb = new System.Text.StringBuilder();
         sb.Append($"[color=#{UniqueColor.ToHtml(false)}]{UiKit.EscapeBb(set.Name)} ({worn}/{SetSize(set)} giyili)[/color]\n");
-        string main = MainStatName(Me.Class);
+        // Set tek sınıfındır; başka sınıfın oyuncusu bakarken de setin sınıfının statı yazılır.
+        string main = MainStatName(it.Classes.Count == 1 ? it.Classes[0] : Me.Class);
         foreach (var t in set.Tiers)
         {
             var parts = new List<string>();

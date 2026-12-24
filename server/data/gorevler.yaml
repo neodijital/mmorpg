@@ -8,19 +8,21 @@ sifirlama_saati: 0
 # Her gün Kâhya'dan bir kez alınır. Üst üste gelirsen bir sonraki güne geçersin;
 # bir gün kaçırırsan 1. güne dönersin. 7. günden sonra yine 1. gün başlar.
 # esyalar: "kod" veya "kod xADET".
+# seviye_gold: gold'a ek olarak, oyuncunun seviyesindeki normal canavarın Gold'unun bu kadar katı (60. seviyede 1 kat
+# ~2.400 Gold). Eskiden ödül her seviyede aynıydı, 60. seviyede 7. günün 1.000 Gold'u yarım canavar ediyordu.
 # binek / yardimci: süreli binek ve yardımcı, "kod GÜN" (binekler.yaml). Alınınca o kadar gün kullanılır; Menü → Binek'te
 # kartına dokununca son aktif tarih ve saat yazar. Deneme karakter başına BİR KEZ verilir: seri başa dönünce ya da gün
 # kaçırılınca yeniden gelmez, kart da artık göstermez.
 # (Yavuz, 23.12.2026: binek ve peri mağazada satılacak; önce her döngüde 7'şer gün veriliyordu, oyuncu hep sahipti.
 #  2 günlük süre ve 1. güne eklenen Bronz Kutu: Claude önerisi, ayarlanabilir.)
 giris_odulu:
-  - { gun: 1, gold: 100, esyalar: ["kucuk_can_iksiri x10", "bronz_kutu"], binek: "at 2", yardimci: "peri 2" }
-  - { gun: 2, gold: 150, esyalar: ["bronz_kutu"] }
-  - { gun: 3, gold: 200, esyalar: ["kucuk_mana_iksiri x10", "bronz_kutu"] }
-  - { gun: 4, gold: 300, esyalar: ["gumus_kutu"] }
-  - { gun: 5, gold: 400, esyalar: ["orta_can_iksiri x10", "bronz_kutu x2"] }
-  - { gun: 6, gold: 500, esyalar: ["gumus_kutu x2"] }
-  - { gun: 7, gold: 1000, esyalar: ["altin_kutu"] }
+  - { gun: 1, gold: 100, seviye_gold: 2, esyalar: ["kucuk_can_iksiri x10", "bronz_kutu"], binek: "at 2", yardimci: "peri 2" }
+  - { gun: 2, gold: 150, seviye_gold: 3, esyalar: ["bronz_kutu"] }
+  - { gun: 3, gold: 200, seviye_gold: 4, esyalar: ["kucuk_mana_iksiri x10", "bronz_kutu"] }
+  - { gun: 4, gold: 300, seviye_gold: 5, esyalar: ["gumus_kutu"] }
+  - { gun: 5, gold: 400, seviye_gold: 6, esyalar: ["orta_can_iksiri x10", "bronz_kutu x2"] }
+  - { gun: 6, gold: 500, seviye_gold: 8, esyalar: ["gumus_kutu x2"] }
+  - { gun: 7, gold: 1000, seviye_gold: 15, esyalar: ["altin_kutu"] }
 
 # ---------------- Günlük görevler ----------------
 # Her gün oyuncuya, seviyesine uyan görevlerden bu kadarı rastgele verilir.

@@ -19,7 +19,7 @@ import (
 // normal canavarı, eliti ve bölge bekçisini kaç saniyede öldürüyor, bu sırada canının yüzde kaçını kaybediyor.
 // Bot kendi seviyesinde, o seviyeye kadarki en iyi normal eşyayla (+PVE_SIM_ARTI, varsayılan 3), iksirsiz ve
 // buff'sız dövüşür; Sağlıkçı canı yarının altına inince kendini iyileştirir. Canavarın yapay zekâsı gerçektir
-// (karşılık verir). Gerçek zamanlı; yalnız PVE_SIM=1 ile:
+// (karşılık verir). Saat sahtedir (sim_saat_test.go); yalnız PVE_SIM=1 ile:
 //
 //	PVE_SIM=1 go test -run TestPvESim -v -timeout 30m ./internal/game
 //
@@ -33,12 +33,18 @@ type pveResult struct {
 }
 
 // pveFight: bb tarzındaki L. seviye bot, kod canavarıyla dövüşür.
-func pveFight(t *testing.T, bb botBuild, lvl int32, kod string, plus int) pveResult {
+func pveFight(t *testing.T, bb botBuild, lvl int32, kod string, plus int) (res pveResult) {
+	simSaati(t, func(t *testing.T) { res = pveFightSim(t, bb, lvl, kod, plus) })
+	return
+}
+
+func pveFightSim(t *testing.T, bb botBuild, lvl int32, kod string, plus int) pveResult {
 	w := pvpWorld()
+	simHazirla(w)
 	w.data.Maps[0].PvP = false
 	cfg := &w.data.Genel.GM.TestBotlari
 	cfg.Acik, cfg.Buff, cfg.EsyaSeviyesi, cfg.Arti, cfg.Iksir, cfg.DirilmeSn = true, false, lvl, plus, 0, 1e6
-	gm := pvpPlayer(t, w, 1, "Yavuz", 1, 60, 950, 950)
+	gm := simOyuncu(t, w, "Yavuz", 950, 950)
 	gm.gm = true
 	p := w.spawnBuildBot(gm, true, 0, bb, pb.Faction(1), lvl, 300, 300, 0, 1)
 	w.testBots = nil // yapay zekâsını bu test sürer
@@ -53,7 +59,7 @@ func pveFight(t *testing.T, bb botBuild, lvl int32, kod string, plus int) pveRes
 	low := int32(math.MaxInt32)
 	p.target = m.ID
 	for time.Now().Before(deadline) {
-		time.Sleep(100 * time.Millisecond)
+		time.Sleep(100*time.Millisecond + simAdim)
 		now := time.Now()
 		w.pveBotStep(p, m, now)
 		w.doTick()
@@ -154,7 +160,7 @@ func pveMonsters(d *gamedata.Data, lvl int32) (normal, elite, guard string) {
 
 func TestPvESim(t *testing.T) {
 	if os.Getenv("PVE_SIM") == "" {
-		t.Skip("PVE_SIM=1 ile çalışır (gerçek zamanlı, uzun)")
+		t.Skip("PVE_SIM=1 ile çalışır (uzun)")
 	}
 	d := loadTestData()
 	levels := []int32{10, 20, 30, 45, 60}
@@ -181,7 +187,7 @@ func TestPvESim(t *testing.T) {
 	res := map[key][]pveResult{}
 	var mu sync.Mutex
 	var wg sync.WaitGroup
-	sem := make(chan struct{}, 48)
+	sem := make(chan struct{}, 8)
 	roleNames := []string{"normal", "elit", "bekçi"}
 	monsters := map[int32][3]string{}
 	for _, lvl := range levels {

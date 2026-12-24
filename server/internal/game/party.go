@@ -378,6 +378,7 @@ func (w *World) rewardPartyKill(pt *Party, killer *Player, m *Monster) {
 		w.addXP(p, xp)
 		w.questKill(p, def.Kod)
 	}
+	w.bossDefeated(m, share)
 
 	// Gold: eşit bölünür, artanı sıradaki üyeler alır.
 	gold := def.Gold[0]

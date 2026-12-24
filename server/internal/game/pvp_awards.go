@@ -76,15 +76,19 @@ func (w *World) awardPvPWeek(week string, list []*pvpRankEntry, now time.Time) {
 		if title != "" {
 			aw.Titles[e.charID] = title
 		}
+		prize := gold[i]
+		if full := w.data.Genel.PvP.TamOdulPuani; e.points < full {
+			prize = prize * e.points / full // birkaç öldürmeyle (ya da anlaşmalı) bütün ödül alınamasın
+		}
 		reason := fmt.Sprintf("Haftanın PvP %d.si ödülü", rank)
 		if p := w.byChar[e.charID]; p != nil {
-			p.gold += gold[i]
+			p.gold += prize
 			p.stateDirty = true
 			p.Title, p.lookDirty = title, true
-			w.sendSystem(p, fmt.Sprintf("%s: %d Gold. Unvanın bir hafta boyunca \"%s\".", reason, gold[i], title))
+			w.sendSystem(p, fmt.Sprintf("%s: %d Gold. Unvanın bir hafta boyunca \"%s\".", reason, prize, title))
 			op.Chars = append(op.Chars, w.snapshot(p))
 		} else {
-			op.Deliveries = append(op.Deliveries, store.Delivery{CharacterID: e.charID, Gold: gold[i], Reason: reason})
+			op.Deliveries = append(op.Deliveries, store.Delivery{CharacterID: e.charID, Gold: prize, Reason: reason})
 		}
 		names = append(names, fmt.Sprintf("%d. %s (%d)", rank, e.name, e.points))
 	}

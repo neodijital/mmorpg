@@ -15,7 +15,7 @@ import (
 
 // Öldürme süresi tablosu (Çevik PvP dengesi, 17.12.2026): 60. seviye, Göksel set +7, buff'lar açık (Can, Defans;
 // Savaşçı ve Çevik'te Atak SC). Saldıran gerçek bot yapay zekâsıyla vurur, hedef karşılık vermez, iksir içmez,
-// iyileşmez; süre ilk hasardan ölüme. Gerçek zamanlı; yalnız PVP_TTK=1 ile çalışır:
+// iyileşmez; süre ilk hasardan ölüme. Saat sahtedir (sim_saat_test.go); yalnız PVP_TTK=1 ile çalışır:
 //
 //	PVP_TTK=1 go test -run TestPvPKillTimes -v -timeout 20m ./internal/game
 //
@@ -33,15 +33,21 @@ func oldRogueBalance(d *gamedata.Data) {
 	}
 }
 
-func killTime(t *testing.T, attB, defB botBuild, old bool) float64 {
+func killTime(t *testing.T, attB, defB botBuild, old bool) (secs float64) {
+	simSaati(t, func(t *testing.T) { secs = killTimeSim(t, attB, defB, old) })
+	return
+}
+
+func killTimeSim(t *testing.T, attB, defB botBuild, old bool) float64 {
 	att := attB.class
 	w := pvpWorld()
+	simHazirla(w)
 	if old {
 		oldRogueBalance(w.data)
 	}
 	cfg := &w.data.Genel.GM.TestBotlari
 	cfg.Acik, cfg.Buff, cfg.EsyaSeviyesi, cfg.Arti, cfg.Iksir, cfg.DirilmeSn = true, true, 60, 7, 0, 1e6
-	gm := pvpPlayer(t, w, 1, "Yavuz", 1, 60, 950, 950)
+	gm := simOyuncu(t, w, "Yavuz", 950, 950)
 	gm.gm = true
 	gm.pvpSafeUntil = time.Now().Add(time.Hour)
 	a := w.spawnBuildBot(gm, false, 0, attB, pb.Faction(2), 60, 500, 500, 0, 1)
@@ -72,7 +78,7 @@ func killTime(t *testing.T, attB, defB botBuild, old bool) float64 {
 	var start time.Time
 	deadline := time.Now().Add(150 * time.Second)
 	for time.Now().Before(deadline) {
-		time.Sleep(100 * time.Millisecond)
+		time.Sleep(100*time.Millisecond + simAdim)
 		w.doTick()
 		if start.IsZero() && tg.HP < tg.MaxHP {
 			start = time.Now()
@@ -132,7 +138,7 @@ func ttkAccessories(t *testing.T, w *World, p *Player, mode string, artisiz bool
 
 func TestPvPKillTimes(t *testing.T) {
 	if os.Getenv("PVP_TTK") == "" {
-		t.Skip("PVP_TTK=1 ile çalışır (gerçek zamanlı)")
+		t.Skip("PVP_TTK=1 ile çalışır")
 	}
 	old := os.Getenv("PVP_TTK_ONCE") != ""
 	rep := 24
@@ -149,7 +155,7 @@ func TestPvPKillTimes(t *testing.T) {
 	res := make([][][]float64, len(cls))
 	var wg sync.WaitGroup
 	var mu sync.Mutex
-	sem := make(chan struct{}, 64)
+	sem := make(chan struct{}, 8)
 	for i := range cls {
 		res[i] = make([][]float64, len(cls))
 		for j := range cls {

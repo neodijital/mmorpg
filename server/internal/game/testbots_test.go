@@ -6,10 +6,12 @@ import (
 	"log/slog"
 	"math"
 	"math/rand/v2"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 
+	"mmo/internal/gamedata"
 	"mmo/internal/pb"
 )
 
@@ -108,6 +110,8 @@ func TestBotsFight(t *testing.T) {
 	start := map[uint32][2]float32{}
 	for _, b := range w.testBots {
 		start[b.ID] = [2]float32{b.X, b.Z}
+		// Öbür Sağlıkçı ölen dostunu olduğu yerde diriltmesin: burada kampta dirilme denenir.
+		b.bot.skills = slices.DeleteFunc(b.bot.skills, func(sk *gamedata.Skill) bool { return sk.Tur == gamedata.SkillRevive })
 	}
 	var hurt, died, revived bool
 	deadAt := map[uint32][2]float32{}

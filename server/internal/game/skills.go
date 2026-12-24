@@ -341,6 +341,7 @@ func (w *World) hitAt(p *Player, sk *gamedata.Skill, cx, cz float32, now time.Ti
 // skillHit: skill'in tek bir düşmana vuruşu (hasar, sonra zayıflatma etkileri).
 func (w *World) skillHit(p *Player, sk *gamedata.Skill, f foe, now time.Time) {
 	t := f.ent()
+	w.castSlow(p, sk, f, now)
 	landed := true
 	if sk.Tur == gamedata.SkillDamage && sk.Carpan > 0 {
 		mult := sk.Carpan

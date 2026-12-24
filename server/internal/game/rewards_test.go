@@ -1,6 +1,7 @@
 package game
 
 import (
+	"math"
 	"testing"
 	"time"
 
@@ -19,7 +20,7 @@ func TestLoginRewardStreak(t *testing.T) {
 	}
 	gold := p.gold
 	w.handleClaimLogin(p)
-	if p.gold != gold+w.data.LoginDays[0].Gold || p.progress.LoginDay != 1 || p.progress.LoginDate != today {
+	if p.gold != gold+w.data.LoginDays[0].GoldFor(p.Level) || p.progress.LoginDay != 1 || p.progress.LoginDate != today {
 		t.Fatalf("1. gün ödülü verilmeli: gold %d, %+v", p.gold, p.progress)
 	}
 	gold = p.gold
@@ -127,7 +128,10 @@ func TestOpenBox(t *testing.T) {
 	if p.inv.Count("altin_kutu") != 0 {
 		t.Fatalf("kutular açılmalı: %d kaldı", p.inv.Count("altin_kutu"))
 	}
-	if p.gold < gold+50*box.Gold[0] || p.gold > gold+50*box.Gold[1] {
+	pay := func(i int) int64 {
+		return 50 * (box.Gold[i] + int64(math.Ceil(box.SeviyeGold[i]*gamedata.CanavarGold(p.Level))))
+	}
+	if p.gold < gold+pay(0)-50 || p.gold > gold+pay(1) {
 		t.Fatalf("Gold aralık dışında: %d", p.gold-gold)
 	}
 	// Çanta doluyken (kutunun açtığı tek yer iki eşyaya yetmez) kutu kaybolmamalı.
