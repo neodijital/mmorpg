@@ -26,6 +26,9 @@ EK = {
     "lorc/heart-organ": "Can SC (yeşil kalp + yukarı ok)",
 }
 
+# yetenekler.yaml'daki ad -> çizilen ikon. "charging" pil resmi çıktı; istemci de aynı eşlemeyi yapar (SkillArt.Symbol).
+YERINE = {"delapouite/charging": "delapouite/charging-bull"}
+
 YAZARLAR = {
     "lorc": ("Lorc", "http://lorcblog.blogspot.com"),
     "delapouite": ("Delapouite", "https://delapouite.com"),
@@ -42,7 +45,7 @@ def main():
         skills = yaml.safe_load(f)["yetenekler"]
     kullanim = {}
     for s in skills:
-        kullanim.setdefault(s["ikon"], []).append(f'{s["ad"]} ({s["sinif"]})')
+        kullanim.setdefault(YERINE.get(s["ikon"], s["ikon"]), []).append(f'{s["ad"]} ({s["sinif"]})')
     for k, v in EK.items():
         kullanim.setdefault(k, []).append(v)
     os.makedirs(HEDEF, exist_ok=True)

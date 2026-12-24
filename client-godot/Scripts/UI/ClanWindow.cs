@@ -178,9 +178,9 @@ public partial class ClanWindow : GameWindow
         var c = Client.World?.Character;
         string race = c != null ? GameTexts.FactionName(c.Faction) : "";
         var rules = UiKit.Label(_list,
-            $"Klan kurmak için en az {ci.CreateLevel}. seviye ve {Gold(ci.CreateGold)} gerekir (Gold oyundan silinir). " +
-            $"Ad {ci.NameMin}-{ci.NameMax} harf olur; harf, rakam ve kelimeler arasında tek boşluk. Klana yalnız kendi ırkından " +
-            $"({race}) oyuncular girer. Klan seviyesi bağışla artar, her seviye daha çok üye yeri açar.",
+            $"• {ci.CreateLevel}. seviye ve {Gold(ci.CreateGold)} gerekir, Gold geri gelmez.\n" +
+            $"• Ad {ci.NameMin}-{ci.NameMax} harf: harf, rakam, kelime arasında tek boşluk.\n" +
+            $"• Yalnız kendi ırkından ({race}) oyuncular girer. Bağış klanı büyütür, üye yeri artar.",
             UiTheme.FontSmall, UiTheme.Text);
         rules.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         if (ci.JoinWaitMs > 0)
@@ -216,9 +216,26 @@ public partial class ClanWindow : GameWindow
     void LevelsTable(ClanInfo ci)
     {
         UiKit.Label(_list, "Klan seviyeleri", UiTheme.FontSmall, UiTheme.Accent);
+        // Yan yana beş kart: kaçıncı seviye, kaç üye, kaç klan XP'si (alt alta beş satır yazı yerine).
+        var sira = UiKit.Add(_list, new HBoxContainer());
+        sira.AddThemeConstantOverride("separation", 10);
         foreach (var l in ci.Levels)
-            UiKit.Label(_list, $"{l.Level}. seviye: {l.MaxMembers} üye yeri" + (l.Xp > 0 ? $" ({Num(l.Xp)} klan XP'si)" : ""),
-                UiTheme.FontSmall - 2, l.Level == ci.Level && ci.InClan ? ClanGreen : UiTheme.TextDim);
+        {
+            bool simdi = ci.InClan && l.Level == ci.Level;
+            var kart = UiKit.Add(sira, new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
+            var kutu = UiTheme.Box(simdi ? new Color(0.12f, 0.3f, 0.16f, 0.9f) : new Color(0.13f, 0.15f, 0.22f, 0.9f), 10);
+            kutu.SetCornerRadiusAll(8);
+            kart.AddThemeStyleboxOverride("panel", kutu);
+            var v = UiKit.Add(kart, new VBoxContainer());
+            v.AddThemeConstantOverride("separation", 0);
+            foreach (var (yazi, boy, renk) in new[]
+                     {
+                         ($"{l.Level}. seviye", UiTheme.FontSmall - 2, simdi ? ClanGreen : UiTheme.Accent),
+                         ($"{l.MaxMembers} üye", UiTheme.FontSmall, UiTheme.Text),
+                         (l.Xp > 0 ? $"{Num(l.Xp)} XP" : "başlangıç", UiTheme.FontSmall - 4, UiTheme.TextDim),
+                     })
+                UiKit.Label(v, yazi, boy, renk).HorizontalAlignment = HorizontalAlignment.Center;
+        }
     }
 
     // ---------------- Üyeler ----------------

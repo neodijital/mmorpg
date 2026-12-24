@@ -29,7 +29,7 @@ public static partial class ElementFx
     /// Bu efekt çizilsin mi. benim: kendi skill'imiz ya da bize gelen vuruş; yer: efektin dünyadaki yeri.
     public static bool Cizilsin(bool benim, Vector3 yer)
     {
-        if (benim) return true;
+        if (benim || FxOmur.DevSinirsiz) return true;
         if (FxOmur.Aktif >= AzamiEfekt) return false;
         var me = LocalPlayer.Instance;
         return me == null || me.GlobalPosition.DistanceSquaredTo(yer) <= UzakSinir * UzakSinir;
@@ -37,6 +37,14 @@ public static partial class ElementFx
 
     /// Mermi hızı (m/sn).
     const float MermiHizi = 24f;
+
+    /// Merminin uçuş süresi (sn): hasar yazısı ve sarsılma mermi varınca çıksın diye (WorldView.ShowCombat).
+    public static float MermiUcus(float mesafe) => Mathf.Clamp(mesafe / MermiHizi, 0.12f, 0.8f);
+
+    const float MeteorDusme = 0.5f;
+
+    /// Yere atılan büyü başladıktan sonra yere değmesine kadar geçen süre (sn): hasar yazısı o an çıkar.
+    public static float AlanInis(string skillId) => skillId switch { "meteor" => MeteorDusme, "alev_yagmuru" => 0.42f, _ => 0f };
 
     // ------------------------------------------------------------ ortak kaynaklar
 
@@ -181,7 +189,7 @@ public static partial class ElementFx
     static void Mermi(Node parent, Vector3 from, Func<Vector3> to, Elem e, Action bitti)
     {
         var c = Element.Renk(e);
-        float sure = Mathf.Clamp(from.DistanceTo(to()) / MermiHizi, 0.12f, 0.8f);
+        float sure = MermiUcus(from.DistanceTo(to()));
         var o = Kok(parent, from, sure + 0.5f, "Mermi");
         var govde = new Node3D();
         o.AddChild(govde);
@@ -599,8 +607,7 @@ public static partial class ElementFx
         var yon = kaynak.HasValue ? (m - kaynak.Value) with { Y = 0 } : new Vector3(1, 0, 0.4f);
         yon = yon.LengthSquared() > 0.01f ? yon.Normalized() : Vector3.Forward;
         var bas = m - yon * 7f + Vector3.Up * 14f;
-        const float Dusme = 0.6f;
-        var o = Kok(parent, bas, Dusme + 1.4f, "Meteor");
+        var o = Kok(parent, bas, MeteorDusme + 1.4f, "Meteor");
         var top = new Node3D();
         o.AddChild(top);
         // Kaya, çevresinde öne yapışan alev ve geriye uzayan kuyruk (gidiş yönü -Z).
@@ -618,7 +625,7 @@ public static partial class ElementFx
         bool patladi = false;
         o.Tik = (k, t) =>
         {
-            float a = Mathf.Clamp(t / Dusme, 0f, 1f);
+            float a = Mathf.Clamp(t / MeteorDusme, 0f, 1f);
             top.GlobalPosition = bas.Lerp(m + Vector3.Up * 0.5f, a * (0.4f + 0.6f * a));   // hızlanarak düşer
             kaya.Rotation = new Vector3(t * 5f, t * 2f, 0);
             if (a < 1f || patladi) return;
@@ -714,11 +721,15 @@ public static partial class ElementFx
 public partial class FxOmur : Node3D
 {
     public float Sure = 1f;
-    public Action<FxOmur, float> Tik;
+    Action<FxOmur, float> _tik;
+    /// Verilince bir kez 0 anıyla çağrılır: ilk kare efektin bitmiş hâliyle parlayıp sönmesin.
+    public Action<FxOmur, float> Tik { get => _tik; set { _tik = value; if (IsInsideTree()) value?.Invoke(this, _t); } }
     float _t;
 
     /// Ekranda o an oynayan efekt sayısı (ElementFx.Cizilsin bütçesi).
     public static int Aktif { get; private set; }
+    /// Geliştirici denemesi (SeritTest): bütçe ve uzaklık sınırı yok.
+    public static bool DevSinirsiz;
     bool _sayildi;   // başka bir efektin parçası (elde çakan arklar) ayrıca sayılmaz
     public override void _EnterTree()
     {
@@ -730,7 +741,7 @@ public partial class FxOmur : Node3D
     public override void _Process(double delta)
     {
         _t += (float)delta;
-        Tik?.Invoke(this, _t);
+        _tik?.Invoke(this, _t);
         if (_t >= Sure) QueueFree();
     }
 }
