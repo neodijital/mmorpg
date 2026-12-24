@@ -54,6 +54,13 @@ public partial class CharacterView
         { "kask_titan|ClassRogue|First", (new Vector3(0, -0.04f, 0.005f), 1.12f) },
         { "kask_dragonlord|ClassRogue|First", (new Vector3(0, -0.065f, 0.005f), 1.14f) },
         { "kask_dragonlord|ClassRogue|Second", (new Vector3(0, -0.015f, 0), 1.04f) },
+        // Elf taçları alında durur (altı kaşların üstünde), kulaklar ve yüz açık kalır.
+        { "kask_altin|ClassMage|Second", (new Vector3(0, 0.055f, 0), 1.08f) },
+        { "kask_mithril|ClassMage|Second", (new Vector3(0, 0.065f, 0), 1.08f) },
+        { "kask_saglikci_pullu|ClassPriest|Second", (new Vector3(0, 0.055f, 0), 1.08f) },
+        { "kask_buyucu_deri|ClassMage|Second", (new Vector3(0, 0.055f, 0), 1.08f) },
+        { "kask_altin|ClassPriest|Second", (new Vector3(0, 0.075f, 0), 1.17f) },
+        { "kask_mithril|ClassPriest|Second", (new Vector3(0, 0.09f, 0), 1.14f) },
         { "kask_titan|ClassPriest|First", (new Vector3(0, 0.055f, 0), 1f) },   // taç gözlere iniyordu
     };
 
@@ -271,7 +278,7 @@ public partial class CharacterView
                 bool worn = _gear.TryGetValue(slot, out var p) && p.Nodes.Count > 0;
                 // Unique setlerin miğferi ayrı modeldir (tam zırh başsız üretildi): zırhın baş bölgesi açılmaz, miğfer görünür.
                 bool own = OwnExtremities.Contains(armor.Model);
-                bool same = p != null && SameSet(armor.Model, p.Model) && !(region == KeepHead && (own || (p.Odunc != 0 && p.KaskXf == null)));
+                bool same = p != null && SameSet(armor.Model, p.Model) && !(region == KeepHead && (own || (p.Odunc == 0 && AyriTac.Contains((p.Model, Class, Race))) || (p.Odunc != 0 && p.KaskXf == null)));
                 if (same || (!worn && region != KeepHead && own)) setRegions |= region;
                 if (p != null)
                     foreach (var n in p.Nodes)
@@ -823,6 +830,19 @@ public partial class CharacterView
 
     bool Worn(EquipSlot slot) => _gear.TryGetValue(slot, out var p) && p.Nodes.Count > 0;
 
+    /// Zırh modelindeki baş taçlı ama yüzü ve saçı başka bir karakterin olan setler: taç ayrı modeldir (Giyim/<model>_<sınıf>_<ırk>.glb),
+    /// setin kendi zırhıyla da karakterin kendi başına takılır (yüz ve saç rengi taçla değişmez). Açık halka oldukları için
+    /// başa dolgu yapılmaz: saç tacın içinden doğal boyuyla çıkar.
+    static readonly HashSet<(string, CharacterClass, Faction)> AyriTac = new HashSet<(string, CharacterClass, Faction)>
+    {
+        ("kask_altin", CharacterClass.ClassMage, Faction.Second),
+        ("kask_buyucu_deri", CharacterClass.ClassMage, Faction.Second),
+        ("kask_mithril", CharacterClass.ClassMage, Faction.Second),
+        ("kask_saglikci_pullu", CharacterClass.ClassPriest, Faction.Second),
+        ("kask_altin", CharacterClass.ClassPriest, Faction.Second),
+        ("kask_mithril", CharacterClass.ClassPriest, Faction.Second),
+    };
+
     /// Yalnız zırhı olan (miğfer/eldiven/çizme eşyası olmayan) unique setler: yuva boşken zırhın kendi
     /// eldiven ve çizmesi görünür; başka bir eldiven/çizme takılınca o bölge kesilir. Baş her zaman karakterin.
     public static readonly HashSet<string> OwnExtremities = new HashSet<string>
@@ -1014,10 +1034,10 @@ public partial class CharacterView
             // Çiftlerde ilk soket sol taraftır: model aynalanır (sağ el/ayak için yapılmış model sola da uysun).
             var local = new Transform3D(Basis.Identity.Scaled(Vector3.One * fit.Item2), fit.Item1);
             if (socks.Count == 2 && i == 0) local = new Transform3D(Basis.Identity.Scaled(new Vector3(-1, 1, 1)), Vector3.Zero) * local;
-            if (slot == EquipSlot.EquipHelmet && (KaskDon.TryGetValue(model + "|" + Class, out var don) || KaskDon.TryGetValue(model, out don)))
+            if (slot == EquipSlot.EquipHelmet && (KaskDon.TryGetValue(model + "|" + Class + "|" + Race, out var don) || KaskDon.TryGetValue(model + "|" + Class, out don) || KaskDon.TryGetValue(model, out don)))
                 local *= new Transform3D(Basis.FromEuler(new Vector3(Mathf.DegToRad(don.X), Mathf.DegToRad(don.Y), 0)), Vector3.Zero);
             node.Transform = CusseOf(s.Bone) * s.Bind * s.Mesh * local;
-            if (slot == EquipSlot.EquipHelmet && _gearBody != null) piece.Bas = DolguKur(model, node, (s.Mesh * local).AffineInverse());
+            if (slot == EquipSlot.EquipHelmet && _gearBody != null && !AyriTac.Contains((model, Class, Race))) piece.Bas = DolguKur(model, node, (s.Mesh * local).AffineInverse());
             att.AddChild(node);
             Stil.Uygula(node, Stil.Tur.Karakter);
             foreach (var mi in MeshesUnder(node)) mi.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
