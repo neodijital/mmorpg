@@ -216,6 +216,8 @@ public partial class CharacterView
     {
         { ("zirh_mithril", CharacterClass.ClassWarrior, Faction.Second), (1.4f, -0.065f, true) }, // boynuzlu: başı iyice küçük yapılmış
         { ("zirh_altin", CharacterClass.ClassMage, Faction.First), (1.12f, 0.015f, false) },     // yüzü açık başlık
+        { ("zirh_buyucu_deri", CharacterClass.ClassMage, Faction.First), (1.08f, 0.25f, false) }, // sivri şapka: tepesi başın çok üstünde
+        { ("zirh_mithril", CharacterClass.ClassPriest, Faction.First), (1.14f, 0.05f, false) },   // yüksek taç: alnı örtüp gözlere iniyordu
         { ("zirh_mithril", CharacterClass.ClassRogue, Faction.First), (1.12f, 0.01f, false) },   // sivri kukuleta
     };
 
@@ -283,8 +285,6 @@ public partial class CharacterView
     /// Dik durmayan kask modellerinin düzeltmesi (derece: öne/arkaya, sağa/sola).
     static readonly Dictionary<string, Vector2> KaskDon = new Dictionary<string, Vector2>
     {
-        { "kask_cevik_plaka", new Vector2(0, -33) },
-        { "kask_buyucu_deri", new Vector2(0, -15) },
         // elf taçlarının önü kalkık, arkası ensede durur
         { "kask_altin|ClassMage", new Vector2(-10, 0) }, { "kask_mithril|ClassMage", new Vector2(-10, 0) },
         { "kask_saglikci_pullu|ClassPriest", new Vector2(-10, 0) }, { "kask_altin|ClassPriest", new Vector2(-10, 0) },

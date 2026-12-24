@@ -39,7 +39,12 @@ public partial class CharacterView
     {
         [("zirh_altin", CharacterClass.ClassPriest, Faction.Second)] = 0.14f,
         [("zirh_mithril", CharacterClass.ClassMage, Faction.Second)] = 0.15f,
+        [("zirh_kara_plaka", CharacterClass.ClassWarrior, Faction.Second)] = 0.125f,
+        [("zirh_cevik_plaka", CharacterClass.ClassRogue, Faction.First)] = 0.16f,
     };
+
+    /// Şapkanın altındaki başın yarıçapı (m): dışı kendi cübbesinin yakasıdır.
+    const float SapkaYaka = 0.094f;
 
     static bool Yesil(Image img, Vector2 u)
     {
@@ -76,6 +81,9 @@ public partial class CharacterView
                 bool basta = kemik != null && kemik[v] >= 0 && kemik[v] < ad.Length && ad[kemik[v]].Contains("head");
                 if (basta && sarkik && new Vector2(d.X, d.Z).Length() > 0.13f) f[v] = Mathf.Max(f[v], 0.01f);
                 if (sarkik && !basta && d.Y > 0.03f && new Vector2(d.X, d.Z).Length() > 0.15f) { f[v] = ust ? 0.01f : -0.01f; continue; }
+                // Şapka kendi cübbesinin dik yakasını yanında getirmesin (yüz öndedir, yaka yanlarda ve arkada).
+                if (sarkik && ust && !basta && Mathf.Abs(Mathf.Atan2(d.X, d.Z)) > 0.35f)
+                    f[v] = Mathf.Min(f[v], SapkaYaka - new Vector2(d.X, d.Z).Length());
                 if (!basta) f[v] = Mathf.Min(f[v], yaricap - new Vector2(d.X, d.Z).Length());
                 if (img != null && d.Y < 0.16f && Yesil(img, uv[v])) f[v] = Mathf.Min(f[v], -0.01f);
                 if (!ust) f[v] = -f[v];
