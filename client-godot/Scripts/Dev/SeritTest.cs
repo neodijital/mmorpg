@@ -2,7 +2,7 @@
 //   Her skill gerçek oyun akışıyla (WorldView'a sahte WorldUpdate: casts, combat, areas, arrows) oynar; klip, efekt ve
 //   vuruş anı kare kare tek görüntüde yan yana durur. Animasyon ya da efekt değişince önce/sonra bakmak için.
 //   --sinif=savasci,cevik,okcu,buyucu,saglikci   --skill=kod1,kod2 ("vurus": normal saldırı, "olum", "darbe")
-//   --elf   --kamera=arka|yan|yakin   --anlar=0.1,0.2,...   --hedef=<canavar kodu>   --kos (koşarken kullanır)
+//   --elf   --kamera=arka|yan|yakin   --anlar=0.1,0.2,...   --hedef=<canavar kodu,...> ("darbe" ile yaratık saldırıları)   --kos (koşarken kullanır)
 
 using System;
 using System.Collections.Generic;
@@ -15,7 +15,7 @@ public partial class DevAutomation
 {
     async Task SeritTest()
     {
-        string siniflar = "savasci,cevik,okcu,buyucu,saglikci", skiller = null, kamera = "yan", hedefKod = "ork_savascisi";
+        string siniflar = "savasci,cevik,okcu,buyucu,saglikci", skiller = null, kamera = "yan", hedefler = "ork_savascisi";
         var anlar = new[] { 0.05f, 0.12f, 0.2f, 0.28f, 0.36f, 0.45f, 0.55f, 0.7f, 0.85f, 1.05f, 1.3f, 1.7f };
         var irk = Faction.First;
         bool kos = false;
@@ -24,7 +24,7 @@ public partial class DevAutomation
             if (a.StartsWith("--sinif=")) siniflar = a["--sinif=".Length..];
             else if (a.StartsWith("--skill=")) skiller = a["--skill=".Length..];
             else if (a.StartsWith("--kamera=")) kamera = a["--kamera=".Length..];
-            else if (a.StartsWith("--hedef=")) hedefKod = a["--hedef=".Length..];
+            else if (a.StartsWith("--hedef=")) hedefler = a["--hedef=".Length..];
             else if (a.StartsWith("--anlar=")) anlar = a["--anlar=".Length..].Split(',').Select(x => x.ToFloat()).ToArray();
             else if (a == "--elf") irk = Faction.Second;
             else if (a == "--kos") kos = true;
@@ -70,6 +70,7 @@ public partial class DevAutomation
             }
             foreach (var sk in GameDB.Onizleme.Skills) if (sk.Id.StartsWith("duello_")) liste.Add(sk.Id);
             liste.Insert(0, "vurus"); liste.Add("darbe"); liste.Add("olum");
+            foreach (var hedefKod in hedefler.Split(','))
             foreach (var kod in liste)
             {
                 if (skiller != null && !skiller.Split(',').Contains(kod)) continue;
@@ -77,6 +78,7 @@ public partial class DevAutomation
                 float atla = kod switch { "atilim" => 5.4f, "duello_atilis" => 5.6f, "arkadan_vurus" => 8.4f, "geri_sicrama" => -6f, "kacis_atisi" => -5f, "isinlanma" => 10f, _ => 0f };   // sunucunun skillMove'u
                 bool uzak = yay || cls == CharacterClass.ClassMage && kod != "vurus" && kod != "donduran_dokunus" || sk != null && sk.Range > 4f;
                 bool dost = sk != null && (sk.Kind is "iyilestirme" or "guclendirme" or "diriltme" or "hareket");
+                if (kod == "darbe") uzak = ElementFx.YaratikAtis(hedefKod).tur != ElementFx.YaratikAtisi.Yok;
                 if (kod.StartsWith("duello_")) uzak = kod == "duello_atilis";
                 float d = uzak ? 7f : 1.9f;
                 uint ben = ++kimlik, o = ++kimlik;
@@ -163,7 +165,7 @@ public partial class DevAutomation
                     }
                     await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
                 }
-                string dosya = $"{_out}/{sinif}_{(irk == Faction.Second ? "elf" : "insan")}_{kod}_{kamera}.jpg";
+                string dosya = $"{_out}/{(kod == "darbe" && hedefKod != "ork_savascisi" ? hedefKod.Replace('_', '-') : sinif)}_{(irk == Faction.Second ? "elf" : "insan")}_{kod}_{kamera}.jpg";
                 sayfa.SaveJpg(dosya, 0.88f);
                 GD.Print($"[OTO-TEST] şerit {sinif}/{kod}: vuruş anı {(vurus > 0 ? vurus - bas : 0):0.00} sn, klip {sk?.Anim} → {dosya}");
                 u = new WorldUpdate { Tick = tick++ };
