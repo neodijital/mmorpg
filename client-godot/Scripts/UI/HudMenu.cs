@@ -156,7 +156,7 @@ public partial class HudMenu : Control
         if (c == null) return;
         var me = client.Me;
         _card.Set(c.Name, c.Class, c.Faction, me?.Level ?? c.Level,
-            me == null ? 0 : me.ExpNext > 0 ? (float)me.Exp / me.ExpNext : 1, me?.FreePoints ?? 0);
+            me == null ? 0 : me.ExpNext > 0 ? (float)me.Exp / me.ExpNext : 1, me?.FreePoints ?? 0, me != null && me.ExpNext <= 0);
         int ready = QuestLogWindow.ReadyCount(client.Rewards);
         _quests.SetBadge(ready > 0 ? $"{ready} hazır" : QuestLogWindow.Summary(client.Rewards), ready > 0);
         // Okunmamış posta ve bekleyen arkadaşlık isteği rozeti.
@@ -174,6 +174,7 @@ public partial class CharacterCard : Button
     Faction _faction;
     int _level, _points;
     float _exp;
+    bool _enUst;   // son seviye: XP yerine yazısı çıkar
 
     public CharacterCard()
     {
@@ -184,9 +185,9 @@ public partial class CharacterCard : Button
             AddThemeStyleboxOverride(s, new StyleBoxEmpty());
     }
 
-    public void Set(string name, CharacterClass cls, Faction faction, int level, float exp, int points)
+    public void Set(string name, CharacterClass cls, Faction faction, int level, float exp, int points, bool enUst)
     {
-        _name = name; _class = cls; _faction = faction; _level = level; _exp = Mathf.Clamp(exp, 0, 1); _points = points;
+        _name = name; _class = cls; _faction = faction; _level = level; _exp = Mathf.Clamp(exp, 0, 1); _points = points; _enUst = enUst;
         QueueRedraw();
     }
 
@@ -220,7 +221,7 @@ public partial class CharacterCard : Button
         HudArt.RoundRect(this, bar, new Color(0, 0, 0, 0.6f), 11, new Color(HudArt.Gold, 0.4f), 1);
         if (_exp > 0.01f)
             HudArt.RoundRect(this, new Rect2(bar.Position + new Vector2(3, 3), new Vector2((bar.Size.X - 6) * _exp, bar.Size.Y - 6)), new Color(0.86f, 0.62f, 0.16f), 8);
-        HudArt.Text(this, GameTexts.XpYuzde(_exp), bar.GetCenter(), 21, Colors.White, 4);
+        HudArt.Text(this, _enUst ? "En üst seviye" : GameTexts.XpYuzde(_exp), bar.GetCenter(), 21, Colors.White, 4);
 
         if (_points > 0)
         {

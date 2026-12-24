@@ -299,6 +299,10 @@ func (w *World) notable(itemID string, plus int) bool {
 
 // ---- Tellal ----
 
+// Meydanda tezgâh yokken duyuracak mal da yoktur: tellal bu kadar kat seyrek seslenir, yeni oyuncunun sohbeti
+// reklamla dolmaz.
+const tellalBosKat = 5
+
 // tellalShout: tellal meydandakilere (yakın sohbet) pazarın durumunu seslenir.
 func (w *World) tellalShout(now time.Time) {
 	t := w.tellal
