@@ -16,6 +16,8 @@ daha yakın olan köşeler alınır, sonuç komşularla yumuşatılır. Ayar (ba
   "ten_dis": 0 → ten aranmaz, yalnız iç silindir ve kutular (giysisi ten renginde olan modeller)
   "sac": {"hedef":[r,g,b], "kutu":[...], "ton":[ton0,ton1,kroma0,kroma1]} omza inen saçı karakterin saç rengine boyar (kesilirse sırtta delik kalır)
   "ekle": [[xmin,xmax,ymin,ymax,zmin,zmax], ...] her durumda başa bağlanan kutular (boyun kemiğine göre; +y yukarı, +z ön)
+  "cek": {"alt":y0, "ust":y1, "arka":z, "ileri":m, "en":oran} sırttaki uzun saçın kesilen ucunu enseye yaklaştırır: z'den gerideki
+     açık renkli köşeler y0'dan y1'e doğru artarak "ileri" kadar öne gelir ve "en" oranında daralır (düz kesik basamak kalmaz)
   "cikar": aynı biçimde, hiç dokunulmayan kutular
 """
 import io, json, struct, sys
@@ -61,16 +63,23 @@ class Glb:
         ters = self.oku(s["inverseBindMatrices"]).reshape(-1, 4, 4).transpose(0, 2, 1)
         return {self.j["nodes"][d]["name"].lower(): (i, np.linalg.inv(ters[i])[:3, 3]) for i, d in enumerate(s["joints"])}
 
-    def renk(self):
-        m = self.j["materials"][self.p.get("material", 0)]["pbrMetallicRoughness"]["baseColorTexture"]["index"]
+    def doku_no(self, hangi):
+        """Malzemenin dokusu: renk, normal ya da orm (yoksa None)."""
+        m = self.j["materials"][self.p.get("material", 0)]
+        d = m.get("normalTexture") if hangi == "normal" else m["pbrMetallicRoughness"].get(
+            "baseColorTexture" if hangi == "renk" else "metallicRoughnessTexture")
+        return d and d["index"]
+
+    def renk(self, hangi="renk"):
+        m = self.doku_no(hangi)
         v = self.j["bufferViews"][self.j["images"][self.j["textures"][m]["source"]]["bufferView"]]
         o = v.get("byteOffset", 0)
         return np.asarray(Image.open(io.BytesIO(self.bin[o:o + v["byteLength"]])).convert("RGB"))
 
-    def renk_yaz(self, img, dosya=None):
+    def renk_yaz(self, img, dosya=None, hangi="renk"):
         """Renk dokusunu değiştirir (glb içinde ve istenirse Godot'un çıkardığı .jpg dosyasında, aynı baytlar)."""
         t = io.BytesIO(); Image.fromarray(img).save(t, "JPEG", quality=92, subsampling=0)
-        m = self.j["materials"][self.p.get("material", 0)]["pbrMetallicRoughness"]["baseColorTexture"]["index"]
+        m = self.doku_no(hangi)
         v = self.j["bufferViews"][self.j["images"][self.j["textures"][m]["source"]]["bufferView"]]
         d, o, eski = t.getvalue(), v.get("byteOffset", 0), v["byteLength"]
         fark = len(d) + (-len(d) % 4) - (eski + (-eski % 4))
@@ -246,6 +255,17 @@ def main():
         ust = [ciz(P, F, uv, img, kalan, yu[F].any(1), boyun, birim, a) for a in (0, 50, 90, 180)]
         alt = [ciz(P, F, uv, img, kalan & ~yu[F].any(1), np.zeros(len(F), bool), boyun, birim, a) for a in (0, 50, 90, 180)]
         Image.fromarray(np.vstack([np.hstack(ust), np.hstack(alt)])).save(sec_["onizleme"], quality=88)
+    if "cek" in ayar:
+        c, Q = ayar["cek"], (P - boyun) / birim
+        h, w = img.shape[:2]
+        acik = lab(img[(uv[:, 1] % 1 * h).astype(int).clip(0, h - 1), (uv[:, 0] % 1 * w).astype(int).clip(0, w - 1)].astype(float))[:, 0] > 50
+        # dikişte ayrılmış köşeler birlikte hareket etsin
+        n = esas.max() + 1
+        sac_ = (np.bincount(esas, acik, n) > 0)[esas] & (Q[:, 2] < c["arka"]) & (np.abs(Q[:, 0]) < 0.14)
+        t = np.clip((Q[:, 1] - c["alt"]) / (c["ust"] - c["alt"]), 0, 1); t = t * t * (3 - 2 * t) * sac_
+        P[:, 2] += np.minimum(t * c["ileri"], np.maximum(c["arka"] - Q[:, 2], 0)) * birim
+        P[:, 0] = boyun[0] + (P[:, 0] - boyun[0]) * (1 - t * (1 - c["en"]))
+        g.yaz(g.p["attributes"]["POSITION"], P.astype(np.float32))
     J, W = g.ozellik("JOINTS_0"), g.ozellik("WEIGHTS_0")
     y = yeni[esas]
     J[y] = [kem["head"][0], 0, 0, 0]

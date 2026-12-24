@@ -207,6 +207,8 @@ işaretleri takar ve önden/yandan çeker (işaretler yalnız bu testte var).
   `YakaZirh`, istisna `YakaAyar`; sarkık kenarlı şapka `SarkikSapka`).
 - Dik yakayı delen saç/topuz ve gövdenin kendi yakası boyna toplanır (`EnseDar`, `EnseTopuz`, `YakaliGovde`).
 - Göz deliği ve yüz yarığı olan kapalı kaskın içi düz ten yerine koyu gölge görünür: `GolgeliKask` ("model|sınıf", `CharacterGear.KaskDolgu.cs`).
+- Elf Büyücü (Gümüş, Altın, Mithril; Gümüş olan Sağlıkçı tacının aynısı) ve elf Sağlıkçı (Gümüş, Altın, Mithril) taçları ayrı modeldir (`kask_<set>_<sınıf>_elf.glb`, `AyriTac`): karakter kendi
+  yüzü ve saçıyla kalır, başa dolgu yapılmaz. Tripo HD v3.1, 5 × 25 kredi, `giyim_parca.py` `{"don":[0,0,90],"boy":0.22,"ucgen":5000}`; ham glb: tripo/kask-gece/.
 - Kaskın yeri ve boyu: `GearFit`, "model|sınıf|ırk" ya da "model|sınıf". Altı kapalı şapka: `TabanliSapka`.
 - Tam zırh modelinin kendi çenesi/saçı: `tools/meshy/bas_bagla.py` (ayarlar `bas_bagla/ayarlar.json`); iki katlı pelerin: `pelerin_yumusat.py`;
   cübbe altındaki bacak: `bacak_daralt.py`; koşarken parçalanan etek: `etek_yumusat.py` (0.196.0, 24 cübbeye uygulandı). Hepsi yalnız .glb'yi yerinde değiştirir; yeniden ayarlamadan önce dosyanın git'teki eski hâline dön.
