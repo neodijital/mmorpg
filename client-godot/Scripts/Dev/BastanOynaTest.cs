@@ -42,6 +42,17 @@ public partial class DevAutomation
         var durum = client.State;
         GetTree().ProcessFrame += () => { if (client.State != durum) { Yaz($"bağlantı: {durum} → {client.State}"); durum = client.State; } };
 
+        // Dakikada bir bellek ve düğüm sayısı: sürekli artıyorsa bir şey bırakılmıyordur.
+        double sonOlcum = 0;
+        void Olc()
+        {
+            if (Saat() - sonOlcum < 60) return;
+            sonOlcum = Saat();
+            double M(Performance.Monitor m) => Performance.GetMonitor(m);
+            Yaz($"bellek: motor {M(Performance.Monitor.MemoryStatic) / 1048576:0} MB, C# {GC.GetTotalMemory(true) / 1048576.0:0} MB, nesne {M(Performance.Monitor.ObjectCount):0}, " +
+                $"kaynak {M(Performance.Monitor.ObjectResourceCount):0}, düğüm {M(Performance.Monitor.ObjectNodeCount):0}, sahipsiz {M(Performance.Monitor.ObjectOrphanNodeCount):0}");
+        }
+
         // --bolum=N: önce geçitle o haritaya geç, oradaki bölümü oyna (GM karakteriyle hızlı bakış).
         int bolum = 0;
         foreach (var a in args) if (a.StartsWith("--bolum=")) bolum = int.Parse(a.Substring(8));
@@ -84,6 +95,7 @@ public partial class DevAutomation
         while (Saat() - t0 < sure)
         {
             await Wait(0.25);
+            Olc();
             var me = client.Me;
             if (me.Dead)
             {

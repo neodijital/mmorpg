@@ -1,6 +1,7 @@
 package game
 
 import (
+	"encoding/json"
 	"testing"
 	"time"
 
@@ -259,6 +260,60 @@ func TestBossTimes(t *testing.T) {
 	}
 	if d := direction(0, 200); d != "şehrin kuzeyinde" {
 		t.Fatal(d)
+	}
+}
+
+// TestBossDailyLimit: günün son çıkışından sonra saatler aynı gün için yeniden atılmaz (boss günde "gunde"den,
+// haftada "haftada"dan çok çıkmaz) ve plan sunucu yeniden açılınca sürer.
+func TestBossDailyLimit(t *testing.T) {
+	w := testWorld()
+	start := time.Date(2026, 12, 14, 0, 0, 0, 0, istanbul) // Pazartesi
+	for _, c := range []struct {
+		cfg  gamedata.Boss
+		want int // iki haftadaki çıkış
+	}{{gamedata.Boss{Gunde: 1}, 14}, {gamedata.Boss{Gunde: 3}, 42}, {gamedata.Boss{Haftada: 2}, 4}} {
+		bs := &bossState{cfg: c.cfg}
+		w.planBossDay(bs, start)
+		n := 0
+		for now := start; now.Before(start.AddDate(0, 0, 14)); now = now.Add(time.Minute) {
+			if len(bs.times) > 0 && !now.Before(bs.times[0]) {
+				n++
+				bs.times = bs.times[1:]
+			}
+			if len(bs.times) == 0 {
+				w.planBossDay(bs, now)
+			}
+		}
+		if n != c.want {
+			t.Errorf("%+v: iki haftada %d çıkış, %d olmalı", c.cfg, n, c.want)
+		}
+	}
+}
+
+func TestBossPlanSurvivesRestart(t *testing.T) {
+	w := testWorld()
+	w.setupBosses(time.Now())
+	if len(w.bosses) == 0 {
+		t.Skip("veride boss yok")
+	}
+	now := time.Date(2026, 12, 16, 15, 0, 0, 0, istanbul)
+	bs := w.bosses[0]
+	load := func(p bossPlan) {
+		v, _ := json.Marshal(map[string]bossPlan{bs.cfg.Canavar: p})
+		w.loadBossPlans(map[string][]byte{worldKeyBossPlan: v}, now)
+	}
+	key, next := bs.periodKey(now), now.AddDate(0, 0, 9)
+	load(bossPlan{Day: key, Times: []time.Time{next}})
+	if len(bs.times) != 1 || !bs.times[0].Equal(next) {
+		t.Fatalf("saklanan saat kullanılmalı: %v", bs.times)
+	}
+	load(bossPlan{Day: key, Times: []time.Time{next}, Until: now.Add(10 * time.Minute)})
+	if len(bs.times) != 2 || !bs.times[0].Equal(now) {
+		t.Fatalf("kapanırken haritada olan boss hemen çıkmalı: %v", bs.times)
+	}
+	load(bossPlan{Day: key})
+	if len(bs.times) == 0 || bs.dayKey <= key {
+		t.Fatalf("dönemin hakkı bittiyse sonraki dönem planlanmalı: %s %v", bs.dayKey, bs.times)
 	}
 }
 

@@ -248,7 +248,7 @@ func (w *World) xpWithBonus(p *Player, xp int64, now time.Time) int64 {
 	return int64(math.Round(float64(xp) * (1 + b.Rate)))
 }
 
-// LoadWorldState, açılışta kalıcı dünya durumunu (Sınır Savaşı bonusu, PvP unvanları) yükler (Run'dan önce).
+// LoadWorldState, açılışta kalıcı dünya durumunu (Sınır Savaşı bonusu, PvP unvanları, boss saatleri) yükler (Run'dan önce).
 func (w *World) LoadWorldState(kv map[string][]byte) {
 	if v := kv[worldKeyBorderBonus]; len(v) > 0 {
 		_ = json.Unmarshal(v, &w.raceBonus)
@@ -256,4 +256,5 @@ func (w *World) LoadWorldState(kv map[string][]byte) {
 	w.loadPvPAwards(kv)
 	w.loadDuel(kv)
 	w.loadCastle(kv)
+	w.loadBossPlans(kv, time.Now())
 }
