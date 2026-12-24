@@ -152,7 +152,12 @@ public partial class Kutlama : Control
     public void Tehlike(bool t)
     {
         _tehlikede = t;
-        if (t) _tehlike.Visible = true;
+        if (!t) return;
+        _tehlike.Visible = true;
+        // Çentikli telefonda da ekranın kenarına kadar: güvenli alanın payı kadar taşar.
+        var (yer, ekran) = (GetGlobalRect(), GetViewportRect().Size);
+        (_tehlike.OffsetLeft, _tehlike.OffsetTop) = (-yer.Position.X, -yer.Position.Y);
+        (_tehlike.OffsetRight, _tehlike.OffsetBottom) = (ekran.X - yer.End.X, ekran.Y - yer.End.Y);
     }
 
     /// Kale Savaşı'nın duyuruları (KalePanel).

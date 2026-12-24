@@ -230,7 +230,7 @@ public partial class HudScreen : UiScreen
         AddChild(DuelBanner);
         DuelBanner.AnchorLeft = DuelBanner.AnchorRight = 0.5f;
         DuelBanner.AnchorTop = DuelBanner.AnchorBottom = 0f;
-        DuelBanner.OffsetLeft = -150; DuelBanner.OffsetRight = 450;
+        DuelBanner.OffsetLeft = -120; DuelBanner.OffsetRight = 400;   // hedef kutusuyla aynı sütun
         DuelBanner.OffsetTop = 24; DuelBanner.OffsetBottom = 110;
         // Kale Savaşı'nın göstergesi: karakter paneli ile sağ üst butonların arasında.
         KaleSerit = new KalePanel { Name = "KaleSeridi" };
@@ -243,7 +243,7 @@ public partial class HudScreen : UiScreen
         // Üst ortada, sol üstteki karakter panelinin sağında.
         EventBanner.AnchorLeft = EventBanner.AnchorRight = 0.5f;
         EventBanner.AnchorTop = EventBanner.AnchorBottom = 0f;
-        EventBanner.OffsetLeft = -150; EventBanner.OffsetRight = 450;
+        EventBanner.OffsetLeft = -120; EventBanner.OffsetRight = 400;
         EventBanner.OffsetTop = 24; EventBanner.OffsetBottom = 84;
         // Kayan duyuru: en üstte, oyuncu kutusu ile sağ üst butonların arasındaki boşlukta, ince şerit.
         Ticker = new EventTicker { Name = "KayanDuyuru" };
@@ -362,6 +362,7 @@ public partial class HudScreen : UiScreen
         Client.OnDuelState += st =>
         {
             DuelBanner.Set(st);
+            if (Client.InDuel) Ticker.Clear();
             if (st.Active != _duelBar || st.Active) SetupSkills(Client.Me?.Level ?? 1);
         };
         _gameMenu.OnEvents = () => { CloseWindows(); Events.Request(); };
@@ -369,7 +370,7 @@ public partial class HudScreen : UiScreen
         _gameMenu.OnClan = () => { CloseWindows(); Clan.Request(); };
         Client.OnClanInvite += inv => ClanInvite.Show(inv);
         Client.OnEventNotice += n => Ticker.Enqueue(n.Text); // eski sunucu
-        Client.OnChat += m => { if (m.Channel == ChatChannel.ChatEvent) Ticker.Enqueue(m.Text); };
+        Client.OnChat += m => { if (m.Channel == ChatChannel.ChatEvent && !Client.InDuel) Ticker.Enqueue(m.Text); };   // maçta yalnız sohbette
         Chat.CanJoinEvent = EventJoin.Has;
         Chat.JoinEvent = EventJoin.Join;
         Client.OnPartyInvite += inv => PartyInvite.Show(inv);
@@ -475,9 +476,27 @@ public partial class HudScreen : UiScreen
         float d = want - _topShift;
         if (d == 0) return;
         _topShift = want;
-        foreach (var c in new Control[] { _target, EventBanner, _partyInviteBtn, _tradeBtn, _friendBtn, _aimBar, _myBuffs })
+        foreach (var c in new Control[] { EventBanner, DuelBanner, _myBuffs })
         {
             if (c == null) continue;
+            c.OffsetTop += d;
+            c.OffsetBottom += d;
+        }
+    }
+
+    float _hedefKayma;
+
+    /// Hedef kutusu ve altındaki düğmeler, etkinlik ya da düello şeridi açıkken onun altına iner: rakibin canı
+    /// şeridin arkasında kalmasın.
+    void HedefYeri()
+    {
+        Control serit = DuelBanner.Visible ? DuelBanner : EventBanner.Visible ? EventBanner : null;
+        float want = _topShift + (serit != null ? serit.Size.Y + 16 : 0);
+        float d = want - _hedefKayma;
+        if (d == 0) return;
+        _hedefKayma = want;
+        foreach (var c in new Control[] { _target, _partyInviteBtn, _aimBar })
+        {
             c.OffsetTop += d;
             c.OffsetBottom += d;
         }

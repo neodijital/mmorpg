@@ -123,6 +123,36 @@ public partial class DevAutomation
             }
             if (Array.IndexOf(args, "--hizli") >= 0) GetViewport().Disable3D = true;
         }
+        // --bolum=boss: boss (bosslar.yaml'ın deneme kopyasıyla Çayırlar 417, 349'da) seçili, dövüşürken ve can azken ekran.
+        if (bolum != null && Array.IndexOf(bolum, "boss") >= 0)
+        {
+            OtoYuruyus.Instance.Git(new Vector2(417, 372), 3f);
+            for (int i = 0; i < 900 && OtoYuruyus.Instance.Aktif; i++) await Wait(0.1);
+            RemoteEntity b = null;
+            for (int i = 0; i < 2400 && b == null; i++)
+            {
+                await Wait(0.1);
+                b = Nearest(EntityKind.Monster, x => GameDB.Monster(x.TypeId)?.Boss ?? false);
+            }
+            if (b == null) throw new Exception("boss çıkmadı");
+            await Shot("boss_cikti");
+            PlayerCombat.Instance.Select(b);
+            await Wait(0.6);
+            await Shot("boss_hedef");
+            Tasma(h, "boss_hedef");
+            bool az = false;
+            PlayerCombat.Instance.AttackButton();
+            for (int i = 0; i < 400 && !(client.Me?.Dead ?? true) && IsInstanceValid(b); i++)
+            {
+                foreach (var a in h.ActionBar)
+                    if (a.StartsWith("skill:") && PlayerCombat.Instance.CooldownLeft(a[6..]) <= 0) { PlayerCombat.Instance.UseSkill(GameDB.Skill(a[6..])); break; }
+                await Wait(0.3);
+                if (i is 6 or 12 or 24) await Shot("boss_dovus");
+                if (!az && client.Me.Hp < client.Me.MaxHp * 0.3f) { az = true; await Shot("boss_can_az"); Tasma(h, "boss_can_az"); }
+            }
+            await Wait(1.5);
+            await Shot("boss_oldun");
+        }
         long biter = SunucuSaati.SimdiMs + 45000;
         await Bak("davet_parti", () => h.PartyInvite.Show(new PartyInvite { FromName = "Bora", Members = 3, ExpiresMs = biter }), h.PartyInvite, () => h.PartyInvite.Visible = false);
         await Bak("davet_klan", () => h.ClanInvite.Show(new ClanInvite { FromName = "Bora", ClanName = "Kurt Ordusu", ClanLevel = 3, Members = 24, ExpiresMs = biter }), h.ClanInvite, () => h.ClanInvite.Visible = false);

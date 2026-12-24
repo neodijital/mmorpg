@@ -127,7 +127,11 @@ public partial class CharacterCreateScreen : UiScreen
         {
             _vitrin = new KarakterVitrin(kaide: true);
             _orta.AddChild(UiKit.Fill(_vitrin));
-            _vitrin.Kadraj(5.5f, 0.84f);
+            var v = _vitrin;
+            // Dar ekranda (16:9, tablet) orta sütun incelir: kaidenin iki yanı kesilmesin diye kamera geri çekilir.
+            void Sigdir() => v.Kadraj(5.5f * Mathf.Max(1f, 0.88f * v.Size.Y / Mathf.Max(1f, v.Size.X)), 0.84f);
+            v.Resized += Sigdir;
+            Sigdir();
             _vitrin.Duzelt(-12);
         }
         var e = Baslangic[_class];
