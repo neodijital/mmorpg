@@ -13,6 +13,8 @@ public partial class HudScreen
     public Kutlama Kutlama { get; private set; }
     public OneriKarti Oneri { get; private set; }
     public IlkAdimlar Ipuclari { get; private set; }
+    /// Hikâyenin konuşma kutusu (ne zaman konuşulacağına Hikaye.cs karar verir).
+    public HikayeKutusu Konusma { get; private set; }
     Button _topla;
     uint _toplanan;      // "Topla"ya basılan sandık: açılınca pencere yerine hepsi alınır
     double _toplaBak;
@@ -53,6 +55,13 @@ public partial class HudScreen
         Ipuclari = UiKit.Fill(new IlkAdimlar(this) { Name = "Ipuclari" });
         AddChild(Ipuclari);
         if (Olaylar.Instance is { } o) o.GorevBitti += IlkOdul;
+
+        // Sohbetin ve dövüş kaydının üstü: başparmakların çalıştığı yerler açık kalır.
+        Konusma = new HikayeKutusu { Name = "Konusma" };
+        AddChild(Konusma);
+        UiKit.Corner(Konusma, 0f, 1f, new Vector2(20, ChatBottom), new Vector2(ChatW + 10 + LogW, ChatH));
+        _touch.Blockers.Add(Konusma);
+        AddChild(new Hikaye(this) { Name = "Hikaye" });
     }
 
     /// "Kâhya ile Tanış" bitince giriş ödülü (içinde at denemesi var) penceresi kendiliğinden açılır: yeni oyuncu
@@ -61,6 +70,8 @@ public partial class HudScreen
     {
         if (q.Id != "aurelia_kahya" || (Client.Rewards?.LoginClaimed ?? true)) return;
         await ToSignal(GetTree().CreateTimer(1.6), SceneTreeTimer.SignalName.Timeout);   // önce görev duyurusu görülsün
+        for (int i = 0; i < 300 && IsInstanceValid(this) && (Hikaye.Instance?.Mesgul ?? false); i++)   // önce Kâhya'nın sözü bitsin
+            await ToSignal(GetTree().CreateTimer(0.2), SceneTreeTimer.SignalName.Timeout);
         if (IsInstanceValid(this) && !PencereAcik && !(Client.Rewards?.LoginClaimed ?? true) && (PlayerCombat.Instance?.NearNpc("kahya") ?? false))
             OpenKahya();
     }

@@ -777,6 +777,58 @@ message GameData {
   int32 global_cooldown_ms = 67;
   RepairConfig repair = 68;         // tamir (genel.yaml → tamir); yoksa ya da enabled değilse tamir kapalı
   CastleLayout castle = 69;         // Klan Kale Savaşı'nın yerleşimi (etkinlikler.yaml → kale); yoksa savaş yok
+  Story story = 70;                 // oyunun hikâyesi (hikaye.yaml); yalnız yazı
+}
+
+// Hikâye (hikaye.yaml). Hangi sözün ne zaman söyleneceğine istemci karar verir (RewardState'teki görev ilerlemesinden).
+message Story {
+  repeated StoryPerson people = 1;
+  repeated StorySlide opening = 2;      // ilk girişte, oyuncunun ırkına göre
+  repeated StorySlide ending = 3;       // sekiz parça tamamlanınca
+  repeated StoryChapter chapters = 4;   // MapQuestInfo.chain_id sırasıyla
+  repeated string shard_quests = 5;     // Güneş Mührü'nün parçalarını veren görevler, parça sırasıyla
+  repeated StoryTips tips = 6;          // yükleme ekranında haritaya özel satırlar
+  repeated StoryGreeting greetings = 7; // yanından geçerken NPC'nin söylediği kısa söz
+}
+message StoryPerson {
+  string id = 1;
+  string name = 2;       // boş: anlatıcı
+  string title = 3;
+  string image = 4;      // res://Arayuz/kisiler/<image>.png
+}
+message StoryLine {
+  string who = 1;        // StoryPerson.id
+  string text = 2;       // {ad} ve {irk} istemcide yerine konur
+}
+message StorySlide {
+  string image = 1;      // res://Arayuz/hikaye/<image>.jpg
+  string text = 2;
+}
+message StoryChapter {
+  string chain_id = 1;
+  string title = 2;
+  string summary = 3;
+  repeated StoryLine intro = 4;
+  repeated StoryQuest quests = 5;   // bölümün bütün görevleri, sırasıyla
+}
+message StoryQuest {
+  string id = 1;
+  string name = 2;
+  repeated StoryLine lines = 3;     // görev bitince söylenenler
+  bool scene = 4;                   // dokunarak geçilen sahne (değilse birkaç saniye görünüp gider)
+}
+message StoryTips {
+  int32 map_id = 1;
+  repeated string lines = 2;
+}
+message StoryGreeting {
+  string npc = 1;
+  int32 shards = 2;      // en az bu kadar parça toplayan oyuncuya
+  string text = 3;
+}
+// Oyuncu bir anlatımı gördü: "acilis", "son" ya da bölümün kodu. Bir daha kendiliğinden oynamaz.
+message StorySeenRequest {
+  string id = 1;
 }
 
 // Tamir (genel.yaml → tamir; Yavuz kararı 19.12.2026). Giyilen silah ve zırhlar canavar kestikçe ve ölünce aşınır;
@@ -1298,6 +1350,7 @@ message RewardState {
   repeated QuestInfo quests = 4;
   int64 next_reset_ms = 5;  // görevlerin yenileneceği an (Unix ms)
   repeated MapQuestInfo map_quests = 6; // her bölümün sıradaki tek seferlik görevi (istemci 0.49.0+)
+  repeated string story_seen = 7;       // görülen anlatımlar (StorySeenRequest)
 }
 
 // Harita görevi (gorevler.yaml → harita_gorevleri): her bölümün o anki görevi ya da bölüm bittiyse done.
@@ -1846,6 +1899,7 @@ message Envelope {
     RewardState reward_state = 72;
     ClaimLoginRewardRequest claim_login_req = 73;
     ClaimQuestRequest claim_quest_req = 74;
+    StorySeenRequest story_seen_req = 69; // hikâye (story.go)
     BoxOpened box_opened = 75;
     // saatli etkinlikler
     EventInvite event_invite = 76;

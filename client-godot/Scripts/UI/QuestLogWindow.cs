@@ -1,4 +1,4 @@
-// Görevler penceresi (Menü → Görevler): iki sekme.
+// Görevler penceresi (Menü → Görevler): üç sekme. Üçüncüsü Hikâye (QuestLogWindow.Hikaye.cs): Güneş Mührü ve bölümler.
 //   Harita Görevleri: her haritanın tek seferlik görev zinciri (bölüm). Her bölümün sıradaki görevi, ipucu,
 //     ilerleme ve ödül; bitince ödül kendiliğinden verilir. Seviye yetmeyen görev kilitli görünür.
 //   Günlük Görevler: kaç canavar kesildi, kaç tane kaldı, canavar hangi bölgede, ödül ne; tamamlanan görev Kâhya'ya teslim edilir.
@@ -15,8 +15,10 @@ public partial class QuestLogWindow : GameWindow
     VBoxContainer _list;
     Label _reset;
     bool _near;
-    readonly Button[] _tabs = new Button[2];
-    bool _daily; // false: Harita Görevleri, true: Günlük Görevler
+    enum Sekme { Harita, Gunluk, Hikaye }
+    readonly Button[] _tabs = new Button[3];
+    Sekme _sekme;
+    bool _daily => _sekme == Sekme.Gunluk;
 
     static readonly Color Done = new Color(0.55f, 0.85f, 0.55f);
     static readonly Color Ready = new Color(0.95f, 0.78f, 0.3f);
@@ -25,11 +27,11 @@ public partial class QuestLogWindow : GameWindow
     {
         var tabs = new HBoxContainer();
         Body.AddChild(tabs);
-        string[] names = { "Harita Görevleri", "Günlük Görevler" };
-        for (int i = 0; i < 2; i++)
+        string[] names = { "Harita Görevleri", "Günlük Görevler", "Hikâye" };
+        for (int i = 0; i < 3; i++)
         {
-            bool daily = i == 1;
-            _tabs[i] = UiKit.Button(tabs, names[i], () => { _daily = daily; Refresh(); }, null, UiTheme.FontNormal, 76);
+            var s = (Sekme)i;
+            _tabs[i] = UiKit.Button(tabs, names[i], () => { _sekme = s; Refresh(); }, null, UiTheme.FontNormal, 76);
             _tabs[i].SizeFlagsHorizontal = SizeFlags.ExpandFill;
         }
         _summary = UiKit.Label(Body, "", UiTheme.FontSmall, UiTheme.TextDim);
@@ -60,14 +62,14 @@ public partial class QuestLogWindow : GameWindow
     /// Harita Görevleri sekmesiyle aç.
     public void OpenMap()
     {
-        _daily = false;
+        _sekme = Sekme.Harita;
         Open();
     }
 
     /// Günlük Görevler sekmesiyle aç.
     public void OpenDaily()
     {
-        _daily = true;
+        _sekme = Sekme.Gunluk;
         Open();
     }
 
@@ -75,8 +77,11 @@ public partial class QuestLogWindow : GameWindow
     {
         if (!Visible) return;
         var st = Client.Rewards;
+        if (_sekme == Sekme.Hikaye && GameDB.Hikaye == null) _sekme = Sekme.Harita;
+        _summary.Visible = _reset.Visible = true;
         ClearChildren(_list);
-        for (int i = 0; i < 2; i++) UiKit.SetButtonColor(_tabs[i], (i == 1) == _daily ? UiTheme.AccentDark : UiTheme.Button);
+        for (int i = 0; i < 3; i++) UiKit.SetButtonColor(_tabs[i], i == (int)_sekme ? UiTheme.AccentDark : UiTheme.Button);
+        _tabs[2].Visible = GameDB.Hikaye != null;   // eski sunucu
         if (st == null)
         {
             _summary.Text = "";
@@ -84,7 +89,12 @@ public partial class QuestLogWindow : GameWindow
             UiKit.Label(_list, "Yükleniyor...", UiTheme.FontSmall, UiTheme.TextDim);
             return;
         }
-        if (!_daily)
+        if (_sekme == Sekme.Hikaye)
+        {
+            RefreshStory(st);
+            return;
+        }
+        if (_sekme == Sekme.Harita)
         {
             RefreshMap(st);
             return;
@@ -216,6 +226,15 @@ public partial class QuestLogWindow : GameWindow
             first ??= q;
         }
         return first;
+    }
+
+    /// Hedefi haftalık programla çıkan dünya bossu mu (bölge bekçisinden farkı: hiçbir bölgede kendiliğinden doğmaz).
+    public static bool BossGorevi(MapQuestInfo q)
+    {
+        if (!q.Guardian) return false;
+        foreach (var m in GameDB.Maps)
+            foreach (var s in m.Spawns) if (s.MonsterId == q.MonsterId) return false;
+        return true;
     }
 
     static string MapName(int id)
@@ -468,7 +487,9 @@ public partial class QuestTracker : PanelContainer
         {
             _yuru = () => Y()?.GoreveGit(bekci);
             _yuruId = bekci.Id;
-            return ("Bölge bekçisi", $"{bekci.Name}: belirsiz saatte çıkar", -1);
+            return QuestLogWindow.BossGorevi(bekci)
+                ? ("Dünya bossu", $"{GameDB.Monster(bekci.MonsterId)?.Name}: çıkınca duyurulur", -1)
+                : ("Bölge bekçisi", $"{bekci.Name}: belirsiz saatte çıkar", -1);
         }
         return sonra == null ? ("", "", -1) : ("Sıradaki görev", $"{sonra.Name}: {sonra.MinLevel}. seviyede açılır", -1);
     }

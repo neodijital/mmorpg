@@ -426,7 +426,7 @@ public partial class HudScreen : UiScreen
         // Oyuncu kaydı ya da skill bölümünü kendi yerleştirdiyse (EkranDuzeni.cs) daraltma ona göre anlamsız.
         if (_gKayit.Ozel || _gBeceri.Ozel) { CombatLog.OffsetRight = CombatLog.OffsetLeft + LogW; return; }
         float bos = _modeSwitch.GetGlobalRect().Position.X - GetGlobalRect().Position.X - 12 - CombatLog.OffsetLeft;
-        CombatLog.OffsetRight = CombatLog.OffsetLeft + Mathf.Clamp(bos, 240, LogW);
+        Konusma.OffsetRight = CombatLog.OffsetRight = CombatLog.OffsetLeft + Mathf.Clamp(bos, 240, LogW);
     }
 
     // Sol üst oyuncu kutusu ve sol alt sohbet / dövüş kaydı ölçüleri.

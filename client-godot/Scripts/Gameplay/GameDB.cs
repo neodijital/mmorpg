@@ -40,6 +40,17 @@ public static class GameDB
         }
     }
 
+    /// Oyunun hikâyesi (hikaye.yaml, 0.250.0+ sunucu); eski sunucuda null.
+    public static Story Hikaye => Data?.Story;
+
+    /// Hikâyede konuşan kişi; yoksa null.
+    public static StoryPerson Kisi(string id)
+    {
+        if (Hikaye is { } h)
+            foreach (var k in h.People) if (k.Id == id) return k;
+        return null;
+    }
+
     static void Rebuild(GameData d)
     {
         _src = d;

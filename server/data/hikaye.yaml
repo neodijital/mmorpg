@@ -1,0 +1,475 @@
+# Oyunun hikâyesi (25.12.2026). Yalnız YAZI: burada ödül, seviye ya da kural yok. Eski istemciler bunu yok sayar.
+# Bir satırı değiştirmek için oyunu yeniden derlemek gerekmez; sunucu yeniden açılınca telefonlar yeni yazıyı alır.
+#
+# ---------------- Dünyanın aslı (yazarken buna uy) ----------------
+# - Yüz yıl önce Kül Ejderi diyarları yaktı. İnsanların imparatoru Aurelian ile elflerin kraliçesi Sylvara onu birlikte
+#   Kül Dağları'nın altına, Güneş Mührü'nün ardına kapattı. Mührü Usta Daidalos döktü (demirci Hephaistos'un dedesi).
+# - Mührün başında biri beklemeliydi ve orada Ejder'in fısıltısı (Kor) hiç susmaz. Aurelian tahtını bırakıp bu nöbeti
+#   aldı, kimseye söylemedi. İnsanlar "elfler onu kaçırdı", elfler "insan imparator kaçtı" dedi. Savaş Ovası bundan doğdu.
+# - Sylvara onu aramaya çıktı, o da dönmedi. Bataklık'taki Sis Cadısı odur.
+# - Yüz yılın sonunda fısıltı Aurelian'ı yendi: Mührü kendi eliyle kırdı. Aklı başındaki son anda sekiz parçayı Ejder'den
+#   uzağa, sekiz ele dağıttı. Ama Kor parçayı tutanı da ele geçirir: sekiz bölge bekçisi böyle doğdu.
+# - Dağın tepesindeki Kor Bekçisi, Aurelian'ın ta kendisidir. (Oyuncu bunu 8. bölümün sonunda öğrenir; daha önce söyleme.)
+# - Kor tuttuğunu bırakmaz: yenilen bekçi, hayvan ve ölü geri döner. Canavarların yeniden doğmasının nedeni budur.
+# - Oyuncu Aurelia'ya yeni gelmiştir, fısıltıyı duymamıştır; bu yüzden Kâhya Theodora ona güvenir ve Haberci Taşı'nı verir
+#   (geçit taşının kırığı: Theodora ile bölge tüccarları oyuncuyla onun üzerinden konuşur).
+#
+# ---------------- Yazım kuralları ----------------
+# - Bir söz en çok 170 harf (telefonda üç satır). Kısa, konuşur gibi, sen diliyle. Kim konuşuyorsa kendi huyuyla konuşur.
+# - Bölümler farklı sırayla bitebilir (bekçi belirsiz saatte çıkar): bir bölümün yazısı öbür bölümün bittiğini varsaymasın.
+# - {ad}: oyuncunun adı. {irk}: "insan" ya da "elf".
+
+# Konuşanlar. ad yazılmazsa şehir NPC'sinin (genel.yaml) ya da canavarın adı kullanılır. resim: istemcideki
+# client-godot/Arayuz/kisiler/<resim>.png (yazılmazsa kod). anlatici: resimsiz, italik.
+kisiler:
+  anlatici: { ad: "" }
+  kahya: { unvan: "Kâhya" }
+  demirci: { unvan: "Demirci" }
+  hazinedar: { unvan: "Hazinedar" }
+  bankaci: { unvan: "Bankacı" }
+  tuccar: { unvan: "Tüccar" }
+  tellal: { unvan: "Tellal" }
+  pvp_tuccar: { unvan: "Eski asker" }
+  silvanus: { ad: "Silvanus", unvan: "Ormanın tüccarı" }
+  charon: { ad: "Charon", unvan: "Bataklığın kayıkçısı" }
+  ptolemaios: { ad: "Ptolemaios", unvan: "Haritacı" }
+  vulcanus: { ad: "Vulcanus", unvan: "Eski ocakçı" }
+  haydut_reisi: { unvan: "Birinci parçanın bekçisi" }
+  goblin_krali: { unvan: "İkinci parçanın bekçisi" }
+  sis_cadisi: { unvan: "Üçüncü parçanın bekçisi" }
+  sylvara: { ad: "Sylvara", unvan: "Elflerin kraliçesi", resim: sis_cadisi }
+  ork_savas_beyi: { unvan: "Dördüncü parçanın bekçisi" }
+  lanetli_ustabasi: { unvan: "Beşinci parçanın bekçisi" }
+  kor_lordu: { unvan: "Altıncı parçanın bekçisi" }
+  kor_bekcisi: { unvan: "Sekizinci parçanın bekçisi" }
+  aurelian: { ad: "Aurelian", unvan: "Diyarların imparatoru" }
+  kul_ejderi: { unvan: "Dağın altındaki" }
+
+# İlk girişte bir kez gösterilen resimli anlatım. resim: client-godot/Arayuz/hikaye/<resim>.jpg.
+# insan / elf: yalnız o ırkın oyuncusuna söylenen satır (yazi yerine).
+acilis:
+  - { resim: ejder, yazi: "Yüz yıl önce Kül Ejderi göğü kararttı. Diyarlar üç yaz güneş görmedi." }
+  - { resim: muhur, yazi: "İnsanların imparatoru Aurelian ile elflerin kraliçesi Sylvara, o güne dek kimsenin yapmadığını yaptı: yan yana savaştı. Ejder'i dağın altına, Güneş Mührü'nün ardına kapattılar." }
+  - { resim: taht,
+      insan: "Sonra bir gece Aurelian tahtından kalktı ve gitti. Elfler \"kaçtı\" dedi. Halkın buna hiç inanmadı. Taht yüz yıldır boş.",
+      elf: "Sonra bir gece Sylvara ormanından çıktı ve dönmedi. İnsanlar \"bize sırt çevirdi\" dedi. Halkın buna hiç inanmadı. Ağaçlar yüz yıldır onu bekliyor." }
+  - { resim: kul, yazi: "Bu yıl Güneş Mührü sekize bölündü. Dağ yine tütüyor. Hayvanlar kudurdu, ölüler kalktı. Herkes suçu öbür halkta arıyor." }
+  - { resim: aurelia, yazi: "İki halka da kapısı açık tek bir şehir kaldı: Aurelia. Bu sabah o kapıdan sen girdin." }
+
+# Sekiz parçanın hepsi toplanınca bir kez.
+son:
+  - { resim: muhur, yazi: "Sekiz parça Theodora'nın masasında yan yana durdu. Kimse dokunmadan birbirine kavuştu. Aurelia'da o gece bütün lambalar kendiliğinden yandı." }
+  - { resim: taht, yazi: "İnsanlar imparatorlarının kaçmadığını, elfler kraliçelerinin sırt çevirmediğini öğrendi. Kimi ağladı, kimi inanmadı. Yüz yıllık öfke bir gecede dinmez." }
+  - { resim: ejder, yazi: "Mühür tamam, ama Ejder artık uyanık. Haftada iki kez başını kaldırıyor. Her kalkışında birilerinin onu yeniden yatırması gerek." }
+  - { resim: aurelia, yazi: "Aurelian'ın nöbeti bitti. Şimdi nöbet diyarların. Ve senin, {ad}." }
+
+# Güneş Mührü'nün parçaları: hangi görev bitince alınır (sırası parçanın numarasıdır).
+parcalar: [cayirlar_haydut_reisi, orman_goblin_krali, bataklik_sis_cadisi, kanyon_ork_savas_beyi,
+           kul_etekler_lanetli_ustabasi, kul_karacam_kor_lordu, kul_iblis_lav_devi, kul_zirve_kor_bekcisi]
+
+# gorevler.yaml → harita_gorevleri'ndeki bölümler (kod aynı).
+#   baslik: bölümün hikâyedeki adı.  ozet: Hikâye sekmesinde bölümün altındaki bir iki cümle (bölüm açılınca görünür).
+#   giris: bölüm açılınca konuşulanlar.
+#   gorevler: <görev kodu>: o görev bitince söylenenler. Uzun sahneler (gitme görevi, bekçi) dokunarak geçilir, kesme
+#     görevinin sözü ise oyunu durdurmadan birkaç saniye görünüp gider.
+bolumler:
+  aurelia:
+    baslik: "Kapısı Açık Şehir"
+    ozet: "Aurelia, iki halkın hâlâ aynı çeşmeden su içtiği tek yer. Kâhya Theodora, imparatorun boş evinin lambasını her gece yakıyor."
+    gorevler:
+      aurelia_kahya:
+        - { kim: kahya, soz: "Hoş geldin {ad}. Ben Theodora. Bu evin sahibi yüz yıl önce çıktı, ben de lambasını yakıyorum. Büyükannem de yakardı." }
+        - { kim: kahya, soz: "Kor'un fısıltısını duymamış birini arıyordum. Yüzüne baktım, sen duymamışsın. Bu iyi." }
+        - { kim: kahya, soz: "Al, bu bir Haberci Taşı. Geçit taşından kopmuş bir parça. Nerede olursan ol sesim sana ulaşır. Şimdi şehri tanı, önce demirciye git." }
+      aurelia_demirci:
+        - { kim: demirci, soz: "Kılıcını tutuşuna bakılırsa seni Theodora yolladı. Getir, keskinleştirelim. Ama uyarayım: her demir her çekici kaldırmaz." }
+        - { kim: demirci, soz: "Güneş Mührü'nü dedem dökmüştü. Şimdi herkes \"demek kötü dökmüş\" diyor. Dedem ömründe kötü iş çıkarmadı." }
+      aurelia_hazinedar:
+        - { kim: hazinedar, soz: "Yaklaş, ama bir şeye dokunma. Kutularını bana getir, kilitlerin dilinden anlarım." }
+        - { kim: hazinedar, soz: "Son günlerde tuhaf altınlar geliyor. Gece de sıcak duruyorlar. Altını severim, ama bunlar beni sevmiyor." }
+      aurelia_bankaci:
+        - { kim: bankaci, soz: "Crassus Bankası, diyarların en güvenli kasası. Üç kişilik gelsen de aynı kasa açılır: hesabındaki bütün karakterler ortaktır." }
+        - { kim: bankaci, soz: "Dağ tütüyor diye herkes parasını çekiyor. Akılsızlık. Dünya batarsa parayla ne yapacaklar?" }
+      aurelia_agora:
+        - { kim: tellal, soz: "Duyduk duymadık demeyin! Aurelia'da yeni bir yüz var! Kılıcı ufak, yolu uzun!" }
+        - { kim: tellal, soz: "Alınma, işim bu. Burası Agora Meydanı. İnsan elfe, elf insana ancak burada mal satar. Bir de burada kavga etmezler." }
+      aurelia_tuccar:
+        - { kim: tuccar, soz: "Hermes'in ayağı çabuktur, haberi de. Al şu keseyi, borç değil yatırım. Ölen müşteri iksir almaz." }
+        - { kim: tuccar, soz: "Yollar haydut dolu. Üstelik haydutların cebi de dolu. Eskiden çorbaya muhtaçtılar, şimdi altınla ödüyorlar." }
+      aurelia_gecit:
+        - { kim: anlatici, soz: "Taş avucunun altında ısındı. Cebindeki Haberci Taşı aynı anda titredi." }
+        - { kim: kahya, soz: "Duyuyor musun? Güzel. Bu taşları Sylvara'nın büyücüleri dikti. İki halkın birlikte yaptığı şeylerden ayakta kalanı." }
+        - { kim: kahya, soz: "Surların dışında hayvanlar bile huysuz. Çıkıp bak, ne gördüğünü bana anlat." }
+
+  cayirlar:
+    baslik: "1. Bölüm · Kor Altını"
+    ozet: "Haydutların eline geceleri bile soğumayan altınlar geçti. Reisleri parlak bir kırık taşıyor ve onu kimseye göstermiyor."
+    giris:
+      - { kim: kahya, soz: "Tarlalar eşilmiş, sürüler kaçmış. Hepsi aynı gece başladı, Mühür'ün kırıldığı gece." }
+      - { kim: kahya, soz: "Mühür sekiz parça oldu. Biri bu ovada bir yerde. Onu bulana kadar kimse rahat uyuyamaz." }
+    gorevler:
+      cayirlar_cayir_tavsani:
+        - { kim: kahya, soz: "Tavşanlar bile insanın üstüne bakıyor, değil mi? Eskiden avucumdan yerlerdi." }
+      cayirlar_yaban_domuzu:
+        - { kim: tellal, soz: "Tarla sahipleri adını sordu, ben de söyledim! Bu akşam üç sofrada senin için tabak var." }
+      cayirlar_sinsi_tilki:
+        - { kim: kahya, soz: "Tilki kaçar, saldırmaz. Bunlar saldırdı. Gözlerinin içinde küçük bir kızıllık gördün mü? İşte o Kor." }
+      cayirlar_boz_kurt:
+        - { kim: kahya, soz: "Kurtlar surlara kadar iniyor, çünkü arkalarında daha kötü bir şey var. Hayvan dediğin boşuna yuvasını bırakmaz." }
+      cayirlar_haydut_ciragi:
+        - { kim: hazinedar, soz: "Üstlerinden çıkan altını getirdiler. Yine o sıcak altın. Haydut soyarak kazanmaz bunu, biri onlara ödüyor." }
+      cayirlar_dev_orumcek:
+        - { kim: tuccar, soz: "Ağların içinde benim kayıp postam varmış! Mektupları okumadım. Peki, birini okudum: haydutlar dağdan gelen birini bekliyormuş." }
+      cayirlar_boz_ayi:
+        - { kim: demirci, soz: "Ayı kış uykusunda olmalıydı. Kor uyutmuyor demek. Uykusuz kalan ayıyla da imparatorla da konuşulmaz." }
+      cayirlar_suru_lideri_kurt:
+        - { kim: kahya, soz: "Sürü lideri düştü, ötekiler bu gece surlardan uzak durur. Yarın yerine yenisi geçer. Kor tuttuğunu bırakmıyor." }
+        - { kim: kahya, soz: "Şimdi asıl işimiz haydutların reisi. Cebinde parlayan bir şey taşıyormuş. Ovanın kuzeydoğusunda görülüyor, saati belli olmuyor." }
+      cayirlar_haydut_reisi:
+        - { kim: haydut_reisi, soz: "Dur... Al, al onu! Aylardır uyuyamıyorum. Çalmadım ki ben, bana verdiler!" }
+        - { kim: haydut_reisi, soz: "Zırhlı bir adamdı, ağlıyordu. Avucuma bastırdı, \"dağdan uzak tut\" dedi. Bir de altın verdi. Ben de sormadım." }
+        - { kim: anlatici, soz: "Reisin avucundan güneş renginde bir kırık düştü. Güneş Mührü'nün birinci parçası." }
+        - { kim: kahya, soz: "Ağlayan zırhlı bir adam... Parçayı saklatmak isteyen, Ejder'e çalışmaz. Bunu bir yere yaz {ad}." }
+
+  orman:
+    baslik: "2. Bölüm · Taçlı Goblin"
+    ozet: "Fısıldayan Orman adını yapraklarından alırdı. Şimdi fısıldayan başka bir şey. Goblinler ilk kez bir krala boyun eğiyor."
+    giris:
+      - { kim: anlatici, soz: "Ormanda rüzgâr yok, ama yapraklar konuşuyor." }
+      - { kim: kahya, soz: "Burası Sylvara'nın ormanıydı. Elfler ağaçlara isim verirdi. Girişte Silvanus diye bir adam var, onu bul." }
+    gorevler:
+      orman_giris:
+        - { kim: kahya, soz: "Haberci Taşı burada biraz cızırdar. Ağaçlar araya giriyor, eskiden de söze karışırlardı." }
+      orman_tuccar:
+        - { kim: silvanus, soz: "Şşş. Alçak sesle. Ağaçlar dinliyor, ama artık dinledikleri yalnız biz değiliz." }
+        - { kim: silvanus, soz: "Goblinler krallık kurdu. Goblin! Üç goblin bir çorbayı paylaşamaz. Birinin başında parlayan bir taç varmış, hepsi onun önünde susuyor." }
+      orman_orman_goblini:
+        - { kim: silvanus, soz: "Yirmi goblini saydım, yirmi biri de kaçtı. Kaçan krala haber verir. Verdiği iyi, bizden korksun." }
+      orman_gulyabani:
+        - { kim: silvanus, soz: "O hortlaklar Aurelian'ın askerleriydi, Ejder savaşında burada öldüler. Yüz yıl rahat yattılar. Fısıltı onlara \"nöbetiniz bitmedi\" diyor." }
+      orman_zehirli_sarmasik:
+        - { kim: silvanus, soz: "Bu sarmaşığı elfler yaraya basardı. Kor köküne inince merhem zehre döndü. İnsana da böyle oluyor." }
+      orman_goblin_okcusu:
+        - { kim: silvanus, soz: "Okçuların oklarına bak: ucu düzgün dövülmüş. Goblin demir dövemez. Krala dağdan bir usta yardım etmiş." }
+      orman_kara_ayi:
+        - { kim: silvanus, soz: "Kara ayı bizim ormanın bekçisiydi, adıyla çağırınca gelirdi. Çağırdım. Gelmedi. İyi ettin, acısı dindi." }
+      orman_agac_ruhu:
+        - { kim: silvanus, soz: "Ağaç ruhları sana vurmadı, değil mi? Sen vurana dek beklediler. Bir parçaları hâlâ Sylvara'yı bekliyor." }
+      orman_dev_esekarisi:
+        - { kim: silvanus, soz: "Eşekarıları çiçekli açıklığa yuva yapmış. Sylvara orada otururdu. Yüz yıldır kimse çiçek koparmadı oradan." }
+      orman_goblin_samani:
+        - { kim: silvanus, soz: "Şamanlar ateşe bakıp bir kadının adını sayıklıyor: Sylvara. Kraliçe buradan geçmiş, güneye, bataklığa doğru." }
+      orman_yasli_agac_ruhu:
+        - { kim: anlatici, soz: "Yaşlı ağaç yıkılırken konuştu: \"Kraliçem dedi ki, onu bulup döneceğim. Kökümü saldım, bekledim.\"" }
+        - { kim: silvanus, soz: "Demek kaçmadı. Birini aramaya gitti. Bunu elflere söyle, insanlara da. Şimdi goblinin tacını al, ben ağacın başında biraz kalacağım." }
+      orman_goblin_krali:
+        - { kim: goblin_krali, soz: "Taç benim! Taktım, büyüdüm! Önceden adım Fıstık'tı, şimdi KRAL'ım!" }
+        - { kim: goblin_krali, soz: "Ağlayan demir adam verdi. \"Sakla\" dedi. Saklamadım, taktım. Parlıyordu... İçinden biri hep konuşuyordu..." }
+        - { kim: anlatici, soz: "Tacın ortasındaki taş güneş renginde bir kırıktı. Güneş Mührü'nün ikinci parçası." }
+        - { kim: silvanus, soz: "Zavallı Fıstık. Kor ona kocaman bir ses verdi, karşılığında da kendisini aldı. Parçayı tutarken sen de dikkat et." }
+
+  bataklik:
+    baslik: "3. Bölüm · Sisin İçindeki Kadın"
+    ozet: "Bataklığın sisi yüz yıl önce çöktü ve bir daha kalkmadı. İçinde bir kadın dolaşıyor, kime rastlasa aynı ismi soruyor."
+    giris:
+      - { kim: anlatici, soz: "Sis dizine kadar geliyor. Uzakta bir kadın sesi, aynı ismi tekrar tekrar soruyor." }
+      - { kim: kahya, soz: "Sesin gidip geliyor {ad}. Charon'dan ayrılma. Suratsızdır, ama kimseyi suda bırakmaz." }
+    gorevler:
+      bataklik_giris:
+        - { kim: kahya, soz: "Bu bataklık eskiden göldü. İki halkın gençleri burada yüzerdi. Büyükannem anlatırdı, inanmazdım." }
+      bataklik_tuccar:
+        - { kim: charon, soz: "Canlı müşteri. Nadir olur. İksir satarım, öğüt bedava: sis konuşursa cevap verme." }
+        - { kim: charon, soz: "Sisin içinde bir kadın var. \"Onu gördün mü?\" diye sorar. Kimi dediğini söylemez. Görmedim diyenler geri dönüyor, soranlar dönmüyor." }
+      bataklik_bataklik_kurbagasi:
+        - { kim: charon, soz: "Kurbağalar sustu. Gece uyuyabilirim. Uyumam, ama uyuyabilirim." }
+      bataklik_suluk_yigini:
+        - { kim: charon, soz: "Sülük kan emer, bu doğaldır. Bunlar korku da emiyor. Sende pek bulamamışlar." }
+      bataklik_kertenkele_adam:
+        - { kim: charon, soz: "Pullular bu suların asıl sahibi. Kadına taparlar. Yolu sana değil, ona giden herkese kapatıyorlar." }
+      bataklik_curuk_zombi:
+        - { kim: charon, soz: "Bunları ben taşımıştım karşıya, yüz yıl önce. Ejder savaşının ölüleri. Geri yürümüşler. Kayık parasını iade etmem." }
+      bataklik_kertenkele_savascisi:
+        - { kim: charon, soz: "Birinin boynunda elf kolyesi vardı, kraliyet işi. Kadın her sadık askerine bir tane veriyormuş. Hâlâ kraliçe gibi davranıyor." }
+      bataklik_bataklik_cadisi:
+        - { kim: charon, soz: "Cadılar onun nedimeleriydi, peşinden buraya kadar geldiler. Sis önce onları değiştirdi, sonra onu." }
+      bataklik_su_yilani:
+        - { kim: charon, soz: "Yılanların tuttuğu suda taş bir levha var. Üstünde insan ve elf yazısı yan yana: \"Burada barış yapıldı.\" Okunmuyor sayılır." }
+      bataklik_bataklik_trolu:
+        - { kim: charon, soz: "Trol sen vurmadan vurmaz. Bataklıktaki en terbiyeli millettir. Yine de iyi oldu, köprüyü tıkıyorlardı." }
+      bataklik_trol_sefi:
+        - { kim: charon, soz: "Şef düştü. Artık kadınla arana girecek kimse kalmadı. Bataklığın en güneyinde görülüyor, saatini sis bilir." }
+        - { kim: kahya, soz: "{ad}, o kadının kim olduğunu sanırım biliyorum. Umarım yanılıyorumdur." }
+      bataklik_sis_cadisi:
+        - { kim: sis_cadisi, soz: "Onu gördün mü? Dağa gitti. Bana söylemedi. Bana neden söylemedi?" }
+        - { kim: anlatici, soz: "Sis bir nefeslik açıldı. Cadının yüzünden yüz yıl silindi, geriye yorgun bir kraliçe kaldı." }
+        - { kim: sylvara, soz: "Aurelian nöbeti kendi aldı. Mührün başında biri kalmalıydı ve o ses orada hiç susmaz. Onu eve götürmeye geldim. Yolu bulamadım." }
+        - { kim: sylvara, soz: "Parçayı o getirdi bana. Zırhının içinde ağlıyordu, onu tanıyamadım. Al bunu. Sis kapanıyor... Onu gördün mü?" }
+        - { kim: kahya, soz: "Üçüncü parça. Demek ki Sylvara sırt çevirmedi, Aurelian da kaçmadı. Bunu şehirde nasıl anlatacağım, bilmiyorum." }
+
+  kanyon:
+    baslik: "4. Bölüm · Boş Tahtın Çağrısı"
+    ozet: "Orklar yüz yıldır ilk kez tek bir sancak altında. Savaş beyleri diyarların boş duran tahtına yürümeye hazırlanıyor."
+    giris:
+      - { kim: anlatici, soz: "Kanyonun duvarlarında davul sesi var. Yakından değil, her yerden geliyor." }
+      - { kim: kahya, soz: "Orklar sefere hazırlanıyor. Yolun başında bir haritacı var, Ptolemaios. Çok konuşur, ama boş konuşmaz." }
+    gorevler:
+      kanyon_giris:
+        - { kim: kahya, soz: "Burada gökyüzü geniş, saklanacak yer az. Yüksek kayalara dikkat et." }
+      kanyon_tuccar:
+        - { kim: ptolemaios, soz: "Bir ziyaretçi! Otur, haritama basma. Bu kanyonu on yıldır çiziyorum, bitiremiyorum. Orklar her sabah çadırları kaydırıyor." }
+        - { kim: ptolemaios, soz: "Kuzeye değil, doğuya bakıyorlar. Taht Vadisi'ne. Boş tahta ilk oturan hükümdar olur sanıyorlar. Hukuken tartışmalı, ama kılıçları var." }
+      kanyon_kanyon_akbabasi:
+        - { kim: ptolemaios, soz: "Akbabalar savaştan önce toplanır. Kuşlar strateji bilir. Bunu kitabıma yazacağım, seni de dipnota." }
+      kanyon_tas_dev:
+        - { kim: ptolemaios, soz: "Taş Devler'i Aurelian'ın ustaları oymuş, vadinin yoluna bekçi diye. Sen vurana kadar kıpırdamıyorlar. Emirleri hâlâ geçerli demek." }
+      kanyon_kum_akrebi:
+        - { kim: ptolemaios, soz: "Akrepler kumun altındaki sıcağı arar. Kumun altı niye sıcak? Dağın damarları buraya kadar uzanıyor da ondan. Bu kötü bir haber." }
+      kanyon_ork_savascisi:
+        - { kim: ptolemaios, soz: "Kalkanlarında yeni bir işaret var: kırık bir güneş. Orklar güneşi sevmez. Bu işareti birinin elindeki şeyden kopya etmişler." }
+      kanyon_ork_okcusu:
+        - { kim: ptolemaios, soz: "Bir okçunun çantasında harita buldum! Benim haritam! Üç yıl önce çalınmıştı. Üstüne not almışlar, bazıları doğru." }
+      kanyon_kum_solucani:
+        - { kim: ptolemaios, soz: "Solucanlar yaşlıdır, bu kanyonu onlar açtı. Ejder geldiğinde bile yüzeye çıkmamışlardı. Şimdi çıkıyorlar." }
+      kanyon_ork_buyucusu:
+        - { kim: ptolemaios, soz: "Büyücüleri sefer gününü kemikten okuyormuş. Kemikler \"bugün\" demiş, her gün \"bugün\" demiş. Kemik okuyan da sabırsız." }
+      kanyon_harpi:
+        - { kim: ptolemaios, soz: "Harpiler savaş beyinin gözcüsüydü. Artık vadiyi göremiyor. On yılın en güzel sabahı, teşekkür ederim." }
+      kanyon_dev_akrep:
+        - { kim: ptolemaios, soz: "Dev Akrep'i kampın kapısına bağlamışlardı. Kapı açık. Savaş Beyi en güneydeki kampta görülüyor, çıktığı saat belli değil." }
+      kanyon_ork_savas_beyi:
+        - { kim: ork_savas_beyi, soz: "Halkım kum yer, taş yer! O vadide su var, çimen var, boş bir taht var! Oturan yoksa niye bizim olmasın?" }
+        - { kim: ork_savas_beyi, soz: "Parçayı veren adam tahttan kalkandı. Bildim onu, dedemin anlattığı yüz. \"Oturma oraya\" dedi. \"Orası bekler\" dedi." }
+        - { kim: anlatici, soz: "Sancağın tepesinde güneş renginde bir kırık parlıyordu. Güneş Mührü'nün dördüncü parçası." }
+        - { kim: kahya, soz: "Tahttan kalkan adam mı? O hâlde Aurelian yaşıyor. {ad}, lambayı boşuna yakmamışım." }
+
+  kul_etekler:
+    baslik: "5. Bölüm · Sönmeyen Ocak"
+    ozet: "Güneş Mührü bu dağın ocağında döküldü. Ustası hâlâ örsünün başında: ölü, uykusuz ve kırığı onarmaya çalışıyor."
+    giris:
+      - { kim: anlatici, soz: "Kar gibi yağan şey kar değil, kül." }
+      - { kim: demirci, soz: "{ad}, taşı Theodora'dan ödünç aldım. Dedem Daidalos bu dağda kaldı. Onu görürsen... Ne diyeceğimi bilmiyorum. Bana haber ver." }
+    gorevler:
+      kul_etekler_giris:
+        - { kim: kahya, soz: "Fısıltının kaynağına geldin. Tatlı tatlı konuşur, sana istediğini söyler. Aklında dursun: hiçbiri doğru değil." }
+      kul_etekler_tuccar:
+        - { kim: vulcanus, soz: "Ateşe yaklaş, bu benim ateşim, ötekine benzemez. Kırk yıl ocakçılık ettim bu dağda. Mühür çatlayınca herkes kaçtı, ben ocağımı bırakamadım." }
+        - { kim: vulcanus, soz: "Yukarıda dört kuşak var: Etekler, Kara Cam, İblis Kapısı, Zirve. Her kuşakta bir parça parlıyor geceleri. Buradan görüyorum." }
+      kul_etekler_kul_kurdu:
+        - { kim: vulcanus, soz: "Bu kurtlar yanmış da ölmemiş. Kor'un hediyesi böyledir: canını almaz, sana bırakır, sen istemezsin." }
+      kul_etekler_ates_semenderi:
+        - { kim: vulcanus, soz: "Semender ateşte doğar, bunların suçu yok. Ama lav kabardıkça aşağı iniyorlar. Lav da Ejder kıpırdadıkça kabarıyor." }
+      kul_etekler_kukurt_bocegi:
+        - { kim: vulcanus, soz: "Böcek nereye üşüşürse yer orada incedir. Haritama üç yeni çatlak çizdim. Dün bir tanıydı." }
+      kul_etekler_komur_golemi:
+        - { kim: vulcanus, soz: "Golemleri ocağa kömür taşısın diye yapmıştık. Hâlâ taşıyorlar. Kimse onlara iş bitti demedi." }
+      kul_etekler_kul_yarasasi:
+        - { kim: vulcanus, soz: "Yarasalar sese uçar. Hepsi aynı yöne uçuyordu: örsün başına. Orada biri çekiç vuruyor, geceleri duyuyorum." }
+      kul_etekler_ocak_hortlagi:
+        - { kim: vulcanus, soz: "O hortlaklar çırak arkadaşlarımdı. Birinin elinde bizim ocağın maşası vardı. Teşekkür ederim. Ağır iş yaptın, benim yerime." }
+      kul_etekler_yasli_semender:
+        - { kim: vulcanus, soz: "Yaşlı Semender ocağın ağzında yatardı. Yol açıldı. Ustabaşı, eski ocağın başında, saati belli değil. Dikkat et, eli hâlâ ağırdır." }
+      kul_etekler_lanetli_ustabasi:
+        - { kim: lanetli_ustabasi, soz: "Çekiç... çekici ver. Bir vuruş daha. Sekiz parça, yedisi yok. Bir vuruş daha, tamam olacak." }
+        - { kim: lanetli_ustabasi, soz: "Döküm sağlamdı! Bak kırığa, bak! Bu dışarıdan vurulmamış. İçeriden, nöbetçinin durduğu yerden vurulmuş." }
+        - { kim: anlatici, soz: "Usta parçayı örsün üstüne bıraktı ve ilk kez ellerini indirdi. Güneş Mührü'nün beşinci parçası." }
+        - { kim: demirci, soz: "Demek döküm sağlamdı. Yüz yıldır soframızda bunun lafı edilirdi. Sağ ol {ad}. Bugün dükkânı erken kapatacağım." }
+
+  savas_ovasi:
+    baslik: "Ara Bölüm · Yüz Yıllık Kavga"
+    ozet: "İnsanlar ve elfler bu ovada yüz yıldır aynı soru için dövüşüyor: Mührü kim bozdu? İkisi de cevabı bildiğini sanıyor."
+    giris:
+      - { kim: pvp_tuccar, soz: "Taşı bana da ödünç verdiler. Ovaya geldin demek. Orada her {irk} birinin intikamını alır, ama kimse kimin olduğunu hatırlamaz." }
+    gorevler:
+      savas_ovasi_giris:
+        - { kim: pvp_tuccar, soz: "Ben de gençken burada dövüştüm. Sağ kaldım, haklı çıkamadım. Savaş puanlarını bana getir, karşılığında işe yarar bir şey veririm." }
+        - { kim: kahya, soz: "Ares'e kulak ver, ama her dediğine değil. Bu kavganın gerçek sebebi ovada değil, dağın tepesinde." }
+
+  kul_karacam:
+    baslik: "6. Bölüm · Kapının Komutanı"
+    ozet: "Ejder'in ilk nefesi bu sırtları cama çevirdi. İmparatorluk muhafızları camın içinde hâlâ nöbette, başlarında da komutanları."
+    giris:
+      - { kim: vulcanus, soz: "Burası Ejder'in ilk nefes verdiği yer. Taş eriyip cama döndü. Camın içine bakma, bakan kendini görmüyor." }
+      - { kim: kahya, soz: "Aurelian'ın en güvendiği adam Komutan Valerius da onunla birlikte kaybolmuştu. Onun izini burada bulabilirsin." }
+    gorevler:
+      kul_karacam_lav_golemi:
+        - { kim: vulcanus, soz: "Golemin göğsünde imparatorluk damgası vardı. Bunları Ejder yapmadı, biz yaptık. O yalnız yakmayı öğretti." }
+      kul_karacam_kara_cam_akrebi:
+        - { kim: vulcanus, soz: "Akrebin kabuğunda bir askerin miğferini gördüm, camın içinde donmuş. Yüz yıldır ona bakıyormuş gibi duruyordu." }
+      kul_karacam_cehennem_tazisi:
+        - { kim: vulcanus, soz: "Bu tazılar muhafızların av köpekleriydi. Sahiplerini aramaya devam ediyorlar. Köpek dediğin böyledir işte." }
+      kul_karacam_ates_elementali:
+        - { kim: vulcanus, soz: "Bunlar Ejder'in düşüncesi. O uykusunda ne kursa burada alev alıyor. Demek uykusu iyice hafiflemiş." }
+      kul_karacam_kul_cadisi:
+        - { kim: vulcanus, soz: "Cadılar küle bakıp yarını okuyor. Sana ne dediler? Bana kırk yıldır \"yarın öleceksin\" diyorlar." }
+      kul_karacam_magma_solucani:
+        - { kim: vulcanus, soz: "Solucanın açtığı tünelden baktım: aşağısı aydınlık. Dağın altı aydınlık olmamalı, {ad}." }
+      kul_karacam_kara_cam_muhafiz:
+        - { kim: anlatici, soz: "Muhafız dizinin üstüne çöktü, selam verdi ve cama döndü." }
+        - { kim: vulcanus, soz: "Sana selam mı verdi? Üstündeki parçaları tanımış olmalı. Komutanı sırtın ortasında görülüyor, saati belli değil. Onunla konuşmayı dene." }
+      kul_karacam_kor_lordu:
+        - { kim: kor_lordu, soz: "Dur! Kapıyı imparatorun emriyle tutuyorum. Yüz yıl oldu, nöbet değişmedi. Neden kimse gelmedi?" }
+        - { kim: kor_lordu, soz: "Onu durduramadım. Zirveden indi, elinde sekiz kırık vardı. \"Valerius,\" dedi, \"ne yaptım ben?\" Sonra geri çıktı." }
+        - { kim: anlatici, soz: "Komutan miğferini çıkardı ve parçayı avucuna bıraktı. Güneş Mührü'nün altıncı parçası." }
+        - { kim: kahya, soz: "Zirveden inen, sonra geri çıkan... Hayır. Sormayacağım, sen de söyleme. Önce kendi gözünle gör." }
+
+  kul_iblis:
+    baslik: "7. Bölüm · Dağın Kalbi"
+    ozet: "İblis Kapısı, Mührün altındaki karanlığa açılıyordu. Kapı artık aralık. Yedinci parça dağın kendi kalbine saplanmış."
+    giris:
+      - { kim: anlatici, soz: "Kapının önünde ses yok. Fısıltı burada susuyor, çünkü artık bağırmasına gerek kalmadı." }
+      - { kim: kul_ejderi, soz: "{ad}. Adını biliyorum. Yorulmuşsun. Parçaları bırak, eve dön. Kimse seni ayıplamaz." }
+      - { kim: kahya, soz: "Duydum. O sana seslendi. Cevap verme, bana bak. Buradayım, lamba yanıyor." }
+    gorevler:
+      kul_iblis_karabasan:
+        - { kim: vulcanus, soz: "İblisler Ejder'in çocukları değil, konukları. Mühür kapalıyken onlar da öbür tarafta kalıyordu." }
+      kul_iblis_iblis_okcusu:
+        - { kim: vulcanus, soz: "Okları demirden değil, kemikten. Kimin kemiği diye sorma. Ben sordum, pişman oldum." }
+      kul_iblis_alev_cini:
+        - { kim: vulcanus, soz: "Cinlere üç dilek sormadın değil mi? İyi. Bunların üçü de yangın çıkıyor." }
+      kul_iblis_kanatli_iblis:
+        - { kim: tellal, soz: "Aurelia'dan sesleniyorum! Bugün göğümüzde bir kanatlı bile görülmedi! Çocuklar damlara çıktı, haberin olsun!" }
+      kul_iblis_kul_devi:
+        - { kim: vulcanus, soz: "Kül Devi, Ejder'in yaktığı şehirlerin külünden yoğrulmuş. Birinin avucunda bir kapı kolu vardı. Aldım, sakladım." }
+      kul_iblis_iblis_komutani:
+        - { kim: vulcanus, soz: "Komutanları düşünce kapı bir karış kapandı. Bir karış! Ama yer hâlâ sallanıyor. Dağın kalbi yürüyor, {ad}. Belirsiz saatlerde." }
+      kul_iblis_lav_devi:
+        - { kim: anlatici, soz: "Dev yıkıldı, göğsü çatladı. İçinden güneş renginde bir ışık vurdu. Güneş Mührü'nün yedinci parçası, dağın kalbine saplanmıştı." }
+        - { kim: vulcanus, soz: "Bunu ona kimse vermedi. Biri kendi eliyle dağa sapladı, dağ Ejder'i tutsun diye. İşe de yaramış, bir süre." }
+        - { kim: kul_ejderi, soz: "Yedi. Bir tane kaldı. Onu sana o vermez. O beni sever artık. Yüz yıl yalnız benimle konuştu." }
+
+  kul_zirve:
+    baslik: "8. Bölüm · Son Nöbet"
+    ozet: "Zirvede tek bir nöbetçi kaldı. Son parça onda ve onu kimseye vermeye niyeti yok."
+    giris:
+      - { kim: vulcanus, soz: "Benim yolum burada bitiyor. Yukarıya ocakçı çıkmaz. Ateşimi yanık bırakacağım, dönerken görürsün." }
+      - { kim: kahya, soz: "Yukarıda kim olduğunu ikimiz de biliyoruz galiba. Ona söyle... Hayır, bir şey söyleme. Önce dinle." }
+    gorevler:
+      kul_zirve_ejder_yavrusu:
+        - { kim: vulcanus, soz: "Yavrular var demek Ejder boş durmamış. Bunlar bir büyürse sekiz mühür de yetmez." }
+      kul_zirve_kor_sovalyesi:
+        - { kim: vulcanus, soz: "Şövalyelerin yemini şuymuş: \"O kalkana kadar oturmayız.\" Yüz yıl ayakta durmuşlar. Şimdi oturabilirler." }
+      kul_zirve_ruh_yakan:
+        - { kim: kahya, soz: "Ruh Yakanlar unutturur, derler. Bana adını söyle. Güzel. Annenin adını da söyle. Tamam, sendesin, devam et." }
+      kul_zirve_alev_kartali:
+        - { kim: vulcanus, soz: "Kartallar imparatorluğun haber kuşuydu. Birinin ayağında hâlâ bir mektup bağlıydı. \"Theodora ailesine\" yazıyor. Açmadım." }
+        - { kim: kahya, soz: "Bana mı? Hayır, büyükanneme. Okuma. Sen dön, birlikte okuyalım." }
+      kul_zirve_volkan_devi:
+        - { kim: vulcanus, soz: "Volkan Devi düştükçe dağ bir oh çekiyor. Buradan bile duydum. Kırk yıldır ilk kez." }
+      kul_zirve_kor_generali:
+        - { kim: anlatici, soz: "General kılıcını toprağa sapladı. \"İçeride,\" dedi. \"Nazik ol. Bazı günler kim olduğunu hatırlıyor.\"" }
+      kul_zirve_kor_bekcisi:
+        - { kim: kor_bekcisi, soz: "Kim var orada? Nöbet değişimi mi? Sesler öyle söylemişti: \"Kır mührü, evine dönersin.\" Kırdım. Ev nerede?" }
+        - { kim: anlatici, soz: "Zırhın içindeki kor bir an soldu. Altından yaşlı, yorgun bir adamın yüzü çıktı." }
+        - { kim: aurelian, soz: "Ben kırdım. Yüz yıl dayandım, bir gece dayanamadım. Aklım yerindeyken parçaları uzağa taşıdım. Hepsini yaktım mı? Hepsini mi yaktım?" }
+        - { kim: aurelian, soz: "Sylvara'ya söyle, ona anlatmalıydım. Evdeki kâhyaya da söyle, lambayı söndürsün. Ben dönmeyeceğim." }
+        - { kim: anlatici, soz: "İmparator son parçayı uzattı, sonra yerine geri döndü ve kapıya bakıp durdu. Güneş Mührü'nün sekizinci parçası." }
+        - { kim: kahya, soz: "Duydum. Hepsini duydum. Hayır, söndürmeyeceğim. Biri dağda nöbetteyse evde ışık yanar." }
+
+  eski_devler:
+    baslik: "Son Bölüm · Eski Devler"
+    ozet: "Ejder'den önce de bu diyarların devleri vardı. Kor şimdi onları da uyandırıyor. Hepsinin ardında Ejder'in kendisi bekliyor."
+    giris:
+      - { kim: tellal, soz: "Dikkat, dikkat! Ormanda demir nal sesi var! Bir dev uyanınca bütün diyara ben duyuracağım, kulağın bende olsun!" }
+      - { kim: kahya, soz: "Bunlar tek başına devrilmez. Cassius duyurunca yanına dostlarını al. Acelesi yok, onlar yüzyıllardır burada." }
+    gorevler:
+      dev_demir_aygir:
+        - { kim: silvanus, soz: "Demir Aygır'ı Daidalos yapmış, Aurelian'ın atıymış. Sahibi dönmeyince ormana kaçmış. Hâlâ yelesini taratacak birini arıyor." }
+      dev_yilan_kralicesi:
+        - { kim: charon, soz: "Yılan Kraliçesi, Sylvara'dan önce buranın kraliçesiydi. İkisi yüz yıldır konuşmuyor. Aralarında kaldım." }
+      dev_kiklop:
+        - { kim: ptolemaios, soz: "Kiklop'un gözü bütün kanyonu görür. Ondan haritamın eksik köşesini sordum. Bana kaya attı. Kaya tam o köşeye düştü, bitirdim!" }
+      dev_kolos:
+        - { kim: vulcanus, soz: "Kolos'un içinde yüzlerce muhafız var, camda kaynaşmış, tek adım atıyorlar. Her devrildiğinde birkaçı kurtuluyor." }
+      dev_titan:
+        - { kim: vulcanus, soz: "Lav Titanı dağdan da yaşlı. Ejder onu buraya yatağını ısıtsın diye çağırmış derler. Şimdi yatak soğudu." }
+      dev_kul_ejderi:
+        - { kim: kul_ejderi, soz: "Bu kez uyurum, {ad}. Yüz yıl nedir ki? Sen yaşlanırsın. Biri fısıltımı duyar. Hep biri duyar." }
+        - { kim: kahya, soz: "Biri duyarsa biri de lamba yakar. Yemeğin sıcak {ad}. Eve gel." }
+
+# Yükleme ekranında haritaya özel satırlar (ipuçlarıyla sırayla çıkar). Anahtar: haritalar.yaml'daki kod.
+haritalar:
+  cayirlar:
+    - "Aurelia adını imparator Aurelian'dan alır. Kapısı yüz yıldır iki halka da açık."
+    - "Kâhya Theodora her gece imparatorun evinin lambasını yakar. Büyükannesi de yakardı."
+    - "Haydutların altını gece bile sıcak duruyor. Hazinedar Midas onları ayrı sandıkta saklıyor."
+  orman:
+    - "Elfler bu ormanda her ağaca bir ad verirdi. En yaşlısı hâlâ kraliçesini bekliyor."
+    - "Goblin Kralı'nın önceki adı Fıstık'tı. Bunu yüzüne söyleyen olmadı."
+    - "Demir Aygır'ın nal sesi duyulursa tellal bütün diyara haber verir."
+  bataklik:
+    - "Sis konuşursa cevap verme. Charon'un bedava verdiği tek öğüt budur."
+    - "Bataklık eskiden bir göldü. İnsanlarla elfler barışı onun kıyısında yaptı."
+    - "Troller sen vurmadan vurmaz. Bataklığın en terbiyeli halkı sayılırlar."
+  kanyon:
+    - "Taş Devler'i Aurelian'ın ustaları oydu. Emirleri hâlâ geçerli: vurulmadıkça kıpırdamazlar."
+    - "Ptolemaios kanyonun haritasını on yıldır bitiremiyor. Orklar çadırlarını her sabah kaydırıyor."
+    - "Orkların sancağındaki kırık güneş, gerçek bir parçadan kopya edildi."
+  kul:
+    - "Kül Dağları dört kuşaktır: Etekler, Kara Cam, İblis Kapısı ve Zirve."
+    - "Dağdaki fısıltı sana duymak istediğini söyler. Hiçbiri doğru değildir."
+    - "Güneş Mührü bu dağın ocağında döküldü. Ustası Daidalos bir daha eve dönmedi."
+    - "Kül Ejderi haftada iki kez başını kaldırır. O gün yalnız gelme."
+  savas_ovasi:
+    - "İnsanlar ve elfler burada yüz yıldır aynı soru için dövüşüyor: Mührü kim bozdu?"
+    - "Ares gençliğinde bu ovada savaştı. Sağ kaldığını söyler, haklı çıktığını söylemez."
+  er_meydani:
+    - "Aurelian'ın askerleri burada yetişti. Meydan şimdi cesareti olan herkese açık."
+  war_camp:
+    - "Üç bayrak, iki halk, kırk beş dakika. Sınır her hafta yeniden çizilir."
+  jungle:
+    - "Yıkık Tapınak, Ejder'den önceki bir halkın. Kabile orayı koruduğunu söylüyor, neyden koruduğunu söylemiyor."
+  duello_arena:
+    - "Arenada herkesin gücü eşittir. Geriye yalnız elinin çabukluğu kalır."
+  taht_vadisi:
+    - "Aurelian'ın tahtı yüz yıldır boş. Klanlar pazar akşamları onun için savaşır."
+    - "Tahtta oturan kale sahibidir, imparator değil. O unvan hâlâ dağda nöbette."
+
+# Oyuncu yanından geçerken NPC'nin başının üstünde çıkan kısa söz (en çok 70 harf). parca: en az bu kadar Mühür parçası
+# toplayan oyuncuya söylenir (yazılmazsa 0). Oyuncuya uyan en yüksek parçalı satırlardan biri seçilir.
+selamlar:
+  kahya:
+    - { soz: "Lamba yanıyor, girebilirsin." }
+    - { soz: "Yemek yedin mi? Önce ye, sonra kurtarırsın dünyayı." }
+    - { parca: 1, soz: "Parçayı masama koydum. Geceleri hafifçe parlıyor." }
+    - { parca: 3, soz: "Sylvara'yı düşünüyorum. Yüz yıl sisin içinde..." }
+    - { parca: 5, soz: "Beşi yan yana durunca birbirine doğru kayıyorlar." }
+    - { parca: 8, soz: "Lamba hâlâ yanıyor. Hep yanacak." }
+  demirci:
+    - { soz: "Demir yalan söylemez, {ad}." }
+    - { soz: "Kılıcını bilemeden dağa çıkma." }
+    - { parca: 5, soz: "Dedemin dökümü sağlammış. Duydun, değil mi?" }
+  hazinedar:
+    - { soz: "Dokunma. Bakabilirsin." }
+    - { soz: "Bir kutu daha mı? Kalbim dayanmaz." }
+    - { parca: 1, soz: "Sıcak altınlar soğudu. Artık onları da seviyorum." }
+  bankaci:
+    - { soz: "Kasam sağlamdır. Dağ kadar değil, daha fazla." }
+    - { parca: 4, soz: "Dünya kurtulursa faiz konuşuruz." }
+  tuccar:
+    - { soz: "Çabuk ol, üç şehirde daha işim var!" }
+    - { soz: "İksirsiz yola çıkan, yolda kalır." }
+    - { parca: 2, soz: "Adını iki pazarda duydum. İndirim yok yine de." }
+  tellal:
+    - { soz: "Duyduk duymadık demeyin!" }
+    - { parca: 1, soz: "{ad} geçiyor! Yol verin!" }
+    - { parca: 8, soz: "Mührü tamamlayan {ad} geçiyor! Şapkalar çıksın!" }
+  pvp_tuccar:
+    - { soz: "Kavga mı arıyorsun? Ovada bol." }
+    - { parca: 3, soz: "Demek kaçmamışlar. Yüz yıl boşuna mı dövüştük?" }
+    - { parca: 8, soz: "Kılıcımı duvara astım. Belki bu hafta indirmem." }
+  silvanus:
+    - { soz: "Yavaş bas. Kökler uyuyor." }
+    - { soz: "Bugün iki ağaç adını hatırladı." }
+    - { parca: 3, soz: "Kraliçe'nin ağacı çiçek açtı, {ad}. Kışın ortasında." }
+  charon:
+    - { soz: "Sis konuşursa cevap verme." }
+    - { soz: "Hâlâ hayattasın. İyi. İksir lazım mı?" }
+    - { parca: 3, soz: "Artık kimse beni çağırmıyor sisten. Sessizlik de bir şey." }
+  ptolemaios:
+    - { soz: "Haritama basma! Ah, basmışsın." }
+    - { soz: "Çadırlar yine yer değiştirmiş." }
+    - { parca: 4, soz: "Kanyonu bitirdim! Sabah çadırlar yine kaymış." }
+  vulcanus:
+    - { soz: "Ateşe yaklaş. Bu benimki, öteki değil." }
+    - { soz: "Bugün dağ az tütüyor. Az, dedim, hiç demedim." }
+    - { parca: 8, soz: "Kırk yıldır ilk kez pencereyi açtım." }
