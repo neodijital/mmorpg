@@ -46,7 +46,7 @@ public partial class LocalPlayer : Node3D
         {
             View = new CharacterView { Name = "View", Yuruyus = CharacterView.YuruyusTuru.Kendi };
             AddChild(View);
-            Tag = new NameTag { Name = "Tag" };
+            Tag = new NameTag { Name = "Tag", Oncelikli = true };
             AddChild(Tag);
             View.Kayar = true;
             View.Etiket = Tag;

@@ -1251,10 +1251,13 @@ func (w *World) duelRules() string {
 	if ik := c.Iksir; ik.CanAdet > 0 || ik.ManaAdet > 0 {
 		pots = fmt.Sprintf(" Maçta herkese %s verilir.", desc([]gamedata.ItemCount{{Item: ik.Can, Count: int(ik.CanAdet)}, {Item: ik.Mana, Count: int(ik.ManaAdet)}}))
 	}
-	return fmt.Sprintf("Haftalık 1'e 1 eleme turnuvası. En az %d. seviye.\n"+
-		"Maçta sınıf yok: herkes %d. seviyede, puanları eşit dağıtılmış gibi aynı değerlerle ve aynı 6 skill'le dövüşür; "+
-		"kendi puanların, ekipmanın, buff'ların ve çantandaki iksirler kullanılmaz.%s\n"+
-		"Maç saatini sistem verir. Saatinde gelmeyen elenir. Maç en fazla %d dakika; süre dolarsa canı yüzde olarak çok kalan kazanır.\n"+
-		"Her galibiyet: %s. Sezon sonu: %s.",
+	// Her satır "Başlık: metin": istemci başlıkları ayrı sütunda gösterir (UiKit.Kurallar).
+	return fmt.Sprintf("Turnuva: haftalık 1'e 1 eleme. En az %d. seviye.\n"+
+		"Eşitlik: herkes %d. seviyede, aynı değerlerle ve aynı 6 skill'le dövüşür. Kendi puanların, ekipmanın, buff'ların "+
+		"ve çantandaki iksirler kullanılmaz.%s\n"+
+		"Saat: maç saatini sistem verir, saatinde gelmeyen elenir.\n"+
+		"Süre: en fazla %d dakika. Süre dolarsa canı yüzde olarak çok kalan kazanır.\n"+
+		"Galibiyet: %s.\n"+
+		"Sezon sonu: %s.",
 		c.MinSeviye, c.Degerler.Seviye, pots, (c.MacSn+59)/60, desc(c.WinItems), strings.Join(rank, ", "))
 }

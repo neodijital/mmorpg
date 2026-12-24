@@ -22,6 +22,7 @@ public static class Stil
 
     public const string ShaderPath = "res://Stil/toon.gdshader";
     public const string IkiYuzPath = "res://Stil/toon_iki_yuz.gdshader";
+    public const string AgacPath = "res://Stil/toon_agac.gdshader";
     public const string KartPath = "res://Stil/toon_kart.gdshader";
     public const string AyrintiPath = "res://Stil/toon_ayrinti.gdshader";
 

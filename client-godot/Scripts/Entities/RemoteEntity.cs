@@ -520,6 +520,7 @@ public partial class RemoteEntity : Node3D
     /// Ayak altı seçim halkası. color: hedefin türüne göre (SelectionRing renkleri).
     public void SetSelected(bool on, Color color = default)
     {
+        if (Tag != null) Tag.Oncelikli = on;
         if (on && _ring == null)
         {
             _ring = new SelectionRing { Name = "Halka" };

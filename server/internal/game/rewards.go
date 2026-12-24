@@ -186,7 +186,7 @@ func (w *World) give(p *Player, gold int64, items []gamedata.ItemCount) bool {
 func describeReward(d *gamedata.Data, gold int64, items []gamedata.ItemCount) string {
 	s := ""
 	if gold > 0 {
-		s = fmt.Sprintf("+%d Gold", gold)
+		s = fmt.Sprintf("+%s Gold", binlik(gold))
 	}
 	for _, ic := range items {
 		if s != "" {

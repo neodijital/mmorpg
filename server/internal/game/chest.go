@@ -106,7 +106,7 @@ func (w *World) handleTakeChest(p *Player, req *pb.TakeChestRequest) {
 	takeGold := req.TakeGold || req.Index == -1
 	if takeGold && c.gold > 0 {
 		p.gold += c.gold
-		w.sendSystem(p, fmt.Sprintf("+%d Gold", c.gold))
+		w.sendSystem(p, fmt.Sprintf("+%s Gold", binlik(c.gold)))
 		c.gold = 0
 		p.stateDirty = true
 	}

@@ -271,7 +271,7 @@ public partial class PartyWindow : GameWindow
         if (!inParty)
         {
             bool hired = Client.Hire?.Bots.Count > 0;
-            _head.Text = hired ? "Kiralık üyelerinlesin" : "Partide değilsin";
+            _head.Text = hired ? "Partinde kiralık üyelerin var" : "Partide değilsin";
             if (!hired) UiKit.Label(_list, "Adını yaz, oyuncuya dokunup \"Partiye davet\" de ya da \"Parti Ara\" sayfasına bak.",
                 UiTheme.FontSmall, UiTheme.TextDim);
             HireSection(Client.Hire);

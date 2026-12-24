@@ -440,7 +440,7 @@ func (w *World) collectEventChests(p *Player, h *gamedata.Harita) {
 		if c.gold > 0 {
 			p.gold += c.gold
 			p.stateDirty = true
-			w.sendSystem(p, fmt.Sprintf("Açmadığın sandık: +%d Gold", c.gold))
+			w.sendSystem(p, fmt.Sprintf("Açmadığın sandık: +%s Gold", binlik(c.gold)))
 		}
 		if len(c.items) > 0 {
 			w.giveOrDeliver(p, c.items, "Açmadığın sandık")

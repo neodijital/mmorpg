@@ -214,22 +214,7 @@ public partial class KalePencere : GameWindow
             UiKit.Label(_liste, b.LastResult, UiTheme.FontSmall - 2, UiTheme.Text).AutowrapMode = TextServer.AutowrapMode.WordSmart;
         }
         Baslik("Kurallar");
-        foreach (var k in b.Rules.Split('\n'))
-        {
-            int i = k.IndexOf(':');
-            string bas = i is > 0 and < 10 ? k[..i] : "", son = bas != "" ? k[(i + 1)..].Trim() : k;
-            if (son.Length > 0) son = char.ToUpper(son[0], Turkce) + son[1..];
-            var h = new HBoxContainer();
-            h.AddThemeConstantOverride("separation", 12);
-            _liste.AddChild(h);
-            var l = UiKit.Label(h, bas == "" ? "•" : bas, UiTheme.FontSmall - 2, bas == "" ? UiTheme.TextDim : new Color(1f, 0.89f, 0.63f));
-            l.CustomMinimumSize = new Vector2(130, 0);
-            l.VerticalAlignment = VerticalAlignment.Top;
-            l.SizeFlagsVertical = SizeFlags.ShrinkBegin;
-            var m = UiKit.Label(h, son, UiTheme.FontSmall - 2, UiTheme.Text);
-            m.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-            m.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        }
+        UiKit.Kurallar(_liste, b.Rules);
     }
 
     // ---------------------------------------------------------------- kadro

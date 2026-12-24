@@ -396,7 +396,7 @@ func (w *World) rewardPartyKill(pt *Party, killer *Player, m *Monster) {
 			if g > 0 {
 				p.gold += g
 				p.stateDirty = true
-				w.sendSystem(p, fmt.Sprintf("+%d Gold", g))
+				w.sendSystem(p, fmt.Sprintf("+%s Gold", binlik(g)))
 			}
 		}
 	}

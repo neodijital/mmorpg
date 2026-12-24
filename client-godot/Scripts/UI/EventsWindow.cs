@@ -217,8 +217,7 @@ public partial class DuelWindow : GameWindow
             UiKit.Label(_list, string.Join("   ", d.Podium), UiTheme.FontSmall, new Color(1f, 0.85f, 0.4f));
         }
         Section("Kurallar ve ödüller");
-        var rules = UiKit.Label(_list, d.Rules, UiTheme.FontSmall - 4, UiTheme.TextDim);
-        rules.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        UiKit.Kurallar(_list, d.Rules);
     }
 
     void Section(string t) => UiKit.Label(_list, t, UiTheme.FontSmall, UiTheme.Accent);
