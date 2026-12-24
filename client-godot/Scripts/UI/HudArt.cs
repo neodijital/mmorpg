@@ -202,7 +202,7 @@ public static partial class HudArt
     static void DrawIcon(CanvasItem ci, string key, Vector2 c, float s, Color col, bool mono)
     {
         // Can ve mana iksiri: çantadaki şişenin kendi resmi, kendi renginde (tek renkli istenince boyanır).
-        string sise = key == "iksir_can" ? "orta_can_iksiri" : key == "iksir_mana" ? "orta_mana_iksiri" : null;
+        string sise = key == "iksir_can" ? "orta_can_iksiri" : key == "iksir_mana" ? "orta_mana_iksiri" : key == "kutu" ? "altin_kutu" : null;
         if ((sise != null ? GameDB.ItemIcon(sise) : Simge(key)) is Texture2D resim)
         {
             if (ci.TextureFilter != CanvasItem.TextureFilterEnum.LinearWithMipmaps) ci.TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps;

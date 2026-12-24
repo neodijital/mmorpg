@@ -50,8 +50,6 @@ func (s *Server) Serve(ctx context.Context, ln net.Listener) error {
 	}
 }
 
-var errDone = errors.New("bitti")
-
 func pong(m *pb.Ping) *pb.Envelope {
 	return &pb.Envelope{Payload: &pb.Envelope_Pong{Pong: &pb.Pong{
 		ClientTimeMs: m.ClientTimeMs, ServerTimeMs: time.Now().UnixMilli()}}}
@@ -62,7 +60,11 @@ func (s *Server) handleConn(ctx context.Context, c *netx.Conn) {
 	defer s.Stats.Connections.Add(-1)
 
 	var player *Player
+	rejected := false
 	err := c.ReadLoop(s.IdleTimeout, s.MaxPPS, func(env *pb.Envelope) error {
+		if rejected {
+			return nil
+		}
 		if p, ok := env.Payload.(*pb.Envelope_Ping); ok {
 			c.Send(withSeq(pong(p.Ping), env.Seq))
 			return nil
@@ -85,8 +87,11 @@ func (s *Server) handleConn(ctx context.Context, c *netx.Conn) {
 		}
 		c.Send(withSeq(res.resp, env.Seq))
 		if res.player == nil {
+			// Okuma döngüsü burada bitirilmez: bitince bağlantı hemen kapanır, ret cevabı istemciye ulaşmadan silinirdi
+			// (uzun aradan dönen oyuncu 30 sn boşuna beklerdi). Cevap gidince kapanır.
+			rejected = true
 			time.AfterFunc(500*time.Millisecond, c.Close)
-			return errDone
+			return nil
 		}
 		player = res.player
 		s.World.Post(evReady{player: player, conn: c})
@@ -95,7 +100,7 @@ func (s *Server) handleConn(ctx context.Context, c *netx.Conn) {
 	if player != nil {
 		s.World.Post(evDisconnect{player: player, conn: c})
 	}
-	if err != nil && !errors.Is(err, errDone) && !isNormalClose(err) {
+	if err != nil && !isNormalClose(err) {
 		s.Log.Debug("oyun bağlantısı kapandı", "ip", c.RemoteIP, "hata", err)
 	}
 }

@@ -67,7 +67,7 @@ public partial class FriendsWindow : GameWindow
         _head.VerticalAlignment = VerticalAlignment.Center;
         _list = Scroll(Body, 420);
         // Ağ aboneliği pencerenin kendisinde (silinince Listen bırakır; önceden HudScreen yapıyordu).
-        Action<FriendList> onList = _ => { if (Visible) Refresh(); };
+        Action<FriendList> onList = _ => Yenile();
         Listen(c => c.OnFriendList += onList, c => c.OnFriendList -= onList);
     }
 
@@ -99,7 +99,7 @@ public partial class FriendsWindow : GameWindow
             return;
         }
         GameUI.Instance?.ShowConfirm("Engelle", $"{n} engellensin mi? Sana fısıltı, davet ve posta gönderemez; arkadaşsanız listeden çıkar.",
-            "Engelle", () => { Client.Block(n); _name.Text = ""; });
+            "Engelle", () => { Client.Block(n); _name.Text = ""; }, tehlikeli: true);
     }
 
     public override void Refresh()
@@ -184,9 +184,9 @@ public partial class FriendsWindow : GameWindow
         }
         Mini(h, "Posta", () => { Close(); OnMail?.Invoke(name); }, new Color(0.45f, 0.35f, 0.12f));
         Mini(h, "Çıkar", () => GameUI.Instance?.ShowConfirm("Arkadaşı çıkar", $"{name} arkadaş listenden çıkarılsın mı? (Onun listesinden de çıkarsın.)",
-            "Çıkar", () => Client.FriendRemove(id)), UiTheme.Danger.Darkened(0.2f));
+            "Çıkar", () => Client.FriendRemove(id), tehlikeli: true), UiTheme.Button);
         Mini(h, "Engelle", () => GameUI.Instance?.ShowConfirm("Engelle", $"{name} engellensin mi? Arkadaşlığınız da biter.",
-            "Engelle", () => Client.Block(name, id)), UiTheme.Danger);
+            "Engelle", () => Client.Block(name, id), tehlikeli: true), UiTheme.Danger);
     }
 
     // Otomatik test (--sosyal) için.
@@ -325,10 +325,8 @@ public partial class MailWindow : GameWindow
         _compose.Visible = false;
         Client.OnMailSendResult += OnSendResult;
         // Ağ aboneliği pencerenin kendisinde (silinince Listen bırakır; önceden HudScreen yapıyordu).
-        Action<MailList> onList = _ => { if (Visible) Refresh(); };
+        Action<MailList> onList = _ => Yenile();
         Listen(c => c.OnMailList += onList, c => c.OnMailList -= onList);
-        Action<InventoryState> onInv = _ => { if (Visible) Refresh(); };
-        Listen(c => c.OnInventory += onInv, c => c.OnInventory -= onInv);
     }
 
     public override void _ExitTree()

@@ -378,6 +378,7 @@ func (w *World) addXP(p *Player, xp int64) {
 		w.recalc(p)
 		p.HP, p.MP = p.MaxHP, p.dv.MaxMP
 		p.hpDirty = true
+		p.lookDirty = true // çevredekiler yeni seviyeyi ve seviye ışığını görsün
 		w.sendSystem(p, fmt.Sprintf("Tebrikler! %d. seviyeye ulaştın. %d serbest puanın var.", p.Level, w.freePoints(p)))
 	}
 	p.stateDirty = true

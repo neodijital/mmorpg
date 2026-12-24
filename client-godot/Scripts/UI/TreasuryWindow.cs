@@ -48,9 +48,8 @@ public partial class TreasuryWindow : GameWindow
                 // Jungle taşları "kırılır" (sunucuda kutu gibi açılır).
                 SmallButton(row, id.StartsWith("jungle_tasi") ? "Kır" : "Aç", () => OpenBox(slot, id), UiTheme.AccentDark);
             }
-        _info.Text = n > 0
-            ? "Kutularını, ödül sandıklarını ve hazinelerini burada aç. İçinden ne çıkarsa çantana konur; çok nadir bir şey çıkarsa bütün şehir duyar!"
-            : "Çantanda açılacak kutu yok. Canavarlardan, görevlerden ve giriş ödüllerinden kutu kazanırsın; kazandıklarını bana getir, birlikte açalım.";
+        _info.Text = n > 0 ? "Aç: içinden ne çıkarsa çantana konur. Çok nadir bir şey çıkarsa bütün şehir duyar!" : "";
+        if (n == 0) UiKit.BosDurum(_list, "kutu", "Açılacak kutun yok", "Canavarlardan, görevlerden ve giriş ödüllerinden kutu kazanırsın.");
     }
 
     void OpenBox(int slot, string id)

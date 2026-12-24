@@ -186,6 +186,7 @@ public partial class DevAutomation : Node
             if (a == "--cark") { await WheelShowcase(); return; }
             if (a == "--halka") { await RingLineup(); return; }
             if (a == "--okunurluk") { await ReadabilityShowcase(); return; }
+            if (a == "--efekt-yuku") { await EfektYukuTest(); return; }   // EfektYukuTest.cs
             if (a == "--hareket") { await HareketTest(); return; }   // HareketTest.cs
             if (a == "--bekleme") { await BeklemeTest(); return; }   // BeklemeTest.cs
             if (a == "--karakter-isigi") { await KarakterIsigiTest(); return; }   // KarakterIsigiTest.cs
@@ -288,6 +289,7 @@ public partial class DevAutomation : Node
             else if (a == "--yol-oneri") { await YolOneriTest(ui, client); return; }   // YolOneriTest.cs
             else if (a == "--bastan-oyna") { await BastanOynaTest(ui, client, OS.GetCmdlineUserArgs()); return; }   // BastanOynaTest.cs
             else if (a == "--cop-olcumu") { await CopOlcumTest(ui, client); return; }   // CopOlcumTest.cs
+            else if (a == "--pencere-dokunus") { await PencereDokunusTest(ui, client); return; }   // PencereDokunusTest.cs
             else if (a == "--arayuz") { await ArayuzTuru(ui, client); return; }   // ArayuzTuru.cs
             else if (a == "--peri") { await PeriTest(ui, client); return; }
             else if (a == "--harita-gorevleri") { await MapQuestTest(ui, client); return; }
@@ -323,6 +325,7 @@ public partial class DevAutomation : Node
             else if (a == "--kale-savasi") { await KaleTest(ui, client); return; }   // KaleTest.cs
             else if (a == "--klan") { await KlanTest(ui, client); return; }   // KlanTest.cs
             else if (a == "--akicilik") { await AkicilikTest(); return; }   // AkicilikTest.cs
+            else if (a == "--atilma") { await AtilmaTest(); return; }   // AtilmaTest.cs
             else if (a == "--savas") { await SavasTest(client); return; }   // VurusTest.cs
             else if (a == "--harita-gecis") { await HaritaGecisTest(client); return; }   // HaritaGecisTest.cs
 
@@ -2511,6 +2514,7 @@ public partial class DevAutomation : Node
         ui.EnterWorld(ui.Characters.Characters[0].Id);
         for (int i = 0; i < 100 && client.State != ClientState.InWorld; i++) await Wait(0.1);
         for (int i = 0; i < 50 && client.Inventory == null; i++) await Wait(0.1);
+        for (int y = 0; y < 600 && WorldBuilder.YuklemeEkraniAcik; y++) await Wait(0.1);   // yükleme ekranı dokunmayı keser
         await Wait(1.5);
         var inv = client.Inventory;
         if (inv == null || inv.Items.Count == 0) throw new Exception("çantada eşya yok");

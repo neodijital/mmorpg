@@ -217,16 +217,20 @@ public partial class GameUI : CanvasLayer
     }
 
     /// İki butonlu soru: "okText" basılınca onOk çalışır, "Sonra" kapatır.
-    public void ShowConfirm(string title, string body, string okText, Action onOk)
+    /// Onay kutusu. tehlikeli: geri alınamayan iş (silme, çıkarma, engelleme); onay düğmesi kırmızı olur.
+    public void ShowConfirm(string title, string body, string okText, Action onOk, bool tehlikeli = false, string iptal = "Vazgeç")
     {
         ShowMessage(title, body, onOk);
         _msgOkBtn.Text = okText;
+        _msgCancelBtn.Text = iptal;
+        if (tehlikeli) UiKit.SetButtonColor(_msgOkBtn, UiTheme.Danger);
         _msgCancelBtn.Visible = true;
     }
 
     public void ShowMessage(string title, string body, Action onOk = null)
     {
         _msgOkBtn.Text = "Tamam";
+        UiKit.SetButtonColor(_msgOkBtn, UiTheme.AccentDark);
         _msgCancelBtn.Visible = false;
         _msgTitle.Text = title;
         _msgBody.Text = body;

@@ -65,8 +65,16 @@ public partial class LocalPlayer : Node3D
         Companion.FlyTo(new Vector3(p.Position.X, Terrain.Height(p.Position.X, p.Position.Z), p.Position.Z));
     }
 
+    /// Seviye atlayınca karakterin çevresinde altın ışık.
+    void SeviyeIsigi(int seviye, System.Collections.Generic.List<SkillDef> acilan)
+    {
+        if (Visible && View != null) ElementFx.SeviyeAtladi(this, View.NameTagHeight - 0.35f);
+    }
+
     public override void _Ready()
     {
+        // Olaylar sahneye bundan sonra eklenir (Main.cs).
+        Callable.From(() => { if (IsInstanceValid(this) && Olaylar.Instance != null) Olaylar.Instance.SeviyeAtladi += SeviyeIsigi; }).CallDeferred();
         Visible = false;
         if (Client.State == ClientState.InWorld) Spawn();
     }
@@ -74,6 +82,7 @@ public partial class LocalPlayer : Node3D
     public override void _ExitTree()
     {
         if (Instance == this) Instance = null;
+        if (Olaylar.Instance != null) Olaylar.Instance.SeviyeAtladi -= SeviyeIsigi;
         if (NetworkManager.Instance == null) return;
         Client.OnCorrection -= HandleCorrection;
         Client.OnStateChanged -= HandleState;

@@ -9,6 +9,18 @@ public partial class KarakterVitrin : SubViewportContainer
 {
     public CharacterView Karakter { get; }
 
+    /// Yalnız yansımada görünen stüdyo ışığı (üst açık, ufuk parlak, alt koyu); bütün vitrinler paylaşır.
+    static readonly Sky Yansima = new Sky
+    {
+        RadianceSize = Sky.RadianceSizeEnum.Size64, ProcessMode = Sky.ProcessModeEnum.Quality,
+        SkyMaterial = new ProceduralSkyMaterial
+        {
+            SkyTopColor = new Color(0.62f, 0.68f, 0.78f), SkyHorizonColor = new Color(0.95f, 0.93f, 0.88f), SkyCurve = 0.25f,
+            GroundHorizonColor = new Color(0.55f, 0.52f, 0.48f), GroundBottomColor = new Color(0.16f, 0.16f, 0.18f), GroundCurve = 0.15f,
+            EnergyMultiplier = 1.8f,
+        },
+    };
+
     readonly Camera3D _kamera;
     float _yon;
     bool _surukleniyor;
@@ -32,6 +44,8 @@ public partial class KarakterVitrin : SubViewportContainer
                 AmbientLightSource = Godot.Environment.AmbientSource.Color,
                 AmbientLightColor = new Color(0.78f, 0.8f, 0.86f), AmbientLightEnergy = 0.9f,
                 TonemapMode = Godot.Environment.ToneMapper.Filmic,
+                // Metal plakalar parlasın: arka plan boşken zırhlar yansıtacak bir şey bulamayıp kararıyordu.
+                Sky = Yansima, ReflectedLightSource = Godot.Environment.ReflectionSource.Sky,
             },
         });
         vp.AddChild(new DirectionalLight3D { LightEnergy = 1.25f, ShadowEnabled = false, RotationDegrees = new Vector3(-35, 25, 0) });

@@ -194,9 +194,9 @@ public partial class PartyWindow : GameWindow
         _list = Scroll(Body, 380);
         _leave = UiKit.Button(Body, "Partiden Ayrıl", () => Client.PartyLeave(), UiTheme.Danger, UiTheme.FontNormal, 84);
         // Ağ aboneliği pencerenin kendisinde (silinince Listen bırakır; önceden HudScreen yapıyordu).
-        Action<PartyState> onParty = _ => { if (Visible) Refresh(); };
+        Action<PartyState> onParty = _ => Yenile();
         Listen(c => c.OnPartyState += onParty, c => c.OnPartyState -= onParty);
-        Action<HireInfo> onHire = _ => { if (Visible) Refresh(); };
+        Action<HireInfo> onHire = _ => Yenile();
         Listen(c => c.OnHireInfo += onHire, c => c.OnHireInfo -= onHire);
         VisibilityChanged += () => { _poll = 0; _shown = null; };
     }

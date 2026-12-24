@@ -198,7 +198,7 @@ public partial class BankWindow : GameWindow
 
         _bagGrid = BagGrid(h);
         // Ağ aboneliği pencerenin kendisinde (silinince Listen bırakır; önceden HudScreen yapıyordu).
-        Action<BankState> onBank = _ => Refresh();
+        Action<BankState> onBank = _ => Yenile();
         Listen(c => c.OnBank += onBank, c => c.OnBank -= onBank);
     }
 
