@@ -58,6 +58,11 @@ public partial class DevAutomation
         gk.Sabitle = 0.5f;
         await Wait(1.0);
         await Shot("giris_ekrani");
+        // Dünya gerçekten görünüyor mu (perdenin üstüne opak bir şey gelirse ekranın üstü düz koyu olur).
+        var kare = GetViewport().GetTexture().GetImage();
+        float isik = 0;
+        for (int i = 0; i < 40; i++) isik = Mathf.Max(isik, kare.GetPixel(kare.GetWidth() * i / 80, kare.GetHeight() / 8).Luminance);
+        if (isik < 0.2f) throw new Exception($"giriş ekranında dünya görünmüyor (en parlak nokta {isik:0.00})");
         ui.Show(ui.CharacterSelect);
         await Wait(1.0);
         await Shot("karakter_sec");
