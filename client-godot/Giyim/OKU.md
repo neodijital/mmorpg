@@ -215,7 +215,7 @@ işaretleri takar ve önden/yandan çeker (işaretler yalnız bu testte var).
 - Deneme (sunucusuz, set başına 4 resim: dört yan, koşu, vuruş): `--oto-test --zirh-turu [--sinif-ad=cevik] [--set=valor,mithril | zirh+kask] [--elf] [--yalniz-zirh]`.
 - `kask_valor_saglikci` ve `kask_dragonlord_savasci` 0.194.0'da yenilendi (Tripo HD v3.1, `{"don":[0,0,90],"boy":0.30}` ve 0.33; ham glb: proje dosyalarında tripo/kask-gece/).
 
-## Etekler, altın set, karışık giyim (SURUM)
+## Etekler, altın set, karışık giyim (0.213.0)
 - 20 cübbe `etek_yumusat.py --yay` + `astar_esle.py` ile yeniden bağlandı; insan Valor Savaşçı pelerini `astar_esle.py --kip=pelerin --kalin=0.06`.
 - Altın set gümüşten ayrılsın diye `metal_boya.py`: Savaşçı insan ve elf (`--guc=0.8`), insan Çevik (`--guc=0.95 --parlak=38`, yalnız kol, omuz, bacak plakaları).
   Dokular bir kez boyandı, yeniden çalıştırmadan önce git'teki eski hâline dön. Çanta ikonları (`altin_*`) aynı renge çevrildi.
