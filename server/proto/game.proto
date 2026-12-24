@@ -108,6 +108,7 @@ message LoginResponse {
   // ERR_ACCOUNT_BANNED ise: cezanın sebebi ve bitişi (Unix ms). Aynı bağlantıdan AppealRequest gönderilebilir.
   string ban_reason = 5;
   int64 banned_until_ms = 6;
+  bool deletion_cancelled = 7;  // hesap silinmeyi bekliyordu, bu giriş silmeyi iptal etti
 }
 // Kapalı hesabın itirazı. Yalnız girişi ERR_ACCOUNT_BANNED dönen bağlantıda geçer. Cevabı ReportResult.
 message AppealRequest {
@@ -123,6 +124,47 @@ message CharacterListResponse {
   ResultCode result = 1;
   repeated CharacterSummary characters = 2;
   int32 max_characters = 3;
+  repeated DeletedCharacter deleted = 4;  // geri alınabilen silinmiş karakterler
+  bool has_recovery = 5;                  // hesabın kurtarma kodu var
+}
+message DeletedCharacter {
+  int64 id = 1;
+  string name = 2;
+  CharacterClass class = 3;
+  int32 level = 4;
+  int64 restore_until_ms = 5;
+}
+
+// ---- Hesap işlemleri (login sunucusu, girişten sonra; RecoverRequest girişsiz). Cevapların hepsi AccountResult. ----
+message ChangePasswordRequest {
+  string old_password = 1;
+  string new_password = 2;
+}
+// Yeni kurtarma kodu: eskisini geçersiz kılar. Kod yalnız bir kez gösterilir, sunucu özetini saklar.
+message RecoveryCodeRequest {
+  string password = 1;
+}
+// Şifresini unutan oyuncu: kurtarma koduyla yeni şifre koyar.
+message RecoverRequest {
+  string username = 1;
+  string code = 2;
+  string new_password = 3;
+}
+message DeleteCharacterRequest {
+  int64 character_id = 1;
+  string name = 2;               // yanlışlıkla silinmesin diye oyuncu adı yazar
+}
+message RestoreCharacterRequest {
+  int64 character_id = 1;
+}
+message DeleteAccountRequest {
+  string password = 1;
+}
+message AccountResult {
+  bool ok = 1;
+  string message = 2;            // oyuncuya gösterilecek cümle
+  string device_token = 3;       // şifre değişince eski anahtarlar düşer; bu cihazınki yenilenir
+  string code = 4;               // yeni kurtarma kodu
 }
 
 message CreateCharacterRequest {
@@ -1900,6 +1942,13 @@ message Envelope {
     ShopBuybackRequest shop_buyback_req = 315;
     MarketPriceRequest market_price_req = 316;
     MarketPriceInfo market_price_info = 317;
+    ChangePasswordRequest change_password_req = 318;
+    RecoveryCodeRequest recovery_code_req = 319;
+    RecoverRequest recover_req = 320;
+    DeleteCharacterRequest delete_char_req = 321;
+    RestoreCharacterRequest restore_char_req = 322;
+    DeleteAccountRequest delete_account_req = 323;
+    AccountResult account_result = 324;
   }
 }
 

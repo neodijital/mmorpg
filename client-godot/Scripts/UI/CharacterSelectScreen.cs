@@ -26,6 +26,8 @@ public partial class CharacterSelectScreen : UiScreen
 
         var logout = UiKit.Button(this, "Çıkış Yap", () => Ui.Logout(), null, UiTheme.FontNormal, 90);
         UiKit.Corner(logout, 0f, 1f, new Vector2(50, 40), new Vector2(300, 90));
+        var hesap = UiKit.Button(this, "Hesap", () => Ui.Hesap.Ac(), null, UiTheme.FontNormal, 90);
+        UiKit.Corner(hesap, 0f, 1f, new Vector2(370, 40), new Vector2(280, 90));
         _enter = UiKit.Button(this, "Oyuna Gir", EnterSelected, UiTheme.AccentDark, UiTheme.FontLarge, 130);
         UiKit.Corner(_enter, 1f, 1f, new Vector2(50, 40), new Vector2(480, 130));
         VisibilityChanged += () => { if (!Visible) VitriniKaldir(); };
