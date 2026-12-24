@@ -73,7 +73,7 @@ public partial class SettingsPanel : Control
         sutunlar.AddChild(sag);
         v = ayar;
         UiKit.Label(v, "Grafik kalitesi", UiTheme.FontNormal, UiTheme.Text);
-        UiKit.Label(v, "Telefon ısınıyorsa Orta ya da Düşük seç.",
+        UiKit.Label(v, "Telefon ısınıyorsa Orta ya da Düşük seç." + (ZeminSade.Acik ? " Bu telefonda sade zemin açık." : ""),
             UiTheme.FontSmall, UiTheme.TextDim);
         _oto = UiKit.Label(v, "", UiTheme.FontSmall, UiTheme.TextDim);
 
