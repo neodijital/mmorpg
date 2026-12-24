@@ -389,6 +389,21 @@ func (d *Data) Walkable(x, z float32) bool {
 	return h.Terrain.Walkable(x-h.OffX, z)
 }
 
+// GMNames, genel.yaml'daki GM karakterlerinin adları (login sunucusu bu adları korur).
+func GMNames(dir string) ([]string, error) {
+	var g struct {
+		GM struct {
+			Karakterler []string `yaml:"karakterler"`
+		} `yaml:"gm"`
+	}
+	b, err := os.ReadFile(filepath.Join(dir, "genel.yaml"))
+	if err != nil {
+		return nil, err
+	}
+	err = yaml.Unmarshal(bytes.TrimPrefix(b, []byte("\xef\xbb\xbf")), &g)
+	return g.GM.Karakterler, err
+}
+
 // CityPos, genel.yaml'daki şehrin dirilme noktası (login sunucusu yeni karakterleri burada doğurur;
 // böylece şehir taşınınca config.yaml'daki start_x/start_z'yi ayrıca değiştirmek gerekmez).
 func CityPos(dir string) (x, z float32, ok bool) {

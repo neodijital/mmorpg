@@ -410,7 +410,7 @@ func (w *World) anaSkill(p *Player) *gamedata.Skill {
 }
 
 // takeTelafi: bekleyen telafi vuruşlarını (spendSkill) ana skill'in değerleriyle (çarpan, PvP çarpanı, element,
-// zırh payı) ayrı zar atarak hesaplar ve sıfırlar: kaybedilen süre / ana skill beklemesi kadar ana vuruş, tek zarla.
+// zırh payı) ayrı zar atarak hesaplar ve sıfırlar: kaybedilen süre / animasyon kilidi kadar ana vuruş, tek zarla.
 // Iskalanırsa 0 verir (ana skill de ıskalardı).
 func (w *World) takeTelafi(p *Player, f foe, def fighter, now time.Time) (int32, bool) {
 	if p.telafi <= 0 {
@@ -419,10 +419,10 @@ func (w *World) takeTelafi(p *Player, f foe, def fighter, now time.Time) (int32,
 	secs := p.telafi
 	p.telafi = 0
 	ana := w.anaSkill(p)
-	if ana == nil || now.After(p.telafiUntil) || ana.Bekleme <= 0 {
+	if ana == nil || now.After(p.telafiUntil) {
 		return 0, false
 	}
-	hits := secs / ana.Bekleme
+	hits := secs / w.data.Genel.Dovus.OrtakBekleme
 	mult := ana.Carpan
 	if f.p != nil && ana.PvpCarpan > 0 {
 		mult = ana.PvpCarpan

@@ -9,9 +9,10 @@ import (
 
 // Combo (Yavuz isteği 24.12.2026; genel.yaml → dovus.combo). Knight Online'da oyuncu skill'in vuruşu çıkınca kısa bir
 // adım atarak (W-S) animasyonun kalanını keser ve sonraki skill'i daha erken basar. Burada da öyle: dururken basılan
-// skill'den en_erken saniye sonra başlayan, en az adim metrelik bir adım atıp DURAN oyuncunun animasyon kilidi
-// skill'den sure saniye sonra biter. Adım erken başlarsa combo kaçar. Durma şartı, koşarken tuşa basılı tutan
-// oyuncunun kendiliğinden combo yapmasını önler. Okçu durduktan sonra yay.durma_suresi kadar da bekler.
+// skill'den en_erken saniye sonra başlayan, en az adim metrelik adım animasyon kilidini keser; sonraki skill hemen
+// basılır (vuruş çıksın diye skill'den en az sure saniye sonra). Adım erken başlarsa combo kaçar. Koşarken basılan
+// skill'in combo'su yoktur: koşarken tuşa basılı tutan oyuncu kendiliğinden combo yapmaz. Okçu adımdan sonra durmalı,
+// ama yay.durma_suresi kadar beklemez (comboDurus).
 
 type comboDurum struct {
 	bas    time.Time       // skill'in basıldığı an
@@ -40,6 +41,11 @@ func (w *World) comboMana(p *Player, sk *gamedata.Skill) float64 {
 	return w.data.Genel.Dovus.Combo.Mana
 }
 
+// comboDurus: Okçu combo adımından sonra durdu, ok için yay.durma_suresi beklemez. Yalnız kesilen kilidin süresince.
+func (w *World) comboDurus(p *Player, now time.Time) bool {
+	return p.combo.yapti && !p.Moving && now.Sub(p.combo.bas).Seconds() < w.data.Genel.Dovus.OrtakBekleme
+}
+
 // comboAdim: her hareket paketinden sonra.
 func (w *World) comboAdim(p *Player, dist float32, moving bool, now time.Time) {
 	c := &p.combo
@@ -61,22 +67,18 @@ func (w *World) comboAdim(p *Player, dist float32, moving bool, now time.Time) {
 		c.basla = true
 	}
 	c.yol += dist
-	if moving {
-		return
+	yeter := float64(c.yol) >= w.data.Genel.Dovus.Combo.Adim
+	if moving && (!yeter || p.duel == nil && w.activeWeapon(p).IsBow()) {
+		return // adım sürüyor; Okçu durunca
 	}
 	sk := c.skill
 	c.skill = nil
-	if float64(c.yol) < w.data.Genel.Dovus.Combo.Adim {
+	if !yeter {
 		return
 	}
 	end := c.bas.Add(time.Duration(w.data.Genel.Dovus.Combo.Sure * float64(time.Second)))
 	if end.Before(now) {
 		end = now
-	}
-	if p.duel == nil && w.activeWeapon(p).IsBow() {
-		if d := p.lastStep.Add(time.Duration(w.data.Genel.Yay.DurmaSuresi * float64(time.Second))); d.After(end) {
-			end = d
-		}
 	}
 	if !end.Before(p.gcdUntil) {
 		return // kazanç yok
@@ -84,9 +86,6 @@ func (w *World) comboAdim(p *Player, dist float32, moving bool, now time.Time) {
 	c.yapti = true
 	c.toplam++
 	p.gcdUntil = end
-	if sk.Ana && p.cooldowns[sk.Kod].After(end) {
-		p.cooldowns[sk.Kod] = end
-	}
 	if p.conn != nil {
 		p.conn.Send(&pb.Envelope{Payload: &pb.Envelope_SkillUsed{SkillUsed: &pb.SkillUsed{
 			SkillId: sk.Kod, CooldownMs: int32((end.Sub(now) + time.Millisecond - 1) / time.Millisecond), Combo: true}}})

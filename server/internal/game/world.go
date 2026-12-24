@@ -98,6 +98,7 @@ type Player struct {
 	// moveSpare: ağ takılması için biriken yürüme payı (metre, bkz. moveAllowed).
 	moveSpare float32
 	lastChat  time.Time
+	istek     istekSayaci // ağır ve başkasını rahatsız eden isteklerin sınırı (istek.go)
 	// clientVer: istemcinin protokol sürümü; geçitler 2 ve üstünü ister (eski istemci başka haritada yürüyemez).
 	clientVer    int32
 	appCode      int32     // uygulamanın sürüm kodu (surum.go)
@@ -529,7 +530,10 @@ func (w *World) join(e evJoin) joinResult {
 				w.teleport(old, w.data.Genel.Sehir.X, w.data.Genel.Sehir.Z)
 			}
 			w.attach(old, e.conn)
-			w.startLoading(old, time.Now())
+			old.target = 0 // yeni oturum: ekranı yüklenirken kendiliğinden vurmayı sürdürmesin
+			if now := time.Now(); now.Sub(old.lastCombat) >= loadingCombat {
+				w.startLoading(old, now)
+			}
 			w.friendsRefresh(old)
 			w.applyDeliveries(old, e.deliveries)
 			return joinResult{player: old, resp: w.enterWorldOK(old)}
@@ -749,6 +753,9 @@ func (w *World) saveAsync(p *Player) {
 // ---- Paketler ----
 
 func (w *World) handlePacket(p *Player, env *pb.Envelope) {
+	if !w.istekHakki(p, env.Payload, time.Now()) {
+		return
+	}
 	switch m := env.Payload.(type) {
 	case *pb.Envelope_MoveReq:
 		w.handleMove(p, m.MoveReq)
@@ -761,6 +768,7 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 		p.loadingUntil = time.Time{}
 		w.handleUseSkill(p, m.UseSkillReq)
 	case *pb.Envelope_UseItemReq:
+		p.loadingUntil = time.Time{}
 		w.handleUseItem(p, m.UseItemReq)
 	case *pb.Envelope_UnequipReq:
 		w.handleUnequip(p, m.UnequipReq)
@@ -951,7 +959,7 @@ func (w *World) handleMove(p *Player, req *pb.MoveRequest) {
 		return
 	}
 	p.lastMove = now
-	p.moveSpare = max(0, p.moveSpare-dist)
+	p.moveSpare -= dist                         // eksiye düşebilir (en çok moveSlack): paket başına pay ucu açık birikmez
 	defer w.comboAdim(p, dist, req.Moving, now) // lastStep güncellendikten sonra
 	if dist > 0 || p.Yaw != yaw || p.Moving != req.Moving {
 		if dist > 0.05 {
@@ -960,8 +968,8 @@ func (w *World) handleMove(p *Player, req *pb.MoveRequest) {
 		p.X, p.Z, p.Yaw, p.Moving = nx, nz, yaw, req.Moving
 		p.dirty = true
 		w.grid.Moved(&p.Entity)
-		if req.Moving {
-			p.loadingUntil = time.Time{} // yürüyorsa yüklemesi bitmiştir
+		if req.Moving || dist > 0.05 {
+			p.loadingUntil = time.Time{} // yer değiştiriyorsa yüklemesi bitmiştir ("yürümüyorum" dese de)
 		}
 		w.checkGate(p)
 		w.checkTreasure(p)
@@ -971,10 +979,13 @@ func (w *World) handleMove(p *Player, req *pb.MoveRequest) {
 // Mobil ağda bağlantı kısa süre takılınca istemcinin konum paketleri birikip birlikte gelir: aralarında neredeyse hiç
 // süre geçmez, ama her biri 0,1 saniyelik yolu bildirir. Yalnız son paketten geçen süreye bakmak dürüst oyuncuyu geri
 // çekiyordu. Bu yüzden kullanılmayan yürüme payı moveSpareMax saniyeye kadar birikir. Pay gerçek hızın yalnız
-// moveSpareRate katıyla dolar, yani uzun vadede kimse bundan hızlı gidemez.
+// moveSpareRate katıyla dolar ve her adımda gidilen yol kadar azalır, yani uzun vadede kimse bundan hızlı gidemez.
+// moveSlack bir kez kullanılabilen toleranstır: paket başına verilseydi (24.12.2026'ya kadar öyleydi, 0,5 m) saniyede
+// 50 paket yollayan hileli istemci 25 m/sn ile koşardı.
 const (
 	moveSpareRate = 1.05
 	moveSpareMax  = 2.0 // saniye
+	moveSlack     = 0.8 // metre
 )
 
 // moveAllowed: bu pakette gidilebilecek en uzun yol. Son paketten geçen süreyi biriken paya da ekler.
@@ -982,7 +993,7 @@ func (w *World) moveAllowed(p *Player, now time.Time) float32 {
 	since := float32(max(now.Sub(p.lastMove).Seconds(), 0))
 	speed := w.cfg.MoveSpeed * w.speedMul(p, now) // binekte daha hızlı
 	p.moveSpare = min(p.moveSpare+speed*moveSpareRate*since, speed*moveSpareMax)
-	return max(speed*min(since, 1)*1.25+0.5, p.moveSpare)
+	return p.moveSpare + moveSlack
 }
 
 func (w *World) correct(p *Player) {

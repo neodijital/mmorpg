@@ -8,6 +8,7 @@ import (
 	"mmo/internal/db"
 	"mmo/internal/gamedata"
 	"mmo/internal/login"
+	"mmo/internal/netx"
 	"mmo/internal/session"
 	"mmo/internal/store"
 )
@@ -36,6 +37,11 @@ func main() {
 	}
 	log.Info("yeni karakterlerin doğduğu yer", "x", cfg.Login.StartX, "z", cfg.Login.StartZ)
 
+	gmNames, err := gamedata.GMNames(cfg.Game.DataDir)
+	if err != nil {
+		log.Warn("GM adları okunamadı, bu adlar korunmuyor", "hata", err)
+	}
+
 	ln, err := net.Listen("tcp", cfg.Login.Listen)
 	if err != nil {
 		app.Fatal(log, "port açılamadı", err)
@@ -44,7 +50,8 @@ func main() {
 		"oyun_sunucusu", cfg.Login.GamePublicHost, "oyun_portu", cfg.Login.GamePublicPort)
 
 	srv := login.NewServer(cfg, store.New(pool), sessions, log)
-	if err := srv.Serve(ctx, ln); err != nil {
+	srv.GMNames = gmNames
+	if err := srv.Serve(ctx, netx.NewListener(ln, cfg.Login.MaxConnsPerIP, cfg.Login.MaxConns)); err != nil {
 		app.Fatal(log, "sunucu durdu", err)
 	}
 	log.Info("login sunucusu kapandı")

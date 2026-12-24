@@ -15,10 +15,10 @@
 # ikon: ortadaki sembol, game-icons.net'teki "yazar/ad" (CC BY 3.0; client-godot/Simgeler/skill/, CREDITS.md).
 #   Aynı sınıfta iki skill aynı sembolü almaz. Hasar skill'lerinde alt kenarda 1-3 güç çentiği: carpan, sınıfın hasar
 #   skill'lerinin en düşük-en yüksek çarpan aralığının üçte birlerine göre (gamedata.go → DamageTier).
-# ana: true → sınıfın (silah yolunun) saniyede bir basılan ana skill'i (Yavuz isteği 20.12.2026, Knight Online gibi).
-#      Bekleme 1 sn = animasyon kilidi (Yavuz 24.12.2026: animasyon bitmeden ikinci ok çıkmasın; 20-24.12 arası 0,2 sn
-#      idi, vuruşlar 5'e bölünmüştü). Combo (genel.yaml → dovus.combo) kilidi ve bu beklemeyi kısaltır. Çarpan eski
-#      beklemeye bölünmüş (saniyedeki hasar aynı); MP azami MP'nin yüzdesi (mp_yuzde). Başka bir skill
+# ana: true → sınıfın (silah yolunun) sürekli basılan ana skill'i (Yavuz isteği 20.12.2026, Knight Online gibi).
+#      Kendi beklemesi 0,1 sn, düğmede süre saymaz (Yavuz 24.12.2026). Yalnız tuşa basan oyuncuyu animasyon kilidi
+#      (dovus.ortak_bekleme, 1 sn) sınırlar; adım atan kilidi keser ve hemen yeniden vurur (dovus.combo). Çarpan 1 sn'lik
+#      kilide göre: adım atmadan saniyedeki hasar 20.12.2026 öncesiyle aynı; MP azami MP'nin yüzdesi (mp_yuzde). Başka bir skill
 #      animasyon kilidi (genel.yaml → dovus.ortak_bekleme, 1 sn) boyunca ana skill'i bastırmaz; kaybedilen vuruşlar
 #      "telafi" olarak o skill'in ya da sonraki ilk hasar vuruşuna eklenir (dovus.telafi_suresi). Hançer Çevik'in
 #      ana skill'i yok: KO Asas'ı gibi dönüşümlü vurur.
@@ -37,10 +37,10 @@ yetenekler:
     sinif: savasci
     anim: guclu_darbe
     seviye: 1
-    ana: true  # 1 sn'de bir basılır (Yavuz 24.12.2026; önce 0,2 sn). İlk hâli bekleme 4, mp 8, carpan 1.8, pvp 2.5 (/ 4)
+    ana: true  # sürekli skill: kendi beklemesi 0,1 sn, animasyonu 1 sn (Yavuz 24.12.2026). İlk hâli bekleme 4, mp 8, carpan 1.8, pvp 2.5 (/ 4)
     mp: 1
     mp_yuzde: 12.5  # saniyede 12,5; Yavuz 20.12.2026 (önce 2 MP/sn)
-    bekleme: 1
+    bekleme: 0.1
     menzil: 0
     tur: hasar
     ikon_tipi: hasar
@@ -51,7 +51,7 @@ yetenekler:
     zirh_payi: 0.25
     etkiler:
       - { tur: iyilestirme_azaltma, oran: -0.3, sure: 6 }  # Claude önerisi 19.12.2026 (Yavuz: devam), iç testte ayarlanacak: Savaşçı Şifa Sağlıkçı'ya 1-15 kaybediyordu
-    aciklama: "Savaşçı'nın ana vuruşu, 1 sn'de bir basılır: saldırı × 0,45 (oyunculara × 0,58); hedefin aldığı iyileştirme 6 sn %30 azalır."
+    aciklama: "Savaşçı'nın sürekli basılan ana vuruşu: saldırı × 0,45 (oyunculara × 0,58); hedefin aldığı iyileştirme 6 sn %30 azalır."
   - kod: yarma
     ad: Yarma
     sinif: savasci
@@ -143,10 +143,10 @@ yetenekler:
     sinif: buyucu
     anim: tek_el
     seviye: 1
-    ana: true  # 1 sn'de bir basılır (Yavuz 24.12.2026; önce 0,2 sn). İlk hâli bekleme 3, mp 12, carpan 1.8 (/ 3)
+    ana: true  # sürekli skill: kendi beklemesi 0,1 sn, animasyonu 1 sn (Yavuz 24.12.2026). İlk hâli bekleme 3, mp 12, carpan 1.8 (/ 3)
     mp: 1
     mp_yuzde: 10  # Yavuz 20.12.2026 (önce 4 MP/sn)
-    bekleme: 1
+    bekleme: 0.1
     menzil: 25
     tur: hasar
     ikon_tipi: hasar
@@ -154,7 +154,7 @@ yetenekler:
     alan: tek
     carpan: 0.6
     element: alev
-    aciklama: "Büyücü'nün ana büyüsü, 1 sn'de bir atılır: saldırı × 0,60 alev."
+    aciklama: "Büyücü'nün sürekli atılan ana büyüsü: saldırı × 0,60 alev."
   - kod: buz_mizragi
     ad: Buz Mızrağı
     sinif: buyucu
@@ -207,10 +207,10 @@ yetenekler:
     sinif: saglikci
     anim: saldiri_buyu
     seviye: 1
-    ana: true  # 1 sn'de bir basılır (Yavuz 24.12.2026; önce 0,2 sn). İlk hâli bekleme 3, mp 10, carpan 1.6, pvp 2.0 (/ 3)
+    ana: true  # sürekli skill: kendi beklemesi 0,1 sn, animasyonu 1 sn (Yavuz 24.12.2026). İlk hâli bekleme 3, mp 10, carpan 1.6, pvp 2.0 (/ 3)
     mp: 1
     mp_yuzde: 10  # Yavuz 20.12.2026 (önce 3,33 MP/sn)
-    bekleme: 1
+    bekleme: 0.1
     menzil: 12
     tur: hasar
     ikon_tipi: hasar
@@ -219,7 +219,7 @@ yetenekler:
     carpan: 0.85  # 25.12.2026: Şifa Sağlıkçı 60. seviyede tek başına kasılamıyordu; oyuncuya karşı pvp_carpan geçerli (önce 0.53333)
     pvp_carpan: 0.66667  # 2,0 / 3; Claude önerisi 17.12.2026, iç testte ayarlanacak
     element: yildirim
-    aciklama: "Sağlıkçı'nın ana vuruşu, 1 sn'de bir basılır: saldırı × 0,85 yıldırım (oyunculara × 0,67)."
+    aciklama: "Sağlıkçı'nın sürekli basılan ana vuruşu: saldırı × 0,85 yıldırım (oyunculara × 0,67)."
   - kod: toplu_sifa
     ad: Toplu Şifa
     sinif: saglikci
@@ -470,11 +470,11 @@ yetenekler:
     ad: Tekli Ok
     sinif: cevik
     anim: yay_atis
-    ana: true  # Okçu'nun 1 sn'de bir attığı ana oku (Yavuz 24.12.2026; önce 0,2 sn). Değerleri önceki ana skill'i Hızlı Bıçak'ın / 3'ü
+    ana: true  # Okçu'nun sürekli attığı ana oku: kendi beklemesi 0,1 sn, animasyonu 1 sn (Yavuz 24.12.2026). Değerleri önceki ana skill'i Hızlı Bıçak'ın / 3'ü
     seviye: 1
     mp: 1
     mp_yuzde: 5  # Yavuz 20.12.2026 (önce 2 MP/sn)
-    bekleme: 1
+    bekleme: 0.1
     menzil: 0
     tur: hasar
     ikon_tipi: hasar
@@ -484,7 +484,7 @@ yetenekler:
     carpan: 0.45
     pvp_carpan: 0.48  # 1v1 ölçümü 25.12.2026
     zirh_payi: 0.33333
-    aciklama: "Okçu'nun ana atışı, 1 sn'de bir atılır: saldırı × 0,45 (oyunculara × 0,48)."
+    aciklama: "Okçu'nun sürekli atılan ana oku: saldırı × 0,45 (oyunculara × 0,48)."
   - kod: nisanci_atisi
     ad: Nişancı Atışı
     sinif: cevik
