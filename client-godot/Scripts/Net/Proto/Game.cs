@@ -12246,7 +12246,7 @@ namespace Mmo.Net.Proto {
     public const int OptionFieldNumber = 2;
     private string option_ = "";
     /// <summary>
-    /// kostümde seçilen bonus: "atak", "defans", "can"
+    /// kostümde seçilen bonus: "atak", "defans", "can"; yüzük ve küpede "1", "2": takılacağı yuva
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]

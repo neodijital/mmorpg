@@ -12,6 +12,28 @@ using Mmo.Net.Proto;
 
 public partial class DevAutomation
 {
+    /// PvP'deki ırk tonu, sonradan eşya giyince gövdeden kaybolmuyor.
+    async Task TonKaliyor()
+    {
+        var v = new CharacterView();
+        GetTree().Root.AddChild(v);
+        v.Setup(CharacterClass.ClassWarrior, Faction.First);
+        static List<EquippedItem> Giy(params (EquipSlot yuva, string kod)[] e) => e.Select(x => new EquippedItem { Slot = x.yuva, ItemId = x.kod }).ToList();
+        v.SetGear(Giy((EquipSlot.EquipGloves, "eldiven_altin")));
+        await Wait(1.5);
+        Stil.Ton(v.Model, Colors.Red, 0.12f);
+        List<MeshInstance3D> Tonlu() => v.Model.FindChildren("*", "MeshInstance3D", true, false).Cast<MeshInstance3D>()
+            .Where(m => m.Mesh != null && m.Mesh.GetSurfaceCount() > 0 && m.GetActiveMaterial(0) is ShaderMaterial sm && sm.GetShaderParameter("ton_guc").AsSingle() > 0.1f).ToList();
+        var once = Tonlu();
+        v.SetGear(Giy((EquipSlot.EquipGloves, "eldiven_altin"), (EquipSlot.EquipBoots, "cizme_altin")));
+        await Wait(1.5);
+        var sonra = Tonlu();
+        var kayip = once.Where(m => IsInstanceValid(m) && m.IsInsideTree() && !sonra.Contains(m)).ToList();
+        GD.Print($"[OTO-TEST] ırk tonu: önce {once.Count}, sonra {sonra.Count} parça");
+        if (once.Count == 0 || kayip.Count > 0) throw new System.Exception("giyinince ırk tonu kayboldu: " + string.Join(", ", kayip.Select(m => m.Name)));
+        v.Free();
+    }
+
     async Task GiyimSuresiTest()
     {
         await Wait(0.5);
@@ -31,6 +53,7 @@ public partial class DevAutomation
                         if (veri.Items.All(e => e.Id != tur + set)) veri.Items.Add(new ItemDef { Id = tur + set, Model = tur + set });
             GameDB.Onizleme = veri;
             await KalabalikGiyim(siniflar, System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--sirayla") >= 0);
+            await TonKaliyor();
             GD.Print("[OTO-TEST] BAŞARILI");
             GetTree().Quit();
             return;

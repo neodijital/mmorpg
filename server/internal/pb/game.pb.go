@@ -3011,7 +3011,7 @@ func (x *UseSkillRequest) GetPoint() *Vec2 {
 type UseItemRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Slot          int32                  `protobuf:"varint,1,opt,name=slot,proto3" json:"slot,omitempty"`
-	Option        string                 `protobuf:"bytes,2,opt,name=option,proto3" json:"option,omitempty"` // kostümde seçilen bonus: "atak", "defans", "can"
+	Option        string                 `protobuf:"bytes,2,opt,name=option,proto3" json:"option,omitempty"` // kostümde seçilen bonus: "atak", "defans", "can"; yüzük ve küpede "1", "2": takılacağı yuva
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
