@@ -9,6 +9,7 @@ public partial class FloatingText : Node3D
     const double Duration = 1.1;
     const float Yuksel = 130f;   // ömrü boyunca yükselme (etiket pikseli: uzaklıktan bağımsız)
     const float AdPayi = 46f;    // adın üstünden başlar
+    const int EnCok = 5;         // bir hedefin üstünde aynı anda okunur kalan yazı
     uint _target;
     float _it, _itHedef;         // yeni gelen yazılar bunu bu kadar yukarı itti
     float Boy => 62f * _buyuk;   // satır yüksekliği
@@ -85,6 +86,8 @@ public partial class FloatingText : Node3D
                 float yer = x._itHedef + x.Yer - x._it, gerek = ust + x.Boy * 0.5f;
                 if (yer < gerek) x._itHedef += gerek - yer;
                 ust = Mathf.Max(yer, gerek) + x.Boy * 0.5f;
+                // Sürüye dalınca sayılar kule olmasın: beşinciden eskisi hemen söner.
+                if (list.Count - i >= EnCok) x._life = Mathf.Max(x._life, Duration * 0.85);
             }
             list.Add(t);
         }
