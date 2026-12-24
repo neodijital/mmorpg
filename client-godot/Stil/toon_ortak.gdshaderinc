@@ -11,6 +11,7 @@
 //   #define TOON_RIM        kenar parlaklığı (rim_guc, rim_renk uniform'larıyla)
 //   #define TOON_CANLI      1.0: hep canlı sayılan (silah); yoksa TOON_RIM'li malzemede canli uniform'u (Stil.Cevir verir)
 //   #define TOON_YAPRAK     yaprak: parlama yok (güneşe karşı beyazlıyordu), ışık yaprağın arkasına da biraz geçer
+//   #define TOON_BULUT      güneş bulut gölgesinden geçer; vertex() `gunes_payi` değişkenini bulut_golgesi() ile doldurur
 //   #define TOON_AYRINTI    normal + metal/pürüzlülük haritalı karakter ve zırh (toon_ayrinti.gdshader)
 
 global uniform float stil_doygunluk;     // 1: dokunun kendi doygunluğu
@@ -26,6 +27,11 @@ uniform float canli = 0.0;       // 1: karakter, NPC, yaratık, binek (parlaklı
 
 #ifdef TOON_AYRINTI
 varying vec3 duz_normal;   // normal haritası uygulanmadan önceki yüzey normali (kenar parlaklığı için)
+#endif
+
+#ifdef TOON_BULUT
+#include "res://Stil/bulut.gdshaderinc"
+varying float gunes_payi;
 #endif
 
 float stil_luma(vec3 c) {
@@ -52,13 +58,17 @@ vec3 canli_renk(vec3 c) {
 #endif
 
 void light() {
+	vec3 isik = LIGHT_COLOR;
+#ifdef TOON_BULUT
+	if (LIGHT_IS_DIRECTIONAL) isik *= gunes_payi;
+#endif
 	float ndl = dot(NORMAL, LIGHT);
 #ifdef TOON_YAPRAK
-	DIFFUSE_LIGHT += LIGHT_COLOR * max((ndl + 0.4) / 1.4, 0.0) * ATTENUATION / PI;
+	DIFFUSE_LIGHT += isik * max((ndl + 0.4) / 1.4, 0.0) * ATTENUATION / PI;
 #else
 	float d = max(ndl, 0.0);
 	if (d > 0.0) {
-		DIFFUSE_LIGHT += LIGHT_COLOR * d * ATTENUATION / PI;
+		DIFFUSE_LIGHT += isik * d * ATTENUATION / PI;
 		// GGX, mobil için sadeleştirilmiş (Karis 2015: D / (4 · (L·H)² · (pürüzlülük + 0,5))). Tepe değeri sınırlı:
 		// kabartmalı metalde tek piksellik beyaz noktalar titremesin.
 		vec3 H = normalize(LIGHT + VIEW);
@@ -69,7 +79,7 @@ void light() {
 		float lh = max(dot(LIGHT, H), 0.05);
 		float D = min(a2 / (PI * q * q), 40.0);
 		vec3 f0 = mix(vec3(0.04), ALBEDO, METALLIC);
-		vec3 s = LIGHT_COLOR * d * ATTENUATION * D * f0 / (4.0 * lh * lh * (ROUGHNESS + 0.5));
+		vec3 s = isik * d * ATTENUATION * D * f0 / (4.0 * lh * lh * (ROUGHNESS + 0.5));
 #ifdef TOON_CANLI
 		s /= 1.0 + stil_luma(s) * 2.5 * TOON_CANLI;   // zırhın parlaması beyaz lekeye dönmesin
 #endif
@@ -85,7 +95,7 @@ void light() {
 #endif
 		// En uçtaki pikseller (0,93 üstü) dışarıda: MSAA orada normali taşırıyor, kenar boyunca altın noktalar çıkıyordu.
 		r = smoothstep(0.55, 0.85, r) * (1.0 - smoothstep(0.88, 0.96, r)) * smoothstep(-0.3, 0.4, ndl) * (0.35 + 0.65 * ATTENUATION) * 0.7;
-		SPECULAR_LIGHT += rim_renk * LIGHT_COLOR * r * rim_guc / PI;
+		SPECULAR_LIGHT += rim_renk * isik * r * rim_guc / PI;
 	}
 #endif
 }

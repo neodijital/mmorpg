@@ -5,6 +5,7 @@
 shader_type spatial;
 render_mode cull_disabled, shadows_disabled;
 
+#define TOON_BULUT
 #include "res://Stil/toon_ortak.gdshaderinc"
 #include "res://Stil/ruzgar.gdshaderinc"
 
@@ -20,6 +21,7 @@ varying vec3 kart_normal;   // görüş uzayında
 varying flat float seffaf;  // ağaç kamera ile karakterin arasındaysa 1'e yaklaşır
 
 void vertex() {
+	gunes_payi = bulut_golgesi(MODEL_MATRIX[3].xz, TIME);
 	vec3 yuvarlak = vec3(VERTEX.x * 2.4, 0.25 + VERTEX.y * 0.5, 0.75);   // kart 1 birim eninde ve boyunda, kökü 0'da
 	if (ruzgar > 0.0) VERTEX = ruzgar_salla(VERTEX, MODEL_MATRIX[3].xyz);
 	// StandardMaterial3D'nin "Y-Billboard + ölçeği koru" kodunun aynısı (MultiMesh örnekleriyle de çalışır).

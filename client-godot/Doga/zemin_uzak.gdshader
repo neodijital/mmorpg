@@ -4,11 +4,14 @@
 shader_type spatial;
 render_mode diffuse_lambert, specular_disabled;
 
+#define TOON_BULUT
 #include "res://Stil/toon_ortak.gdshaderinc"
 
 #define ZTEX(s, uv) textureLod(s, uv, 7.0)
 #define NTEX(s, uv) texture(s, uv)
 #define KTEX(s, uv) texture(s, uv)
+#define KAYA_SUZGEC filter_linear_mipmap   // yamaç kameraya dönük: eğik süzgeç burada yalnız yük
+#define KAYA_DAR
 #include "res://Doga/zemin_ortak.gdshaderinc"
 
 varying vec2 wpos;
@@ -19,6 +22,7 @@ void vertex() {
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wpos = w.xz;
 	wy = w.y;
+	gunes_payi = bulut_golgesi(wpos, TIME);
 	wnorm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
 

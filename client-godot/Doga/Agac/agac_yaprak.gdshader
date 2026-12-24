@@ -5,6 +5,7 @@ shader_type spatial;
 render_mode cull_disabled;
 
 #define TOON_YAPRAK
+#define TOON_BULUT
 #include "res://Stil/toon_ortak.gdshaderinc"
 #include "res://Stil/ruzgar.gdshaderinc"
 
@@ -17,6 +18,7 @@ global uniform vec4 stil_oyuncu;   // kendi karakterimizin göğsü (CameraRig y
 varying vec3 yon;
 
 void vertex() {
+	gunes_payi = bulut_golgesi(MODEL_MATRIX[3].xz, TIME);
 	yon = (MODELVIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
 	VERTEX = ruzgar_salla(VERTEX / boy, MODEL_MATRIX[3].xyz) * boy;
 }

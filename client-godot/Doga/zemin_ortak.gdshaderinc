@@ -14,7 +14,10 @@ uniform sampler2D tex_b : source_color, filter_linear_mipmap_anisotropic, repeat
 uniform sampler2D tex_path : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D tex_plaza : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
-uniform sampler2D tex_rock : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+#ifndef KAYA_SUZGEC
+#define KAYA_SUZGEC filter_linear_mipmap_anisotropic
+#endif
+uniform sampler2D tex_rock : source_color, KAYA_SUZGEC, repeat_enable;
 uniform float tile_rock = 9.0;
 uniform vec3 rock_tint = vec3(1.0);
 uniform float rock_amount = 0.0;       // 0: kaya dokusu yok (düz harita)
@@ -116,12 +119,19 @@ float kale_yolu(vec2 p, float wob, float hw) {
 }
 
 // Kaya dokusunun yandan yansıtılan payı (0: üstten, 1: yandan) ve yandakinin x yüzü payı. zemin.gdshader normali de bunlarla.
+// KAYA_DAR (zemin_uzak): yönler dar bantta karışır, piksellerin çoğu tek okuma yapar; pusun içindeki dağda geçiş seçilmez.
+#ifdef KAYA_DAR
+const float KAYA_BANT = 0.2;
+#else
+const float KAYA_BANT = 1.0;
+#endif
+
 float kaya_yan(vec3 n) {
-	return smoothstep(0.18, 0.48, 1.0 - n.y);
+	return smoothstep(0.33 - 0.15 * KAYA_BANT, 0.33 + 0.15 * KAYA_BANT, 1.0 - n.y);
 }
 
 float kaya_x(vec3 n) {
-	return smoothstep(-0.18, 0.18, abs(n.x) - abs(n.z));
+	return smoothstep(-0.18 * KAYA_BANT, 0.18 * KAYA_BANT, abs(n.x) - abs(n.z));
 }
 
 // Kayanın kaydırması (m): aynı karo yamaçta yan yana dizilmiş gibi durmasın diye doku yavaşça bükülür. Okunmuş gürültülerden.
@@ -165,18 +175,28 @@ ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm, float uzak) {
 	z.cakil = 0.0;
 	z.islak = 0.0;
 
+	// Kayanın payı önce: yamacı tamamen örttüğü yerde alttaki çimen/toprak dokuları hiç okunmaz.
+	float mr = 0.0;
+	if (rock_amount > 0.0) {
+		float steep = 1.0 - smoothstep(0.62, 0.86, wnorm.y);
+		float high = smoothstep(rock_height, rock_height + 18.0, wy + (nMid - 0.5) * 10.0) * (1.0 - smoothstep(0.95, 1.0, wnorm.y) * 0.4);
+		mr = clamp(max(steep, high * 0.85) * rock_amount, 0.0, 1.0);
+		mr = smoothstep(0.25, 0.75, mr + (nSmall - 0.5) * 0.3);
+	}
+	bool ustu = mr < 0.999;   // kayanın altı görünüyor
+
 	// Ana doku: iki farklı açı/ölçekte okuyup karıştır (tekrar deseni kaybolur).
 	// Ağırlığı sıfır olan örnek okunmaz (0,3'ün altında ve 0,7'nin üstünde tek okuma).
 	z.w_a2 = smoothstep(0.3, 0.7, nMid);
 	vec3 col = vec3(0.0);
-	if (z.w_a2 < 0.999) col = ZTEX(tex_a, p / tile_a).rgb * (1.0 - z.w_a2);
-	if (z.w_a2 > 0.001) col += ZTEX(tex_a, zemin_rot(p, 0.9) / (tile_a * 1.37) + 0.5).rgb * z.w_a2;
+	if (ustu && z.w_a2 < 0.999) col = ZTEX(tex_a, p / tile_a).rgb * (1.0 - z.w_a2);
+	if (ustu && z.w_a2 > 0.001) col += ZTEX(tex_a, zemin_rot(p, 0.9) / (tile_a * 1.37) + 0.5).rgb * z.w_a2;
 
 	// İkinci doku lekeleri.
 	// Lekeye uzak yerde (parlaklık farkı 0,16'yı aşamaz) ve yolun omzu dışında ikinci doku hiç okunmaz.
 	float leke = nBig * 0.65 + nSmall * 0.35;
 	vec3 b = vec3(0.0);
-	bool bOku = leke > 1.0 - b_amount - 0.21;
+	bool bOku = ustu && leke > 1.0 - b_amount - 0.21;
 	if (bOku) b = ZTEX(tex_b, zemin_rot(p, -0.5) / tile_b).rgb * b_tint;
 	// Kenar dokuların parlaklığına göre kırpılır: b'nin taşı/yaprağı çimenin arasından çıkar, bulanık geçiş kalmaz.
 	float mb = bOku ? smoothstep(1.0 - b_amount - 0.05, 1.0 - b_amount + 0.05, leke + (luma(b) - luma(col)) * 0.16) : 0.0;
@@ -187,7 +207,7 @@ ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm, float uzak) {
 	col *= tint * (1.0 + (nBig - 0.5) * 2.0 * macro_strength);
 
 	// Örtü: ~75 m'lik yığınlar, kenarı dokunun çukurlarına dolarak biter (taşların tepesi açıkta kalır).
-	if (ortu_guc > 0.0) {
+	if (ustu && ortu_guc > 0.0) {
 		float l = luma(col);
 		float o = nMid * 0.55 + (1.0 - nBig) * 0.27 + nSmall * 0.18;
 		float mo = smoothstep(0.51, 0.63, o - (l - luma(ortu_ton) * 0.6) * 0.35) * ortu_guc;
@@ -204,10 +224,6 @@ ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm, float uzak) {
 
 	// Kaya: dik yamaç (normal yukarı bakmıyor) ve dağın yüksek yerleri. Dik yüzde dokuyu yandan yansıt.
 	if (rock_amount > 0.0) {
-		float steep = 1.0 - smoothstep(0.62, 0.86, wnorm.y);
-		float high = smoothstep(rock_height, rock_height + 18.0, wy + (nMid - 0.5) * 10.0) * (1.0 - smoothstep(0.95, 1.0, wnorm.y) * 0.4);
-		float mr = clamp(max(steep, high * 0.85) * rock_amount, 0.0, 1.0);
-		mr = smoothstep(0.25, 0.75, mr + (nSmall - 0.5) * 0.3);
 		z.m_kaya = mr;
 		if (mr > 0.001) {
 			// Dik yüzde yandan yansıtma. 45 dereceye bakan yüzde iki yan (x ve z) karışır: tek yandan yansıtınca doku
@@ -223,6 +239,15 @@ ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm, float uzak) {
 			rc *= rock_tint * (0.72 + 0.34 * serit + 0.24 * nSmall);
 			col = mix(col, rc, mr);
 		}
+	}
+
+	// Dağ yüzü: su, yol ve meydan 3 m'den yukarıdaki çıplak kayaya çıkmaz, hesaplanmaz (lav çıkar: yanardağ).
+	if (!ustu && wy > 3.0 && water_glow <= 0.0 && distance(p, plaza_center) > plaza_radius * 1.2 + 3.0) {
+		z.col = mix(vec3(luma(col)), col, saturation);
+		z.rough = rough;
+		z.spec = spec;
+		z.lava = 0.0;
+		return z;
 	}
 
 	// Su birikintileri (sadece çukurlarda ve düzlükte). water_glow > 0 ise lav gölü.

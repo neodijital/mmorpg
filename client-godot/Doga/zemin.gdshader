@@ -11,6 +11,7 @@
 shader_type spatial;
 render_mode diffuse_lambert, specular_schlick_ggx;
 
+#define TOON_BULUT
 #include "res://Stil/toon_ortak.gdshaderinc"
 
 #define ZTEX(s, uv) texture(s, uv)
@@ -52,6 +53,7 @@ void vertex() {
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wpos = w.xz;
 	wy = w.y;
+	gunes_payi = bulut_golgesi(wpos, TIME);
 	wnorm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
 

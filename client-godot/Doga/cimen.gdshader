@@ -5,6 +5,8 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert_wrap, specular_disabled;
 
+#include "res://Stil/bulut.gdshaderinc"
+
 uniform vec3 oyuncu = vec3(0.0, -1000.0, 0.0);   // karakterin yeri: seyrelme buraya göre, bastığı yerde çimen yana yatar
 uniform float mesafe = 22.0;                     // çimenin bittiği uzaklık (m)
 
@@ -30,7 +32,7 @@ void vertex() {
 	it.y -= bas * 0.18 * boy;
 	VERTEX += it * mat3(MODEL_MATRIX) / max(dot(MODEL_MATRIX[1].xyz, MODEL_MATRIX[1].xyz), 0.0001);   // dünya → örnek
 	NORMAL = normalize(mix(NORMAL, vec3(0.0, 1.0, 0.0), 0.75));
-	renk = COLOR.rgb;
+	renk = COLOR.rgb * mix(1.0, bulut_golgesi(taban.xz, TIME), 0.7);   // gökten gelen ışık kalır
 }
 
 void fragment() {

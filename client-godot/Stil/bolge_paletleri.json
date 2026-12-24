@@ -1,11 +1,11 @@
 {
-  "_aciklama": "Bölge havası (Scripts/World/Stil.cs → StilOrtam). Anahtar: haritalar.yaml'daki harita id'si. Renkler sRGB (#rrggbb). Gökyüzü bütün bölgelerde aynı bulutlu gök fotoğrafı (Stil/gok/bulutlu.exr); gok_renk: göğün tonu (çarpan), gok_doygunluk: 0 gri gök, 1 fotoğrafın kendisi, gok_guc: göğün parlaklığı (ortam ışığı da bundan gelir), gok_pus: ufuktaki pusun kalınlığı (0 yok, 1 tepeye kadar), ufuk: pusun rengi, ortam_alt: ufkun altı, yerden yansıyan ortam ışığı. sis: sis rengi, sis_yogunluk: üstel sis yoğunluğu, sis_yukseklik: yükseklik sisinin üst sınırı (dünya Y'si, m; bunun altı sise gömülür, çukur ve vadide birikir), sis_yukseklik_yogunluk: o sınırın altında metre başına sis artışı (0 kapalı), sis_gunes: güneşe doğru bakınca sisin parlaması (0.02'den küçük yazma: 0'a inince gölgelendirici yeniden derlenir, takılma olur). gunes: güneş rengi, gunes_guc: güneşin enerjisi, gunes_yukseklik: ufuktan yüksekliği (derece; 20-30 sabah/akşam), gunes_yon: yönü (derece). ortam_guc: ortam ışığının gücü, ortam_gok: ne kadarı gökyüzünden (0: yalnız 'ortam' rengi, 1: yalnız gökyüzü). doygunluk: model ve zemin dokularının doygunluğu (1 kendi). huzme: ağaç arası ışık huzmelerinin gücü (0 yok; yalnız Orta ve Yüksek grafik). cimen: rüzgârda sallanan 3B çimen (Scripts/World/Cimen.cs): { renk, kuru: iki uç renk, siklik: 0-1 kademe sıklığının payı, boy: boy çarpanı }; yazılmayan bölgede çimen yok (varsayilan'dan gelmez). parcacik: havada süzülen parçacıklar (Scripts/World/HavaParcacik.cs), liste: { tur: tacyapragi | yaprak | polen | atesbocegi | kul | kivilcim | toz, pay: kademe bütçesinden payı (bölgedeki bütün türlerin toplamı Düşük 30, Orta 60, Yüksek 100 parçacık), renk: isteğe bağlı #rrggbb }; yazılmayan bölgede parçacık yok (varsayilan'dan gelmez). Yazılmayan alan 'varsayilan'dan gelir. Bölge değişince 2 sn'de yumuşak geçilir.",
+  "_aciklama": "Bölge havası (Scripts/World/Stil.cs → StilOrtam). Anahtar: haritalar.yaml'daki harita id'si. Renkler sRGB (#rrggbb). Gökyüzü bütün bölgelerde aynı bulutlu gök fotoğrafı (Stil/gok/bulutlu.exr); gok_renk: göğün tonu (çarpan), gok_doygunluk: 0 gri gök, 1 fotoğrafın kendisi, gok_guc: göğün parlaklığı (ortam ışığı da bundan gelir), gok_pus: ufuktaki pusun kalınlığı (0 yok, 1 tepeye kadar), ufuk: pusun rengi, ortam_alt: ufkun altı, yerden yansıyan ortam ışığı. sis: sis rengi, sis_yogunluk: üstel sis yoğunluğu, sis_yukseklik: yükseklik sisinin üst sınırı (dünya Y'si, m; bunun altı sise gömülür, çukur ve vadide birikir), sis_yukseklik_yogunluk: o sınırın altında metre başına sis artışı (0 kapalı), sis_gunes: güneşe doğru bakınca sisin parlaması (0.02'den küçük yazma: 0'a inince gölgelendirici yeniden derlenir, takılma olur). gunes: güneş rengi, gunes_guc: güneşin enerjisi, gunes_yukseklik: ufuktan yüksekliği (derece; 20-30 sabah/akşam), gunes_yon: yönü (derece). ortam_guc: ortam ışığının gücü, ortam_gok: ne kadarı gökyüzünden (0: yalnız 'ortam' rengi, 1: yalnız gökyüzü). doygunluk: model ve zemin dokularının doygunluğu (1 kendi). huzme: ağaç arası ışık huzmelerinin gücü (0 yok; yalnız Orta ve Yüksek grafik). bulut: açık arazide gezen bulut gölgelerinin koyuluğu (0 yok, 0.55: gölgede güneşin %55'i kesilir). cimen: rüzgârda sallanan 3B çimen (Scripts/World/Cimen.cs): { renk, kuru: iki uç renk, siklik: 0-1 kademe sıklığının payı, boy: boy çarpanı }; yazılmayan bölgede çimen yok (varsayilan'dan gelmez). parcacik: havada süzülen parçacıklar (Scripts/World/HavaParcacik.cs), liste: { tur: tacyapragi | yaprak | polen | atesbocegi | kul | kivilcim | toz, pay: kademe bütçesinden payı (bölgedeki bütün türlerin toplamı Düşük 30, Orta 60, Yüksek 100 parçacık), renk: isteğe bağlı #rrggbb }; yazılmayan bölgede parçacık yok (varsayilan'dan gelmez). Yazılmayan alan 'varsayilan'dan gelir. Bölge değişince 2 sn'de yumuşak geçilir.",
   "varsayilan": {
     "ad": "Çayırlar ve tanımsız haritalar", "gok_renk": "#ffffff", "gok_doygunluk": 1.0, "gok_guc": 0.9,
     "gok_pus": 0.3, "ufuk": "#b9c6d3", "ortam_alt": "#5e5a46", "sis": "#9eb3c7", "sis_yogunluk": 0.0028,
     "sis_yukseklik": 0.0, "sis_yukseklik_yogunluk": 0.0, "sis_gunes": 0.15, "gunes": "#ffe3c0", "gunes_guc": 3.4,
     "gunes_yukseklik": 30, "gunes_yon": -50, "ortam": "#9a9a94", "ortam_guc": 0.8, "ortam_gok": 1.0, "doygunluk": 1.0,
-    "huzme": 0.0
+    "huzme": 0.0, "bulut": 0.55
   },
   "1": {
     "ad": "Çayırlar", "gunes_yukseklik": 32, "cimen": {"renk": "#738a4b", "kuru": "#ac9e72", "siklik": 1, "boy": 1}
@@ -13,21 +13,21 @@
   "1_sehir": {
     "_not": "Şehrin surlarının içi (SehirSusleri.Icinde): biraz daha sıcak ışık, tek tük süzülen taç yaprağı. Güneşin yönü Çayırlar'la aynı.",
     "ad": "Aurelia", "gunes_yukseklik": 32, "gunes": "#ffd9ac", "gunes_guc": 3.6, "ufuk": "#d0c5c6", "sis": "#b3b4c0",
-    "ortam_alt": "#74604f", "ortam_guc": 0.9, "doygunluk": 1.08,
+    "ortam_alt": "#74604f", "ortam_guc": 0.9, "doygunluk": 1.08, "bulut": 0.35,
     "parcacik": [{"tur": "tacyapragi", "pay": 0.3}]
   },
   "2": {
     "ad": "Fısıldayan Orman", "gok_renk": "#e8f0e6", "gok_doygunluk": 0.75, "gok_pus": 0.45, "ufuk": "#a3b2a6",
     "ortam_alt": "#3e4a30", "sis": "#8c9f92", "sis_yogunluk": 0.0045, "sis_yukseklik": 2.5,
     "sis_yukseklik_yogunluk": 0.02, "sis_gunes": 0.35, "gunes": "#ffd9a0", "gunes_yukseklik": 30, "gunes_yon": -55,
-    "huzme": 1.0, "cimen": {"renk": "#597846", "kuru": "#8f8658", "siklik": 0.9, "boy": 1.05},
+    "huzme": 1.0, "bulut": 0.5, "cimen": {"renk": "#597846", "kuru": "#8f8658", "siklik": 0.9, "boy": 1.05},
     "parcacik": [{"tur": "yaprak", "pay": 0.55}, {"tur": "polen", "pay": 0.45}]
   },
   "3": {
     "ad": "Sisli Bataklık", "gok_renk": "#dfe6d8", "gok_doygunluk": 0.25, "gok_guc": 0.75, "gok_pus": 0.9,
     "ufuk": "#8f9a88", "ortam_alt": "#4a5040", "sis": "#7f8b7c", "sis_yogunluk": 0.0095, "sis_yukseklik": 2.0,
     "sis_yukseklik_yogunluk": 0.03, "sis_gunes": 0.25, "gunes": "#f0dfb4", "gunes_guc": 2.2, "gunes_yukseklik": 27,
-    "gunes_yon": -30, "doygunluk": 0.9, "huzme": 0.8,
+    "gunes_yon": -30, "doygunluk": 0.9, "huzme": 0.8, "bulut": 0.35,
     "cimen": {"renk": "#565d40", "kuru": "#776d4a", "siklik": 0.6, "boy": 1.25},
     "parcacik": [{"tur": "atesbocegi", "pay": 1}]
   },
@@ -47,7 +47,7 @@
     "ad": "Kül Dağları", "gok_renk": "#d2bcb0", "gok_doygunluk": 0.12, "gok_guc": 0.75, "gok_pus": 0.6,
     "ufuk": "#80736c", "ortam_alt": "#54463e", "sis": "#766b66", "sis_yogunluk": 0.0042, "sis_yukseklik": 0.0,
     "sis_yukseklik_yogunluk": 0.012, "sis_gunes": 0.35, "gunes": "#ffcaa2", "gunes_guc": 3.0, "gunes_yukseklik": 32,
-    "gunes_yon": -45, "ortam_guc": 1.0, "doygunluk": 0.65,
+    "gunes_yon": -45, "ortam_guc": 1.0, "doygunluk": 0.65, "bulut": 0.25,
     "cimen": {"renk": "#5a544f", "kuru": "#8f867e", "siklik": 0.4, "boy": 0.75},
     "parcacik": [{"tur": "kul", "pay": 0.65}, {"tur": "kivilcim", "pay": 0.35}]
   },
