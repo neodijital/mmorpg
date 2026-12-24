@@ -11,6 +11,7 @@
 // custom light(), global uniform. SSAO, SSR, SDFGI, volumetrik sis Mobile'da yok, kullanılmaz. Düşük grafikte (GraphicsQuality)
 // kabartma, metal ve kenar parlaklığı kapanır (stil_kalite = 0).
 
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using Godot;
 
@@ -27,7 +28,7 @@ public static class Stil
     public const string AyrintiTekPath = "res://Stil/toon_ayrinti_tek.gdshader";
 
     static Shader _tek, _iki, _kart, _ayrinti, _ayrintiTek;
-    static readonly Dictionary<(ulong, Tur, Color), ShaderMaterial> Cache = new();
+    static readonly ConcurrentDictionary<(ulong, Tur, Color), ShaderMaterial> Cache = new();
 
     /// Harita boşaltılınca (HaritaYukleyici.cs): eski haritanın malzemeleri ve dokuları bırakılır. Ekrandaki modeller kendi
     /// malzemelerini tutmaya devam eder.
