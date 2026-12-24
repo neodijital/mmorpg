@@ -225,3 +225,8 @@ işaretleri takar ve önden/yandan çeker (işaretler yalnız bu testte var).
   Kaskla gelen omuzluk kırıntısı: `KaskYaricap`. İnsan Büyücü'nün gümüş şapkasının kenarı tamamen başa bağlandı (arkası yırtılıyordu).
 - `--zirh-turu --duruslar=binek` ata binmiş hâli, `--duruslar=klip@saniye,...` skill anını gösterir (klip adları: `Animasyonlar/`).
 - `--zirh-turu --duruslar=pencere [--elf]` bütün setleri karakter penceresinin ışığında tek resimde gösterir. Penceredeki metal parlaklığı `KarakterVitrin.Yansima` (yalnız yansımada görünen stüdyo göğü, 0.215.0).
+- Kesilen zırh ve gövde düğüme `MeshTak` ile takılır (`mi.Mesh =` ile değil): kesim adımları köşe ve yüzey sırasını korur, `Ciz` en sonda
+  kullanılmayan köşeleri ve boş yüzeyleri atar. Yoksa gizli gövdenin 7-17 bin köşesi her karede işlenir (0.224.0). Gövdeden ölçü alınacaksa `AsilGovde`.
+- `--kalabalik-olcum [--adet=32] [--karisik]` zırhlı kalabalığın köşe, yüzey ve çizim sayılarını yazar (çizim sayıları için xvfb).
+- `--silah-turu [--sinif-ad=] [--silah=yay_valor] [--set=titan] [--elf] [--duruslar=0:25,kos@0.3:90,yay_atis@0.6:70]` silahları zırhlı karakterin
+  elinde gösterir. Yeni yayın kabzası eksende değilse ya da ters duruyorsa `CharacterWeapon.YayKabza`.
