@@ -586,15 +586,45 @@ func (w *World) nextWave(ev *eventRun, now time.Time) {
 	ev.waveAt = now
 	ev.dirty = true
 	cx, cz := ev.cfg.Map.Entry()
+	up := ev.waveLevelUp()
 	for _, mc := range ev.cfg.Waves[ev.wave-1] {
 		def := w.data.Monsters[mc.Monster]
 		for range mc.Count {
-			w.spawnEventMonster(ev, def, cx, cz, ev.cfg.DogmaYaricap, now)
+			w.spawnEventMonster(ev, def, cx, cz, ev.cfg.DogmaYaricap, now).levelUp(up, w.data.Genel.Dovus.CanavarCeviklik)
 		}
 	}
 	for _, e := range ev.joined {
 		w.sendNews(e.p, fmt.Sprintf("%d. dalga geliyor!", ev.wave))
 	}
+}
+
+// waveLevelUp: dalga canavarlarının kaç seviye güçleneceği: katılanların ortalama seviyesi − seviye_taban.
+func (ev *eventRun) waveLevelUp() int32 {
+	if ev.cfg.SeviyeTaban <= 0 || len(ev.joined) == 0 {
+		return 0
+	}
+	var sum int32
+	for _, e := range ev.joined {
+		sum += e.p.Level
+	}
+	return max(0, sum/int32(len(ev.joined))-ev.cfg.SeviyeTaban)
+}
+
+// levelUp: canavarı n seviye büyütür. Eğriler icerik_uret.py → base ile aynı: elit ve boss kendi katını korur.
+func (m *Monster) levelUp(n int32, dexPerLevel float64) {
+	if n <= 0 {
+		return
+	}
+	from, to := float64(m.Level), float64(m.Level+n)
+	ratio := func(a, b, c float64) float64 { return (a*to*to + b*to + c) / (a*from*from + b*from + c) }
+	m.Level += n
+	m.MaxHP = int32(math.Round(float64(m.MaxHP) * ratio(2.5, 10, 40)))
+	m.HP = m.MaxHP
+	m.atk = int32(math.Round(float64(m.atk) * ratio(0, 4.6, 3)))
+	m.armor = int32(math.Round(float64(m.armor) * to / from))
+	m.dex = int32(math.Round(to * dexPerLevel))
+	m.xp = int64(math.Round(float64(m.xp) * ratio(0.9, 8, 20)))
+	m.goldMul *= ratio(0.1, 1.5, 3)
 }
 
 // eventKill: etkinlik canavarı öldü; ona vuranların hasarı puana eklenir. winner: ödülü hak eden oyuncu (yoksa nil).
