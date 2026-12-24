@@ -445,7 +445,7 @@ public sealed partial class TerrainMap
     /// Zemin malzemesinin uzak parçalar için ucuz gölgelendiricili kopyası (Doga/zemin_uzak.gdshader).
     static Material UzakMalzeme(Material mat)
     {
-        if (mat is not ShaderMaterial sm || sm.Shader?.ResourcePath != "res://Doga/zemin.gdshader") return mat;
+        if (mat is not ShaderMaterial sm || sm.Shader != ZeminSade.Yukle("res://Doga/zemin.gdshader")) return mat;
         var u = new ShaderMaterial { Shader = GD.Load<Shader>("res://Doga/zemin_uzak.gdshader") };
         foreach (var d in u.Shader.GetShaderUniformList())
         {

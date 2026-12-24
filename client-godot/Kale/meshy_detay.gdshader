@@ -13,14 +13,27 @@ render_mode diffuse_burley, specular_schlick_ggx, cull_back;
 #include "res://Kale/tas_ortak.gdshaderinc"
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+#ifdef ZEMIN_SADE   // Scripts/World/ZeminSade.cs: kabartma dokuları derlenmez
+#define KABARTI(s, uv) vec4(0.5, 0.5, 1.0, 0.0)
+#else
+#define KABARTI(s, uv) texture(s, uv)
+#endif
 uniform sampler2D cobble : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+#ifndef ZEMIN_SADE
 uniform sampler2D cobble_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+#endif
 uniform sampler2D wall : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+#ifndef ZEMIN_SADE
 uniform sampler2D wall_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+#endif
 uniform sampler2D grass : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+#ifndef ZEMIN_SADE
 uniform sampler2D grass_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+#endif
 uniform sampler2D rock : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+#ifndef ZEMIN_SADE
 uniform sampler2D rock_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+#endif
 uniform float tile_floor = 2.6;
 uniform float tile_rock = 4.5;
 uniform float tile_wall = 3.2;
@@ -73,18 +86,18 @@ void fragment() {
 		if (isLeaf > 0.5 && kaya < 0.5) {
 			// Yeşil dik yüz: kalenin ağaç ve çalıları (taş duvar deseni onları tuğla gibi gösteriyordu), yaprak ayrıntısı.
 			vec2 uv = tas_duvar_uv(wpos, gn, tile_grass);
-			n = tas_duvar_n(nrm_unpack(texture(grass_n, uv)), gn);
+			n = tas_duvar_n(nrm_unpack(KABARTI(grass_n, uv)), gn);
 			dc = texture(grass, uv).rgb;
 			avg = 0.40;   // çimenin ortalaması ~0,25: yaprak biraz koyulur (taş desenli eski hâli kadar koyu)
 		} else if (kaya > 0.5) {
 			vec2 uv = tas_duvar_uv(wpos, gn, tile_rock);
-			n = tas_duvar_n(nrm_unpack(texture(rock_n, uv)), gn) * 1.4;
+			n = tas_duvar_n(nrm_unpack(KABARTI(rock_n, uv)), gn) * 1.4;
 			dc = texture(rock, uv).rgb;
 			avg = kaya_avg;
 			taban = mix(c, ekrana(vec3(0.25, 0.235, 0.20)), 0.35);
 		} else {
 			vec2 uv = tas_duvar_uv(wpos, gn, tile_wall);
-			n = tas_duvar_n(nrm_unpack(texture(wall_n, uv)), gn);
+			n = tas_duvar_n(nrm_unpack(KABARTI(wall_n, uv)), gn);
 			dc = texture(wall, uv).rgb;
 			avg = 0.36;
 			// Meshy'nin fırça izi gibi koyu lekeleri yakında silikleşir; renkli yerler (bayrak, kapı, kiremit) kendi renginde kalır.
@@ -112,7 +125,7 @@ void fragment() {
 			vec3 tc = vec3(0.2);
 			if (yesil < 0.075) {
 				tc = dogrusal(texture(cobble, p / tile_floor).rgb);
-				nt = tas_zemin_n(nrm_unpack(texture(cobble_n, p / tile_floor)));
+				nt = tas_zemin_n(nrm_unpack(KABARTI(cobble_n, p / tile_floor)));
 				// Meshy'nin fırça izleri silinsin diye rengi ortalamaya çekilir (yalnız sokakta; çatı ve kule üstü kendi renginde kalır).
 				tas = mix(mix(cl, tas_ort, 0.6 * (1.0 - smoothstep(2.0, 4.0, wpos.y))) * tc / vec3(0.235, 0.205, 0.148), tas, 1.0 - yk);
 			}
@@ -120,7 +133,7 @@ void fragment() {
 			w = mix(w, smoothstep(0.036, 0.054, yesil + (0.2 - luma(tc)) * 0.12), yk);
 			if (w > 0.0) {
 				vec3 gc = dogrusal(texture(grass, p / tile_yer_cimen).rgb) * cimen_tint;
-				nc = tas_zemin_n(nrm_unpack(texture(grass_n, p / tile_yer_cimen)));
+				nc = tas_zemin_n(nrm_unpack(KABARTI(grass_n, p / tile_yer_cimen)));
 				gc *= clamp(luma(cl) / 0.092, 0.75, 1.25) * (0.86 + 0.28 * vnoise(p * 0.11));
 				cim = mix(cim, gc, yk);
 			}

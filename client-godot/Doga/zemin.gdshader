@@ -22,6 +22,8 @@ render_mode diffuse_lambert, specular_schlick_ggx;
 // Paketli dokular: rg = OpenGL yönlü normal (x, y), b = pürüzlülük (Nature.cs verir; yoksa varsayılan düz normal,
 // pürüzlülük 1). Normal haritası olarak değil, RGB olarak sıkıştırılır (normal_map=2): RG sıkıştırması b'yi atardı.
 // Örnekleyici sayısı: OpenGL (Compatibility) yedeğinde üstteki 12 doku birimi motorun; bu gölgelendirici 11 kullanır.
+// ZEMIN_SADE (Scripts/World/ZeminSade.cs ekler): kabartma dokuları, su yansıması ve lav plakaları derlenmez.
+#ifndef ZEMIN_SADE
 uniform sampler2D tex_a_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D tex_b_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D tex_path_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -45,6 +47,8 @@ vec3 zn_dunya(vec2 g, vec3 base, float k) {
 	return normalize(base + vec3(g.x, 0.0, g.y) * k);
 }
 
+#endif
+
 varying vec2 wpos;
 varying float wy;
 varying vec3 wnorm;
@@ -65,6 +69,7 @@ void fragment() {
 		z.n_mid, z.n_small, uzak);
 	ROUGHNESS = z.rough;
 	SPECULAR = z.spec;
+#ifndef ZEMIN_SADE
 	// Normal + pürüzlülük: yalnız Orta/Yüksek'te yakında (kN > 0). Katmanlar renkteki sırayla ve aynı ağırlıkla karışır
 	// (zemin_ortak: a1/a2 → b → kaya → su → yol omzu → yol → meydan). Sonradan tamamen örtülen katman okunmaz.
 	float kN = zemin_normal_yakin(vec3(wpos.x, wy, wpos.y), CAMERA_POSITION_WORLD);
@@ -127,7 +132,9 @@ void fragment() {
 		NORMAL = normalize((VIEW_MATRIX * vec4(normalize(N), 0.0)).xyz);
 		r = mix(r, mix(rough_min, 1.0, r), 1.0 - z.m_su);   // su/lavın kendi pürüzlülüğü sıkıştırılmaz
 		ROUGHNESS = mix(z.rough, r, kN);
-	} else if (z.m_ortu > 0.02) {
+	} else
+#endif
+	if (z.m_ortu > 0.02) {
 		// Düşük kademe (kabartma yok) ve uzak: kumun dalgası renkte hafif bir gölge olarak görünür.
 		float u = 1.0 - smoothstep(10.0, 34.0, distance(vec3(wpos.x, wy, wpos.y), CAMERA_POSITION_WORLD));
 		ALBEDO *= 1.0 + 0.09 * u * z.m_ortu * cos(dot(wpos, vec2(11.2, 8.4)) + z.n_small * 11.0);
@@ -138,6 +145,11 @@ void fragment() {
 		SPECULAR = mix(SPECULAR, 0.05, z.islak);   // 0,5 ve 0,15 alçak güneşe karşı bakınca çamuru bembeyaz yakıyordu
 	}
 	if (z.m_su > 0.0 && water_glow <= 0.0) {
+#ifdef ZEMIN_SADE
+		EMISSION += water_sky * 0.14 * z.m_su;
+		ROUGHNESS = mix(ROUGHNESS, 0.5, z.m_su);
+		SPECULAR = mix(SPECULAR, 0.13, z.m_su);
+#else
 		// Durgun bataklık suyu (hesapla; doku okuması artmaz): hafif kıpırtı, göğün rengi ve bulutları yüzeyde yansır
 		// (alçak bakışta çok, tepeden az), kıyıya yakın yerlerde yeşil su mercimeği yüzer.
 		float t = TIME * 0.35;
@@ -162,6 +174,7 @@ void fragment() {
 		NORMAL = normalize(mix(NORMAL, sN, z.m_su));
 		ROUGHNESS = mix(ROUGHNESS, mix(0.42, 0.9, mer), z.m_su);
 		SPECULAR = mix(SPECULAR, 0.13, z.m_su);   // daha parlağı alçak güneşte gölü bembeyaz yakıyor
+#endif
 	}
 	if (z.lava > 0.0) {
 		// Lav (21.12.2026, Yavuz: "çok parlak ve yapay"): yüzeyin çoğu soğumuş kara bazalt kabuk. Kabuk plakalara
@@ -176,6 +189,9 @@ void fragment() {
 		float ic = z.lava_ic;
 		// Plakalar: hücre gürültüsü (F2 - F1: çatlak uzaklığı); koordinat gürültüyle bükülür, çatlaklar düz çizgi olmaz.
 		vec2 q = lp + (vec2(f2, vnoise(lp * 1.7 + 3.7)) - 0.5) * 0.9;
+#ifdef ZEMIN_SADE
+		float kenar = abs(vnoise(q * 1.1) - 0.5) * 1.6, hucre = 0.5;   // plaka döngüsü yerine tek gürültünün damarları
+#else
 		vec2 qi = floor(q), qf = q - qi;
 		float d1 = 8.0, d2 = 8.0, hucre = 0.0;
 		for (int j = -1; j <= 1; j++)
@@ -189,6 +205,7 @@ void fragment() {
 			else if (d < d2) d2 = d;
 		}
 		float kenar = sqrt(d2) - sqrt(d1);   // 0: iki plakanın sınırı
+#endif
 		// Erimiş: gölün içinde, akış gürültüsünün yüksek olduğu damarlar. Kenara yakın kabuk hep kapalı.
 		float erimis = smoothstep(0.58, 0.72, f1 * 0.75 + f2 * 0.25 + ic * 0.12) * smoothstep(0.15, 0.6, ic);
 		// Çatlak: plaka sınırı; gölün içinde ve erimişe yakın yerlerde genişler, kıyıda incelir ve söner.

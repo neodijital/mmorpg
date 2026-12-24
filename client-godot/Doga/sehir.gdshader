@@ -14,14 +14,27 @@ render_mode diffuse_burley, specular_schlick_ggx;
 #include "res://Stil/toon_ortak.gdshaderinc"
 
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
+#ifdef ZEMIN_SADE   // Scripts/World/ZeminSade.cs: kabartma dokuları derlenmez
+#define KABARTI(s, uv) vec4(0.5, 0.5, 1.0, 0.0)
+#else
+#define KABARTI(s, uv) texture(s, uv)
+#endif
 uniform sampler2D cobble : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+#ifndef ZEMIN_SADE
 uniform sampler2D cobble_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+#endif
 uniform sampler2D slab : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+#ifndef ZEMIN_SADE
 uniform sampler2D slab_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+#endif
 uniform sampler2D granite : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+#ifndef ZEMIN_SADE
 uniform sampler2D granite_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+#endif
 uniform sampler2D grass : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+#ifndef ZEMIN_SADE
 uniform sampler2D grass_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+#endif
 
 uniform vec2 center = vec2(0.0);
 uniform float half_size = 64.0;      // merkezden surun ortasına
@@ -75,7 +88,9 @@ void fragment() {
 		float ring = floor(r / ringW);
 		uv.x += ring * 0.37;
 		col = textureGrad(slab, uv, dx, dy).rgb * slab_tint;
+#ifndef ZEMIN_SADE
 		if (kN > 0.0) nT = nrm_unpack(textureGrad(slab_n, uv, dx, dy));
+#endif
 		col *= 0.93 + 0.1 * mod(ring, 2.0);
 		// Halka normallerini döndür (dokunun u'su teğet, v'si yarıçap yönünde).
 		vec2 tdir = vec2(-sin(ang), cos(ang)), rdir = vec2(cos(ang), sin(ang));
@@ -89,7 +104,7 @@ void fragment() {
 			float sd = min(max(q1.x, q1.y), max(q2.x, q2.y)) - 3.6;   // < 0: yıldızın içi
 			vec3 g = texture(granite, p / 4.0).rgb;
 			vec3 gn = vec3(0.0, 0.0, 1.0);
-			if (kN > 0.0) gn = nrm_unpack(texture(granite_n, p / 4.0));
+			if (kN > 0.0) gn = nrm_unpack(KABARTI(granite_n, p / 4.0));
 			vec3 marble = g * vec3(1.25, 1.18, 1.05);
 			vec3 dark = g * vec3(0.42, 0.42, 0.47);
 			col = mix(marble, dark, smoothstep(-0.04, 0.04, sd));
@@ -117,7 +132,7 @@ void fragment() {
 		// Cadde: büyük taşlar, kenarında granit bordür.
 		vec2 uv = (ax < az ? p.yx : p) / 3.6;
 		col = texture(slab, uv).rgb * slab_tint * 0.95;
-		if (kN > 0.0) nT = nrm_unpack(texture(slab_n, uv));
+		if (kN > 0.0) nT = nrm_unpack(KABARTI(slab_n, uv));
 		if (ax < az) nT = vec3(-nT.y, -nT.x, nT.z);
 		float curb = smoothstep(hw - 0.1, hw, axis);
 		if (curb > 0.0) {
@@ -129,7 +144,7 @@ void fragment() {
 		vec2 ug = p / 3.0;
 		col = texture(grass, ug).rgb * vec3(0.62, 0.76, 0.46);
 		col *= 0.85 + nBig * 0.3;
-		if (kN > 0.0) nT = nrm_unpack(texture(grass_n, ug));
+		if (kN > 0.0) nT = nrm_unpack(KABARTI(grass_n, ug));
 		rough = 0.95;
 		spec = 0.2;
 		float curb = smoothstep(lawn_w - 0.05, lawn_w + 0.05, edgeIn);
@@ -143,7 +158,7 @@ void fragment() {
 		// Her yer: arnavut kaldırımı.
 		vec2 uv = p / 2.6;
 		col = texture(cobble, uv).rgb * cobble_tint;
-		if (kN > 0.0) nT = nrm_unpack(texture(cobble_n, uv));
+		if (kN > 0.0) nT = nrm_unpack(KABARTI(cobble_n, uv));
 		rough = 0.9;
 		// Tek düze durmasın: geniş aşınmış (sıcak, açık) ve nemli (soğuk, koyu) alanlar, nemlinin içinde taş aralarında yosun.
 		// Yeni okuma yok: yukarıdaki iki gürültü.
