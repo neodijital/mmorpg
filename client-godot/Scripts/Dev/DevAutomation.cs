@@ -3719,6 +3719,7 @@ public partial class DevAutomation : Node
     /// --binekler: binekli karakterler (sunucusuz vitrin).
     async Task MountLineup()
     {
+        FxOmur.DevSinirsiz = true;   // sahne oyuncudan uzakta kurulur
         await Wait(0.5);
         GameUI.Instance.Visible = false;
         var stage = new Node3D { Name = "Vitrin", Position = new Vector3(0, 400, 0) };
@@ -3731,6 +3732,10 @@ public partial class DevAutomation : Node
         });
         var riders = new[] { (CharacterClass.ClassWarrior, Faction.First, "at"), (CharacterClass.ClassMage, Faction.Second, "kartal"),
                              (CharacterClass.ClassRogue, Faction.Second, "at"), (CharacterClass.ClassPriest, Faction.First, "kartal") };
+        var veri = new Mmo.Net.Proto.GameData();
+        veri.Items.Add(new Mmo.Net.Proto.ItemDef { Id = "deneme_yayi", Type = "silah", WeaponKind = "yay", Model = "yay_valor", Color = "#d4a017" });
+        veri.Items.Add(new Mmo.Net.Proto.ItemDef { Id = "deneme_topuzu", Type = "silah", WeaponKind = "topuz", Model = "topuz", Color = "#d4a017" });
+        GameDB.Onizleme = veri;
         var views = new System.Collections.Generic.List<CharacterView>();
         for (int i = 0; i < riders.Length; i++)
         {
@@ -3739,6 +3744,7 @@ public partial class DevAutomation : Node
             stage.AddChild(v);
             v.Position = new Vector3(-6f + i * 4f, 0, 0);
             v.Setup(cls, race);
+            v.SetWeapon(new[] { "", "", "deneme_yayi", "deneme_topuzu" }[i]);
             v.SetMount(mount);
             views.Add(v);
         }
@@ -3783,9 +3789,28 @@ public partial class DevAutomation : Node
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
         await Shot("binek_arkadan");
+        // Dörtnalda yakından: her binici önden-yandan ve arkadan (dizgin eli, eğilme, silahın yeri, toz).
+        for (int i = 0; i < views.Count; i++)
+            foreach (var (yer, ad) in new[] { (new Vector3(2.6f, 2.5f, 3.4f), "on"), (new Vector3(-3.4f, 2.6f, -2.6f), "arka") })
+            {
+                for (int f = 0; f < 25; f++)
+                {
+                    float dt = (float)GetProcessDeltaTime();
+                    foreach (var v in views) v.Position += new Vector3(9.6f * Mathf.Max(dt, 0.016f), 0, 0);
+                    cam.Position = views[i].Position + yer;
+                    cam.LookAt(stage.ToGlobal(views[i].Position + new Vector3(0, 1.7f, 0)));
+                    await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                }
+                await Shot($"dortnala_{i}_{ad}");
+            }
         foreach (var v in views) v.SetMount(null);
         await Wait(0.5);
         await Shot("binekten_indi");
+        cam.Position = views[0].Position + new Vector3(4.5f, 2.6f, 3f);
+        cam.LookAt(stage.ToGlobal(views[0].Position + new Vector3(0, 1.2f, 0)));
+        views[0].SetMount("at");
+        await Wait(0.25);
+        await Shot("binis_efekti");
         GetTree().Quit();
     }
 

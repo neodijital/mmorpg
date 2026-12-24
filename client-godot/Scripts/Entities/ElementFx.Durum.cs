@@ -399,6 +399,34 @@ public static partial class ElementFx
     /// Yerden kalkan toz halkası (kale kapısı kırılınca).
     public static void Toz(Node parent, Vector3 yer, float k) => TozHalkasi(Kok(parent, yer, 1.4f, "Toz"), 1.2f, 26, k);
 
+    /// Efekt sınırının içinde mi (sayıya bakmaz; süren küçük efektler için).
+    public static bool Yakinda(Vector3 yer) => FxOmur.DevSinirsiz || LocalPlayer.Instance is not { } ben || ben.GlobalPosition.DistanceSquaredTo(yer) <= UzakSinir * UzakSinir;
+
+    /// Dörtnala koşan bineğin arkasında kalan alçak toz (dünya uzayında; MountView açıp kapatır).
+    public static CpuParticles3D ToynakTozu(Node3D binek)
+    {
+        var p = Obek(Parcacik(binek, N(18), 0.8f, 0.85f, TozRenk.Lightened(0.2f) with { A = 0.8f }, TozRenk with { A = 0f }, tekSefer: false), kabar: true);
+        p.Explosiveness = 0f;
+        p.Position = new Vector3(0, 0.22f, -0.3f);
+        p.EmissionShape = CpuParticles3D.EmissionShapeEnum.Box;
+        p.EmissionBoxExtents = new Vector3(0.3f, 0.05f, 0.8f);
+        p.Direction = new Vector3(0, 0.7f, -1f);
+        p.Spread = 30f;
+        p.InitialVelocityMin = 0.4f;
+        p.InitialVelocityMax = 1.2f;
+        p.Gravity = new Vector3(0, 0.3f, 0);
+        return p;
+    }
+
+    /// Bineğe biniş: ayakların çevresinde açılan toz ve kısa altın parıltı.
+    public static void Binis(Node3D kisi)
+    {
+        if (kisi.GetParent() is not Node parent) return;
+        var o = Kok(parent, kisi.GlobalPosition, 1.4f, "Binis");
+        TozHalkasi(o, 0.8f, 18, 0.9f);
+        Yukselen(o, 16, AltinRenk, 0.9f, 2.2f, 0.9f, 0.1f);
+    }
+
     /// Kör Eden Toz: hedefin başında patlayan sarımsı toz bulutu.
     public static void TozBulutu(Node3D hedef, float boy)
     {

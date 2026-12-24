@@ -623,6 +623,7 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   kuruluyor, o anda basılan düğme çalışmıyordu; yenileme artık parmak kalkınca yapılıyor (`GameWindow.Yenile`).
   Deneme: `--oto-test --tek-harita --pencere-dokunus`.
 - **Boss ölümü (0.215.0, 24.12.2026, gece çalışması, yalnız istemci):** boss yere yıkılınca yer sarsılır; gövdesinden altın ışık, geniş dalga ve toz yükselir (`ElementFx.BossOlumu`, `WorldView.BossYikildi`). Büyü Kesen Vuruş'un büyü hasarı düşürmesi hedefin çevresinde dönen mavi halkayla görünür. Atılmayı gerçek sunucuda kare kare ölçen deneme: `--headless -- --oto-test --atilma --isim=Yavuz --sinif=2` (GM karakteri; `--sinif=3` Işınlanma).
+- **Binekte duruş (0.216.0, 24.12.2026, gece çalışması, yalnız istemci):** binici bir eliyle dizgin tutar, dörtnalda öne eğilir ve adımla yaylanır (`RidePose`); asa ve topuz dik durur, yay bacağın dışındadır (`CharacterView.BinekSilahi`). Dörtnalda toynak tozu, bineğe binince toz halkası ve kısa altın parıltı çıkar. Deneme: `--fixed-fps 60 -- --oto-test --binekler --cikti=DIR`.
 - **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;
   `server/guncelleme/` klasöründe daha yeni bir APK varsa "Güncelle" der ve tarayıcıyla indirtir. APK depoda tutulmaz
   (GitHub 100 MB sınırı): PR main'e birleşince GitHub Actions APK'yı derleyip GitHub Releases'e ekler, sunucunun otomatik güncelleme betiği oradan kendisi indirir.
