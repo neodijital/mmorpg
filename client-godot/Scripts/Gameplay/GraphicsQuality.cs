@@ -28,7 +28,7 @@ public static class GraphicsQuality
     public static readonly string[] Names = { "Düşük", "Orta", "Yüksek" };
     public static readonly string[] Notes =
     {
-        "30 FPS · gölge yok · seyrek çimen. En az pil harcar.",
+        "Gölge yok · seyrek çimen. En akıcı, en az pil harcayan.",
         "60 FPS · gölge · sık çimen · ışık huzmeleri. Önerilen.",
         "60 FPS · tam çözünürlük · en uzak çimen. En çok ısınır.",
     };

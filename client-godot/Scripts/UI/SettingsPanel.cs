@@ -96,7 +96,7 @@ public partial class SettingsPanel : Control
         var isiSira = new HBoxContainer();
         isiSira.AddThemeConstantOverride("separation", 12);
         v.AddChild(isiSira);
-        var isiAd = UiKit.Label(isiSira, "Isınınca ve kasınca otomatik düşür", UiTheme.FontNormal, UiTheme.Text);
+        var isiAd = UiKit.Label(isiSira, "Isınınca, kasınca hafiflet", UiTheme.FontNormal, UiTheme.Text);
         isiAd.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         isiAd.VerticalAlignment = VerticalAlignment.Center;
         _isi = new Button[2];
@@ -107,7 +107,7 @@ public partial class SettingsPanel : Control
             {
                 Settings.IsinmaOto = acik;
                 Refresh();
-                GameUI.Instance?.Toast("Isınınca ve kasınca otomatik düşür: " + (acik ? "açık" : "kapalı"));
+                GameUI.Instance?.Toast("Isınınca, kasınca hafiflet: " + (acik ? "açık" : "kapalı"));
             }, UiTheme.Button, UiTheme.FontNormal, 80);
             b.CustomMinimumSize = new Vector2(160, 80);
             _isi[i] = b;

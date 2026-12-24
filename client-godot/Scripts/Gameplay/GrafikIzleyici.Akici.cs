@@ -5,7 +5,7 @@
 //   · 5 ayrıca en çok 30 FPS (düzenli 30, 30 ile 45 arasında oynayan hızdan akıcı görünür)
 // İki basamak çözünürlük kare hızını %8'den az artırdıysa darboğaz piksel değildir: çözünürlük geri verilir, doğrudan hafif
 // hale geçilir. Hız 45 sn hedefte kalırsa bir basamak geri çıkılır; çıkınca yeniden düşerse sonraki deneme iki kat bekler.
-// Isınma sınırıyla birlikte çalışır (küçük olan geçerli). Ayarlar'daki "Isınınca ve kasınca otomatik düşür" ikisini de kapatır.
+// Isınma sınırıyla birlikte çalışır (küçük olan geçerli). Ayarlar'daki "Isınınca, kasınca hafiflet" ikisini de kapatır.
 
 using System;
 using Godot;
