@@ -831,7 +831,9 @@ type LoginRequest struct {
 	// "Bu cihazda açık kal": şifreyle girişte true ise cevapta device_token gelir.
 	Remember bool `protobuf:"varint,4,opt,name=remember,proto3" json:"remember,omitempty"`
 	// Doluysa kullanıcı adı ve şifre yerine bu anahtarla girilir (şifre cihazda saklanmaz).
-	DeviceToken   string `protobuf:"bytes,5,opt,name=device_token,json=deviceToken,proto3" json:"device_token,omitempty"`
+	DeviceToken string `protobuf:"bytes,5,opt,name=device_token,json=deviceToken,proto3" json:"device_token,omitempty"`
+	// Uygulamanın sürüm kodu (APK kodu). Sunucuda daha yeni APK varsa ERR_VERSION_MISMATCH: güncellemeden girilmez.
+	AppCode       int32 `protobuf:"varint,6,opt,name=app_code,json=appCode,proto3" json:"app_code,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -899,6 +901,13 @@ func (x *LoginRequest) GetDeviceToken() string {
 		return x.DeviceToken
 	}
 	return ""
+}
+
+func (x *LoginRequest) GetAppCode() int32 {
+	if x != nil {
+		return x.AppCode
+	}
+	return 0
 }
 
 type LoginResponse struct {
@@ -1338,6 +1347,7 @@ type EnterWorldRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	WorldToken    string                 `protobuf:"bytes,1,opt,name=world_token,json=worldToken,proto3" json:"world_token,omitempty"`
 	ClientVersion int32                  `protobuf:"varint,2,opt,name=client_version,json=clientVersion,proto3" json:"client_version,omitempty"`
+	AppCode       int32                  `protobuf:"varint,3,opt,name=app_code,json=appCode,proto3" json:"app_code,omitempty"` // LoginRequest.app_code gibi
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1382,6 +1392,13 @@ func (x *EnterWorldRequest) GetWorldToken() string {
 func (x *EnterWorldRequest) GetClientVersion() int32 {
 	if x != nil {
 		return x.ClientVersion
+	}
+	return 0
+}
+
+func (x *EnterWorldRequest) GetAppCode() int32 {
+	if x != nil {
+		return x.AppCode
 	}
 	return 0
 }
@@ -9227,7 +9244,7 @@ func (x *Pong) GetServerTimeMs() int64 {
 // Sunucu bağlantıyı kapatmadan önce nedenini bildirir.
 type Kick struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Reason        ResultCode             `protobuf:"varint,1,opt,name=reason,proto3,enum=mmo.ResultCode" json:"reason,omitempty"`
+	Reason        ResultCode             `protobuf:"varint,1,opt,name=reason,proto3,enum=mmo.ResultCode" json:"reason,omitempty"` // ERR_VERSION_MISMATCH: yeni sürüm çıktı, istemci güncelleme ekranını açar
 	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -19366,13 +19383,14 @@ const file_game_proto_rawDesc = "" +
 	"\bpassword\x18\x02 \x01(\tR\bpassword\x12%\n" +
 	"\x0eclient_version\x18\x03 \x01(\x05R\rclientVersion\";\n" +
 	"\x10RegisterResponse\x12'\n" +
-	"\x06result\x18\x01 \x01(\x0e2\x0f.mmo.ResultCodeR\x06result\"\xac\x01\n" +
+	"\x06result\x18\x01 \x01(\x0e2\x0f.mmo.ResultCodeR\x06result\"\xc7\x01\n" +
 	"\fLoginRequest\x12\x1a\n" +
 	"\busername\x18\x01 \x01(\tR\busername\x12\x1a\n" +
 	"\bpassword\x18\x02 \x01(\tR\bpassword\x12%\n" +
 	"\x0eclient_version\x18\x03 \x01(\x05R\rclientVersion\x12\x1a\n" +
 	"\bremember\x18\x04 \x01(\bR\bremember\x12!\n" +
-	"\fdevice_token\x18\x05 \x01(\tR\vdeviceToken\"\x96\x01\n" +
+	"\fdevice_token\x18\x05 \x01(\tR\vdeviceToken\x12\x19\n" +
+	"\bapp_code\x18\x06 \x01(\x05R\aappCode\"\x96\x01\n" +
 	"\rLoginResponse\x12'\n" +
 	"\x06result\x18\x01 \x01(\x0e2\x0f.mmo.ResultCodeR\x06result\x12\x1d\n" +
 	"\n" +
@@ -19402,11 +19420,12 @@ const file_game_proto_rawDesc = "" +
 	"\tgame_host\x18\x02 \x01(\tR\bgameHost\x12\x1b\n" +
 	"\tgame_port\x18\x03 \x01(\x05R\bgamePort\x12\x1f\n" +
 	"\vworld_token\x18\x04 \x01(\tR\n" +
-	"worldToken\"[\n" +
+	"worldToken\"v\n" +
 	"\x11EnterWorldRequest\x12\x1f\n" +
 	"\vworld_token\x18\x01 \x01(\tR\n" +
 	"worldToken\x12%\n" +
-	"\x0eclient_version\x18\x02 \x01(\x05R\rclientVersion\"\xa1\x03\n" +
+	"\x0eclient_version\x18\x02 \x01(\x05R\rclientVersion\x12\x19\n" +
+	"\bapp_code\x18\x03 \x01(\x05R\aappCode\"\xa1\x03\n" +
 	"\x12EnterWorldResponse\x12'\n" +
 	"\x06result\x18\x01 \x01(\x0e2\x0f.mmo.ResultCodeR\x06result\x12\x1b\n" +
 	"\tentity_id\x18\x02 \x01(\rR\bentityId\x123\n" +

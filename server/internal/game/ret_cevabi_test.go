@@ -56,6 +56,12 @@ func TestRejectedJoinGetsReply(t *testing.T) {
 	if r.GetEnterWorldResp().GetResult() != pb.ResultCode_ERR_VERSION_MISMATCH {
 		t.Fatalf("beklenmeyen cevap: %v", r)
 	}
+	// Protokolü yeten ama uygulaması sunulan APK'dan eski olan da giremez.
+	w.sonUygulama.Store(300)
+	r = ask(&pb.Envelope{Payload: &pb.Envelope_EnterWorldReq{EnterWorldReq: &pb.EnterWorldRequest{ClientVersion: 9, AppCode: 299}}})
+	if r.GetEnterWorldResp().GetResult() != pb.ResultCode_ERR_VERSION_MISMATCH {
+		t.Fatalf("eski uygulama girememeli: %v", r)
+	}
 }
 
 func isTimeout(err error) bool {

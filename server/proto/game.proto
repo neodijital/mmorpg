@@ -97,6 +97,8 @@ message LoginRequest {
   bool remember = 4;
   // Doluysa kullanıcı adı ve şifre yerine bu anahtarla girilir (şifre cihazda saklanmaz).
   string device_token = 5;
+  // Uygulamanın sürüm kodu (APK kodu). Sunucuda daha yeni APK varsa ERR_VERSION_MISMATCH: güncellemeden girilmez.
+  int32 app_code = 6;
 }
 message LoginResponse {
   ResultCode result = 1;
@@ -141,6 +143,7 @@ message SelectCharacterResponse {
 message EnterWorldRequest {
   string world_token = 1;
   int32 client_version = 2;
+  int32 app_code = 3;        // LoginRequest.app_code gibi
 }
 message EnterWorldResponse {
   ResultCode result = 1;
@@ -1128,7 +1131,7 @@ message Pong {
 
 // Sunucu bağlantıyı kapatmadan önce nedenini bildirir.
 message Kick {
-  ResultCode reason = 1;
+  ResultCode reason = 1;     // ERR_VERSION_MISMATCH: yeni sürüm çıktı, istemci güncelleme ekranını açar
   string message = 2;
 }
 

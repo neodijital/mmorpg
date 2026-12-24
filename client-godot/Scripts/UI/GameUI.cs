@@ -138,10 +138,8 @@ public partial class GameUI : CanvasLayer
         var birak = UiKit.Button(_reconnect, "Giriş ekranına dön", Logout, UiTheme.Dark, UiTheme.FontNormal, 90);
         UiKit.Corner(birak, 0.5f, 0.68f, Vector2.Zero, new Vector2(520, 90));
         _busy = Overlay(top, "Lütfen bekle...", 0.6f, out _busyText);
-        var guncelleme = new UpdateChecker { Name = "Guncelleme" };
-        guncelleme.BuildBar(top); // indirme çubuğu: mesaj kutusunun altında kalsın
         BuildMessageBox(top);
-        AddChild(guncelleme);
+        AddChild(Guncelleme = new UpdateChecker { Name = "Guncelleme" });   // kendi üst katmanında durur
     }
 
     T AddScreen<T>(T screen) where T : UiScreen
@@ -167,6 +165,7 @@ public partial class GameUI : CanvasLayer
         return dim;
     }
 
+    public UpdateChecker Guncelleme { get; private set; }
     Button _msgOkBtn, _msgCancelBtn;
 
     void BuildMessageBox(Control parent)
@@ -484,7 +483,8 @@ public partial class GameUI : CanvasLayer
     void HandleServerError(ErrorResponse e)
     {
         string text = string.IsNullOrEmpty(e.Message) ? GameTexts.Error(e.Result) : e.Message;
-        if (_current == Hud) Hud.CombatLog.AddInfo(text, UiTheme.Error);
+        if (e.Result == ResultCode.ErrVersionMismatch) Toast(text, 15);   // yeni sürüm çıktı, az sonra oyundan çıkarılacak
+        else if (_current == Hud) Hud.CombatLog.AddInfo(text, UiTheme.Error);
         else Toast(text);
     }
 }

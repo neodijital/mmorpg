@@ -27,6 +27,8 @@ namespace Mmo.Net
     {
         /// Sürüm numarası: sunucudaki min_client_version'dan küçükse giriş reddedilir.
         public int ClientVersion = 1;
+        /// Uygulamanın sürüm kodu (APK): sunucuda daha yenisi varsa girilmez, oyundaysa çıkarılır.
+        public int AppCode;
         public string LoginHost = "127.0.0.1";
         public int LoginPort = 7000;
 
@@ -42,6 +44,8 @@ namespace Mmo.Net
         public event Action<string> OnKicked;
         /// Yeniden bağlanma tamamen başarısız oldu: kullanıcıyı giriş ekranına döndür.
         public event Action OnSessionLost;
+        /// Sunucuda daha yeni sürüm var, bu uygulamayla oynanamaz: güncelleme ekranı açılır.
+        public event Action OnVersionOld;
         public event Action<ErrorResponse> OnServerError;
 
         // ---- Dövüş, eşya, pazar ----
@@ -216,7 +220,7 @@ namespace Mmo.Net
 
         public async Task LoginAsync(string username, string password)
         {
-            var istek = new LoginRequest { Username = username, Password = password, ClientVersion = ClientVersion };
+            var istek = new LoginRequest { Username = username, Password = password, ClientVersion = ClientVersion, AppCode = AppCode };
             await GirisYap(istek);
             _giris = istek;
             SetState(ClientState.LoggedIn);
@@ -225,10 +229,10 @@ namespace Mmo.Net
         /// Şifreyle giriş; cevapta "bu cihazda açık kal" anahtarı gelir (eski sunucuda boş).
         public async Task<string> LoginRememberAsync(string username, string password)
         {
-            var istek = new LoginRequest { Username = username, Password = password, ClientVersion = ClientVersion };
+            var istek = new LoginRequest { Username = username, Password = password, ClientVersion = ClientVersion, AppCode = AppCode };
             var r = await GirisYap(new LoginRequest(istek) { Remember = true });
             // Kopunca yeniden giriş anahtarla olur; şifre bellekte tutulmaz.
-            _giris = r.DeviceToken == "" ? istek : new LoginRequest { DeviceToken = r.DeviceToken, ClientVersion = ClientVersion };
+            _giris = r.DeviceToken == "" ? istek : new LoginRequest { DeviceToken = r.DeviceToken, ClientVersion = ClientVersion, AppCode = AppCode };
             SetState(ClientState.LoggedIn);
             return r.DeviceToken;
         }
@@ -236,7 +240,7 @@ namespace Mmo.Net
         /// Cihaz anahtarıyla (şifresiz) giriş; hesabın kullanıcı adını verir.
         public async Task<string> LoginWithDeviceAsync(string token)
         {
-            var istek = new LoginRequest { DeviceToken = token, ClientVersion = ClientVersion };
+            var istek = new LoginRequest { DeviceToken = token, ClientVersion = ClientVersion, AppCode = AppCode };
             var r = await GirisYap(istek);
             _giris = istek;
             SetState(ClientState.LoggedIn);
@@ -298,7 +302,7 @@ namespace Mmo.Net
             {
                 var e = await conn.RequestAsync(new Envelope
                 {
-                    EnterWorldReq = new EnterWorldRequest { WorldToken = sel.WorldToken, ClientVersion = ClientVersion }
+                    EnterWorldReq = new EnterWorldRequest { WorldToken = sel.WorldToken, ClientVersion = ClientVersion, AppCode = AppCode }
                 });
                 Check(e.EnterWorldResp?.Result);
                 return (conn, e.EnterWorldResp);
@@ -738,6 +742,7 @@ namespace Mmo.Net
                     CloseGame();
                     SetState(ClientState.Disconnected);
                     Raise(OnKicked, env.Kick.Message);
+                    if (env.Kick.Reason == ResultCode.ErrVersionMismatch) Raise(OnVersionOld);
                     break;
             }
         }
@@ -868,8 +873,9 @@ namespace Mmo.Net
 
         // ---------------- Yardımcılar ----------------
 
-        static void Check(ResultCode? code)
+        void Check(ResultCode? code)
         {
+            if (code == ResultCode.ErrVersionMismatch) Raise(OnVersionOld);
             if (code == null) throw new NetException(ResultCode.ErrInternal);
             if (code.Value != ResultCode.Ok) throw new NetException(code.Value);
         }
