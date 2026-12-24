@@ -134,3 +134,26 @@ func TestComboKisaltma(t *testing.T) {
 		}
 	}
 }
+
+// Büyücü'nün oyunculara büyüsü düşük seviyede zayıflar; en üst seviyede, canavara ve Sağlıkçı'da değişmez.
+func TestPvPSpellScale(t *testing.T) {
+	w := pvpWorld()
+	p := skillUser(t, w, 1, "Buyucu", pb.CharacterClass_CLASS_MAGE, 300, 300)
+	op := skillUser(t, w, 2, "Hedef", pb.CharacterClass_CLASS_WARRIOR, 310, 300)
+	ates := w.data.Skills["ates_topu"]
+	p.Level = w.data.MaxLevel
+	if got := w.pvpSpellScale(p, ates, foe{p: op}, 1000); got != 1000 {
+		t.Errorf("en üst seviyede azalmamalı: %d", got)
+	}
+	p.Level = w.data.MaxLevel - 20
+	if got, want := w.pvpSpellScale(p, ates, foe{p: op}, 1000), int32(1000-20000*w.data.Genel.PvP.BuyuSeviyeAzalma); got != want || got >= 1000 {
+		t.Errorf("20 seviye altta %d, beklenen %d", got, want)
+	}
+	if got := w.pvpSpellScale(p, ates, foe{m: testMonster(w, "boz_kurt", 305, 300)}, 1000); got != 1000 {
+		t.Errorf("canavara azalmamalı: %d", got)
+	}
+	p.Class = pb.CharacterClass_CLASS_PRIEST
+	if got := w.pvpSpellScale(p, w.data.Skills["kutsal_isik"], foe{p: op}, 1000); got != 1000 {
+		t.Errorf("Sağlıkçı'nın büyüsü azalmamalı: %d", got)
+	}
+}

@@ -507,6 +507,8 @@ type PvPKurali struct {
 	// Öbür ırktan oyuncuya büyü vuran, buyu_yavaslama_sn boyunca bu oranda yavaş yürür (0 = kapalı).
 	BuyuYavaslama   float64 `yaml:"buyu_yavaslama"`
 	BuyuYavaslamaSn float64 `yaml:"buyu_yavaslama_sn"`
+	// En üst seviyenin altındaki her seviye için Büyücü'nün öbür ırktan oyuncuya büyüsü bu oranda azalır (0 = kapalı).
+	BuyuSeviyeAzalma float64 `yaml:"buyu_seviye_azalma"`
 	// PvP haritasında oyunculara yapılan iyileştirme ve kalkanlar bununla çarpılır. Yazılmazsa 1.
 	IyilestirmeCarpani float64 `yaml:"iyilestirme_carpani"`
 	// PvP haritasında can iksirlerinin doldurduğu can bununla çarpılır (mana iksirleri değişmez). Yazılmazsa 1.
@@ -2361,8 +2363,8 @@ func Load(dir string) (*Data, error) {
 	if t := g.Tamir; t.KesimAsinma < 0 || t.OlumAsinma < 0 || t.UcretOrani < 0 || t.ArtiCarpani < 0 || t.UyariEsigi < 0 || t.UyariEsigi > MaxWear {
 		bad("genel.yaml: tamir: değerler eksi olamaz, uyari_esigi en fazla %d", MaxWear)
 	}
-	if g.PvP.BuyuYavaslama < 0 || g.PvP.BuyuYavaslama >= 1 || g.PvP.BuyuYavaslamaSn < 0 {
-		bad("genel.yaml: pvp.buyu_yavaslama 0 ile 1 arasında, buyu_yavaslama_sn 0 ya da daha büyük olmalı")
+	if g.PvP.BuyuYavaslama < 0 || g.PvP.BuyuYavaslama >= 1 || g.PvP.BuyuYavaslamaSn < 0 || g.PvP.BuyuSeviyeAzalma < 0 || g.PvP.BuyuSeviyeAzalma > 0.02 {
+		bad("genel.yaml: pvp.buyu_yavaslama 0 ile 1 arasında, buyu_yavaslama_sn 0 ya da daha büyük, buyu_seviye_azalma 0 ile 0.02 arasında olmalı")
 	}
 	if g.PvP.IksirCarpani == 0 {
 		g.PvP.IksirCarpani = 1

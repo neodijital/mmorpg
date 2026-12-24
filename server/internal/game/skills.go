@@ -361,7 +361,7 @@ func (w *World) skillHit(p *Player, sk *gamedata.Skill, f foe, now time.Time) {
 				}
 			}
 		}
-		amount = w.pvpScale(f, amount)
+		amount = w.pvpSpellScale(p, sk, f, w.pvpScale(f, amount))
 		w.emitCombatEv(&pb.CombatEvent{AttackerId: p.ID, TargetId: t.ID, SkillId: sk.Kod, Amount: amount, Kind: kind,
 			Resisted: kind != pb.CombatKind_MISS && resistShown(w.data, def.Res.of(sk.Element))}, t.X, t.Z)
 		landed = kind != pb.CombatKind_MISS

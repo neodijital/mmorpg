@@ -330,6 +330,9 @@ pvp:
   # Hançer'i %100 yeniyordu. Canavara büyü atarken ve düello maçında yavaşlama yok. 0 = kapalı.
   buyu_yavaslama: 0.45     # 1v1 ölçümü 25.12.2026
   buyu_yavaslama_sn: 1.2
+  # Büyücü'nün öbür ırktan oyuncuya büyüsü, 60'ın altındaki her seviye için bu oranda azalır (45. seviyede %15, 35'te %25).
+  # SC'lerin sabit defansı fiziksel vuruşu düşük seviyede çok keser, büyüyü hiç kesmez. Canavara karşı değişmez.
+  buyu_seviye_azalma: 0.01  # 1v1 ölçümü 25.12.2026: Büyücü 35. seviyede dövüşlerin ~%80'ini kazanıyordu
   # PvP haritasında oyunculara yapılan iyileştirme (skill'ler, Kutsal Alan) ve kalkanlar (Işık Kalkanı) bununla
   # çarpılır. İksirler bu kurala girmez.
   iyilestirme_carpani: 0.45  # Claude önerisi 17.12.2026, iç testte ayarlanacak
