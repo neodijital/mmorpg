@@ -40,6 +40,9 @@ public partial class DevAutomation
         }
         // --acilis: resim çekilmez; her pencerenin ilk ve ikinci açılışındaki en uzun kare yazılır (yazılımsal çizicide değil, başsız ölç).
         bool olc = Array.IndexOf(args, "--acilis") >= 0;
+        // --dokun [--tohum=N]: resim çekilmez; her pencere açılınca 15 rastgele dokunuş (RastgeleDokunusTest.cs), hata aranır.
+        bool dokun = Array.IndexOf(args, "--dokun") >= 0;
+        var rast = new Random(int.Parse(Array.Find(args, a => a.StartsWith("--tohum="))?[8..] ?? "1"));
         async Task<double> AcilisSuresi(Action ac)
         {
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
@@ -56,6 +59,21 @@ public partial class DevAutomation
         async Task Bak(string ad, Action ac, Control kok, Action kapat = null)
         {
             if (bolum != null && Array.IndexOf(bolum, ad) < 0) return;
+            if (dokun)
+            {
+                GD.Print("[OTO-TEST] pencere: " + ad);
+                ac();
+                await Wait(0.3);
+                for (int i = 0; i < 15; i++)
+                {
+                    await RastgeleDokun(rast, new());
+                    await Wait(0.1);
+                }
+                h.CloseWindows();
+                (kapat ?? (() => (kok as GameWindow)?.Close()))();
+                await Wait(0.1);
+                return;
+            }
             if (olc)
             {
                 double ilk = await AcilisSuresi(ac);
