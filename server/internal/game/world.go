@@ -302,6 +302,7 @@ type World struct {
 	parties      map[int64]*Party      // parti numarası → parti (bkz. party.go)
 	partyByChar  map[int64]*Party      // karakter → partisi
 	partyInvites map[int64]partyInvite // davet edilen karakter → bekleyen davet
+	board        map[int64]*boardEntry // Parti Ara ilanları: karakter → ilan (party_board.go)
 	nextPartyID  int64
 
 	clans       map[int64]*Clan      // klan numarası → klan (bkz. clan.go)
@@ -379,6 +380,7 @@ func NewWorld(cfg WorldConfig, saver *Saver, stats *Stats, log *slog.Logger) *Wo
 		parties:       make(map[int64]*Party),
 		partyByChar:   make(map[int64]*Party),
 		partyInvites:  make(map[int64]partyInvite),
+		board:         make(map[int64]*boardEntry),
 		clans:         make(map[int64]*Clan),
 		clanByChar:    make(map[int64]*Clan),
 		clanInvites:   make(map[int64]clanInvite),
@@ -877,6 +879,8 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 		w.handleStallTitle(p, env.Seq, m.StallTitleReq)
 	case *pb.Envelope_PartyInviteReq:
 		w.handlePartyInvite(p, m.PartyInviteReq)
+	case *pb.Envelope_PartyBoardReq:
+		w.handlePartyBoard(p, m.PartyBoardReq)
 	case *pb.Envelope_PartyInviteReply:
 		w.handlePartyInviteReply(p, m.PartyInviteReply)
 	case *pb.Envelope_PartyLeaveReq:
@@ -1125,7 +1129,7 @@ func (w *World) handleChat(p *Player, req *pb.ChatSend) {
 	}
 	w.stats.Chats.Add(1)
 	msg := &pb.Envelope{Payload: &pb.Envelope_ChatMsg{ChatMsg: &pb.ChatMessage{
-		Channel: req.Channel, FromName: p.Name, FromEntityId: p.ID, Text: text}}}
+		Channel: req.Channel, FromName: p.Name, FromEntityId: p.ID, Text: text, Official: p.gm}}}
 
 	switch req.Channel {
 	case pb.ChatChannel_CHAT_LOCAL:
