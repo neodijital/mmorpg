@@ -1,4 +1,4 @@
-// Görevler penceresi (Menü → Görevler): üç sekme. Üçüncüsü Hikâye (QuestLogWindow.Hikaye.cs): Güneş Mührü ve bölümler.
+// Görevler penceresi (Menü → Görevler): dört sekme. Hikâye (QuestLogWindow.Hikaye.cs): Güneş Mührü ve bölümler; Yaratıklar (QuestLogWindow.Yaratiklar.cs): defter.
 //   Harita Görevleri: her haritanın tek seferlik görev zinciri (bölüm). Her bölümün sıradaki görevi, ipucu,
 //     ilerleme ve ödül; bitince ödül kendiliğinden verilir. Seviye yetmeyen görev kilitli görünür.
 //   Günlük Görevler: kaç canavar kesildi, kaç tane kaldı, canavar hangi bölgede, ödül ne; tamamlanan görev Kâhya'ya teslim edilir.
@@ -15,8 +15,8 @@ public partial class QuestLogWindow : GameWindow
     VBoxContainer _list;
     Label _reset;
     bool _near;
-    enum Sekme { Harita, Gunluk, Hikaye }
-    readonly Button[] _tabs = new Button[3];
+    enum Sekme { Harita, Gunluk, Hikaye, Yaratiklar }
+    readonly Button[] _tabs = new Button[4];
     Sekme _sekme;
     bool _daily => _sekme == Sekme.Gunluk;
 
@@ -27,11 +27,11 @@ public partial class QuestLogWindow : GameWindow
     {
         var tabs = new HBoxContainer();
         Body.AddChild(tabs);
-        string[] names = { "Harita Görevleri", "Günlük Görevler", "Hikâye" };
-        for (int i = 0; i < 3; i++)
+        string[] names = { "Harita Görevleri", "Günlük Görevler", "Hikâye", "Yaratıklar" };
+        for (int i = 0; i < _tabs.Length; i++)
         {
             var s = (Sekme)i;
-            _tabs[i] = UiKit.Button(tabs, names[i], () => { _sekme = s; Refresh(); }, null, UiTheme.FontNormal, 76);
+            _tabs[i] = UiKit.Button(tabs, names[i], () => { if (s == Sekme.Yaratiklar) OpenBeasts(); else { _sekme = s; Refresh(); } }, null, UiTheme.FontNormal, 76);
             _tabs[i].SizeFlagsHorizontal = SizeFlags.ExpandFill;
         }
         _summary = UiKit.Label(Body, "", UiTheme.FontSmall, UiTheme.TextDim);
@@ -77,11 +77,13 @@ public partial class QuestLogWindow : GameWindow
     {
         if (!Visible) return;
         var st = Client.Rewards;
-        if (_sekme == Sekme.Hikaye && GameDB.Hikaye == null) _sekme = Sekme.Harita;
+        bool defter = GameDB.Hikaye?.Beasts.Count > 0;   // eski sunucuda yok
+        if ((_sekme == Sekme.Hikaye && GameDB.Hikaye == null) || (_sekme == Sekme.Yaratiklar && !defter)) _sekme = Sekme.Harita;
         _summary.Visible = _reset.Visible = true;
         ClearChildren(_list);
-        for (int i = 0; i < 3; i++) UiKit.SetButtonColor(_tabs[i], i == (int)_sekme ? UiTheme.AccentDark : UiTheme.Button);
+        for (int i = 0; i < _tabs.Length; i++) UiKit.SetButtonColor(_tabs[i], i == (int)_sekme ? UiTheme.AccentDark : UiTheme.Button);
         _tabs[2].Visible = GameDB.Hikaye != null;   // eski sunucu
+        _tabs[3].Visible = defter;
         if (st == null)
         {
             _summary.Text = "";
@@ -92,6 +94,11 @@ public partial class QuestLogWindow : GameWindow
         if (_sekme == Sekme.Hikaye)
         {
             RefreshStory(st);
+            return;
+        }
+        if (_sekme == Sekme.Yaratiklar)
+        {
+            RefreshBeasts();
             return;
         }
         if (_sekme == Sekme.Harita)

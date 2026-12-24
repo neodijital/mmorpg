@@ -789,6 +789,11 @@ message Story {
   repeated string shard_quests = 5;     // Güneş Mührü'nün parçalarını veren görevler, parça sırasıyla
   repeated StoryTips tips = 6;          // yükleme ekranında haritaya özel satırlar
   repeated StoryGreeting greetings = 7; // yanından geçerken NPC'nin söylediği kısa söz
+  repeated StoryBeast beasts = 8;       // Yaratık Defteri'nin notları (canavarlar.yaml sırasıyla)
+}
+message StoryBeast {
+  string id = 1;         // MonsterDef.id
+  string text = 2;
 }
 message StoryPerson {
   string id = 1;
@@ -829,6 +834,11 @@ message StoryGreeting {
 // Oyuncu bir anlatımı gördü: "acilis", "son" ya da bölümün kodu. Bir daha kendiliğinden oynamaz.
 message StorySeenRequest {
   string id = 1;
+}
+// Yaratık Defteri: hangi canavardan kaç tane kesildi. Defter açılınca istenir; her kesişte yollanmaz.
+message BeastBookRequest {}
+message BeastBook {
+  map<string, int32> kills = 1;  // MonsterDef.id → kesilen; kesilmemiş canavar yazılmaz
 }
 
 // Tamir (genel.yaml → tamir; Yavuz kararı 19.12.2026). Giyilen silah ve zırhlar canavar kestikçe ve ölünce aşınır;
@@ -1971,6 +1981,9 @@ message Envelope {
     EventList event_list = 211;
     // Stat sıfırlama (220)
     StatResetRequest stat_reset_req = 220;
+    // Yaratık Defteri (340-341)
+    BeastBookRequest beast_book_req = 340;
+    BeastBook beast_book = 341;
     // arkadaş listesi ve engelleme (240-249)
     FriendListRequest friend_list_req = 240;
     FriendList friend_list = 241;

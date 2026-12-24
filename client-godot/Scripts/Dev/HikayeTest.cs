@@ -92,7 +92,17 @@ public partial class DevAutomation
         await Wait(0.5);
         if (hud.Konusma.Visible) throw new Exception("pencere açıkken konuşma kutusu görünüyor");
         await Shot("hikaye_sekmesi");
+        await Defter(hud, client);
+        await Shot("defter_bos");
         hud.CloseWindows();
+    }
+
+    async Task Defter(HudScreen hud, GameClient client)
+    {
+        hud.Quests.OpenBeasts();
+        for (int i = 0; i < 50 && client.Beasts == null; i++) await Wait(0.1);
+        if (client.Beasts == null) throw new Exception("Yaratık Defteri gelmedi");
+        await Wait(0.5);
     }
 
     async Task HikayeDolu(GameUI ui, GameClient client, Story h)
@@ -127,6 +137,17 @@ public partial class DevAutomation
         await Wait(0.5);
         await Shot("hikaye_okuma");
         if (once < 500 || Mathf.Abs(kaydir.ScrollVertical - once) > 5) throw new Exception($"liste kaydı: {once} → {kaydir.ScrollVertical}");
+        // Yaratık Defteri'nin dolu hâli: her harita ve bosslar.
+        await Defter(hud, client);
+        int sayi = 3;
+        foreach (var y in h.Beasts) client.Beasts.Kills[y.Id] = sayi += 7;
+        client.Beasts.Kills.Remove("boz_ayi");
+        foreach (int harita in new[] { 1, 2, 3, 4, 6, -1, -2 })
+        {
+            hud.Quests.DefterAc(harita);
+            await Wait(0.5);
+            await Shot("defter_" + harita);
+        }
         hud.CloseWindows();
         // En uzun söz kutuya sığıyor mu.
         StoryLine uzun = null;

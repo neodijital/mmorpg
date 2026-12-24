@@ -1,6 +1,7 @@
 // Hikâye görselleri (DevAutomation), sunucusuz:
 //   --kisi-portreleri [--kisi=ad,ad]    konuşma kutusunun portreleri (Arayuz/kisiler/<ad>.png), oyunun kendi modellerinden.
 //                                       (Ejder'inki açılıştaki resminden kesilir: isle.py)
+//   --yaratik-resimleri [--kisi=kod,kod] Yaratık Defteri'nin resimleri (Arayuz/yaratiklar/<kod>.jpg): bütün canavarlar, boydan.
 //   --giris-kamera --hikaye-resimleri --rota-dosyasi=tools/hikaye-resimleri/noktalar.json [--rota=ad]
 //                                       açılış ve sonun resimleri (Arayuz/hikaye/<ad>.jpg): oyun dünyasında kurulmuş sahneler.
 // Çıkanları yerine koyan betik: tools/hikaye-resimleri/isle.py.
@@ -111,6 +112,65 @@ public partial class DevAutomation
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
             vp.GetTexture().GetImage().SavePng($"{_out}/{k.Ad}.png");
             GD.Print($"[OTO-TEST] portre: {k.Ad} boy {boy:0.00}");
+            sahne.Free();
+        }
+        GetTree().Quit();
+    }
+
+    /// Haritaya göre arka renk (MapDef.id; 0: dünya bossları ve yeri belli olmayanlar).
+    static readonly Dictionary<int, string> YaratikArka = new()
+    {
+        [0] = "#5a3a1a", [1] = "#5f6b34", [2] = "#2c5236", [3] = "#33525a", [4] = "#8a5a30", [6] = "#5e2a16",
+    };
+
+    async Task YaratikResimleri()
+    {
+        await Wait(0.5);
+        if (!GameDB.Ready && !DunyaOnbellek.Yukle()) throw new Exception("önbellekte oyun verisi yok");
+        string yalniz = null;
+        foreach (var a in OS.GetCmdlineUserArgs()) if (a.StartsWith("--kisi=")) yalniz = a["--kisi=".Length..];
+        GetViewport().Disable3D = true;
+        GameUI.Instance.Visible = false;
+        var vp = new SubViewport
+        {
+            Size = new Vector2I(900, 900), OwnWorld3D = true, TransparentBg = true, Msaa3D = Viewport.Msaa.Msaa4X, RenderTargetUpdateMode = SubViewport.UpdateMode.Always,
+        };
+        GetTree().Root.AddChild(vp);
+        foreach (var y in GameDB.Hikaye.Beasts)
+        {
+            if (yalniz != null && Array.IndexOf(yalniz.Split(','), y.Id) < 0) continue;
+            int harita = 0;
+            foreach (var m in GameDB.Maps)
+                foreach (var s in m.Spawns) if (harita == 0 && s.MonsterId == y.Id) harita = m.Id;
+            var arka = new Color(YaratikArka.GetValueOrDefault(harita, YaratikArka[0]));
+            var sahne = new Node3D();
+            vp.AddChild(sahne);
+            sahne.AddChild(new WorldEnvironment
+            {
+                Environment = new Godot.Environment
+                {
+                    AmbientLightSource = Godot.Environment.AmbientSource.Color,
+                    AmbientLightColor = arka.Lerp(Colors.White, 0.6f), AmbientLightEnergy = 0.7f, TonemapMode = Godot.Environment.ToneMapper.Filmic,
+                },
+            });
+            sahne.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-32, 38, 0), LightEnergy = 1.6f, LightColor = new Color(1f, 0.94f, 0.84f), ShadowEnabled = true });
+            sahne.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-18, -150, 0), LightEnergy = 1.6f, LightColor = arka.Lerp(Colors.White, 0.4f) * 1.5f });
+            var model = KisiModeli(sahne, "canavar:" + y.Id);
+            model.RotationDegrees = new Vector3(0, y.Id.Contains("trol") ? -32 : 32, 0);   // kambur trolün yüzü öbür yandan görünür
+            await Wait(0.7);
+            var kutu = GovdeKutusu(model);
+            var orta = kutu.GetCenter();
+            float yari = Mathf.Max(kutu.Size.Y, Mathf.Max(kutu.Size.X, kutu.Size.Z * 0.6f)) * 0.5f * 1.9f;   // kemik kutusu gövdeden küçüktür; fazla boşluğu isle.py keser
+            var cam = new Camera3D { Fov = 24 };
+            sahne.AddChild(cam);
+            float uzak = yari / Mathf.Tan(Mathf.DegToRad(12)) + kutu.Size.Z * 0.35f;
+            cam.Position = orta + new Vector3(0, yari * 0.35f, uzak);
+            cam.LookAt(orta);
+            cam.Current = true;
+            await Wait(0.3);
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            vp.GetTexture().GetImage().SavePng($"{_out}/{arka.ToHtml(false)}_{y.Id}.png");
+            GD.Print($"[OTO-TEST] yaratık: {y.Id} {kutu.Size}");
             sahne.Free();
         }
         GetTree().Quit();

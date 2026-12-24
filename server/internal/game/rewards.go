@@ -149,6 +149,7 @@ func (w *World) rewardStateMsg(p *Player, now time.Time) *pb.Envelope {
 
 // questKill, ödülü alan oyuncunun görev sayacını ilerletir.
 func (w *World) questKill(p *Player, monster string) {
+	w.beastKill(p, monster)
 	w.mapQuestKill(p, monster)
 	for i := range p.progress.Quests {
 		qp := &p.progress.Quests[i]

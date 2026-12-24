@@ -353,6 +353,7 @@ public partial class HudScreen : UiScreen
         Client.OnInventory += _ => RefreshPanels();
         Client.OnChest += SandikGeldi;
         Client.OnRewardState += OnRewards;
+        Client.OnBeastBook += b => Quests.OnBeastBook(b);
         Client.OnBoxOpened += OnBoxOpened;
         Client.OnServerError += OnBoxError;
         // Etkinlik daveti ortada pencere açmaz: kenarda yanıp sönen simge (PvP'de, dövüşte de aynı).
