@@ -1,8 +1,8 @@
 // Bilgi kutusu / dövüş kaydı (sol alt, sohbetin sağında): kullandığın skill'ler ve harcadığın MP, verdiğin ve aldığın
 // hasar, iyileştirmeler; ayrıca alınan Gold, eşya, XP ve hatalar gibi bilgi satırları (AddInfo).
 // Sadece senin vuruşların ve sana gelen vuruşlar yazılır; başkalarının dövüşü kaydı doldurmaz.
-// Dokunmaları geçirir (altındaki joystick / kamera çalışır). Yeni satır gelmeyince kutu kendiliğinden kaybolur, ilk
-// satırda geri gelir: boşken ekranı kaplamaz.
+// Dokunmaları geçirir (altındaki joystick / kamera çalışır). Kutu yeni satır gelmese de, boşken de yerinde durur
+// (Yavuz, 24.12.2026): sönme koyma.
 
 using Godot;
 using Mmo.Net.Proto;
@@ -26,9 +26,6 @@ public partial class CombatLog : PanelContainer
     // Aynı skill bir anda birden çok hedefe vurunca "kullandın" satırı bir kez yazılsın.
     string _lastUse = "";
     double _lastUseAt;
-    /// Son satırdan bu kadar sonra kutu sönmeye başlar (sn).
-    const double Bekle = 8, Sonme = 0.8;
-    double _bos = Bekle + Sonme;
 
     public override void _Ready()
     {
@@ -47,7 +44,6 @@ public partial class CombatLog : PanelContainer
         _log.AddThemeConstantOverride("outline_size", 4);
         _log.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.85f));
         AddChild(_log);
-        Modulate = new Color(1, 1, 1, 0);
     }
 
     public override void _ExitTree()
@@ -57,12 +53,6 @@ public partial class CombatLog : PanelContainer
 
     public override void _Process(double delta)
     {
-        if (_bos < Bekle + Sonme)
-        {
-            _bos += delta;
-            float a = (float)Mathf.Clamp(1 - (_bos - Bekle) / Sonme, 0, 1);
-            if (Modulate.A != a) Modulate = new Color(1, 1, 1, a);
-        }
         // Dünya HUD'dan sonra kurulur (ve karakter değişince yeniden): bağlantıyı burada tut.
         var w = WorldView.Instance;
         if (w == _world) return;
@@ -128,8 +118,6 @@ public partial class CombatLog : PanelContainer
     void Add(string bb, Color color)
     {
         if (_log == null) return;
-        if (_bos >= Bekle + Sonme) Clear();   // kutu kaybolmuştu: eski satırlar yenisiyle geri gelmesin
-        _bos = 0;
         if (_lines >= MaxLines)
         {
             _log.RemoveParagraph(0);

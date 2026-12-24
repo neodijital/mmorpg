@@ -52,23 +52,6 @@ public partial class ChatPanel : VBoxContainer
     const string JoinMeta = "katil:";
     float? _openTop;
 
-    // Bir süre yazışma olmayınca zemin ve yazı soluklaşır (oyun görünsün); yeni mesajda ya da yazarken eski haline döner.
-    const float DoluZemin = 0.45f, BosZemin = 0.12f, BosYazi = 0.7f;
-    const double SolmaBekle = 12;
-    StyleBoxFlat _zemin;
-    double _sessiz;
-    float _solma;
-
-    public override void _Process(double delta)
-    {
-        _sessiz = _input.HasFocus() || _target.HasFocus() ? 0 : _sessiz + delta;
-        float hedef = _sessiz > SolmaBekle || (_lines == 0 && _sessiz > 0) ? 1 : 0;   // hiç satır yokken boş kutu görünmesin
-        if (_solma == hedef) return;
-        _solma = Mathf.MoveToward(_solma, hedef, (float)delta * (hedef > 0 ? 1.2f : 6f));
-        _zemin.BgColor = new Color(0, 0, 0, Mathf.Lerp(DoluZemin, _lines > 0 ? BosZemin : 0, _solma));
-        _log.Modulate = new Color(1, 1, 1, Mathf.Lerp(1, BosYazi, _solma));
-    }
-
     PanelContainer _logPanel;
     RichTextLabel _log;
     LineEdit _input, _target;
@@ -83,8 +66,8 @@ public partial class ChatPanel : VBoxContainer
         Alignment = AlignmentMode.End;
 
         _logPanel = new PanelContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
-        _zemin = UiTheme.Box(new Color(0, 0, 0, DoluZemin), 10);
-        _logPanel.AddThemeStyleboxOverride("panel", _zemin);
+        // Zemin hep aynı koyulukta durur, yazışma olmayınca solmaz (Yavuz, 24.12.2026).
+        _logPanel.AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0, 0, 0, 0.45f), 10));
         AddChild(_logPanel);
         _log = new RichTextLabel
         {
@@ -99,9 +82,6 @@ public partial class ChatPanel : VBoxContainer
         _log.AddThemeConstantOverride("outline_size", 5);
         _log.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.8f));
         _log.MetaClicked += meta => OnMeta(meta.AsString());
-        // Zemin soluklaşınca yazı çimenin üstünde kalır: ince koyu kenar okunur tutar.
-        _log.AddThemeConstantOverride("outline_size", 5);
-        _log.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.75f));
         _logPanel.AddChild(_log);
 
         // Alt satır: [–] [kanal] [kime] [mesaj.........] [Gönder]
@@ -275,7 +255,6 @@ public partial class ChatPanel : VBoxContainer
 
     void AddLine(string bb, Color color)
     {
-        _sessiz = 0;
         if (_lines >= MaxLines)
         {
             _log.RemoveParagraph(0);
