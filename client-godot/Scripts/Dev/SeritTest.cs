@@ -68,13 +68,16 @@ public partial class DevAutomation
                 if (sk.Class != cls || yay != (sk.WeaponKind == "yay") && cls == CharacterClass.ClassRogue && sk.WeaponKind != "") continue;
                 liste.Add(sk.Id);
             }
+            foreach (var sk in GameDB.Onizleme.Skills) if (sk.Id.StartsWith("duello_")) liste.Add(sk.Id);
             liste.Insert(0, "vurus"); liste.Add("darbe"); liste.Add("olum");
             foreach (var kod in liste)
             {
                 if (skiller != null && !skiller.Split(',').Contains(kod)) continue;
                 var sk = GameDB.Skill(kod);
+                float atla = kod switch { "atilim" => 5.4f, "duello_atilis" => 5.6f, "arkadan_vurus" => 8.4f, "geri_sicrama" => -6f, "kacis_atisi" => -5f, "isinlanma" => 10f, _ => 0f };   // sunucunun skillMove'u
                 bool uzak = yay || cls == CharacterClass.ClassMage && kod != "vurus" && kod != "donduran_dokunus" || sk != null && sk.Range > 4f;
                 bool dost = sk != null && (sk.Kind is "iyilestirme" or "guclendirme" or "diriltme" or "hareket");
+                if (kod.StartsWith("duello_")) uzak = kod == "duello_atilis";
                 float d = uzak ? 7f : 1.9f;
                 uint ben = ++kimlik, o = ++kimlik;
                 Vec2 V(float x, float z) => new() { X = x, Z = z };
@@ -96,6 +99,7 @@ public partial class DevAutomation
 
                 // Kamera
                 float orta = hedefVar ? (dost ? 1.5f : d * 0.5f) : 0f;
+                if (atla < 0f || !hedefVar) orta = atla * 0.5f;
                 var yer = new Vector3(ox, WorldBuilder.GroundHeight(ox, oz), oz);
                 if (kamera == "arka")
                 {
@@ -105,6 +109,7 @@ public partial class DevAutomation
                 else
                 {
                     float uz = kamera == "yakin" ? 3.4f : Mathf.Max(5.2f, d * 1.05f);
+                    if (atla != 0f) uz = 12f;
                     if (sk != null && sk.Area is "yer" or "kendi_cevresi" && kamera != "yakin") uz = 7.5f;
                     cam.GlobalPosition = yer + new Vector3(kamera == "yakin" ? 0.9f : orta, uz * 0.26f + 0.9f, uz);
                     cam.LookAt(yer + new Vector3(kamera == "yakin" ? 0.3f : orta, 1.15f, 0));
@@ -130,6 +135,7 @@ public partial class DevAutomation
                             float aci = Mathf.DegToRad((i - (n - 1) / 2f) * (n > 1 ? sk.FanAngle / (n - 1) : 0f));
                             u.Arrows.Add(new ArrowShot { CasterId = ben, SkillId = sid, From = V(ox, oz), To = V(ox + Mathf.Cos(aci) * 21, oz + Mathf.Sin(aci) * 21), TargetId = i == n / 2 ? o : 0 });
                         }
+                    if (atla != 0f) u.Moves.Add(new EntityMove { EntityId = ben, Position = V(ox + atla, oz), Yaw = kod == "arkadan_vurus" ? 270 : 90 });
                     if (sk == null || sk.Kind == "hasar") u.Combat.Add(new CombatEvent { AttackerId = ben, TargetId = o, SkillId = sid, Amount = 420, Kind = CombatKind.Hit });
                     else if (sk.Kind is "iyilestirme" or "diriltme") u.Combat.Add(new CombatEvent { AttackerId = ben, TargetId = hedefVar ? o : ben, SkillId = sid, Amount = 420, Kind = CombatKind.Heal });
                 }

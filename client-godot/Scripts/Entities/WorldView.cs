@@ -196,8 +196,8 @@ public partial class WorldView : Node3D
         if (!ElementFx.SkillAniVar(k.SkillId) || GameDB.Skill(k.SkillId) is not { } sk) return;
         double at = v.VurusAni(k.SkillId);
         float sure = at > 0 ? Mathf.Clamp((float)(at - CharacterView.Saat), 0f, 0.6f) : 0.3f;
-        // Kalkış tozu ve gölge dumanı hareketin başında: karakter sıçramadan ve gözden kaybolmadan önce.
-        if (k.SkillId is "geri_sicrama" or "kacis_atisi" or "nisanci_atisi") sure = 0f;
+        // Nişangâh ok çıkmadan, gölge dumanı karakter gözden kaybolmadan önce.
+        if (k.SkillId is "nisanci_atisi") sure = 0f;
         else if (k.SkillId is "golgeye_karis") sure = 0.15f;
         Ertele(sure, () =>
         {
@@ -229,11 +229,7 @@ public partial class WorldView : Node3D
         if ((!buyucu && !kutsal) || sk == null || !Govde(k.CasterId, myId, out var govde, out float boy)) return;
         bool benim = k.CasterId == myId || k.TargetId == myId;
         if (!ElementFx.Cizilsin(benim, govde.GlobalPosition)) return;
-        if (sk.Id == "isinlanma")
-        {
-            ElementFx.Isinlanma(this, govde.GlobalPosition, govde, boy, 0.3f);
-            return;
-        }
+        if (sk.Id == "isinlanma") return;   // ışığı yer değişince (CharacterView.Atilma.cs)
         if (kutsal && sk.Kind == "hasar" && Element.OfSkill(sk.Id) == Elem.Yok && sk.Range <= 3f) return; // topuzla vuruş
         double at = v.VurusAni(sk.Id);
         float sure = at > 0 ? (float)(at - CharacterView.Saat) : 0.45f;

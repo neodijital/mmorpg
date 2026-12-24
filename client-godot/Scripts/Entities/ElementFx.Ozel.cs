@@ -18,8 +18,8 @@ public static partial class ElementFx
     static readonly Color BuyuKesenRenk = new(0.5f, 0.55f, 1f);
 
     /// Efekti klibin vuruş anında başlayan (hedefe değmesi beklenmeyen) skill mi.
-    public static bool SkillAniVar(string id) => id is "yer_sarsintisi" or "kor_eden_toz" or "yarma" or "savas_narasi"
-        or "demir_irade" or "kalkan_durusu" or "golgeye_karis" or "geri_sicrama" or "nisanci_atisi" or "kacis_atisi"
+    public static bool SkillAniVar(string id) => CharacterView.DuelloEsi(id) is "yer_sarsintisi" or "kor_eden_toz" or "yarma" or "savas_narasi"
+        or "demir_irade" or "kalkan_durusu" or "golgeye_karis" or "nisanci_atisi"
         or "toplu_sifa" or "kutsal_alan" or "kutsama" or "koruma_duasi" or "isik_kalkani" or "arindirma" or "lanet"
         or "halsizlik" or "zirh_eritme" or "buyu_bozma";
 
@@ -29,7 +29,7 @@ public static partial class ElementFx
         var ayak = k.GlobalPosition;
         float r = sk.Radius > 0 ? sk.Radius : 3f;
         if (KutsalAni(parent, sk, k, boy, h, hboy)) return;
-        switch (sk.Id)
+        switch (CharacterView.DuelloEsi(sk.Id))
         {
             case "yer_sarsintisi": YerSarsintisi(parent, ayak, r); break;
             case "kor_eden_toz": if (h != null) TozBulutu(h, hboy); break;
@@ -38,7 +38,6 @@ public static partial class ElementFx
             case "demir_irade": DemirIrade(k, boy); break;
             case "kalkan_durusu": KalkanDurusu(k, boy); break;
             case "golgeye_karis": GolgeDumani(parent, ayak, boy); break;
-            case "geri_sicrama" or "kacis_atisi": Kalkis(parent, ayak); break;
             case "nisanci_atisi": if (h != null) Simge(h, hboy * 0.6f, 1.3f, 2, new Color(1f, 0.35f, 0.25f), 0.75f); break;
         }
     }
@@ -380,11 +379,34 @@ public static partial class ElementFx
         p.Gravity = Vector3.Zero;
     }
 
-    /// Sıçrayışın kalktığı yerde toz (Geri Sıçrama, Kaçış Atışı).
+    /// Sıçrayışın kalktığı yerde toz (Atılım, Geri Sıçrama, Kaçış Atışı).
     public static void Kalkis(Node parent, Vector3 ayak)
     {
         var o = Kok(parent, ayak + Vector3.Up * 0.06f, 1f, "Kalkis");
         TozHalkasi(o, 0.3f, 14, 1f);
         Dalga(parent, ayak, 1.5f, TozRenk.Lightened(0.2f), 0.4f);
+    }
+
+    /// Atılmada (CharacterView.Atilma.cs) gövdenin arkasında kalan iz: Atılım silah renginde, Arkadan Vuruş gölge
+    /// moru, Geri Sıçrama ve Kaçış Atışı soluk rüzgâr. sure: kaymanın süresi.
+    public static void AtilmaIzi(Node3D govde, string kod, float boy, Color silah, float sure)
+    {
+        if (!Cizilsin(false, govde.GlobalPosition)) return;
+        var (c, en) = kod switch
+        {
+            "atilim" => (silah.S < 0.15f ? new Color(0.95f, 0.93f, 0.85f) : silah.Lightened(0.3f), 0.32f),
+            "arkadan_vurus" => (new Color(0.55f, 0.25f, 0.95f), 0.3f),
+            _ => (new Color(0.8f, 0.92f, 1f), 0.16f),
+        };
+        const float Omur = 0.28f;
+        var o = Kok(govde.GetParent(), govde.GlobalPosition, sure + Omur + 0.1f, "AtilmaIzi");
+        var iz = new[] { new IzSeridi(o, en, Omur, c), new IzSeridi(o, en * 0.7f, Omur, c) };
+        o.Tik = (n, t) =>
+        {
+            if (!GodotObject.IsInstanceValid(govde)) return;
+            bool bitti = t > sure;
+            for (int i = 0; i < 2; i++) iz[i].Guncelle(govde.GlobalPosition + Vector3.Up * boy * (i == 0 ? 0.6f : 0.28f), t, bitti);
+        };
+        if (kod != "arkadan_vurus") Kalkis(govde.GetParent(), govde.GlobalPosition);
     }
 }
