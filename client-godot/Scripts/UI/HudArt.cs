@@ -48,23 +48,26 @@ public static partial class HudArt
     }
 
     /// Merkezden kenara renk geçişli daire (ışık sol üstten gelir).
-    public static void Orb(CanvasItem ci, Vector2 c, float r, Color edge, Color mid, int steps = 10)
+    public static void Orb(CanvasItem ci, Vector2 c, float r, Color edge, Color mid)
     {
-        for (int i = 0; i < steps; i++)
-        {
-            float t = (float)i / (steps - 1);
-            var off = new Vector2(-0.18f, -0.22f) * r * t;
-            ci.DrawCircle(c + off, r * (1 - 0.8f * t), edge.Lerp(mid, t));
-        }
+        Daire(ci, "daire", c, r, edge);
+        Daire(ci, "daire_isik", c, r, new Color(mid, edge.A));
     }
 
-    /// Altın halka: koyu dış çizgi, parlak iç çizgi.
-    public static void GoldRing(CanvasItem ci, Vector2 c, float r, float w, float alpha = 1f)
+    /// Kabarık altın halka; dış kenarı r'de. kalin: Saldır düğmesinin geniş çerçevesi.
+    public static void GoldRing(CanvasItem ci, Vector2 c, float r, float alpha = 1f, bool kalin = false) =>
+        Daire(ci, kalin ? "halka_kalin" : "halka", c, r, new Color(1, 1, 1, alpha));
+
+    /// Yuvarlak düğme dokuları (tools/arayuz/doku_uret.py, daire): 256 px, dairenin yarıçapı 126 px.
+    public static void Daire(CanvasItem ci, string ad, Vector2 c, float r, Color renk)
     {
-        ci.DrawArc(c, r, 0, Mathf.Tau, 64, new Color(GoldDark, alpha), w, true);
-        ci.DrawArc(c, r - w * 0.15f, -2.4f, -0.4f, 24, new Color(1f, 0.93f, 0.7f, 0.85f * alpha), w * 0.45f, true);
-        ci.DrawArc(c, r - w * 0.1f, 0, Mathf.Tau, 64, new Color(Gold, 0.75f * alpha), w * 0.55f, true);
+        if (!_daire.TryGetValue(ad, out var t)) _daire[ad] = t = UiDoku.Resim(ad);
+        if (ci.TextureFilter != CanvasItem.TextureFilterEnum.LinearWithMipmaps) ci.TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps;
+        float y = r * 128f / 126f;
+        ci.DrawTextureRect(t, new Rect2(c.X - y, c.Y - y, 2 * y, 2 * y), false, renk);
     }
+
+    static readonly System.Collections.Generic.Dictionary<string, Texture2D> _daire = new();
 
     /// Ortalanmış, dış çizgili yazı.
     public static void Text(CanvasItem ci, string text, Vector2 center, int fs, Color col, int outline = 6)
@@ -130,14 +133,14 @@ public static partial class HudArt
     {
         var cc = GameTexts.ClassColor(cls);
         ci.DrawCircle(c + new Vector2(0, r * 0.06f), r * 1.02f, new Color(0, 0, 0, 0.45f));
-        Orb(ci, c, r * 0.94f, cc.Darkened(0.75f), cc.Darkened(0.15f), 12);
+        Orb(ci, c, r * 0.94f, cc.Darkened(0.75f), cc.Darkened(0.15f));
         Icon(ci, ClassIcon(cls), c + new Vector2(0, r * 0.04f), r * 1.15f, new Color(1f, 0.97f, 0.9f), shadow: true);
-        GoldRing(ci, c, r, Mathf.Max(4, r * 0.1f));
+        GoldRing(ci, c, r + 2);
         if (level <= 0) return;
         var bc = c + new Vector2(r * 0.72f, r * 0.72f);
         float br = r * 0.36f;
         ci.DrawCircle(bc, br, Navy);
-        GoldRing(ci, bc, br, Mathf.Max(3, br * 0.18f));
+        GoldRing(ci, bc, br + 1);
         Text(ci, level.ToString(), bc, (int)(br * (level >= 100 ? 0.8f : 1.0f)), Colors.White, 4);
     }
 
@@ -165,11 +168,10 @@ public static partial class HudArt
             return;
         }
         ci.DrawCircle(c + new Vector2(0, r * 0.06f), r * 1.02f, new Color(0, 0, 0, 0.45f * alpha));
-        Orb(ci, c, r, Navy, item ? new Color(0.22f, 0.2f, 0.26f) : NavyLight, 8);
+        Orb(ci, c, r, Navy, item ? new Color(0.22f, 0.2f, 0.26f) : NavyLight);
         var ic = locked ? new Color(0.6f, 0.6f, 0.65f, 0.5f * alpha) : new Color(1, 1, 1, alpha);
         Icon(ci, key, c, r * 1.05f, ic, shadow: true, mono: locked);
-        ci.DrawArc(c, r, 0, Mathf.Tau, 56, new Color(GoldDark, 0.9f * alpha), Mathf.Max(4, r * 0.08f), true);
-        ci.DrawArc(c, r - 1, 0, Mathf.Tau, 56, new Color(Gold, 0.8f * alpha), Mathf.Max(2, r * 0.035f), true);
+        GoldRing(ci, c, r + 2, alpha);
     }
 
     /// İkon çizer. col: tek renkli ikonların rengi; renkli ikonlar (ateş, buz...) kendi rengini kullanır

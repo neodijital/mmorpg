@@ -153,7 +153,7 @@ public partial class MountBadge : Control
     {
         var c = Size / 2;
         float r = Mathf.Min(Size.X, Size.Y) / 2 - 4;
-        HudArt.Orb(this, c, r, HudArt.Navy, Owned ? HudArt.NavyLight : new Color(0.2f, 0.2f, 0.24f), 8);
+        HudArt.Orb(this, c, r, HudArt.Navy, Owned ? HudArt.NavyLight : new Color(0.2f, 0.2f, 0.24f));
         HudArt.Icon(this, Icon, c, r * 1.05f, Owned ? Color : new Color(0.6f, 0.6f, 0.65f, 0.6f), shadow: true, mono: !Owned);
         DrawArc(c, r, 0, Mathf.Tau, 56, Riding ? new Color(0.55f, 0.95f, 0.5f) : new Color(HudArt.Gold, 0.8f), Riding ? 5 : 3, true);
         // Süreli (günlük ödülden): sağ üstte küçük kum saati rozeti.

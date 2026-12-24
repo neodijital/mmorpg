@@ -136,7 +136,7 @@ public static class SkillArt
     }
 
     static Color Gray(Color c, bool dim) =>
-        dim ? new Color(c.V * 0.55f + 0.12f, c.V * 0.55f + 0.12f, c.V * 0.58f + 0.14f, c.A) : c;
+        dim ? new Color(c.V * 0.12f + 0.12f, c.V * 0.12f + 0.13f, c.V * 0.12f + 0.18f, c.A) : c;
 
     /// Skill ikonunun tamamı. c: merkez, r: yarıçap (çerçeve ~r'ye kadar). dim: kilitli/açılmamış (gri).
     /// alpha: bütün ikonun saydamlığı (sürüklerken).
@@ -186,7 +186,7 @@ public static class SkillArt
             var sc = c + new Vector2(type == "hareket" ? -r * 0.08f : 0, tier > 0 ? -r * 0.08f : 0);
             var rect = new Rect2(sc - new Vector2(s, s) / 2, new Vector2(s, s));
             ci.DrawTextureRect(tex, new Rect2(rect.Position + new Vector2(r * 0.03f, r * 0.05f), rect.Size), false, new Color(0, 0, 0, 0.55f * alpha));
-            ci.DrawTextureRect(tex, rect, false, new Color(dim ? new Color(0.85f, 0.85f, 0.88f) : Colors.White, alpha));
+            ci.DrawTextureRect(tex, rect, false, new Color(Colors.White, dim ? 0.42f * alpha : alpha));
         }
 
         // Çerçeve: koyu dış çizgi + tipin açık rengi.
@@ -195,12 +195,12 @@ public static class SkillArt
         loop[shape.Length] = shape[0];
         float w = Mathf.Max(3f, r * 0.11f);
         ci.DrawPolyline(loop, new Color(0.03f, 0.03f, 0.06f, 0.9f * alpha), w + Mathf.Max(2f, r * 0.05f), true);
-        ci.DrawPolyline(loop, new Color(col.Lightened(0.45f), alpha), w, true);
+        ci.DrawPolyline(loop, new Color(col.Lightened(dim ? 0.22f : 0.45f), alpha), w, true);
         if (type == "parti_buff") // iki halka: iyileştirmenin tek halkasından ayrılsın
             ci.DrawArc(c, r * 0.74f, 0, Mathf.Tau, 40, new Color(col.Lightened(0.55f), 0.9f * alpha), Mathf.Max(2f, r * 0.06f), true);
 
         // Güç çentikleri: alt kenarda 1-3.
-        if (tier > 0)
+        if (tier > 0 && !dim)
         {
             float bw = r * 0.15f, bh = r * 0.2f, gap = r * 0.08f;
             float total = 3 * bw + 2 * gap;

@@ -303,8 +303,8 @@ public partial class EventJoinIcon : Button
         DrawArc(c, r + 2 + t * 10, 0, Mathf.Tau, 48, new Color(1f, 0.9f, 0.3f, 0.8f * (1 - t)), 4, true);
         DrawCircle(c + new Vector2(0, 3), r + 2, new Color(0, 0, 0, 0.4f));
         var mid = new Color(0.16f, 0.36f, 0.18f).Lerp(new Color(0.3f, 0.6f, 0.25f), glow);
-        HudArt.Orb(this, c, r, new Color(0.06f, 0.14f, 0.07f, 0.95f), mid, 6);
-        HudArt.GoldRing(this, c, r, Mathf.Max(3, r * 0.08f), 0.7f + 0.3f * glow);
+        HudArt.Orb(this, c, r, new Color(0.06f, 0.14f, 0.07f, 0.95f), mid);
+        HudArt.GoldRing(this, c, r + 2, 0.7f + 0.3f * glow);
         DrawGlyph(c - new Vector2(0, r * 0.18f), r * 0.5f);
         // Kalan süre simgenin üstünde (alt yarısında, koyu bant üzerinde).
         var band = new Rect2(c.X - r * 0.78f, c.Y + r * 0.28f, r * 1.56f, r * 0.5f);
