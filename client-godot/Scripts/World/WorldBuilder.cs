@@ -106,8 +106,15 @@ public partial class WorldBuilder : Node3D
                 _anahtar ??= DunyaOnbellek.Anahtar(NetworkManager.Instance?.Client?.Data ?? GameDB.Onizleme);
                 foreach (var m in GameDB.Maps)
                 {
-                    if (m.Terrain != null) Terrain.Start(m);          // arka planda hesaplanır, bitince kurulur
-                    else if (Hepsi && _built.Add(m.Id)) BuildMap(m, null);      // eski sunucu: düz zemin
+                    if (m.Terrain == null)
+                    {
+                        if (Hepsi && _built.Add(m.Id)) BuildMap(m, null);      // eski sunucu: düz zemin
+                    }
+                    // Arka planda hesaplanır, bitince kurulur. Oyunda gereken haritanınkini HaritaYukleyici başlatır; kalanlar o
+                    // açıldıktan sonra teker teker gelir. Hepsi birden başlayınca on haritanın hesabı bütün çekirdekleri
+                    // kaplıyor, ilk yüklemeyi yavaşlatıyordu.
+                    else if (Hepsi) Terrain.Start(m);
+                    else if (_aktif != 0 && !_yukleniyor && !Terrain.Mesgul && Terrain.Start(m)) break;
                 }
             }
         }
