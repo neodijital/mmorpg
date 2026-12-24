@@ -161,11 +161,17 @@ public partial class StatsWindow : GameWindow
             if (string.IsNullOrEmpty(e.ItemId)) continue;
             var it = GameDB.Item(e.ItemId);
             if (it == null) continue;
-            var (a, d) = GameDB.Power(it, e.Plus);
-            g.Atk += a; g.Def += d;
-            g.Str += it.Str; g.Dex += it.Dex; g.Int += it.Int; g.Vit += it.Vit;
-            g.Fire += it.FireResist; g.Ice += it.IceResist; g.Lightning += it.LightningResist;
-            g.Sword += it.SwordDefense; g.Dagger += it.DaggerDefense;
+            // Kırık eşyanın saldırısı ve defansı sayılmaz (sunucudaki gibi); birleştirilmiş takının değerleri artısıyla.
+            if (GameDB.Repair is not { MaxWear: > 0 } tamir || e.Wear < tamir.MaxWear)
+            {
+                var (a, d) = GameDB.Power(it, e.Plus);
+                g.Atk += a; g.Def += d;
+            }
+            g.Str += GameDB.AccStat(it, it.Str, e.Plus); g.Dex += GameDB.AccStat(it, it.Dex, e.Plus);
+            g.Int += GameDB.AccStat(it, it.Int, e.Plus); g.Vit += GameDB.AccStat(it, it.Vit, e.Plus);
+            g.Fire += GameDB.AccElem(it, it.FireResist, e.Plus); g.Ice += GameDB.AccElem(it, it.IceResist, e.Plus);
+            g.Lightning += GameDB.AccElem(it, it.LightningResist, e.Plus);
+            g.Sword += GameDB.AccDef(it, it.SwordDefense, e.Plus); g.Dagger += GameDB.AccDef(it, it.DaggerDefense, e.Plus);
         }
         return g;
     }

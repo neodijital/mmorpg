@@ -253,7 +253,9 @@ public partial class UpdateChecker : Node
                 YenisiniIndir();
                 return;
             }
-            Goster("Güncelleme yarıda kaldı. İnternetini kontrol et, kaldığı yerden sürer.", null, "Sürdür", Indir);
+            Goster(ApkIndir.YerKalmadi(hata)
+                    ? $"Telefonda yer kalmadı. Güncelleme {Mb(_boyut)} MB yer ister; biraz yer aç, kaldığı yerden sürer."
+                    : "Güncelleme yarıda kaldı. İnternetini kontrol et, kaldığı yerden sürer.", null, "Sürdür", Indir);
             return;
         }
         GD.Print($"[GÜNCELLEME] indi: {_hedef} (ağdan {_indir.Inen} bayt) {_indir.Hata}");
