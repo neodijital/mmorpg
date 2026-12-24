@@ -245,9 +245,9 @@ public partial class ActionBarEditor : Control
             // İsim kısaltılmaz: sığmayan iki satıra iner, altındaki not (MP) da bir satır kayar.
             string isim = IkiSatir(it.Name);
             float ek = isim.Contains('\n') ? 24 : 0;
-            HudArt.Text(_palette, isim, c + new Vector2(0, r + 20 + ek / 2), 22, new Color(1f, 0.93f, 0.78f), 5);
+            HudArt.Text(_palette, isim, c + new Vector2(0, r + 20 + ek / 2), 24, new Color(1f, 0.93f, 0.78f), 5);
             if (!string.IsNullOrEmpty(it.Note))
-                HudArt.Text(_palette, it.Note, c + new Vector2(0, r + 46 + ek), 20, it.Locked ? new Color(1f, 0.85f, 0.55f) : new Color(0.75f, 0.88f, 1f), 4);
+                HudArt.Text(_palette, it.Note, c + new Vector2(0, r + 47 + ek), 22, it.Locked ? new Color(1f, 0.85f, 0.55f) : new Color(0.75f, 0.88f, 1f), 4);
         }
         // Kaydırma çubuğu: hepsi sığmıyorsa sağda.
         if (MaxScroll > 1)
@@ -267,7 +267,7 @@ public partial class ActionBarEditor : Control
     /// Yuvarlağın altına sığmayan ismi ortasına en yakın boşluktan böler.
     static string IkiSatir(string name)
     {
-        if (UiYazi.Kalin.GetStringSize(name, HorizontalAlignment.Left, -1, 22).X <= ItemSize + ItemGap - 8) return name;
+        if (UiYazi.Kalin.GetStringSize(name, HorizontalAlignment.Left, -1, 24).X <= ItemSize + ItemGap - 8) return name;
         int en = -1;
         for (int i = 0; i < name.Length; i++)
             if (name[i] == ' ' && (en < 0 || Mathf.Abs(i - name.Length / 2) < Mathf.Abs(en - name.Length / 2))) en = i;

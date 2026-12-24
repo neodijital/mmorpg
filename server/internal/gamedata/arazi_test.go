@@ -129,9 +129,16 @@ func writeTerrainPNG(t *testing.T, path string, d *Data, h *Harita) {
 
 // Login sunucusu yeni karakteri genel.yaml'daki şehirde doğurur (dosyanın geri kalanı okunmasa da).
 func TestCityPosReadsGenel(t *testing.T) {
-	x, z, ok := CityPos("../../data")
+	x, z, yaw, ok := CityPos("../../data")
 	if !ok || x == 0 || z == 0 {
 		t.Fatalf("şehir okunamadı: %v %v %v", x, z, ok)
+	}
+	d, err := Load("../../data")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if yaw != d.Genel.Sehir.IlkBakis {
+		t.Fatalf("ilk bakış yönü okunamadı: %v, %v olmalı", yaw, d.Genel.Sehir.IlkBakis)
 	}
 }
 

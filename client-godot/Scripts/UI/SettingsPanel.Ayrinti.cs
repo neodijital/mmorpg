@@ -91,7 +91,7 @@ public partial class SettingsPanel
     {
         int ozel = GraphicsQuality.OzelSayisi;
         string kademe = GraphicsQuality.Names[(int)GraphicsQuality.Current];
-        _ayrintiAc.Text = ozel > 0 ? $"Ayrıntılı ayarlar ({ozel} seçim)" : "Ayrıntılı ayarlar";
+        _ayrintiAc.Text = ozel > 0 ? $"Ayrıntılı ayarlar ({ozel})" : "Ayrıntılı ayarlar";
         bool hafif = GrafikIzleyici.SinirVar || GrafikIzleyici.Instance?.AkiciBasamak > 0;
         _ayrintiNot.Text = $"Temel: {kademe}. " + (hafif
             ? "Telefon yetişsin diye grafik şu an geçici olarak hafifletildi, seçimlerin kayıtlı."

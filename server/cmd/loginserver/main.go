@@ -32,8 +32,8 @@ func main() {
 	defer sessions.Close()
 
 	// Yeni karakterler şehrin dirilme noktasında doğar (genel.yaml → sehir); okunamazsa config'teki start_x/start_z.
-	if x, z, ok := gamedata.CityPos(cfg.Game.DataDir); ok {
-		cfg.Login.StartX, cfg.Login.StartZ = x, z
+	if x, z, yaw, ok := gamedata.CityPos(cfg.Game.DataDir); ok {
+		cfg.Login.StartX, cfg.Login.StartZ, cfg.Login.StartYaw = x, z, yaw
 	}
 	log.Info("yeni karakterlerin doğduğu yer", "x", cfg.Login.StartX, "z", cfg.Login.StartZ)
 

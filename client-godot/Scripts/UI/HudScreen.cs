@@ -134,14 +134,19 @@ public partial class HudScreen : UiScreen
         _touch = UiKit.Fill(new HudTouch { Name = "Dokunma", Joystick = Joystick });
         AddChild(_touch);
 
+        // Oyuncunun yerini ve boyunu değiştirebildiği bölümler (Ayarlar → Ekran düzeni, EkranDuzeni.cs).
+        _gOyuncu = Grup("oyuncu", "Karakter ve görev", 0, 0, () => new Rect2(20, 16, InfoW, InfoH + 10 + 106));
+        _gSohbet = Grup("sohbet", "Sohbet", 0, 1, () => new Rect2(20, Size.Y - ChatBottom - ChatH, ChatW, ChatH));
+        _gKayit = Grup("kayit", "Dövüş kaydı", 0, 1, () => new Rect2(20 + ChatW + 10, Size.Y - ChatBottom - ChatH + 76, CombatLog.OffsetRight - CombatLog.OffsetLeft, ChatH - 76));
+
         BuildInfo();
 
         // Sol alt: sohbet (XP şeridinin hemen üstünde), sağında dövüş kaydı.
         Chat = new ChatPanel { Name = "Sohbet" };
-        AddChild(Chat);
+        _gSohbet.AddChild(Chat);
         UiKit.Corner(Chat, 0f, 1f, new Vector2(20, ChatBottom), new Vector2(ChatW, ChatH));
         CombatLog = new CombatLog { Name = "DovusKaydi" };
-        AddChild(CombatLog);
+        _gKayit.AddChild(CombatLog);
         UiKit.Corner(CombatLog, 0f, 1f, new Vector2(20 + ChatW + 10, ChatBottom), new Vector2(LogW, ChatH - 76));
         Chat.InfoSink = CombatLog.AddInfo;
         // Joystick'in duruş yeri sohbetin üstüne çıksın (parmak nereye değerse orada belirir).
@@ -179,7 +184,7 @@ public partial class HudScreen : UiScreen
         // Sol üst, oyuncu kutusunun altında: sıradaki harita görevi. Dokununca Görevler (Harita Görevleri).
         // NPC düğmesinden, pencerelerden ve büyük haritadan önce eklenir: onların altında kalır.
         _questTracker = new QuestTracker { Name = "GorevTakip" };
-        AddChild(_questTracker);
+        _gOyuncu.AddChild(_questTracker);
         UiKit.Corner(_questTracker, 0f, 0f, new Vector2(20, 16 + InfoH + 10), new Vector2(InfoW, 0));
         _questTracker.OnOpen = () => { CloseWindows(); Quests.OpenMap(); };
 
@@ -203,8 +208,9 @@ public partial class HudScreen : UiScreen
         Party = AddWindow(new PartyWindow { Name = "Parti" });
         Clan = AddWindow(new ClanWindow { Name = "Klan" });
         // Parti listesi: sağda, küçük haritanın solunda (skill bölümünün üstü), üst üste en fazla 8 satır.
+        _gParti = Grup("parti", "Parti ve başvuru", 1, 0, () => new Rect2(Size.X - 24 - 270 - 12 - PartyRow.Width, 166, PartyRow.Width, 250));
         PartyFrame = new PartyFrame { Name = "PartiListesi" };
-        AddChild(PartyFrame);
+        _gParti.AddChild(PartyFrame);
         UiKit.Corner(PartyFrame, 1f, 0f, new Vector2(24 + 270 + 12, 166), new Vector2(PartyRow.Width, 0)); // boyu satır sayısına göre uzar (boş yer dokunmayı engellemesin)
         Mounts = AddWindow(new MountWindow { Name = "Binek" });
         Gates = AddWindow(new GateWindow { Name = "Gecit" });
@@ -255,7 +261,7 @@ public partial class HudScreen : UiScreen
         // Başvuru simgesi: sağ kenarda, küçük haritanın hemen solunda (birden çok etkinlik yan yana, sağdan sola).
         // Simge varken parti listesi simgenin altına kayar.
         EventJoin = new EventJoinDock { Name = "EtkinlikBasvuru" };
-        AddChild(EventJoin);
+        _gParti.AddChild(EventJoin);
         UiKit.Corner(EventJoin, 1f, 0f, new Vector2(24 + 270 + 12, 166), new Vector2(700, EventJoinDock.Icon));
         EventJoin.OnCountChanged = n =>
         {
@@ -293,7 +299,8 @@ public partial class HudScreen : UiScreen
 
         // Sağ üst, butonların altında: küçük harita. Dokununca büyük harita.
         _miniMap = new MiniMap { Name = "MiniHarita" };
-        AddChild(_miniMap);
+        _gHarita = Grup("harita", "Küçük harita", 1, 0, () => new Rect2(Size.X - 24 - 270, 166, 270, 300));
+        _gHarita.AddChild(_miniMap);
         UiKit.Corner(_miniMap, 1f, 0f, new Vector2(24, 166), new Vector2(270, 300));
         _worldMap = UiKit.Fill(new WorldMapWindow { Name = "Harita" });
         AddChild(_worldMap);
@@ -330,13 +337,20 @@ public partial class HudScreen : UiScreen
         Client.OnMountState += _ => ApplySlots();
         PlayerCombat.NpcInteracted += OnNpcInteracted;
 
+        // Ekran düzeni: bölümler sürüklenir, büyütülüp küçültülür.
+        _duzen = UiKit.Fill(new EkranDuzeni());
+        _duzen.Kur(Joystick, new[] { _gBeceri, _gSohbet, _gKayit, _gOyuncu, _gHarita, _gParti });
+        AddChild(_duzen);
+        _duzen.OnClose = () => { DuzenDegisti(); OpenSettings(); };
+
         // Ayarlar (grafik kalitesi): menüden açılır, en üstte durur.
         _settings = UiKit.Fill(new SettingsPanel { Name = "Ayarlar" });
         AddChild(_settings);
         _gameMenu.OnSettings = OpenSettings;
+        _settings.OnDuzen = OpenDuzen;
         _gameMenu.OnPhoto = () => { CloseWindows(); FotoModu.Instance?.Ac(); };
 
-        _touch.Blockers.AddRange(new Control[] { _playerPanel, Chat, _topRight, _miniMap, _questTracker, _worldMap, _gameMenu, _death, Popup, _barEditor, _editBar, _targetBtn, _modeSwitch, _settings, PartyInvite, _partyInviteBtn, TradeInvite, _tradeBtn, ClanInvite, _clanInviteBtn, FriendInvite, _friendBtn, _reportBtn });
+        _touch.Blockers.AddRange(new Control[] { _playerPanel, Chat, _topRight, _miniMap, _questTracker, _worldMap, _gameMenu, _death, Popup, _barEditor, _editBar, _targetBtn, _modeSwitch, _settings, _duzen, PartyInvite, _partyInviteBtn, TradeInvite, _tradeBtn, ClanInvite, _clanInviteBtn, FriendInvite, _friendBtn, _reportBtn });
         _touch.Blockers.Add(PartyFrame);
         foreach (var w in _windows) _touch.Blockers.Add(w);
         _touch.HitBlockers.Add(EventJoin.HitTest);
@@ -400,7 +414,7 @@ public partial class HudScreen : UiScreen
 
     public override void _Notification(int what)
     {
-        if (what == NotificationResized && _modeSwitch != null) Callable.From(KayitGenisligi).CallDeferred();   // düğmeler yerleşince
+        if (what == NotificationResized && _modeSwitch != null) Callable.From(DuzenDegisti).CallDeferred();   // düğmeler yerleşince
         // Statik olay silinmiş ekranı tutmasın.
         if (what != NotificationPredelete) return;
         PlayerCombat.NpcInteracted -= OnNpcInteracted;
@@ -410,8 +424,27 @@ public partial class HudScreen : UiScreen
     /// Dar ekranda (tablet, çentikli 16:9) dövüş kaydı daralır, Normal/PvP düğmesinin altına girmez.
     void KayitGenisligi()
     {
+        // Oyuncu kaydı ya da skill bölümünü kendi yerleştirdiyse (EkranDuzeni.cs) daraltma ona göre anlamsız.
+        if (_gKayit.Ozel || _gBeceri.Ozel) { CombatLog.OffsetRight = CombatLog.OffsetLeft + LogW; return; }
         float bos = _modeSwitch.GetGlobalRect().Position.X - GetGlobalRect().Position.X - 12 - CombatLog.OffsetLeft;
         Konusma.OffsetRight = CombatLog.OffsetRight = CombatLog.OffsetLeft + Mathf.Clamp(bos, 240, LogW);
+    }
+
+    /// Hikâyenin konuşma kutusu sohbetin üstünde açılır: sohbet taşınınca (solak düzeni) onunla gider, skill tuşlarını örtmez.
+    void KonusmaYeri()
+    {
+        const float en = ChatW + 10 + LogW;
+        float x = 20, alt = -ChatBottom;
+        if (_gSohbet.Ozel)
+        {
+            var s = _gSohbet.Yer();
+            x = Mathf.Clamp(s.GetCenter().X > Size.X / 2 ? s.End.X - en : s.Position.X, 20, Mathf.Max(20, Size.X - en - 20));
+            alt = Mathf.Min(s.End.Y - Size.Y, -ChatBottom);
+        }
+        Konusma.OffsetLeft = x;
+        if (_gSohbet.Ozel || _gKayit.Ozel || _gBeceri.Ozel) Konusma.OffsetRight = x + en;
+        Konusma.OffsetBottom = alt;
+        Konusma.OffsetTop = alt - ChatH;
     }
 
     // Sol üst oyuncu kutusu ve sol alt sohbet / dövüş kaydı ölçüleri.
@@ -419,8 +452,52 @@ public partial class HudScreen : UiScreen
     const float TopRightW = 4 * 108 + 3 * 14;
     const float ChatW = 600, ChatH = 300, LogW = 440, ChatBottom = 52; // ChatBottom: XP şeridinin (44) üstü
 
+    DuzenGrubu _gOyuncu, _gSohbet, _gKayit, _gBeceri, _gParti, _gHarita;
+    EkranDuzeni _duzen;
+    public EkranDuzeni Duzen => _duzen;
+
+    DuzenGrubu Grup(string kod, string ad, float kx, float ky, System.Func<Rect2> alan)
+    {
+        var g = new DuzenGrubu(kod, ad, new Vector2(kx, ky)) { Alan = alan };
+        AddChild(g);
+        return g;
+    }
+
+    public void OpenDuzen()
+    {
+        CloseWindows();
+        _gameMenu.Close();
+        _settings.Close();
+        _duzen.Open();
+    }
+
+    /// Düzen değişince ona bağlı yerler: kayan duyuru, büyüyen oyuncu kutusunun sağından başlar.
+    void DuzenDegisti()
+    {
+        KayitGenisligi();
+        KonusmaYeri();
+        var oyuncu = _gOyuncu.Yer();
+        Ticker.OffsetLeft = oyuncu.Position.Y < EventTicker.H ? Mathf.Min(oyuncu.End.X + 16, Size.X * 0.5f) : 20 + InfoW + 16;
+    }
+
+    ColorRect _pencerePerde;
+
+    /// Pencere açılınca arkasındaki oyun ve düğmeler hafif kararır: yazılar iç içe görünmesin. Dokunuşu tutmaz.
+    void PerdeyiKoy(GameWindow w)
+    {
+        _pencerePerde.Visible = true;
+        MoveChild(_pencerePerde, -1);
+        MoveChild(w, -1);
+    }
+
+    void PerdeyiKaldir() => _pencerePerde.Visible = _windows.Exists(w => w.Visible);
+
     T AddWindow<T>(T w) where T : GameWindow
     {
+        if (_pencerePerde == null)
+            AddChild(_pencerePerde = UiKit.Fill(new Perde { Name = "PencerePerdesi", Color = new Color(0, 0, 0, 0.4f), MouseFilter = MouseFilterEnum.Ignore, Visible = false }));
+        w.Acildi += () => PerdeyiKoy(w);
+        w.VisibilityChanged += PerdeyiKaldir;
         AddChild(w);
         UiKit.CenterAt(w, 0.5f, 0.52f);
         _windows.Add(w);
@@ -432,7 +509,7 @@ public partial class HudScreen : UiScreen
         // Sol üst: portre + ad satırı, HP / MP, Gold ve ping.
         var info = new PanelContainer();
         info.AddThemeStyleboxOverride("panel", HudArt.PanelBox(8, 0.74f));
-        AddChild(info);
+        _gOyuncu.AddChild(info);
         UiKit.Corner(info, 0f, 0f, new Vector2(20, 16), new Vector2(InfoW, InfoH));
         _playerPanel = info;
         var row = new HBoxContainer();
@@ -595,6 +672,7 @@ public partial class HudScreen : UiScreen
 
     public override void OnShow()
     {
+        _duzen.Close();   // Ayarlar'a döner: ondan önce
         _settings.Close();
         _barEditor.Close();
         _gameMenu.Close();
@@ -663,6 +741,11 @@ public partial class HudScreen : UiScreen
         if (_settings.Visible)
         {
             _settings.Close();
+            return;
+        }
+        if (_duzen.Visible)
+        {
+            _duzen.Close();
             return;
         }
         if (_barEditor.Visible)

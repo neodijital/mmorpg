@@ -40,6 +40,7 @@ public partial class GameUI : CanvasLayer
     TextureRect _arkaIsik;
     Control _backdrop, _busy, _reconnect, _msgBox;
     Label _busyText, _msgTitle, _msgBody;
+    const float BildirimUst = 126;
     VBoxContainer _toasts;
     Action _msgOk;
     readonly System.Collections.Generic.List<(string yazi, double sure)> _bekleyenToast = new();
@@ -140,7 +141,7 @@ public partial class GameUI : CanvasLayer
         _toasts = new VBoxContainer { Name = "Bildirimler", MouseFilter = Control.MouseFilterEnum.Ignore };
         _toasts.AddThemeConstantOverride("separation", 8);
         top.AddChild(_toasts);
-        UiKit.Corner(_toasts, 0.5f, 0f, new Vector2(0, 126), new Vector2(1300, 0));
+        UiKit.Corner(_toasts, 0.5f, 0f, new Vector2(0, BildirimUst), new Vector2(1300, 0));
 
         Yazi = UiKit.Fill(new YaziKutusu { Name = "YaziKutusu" });
         top.AddChild(Yazi);
@@ -345,6 +346,12 @@ public partial class GameUI : CanvasLayer
         {
             foreach (var (yazi, sure) in _bekleyenToast) Toast(yazi, sure);
             _bekleyenToast.Clear();
+        }
+        // Pencere açıkken bildirim başlığın ve ilk satırların üstüne binmesin: ekranın en üstüne çıkar.
+        if (_toasts.GetChildCount() > 0)
+        {
+            float ust = InGame && Hud.PencereAcik ? 6 : BildirimUst;
+            if (_toasts.OffsetTop != ust) (_toasts.OffsetTop, _toasts.OffsetBottom) = (ust, ust);
         }
         if (_busy.Visible)
         {

@@ -1,12 +1,14 @@
 // Giriş ekranı: kullanıcı adı + şifre, kayıt ekranına geçiş, sunucu adresi ayarı.
 
+using System;
 using Godot;
 
 public partial class LoginScreen : UiScreen
 {
     LineEdit _user, _pass, _host;
     Label _error, _devamAd, _devamHata;
-    Button _serverBtn, _acikKal;
+    Button _serverBtn;
+    OnayKutusu _acikKal;
     Control _serverPanel;
     PanelContainer _devamKart, _formKart;
     bool _ilkAcilis = true;
@@ -34,7 +36,7 @@ public partial class LoginScreen : UiScreen
         _user = UiKit.UsernameOnly(UiKit.Input(card, "kullanıcı adın", 20));
         UiKit.Label(card, "Şifre", UiTheme.FontSmall, UiTheme.TextDim);
         _pass = UiKit.Input(card, "şifren", 64, secret: true);
-        _acikKal = UiKit.Button(card, "", () => { Settings.AcikKal = !Settings.AcikKal; AcikKalYaz(); }, new Color(1, 1, 1, 0.05f), UiTheme.FontSmall, 70);
+        _acikKal = UiKit.Add(card, new OnayKutusu("Bu cihazda açık kal", acik => Settings.AcikKal = acik));
         _error = UiKit.ErrorLine(card);
         UiKit.Button(card, "Giriş Yap", DoLogin, UiTheme.AccentDark, UiTheme.FontLarge, 100);
         var alt = new HBoxContainer();
@@ -111,7 +113,47 @@ public partial class LoginScreen : UiScreen
         _devamAd.Text = Settings.LastUser;
     }
 
-    void AcikKalYaz() => _acikKal.Text = "Bu cihazda açık kal: " + (Settings.AcikKal ? "EVET" : "HAYIR");
+    void AcikKalYaz() => _acikKal.Isaretli = Settings.AcikKal;
+
+    /// Kutucuk ve yanında yazısı: bütün satır dokunulur, işaretliyse kutuda altın tik görünür.
+    partial class OnayKutusu : Button
+    {
+        const float Kutu = 44;
+        bool _isaretli;
+
+        public bool Isaretli
+        {
+            get => _isaretli;
+            set { _isaretli = value; QueueRedraw(); }
+        }
+
+        public OnayKutusu() : this("", null) { }
+
+        public OnayKutusu(string yazi, Action<bool> degisti)
+        {
+            Text = yazi;
+            Alignment = HorizontalAlignment.Left;
+            CustomMinimumSize = new Vector2(0, 76);
+            AddThemeFontSizeOverride("font_size", UiTheme.FontSmall);
+            foreach (var ad in new[] { "normal", "hover", "pressed", "focus", "disabled" })
+                AddThemeStyleboxOverride(ad, new StyleBoxEmpty { ContentMarginLeft = Kutu + 22 });
+            Pressed += () =>
+            {
+                UiKit.Tik();
+                Isaretli = !Isaretli;
+                degisti?.Invoke(Isaretli);
+            };
+        }
+
+        public override void _Draw()
+        {
+            var r = new Rect2(4, (Size.Y - Kutu) / 2, Kutu, Kutu);
+            HudArt.RoundRect(this, r, UiTheme.InputBg, 8, _isaretli ? UiTheme.Accent : UiTheme.TextDim, 3);
+            if (!_isaretli) return;
+            var o = r.Position;
+            DrawPolyline(new[] { o + new Vector2(10, 23), o + new Vector2(19, 32), o + new Vector2(35, 12) }, UiTheme.Accent, 6, true);
+        }
+    }
 
     /// Şifre sormadan, sunucunun verdiği cihaz anahtarıyla gir.
     public void DevamEt()

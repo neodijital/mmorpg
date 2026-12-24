@@ -50,6 +50,7 @@ type LoginConfig struct {
 	StartMapID int32   `yaml:"start_map_id"`
 	StartX     float32 `yaml:"start_x"`
 	StartZ     float32 `yaml:"start_z"`
+	StartYaw   float32 `yaml:"-"` // ilk baktığı yön: genel.yaml'dan hesaplanır (gamedata.CityPos)
 }
 
 type GameConfig struct {

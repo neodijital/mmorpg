@@ -1226,6 +1226,9 @@ func (w *World) doTick() {
 		if !w.nextTellal.IsZero() {
 			w.tellalShout(now)
 		}
+		if len(w.stalls) == 0 {
+			iv *= tellalBosKat
+		}
 		w.nextTellal = now.Add(time.Duration(iv * float64(time.Second)))
 	}
 	w.updateZones(now)

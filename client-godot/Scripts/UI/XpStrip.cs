@@ -32,6 +32,6 @@ public partial class XpStrip : Control
             DrawLine(new Vector2(x, y), new Vector2(x, y + h), new Color(0, 0, 0, 0.55f), 2);
         }
         DrawLine(new Vector2(0, y), new Vector2(Size.X, y), new Color(HudArt.Gold, 0.5f), 2);
-        if (_text != "") HudArt.Text(this, _text, new Vector2(Size.X / 2, y - 16), 22, new Color(1f, 0.93f, 0.7f), 5);
+        if (_text != "") HudArt.Text(this, _text, new Vector2(Size.X / 2, y - 17), 25, new Color(1f, 0.93f, 0.7f), 5);
     }
 }

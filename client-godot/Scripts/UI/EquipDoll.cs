@@ -74,7 +74,7 @@ public partial class EquipDoll : PanelContainer
             _area.AddChild(s);
             _slots[slot] = s;
         }
-        _hint = UiKit.Label(_area, "çevirmek için kaydır", UiTheme.FontSmall - 10, new Color(UiTheme.TextDim, 0.7f));
+        _hint = UiKit.Label(_area, "çevirmek için kaydır", UiTheme.FontSmall - 6, UiTheme.TextDim);
         _hint.AutowrapMode = TextServer.AutowrapMode.Off;
         _hint.HorizontalAlignment = HorizontalAlignment.Center;
         _area.Resized += Arrange;

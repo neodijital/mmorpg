@@ -213,6 +213,34 @@ public static class Settings
         set { Cfg.SetValue("grafik", "hiz_goster", value); Save(); }
     }
 
+    /// Ekran düzeni (EkranDuzeni.cs): bölümün kayması ve boyu. Kayıt yoksa ya da bozuksa varsayılan yer.
+    public static (Vector2 kayma, float boy) Duzen(string kod)
+    {
+        var v = Cfg.GetValue("duzen", kod, Vector3.Back);
+        if (v.VariantType != Variant.Type.Vector3) return (Vector2.Zero, 1);
+        var d = (Vector3)v;
+        return d.IsFinite() ? (new Vector2(d.X, d.Y), Mathf.Clamp(d.Z, DuzenGrubu.EnAz, DuzenGrubu.EnCok)) : (Vector2.Zero, 1);
+    }
+
+    public static void SetDuzen(string kod, Vector2 kayma, float boy)
+    {
+        if (kayma != Vector2.Zero || !Mathf.IsEqualApprox(boy, 1)) Cfg.SetValue("duzen", kod, new Vector3(kayma.X, kayma.Y, boy));
+        else if (Cfg.HasSectionKey("duzen", kod)) Cfg.EraseSectionKey("duzen", kod);
+        Save();
+    }
+
+    /// Joystick yerinde sabit mi durur, yoksa parmağın değdiği yerde mi belirir (varsayılan)?
+    public static bool JoystickSabit
+    {
+        get
+        {
+            _joySabit ??= Cfg.GetValue("duzen", "joystick_sabit", false) is { VariantType: Variant.Type.Bool } v && (bool)v;
+            return _joySabit.Value;
+        }
+        set { _joySabit = value; Cfg.SetValue("duzen", "joystick_sabit", value); Save(); }
+    }
+    static bool? _joySabit;
+
     /// Ses ve müzik düzeyi (Ses.cs): 0 kapalı, 1 az, 2 orta, 3 yüksek.
     public static int SesDuzeyi { get => Duzey("efekt", 2); set { Cfg.SetValue("ses", "efekt", value); _duzey.Clear(); Save(); } }
     public static int MuzikDuzeyi { get => Duzey("muzik", 1); set { Cfg.SetValue("ses", "muzik", value); _duzey.Clear(); Save(); } }

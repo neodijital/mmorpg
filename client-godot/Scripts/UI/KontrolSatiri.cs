@@ -54,9 +54,9 @@ public partial class KontrolSatiri : HBoxContainer
             var time = new Label
             {
                 HorizontalAlignment = HorizontalAlignment.Center, MouseFilter = MouseFilterEnum.Ignore,
-                Position = new Vector2(-6, _size - 4), Size = new Vector2(_size + 12, 26),
+                Position = new Vector2(-6, _size - 4), Size = new Vector2(_size + 12, 30),
             };
-            time.AddThemeFontSizeOverride("font_size", 20);
+            time.AddThemeFontSizeOverride("font_size", 23);
             time.AddThemeConstantOverride("outline_size", 5);
             time.AddThemeColorOverride("font_outline_color", Colors.Black);
             box.AddChild(time);

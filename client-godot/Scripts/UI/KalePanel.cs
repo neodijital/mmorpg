@@ -40,7 +40,7 @@ public partial class KlanArma : ColorRect
 
 public partial class KalePanel : Control
 {
-    public const float W = 850, H = 156;
+    public const float W = 940, H = 156;
     const float UstH = 82, Orta = 156, Hucre = (W - Orta) / 4;
 
     static readonly string[] KuleAdi = { "Doğu", "Batı", "Kuzey" }, KapiAdi = { "Güney", "Batı", "Doğu" };
@@ -83,6 +83,9 @@ public partial class KalePanel : Control
             OnShown?.Invoke(Visible);
         }
         if (d == null) return;
+        // Tablette sol üstteki oyuncu kutusuna ve sağdaki düğmelere binmesin diye küçülür.
+        PivotOffset = new Vector2(W / 2, 0);
+        Scale = Vector2.One * Mathf.Clamp((GetViewportRect().Size.X - 1080) / W, 0.8f, 1);
         for (int i = 0; i < 4; i++)
         {
             _arma[i].Visible = i < d.Teams.Count;
@@ -104,7 +107,8 @@ public partial class KalePanel : Control
 
     /// Klanlar ortadaki sayacın iki yanında; üç klan varsa ikisi solda.
     static float HucreX(int i, int n) => n <= 2 ? (i == 0 ? Hucre * 0.5f : W - Hucre * 1.5f) : i < 2 ? i * Hucre : Orta + i * Hucre;
-    static float NoktaX(int i) => i * 134f;
+    const float NoktaEn = 140;
+    static float NoktaX(int i) => i * NoktaEn;
 
     void Karsilastir(CastleState a, CastleState b)
     {
@@ -173,14 +177,14 @@ public partial class KalePanel : Control
             var t = d.Teams[i];
             float x = HucreX(i, d.Teams.Count);
             if (t.Id == d.MyTeam) DrawStyleBox(_benim, new Rect2(x + 4, 5, Hucre - 8, UstH - 10));
-            Yazi(t.Name, new Vector2(x + 53, 31), 18, t.Id == d.MyTeam ? new Color(1f, 0.93f, 0.75f) : UiTheme.Text, Hucre - 58);
+            Yazi(t.Name, new Vector2(x + 53, 32), 22, t.Id == d.MyTeam ? new Color(1f, 0.93f, 0.75f) : UiTheme.Text, Hucre - 58);
             Yazi(t.Points.ToString(), new Vector2(x + 53, 65), 31, Kale.Renk(t.Id));
             // Önde olan klanın puanının yanında taç.
             float pw = UiYazi.Kalin.GetStringSize(t.Points.ToString(), HorizontalAlignment.Left, -1, 31).X;
             if (t.Points > 0 && t.Points == enCok) Tac(new Vector2(x + 53 + pw + 15, 54), 10, HudArt.Gold);
             // Alandaki kişi sayısı, sağda.
-            Yazi(t.Players.ToString(), new Vector2(x + 53, 64), 17, UiTheme.TextDim, Hucre - 64, HorizontalAlignment.Right);
-            float kx = x + Hucre - 11 - UiYazi.Kalin.GetStringSize(t.Players.ToString(), HorizontalAlignment.Left, -1, 17).X - 10;
+            Yazi(t.Players.ToString(), new Vector2(x + 53, 64), 21, UiTheme.TextDim, Hucre - 64, HorizontalAlignment.Right);
+            float kx = x + Hucre - 11 - UiYazi.Kalin.GetStringSize(t.Players.ToString(), HorizontalAlignment.Left, -1, 21).X - 10;
             DrawCircle(new Vector2(kx, 53), 3.2f, UiTheme.TextDim);
             DrawArc(new Vector2(kx, 64), 5.2f, Mathf.Pi, Mathf.Tau, 12, UiTheme.TextDim, 3.5f, true);
         }
@@ -190,19 +194,19 @@ public partial class KalePanel : Control
         long kalan = Math.Max(0, ((d.Phase == 0 ? d.StartsMs : d.EndsMs) - Simdi + 999) / 1000);
         bool acele = d.Phase == 1 && kalan <= 60;
         HudArt.Text(this, Saat(kalan), new Vector2(W / 2, 30), 40, acele ? new Color(1f, 0.55f, 0.4f) : Colors.White);
-        HudArt.Text(this, d.Phase == 0 ? "başlıyor" : d.DoublePoints ? "PUANLAR 2 KAT" : "kalan süre", new Vector2(W / 2, 64), d.DoublePoints ? 17 : 18,
+        HudArt.Text(this, d.Phase == 0 ? "başlıyor" : d.DoublePoints ? "PUANLAR 2 KAT" : "kalan süre", new Vector2(W / 2, 64), d.DoublePoints ? 19 : 22,
             d.DoublePoints ? HudArt.Gold : UiTheme.TextDim, 4);
         // Taht ve kuleler.
         for (int i = 0; i < 4; i++) NoktaCiz(d, i);
         // Kapılar: kırık olan boş çubuk.
-        float gx = 4 * 134f + 12;
+        float gx = 4 * NoktaEn + 14;
         for (int i = 0; i < d.Gates.Count && i < 3; i++)
         {
             var g = d.Gates[i];
-            float x = gx + i * 100f, pay = g.Open || g.MaxHp <= 0 ? 0 : Mathf.Clamp((float)g.Hp / g.MaxHp, 0, 1);
-            Yazi(g.Open ? "kırık" : KapiAdi[i] + " kapı", new Vector2(x, UstH + 20), 16, g.Open ? new Color(1f, 0.55f, 0.45f) : UiTheme.TextDim, 92);
-            HudArt.RoundRect(this, new Rect2(x, UstH + 27, 88, 9), new Color(0, 0, 0, 0.6f), 4);
-            if (pay > 0) HudArt.RoundRect(this, new Rect2(x, UstH + 27, Mathf.Max(8, 88 * pay), 9), new Color(0.78f, 0.55f, 0.30f), 4);
+            float x = gx + i * 122f, pay = g.Open || g.MaxHp <= 0 ? 0 : Mathf.Clamp((float)g.Hp / g.MaxHp, 0, 1);
+            Yazi(g.Open ? "kırık" : KapiAdi[i] + " kapı", new Vector2(x, UstH + 22), 22, g.Open ? new Color(1f, 0.55f, 0.45f) : UiTheme.TextDim, 112);
+            HudArt.RoundRect(this, new Rect2(x, UstH + 29, 106, 9), new Color(0, 0, 0, 0.6f), 4);
+            if (pay > 0) HudArt.RoundRect(this, new Rect2(x, UstH + 29, Mathf.Max(8, 106 * pay), 9), new Color(0.78f, 0.55f, 0.30f), 4);
         }
         var (uyari, renk) = Uyari(d);
         if (uyari != "")
@@ -216,8 +220,8 @@ public partial class KalePanel : Control
     void NoktaCiz(CastleState d, int i)
     {
         var p = Nokta(d, i);
-        float x = NoktaX(i), en = 122;
-        Yazi(i == 0 ? "Taht" : KuleAdi[i - 1], new Vector2(x + 40, UstH + 24), 19, i == 0 ? HudArt.Gold : UiTheme.Text, en - 38);
+        float x = NoktaX(i), en = NoktaEn - 12;
+        Yazi(i == 0 ? "Taht" : KuleAdi[i - 1], new Vector2(x + 40, UstH + 24), 23, i == 0 ? HudArt.Gold : UiTheme.Text, en - 38);
         var cubuk = new Rect2(x + 40, UstH + 30, en - 44, 7);
         HudArt.RoundRect(this, cubuk, new Color(0, 0, 0, 0.6f), 3);
         if (p.CapBy != 0 && p.CapPct > 0)

@@ -466,6 +466,7 @@ func (s *Server) createChar(ctx context.Context, st *connState, req *pb.CreateCh
 		MapID: s.cfg.Login.StartMapID,
 		X:     s.cfg.Login.StartX,
 		Z:     s.cfg.Login.StartZ,
+		Yaw:   s.cfg.Login.StartYaw,
 	}
 	ok, err := s.store.CreateCharacter(ctx, ch, s.cfg.Login.MaxCharacters)
 	switch {

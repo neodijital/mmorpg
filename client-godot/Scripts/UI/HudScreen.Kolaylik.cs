@@ -34,18 +34,18 @@ public partial class HudScreen
         }
     }
     public bool PencereAcik => _windows.Exists(w => w.Visible) || _gameMenu.Visible || _worldMap.Visible || _settings.Visible ||
-                               _barEditor.Visible || Popup.Visible || Chest.Visible;
+                               _barEditor.Visible || _duzen.Visible || Popup.Visible || Chest.Visible;
 
     void BuildKolaylik()
     {
         // Normal / PvP seçiminin üstünde, sağ başparmağın altında.
-        _topla = UiKit.Button(this, "Topla", Topla, new Color(0.62f, 0.43f, 0.1f), UiTheme.FontNormal + 2, 88);
+        _topla = UiKit.Button(_gBeceri, "Topla", Topla, new Color(0.62f, 0.43f, 0.1f), UiTheme.FontNormal + 2, 88);
         UiKit.Corner(_topla, 1f, 1f, new Vector2(24 + 520 + 12, 150), new Vector2(210, 88));
         _topla.Visible = false;
         _touch.Blockers.Add(_topla);
 
         Oneri = new OneriKarti { Name = "Oneri" };
-        AddChild(Oneri);
+        _gOyuncu.AddChild(Oneri);
         UiKit.Corner(Oneri, 0f, 0f, new Vector2(20, 16 + InfoH + 10 + 106 + 10), new Vector2(InfoW, 0));
         Oneri.OnStats = () => { CloseWindows(); Stats.Open(); };
         _touch.Blockers.Add(Oneri);

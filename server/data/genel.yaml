@@ -99,6 +99,8 @@ sehir:
   # kalenin ortası 542, 452; oyun_x = 542 + x, oyun_z = 452 - y). Taşınırsa harita yeniden kurulmalı: tools/meshy/OKU.md.
   x: 520
   z: 440
+  # Yeni karakterin ilk baktığı yön (derece: 0 = +z, 90 = +x). 160: anıt, kaleler ve pazar aynı karede. 0'da taş kuleye bakıyordu.
+  ilk_bakis: 160
   # Bu yarıçap içinde canavar doğmaz, canavarlar buraya girmez (kalenin köşelerini de kapsamalı: en az sur.yari × 1.42)
   guvenli_yaricap: 125
   # Kodla kurulan kare kale (eski): merkezden surlara uzaklık (yari), kapı genişliği, sur kalınlığı, yüksekliği.
@@ -167,7 +169,7 @@ pazar:
   alan: { ad: "Agora Meydanı", x: 551, z: 457, genislik: 46, derinlik: 42, aralik: 5, sira_arasi: 8, yol: 10 }
   # Bu artı ve üstündeki eşyalar (nadir ve unique eşyaların hepsi) pazara konunca ve satılınca Pazar sohbetinde duyurulur.
   duyuru_arti: 5
-  # Tellal bu kadar saniyede bir meydandakilere seslenir (0 = susar).
+  # Tellal bu kadar saniyede bir meydandakilere seslenir (0 = susar). Meydanda hiç tezgâh yokken beş kat seyrek.
   tellal_araligi: 50
   # Tezgâh tabelası en fazla bu kadar harf.
   tabela_uzunlugu: 32

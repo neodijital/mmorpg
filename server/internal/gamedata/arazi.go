@@ -406,20 +406,22 @@ func GMNames(dir string) ([]string, error) {
 
 // CityPos, genel.yaml'daki şehrin dirilme noktası (login sunucusu yeni karakterleri burada doğurur;
 // böylece şehir taşınınca config.yaml'daki start_x/start_z'yi ayrıca değiştirmek gerekmez).
-func CityPos(dir string) (x, z float32, ok bool) {
+// yaw, yeni oyuncunun ilk baktığı yöndür (sehir.ilk_bakis).
+func CityPos(dir string) (x, z, yaw float32, ok bool) {
 	var g struct {
 		Sehir struct {
-			X *float32 `yaml:"x"`
-			Z *float32 `yaml:"z"`
+			X        *float32 `yaml:"x"`
+			Z        *float32 `yaml:"z"`
+			IlkBakis float32  `yaml:"ilk_bakis"`
 		} `yaml:"sehir"`
 	}
 	// Dosyanın yalnız sehir.x/z'si okunur: readYAML bilinmeyen anahtarları hata sayar (dovus, olum...), burada saymamalı.
 	b, err := os.ReadFile(filepath.Join(dir, "genel.yaml"))
 	if err != nil {
-		return 0, 0, false
+		return 0, 0, 0, false
 	}
 	if err := yaml.Unmarshal(bytes.TrimPrefix(b, []byte("\xef\xbb\xbf")), &g); err != nil || g.Sehir.X == nil || g.Sehir.Z == nil {
-		return 0, 0, false
+		return 0, 0, 0, false
 	}
-	return *g.Sehir.X, *g.Sehir.Z, true
+	return *g.Sehir.X, *g.Sehir.Z, g.Sehir.IlkBakis, true
 }

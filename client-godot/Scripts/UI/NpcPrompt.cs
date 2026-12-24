@@ -60,6 +60,7 @@ public partial class NpcPrompt : Control
     {
         Npc = Find();
         var cam = GetViewport().GetCamera3D();
+        if (LocalPlayer.Instance?.Tag is { } etiket) etiket.AdGizli = Npc != null && cam != null && AdlarBiniyor(cam, etiket);
         if (Npc == null || cam == null || (Hidden?.Invoke() ?? false))
         {
             Visible = false;
@@ -80,6 +81,14 @@ public partial class NpcPrompt : Control
         GlobalPosition = pos;
         _what.Text = Action(Npc.TypeId);
         Visible = true;
+    }
+
+    /// Oyuncu NPC'nin önünde durunca iki ad ekranda üst üste gelir.
+    bool AdlarBiniyor(Camera3D cam, NameTag benim)
+    {
+        if (Npc.Tag == null || cam.IsPositionBehind(Npc.Tag.GlobalPosition)) return false;
+        var fark = (cam.UnprojectPosition(benim.GlobalPosition) - cam.UnprojectPosition(Npc.Tag.GlobalPosition)).Abs();
+        return fark.X < 190 && fark.Y < 60;
     }
 
     /// İşlem mesafesindeki en yakın işi olan NPC.
