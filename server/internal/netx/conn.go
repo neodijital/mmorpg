@@ -81,6 +81,7 @@ type Conn struct {
 	done   chan struct{}
 	once   sync.Once
 	closed atomic.Bool
+	okundu atomic.Int64 // son paketin geldiği an (Unix ns)
 
 	RemoteIP string
 }
@@ -185,6 +186,14 @@ func (c *Conn) writeLoop() {
 	}
 }
 
+// LastRead, istemciden son paketin geldiği an; hiç gelmediyse sıfır zaman.
+func (c *Conn) LastRead() time.Time {
+	if n := c.okundu.Load(); n != 0 {
+		return time.Unix(0, n)
+	}
+	return time.Time{}
+}
+
 // ReadLoop paketleri okur ve her biri için handle'ı çağırır. idle süresince paket
 // gelmezse bağlantı kapanır (istemci düzenli Ping göndermelidir).
 // maxPerSecond > 0 ise ortalama bundan hızlı paket gönderen istemci atılır (burstSeconds saniyelik birikme payıyla).
@@ -205,6 +214,7 @@ func (c *Conn) ReadLoop(idle time.Duration, maxPerSecond int, handle func(*pb.En
 		if err != nil {
 			return err
 		}
+		c.okundu.Store(time.Now().UnixNano())
 		if maxPerSecond > 0 {
 			now := time.Now()
 			credit = min(credit+now.Sub(last).Seconds()*float64(maxPerSecond), float64(maxPerSecond*burstSeconds))
