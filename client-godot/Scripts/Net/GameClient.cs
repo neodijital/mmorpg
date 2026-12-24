@@ -67,7 +67,10 @@ namespace Mmo.Net
         public event Action<BankState> OnBank;
         /// Kâhya: giriş ödülü serisi ve günlük görevler (sunucu değiştikçe gönderir).
         public RewardState Rewards { get; private set; }
+        /// Yaratık Defteri'nin sayıları; defter açılınca istenir (AskBeastBook), o zamana dek null.
+        public BeastBook Beasts { get; private set; }
         public event Action<RewardState> OnRewardState;
+        public event Action<BeastBook> OnBeastBook;
         public event Action<BoxOpened> OnBoxOpened;
         /// Saatli etkinlik daveti ve katıldığın etkinliğin durumu.
         public event Action<EventInvite> OnEventInvite;
@@ -213,6 +216,7 @@ namespace Mmo.Net
             if (r.LoginResp?.Result == ResultCode.ErrAccountBanned)
                 throw new NetException(ResultCode.ErrAccountBanned) { BanReason = r.LoginResp.BanReason, BannedUntilMs = r.LoginResp.BannedUntilMs };
             Check(r.LoginResp?.Result);
+            if (r.LoginResp.DeletionCancelled) SilmeIptalOldu = true;
             return r.LoginResp;
         }
 
@@ -220,6 +224,37 @@ namespace Mmo.Net
         public async Task<ReportResult> AppealAsync(string text) =>
             (await LoginRequest(new Envelope { AppealReq = new AppealRequest { Text = text ?? "" } }, false)).ReportResult
             ?? throw new NetException(ResultCode.ErrInternal);
+
+        // ---- Hesap işlemleri (HesapPaneli.cs, giriş ekranı) ----
+
+        /// Son girişte bekleyen hesap silme iptal oldu; okuyan sıfırlar.
+        public bool SilmeIptalOldu { get; set; }
+
+        async Task<AccountResult> Hesap(Envelope env, bool oturum = true) =>
+            (await LoginRequest(env, oturum)).AccountResult ?? throw new NetException(ResultCode.ErrInternal);
+
+        /// Olduysa cevapta bu cihazın yeni anahtarı gelir; kopunca yeniden giriş onunla yapılır.
+        public async Task<AccountResult> ChangePasswordAsync(string eski, string yeni)
+        {
+            var r = await Hesap(new Envelope { ChangePasswordReq = new ChangePasswordRequest { OldPassword = eski, NewPassword = yeni } });
+            if (r.Ok && r.DeviceToken != "") _giris = new LoginRequest { DeviceToken = r.DeviceToken, ClientVersion = ClientVersion, AppCode = AppCode };
+            return r;
+        }
+
+        public Task<AccountResult> RecoveryCodeAsync(string sifre) =>
+            Hesap(new Envelope { RecoveryCodeReq = new RecoveryCodeRequest { Password = sifre } });
+
+        public Task<AccountResult> RecoverAsync(string user, string kod, string yeni) =>
+            Hesap(new Envelope { RecoverReq = new RecoverRequest { Username = user, Code = kod, NewPassword = yeni } }, false);
+
+        public Task<AccountResult> DeleteCharacterAsync(long id, string ad) =>
+            Hesap(new Envelope { DeleteCharReq = new DeleteCharacterRequest { CharacterId = id, Name = ad } });
+
+        public Task<AccountResult> RestoreCharacterAsync(long id) =>
+            Hesap(new Envelope { RestoreCharReq = new RestoreCharacterRequest { CharacterId = id } });
+
+        public Task<AccountResult> DeleteAccountAsync(string sifre) =>
+            Hesap(new Envelope { DeleteAccountReq = new DeleteAccountRequest { Password = sifre } });
 
         public async Task RegisterAsync(string username, string password)
         {
@@ -336,6 +371,7 @@ namespace Mmo.Net
             Inventory = null;
             Bank = null;
             Rewards = null;
+            Beasts = null;
             Mounts = null;
             _karakter = characterId;
             _resumeToken = w.ResumeToken;
@@ -435,6 +471,12 @@ namespace Mmo.Net
         public void ToggleCompanion(string id) =>
             SendGame(new Envelope { CompanionToggleReq = new CompanionToggleRequest { CompanionId = id ?? "" } });
         public void ClaimLoginReward() => SendGame(new Envelope { ClaimLoginReq = new ClaimLoginRewardRequest() });
+        /// Bir hikâye anlatımı görüldü ("acilis", "son" ya da bölümün kodu): bir daha kendiliğinden oynamaz.
+        public void AskBeastBook() => SendGame(new Envelope { BeastBookReq = new BeastBookRequest() });
+
+        public void StorySeen(string id) =>
+            SendGame(new Envelope { StorySeenReq = new StorySeenRequest { Id = id } });
+
         public void ClaimQuest(string questId) =>
             SendGame(new Envelope { ClaimQuestReq = new ClaimQuestRequest { QuestId = questId } });
 
@@ -512,6 +554,12 @@ namespace Mmo.Net
 
         public void TradeAccept(bool accept) => SendGame(new Envelope { TradeAccept = new TradeAccept { Accept = accept } });
         public void TradeCancel() => SendGame(new Envelope { TradeCancel = new TradeCancel() });
+        /// Parti Ara ilanları (Menü → Parti → Parti Ara).
+        public PartyBoard Board { get; private set; }
+        public event Action<PartyBoard> OnPartyBoard;
+        public void PartyBoardSend(PartyBoardAction action, string note = "", long characterId = 0) =>
+            SendGame(new Envelope { PartyBoardReq = new PartyBoardRequest { Action = action, Note = note ?? "", CharacterId = characterId } });
+
         public void PartyLeave() => SendGame(new Envelope { PartyLeaveReq = new PartyLeaveRequest() });
         public void HireInfoReq() => SendGame(new Envelope { HireInfoReq = new HireInfoRequest() });
         public void HireMember(string kind) => SendGame(new Envelope { HireReq = new HireRequest { Kind = kind ?? "" } });
@@ -662,6 +710,7 @@ namespace Mmo.Net
                 case Envelope.PayloadOneofCase.GameData:
                     // Yeni giriş: partideysek sunucu hemen ardından PartyState gönderir.
                     Party = null;
+                    Board = null;
                     Raise(OnPartyState, null);
                     Hire = null;
                     Trade = null; // yeni girişte açık takas kalmaz
@@ -694,6 +743,10 @@ namespace Mmo.Net
                 case Envelope.PayloadOneofCase.RewardState:
                     Rewards = env.RewardState;
                     Raise(OnRewardState, Rewards);
+                    break;
+                case Envelope.PayloadOneofCase.BeastBook:
+                    Beasts = env.BeastBook;
+                    Raise(OnBeastBook, Beasts);
                     break;
                 case Envelope.PayloadOneofCase.BoxOpened: Raise(OnBoxOpened, env.BoxOpened); break;
                 case Envelope.PayloadOneofCase.MountState:
@@ -729,6 +782,10 @@ namespace Mmo.Net
                 case Envelope.PayloadOneofCase.HireInfo:
                     Hire = env.HireInfo;
                     Raise(OnHireInfo, Hire);
+                    break;
+                case Envelope.PayloadOneofCase.PartyBoard:
+                    Board = env.PartyBoard;
+                    Raise(OnPartyBoard, Board);
                     break;
                 case Envelope.PayloadOneofCase.PartyInvite: Raise(OnPartyInvite, env.PartyInvite); break;
                 case Envelope.PayloadOneofCase.ClanInfo:

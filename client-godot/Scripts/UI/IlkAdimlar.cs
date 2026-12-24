@@ -139,8 +139,9 @@ public partial class IlkAdimlar : Control
         Izle(lp, me);
         foreach (var a in _adimlar)
             if (!_bitti.Contains(a.Ad) && a.Yapildi()) Bitir(a);
-        // Pencere, menü ya da yükleme ekranı açıkken bekle.
-        if (WorldBuilder.YuklemeEkraniAcik || me.Dead || _hud.PencereAcik || GameUI.IsTyping || (GameUI.Instance?.ModalOpen ?? false))
+        // Pencere, menü ya da yükleme ekranı açıkken ve biri konuşurken bekle.
+        if (WorldBuilder.YuklemeEkraniAcik || me.Dead || _hud.PencereAcik || GameUI.IsTyping || (GameUI.Instance?.ModalOpen ?? false) ||
+            _hud.Konusma.Visible)
         {
             _kutu.Visible = false;
             _yer = null;

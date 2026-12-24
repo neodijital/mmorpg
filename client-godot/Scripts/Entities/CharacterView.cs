@@ -412,6 +412,7 @@ public partial class CharacterView : Node3D
     {
         _anim = FindNode<AnimationPlayer>(Model);
         if (_anim == null) return;
+        SeyrekKlip.Ekle(_anim, this);
 
         // Elf çevik (Ranger gövdesi) hançer animasyonlarını Rogue'dan alır: aynı iskelet.
         if (_builtIn && Class == CharacterClass.ClassRogue && IsElf && !_anim.HasAnimationLibrary("ek"))
@@ -945,6 +946,7 @@ public partial class CharacterView : Node3D
 
     public override void _ExitTree()
     {
+        _tasiyan = null;
         if (_yuruyenSayildi) _yuruyen--;
         _yuruyenSayildi = false;
     }

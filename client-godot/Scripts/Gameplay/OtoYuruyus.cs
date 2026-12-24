@@ -113,14 +113,15 @@ public partial class OtoYuruyus : Node
     {
         if (q == null) return;
         if (Aktif && GorevId == q.Id) { Birak(); return; }
-        if (q.HasTarget && q.Target != null) NoktayaGit(q.MapId, new Vector2(q.Target.X, q.Target.Z), 2.5f, q.Id);
+        if (q.HasTarget && q.Target != null)   // dünya bossunun da yeri bellidir, ama çoğu zaman orada değildir
+            NoktayaGit(q.MapId, new Vector2(q.Target.X, q.Target.Z), q.MonsterId != "" ? 12f : 2.5f, q.Id, q.MonsterId);
         else if (q.MonsterId != "") CanavaraGit(q.MonsterId, q.MapId, q.Id);
         else HaritayaGit(q.MapId, q.Id);
     }
 
-    void NoktayaGit(int harita, Vector2 p, float dur, string id)
+    void NoktayaGit(int harita, Vector2 p, float dur, string id, string canavar = "")
     {
-        if (Burasi()?.Id == harita) Git(p, dur, null, id);
+        if (Burasi()?.Id == harita) Git(p, dur, canavar != "" ? () => CanavarSec(canavar) : null, id);
         else HaritayaGit(harita, id);
     }
 
@@ -224,6 +225,13 @@ public partial class OtoYuruyus : Node
         return en;
     }
 
+    static bool BossMu(string canavar)
+    {
+        if (Client.Rewards != null)
+            foreach (var q in Client.Rewards.MapQuests) if (q.MonsterId == canavar && QuestLogWindow.BossGorevi(q)) return true;
+        return false;
+    }
+
     static bool Bekci(string canavar)
     {
         if (Client.Rewards != null)
@@ -280,6 +288,7 @@ public partial class OtoYuruyus : Node
         if (e != null) pc.Select(e);
         GameUI.Instance?.Toast(e != null
             ? $"{e.DisplayName} seçildi. Saldır'a bas!"
+            : BossMu(canavar) ? $"{GameDB.Monster(canavar)?.Name} şu an burada değil. Çıkacağı saat bütün diyara duyurulur"
             : Bekci(canavar) ? $"{GameDB.Monster(canavar)?.Name} şu an yok. Günde en çok 3 kez, belirsiz bir saatte çıkar"
             : $"{GameDB.Monster(canavar)?.Name} buralarda doğar, birazdan çıkar");
     }

@@ -353,6 +353,7 @@ public partial class HudScreen : UiScreen
         Client.OnInventory += _ => RefreshPanels();
         Client.OnChest += SandikGeldi;
         Client.OnRewardState += OnRewards;
+        Client.OnBeastBook += b => Quests.OnBeastBook(b);
         Client.OnBoxOpened += OnBoxOpened;
         Client.OnServerError += OnBoxError;
         // Etkinlik daveti ortada pencere açmaz: kenarda yanıp sönen simge (PvP'de, dövüşte de aynı).
@@ -410,7 +411,7 @@ public partial class HudScreen : UiScreen
     void KayitGenisligi()
     {
         float bos = _modeSwitch.GetGlobalRect().Position.X - GetGlobalRect().Position.X - 12 - CombatLog.OffsetLeft;
-        CombatLog.OffsetRight = CombatLog.OffsetLeft + Mathf.Clamp(bos, 240, LogW);
+        Konusma.OffsetRight = CombatLog.OffsetRight = CombatLog.OffsetLeft + Mathf.Clamp(bos, 240, LogW);
     }
 
     // Sol üst oyuncu kutusu ve sol alt sohbet / dövüş kaydı ölçüleri.

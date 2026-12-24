@@ -80,6 +80,9 @@
 //   --kopru: nehrin köprüleri (Bridges.cs, Harita/vadi_kopru.json): her köprü havadan, sonra batı kapısından çıkıp
 //            Batı köprüsünden yürüyerek karşıya geçer (oyuncu gözünden). --isim=<GM karakter> ile (yoldaki canavarlar)
 //   --tanitim: sunucusuz; tanıtım videosunun sinematik çekimleri, kare kare (TanitimCekimi.cs, TanitimSahneleri.cs)
+//   --hikaye: açılış, konuşma kutusu, Görevler → Hikâye (HikayeTest.cs)
+//   --yaratik-resimleri: Yaratık Defteri'nin resimleri (HikayeResimleriTest.cs)
+//   --kisi-portreleri, --hikaye-resimleri: konuşma kutusunun portreleri, açılış ve son resimleri (HikayeResimleriTest.cs)
 //   --giris-kamera, --giris-verisi-yaz, --foto: giriş ekranının dolaşan kamerası ve fotoğraf modu (GirisFotoTest.cs)
 //   --pil-ekrani: boşta pil ekranı açılma/kapanma ve engelleri (PilEkraniTest.cs)
 //   --gorsel-olcum: görsel iyileştirmelerden önce/sonra ölçüm (Scripts/Dev/GorselOlcum.cs). Oyuna girer; her kalite kademesinde
@@ -196,6 +199,8 @@ public partial class DevAutomation : Node
             if (a == "--karakter-isigi") { await KarakterIsigiTest(); return; }   // KarakterIsigiTest.cs
             if (a == "--elementler") { await ElementShowcase(); return; }
             if (a == "--tanitim") { await TanitimCekimi(); return; }   // TanitimCekimi.cs
+            if (a == "--yaratik-resimleri") { await YaratikResimleri(); return; }   // HikayeResimleriTest.cs
+            if (a == "--kisi-portreleri") { await KisiPortreleri(); return; }   // HikayeResimleriTest.cs
             if (a == "--giris-kamera") { await GirisKameraTest(); return; }   // GirisFotoTest.cs
         }
         await Wait(1.0);
@@ -292,9 +297,11 @@ public partial class DevAutomation : Node
             else if (a == "--oto-yuru") { await OtoYuruTest(ui, client); return; }   // OtoYuruTest.cs
             else if (a == "--ilk-adim") { await IlkAdimTest(ui, client); return; }   // IlkAdimTest.cs
             else if (a == "--klavye") { await KlavyeTuru(ui, client); return; }   // ArayuzTuru.cs
+            else if (a == "--hikaye") { await HikayeTest(ui, client); return; }   // HikayeTest.cs
             else if (a == "--npc-turu") { await NpcTuru(ui, client); return; }   // ArayuzTuru.cs
             else if (a == "--yol-oneri") { await YolOneriTest(ui, client); return; }   // YolOneriTest.cs
             else if (a == "--bastan-oyna") { await BastanOynaTest(ui, client, OS.GetCmdlineUserArgs()); return; }   // BastanOynaTest.cs
+            else if (a == "--kalabalik-sehir") { await KalabalikSehirTest(ui); return; }   // KalabalikSehirTest.cs
             else if (a == "--cop-olcumu") { await CopOlcumTest(ui, client); return; }   // CopOlcumTest.cs
             else if (a == "--pencere-dokunus") { await PencereDokunusTest(ui, client); return; }   // PencereDokunusTest.cs
             else if (a == "--rastgele-dokunus") { await RastgeleDokunusTest(ui, client); return; }   // RastgeleDokunusTest.cs
@@ -307,6 +314,8 @@ public partial class DevAutomation : Node
             else if (a == "--grafik-oto") { await GrafikOtoTest(ui); return; }
             else if (a == "--parti") { await PartyTest(ui, client); return; }
             else if (a == "--sosyal") { await SocialTest(ui, client); return; }   // SosyalTest.cs
+            else if (a == "--parti-ara") { await PartiAraTest(ui, client); return; }   // PartiAraTest.cs
+            else if (a == "--hesap") { await HesapTest(ui, client); return; }   // HesapTest.cs
             else if (a == "--sikayet") { await SikayetTest(ui, client); return; }   // SikayetTest.cs
             else if (a == "--esya-guven") { await EsyaGuvenTest(ui, client); return; }   // EsyaGuvenTest.cs
             else if (a == "--yayla") { await PlateauTour(); return; }

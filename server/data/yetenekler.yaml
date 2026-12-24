@@ -853,7 +853,7 @@ yetenekler:
     ikon: lorc/shatter
     alan: tek
     carpan: 0
-    aciklama: "Düşman oyuncunun can ve defans veren bütün buff'larını (SC ve Şifacı) 60 sn etkisiz bırakır; o sürede kalan süreleri durur."
+    aciklama: "Düşman oyuncunun can ve defans veren bütün buff'larını (SC ve Sağlıkçı) 60 sn etkisiz bırakır; o sürede kalan süreleri durur."
 
   # ======== Düello Sezonu'nun ortak skill seti (Yavuz kurgusu 17.12.2026; duello.yaml → skiller) ========
   # sinif: duello. Sınıfı yok: maçta herkesin skill barına aynı sırayla otomatik gelir, oyuncu skill seçmez. Maç dışında

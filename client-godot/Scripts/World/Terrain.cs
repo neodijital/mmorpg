@@ -508,12 +508,18 @@ public static class Terrain
     static readonly ConcurrentQueue<TerrainMap> _done = new ConcurrentQueue<TerrainMap>();
     static readonly HashSet<int> _started = new HashSet<int>();
 
-    /// Haritanın arazisini arka planda hesaplamaya başlar (bir kez).
-    public static void Start(MapDef m)
+    static int _calisan;
+
+    /// Arka planda hesaplanan arazi var mı (WorldBuilder sıradakini bitince başlatır).
+    public static bool Mesgul => System.Threading.Volatile.Read(ref _calisan) > 0;
+
+    /// Haritanın arazisini arka planda hesaplamaya başlar (bir kez). Zaten başlamışsa ya da arazisi yoksa false.
+    public static bool Start(MapDef m)
     {
-        if (m.Terrain == null || m.Terrain.Size <= 0 || !_started.Add(m.Id)) return;
+        if (m.Terrain == null || m.Terrain.Size <= 0 || !_started.Add(m.Id)) return false;
         var t = new TerrainMap(m.Id, m.Min.X, m.Terrain);
         int nesil = _nesil;
+        System.Threading.Interlocked.Increment(ref _calisan);
         Task.Run(() =>
         {
             try
@@ -525,7 +531,9 @@ public static class Terrain
                 if (nesil == _nesil) _done.Enqueue(t);   // bu arada Sifirla çağrıldıysa eski veri
             }
             catch (Exception e) { GD.PrintErr($"[Arazi] harita {t.MapId}: {e}"); }
+            finally { System.Threading.Interlocked.Decrement(ref _calisan); }
         });
+        return true;
     }
 
     static volatile int _nesil;

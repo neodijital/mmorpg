@@ -55,6 +55,8 @@ export GODOT_ANDROID_KEYSTORE_DEBUG_USER="androiddebugkey"
 export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD="android"
 
 # İçe aktarma (ilk açılışta .godot/ klasörü oluşur), sonra C# dahil dışa aktarma.
+# Önbellekten gelen çıktılardan ayarı değişmiş olanlar önce silinir (Godot bunu temiz kopyada fark etmez).
+python3 "$KOK/.github/scripts/iceaktarma-tazele.py" "$PROJE"
 "$GODOT" --headless --path "$PROJE" --import
 mkdir -p "$CIKTI"
 APK="$CIKTI/diyarlar-$SURUM-$KOD.apk"

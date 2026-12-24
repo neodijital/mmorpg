@@ -161,6 +161,16 @@ func (s *Store) CreateCharacter(ctx context.Context, c *Character, maxPerAccount
 		if n >= maxPerAccount {
 			return nil
 		}
+		// Silinen karakterin adı geri alma süresince başka hesaba verilmez.
+		var ayrilmis bool
+		if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM characters
+			  WHERE lower(name) = lower($1) AND deleted_at > $2 AND account_id <> $3)`,
+			c.Name, time.Now().Add(-RestoreWindow), c.AccountID).Scan(&ayrilmis); err != nil {
+			return err
+		}
+		if ayrilmis {
+			return ErrDuplicate
+		}
 		err := tx.QueryRow(ctx,
 			`INSERT INTO characters (account_id, name, class, faction, level, hp, mp, map_id, pos_x, pos_z, yaw)
 			 VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id`,

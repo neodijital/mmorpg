@@ -131,6 +131,7 @@ func TestVolleyPerArrowDamage(t *testing.T) {
 		foeP := fighterOf(t, w, 2, "Elif", 2, pb.CharacterClass_CLASS_WARRIOR, 101.2, 100)
 		foeP.HP, foeP.MaxHP = 1_000_000, 1_000_000
 		equipWeapon(w, p, "goksel_yay")
+		p.dv.Crit = 0 // silah takınca değerler yeniden hesaplanır; kritik, rastgele sıraya bağlı sonuç verirdi
 		sk := w.data.Skills[c.skill]
 		if int(sk.OkSayisi) != c.n || sk.Carpan != c.mult {
 			t.Fatalf("%s: %d ok × %v olmalı", c.skill, c.n, c.mult)

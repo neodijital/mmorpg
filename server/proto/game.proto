@@ -108,6 +108,7 @@ message LoginResponse {
   // ERR_ACCOUNT_BANNED ise: cezanın sebebi ve bitişi (Unix ms). Aynı bağlantıdan AppealRequest gönderilebilir.
   string ban_reason = 5;
   int64 banned_until_ms = 6;
+  bool deletion_cancelled = 7;  // hesap silinmeyi bekliyordu, bu giriş silmeyi iptal etti
 }
 // Kapalı hesabın itirazı. Yalnız girişi ERR_ACCOUNT_BANNED dönen bağlantıda geçer. Cevabı ReportResult.
 message AppealRequest {
@@ -123,6 +124,47 @@ message CharacterListResponse {
   ResultCode result = 1;
   repeated CharacterSummary characters = 2;
   int32 max_characters = 3;
+  repeated DeletedCharacter deleted = 4;  // geri alınabilen silinmiş karakterler
+  bool has_recovery = 5;                  // hesabın kurtarma kodu var
+}
+message DeletedCharacter {
+  int64 id = 1;
+  string name = 2;
+  CharacterClass class = 3;
+  int32 level = 4;
+  int64 restore_until_ms = 5;
+}
+
+// ---- Hesap işlemleri (login sunucusu, girişten sonra; RecoverRequest girişsiz). Cevapların hepsi AccountResult. ----
+message ChangePasswordRequest {
+  string old_password = 1;
+  string new_password = 2;
+}
+// Yeni kurtarma kodu: eskisini geçersiz kılar. Kod yalnız bir kez gösterilir, sunucu özetini saklar.
+message RecoveryCodeRequest {
+  string password = 1;
+}
+// Şifresini unutan oyuncu: kurtarma koduyla yeni şifre koyar.
+message RecoverRequest {
+  string username = 1;
+  string code = 2;
+  string new_password = 3;
+}
+message DeleteCharacterRequest {
+  int64 character_id = 1;
+  string name = 2;               // yanlışlıkla silinmesin diye oyuncu adı yazar
+}
+message RestoreCharacterRequest {
+  int64 character_id = 1;
+}
+message DeleteAccountRequest {
+  string password = 1;
+}
+message AccountResult {
+  bool ok = 1;
+  string message = 2;            // oyuncuya gösterilecek cümle
+  string device_token = 3;       // şifre değişince eski anahtarlar düşer; bu cihazınki yenilenir
+  string code = 4;               // yeni kurtarma kodu
 }
 
 message CreateCharacterRequest {
@@ -257,6 +299,15 @@ message EntityMove {
   string mount = 5;          // oyuncuda: bindiği binek (boşsa yaya); binince/inince de gelir
 }
 
+// Yaya varlıkların (oyuncu, canavar) hareketi, sütun sütun: i. hareket = entity_ids[i], xs[i], zs[i], yaws[i].
+// EntityMove hareket başına ~24 bayt tutar, bu ~10; kalabalıkta trafiğin çoğu harekettir. Binekli oyuncu EntityMove ile gelir.
+message PackedMoves {
+  repeated uint32 entity_ids = 1;
+  repeated uint32 xs = 2;    // konum, santimetre
+  repeated uint32 zs = 3;
+  repeated uint32 yaws = 4;  // yön (tam tur 1024) x 2, yürüyorsa + 1
+}
+
 // Her tick'te tek pakette: görüş alanına girenler, çıkanlar, hareket edenler.
 message WorldUpdate {
   uint32 tick = 1;
@@ -267,6 +318,7 @@ message WorldUpdate {
   repeated CombatEvent combat = 6;    // bu tick'teki vuruşlar (hasar yazıları için)
   repeated AreaCast areas = 7;        // bu tick'te yere atılan alan skill'leri (efekt için); istemci 0.51.0+
   repeated ArrowShot arrows = 8;      // bu tick'te yaydan çıkan oklar (efekt için); istemci 0.75.0+
+  PackedMoves packed_moves = 10;      // moves'un sık gelen kısmı, sıkışık biçimde; istemci sürümü 14+
   repeated SkillCast casts = 9;       // bu tick'te başlayan skill'ler ve içilen iksirler (animasyon/efekt için); istemci 0.115.0+
 }
 
@@ -352,6 +404,7 @@ message ChatMessage {
   string item_id = 5;   // metinde geçen eşya (istemci adını nadirliğinin renginde gösterir)
   KillInfo kill = 6;    // CHAT_KILL: kim kimi yendi (eski istemci text'i düz satır olarak yazar)
   string event_id = 7;  // CHAT_EVENT: duyurunun etkinliği (davet süresindeyse [Katıl] bağlantısı için)
+  bool official = 9;    // yazan yetkili (GM): sohbette işaretli görünür, taklidi olmaz
   bool news = 8;        // CHAT_SYSTEM: etkinlik haberi, sohbette görünür; false = bilgi satırı, sohbetin yanındaki kutuya. 0.145.0+
 }
 
@@ -724,6 +777,68 @@ message GameData {
   int32 global_cooldown_ms = 67;
   RepairConfig repair = 68;         // tamir (genel.yaml → tamir); yoksa ya da enabled değilse tamir kapalı
   CastleLayout castle = 69;         // Klan Kale Savaşı'nın yerleşimi (etkinlikler.yaml → kale); yoksa savaş yok
+  Story story = 70;                 // oyunun hikâyesi (hikaye.yaml); yalnız yazı
+}
+
+// Hikâye (hikaye.yaml). Hangi sözün ne zaman söyleneceğine istemci karar verir (RewardState'teki görev ilerlemesinden).
+message Story {
+  repeated StoryPerson people = 1;
+  repeated StorySlide opening = 2;      // ilk girişte, oyuncunun ırkına göre
+  repeated StorySlide ending = 3;       // sekiz parça tamamlanınca
+  repeated StoryChapter chapters = 4;   // MapQuestInfo.chain_id sırasıyla
+  repeated string shard_quests = 5;     // Güneş Mührü'nün parçalarını veren görevler, parça sırasıyla
+  repeated StoryTips tips = 6;          // yükleme ekranında haritaya özel satırlar
+  repeated StoryGreeting greetings = 7; // yanından geçerken NPC'nin söylediği kısa söz
+  repeated StoryBeast beasts = 8;       // Yaratık Defteri'nin notları (canavarlar.yaml sırasıyla)
+}
+message StoryBeast {
+  string id = 1;         // MonsterDef.id
+  string text = 2;
+}
+message StoryPerson {
+  string id = 1;
+  string name = 2;       // boş: anlatıcı
+  string title = 3;
+  string image = 4;      // res://Arayuz/kisiler/<image>.png
+}
+message StoryLine {
+  string who = 1;        // StoryPerson.id
+  string text = 2;       // {ad} ve {irk} istemcide yerine konur
+}
+message StorySlide {
+  string image = 1;      // res://Arayuz/hikaye/<image>.jpg
+  string text = 2;
+}
+message StoryChapter {
+  string chain_id = 1;
+  string title = 2;
+  string summary = 3;
+  repeated StoryLine intro = 4;
+  repeated StoryQuest quests = 5;   // bölümün bütün görevleri, sırasıyla
+}
+message StoryQuest {
+  string id = 1;
+  string name = 2;
+  repeated StoryLine lines = 3;     // görev bitince söylenenler
+  bool scene = 4;                   // dokunarak geçilen sahne (değilse birkaç saniye görünüp gider)
+}
+message StoryTips {
+  int32 map_id = 1;
+  repeated string lines = 2;
+}
+message StoryGreeting {
+  string npc = 1;
+  int32 shards = 2;      // en az bu kadar parça toplayan oyuncuya
+  string text = 3;
+}
+// Oyuncu bir anlatımı gördü: "acilis", "son" ya da bölümün kodu. Bir daha kendiliğinden oynamaz.
+message StorySeenRequest {
+  string id = 1;
+}
+// Yaratık Defteri: hangi canavardan kaç tane kesildi. Defter açılınca istenir; her kesişte yollanmaz.
+message BeastBookRequest {}
+message BeastBook {
+  map<string, int32> kills = 1;  // MonsterDef.id → kesilen; kesilmemiş canavar yazılmaz
 }
 
 // Tamir (genel.yaml → tamir; Yavuz kararı 19.12.2026). Giyilen silah ve zırhlar canavar kestikçe ve ölünce aşınır;
@@ -1245,6 +1360,7 @@ message RewardState {
   repeated QuestInfo quests = 4;
   int64 next_reset_ms = 5;  // görevlerin yenileneceği an (Unix ms)
   repeated MapQuestInfo map_quests = 6; // her bölümün sıradaki tek seferlik görevi (istemci 0.49.0+)
+  repeated string story_seen = 7;       // görülen anlatımlar (StorySeenRequest)
 }
 
 // Harita görevi (gorevler.yaml → harita_gorevleri): her bölümün o anki görevi ya da bölüm bittiyse done.
@@ -1415,6 +1531,38 @@ message PartyInviteReply {
 }
 
 message PartyLeaveRequest {}
+
+// Parti Ara: ilan listesi (Menü → Parti → Parti Ara). Cevabı her zaman PartyBoard. Kendi ırkının ilanları görünür.
+enum PartyBoardAction {
+  BOARD_LIST = 0;
+  BOARD_POST = 1;           // ilanını koy ya da yazısını değiştir
+  BOARD_REMOVE = 2;
+  BOARD_JOIN = 3;           // partinin ilanı: doğrudan katıl; tek oyuncunun ilanı: ona parti daveti gider
+}
+message PartyBoardRequest {
+  PartyBoardAction action = 1;
+  string note = 2;          // BOARD_POST
+  int64 character_id = 3;   // BOARD_JOIN: ilanın sahibi
+}
+message PartyBoardEntry {
+  int64 character_id = 1;   // partide lider, değilse arayan oyuncu
+  string name = 2;
+  CharacterClass class = 3;
+  int32 level = 4;
+  string map_name = 5;
+  int32 members = 6;        // 1: henüz partisi yok
+  string note = 7;
+  int32 min_level = 8;      // bu seviyeler arasındaki oyuncu katılabilir
+  int32 max_level = 9;
+  string blocked = 10;      // sana uymuyorsa nedeni
+}
+message PartyBoard {
+  repeated PartyBoardEntry entries = 1;
+  bool posted = 2;          // kendi ilanın listede
+  string note = 3;          // kendi ilanının yazısı
+  string post_blocked = 4;  // ilan koyamıyorsan nedeni
+  int32 max_note = 5;
+}
 
 // Lider bir üyeyi partiden çıkarır.
 message PartyKickRequest {
@@ -1761,6 +1909,7 @@ message Envelope {
     RewardState reward_state = 72;
     ClaimLoginRewardRequest claim_login_req = 73;
     ClaimQuestRequest claim_quest_req = 74;
+    StorySeenRequest story_seen_req = 69; // hikâye (story.go)
     BoxOpened box_opened = 75;
     // saatli etkinlikler
     EventInvite event_invite = 76;
@@ -1832,6 +1981,9 @@ message Envelope {
     EventList event_list = 211;
     // Stat sıfırlama (220)
     StatResetRequest stat_reset_req = 220;
+    // Yaratık Defteri (340-341)
+    BeastBookRequest beast_book_req = 340;
+    BeastBook beast_book = 341;
     // arkadaş listesi ve engelleme (240-249)
     FriendListRequest friend_list_req = 240;
     FriendList friend_list = 241;
@@ -1900,6 +2052,15 @@ message Envelope {
     ShopBuybackRequest shop_buyback_req = 315;
     MarketPriceRequest market_price_req = 316;
     MarketPriceInfo market_price_info = 317;
+    ChangePasswordRequest change_password_req = 318;
+    RecoveryCodeRequest recovery_code_req = 319;
+    RecoverRequest recover_req = 320;
+    DeleteCharacterRequest delete_char_req = 321;
+    RestoreCharacterRequest restore_char_req = 322;
+    DeleteAccountRequest delete_account_req = 323;
+    AccountResult account_result = 324;
+    PartyBoardRequest party_board_req = 325;
+    PartyBoard party_board = 326;
   }
 }
 

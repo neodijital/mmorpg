@@ -188,14 +188,14 @@ esyalar:
   # Buff parşömenleri (SC; genel.yaml → buff). Kullanınca 60 dk buff verir, çantada yığılır. Yavuz kararı:
   # Şans Çarkı'ndan (cark.yaml; Atak SC 23.12.2026) ve GM /ver sc ile gelir: dükkânda yok, fiyatı 0.
   - { kod: atak_sc,   ad: Atak SC,   tur: sc, buff: sc_atak,   fiyat: 0, yigin: 1000, renk: "#e04040", aciklama: "60 dk fiziksel saldırı +%10. Büyü hasarını artırmaz. Savaş Narası ile üst üste binmez." }
-  - { kod: defans_sc, ad: Defans SC, tur: sc, buff: sc_defans, fiyat: 0, yigin: 1000, renk: "#e0b030", aciklama: "60 dk defans +150. Üzerinde Şifacı'nın Defans buff'ı varken kullanılamaz." }
-  - { kod: can_sc,    ad: Can SC,    tur: sc, buff: sc_can,    fiyat: 0, yigin: 1000, renk: "#40c050", aciklama: "60 dk azami can +1800. Üzerinde Şifacı'nın Can buff'ı varken kullanılamaz." }
+  - { kod: defans_sc, ad: Defans SC, tur: sc, buff: sc_defans, fiyat: 0, yigin: 1000, renk: "#e0b030", aciklama: "60 dk defans +150. Üzerinde Sağlıkçı'nın Defans buff'ı varken kullanılamaz." }
+  - { kod: can_sc,    ad: Can SC,    tur: sc, buff: sc_can,    fiyat: 0, yigin: 1000, renk: "#40c050", aciklama: "60 dk azami can +1800. Üzerinde Sağlıkçı'nın Can buff'ı varken kullanılamaz." }
   # Düello Sezonu'nda her maç galibiyetinin ödülü (duello.yaml → odul.galibiyet; Yavuz kurgusu 17.12.2026).
   # deger: buff'ın değeri (genel.yaml → buff yerine bu kullanılır). Aynı tipteki buff'lar üst üste binmez, en yüksek kalır.
   - { kod: duello_can_sc,    ad: Düello Can SC,    tur: sc, buff: sc_can,    deger: 1000, fiyat: 0, yigin: 1000, renk: "#70d080",
-      aciklama: "60 dk azami can +1000. Düello Sezonu galibiyet ödülü. Can SC ile üst üste binmez; üzerinde Şifacı'nın Can buff'ı varken kullanılamaz." }
+      aciklama: "60 dk azami can +1000. Düello Sezonu galibiyet ödülü. Can SC ile üst üste binmez; üzerinde Sağlıkçı'nın Can buff'ı varken kullanılamaz." }
   - { kod: duello_defans_sc, ad: Düello Defans SC, tur: sc, buff: sc_defans, deger: 100,  fiyat: 0, yigin: 1000, renk: "#e8c860",
-      aciklama: "60 dk defans +100. Düello Sezonu galibiyet ödülü. Defans SC ile üst üste binmez; üzerinde Şifacı'nın Defans buff'ı varken kullanılamaz." }
+      aciklama: "60 dk defans +100. Düello Sezonu galibiyet ödülü. Defans SC ile üst üste binmez; üzerinde Sağlıkçı'nın Defans buff'ı varken kullanılamaz." }
 
   # Koruma Tılsımı (kurgu 10.7): yükseltme başarısız olursa eşya yanmaz, 1 artı düşer. NPC'de ve gerçek parayla
   # satılmaz (fiyat: 0); bekçi, dünya bossu ve PvP tüccarından gelir. Üst üste yığılır, pazarda satılır.

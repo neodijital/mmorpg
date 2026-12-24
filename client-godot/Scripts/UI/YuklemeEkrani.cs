@@ -26,7 +26,10 @@ public partial class YuklemeEkrani : ColorRect
         "Şehre çabuk dönmek için sağ üstteki \"Dönüş\" düğmesini kullan.",
     };
     const double BilgiSuresi = 6;
-    static int _bilgiSirasi = -1;
+    static int _bilgiSirasi = -1, _sozSirasi = -1;
+    /// Bu haritanın hikâyesinden satırlar (hikaye.yaml → haritalar); ilk satır budur, sonra oyun bilgileriyle dönüşümlü.
+    System.Collections.Generic.IList<string> _sozler = System.Array.Empty<string>();
+    bool _sozSirada;
     double _bilgiKalan;
 
     Label _ad, _seviye, _bilgi;
@@ -85,6 +88,10 @@ public partial class YuklemeEkrani : ColorRect
         _cubuk.Value = 0;
         _hedef = 0.05f;
         _kapaniyor = false;
+        _sozler = System.Array.Empty<string>();
+        if (GameDB.Hikaye is { } h)
+            foreach (var t in h.Tips) if (t.MapId == m.Id) _sozler = t.Lines;
+        _sozSirada = _sozler.Count > 0;
         SiradakiBilgi();
         Modulate = Colors.White;
         Visible = true;
@@ -92,8 +99,17 @@ public partial class YuklemeEkrani : ColorRect
 
     void SiradakiBilgi()
     {
-        _bilgiSirasi = (_bilgiSirasi + 1) % Bilgiler.Length;
-        _bilgi.Text = Bilgiler[_bilgiSirasi];
+        if (_sozSirada)
+        {
+            _sozSirasi = (_sozSirasi + 1) % 1000;
+            _bilgi.Text = _sozler[_sozSirasi % _sozler.Count];
+        }
+        else
+        {
+            _bilgiSirasi = (_bilgiSirasi + 1) % Bilgiler.Length;
+            _bilgi.Text = Bilgiler[_bilgiSirasi];
+        }
+        _sozSirada = !_sozSirada && _sozler.Count > 0;
         _bilgiKalan = BilgiSuresi;
     }
 

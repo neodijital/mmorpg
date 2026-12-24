@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"maps"
 	"math"
 	"math/rand/v2"
 	"runtime/debug"
@@ -93,6 +94,7 @@ type Player struct {
 	conn        *netx.Conn // nil ise bağlantı kopmuş, geri dönmesi bekleniyor
 	resumeToken string
 	linkdeadAt  time.Time
+	link        linkState // bağlantının sessizliği (kopma.go)
 
 	known    map[uint32]uint32 // gördüğü varlık → son görüldüğü tick
 	lastMove time.Time
@@ -302,6 +304,7 @@ type World struct {
 	parties      map[int64]*Party      // parti numarası → parti (bkz. party.go)
 	partyByChar  map[int64]*Party      // karakter → partisi
 	partyInvites map[int64]partyInvite // davet edilen karakter → bekleyen davet
+	board        map[int64]*boardEntry // Parti Ara ilanları: karakter → ilan (party_board.go)
 	nextPartyID  int64
 
 	clans       map[int64]*Clan      // klan numarası → klan (bkz. clan.go)
@@ -379,6 +382,7 @@ func NewWorld(cfg WorldConfig, saver *Saver, stats *Stats, log *slog.Logger) *Wo
 		parties:       make(map[int64]*Party),
 		partyByChar:   make(map[int64]*Party),
 		partyInvites:  make(map[int64]partyInvite),
+		board:         make(map[int64]*boardEntry),
 		clans:         make(map[int64]*Clan),
 		clanByChar:    make(map[int64]*Clan),
 		clanInvites:   make(map[int64]clanInvite),
@@ -847,6 +851,10 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 		w.handleMerge(p, env.Seq, m.MergeReq)
 	case *pb.Envelope_ClaimLoginReq:
 		w.handleClaimLogin(p)
+	case *pb.Envelope_StorySeenReq:
+		w.handleStorySeen(p, m.StorySeenReq)
+	case *pb.Envelope_BeastBookReq:
+		p.conn.Send(&pb.Envelope{Payload: &pb.Envelope_BeastBook{BeastBook: &pb.BeastBook{Kills: maps.Clone(w.beasts(p))}}})
 	case *pb.Envelope_ClaimQuestReq:
 		w.handleClaimQuest(p, m.ClaimQuestReq)
 	case *pb.Envelope_EventReply:
@@ -875,6 +883,8 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 		w.handleStallTitle(p, env.Seq, m.StallTitleReq)
 	case *pb.Envelope_PartyInviteReq:
 		w.handlePartyInvite(p, m.PartyInviteReq)
+	case *pb.Envelope_PartyBoardReq:
+		w.handlePartyBoard(p, m.PartyBoardReq)
 	case *pb.Envelope_PartyInviteReply:
 		w.handlePartyInviteReply(p, m.PartyInviteReply)
 	case *pb.Envelope_PartyLeaveReq:
@@ -1123,7 +1133,7 @@ func (w *World) handleChat(p *Player, req *pb.ChatSend) {
 	}
 	w.stats.Chats.Add(1)
 	msg := &pb.Envelope{Payload: &pb.Envelope_ChatMsg{ChatMsg: &pb.ChatMessage{
-		Channel: req.Channel, FromName: p.Name, FromEntityId: p.ID, Text: text}}}
+		Channel: req.Channel, FromName: p.Name, FromEntityId: p.ID, Text: text, Official: p.gm}}}
 
 	switch req.Channel {
 	case pb.ChatChannel_CHAT_LOCAL:
@@ -1236,7 +1246,7 @@ func (w *World) doTick() {
 		}
 		if p.needInit {
 			p.needInit = false
-			p.conn.Send(w.gameDataMsg())
+			p.conn.Send(w.gameDataMsg(p))
 			p.stateDirty, p.invDirty, p.rewardsDirty = true, true, true
 			for _, n := range p.pendingNotes {
 				w.sendSystem(p, n)
@@ -1279,8 +1289,10 @@ func (w *World) doTick() {
 				}
 				if e.dirty {
 					ensure()
-					upd.Moves = append(upd.Moves, &pb.EntityMove{
-						EntityId: e.ID, Position: &pb.Vec2{X: e.X, Z: e.Z}, Yaw: e.Yaw, Moving: e.Moving, Mount: e.Mount})
+					if p.clientVer < packedMovesMinClient || !packMove(upd, e) {
+						upd.Moves = append(upd.Moves, &pb.EntityMove{
+							EntityId: e.ID, Position: &pb.Vec2{X: e.X, Z: e.Z}, Yaw: e.Yaw, Moving: e.Moving, Mount: e.Mount})
+					}
 				}
 				if e.hpDirty {
 					ensure()
@@ -1355,6 +1367,7 @@ func (w *World) doTick() {
 	}
 	for _, p := range w.players {
 		p.dirty, p.hpDirty, p.lookDirty = false, false, false
+		p.sampleLink()
 		if p.conn == nil && p.bot == nil && now.Sub(p.linkdeadAt) > w.cfg.ResumeGrace {
 			w.removePlayer(p, "bağlantı zaman aşımı")
 			continue

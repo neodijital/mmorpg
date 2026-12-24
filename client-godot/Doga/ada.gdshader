@@ -1,4 +1,4 @@
-// Aurelia'nın adası (Island.cs): Meshy'nin tek büyük dokusu (8 km²'ye 4096 px, yakından bulanık) yalnız "harita"
+// Aurelia'nın adası (Island.cs): Meshy'nin tek büyük dokusu (8 km²'ye 2048 px, yakından bulanık) yalnız "harita"
 // olarak kullanılır: hangi yerin çimen, toprak, kaya, kar ya da göl olduğunu ve büyük renk farklarını o söyler.
 // Yakından görünen ayrıntı dünya koordinatıyla döşenen gerçek dokulardan (Doga/Zemin, CC0) gelir:
 // çimen (iki doku karışık), toprak lekeleri, dik yamaçta kaya, dağ başında kar, göllerde parlak su.
@@ -37,7 +37,7 @@ void vertex() {
 
 void fragment() {
 	// Harita biraz bulanık okunur: göl/toprak kenarları Meshy dokusunun pikselleri gibi basamaklı görünmesin.
-	vec3 m = texture(macro_tex, UV, 1.5).rgb;
+	vec3 m = texture(macro_tex, UV, 0.5).rgb;
 	vec3 wn = normalize(wnrm);
 	if (!FRONT_FACING) wn = -wn;
 	// Renk ve katmanlar Doga/ada_ortak.gdshaderinc'te; burada yalnız normaller.

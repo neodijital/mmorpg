@@ -254,7 +254,7 @@ func gotError(tc *testClient, msg string) bool {
 
 const (
 	msgTargetHasScroll = "Hedefte Scroll etkisi var, buff verilemedi"
-	msgHasPriestBuff   = "Üzerinde Şifacı buff'ı var, Scroll kullanılamadı"
+	msgHasPriestBuff   = "Üzerinde Sağlıkçı buff'ı var, Scroll kullanılamadı"
 )
 
 // Hedefte aynı türden SC varken Şifacı buff'ı basılmaz: uyarı çıkar, MP ve bekleme harcanmaz, SC kalır

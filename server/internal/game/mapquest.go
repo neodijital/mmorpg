@@ -16,6 +16,10 @@ import (
 type MapQuestProgress struct {
 	Done map[string]bool  `json:"bitti,omitempty"` // biten görevlerin kodları
 	Have map[string]int32 `json:"sayi,omitempty"`  // süren kesme görevlerinin sayacı
+	// Story: görülen anlatımlar (story.go): "acilis", "son" ya da bölümün kodu.
+	Story []string `json:"hikaye,omitempty"`
+	// Kills: Yaratık Defteri; canavar kodu → kesilen (story.go). nil: defterden önceki kayıt ya da yeni karakter.
+	Kills map[string]int32 `json:"yaratik,omitempty"`
 }
 
 func (pr *Progress) mapQuests() *MapQuestProgress {
@@ -115,6 +119,7 @@ func (w *World) completeMapQuest(p *Player, q *gamedata.MapQuest) {
 	}
 	w.sendSystem(p, fmt.Sprintf("Görev tamamlandı (%s): %s. %s", q.Chain.Bolum, q.Ad, reward))
 	w.log.Info("harita görevi", "oyuncu", p.Name, "gorev", q.Kod)
+	w.storyQuestDone(p, q)
 	if q.Odul.XP > 0 {
 		w.addXP(p, q.Odul.XP)
 	}
@@ -146,7 +151,13 @@ func (w *World) mapQuestInfos(p *Player) []*pb.MapQuestInfo {
 		info.MonsterId, info.Need, info.Have = q.Canavar, q.Need(), min(mq.Have[q.Kod], q.Need())
 		info.MinLevel, info.RewardXp, info.RewardGold = q.Seviye, q.Odul.XP, q.Odul.Gold
 		if m := w.data.Monsters[q.Canavar]; m != nil {
-			info.Guardian = m.Bekci
+			info.Guardian = m.Bekci || m.Boss
+			// Boss'un bölgesi yok, haritası da bölümünkinden başka olabilir: "Git" çıktığı yere götürsün.
+			if b := w.bossPlace(m); b != nil {
+				if h := w.data.MapAt(b.X, b.Z); h != nil {
+					info.MapId, info.HasTarget, info.Target = h.ID, true, &pb.Vec2{X: b.X, Z: b.Z}
+				}
+			}
 		}
 		if q.Kind == gamedata.MapQuestVisit {
 			info.HasTarget, info.Target = true, &pb.Vec2{X: q.X, Z: q.Z}
@@ -154,4 +165,14 @@ func (w *World) mapQuestInfos(p *Player) []*pb.MapQuestInfo {
 		out = append(out, info)
 	}
 	return out
+}
+
+// bossPlace, bosslar.yaml'daki canavarın çıktığı yer (boss değilse nil).
+func (w *World) bossPlace(m *gamedata.Monster) *gamedata.Boss {
+	for i := range w.data.Bosses {
+		if b := &w.data.Bosses[i]; b.Canavar == m.Kod {
+			return b
+		}
+	}
+	return nil
 }
