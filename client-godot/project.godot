@@ -50,6 +50,14 @@ anti_aliasing/quality/msaa_3d=1
 
 [shader_globals]
 
+stil_cimen={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+stil_cimen_kuru={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 22)
+}
 stil_oyuncu={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)
