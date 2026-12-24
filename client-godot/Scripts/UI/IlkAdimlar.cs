@@ -65,6 +65,11 @@ public partial class IlkAdimlar : Control
         static bool Hedefte() => PlayerCombat.Instance?.Target is { Kind: EntityKind.Monster, Dead: false };
         static bool Yakinda(float m) => PlayerCombat.Instance?.DusmanVar(m) ?? false;
 
+        // Bekleyemeyen ikisi: açık ipucunun yerine geçer (Acele).
+        Ekle("iksir", "Canın azalıyor. İksir iç!",
+            () => Client.Me is { Dead: false } m && m.Hp < m.MaxHp * 0.55f && _hud.CanIksiri != null, () => _iksir, () => Alan(_hud.CanIksiri));
+        Ekle("sandik", "Canavardan sandık düştü. \"Topla\"ya bas, içindekiler senin olsun.",
+            () => _hud.ToplaDugmesi.Visible, () => _sandik, () => Alan(_hud.ToplaDugmesi));
         Ekle("yuru", "Yürümek için parmağını buraya koy ve gitmek istediğin yöne kaydır.",
             () => true, () => _yol > 4f, () => _hud.Joystick.DurusAlani);
         Ekle("kamera", "Etrafına bakmak için ekranın boş bir yerinde parmağını kaydır.",
@@ -73,12 +78,8 @@ public partial class IlkAdimlar : Control
             () => _hud.GorevGit != null, () => OtoYuruyus.Instance is { Aktif: true }, () => Alan(_hud.GorevGit));
         Ekle("saldir", "Bir canavar seç, sonra Saldır'a bas. Karakterin üstüne yürüyüp vurmaya başlar.",
             () => Hedefte() || Yakinda(25f), () => PlayerCombat.Instance is { Attacking: true }, () => Alan(_hud.SaldirDugmesi));
-        Ekle("sandik", "Canavardan sandık düştü. \"Topla\"ya bas, içindekiler senin olsun.",
-            () => _hud.ToplaDugmesi.Visible, () => _sandik, () => Alan(_hud.ToplaDugmesi));
         Ekle("skill", "Skill'ine de bas: normal vuruştan çok daha sert vurur.",
-            () => _bitti.Contains("saldir") && (Hedefte() || Yakinda(25f)) && _hud.IlkSkill != null, () => _skill, () => Alan(_hud.IlkSkill));
-        Ekle("iksir", "Canın azalıyor. İksir iç!",
-            () => Client.Me is { Dead: false } m && m.Hp < m.MaxHp * 0.55f && _hud.CanIksiri != null, () => _iksir, () => Alan(_hud.CanIksiri));
+            () => _bitti.Contains("saldir") && !_hud.ToplaDugmesi.Visible && (Hedefte() || Yakinda(25f)) && _hud.IlkSkill != null, () => _skill, () => Alan(_hud.IlkSkill));
 
         Client.OnSkillUsed += SkillOldu;
         Client.OnChest += SandikOldu;
@@ -110,6 +111,8 @@ public partial class IlkAdimlar : Control
         if (Settings.IpucuBitti(ad)) _bitti.Add(ad);
         _adimlar.Add(new Adim { Ad = ad, Yazi = yazi, Uygun = uygun, Yapildi = yapildi, Yer = yer });
     }
+
+    static bool Acele(Adim a) => a.Ad is "iksir" or "sandik";
 
     static Rect2? Alan(Control c) => c != null && IsInstanceValid(c) && c.IsVisibleInTree() ? c.GetGlobalRect() : null;
 
@@ -145,6 +148,10 @@ public partial class IlkAdimlar : Control
             return;
         }
         if (_acik != null && !_acik.Uygun()) Gizle();
+        // Can azaldı ya da sandık düştü: açık ipucu bekler (bitmiş sayılmaz), sırası gelince yeniden çıkar.
+        if (_acik != null && !Acele(_acik))
+            foreach (var a in _adimlar)
+                if (Acele(a) && !_bitti.Contains(a.Ad) && a.Uygun()) { Gizle(); _ara = 0; break; }
         if (_acik == null)
         {
             _ara -= delta;

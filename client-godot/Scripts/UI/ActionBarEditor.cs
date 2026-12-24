@@ -60,7 +60,7 @@ public partial class ActionBarEditor : Control
     {
         MouseFilter = MouseFilterEnum.Stop;
         UiKit.Fill(this);
-        var dim = UiKit.Fill(new ColorRect { Color = new Color(0, 0, 0, 0.35f), MouseFilter = MouseFilterEnum.Ignore });
+        var dim = UiKit.Fill(new Perde { Color = new Color(0, 0, 0, 0.35f), MouseFilter = MouseFilterEnum.Ignore });
         AddChild(dim);
 
         // Ekranın sol tarafında, yukarıdan aşağı: sağ alttaki yuvalar açıkta kalsın diye sağa taşmaz.

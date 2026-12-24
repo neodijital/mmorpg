@@ -20,7 +20,7 @@ public partial class HudMenu : Control
     public override void _Ready()
     {
         MouseFilter = MouseFilterEnum.Stop;
-        var dim = UiKit.Fill(new ColorRect { Color = new Color(0, 0, 0, 0.45f) });
+        var dim = UiKit.Fill(new Perde { Color = new Color(0, 0, 0, 0.45f) });
         AddChild(dim);
         dim.GuiInput += e =>
         {
