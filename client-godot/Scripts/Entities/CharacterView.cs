@@ -147,6 +147,7 @@ public partial class CharacterView : Node3D
         }
         finally { MeshVeri.Bitir(); }
         _lastPos = GercekYer;
+        _kuruldu = Now;
         if (_dead) PlayDeath(true);
         if (mount != null) SetMount(mount);
     }
@@ -155,6 +156,7 @@ public partial class CharacterView : Node3D
 
     MountView _mount;
     string _mountModel;
+    double _kuruldu;   // görünüş kurulduğu an: ekrana binekli giren oyuncuda biniş efekti çıkmaz
 
     /// Bindiği bineğin modeli (Binekler/<model>.glb); boşsa yaya.
     public string MountModel => _mountModel;
@@ -179,6 +181,8 @@ public partial class CharacterView : Node3D
         if (_mount == null) return;
         AddChild(_mount);
         _mount.Seat(Model);
+        BinekSilahi();
+        if (IsInsideTree() && Now - _kuruldu > 1.0 && ElementFx.Cizilsin(Yuruyus == YuruyusTuru.Kendi, GlobalPosition)) ElementFx.Binis(this);
         _actionUntil = 0;
         _current = null;
         Play(_idle, 0.1);
@@ -847,7 +851,7 @@ public partial class CharacterView : Node3D
         _current = _death;
         var a = _anim.GetAnimation(_death);
         // Klibin başındaki kıpırtısız bölüm atlanır, yıkılma hızlandırılır: ölüm vuruşa anında karşılık verir.
-        _anim.SpeedScale = OlumHizi;
+        _anim.SpeedScale = _death.EndsWith("yay_olum") ? OlumHizi * 1.6f : OlumHizi;   // yaylı ölüm 3 sn: bir saniye ayakta sendelerdi
         _anim.Play(_death, instant ? 0 : 0.12);
         _anim.Seek(instant ? a.Length : Kipirdama(a), true);
     }
@@ -891,7 +895,7 @@ public partial class CharacterView : Node3D
         YuruyusGuncelle(dt);
         if (_mount != null)
         {
-            _mount.Drive(_speed);
+            _mount.Drive(_speed, Now < _actionUntil, dt);
             if (_anim != null && !_dead && Now >= _actionUntil)
             {
                 Play(_idle, 0.25); // binekteyken üst gövde bekleme oynar, bacaklar eyerde (RidePose)

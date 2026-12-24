@@ -1,6 +1,7 @@
 package game
 
 import (
+	"encoding/json"
 	"fmt"
 	"math"
 	"sort"
@@ -8,6 +9,7 @@ import (
 	_ "time/tzdata" // Windows'ta da Türkiye saat dilimi bulunsun
 
 	"mmo/internal/gamedata"
+	"mmo/internal/store"
 )
 
 // Bosslar her gün "gunde" kez, saat aralığında rastgele saatlerde çıkar (kurgu: Yavuz, 4B).
@@ -24,7 +26,7 @@ type bossState struct {
 	cfg      gamedata.Boss
 	monster  *Monster
 	times    []time.Time // bugünün (ve gerekirse yarının) kalan çıkış saatleri
-	dayKey   string      // times hangi gün (haftalıkta hafta) için üretildi
+	dayKey   string      // times hangi gün (haftalıkta hafta) için üretildi; o dönem bir daha planlanmaz
 	expireAt time.Time
 	alive    bool
 }
@@ -59,7 +61,70 @@ func fmtTimes(ts []time.Time) string {
 	return s
 }
 
-// planBossDay, bugünün kalan çıkış saatlerini üretir; bugün kalmadıysa yarınınkini.
+const worldKeyBossPlan = "boss_saatleri"
+
+// bossPlan: bir bossun kalıcı planı. Sunucu her güncellemede yeniden açılır; plan saklanmasa saatler her açılışta
+// yeniden atılır, o gün kesilen boss yine çıkabilirdi.
+type bossPlan struct {
+	Day   string      `json:"donem"`
+	Times []time.Time `json:"saatler"`
+	Until time.Time   `json:"kalma"` // boss haritadaysa kaybolacağı an (yoksa sıfır)
+}
+
+func (w *World) saveBossPlans() {
+	plans := make(map[string]bossPlan, len(w.bosses))
+	for _, bs := range w.bosses {
+		p := bossPlan{Day: bs.dayKey, Times: bs.times}
+		if bs.alive {
+			p.Until = bs.expireAt
+		}
+		plans[bs.cfg.Canavar] = p
+	}
+	v, _ := json.Marshal(plans)
+	w.saver.Market(&store.MarketOp{WorldState: []store.WorldKV{{Key: worldKeyBossPlan, Value: v}}})
+}
+
+// loadBossPlans: açılışta saklanan plan bugün (haftalıkta bu hafta) ya da sonrası içinse yeni atılan saatlerin yerine
+// geçer. Sunucu kapanırken haritada olan ya da saati kapalıyken gelen boss hemen çıkar.
+func (w *World) loadBossPlans(kv map[string][]byte, now time.Time) {
+	var plans map[string]bossPlan
+	if v := kv[worldKeyBossPlan]; len(v) > 0 {
+		_ = json.Unmarshal(v, &plans)
+	}
+	for _, bs := range w.bosses {
+		p, ok := plans[bs.cfg.Canavar]
+		if !ok || p.Day < bs.periodKey(now) {
+			continue
+		}
+		bs.dayKey, bs.times = p.Day, p.Times
+		stay := time.Duration(bs.cfg.KalmaSuresiDk * float64(time.Minute))
+		missed := false
+		for len(bs.times) > 0 && !bs.times[0].After(now) {
+			missed = missed || now.Sub(bs.times[0]) < stay
+			bs.times = bs.times[1:]
+		}
+		if missed || now.Before(p.Until) {
+			bs.times = append([]time.Time{now}, bs.times...)
+		}
+		if len(bs.times) == 0 {
+			w.planBossDay(bs, now)
+		}
+		w.log.Info("boss planı yüklendi", "boss", bs.monster.def.Ad, "saatler", fmtTimes(bs.times))
+	}
+	if len(w.bosses) > 0 {
+		w.saveBossPlans()
+	}
+}
+
+// periodKey, now'ın dönemi: gün, haftalık bossta hafta (dayKey ile aynı biçim, sıralanabilir).
+func (bs *bossState) periodKey(now time.Time) string {
+	if bs.cfg.Haftada > 0 {
+		return "hafta " + PvPWeek(now)
+	}
+	return now.In(istanbul).Format("2006-01-02")
+}
+
+// planBossDay, bugünün kalan çıkış saatlerini üretir; bugün kalmadıysa ya da bugün zaten planlandıysa yarınınkini.
 func (w *World) planBossDay(bs *bossState, now time.Time) {
 	local := now.In(istanbul)
 	if bs.cfg.Haftada > 0 {
@@ -69,6 +134,9 @@ func (w *World) planBossDay(bs *bossState, now time.Time) {
 	for dayOffset := 0; dayOffset < 2; dayOffset++ {
 		day := time.Date(local.Year(), local.Month(), local.Day()+dayOffset, 0, 0, 0, 0, istanbul)
 		key := day.Format("2006-01-02")
+		if key <= bs.dayKey {
+			continue // bu günün hakkı kullanıldı: yeniden atılsa boss günde "gunde"den çok çıkardı
+		}
 		times := w.rollBossTimes(day, bs.cfg.Gunde)
 		var future []time.Time
 		for _, t := range times {
@@ -90,13 +158,17 @@ func (w *World) planBossWeek(bs *bossState, local, now time.Time) {
 	monday := time.Date(local.Year(), local.Month(), local.Day()-(int(local.Weekday())+6)%7, 0, 0, 0, 0, istanbul)
 	for weekOffset := 0; weekOffset < 2; weekOffset++ {
 		start := monday.AddDate(0, 0, 7*weekOffset)
+		key := "hafta " + start.Format("2006-01-02")
+		if key <= bs.dayKey {
+			continue
+		}
 		var future []time.Time
 		for _, t := range w.rollBossWeek(start, bs.cfg.Haftada) {
 			if t.After(now) {
 				future = append(future, t)
 			}
 		}
-		bs.dayKey = "hafta " + start.Format("2006-01-02")
+		bs.dayKey = key
 		if len(future) > 0 {
 			bs.times = future
 			return
@@ -177,10 +249,12 @@ func (w *World) updateBosses(now time.Time) {
 		if bs.alive {
 			if m.Dead {
 				bs.alive = false // öldürüldü (ödül killMonster'da verildi)
+				w.saveBossPlans()
 				continue
 			}
 			if now.After(bs.expireAt) && m.state != mChase {
 				w.despawnBoss(bs)
+				w.saveBossPlans()
 				w.announce(fmt.Sprintf("%s kimse onu yenemeden ortadan kayboldu.", m.def.Ad))
 			}
 			continue
@@ -191,7 +265,7 @@ func (w *World) updateBosses(now time.Time) {
 		if len(bs.times) > 0 && !now.Before(bs.times[0]) {
 			bs.times = bs.times[1:]
 			if len(bs.times) == 0 {
-				w.planBossDay(bs, now.Add(time.Minute))
+				w.planBossDay(bs, now)
 			}
 			if !m.inGrid || m.Dead {
 				w.respawnMonster(m, now)
@@ -205,6 +279,7 @@ func (w *World) updateBosses(now time.Time) {
 				}
 				w.log.Info("boss çıktı", "boss", m.def.Ad, "sonraki", fmtTimes(bs.times))
 			}
+			w.saveBossPlans()
 		}
 	}
 }

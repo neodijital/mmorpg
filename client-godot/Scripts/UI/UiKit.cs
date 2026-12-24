@@ -220,6 +220,15 @@ public static class UiKit
         return l;
     }
 
+    /// Doğrudan dünyanın üstünde duran yazı: açık renk ve koyu dış çizgi (parlak gökte de okunur).
+    public static Label Disli(Label l)
+    {
+        l.AddThemeColorOverride("font_color", UiTheme.Text);
+        l.AddThemeConstantOverride("outline_size", 8);
+        l.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.8f));
+        return l;
+    }
+
     /// Yazıyı başlık yapar: oyunun başlık yazı tipi, koyu dış çizgi ve gölge.
     public static Label Baslik(Label l)
     {

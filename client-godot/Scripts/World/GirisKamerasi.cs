@@ -81,8 +81,12 @@ public partial class GirisKamerasi : Node3D
 
     void RotalariOku()
     {
-        if (!FileAccess.FileExists(RotaYolu)) { GD.PushWarning("[Giriş] rota dosyası yok: " + RotaYolu); return; }
-        var j = Json.ParseString(FileAccess.GetFileAsString(RotaYolu));
+        string yol = RotaYolu;
+#if DEV_ARACLARI
+        foreach (var a in OS.GetCmdlineUserArgs()) if (a.StartsWith("--rota-dosyasi=")) yol = a.Substring(15);
+#endif
+        if (!FileAccess.FileExists(yol)) { GD.PushWarning("[Giriş] rota dosyası yok: " + yol); return; }
+        var j = Json.ParseString(FileAccess.GetFileAsString(yol));
         if (j.VariantType != Variant.Type.Dictionary) { GD.PushWarning("[Giriş] rota dosyası okunamadı"); return; }
         foreach (var rv in j.AsGodotDictionary()["rotalar"].AsGodotArray())
         {

@@ -595,6 +595,10 @@ func (w *World) attach(p *Player, c *netx.Conn) {
 	}
 	p.conn = c
 	p.ready = false
+	// Eski bağlantı sessizce ölmüş olabilir: o arada karşı tarafın değiştirdiği teklifi bu oyuncu görmedi. Takas kapanır.
+	if tr := w.tradeOf(p); tr != nil {
+		w.closeTrade(tr, p.Name+" yeniden bağlandı; takas iptal edildi.", false)
+	}
 	p.linkdeadAt = time.Time{}
 	if p.resumeToken != "" {
 		delete(w.byResume, p.resumeToken)

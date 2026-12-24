@@ -175,7 +175,7 @@ public partial class UpdateChecker : Node
             GameUI.Instance?.ShowConfirm("Güncelleme hazır",
                 $"Diyarlar {_ad} indirilmiş, kurulmayı bekliyor. Sende {Settings.AppVersionName} var.\n\n" +
                 "Kur'a basınca kurulum ekranı açılır: önce Güncelle'ye, bitince Aç'a bas.",
-                "Kur", Kur);
+                "Kur", Kur, iptal: "Sonra");
             return;
         }
         var tek = new ApkIndir(new Uri(_base).Host, Settings.LoginPort, dosya, _boyut, KuruluApk());
@@ -194,7 +194,7 @@ public partial class UpdateChecker : Node
             $"Diyarlar {_ad} çıktı. Sende {Settings.AppVersionName} var.\n\n" +
             $"Güncelle'ye basınca dosya{mb} oyunun içinde iner, bu sırada oynamaya devam edebilirsin. " +
             "İnince kurulum ekranı açılır: önce Güncelle'ye, bitince Aç'a bas; oyun yeni sürümle açılır.",
-            "Güncelle", Indir);
+            "Güncelle", Indir, iptal: "Sonra");
     }
 
     void YenisiniIndir()
@@ -253,7 +253,9 @@ public partial class UpdateChecker : Node
                 YenisiniIndir();
                 return;
             }
-            Goster("Güncelleme yarıda kaldı. İnternetini kontrol et, kaldığı yerden sürer.", null, "Sürdür", Indir);
+            Goster(ApkIndir.YerKalmadi(hata)
+                    ? $"Telefonda yer kalmadı. Güncelleme {Mb(_boyut)} MB yer ister; biraz yer aç, kaldığı yerden sürer."
+                    : "Güncelleme yarıda kaldı. İnternetini kontrol et, kaldığı yerden sürer.", null, "Sürdür", Indir);
             return;
         }
         GD.Print($"[GÜNCELLEME] indi: {_hedef} (ağdan {_indir.Inen} bayt) {_indir.Hata}");

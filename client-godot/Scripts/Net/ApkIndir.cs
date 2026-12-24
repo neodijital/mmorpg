@@ -245,7 +245,7 @@ namespace Mmo.Net
                         Interlocked.Add(ref _inen, n);
                     });
                 }
-                catch (Exception e) when (e is IOException or SocketException or TimeoutException)
+                catch (Exception e) when ((e is IOException or SocketException or TimeoutException) && !YerKalmadi(e))
                 {
                     Hata = e.Message;
                     if (cikti.Position > once) deneme = 0;
@@ -254,6 +254,10 @@ namespace Mmo.Net
                 }
             }
         }
+
+        /// Telefonun depolaması dolu mu (ENOSPC 28, kota EDQUOT 122)? İnternet hatasıyla karışmasın: beklemek işe yaramaz.
+        public static bool YerKalmadi(Exception e) =>
+            e is IOException && (e.HResult is 28 or 122 || e.Message.Contains("No space left", StringComparison.OrdinalIgnoreCase));
 
         void Denetle(string part)
         {

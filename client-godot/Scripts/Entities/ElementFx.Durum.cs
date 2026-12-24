@@ -399,18 +399,76 @@ public static partial class ElementFx
     /// Yerden kalkan toz halkası (kale kapısı kırılınca).
     public static void Toz(Node parent, Vector3 yer, float k) => TozHalkasi(Kok(parent, yer, 1.4f, "Toz"), 1.2f, 26, k);
 
-    /// Kör Eden Toz: hedefin başında patlayan sarımsı toz bulutu.
-    public static void TozBulutu(Node3D hedef, float boy)
+    /// Efekt sınırının içinde mi (sayıya bakmaz; süren küçük efektler için).
+    public static bool Yakinda(Vector3 yer) => FxOmur.DevSinirsiz || LocalPlayer.Instance is not { } ben || ben.GlobalPosition.DistanceSquaredTo(yer) <= UzakSinir * UzakSinir;
+
+    /// Dörtnala koşan bineğin arkasında kalan alçak toz (dünya uzayında; MountView açıp kapatır).
+    public static CpuParticles3D ToynakTozu(Node3D binek)
     {
-        if (!GodotObject.IsInstanceValid(hedef)) return;
-        var o = Kok(hedef, new Vector3(0, boy - 0.1f, 0), 1.1f, "TozBulutu", topLevel: false);
-        var p = Obek(Parcacik(o, N(16), 0.9f, 0.55f, TozRenk with { A = 0.75f }, TozRenk.Darkened(0.2f) with { A = 0.3f }, yerel: true), kabar: true);
+        var p = Obek(Parcacik(binek, N(18), 0.8f, 0.85f, TozRenk.Lightened(0.2f) with { A = 0.8f }, TozRenk with { A = 0f }, tekSefer: false), kabar: true);
+        p.Explosiveness = 0f;
+        p.Position = new Vector3(0, 0.22f, -0.3f);
+        p.EmissionShape = CpuParticles3D.EmissionShapeEnum.Box;
+        p.EmissionBoxExtents = new Vector3(0.3f, 0.05f, 0.8f);
+        p.Direction = new Vector3(0, 0.7f, -1f);
+        p.Spread = 30f;
+        p.InitialVelocityMin = 0.4f;
+        p.InitialVelocityMax = 1.2f;
+        p.Gravity = new Vector3(0, 0.3f, 0);
+        return p;
+    }
+
+    /// Bineğe biniş: ayakların çevresinde açılan toz ve kısa altın parıltı.
+    public static void Binis(Node3D kisi)
+    {
+        if (kisi.GetParent() is not Node parent) return;
+        var o = Kok(parent, kisi.GlobalPosition, 1.4f, "Binis");
+        TozHalkasi(o, 0.8f, 18, 0.9f);
+        Yukselen(o, 16, AltinRenk, 0.9f, 2.2f, 0.9f, 0.1f);
+    }
+
+    /// Kör Eden Toz: elden çıkan kese kısa bir yayla hedefin yüzüne uçar, orada kum rengi bulut patlar.
+    static void TozAt(Node parent, Node3D atan, float atanBoy, Node3D hedef, float boy)
+    {
+        var from = atan.GlobalPosition + new Vector3(0, atanBoy * 0.8f, 0);
+        var son = hedef.GlobalPosition + new Vector3(0, boy * 0.85f, 0);
+        float sure = Mathf.Clamp(from.DistanceTo(son) / 18f, 0.1f, 0.35f);
+        var o = Kok(parent, from, sure + 0.7f, "TozKesesi");
+        var kese = Cisim(Kure, new StandardMaterial3D { AlbedoColor = new Color(0.45f, 0.32f, 0.18f), Roughness = 1f });
+        kese.Scale = Vector3.One * 0.09f;
+        o.AddChild(kese);
+        var iz = Obek(Parcacik(o, N(10), 0.45f, 0.3f, KumRenk with { A = 0.8f }, KumRenk with { A = 0f }, tekSefer: false), kabar: true);
+        iz.InitialVelocityMin = iz.InitialVelocityMax = 0.2f;
+        iz.Gravity = Vector3.Zero;
+        bool vardi = false;
+        o.Tik = (r, t) =>
+        {
+            if (vardi) return;
+            float a = Mathf.Clamp(t / sure, 0f, 1f);
+            if (GodotObject.IsInstanceValid(hedef)) son = hedef.GlobalPosition + new Vector3(0, boy * 0.85f, 0);
+            r.GlobalPosition = from.Lerp(son, a) + new Vector3(0, Mathf.Sin(a * Mathf.Pi) * 0.5f, 0);
+            if (a < 1f) return;
+            vardi = true;
+            kese.Visible = false;
+            iz.Emitting = false;
+            TozBulutu(parent, son, boy);
+        };
+    }
+
+    static readonly Color KumRenk = new(0.86f, 0.68f, 0.34f);
+
+    public static void TozBulutu(Node parent, Vector3 yuz, float boy)
+    {
+        float k = Mathf.Clamp(boy / 1.9f, 0.8f, 1.8f);
+        var o = Kok(parent, Onu(parent, yuz, 0.4f * k), 1.7f, "TozBulutu");
+        var p = Obek(Parcacik(o, N(22), 1.4f, 0.85f * k, KumRenk with { A = 0.95f }, KumRenk.Darkened(0.25f) with { A = 0f }), kabar: true);
         p.EmissionShape = CpuParticles3D.EmissionShapeEnum.Sphere;
-        p.EmissionSphereRadius = 0.15f;
+        p.EmissionSphereRadius = 0.2f * k;
         p.Spread = 180f;
-        p.InitialVelocityMin = 1f;
-        p.InitialVelocityMax = 2f;
-        p.DampingMin = p.DampingMax = 4f;
-        p.Gravity = new Vector3(0, -0.3f, 0);
+        p.InitialVelocityMin = 0.8f;
+        p.InitialVelocityMax = 2.4f * k;
+        p.DampingMin = p.DampingMax = 3.5f;
+        p.Gravity = new Vector3(0, -0.5f, 0);
+        Kivilcim(o, 14, KumRenk, 4f, 0.06f, 0.5f);
     }
 }

@@ -513,6 +513,12 @@ public partial class CharacterView
 
     void ApplyWeapon()
     {
+        TakSilah();
+        BinekSilahi();
+    }
+
+    void TakSilah()
+    {
         foreach (var n in _weaponNodes)
             if (IsInstanceValid(n))
             {
@@ -663,6 +669,31 @@ public partial class CharacterView
             v = n.Normalized();
         }
         return v;
+    }
+
+    /// Binekte silah elinin duruşu: asa ve topuz dik, yay bacağın dışında dik; kılıç ve hançer klipteki gibi (null).
+    /// Dönen değer elin iskelet uzayındaki yönü: silahın eksenleri (x geniş yüz, y uç, z kalınlık) istenen yöne gelir.
+    void BinekSilahi()
+    {
+        if (_mount == null || !_fitReady) return;
+        Basis? el = null;
+        string tur = _wModel != "" ? WeaponKind(_wModel) : Class is CharacterClass.ClassMage or CharacterClass.ClassPriest ? "asa" : "";
+        bool yay = YayTutuyor && _leftBone != null;
+        if (yay || tur is "asa" or "topuz" or "gurz")
+        {
+            Basis silah;
+            Node3D dugum = null;
+            foreach (var n in _weaponNodes) if (IsInstanceValid(n) && n.Name.ToString().StartsWith("OzelSilah")) dugum = n;
+            if (dugum != null && dugum.GetChildCount() > 0 && dugum.GetChild(0) is Node3D m) silah = m.Transform.Basis.Orthonormalized();
+            else silah = (_fitBind.Basis * new Basis(_fitWide, _fitAxis, _fitWide.Cross(_fitAxis))).Orthonormalized();
+            if (dugum == null && _fitAxis.Y < 0) silah = new Basis(-silah.X, -silah.Y, silah.Z);   // standart asanın başı yukarı
+            if (silah.Determinant() < 0) silah.Z = -silah.Z;   // sol eldeki model aynalı
+            var y = (yay ? new Vector3(0.42f, 0.86f, 0.3f) : new Vector3(-0.22f, 0.94f, 0.24f)).Normalized();
+            var z = (yay ? Vector3.Right : Vector3.Back).Slide(y).Normalized();
+            var hedef = new Basis(y.Cross(z), y, z);
+            el = hedef * silah.Inverse();
+        }
+        _mount.SilahEli(yay, el);
     }
 
     // ------------------------------------------------------------ özel model
