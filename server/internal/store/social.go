@@ -28,6 +28,7 @@ type BlockRow struct {
 // CharBrief: ada göre bulunan karakter (posta alıcısı, engellenecek kişi).
 type CharBrief struct {
 	ID          int64
+	AccountID   int64
 	Name        string
 	Faction     int16
 	Level       int32
@@ -108,10 +109,10 @@ func (s *Store) BlocksFor(ctx context.Context, charID int64) ([]BlockRow, error)
 // LookupChar, adı verilen (silinmemiş) karakteri bulur; asker'ı engelleyip engellemediğini de söyler.
 func (s *Store) LookupChar(ctx context.Context, name string, asker int64) (*CharBrief, error) {
 	b := &CharBrief{}
-	err := s.db.QueryRow(ctx, `SELECT c.id, c.name, c.faction, c.level, c.play_seconds,
+	err := s.db.QueryRow(ctx, `SELECT c.id, c.account_id, c.name, c.faction, c.level, c.play_seconds,
 		EXISTS(SELECT 1 FROM character_blocks b WHERE b.character_id = c.id AND b.blocked_id = $2)
 		FROM characters c WHERE lower(c.name) = lower($1) AND c.deleted_at IS NULL`, name, asker).
-		Scan(&b.ID, &b.Name, &b.Faction, &b.Level, &b.PlaySeconds, &b.BlocksAsker)
+		Scan(&b.ID, &b.AccountID, &b.Name, &b.Faction, &b.Level, &b.PlaySeconds, &b.BlocksAsker)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, ErrNotFound
 	}

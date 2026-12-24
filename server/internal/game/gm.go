@@ -82,11 +82,15 @@ func (w *World) handleGMCommand(p *Player, text string) bool {
 	if !p.gm || !strings.HasPrefix(text, "/") {
 		return false
 	}
+	if w.handleModCommand(p, text) {
+		w.log.Info("GM komutu", "isim", p.Name, "komut", text)
+		return true
+	}
 	fields := strings.Fields(trFold(text))
 	cmd, args := fields[0], fields[1:]
 	switch cmd {
 	case "/gm", "/yardim":
-		w.sendSystem(p, gmHelp)
+		w.sendSystem(p, gmHelp+modHelp)
 	case "/ver":
 		w.gmGive(p, args)
 	case "/bot", "/botlar":

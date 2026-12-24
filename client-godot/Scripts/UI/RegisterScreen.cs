@@ -16,6 +16,8 @@ public partial class RegisterScreen : UiScreen
         _user = UiKit.UsernameOnly(UiKit.Input(card, "kullanıcı adı seç", 20));
         _pass = UiKit.Input(card, "şifre", 64, secret: true);
         _pass2 = UiKit.Input(card, "şifreyi tekrar yaz", 64, secret: true);
+        UiKit.Button(card, "Hesap açarak oyun kurallarını kabul edersin. Kuralları oku",
+            () => Ui.ShowMessage("Oyun kuralları", Kurallar.Metin + "\n\n" + Kurallar.Cezalar), new Color(1, 1, 1, 0.05f), UiTheme.FontSmall, 64);
         _error = UiKit.ErrorLine(card);
         UiKit.Button(card, "Hesabı Oluştur", DoRegister, UiTheme.AccentDark, UiTheme.FontLarge, 100);
         UiKit.Button(card, "Geri", OnBack, null, UiTheme.FontNormal, 80);
