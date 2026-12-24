@@ -11,7 +11,8 @@ public partial class CharacterCreateScreen : UiScreen
     static readonly Faction[] Factions = { Faction.First, Faction.Second };
 
     LineEdit _name;
-    Label _error, _classDesc, _factionDesc;
+    Label _error, _classDesc, _factionDesc, _yetenekBaslik, _yetenekAd, _yetenekBilgi;
+    GridContainer _yetenekler;
     Button _back;
     Control _orta;
     KarakterVitrin _vitrin;
@@ -39,18 +40,22 @@ public partial class CharacterCreateScreen : UiScreen
         UiKit.Label(lv, "Sınıf", UiTheme.FontSmall, UiTheme.TextDim);
         var grid = new GridContainer { Columns = 2 };
         grid.AddThemeConstantOverride("h_separation", 20);
-        grid.AddThemeConstantOverride("v_separation", 20);
+        grid.AddThemeConstantOverride("v_separation", 14);
         lv.AddChild(grid);
         foreach (var c in Classes)
         {
             var cls = c;
-            var b = UiKit.Button(grid, GameTexts.ClassName(c), () => SelectClass(cls), null, UiTheme.FontLarge, 115);
+            var b = UiKit.Button(grid, GameTexts.ClassName(c), () => SelectClass(cls), null, UiTheme.FontLarge, 105);
             b.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             b.AddThemeColorOverride("font_color", GameTexts.ClassColor(c).Lightened(0.35f));
             _classButtons[c] = b;
         }
-        _classDesc = UiKit.Label(lv, "", UiTheme.FontNormal, UiTheme.TextDim);
-        _classDesc.SizeFlagsVertical = SizeFlags.ExpandFill;
+        _classDesc = UiKit.Label(lv, "", UiTheme.FontSmall + 2, UiTheme.Text);
+        _yetenekBaslik = UiKit.Label(lv, "Yetenekleri (dokun: ne işe yarar)", UiTheme.FontSmall, UiTheme.Accent);
+        _yetenekler = new GridContainer { Columns = 5 };
+        _yetenekler.AddThemeConstantOverride("h_separation", 8);
+        _yetenekler.AddThemeConstantOverride("v_separation", 8);
+        lv.AddChild(_yetenekler);
 
         _orta = new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
         cols.AddChild(_orta);
@@ -78,8 +83,14 @@ public partial class CharacterCreateScreen : UiScreen
         _name = UiKit.Input(rv, "adını yaz", 16);
         _name.TextSubmitted += _ => DoCreate();
         _error = UiKit.ErrorLine(rv);
-        var spacer = new Control { SizeFlagsVertical = SizeFlags.ExpandFill };
-        rv.AddChild(spacer);
+        // Soldaki yeteneklerden dokunulanın açıklaması; sığmazsa kaydırılır, kutu büyümez.
+        var kaydir = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        rv.AddChild(kaydir);
+        var bilgi = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        bilgi.AddThemeConstantOverride("separation", 4);
+        kaydir.AddChild(bilgi);
+        _yetenekAd = UiKit.Label(bilgi, "", UiTheme.FontSmall + 2, UiTheme.Accent);
+        _yetenekBilgi = UiKit.Label(bilgi, "", UiTheme.FontSmall, UiTheme.Text);
         var brow = new HBoxContainer();
         rv.AddChild(brow);
         _back = UiKit.Button(brow, "Geri", OnBack, null, UiTheme.FontNormal, 110);
@@ -132,8 +143,36 @@ public partial class CharacterCreateScreen : UiScreen
     {
         _class = c;
         foreach (var kv in _classButtons) UiKit.SetButtonColor(kv.Value, kv.Key == c ? UiTheme.AccentDark : UiTheme.Button);
-        _classDesc.Text = GameTexts.ClassName(c) + "\n" + GameTexts.ClassDescription(c);
+        _classDesc.Text = GameTexts.ClassDescription(c);
+        Yetenekler();
         Goster(true);
+    }
+
+    /// Seçilen sınıfın bütün yetenekleri, açılma sırasıyla; dokununca ne işe yaradığı sağda yazar.
+    void Yetenekler()
+    {
+        foreach (var n in _yetenekler.GetChildren()) { _yetenekler.RemoveChild(n); n.QueueFree(); }
+        var liste = GameDB.SkillsOf(_class);
+        _yetenekBaslik.Visible = liste.Count > 0;   // oyun verisi henüz yoksa bölüm görünmez
+        _yetenekAd.Text = _yetenekBilgi.Text = "";
+        foreach (var sk in liste)
+        {
+            var ikon = new SkillIconView { CustomMinimumSize = new Vector2(94, 94) };
+            ikon.Set("skill:" + sk.Id, false, false);
+            ikon.GuiInput += e =>
+            {
+                if (e is not InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true }) return;
+                UiKit.Tik();
+                YetenekYaz(sk);
+            };
+            _yetenekler.AddChild(ikon);
+        }
+    }
+
+    void YetenekYaz(SkillDef sk)
+    {
+        _yetenekAd.Text = $"{sk.Name} · {sk.Level}. seviyede açılır";
+        _yetenekBilgi.Text = sk.Description;
     }
 
     void SelectFaction(Faction f)
@@ -158,6 +197,8 @@ public partial class CharacterCreateScreen : UiScreen
     /// Testler için (GirisTest.cs).
     public void DevSec(int sinif, int irk) { SelectFaction(Factions[irk]); SelectClass(Classes[sinif]); }
 
+    public void DevYetenek(int sira) => YetenekYaz(GameDB.SkillsOf(_class)[sira]);
+
     bool HasCharacters => Ui.Characters != null && Ui.Characters.Characters.Count > 0;
 
     public override void OnShow()
@@ -166,6 +207,7 @@ public partial class CharacterCreateScreen : UiScreen
         _name.Text = "";
         // İlk karakterse geri dönülecek liste yok; "Geri" çıkış yapar.
         _back.Text = HasCharacters ? "Geri" : "Çıkış Yap";
+        Yetenekler();
         Goster(false);
     }
 

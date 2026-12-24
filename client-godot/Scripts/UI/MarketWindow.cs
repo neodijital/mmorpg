@@ -340,7 +340,8 @@ public partial class MarketWindow : GameWindow
             var left = TimeSpan.FromMilliseconds(Math.Max(0, l.ExpiresAtMs - SunucuSaati.SimdiMs));
             string extra = (l.Count > 1 ? $"Tanesi {Gold(l.Price / l.Count)} (hepsi {Gold(l.Price)})" : Gold(l.Price)) +
                            $" · {UiKit.EscapeBb(l.SellerName)} · {(int)left.TotalHours} sa kaldı";
-            var row = Row(_list, l.ItemId, l.Count, extra, l.Plus);
+            var row = Row(_list, l.ItemId, l.Count, extra, l.Plus,
+                iyi: !l.Mine && OneriKarti.Fayda(GameDB.Item(l.ItemId), l.Plus, Client.Inventory, out _) > 0);
             var id = l.Id;
             var item = l.ItemId;
             int lplus = l.Plus;

@@ -103,6 +103,8 @@ public partial class EsyaResmi : Control
     string _id;
     public string ItemId { get => _id; set { _id = value; QueueRedraw(); } }
     public bool HasIcon => GameDB.ItemIcon(_id) != null;
+    /// Takılıdan daha iyi (pazar listesinde yeşil ok).
+    public bool DahaIyi;
     public EsyaResmi() { MouseFilter = MouseFilterEnum.Ignore; }
 
     public override void _Draw()
@@ -118,6 +120,7 @@ public partial class EsyaResmi : Control
         DrawTextureRect(icon, area, false);
         KutuZemini.CizCerceve(this, r, stil);
         Simge.EsyaSiniflari(this, it, r);
+        if (DahaIyi) Simge.IyiOku(this, r, Size.X * 1.3f);
     }
 }
 
@@ -252,7 +255,7 @@ public partial class ItemSlot : Button
         {
             DrawIconSlot(inner, it, icon, font);
             DrawUnmet(inner, it);
-            if (DahaIyi) IyiOku(inner);
+            if (DahaIyi) Simge.IyiOku(this, inner, Size.X);
             return;
         }
         DrawRect(inner, col.Darkened(0.55f));
@@ -283,20 +286,6 @@ public partial class ItemSlot : Button
         }
         Simge.EsyaSiniflari(this, it, inner);
         DrawUnmet(inner, it);
-    }
-
-    /// Sağ üstte yeşil yukarı ok: takarsan güçlenirsin.
-    void IyiOku(Rect2 inner)
-    {
-        float k = Size.X * 0.13f;
-        var c = new Vector2(inner.End.X - k - 3, inner.Position.Y + k + 3);
-        DrawCircle(c, k + 2, new Color(0, 0, 0, 0.75f));
-        DrawCircle(c, k, new Color(0.13f, 0.5f, 0.18f));
-        DrawColoredPolygon(new[]
-        {
-            c + new Vector2(0, -k * 0.68f), c + new Vector2(k * 0.66f, k * 0.05f), c + new Vector2(k * 0.24f, k * 0.05f), c + new Vector2(k * 0.24f, k * 0.62f),
-            c + new Vector2(-k * 0.24f, k * 0.62f), c + new Vector2(-k * 0.24f, k * 0.05f), c + new Vector2(-k * 0.66f, k * 0.05f),
-        }, new Color(0.8f, 1f, 0.75f));
     }
 
     /// Stat şartı tutmayan silah: kırmızı örtü ve kırmızı çerçeve (takılamaz; takılıysa saldırısı sayılmaz).
