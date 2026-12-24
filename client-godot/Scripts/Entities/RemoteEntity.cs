@@ -267,7 +267,7 @@ public partial class RemoteEntity : Node3D
                 View ??= Add(new CharacterView { Name = "View", Yuruyus = CharacterView.YuruyusTuru.Baskasi, Kayar = true, Etiket = Tag });
                 View.Setup(info.Class, info.Faction);
                 View.SetWeapon(info.Weapon, info.WeaponPlus);
-                View.SetGear(info.Gear);
+                View.SetGearSirayla(info.Gear);
                 View.SetMount(GameDB.Mount(info.Mount)?.Model);
                 TopHeight = View.NameTagHeight + View.MountLift;
                 _companionId = info.Companion ?? "";

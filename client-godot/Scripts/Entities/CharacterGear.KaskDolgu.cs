@@ -4,6 +4,7 @@
 // - Tam zırhtan alınan kask (OduncTak) kendi yüzüyle gelir. O modellerde kasklı baş, kasksız baş kadar yapıldığı ve baş
 //   kemiği 4 cm yukarıda durduğu için küçük ve omuzlara gömük kalıyordu: burada büyütülüp giyenin baş tepesine oturtulur.
 
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using Godot;
 using Mmo.Net.Proto;
@@ -27,8 +28,8 @@ public partial class CharacterView
     const float DolguOrta = -0.015f;
     /// Kask kenarından her adımda (5°) dolgunun genişleyebileceği oran.
     const float DolguArtis = 1.08f;
-    static readonly Dictionary<string, BasDolgu> DolguCache = new Dictionary<string, BasDolgu>();
-    static readonly Dictionary<(ulong, string), ArrayMesh> DolguluCache = new Dictionary<(ulong, string), ArrayMesh>();
+    static readonly ConcurrentDictionary<string, BasDolgu> DolguCache = new();
+    static readonly ConcurrentDictionary<(ulong, string), ArrayMesh> DolguluCache = new();
 
     static int DolguYon(Vector3 d, out int enlem)
     {
@@ -129,7 +130,7 @@ public partial class CharacterView
         var golgeler = new List<(int, List<int>, Godot.Collections.Array, Godot.Collections.Array<Godot.Collections.Array>, Mesh.ArrayFormat)>();
         for (int s = 0; s < asil.GetSurfaceCount(); s++)
         {
-            var arr = asil.SurfaceGetArrays(s);
+            var arr = MeshVeri.Al(asil, s);
             var kose = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
             var kemik = EnAgirKemik(arr, kose.Length);
             if (kemik != null)
@@ -147,7 +148,7 @@ public partial class CharacterView
                 arr[(int)Mesh.ArrayType.Vertex] = kose;
             }
             var sekil = new Godot.Collections.Array<Godot.Collections.Array>();
-            foreach (var sh in asil.SurfaceGetBlendShapeArrays(s)) sekil.Add(sh);
+            if (asil.GetBlendShapeCount() > 0) foreach (var sh in asil.SurfaceGetBlendShapeArrays(s)) sekil.Add(sh);
             var bayrak = (Mesh.ArrayFormat)((long)asil.SurfaceGetFormat(s) & (long)Mesh.ArrayFormat.FlagUse8BoneWeights);
             // Göz delikli kapalı kaskta giyenin gözü deliğe denk gelmez, delikte düz ten görünürdü: baş ve boyun gölgede kalır.
             var golge = new List<int>();
@@ -165,6 +166,7 @@ public partial class CharacterView
                 arr[(int)Mesh.ArrayType.Index] = kalan.ToArray();
             }
             mesh.AddSurfaceFromArrays(asil.SurfaceGetPrimitiveType(s), arr, sekil, null, bayrak);
+            MeshVeri.Koy(mesh, mesh.GetSurfaceCount() - 1, arr);
             mesh.SurfaceSetMaterial(mesh.GetSurfaceCount() - 1, asil.SurfaceGetMaterial(s));
             if (golge.Count > 0) golgeler.Add((s, golge, arr, sekil, bayrak));
         }
@@ -172,12 +174,13 @@ public partial class CharacterView
         {
             arr[(int)Mesh.ArrayType.Index] = golge.ToArray();
             mesh.AddSurfaceFromArrays(asil.SurfaceGetPrimitiveType(s), arr, sekil, null, bayrak);
+            MeshVeri.Koy(mesh, mesh.GetSurfaceCount() - 1, arr);
             mesh.SurfaceSetMaterial(mesh.GetSurfaceCount() - 1, KaskGolgesi);
         }
         return DolguluCache[anahtar] = mesh;
     }
 
-    static readonly Dictionary<ulong, (Vector3, float, float, float)?> BasOlcuCache = new Dictionary<ulong, (Vector3, float, float, float)?>();
+    static readonly ConcurrentDictionary<ulong, (Vector3, float, float, float)?> BasOlcuCache = new();
 
     /// Mesh'in başı: baş kemiğinin yeri ve başın orta şeridinin ondan yukarı, öne ve arkaya uzaklığı.
     (Vector3 kemik, float ust, float on, float arka)? BasOlcu(ArrayMesh mesh, Skin skin)
@@ -191,7 +194,7 @@ public partial class CharacterView
             float ust = 0, on = 0, arka = 0;
             for (int s = 0; s < mesh.GetSurfaceCount(); s++)
             {
-                var arr = mesh.SurfaceGetArrays(s);
+                var arr = MeshVeri.Al(mesh, s);
                 var kose = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
                 var kemik = EnAgirKemik(arr, kose.Length);
                 if (kemik == null) continue;
@@ -241,7 +244,7 @@ public partial class CharacterView
         }
     }
 
-    static readonly Dictionary<ulong, ArrayMesh> KaskliCache = new Dictionary<ulong, ArrayMesh>();
+    static readonly ConcurrentDictionary<ulong, ArrayMesh> KaskliCache = new();
     /// Büyütmenin boyunda başladığı ve tamamlandığı yer (0 = boyun kemiği, 1 = baş kemiği) ve boyun ekseninden uzaklığı (m).
     const float KaskliAlt = -0.7f, KaskliUst = 0.6f, KaskliIc = 0.15f, KaskliDis = 0.24f;
 
@@ -255,7 +258,7 @@ public partial class CharacterView
         var mesh = new ArrayMesh();
         for (int s = 0; s < asil.GetSurfaceCount(); s++)
         {
-            var arr = asil.SurfaceGetArrays(s);
+            var arr = MeshVeri.Al(asil, s);
             var kose = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
             var bo = arr[(int)Mesh.ArrayType.Bones].AsInt32Array();
             var w = arr[(int)Mesh.ArrayType.Weights].AsFloat32Array();
@@ -275,6 +278,7 @@ public partial class CharacterView
             arr[(int)Mesh.ArrayType.Vertex] = kose;
             var bayrak = (Mesh.ArrayFormat)((long)asil.SurfaceGetFormat(s) & (long)Mesh.ArrayFormat.FlagUse8BoneWeights);
             mesh.AddSurfaceFromArrays(asil.SurfaceGetPrimitiveType(s), arr, null, null, bayrak);
+            MeshVeri.Koy(mesh, mesh.GetSurfaceCount() - 1, arr);
             mesh.SurfaceSetMaterial(s, asil.SurfaceGetMaterial(s));
         }
         return KaskliCache[asil.GetInstanceId()] = mesh;
