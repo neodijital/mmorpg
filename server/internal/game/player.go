@@ -467,7 +467,7 @@ func (w *World) attackRange(p *Player, base float64, f foe) float32 {
 // (Yavuz kararı 19.12.2026). Düello maçında yay yok.
 func (w *World) bowOnTheRun(p *Player, now time.Time) bool {
 	d := w.data.Genel.Yay.DurmaSuresi
-	return d > 0 && p.duel == nil && w.activeWeapon(p).IsBow() && now.Sub(p.lastStep).Seconds() < d
+	return d > 0 && p.duel == nil && w.activeWeapon(p).IsBow() && now.Sub(p.lastStep).Seconds() < d && !w.comboDurus(p, now)
 }
 
 func (w *World) updatePlayerCombat(p *Player, now time.Time) {
@@ -532,9 +532,6 @@ func (w *World) spendSkill(p *Player, sk *gamedata.Skill, now time.Time, target 
 	cd := time.Duration(sk.Bekleme * float64(time.Second))
 	p.cooldowns[sk.Kod] = now.Add(cd)
 	lock := w.data.Genel.Dovus.OrtakBekleme
-	if sk.Ana {
-		lock = min(lock, sk.Bekleme) // ana skill yalnız kendi beklemesi kadar kilitler (Yavuz 24.12.2026: 1 sn, kilitle aynı)
-	}
 	p.gcdUntil = now.Add(time.Duration(lock * float64(time.Second)))
 	w.comboBasla(p, sk, now)
 	// Ana skill dışındaki her skill animasyon kilidi boyunca ana skill'i basamaz: kaybettirdiği süre (saniye) telafi
