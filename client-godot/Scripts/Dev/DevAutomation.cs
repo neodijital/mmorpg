@@ -5893,7 +5893,7 @@ public partial class DevAutomation : Node
             {
                 GraphicsQuality.Level.Yuksek => 1f,
                 GraphicsQuality.Level.Dengeli => 0.85f,
-                _ => 0.67f,
+                _ => 0.8f,
             };
             if (!Mathf.IsEqualApprox(vp.Scaling3DScale, beklenenOlcek))
                 throw new Exception($"grafik {lv}: ölçek {vp.Scaling3DScale}, beklenen {beklenenOlcek}");

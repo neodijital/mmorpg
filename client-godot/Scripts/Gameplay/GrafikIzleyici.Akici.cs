@@ -1,7 +1,7 @@
 // Akıcılık koruması (Yavuz, 24.12.2026: Snapdragon 765G'li Oppo'da oyun kasıyor, benzer telefonlar akıcı olsun).
 // Oyun sırasında kare hızı 3 sn'lik dilimlerle ölçülür. Hedefin (Engine.MaxFps) %90'ının altında kalırsa 3B görüntü basamak
 // basamak hafifler; arayüz hep tam çözünürlükte kalır, kayıtlı kademe değişmez (GraphicsQuality.AkiciSinir):
-//   0 kademenin kendisi · 1-3 3B çözünürlük ×0,88 / ×0,76 / ×0,65 · 4 ayrıca hafif hal (GraphicsQuality.HafifHali)
+//   0 kademenin kendisi · 1-3 3B çözünürlük ×0,88 / ×0,76 / ×0,65 (Düşük'te ×0,56) · 4 ayrıca hafif hal (GraphicsQuality.HafifHali)
 //   · 5 ayrıca en çok 30 FPS (düzenli 30, 30 ile 45 arasında oynayan hızdan akıcı görünür)
 // İki basamak çözünürlük kare hızını %8'den az artırdıysa darboğaz piksel değildir: çözünürlük geri verilir, doğrudan hafif
 // hale geçilir. Hız 45 sn hedefte kalırsa bir basamak geri çıkılır; çıkınca yeniden düşerse sonraki deneme iki kat bekler.
@@ -18,6 +18,7 @@ public partial class GrafikIzleyici
     const double AkiciGeri = 45.0, AkiciGeriEnCok = 720.0;
     public const int AkiciSon = 5;
     static readonly float[] AkiciCarpan = { 1f, 0.88f, 0.76f, 0.65f, 0.65f, 0.65f };
+    const float AkiciCarpanDusuk = 0.56f;   // Düşük'ün 3. basamağı: 0,8 × 0,56 = 0,45 (EnAzOlcek)
 
     /// Deneme için: dilim, atlama ve geri dönüş sürelerinin çarpanı.
     public static double AkiciTestHiz = 1.0;
@@ -50,6 +51,7 @@ public partial class GrafikIzleyici
     {
         AkiciBasamak = Math.Clamp(basamak, 0, AkiciSon);
         float olcek = _akPikselDegil ? 1f : AkiciCarpan[AkiciBasamak];
+        if (!_akPikselDegil && AkiciBasamak >= 3 && GraphicsQuality.Etkin == GraphicsQuality.Level.PilTasarrufu) olcek = AkiciCarpanDusuk;
         GraphicsQuality.AkiciSinir(olcek, AkiciBasamak >= 5 ? 30 : null, AkiciBasamak >= 4);
         AkiciBasla(AkiciAtla);
         GD.Print($"[Grafik] akıcılık basamağı {AkiciBasamak} ({neden}): ölçek {GraphicsQuality.EtkinOlcek:0.00}, fps {GraphicsQuality.EtkinFps}, " +
