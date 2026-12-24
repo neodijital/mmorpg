@@ -15,7 +15,12 @@ public static partial class ElementFx
 {
     /// Düşük grafik ayarında parçacıklar yarıya iner.
     static float Carpan => GraphicsQuality.P.Efekt;
-    static int N(float n) => Mathf.Max(2, Mathf.RoundToInt(n * Carpan));
+    static int N(float n) => Mathf.Max(2, Mathf.RoundToInt(n * Carpan * (Baskasi ? 0.7f : 1f)));
+
+    /// Şu an kurulan efekt başka bir oyuncunun: parçacığı az, yerdeki dairesi soluk olur (kalabalıkta kendi hedefin ve
+    /// dairen öne çıksın). Cizilsin verir; efektin sonradan kurduğu parçalar (çarpma) için FxOmur saklar.
+    internal static bool Baskasi;
+    static float DaireSolukluk => Baskasi ? 0.4f : 1f;
 
     // ------------------------------------------------------------ telefon bütçesi
     //
@@ -23,14 +28,15 @@ public static partial class ElementFx
     // metreden uzaksa hiç, ekranda AzamiEfekt kadar efekt oynuyorsa yenisi çizilmez (yalnız hasar yazısı kalır).
     // Yol haritası: "Animasyon eksikleri ve skill efektleri" belgesi, Telefon bütçesi.
 
-    public const int AzamiEfekt = 24;
+    public const int AzamiEfekt = 24, AzamiEfektPil = 14;   // ikincisi: Pil Tasarrufu
     public const float UzakSinir = 25f;
 
     /// Bu efekt çizilsin mi. benim: kendi skill'imiz ya da bize gelen vuruş; yer: efektin dünyadaki yeri.
     public static bool Cizilsin(bool benim, Vector3 yer)
     {
-        if (benim || FxOmur.DevSinirsiz) return true;
-        if (FxOmur.Aktif >= AzamiEfekt) return false;
+        Baskasi = !benim && !FxOmur.DevSinirsiz;
+        if (!Baskasi) return true;
+        if (FxOmur.Aktif >= (Carpan < 1f ? AzamiEfektPil : AzamiEfekt)) return false;
         var me = LocalPlayer.Instance;
         return me == null || me.GlobalPosition.DistanceSquaredTo(yer) <= UzakSinir * UzakSinir;
     }
@@ -86,6 +92,10 @@ public static partial class ElementFx
             BillboardKeepScale = true,
             DepthDrawMode = BaseMaterial3D.DepthDrawModeEnum.Disabled,
             DisableReceiveShadows = true,
+            // Kameranın dibindeki parça bütün ekranı kapatmasın (ve bütün ekranı boyamasın).
+            DistanceFadeMode = BaseMaterial3D.DistanceFadeModeEnum.PixelAlpha,
+            DistanceFadeMinDistance = 1.2f,
+            DistanceFadeMaxDistance = 3f,
         };
         ParcaCache[(add, bb)] = m;
         return m;
@@ -564,10 +574,11 @@ public static partial class ElementFx
         var d = new GroundDisc { Marker = false, Fill = 0.16f, Edge = 0.05f, Tur = tur };
         o.AddChild(d);
         d.Set(merkez, r, c with { A = 0.9f });
+        float soluk = DaireSolukluk;
         o.Tik = (k, t) =>
         {
             float a = Mathf.Clamp(t / sure, 0f, 1f);
-            d.SetAlpha(t < 0.08f ? t / 0.08f : 1f - Mathf.SmoothStep(0.6f, 1f, a));
+            d.SetAlpha(soluk * (t < 0.08f ? t / 0.08f : 1f - Mathf.SmoothStep(0.6f, 1f, a)));
             if (buyume <= 0f) return;   // büyüyen halka her kare yeniden kurulur: yalnız kısa patlamada
             d.SetScale(1f + buyume * a);
             d.Set(merkez, r, c with { A = 0.9f });
@@ -728,7 +739,8 @@ public partial class FxOmur : Node3D
     public float Sure = 1f;
     Action<FxOmur, float> _tik;
     /// Verilince bir kez 0 anıyla çağrılır: ilk kare efektin bitmiş hâliyle parlayıp sönmesin.
-    public Action<FxOmur, float> Tik { get => _tik; set { _tik = value; if (IsInsideTree()) value?.Invoke(this, _t); } }
+    public Action<FxOmur, float> Tik { get => _tik; set { _tik = value; if (IsInsideTree()) { ElementFx.Baskasi = _baskasi; value?.Invoke(this, _t); } } }
+    readonly bool _baskasi = ElementFx.Baskasi;
     float _t;
 
     /// Ekranda o an oynayan efekt sayısı (ElementFx.Cizilsin bütçesi).
@@ -746,7 +758,9 @@ public partial class FxOmur : Node3D
     public override void _Process(double delta)
     {
         _t += (float)delta;
+        ElementFx.Baskasi = _baskasi;
         _tik?.Invoke(this, _t);
+        ElementFx.Baskasi = false;
         if (_t >= Sure) QueueFree();
     }
 }

@@ -31,5 +31,5 @@ void fragment() {
 	float n = ef_bulut(p + vec3(tohum, tohum * 1.7, -TIME * hiz));
 	float isi = yuz * 0.95 + (n - 0.5) * 1.5 - arka * 0.55 * step(0.001, kuyruk) - sonme * 1.5;
 	ALBEDO = ef_ates(isi * 1.05);
-	ALPHA = smoothstep(0.02, 0.38, isi);
+	ALPHA = smoothstep(0.02, 0.38, isi) * smoothstep(2.0, 4.6, -VERTEX.z);   // kameranın dibinde ekranı kapatmaz
 }
