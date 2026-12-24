@@ -134,3 +134,31 @@ func TestCityPosReadsGenel(t *testing.T) {
 		t.Fatalf("şehir okunamadı: %v %v %v", x, z, ok)
 	}
 }
+
+// Dört av haritası 820 m, öbürleri 1024 (Yavuz kararı 24.12.2026); normal yaratıklar en az dörtlü çıkar, yol devriyeleri
+// ikili, elitler ve bekçiler tek kalır.
+func TestAvHaritalariBoyutVeGruplar(t *testing.T) {
+	d, err := Load("../../data")
+	if err != nil {
+		t.Fatal(err)
+	}
+	av := map[string]bool{"orman": true, "bataklik": true, "kanyon": true, "kul": true}
+	for _, h := range d.Maps {
+		want := float32(1024)
+		if av[h.Kod] {
+			want = 820
+		}
+		if h.Size != want || h.TerrainDef.Size != want {
+			t.Errorf("%s: boyut %.0f, tarif %.0f; %.0f olmalı", h.Kod, h.Size, h.TerrainDef.Size, want)
+		}
+	}
+	for _, a := range d.Areas {
+		n := 0
+		for _, m := range a.Mobs() {
+			n += m.Adet
+		}
+		if n == 3 {
+			t.Errorf("%s: %s bölgesi (%.0f, %.0f) üçlü; en az dörtlü olmalı", a.Harita, a.Canavar, a.X, a.Z)
+		}
+	}
+}

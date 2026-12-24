@@ -1225,7 +1225,7 @@ public partial class DevAutomation : Node
         if (Mathf.Abs(LocalPlayer.Instance.Position.X - x0) < 1000) throw new Exception("Kül Dağları'na geçilemedi");
         await Wait(4.0);
         var p0 = LocalPlayer.Instance.Position;
-        // Yolun (x = 512) kendisinde kuşakların elitleri duruyor (bolgeler.yaml); onlara takılmamak için yolun 63 m doğusundan.
+        // Yolun (haritanın ortası) kendisinde kuşakların elitleri duruyor (bolgeler.yaml); onlara takılmamak için yolun 63 m doğusundan.
         float rx = p0.X + 63f;
         await WalkTo(new Vector3(rx, 0, p0.Z + 30), 2f);
         async Task Views(string tag, float yaw)

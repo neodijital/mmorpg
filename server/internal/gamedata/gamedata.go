@@ -1107,8 +1107,9 @@ type Harita struct {
 	TerrainDef *terrain.Def  `yaml:"-"` // arazi tarifi (istemciye de gider)
 	lavGrid    []bool        // Lav haritasında 2 m'lik karelerde lav var mı (lav.go)
 	suGrid     []bool        // Su haritasında 2 m'lik karelerde su var mı (lav.go)
-	Terrain    *terrain.Grid `yaml:"-"` // yürünebilirlik ızgarası
-	OffX       float32       `yaml:"-"` // dünyadaki başlangıcı (X); Z her zaman 0
+	Terrain    *terrain.Grid `yaml:"-"`     // yürünebilirlik ızgarası
+	Boyut      float32       `yaml:"boyut"` // bu haritanın kenarı (m); 0 = dosyanın başındaki boyut
+	OffX       float32       `yaml:"-"`     // dünyadaki başlangıcı (X); Z her zaman 0
 	Size       float32       `yaml:"-"`
 }
 
@@ -2878,6 +2879,14 @@ func (d *Data) loadMaps(hf *mapsFile, bad func(string, ...any)) {
 			continue
 		}
 		h.Size = hf.Boyut
+		if h.Boyut != 0 {
+			// Arazi ızgaraları (2 m) ve istemcinin görüntü ızgarası (4 m, 64 m'lik kenarla) tam bölünmeli.
+			if h.Boyut < 256 || h.Boyut > hf.Boyut || math.Mod(float64(h.Boyut), 4) != 0 {
+				bad("haritalar.yaml: %s: boyut 256 ile %.0f arasında ve 4'ün katı olmalı", h.Kod, hf.Boyut)
+			} else {
+				h.Size = h.Boyut
+			}
+		}
 		h.OffX = float32(h.ID-1) * hf.Aralik
 		if h.Sik <= 0 {
 			h.Sik = 1

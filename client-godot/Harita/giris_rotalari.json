@@ -1,5 +1,5 @@
 {
-  "_aciklama": "Giriş ve karakter seçme ekranının arkasında dolaşan kameranın rotaları (Scripts/World/GirisKamerasi.cs). Her nokta: [x, z, yerden yükseklik, bakılan x, bakılan z, bakılan noktanın yerden yüksekliği]; x ve z haritanın kendi koordinatı (0..1024). Kamera noktalar arasında yumuşak eğriyle 'sure' saniyede sabit hızla ilerler; rotalar rastgele sırayla gelir. Deneme: --oto-test --giris-kamera [--rota=ad].",
+  "_aciklama": "Giriş ve karakter seçme ekranının arkasında dolaşan kameranın rotaları (Scripts/World/GirisKamerasi.cs). Her nokta: [x, z, yerden yükseklik, bakılan x, bakılan z, bakılan noktanın yerden yüksekliği]; x ve z haritanın kendi koordinatı (0..1024; Orman, Bataklık, Kanyon ve Kül'de 0..820). Kamera noktalar arasında yumuşak eğriyle 'sure' saniyede sabit hızla ilerler; rotalar rastgele sırayla gelir. Deneme: --oto-test --giris-kamera [--rota=ad].",
   "rotalar": [
     { "ad": "kale_yaklasma", "harita": 1, "sure": 50,
       "noktalar": [[556, 705, 3, 542, 452, 14], [553, 645, 2.5, 542, 452, 14], [556, 595, 3, 542, 452, 12]] },
@@ -12,8 +12,8 @@
     { "ad": "guney_orman", "harita": 1, "sure": 45,
       "noktalar": [[470, 760, 3, 480, 900, 6], [500, 800, 2.5, 500, 920, 6], [540, 830, 3, 520, 930, 6]] },
     { "ad": "fisildayan_orman", "harita": 2, "sure": 45,
-      "noktalar": [[512, 90, 3, 512, 300, 6], [505, 150, 2.5, 520, 350, 6], [515, 220, 3, 512, 400, 6]] },
+      "noktalar": [[410, 90, 3, 410, 260, 6], [403, 140, 2.5, 418, 290, 6], [413, 195, 3, 410, 330, 6]] },
     { "ad": "kizil_kanyon", "harita": 4, "sure": 45,
-      "noktalar": [[512, 100, 4, 512, 350, 10], [520, 170, 3, 512, 400, 12], [505, 240, 4, 512, 450, 14]] }
+      "noktalar": [[410, 100, 4, 410, 300, 10], [418, 158, 3, 410, 340, 12], [403, 210, 4, 410, 370, 14]] }
   ]
 }

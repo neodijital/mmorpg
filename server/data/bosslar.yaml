@@ -11,9 +11,9 @@ en_az_ara_dk: 120
 bosslar:
   # harita: haritalar.yaml'daki kod (yazılmazsa Çayırlar); x, z haritanın kendi koordinatı.
   # Kül Dağları (kurgu belgesi 14. bölüm)
-  - { canavar: kul_ejderi,      harita: kul, haftada: 2, x: 512, z: 840, kalma_suresi_dk: 60 }
-  - { canavar: lav_titani,      harita: kul, gunde: 1, x: 292, z: 650, kalma_suresi_dk: 60 }
-  - { canavar: kara_cam_kolosu, harita: kul, gunde: 2, x: 734, z: 440, kalma_suresi_dk: 45 }
-  - { canavar: tepegoz,      harita: kanyon,   gunde: 1, x: 512, z: 560, kalma_suresi_dk: 60 }
-  - { canavar: sahmeran,     harita: bataklik, gunde: 2, x: 512, z: 480, kalma_suresi_dk: 45 }
-  - { canavar: demir_tulpar, harita: orman,    gunde: 3, x: 512, z: 450, kalma_suresi_dk: 30 }
+  - { canavar: kul_ejderi,      harita: kul, haftada: 2, x: 410, z: 678, kalma_suresi_dk: 60 }
+  - { canavar: lav_titani,      harita: kul, gunde: 1, x: 234, z: 528, kalma_suresi_dk: 60 }
+  - { canavar: kara_cam_kolosu, harita: kul, gunde: 2, x: 588, z: 362, kalma_suresi_dk: 45 }
+  - { canavar: tepegoz,      harita: kanyon,   gunde: 1, x: 410, z: 457, kalma_suresi_dk: 60 }
+  - { canavar: sahmeran,     harita: bataklik, gunde: 2, x: 410, z: 394, kalma_suresi_dk: 45 }
+  - { canavar: demir_tulpar, harita: orman,    gunde: 3, x: 408, z: 391, kalma_suresi_dk: 30 }

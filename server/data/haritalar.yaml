@@ -1,5 +1,7 @@
 # Haritalar (bölgeler). Kurgu belgesi: "13. İçerik planı".
 # Her harita boyut × boyut metredir; x ve z koordinatları haritanın KENDİ koordinatıdır (0..boyut).
+# boyut haritanın içinde de yazılabilir (en çok baştaki boyut kadar, 4'ün katı): dört av haritası 820 m (Yavuz kararı
+# 24.12.2026, eskisi 1024). Yükseklik haritası dosyadan gelen haritada (Çayırlar, Savaş Ovası) boyut dosyayla aynı kalmalı.
 # Sunucu haritaları tek bir dünyada yan yana dizer (id'si N olan harita X ekseninde (N-1) × aralik
 # metreden başlar), bu yüzden id ve aralik değiştirilirse oyuncuların kayıtlı konumları kayar:
 # var olan bir haritanın id'sini DEĞİŞTİRME. Yeni harita eklerken yeni bir id ver.
@@ -94,30 +96,32 @@ haritalar:
 
   - kod: orman
     id: 2
+    boyut: 820
     ad: Fısıldayan Orman
     seviye: "9-17"
-    giris: [512, 70]
+    giris: [410, 70]
     zemin: "#2f4a26"
     agac: "#1f4a24"
     kaya: "#5a5f5a"
     sis: "#6a7f70"
     sik: 2.2
-    arazi: { engebe: 10, dag: 55, dag_kalinlik: 80, tepe: 20, ic_dag: 9 }
-    tuccar: { ad: "Silvanus", x: 528, z: 82, mallar: [iksir] }
+    arazi: { engebe: 10, dag: 55, dag_kalinlik: 64, tepe: 13, ic_dag: 6 }
+    tuccar: { ad: "Silvanus", x: 426, z: 82, mallar: [iksir] }
     # Uzaktan görünen işaret yapıları (yukarıdaki isaret_yapilari; yer seçimi: yola 40-170 m, çevresinden yüksek,
     # önü yola dönük). Modeli olmayanlar oyunda atlanır.
     isaretler:
-      - { yapi: devasa_agac, x: 612, z: 684, yon: 270 }
-      - { yapi: cokmus_kule, x: 564, z: 450, yon: 270 }
-      - { yapi: tas_kemer, x: 468, z: 150, yon: 90 }
+      - { yapi: devasa_agac, x: 490, z: 555, yon: 270 }
+      - { yapi: cokmus_kule, x: 452, z: 370, yon: 270 }
+      - { yapi: tas_kemer, x: 375, z: 133, yon: 90 }
     gecitler:
-      - { x: 512, z: 45 }
+      - { x: 410, z: 45 }
 
   - kod: bataklik
     id: 3
+    boyut: 820
     ad: Sisli Bataklık
     seviye: "17-25"
-    giris: [512, 70]
+    giris: [410, 70]
     zemin: "#3a4a30"
     agac: "#4a5a2a"
     kaya: "#4a4a40"
@@ -126,22 +130,23 @@ haritalar:
     # su: çukurlardaki su birikintilerini sunucu da bilir (server/internal/gamedata/lav.go): sıradan canavar suda doğmaz,
     # "ortam: su" yazan canavar su kenarında doğar. İstemcide suyu zemin gölgelendiricisi çizer (aynı gürültü dokusu).
     su: true
-    arazi: { engebe: 3, dag: 35, dag_kalinlik: 70, tepe: 6, ic_dag: 4, cukur: 25 }
-    tuccar: { ad: "Charon", x: 528, z: 82, mallar: [iksir] }
+    arazi: { engebe: 3, dag: 35, dag_kalinlik: 56, tepe: 4, ic_dag: 3, cukur: 16 }
+    tuccar: { ad: "Charon", x: 426, z: 82, mallar: [iksir] }
     # Uzaktan görünen işaret yapıları (yukarıdaki isaret_yapilari; yer seçimi: yola 40-170 m, çevresinden yüksek,
     # önü yola dönük). Modeli olmayanlar oyunda atlanır.
     isaretler:
-      - { yapi: yikik_katedral, x: 588, z: 834, yon: 270 }
-      - { yapi: cokmus_kule, x: 342, z: 84, yon: 90 }
-      - { yapi: banyan, x: 450, z: 288, yon: 90 }
+      - { yapi: yikik_katedral, x: 471, z: 674, yon: 270 }
+      - { yapi: cokmus_kule, x: 274, z: 81, yon: 90 }
+      - { yapi: banyan, x: 360, z: 242, yon: 90 }
     gecitler:
-      - { x: 512, z: 45 }
+      - { x: 410, z: 45 }
 
   - kod: kanyon
     id: 4
+    boyut: 820
     ad: Kızıl Kanyon
     seviye: "25-33"
-    giris: [512, 70]
+    giris: [410, 70]
     zemin: "#8a4a2a"
     agac: ""
     kaya: "#a0583a"
@@ -150,34 +155,35 @@ haritalar:
     arazi:
       engebe: 5
       dag: 60
-      dag_kalinlik: 80
-      tepe: 8
-      ic_dag: 5
-      yayla: 22
+      dag_kalinlik: 64
+      tepe: 5
+      ic_dag: 3
+      yayla: 14
       ozel:
         # Akbaba ve harpi kayaları: çevrelerinde akbaba/harpi paketleri (bolgeler.yaml).
-        - { tur: yayla, x: 290, z: 200, yaricap: 22, yukseklik: 14 }
-        - { tur: yayla, x: 770, z: 210, yaricap: 22, yukseklik: 14 }
-        - { tur: yayla, x: 330, z: 880, yaricap: 22, yukseklik: 16 }
-        - { tur: yayla, x: 700, z: 880, yaricap: 22, yukseklik: 16 }
-    tuccar: { ad: "Ptolemaios", x: 528, z: 82, mallar: [iksir] }
+        - { tur: yayla, x: 232, z: 173, yaricap: 22, yukseklik: 14 }
+        - { tur: yayla, x: 616, z: 181, yaricap: 22, yukseklik: 14 }
+        - { tur: yayla, x: 264, z: 710, yaricap: 22, yukseklik: 16 }
+        - { tur: yayla, x: 560, z: 710, yaricap: 22, yukseklik: 16 }
+    tuccar: { ad: "Ptolemaios", x: 426, z: 82, mallar: [iksir] }
     # Uzaktan görünen işaret yapıları (yukarıdaki isaret_yapilari; yer seçimi: yola 40-170 m, çevresinden yüksek,
     # önü yola dönük). Modeli olmayanlar oyunda atlanır.
     isaretler:
-      - { yapi: tas_kemer, x: 420, z: 150, yon: 90 }
-      - { yapi: tas_kemer, x: 672, z: 168, yon: 270 }
-      - { yapi: cokmus_kule, x: 624, z: 702, yon: 270 }
+      - { yapi: tas_kemer, x: 336, z: 133, yon: 90 }
+      - { yapi: tas_kemer, x: 538, z: 147, yon: 270 }
+      - { yapi: cokmus_kule, x: 500, z: 569, yon: 270 }
     gecitler:
-      - { x: 512, z: 45 }
+      - { x: 410, z: 45 }
 
   # Kül Dağları (kurgu belgesi 14. bölüm): 34-60 tek bölge, güneyden kuzeye dört kuşak (Kül Etekleri 34-41,
   # Kara Cam Sırtları 42-49, İblis Kapısı 50-55, Kor Zirvesi 55-60). Çukurlar lav gölüdür (istemci 0.34.0+).
   # id 5 Er Meydanı'nın; bu yüzden 6.
   - kod: kul
     id: 6
+    boyut: 820
     ad: Kül Dağları
     seviye: "34-60"
-    giris: [512, 70]
+    giris: [410, 70]
     zemin: "#3a3430"
     agac: "#2a2420"
     kaya: "#2c2826"
@@ -186,15 +192,15 @@ haritalar:
     # lav: çukurlardaki lav göllerini sunucu da bilir (server/internal/gamedata/lav.go): sıradan canavar lavda doğmaz,
     # "ortam: lav" yazan canavar lav kıyısında doğar. İstemcide lavı zemin gölgelendiricisi çizer (aynı formül).
     lav: true
-    arazi: { engebe: 7, dag: 80, dag_kalinlik: 85, tepe: 12, ic_dag: 9, yayla: 10, cukur: 22, tohum: 34 }
-    tuccar: { ad: "Vulcanus", x: 528, z: 82, mallar: [iksir] }
+    arazi: { engebe: 7, dag: 80, dag_kalinlik: 68, tepe: 8, ic_dag: 6, yayla: 6, cukur: 14, tohum: 34 }
+    tuccar: { ad: "Vulcanus", x: 426, z: 82, mallar: [iksir] }
     # Uzaktan görünen işaret yapıları (yukarıdaki isaret_yapilari; yer seçimi: yola 40-170 m, çevresinden yüksek,
     # önü yola dönük). Modeli olmayanlar oyunda atlanır.
     isaretler:
-      - { yapi: kul_tapinagi, x: 582, z: 906, yon: 270 }
-      - { yapi: cokmus_kule, x: 438, z: 738, yon: 90 }
+      - { yapi: kul_tapinagi, x: 466, z: 730, yon: 270 }
+      - { yapi: cokmus_kule, x: 351, z: 598, yon: 90 }
     gecitler:
-      - { x: 512, z: 45 }
+      - { x: 410, z: 45 }
 
   # ---------------- PvP haritası (kurgu 16.1, Yavuz kararı 16.12.2026) ----------------
   # Irklar arası PvP yalnız burada (genel.yaml → pvp; en az 35. seviye). Irkların kampları karşılıklı iki köşede;
