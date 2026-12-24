@@ -93,6 +93,16 @@ public partial class CameraRig : Camera3D
         if (h.LengthSquared() > _tepkiHiz.LengthSquared()) _tepkiHiz = h;   // üst üste vuruşlar birikmesin
     }
 
+    float _sars, _sarsT;
+
+    /// Ağır darbe (Yer Sarsıntısı, Meteor): kamera dikeyde kısa süre titrer, 0,35 sn'de durulur. guc 0..1,2.
+    public void Sars(float guc)
+    {
+        if (guc * 0.12f <= _sars) return;
+        _sars = guc * 0.12f;
+        _sarsT = 0f;
+    }
+
     Vector3 Goal(out Vector3 look)
     {
         look = Target.GlobalPosition + Vector3.Up * LookHeight;
@@ -121,8 +131,16 @@ public partial class CameraRig : Camera3D
         float e = Mathf.Exp(-W * dt);
         _tepkiHiz = (_tepkiHiz - b * (W * dt)) * e;
         _tepki = (_tepki + b * dt) * e;
-        Position = look.Lerp(_yer, _yakin) + _tepki;
-        LookAt(look + _tepki * 0.6f);
+        var titre = Vector3.Zero;
+        if (_sars > 0.002f)
+        {
+            _sarsT += dt;
+            _sars *= Mathf.Exp(-9f * dt);
+            titre = new Vector3(Mathf.Sin(_sarsT * 47f) * 0.4f, Mathf.Cos(_sarsT * 61f), 0) * _sars;
+        }
+        else _sars = 0f;
+        Position = look.Lerp(_yer, _yakin) + _tepki + titre;
+        LookAt(look + _tepki * 0.6f + titre * 0.4f);
         // Aradaki kart ağaçlar seyrelir (Stil/toon_kart.gdshader).
         RenderingServer.GlobalShaderParameterSet("stil_oyuncu", new Vector4(look.X, look.Y, look.Z, 1f));
     }

@@ -133,6 +133,7 @@ public partial class WorldView : Node3D
             Ertele(AlanBekle(a.CasterId, a.SkillId, myId), () =>
             {
                 if (ElementFx.Cizilsin(a1.CasterId == myId, merkez)) ElementFx.Alan(this, a1.SkillId, merkez, kaynak);
+                if (a1.SkillId == "meteor") Ertele(ElementFx.AlanInis("meteor"), () => Sars(merkez, 1.2f));
                 Ses.Alan(a1.SkillId, merkez, a1.CasterId == myId);
             });
         }
@@ -163,7 +164,7 @@ public partial class WorldView : Node3D
                 Vector3 c2 = Govde(a2.CasterId, myId, out _, out _) ? ElYeri(a2.CasterId, myId, sol: true) : cikis;   // yay sol elde
                 // Değen ok hedefe saplanır, ucunda yayın renginde ışıltı (yakın dövüşteki ışıltının aynısı).
                 Color? renk = saplan != null && Element.OfSkill(a2.SkillId) == Elem.Yok ? PlayerView(a2.CasterId, myId)?.VurusRengi : null;
-                if (ElementFx.Cizilsin(a2.CasterId == myId || a2.TargetId == myId, c2)) ElementFx.Ok(this, c2, hedef, saplan, renk);
+                if (ElementFx.Cizilsin(a2.CasterId == myId || a2.TargetId == myId, c2)) ElementFx.Ok(this, c2, hedef, saplan, renk, a2.SkillId);
             });
         }
     }
@@ -188,26 +189,34 @@ public partial class WorldView : Node3D
         if (v != null) OzelSkill(k, v, myId);
     }
 
-    /// Hedefe vurmayan özel skill'lerin efekti klibin vuruş anında (5. aşama): Yer Sarsıntısı savaşçının çevresinde,
-    /// Kör Eden Toz hedefin başında.
+    /// Hedefe değmesi beklenmeyen özel skill'lerin efekti (ElementFx.SkillAni) klibin vuruş anında: Yarma'nın savuruşu,
+    /// Savaş Narası, Yer Sarsıntısı kullananın çevresinde; Kör Eden Toz hedefin başında.
     void OzelSkill(SkillCast k, CharacterView v, uint myId)
     {
-        if (k.SkillId != "yer_sarsintisi" && k.SkillId != "kor_eden_toz") return;
+        if (!ElementFx.SkillAniVar(k.SkillId) || GameDB.Skill(k.SkillId) is not { } sk) return;
         double at = v.VurusAni(k.SkillId);
-        float sure = at > 0 ? Mathf.Clamp((float)(at - CharacterView.Saat), 0f, 0.9f) : 0.3f;
-        uint hedefId = k.TargetId;
+        float sure = at > 0 ? Mathf.Clamp((float)(at - CharacterView.Saat), 0f, 0.6f) : 0.3f;
+        // Kalkış tozu ve gölge dumanı hareketin başında: karakter sıçramadan ve gözden kaybolmadan önce.
+        if (k.SkillId is "geri_sicrama" or "kacis_atisi" or "nisanci_atisi") sure = 0f;
+        else if (k.SkillId is "golgeye_karis") sure = 0.15f;
         Ertele(sure, () =>
         {
-            if (k.SkillId == "yer_sarsintisi" && Govde(k.CasterId, myId, out var g, out _))
-            {
-                if (ElementFx.Cizilsin(k.CasterId == myId, g.GlobalPosition))
-                    ElementFx.YerSarsintisi(this, g.GlobalPosition, (float)(GameDB.Skill(k.SkillId)?.Radius ?? 5f));
-            }
-            else if (k.SkillId == "kor_eden_toz" && hedefId != 0 && Govde(hedefId, myId, out var h, out float hb))
-            {
-                if (ElementFx.Cizilsin(k.CasterId == myId || hedefId == myId, h.GlobalPosition)) ElementFx.TozBulutu(h, hb);
-            }
+            if (!Govde(k.CasterId, myId, out var g, out float boy)) return;
+            Node3D h = null;
+            float hb = 0f;
+            if (k.TargetId != 0) Govde(k.TargetId, myId, out h, out hb);
+            if (!ElementFx.Cizilsin(k.CasterId == myId || k.TargetId == myId, g.GlobalPosition)) return;
+            ElementFx.SkillAni(this, sk, g, boy, h, hb, v.VurusRengi);
+            if (sk.Id == "yer_sarsintisi") Sars(g.GlobalPosition, 1f);
         });
+    }
+
+    /// Yere inen ağır darbede kamera titrer: yakındaki herkeste, uzaklaştıkça azalır (15 m'de biter).
+    void Sars(Vector3 yer, float guc)
+    {
+        if (LocalPlayer.Instance is not { } ben) return;
+        float k = 1f - ben.GlobalPosition.DistanceTo(yer) / 15f;
+        if (k > 0f) CameraRig.Instance?.Sars(guc * k);
     }
 
     /// Büyücü ve Sağlıkçı büyüsü (4. aşama): ellerde hazırlık ışığı klibin vuruş anına kadar; o anda Mana Kalkanı küresi
@@ -388,13 +397,16 @@ public partial class WorldView : Node3D
         {
             if (string.IsNullOrEmpty(c.SkillId) || !Govde(c.TargetId, myId, out var h, out float hb)) return;
             if (ElementFx.Cizilsin(benim, h.GlobalPosition))
-                ElementFx.Sifa(h, hb, GameDB.Skill(c.SkillId)?.Kind == "diriltme");
+            {
+                if (c.SkillId == "kutsal_alan") ElementFx.SifaTik(h);
+                else ElementFx.Sifa(h, hb, GameDB.Skill(c.SkillId)?.Kind == "diriltme");
+            }
             return;
         }
         if (c.Kind != CombatKind.Hit && c.Kind != CombatKind.Crit) return;
         if (Element.OfSkill(c.SkillId) != Elem.Yok || c.TargetId == c.AttackerId) return;
         var v = PlayerView(c.AttackerId, myId);
-        if (v == null || v.Class == CharacterClass.ClassMage || v.YayTutuyor) return;
+        if (v == null || v.YayTutuyor) return;
         if (!Govde(c.TargetId, myId, out var hedef, out float boy)) return;
         var pos = hedef.GlobalPosition + Vector3.Up * boy * 0.6f;
         if (!ElementFx.Cizilsin(benim, pos)) return;
