@@ -201,8 +201,12 @@ public static partial class ElementFx
         var kalkan = Cisim(KalkanKure, new ShaderMaterial { Shader = Golgelendirici("efekt_kalkan"), RenderPriority = Ustte });
         kalkan.Scale = Vector3.One * 0.05f;
         o.AddChild(kalkan);
-        foreach (var ad in new[] { "efekt_kesik", "efekt_dalga" })
+        foreach (var ad in new[] { "efekt_kesik", "efekt_dalga", "efekt_savurma", "efekt_simge" })
             GolgePano(o, ad, 0.05f, Colors.White).Item2.SetShaderParameter("ilerleme", 0.4f);
+        Sutun(o, 0.05f, 0.05f, Colors.White).Item2.SetShaderParameter("ilerleme", 0.3f);
+        var iz = new IzSeridi(o, 0.05f, 1f, Colors.White);
+        iz.Guncelle(onu, 0f);
+        iz.Guncelle(onu + Vector3.Up * 0.1f, 0.01f);
         Obek(Parcacik(o, 2, 0.3f, 0.05f, Colors.White, Colors.White, tekSefer: false));
         Parcacik(o, 2, 0.3f, 0.05f, Colors.White, Colors.White, tekSefer: false, add: true);
         Simsek(o, onu, onu + Vector3.Up * 0.2f, false, 0.1f);
