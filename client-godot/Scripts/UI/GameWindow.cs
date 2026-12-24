@@ -182,12 +182,12 @@ public abstract partial class GameWindow : PanelContainer
     }
 
     /// Bir satır: solda renkli eşya adı ve açıklama, sağda butonlar.
-    protected HBoxContainer Row(Control list, string itemId, int count, string extra, int plus = 0)
+    protected HBoxContainer Row(Control list, string itemId, int count, string extra, int plus = 0, bool iyi = false)
     {
         var row = new HBoxContainer();
         list.AddChild(row);
         if (GameDB.ItemIcon(itemId) != null)
-            row.AddChild(new EsyaResmi { ItemId = itemId, CustomMinimumSize = new Vector2(84, 84), SizeFlagsVertical = SizeFlags.ShrinkCenter });
+            row.AddChild(new EsyaResmi { ItemId = itemId, DahaIyi = iyi, CustomMinimumSize = new Vector2(84, 84), SizeFlagsVertical = SizeFlags.ShrinkCenter });
         var name = new RichTextLabel
         {
             BbcodeEnabled = true, FitContent = true, ScrollActive = false,
