@@ -13,6 +13,8 @@
 # öbürü de eskiye döner. (20.12.2026: exe kilitli kaldı, veri yeni exe eski kaldı, oyun açılmadı.)
 # Başarısız olan commit tekrar denenmez; main'e yeni bir commit gelince yeniden denenir.
 # Ayrıca her çalışmada GitHub'daki en yeni Release'teki telefon APK'sını server\guncelleme'ye indirir (Sync-Apk).
+# Yeni commit'in telefon sürümü de yeniyse (project.godot → config/version_code) sunucu onun APK'sı hazır olmadan
+# yenilenmez (en çok $ApkWaitMinutes): APK servisler başlamadan hemen önce yayımlanır, eski sürümle geri girilemez.
 # Log: C:\oyun\services\logs\auto-update.log
 
 param([switch]$Force)   # -Force: commit aynı olsa da (veya daha önce başarısız olduysa) yeniden dene
@@ -29,6 +31,9 @@ $StateFile  = Join-Path $RootDir "services\auto-update.state"
 $DeployedFile = Join-Path $RootDir "services\deployed.commit"
 $Branch     = "main"
 $GameServices = @("mmo-login", "mmo-game")
+# Yeni sürümün APK'sı en çok bu kadar beklenir (GitHub Actions derleyemediyse sunucu yine de güncellensin).
+$ApkWaitMinutes = 30
+$ApkWaitFile = Join-Path $RootDir "services\apk-bekleme.state"   # beklemenin başladığı an
 
 New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
 
@@ -72,8 +77,9 @@ $env:GIT_TERMINAL_PROMPT = "0"
 # ---------- Telefon APK'sı (GitHub Releases) ----------
 # APK'lar depoda tutulmaz (GitHub 100 MB sınırı): her sürüm GitHub'da bir "Release"e dosya olarak eklenir.
 # Bu fonksiyon her çalışmada en yeni Release'e bakar; içindeki diyarlar-<sürüm>-<kod>.apk guncelleme klasöründe
-# yoksa indirir (önce .part olarak, boyutu tutunca adını verir) ve eski APK'ları siler. Sunucu yeniden başlatılmaz:
-# login sunucusu /surum'da klasördeki en yeni APK'yı her istekte yeniden bulur. İndirme olmazsa sunucu etkilenmez.
+# yoksa indirir (önce .part, boyutu tutunca .apk.hazir). Publish-Apk ona asıl adını verir ve eski APK'ları siler: o andan
+# sonra eski sürümle oynanamaz (server/internal/apk). Sunucu yeniden başlatılmaz: login ve oyun sunucusu klasördeki en yeni
+# APK'yı kendileri görür. İndirme olmazsa sunucu etkilenmez.
 $ApkDir     = Join-Path $ServerDir "guncelleme"
 $ReleaseApi = "https://api.github.com/repos/neodijital/mmorpg/releases/latest"
 
@@ -87,7 +93,9 @@ function Sync-Apk {
         if (-not $asset) { return }
         New-Item -ItemType Directory -Force -Path $ApkDir | Out-Null
         $dest = Join-Path $ApkDir $asset.name
-        if ((Test-Path $dest) -and ((Get-Item $dest).Length -eq $asset.size)) { return }   # zaten var
+        foreach ($f in @($dest, "$dest.hazir")) {
+            if ((Test-Path $f) -and ((Get-Item $f).Length -eq $asset.size)) { return }   # zaten var
+        }
 
         Log ("APK indiriliyor: {0} ({1:N1} MB, Release {2})" -f $asset.name, ($asset.size / 1MB), $rel.tag_name)
         $part = "$dest.part"
@@ -96,19 +104,64 @@ function Sync-Apk {
             Remove-Item $part -Force
             throw "indirilen dosyanın boyutu tutmadı"
         }
-        Move-Item $part $dest -Force
+        Move-Item $part "$dest.hazir" -Force
+        Log "APK indi: $($asset.name)"
+    }
+    catch {
+        Log "!!! APK indirilemedi: $_ (bir sonraki çalışmada yeniden denenecek)"
+    }
+}
+
+# İndirilmiş (.hazir) APK'yı telefonlara sunar ve eskileri siler.
+function Publish-Apk {
+    try {
+        $new = Get-ChildItem $ApkDir -File -Filter "diyarlar-*.apk.hazir" -ErrorAction SilentlyContinue |
+            Sort-Object { Get-ApkCode $_.Name } | Select-Object -Last 1
+        if (-not $new) { return }
+        $name = $new.Name -replace '\.hazir$', ''
+        Move-Item $new.FullName (Join-Path $ApkDir $name) -Force
 
         # Eski APK'ları sil (depoda izlenen bir dosya kaldıysa ona dokunma: git merge'ü bozmasın).
         $ErrorActionPreference = "Continue"
         $tracked = @(& git -C $RootDir ls-files "server/guncelleme" 2>$null | ForEach-Object { Split-Path $_ -Leaf })
         Get-ChildItem $ApkDir -File | Where-Object {
-            ($_.Name -like "diyarlar-*.apk" -or $_.Name -like "*.part") -and $_.Name -ne $asset.name -and $tracked -notcontains $_.Name
+            ($_.Name -like "diyarlar-*.apk" -or $_.Name -like "*.part" -or $_.Name -like "*.hazir") -and $_.Name -ne $name -and $tracked -notcontains $_.Name
         } | Remove-Item -Force
-        Log "APK hazır: $($asset.name) (telefonlar bir sonraki açılışta güncellemeyi görür)"
+        Log "APK yayımlandı: $name (daha eski sürümle oynanamaz)"
     }
     catch {
-        Log "!!! APK indirilemedi: $_ (bir sonraki çalışmada yeniden denenecek)"
+        Log "!!! APK yayımlanamadı: $_ (bir sonraki çalışmada yeniden denenecek)"
     }
+}
+
+# Dosya adındaki sürüm kodu (diyarlar-0.20.0-21.apk → 21); ad uymuyorsa 0.
+function Get-ApkCode($name) {
+    if ($name -match '^diyarlar-\d+\.\d+\.\d+-(\d+)\.apk') { return [int]$Matches[1] }
+    return 0
+}
+
+# Verilen commit'teki telefon sürümünün APK'sı henüz inmediyse ve bekleme süresi dolmadıysa $true.
+function Test-ApkPending($commit) {
+    $need = 0
+    foreach ($l in @(& git -C $BuildDir show "${commit}:client-godot/project.godot" 2>$null)) {
+        if ($l -match '^config/version_code=(\d+)') { $need = [int]$Matches[1] }
+    }
+    $have = 0
+    foreach ($f in @(Get-ChildItem $ApkDir -File -Filter "diyarlar-*" -ErrorAction SilentlyContinue)) {
+        if ($f.Name -match '\.apk(\.hazir)?$') { $have = [Math]::Max($have, (Get-ApkCode $f.Name)) }
+    }
+    if ($need -le $have) {
+        if (Test-Path $ApkWaitFile) { Remove-Item $ApkWaitFile -Force }
+        return $false
+    }
+    if (-not (Test-Path $ApkWaitFile)) {
+        Set-Content -Path $ApkWaitFile -Value $need
+        Log "Yeni sürümün APK'sı bekleniyor (kod $need, eldeki $have); sunucu o hazır olunca yenilenecek."
+    }
+    # Beklerken yeni commit gelirse süre baştan sayılmaz: art arda birleştirmeler güncellemeyi sonsuza kadar ertelemesin.
+    if (((Get-Date) - (Get-Item $ApkWaitFile).LastWriteTime).TotalMinutes -lt $ApkWaitMinutes) { return $true }
+    Log "!!! APK $ApkWaitMinutes dakikada gelmedi (kod $need); sunucu onsuz yenileniyor. GitHub Actions'a bak."
+    return $false
 }
 
 # bin klasöründeki .exe'lerden çalışan her süreci kapatır (servis dışında elle açılmış olanlar dahil).
@@ -168,10 +221,12 @@ try {
 
     Sync-Apk   # sunucu kodu değişmese de yeni APK yayımlanmış olabilir: her çalışmada bakılır
 
-    if ($target -eq $current -and -not $Force) { exit 0 }   # yeni bir şey yok (log kirletme)
+    if ($target -eq $current -and -not $Force) { Publish-Apk; exit 0 }   # yeni bir şey yok (log kirletme)
 
     $lastFailed = if (Test-Path $StateFile) { (Get-Content $StateFile -Raw).Trim() } else { "" }
-    if ($target -eq $lastFailed -and -not $Force) { exit 0 } # bu commit zaten denendi ve başarısız oldu
+    if ($target -eq $lastFailed -and -not $Force) { Publish-Apk; exit 0 } # bu commit zaten denendi ve başarısız oldu
+
+    if (-not $Force -and (Test-ApkPending $target)) { exit 0 }
 
     $short = $target.Substring(0, 7)
     $subject = RunOut git @("-C", $BuildDir, "log", "-1", "--format=%s", "FETCH_HEAD")
@@ -242,6 +297,8 @@ try {
     }
 
     # ---------- 4. Başlat ve kontrol et ----------
+    Publish-Apk   # login sunucusu açılırken yeni APK yerinde olsun: kopan oyuncu eski sürümle geri giremez
+    if (Test-Path $ApkWaitFile) { Remove-Item $ApkWaitFile -Force }
     Log "Servisler başlatılıyor"
     Start-Service -Name $GameServices -ErrorAction SilentlyContinue
     Start-Sleep -Seconds 30

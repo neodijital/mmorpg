@@ -69,7 +69,7 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   Ayrıntı: [client-godot/README.md](client-godot/README.md) bölüm 4.
 - **Harita görevleri (0.49.0):** günlük görevlerin yanında her haritanın tek seferlik görev zinciri
   (`gorevler.yaml → harita_gorevleri`): Aurelia turu (Kâhya, Tüccar, Demirci, Hazinedar, Bankacı, Agora, geçit taşı),
-  Çayırlar, Fısıldayan Orman, Sisli Bataklık, Kızıl Kanyon, Kül Dağları'nın dört kuşağı ve Savaş Ovası; toplam 95 görev.
+  Agora (eski adı Çayırlar), Fısıldayan Orman, Sisli Bataklık, Kızıl Kanyon, Kül Dağları'nın dört kuşağı ve Savaş Ovası; toplam 95 görev.
   Görevler bölüm içinde sırayla açılır, seviyesi yetmeyen görev kilitli görünür. Türleri: canavar kes, NPC'ye / pazar
   meydanına / geçit taşına git, haritaya var. Bitince ödül (XP, bazen biraz Gold) Kâhya'ya gitmeden hemen verilir.
   Görevlerin hepsini yapan oyuncu Kara Cam bölümünün sonunda 50. seviyeye ulaşır, sonrakiler ~57'ye taşır, 60 kasılır
@@ -607,6 +607,7 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
 - **Çentikli ve dar ekran, ilk adımlar (0.227.0, 24.12.2026, gece çalışması):** haritanın sağ paneli tablet boyunda ekrandan taşmaz (kare küçülür), ekrandan geniş pencere sığacak kadar küçülür (`GameWindow.Belir`), dövüş kaydı Normal/PvP düğmesinin altına girmez, karartma çentik payını da örter (`Perde`). İlk adım ipuçlarında "iksir" ve "sandık" öne geçer, yetenek ipucu "Topla" düğmesini örtmez. Partide canı %30'un altındaki üye kırmızı çerçeveli; 8 kişilik liste yetenek yuvalarına binmez. Denemeler: `--centik=100` çentikli telefon, `--arayuz` üst üste binen düğmeleri de yazar, `--bolum=hedef` dolu partiyi de çeker.
 - **Boss ve düello ekranı (0.233.0, 24.12.2026, gece çalışması):** boss hedefinin kutusu altın çerçeveli, can çubuğu 46 piksel (önce 36), canı sayı ve yüzdeyle yazar. Etkinlik ya da düello bandı açıkken hedef kutusu bandın altına iner (`HudScreen.HedefYeri`); düelloda görev takipçisi ve kayan duyuru gizlenir. Can azalınca kızaran kenar çentikli telefonda ekranın ucuna kadar gider, PvP sohbetindeki isimler daha açık renk, karakter oluşturma ekranının kaidesi dar ekranda kesilmez. Deneme: `--arayuz --bolum=boss`.
 - **Dövüş kaydı sabit (0.237.0, Yavuz 24.12.2026):** sohbetin yanındaki dövüş kaydı 8 sn sonra kaybolmaz, sohbetin zemini 12 sn sonra solmaz; ikisi de boşken de yerinde durur.
+- **İsim yanındaki simgeler gölge yapmaz (0.238.0, Yavuz 24.12.2026):** adın yanındaki sınıf simgesi, kırmızı düşman üçgeni, kontrol etkisi simgeleri ve hasar sayısının yanındaki kalkan yere gölge düşürmez (`CastShadow = Off`; `Sprite3D`'de varsayılan açık, `Label3D`'de kapalı). Deneme: `--okunurluk`.
 - **İkonlu görev ödülleri, etkinlik saatleri (0.204.0, 24.12.2026, gece çalışması):** görev ödülleri yazı değil ikonlu kutular (`OdulSeridi.cs`: Gold, XP, eşya; Görevler penceresi ve Kâhya); görev kartında hedef ve yeri tek satırda. Etkinlikler'de her satırda büyük başlama saati ve kalan süre, seviyen tutuyorsa seviye aralığı yeşil. Grafik kademesinin ikonu çubuk sayısı. Parti, Arkadaşlar, Binekler ve Şans Çarkı'nda açıklamalar kısaldı. Deneme: `--arayuz --bolum=gorev_harita,gorev_gunluk,etkinlik,cark,ayarlar`.
 - **Hata düzeltmeleri 2 (0.195.0, 24.12.2026, gece çalışması):** dükkân penceresi yarım saniyede bir, açık liste pencereleri her can dolumunda baştan kuruluyordu ve o anda basılan düğme çalışmıyordu; artık yalnız içerik değişince (`ShopWindow._cizilen`, `HudScreen.DurumGeldi`). Pazarda satış, postada ek: çanta bu arada değiştiyse yanlış eşya gitmez. Pazarda son arama geçerli (`_arama`). Klan penceresi yazarken klavyeyi kapatmaz. Saldırırken kısa kopmadan dönünce saldırı sürer (`PlayerCombat.KopandanDevam`, deneme: `--kopma-saldiri`). Uzun otomatik yürüyüş ikinci takılmada bırakmaz. Güncelleme: açılışta internet yoksa yeniden sorulur, inerken yeni sürüm çıkarsa ona geçilir. Kare başı çöp ölçümü: `--cop-olcumu`.
 - **Gerçekçi sıradağlar, ufka kadar arazi, çam ormanı (0.194.0, 24.12.2026, gece çalışması):** dağlar düzgün külah değil: tepeleri küt, yamaçları sırtlı ve oyuklu (`Scripts/World/DagBicimi.cs`; yalnız çizilen örgü ve yalnız yürünmeyen yer, yürünen kareye değen köşeler, sunucu arazisi ve parmak izi aynı). Kamera 400 yerine 1200 m'yi görür; 300 m'den ötesi dörtte bir üçgenle ve ucuz gölgelendiriciyle çizilir (`Terrain.cs` → `ZeminUzak`, `Doga/zemin_uzak.gdshader`), eskiden 520 m'den ötesi hiç yoktu, ufuk boş kalıyordu. Dik kayada doku artık uzamaz (yandan izdüşüm, `kaya_yan`). Orman'a çamlar geldi (`Kart_Cam`, dört çeşit tek dokuda; Süs 1600 → 1700), Çayırlar, Orman ve Bataklık dağlarının yamaçları ağaçlı (`Theme.DagSus`). Kare süresi (Orta kademe, bulutta, 9 nokta): +%3.
@@ -648,10 +649,13 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
 - **Bulut gölgeleri (0.234.0, 24.12.2026, gece çalışması, yalnız istemci):** açık arazide 60-100 metrelik yumuşak bulut gölgeleri rüzgârla yavaşça geziyor, çayır tek düze durmuyor. Karakter, yaratık ve binalar kararmaz; koyuluk bölgeye göre (`Stil/bolge_paletleri.json` → `bulut`). Uzak dağların kayası daha az doku okur, dağın görünmeyen katmanları hesaplanmaz.
 - **Rastgele dokunuş denemesi (24.12.2026, gece çalışması, yalnız geliştirici aracı):** `--oto-test --rastgele-dokunus [--sure=60] [--tohum=N] [--isim=Yavuz]` görünen düğmelere, boş yerlere ve yazı kutularına rastgele basar; `--arayuz --dokun` bunu bütün pencerelerde tek tek yapar. Hata günlükte `ERROR:` satırıdır, üstündeki "dokunuş" satırı nedenini gösterir.
 - **Sade zemin (0.235.0, 0.236.0, 24.12.2026, yalnız istemci):** Oppo Reno 3 Pro'da Orta ve Yüksek kademede yakın zemin çizilmiyordu. PowerVR ve Adreno 620 ekran kartlı telefonlarda ve Oppo Reno 3 Pro modellerinde zemin, Çayırlar, şehir ve kale gölgelendiricileri `ZEMIN_SADE` tanımıyla derlenir (`Scripts/World/ZeminSade.cs`): kabartma dokuları, su yansıması ve lav plakaları çıkar. Öteki telefonlar aynı kalır. Deneme: `--sade-zemin`.
-- **Uygulama güncellemesi:** oyun açılışta login sunucusuna (aynı port 7000) yeni sürüm olup olmadığını sorar;
-  `server/guncelleme/` klasöründe daha yeni bir APK varsa "Güncelle" der ve tarayıcıyla indirtir. APK depoda tutulmaz
-  (GitHub 100 MB sınırı): PR main'e birleşince GitHub Actions APK'yı derleyip GitHub Releases'e ekler, sunucunun otomatik güncelleme betiği oradan kendisi indirir.
-  Ayrıntı: [server/guncelleme/OKU.md](server/guncelleme/OKU.md).
+- **Çayırlar'ın adı Agora oldu (24.12.2026, Yavuz, yalnız sunucu verisi):** haritanın ve görev bölümünün oyuncuya görünen adı Agora (`haritalar.yaml`, `gorevler.yaml`). Kod (`cayirlar`) ve id (1) aynı, kayıtlar etkilenmez; bu belgedeki ve koddaki "Çayırlar" aynı haritadır. Şehrin adı Aurelia kaldı; ortadaki pazar yerinin adı harita ile karışmasın diye "Agora"dan "Agora Meydanı"na döndü (`genel.yaml` → `pazar.alan.ad`).
+- **Zorunlu uygulama güncellemesi (0.239.0, Yavuz 24.12.2026):** `server/guncelleme/` klasöründe telefondakinden yeni bir APK varsa
+  o sürüm kurulmadan oynanmaz. Oyun açılışta (port 7000, `/surum`) kapatılamayan güncelleme ekranını açar; APK oyunun içinde iner.
+  Login ve oyun sunucusu eski uygulamayı içeri almaz (`app_code`, `server/internal/apk`), oyundakini 1 dakika uyarıp çıkarır
+  (`server/internal/game/surum.go`). Deneme: `--guncelleme-test --eski-surum` (`EskiSurumTest.cs`).
+  APK depoda tutulmaz (GitHub 100 MB sınırı): PR main'e birleşince GitHub Actions APK'yı derleyip GitHub Releases'e ekler,
+  sunucunun otomatik güncelleme betiği oradan kendisi indirir. Ayrıntı: [server/guncelleme/OKU.md](server/guncelleme/OKU.md).
 - **Oyun verisi `server/data/*.yaml`:** sınıflar, skill'ler, canavarlar, bölgeler, bosslar, eşyalar, XP tablosu ve genel
   kurallar kodda değil bu dosyalarda. Değiştirip oyun sunucusunu yeniden başlatmak yeterli; yazım hatası varsa sunucu
   açılmaz ve hangi dosyanın hangi satırı olduğunu Türkçe söyler. Açmadan denetlemek için:
@@ -786,6 +790,7 @@ cd C:\oyun\server
 .\scripts\install-auto-update.ps1
 ```
 Her 3 dakikada bir (ve VPS açılışında) SYSTEM hesabıyla çalışan bir zamanlanmış görev kurulur. Yeni commit varsa:
+0. Commit telefon sürümünü de yükseltiyorsa APK'sı GitHub'da hazır olana kadar bekler (en çok 30 dakika), sunucu ve APK birlikte yenilenir.
 1. Kodu ayrı bir klasörde (`C:\oyun-build`) derler ve testleri çalıştırır. **Başarısızsa çalışan sunucuya dokunmaz.**
 2. Başarılıysa servisleri durdurur (oyuncular kaydedilir), `C:\oyun`'u yeni sürüme ilerletir, yeni `.exe`'leri koyar
    (eskileri `bin\prev`'e yedekler) ve servisleri başlatır.

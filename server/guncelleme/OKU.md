@@ -7,10 +7,11 @@ Bu klasördeki en yeni APK, login sunucusunun portundan (7000) telefonlara sunul
 - `http://SUNUCU:7000/fark/<dosya>` → APK'nın dökümü: 0.165.0'dan beri telefon yalnız değişen parçaları indirir, yarıda
   kalan indirme kaldığı yerden sürer (`server/internal/login/fark.go`, `client-godot/Scripts/Net/ApkIndir.cs`)
 
-Oyun açılışta `/surum`'a bakar; buradaki APK'nın kodu telefondakinden büyükse "Güncelle" sorar.
-Güncelle'ye basınca APK oyunun içinde, ekranın üstündeki çubukla iner (0.94.9'dan beri); inince Android'in kurulum
-ekranı kendiliğinden açılır, oyuncu "Güncelle" ve "Aç"a basar. Android mağaza dışı uygulamanın kendini sormadan kurmasına
-izin vermediği için bu iki dokunuş kalkmaz. İlk seferde "Bu kaynaktan yüklemeye izin ver" bir kere sorulur.
+Oyun açılışta `/surum`'a bakar; buradaki APK'nın kodu telefondakinden büyükse kapatılamayan güncelleme ekranı açılır
+(0.239.0'dan beri zorunlu). Sunucular da eski uygulamayı içeri almaz, oyundakini 1 dakika uyarıp çıkarır.
+Güncelle'ye basınca APK oyunun içinde iner; inince Android'in kurulum ekranı kendiliğinden açılır, oyuncu "Güncelle" ve "Aç"a
+basar. Android mağaza dışı uygulamanın kendini sormadan kurmasına izin vermediği için bu iki dokunuş kalkmaz. İlk seferde
+"Bu kaynaktan yüklemeye izin ver" bir kere sorulur.
 0.94.9'u herkes bir kereliğine eski yolla (tarayıcıdan) kurmalı; sonrakiler oyun içinden gelir.
 Dosya adı kuralı: `diyarlar-<sürüm>-<kod>.apk` (ör. `diyarlar-0.20.0-21.apk`). Sürüm ve kod
 `client-godot/project.godot`'ta (`config/version`, `config/version_code`); kod `export_presets.cfg` → `version/code`'da da aynı.
@@ -45,7 +46,8 @@ Derleme betiği `.github/scripts/apk-derle.sh`; Linux'ta elle de çalıştırıl
 3. APK'yı `diyarlar-<sürüm>-<kod>.apk` adıyla ekle, **Publish release** (Pre-release işaretleme: sunucu onu görmez).
 
 Sunucuda `scripts/auto-update.ps1` (zamanlanmış görev, birkaç dakikada bir) her çalışmada en yeni Release'e bakar,
-içindeki APK bu klasörde yoksa indirir ve eskilerini siler. Sunucu yeniden başlatılmaz; telefonlar bir sonraki
-açılışta güncellemeyi görür. Log: `C:\oyun\services\logs\auto-update.log` ("APK indiriliyor" / "APK hazır").
+içindeki APK bu klasörde yoksa `.apk.hazir` adıyla indirir. Yeni commit telefon sürümünü de yükseltiyorsa sunucu APK'yı bekler
+(en çok 30 dakika) ve servisler yeniden başlarken APK'yı yayımlar; böylece kimse eski sürümle geri giremez.
+Log: `C:\oyun\services\logs\auto-update.log` ("APK indi" / "APK yayımlandı").
 
 Elle de olur: APK'yı bu klasöre kopyalamak yeter (GitHub'a gerek yok). Release 100 MB sınırına takılmaz (dosya başına 2 GB).

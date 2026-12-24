@@ -71,7 +71,7 @@ aralik: 1536
 haritalar:
   - kod: cayirlar
     id: 1
-    ad: Çayırlar
+    ad: Agora  # eski adı Çayırlar (Yavuz 24.12.2026); kod: cayirlar değişmez
     seviye: "1-9"
     giris: [572, 476]
     zemin: "#456b36"
@@ -91,7 +91,7 @@ haritalar:
       - { yapi: tas_kemer, x: 714, z: 258, yon: 313 }
       - { yapi: dev_mese, x: 522, z: 744, yon: 180 }
     gecitler:
-      # Kalede, Agora'nın kuzeyinde
+      # Kalede, Agora Meydanı'nın kuzeyinde
       - { x: 577, z: 488 }
 
   - kod: orman

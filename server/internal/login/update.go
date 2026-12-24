@@ -19,66 +19,30 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
-	"regexp"
-	"strconv"
 	"sync"
 	"time"
 
+	"mmo/internal/apk"
 	"mmo/internal/netx"
 )
-
-var apkName = regexp.MustCompile(`^diyarlar-(\d+\.\d+\.\d+)-(\d+)\.apk$`)
-
-type apkInfo struct {
-	Code int    `json:"kod"`
-	Name string `json:"ad"`
-	Size int64  `json:"boyut"`
-	Path string `json:"dosya"`
-	file string
-}
-
-// latestAPK, klasördeki en yeni APK'yı bulur (yoksa ok=false).
-func latestAPK(dir string) (apkInfo, bool) {
-	entries, err := os.ReadDir(dir)
-	if err != nil {
-		return apkInfo{}, false
-	}
-	var best apkInfo
-	for _, e := range entries {
-		m := apkName.FindStringSubmatch(e.Name())
-		if m == nil || e.IsDir() {
-			continue
-		}
-		code, _ := strconv.Atoi(m[2])
-		if code <= best.Code {
-			continue
-		}
-		fi, err := e.Info()
-		if err != nil {
-			continue
-		}
-		best = apkInfo{Code: code, Name: m[1], Size: fi.Size(), Path: "/indir/" + e.Name(), file: filepath.Join(dir, e.Name())}
-	}
-	return best, best.Code > 0
-}
 
 func (s *Server) updateHandler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/surum", func(w http.ResponseWriter, r *http.Request) {
-		info, ok := latestAPK(s.cfg.Login.UpdateDir)
+		info, ok := apk.Latest(s.cfg.Login.UpdateDir)
 		w.Header().Set("Cache-Control", "no-store")
 		if !ok {
 			http.Error(w, "güncelleme yok", http.StatusNotFound)
 			return
 		}
-		go s.fark.get(info.file) // döküm, telefon istemeden hazır olsun
+		go s.fark.get(info.File) // döküm, telefon istemeden hazır olsun
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(info)
 	})
 	mux.HandleFunc("/fark/", s.serveFark)
 	mux.HandleFunc("/indir/", func(w http.ResponseWriter, r *http.Request) {
 		name := filepath.Base(r.URL.Path)
-		if !apkName.MatchString(name) {
+		if !apk.AdGecerli(name) {
 			http.NotFound(w, r)
 			return
 		}

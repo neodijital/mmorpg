@@ -15,6 +15,7 @@ import (
 
 	"golang.org/x/crypto/bcrypt"
 
+	"mmo/internal/apk"
 	"mmo/internal/config"
 	"mmo/internal/game"
 	"mmo/internal/netx"
@@ -144,6 +145,12 @@ func (s *Server) versionOK(v int32) bool {
 	return s.cfg.MinClientVersion == 0 || v >= s.cfg.MinClientVersion
 }
 
+// eskiUygulama: telefondaki sürümden yenisi sunuluyor mu (apk.go). Güncellemeden giriş yapılmaz.
+func (s *Server) eskiUygulama(app int32) bool {
+	son, _ := apk.Latest(s.cfg.Login.UpdateDir)
+	return apk.Eski(app, son.Code)
+}
+
 // ValidUsername: 3-20 karakter, sadece İngilizce harf, rakam ve alt çizgi.
 func ValidUsername(u string) bool {
 	if len(u) < 3 || len(u) > 20 {
@@ -244,7 +251,7 @@ func (s *Server) login(ctx context.Context, c *netx.Conn, st *connState, req *pb
 
 // authenticate, girişin sahibini bulur: cihaz anahtarı doluysa onunla, değilse kullanıcı adı ve şifreyle.
 func (s *Server) authenticate(ctx context.Context, c *netx.Conn, req *pb.LoginRequest) (*store.Account, pb.ResultCode) {
-	if !s.versionOK(req.ClientVersion) {
+	if !s.versionOK(req.ClientVersion) || s.eskiUygulama(req.AppCode) {
 		return nil, pb.ResultCode_ERR_VERSION_MISMATCH
 	}
 	limitKey := "login:" + c.RemoteIP

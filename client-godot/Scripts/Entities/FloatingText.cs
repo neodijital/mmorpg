@@ -87,6 +87,7 @@ public partial class FloatingText : Label3D
                 Texture = icon, Modulate = new Color(0.85f, 0.9f, 1f), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
                 FixedSize = true, PixelSize = 0.0009f * size * 44f / 128f, Shaded = false, NoDepthTest = true, RenderPriority = 21,
                 AlphaCut = SpriteBase3D.AlphaCutMode.Discard,
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
                 Offset = new Vector2((t.Offset.X + w * 0.5f + 28f) * 128f / 44f, t.Offset.Y * 128f / 44f),
             });
         }

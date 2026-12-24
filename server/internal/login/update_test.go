@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"mmo/internal/apk"
 	"mmo/internal/config"
 )
 
@@ -46,7 +47,7 @@ func TestUpdateOverLoginPort(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var info apkInfo
+	var info apk.Info
 	json.NewDecoder(r.Body).Decode(&info)
 	r.Body.Close()
 	if info.Code != 3 || info.Name != "0.3.0" || info.Path != "/indir/diyarlar-0.3.0-3.apk" || info.Size != 8 {

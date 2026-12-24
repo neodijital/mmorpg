@@ -121,7 +121,7 @@ func TestGateTeleportsToOtherMap(t *testing.T) {
 	for _, e := range list.Entries {
 		names[e.Name] = e
 	}
-	if names["Çayırlar"] != nil || names["Fısıldayan Orman"] == nil || names["Kül Dağları"] == nil {
+	if names["Agora"] != nil || names["Fısıldayan Orman"] == nil || names["Kül Dağları"] == nil {
 		t.Fatalf("liste yanlış: %v", list.Entries)
 	}
 	if names["Er Meydanı"] != nil || names["War Camp Area"] != nil {
