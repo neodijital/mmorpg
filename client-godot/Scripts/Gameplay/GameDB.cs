@@ -30,7 +30,12 @@ public static class GameDB
         get
         {
             var d = NetworkManager.Instance?.Client?.Data ?? Onizleme;
-            if (d != _src) Rebuild(d);
+            if (d != _src)
+            {
+                // Tablolar yalnız ana iş parçacığında kurulur (zırh hazırlığı ayrı iş parçacığından okur).
+                if (OS.GetThreadCallerId() != OS.GetMainThreadId()) return _src;
+                Rebuild(d);
+            }
             return d;
         }
     }
