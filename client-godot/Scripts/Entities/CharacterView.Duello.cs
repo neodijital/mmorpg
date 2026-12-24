@@ -1,4 +1,4 @@
-// Düello Sezonu'nun ortak skill'leri (0.204.0): altı skill bütün sınıflara aynı gelir, bu yüzden sunucuda klibi yazılı
+// Düello Sezonu'nun ortak skill'leri (0.205.0): altı skill bütün sınıflara aynı gelir, bu yüzden sunucuda klibi yazılı
 // değildir. Her sınıf bunları kendi hareketiyle yapar; efektler de benzer sınıf skill'inden gelir. Yalnız görseldir.
 
 using Mmo.Net.Proto;

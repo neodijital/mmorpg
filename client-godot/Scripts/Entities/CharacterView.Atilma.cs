@@ -1,4 +1,4 @@
-// Atılma (0.204.0): Atılım, Arkadan Vuruş, Geri Sıçrama ve Kaçış Atışı'nda sunucu karakteri bir anda yeni yerine koyar.
+// Atılma (0.205.0): Atılım, Arkadan Vuruş, Geri Sıçrama ve Kaçış Atışı'nda sunucu karakteri bir anda yeni yerine koyar.
 // Görünen gövde eski yerinden hızla kayarak gelir ve arkasında kısa bir iz bırakır; yalnız görseldir, konum ve hasar
 // değişmez. Küçük ağ düzeltmeleri de aynı yolla, izsiz kapanır. Işınlanma ve diriliş kaymaz: orada bir anda belirmek doğru.
 
