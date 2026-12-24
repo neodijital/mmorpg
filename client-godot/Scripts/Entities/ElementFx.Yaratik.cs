@@ -95,7 +95,7 @@ public static partial class ElementFx
         Toz(parent, ayak + Vector3.Up * 0.06f, 0.7f);
     }
 
-    /// Boss yere yıkıldı (0.213.0): gövdesinden yükselen ışık, geniş dalga ve toz. Ganimeti kesenler uzaktan da görsün.
+    /// Boss yere yıkıldı (0.215.0): gövdesinden yükselen ışık, geniş dalga ve toz. Ganimeti kesenler uzaktan da görsün.
     public static void BossOlumu(Node3D boss, float boy)
     {
         if (!GodotObject.IsInstanceValid(boss) || !boss.IsInsideTree()) return;

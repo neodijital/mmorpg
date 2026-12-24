@@ -76,8 +76,8 @@ public partial class HudScreen
 
     void OnRewards(RewardState st)
     {
-        if (Kahya.Visible) Kahya.Refresh();
-        if (Quests.Visible) Quests.Refresh();
+        Kahya.Yenile();
+        Quests.Yenile();
         // Teslime hazır görev varsa Menü butonunda nokta.
         UpdateMenuDot();
         if (_gameMenu.Visible) _gameMenu.Refresh();
@@ -156,11 +156,11 @@ public partial class HudScreen
             _pencereDurumu = d;
             RefreshPanels();
         }
-        else if (Stats.Visible) Stats.Refresh();
+        else Stats.Yenile();
     }
 
     void RefreshPanels()
     {
-        foreach (var w in _windows) if (w.Visible) w.Refresh();
+        foreach (var w in _windows) w.Yenile();
     }
 }

@@ -27,7 +27,20 @@ public partial class DevAutomation
         int sayac = -1, olum = 0, iksir = 0, seviye = client.Me.Level, siradaki = 0;
         bool olu = false;
         ulong kare0 = Engine.GetProcessFrames();
+        // Takılan kareler: 50 ms'yi aşanlar ve en uzunu.
+        int takilan = 0;
+        double enUzun = 0, onceki = Time.GetTicksUsec() / 1000.0;
+        GetTree().ProcessFrame += () =>
+        {
+            double t = Time.GetTicksUsec() / 1000.0, d = t - onceki;
+            onceki = t;
+            if (d > 50) { takilan++; GD.Print($"[OTO-TEST] uzun kare {d:0} ms"); }
+            enUzun = Mathf.Max(enUzun, d);
+        };
         void Yaz(string s) => GD.Print($"[OTO-TEST] {Saat() - t0,5:0} sn  {(Engine.GetProcessFrames() - kare0) / Mathf.Max(1, Saat() - t0):0} fps  sv {client.Me.Level}  {s}");
+        // Bağlantı durumu değişince yazılır (kopma, oyuna dönüş, giriş ekranı).
+        var durum = client.State;
+        GetTree().ProcessFrame += () => { if (client.State != durum) { Yaz($"bağlantı: {durum} → {client.State}"); durum = client.State; } };
 
         // --bolum=N: önce geçitle o haritaya geç, oradaki bölümü oyna (GM karakteriyle hızlı bakış).
         int bolum = 0;
@@ -201,6 +214,6 @@ public partial class DevAutomation
                 hud.GorevGit.EmitSignal(BaseButton.SignalName.Pressed);
             }
         }
-        Yaz($"süre doldu; görev {gorev}, ölüm {olum}, içilen can iksiri {iksir}, Gold {client.Me.Gold}");
+        Yaz($"süre doldu; görev {gorev}, ölüm {olum}, içilen can iksiri {iksir}, Gold {client.Me.Gold}, bağlantı {client.State}, takılan kare {takilan}, en uzunu {enUzun:0} ms");
     }
 }
