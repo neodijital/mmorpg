@@ -4359,6 +4359,7 @@ type SkillUsed struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	SkillId       string                 `protobuf:"bytes,1,opt,name=skill_id,json=skillId,proto3" json:"skill_id,omitempty"`
 	CooldownMs    int32                  `protobuf:"varint,2,opt,name=cooldown_ms,json=cooldownMs,proto3" json:"cooldown_ms,omitempty"`
+	Combo         bool                   `protobuf:"varint,3,opt,name=combo,proto3" json:"combo,omitempty"` // skill yeni basılmadı: combo adımı kilidi kısalttı, cooldown_ms kilidin kalanı. İstemci 0.244.0+
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4405,6 +4406,13 @@ func (x *SkillUsed) GetCooldownMs() int32 {
 		return x.CooldownMs
 	}
 	return 0
+}
+
+func (x *SkillUsed) GetCombo() bool {
+	if x != nil {
+		return x.Combo
+	}
+	return false
 }
 
 type ItemDef struct {
@@ -19671,11 +19679,12 @@ const file_game_proto_rawDesc = "" +
 	"\x04days\x18\x02 \x01(\x05R\x04days\x12\x0e\n" +
 	"\x02hp\x18\x03 \x01(\x05R\x02hp\x12\x14\n" +
 	"\x05armor\x18\x04 \x01(\x05R\x05armor\x12'\n" +
-	"\x0fattack_permille\x18\x05 \x01(\x05R\x0eattackPermilleJ\x04\b\x06\x10\a\"G\n" +
+	"\x0fattack_permille\x18\x05 \x01(\x05R\x0eattackPermilleJ\x04\b\x06\x10\a\"]\n" +
 	"\tSkillUsed\x12\x19\n" +
 	"\bskill_id\x18\x01 \x01(\tR\askillId\x12\x1f\n" +
 	"\vcooldown_ms\x18\x02 \x01(\x05R\n" +
-	"cooldownMs\"\xbc\a\n" +
+	"cooldownMs\x12\x14\n" +
+	"\x05combo\x18\x03 \x01(\bR\x05combo\"\xbc\a\n" +
 	"\aItemDef\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +

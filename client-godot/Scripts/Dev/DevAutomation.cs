@@ -335,6 +335,7 @@ public partial class DevAutomation : Node
             else if (a == "--kale-savasi") { await KaleTest(ui, client); return; }   // KaleTest.cs
             else if (a == "--klan") { await KlanTest(ui, client); return; }   // KlanTest.cs
             else if (a == "--akicilik") { await AkicilikTest(); return; }   // AkicilikTest.cs
+            else if (a == "--kombo") { await KomboTest(); return; }   // KomboTest.cs
             else if (a == "--atilma") { await AtilmaTest(); return; }   // AtilmaTest.cs
             else if (a == "--savas") { await SavasTest(client); return; }   // VurusTest.cs
             else if (a == "--harita-gecis") { await HaritaGecisTest(client); return; }   // HaritaGecisTest.cs
@@ -5302,7 +5303,13 @@ public partial class DevAutomation : Node
         Bak(v.VurusAni("guclu_darbe") == 0, "başka skill'in vuruş anı yok");
         await Wait(0.5);
         Bak(v.VurusAni("yarma") == 0, "vuruş anı geçince 0");
-        await Wait(1.5);
+        // Combo: adım klibin kalanını keser, yeni basış aynı klibi baştan başlatır.
+        v.KomboKes();
+        await Wait(0.1);
+        Bak(ap.CurrentAnimation != "skill/yarma", $"combo Yarma klibini kesti ({ap.CurrentAnimation})");
+        v.PlaySkill("yarma", true);
+        Bak(ap.CurrentAnimation == "skill/yarma" && v.VurusAni("yarma") > CharacterView.Saat, "combo'dan sonra Yarma baştan başladı");
+        await Wait(1.9);
 
         // 2) Savaş Narası (buff): eskiden sunucu olayı olmadığı için hiç oynamıyordu; haberle oynar.
         v.PlaySkill("savas_narasi");

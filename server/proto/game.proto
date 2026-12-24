@@ -557,6 +557,7 @@ message CostumeDef {
 message SkillUsed {
   string skill_id = 1;
   int32 cooldown_ms = 2;
+  bool combo = 3;  // skill yeni basılmadı: combo adımı kilidi kısalttı, cooldown_ms kilidin kalanı. İstemci 0.244.0+
 }
 
 // ---- Oyun verisi: sunucu girişte gönderir; isimler ve sayılar tek yerde (server/data) durur ----

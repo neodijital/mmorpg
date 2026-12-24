@@ -24,6 +24,15 @@ import (
 
 // ---------------- genel.yaml ----------------
 
+// Combo: vuruştan sonra atılan bir adımla animasyon kilidini kısaltma (genel.yaml → dovus.combo; game/combo.go).
+type Combo struct {
+	Acik    bool    `yaml:"acik"`
+	EnErken float64 `yaml:"en_erken"` // adım skill'den en erken kaç saniye sonra başlar
+	Adim    float64 `yaml:"adim"`     // en az kaç metre
+	Sure    float64 `yaml:"sure"`     // iki skill arası en az kaç saniye
+	Mana    float64 `yaml:"mana"`     // combo'dan sonraki ana skill'in mana katı
+}
+
 type Dovus struct {
 	AnaOzellikCarpani      float64 `yaml:"ana_ozellik_carpani"`
 	DayaniklilikZirhCarpan float64 `yaml:"dayaniklilik_zirh_carpani"`
@@ -43,6 +52,7 @@ type Dovus struct {
 	CanavarCeviklik        float64 `yaml:"canavar_ceviklik_seviye_basina"`
 	OrtakBekleme           float64 `yaml:"ortak_bekleme"`
 	TelafiSuresi           float64 `yaml:"telafi_suresi"`
+	Combo                  Combo   `yaml:"combo"`
 	MenzilPayi             float64 `yaml:"menzil_payi"`
 	OdulKime               string  `yaml:"odul_kime"`
 	// Büyü hasarı (kurgu 3.4): Saldırı × skill çarpanı × buyu_carpani × rastgele × direnc_olcegi / (direnc_olcegi + direnç).
@@ -2288,6 +2298,9 @@ func Load(dir string) (*Data, error) {
 	if g.Buff.ScSureDk <= 0 || g.Buff.SkillSureDk <= 0 || g.Buff.AtakOrani < 0 || g.Buff.Can < 0 || g.Buff.Defans < 0 ||
 		g.Buff.BozmaSureSn <= 0 {
 		bad("genel.yaml: buff: sc_sure_dk, skill_sure_dk ve bozma_sure_sn 0'dan büyük, atak_orani, can ve defans eksi olmamalı")
+	}
+	if c := g.Dovus.Combo; c.Acik && (c.EnErken < 0 || c.Adim <= 0 || c.Sure <= c.EnErken || c.Sure > g.Dovus.OrtakBekleme || c.Mana <= 0 || c.Mana > 1) {
+		bad("genel.yaml: dovus.combo: adim 0'dan büyük, sure en_erken ile ortak_bekleme arasında, mana 0-1 olmalı")
 	}
 	if g.Yay.Menzil <= 0 || g.Yay.SaldiriAraligi <= 0.2 || g.Yay.OkYaricapi < 0 {
 		bad("genel.yaml: yay: menzil 0'dan, saldiri_araligi 0.2'den büyük, ok_yaricapi eksi olmamalı")

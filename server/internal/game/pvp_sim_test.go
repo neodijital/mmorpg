@@ -28,9 +28,11 @@ import (
 // zayıflatmanın yerine geçer), PVP_SIM_SADECE: 1v1 ya da 4v4, PVP_SIM_BUFFSUZ_1V1=1: iki tarafı da buff'sız 1v1'ler de,
 // PVP_SIM_YOLLAR=1: 1'e 1'ler altı oyun tarzıyla (Hançer/Okçu Çevik, Şifa/Atak Sağlıkçı; botBuilds).
 
+// combo: botlar her skill'den sonra combo adımı atar (PVP_SIM_KOMBO=1 ya da tarz adı, ör. Okçu: A tarafı combo'lu, B combosuz, aynı tarz).
 type simSide struct {
 	classes []botBuild
 	buffed  bool
+	combo   bool
 }
 
 type simResult struct {
@@ -122,8 +124,13 @@ func runSim(t *testing.T, hasar, iyil float64, a, b simSide, limit time.Duration
 	var start time.Time
 	deadline := time.Now().Add(limit)
 	for time.Now().Before(deadline) {
-		time.Sleep(100 * time.Millisecond)
+		time.Sleep(simTik())
 		w.doTick()
+		if a.combo {
+			for _, p := range sides[0] {
+				botCombo(w, p)
+			}
+		}
 		now := time.Now()
 		if start.IsZero() {
 			for _, s := range sides {
@@ -201,6 +208,14 @@ func (l *lockedWriter) Write(p []byte) (int, error) {
 	return l.w.Write(p)
 }
 
+// simTik: dövüş döngüsünün adımı, PVP_SIM_TIK_MS (varsayılan 100). Kısa kilitleri ölçerken 25 kullan.
+func simTik() time.Duration {
+	if n, err := strconv.Atoi(os.Getenv("PVP_SIM_TIK_MS")); err == nil && n > 0 {
+		return time.Duration(n) * time.Millisecond
+	}
+	return 100 * time.Millisecond
+}
+
 func envFloats(name string, def float64) []float64 {
 	v := os.Getenv(name)
 	if v == "" {
@@ -247,25 +262,32 @@ func TestPvPSim(t *testing.T) {
 		for r := 0; r < rep; r++ {
 			if only != "1v1" {
 				jobs = append(jobs,
-					job{"4v4 buff'lı - buff'lı", k, simSide{all, true}, simSide{all, true}, 4 * time.Minute},
-					job{"4v4 buff'sız - buff'sız", k, simSide{all, false}, simSide{all, false}, 4 * time.Minute},
-					job{"4v4 buff'lı - buff'sız", k, simSide{all, true}, simSide{all, false}, 4 * time.Minute})
+					job{"4v4 buff'lı - buff'lı", k, simSide{classes: all, buffed: true}, simSide{classes: all, buffed: true}, 4 * time.Minute},
+					job{"4v4 buff'sız - buff'sız", k, simSide{classes: all, buffed: false}, simSide{classes: all, buffed: false}, 4 * time.Minute},
+					job{"4v4 buff'lı - buff'sız", k, simSide{classes: all, buffed: true}, simSide{classes: all, buffed: false}, 4 * time.Minute})
 			}
 			if only != "4v4" {
 				for i, ca := range ones {
 					for _, cb := range ones[i:] {
 						n := buildName(d, ca) + " - " + buildName(d, cb)
+						if v := os.Getenv("PVP_SIM_KOMBO"); v != "" { // aynı tarz: combo yapan - yapmayan
+							if ca == cb && (v == "1" || strings.Contains(buildName(d, ca), v)) {
+								jobs = append(jobs, job{"1v1 combo'lu - combosuz " + buildName(d, ca), k,
+									simSide{classes: []botBuild{ca}, buffed: true, combo: true}, simSide{classes: []botBuild{cb}, buffed: true}, 3 * time.Minute})
+							}
+							continue
+						}
 						one := func(c botBuild) []botBuild { return []botBuild{c} }
 						if os.Getenv("PVP_SIM_YALNIZ_BUFFLI") != "" { // yalnız iki tarafı da buff'lı 1'e 1'ler
-							jobs = append(jobs, job{"1v1 buff'lı " + n, k, simSide{one(ca), true}, simSide{one(cb), true}, 3 * time.Minute})
+							jobs = append(jobs, job{"1v1 buff'lı " + n, k, simSide{classes: one(ca), buffed: true}, simSide{classes: one(cb), buffed: true}, 3 * time.Minute})
 							continue
 						}
 						jobs = append(jobs,
-							job{"1v1 buff'lı " + n, k, simSide{one(ca), true}, simSide{one(cb), true}, 3 * time.Minute},
-							job{"1v1 A buff'lı " + n, k, simSide{one(ca), true}, simSide{one(cb), false}, 3 * time.Minute},
-							job{"1v1 B buff'lı " + n, k, simSide{one(ca), false}, simSide{one(cb), true}, 3 * time.Minute})
+							job{"1v1 buff'lı " + n, k, simSide{classes: one(ca), buffed: true}, simSide{classes: one(cb), buffed: true}, 3 * time.Minute},
+							job{"1v1 A buff'lı " + n, k, simSide{classes: one(ca), buffed: true}, simSide{classes: one(cb), buffed: false}, 3 * time.Minute},
+							job{"1v1 B buff'lı " + n, k, simSide{classes: one(ca), buffed: false}, simSide{classes: one(cb), buffed: true}, 3 * time.Minute})
 						if os.Getenv("PVP_SIM_BUFFSUZ_1V1") != "" {
-							jobs = append(jobs, job{"1v1 buff'sız " + n, k, simSide{one(ca), false}, simSide{one(cb), false}, 3 * time.Minute})
+							jobs = append(jobs, job{"1v1 buff'sız " + n, k, simSide{classes: one(ca), buffed: false}, simSide{classes: one(cb), buffed: false}, 3 * time.Minute})
 						}
 					}
 				}
