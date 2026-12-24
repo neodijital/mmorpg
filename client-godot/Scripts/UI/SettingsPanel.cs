@@ -80,7 +80,7 @@ public partial class SettingsPanel : Control
         for (int i = 2; i >= 0; i--)
         {
             int level = i;
-            var t = new MenuTile("ayarlar", GraphicsQuality.Names[i], new Vector2(0, 90), true) { Note = GraphicsQuality.Notes[i] };
+            var t = new MenuTile($"kalite{i + 1}", GraphicsQuality.Names[i], new Vector2(0, 90), true) { Note = GraphicsQuality.Notes[i] };
             t.Pressed += () =>
             {
                 GraphicsQuality.Set((GraphicsQuality.Level)level);

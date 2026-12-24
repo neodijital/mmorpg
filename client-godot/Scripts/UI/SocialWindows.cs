@@ -40,8 +40,8 @@ public partial class FriendsWindow : GameWindow
 
     public FriendsWindow() : base("Arkadaşlar", new Vector2(1500, 920))
     {
-        UiKit.Label(Body, "Yalnız kendi ırkından ve çevrimiçi oyunculara istek gönderebilirsin; kabul edince ikinizin listesine de yazılır. " +
-                          "Engellediğin oyuncu sana fısıltı, davet, takas isteği ve posta gönderemez.",
+        UiKit.Label(Body, "İstek yalnız kendi ırkından, çevrimiçi oyunculara gider. " +
+                          "Engellediğin oyuncu sana fısıltı, davet, takas ve posta yollayamaz.",
             UiTheme.FontSmall - 2, UiTheme.TextDim).AutowrapMode = TextServer.AutowrapMode.WordSmart;
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 12);

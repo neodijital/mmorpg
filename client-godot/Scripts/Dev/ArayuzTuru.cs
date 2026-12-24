@@ -98,6 +98,7 @@ public partial class DevAutomation
         await Bak("canta_kart", () => { h.Inventory.Open(); h.Inventory.SlotPressed(KiyasYuvasi(client)); }, h.Popup, () => { h.Popup.Visible = false; h.Inventory.Close(); });
         await Bak("karakter", h.Stats.Open, h.Stats);
         await Bak("gorev_harita", h.Quests.OpenMap, h.Quests);
+        await Bak("gorev_gunluk", h.Quests.OpenDaily, h.Quests);
         await Bak("pazar", h.OpenMarket, h.Market);
         await Bak("parti", h.Party.Open, h.Party);
         await Bak("klan", h.Clan.Request, h.Clan);
