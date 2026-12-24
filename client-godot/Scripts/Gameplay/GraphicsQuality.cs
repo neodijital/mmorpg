@@ -52,8 +52,10 @@ public static class GraphicsQuality
         public int GolgeYumusak;
         // Gölge parçaları arasında yumuşak geçiş (uzaklaşınca gölgenin keskinliği birden değişmesin)
         public bool GolgeGecis;
-        // Karakter ve yaratıkta kabartma, metal parlaması ve PvP kenar parlaklığı
+        // Çevrede kabartma ve metal parlaması, PvP kenar parlaklığı
         public bool MalzemeAyrinti;
+        // MalzemeAyrinti kapalıyken karakter, yaratık ve silahta kabartma ve metal yine açık, dokuları da keskinleştirilir
+        public bool KarakterAyrinti;
         // Süs görünme mesafesi (m): küçük süs, ağaç/büyük süs, yol kenarı süsü; kümeler küçük süsle aynı oranda.
         public float SusKucuk, SusAgac, SusKenar, KumeOran;
         // Ortam kümeleri: küçük eşyalar (gölgesizler) çizilsin mi, büyükler gölge düşürsün mü
@@ -96,19 +98,19 @@ public static class GraphicsQuality
             // belleğinde ucuz; yetişemeyen telefonu akıcılık koruması eski çözünürlüğe kadar indirir.
             Fps = 30, Olcek3D = 0.8f, Msaa = true, Debanding = false,
             Golge = false, GolgeParca = 2, GolgeMesafe = 45f, GolgeDokusu = 2048, GolgeYumusak = 0, GolgeGecis = false,
-            MalzemeAyrinti = false,
+            MalzemeAyrinti = false, KarakterAyrinti = true,
             SusKucuk = 100f, SusAgac = 220f, SusKenar = 85f, KumeOran = 0.5f,
             KumeKucukler = false, KumeGolge = false,
             YukseklikSisi = false, GunesParlama = false, HavaPerspektif = 0f,
             Huzme = 0f, ZeminNormal = false, Glow = 0f, Efekt = 0.5f, HavaParcacik = 30, YuruyusKatmani = 0,
             CimenSiklik = 2.5f, CimenMesafe = 14f, CimenYaprak = 8, CimenAyrinti = false,
-            Keskin = false, Aniso = 0, LodEsik = 3f,
+            Keskin = false, Aniso = 0, LodEsik = 2f,
         },
         new Profil   // Dengeli
         {
             Fps = 60, Olcek3D = 0.85f, Msaa = true, Debanding = true,
             Golge = true, GolgeParca = 2, GolgeMesafe = 45f, GolgeDokusu = 2048, GolgeYumusak = 1, GolgeGecis = false,
-            MalzemeAyrinti = true,
+            MalzemeAyrinti = true, KarakterAyrinti = true,
             SusKucuk = 160f, SusAgac = 280f, SusKenar = 136f, KumeOran = 0.8f,
             KumeKucukler = true, KumeGolge = false,
             YukseklikSisi = true, GunesParlama = false, HavaPerspektif = 0.6f,
@@ -120,7 +122,7 @@ public static class GraphicsQuality
         {
             Fps = 60, Olcek3D = 1f, Msaa = true, Debanding = true,
             Golge = true, GolgeParca = 4, GolgeMesafe = 60f, GolgeDokusu = 4096, GolgeYumusak = 2, GolgeGecis = true,
-            MalzemeAyrinti = true,
+            MalzemeAyrinti = true, KarakterAyrinti = true,
             SusKucuk = 200f, SusAgac = 320f, SusKenar = 170f, KumeOran = 1f,
             KumeKucukler = true, KumeGolge = true,
             YukseklikSisi = true, GunesParlama = true, HavaPerspektif = 0.6f,
@@ -360,7 +362,7 @@ void fragment() {
             1 => RenderingServer.ShadowQuality.SoftVeryLow,
             _ => RenderingServer.ShadowQuality.Hard,
         });
-        Stil.KaliteUygula(!p.MalzemeAyrinti);
+        Stil.KaliteUygula(p);
         IsikHuzmesi.KaliteUygula(p);
         StilOrtam.GlowUygula(p.Glow);
         StilOrtam.Instance?.SisKalitesi();

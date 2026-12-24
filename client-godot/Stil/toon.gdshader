@@ -23,7 +23,7 @@ void vertex() {
 }
 
 void fragment() {
-	vec4 t = texture(albedo_tex, UV) * albedo_color;
+	vec4 t = vec4(canli_doku(albedo_tex, UV), 1.0) * albedo_color;
 	vec3 c = t.rgb * mix(vec3(1.0), COLOR.rgb, vertex_renk);
 	c = stil_renk(c);
 	if (ton_guc > 0.0) {

@@ -15,7 +15,7 @@
 //   #define TOON_AYRINTI    normal + metal/pürüzlülük haritalı karakter ve zırh (toon_ayrinti.gdshader)
 
 global uniform float stil_doygunluk;     // 1: dokunun kendi doygunluğu
-global uniform float stil_kalite;        // 0: düşük grafik (ağır kısımlar kapalı), 1: açık
+global uniform float stil_kalite;        // 1: açık; 0,4: Düşük kademe (kabartma ve metal yalnız karakter, yaratık ve silahta, çevrede kapalı); 0: hepsi kapalı
 #ifdef TOON_RIM
 uniform float rim_guc = 0.0;
 uniform vec3 rim_renk : source_color = vec3(1.0);
@@ -54,6 +54,21 @@ vec3 canli_renk(vec3 c) {
 	float k = 1.0 / (1.0 + max(stil_luma(c) - 0.12, 0.0) * 2.0);
 #endif
 	return c * mix(1.0, k, TOON_CANLI);
+}
+
+// Kabartma ve metal bu yüzeyde açık mı.
+bool canli_ayrinti() {
+	return stil_kalite > 0.5 || (stil_kalite > 0.2 && TOON_CANLI > 0.5);
+}
+
+// Karakterin renk dokusu. Düşük kademede 3B görüntü küçük çizilir ve tam ekran keskinleştirme yoktur: zırhın işlemesi, dikişi
+// ve yüzü silikleşiyordu (Yavuz, 24.12.2026). Orada yalnız canlıların dokusu bulanık haliyle farkı kadar keskinleşir
+// (karakterin piksellerinde bir okuma fazla).
+vec3 canli_doku(sampler2D tex, vec2 uv) {
+	if (stil_kalite > 0.5 || stil_kalite < 0.2 || TOON_CANLI < 0.5) return texture(tex, uv).rgb;
+	vec3 c = texture(tex, uv, -0.5).rgb;
+	vec3 b = texture(tex, uv, 2.0).rgb;
+	return clamp(c + (c - b) * 0.45, c * 0.6, c * 1.5 + 0.02);
 }
 #endif
 
