@@ -186,6 +186,7 @@ public partial class DevAutomation : Node
             if (a == "--cark") { await WheelShowcase(); return; }
             if (a == "--halka") { await RingLineup(); return; }
             if (a == "--okunurluk") { await ReadabilityShowcase(); return; }
+            if (a == "--efekt-yuku") { await EfektYukuTest(); return; }   // EfektYukuTest.cs
             if (a == "--hareket") { await HareketTest(); return; }   // HareketTest.cs
             if (a == "--bekleme") { await BeklemeTest(); return; }   // BeklemeTest.cs
             if (a == "--karakter-isigi") { await KarakterIsigiTest(); return; }   // KarakterIsigiTest.cs
@@ -288,6 +289,7 @@ public partial class DevAutomation : Node
             else if (a == "--yol-oneri") { await YolOneriTest(ui, client); return; }   // YolOneriTest.cs
             else if (a == "--bastan-oyna") { await BastanOynaTest(ui, client, OS.GetCmdlineUserArgs()); return; }   // BastanOynaTest.cs
             else if (a == "--cop-olcumu") { await CopOlcumTest(ui, client); return; }   // CopOlcumTest.cs
+            else if (a == "--pencere-dokunus") { await PencereDokunusTest(ui, client); return; }   // PencereDokunusTest.cs
             else if (a == "--arayuz") { await ArayuzTuru(ui, client); return; }   // ArayuzTuru.cs
             else if (a == "--peri") { await PeriTest(ui, client); return; }
             else if (a == "--harita-gorevleri") { await MapQuestTest(ui, client); return; }

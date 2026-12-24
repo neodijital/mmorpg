@@ -149,6 +149,11 @@ public static partial class ElementFx
         readonly MeshInstance3D _mi;
         readonly ShaderMaterial _m;
         readonly float _en, _omur;
+        const int AzamiNokta = 24;
+        readonly ArrayMesh _ag = new();
+        readonly Vector3[] _kose = new Vector3[AzamiNokta * 2], _yon = new Vector3[AzamiNokta * 2];
+        readonly Vector2[] _uv = new Vector2[AzamiNokta * 2], _uv2 = new Vector2[AzamiNokta * 2];
+        readonly Godot.Collections.Array _dizi = new();
 
         public IzSeridi(FxOmur o, float en, float omur, Color c, bool ates = false, float lif = 1f)
         {
@@ -159,7 +164,8 @@ public static partial class ElementFx
             _m.SetShaderParameter("renk", new Vector3(l.R, l.G, l.B));
             _m.SetShaderParameter("ates", ates ? 1f : 0f);
             _m.SetShaderParameter("lif", lif);
-            _mi = Cisim(null, _m);
+            _dizi.Resize((int)Mesh.ArrayType.Max);
+            _mi = Cisim(_ag, _m);
             _mi.TopLevel = true;
             _mi.ExtraCullMargin = en;
             o.AddChild(_mi);
@@ -170,15 +176,29 @@ public static partial class ElementFx
         public void Guncelle(Vector3 yer, float t, bool bitti = false)
         {
             if (!bitti && (_nokta.Count == 0 || _nokta[0].yer.DistanceSquaredTo(yer) > 0.0025f)) _nokta.Insert(0, (yer, t));
-            while (_nokta.Count > 0 && (t - _nokta[^1].an > _omur || _nokta.Count > 24)) _nokta.RemoveAt(_nokta.Count - 1);
+            while (_nokta.Count > 0 && (t - _nokta[^1].an > _omur || _nokta.Count > AzamiNokta)) _nokta.RemoveAt(_nokta.Count - 1);
             _mi.Visible = _nokta.Count >= 2;
             if (!_mi.Visible) return;
-            var y = new Vector3[_nokta.Count];
-            for (int i = 0; i < y.Length; i++) y[i] = _nokta[i].yer;
-            var st = new SurfaceTool();
-            st.Begin(Mesh.PrimitiveType.Triangles);
-            Serit(st, y, _en, 1f, true);
-            _mi.Mesh = st.Commit();
+            // Her kare kurulur: SurfaceTool yerine doğrudan diziler (motorla konuşma nokta başına değil, bir kez).
+            int n = _nokta.Count;
+            for (int s = 0; s < AzamiNokta; s++)
+            {
+                int i = Math.Min(s, n - 1);   // kalan köşeler son noktada üst üste: diziler yeniden ayrılmaz
+                float a = (float)i / (n - 1);
+                var yon = (_nokta[Math.Min(i + 1, n - 1)].yer - _nokta[Math.Max(i - 1, 0)].yer).Normalized();
+                int k = s * 2;
+                _kose[k] = _kose[k + 1] = _nokta[i].yer;
+                _yon[k] = _yon[k + 1] = yon;
+                _uv[k] = new Vector2(0, a);
+                _uv[k + 1] = new Vector2(1, a);
+                _uv2[k] = _uv2[k + 1] = new Vector2(_en * (1f - 0.8f * a), 1f - a);
+            }
+            _dizi[(int)Mesh.ArrayType.Vertex] = _kose;
+            _dizi[(int)Mesh.ArrayType.Normal] = _yon;
+            _dizi[(int)Mesh.ArrayType.TexUV] = _uv;
+            _dizi[(int)Mesh.ArrayType.TexUV2] = _uv2;
+            _ag.ClearSurfaces();
+            _ag.AddSurfaceFromArrays(Mesh.PrimitiveType.TriangleStrip, _dizi);
             _m.SetShaderParameter("guc", 1f - 0.8f * Mathf.Clamp((t - _nokta[0].an) / _omur, 0f, 1f));
         }
     }

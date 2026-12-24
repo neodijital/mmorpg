@@ -57,6 +57,7 @@ public abstract partial class GameWindow : PanelContainer
     public override void _Notification(int what)
     {
         if (what != NotificationPredelete) return;
+        BekleyeniBirak();
         foreach (var u in _unsubscribe) u();
         _unsubscribe.Clear();
     }
@@ -122,6 +123,34 @@ public abstract partial class GameWindow : PanelContainer
     }
 
     public abstract void Refresh();
+
+    bool _yenileBekliyor;
+
+    /// Sunucudan haber gelince Refresh yerine bu çağrılır. Refresh çoğu pencerede düğmeleri silip baştan kurar; av sırasında
+    /// (çanta, görev sayacı) sık gelir. Parmak pencerenin üstündeyken yenileme parmak kalkana kadar bekler, basılan düğme çalışır.
+    public void Yenile()
+    {
+        if (!Visible || _yenileBekliyor) return;
+        if (!ParmakUstunde()) { Refresh(); return; }
+        _yenileBekliyor = true;
+        GetTree().ProcessFrame += ParmagiBekle;
+    }
+
+    bool ParmakUstunde() => IsInsideTree() && Input.IsMouseButtonPressed(MouseButton.Left) && GetGlobalRect().HasPoint(GetGlobalMousePosition());
+
+    void ParmagiBekle()
+    {
+        if (Visible && ParmakUstunde()) return;
+        BekleyeniBirak();
+        Refresh();
+    }
+
+    void BekleyeniBirak()
+    {
+        if (!_yenileBekliyor) return;
+        _yenileBekliyor = false;
+        ((SceneTree)Engine.GetMainLoop()).ProcessFrame -= ParmagiBekle;
+    }
 
     /// false dönerse pencere kapanmaz (ör. Demirci'de yükseltme animasyonu sürerken).
     protected virtual bool CanClose() => true;

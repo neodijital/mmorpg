@@ -80,7 +80,7 @@ public partial class WorldView : Node3D
         {
             if (_entities.TryGetValue(id, out var e))
             {
-                if (IsInstanceValid(e)) e.QueueFree();
+                if (IsInstanceValid(e)) e.Git();
                 _entities.Remove(id);
             }
         }
@@ -97,6 +97,7 @@ public partial class WorldView : Node3D
             AddChild(e);
             e.Init(info, myFaction, myId, u.Tick);
             _entities[info.EntityId] = e;
+            e.Belir();
         }
         foreach (var m in u.Moves)
         {

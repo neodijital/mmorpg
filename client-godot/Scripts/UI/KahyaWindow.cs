@@ -52,7 +52,7 @@ public partial class KahyaWindow : GameWindow
                 () => Client.ResetStats());
         }, UiTheme.AccentDark, UiTheme.FontSmall, 64);
         _statReset.MouseFilter = MouseFilterEnum.Pass;
-        Action<MountState> h = _ => Refresh(); // süreli binek/peri gelince son aktif an yazılsın
+        Action<MountState> h = _ => Yenile(); // süreli binek/peri gelince son aktif an yazılsın
         Listen(c => c.OnMountState += h, c => c.OnMountState -= h);
     }
 

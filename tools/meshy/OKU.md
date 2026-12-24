@@ -625,7 +625,10 @@ Doku klasöründe `*basecolor*`, `*normal*`, `*metallic*`, `*roughness*` adları
 python bas_bagla.py <zirh.glb> <cikti.glb> [--onizleme=x.jpg]     # modelin kendi çenesi, boynu, saçı başa bağlanır (başla birlikte gizlenir)
 python pelerin_yumusat.py <zirh.glb> <cikti.glb> [--astar=0.06]   # iki katlı pelerinin astarı dış yüzden çıkmaz
 python bacak_daralt.py <zirh.glb> <cikti.glb>                       # koşarken diz cübbeyi delmez
-python etek_yumusat.py <zirh.glb> <cikti.glb> [--tur=40]           # koşarken cübbenin etek ucu parçalanmaz
+python etek_yumusat.py <zirh.glb> <cikti.glb> [--tur=40] [--yay=0.08] [--baldir=0.5]   # koşarken cübbenin etek ucu parçalanmaz
+python astar_esle.py <zirh.glb> <cikti.glb> [--kip=etek|pelerin] [--kalin=] [--bosluk=]   # astar dış kumaşla birlikte hareket eder
+python astar_boya.py <zirh.glb> <cikti.glb> --merkez=x,y,z [--doku=renk.jpg]   # kumaşın önüne çıkan koyu astarı kumaş rengine boyar
+python metal_boya.py <zirh.glb> <cikti.glb> --orm=orm.jpg --doku=renk.jpg [--guc=0.8] [--kemik=...]   # metale kademe rengi (altın)
 python delik_yama.py <zirh.glb> <cikti.glb> --merkez=x,y,z --yon=x,y,z --doku=renk.jpg   # kumaştaki yuvarlak deliği kapatır
 ```
 
