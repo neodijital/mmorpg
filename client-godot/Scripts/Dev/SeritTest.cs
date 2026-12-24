@@ -69,7 +69,7 @@ public partial class DevAutomation
                 liste.Add(sk.Id);
             }
             foreach (var sk in GameDB.Onizleme.Skills) if (sk.Id.StartsWith("duello_")) liste.Add(sk.Id);
-            liste.Insert(0, "vurus"); liste.Add("darbe"); liste.Add("olum"); if (skiller?.Contains("seviye") == true) liste.Add("seviye");
+            liste.Insert(0, "vurus"); liste.Add("darbe"); liste.Add("olum"); if (skiller?.Contains("seviye") == true) liste.Add("seviye"); if (skiller?.Contains("ceset") == true) liste.Add("ceset");
             foreach (var hedefKod in hedefler.Split(','))
             foreach (var kod in liste)
             {
@@ -127,6 +127,7 @@ public partial class DevAutomation
                 float hx = ox + (hedefVar && !dost ? d : dost && hedefVar ? 3f : 0f);
                 if (kod == "olum") u.Hps.Add(new EntityHp { EntityId = ben, Hp = 0, MaxHp = 1000, Dead = true });
                 else if (kod == "seviye") { var e = Kisi(ben, ox, oz, 90); e.Level = 61; u.Spawns.Add(e); }
+                else if (kod == "ceset") u.Hps.Add(new EntityHp { EntityId = o, Hp = 0, MaxHp = 1000, Dead = true });
                 else if (kod == "darbe") u.Combat.Add(new CombatEvent { AttackerId = o, TargetId = ben, Amount = 120, Kind = CombatKind.Hit });
                 else
                 {
@@ -149,8 +150,22 @@ public partial class DevAutomation
                 Image sayfa = null;
                 int k = 0, sut = 4;
                 int kare = 0;
+                bool gitti = false;
                 while (k < anlar.Length)
                 {
+                    if (kod == "ceset" && !gitti && saat - bas >= 1.5)   // sunucu cesedi kaldırır, 1,5 sn sonra yenisi doğar
+                    {
+                        gitti = true;
+                        var c = new WorldUpdate { Tick = tick++ };
+                        c.Despawns.Add(o);
+                        dunya.DevGuncelle(c);
+                    }
+                    if (kod == "ceset" && gitti && saat - bas >= 3.0 && !dunya.TryGet(o, out _))
+                    {
+                        var c = new WorldUpdate { Tick = tick++ };
+                        c.Spawns.Add(new EntityInfo { EntityId = o, Kind = 3, Name = "", TypeId = hedefKod, Level = 40, Position = V(ox + d, oz), Yaw = 270, Hp = 1000, MaxHp = 1000 });
+                        dunya.DevGuncelle(c);
+                    }
                     // Koşarken: 10 Hz konum paketleri (4,75 m/sn), kamera yanında gider.
                     if (kos && kare++ % 6 == 0)
                     {
@@ -174,7 +189,7 @@ public partial class DevAutomation
                     }
                     await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
                 }
-                string dosya = $"{_out}/{(kod == "darbe" && hedefKod != "ork_savascisi" ? hedefKod.Replace('_', '-') : sinif)}_{(irk == Faction.Second ? "elf" : "insan")}_{kod}_{kamera}.jpg";
+                string dosya = $"{_out}/{(kod is "darbe" or "ceset" && hedefKod != "ork_savascisi" ? hedefKod.Replace('_', '-') : sinif)}_{(irk == Faction.Second ? "elf" : "insan")}_{kod}_{kamera}.jpg";
                 sayfa.SaveJpg(dosya, 0.88f);
                 GD.Print($"[OTO-TEST] şerit {sinif}/{kod}: vuruş anı {(vurus > 0 ? vurus - bas : 0):0.00} sn, klip {sk?.Anim} → {dosya}");
                 u = new WorldUpdate { Tick = tick++ };
