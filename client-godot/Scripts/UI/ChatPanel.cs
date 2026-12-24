@@ -223,7 +223,7 @@ public partial class ChatPanel : VBoxContainer
             return;
         }
         var my = Client.World?.Character?.Faction ?? Faction.None;
-        string Who(string name, Faction f) => $"[color=#{UiKit.Hex(Irk.AdRengi(f, my))}]{UiKit.EscapeBb(name)}[/color]";
+        string Who(string name, Faction f) => $"[color=#{UiKit.Hex(Irk.AdRengi(f, my).Lightened(0.25f))}]{UiKit.EscapeBb(name)}[/color]";
         string myName = Client.World?.Character?.Name ?? "";
         bool me = k.Killer == myName || k.Victim == myName;
         string line = $"{Who(k.Killer, k.KillerFaction)} yendi: {Who(k.Victim, k.VictimFaction)}" + (k.HasPos ? $" ({k.X}, {k.Z})" : "");

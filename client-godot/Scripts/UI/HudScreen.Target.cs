@@ -97,6 +97,7 @@ public partial class HudScreen
         var pc = PlayerCombat.Instance;
         var t = pc?.Target;
         _target.Visible = t != null && pc.Aiming == null;
+        HedefYeri();
         uint tid = pc?.TargetId ?? 0;
         bool newTarget = tid != _lastTargetId;
         _lastTargetId = tid;
@@ -116,13 +117,15 @@ public partial class HudScreen
                 _targetName.AddThemeColorOverride("font_color", renk);
                 _targetNot.Text = not;
                 _targetNot.Visible = not != "";
+                BossKutusu(boss);
             }
             // Oyuncunun canı sayıyla yazılmaz: sadece çubuğun doluluğu (canavarda sayı kalır).
             if (newTarget || t.Hp != _shownTargetHp || t.MaxHp != _shownTargetMaxHp)
             {
                 _shownTargetHp = t.Hp; _shownTargetMaxHp = t.MaxHp;
                 bool sayi = t.MaxHp > 0 && t.Kind != EntityKind.Player;
-                _targetHp.Set(t.MaxHp > 0 ? (float)t.Hp / t.MaxHp : 0, sayi ? $"{t.Hp} / {t.MaxHp}" : "");
+                _targetHp.Set(t.MaxHp > 0 ? (float)t.Hp / t.MaxHp : 0, !sayi ? "" : _bossKutusu ?
+                    $"{UiKit.Sayi(t.Hp)} / {UiKit.Sayi(t.MaxHp)}   %{(t.Hp > 0 ? Mathf.Max(1, (int)(100f * t.Hp / t.MaxHp)) : 0)}" : $"{t.Hp} / {t.MaxHp}");
             }
             if (newTarget) _targetHp.Snap();
             _targetCc.Set(t.Effects, t.Sureler);
@@ -134,7 +137,7 @@ public partial class HudScreen
         _tradeBtn.Visible = t != null && t.Kind == EntityKind.Player && t.EntityId != Client.MyEntityId && !Kiralik(t) && !Client.InTrade && !Client.InDuel && !Client.InCastle;
         _modeSwitch.Visible = !Client.InDuel; // maçta yuva modu yok: bar turnuvanın ortak skill'leri
         // "Partiye davet" görünüyorsa Takas onun altına iner.
-        float ty = _partyInviteBtn.Visible ? 248 : 176;
+        float ty = (_partyInviteBtn.Visible ? 248 : 176) + _hedefKayma;
         _tradeBtn.OffsetTop = ty; _tradeBtn.OffsetBottom = ty + 64;
         _clanInviteBtn.Visible = CanClanInvite(t) && !Client.InDuel && !Client.InCastle;
         float cy = ty + (_tradeBtn.Visible ? 72 : 0);
@@ -180,6 +183,25 @@ public partial class HudScreen
         }
     }
 
+    bool _bossKutusu;
+
+    /// Boss seçiliyken hedef kutusu altın çerçeveli, can çubuğu kalın olur (sıradan canavardan bir bakışta ayrılsın).
+    void BossKutusu(bool boss)
+    {
+        if (boss == _bossKutusu) return;
+        _bossKutusu = boss;
+        StyleBox kutu = HudArt.PanelBox(12, 0.74f);
+        if (boss)
+        {
+            var k = HudArt.DuzKutu(12, 0.9f, 14);
+            k.BorderColor = HudArt.Gold;
+            k.SetBorderWidthAll(4);
+            kutu = k;
+        }
+        _target.AddThemeStyleboxOverride("panel", kutu);
+        _targetHp.CustomMinimumSize = new Vector2(0, boss ? 46 : 36);
+    }
+
     /// Canavarın adının rengi, bana göre seviye farkından (fark = canavar - ben): kırmızı çok güçlü, turuncu güçlü,
     /// sarı denk, yeşil kolay, gri artık kazandırmaz. Alt sınırlar nadir eşya kuralıyla aynı (genel.yaml
     /// nadir_seviye_farki 5, sonra her seviyede %20 azalır); bosslara o kural uygulanmaz.
@@ -187,8 +209,8 @@ public partial class HudScreen
     {
         if (fark >= 5) return (new Color(1f, 0.38f, 0.32f), "");
         if (fark >= 2) return (new Color(1f, 0.66f, 0.32f), "");
+        if (boss) return (new Color(1f, 0.74f, 0.32f), "");   // boss kolay olmaz: seviyesi düşük kalsa da yeşil yazılmaz
         if (fark > -5) return (new Color(1f, 0.90f, 0.55f), "");
-        if (boss) return (new Color(0.62f, 0.90f, 0.55f), "");
         return fark > -9 ? (new Color(0.62f, 0.90f, 0.55f), "Seviyesi düşük: XP ve nadir eşya az")
             : (new Color(0.68f, 0.70f, 0.74f), "Seviyesi çok düşük: nadir eşya düşmez, XP çok az");
     }

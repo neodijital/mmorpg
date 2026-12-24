@@ -2847,6 +2847,11 @@ public partial class DevAutomation : Node
         client.SendChat(ChatChannel.ChatLocal, "Toplanın, düşman geliyor!");
         await Wait(4.0);
         await Shot("pvp_arayuz_00_botlar");
+        // Botlar donsun: karşı ırk birbirini yenip dağılmadan hedef seçilebilsin.
+        client.SendChat(ChatChannel.ChatLocal, "/bot");
+        await Wait(1.5);
+        client.SendChat(ChatChannel.ChatLocal, "/bot dur");
+        await Wait(1.5);
 
         // Düşmana saldır, skill kullan: dövüş kaydı dolsun; botlar birbirini yensin: sohbete öldürme satırları düşsün.
         var skills = GameDB.SkillsOf(client.World.Character.Class);
@@ -2861,7 +2866,8 @@ public partial class DevAutomation : Node
             if ((client.Me?.Hp ?? 1) < (client.Me?.MaxHp ?? 1) / 3) pc.DrinkPotion(true);
             if (client.Me?.Dead ?? false) client.Revive();
             await Wait(0.8);
-            if (shots == 0 && Time.GetTicksMsec() / 1000.0 > end - 25) { await Shot("pvp_arayuz_01_dovus"); shots++; }
+            // Karşı ırktan hedef seçiliyken iki kare: vuruşurken hedef kutusu, dövüş kaydı ve bekleme süreleri görünsün.
+            if (shots < 2 && pc.Target is { Kind: EntityKind.Player, Dead: false }) { await Shot("pvp_arayuz_01_dovus"); shots++; }
         }
         // Seçili düşman: kutuda ve başının üstünde can sadece çubuk.
         var t = Nearest(EntityKind.Player, e => e.Faction != my && !e.Dead);
