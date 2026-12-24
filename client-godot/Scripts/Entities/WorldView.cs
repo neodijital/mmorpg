@@ -36,7 +36,11 @@ public partial class WorldView : Node3D
         foreach (var e in _entities.Values) if (IsInstanceValid(e)) e.PartiGuncelle();
     }
 
-    public override void _Process(double delta) => YaratikYeri.Guncelle(delta, _entities.Values);
+    public override void _Process(double delta)
+    {
+        YaratikYeri.Guncelle(delta, _entities.Values);
+        SeyrekKlip.Guncelle(delta, GetViewport().GetCamera3D());
+    }
 
     public override void _ExitTree()
     {
@@ -105,6 +109,18 @@ public partial class WorldView : Node3D
             {
                 e.SetTarget(m.Position.X, m.Position.Z, m.Yaw, m.Moving, u.Tick);
                 e.SetMount(m.Mount);
+            }
+        }
+        // Yaya olanların hareketi sıkışık gelir (game.proto → PackedMoves).
+        if (u.PackedMoves is { } pm)
+        {
+            int n = Mathf.Min(Mathf.Min(pm.EntityIds.Count, pm.Yaws.Count), Mathf.Min(pm.Xs.Count, pm.Zs.Count));
+            for (int i = 0; i < n; i++)
+            {
+                if (!_entities.TryGetValue(pm.EntityIds[i], out var e) || !IsInstanceValid(e)) continue;
+                uint yon = pm.Yaws[i];
+                e.SetTarget(pm.Xs[i] / 100f, pm.Zs[i] / 100f, (yon >> 1) * (360f / 1024f), (yon & 1) != 0, u.Tick);
+                e.SetMount("");
             }
         }
         // Başlayan skill'ler önce: klip başlar, vuruş anı bilinir; aynı tick'teki vuruşun yazısı ve efekti o ana ertelenir.

@@ -295,6 +295,7 @@ public partial class DevAutomation : Node
             else if (a == "--npc-turu") { await NpcTuru(ui, client); return; }   // ArayuzTuru.cs
             else if (a == "--yol-oneri") { await YolOneriTest(ui, client); return; }   // YolOneriTest.cs
             else if (a == "--bastan-oyna") { await BastanOynaTest(ui, client, OS.GetCmdlineUserArgs()); return; }   // BastanOynaTest.cs
+            else if (a == "--kalabalik-sehir") { await KalabalikSehirTest(ui); return; }   // KalabalikSehirTest.cs
             else if (a == "--cop-olcumu") { await CopOlcumTest(ui, client); return; }   // CopOlcumTest.cs
             else if (a == "--pencere-dokunus") { await PencereDokunusTest(ui, client); return; }   // PencereDokunusTest.cs
             else if (a == "--rastgele-dokunus") { await RastgeleDokunusTest(ui, client); return; }   // RastgeleDokunusTest.cs

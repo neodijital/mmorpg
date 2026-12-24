@@ -655,7 +655,8 @@ python kabartma_toplu.py esle.json gecici/ [--sadece=model1,model2] [--is=2]    
   kaynak, oyun modelinin kendisidir. Kaynağın UV'si oyun modelininkiyle aynı olmalı.
 - `--notr`: 1 plaka metali, 0 kumaş/deri. Bellek için milyon üçgenli elf gövdelerini `--is=1` ile çalıştır (15 GB).
 - ORM: R = AO, G = pürüzlülük, B = metal. `toon_ayrinti.gdshader` (giyim, gövde) ve `silah.gdshader` Orta/Yüksek'te okur.
-- `.import`: VRAM sıkıştırmalı + mipmap; normal haritasında `process/size_limit` zırh ve gövdede 512, silahta 256.
+- `.import`: VRAM sıkıştırmalı + mipmap; normal haritasında `process/size_limit` zırh ve gövdede 512, silahta 256. Kask, eldiven ve çizmenin renk dokusu ile
+  dekorun (`Doga/`) normal haritası da 512.
   1024/512 ile yakın çekimde fark görülmedi, APK'da ~60 MB ham doku kazandırdı. Yeni modelde aynısını elle ver.
 
 ### Ağaçların dibi ve çam gövdesi (`agac_dip.py`, `cam_govde.py`, 0.222.0)

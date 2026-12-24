@@ -1225,8 +1225,10 @@ func (w *World) doTick() {
 				}
 				if e.dirty {
 					ensure()
-					upd.Moves = append(upd.Moves, &pb.EntityMove{
-						EntityId: e.ID, Position: &pb.Vec2{X: e.X, Z: e.Z}, Yaw: e.Yaw, Moving: e.Moving, Mount: e.Mount})
+					if p.clientVer < packedMovesMinClient || !packMove(upd, e) {
+						upd.Moves = append(upd.Moves, &pb.EntityMove{
+							EntityId: e.ID, Position: &pb.Vec2{X: e.X, Z: e.Z}, Yaw: e.Yaw, Moving: e.Moving, Mount: e.Mount})
+					}
 				}
 				if e.hpDirty {
 					ensure()

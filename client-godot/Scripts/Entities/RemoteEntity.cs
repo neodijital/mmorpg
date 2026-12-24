@@ -132,6 +132,7 @@ public partial class RemoteEntity : Node3D
 
     VisibleOnScreenNotifier3D _ekran;
     bool _ekranDisi;
+    public bool Ekranda => !_ekranDisi;
 
     /// Görünüş düğümlerinin (model, animasyon) kare işlemesini aç/kapat.
     void GorunusIsle(bool acik)
