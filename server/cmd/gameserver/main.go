@@ -113,6 +113,7 @@ func main() {
 	}
 	world.LoadMail(mails, maxMail)
 	world.SetCharLookup(st.LookupChar)
+	world.SetModStore(st)
 	briefs, err := st.SellerBriefs(ctx, world.SellerIDs())
 	if err != nil {
 		app.Fatal(log, "pazar tezgâhları okunamadı", err)

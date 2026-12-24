@@ -72,6 +72,10 @@ type MarketOp struct {
 	ClanMemberSaves   []ClanMemberRow
 	ClanMemberDeletes []int64
 	ClanDeletes       []int64
+	// Şikâyet, destek ve cezalar (report.go).
+	Reports      []Report
+	ReportCloses []ReportClose
+	Sanctions    []Sanction
 }
 
 // WorldKV: world_state tablosunda bir anahtar ve JSON değeri.
@@ -181,6 +185,9 @@ func (s *Store) ApplyMarketOp(ctx context.Context, op *MarketOp) error {
 			}
 		}
 		if err := applySocial(ctx, tx, op); err != nil {
+			return err
+		}
+		if err := applyModeration(ctx, tx, op); err != nil {
 			return err
 		}
 		return applyClanOp(ctx, tx, op)

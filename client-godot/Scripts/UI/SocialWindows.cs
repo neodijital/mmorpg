@@ -41,7 +41,7 @@ public partial class FriendsWindow : GameWindow
     public FriendsWindow() : base("Arkadaşlar", new Vector2(1500, 920))
     {
         UiKit.Label(Body, "İstek yalnız kendi ırkından, çevrimiçi oyunculara gider. " +
-                          "Engellediğin oyuncu sana fısıltı, davet, takas ve posta yollayamaz.",
+                          "Engellediğin oyuncunun yazdıklarını görmezsin; sana davet, takas ve posta yollayamaz.",
             UiTheme.FontSmall - 2, UiTheme.TextDim).AutowrapMode = TextServer.AutowrapMode.WordSmart;
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 12);
@@ -53,6 +53,8 @@ public partial class FriendsWindow : GameWindow
         add.CustomMinimumSize = new Vector2(300, 84);
         var blk = UiKit.Button(row, "Engelle", BlockByName, UiTheme.Danger, UiTheme.FontNormal, 84);
         blk.CustomMinimumSize = new Vector2(200, 84);
+        var sik = UiKit.Button(row, "Şikâyet", ReportByName, UiTheme.Button, UiTheme.FontNormal, 84);
+        sik.CustomMinimumSize = new Vector2(200, 84);
 
         var tabs = new HBoxContainer();
         tabs.AddThemeConstantOverride("separation", 12);
@@ -90,6 +92,13 @@ public partial class FriendsWindow : GameWindow
         _name.Text = "";
     }
 
+    void ReportByName()
+    {
+        string n = (_name.Text ?? "").Trim();
+        if (n.Length == 0) GameUI.Instance?.Toast("Şikâyet etmek istediğin oyuncunun adını yaz");
+        else HudScreen.SikayetEt(n);
+    }
+
     void BlockByName()
     {
         string n = (_name.Text ?? "").Trim();
@@ -98,7 +107,7 @@ public partial class FriendsWindow : GameWindow
             GameUI.Instance?.Toast("Engellemek istediğin oyuncunun adını yaz");
             return;
         }
-        GameUI.Instance?.ShowConfirm("Engelle", $"{n} engellensin mi? Sana fısıltı, davet ve posta gönderemez; arkadaşsanız listeden çıkar.",
+        GameUI.Instance?.ShowConfirm("Engelle", $"{n} engellensin mi? Yazdıklarını görmezsin; sana davet ve posta gönderemez. Arkadaşsanız listeden çıkar.",
             "Engelle", () => { Client.Block(n); _name.Text = ""; }, tehlikeli: true);
     }
 

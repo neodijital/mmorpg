@@ -11,6 +11,7 @@ import (
 	"mmo/internal/gamedata"
 	"mmo/internal/pb"
 	"mmo/internal/store"
+	"mmo/internal/suzgec"
 )
 
 // Posta (genel.yaml → posta). Kurallar:
@@ -146,6 +147,10 @@ func (w *World) checkMail(p *Player, req *pb.MailSendRequest) string {
 	guven := w.tradeCfg().Guven
 	attach := req.Gold > 0 || len(req.Items) > 0
 	switch {
+	case p.muteText(time.Now()) != "":
+		return p.muteText(time.Now())
+	case suzgec.Reklam(req.Subject + " " + req.Body):
+		return "Postada site adresi, davet bağlantısı ve telefon numarası paylaşılamaz."
 	case strings.TrimSpace(req.To) == "":
 		return "Alıcının adını yaz."
 	case strings.EqualFold(strings.TrimSpace(req.To), p.Name):

@@ -18,6 +18,7 @@ import (
 	"mmo/internal/pb"
 	"mmo/internal/session"
 	"mmo/internal/store"
+	"mmo/internal/suzgec"
 )
 
 const (
@@ -98,6 +99,10 @@ type Player struct {
 	// moveSpare: ağ takılması için biriken yürüme payı (metre, bkz. moveAllowed).
 	moveSpare float32
 	lastChat  time.Time
+	// Sohbet ve ceza (report.go)
+	lastPublic   string // herkese açık kanala yazdığı son satır (tekrar sınırı)
+	lastPublicAt time.Time
+	standing     store.Standing // hesabın süren cezası
 	// clientVer: istemcinin protokol sürümü; geçitler 2 ve üstünü ister (eski istemci başka haritada yürüyemez).
 	clientVer    int32
 	appCode      int32     // uygulamanın sürüm kodu (surum.go)
@@ -206,6 +211,7 @@ type evJoin struct {
 	bank       []byte // hesabın ortak bankası (JSON; nil ise hiç kullanılmamış)
 	friends    []store.FriendRow
 	blocks     []store.BlockRow
+	standing   store.Standing
 	appCode    int32 // uygulamanın sürüm kodu (surum.go)
 	clientVer  int32 // istemcinin protokol sürümü (Settings.ClientVersion)
 	reply      chan joinResult
@@ -306,7 +312,12 @@ type World struct {
 	mail          map[int64][]*store.Mail       // alıcı karakter → posta kutusu (mail.go)
 	nextMailID    int64
 	charLookup    func(ctx context.Context, name string, asker int64) (*store.CharBrief, error)
-	lookupSync    bool // test: charLookup'ı arka plana atmadan hemen çağır
+	mod           ModStore                 // şikâyet ve ceza kayıtları (report.go); testte nil olabilir
+	chatLog       map[int64][]chatLine     // karakter → son sohbet satırları (şikâyet kanıtı)
+	reportLog     map[int64][]time.Time    // hesap → son bir saatteki bildirimleri
+	reported      map[reportKey]time.Time  // aynı şikâyetin tekrarı
+	standings     map[int64]store.Standing // bu oturumda verilen cezalar (veritabanından yeni)
+	lookupSync    bool                     // test: charLookup'ı arka plana atmadan hemen çağır
 
 	market        map[int64]*store.Listing
 	nextListingID int64
@@ -369,6 +380,10 @@ func NewWorld(cfg WorldConfig, saver *Saver, stats *Stats, log *slog.Logger) *Wo
 		trades:        make(map[int64]*Trade),
 		tradeInvites:  make(map[int64]tradeInvite),
 		friendInvites: make(map[int64]map[int64]time.Time),
+		chatLog:       make(map[int64][]chatLine),
+		reportLog:     make(map[int64][]time.Time),
+		reported:      make(map[reportKey]time.Time),
+		standings:     make(map[int64]store.Standing),
 		mail:          make(map[int64][]*store.Mail),
 		market:        make(map[int64]*store.Listing),
 		stalls:        make(map[int64]*Stall),
@@ -519,6 +534,13 @@ func enterResp(r pb.ResultCode) *pb.Envelope {
 }
 
 func (w *World) join(e evJoin) joinResult {
+	st, ok := w.standings[e.ticket.AccountID]
+	if !ok {
+		st = e.standing
+	}
+	if time.Now().Before(st.BannedUntil) {
+		return joinResult{resp: enterResp(pb.ResultCode_ERR_ACCOUNT_BANNED)}
+	}
 	// Aynı hesap zaten oyunda mı? (ör. uygulama kapanıp yeniden açıldı)
 	if old := w.byAccount[e.ticket.AccountID]; old != nil {
 		if old.char.ID == e.char.ID {
@@ -572,6 +594,10 @@ func (w *World) join(e evJoin) joinResult {
 		playMark:  time.Now(),
 		cooldowns: make(map[string]time.Time),
 		gm:        w.isGMName(ch.Name),
+	}
+	p.standing = e.standing
+	if s, ok := w.standings[ch.AccountID]; ok {
+		p.standing = s
 	}
 	w.loadCombatState(p, ch)
 	p.loadSocial(e.friends, e.blocks)
@@ -872,6 +898,8 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 		w.handleFriendInviteReply(p, m.FriendInviteReply)
 	case *pb.Envelope_FriendRemoveReq:
 		w.handleFriendRemove(p, m.FriendRemoveReq)
+	case *pb.Envelope_ReportReq:
+		w.handleReport(p, m.ReportReq)
 	case *pb.Envelope_BlockReq:
 		w.handleBlock(p, m.BlockReq)
 	case *pb.Envelope_MailListReq:
@@ -1058,6 +1086,19 @@ func (w *World) handleChat(p *Player, req *pb.ChatSend) {
 		w.handleTradeRequest(p, &pb.TradeRequest{TargetName: name})
 		return
 	}
+	if why := w.checkChat(p, req.Channel, text, now); why != "" {
+		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, why)
+		return
+	}
+	var to int64
+	if t := w.byName[strings.ToLower(req.TargetName)]; t != nil && req.Channel == pb.ChatChannel_CHAT_WHISPER {
+		to = t.char.ID
+	}
+	w.logChat(p, req.Channel, to, text, now) // kanıt süzülmeden saklanır
+	if publicChannel(req.Channel) {
+		p.lastPublic, p.lastPublicAt = text, now
+		text = suzgec.Yildizla(text)
+	}
 	w.stats.Chats.Add(1)
 	msg := &pb.Envelope{Payload: &pb.Envelope_ChatMsg{ChatMsg: &pb.ChatMessage{
 		Channel: req.Channel, FromName: p.Name, FromEntityId: p.ID, Text: text}}}
@@ -1066,7 +1107,7 @@ func (w *World) handleChat(p *Player, req *pb.ChatSend) {
 	case pb.ChatChannel_CHAT_LOCAL:
 		w.grid.ForEachNear(p.inst, p.X, p.Z, viewRadiusCells, func(e *Entity) {
 			if e.Kind == KindPlayer {
-				if op := w.players[e.ID]; op != nil && op.conn != nil {
+				if op := w.players[e.ID]; op != nil && op.conn != nil && !blockedBy(op, p) {
 					op.conn.Send(msg)
 				}
 			}
@@ -1076,10 +1117,10 @@ func (w *World) handleChat(p *Player, req *pb.ChatSend) {
 			w.sendSystem(p, fmt.Sprintf("Pazar sohbeti yalnız pazarın olduğu haritada (%s) yazılır ve okunur.", w.marketMap().Ad))
 			return
 		}
-		w.sendTrade(msg)
+		w.sendTrade(msg, p)
 	case pb.ChatChannel_CHAT_GLOBAL:
 		for _, op := range w.players {
-			if op.conn != nil {
+			if op.conn != nil && !blockedBy(op, p) {
 				op.conn.Send(msg)
 			}
 		}
@@ -1137,6 +1178,8 @@ func (w *World) doTick() {
 		w.expireMail(now)
 		w.updateDay(now)
 		w.rollPvPWeek(now)
+		w.sweepChatLog(now)
+		w.sweepReports(now)
 		for _, p := range w.players {
 			w.expireTimed(p, now)
 			w.expireCostumes(p, now)

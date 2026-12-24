@@ -55,7 +55,7 @@ public partial class ChatPanel : VBoxContainer
     PanelContainer _logPanel;
     RichTextLabel _log;
     LineEdit _input, _target;
-    Button _channelBtn, _toggleBtn;
+    Button _channelBtn, _toggleBtn, _reportBtn;
 
     GameClient Client => NetworkManager.Instance.Client;
 
@@ -94,6 +94,14 @@ public partial class ChatPanel : VBoxContainer
         _channelBtn.CustomMinimumSize = new Vector2(108, RowH);
         _target = UiKit.Input(row, "kime?", 16, false, ChatFont, RowH);
         _target.CustomMinimumSize = new Vector2(130, RowH);
+        // Fısıltı kanalında: adı yazan kişiyi şikâyet et ya da engelle (sohbette bir ada dokununca buraya gelinir).
+        _reportBtn = UiKit.Button(row, "!", () =>
+        {
+            string ad = (_target.Text ?? "").Trim();
+            if (ad.Length > 0) HudScreen.SikayetEt(ad);
+            else AddSystem("Şikâyet etmek için önce kişinin adına dokun.", UiTheme.Error);
+        }, UiTheme.Danger, ChatFont, RowH);
+        _reportBtn.CustomMinimumSize = new Vector2(52, RowH);
         _input = UiKit.Input(row, "mesaj yaz...", 200, false, ChatFont, RowH);
         _input.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _input.TextSubmitted += _ => Send();
@@ -369,7 +377,7 @@ public partial class ChatPanel : VBoxContainer
         _channelBtn.Text = label;
         _channelBtn.AddThemeColorOverride("font_color", c);
         _channelBtn.AddThemeColorOverride("font_hover_color", c);
-        _target.Visible = _channel == ChatChannel.ChatWhisper;
+        _target.Visible = _reportBtn.Visible = _channel == ChatChannel.ChatWhisper;
     }
 
     void ToggleCollapsed()

@@ -105,6 +105,13 @@ message LoginResponse {
   int64 account_id = 2;
   string device_token = 3;  // remember istendiyse yeni anahtar
   string username = 4;      // hesabın adı (anahtarla girişte istemci bilmeyebilir)
+  // ERR_ACCOUNT_BANNED ise: cezanın sebebi ve bitişi (Unix ms). Aynı bağlantıdan AppealRequest gönderilebilir.
+  string ban_reason = 5;
+  int64 banned_until_ms = 6;
+}
+// Kapalı hesabın itirazı. Yalnız girişi ERR_ACCOUNT_BANNED dönen bağlantıda geçer. Cevabı ReportResult.
+message AppealRequest {
+  string text = 1;
 }
 // Çıkış yapıldı: cihaz anahtarını iptal et. Cevabı yoktur.
 message ForgetDeviceRequest {
@@ -1141,6 +1148,33 @@ message ErrorResponse {
   string message = 2;
 }
 
+// ---- Şikâyet ve destek (sunucu: internal/game/report.go) ----
+
+enum ReportReason {
+  REPORT_OTHER = 0;
+  REPORT_ABUSE = 1;    // küfür, hakaret, taciz
+  REPORT_CHEAT = 2;    // hile, bot, makro
+  REPORT_SCAM = 3;     // dolandırıcılık
+  REPORT_ADVERT = 4;   // reklam, gerçek parayla satış
+  REPORT_NAME = 5;     // uygunsuz isim
+  // Oyuncu hedefi olmayanlar (Ayarlar → Destek)
+  REPORT_BUG = 10;
+  REPORT_APPEAL = 11;  // cezaya itiraz
+  REPORT_IDEA = 12;
+}
+
+// Oyuncu şikâyeti (target_id ya da target_name dolu) veya destek yazısı (ikisi de boş).
+message ReportRequest {
+  ReportReason reason = 1;
+  uint32 target_id = 2;     // dokunulan oyuncunun varlık numarası
+  string target_name = 3;   // sohbetten: oyuncu çevrimdışı da olabilir
+  string note = 4;
+}
+message ReportResult {
+  bool ok = 1;
+  string message = 2;       // oyuncuya gösterilecek cümle
+}
+
 // Kablodaki her paket bir Envelope'tur.
 // ---- Giriş ödülü ve günlük görevler (Kâhya NPC'si) ----
 
@@ -1823,6 +1857,10 @@ message Envelope {
     // süreli kostüm (300-301)
     CostumeHideRequest costume_hide_req = 300;
     CostumeRemoveRequest costume_remove_req = 301;
+    // şikâyet ve destek (report.go; itiraz login sunucusunda)
+    ReportRequest report_req = 310;
+    ReportResult report_result = 311;
+    AppealRequest appeal_req = 312;
   }
 }
 
