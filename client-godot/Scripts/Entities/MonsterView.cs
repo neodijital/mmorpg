@@ -37,8 +37,8 @@ public partial class MonsterView : Node3D
     static readonly System.Collections.Generic.Dictionary<string, ModelInfo> Models = new()
     {
         ["yaban_domuzu"] = new("yaban_domuzu", 1.0f, "dort"),
-        ["boz_kurt"] = new("boz_kurt", 0.8f, "dort", new Color(0.66f, 0.65f, 0.62f)),
-        ["suru_lideri_kurt"] = new("boz_kurt", 0.8f, "dort", new Color(0.42f, 0.4f, 0.38f)),
+        ["boz_kurt"] = new("boz_kurt", 0.8f, "dort"),
+        ["suru_lideri_kurt"] = new("boz_kurt", 0.8f, "dort", new Color(0.52f, 0.47f, 0.45f)),
         ["dev_orumcek"] = new("dev_orumcek", 1.0f, "bocek"),
         ["boz_ayi"] = new("boz_ayi", 0.8f, "dort"),
         ["kara_ayi"] = new("boz_ayi", 0.8f, "dort", new Color(0.38f, 0.33f, 0.32f)),
@@ -108,8 +108,8 @@ public partial class MonsterView : Node3D
         ["kor_sovalyesi"] = new("kor_sovalyesi", 1.0f, "iki"),
         ["kor_generali"] = new("kor_sovalyesi", 1.0f, "iki", new Color(1.15f, 1.0f, 0.75f)),
         // Kül Kurdu ve Cehennem Tazısı yeni model istemedi: boz kurdun külrengi ve kor tonları.
-        ["kul_kurdu"] = new("boz_kurt", 0.8f, "dort", new Color(0.55f, 0.53f, 0.52f)),
-        ["cehennem_tazisi"] = new("boz_kurt", 0.8f, "dort", new Color(1.2f, 0.55f, 0.4f)),
+        ["kul_kurdu"] = new("boz_kurt", 0.8f, "dort", new Color(0.70f, 0.69f, 0.72f)),
+        ["cehennem_tazisi"] = new("boz_kurt", 0.8f, "dort", new Color(0.88f, 0.38f, 0.28f)),
         // Bosslar (Tripo HD v3.5, 10 bin üçgen): Kiklop 2,4 m; Demir Aygır 1,9; Yılan Kraliçesi 2,4; Lav Titanı 2,6; Kül Ejderi 2,6.
         ["tepegoz"] = new("tepegoz", 0.75f, "iki"),
         ["demir_tulpar"] = new("demir_tulpar", 1.0f, "dort"),
@@ -210,6 +210,9 @@ public partial class MonsterView : Node3D
         var info = Models.TryGetValue(id, out var mi) ? mi : new ModelInfo(id, 1f, "");
         LoadModel(info.Yol ?? info.File);
     }
+
+    /// Türün renk tonu (yoksa null); yaratık vitrini aynı modelin türlerini yan yana göstersin diye.
+    public static Color? Ton(string id) => Models.TryGetValue(id, out var mi) ? mi.Tint : null;
 
     /// Modelin bütün yüzeylerine renk çarpanı verir (malzemenin kopyasıyla; aynı modeli kullanan diğerleri etkilenmez).
     public static void Tint(Node n, Color c)
