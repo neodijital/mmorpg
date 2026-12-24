@@ -262,7 +262,7 @@ public partial class CharacterView
             }
         // Ödünç kask başın tamamıdır (yüzüyle birlikte): karakterin kendi başı çizilmez, boynu kalır.
         bool oduncBas = kask != null && kask.Odunc != 0 && kask.Bas == null;
-        string ortuKey = string.Join(";", ortuler) + "|" + bas?.Anahtar + (oduncBas ? "|odunc" : "");
+        string ortuKey = string.Join(";", ortuler) + "|" + bas?.Anahtar + (oduncBas ? "|odunc" : "") + (full ? "|zirhli" : "");
         if (full)
         {
             int setRegions = 0;
@@ -336,7 +336,7 @@ public partial class CharacterView
             if (orig == null || m.Skin == null) continue;
             bool yakali = YakaliGovde.Contains((Class, Race));
             bool topla = full && (yakali || EnseDar.Contains((armor.Model, Class, Race)) || (bas != null && EnseTopuz.Contains((Class, Race))));
-            var kafa = BasDolgulu(topla ? SacIceri(orig, m.Skin, yakali) : orig, m.Skin, bas);
+            var kafa = BasDolgulu(topla ? SacIceri(orig, m.Skin, yakali) : orig, m.Skin, bas, full);
             var govde = Ortulu(mask <= 0 ? kafa : TrimmedBody(kafa, m.Skin, _gearSkel, mask), m.Skin, ortuler);
             m.Mesh = oduncBas ? TrimmedBody(govde, m.Skin, _gearSkel, KeepHead, true) : govde;
         }
