@@ -328,8 +328,26 @@ public partial class WorldView : Node3D
             }
             else if (sk.Area == "yer") bekle = AlanBekle(c.AttackerId, c.SkillId, myId) + ElementFx.AlanInis(c.SkillId);
         }
+        // Okçu, cadı, elemental: yaratığın mermisi klibin vuruş anında çıkar, yazı ve sarsılma varınca.
+        else if (vuran == null && c.TargetId != c.AttackerId && TryGet(c.AttackerId, out var yar) && yar.Kind == EntityKind.Monster
+            && ElementFx.YaratikAtis(yar.TypeId) is var (tur, renk) && tur != ElementFx.YaratikAtisi.Yok && Govde(c.TargetId, myId, out hg, out _))
+        {
+            Ertele(bekle, () => YaratikAtar(c, myId, tur, renk));
+            bekle = System.Math.Max(bekle, 0) + ElementFx.YaratikUcus(tur, yar.GlobalPosition.DistanceTo(hg.GlobalPosition));
+        }
         Ertele(bekle, () => ShowHit(c, myId));
         return System.Math.Max(bekle, 0);
+    }
+
+    void YaratikAtar(CombatEvent c, uint myId, ElementFx.YaratikAtisi tur, Color renk)
+    {
+        if (!Govde(c.AttackerId, myId, out var y, out float yb) || !Govde(c.TargetId, myId, out var h, out float hb)) return;
+        var on = h.GlobalPosition - y.GlobalPosition;
+        on.Y = 0f;
+        var cikis = y.GlobalPosition + Vector3.Up * yb * 0.62f + on.LimitLength(0.6f);
+        if (tur == ElementFx.YaratikAtisi.Ok) Ses.Cal("ok_at", cikis, c.TargetId == myId ? -6 : -6 + Ses.Baskasi);
+        if (ElementFx.Cizilsin(c.TargetId == myId, cikis))
+            ElementFx.YaratikMermisi(this, tur, renk, cikis, h, hb, c.Kind is CombatKind.Hit or CombatKind.Crit, c.Kind == CombatKind.Crit);
     }
 
     /// Bu tick'te varlık başına en geç değen vuruşun süresi (HandleUpdate: ölüm o ana bekler).
@@ -402,6 +420,7 @@ public partial class WorldView : Node3D
         if (c.Kind != CombatKind.Hit && c.Kind != CombatKind.Crit) return;
         if (Element.OfSkill(c.SkillId) != Elem.Yok || c.TargetId == c.AttackerId) return;
         var v = PlayerView(c.AttackerId, myId);
+        if (v == null && TryGet(c.AttackerId, out var yar) && yar.Kind == EntityKind.Monster) { YaratikVurur(c, myId, yar, benim); return; }
         if (v == null || v.YayTutuyor) return;
         if (!Govde(c.TargetId, myId, out var hedef, out float boy)) return;
         var pos = hedef.GlobalPosition + Vector3.Up * boy * 0.6f;
@@ -410,6 +429,19 @@ public partial class WorldView : Node3D
         if (ElementFx.OzelVurus(this, c.SkillId, hedef, boy, c.Kind == CombatKind.Crit)) return;
         ElementFx.Isilti(this, pos, v.VurusRengi, c.Kind == CombatKind.Crit,
             hedef.GlobalPosition - v.GlobalPosition);
+    }
+
+    /// Yakın dövüşen yaratık vurdu: hedefte ışıltı; boss vurduysa yer sarsılır. Menzillinin çarpması merminin sonunda.
+    void YaratikVurur(CombatEvent c, uint myId, RemoteEntity yar, bool benim)
+    {
+        if (ElementFx.YaratikAtis(yar.TypeId).tur != ElementFx.YaratikAtisi.Yok || !Govde(c.TargetId, myId, out var h, out float hb)) return;
+        var yon = h.GlobalPosition - yar.GlobalPosition;
+        yon.Y = 0f;
+        // Işıltı hedefin yaratığa bakan yüzünde: gövdenin içinde kaybolmasın.
+        var pos = h.GlobalPosition + Vector3.Up * hb * 0.6f - yon.Normalized() * 0.3f;
+        bool boss = GameDB.Monster(yar.TypeId)?.Boss ?? false;
+        if (boss && c.TargetId == myId) Sars(h.GlobalPosition, 0.45f);
+        if (ElementFx.Cizilsin(benim, pos)) ElementFx.YaratikVurusu(this, pos, h.GlobalPosition, yon, boss, c.Kind == CombatKind.Crit);
     }
 
     /// Element efekti, vurulanın sarsılması.
