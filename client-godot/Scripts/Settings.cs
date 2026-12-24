@@ -172,6 +172,28 @@ public static class Settings
         set { Cfg.SetValue("grafik", "isinma_oto", value); Save(); }
     }
 
+    /// Düşük kademenin kare hızı: 30 (pil tasarrufu) ya da 60 (akıcı).
+    public static int DusukFps
+    {
+        get
+        {
+            var v = Cfg.GetValue("grafik", "dusuk_fps", 30);
+            return v.VariantType == Variant.Type.Int && (int)v == 60 ? 60 : 30;
+        }
+        set { Cfg.SetValue("grafik", "dusuk_fps", value); Save(); }
+    }
+
+    /// Ekranın üstünde küçük hız yazısı (HizGostergesi.cs). Varsayılan kapalı.
+    public static bool HizGoster
+    {
+        get
+        {
+            var v = Cfg.GetValue("grafik", "hiz_goster", false);
+            return v.VariantType == Variant.Type.Bool && (bool)v;
+        }
+        set { Cfg.SetValue("grafik", "hiz_goster", value); Save(); }
+    }
+
     /// Ses ve müzik düzeyi (Ses.cs): 0 kapalı, 1 az, 2 orta, 3 yüksek.
     public static int SesDuzeyi { get => Duzey("efekt", 2); set { Cfg.SetValue("ses", "efekt", value); Save(); } }
     public static int MuzikDuzeyi { get => Duzey("muzik", 1); set { Cfg.SetValue("ses", "muzik", value); Save(); } }

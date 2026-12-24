@@ -299,6 +299,7 @@ public partial class DevAutomation : Node
             else if (a == "--peri") { await PeriTest(ui, client); return; }
             else if (a == "--harita-gorevleri") { await MapQuestTest(ui, client); return; }
             else if (a == "--ayarlar") { await GraphicsTest(ui); return; }
+            else if (a == "--akici-koruma") { await AkiciKorumaTest(ui); return; }   // AkiciKorumaTest.cs
             else if (a == "--grafik-oto") { await GrafikOtoTest(ui); return; }
             else if (a == "--parti") { await PartyTest(ui, client); return; }
             else if (a == "--sosyal") { await SocialTest(ui, client); return; }   // SosyalTest.cs
@@ -5893,12 +5894,12 @@ public partial class DevAutomation : Node
             };
             if (!Mathf.IsEqualApprox(vp.Scaling3DScale, beklenenOlcek))
                 throw new Exception($"grafik {lv}: ölçek {vp.Scaling3DScale}, beklenen {beklenenOlcek}");
-            // 1'in altında Forward+'ta FSR, Mobile/OpenGL'de Bilinear + keskinleştirme; 1'de Bilinear, keskinleştirme yok.
+            // 1'in altında Forward+'ta FSR, Mobile/OpenGL'de Bilinear + keskinleştirme (Düşük kademede yok); 1'de Bilinear, keskinleştirme yok.
             bool kucuk = beklenenOlcek < 1f;
             var beklenenMod = kucuk && GraphicsQuality.FsrVar ? Viewport.Scaling3DModeEnum.Fsr : Viewport.Scaling3DModeEnum.Bilinear;
             if (vp.Scaling3DMode != beklenenMod)
                 throw new Exception($"grafik {lv}: büyütme {vp.Scaling3DMode}, beklenen {beklenenMod}");
-            if (GraphicsQuality.KeskinlestirmeAcik != (kucuk && !GraphicsQuality.FsrVar))
+            if (GraphicsQuality.KeskinlestirmeAcik != (kucuk && lv != GraphicsQuality.Level.PilTasarrufu && !GraphicsQuality.FsrVar))
                 throw new Exception($"grafik {lv}: keskinleştirme {GraphicsQuality.KeskinlestirmeAcik}");
             // Arayüz (2B) tam çözünürlükte kalır: yalnız 3B ölçek değişir.
             if (vp.ContentScaleMode != Window.ContentScaleModeEnum.CanvasItems || !Mathf.IsEqualApprox(vp.ContentScaleFactor, 1f))
@@ -5930,6 +5931,8 @@ public partial class DevAutomation : Node
         async Task Soru(string ad, GraphicsQuality.Level bas, GraphicsQuality.Level beklenen)
         {
             GraphicsQuality.Set(bas);
+            Settings.GraphicsAutoFps = -1;   // oyuncu seçmiş gibi: oyun seçtiyse sormadan iner
+            gi.AkiciSifirla();
             gi.SoruSifirla();
             for (int i = 0; i < 900 && ui.MessageTitle == ""; i++) await Wait(0.1);
             if (ui.MessageTitle == "") throw new Exception(ad + ": soru gelmedi");

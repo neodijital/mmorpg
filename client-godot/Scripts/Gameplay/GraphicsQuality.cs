@@ -78,6 +78,14 @@ public static class GraphicsQuality
         public float CimenSiklik, CimenMesafe;
         public int CimenYaprak;
         public bool CimenAyrinti;
+        // Büyütülen 3B görüntüye keskinleştirme: ekranın tam boy kopyası + tam ekran geçiş (KeskinlestirmeAyarla)
+        public bool Keskin;
+        // Eğik bakılan dokunun netliği (Viewport.AnisotropicFiltering): 0 kapalı, 1 2x, 2 4x
+        public int Aniso;
+        // Modelin sade kademesine geçiş eşiği (ekranda kaç piksellik fark göze alınır; Godot'nun varsayılanı 1)
+        public float LodEsik;
+
+        public Profil Kopya() => (Profil)MemberwiseClone();
     }
 
     public static readonly Profil[] Profiller =
@@ -92,6 +100,7 @@ public static class GraphicsQuality
             YukseklikSisi = false, GunesParlama = false, HavaPerspektif = 0f,
             Huzme = 0f, ZeminNormal = false, Glow = 0f, Efekt = 0.5f, HavaParcacik = 30, YuruyusKatmani = 0,
             CimenSiklik = 2.5f, CimenMesafe = 14f, CimenYaprak = 8, CimenAyrinti = false,
+            Keskin = false, Aniso = 0, LodEsik = 3f,
         },
         new Profil   // Dengeli
         {
@@ -103,6 +112,7 @@ public static class GraphicsQuality
             YukseklikSisi = true, GunesParlama = false, HavaPerspektif = 0.6f,
             Huzme = 0.5f, ZeminNormal = true, Glow = 0.6f, Efekt = 1f, HavaParcacik = 60, YuruyusKatmani = 4,
             CimenSiklik = 11f, CimenMesafe = 22f, CimenYaprak = 9, CimenAyrinti = false,
+            Keskin = true, Aniso = 1, LodEsik = 1.5f,
         },
         new Profil   // Yüksek
         {
@@ -114,6 +124,7 @@ public static class GraphicsQuality
             YukseklikSisi = true, GunesParlama = true, HavaPerspektif = 0.6f,
             Huzme = 1f, ZeminNormal = true, Glow = 0.85f, Efekt = 1f, HavaParcacik = 100, YuruyusKatmani = 10,
             CimenSiklik = 9f, CimenMesafe = 27f, CimenYaprak = 9, CimenAyrinti = true,
+            Keskin = true, Aniso = 2, LodEsik = 1f,
         },
     };
 
@@ -129,8 +140,39 @@ public static class GraphicsQuality
     /// Şu an çizimde geçerli olan kademe: uygulanmışsa o, yoksa kayıtlı seçim. Görsel sistemler buna bakar.
     public static Level Etkin => Applied >= 0 ? Applied : Current;
 
-    /// Şu an geçerli kademenin değerleri.
-    public static Profil P => Profiller[(int)Etkin];
+    /// Şu an geçerli kademenin değerleri (akıcılık koruması son basamaktaysa hafif hali).
+    public static Profil P => ProfilOf(Etkin);
+
+    static Profil ProfilOf(Level q) => AkiciHafif && !_termalYok ? HafifHali(Profiller[(int)q]) : Profiller[(int)q];
+
+    /// Bir kademenin hafif hali: çözünürlük düşürmek yetmediğinde köşe, çizim ve tam ekran geçiş yükü de azalır.
+    /// Karakter, yaratık ve efektin kendisi aynı kalır; giden, uzaktaki küçük süsler ve ışık incelikleri.
+    static Profil HafifHali(Profil p)
+    {
+        if (_hafifAsil == p) return _hafif;
+        var h = p.Kopya();
+        h.Msaa = false;
+        h.GolgeMesafe = Mathf.Min(p.GolgeMesafe, 28f);
+        h.GolgeYumusak = 0;
+        h.ZeminNormal = false;
+        h.Glow = 0f;
+        h.Huzme = 0f;
+        h.YukseklikSisi = h.GunesParlama = false;
+        h.HavaPerspektif = 0f;
+        h.SusKucuk = p.SusKucuk * 0.6f;
+        h.SusAgac = p.SusAgac * 0.75f;
+        h.SusKenar = p.SusKenar * 0.6f;
+        h.KumeKucukler = h.KumeGolge = false;
+        h.HavaParcacik = 0;
+        h.CimenSiklik = p.CimenSiklik * 0.4f;
+        h.CimenAyrinti = false;
+        h.Keskin = false;
+        h.Aniso = 0;
+        h.LodEsik = Mathf.Max(p.LodEsik, 3f);
+        _hafifAsil = p;
+        return _hafif = h;
+    }
+    static Profil _hafifAsil, _hafif;
 
     public static void Set(Level level)
     {
@@ -148,9 +190,63 @@ public static class GraphicsQuality
     public static int? TermalFps { get; private set; }
     static bool _termalYok;   // fotoğraf modu: o sırada sınır uygulanmaz
 
-    /// Şu an çizimde geçerli 3B ölçek / FPS (ısınma sınırı dahil).
-    public static float EtkinOlcek => !_termalYok && TermalOlcek is float t ? Mathf.Min(P.Olcek3D, t) : P.Olcek3D;
-    public static int EtkinFps => !_termalYok && TermalFps is int t && P.Fps > 0 ? Mathf.Min(P.Fps, t) : P.Fps;
+    // Akıcılık koruması (GrafikIzleyici.Akici.cs): FPS hedefin altında kalınca ölçek çarpanı, FPS tavanı ve hafif hal.
+    public static float AkiciOlcek { get; private set; } = 1f;
+    public static int? AkiciFps { get; private set; }
+    public static bool AkiciHafif { get; private set; }
+
+    /// Akıcılık koruması bile ölçeği bunun altına indirmez.
+    public const float EnAzOlcek = 0.45f;
+
+    /// Telefonda 3B görüntünün kısa kenarı kademenin 1080 piksellik ekrandaki satır sayısını aşmaz: 1440 piksellik ekranda
+    /// aynı oran 1,8 kat piksel demekti, göz farkı seçmez.
+    static float EkranPayi
+    {
+        get
+        {
+            if (OS.GetName() != "Android") return 1f;
+            var b = DisplayServer.WindowGetSize();
+            int kisa = Mathf.Min(b.X, b.Y);
+            return kisa > 1080 ? 1080f / kisa : 1f;
+        }
+    }
+
+    /// Şu an çizimde geçerli 3B ölçek / FPS (ısınma sınırı ve akıcılık koruması dahil).
+    public static float EtkinOlcek
+    {
+        get
+        {
+            float o = P.Olcek3D;
+            if (_termalYok) return o;   // fotoğraf modu: sınır yok
+            o *= EkranPayi;
+            if (AkiciOlcek < 1f) o = Mathf.Max(Mathf.Min(o, EnAzOlcek), o * AkiciOlcek);
+            return TermalOlcek is float t ? Mathf.Min(o, t) : o;
+        }
+    }
+
+    public static int EtkinFps
+    {
+        get
+        {
+            int f = Etkin == Level.PilTasarrufu ? Settings.DusukFps : P.Fps;
+            if (_termalYok || f <= 0) return f;
+            if (AkiciFps is int a) f = Mathf.Min(f, a);
+            return TermalFps is int t ? Mathf.Min(f, t) : f;
+        }
+    }
+
+    /// Akıcılık korumasının basamağını uygular; kayıtlı kademe değişmez. Hafif hal değişince bütün görsel sistemler
+    /// yeniden okur (Apply), yoksa yalnız ölçek ve FPS değişir.
+    public static void AkiciSinir(float olcek, int? fps, bool hafif)
+    {
+        bool tam = hafif != AkiciHafif;
+        AkiciOlcek = olcek;
+        AkiciFps = fps;
+        AkiciHafif = hafif;
+        if (tam && !_termalYok) Apply(Etkin);
+        if (!PilEkrani.Acik) Engine.MaxFps = EtkinFps;
+        if (Engine.GetMainLoop() is SceneTree tree && tree.Root != null) OlcekUygula(tree.Root, EtkinOlcek);
+    }
 
     /// Isınma sınırını koyar ya da kaldırır (ikisi de null). Yalnız ölçek ve FPS değişir; diğer kademe değerleri aynı.
     /// Pil ekranı açıkken FPS'e dokunmaz (o 10'da tutar, kapanınca Apply sınırı da uygular).
@@ -189,7 +285,7 @@ public static class GraphicsQuality
         vp.FsrSharpness = Keskinlik;
         vp.Scaling3DScale = olcek;
         if (Engine.GetMainLoop() is SceneTree tree && vp == tree.Root)
-            KeskinlestirmeAyarla(tree.Root, olcek < 0.999f && !FsrVar);
+            KeskinlestirmeAyarla(tree.Root, P.Keskin && olcek < 0.999f && !FsrVar);
     }
 
     // FSR 1.0'ın ikinci adımı RCAS (Robust Contrast Adaptive Sharpening, AMD FidelityFX, MIT) ekran boyunda: 3B görüntü
@@ -242,7 +338,7 @@ void fragment() {
     {
         Applied = q;
         _termalYok = !termal;
-        var p = Profiller[(int)q];
+        var p = ProfilOf(q);
         Engine.MaxFps = EtkinFps;
 
         if (Engine.GetMainLoop() is SceneTree tree && tree.Root != null)
@@ -251,6 +347,8 @@ void fragment() {
             OlcekUygula(vp, EtkinOlcek);
             vp.Msaa3D = p.Msaa ? Viewport.Msaa.Msaa2X : Viewport.Msaa.Disabled;
             vp.UseDebanding = p.Debanding;
+            vp.AnisotropicFilteringLevel = (Viewport.AnisotropicFiltering)p.Aniso;
+            vp.MeshLodThreshold = p.LodEsik;
         }
 
         RenderingServer.DirectionalShadowAtlasSetSize(p.GolgeDokusu, true);
@@ -300,12 +398,13 @@ void fragment() {
     public static bool OpenGlGeriDustu => Cizici == "gl_compatibility";
 
     // Ölçüm yapılmadan Düşük'te açılacak giriş seviyesi GPU'lar (adın içinde geçerse). Tecno Spark, Redmi A/C,
-    // Galaxy A0x gibi telefonların ekran kartları. Orta sınıf ve üstü (Mali-G68/G77+, Adreno 618+) burada yok.
+    // Galaxy A0x gibi telefonların ekran kartları. Snapdragon 7xx'in Adreno 615-620'si de burada:
+    // 765G'li Oppo (Adreno 620) Orta'da 9 FPS'e düştü (Yavuz, 24.12.2026). Mali-G68/G77+ ve Adreno 640+ burada yok, ölçülür.
     static readonly string[] ZayifGpu =
     {
         "PowerVR", "IMG BXM", "Mali-T", "Mali-G31", "Mali-G51", "Mali-G52", "Mali-G57 MC1", "Mali-G57 MC2",
         "Adreno (TM) 3", "Adreno (TM) 4", "Adreno (TM) 50", "Adreno (TM) 51", "Adreno (TM) 610", "Adreno (TM) 612",
-        "Adreno (TM) 613",
+        "Adreno (TM) 613", "Adreno (TM) 615", "Adreno (TM) 616", "Adreno (TM) 618", "Adreno (TM) 619", "Adreno (TM) 620",
     };
 
     /// Cihaz zayıf mı? Öyleyse ilk açılışta ölçüm yapılmadan Düşük seçilir (GrafikIzleyici). neden: günlük için.

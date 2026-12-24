@@ -9,7 +9,8 @@
 //    göremez; güçlü telefon (Galaxy S24 FE) Yüksek'i 60 FPS çizip dakikalar sonra ısınıyordu. Yüksek yalnız oyuncu
 //    seçince. Eskiden otomatik Yüksek seçilmiş telefon ilk açılışta bir kez Orta'ya alınır.
 //    Otomatik seçilmiş kademe başka çizicide ölçülmüşse (0.104.0'da Compatibility → Mobile) bir kez yeniden ölçülür.
-// 2. Düşük FPS: oyunda son 30 sn'nin ortalaması hedefin (Engine.MaxFps) %80'inin altındaysa "grafiği düşürelim mi?".
+// 2. Akıcılık koruması (GrafikIzleyici.Akici.cs): kare hızı hedefin altında kalınca 3B görüntü basamak basamak hafifler.
+//    Düşük FPS: koruma da yetmezse, oyunda son 30 sn'nin ortalaması hedefin (Engine.MaxFps) %80'inin altındaysa "grafiği düşürelim mi?" (kademeyi oyun seçmişse sormadan iner).
 //    Haritaya girişten / bekleme perdesinden sonraki ilk 20 sn, arka planda geçen süre ve yükleme takılmaları sayılmaz.
 // 3. Isınma (Android 10+): PowerManager.getCurrentThermalStatus 15 sn'de bir okunur. Android 11+'ta yanında
 //    getThermalHeadroom (10 sn sonrası için tahmin; 1,0 = ağır kısılma sınırı) okunur ve erken uyarır: 0,85 ve üstü
@@ -127,7 +128,7 @@ public partial class GrafikIzleyici : Node
     {
         var args = OS.GetCmdlineUserArgs();
         bool oto = Array.IndexOf(args, "--oto-test") >= 0;
-        bool deneme = Array.IndexOf(args, "--grafik-oto") >= 0;
+        bool deneme = Array.IndexOf(args, "--grafik-oto") >= 0 || Array.IndexOf(args, "--akici-koruma") >= 0;
         _kapali = oto && !deneme;
         if (_kapali) { _isiYok = OS.GetName() != "Android"; return; }
         string cizici = GraphicsQuality.Cizici;
@@ -161,6 +162,7 @@ public partial class GrafikIzleyici : Node
         if (_olcum != Olcum.Yok) GD.Print("[Grafik] oyuncu kademe seçti, otomatik ölçüm bırakıldı");
         _olcum = Olcum.Yok;
         Settings.GraphicsAutoFps = -1;
+        AkiciSifirla();
         Sifirla();
     }
 
@@ -174,12 +176,12 @@ public partial class GrafikIzleyici : Node
 
     void Sifirla()
     {
-        _dolu = 0;
-        _kova = 0;
-        _kovaKare = 0;
-        _kovaSure = 0;
+        FpsPencereSil();
         _sakin = Sakin;
+        AkiciBasla();
     }
+
+    void FpsPencereSil() => (_dolu, _kova, _kovaKare, _kovaSure) = (0, 0, 0, 0);
 
     public override void _Process(double delta)
     {
@@ -211,11 +213,16 @@ public partial class GrafikIzleyici : Node
             : null;
         if (harita != _sonHarita) { _sonHarita = harita; Sifirla(); }
 
+        // Önce kendiliğinden hafifler (GrafikIzleyici.Akici.cs); soru ancak o da yetmezse.
+        bool akiciVar = AkiciAdim(delta);
+
         if (_soruBekliyor) { Sor(ui); return; }
         if (_soruldu || GraphicsQuality.Etkin == GraphicsQuality.Level.PilTasarrufu) return;
 
         // Isınma sınırı varken FPS düşüşü ısınmadandır, onu sınır çözer: soru sorulmaz.
-        if (!SinirVar) FpsAdim(delta);
+        // Akıcılık koruması daha hafifleyebiliyorsa önce o denesin.
+        if (akiciVar) FpsPencereSil();
+        else if (!SinirVar) FpsAdim(delta);
         if (!Settings.IsinmaOto) IsiAdim(delta);
     }
 
@@ -237,6 +244,7 @@ public partial class GrafikIzleyici : Node
         {
             case Olcum.Bekliyor:
                 if (!WorldBuilder.TumuKuruldu || ui.ModalOpen) return;
+                AkiciSifirla();
                 GraphicsQuality.Apply(GraphicsQuality.Level.Yuksek);   // ayar dosyasına yazmaz
                 _olcum = Olcum.Isiniyor;
                 _olcumT = 0;
@@ -450,11 +458,23 @@ public partial class GrafikIzleyici : Node
         var simdi = GraphicsQuality.Etkin;
         if (simdi == GraphicsQuality.Level.PilTasarrufu) return;
         var alt = (GraphicsQuality.Level)((int)simdi - 1);
+        // Kademeyi oyun seçmişse (oyuncu değil) sormadan iner.
+        if (Settings.IsinmaOto && Settings.GraphicsAutoFps > 0)
+        {
+            AkiciSifirla();
+            GraphicsQuality.Set(alt);
+            Sifirla();
+            _soruldu = false;
+            ui.Toast($"Oyun akıcı olsun diye grafik {GraphicsQuality.Names[(int)alt]} yapıldı (Menü → Ayarlar)", 6);
+            GD.Print($"[Grafik] otomatik kademe indi: {alt}");
+            return;
+        }
         ui.ShowConfirm("Grafik ayarını düşürelim mi?",
             $"{_soruNeden}\nGrafiği {GraphicsQuality.Names[(int)simdi]} → {GraphicsQuality.Names[(int)alt]} yapalım mı? " +
             "Menü → Ayarlar'dan istediğin zaman değiştirebilirsin.",
             "Düşür", () =>
             {
+                AkiciSifirla();
                 GraphicsQuality.Set(alt);
                 Settings.GraphicsAutoFps = -1;
                 ui.Toast($"Grafik: {GraphicsQuality.Names[(int)alt]}");

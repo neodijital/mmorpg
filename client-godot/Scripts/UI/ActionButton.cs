@@ -99,13 +99,25 @@ public partial class ActionButton : Control
         _pulse = (_pulse + (float)delta) % 1000f;
         // Telefon için: yalnız görünüş değişince ya da bir animasyon sürerken yeniden çiz (önceden 11 yuvanın
         // hepsi her karede baştan çiziliyordu). Alanlar dışarıdan doğrudan yazıldığı için durum burada karşılaştırılır;
-        // gözden kaçan bir değişiklik olursa diye en geç yarım saniyede bir yine çizilir.
+        // gözden kaçan bir değişiklik olursa diye arada bir yine çizilir.
         _sinceDraw += delta;
         bool animating = _pressedAnim > 0 || _flash > 0 || Highlight || (Style == Kind.Attack && Active);
-        if (animating || _sinceDraw >= 0.5 || StateChanged())
+        bool degisti = StateChanged();
+        _onbellek ??= new CizimOnbellek(this, Boya, 10f);
+        if (animating || Cooldown > 0)
+        {
+            _sinceDraw = 1;   // durulunca hemen dokuya geçilir
+            _onbellek.Birak();
+            if (animating || degisti) QueueRedraw();
+            return;
+        }
+        _onbellek.Adim();
+        if (degisti || _sinceDraw >= (_onbellek.Hazir ? 2.0 : 0.5))
         {
             _sinceDraw = 0;
-            QueueRedraw();
+            if (degisti) _onbellek.Birak();
+            if (IsVisibleInTree()) _onbellek.Tazele();
+            if (!_onbellek.Hazir) QueueRedraw();
         }
     }
 
@@ -128,59 +140,67 @@ public partial class ActionButton : Control
         return true;
     }
 
+    // Duran düğme tek dokudan çizilir (CizimOnbellek); basılma, parlama, bekleme ve saldırı nabzı sürerken doğrudan.
+    CizimOnbellek _onbellek;
+
     public override void _Draw()
+    {
+        if (_onbellek?.Hazir != true) Boya(this);
+    }
+
+    void Boya(CanvasItem ci)
     {
         var c = Size / 2;
         float r = (Mathf.Min(Size.X, Size.Y) / 2 - 3) * (1 - 0.06f * _pressedAnim);
-        if (Style == Kind.Attack) DrawAttack(c, r);
-        else DrawSlot(c, r);
+        if (Style == Kind.Attack) DrawAttack(ci, c, r);
+        else DrawSlot(ci, c, r);
         if (Highlight)
         {
             float a = 0.55f + 0.35f * Mathf.Sin(_pulse * 6f);
-            DrawArc(c, r + 6, 0, Mathf.Tau, 56, new Color(1f, 0.85f, 0.35f, a), 5, true);
+            ci.DrawArc(c, r + 6, 0, Mathf.Tau, 56, new Color(1f, 0.85f, 0.35f, a), 5, true);
         }
     }
 
-    void DrawAttack(Vector2 c, float r)
+    void DrawAttack(CanvasItem ci, Vector2 c, float r)
     {
-        DrawCircle(c + new Vector2(0, r * 0.05f), r * 1.02f, new Color(0, 0, 0, 0.5f));
+        ci.DrawCircle(c + new Vector2(0, r * 0.05f), r * 1.02f, new Color(0, 0, 0, 0.5f));
         float inner = r * 0.84f;
         // Saldırırken: koyu kırmızı küre, nabız gibi atan halka, ortada "dur" karesi.
-        if (Active) HudArt.Orb(this, c, inner, new Color(0.3f, 0.03f, 0.03f), new Color(0.92f, 0.2f, 0.15f));
-        else HudArt.Orb(this, c, inner, new Color(0.45f, 0.07f, 0.03f), new Color(1f, 0.62f, 0.2f));
-        HudArt.Daire(this, "daire_cam", c, inner, Colors.White);
-        HudArt.GoldRing(this, c, r, kalin: true);
+        if (Active) HudArt.Orb(ci, c, inner, new Color(0.3f, 0.03f, 0.03f), new Color(0.92f, 0.2f, 0.15f));
+        else HudArt.Orb(ci, c, inner, new Color(0.45f, 0.07f, 0.03f), new Color(1f, 0.62f, 0.2f));
+        HudArt.Daire(ci, "daire_cam", c, inner, Colors.White);
+        HudArt.GoldRing(ci, c, r, kalin: true);
         var ic = c + new Vector2(0, -inner * 0.14f);
         if (Active)
         {
             float s = inner * 0.5f;
-            HudArt.RoundRect(this, new Rect2(ic.X - s / 2 + 3, ic.Y - s / 2 + 4, s, s), new Color(0, 0, 0, 0.45f), (int)(s * 0.16f));
-            HudArt.RoundRect(this, new Rect2(ic.X - s / 2, ic.Y - s / 2, s, s), new Color(1f, 0.95f, 0.9f), (int)(s * 0.16f));
+            HudArt.RoundRect(ci, new Rect2(ic.X - s / 2 + 3, ic.Y - s / 2 + 4, s, s), new Color(0, 0, 0, 0.45f), (int)(s * 0.16f));
+            HudArt.RoundRect(ci, new Rect2(ic.X - s / 2, ic.Y - s / 2, s, s), new Color(1f, 0.95f, 0.9f), (int)(s * 0.16f));
             float a = 0.5f + 0.4f * Mathf.Sin(_pulse * 5f);
-            DrawArc(c, r + 4, 0, Mathf.Tau, 64, new Color(1f, 0.3f, 0.2f, a), 6, true);
+            ci.DrawArc(c, r + 4, 0, Mathf.Tau, 64, new Color(1f, 0.3f, 0.2f, a), 6, true);
         }
-        else HudArt.Icon(this, "kilic", ic, inner * 0.95f, Colors.White, shadow: true);
-        HudArt.Text(this, Active ? "DURDUR" : "SALDIR", c + new Vector2(0, inner * 0.56f), (int)(inner * 0.24f), Colors.White, 6);
-        if (_pressedAnim > 0) DrawCircle(c, inner, new Color(1, 1, 1, 0.18f * _pressedAnim));
+        else HudArt.Icon(ci, "kilic", ic, inner * 0.95f, Colors.White, shadow: true);
+        HudArt.Text(ci, Active ? "DURDUR" : "SALDIR", c + new Vector2(0, inner * 0.56f), (int)(inner * 0.24f), Colors.White, 6);
+        if (_pressedAnim > 0) ci.DrawCircle(c, inner, new Color(1, 1, 1, 0.18f * _pressedAnim));
     }
 
-    void DrawSlot(Vector2 c, float r)
+    void DrawSlot(CanvasItem ci, Vector2 c, float r)
     {
         bool empty = Empty;
-        DrawCircle(c + new Vector2(0, r * 0.06f), r * 1.02f, new Color(0, 0, 0, empty ? 0.25f : 0.45f));
+        ci.DrawCircle(c + new Vector2(0, r * 0.06f), r * 1.02f, new Color(0, 0, 0, empty ? 0.25f : 0.45f));
         if (empty)
         {
-            DrawCircle(c, r, new Color(0.02f, 0.03f, 0.06f, 0.4f));
-            DrawArc(c, r, 0, Mathf.Tau, 48, new Color(HudArt.Gold, 0.35f), 3, true);
+            ci.DrawCircle(c, r, new Color(0.02f, 0.03f, 0.06f, 0.4f));
+            ci.DrawArc(c, r, 0, Mathf.Tau, 48, new Color(HudArt.Gold, 0.35f), 3, true);
         }
         else if (HudArt.SkillOfKey(Icon) is SkillDef sk)
-            DrawSkillSlot(c, r, sk);
+            DrawSkillSlot(ci, c, r, sk);
         else
         {
-            HudArt.Orb(this, c, r, HudArt.Navy, Style == Kind.Item ? new Color(0.22f, 0.2f, 0.26f) : HudArt.NavyLight);
+            HudArt.Orb(ci, c, r, HudArt.Navy, Style == Kind.Item ? new Color(0.22f, 0.2f, 0.26f) : HudArt.NavyLight);
             var ic = Locked ? new Color(0.6f, 0.6f, 0.65f, 0.45f) : Colors.White;
-            if (Icon != "") HudArt.Icon(this, Icon, c + new Vector2(0, Badge != "" ? -r * 0.06f : 0), r * 1.05f, ic, shadow: true, mono: Locked);
-            else HudArt.Text(this, Text, c, (int)(r * 0.3f), ic, 4);
+            if (Icon != "") HudArt.Icon(ci, Icon, c + new Vector2(0, Badge != "" ? -r * 0.06f : 0), r * 1.05f, ic, shadow: true, mono: Locked);
+            else HudArt.Text(ci, Text, c, (int)(r * 0.3f), ic, 4);
 
             if (Cooldown > 0)
             {
@@ -193,28 +213,28 @@ public partial class ActionButton : Control
                     float a = -Mathf.Pi / 2 + Mathf.Tau * Cooldown * i / n;
                     pts[i + 1] = c + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r * 0.97f;
                 }
-                DrawColoredPolygon(pts, new Color(0, 0, 0, 0.62f));
-                DrawCircle(c, r * 0.97f, new Color(0, 0, 0, 0.18f));
+                ci.DrawColoredPolygon(pts, new Color(0, 0, 0, 0.62f));
+                ci.DrawCircle(c, r * 0.97f, new Color(0, 0, 0, 0.18f));
             }
             if (Locked)
             {
-                DrawCircle(c, r * 0.97f, new Color(0, 0, 0, 0.35f));
-                HudArt.Icon(this, "kilit", c + new Vector2(0, -r * 0.12f), r * 0.75f, new Color(0.95f, 0.88f, 0.7f, 0.9f), shadow: true, mono: true);
+                ci.DrawCircle(c, r * 0.97f, new Color(0, 0, 0, 0.35f));
+                HudArt.Icon(ci, "kilit", c + new Vector2(0, -r * 0.12f), r * 0.75f, new Color(0.95f, 0.88f, 0.7f, 0.9f), shadow: true, mono: true);
             }
 
-            HudArt.GoldRing(this, c, r + 2);
-            if (NoMana && !Locked) DrawArc(c, r - 1, 0, Mathf.Tau, 56, new Color(0.95f, 0.25f, 0.2f, 0.95f), Mathf.Max(2, r * 0.05f), true);
+            HudArt.GoldRing(ci, c, r + 2);
+            if (NoMana && !Locked) ci.DrawArc(c, r - 1, 0, Mathf.Tau, 56, new Color(0.95f, 0.25f, 0.2f, 0.95f), Mathf.Max(2, r * 0.05f), true);
 
             if (Cooldown > 0 && CooldownText != "")
-                HudArt.Text(this, CooldownText, c, (int)(r * 0.62f), Colors.White, 8);
+                HudArt.Text(ci, CooldownText, c, (int)(r * 0.62f), Colors.White, 8);
             if (Badge != "")
-                DrawPill(c + new Vector2(0, r * 0.78f), Badge, (int)Mathf.Max(18, r * 0.3f),
+                DrawPill(ci, c + new Vector2(0, r * 0.78f), Badge, (int)Mathf.Max(18, r * 0.3f),
                     Locked ? new Color(1f, 0.85f, 0.55f) : NoMana ? new Color(1f, 0.55f, 0.5f) : new Color(0.75f, 0.88f, 1f));
 
             if (_flash > 0)
             {
-                DrawCircle(c, r, new Color(1f, 0.95f, 0.75f, 0.35f * _flash));
-                DrawArc(c, r * (1.05f + 0.25f * (1 - _flash)), 0, Mathf.Tau, 56, new Color(1f, 0.9f, 0.55f, _flash), 5, true);
+                ci.DrawCircle(c, r, new Color(1f, 0.95f, 0.75f, 0.35f * _flash));
+                ci.DrawArc(c, r * (1.05f + 0.25f * (1 - _flash)), 0, Mathf.Tau, 56, new Color(1f, 0.9f, 0.55f, _flash), 5, true);
             }
         }
 
@@ -222,39 +242,39 @@ public partial class ActionButton : Control
         {
             var sc = c + new Vector2(-r * 0.78f, -r * 0.78f);
             float sr = Mathf.Max(15, r * 0.24f);
-            DrawCircle(sc, sr, new Color(0.02f, 0.03f, 0.06f, 0.85f));
-            DrawArc(sc, sr, 0, Mathf.Tau, 24, new Color(HudArt.Gold, 0.7f), 2, true);
-            HudArt.Text(this, Slot, sc, (int)(sr * 1.05f), new Color(1f, 0.93f, 0.7f), 0);
+            ci.DrawCircle(sc, sr, new Color(0.02f, 0.03f, 0.06f, 0.85f));
+            ci.DrawArc(sc, sr, 0, Mathf.Tau, 24, new Color(HudArt.Gold, 0.7f), 2, true);
+            HudArt.Text(ci, Slot, sc, (int)(sr * 1.05f), new Color(1f, 0.93f, 0.7f), 0);
         }
     }
 
     /// Skill yuvası: SkillArt şablonu (tipin çerçevesi, sembol, güç çentikleri); bekleme çerçevenin içinde saat
     /// yönünde azalan karanlık dilim ve saniye. MP rozeti yalnız kilitliyken (seviye) ya da MP yetmezken görünür:
     /// MP ve bekleme uzun basınca açılan kutuda yazar.
-    void DrawSkillSlot(Vector2 c, float r, SkillDef sk)
+    void DrawSkillSlot(CanvasItem ci, Vector2 c, float r, SkillDef sk)
     {
         float tr = r * 0.95f;
-        SkillArt.Tile(this, c, tr, sk, Locked);
-        if (Cooldown > 0) SkillArt.Cooldown(this, c, tr, sk.IconType, Cooldown);
+        SkillArt.Tile(ci, c, tr, sk, Locked);
+        if (Cooldown > 0) SkillArt.Cooldown(ci, c, tr, sk.IconType, Cooldown);
         if (!Locked && NoMana)   // kilitli olan sönük çizilir, altındaki rozet nedenini yazar (Sv 25, Yay)
-            SkillArt.Outline(this, c, tr, sk.IconType, new Color(0.95f, 0.25f, 0.2f, 0.95f), Mathf.Max(3, r * 0.08f));
+            SkillArt.Outline(ci, c, tr, sk.IconType, new Color(0.95f, 0.25f, 0.2f, 0.95f), Mathf.Max(3, r * 0.08f));
         if (Cooldown > 0 && CooldownText != "")
-            HudArt.Text(this, CooldownText, c, (int)(r * 0.62f), Colors.White, 8);
+            HudArt.Text(ci, CooldownText, c, (int)(r * 0.62f), Colors.White, 8);
         if (Badge != "" && (Locked || NoMana))
-            DrawPill(c + new Vector2(0, r * 0.82f), Badge, (int)Mathf.Max(18, r * 0.3f),
+            DrawPill(ci, c + new Vector2(0, r * 0.82f), Badge, (int)Mathf.Max(18, r * 0.3f),
                 Locked ? new Color(1f, 0.85f, 0.55f) : new Color(1f, 0.55f, 0.5f));
         if (_flash > 0)
         {
-            SkillArt.Outline(this, c, tr * (1.04f + 0.2f * (1 - _flash)), sk.IconType, new Color(1f, 0.9f, 0.55f, _flash), 5);
+            SkillArt.Outline(ci, c, tr * (1.04f + 0.2f * (1 - _flash)), sk.IconType, new Color(1f, 0.9f, 0.55f, _flash), 5);
         }
     }
 
-    void DrawPill(Vector2 c, string text, int fs, Color col)
+    void DrawPill(CanvasItem ci, Vector2 c, string text, int fs, Color col)
     {
         var font = UiYazi.Kalin;
         float w = font.GetStringSize(text, HorizontalAlignment.Left, -1, fs).X + fs * 0.8f;
         float h = fs * 1.2f;
-        HudArt.RoundRect(this, new Rect2(c.X - w / 2, c.Y - h / 2, w, h), new Color(0.02f, 0.03f, 0.06f, 0.85f), (int)(h / 2), new Color(HudArt.Gold, 0.45f), 1);
-        HudArt.Text(this, text, c, fs, col, 0);
+        HudArt.RoundRect(ci, new Rect2(c.X - w / 2, c.Y - h / 2, w, h), new Color(0.02f, 0.03f, 0.06f, 0.85f), (int)(h / 2), new Color(HudArt.Gold, 0.45f), 1);
+        HudArt.Text(ci, text, c, fs, col, 0);
     }
 }

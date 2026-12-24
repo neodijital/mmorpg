@@ -39,6 +39,7 @@ public partial class Main : Node3D
         AddChild(new Ses { Name = "Ses" });                         // efekt, ortam ve müzik
         AddChild(new GameUI { Name = "UI" });
         AddChild(new GrafikIzleyici { Name = "GrafikIzleyici" });   // ilk girişte kademe ölçümü, düşürme önerisi
+        AddChild(new HizGostergesi { Name = "HizGostergesi" });     // Ayarlar → Hız göstergesi: FPS, ekran kartı ve işlemci süresi
         AddChild(new GirisKamerasi { Name = "GirisKamerasi" });     // giriş ekranının arkasında dolaşan kamera
         AddChild(new FotoModu { Name = "FotoModu" });               // oyun içi fotoğraf modu (Menü → Fotoğraf, F10)
         AddChild(new PilEkrani { Name = "PilEkrani" });             // boşta pil ekranı (Ayarlar → Boşta pil ekranı)

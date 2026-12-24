@@ -96,7 +96,7 @@ public partial class SettingsPanel : Control
         var isiSira = new HBoxContainer();
         isiSira.AddThemeConstantOverride("separation", 12);
         v.AddChild(isiSira);
-        var isiAd = UiKit.Label(isiSira, "Isınınca otomatik düşür", UiTheme.FontNormal, UiTheme.Text);
+        var isiAd = UiKit.Label(isiSira, "Isınınca ve kasınca otomatik düşür", UiTheme.FontNormal, UiTheme.Text);
         isiAd.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         isiAd.VerticalAlignment = VerticalAlignment.Center;
         _isi = new Button[2];
@@ -107,11 +107,18 @@ public partial class SettingsPanel : Control
             {
                 Settings.IsinmaOto = acik;
                 Refresh();
-                GameUI.Instance?.Toast(acik ? "Isınınca otomatik düşür: açık" : "Isınınca otomatik düşür: kapalı");
+                GameUI.Instance?.Toast("Isınınca ve kasınca otomatik düşür: " + (acik ? "açık" : "kapalı"));
             }, UiTheme.Button, UiTheme.FontNormal, 80);
             b.CustomMinimumSize = new Vector2(160, 80);
             _isi[i] = b;
         }
+        _dusukFps = Ikili(v, "Düşük kademede kare hızı", "60", "30", ilk =>
+        {
+            Settings.DusukFps = ilk ? 60 : 30;
+            GrafikIzleyici.Instance?.AkiciSifirla();
+            GraphicsQuality.Apply();
+        });
+        _hiz = Ikili(v, "Hız göstergesi", "Açık", "Kapalı", ilk => { Settings.HizGoster = ilk; HizGostergesi.Instance?.Uygula(); });
         v = sag;
         UiKit.Label(v, "Ses", UiTheme.FontNormal, UiTheme.Text);
         _ses = Duzey(v, "Efektler", d => { Settings.SesDuzeyi = d; Ses.Instance?.Duzeyler(); Ses.Cal("vurus"); });
@@ -187,6 +194,27 @@ public partial class SettingsPanel : Control
         Visible = false;
     }
 
+    Button[] _dusukFps, _hiz;
+
+    /// "Ad   [ilk] [ikinci]" satırı; sec(true) ilk düğme.
+    Button[] Ikili(Control v, string ad, string ilk, string ikinci, System.Action<bool> sec)
+    {
+        var sira = new HBoxContainer();
+        sira.AddThemeConstantOverride("separation", 12);
+        v.AddChild(sira);
+        var l = UiKit.Label(sira, ad, UiTheme.FontNormal, UiTheme.Text);
+        l.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        l.VerticalAlignment = VerticalAlignment.Center;
+        var b = new Button[2];
+        for (int i = 0; i < 2; i++)
+        {
+            bool birinci = i == 0;
+            b[i] = UiKit.Button(sira, birinci ? ilk : ikinci, () => { sec(birinci); Refresh(); }, UiTheme.Button, UiTheme.FontNormal, 80);
+            b[i].CustomMinimumSize = new Vector2(160, 80);
+        }
+        return b;
+    }
+
     static readonly string[] DuzeyAdlari = { "Kapalı", "Az", "Orta", "Yüksek" };
     Button[] _ses, _muzik, _titresim;
 
@@ -235,6 +263,11 @@ public partial class SettingsPanel : Control
             _tiles[i].QueueRedraw();
         }
         for (int i = 0; i < _isi.Length; i++) Sec(_isi[i], (i == 0) == Settings.IsinmaOto);
+        for (int i = 0; i < 2; i++)
+        {
+            Sec(_dusukFps[i], (i == 0) == (Settings.DusukFps == 60));
+            Sec(_hiz[i], (i == 0) == Settings.HizGoster);
+        }
         for (int i = 0; i < _kamera.Length; i++) Sec(_kamera[i], (i == 1) == Settings.KameraYuksek);
         for (int i = 0; i < DuzeyAdlari.Length; i++)
         {
