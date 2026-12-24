@@ -279,9 +279,11 @@ public partial class MailWindow : GameWindow
     GridContainer _attachGrid, _bagGrid;
     readonly List<ItemSlot> _attach = new List<ItemSlot>();
     readonly List<ItemSlot> _bag = new List<ItemSlot>();
-    readonly List<(int slot, int count)> _items = new List<(int, int)>();
+    /// Eşya da tutulur: çanta sonradan dizilirse (Sırala, takma) yuvada başka bir eşya olabilir, o gönderilmesin.
+    readonly List<(int slot, int count, string id, int plus)> _items = new();
     Button _send;
     bool _sending;
+    ulong _sendAt;
 
     public MailWindow() : base("Posta", new Vector2(1700, 960))
     {
@@ -606,6 +608,7 @@ public partial class MailWindow : GameWindow
         _bodyCount.Text = $"{_body.Text.Length}/{BodyMax}";
         UpdateFee();
 
+        EkleriDogrula();
         while (_attach.Count < MaxItems)
         {
             int idx = _attach.Count;
@@ -622,7 +625,7 @@ public partial class MailWindow : GameWindow
         var inv = Client.Inventory;
         for (int i = 0; i < _items.Count && i < _attach.Count; i++)
         {
-            var (slot, count) = _items[i];
+            var (slot, count, _, _) = _items[i];
             var it = BagItem(slot);
             if (it != null) _attach[i].Set(it.ItemId, count > 0 ? count : it.Count, it.Plus);
         }
@@ -651,7 +654,25 @@ public partial class MailWindow : GameWindow
                 else if (put < it.Count) _bag[it.Slot].Set(it.ItemId, it.Count - put, it.Plus);
                 else _bag[it.Slot].EmptyText = "postada";
             }
+        // Cevap gelmeden bağlantı koptuysa düğme kilitli kalmasın.
+        if (_sending && Time.GetTicksMsec() - _sendAt > 10000) _sending = false;
         _send.Disabled = _sending;
+    }
+
+    /// Yuvasındaki eşya değişmiş ekleri düşürür (aynı eşya başka yuvaya geçtiyse onu izler); düşen olduysa true.
+    bool EkleriDogrula()
+    {
+        for (int i = 0; i < _items.Count; i++)
+        {
+            var (slot, count, id, plus) = _items[i];
+            if (BagItem(slot) is { } it && it.ItemId == id && it.Plus == plus) continue;
+            int yeni = -1;
+            if (Client.Inventory != null)
+                foreach (var st in Client.Inventory.Items)
+                    if (st.ItemId == id && st.Plus == plus && !_items.Exists(o => o.slot == st.Slot)) { yeni = st.Slot; break; }
+            if (yeni >= 0) _items[i] = (yeni, count, id, plus);
+        }
+        return _items.RemoveAll(o => BagItem(o.slot) is not { } it || it.ItemId != o.id || it.Plus != o.plus) > 0;
     }
 
     ItemStack BagItem(int slot)
@@ -665,7 +686,7 @@ public partial class MailWindow : GameWindow
     /// Postaya konan adet (0: konmadı); count 0 olarak tutulan "yığının hepsi" demektir.
     int Attached(int slot)
     {
-        foreach (var (s, c) in _items)
+        foreach (var (s, c, _, _) in _items)
             if (s == slot) return c > 0 ? c : BagItem(slot)?.Count ?? 0;
         return 0;
     }
@@ -694,8 +715,10 @@ public partial class MailWindow : GameWindow
             GameUI.Instance?.Toast($"Bir postaya en fazla {MaxItems} eşya yığını konur");
             return;
         }
-        if (i >= 0) _items[i] = (slot, count == 0 ? 0 : Math.Min(BagItem(slot)?.Count ?? 1, Attached(slot) + count));
-        else _items.Add((slot, count));
+        var it = BagItem(slot);
+        if (it == null) return;
+        if (i >= 0) _items[i] = (slot, count == 0 ? 0 : Math.Min(it.Count, Attached(slot) + count), it.ItemId, it.Plus);
+        else _items.Add((slot, count, it.ItemId, it.Plus));
         RefreshCompose();
     }
 
@@ -720,12 +743,18 @@ public partial class MailWindow : GameWindow
             _status.Text = to == "" ? "Alıcının adını yaz." : "Konu yaz.";
             return;
         }
-        // Çanta bu arada değiştiyse olmayan yuvaları düşür.
-        _items.RemoveAll(o => BagItem(o.slot) == null);
+        // Çanta bu arada değiştiyse ek düşer: oyuncu görmeden eksik posta gitmesin.
+        if (EkleriDogrula())
+        {
+            RefreshCompose();
+            _status.Text = "Çantan değişti; ekleri bir daha kontrol edip gönder.";
+            return;
+        }
         _sending = true;
+        _sendAt = Time.GetTicksMsec();
         _send.Disabled = true;
         _status.Text = "";
-        Client.MailSend(to, subj, _body.Text.Trim(), ParseGold(), _items);
+        Client.MailSend(to, subj, _body.Text.Trim(), ParseGold(), _items.ConvertAll(o => (o.slot, o.count)));
     }
 
     // Otomatik test (--sosyal) için.

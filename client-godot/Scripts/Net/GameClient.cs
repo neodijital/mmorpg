@@ -727,6 +727,9 @@ namespace Mmo.Net
 
         // ---------------- Yeniden bağlanma ----------------
 
+        /// Deneme: oyun bağlantısını habersiz keser (telefonun ağı gitmiş gibi).
+        public void DevKopar() => _game?.Dispose();
+
         /// Telefon uykudan döndüğünde de çağrılabilir (OnApplicationPause(false)).
         public void CheckConnection()
         {

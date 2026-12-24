@@ -16,6 +16,7 @@ public partial class ShopWindow : GameWindow
     string _cat = "iksir";
     Button _tabBuy, _tabSell;
     MapShop _shop;
+    object _cizilen;   // kartların kurulduğu durum (Refresh)
 
     // Sekmeler: ad ve içerdiği eşya türleri.
     static readonly (string key, string name, string[] types)[] Categories =
@@ -78,8 +79,13 @@ public partial class ShopWindow : GameWindow
             return;
         }
         if (npc != null) _shop = GameDB.ShopAt(npc.GlobalPosition.X, npc.GlobalPosition.Z);
-        TitleLabel.Text = _shop != null && !string.IsNullOrEmpty(_shop.Name) ? _shop.Name + " · Dükkân" : "Tüccar";
         _gold.Text = Gold(Client.Me?.Gold ?? 0);
+        // HUD bu pencereyi yarım saniyede bir yeniler (uzaklaşınca kapansın). Kartlar aynıysa yeniden kurulmaz:
+        // önceden parmağın altındaki kart silinip yenisi geliyor, dokunuşların bir kısmı boşa gidiyordu.
+        var me = Client.Me;
+        var icerik = (_sellMode, _cat, _shop, Client.Inventory, GameDB.ShopItems, me?.Level, me?.Str, me?.Dex, me?.Int, me?.Vit);
+        if (icerik.Equals(_cizilen) && !SatisAc && Onerilen == null) return;
+        TitleLabel.Text = _shop != null && !string.IsNullOrEmpty(_shop.Name) ? _shop.Name + " · Dükkân" : "Tüccar";
         if (SatisAc) _sellMode = true;
         SatisAc = false;
         ItemDef onerilen = null;
@@ -99,6 +105,7 @@ public partial class ShopWindow : GameWindow
         ClearChildren(_cats);
         if (_sellMode) ShowSell();
         else ShowBuy();
+        _cizilen = (_sellMode, _cat, _shop, Client.Inventory, GameDB.ShopItems, me?.Level, me?.Str, me?.Dex, me?.Int, me?.Vit);
         if (onerilen != null) BuyInfo(onerilen);
     }
 

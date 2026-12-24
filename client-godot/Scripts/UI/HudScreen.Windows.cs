@@ -144,6 +144,21 @@ public partial class HudScreen
         Treasury.Refresh();
     }
 
+    (int, long, int, int, int, int, int, bool, long, long) _pencereDurumu;
+
+    /// Oyuncu durumu can ya da mana dolarken her saniye gelir. Pencereler yalnız gösterdikleri bir şey (seviye, Gold,
+    /// puan, stat) değişince yenilenir: her yenileme liste düğmelerini baştan kurar, o anda basılan düğme çalışmazdı.
+    void DurumGeldi(PlayerState ps)
+    {
+        var d = (ps.Level, ps.Gold, ps.FreePoints, ps.Str, ps.Dex, ps.Int, ps.Vit, ps.Dead, ps.PvpTotal, ps.StatResetPrice);
+        if (d != _pencereDurumu)
+        {
+            _pencereDurumu = d;
+            RefreshPanels();
+        }
+        else if (Stats.Visible) Stats.Refresh();
+    }
+
     void RefreshPanels()
     {
         foreach (var w in _windows) if (w.Visible) w.Refresh();
