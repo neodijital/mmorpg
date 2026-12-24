@@ -179,9 +179,18 @@ public partial class Cimen : Node3D
             // Bölge anahtarı haritayla aynı değilse (geçişin ilk anı) çimen beklesin.
             bool var_ = Tarifler().TryGetValue(bolge, out _tarif) && (bolge == harita.ToString() || bolge.StartsWith(harita + "_"));
             _adet = alan != null && var_ ? (int)(p.CimenSiklik * _tarif.Siklik * ParcaBoyu * ParcaBoyu) : 0;
+            // Zemin de çimenin rengini alsın (Doga/arazi_ortak.gdshaderinc → cimen_boya). Seyrek bölgede az.
+            ZeminBoyasi(alan != null && var_ ? _tarif : default, p.CimenMesafe);
         }
         if (_adet <= 0) return;
         ParcalariYenile(m, p.CimenMesafe);
+    }
+
+    static void ZeminBoyasi(Tarif t, float mesafe)
+    {
+        float guc = t.Siklik < 0.5f ? t.Siklik * 0.5f : t.Siklik;
+        RenderingServer.GlobalShaderParameterSet("stil_cimen", new Vector4(t.Renk.R, t.Renk.G, t.Renk.B, guc));
+        RenderingServer.GlobalShaderParameterSet("stil_cimen_kuru", new Vector4(t.Kuru.R, t.Kuru.G, t.Kuru.B, mesafe));
     }
 
     void ParcalariYenile(Vector3 m, float mesafe)

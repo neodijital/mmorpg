@@ -45,3 +45,24 @@ global uniform float zemin_normal;
 float zemin_normal_yakin(vec3 w, vec3 cam) {
 	return zemin_normal * (1.0 - smoothstep(30.0, 45.0, distance(w, cam)));
 }
+
+// Çimenin zemine verdiği renk (Scripts/World/Cimen.cs bölge değişince yazar; w = 0: çimen yok). 3B çimen yalnız karakterin
+// çevresinde çizilir: bittiği yerde zemin çimenin kendi rengine boyanır ki uzakta çıplak zemin ve kesik çizgi görünmesin.
+global uniform vec4 stil_cimen;        // rgb: çimenin rengi (doğrusal), w: bölgede ne kadar gür
+global uniform vec4 stil_cimen_kuru;   // rgb: kurusu, w: 3B çimenin bittiği uzaklık (m)
+
+// alb: zeminin son rengi; pay: burada çimen biter mi (0..1); n1, n2: elde okunmuş gürültüler; uzak: kameraya uzaklık.
+vec3 cimen_boya(vec3 alb, float pay, float n1, float n2, float uzak) {
+	float k = stil_cimen.w * pay * mix(0.30, 0.78, smoothstep(stil_cimen_kuru.w * 0.35, stil_cimen_kuru.w * 1.05, uzak));
+	if (k <= 0.0) return alb;
+	vec3 c = mix(stil_cimen.rgb, stil_cimen_kuru.rgb, clamp(n1 * 0.7 - 0.08, 0.0, 1.0)) * (0.54 + 0.26 * n2);
+	float l = luma(alb);   // zemin dokusunun açığı koyusu kalır: düz boya gibi durmasın
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	l = pow(l, 2.2);       // OpenGL çizicide renkler sRGB gelir ve öyle yazılır
+#endif
+	c *= clamp(0.55 + l * 5.0, 0.6, 1.5);
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	c = pow(c, vec3(1.0 / 2.2));
+#endif
+	return mix(alb, c, k);
+}
