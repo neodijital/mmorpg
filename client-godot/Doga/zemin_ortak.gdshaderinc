@@ -1,7 +1,7 @@
 // Bölge zemininin (zemin.gdshader) rengi ve maskeleri (piksel başına). Bir maske ya da renk değişecekse burada değiştir.
 //
 // İçeren dosya önce ZTEX(s, uv) (renk dokusu) ve NTEX(s, uv) (gürültü) makrolarını tanımlar: zemin.gdshader ikisinde de
-// texture(s, uv), zemin_uzak.gdshader renkte dokunun en küçük kademesi.
+// texture(s, uv), zemin_uzak.gdshader renkte dokunun en küçük kademesi. KTEX: yamaç kayası (ikisinde de texture).
 // Normal haritası gibi yalnız pikselde anlamlı okumalar buraya girmez (vertex'te okunmaz).
 //
 // Piksel başına doku okuması (zemin, renk dokuları; normaller zemin.gdshader'da): düz zeminde 4-6; yol, omuz ya da meydanda 7; kaya yamacında +1-2.
@@ -124,7 +124,27 @@ float kaya_x(vec3 n) {
 	return smoothstep(-0.18, 0.18, abs(n.x) - abs(n.z));
 }
 
-ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm) {
+// Kayanın kaydırması (m): aynı karo yamaçta yan yana dizilmiş gibi durmasın diye doku yavaşça bükülür. Okunmuş gürültülerden.
+vec2 kaya_buk(float n_mid, float n_small) {
+	return (vec2(n_small, n_mid) - 0.5) * 7.0;
+}
+
+// Yamaç kayasının bir ölçekteki rengi. yan: kaya_yan. Ağırlığı sıfır olan yön okunmaz (çoğu piksel 1 okuma).
+vec3 kaya_renk(vec2 p, float wy, vec3 n, float yan, vec2 buk, float tile) {
+	vec3 rc = vec3(0.0);
+	if (yan < 0.99) rc = KTEX(tex_rock, (p + buk) / tile).rgb;
+	if (yan > 0.01) {
+		float wx = kaya_x(n);
+		vec3 rs = vec3(0.0);
+		if (wx > 0.01) rs += KTEX(tex_rock, (vec2(p.y, wy) + buk) / tile).rgb * wx;
+		if (wx < 0.99) rs += KTEX(tex_rock, (vec2(p.x, wy) + buk) / tile).rgb * (1.0 - wx);
+		rc = mix(rc, rs, yan);
+	}
+	return rc;
+}
+
+// uzak: kameraya uzaklık (m). Kaya 80-120 m'den ötede dört kat iri döşenir: karo tekrarı kaybolur, dağ iri kütleli görünür.
+ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm, float uzak) {
 	ZeminOrnek z;
 	float nBig = NTEX(noise_tex, p * 0.0035).r;           // ~285 m'lik lekeler
 	float nMid = NTEX(noise_tex, p * 0.013 + 0.31).r;     // ~75 m
@@ -193,15 +213,11 @@ ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm) {
 			// Dik yüzde yandan yansıtma. 45 dereceye bakan yüzde iki yan (x ve z) karışır: tek yandan yansıtınca doku
 			// çizgi çizgi uzuyor, yan değişince dikiş görünüyordu. Ağırlığı sıfır olan yön okunmaz (çoğu piksel 1 okuma).
 			float yan = kaya_yan(wnorm);
+			vec2 buk = kaya_buk(nMid, nSmall);
+			float iri = smoothstep(80.0, 120.0, uzak);   // iki ölçek yalnız bu geçişte birlikte okunur
 			vec3 rc = vec3(0.0);
-			if (yan < 0.99) rc = ZTEX(tex_rock, p / tile_rock).rgb;
-			if (yan > 0.01) {
-				float wx = kaya_x(wnorm);
-				vec3 rs = vec3(0.0);
-				if (wx > 0.01) rs += ZTEX(tex_rock, vec2(p.y, wy) / tile_rock).rgb * wx;
-				if (wx < 0.99) rs += ZTEX(tex_rock, vec2(p.x, wy) / tile_rock).rgb * (1.0 - wx);
-				rc = mix(rc, rs, yan);
-			}
+			if (iri < 0.99) rc = kaya_renk(p, wy, wnorm, yan, buk, tile_rock) * (1.0 - iri);
+			if (iri > 0.01) rc += kaya_renk(p, wy, wnorm, yan, buk * 2.0, tile_rock * 4.3) * iri;
 			// Katman ve leke: yamaç boyunca yatay şeritler ve oluklarda koyulaşan kaya (doku okumadan).
 			float serit = vnoise(vec2(wy * 0.22 + nMid * 5.0, (p.x + p.y) * 0.012));
 			rc *= rock_tint * (0.72 + 0.34 * serit + 0.24 * nSmall);
