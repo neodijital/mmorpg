@@ -24,6 +24,8 @@ login:
   world_token_ttl: "60s"
   max_failed_logins_per_minute: 10
   max_registrations_per_hour: 20   # bir IP'den; botla test ederken 0 (sınırsız) yap
+  max_connections_per_ip: 100      # bir adresten aynı anda açık bağlantı (mobil operatörde çok telefon aynı adresten çıkar; 0 = sınırsız)
+  max_connections: 4000            # toplam (güncelleme indirenler dahil)
   start_map_id: 1
   # Yeni karakterler şehrin dirilme noktasında doğar (data/genel.yaml → sehir.x/z); bu ikisi yalnız o dosya okunamazsa kullanılır.
   start_x: 520
@@ -45,6 +47,7 @@ game:
   perf_retention: "168h"   # telefonlardan gelen performans özetleri bu kadar tutulur (1 hafta)
   idle_timeout: "45s"      # bu süre hiç paket gelmezse bağlantı kapanır
   max_packets_per_second: 50
+  max_connections_per_ip: 200      # bir adresten aynı anda açık bağlantı (0 = sınırsız)
   chat_cooldown: "700ms"
   debug_listen: "127.0.0.1:7199"   # izleme: http://127.0.0.1:7199/debug/vars
   data_dir: "data"         # oyun verisi (server\data): sınıflar, canavarlar, eşyalar, XP tablosu

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net"
+	"runtime/debug"
 	"strings"
 	"time"
 
@@ -29,6 +30,10 @@ type Server struct {
 	MinVersion  int32
 }
 
+// girisSuresi: bağlanan istemci bu sürede oyuna girmezse (EnterWorld ya da Resume) bağlantı kapanır. Yoksa yalnız Ping
+// yollayan, hiç giriş yapmayan bağlantılar sonsuza kadar açık kalırdı.
+const girisSuresi = 40 * time.Second
+
 func (s *Server) Serve(ctx context.Context, ln net.Listener) error {
 	go func() {
 		<-ctx.Done()
@@ -39,11 +44,6 @@ func (s *Server) Serve(ctx context.Context, ln net.Listener) error {
 		if err != nil {
 			if ctx.Err() != nil {
 				return nil
-			}
-			var ne net.Error
-			if errors.As(err, &ne) && ne.Timeout() {
-				time.Sleep(50 * time.Millisecond)
-				continue
 			}
 			return err
 		}
@@ -57,11 +57,24 @@ func pong(m *pb.Ping) *pb.Envelope {
 }
 
 func (s *Server) handleConn(ctx context.Context, c *netx.Conn) {
+	defer func() { // tek bir bağlantının hatası oyun sunucusunu kapatmasın
+		if r := recover(); r != nil {
+			c.Close()
+			s.Log.Error("oyun bağlantısında panik", "ip", c.RemoteIP, "hata", r, "yigin", string(debug.Stack()))
+		}
+	}()
 	s.Stats.Connections.Add(1)
 	defer s.Stats.Connections.Add(-1)
 
 	var player *Player
 	rejected := false
+	giris := time.AfterFunc(girisSuresi, c.Close)
+	defer giris.Stop()
+	defer func() {
+		if player != nil {
+			s.World.Post(evDisconnect{player: player, conn: c})
+		}
+	}()
 	err := c.ReadLoop(s.IdleTimeout, s.MaxPPS, func(env *pb.Envelope) error {
 		if rejected {
 			return nil
@@ -94,13 +107,11 @@ func (s *Server) handleConn(ctx context.Context, c *netx.Conn) {
 			time.AfterFunc(500*time.Millisecond, c.Close)
 			return nil
 		}
+		giris.Stop()
 		player = res.player
 		s.World.Post(evReady{player: player, conn: c})
 		return nil
 	})
-	if player != nil {
-		s.World.Post(evDisconnect{player: player, conn: c})
-	}
 	if err != nil && !isNormalClose(err) {
 		s.Log.Debug("oyun bağlantısı kapandı", "ip", c.RemoteIP, "hata", err)
 	}

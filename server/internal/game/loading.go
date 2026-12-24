@@ -9,7 +9,7 @@ import (
 // Yükleme ekranı: istemci yalnız bulunduğu haritayı bellekte tutar (client-godot/Scripts/World/WorldBuilder.cs). Oyuna
 // girince ve başka haritaya geçince yeni harita birkaç saniyede kurulur; o sırada oyuncu ekranını göremez. Sunucu bu
 // sürede onu korur: hasar almaz, canavar ve öbür ırk hedef alamaz. Koruma istemcinin MapLoaded mesajından az sonra,
-// oyuncu yürüyünce ya da saldırınca, hiçbiri olmazsa loadingMax sonra biter. Düelloda koruma yok: maçtan önce geri
+// oyuncu yürüyünce, eşya kullanınca ya da saldırınca, hiçbiri olmazsa loadingMax sonra biter. Düelloda koruma yok: maçtan önce geri
 // sayım var (duello.yaml → hazirlik_sn).
 
 const (
@@ -19,6 +19,8 @@ const (
 	loadingMax = 40 * time.Second
 	// loadingGrace: yükleme bitince ekran açılırken verilen pay.
 	loadingGrace = 1500 * time.Millisecond
+	// loadingCombat: dövüşün ortasında çıkıp giren oyuncu, son vuruştan bu kadar geçmeden dönerse korunmaz (join).
+	loadingCombat = 8 * time.Second
 )
 
 // startLoading: oyuncu yeni bir haritaya geldi, istemcisi haritayı kuruyor.
