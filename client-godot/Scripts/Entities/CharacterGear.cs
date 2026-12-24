@@ -45,7 +45,6 @@ public partial class CharacterView
     /// Modele özel ince ayar: soket uzayında kaydırma (m) ve boy çarpanı. Tabloda yoksa (0, 1).
     static readonly Dictionary<string, (Vector3 offset, float scale)> GearFit = new Dictionary<string, (Vector3, float)>
     {
-        { "cizme_kara_plaka", (Vector3.Zero, 1.15f) }, // ince çizme, savaşçının kendi çizmesinin içinde kalıyordu
         // Büyücü şapkaları: başa küçük geliyor, tepede asılı duruyordu.
         { "kask_valor|ClassMage", (new Vector3(0, -0.025f, 0), 1.22f) },
         { "kask_titan|ClassMage", (new Vector3(0, -0.005f, 0), 1.18f) },

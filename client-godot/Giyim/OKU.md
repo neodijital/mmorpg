@@ -214,3 +214,13 @@ işaretleri takar ve önden/yandan çeker (işaretler yalnız bu testte var).
   cübbe altındaki bacak: `bacak_daralt.py`; koşarken parçalanan etek: `etek_yumusat.py` (0.196.0, 24 cübbeye uygulandı). Hepsi yalnız .glb'yi yerinde değiştirir; yeniden ayarlamadan önce dosyanın git'teki eski hâline dön.
 - Deneme (sunucusuz, set başına 4 resim: dört yan, koşu, vuruş): `--oto-test --zirh-turu [--sinif-ad=cevik] [--set=valor,mithril | zirh+kask] [--elf] [--yalniz-zirh]`.
 - `kask_valor_saglikci` ve `kask_dragonlord_savasci` 0.194.0'da yenilendi (Tripo HD v3.1, `{"don":[0,0,90],"boy":0.30}` ve 0.33; ham glb: proje dosyalarında tripo/kask-gece/).
+
+## Etekler, altın set, karışık giyim (0.213.0)
+- 20 cübbe `etek_yumusat.py --yay` + `astar_esle.py` ile yeniden bağlandı; insan Valor Savaşçı pelerini `astar_esle.py --kip=pelerin --kalin=0.06`.
+- Altın set gümüşten ayrılsın diye `metal_boya.py`: Savaşçı insan ve elf (`--guc=0.8`), insan Çevik (`--guc=0.95 --parlak=38`, yalnız kol, omuz, bacak plakaları).
+  Dokular bir kez boyandı, yeniden çalıştırmadan önce git'teki eski hâline dön. Çanta ikonları (`altin_*`) aynı renge çevrildi.
+- Gümüş setin (kara_plaka, cevik_plaka, buyucu_deri) ayrı kask/eldiven/çizme modelleri kaldırıldı: başka zırhla giyilince parça artık setin
+  kendi zırhından alınır (`OduncTak`). Elf Büyücü'nün taç modeli durur.
+- Tepesi başın çok üstünde olan kask (sivri şapka, yüksek taç) gözlere iner: `OduncKaskAyar` ikinci sayı (tepe) büyütülür. Şapkayla gelen yaka: `SapkaYaka`.
+  Kaskla gelen omuzluk kırıntısı: `KaskYaricap`. İnsan Büyücü'nün gümüş şapkasının kenarı tamamen başa bağlandı (arkası yırtılıyordu).
+- `--zirh-turu --duruslar=binek` ata binmiş hâli, `--duruslar=klip@saniye,...` skill anını gösterir (klip adları: `Animasyonlar/`).
