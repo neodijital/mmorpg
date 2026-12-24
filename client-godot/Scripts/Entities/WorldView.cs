@@ -121,7 +121,12 @@ public partial class WorldView : Node3D
             if (!_entities.TryGetValue(h.EntityId, out var e) || !IsInstanceValid(e)) continue;
             double sn = h.Dead ? _vurusSuresi.GetValueOrDefault(h.EntityId) : 0;
             if (h.Dead && !e.Dead && e.Kind == EntityKind.Monster)
-                Ertele(sn, () => { if (IsInstanceValid(e)) Ses.Cal("canavar_olum", e.GlobalPosition, -4); });
+                Ertele(sn, () =>
+                {
+                    if (!IsInstanceValid(e)) return;
+                    Ses.Cal("canavar_olum", e.GlobalPosition, -4);
+                    if (GameDB.Monster(e.TypeId)?.Boss == true) BossYikildi(e);
+                });
             e.SetHp(h.Hp, h.MaxHp, h.Dead, sn);
         }
         // Yere atılan alan büyüleri (Alev Yağmuru, Meteor, Buz Kafesi): element efekti dairede.
@@ -211,6 +216,14 @@ public partial class WorldView : Node3D
             if (sk.Id == "yer_sarsintisi") Sars(g.GlobalPosition, 1f);
         });
     }
+
+    /// Boss öldü: gövde yere varınca (devrilme ~1 sn) yer sarsılır, ışık ve toz yükselir.
+    void BossYikildi(RemoteEntity e) => Ertele(1.0, () =>
+    {
+        if (!IsInstanceValid(e) || !e.Dead) return;
+        Sars(e.GlobalPosition, 1.4f);
+        if (ElementFx.Cizilsin(true, e.GlobalPosition)) ElementFx.BossOlumu(e, Mathf.Clamp(e.TopHeight, 2f, 8f));
+    });
 
     /// Yere inen ağır darbede kamera titrer: yakındaki herkeste, uzaklaştıkça azalır (15 m'de biter).
     void Sars(Vector3 yer, float guc)

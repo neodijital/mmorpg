@@ -324,6 +324,7 @@ public partial class DevAutomation : Node
             else if (a == "--kale-savasi") { await KaleTest(ui, client); return; }   // KaleTest.cs
             else if (a == "--klan") { await KlanTest(ui, client); return; }   // KlanTest.cs
             else if (a == "--akicilik") { await AkicilikTest(); return; }   // AkicilikTest.cs
+            else if (a == "--atilma") { await AtilmaTest(); return; }   // AtilmaTest.cs
             else if (a == "--savas") { await SavasTest(client); return; }   // VurusTest.cs
             else if (a == "--harita-gecis") { await HaritaGecisTest(client); return; }   // HaritaGecisTest.cs
 
