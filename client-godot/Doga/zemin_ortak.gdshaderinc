@@ -25,6 +25,7 @@ uniform float tile_b = 7.0;
 uniform float tile_path = 6.0;
 uniform float tile_plaza = 4.0;
 uniform float b_amount : hint_range(0.0, 1.0) = 0.35;   // ikinci dokunun kapladığı oran
+uniform vec3 b_tint = vec3(1.0);                        // ikinci dokunun kendi tonu
 uniform vec3 tint = vec3(1.0);                          // bölgenin genel renk tonu
 uniform float macro_strength : hint_range(0.0, 0.5) = 0.18;
 uniform float plaza_bright = 0.62;
@@ -147,7 +148,7 @@ ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm) {
 	float leke = nBig * 0.65 + nSmall * 0.35;
 	vec3 b = vec3(0.0);
 	bool bOku = leke > 1.0 - b_amount - 0.21;
-	if (bOku) b = ZTEX(tex_b, zemin_rot(p, -0.5) / tile_b).rgb;
+	if (bOku) b = ZTEX(tex_b, zemin_rot(p, -0.5) / tile_b).rgb * b_tint;
 	// Kenar dokuların parlaklığına göre kırpılır: b'nin taşı/yaprağı çimenin arasından çıkar, bulanık geçiş kalmaz.
 	float mb = bOku ? smoothstep(1.0 - b_amount - 0.05, 1.0 - b_amount + 0.05, leke + (luma(b) - luma(col)) * 0.16) : 0.0;
 	col = mix(col, b, mb);
@@ -253,7 +254,7 @@ ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm) {
 		float dd = d - (nSmall - 0.5) * 1.6 - (fn - 0.5) * 1.4;
 		// Yol dokusu yalnız yolda ve omuzda okunur (bant dışında bütün harita 1 okuma kazanır).
 		if (dd < hw + path_shoulder + 0.8) {
-			if (!bOku) b = ZTEX(tex_b, zemin_rot(p, -0.5) / tile_b).rgb;   // omuzun toprağı
+			if (!bOku) b = ZTEX(tex_b, zemin_rot(p, -0.5) / tile_b).rgb * b_tint;   // omuzun toprağı
 			vec3 pt = ZTEX(tex_path, p / tile_path).rgb;
 			float pl = luma(pt);
 			// Yolun kendisi: kenarda dokunun açık taşları dışarı taşar, koyu yerleri çimene/toprağa karışır.

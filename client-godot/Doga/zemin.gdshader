@@ -57,6 +57,8 @@ void vertex() {
 void fragment() {
 	ZeminOrnek z = zemin_ornek(wpos, wy, wnorm);
 	ALBEDO = stil_renk(z.col) * mix(1.0, 0.45 + 0.55 * COLOR.r, z.m_kaya);   // oluk dibi koyu (DagBicimi.cs)
+	ALBEDO = cimen_boya(ALBEDO, (1.0 - 0.6 * z.m_b) * (1.0 - z.m_kaya) * (1.0 - z.m_su) * (1.0 - z.m_yol) * (1.0 - z.m_meydan),
+		z.n_mid, z.n_small, distance(vec3(wpos.x, wy, wpos.y), CAMERA_POSITION_WORLD));
 	ROUGHNESS = z.rough;
 	SPECULAR = z.spec;
 	// Normal + pürüzlülük: yalnız Orta/Yüksek'te yakında (kN > 0). Katmanlar renkteki sırayla ve aynı ağırlıkla karışır

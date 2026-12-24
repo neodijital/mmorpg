@@ -58,7 +58,8 @@ void fragment() {
 	}
 	if (a.w_water > 0.01) N = normalize(mix(N, a.water_n, a.shore));
 
-	ALBEDO = stil_renk(a.col);
+	ALBEDO = cimen_boya(stil_renk(a.col), (1.0 - 0.8 * a.dirt_edge) * (1.0 - a.w_rock) * (1.0 - a.snow_mix) * (1.0 - a.shore),
+		a.n_mid, a.n_big, distance(wpos, CAMERA_POSITION_WORLD));
 	ROUGHNESS = a.rough;
 	SPECULAR = a.spec;
 	NORMAL = normalize((VIEW_MATRIX * vec4(N, 0.0)).xyz);
