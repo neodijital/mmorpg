@@ -1037,22 +1037,22 @@ kask_warieÂcarkš
 
 £
 warie_zirhi_7Warie ZÄ±rhÄ± (7 gÃ¼n)kostum(ˆš¹GÃ¶vdeyi, kollarÄ± ve ayaklarÄ± kaplar, gerÃ§ek zÄ±rhÄ±nÄ±n Ã¼stÃ¼ne giyilir. Ä°lk takÄ±ÅŸta seÃ§tiÄŸin bonus deÄŸiÅŸmez; 7 gÃ¼n sÃ¼rer. Ä°stediÄŸin an Ã§Ä±karÄ±p Ã§antana koyabilirsin.¢#b98cffº
-zirh_warieÂcarkšÈ (Š
-guclu_darbeGÃ¼Ã§lÃ¼ Darbe (0è=   @BhasarJtekZSavaÅŸÃ§Ä±'nÄ±n ana vuruÅŸu, 1 sn'de bir basÄ±lÄ±r: saldÄ±rÄ± Ã— 0,45 (oyunculara Ã— 0,625); hedefin aldÄ±ÄŸÄ± iyileÅŸtirme 6 sn %30 azalÄ±r.jdusmanrhasarzlorc/broadsword€ffæ>•   ?Êguclu_darbeÕ  HA£
+zirh_warieÂcarkšÈ („
+guclu_darbeGÃ¼Ã§lÃ¼ Darbe (0d=   @BhasarJtekZˆSavaÅŸÃ§Ä±'nÄ±n sÃ¼rekli basÄ±lan ana vuruÅŸu: saldÄ±rÄ± Ã— 0,45 (oyunculara Ã— 0,625); hedefin aldÄ±ÄŸÄ± iyileÅŸtirme 6 sn %30 azalÄ±r.jdusmanrhasarzlorc/broadsword€ffæ>•   ?Êguclu_darbeÕ  HA£
 yarmaYarma (0À>=   @BhasarJkendi_cevresiU  @@Z5Ã‡evrendeki 3 m iÃ§indeki bÃ¼tÃ¼n dÃ¼ÅŸmanlara vurur.jdusmanrhasarzlorc/crossed-swords€š™™?ÊyarmaÆ
 kahraman_vurusuKahraman VuruÅŸu 
 (0˜u=   @BhasarJtekZFBÃ¼tÃ¼n gÃ¼cÃ¼nle tek bir darbe: saldÄ±rÄ± Ã— 3,0 (oyunculara Ã— 3,3).jdusmanrhasarzlorc/battle-axe€  @@•33S@Êkahraman_vurusu—
 hizli_bicakHÄ±zlÄ± BÄ±Ã§ak (0¸=   @BhasarJtekZÃ‡abuk bir bÄ±Ã§ak darbesi.jdusmanrhasarzlorc/broad-dagger€ÍÌ¬?²hancerÊbicakÕ   @Ù
 zehirli_hancerZehirli HanÃ§er (0À>=   @BhasarJtekZXZehirli bir hanÃ§erle derin yara aÃ§ar; hedefin aldÄ±ÄŸÄ± iyileÅŸtirme 8 sn %30 azalÄ±r.jdusmanrhasarzlorc/dripping-knife€   @²hancerÊbicakÕ   @Õ
 golge_vurusuGÃ¶lge VuruÅŸu 
-(0°m=   @BhasarJtekZXGÃ¶lgelerden gelen, kritik ÅŸansÄ± yÃ¼ksek vuruÅŸ: saldÄ±rÄ± Ã— 2,5 (oyunculara Ã— 1,7).jdusmanrhasarzlorc/daggers€   @•š™Ù?²hancerÊdonusÕ   @º
+(0°m=   @BhasarJtekZXGÃ¶lgelerden gelen, kritik ÅŸansÄ± yÃ¼ksek vuruÅŸ: saldÄ±rÄ± Ã— 2,5 (oyunculara Ã— 1,7).jdusmanrhasarzlorc/daggers€   @•š™Ù?²hancerÊdonusÕ   @´
 	ates_topu
-AteÅŸ Topu (0è=  ÈABhasarJtekZKBÃ¼yÃ¼cÃ¼'nÃ¼n ana bÃ¼yÃ¼sÃ¼, 1 sn'de bir atÄ±lÄ±r: saldÄ±rÄ± Ã— 0,60 alev.balevjdusmanrhasarzlorc/fireball€š™?Êtek_elÕ   Aˆ
+AteÅŸ Topu (0d=  ÈABhasarJtekZFBÃ¼yÃ¼cÃ¼'nÃ¼n sÃ¼rekli atÄ±lan ana bÃ¼yÃ¼sÃ¼: saldÄ±rÄ± Ã— 0,60 alev.balevjdusmanrhasarzlorc/fireball€š™?Êtek_elÕ   Aˆ
 buz_mizragiBuz MÄ±zraÄŸÄ± (0Ø6=  ÈABhasarJtekZKeskin bir buz mÄ±zraÄŸÄ±.bbuzjdusmanrhasarzlorc/ice-bolt€š™@Êiki_el¡
 alev_yagmuruAlev YaÄŸmuru 
 (#0à]=  ÈABhasarJyerU   @Z1SeÃ§tiÄŸin yerin 5 m Ã§evresine alev yaÄŸdÄ±rÄ±r.balevjyerrhasarzlorc/fire-zone€ÍÌÌ?ÊalanŒ
-sifaÅifa (0 =  @ABiyilestirmeJtekZ,Kendini veya dost bir oyuncuyu iyileÅŸtirir.jdostriyilestirmezlorc/magic-palm   @Êsifaí
-kutsal_isikKutsal IÅŸÄ±k (0è=  @ABhasarJtekZiSaÄŸlÄ±kÃ§Ä±'nÄ±n ana vuruÅŸu, 1 sn'de bir basÄ±lÄ±r: saldÄ±rÄ± Ã— 0,53 yÄ±ldÄ±rÄ±m (oyunculara Ã— 0,67).byildirimjdusmanrhasarzlorc/sunbeams€Qˆ?•ãª*?Êsaldiri_buyuÕ   A¼
+sifaÅifa (0 =  @ABiyilestirmeJtekZ,Kendini veya dost bir oyuncuyu iyileÅŸtirir.jdostriyilestirmezlorc/magic-palm   @Êsifaç
+kutsal_isikKutsal IÅŸÄ±k (0d=  @ABhasarJtekZdSaÄŸlÄ±kÃ§Ä±'nÄ±n sÃ¼rekli basÄ±lan ana vuruÅŸu: saldÄ±rÄ± Ã— 0,53 yÄ±ldÄ±rÄ±m (oyunculara Ã— 0,67).byildirimjdusmanrhasarzlorc/sunbeams€Qˆ?•ãª*?Êsaldiri_buyuÕ   A¼
 
 toplu_sifaToplu Åifa 
 ((0˜u=  @ABiyilestirmeJkendi_cevresiU   AZ9Ã‡evrendeki 8 m iÃ§indeki bÃ¼tÃ¼n dostlarÄ± iyileÅŸtirir.jkendiriyilestirmezdelapouite/healingff¦?¨Êtoplu˜
@@ -1070,8 +1070,8 @@ parti_buffzlorc/shoutingÊnara®
 buyu_kesen_vurusBÃ¼yÃ¼ Kesen VuruÅŸ #(0˜u=   @BhasarJtekZ\SaldÄ±rÄ± Ã— 1,2; hedefin bÃ¼yÃ¼ hasarÄ± 3 sn %10 azalÄ±r, 2 sn skill kullanamaz (susturma).jdusmanrkontrolzdelapouite/silenced€š™™?Êkesik¥
 kor_eden_tozKÃ¶r Eden Toz -(#0¨Ã=   @B
 zayiflatmaJtekZ4Hedef 3 sn boyunca vuruÅŸlarÄ±nÄ±n %30'unu Ä±skalar.jdusmanrkontrolzdelapouite/blindfoldÊfirlatma¸
-olum_darbesiÃ–lÃ¼m Darbesi 7(0 œ=   @BhasarJtekZ:SaldÄ±rÄ± Ã— 1,5; hedefin canÄ± %30'un altÄ±ndaysa Ã— 2,0.jdusmanrhasarzlorc/bleeding-wound€  À?²hancerÊolumÕ   @³
-tekli_okTekli Ok (0è=  ¨ABhasarJtekZ@OkÃ§u'nun ana atÄ±ÅŸÄ±, 1 sn'de bir atÄ±lÄ±r: saldÄ±rÄ± Ã— 0,45.jdusmanrhasarzlorc/arrow-flights€ffæ>²yayÊyay_atisÕ   @´
+olum_darbesiÃ–lÃ¼m Darbesi 7(0 œ=   @BhasarJtekZ:SaldÄ±rÄ± Ã— 1,5; hedefin canÄ± %30'un altÄ±ndaysa Ã— 2,0.jdusmanrhasarzlorc/bleeding-wound€  À?²hancerÊolumÕ   @¨
+tekli_okTekli Ok (0d=  ¨ABhasarJtekZ6OkÃ§u'nun sÃ¼rekli atÄ±lan ana oku: saldÄ±rÄ± Ã— 0,45.jdusmanrhasarzlorc/arrow-flights€ffæ>²yayÊyay_atisÕ   @´
 nisanci_atisiNiÅŸancÄ± AtÄ±ÅŸÄ± 
 (0À>=  ¨ABhasarJtekZ3Ã–zenle niÅŸan alÄ±nmÄ±ÅŸ tek ok: saldÄ±rÄ± Ã— 2,2.jdusmanrhasarzlorc/crosshair-arrow€ÍÌ@•33S@²yayÊnisanØ
 uclu_ok
