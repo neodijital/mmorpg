@@ -8,10 +8,10 @@ import (
 	"log/slog"
 	"net"
 	"runtime"
+	"runtime/debug"
 	"strings"
 	"sync"
 	"time"
-	"unicode"
 	"unicode/utf8"
 
 	"golang.org/x/crypto/bcrypt"
@@ -33,6 +33,9 @@ type Server struct {
 	store    *store.Store
 	sessions *session.Store
 	log      *slog.Logger
+
+	// GMNames: yönetici karakterlerinin adları (gamedata.GMNames); başkası alamaz.
+	GMNames []string
 
 	// bcrypt CPU yoğun: aynı anda en fazla bu kadar hash hesaplanır.
 	hashSem chan struct{}
@@ -69,11 +72,6 @@ func (s *Server) Serve(ctx context.Context, ln net.Listener) error {
 			if ctx.Err() != nil {
 				return nil
 			}
-			var ne net.Error
-			if errors.As(err, &ne) && ne.Timeout() {
-				time.Sleep(50 * time.Millisecond)
-				continue
-			}
 			return err
 		}
 		go s.route(ctx, nc)
@@ -90,6 +88,12 @@ type connState struct {
 }
 
 func (s *Server) handleConn(ctx context.Context, c *netx.Conn) {
+	defer func() { // tek bir bağlantının hatası login sunucusunu kapatmasın
+		if r := recover(); r != nil {
+			c.Close()
+			s.log.Error("login bağlantısında panik", "ip", c.RemoteIP, "hata", r, "yigin", string(debug.Stack()))
+		}
+	}()
 	st := &connState{}
 	err := c.ReadLoop(2*time.Minute, 20, func(env *pb.Envelope) error {
 		resp := s.dispatch(ctx, c, st, env)
@@ -200,28 +204,30 @@ func ValidPassword(p string) bool {
 	return len(p) >= 6 && len(p) <= 64 // bcrypt 72 baytı aşamaz
 }
 
-// ValidCharacterName: 2-16 harf/rakam; Türkçe harfler dahil her dilden harf olabilir,
-// boşluk ve sembol olmaz, rakamla başlayamaz.
-func ValidCharacterName(n string) bool {
-	count := utf8.RuneCountInString(n)
-	if count < 2 || count > 16 || !utf8.ValidString(n) {
+// withHashSlot, sırası gelince f'yi çalıştırır; ctx biterse çalıştırmadan false döner (giriş yağmurunda bekleyenler
+// birikip sunucuyu dakikalarca meşgul etmesin).
+func (s *Server) withHashSlot(ctx context.Context, f func()) bool {
+	select {
+	case s.hashSem <- struct{}{}:
+	case <-ctx.Done():
 		return false
 	}
-	for i, r := range n {
-		if i == 0 && !unicode.IsLetter(r) {
-			return false
-		}
-		if !unicode.IsLetter(r) && !unicode.IsDigit(r) {
-			return false
-		}
-	}
+	defer func() { <-s.hashSem }()
+	f()
 	return true
 }
 
-func (s *Server) withHashSlot(f func()) {
-	s.hashSem <- struct{}{}
-	defer func() { <-s.hashSem }()
-	f()
+// kolaySifreler: saldırganların ilk denediği şifreler. Hesap açarken kabul edilmez.
+var kolaySifreler = map[string]bool{"123456": true, "1234567": true, "12345678": true, "123456789": true, "1234567890": true,
+	"0123456789": true, "123123": true, "123321": true, "654321": true, "112233": true, "121212": true, "987654321": true,
+	"qwerty": true, "qwerty123": true, "password": true, "abc123": true, "asdasd": true, "asdfgh": true, "123qwe": true, "1q2w3e": true,
+	"sifre1": true, "şifre": true, "parola": true, "sifresifre": true, "galatasaray": true, "fenerbahce": true, "besiktas": true,
+	"trabzonspor": true, "istanbul": true, "seniseviyorum": true, "askim1": true, "diyarlar": true}
+
+// kolaySifre: kullanıcı adıyla aynı, tek harfin tekrarı ya da herkesin kullandığı bir şifre mi.
+func kolaySifre(user, pass string) bool {
+	p := strings.ToLower(pass)
+	return kolaySifreler[p] || p == strings.ToLower(user) || strings.Trim(p, p[:1]) == ""
 }
 
 func (s *Server) register(ctx context.Context, c *netx.Conn, req *pb.RegisterRequest) pb.ResultCode {
@@ -231,7 +237,7 @@ func (s *Server) register(ctx context.Context, c *netx.Conn, req *pb.RegisterReq
 	if !ValidUsername(req.Username) {
 		return pb.ResultCode_ERR_INVALID_USERNAME
 	}
-	if !ValidPassword(req.Password) {
+	if !ValidPassword(req.Password) || kolaySifre(req.Username, req.Password) {
 		return pb.ResultCode_ERR_INVALID_PASSWORD
 	}
 	// Aynı IP'den seri hesap açmayı sınırla.
@@ -242,7 +248,9 @@ func (s *Server) register(ctx context.Context, c *netx.Conn, req *pb.RegisterReq
 	}
 	var hash []byte
 	var err error
-	s.withHashSlot(func() { hash, err = bcrypt.GenerateFromPassword([]byte(req.Password), bcryptCost) })
+	if !s.withHashSlot(ctx, func() { hash, err = bcrypt.GenerateFromPassword([]byte(req.Password), bcryptCost) }) {
+		return pb.ResultCode_ERR_RATE_LIMITED
+	}
 	if err != nil {
 		return pb.ResultCode_ERR_INTERNAL
 	}
@@ -291,12 +299,12 @@ func (s *Server) authenticate(ctx context.Context, c *netx.Conn, req *pb.LoginRe
 	if !s.versionOK(req.ClientVersion) || s.eskiUygulama(req.AppCode) {
 		return nil, pb.ResultCode_ERR_VERSION_MISMATCH
 	}
-	limitKey := "login:" + c.RemoteIP
-	if n, err := s.sessions.Failures(ctx, limitKey); err == nil && n >= int64(s.cfg.Login.MaxFailedLoginsPerMinute) {
+	ipKey, limit := "login:"+c.RemoteIP, int64(s.cfg.Login.MaxFailedLoginsPerMinute)
+	if s.cokDeneme(ctx, ipKey, limit) {
 		return nil, pb.ResultCode_ERR_RATE_LIMITED
 	}
 	fail := func(code pb.ResultCode) (*store.Account, pb.ResultCode) {
-		_, _ = s.sessions.CountFailure(ctx, limitKey, time.Minute)
+		_, _ = s.sessions.CountFailure(ctx, ipKey, time.Minute)
 		return nil, code
 	}
 	if req.DeviceToken != "" {
@@ -325,12 +333,49 @@ func (s *Server) authenticate(ctx context.Context, c *netx.Conn, req *pb.LoginRe
 	if acc != nil {
 		hash = []byte(acc.PasswordHash)
 	}
-	var cmpErr error
-	s.withHashSlot(func() { cmpErr = bcrypt.CompareHashAndPassword(hash, []byte(req.Password)) })
-	if acc == nil || cmpErr != nil {
-		return fail(pb.ResultCode_ERR_INVALID_CREDENTIALS)
+	// Çok adresten tek hesaba şifre denemesi: hesabın kendi sınırı da var. Sahibi kilitlenmesin diye son girdiği
+	// adres ve cihaz anahtarıyla giriş bunun dışındadır. Olmayan hesap da sayılır, yoksa hangi adın kayıtlı olduğu
+	// yanıttan anlaşılırdı.
+	accKey := ""
+	if acc == nil || acc.LastIP != c.RemoteIP {
+		accKey = "hesap:" + strings.ToLower(req.Username)
+	}
+	// Sınırlar sıra gelince bakılır ve yanlış deneme sıra bırakılmadan sayılır: aynı anda açılan yüzlerce bağlantı
+	// sınırı aşamaz (en çok işlemci sayısı kadar taşar), aynı adresten birlikte giren dürüst oyuncular da takılmaz.
+	code := pb.ResultCode_ERR_RATE_LIMITED
+	s.withHashSlot(ctx, func() {
+		if s.cokDeneme(ctx, ipKey, limit) {
+			return
+		}
+		if accKey != "" && s.cokDeneme(ctx, accKey, hesapDeneme) {
+			s.log.Warn("hesaba çok sayıda şifre denemesi", "kullanici", req.Username, "ip", c.RemoteIP)
+			return
+		}
+		if bcrypt.CompareHashAndPassword(hash, []byte(req.Password)) == nil && acc != nil {
+			code = pb.ResultCode_OK
+			return
+		}
+		if accKey != "" {
+			_, _ = s.sessions.CountFailure(ctx, accKey, hesapPencere)
+		}
+		_, code = fail(pb.ResultCode_ERR_INVALID_CREDENTIALS)
+	})
+	if code != pb.ResultCode_OK {
+		return nil, code
 	}
 	return acc, pb.ResultCode_OK
+}
+
+// Bir hesaba hesapPencere içinde en çok hesapDeneme yanlış şifre (bütün adreslerden toplam).
+const (
+	hesapDeneme  = 20
+	hesapPencere = 15 * time.Minute
+)
+
+// cokDeneme: anahtarın yanlış deneme sınırı doldu mu. Redis'e ulaşılamazsa giriş engellenmez.
+func (s *Server) cokDeneme(ctx context.Context, key string, limit int64) bool {
+	n, err := s.sessions.Failures(ctx, key)
+	return err == nil && n >= limit
 }
 
 func toSummary(ch *store.Character) *pb.CharacterSummary {
@@ -372,6 +417,21 @@ func (s *Server) createChar(ctx context.Context, st *connState, req *pb.CreateCh
 	if req.Class < pb.CharacterClass_CLASS_WARRIOR || req.Class > pb.CharacterClass_CLASS_PRIEST ||
 		(req.Faction != pb.Faction_FACTION_FIRST && req.Faction != pb.Faction_FACTION_SECOND) {
 		return &pb.CreateCharacterResponse{Result: pb.ResultCode_ERR_BAD_REQUEST}
+	}
+	// GM yetkisi karakterin adından gelir (genel.yaml → gm.karakterler): silinince boşalan adı başkası alamasın,
+	// benzeriyle de kimse yönetici gibi görünmesin.
+	if ayni, taklit := s.gmAdi(req.Name); taklit {
+		return &pb.CreateCharacterResponse{Result: pb.ResultCode_ERR_NAME_TAKEN}
+	} else if ayni {
+		owner, err := s.store.FirstNameOwner(ctx, req.Name)
+		if err != nil {
+			s.log.Error("ad sahibi okunamadı", "hata", err)
+			return &pb.CreateCharacterResponse{Result: pb.ResultCode_ERR_INTERNAL}
+		}
+		if owner != 0 && owner != st.accountID {
+			s.log.Warn("GM adı başka hesaptan istendi", "hesap", st.accountID, "isim", req.Name)
+			return &pb.CreateCharacterResponse{Result: pb.ResultCode_ERR_NAME_TAKEN}
+		}
 	}
 	ch := &store.Character{
 		AccountID: st.accountID,

@@ -29,6 +29,7 @@ type Account struct {
 	IsGM         bool
 	BannedUntil  *time.Time
 	BanReason    string
+	LastIP       string // son girişin adresi (yalnız AccountByUsername doldurur)
 }
 
 type Character struct {
@@ -76,9 +77,9 @@ func (s *Store) CreateAccount(ctx context.Context, username, passwordHash string
 func (s *Store) AccountByUsername(ctx context.Context, username string) (*Account, error) {
 	a := &Account{}
 	err := s.db.QueryRow(ctx,
-		`SELECT id, username, password_hash, is_gm, banned_until, ban_reason
+		`SELECT id, username, password_hash, is_gm, banned_until, ban_reason, coalesce(last_login_ip, '')
 		   FROM accounts WHERE lower(username) = lower($1)`, username).
-		Scan(&a.ID, &a.Username, &a.PasswordHash, &a.IsGM, &a.BannedUntil, &a.BanReason)
+		Scan(&a.ID, &a.Username, &a.PasswordHash, &a.IsGM, &a.BannedUntil, &a.BanReason, &a.LastIP)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, ErrNotFound
 	}
@@ -131,6 +132,17 @@ func (s *Store) CharacterForAccount(ctx context.Context, accountID, charID int64
 	return scanChar(s.db.QueryRow(ctx,
 		`SELECT `+charColumns+` FROM characters
 		  WHERE id = $1 AND account_id = $2 AND deleted_at IS NULL`, charID, accountID))
+}
+
+// FirstNameOwner, bu adı (büyük/küçük harf farkı olmadan) ilk alan karakterin hesabı; silinmiş karakterler de sayılır.
+// Ad hiç kullanılmadıysa 0.
+func (s *Store) FirstNameOwner(ctx context.Context, name string) (int64, error) {
+	var id int64
+	err := s.db.QueryRow(ctx, `SELECT account_id FROM characters WHERE lower(name) = lower($1) ORDER BY id LIMIT 1`, name).Scan(&id)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return 0, nil
+	}
+	return id, err
 }
 
 // CreateCharacter, hesabın karakter sayısı sınırın altındaysa karakteri oluşturur.
