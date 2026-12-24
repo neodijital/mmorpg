@@ -672,3 +672,10 @@ yeniden boyar. Girdi, boyanmamış eski dosyadır (git geçmişinde 0.208.0); bo
 
 `python kart_ciz.py <ağaç.blend> client-godot/Doga/Bitki/Kart_Cam.png nesne:açı:yükseklik ×4`: 3B ağacın dört görünüşünü yan yana
 dizen saydam atlas. Örgüsü (`Kart_Cam.obj`) ağacın siluetine göre daralan 8 üçgendir: boş piksel az boyansın.
+
+### Yere oturtma (`yere_oturt.py`, 0.230.0)
+
+Tek bir kökün ucu en alçak nokta olunca ağacın kalan kökleri havada duruyordu. `python yere_oturt.py <model.obj> <pay>` bütün köşeleri pay kadar
+(modelin kendi biriminde) aşağı indirir. Uygulanan paylar (ikinci kez uygulama): Kit_Sogut 0,041; Kit_KuruAgac 0,032; Kit_BatakAgac 0,014;
+Kit_BatakKuru 0,005; Kit_YanikAgac 0,009; Kit_TasYosun 0,045; Kit_Kutuk 0,030; Kit_KizilKayrak 0,015; Kit_CicekMor ve Kit_CicekBeyaz 0,040;
+Meshy_Koru_a/b/c 0,020; Meshy_Hus_a/b/c 0,014; Kart_Cam 0,008.

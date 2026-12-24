@@ -143,6 +143,12 @@ void fragment() {
 		col = texture(cobble, uv).rgb * cobble_tint;
 		if (kN > 0.0) nT = nrm_unpack(texture(cobble_n, uv));
 		rough = 0.9;
+		// Tek düze durmasın: geniş aşınmış (sıcak, açık) ve nemli (soğuk, koyu) alanlar, nemlinin içinde taş aralarında yosun.
+		// Yeni okuma yok: yukarıdaki iki gürültü.
+		float leke = smoothstep(0.36, 0.64, nBig * 0.7 + nSm * 0.3);
+		float ara = 1.0 - smoothstep(0.04, 0.16, dot(col, vec3(0.333)));   // koyu derz
+		col *= mix(vec3(0.80, 0.84, 0.88), vec3(1.10, 1.05, 0.97), leke);
+		col = mix(col, vec3(0.10, 0.13, 0.05), ara * (1.0 - leke) * smoothstep(0.40, 0.62, nSm) * 0.4);
 	}
 
 	// Kir ve eskime: büyük lekeler, surların ve meydan kenarının dibi biraz koyu.
