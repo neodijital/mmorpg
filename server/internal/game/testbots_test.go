@@ -110,7 +110,7 @@ func TestBotsFight(t *testing.T) {
 		start[b.ID] = [2]float32{b.X, b.Z}
 	}
 	var hurt, died, revived bool
-	deadAt := map[uint32]bool{}
+	deadAt := map[uint32][2]float32{}
 	deadline := time.Now().Add(15 * time.Second)
 	for time.Now().Before(deadline) && !(hurt && died && revived) {
 		time.Sleep(100 * time.Millisecond)
@@ -120,14 +120,17 @@ func TestBotsFight(t *testing.T) {
 				hurt = true
 			}
 			if b.Dead {
-				died, deadAt[b.ID] = true, true
-			} else if deadAt[b.ID] {
+				died, deadAt[b.ID] = true, [2]float32{b.X, b.Z}
+			} else if at, ok := deadAt[b.ID]; ok {
+				delete(deadAt, b.ID)
+				if within(b.X, b.Z, at[0], at[1], 5) {
+					continue // kampını beklemeden Sağlıkçı dostu diriltti (Diriltme skilli)
+				}
 				revived = true
 				cx, cz := w.data.Maps[0].Camp(int32(b.Faction))
 				if !within(b.X, b.Z, cx, cz, 60) {
 					t.Fatalf("%s kampında dirilmeliydi: (%.0f, %.0f)", b.Name, b.X, b.Z)
 				}
-				delete(deadAt, b.ID)
 			}
 		}
 	}

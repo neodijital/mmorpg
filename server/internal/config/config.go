@@ -41,6 +41,9 @@ type LoginConfig struct {
 	MaxFailedLoginsPerMinute int `yaml:"max_failed_logins_per_minute"`
 	// Bir IP'den saatte açılabilecek hesap sayısı (0 = sınırsız; bot testlerinde 0 yap).
 	MaxRegistrationsPerHour int `yaml:"max_registrations_per_hour"`
+	// Bir adresten aynı anda açık bağlantı ve toplam bağlantı sınırı (0 = sınırsız; netx.Listener).
+	MaxConnsPerIP int `yaml:"max_connections_per_ip"`
+	MaxConns      int `yaml:"max_connections"`
 	// Telefonların indireceği APK'ların klasörü (login portundan HTTP ile sunulur: /surum, /indir).
 	UpdateDir string `yaml:"update_dir"`
 	// Yeni karakterin doğduğu yer.
@@ -50,19 +53,21 @@ type LoginConfig struct {
 }
 
 type GameConfig struct {
-	Listen       string   `yaml:"listen"`
-	TickRate     int      `yaml:"tick_rate"`
-	MaxPlayers   int      `yaml:"max_players"`
-	MapID        int32    `yaml:"map_id"`
-	MapMinX      float32  `yaml:"map_min_x"`
-	MapMinZ      float32  `yaml:"map_min_z"`
-	MapMaxX      float32  `yaml:"map_max_x"`
-	MapMaxZ      float32  `yaml:"map_max_z"`
-	AOICellSize  float32  `yaml:"aoi_cell_size"`
-	MoveSpeed    float32  `yaml:"move_speed"`
-	ResumeGrace  Duration `yaml:"resume_grace"`
-	SaveInterval Duration `yaml:"save_interval"`
-	IdleTimeout  Duration `yaml:"idle_timeout"`
+	Listen     string `yaml:"listen"`
+	TickRate   int    `yaml:"tick_rate"`
+	MaxPlayers int    `yaml:"max_players"`
+	// Bir adresten aynı anda açık bağlantı (0 = sınırsız; netx.Listener). Toplam sınır max_players'tan hesaplanır.
+	MaxConnsPerIP int      `yaml:"max_connections_per_ip"`
+	MapID         int32    `yaml:"map_id"`
+	MapMinX       float32  `yaml:"map_min_x"`
+	MapMinZ       float32  `yaml:"map_min_z"`
+	MapMaxX       float32  `yaml:"map_max_x"`
+	MapMaxZ       float32  `yaml:"map_max_z"`
+	AOICellSize   float32  `yaml:"aoi_cell_size"`
+	MoveSpeed     float32  `yaml:"move_speed"`
+	ResumeGrace   Duration `yaml:"resume_grace"`
+	SaveInterval  Duration `yaml:"save_interval"`
+	IdleTimeout   Duration `yaml:"idle_timeout"`
 	// Bağlantı başına saniyede izin verilen paket sayısı.
 	MaxPacketsPerSecond int `yaml:"max_packets_per_second"`
 	// İki sohbet mesajı arasındaki asgari süre.
@@ -103,6 +108,8 @@ func Default() Config {
 			WorldTokenTTL:            Duration{60 * time.Second},
 			MaxFailedLoginsPerMinute: 10,
 			MaxRegistrationsPerHour:  20,
+			MaxConnsPerIP:            100,
+			MaxConns:                 4000,
 			StartMapID:               1,
 			StartX:                   560,
 			StartZ:                   640,
@@ -123,6 +130,7 @@ func Default() Config {
 			PerfRetention:       Duration{7 * 24 * time.Hour},
 			IdleTimeout:         Duration{45 * time.Second},
 			MaxPacketsPerSecond: 50,
+			MaxConnsPerIP:       200,
 			ChatCooldown:        Duration{700 * time.Millisecond},
 			DebugListen:         "127.0.0.1:7199",
 			DataDir:             "data",

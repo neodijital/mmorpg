@@ -30,11 +30,12 @@ public partial class PlayerCombat : Node
     string _pendingSkill;    // menzile girince kullanılacak skill
     // Animasyon kilidi (genel.yaml → dovus.ortak_bekleme): son skill'den sonra bu ana kadar başka skill basılamaz.
     double _gcdUntil;
-    // Kilit ya da bekleme bitmek üzereyken basılan skill: hazır olunca kendiliğinden kullanılır (ana skill'e saniyede
-    // bir basarken basış erken düşse de kaybolmasın, sunucu "hazır değil" demesin).
+    // Kilit ya da bekleme bitmek üzereyken basılan skill: hazır olunca kendiliğinden kullanılır (basış erken
+    // düşse de kaybolmasın). Combo'da adımın hemen ardından basılır, sunucunun "kilit kesildi" haberi daha yoldadır:
+    // pencere bu yüzden kilidin çoğunu kapsar.
     string _queuedSkill;
     double _queuedAt;
-    const double QueueWindow = 0.6;
+    const double QueueWindow = 0.85;
     double _nextChase;
 
     /// Yere atılan alan büyüsü için nişan alınıyor mu (Meteor, Alev Yağmuru...): seçili büyü, yoksa null.
@@ -126,8 +127,6 @@ public partial class PlayerCombat : Node
         {
             // Vuruştan sonra bir adım atıldı: animasyonun kalanı kesilir, sıradaki skill kilit bitmeden basılır.
             _gcdUntil = Now + s.CooldownMs / 1000.0;
-            if (GameDB.Skill(s.SkillId) is { } ks && ks.CooldownMs <= GameDB.GlobalCooldown * 1000f)
-                _cooldownUntil[s.SkillId] = _gcdUntil;   // ana skill'in kendi beklemesi de kısalır
             if (LocalPlayer.Instance is { } ben)
             {
                 ben.View?.KomboKes();
@@ -144,7 +143,7 @@ public partial class PlayerCombat : Node
         _cooldownUntil[s.SkillId] = Now + s.CooldownMs / 1000.0;
         _cooldownTotal[s.SkillId] = s.CooldownMs / 1000.0;
         // Her skill animasyon kilidi kadar (1 sn) kilitler; tuşa seri basmak bunu kısaltmaz, combo kısaltır.
-        _gcdUntil = Now + System.Math.Min(GameDB.GlobalCooldown, s.CooldownMs / 1000.0);
+        _gcdUntil = Now + GameDB.GlobalCooldown;
     }
 
     /// Skill'in kullanılabilmesine kalan süre: kendi beklemesi ya da animasyon kilidi, hangisi uzunsa.
@@ -790,7 +789,7 @@ public partial class PlayerCombat : Node
         // Kilit bitmek üzereyken basılan skill: hazır olunca kullan.
         if (_queuedSkill != null)
         {
-            if (Dead || Now - _queuedAt > QueueWindow + 0.6) _queuedSkill = null;
+            if (Dead || Now - _queuedAt > QueueWindow + 0.35) _queuedSkill = null;
             else if (ReadyIn(_queuedSkill) <= 0)
             {
                 var q = GameDB.Skill(_queuedSkill);
