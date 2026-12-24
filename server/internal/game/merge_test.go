@@ -273,3 +273,33 @@ func TestSetBonusInDerived(t *testing.T) {
 		t.Fatalf("2 parçada savunma bonusu olmamalı: %d", dv.Res.Sword)
 	}
 }
+
+// Yüzükte istemcinin seçtiği yuva değişir; seçilmezse eskisi gibi ilk yuva. Tek yuvalı eşyada seçim etkisizdir.
+func TestEquipChosenRingSlot(t *testing.T) {
+	w := testWorld()
+	p, _ := nearSmith(t, w)
+	p.Level = 30
+	r1, r2 := pb.EquipSlot_EQUIP_RING1, pb.EquipSlot_EQUIP_RING2
+	wear := func(code, option string) {
+		addN(w, p, code, 1, 0)
+		w.handleUseItem(p, &pb.UseItemRequest{Slot: slotOf(p, code), Option: option})
+	}
+	check := func(a, b string) {
+		t.Helper()
+		if p.inv.Equip[r1] != a || p.inv.Equip[r2] != b {
+			t.Fatalf("yuvalar %q, %q olmalı: %q, %q", a, b, p.inv.Equip[r1], p.inv.Equip[r2])
+		}
+	}
+	wear("yakut_platin_yuzuk", "")
+	wear("bakir_yuzuk", "")
+	check("yakut_platin_yuzuk", "bakir_yuzuk")
+	wear("gumus_yuzuk", "2")
+	check("yakut_platin_yuzuk", "gumus_yuzuk")
+	if p.inv.Count("bakir_yuzuk") != 1 {
+		t.Fatal("çıkan yüzük çantaya dönmeli")
+	}
+	wear("alp_yuzugu", "1")
+	check("alp_yuzugu", "gumus_yuzuk")
+	wear("yakut_altin_yuzuk", "x")
+	check("yakut_altin_yuzuk", "gumus_yuzuk")
+}

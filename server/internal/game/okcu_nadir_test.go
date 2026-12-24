@@ -198,7 +198,7 @@ func TestBowSetAlternative(t *testing.T) {
 	w.recalc(p)
 	withDagger := p.dv
 	p.inv.Slots[5] = Slot{ID: "akinci_yayi", Count: 1}
-	w.equip(p, 5, w.data.Items["akinci_yayi"])
+	w.equip(p, 5, w.data.Items["akinci_yayi"], "")
 	if p.inv.Equip[pb.EquipSlot_EQUIP_WEAPON] != "akinci_yayi" || p.inv.Slots[5].ID != "akinci_hanceri" {
 		t.Fatalf("yay takılınca hançer çantaya dönmeli: silah %q, yuva %+v", p.inv.Equip[pb.EquipSlot_EQUIP_WEAPON], p.inv.Slots[5])
 	}

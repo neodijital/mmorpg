@@ -6181,6 +6181,27 @@ public partial class DevAutomation : Node
         ui.Hud.Inventory.SlotPressed(Bag($"efsane_{pre}_yuzugu"));
         await Wait(0.6);
         await Shot("set_karti");
+        ui.Hud.Popup.Visible = false;
+
+        // İki yüzük yuvası doluyken "Tak" zayıf olanı değiştirir; yuvaya sürüklenince o yuvadaki değişir.
+        string Yuva(EquipSlot y)
+        {
+            foreach (var e in client.Inventory.Equipped) if (e.Slot == y) return e.ItemId;
+            return "";
+        }
+        async Task Tak(string kod)
+        {
+            await Gm("/ver " + kod);
+            foreach (var s in client.Inventory.Items) if (s.ItemId == kod) { OneriKarti.Tak(s); break; }
+            await Wait(0.8);
+        }
+        await Tak($"efsane_{pre}_yuzugu");
+        await Tak("bakir_yuzuk");
+        await Tak("yakut_platin_yuzuk");
+        Check(Yuva(EquipSlot.EquipRing1) == $"efsane_{pre}_yuzugu" && Yuva(EquipSlot.EquipRing2) == "yakut_platin_yuzuk", "zayıf yüzük değişti, güçlüsü kaldı");
+        client.Equip(Bag("bakir_yuzuk"), EquipSlot.EquipRing1);
+        await Wait(0.8);
+        Check(Yuva(EquipSlot.EquipRing1) == "bakir_yuzuk", "seçilen yuvaya takıldı");
         GD.Print("[OTO-TEST] birleştirme testi bitti");
     }
 

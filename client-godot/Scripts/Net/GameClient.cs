@@ -373,6 +373,17 @@ namespace Mmo.Net
         public void RemoveCostume(EquipSlot slot) => SendGame(new Envelope { CostumeRemoveReq = new CostumeRemoveRequest { Slot = slot } });
         public void HideCostume(EquipSlot slot, bool hidden) => SendGame(new Envelope { CostumeHideReq = new CostumeHideRequest { Slot = slot, Hidden = hidden } });
         public void UseItem(int slot) => SendGame(new Envelope { UseItemReq = new UseItemRequest { Slot = slot } });
+        /// Eşyayı tak. Yüzük ve küpede iki yuvadan biri seçilebilir; seçilmezse ilk boş yuva, yoksa ilk yuva.
+        public void Equip(int slot, EquipSlot yuva = EquipSlot.EquipNone) => SendGame(new Envelope { UseItemReq = new UseItemRequest
+        {
+            Slot = slot,
+            Option = yuva switch
+            {
+                EquipSlot.EquipRing1 or EquipSlot.EquipEarring1 => "1",
+                EquipSlot.EquipRing2 or EquipSlot.EquipEarring2 => "2",
+                _ => "",
+            },
+        } });
         public void Unequip(EquipSlot slot) => SendGame(new Envelope { UnequipReq = new UnequipRequest { EquipSlot = slot } });
         public void ShopBuy(string itemId, int count) =>
             SendGame(new Envelope { ShopBuyReq = new ShopBuyRequest { ItemId = itemId, Count = count } });

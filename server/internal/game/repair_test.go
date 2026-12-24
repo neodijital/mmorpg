@@ -79,7 +79,7 @@ func TestWearAndRepair(t *testing.T) {
 	if msg := w.transfer(bank, 0, p.inv, bag, 0); msg == "" || bank.Slots[0].Wear != 0 || p.inv.Slots[bag].ID != "goksel_kilic" {
 		t.Fatal("aşınmış eşya yer değiştirerek de bankaya geçmemeli")
 	}
-	w.equip(p, bag, it)
+	w.equip(p, bag, it, "")
 	sl, eq = p.inv.MarshalDB()
 	inv2, _, _ = LoadInventory(w.data, len(p.inv.Slots), "", sl, eq)
 	if inv2.EquipWear[pb.EquipSlot_EQUIP_WEAPON] != gamedata.MaxWear || inv2.EquipPlus[pb.EquipSlot_EQUIP_WEAPON] != 7 {

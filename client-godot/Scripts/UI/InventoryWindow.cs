@@ -239,7 +239,10 @@ public partial class InventoryWindow : GameWindow
                     acts.Add((GameDB.CostumeBonusText(it.Costume, b), () => AskCostume(idx, bonus)));
                 }
         }
-        else if (it != null && it.EquipSlot != EquipSlot.EquipNone) acts.Add(("Tak", () => Client.UseItem(idx)));
+        else if (it != null && it.EquipSlot != EquipSlot.EquipNone) acts.Add(("Tak", () =>
+        {
+            foreach (var st in Client.Inventory.Items) if (st.Slot == idx) { OneriKarti.Tak(st); return; }
+        }));
         bool nearShop = PlayerCombat.Instance?.NearNpc("tuccar") ?? false;
         if (nearShop && it != null && it.SellPrice > 0)
         {
@@ -309,7 +312,9 @@ public partial class InventoryWindow : GameWindow
         else if (to.Group == "takili")
         {
             var it = GameDB.Item(src.ItemId);
-            if (it != null && it.EquipSlot != EquipSlot.EquipNone) Client.UseItem(src.Index);
+            if (it == null || it.EquipSlot == EquipSlot.EquipNone) return;
+            var yuva = (EquipSlot)to.Index;   // yüzük ve küpede bırakılan yuvaya takılır
+            Client.Equip(src.Index, Array.IndexOf(GameDB.SameSlots(it.EquipSlot), yuva) >= 0 ? yuva : EquipSlot.EquipNone);
         }
     }
 }
