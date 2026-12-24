@@ -18,6 +18,7 @@ client-unity/Assets/Packages/
 *.sln
 *.apk
 server/guncelleme/*.part
+server/guncelleme/*.hazir
 *.aab
 *.keystore
 .vs/

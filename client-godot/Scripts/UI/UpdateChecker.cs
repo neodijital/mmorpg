@@ -1,6 +1,8 @@
 // Oyun içi güncelleme. Açılışta login sunucusuna (aynı port, HTTP) "/surum" sorulur; sunucudaki APK'nın kodu
-// Settings.AppVersionCode'dan büyükse "Güncelle" sorulur. Basınca APK oyunun içinde, ekranın üstündeki çubukla
-// iner (oynamaya devam edilebilir). İnince Android'in kurulum ekranı kendiliğinden açılır: "Güncelle", sonra "Aç".
+// Settings.AppVersionCode'dan büyükse güncelleme ekranı açılır. Ekran bütün oyunu örter ve kapatılamaz: yeni sürüm
+// kurulmadan oynanmaz (Yavuz, 24.12.2026). Sunucu da eski sürümü içeri almaz, oyundakini 1 dakika uyarıp çıkarır
+// (server/internal/game/surum.go); o zaman ekranı GameClient.OnVersionOld açar.
+// "Güncelle"ye basınca APK oyunun içinde iner, inince Android'in kurulum ekranı kendiliğinden açılır: "Güncelle", sonra "Aç".
 //
 // Neden tamamen sessiz değil: Android, mağaza dışı bir uygulamanın kendini kullanıcıya sormadan kurmasına izin
 // vermez; kurulum bitince de uygulamayı kapatır. Kurulum ekranındaki "Aç" oyunu yeni sürümle yeniden açar.
@@ -33,8 +35,9 @@ public partial class UpdateChecker : Node
     long _boyut;
     bool _test;
 
-    // Ekranın üstündeki çubuk (GameUI'nin üst katmanı; dokunmayı yalnız düğmesi alır).
-    Control _panel;
+    // Her şeyin üstündeki ekran (altına dokunulmaz).
+    CanvasLayer _ekran;
+    Label _baslik;
     Label _yazi;
     ProgressBar _bar;
     Button _dugme;
@@ -45,6 +48,8 @@ public partial class UpdateChecker : Node
         _test = Array.IndexOf(OS.GetCmdlineUserArgs(), "--guncelleme-test") >= 0;
         if (OS.GetName() != "Android" && !_test) return;
         SetProcess(false);
+        EkranKur();
+        NetworkManager.Instance.Client.OnVersionOld += EskiSurum;
         _http = new HttpRequest { Timeout = 8 };
         AddChild(_http);
         _http.RequestCompleted += OnSurum;
@@ -52,14 +57,28 @@ public partial class UpdateChecker : Node
 #if DEV_ARACLARI
         DevAutomation.Requested(out _, out testHost); // geliştirici testi: --sunucu=...
 #endif
-        _base = $"http://{(string.IsNullOrEmpty(testHost) ? Settings.ServerHost : testHost)}:{Settings.LoginPort}";
+        _testHost = testHost;
+        SurumSor();
+    }
+    string _testHost;
+
+    /// Sunucu bu uygulamayı eski bulup içeri almadı ya da oyundan çıkardı.
+    void EskiSurum()
+    {
+        if (_ekran.Visible) return;
+        Goster("Sürüm bilgisi alınıyor...", null);
         SurumSor();
     }
 
     void SurumSor()
     {
+        // Adres her seferinde okunur: giriş ekranında sunucu değiştirilmiş olabilir.
+        _base = $"http://{(string.IsNullOrEmpty(_testHost) ? Settings.ServerHost : _testHost)}:{Settings.LoginPort}";
+        _http.CancelRequest();   // süren soru varsa yenisi geçerli
         var err = _http.Request(_base + "/surum");
-        if (err != Error.Ok) GD.Print("[GÜNCELLEME] istek atılamadı: " + err);
+        if (err == Error.Ok) return;
+        GD.Print("[GÜNCELLEME] istek atılamadı: " + err);
+        if (_ekran.Visible) Goster("Güncelleme bilgisi alınamadı. İnternetini kontrol et.", null, "Yeniden Dene", SurumSor);
     }
 
     /// Açılışta internet yoksa birkaç kez daha sorulur (yoksa oyuncu eski sürümde kalıyordu).
@@ -68,43 +87,35 @@ public partial class UpdateChecker : Node
     /// İndirilirken sunucuya daha yeni sürüm geldi (eski dosya silindi): onay verilmişti, yenisi sorulmadan iner.
     bool _sormadanIndir;
 
-    /// Çubuğu kurar. GameUI Build() içinde, mesaj kutusundan önce çağırır (mesaj kutusu üstte kalsın).
-    public void BuildBar(Control parent)
+    void EkranKur()
     {
-        var p = new PanelContainer { Name = "GuncellemeCubugu", MouseFilter = Control.MouseFilterEnum.Ignore };
-        p.AddThemeStyleboxOverride("panel", UiTheme.Box(UiTheme.Panel, 22));
-        parent.AddChild(p);
-        UiKit.Corner(p, 0.5f, 0f, new Vector2(0, 20), new Vector2(1100, 0));
-        var h = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        h.AddThemeConstantOverride("separation", 24);
-        p.AddChild(h);
-        var v = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, MouseFilter = Control.MouseFilterEnum.Ignore };
-        v.AddThemeConstantOverride("separation", 10);
-        h.AddChild(v);
-        _yazi = UiKit.Label(v, "", UiTheme.FontSmall, UiTheme.Text);
+        _ekran = new CanvasLayer { Name = "GuncellemeEkrani", Layer = 100, Visible = false };
+        AddChild(_ekran);
+        var kok = UiKit.Fill(new ColorRect { Theme = UiTheme.Build(), Color = new Color(0, 0, 0, 0.8f) });
+        _ekran.AddChild(kok);
+        var v = UiKit.Card(kok, 1000, out var panel);
+        panel.AddThemeStyleboxOverride("panel", UiDoku.Pencere(44));
+        _baslik = UiKit.Title(v, "Yeni sürüm var", UiTheme.FontLarge);
+        _yazi = UiKit.Label(v, "", UiTheme.FontNormal, null, HorizontalAlignment.Center);
         _bar = new ProgressBar
         {
             MinValue = 0, MaxValue = 1, Step = 0, ShowPercentage = false,
-            CustomMinimumSize = new Vector2(0, 22), MouseFilter = Control.MouseFilterEnum.Ignore,
+            CustomMinimumSize = new Vector2(0, 26), MouseFilter = Control.MouseFilterEnum.Ignore,
         };
         var bg = new StyleBoxFlat { BgColor = UiTheme.InputBg };
-        bg.SetCornerRadiusAll(11);
+        bg.SetCornerRadiusAll(13);
         var fg = new StyleBoxFlat { BgColor = UiTheme.Accent };
-        fg.SetCornerRadiusAll(11);
+        fg.SetCornerRadiusAll(13);
         _bar.AddThemeStyleboxOverride("background", bg);
         _bar.AddThemeStyleboxOverride("fill", fg);
         v.AddChild(_bar);
-        _dugme = UiKit.Button(h, "", () => _dugmeIs?.Invoke(), UiTheme.AccentDark, UiTheme.FontSmall, 80);
-        _dugme.CustomMinimumSize = new Vector2(220, 80);
-        _dugme.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
-        p.Visible = false;
-        _panel = p;
+        _dugme = UiKit.Button(v, "", () => _dugmeIs?.Invoke(), UiTheme.AccentDark, UiTheme.FontNormal, 100);
     }
 
-    void Goster(string yazi, double? oran, string dugme = null, Action dugmeIs = null)
+    void Goster(string yazi, double? oran, string dugme = null, Action dugmeIs = null, string baslik = "Yeni sürüm var")
     {
-        if (_panel == null) return;
-        _panel.Visible = true;
+        _ekran.Visible = true;
+        _baslik.Text = baslik;
         _yazi.Text = yazi;
         _bar.Visible = oran.HasValue;
         if (oran.HasValue) _bar.Value = oran.Value;
@@ -113,7 +124,15 @@ public partial class UpdateChecker : Node
         _dugmeIs = dugmeIs;
     }
 
-    public override void _ExitTree() => _indir?.Dur();   // yarım dosya durur, sonraki açılışta sürer
+    public override void _ExitTree()
+    {
+        _indir?.Dur();   // yarım dosya durur, sonraki açılışta sürer
+        if (_ekran != null && NetworkManager.Instance != null) NetworkManager.Instance.Client.OnVersionOld -= EskiSurum;
+    }
+
+    /// Oto-test: ekrandaki yazı (kapalıysa boş) ve düğmesine basma.
+    public string Yazi => _ekran is { Visible: true } ? _yazi.Text : "";
+    public void Bas() => _dugme.EmitSignal(BaseButton.SignalName.Pressed);
 
     /// Kurulu APK'nın yolu (değişmeyen parçalar oradan alınır); bulunamazsa null, dosyanın tamamı iner.
     static string KuruluApk()
@@ -149,6 +168,8 @@ public partial class UpdateChecker : Node
                 _verilmeyen = null;
                 Goster("Güncelleme yarıda kaldı. İnternetini kontrol edip yeniden dene.", null, "Yeniden Dene", YenisiniIndir);
             }
+            else if (_ekran.Visible)
+                Goster("Güncelleme bilgisi alınamadı. İnternetini kontrol et.", null, "Yeniden Dene", SurumSor);
             else if (result != (long)HttpRequest.Result.Success && _tekrar < TekrarSn.Length)
                 GetTree().CreateTimer(TekrarSn[_tekrar++]).Timeout += () => { if (IsInstanceValid(this)) SurumSor(); };
             return;
@@ -161,8 +182,9 @@ public partial class UpdateChecker : Node
         string dosya = d.ContainsKey("dosya") ? d["dosya"].AsString() : "";
         _boyut = d.ContainsKey("boyut") ? d["boyut"].AsInt64() : 0;
         GD.Print($"[GÜNCELLEME] sunucuda {_ad} ({kod}), bu uygulama {Settings.AppVersionName} ({Settings.AppVersionCode})");
-        if (kod <= Settings.AppVersionCode || dosya == "")
+        if (kod <= NetworkManager.Instance.Client.AppCode || dosya == "")
         {
+            _ekran.Visible = false;
             Temizle(null); // güncel: eski indirmeler yer kaplamasın
             return;
         }
@@ -172,12 +194,11 @@ public partial class UpdateChecker : Node
         if (HazirMi())
         {
             _sormadanIndir = false;
-            GameUI.Instance?.ShowConfirm("Güncelleme hazır",
-                $"Diyarlar {_ad} indirilmiş, kurulmayı bekliyor. Sende {Settings.AppVersionName} var.\n\n" +
-                "Kur'a basınca kurulum ekranı açılır: önce Güncelle'ye, bitince Aç'a bas.",
-                "Kur", Kur, iptal: "Sonra");
+            Goster($"Diyarlar {_ad} indirilmiş, kurulmayı bekliyor. Sende {Settings.AppVersionName} var.\n\n" +
+                "Kur'a basınca kurulum ekranı açılır: önce Güncelle'ye, bitince Aç'a bas.", null, "Kur", Kur, "Güncelleme hazır");
             return;
         }
+        Goster($"Diyarlar {_ad} çıktı. Güncelleme hazırlanıyor...", null);
         var tek = new ApkIndir(new Uri(_base).Host, Settings.LoginPort, dosya, _boyut, KuruluApk());
         await Task.Run(tek.Hazirla);   // ne kadar ineceği soruda yazsın
         if (!IsInstanceValid(this)) return;
@@ -190,11 +211,9 @@ public partial class UpdateChecker : Node
             return;
         }
         string mb = _boyut > 0 ? $" ({Mb(tek.Toplam)} MB)" : "";
-        GameUI.Instance?.ShowConfirm("Yeni sürüm var",
-            $"Diyarlar {_ad} çıktı. Sende {Settings.AppVersionName} var.\n\n" +
-            $"Güncelle'ye basınca dosya{mb} oyunun içinde iner, bu sırada oynamaya devam edebilirsin. " +
-            "İnince kurulum ekranı açılır: önce Güncelle'ye, bitince Aç'a bas; oyun yeni sürümle açılır.",
-            "Güncelle", Indir, iptal: "Sonra");
+        Goster($"Diyarlar {_ad} çıktı. Sende {Settings.AppVersionName} var. Oynamaya devam etmek için güncellemen gerekiyor.\n\n" +
+            $"Güncelle'ye basınca dosya{mb} iner ve kurulum ekranı açılır: önce Güncelle'ye, bitince Aç'a bas.",
+            null, "Güncelle", Indir);
     }
 
     void YenisiniIndir()
@@ -234,7 +253,7 @@ public partial class UpdateChecker : Node
         _iniyor = true;
         DirAccess.MakeDirRecursiveAbsolute(Klasor);
         Temizle(_hedef.GetFile() + ".part");   // bu sürümün yarım dosyası kalsın, oradan sürülür
-        Goster("Güncelleme iniyor...", 0);
+        Goster("Güncelleme iniyor...", 0, baslik: "Güncelleniyor");
         SetProcess(true);
         string hedef = ProjectSettings.GlobalizePath(_hedef);
         Exception hata = null;
@@ -276,7 +295,7 @@ public partial class UpdateChecker : Node
     void Kur()
     {
         string yol = ProjectSettings.GlobalizePath(_hedef);
-        Goster($"Diyarlar {_ad} hazır. Kurulum ekranında Güncelle'ye, sonra Aç'a bas.", 1, "Kur", Kur);
+        Goster($"Diyarlar {_ad} hazır. Kurulum ekranında Güncelle'ye, sonra Aç'a bas.", 1, "Kur", Kur, "Güncelleme hazır");
         if (_test && OS.GetName() != "Android")
         {
             GD.Print("[GÜNCELLEME] test: kurulum açılacaktı: " + yol);

@@ -8,6 +8,7 @@ import (
 	"math/rand/v2"
 	"runtime/debug"
 	"strings"
+	"sync/atomic"
 	"time"
 	"unicode"
 	"unicode/utf8"
@@ -99,6 +100,8 @@ type Player struct {
 	lastChat  time.Time
 	// clientVer: istemcinin protokol sürümü; geçitler 2 ve üstünü ister (eski istemci başka haritada yürüyemez).
 	clientVer    int32
+	appCode      int32     // uygulamanın sürüm kodu (surum.go)
+	guncelleAt   time.Time // yeni sürüm çıktı: bu anda oyundan çıkarılır
 	lastRecall   time.Time
 	lastGateWarn time.Time
 	lastSave     time.Time
@@ -202,6 +205,7 @@ type evJoin struct {
 	bank       []byte // hesabın ortak bankası (JSON; nil ise hiç kullanılmamış)
 	friends    []store.FriendRow
 	blocks     []store.BlockRow
+	appCode    int32 // uygulamanın sürüm kodu (surum.go)
 	clientVer  int32 // istemcinin protokol sürümü (Settings.ClientVersion)
 	reply      chan joinResult
 }
@@ -253,6 +257,8 @@ type World struct {
 	saver  *Saver
 	perf   *PerfWriter // performans özetleri (perf.go); nil olabilir
 	events chan any
+	// sonUygulama: telefonlara sunulan en yeni APK'nın kodu, 0 = yok (surum.go).
+	sonUygulama atomic.Int32
 
 	players   map[uint32]*Player
 	byAccount map[int64]*Player
@@ -517,6 +523,7 @@ func (w *World) join(e evJoin) joinResult {
 		if old.char.ID == e.char.ID {
 			// Aynı karakter: veritabanından değil bellekteki güncel halinden devam et.
 			old.clientVer = e.clientVer
+			old.appCode = e.appCode
 			if e.clientVer < gateMinClient && !w.onCityMap(old.X, old.Z) {
 				w.teleport(old, w.data.Genel.Sehir.X, w.data.Genel.Sehir.Z)
 			}
@@ -558,6 +565,7 @@ func (w *World) join(e evJoin) joinResult {
 		},
 		char:      ch,
 		clientVer: e.clientVer,
+		appCode:   e.appCode,
 		known:     make(map[uint32]uint32),
 		lastSave:  time.Now(),
 		playMark:  time.Now(),
@@ -1118,6 +1126,7 @@ func (w *World) doTick() {
 		w.updateParties(now)
 		w.updateTrades(now)
 		w.updateFriendInvites(now)
+		w.updateSurum(now)
 		w.updateMapQuests()
 		w.stallAds(now)
 	}

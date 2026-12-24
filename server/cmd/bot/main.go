@@ -212,7 +212,7 @@ func loginFlow(name string) (*ticket, error) {
 		return nil, fmt.Errorf("kayıt: %v", res)
 	}
 	r, err = c.call(&pb.Envelope{Payload: &pb.Envelope_LoginReq{LoginReq: &pb.LoginRequest{
-		Username: name, Password: *flagPass, ClientVersion: int32(*flagVersion)}}})
+		Username: name, Password: *flagPass, ClientVersion: int32(*flagVersion), AppCode: math.MaxInt32}}})
 	if err != nil {
 		return nil, err
 	}
@@ -324,7 +324,7 @@ func playSession(ctx context.Context, i int, name string) error {
 		return err
 	}
 	r, err := c.call(&pb.Envelope{Payload: &pb.Envelope_EnterWorldReq{EnterWorldReq: &pb.EnterWorldRequest{
-		WorldToken: t.token, ClientVersion: int32(*flagVersion)}}})
+		WorldToken: t.token, ClientVersion: int32(*flagVersion), AppCode: math.MaxInt32}}})
 	if err != nil {
 		c.nc.Close()
 		return err

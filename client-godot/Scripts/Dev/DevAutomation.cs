@@ -201,12 +201,15 @@ public partial class DevAutomation : Node
         await Wait(1.0);
         await Shot("giris");
 
+        if (Array.IndexOf(OS.GetCmdlineUserArgs(), "--eski-surum") >= 0) { await EskiSurumTest(ui, client); return; }   // EskiSurumTest.cs
+
         if (Array.IndexOf(OS.GetCmdlineUserArgs(), "--guncelleme-test") >= 0)
         {
             // Yerel login sunucusunun update_dir klasöründe daha yeni kodlu bir APK olmalı; --eski-apk= ile kurulu sayılacak APK.
             await Wait(2.0);
             await Shot("guncelleme_soru");
-            ui.PressMessageOk();
+            GD.Print("[OTO-TEST] güncelleme ekranı: " + ui.Guncelleme.Yazi.Replace('\n', ' '));
+            ui.Guncelleme.Bas();
             await Wait(0.3);
             await Shot("guncelleme_iniyor");
             await Wait(20);

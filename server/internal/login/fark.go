@@ -23,6 +23,8 @@ import (
 	"sort"
 	"sync"
 	"time"
+
+	"mmo/internal/apk"
 )
 
 // farkCache, en son istenen APK'nın dökümü: hesaplamak bütün dosyayı okumak demektir, sürüm başına bir kez yapılır.
@@ -126,7 +128,7 @@ func apkDokumu(file string) ([]byte, error) {
 
 func (s *Server) serveFark(w http.ResponseWriter, r *http.Request) {
 	name := filepath.Base(r.URL.Path)
-	if !apkName.MatchString(name) {
+	if !apk.AdGecerli(name) {
 		http.NotFound(w, r)
 		return
 	}

@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"mmo/internal/apk"
 	"mmo/internal/netx"
 	"mmo/internal/pb"
 	"mmo/internal/session"
@@ -118,7 +119,7 @@ func isNormalClose(err error) bool {
 // enterWorld, Redis'teki tek kullanımlık jetonu doğrular ve karakteri veritabanından yükler.
 // Bu işler ağ goroutine'inde yapılır; dünya döngüsü veritabanını hiç beklemez.
 func (s *Server) enterWorld(ctx context.Context, c *netx.Conn, req *pb.EnterWorldRequest) joinResult {
-	if s.MinVersion > 0 && req.ClientVersion < s.MinVersion {
+	if s.MinVersion > 0 && req.ClientVersion < s.MinVersion || apk.Eski(req.AppCode, s.World.sonUygulama.Load()) {
 		return joinResult{resp: enterResp(pb.ResultCode_ERR_VERSION_MISMATCH)}
 	}
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
@@ -161,6 +162,6 @@ func (s *Server) enterWorld(ctx context.Context, c *netx.Conn, req *pb.EnterWorl
 	}
 	reply := make(chan joinResult, 1)
 	s.World.Post(evJoin{conn: c, ticket: ticket, char: ch, deliveries: deliveries, bank: bank, friends: friends, blocks: blocks,
-		clientVer: req.ClientVersion, reply: reply})
+		clientVer: req.ClientVersion, appCode: req.AppCode, reply: reply})
 	return <-reply
 }
