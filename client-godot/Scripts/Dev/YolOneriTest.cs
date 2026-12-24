@@ -118,7 +118,7 @@ public partial class DevAutomation
             GD.Print($"[OTO-TEST] toplam {bakilan} hedef, ulaşılamayan {kotu}");
             return;
         }
-        if (Array.IndexOf(OS.GetCmdlineUserArgs(), "--olum") >= 0)
+        if (Array.IndexOf(OS.GetCmdlineUserArgs(), "--olum-ekrani") >= 0)
         {
             // Ölüm ekranı: yerelde ölü sayılıp birkaç durumun yazısı görüntülenir.
             var me = client.Me.Clone();

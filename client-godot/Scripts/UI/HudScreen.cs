@@ -484,8 +484,9 @@ public partial class HudScreen : UiScreen
         UiKit.CenterAt(box, 0.5f, 0.45f);
         var v = new VBoxContainer();
         box.AddChild(v);
-        UiKit.Title(v, "Öldün");
-        _deathText = UiKit.Label(v, "", UiTheme.FontSmall, UiTheme.TextDim, HorizontalAlignment.Center);
+        v.AddThemeConstantOverride("separation", 18);
+        UiKit.Title(v, "Öldün").AddThemeColorOverride("font_color", new Color(1f, 0.42f, 0.35f));
+        _deathText = UiKit.Label(v, "", UiTheme.FontSmall, UiTheme.Text, HorizontalAlignment.Center);
         _dirilBtn = UiKit.Button(v, "Dönüş Noktasında Diril", () => Client.Revive(), UiTheme.AccentDark, UiTheme.FontNormal, 100);
         _death = dim;
         _death.Visible = false;

@@ -32,6 +32,7 @@ Kaynak: [game-icons.net](https://game-icons.net), `@iconify-json/game-icons` npm
 | Simgeler/arayuz/harita.svg | [treasure-map](https://game-icons.net/1x1/lorc/treasure-map.html) | [Lorc](http://lorcblog.blogspot.com) | Harita |
 | Simgeler/arayuz/binek.svg | [horse-head](https://game-icons.net/1x1/delapouite/horse-head.html) | [Lorc](http://lorcblog.blogspot.com) ve [Delapouite](https://delapouite.com) (sitede ikisinin de aynı adlı ikonu var) | Binek |
 | Simgeler/arayuz/kus.svg | [eagle-head](https://game-icons.net/1x1/delapouite/eagle-head.html) | [Delapouite](https://delapouite.com) | Koşucu Kartal bineği |
+| Simgeler/arayuz/takas.svg | [trade](https://game-icons.net/1x1/lorc/trade.html) | [Lorc](http://lorcblog.blogspot.com) | Takas isteği |
 | Simgeler/arayuz/cark.svg | [cartwheel](https://game-icons.net/1x1/lorc/cartwheel.html) | [Lorc](http://lorcblog.blogspot.com) | Şans Çarkı |
 | Simgeler/arayuz/store.svg | [gems](https://game-icons.net/1x1/lorc/gems.html) | [Lorc](http://lorcblog.blogspot.com) | Store |
 | Simgeler/arayuz/ayarlar.svg | [cog](https://game-icons.net/1x1/lorc/cog.html) | [Lorc](http://lorcblog.blogspot.com) | Ayarlar |
