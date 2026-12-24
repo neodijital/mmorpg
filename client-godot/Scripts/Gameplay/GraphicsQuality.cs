@@ -92,7 +92,9 @@ public static class GraphicsQuality
     {
         new Profil   // Pil Tasarrufu
         {
-            Fps = 30, Olcek3D = 0.67f, Msaa = false, Debanding = false,
+            // 0,67 ve kenar yumuşatmasızken karakterler bulanık ve tırtıklıydı (Yavuz, 24.12.2026). 2x MSAA telefonun karo
+            // belleğinde ucuz; yetişemeyen telefonu akıcılık koruması eski çözünürlüğe kadar indirir.
+            Fps = 30, Olcek3D = 0.8f, Msaa = true, Debanding = false,
             Golge = false, GolgeParca = 2, GolgeMesafe = 45f, GolgeDokusu = 2048, GolgeYumusak = 0, GolgeGecis = false,
             MalzemeAyrinti = false,
             SusKucuk = 100f, SusAgac = 220f, SusKenar = 85f, KumeOran = 0.5f,

@@ -413,6 +413,7 @@ public partial class FotoModu : CanvasLayer
             AddChild(sv);
             c.GlobalTransform = _cam.GlobalTransform;
             c.MakeCurrent();
+            EkranYazilari.Kopyala(sv);   // adlar ekranda 2B çizilir (EkranYazisi.cs)
             // Birkaç kare bekle: gölge ve MSAA otursun.
             for (int i = 0; i < 4; i++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
             var img = sv.GetTexture().GetImage();

@@ -138,18 +138,32 @@ public static class KameraEngel
         _uclar[2] = son - yan * (YanPay * pay);
         _uclar[3] = son + dik * (DikPay * pay);
         _uclar[4] = son - dik * (DikPay * pay);
+        Tara(bas, son, orta, boy, 5, YanPay, ref en);
+        return en;
+    }
+
+    /// İki nokta arasında süs ya da duvar var mı (tek doğru; ad etiketleri, EkranYazisi.cs).
+    public static bool Gorunur(Vector3 bas, Vector3 son)
+    {
+        float boy = bas.DistanceTo(son), en = boy;
+        _uclar[0] = son;
+        Tara(bas, son, (bas + son) * 0.5f, boy, 1, 0f, ref en);
+        return en >= boy;
+    }
+
+    static void Tara(Vector3 bas, Vector3 son, Vector3 orta, float boy, int uc, float pay, ref float en)
+    {
         while (_biten.TryDequeue(out var i))
             if (!i.Iptal) { _parcalar[i.Id] = i.Sonuc; _izgaraEski = true; }
         if (_izgaraEski) IzgaraKur();
         _sorgu++;
         // Doğrunun geçtiği kareler; süs, değdiği her karede kayıtlı.
-        int x0 = Kare(Mathf.Min(bas.X, son.X) - YanPay), x1 = Kare(Mathf.Max(bas.X, son.X) + YanPay);
-        int z0 = Kare(Mathf.Min(bas.Z, son.Z) - YanPay), z1 = Kare(Mathf.Max(bas.Z, son.Z) + YanPay);
+        int x0 = Kare(Mathf.Min(bas.X, son.X) - pay), x1 = Kare(Mathf.Max(bas.X, son.X) + pay);
+        int z0 = Kare(Mathf.Min(bas.Z, son.Z) - pay), z1 = Kare(Mathf.Max(bas.Z, son.Z) + pay);
         for (int x = x0; x <= x1; x++)
             for (int z = z0; z <= z1; z++)
                 if (_izgara.TryGetValue((x, z), out var l))
-                    foreach (var o in l) Bak(o, bas, orta, boy, ref en);
-        return en;
+                    foreach (var o in l) Bak(o, bas, orta, boy, uc, ref en);
     }
 
     const float KareBoy = 16f;
@@ -180,7 +194,7 @@ public static class KameraEngel
         }
     }
 
-    static void Bak(Ornek o, Vector3 bas, Vector3 orta, float boy, ref float en)
+    static void Bak(Ornek o, Vector3 bas, Vector3 orta, float boy, int uc, ref float en)
     {
         if (o.Bakildi == _sorgu) return;
         o.Bakildi = _sorgu;
@@ -191,9 +205,9 @@ public static class KameraEngel
         if (o.Merkez.DistanceSquaredTo(orta) > r * r) return;
         var g = o.Grup;
         var a = o.Ters * bas;
-        foreach (var uc in _uclar)
+        for (int u = 0; u < uc; u++)
         {
-            var b = o.Ters * uc;
+            var b = o.Ters * _uclar[u];
             if (!g.Kutu.IntersectsSegment(a, b)) continue;
 #if DEV_ARACLARI
             Cagri++;

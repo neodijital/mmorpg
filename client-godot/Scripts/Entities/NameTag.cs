@@ -1,4 +1,5 @@
-// Karakterin başının üstündeki isim etiketi ve konuşma balonu (her zaman kameraya döner).
+// Karakterin başının üstündeki isim etiketi ve konuşma balonu (ekran çözünürlüğünde
+// çizilir: EkranYazisi.cs).
 // Oyuncularda adın solunda küçük sınıf simgesi; adın üstünde kontrol etkileri (sersem, don, kafes, kör, susturma,
 // yavaş) simge ve kalan süreyle (Okunurluk.cs), diğer etkiler yazıyla.
 // Öbür ırktan oyuncuda en üstte küçük kırmızı üçgen (Yavuz 17.12.2026): adlar görünmeyecek kadar uzaktan da
@@ -8,160 +9,66 @@ using Godot;
 
 public partial class NameTag : Node3D
 {
-    Label3D _name;
-    Label3D _bubble;
-    Label3D _title;
-    Label3D _clan;
-    Label3D _fx;
-    Sprite3D _classIcon;
-    Sprite3D _enemy;
+    // Ölçüler etiket pikseli (48 = oyuncu adının puntosu); ekrandaki boy uzaklıktan bağımsız.
+    static readonly Color Cizgi = new(0, 0, 0, 0.85f);
+
+    EkranYazisi _ad, _etki, _ust, _balon;   // ad+unvan+klan · yazılı etkiler · kontrol simgeleri ve düşman üçgeni · konuşma
+    string _isim = "", _unvan = "", _klan = "", _etkiYazi = "", _soz = "";
+    Color _renk = Colors.White, _cizgi = Cizgi, _simgeRenk = Colors.White;
+    int _punto = 48;
+    Texture2D _simge;
+    bool _dusman;
     static ImageTexture _enemyTex;
-    Node3D _ccRow;
-    readonly System.Collections.Generic.List<(string code, Sprite3D icon, Label3D time)> _cc = new();
+    readonly System.Collections.Generic.List<(string kod, string sure)> _cc = new();
     EtkiSureleri _sure;
     double _ccTick;
     double _bubbleUntil;
-
-    const float LabelPx = 0.0007f;   // etiketlerin piksel boyu (FixedSize: ekranda hep aynı)
-    const float IconPx = 128f;       // Simgeler/*.svg içe aktarılınca 128 px
 
     public override void _Ready()
     {
         // Her varlıkta bir etiket var: kare güncellemesi yalnız konuşma balonu ya da süreli etki varken açık
         // (ShowChat / SetEffects açar, _Process işi bitince kapatır).
         SetProcess(false);
-        _name = new Label3D
-        {
-            Font = UiYazi.Kalin,
-            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-            FontSize = 48,
-            OutlineSize = 14,
-            FixedSize = true,      // uzaklıktan bağımsız, ekranda hep aynı boyda
-            PixelSize = 0.0007f,
-            OutlineModulate = new Color(0, 0, 0, 0.85f),
-            NoDepthTest = false,
-            VisibilityRangeEnd = 45f,
-        };
-        AddChild(_name);
-
-        // NPC unvanı ("‹Dükkân›"): adın hemen altında, küçük ve soluk.
-        _title = new Label3D
-        {
-            Font = UiYazi.Kalin,
-            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-            FontSize = 34,
-            OutlineSize = 10,
-            FixedSize = true,
-            PixelSize = 0.0007f,
-            Modulate = new Color(0.95f, 0.9f, 0.75f, 0.9f),
-            OutlineModulate = new Color(0, 0, 0, 0.85f),
-            VerticalAlignment = VerticalAlignment.Top,
-            VisibilityRangeEnd = 45f,
-            Visible = false,
-        };
-        AddChild(_title);
-
-        // Oyuncunun klanı ("<Kurt Ordusu>", 0.87.0): adın altında (unvan varsa onun da altında), yeşil ve küçük.
-        _clan = new Label3D
-        {
-            Font = UiYazi.Kalin,
-            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-            FontSize = 32,
-            OutlineSize = 10,
-            FixedSize = true,
-            PixelSize = 0.0007f,
-            Modulate = new Color(0.6f, 1f, 0.6f, 0.95f),
-            OutlineModulate = new Color(0, 0, 0, 0.85f),
-            VerticalAlignment = VerticalAlignment.Top,
-            VisibilityRangeEnd = 45f,
-            Visible = false,
-        };
-        AddChild(_clan);
-
-        // Süreli etkiler ("Sersem · Yavaş"): adın üstünde, küçük ve sarımsı (kurgu 4.1).
-        _fx = new Label3D
-        {
-            Font = UiYazi.Kalin,
-            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-            FontSize = 32,
-            OutlineSize = 10,
-            FixedSize = true,
-            PixelSize = 0.0007f,
-            Modulate = new Color(1f, 0.85f, 0.45f),
-            OutlineModulate = new Color(0, 0, 0, 0.85f),
-            VerticalAlignment = VerticalAlignment.Bottom,
-            Position = new Vector3(0, 0.22f, 0),
-            VisibilityRangeEnd = 45f,
-            Visible = false,
-        };
-        AddChild(_fx);
-
-        _classIcon = new Sprite3D
-        {
-            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-            FixedSize = true,
-            PixelSize = LabelPx * 42f / IconPx,
-            NoDepthTest = false,
-            VisibilityRangeEnd = 45f,
-            Visible = false,
-            Shaded = false,
-            AlphaCut = SpriteBase3D.AlphaCutMode.Discard,
-            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,   // yazı gibi: yere gölge düşürmez (Label3D'de zaten kapalı)
-        };
-        AddChild(_classIcon);
-        _enemy = new Sprite3D
-        {
-            Name = "DusmanIsareti",
-            Texture = DusmanUcgeni(),
-            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-            FixedSize = true,
-            PixelSize = LabelPx * EnemyPx / EnemyTexPx,
-            Shaded = false,
-            NoDepthTest = true,
-            RenderPriority = 11,
-            AlphaCut = SpriteBase3D.AlphaCutMode.Discard,
-            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-            VisibilityRangeEnd = 90f,   // adlardan (45 m) uzağa da görünür
-            Visible = false,
-        };
-        AddChild(_enemy);
-        _ccRow = new Node3D { Name = "Kontrol", Visible = false };
-        AddChild(_ccRow);
-
-        _bubble = new Label3D
-        {
-            Font = UiYazi.Kalin,
-            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-            FontSize = 40,
-            OutlineSize = 12,
-            FixedSize = true,
-            PixelSize = 0.0007f,
-            Modulate = new Color(1f, 1f, 0.85f),
-            OutlineModulate = new Color(0, 0, 0, 0.9f),
-            AutowrapMode = TextServer.AutowrapMode.WordSmart,
-            Width = 420,
-            VerticalAlignment = VerticalAlignment.Bottom,
-            Position = new Vector3(0, 0.6f, 0),
-            VisibilityRangeEnd = 30f,
-            Visible = false,
-        };
-        AddChild(_bubble);
+        _ad = EkranYazilari.Ekle(new EkranYazisi { Sahip = this, Boya = AdCiz, Dolu = _isim != "" });
+        // Üçgen adlardan (45 m) uzağa da görünür; duvar arkasında da (eskiden de öyleydi).
+        _ust = EkranYazilari.Ekle(new EkranYazisi { Sahip = this, Boya = UstCiz, Menzil = 90f, Engelli = false });
     }
 
     /// Adın yazı boyu: oyuncu/NPC 48 (varsayılan), canavar daha küçük (Yavuz, 20.12.2026).
     public const int KucukAd = 36;
     public void SetFontSize(int size)
     {
-        _name.FontSize = size;
-        _name.OutlineSize = Mathf.RoundToInt(size * 14f / 48f);
-        PlaceClassIcon();
+        _punto = size;
+        AdYenile();
     }
 
     public void Set(string displayName, Color color)
     {
-        _name.Text = displayName ?? "";
-        _name.Modulate = color;
-        PlaceClassIcon();
+        displayName ??= "";
+        if (displayName == _isim && color == _renk) return;
+        _isim = displayName;
+        _renk = color;
+        AdYenile();
+    }
+
+    void AdYenile() => _ad?.Yenile(_isim != "" || _unvan != "" || _klan != "" || _simge != null);
+
+    /// Ad satırı bağlantı noktasında ortalı; altında unvan ya da klan varsa noktanın üstüne çıkar.
+    void AdCiz(CanvasItem ci, float k)
+    {
+        bool altYazi = _unvan != "" || _klan != "";
+        var dikey = altYazi ? EkranYazisi.Dikey.Alt : EkranYazisi.Dikey.Orta;
+        EkranYazisi.Yaz(ci, k, _isim, _punto, Mathf.RoundToInt(_punto * 14f / 48f), _renk, _cizgi, dikey);
+        if (_simge != null)
+        {
+            // Sınıf simgesi adın sol kenarında, bağlantı noktasının hizasında.
+            int fs = EkranYazisi.Punto(_punto, k);
+            float w = UiYazi.Kalin.GetStringSize(_isim, HorizontalAlignment.Left, -1, fs).X / k;
+            EkranYazisi.Simge(ci, k, _simge, 42f, _simgeRenk, -(w * 0.5f + 28f), 0);
+        }
+        // NPC unvanı ("‹Dükkân›") adın hemen altında; klan ("<Kurt Ordusu>", 0.87.0) unvan varsa onun da altında, yeşil.
+        EkranYazisi.Yaz(ci, k, _unvan, 34, 10, new Color(0.95f, 0.9f, 0.75f, 0.9f), Cizgi, EkranYazisi.Dikey.Ust);
+        EkranYazisi.Yaz(ci, k, _klan, 32, 10, new Color(0.6f, 1f, 0.6f, 0.95f), Cizgi, EkranYazisi.Dikey.Ust, 0, _unvan != "" ? -44 : 0);
     }
 
     const float EnemyPx = 40f;      // üçgenin ekrandaki boyu (etiket pikseli)
@@ -170,17 +77,25 @@ public partial class NameTag : Node3D
     /// Öbür ırktan oyuncu: başın en üstünde küçük kırmızı üçgen.
     public void SetEnemy(bool on)
     {
-        _enemy.Visible = on;
-        PlaceEnemy();
+        if (on == _dusman) return;
+        _dusman = on;
+        UstYenile();
     }
 
-    /// Üçgen adın üstünde; kontrol simgeleri ya da yazılı etkiler varsa onların da üstünde.
-    void PlaceEnemy()
+    void UstYenile() => _ust?.Yenile(_dusman || _cc.Count > 0);
+
+    /// Kontrol simgeleri ve kalan süreleri adın üstünde yan yana; üçgen onların da üstünde.
+    void UstCiz(CanvasItem ci, float k)
     {
-        if (_enemy == null || !_enemy.Visible) return;
-        float y = _ccRow.Visible ? 124f : 62f;
-        _enemy.Position = _ccRow.Position;
-        _enemy.Offset = new Vector2(0, y * EnemyTexPx / EnemyPx);
+        const float adim = 62f;
+        float x0 = -(_cc.Count - 1) * adim * 0.5f;
+        for (int i = 0; i < _cc.Count; i++)
+        {
+            var (kod, sure) = _cc[i];
+            EkranYazisi.Simge(ci, k, Simge.Kontrol(kod), 40f, Simge.KontrolRengi(kod), x0 + i * adim, 64f);
+            EkranYazisi.Yaz(ci, k, sure, 28, 9, Colors.White, new Color(0, 0, 0, 0.9f), EkranYazisi.Dikey.Orta, x0 + i * adim, 34f);
+        }
+        if (_dusman) EkranYazisi.Simge(ci, k, DusmanUcgeni(), EnemyPx, Colors.White, 0, _cc.Count > 0 ? 124f : 62f);
     }
 
     /// Aşağı bakan kırmızı üçgen, koyu kenarlı (kodla çizilir, bir kez; 4x4 örnekle yumuşak kenar).
@@ -223,59 +138,38 @@ public partial class NameTag : Node3D
     }
 
     /// Adın dış çizgisinin rengi (öbür ırkta altın / gümüş; Irk.AdCizgi).
-    public void SetOutline(Color c) => _name.OutlineModulate = c;
+    public void SetOutline(Color c)
+    {
+        _cizgi = c;
+        AdYenile();
+    }
 
     /// Adın solundaki küçük sınıf simgesi (game-icons.net). null: gizli.
     public void SetClassIcon(Texture2D tex, Color color)
     {
-        _classIcon.Texture = tex;
-        _classIcon.Modulate = color;
-        _classIcon.Visible = tex != null;
-        PlaceClassIcon();
+        _simge = tex;
+        _simgeRenk = color;
+        AdYenile();
     }
 
-    /// Simge adın sol kenarına: yazının genişliği font ölçüsünden (ekran pikseli, etiketle aynı ölçek).
-    void PlaceClassIcon()
-    {
-        if (_classIcon == null || !_classIcon.Visible) return;
-        var font = _name.Font ?? ThemeDB.FallbackFont;
-        float w = font.GetStringSize(_name.Text, HorizontalAlignment.Left, -1, _name.FontSize).X;
-        float k = IconPx / 42f;   // etiket pikselinden simge dokusu pikseline
-        _classIcon.Offset = new Vector2(-(w * 0.5f + 28f) * k, 0);
-    }
-
-    /// Adın altındaki küçük unvan (NPC'ler için). Boşsa gizlenir; ad o zaman biraz yukarı kalkar.
+    /// Adın altındaki küçük unvan (NPC'ler için). Boşsa gizlenir; ad o zaman noktaya ortalanır.
     public void SetTitle(string title)
     {
-        bool on = !string.IsNullOrEmpty(title);
-        _title.Text = on ? "‹" + title + "›" : "";
-        _title.Visible = on;
-        LayoutUnder();
+        _unvan = string.IsNullOrEmpty(title) ? "" : "‹" + title + "›";
+        AdYenile();
     }
 
     /// Adın altındaki klan adı ("<Klan>"). Boşsa gizlenir.
     public void SetClan(string clan)
     {
-        if (_clan == null) return;
-        bool on = !string.IsNullOrEmpty(clan);
-        _clan.Text = on ? "<" + clan + ">" : "";
-        _clan.Visible = on;
-        LayoutUnder();
-    }
-
-    // Ad satırı bağlantı noktasının üstünde; unvan ve klan altında (ikisi de varsa klan unvanın altında).
-    void LayoutUnder()
-    {
-        bool title = _title.Visible, clan = _clan != null && _clan.Visible;
-        _name.VerticalAlignment = title || clan ? VerticalAlignment.Bottom : VerticalAlignment.Center;
-        if (_clan != null) _clan.Offset = new Vector2(0, title ? -44 : 0);
+        _klan = string.IsNullOrEmpty(clan) ? "" : "<" + clan + ">";
+        AdYenile();
     }
 
     /// Üstündeki etkiler (sunucudaki kodlar: sersem, yavas...). Kontrol etkileri simge + kalan süre (sure: bitiş
     /// zamanları; null ya da eski sunucuda süresiz), buff'lar hiç (buff çubuğunda), diğerleri yazıyla. Boşsa gizlenir.
     public void SetEffects(System.Collections.Generic.IEnumerable<string> codes, EtkiSureleri sure = null)
     {
-        if (_fx == null) return;
         _sure = sure;
         var names = new System.Collections.Generic.List<string>();
         var cc = new System.Collections.Generic.List<string>();
@@ -286,40 +180,24 @@ public partial class NameTag : Node3D
                 // Buff'lar (SC, Şifacı buff'ları, skill güçlendirmeleri) adın üstünde yazılmaz: buff çubuğunda
                 // simgeleriyle görünüyor (Yavuz isteği 17.12.2026).
         cc.Sort((a, b) => System.Array.IndexOf(Simge.Kontroller, a).CompareTo(System.Array.IndexOf(Simge.Kontroller, b)));
-        _fx.Text = string.Join(" · ", names);
-        _fx.Visible = names.Count > 0;
-        // Simge satırı adın üstünde (ekran pikseliyle: uzaklıktan bağımsız); yazılı etkiler varsa onların da üstünde.
-        _ccRow.Position = new Vector3(0, names.Count > 0 ? 0.22f : 0f, 0);
-        const float iconY = 64f, timeY = 34f;
-        foreach (var x in _cc) { x.icon.QueueFree(); x.time.QueueFree(); }
-        _cc.Clear();
-        float step = 62f, x0 = -(cc.Count - 1) * step * 0.5f;
-        for (int i = 0; i < cc.Count; i++)
+        _etkiYazi = string.Join(" · ", names);
+        if (_etkiYazi != "" || _etki != null)
         {
-            float k = IconPx / 40f;
-            var icon = new Sprite3D
+            // Adın 22 cm üstünde, küçük ve sarımsı (kurgu 4.1).
+            _etki ??= EkranYazilari.Ekle(new EkranYazisi
             {
-                Texture = Simge.Kontrol(cc[i]), Modulate = Simge.KontrolRengi(cc[i]),
-                Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FixedSize = true, PixelSize = LabelPx * 40f / IconPx,
-                Offset = new Vector2((x0 + i * step) * k, iconY * k), Shaded = false, NoDepthTest = true, RenderPriority = 12,
-                AlphaCut = SpriteBase3D.AlphaCutMode.Discard, VisibilityRangeEnd = 45f,
-                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-            };
-            var time = new Label3D
-            {
-                Font = UiYazi.Kalin,
-                Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FixedSize = true, PixelSize = LabelPx,
-                FontSize = 28, OutlineSize = 9, OutlineModulate = new Color(0, 0, 0, 0.9f), Modulate = Colors.White,
-                Offset = new Vector2(x0 + i * step, timeY), NoDepthTest = true, RenderPriority = 13, VisibilityRangeEnd = 45f,
-            };
-            _ccRow.AddChild(icon);
-            _ccRow.AddChild(time);
-            _cc.Add((cc[i], icon, time));
+                Sahip = this, Yukari = 0.22f,
+                Boya = (ci, k) => EkranYazisi.Yaz(ci, k, _etkiYazi, 32, 10, new Color(1f, 0.85f, 0.45f), Cizgi, EkranYazisi.Dikey.Alt),
+            });
+            _etki.Yenile(_etkiYazi != "");
         }
-        _ccRow.Visible = cc.Count > 0;
+        // Simge satırı adın üstünde (ekran pikseliyle: uzaklıktan bağımsız); yazılı etkiler varsa onların da üstünde.
+        if (_ust != null) _ust.Yukari = names.Count > 0 ? 0.22f : 0f;
+        _cc.Clear();
+        foreach (var c in cc) _cc.Add((c, EtkiSureleri.Yazi(_sure?.Kalan(c) ?? -1)));
         _ccTick = 0;
         if (cc.Count > 0) SetProcess(true);
-        PlaceEnemy();
+        UstYenile();
     }
 
     public void SetHeight(float h) => Position = new Vector3(0, h, 0);
@@ -327,16 +205,23 @@ public partial class NameTag : Node3D
     /// Konuşma balonu birkaç saniye görünür.
     public void ShowChat(string text, double seconds = 6)
     {
-        _bubble.Text = text;
-        _bubble.Visible = true;
+        _soz = text ?? "";
+        _balon ??= EkranYazilari.Ekle(new EkranYazisi
+        {
+            Sahip = this, Yukari = 0.6f, Menzil = 30f,
+            Boya = (ci, k) => EkranYazisi.Yaz(ci, k, _soz, 40, 12, new Color(1f, 1f, 0.85f), new Color(0, 0, 0, 0.9f),
+                EkranYazisi.Dikey.Alt, 0, 0, 420),
+        });
+        _balon.Yenile(_soz != "");
         SetProcess(true);
         _bubbleUntil = Time.GetTicksMsec() / 1000.0 + seconds;
     }
 
     public override void _Process(double delta)
     {
-        if (_bubble.Visible && Time.GetTicksMsec() / 1000.0 > _bubbleUntil) _bubble.Visible = false;
-        if (!_bubble.Visible && _cc.Count == 0)
+        bool soz = _balon != null && _balon.Dolu;
+        if (soz && Time.GetTicksMsec() / 1000.0 > _bubbleUntil) { _balon.Yenile(false); soz = false; }
+        if (!soz && _cc.Count == 0)
         {
             SetProcess(false);
             return;
@@ -344,7 +229,13 @@ public partial class NameTag : Node3D
         if (_cc.Count > 0 && (_ccTick -= delta) <= 0)
         {
             _ccTick = 0.1;
-            foreach (var (code, _, time) in _cc) time.Text = EtkiSureleri.Yazi(_sure?.Kalan(code) ?? -1);
+            bool degisti = false;
+            for (int i = 0; i < _cc.Count; i++)
+            {
+                string t = EtkiSureleri.Yazi(_sure?.Kalan(_cc[i].kod) ?? -1);
+                if (t != _cc[i].sure) { _cc[i] = (_cc[i].kod, t); degisti = true; }
+            }
+            if (degisti) _ust?.Yenile(true);
         }
     }
 }
