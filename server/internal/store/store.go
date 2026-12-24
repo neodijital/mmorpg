@@ -28,6 +28,7 @@ type Account struct {
 	PasswordHash string
 	IsGM         bool
 	BannedUntil  *time.Time
+	BanReason    string
 	LastIP       string // son girişin adresi (yalnız AccountByUsername doldurur)
 }
 
@@ -76,9 +77,9 @@ func (s *Store) CreateAccount(ctx context.Context, username, passwordHash string
 func (s *Store) AccountByUsername(ctx context.Context, username string) (*Account, error) {
 	a := &Account{}
 	err := s.db.QueryRow(ctx,
-		`SELECT id, username, password_hash, is_gm, banned_until, coalesce(last_login_ip, '')
+		`SELECT id, username, password_hash, is_gm, banned_until, ban_reason, coalesce(last_login_ip, '')
 		   FROM accounts WHERE lower(username) = lower($1)`, username).
-		Scan(&a.ID, &a.Username, &a.PasswordHash, &a.IsGM, &a.BannedUntil, &a.LastIP)
+		Scan(&a.ID, &a.Username, &a.PasswordHash, &a.IsGM, &a.BannedUntil, &a.BanReason, &a.LastIP)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, ErrNotFound
 	}

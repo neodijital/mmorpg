@@ -10,6 +10,8 @@ public partial class ItemPopup : PanelContainer
     RichTextLabel _text;
     EsyaResmi _icon;
     HBoxContainer _buttons;
+    Button _kilit;   // sağ üstte "Kilitle" / "Kilidi Aç" (Kilit)
+    Action _kilitle;
     // Sağdaki "Takılı olan" bölümü: takılmamış, yerine eşya takılı bir eşyada açılır.
     PanelContainer _kiyas;
     EsyaResmi _kiyasResim;
@@ -40,6 +42,10 @@ public partial class ItemPopup : PanelContainer
         _text.AddThemeFontSizeOverride("bold_font_size", UiTheme.FontNormal);
         top.AddChild(_text);
         KiyasKur(top);
+        _kilit = UiKit.Button(top, "", () => _kilitle?.Invoke(), UiTheme.Dark, UiTheme.FontSmall - 2, 64);
+        _kilit.CustomMinimumSize = new Vector2(150, 64);
+        _kilit.SizeFlagsVertical = SizeFlags.ShrinkBegin;
+        _kilit.Visible = false;
         BuildCountBox(v);
         _buttons = new HBoxContainer();
         _buttons.AddThemeConstantOverride("separation", 10);
@@ -164,6 +170,17 @@ public partial class ItemPopup : PanelContainer
         ResetSize();
     }
 
+    /// Show'dan sonra çağrılır: karta kilit düğmesi koyar (yalnız giyilen türden eşyada).
+    public void Kilit(bool kilitli, Action degistir)
+    {
+        _kilitle = () => { Visible = false; degistir(); };
+        _kilit.Text = kilitli ? "Kilidi Aç" : "Kilitle";
+        UiKit.SetButtonColor(_kilit, kilitli ? UiTheme.AccentDark : UiTheme.Dark);
+        _kilit.Visible = true;
+        if (kilitli) _text.Text += "\n[color=#e0a838]Kilitli: satılamaz, silinemez, verilemez, yükseltilemez.[/color]";
+        ResetSize();
+    }
+
     /// footer: kartın altına eklenecek satır (ör. dükkânda fiyat). Verilmezse tüccara satış fiyatı yazılır.
     public void Show(string itemId, int count, IEnumerable<(string, Action)> actions, int plus = 0, string footer = null, bool compare = true, int wear = 0)
     {
@@ -189,6 +206,7 @@ public partial class ItemPopup : PanelContainer
                      (wearLine != "" ? "\n" + wearLine : "") + (cmp != "" ? "\n" + cmp : "") + (footer != "" ? "\n" + footer : "");
         foreach (var c in _buttons.GetChildren()) { _buttons.RemoveChild(c); c.QueueFree(); }
         _countBox.Visible = false;
+        _kilit.Visible = false;
         _buyBtn = null;
         bool ilk = true;
         foreach (var (label, act) in actions)

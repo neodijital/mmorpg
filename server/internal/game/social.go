@@ -350,7 +350,7 @@ func (w *World) block(p *Player, id int64, name string) {
 	if _, ok := p.friends[id]; ok {
 		w.unfriend(p.char.ID, id)
 	}
-	w.sendSystem(p, name+" engellendi. Sana fısıltı, davet ve posta gönderemez.")
+	w.sendSystem(p, name+" engellendi. Yazdıklarını görmezsin; sana fısıltı, davet ve posta gönderemez.")
 	w.sendFriendList(p)
 }
 

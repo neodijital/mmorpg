@@ -206,11 +206,12 @@ func (w *World) equip(p *Player, slot int, it *gamedata.Item, yuva string) {
 			es = slots[1]
 		}
 	}
-	old, oldPlus, oldWear := p.inv.Equip[es], p.inv.EquipPlus[es], p.inv.EquipWear[es]
+	old, oldPlus, oldWear, oldLock := p.inv.Equip[es], p.inv.EquipPlus[es], p.inv.EquipWear[es], p.inv.EquipLock[es]
 	p.inv.Equip[es], p.inv.EquipPlus[es], p.inv.EquipWear[es] = it.Kod, p.inv.Slots[slot].Plus, p.inv.Slots[slot].Wear
+	p.inv.EquipLock[es] = p.inv.Slots[slot].Lock
 	p.inv.Slots[slot] = Slot{}
 	if old != "" {
-		p.inv.Slots[slot] = Slot{ID: old, Count: 1, Plus: oldPlus, Wear: oldWear} // eskisi aynı yuvaya
+		p.inv.Slots[slot] = Slot{ID: old, Count: 1, Plus: oldPlus, Wear: oldWear, Lock: oldLock} // eskisi aynı yuvaya
 	}
 	p.invDirty = true
 	w.recalc(p)
@@ -236,8 +237,8 @@ func (w *World) handleUnequip(p *Player, req *pb.UnequipRequest) {
 		w.sendError(p, pb.ResultCode_ERR_INVENTORY_FULL, "envanterin dolu")
 		return
 	}
-	p.inv.Slots[free] = Slot{ID: p.inv.Equip[es], Count: 1, Plus: p.inv.EquipPlus[es], Wear: p.inv.EquipWear[es]}
-	p.inv.Equip[es], p.inv.EquipPlus[es], p.inv.EquipWear[es] = "", 0, 0
+	p.inv.Slots[free] = Slot{ID: p.inv.Equip[es], Count: 1, Plus: p.inv.EquipPlus[es], Wear: p.inv.EquipWear[es], Lock: p.inv.EquipLock[es]}
+	p.inv.Equip[es], p.inv.EquipPlus[es], p.inv.EquipWear[es], p.inv.EquipLock[es] = "", 0, 0, false
 	p.invDirty = true
 	w.recalc(p)
 }
@@ -289,6 +290,11 @@ func (w *World) handleShopSell(p *Player, req *pb.ShopSellRequest) {
 		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "tüccar "+it.Ad+" almıyor")
 		return
 	}
+	if p.inv.Slots[slot].Lock {
+		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, lockMsg)
+		return
+	}
+	sold := p.inv.Slots[slot]
 	if count < 1 || !p.inv.Take(slot, count) {
 		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "geçersiz adet")
 		return
@@ -296,6 +302,8 @@ func (w *World) handleShopSell(p *Player, req *pb.ShopSellRequest) {
 	gain := price * int64(count)
 	p.gold += gain
 	p.invDirty, p.stateDirty = true, true
+	sold.Count = count
+	w.rememberSold(p, sold, gain)
 	w.sendSystem(p, fmt.Sprintf("%d × %s sattın (+%d Gold)", count, plusName(it.Ad, plus), gain))
 }
 

@@ -45,9 +45,9 @@ func (s *Store) AccountByDevice(ctx context.Context, token string) (*Account, er
 	err := s.db.QueryRow(ctx,
 		`UPDATE account_devices d SET last_used_at = now(), expires_at = $2
 		   FROM accounts a WHERE d.token_hash = $1 AND d.expires_at > now() AND a.id = d.account_id
-		 RETURNING a.id, a.username, a.password_hash, a.is_gm, a.banned_until`,
+		 RETURNING a.id, a.username, a.password_hash, a.is_gm, a.banned_until, a.ban_reason`,
 		deviceHash(token), time.Now().Add(DeviceTokenTTL)).
-		Scan(&a.ID, &a.Username, &a.PasswordHash, &a.IsGM, &a.BannedUntil)
+		Scan(&a.ID, &a.Username, &a.PasswordHash, &a.IsGM, &a.BannedUntil, &a.BanReason)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, ErrNotFound
 	}

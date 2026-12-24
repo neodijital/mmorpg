@@ -47,6 +47,10 @@ func (w *World) handleUpgrade(p *Player, seq uint32, req *pb.UpgradeRequest) {
 	}
 	s := &p.inv.Slots[slot]
 	it := w.data.Items[s.ID]
+	if s.Lock {
+		fail(pb.ResultCode_ERR_BAD_REQUEST, lockMsg)
+		return
+	}
 	if !w.data.Upgradable(it) {
 		fail(pb.ResultCode_ERR_BAD_REQUEST, it.Ad+" yükseltilemez")
 		return

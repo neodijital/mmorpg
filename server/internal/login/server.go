@@ -4,6 +4,7 @@ package login
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net"
 	"runtime"
@@ -11,6 +12,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 
 	"golang.org/x/crypto/bcrypt"
 
@@ -21,6 +23,7 @@ import (
 	"mmo/internal/pb"
 	"mmo/internal/session"
 	"mmo/internal/store"
+	"mmo/internal/suzgec"
 )
 
 const bcryptCost = 11
@@ -76,6 +79,10 @@ func (s *Server) Serve(ctx context.Context, ln net.Listener) error {
 }
 
 type connState struct {
+	// Girişi ERR_ACCOUNT_BANNED dönen hesap: yalnız itiraz yazabilir.
+	bannedID   int64
+	bannedName string
+
 	accountID int64
 	username  string
 }
@@ -125,6 +132,8 @@ func (s *Server) dispatch(ctx context.Context, c *netx.Conn, st *connState, env 
 			}
 		}
 		return nil
+	case *pb.Envelope_AppealReq:
+		return &pb.Envelope{Payload: &pb.Envelope_ReportResult{ReportResult: s.appeal(ctx, st, m.AppealReq)}}
 	case *pb.Envelope_CharListReq:
 		return &pb.Envelope{Payload: &pb.Envelope_CharListResp{CharListResp: s.charList(ctx, st)}}
 	case *pb.Envelope_CreateCharReq:
@@ -136,6 +145,30 @@ func (s *Server) dispatch(ctx context.Context, c *netx.Conn, st *connState, env 
 			Result: pb.ResultCode_ERR_BAD_REQUEST, Message: "login sunucusu bu mesajı tanımıyor"}}}
 	}
 }
+
+// appeal, kapalı hesabın itirazını GM'lerin listesine yazar (/sikayetler). Girişi reddedilmiş bağlantıda geçer:
+// kimlik o girişte doğrulanmıştır.
+func (s *Server) appeal(ctx context.Context, st *connState, req *pb.AppealRequest) *pb.ReportResult {
+	if st.bannedID == 0 {
+		return &pb.ReportResult{Message: "Önce giriş yapmayı dene."}
+	}
+	text := strings.TrimSpace(strings.ToValidUTF8(strings.ReplaceAll(req.Text, "\x00", ""), ""))
+	if n := utf8.RuneCountInString(text); n < 10 || n > maxAppeal {
+		return &pb.ReportResult{Message: fmt.Sprintf("İtirazını 10 ile %d harf arasında yaz.", maxAppeal)}
+	}
+	ok, err := s.store.AddAppeal(ctx, st.bannedID, st.bannedName, text, int16(pb.ReportReason_REPORT_APPEAL))
+	if err != nil {
+		s.log.Error("itiraz yazılamadı", "hata", err)
+		return &pb.ReportResult{Message: "İtirazın kaydedilemedi, biraz sonra tekrar dene."}
+	}
+	if !ok {
+		return &pb.ReportResult{Message: "Bekleyen bir itirazın var. Cevabı bu ekranda göreceksin."}
+	}
+	s.log.Info("itiraz", "hesap", st.bannedID)
+	return &pb.ReportResult{Ok: true, Message: "İtirazın bize ulaştı. Cevabı giriş yaparken bu ekranda göreceksin."}
+}
+
+const maxAppeal = 500
 
 func wrapRegister(r pb.ResultCode) *pb.Envelope {
 	return &pb.Envelope{Payload: &pb.Envelope_RegisterResp{RegisterResp: &pb.RegisterResponse{Result: r}}}
@@ -239,7 +272,12 @@ func (s *Server) login(ctx context.Context, c *netx.Conn, st *connState, req *pb
 		return &pb.LoginResponse{Result: code}
 	}
 	if acc.BannedUntil != nil && acc.BannedUntil.After(time.Now()) {
-		return &pb.LoginResponse{Result: pb.ResultCode_ERR_ACCOUNT_BANNED}
+		st.bannedID, st.bannedName = acc.ID, acc.Username
+		reason := acc.BanReason
+		if answer, err := s.store.AppealAnswer(ctx, acc.ID, int16(pb.ReportReason_REPORT_APPEAL)); err == nil && answer != "" {
+			reason += "\nSon itirazına cevap: " + answer
+		}
+		return &pb.LoginResponse{Result: pb.ResultCode_ERR_ACCOUNT_BANNED, BanReason: reason, BannedUntilMs: acc.BannedUntil.UnixMilli()}
 	}
 	st.accountID = acc.ID
 	st.username = acc.Username
@@ -373,7 +411,7 @@ func (s *Server) createChar(ctx context.Context, st *connState, req *pb.CreateCh
 	if st.accountID == 0 {
 		return &pb.CreateCharacterResponse{Result: pb.ResultCode_ERR_NOT_AUTHENTICATED}
 	}
-	if !ValidCharacterName(req.Name) {
+	if !ValidCharacterName(req.Name) || !suzgec.AdUygun(req.Name) {
 		return &pb.CreateCharacterResponse{Result: pb.ResultCode_ERR_INVALID_NAME}
 	}
 	if req.Class < pb.CharacterClass_CLASS_WARRIOR || req.Class > pb.CharacterClass_CLASS_PRIEST ||

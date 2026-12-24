@@ -352,7 +352,7 @@ public partial class OneriKarti : PanelContainer
     public static bool Gereksiz(ItemStack st, InventoryState inv)
     {
         var it = GameDB.Item(st.ItemId);
-        if (it == null || st.Plus > 0 || it.Rare || it.Unique || it.Source != "" || it.SellPrice <= 0) return false;
+        if (it == null || st.Locked || st.Plus > 0 || it.Rare || it.Unique || it.Source != "" || it.SellPrice <= 0) return false;
         if (it.Type is not ("silah" or "zirh" or "kask" or "eldiven" or "cizme") || !System.Linq.Enumerable.Contains(GameDB.ShopItems, it.Id)) return false;
         var sinif = Client.World?.Character?.Class ?? CharacterClass.ClassNone;
         if (it.Classes.Count > 0 && !it.Classes.Contains(sinif)) return true;
