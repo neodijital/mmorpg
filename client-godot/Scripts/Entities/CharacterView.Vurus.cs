@@ -125,6 +125,9 @@ public partial class CharacterView
         }
         Eylem(ad, bas, hiz, 0.08);
         _vurusAni = vurus > bas ? Now + (vurus - bas) / hiz : 0;
+        // Asa ve büyü klipleri vuruştan sonra ileri uzanmış pozda uzun süre donuk durur: erken bırakılır.
+        if (_vurusAni > 0 && Class is CharacterClass.ClassMage or CharacterClass.ClassPriest)
+            _actionUntil = System.Math.Min(_actionUntil, _vurusAni + 0.4);
     }
 
     /// vurus.json'daki an savuruşun DURDUĞU andır; yavaş duran savuruşta (Yarma, Sersemletme) klip oradan 0,2 sn önce

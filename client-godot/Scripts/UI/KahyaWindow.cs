@@ -137,7 +137,7 @@ public partial class KahyaWindow : GameWindow
             string color = comp ? GameDB.Companion(t.Id)?.Color : GameDB.Mount(t.Id)?.Color;
             icons.AddChild(new MountBadge
             {
-                Color = GameDB.ParseColor(color, HudArt.Gold), Owned = true, Timed = true, Icon = comp ? "peri" : "binek",
+                Color = GameDB.ParseColor(color, HudArt.Gold), Owned = true, Timed = true, Icon = comp ? "peri" : HudArt.BinekIkonu(GameDB.Mount(t.Id)),
                 CustomMinimumSize = new Vector2(60, 60),
             });
         }

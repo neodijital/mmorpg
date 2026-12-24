@@ -637,6 +637,14 @@ public partial class CharacterView : Node3D
     /// Şu anki saat (VurusAni ile aynı saat).
     public static double Saat => Now;
 
+    /// Hazırlığı görülmesi gereken klipler: vuruştan önce gösterilen süre (sn) ve en düşük hız. Yer Sarsıntısı'nda
+    /// sıçrayış, Kahraman Vuruşu'nda silahın kalkışı. 0,6 sn'yi (WorldView.VurusBekle) geçmesin.
+    static readonly Dictionary<string, (float once, float hiz)> Hazirlanis = new()
+    {
+        ["yer_sarsintisi"] = (0.5f, 1.7f), ["kahraman_vurusu"] = (0.45f, 1.6f), ["olum"] = (0.42f, 1.8f),
+        ["yarma"] = (0.34f, 1.3f), ["meteor"] = (0.36f, 1.5f), ["alan"] = (0.36f, 1.5f), ["toplu"] = (0.36f, 1.5f),
+    };
+
     /// Skill klibini vuruş anı olayın geldiği ana denk gelecek şekilde oynatır: klip animasyon kilidinden (ortak
     /// bekleme, 1 sn) uzunsa vuruştan biraz önceden başlar ve kalanı kilide sığacak kadar (en çok 3 kat) hızlanır;
     /// böylece sonraki skill basıldığında önceki klip bitmiş olur. Yalnız görsel.
@@ -650,9 +658,10 @@ public partial class CharacterView : Node3D
         float start = 0f, speed = 1f;
         if (len > gcd)
         {
-            speed = Mathf.Clamp(len / gcd, 1f, MaxClipSpeed);
-            start = Mathf.Max(0f, impact - 0.2f * speed); // vuruştan ~0,2 sn (gerçek zaman) önce
-            speed = Mathf.Clamp((len - start) / gcd, 1f, MaxClipSpeed);
+            // Vuruştan once sn (gerçek zaman) önce başlar; vuruştan sonrası kilidin kalanına sığacak kadar hızlanır.
+            var (once, enAz) = Hazirlanis.TryGetValue(clip, out var h) ? h : (0.24f, 1f);
+            speed = Mathf.Clamp((len - impact) / (gcd - once), enAz, MaxClipSpeed);
+            start = Mathf.Max(0f, impact - once * speed);
         }
         Eylem(name, start, speed, 0.08);
         _vurusAni = impact > start ? Now + (impact - start) / speed : 0;
@@ -829,9 +838,31 @@ public partial class CharacterView : Node3D
             return;
         }
         _current = _death;
-        _anim.SpeedScale = 1f;
-        _anim.Play(_death, instant ? 0 : 0.15);
-        if (instant) _anim.Seek(_anim.GetAnimation(_death).Length, true);
+        var a = _anim.GetAnimation(_death);
+        // Klibin başındaki kıpırtısız bölüm atlanır, yıkılma hızlandırılır: ölüm vuruşa anında karşılık verir.
+        _anim.SpeedScale = OlumHizi;
+        _anim.Play(_death, instant ? 0 : 0.12);
+        _anim.Seek(instant ? a.Length : Kipirdama(a), true);
+    }
+
+    const float OlumHizi = 1.45f;
+    static readonly Dictionary<ulong, float> _kipirdama = new();
+
+    /// Klipte gövdenin ilk belirgin hareketinden (kalça ya da bel 5° döner) hemen önceki an (sn).
+    static float Kipirdama(Animation a)
+    {
+        ulong id = a.GetInstanceId();
+        if (_kipirdama.TryGetValue(id, out float v)) return v;
+        float en = (float)a.Length * 0.4f;
+        for (int t = 0; t < a.GetTrackCount(); t++)
+        {
+            if (a.TrackGetType(t) != Animation.TrackType.Rotation3D || a.TrackGetPath(t) is not { } y || y.GetSubNameCount() == 0
+                || y.GetSubName(0).ToString() is not ("Hips" or "Spine" or "Spine01" or "Spine02")) continue;
+            var ilk = a.RotationTrackInterpolate(t, 0).Normalized();
+            for (float s = 0f; s < en; s += 1f / 30f)
+                if (ilk.AngleTo(a.RotationTrackInterpolate(t, s).Normalized()) > 0.09f) { en = s; break; }
+        }
+        return _kipirdama[id] = Mathf.Max(0f, en - 0.05f);
     }
 
     public override void _Process(double delta)

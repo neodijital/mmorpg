@@ -720,7 +720,8 @@ public partial class MonsterView : Node3D
     }
 
     /// Bir kerelik animasyon (saldırı, darbe); bitene kadar yürüme/bekleme beklemeye alınır.
-    bool Oynat(string rol, double karisim = 0.12)
+    /// vurusOnce > 0: klip, vuruşun en hızlı anından en çok bu kadar (gerçek sn) önce başlar.
+    bool Oynat(string rol, double karisim = 0.12, float vurusOnce = 0f)
     {
         if (_anim == null || !_roller.TryGetValue(rol, out var ad)) return false;
         _anim.Play(ad, karisim);
@@ -728,7 +729,15 @@ public partial class MonsterView : Node3D
         // Tripo hazır klipleri uzun (slash ~5 sn): saldırı en çok 1,3 sn, darbe 0,6 sn sürsün diye hızlandırılır.
         float uzun = (float)_anim.CurrentAnimationLength, sinir = rol is "attack" or "attack2" ? 1.4f : rol == "hit" ? 0.6f : 99f;
         _anim.SpeedScale = uzun > sinir ? uzun / sinir : 1f;
-        _actionUntil = _t + uzun / _anim.SpeedScale - karisim;
+        float bas = 0f;
+        if (vurusOnce > 0f)
+        {
+            float vurus = VurusTepesi(_anim.GetAnimation(ad));
+            bas = Mathf.Max(0f, vurus - vurusOnce * _anim.SpeedScale);
+            if (bas > 0f) _anim.Seek(bas, true);
+            _vurusSuresi = (vurus - bas) / _anim.SpeedScale;
+        }
+        _actionUntil = _t + (uzun - bas) / _anim.SpeedScale - karisim;
         _loco = null;
         return true;
     }
@@ -738,18 +747,75 @@ public partial class MonsterView : Node3D
     Vector3 ItkiYerel() =>
         _itki.LengthSquared() < 1e-6f || _pose.GetParent() is not Node3D ust ? Vector3.Zero : ust.GlobalBasis.Inverse() * _itki;
 
-    /// Saldırı hareketi (öne atılma).
-    public void PlayAttack()
+    float _vurusSuresi;
+    static readonly System.Collections.Generic.Dictionary<ulong, float> _tepeler = new();
+
+    /// Saldırı klibinde vuruşun geldiği an (sn): gövdeye göre en hızlı giden kemiğin (pençe, silah eli, kafa) hızının tepesi.
+    float VurusTepesi(Animation a)
     {
-        if (_dead || _kind == "") return;
+        ulong id = a.GetInstanceId();
+        if (_tepeler.TryGetValue(id, out float v)) return v;
+        var iskeletler = _pose.FindChildren("*", "Skeleton3D", true, false);
+        if (iskeletler.Count == 0) return _tepeler[id] = 0f;
+        var sk = (Skeleton3D)iskeletler[0];
+        int n = sk.GetBoneCount();
+        var donme = new int[n];
+        var yer = new int[n];
+        System.Array.Fill(donme, -1);
+        System.Array.Fill(yer, -1);
+        for (int t = 0; t < a.GetTrackCount(); t++)
+        {
+            if (a.TrackGetPath(t) is not { } y || y.GetSubNameCount() == 0) continue;
+            int b = sk.FindBone(y.GetSubName(0));
+            if (b < 0) continue;
+            if (a.TrackGetType(t) == Animation.TrackType.Rotation3D) donme[b] = t;
+            else if (a.TrackGetType(t) == Animation.TrackType.Position3D) yer[b] = t;
+        }
+        var dip = new Transform3D[n];
+        var ust = new int[n];
+        for (int b = 0; b < n; b++) { dip[b] = sk.GetBoneRest(b); ust[b] = sk.GetBoneParent(b); }
+        var sira = new System.Collections.Generic.List<int>();   // üst kemik hep önce
+        var bekleyen = new System.Collections.Generic.Queue<int>(sk.GetParentlessBones());
+        while (bekleyen.TryDequeue(out int b))
+        {
+            sira.Add(b);
+            foreach (int c in sk.GetBoneChildren(b)) bekleyen.Enqueue(c);
+        }
+        var simdi = new Transform3D[n];
+        var once = new Vector3[n];
+        const float Adim = 1f / 24f;
+        float an = 0f, enHizli = 0f;
+        for (float t = 0f; t <= a.Length; t += Adim)
+        {
+            float hizli = 0f;
+            foreach (int b in sira)
+            {
+                var q = donme[b] >= 0 ? a.RotationTrackInterpolate(donme[b], t).Normalized() : dip[b].Basis.GetRotationQuaternion();
+                var p = yer[b] >= 0 ? a.PositionTrackInterpolate(yer[b], t) : dip[b].Origin;
+                var yerel = new Transform3D(new Basis(q), p);
+                simdi[b] = ust[b] >= 0 ? simdi[ust[b]] * yerel : yerel;
+                if (t > 0f) hizli = Mathf.Max(hizli, simdi[b].Origin.DistanceSquaredTo(once[b]));
+                once[b] = simdi[b].Origin;
+            }
+            if (hizli > enHizli) { enHizli = hizli; an = t; }
+        }
+        return _tepeler[id] = Mathf.Min(an + 0.04f, (float)a.Length);
+    }
+
+    /// Saldırı hareketi. Döndürdüğü: vuruşun değmesine kalan süre (sn); hasar yazısı ve hedefin sarsılması o ana bekler.
+    public float PlayAttack()
+    {
+        const float Once = 0.3f;
+        if (_dead || _kind == "") return 0f;
         if (_anim != null)
         {
             // İki vuruşu olan yaratık çoğunlukla sırayla, arada bir aynısını yineleyerek saldırır.
             if (GD.Randf() < 0.7f) _ikinciVurus = !_ikinciVurus;
-            if (_ikinciVurus && Oynat("attack2")) return;
-            if (Oynat("attack")) return;
+            if (_ikinciVurus && Oynat("attack2", vurusOnce: Once)) return _vurusSuresi;
+            if (Oynat("attack", vurusOnce: Once)) return _vurusSuresi;
         }
         _attackT = 0;
+        return 0.2f;   // öne atılışın en ileri anı
     }
 
     Vector3 _itki;           // darbede geriye itilme (dünya yönü × m), kendiliğinden söner; yalnız görüntü

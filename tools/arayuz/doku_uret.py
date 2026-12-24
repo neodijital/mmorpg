@@ -181,7 +181,41 @@ def yuva():
     t.kaydet("yuva")
 
 
+def daire():
+    # Yuvarlak düğmeler: düz daire, içinin ışığı, camın parlaması (üçü de beyaz, rengi oyunda verilir) ve altın halkalar.
+    n = 256
+    r = n / 2 - 2
+    t = Tuval(n, n)
+    ux, uy = (t.x - n / 2) / r, (t.y - n / 2) / r
+    u = np.hypot(ux, uy)
+    disk = ort((u - 1) * r)
+    t.boya(disk, (1, 1, 1))
+    t.kaydet("daire")
+    t = Tuval(n, n)
+    isik = np.clip(1 - np.hypot(ux + 0.14, uy + 0.26) / 1.12, 0, 1)
+    t.boya(disk * isik ** 0.9 * np.clip((1 - u) * 14, 0, 1), (1, 1, 1))
+    t.kaydet("daire_isik")
+    t = Tuval(n, n)
+    ust = np.hypot(ux / 0.74, (uy + 0.50) / 0.42)          # üstteki geniş yansıma, aşağı doğru söner
+    t.boya(np.clip((1 - ust) * 9, 0, 1) * np.clip(-uy * 1.05 - 0.02, 0, 1) ** 1.3 * np.clip((0.95 - u) * 20, 0, 1), (1, 1, 1), 0.62)
+    alt = np.clip(1 - np.abs(u - 0.90) / 0.075, 0, 1) * np.clip((uy - 0.35) / 0.6, 0, 1) ** 1.5   # alt kenardaki ışık
+    t.boya(alt, (1, 1, 1), 0.38)
+    t.kaydet("daire_cam")
+    # Halkalar: iç ve dış kenarı koyu, ortası kabarık, ışık sol üstten.
+    for ad, ic in (("halka", 0.895), ("halka_kalin", 0.825)):
+        t = Tuval(n, n)
+        t.boya(ort((u - 1) * r) * (1 - ort((u - ic) * r)), (0.13, 0.08, 0.03))
+        a, b = ic + 0.014, 1 - 0.016
+        k = np.clip((u - a) / (b - a), 0, 1)
+        yon = (-ux * 0.45 - uy * 0.9) / np.maximum(u, 1e-6)
+        s = np.clip(0.44 + 0.40 * yon * np.cos(np.pi * (1 - k)) + 0.26 * np.sin(np.pi * k) + 0.10 * yon, 0, 1)[..., None]
+        renk = np.where(s > 0.5, ALTIN + (ALTIN_ACIK - ALTIN) * (s - 0.5) * 2, ALTIN_KOYU + (ALTIN - ALTIN_KOYU) * s * 2)
+        t.boya(ort((u - b) * r) * (1 - ort((u - a) * r)), renk)
+        t.kaydet(ad)
+
+
 if __name__ == "__main__":
+    daire()
     pencere("pencere")
     pencere("kart", n=96, golge=5, ust=(0.150, 0.175, 0.245), alt=(0.085, 0.100, 0.150), sus=False)
     dugme()

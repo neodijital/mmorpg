@@ -437,8 +437,12 @@ public partial class RemoteEntity : Node3D
         if (_hp != null) _hp.Position = new Vector3(0, TopHeight - 0.25f, 0);
     }
 
-    public void SetHp(int hp, int max, bool dead)
+    bool _olumBekliyor;   // öldü ama öldüren vuruş daha değmedi: görünüş ayakta
+
+    /// vurusSn: öldüren vuruşun değmesine kalan süre (sn); can ve Dead hemen işlenir, yere yıkılma o ana bekler.
+    public void SetHp(int hp, int max, bool dead, double vurusSn = 0)
     {
+        bool yeniOldu = dead && !Dead;
         Hp = hp;
         MaxHp = max;
         Dead = dead;
@@ -455,6 +459,23 @@ public partial class RemoteEntity : Node3D
             _hp.Visible = !dead && Selected;
             _hp.Set(hp, max, new Color(0.3f, 0.85f, 0.35f));
         }
+        if (yeniOldu && vurusSn > 0.01 && IsInsideTree())
+        {
+            _olumBekliyor = true;
+            GetTree().CreateTimer(vurusSn).Timeout += () =>
+            {
+                if (!IsInstanceValid(this) || !_olumBekliyor) return;
+                _olumBekliyor = false;
+                OlumGoster(true);
+            };
+        }
+        if (dead && _olumBekliyor) return;
+        _olumBekliyor = false;
+        OlumGoster(dead);
+    }
+
+    void OlumGoster(bool dead)
+    {
         _monster?.SetDead(dead);
         if (View != null && Kind == EntityKind.Player) View.SetDead(dead);
         Tag.Visible = !dead || Kind == EntityKind.Player;
