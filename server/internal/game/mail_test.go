@@ -2,6 +2,7 @@ package game
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"testing"
 	"time"
@@ -108,6 +109,21 @@ func TestMailSendAndTake(t *testing.T) {
 	if len(w.mail[b.char.ID]) != 0 {
 		t.Fatal("eki alınmış posta silinebilmeli")
 	}
+}
+
+// Postgres metinde 0 baytı kabul etmez: denetim karakterli posta ekleriyle birlikte kaydedilemezdi.
+func TestMailDropsControlChars(t *testing.T) {
+	w, a, _, b, _ := mailPair(t)
+	w.handleMailSend(a, &pb.MailSendRequest{To: "Bora", Subject: "a\x00b\n", Body: "bir\x00\niki\x07"})
+	ms := w.mail[b.char.ID]
+	if len(ms) != 1 || ms[0].Subject != "ab" || ms[0].Body != "bir\niki" {
+		t.Fatalf("posta temizlenmedi: %+v", ms)
+	}
+	w.lookupChar("x\x00", a.char.ID, func(_ *store.CharBrief, err error) {
+		if !errors.Is(err, store.ErrNotFound) {
+			t.Fatalf("denetim karakterli ad arandı: %v", err)
+		}
+	})
 }
 
 func TestMailFullBagKeepsAttachment(t *testing.T) {

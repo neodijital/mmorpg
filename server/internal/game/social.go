@@ -53,6 +53,10 @@ type evCall struct{ fn func() }
 // lookupChar, adı verilen karakteri veritabanında arar ve cb'yi dünya döngüsünde çağırır. Arama ağ/veritabanı
 // beklediği için arka planda yapılır (testte lookupSync ile hemen).
 func (w *World) lookupChar(name string, asker int64, cb func(*store.CharBrief, error)) {
+	if cleanText(name, false) != name || name == "" { // böyle bir ad olamaz; veritabanı da 0 baytını reddeder
+		cb(nil, store.ErrNotFound)
+		return
+	}
 	fn := w.charLookup
 	if fn == nil {
 		cb(nil, errNoLookup)

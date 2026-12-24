@@ -979,6 +979,17 @@ func (w *World) correct(p *Player) {
 		Position: &pb.Vec2{X: p.X, Z: p.Z}, Yaw: p.Yaw}}})
 }
 
+// cleanText, veritabanına yazılacak metinden denetim karakterlerini atar. Postgres 0 baytını kabul etmez: böyle bir konu
+// ya da mesaj, ekleriyle birlikte bütün kaydı reddettirir ve sıradaki kayıtları bekletirdi.
+func cleanText(s string, lines bool) string {
+	return strings.TrimSpace(strings.Map(func(r rune) rune {
+		if unicode.IsControl(r) && !(lines && r == '\n') {
+			return -1
+		}
+		return r
+	}, s))
+}
+
 func sanitizeChat(s string) string {
 	if !utf8.ValidString(s) {
 		return ""

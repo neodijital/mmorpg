@@ -167,8 +167,10 @@ public static partial class ElementFx
     public static void Vurus(Node parent, Func<Vector3> kaynak, Node3D hedef, float hedefBoy, Elem e, bool menzilli,
         bool sonuk, bool kritik)
     {
-        if (e == Elem.Yok || hedef == null) return;
-        Vector3 Hedef() => GodotObject.IsInstanceValid(hedef) ? hedef.GlobalPosition + Vector3.Up * hedefBoy * 0.55f : Vector3.Zero;
+        if (e == Elem.Yok || !GodotObject.IsInstanceValid(hedef)) return;
+        // Hedef mermi yoldayken silinirse (görüşten çıktı) mermi son görüldüğü yere gider.
+        var son = hedef.GlobalPosition + Vector3.Up * hedefBoy * 0.55f;
+        Vector3 Hedef() => GodotObject.IsInstanceValid(hedef) && hedef.IsInsideTree() ? son = hedef.GlobalPosition + Vector3.Up * hedefBoy * 0.55f : son;
         void Var()
         {
             if (!GodotObject.IsInstanceValid(hedef)) return;
