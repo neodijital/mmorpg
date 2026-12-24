@@ -12,6 +12,7 @@ uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, r
 uniform vec4 albedo_color : source_color = vec4(1.0);
 uniform float vertex_renk = 0.0;
 uniform float alpha_scissor = 0.5;
+uniform float atlas = 0.0;       // > 0: dokuda yan yana bu kadar ağaç var, her örnek yerine göre birini alır (tek çizimde çeşit)
 
 global uniform vec4 stil_oyuncu;   // kendi karakterimizin göğsü (CameraRig yazar); w = 0: kapalı
 
@@ -22,6 +23,12 @@ void vertex() {
 	vec3 yuvarlak = vec3(VERTEX.x * 2.4, 0.25 + VERTEX.y * 0.5, 0.75);   // kart 1 birim eninde ve boyunda, kökü 0'da
 	if (ruzgar > 0.0) VERTEX = ruzgar_salla(VERTEX, MODEL_MATRIX[3].xyz);
 	// StandardMaterial3D'nin "Y-Billboard + ölçeği koru" kodunun aynısı (MultiMesh örnekleriyle de çalışır).
+	if (atlas > 0.5) {
+		// Çeşit ve ayna görüntüsü ağacın yerinden: aynı parçadaki ağaçlar birbirinin kopyası durmasın.
+		float r = fract(dot(floor(MODEL_MATRIX[3].xz * 4.0), vec2(0.37, 0.7123)));
+		float x = fract(r * 7.3) < 0.5 ? UV.x : 1.0 - UV.x;
+		UV.x = (floor(r * atlas) + x) / atlas;
+	}
 	mat4 don = VIEW_MATRIX * mat4(
 		vec4(normalize(cross(vec3(0.0, 1.0, 0.0), INV_VIEW_MATRIX[2].xyz)), 0.0),
 		vec4(0.0, 1.0, 0.0, 0.0),

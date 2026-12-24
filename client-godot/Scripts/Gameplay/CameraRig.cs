@@ -22,7 +22,7 @@ public partial class CameraRig : Camera3D
     public override void _EnterTree()
     {
         Instance = this;
-        Far = 400f;
+        Far = 1200f;   // haritanın öbür ucundaki dağ da görünür (uzak zemin sade: Terrain.cs, zemin_uzak.gdshader); süslerin kendi mesafesi çok daha kısa
         Fov = 60f;
         Current = true;
         Durus(Settings.KameraYuksek);

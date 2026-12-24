@@ -53,9 +53,20 @@ public partial class UpdateChecker : Node
         DevAutomation.Requested(out _, out testHost); // geliştirici testi: --sunucu=...
 #endif
         _base = $"http://{(string.IsNullOrEmpty(testHost) ? Settings.ServerHost : testHost)}:{Settings.LoginPort}";
+        SurumSor();
+    }
+
+    void SurumSor()
+    {
         var err = _http.Request(_base + "/surum");
         if (err != Error.Ok) GD.Print("[GÜNCELLEME] istek atılamadı: " + err);
     }
+
+    /// Açılışta internet yoksa birkaç kez daha sorulur (yoksa oyuncu eski sürümde kalıyordu).
+    static readonly double[] TekrarSn = { 10, 30, 60, 120 };
+    int _tekrar;
+    /// İndirilirken sunucuya daha yeni sürüm geldi (eski dosya silindi): onay verilmişti, yenisi sorulmadan iner.
+    bool _sormadanIndir;
 
     /// Çubuğu kurar. GameUI Build() içinde, mesaj kutusundan önce çağırır (mesaj kutusu üstte kalsın).
     public void BuildBar(Control parent)
@@ -132,6 +143,14 @@ public partial class UpdateChecker : Node
         if (result != (long)HttpRequest.Result.Success || code != 200)
         {
             GD.Print($"[GÜNCELLEME] sürüm bilgisi alınamadı ({result}/{code})");
+            if (_sormadanIndir)
+            {
+                _sormadanIndir = false;
+                _verilmeyen = null;
+                Goster("Güncelleme yarıda kaldı. İnternetini kontrol edip yeniden dene.", null, "Yeniden Dene", YenisiniIndir);
+            }
+            else if (result != (long)HttpRequest.Result.Success && _tekrar < TekrarSn.Length)
+                GetTree().CreateTimer(TekrarSn[_tekrar++]).Timeout += () => { if (IsInstanceValid(this)) SurumSor(); };
             return;
         }
         var json = Json.ParseString(body.GetStringFromUtf8());
@@ -152,6 +171,7 @@ public partial class UpdateChecker : Node
 
         if (HazirMi())
         {
+            _sormadanIndir = false;
             GameUI.Instance?.ShowConfirm("Güncelleme hazır",
                 $"Diyarlar {_ad} indirilmiş, kurulmayı bekliyor. Sende {Settings.AppVersionName} var.\n\n" +
                 "Kur'a basınca kurulum ekranı açılır: önce Güncelle'ye, bitince Aç'a bas.",
@@ -163,6 +183,12 @@ public partial class UpdateChecker : Node
         if (!IsInstanceValid(this)) return;
         _indir = tek;
         GD.Print($"[GÜNCELLEME] inecek {Mb(tek.Toplam)} MB / {Mb(_boyut)} MB, küçük {tek.Kucuk} {tek.Hata}");
+        if (_sormadanIndir)
+        {
+            _sormadanIndir = false;
+            Indir();
+            return;
+        }
         string mb = _boyut > 0 ? $" ({Mb(tek.Toplam)} MB)" : "";
         GameUI.Instance?.ShowConfirm("Yeni sürüm var",
             $"Diyarlar {_ad} çıktı. Sende {Settings.AppVersionName} var.\n\n" +
@@ -170,6 +196,21 @@ public partial class UpdateChecker : Node
             "İnince kurulum ekranı açılır: önce Güncelle'ye, bitince Aç'a bas; oyun yeni sürümle açılır.",
             "Güncelle", Indir);
     }
+
+    void YenisiniIndir()
+    {
+        // Aynı dosya art arda verilmiyorsa döngüye girme: oyuncu düğmeyle yeniden dener.
+        if (_url == _verilmeyen)
+        {
+            _verilmeyen = null;
+            Goster("Güncelleme indirilemedi. Biraz sonra yeniden dene.", null, "Yeniden Dene", YenisiniIndir);
+            return;
+        }
+        _verilmeyen = _url;
+        _sormadanIndir = true;
+        SurumSor();
+    }
+    string _verilmeyen;
 
     bool HazirMi()
     {
@@ -205,6 +246,13 @@ public partial class UpdateChecker : Node
         if (hata != null)
         {
             GD.Print("[GÜNCELLEME] olmadı: " + hata.Message);
+            if (hata is InvalidOperationException)
+            {
+                // Sunucu dosyayı vermedi: bu arada daha yeni sürüm yayımlanmış, eskisi silinmiştir.
+                Goster("Daha yeni bir sürüm çıktı, ona geçiliyor...", null);
+                YenisiniIndir();
+                return;
+            }
             Goster("Güncelleme yarıda kaldı. İnternetini kontrol et, kaldığı yerden sürer.", null, "Sürdür", Indir);
             return;
         }
