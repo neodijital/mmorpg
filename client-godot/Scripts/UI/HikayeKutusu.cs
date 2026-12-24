@@ -135,7 +135,7 @@ public partial class HikayeKutusu : Control
         _atla.Visible = _acik.Sahne && _sira.First is { Value.Sahne: true };
         _devam.Text = _acik.Sahne ? (_atla.Visible ? "Devam ▸" : "Kapat ▸") : "";
         // Okuma süresi: dakikada ~170 sözcük, sahnede bol payla (oyuncu telefona bakmıyor olabilir).
-        _sure = _yazi.Text.Length / (_acik.Sahne ? 9f : 16f) + (_acik.Sahne ? 6f : 2.5f);
+        _sure = _yazi.Text.Length / (_acik.Sahne ? 11f : 16f) + (_acik.Sahne ? 4f : 2.5f);
         if (_sira.Count > 4) _sure *= 0.6f;   // oyuncu hızlı ilerliyor: sözler geride kalmasın
         Ses.Cal("bildirim", -14);
     }

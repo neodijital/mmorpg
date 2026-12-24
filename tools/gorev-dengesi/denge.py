@@ -4,6 +4,8 @@
 # Kullanım: python3 tools/gorev-dengesi/denge.py > /tmp/hg.yaml  (tablo stderr'e yazılır)
 # Çıktıyı server/data/gorevler.yaml'da "harita_gorevleri:" satırının altına koy, sonra:
 #   cd server && go test ./internal/game -run HaritaGorev
+# DİKKAT (25.12.2026): görev adları ve açıklamaları artık hikâyeye uygun olarak gorevler.yaml'da elle yazılıyor (sözleri
+# hikaye.yaml). Bu betiğin ürettiği ad/açıklama eskidir: yalnız adet ve ödül sütunlarını al. "eski_devler" burada yok.
 import yaml, math, sys, os, json
 D=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','server','data')+'/'
 mons={c['kod']:c for c in yaml.safe_load(open(D+'canavarlar.yaml'))['canavarlar']}

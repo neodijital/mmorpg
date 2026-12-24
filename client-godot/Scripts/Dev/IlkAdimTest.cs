@@ -19,7 +19,7 @@ public partial class DevAutomation
 
         async Task Ipucu(string ad, double sure = 12)
         {
-            for (int i = 0; i < sure * 10 && hud.Ipuclari.Gorunen != ad; i++) await Wait(0.1);
+            for (int i = 0; i < sure * 10 && hud.Ipuclari.Gorunen != ad; i++) { await Wait(0.1); hud.Konusma.Ilerlet(); }   // konuşma varken ipucu bekler
             if (hud.Ipuclari.Gorunen != ad) throw new Exception($"ipucu çıkmadı: {ad} (görünen: {hud.Ipuclari.Gorunen})");
             await Wait(0.4);
             await Shot("ipucu_" + ad);
@@ -52,7 +52,7 @@ public partial class DevAutomation
             if (g == 0)
             {
                 // İlk görev Kâhya'da biter: ödül penceresi kendiliğinden açılmalı.
-                for (int i = 0; i < 40 && !hud.Kahya.Visible; i++) await Wait(0.1);
+                for (int i = 0; i < 100 && !hud.Kahya.Visible; i++) { await Wait(0.1); hud.Konusma.Ilerlet(); }   // önce Kâhya'nın sözleri geçilir
                 if (!hud.Kahya.Visible) throw new Exception("Kâhya'nın ödül penceresi açılmadı");
                 await Wait(0.3);
                 await Shot("ilk_odul");

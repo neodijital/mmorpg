@@ -158,7 +158,7 @@ func (w *World) useBuffScroll(p *Player, slot int, it *gamedata.Item) {
 		return
 	}
 	if p.fx.buffLocked(it.Buff, now) {
-		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "Üzerinde Şifacı buff'ı var, Scroll kullanılamadı")
+		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "Üzerinde Sağlıkçı buff'ı var, Scroll kullanılamadı")
 		return
 	}
 	se := gamedata.SkillEffect{Tur: it.Buff, Sure: w.data.Genel.Buff.Duration(it.Buff), Oran: it.Deger} // Deger 0: genel.yaml → buff
