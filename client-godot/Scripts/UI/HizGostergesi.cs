@@ -77,7 +77,7 @@ public partial class HizGostergesi : CanvasLayer
                      $"çizim {_cpu / _kare:0.0} ms · oyun {_oyun / _kare:0.0} ms · " +
                      $"{Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame):0} çağrı, " +
                      $"{Performance.GetMonitor(Performance.Monitor.RenderTotalPrimitivesInFrame) / 1000:0} bin üçgen · " +
-                     $"{GraphicsQuality.Names[(int)GraphicsQuality.Etkin]} {GraphicsQuality.EtkinOlcek:0.00} b{GrafikIzleyici.Instance?.AkiciBasamak ?? 0} ısı {isi}";
+                     $"{GraphicsQuality.Names[(int)GraphicsQuality.Etkin]}{(GraphicsQuality.OzelSayisi > 0 ? "+özel" : "")} {GraphicsQuality.EtkinOlcek:0.00} b{GrafikIzleyici.Instance?.AkiciBasamak ?? 0} ısı {isi}";
         if (_gunluk) GD.Print("[HIZ] ", _yazi.Text);
         (_kare, _sure, _enUzun, _gpu, _cpu, _oyun) = (0, 0, 0, 0, 0, 0);
     }
