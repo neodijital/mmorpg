@@ -66,3 +66,23 @@ func (w *World) beastKill(p *Player, monster string) {
 		w.sendSystem(p, fmt.Sprintf("Yaratık Defteri: %s (%d/%d)", m.Ad, len(kills), len(w.data.Monsters)))
 	}
 }
+
+// announceBoss, boss duyurusunu tellalın sözüyle (hikaye.yaml → duyurular) bütün sunucuya yollar.
+func (w *World) announceBoss(text, flavor string) {
+	if flavor != "" {
+		text += " " + flavor
+	}
+	w.announce(text)
+}
+
+// bossDefeated, dünya bossunu yenenleri (ödülü paylaşanlar) bütün sunucuya duyurur.
+func (w *World) bossDefeated(m *Monster, by []*Player) {
+	if !m.def.Boss {
+		return
+	}
+	names := make([]string, len(by))
+	for i, p := range by {
+		names[i] = p.Name
+	}
+	w.announceBoss(fmt.Sprintf("%s yenildi! Yenenler: %s.", m.def.Ad, joinComma(names)), w.data.Story.Bosses[m.def.Kod].Yenildi)
+}

@@ -156,3 +156,34 @@ func TestYaratikDefteri(t *testing.T) {
 		t.Fatalf("eski karakterin defteri: %v", got)
 	}
 }
+
+// Dünya bossunu yenen parti bütün sunucuya duyurulur; sıradan canavar duyurulmaz.
+func TestBossYenildiDuyurusu(t *testing.T) {
+	w := testWorld()
+	p, _ := join(t, w, 1, "Ayse", 100, 100)
+	q, _ := join(t, w, 2, "Cem", 100, 100)
+	_, tc := join(t, w, 3, "Bora", 110, 100)
+	duyuru := make(chan string, 4)
+	go func() {
+		for m := range tc.in {
+			if c := m.GetChatMsg(); c != nil && strings.Contains(c.Text, "yenildi!") {
+				duyuru <- c.Text
+			}
+		}
+	}()
+	w.bossDefeated(&Monster{def: w.data.Monsters["boz_kurt"]}, []*Player{p})
+	w.bossDefeated(&Monster{def: w.data.Monsters["tepegoz"]}, []*Player{p, q})
+	select {
+	case got := <-duyuru:
+		if !strings.HasPrefix(got, "Kiklop yenildi! Yenenler: Ayse, Cem.") || !strings.HasSuffix(got, w.data.Story.Bosses["tepegoz"].Yenildi) {
+			t.Fatalf("duyuru: %q", got)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("boss yenilince duyuru gelmedi")
+	}
+	for _, m := range w.data.MonsterOrder {
+		if _, ok := w.data.Story.Bosses[m.Kod]; m.Boss != ok {
+			t.Errorf("hikaye.yaml → duyurular: %s, boss %v, söz %v", m.Kod, m.Boss, ok)
+		}
+	}
+}
