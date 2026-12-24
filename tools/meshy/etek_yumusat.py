@@ -6,6 +6,9 @@ lime oluyordu. Altında bacak olan köşeler kumaş sayılır, ağırlıkları k
 gövde değişmez. Yalnız JOINTS_0/WEIGHTS_0 değişir.
 
   python3 etek_yumusat.py <girdi.glb> <cikti.glb> [--tur=40]     --tur: yumuşatma adımı (çoğaldıkça etek daha bütün kalır)
+    --yay=0.05    etek ucu hâlâ parçalanıyorsa: gözden kaçan etek ucu köşelerini de kumaş sayar ve ağırlığı bu yarıçapta
+                  (metre) konuma göre yayar, böylece birbirine değen ayrı kumaş parçaları birlikte oynar
+    --baldir=1    yayılan kumaşta baldır payının ne kadarı kalsın (kalanı uyluğa geçer); küçüldükçe etek dizden bükülmez
 """
 import sys
 import numpy as np
@@ -27,7 +30,8 @@ def ilk_vurus(O, D, T, r):
 
 def main():
     arg = [a for a in sys.argv[1:] if not a.startswith("--")]
-    tur = int(dict(a[2:].split("=", 1) for a in sys.argv[1:] if a.startswith("--")).get("tur", 40))
+    sec = dict(a[2:].split("=", 1) for a in sys.argv[1:] if a.startswith("--"))
+    tur, yay, baldir = int(sec.get("tur", 40)), float(sec.get("yay", 0)), float(sec.get("baldir", 1))
     g = Glb(arg[0])
     P, J, W = (g.ozellik(k) for k in ("POSITION", "JOINTS_0", "WEIGHTS_0"))
     F = g.oku(g.p["indices"]).reshape(-1, 3).astype(int)
@@ -55,6 +59,21 @@ def main():
     # tek kalan köşeler çoğunluğa uyar
     ko = lambda m: np.asarray(A @ m.astype(float)).ravel() / np.asarray(A.sum(1)).ravel().clip(1)
     kumas &= ko(kumas) > 0.34
+    if yay:
+        # etek ucunun yüksekliği yöne göre: bacaktan 12 cm'den uzak en alt köşeler (çizme koncu ve şalvar bunun altında kalır)
+        orta = (kem["leftupleg"][1] + kem["rightupleg"][1]) / 2
+        yonu = ((np.arctan2(X[:, 0] - orta[0], X[:, 2] - orta[2]) / np.pi + 1) * 12).astype(int) % 24
+        uzak = kumas & (uz > 0.12); hep = np.percentile(X[uzak, 1], 5)
+        uc = np.array([np.percentile(X[uzak & (yonu == i), 1], 5) if (uzak & (yonu == i)).sum() > 5 else hep for i in range(24)])
+        ustte = X[:, 1] > np.array([min(uc[i], uc[i - 1], uc[(i + 1) % 24]) for i in range(24)])[yonu] - 0.015
+        kalan = np.where(~kumas & (X[:, 1] < kalca) & ustte & (uz > 0.09) & alt_kemik)[0]
+        yon = (X[kalan] - yk[kalan]) / uz[kalan][:, None]
+        kumas[kalan[~ilk_vurus(X[kalan] + yon * 0.02, yon, T, np.full(len(kalan), 0.5))]] = True
+        # iki ayağın ortasından sarkan uç (ön panel) ayak kemiğine bağlanmış olabilir
+        sarkan = (np.abs(X[:, 0] - orta[0]) < 0.05) & (X[:, 1] > 0.1) & (X[:, 1] < kalca - 0.2) & (uz > 0.09)
+        sarkan &= np.array([any(x in str(e) for x in ("foot", "toe", "leg")) for e in en])
+        kumas |= sarkan
+        yayilan = sarkan | kumas & ustte & (uz > 0.07)
     # kumaş yalnız kumaştan ve kalçanın üstünden (kemer) etkilenir, altındaki bacaktan değil
     kaynak = kumas | (X[:, 1] >= kalca)
     B = A.multiply(kaynak[None, :]).tocsr(); der = np.asarray(B.sum(1)).ravel()
@@ -64,6 +83,20 @@ def main():
     np.add.at(M, (esas[:, None], J.astype(int)), w); M /= say[:, None]
     y = kumas & (der > 0)
     for _ in range(tur): M[y] = 0.5 * M[y] + 0.5 * (B @ M)[y] / der[y][:, None]
+    M0 = M.copy()
+    if yay:
+        i = np.where(y & yayilan)[0]
+        kay = np.where(y & yayilan & ~sarkan)[0]
+        for a in range(0, len(i), 500):
+            p = i[a:a + 500]; u = np.linalg.norm(X[p][:, None] - X[kay][None], axis=2)
+            k = np.exp(-0.5 * (u / yay) ** 2); yeni = (k @ M0[kay]) / k.sum(1, keepdims=True)
+            o = np.clip((kalca - X[p, 1]) / 0.15, 0, 1)[:, None]      # kemere doğru yayma azalır
+            M[p] = (1 - o) * M[p] + o * yeni
+        for yan in ("left", "right"):
+            b, u = kem[yan + "leg"][0], kem[yan + "upleg"][0]
+            M[i, u] += M[i, b] * (1 - baldir); M[i, b] *= baldir
+            # oyun, baldır kemiği baskın üçgenleri çizmenin altında sayıp kesiyor (CharacterGear.Ortulu): kumaşta uyluk baskın kalır
+            f = np.maximum(M[i, b] * 1.3 - M[i, u], 0) / 2.3; M[i, u] += f; M[i, b] -= f
     q = y[esas]
     s = np.argsort(-M[esas[q]], axis=1)[:, :4]
     v = np.take_along_axis(M[esas[q]], s, 1); v /= v.sum(1, keepdims=True)
