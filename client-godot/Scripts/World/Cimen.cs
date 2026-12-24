@@ -1,6 +1,7 @@
 // Rüzgârda sallanan gerçek 3B çimen (Yavuz 22.12.2026; kart çimen 19.12'de beğenilmemişti). Yalnız karakterin çevresinde
 // durur: dünya 10 m'lik parçalara bölünür, karakter yürüdükçe geride kalan parça ilerideki yere taşınır (bellek sabit).
 //   - Parça başına bir MultiMesh (bir çizim çağrısı); kameranın görmediği parça çizilmez. Doku ve saydamlık yok.
+//   - Yüksek kademenin kıvrımlı yaprağı (3 üçgen) yalnız yakındaki parçada; uzakta tek üçgen.
 //   - Uzağa doğru seyrelir: tutamların sırası var, uzaktaki parçada yalnız ilk sıradakiler çizilir (Doga/cimen.gdshader).
 //   - Sıklık, mesafe ve yaprak ayrıntısı grafik kademesinden (GraphicsQuality), renk ve bölge payı
 //     Stil/bolge_paletleri.json → cimen'den gelir; orada yazılmayan bölgede (Er Meydanı) çimen yok.
@@ -39,9 +40,11 @@ public partial class Cimen : Node3D
         public int Dolu;             // yazılmış tutam sayısı
         public Task<float[]> Is;     // arka plandaki hesap
         public bool Hazir;
+        public bool Uzak;            // sade tutamla mı çiziliyor
     }
 
     const float ParcaBoyu = 10f;
+    const float UzakBasi = 9f;       // en yakın kenarı bundan uzak parçada sade tutam çizilir (m)
     const int ParcaIsi = 2;          // aynı anda hesaplanan parça
     const int Alanlar = 16;          // örnek başına sayı: 12 dönüşüm + 4 renk
 
@@ -52,7 +55,7 @@ public partial class Cimen : Node3D
     readonly Stack<Parca> _bos = new();
     readonly List<(int, int)> _istenen = new(), _silinecek = new();
     ShaderMaterial _mat;
-    Mesh _tutam;
+    Mesh _tutam, _tutamUzak;   // uzak: aynı yapraklar, yaprak başına 1 üçgen (kıvrım o mesafede seçilmez)
     int _adet;
     (float siklik, float mesafe, int yaprak, bool ayrinti) _kademe = (-1, 0, 0, false);   // çimenin kurulduğu değerler
     string _bolge = "";
@@ -171,6 +174,7 @@ public partial class Cimen : Node3D
             if (kademe != _kademe)
             {
                 _tutam = Tutam(p.CimenYaprak, p.CimenAyrinti);
+                _tutamUzak = p.CimenAyrinti ? Tutam(p.CimenYaprak, false) : _tutam;
                 _mat.SetShaderParameter("mesafe", p.CimenMesafe);
             }
             _kademe = kademe;
@@ -247,16 +251,24 @@ public partial class Cimen : Node3D
                 TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = _tutam,
                 InstanceCount = p.Dolu, Buffer = veri,
             };
+            p.Uzak = false;
             Goster(p, 0f);
             return;   // karede en çok bir parça yazılsın
         }
     }
 
-    static void Goster(Parca p, float d)
+    void Goster(Parca p, float d)
     {
         int n = Gorunen(p.Dolu, d);
         p.Dugum.Visible = n > 0;
-        if (n > 0) p.Dugum.Multimesh.VisibleInstanceCount = n;
+        if (n == 0) return;
+        var mm = p.Dugum.Multimesh;
+        mm.VisibleInstanceCount = n;
+        // Sınırda gidip gelen parça her seferinde değişmesin: yakına 1 m içeride döner.
+        bool uzak = d * _kademe.mesafe > (p.Uzak ? UzakBasi - 1f : UzakBasi);
+        if (uzak == p.Uzak) return;
+        p.Uzak = uzak;
+        mm.Mesh = uzak ? _tutamUzak : _tutam;
     }
 
     // ------------------------------------------------------------ arka planda: tutamların yeri
