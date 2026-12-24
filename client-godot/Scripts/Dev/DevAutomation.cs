@@ -148,7 +148,9 @@ public partial class DevAutomation : Node
             if (a == "--odunc-parca") { await OduncParcaTest(); return; }   // OduncParcaTest.cs
             if (a == "--kasklar") { await KaskTest(); return; }   // KaskTest.cs
             if (a == "--zirh-turu") { await ZirhTuruTest(); return; }   // ZirhTuruTest.cs
+            if (a == "--silah-turu") { await SilahTuruTest(); return; }   // SilahTuruTest.cs
             if (a == "--giyim-suresi") { await GiyimSuresiTest(); return; }   // GiyimSuresiTest.cs
+            if (a == "--kalabalik-olcum") { await KalabalikOlcum(); return; }   // KalabalikOlcum.cs
             // --cusse-yok: Savaşçı iri yapısı olmadan (önce/sonra karşılaştırması)
             if (a == "--cusse-yok") CharacterView.DevCusseKapali = true;
             // --giyim-vitrin=[sinif:cevik,]kask:model,zirh:model,eldiven:model,cizme:model (Giyim/<model>.glb, sunucusuz)
