@@ -143,6 +143,7 @@ func (w *World) rewardStateMsg(p *Player, now time.Time) *pb.Envelope {
 		})
 	}
 	st.MapQuests = w.mapQuestInfos(p)
+	st.StorySeen = p.progress.mapQuests().Story
 	return &pb.Envelope{Payload: &pb.Envelope_RewardState{RewardState: st}}
 }
 

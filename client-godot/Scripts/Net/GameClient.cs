@@ -423,6 +423,10 @@ namespace Mmo.Net
         public void ToggleCompanion(string id) =>
             SendGame(new Envelope { CompanionToggleReq = new CompanionToggleRequest { CompanionId = id ?? "" } });
         public void ClaimLoginReward() => SendGame(new Envelope { ClaimLoginReq = new ClaimLoginRewardRequest() });
+        /// Bir hikâye anlatımı görüldü ("acilis", "son" ya da bölümün kodu): bir daha kendiliğinden oynamaz.
+        public void StorySeen(string id) =>
+            SendGame(new Envelope { StorySeenReq = new StorySeenRequest { Id = id } });
+
         public void ClaimQuest(string questId) =>
             SendGame(new Envelope { ClaimQuestReq = new ClaimQuestRequest { QuestId = questId } });
 

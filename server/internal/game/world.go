@@ -808,6 +808,8 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 		w.handleMerge(p, env.Seq, m.MergeReq)
 	case *pb.Envelope_ClaimLoginReq:
 		w.handleClaimLogin(p)
+	case *pb.Envelope_StorySeenReq:
+		w.handleStorySeen(p, m.StorySeenReq)
 	case *pb.Envelope_ClaimQuestReq:
 		w.handleClaimQuest(p, m.ClaimQuestReq)
 	case *pb.Envelope_EventReply:
@@ -1171,7 +1173,7 @@ func (w *World) doTick() {
 		}
 		if p.needInit {
 			p.needInit = false
-			p.conn.Send(w.gameDataMsg())
+			p.conn.Send(w.gameDataMsg(p))
 			p.stateDirty, p.invDirty, p.rewardsDirty = true, true, true
 			for _, n := range p.pendingNotes {
 				w.sendSystem(p, n)

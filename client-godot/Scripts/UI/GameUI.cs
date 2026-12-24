@@ -34,6 +34,8 @@ public partial class GameUI : CanvasLayer
     public HudScreen Hud { get; private set; }
     /// Haritalar arası geçişte oyunun üstünü örten ekran (HaritaYukleyici.cs açar ve kapatır).
     public YuklemeEkrani Yukleme { get; private set; }
+    /// Oyunun açılışı ve sonu: tam ekran resimli anlatım (Hikaye.cs açar).
+    public HikayeAnlatim Anlatim { get; private set; }
 
     TextureRect _arkaIsik;
     Control _backdrop, _busy, _reconnect, _msgBox;
@@ -47,8 +49,8 @@ public partial class GameUI : CanvasLayer
     public bool IsBusy => _busyFlag;
     /// Oyun ekranı (HUD) açık mı? (Giriş ve karakter ekranlarında false.)
     public bool InGame => _current != null && _current == Hud;
-    /// Mesaj kutusu veya bekleme perdesi açık mı? (Açıkken oyun alanına dokunma yok sayılır.)
-    public bool ModalOpen => (_msgBox?.Visible ?? false) || (_busy?.Visible ?? false);
+    /// Mesaj kutusu, bekleme perdesi veya resimli anlatım açık mı? (Açıkken oyun alanına dokunma yok sayılır.)
+    public bool ModalOpen => (_msgBox?.Visible ?? false) || (_busy?.Visible ?? false) || (Anlatim?.Visible ?? false);
     /// Açık mesaj kutusunun başlığı (kapalıysa boş). Otomatik test için.
     public string MessageTitle => _msgBox.Visible ? _msgTitle.Text : "";
     /// Mesaj kutusunun onay düğmesine bas (otomatik test).
@@ -122,6 +124,9 @@ public partial class GameUI : CanvasLayer
 
         // Kutu açma / yükseltme efekti (oyun ekranının ve pencerelerin üstünde, bildirimlerin altında).
         top.AddChild(UiKit.Fill(new RevealFx { Name = "Efekt" }));
+
+        Anlatim = new HikayeAnlatim { Name = "Anlatim" };
+        top.AddChild(UiKit.Fill(Anlatim));
 
         // Yükleme ekranı oyunu ve pencereleri örter; bağlantı ve hata mesajları üstünde kalır.
         Yukleme = new YuklemeEkrani { Name = "Yukleme" };

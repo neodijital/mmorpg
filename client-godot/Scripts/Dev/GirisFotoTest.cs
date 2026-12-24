@@ -24,6 +24,8 @@ public partial class DevAutomation
         foreach (var a in OS.GetCmdlineUserArgs()) if (a.StartsWith("--rota=")) tek = a.Substring(7);
 
         bool resim = Array.IndexOf(OS.GetCmdlineUserArgs(), "--yukleme-resmi") >= 0;
+        bool hikaye = Array.IndexOf(OS.GetCmdlineUserArgs(), "--hikaye-resimleri") >= 0;   // HikayeResimleriTest.cs
+        resim |= hikaye;
         if (resim) GraphicsQuality.Set(GraphicsQuality.Level.Yuksek);
 
         // Bütün haritalar kurulsun (arazi arka planda hesaplanıyor).
@@ -38,6 +40,7 @@ public partial class DevAutomation
             gk.Sabitle = 0.02f;
             // Rotayı değiştirmek için mevcut olanı bitir.
             await RotaBekle(gk, r.Ad);
+            if (hikaye) { await HikayeResmi(gk, ui, r); continue; }
             if (resim)   // yükleme ekranının harita resimleri: arayüzsüz tek kare (tools/yukleme-resimleri)
             {
                 ui.Visible = false;

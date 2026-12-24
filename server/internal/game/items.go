@@ -300,7 +300,7 @@ func (w *World) handleShopSell(p *Player, req *pb.ShopSellRequest) {
 }
 
 // gameDataMsg, istemciye girişte gönderilen oyun verisi (isimler, skill'ler, eşyalar).
-func (w *World) gameDataMsg() *pb.Envelope {
+func (w *World) gameDataMsg(p *Player) *pb.Envelope {
 	d := w.data
 	gd := &pb.GameData{
 		ShopRange:           d.Genel.Sehir.IslemMesafesi,
@@ -313,6 +313,7 @@ func (w *World) gameDataMsg() *pb.Envelope {
 		BowRange:            float32(d.Genel.Yay.Menzil),
 		BowAttackIntervalMs: int32(d.Genel.Yay.SaldiriAraligi * 1000),
 		GlobalCooldownMs:    int32(d.Genel.Dovus.OrtakBekleme * 1000),
+		Story:               d.Story.For(p.Faction),
 	}
 	sh, pa := d.Genel.Sehir, d.Genel.Pazar.Alan
 	gd.City = &pb.CityDef{Name: sh.Ad, Center: &pb.Vec2{X: sh.X, Z: sh.Z}, BazaarName: pa.Ad,
