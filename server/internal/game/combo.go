@@ -46,6 +46,27 @@ func (w *World) comboDurus(p *Player, now time.Time) bool {
 	return p.combo.yapti && !p.Moving && now.Sub(p.combo.bas).Seconds() < w.data.Genel.Dovus.OrtakBekleme
 }
 
+// comboKisalt: sürekli basılan ana skill'i olmayan (Hançer Çevik) combo'dan kilit kısalmasıyla kazanç görmez, skill'leri
+// zaten beklemededir. Onun bekleyen hasar skill'leri combo.kisalma saniye erken hazır olur.
+func (w *World) comboKisalt(p *Player, now time.Time) {
+	k := time.Duration(w.data.Genel.Dovus.Combo.Kisalma * float64(time.Second))
+	if k <= 0 || p.duel != nil || w.anaSkill(p) != nil {
+		return
+	}
+	for _, sk := range w.data.SkillsByClass[p.Class] {
+		until := p.cooldowns[sk.Kod]
+		if sk.Tur != gamedata.SkillDamage || !until.After(now) || !sk.WeaponOK(w.activeWeapon(p)) {
+			continue
+		}
+		until = until.Add(-k)
+		p.cooldowns[sk.Kod] = until
+		if p.conn != nil {
+			p.conn.Send(&pb.Envelope{Payload: &pb.Envelope_SkillUsed{SkillUsed: &pb.SkillUsed{
+				SkillId: sk.Kod, CooldownMs: int32(max(0, until.Sub(now)).Milliseconds())}}})
+		}
+	}
+}
+
 // comboAdim: her hareket paketinden sonra.
 func (w *World) comboAdim(p *Player, dist float32, moving bool, now time.Time) {
 	c := &p.combo
@@ -86,6 +107,7 @@ func (w *World) comboAdim(p *Player, dist float32, moving bool, now time.Time) {
 	c.yapti = true
 	c.toplam++
 	p.gcdUntil = end
+	w.comboKisalt(p, now) // istemci: skill beklemesi haberi kilidi yeniden başlatır, bu yüzden combo haberinden önce gider
 	if p.conn != nil {
 		p.conn.Send(&pb.Envelope{Payload: &pb.Envelope_SkillUsed{SkillUsed: &pb.SkillUsed{
 			SkillId: sk.Kod, CooldownMs: int32((end.Sub(now) + time.Millisecond - 1) / time.Millisecond), Combo: true}}})

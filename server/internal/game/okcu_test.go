@@ -123,7 +123,8 @@ func TestVolleyPerArrowDamage(t *testing.T) {
 		skill string
 		n     int
 		mult  float64
-	}{{"uclu_ok", 3, 0.6}, {"besli_ok", 5, 0.4}}
+		pvp   float64 // oyuncuya karşı ok başına (pvp_carpan)
+	}{{"uclu_ok", 3, 0.6, 0.65}, {"besli_ok", 5, 0.4, 0.4}}
 	for _, c := range cases {
 		w := detPvPWorld()
 		p := fighterOf(t, w, 1, "Okcu", 1, pb.CharacterClass_CLASS_ROGUE, 100, 100)
@@ -135,7 +136,7 @@ func TestVolleyPerArrowDamage(t *testing.T) {
 		if int(sk.OkSayisi) != c.n || sk.Carpan != c.mult {
 			t.Fatalf("%s: %d ok × %v olmalı", c.skill, c.n, c.mult)
 		}
-		per, _ := rollHit(w.data, w.rng, p.fighter(), foeP.fighter(), c.mult, 0, "")
+		per, _ := rollHit(w.data, w.rng, p.fighter(), foeP.fighter(), c.pvp, 0, "")
 		single, _ := rollHit(w.data, w.rng, p.fighter(), foeP.fighter(), 2.2, 0, "")
 		p.pendingArrows = nil
 		cast(w, p, c.skill, foeP.ID)

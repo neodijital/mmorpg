@@ -16,7 +16,7 @@ import (
 )
 
 // Harita bossu ölçümü (Yavuz isteği 23.12.2026: boss tek oyuncuyla kesilemesin, 3-4 kişi çabalayarak kessin).
-// Gerçek zamanlı; yalnız BOSS_SIM=1 ile:
+// Saat sahtedir (sim_saat_test.go); yalnız BOSS_SIM=1 ile:
 //
 //	BOSS_SIM=1 go test -run TestBossSim -v -timeout 40m ./internal/game
 //
@@ -36,13 +36,19 @@ type bossSimResult struct {
 	potions int     // içilen iksir
 }
 
-func bossFight(t *testing.T, kod string, team []botBuild, lvl int32, plus int, buff, kite bool) bossSimResult {
+func bossFight(t *testing.T, kod string, team []botBuild, lvl int32, plus int, buff, kite bool) (r bossSimResult) {
+	simSaati(t, func(t *testing.T) { r = bossFightSim(t, kod, team, lvl, plus, buff, kite) })
+	return
+}
+
+func bossFightSim(t *testing.T, kod string, team []botBuild, lvl int32, plus int, buff, kite bool) bossSimResult {
 	w := testWorld()
+	simHazirla(w)
 	w.cfg.MaxPlayers = 50
 	cfg := &w.data.Genel.GM.TestBotlari
 	cfg.Acik, cfg.Buff, cfg.EsyaSeviyesi, cfg.Arti, cfg.Iksir, cfg.DirilmeSn = true, buff, lvl, plus, 1000, 1e6
 	const bx, bz = 600, 600
-	gm := pvpPlayer(t, w, 1, "GM", 1, 60, 300, 300)
+	gm := simOyuncu(t, w, "GM", 300, 300)
 	var ps []*Player
 	for i, bb := range team {
 		ps = append(ps, w.spawnBuildBot(gm, true, i, bb, pb.Faction_FACTION_FIRST, lvl, bx-8, bz+float32(i), i, len(team)))
@@ -79,7 +85,7 @@ func bossFight(t *testing.T, kod string, team []botBuild, lvl int32, plus int, b
 		return bossSimResult{secs: secs, dead: dead, el: time.Since(start).Seconds(), hpLeft: left, potions: pot0 - count()}
 	}
 	for n := 0; time.Since(start) < 12*time.Minute; n++ {
-		time.Sleep(100 * time.Millisecond)
+		time.Sleep(100*time.Millisecond + simAdim)
 		now := time.Now()
 		alive := 0
 		for k, p := range ps {
@@ -214,7 +220,7 @@ func bossSoloLevel(d *gamedata.Data, kod string) int32 {
 
 func TestBossSim(t *testing.T) {
 	if os.Getenv("BOSS_SIM") == "" {
-		t.Skip("BOSS_SIM=1 ile çalışır (gerçek zamanlı, uzun)")
+		t.Skip("BOSS_SIM=1 ile çalışır (uzun)")
 	}
 	d := loadTestData()
 	kods := []string{"demir_tulpar", "sahmeran", "tepegoz", "kara_cam_kolosu", "lav_titani", "kul_ejderi"}
@@ -258,6 +264,7 @@ func TestBossSim(t *testing.T) {
 	out := make([][][]bossSimResult, len(kods))
 	var mu sync.Mutex
 	var wg sync.WaitGroup
+	sem := make(chan struct{}, 8)
 	for ki, kod := range kods {
 		out[ki] = make([][]bossSimResult, len(runs))
 		for ri, r := range runs {
@@ -270,6 +277,8 @@ func TestBossSim(t *testing.T) {
 				wg.Add(1)
 				go func() {
 					defer wg.Done()
+					sem <- struct{}{}
+					defer func() { <-sem }()
 					x := bossFight(t, kod, r.team, lvl, plus, r.buff, r.kite)
 					mu.Lock()
 					out[ki][ri] = append(out[ki][ri], x)

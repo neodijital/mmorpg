@@ -42,6 +42,7 @@ type testBot struct {
 	mpPotion  string
 	mount     string // uzun yolda (kamptan savaşa dönerken) bindiği binek
 	noBuff    bool   // buff'lı modda bile SC okumaz, Şifacı ise buff vermez (karışık dövüş testleri)
+	kacan     bool   // uzaktan vuran bot yakın dövüşçüden koşarak uzak durur (yalnız ölçüm: pvp_sim_test.go)
 	yol       string // oyun tarzı: "" (sınıfın olağan yolu), botOkcu (yaylı Çevik), botAtak (Güç topuzlu Sağlıkçı)
 }
 
@@ -650,6 +651,9 @@ func (w *World) botThink(p *Player, now time.Time) {
 	}
 	d := float32(math.Sqrt(float64(dist2(p.X, p.Z, enemy.X, enemy.Z))))
 	reach := float32(w.meleeRange(p)) // Güç topuzlu Sağlıkçı yakına girer
+	if b.kacan && !stunned && w.botKite(p, enemy, d, reach, now) {
+		return
+	}
 
 	// Okçu: düşman yaklaştıysa önce Kaçış Atışı.
 	if !stunned && b.yol == botOkcu && d < botKiteBelow {
@@ -716,6 +720,8 @@ func (w *World) botThink(p *Player, now time.Time) {
 	// arayı yalnız Kaçış Atışı ile açar (yukarıda).
 	if b.friendly && p.castle == nil && d > reach && b.path != nil && b.pathLen > 2*d+10 {
 		b.goal = nil
+	} else if b.kacan && b.yol != botOkcu && d < reach*0.6 && reach >= 8 && float32(w.meleeRange(enemy)) <= 4 {
+		return // botKite kaçış yönünü verdi
 	} else if d > reach*0.9 {
 		keep := max(reach*0.6, 1.2)
 		if b.yol == botOkcu {
@@ -730,6 +736,29 @@ func (w *World) botThink(p *Player, now time.Time) {
 			w.handleMove(p, &pb.MoveRequest{Position: &pb.Vec2{X: p.X, Z: p.Z}, Yaw: yaw})
 		}
 	}
+}
+
+// botKite: uzaktan vuran (Büyücü, Şifa Sağlıkçı) iyi oynayan oyuncu gibi yakın dövüşçüden uzaklaşır: menzilinin
+// yarısından yakındaysa ters yöne koşar (büyüler koşarken de atılır), dibine girildiyse Işınlanma kullanır.
+// Skill'i yine botThink atar; yalnız Işınlanma kullandıysa true.
+func (w *World) botKite(p, enemy *Player, d, reach float32, now time.Time) bool {
+	if p.bot.yol == botOkcu || float32(w.meleeRange(enemy)) > 4 || reach < 8 || d > reach*0.6 {
+		return false
+	}
+	dx, dz := p.X-enemy.X, p.Z-enemy.Z
+	l := max(d, 0.01)
+	dx, dz = dx/l, dz/l
+	if d < 5 {
+		for _, sk := range p.bot.skills {
+			if sk.Hareket == "ileri" && w.skillReady(p, sk, now) {
+				p.Yaw = yawDeg(dx, dz)
+				w.castBot(p, sk, p.ID, nil)
+				return true
+			}
+		}
+	}
+	p.bot.goal = &[2]float32{p.X + dx*8, p.Z + dz*8}
+	return false
 }
 
 // botSupport: iyileştirme ve diriltme skill'i olan bot için dostlarına bakar. Bir şey yaptıysa true.

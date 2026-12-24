@@ -48,7 +48,7 @@ func TestLoginGivesTimedMountAndCompanion(t *testing.T) {
 		}
 		gold, boxes := p.gold, p.inv.Count("bronz_kutu")
 		w.handleClaimLogin(p)
-		if p.gold != gold+w.data.LoginDays[0].Gold || p.inv.Count("bronz_kutu") != boxes+1 {
+		if p.gold != gold+w.data.LoginDays[0].GoldFor(p.Level) || p.inv.Count("bronz_kutu") != boxes+1 {
 			t.Fatal("1. günün öbür ödülleri yine verilmeli")
 		}
 	}

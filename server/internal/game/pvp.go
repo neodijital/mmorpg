@@ -467,6 +467,17 @@ func (w *World) pvpScale(f foe, amount int32) int32 {
 	return max(1, int32(math.Round(float64(amount)*k)))
 }
 
+// castSlow: öbür ırktan oyuncuya büyü (elementli hasar skill'i) atan kısa süre yavaş yürür (pvp.buyu_yavaslama).
+// Herkes aynı hızda koştuğu için yakın dövüşçü, büyüsünü koşarak atanı hiç yakalayamıyordu. Canavara büyü atarken
+// ve düello maçında yavaşlama yok.
+func (w *World) castSlow(p *Player, sk *gamedata.Skill, f foe, now time.Time) {
+	c := &w.data.Genel.PvP
+	if f.p == nil || sk.Duel || sk.Tur != gamedata.SkillDamage || sk.Element == "" || c.BuyuYavaslama <= 0 || c.BuyuYavaslamaSn <= 0 {
+		return
+	}
+	w.applyEffect(p, &p.Entity, &p.fx, gamedata.SkillEffect{Tur: gamedata.FxSlow, Oran: -c.BuyuYavaslama, Sure: c.BuyuYavaslamaSn}, now)
+}
+
 // pvpHealMul: PvP haritasındaki oyuncuya yapılan iyileştirmenin ve kalkanın çarpanı: pvp.iyilestirme_carpani ×
 // (1 − uzun dövüş azalması). PvP haritası dışında 1.
 func (w *World) pvpHealMul(t *Player, now time.Time) float64 {

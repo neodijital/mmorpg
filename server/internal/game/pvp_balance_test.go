@@ -91,24 +91,24 @@ func TestPvPDamageMultiplier(t *testing.T) {
 func TestPvPHealingMultiplierAndAntiHeal(t *testing.T) {
 	w := detPvPWorld()
 	pr := fighterOf(t, w, 1, "Rahip", 1, pb.CharacterClass_CLASS_PRIEST, 100, 100)
-	// Güç topuzlu Atak Sağlıkçısı kendine × 0.8 alır (pvp.kendine_iyilestirme_guc_silahi).
+	// Güç topuzlu Atak Sağlıkçısı kendine × 1 alır (pvp.kendine_iyilestirme_guc_silahi).
 	pr.gm = true // stat şartı aranmasın
 	pr.inv.Equip[pb.EquipSlot_EQUIP_WEAPON] = "goksel_gurz"
 	w.recalc(pr)
 	pr.HP = 1
 	cast(w, pr, "sifa", 0)
-	if got, want := pr.HP-1, int32(math.Round(float64(int32(math.Round(float64(pr.dv.HealPower)*2.0)))*0.45*0.8)); got != want {
-		t.Fatalf("Güç topuzuyla kendine Şifa × 0.45 × 0.8 = %d iyileştirmeli, iyileştirdi %d", want, got)
+	if got, want := pr.HP-1, int32(math.Round(float64(int32(math.Round(float64(pr.dv.HealPower)*2.0)))*0.45*1.0)); got != want {
+		t.Fatalf("Güç topuzuyla kendine Şifa × 0.45 × 1 = %d iyileştirmeli, iyileştirdi %d", want, got)
 	}
-	// Zekâ topuzuyla (Şifa Sağlıkçısı) kendine × 0.6.
+	// Zekâ topuzuyla (Şifa Sağlıkçısı) kendine × 0.55.
 	pr.inv.Equip[pb.EquipSlot_EQUIP_WEAPON] = "goksel_topuz"
 	w.recalc(pr)
 	base := int32(math.Round(float64(pr.dv.HealPower) * 2.0)) // Şifa (şifa gücüyle)
 	pr.HP = 1
 	cast(w, pr, "sifa", 0)
-	// Kendine: iyilestirme_carpani (0.45) × kendine_iyilestirme_carpani (0.6).
-	if got, want := pr.HP-1, int32(math.Round(float64(base)*0.45*0.6)); got != want {
-		t.Fatalf("PvP haritasında kendine Şifa × 0.45 × 0.6 = %d iyileştirmeli, iyileştirdi %d", want, got)
+	// Kendine: iyilestirme_carpani (0.45) × kendine_iyilestirme_carpani (0.55).
+	if got, want := pr.HP-1, int32(math.Round(float64(base)*0.45*0.55)); got != want {
+		t.Fatalf("PvP haritasında kendine Şifa × 0.45 × 0.55 = %d iyileştirmeli, iyileştirdi %d", want, got)
 	}
 	// Dosta: yalnız iyilestirme_carpani.
 	ally := fighterOf(t, w, 3, "Dost", 1, pb.CharacterClass_CLASS_WARRIOR, 101, 101)
@@ -139,7 +139,7 @@ func TestPvPHealingMultiplierAndAntiHeal(t *testing.T) {
 	}
 	pr.HP = 1
 	cast(w, pr, "sifa", 0)
-	if got, want := pr.HP-1, int32(math.Round(float64(base)*0.45*0.6*0.7)); got != want {
+	if got, want := pr.HP-1, int32(math.Round(float64(base)*0.45*0.55*0.7)); got != want {
 		t.Fatalf("Zehirli Hançer'den sonra Şifa %d iyileştirmeli, iyileştirdi %d", want, got)
 	}
 

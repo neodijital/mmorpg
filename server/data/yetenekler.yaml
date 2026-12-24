@@ -47,11 +47,11 @@ yetenekler:
     ikon: lorc/broadsword
     alan: tek
     carpan: 0.45
-    pvp_carpan: 0.625  # 2,5 / 4; Claude önerisi 19.12.2026 (Yavuz onayı: dene), iç testte ayarlanacak
+    pvp_carpan: 0.58  # 1v1 ölçümü 25.12.2026 (önce 0.625)
     zirh_payi: 0.25
     etkiler:
       - { tur: iyilestirme_azaltma, oran: -0.3, sure: 6 }  # Claude önerisi 19.12.2026 (Yavuz: devam), iç testte ayarlanacak: Savaşçı Şifa Sağlıkçı'ya 1-15 kaybediyordu
-    aciklama: "Savaşçı'nın sürekli basılan ana vuruşu: saldırı × 0,45 (oyunculara × 0,625); hedefin aldığı iyileştirme 6 sn %30 azalır."
+    aciklama: "Savaşçı'nın sürekli basılan ana vuruşu: saldırı × 0,45 (oyunculara × 0,58); hedefin aldığı iyileştirme 6 sn %30 azalır."
   - kod: yarma
     ad: Yarma
     sinif: savasci
@@ -80,8 +80,8 @@ yetenekler:
     ikon: lorc/battle-axe
     alan: tek
     carpan: 3.0
-    pvp_carpan: 3.3  # Claude önerisi 19.12.2026 (Yavuz onayı: dene), iç testte ayarlanacak (önce 2.2; canavarlara 3.0)
-    aciklama: "Bütün gücünle tek bir darbe: saldırı × 3,0 (oyunculara × 3,3)."
+    pvp_carpan: 2.7  # 1v1 ölçümü 25.12.2026 (önce 3.3)
+    aciklama: "Bütün gücünle tek bir darbe: saldırı × 3,0 (oyunculara × 2,7)."
 
   # ---- Çevik ----  (çarpanlar 1,35 / 2,0 / 2,5: Yavuz kararı, 16.12.2026)
   - kod: hizli_bicak
@@ -133,9 +133,9 @@ yetenekler:
     silah_turu: hancer   # yalnız hançerle (Okçu yolunda çalışmaz; Yavuz 18.12.2026)
     alan: tek
     carpan: 2.5
-    pvp_carpan: 1.7  # Claude önerisi 19.12.2026 (Yavuz: devam), iç testte ayarlanacak (önce 2.0; Hançer Çevik 1'e 1'de %83 kazanıyordu)
+    pvp_carpan: 1.85  # 1v1 ölçümü 25.12.2026 (önce 1.7)
     ek_kritik: 0.30
-    aciklama: "Gölgelerden gelen, kritik şansı yüksek vuruş: saldırı × 2,5 (oyunculara × 1,7)."
+    aciklama: "Gölgelerden gelen, kritik şansı yüksek vuruş: saldırı × 2,5 (oyunculara × 1,85)."
 
   # ---- Büyücü ----
   - kod: ates_topu
@@ -216,10 +216,10 @@ yetenekler:
     ikon_tipi: hasar
     ikon: lorc/sunbeams
     alan: tek
-    carpan: 0.53333
+    carpan: 0.85  # 25.12.2026: Şifa Sağlıkçı 60. seviyede tek başına kasılamıyordu; oyuncuya karşı pvp_carpan geçerli (önce 0.53333)
     pvp_carpan: 0.66667  # 2,0 / 3; Claude önerisi 17.12.2026, iç testte ayarlanacak
     element: yildirim
-    aciklama: "Sağlıkçı'nın sürekli basılan ana vuruşu: saldırı × 0,53 yıldırım (oyunculara × 0,67)."
+    aciklama: "Sağlıkçı'nın sürekli basılan ana vuruşu: saldırı × 0,85 yıldırım (oyunculara × 0,67)."
   - kod: toplu_sifa
     ad: Toplu Şifa
     sinif: saglikci
@@ -482,8 +482,9 @@ yetenekler:
     silah_turu: yay
     alan: tek
     carpan: 0.45
+    pvp_carpan: 0.48  # 1v1 ölçümü 25.12.2026
     zirh_payi: 0.33333
-    aciklama: "Okçu'nun sürekli atılan ana oku: saldırı × 0,45."
+    aciklama: "Okçu'nun sürekli atılan ana oku: saldırı × 0,45 (oyunculara × 0,48)."
   - kod: nisanci_atisi
     ad: Nişancı Atışı
     sinif: cevik
@@ -514,9 +515,10 @@ yetenekler:
     silah_turu: yay
     alan: tek
     carpan: 0.6          # ok başına; 3 ok tek hedefe değse en çok × 1,8 (Nişancı Atışı'nı geçemez)
+    pvp_carpan: 0.65  # 1v1 ölçümü 25.12.2026
     ok_sayisi: 3
     yelpaze_aci: 30      # derece
-    aciklama: "Önündeki 30°'lik yelpazeye 3 ok atar; her ok değdiği ilk düşmana saldırı × 0,6 vurur."
+    aciklama: "Önündeki 30°'lik yelpazeye 3 ok atar; her ok değdiği ilk düşmana saldırı × 0,6 (oyunculara × 0,65) vurur."
   - kod: kacis_atisi
     ad: Kaçış Atışı
     sinif: cevik
@@ -819,7 +821,8 @@ yetenekler:
     ikon: lorc/hammer-drop
     alan: tek
     carpan: 2.0
-    aciklama: "Güç topuzuyla ağır bir yakın vuruş: saldırı × 2,0 fiziksel. Güç topuzu takılıyken çalışır."
+    pvp_carpan: 3.8  # 1v1 ölçümü 25.12.2026; Atak Sağlıkçı 60. seviyede 1v1'lerin %6'sını kazanıyordu
+    aciklama: "Güç topuzuyla ağır bir yakın vuruş: saldırı × 2,0 fiziksel (oyunculara × 3,8). Güç topuzu takılıyken çalışır."
   - kod: arindiran_vurus
     ad: Arındıran Vuruş
     sinif: saglikci
@@ -834,7 +837,8 @@ yetenekler:
     ikon: lorc/spiked-mace
     alan: tek
     carpan: 1.5
-    aciklama: "Güç topuzuyla hızlı bir yakın vuruş: saldırı × 1,5 fiziksel. Güç topuzu takılıyken çalışır."
+    pvp_carpan: 3.1  # 1v1 ölçümü 25.12.2026
+    aciklama: "Güç topuzuyla hızlı bir yakın vuruş: saldırı × 1,5 fiziksel (oyunculara × 3,1). Güç topuzu takılıyken çalışır."
   - kod: buyu_bozma
     ad: Büyü Bozma
     sinif: saglikci

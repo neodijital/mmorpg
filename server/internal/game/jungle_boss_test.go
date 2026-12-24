@@ -13,7 +13,7 @@ import (
 )
 
 // TestJungleBossSim: 8 kişilik partinin Jungle Fat Warrior'ı kesme süresi (Claude ölçümü 17.12.2026). İsteğe bağlı,
-// gerçek zamanlı:
+// sahte saatle (sim_saat_test.go):
 //
 //	JUNGLE_BOSS=1 go test -run TestJungleBossSim -v ./internal/game
 //
@@ -27,6 +27,10 @@ func TestJungleBossSim(t *testing.T) {
 	if os.Getenv("JUNGLE_BOSS") == "" {
 		t.Skip("JUNGLE_BOSS=1 ile çalışır")
 	}
+	simSaati(t, jungleBossSim)
+}
+
+func jungleBossSim(t *testing.T) {
 	env := func(k string, def float64) float64 {
 		if v, err := strconv.ParseFloat(os.Getenv(k), 64); err == nil {
 			return v
@@ -34,6 +38,7 @@ func TestJungleBossSim(t *testing.T) {
 		return def
 	}
 	w := testWorld()
+	simHazirla(w)
 	w.cfg.MaxPlayers = 50
 	def := *w.data.Monsters["jungle_fat_warrior"]
 	def.Seviye = gamedata.LevelRange{Min: int32(env("JUNGLE_BOSS_SV", float64(def.Seviye.Min))), Max: int32(env("JUNGLE_BOSS_SV", float64(def.Seviye.Min)))}
@@ -54,7 +59,7 @@ func TestJungleBossSim(t *testing.T) {
 	secs := int(env("JUNGLE_BOSS_SN", 60))
 
 	bx, bz := float32(600), float32(600)
-	gm := pvpPlayer(t, w, 1, "GM", 1, 60, 300, 300)
+	gm := simOyuncu(t, w, "GM", 300, 300)
 	// JUNGLE_BOSS_DIZILIM: S Savaşçı, C Çevik, B Büyücü, H Şifacı (ilk harf tanktır); varsayılan SSCCBBHH.
 	dz := os.Getenv("JUNGLE_BOSS_DIZILIM")
 	if dz == "" {
@@ -113,10 +118,8 @@ func TestJungleBossSim(t *testing.T) {
 	resets := 0
 	prevBoss := boss.HP
 	start := time.Now()
-	tick := time.NewTicker(100 * time.Millisecond)
-	defer tick.Stop()
 	for n := 0; n < secs*10 && bossDeadAt == 0; n++ {
-		<-tick.C
+		time.Sleep(100*time.Millisecond + simAdim)
 		now := time.Now()
 		for k, p := range ps {
 			if p.Dead {

@@ -237,8 +237,8 @@ canavarlar:
     hp: 300000
     saldiri: 950
     zirh: 70
-    xp: 6000
-    gold: [4000, 7500]
+    xp: 24000
+    gold: [25000, 45000]
     saldirgan: true
     gorus: 15
     hiz: 6.5
@@ -1852,8 +1852,8 @@ canavarlar:
     hp: 440000
     saldiri: 1100
     zirh: 120
-    xp: 15552
-    gold: [9050, 15150]
+    xp: 62000
+    gold: [55000, 90000]
     saldirgan: true
     gorus: 15
     hiz: 6.5
@@ -1883,8 +1883,8 @@ canavarlar:
     hp: 550000
     saldiri: 1200
     zirh: 148
-    xp: 22960
-    gold: [13150, 22000]
+    xp: 92000
+    gold: [80000, 130000]
     saldirgan: true
     gorus: 15
     hiz: 6.5
@@ -1915,8 +1915,8 @@ canavarlar:
     hp: 620000
     saldiri: 1350
     zirh: 172
-    xp: 29920
-    gold: [16950, 28350]
+    xp: 120000
+    gold: [150000, 250000]
     saldirgan: true
     gorus: 15
     hiz: 6.5
@@ -2182,8 +2182,8 @@ canavarlar:
     hp: 1000000
     saldiri: 1900
     zirh: 260
-    xp: 26000
-    gold: [15000, 25000]
+    xp: 240000
+    gold: [160000, 240000]
     saldirgan: true
     gorus: 14
     hiz: 3.6

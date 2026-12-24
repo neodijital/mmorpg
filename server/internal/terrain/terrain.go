@@ -9,7 +9,12 @@
 // Koordinatlar haritanın KENDİ koordinatıdır (0..Size).
 package terrain
 
-import "math"
+import (
+	"fmt"
+	"math"
+	"slices"
+	"sync"
+)
 
 // Özellik türleri.
 const (
@@ -201,6 +206,35 @@ type Grid struct {
 
 // Build, tarifin ızgarasını hesaplar (bir kez; harita başına birkaç on milisaniye).
 func Build(d *Def) *Grid {
+	if Memo == nil {
+		return build(d)
+	}
+	k := "ızgara" + d.Key()
+	if v, ok := Memo.Load(k); ok {
+		g := v.(*Grid)
+		return &Grid{Def: d, N: g.N, blocked: slices.Clone(g.blocked)}
+	}
+	g := build(d)
+	Memo.Store(k, &Grid{N: g.N, blocked: slices.Clone(g.blocked)})
+	return g
+}
+
+// Memo: yalnız testlerde dolu. Testlerin her biri oyun verisini baştan yükler; aynı tarifin ızgarası (ve gamedata'da lav,
+// su ızgarası) bir kez hesaplanıp kopyalanır. Test süresinin ~%95'i arazi hesabıydı. nil: her Build baştan hesaplar.
+var Memo *sync.Map
+
+// Key: tarifin içeriğini tek başına belirleyen anahtar (Memo için).
+func (d *Def) Key() string {
+	c := *d
+	c.HM = nil
+	s := fmt.Sprintf("%v", c)
+	if d.HM != nil {
+		s += fmt.Sprintf("%s/%08x", d.HM.Name, d.HM.CRC)
+	}
+	return s
+}
+
+func build(d *Def) *Grid {
 	n := int(math.Ceil(float64(d.Size) / CellSize))
 	v := n + 1
 	hs := make([]float64, v*v)
