@@ -821,7 +821,7 @@ yetenekler:
     ikon: lorc/hammer-drop
     alan: tek
     carpan: 2.0
-    pvp_carpan: 3.8  # 1v1 ölçümü 25.12.2026; Atak Sağlıkçı 60. seviyede 1v1'lerin %14'ünü kazanıyordu
+    pvp_carpan: 3.8  # 1v1 ölçümü 25.12.2026; Atak Sağlıkçı 60. seviyede 1v1'lerin %6'sını kazanıyordu
     aciklama: "Güç topuzuyla ağır bir yakın vuruş: saldırı × 2,0 fiziksel (oyunculara × 3,8). Güç topuzu takılıyken çalışır."
   - kod: arindiran_vurus
     ad: Arındıran Vuruş
