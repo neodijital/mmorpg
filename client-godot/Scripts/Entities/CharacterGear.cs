@@ -688,20 +688,25 @@ public partial class CharacterView
         }
     }
 
-    /// Düğümün kendi malzemeleri, asıl mesh'in yüzey sırasıyla.
-    readonly Dictionary<MeshInstance3D, Material[]> _yuzeyMalzeme = new();
+    /// Düğümün kendi malzemeleri (asıl mesh'in yüzey sırasıyla) ve şu an çizilen yüzeylerin o sıradaki yerleri.
+    readonly Dictionary<MeshInstance3D, (Material[] malzeme, int[] yuzey)> _yuzeyMalzeme = new();
 
     /// Kesilmiş mesh'i düğüme çizilecek hâliyle takar; düğümün kendi malzemeleri kalan yüzeylere yeniden dağıtılır.
     void MeshTak(MeshInstance3D mi, ArrayMesh kesik)
     {
-        if (!_yuzeyMalzeme.TryGetValue(mi, out var malzeme))
+        if (!_yuzeyMalzeme.TryGetValue(mi, out var kayit))
         {
             foreach (var eski in _yuzeyMalzeme.Keys.Where(k => !IsInstanceValid(k)).ToList()) _yuzeyMalzeme.Remove(eski);
-                _yuzeyMalzeme[mi] = malzeme = Enumerable.Range(0, mi.GetSurfaceOverrideMaterialCount()).Select(i => mi.GetSurfaceOverrideMaterial(i)).ToArray();
+            int n = mi.GetSurfaceOverrideMaterialCount();
+            kayit = (new Material[n], Enumerable.Range(0, n).ToArray());
         }
+        // Malzeme bu arada değişmiş olabilir (PvP'de ırk tonu, Stil.Ton): eskisine dönmesin.
+        for (int i = 0; i < kayit.yuzey.Length && i < mi.GetSurfaceOverrideMaterialCount(); i++)
+            if (kayit.yuzey[i] < kayit.malzeme.Length) kayit.malzeme[kayit.yuzey[i]] = mi.GetSurfaceOverrideMaterial(i);
         var (mesh, yuzey) = Ciz(kesik);
         mi.Mesh = mesh;
-        for (int i = 0; i < yuzey.Length; i++) mi.SetSurfaceOverrideMaterial(i, yuzey[i] < malzeme.Length ? malzeme[yuzey[i]] : null);
+        for (int i = 0; i < yuzey.Length; i++) mi.SetSurfaceOverrideMaterial(i, yuzey[i] < kayit.malzeme.Length ? kayit.malzeme[yuzey[i]] : null);
+        _yuzeyMalzeme[mi] = (kayit.malzeme, yuzey);
     }
 
     /// Gövdenin kesilmemiş mesh'i (ölçüler bundan alınır; takılı mesh'in örtülü köşeleri atılmış olabilir).
