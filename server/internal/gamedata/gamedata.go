@@ -109,6 +109,7 @@ type Sehir struct {
 	Ad             string  `yaml:"ad"`
 	X              float32 `yaml:"x"`
 	Z              float32 `yaml:"z"`
+	IlkBakis       float32 `yaml:"ilk_bakis"` // yeni karakterin ilk baktığı yön (derece)
 	GuvenliYaricap float32 `yaml:"guvenli_yaricap"`
 	Tuccar         NPC     `yaml:"tuccar"`
 	// Hazinedar: eski Pazarcı'nın yerinde durur; kutular/ödüller/hazineler onda açılır.

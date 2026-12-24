@@ -215,7 +215,7 @@ public partial class MapView : Control
                 float r = l.CampRadius * Scale;
                 ci.DrawCircle(c, r, new Color(Kale.Renk(t.Id), 0.22f));
                 ci.DrawArc(c, r, 0, Mathf.Tau, 32, new Color(Kale.Renk(t.Id), 0.9f), 2, true);
-                if (Big) HudArt.Text(ci, t.Name, c, 18, Kale.Renk(t.Id), 5);
+                if (Big) HudArt.Text(ci, t.Name, c, 22, Kale.Renk(t.Id), 5);
             }
         for (int i = 0; i < l.GateAngles.Count; i++)
         {
@@ -293,6 +293,8 @@ public partial class MapView : Control
 
         float sc = _sX;
         var used = new List<Rect2>();
+        // Geçit işaretleri en üste çizilir; yazılar onların altında kalmasın.
+        foreach (var g in Map.Gates) used.Add(new Rect2(Local(g.Pos.X, g.Pos.Z) - new Vector2(13, 13), new Vector2(26, 26)));
         // Şehir
         if (Map.City != null && Map.CityRadius > 0)
         {

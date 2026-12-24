@@ -96,6 +96,8 @@ sehir:
   # kalenin ortası 542, 452; oyun_x = 542 + x, oyun_z = 452 - y). Taşınırsa harita yeniden kurulmalı: tools/meshy/OKU.md.
   x: 520
   z: 440
+  # Yeni karakterin ilk baktığı yön (derece: 0 = +z, 90 = +x). 160: anıt, kaleler ve pazar aynı karede. 0'da taş kuleye bakıyordu.
+  ilk_bakis: 160
   # Bu yarıçap içinde canavar doğmaz, canavarlar buraya girmez (kalenin köşelerini de kapsamalı: en az sur.yari × 1.42)
   guvenli_yaricap: 125
   # Kodla kurulan kare kale (eski): merkezden surlara uzaklık (yari), kapı genişliği, sur kalınlığı, yüksekliği.
