@@ -51,7 +51,7 @@ public static class Island
             parent.AddChild(new MeshInstance3D
             {
                 Name = "SehirZemini",
-                Mesh = new PlaneMesh { Size = new Vector2(half * 2, half * 2) },
+                Mesh = new PlaneMesh { Size = new Vector2(half * 2, half * 2), SubdivideWidth = 15, SubdivideDepth = 15 },   // bulut gölgesi köşe başına
                 MaterialOverride = CityMaterial(city.Value, castleHalf > 0 ? castleHalf : 64f, plazaR, avenueW) ?? groundMat,
                 Position = new Vector3(city.Value.X, 0.06f, city.Value.Y),
                 CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
