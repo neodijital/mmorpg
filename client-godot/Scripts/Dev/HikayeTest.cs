@@ -160,6 +160,18 @@ public partial class DevAutomation
         await Wait(0.3);
         await Shot("en_uzun_soz");
         if (hud.Konusma.Tasan is { } t) throw new Exception("söz kutuya sığmıyor: " + t);
+        // Sözü olan unique eşyaların bilgi kartı ekrana sığıyor mu (en uzun kart: set eşyası).
+        foreach (var kod in new[] { "efsane_akinci_zirhi", "efsane_alp_silahi", "kahraman_otaci_silahi", "tulpar_nali_kolye", "zumrut_yildiz_asasi" })
+        {
+            hud.Popup.Show(kod, 1, new (string, Action)[] { ("Tak", () => { }), ("Sil", () => { }) }, 7);
+            hud.Popup.Kilit(true, () => { });
+            await Wait(0.3);
+            await Shot("kart_" + kod);
+            float boy = hud.Popup.Size.Y, ekran = hud.GetViewportRect().Size.Y;
+            GD.Print($"[OTO-TEST] kart {kod}: {boy:0}/{ekran:0}");
+            if (boy > ekran) throw new Exception($"{kod} kartı ekrana sığmıyor: {boy:0} > {ekran:0}");
+        }
+        hud.Popup.Visible = false;
         hud.Quests.OpenMap();
         await Wait(0.5);
         await Shot("harita_gorevleri");
