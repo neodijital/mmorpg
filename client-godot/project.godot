@@ -12,11 +12,11 @@ config_version=5
 
 config/name="Diyarlar"
 config/description="Mobil MMORPG istemcisi (prototip)"
-config/version="0.215.0"
+config/version="0.216.0"
 run/main_scene="res://Main.tscn"
 config/features=PackedStringArray("4.8", "C#", "Mobile")
 config/icon="res://icon.svg"
-config/version_code=248
+config/version_code=249
 
 [debug]
 
