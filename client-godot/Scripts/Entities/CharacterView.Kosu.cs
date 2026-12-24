@@ -76,10 +76,10 @@ public partial class CharacterView
     {
         if (!Kayar || GetParent() is not Node3D sahip) return;
         var yer = Vector3.Zero;
-        if (_geri != Vector3.Zero)
+        if (_geri != Vector3.Zero || _atilma != Vector3.Zero)
         {
             var g = sahip.GlobalPosition;
-            var d = _geri;
+            var d = _geri + _atilma;
             d.Y = AyakZemin.Yukseklik(g.X + d.X, g.Z + d.Z) - AyakZemin.Yukseklik(g.X, g.Z);
             yer = sahip.GlobalBasis.Inverse() * d;
         }
