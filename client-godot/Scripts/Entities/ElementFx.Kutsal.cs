@@ -121,4 +121,16 @@ public static partial class ElementFx
         Kivilcim(o, 14, AltinRenk, 6f * k, 0.11f, 0.45f);
         if (!arindiran) Dalga(parent, ayak, 1.7f * k, KutsalRenk, 0.42f);
     }
+
+    /// Seviye atlama (0.208.0): altın sütun, yerde mühür, dışa açılan dalga ve uzun süre yükselen ışıltılar.
+    public static void SeviyeAtladi(Node3D kisi, float boy)
+    {
+        if (!GodotObject.IsInstanceValid(kisi) || !kisi.IsInsideTree()) return;
+        IsikSutunu(kisi, 0.85f, boy + 2.6f, AltinRenk, 1.6f);
+        Muhur(kisi.GetParent(), kisi.GlobalPosition, 2.2f, AltinRenk, 2f);
+        Dalga(kisi.GetParent(), kisi.GlobalPosition, 3.5f, new Color(1f, 0.85f, 0.5f), 0.7f);
+        var o = Kok(kisi, Vector3.Zero, 2.4f, "SeviyeAtladi", topLevel: false);
+        Parla(o, new Vector3(0, boy * 0.6f, 0), AltinRenk, 3f, 0.45f);
+        Yukselen(o, 26, AltinRenk, 1.1f, 2.4f, 1.8f, 0.12f);
+    }
 }

@@ -169,7 +169,10 @@ public partial class RemoteEntity : Node3D
         TypeId = info.TypeId;
         Class = info.Class;
         Faction = info.Faction;
+        // Yakındaki oyuncu seviye atladı (düello seviyesi 2'den çok birden değişir, kutlanmaz).
+        bool atladi = Kind == EntityKind.Player && Level > 0 && info.Level > Level && info.Level <= Level + 2 && IsInsideTree();
         Level = info.Level;
+        if (atladi && ElementFx.Cizilsin(false, GlobalPosition)) ElementFx.SeviyeAtladi(this, TopHeight - 0.35f);
         OwnerId = info.OwnerId;
         Title = info.Title;
         Clan = info.Clan ?? "";
