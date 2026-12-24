@@ -86,7 +86,9 @@ public partial class DevAutomation
             {
                 var v = new CharacterView { Position = new Vector3(i % 8 * 1.5f, 400, i / 8 * 1.5f) };
                 GetTree().Root.AddChild(v);
+                var ks = Stopwatch.StartNew();
                 v.Setup(siniflar[i % 4].sinif, i % 8 < 4 ? Faction.First : Faction.Second);
+                if (i < 16) GD.Print($"[OTO-TEST] gövde {v.Class} {v.Race}: {ks.Elapsed.TotalMilliseconds:F0} ms");
                 var setler = siniflar[i % 4].setler.Split(',');
                 var esyalar = yuvalar.Select(y => new EquippedItem { Slot = y.slot, ItemId = y.tur + setler[rng.Next(setler.Length)] }).ToList();
                 if (sirayla) v.SetGearSirayla(esyalar); else v.SetGear(esyalar);

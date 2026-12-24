@@ -217,7 +217,7 @@ public partial class CharacterView : Node3D
             string path = basePath + ext;
             if (SceneCache.TryGetValue(path, out var cached)) return cached;
             if (!ResourceLoader.Exists(path)) continue;
-            var s = ResourceLoader.Load<PackedScene>(path);
+            var s = MeshVeri.AnaIs(() => ResourceLoader.Load<PackedScene>(path));
             SceneCache[path] = s;
             return s;
         }

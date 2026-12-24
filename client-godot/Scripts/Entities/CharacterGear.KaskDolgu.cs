@@ -148,7 +148,7 @@ public partial class CharacterView
                 arr[(int)Mesh.ArrayType.Vertex] = kose;
             }
             var sekil = new Godot.Collections.Array<Godot.Collections.Array>();
-            if (asil.GetBlendShapeCount() > 0) foreach (var sh in asil.SurfaceGetBlendShapeArrays(s)) sekil.Add(sh);
+            if (asil.GetBlendShapeCount() > 0) foreach (var sh in MeshVeri.AnaIs(() => asil.SurfaceGetBlendShapeArrays(s))) sekil.Add(sh);
             var bayrak = (Mesh.ArrayFormat)((long)asil.SurfaceGetFormat(s) & (long)Mesh.ArrayFormat.FlagUse8BoneWeights);
             // Göz delikli kapalı kaskta giyenin gözü deliğe denk gelmez, delikte düz ten görünürdü: baş ve boyun gölgede kalır.
             var golge = new List<int>();
@@ -165,16 +165,14 @@ public partial class CharacterView
                 if (kalan.Count == 0) kalan.AddRange(new[] { 0, 0, 0 });   // yüzey sırası bozulmasın
                 arr[(int)Mesh.ArrayType.Index] = kalan.ToArray();
             }
-            mesh.AddSurfaceFromArrays(asil.SurfaceGetPrimitiveType(s), arr, sekil, null, bayrak);
-            MeshVeri.Koy(mesh, mesh.GetSurfaceCount() - 1, arr);
+            MeshVeri.Ekle(mesh, asil.SurfaceGetPrimitiveType(s), arr, sekil, null, bayrak);
             mesh.SurfaceSetMaterial(mesh.GetSurfaceCount() - 1, asil.SurfaceGetMaterial(s));
             if (golge.Count > 0) golgeler.Add((s, golge, arr, sekil, bayrak));
         }
         foreach (var (s, golge, arr, sekil, bayrak) in golgeler)
         {
             arr[(int)Mesh.ArrayType.Index] = golge.ToArray();
-            mesh.AddSurfaceFromArrays(asil.SurfaceGetPrimitiveType(s), arr, sekil, null, bayrak);
-            MeshVeri.Koy(mesh, mesh.GetSurfaceCount() - 1, arr);
+            MeshVeri.Ekle(mesh, asil.SurfaceGetPrimitiveType(s), arr, sekil, null, bayrak);
             mesh.SurfaceSetMaterial(mesh.GetSurfaceCount() - 1, KaskGolgesi);
         }
         return DolguluCache[anahtar] = mesh;
@@ -277,8 +275,7 @@ public partial class CharacterView
             }
             arr[(int)Mesh.ArrayType.Vertex] = kose;
             var bayrak = (Mesh.ArrayFormat)((long)asil.SurfaceGetFormat(s) & (long)Mesh.ArrayFormat.FlagUse8BoneWeights);
-            mesh.AddSurfaceFromArrays(asil.SurfaceGetPrimitiveType(s), arr, null, null, bayrak);
-            MeshVeri.Koy(mesh, mesh.GetSurfaceCount() - 1, arr);
+            MeshVeri.Ekle(mesh, asil.SurfaceGetPrimitiveType(s), arr, null, null, bayrak);
             mesh.SurfaceSetMaterial(s, asil.SurfaceGetMaterial(s));
         }
         return KaskliCache[asil.GetInstanceId()] = mesh;

@@ -41,7 +41,7 @@ public static class IncEldiven
     internal static Image ImageOf(Texture2D tex)
     {
         if (Images.TryGetValue(tex, out var img)) return img;
-        img = tex.GetImage();
+        img = MeshVeri.AnaIs(tex.GetImage);
         if (img != null && img.IsCompressed() && img.Decompress() != Error.Ok) img = null;
         if (MeshVeri.Acik) Images[tex] = img;
         return img;
@@ -225,8 +225,7 @@ public static class IncEldiven
             if (idx.Length == 0) return;
             arr[(int)Mesh.ArrayType.Index] = idx;
             var flags = (Mesh.ArrayFormat)am.SurfaceGetFormat(s) & Mesh.ArrayFormat.FlagUse8BoneWeights;
-            res.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr, null, null, flags);
-            MeshVeri.Koy(res, res.GetSurfaceCount() - 1, arr);
+            MeshVeri.Ekle(res, Mesh.PrimitiveType.Triangles, arr, null, null, flags);
             res.SurfaceSetMaterial(res.GetSurfaceCount() - 1, m);
         }
         for (int s = 0; s < n; s++) Add(arrays[s], keepIdx[s], am.SurfaceGetMaterial(s), s);

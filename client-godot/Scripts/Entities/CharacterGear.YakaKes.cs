@@ -109,8 +109,7 @@ public partial class CharacterView
             KoseEkle(arr, kose.Length, yeni);
             arr[(int)Mesh.ArrayType.Index] = kalan.ToArray();
             var bayrak = (Mesh.ArrayFormat)((long)asil.SurfaceGetFormat(s) & (long)Mesh.ArrayFormat.FlagUse8BoneWeights);
-            mesh.AddSurfaceFromArrays(asil.SurfaceGetPrimitiveType(s), arr, null, null, bayrak);
-            MeshVeri.Koy(mesh, mesh.GetSurfaceCount() - 1, arr);
+            MeshVeri.Ekle(mesh, asil.SurfaceGetPrimitiveType(s), arr, null, null, bayrak);
             mesh.SurfaceSetMaterial(s, asil.SurfaceGetMaterial(s));
         }
         return YakaCache[anahtar] = mesh;
@@ -180,8 +179,7 @@ public partial class CharacterView
             }
             arr[(int)Mesh.ArrayType.Vertex] = kose;
             var bayrak = (Mesh.ArrayFormat)((long)asil.SurfaceGetFormat(s) & (long)Mesh.ArrayFormat.FlagUse8BoneWeights);
-            mesh.AddSurfaceFromArrays(asil.SurfaceGetPrimitiveType(s), arr, null, null, bayrak);
-            MeshVeri.Koy(mesh, mesh.GetSurfaceCount() - 1, arr);
+            MeshVeri.Ekle(mesh, asil.SurfaceGetPrimitiveType(s), arr, null, null, bayrak);
             mesh.SurfaceSetMaterial(s, asil.SurfaceGetMaterial(s));
         }
         return SacCache[(asil.GetInstanceId(), yaka)] = mesh;

@@ -381,7 +381,7 @@ public partial class CharacterView
         string zirh = "zirh" + model.Substring(ek);
         var scene = LoadGear(zirh);
         if (scene == null) return;
-        var deneme = scene.Instantiate<Node3D>();
+        var deneme = MeshVeri.Kopya(scene);
         var skinned = new List<MeshInstance3D>();
         CollectSkinned(deneme, skinned);
         bool tam = skinned.Count > 0;
@@ -642,8 +642,7 @@ public partial class CharacterView
                 }
             }
             var flags = (Mesh.ArrayFormat)((long)orig.SurfaceGetFormat(s) & (long)Mesh.ArrayFormat.FlagUse8BoneWeights);
-            mesh.AddSurfaceFromArrays(orig.SurfaceGetPrimitiveType(s), arr, null, null, flags);
-            MeshVeri.Koy(mesh, mesh.GetSurfaceCount() - 1, arr);
+            MeshVeri.Ekle(mesh, orig.SurfaceGetPrimitiveType(s), arr, null, null, flags);
             mesh.SurfaceSetMaterial(s, orig.SurfaceGetMaterial(s));
         }
         return mesh;
@@ -722,10 +721,9 @@ public partial class CharacterView
                 arr[(int)Mesh.ArrayType.Index] = kept.ToArray();
             }
             var shapes = new Godot.Collections.Array<Godot.Collections.Array>();
-            if (orig.GetBlendShapeCount() > 0) foreach (var sh in orig.SurfaceGetBlendShapeArrays(s)) shapes.Add(sh);
+            if (orig.GetBlendShapeCount() > 0) foreach (var sh in MeshVeri.AnaIs(() => orig.SurfaceGetBlendShapeArrays(s))) shapes.Add(sh);
             var flags = (Mesh.ArrayFormat)((long)orig.SurfaceGetFormat(s) & (long)Mesh.ArrayFormat.FlagUse8BoneWeights);
-            mesh.AddSurfaceFromArrays(orig.SurfaceGetPrimitiveType(s), arr, shapes, null, flags);
-            MeshVeri.Koy(mesh, mesh.GetSurfaceCount() - 1, arr);
+            MeshVeri.Ekle(mesh, orig.SurfaceGetPrimitiveType(s), arr, shapes, null, flags);
             mesh.SurfaceSetMaterial(s, orig.SurfaceGetMaterial(s));
         }
         return mesh;
@@ -947,10 +945,9 @@ public partial class CharacterView
             if (kept.Count == 0) { kept.Add(0); kept.Add(0); kept.Add(0); }   // yüzey sırası (malzemeler) bozulmasın
             arr[(int)Mesh.ArrayType.Index] = kept.ToArray();
             var shapes = new Godot.Collections.Array<Godot.Collections.Array>();
-            if (orig.GetBlendShapeCount() > 0) foreach (var sh in orig.SurfaceGetBlendShapeArrays(s)) shapes.Add(sh);
+            if (orig.GetBlendShapeCount() > 0) foreach (var sh in MeshVeri.AnaIs(() => orig.SurfaceGetBlendShapeArrays(s))) shapes.Add(sh);
             var flags = (Mesh.ArrayFormat)((long)orig.SurfaceGetFormat(s) & (long)Mesh.ArrayFormat.FlagUse8BoneWeights);
-            mesh.AddSurfaceFromArrays(orig.SurfaceGetPrimitiveType(s), arr, shapes, null, flags);
-            MeshVeri.Koy(mesh, mesh.GetSurfaceCount() - 1, arr);
+            MeshVeri.Ekle(mesh, orig.SurfaceGetPrimitiveType(s), arr, shapes, null, flags);
             mesh.SurfaceSetMaterial(s, orig.SurfaceGetMaterial(s));
         }
         TrimCache[key] = mesh;
@@ -975,7 +972,7 @@ public partial class CharacterView
 
     void AttachGear(EquipSlot slot, string model, PackedScene scene, GearPiece piece)
     {
-        var inst = scene.Instantiate<Node3D>();
+        var inst = MeshVeri.Kopya(scene);
         // Deriye bağlı model (tam zırh, giyilen kask/eldiven/çizme): mesh'ler karakterin iskeletine bağlanır.
         var skinned = new List<MeshInstance3D>();
         CollectSkinned(inst, skinned);
@@ -1053,7 +1050,7 @@ public partial class CharacterView
         for (int i = 0; i < socks.Count; i++)
         {
             var s = socks[i];
-            var node = i == 0 ? inst : scene.Instantiate<Node3D>();
+            var node = i == 0 ? inst : MeshVeri.Kopya(scene);
             var att = new BoneAttachment3D { Name = "Giyim_" + slot + (i > 0 ? "_" + i : ""), BoneName = s.Bone };
             _gearSkel.AddChild(att);
             // Çiftlerde ilk soket sol taraftır: model aynalanır (sağ el/ayak için yapılmış model sola da uysun).
@@ -1148,8 +1145,7 @@ public partial class CharacterView
                         arr[(int)Mesh.ArrayType.Index] = idx;
                     }
                 }
-                outMesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr);
-                MeshVeri.Koy(outMesh, outMesh.GetSurfaceCount() - 1, arr);
+                MeshVeri.Ekle(outMesh, Mesh.PrimitiveType.Triangles, arr);
                 var mat = src.GetActiveMaterial(si);
                 if (mat != null) outMesh.SurfaceSetMaterial(outMesh.GetSurfaceCount() - 1, mat);
             }
