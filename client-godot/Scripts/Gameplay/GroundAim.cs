@@ -72,7 +72,7 @@ public partial class GroundDisc : MeshInstance3D
 {
     public bool Marker; // hedef dairesi: içe akan halkalar ve ortada nişangâh
     public float Fill = 0.2f, Edge = 0.04f;
-    public int Tur;     // 0 düz halka, 1 yanan yer (köz, is), 2 kırağı, 3 yarılan yer (büyünün bıraktığı iz; nişan daireleri hep 0)
+    public int Tur;     // 0 düz halka, 1 yanan yer (köz, is), 2 kırağı, 3 yarılan yer, 4 kutsal mühür, 5 lanet mührü (büyünün bıraktığı iz; nişan daireleri hep 0)
 
     const int Rings = 10, Segments = 72;
     const float Lift = 0.18f;
@@ -129,6 +129,24 @@ void fragment() {
             float bag = smoothstep(0.035, 0.0, abs(n - 0.5)) * smoothstep(0.55, 0.15, r);
             ALBEDO = vec3(0.07, 0.05, 0.035);
             ALPHA = clamp(max(isin, bag * 0.8) * 0.9 + leke * smoothstep(0.8, 0.0, r) * 0.25, 0.0, 0.92) * fade;
+        } else if (tur >= 4) {
+            // Dönen mühür: çift halka, çentikler ve ortada yıldız (4: sekiz kollu, 5: beş kollu ve ters döner).
+            float kol = tur == 4 ? 8.0 : 5.0;
+            float don = TIME * (tur == 4 ? 0.35 : -0.6);
+            float aci = atan(p.y, p.x) + don;
+            float halkalar = smoothstep(0.034, 0.01, abs(r - 0.955)) + smoothstep(0.022, 0.007, abs(r - 0.84)) * 0.85
+                + smoothstep(0.02, 0.006, abs(r - 0.46)) * 0.8;
+            float centik = smoothstep(0.25, 0.12, abs(fract(aci / 6.2832 * kol * 4.0) - 0.5)) * step(0.865, r) * step(r, 0.935) * 0.7;
+            // Yıldız: kolların arasındaki açıya katlanan doğru.
+            float dilim = 6.2832 / kol;
+            float ka = abs(mod(aci, dilim) - dilim * 0.5);
+            float yildiz = smoothstep(0.03, 0.009, abs(r * cos(ka - dilim * 0.5) * 1.0 - (tur == 4 ? 0.62 : 0.4) + ka * 0.32));
+            yildiz *= step(r, 0.84) * step(0.3, r) * 0.75;
+            float ic = 0.1 + smoothstep(0.3, 0.0, abs(r - 0.9)) * 0.24;
+            float desen = clamp(halkalar + centik + yildiz, 0.0, 1.0);
+            float nab = 0.85 + 0.15 * sin(TIME * 5.0 - r * 6.0);
+            ALBEDO = mix(col.rgb, col.rgb * 0.5 + vec3(0.75), desen * 0.55);
+            ALPHA = clamp((desen + ic) * nab, 0.0, 1.0) * col.a * fade * smoothstep(1.02, 0.98, r);
         } else if (tur == 1) {
             // Is, arasında yanıp sönen köz öbekleri, kenarda ilerleyen alev çizgisi.
             float koz = clamp(smoothstep(0.62, 0.86, ince * 0.5 + n * 0.75 - 0.03) * (0.7 + 0.3 * sin(TIME * 4.0 + n * 30.0)) + kenar, 0.0, 1.0) * fade;
