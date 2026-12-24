@@ -29,6 +29,7 @@ etkinlikler:
     odul: { herkes: bronz_kutu, sira: [altin_kutu, gumus_kutu, gumus_kutu] }
     dalga_suresi_sn: 60
     dogma_yaricap: 30
+    seviye_taban: 18 # katılanların ortalama seviyesi bunu aşarsa canavarlar fark kadar seviye alır (60'ta 52-60. seviye)
     dalgalar:
       - ["gulyabani x6"]
       - ["orman_goblini x8"]

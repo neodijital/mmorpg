@@ -20,13 +20,14 @@ func loadRepo(t *testing.T) *Data {
 }
 
 // 10.4 ve 10.6: +8 %10, +9 %5, +10 %2; Hafif Yükseltme Parşömeni 6.000 Gold.
+// Yüksek parşömen belgede 1.500.000 idi; gece denge denetimi (25.12.2026) 750.000 yaptı.
 func TestKarar_Yukseltme(t *testing.T) {
 	d := loadRepo(t)
 	want := []int32{100, 100, 100, 80, 65, 50, 35, 10, 5, 2}
 	if !slices.Equal(d.Upgrade.Basari, want) {
 		t.Errorf("başarı şansları %v, belge %v", d.Upgrade.Basari, want)
 	}
-	for kod, fiyat := range map[string]int64{"hafif_parsomen": 6000, "orta_parsomen": 200000, "yuksek_parsomen": 1500000} {
+	for kod, fiyat := range map[string]int64{"hafif_parsomen": 6000, "orta_parsomen": 200000, "yuksek_parsomen": 750000} {
 		if it := d.Items[kod]; it == nil || int64(it.Fiyat) != fiyat || !it.Dukkanda {
 			t.Errorf("%s: fiyat %v, belge %d (dükkânda satılmalı)", kod, it.Fiyat, fiyat)
 		}

@@ -1169,6 +1169,7 @@ type Event struct {
 	} `yaml:"odul"`
 	DalgaSuresiSn int        `yaml:"dalga_suresi_sn"`
 	DogmaYaricap  float32    `yaml:"dogma_yaricap"`
+	SeviyeTaban   int32      `yaml:"seviye_taban"` // dalga: katılanların ortalaması bunu aşınca canavarlar aradaki fark kadar seviye alır (0: almaz)
 	Dalgalar      [][]string `yaml:"dalgalar"`
 	Hazine        struct {
 		Adet    int     `yaml:"adet"`
@@ -2610,6 +2611,9 @@ func (d *Data) loadEvents(ef *eventsFile, bad func(string, ...any)) {
 			}
 			if e.DalgaSuresiSn < 10 {
 				bad("etkinlikler.yaml: %s: dalga_suresi_sn en az 10 olmalı", e.Kod)
+			}
+			if e.SeviyeTaban < 0 {
+				bad("etkinlikler.yaml: %s: seviye_taban eksi olamaz", e.Kod)
 			}
 			if e.DogmaYaricap <= 0 {
 				e.DogmaYaricap = 30
