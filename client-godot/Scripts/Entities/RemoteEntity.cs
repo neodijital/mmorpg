@@ -249,7 +249,7 @@ public partial class RemoteEntity : Node3D
                 break;
             case EntityKind.Npc:
                 _npc ??= Add(new NpcView { Name = "Npc" });
-                _npc.Setup(info.TypeId);
+                _npc.Setup(info.TypeId, info.Name);
                 TopHeight = _npc.Height;
                 Tag.Set(info.Name, new Color(1f, 0.85f, 0.3f));
                 Tag.SetTitle(NpcView.Title(info.TypeId));

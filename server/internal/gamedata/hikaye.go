@@ -14,6 +14,7 @@ import (
 const (
 	storyLineMax     = 170 // telefonda konuşma kutusuna sığan harf
 	storyGreetingMax = 70  // baş üstü balonu
+	storyNewsMax     = 90  // duyurunun eki
 )
 
 type storySoz struct {
@@ -56,12 +57,22 @@ type storyFile struct {
 	Selamlar  map[string][]storySelam `yaml:"selamlar"`
 	// Yaratiklar: Yaratık Defteri; canavar kodu → Ptolemaios'un notu.
 	Yaratiklar map[string]string `yaml:"yaratiklar"`
+	// Duyurular: dünya bossu duyurularının arkasına eklenen sözler.
+	Duyurular map[string]BossLines `yaml:"duyurular"`
+}
+
+// BossLines, tellalın bir dünya bossu için sözleri: ortaya çıkınca, yenilince, kimse yenemeden gidince.
+type BossLines struct {
+	Geldi   string `yaml:"geldi"`
+	Yenildi string `yaml:"yenildi"`
+	Gitti   string `yaml:"gitti"`
 }
 
 // Story, istemciye girişte gönderilen hikâye. Açılış iki ırka farklı anlatılır, gerisi ortaktır.
 type Story struct {
 	byRace map[pb.Faction]*pb.Story
 	seen   map[string]bool // StorySeenRequest'te kabul edilen adlar
+	Bosses map[string]BossLines
 }
 
 // For, oyuncunun ırkının hikâyesi (tanınmayan ırkta insanınki).
@@ -79,7 +90,7 @@ func (s *Story) Known(id string) bool { return s.seen[id] }
 func (d *Data) loadStory(sf *storyFile, bad func(string, ...any)) {
 	const file = "hikaye.yaml: "
 	st := &pb.Story{ShardQuests: sf.Parcalar}
-	d.Story = &Story{byRace: map[pb.Faction]*pb.Story{}, seen: map[string]bool{"acilis": true, "son": true}}
+	d.Story = &Story{byRace: map[pb.Faction]*pb.Story{}, seen: map[string]bool{"acilis": true, "son": true}, Bosses: sf.Duyurular}
 
 	lines := func(where string, list []storySoz) []*pb.StoryLine {
 		out := make([]*pb.StoryLine, 0, len(list))
@@ -176,6 +187,17 @@ func (d *Data) loadStory(sf *storyFile, bad func(string, ...any)) {
 	for _, m := range d.MonsterOrder {
 		if yazi := sf.Yaratiklar[m.Kod]; yazi != "" {
 			st.Beasts = append(st.Beasts, &pb.StoryBeast{Id: m.Kod, Text: yazi})
+		}
+	}
+
+	for kod, b := range sf.Duyurular {
+		if m := d.Monsters[kod]; m == nil || !m.Boss {
+			bad(file+"duyurular: %q dünya bossu değil", kod)
+		}
+		for _, soz := range []string{b.Geldi, b.Yenildi, b.Gitti} {
+			if n := utf8.RuneCountInString(soz); n == 0 || n > storyNewsMax {
+				bad(file+"duyurular: %s: söz boş ya da %d harften uzun: %q", kod, storyNewsMax, soz)
+			}
 		}
 	}
 

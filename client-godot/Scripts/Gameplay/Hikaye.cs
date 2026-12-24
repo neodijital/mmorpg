@@ -194,9 +194,8 @@ public partial class Hikaye : Node
     /// Bölge tüccarları şehirdekiyle aynı türdendir (tuccar): kimin konuştuğu adından bulunur.
     static string SelamSozu(Story h, string ad)
     {
-        string kod = null;
-        foreach (var k in h.People) if (k.Name == ad) { kod = k.Id; break; }
-        if (kod == null) return null;
+        string kod = GameDB.KisiKodu(ad);
+        if (kod == "") return null;
         int parca = ParcaSayisi(), en = -1;
         var uygun = new List<string>();
         foreach (var s in h.Greetings)
