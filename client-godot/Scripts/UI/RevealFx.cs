@@ -211,6 +211,7 @@ public partial class RevealFx : Control
             Cancel();
             throw;
         }
+        if (_mode != Mode.Upgrade) return r;   // yanıt zaman aşımından sonra geldi: gösteri kapanmıştı
         if (r == null || r.Result != ResultCode.Ok)
         {
             Cancel();

@@ -109,6 +109,15 @@ public partial class DevAutomation
         await Bak("etkinlik", h.Events.Request, h.Events);
         await Bak("yuvalar", h.OpenActionEditor, h.BarEditor, h.BarEditor.Close);
         await Bak("ayarlar", h.OpenSettings, h.SettingsView, h.CloseSettings);
+        if (bolum != null && Array.IndexOf(bolum, "yukleme") >= 0)   // yükleme ekranı: her haritanın resmi
+            foreach (var m in GameDB.Maps)
+            {
+                ui.Yukleme.Ac(m);
+                ui.Yukleme.Ilerle(0.6f);
+                await Wait(0.5);
+                await Shot("yukleme_" + m.Id);
+                ui.Yukleme.Visible = false;
+            }
         await Bak("tuccar", h.OpenShop, h.Shop);
         await Bak("demirci", () => h.OpenSmith(), h.Smith);
         await Bak("banka", h.OpenBank, h.Bank);

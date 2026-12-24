@@ -33,6 +33,7 @@ tools/*
 !tools/gorev-dengesi/
 !tools/canavar-modelleri/
 !tools/gorsel-olcum/
+!tools/yukleme-resimleri/
 !tools/silah-durum/
 !tools/tanitim/
 !tools/arayuz/

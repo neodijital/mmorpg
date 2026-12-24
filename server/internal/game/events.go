@@ -299,6 +299,9 @@ func (w *World) handleEventReply(p *Player, req *pb.EventReply) {
 		return
 	case p.event != nil:
 		return
+	case p.duel != nil: // arenadan etkinliğe ışınlanıp maçı yarıda bırakmasın
+		w.sendSystem(p, "Düello maçındayken etkinliğe katılamazsın.")
+		return
 	case p.Level < ev.cfg.MinSeviye:
 		w.sendSystem(p, fmt.Sprintf("%s için en az %d. seviye olmalısın.", ev.cfg.Ad, ev.cfg.MinSeviye))
 		return

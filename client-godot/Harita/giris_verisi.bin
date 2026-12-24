@@ -22,68 +22,39 @@ Shortbladesilah (28x(€
 X
 egitim_hanceriStingersilah (28x(€
 ¢#b0b0b0²hafifºhancer_celikòcev
-]
+Y
 egitim_yayiTwigbowsilah (28x(€
-¢#b0b0b0²hafifºyay_yer_tutucuòcev‚yay
+¢#b0b0b0²hafifº
+yay_egitimòcev‚yay
 S
 egitim_asasiOakwandsilah (28x(€
 ¢#b0b0b0²hafifºasa_meseòzeka
-H
+W
 egitim_topuzuCudgelsilah (28x(€
-¢#b0b0b0²hafifòzeka
+¢#b0b0b0²hafifºtopuz_egitimòzeka
 \
 suvari_kiliciGladrixsilah (
 28x°	€¬¢#e0e0f0²hafifºkilic_suvariògucø-
-K
+[
 keskin_hancerKrisksilah (
-28x°	€¬¢#e0e0f0²hafifòcevø-
-`
+28x°	€¬¢#e0e0f0²hafifºhancer_keskinòcevø-
+Z
 	avci_yayiHuntbowsilah (
-28x°	€¬¢#e0e0f0²hafifºyay_yer_tutucuòcevø-‚yay
+28x°	€¬¢#e0e0f0²hafifºyay_avciòcevø-‚yay
 V
 kristal_asaViperonsilah (
 28x°	€¬¢#9fe0ff²hafifºasa_buzòzekaø-
-J
+Y
 kutsal_topuzTusksilah (
-28x°	€¬¢#ffe08a²hafifòzekaø-
+28x°	€¬¢#ffe08a²hafifºtopuz_kutsalòzekaø-
+T
+	tunc_gurzBruxorsilah (
+28x°	€¬¢#ffe08a²hafifº	gurz_tuncògucø-
 D
 
 kumas_zirhKumaÅŸ ZÄ±rhzirh (2@x€¢#a08060²hafif
 F
 kumas_cubbeKumaÅŸ CÃ¼bbezirh (2@x€¢#8070a0²hafif
-B
-	deri_zirh
-Deri ZÄ±rhzirh (2@
-xú€>¢#8b5a2b²hafif
-M
-buyulu_cubbeBÃ¼yÃ¼lÃ¼ CÃ¼bbezirh (2@Xxú€>¢#6040a0²hafif
-F
-zincir_zirhZincir ZÄ±rhzirh (
-2@xè€ú¢#9090a0²hafif
-K
-golge_yelegiGÃ¶lge YeleÄŸizirh (
-2@Pxè€ú¢#303040²hafif
-M
-bilge_cubbesiBilge CÃ¼bbesizirh (
-2@Xxè€ú¢#4050c0²hafif
-<
-	deri_kask	Deri Kaskkask (@xP€¢#8b5a2b²hafif
-E
-deri_eldivenDeri Eldiveneldiven (@x<€¢#8b5a2b²hafif
-@
-
-deri_cizmeDeri Ã‡izmecizme (@x<€¢#8b5a2b²hafif
-?
-
-demir_kask
-Demir Kaskkask (
-@xô€}¢#9090a0²hafif
-H
-demir_eldivenDemir Eldiveneldiven (
-@x€d¢#9090a0²hafif
-C
-demir_cizmeDemir Ã‡izmecizme (
-@x€d¢#9090a0²hafif
 @
 bakir_yuzukBakÄ±r YÃ¼zÃ¼kyuzuk (8xÈ€2¢#b87333È
 E
@@ -103,29 +74,25 @@ Deri Kemerkemer
 (@xd€¢#8b5a2bàè
 D
 bakir_kolyeBakÄ±r Kolyekolye (HPX`xô€}¢#b87333Ø
-€
-domuz_derisi_eldivenDomuz Derisi Eldiveneldiven (@HxÈ€2ˆš"Yaban Domuzu'ndan nadiren dÃ¼ÅŸer.¢#c08040²hafif
-t
-kurt_postu_zirhKurt Postu ZÄ±rhzirh (2@`x €ÈˆšGri Kurt'tan nadiren dÃ¼ÅŸer.¢#a0a0a0²hafif
-{
-
-ag_eldivenÃ–rÃ¼mcek AÄŸÄ± Eldivenieldiven (@Pxè€úˆš"Dev Ã–rÃ¼mcek'ten nadiren dÃ¼ÅŸer.¢#e0e0e0²hafif
-w
+Š
 gulyabani_pencesi	Ghoulfangsilah (
-28"Px¸€îˆšHortlak'tan nadiren dÃ¼ÅŸer.¢#6b8e23²hafifòcevø-
-w
-tas_kalkan_zirhiTaÅŸ Kalkan ZÄ±rhÄ±zirh (2@B`x„„€!ˆšTaÅŸ Dev'den nadiren dÃ¼ÅŸer.¢#7d7d70²orta
+28"Px¸€îˆšHortlak'tan nadiren dÃ¼ÅŸer.¢#6b8e23²hafifºhancer_gulyabaniòcevø-
+Œ
+gulyabani_yayiGravestringsilah (
+28%Px¸€îˆšHortlak'tan nadiren dÃ¼ÅŸer.¢#6b8e23²hafifºyay_gulyabaniòcevø-‚yay
 ~
 karabasan_asasiFiendrodsilah (280XxÀ>€ĞˆšÄ°blis'ten nadiren dÃ¼ÅŸer.¢#40206a²ortaºasa_moròzekaøK
 
 gece_hancerleri
 Nightfangssilah (28.PxÀ>€ĞˆšÄ°blis'ten nadiren dÃ¼ÅŸer.¢#20203a²ortaº
 hancer_moròcevøK
+}
+	gece_yayiDuskwingsilah (283PxÀ>€ĞˆšÄ°blis'ten nadiren dÃ¼ÅŸer.¢#20203a²ortaºyay_geceòcevøK‚yay
 „
 tepegoz_baltasiGigaxesilah (28FH
 x œ€ˆ'š Bosslardan dÃ¼ÅŸen unique eÅŸya.¢#c08030¨²ortaºbalta_demirògucøZ
-u
-tepegoz_migferiDemir Kubbe MiÄŸferkask (@`x˜u€¦š Bosslardan dÃ¼ÅŸen unique eÅŸya.¢#c08030¨²orta
+ˆ
+tepegoz_migferiDemir Kubbe MiÄŸferkask (@`x˜u€¦š Bosslardan dÃ¼ÅŸen unique eÅŸya.¢#c08030¨²ortaºkask_demir_kubbe
 w
 tulpar_nali_kolyeGÃ¼mÃ¼ÅŸ Nal Kolyekolye (
 HPX`xğ.€Üš Bosslardan dÃ¼ÅŸen unique eÅŸya.¢#7a8090¨Ø
@@ -157,456 +124,286 @@ w
 duello_defans_scDÃ¼ello Defans SCsc(èš“60 dk defans +100. DÃ¼ello Sezonu galibiyet Ã¶dÃ¼lÃ¼. Defans SC ile Ã¼st Ã¼ste binmez; Ã¼zerinde ÅifacÄ±'nÄ±n Defans buff'Ä± varken kullanÄ±lamaz.¢#e8c860
 ¹
 koruma_tilsimiKoruma TÄ±lsÄ±mÄ±diger(èš|YÃ¼kseltme baÅŸarÄ±sÄ±z olursa eÅŸya yanmaz, 1 artÄ± dÃ¼ÅŸer. BekÃ§ilerden, dÃ¼nya bosslarÄ±ndan ve PvP tÃ¼ccarÄ±ndan gelir.¢#7fe0d0
-O
+]
 
-alp_kemeriÅÃ¶valye Kemerikemer 
-(2@H`xğ.€Ü¢#d4a017¨àè
-L
+alp_kemeriValor ÅÃ¶valye Kemerikemer 
+(2@H`xğ.€Ü¢#4a7fe0¨àèŠtemel
+Z
 
-alp_kupesiÅÃ¶valye KÃ¼pesikupe (2@H`xğ.€Ü¢#d4a017¨Ğ
-N
+alp_kupesiValor ÅÃ¶valye KÃ¼pesikupe (2@H`xğ.€Ü¢#4a7fe0¨ĞŠtemel
+\
 
-alp_yuzuguÅÃ¶valye YÃ¼zÃ¼ÄŸÃ¼yuzuk (28Hxà]€¸¢#d4a017¨È
-U
-alp_gerdanligiÅÃ¶valye GerdanlÄ±ÄŸÄ±kolye (2H`xà]€¸¢#d4a017¨Ø
+alp_yuzuguValor ÅÃ¶valye YÃ¼zÃ¼ÄŸÃ¼yuzuk (28Hxà]€¸¢#4a7fe0¨ÈŠtemel
 c
+alp_gerdanligiValor ÅÃ¶valye GerdanlÄ±ÄŸÄ±kolye (2H`xà]€¸¢#4a7fe0¨ØŠtemel
+k
 
 alp_kiliciValor Bladesilah (28NH
-x¨Ã€ê0¢#d4a017¨²ortaºkilic_sovalyeògucød
-N
-	alp_zirhiÅÃ¶valye ZÄ±rhÄ±zirh (2@-`x¨Ã€ê0¢#d4a017¨²orta
-T
-akinci_kemeriSuikastÃ§Ä± Kemerikemer 
-(2@P`xğ.€Ü¢#d4a017¨àè
-Q
-akinci_kupesiSuikastÃ§Ä± KÃ¼pesikupe (2@P`xğ.€Ü¢#d4a017¨Ğ
-S
-akinci_yuzuguSuikastÃ§Ä± YÃ¼zÃ¼ÄŸÃ¼yuzuk (28Pxà]€¸¢#d4a017¨È
-\
-akinci_gerdanligiSuikastÃ§Ä± GerdanlÄ±ÄŸÄ±kolye (2HP`xà]€¸¢#d4a017¨Ø
-V
+x¨Ã€ê0¢#4a7fe0¨²ortaºkilic_sovalyeògucødŠtemel
+i
+	alp_zirhiValor ÅÃ¶valye ZÄ±rhÄ±zirh (2@I`x¨Ã€ê0¢#4a7fe0¨²ortaº
+zirh_valorŠtemel
+k
+alp_migferiValor ÅÃ¶valye MiÄŸferikask (2@`xÔa€µ¢#4a7fe0¨²ortaº
+kask_valorŠtemel
+r
+alp_eldiveniValor ÅÃ¶valye Eldivenieldiven (2@`xN€Ä¢#4a7fe0¨²ortaºeldiven_valorŠtemel
+m
+alp_cizmesiValor ÅÃ¶valye Ã‡izmesicizme (2@`xN€Ä¢#4a7fe0¨²ortaºcizme_valorŠtemel
+b
+akinci_kemeriValor SuikastÃ§Ä± Kemerikemer 
+(2@P`xğ.€Ü¢#4a7fe0¨àèŠtemel
+_
+akinci_kupesiValor SuikastÃ§Ä± KÃ¼pesikupe (2@P`xğ.€Ü¢#4a7fe0¨ĞŠtemel
+a
+akinci_yuzuguValor SuikastÃ§Ä± YÃ¼zÃ¼ÄŸÃ¼yuzuk (28Pxà]€¸¢#4a7fe0¨ÈŠtemel
+j
+akinci_gerdanligiValor SuikastÃ§Ä± GerdanlÄ±ÄŸÄ±kolye (2HP`xà]€¸¢#4a7fe0¨ØŠtemel
+m
 akinci_hanceri
 Valor Fangsilah (28HP
-x¨Ã€ê0¢#d4a017¨²ortaòcevød
-T
-akinci_yelegiSuikastÃ§Ä± YeleÄŸizirh (2@"Px¨Ã€ê0¢#d4a017¨²orta
-N
+x¨Ã€ê0¢#4a7fe0¨²ortaºhancer_valoròcevødŠtemel
+l
+akinci_yayi	Valor Bowsilah (28OP
+x¨Ã€ê0¢#4a7fe0¨²ortaº	yay_valoròcevød‚yayŠtemel
+o
+akinci_yelegiValor SuikastÃ§Ä± YeleÄŸizirh (2@7Px¨Ã€ê0¢#4a7fe0¨²ortaº
+zirh_valorŠtemel
+s
+akinci_basligiValor SuikastÃ§Ä± BaÅŸlÄ±ÄŸÄ±kask (2@PxÔa€µ¢#4a7fe0¨²ortaº
+kask_valorŠtemel
+w
+akinci_eldiveniValor SuikastÃ§Ä± Eldivenieldiven (2@PxN€Ä¢#4a7fe0¨²ortaºeldiven_valorŠtemel
+r
+akinci_cizmesiValor SuikastÃ§Ä± Ã‡izmesicizme (2@PxN€Ä¢#4a7fe0¨²ortaºcizme_valorŠtemel
+\
 
-kam_kemeriArkan KuÅŸaÄŸÄ±kemer 
-(2@X`xğ.€Ü¢#d4a017¨àè
-H
+kam_kemeriValor Arkan KuÅŸaÄŸÄ±kemer 
+(2@X`xğ.€Ü¢#4a7fe0¨àèŠtemel
+V
 
-kam_kupesiArkan KÃ¼pesikupe (2@X`xğ.€Ü¢#d4a017¨Ğ
-J
+kam_kupesiValor Arkan KÃ¼pesikupe (2@X`xğ.€Ü¢#4a7fe0¨ĞŠtemel
+X
 
-kam_yuzuguArkan YÃ¼zÃ¼ÄŸÃ¼yuzuk (28Xxà]€¸¢#d4a017¨È
-Q
-kam_gerdanligiArkan GerdanlÄ±ÄŸÄ±kolye (2X`xà]€¸¢#d4a017¨Ø
-c
+kam_yuzuguValor Arkan YÃ¼zÃ¼ÄŸÃ¼yuzuk (28Xxà]€¸¢#4a7fe0¨ÈŠtemel
+_
+kam_gerdanligiValor Arkan GerdanlÄ±ÄŸÄ±kolye (2X`xà]€¸¢#4a7fe0¨ØŠtemel
+k
 	kam_asasiValor Staffsilah (28NX
-x¨Ã€ê0¢#d4a017¨²ortaºasa_basbuyucuòzekaød
-M
-kam_cubbesiArkan CÃ¼bbesizirh (2@Xx¨Ã€ê0¢#d4a017¨²orta
-P
-otaci_kemeriRahip KuÅŸaÄŸÄ±kemer 
-(2@X`xğ.€Ü¢#d4a017¨àè
-J
-otaci_kupesiRahip KÃ¼pesikupe (2@X`xğ.€Ü¢#d4a017¨Ğ
-L
-otaci_yuzuguRahip YÃ¼zÃ¼ÄŸÃ¼yuzuk (28Xxà]€¸¢#d4a017¨È
-S
-otaci_gerdanligiRahip GerdanlÄ±ÄŸÄ±kolye (2X`xà]€¸¢#d4a017¨Ø
-Z
-otaci_topuzuValor Sceptersilah (28HX`x¨Ã€ê0¢#d4a017¨²ortaòzekaød
-Q
-otaci_cubbesiRahip CÃ¼bbesizirh (2@X`x¨Ã€ê0¢#d4a017¨²orta
-Z
-sert_plaka_zirhSertleÅŸtirilmiÅŸ Plaka ZÄ±rhzirh (2@!xÊ€²¢#9aa0a8²orta
-T
-sert_migferSertleÅŸtirilmiÅŸ MiÄŸferkask (2@`xå€™¢#9aa0a8²orta
-b
-sert_plaka_eldivenSertleÅŸtirilmiÅŸ Plaka Eldiveneldiven (2@	x„€á¢#9aa0a8²orta
-]
-sert_plaka_cizmeSertleÅŸtirilmiÅŸ Plaka Ã‡izmecizme (2@	x„€á¢#9aa0a8²orta
-[
-sert_deri_yelekSertleÅŸtirilmiÅŸ Deri Yelekzirh (2@PxÊ€²¢#9aa0a8²orta
-S
-sert_baslikSertleÅŸtirilmiÅŸ BaÅŸlÄ±kkask (2@	xå€™¢#9aa0a8²orta
-b
-sert_deri_eldivenSertleÅŸtirilmiÅŸ Deri Eldiveneldiven (2@Px„€á¢#9aa0a8²orta
-[
-sert_deri_cizmeSertleÅŸtirilmiÅŸ Deri Ã‡izmecizme (2@x„€á¢#9aa0a8²orta
-R
-
-sert_cubbeSertleÅŸtirilmiÅŸ CÃ¼bbezirh (2@XxÊ€²¢#9aa0a8²orta
-R
-
-sert_sapkaSertleÅŸtirilmiÅŸ Åapkakask (2@Xxå€™¢#9aa0a8²orta
-c
-sert_kumas_eldiven SertleÅŸtirilmiÅŸ KumaÅŸ Eldiveneldiven (2@x„€á¢#9aa0a8²orta
-V
-sert_sandaletSertleÅŸtirilmiÅŸ Sandaletcizme (2@x„€á¢#9aa0a8²orta
-\
-sert_pullu_zirhSertleÅŸtirilmiÅŸ Pullu ZÄ±rhzirh (2@XxÊ€²¢#9aa0a8²orta
-[
-sert_pullu_kaskSertleÅŸtirilmiÅŸ Pullu Kaskkask (2@
-Xxå€™¢#9aa0a8²orta
-b
-sert_pullu_eldivenSertleÅŸtirilmiÅŸ Pullu Eldiveneldiven (2@x„€á¢#9aa0a8²orta
-]
-sert_pullu_cizmeSertleÅŸtirilmiÅŸ Pullu Ã‡izmecizme (2@x„€á¢#9aa0a8²orta
-J
-gumus_kilicFalcorasilah (282xÀ%€°	¢#d0d4dc²ortaògucøP
-R
-gumus_plaka_zirhGÃ¼mÃ¼ÅŸ Plaka ZÄ±rhzirh (2@,x €è¢#d0d4dc²orta
-L
-gumus_migferGÃ¼mÃ¼ÅŸ MiÄŸferkask (2@`xĞ€ô¢#d0d4dc²orta
-Z
-gumus_plaka_eldivenGÃ¼mÃ¼ÅŸ Plaka Eldiveneldiven (2@xÀ€¢#d0d4dc²orta
-U
-gumus_plaka_cizmeGÃ¼mÃ¼ÅŸ Plaka Ã‡izmecizme (2@xÀ€¢#d0d4dc²orta
-J
-gumus_hancerJamdarsilah (28.xÀ%€°	¢#d0d4dc²ortaòcevøP
+x¨Ã€ê0¢#4a7fe0¨²ortaºasa_basbuyucuòzekaødŠtemel
+h
+kam_cubbesiValor Arkan CÃ¼bbesizirh (2@,Xx¨Ã€ê0¢#4a7fe0¨²ortaº
+zirh_valorŠtemel
+h
+kam_sapkasiValor Arkan ÅapkasÄ±kask (2@XxÔa€µ¢#4a7fe0¨²ortaº
+kask_valorŠtemel
+n
+kam_eldiveniValor Arkan Eldivenieldiven (2@XxN€Ä¢#4a7fe0¨²ortaºeldiven_valorŠtemel
+i
+kam_cizmesiValor Arkan Ã‡izmesicizme (2@XxN€Ä¢#4a7fe0¨²ortaºcizme_valorŠtemel
 ^
-	gumus_yayAshbowsilah (283xÀ%€°	¢#d0d4dc²ortaºyay_yer_tutucuòcevøP‚yay
-S
-gumus_deri_yelekGÃ¼mÃ¼ÅŸ Deri Yelekzirh (2@!Px €è¢#d0d4dc²orta
-K
-gumus_baslikGÃ¼mÃ¼ÅŸ BaÅŸlÄ±kkask (2@xĞ€ô¢#d0d4dc²orta
+otaci_kemeriValor Rahip KuÅŸaÄŸÄ±kemer 
+(2@X`xğ.€Ü¢#4a7fe0¨àèŠtemel
+X
+otaci_kupesiValor Rahip KÃ¼pesikupe (2@X`xğ.€Ü¢#4a7fe0¨ĞŠtemel
 Z
-gumus_deri_eldivenGÃ¼mÃ¼ÅŸ Deri Eldiveneldiven (2@	PxÀ€¢#d0d4dc²orta
-S
-gumus_deri_cizmeGÃ¼mÃ¼ÅŸ Deri Ã‡izmecizme (2@	xÀ€¢#d0d4dc²orta
-L
+otaci_yuzuguValor Rahip YÃ¼zÃ¼ÄŸÃ¼yuzuk (28Xxà]€¸¢#4a7fe0¨ÈŠtemel
+a
+otaci_gerdanligiValor Rahip GerdanlÄ±ÄŸÄ±kolye (2X`xà]€¸¢#4a7fe0¨ØŠtemel
+p
+otaci_topuzuValor Sceptersilah (28HX`x¨Ã€ê0¢#4a7fe0¨²ortaºtopuz_valoròzekaødŠtemel
+l
+otaci_cubbesiValor Rahip CÃ¼bbesizirh (2@:X`x¨Ã€ê0¢#4a7fe0¨²ortaº
+zirh_valorŠtemel
+n
+otaci_basligiValor Rahip BaÅŸlÄ±ÄŸÄ±kask (2@X`xÔa€µ¢#4a7fe0¨²ortaº
+kask_valorŠtemel
+r
+otaci_eldiveniValor Rahip Eldivenieldiven (2@X`xN€Ä¢#4a7fe0¨²ortaºeldiven_valorŠtemel
+m
+otaci_cizmesiValor Rahip Ã‡izmesicizme (2@X`xN€Ä¢#4a7fe0¨²ortaºcizme_valorŠtemel
+`
+gumus_kilicFalcorasilah (282xÀ%€°	¢#d0d4dc²ortaºkilic_gumusògucøPŠgumus
+m
+gumus_plaka_zirhGÃ¼mÃ¼ÅŸ Plaka ZÄ±rhzirh (2@xº	€®¢#d0d4dc²hafifºzirh_kara_plakaŠgumus
+g
+gumus_migferGÃ¼mÃ¼ÅŸ MiÄŸferkask (2@	`xİ€—¢#d0d4dc²hafifºkask_kara_plakaŠgumus
+w
+gumus_plaka_eldivenGÃ¼mÃ¼ÅŸ Plaka Eldiveneldiven (2@xä€y¢#d0d4dc²hafifºeldiven_kara_plakaŠgumus
+p
+gumus_plaka_cizmeGÃ¼mÃ¼ÅŸ Plaka Ã‡izmecizme (2@xä€y¢#d0d4dc²hafifºcizme_kara_plakaŠgumus
+a
+gumus_hancerJamdarsilah (28.xÀ%€°	¢#d0d4dc²ortaºhancer_gumusòcevøPŠgumus
+a
+	gumus_yayAshbowsilah (283xÀ%€°	¢#d0d4dc²ortaº	yay_gumusòcevøP‚yayŠgumus
+o
+gumus_deri_yelekGÃ¼mÃ¼ÅŸ Deri Yelekzirh (2@Pxº	€®¢#d0d4dc²hafifºzirh_cevik_plakaŠgumus
+g
+gumus_baslikGÃ¼mÃ¼ÅŸ BaÅŸlÄ±kkask (2@xİ€—¢#d0d4dc²hafifºkask_cevik_plakaŠgumus
+x
+gumus_deri_eldivenGÃ¼mÃ¼ÅŸ Deri Eldiveneldiven (2@Pxä€y¢#d0d4dc²hafifºeldiven_cevik_plakaŠgumus
+o
+gumus_deri_cizmeGÃ¼mÃ¼ÅŸ Deri Ã‡izmecizme (2@xä€y¢#d0d4dc²hafifºcizme_cevik_plakaŠgumus
+`
 	gumus_asa
-Starcallersilah (282xÀ%€°	¢#d0d4dc²ortaòzekaøP
-J
-gumus_cubbeGÃ¼mÃ¼ÅŸ CÃ¼bbezirh (2@Xx €è¢#d0d4dc²orta
-J
-gumus_sapkaGÃ¼mÃ¼ÅŸ Åapkakask (2@
-XxĞ€ô¢#d0d4dc²orta
-[
-gumus_kumas_eldivenGÃ¼mÃ¼ÅŸ KumaÅŸ Eldiveneldiven (2@xÀ€¢#d0d4dc²orta
-N
-gumus_sandaletGÃ¼mÃ¼ÅŸ Sandaletcizme (2@xÀ€¢#d0d4dc²orta
-J
-gumus_topuzLobransilah (28.xÀ%€°	¢#d0d4dc²ortaòzekaøP
-T
-gumus_pullu_zirhGÃ¼mÃ¼ÅŸ Pullu ZÄ±rhzirh (2@#Xx €è¢#d0d4dc²orta
-S
-gumus_pullu_kaskGÃ¼mÃ¼ÅŸ Pullu Kaskkask (2@XxĞ€ô¢#d0d4dc²orta
-Z
-gumus_pullu_eldivenGÃ¼mÃ¼ÅŸ Pullu Eldiveneldiven (2@
-xÀ€¢#d0d4dc²orta
-U
-gumus_pullu_cizmeGÃ¼mÃ¼ÅŸ Pullu Ã‡izmecizme (2@
-xÀ€¢#d0d4dc²orta
-Y
-altin_plaka_zirhAltÄ±n KakmalÄ± Plaka ZÄ±rhzirh (2@7xê0€š¢#d4b04a²orta
-S
-altin_migferAltÄ±n KakmalÄ± MiÄŸferkask (2@`xµ€¢#d4b04a²orta
-a
-altin_plaka_eldivenAltÄ±n KakmalÄ± Plaka Eldiveneldiven (2@xÄ€ñ¢#d4b04a²orta
-\
-altin_plaka_cizmeAltÄ±n KakmalÄ± Plaka Ã‡izmecizme (2@xÄ€ñ¢#d4b04a²orta
-Z
-altin_deri_yelekAltÄ±n KakmalÄ± Deri Yelekzirh (2@)Pxê0€š¢#d4b04a²orta
-R
-altin_baslikAltÄ±n KakmalÄ± BaÅŸlÄ±kkask (2@xµ€¢#d4b04a²orta
-a
-altin_deri_eldivenAltÄ±n KakmalÄ± Deri Eldiveneldiven (2@PxÄ€ñ¢#d4b04a²orta
-Z
-altin_deri_cizmeAltÄ±n KakmalÄ± Deri Ã‡izmecizme (2@xÄ€ñ¢#d4b04a²orta
-Q
-altin_cubbeAltÄ±n KakmalÄ± CÃ¼bbezirh (2@!Xxê0€š¢#d4b04a²orta
-Q
-altin_sapkaAltÄ±n KakmalÄ± Åapkakask (2@Xxµ€¢#d4b04a²orta
-b
-altin_kumas_eldivenAltÄ±n KakmalÄ± KumaÅŸ Eldiveneldiven (2@	xÄ€ñ¢#d4b04a²orta
-U
-altin_sandaletAltÄ±n KakmalÄ± Sandaletcizme (2@	xÄ€ñ¢#d4b04a²orta
-[
-altin_pullu_zirhAltÄ±n KakmalÄ± Pullu ZÄ±rhzirh (2@,Xxê0€š¢#d4b04a²orta
-Z
-altin_pullu_kaskAltÄ±n KakmalÄ± Pullu Kaskkask (2@Xxµ€¢#d4b04a²orta
-a
-altin_pullu_eldivenAltÄ±n KakmalÄ± Pullu Eldiveneldiven (2@xÄ€ñ¢#d4b04a²orta
-\
-altin_pullu_cizmeAltÄ±n KakmalÄ± Pullu Ã‡izmecizme (2@xÄ€ñ¢#d4b04a²orta
-L
-mithril_kilicRapcoresilah (28Kx°T€Œ¢#8fd0e0²ortaògucøs
-S
-mithril_plaka_zirhMithril Plaka ZÄ±rhzirh (2@Bx¨F€Ê¢#8fd0e0²orta
-M
-mithril_migferMithril MiÄŸferkask (2@`x”#€å¢#8fd0e0²orta
-[
-mithril_plaka_eldivenMithril Plaka Eldiveneldiven (2@x€„¢#8fd0e0²orta
-V
-mithril_plaka_cizmeMithril Plaka Ã‡izmecizme (2@x€„¢#8fd0e0²orta
-Z
-mithril_hancerShardonsilah (28Ex°T€Œ¢#8fd0e0²ortaº
-hancer_buzòcevøs
-d
-mithril_yay
-Hawkstringsilah (28Lx°T€Œ¢#8fd0e0²ortaºyay_yer_tutucuòcevøs‚yay
-T
-mithril_deri_yelekMithril Deri Yelekzirh (2@2Px¨F€Ê¢#8fd0e0²orta
-L
-mithril_baslikMithril BaÅŸlÄ±kkask (2@x”#€å¢#8fd0e0²orta
-[
-mithril_deri_eldivenMithril Deri Eldiveneldiven (2@Px€„¢#8fd0e0²orta
-T
-mithril_deri_cizmeMithril Deri Ã‡izmecizme (2@x€„¢#8fd0e0²orta
-K
-mithril_asaLycanissilah (28Kx°T€Œ¢#8fd0e0²ortaòzekaøs
-K
-mithril_cubbeMithril CÃ¼bbezirh (2@(X
-x¨F€Ê¢#8fd0e0²orta
-K
-mithril_sapkaMithril Åapkakask (2@Xx”#€å¢#8fd0e0²orta
-\
-mithril_kumas_eldivenMithril KumaÅŸ Eldiveneldiven (2@x€„¢#8fd0e0²orta
-O
-mithril_sandaletMithril Sandaletcizme (2@x€„¢#8fd0e0²orta
-X
-mithril_topuzSmitersilah (28Ex°T€Œ¢#8fd0e0²ortaº	topuz_buzòzekaøs
-U
-mithril_pullu_zirhMithril Pullu ZÄ±rhzirh (2@5Xx¨F€Ê¢#8fd0e0²orta
-T
-mithril_pullu_kaskMithril Pullu Kaskkask (2@Xx”#€å¢#8fd0e0²orta
-[
-mithril_pullu_eldivenMithril Pullu Eldiveneldiven (2@x€„¢#8fd0e0²orta
-V
-mithril_pullu_cizmeMithril Pullu Ã‡izmecizme (2@x€„¢#8fd0e0²orta
-U
-obsidyen_plaka_zirhObsidyen Plaka ZÄ±rhzirh (#2@MxÚ_€ö¢#6a5a7a²orta
-O
-obsidyen_migferObsidyen MiÄŸferkask (#2@`xí/€û¢#6a5a7a²orta
-]
-obsidyen_plaka_eldivenObsidyen Plaka Eldiveneldiven (#2@x¤&€É	¢#6a5a7a²orta
-X
-obsidyen_plaka_cizmeObsidyen Plaka Ã‡izmecizme (#2@x¤&€É	¢#6a5a7a²orta
-V
-obsidyen_deri_yelekObsidyen Deri Yelekzirh (#2@:P	xÚ_€ö¢#6a5a7a²orta
-N
-obsidyen_baslikObsidyen BaÅŸlÄ±kkask (#2@xí/€û¢#6a5a7a²orta
-]
-obsidyen_deri_eldivenObsidyen Deri Eldiveneldiven (#2@Px¤&€É	¢#6a5a7a²orta
-V
-obsidyen_deri_cizmeObsidyen Deri Ã‡izmecizme (#2@x¤&€É	¢#6a5a7a²orta
-M
-obsidyen_cubbeObsidyen CÃ¼bbezirh (#2@.XxÚ_€ö¢#6a5a7a²orta
-M
-obsidyen_sapkaObsidyen Åapkakask (#2@Xxí/€û¢#6a5a7a²orta
+Starcallersilah (282xÀ%€°	¢#d0d4dc²ortaº	asa_gumusòzekaøPŠgumus
+f
+gumus_cubbeGÃ¼mÃ¼ÅŸ CÃ¼bbezirh (2@Xxº	€®¢#d0d4dc²hafifºzirh_buyucu_deriŠgumus
+f
+gumus_sapkaGÃ¼mÃ¼ÅŸ Åapkakask (2@Xxİ€—¢#d0d4dc²hafifºkask_buyucu_deriŠgumus
+y
+gumus_kumas_eldivenGÃ¼mÃ¼ÅŸ KumaÅŸ Eldiveneldiven (2@xä€y¢#d0d4dc²hafifºeldiven_buyucu_deriŠgumus
+j
+gumus_sandaletGÃ¼mÃ¼ÅŸ Sandaletcizme (2@xä€y¢#d0d4dc²hafifºcizme_buyucu_deriŠgumus
+`
+gumus_topuzLobransilah (28.xÀ%€°	¢#d0d4dc²ortaºtopuz_gumusòzekaøPŠgumus
 ^
-obsidyen_kumas_eldivenObsidyen KumaÅŸ Eldiveneldiven (#2@x¤&€É	¢#6a5a7a²orta
-Q
-obsidyen_sandaletObsidyen Sandaletcizme (#2@x¤&€É	¢#6a5a7a²orta
-W
-obsidyen_pullu_zirhObsidyen Pullu ZÄ±rhzirh (#2@>XxÚ_€ö¢#6a5a7a²orta
-V
-obsidyen_pullu_kaskObsidyen Pullu Kaskkask (#2@Xxí/€û¢#6a5a7a²orta
-]
-obsidyen_pullu_eldivenObsidyen Pullu Eldiveneldiven (#2@x¤&€É	¢#6a5a7a²orta
-X
-obsidyen_pullu_cizmeObsidyen Pullu Ã‡izmecizme (#2@x¤&€É	¢#6a5a7a²orta
+
+demir_gurzCrushelsilah (28.xÀ%€°	¢#d0d4dc²ortaº
+gurz_demirògucøPŠgumus
+s
+gumus_pullu_zirhGÃ¼mÃ¼ÅŸ Pullu ZÄ±rhzirh (2@Xxº	€®¢#d0d4dc²hafifºzirh_saglikci_pulluŠgumus
+r
+gumus_pullu_kaskGÃ¼mÃ¼ÅŸ Pullu Kaskkask (2@Xxİ€—¢#d0d4dc²hafifºkask_saglikci_pulluŠgumus
+{
+gumus_pullu_eldivenGÃ¼mÃ¼ÅŸ Pullu Eldiveneldiven (2@xä€y¢#d0d4dc²hafifºeldiven_saglikci_pulluŠgumus
+t
+gumus_pullu_cizmeGÃ¼mÃ¼ÅŸ Pullu Ã‡izmecizme (2@xä€y¢#d0d4dc²hafifºcizme_saglikci_pulluŠgumus
+n
+altin_plaka_zirhAltÄ±n KakmalÄ± Plaka ZÄ±rhzirh (2@Bx¨F€Ê¢#d4b04a²ortaº
+zirh_altinŠaltin
+h
+altin_migferAltÄ±n KakmalÄ± MiÄŸferkask (2@`x”#€å¢#d4b04a²ortaº
+kask_altinŠaltin
+y
+altin_plaka_eldivenAltÄ±n KakmalÄ± Plaka Eldiveneldiven (2@x€„¢#d4b04a²ortaºeldiven_altinŠaltin
+r
+altin_plaka_cizmeAltÄ±n KakmalÄ± Plaka Ã‡izmecizme (2@x€„¢#d4b04a²ortaºcizme_altinŠaltin
+o
+altin_deri_yelekAltÄ±n KakmalÄ± Deri Yelekzirh (2@2Px¨F€Ê¢#d4b04a²ortaº
+zirh_altinŠaltin
+g
+altin_baslikAltÄ±n KakmalÄ± BaÅŸlÄ±kkask (2@x”#€å¢#d4b04a²ortaº
+kask_altinŠaltin
+y
+altin_deri_eldivenAltÄ±n KakmalÄ± Deri Eldiveneldiven (2@Px€„¢#d4b04a²ortaºeldiven_altinŠaltin
+p
+altin_deri_cizmeAltÄ±n KakmalÄ± Deri Ã‡izmecizme (2@x€„¢#d4b04a²ortaºcizme_altinŠaltin
+f
+altin_cubbeAltÄ±n KakmalÄ± CÃ¼bbezirh (2@(X
+x¨F€Ê¢#d4b04a²ortaº
+zirh_altinŠaltin
+f
+altin_sapkaAltÄ±n KakmalÄ± Åapkakask (2@Xx”#€å¢#d4b04a²ortaº
+kask_altinŠaltin
+z
+altin_kumas_eldivenAltÄ±n KakmalÄ± KumaÅŸ Eldiveneldiven (2@x€„¢#d4b04a²ortaºeldiven_altinŠaltin
+k
+altin_sandaletAltÄ±n KakmalÄ± Sandaletcizme (2@x€„¢#d4b04a²ortaºcizme_altinŠaltin
+p
+altin_pullu_zirhAltÄ±n KakmalÄ± Pullu ZÄ±rhzirh (2@5Xx¨F€Ê¢#d4b04a²ortaº
+zirh_altinŠaltin
+o
+altin_pullu_kaskAltÄ±n KakmalÄ± Pullu Kaskkask (2@Xx”#€å¢#d4b04a²ortaº
+kask_altinŠaltin
+y
+altin_pullu_eldivenAltÄ±n KakmalÄ± Pullu Eldiveneldiven (2@x€„¢#d4b04a²ortaºeldiven_altinŠaltin
+r
+altin_pullu_cizmeAltÄ±n KakmalÄ± Pullu Ã‡izmecizme (2@x€„¢#d4b04a²ortaºcizme_altinŠaltin
+f
+mithril_kilicRapcoresilah (28Kx°T€Œ¢#8fd0e0²ortaºkilic_mithrilògucøsŠmithril
+m
+mithril_plaka_zirhMithril Plaka ZÄ±rhzirh ((2@jx€´€€-¢#8fd0e0²ortaºzirh_mithrilŠmithril
+f
+mithril_migferMithril MiÄŸferkask ((2@&`x€Z€À¢#8fd0e0²ortaºkask_mithrilŠmithril
+w
+mithril_plaka_eldivenMithril Plaka Eldiveneldiven ((2@x€H€€¢#8fd0e0²ortaºeldiven_mithrilŠmithril
+p
+mithril_plaka_cizmeMithril Plaka Ã‡izmecizme ((2@x€H€€¢#8fd0e0²ortaºcizme_mithrilŠmithril
+d
+mithril_hancerShardonsilah (28Ex°T€Œ¢#8fd0e0²ortaº
+hancer_buzòcevøsŠmithril
+k
+mithril_yay
+Hawkstringsilah (28Lx°T€Œ¢#8fd0e0²ortaºyay_mithrilòcevøs‚yayŠmithril
+n
+mithril_deri_yelekMithril Deri Yelekzirh ((2@OPx€´€€-¢#8fd0e0²ortaºzirh_mithrilŠmithril
+e
+mithril_baslikMithril BaÅŸlÄ±kkask ((2@x€Z€À¢#8fd0e0²ortaºkask_mithrilŠmithril
+w
+mithril_deri_eldivenMithril Deri Eldiveneldiven ((2@Px€H€€¢#8fd0e0²ortaºeldiven_mithrilŠmithril
+n
+mithril_deri_cizmeMithril Deri Ã‡izmecizme ((2@x€H€€¢#8fd0e0²ortaºcizme_mithrilŠmithril
+c
+mithril_asaLycanissilah (28Kx°T€Œ¢#8fd0e0²ortaºasa_mithrilòzekaøsŠmithril
+e
+mithril_cubbeMithril CÃ¼bbezirh ((2@?Xx€´€€-¢#8fd0e0²ortaºzirh_mithrilŠmithril
+d
+mithril_sapkaMithril Åapkakask ((2@Xx€Z€À¢#8fd0e0²ortaºkask_mithrilŠmithril
+x
+mithril_kumas_eldivenMithril KumaÅŸ Eldiveneldiven ((2@x€H€€¢#8fd0e0²ortaºeldiven_mithrilŠmithril
+i
+mithril_sandaletMithril Sandaletcizme ((2@x€H€€¢#8fd0e0²ortaºcizme_mithrilŠmithril
+b
+mithril_topuzSmitersilah (28Ex°T€Œ¢#8fd0e0²ortaº	topuz_buzòzekaøsŠmithril
+_
+
+celik_gurzVorhammsilah (28Ex°T€Œ¢#8fd0e0²ortaº	topuz_buzògucøsŠmithril
+o
+mithril_pullu_zirhMithril Pullu ZÄ±rhzirh ((2@TX
+x€´€€-¢#8fd0e0²ortaºzirh_mithrilŠmithril
+m
+mithril_pullu_kaskMithril Pullu Kaskkask ((2@Xx€Z€À¢#8fd0e0²ortaºkask_mithrilŠmithril
+w
+mithril_pullu_eldivenMithril Pullu Eldiveneldiven ((2@x€H€€¢#8fd0e0²ortaºeldiven_mithrilŠmithril
+p
+mithril_pullu_cizmeMithril Pullu Ã‡izmecizme ((2@x€H€€¢#8fd0e0²ortaºcizme_mithrilŠmithril
 Z
 runlu_kilicGlaivexsilah ((28dx€–€À%¢#6a8ae0²ortaºkilic_runluògucø–
-Q
-runlu_plaka_zirhRÃ¼nlÃ¼ Plaka ZÄ±rhzirh ((2@Xx€}€ ¢#6a8ae0²orta
-K
-runlu_migferRÃ¼nlÃ¼ MiÄŸferkask ((2@ `xÀ>€Ğ¢#6a8ae0²orta
-Y
-runlu_plaka_eldivenRÃ¼nlÃ¼ Plaka Eldiveneldiven ((2@x€2€À¢#6a8ae0²orta
-T
-runlu_plaka_cizmeRÃ¼nlÃ¼ Plaka Ã‡izmecizme ((2@x€2€À¢#6a8ae0²orta
-M
-runlu_hancerCleavorsilah ((28\x€–€À%¢#6a8ae0²ortaòcevø–
-a
-	runlu_yayGalebowsilah ((28ex€–€À%¢#6a8ae0²ortaºyay_yer_tutucuòcevø–‚yay
-R
-runlu_deri_yelekRÃ¼nlÃ¼ Deri Yelekzirh ((2@BP
-x€}€ ¢#6a8ae0²orta
-J
-runlu_baslikRÃ¼nlÃ¼ BaÅŸlÄ±kkask ((2@xÀ>€Ğ¢#6a8ae0²orta
-Y
-runlu_deri_eldivenRÃ¼nlÃ¼ Deri Eldiveneldiven ((2@Px€2€À¢#6a8ae0²orta
-R
-runlu_deri_cizmeRÃ¼nlÃ¼ Deri Ã‡izmecizme ((2@x€2€À¢#6a8ae0²orta
-K
-	runlu_asaSalamarsilah ((28dx€–€À%¢#6a8ae0²ortaòzekaø–
-I
-runlu_cubbeRÃ¼nlÃ¼ CÃ¼bbezirh ((2@5Xx€}€ ¢#6a8ae0²orta
-I
-runlu_sapkaRÃ¼nlÃ¼ Åapkakask ((2@XxÀ>€Ğ¢#6a8ae0²orta
-Z
-runlu_kumas_eldivenRÃ¼nlÃ¼ KumaÅŸ Eldiveneldiven ((2@x€2€À¢#6a8ae0²orta
-M
-runlu_sandaletRÃ¼nlÃ¼ Sandaletcizme ((2@x€2€À¢#6a8ae0²orta
-N
-runlu_topuzTotarionsilah ((28\x€–€À%¢#6a8ae0²ortaòzekaø–
-S
-runlu_pullu_zirhRÃ¼nlÃ¼ Pullu ZÄ±rhzirh ((2@FXx€}€ ¢#6a8ae0²orta
-R
-runlu_pullu_kaskRÃ¼nlÃ¼ Pullu Kaskkask ((2@XxÀ>€Ğ¢#6a8ae0²orta
-Y
-runlu_pullu_eldivenRÃ¼nlÃ¼ Pullu Eldiveneldiven ((2@x€2€À¢#6a8ae0²orta
-T
-runlu_pullu_cizmeRÃ¼nlÃ¼ Pullu Ã‡izmecizme ((2@x€2€À¢#6a8ae0²orta
-_
-ejderkemigi_plaka_zirhEjderkemiÄŸi Plaka ZÄ±rhzirh (-2@cxš€Æ'¢#e8dcc0²yuksek
-X
-ejderkemigi_migferEjderkemiÄŸi MiÄŸferkask (-2@$`xO€ã¢#e8dcc0²yuksek
-f
-ejderkemigi_plaka_eldivenEjderkemiÄŸi Plaka Eldiveneldiven (-2@x¤?€é¢#e8dcc0²yuksek
-a
-ejderkemigi_plaka_cizmeEjderkemiÄŸi Plaka Ã‡izmecizme (-2@x¤?€é¢#e8dcc0²yuksek
-`
-ejderkemigi_deri_yelekEjderkemiÄŸi Deri Yelekzirh (-2@JPxš€Æ'¢#e8dcc0²yuksek
+\
+runlu_hancerCleavorsilah ((28\x€–€À%¢#6a8ae0²ortaºhancer_runluòcevø–
+\
+	runlu_yayGalebowsilah ((28ex€–€À%¢#6a8ae0²ortaº	yay_runluòcevø–‚yay
 W
-ejderkemigi_baslikEjderkemiÄŸi BaÅŸlÄ±kkask (-2@xO€ã¢#e8dcc0²yuksek
-f
-ejderkemigi_deri_eldivenEjderkemiÄŸi Deri Eldiveneldiven (-2@Px¤?€é¢#e8dcc0²yuksek
-_
-ejderkemigi_deri_cizmeEjderkemiÄŸi Deri Ã‡izmecizme (-2@x¤?€é¢#e8dcc0²yuksek
-W
-ejderkemigi_cubbeEjderkemiÄŸi CÃ¼bbezirh (-2@;Xxš€Æ'¢#e8dcc0²yuksek
-V
-ejderkemigi_sapkaEjderkemiÄŸi Åapkakask (-2@XxO€ã¢#e8dcc0²yuksek
-g
-ejderkemigi_kumas_eldivenEjderkemiÄŸi KumaÅŸ Eldiveneldiven (-2@x¤?€é¢#e8dcc0²yuksek
-Z
-ejderkemigi_sandaletEjderkemiÄŸi Sandaletcizme (-2@x¤?€é¢#e8dcc0²yuksek
-a
-ejderkemigi_pullu_zirhEjderkemiÄŸi Pullu ZÄ±rhzirh (-2@OX	xš€Æ'¢#e8dcc0²yuksek
-_
-ejderkemigi_pullu_kaskEjderkemiÄŸi Pullu Kaskkask (-2@XxO€ã¢#e8dcc0²yuksek
-f
-ejderkemigi_pullu_eldivenEjderkemiÄŸi Pullu Eldiveneldiven (-2@x¤?€é¢#e8dcc0²yuksek
-a
-ejderkemigi_pullu_cizmeEjderkemiÄŸi Pullu Ã‡izmecizme (-2@x¤?€é¢#e8dcc0²yuksek
-Q
-yildiz_kilic	Stormrendsilah (228}x°ê€Ì:¢#b0c8ff²yuksekògucø¹
-_
-yildiz_plaka_zirhYÄ±ldÄ±z Ã‡eliÄŸi Plaka ZÄ±rhzirh (22@nx¨Ã€ê0¢#b0c8ff²yuksek
-X
-yildiz_migferYÄ±ldÄ±z Ã‡eliÄŸi MiÄŸferkask (22@(`xÔa€µ¢#b0c8ff²yuksek
-f
-yildiz_plaka_eldivenYÄ±ldÄ±z Ã‡eliÄŸi Plaka Eldiveneldiven (22@xN€Ä¢#b0c8ff²yuksek
-a
-yildiz_plaka_cizmeYÄ±ldÄ±z Ã‡eliÄŸi Plaka Ã‡izmecizme (22@xN€Ä¢#b0c8ff²yuksek
-O
-yildiz_hancerMirajesilah (228sx°ê€Ì:¢#b0c8ff²yuksekòcevø¹
-e
+	runlu_asaSalamarsilah ((28dx€–€À%¢#6a8ae0²ortaº	asa_runluòzekaø–
+\
+runlu_topuzTotarionsilah ((28\x€–€À%¢#6a8ae0²ortaºtopuz_runluòzekaø–
+Y
 
-yildiz_yayStarshotsilah (228x°ê€Ì:¢#b0c8ff²yuksekºyay_yer_tutucuòcevø¹‚yay
+runlu_gurzThundraxsilah ((28\x€–€À%¢#6a8ae0²ortaº
+gurz_runluògucø–
 `
-yildiz_deri_yelekYÄ±ldÄ±z Ã‡eliÄŸi Deri Yelekzirh (22@SPx¨Ã€ê0¢#b0c8ff²yuksek
-W
-yildiz_baslikYÄ±ldÄ±z Ã‡eliÄŸi BaÅŸlÄ±kkask (22@xÔa€µ¢#b0c8ff²yuksek
-f
-yildiz_deri_eldivenYÄ±ldÄ±z Ã‡eliÄŸi Deri Eldiveneldiven (22@PxN€Ä¢#b0c8ff²yuksek
+yildiz_kilic	Stormrendsilah (228}x°ê€Ì:¢#b0c8ff²yuksekºkilic_yildizògucø¹
 _
-yildiz_deri_cizmeYÄ±ldÄ±z Ã‡eliÄŸi Deri Ã‡izmecizme (22@xN€Ä¢#b0c8ff²yuksek
-N
+yildiz_hancerMirajesilah (228sx°ê€Ì:¢#b0c8ff²yuksekºhancer_yildizòcevø¹
+a
 
-yildiz_asaElixionsilah (228}x°ê€Ì:¢#b0c8ff²yuksekòzekaø¹
-W
-yildiz_cubbeYÄ±ldÄ±z Ã‡eliÄŸi CÃ¼bbezirh (22@BXx¨Ã€ê0¢#b0c8ff²yuksek
-V
-yildiz_sapkaYÄ±ldÄ±z Ã‡eliÄŸi Åapkakask (22@XxÔa€µ¢#b0c8ff²yuksek
-g
-yildiz_kumas_eldiven YÄ±ldÄ±z Ã‡eliÄŸi KumaÅŸ Eldiveneldiven (22@xN€Ä¢#b0c8ff²yuksek
-Z
-yildiz_sandaletYÄ±ldÄ±z Ã‡eliÄŸi Sandaletcizme (22@xN€Ä¢#b0c8ff²yuksek
-Q
-yildiz_topuzIronpactsilah (228sx°ê€Ì:¢#b0c8ff²yuksekòzekaø¹
-a
-yildiz_pullu_zirhYÄ±ldÄ±z Ã‡eliÄŸi Pullu ZÄ±rhzirh (22@XX
-x¨Ã€ê0¢#b0c8ff²yuksek
-_
-yildiz_pullu_kaskYÄ±ldÄ±z Ã‡eliÄŸi Pullu Kaskkask (22@ XxÔa€µ¢#b0c8ff²yuksek
-f
-yildiz_pullu_eldivenYÄ±ldÄ±z Ã‡eliÄŸi Pullu Eldiveneldiven (22@xN€Ä¢#b0c8ff²yuksek
-a
-yildiz_pullu_cizmeYÄ±ldÄ±z Ã‡eliÄŸi Pullu Ã‡izmecizme (22@xN€Ä¢#b0c8ff²yuksek
-R
-kadim_plaka_zirhKadim Plaka ZÄ±rhzirh (72@yxªì€Š;¢#c08a40²yuksek
-K
-kadim_migferKadim MiÄŸferkask (72@,`x•v€Å¢#c08a40²yuksek
-Y
-kadim_plaka_eldivenKadim Plaka Eldiveneldiven (72@!xÄ^€Ñ¢#c08a40²yuksek
-T
-kadim_plaka_cizmeKadim Plaka Ã‡izmecizme (72@!xÄ^€Ñ¢#c08a40²yuksek
-S
-kadim_deri_yelekKadim Deri Yelekzirh (72@[Pxªì€Š;¢#c08a40²yuksek
-J
-kadim_baslikKadim BaÅŸlÄ±kkask (72@!x•v€Å¢#c08a40²yuksek
-Y
-kadim_deri_eldivenKadim Deri Eldiveneldiven (72@PxÄ^€Ñ¢#c08a40²yuksek
-R
-kadim_deri_cizmeKadim Deri Ã‡izmecizme (72@xÄ^€Ñ¢#c08a40²yuksek
-J
-kadim_cubbeKadim CÃ¼bbezirh (72@IXxªì€Š;¢#c08a40²yuksek
-I
-kadim_sapkaKadim Åapkakask (72@Xx•v€Å¢#c08a40²yuksek
-Z
-kadim_kumas_eldivenKadim KumaÅŸ Eldiveneldiven (72@xÄ^€Ñ¢#c08a40²yuksek
-M
-kadim_sandaletKadim Sandaletcizme (72@xÄ^€Ñ¢#c08a40²yuksek
-T
-kadim_pullu_zirhKadim Pullu ZÄ±rhzirh (72@aXxªì€Š;¢#c08a40²yuksek
-R
-kadim_pullu_kaskKadim Pullu Kaskkask (72@#Xx•v€Å¢#c08a40²yuksek
-Y
-kadim_pullu_eldivenKadim Pullu Eldiveneldiven (72@xÄ^€Ñ¢#c08a40²yuksek
-T
-kadim_pullu_cizmeKadim Pullu Ã‡izmecizme (72@xÄ^€Ñ¢#c08a40²yuksek
+yildiz_yayStarshotsilah (228x°ê€Ì:¢#b0c8ff²yuksekº
+yay_yildizòcevø¹‚yay
+[
+
+yildiz_asaElixionsilah (228}x°ê€Ì:¢#b0c8ff²yuksekº
+asa_yildizòzekaø¹
+`
+yildiz_topuzIronpactsilah (228sx°ê€Ì:¢#b0c8ff²yuksekºtopuz_yildizòzekaø¹
+[
+yildiz_gurzRagnorsilah (228sx°ê€Ì:¢#b0c8ff²yuksekºgurz_yildizògucø¹
 ^
 goksel_kilicImperaxsilah (<28–xÀÑ€°T¢#f0e890²yuksekºkilic_pembeògucøÈ
-V
-goksel_plaka_zirhGÃ¶ksel Plaka ZÄ±rhzirh (<2@„x ™€¨F¢#f0e890²yuksek
-O
-goksel_migferGÃ¶ksel MiÄŸferkask (<2@0`xĞŒ€”#¢#f0e890²yuksek
-\
-goksel_plaka_eldivenGÃ¶ksel Plaka Eldiveneldiven (<2@$xÀp€¢#f0e890²yuksek
-W
-goksel_plaka_cizmeGÃ¶ksel Plaka Ã‡izmecizme (<2@$xÀp€¢#f0e890²yuksek
 a
 goksel_hancerDarkveinsilah (<28ŠxÀÑ€°T¢#f0e890²yuksekºhancer_pembeòcevøÈ
-h
+d
 
 goksel_yay
-Skypiercersilah (<28˜xÀÑ€°T¢#f0e890²yuksekºyay_yer_tutucuòcevøÈ‚yay
-V
-goksel_deri_yelekGÃ¶ksel Deri Yelekzirh (<2@cPx ™€¨F¢#f0e890²yuksek
-N
-goksel_baslikGÃ¶ksel BaÅŸlÄ±kkask (<2@$xĞŒ€”#¢#f0e890²yuksek
-\
-goksel_deri_eldivenGÃ¶ksel Deri Eldiveneldiven (<2@PxÀp€¢#f0e890²yuksek
-U
-goksel_deri_cizmeGÃ¶ksel Deri Ã‡izmecizme (<2@xÀp€¢#f0e890²yuksek
+Skypiercersilah (<28˜xÀÑ€°T¢#f0e890²yuksekº
+yay_gokselòcevøÈ‚yay
 \
 
 goksel_asaHysteronsilah (<28–xÀÑ€°T¢#f0e890²yuksekº	asa_pembeòzekaøÈ
-M
-goksel_cubbeGÃ¶ksel CÃ¼bbezirh (<2@OXx ™€¨F¢#f0e890²yuksek
-M
-goksel_sapkaGÃ¶ksel Åapkakask (<2@XxĞŒ€”#¢#f0e890²yuksek
-]
-goksel_kumas_eldivenGÃ¶ksel KumaÅŸ Eldiveneldiven (<2@xÀp€¢#f0e890²yuksek
-P
-goksel_sandaletGÃ¶ksel Sandaletcizme (<2@xÀp€¢#f0e890²yuksek
-S
-goksel_topuz	Hellcrushsilah (<28ŠxÀÑ€°T¢#f0e890²yuksekòzekaøÈ
-W
-goksel_pullu_zirhGÃ¶ksel Pullu ZÄ±rhzirh (<2@jXx ™€¨F¢#f0e890²yuksek
-V
-goksel_pullu_kaskGÃ¶ksel Pullu Kaskkask (<2@&XxĞŒ€”#¢#f0e890²yuksek
-\
-goksel_pullu_eldivenGÃ¶ksel Pullu Eldiveneldiven (<2@xÀp€¢#f0e890²yuksek
-W
-goksel_pullu_cizmeGÃ¶ksel Pullu Ã‡izmecizme (<2@xÀp€¢#f0e890²yuksek
+b
+goksel_topuz	Hellcrushsilah (<28ŠxÀÑ€°T¢#f0e890²yuksekºtopuz_gokselòzekaøÈ
+_
+goksel_gurz	Doomcrestsilah (<28ŠxÀÑ€°T¢#f0e890²yuksekºgurz_gokselògucøÈ
 Q
 yakut_altin_yuzukYakutlu AltÄ±n YÃ¼zÃ¼kyuzuk (8Hxğ€¼¢#c0303aÈ
 V
@@ -799,21 +596,19 @@ P
 safir_goksel_kolyeSafirli GÃ¶ksel Kolyekolye (<Xxı€¤?¢#3050c0Ø2
 W
 kehribar_goksel_kolyeKehribarlÄ± GÃ¶ksel Kolyekolye (<`xı€¤?¢#d08a20Ø2
-z
-tavsan_kurku_cizmeTavÅŸan KÃ¼rkÃ¼ Ã‡izmecizme (@PxÈ€2ˆšÃ‡ayÄ±r TavÅŸanÄ± dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²hafif
-s
-tilki_kurku_baslikTilki KÃ¼rkÃ¼ BaÅŸlÄ±kkask (@PxÈ€2ˆšSinsi Tilki dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²hafif
+‰
+tavsan_kurku_cizmeTavÅŸan KÃ¼rkÃ¼ Ã‡izmecizme (@PxÈ€2ˆšÃ‡ayÄ±r TavÅŸanÄ± dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²hafifºcizme_tavsan
 …
 haydut_hanceri	Cutthroatsilah (28Pxñ€œˆšHaydut Ã‡Ä±raÄŸÄ± dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²hafifºhancer_kukriòcevø
-t
-ayi_pencesi_eldivenAyÄ± PenÃ§esi Eldiveneldiven (@HxÀ€ˆšBoz AyÄ± dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²hafif
-{
-suru_lideri_postuSÃ¼rÃ¼ Lideri Postuzirh (	2@`xé€úˆšSÃ¼rÃ¼ Lideri Kurt dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²hafif
+†
+haydut_yayi	Thornshotsilah (28Pxñ€œˆšHaydut Ã‡Ä±raÄŸÄ± dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²hafifº
+yay_haydutòcevø‚yay
 n
 kurt_disi_kolyeKurt DiÅŸi Kolyekolye (	HPxé€úˆšSÃ¼rÃ¼ Lideri Kurt dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0Ø	
-m
+z
 reis_kiliciOutridersilah (
-28HxÄ€ñˆšHaydut Reisi dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²hafifògucø-
+28HxÄ€ñˆšHaydut Reisi dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²hafifº
+kilic_reisògucø-
 b
 reis_kemeriReis Kemerikemer 
 (
@@ -823,82 +618,66 @@ k
 ˆ
 sarmasik_asasi
 Vinecallersilah (28 XxÑ€ôˆšZehirli SarmaÅŸÄ±k dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²hafifºasa_ulu_agacòzekaø2
-m
-okcu_eldiveniOkÃ§u Eldivenieldiven (@Px€„ˆšGoblin OkÃ§usu dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²hafif
-j
-kara_ayi_postuKara AyÄ± Postuzirh (2@!`x!€ ˆšKara AyÄ± dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²hafif
-s
-yasayan_dal_topuzBarkmaulsilah (28%Xx¤&€É	ˆšAÄŸaÃ§ Ruhu dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²hafifòzekaø<
+
+yasayan_dal_topuzBarkmaulsilah (28%Xx¤&€É	ˆšAÄŸaÃ§ Ruhu dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²hafifº	topuz_dalòzekaø<
 r
 ari_ignesi_yuzukArÄ± Ä°ÄŸnesi YÃ¼zÃ¼kyuzuk (8Pxù+€ş
 ˆšDev EÅŸekarÄ±sÄ± dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0È
-r
-saman_basligiÅaman BaÅŸlÄ±ÄŸÄ±kask (2@Xx€2€ÀˆšGoblin ÅamanÄ± dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²orta
-z
-agac_kabugu_zirhAÄŸaÃ§ KabuÄŸu ZÄ±rhzirh (2@"Xx¹8€ˆš YaÅŸlÄ± AÄŸaÃ§ Ruhu dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²orta
 f
 yosun_kolyeYosun Kolyekolye (X`x¹8€ˆš YaÅŸlÄ± AÄŸaÃ§ Ruhu dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0Ø
-s
-goblin_krali_taciGoblin KralÄ± TacÄ±kask (@HPx¤?€éˆšGoblin KralÄ± dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²orta
 n
 kral_muhru_yuzukKral MÃ¼hrÃ¼ YÃ¼zÃ¼kyuzuk (8Hx¤?€éˆšGoblin KralÄ± dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0È	
-€
-kurbaga_derisi_cizmeKurbaÄŸa Derisi Ã‡izmecizme (@	Px¹8€ˆš"BataklÄ±k KurbaÄŸasÄ± dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²orta
+
+kurbaga_derisi_cizmeKurbaÄŸa Derisi Ã‡izmecizme (@	Px¹8€ˆš"BataklÄ±k KurbaÄŸasÄ± dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²ortaºcizme_kurbaga
 o
 kan_emici_yuzukKan Emici YÃ¼zÃ¼kyuzuk (8`x¤?€éˆšSÃ¼lÃ¼k YÄ±ÄŸÄ±nÄ± dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0È	
-€
+•
 kertenkele_pulu_eldivenKertenkele Pulu Eldiveneldiven (@
-`xÁF€ĞˆšKertenkele Adam dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²orta
-r
-zombi_bezi_cubbeZombi Bezi CÃ¼bbezirh (2@XxN€ÄˆšÃ‡Ã¼rÃ¼k Zombi dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²orta
-€
+`xÁF€ĞˆšKertenkele Adam dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²ortaºeldiven_kertenkele
+“
 kertenkele_kilici
-Scalebitersilah (28<Hx‘V€Äˆš%Kertenkele SavaÅŸÃ§Ä±sÄ± dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²ortaògucøU
+Scalebitersilah (28<Hx‘V€Äˆš%Kertenkele SavaÅŸÃ§Ä±sÄ± dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²ortaºkilic_kertenkeleògucøU
 }
 
 cadi_asasiHexwandsilah (28?XxÄ^€ÑˆšBataklÄ±k CadÄ±sÄ± dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²ortaº	asa_yesilòzekaøZ
-s
-yilan_derisi_yelekYÄ±lan Derisi Yelekzirh (2@,Px©g€êˆšSu YÄ±lanÄ± dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²orta
 r
 trol_derisi_kemerTrol Derisi Kemerkemer 
 (@`xÀp€ˆšBataklÄ±k TrolÃ¼ dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0àè
-p
-trol_sefi_topuzuGrimmaulsilah (28BHx‰z€ÂˆšTrol Åefi dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²ortaògucød
+|
+trol_sefi_topuzuGrimmaulsilah (28BHx‰z€ÂˆšTrol Åefi dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²ortaº	gurz_trològucød
 f
 trol_disi_kolyeTrol DiÅŸi Kolyekolye (H`x‰z€ÂˆšTrol Åefi dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0Ø
-g
-sis_cubbesiSis CÃ¼bbesizirh (2@5Xx„„€!ˆšSis CadÄ±sÄ± dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²orta
 ^
 
 sis_kupesiSis KÃ¼pesikupe (@Xx„„€!ˆšSis CadÄ±sÄ± dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0Ğ
-{
-akbaba_tuyu_baslikAkbaba TÃ¼yÃ¼ BaÅŸlÄ±kkask (2@Px‰z€ÂˆšKanyon AkbabasÄ± dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²orta
 
 akrep_ignesi_hancerScorpexsilah (28GPx±€Ì#ˆšKum Akrebi dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²ortaºhancer_yesilòcevøi
+|
+
+akrep_yayiVenomarcsilah (28NPx±€Ì#ˆšKum Akrebi dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²ortaº	yay_akrepòcevøi‚yay
 w
 
 ork_kiliciGorehewsilah (28PHx™€¤&ˆšOrk SavaÅŸÃ§Ä±sÄ± dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²ortaºpalaògucøn
-o
-ork_deri_eldivenOrk Deri Eldiveneldiven (@Px¡¤€ˆ)ˆšOrk OkÃ§usu dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²orta
-x
-solucan_derisi_cizmeSolucan Derisi Ã‡izmecizme (@`xä¯€ù+ˆšKum SolucanÄ± dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²orta
-w
-ork_totem_asasi	Totemfiresilah (28YXxÙ»€ö.ˆšOrk BÃ¼yÃ¼cÃ¼sÃ¼ dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²ortaòzekaøx
+‚
+ork_deri_eldivenOrk Deri Eldiveneldiven (@Px¡¤€ˆ)ˆšOrk OkÃ§usu dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²ortaºeldiven_ork_deri
+ˆ
+solucan_derisi_cizmeSolucan Derisi Ã‡izmecizme (@`xä¯€ù+ˆšKum SolucanÄ± dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²ortaºcizme_solucan
+ƒ
+ork_totem_asasi	Totemfiresilah (28YXxÙ»€ö.ˆšOrk BÃ¼yÃ¼cÃ¼sÃ¼ dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²ortaº	asa_totemòzekaøx
 e
 harpi_tuyu_kolyeHarpi TÃ¼yÃ¼ Kolyekolye ( PXx€È€€2ˆšHarpi dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0Ø
-q
-akrep_kabugu_zirhAkrep KabuÄŸu ZÄ±rhzirh (!2@S`xÙÔ€–5ˆšDev Akrep dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²orta
+~
+akrep_kabugu_zirhAkrep KabuÄŸu ZÄ±rhzirh (!2@S`xÙÔ€–5ˆšDev Akrep dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²ortaº
+zirh_akrep
 c
 zehir_yuzuguZehir YÃ¼zÃ¼ÄŸÃ¼yuzuk (!8PxÙÔ€–5ˆšDev Akrep dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0È
-y
-savas_beyi_migferiSavaÅŸ Beyi MiÄŸferikask ("2@Hxäá€¹8ˆšOrk SavaÅŸ Beyi dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²orta
 u
 savas_beyi_kemeriSavaÅŸ Beyi Kemerikemer 
 ("@H`xäá€¹8ˆšOrk SavaÅŸ Beyi dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0à	è	
-l
-kul_postu_cizmeKÃ¼l Postu Ã‡izmecizme ("@Pxäá€¹8ˆšKÃ¼l Kurdu dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²orta
-
-semender_derisi_eldivenSemender Derisi Eldiveneldiven (#@`x¡ï€è;ˆšAteÅŸ Semenderi dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²orta
+~
+kul_postu_cizmeKÃ¼l Postu Ã‡izmecizme ("@Pxäá€¹8ˆšKÃ¼l Kurdu dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²ortaºcizme_kul_postu
+”
+semender_derisi_eldivenSemender Derisi Eldiveneldiven (#@`x¡ï€è;ˆšAteÅŸ Semenderi dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²ortaºeldiven_semender
 o
 kukurt_yuzuguKÃ¼kÃ¼rt YÃ¼zÃ¼ÄŸÃ¼yuzuk ($8Xxı€¤?ˆšKÃ¼kÃ¼rt BÃ¶ceÄŸi dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0È
 s
@@ -910,19 +689,19 @@ m
 gece_kanadi_kupeGece KanadÄ± KÃ¼pekupe (&@P	x„š€ÁFˆšKÃ¼l YarasasÄ± dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0Ğ
 ‡
 usta_cekici_topuz	Forgemaulsilah ('28gH	x‰©€¢JˆšOcak HortlaÄŸÄ± dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²ortaºcekic_safirògucø‘
-y
-semender_pulu_zirhSemender Pulu ZÄ±rhzirh ()2@h`	x©È€ŠRˆšYaÅŸlÄ± Semender dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²orta
 l
 kor_tasi_kolyeKor TaÅŸÄ± Kolyekolye ()HXx©È€ŠRˆšYaÅŸlÄ± Semender dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0Ø)
-y
-ustabasi_migferiUstabaÅŸÄ± MiÄŸferikask (*2@'H	xÄØ€‘VˆšLanetli UstabaÅŸÄ± dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²orta
 v
 ocak_muhru_yuzukOcak MÃ¼hrÃ¼ YÃ¼zÃ¼kyuzuk (*8	H`xÄØ€‘VˆšLanetli UstabaÅŸÄ± dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0È
-r
-magma_kabugu_zirhMagma KabuÄŸu ZÄ±rhzirh (*2@UX	xÄØ€‘VˆšLav Golemi dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²orta
+
+magma_kabugu_zirhMagma KabuÄŸu ZÄ±rhzirh (*2@UX	xÄØ€‘VˆšLav Golemi dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²ortaº
+zirh_magma
 „
 kara_cam_hanceriObsidrasilah (+28rP
 x‘é€¤ZˆšKara Cam Akrebi dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²ortaºhancer_kizilòcevø 
+ˆ
+kara_cam_yayiObsidarcsilah (+28}P
+x‘é€¤ZˆšKara Cam Akrebi dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²ortaºyay_kara_camòcevø ‚yay
 m
 tazi_disi_kupeTazÄ± DiÅŸi KÃ¼pekupe (,@H
 xú€Ä^ˆšCehennem TazÄ±sÄ± dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0Ğ
@@ -930,187 +709,245 @@ xú€Ä^ˆšCehennem TazÄ±sÄ± dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0Ğ
 alev_ozu_asasi
 Emberheartsilah (-28X
 xÁ‹€ğbˆšAteÅŸ Elementali dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²yuksekº	asa_kizilòzekaøª
-}
+
 kul_cadisi_sapkasiKÃ¼l CadÄ±sÄ± ÅapkasÄ±kask (.2@"X
-x¤€©gˆšKÃ¼l CadÄ±sÄ± dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²yuksek
-x
+x¤€©gˆšKÃ¼l CadÄ±sÄ± dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²yuksekºkask_kul_cadisi
+
 magma_derisi_cizmeMagma Derisi Ã‡izmecizme (/@`
-x¹¯€îkˆšMagma SolucanÄ± dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²yuksek
-s
-kara_cam_yelekKara Cam Yelekzirh (12@]PxùÔ€uˆšKara Cam MuhafÄ±z dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²yuksek
+x¹¯€îkˆšMagma SolucanÄ± dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²yuksekºcizme_magma_derisi
+ƒ
+kara_cam_yelekKara Cam Yelekzirh (12@]PxùÔ€uˆšKara Cam MuhafÄ±z dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²yuksekºzirh_kara_cam
 r
 lav_damlasi_kolyeLav DamlasÄ± Kolyekolye (1X`xùÔ€uˆšKara Cam MuhafÄ±z dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0Ø1
-`
-kor_taci	Kor TacÄ±kask (22@Xx¤è€‰zˆšKor Lordu dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²yuksek
+p
+kor_taci	Kor TacÄ±kask (22@Xx¤è€‰zˆšKor Lordu dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²yuksekºkask_kor_taci
 `
 
 kor_kemeri
 Kor Kemerikemer 
 (2@	HPx¤è€‰zˆšKor Lordu dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0àè
-v
-alev_oku_eldiveniAlev Oku Eldivenieldiven (3@Pxü€€ˆšÄ°blis OkÃ§usu dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²yuksek
+‰
+alev_oku_eldiveniAlev Oku Eldivenieldiven (3@Pxü€€ˆšÄ°blis OkÃ§usu dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²yuksekºeldiven_alev_oku
 m
 cin_atesi_yuzuguCin AteÅŸi YÃ¼zÃ¼ÄŸÃ¼yuzuk (48Xx€„„ˆšAlev Cini dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0È
 n
 kara_kanat_kolyeKara Kanat Kolyekolye (5HPxÑ¤€”‰ˆšKanatlÄ± Ä°blis dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0Ø5
 ‚
 kul_kesen_kilic	Ashreaversilah (628›HxÄ¹€±ˆšKÃ¼l Devi dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²yuksekºkilic_kizilògucøÈ
-€
-komutan_plaka_zirhiKomutan Plaka ZÄ±rhÄ±zirh (72@‹HxéÎ€Ú“ˆšÄ°blis KomutanÄ± dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²yuksek
-p
-alev_cubbesiAlev CÃ¼bbesizirh (72@SXxéÎ€Ú“ˆšÄ°blis KomutanÄ± dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²yuksek
+
+komutan_plaka_zirhiKomutan Plaka ZÄ±rhÄ±zirh (72@‹HxéÎ€Ú“ˆšÄ°blis KomutanÄ± dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²yuksekºzirh_komutan
+|
+alev_cubbesiAlev CÃ¼bbesizirh (72@SXxéÎ€Ú“ˆšÄ°blis KomutanÄ± dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²yuksekº	zirh_alev
 |
 magma_topuzuMagmorsilah (828”XxÀä€™ˆšLav Devi dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²yuksekºtopuz_kizilòzekaøÈ
 c
 lav_tasi_kupeLav TaÅŸÄ± KÃ¼pekupe (8@`xÀä€™ˆšLav Devi dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0Ğ
+
+yavru_pulu_eldivenYavru Pulu Eldiveneldiven (7@`xéÎ€Ú“ˆšEjder Yavrusu dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²yuksekºeldiven_yavru_pulu
 x
-yavru_pulu_eldivenYavru Pulu Eldiveneldiven (7@`xéÎ€Ú“ˆšEjder Yavrusu dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²yuksek
-m
-kor_migferiKor MiÄŸferikask (82@4HxÀä€™ˆšKor ÅÃ¶valyesi dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²yuksek
-t
-ruh_atesi_asasiSoulpyresilah (928¤XxÉú€ÒˆšRuh Yakan dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²yuksekòzekaøÈ
-x
-alev_tuyu_baslikAlev TÃ¼yÃ¼ BaÅŸlÄ±kkask (:2@(Px„‘€¡¤ˆšAlev KartalÄ± dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²yuksek
+kor_migferiKor MiÄŸferikask (82@4HxÀä€™ˆšKor ÅÃ¶valyesi dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²yuksekºkask_kor
+„
+ruh_atesi_asasiSoulpyresilah (928¤XxÉú€ÒˆšRuh Yakan dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²yuksekºasa_ruh_atesiòzekaøÈ
+‰
+alev_tuyu_baslikAlev TÃ¼yÃ¼ BaÅŸlÄ±kkask (:2@(Px„‘€¡¤ˆšAlev KartalÄ± dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²yuksekºkask_alev_tuyu
 i
 volkan_kemeriVolkan Kemerikemer 
 (:@H	`	x„‘€¡¤ˆšVolkan Devi dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0àè
-p
-general_yelegiGeneral YeleÄŸizirh (<2@rPx¿€ä¯ˆšKor Generali dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²yuksek
 k
 kor_kalbi_kolyeKor Kalbi Kolyekolye (<H	P	X	x¿€ä¯ˆšKor Generali dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0Ø;
-{
-kor_isigi_topuzuCinderlightsilah (<28ŸXx¿€ä¯ˆšKor BekÃ§isi dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²yuksekòzekaøÈ
+
+kor_isigi_topuzuCinderlightsilah (<28ŸXx¿€ä¯ˆšKor BekÃ§isi dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0²yuksekºtopuz_kor_isigiòzekaøÈ
 q
 kadim_kor_yuzuguKadim Kor YÃ¼zÃ¼ÄŸÃ¼yuzuk (<8H	X	x¿€ä¯ˆšKor BekÃ§isi dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0È
 k
 iblis_boynuzu_kupeÄ°blis Boynuzu KÃ¼pekupe (2@HPx¤è€‰zˆšÄ°blis dÃ¼ÅŸÃ¼rÃ¼r.¢#4a7ad0Ğ
-
-kahraman_alp_kemeriKahraman ÅÃ¶valye Kemerikemer 
-(&2@H`x Ã€èpš)Unique Kahraman seti. Bosslardan dÃ¼ÅŸer.¢#d4a017¨à
+“
+kahraman_alp_kemeriTitan ÅÃ¶valye Kemerikemer 
+(&2@H`x Ã€èpš&Unique Titan seti. Bosslardan dÃ¼ÅŸer.¢#b8864b¨à
 è
-
-‹
-kahraman_alp_kupesiKahraman ÅÃ¶valye KÃ¼pesikupe (&2@
+Škahraman
+
+kahraman_alp_kupesiTitan ÅÃ¶valye KÃ¼pesikupe (&2@
 H
 `
-x Ã€èpš)Unique Kahraman seti. Bosslardan dÃ¼ÅŸer.¢#d4a017¨Ğ
-
-kahraman_alp_yuzuguKahraman ÅÃ¶valye YÃ¼zÃ¼ÄŸÃ¼yuzuk (*28Hx §€è‰š)Unique Kahraman seti. Bosslardan dÃ¼ÅŸer.¢#d4a017¨È
-•
-kahraman_alp_gerdanligi Kahraman ÅÃ¶valye GerdanlÄ±ÄŸÄ±kolye (*2H`	x §€è‰š)Unique Kahraman seti. Bosslardan dÃ¼ÅŸer.¢#d4a017¨Ø'
-
-kahraman_alp_silahiTitan Bladesilah (.28Hx •€¨¥š)Unique Kahraman seti. Bosslardan dÃ¼ÅŸer.¢#d4a017¨²yuksekògucøª
-
-kahraman_alp_zirhiKahraman ÅÃ¶valye ZÄ±rhÄ±zirh (.2@S`x •€¨¥š)Unique Kahraman seti. Bosslardan dÃ¼ÅŸer.¢#d4a017¨²yuksek
+x Ã€èpš&Unique Titan seti. Bosslardan dÃ¼ÅŸer.¢#b8864b¨ĞŠkahraman
 “
-kahraman_akinci_kemeriKahraman SuikastÃ§Ä± Kemerikemer 
-(&2@P`x Ã€èpš)Unique Kahraman seti. Bosslardan dÃ¼ÅŸer.¢#d4a017¨à
+kahraman_alp_yuzuguTitan ÅÃ¶valye YÃ¼zÃ¼ÄŸÃ¼yuzuk (*28Hx §€è‰š&Unique Titan seti. Bosslardan dÃ¼ÅŸer.¢#b8864b¨ÈŠkahraman
+š
+kahraman_alp_gerdanligiTitan ÅÃ¶valye GerdanlÄ±ÄŸÄ±kolye (*2H`	x §€è‰š&Unique Titan seti. Bosslardan dÃ¼ÅŸer.¢#b8864b¨Ø'Škahraman
+£
+kahraman_alp_silahiTitan Bladesilah (.28Hx •€¨¥š&Unique Titan seti. Bosslardan dÃ¼ÅŸer.¢#b8864b¨²yuksekºkilic_titanògucøªŠkahraman
+¡
+kahraman_alp_zirhiTitan ÅÃ¶valye ZÄ±rhÄ±zirh (.2@u`x •€¨¥š&Unique Titan seti. Bosslardan dÃ¼ÅŸer.¢#b8864b¨²yuksekº
+zirh_titanŠkahraman
+£
+kahraman_alp_migferiTitan ÅÃ¶valye MiÄŸferikask (.2@*`xĞÊ€ÔRš&Unique Titan seti. Bosslardan dÃ¼ÅŸer.¢#b8864b¨²yuksekº
+kask_titanŠkahraman
+ª
+kahraman_alp_eldiveniTitan ÅÃ¶valye Eldivenieldiven (.2@ `xÀˆ€Bš&Unique Titan seti. Bosslardan dÃ¼ÅŸer.¢#b8864b¨²yuksekºeldiven_titanŠkahraman
+¥
+kahraman_alp_cizmesiTitan ÅÃ¶valye Ã‡izmesicizme (.2@ `xÀˆ€Bš&Unique Titan seti. Bosslardan dÃ¼ÅŸer.¢#b8864b¨²yuksekºcizme_titanŠkahraman
+˜
+kahraman_akinci_kemeriTitan SuikastÃ§Ä± Kemerikemer 
+(&2@P`x Ã€èpš&Unique Titan seti. Bosslardan dÃ¼ÅŸer.¢#b8864b¨à
 è
-
-
-kahraman_akinci_kupesiKahraman SuikastÃ§Ä± KÃ¼pesikupe (&2@
+Škahraman
+•
+kahraman_akinci_kupesiTitan SuikastÃ§Ä± KÃ¼pesikupe (&2@
 P
 `
-x Ã€èpš)Unique Kahraman seti. Bosslardan dÃ¼ÅŸer.¢#d4a017¨Ğ
-“
-kahraman_akinci_yuzuguKahraman SuikastÃ§Ä± YÃ¼zÃ¼ÄŸÃ¼yuzuk (*28Px §€è‰š)Unique Kahraman seti. Bosslardan dÃ¼ÅŸer.¢#d4a017¨È
-š
-kahraman_akinci_gerdanligi"Kahraman SuikastÃ§Ä± GerdanlÄ±ÄŸÄ±kolye (*2P`	x §€è‰š)Unique Kahraman seti. Bosslardan dÃ¼ÅŸer.¢#d4a017¨Ø'
-
+x Ã€èpš&Unique Titan seti. Bosslardan dÃ¼ÅŸer.¢#b8864b¨ĞŠkahraman
+˜
+kahraman_akinci_yuzuguTitan SuikastÃ§Ä± YÃ¼zÃ¼ÄŸÃ¼yuzuk (*28Px §€è‰š&Unique Titan seti. Bosslardan dÃ¼ÅŸer.¢#b8864b¨ÈŠkahraman
+Ÿ
+kahraman_akinci_gerdanligiTitan SuikastÃ§Ä± GerdanlÄ±ÄŸÄ±kolye (*2P`	x §€è‰š&Unique Titan seti. Bosslardan dÃ¼ÅŸer.¢#b8864b¨Ø'Škahraman
+¦
 kahraman_akinci_silahi
-Titan Fangsilah (.28„Px •€¨¥š)Unique Kahraman seti. Bosslardan dÃ¼ÅŸer.¢#d4a017¨²yuksekòcevøª
-”
-kahraman_akinci_zirhiKahraman SuikastÃ§Ä± YeleÄŸizirh (.2@?Px •€¨¥š)Unique Kahraman seti. Bosslardan dÃ¼ÅŸer.¢#d4a017¨²yuksek
-
-kahraman_kam_kemeriKahraman Arkan KuÅŸaÄŸÄ±kemer 
-(&2@X`x Ã€èpš)Unique Kahraman seti. Bosslardan dÃ¼ÅŸer.¢#d4a017¨à
-è
-
-‡
-kahraman_kam_kupesiKahraman Arkan KÃ¼pesikupe (&2@
-X
-`
-x Ã€èpš)Unique Kahraman seti. Bosslardan dÃ¼ÅŸer.¢#d4a017¨Ğ
-Š
-kahraman_kam_yuzuguKahraman Arkan YÃ¼zÃ¼ÄŸÃ¼yuzuk (*28Xx §€è‰š)Unique Kahraman seti. Bosslardan dÃ¼ÅŸer.¢#d4a017¨È
-‘
-kahraman_kam_gerdanligiKahraman Arkan GerdanlÄ±ÄŸÄ±kolye (*2X`	x §€è‰š)Unique Kahraman seti. Bosslardan dÃ¼ÅŸer.¢#d4a017¨Ø'
-
-kahraman_kam_silahiTitan Staffsilah (.28Xx •€¨¥š)Unique Kahraman seti. Bosslardan dÃ¼ÅŸer.¢#d4a017¨²yuksekòzekaøª
-Œ
-kahraman_kam_zirhiKahraman Arkan CÃ¼bbesizirh (.2@4Xx •€¨¥š)Unique Kahraman seti. Bosslardan dÃ¼ÅŸer.¢#d4a017¨²yuksek
-
-kahraman_otaci_kemeriKahraman Rahip KuÅŸaÄŸÄ±kemer 
-(&2@X`x Ã€èpš)Unique Kahraman seti. Bosslardan dÃ¼ÅŸer.¢#d4a017¨à
-è
-
-‰
-kahraman_otaci_kupesiKahraman Rahip KÃ¼pesikupe (&2@
-X
-`
-x Ã€èpš)Unique Kahraman seti. Bosslardan dÃ¼ÅŸer.¢#d4a017¨Ğ
-Œ
-kahraman_otaci_yuzuguKahraman Rahip YÃ¼zÃ¼ÄŸÃ¼yuzuk (*28Xx §€è‰š)Unique Kahraman seti. Bosslardan dÃ¼ÅŸer.¢#d4a017¨È
-“
-kahraman_otaci_gerdanligiKahraman Rahip GerdanlÄ±ÄŸÄ±kolye (*2X`	x §€è‰š)Unique Kahraman seti. Bosslardan dÃ¼ÅŸer.¢#d4a017¨Ø'
+Titan Fangsilah (.28„Px •€¨¥š&Unique Titan seti. Bosslardan dÃ¼ÅŸer.¢#b8864b¨²yuksekºhancer_titanòcevøªŠkahraman
+¦
+kahraman_akinci_yayi	Titan Bowsilah (.28‘Px •€¨¥š&Unique Titan seti. Bosslardan dÃ¼ÅŸer.¢#b8864b¨²yuksekº	yay_titanòcevøª‚yayŠkahraman
+¦
+kahraman_akinci_zirhiTitan SuikastÃ§Ä± YeleÄŸizirh (.2@WPx •€¨¥š&Unique Titan seti. Bosslardan dÃ¼ÅŸer.¢#b8864b¨²yuksekº
+zirh_titanŠkahraman
+«
+kahraman_akinci_basligiTitan SuikastÃ§Ä± BaÅŸlÄ±ÄŸÄ±kask (.2@ PxĞÊ€ÔRš&Unique Titan seti. Bosslardan dÃ¼ÅŸer.¢#b8864b¨²yuksekº
+kask_titanŠkahraman
+¯
+kahraman_akinci_eldiveniTitan SuikastÃ§Ä± Eldivenieldiven (.2@PxÀˆ€Bš&Unique Titan seti. Bosslardan dÃ¼ÅŸer.¢#b8864b¨²yuksekºeldiven_titanŠkahraman
+ª
+kahraman_akinci_cizmesiTitan SuikastÃ§Ä± Ã‡izmesicizme (.2@PxÀˆ€Bš&Unique Titan seti. Bosslardan dÃ¼ÅŸer.¢#b8864b¨²yuksekºcizme_titanŠkahraman
 ’
-kahraman_otaci_silahiTitan Sceptersilah (.28„Xx •€¨¥š)Unique Kahraman seti. Bosslardan dÃ¼ÅŸer.¢#d4a017¨²yuksekòzekaøª
-
-kahraman_otaci_zirhiKahraman Rahip CÃ¼bbesizirh (.2@7X`x •€¨¥š)Unique Kahraman seti. Bosslardan dÃ¼ÅŸer.¢#d4a017¨²yuksek
-‰
-efsane_alp_kemeriEfsane ÅÃ¶valye Kemerikemer 
-(22@H`x €¨Ãš'Unique Efsane seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨àè
-†
-efsane_alp_kupesiEfsane ÅÃ¶valye KÃ¼pesikupe (22@H`x €¨Ãš'Unique Efsane seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨Ğ
-ˆ
-efsane_alp_yuzuguEfsane ÅÃ¶valye YÃ¼zÃ¼ÄŸÃ¼yuzuk (728Hx¨±€ªìš'Unique Efsane seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨È
+kahraman_kam_kemeriTitan Arkan KuÅŸaÄŸÄ±kemer 
+(&2@X`x Ã€èpš&Unique Titan seti. Bosslardan dÃ¼ÅŸer.¢#b8864b¨à
+è
+Škahraman
+Œ
+kahraman_kam_kupesiTitan Arkan KÃ¼pesikupe (&2@
+X
+`
+x Ã€èpš&Unique Titan seti. Bosslardan dÃ¼ÅŸer.¢#b8864b¨ĞŠkahraman
 
-efsane_alp_gerdanligiEfsane ÅÃ¶valye GerdanlÄ±ÄŸÄ±kolye (72H`x¨±€ªìš'Unique Efsane seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨Ø2
-
-efsane_alp_silahiDragonlord Bladesilah (<28»Hx€å€ ™š'Unique Efsane seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨²yuksekògucøÈ
-‰
-efsane_alp_zirhiEfsane ÅÃ¶valye ZÄ±rhÄ±zirh (<2@l`x€å€ ™š'Unique Efsane seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨²yuksek
-
-efsane_akinci_kemeriEfsane SuikastÃ§Ä± Kemerikemer 
-(22@P`x €¨Ãš'Unique Efsane seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨àè
-‹
-efsane_akinci_kupesiEfsane SuikastÃ§Ä± KÃ¼pesikupe (22@P`x €¨Ãš'Unique Efsane seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨Ğ
-
-efsane_akinci_yuzuguEfsane SuikastÃ§Ä± YÃ¼zÃ¼ÄŸÃ¼yuzuk (728Px¨±€ªìš'Unique Efsane seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨È
+kahraman_kam_yuzuguTitan Arkan YÃ¼zÃ¼ÄŸÃ¼yuzuk (*28Xx §€è‰š&Unique Titan seti. Bosslardan dÃ¼ÅŸer.¢#b8864b¨ÈŠkahraman
+–
+kahraman_kam_gerdanligiTitan Arkan GerdanlÄ±ÄŸÄ±kolye (*2X`	x §€è‰š&Unique Titan seti. Bosslardan dÃ¼ÅŸer.¢#b8864b¨Ø'Škahraman
+¢
+kahraman_kam_silahiTitan Staffsilah (.28Xx •€¨¥š&Unique Titan seti. Bosslardan dÃ¼ÅŸer.¢#b8864b¨²yuksekº	asa_titanòzekaøªŠkahraman
+
+kahraman_kam_zirhiTitan Arkan CÃ¼bbesizirh (.2@EXx •€¨¥š&Unique Titan seti. Bosslardan dÃ¼ÅŸer.¢#b8864b¨²yuksekº
+zirh_titanŠkahraman
+ 
+kahraman_kam_sapkasiTitan Arkan ÅapkasÄ±kask (.2@XxĞÊ€ÔRš&Unique Titan seti. Bosslardan dÃ¼ÅŸer.¢#b8864b¨²yuksekº
+kask_titanŠkahraman
+¦
+kahraman_kam_eldiveniTitan Arkan Eldivenieldiven (.2@XxÀˆ€Bš&Unique Titan seti. Bosslardan dÃ¼ÅŸer.¢#b8864b¨²yuksekºeldiven_titanŠkahraman
+¡
+kahraman_kam_cizmesiTitan Arkan Ã‡izmesicizme (.2@XxÀˆ€Bš&Unique Titan seti. Bosslardan dÃ¼ÅŸer.¢#b8864b¨²yuksekºcizme_titanŠkahraman
 ”
-efsane_akinci_gerdanligi Efsane SuikastÃ§Ä± GerdanlÄ±ÄŸÄ±kolye (72P`x¨±€ªìš'Unique Efsane seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨Ø2
-
-efsane_akinci_silahiDragonlord Fangsilah (<28­Px€å€ ™š'Unique Efsane seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨²yuksekº
-hancer_koròcevøÈ
+kahraman_otaci_kemeriTitan Rahip KuÅŸaÄŸÄ±kemer 
+(&2@X`x Ã€èpš&Unique Titan seti. Bosslardan dÃ¼ÅŸer.¢#b8864b¨à
+è
+Škahraman
 
-efsane_akinci_zirhiEfsane SuikastÃ§Ä± YeleÄŸizirh (<2@RPx€å€ ™š'Unique Efsane seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨²yuksek
-ˆ
-efsane_kam_kemeriEfsane Arkan KuÅŸaÄŸÄ±kemer 
-(22@X`x €¨Ãš'Unique Efsane seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨àè
-‚
-efsane_kam_kupesiEfsane Arkan KÃ¼pesikupe (22@X`x €¨Ãš'Unique Efsane seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨Ğ
-„
-efsane_kam_yuzuguEfsane Arkan YÃ¼zÃ¼ÄŸÃ¼yuzuk (728Xx¨±€ªìš'Unique Efsane seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨È
-‹
-efsane_kam_gerdanligiEfsane Arkan GerdanlÄ±ÄŸÄ±kolye (72X`x¨±€ªìš'Unique Efsane seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨Ø2
-
-efsane_kam_silahiDragonlord Staffsilah (<28»Xx€å€ ™š'Unique Efsane seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨²yuksekòzekaøÈ
-†
-efsane_kam_zirhiEfsane Arkan CÃ¼bbesizirh (<2@CXx€å€ ™š'Unique Efsane seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨²yuksek
-Š
-efsane_otaci_kemeriEfsane Rahip KuÅŸaÄŸÄ±kemer 
-(22@X`x €¨Ãš'Unique Efsane seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨àè
-„
-efsane_otaci_kupesiEfsane Rahip KÃ¼pesikupe (22@X`x €¨Ãš'Unique Efsane seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨Ğ
-†
-efsane_otaci_yuzuguEfsane Rahip YÃ¼zÃ¼ÄŸÃ¼yuzuk (728Xx¨±€ªìš'Unique Efsane seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨È
-
-efsane_otaci_gerdanligiEfsane Rahip GerdanlÄ±ÄŸÄ±kolye (72X`x¨±€ªìš'Unique Efsane seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨Ø2
+kahraman_otaci_kupesiTitan Rahip KÃ¼pesikupe (&2@
+X
+`
+x Ã€èpš&Unique Titan seti. Bosslardan dÃ¼ÅŸer.¢#b8864b¨ĞŠkahraman
+‘
+kahraman_otaci_yuzuguTitan Rahip YÃ¼zÃ¼ÄŸÃ¼yuzuk (*28Xx §€è‰š&Unique Titan seti. Bosslardan dÃ¼ÅŸer.¢#b8864b¨ÈŠkahraman
+˜
+kahraman_otaci_gerdanligiTitan Rahip GerdanlÄ±ÄŸÄ±kolye (*2X`	x §€è‰š&Unique Titan seti. Bosslardan dÃ¼ÅŸer.¢#b8864b¨Ø'Škahraman
+¨
+kahraman_otaci_silahiTitan Sceptersilah (.28„Xx •€¨¥š&Unique Titan seti. Bosslardan dÃ¼ÅŸer.¢#b8864b¨²yuksekºtopuz_titanòzekaøªŠkahraman
+¢
+kahraman_otaci_zirhiTitan Rahip CÃ¼bbesizirh (.2@\X`x •€¨¥š&Unique Titan seti. Bosslardan dÃ¼ÅŸer.¢#b8864b¨²yuksekº
+zirh_titanŠkahraman
+¦
+kahraman_otaci_basligiTitan Rahip BaÅŸlÄ±ÄŸÄ±kask (.2@"X`xĞÊ€ÔRš&Unique Titan seti. Bosslardan dÃ¼ÅŸer.¢#b8864b¨²yuksekº
+kask_titanŠkahraman
+ª
+kahraman_otaci_eldiveniTitan Rahip Eldivenieldiven (.2@X`xÀˆ€Bš&Unique Titan seti. Bosslardan dÃ¼ÅŸer.¢#b8864b¨²yuksekºeldiven_titanŠkahraman
+¥
+kahraman_otaci_cizmesiTitan Rahip Ã‡izmesicizme (.2@X`xÀˆ€Bš&Unique Titan seti. Bosslardan dÃ¼ÅŸer.¢#b8864b¨²yuksekºcizme_titanŠkahraman
+š
+efsane_alp_kemeriDragonlord ÅÃ¶valye Kemerikemer 
+(22@H`x €¨Ãš+Unique Dragonlord seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨àèŠefsane
+—
+efsane_alp_kupesiDragonlord ÅÃ¶valye KÃ¼pesikupe (22@H`x €¨Ãš+Unique Dragonlord seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨ĞŠefsane
+™
+efsane_alp_yuzuguDragonlord ÅÃ¶valye YÃ¼zÃ¼ÄŸÃ¼yuzuk (728Hx¨±€ªìš+Unique Dragonlord seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨ÈŠefsane
+ 
+efsane_alp_gerdanligi"Dragonlord ÅÃ¶valye GerdanlÄ±ÄŸÄ±kolye (72H`x¨±€ªìš+Unique Dragonlord seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨Ø2Šefsane
+®
+efsane_alp_silahiDragonlord Bladesilah (<28»Hx€å€ ™š+Unique Dragonlord seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨²yuksekºkilic_dragonlordògucøÈŠefsane
+­
+efsane_alp_zirhiDragonlord ÅÃ¶valye ZÄ±rhÄ±zirh (<2@‘`x€å€ ™š+Unique Dragonlord seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨²yuksekºzirh_dragonlordŠefsane
+¯
+efsane_alp_migferiDragonlord ÅÃ¶valye MiÄŸferikask (<2@5`xÀ²€ĞŒš+Unique Dragonlord seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨²yuksekºkask_dragonlordŠefsane
+µ
+efsane_alp_eldiveniDragonlord ÅÃ¶valye Eldivenieldiven (<2@(`x€Â€Àpš+Unique Dragonlord seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨²yuksekºeldiven_dragonlordŠefsane
+°
+efsane_alp_cizmesiDragonlord ÅÃ¶valye Ã‡izmesicizme (<2@(`x€Â€Àpš+Unique Dragonlord seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨²yuksekºcizme_dragonlordŠefsane
+Ÿ
+efsane_akinci_kemeriDragonlord SuikastÃ§Ä± Kemerikemer 
+(22@P`x €¨Ãš+Unique Dragonlord seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨àèŠefsane
+œ
+efsane_akinci_kupesiDragonlord SuikastÃ§Ä± KÃ¼pesikupe (22@P`x €¨Ãš+Unique Dragonlord seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨ĞŠefsane
+
+efsane_akinci_yuzugu!Dragonlord SuikastÃ§Ä± YÃ¼zÃ¼ÄŸÃ¼yuzuk (728Px¨±€ªìš+Unique Dragonlord seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨ÈŠefsane
+¥
+efsane_akinci_gerdanligi$Dragonlord SuikastÃ§Ä± GerdanlÄ±ÄŸÄ±kolye (72P`x¨±€ªìš+Unique Dragonlord seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨Ø2Šefsane
+ª
+efsane_akinci_silahiDragonlord Fangsilah (<28­Px€å€ ™š+Unique Dragonlord seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨²yuksekº
+hancer_koròcevøÈŠefsane
+±
+efsane_akinci_yayiDragonlord Bowsilah (<28¾Px€å€ ™š+Unique Dragonlord seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨²yuksekºyay_dragonlordòcevøÈ‚yayŠefsane
+±
+efsane_akinci_zirhiDragonlord SuikastÃ§Ä± YeleÄŸizirh (<2@mPx€å€ ™š+Unique Dragonlord seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨²yuksekºzirh_dragonlordŠefsane
+·
+efsane_akinci_basligi"Dragonlord SuikastÃ§Ä± BaÅŸlÄ±ÄŸÄ±kask (<2@(PxÀ²€ĞŒš+Unique Dragonlord seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨²yuksekºkask_dragonlordŠefsane
+º
+efsane_akinci_eldiveniDragonlord SuikastÃ§Ä± Eldivenieldiven (<2@Px€Â€Àpš+Unique Dragonlord seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨²yuksekºeldiven_dragonlordŠefsane
+µ
+efsane_akinci_cizmesiDragonlord SuikastÃ§Ä± Ã‡izmesicizme (<2@Px€Â€Àpš+Unique Dragonlord seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨²yuksekºcizme_dragonlordŠefsane
+™
+efsane_kam_kemeriDragonlord Arkan KuÅŸaÄŸÄ±kemer 
+(22@X`x €¨Ãš+Unique Dragonlord seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨àèŠefsane
 “
-efsane_otaci_silahiDragonlord Sceptersilah (<28­Xx€å€ ™š'Unique Efsane seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨²yuksekòzekaøÈ
-Š
-efsane_otaci_zirhiEfsane Rahip CÃ¼bbesizirh (<2@HX`
-x€å€ ™š'Unique Efsane seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨²yuksek
+efsane_kam_kupesiDragonlord Arkan KÃ¼pesikupe (22@X`x €¨Ãš+Unique Dragonlord seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨ĞŠefsane
+•
+efsane_kam_yuzuguDragonlord Arkan YÃ¼zÃ¼ÄŸÃ¼yuzuk (728Xx¨±€ªìš+Unique Dragonlord seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨ÈŠefsane
+œ
+efsane_kam_gerdanligiDragonlord Arkan GerdanlÄ±ÄŸÄ±kolye (72X`x¨±€ªìš+Unique Dragonlord seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨Ø2Šefsane
+­
+efsane_kam_silahiDragonlord Staffsilah (<28»Xx€å€ ™š+Unique Dragonlord seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨²yuksekºasa_dragonlordòzekaøÈŠefsane
+©
+efsane_kam_zirhiDragonlord Arkan CÃ¼bbesizirh (<2@WXx€å€ ™š+Unique Dragonlord seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨²yuksekºzirh_dragonlordŠefsane
+¬
+efsane_kam_sapkasiDragonlord Arkan ÅapkasÄ±kask (<2@ XxÀ²€ĞŒš+Unique Dragonlord seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨²yuksekºkask_dragonlordŠefsane
+±
+efsane_kam_eldiveniDragonlord Arkan Eldivenieldiven (<2@Xx€Â€Àpš+Unique Dragonlord seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨²yuksekºeldiven_dragonlordŠefsane
+¬
+efsane_kam_cizmesiDragonlord Arkan Ã‡izmesicizme (<2@Xx€Â€Àpš+Unique Dragonlord seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨²yuksekºcizme_dragonlordŠefsane
+›
+efsane_otaci_kemeriDragonlord Rahip KuÅŸaÄŸÄ±kemer 
+(22@X`x €¨Ãš+Unique Dragonlord seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨àèŠefsane
+•
+efsane_otaci_kupesiDragonlord Rahip KÃ¼pesikupe (22@X`x €¨Ãš+Unique Dragonlord seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨ĞŠefsane
+—
+efsane_otaci_yuzuguDragonlord Rahip YÃ¼zÃ¼ÄŸÃ¼yuzuk (728Xx¨±€ªìš+Unique Dragonlord seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨ÈŠefsane
+
+efsane_otaci_gerdanligiDragonlord Rahip GerdanlÄ±ÄŸÄ±kolye (72X`x¨±€ªìš+Unique Dragonlord seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨Ø2Šefsane
+³
+efsane_otaci_silahiDragonlord Sceptersilah (<28­Xx€å€ ™š+Unique Dragonlord seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨²yuksekºtopuz_dragonlordòzekaøÈŠefsane
+­
+efsane_otaci_zirhiDragonlord Rahip CÃ¼bbesizirh (<2@uX`
+x€å€ ™š+Unique Dragonlord seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨²yuksekºzirh_dragonlordŠefsane
+²
+efsane_otaci_basligiDragonlord Rahip BaÅŸlÄ±ÄŸÄ±kask (<2@*X`xÀ²€ĞŒš+Unique Dragonlord seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨²yuksekºkask_dragonlordŠefsane
+µ
+efsane_otaci_eldiveniDragonlord Rahip Eldivenieldiven (<2@ X`x€Â€Àpš+Unique Dragonlord seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨²yuksekºeldiven_dragonlordŠefsane
+°
+efsane_otaci_cizmesiDragonlord Rahip Ã‡izmesicizme (<2@ X`x€Â€Àpš+Unique Dragonlord seti. Bosslardan dÃ¼ÅŸer.¢#ff5a1a¨²yuksekºcizme_dragonlordŠefsane
 r
 
 bronz_kutu
@@ -1140,119 +977,137 @@ altin_kutuAltÄ±n Kutukutu(dšEHazinedar'da aÃ§: bol Gold ve Ã§ok kÃ¼Ã§Ã¼k
 altin_kartal_kolyesiAltÄ±n Kartal Kolyesikolye (@HPX`x°ê€Ì:šSadece AltÄ±n Kutu'dan Ã§Ä±kar.¢#ffcc33¨Ø
 x
 simurg_tuyu_kupesiSimurg TÃ¼yÃ¼ KÃ¼pesikupe (@X`x°ê€Ì:šSadece AltÄ±n Kutu'dan Ã§Ä±kar.¢#ff7a3c¨Ğ
-—
-safir_kilicSapphire Edgesilah (28,Hxğ.€Üš+Sadece GÃ¼mÃ¼ÅŸ ve AltÄ±n Kutu'dan Ã§Ä±kar.¢#3a8dff¨²ortaº
-ozel_kilicÂkutuògucøA
-Œ
-yakut_ejder_kilici
-Ruby Drakesilah (28;H`xà]€¸šSadece bosslardan dÃ¼ÅŸer.¢#e8202a¨²ortaº
-ozel_kilicÂbossògucøP
-
-gul_dikeni_kilici	Rosethornsilah (28GH`x œ€ˆ'šSadece AltÄ±n Kutu'dan Ã§Ä±kar.¢#ff5ab4¨²ortaº
-ozel_kilicÂkutuògucød
-’
-bordo_firtina_kiliciCrimson Stormsilah (28XH`x€ú€À>šSadece bosslardan dÃ¼ÅŸer.¢#6a0820¨²ortaº
-ozel_kilicÂbossògucøs
-
-zumrut_dis_hancerEmerald Fangsilah (28'Pxğ.€Üš+Sadece GÃ¼mÃ¼ÅŸ ve AltÄ±n Kutu'dan Ã§Ä±kar.¢#2ed06a¨²ortaºozel_hancerÂkutuòcevøA
-‹
-gece_gulu_hanceri	Nightrosesilah (286HPxà]€¸šSadece bosslardan dÃ¼ÅŸer.¢#ff5ab4¨²ortaºozel_hancerÂbossòcevøP
-
-buz_kesen_hancer	Frostbitesilah (28CHPx œ€ˆ'šSadece AltÄ±n Kutu'dan Ã§Ä±kar.¢#3a8dff¨²ortaºozel_hancerÂkutuòcevød
+˜
+safir_kilicSapphire Edgesilah (28,Hxğ.€Üš+Sadece GÃ¼mÃ¼ÅŸ ve AltÄ±n Kutu'dan Ã§Ä±kar.¢#3a8dff¨²ortaºkilic_safirÂkutuògucøA
 
-kan_pencesi_hancer	Bloodclawsilah (28QHPx€ú€À>šSadece bosslardan dÃ¼ÅŸer.¢#6a0820¨²ortaºozel_hancerÂbossòcevøs
-œ
-gul_kristali_asasiRose Crystalsilah (28,Xxğ.€Üš+Sadece GÃ¼mÃ¼ÅŸ ve AltÄ±n Kutu'dan Ã§Ä±kar.¢#ff5ab4¨²ortaºozel_asaÂkutuòzekaøA
-
-buzul_asasiGlaciussilah (28;X`xà]€¸šSadece bosslardan dÃ¼ÅŸer.¢#3a8dff¨²ortaºozel_asaÂbossòzekaøP
-Š
-
-alev_asasiFlamecallersilah (28GX`x œ€ˆ'šSadece AltÄ±n Kutu'dan Ã§Ä±kar.¢#e8202a¨²ortaºozel_asaÂkutuòzekaød
+yakut_ejder_kilici
+Ruby Drakesilah (28;H`xà]€¸šSadece bosslardan dÃ¼ÅŸer.¢#e8202a¨²ortaºkilic_yakutÂbossògucøP
 
-zumrut_yildiz_asasiEmerald Starsilah (28XX`x€ú€À>šSadece bosslardan dÃ¼ÅŸer.¢#2ed06a¨²ortaºozel_asaÂbossòzekaøs
-–
-yaprak_topuzuVerdantsilah (28'X`xğ.€Üš+Sadece GÃ¼mÃ¼ÅŸ ve AltÄ±n Kutu'dan Ã§Ä±kar.¢#2ed06a¨²ortaº
-ozel_topuzÂkutuòzekaøA
-Š
-gul_isigi_topuzu	Roselightsilah (286X`xà]€¸šSadece bosslardan dÃ¼ÅŸer.¢#ff5ab4¨²ortaº
-ozel_topuzÂbossòzekaøP
+gul_dikeni_kilici	Rosethornsilah (28GH`x œ€ˆ'šSadece AltÄ±n Kutu'dan Ã§Ä±kar.¢#ff5ab4¨²ortaº	kilic_gulÂkutuògucød
+•
+bordo_firtina_kiliciCrimson Stormsilah (28XH`x€ú€À>šSadece bosslardan dÃ¼ÅŸer.¢#6a0820¨²ortaºkilic_firtinaÂbossògucøs
+Ÿ
+zumrut_dis_hancerEmerald Fangsilah (28'Pxğ.€Üš+Sadece GÃ¼mÃ¼ÅŸ ve AltÄ±n Kutu'dan Ã§Ä±kar.¢#2ed06a¨²ortaºhancer_zumrutÂkutuòcevøA
+
+gece_gulu_hanceri	Nightrosesilah (286HPxà]€¸šSadece bosslardan dÃ¼ÅŸer.¢#ff5ab4¨²ortaºhancer_gece_guluÂbossòcevøP
+•
+buz_kesen_hancer	Frostbitesilah (28CHPx œ€ˆ'šSadece AltÄ±n Kutu'dan Ã§Ä±kar.¢#3a8dff¨²ortaºhancer_buz_kesenÂkutuòcevød
+Œ
+kan_pencesi_hancer	Bloodclawsilah (28QHPx€ú€À>šSadece bosslardan dÃ¼ÅŸer.¢#6a0820¨²ortaº
+hancer_kanÂbossòcevøs
+›
+gul_kristali_asasiRose Crystalsilah (28,Xxğ.€Üš+Sadece GÃ¼mÃ¼ÅŸ ve AltÄ±n Kutu'dan Ã§Ä±kar.¢#ff5ab4¨²ortaºasa_gulÂkutuòzekaøA
+‚
+buzul_asasiGlaciussilah (28;X`xà]€¸šSadece bosslardan dÃ¼ÅŸer.¢#3a8dff¨²ortaº	asa_buzulÂbossòzekaøP
 Š
 
-gok_topuzu	Skyhammersilah (28CX`x œ€ˆ'šSadece AltÄ±n Kutu'dan Ã§Ä±kar.¢#3a8dff¨²ortaº
-ozel_topuzÂkutuòzekaød
+alev_asasiFlamecallersilah (28GX`x œ€ˆ'šSadece AltÄ±n Kutu'dan Ã§Ä±kar.¢#e8202a¨²ortaºasa_alevÂkutuòzekaød
 ‘
-bordo_kutsal_topuzCrimson Saintsilah (28QX`x€ú€À>šSadece bosslardan dÃ¼ÅŸer.¢#6a0820¨²ortaº
-ozel_topuzÂbossòzekaøs}
-guclu_darbeGÃ¼Ã§lÃ¼ Darbe (0 =   @BhasarJtekZTek hedefe sert bir vuruÅŸ.jdusmanrhasarzlorc/broadsword€ffæ?›
-yarmaYarma (0À>=   @BhasarJkendi_cevresiU  @@Z5Ã‡evrendeki 3 m iÃ§indeki bÃ¼tÃ¼n dÃ¼ÅŸmanlara vurur.jdusmanrhasarzlorc/crossed-swords€š™™?´
+zumrut_yildiz_asasiEmerald Starsilah (28XX`x€ú€À>šSadece bosslardan dÃ¼ÅŸer.¢#2ed06a¨²ortaº
+asa_zumrutÂbossòzekaøs
+˜
+yaprak_topuzuVerdantsilah (28'X`xğ.€Üš+Sadece GÃ¼mÃ¼ÅŸ ve AltÄ±n Kutu'dan Ã§Ä±kar.¢#2ed06a¨²ortaºtopuz_yaprakÂkutuòzekaøA
+‰
+gul_isigi_topuzu	Roselightsilah (286X`xà]€¸šSadece bosslardan dÃ¼ÅŸer.¢#ff5ab4¨²ortaº	topuz_gulÂbossòzekaøP
+‰
+
+gok_topuzu	Skyhammersilah (28CX`x œ€ˆ'šSadece AltÄ±n Kutu'dan Ã§Ä±kar.¢#3a8dff¨²ortaº	topuz_gokÂkutuòzekaød
+’
+bordo_kutsal_topuzCrimson Saintsilah (28QX`x€ú€À>šSadece bosslardan dÃ¼ÅŸer.¢#6a0820¨²ortaºtopuz_bordoÂbossòzekaøs
+”
+cark_kiliciFortune Bladesilah (<28ÈHx€â	€À¸š"Sadece Åans Ã‡arkÄ±'ndan Ã§Ä±kar.¢#b45aff¨²yuksekº
+kilic_carkÂcarkògucøÈ
+•
+cark_hanceriFortune Fangsilah (<28¹Px€â	€À¸š"Sadece Åans Ã‡arkÄ±'ndan Ã§Ä±kar.¢#b45aff¨²yuksekºhancer_carkÂcarkòcevøÈ
+”
+	cark_yayiFortune Bowsilah (<28ËPx€â	€À¸š"Sadece Åans Ã‡arkÄ±'ndan Ã§Ä±kar.¢#b45aff¨²yuksekºyay_carkÂcarkòcevøÈ‚yay
+’
+
+cark_asasiFortune Staffsilah (<28ÈXx€â	€À¸š"Sadece Åans Ã‡arkÄ±'ndan Ã§Ä±kar.¢#b45aff¨²yuksekºasa_carkÂcarkòzekaøÈ
+—
+cark_topuzuFortune Sceptersilah (<28¹Xx€â	€À¸š"Sadece Åans Ã‡arkÄ±'ndan Ã§Ä±kar.¢#b45aff¨²yuksekº
+topuz_carkÂcarkòzekaøÈ
+‘
+
+cark_gurzuFortune Macesilah (<28¹Hx€â	€À¸š"Sadece Åans Ã‡arkÄ±'ndan Ã§Ä±kar.¢#b45aff¨²yuksekº	gurz_carkÂcarkògucøÈ
+ø
+warie_kaski_7Warie KaskÄ± (7 gÃ¼n)kostum(ˆšGerÃ§ek kaskÄ±nÄ±n Ã¼stÃ¼ne giyilir. Ä°lk takÄ±ÅŸta seÃ§tiÄŸin bonus deÄŸiÅŸmez; 7 gÃ¼n sÃ¼rer. Ä°stediÄŸin an Ã§Ä±karÄ±p Ã§antana koyabilirsin.¢#b98cffº
+kask_warieÂcarkš
+d (
+
+£
+warie_zirhi_7Warie ZÄ±rhÄ± (7 gÃ¼n)kostum(ˆš¹GÃ¶vdeyi, kollarÄ± ve ayaklarÄ± kaplar, gerÃ§ek zÄ±rhÄ±nÄ±n Ã¼stÃ¼ne giyilir. Ä°lk takÄ±ÅŸta seÃ§tiÄŸin bonus deÄŸiÅŸmez; 7 gÃ¼n sÃ¼rer. Ä°stediÄŸin an Ã§Ä±karÄ±p Ã§antana koyabilirsin.¢#b98cffº
+zirh_warieÂcarkšÈ (Œ
+guclu_darbeGÃ¼Ã§lÃ¼ Darbe (0È=   @BhasarJtekZSavaÅŸÃ§Ä±'nÄ±n ana vuruÅŸu, 0,2 sn'de bir basÄ±lÄ±r: saldÄ±rÄ± Ã— 0,09 (oyunculara Ã— 0,125); hedefin aldÄ±ÄŸÄ± iyileÅŸtirme 6 sn %30 azalÄ±r.jdusmanrhasarzlorc/broadsword€ìQ¸=•   >Êguclu_darbeÕ   @£
+yarmaYarma (0À>=   @BhasarJkendi_cevresiU  @@Z5Ã‡evrendeki 3 m iÃ§indeki bÃ¼tÃ¼n dÃ¼ÅŸmanlara vurur.jdusmanrhasarzlorc/crossed-swords€š™™?ÊyarmaÆ
 kahraman_vurusuKahraman VuruÅŸu 
-(0˜u=   @BhasarJtekZFBÃ¼tÃ¼n gÃ¼cÃ¼nle tek bir darbe: saldÄ±rÄ± Ã— 3,0 (oyunculara Ã— 2,2).jdusmanrhasarzlorc/battle-axe€  @@•ÍÌ@€
-hizli_bicakHÄ±zlÄ± BÄ±Ã§ak (0¸=   @BhasarJtekZÃ‡abuk bir bÄ±Ã§ak darbesi.jdusmanrhasarzlorc/broad-dagger€ÍÌ¬?Ë
-zehirli_hancerZehirli HanÃ§er (0À>=   @BhasarJtekZXZehirli bir hanÃ§erle derin yara aÃ§ar; hedefin aldÄ±ÄŸÄ± iyileÅŸtirme 8 sn %30 azalÄ±r.jdusmanrhasarzlorc/dripping-knife€   @²hancerÇ
+(0˜u=   @BhasarJtekZFBÃ¼tÃ¼n gÃ¼cÃ¼nle tek bir darbe: saldÄ±rÄ± Ã— 3,0 (oyunculara Ã— 3,3).jdusmanrhasarzlorc/battle-axe€  @@•33S@Êkahraman_vurusu—
+hizli_bicakHÄ±zlÄ± BÄ±Ã§ak (0¸=   @BhasarJtekZÃ‡abuk bir bÄ±Ã§ak darbesi.jdusmanrhasarzlorc/broad-dagger€ÍÌ¬?²hancerÊbicakÕ   @Ù
+zehirli_hancerZehirli HanÃ§er (0À>=   @BhasarJtekZXZehirli bir hanÃ§erle derin yara aÃ§ar; hedefin aldÄ±ÄŸÄ± iyileÅŸtirme 8 sn %30 azalÄ±r.jdusmanrhasarzlorc/dripping-knife€   @²hancerÊbicakÕ   @Õ
 golge_vurusuGÃ¶lge VuruÅŸu 
-(0°m=   @BhasarJtekZXGÃ¶lgelerden gelen, kritik ÅŸansÄ± yÃ¼ksek vuruÅŸ: saldÄ±rÄ± Ã— 2,5 (oyunculara Ã— 2,0).jdusmanrhasarzlorc/daggers€   @•   @²hancer
+(0°m=   @BhasarJtekZXGÃ¶lgelerden gelen, kritik ÅŸansÄ± yÃ¼ksek vuruÅŸ: saldÄ±rÄ± Ã— 2,5 (oyunculara Ã— 1,7).jdusmanrhasarzlorc/daggers€   @•š™Ù?²hancerÊdonusÕ   @¼
 	ates_topu
-AteÅŸ Topu (0¸=  `ABhasarJtekZ!Hedefe bir ateÅŸ topu fÄ±rlatÄ±r.balevjdusmanrhasarzlorc/fireball€ffæ?
-buz_mizragiBuz MÄ±zraÄŸÄ± (0Ø6=  `ABhasarJtekZKeskin bir buz mÄ±zraÄŸÄ±.bbuzjdusmanrhasarzlorc/ice-bolt€š™@š
+AteÅŸ Topu (0È=  ÈABhasarJtekZMBÃ¼yÃ¼cÃ¼'nÃ¼n ana bÃ¼yÃ¼sÃ¼, 0,2 sn'de bir atÄ±lÄ±r: saldÄ±rÄ± Ã— 0,12 alev.balevjdusmanrhasarzlorc/fireball€Âõ=Êtek_elÕ   @ˆ
+buz_mizragiBuz MÄ±zraÄŸÄ± (0Ø6=  ÈABhasarJtekZKeskin bir buz mÄ±zraÄŸÄ±.bbuzjdusmanrhasarzlorc/ice-bolt€š™@Êiki_el¡
 alev_yagmuruAlev YaÄŸmuru 
-(#0à]=  `ABhasarJyerU   @Z1SeÃ§tiÄŸin yerin 5 m Ã§evresine alev yaÄŸdÄ±rÄ±r.balevjyerrhasarzlorc/fire-zone€ÍÌÌ?…
-sifaÅifa (0 =  @ABiyilestirmeJtekZ,Kendini veya dost bir oyuncuyu iyileÅŸtirir.jdostriyilestirmezlorc/magic-palm   @Å
-kutsal_isikKutsal IÅŸÄ±k (
-0¸=  @ABhasarJtekZVDÃ¼ÅŸmanÄ± yakan kutsal bir Ä±ÅŸÄ±k: saldÄ±rÄ± Ã— 1,6 yÄ±ldÄ±rÄ±m (oyunculara Ã— 2,0).byildirimjdusmanrhasarzlorc/sunbeams€ÍÌÌ?•   @´
+(#0à]=  ÈABhasarJyerU   @Z1SeÃ§tiÄŸin yerin 5 m Ã§evresine alev yaÄŸdÄ±rÄ±r.balevjyerrhasarzlorc/fire-zone€ÍÌÌ?ÊalanŒ
+sifaÅifa (0 =  @ABiyilestirmeJtekZ,Kendini veya dost bir oyuncuyu iyileÅŸtirir.jdostriyilestirmezlorc/magic-palm   @Êsifañ
+kutsal_isikKutsal IÅŸÄ±k (0È=  @ABhasarJtekZmSaÄŸlÄ±kÃ§Ä±'nÄ±n ana vuruÅŸu, 0,2 sn'de bir basÄ±lÄ±r: saldÄ±rÄ± Ã— 0,107 yÄ±ldÄ±rÄ±m (oyunculara Ã— 0,133).byildirimjdusmanrhasarzlorc/sunbeams€ÍuÚ=•©‡>Êsaldiri_buyuÕ   @¼
 
 toplu_sifaToplu Åifa 
-((0˜u=  @ABiyilestirmeJkendi_cevresiU   AZ9Ã‡evrendeki 8 m iÃ§indeki bÃ¼tÃ¼n dostlarÄ± iyileÅŸtirir.jkendiriyilestirmezdelapouite/healingff¦?¨‘
-kalkan_durusuKalkan DuruÅŸu (0¨Ã=   @BguclendirmeJtekZ*8 sn boyunca aldÄ±ÄŸÄ±n hasar %20 azalÄ±r.jkendirsavunmazlorc/checked-shield 
-sersemletme_darbesiSersemletme Darbesi (0ĞŒ=   @BhasarJtekZ'SaldÄ±rÄ± Ã— 1,4; hedef 2 sn sersemler.jdusmanrkontrolzdelapouite/shield-bash€33³?Ç
+((0˜u=  @ABiyilestirmeJkendi_cevresiU   AZ9Ã‡evrendeki 8 m iÃ§indeki bÃ¼tÃ¼n dostlarÄ± iyileÅŸtirir.jkendiriyilestirmezdelapouite/healingff¦?¨Êtoplu˜
+kalkan_durusuKalkan DuruÅŸu (0¨Ã=   @BguclendirmeJtekZ*8 sn boyunca aldÄ±ÄŸÄ±n hasar %20 azalÄ±r.jkendirsavunmazlorc/checked-shieldÊblok­
+sersemletme_darbesiSersemletme Darbesi (0à]=   @BhasarJtekZ'SaldÄ±rÄ± Ã— 1,4; hedef 2 sn sersemler.jdusmanrkontrolzdelapouite/shield-bash€33³?ÊsersemletmeÎ
 savas_narasiSavaÅŸ NarasÄ± (0Èß=   @BguclendirmeJkendi_cevresiU   AZU8 m iÃ§indeki dostlarÄ±n saldÄ±rÄ±sÄ± 20 sn %10 artar. Atak SC ile Ã¼st Ã¼ste binmez.jkendir
-parti_buffzlorc/shouting
-atilimAtÄ±lÄ±m (0¨Ã=   ABhasarJtekZ110 m iÃ§indeki hedefe atÄ±lÄ±r, saldÄ±rÄ± Ã— 1,6.jdusmanrhareketzdelapouite/charging€ÍÌÌ?¹
-demir_iradeDemir Ä°rade #(0Èß=   @BguclendirmeJtekZ`ÃœstÃ¼ndeki kontrol etkilerini kaldÄ±rÄ±r, 4 sn yenilerinden korunur. Sersemken de kullanÄ±lÄ±r.jkendirsavunmaz	lorc/auraº
-yer_sarsintisiYer SarsÄ±ntÄ±sÄ± -(-0 œ=   @BhasarJkendi_cevresiU   @Z?5 m iÃ§indeki dÃ¼ÅŸmanlara saldÄ±rÄ± Ã— 1,8; 2 sn yavaÅŸlatÄ±r.jdusmanrhasarzlorc/groundbreaker€ffæ?µ
-golgeye_karisGÃ¶lgeye KarÄ±ÅŸ (0À¸=   @BguclendirmeJtekZK15 sn gÃ¶rÃ¼nmez olursun; canavarlar seni fark etmez. SaldÄ±rÄ±nca bozulur.jkendirsavunmazdelapouite/invisible
-arkadan_vurusArkadan VuruÅŸ (0N=   ABhasarJtekZ1Hedefin arkasÄ±na geÃ§ip vurur: saldÄ±rÄ± Ã— 1,2.jdusmanrhareketzlorc/backstab€š™™?²hancerº
-zayiflatan_kesikZayÄ±flatan Kesik (0˜u=   @BhasarJtekZESaldÄ±rÄ± Ã— 1,3; hedefin zÄ±rhÄ± 8 sn %40 (oyuncularda %25) azalÄ±r.jdusmanrdusman_debuffzlorc/broken-shield€ff¦?n
-geri_sicramaGeri SÄ±Ã§rama (0˜u=   @BhareketJtekZ6 m geri sÄ±Ã§rar.jkendirhareketzfelbrigg/dodgeÎ
-buyu_kesen_vurusBÃ¼yÃ¼ Kesen VuruÅŸ #(0˜u=   @BhasarJtekZ\SaldÄ±rÄ± Ã— 1,2; hedefin bÃ¼yÃ¼ hasarÄ± 3 sn %10 azalÄ±r, 2 sn skill kullanamaz (susturma).jdusmanrkontrolzdelapouite/silenced€š™™?š
+parti_buffzlorc/shoutingÊnara®
+atilimAtÄ±lÄ±m (0˜u=   ABhasarJtekZH10 m iÃ§indeki hedefe atÄ±lÄ±r, saldÄ±rÄ± Ã— 1,6; 2 sn %40 yavaÅŸlatÄ±r.jdusmanrhareketzdelapouite/charging€ÍÌÌ?ÊatilimÄ
+demir_iradeDemir Ä°rade #(0Èß=   @BguclendirmeJtekZ`ÃœstÃ¼ndeki kontrol etkilerini kaldÄ±rÄ±r, 4 sn yenilerinden korunur. Sersemken de kullanÄ±lÄ±r.jkendirsavunmaz	lorc/auraÊguclenmeË
+yer_sarsintisiYer SarsÄ±ntÄ±sÄ± -(-0 œ=   @BhasarJkendi_cevresiU   @Z?5 m iÃ§indeki dÃ¼ÅŸmanlara saldÄ±rÄ± Ã— 1,8; 2 sn yavaÅŸlatÄ±r.jdusmanrhasarzlorc/groundbreaker€ffæ?Êyer_sarsintisi¿
+golgeye_karisGÃ¶lgeye KarÄ±ÅŸ (0À¸=   @BguclendirmeJtekZK15 sn gÃ¶rÃ¼nmez olursun; canavarlar seni fark etmez. SaldÄ±rÄ±nca bozulur.jkendirsavunmazdelapouite/invisibleÊcomelme¬
+arkadan_vurusArkadan VuruÅŸ (0N=   ABhasarJtekZ1Hedefin arkasÄ±na geÃ§ip vurur: saldÄ±rÄ± Ã— 1,2.jdusmanrhareketzlorc/backstab€š™™?²hancerÊbicakÕ   @Â
+zayiflatan_kesikZayÄ±flatan Kesik (0˜u=   @BhasarJtekZESaldÄ±rÄ± Ã— 1,3; hedefin zÄ±rhÄ± 8 sn %40 (oyuncularda %25) azalÄ±r.jdusmanrdusman_debuffzlorc/broken-shield€ff¦?Êkesik}
+geri_sicramaGeri SÄ±Ã§rama (0˜u=   @BhareketJtekZ6 m geri sÄ±Ã§rar.jkendirhareketzfelbrigg/dodgeÊgeri_sicramaÖ
+buyu_kesen_vurusBÃ¼yÃ¼ Kesen VuruÅŸ #(0˜u=   @BhasarJtekZ\SaldÄ±rÄ± Ã— 1,2; hedefin bÃ¼yÃ¼ hasarÄ± 3 sn %10 azalÄ±r, 2 sn skill kullanamaz (susturma).jdusmanrkontrolzdelapouite/silenced€š™™?Êkesik¥
 kor_eden_tozKÃ¶r Eden Toz -(#0¨Ã=   @B
-zayiflatmaJtekZ4Hedef 3 sn boyunca vuruÅŸlarÄ±nÄ±n %30'unu Ä±skalar.jdusmanrkontrolzdelapouite/blindfold«
-olum_darbesiÃ–lÃ¼m Darbesi 7((0 œ=   @BhasarJtekZ:SaldÄ±rÄ± Ã— 1,5; hedefin canÄ± %30'un altÄ±ndaysa Ã— 2,0.jdusmanrhasarzlorc/bleeding-wound€  À?²hancer¦
+zayiflatmaJtekZ4Hedef 3 sn boyunca vuruÅŸlarÄ±nÄ±n %30'unu Ä±skalar.jdusmanrkontrolzdelapouite/blindfoldÊfirlatma¸
+olum_darbesiÃ–lÃ¼m Darbesi 7(0 œ=   @BhasarJtekZ:SaldÄ±rÄ± Ã— 1,5; hedefin canÄ± %30'un altÄ±ndaysa Ã— 2,0.jdusmanrhasarzlorc/bleeding-wound€  À?²hancerÊolumÕ   @µ
+tekli_okTekli Ok (0È=  ¨ABhasarJtekZBOkÃ§u'nun ana atÄ±ÅŸÄ±, 0,2 sn'de bir atÄ±lÄ±r: saldÄ±rÄ± Ã— 0,09.jdusmanrhasarzlorc/arrow-flights€ìQ¸=²yayÊyay_atisÕ  €?´
 nisanci_atisiNiÅŸancÄ± AtÄ±ÅŸÄ± 
-(0À>=  @ABhasarJtekZ3Ã–zenle niÅŸan alÄ±nmÄ±ÅŸ tek ok: saldÄ±rÄ± Ã— 2,2.jdusmanrhasarzlorc/crosshair-arrow€ÍÌ@²yayÍ
+(0À>=  ¨ABhasarJtekZ3Ã–zenle niÅŸan alÄ±nmÄ±ÅŸ tek ok: saldÄ±rÄ± Ã— 2,2.jdusmanrhasarzlorc/crosshair-arrow€ÍÌ@•33S@²yayÊnisanØ
 uclu_ok
-ÃœÃ§lÃ¼ Ok (0À>=  @ABhasarJtekZ_Ã–nÃ¼ndeki 30Â°'lik yelpazeye 3 ok atar; her ok deÄŸdiÄŸi ilk dÃ¼ÅŸmana saldÄ±rÄ± Ã— 0,6 vurur.jdusmanrhasarzlorc/striking-arrows€š™?²yay¸Å  ğA±
-kacis_atisiKaÃ§Ä±ÅŸ AtÄ±ÅŸÄ± (0à]=  @ABhasarJtekZBHedefe ok atar (saldÄ±rÄ± Ã— 1,2) ve hedeften 5 m geriye sÄ±Ã§rar.jdusmanrhareketzlorc/return-arrow€š™™?²yayË
-besli_ok	BeÅŸli Ok -(#0˜u=  @ABhasarJtekZ_Ã–nÃ¼ndeki 50Â°'lik yelpazeye 5 ok atar; her ok deÄŸdiÄŸi ilk dÃ¼ÅŸmana saldÄ±rÄ± Ã— 0,4 vurur.jdusmanrhasarzlorc/arrow-cluster€ÍÌÌ>²yay¸Å  HB™
-donduran_dokunusDonduran DokunuÅŸ (0˜u=  `ABhasarJtekZ'SaldÄ±rÄ± Ã— 1,2 buz; hedef 2 sn donar.bbuzjdusmanrkontrolzlorc/snowflake-2€š™™?
-mana_kalkaniMana KalkanÄ± (0À¸=  `ABguclendirmeJtekZ;10 sn boyunca aldÄ±ÄŸÄ±n hasarÄ±n yarÄ±sÄ± MP'nden dÃ¼ÅŸer.jkendirsavunmazlorc/magic-shield
-yildirim_carpmasiYÄ±ldÄ±rÄ±m Ã‡arpmasÄ± (#0À>=  `ABhasarJtekZSaldÄ±rÄ± Ã— 1,6 yÄ±ldÄ±rÄ±m.byildirimjdusmanrhasarzlorc/focused-lightning€ÍÌÌ?~
-	isinlanmaIÅŸÄ±nlanma (0˜u=  `ABhareketJtekZ)BaktÄ±ÄŸÄ±n yÃ¶ne 10 m Ä±ÅŸÄ±nlanÄ±rsÄ±n.jkendirhareketzlorc/teleport
-zirh_eritmeZÄ±rh Eritme #(#0 œ=  `AB
-zayiflatmaJtekZ"Hedefin zÄ±rhÄ± 10 sn %10 azalÄ±r.jdusmanrdusman_debuffzdelapouite/melting-metal´
+ÃœÃ§lÃ¼ Ok (0À>=  ¨ABhasarJtekZ_Ã–nÃ¼ndeki 30Â°'lik yelpazeye 3 ok atar; her ok deÄŸdiÄŸi ilk dÃ¼ÅŸmana saldÄ±rÄ± Ã— 0,6 vurur.jdusmanrhasarzlorc/striking-arrows€š™?²yay¸Å  ğAÊyay_atis¾
+kacis_atisiKaÃ§Ä±ÅŸ AtÄ±ÅŸÄ± (0ĞŒ=  ¨ABhasarJtekZBHedefe ok atar (saldÄ±rÄ± Ã— 1,2) ve hedeften 5 m geriye sÄ±Ã§rar.jdusmanrhareketzlorc/return-arrow€š™™?²yayÊ	yay_kacisÖ
+besli_ok	BeÅŸli Ok -(#0˜u=  ¨ABhasarJtekZ_Ã–nÃ¼ndeki 50Â°'lik yelpazeye 5 ok atar; her ok deÄŸdiÄŸi ilk dÃ¼ÅŸmana saldÄ±rÄ± Ã— 0,4 vurur.jdusmanrhasarzlorc/arrow-cluster€ÍÌÌ>²yay¸Å  HBÊyay_atis¢
+donduran_dokunusDonduran DokunuÅŸ (0˜u=  ÈABhasarJtekZ'SaldÄ±rÄ± Ã— 1,2 buz; hedef 2 sn donar.bbuzjdusmanrkontrolzlorc/snowflake-2€š™™?Êtek_el§
+mana_kalkaniMana KalkanÄ± (0À¸=  ÈABguclendirmeJtekZ;10 sn boyunca aldÄ±ÄŸÄ±n hasarÄ±n yarÄ±sÄ± MP'nden dÃ¼ÅŸer.jkendirsavunmazlorc/magic-shieldÊkalkan§
+yildirim_carpmasiYÄ±ldÄ±rÄ±m Ã‡arpmasÄ± (#0À>=  ÈABhasarJtekZSaldÄ±rÄ± Ã— 1,6 yÄ±ldÄ±rÄ±m.byildirimjdusmanrhasarzlorc/focused-lightning€ÍÌÌ?Êiki_elŠ
+	isinlanmaIÅŸÄ±nlanma (0˜u=  ÈABhareketJtekZ)BaktÄ±ÄŸÄ±n yÃ¶ne 10 m Ä±ÅŸÄ±nlanÄ±rsÄ±n.jkendirhareketzlorc/teleportÊ	isinlanma™
+zirh_eritmeZÄ±rh Eritme #(#0 œ=  ÈAB
+zayiflatmaJtekZ"Hedefin zÄ±rhÄ± 10 sn %10 azalÄ±r.jdusmanrdusman_debuffzdelapouite/melting-metalÊtek_el»
 
 buz_kafesi
-Buz Kafesi -(20°ê=  `AB
-zayiflatmaJyerU  À@ZX14 m'ye kadar uzakta seÃ§tiÄŸin yerin 6 m Ã§evresindeki dÃ¼ÅŸmanlar 3 sn hareket edemez.jyerrkontrolzlorc/ice-cube¦
-meteorMeteor 7(F0¨Ã=  `ABhasarJyerU  À@ZESeÃ§tiÄŸin yere meteor dÃ¼ÅŸer: 6 m Ã§evresine saldÄ±rÄ± Ã— 2,0 alev.balevjyerrhasarzlorc/meteor-impact€   @Â
+Buz Kafesi -(20°ê=  ÈAB
+zayiflatmaJyerU  À@ZX25 m'ye kadar uzakta seÃ§tiÄŸin yerin 6 m Ã§evresindeki dÃ¼ÅŸmanlar 3 sn hareket edemez.jyerrkontrolzlorc/ice-cubeÊalan¯
+meteorMeteor 7(F0¨Ã=  ÈABhasarJyerU  À@ZESeÃ§tiÄŸin yere meteor dÃ¼ÅŸer: 6 m Ã§evresine saldÄ±rÄ± Ã— 2,0 alev.balevjyerrhasarzlorc/meteor-impact€   @ÊmeteorÉ
 kutsamaKutsama (0Ğ=  @ABguclendirmeJtekZbCan buff'Ä±: bir dostun (ya da kendinin) azami canÄ± 10 dk +1800. Hedefte Can SC varken verilemez.jdostr
-parti_buffzzeromancer/heart-plus¨Ñ
+parti_buffzzeromancer/heart-plus¨ÊsifaØ
 koruma_duasiKoruma DuasÄ± (0Ğ=  @ABguclendirmeJtekZdDefans buff'Ä±: bir dostun (ya da kendinin) defansÄ± 10 dk +150. Hedefte Defans SC varken verilemez.jdostr
-parti_buffzdelapouite/cross-shield¨§
-isik_kalkaniIÅŸÄ±k KalkanÄ± (#0 œ=  @ABguclendirmeJtekZBBir dosta 10 sn boyunca ÅŸifa gÃ¼cÃ¼ Ã— 2 kadar hasar emen kalkan.jdostrsavunmazlorc/shield-echoes„
+parti_buffzdelapouite/cross-shield¨Êsifa®
+isik_kalkaniIÅŸÄ±k KalkanÄ± (#0 œ=  @ABguclendirmeJtekZBBir dosta 10 sn boyunca ÅŸifa gÃ¼cÃ¼ Ã— 2 kadar hasar emen kalkan.jdostrsavunmazlorc/shield-echoesÊsifa“
 lanetLanet (0 œ=  @AB
-zayiflatmaJtekZ+DÃ¼ÅŸmanÄ±n saldÄ±rÄ±sÄ± 10 sn %15 azalÄ±r.jdusmanrdusman_debuffzlorc/cursed-star§
+zayiflatmaJtekZ+DÃ¼ÅŸmanÄ±n saldÄ±rÄ±sÄ± 10 sn %15 azalÄ±r.jdusmanrdusman_debuffzlorc/cursed-starÊsaldiri_buyu®
 	arindirmaArÄ±ndÄ±rma (0à]=  @ABguclendirmeJtekZFBir dostun (ya da kendinin) Ã¼zerindeki kontrol etkilerini kaldÄ±rÄ±r.jdostr
-parti_buffzdelapouite/sparklesw
+parti_buffzdelapouite/sparklesÊsifaˆ
 	halsizlik	Halsizlik #(0 œ=  @AB
-zayiflatmaJtekZDÃ¼ÅŸman 6 sn %40 yavaÅŸlar.jdusmanrdusman_debuffz
-lorc/snail¢
-diriltmeDiriltme -(P0àÔ=  @ABdiriltmeJtekZLSon 60 sn iÃ§inde Ã¶len dostu %30 canla diriltir; kaybedilen XP geri gelmez.jolu_dostriyilestirmez	lorc/ankhÈ
-kutsal_alanKutsal Alan 7(P0Èß=  @ABiyilestirmeJkendi_cevresiU   AZM8 m alandaki dostlar 10 sn boyunca 2 sn'de bir ÅŸifa gÃ¼cÃ¼ Ã— 0,5 iyileÅŸir.jkendiriyilestirmezlorc/holy-symbol   ?¨Ó
-kutsal_darbeKutsal Darbe (0ğ.=   @BhasarJtekZkGÃ¼Ã§ topuzuyla aÄŸÄ±r bir yakÄ±n vuruÅŸ: saldÄ±rÄ± Ã— 2,0 fiziksel. GÃ¼Ã§ topuzu takÄ±lÄ±yken Ã§alÄ±ÅŸÄ±r.jdusmanrhasarzlorc/hammer-drop€   @¢gucİ
-arindiran_vurusArÄ±ndÄ±ran VuruÅŸ ((0À>=   @BhasarJtekZlGÃ¼Ã§ topuzuyla hÄ±zlÄ± bir yakÄ±n vuruÅŸ: saldÄ±rÄ± Ã— 1,5 fiziksel. GÃ¼Ã§ topuzu takÄ±lÄ±yken Ã§alÄ±ÅŸÄ±r.jdusmanrhasarzlorc/spiked-mace€  À?¢gucé
+zayiflatmaJtekZDÃ¼ÅŸman 3,5 sn %40 yavaÅŸlar.jdusmanrdusman_debuffz
+lorc/snailÊsaldiri_buyu¨
+diriltmeDiriltme -(P0àÔ=  @ABdiriltmeJtekZLSon 60 sn iÃ§inde Ã¶len dostu %30 canla diriltir; kaybedilen XP geri gelmez.jolu_dostriyilestirmez	lorc/ankhÊduaĞ
+kutsal_alanKutsal Alan 7(P0Èß=  @ABiyilestirmeJkendi_cevresiU   AZM8 m alandaki dostlar 10 sn boyunca 2 sn'de bir ÅŸifa gÃ¼cÃ¼ Ã— 0,5 iyileÅŸir.jkendiriyilestirmezlorc/holy-symbol   ?¨ÊtopluÛ
+kutsal_darbeKutsal Darbe (0ğ.=   @BhasarJtekZkGÃ¼Ã§ topuzuyla aÄŸÄ±r bir yakÄ±n vuruÅŸ: saldÄ±rÄ± Ã— 2,0 fiziksel. GÃ¼Ã§ topuzu takÄ±lÄ±yken Ã§alÄ±ÅŸÄ±r.jdusmanrhasarzlorc/hammer-drop€   @¢gucÊdarbeç
+arindiran_vurusArÄ±ndÄ±ran VuruÅŸ ((0À>=   @BhasarJtekZlGÃ¼Ã§ topuzuyla hÄ±zlÄ± bir yakÄ±n vuruÅŸ: saldÄ±rÄ± Ã— 1,5 fiziksel. GÃ¼Ã§ topuzu takÄ±lÄ±yken Ã§alÄ±ÅŸÄ±r.jdusmanrhasarzlorc/spiked-mace€  À?¢gucÊsavurmaø
 
 buyu_bozmaBÃ¼yÃ¼ Bozma (0 œ=  @AB
-zayiflatmaJtekZ‡DÃ¼ÅŸman oyuncunun can ve defans veren bÃ¼tÃ¼n buff'larÄ±nÄ± (SC ve ÅifacÄ±) 60 sn etkisiz bÄ±rakÄ±r; o sÃ¼rede kalan sÃ¼releri durur.jdusmanrdusman_debuffzlorc/shatter‹
+zayiflatmaJtekZ‡DÃ¼ÅŸman oyuncunun can ve defans veren bÃ¼tÃ¼n buff'larÄ±nÄ± (SC ve ÅifacÄ±) 60 sn etkisiz bÄ±rakÄ±r; o sÃ¼rede kalan sÃ¼releri durur.jdusmanrdusman_debuffzlorc/shatterÊsaldiri_buyu‹
 duello_vurusDÃ¼ello VuruÅŸu (0 =  @@BhasarJtekZ"Temel saldÄ±rÄ±: saldÄ±rÄ± Ã— 1,5.jdusmanrhasarzlorc/crossed-swords€  À?˜£
 duello_atilis	AtÄ±lÄ±ÅŸ ((0 œ=  pABhasarJtekZ<YaklaÅŸma: 15 m iÃ§indeki rakibe atÄ±lÄ±r, saldÄ±rÄ± Ã— 1,4.jdusmanrhareketzdelapouite/charging€33³?˜—
 duello_sersemletmeSersemletme (20˜u=  @@BhasarJtekZ'SaldÄ±rÄ± Ã— 1,2; rakip 2 sn sersemler.jdusmanrkontrolzdelapouite/shield-bash€š™™?˜
@@ -1356,13 +1211,13 @@ kul_ejderiKÃ¼l Ejderi#3a3434%  €@(2ejder;
 kabile_sefiKabile Åefi#8a2a1a%  À?2insansi;
 jungle_fat_warriorJungle Fat Warrior#6a7a3a%ÍÌL@2dev"V   @À"
 SavaÅŸÃ§Ä±*>AÄŸÄ±r zÄ±rh ve kalkan. Ã–n safta durur, darbeleri karÅŸÄ±lar."S   @”
-"Ã‡evik*?HÄ±zlÄ± ve sinsi. YakÄ±n dÃ¶vÃ¼ÅŸte yÃ¼ksek kritik hasar verir."L  `AĞ"	BÃ¼yÃ¼cÃ¼*5AteÅŸ ve buzla uzaktan bÃ¼yÃ¼k hasar, ama kÄ±rÄ±lgan."T  @Aˆ"SaÄŸlÄ±kÃ§Ä±*5Ä°yileÅŸtirir, dostlarÄ±nÄ± ayakta tutar. Orta hasar.5   @*kucuk_can_iksiri*orta_can_iksiri*buyuk_can_iksiri*kucuk_mana_iksiri*orta_mana_iksiri*dev_can_iksiri*buyuk_mana_iksiri*dev_mana_iksiri*egitim_kilici*egitim_hanceri*egitim_yayi*egitim_asasi*egitim_topuzu*suvari_kilici*keskin_hancer*	avci_yayi*kristal_asa*kutsal_topuz*
-kumas_zirh*kumas_cubbe*	deri_zirh*buyulu_cubbe*zincir_zirh*golge_yelegi*bilge_cubbesi*	deri_kask*deri_eldiven*
-deri_cizme*
-demir_kask*demir_eldiven*demir_cizme*bakir_yuzuk*gumus_yuzuk*
+"Ã‡evik*?HÄ±zlÄ± ve sinsi. YakÄ±n dÃ¶vÃ¼ÅŸte yÃ¼ksek kritik hasar verir."L  ÈAĞ"	BÃ¼yÃ¼cÃ¼*5AteÅŸ ve buzla uzaktan bÃ¼yÃ¼k hasar, ama kÄ±rÄ±lgan."T  @Aˆ"SaÄŸlÄ±kÃ§Ä±*5Ä°yileÅŸtirir, dostlarÄ±nÄ± ayakta tutar. Orta hasar.5   @*kucuk_can_iksiri*orta_can_iksiri*buyuk_can_iksiri*kucuk_mana_iksiri*orta_mana_iksiri*dev_can_iksiri*buyuk_mana_iksiri*dev_mana_iksiri*egitim_kilici*egitim_hanceri*egitim_yayi*egitim_asasi*egitim_topuzu*suvari_kilici*keskin_hancer*	avci_yayi*kristal_asa*kutsal_topuz*	tunc_gurz*bakir_yuzuk*gumus_yuzuk*
 bakir_kupe*
 gumus_kupe*
-deri_kemer*bakir_kolye*hafif_parsomen*orta_parsomen*yuksek_parsomen*birlestirme_parsomen*gumus_kilic*gumus_plaka_zirh*gumus_migfer*gumus_plaka_eldiven*gumus_plaka_cizme*gumus_hancer*	gumus_yay*gumus_deri_yelek*gumus_baslik*gumus_deri_eldiven*gumus_deri_cizme*	gumus_asa*gumus_cubbe*gumus_sapka*gumus_kumas_eldiven*gumus_sandalet*gumus_topuz*gumus_pullu_zirh*gumus_pullu_kask*gumus_pullu_eldiven*gumus_pullu_cizme*mithril_kilic*mithril_plaka_zirh*mithril_migfer*mithril_plaka_eldiven*mithril_plaka_cizme*mithril_hancer*mithril_yay*mithril_deri_yelek*mithril_baslik*mithril_deri_eldiven*mithril_deri_cizme*mithril_asa*mithril_cubbe*mithril_sapka*mithril_kumas_eldiven*mithril_sandalet*mithril_topuz*mithril_pullu_zirh*mithril_pullu_kask*mithril_pullu_eldiven*mithril_pullu_cizme*runlu_kilic*runlu_plaka_zirh*runlu_migfer*runlu_plaka_eldiven*runlu_plaka_cizme*runlu_hancer*	runlu_yay*runlu_deri_yelek*runlu_baslik*runlu_deri_eldiven*runlu_deri_cizme*	runlu_asa*runlu_cubbe*runlu_sapka*runlu_kumas_eldiven*runlu_sandalet*runlu_topuz*runlu_pullu_zirh*runlu_pullu_kask*runlu_pullu_eldiven*runlu_pullu_cizme*yakut_altin_yuzuk*zumrut_altin_yuzuk*safir_altin_yuzuk*kehribar_altin_yuzuk*yakut_altin_kupe*zumrut_altin_kupe*safir_altin_kupe*kehribar_altin_kupe*yakut_altin_kemer*zumrut_altin_kemer*safir_altin_kemer*kehribar_altin_kemer*yakut_altin_kolye*zumrut_altin_kolye*safir_altin_kolye*kehribar_altin_kolye5   A8@
+deri_kemer*bakir_kolye*hafif_parsomen*orta_parsomen*yuksek_parsomen*birlestirme_parsomen*gumus_kilic*gumus_plaka_zirh*gumus_migfer*gumus_plaka_eldiven*gumus_plaka_cizme*gumus_hancer*	gumus_yay*gumus_deri_yelek*gumus_baslik*gumus_deri_eldiven*gumus_deri_cizme*	gumus_asa*gumus_cubbe*gumus_sapka*gumus_kumas_eldiven*gumus_sandalet*gumus_topuz*
+demir_gurz*gumus_pullu_zirh*gumus_pullu_kask*gumus_pullu_eldiven*gumus_pullu_cizme*altin_plaka_zirh*altin_migfer*altin_plaka_eldiven*altin_plaka_cizme*altin_deri_yelek*altin_baslik*altin_deri_eldiven*altin_deri_cizme*altin_cubbe*altin_sapka*altin_kumas_eldiven*altin_sandalet*altin_pullu_zirh*altin_pullu_kask*altin_pullu_eldiven*altin_pullu_cizme*mithril_kilic*mithril_hancer*mithril_yay*mithril_asa*mithril_topuz*
+celik_gurz*runlu_kilic*runlu_hancer*	runlu_yay*	runlu_asa*runlu_topuz*
+runlu_gurz*yakut_altin_yuzuk*zumrut_altin_yuzuk*safir_altin_yuzuk*kehribar_altin_yuzuk*yakut_altin_kupe*zumrut_altin_kupe*safir_altin_kupe*kehribar_altin_kupe*yakut_altin_kemer*zumrut_altin_kemer*safir_altin_kemer*kehribar_altin_kemer*yakut_altin_kolye*zumrut_altin_kolye*safir_altin_kolye*kehribar_altin_kolye5   A8@
 Jë
 
 dddPA2#
@@ -1376,25 +1231,25 @@ dddPA2#
  )š™™™™™¹?2­
 hafifHafif"hafif_parsomen"hafif_parsomen"hafif_parsomen"hafif_parsomen"hafif_parsomen"hafif_parsomen"hafif_parsomen"orta_parsomen"yuce_parsomen"yuce_parsomen2¦
 ortaOrta"orta_parsomen"orta_parsomen"orta_parsomen"orta_parsomen"orta_parsomen"orta_parsomen"orta_parsomen"yuksek_parsomen"yuce_parsomen"yuce_parsomen2·
-yuksekYÃ¼ksek-"yuksek_parsomen"yuksek_parsomen"yuksek_parsomen"yuksek_parsomen"yuksek_parsomen"yuksek_parsomen"yuksek_parsomen"yuce_parsomen"yuce_parsomen"yuce_parsomen:silah:zirh:kask:eldiven:cizmeBkoruma_tilsimiR
+yuksekYÃ¼ksek-"yuksek_parsomen"yuksek_parsomen"yuksek_parsomen"yuksek_parsomen"yuksek_parsomen"yuksek_parsomen"yuksek_parsomen"yuce_parsomen"yuce_parsomen"yuce_parsomen:silah:zirh:kask:eldiven:cizmeBkoruma_tilsimiRÉ
 Ã‡ayÄ±rlar "
   €D  €D(0	:#456b36B#337333J#808085R#bdcfde]  €?b%
 yaban_domuzu
-  3D  âC   B (0b%
+  3D  âC   B (0b%
 yaban_domuzu
-  D  D   B (0b%
+  D  D   B (0b%
 yaban_domuzu
-  ¸C  âC   B (0b%
+  ¸C  âC   B (0b%
 yaban_domuzu
-  D  ŠC   B (0b&
+  D  ŠC   B (0b&
 cayir_tavsani
-  (D  D  ğA (0b&
+  (D  D  ğA (0b&
 cayir_tavsani
-  ÎC  D  ğA (0b&
+  ÎC  D  ğA (0b&
 cayir_tavsani
-  ÎC   C  ğA (0b&
+  ÎC   C  ğA (0b&
 cayir_tavsani
-  (D   C  ğA (0b$
+  (D   C  ğA (0b$
 sinsi_tilki
   ED  D  B (0b$
 sinsi_tilki
@@ -1404,7 +1259,9 @@ dddPA2#
 sinsi_tilki
   D  HC  B (0b!
 boz_kurt
-  1D  (D  B (0b!
+  1D  (D  B (0b)
+suru_lideri_kurt
+  1D  (D  B (	0	b!
 boz_kurt
   †C  òC  B (0b!
 boz_kurt
@@ -1412,7 +1269,9 @@ dddPA2#
 boz_kurt
   JD  ÄC  B (0b!
 boz_kurt
- €ŒC ÀND  B (0b&
+ €ŒC ÀND  B (0b)
+suru_lideri_kurt
+ €ŒC ÀND  B (	0	b&
 haydut_ciragi
   aD  ÜC  B (0b&
 haydut_ciragi
@@ -1448,281 +1307,745 @@ dddPA2#
 boz_ayi
   /C @D  B (0	b 
 boz_ayi
-  C ÀPD  B (0	b)
+  C ÀPD  B (0	b!
+boz_kurt
+  nD  fD  ğA (0b)
 suru_lideri_kurt
-  nD  fD   B (	0	b)
+  nD  fD  ğA (	0	b!
+boz_kurt
+  B ÀmD  ğA (0b)
 suru_lideri_kurt
-  B ÀmD  B (	0	b%
+  B ÀmD  ğA (	0	b%
 haydut_reisi
   ;D  àA  €@ (
 0
 j
 
  @D  ôCGeÃ§itr
-  D  ÜC}  úB‚Öõ  €D5  €?RLÒ1DËö„C_3D%W?†CRF2DD„CÕê2D%Ş'‡CRm2D‡‚„C÷$3D%›³†CR~0D€-ŠCĞ
+  D  ÜC}  úB‚‚õ  €D5  €?R ÀûC33D `D%ÍLDR  D33D  D%ÍLDRLÒ1DËö„C_3D%W?†CRF2DD„CÕê2D%Ş'‡CRm2D‡‚„C÷$3D%›³†CR~0D€-ŠCĞ
 2D%v‹CRGò0DùD‰C–1D%“^ŒCR%¸0D<¹‰C¯Ğ1D%Pê‹CR`á4DgşC,n6D%óFƒCR£U5DàCéù5D%z/„CR5D#ŠC46D%7»ƒCR¶Ï1D¹ÒvC‚\3D%ÓcyCRùC2D¬uC?è2D%à4{CR×	2D3êuCa"3D%YLzCRšYD†9Df¦D%ây:DRDšÙ8DâùD%f&;DRÜ¯DÜ/9D$PD%$Ğ:DZvadi.ada`™øù1j7
 	tas_kemerKit_TasKemer €2D%  C- €œC5  B=   AE   ?j5
 dev_meseKit_DevMese €D%  :D-  4C5   B=   @E   ?’
 
- @D  ŞCHermesR”FÄ±sÄ±ldayan Orman  ÀD"
+ @D  ŞCHermesR®!FÄ±sÄ±ldayan Orman  ÀD"
    E  €D(	0:#2f4a26B#1f4a24J#5a5f5aR#6a7f70]ÍÌ@b&
 orman_goblini
-  ãD  *C  (B (	0b&
+ €èD  EC  à@ (	0b&
 orman_goblini
- €E  *C  (B (	0b"
+ €æD  bC  à@ (	0b&
+goblin_okcusu
+ €æD  bC  à@ (0b&
+orman_goblini
+ `ãD  ^C  à@ (	0b&
+orman_goblini
+  âD  6C  à@ (	0b&
+goblin_okcusu
+  âD  6C  à@ (0b&
+orman_goblini
+  çD  (C  à@ (	0b&
+orman_goblini
+  E  ]C  à@ (	0b&
+orman_goblini
+ 0E  lC  à@ (	0b&
+goblin_okcusu
+ 0E  lC  à@ (0b&
+orman_goblini
+ ğE  jC  à@ (	0b&
+orman_goblini
+ °E  DC  à@ (	0b&
+goblin_okcusu
+ °E  DC  à@ (0b&
+orman_goblini
+ ĞE  ;C  à@ (	0b&
+orman_goblini
+ €ôD €—C  à@ (	0b&
+orman_goblini
+ €ğD €C  à@ (	0b&
+goblin_okcusu
+ €ğD €C  à@ (0b&
+orman_goblini
+  ñD €ŠC  à@ (	0b&
+orman_goblini
+ @E  C  À@ (	0b&
+orman_goblini
+ €ûD  zC  À@ (	0b&
+orman_goblini
+ @E  ´C  À@ (	0b"
 	gulyabani
-  ãD €‹C  (B (
+ 0E  ÓC  à@ (
 0b"
 	gulyabani
- €E €‹C  (B (
+ @E €âC  à@ (
+0b"
+	gulyabani
+ `E  ÓC  à@ (
+0b"
+	gulyabani
+ E  ÆC  à@ (
+0b"
+	gulyabani
+ àŞD  ¹C  à@ (
+0b"
+	gulyabani
+  ÜD €ÇC  à@ (
+0b"
+	gulyabani
+  ÛD €³C  à@ (
 0b)
 zehirli_sarmasik
-  ãD €ÁC  (B (0b)
+ ÀÒD  –C   A (0b)
 zehirli_sarmasik
- €E €ÁC  (B (0b&
+ ÀE  ¥C   A (0b)
+zehirli_sarmasik
+ àE  ×C   A (0b)
+zehirli_sarmasik
+ @ÕD  ëC   A (0b)
+zehirli_sarmasik
+ ÀE  ¥C   A (0b&
 goblin_okcusu
-  ãD  øC  (B (0b&
+  ãD À D  à@ (0b&
 goblin_okcusu
- €E  øC  (B (0b!
+ `ßD @&D  à@ (0b&
+goblin_okcusu
+  ßD  D  à@ (0b&
+goblin_okcusu
+  E  éC  à@ (0b&
+goblin_okcusu
+  E €ëC  à@ (0b!
 kara_ayi
-  ãD  D  (B (0b!
+ @éD  D   A (0b!
 kara_ayi
- €E  D  (B (0b"
+ €
+E  D   A (0b!
+kara_ayi
+ ÀÒD  D   A (0b!
+kara_ayi
+  E  D   A (0b!
+kara_ayi
+ ÀõD €D   A (0b!
+kara_ayi
+ @E  *D   A (0b!
+kara_ayi
+  ÏD  D   A (0b"
 	agac_ruhu
-  ãD @2D  (B (0b"
+ °	E À.D  à@ (0b"
 	agac_ruhu
- €E @2D  (B (0b&
-dev_esekarisi
-  ãD @MD  (B (0b&
-dev_esekarisi
- €E @MD  (B (0b&
-goblin_samani
-  ãD €hD  (B (0b&
-goblin_samani
- €E €hD  (B (0b(
+ pE  4D  à@ (0b"
+	agac_ruhu
+ PE @2D  à@ (0b"
+	agac_ruhu
+ ÀE @"D  à@ (0b"
+	agac_ruhu
+  E ÀD  à@ (0b(
 yasli_agac_ruhu
-   E   D  pB (0b%
+ pE  1D   A (0b(
+yasli_agac_ruhu
+ E @#D   A (0b&
+dev_esekarisi
+ €åD €@D   A (0b&
+dev_esekarisi
+  ÔD €6D   A (0b&
+dev_esekarisi
+ @E €ED   A (0b&
+dev_esekarisi
+ €ôD @ID   A (0b&
+dev_esekarisi
+ @E  4D   A (0b&
+dev_esekarisi
+ €
+E  MD   A (0b&
+goblin_samani
+ ĞE €\D  à@ (0b&
+goblin_samani
+ E ÀbD  à@ (0b&
+goblin_okcusu
+ E ÀbD  à@ (0b&
+goblin_samani
+  şD ÀeD  à@ (0b&
+goblin_samani
+ àúD @^D  à@ (0b&
+goblin_okcusu
+ àúD @^D  à@ (0b&
+goblin_samani
+ `şD  QD  à@ (0b&
+goblin_samani
+ E €SD  à@ (0b&
+goblin_samani
+  áD @[D  à@ (0b&
+goblin_samani
+ `İD À\D  à@ (0b&
+goblin_samani
+ ÀE ÀYD  à@ (0b&
+goblin_samani
+ ÀE @YD  à@ (0b%
 goblin_krali
    E  aD  €@ (0j
 
    E  4BGeÃ§it‚Ç
-ê  €D   A%  \B-   B5  €?:øWDoCC%1EB-¬æB:WøVD?ºD%kİ	B-hÌQB:ßC+äpD%V3B-ÂÛ_B:¬zmDñò%D%ä€TB-L&B:z5½CUD%Ÿ®ùA-ïD#B:‹FDœ?D%.ôA-©ã0B:¡kD
-°#C%uB-ŞB:Õ<nD?®ÏC%ÍK7B-æk$B:!·BøLD%°9B-4åB:¦DöC€ C%ÇÄ¬B-0FA:ˆìgDô¾¹C%†½MB-ˆvA:>Dú1D% ‰cB-4­TA:¡¹XD^âÈC%³B-HˆuA:I¶DXÎ)D%G/CB-…æuA:ŸpDT1D%ÌüVB-ªã@:v<!CÌªC%ä®·B-ÚùA:ÃÚ}CiaD%\Ÿ‘B-œç@:ŒµhDÊDD%t5B-à4lA:h,C"4ïB%·iB-×^‰A:íÔ»Cø2ĞC%\ë“B-ÌN}A:w‚kDÂdnD%ZºB-8ÅZA:~cCDMãÂC%ô†B-®çMA:ÿ9C ıC%œ—B-AbA:ÑQñC<.½C%ŞˆB-Âï4A:@oC«L6D%7;’B-ö’A:{UZDÔeB%|ÎœB-@{sA:”BCóˆB%.
-ˆB-^uA:óDAŞC%ˆuÆB-×æ}A:UEhDÀŒDD%«2oB-ªÇAB   D  ŒB  A%   AB  D  ¤B  À@%   AB   D  4B   A%  `AJ   D   D%  €D-  À@5  °ARšYD Q*Df¦D%à®+DR QDšY)Dà®D%f¦,DR]ÕD]Õ)D£*D%£*,DRš™
+ê  €D   A%  \B-   B5  €?:øWDoCC%1EB-¬æB:O	ÔCAopD%˜BB-?
+B:ŸJ%D¬zmD%ˆ~lB-ø GB:cƒBRÒKD%„Ã-B-dxnB:z5½CUD%Ÿ®ùA-ïD#B:‹FDœ?D%.ôA-©ã0B:ÃƒC ¹–C%ş;)B-²WB:¾HoDã÷B%lB-Ï^kB:­›COpqD%ğs	B-Ê©)B:ÈéCÕ<nD%•“]B-{,A:Ì.CQ“C%Ì×xB-˜è†A:ıçqD<C%ç
+ªB-É:A:øLDd˜‹C%FD+B-ntA:€ CSD%¯{‰B-Ÿ—A:ô¾¹CZAD%öÀÁB-LA:ú1DôûD%U¨B-Ñl~A:^âÈCW¯@D%nä¹B-¤Kø@:XÎ)D6!AD%¢L™B-pıA:T1Dš C%Å˜B-Pò‚A:ÌªC$ñ¨C%I=B-úşHA:iaD9–C%ş<UB-†}â@:ÊDDj5D%ğ(ÂB-’hA:"4ïB‡úcD%C@B-Æ«LA:ø2ĞCŒJD%•½tB-à…A:ÂdnDùX D%Â›ÃB-‡6A:MãÂCGÍD%0Û®B-û€RA: ıC™,)D%rCB-×ü:A:<.½CkCåC%4ˆB-XøIA:«L6DQFoC%ò†QB-úãZAB   D  ŒB  A%   AB  D  ¤B  À@%   AB   D  4B   A%  `AJ   D   D%  €D-  À@5  °ARšYD Q*Df¦D%à®+DR QDšY)Dà®D%f¦,DR]ÕD]Õ)D£*D%£*,DRš™
 DGßCffD%¹üâCR£D33ÜC]şD%ÍÌåCRŸMD=›İCa²D%ÃdäCR3sëCs·CÍŒîC%HCRº[ìCfæCF¤íC%šCRvçëCíÎCŠîC%1CR3óğCs·	CÍôC%HCRºÛñCfæCF$óC%šCRvgñCíÎCŠ˜óC%1CR3óäCs·	CÍèC%HCRºÛåCfæCF$çC%šCRvgåCíÎCŠ˜çC%1CR3óäCs·CÍèC%HCRºÛåCfæCF$çC%š CRvgåCíÎCŠ˜çC%1Cj:
 devasa_agacKit_KadimAgac  D%  +D-  ‡C5  B=  à@Eš™?j;
 cokmus_kuleKit_CokmusKule  D%  áC-  ‡C5  ĞA=   AEÍÌL?j7
 	tas_kemerKit_TasKemer  êC%  C-  ´B5  B=   AE   ?’
 
-  E  ¤BSilvanusiksirR›Sisli BataklÄ±k  @E"
+  E  ¤BSilvanusiksirRÜ!Sisli BataklÄ±k  @E"
   €E  €D(0:#3a4a30B#4a5a2aJ#4a4a40R#7a8a78]ÍÌL?b+
 bataklik_kurbagasi
- €QE  *C  (B (0b+
+ TE  †C  à@ (0b+
 bataklik_kurbagasi
- €nE  *C  (B (0b%
+  mE  C  à@ (0b+
+bataklik_kurbagasi
+ ÀfE  zC  à@ (0b+
+bataklik_kurbagasi
+ àIE  ‡C  à@ (0b+
+bataklik_kurbagasi
+ ÀGE  yC  à@ (0b+
+bataklik_kurbagasi
+  \E  :C  à@ (0b+
+bataklik_kurbagasi
+  dE  C  à@ (0b%
 suluk_yigini
- €QE €‹C  (B (0b%
+ ÀLE  ªC  à@ (0b%
 suluk_yigini
- €nE €‹C  (B (0b(
+ °TE  ¯C  à@ (0b%
+suluk_yigini
+ ğkE €ƒC  à@ (0b%
+suluk_yigini
+ @gE  C  à@ (0b%
+suluk_yigini
+  ZE  ÄC  à@ (0b(
 kertenkele_adam
- €QE €ÁC  (B (0b(
+  QE €ŞC  à@ (0b(
 kertenkele_adam
- €nE €ÁC  (B (0b$
-curuk_zombi
- €QE  øC  (B (0b$
-curuk_zombi
- €nE  øC  (B (0b-
+ PE  íC  à@ (0b-
 kertenkele_savascisi
- €QE  D  (B (0b-
+ PE  íC  à@ (0b(
+kertenkele_adam
+ @NE €íC  à@ (0b-
 kertenkele_savascisi
- €nE  D  (B (0b(
-bataklik_cadisi
- €QE @2D  (B (0b(
-bataklik_cadisi
- €nE @2D  (B (0b"
-	su_yilani
- €QE @MD  (B (0b"
-	su_yilani
- €nE @MD  (B (0b'
+ @NE €ÕC  à@ (0b(
+kertenkele_adam
+ PE  ÑC  à@ (0b-
+kertenkele_savascisi
+ PE  ÑC  à@ (0b(
+kertenkele_adam
+ ğqE €çC  à@ (0b(
+kertenkele_adam
+ ĞpE  øC  à@ (0b-
+kertenkele_savascisi
+ ĞpE  øC  à@ (0b(
+kertenkele_adam
+ `nE €òC  à@ (0b-
+kertenkele_savascisi
+ €nE  àC  à@ (0b(
+kertenkele_adam
+ ppE  İC  à@ (0b-
+kertenkele_savascisi
+ ppE  İC  à@ (0b-
+kertenkele_savascisi
+ 0YE €ïC  à@ (0b-
+kertenkele_savascisi
+  hE  ÜC  à@ (0b$
+curuk_zombi
+ pSE €D  à@ (0b$
+curuk_zombi
+ °QE €D  à@ (0b$
+curuk_zombi
+ ĞPE ÀD  à@ (0b$
+curuk_zombi
+ @RE @D  à@ (0b$
+curuk_zombi
+ 0nE @D  à@ (0b$
+curuk_zombi
+ mE ÀD  à@ (0b$
+curuk_zombi
+ °kE  D  à@ (0b$
+curuk_zombi
+  mE €D  à@ (0b'
 bataklik_trolu
- €QE €hD  (B (0b'
+ PbE À!D  à@ (0b'
 bataklik_trolu
- €nE €hD  (B (0b"
+ °_E À,D  à@ (0b"
 	trol_sefi
-  `E   D  pB (0b#
+ °_E À,D  à@ (0b'
+bataklik_trolu
+ °]E À#D  à@ (0b'
+bataklik_trolu
+ €_E @D  à@ (0b"
+	trol_sefi
+ €_E @D  à@ (0b(
+bataklik_cadisi
+ €OE À5D  à@ (0b(
+bataklik_cadisi
+ PME  8D  à@ (0b(
+bataklik_cadisi
+ NE @0D  à@ (0b(
+bataklik_cadisi
+ psE  8D  à@ (0b(
+bataklik_cadisi
+ qE @;D  à@ (0b(
+bataklik_cadisi
+ €qE @1D  à@ (0b"
+	su_yilani
+ PVE €@D  à@ (0b"
+	su_yilani
+ àgE €=D  à@ (0b"
+	su_yilani
+ ĞHE ÀKD  à@ (0b"
+	su_yilani
+ àqE À?D  à@ (0b"
+	su_yilani
+ ÀSE €UD  à@ (0b"
+	su_yilani
+  mE  WD  à@ (0b(
+bataklik_cadisi
+ `gE €ND  à@ (0b"
+	su_yilani
+ aE @PD  à@ (0b'
+bataklik_trolu
+ PbE €PD  à@ (0b(
+bataklik_cadisi
+  eE ÀDD  à@ (0b'
+bataklik_trolu
+ @PE €hD  à@ (0b'
+bataklik_trolu
+  YE  fD  à@ (0b'
+bataklik_trolu
+  hE €hD  à@ (0b'
+bataklik_trolu
+ ĞpE ÀbD  à@ (0b(
+kertenkele_adam
+ ğaE  C  À@ (0b(
+kertenkele_adam
+ À]E  –C  À@ (0b(
+kertenkele_adam
+ @bE  áC  À@ (0b#
 
 sis_cadisi
   `E  aD  €@ (0j
 
-  `E  4BGeÃ§it‚³ß  €D  @@%  B-  ŒB5  €?:›½ÃC¦´æC%ÎÔ:B-³`øA:<ÑCÄ
-‹C%O7B-u¹B:¶RD6 ³C%„B-¾u\B:š¸Bá‹D%—ô6B-{ÁB:iDÖ/PD%êBgB-Ô>A:æ-FDÀFD%ÔßHB-ˆA:Ÿ¤C/ ßB%–OB-“%uA:ŒP’CKÖBD%*³cB-²ÍEA:ßCÛœ÷C%Ç?B-¨cA:}ªC¿;B%ë0B-•A:¢ëD?SòC%èËB-ù@:ŠÖYD ^fD%õV™A-¹²±?:·à6Dì›D%6~B->Då?:.D©a®B%äA-¢¼@:{Ğ§C2ÓaD%ÔÄA-Üvà?:ìj?DÀO?D%BB- @:3­CË;D%óÃB-ÂšÒ?:‡³DÒ9ùB%ŒĞËA-ä`¸?:‹ÂND_˜C%È6B-;B@:IódD-ËC%ˆæB- ;¼?:ìùcDÒD%íçA- ï?:)èD«gC%aÜ½A-<Ş?:SeWDÆq(D%x{îA-üµ?:}¤ûC©C%7B-Ã’ @:&jD$" D%¡CæA-½@:²ß£B´LËB%ÓÇ’A-„|¡?:ÿÛ\CŞD%¢ˆûA-¾³š?:/ÿÒBöÅ"C%GüA-Sğ³?:¨½”CÑt-D%s>ÌA-…è@:R+CıwgB%«›öA-1_á?:J	DOŒC%TáA-Yö½?:¬µD0ç—C%¬¤B-¬Ì@: äCU8C%l5”A-qó
-@:R¸ADlgD%Pê©A-Ş £?:èªCÜ8§C%]ÆA-Y›	@B   D  ŒB  A%   AB  D  ¤B  À@%   AB   D  4B   A%  `AJ   D   D%  €D-  À@5  °ARšYD$gLDf¦D%Ü˜NDR$çDšÙJDÜD%f&PDR_ D_ KD¡ßD%¡_ODRšYD$gODf¦D%Ü˜QDR$çDšÙMDÜD%f&SDR_ D_ ND¡ßD%¡_RDRšYD$gRDf¦D%Ü˜TDR$çDšÙPDÜD%f&VDR_ D_ QD¡ßD%¡_UDR33¦C BÍÌ¯C%åò¯BRG©CÍÌ”B¹ü¬C%33»BR=›§CôlšBÃd®C%“µBR3³İCA¢CÍLäC%¿]‘CRA¢ßC3³ŒC¿]âC%ÍL“CRºªŞCºªCFUãC%FU’CjA
+  `E  4BGeÃ§it‚³ß  €D  @@%  B-  ŒB5  €?:r CÛ(0D%©$AB-‘¬fB:‡fD²YèC%>eQB-kÖüA:Ö/PDv4†C%QIB-êoB:Ÿ¤C/ ßB%rB-|7UB:ŒP’CKÖBD%*³cB-²ÍEA:ßCÛœ÷C%Ç?B-¨cA:}ªC¿;B%ë0B-•A:¢ëD?SòC%<Ğ­B-0ÑA:ŠÖYD ^fD%e¼,B-pœ÷@:·à6Dì›D%O¸B-¾N7A:.D©a®B%äA-¢¼@:{Ğ§C2ÓaD%ÔÄA-Üvà?:ìj?DÀO?D%BB- @:3­CË;D%óÃB-ÂšÒ?:‡³DÒ9ùB%ŒĞËA-ä`¸?:‹ÂND_˜C%È6B-;B@:IódD-ËC%ˆæB- ;¼?:ìùcDÒD%íçA- ï?:)èD«gC%aÜ½A-<Ş?:SeWDÆq(D%x{îA-üµ?:}¤ûC©C%7B-Ã’ @:&jD$" D%¡CæA-½@:²ß£B´LËB%ÓÇ’A-„|¡?:ÿÛ\CŞD%¢ˆûA-¾³š?:/ÿÒBöÅ"C%GüA-Sğ³?:¨½”CÑt-D%s>ÌA-…è@:R+CıwgB%«›öA-1_á?:J	DOŒC%TáA-Yö½?:¬µD0ç—C%¬¤B-¬Ì@: äCU8C%l5”A-qó
+@:R¸ADlgD%Pê©A-Ş £?:èªCÜ8§C%]ÆA-Y›	@:CëÃC&‚ÌB%=xB-á@:CüCÛ	D%4B-–­@:¹x/D!9ÀB%¡„”A-æ@B   D  ŒB  A%   AB  D  ¤B  À@%   AB   D  4B   A%  `AJ   D   D%  €D-  À@5  °ARšYD$gLDf¦D%Ü˜NDR$çDšÙJDÜD%f&PDR_ D_ KD¡ßD%¡_ODRšYD$gODf¦D%Ü˜QDR$çDšÙMDÜD%f&SDR_ D_ ND¡ßD%¡_RDRšYD$gRDf¦D%Ü˜TDR$çDšÙPDÜD%f&VDR_ D_ QD¡ßD%¡_UDR33¦C BÍÌ¯C%åò¯BRG©CÍÌ”B¹ü¬C%33»BR=›§CôlšBÃd®C%“µBR3³İCA¢CÍLäC%¿]‘CRA¢ßC3³ŒC¿]âC%ÍL“CRºªŞCºªCFUãC%FU’CjA
 yikik_katedralKit_YikikKatedral  D% €PD-  ‡C5  (B=  °AEš™™?j;
 cokmus_kuleKit_CokmusKule  «C%  ¨B-  ´B5  ĞA=   AEÍÌL?j2
 banyan
 Kit_Banyan  áC%  C-  ´B5   B=  à@Eš™?’
 
-  aE  ¤BCharoniksirRÜKÄ±zÄ±l Kanyon  E"
+  aE  ¤BCharoniksirRÄ"KÄ±zÄ±l Kanyon  E"
   °E  €D(0!:#8a4a2aJ#a0583aR#c0906a]33³?b(
 kanyon_akbabasi
- À˜E  *C  (B (0b(
+ šE  VC  à@ (0b(
 kanyon_akbabasi
- @§E  *C  (B (0b 
+ (˜E  ^C  à@ (0b(
+kanyon_akbabasi
+ ğ˜E  $C  à@ (0b(
+kanyon_akbabasi
+ ©E  `C  à@ (0b(
+kanyon_akbabasi
+ (§E  hC  à@ (0b(
+kanyon_akbabasi
+ ğ§E  .C  à@ (0b 
 tas_dev
- À˜E €‹C  (B (0b 
+  •E  –C   A (0b 
 tas_dev
- @§E €‹C  (B (0b#
+ €œE  ‘C   A (0b 
+tas_dev
+ `£E  –C   A (0b 
+tas_dev
+ €ªE  ŸC   A (0b 
+tas_dev
+ `™E  ªC   A (0b 
+tas_dev
+  §E  ªC   A (0b#
 
 kum_akrebi
- À˜E €ÁC  (B (0b#
+ à¡E  ÆC  à@ (0b#
 
 kum_akrebi
- @§E €ÁC  (B (0b&
-ork_savascisi
- À˜E  øC  (B (0b&
-ork_savascisi
- @§E  øC  (B (0b#
+ 8¡E  ŞC  à@ (0b#
 
-ork_okcusu
- À˜E  D  (B (0b#
+kum_akrebi
+ @ŸE  âC  à@ (0b#
 
-ork_okcusu
- @§E  D  (B (0b%
-kum_solucani
- À˜E @2D  (B (0 b%
-kum_solucani
- @§E @2D  (B (0 b%
-ork_buyucusu
- À˜E @MD  (B (0!b%
-ork_buyucusu
- @§E @MD  (B (0!b
-harpi
- À˜E €hD  (B ( 0!b
-harpi
- @§E €hD  (B ( 0!b"
+kum_akrebi
+ €E  ÌC  à@ (0b"
 	dev_akrep
-   E   D  pB (!0!b'
+ €E  ÌC  à@ (!0!b#
+
+kum_akrebi
+ øE  ¬C  à@ (0b#
+
+kum_akrebi
+   E  ³C  à@ (0b"
+	dev_akrep
+   E  ³C  à@ (!0!b#
+
+kum_akrebi
+ P•E  ÍC  à@ (0b#
+
+kum_akrebi
+ àªE  ÈC  à@ (0b&
+ork_savascisi
+ Ğ˜E ÀD  à@ (0b&
+ork_savascisi
+ (˜E @D  à@ (0b#
+
+ork_okcusu
+ (˜E @D  à@ (0b#
+
+ork_okcusu
+ `—E  
+D  à@ (0b&
+ork_savascisi
+ P—E @D  à@ (0b&
+ork_savascisi
+ P˜E  øC  à@ (0b#
+
+ork_okcusu
+ P˜E  øC  à@ (0b&
+ork_savascisi
+ È¨E  D  à@ (0b&
+ork_savascisi
+ ¨E €D  à@ (0b#
+
+ork_okcusu
+ ¨E €D  à@ (0b#
+
+ork_okcusu
+ (§E €D  à@ (0b&
+ork_savascisi
+ È¦E ÀD  à@ (0b&
+ork_savascisi
+ ¨E  ıC  à@ (0b#
+
+ork_okcusu
+ ¨E  ıC  à@ (0b#
+
+ork_okcusu
+ €œE  D  à@ (0b#
+
+ork_okcusu
+  ¤E €D  à@ (0b#
+
+ork_okcusu
+ ¸•E €D  à@ (0b#
+
+ork_okcusu
+ àªE €"D  à@ (0b%
+kum_solucani
+ Ğ—E  4D   A (0 b%
+kum_solucani
+  E  /D   A (0 b%
+kum_solucani
+ `¨E  4D   A (0 b%
+kum_solucani
+ H«E ÀED   A (0 b%
+kum_solucani
+ P•E  CD   A (0 b%
+ork_buyucusu
+  ¡E  VD  à@ (0!b%
+ork_buyucusu
+  ¡E À`D  à@ (0!b&
+ork_savascisi
+  ¡E À`D  à@ (0b%
+ork_buyucusu
+ ÀŸE  `D  à@ (0!b%
+ork_buyucusu
+ ØE @XD  à@ (0!b&
+ork_savascisi
+ ØE @XD  à@ (0b%
+ork_buyucusu
+ ŸE @LD  à@ (0!b%
+ork_buyucusu
+ ° E  ND  à@ (0!b#
+
+ork_okcusu
+ ° E  ND  à@ (0b
+harpi
+ X›E €_D  à@ ( 0!b
+harpi
+ à™E @dD  à@ ( 0!b
+harpi
+ H™E €XD  à@ ( 0!b
+harpi
+ ÀšE ÀSD  à@ ( 0!b
+harpi
+ è¦E €_D  à@ ( 0!b
+harpi
+ p¥E @dD  à@ ( 0!b
+harpi
+ Ø¤E €XD  à@ ( 0!b
+harpi
+ P¦E ÀSD  à@ ( 0!b&
+ork_savascisi
+  ¡E  C  À@ (0b&
+ork_savascisi
+  ŸE €¢C  À@ (0b&
+ork_savascisi
+  ¡E  ëC  À@ (0b'
 ork_savas_beyi
    E  aD  €@ ("0"j
 
-   E  4BGeÃ§it‚²Ô  €D   @%  pB-   B5  €?:2#!Co¢#D%28?B-÷rlB:kpDÇ0D%–B-¹.0B:j3]D¦+C%=EB-„›@B:x›ÿB]¾@D%NoEB-?LB:=D<WD%ˆm*B-‚ B:"‡fD(¬C%^€A-zUA:”HDW¦ˆC%ŒäA-TA:°“úB]¾ĞB%›]B-ŸÈTA:5ÕWDhHmD%H”úA-È/A:‚N[D C%V B-ËÃ(A:åEnDƒjB%úFÕA-eØ‰A:92VDĞÍ@D%<`uA-A:÷ò_D5TD%dÏB-Nl6A:*W$DÇ(D%8R A-«Z>A:ÑCiC%•·B-(òqA:ÅÑÑC—o¡C%iÅ†A-Å¶…A:ÔcÎCC>D%×ÍzA-,zA:«êiD'ZFD%fÄA-dO|A:5voD‡1C%.çºA-ÂÔA:?-MC##mD%q{A-õA:>üC ÀKC%’YB-ú1=A:™ZDUìC%îYB-3œVA:‰ãDM/D%®+A-øîdA:®ZDáïC%ä1õA- 'A:vQDUµXD%NäB-Ï¶JA:(‚aDóÔ^D%¨Â¼A-Ç¨A:}B‰ D%õB-·¦uA:K©B§VD%BÙ¡B-AcA:úûéC_¬C%J”B-ááÛ@:5üTCìz†C%¥B-­ XA:ªBŸC™†&D%ˆĞ^B-»#A:bŞBßùèB%0¾ B-jÔNA:Û<]D%ÂaD%àZB-ö7A:§å'D«i(C%ƒ@B-.WBA:·¯ûBÎy=D% 'B-¤52AB   D  ŒB  A%   AB  D  ¤B  À@%   AB   D  4B   A%  `AJ   D   D%  €D-  À@5  °AR3sÓCs·CÍŒÖC%HCRº[ÔCfæCF¤ÕC%šCRvçÓCíÎCŠÖC%1CR3óØCs·	CÍÜC%HCRºÛÙCfæCF$ÛC%šCRvgÙCíÎCŠ˜ÛC%1CR3óÌCs·	CÍĞC%HCRºÛÍCfæCF$ÏC%šCRvgÍCíÎCŠ˜ÏC%1CR3óÌCs·CÍĞC%HCRºÛÍCfæCF$ÏC%š CRvgÍCíÎCŠ˜ÏC%1CRš¹%Ds·-CfF'D%H0CRİ-&Dfæ+C#Ò&D%š2CR»ó%DíÎ,CE'D%11CRšù"Ds·1Cf†$D%H4CRİm#Dfæ/C#$D%š6CR»3#DíÎ0CEL$D%15CRšù(Ds·1Cf†*D%H4CRİm)Dfæ/C#*D%š6CR»3)DíÎ0CEL*D%15CRšù(Ds·Cf†*D%H"CRİm)DfæC#*D%š$CR»3)DíÎCEL*D%1#CRš™D£.DffD%]~0DR£Dš-D]şD%fæ1DRŸMDŸÍ-Da²D%a21Dj7
+   E  4BGeÃ§it‚’Ô  €D   @%  pB-   B5  €?:  ‘C  HC%  °A-  `A: €@D  RC%  °A-  `A:  ¥C  \D%  °A-  €A:  /D  \D%  °A-  €A:wßBkpD%vÛB-Vz?B:Ş_DÜg_D%{eB-ÒWYB:<WD0eİB%gÕMB->¡ùA:hHmDò¢C%¨ sB-š97B:åEnDƒjB%HK9B-˜ÄfB:*:YCÿAC%J¦A-É\A:÷Dó¨uC%ÑDA-YæA:'´nDÑC%VñÅA-ğA:FğBxC%Y7B-+A:~!’BÔcÎC%v$B-ZËzA:2p1D¿pÌC%[B-8h	A:ó8D¤±D%^8®A-îkCA:}©C¶ÃC%ÚãB-Ü»5A:—C7³C%%¨A-boA:Û8CÒw	D%¥“ÁA-HiA:Ø“B?-MC%øõ‰A-/¢A:<šDæ@>D%dÂ§A-ß€A:ªQXD?msD%JÁÀA-Bá‰A:]CI.ED%(- B-°\uA:UµXD¿«ğC%~÷B- 7A:}B‰ D%õB-·¦uA:K©B§VD%5 B-`–mA:™†&Dë¯»C%JM²A-?¨kA:ßùèBVëD%—…A-@'A:˜á–BÓÕB%˜ÆB-P
+ A:‚™XDn3D%‰"†A-Ù8A:3İ\D»ÑEC%fÕéA-…(A:§î“CnÚˆC%2"°B-$nA:\œbD|ÈD%àH¡B-ÍÔü@:bD«—fD%ö
+kB-ÉA:›’CgED%‹‘ˆB-múA:¥\D‚üÓC%r!B-e-ŠA:£š‡CÓ1D%rO³B-Y5A:<³dC0ÚQD%$ÄB-µUJA:ÅÓ™C	2ÑC%nŠB-ZeAB   D  ŒB  A%   AB  D  ¤B  À@%   AB   D  4B   A%  `AJ   D   D%  €D-  À@5  °AR3sÓCs·CÍŒÖC%HCRº[ÔCfæCF¤ÕC%šCRvçÓCíÎCŠÖC%1CR3óØCs·	CÍÜC%HCRºÛÙCfæCF$ÛC%šCRvgÙCíÎCŠ˜ÛC%1CR3óÌCs·	CÍĞC%HCRºÛÍCfæCF$ÏC%šCRvgÍCíÎCŠ˜ÏC%1CR3óÌCs·CÍĞC%HCRºÛÍCfæCF$ÏC%š CRvgÍCíÎCŠ˜ÏC%1CRš¹%Ds·-CfF'D%H0CRİ-&Dfæ+C#Ò&D%š2CR»ó%DíÎ,CE'D%11CRšù"Ds·1Cf†$D%H4CRİm#Dfæ/C#$D%š6CR»3#DíÎ0CEL$D%15CRšù(Ds·1Cf†*D%H4CRİm)Dfæ/C#*D%š6CR»3)DíÎ0CEL*D%15CRšù(Ds·Cf†*D%H"CRİm)DfæC#*D%š$CR»3)DíÎCEL*D%1#CRš™D£.DffD%]~0DR£Dš-D]şD%fæ1DRŸMDŸÍ-Da²D%a21Dj7
 	tas_kemerKit_TasKemer  ÒC%  C-  ´B5  B=   AE   ?j7
 	tas_kemerKit_TasKemer  (D%  (C-  ‡C5  B=   AE   ?j;
 cokmus_kuleKit_CokmusKule  D% €/D-  ‡C5  ĞA=   AEÍÌL?’
 
  € E  ¤B
-PtolemaiosiksirRĞKÃ¼l DaÄŸlarÄ±  ğE"
+PtolemaiosiksirRÆ1KÃ¼l DaÄŸlarÄ±  ğE"
   F  €D("0<:#3a3430B#2a2420J#2c2826R#6a5048]  €?b"
 	kul_kurdu
- @öE  C  B ("0$b"
+  õE  C  à@ ("0$b"
 	kul_kurdu
-  F  C  B ("0$b'
+  øE  HC  à@ ("0$b"
+	kul_kurdu
+ ğF  C  à@ ("0$b"
+	kul_kurdu
+  F  \C  à@ ("0$b"
+	kul_kurdu
+ pF  ‚C  à@ ("0$b'
 ates_semenderi
-  üE  C  B (#0%b'
+ ¸ùE  C  à@ (#0%b'
 ates_semenderi
- ğF  C  B (#0%b&
-kukurt_bocegi
- @öE  TC  B ($0&b&
-kukurt_bocegi
-  F  TC  B ($0&b%
-komur_golemi
-  üE  TC  B (%0'b%
-komur_golemi
- ğF  TC  B (%0'b%
-kul_yarasasi
- @öE  ‰C  B (&0(b%
-kul_yarasasi
-  F  ‰C  B (&0(b&
-ocak_hortlagi
-  üE  ‰C  B ('0)b&
-ocak_hortlagi
- ğF  ‰C  B ('0)b'
+ ØøE  -C  à@ (#0%b'
+ates_semenderi
+ ¨F  C  à@ (#0%b'
+ates_semenderi
+ pF  >C  à@ (#0%b'
+ates_semenderi
+ €F  ğB  à@ (#0%b'
 yasli_semender
-   F  TC  4B ()0)b)
-lanetli_ustabasi
-   F   C  €@ (*0*b#
+ Ì F  :C   A ()0)b'
+yasli_semender
+  F  )C   A ()0)b&
+kukurt_bocegi
+  õE  pC  à@ ($0&b&
+kukurt_bocegi
+ €üE  fC  à@ ($0&b&
+kukurt_bocegi
+ àF  ‚C  à@ ($0&b&
+kukurt_bocegi
+ àöE  –C  à@ ($0&b%
+komur_golemi
+ t F  ™C  à@ (%0'b&
+ocak_hortlagi
+ 8 F €¥C  à@ ('0)b%
+komur_golemi
+ (ÿE €¡C  à@ (%0'b&
+ocak_hortlagi
+ (ÿE €¡C  à@ ('0)b&
+ocak_hortlagi
+ ğşE €C  à@ ('0)b%
+komur_golemi
+  F €C  à@ (%0'b%
+kul_yarasasi
+ PúE   C  à@ (&0(b%
+kul_yarasasi
+ ğF   C  à@ (&0(b%
+kul_yarasasi
+ °ôE  ¥C  à@ (&0(b%
+kul_yarasasi
+ ÀF  ¥C  à@ (&0(b#
 
 lav_golemi
- @öE €¬C  B (*0,b#
+ dF €ÄC   A (*0,b#
 
 lav_golemi
-  F €¬C  B (*0,b(
-kara_cam_akrebi
-  üE €¬C  B (+0-b(
-kara_cam_akrebi
- ğF €¬C  B (+0-b(
-cehennem_tazisi
- @öE €ËC  B (,0.b(
-cehennem_tazisi
-  F €ËC  B (,0.b(
-ates_elementali
-  üE €ËC  B (-0/b(
-ates_elementali
- ğF €ËC  B (-0/b#
+ F €ÍC   A (*0,b#
 
-kul_cadisi
- @öE €êC  B (.00b#
-
-kul_cadisi
-  F €êC  B (.00b'
+lav_golemi
+ ¤F €ºC   A (*0,b'
 magma_solucani
-  üE €êC  B (/01b'
+  şE €÷C   A (/01b'
 magma_solucani
- ğF €êC  B (/01b)
+  øE €øC   A (/01b'
+magma_solucani
+  øE ÀD   A (/01b(
+kara_cam_akrebi
+ ÀøE  ÄC  à@ (+0-b(
+kara_cam_akrebi
+ °÷E €ÏC  à@ (+0-b)
 kara_cam_muhafiz
-   F €ËC  4B (101b"
-	kor_lordu
-   F À D  €@ (202b"
+ °÷E €ÏC  à@ (101b(
+kara_cam_akrebi
+ ÷E  ÂC  à@ (+0-b(
+kara_cam_akrebi
+ À÷E  ·C  à@ (+0-b(
+kara_cam_akrebi
+ ÌF €àC  à@ (+0-b(
+kara_cam_akrebi
+ @F €èC  à@ (+0-b)
+kara_cam_muhafiz
+ @F €èC  à@ (101b(
+kara_cam_akrebi
+ PF  ×C  à@ (+0-b(
+cehennem_tazisi
+ €üE  ÒC  à@ (,0.b(
+cehennem_tazisi
+ `F  ÜC  à@ (,0.b(
+cehennem_tazisi
+  õE  æC  à@ (,0.b(
+cehennem_tazisi
+ À F  ¾C  à@ (,0.b(
+ates_elementali
+ ğúE  ëC  à@ (-0/b(
+ates_elementali
+  F  ğC  à@ (-0/b(
+ates_elementali
+ 0F  úC  à@ (-0/b#
+
+kul_cadisi
+ põE @D  à@ (.00b#
+
+kul_cadisi
+ ¨ôE ÀD  à@ (.00b#
+
+kul_cadisi
+ ÈôE  D  à@ (.00b#
+
+kul_cadisi
+ ¼F ÀD  à@ (.00b#
+
+kul_cadisi
+ $F @D  à@ (.00b"
 	karabasan
- @öE  D  B (204b"
+ @úE ÀD  à@ (204b"
 	karabasan
-  F  D  B (204b%
+ ùE €D  à@ (204b%
 iblis_okcusu
-  üE  D  B (305b%
+ ùE €D  à@ (305b%
 iblis_okcusu
- ğF  D  B (305b"
-	alev_cini
- @öE €D  B (406b"
-	alev_cini
-  F €D  B (406b&
-kanatli_iblis
-  üE €D  B (507b&
-kanatli_iblis
- ğF €D  B (507b!
-kul_devi
- @öE  &D  B (607b!
-kul_devi
-  F  &D  B (607b'
+ °øE ÀD  à@ (305b"
+	karabasan
+ ¸øE @D  à@ (204b%
+iblis_okcusu
+ ¸øE @D  à@ (305b"
+	karabasan
+ ˜ùE @D  à@ (204b"
+	karabasan
+ ØF ÀD  à@ (204b"
+	karabasan
+ TF  D  à@ (204b%
+iblis_okcusu
+ TF  D  à@ (305b%
+iblis_okcusu
+ àF @D  à@ (305b"
+	karabasan
+ àF  D  à@ (204b%
+iblis_okcusu
+ àF  D  à@ (305b"
+	karabasan
+ DF  D  à@ (204b"
+	karabasan
+ € F ÀD  à@ (204b'
 iblis_komutani
-   F €D  4B (707b!
-lav_devi
-   F €1D  €@ (808b&
+ € F ÀD  à@ (707b%
+iblis_okcusu
+  ÿE ÀD  à@ (305b"
+	karabasan
+ ĞÿE @D  à@ (204b'
+iblis_komutani
+ ĞÿE @D  à@ (707b"
+	alev_cini
+  õE  %D  à@ (406b"
+	alev_cini
+ €üE  *D  à@ (406b"
+	alev_cini
+  F €,D  à@ (406b"
+	alev_cini
+ pF  %D  à@ (406b&
+kanatli_iblis
+ Ğ÷E  /D  à@ (507b&
+kanatli_iblis
+ 0F €1D  à@ (507b&
+kanatli_iblis
+ À F  *D  à@ (507b!
+kul_devi
+ °ôE  4D   A (607b!
+kul_devi
+ ğúE  9D   A (607b!
+kul_devi
+ ğF  9D   A (607b!
+kul_devi
+ ¸F @4D   A (607b&
 ejder_yavrusu
- @öE À7D  B (709b&
+ ¼ F €OD  à@ (709b&
 ejder_yavrusu
-  F À7D  B (709b&
+ T F ÀVD  à@ (709b&
+ejder_yavrusu
+ ğşE @TD  à@ (709b&
+ejder_yavrusu
+ ¨şE €JD  à@ (709b&
+ejder_yavrusu
+ < F À@D  à@ (709b&
 kor_sovalyesi
-  üE À7D  B (80:b&
+ °øE  XD  à@ (80:b&
 kor_sovalyesi
- ğF À7D  B (80:b"
+ è÷E €^D  à@ (80:b"
 	ruh_yakan
- @öE @GD  B (90;b"
+ è÷E €^D  à@ (90;b"
 	ruh_yakan
-  F @GD  B (90;b%
-alev_kartali
-  üE @GD  B (:0<b%
-alev_kartali
- ğF @GD  B (:0<b$
-volkan_devi
- @öE ÀVD  B (:0<b$
-volkan_devi
-  F ÀVD  B (:0<b%
+ (÷E @[D  à@ (90;b&
+kor_sovalyesi
+ 8÷E @QD  à@ (80:b%
 kor_generali
-   F @GD  4B (<0<b$
+ 8÷E @QD  à@ (<0<b"
+	ruh_yakan
+ øE  OD  à@ (90;b&
+kor_sovalyesi
+  F @VD  à@ (80:b&
+kor_sovalyesi
+ DF €\D  à@ (80:b"
+	ruh_yakan
+ DF €\D  à@ (90;b"
+	ruh_yakan
+ °F @ZD  à@ (90;b&
+kor_sovalyesi
+ ØF €PD  à@ (80:b%
+kor_generali
+ ØF €PD  à@ (<0<b"
+	ruh_yakan
+ TF ÀPD  à@ (90;b%
+alev_kartali
+  õE  HD  à@ (:0<b%
+alev_kartali
+ àûE €ED  à@ (:0<b%
+alev_kartali
+ PF  HD  à@ (:0<b%
+alev_kartali
+ ÀF  HD  à@ (:0<b$
+volkan_devi
+  õE  fD   A (:0<b$
+volkan_devi
+ ûE €cD   A (:0<b$
+volkan_devi
+  F  fD   A (:0<b$
+volkan_devi
+ ÀF  fD   A (:0<b"
+	kul_kurdu
+  F  C  À@ ("0$b(
+cehennem_tazisi
+ àşE  ¯C  À@ (,0.b"
+	karabasan
+  F  D  À@ (204b"
+	karabasan
+ àşE  >D  À@ (204b)
+lanetli_ustabasi
+   F   C  €@ (*0*b"
+	kor_lordu
+   F À D  €@ (202b!
+lav_devi
+   F €1D  €@ (808b$
 kor_bekcisi
    F @bD  €@ (<0<j
 
-   F  4BGeÃ§it‚Ú"  €D  à@%   B-  ªB5  €?:KkDLGC%©¸ğA- cB:=¸yBï’uC%|¶rB-® B:NNµCïêjD%D´bB-5Í9B:òqDVD%gÈB-[É2B:Â8D3ähD%B-g"B:ÒtC¥YqD%@ã#B-¨Ì B:¡¶9D+D%Ô·B-J–B:â"ÜB{ÅpD%JB-R·2B:xgD|Œ>D%n²B-« B:­:Dw.C%Öo¿A-lFGA:¾ÍB›DíC%§B-@	‰A:¥´‘C7r9D%çåA-–ü?A:î@mD2I÷B%:ªA-ãPA:(jD˜3C%a+‘A-Ğ=A:Ò8ğBŒ‹^D%“Ù¤A-öÛ+A:&èC²¿_B%^1B-yyoA:{CVíB%l´A-G¦#A:[D‰hD%¨öêA-§ôwA:;aBp£óB%}ƒA- ÜA:ß’oDµJ¯C%wÏ·B-õDA:‚zÚC‘Ö:D%]K«B-ûA:v®èC¥a4C%³°B-„Ë!A:®0Dü°bB%:¢¦B-/wA:êDåëcD%HB-gşgA:9˜(C¥…C%¬P²B-—Ï€A:“¬gCÊ¦öB%wzŒB-Ü}‰A:¸‰uC`*D%{ÂAB-ä-É@:chHDÆD%Şæ6B-ôÃÊ@:ˆ•YD"ORD%.“—B-ÎğÛ@:‘9CàÑ+D%¢ƒB-Ú˜^A:ÂO³Cõ+ND%nhB-‘ÔXA:Ã¤CH½B%XàB-òá@:a¡D-û&D%*àœA-úIğ?:îiED›e>D%ŒB-áûµ?:"ézBI’	D%¬í÷A-Ì¢@:!ÈC+­D%ÜªA-’¡ı?:<\×C†mD%3îìA-jA@:xı‰CPGD%dŒäA-î@:JÌFDO¶D%ÅB-2şê?:1±jDvC%HDB-RÖ@:{=DQD%;şãA-¸ÛÄ?:.2lC›‹C%TEìA-æÊ@:­'D€â=D%]@B-C·?:]C·=7C%27§A-œ.½?:-*D4fQD%~éA-7@:Ò&_D¢`D%®3¤A-ÎA@:uE'Dá–6C%q±A-v@:‘¡ÛBsêD%>¼A-|!ò?:Œç`C´ÉµC%•B-¦²Ç?:n0ëCrÛC%",B-\Wó?:…&VDğÑJC%2B-z@:ù~hDøU\C%`¥àA-`Y@:¢ŒDDÜ£»C%vÕîA-œK¢?B   D  ŒB  A%   AB  D  ¤B  À@%   AB   D  4B   A%  `AJ   D   D%  €D-  À@5  °ARšD¨aDfæD%XècDR¨Dš_DXèD%fæeDR¡D¡`D_çD%_çdDR33ÖC£7DÍÌßC%]~9DRGÙCš6D¹üÜC%fæ:DR=›×CŸÍ6DÃdŞC%a2:Dj?
+   F  4BGeÃ§it‚Ú"  €D  à@%   B-  ªB5  €?:KkDLGC%©¸ğA- cB:Kã§CôiC%½â	B-„¸0B:}yoDN&D%¬/B-iAIB:òqDVD%gÈB-[É2B:â"ÜB{ÅpD%JB-R·2B:xgD|Œ>D%n²B-« B:î@mD2I÷B%ÜB-ê4B:²¿_BÌW-D%YBB-9B:“IÈCØÉD%t’)B-VRB:;aBp£óB%}ƒA- ÜA:ß’oDµJ¯C%8‚B-!TA:ü°bBŞ?BD%B-	°A:‡ŸcD†±4C%[°‡A-bÂ!A:ÆDO²™B%ÑiB-çn_A:PGD_D%zÍ¨A-¿ƒA:­'D€â=D%¼cüA-[…A:]C·=7C%¢a’A-©6"A:‘¡ÛBsêD%Ó«qA-2 UA:ù~hDøU\C%¨¤ÓA-à«nA:¢ŒDDÜ£»C%Ğ¨B-òÔ@:oUcDEâ‡C%Ä#B-ĞEü@:ófD•’¨C%^èÆB-üŸA:‰û4DíHD%ÆÓ·B-ŸA:¥]AD•í`C%JH®B-zÍA:vqXDdÜ9D%FºµB-{<A:Šc1CÇ¯»C%["¸B-.iA:î–C`Ì_C%:•0B-|®A:ÿ¹üC¨hµB%•™"B-4îƒA:÷ú\DF}"D%€ü„B-ŸA:ãäCU¨:D%¨m¨B-ü[A:Y5KCÔØqC%¡iB- 'A:­)DÌÊ‚C%Ğ«ÁA-Ş$Î?:µİCd™;D%–®ùA-§ü?:9ÀİCòC%ÈB-°:º?:jCËD%«©A-[8@:€¦SDÛS.D%fÕ°A-8.§?:	ë¯CLRDC%ç˜°A-Ağ?:˜×ÌB‚´«B%†¡ßA-„ ?:d£ËCÏ%^D%€?B-Šë?:f³CcÌbD%ªB-[@:¾ecB¡¢(D%R%B-äj@:ÖbCÔß8D%Ä=ÀA-¶°ö?:Ë1UDä-B% ®A-3+@:EòD÷C%
+ßºA-P£ê?:–ÍCé²ÖC%ä B-Îú?:ÕáïCƒ#ĞC%¹S³A-c@:OT"D7¬>C%R,öA-2›?:ÿñYCÆ9]D%4kB-²ª?:Â5D'ŠVC%Ë‡B-ë>@:˜¢$CB¾D%ÄCB-²·å?:Şx’CD%‹ªA-Ì-@:àD 
+D%«‚B-F»?:ÅÉ<DN®C%ÚíĞA-©6œ?B   D  ŒB  A%   AB  D  ¤B  À@%   AB   D  4B   A%  `AJ   D   D%  €D-  À@5  °ARšD¨aDfæD%XècDR¨Dš_DXèD%fæeDR¡D¡`D_çD%_çdDR33ÖC£7DÍÌßC%]~9DRGÙCš6D¹üÜC%fæ:DR=›×CŸÍ6DÃdŞC%a2:Dj?
 kul_tapinagiKit_YanikKatedral €D% €bD-  ‡C5  ğA=  `AEÍÌÌ>j;
 cokmus_kuleKit_CokmusKule  ÛC% €8D-  ´B5  ĞA=   AEÍÌL?’
 
@@ -1744,38 +2067,73 @@ D @MD €D% ÀNDR À	D ÀED ÀD% ÀGDR ÀD ÀED ÀD% ÀGDR À	D ÀPD ÀD% À
  F @LD  °A   A%   @-  à@R–Er MeydanÄ±  ÀE"
   àE  €D(
 0<:#7a6a48J#8a7a60R#b8a080]š™™>‚MÉ'  €D   @%  ŒB-  ¾C5  €?B   D   D  A%   AJ   D   D%  €D-  À@5  °ARÎWar Camp Area  (F"
-  8F  €D(#0<:#4a4038J#5a5048R#8a7060]ÍÌÌ>‚üX  €D  @@%  ŒB-  ´B5  €?:Ã©Da—TD%¦ÍKB-ff>A:ıı:DÉ‚hD%°á~B-Jü@:Ø|ÖBé]ÃB%ö³¿B-±2A: “9DhÕ7D%Ø¶¦B-šˆÅ@:Ï¦.CE7ND%HH™B-<…vA:‰jäCa*D%A‹”B-¼”‰AB   D   D  A%   AB  C  C   A%   AB €ZD €ZD   A%   AJ   D   D%  €D-  À@5  °A˜ #R¢	Jungle  @F"
-  PF  €D(20<:#2a4a1eB#1a5a20J#4a5a40R#5a7a58]š™@‚ÎM  €D  €@%  ŒB-  ´B5  €?:   D  HB%  (B-  ´B:  ÙC  B%  (B-  ´B:  ÙC  „B%  (B-  ´B:  ÙC  ÀB%  (B-  ´B:  ÙC  üB%  (B-  ´B:  ÙC  C%  (B-  ´B:  ÙC  :C%  (B-  ´B:  ÙC  XC%  (B-  ´B:  ÙC  vC%  (B-  ´B:  ÙC  ŠC%  (B-  ´B:  ÙC  ™C%  (B-  ´B:  ÙC  ¨C%  (B-  ´B:  ÙC  ·C%  (B-  ´B:  ÙC  ÆC%  (B-  ´B:  ÙC  ÕC%  (B-  ´B: €D  B%  (B-  ´B: €D  „B%  (B-  ´B: €D  ÀB%  (B-  ´B: €D  üB%  (B-  ´B: €D  C%  (B-  ´B: €D  :C%  (B-  ´B: €D  XC%  (B-  ´B: €D  vC%  (B-  ´B: €D  ŠC%  (B-  ´B: €D  ™C%  (B-  ´B: €D  ¨C%  (B-  ´B: €D  ·C%  (B-  ´B: €D  ÆC%  (B-  ´B: €D  ÕC%  (B-  ´B:   D €sD%  (B-  ´B:  ÙC  wD%  (B-  ´B:  ÙC €oD%  (B-  ´B:  ÙC  hD%  (B-  ´B:  ÙC €`D%  (B-  ´B:  ÙC  YD%  (B-  ´B:  ÙC €QD%  (B-  ´B:  ÙC  JD%  (B-  ´B:  ÙC €BD%  (B-  ´B:  ÙC  ;D%  (B-  ´B:  ÙC €3D%  (B-  ´B:  ÙC  ,D%  (B-  ´B:  ÙC €$D%  (B-  ´B:  ÙC  D%  (B-  ´B:  ÙC €D%  (B-  ´B: €D  wD%  (B-  ´B: €D €oD%  (B-  ´B: €D  hD%  (B-  ´B: €D €`D%  (B-  ´B: €D  YD%  (B-  ´B: €D €QD%  (B-  ´B: €D  JD%  (B-  ´B: €D €BD%  (B-  ´B: €D  ;D%  (B-  ´B: €D €3D%  (B-  ´B: €D  ,D%  (B-  ´B: €D €$D%  (B-  ´B: €D  D%  (B-  ´B: €D €D%  (B-  ´B:  D   D%  (B-  ´B: @D €D%  (B-  ´B: ÀD €D%  (B-  ´B: ÀD ÀD%  (B-  ´B: €ÜC ÀD%  (B-  ´B: €ÔC €D%  (B-  ´B: €ÏC €D%  (B-  ´B:  ÎC   D%  (B-  ´B: €ÏC  óC%  (B-  ´B: €ÔC  çC%  (B-  ´B: €ÜC €ÜC%  (B-  ´B: ÀD €ÜC%  (B-  ´B: ÀD  çC%  (B-  ´B: @D  óC%  (B-  ´BB   D  ğB  A%   AB   D  ğB   A%   AB   D  bD   A%   AB   D   D  xB%  @AJ   D   D%  €D-  À@5  °A˜ #RÔ
+  8F  €D(#0<:#4a4038J#5a5048R#8a7060]ÍÌÌ>‚üX  €D  @@%  ŒB-  ´B5  €?:Ã©Da—TD%¦ÍKB-ff>A:ıı:DÉ‚hD%°á~B-Jü@:Ø|ÖBé]ÃB%ö³¿B-±2A: “9DhÕ7D%Ø¶¦B-šˆÅ@:Ï¦.CE7ND%HH™B-<…vA:‰jäCa*D%A‹”B-¼”‰AB   D   D  A%   AB  C  C   A%   AB €ZD €ZD   A%   AJ   D   D%  €D-  À@5  °A˜ #R°	Jungle  @F"
+  PF  €D(20<:#2a4a1eB#1a5a20J#4a5a40R#5a7a58]š™@‚ÜM  €D  €@%  ŒB-  ´B5  €?:   D  HB%  (B-  ´B:  ÙC  B%  (B-  ´B:  ÙC  „B%  (B-  ´B:  ÙC  ÀB%  (B-  ´B:  ÙC  üB%  (B-  ´B:  ÙC  C%  (B-  ´B:  ÙC  :C%  (B-  ´B:  ÙC  XC%  (B-  ´B:  ÙC  vC%  (B-  ´B:  ÙC  ŠC%  (B-  ´B:  ÙC  ™C%  (B-  ´B:  ÙC  ¨C%  (B-  ´B:  ÙC  ·C%  (B-  ´B:  ÙC  ÆC%  (B-  ´B:  ÙC  ÕC%  (B-  ´B: €D  B%  (B-  ´B: €D  „B%  (B-  ´B: €D  ÀB%  (B-  ´B: €D  üB%  (B-  ´B: €D  C%  (B-  ´B: €D  :C%  (B-  ´B: €D  XC%  (B-  ´B: €D  vC%  (B-  ´B: €D  ŠC%  (B-  ´B: €D  ™C%  (B-  ´B: €D  ¨C%  (B-  ´B: €D  ·C%  (B-  ´B: €D  ÆC%  (B-  ´B: €D  ÕC%  (B-  ´B:   D €sD%  (B-  ´B:  ÙC  wD%  (B-  ´B:  ÙC €oD%  (B-  ´B:  ÙC  hD%  (B-  ´B:  ÙC €`D%  (B-  ´B:  ÙC  YD%  (B-  ´B:  ÙC €QD%  (B-  ´B:  ÙC  JD%  (B-  ´B:  ÙC €BD%  (B-  ´B:  ÙC  ;D%  (B-  ´B:  ÙC €3D%  (B-  ´B:  ÙC  ,D%  (B-  ´B:  ÙC €$D%  (B-  ´B:  ÙC  D%  (B-  ´B:  ÙC €D%  (B-  ´B: €D  wD%  (B-  ´B: €D €oD%  (B-  ´B: €D  hD%  (B-  ´B: €D €`D%  (B-  ´B: €D  YD%  (B-  ´B: €D €QD%  (B-  ´B: €D  JD%  (B-  ´B: €D €BD%  (B-  ´B: €D  ;D%  (B-  ´B: €D €3D%  (B-  ´B: €D  ,D%  (B-  ´B: €D €$D%  (B-  ´B: €D  D%  (B-  ´B: €D €D%  (B-  ´B:  D   D%  (B-  ´B: @D €D%  (B-  ´B: ÀD €D%  (B-  ´B: ÀD ÀD%  (B-  ´B: €ÜC ÀD%  (B-  ´B: €ÔC €D%  (B-  ´B: €ÏC €D%  (B-  ´B:  ÎC   D%  (B-  ´B: €ÏC  óC%  (B-  ´B: €ÔC  çC%  (B-  ´B: €ÜC €ÜC%  (B-  ´B: ÀD €ÜC%  (B-  ´B: ÀD  çC%  (B-  ´B: @D  óC%  (B-  ´BB   D  ğB  A%   AB   D  ğB   A%   AB   D  bD   A%   AB   D   D  xB%  @AJ   D   D%  €D-  À@5  °ARšÙD?WªCf¦D%Á¨¬CRŸ«D3³¨CaÔD%ÍL®CRœBD9…©Cd=D%Çz­CRšÙD?×­Cf¦D%Á(°CRŸ«D33¬CaÔD%ÍÌ±CRœBD9­Cd=D%Çú°CRšÙD?W±Cf¦D%Á¨³CRŸ«D3³¯CaÔD%ÍLµCRœBD9…°Cd=D%Çz´CR3sôCÀ¼¥CÍŒúC%@C¨CRÀ<öC3ó£C@ÃøC%ÍªCRùWõCù×¤C¨ùC%(©CR3sôCÀ¼·CÍŒúC%@CºCRÀ<öC3óµC@ÃøC%Í¼CRùWõCù×¶C¨ùC%(»CR3³ôCŸ«)DÍLúC%aÔ*DR?WöCšÙ(DÁ¨øC%f¦+DR9…õCœB)DÇzùC%d=+DR3³ôCŸë'DÍLúC%a)DR?WöCš'DÁ¨øC%fæ)DR9…õCœ‚'DÇzùC%d})DR3³ôCŸ+&DÍLúC%aT'DR?WöCšY%DÁ¨øC%f&(DR9…õCœÂ%DÇzùC%d½'DRš¹D`Ş+DfÆD% !-DR`Dšù*D áD%f.DRı+Dık+DTD%”-DRš¹D`Ş"DfÆD% !$DR`Dšù!D áD%f%DRı+Dık"DTD%”$DjA
+jungle_tapinakKit_YikikKatedral @D%  ¯C-  ‡C5  ĞA=   @EÍÌL?j;
+jungle_kuleKit_CokmusKule €÷C%  §C-  ´B5  ˆA=   @Eš™?j;
+jungle_kuleKit_CokmusKule €÷C%  ¹C-   B5  ˆA=   @Eš™?jA
+jungle_tapinakKit_YikikKatedral €÷C% €(D-  ´B5  ĞA=   @EÍÌL?j;
+jungle_kuleKit_CokmusKule @D% €,D-  ‡C5  ˆA=   @Eš™?j;
+jungle_kuleKit_CokmusKule @D% €#D-  \C5  ˆA=   @Eš™?˜ #RÔ
 DÃ¼ello ArenasÄ±  XF"
   hF  €D(#0<:#2a1c18J#3a2a24R#3a1810]  €?‚de  €D  €?%  pB-  –C5  €?:  –C   D%  ğB-  @AB  –C   D  A%   AJ   D   D%  €D-  À@5  °A²
 duello_arena
  °\F   D
-×£=¢4
+×£=RûTaht Vadisi  pF"
+  €F  €D(#0<:#4c5030B#4a5a2cJ#6a6256R#b79a78]ÍÌL?‚…v  €DÍÌÌ?%  ¾B-  aC5  €?B   D  2D  A%   AB   D  2D   A%   ABÃe©C  ÎC   A%   AB   D   D  ¤B%  @AB   D  2D  ĞA%  @ABÃe©C  ÎC  ĞA%  @ABM+D  ÎC  ĞA%  @AB   D  œC  A%  @ABM+D  D  A%  @ABÃe©C  D  A%  @ARÍÿCÍ™Cšy D%3óCRÍşCÍšC3óşC%3óCRf† DÍšCšù D%3óCRÍıCÍ›C3óıC%3óœCRfDÍ›CšyD%3óœCRÍıCÍŞCšyD%3óæCRÍüCÍßC3óüC%3óæCRf†DÍßCšùD%3óæCRÍûCÍàC3óûC%3óæCRfDÍàCšyD%3óæCRÍîCÍâC3óóC%3óéCRfDÍâCšùD%3óéCRÍíCÍãC3óíC%3óèCRÍôCÍãC3óôC%3óèCRf†DÍãCšùD%3óèCRf	DÍãCšy	D%3óèCRÍõCÍåC3óúC%3óæCRf†DÍåCšyD%3óæCRÍùCÍçC3óúC%3óğCRÍşCÍçCšù D%3óçCRf†DÍçCšyD%3óğCRÍíCÍêC3óïC%3óêCRfDÍêCšy	D%3óêCRÍìCÍëC3óîC%3óìCRf†DÍëCšù	D%3óìCRÍêCÍíC3óíC%3óïCRf	DÍíCšù
+D%3óïCRÍéCÍîC3óéC%3óğCRfDÍîCšyD%3óğCRÍøCÍïC3óøC%3óğCRÍûCÍïC3óşC%3óïCRf† DÍïCšyD%3óïCRf†DÍïCšùD%3óğCRÍêCÍğC3óìC%3óğCRÍûCÍğC3óıC%3óğCRfDÍğCšyD%3óğCRf†	DÍğCšù
+D%3óğCRÍêCÍñC3óëC%3óñCRÍûCÍñC3óûC%3óòCRfDÍñCšyD%3óòCRf
+DÍñCšù
+D%3óñCRÍæCÍôC3óèC%3ó÷CRf†DÍôCšùD%3ó÷CRÍåCÍõC3óåC%3óûCRÍéCÍõC3óéC%3óöCRÍöCÍõC3óöC%3óõCRf†DÍõCšùD%3óõCRfDÍõCšyD%3óöCRfDÍõCšyD%3óûCRÍæCÍøC3óçC%3óøCRfDÍøCšùD%3óøCRÍäCÍùC3óäC%šyDRÍæCÍùC3óæC%3óúCRf†DÍùCšùD%3óúCRf†DÍùCšùD%šyDRÍãCÍûC3óãC%šyDRfDÍûCšyD%šyDRÍßCÍüC3óâC%šùDRÍòCÍüC3óòC%3óıCRf†DÍüCšùD%3óıCRf†DÍüCšyD%šùDRÍŞCÍıC3óŞC%šyDRÍåCÍıC3óåC%šyDRÍÿCÍıCšy D%šyDRfDÍıCšyD%šùDRf†DÍıCšùD%šyDRÍşCÍşC3óşC%šù DRf† DÍşCšù D%šù DRÍıCÍÿC3óıC%šy DRfDÍÿCšyD%šy DRf†Df†DšùD%šùDRÍåCfD3óåC%šùDRfDfDšyD%šùDRÍæCf†D3óæC%šùDRf†DfDšùD%šùDRÍçCf†D3óçC%šùDRfDfDšyD%šùDRÍèCf†D3óèC%šùDRÍéCf†D3óéC%šyDRfDf†DšyD%šyDRÍêCfD3óêC%šyDRf†
+DfDšù
+D%šyDRÍûCf†D3óüC%šùDRf†Df†DšyD%šùDRÍëCfD3óëC%šy	DRf
+DfDšy
+D%šy	DRÍìCf†D3óíC%šy
+DRÍîCfD3óîC%šùDRf†	DfDšù	D%šy
+DRÍïCf	D3óïC%šùDRf	Df	Dšy	D%šù
+DRf†Df†	DšùD%šùDRÍğCf
+D3óğC%šy
+DRÍíCf†
+D3óíC%šù
+DRfDf†
+DšyD%šùDRÍğCfD3óóC%šùDRfDfDšùD%šùDRÍíCf†D3óíC%šyDRÍôCf†D3óôC%šyDRf†Df†DšùD%šyDRf	Df†Dšy	D%šyDRÍúCfD3óüC%šùDRf†DfDšùD%šùDRÍõCf†D3óùC%šyDRÍıCf†D3óşC%šyDRf† Df†DšyD%šyDRfDf†DšyD%šyDRÍıCf†D3óıC%šùDRfDf†DšyD%šùDRÍûCfD3óüC%šyDRf†DfDšyD%šyDRÍ©Cf†D3ó©C%šyDRf+Df†Dšy+D%šyDRÍ§CfD3ó¨C%šùDRÍªCfD3ó«C%šùDRf*DfDšù*D%šùDRf†+DfDšy,D%šùD˜ #²
+savas_kalesi
+  xF   D¢4
 Aurelia
   D  ÜCAgora"
- À	D €äC-  8B5  (B8 À<ât
+ À	D €äC-  8B5  (B8 ÀÒât
 atDoru Atat_muhru%ÍÌÌ?*at2#b5651d:IEyerli, hÄ±zlÄ± ve sadÄ±k bir savaÅŸ atÄ±. YÃ¼rÃ¼me hÄ±zÄ±nÄ±n 1,6 katÄ±.âˆ
 ayiKoÅŸucu Kartal	ayi_muhru%  À?*kartal2#8b5a2b:PKartal baÅŸlÄ±, iki ayaklÄ± koÅŸucu kuÅŸ; eyerli. YÃ¼rÃ¼me hÄ±zÄ±nÄ±n 1,5 katÄ±.ê˜
 periIÅŸÄ±k Perisiperi"#9fe8ff*mOmzunun yanÄ±nda uÃ§an kÃ¼Ã§Ã¼k bir peri. Ã‡aÄŸrÄ±lÄ±yken 14 m iÃ§indeki sandÄ±klarÄ±nÄ± senin yerine toplar.5  `Aõ   @úH
 birlestirme_parsomenyuzukkupekolyekemer (22:
 B
-H‚Š
-temel_savasciTemel ÅÃ¶valye Seti
+H‚²
+temel_savasciValor ÅÃ¶valye Seti
 alp_kemeri
 alp_kupesi
 alp_yuzugualp_gerdanligi
-alp_kilici	alp_zirhi""" "(0‚
-temel_cevikTemel SuikastÃ§Ä± Setiakinci_kemeriakinci_kupesiakinci_yuzuguakinci_gerdanligiakinci_hanceriakinci_yelegi""" "(0‚†
-temel_buyucuTemel Arkan Seti
+alp_kilici	alp_zirhialp_migferialp_eldivenialp_cizmesi""" "(0‚Ü
+temel_cevikValor SuikastÃ§Ä± Setiakinci_kemeriakinci_kupesiakinci_yuzuguakinci_gerdanligiakinci_hanceriakinci_yayiakinci_yelegiakinci_basligiakinci_eldiveniakinci_cizmesi""" "(0‚®
+temel_buyucuValor Arkan Seti
 kam_kemeri
 kam_kupesi
-kam_yuzugukam_gerdanligi	kam_asasikam_cubbesi""" "(0‚•
-temel_saglikciTemel Rahip Setiotaci_kemeriotaci_kupesiotaci_yuzuguotaci_gerdanligiotaci_topuzuotaci_cubbesi""" "(0‚Æ
-kahraman_savasciKahraman ÅÃ¶valye Setikahraman_alp_kemerikahraman_alp_kupesikahraman_alp_yuzugukahraman_alp_gerdanligikahraman_alp_silahikahraman_alp_zirhi""" "(0‚Ø
-kahraman_cevikKahraman SuikastÃ§Ä± Setikahraman_akinci_kemerikahraman_akinci_kupesikahraman_akinci_yuzugukahraman_akinci_gerdanligikahraman_akinci_silahikahraman_akinci_zirhi""" "(0‚Á
-kahraman_buyucuKahraman Arkan Setikahraman_kam_kemerikahraman_kam_kupesikahraman_kam_yuzugukahraman_kam_gerdanligikahraman_kam_silahikahraman_kam_zirhi""" "(0‚Ï
-kahraman_saglikciKahraman Rahip Setikahraman_otaci_kemerikahraman_otaci_kupesikahraman_otaci_yuzugukahraman_otaci_gerdanligikahraman_otaci_silahikahraman_otaci_zirhi""" "(0‚¶
-efsane_savasciEfsane ÅÃ¶valye Setiefsane_alp_kemeriefsane_alp_kupesiefsane_alp_yuzuguefsane_alp_gerdanligiefsane_alp_silahiefsane_alp_zirhi""	" "(0‚È
-efsane_cevikEfsane SuikastÃ§Ä± Setiefsane_akinci_kemeriefsane_akinci_kupesiefsane_akinci_yuzuguefsane_akinci_gerdanligiefsane_akinci_silahiefsane_akinci_zirhi""	" "(0‚±
-efsane_buyucuEfsane Arkan Setiefsane_kam_kemeriefsane_kam_kupesiefsane_kam_yuzuguefsane_kam_gerdanligiefsane_kam_silahiefsane_kam_zirhi""	" "(0‚¿
-efsane_saglikciEfsane Rahip Setiefsane_otaci_kemeriefsane_otaci_kupesiefsane_otaci_yuzuguefsane_otaci_gerdanligiefsane_otaci_silahiefsane_otaci_zirhi""	" "(0  @AÀ
+kam_yuzugukam_gerdanligi	kam_asasikam_cubbesikam_sapkasikam_eldivenikam_cizmesi""" "(0‚Ã
+temel_saglikciValor Rahip Setiotaci_kemeriotaci_kupesiotaci_yuzuguotaci_gerdanligiotaci_topuzuotaci_cubbesiotaci_basligiotaci_eldiveniotaci_cizmesi""" "(0‚†
+kahraman_savasciTitan ÅÃ¶valye Setikahraman_alp_kemerikahraman_alp_kupesikahraman_alp_yuzugukahraman_alp_gerdanligikahraman_alp_silahikahraman_alp_zirhikahraman_alp_migferikahraman_alp_eldivenikahraman_alp_cizmesi""" "(0‚·
+kahraman_cevikTitan SuikastÃ§Ä± Setikahraman_akinci_kemerikahraman_akinci_kupesikahraman_akinci_yuzugukahraman_akinci_gerdanligikahraman_akinci_silahikahraman_akinci_yayikahraman_akinci_zirhikahraman_akinci_basligikahraman_akinci_eldivenikahraman_akinci_cizmesi""" "(0‚
+kahraman_buyucuTitan Arkan Setikahraman_kam_kemerikahraman_kam_kupesikahraman_kam_yuzugukahraman_kam_gerdanligikahraman_kam_silahikahraman_kam_zirhikahraman_kam_sapkasikahraman_kam_eldivenikahraman_kam_cizmesi""" "(0‚•
+kahraman_saglikciTitan Rahip Setikahraman_otaci_kemerikahraman_otaci_kupesikahraman_otaci_yuzugukahraman_otaci_gerdanligikahraman_otaci_silahikahraman_otaci_zirhikahraman_otaci_basligikahraman_otaci_eldivenikahraman_otaci_cizmesi""" "(0‚÷
+efsane_savasciDragonlord ÅÃ¶valye Setiefsane_alp_kemeriefsane_alp_kupesiefsane_alp_yuzuguefsane_alp_gerdanligiefsane_alp_silahiefsane_alp_zirhiefsane_alp_migferiefsane_alp_eldiveniefsane_alp_cizmesi""	" "(0‚¦
+efsane_cevikDragonlord SuikastÃ§Ä± Setiefsane_akinci_kemeriefsane_akinci_kupesiefsane_akinci_yuzuguefsane_akinci_gerdanligiefsane_akinci_silahiefsane_akinci_yayiefsane_akinci_zirhiefsane_akinci_basligiefsane_akinci_eldiveniefsane_akinci_cizmesi""	" "(0‚ò
+efsane_buyucuDragonlord Arkan Setiefsane_kam_kemeriefsane_kam_kupesiefsane_kam_yuzuguefsane_kam_gerdanligiefsane_kam_silahiefsane_kam_zirhiefsane_kam_sapkasiefsane_kam_eldiveniefsane_kam_cizmesi""	" "(0‚†
+efsane_saglikciDragonlord Rahip Setiefsane_otaci_kemeriefsane_otaci_kupesiefsane_otaci_yuzuguefsane_otaci_gerdanligiefsane_otaci_silahiefsane_otaci_zirhiefsane_otaci_basligiefsane_otaci_eldiveniefsane_otaci_cizmesi""	" "(0  ¨AÀ˜è¢      à?š™™™™™É? N(À>ª™
+  xF   D  PB%  @*  ´B  RC  ¥C5  @A=  @AB
+Ò´zF  DB
+.KuF  DB
+  xF  œCJ
+  xF  2DJ
+.KuF  ÎCJ
+Ò´zF  ÎCU  °AZ
+ ÌwF €åCb
+ 4xF  ğCh
+p

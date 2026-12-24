@@ -186,6 +186,12 @@ public partial class FotoModu : CanvasLayer
         GD.Print("[Foto] kapandı");
     }
 
+    public override void _Notification(int what)
+    {
+        // Parmak basılıyken arka plana geçildi: kalktığı bildirilmeyebilir, tek parmak iki parmak sayılmasın.
+        if (what == NotificationApplicationPaused || what == NotificationApplicationFocusOut) _dokunus.Clear();
+    }
+
     static double Simdi() => Time.GetTicksMsec() / 1000.0;
 
     /// Dövüş: kendimiz vurduk ya da vurulduk.

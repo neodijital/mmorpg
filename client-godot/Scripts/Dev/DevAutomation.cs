@@ -1877,6 +1877,19 @@ public partial class DevAutomation : Node
         if (!efekt) throw new Exception("meteor efekti çizilmedi (WorldUpdate.areas)");
         await Wait(0.4);
         await Shot("meteor_efekt");
+
+        // Ortak bekleme (1 sn) sürerken atılan yer büyüsü kaybolmamalı: nişan açık kalır, kilit bitince kendiliğinden atılır.
+        await Wait(1.5);
+        client.UseSkillAt("buz_kafesi", me.GlobalPosition.X + 3, me.GlobalPosition.Z);
+        for (int i = 0; i < 20 && pc.CooldownLeft("buz_kafesi") <= 0; i++) await Wait(0.05);
+        if (pc.CooldownLeft("buz_kafesi") <= 0) throw new Exception("buz kafesi atılmadı");
+        var yagmur = GameDB.Skill("alev_yagmuru");
+        pc.UseSkill(yagmur);
+        pc.UseSkill(yagmur);
+        if (pc.Aiming == null) throw new Exception("kilit sürerken nişan kapandı: atış boşa gitti");
+        for (int i = 0; i < 40 && pc.CooldownLeft("alev_yagmuru") <= 0; i++) await Wait(0.05);
+        GD.Print($"[OTO-TEST] kilit bitince atıldı: bekleme {pc.CooldownLeft("alev_yagmuru"):0.0} sn, nişan={(pc.Aiming != null)}");
+        if (pc.CooldownLeft("alev_yagmuru") <= 0 || pc.Aiming != null) throw new Exception("kilit bitince atılmadı");
     }
 
     /// --alan-efekt (büyücü, LEVEL=60): Meteor, Alev Yağmuru, Buz Kafesi sunucuya gerçekten atılır; sunucunun alan olayı
@@ -2514,6 +2527,7 @@ public partial class DevAutomation : Node
         ui.EnterWorld(ui.Characters.Characters[0].Id);
         for (int i = 0; i < 100 && client.State != ClientState.InWorld; i++) await Wait(0.1);
         for (int i = 0; i < 50 && client.Inventory == null; i++) await Wait(0.1);
+        for (int y = 0; y < 600 && WorldBuilder.YuklemeEkraniAcik; y++) await Wait(0.1);   // yükleme ekranı dokunmayı keser
         await Wait(1.5);
         var inv = client.Inventory;
         if (inv == null || inv.Items.Count == 0) throw new Exception("çantada eşya yok");

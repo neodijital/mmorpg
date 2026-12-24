@@ -35,6 +35,7 @@ public partial class GameUI : CanvasLayer
     /// Haritalar arası geçişte oyunun üstünü örten ekran (HaritaYukleyici.cs açar ve kapatır).
     public YuklemeEkrani Yukleme { get; private set; }
 
+    TextureRect _arkaIsik;
     Control _backdrop, _busy, _reconnect, _msgBox;
     Label _busyText, _msgTitle, _msgBody;
     VBoxContainer _toasts;
@@ -98,7 +99,7 @@ public partial class GameUI : CanvasLayer
         _backdrop = UiKit.Fill(new ColorRect { Name = "ArkaPlan", Color = UiTheme.Background });
         top.AddChild(_backdrop);
         // Ortada sönen sıcak ışık (kenarı görünmez).
-        _backdrop.AddChild(UiKit.Fill(new TextureRect
+        _backdrop.AddChild(_arkaIsik = UiKit.Fill(new TextureRect
         {
             MouseFilter = Control.MouseFilterEnum.Ignore, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.Scale,
             Texture = new GradientTexture2D
@@ -214,19 +215,24 @@ public partial class GameUI : CanvasLayer
     {
         var c = UiTheme.Background;
         ((ColorRect)_backdrop).Color = new Color(c.R, c.G, c.B, c.A * Mathf.Clamp(a, 0f, 1f));
+        // Işık dokusu opaktır: perde açılınca o da çekilmeli, yoksa dünya görünmez.
+        _arkaIsik.Modulate = new Color(1, 1, 1, Mathf.Clamp((a - 0.3f) / 0.7f, 0f, 1f));
     }
 
-    /// İki butonlu soru: "okText" basılınca onOk çalışır, "Sonra" kapatır.
-    public void ShowConfirm(string title, string body, string okText, Action onOk)
+    /// Onay kutusu: okText basılınca onOk çalışır, iptal kapatır. tehlikeli: geri alınamayan iş (silme, çıkarma, engelleme); onay düğmesi kırmızı olur.
+    public void ShowConfirm(string title, string body, string okText, Action onOk, bool tehlikeli = false, string iptal = "Vazgeç")
     {
         ShowMessage(title, body, onOk);
         _msgOkBtn.Text = okText;
+        _msgCancelBtn.Text = iptal;
+        if (tehlikeli) UiKit.SetButtonColor(_msgOkBtn, UiTheme.Danger);
         _msgCancelBtn.Visible = true;
     }
 
     public void ShowMessage(string title, string body, Action onOk = null)
     {
         _msgOkBtn.Text = "Tamam";
+        UiKit.SetButtonColor(_msgOkBtn, UiTheme.AccentDark);
         _msgCancelBtn.Visible = false;
         _msgTitle.Text = title;
         _msgBody.Text = body;

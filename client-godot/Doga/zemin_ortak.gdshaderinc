@@ -1,7 +1,7 @@
 // Bölge zemininin (zemin.gdshader) rengi ve maskeleri (piksel başına). Bir maske ya da renk değişecekse burada değiştir.
 //
 // İçeren dosya önce ZTEX(s, uv) (renk dokusu) ve NTEX(s, uv) (gürültü) makrolarını tanımlar: zemin.gdshader ikisinde de
-// texture(s, uv), zemin_uzak.gdshader renkte dokunun en küçük kademesi.
+// texture(s, uv), zemin_uzak.gdshader renkte dokunun en küçük kademesi. KTEX: yamaç kayası (ikisinde de texture).
 // Normal haritası gibi yalnız pikselde anlamlı okumalar buraya girmez (vertex'te okunmaz).
 //
 // Piksel başına doku okuması (zemin, renk dokuları; normaller zemin.gdshader'da): düz zeminde 4-6; yol, omuz ya da meydanda 7; kaya yamacında +1-2.
@@ -31,6 +31,9 @@ uniform float macro_strength : hint_range(0.0, 0.5) = 0.18;
 uniform float plaza_bright = 0.62;
 uniform float path_bright = 1.0;
 uniform vec3 path_tint = vec3(1.0);                     // yolun kendi ton çarpanı (Nature.Theme.YolTonu)
+// Rüzgârın yığdığı ince örtü (Nature.Theme.Ortu): kanyonda açık kum, Kül'de boz kül. Var olan gürültü okumalarından; doku okumaz.
+uniform float ortu_guc : hint_range(0.0, 1.0) = 0.0;     // 0: örtü yok
+uniform vec3 ortu_ton : source_color = vec3(0.7);
 uniform float saturation = 1.0;                         // 1: dokunun kendi rengi, 0: gri
 
 // Yollar: center noktasından geçen kuzey-güney (x = center.x) ve isteğe bağlı doğu-batı (z = center.y) şeritleri.
@@ -77,6 +80,7 @@ struct ZeminOrnek {
 	// Katman ağırlıkları, renkte karıştıkları sırayla (zemin.gdshader normalleri de aynı oranda karıştırır):
 	float w_a2;      // ana dokunun döndürülmüş ikinci örneği (ilki 1 - w_a2)
 	float m_b;       // ikinci doku lekesi
+	float m_ortu;    // 0..1: rüzgârın yığdığı kum/kül örtüsü (yol, kaya ve suyun altında kalan pay düşülmüş)
 	float m_omuz;    // yol omzu (toprak: b ile yol dokusu karışık, üstünde çakıl)
 	float m_yolic;   // yolun kendisi
 	float islak;     // 0..1: su kıyısındaki ıslak şerit (lavda 0)
@@ -120,7 +124,27 @@ float kaya_x(vec3 n) {
 	return smoothstep(-0.18, 0.18, abs(n.x) - abs(n.z));
 }
 
-ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm) {
+// Kayanın kaydırması (m): aynı karo yamaçta yan yana dizilmiş gibi durmasın diye doku yavaşça bükülür. Okunmuş gürültülerden.
+vec2 kaya_buk(float n_mid, float n_small) {
+	return (vec2(n_small, n_mid) - 0.5) * 7.0;
+}
+
+// Yamaç kayasının bir ölçekteki rengi. yan: kaya_yan. Ağırlığı sıfır olan yön okunmaz (çoğu piksel 1 okuma).
+vec3 kaya_renk(vec2 p, float wy, vec3 n, float yan, vec2 buk, float tile) {
+	vec3 rc = vec3(0.0);
+	if (yan < 0.99) rc = KTEX(tex_rock, (p + buk) / tile).rgb;
+	if (yan > 0.01) {
+		float wx = kaya_x(n);
+		vec3 rs = vec3(0.0);
+		if (wx > 0.01) rs += KTEX(tex_rock, (vec2(p.y, wy) + buk) / tile).rgb * wx;
+		if (wx < 0.99) rs += KTEX(tex_rock, (vec2(p.x, wy) + buk) / tile).rgb * (1.0 - wx);
+		rc = mix(rc, rs, yan);
+	}
+	return rc;
+}
+
+// uzak: kameraya uzaklık (m). Kaya 80-120 m'den ötede dört kat iri döşenir: karo tekrarı kaybolur, dağ iri kütleli görünür.
+ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm, float uzak) {
 	ZeminOrnek z;
 	float nBig = NTEX(noise_tex, p * 0.0035).r;           // ~285 m'lik lekeler
 	float nMid = NTEX(noise_tex, p * 0.013 + 0.31).r;     // ~75 m
@@ -136,6 +160,7 @@ ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm) {
 	z.lava_kiyi = 0.0;
 	z.m_b = 0.0;
 	z.m_omuz = 0.0;
+	z.m_ortu = 0.0;
 	z.m_yolic = 0.0;
 	z.cakil = 0.0;
 	z.islak = 0.0;
@@ -161,6 +186,19 @@ ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm) {
 	// Büyük ölçekli parlaklık/ton farkı.
 	col *= tint * (1.0 + (nBig - 0.5) * 2.0 * macro_strength);
 
+	// Örtü: ~75 m'lik yığınlar, kenarı dokunun çukurlarına dolarak biter (taşların tepesi açıkta kalır).
+	if (ortu_guc > 0.0) {
+		float l = luma(col);
+		float o = nMid * 0.55 + (1.0 - nBig) * 0.27 + nSmall * 0.18;
+		float mo = smoothstep(0.51, 0.63, o - (l - luma(ortu_ton) * 0.6) * 0.35) * ortu_guc;
+		vec3 ton = ortu_ton * (0.80 + 0.30 * nSmall);
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+		ton *= 0.86;   // OpenGL çizicide renk sRGB karışır, örtü soluk kalıyordu
+#endif
+		col = mix(col, ton * (0.72 + 0.28 * clamp(l / max(luma(ortu_ton) * 0.6, 0.02), 0.4, 1.6)), mo);
+		z.m_ortu = mo;
+	}
+
 	float rough = 1.0;
 	float spec = 0.1;
 
@@ -175,15 +213,11 @@ ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm) {
 			// Dik yüzde yandan yansıtma. 45 dereceye bakan yüzde iki yan (x ve z) karışır: tek yandan yansıtınca doku
 			// çizgi çizgi uzuyor, yan değişince dikiş görünüyordu. Ağırlığı sıfır olan yön okunmaz (çoğu piksel 1 okuma).
 			float yan = kaya_yan(wnorm);
+			vec2 buk = kaya_buk(nMid, nSmall);
+			float iri = smoothstep(80.0, 120.0, uzak);   // iki ölçek yalnız bu geçişte birlikte okunur
 			vec3 rc = vec3(0.0);
-			if (yan < 0.99) rc = ZTEX(tex_rock, p / tile_rock).rgb;
-			if (yan > 0.01) {
-				float wx = kaya_x(wnorm);
-				vec3 rs = vec3(0.0);
-				if (wx > 0.01) rs += ZTEX(tex_rock, vec2(p.y, wy) / tile_rock).rgb * wx;
-				if (wx < 0.99) rs += ZTEX(tex_rock, vec2(p.x, wy) / tile_rock).rgb * (1.0 - wx);
-				rc = mix(rc, rs, yan);
-			}
+			if (iri < 0.99) rc = kaya_renk(p, wy, wnorm, yan, buk, tile_rock) * (1.0 - iri);
+			if (iri > 0.01) rc += kaya_renk(p, wy, wnorm, yan, buk * 2.0, tile_rock * 4.3) * iri;
 			// Katman ve leke: yamaç boyunca yatay şeritler ve oluklarda koyulaşan kaya (doku okumadan).
 			float serit = vnoise(vec2(wy * 0.22 + nMid * 5.0, (p.x + p.y) * 0.012));
 			rc *= rock_tint * (0.72 + 0.34 * serit + 0.24 * nSmall);
@@ -308,6 +342,7 @@ ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm) {
 	}
 
 	z.col = mix(vec3(dot(col, vec3(0.299, 0.587, 0.114))), col, saturation);
+	z.m_ortu *= (1.0 - z.m_kaya) * (1.0 - z.m_su) * (1.0 - z.m_yol) * (1.0 - z.m_meydan);
 	z.rough = rough;
 	z.spec = spec;
 	z.lava = lava;

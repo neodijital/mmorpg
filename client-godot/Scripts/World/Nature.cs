@@ -46,6 +46,8 @@ public static class Nature
         public float WaterGlow;                 // > 0: su değil kendi ışığıyla parlayan lav (Kül Dağları)
         public Color DecorTint = Colors.White;  // bütün süslerin (ağaç, kaya, Meshy kit parçaları) renk çarpanı
         public Color Tint = Colors.White;
+        /// Rüzgârın yığdığı örtünün rengi (kum, kül); verilmezse yok. OrtuGuc: örtünün en çok kapattığı oran.
+        public Color? Ortu; public float OrtuGuc = 0.8f;
         public Color TintB = Colors.White;       // ikinci dokunun kendi tonu (turuncu yaprak lekesi çimenin yanında bağırmasın)
         public float Saturation = 1f, PathBright = 1f;
         public float PathWidth = 5f;
@@ -189,7 +191,7 @@ public static class Nature
             Key = "kanyon", RefGround = C("#8a4a2a"),
             TexA = "red_sand.jpg", TexB = "cracked_red_ground.jpg", TexPath = "rocky_trail.jpg", Saturation = 0.72f, PathBright = 0.72f,
             TexRock = "cliff_side.jpg", TileRock = 12f, RockTint = new Color(0.92f, 0.78f, 0.70f), RockHeight = 14f,
-            TileA = 6f, TileB = 7f, BAmount = 0.40f, Tint = new Color(0.80f, 0.72f, 0.68f), PathWidth = 6f,
+            TileA = 6f, TileB = 7f, BAmount = 0.40f, Tint = new Color(0.80f, 0.72f, 0.68f), PathWidth = 6f, Ortu = C("#b8825a"),
             Palette = { ["Green"] = C("#5f7a3a"), ["Wood"] = C("#6a4a34") },
             Hucre = 64f, Count = 1100, Groves = 25, GroveRadius = 20f, GroveShare = 0.3f,
             EdgeDecors = new[]
@@ -218,7 +220,7 @@ public static class Nature
             TexA = "brown_mud_02.jpg", TexB = "cracked_red_ground.jpg", TexPath = "rocky_trail.jpg",
             Saturation = 0.22f, PathBright = 0.70f,
             TexRock = "cliff_side.jpg", TileRock = 11f, RockTint = new Color(0.46f, 0.42f, 0.40f), RockHeight = 12f,
-            TileA = 7f, TileB = 8f, BAmount = 0.35f, Tint = new Color(0.70f, 0.65f, 0.61f), PathWidth = 6f,
+            TileA = 7f, TileB = 8f, BAmount = 0.35f, Tint = new Color(0.70f, 0.65f, 0.61f), PathWidth = 6f, Ortu = C("#5e636c"),
             Water = 0.28f, WaterColor = new Color(1.0f, 0.36f, 0.06f), WaterGlow = 1.8f,   // Water: sunucu lav.go lavMiktar ile aynı
             DecorTint = new Color(0.40f, 0.36f, 0.34f),
             Palette = { ["Wood"] = C("#2a2220"), ["Green"] = C("#3a3530"), ["DarkGreen"] = C("#2c2824"), ["Rock"] = C("#2c2826") },
@@ -336,6 +338,7 @@ public static class Nature
         m.SetShaderParameter("b_amount", th.BAmount);
         m.SetShaderParameter("b_tint", new Vector3(th.TintB.R, th.TintB.G, th.TintB.B));
         m.SetShaderParameter("tint", new Vector3(th.Tint.R, th.Tint.G, th.Tint.B));
+        if (th.Ortu is { } ortu) { m.SetShaderParameter("ortu_ton", ortu); m.SetShaderParameter("ortu_guc", th.OrtuGuc); }
         m.SetShaderParameter("water_amount", th.Water);
         if (th.WaterColor.HasValue)
         {

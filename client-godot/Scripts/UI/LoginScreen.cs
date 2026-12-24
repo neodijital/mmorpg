@@ -17,8 +17,8 @@ public partial class LoginScreen : UiScreen
         var titleBox = new VBoxContainer { CustomMinimumSize = new Vector2(900, 0) };
         AddChild(titleBox);
         UiKit.CenterAt(titleBox, 0.27f, 0.5f);
-        var title = UiKit.Title(titleBox, GameTexts.GameTitle, UiTheme.FontTitle + 36);
-        UiKit.Label(titleBox, GameTexts.GameSubtitle, UiTheme.FontNormal, UiTheme.TextDim, HorizontalAlignment.Center);
+        var title = UiKit.Title(titleBox, GameTexts.GameTitle, UiTheme.FontTitle + 56);
+        UiKit.Disli(UiKit.Label(titleBox, GameTexts.GameSubtitle, UiTheme.FontNormal + 4, null, HorizontalAlignment.Center));
 
         // Daha önce girilmişse: tek dokunuşla devam.
         var devam = UiKit.Card(this, 760, out _devamKart, 0.73f);

@@ -50,12 +50,13 @@ public partial class DevAutomation
             { (0, "", 0), (45, "", 0), (90, "", 0), (180, "", 0), (35, "kos", 0.3f), (25, "guclu_darbe", 0.45f) };
         bool binek = durus == "binek";
         if (binek) duruslar = new (float, string, float)[] { (0, "", 0), (50, "", 0), (90, "", 0), (180, "", 0), (140, "", 0), (-50, "", 0) };
-        else if (durus != "")
+        else if (durus != "" && durus != "pencere")
             duruslar = Array.ConvertAll(durus.Split(','), d => (25f, d.Split('@')[0], float.Parse(d.Split('@')[1], System.Globalization.CultureInfo.InvariantCulture)));
         float ara = binek ? 1.9f : 1.2f;
         foreach (var (sinif, ad, hepsiSet) in siniflar)
         {
             if (yalniz != "" && yalniz != ad) continue;
+            if (durus == "pencere") { await PencereTuru(sinif, irk, ad, (setler != "" ? setler : hepsiSet).Split(',')); continue; }
             foreach (var set in (setler != "" ? setler : hepsiSet).Split(','))
             {
                 string zirh = set.Split('+')[0], parca = set.Contains('+') ? set.Split('+')[1] : zirh;
@@ -94,5 +95,29 @@ public partial class DevAutomation
             }
         }
         GetTree().Quit();
+    }
+
+    /// --duruslar=pencere: setler karakter penceresindeki vitrinde (EquipDoll'un ışığı ve kadrajı), tek resimde yan yana.
+    async Task PencereTuru(CharacterClass sinif, Faction irk, string ad, string[] setler)
+    {
+        var katman = new CanvasLayer { Layer = 100 };
+        GetTree().Root.AddChild(katman);
+        katman.AddChild(new ColorRect { Color = new Color(0.12f, 0.13f, 0.17f), Size = new Vector2(1600, 900) });
+        for (int i = 0; i < setler.Length && i < 10; i++)
+        {
+            string zirh = setler[i].Split('+')[0], parca = setler[i].Contains('+') ? setler[i].Split('+')[1] : zirh;
+            var kutu = new KarakterVitrin { Position = new Vector2(i % 5 * 320, i / 5 * 450), Size = new Vector2(318, 448) };
+            katman.AddChild(kutu);
+            var v = kutu.Karakter;
+            kutu.Goster(sinif, irk, null);
+            if (zirh != "yok") v.DevAttachGear(EquipSlot.EquipArmor, v.LoadGear("zirh_" + zirh), "zirh_" + zirh);
+            if (parca != "yok" && !Tek.Contains(parca))
+                foreach (var (yuva, tur) in new[] { (EquipSlot.EquipHelmet, "kask_"), (EquipSlot.EquipGloves, "eldiven_"), (EquipSlot.EquipBoots, "cizme_") })
+                    v.DevAttachGear(yuva, v.LoadGear(tur + parca), tur + parca);
+            kutu.Duzelt(20);
+        }
+        await Wait(0.6);
+        await Shot($"pencere_{ad}_{(irk == Faction.Second ? "elf" : "insan")}");
+        katman.Free();
     }
 }

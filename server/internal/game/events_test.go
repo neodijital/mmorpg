@@ -313,3 +313,24 @@ func TestEventAnnounceNewAndOldClient(t *testing.T) {
 		t.Fatalf("eski istemci: notice %d, duyuru %d, eski duyuru %d, davet %d", n, e, a, i)
 	}
 }
+
+// TestEventAcceptDuringDuel: düello maçındaki oyuncu etkinlik davetini kabul edip arenadan ışınlanamaz.
+func TestEventAcceptDuringDuel(t *testing.T) {
+	w := testWorld()
+	w.setupEvents(time.Now())
+	ev := w.timedEvents[0]
+	p, _ := join(t, w, 1, "Ayse", 300, 300)
+	p.Level = 30
+	ev.next = time.Now().Add(-time.Second)
+	w.updateEvents(time.Now())
+	p.duel = &duelLive{phase: "dovus"}
+	w.handleEventReply(p, &pb.EventReply{EventId: ev.cfg.Kod, Accept: true})
+	if p.event != nil {
+		t.Fatal("maçtaki oyuncu etkinliğe girmemeli")
+	}
+	p.duel = nil
+	w.handleEventReply(p, &pb.EventReply{EventId: ev.cfg.Kod, Accept: true})
+	if p.event != ev {
+		t.Fatal("maç bitince davet hâlâ geçerliyse girebilmeli")
+	}
+}
