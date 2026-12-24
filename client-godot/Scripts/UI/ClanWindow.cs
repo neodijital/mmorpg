@@ -41,7 +41,7 @@ public partial class ClanWindow : GameWindow
         _bottom = new HBoxContainer();
         _bottom.AddThemeConstantOverride("separation", 12);
         Body.AddChild(_bottom);
-        Action<ClanInfo> h = _ => Refresh();
+        Action<ClanInfo> h = _ => Yenile();
         Listen(c => c.OnClanInfo += h, c => c.OnClanInfo -= h);
     }
 
