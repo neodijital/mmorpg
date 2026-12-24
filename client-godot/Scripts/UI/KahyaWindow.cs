@@ -207,13 +207,11 @@ public partial class KahyaWindow : GameWindow
         string monster = GameDB.Monster(q.MonsterId)?.Name ?? q.MonsterId;
         bool ready = q.Have >= q.Need;
         string pc = ready ? "8fd18f" : "e8e6df";
-        string reward = "";
-        if (q.RewardGold > 0) reward += $"{q.RewardGold} Gold";
-        if (q.RewardXp > 0) reward += (reward != "" ? " · " : "") + $"{q.RewardXp} XP";
-        foreach (var it in q.RewardItems)
-            reward += (reward != "" ? " · " : "") + GameDB.ColoredName(it.ItemId) + (it.Count > 1 ? $" x{it.Count}" : "");
-        txt.Text = $"[b]{q.Name}[/b]   [color=#{pc}]{monster} {q.Have}/{q.Need}[/color]\n[color=#a0a4ad]Ödül:[/color] {reward}";
-        row.AddChild(txt);
+        txt.Text = $"[b]{q.Name}[/b]   [color=#{pc}]{monster} {q.Have}/{q.Need}[/color]";
+        var sol = UiKit.Add(row, new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
+        sol.AddThemeConstantOverride("separation", 6);
+        sol.AddChild(txt);
+        OdulSeridi.Yap(sol, q.RewardGold, q.RewardXp, OdulSeridi.Esyalar(q));
         if (q.Claimed)
         {
             // Satır kaydırma kapalı olmalı: genişliği olmayan yazı harf harf alt alta iner, satır uzar ve listede boşluk açılır.
