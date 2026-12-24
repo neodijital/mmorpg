@@ -4,6 +4,7 @@
 // satırı olarak düşer; hemen üstündeki "dokunuş" satırı neye basıldığını yazar. Aynı tohum aynı sırayı dener.
 // --arayuz --dokun: aynısı, bütün pencereler sırayla açılıp her birinde 15 dokunuşla (ArayuzTuru.cs).
 // --isim=Yavuz (GM) ile çanta ve Gold dolu başlar: demirci, pazar, kostüm pencereleri de iş yapar.
+// Ayarlar penceresine de basar (grafik, ses, pil): öteki denemeleri etkilemesin diye ayrı XDG_DATA_HOME ile çalıştır.
 
 using System;
 using System.Collections.Generic;
