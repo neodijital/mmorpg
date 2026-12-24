@@ -168,4 +168,29 @@ public partial class DevAutomation
         await Shot("gunluk");
         hud.CloseWindows();
     }
+
+    /// --bolge-tuccarlari (GM ile: --isim=Yavuz): geçitle bölge bölge gezer, tüccarların yanında görüntü alır.
+    async Task BolgeTuccarlari(GameClient client)
+    {
+        foreach (int harita in new[] { 2, 3, 4, 6 })
+        {
+            var gecit = GameDB.MapAt(LocalPlayer.Instance.Position.X, LocalPlayer.Instance.Position.Z).Gates[0].Pos;
+            OtoYuruyus.Instance.Git(new Vector2(gecit.X, gecit.Z), 2f);
+            for (int i = 0; i < 900 && OtoYuruyus.Instance.Aktif; i++) await Wait(0.1);
+            client.GateTravel(harita);
+            for (int i = 0; i < 600 && (GameDB.MapAt(LocalPlayer.Instance.Position.X, LocalPlayer.Instance.Position.Z)?.Id != harita || WorldBuilder.YuklemeEkraniAcik); i++) await Wait(0.1);
+            RemoteEntity t = null;
+            for (int i = 0; t == null && i < 100; i++) { await Wait(0.1); t = Nearest(EntityKind.Npc, x => x.TypeId == "tuccar"); }
+            if (t == null) throw new Exception($"{harita}: bölge tüccarı görünmüyor");
+            var once = LocalPlayer.Instance.GlobalPosition;
+            // Biraz yanında dur ki karakter tüccarı örtmesin.
+            var yon = (once - t.GlobalPosition).Normalized();
+            var yer = t.GlobalPosition + yon * 2.5f + yon.Cross(Vector3.Up) * 1.8f;
+            OtoYuruyus.Instance.Git(new Vector2(yer.X, yer.Z), 0.5f);
+            for (int i = 0; i < 300 && OtoYuruyus.Instance.Aktif; i++) await Wait(0.1);
+            await Wait(1.5);
+            GD.Print($"[OTO-TEST] {t.DisplayName}: {GameDB.KisiKodu(t.DisplayName)}, {FlatDist(t.GlobalPosition, LocalPlayer.Instance.GlobalPosition):0.0} m");
+            await Shot("tuccar_" + GameDB.KisiKodu(t.DisplayName));
+        }
+    }
 }

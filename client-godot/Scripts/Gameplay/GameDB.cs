@@ -51,6 +51,14 @@ public static class GameDB
         return null;
     }
 
+    /// Hikâyedeki kişinin kodu, adından; tanınmıyorsa "".
+    public static string KisiKodu(string ad)
+    {
+        if (Hikaye is { } h && !string.IsNullOrEmpty(ad))
+            foreach (var k in h.People) if (k.Name == ad) return k.Id;
+        return "";
+    }
+
     static void Rebuild(GameData d)
     {
         _src = d;
