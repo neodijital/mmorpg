@@ -126,10 +126,10 @@ func TestStrMaceSkills(t *testing.T) {
 		t.Fatal("Zekâ topuzuyla Kutsal Darbe çalışmamalı, MP harcanmamalı")
 	}
 	equipWeapon(w, p, "trol_sefi_topuzu")
-	raw, _ := rollHit(w.data, w.rng, p.fighter(), foe.fighter(), 4.2, 0, "")
+	raw, _ := rollHit(w.data, w.rng, p.fighter(), foe.fighter(), 3.8, 0, "")
 	cast(w, p, "kutsal_darbe", foe.ID)
 	if got, want := hp-foe.HP, round35(w, raw); got != want {
-		t.Fatalf("Kutsal Darbe saldırı × 4,2 fiziksel = %d vurmalı (PvP çarpanıyla), vurdu %d", want, got)
+		t.Fatalf("Kutsal Darbe saldırı × 3,8 fiziksel = %d vurmalı (PvP çarpanıyla), vurdu %d", want, got)
 	}
 	cast(w, p, "arindiran_vurus", foe.ID)
 	if foe.HP >= hp-round35(w, raw) {
