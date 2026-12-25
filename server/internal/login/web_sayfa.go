@@ -133,6 +133,7 @@ func (w *web) acikSayfalar(mux *http.ServeMux) {
 	mux.HandleFunc("GET /haber/{no}", w.herkese(w.haber))
 	mux.HandleFunc("GET /siralama", w.herkese(w.siralama))
 	mux.HandleFunc("GET /indir", w.herkese(w.indirSayfasi))
+	mux.HandleFunc("GET /esyalar", w.herkese(w.esyalar))
 	mux.HandleFunc("GET /etkinlikler", w.herkese(func(i *webIstek) {
 		w.goster(i, "etkinlikler", 200, sayfa{Baslik: "Etkinlikler", Aciklama: "Elvoras'ın haftalık etkinlik takvimi ve dünya bossları.",
 			V: map[string]any{"Veri": w.veri(), "Sirada": w.veri().Siradakiler(time.Now(), 9), "Gunler": w.takvim()}})
