@@ -16,7 +16,7 @@ ARAYUZ = KOK / "client-godot" / "Arayuz"
 CIKTI = KOK / "server" / "internal" / "login" / "web" / "resim"
 HARITA = {"agora": "1", "orman": "2", "bataklik": "3", "kanyon": "4", "er_meydani": "5", "kul": "6", "kale": "7",
           "savas": "8", "jungle": "9", "arena": "10", "taht_vadisi": "11", "mahzen": "12"}
-# Eşya ikonları (e_<kod>): zindanın en üst kademesi (sitede kartın resmi odur) ve ödül kutuları.
+# Eşya ikonları (e_<kod>): zindanın özel eşyaları ve ödül kutuları.
 IKON = ["mezar_krali_" + x for x in ("kilici", "hanceri", "yayi", "asasi", "topuzu", "yuzugu", "kolyesi")] + ["bronz_kutu", "gumus_kutu", "altin_kutu"]
 
 

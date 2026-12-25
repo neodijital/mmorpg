@@ -21,14 +21,13 @@ type siteOda struct {
 
 type siteBonus struct{ Ad, Yazi string }
 
-type siteKademe struct{ Ad, Seviye string }
-
-// siteGanimet: aynı eşyanın bütün kademeleri tek kartta.
+// siteGanimet: zindan eşyasının kartı.
 type siteGanimet struct {
 	Ad, Resim string
+	Tur       string // "Çift hançer", "Yüzük"
 	Sinif     string // silahı kullanan sınıf
+	Sart      string // takmak için gereken
 	Bonus     []siteBonus
-	Kademeler []siteKademe
 }
 
 type siteKutu struct {
@@ -38,17 +37,16 @@ type siteKutu struct {
 
 type siteZindan struct {
 	*gamedata.Zindan
-	Odalar       []siteOda
-	Yaratiklar   []siteYaratik
-	Kral         siteYaratik
-	Silahlar     []siteGanimet
-	Takilar      []siteGanimet
-	Kolye        []siteGanimet // en nadir eşya: ayrı zar
-	Parsomenler  []string      // yaratıklardan düşen Upgrade Scroll'lar
-	Ortak        []siteBonus   // bütün silahlarda aynı olan bonus: her kartta yinelenmez
-	Bitiren      string
-	Hizli        string
-	KademeSayisi int
+	Odalar      []siteOda
+	Yaratiklar  []siteYaratik
+	Kral        siteYaratik
+	Silahlar    []siteGanimet
+	Takilar     []siteGanimet
+	Kolye       []siteGanimet // en nadir eşya: ayrı zar
+	Parsomenler []string      // yaratıklardan düşen Upgrade Scroll'lar
+	Ortak       []siteBonus   // bütün silahlarda aynı olan bonus: her kartta yinelenmez
+	Bitiren     string
+	Hizli       string
 }
 
 var takiAdlari = map[string]string{"yuzuk": "Yüzük", "kupe": "Küpe", "kolye": "Kolye", "kemer": "Kemer"}
@@ -60,8 +58,7 @@ func siteZindani(d *gamedata.Data, yaratik func(*gamedata.Monster) siteYaratik) 
 	if c == nil {
 		return nil
 	}
-	z := &siteZindan{Zindan: c, Kral: yaratik(c.BossDef), Bitiren: esyaYazi(d, c.Items), Hizli: esyaYazi(d, c.FastItems),
-		KademeSayisi: len(c.Ganimet.Kademeler)}
+	z := &siteZindan{Zindan: c, Kral: yaratik(c.BossDef), Bitiren: esyaYazi(d, c.Items), Hizli: esyaYazi(d, c.FastItems)}
 	gorulen := map[string]bool{}
 	for i, o := range c.Odalar {
 		s := siteOda{Ad: o.Ad, Boss: i == len(c.Odalar)-1}
@@ -82,10 +79,9 @@ func siteZindani(d *gamedata.Data, yaratik func(*gamedata.Monster) siteYaratik) 
 		s.Kim = strings.Join(kim, ", ")
 		z.Odalar = append(z.Odalar, s)
 	}
-	k := c.Ganimet.Kademeler
-	z.Silahlar = ganimetler(d, c.Ad, k, func(k gamedata.ZindanKademe) []string { return k.Silahlar })
-	z.Takilar = ganimetler(d, c.Ad, k, func(k gamedata.ZindanKademe) []string { return k.Takilar })
-	z.Kolye = ganimetler(d, c.Ad, k, func(k gamedata.ZindanKademe) []string { return []string{k.Kolye} })
+	z.Silahlar = ganimetler(d, c.Ad, c.Ganimet.Silahlar)
+	z.Takilar = ganimetler(d, c.Ad, c.Ganimet.Takilar)
+	z.Kolye = ganimetler(d, c.Ad, []string{c.Ganimet.Kolye})
 	if len(z.Silahlar) > 1 {
 		for _, b := range z.Silahlar[0].Bonus {
 			if !slices.ContainsFunc(z.Silahlar, func(s siteGanimet) bool { return !slices.Contains(s.Bonus, b) }) {
@@ -99,47 +95,28 @@ func siteZindani(d *gamedata.Data, yaratik func(*gamedata.Monster) siteYaratik) 
 	return z
 }
 
-// ganimetler: kademelerin listeleri aynı sıradadır (kılıç, hançer...); resim en üst kademeden. Bonusun sayısı kademeyle
-// değişiyorsa hepsi yazılır: "Kral Koruması %5 / %7 / %10".
-func ganimetler(d *gamedata.Data, zindan string, k []gamedata.ZindanKademe, liste func(gamedata.ZindanKademe) []string) []siteGanimet {
+func ganimetler(d *gamedata.Data, zindan string, kodlar []string) []siteGanimet {
 	var out []siteGanimet
-	for i, x := range k {
-		aralik := fmt.Sprintf("%d-%d. seviye", x.Seviye, d.MaxLevel)
-		if i+1 < len(k) {
-			aralik = fmt.Sprintf("%d-%d. seviye", x.Seviye, k[i+1].Seviye-1)
-		}
-		for j, kod := range liste(x) {
-			it := d.Items[kod]
-			if j == len(out) {
-				out = append(out, siteGanimet{})
-			}
-			g := &out[j]
-			g.Kademeler = append(g.Kademeler, siteKademe{it.Ad, aralik})
-			eski := g.Bonus
-			g.Ad, g.Resim, g.Bonus = takiAdlari[it.Tur], "", nil
-			if it.IsWeapon() && len(it.Classes) > 0 {
-				s := d.Classes[it.Classes[0]]
-				g.Ad, g.Sinif = sinifYazi[s.Kod][2], s.Ad
-				if s.Kod == "cevik" {
-					if g.Ad = "Çift hançer"; it.SilahTuru == "yay" {
-						g.Ad = "Yay"
-					}
+	for _, kod := range kodlar {
+		it := d.Items[kod]
+		g := siteGanimet{Ad: it.Ad, Tur: takiAdlari[it.Tur], Sart: fmt.Sprintf("%d. seviye", it.Seviye)}
+		if it.IsWeapon() && len(it.Classes) > 0 {
+			s := d.Classes[it.Classes[0]]
+			g.Tur, g.Sinif, g.Sart = sinifYazi[s.Kod][2], s.Ad, it.StatReqText()
+			if s.Kod == "cevik" {
+				if g.Tur = "Çift hançer"; it.IsBow() {
+					g.Tur = "Yay"
 				}
 			}
-			if r := "e_" + kod; resimVar(r) {
-				g.Resim = r
-			}
-			for _, b := range it.Ozel.Yazilar(zindan) {
-				ad, yazi, _ := strings.Cut(b, ": ")
-				bosluk := strings.LastIndexByte(ad, ' ')
-				for _, e := range eski {
-					if e.Ad != ad && strings.HasPrefix(e.Ad, ad[:bosluk+1]) {
-						ad = e.Ad + " /" + ad[bosluk:]
-					}
-				}
-				g.Bonus = append(g.Bonus, siteBonus{ad, ilkBuyuk(yazi)})
-			}
 		}
+		if r := "e_" + kod; resimVar(r) {
+			g.Resim = r
+		}
+		for _, b := range it.Ozel.Yazilar(zindan) {
+			ad, yazi, _ := strings.Cut(b, ": ")
+			g.Bonus = append(g.Bonus, siteBonus{ad, ilkBuyuk(yazi)})
+		}
+		out = append(out, g)
 	}
 	return out
 }

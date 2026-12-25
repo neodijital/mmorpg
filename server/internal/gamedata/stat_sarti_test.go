@@ -64,8 +64,8 @@ func TestWeaponStatRequirements(t *testing.T) {
 	// 77 silah (2. aşama) + 7 normal yay (4. aşama, Okçu yolu) + 6 normal Güç topuzu (Atak Sağlıkçısı, 18.12.2026)
 	// + 5 nadir ve 3 unique Okçu yayı (18.12.2026) + 6 Şans Çarkı silahı (19.12.2026)
 	// + 15 zindan silahı (5 silah × 3 kademe, 25.12.2026).
-	if weapons != 119 {
-		t.Errorf("silah sayısı %d, beklenen 119", weapons)
+	if weapons != 109 {
+		t.Errorf("silah sayısı %d, beklenen 109", weapons)
 	}
 	g := d.Items["egitim_kilici"]
 	if !g.MeetsStatReq(Stats{}) || d.Items["suvari_kilici"].MeetsStatReq(Stats{Guc: 44}) ||
@@ -94,7 +94,12 @@ func TestWeaponMigration(t *testing.T) {
 			t.Errorf("%s: hedef silahın şartı çok yüksek", to)
 		}
 	}
-	for _, id := range []string{"suvari_kilici", "kumas_zirh", ""} {
+	for _, x := range [][2]string{{"mahzen_yayi", "mezar_krali_yayi"}, {"mezar_kolyesi", "mezar_krali_kolyesi"}} {
+		if got := MigrateItemID(x[0]); got != x[1] {
+			t.Errorf("%s → %s, beklenen %s", x[0], got, x[1])
+		}
+	}
+	for _, id := range []string{"suvari_kilici", "kumas_zirh", "mezar_krali_yuzugu", ""} {
 		if MigrateItemID(id) != id {
 			t.Errorf("%q değişmemeli", id)
 		}

@@ -446,14 +446,10 @@ func (w *World) zindanKazan(z *zindanRun, now time.Time) {
 // silahın türünden (yaylı Çevik'e yay) seçilir.
 func (w *World) zindanGanimet(p *Player) []*gamedata.Item {
 	g := &w.data.Zindan.Ganimet
-	k := g.Kademe(p.Level)
-	if k == nil {
-		return nil
-	}
 	var out []*gamedata.Item
 	if w.rng.Float64()*100 < g.SilahSans {
 		yay := w.activeWeapon(p).IsBow()
-		for _, kod := range k.Silahlar {
+		for _, kod := range g.Silahlar {
 			if it := w.data.Items[kod]; it.AllowedFor(p.Class) && (p.Class != pb.CharacterClass_CLASS_ROGUE || it.IsBow() == yay) {
 				out = append(out, it)
 				break
@@ -461,10 +457,10 @@ func (w *World) zindanGanimet(p *Player) []*gamedata.Item {
 		}
 	}
 	if w.rng.Float64()*100 < g.TakiSans {
-		out = append(out, w.data.Items[k.Takilar[w.rng.IntN(len(k.Takilar))]])
+		out = append(out, w.data.Items[g.Takilar[w.rng.IntN(len(g.Takilar))]])
 	}
 	if w.rng.Float64()*100 < g.KolyeSans {
-		out = append(out, w.data.Items[k.Kolye])
+		out = append(out, w.data.Items[g.Kolye])
 	}
 	return out
 }

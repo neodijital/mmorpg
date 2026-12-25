@@ -51,6 +51,18 @@ var ArmorMigration = map[string]string{
 	"yildiz_pullu_kask": "mithril_pullu_kask", "yildiz_pullu_zirh": "mithril_pullu_zirh", "yildiz_sandalet": "mithril_sandalet", "yildiz_sapka": "mithril_sapka",
 }
 
+// ZindanMigration: zindan eşyalarının seviye kademeleri kalktı (Yavuz kararı 26.12.2026: hiçbir eşya seviyeye göre
+// sürümlere bölünmesin). Eski iki alt kademe, artısı korunarak kalan tek eşyaya döner.
+var ZindanMigration = map[string]string{
+	"mahzen_kilici": "mezar_krali_kilici", "mezar_kilici": "mezar_krali_kilici",
+	"mahzen_hanceri": "mezar_krali_hanceri", "mezar_hanceri": "mezar_krali_hanceri",
+	"mahzen_yayi": "mezar_krali_yayi", "mezar_yayi": "mezar_krali_yayi",
+	"mahzen_asasi": "mezar_krali_asasi", "mezar_asasi": "mezar_krali_asasi",
+	"mahzen_topuzu": "mezar_krali_topuzu", "mezar_topuzu": "mezar_krali_topuzu",
+	"mahzen_yuzugu": "mezar_krali_yuzugu", "mezar_yuzugu": "mezar_krali_yuzugu",
+	"mahzen_kolyesi": "mezar_krali_kolyesi", "mezar_kolyesi": "mezar_krali_kolyesi",
+}
+
 // nadirZirh: 23.12.2026'da kalkan bir zırhın gittiği set, yuvası ve giyebilen sınıfları (eski esyalar.yaml satırından).
 type nadirZirh struct {
 	set, yuva string
@@ -118,6 +130,9 @@ func MigrateItemIDFor(id, sinif string) string {
 	if to, ok := ArmorMigration[id]; ok {
 		return to
 	}
+	if to, ok := ZindanMigration[id]; ok {
+		return to
+	}
 	if z, ok := RareArmorMigration[id]; ok {
 		if !slices.Contains(z.siniflar, sinif) {
 			sinif = z.siniflar[0]
@@ -143,6 +158,14 @@ func (d *Data) validateWeaponMigration(bad func(string, ...any)) {
 		}
 		if it := d.Items[to]; it == nil || (it.Tur != "zirh" && it.Tur != "kask" && it.Tur != "eldiven" && it.Tur != "cizme") {
 			bad("zırh göçü: %s → %s: hedef zırh parçası esyalar.yaml'da yok", from, to)
+		}
+	}
+	for from, to := range ZindanMigration {
+		if d.Items[from] != nil {
+			bad("zindan göçü: %s esyalar.yaml'da hâlâ var (kalkan eşyalar silinmeli)", from)
+		}
+		if it := d.Items[to]; it == nil || it.Kaynak != "zindan" {
+			bad("zindan göçü: %s → %s: hedef zindan eşyası esyalar.yaml'da yok", from, to)
 		}
 	}
 	for from, z := range RareArmorMigration {
