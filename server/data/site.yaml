@@ -9,9 +9,9 @@ adres: "https://elvorasonline.com"
 google_play: ""
 
 # Gizlilik ve kişisel veri sayfalarında yazan iletişim bilgileri (KVKK: veri sorumlusunun adı ve ulaşılacak adres).
-sirket: ""
+sirket: "Elvoras Game"
 posta_adresi: ""
-eposta: ""
+eposta: "info@elvorasonline.com"
 
 # Alt bölümdeki topluluk bağlantıları.
 topluluk: []
