@@ -3,7 +3,7 @@
 //                      açık durabilir. Üstte konuşulan kişiler, altında yazışma ve yazı satırı.
 //  - OzelMesajHaberi : pencere kapalıyken gelen mesaj ekranın ortasında pencere açmaz; dövüş kaydının üstünde tek satır
 //                      çıkar (kimden, ilk sözleri, kaç tane). Dokununca konuşma açılır.
-// Açan yerler: sohbette bir ada dokunmak, "/w isim mesaj", Arkadaşlar → Mesaj, pazar tezgâhı → Satıcıya Yaz, Menü → Mesajlar.
+// Açan yerler: hedef kutusundaki oyuncu menüsü, sohbette bir ada dokunmak, "/w isim mesaj", Arkadaşlar → Mesaj, pazar tezgâhı → Satıcıya Yaz, Menü → Mesajlar.
 // Yazışma yalnız oyun açıkken tutulur, sunucu geçmişi göndermez.
 
 using System;

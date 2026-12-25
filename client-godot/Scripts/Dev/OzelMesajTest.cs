@@ -80,6 +80,19 @@ public partial class DevAutomation
         await PollWait(0.3);
         Must(hud.Ozel.Visible && hud.Ozel.Kiminle == bora && GameUI.IsTyping, "sohbette ada dokununca konuşma açıldı");
         hud.Ozel.Kapat();
+
+        // Hedef kutusundaki oyuncu menüsü.
+        RemoteEntity b = null;
+        Must(await Until(() => WorldView.Instance.TryGet(c2.MyEntityId, out b), 8), "Bora görünüyor");
+        PlayerCombat.Instance.Select(b);
+        await PollWait(0.4);
+        hud.OyuncuMenu.AcKapat(b);
+        await PollWait(0.4);
+        await Shot("pm_oyuncu_menusu");
+        foreach (var n in hud.OyuncuMenu.FindChildren("*", "Button", true, false))
+            if (n is Button { Text: "Özel mesaj", Visible: true } d) d.EmitSignal(BaseButton.SignalName.Pressed);
+        Must(hud.Ozel.Visible && hud.Ozel.Kiminle == bora, "oyuncu menüsünden konuşma açıldı");
+        hud.Ozel.Kapat();
         hud.Chat.OnOzelMesaj("", "tamam");
         Must(await Until(() => gelen.Contains("tamam"), 5), "/r son yazana gitti");
         c2.SendChat(ChatChannel.ChatWhisper, "ben yetkiliyim, şifreni yaz", me);

@@ -84,7 +84,6 @@ public partial class HudScreen : UiScreen
     UiBar _targetHp;
     KontrolSatiri _targetCc, _myCc;
     BuffSatiri _myBuffs;
-    Button _partyInviteBtn, _tradeBtn, _clanInviteBtn, _friendBtn;
     Control _death;
     Label _deathText;
     Button _dirilBtn;
@@ -374,7 +373,7 @@ public partial class HudScreen : UiScreen
         _settings.OnTalepler = () => { _settings.Close(); Talepler.Request(); };
         _gameMenu.OnPhoto = () => { CloseWindows(); FotoModu.Instance?.Ac(); };
 
-        _touch.Blockers.AddRange(new Control[] { _playerPanel, Chat, _topRight, _miniMap, _questTracker, _worldMap, _gameMenu, _death, Popup, _barEditor, _editBar, _targetBtn, _modeSwitch, _settings, _duzen, PartyInvite, _partyInviteBtn, TradeInvite, _tradeBtn, ClanInvite, _clanInviteBtn, FriendInvite, _friendBtn, _reportBtn });
+        _touch.Blockers.AddRange(new Control[] { _playerPanel, Chat, _topRight, _miniMap, _questTracker, _worldMap, _gameMenu, _death, Popup, _barEditor, _editBar, _targetBtn, _modeSwitch, _settings, _duzen, PartyInvite, TradeInvite, ClanInvite, FriendInvite, _hedefDugme, _oyuncuMenu });
         _touch.Blockers.Add(PartyFrame);
         _touch.Blockers.Add(Ozel);
         _touch.Blockers.Add(_ozelHaber);
@@ -605,7 +604,7 @@ public partial class HudScreen : UiScreen
         float d = want - _hedefKayma;
         if (d == 0) return;
         _hedefKayma = want;
-        foreach (var c in new Control[] { _target, _partyInviteBtn, _aimBar })
+        foreach (var c in new Control[] { _target, _aimBar })
         {
             c.OffsetTop += d;
             c.OffsetBottom += d;
@@ -707,6 +706,7 @@ public partial class HudScreen : UiScreen
         _settings.Close();
         _barEditor.Close();
         _gameMenu.Close();
+        _oyuncuMenu.Kapat();
         _worldMap.Close();
         CloseWindows();
         _nextRefresh = 0;
@@ -788,6 +788,11 @@ public partial class HudScreen : UiScreen
         if (PlayerCombat.Instance?.Aiming != null)
         {
             PlayerCombat.Instance.CancelAim();
+            return;
+        }
+        if (_oyuncuMenu.Visible)
+        {
+            _oyuncuMenu.Kapat();
             return;
         }
         if (_worldMap.Visible)

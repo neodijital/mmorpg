@@ -1122,7 +1122,7 @@ func (w *World) handleChat(p *Player, req *pb.ChatSend) {
 	}
 	if name, ok := isTradeCommand(text); ok {
 		if name == "" {
-			w.sendSystem(p, "Takas için: /takas OyuncuAdı (ya da oyuncuya dokunup Takas'a bas).")
+			w.sendSystem(p, "Takas için: /takas OyuncuAdı (ya da oyuncuyu seçip üstteki ad kutusundan Takas'a bas).")
 			return
 		}
 		w.handleTradeRequest(p, &pb.TradeRequest{TargetName: name})

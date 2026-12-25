@@ -227,7 +227,7 @@ kiralik:
   isinlanma_mesafesi: 40
 
 takas:
-  # Oyuncular arası takas: bir oyuncuya dokunup "Takas"a basınca istek gider; ikisi de çantasından eşya ve Gold
+  # Oyuncular arası takas: bir oyuncuyu seçip hedef kutusundaki menüden "Takas"a basınca istek gider; ikisi de çantasından eşya ve Gold
   # koyup "Kabul ediyorum" deyince takas olur (pazar kurmadan, vergisiz). Ana şehirde ve geçitle gidilen
   # haritalarda yapılır; etkinlik haritalarında yapılmaz. İki oyuncu en fazla bu kadar metre uzakta olabilir
   # (uzaklaşan olursa takas kapanır).
