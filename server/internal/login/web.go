@@ -125,7 +125,7 @@ func (s *Server) webHandler() http.Handler {
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /site/{dosya...}", w.dosya)
-	mux.HandleFunc("GET /favicon.ico", func(rw http.ResponseWriter, r *http.Request) { w.gomulu(rw, r, "simge.svg") })
+	mux.HandleFunc("GET /favicon.ico", func(rw http.ResponseWriter, r *http.Request) { w.gomulu(rw, r, "simge.png") })
 	mux.HandleFunc("GET /robots.txt", func(rw http.ResponseWriter, _ *http.Request) {
 		_, _ = rw.Write([]byte("User-agent: *\nDisallow: /ekip\nDisallow: /hesabim\nDisallow: /talep\n"))
 	})
@@ -437,6 +437,8 @@ func (w *web) gomulu(rw http.ResponseWriter, r *http.Request, ad string) {
 		h.Set("Content-Type", "text/css; charset=utf-8")
 	case ".js":
 		h.Set("Content-Type", "text/javascript; charset=utf-8")
+	case ".png":
+		h.Set("Content-Type", "image/png")
 	case ".webp":
 		h.Set("Content-Type", "image/webp")
 	case ".svg":

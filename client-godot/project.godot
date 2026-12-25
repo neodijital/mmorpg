@@ -15,7 +15,7 @@ config/description="Mobil MMORPG istemcisi (prototip)"
 config/version="0.270.0"
 run/main_scene="res://Main.tscn"
 config/features=PackedStringArray("4.8", "C#", "Mobile")
-config/icon="res://icon.svg"
+config/icon="res://icon.png"
 config/version_code=303
 
 [debug]

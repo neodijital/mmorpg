@@ -43,7 +43,8 @@ p{margin:0 0 1em;max-width:66ch}
 .kapak{min-height:min(calc(100svh - 150px),800px);padding-block:60px}
 .kapak .zemin{object-position:62% 30%}
 .kapak::after,.sahne::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0f1322eb 0,#0f1322a6 38%,#0f132200 72%),linear-gradient(0deg,#0f1322 0,#0f132200 30%)}
-.kapak h1{font-size:clamp(42px,6.6vw,88px);max-width:9em}
+.kapak .marka{display:block;width:min(430px,78vw);height:auto;margin:-24px 0 14px -14px}
+.kapak h1{font-size:clamp(36px,4.6vw,62px);max-width:12em}
 .kapak p{max-width:34em;font-size:20px}
 .durum{font-size:17px!important;color:var(--soluk);margin:0}.durum::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--kor);margin-right:9px}.durum.acik::before{background:#5fd38a}
 .sahne{min-height:460px;padding-block:60px}.sahne p{max-width:30em;font-size:20px}
