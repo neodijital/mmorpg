@@ -583,6 +583,19 @@ python orman_uret.py <kaynak klasörü> client-godot/Doga/Bitki
 
 Oyunun güneşi güçlü: gerçek mantar renkleri soluk pembe görünüyordu, `KOYU` ile yarıya indirildi.
 
+## Anıtın uzak kopyası (`anit_sade.py`)
+
+Agora'daki anıt (`Anit`, 80 bin üçgen) 55 m'den uzakta 34 bin üçgenlik kopyasıyla çizilir (`Island.AnitUzak`). Kale ya da anıt
+değişince yeniden çalıştırılır; `kale_golge.py` ile sıraları fark etmez (bpy, Python 3.13):
+
+```
+python3 anit_sade.py client-godot/Harita/vadi_kale.glb client-godot/Harita/vadi_anit_uzak.glb
+```
+
+Denenip bırakılanlar: özgünün yerine sade model (45 binde bile basamaklar yokuşa dönüyor), 20 bin üçgenlik kopya (heykeller
+uzaktan da koni gibi). Yüzey yönleri özgünden aktarılır; aktarılmazsa basamak çizgileri ve yosun kaybolur. İçe aktarmada
+çıkan `vadi_anit_uzak_renk.jpg` glb ile birlikte gönderilir.
+
 ## Kalenin gölge modeli (`kale_golge.py`)
 
 Kalenin güneş gölgesini düşüren, oyunda görünmeyen sade kopya: 295 bin → 79 bin üçgen. Kale her değiştiğinde **en son**,

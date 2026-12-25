@@ -89,6 +89,34 @@ public static class Island
     /// Haritada hazır kale var mı (Island.Build kurduysa). Varsa eski kare surlar, evler ve fener dizisi kurulmaz.
     public static bool HasCitadel;
 
+    const float AnitUzakBas = 55f;   // m, anıtın ortasına (yarıçapı 27 m)
+
+    /// Anıt (80 bin üçgen) uzaktan sade kopyasıyla çizilir (tools/meshy/anit_sade.py). Sade model yakında merdiveni ve
+    /// heykelleri bozuyor, o yüzden özgünün yerine geçmez; gölge ve kamera engeli özgün modelde kalır. Dosya yoksa bir şey değişmez.
+    static void AnitUzak(MeshInstance3D anit, string path)
+    {
+        if (!ResourceLoader.Exists(path)) return;
+        var kok = ResourceLoader.Load<PackedScene>(path).Instantiate<Node3D>();
+        var l = new List<MeshInstance3D>();
+        Collect(kok, l);
+        if (l.Count == 1)
+        {
+            // İki eşik aynı: biri kaybolurken öbürü görünür, pay sınırda gidip gelmeyi önler.
+            var uzak = new MeshInstance3D
+            {
+                Name = "AnitUzak", Mesh = l[0].Mesh, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+                VisibilityRangeBegin = AnitUzakBas, VisibilityRangeBeginMargin = 3f,
+                VisibilityRangeEnd = anit.VisibilityRangeEnd, VisibilityRangeEndMargin = anit.VisibilityRangeEndMargin,
+            };
+            for (int s = 0; s < uzak.Mesh.GetSurfaceCount(); s++)
+                if (uzak.Mesh.SurfaceGetMaterial(s) is { } m) uzak.SetSurfaceOverrideMaterial(s, DetailMaterial(m));
+            anit.AddChild(uzak);
+            anit.VisibilityRangeEnd = AnitUzakBas;
+            anit.VisibilityRangeEndMargin = 3f;
+        }
+        kok.Free();
+    }
+
     /// Kale parçalarının sade gölge örgüleri (tools/meshy/kale_golge.py): parça adı → örgü. Dosya yoksa boş.
     static Dictionary<string, Mesh> GolgeModelleri(string path)
     {
@@ -143,6 +171,7 @@ public static class Island
                 mi.SetSurfaceOverrideMaterial(s, dst);
             }
             GolgeVekili.Kur(mi, golge: golgeler.GetValueOrDefault(mi.Name.ToString()));
+            if (mi.Name == "Anit") AnitUzak(mi, "res://Harita/" + baseName + "_anit_uzak.glb");
         }
         BuildCurb(parent, "res://Harita/" + baseName + "_bordur.glb");
         BuildLanterns(parent, "res://Harita/" + baseName + "_fener.json");
