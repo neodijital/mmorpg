@@ -138,6 +138,7 @@ type Player struct {
 	target      uint32
 	nextAttack  time.Time
 	lastCombat  time.Time
+	okBekle     okBekle   // yürürken basılan ok, durunca atılır (combo.go)
 	lastStep    time.Time // son yer değiştirdiği an (yay.durma_suresi: Okçu koşarken ok atamaz)
 	combatSince time.Time // bu dövüşün başladığı an (dövüş dışındayken sıfır; PvP iyileştirme azalması)
 	nextRegen   time.Time
@@ -1011,8 +1012,11 @@ func (w *World) handleMove(p *Player, req *pb.MoveRequest) {
 		return
 	}
 	p.lastMove = now
-	p.moveSpare -= dist                         // eksiye düşebilir (en çok moveSlack): paket başına pay ucu açık birikmez
-	defer w.comboAdim(p, dist, req.Moving, now) // lastStep güncellendikten sonra
+	p.moveSpare -= dist // eksiye düşebilir (en çok moveSlack): paket başına pay ucu açık birikmez
+	defer func() {      // lastStep güncellendikten sonra
+		w.comboAdim(p, dist, req.Moving, now)
+		w.okBekleyen(p, now)
+	}()
 	if dist > 0 || p.Yaw != yaw || p.Moving != req.Moving {
 		if dist > 0.05 {
 			p.lastStep = now
