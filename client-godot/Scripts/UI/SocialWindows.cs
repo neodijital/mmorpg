@@ -499,7 +499,7 @@ public partial class MailWindow : GameWindow
             var all = UiKit.Button(bh, "Hepsini Al", () => Client.MailTake(id, 0, true), new Color(0.2f, 0.5f, 0.25f), UiTheme.FontSmall, 76);
             all.CustomMinimumSize = new Vector2(260, 76);
         }
-        if (!m.Returned && !m.FromName.Contains(' '))   // boşluklu ad oyunundur (Kale Kâhyası, Diyarlar Ekibi), cevap yazılamaz
+        if (!m.Returned && !m.FromName.Contains(' '))   // boşluklu ad oyunundur (Kale Kâhyası, Elvoras Ekibi), cevap yazılamaz
         {
             string from = m.FromName, subj = m.Subject;
             var reply = UiKit.Button(bh, "Cevap Yaz", () => ComposeTo(from, subj.StartsWith("Ynt: ") ? subj : Trim("Ynt: " + subj, 30)),

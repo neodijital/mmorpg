@@ -11,7 +11,7 @@ using UnityEngine;
 public static class GameTexts
 {
     /// Giriş ekranında görünen oyun adı (henüz kesinleşmedi).
-    public const string GameTitle = "Diyarlar";
+    public const string GameTitle = "Elvoras";
     public const string GameSubtitle = "Mobil MMORPG — Prototip";
 
     public static string ClassName(CharacterClass c)

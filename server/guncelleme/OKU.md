@@ -13,7 +13,7 @@ Güncelle'ye basınca APK oyunun içinde iner; inince Android'in kurulum ekranı
 basar. Android mağaza dışı uygulamanın kendini sormadan kurmasına izin vermediği için bu iki dokunuş kalkmaz. İlk seferde
 "Bu kaynaktan yüklemeye izin ver" bir kere sorulur.
 0.94.9'u herkes bir kereliğine eski yolla (tarayıcıdan) kurmalı; sonrakiler oyun içinden gelir.
-Dosya adı kuralı: `diyarlar-<sürüm>-<kod>.apk` (ör. `diyarlar-0.20.0-21.apk`). Sürüm ve kod
+Dosya adı kuralı: `elvoras-<sürüm>-<kod>.apk` (ör. `elvoras-0.20.0-21.apk`). Sürüm ve kod
 `client-godot/project.godot`'ta (`config/version`, `config/version_code`); kod `export_presets.cfg` → `version/code`'da da aynı.
 Ek port açmaya gerek yok. APK'lar aynı debug anahtarıyla imzalanır, bu yüzden eski sürümün üstüne kurulur.
 
@@ -25,7 +25,7 @@ commit edilmez (`.gitignore`'da `*.apk`). Her sürüm GitHub'da bir Release'e do
 ### Otomatik: GitHub Actions derler ve yayımlar
 
 `client-godot/` değişen bir PR `main`'e birleşince `.github/workflows/apk.yml` çalışır: Godot 4.8 .NET ile APK'yı
-derler, debug anahtarıyla imzalar ve `apk-<sürüm>` etiketli Release'i `diyarlar-<sürüm>-<kod>.apk` dosyasıyla yayımlar
+derler, debug anahtarıyla imzalar ve `apk-<sürüm>` etiketli Release'i `elvoras-<sürüm>-<kod>.apk` dosyasıyla yayımlar
 (15–20 dakika). Sürüm `client-godot/project.godot`'tan okunur; o sürümün Release'i zaten varsa hiçbir şey yapmaz, yani yeni APK
 için `config/version` ve `config/version_code` (ve `export_presets.cfg` → `version/code`) artırılmalı (kodlar uyuşmazsa derleme durur). İş akışı GitHub'da
 **Actions → APK derle ve yayımla** altında görünür; **Run workflow** ile elle de başlatılır.
@@ -42,8 +42,8 @@ Derleme betiği `.github/scripts/apk-derle.sh`; Linux'ta elle de çalıştırıl
 ### Elle (yedek yol)
 
 1. GitHub → depo → **Releases** → **Draft a new release**.
-2. Etiket: `apk-<sürüm>` (ör. `apk-0.20.0`), başlık: `Diyarlar <sürüm>`.
-3. APK'yı `diyarlar-<sürüm>-<kod>.apk` adıyla ekle, **Publish release** (Pre-release işaretleme: sunucu onu görmez).
+2. Etiket: `apk-<sürüm>` (ör. `apk-0.20.0`), başlık: `Elvoras <sürüm>`.
+3. APK'yı `elvoras-<sürüm>-<kod>.apk` adıyla ekle, **Publish release** (Pre-release işaretleme: sunucu onu görmez).
 
 Sunucuda `scripts/auto-update.ps1` (zamanlanmış görev, birkaç dakikada bir) her çalışmada en yeni Release'e bakar,
 içindeki APK bu klasörde yoksa `.apk.hazir` adıyla indirir. Yeni commit telefon sürümünü de yükseltiyorsa sunucu APK'yı bekler

@@ -37,7 +37,7 @@ import (
 var webDosya embed.FS
 
 const (
-	webCerez  = "diyarlar_oturum"
+	webCerez  = "elvoras_oturum"
 	webOturum = 12 * time.Hour
 	webGovde  = 64 << 10 // en büyük form
 	webSureSn = 10 * time.Second

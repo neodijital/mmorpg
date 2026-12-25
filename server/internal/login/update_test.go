@@ -18,8 +18,8 @@ import (
 
 func TestUpdateOverLoginPort(t *testing.T) {
 	dir := t.TempDir()
-	os.WriteFile(filepath.Join(dir, "diyarlar-0.2.0-2.apk"), []byte("eski"), 0o644)
-	os.WriteFile(filepath.Join(dir, "diyarlar-0.3.0-3.apk"), []byte("yeni-apk"), 0o644)
+	os.WriteFile(filepath.Join(dir, "elvoras-0.2.0-2.apk"), []byte("eski"), 0o644)
+	os.WriteFile(filepath.Join(dir, "elvoras-0.3.0-3.apk"), []byte("yeni-apk"), 0o644)
 	os.WriteFile(filepath.Join(dir, "baska.txt"), []byte("x"), 0o644)
 
 	cfg := config.Default()
@@ -51,7 +51,7 @@ func TestUpdateOverLoginPort(t *testing.T) {
 	var info apk.Info
 	json.NewDecoder(r.Body).Decode(&info)
 	r.Body.Close()
-	if info.Code != 3 || info.Name != "0.3.0" || info.Path != "/indir/diyarlar-0.3.0-3.apk" || info.Size != 8 {
+	if info.Code != 3 || info.Name != "0.3.0" || info.Path != "/indir/elvoras-0.3.0-3.apk" || info.Size != 8 {
 		t.Fatalf("sürüm bilgisi yanlış: %+v", info)
 	}
 	r, err = cl.Get(base + info.Path)

@@ -544,10 +544,10 @@ public partial class DevAutomation : Node
         if (kills == 0) throw new Exception("hiç canavar öldürülemedi");
     }
 
-    /// Saatli etkinlik: sunucu DIYARLAR_ETKINLIK_TEST ile başlatılır; davet gelince kabul et, etkinlik haritasına geç.
+    /// Saatli etkinlik: sunucu ELVORAS_ETKINLIK_TEST ile başlatılır; davet gelince kabul et, etkinlik haritasına geç.
     async Task TimedEvent(GameUI ui)
     {
-        // Sunucu: DIYARLAR_ETKINLIK_TEST=kod DIYARLAR_ETKINLIK_TEST_SN=90 (uyarı hemen, davet 90 sn sonra gelir).
+        // Sunucu: ELVORAS_ETKINLIK_TEST=kod ELVORAS_ETKINLIK_TEST_SN=90 (uyarı hemen, davet 90 sn sonra gelir).
         GD.Print("[OTO-TEST] etkinlik bekleniyor");
         NetworkManager.Instance.Client.OnEventInvite += inv => GD.Print("[OTO-TEST] davet geldi: " + inv.Name);
         for (int i = 0; i < 1200 && ui.Hud.EventJoin.Count == 0; i++) await Wait(0.1);
@@ -2089,7 +2089,7 @@ public partial class DevAutomation : Node
     }
 
     // Düello Sezonu: menü → Etkinlikler → Düello penceresi → kayıt → davet → arena (geri sayım, dövüş, sonuç).
-    // Sunucu DIYARLAR_DUELLO_TEST=1 ile, rakip `bot -duello` ile çalışmalı.
+    // Sunucu ELVORAS_DUELLO_TEST=1 ile, rakip `bot -duello` ile çalışmalı.
     async Task DuelTest(GameUI ui, GameClient client)
     {
         var hud = ui.Hud;
@@ -2914,7 +2914,7 @@ public partial class DevAutomation : Node
 
     // ------------------------------------------------------------ etkinlik duyurusu (--duyuru=...)
 
-    /// Etkinlik duyurusu oyunu bölmez. Sunucu: DIYARLAR_ETKINLIK_TEST=<kodlar> (virgüllü), _KABUL_SN=60, _SEVIYE.
+    /// Etkinlik duyurusu oyunu bölmez. Sunucu: ELVORAS_ETKINLIK_TEST=<kodlar> (virgüllü), _KABUL_SN=60, _SEVIYE.
     ///   pvp-sure : Savaş Ovası'nda botlarla dövüşürken Jungle (+ Canavar Dalgaları) duyurusu: kayan yazı sırası, sarı
     ///              sohbet satırı, kenar simgesi; ortada pencere yok, saldırı/yürüme sürer; simgeye dokunulmaz, 60 sn
     ///              sonra kaybolur ve başvurulmamış olur. Karakter GM olmalı (/bot, /etkinlik).

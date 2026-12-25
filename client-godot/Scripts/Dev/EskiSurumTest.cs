@@ -38,7 +38,7 @@ public partial class DevAutomation
         for (int i = 0; i < 900 && WorldBuilder.YuklemeEkraniAcik; i++) await Wait(0.1);
         Check(client.State == ClientState.InWorld, "oyuna girildi");
 
-        string apk = Path.Combine(klasor, "diyarlar-9.9.9-9999.apk");
+        string apk = Path.Combine(klasor, "elvoras-9.9.9-9999.apk");
         if (yeniden) GD.Print("[HAZIR]");
         else
         {

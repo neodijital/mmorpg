@@ -10,13 +10,13 @@ config_version=5
 
 [application]
 
-config/name="Diyarlar"
+config/name="Elvoras"
 config/description="Mobil MMORPG istemcisi (prototip)"
-config/version="0.259.0"
+config/version="0.260.0"
 run/main_scene="res://Main.tscn"
 config/features=PackedStringArray("4.8", "C#", "Mobile")
 config/icon="res://icon.svg"
-config/version_code=292
+config/version_code=293
 
 [debug]
 

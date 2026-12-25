@@ -124,7 +124,7 @@ func AdUygun(ad string) bool {
 		}
 	}
 	d := strings.NewReplacer("ı", "i", "ö", "o", "ü", "u", "ş", "s", "ç", "c", "ğ", "g").Replace(k)
-	for _, y := range []string{"admin", "yonetici", "moderator", "gamemaster", "oyunyoneticisi", "destekekibi", "diyarlar"} {
+	for _, y := range []string{"admin", "yonetici", "moderator", "gamemaster", "oyunyoneticisi", "destekekibi", "elvoras", "diyarlar"} {
 		if strings.HasPrefix(d, y) {
 			return false
 		}

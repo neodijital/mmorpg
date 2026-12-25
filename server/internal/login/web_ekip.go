@@ -255,7 +255,7 @@ func (w *web) ekipHaber(i *webIstek) {
 func (w *web) ekipHaberYaz(i *webIstek) {
 	tur, _ := strconv.Atoi(i.r.PostFormValue("tur"))
 	n := store.News{ID: i.no("no"), Kind: int16(tur), Title: i.alan("baslik"), Summary: i.alan("ozet"), Body: i.alan("govde"),
-		Image: i.r.PostFormValue("resim"), Author: "Diyarlar Ekibi", Hidden: i.r.PostFormValue("gizli") != ""}
+		Image: i.r.PostFormValue("resim"), Author: "Elvoras Ekibi", Hidden: i.r.PostFormValue("gizli") != ""}
 	switch {
 	case haberTurleri[n.Kind] == "":
 		w.haberForm(i, n, "Türünü seç.")

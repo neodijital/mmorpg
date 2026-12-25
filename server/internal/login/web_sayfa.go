@@ -134,17 +134,17 @@ func (w *web) acikSayfalar(mux *http.ServeMux) {
 	mux.HandleFunc("GET /siralama", w.herkese(w.siralama))
 	mux.HandleFunc("GET /indir", w.herkese(w.indirSayfasi))
 	mux.HandleFunc("GET /etkinlikler", w.herkese(func(i *webIstek) {
-		w.goster(i, "etkinlikler", 200, sayfa{Baslik: "Etkinlikler", Aciklama: "Diyarlar'ın haftalık etkinlik takvimi ve dünya bossları.",
+		w.goster(i, "etkinlikler", 200, sayfa{Baslik: "Etkinlikler", Aciklama: "Elvoras'ın haftalık etkinlik takvimi ve dünya bossları.",
 			V: map[string]any{"Veri": w.veri(), "Sirada": w.veri().Siradakiler(time.Now(), 9), "Gunler": w.takvim()}})
 	}))
 	for yol, s := range map[string]sayfa{
-		"siniflar":    {Baslik: "Sınıflar", Aciklama: "Savaşçı, Çevik, Büyücü ve Sağlıkçı: Diyarlar'ın dört sınıfı, yetenekleri ve oynanışı."},
-		"dunya":       {Baslik: "Dünya ve yaratıklar", Aciklama: "Diyarlar'ın haritaları, bölge bekçileri ve yaratıkları."},
-		"hikaye":      {Baslik: "Hikâye", Aciklama: "Kül Ejderi uyanıyor, Güneş Mührü sekiz parça. Diyarlar'ın hikâyesi."},
+		"siniflar":    {Baslik: "Sınıflar", Aciklama: "Savaşçı, Çevik, Büyücü ve Sağlıkçı: Elvoras'ın dört sınıfı, yetenekleri ve oynanışı."},
+		"dunya":       {Baslik: "Dünya ve yaratıklar", Aciklama: "Elvoras'ın haritaları, bölge bekçileri ve yaratıkları."},
+		"hikaye":      {Baslik: "Hikâye", Aciklama: "Kül Ejderi uyanıyor, Güneş Mührü sekiz parça. Elvoras'ın hikâyesi."},
 		"destek":      {Baslik: "Destek", Aciklama: "Sık sorulan sorular ve destek talebi."},
-		"kurallar":    {Baslik: "Oyun kuralları", Aciklama: "Diyarlar'ın oyun kuralları, cezaları ve itiraz yolu."},
-		"gizlilik":    {Baslik: "Gizlilik ve kişisel veriler", Aciklama: "Diyarlar hangi bilgileri saklar, neden saklar, nasıl silinir."},
-		"hesap-silme": {Baslik: "Hesabını silme", Aciklama: "Diyarlar hesabını ve verilerini nasıl silersin, neler silinir, neler kalır."},
+		"kurallar":    {Baslik: "Oyun kuralları", Aciklama: "Elvoras'ın oyun kuralları, cezaları ve itiraz yolu."},
+		"gizlilik":    {Baslik: "Gizlilik ve kişisel veriler", Aciklama: "Elvoras hangi bilgileri saklar, neden saklar, nasıl silinir."},
+		"hesap-silme": {Baslik: "Hesabını silme", Aciklama: "Elvoras hesabını ve verilerini nasıl silersin, neler silinir, neler kalır."},
 	} {
 		mux.HandleFunc("GET /"+yol, w.herkese(func(i *webIstek) {
 			s.V = w.veri()
@@ -162,7 +162,7 @@ func (w *web) anaSayfa(i *webIstek) {
 	enler, _ := w.siralamaOku(ctx, store.RankLevel)
 	son, var_ := apk.Latest(w.cfg.Login.UpdateDir)
 	v := w.veri()
-	w.goster(i, "ana", 200, sayfa{Aciklama: "Diyarlar, Android için Türkçe bir MMORPG. İki halk, dört sınıf, klan ve kale savaşları.", V: map[string]any{
+	w.goster(i, "ana", 200, sayfa{Aciklama: "Elvoras, Android için Türkçe bir MMORPG. İki halk, dört sınıf, klan ve kale savaşları.", V: map[string]any{
 		"Haberler": haber, "Veri": v, "Sirada": v.Siradakiler(time.Now(), 3), "Enler": enler[:min(5, len(enler))],
 		"Apk": son, "ApkVar": var_, "Acik": w.acikMi()}})
 }
@@ -180,7 +180,7 @@ func (w *web) haberler(i *webIstek) {
 		return
 	}
 	sonraki := len(l) > haberSayfada
-	w.goster(i, "haberler", 200, sayfa{Baslik: "Haberler", Aciklama: "Diyarlar'dan duyurular, etkinlikler ve güncelleme notları.",
+	w.goster(i, "haberler", 200, sayfa{Baslik: "Haberler", Aciklama: "Elvoras'tan duyurular, etkinlikler ve güncelleme notları.",
 		V: map[string]any{"Haberler": l[:min(len(l), haberSayfada)], "Tur": int16(tur), "S": s, "Sonraki": sonraki, "Turler": []int16{1, 2, 3}}})
 }
 
@@ -205,7 +205,7 @@ func (w *web) haber(i *webIstek) {
 
 func (w *web) indirSayfasi(i *webIstek) {
 	son, ok := apk.Latest(w.cfg.Login.UpdateDir)
-	w.goster(i, "indir", 200, sayfa{Baslik: "Oyunu indir", Aciklama: "Diyarlar'ı Android telefonuna kur.", V: map[string]any{"Apk": son, "ApkVar": ok}})
+	w.goster(i, "indir", 200, sayfa{Baslik: "Oyunu indir", Aciklama: "Elvoras'ı Android telefonuna kur.", V: map[string]any{"Apk": son, "ApkVar": ok}})
 }
 
 // ---- Sıralama ----

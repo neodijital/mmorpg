@@ -13,8 +13,8 @@ public static class GameTexts
     public static string XpYuzde(float oran) => "XP %" + (oran * 100).ToString("0.0", UiKit.Tr);
 
     /// Giriş ekranında görünen oyun adı (henüz kesinleşmedi).
-    public const string GameTitle = "Diyarlar";
-    public const string GameSubtitle = "Ortaçağ Diyarlarında Macera";
+    public const string GameTitle = "Elvoras";
+    public const string GameSubtitle = "Güneş Mührü";
 
     public static string ClassName(CharacterClass c)
     {

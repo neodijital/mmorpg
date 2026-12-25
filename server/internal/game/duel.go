@@ -111,7 +111,7 @@ type duelRuntime struct {
 	s      *duelSeason
 	live   []*duelLive
 	ready  bool // setupDuel çağrıldı (ilk updateDuel'de)
-	test   bool // DIYARLAR_DUELLO_TEST: hızlı sezon (kayıt ve turlar dakikalar içinde)
+	test   bool // ELVORAS_DUELLO_TEST: hızlı sezon (kayıt ve turlar dakikalar içinde)
 	testAt time.Time
 	dv     *derived // maç değerleri (duelDerived, ilk istekte hesaplanır)
 }
@@ -160,7 +160,7 @@ func (w *World) duelRoundTimes(week string, rounds int) [][2]int64 {
 	out := make([][2]int64, 0, rounds)
 	early := max(0, rounds-2)
 	if w.duel.test {
-		// Deneme: kayıt kapanınca her tur DIYARLAR_DUELLO_TEST_TUR_SN arayla, iki saat yarım aralıkla.
+		// Deneme: kayıt kapanınca her tur ELVORAS_DUELLO_TEST_TUR_SN arayla, iki saat yarım aralıkla.
 		gap := duelTestGap()
 		for r := 0; r < rounds; r++ {
 			a := w.duel.testAt.Add(time.Duration(r+1) * gap)
@@ -200,7 +200,7 @@ func (w *World) duelRoundTimes(week string, rounds int) [][2]int64 {
 
 func duelTestGap() time.Duration {
 	sec := 300
-	if v, err := strconv.Atoi(os.Getenv("DIYARLAR_DUELLO_TEST_TUR_SN")); err == nil && v >= 20 {
+	if v, err := strconv.Atoi(os.Getenv("ELVORAS_DUELLO_TEST_TUR_SN")); err == nil && v >= 20 {
 		sec = v
 	}
 	return time.Duration(sec) * time.Second
@@ -208,14 +208,14 @@ func duelTestGap() time.Duration {
 
 // ---------------- Kurulum, yükleme, kayıt ----------------
 
-// setupDuel: açılışta (LoadWorldState'ten sonra) çağrılır. DIYARLAR_DUELLO_TEST=1 ile kayıt ilk oyuncu girdikten
-// DIYARLAR_DUELLO_TEST_KAYIT_SN (varsayılan 120) saniye sonra kapanır, turlar DIYARLAR_DUELLO_TEST_TUR_SN arayla
+// setupDuel: açılışta (LoadWorldState'ten sonra) çağrılır. ELVORAS_DUELLO_TEST=1 ile kayıt ilk oyuncu girdikten
+// ELVORAS_DUELLO_TEST_KAYIT_SN (varsayılan 120) saniye sonra kapanır, turlar ELVORAS_DUELLO_TEST_TUR_SN arayla
 // oynanır, seviye sınırı yoktur (deneme için).
 func (w *World) setupDuel(now time.Time) {
 	if w.data.Duel == nil {
 		return
 	}
-	if os.Getenv("DIYARLAR_DUELLO_TEST") != "" {
+	if os.Getenv("ELVORAS_DUELLO_TEST") != "" {
 		w.duel.test = true
 		w.data.Duel.MinSeviye = 1
 		w.data.Duel.Kayit.EnAzKisi = 2
@@ -678,7 +678,7 @@ func (w *World) updateDuel(now time.Time) {
 			return
 		}
 		sec := 120
-		if v, err := strconv.Atoi(os.Getenv("DIYARLAR_DUELLO_TEST_KAYIT_SN")); err == nil && v > 0 {
+		if v, err := strconv.Atoi(os.Getenv("ELVORAS_DUELLO_TEST_KAYIT_SN")); err == nil && v > 0 {
 			sec = v
 		}
 		w.duel.testAt = now.Add(time.Duration(sec) * time.Second)

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Diyarlar Android APK'sını Godot ile komut satırından derler (GitHub Actions bunu kullanır, elle de çalışır).
+# Elvoras Android APK'sını Godot ile komut satırından derler (GitHub Actions bunu kullanır, elle de çalışır).
 #
 # Gerekenler (ortam değişkeni):
 #   GODOT            Godot .NET (mono) editörünün yolu (Godot_v4.8-stable_mono_linux.x86_64)
@@ -9,7 +9,7 @@
 #   KEYSTORE         diyarlar-debug.keystore dosyasının yolu (bütün sürümler bununla imzalanır)
 #   CIKTI            APK'nın yazılacağı klasör
 #
-# Çıktı: $CIKTI/diyarlar-<sürüm>-<kod>.apk. Sürüm ve kod TEK yerden, client-godot/project.godot'tan okunur
+# Çıktı: $CIKTI/elvoras-<sürüm>-<kod>.apk. Sürüm ve kod TEK yerden, client-godot/project.godot'tan okunur
 # ([application] config/version, config/version_code). APK'nın sürüm adı oradan gelir (export_presets.cfg'de
 # version/name boş). Android'in sürüm kodu için boş bırakma yolu yok: export_presets.cfg'deki version/code
 # project.godot'taki config/version_code ile aynı olmalı (değilse derlemeden durur; PR'da derleme.yml de bakar).
@@ -59,7 +59,7 @@ export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD="android"
 python3 "$KOK/.github/scripts/iceaktarma-tazele.py" "$PROJE"
 "$GODOT" --headless --path "$PROJE" --import
 mkdir -p "$CIKTI"
-APK="$CIKTI/diyarlar-$SURUM-$KOD.apk"
+APK="$CIKTI/elvoras-$SURUM-$KOD.apk"
 "$GODOT" --headless --path "$PROJE" --export-debug "Android" "$APK"
 
 if [[ ! -s "$APK" ]]; then echo "APK oluşmadı"; exit 1; fi

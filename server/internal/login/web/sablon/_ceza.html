@@ -1,2 +1,2 @@
 {{define "cezasatir"}}<tr><td>{{saatli .CreatedAt}}</td><td>{{if eq .Kind "ban"}}Hesap kapatma{{else if eq .Kind "banac"}}Hesap açma{{else if eq .Kind "sustur"}}Sohbet kapatma{{else}}Sohbet açma{{end}}</td><td>{{if .Until.IsZero}}-{{else}}{{saatli .Until}}{{end}}</td><td>{{.Reason}}</td></tr>{{end}}
-{{define "mesaj"}}<div class="mesaj{{if .Staff}} ekipten{{end}}"><p class="kunye">{{if .Staff}}Diyarlar Ekibi{{else}}{{.Author}}{{end}} · {{saatli .CreatedAt}}</p><p class="satirli">{{.Body}}</p></div>{{end}}
+{{define "mesaj"}}<div class="mesaj{{if .Staff}} ekipten{{end}}"><p class="kunye">{{if .Staff}}Elvoras Ekibi{{else}}{{.Author}}{{end}} · {{saatli .CreatedAt}}</p><p class="satirli">{{.Body}}</p></div>{{end}}

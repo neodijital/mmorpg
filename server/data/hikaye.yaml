@@ -2,7 +2,7 @@
 # Bir satırı değiştirmek için oyunu yeniden derlemek gerekmez; sunucu yeniden açılınca telefonlar yeni yazıyı alır.
 #
 # ---------------- Dünyanın aslı (yazarken buna uy) ----------------
-# - Yüz yıl önce Kül Ejderi diyarları yaktı. İnsanların imparatoru Aurelian ile elflerin kraliçesi Sylvara onu birlikte
+# - Yüz yıl önce Kül Ejderi Elvoras'ı yaktı. İnsanların imparatoru Aurelian ile elflerin kraliçesi Sylvara onu birlikte
 #   Kül Dağları'nın altına, Güneş Mührü'nün ardına kapattı. Mührü Usta Daidalos döktü (demirci Hephaistos'un dedesi).
 # - Mührün başında biri beklemeliydi ve orada Ejder'in fısıltısı (Kor) hiç susmaz. Aurelian tahtını bırakıp bu nöbeti
 #   aldı, kimseye söylemedi. İnsanlar "elfler onu kaçırdı", elfler "insan imparator kaçtı" dedi. Savaş Ovası bundan doğdu.
@@ -42,13 +42,13 @@ kisiler:
   lanetli_ustabasi: { unvan: "Beşinci parçanın bekçisi" }
   kor_lordu: { unvan: "Altıncı parçanın bekçisi" }
   kor_bekcisi: { unvan: "Sekizinci parçanın bekçisi" }
-  aurelian: { ad: "Aurelian", unvan: "Diyarların imparatoru" }
+  aurelian: { ad: "Aurelian", unvan: "Elvoras'ın imparatoru" }
   kul_ejderi: { unvan: "Dağın altındaki" }
 
 # İlk girişte bir kez gösterilen resimli anlatım. resim: client-godot/Arayuz/hikaye/<resim>.jpg.
 # insan / elf: yalnız o ırkın oyuncusuna söylenen satır (yazi yerine).
 acilis:
-  - { resim: ejder, yazi: "Yüz yıl önce Kül Ejderi göğü kararttı. Diyarlar üç yaz güneş görmedi." }
+  - { resim: ejder, yazi: "Yüz yıl önce Kül Ejderi göğü kararttı. Elvoras üç yaz güneş görmedi." }
   - { resim: muhur, yazi: "İnsanların imparatoru Aurelian ile elflerin kraliçesi Sylvara, o güne dek kimsenin yapmadığını yaptı: yan yana savaştı. Ejder'i dağın altına, Güneş Mührü'nün ardına kapattılar." }
   - { resim: taht,
       insan: "Sonra bir gece Aurelian tahtından kalktı ve gitti. Elfler \"kaçtı\" dedi. Halkın buna hiç inanmadı. Taht yüz yıldır boş.",
@@ -61,7 +61,7 @@ son:
   - { resim: muhur, yazi: "Sekiz parça Theodora'nın masasında yan yana durdu. Kimse dokunmadan birbirine kavuştu. Aurelia'da o gece bütün lambalar kendiliğinden yandı." }
   - { resim: taht, yazi: "İnsanlar imparatorlarının kaçmadığını, elfler kraliçelerinin sırt çevirmediğini öğrendi. Kimi ağladı, kimi inanmadı. Yüz yıllık öfke bir gecede dinmez." }
   - { resim: ejder, yazi: "Mühür tamam, ama Ejder artık uyanık. Haftada iki kez başını kaldırıyor. Her kalkışında birilerinin onu yeniden yatırması gerek." }
-  - { resim: aurelia, yazi: "Aurelian'ın nöbeti bitti. Şimdi nöbet diyarların. Ve senin, {ad}." }
+  - { resim: aurelia, yazi: "Aurelian'ın nöbeti bitti. Şimdi nöbet Elvoras'ın. Ve senin, {ad}." }
 
 # Güneş Mührü'nün parçaları: hangi görev bitince alınır (sırası parçanın numarasıdır).
 parcalar: [cayirlar_haydut_reisi, orman_goblin_krali, bataklik_sis_cadisi, kanyon_ork_savas_beyi,
@@ -88,7 +88,7 @@ bolumler:
         - { kim: hazinedar, soz: "Yaklaş, ama bir şeye dokunma. Kutularını bana getir, kilitlerin dilinden anlarım." }
         - { kim: hazinedar, soz: "Son günlerde tuhaf altınlar geliyor. Gece de sıcak duruyorlar. Altını severim, ama bunlar beni sevmiyor." }
       aurelia_bankaci:
-        - { kim: bankaci, soz: "Crassus Bankası, diyarların en güvenli kasası. Üç kişilik gelsen de aynı kasa açılır: hesabındaki bütün karakterler ortaktır." }
+        - { kim: bankaci, soz: "Crassus Bankası, Elvoras'ın en güvenli kasası. Üç kişilik gelsen de aynı kasa açılır: hesabındaki bütün karakterler ortaktır." }
         - { kim: bankaci, soz: "Dağ tütüyor diye herkes parasını çekiyor. Akılsızlık. Dünya batarsa parayla ne yapacaklar?" }
       aurelia_agora:
         - { kim: tellal, soz: "Duyduk duymadık demeyin! Aurelia'da yeni bir yüz var! Kılıcı ufak, yolu uzun!" }
@@ -208,7 +208,7 @@ bolumler:
 
   kanyon:
     baslik: "4. Bölüm · Boş Tahtın Çağrısı"
-    ozet: "Orklar yüz yıldır ilk kez tek bir sancak altında. Savaş beyleri diyarların boş duran tahtına yürümeye hazırlanıyor."
+    ozet: "Orklar yüz yıldır ilk kez tek bir sancak altında. Savaş beyleri Elvoras'ın boş duran tahtına yürümeye hazırlanıyor."
     giris:
       - { kim: anlatici, soz: "Kanyonun duvarlarında davul sesi var. Yakından değil, her yerden geliyor." }
       - { kim: kahya, soz: "Orklar sefere hazırlanıyor. Yolun başında bir haritacı var, Ptolemaios. Çok konuşur, ama boş konuşmaz." }
@@ -367,9 +367,9 @@ bolumler:
 
   eski_devler:
     baslik: "Son Bölüm · Eski Devler"
-    ozet: "Ejder'den önce de bu diyarların devleri vardı. Kor şimdi onları da uyandırıyor. Hepsinin ardında Ejder'in kendisi bekliyor."
+    ozet: "Ejder'den önce de Elvoras'ın devleri vardı. Kor şimdi onları da uyandırıyor. Hepsinin ardında Ejder'in kendisi bekliyor."
     giris:
-      - { kim: tellal, soz: "Dikkat, dikkat! Ormanda demir nal sesi var! Bir dev uyanınca bütün diyara ben duyuracağım, kulağın bende olsun!" }
+      - { kim: tellal, soz: "Dikkat, dikkat! Ormanda demir nal sesi var! Bir dev uyanınca bütün Elvoras'a ben duyuracağım, kulağın bende olsun!" }
       - { kim: kahya, soz: "Bunlar tek başına devrilmez. Cassius duyurunca yanına dostlarını al. Acelesi yok, onlar yüzyıllardır burada." }
     gorevler:
       dev_demir_aygir:
@@ -395,7 +395,7 @@ haritalar:
   orman:
     - "Elfler bu ormanda her ağaca bir ad verirdi. En yaşlısı hâlâ kraliçesini bekliyor."
     - "Goblin Kralı'nın önceki adı Fıstık'tı. Bunu yüzüne söyleyen olmadı."
-    - "Demir Aygır'ın nal sesi duyulursa tellal bütün diyara haber verir."
+    - "Demir Aygır'ın nal sesi duyulursa tellal bütün Elvoras'a haber verir."
   bataklik:
     - "Sis konuşursa cevap verme. Charon'un bedava verdiği tek öğüt budur."
     - "Bataklık eskiden bir göldü. İnsanlarla elfler barışı onun kıyısında yaptı."
@@ -507,7 +507,7 @@ yaratiklar:
   kertenkele_savascisi: "Boynundaki kolye elf işi, kraliyet damgalı. Bir pullu bunu nereden bulur? Sordum. Cevabı mızrakla verdi."
   bataklik_cadisi: "Kazanında ne kaynadığını merak ettim. Kaşığı uzattı. Hayatımda ilk kez bir deneyi yarıda bıraktım."
   su_yilani: "Suyun üstünde bir çizgi görürsen geç kalmışsındır. Çizgiyi görmezsen daha da geç kalmışsındır."
-  bataklik_trolu: "Önce selam verir, sonra bekler, sen vurursan vurur. Diyarların görgü kitabını bir trol yazsaydı ince ve doğru olurdu."
+  bataklik_trolu: "Önce selam verir, sonra bekler, sen vurursan vurur. Elvoras'ın görgü kitabını bir trol yazsaydı ince ve doğru olurdu."
   trol_sefi: "Şef olmak için en büyük olmak yetmez, en uzun susan olmak gerekir. Bu şef on bir yıldır susuyordu."
   sis_cadisi: "Sisin içinde dolaşır, hep aynı soruyu sorar. Bir kere cevap verdim: \"Kimi?\" Ağladı. O günden beri bataklığa inmiyorum."
   # Kanyon
@@ -596,5 +596,5 @@ duyurular:
     gitti: "Lavın içine geri battı."
   kul_ejderi:
     geldi: "Gökten kül yağıyor. Mühür titriyor. Toplanın!"
-    yenildi: "Diyarlar bir kez daha gün ışığına uyanacak!"
+    yenildi: "Elvoras bir kez daha gün ışığına uyanacak!"
     gitti: "Başını yeniden dağa yasladı, ama gözü açık."

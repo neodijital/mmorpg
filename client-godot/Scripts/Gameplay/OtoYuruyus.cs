@@ -288,7 +288,7 @@ public partial class OtoYuruyus : Node
         if (e != null) pc.Select(e);
         GameUI.Instance?.Toast(e != null
             ? $"{e.DisplayName} seçildi. Saldır'a bas!"
-            : BossMu(canavar) ? $"{GameDB.Monster(canavar)?.Name} şu an burada değil. Çıkacağı saat bütün diyara duyurulur"
+            : BossMu(canavar) ? $"{GameDB.Monster(canavar)?.Name} şu an burada değil. Çıkacağı saat bütün Elvoras'a duyurulur"
             : Bekci(canavar) ? $"{GameDB.Monster(canavar)?.Name} şu an yok. Günde en çok 3 kez, belirsiz bir saatte çıkar"
             : $"{GameDB.Monster(canavar)?.Name} buralarda doğar, birazdan çıkar");
     }

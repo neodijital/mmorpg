@@ -103,7 +103,7 @@ eksikleri gösterir; indirme teklif ederse onu kullan. Teklif etmezse elle:
 ### 3.3 Telefona yükleme
 1. Telefonda: Ayarlar → Telefon hakkında → **Yapım numarasına 7 kez dokun** → Geliştirici seçenekleri → **USB hata ayıklama** aç. USB ile bağla, telefondaki izni onayla.
 2. Godot'nun sağ üstünde Android simgesi belirir → tıkla: derler, telefona yükler ve başlatır.
-3. APK dosyası istersen: **Proje → Dışa Aktar → Android → Projeyi Dışa Aktar** → `build/diyarlar.apk`.
+3. APK dosyası istersen: **Proje → Dışa Aktar → Android → Projeyi Dışa Aktar** → `build/elvoras.apk`.
 
 Hazır Android ön ayarı (`export_presets.cfg`): paket adı `com.neodijital.mmorpg`, ARM64, internet izni açık, yatay ekran.
 VPS'te 7000 ve 7100 portları açık olmalı (ana README 2.7).
