@@ -194,7 +194,7 @@ func TestAlanAdiBaglanincaAcilir(t *testing.T) {
 	const disari = "203.0.113.5:4000"
 	kapali := func(ne string) {
 		t.Helper()
-		if w := iste("/giris", disari, "", ""); w.Code != http.StatusForbidden || strings.Contains(w.Body.String(), "elvorasonline.com") {
+		if w := iste("/giris", disari, "", ""); w.Code != http.StatusForbidden || strings.Contains(w.Body.String(), "//elvorasonline.com") {
 			t.Errorf("%s: /giris %d, adres bağlanmadan yönlendirmemeli", ne, w.Code)
 		}
 	}
@@ -210,6 +210,10 @@ func TestAlanAdiBaglanincaAcilir(t *testing.T) {
 	}
 	if w := iste("/kurallar", disari, "", ""); w.Code != 200 {
 		t.Errorf("eski adres çalışmaya devam etmeli: %d", w.Code)
+	}
+	b := iste("/gizlilik", disari, "", "").Body.String()
+	if !strings.Contains(b, "<p>Elvoras Game</p>") || !strings.Contains(b, `href="mailto:info@elvorasonline.com"`) {
+		t.Error("gizlilik sayfasında veri sorumlusu ve e-posta yazmalı; posta adresi verilmedi, satırı görünmemeli")
 	}
 }
 
