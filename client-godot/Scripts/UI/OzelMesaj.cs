@@ -1,7 +1,9 @@
 // Özel mesaj (PM): bir oyuncuyla sohbet alanının dışında, kendi penceresinde yazışma. Eski fısıltının yerini aldı (0.262.0).
 //  - OzelMesaj       : küçük, taşınabilir pencere. Ekranı karartmaz, öbür pencereler gibi oyunu kapatmaz; dövüşürken de
 //                      açık durabilir. Üstte konuşulan kişiler, altında yazışma ve yazı satırı.
-//  - OzelMesajHaberi : pencere kapalıyken gelen mesaj ekranın ortasında pencere açmaz; dövüş kaydının üstünde tek satır
+//                      Tire düğmesi küçültür (konuşma ve yarım yazı durur), çarpı kapatır.
+//  - OzelMesajHaberi : küçültülen pencere burada satır olarak bekler, dokununca geri açılır.
+//                      Pencere kapalıyken gelen mesaj ekranın ortasında pencere açmaz; dövüş kaydının üstünde tek satır
 //                      çıkar (kimden, ilk sözleri, kaç tane). Dokununca konuşma açılır.
 // Açan yerler: hedef kutusundaki oyuncu menüsü, sohbette bir ada dokunmak, "/w isim mesaj", Arkadaşlar → Mesaj, pazar tezgâhı → Satıcıya Yaz, Menü → Mesajlar.
 // Yazışma yalnız oyun açıkken tutulur, sunucu geçmişi göndermez.
@@ -45,6 +47,8 @@ public partial class OzelMesaj : PanelContainer
     public Action Degisti;
     /// Bana en son yazan ("/r mesaj").
     public string SonYazan { get; private set; } = "";
+    /// Pencere tireyle küçültüldü: haber satırında bekliyor.
+    public bool Kucuk { get; private set; }
     /// Pencerede açık olan konuşmanın adı ("": yeni kişi).
     public string Kiminle => _secili?.Ad ?? "";
 
@@ -72,6 +76,7 @@ public partial class OzelMesaj : PanelContainer
         _baslik.ClipText = true;
         _sikayet = UiKit.Button(ust, "Şikâyet", () => { if (_secili != null) HudScreen.SikayetEt(_secili.Ad); }, UiTheme.Dark, UiTheme.FontSmall - 6, 60);
         _sikayet.CustomMinimumSize = new Vector2(130, 60);
+        ust.AddChild(new KucultDugmesi(Kucult) { Name = "Kucult" });
         ust.AddChild(new KapatDugmesi(Kapat));
 
         // Kişiler: yana kayan düğmeler, en başta "+ Yeni".
@@ -140,6 +145,17 @@ public partial class OzelMesaj : PanelContainer
             Position = Sigdir(IlkYer + Settings.Duzen(YerKodu).kayma);
         }
         MoveToFront();
+        if (!Kucuk) return;
+        Kucuk = false;
+        Degisti?.Invoke();
+    }
+
+    public void Kucult()
+    {
+        if (!Visible) return;
+        Kapat();
+        Kucuk = true;
+        Degisti?.Invoke();
     }
 
     public void Kapat()
@@ -159,6 +175,7 @@ public partial class OzelMesaj : PanelContainer
         if (karakter == _karakter) return;
         _karakter = karakter;
         Kapat();
+        Kucuk = false;
         _kisiler.Clear();
         SonYazan = _sonKime = _sonGonderilen = "";
         Sec(null);
@@ -343,7 +360,7 @@ public partial class OzelMesaj : PanelContainer
     }
 }
 
-/// Pencere kapalıyken gelen özel mesajın haberi: kimden, ilk sözleri, kaç tane.
+/// Pencere kapalıyken gelen özel mesajın haberi (kimden, ilk sözleri, kaç tane) ya da küçültülmüş pencere (kiminle).
 public partial class OzelMesajHaberi : Button
 {
     public const float Boy = 66;
@@ -363,7 +380,7 @@ public partial class OzelMesajHaberi : Button
     public void Goster(string ad, string soz, int sayi)
     {
         (_ad, _soz, _sayi) = (ad, soz, sayi);
-        Visible = sayi > 0;
+        Visible = ad.Length > 0;
         QueueRedraw();
     }
 

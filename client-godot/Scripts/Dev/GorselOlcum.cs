@@ -150,7 +150,7 @@ public partial class DevAutomation
             throw new Exception("--sure sayı olmalı: " + ss);
         // Varsayılan 15 m / 45°: eski ölçümlerle karşılaştırılabilsin. --kamera=arka oyunun varsayılan alçak duruşu.
         bool arka = Arg("--kamera=") == "arka";
-        float kamUzak = arka ? CameraRig.ArkaUzaklik : CameraRig.YuksekUzaklik, kamEgim = arka ? CameraRig.ArkaEgim : CameraRig.YuksekEgim;
+        float kamUzak = arka ? CameraRig.ArkaUzaklik : 15f, kamEgim = arka ? CameraRig.ArkaEgim : CameraRig.YuksekEgim;
         bool kilitsiz = args.Contains("--kilitsiz");
         GD.Print($"[OLCUM] noktalar: {noktaYolu}; kademe: {string.Join(",", kademeler.Select(k => k.kod))}; " +
             $"bölge: {string.Join(",", bolgeler.Select(b => b.Kod))}; süre {sure} sn; kilitsiz {kilitsiz}");
