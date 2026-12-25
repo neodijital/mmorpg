@@ -23,7 +23,7 @@ p{margin:0 0 1em;max-width:66ch}
 .atla{position:absolute;left:-999px;z-index:20;background:var(--altin);color:#1a1303;padding:10px 16px}.atla:focus{left:10px;top:10px}
 
 .ust{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:clamp(14px,2.4vw,34px);height:68px;padding-inline:max(16px,2.5vw);background:#0f1322f2;border-bottom:1px solid var(--cizgi)}
-.logo{display:flex;align-items:center;gap:10px;font:700 27px Philosopher,Georgia,serif;color:#fff;text-decoration:none}
+.logo{display:flex;white-space:nowrap;align-items:center;gap:10px;font:700 27px Philosopher,Georgia,serif;color:#fff;text-decoration:none}
 .menu{display:flex;gap:clamp(12px,1.9vw,28px);flex:1}
 .ust nav a,.sade{color:var(--yazi);text-decoration:none;white-space:nowrap}
 .ust nav a:hover,.sade:hover,.ust nav a[aria-current]{color:var(--altin)}
@@ -172,4 +172,5 @@ body{font-size:17px}.giris,.sahne p,.kapak p{font-size:18px}
 dl div{grid-template-columns:7.5em 1fr}.yetenek{column-gap:16px}
 }
 @media(max-width:420px){.sag .sade{font-size:16px}.logo img{display:none}.defter figcaption p{font-size:15px}}
+@media(max-width:380px){.logo{font-size:20px}.sag{gap:9px}.ust .dugme{padding-inline:11px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

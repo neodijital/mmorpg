@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{if .Baslik}}{{.Baslik}} · Elvoras{{else}}Elvoras: Güneş Mührü{{end}}</title>
+<title>{{if .Baslik}}{{.Baslik}} · Elvoras Online{{else}}Elvoras Online: Güneş Mührü{{end}}</title>
 {{with .Aciklama}}<meta name="description" content="{{.}}">
 <meta property="og:description" content="{{.}}">{{end}}
-<meta property="og:title" content="{{or .Baslik "Elvoras: Güneş Mührü"}}">
+<meta property="og:title" content="{{or .Baslik "Elvoras Online: Güneş Mührü"}}">
 <meta property="og:type" content="website">
 {{with .Bilgi.Adres}}<meta property="og:image" content="{{.}}{{st "resim/paylasim.jpg"}}">{{end}}
 <meta name="theme-color" content="#0f1322">
@@ -17,7 +17,7 @@
 <body>
 <a class="atla" href="#icerik">İçeriğe geç</a>
 <header class="ust">
-  <a class="logo" href="/"><img src="{{st "simge.svg"}}" alt="" width="34" height="34">Elvoras</a>
+  <a class="logo" href="/"><img src="{{st "simge.svg"}}" alt="" width="34" height="34">Elvoras Online</a>
   <nav class="menu" aria-label="Ana menü">{{template "menu" .}}</nav>
   <div class="sag">
     {{if .Kul}}{{if .Kul.Yetki}}<a class="sade" href="/ekip">Ekip</a>{{end}}<a class="sade" href="/hesabim">Hesabım</a>
@@ -34,7 +34,7 @@
     <div><h2>Hesap</h2><a href="/kayit">Hesap aç</a><a href="/giris">Giriş yap</a><a href="/sifre">Şifremi unuttum</a><a href="/hesap-silme">Hesabını silme</a></div>
     <div><h2>Destek</h2><a href="/destek">Sık sorulanlar</a><a href="/talepler">Destek taleplerim</a><a href="/kurallar">Oyun kuralları</a><a href="/gizlilik">Gizlilik ve kişisel veriler</a></div>
   </div>
-  <p class="kap imza">© {{.Yil}} {{or .Bilgi.Sirket "Elvoras"}}{{with .Bilgi.Eposta}} · <a href="mailto:{{.}}">{{.}}</a>{{end}}</p>
+  <p class="kap imza">© {{.Yil}} {{or .Bilgi.Sirket "Elvoras Online"}}{{with .Bilgi.Eposta}} · <a href="mailto:{{.}}">{{.}}</a>{{end}}</p>
 </footer>
 </body>
 </html>{{end}}

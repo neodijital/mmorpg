@@ -144,6 +144,6 @@ jobs:
           gh release create "apk-$SURUM" "$APK" \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
-            --title "Elvoras $SURUM" \
+            --title "Elvoras Online $SURUM" \
             --notes "Android APK $SURUM (kod $KOD), commit $GITHUB_SHA. GitHub Actions derledi; sunucu birkaç dakika içinde kendisi indirir." \
             --latest

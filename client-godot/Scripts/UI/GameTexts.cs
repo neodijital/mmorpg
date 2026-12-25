@@ -12,8 +12,8 @@ public static class GameTexts
     /// Seviye ilerlemesi: "XP %12,5".
     public static string XpYuzde(float oran) => "XP %" + (oran * 100).ToString("0.0", UiKit.Tr);
 
-    /// Giriş ekranında görünen oyun adı (henüz kesinleşmedi).
-    public const string GameTitle = "Elvoras";
+    /// Giriş ekranında görünen oyun adı.
+    public const string GameTitle = "Elvoras Online";
     public const string GameSubtitle = "Güneş Mührü";
 
     public static string ClassName(CharacterClass c)
