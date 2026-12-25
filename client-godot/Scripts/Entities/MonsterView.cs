@@ -267,6 +267,7 @@ public partial class MonsterView : Node3D
         _deadT = _attackT = _hitT = -1;
         _actionUntil = 0;
         _donuk = false;
+        _golgeliler = null;
         foreach (var c in GetChildren()) c.QueueFree();
         float s = def?.Scale > 0 ? def.Scale : 1f;
         var color = GameDB.ParseColor(def?.Color, new Color(0.5f, 0.4f, 0.3f));
@@ -862,9 +863,35 @@ public partial class MonsterView : Node3D
         _dead = dead;
     }
 
+    const float DevBoy = 3f;            // bundan uzun yaratığın gölgesi uzakta da belli olur: hiç kapanmaz (m)
+    List<GeometryInstance3D> _golgeliler;   // gölge düşüren parçalar; null: daha bakılmadı
+    bool _golgesiz;
+    double _golgeBak;
+
+    /// Uzaktaki yaratık gölge haritasına çizilmez: kalabalık av yerinde yaratık başına iki kat üçgen demekti.
+    void GolgeGuncelle(double delta)
+    {
+        if ((_golgeBak -= delta) > 0 || Height > DevBoy || GetViewport()?.GetCamera3D() is not { } kamera) return;
+        _golgeBak = 0.25 + GD.Randf() * 0.1;   // hepsi aynı karede bakmasın
+        if (_golgeliler == null)
+        {
+            _golgeliler = new();
+            _golgesiz = false;
+            foreach (var n in _body.FindChildren("*", "GeometryInstance3D", true, false))
+                if (n is GeometryInstance3D { CastShadow: GeometryInstance3D.ShadowCastingSetting.On } gi) _golgeliler.Add(gi);
+        }
+        float sinir = GraphicsQuality.P.YaratikGolge - (_golgesiz ? 2f : 0f);   // sınırda yanıp sönmesin
+        bool golgesiz = kamera.GlobalPosition.DistanceSquaredTo(GlobalPosition) > sinir * sinir;
+        if (golgesiz == _golgesiz) return;
+        _golgesiz = golgesiz;
+        foreach (var gi in _golgeliler)
+            if (IsInstanceValid(gi)) gi.CastShadow = golgesiz ? GeometryInstance3D.ShadowCastingSetting.Off : GeometryInstance3D.ShadowCastingSetting.On;
+    }
+
     public override void _Process(double delta)
     {
         if (_kind == "" || _pose == null) return;
+        GolgeGuncelle(delta);
         float dt = (float)delta;
         // Duraksama: klip donar, saat ilerlemez (saldırı/darbe klibi kaldığı yerden sürer).
         if (_durT > 0)

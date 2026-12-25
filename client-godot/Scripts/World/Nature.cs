@@ -69,6 +69,9 @@ public static class Nature
         public float Hucre = CellSize;          // süs parçasının kenarı (m): parça tek çizim, görünmeyeni çizilmez, uzağı sadeleşir
         public float KucukOran = 1f;            // küçük süslerin görünme mesafesi çarpanı (sık ormanda uzaktaki eğrelti zaten görünmez)
         public float GroveShare = 0.6f;         // ağaçların ne kadarı korularda (gerisi dağınık)
+        /// 20 × 20 m'lik karede en çok kart ağaç (0: sınır yok). Üst üste binen korularda üst üste onlarca saydam kart
+        /// çizilip kare süresi iki katına çıkıyordu; fazlası konmaz, öbür süslerin yeri değişmez.
+        public int KartSinir;
         /// Seyrek çimen: haritanın her yerine tek tek serpilen kart çimen öbekleri (Meshy_Cimen_*), öbekler arası ortalama
         /// metre. 0: yok. Yavuz 19.12.2026: sık yakın çimen yerine seyrek, yaklaşınca sönmeyen kart çimen.
         public float CimenSerpme = 11f;
@@ -121,7 +124,7 @@ public static class Nature
             TileA = 5f, TileB = 6f, BAmount = 0.50f, TintB = new Color(0.62f, 0.78f, 0.74f), Tint = new Color(0.56f, 0.60f, 0.52f), PathWidth = 5f,
             Palette = { ["Green"] = C("#2a5627"), ["DarkGreen"] = C("#1d4121") },
             DagSus = new Decor(1f, 10f, 17f, "Kart_Cam") { Dag = true, Ton = new Color(0.68f, 0.76f, 0.70f) }, DagAralik = 9f,
-            Count = 1700, Groves = 55, GroveRadius = 32f, GroveShare = 0.85f,
+            Count = 1700, Groves = 55, GroveRadius = 32f, GroveShare = 0.85f, KartSinir = 6,
             Hucre = 64f, KucukOran = 0.6f,   // ormanda 80 m ötedeki eğrelti ağaçların arasında zaten seçilmiyor
             EdgeDecors = new[]
             {
@@ -472,6 +475,13 @@ public static class Nature
     };
     static readonly Dictionary<(ulong, float), Material> _ruzgarMats = new();
 
+    /// Huş ve koru kartları (_a, _b, _c): aynı dörtgen, aynı 2×2'lik doku, yalnız dokudaki yerleri ayrı. Üçü tek MultiMesh'te
+    /// çizilir (üç çizim çağrısı yerine bir); hangi görüntü olduğu örneğin kendi verisinde (toon_kart.gdshader → cesit).
+    static bool KartAgac(string name) => name.StartsWith("Meshy_Koru") || name.StartsWith("Meshy_Hus");
+
+    /// Kartın dokudaki yeri, _a'ya göre: b sağında, c altında.
+    static Color KartYeri(string name) => name[^1] switch { 'b' => new Color(0.5f, 0f, 0f, 0f), 'c' => new Color(0f, 0.5f, 0f, 0f), _ => new Color(0f, 0f, 0f, 0f) };
+
     /// Ağaç modeliyse malzemenin sallanan kopyası (aynı malzemeyi kaya ve kütük de kullanır; onlar sallanmaz).
     static Material Ruzgarli(string name, Material m)
     {
@@ -482,6 +492,7 @@ public static class Nature
         d.SetShaderParameter("ruzgar", guc);
         if (name.StartsWith("Kit_") && d.Shader?.ResourcePath == Stil.ShaderPath) d.Shader = GD.Load<Shader>(Stil.AgacPath);   // kamerayla karakterin arasında seyrelir
         if (name == "Kart_Cam") d.SetShaderParameter("atlas", 4f);   // dokuda yan yana dört çam
+        if (KartAgac(name)) d.SetShaderParameter("cesit", 1f);
         return _ruzgarMats[(m.GetInstanceId(), guc)] = d;
     }
 
@@ -644,14 +655,15 @@ public static class Nature
         foreach (var d in th.Decors) total += d.Weight;
         int n = (int)(th.Count * (density > 0 ? density : 1f));
         // (model, parça, yol kenarı mı) → örnekler
-        var buckets = new Dictionary<(string, int, bool), List<(Transform3D, Color)>>();
+        var buckets = new Dictionary<(string, int, bool), List<(Transform3D, Color, Color)>>();
         var decorOf = new Dictionary<(string, bool, bool), Decor>();
         int ng = Mathf.Max(1, th.Groves), ne = extraGroves?.Count ?? 0;
         var groves = new Vector2[ng + ne];
         for (int g = 0; g < ne; g++) groves[ng + g] = extraGroves[g];
         for (int g = 0; g < ng; g++)
             groves[g] = new Vector2(area.Position.X + rnd.RandfRange(40, area.Size.X - 40), area.Position.Y + rnd.RandfRange(40, area.Size.Y - 40));
-        int placed = 0;
+        int placed = 0, fazla = 0;
+        var kartSayisi = new Dictionary<(int, int), int>();
         int edgeLine = 0;   // yol kenarı dizilirken 1: kuzey-güney yolu, 2: doğu-batı yolu
 
         bool Put(Vector2 p, Decor dec)
@@ -690,8 +702,13 @@ public static class Nature
             float v = rnd.RandfRange(0.85f, 1.12f);
             var tintC = new Color(v * rnd.RandfRange(0.96f, 1.04f), v, v * rnd.RandfRange(0.94f, 1.02f)) * th.DecorTint * (dec.Ton ?? Colors.White);
             if (dec.Dag) cell += 1000000;   // aynı modeli düzlükte de kullanan temada ayrı parça (gölgesiz)
+            // Küçük parçalı temada (orman, bataklık) mantar, çiçek ve eğreltinin parça başına tek çeşidi olur: her çeşit ayrı
+            // çizim çağrısıydı. Sayıları ve yerleri aynı; rastgele dizisi yukarıda harcandı, öbür süsler kaymaz.
+            if (dec.Small && !dec.Edge && th.Hucre < CellSize) model = dec.Models[cell % dec.Models.Length];
+            var kart = new Color(0f, 0f, 0f, 0f);
+            if (KartAgac(model)) { kart = KartYeri(model); model = model[..^1] + "a"; }
             var bkey = (model, cell, dec.Edge);
-            if (!buckets.TryGetValue(bkey, out var list)) buckets[bkey] = list = new List<(Transform3D, Color)>();
+            if (!buckets.TryGetValue(bkey, out var list)) buckets[bkey] = list = new List<(Transform3D, Color, Color)>();
             float y = dec.Water ? 0.02f : -0.05f;
             if (terrain != null)
             {
@@ -709,7 +726,14 @@ public static class Nature
                     basis = tilt * basis;
                 }
             }
-            list.Add((new Transform3D(basis, new Vector3(p.X, y, p.Y)), tintC));
+            if (th.KartSinir > 0 && dec.Tree && !model.StartsWith("Kit_"))
+            {
+                var kare = (Mathf.FloorToInt((p.X - area.Position.X) / 20f), Mathf.FloorToInt((p.Y - area.Position.Y) / 20f));
+                kartSayisi.TryGetValue(kare, out int kac);
+                if (kac >= th.KartSinir) { fazla++; return true; }   // konmuş sayılır: yerine başka yere ağaç aranmasın
+                kartSayisi[kare] = kac + 1;
+            }
+            list.Add((new Transform3D(basis, new Vector3(p.X, y, p.Y)), tintC, kart));
             if (dec.Tree) trees?.Add(new Vector3(p.X, y, p.Y));   // ışık huzmeleri ağaç aralarına (IsikHuzmesi.cs)
             decorOf[(model, dec.Edge, dec.Dag)] = dec;
             return true;
@@ -848,9 +872,10 @@ public static class Nature
 
         int inst = 0;
         foreach (var kv in buckets) inst += kv.Value.Count;
-        GD.Print($"[Doğa] {parent.Name} ({th.Key}): {placed} yerleşim, {edgePlaced} yol kenarı, {inst} nesne, {buckets.Count} çizim grubu");
+        GD.Print($"[Doğa] {parent.Name} ({th.Key}): {placed} yerleşim, {edgePlaced} yol kenarı, {inst} nesne, {buckets.Count} çizim grubu" + (fazla > 0 ? $", {fazla} ağaç sık koruda atlandı" : ""));
         foreach (var kv in buckets)
         {
+            if (kv.Value.Count == 0) continue;
             var mesh = Model(kv.Key.Item1, th, rockColor);
             if (mesh == null) continue;
             var dec = decorOf[(kv.Key.Item1, kv.Key.Item3, kv.Key.Item2 >= 1000000)];
@@ -859,6 +884,7 @@ public static class Nature
             {
                 TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
                 UseColors = true,
+                UseCustomData = KartAgac(kv.Key.Item1),
                 Mesh = mesh,
                 InstanceCount = items.Count,
             };
@@ -866,6 +892,7 @@ public static class Nature
             {
                 mm.SetInstanceTransform(i, items[i].Item1);
                 mm.SetInstanceColor(i, items[i].Item2);
+                if (mm.UseCustomData) mm.SetInstanceCustomData(i, items[i].Item3);
             }
             var mmi = new MultiMeshInstance3D
             {

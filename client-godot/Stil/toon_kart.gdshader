@@ -15,6 +15,8 @@ uniform float vertex_renk = 0.0;
 uniform float alpha_scissor = 0.5;
 uniform float atlas = 0.0;       // > 0: dokuda yan yana bu kadar ağaç var, her örnek yerine göre birini alır (tek çizimde çeşit)
 
+uniform float cesit = 0.0;       // 1: dokunun hangi parçası, örneğin kendi verisinde (INSTANCE_CUSTOM.xy; Nature.Scatter)
+
 global uniform vec4 stil_oyuncu;   // kendi karakterimizin göğsü (CameraRig yazar); w = 0: kapalı
 
 varying vec3 kart_normal;   // görüş uzayında
@@ -31,6 +33,7 @@ void vertex() {
 		float x = fract(r * 7.3) < 0.5 ? UV.x : 1.0 - UV.x;
 		UV.x = (floor(r * atlas) + x) / atlas;
 	}
+	UV += INSTANCE_CUSTOM.xy * cesit;
 	mat4 don = VIEW_MATRIX * mat4(
 		vec4(normalize(cross(vec3(0.0, 1.0, 0.0), INV_VIEW_MATRIX[2].xyz)), 0.0),
 		vec4(0.0, 1.0, 0.0, 0.0),

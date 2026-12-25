@@ -46,6 +46,8 @@ public static partial class GraphicsQuality
         public bool Golge;
         public int GolgeParca;
         public float GolgeMesafe;
+        // Sıradan yaratık kameraya bundan (m) uzaksa güneş gölgesi düşürmez (ayağındaki temas gölgesi kalır); MonsterView.cs
+        public float YaratikGolge;
         public int GolgeDokusu;
         // Gölge kenarı: 0 sert, 1 çok hafif yumuşak, 2 yumuşak (RenderingServer.ShadowQuality)
         public int GolgeYumusak;
@@ -96,7 +98,7 @@ public static partial class GraphicsQuality
             // 0,67 ve kenar yumuşatmasızken karakterler bulanık ve tırtıklıydı (Yavuz, 24.12.2026). 2x MSAA telefonun karo
             // belleğinde ucuz; yetişemeyen telefonu akıcılık koruması eski çözünürlüğe kadar indirir.
             Olcek3D = 0.8f, Msaa = true, Debanding = false,
-            Golge = false, GolgeParca = 2, GolgeMesafe = 45f, GolgeDokusu = 2048, GolgeYumusak = 0, GolgeGecis = false,
+            Golge = false, GolgeParca = 2, GolgeMesafe = 45f, YaratikGolge = 26f, GolgeDokusu = 2048, GolgeYumusak = 0, GolgeGecis = false,
             MalzemeAyrinti = false, KarakterAyrinti = true,
             SusKucuk = 100f, SusAgac = 220f, SusKenar = 85f, KumeOran = 0.5f,
             KumeKucukler = false, KumeGolge = false,
@@ -108,7 +110,7 @@ public static partial class GraphicsQuality
         new Profil   // Dengeli
         {
             Olcek3D = 0.85f, Msaa = true, Debanding = true,
-            Golge = true, GolgeParca = 2, GolgeMesafe = 45f, GolgeDokusu = 2048, GolgeYumusak = 1, GolgeGecis = false,
+            Golge = true, GolgeParca = 2, GolgeMesafe = 45f, YaratikGolge = 26f, GolgeDokusu = 2048, GolgeYumusak = 1, GolgeGecis = false,
             MalzemeAyrinti = true, KarakterAyrinti = true,
             SusKucuk = 160f, SusAgac = 280f, SusKenar = 136f, KumeOran = 0.8f,
             KumeKucukler = true, KumeGolge = false,
@@ -120,7 +122,7 @@ public static partial class GraphicsQuality
         new Profil   // Yüksek
         {
             Olcek3D = 1f, Msaa = true, Debanding = true,
-            Golge = true, GolgeParca = 4, GolgeMesafe = 60f, GolgeDokusu = 4096, GolgeYumusak = 2, GolgeGecis = true,
+            Golge = true, GolgeParca = 4, GolgeMesafe = 60f, YaratikGolge = 60f, GolgeDokusu = 4096, GolgeYumusak = 2, GolgeGecis = true,
             MalzemeAyrinti = true, KarakterAyrinti = true,
             SusKucuk = 200f, SusAgac = 320f, SusKenar = 170f, KumeOran = 1f,
             KumeKucukler = true, KumeGolge = true,
@@ -156,6 +158,7 @@ public static partial class GraphicsQuality
         var h = p.Kopya();
         h.Msaa = false;
         h.GolgeMesafe = Mathf.Min(p.GolgeMesafe, 28f);
+        h.YaratikGolge = Mathf.Min(p.YaratikGolge, 18f);
         h.GolgeYumusak = 0;
         h.ZeminNormal = false;
         h.Glow = 0f;

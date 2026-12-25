@@ -342,6 +342,7 @@ public partial class DevAutomation : Node
             else if (a == "--store") { await StoreMenuTest(ui); return; }
             else if (a == "--duello") { await DuelTest(ui, client); return; }
             else if (a == "--gorsel-olcum") { await VisualBenchmark(ui); return; }
+            else if (a == "--harita-yuku") { await HaritaYukuTest(ui); return; }   // HaritaYukuTest.cs
             else if (a == "--giris-verisi-yaz") { await GirisVerisiYaz(); return; }   // GirisFotoTest.cs
             else if (a == "--foto") { await FotoTest(ui); return; }
             else if (a == "--pil-ekrani") { await PilEkraniTest(ui, client); return; }   // PilEkraniTest.cs

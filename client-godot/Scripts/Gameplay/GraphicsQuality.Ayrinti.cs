@@ -42,7 +42,7 @@ public static partial class GraphicsQuality
         },
         UcKademe("golge", "Gölgeler", "Telefonu en çok yoran ayarlardan", "Kapalı", "Yüksek", (p, k) =>
         {
-            p.Golge = k.Golge; p.GolgeParca = k.GolgeParca; p.GolgeMesafe = k.GolgeMesafe; p.GolgeDokusu = k.GolgeDokusu;
+            p.Golge = k.Golge; p.GolgeParca = k.GolgeParca; p.GolgeMesafe = k.GolgeMesafe; p.YaratikGolge = k.YaratikGolge; p.GolgeDokusu = k.GolgeDokusu;
             p.GolgeYumusak = k.GolgeYumusak; p.GolgeGecis = k.GolgeGecis; p.KumeGolge = k.KumeGolge;
         }),
         new Satir
