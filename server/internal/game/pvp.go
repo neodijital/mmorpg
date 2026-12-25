@@ -405,7 +405,7 @@ func (w *World) foeByID(p *Player, id uint32, now time.Time) foe {
 // strike, p'nin f'ye isabet eden vuruşunu uygular.
 func (w *World) strike(p *Player, f foe, amount int32, now time.Time) {
 	if f.m != nil {
-		w.damageMonster(f.m, p, amount, now)
+		w.ozelVurus(p, f.m, amount, now)
 		return
 	}
 	w.pvpDamage(p, f.p, amount, now)

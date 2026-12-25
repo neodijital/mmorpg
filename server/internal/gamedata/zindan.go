@@ -69,6 +69,31 @@ type ZindanCagri struct {
 	Mobs []MonsterCount `yaml:"-"`
 }
 
+// ZindanGanimet: yalnız zindanda çıkan silah ve takılar. Ödül hakkı olan her bitirene ayrı zar atılır.
+type ZindanGanimet struct {
+	SilahSans float64        `yaml:"silah_sans"` // yüzde
+	TakiSans  float64        `yaml:"taki_sans"`
+	Kademeler []ZindanKademe `yaml:"kademeler"`
+}
+
+// ZindanKademe: oyuncunun seviyesi Seviye ve üstüyse (sonraki kademeye kadar) çıkan eşyalar.
+type ZindanKademe struct {
+	Seviye   int32    `yaml:"seviye"`
+	Silahlar []string `yaml:"silahlar"`
+	Takilar  []string `yaml:"takilar"`
+}
+
+// Kademe: bu seviyedeki oyuncunun kademesi (yoksa nil).
+func (g *ZindanGanimet) Kademe(level int32) *ZindanKademe {
+	var k *ZindanKademe
+	for i := range g.Kademeler {
+		if level >= g.Kademeler[i].Seviye {
+			k = &g.Kademeler[i]
+		}
+	}
+	return k
+}
+
 // Zindan, zindan.yaml'ın tamamı.
 type Zindan struct {
 	Acik        bool          `yaml:"acik"`
@@ -85,6 +110,7 @@ type Zindan struct {
 	GunlukOdul  int           `yaml:"gunluk_odul"`
 	Odul        []string      `yaml:"odul"`
 	HizliOdul   []string      `yaml:"hizli_odul"`
+	Ganimet     ZindanGanimet `yaml:"ganimet"`
 	KisiCan     float64       `yaml:"kisi_can"`
 	BotCan      float64       `yaml:"bot_can"`
 	SeviyePay   []ZindanPay   `yaml:"seviye_pay"`
@@ -143,6 +169,7 @@ func (d *Data) loadZindan(bad func(string, ...any)) {
 		}
 	}
 	c.Items, c.FastItems = d.zindanOdul(c.Odul, bad), d.zindanOdul(c.HizliOdul, bad)
+	d.zindanGanimet(&c.Ganimet, bad)
 	n := len(c.Odalar)
 	if n < 3 || len(c.Kapilar) != n-1 {
 		bad(f+"en az 3 oda ve odalardan bir eksik kapı olmalı (%d oda, %d kapı)", n, len(c.Kapilar))
@@ -280,4 +307,34 @@ func (d *Data) zindanOdul(list []string, bad func(string, ...any)) []ItemCount {
 		out = append(out, ic)
 	}
 	return out
+}
+
+// zindanGanimet: zindana özel eşyaları doğrular. Her "kaynak: zindan" eşya bir kademede yazılı olmalı, tersi de.
+func (d *Data) zindanGanimet(g *ZindanGanimet, bad func(string, ...any)) {
+	f := "zindan.yaml: ganimet: "
+	if g.SilahSans < 0 || g.SilahSans > 100 || g.TakiSans < 0 || g.TakiSans > 100 {
+		bad(f + "şanslar 0 ile 100 arasında olmalı")
+	}
+	yazili := map[string]bool{}
+	for i, k := range g.Kademeler {
+		if i > 0 && k.Seviye <= g.Kademeler[i-1].Seviye {
+			bad(f + "kademeler artan seviyede olmalı")
+		}
+		if len(k.Silahlar) == 0 || len(k.Takilar) == 0 {
+			bad(f+"%d. seviye kademesinde silah ve takı olmalı", k.Seviye)
+		}
+		for j, kod := range append(append([]string(nil), k.Silahlar...), k.Takilar...) {
+			it := d.Items[kod]
+			if it == nil || it.Kaynak != "zindan" || (j < len(k.Silahlar)) != it.IsWeapon() || (j >= len(k.Silahlar)) != it.IsAccessory() {
+				bad(f+"%q esyalar.yaml'da kaynak: zindan yazılı bir silah (silahlar) ya da takı (takilar) olmalı", kod)
+				continue
+			}
+			yazili[kod] = true
+		}
+	}
+	for _, it := range d.ItemOrder {
+		if it.Kaynak == "zindan" && !yazili[it.Kod] {
+			bad(f+"%s hiçbir kademede yazılı değil", it.Kod)
+		}
+	}
 }

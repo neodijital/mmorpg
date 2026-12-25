@@ -118,6 +118,8 @@ public partial class CharacterView
         { "yay_valor", (0.50f, 1.0f, true) }, // silah_ekle.py, yay varsayılanı
         { "yay_titan", (0.50f, 1.0f, true) }, // silah_ekle.py, yay varsayılanı
         { "yay_dragonlord", (0.50f, 1.0f, true) }, // silah_ekle.py, yay varsayılanı
+        { "yay_mahzen", (0.50f, 1.0f, true) }, { "topuz_mahzen", (0.30f, 1f, true) }, { "kilic_mahzen", (0.14f, 1f, false) },
+        { "hancer_mahzen", (0.17f, 1f, false) }, { "asa_mahzen", (0.40f, 1f, true) }, // silah_boya.py
         { "yay_egitim", (0.50f, 1.0f, true) }, // silah_ekle.py, yay varsayılanı
         { "yay_avci", (0.50f, 1.0f, true) }, // silah_ekle.py, yay varsayılanı
         { "yay_gumus", (0.50f, 1.0f, true) }, // silah_ekle.py, yay varsayılanı
@@ -250,7 +252,7 @@ public partial class CharacterView
         { "yay_akrep", (0.15f, false) }, { "yay_avci", (0.11f, false) }, { "yay_cark", (0.03f, false) }, { "yay_dragonlord", (-0.13f, true) },
         { "yay_egitim", (0.13f, false) }, { "yay_gece", (0.02f, false) }, { "yay_goksel", (-0.02f, false) }, { "yay_gulyabani", (0.04f, false) },
         { "yay_gumus", (0.04f, false) }, { "yay_haydut", (0.04f, false) }, { "yay_kara_cam", (0.03f, false) }, { "yay_mithril", (0.04f, false) },
-        { "yay_runlu", (0.06f, false) }, { "yay_titan", (-0.29f, true) }, { "yay_valor", (-0.25f, true) }, { "yay_yildiz", (0.13f, false) },
+        { "yay_runlu", (0.06f, false) }, { "yay_titan", (-0.29f, true) }, { "yay_valor", (-0.25f, true) }, { "yay_mahzen", (0.06f, false) }, { "yay_yildiz", (0.13f, false) },
     };
 
     /// Elinde yay var mı (Okçu yolu): yakın dövüş ışıltısı almaz.

@@ -70,6 +70,7 @@ public partial class ZindanPencere : GameWindow
             UiKit.Kurallar(_liste, string.Join("\n",
                 $"Bitirme: {d.BossName} süre dolmadan yenilince {Esyalar(d.RewardItems)}.",
                 $"Hızlı: {d.FastMinutes} dakikadan kısa sürede bitirene ek olarak {Esyalar(d.FastRewardItems)}.",
+                $"Özel eşya: her ödüllü bitirişte %{d.WeaponChance:0.#} ihtimalle sınıfına uygun bir silah, %{d.AccessoryChance:0.#} ihtimalle yüzük ya da kolye. Bunlar yalnız burada çıkar, seviyene göre üç kademesi vardır.",
                 $"Hak: günde {d.DailyRewards} kez ödül alınır. Sonra da oynanır; yaratıkların XP'si ve Gold'u sürer, kutu çıkmaz."));
         }
         Yenile();

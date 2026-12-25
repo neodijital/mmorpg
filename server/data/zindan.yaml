@@ -21,6 +21,21 @@ toplanma_sn: 30     # boss kesilince içeride kalınan süre (ganimet toplamak i
 gunluk_odul: 3      # karakter başına günde ödüllü bitiriş (sonra da oynanır, kutu çıkmaz)
 odul: [gumus_kutu]
 hizli_odul: [bronz_kutu]
+# Yalnız burada çıkan silah ve takılar (esyalar.yaml → kaynak: zindan): ödül hakkı olan her bitirene ayrı zar, yüzde.
+# Silah oyuncunun sınıfından, takı kademedekilerden rastgele. Kademe oyuncunun kendi seviyesine göre.
+ganimet:
+  silah_sans: 10
+  taki_sans: 15
+  kademeler:
+    - seviye: 1
+      silahlar: [mahzen_kilici, mahzen_hanceri, mahzen_yayi, mahzen_asasi, mahzen_topuzu]
+      takilar: [mahzen_yuzugu, mahzen_kolyesi]
+    - seviye: 30
+      silahlar: [mezar_kilici, mezar_hanceri, mezar_yayi, mezar_asasi, mezar_topuzu]
+      takilar: [mezar_yuzugu, mezar_kolyesi]
+    - seviye: 50
+      silahlar: [mezar_krali_kilici, mezar_krali_hanceri, mezar_krali_yayi, mezar_krali_asasi, mezar_krali_topuzu]
+      takilar: [mezar_krali_yuzugu, mezar_krali_kolyesi]
 # Her ek üye için yaratık ve boss canına eklenen pay (kiralık bot daha zayıf olduğu için payı küçük).
 kisi_can: 0.9
 bot_can: 0.35

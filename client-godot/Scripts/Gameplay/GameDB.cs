@@ -421,10 +421,10 @@ public static class GameDB
         if (IsBow(it) && Data != null)
             sb.Append($"[color={Dim}]Yay · {Data.BowRange:0} m menzil · {Data.BowAttackIntervalMs / 1000f:0.0} sn'de bir vuruş[/color]\n");
         // Özel silah: renk tonu ve nereden çıktığı (esyalar.yaml → kaynak).
-        if (it.Source == "boss" || it.Source == "kutu" || it.Source == "cark")
+        if (it.Source == "boss" || it.Source == "kutu" || it.Source == "cark" || it.Source == "zindan")
         {
-            string where = it.Source == "boss" ? "Sadece bosslardan düşer" : it.Source == "cark" ? "Sadece Şans Çarkı'ndan çıkar" : "Sadece kutulardan çıkar";
-            sb.Append($"[color=#{ItemColor(it).Lightened(0.25f).ToHtml(false)}]◆ {(it.Costume != null ? "Özel kostüm" : "Özel silah")} · {where}[/color]\n");
+            string where = it.Source == "boss" ? "Sadece bosslardan düşer" : it.Source == "cark" ? "Sadece Şans Çarkı'ndan çıkar" : it.Source == "zindan" ? "Sadece zindan ödülünden çıkar" : "Sadece kutulardan çıkar";
+            sb.Append($"[color=#{ItemColor(it).Lightened(0.25f).ToHtml(false)}]◆ {(it.Costume != null ? "Özel kostüm" : it.Type == "silah" ? "Özel silah" : "Özel takı")} · {where}[/color]\n");
         }
 
         var me = Me;
@@ -469,6 +469,7 @@ public static class GameDB
         if (it.LightningResist > 0) stats.Add($"Yıldırım Direnci +{AccElem(it, it.LightningResist, plus)}" + Base(it.LightningResist));
         if (it.SwordDefense > 0) stats.Add($"Kılıç Savunması %{AccDef(it, it.SwordDefense, plus)}" + Base(it.SwordDefense));
         if (it.DaggerDefense > 0) stats.Add($"Hançer Savunması %{AccDef(it, it.DaggerDefense, plus)}" + Base(it.DaggerDefense));
+        stats.AddRange(it.BonusTexts); // zindan eşyalarının özel bonusları (sunucu: ozel_bonus.go)
         if (it.Costume != null)
         {
             var b = new List<string>();

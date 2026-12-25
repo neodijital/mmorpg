@@ -1284,7 +1284,8 @@ type Item struct {
 	Yigin    int      `yaml:"yigin"`
 	Renk     string   `yaml:"renk"`
 	Aciklama string   `yaml:"aciklama"`
-	// Kaynak: "boss" ise sadece bosslardan, "kutu" ise sadece kutulardan, "cark" ise sadece Şans Çarkı'ndan çıkar
+	// Kaynak: "boss" ise sadece bosslardan, "kutu" ise sadece kutulardan, "cark" ise sadece Şans Çarkı'ndan,
+	// "zindan" ise sadece süreli zindanın ödülünden (zindan.yaml → ganimet) çıkar
 	// (doğrulamada denetlenir).
 	Kaynak string `yaml:"kaynak"`
 	// Model: eşyanın karakterin üstünde görünen 3B modeli. Silahta client-godot/Silahlar/<model>.glb (boşsa sınıfın
@@ -1313,6 +1314,8 @@ type Item struct {
 	Derece string `yaml:"derece"`
 	// Bagli: karaktere bağlı; takas edilemez, pazara ve postaya konamaz, Tüccar'a satılamaz.
 	Bagli bool `yaml:"bagli"`
+	// Ozel: zindan eşyalarının kendine özgü bonusları, yüzde (ozel_bonus.go).
+	Ozel OzelBonus `yaml:"ozel"`
 
 	Slot    pb.EquipSlot        `yaml:"-"`
 	Classes []pb.CharacterClass `yaml:"-"`
@@ -2676,7 +2679,7 @@ func (d *Data) buildBoxRandom(b *Box, r *BoxRastgele, bad func(string, ...any)) 
 	}
 	r.Items, r.Weights, r.Total = nil, nil, 0
 	for _, it := range d.ItemOrder {
-		if !turler[it.Tur] || it.Kaynak == "boss" || it.Kaynak == "cark" || it.IsBox() {
+		if !turler[it.Tur] || it.Kaynak == "boss" || it.Kaynak == "cark" || it.Kaynak == "zindan" || it.IsBox() {
 			continue
 		}
 		wgt := math.Pow(0.5, float64(max(it.Seviye, 1)-1)/r.Yarilanma)
@@ -3042,9 +3045,12 @@ func (d *Data) WorldMax() (float32, float32) {
 func (d *Data) validateSources(bad func(string, ...any)) {
 	for _, it := range d.ItemOrder {
 		switch it.Kaynak {
-		case "", "boss", "kutu", "cark":
+		case "", "boss", "kutu", "cark", "zindan":
 		default:
-			bad("esyalar.yaml: %s: kaynak %q olamaz (boss, kutu veya cark)", it.Kod, it.Kaynak)
+			bad("esyalar.yaml: %s: kaynak %q olamaz (boss, kutu, cark veya zindan)", it.Kod, it.Kaynak)
+		}
+		if err := it.Ozel.gecerli(); err != "" {
+			bad("esyalar.yaml: %s: ozel: %s", it.Kod, err)
 		}
 		if it.Kaynak != "" && it.Dukkanda {
 			bad("esyalar.yaml: %s: kaynak: %s olan eşya dükkânda satılamaz", it.Kod, it.Kaynak)
@@ -3063,6 +3069,8 @@ func (d *Data) validateSources(bad func(string, ...any)) {
 			bad("%s: %s sadece kutulardan çıkmalı (kaynak: kutu)", where, id)
 		case it.Kaynak == "cark":
 			bad("%s: %s sadece Şans Çarkı'ndan çıkmalı (kaynak: cark)", where, id)
+		case it.Kaynak == "zindan":
+			bad("%s: %s sadece zindan ödülünden çıkmalı (kaynak: zindan)", where, id)
 		}
 	}
 	pool := func(where string, boss bool, kod string) {
@@ -3100,6 +3108,8 @@ func (d *Data) validateSources(bad func(string, ...any)) {
 				bad("kutular.yaml: %s: %s sadece bosslardan düşmeli (kaynak: boss)", b.Esya, it.Kod)
 			} else if it != nil && it.Kaynak == "cark" {
 				bad("kutular.yaml: %s: %s sadece Şans Çarkı'ndan çıkmalı (kaynak: cark)", b.Esya, it.Kod)
+			} else if it != nil && it.Kaynak == "zindan" {
+				bad("kutular.yaml: %s: %s sadece zindan ödülünden çıkmalı (kaynak: zindan)", b.Esya, it.Kod)
 			}
 		}
 	}
