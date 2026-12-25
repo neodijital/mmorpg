@@ -10,18 +10,25 @@ import (
 // Yanlışlıkla kayba karşı iki önlem:
 //   - Eşya kilidi: oyuncunun kilitlediği silah, zırh ya da takı satılmaz, silinmez, verilmez, Demirci'ye konmaz.
 //     Kilit takarken, çıkarırken ve bankaya koyarken eşyayla gider.
-//   - Geri alma: tüccara satılan son eşyalar aynı Gold'a geri alınır. Liste yalnız bellektedir, oyundan çıkınca biter;
+//   - Geri alma: tüccara satılan son eşyalar aynı Gold'a, çöp kutusunda silinenler satış fiyatının 10 katına (Yavuz
+//     kararı 25.12.2026) tüccardan geri alınır. Liste yalnız bellektedir, oyundan çıkınca biter;
 //     eşya ve Gold aynı karakterin kaydında olduğu için sunucu kapansa da ikisi birlikte eski hâline döner.
 
 const (
 	lockMsg     = "Bu eşya kilitli. Önce çantanda kilidini aç."
-	soldListMax = 12
+	soldListMax = 12 // satılan ve silinen ayrı ayrı sayılır: toplu satış silineni listeden düşürmez
+
+	// İstemci silme onayında bu iki sayıyı yazar (InventoryWindow.AskDelete); değişirlerse orası da değişir.
+	deletedPriceMul = 10
+	// Tüccarın almadığı eşyanın (SC, kutu, mühür, kostüm, Yüce Parşömen) satış fiyatı yoktur: tanesi bu ücrete döner.
+	deletedNoPrice = 100_000
 )
 
 type soldItem struct {
-	id    int64
-	slot  Slot
-	price int64
+	id      int64
+	slot    Slot
+	price   int64
+	deleted bool // satılmadı, silindi
 }
 
 func (w *World) handleItemLock(p *Player, req *pb.ItemLockRequest) {
@@ -56,10 +63,34 @@ func (w *World) handleItemLock(p *Player, req *pb.ItemLockRequest) {
 }
 
 func (w *World) rememberSold(p *Player, s Slot, price int64) {
+	w.remember(p, soldItem{slot: s, price: price})
+}
+
+// rememberDeleted, silinen eşyayı geri alınabilsin diye saklar ve geri alma ücretini döndürür.
+func (w *World) rememberDeleted(p *Player, s Slot) int64 {
+	unit := int64(deletedNoPrice)
+	if v := itemSellPrice(w.data, w.data.Items[s.ID], s.Plus); v > 0 {
+		unit = v * deletedPriceMul
+	}
+	price := unit * int64(s.Count)
+	w.remember(p, soldItem{slot: s, price: price, deleted: true})
+	return price
+}
+
+func (w *World) remember(p *Player, x soldItem) {
 	p.soldID++
-	p.sold = append(p.sold, soldItem{p.soldID, s, price})
-	if len(p.sold) > soldListMax {
-		p.sold = p.sold[len(p.sold)-soldListMax:]
+	x.id = p.soldID
+	p.sold = append(p.sold, x)
+	n, oldest := 0, -1
+	for i, y := range p.sold {
+		if y.deleted == x.deleted {
+			if n++; oldest < 0 {
+				oldest = i
+			}
+		}
+	}
+	if n > soldListMax {
+		p.sold = append(p.sold[:oldest:oldest], p.sold[oldest+1:]...)
 	}
 	w.sendSold(p)
 }
@@ -71,7 +102,7 @@ func (w *World) sendSold(p *Player) {
 	msg := &pb.SoldList{}
 	for i := len(p.sold) - 1; i >= 0; i-- {
 		x := p.sold[i]
-		msg.Items = append(msg.Items, &pb.SoldItem{Id: x.id, Price: x.price,
+		msg.Items = append(msg.Items, &pb.SoldItem{Id: x.id, Price: x.price, Deleted: x.deleted,
 			Item: &pb.ItemStack{ItemId: x.slot.ID, Count: int32(x.slot.Count), Plus: int32(x.slot.Plus), Wear: int32(x.slot.Wear)}})
 	}
 	p.conn.Send(&pb.Envelope{Payload: &pb.Envelope_SoldList{SoldList: msg}})

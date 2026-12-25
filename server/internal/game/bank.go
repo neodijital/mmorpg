@@ -127,7 +127,8 @@ func (w *World) handleInvMove(p *Player, req *pb.InventoryMoveRequest) {
 	p.invDirty = true
 }
 
-// handleInvDelete, çantadaki çöp kutusu: yuvadaki eşyayı (count 0 ya da fazlaysa bütün yığını) kalıcı olarak siler.
+// handleInvDelete, çantadaki çöp kutusu: yuvadaki eşyayı (count 0 ya da fazlaysa bütün yığını) siler; oyundan
+// çıkana kadar tüccardan geri alınabilir (lock.go).
 // Tüccara gidemeyen oyuncu çantasını boşaltabilsin diye her yerde yapılır. Takasa konmuş eşya silinmez
 // (takas bitince yuvada olmazsa takas zaten bozulur, ama oyuncu ne olduğunu anlamaz).
 func (w *World) handleInvDelete(p *Player, req *pb.InventoryDeleteRequest) {
@@ -154,14 +155,15 @@ func (w *World) handleInvDelete(p *Player, req *pb.InventoryDeleteRequest) {
 	}
 	p.inv.Take(slot, count)
 	p.invDirty = true
-	name := s.ID
-	if it := w.data.Items[s.ID]; it != nil {
-		name = it.Ad
+	it := w.data.Items[s.ID]
+	if it == nil {
+		w.sendSystem(p, fmt.Sprintf("%d × %s silindi.", count, s.ID))
+		return
 	}
-	if s.Plus > 0 {
-		name = fmt.Sprintf("+%d %s", s.Plus, name)
-	}
-	w.sendSystem(p, fmt.Sprintf("%d × %s silindi.", count, name))
+	s.Count = count
+	price := w.rememberDeleted(p, s)
+	w.sendSystem(p, fmt.Sprintf("%d × %s silindi. Yanlışlıkla olduysa oyundan çıkmadan tüccarda \"Geri Al\"dan %s Gold'a alabilirsin.",
+		count, plusName(it.Ad, s.Plus), groupDigits(price)))
 }
 
 // transfer, src'nin si yuvasından count adet eşyayı dst'ye taşır (count 0 ya da fazlaysa hepsi).

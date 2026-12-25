@@ -244,20 +244,20 @@ public partial class ShopWindow : GameWindow
         if (kilitli > 0) _hint.Text += $" {kilitli} kilitli eşyan gösterilmiyor.";
     }
 
-    /// Bu oturumda satılanlar: satıldığı fiyata geri alınır.
+    /// Bu oturumda satılanlar satıldığı fiyata, silinenler satış fiyatının 10 katına geri alınır (fiyatı sunucu yazar).
     void ShowBack()
     {
         _cats.Visible = false;
         int n = Client.Sold?.Items.Count ?? 0;
-        _hint.Text = n == 0 ? "Bu oturumda tüccara bir şey satmadın. Yanlışlıkla sattığın eşya burada görünür."
-            : "Son sattıkların. Aynı fiyata geri alabilirsin; oyundan çıkınca bu liste silinir.";
+        _hint.Text = n == 0 ? "Bu oturumda eşya satmadın ve silmedin. Yanlışlıkla sattığın ya da sildiğin eşya burada görünür."
+            : "Sattığını aynı fiyata, sildiğini daha pahalıya geri alırsın. Oyundan çıkınca liste silinir.";
         for (int i = 0; i < n; i++)
         {
             var x = Client.Sold.Items[i];
             long id = x.Id;
             string fiyat = $"[color=#e0a838]Geri alma fiyatı: {Gold(x.Price)}[/color]" +
                            ((Client.Me?.Gold ?? 0) < x.Price ? "  [color=#ff6b6b]Gold'un yetmiyor[/color]" : "");
-            Card(x.Item.ItemId, x.Item.Count, x.Item.Plus, Gold(x.Price), null, () =>
+            Card(x.Item.ItemId, x.Item.Count, x.Item.Plus, (x.Deleted ? "[color=#ff9a6b]Silindi[/color]  " : "") + Gold(x.Price), null, () =>
                 Popup?.Show(x.Item.ItemId, x.Item.Count, new (string, Action)[] { ("Geri Al", () => Client.ShopBuyback(id)) }, x.Item.Plus, fiyat, wear: x.Item.Wear));
         }
     }

@@ -1,5 +1,5 @@
 // Eşya güvenliği denemesi (DevAutomation): --oto-test --tek-harita --hizli --esya-guven --isim=Yavuz (yerel sunucu, GM).
-//   Kilit (satılmaz, silinmez), tüccara satılanı geri alma, pazarda pahalı ilan uyarısı ve satış formunda bugünkü fiyat.
+//   Kilit (satılmaz, silinmez), tüccara satılanı ve silineni geri alma, pazarda pahalı ilan uyarısı ve satış formunda bugünkü fiyat.
 
 using System;
 using System.Linq;
@@ -64,6 +64,23 @@ public partial class DevAutomation
         await Shot("dukkan_geri_al");
         client.ShopBuyback(client.Sold.Items[0].Id);
         Must(await Until(() => Bul("suvari_kilici") != null && client.Me.Gold == g, 5), "aynı fiyata geri alındı");
+        yuva = Bul("suvari_kilici").Slot;
+        hud.Shop.Close();
+        hud.Inventory.Open();
+        await PollWait(0.4);
+        hud.Inventory.DevAskDelete(yuva);
+        await PollWait(0.4);
+        await Shot("sil_onay");
+        ui.PressMessageOk();
+        Must(await Until(() => client.Sold?.Items.Count == 1 && client.Sold.Items[0].Deleted && Bul("suvari_kilici") == null, 5), "silindi, geri alınabilir");
+        long ucret = client.Sold.Items[0].Price;
+        Must(ucret == GameDB.Item("suvari_kilici").SellPrice * 10, "geri alma 10 kat: " + ucret);
+        hud.OpenShop();
+        hud.Shop.DevSelect(false, null, geriAl: true);
+        await PollWait(0.5);
+        await Shot("dukkan_silinen");
+        client.ShopBuyback(client.Sold.Items[0].Id);
+        Must(await Until(() => Bul("suvari_kilici") != null && client.Me.Gold == g - ucret, 5), "silinen 10 katına geri alındı");
         hud.Shop.Close();
 
         // Pazar: dört ayrı satıcıdan ilan (üçü normal, biri pahalı).
