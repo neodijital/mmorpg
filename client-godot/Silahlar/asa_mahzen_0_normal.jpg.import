@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bdkehi0bw2ofr"
-path="res://.godot/imported/asa_mahzen_0_normal.jpg-d05bee56a60531fbe25c46ee72db307b.ctex"
+path.s3tc="res://.godot/imported/asa_mahzen_0_normal.jpg-d05bee56a60531fbe25c46ee72db307b.s3tc.ctex"
+path.etc2="res://.godot/imported/asa_mahzen_0_normal.jpg-d05bee56a60531fbe25c46ee72db307b.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "c1610595799ad604ee31e880daea995f"
@@ -14,18 +16,18 @@ generator_parameters={
 [deps]
 
 source_file="res://Silahlar/asa_mahzen_0_normal.jpg"
-dest_files=["res://.godot/imported/asa_mahzen_0_normal.jpg-d05bee56a60531fbe25c46ee72db307b.ctex"]
+dest_files=["res://.godot/imported/asa_mahzen_0_normal.jpg-d05bee56a60531fbe25c46ee72db307b.s3tc.ctex", "res://.godot/imported/asa_mahzen_0_normal.jpg-d05bee56a60531fbe25c46ee72db307b.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -42,5 +44,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=256
 detect_3d/compress_to=1

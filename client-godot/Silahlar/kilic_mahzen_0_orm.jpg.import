@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://co25fsup4jppw"
-path="res://.godot/imported/kilic_mahzen_0_orm.jpg-596ef071a572214ad39febd8c92bc013.ctex"
+path.s3tc="res://.godot/imported/kilic_mahzen_0_orm.jpg-596ef071a572214ad39febd8c92bc013.s3tc.ctex"
+path.etc2="res://.godot/imported/kilic_mahzen_0_orm.jpg-596ef071a572214ad39febd8c92bc013.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "bd1f10cb7042dbb878da995d51ca7336"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Silahlar/kilic_mahzen_0_orm.jpg"
-dest_files=["res://.godot/imported/kilic_mahzen_0_orm.jpg-596ef071a572214ad39febd8c92bc013.ctex"]
+dest_files=["res://.godot/imported/kilic_mahzen_0_orm.jpg-596ef071a572214ad39febd8c92bc013.s3tc.ctex", "res://.godot/imported/kilic_mahzen_0_orm.jpg-596ef071a572214ad39febd8c92bc013.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

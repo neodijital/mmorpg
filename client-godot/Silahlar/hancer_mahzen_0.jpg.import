@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bk6b5l7b20ivo"
-path="res://.godot/imported/hancer_mahzen_0.jpg-49fbc0c24a94caa93c987b730e3ea4b8.ctex"
+path.s3tc="res://.godot/imported/hancer_mahzen_0.jpg-49fbc0c24a94caa93c987b730e3ea4b8.s3tc.ctex"
+path.etc2="res://.godot/imported/hancer_mahzen_0.jpg-49fbc0c24a94caa93c987b730e3ea4b8.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "e34823e7da83f71101295ab54827e963"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Silahlar/hancer_mahzen_0.jpg"
-dest_files=["res://.godot/imported/hancer_mahzen_0.jpg-49fbc0c24a94caa93c987b730e3ea4b8.ctex"]
+dest_files=["res://.godot/imported/hancer_mahzen_0.jpg-49fbc0c24a94caa93c987b730e3ea4b8.s3tc.ctex", "res://.godot/imported/hancer_mahzen_0.jpg-49fbc0c24a94caa93c987b730e3ea4b8.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

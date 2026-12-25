@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bps2eiyur5huj"
-path="res://.godot/imported/asa_mahzen_0.jpg-b5c24054a48c6f7de893c95bb5265d4c.ctex"
+path.s3tc="res://.godot/imported/asa_mahzen_0.jpg-b5c24054a48c6f7de893c95bb5265d4c.s3tc.ctex"
+path.etc2="res://.godot/imported/asa_mahzen_0.jpg-b5c24054a48c6f7de893c95bb5265d4c.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "5b74b32f50a30e5a05933543663ae848"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Silahlar/asa_mahzen_0.jpg"
-dest_files=["res://.godot/imported/asa_mahzen_0.jpg-b5c24054a48c6f7de893c95bb5265d4c.ctex"]
+dest_files=["res://.godot/imported/asa_mahzen_0.jpg-b5c24054a48c6f7de893c95bb5265d4c.s3tc.ctex", "res://.godot/imported/asa_mahzen_0.jpg-b5c24054a48c6f7de893c95bb5265d4c.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

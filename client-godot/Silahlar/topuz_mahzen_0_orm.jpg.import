@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://8ks3uq61d7hl"
-path="res://.godot/imported/topuz_mahzen_0_orm.jpg-82172047221211e26ab8689d81dae9bb.ctex"
+path.s3tc="res://.godot/imported/topuz_mahzen_0_orm.jpg-82172047221211e26ab8689d81dae9bb.s3tc.ctex"
+path.etc2="res://.godot/imported/topuz_mahzen_0_orm.jpg-82172047221211e26ab8689d81dae9bb.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "6c57fa70d502c9f6348996eecad6e389"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Silahlar/topuz_mahzen_0_orm.jpg"
-dest_files=["res://.godot/imported/topuz_mahzen_0_orm.jpg-82172047221211e26ab8689d81dae9bb.ctex"]
+dest_files=["res://.godot/imported/topuz_mahzen_0_orm.jpg-82172047221211e26ab8689d81dae9bb.s3tc.ctex", "res://.godot/imported/topuz_mahzen_0_orm.jpg-82172047221211e26ab8689d81dae9bb.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
