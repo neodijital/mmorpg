@@ -1,7 +1,8 @@
 # Tripo'da üretilen çevre modelini (HD, 40-60 bin üçgen GLB) oyunun süs biçimine çevirir (Doga/Bitki/Kit_*).
 #
-#   python dekor_hazirla.py <model.glb> <Kit_Ad> <ucgen> [cikti_klasoru] [renk=parlaklik,doygunluk] [gom=pay] [yatir]
+#   python dekor_hazirla.py <model.glb> <Kit_Ad> <ucgen> [cikti_klasoru] [renk=parlaklik,doygunluk] [gom=pay] [don=derece] [yatir]
 #   gom: modelin altından bu kadarı (boyun payı) toprağa gömülür, kaya yere konmuş gibi durmasın
+#   don: dikey eksende döndürür; Tripo önü glTF +X verir, oyunda ön +Z (yon 0) olsun diye don=-90
 #   yatir: uzun ekseni yatay yap (Tripo devrik gövdeyi eğik üretti)
 #   (pip install bpy numpy; Python 3.13. Tripo GLB'si EXT_meshopt_compression kullanır, önce açılmalı:
 #    npx @gltf-transform/cli copy model.glb acik.glb)
@@ -12,12 +13,13 @@
 import os, sys
 import bpy
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 SRC, AD, UCGEN = sys.argv[1], sys.argv[2], int(sys.argv[3])
 OUT = next((a for a in sys.argv[4:] if '=' not in a and a != 'yatir'), os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../client-godot/Doga/Bitki'))
 PARLAK, DOYGUN = next(([float(x) for x in a[5:].split(',')] for a in sys.argv[4:] if a.startswith('renk=')), (1.0, 1.0))
 GOM = next((float(a[4:]) for a in sys.argv[4:] if a.startswith('gom=')), 0.0)
+DON = next((float(a[4:]) for a in sys.argv[4:] if a.startswith('don=')), 0.0)
 BOY, AO_GUC = 1024, 0.6
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -34,6 +36,7 @@ bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
 bpy.ops.mesh.remove_doubles(threshold=max(yuksek.dimensions) * 1e-5)
 bpy.ops.object.mode_set(mode='OBJECT')
 
+if DON: yuksek.data.transform(Matrix.Rotation(np.radians(DON), 4, 'Z'))
 if 'yatir' in sys.argv[4:]:
     k = np.array([v.co for v in yuksek.data.vertices]); k -= k.mean(0)
     uzun = Vector(np.linalg.eigh(k.T @ k)[1][:, -1])

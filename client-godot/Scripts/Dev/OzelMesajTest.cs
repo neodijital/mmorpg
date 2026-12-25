@@ -81,6 +81,31 @@ public partial class DevAutomation
         Must(hud.Ozel.Visible && hud.Ozel.Kiminle == bora && GameUI.IsTyping, "sohbette ada dokununca konuşma açıldı");
         hud.Ozel.Kapat();
 
+        // Tireyle küçült: satırda bekler, yarım yazı durur; çarpı tümüyle kapatır.
+        hud.Ozel.Ac(bora);
+        LineEdit Kutu() { foreach (var n in hud.Ozel.FindChildren("*", "LineEdit", true, false)) if (n is LineEdit { PlaceholderText: "mesaj yaz..." } l) return l; return null; }
+        Kutu().Text = "yarım kalan";
+        var tire = (Button)hud.Ozel.FindChild("Kucult", true, false);
+        await PollWait(0.4);
+        await Shot("pm_tire");
+        tire.EmitSignal(BaseButton.SignalName.Pressed);
+        await PollWait(0.3);
+        Must(!hud.Ozel.Visible && haber.IsVisibleInTree() && !GameUI.IsTyping, "küçültülen pencere satırda bekliyor");
+        await Shot("pm_kucuk");
+        c2.SendChat(ChatChannel.ChatWhisper, "Geldin mi?", me);
+        Must(await Until(() => hud.Ozel.Okunmamis == 1, 5) && !hud.Ozel.Visible, "küçükken gelen mesaj pencereyi açmadı, satırda sayıldı");
+        haber.EmitSignal(BaseButton.SignalName.Pressed);
+        await PollWait(0.3);
+        Must(hud.Ozel.Visible && hud.Ozel.Kiminle == bora && !hud.Ozel.Kucuk && !haber.Visible, "satıra dokununca pencere geri açıldı");
+        Must(Kutu().Text == "yarım kalan", "yarım yazı duruyor");
+        Kutu().Text = "";
+        hud.Ozel.Kucult();
+        haber.EmitSignal(BaseButton.SignalName.Pressed);
+        await PollWait(0.2);
+        Must(hud.Ozel.Visible && hud.Ozel.Kiminle == bora, "yeni mesaj yokken de satırdan açıldı");
+        hud.Ozel.Kapat();
+        Must(!haber.Visible, "çarpı satır bırakmadan kapattı");
+
         // Hedef kutusundaki oyuncu menüsü.
         RemoteEntity b = null;
         Must(await Until(() => WorldView.Instance.TryGet(c2.MyEntityId, out b), 8), "Bora görünüyor");

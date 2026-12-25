@@ -46,6 +46,8 @@ public partial class HudScreen
     void OzelMesajDegisti()
     {
         var (ad, soz) = Ozel.SonOkunmamis;
+        // Okunmamış yoksa küçültülmüş pencere aynı satırda bekler.
+        if (ad == "" && Ozel.Kucuk) (ad, soz) = (Ozel.Kiminle == "" ? "Yeni mesaj" : Ozel.Kiminle, "Açmak için dokun");
         _ozelHaber.Goster(ad, soz, Ozel.Okunmamis);
         if (_gameMenu.Visible) _gameMenu.Refresh();
     }
