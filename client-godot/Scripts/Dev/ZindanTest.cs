@@ -1,8 +1,8 @@
 // Süreli zindan denemesi (DevAutomation): --oto-test --tek-harita --isim=Yavuz --zindan (GM karakteri, yerel sunucu)
 // Etkinlikler penceresinden zindana girer, odaları /zindan komutuyla temizleyip kapıların açıldığını, süre şeridini,
 // boss'u ve ödülü denetler; her odadan oyun kamerasıyla ve serbest kamerayla görüntü alır.
-//   --zindan-yalniz=gez: dövüşmeden yalnız serbest kamerayla gezer; --zindan-yalniz=boss: odaları görüntüsüz geçer,
-//   yalnız boss'u yakından çeker (yükleme ekranı ve site görselleri buradan); --kademe=PilTasarrufu|Dengeli|Yuksek.
+//   --zindan-yalniz=gez: dövüşmeden yalnız serbest kamerayla gezer, kralın afişini çeker; --zindan-yalniz=boss: odaları görüntüsüz geçer,
+//   yalnız boss'u yakından çeker. --kademe=PilTasarrufu|Dengeli|Yuksek.
 
 using System;
 using System.Linq;
@@ -82,6 +82,24 @@ public partial class DevAutomation
             await Bak("gez_oda2", new(93, 4.5f, 99), new(118, 1f, 126));
             await Bak("gez_oda3", new(134, 3.5f, 151), new(130, 2.5f, 186));
             await Bak("gez_taht", new(131, 4f, 208), new(128, 3f, 236));
+            // Afiş: kral tahtının önünde tek başına (yükleme ekranı 12.jpg ve sitedeki zindan_kral buradan).
+            var kral = KisiModeli(WorldView.Instance, "canavar:mezar_krali");
+            kral.GlobalPosition = new Vector3(ox + 128, 0, 229);
+            var isik = new OmniLight3D { OmniRange = 14, LightEnergy = 2.2f, LightColor = new Color(1f, 0.78f, 0.55f) };
+            WorldView.Instance.AddChild(isik);
+            isik.GlobalPosition = new Vector3(ox + 125, 4.5f, 223);
+            int n = 0;
+            foreach (var (don, goz, hedef) in new (float, Vector3, Vector3)[]
+            {
+                (200, new(125.6f, 1.5f, 222.8f), new(129.6f, 2.5f, 229)), (165, new(130.4f, 1.5f, 222.8f), new(126.4f, 2.5f, 229)),
+                (180, new(128, 1.4f, 222), new(128, 2.7f, 229)), (205, new(126.8f, 2.6f, 224.2f), new(128.9f, 3.0f, 229)),
+            })
+            {
+                kral.RotationDegrees = new Vector3(0, don, 0);
+                await Bak("afis" + ++n, goz, hedef);
+            }
+            kral.QueueFree();
+            isik.QueueFree();
             await Bak("gez_hava", new(128, 95, 90), new(128, 0, 140));
         }
         for (int i = 1; !gez && i < d.Rooms.Count; i++)
