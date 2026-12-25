@@ -292,7 +292,7 @@ public partial class HudScreen
     void UpdateMenuDot()
     {
         int mail = Client.UnreadMail;
-        bool alert = QuestLogWindow.ReadyCount(Client.Rewards) > 0 || (Client.Friends?.Requests.Count ?? 0) > 0;
+        bool alert = QuestLogWindow.ReadyCount(Client.Rewards) > 0 || (Client.Friends?.Requests.Count ?? 0) > 0 || Client.UnreadTickets > 0;
         _menuBtn.SetDot(mail > 0 ? (mail > 9 ? "9+" : mail.ToString()) : alert ? "!" : "");
         if (_gameMenu.Visible) _gameMenu.Refresh();
     }

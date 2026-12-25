@@ -276,6 +276,7 @@ public partial class SettingsPanel : Control
             _oto.Text = $"Ayrıntılı ayarlarda {ozel} seçimin var. Hazır bir seviye seçersen sıfırlanır.";
         }
         AyrintiYenile();
+        DestekYenile();
         for (int i = 0; i < _tiles.Length; i++)
         {
             _tiles[i].Highlight = i == cur;

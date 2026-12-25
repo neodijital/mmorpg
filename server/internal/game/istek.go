@@ -49,7 +49,7 @@ func istekTuruOf(payload any) istekTuru {
 		return istekSorgu
 	case *pb.Envelope_PartyInviteReq, *pb.Envelope_TradeReq, *pb.Envelope_FriendAddReq, *pb.Envelope_ClanInviteReq,
 		*pb.Envelope_FriendRemoveReq, *pb.Envelope_BlockReq, *pb.Envelope_StallTitleReq, *pb.Envelope_MailSendReq,
-		*pb.Envelope_ReportReq:
+		*pb.Envelope_ReportReq, *pb.Envelope_TicketReq:
 		return istekSosyal
 	}
 	return istekSerbest

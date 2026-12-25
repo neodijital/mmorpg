@@ -927,6 +927,8 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 		w.handleFriendInviteReply(p, m.FriendInviteReply)
 	case *pb.Envelope_FriendRemoveReq:
 		w.handleFriendRemove(p, m.FriendRemoveReq)
+	case *pb.Envelope_TicketReq:
+		w.handleTicket(p, m.TicketReq)
 	case *pb.Envelope_ReportReq:
 		w.handleReport(p, m.ReportReq)
 	case *pb.Envelope_BlockReq:
@@ -1266,6 +1268,7 @@ func (w *World) doTick() {
 			if w.unreadMail(p.char.ID) > 0 {
 				w.mailNotice(p.char.ID, nil) // okunmamış posta rozeti
 			}
+			w.ticketBadge(p)
 			if p.duel == nil {
 				w.duelLoginNote(p)
 			} else if p.duel != nil {

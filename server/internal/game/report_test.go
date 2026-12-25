@@ -12,7 +12,69 @@ import (
 )
 
 // fakeMod: veritabanı yerine tek açık kayıt.
-type fakeMod struct{ r *store.Report }
+type fakeMod struct {
+	r       *store.Report
+	replies []string
+}
+
+func (f *fakeMod) TicketsFor(context.Context, int64, int) ([]store.Ticket, error) {
+	return []store.Ticket{{ID: f.r.ID, Reason: f.r.Reason, Note: f.r.Note, Status: store.TicketAnswered, Unread: true}}, nil
+}
+func (f *fakeMod) UnreadTickets(context.Context, int64) (int, error) { return 0, nil }
+func (f *fakeMod) OpenTicket(_ context.Context, acc, id int64) (store.Ticket, []store.TicketMessage, error) {
+	if acc != f.r.ReporterAccount || id != f.r.ID {
+		return store.Ticket{}, nil, store.ErrNotFound
+	}
+	msgs := []store.TicketMessage{{Staff: true, Author: "Yavuz", Body: "bakıyoruz"}}
+	for _, r := range f.replies {
+		msgs = append(msgs, store.TicketMessage{Body: r})
+	}
+	return store.Ticket{ID: id, Note: f.r.Note}, msgs, nil
+}
+func (f *fakeMod) ReplyTicket(_ context.Context, acc, id int64, _, body string) error {
+	if acc != f.r.ReporterAccount || id != f.r.ID {
+		return store.ErrNotFound
+	}
+	if len(f.replies) >= store.MaxTicketMessages {
+		return store.ErrTicketFull
+	}
+	f.replies = append(f.replies, body)
+	return nil
+}
+
+func TestTicketScreen(t *testing.T) {
+	w, a, ca, _, _ := friendPair(t)
+	w.lookupSync = true
+	f := &fakeMod{r: &store.Report{ID: 7, Reason: 10, ReporterAccount: a.char.AccountID, Note: "kapı açılmıyor"}}
+	w.SetModStore(f)
+	ask := func(req *pb.TicketRequest) *pb.TicketState {
+		ca.drain()
+		w.handleTicket(a, req)
+		env := findPacket(ca, func(e *pb.Envelope) bool { return e.GetTicketState() != nil })
+		if env == nil {
+			t.Fatal("cevap yok")
+		}
+		return env.GetTicketState()
+	}
+	if s := ask(&pb.TicketRequest{}); !s.List || len(s.Tickets) != 1 || s.Tickets[0].Id != 7 || s.Unread != 1 {
+		t.Errorf("liste yanlış: %v", s)
+	}
+	if s := ask(&pb.TicketRequest{Id: 7, Reply: " hâlâ açılmıyor "}); s.Open == nil || len(s.Open.Messages) != 2 || s.Open.Messages[1].Body != "hâlâ açılmıyor" {
+		t.Errorf("yazışma yanlış: %v", s)
+	}
+	if s := ask(&pb.TicketRequest{Id: 7, Reply: strings.Repeat("a", ticketReplyMax+1)}); s.Message == "" || len(f.replies) != 1 {
+		t.Errorf("uzun yazı alındı: %v", s)
+	}
+	for range store.MaxTicketMessages {
+		ask(&pb.TicketRequest{Id: 7, Reply: "bir daha"})
+	}
+	if s := ask(&pb.TicketRequest{Id: 7, Reply: "bir daha"}); s.Message == "" || s.Open == nil {
+		t.Errorf("sınır söylenmedi: %v", s)
+	}
+	if s := ask(&pb.TicketRequest{Id: 8}); s.Open != nil || s.Message == "" {
+		t.Errorf("başkasının talebi açıldı: %v", s)
+	}
+}
 
 func (f *fakeMod) OpenReports(context.Context, int) ([]*store.Report, int, error) {
 	return []*store.Report{f.r}, 1, nil
@@ -175,7 +237,7 @@ func TestCloseReportMailsReporter(t *testing.T) {
 	gm, cg := join(t, w, 3, "Gm", 100, 100)
 	gm.gm = true
 	w.lookupSync = true
-	w.SetModStore(&fakeMod{&store.Report{ID: 12, Reason: 2, ReporterID: a.char.ID, ReporterName: a.Name, TargetName: b.Name, TargetTotal: 1, Evidence: []byte("{}")}})
+	w.SetModStore(&fakeMod{r: &store.Report{ID: 12, Reason: 2, ReporterID: a.char.ID, ReporterName: a.Name, TargetName: b.Name, TargetTotal: 1, Evidence: []byte("{}")}})
 	cg.drain()
 	w.handleGMCommand(gm, "/sikayetler")
 	if !sawSystem(cg, "#12 hile/bot") {

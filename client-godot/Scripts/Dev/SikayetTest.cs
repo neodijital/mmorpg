@@ -100,11 +100,38 @@ public partial class DevAutomation
         hud.SettingsView.Goster(SettingsPanel.Sayfa.Destek);
         await PollWait(0.4);
         await Shot("destek");
-        ui.Yazi.Yaz("Hata bildir", "Ne yaparken oldu, ne görmen gerekirdi? Bulunduğun yer ve sürüm kendiliğinden eklenir.", "Olanı anlat", _ => { });
+        // Tiket: yeni talep, liste, yazışma, ekip cevabı.
+        TalepWindow.YeniTalep();
+        ui.Yazi.Sec(0);
+        ui.Yazi.YaziYaz("Agora'daki çeşmenin yanında yürürken takılı kalıyorum.");
         await PollWait(0.3);
-        await Shot("hata_bildir");
-        ui.Yazi.Kapat();
-        hud.CloseSettings();
+        await Shot("talep_yeni");
+        cevap = null;
+        ui.Yazi.Gonder();
+        Must(await Until(() => cevap != null, 5) && cevap.Ok, "talep açıldı: " + cevap?.Message);
+        await PollWait(1);
+        TicketState durum = null;
+        client.OnTicketState += s => durum = s;
+        hud.SettingsView.OnTalepler();
+        Must(await Until(() => durum?.Open != null, 6), "talep listesi ve yazışma geldi");
+        await PollWait(0.5);
+        await Shot("talepler_kapanan");
+        var hata = await TalepBul(client, ReportReason.ReportBug);
+        Must(hata != null && hata.Status == 0, "hata talebi inceleniyor");
+        hud.Talepler.Ac(hata.Id);
+        Must(await Until(() => durum.Open?.Id == hata.Id, 5), "hata talebi açıldı");
+        hud.Talepler.Yaz("Bugün iki kez oldu, atla geçince düzeliyor.");
+        Must(await Until(() => durum.Open?.Messages.Count == 1, 5), "oyuncu yazdı");
+        await PollWait(0.5);
+        await Shot("talep_yazisma");
+        await PollWait(1);
+        Gm($"/kapat {hata.Id} Teşekkürler, çeşmenin çevresi bir sonraki sürümde düzelecek.");
+        await PollWait(2);
+        hud.Talepler.Ac(hata.Id);
+        Must(await Until(() => durum.Open?.Status == 2 && durum.Open.Messages.Count == 2, 5), "ekip cevabı göründü");
+        await PollWait(0.5);
+        await Shot("talep_kapandi");
+        hud.Talepler.Close();
 
         // Hesabı kapat: oyundan çıkar, girişte sebep ve itiraz.
         string atildi = null;
@@ -139,5 +166,16 @@ public partial class DevAutomation
         await Shot("itiraz_alindi");
         GD.Print("[OTO-TEST] BAŞARILI");
         GetTree().Quit();
+    }
+
+    async Task<Ticket> TalepBul(GameClient client, ReportReason sebep)
+    {
+        Ticket t = null;
+        Action<TicketState> al = s => { if (s.List) foreach (var x in s.Tickets) if (x.Reason == sebep) t = x; };
+        client.OnTicketState += al;
+        client.TicketList();
+        await Until(() => t != null, 5);
+        client.OnTicketState -= al;
+        return t;
     }
 }
