@@ -128,7 +128,7 @@ func siteEsyasi(d *gamedata.Data, it *gamedata.Item) *siteEsya {
 			c.Piece.Can, c.Piece.Defans, ondalik(c.Piece.Atak*100)))
 	}
 	if it.SilahTuru == "yay" {
-		e.Ozellikler = append(e.Ozellikler, fmt.Sprintf("Menzil %s m, %s sn'de bir vuruş", ondalik(d.Genel.Yay.Menzil), ondalik(d.Genel.Yay.SaldiriAraligi)))
+		e.Ozellikler = append(e.Ozellikler, fmt.Sprintf("Menzil %s m", ondalik(d.Genel.Yay.Menzil)))
 	}
 
 	if s := d.SetOf[it.Kod]; s != nil {

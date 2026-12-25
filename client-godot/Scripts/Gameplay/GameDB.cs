@@ -419,7 +419,7 @@ public static class GameDB
         sb.Append("[/color]\n");
         // Yay (Okçu yolu): uzaktan vurur; yay skill'leri yalnız yayla, hançer skill'leri yalnız hançerle.
         if (IsBow(it) && Data != null)
-            sb.Append($"[color={Dim}]Yay · {Data.BowRange:0} m menzil · {Data.BowAttackIntervalMs / 1000f:0.0} sn'de bir vuruş[/color]\n");
+            sb.Append($"[color={Dim}]Yay · {Data.BowRange:0} m menzil[/color]\n");
         // Özel silah: renk tonu ve nereden çıktığı (esyalar.yaml → kaynak).
         if (it.Source == "boss" || it.Source == "kutu" || it.Source == "cark" || it.Source == "zindan")
         {
