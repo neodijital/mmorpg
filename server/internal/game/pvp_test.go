@@ -2,6 +2,7 @@ package game
 
 import (
 	"fmt"
+	"math"
 	"testing"
 	"time"
 
@@ -99,6 +100,43 @@ func TestPvPKillPointsAndNoLoss(t *testing.T) {
 	pvpKill(w, b, a, now)
 	if pv := w.pvpOf(a, now); pv.WeekPoints != 5 || pv.Total != 5 {
 		t.Fatalf("ölen 5 puan kaybetmeli: %+v", pv)
+	}
+}
+
+// Zindan eşyalarının dolum bonusları oyuncuya karşı da işler (Yavuz, 26.12.2026): Can Emme ve Ruh Emme öldürünce, Can
+// Çalma her vuruşta.
+func TestPvPKillRingHeal(t *testing.T) {
+	w := pvpWorld()
+	a := pvpPlayer(t, w, 1, "Ali", 1, 40, 100, 100)
+	b := pvpPlayer(t, w, 2, "Elif", 2, 40, 101, 100)
+	a.inv.Equip[pb.EquipSlot_EQUIP_RING1] = "mezar_krali_yuzugu"
+	w.recalc(a)
+	a.HP = 1
+	now := time.Now()
+	w.pvpDamage(a, b, 1, now)
+	if a.HP != 1 {
+		t.Fatalf("yaralayınca can dolmamalı: %d", a.HP)
+	}
+	w.pvpDamage(a, b, b.HP, now)
+	if want := 1 + int32(math.Round(float64(a.MaxHP)*0.01)); !b.Dead || a.HP != want {
+		t.Fatalf("öldürünce can %d, beklenen %d (öldü %v)", a.HP, want, b.Dead)
+	}
+	c := pvpPlayer(t, w, 3, "Naz", 2, 40, 101, 100)
+	a.gm = true // stat şartına takılmasın
+	a.inv.Equip[pb.EquipSlot_EQUIP_RING1] = ""
+	a.inv.Equip[pb.EquipSlot_EQUIP_WEAPON] = "mezar_krali_kilici"
+	w.recalc(a)
+	a.HP = 1
+	w.pvpDamage(a, c, 200, now)
+	if a.HP != 4 {
+		t.Fatalf("Can Çalma: can %d, beklenen 1+3", a.HP)
+	}
+	a.inv.Equip[pb.EquipSlot_EQUIP_WEAPON] = "mezar_krali_asasi"
+	w.recalc(a)
+	a.MP = 0
+	w.pvpDamage(a, c, c.HP, now)
+	if want := int32(math.Round(float64(a.dv.MaxMP) * 0.02)); !c.Dead || a.MP != want {
+		t.Fatalf("Ruh Emme: mana %d, beklenen %d (öldü %v)", a.MP, want, c.Dead)
 	}
 }
 

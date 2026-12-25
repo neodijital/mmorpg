@@ -503,7 +503,7 @@ func (w *World) healSkill(p *Player, sk *gamedata.Skill, targetID uint32, rng fl
 
 func (w *World) healPlayer(from, t *Player, amount int32, skill string) {
 	now := time.Now()
-	k := w.pvpHealMul(t, now) * t.fx.mul(gamedata.FxHealTaken, now) * w.ozelSifa(from, t)
+	k := w.pvpHealMul(t, now) * t.fx.mul(gamedata.FxHealTaken, now) * ozelSifa(from)
 	if from == t {
 		k *= w.pvpSelfHealMul(t) // PvP haritasında kendine şifa daha zayıf
 	}

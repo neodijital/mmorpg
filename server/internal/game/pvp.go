@@ -132,6 +132,7 @@ func (w *World) pvpDamage(att, v *Player, amount int32, now time.Time) {
 	w.duelHit(att, amount)
 	w.damagePlayer(v, amount, now) // ölürse killPlayer → pvpDeath ölüm logunu yazar
 	v.pvpKiller = nil
+	att.ozelDolum(hp-v.HP, v.Dead)
 	if !v.Dead {
 		f.lost += int64(hp - v.HP)
 	}
