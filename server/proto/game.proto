@@ -804,6 +804,7 @@ message DungeonDef {
   string boss_name = 14;
   float weapon_chance = 15;               // yalnız burada çıkan silahın ve takının şansı (yüzde, ödüllü bitirişte; 0.267.0+)
   float accessory_chance = 16;
+  float necklace_chance = 17;             // çok nadir koruma kolyesi (0.268.0+)
 }
 message DungeonArea {
   string name = 1;

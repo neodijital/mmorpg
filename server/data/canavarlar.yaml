@@ -2223,6 +2223,8 @@ canavarlar:
     boyut: 1.0
     dusenler:
       - { esya: orta_can_iksiri, sans: 6 }
+      - { esya: hafif_parsomen, sans: 2 }  # zindanda arada Upgrade Scroll (Yavuz, 25.12.2026)
+      - { esya: orta_parsomen, sans: 0.2 }
 
   - kod: mahzen_hortlagi
     ad: Mahzen Hortlağı
@@ -2243,6 +2245,8 @@ canavarlar:
     boyut: 1.15
     dusenler:
       - { esya: orta_can_iksiri, sans: 6 }
+      - { esya: hafif_parsomen, sans: 2 }  # zindanda arada Upgrade Scroll (Yavuz, 25.12.2026)
+      - { esya: orta_parsomen, sans: 0.2 }
 
   - kod: mezar_orumcegi
     ad: Mezar Örümceği
@@ -2263,6 +2267,8 @@ canavarlar:
     boyut: 0.9
     dusenler:
       - { esya: orta_mana_iksiri, sans: 6 }
+      - { esya: hafif_parsomen, sans: 2 }  # zindanda arada Upgrade Scroll (Yavuz, 25.12.2026)
+      - { esya: orta_parsomen, sans: 0.2 }
 
   - kod: mezar_cadisi
     ad: Mezar Cadısı
@@ -2283,6 +2289,8 @@ canavarlar:
     boyut: 1.0
     dusenler:
       - { esya: orta_mana_iksiri, sans: 8 }
+      - { esya: hafif_parsomen, sans: 2 }  # zindanda arada Upgrade Scroll (Yavuz, 25.12.2026)
+      - { esya: orta_parsomen, sans: 0.2 }
 
   - kod: mezar_sovalyesi  # elit
     ad: Mezar Şövalyesi
@@ -2303,6 +2311,9 @@ canavarlar:
     boyut: 1.25
     dusenler:
       - { esya: buyuk_can_iksiri, sans: 10 }
+      - { esya: hafif_parsomen, sans: 10 }
+      - { esya: orta_parsomen, sans: 2 }
+      - { esya: yuksek_parsomen, sans: 0.5 }
 
   - kod: mezar_krali  # zindanın boss'u
     ad: Mezar Kralı

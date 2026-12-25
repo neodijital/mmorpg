@@ -8,17 +8,18 @@ import (
 )
 
 // OzelBonus: süreli zindanın silah ve takılarındaki özel bonuslar (esyalar.yaml → ozel), hepsi yüzde.
-// Oyuncuya karşı dövüşte (PvP, düello) hiçbiri sayılmaz: PvP dengesi bunlarsız ölçüldü.
+// Koruma her hasara karşı işler (Yavuz, 25.12.2026). Öbürleri oyuncuya karşı dövüşte (PvP, düello) sayılmaz:
+// PvP dengesi bunlarsız ölçüldü.
 // Giyili eşyalarınkiler toplanır; şartı tutmayan ya da kırık eşyanınki sayılmaz.
 type OzelBonus struct {
-	CanCal       float64 `yaml:"can_cal"`       // yaratığa verilen hasarın bu kadarı can olarak döner
-	ZayifVurus   float64 `yaml:"zayif_vurus"`   // canı ZayifEsik'in altındaki yaratığa ek hasar
-	IlkVurus     float64 `yaml:"ilk_vurus"`     // canı SaglamEsik'in üstündeki yaratığa ek hasar
-	OlumMana     float64 `yaml:"olum_mana"`     // yaratığı öldüren vuruşta en fazla mananın bu kadarı dolar
-	OlumCan      float64 `yaml:"olum_can"`      // yaratığı öldüren vuruşta en fazla canın bu kadarı dolar
-	Sifa         float64 `yaml:"sifa"`          // verilen iyileştirme artar
-	MahzenHasar  float64 `yaml:"mahzen_hasar"`  // zindan yaratıklarına ek hasar
-	MahzenKoruma float64 `yaml:"mahzen_koruma"` // zindan yaratıklarından gelen hasar azalır
+	CanCal      float64 `yaml:"can_cal"`      // yaratığa verilen hasarın bu kadarı can olarak döner
+	ZayifVurus  float64 `yaml:"zayif_vurus"`  // canı ZayifEsik'in altındaki yaratığa ek hasar
+	IlkVurus    float64 `yaml:"ilk_vurus"`    // canı SaglamEsik'in üstündeki yaratığa ek hasar
+	OlumMana    float64 `yaml:"olum_mana"`    // yaratığı öldüren vuruşta en fazla mananın bu kadarı dolar
+	OlumCan     float64 `yaml:"olum_can"`     // yaratığı öldüren vuruşta en fazla canın bu kadarı dolar
+	Sifa        float64 `yaml:"sifa"`         // verilen iyileştirme artar
+	MahzenHasar float64 `yaml:"mahzen_hasar"` // zindan yaratıklarına ek hasar
+	Koruma      float64 `yaml:"koruma"`       // yaratıktan da oyuncudan da gelen her hasar azalır
 }
 
 // Yaratığın kalan can payı: altında ZayifVurus, üstünde IlkVurus işler.
@@ -32,7 +33,7 @@ func (o OzelBonus) Add(b OzelBonus) OzelBonus {
 	return OzelBonus{
 		CanCal: o.CanCal + b.CanCal, ZayifVurus: o.ZayifVurus + b.ZayifVurus, IlkVurus: o.IlkVurus + b.IlkVurus,
 		OlumMana: o.OlumMana + b.OlumMana, OlumCan: o.OlumCan + b.OlumCan, Sifa: o.Sifa + b.Sifa,
-		MahzenHasar: o.MahzenHasar + b.MahzenHasar, MahzenKoruma: o.MahzenKoruma + b.MahzenKoruma,
+		MahzenHasar: o.MahzenHasar + b.MahzenHasar, Koruma: o.Koruma + b.Koruma,
 	}
 }
 
@@ -62,6 +63,6 @@ func (o OzelBonus) Yazilar(zindan string) []string {
 	add(o.OlumCan, "Can Emme +%%%s: öldürdüğün her yaratık canının bu kadarını doldurur")
 	add(o.Sifa, "Şifa Bereketi +%%%s: verdiğin iyileştirme artar (PvP'de işlemez)")
 	add(o.MahzenHasar, "Mezar Avcısı +%%%[1]s: %[2]s yaratıklarına daha çok vurursun", zindan)
-	add(o.MahzenKoruma, "Mezar Koruması %%%[1]s: %[2]s yaratıklarından daha az hasar alırsın", zindan)
+	add(o.Koruma, "Kral Koruması %%%s: yaratıktan da oyuncudan da gelen her hasar bu kadar azalır")
 	return out
 }
