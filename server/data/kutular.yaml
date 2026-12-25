@@ -9,7 +9,8 @@
 # Çanta doluysa kutu açılmaz (önce yer aç).
 
 # Yavuz kararı 25.12.2026: Bronz, Gümüş ve Altın Kutu'dan iksir çıkmaz. Bronz'dan düşük şansla Gümüş set parçası, Gümüş'ten
-#   Gümüş set, Altın'dan Altın set parçası çıkar; üçünden de unique silah çıkabilir. Yüzdeler Claude önerisi.
+#   Gümüş set, Altın'dan Altın set parçası çıkar; üçünden de unique silah çıkabilir. Set parçası
+#   %5 / %10 / %15 ve Altın Kutu'da toplam %5 unique silah Yavuz'un; Bronz ve Gümüş'ün unique silah yüzdeleri Claude önerisi.
 
 kutular:
   - esya: bronz_kutu
@@ -17,7 +18,7 @@ kutular:
     seviye_gold: [2, 4]     # 60. seviyede 5-10 bin Gold
     icerik:
       # Gümüş set: dört sınıfın gövde, kask, eldiven ve çizmesi
-      - sans: 10
+      - sans: 5
         esyalar: [gumus_plaka_zirh, gumus_migfer, gumus_plaka_eldiven, gumus_plaka_cizme,
                   gumus_deri_yelek, gumus_baslik, gumus_deri_eldiven, gumus_deri_cizme,
                   gumus_cubbe, gumus_sapka, gumus_kumas_eldiven, gumus_sandalet,
@@ -30,7 +31,7 @@ kutular:
     seviye_gold: [8, 16]    # 60. seviyede 19-39 bin Gold
     icerik:
       # Gümüş set: dört sınıfın gövde, kask, eldiven ve çizmesi
-      - sans: 50
+      - sans: 10
         esyalar: [gumus_plaka_zirh, gumus_migfer, gumus_plaka_eldiven, gumus_plaka_cizme,
                   gumus_deri_yelek, gumus_baslik, gumus_deri_eldiven, gumus_deri_cizme,
                   gumus_cubbe, gumus_sapka, gumus_kumas_eldiven, gumus_sandalet,
@@ -45,13 +46,13 @@ kutular:
     seviye_gold: [25, 50]   # 60. seviyede 60-121 bin Gold
     icerik:
       # Altın Kakmalı set: dört sınıfın gövde, kask, eldiven ve çizmesi
-      - sans: 60
+      - sans: 15
         esyalar: [altin_plaka_zirh, altin_migfer, altin_plaka_eldiven, altin_plaka_cizme,
                   altin_deri_yelek, altin_baslik, altin_deri_eldiven, altin_deri_cizme,
                   altin_cubbe, altin_sapka, altin_kumas_eldiven, altin_sandalet,
                   altin_pullu_zirh, altin_pullu_kask, altin_pullu_eldiven, altin_pullu_cizme]
-      - { esyalar: [safir_kilic, zumrut_dis_hancer, gul_kristali_asasi, yaprak_topuzu], sans: 2 }   # unique silah, 15. seviye
-      - { esyalar: [gul_dikeni_kilici, buz_kesen_hancer, alev_asasi, gok_topuzu], sans: 8 }   # unique silah, 25. seviye
+      - { esyalar: [safir_kilic, zumrut_dis_hancer, gul_kristali_asasi, yaprak_topuzu], sans: 1 }   # unique silah, 15. seviye
+      - { esyalar: [gul_dikeni_kilici, buz_kesen_hancer, alev_asasi, gok_topuzu], sans: 4 }   # unique silah, 25. seviye
       - { esya: gumus_kutu, sans: 20 }
       - { esya: yildiz_tasi_yuzugu, sans: 1 }
       - { esya: altin_kartal_kolyesi, sans: 0.3 }

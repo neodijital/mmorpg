@@ -591,9 +591,9 @@ esyalar:
 
   # ---------------- Ödül kutuları (giriş ödülü, günlük görev) ----------------
   # İçlerinden ne çıkacağı kutular.yaml'da. fiyat 0: tüccara satılmaz ama pazarda satılabilir.
-  - { kod: bronz_kutu,  ad: Bronz Kutu,  tur: kutu, yigin: 100, renk: "#cd7f32", aciklama: "Hazinedar'da aç: Gold, düşük şansla Gümüş set parçası, çok küçük bir şansla unique silah." }
-  - { kod: gumus_kutu,  ad: Gümüş Kutu,  tur: kutu, yigin: 100, renk: "#c0c0c0", aciklama: "Hazinedar'da aç: daha çok Gold, yüksek şansla Gümüş set parçası, küçük bir şansla unique silah." }
-  - { kod: altin_kutu,  ad: Altın Kutu,  tur: kutu, yigin: 100, renk: "#ffd700", aciklama: "Hazinedar'da aç: bol Gold, yüksek şansla Altın set parçası ve unique silah şansı." }
+  - { kod: bronz_kutu,  ad: Bronz Kutu,  tur: kutu, yigin: 100, renk: "#cd7f32", aciklama: "Hazinedar'da aç: Gold, küçük bir şansla Gümüş set parçası, çok küçük bir şansla unique silah." }
+  - { kod: gumus_kutu,  ad: Gümüş Kutu,  tur: kutu, yigin: 100, renk: "#c0c0c0", aciklama: "Hazinedar'da aç: daha çok Gold, Gümüş set parçası şansı, küçük bir şansla unique silah." }
+  - { kod: altin_kutu,  ad: Altın Kutu,  tur: kutu, yigin: 100, renk: "#ffd700", aciklama: "Hazinedar'da aç: bol Gold, Altın set parçası ve unique silah şansı." }
 
   # ---------------- Jungle taşları (Jungle etkinliğinin ilk 4 aşamasındaki yaratıklardan düşer) ----------------
   # Kırılabilir taş: Hazinedar'da kırılınca içinden kesin bir silah ya da takı çıkar (kutular.yaml → rastgele).
