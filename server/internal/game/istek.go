@@ -35,12 +35,17 @@ type istekSayaci struct {
 }
 
 func istekTuruOf(payload any) istekTuru {
-	switch payload.(type) {
+	switch m := payload.(type) {
+	case *pb.Envelope_PartyBoardReq:
+		if m.PartyBoardReq.GetAction() == pb.PartyBoardAction_BOARD_JOIN { // karşıdakine davet penceresi açabilir
+			return istekSosyal
+		}
+		return istekSorgu
 	case *pb.Envelope_MarketSearchReq, *pb.Envelope_PvpRankingReq, *pb.Envelope_GateListReq, *pb.Envelope_WheelInfoReq,
 		*pb.Envelope_BankOpenReq, *pb.Envelope_DuelInfoReq, *pb.Envelope_EventListReq, *pb.Envelope_FriendListReq,
 		*pb.Envelope_MailListReq, *pb.Envelope_MailReadReq, *pb.Envelope_ClanInfoReq, *pb.Envelope_HireInfoReq,
 		*pb.Envelope_CastleInfoReq, *pb.Envelope_CastleRosterReq, *pb.Envelope_MarketPriceReq,
-		*pb.Envelope_PartyBoardReq:
+		*pb.Envelope_BeastBookReq:
 		return istekSorgu
 	case *pb.Envelope_PartyInviteReq, *pb.Envelope_TradeReq, *pb.Envelope_FriendAddReq, *pb.Envelope_ClanInviteReq,
 		*pb.Envelope_FriendRemoveReq, *pb.Envelope_BlockReq, *pb.Envelope_StallTitleReq, *pb.Envelope_MailSendReq,

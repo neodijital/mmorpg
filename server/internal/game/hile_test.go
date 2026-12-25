@@ -117,6 +117,10 @@ func TestRequestLimit(t *testing.T) {
 	if n := say(&pb.Envelope_MarketSearchReq{}, 100, now); n != 30 {
 		t.Fatalf("sorgu yağmuru kesilmeli: %d geçti", n)
 	}
+	// Parti Ara'dan katılma karşıdakine davet penceresi açar: listeyi okumak gibi değil, davet gibi sayılır.
+	if n := say(&pb.Envelope_PartyBoardReq{PartyBoardReq: &pb.PartyBoardRequest{Action: pb.PartyBoardAction_BOARD_JOIN}}, 50, now); n != 0 {
+		t.Fatalf("davet hakkı bitince ilana katılma da kesilmeli: %d geçti", n)
+	}
 	if n := say(&pb.Envelope_UseSkillReq{}, 100, now); n != 100 {
 		t.Fatal("dövüş istekleri sınırlanmamalı")
 	}

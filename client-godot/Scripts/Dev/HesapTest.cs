@@ -34,16 +34,6 @@ public partial class DevAutomation
             await Wait(0.4);
         }
 
-        ui.Hesap.KodAl();
-        await Gonder("yanlissifre");
-        Must(ui.Form.Visible && ui.Form.Hata.Contains("yanlış"), "yanlış şifrede kod yok: " + ui.Form.Hata);
-        await Shot("kod_yanlis_sifre");
-        await Gonder("ilksifre1");
-        string kod = System.Text.RegularExpressions.Regex.Match(ui.MesajYazisi, "[A-Z2-9]{4}(-[A-Z2-9]{4}){3}").Value;
-        Must(!ui.Form.Visible && kod != "", "kurtarma kodu gösterildi");
-        await Shot("kod");
-        ui.MesajKapat();
-
         ui.Hesap.SifreDegistir();
         await Wait(0.3);
         await Shot("sifre_bos");
@@ -52,6 +42,16 @@ public partial class DevAutomation
         await Gonder("ilksifre1", "ikincisifre", "ikincisifre");
         Must(!ui.Form.Visible, "şifre değişti");
         await Shot("sifre_degisti");
+        ui.MesajKapat();
+
+        ui.Hesap.KodAl();
+        await Gonder("yanlissifre");
+        Must(ui.Form.Visible && ui.Form.Hata.Contains("yanlış"), "yanlış şifrede kod yok: " + ui.Form.Hata);
+        await Shot("kod_yanlis_sifre");
+        await Gonder("ikincisifre");
+        string kod = System.Text.RegularExpressions.Regex.Match(ui.MesajYazisi, "[A-Z2-9]{4}(-[A-Z2-9]{4}){3}").Value;
+        Must(!ui.Form.Visible && kod != "", "kurtarma kodu gösterildi");
+        await Shot("kod");
         ui.MesajKapat();
 
         var c = ui.Characters.Characters[0];

@@ -85,7 +85,12 @@ public partial class HesapPaneli : ColorRect
         new[] { new FormKutusu.Alan("şimdiki şifren", true), new FormKutusu.Alan("yeni şifre", true), new FormKutusu.Alan("yeni şifreyi tekrar yaz", true) },
         d => GameTexts.CheckPassword(d[1]) ?? (d[1] != d[2] ? "Şifreler aynı değil." : null),
         d => _ui.SifreDegistirAsync(d[0], d[1]),
-        r => _ui.ShowMessage("Şifren değişti", r.Message));
+        r =>
+        {
+            if (_ui.Characters != null) _ui.Characters.HasRecovery = false; // eski kod şifreyle birlikte düşer
+            Yenile();
+            _ui.ShowMessage("Şifren değişti", r.Message);
+        });
 
     public void KodAl() => _ui.Form.Ac("Kurtarma kodu", "Yeni kod alınca eskisi geçmez olur. Kodu görmek için şifreni yaz.", "Kodu al",
         new[] { new FormKutusu.Alan("şifren", true) }, null,

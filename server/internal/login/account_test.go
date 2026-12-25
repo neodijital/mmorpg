@@ -78,6 +78,7 @@ func TestAccountActions(t *testing.T) {
 		}
 	}
 	cs, ilk := giris(user, "eskisifre")
+	eskiBag, _ := giris(user, "eskisifre")
 	bos := &connState{}
 
 	// Girişsiz hiçbir işlem yapılamaz.
@@ -90,8 +91,17 @@ func TestAccountActions(t *testing.T) {
 	// Şifre: eskisi sorulur, kolay şifre olmaz, eski cihaz anahtarı düşer, yenisi çalışır.
 	olsun("yanlış eski şifre", s.changePassword(ctx, c, cs, &pb.ChangePasswordRequest{OldPassword: "baska", NewPassword: "yenisifre"}), false)
 	olsun("kolay şifre", s.changePassword(ctx, c, cs, &pb.ChangePasswordRequest{OldPassword: "eskisifre", NewPassword: user}), false)
+	eskiKod := s.newRecoveryCode(ctx, c, cs, &pb.RecoveryCodeRequest{Password: "eskisifre"})
 	r := s.changePassword(ctx, c, cs, &pb.ChangePasswordRequest{OldPassword: "eskisifre", NewPassword: "yenisifre"})
 	olsun("şifre", r, true)
+	// Şifre değişince açık kalan öbür bağlantı ve önceden alınmış kurtarma kodu da düşer; değiştiren bağlantı kalır.
+	liste := func(cs *connState) pb.ResultCode {
+		return s.dispatch(ctx, c, cs, &pb.Envelope{Payload: &pb.Envelope_CharListReq{CharListReq: &pb.CharacterListRequest{}}}).GetCharListResp().Result
+	}
+	if a, b := liste(eskiBag), liste(cs); a != pb.ResultCode_ERR_NOT_AUTHENTICATED || b != pb.ResultCode_OK {
+		t.Fatalf("eski bağlantı %v, değiştiren %v", a, b)
+	}
+	olsun("eski kod", s.recoverAccount(ctx, c, &pb.RecoverRequest{Username: user, Code: eskiKod.Code, NewPassword: "calinti99"}), false)
 	if x := s.login(ctx, c, &connState{}, &pb.LoginRequest{DeviceToken: ilk.DeviceToken}); x.Result == pb.ResultCode_OK {
 		t.Fatal("eski cihaz anahtarı düşmeliydi")
 	}
