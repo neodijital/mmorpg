@@ -63,6 +63,7 @@ type testClient struct {
 func newTestClient(t *testing.T) *testClient {
 	srv, cli := net.Pipe()
 	tc := &testClient{conn: netx.NewConn(srv), in: make(chan *pb.Envelope, 100)}
+	bitti := make(chan struct{})
 	go func() {
 		r := bufio.NewReader(cli)
 		for {
@@ -70,10 +71,17 @@ func newTestClient(t *testing.T) *testClient {
 			if err != nil {
 				return
 			}
-			tc.in <- env
+			select {
+			case tc.in <- env:
+			case <-bitti: // paketleri kimse okumadan test bitti
+				return
+			}
 		}
 	}()
-	t.Cleanup(tc.conn.Close)
+	t.Cleanup(func() {
+		close(bitti)
+		tc.conn.Close()
+	})
 	return tc
 }
 
