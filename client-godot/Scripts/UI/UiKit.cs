@@ -246,7 +246,13 @@ public static class UiKit
         var kutu = new VBoxContainer { CustomMinimumSize = new Vector2(900, 0), MouseFilter = Control.MouseFilterEnum.Ignore };
         ekran.AddChild(kutu);
         CenterAt(kutu, 0.27f, 0.5f);
-        Title(kutu, GameTexts.GameTitle, UiTheme.FontTitle + 56);
+        // Logo tools/logo/ciz.py ile çizilir (26.12.2026: çelik yazı, mavi taşlı kılıç).
+        kutu.AddChild(new TextureRect
+        {
+            Texture = GD.Load<Texture2D>("res://Arayuz/logo.png"), CustomMinimumSize = new Vector2(900, 519),
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+        });
         Disli(Label(kutu, GameTexts.GameSubtitle, UiTheme.FontNormal + 4, null, HorizontalAlignment.Center));
     }
 
