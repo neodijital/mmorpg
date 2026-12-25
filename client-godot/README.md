@@ -43,8 +43,8 @@ Godot 4.8'in C# sürümü .NET 10 ister.
 4. Oyunda:
    - **Yürü:** sol alttaki joystick (fareyle sürükle) veya **WASD / ok tuşları**.
    - **Kamerayı döndür:** boş yerde sürükle. **Yakınlaş:** fare tekerleği (telefonda iki parmak).
-   - **Sohbet:** sol üstte. Kanal butonuyla **Yakın → Genel → Fısıltı**. Bir mesajdaki isme dokununca ona fısıltı yazarsın.
-     Kısayollar: `/g mesaj` genel, `/y mesaj` yakın, `/w isim mesaj` fısıltı, `/r mesaj` son fısıldayana cevap.
+   - **Sohbet:** sol üstte. Kanal butonuyla **Yakın → Genel → Pazar** (varsa Parti, Klan). Bir mesajdaki isme dokununca özel mesaj penceresi açılır.
+     Kısayollar: `/g mesaj` genel, `/y mesaj` yakın, `/w isim mesaj` özel mesaj, `/r mesaj` sana son yazana cevap.
      Yakın sohbet, konuşanın başının üstünde balon olarak da görünür.
    - **İsim etiketleri:** sen yeşil, kendi ulusun beyaz, düşman ulus kırmızı.
    - **Harita** (sağ üstteki küçük harita, kısayol **H**): çevrendeki canavar bölgeleri renkli daire (yeşil = seviyene uygun,

@@ -101,10 +101,11 @@ public partial class DevAutomation
         await Shot("sonuc_postasi");
         hud.MailWin.Close();
 
-        // Ekranlar: fısıltıda şikâyet düğmesi, arkadaşlar, destek.
-        hud.Chat.StartWhisper(ad);
+        // Ekranlar: özel mesajda şikâyet düğmesi, arkadaşlar, destek.
+        hud.Ozel.Ac(ad);
         await PollWait(0.4);
-        await Shot("fisilti_sikayet");
+        await Shot("ozel_mesaj_sikayet");
+        hud.Ozel.Kapat();
         hud.Friends.Request();
         await PollWait(0.6);
         await Shot("arkadaslar_sikayet");

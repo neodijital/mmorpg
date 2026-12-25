@@ -183,8 +183,8 @@ func TestBlockStopsWhisperInviteTradeAndFriend(t *testing.T) {
 	cb.drain()
 
 	w.handleChat(a, &pb.ChatSend{Channel: pb.ChatChannel_CHAT_WHISPER, TargetName: "Bora", Text: "selam"})
-	if msg := errorText(ca); msg != "Fısıltı gönderilemedi." {
-		t.Fatalf("fısıltı kesilmeli: %q", msg)
+	if msg := errorText(ca); msg != "Mesaj gönderilemedi." {
+		t.Fatalf("özel mesaj kesilmeli: %q", msg)
 	}
 	w.handlePartyInvite(a, &pb.PartyInviteRequest{TargetName: "Bora"})
 	if msg := errorText(ca); msg != "Davet gönderilemedi." {
@@ -214,14 +214,30 @@ func TestBlockStopsWhisperInviteTradeAndFriend(t *testing.T) {
 		t.Fatal("engelleyene hiçbir şey gitmemeli")
 	}
 
-	// Engelleyen yine fısıldayabilir; engel kalkınca Ayla da fısıldar.
+	// Engel kalkınca Ayla yeniden yazabilir.
 	w.handleBlock(b, &pb.BlockRequest{Unblock: true, CharacterId: a.char.ID})
 	if b.blocksChar(a.char.ID) {
 		t.Fatal("engel kalkmalı")
 	}
 	w.handleChat(a, &pb.ChatSend{Channel: pb.ChatChannel_CHAT_WHISPER, TargetName: "Bora", Text: "selam"})
 	if findPacket(cb, func(e *pb.Envelope) bool { return e.GetChatMsg() != nil && e.GetChatMsg().Text == "selam" }) == nil {
-		t.Fatal("engel kalkınca fısıltı gitmeli")
+		t.Fatal("engel kalkınca özel mesaj gitmeli")
+	}
+}
+
+// Özel mesaj: gönderene dönen kopya kime yazıldığını söyler; gitmeyen mesajın nedeni o adla döner.
+func TestWhisperTargetNameAndFailure(t *testing.T) {
+	w, a, ca, _, cb := friendPair(t)
+	w.handleChat(a, &pb.ChatSend{Channel: pb.ChatChannel_CHAT_WHISPER, TargetName: "bora", Text: "selam"})
+	for who, c := range map[string]*testClient{"gönderen": ca, "alan": cb} {
+		if findPacket(c, func(e *pb.Envelope) bool { return e.GetChatMsg() != nil && e.GetChatMsg().TargetName == "Bora" }) == nil {
+			t.Fatalf("%s: mesajda hedefin adı olmalı", who)
+		}
+	}
+	ca.drain()
+	w.handleChat(a, &pb.ChatSend{Channel: pb.ChatChannel_CHAT_WHISPER, TargetName: "Yok", Text: "selam"})
+	if e := findPacket(ca, func(e *pb.Envelope) bool { return e.GetError() != nil }); e == nil || e.GetError().WhisperTo != "Yok" {
+		t.Fatalf("gitmeyen mesajın nedeni konuşmanın adıyla dönmeli: %v", e)
 	}
 }
 

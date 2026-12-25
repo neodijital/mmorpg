@@ -551,6 +551,7 @@ public partial class GameUI : CanvasLayer
     void HandleServerError(ErrorResponse e)
     {
         string text = string.IsNullOrEmpty(e.Message) ? GameTexts.Error(e.Result) : e.Message;
+        if (_current == Hud && Hud.Ozel.Hata(e.WhisperTo, text)) return;   // gitmeyen özel mesaj: nedeni o konuşmada
         if (e.Result == ResultCode.ErrVersionMismatch) Toast(text, 15);   // yeni sürüm çıktı, az sonra oyundan çıkarılacak
         else if (_current == Hud) Hud.CombatLog.AddInfo(text, UiTheme.Error);
         else Toast(text);

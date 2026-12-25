@@ -6,7 +6,7 @@
 // Oyun sürer: bağlantı, peri sandık toplaması, buff süreleri. Otomatik av yok (Yavuz kararı 19.12.2026).
 // Basılı tutulan tuş/dokunma (yürürken joystick) da girdi sayılır: süre işlemez.
 // Kapanma: yukarı kaydırma (bilgisayarda Esc, yukarı ok, boşluk ya da fareyle yukarı sürükleme); hasar alınca, ölünce,
-// fısıltı, parti ya da takas daveti gelince, düello ya da etkinlik başlayınca kendiliğinden. Kapanınca kayıtlı grafik
+// özel mesaj, parti ya da takas daveti gelince, düello ya da etkinlik başlayınca kendiliğinden. Kapanınca kayıtlı grafik
 // kademesi (FPS dahil) geri gelir; GrafikIzleyici ekran açıkken ve kapandıktan sonraki birkaç saniye FPS ölçmez.
 // Devreye girmez: PvP haritası, düello maçı, katıldığın etkinlik, açık takas, açık NPC penceresi, mesaj kutusu/bekleme,
 // fotoğraf modu, ilk girişteki grafik ölçümü, ölüyken, son 10 sn'de dövüş.
@@ -486,13 +486,13 @@ public partial class PilEkrani : CanvasLayer
         if (_acik && c.TargetId == me) Kapat("hasar");
     }
 
-    /// Sohbet: başkasından gelen fısıltı ekranı kapatır. Test de çağırır.
+    /// Sohbet: başkasından gelen özel mesaj ekranı kapatır. Test de çağırır.
     public void Sohbet(ChatMessage m)
     {
         if (!_acik || m.Channel != ChatChannel.ChatWhisper) return;
         string ben = Client?.World?.Character?.Name ?? "";
         if (m.FromName == ben) return;
-        Kapat("fısıltı");
+        Kapat("özel mesaj");
     }
 
     void PartiDaveti(PartyInvite _) { if (_acik) Kapat("parti daveti"); }

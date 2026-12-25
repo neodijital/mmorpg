@@ -24,3 +24,5 @@ Değişiklik: siyah arka plan kaldırıldı, simge beyaza boyandı (oyunda Modul
 | durum/direnc.svg | checked-shield | Lorc |
 
 Lorc: http://lorcblog.blogspot.com — Delapouite: http://delapouite.com — Sbed: https://opengameart.org/content/95-game-icons
+
+`arayuz/mesaj.svg` (konuşma balonu) bu siteden değil, oyun için çizildi.

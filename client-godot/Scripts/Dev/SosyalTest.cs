@@ -1,7 +1,7 @@
 // Arkadaş listesi ve posta denemesi (DevAutomation, --sosyal): oyuna girer (--isim=Yavuz, GM), aynı süreçte ikinci
 // bir oyuncuyu (Bora, ayrı GameClient) sokar ve uçtan uca dener:
 //   arkadaşlık isteği paneli → kabul → Arkadaşlar penceresi; posta yazma (eşya + Gold) → Bora alır;
-//   Bora'dan yazı postası → bildirim ve menü rozeti → Posta penceresi; engelleme → Bora'nın fısıltısı gelmez.
+//   Bora'dan yazı postası → bildirim ve menü rozeti → Posta penceresi; engelleme → Bora'nın özel mesajı gelmez.
 // Sunucu deneme verisiyle çalışmalı: gm.karakterler'de Bora da olsun (ek göndermek için 20. seviye),
 // takas.guven.en_az_oyun_saati 0 olsun (yeni karakter Gold gönderebilsin).
 
@@ -134,12 +134,12 @@ public partial class DevAutomation
         hud.MailWin.Close();
 
         // 4) Bora çıkınca liste çevrimdışı gösterir.
-        // 5) Engelle: Bora'nın fısıltısı gelmez.
+        // 5) Engelle: Bora'nın özel mesajı gelmez.
         client.Block("Bora");
         Must(await Until(() => client.Friends.Blocked.Count == 1 && client.Friends.Friends.Count == 0, 5), "Bora engellendi, arkadaşlık bitti");
         _bora.SendChat(ChatChannel.ChatWhisper, "selam?", me);
         await PollWait(1.0);
-        Must(myWhispers.Count == 0, "engellenenin fısıltısı gelmedi");
+        Must(myWhispers.Count == 0, "engellenenin özel mesajı gelmedi");
         hud.Friends.Request();
         hud.Friends.TestShowBlocked();
         await PollWait(0.6);

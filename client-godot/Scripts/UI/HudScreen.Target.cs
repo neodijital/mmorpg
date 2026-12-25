@@ -47,6 +47,7 @@ public partial class HudScreen
         _oyuncuMenu = new OyuncuMenusu { Name = "OyuncuMenusu" };
         AddChild(_oyuncuMenu);
         _oyuncuMenu.Bagla(p);
+        _oyuncuMenu.Satir("Özel mesaj", new Color(0.5f, 0.2f, 0.45f), _ => true, t => Ozel.Ac(t.DisplayName));
         _oyuncuMenu.Satir("Partiye davet", new Color(0.16f, 0.36f, 0.5f), t => CanInvite(t) && !Client.InDuel, t => Client.PartyInviteById(t.EntityId));
         _oyuncuMenu.Satir("Takas", new Color(0.5f, 0.38f, 0.12f), _ => !Client.InTrade && !Client.InDuel && !Client.InCastle, t => Client.TradeRequestById(t.EntityId));
         _oyuncuMenu.Satir("Klana davet", new Color(0.18f, 0.42f, 0.2f), t => CanClanInvite(t) && !Client.InDuel && !Client.InCastle, t => Client.ClanInviteById(t.EntityId));

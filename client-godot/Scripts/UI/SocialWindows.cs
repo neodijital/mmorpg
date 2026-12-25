@@ -1,6 +1,6 @@
 // Arkadaş listesi ve posta (sunucu: server/internal/game/social.go, mail.go; 0.85.0).
 //  - FriendInvitePanel : sana gelen arkadaşlık isteği (Kabul / Reddet), süre dolunca kapanır.
-//  - FriendsWindow     : arkadaşlar (çevrimiçi, seviye, sınıf, harita; satırdan fısıltı, parti, posta, çıkar,
+//  - FriendsWindow     : arkadaşlar (çevrimiçi, seviye, sınıf, harita; satırdan özel mesaj, parti, posta, çıkar,
 //                        engelle), bekleyen istekler ve engelleme listesi. Menü → Arkadaşlar.
 //  - MailWindow        : gelen kutusu (oku, eki al, sil, cevap yaz) ve posta yazma (kime, konu, mesaj, eşya, Gold).
 //                        Menü → Posta. Yeni posta gelince küçük bildirim çıkar, menüde rozet yanar.
@@ -29,7 +29,7 @@ public partial class FriendInvitePanel : DavetPaneli
 
 public partial class FriendsWindow : GameWindow
 {
-    /// Satırdaki "Fısılda" ve "Posta": HudScreen sohbeti / posta penceresini açar.
+    /// Satırdaki "Mesaj" ve "Posta": HudScreen özel mesaj / posta penceresini açar.
     public Action<string> OnWhisper, OnMail;
 
     LineEdit _name;
@@ -188,7 +188,7 @@ public partial class FriendsWindow : GameWindow
         long id = f.CharacterId;
         if (f.Online)
         {
-            Mini(h, "Fısılda", () => { Close(); OnWhisper?.Invoke(name); }, UiTheme.Button);
+            Mini(h, "Mesaj", () => { Close(); OnWhisper?.Invoke(name); }, UiTheme.Button);
             Mini(h, "Parti", () => Client.PartyInviteByName(name), new Color(0.16f, 0.36f, 0.5f));
         }
         Mini(h, "Posta", () => { Close(); OnMail?.Invoke(name); }, new Color(0.45f, 0.35f, 0.12f));

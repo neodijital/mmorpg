@@ -379,7 +379,7 @@ message CombatEvent {
 enum ChatChannel {
   CHAT_LOCAL = 0;   // yakındakiler
   CHAT_GLOBAL = 1;  // tüm sunucu
-  CHAT_WHISPER = 2; // tek kişiye
+  CHAT_WHISPER = 2; // özel mesaj: tek kişiye. Sohbette değil, kendi penceresinde görünür (istemci 0.262.0+)
   CHAT_SYSTEM = 3;  // sunucudan sadece sana (XP, eşya kazandın vb.)
   CHAT_ANNOUNCE = 4; // sunucudan herkese (nadir eşya duyurusu vb.)
   CHAT_TRADE = 5;    // Pazar kanalı: yalnız pazarın olduğu harita, alım-satım konuşmaları ve pazar duyuruları
@@ -393,7 +393,7 @@ enum ChatChannel {
 message ChatSend {
   ChatChannel channel = 1;
   string text = 2;
-  string target_name = 3; // sadece fısıltı için
+  string target_name = 3; // sadece özel mesaj için: kime
 }
 
 message ChatMessage {
@@ -404,6 +404,7 @@ message ChatMessage {
   string item_id = 5;   // metinde geçen eşya (istemci adını nadirliğinin renginde gösterir)
   KillInfo kill = 6;    // CHAT_KILL: kim kimi yendi (eski istemci text'i düz satır olarak yazar)
   string event_id = 7;  // CHAT_EVENT: duyurunun etkinliği (davet süresindeyse [Katıl] bağlantısı için)
+  string target_name = 10; // CHAT_WHISPER: mesajın gittiği oyuncu (gönderene dönen kopya hangi konuşmaya yazılacak). 0.262.0+
   bool official = 9;    // yazan yetkili (GM): sohbette işaretli görünür, taklidi olmaz
   bool news = 8;        // CHAT_SYSTEM: etkinlik haberi, sohbette görünür; false = bilgi satırı, sohbetin yanındaki kutuya. 0.145.0+
 }
@@ -1297,6 +1298,7 @@ message Kick {
 message ErrorResponse {
   ResultCode result = 1;
   string message = 2;
+  string whisper_to = 3; // doluysa bu ada yazılan özel mesaj gitmedi; istemci nedeni o konuşmada gösterir. 0.262.0+
 }
 
 // ---- Şikâyet ve destek (sunucu: internal/game/report.go) ----
