@@ -131,6 +131,13 @@ public partial class MonsterView : Node3D
         // Animasyonlu hazır modeller (Adım 3, CC0; Canavarlar/KAYNAKLAR.md). Boyları yaml'daki "boyut" ile çarpılır.
         ["gulyabani"] = new("gulyabani", 1f, "iki"),
         ["ocak_hortlagi"] = new("gulyabani", 1f, "iki", new Color(0.92f, 0.68f, 0.56f)),
+        // Unutulmuş Mahzen (süreli zindan): var olan modeller soğuk, solgun tonlarda; kral kendi modeliyle.
+        ["mahzen_zombisi"] = new("curuk_zombi", 0.95f, "iki", new Color(0.82f, 0.92f, 1.02f)),
+        ["mahzen_hortlagi"] = new("gulyabani", 1f, "iki", new Color(0.66f, 0.80f, 0.98f)),
+        ["mezar_orumcegi"] = new("dev_orumcek", 1.0f, "bocek", new Color(1.25f, 1.25f, 1.3f)),
+        ["mezar_cadisi"] = new("cadi", 1.0f, "iki", new Color(0.62f, 0.82f, 1.2f)),
+        ["mezar_sovalyesi"] = new("kor_sovalyesi", 1.0f, "iki", new Color(0.62f, 0.78f, 1.05f)),
+        ["mezar_krali"] = new("kor_sovalyesi", 1.0f, "iki", new Color(0.75f, 0.95f, 1.3f)),
         ["lanetli_ustabasi"] = new("ustabasi", 1f, "iki", Silah: "gurz_demir"),
         // Sinsi Tilki: Quaternius'un animasyonlu kurdu, küçük ve turuncuya boyalı (paketteki tilki animasyonsuz ve yan yatık).
         // Önü +Z'ye çevrilmiş .glb (tools/canavar-modelleri/kurt_glb.py); 0,6 m gerçek boydur, eski FBX'te kutu şişkin ölçülüyordu.

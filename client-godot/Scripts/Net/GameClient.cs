@@ -139,6 +139,7 @@ namespace Mmo.Net
         public bool InCastle => Castle != null && Castle.Active;
         public event Action<CastleState> OnCastleState;
         public event Action<CastleInfo> OnCastleInfo;
+        public event Action<DungeonInfo> OnDungeonInfo;
         public event Action<CastleResult> OnCastleResult;
         public CastleOwner CastleOwner { get; private set; }
         public event Action<CastleOwner> OnCastleOwner;
@@ -484,6 +485,9 @@ namespace Mmo.Net
             SendGame(new Envelope { ClaimQuestReq = new ClaimQuestRequest { QuestId = questId } });
 
         // ---- Klan Kale Savaşı ----
+        public void DungeonInfoReq() => SendGame(new Envelope { DungeonInfoReq = new DungeonInfoRequest() });
+        public void DungeonEnter() => SendGame(new Envelope { DungeonEnterReq = new DungeonEnterRequest() });
+        public void DungeonLeave() => SendGame(new Envelope { DungeonLeaveReq = new DungeonLeaveRequest() });
         public void CastleInfoReq() => SendGame(new Envelope { CastleInfoReq = new CastleInfoRequest() });
         public void CastleRegister() => SendGame(new Envelope { CastleRegisterReq = new CastleRegisterRequest() });
         public void CastleEnter() => SendGame(new Envelope { CastleEnterReq = new CastleEnterRequest() });
@@ -773,6 +777,7 @@ namespace Mmo.Net
                     Castle = env.CastleState.Active ? env.CastleState : null;
                     Raise(OnCastleState, Castle);
                     break;
+                case Envelope.PayloadOneofCase.DungeonInfo: Raise(OnDungeonInfo, env.DungeonInfo); break;
                 case Envelope.PayloadOneofCase.CastleInfo: Raise(OnCastleInfo, env.CastleInfo); break;
                 case Envelope.PayloadOneofCase.CastleResult: Raise(OnCastleResult, env.CastleResult); break;
                 case Envelope.PayloadOneofCase.CastleOwner:

@@ -73,6 +73,9 @@ type eventRun struct {
 	// kale (castle.go, castle_war.go)
 	castle    *castleWar
 	kaleHazir bool // açılış denetimi (setupCastle) yapıldı
+
+	// zindan (zindan.go): bu etkinlik saatli değildir, her grubun kendi eventRun'ı vardır
+	zindan *zindanRun
 }
 
 // setupEvents, etkinliklerin ilk saatlerini hesaplar. Ortam değişkeni ELVORAS_ETKINLIK_TEST=kod verilirse
@@ -280,6 +283,10 @@ func (w *World) startInvite(ev *eventRun, now time.Time) {
 
 // handleEventReply: davete Kabul / Reddet.
 func (w *World) handleEventReply(p *Player, req *pb.EventReply) {
+	if req.EventId == zindanEventID {
+		w.zindanDavetYaniti(p, req.Accept) // parti zindana çağrılıyor (zindan.go)
+		return
+	}
 	if !req.Accept {
 		return
 	}
@@ -324,13 +331,13 @@ func (w *World) enterEvent(p *Player, ev *eventRun, x, z float32) {
 	p.target = 0
 	p.openChest = 0
 	r := 6.0
-	if ev.cfg.Tur == "jungle" || ev.cfg.Tur == "kale" {
+	if ev.cfg.Tur == "jungle" || ev.cfg.Tur == "kale" || ev.zindan != nil {
 		r = 2
 	}
 	w.teleport(p, x+float32(w.rng.Float64()*2*r-r), z+float32(w.rng.Float64()*2*r-r))
 	p.stateDirty = true
 	ev.dirty = true
-	if ev.cfg.Tur == "jungle" || ev.cfg.Tur == "kale" {
+	if ev.cfg.Tur == "jungle" || ev.cfg.Tur == "kale" || ev.zindan != nil {
 		return // kendi mesajını yazar
 	}
 	w.sendNews(p, fmt.Sprintf("%s'na geldin. Etkinlik %s'de başlıyor; bitince geldiğin yere döneceksin.",
@@ -515,6 +522,9 @@ func (w *World) eventInfo(p *Player, ev *eventRun) string {
 	}
 	if ev.cfg.Tur == "kale" {
 		return "" // göstergesi ayrı (CastleState)
+	}
+	if ev.zindan != nil {
+		return w.zindanInfo(ev.zindan, time.Now())
 	}
 	if ev.cfg.Tur == "jungle" && ev.phase == evRunning {
 		return w.jungleInfo(p, ev)

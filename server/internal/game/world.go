@@ -296,6 +296,7 @@ type World struct {
 	chests      map[uint32]*Chest
 	bosses      []*bossState
 	timedEvents []*eventRun
+	zindanlar   []*zindanRun   // açık zindanlar (zindan.go)
 	junglePrio  map[int64]bool // karakter → geçen Jungle'da eşleşme bulamadı, bir sonrakinde öncelikli (jungle.go)
 	nextInst    int32          // son açılan örnek (instance) numarası
 	gates       []gate
@@ -965,6 +966,12 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 		w.handleClanDonate(p, m.ClanDonateReq)
 	case *pb.Envelope_ClanShopBuyReq:
 		w.handleClanShopBuy(p, m.ClanShopBuyReq)
+	case *pb.Envelope_DungeonInfoReq:
+		w.sendDungeonInfo(p)
+	case *pb.Envelope_DungeonEnterReq:
+		w.handleDungeonEnter(p)
+	case *pb.Envelope_DungeonLeaveReq:
+		w.handleDungeonLeave(p)
 	case *pb.Envelope_HireInfoReq:
 		w.sendHireInfo(p)
 	case *pb.Envelope_HireReq:
@@ -1005,7 +1012,7 @@ func (w *World) handleMove(p *Player, req *pb.MoveRequest) {
 	allowed := w.moveAllowed(p, now)
 	dx, dz := nx-p.X, nz-p.Z
 	dist := float32(math.Sqrt(float64(dx*dx + dz*dz)))
-	if dist > allowed || !w.sameMap(p.X, p.Z, nx, nz) || !w.canWalk(p, nx, nz) || !w.jungleAllows(p, nx, nz) || !w.duelAllows(p, nx, nz) || !w.castleAllows(p, nx, nz) {
+	if dist > allowed || !w.sameMap(p.X, p.Z, nx, nz) || !w.canWalk(p, nx, nz) || !w.jungleAllows(p, nx, nz) || !w.zindanAllows(p, nz) || !w.duelAllows(p, nx, nz) || !w.castleAllows(p, nx, nz) {
 		w.stats.Corrections.Add(1)
 		w.correct(p)
 		p.lastMove = now
@@ -1211,6 +1218,7 @@ func (w *World) doTick() {
 		w.updateChests(now)
 		w.updateBosses(now)
 		w.updateEvents(now)
+		w.updateZindan(now)
 		w.updateDuel(now)
 		w.updateParties(now)
 		w.updateTrades(now)

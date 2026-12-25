@@ -571,6 +571,14 @@ yaratiklar:
   kabile_sefi: "\"Tapınakta ne var?\" diye sordum. \"Uyuyan\" dedi. \"Kim?\" dedim. \"Sus\" dedi. Fısıldayarak dedi, dikkatimi çeken bu oldu."
   jungle_fat_warrior: "Göbeğine kaya çarptı, kaya özür diledi. Kabilenin en iyi savaşçısı ve en iyi aşçısı. İkisi arasında bağ olduğuna eminim."
 
+  # Unutulmuş Mahzen (süreli zindan)
+  mahzen_zombisi: "Mahzenin ilk bekçileriydi. Nöbet değişimi hiç gelmedi, onlar da yerinden ayrılmadı."
+  mahzen_hortlagi: "Karanlıkta görmez, ama nefesini duyar. Nefesini tutmak işe yarar, yaklaşık bir dakika."
+  mezar_orumcegi: "Ağını lahitlerin arasına kurar. Son yüz yılda bir tek sinek yakaladı, o da kaybolmuştu."
+  mezar_cadisi: "Ölüleri rahat bıraksa onlar da herkesi rahat bırakırdı. Bunu ona anlatan herkes şimdi mahzende çalışıyor."
+  mezar_sovalyesi: "Krala ölene kadar hizmet edeceğine yemin etmişti. Sözleşmeyi dikkatli okumamış."
+  mezar_krali: "Tahtından kalkmadı, çünkü boş kalırsa başkası oturur diye korkuyor. Üç yüz yıldır aynı korku, aynı taht."
+
 # Dünya bossları için tellalın sözleri; boss duyurusunun arkasına eklenir (en çok 90 harf).
 # geldi: ortaya çıkınca.  yenildi: kesilince (yenenlerin adından sonra).  gitti: kimse yenemeden süresi dolunca.
 duyurular:

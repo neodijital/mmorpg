@@ -99,5 +99,13 @@
     "gunes_yon": -38, "doygunluk": 0.92,
     "cimen": {"renk": "#67743f", "kuru": "#a89463", "siklik": 0.7, "boy": 0.95},
     "parcacik": [{"tur": "kivilcim", "pay": 0.35}, {"tur": "toz", "pay": 0.65}]
+  },
+  "12": {
+    "ad": "Unutulmuş Mahzen (zindan): karanlık, ateş ışığı",
+    "gok_renk": "#26304a", "gok_doygunluk": 0.5, "gok_guc": 0.10, "gok_pus": 1.0, "ufuk": "#07090f",
+    "ortam": "#6f7ea6", "ortam_alt": "#2a2f3e", "ortam_guc": 1.25, "ortam_gok": 0.0,
+    "sis": "#0b0e16", "sis_yogunluk": 0.012, "sis_gunes": 0.02,
+    "gunes": "#c3cfee", "gunes_guc": 2.2, "gunes_yukseklik": 66, "gunes_yon": -30,
+    "parcacik": [ { "tur": "kivilcim", "pay": 0.7 } ]
   }
 }

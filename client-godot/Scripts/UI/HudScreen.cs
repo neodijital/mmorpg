@@ -45,6 +45,7 @@ public partial class HudScreen : UiScreen
     public DuelBanner DuelBanner { get; private set; }
     public KalePanel KaleSerit { get; private set; }
     public KalePencere KaleWin { get; private set; }
+    public ZindanPencere ZindanWin { get; private set; }
     public KaleSonuc KaleBitti { get; private set; }
     bool _duelBar; // Düello maçında: skill barı turnuvanın ortak skill'leri (kaydedilmez)
     public SmithWindow Smith { get; private set; }
@@ -228,6 +229,8 @@ public partial class HudScreen : UiScreen
         Events.OnOpenDuel = () => { Events.Close(); DuelWin.Request(); };
         KaleWin = AddWindow(new KalePencere { Name = "KalePenceresi" });
         KaleBitti = AddWindow(new KaleSonuc { Name = "KaleSonucu" });
+        ZindanWin = AddWindow(new ZindanPencere { Name = "ZindanPenceresi" });
+        Events.OnOpenDungeon = () => { Events.Close(); ZindanWin.Request(); };
         Events.OnOpenCastle = () => { Events.Close(); KaleWin.Request(); };
         Pvp = AddWindow(new PvpWindow { Name = "PvP" });
         Trade = AddWindow(new TradeWindow { Name = "Takas" });

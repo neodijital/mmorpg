@@ -1,0 +1,135 @@
+# Süreli zindan: Unutulmuş Mahzen (Yavuz isteği 25.12.2026). Kod: server/internal/game/zindan.go.
+# Buradaki sayıların hepsi Claude önerisi 25.12.2026, iç testte ayarlanacak. Ölçüm: ZINDAN_SIM=1 go test ./internal/game -run TestZindanSim -v
+#
+# - 1–4 kişi, günün her saatinde Etkinlikler → Unutulmuş Mahzen'den girilir. Partiyle lider başlatır, üyelere davet gider;
+#   partisi olmayan tek başına ya da kiralık parti üyeleriyle girer (bot yalnız tek oyuncunun yanına gelir).
+# - Her grup haritanın ayrı bir örneğinde oynar. Odalar güneyden (küçük z) kuzeye sıralıdır; bir odanın yaratıkları kapısı
+#   açılınca doğar, hepsi ölünce sonraki kapı açılır. Son odadaki boss süre dolmadan kesilirse ödül verilir.
+# - Yaratıklar girenlerin ortalama seviyesine çıkar (en düşük min_seviye); canları grubun büyüklüğüyle artar.
+# - Ölen girişte dirilir ve devam eder, süre durmaz. "Dönüş" tuşu ya da çıkan oyuncu geldiği yere döner, ödül alamaz.
+acik: true
+ad: Unutulmuş Mahzen
+aciklama: "Eski kralların gömüldüğü mahzen uyanıyor. Odaları temizle, süre dolmadan tahtına dönen Mezar Kralı'nı yen."
+harita: mahzen
+min_seviye: 10
+en_fazla_kisi: 4
+sure_dk: 20         # ilk kapı açılınca başlar
+hizli_dk: 12        # boss bu kadar dakikada kesilirse ek ödül
+davet_sn: 30        # parti üyelerinin daveti kabul süresi
+hazirlik_sn: 6      # herkes gelince ilk kapıya kadar
+toplanma_sn: 30     # boss kesilince içeride kalınan süre (ganimet toplamak için)
+gunluk_odul: 3      # karakter başına günde ödüllü bitiriş (sonra da oynanır, kutu çıkmaz)
+odul: [gumus_kutu]
+hizli_odul: [bronz_kutu]
+# Her ek üye için yaratık ve boss canına eklenen pay (kiralık bot daha zayıf olduğu için payı küçük).
+kisi_can: 0.9
+bot_can: 0.35
+# Seviyeye göre yaratık canı ve saldırısı çarpanı (aradaki seviyeler oranlanır). Süre her seviyede benzer kalsın diye:
+# yaratık canı seviyeyle oyuncunun hasarından hızlı büyür. TestZindanSim ile ayarlandı (ZINDAN_SIM=1).
+seviye_pay:
+  - { seviye: 10, can: 1.8, saldiri: 0.9 }
+  - { seviye: 20, can: 1.25, saldiri: 0.8 }
+  - { seviye: 30, can: 1.0, saldiri: 0.72 }
+  - { seviye: 60, can: 0.5, saldiri: 0.6 }
+
+# Yerleşim: haritanın kendi koordinatı (m). Dikdörtgenler [en küçük x, en küçük z, en büyük x, en büyük z], 2 m'nin katı.
+# Oda ve koridorların dışı duvardır: yürünmez kutuları sunucu buradan kurar, istemci duvarları aynı tarifle çizer.
+giris: [128, 26]
+odalar:
+  - { ad: "Giriş Salonu", alan: [112, 16, 144, 40] }
+  - ad: "Kemik Geçidi"
+    alan: [106, 48, 150, 88]
+    canavarlar: ["mahzen_zombisi x11", "mahzen_hortlagi x5"]
+  - ad: "Lahit Salonu"
+    alan: [90, 96, 138, 140]
+    canavarlar: ["mahzen_hortlagi x6", "mezar_orumcegi x7", "mezar_cadisi x3"]
+  - ad: "Muhafız Galerisi"
+    alan: [110, 148, 158, 188]
+    canavarlar: ["mahzen_hortlagi x6", "mezar_cadisi x4", "mezar_sovalyesi x6"]
+  - ad: "Taht Odası"
+    alan: [98, 196, 158, 240]
+koridorlar:
+  - [124, 40, 132, 48]
+  - [124, 88, 132, 96]
+  - [124, 140, 132, 148]
+  - [124, 188, 132, 196]
+# Kapı: koridorun ortasındaki z ve genişliği. i. kapı i. ile i+1. oda arasındadır.
+kapilar:
+  - { x: 128, z: 44, en: 8 }
+  - { x: 128, z: 92, en: 8 }
+  - { x: 128, z: 144, en: 8 }
+  - { x: 128, z: 192, en: 8 }
+boss: mezar_krali
+boss_yeri: [128, 226]
+# Boss'un canı bu payın altına inince mezarlardan kalkanlar (her satır bir kez).
+cagri:
+  - { can: 0.66, canavarlar: ["mahzen_zombisi x4"] }
+  - { can: 0.33, canavarlar: ["mahzen_hortlagi x3", "mezar_cadisi x1"] }
+
+# Dekor. tur: istemcideki model (ZindanSahnesi.cs); yon derece (0: önü +z'ye bakar); boy metre; engel: yürünmez karenin yarı kenarı (0: yok).
+dekor:
+  # Giriş Salonu
+  - { tur: mangal, x: 115, z: 37, boy: 1.7, engel: 0.6 }
+  - { tur: mangal, x: 141, z: 37, boy: 1.7, engel: 0.6 }
+  - { tur: heykel, x: 121, z: 37.6, yon: 180, boy: 4.4, engel: 0.9 }
+  - { tur: heykel, x: 135, z: 37.6, yon: 180, boy: 4.4, engel: 0.9 }
+  - { tur: kemik, x: 114.5, z: 19, yon: 40, boy: 2.2 }
+  # Kemik Geçidi
+  - { tur: sutun, x: 117, z: 59, boy: 7.4, engel: 0.9 }
+  - { tur: sutun, x: 139, z: 59, boy: 7.4, engel: 0.9 }
+  - { tur: sutun, x: 117, z: 77, boy: 7.4, engel: 0.9 }
+  - { tur: sutun, x: 139, z: 77, boy: 7.4, engel: 0.9 }
+  - { tur: kemik, x: 109.5, z: 52, yon: 20, boy: 3.4, engel: 0.9 }
+  - { tur: kemik, x: 146.5, z: 66, yon: 200, boy: 3.8, engel: 0.9 }
+  - { tur: kemik, x: 109.5, z: 83, yon: 120, boy: 3.0, engel: 0.9 }
+  - { tur: kemik, x: 131, z: 70, yon: 75, boy: 1.8 }
+  - { tur: mangal, x: 121, z: 85.4, boy: 1.7, engel: 0.6 }
+  - { tur: mangal, x: 135, z: 85.4, boy: 1.7, engel: 0.6 }
+  - { tur: mangal, x: 121, z: 50.6, boy: 1.7, engel: 0.6 }
+  - { tur: mangal, x: 135, z: 50.6, boy: 1.7, engel: 0.6 }
+  # Lahit Salonu: iki sıra lahit
+  - { tur: lahit, x: 98, z: 106, yon: 90, boy: 3.4, engel: 1.2 }
+  - { tur: lahit, x: 98, z: 118, yon: 90, boy: 3.4, engel: 1.2 }
+  - { tur: lahit, x: 98, z: 130, yon: 90, boy: 3.4, engel: 1.2 }
+  - { tur: lahit, x: 114, z: 112, yon: 90, boy: 3.4, engel: 1.2 }
+  - { tur: lahit, x: 114, z: 126, yon: 90, boy: 3.4, engel: 1.2 }
+  - { tur: sutun, x: 106, z: 104, boy: 7.4, engel: 0.9 }
+  - { tur: sutun, x: 106, z: 132, boy: 7.4, engel: 0.9 }
+  - { tur: sutun, x: 122, z: 104, boy: 7.4, engel: 0.9 }
+  - { tur: sutun, x: 122, z: 132, boy: 7.4, engel: 0.9 }
+  - { tur: mangal, x: 92.6, z: 112, boy: 1.7, engel: 0.6 }
+  - { tur: mangal, x: 92.6, z: 124, boy: 1.7, engel: 0.6 }
+  - { tur: mangal, x: 135.4, z: 112, boy: 1.7, engel: 0.6 }
+  - { tur: mangal, x: 135.4, z: 124, boy: 1.7, engel: 0.6 }
+  - { tur: kemik, x: 93.5, z: 99.5, yon: 310, boy: 2.8 }
+  # Muhafız Galerisi: heykeller
+  - { tur: heykel, x: 113, z: 158, yon: 90, boy: 4.8, engel: 1.0 }
+  - { tur: heykel, x: 113, z: 168, yon: 90, boy: 4.8, engel: 1.0 }
+  - { tur: heykel, x: 113, z: 178, yon: 90, boy: 4.8, engel: 1.0 }
+  - { tur: heykel, x: 155, z: 158, yon: 270, boy: 4.8, engel: 1.0 }
+  - { tur: heykel, x: 155, z: 168, yon: 270, boy: 4.8, engel: 1.0 }
+  - { tur: heykel, x: 155, z: 178, yon: 270, boy: 4.8, engel: 1.0 }
+  - { tur: sutun, x: 123, z: 163, boy: 7.4, engel: 0.9 }
+  - { tur: sutun, x: 145, z: 163, boy: 7.4, engel: 0.9 }
+  - { tur: sutun, x: 123, z: 175, boy: 7.4, engel: 0.9 }
+  - { tur: sutun, x: 145, z: 175, boy: 7.4, engel: 0.9 }
+  - { tur: mangal, x: 113, z: 185, boy: 1.7, engel: 0.6 }
+  - { tur: mangal, x: 155, z: 185, boy: 1.7, engel: 0.6 }
+  - { tur: mangal, x: 113, z: 151, boy: 1.7, engel: 0.6 }
+  - { tur: mangal, x: 155, z: 151, boy: 1.7, engel: 0.6 }
+  # Taht Odası
+  - { tur: taht, x: 128, z: 236, yon: 180, boy: 5.2, engel: 1.8 }
+  - { tur: heykel, x: 118, z: 237, yon: 180, boy: 5.6, engel: 1.1 }
+  - { tur: heykel, x: 138, z: 237, yon: 180, boy: 5.6, engel: 1.1 }
+  - { tur: sutun, x: 106, z: 206, boy: 7.4, engel: 1.0 }
+  - { tur: sutun, x: 150, z: 206, boy: 7.4, engel: 1.0 }
+  - { tur: sutun, x: 106, z: 228, boy: 7.4, engel: 1.0 }
+  - { tur: sutun, x: 150, z: 228, boy: 7.4, engel: 1.0 }
+  - { tur: mangal, x: 122.5, z: 234, boy: 2.1, engel: 0.7 }
+  - { tur: mangal, x: 133.5, z: 234, boy: 2.1, engel: 0.7 }
+  - { tur: mangal, x: 101, z: 217, boy: 2.1, engel: 0.7 }
+  - { tur: mangal, x: 155, z: 217, boy: 2.1, engel: 0.7 }
+  - { tur: lahit, x: 102, z: 237, yon: 0, boy: 3.4, engel: 1.4 }
+  - { tur: lahit, x: 154, z: 237, yon: 0, boy: 3.4, engel: 1.4 }
+  - { tur: kemik, x: 101.5, z: 199.5, yon: 45, boy: 3.6, engel: 0.9 }
+  - { tur: kemik, x: 154.5, z: 199.5, yon: 160, boy: 3.6, engel: 0.9 }

@@ -1603,6 +1603,7 @@ type Data struct {
 
 	Binek   MountData // binekler.yaml (binek.go)
 	Duel    *Duel     // duello.yaml (duello.go)
+	Zindan  *Zindan   // zindan.yaml (zindan.go)
 	Wheel   *Wheel    // cark.yaml: Şans Çarkı (cark.go)
 	Costume Costumes  // kostumler.yaml: süreli kostüm seti (kostum.go)
 	Klan    Clan      // klanlar.yaml (klan.go)
@@ -2522,6 +2523,7 @@ func Load(dir string) (*Data, error) {
 		}
 	}
 	d.loadIsaretYapilari(hf.IsaretYapilari, bad)
+	d.loadZindan(bad) // araziden önce: mahzenin duvarları haritanın engellerine girer
 	if len(errs) == 0 {
 		d.buildTerrain(bad)
 	}
@@ -2783,6 +2785,9 @@ func (e *Event) Enabled() bool { return e.Acik == nil || *e.Acik }
 func (d *Data) IsEventMap(h *Harita) bool {
 	if h != nil && d.Duel != nil && d.Duel.Map == h {
 		return true // Düello Arenası (duello.yaml)
+	}
+	if h != nil && d.Zindan != nil && d.Zindan.Map == h {
+		return true // süreli zindan (zindan.yaml)
 	}
 	for _, e := range d.Events {
 		if e.Map == h {

@@ -50,6 +50,7 @@ public partial class RemoteEntity : Node3D
     GateView _gate;
     FlagView _flag;
     JungleGateView _jgate;
+    ZindanKapiView _zkapi;
     NpcView _npc;
     StallView _stall;
     HpBar _hp;
@@ -139,7 +140,7 @@ public partial class RemoteEntity : Node3D
     {
         _ekranDisi = !acik;
         var mod = acik ? ProcessModeEnum.Inherit : ProcessModeEnum.Disabled;
-        foreach (Node n in new Node[] { View, _monster, _npc, _chest, _gate, _flag, _jgate, _stall, _companion })
+        foreach (Node n in new Node[] { View, _monster, _npc, _chest, _gate, _flag, _jgate, _zkapi, _stall, _companion })
             if (n != null && IsInstanceValid(n)) n.ProcessMode = mod;
     }
 
@@ -235,6 +236,17 @@ public partial class RemoteEntity : Node3D
                 TopHeight = JungleGateView.Height + 0.6f;
                 Tag.Set(info.Name, new Color(0.55f, 1f, 0.5f));
                 Tag.SetTitle("Aşamanın yaratıklarını kes, kapı açılsın");
+                break;
+            case EntityKind.Npc when info.TypeId == ZindanKapiView.TypeId: // zindan: odaların arasındaki kapı
+                if (_zkapi == null)
+                {
+                    _zkapi = new ZindanKapiView { Name = "ZindanKapi" };
+                    _zkapi.Setup(info.Hp);
+                    AddChild(_zkapi);
+                }
+                TopHeight = ZindanKapiView.Boy - 1.2f;
+                Tag.Set(info.Name, new Color(0.65f, 0.85f, 1f));
+                Tag.SetTitle("Odanın yaratıklarını kes, kapı açılsın");
                 break;
             case EntityKind.Npc when info.TypeId == Kale.KapiTuru: // Kale Savaşı kapısı: kanatları KaleSahnesi çizer (uzaktan da)
                 TopHeight = 6.4f;
@@ -497,6 +509,7 @@ public partial class RemoteEntity : Node3D
     /// Görüşten çıktı ya da ölüp kalktı: yakındaki yaratık cesedi bir anda yok olmaz, yavaşça toprağa gömülür.
     public void Git()
     {
+        if (_zkapi != null && Yakin(60f)) { _zkapi.Ac(GetParent()); _zkapi = null; }
         if (!Dead || _monster == null || _ekranDisi || !Yakin(40f)) { QueueFree(); return; }
         SetSelected(false);
         Tag.Visible = false;

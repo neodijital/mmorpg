@@ -77,7 +77,7 @@ func (w *World) announceBoss(text, flavor string) {
 
 // bossDefeated, dünya bossunu yenenleri (ödülü paylaşanlar) bütün sunucuya duyurur.
 func (w *World) bossDefeated(m *Monster, by []*Player) {
-	if !m.def.Boss {
+	if !m.def.Boss || (m.event != nil && m.event.zindan != nil) { // zindanın boss'u her gün defalarca yenilir
 		return
 	}
 	names := make([]string, len(by))

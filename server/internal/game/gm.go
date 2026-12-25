@@ -75,6 +75,7 @@ const gmHelp = `GM komutları:
 /bot — PvP haritasında 60. seviye test botları (/bot yardim)
 /etkinlik jungle 20 — etkinliği (kodu: etkinlikler.yaml) 20 sn sonra başlatır; duyuru hemen gider
 /kale 30 — 30 sn sonra botlarla Kale Savaşı denemesi (/kale: ayrıntı)
+/zindan — zindandaysan açık odanın yaratıklarını öldürür (boss odasında boss'u)
 /klanxp 5000 — klanına XP ekler (eksi sayı düşürür); /klanpara 1000 — klan paranı ayarlar`
 
 // handleGMCommand, GM'in sohbet komutunu işler. Komut değilse ya da oyuncu GM değilse false döner.
@@ -99,6 +100,8 @@ func (w *World) handleGMCommand(p *Player, text string) bool {
 		w.gmStartEvent(p, args)
 	case "/kale":
 		w.gmCastle(p, args)
+	case "/zindan":
+		w.gmZindan(p)
 	case "/botsil":
 		w.handleBotCommand(p, []string{"sil"})
 	case "/temizle":

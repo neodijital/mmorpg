@@ -2201,3 +2201,127 @@ canavarlar:
       - { esya: jungle_tasi_silver, adet: 1 }
       - { esya: dev_can_iksiri, adet: 5 }
       - { esya: dev_mana_iksiri, adet: 3 }
+
+  # ---- Unutulmuş Mahzen (süreli zindan, zindan.yaml) ----
+  # Değerler Claude önerisi 25.12.2026, iç testte ayarlanacak. Seviye 10 tabandır: zindan bunları girenlerin seviyesine çıkarır.
+  - kod: mahzen_zombisi
+    ad: Mahzen Zombisi
+    seviye: 10
+    hp: 560
+    saldiri: 52
+    zirh: 20
+    xp: 190
+    gold: [95, 160]
+    saldirgan: true
+    gorus: 9
+    hiz: 3.2
+    saldiri_araligi: 2.4
+    menzil: 2.5
+    yeniden_dogma: 30
+    gorunum: insansi
+    renk: "#7a8088"
+    boyut: 1.0
+    dusenler:
+      - { esya: orta_can_iksiri, sans: 6 }
+
+  - kod: mahzen_hortlagi
+    ad: Mahzen Hortlağı
+    seviye: 10
+    hp: 560
+    saldiri: 58
+    zirh: 22
+    xp: 190
+    gold: [95, 160]
+    saldirgan: true
+    gorus: 11
+    hiz: 4.6
+    saldiri_araligi: 2.0
+    menzil: 2.5
+    yeniden_dogma: 30
+    gorunum: insansi
+    renk: "#5a6a78"
+    boyut: 1.15
+    dusenler:
+      - { esya: orta_can_iksiri, sans: 6 }
+
+  - kod: mezar_orumcegi
+    ad: Mezar Örümceği
+    seviye: 10
+    hp: 480
+    saldiri: 55
+    zirh: 20
+    xp: 190
+    gold: [95, 160]
+    saldirgan: true
+    gorus: 10
+    hiz: 5
+    saldiri_araligi: 1.8
+    menzil: 2.5
+    yeniden_dogma: 30
+    gorunum: orumcek
+    renk: "#8a8f98"
+    boyut: 0.9
+    dusenler:
+      - { esya: orta_mana_iksiri, sans: 6 }
+
+  - kod: mezar_cadisi
+    ad: Mezar Cadısı
+    seviye: 10
+    hp: 480
+    saldiri: 60
+    zirh: 18
+    xp: 210
+    gold: [105, 175]
+    saldirgan: true
+    gorus: 13
+    hiz: 4.2
+    saldiri_araligi: 2.4
+    menzil: 10
+    yeniden_dogma: 30
+    gorunum: insansi
+    renk: "#5a6aa0"
+    boyut: 1.0
+    dusenler:
+      - { esya: orta_mana_iksiri, sans: 8 }
+
+  - kod: mezar_sovalyesi  # elit
+    ad: Mezar Şövalyesi
+    seviye: 10
+    hp: 1500
+    saldiri: 78
+    zirh: 28
+    xp: 520
+    gold: [260, 430]
+    saldirgan: true
+    gorus: 11
+    hiz: 4.4
+    saldiri_araligi: 2.2
+    menzil: 2.5
+    yeniden_dogma: 30
+    gorunum: insansi
+    renk: "#4a5a78"
+    boyut: 1.25
+    dusenler:
+      - { esya: buyuk_can_iksiri, sans: 10 }
+
+  - kod: mezar_krali  # zindanın boss'u
+    ad: Mezar Kralı
+    seviye: 10
+    hp: 20000
+    saldiri: 165
+    zirh: 34
+    xp: 2600
+    gold: [1800, 2800]
+    saldirgan: true
+    gorus: 16
+    hiz: 4.6
+    saldiri_araligi: 2.4
+    menzil: 3.5
+    yeniden_dogma: 60
+    gorunum: insansi
+    renk: "#6a7aa8"
+    boyut: 2.2
+    boss: true
+    dusenler:
+      - { esya: buyuk_can_iksiri, sans: 60 }
+      - { esya: buyuk_mana_iksiri, sans: 40 }
