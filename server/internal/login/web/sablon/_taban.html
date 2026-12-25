@@ -8,7 +8,8 @@
 <meta property="og:description" content="{{.}}">{{end}}
 <meta property="og:title" content="{{or .Baslik "Elvoras Online: Güneş Mührü"}}">
 <meta property="og:type" content="website">
-{{with .Bilgi.Adres}}<meta property="og:image" content="{{.}}{{st "resim/paylasim.jpg"}}">{{end}}
+{{with .Bilgi.Adres}}<link rel="canonical" href="{{.}}{{$.Yol}}">
+<meta property="og:image" content="{{.}}{{st "resim/paylasim.jpg"}}">{{end}}
 <meta name="theme-color" content="#0f1322">
 <link rel="icon" href="{{st "simge.svg"}}" type="image/svg+xml">
 <link rel="stylesheet" href="{{st "site.css"}}">

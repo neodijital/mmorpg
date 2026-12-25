@@ -173,6 +173,46 @@ func TestSiteEsyalari(t *testing.T) {
 	}
 }
 
+// Alan adı sunucuya bağlanmadan kimse oraya gönderilmez; vekilden gelen ilk https ziyareti yönlendirmeyi açar.
+func TestAlanAdiBaglanincaAcilir(t *testing.T) {
+	cfg := config.Default()
+	cfg.Game.DataDir = "../../data"
+	h := NewServer(cfg, nil, nil, slog.New(slog.DiscardHandler)).webHandler()
+	iste := func(yol, uzak, xff, ssl string) *httptest.ResponseRecorder {
+		r := httptest.NewRequest("GET", yol, nil)
+		r.RemoteAddr = uzak
+		if xff != "" {
+			r.Header.Set("X-Forwarded-For", xff)
+		}
+		if ssl != "" {
+			r.Header.Set("X-ARR-SSL", ssl)
+		}
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		return w
+	}
+	const disari = "203.0.113.5:4000"
+	kapali := func(ne string) {
+		t.Helper()
+		if w := iste("/giris", disari, "", ""); w.Code != http.StatusForbidden || strings.Contains(w.Body.String(), "elvorasonline.com") {
+			t.Errorf("%s: /giris %d, adres bağlanmadan yönlendirmemeli", ne, w.Code)
+		}
+	}
+	kapali("başta")
+	iste("/kurallar", disari, "198.51.100.1", "x") // dışarıdan gelen başlığa inanılmaz
+	iste("/kurallar", "127.0.0.1:4000", "198.51.100.1:5512", "")
+	kapali("uydurma ve http ziyaretinden sonra")
+	if w := iste("/kurallar", "127.0.0.1:4000", "198.51.100.1:5512", "2048|256"); w.Code != 200 || !strings.Contains(w.Body.String(), `rel="canonical" href="https://elvorasonline.com/kurallar"`) {
+		t.Errorf("https ziyareti: %d", w.Code)
+	}
+	if w := iste("/giris", disari, "", ""); w.Code != http.StatusSeeOther || w.Header().Get("Location") != "https://elvorasonline.com/giris" {
+		t.Errorf("bağlandıktan sonra /giris: %d %s", w.Code, w.Header().Get("Location"))
+	}
+	if w := iste("/kurallar", disari, "", ""); w.Code != 200 {
+		t.Errorf("eski adres çalışmaya devam etmeli: %d", w.Code)
+	}
+}
+
 type webDeneme struct {
 	t    *testing.T
 	cl   *http.Client
