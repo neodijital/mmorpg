@@ -75,17 +75,19 @@ type siteEtkinlik struct {
 type siteBolum struct{ Baslik, Ozet string }
 
 type siteVeri struct {
-	Bilgi       siteBilgi
-	Siniflar    []siteSinif
-	Haritalar   []siteHarita
-	Savas       []siteHarita // PvP haritaları
-	Bosslar     []siteYaratik
-	Etkinlikler []siteEtkinlik
-	Bolumler    []siteBolum
-	Zindan      *siteZindan // kapalıysa nil: sayfa ve bağlantıları görünmez
-	Kutular     []siteKutu
-	EnSeviye    int32
-	Yaratik     int // yaratık çeşidi
+	Bilgi        siteBilgi
+	Siniflar     []siteSinif
+	Haritalar    []siteHarita
+	Savas        []siteHarita // PvP haritaları
+	Bosslar      []siteYaratik
+	Etkinlikler  []siteEtkinlik
+	Bolumler     []siteBolum
+	Zindan       *siteZindan // kapalıysa nil: sayfa ve bağlantıları görünmez
+	Kutular      []siteKutu
+	EsyaGruplari []siteEsyaGrubu
+	sinifNo      map[string]pb.CharacterClass
+	EnSeviye     int32
+	Yaratik      int // yaratık çeşidi
 }
 
 // sınıfların tanıtım cümleleri (kod → uzun yazı, rol, silah) ve resimleri.
@@ -133,7 +135,7 @@ func siteVerisi(dir string) (*siteVeri, error) {
 	if err != nil {
 		return nil, err
 	}
-	v := &siteVeri{EnSeviye: d.MaxLevel}
+	v := &siteVeri{EnSeviye: d.MaxLevel, EsyaGruplari: siteEsyalari(d), sinifNo: map[string]pb.CharacterClass{}}
 	b, err := os.ReadFile(filepath.Join(dir, "site.yaml"))
 	if err != nil {
 		return nil, err
@@ -148,6 +150,7 @@ func siteVerisi(dir string) (*siteVeri, error) {
 		if k == nil {
 			continue
 		}
+		v.sinifNo[k.Kod] = c
 		y := sinifYazi[k.Kod]
 		s := siteSinif{Kod: k.Kod, Ad: k.Ad, Aciklama: k.Aciklama, Uzun: y[0], Rol: y[1], Silah: y[2],
 			Insan: "s_insan_" + y[3], Elf: "s_elf_" + y[3]}
