@@ -89,13 +89,8 @@ func siteEsyasi(d *gamedata.Data, it *gamedata.Item) *siteEsya {
 		e.Derece = dereceAdlari[it.Derece]
 	}
 
-	if s := it.StatReqText(); s != "" { // silahta seviye takma şartı değildir
-		if it.Req.Value > 0 {
-			e.Gereken = append(e.Gereken, "Gereken "+s)
-		}
-		e.Gereken = append(e.Gereken, fmt.Sprintf("Eşya seviyesi %d", it.Seviye))
-	} else if it.Slot != pb.EquipSlot_EQUIP_NONE || it.Seviye > 1 {
-		e.Gereken = append(e.Gereken, fmt.Sprintf("Gereken seviye %d", max(it.Seviye, 1)))
+	if s := it.StatReqText(); s != "" { // seviye takma şartı değildir, gösterilmez
+		e.Gereken = append(e.Gereken, "Gereken "+s)
 	}
 	if len(it.Classes) > 0 {
 		var ad []string
@@ -133,7 +128,7 @@ func siteEsyasi(d *gamedata.Data, it *gamedata.Item) *siteEsya {
 			c.Piece.Can, c.Piece.Defans, ondalik(c.Piece.Atak*100)))
 	}
 	if it.SilahTuru == "yay" {
-		e.Ozellikler = append(e.Ozellikler, fmt.Sprintf("Menzil %s m, %s sn'de bir vuruş", ondalik(d.Genel.Yay.Menzil), ondalik(d.Genel.Yay.SaldiriAraligi)))
+		e.Ozellikler = append(e.Ozellikler, fmt.Sprintf("Menzil %s m", ondalik(d.Genel.Yay.Menzil)))
 	}
 
 	if s := d.SetOf[it.Kod]; s != nil {

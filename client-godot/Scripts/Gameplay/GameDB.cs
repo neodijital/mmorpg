@@ -405,7 +405,7 @@ public static class GameDB
         return (weapon ? WithPlus(it.Attack, plus) : it.Attack, weapon ? it.Armor : WithPlus(it.Armor, plus));
     }
 
-    /// Eşyanın bilgi kartı (BBCode): tür, nadirlik, gereken seviye/sınıf (karşılanmıyorsa kırmızı), saldırı, defans,
+    /// Eşyanın bilgi kartı (BBCode): tür, nadirlik, gereken stat/sınıf (karşılanmıyorsa kırmızı), saldırı, defans,
     /// ek özellikler, iksirin doldurduğu, açıklama. Dükkânda, çantada ve pazarda aynı kart görünür.
     public static string Describe(ItemDef it, int plus = 0)
     {
@@ -419,7 +419,7 @@ public static class GameDB
         sb.Append("[/color]\n");
         // Yay (Okçu yolu): uzaktan vurur; yay skill'leri yalnız yayla, hançer skill'leri yalnız hançerle.
         if (IsBow(it) && Data != null)
-            sb.Append($"[color={Dim}]Yay · {Data.BowRange:0} m menzil · {Data.BowAttackIntervalMs / 1000f:0.0} sn'de bir vuruş[/color]\n");
+            sb.Append($"[color={Dim}]Yay · {Data.BowRange:0} m menzil[/color]\n");
         // Özel silah: renk tonu ve nereden çıktığı (esyalar.yaml → kaynak).
         if (it.Source == "boss" || it.Source == "kutu" || it.Source == "cark" || it.Source == "zindan")
         {
@@ -428,18 +428,17 @@ public static class GameDB
         }
 
         var me = Me;
-        // Gerekenler. Silahta seviye şartı yok: karakterin kendi statı (eşya ve buff hariç) silahın stat şartını tutmalı.
-        if (!string.IsNullOrEmpty(it.ReqStat))
+        // Gerekenler. Hiçbir eşyada seviye şartı yok; silah ve zırhta karakterin kendi statı (eşya ve buff hariç) şartı tutmalı.
+        if (!string.IsNullOrEmpty(it.ReqStat) && it.ReqValue > 0)
         {
-            int own = OwnStat(it.ReqStat);
-            bool ok = own < 0 || own >= it.ReqValue;
-            sb.Append($"[color={(ok ? Dim : Bad)}]Gereken: {it.ReqValue} {StatName(it.ReqStat)}" + (ok ? "" : $" (sen {own})") + "[/color]\n");
-            sb.Append($"[color={Dim}]Eşya seviyesi: {it.Level}[/color]\n");
-        }
-        else if (it.Level > 1 || it.EquipSlot != EquipSlot.EquipNone)
-        {
-            bool ok = me.Level <= 0 || me.Level >= it.Level;
-            sb.Append($"[color={(ok ? Dim : Bad)}]Gereken seviye: {it.Level}" + (ok ? "" : $" (sen {me.Level})") + "[/color]\n");
+            string Sart(string stat, int gerek)
+            {
+                int own = OwnStat(stat);
+                bool ok = own < 0 || own >= gerek;
+                return $"[color={(ok ? Dim : Bad)}]Gereken: {gerek} {StatName(stat)}" + (ok ? "" : $" (sen {own})") + "[/color]\n";
+            }
+            sb.Append(Sart(it.ReqStat, it.ReqValue));
+            if (it.ReqVit > 0) sb.Append(Sart("day", it.ReqVit));
         }
         if (it.Classes.Count > 0)
         {
@@ -614,33 +613,38 @@ public static class GameDB
         }
     }
 
-    // ---- Silahın stat şartı (sunucu: gamedata.Item.MeetsStatReq) ----
+    // ---- Silah ve zırhın stat şartı (sunucu: gamedata.Item.MeetsStatReq) ----
 
     static readonly string[] ReqStatKeys = { "guc", "cev", "zeka", "day" }; // StatInfo sırası
 
     public static string StatName(string key) => key switch
     {
-        "guc" => "Güç", "cev" => "Çeviklik", "zeka" => "Zekâ", "day" => "Dayanıklılık", _ => key,
+        "guc" => "Güç", "cev" => "Çeviklik", "zeka" => "Zekâ", "day" => "Dayanıklılık", "zeka_guc" => "Zekâ ya da Güç", _ => key,
     };
 
     /// Karakterin kendi statı (başlangıç + seviye + dağıtılan puan; eşya ve buff hariç). Bilinmiyorsa (düello maçı,
     /// henüz gelmedi) -1.
     public static int OwnStat(string key)
     {
+        if (key == "zeka_guc") return System.Math.Max(OwnStat("zeka"), OwnStat("guc")); // Sağlıkçı zırhı: yüksek olan
         var me = NetworkManager.Instance?.Client?.Me;
         int i = System.Array.IndexOf(ReqStatKeys, key);
         if (me == null || i < 0 || i >= me.StatInfo.Count) return -1;
         return me.StatInfo[i].Base;
     }
 
-    /// Silahın stat şartı tutuyor mu (şart yoksa ya da stat bilinmiyorsa evet). Kırmızı göstermek içindir; asıl
+    /// Eşyanın stat şartı tutuyor mu (şart yoksa ya da stat bilinmiyorsa evet). Kırmızı göstermek içindir; asıl
     /// denetim sunucuda.
     public static bool MeetsStatReq(ItemDef it)
     {
         if (it == null || string.IsNullOrEmpty(it.ReqStat)) return true;
-        int own = OwnStat(it.ReqStat);
-        return own < 0 || own >= it.ReqValue;
+        int own = OwnStat(it.ReqStat), day = OwnStat("day");
+        return (own < 0 || own >= it.ReqValue) && (day < 0 || day >= it.ReqVit);
     }
+
+    /// "200 Güç ve 100 Dayanıklılık": eşyanın stat şartı.
+    public static string StatReqText(ItemDef it) =>
+        $"{it.ReqValue} {StatName(it.ReqStat)}" + (it.ReqVit > 0 ? $" ve {it.ReqVit} {StatName("day")}" : "");
 
     /// Takılı ve stat şartı tutan silah (saldırısı sayılan); yoksa null.
     public static ItemDef ActiveWeapon()

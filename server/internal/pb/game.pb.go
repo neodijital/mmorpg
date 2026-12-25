@@ -5433,11 +5433,13 @@ type ItemDef struct {
 	LightningResist int32 `protobuf:"varint,27,opt,name=lightning_resist,json=lightningResist,proto3" json:"lightning_resist,omitempty"`
 	SwordDefense    int32 `protobuf:"varint,28,opt,name=sword_defense,json=swordDefense,proto3" json:"sword_defense,omitempty"`
 	DaggerDefense   int32 `protobuf:"varint,29,opt,name=dagger_defense,json=daggerDefense,proto3" json:"dagger_defense,omitempty"`
-	// Silahın stat şartı (esyalar.yaml → stat_sarti; 0.72.0+): req_stat "guc", "cev", "zeka" ya da "day", req_value
-	// gereken değer. Karşılaştırılan karakterin kendi statıdır (PlayerState.stat_info[].base). Silahta level artık
-	// takma şartı değil, eşya seviyesidir.
+	// Silah ve zırhın stat şartı (esyalar.yaml → stat_sarti; 0.72.0+, zırhta 0.270.0+): req_stat "guc", "cev", "zeka", "day" ya da
+	// "zeka_guc" (Zekâ ile Güç'ten yüksek olanı; Sağlıkçı zırhı), req_value
+	// gereken değer. Karşılaştırılan karakterin kendi statıdır (PlayerState.stat_info[].base). level hiçbir eşyada
+	// takma şartı değildir, oyuncuya gösterilmez.
 	ReqStat  string `protobuf:"bytes,30,opt,name=req_stat,json=reqStat,proto3" json:"req_stat,omitempty"`
 	ReqValue int32  `protobuf:"varint,31,opt,name=req_value,json=reqValue,proto3" json:"req_value,omitempty"`
+	ReqVit   int32  `protobuf:"varint,37,opt,name=req_vit,json=reqVit,proto3" json:"req_vit,omitempty"` // zırhta ana statın yanında istenen Dayanıklılık (0.270.0+; 0: yok)
 	// Silah türü (0.75.0+): "yay" (Çevik'in Okçu yolu; menzil GameData.bow_range, vuruş aralığı
 	// GameData.bow_attack_interval_ms). Boşsa sınıfın olağan silahı (Çevik'te hançer).
 	WeaponKind string `protobuf:"bytes,32,opt,name=weapon_kind,json=weaponKind,proto3" json:"weapon_kind,omitempty"`
@@ -5695,6 +5697,13 @@ func (x *ItemDef) GetReqStat() string {
 func (x *ItemDef) GetReqValue() int32 {
 	if x != nil {
 		return x.ReqValue
+	}
+	return 0
+}
+
+func (x *ItemDef) GetReqVit() int32 {
+	if x != nil {
+		return x.ReqVit
 	}
 	return 0
 }
@@ -23208,7 +23217,7 @@ const file_game_proto_rawDesc = "" +
 	"\bskill_id\x18\x01 \x01(\tR\askillId\x12\x1f\n" +
 	"\vcooldown_ms\x18\x02 \x01(\x05R\n" +
 	"cooldownMs\x12\x14\n" +
-	"\x05combo\x18\x03 \x01(\bR\x05combo\"\xdd\a\n" +
+	"\x05combo\x18\x03 \x01(\bR\x05combo\"\xf6\a\n" +
 	"\aItemDef\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
@@ -23245,7 +23254,8 @@ const file_game_proto_rawDesc = "" +
 	"\rsword_defense\x18\x1c \x01(\x05R\fswordDefense\x12%\n" +
 	"\x0edagger_defense\x18\x1d \x01(\x05R\rdaggerDefense\x12\x19\n" +
 	"\breq_stat\x18\x1e \x01(\tR\areqStat\x12\x1b\n" +
-	"\treq_value\x18\x1f \x01(\x05R\breqValue\x12\x1f\n" +
+	"\treq_value\x18\x1f \x01(\x05R\breqValue\x12\x17\n" +
+	"\areq_vit\x18% \x01(\x05R\x06reqVit\x12\x1f\n" +
 	"\vweapon_kind\x18  \x01(\tR\n" +
 	"weaponKind\x12\x14\n" +
 	"\x05grade\x18! \x01(\tR\x05grade\x12\x14\n" +

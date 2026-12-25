@@ -99,7 +99,7 @@ func ganimetler(d *gamedata.Data, zindan string, kodlar []string) []siteGanimet 
 	var out []siteGanimet
 	for _, kod := range kodlar {
 		it := d.Items[kod]
-		g := siteGanimet{Ad: it.Ad, Tur: takiAdlari[it.Tur], Sart: fmt.Sprintf("%d. seviye", it.Seviye)}
+		g := siteGanimet{Ad: it.Ad, Tur: takiAdlari[it.Tur], Sart: "Şart yok"}
 		if it.IsWeapon() && len(it.Classes) > 0 {
 			s := d.Classes[it.Classes[0]]
 			g.Tur, g.Sinif, g.Sart = sinifYazi[s.Kod][2], s.Ad, it.StatReqText()
@@ -150,8 +150,7 @@ func siteKutulari(d *gamedata.Data) []siteKutu {
 		if r := "e_" + kod; resimVar(r) {
 			k.Resim = r
 		}
-		var silah []string
-		silahYeri := 0
+		silah := false
 		for _, z := range b.Icerik {
 			ilk := d.Items[z.Items[0].Item]
 			switch {
@@ -160,14 +159,11 @@ func siteKutulari(d *gamedata.Data) []siteKutu {
 			case ilk.Derece != "":
 				k.Icerik = append(k.Icerik, dereceAdlari[ilk.Derece]+" set parçası")
 			case ilk.IsWeapon():
-				if silah = append(silah, fmt.Sprint(ilk.Seviye)); len(silah) == 1 {
-					silahYeri = len(k.Icerik)
-					k.Icerik = append(k.Icerik, "")
+				if !silah {
+					silah = true
+					k.Icerik = append(k.Icerik, "Unique silah")
 				}
 			}
-		}
-		if len(silah) > 0 {
-			k.Icerik[silahYeri] = strings.Join(silah, " ya da ") + ". seviye unique silah"
 		}
 		out = append(out, k)
 	}

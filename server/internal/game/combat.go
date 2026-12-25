@@ -77,8 +77,8 @@ func computeDerived(d *gamedata.Data, class pb.CharacterClass, level int32, allo
 	scale := cl.AnaOzellik
 	for slot := 1; slot < len(inv.Equip); slot++ {
 		if it := d.Items[inv.Equip[slot]]; it != nil {
-			if it.IsWeapon() && !mods.gm && !it.MeetsStatReq(own) {
-				// Kendi statı şartın altına inmiş (puan sıfırlama vb.): silah elde kalır, saldırısı sayılmaz.
+			if !mods.gm && !it.MeetsStatReq(own) {
+				// Kendi statı şartın altına inmiş (puan sıfırlama vb.): takılı kalır, saldırısı ve zırhı sayılmaz.
 				st = st.Add(it.Bonus())
 				worn = append(worn, it.Kod) // set parçası olarak yine sayılır
 				continue

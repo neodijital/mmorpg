@@ -679,11 +679,13 @@ message ItemDef {
   int32 lightning_resist = 27;
   int32 sword_defense = 28;
   int32 dagger_defense = 29;
-  // Silahın stat şartı (esyalar.yaml → stat_sarti; 0.72.0+): req_stat "guc", "cev", "zeka" ya da "day", req_value
-  // gereken değer. Karşılaştırılan karakterin kendi statıdır (PlayerState.stat_info[].base). Silahta level artık
-  // takma şartı değil, eşya seviyesidir.
+  // Silah ve zırhın stat şartı (esyalar.yaml → stat_sarti; 0.72.0+, zırhta 0.270.0+): req_stat "guc", "cev", "zeka", "day" ya da
+  // "zeka_guc" (Zekâ ile Güç'ten yüksek olanı; Sağlıkçı zırhı), req_value
+  // gereken değer. Karşılaştırılan karakterin kendi statıdır (PlayerState.stat_info[].base). level hiçbir eşyada
+  // takma şartı değildir, oyuncuya gösterilmez.
   string req_stat = 30;
   int32 req_value = 31;
+  int32 req_vit = 37;      // zırhta ana statın yanında istenen Dayanıklılık (0.270.0+; 0: yok)
   // Silah türü (0.75.0+): "yay" (Çevik'in Okçu yolu; menzil GameData.bow_range, vuruş aralığı
   // GameData.bow_attack_interval_ms). Boşsa sınıfın olağan silahı (Çevik'te hançer).
   string weapon_kind = 32;
