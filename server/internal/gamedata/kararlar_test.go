@@ -37,11 +37,16 @@ func TestKarar_Yukseltme(t *testing.T) {
 	}
 }
 
-// 1 ve 4: Çevik saldırı aralığı 1,3 sn; Hızlı Bıçak 1,35×, Zehirli Hançer 2,0×, Gölge Vuruşu 2,5×.
+// Normal vuruş (R) bütün sınıflarda ve yayda 2 sn'de bir (Yavuz 25.12.2026; Çevik önce 1,3 sn); Hızlı Bıçak 1,35×, Zehirli Hançer 2,0×, Gölge Vuruşu 2,5×.
 func TestKarar_CevikDengesi(t *testing.T) {
 	d := loadRepo(t)
-	if got := d.Classes[pb.CharacterClass_CLASS_ROGUE].SaldiriAraligi; got != 1.3 {
-		t.Errorf("Çevik saldırı aralığı %v, belge 1.3", got)
+	for _, c := range d.Classes {
+		if c.SaldiriAraligi != 2 {
+			t.Errorf("%s normal vuruş aralığı %v, belge 2", c.Ad, c.SaldiriAraligi)
+		}
+	}
+	if got := d.Genel.Yay.SaldiriAraligi; got != 2 {
+		t.Errorf("yay normal vuruş aralığı %v, belge 2", got)
 	}
 	for kod, want := range map[string]float64{"hizli_bicak": 1.35, "zehirli_hancer": 2.0, "golge_vurusu": 2.5} {
 		if got := d.Skills[kod].Carpan; got != want {

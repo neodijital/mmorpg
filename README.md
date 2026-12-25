@@ -207,7 +207,7 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   özel boss silahları ortak kademe havuzunda, bütün bosslar 60/30/10. Elit (5 kat Gold, %3 nadir, %10 kademe, %5 parşömen,
   %30 iksir) ve bölge bekçisi (20 kat Gold, kesin nadir + parşömen, %25 sonraki kademe, %2 Yüce) drop'u; bekçi günde 3 kez,
   8 saatlik dilimlerde rastgele anda çıkar (`genel.yaml → bekci`). Grup üyeleri arası seviye farkı en fazla 20. Çevik saldırı
-  aralığı 1,3 sn ve yeni çarpanlar. **Büyü hasarı**: alev/buz/yıldırım skill'leri %20 fazla vurur, zırh yerine takılardan gelen
+  aralığı 1,3 sn (0.265.0'dan beri bütün sınıflarda normal vuruş 2 sn'de bir, Yavuz 25.12.2026) ve yeni çarpanlar. **Büyü hasarı**: alev/buz/yıldırım skill'leri %20 fazla vurur, zırh yerine takılardan gelen
   dirence bakar (yüzük alev, küpe buz, kolye yıldırım; kemer Kılıç/Hançer Savunması). **Yeni skill'ler**: her sınıfa 15-55.
   seviyelerde 6-7 skill ve süreli etki sistemi (sersemletme, dondurma, kafes, körlük, yavaşlatma, görünmezlik, kalkanlar,
   güçlendirme/zayıflatma, atılma, ışınlanma, diriltme, Kutsal Alan; `server/internal/game/effects.go`, `skills.go`).
