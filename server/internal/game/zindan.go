@@ -463,6 +463,9 @@ func (w *World) zindanGanimet(p *Player) []*gamedata.Item {
 	if w.rng.Float64()*100 < g.TakiSans {
 		out = append(out, w.data.Items[k.Takilar[w.rng.IntN(len(k.Takilar))]])
 	}
+	if w.rng.Float64()*100 < g.KolyeSans {
+		out = append(out, w.data.Items[k.Kolye])
+	}
 	return out
 }
 
@@ -634,7 +637,7 @@ func (w *World) dungeonDefMsg() *pb.DungeonDef {
 	d := &pb.DungeonDef{MapId: c.Map.ID, Name: c.Ad, Description: strings.TrimSpace(c.Aciklama), MinLevel: c.MinSeviye,
 		MaxPlayers: int32(c.EnFazlaKisi), Minutes: int32(c.SureDk), FastMinutes: int32(c.HizliDk),
 		DailyRewards: int32(c.GunlukOdul), RewardItems: odul(c.Items), FastRewardItems: odul(c.FastItems), BossName: c.BossDef.Ad,
-		WeaponChance: float32(c.Ganimet.SilahSans), AccessoryChance: float32(c.Ganimet.TakiSans)}
+		WeaponChance: float32(c.Ganimet.SilahSans), AccessoryChance: float32(c.Ganimet.TakiSans), NecklaceChance: float32(c.Ganimet.KolyeSans)}
 	for _, o := range c.Odalar {
 		d.Rooms = append(d.Rooms, alan(o.Ad, o.Alan))
 	}

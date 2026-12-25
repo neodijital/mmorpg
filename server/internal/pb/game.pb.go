@@ -6409,6 +6409,7 @@ type DungeonDef struct {
 	BossName        string                 `protobuf:"bytes,14,opt,name=boss_name,json=bossName,proto3" json:"boss_name,omitempty"`
 	WeaponChance    float32                `protobuf:"fixed32,15,opt,name=weapon_chance,json=weaponChance,proto3" json:"weapon_chance,omitempty"` // yalnız burada çıkan silahın ve takının şansı (yüzde, ödüllü bitirişte; 0.267.0+)
 	AccessoryChance float32                `protobuf:"fixed32,16,opt,name=accessory_chance,json=accessoryChance,proto3" json:"accessory_chance,omitempty"`
+	NecklaceChance  float32                `protobuf:"fixed32,17,opt,name=necklace_chance,json=necklaceChance,proto3" json:"necklace_chance,omitempty"` // çok nadir koruma kolyesi (0.268.0+)
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -6551,6 +6552,13 @@ func (x *DungeonDef) GetWeaponChance() float32 {
 func (x *DungeonDef) GetAccessoryChance() float32 {
 	if x != nil {
 		return x.AccessoryChance
+	}
+	return 0
+}
+
+func (x *DungeonDef) GetNecklaceChance() float32 {
+	if x != nil {
+		return x.NecklaceChance
 	}
 	return 0
 }
@@ -23326,7 +23334,7 @@ const file_game_proto_rawDesc = "" +
 	"\x06castle\x18E \x01(\v2\x11.mmo.CastleLayoutR\x06castle\x12 \n" +
 	"\x05story\x18F \x01(\v2\n" +
 	".mmo.StoryR\x05story\x12)\n" +
-	"\adungeon\x18G \x01(\v2\x0f.mmo.DungeonDefR\adungeon\"\xb5\x04\n" +
+	"\adungeon\x18G \x01(\v2\x0f.mmo.DungeonDefR\adungeon\"\xde\x04\n" +
 	"\n" +
 	"DungeonDef\x12\x15\n" +
 	"\x06map_id\x18\x01 \x01(\x05R\x05mapId\x12\x12\n" +
@@ -23346,7 +23354,8 @@ const file_game_proto_rawDesc = "" +
 	"\x11fast_reward_items\x18\r \x03(\tR\x0ffastRewardItems\x12\x1b\n" +
 	"\tboss_name\x18\x0e \x01(\tR\bbossName\x12#\n" +
 	"\rweapon_chance\x18\x0f \x01(\x02R\fweaponChance\x12)\n" +
-	"\x10accessory_chance\x18\x10 \x01(\x02R\x0faccessoryChance\"u\n" +
+	"\x10accessory_chance\x18\x10 \x01(\x02R\x0faccessoryChance\x12'\n" +
+	"\x0fnecklace_chance\x18\x11 \x01(\x02R\x0enecklaceChance\"u\n" +
 	"\vDungeonArea\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x13\n" +
 	"\x05min_x\x18\x02 \x01(\x02R\x04minX\x12\x13\n" +

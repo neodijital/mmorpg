@@ -7,12 +7,15 @@ import (
 	"mmo/internal/gamedata"
 )
 
-// Zindan eşyalarının özel bonusları (gamedata/ozel_bonus.go). Yalnız yaratıklara karşı işler; PvP'de ve düelloda yok.
+// Zindan eşyalarının özel bonusları (gamedata/ozel_bonus.go). Koruma her hasara karşı işler; öbürleri PvP'de ve düelloda yok.
 
 func zindanYaratigi(m *Monster) bool { return m.event != nil && m.event.zindan != nil }
 
-// ozelHasar: p'nin f'ye vereceği hasar, özel bonuslarıyla.
+// ozelHasar: p'nin f'ye vereceği hasar; yaratığa karşı p'nin özel bonuslarıyla, oyuncuya karşı onun korumasıyla.
 func (p *Player) ozelHasar(f foe, amount int32) int32 {
+	if f.p != nil {
+		return f.p.ozelKoruma(amount)
+	}
 	if f.m == nil || amount <= 0 {
 		return amount
 	}
@@ -34,10 +37,10 @@ func (p *Player) ozelHasar(f foe, amount int32) int32 {
 	return int32(math.Round(float64(amount) * (1 + ek/100)))
 }
 
-// ozelKoruma: zindan yaratığının p'ye verdiği hasar, azaltılmış.
-func (p *Player) ozelKoruma(m *Monster, amount int32) int32 {
-	k := p.dv.Ozel.MahzenKoruma
-	if k == 0 || amount <= 0 || !zindanYaratigi(m) {
+// ozelKoruma: p'ye gelen hasar, Koruma kadar azaltılmış.
+func (p *Player) ozelKoruma(amount int32) int32 {
+	k := p.dv.Ozel.Koruma
+	if k == 0 || amount <= 0 {
 		return amount
 	}
 	return max(1, int32(math.Round(float64(amount)*(1-min(k, 50)/100))))
