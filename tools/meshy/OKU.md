@@ -687,6 +687,11 @@ yeniden boyar. Girdi, boyanmamış eski dosyadır (git geçmişinde 0.208.0); bo
 `python kart_ciz.py <ağaç.blend> client-godot/Doga/Bitki/Kart_Cam.png nesne:açı:yükseklik ×4`: 3B ağacın dört görünüşünü yan yana
 dizen saydam atlas. Örgüsü (`Kart_Cam.obj`) ağacın siluetine göre daralan 8 üçgendir: boş piksel az boyansın.
 
+### Ağaç kartını kırpma (`kart_kirp.py`, 0.263.0)
+
+`python kart_kirp.py`: Meshy_Koru ve Meshy_Hus kartlarının dörtgenini ağacın dış çizgisine kırpar (10 üçgen; Koru'da alanın %49'u, Huş'ta
+%78'i kalır). Doku değişirse yeniden çalıştır; _a, _b ve _c aynı çizgiyi kullanır, oyunda tek çizimdirler.
+
 ### Yere oturtma (`yere_oturt.py`, 0.230.0)
 
 Tek bir kökün ucu en alçak nokta olunca ağacın kalan kökleri havada duruyordu. `python yere_oturt.py <model.obj> <pay>` bütün köşeleri pay kadar

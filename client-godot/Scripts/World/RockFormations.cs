@@ -7,7 +7,7 @@
 //     küçük "taş bahçeleri" (birkaç kaya + bir dikili taş).
 // Büyük parçalar çoğunlukla yürünemeyen yerlere (uçurum dibi, yamaç eteği) konur; dik yamacın ortasına konmaz.
 // Oyun kuralı değişmez (yürünebilirlik sunucunun arazisinden gelir). Her açılışta aynı yerlere (sabit tohum).
-// Çizim Nature.cs ile aynı: bir model + 256 m'lik bir parça = tek MultiMesh.
+// Çizim Nature.cs ile aynı: bir model + bir parça (Hucre) = tek MultiMesh.
 
 using System.Collections.Generic;
 using Godot;
@@ -24,6 +24,10 @@ public static class RockFormations
     /// Kaya oluşumları yalnız Kızıl Kanyon'da (aynı temayı kullanan Er Meydanı gibi etkinlik haritalarında değil).
     public const int CanyonMapId = 4;
 
+    /// Parçanın kenarı (m). Parça tek çizimdir: ya hepsi çizilir ya hiçbiri, ayrıntısı da en yakın köşesine göre seçilir.
+    /// 256 m iken arkadaki ve uzaktaki kayalar da en ayrıntılı halleriyle çiziliyordu.
+    const float Hucre = 96f;
+
     public static void Build(Node3D parent, int mapId, Nature.Theme th, Rect2 area, ulong seed, TerrainMap terrain,
         System.Func<Vector2, bool> keepOut)
     {
@@ -32,7 +36,7 @@ public static class RockFormations
         float ox = terrain.OffX;
         // Kanyonun tabanı: dağların tepesindeki düzlükler "yürünen yer" sayılıp oraya sütun konmasın diye.
         float floorY = terrain.SurfaceLocal(area.Size.X * 0.5f, area.Position.Y + area.Size.Y * 0.5f);
-        int cols = Mathf.CeilToInt(area.Size.X / Nature.CellSize), rows = Mathf.CeilToInt(area.Size.Y / Nature.CellSize);
+        int cols = Mathf.CeilToInt(area.Size.X / Hucre), rows = Mathf.CeilToInt(area.Size.Y / Hucre);
         var buckets = new Dictionary<(string, int), List<(Transform3D, Color)>>();
         var placedBig = new List<Vector3>(); // (x, z, yarıçap): büyük parçalar iç içe geçmesin
         int nBig = 0, nSmall = 0;
@@ -65,8 +69,8 @@ public static class RockFormations
         {
             var basis = new Basis(Vector3.Up, yaw).Scaled(stretch.HasValue ? stretch.Value * s : new Vector3(s, s, s));
             if (tilt.HasValue) basis = tilt.Value * basis;
-            int cell = Mathf.Clamp((int)((p.X - area.Position.X) / Nature.CellSize), 0, cols - 1)
-                       + Mathf.Clamp((int)((p.Y - area.Position.Y) / Nature.CellSize), 0, rows - 1) * cols;
+            int cell = Mathf.Clamp((int)((p.X - area.Position.X) / Hucre), 0, cols - 1)
+                       + Mathf.Clamp((int)((p.Y - area.Position.Y) / Hucre), 0, rows - 1) * cols;
             float v = rnd.RandfRange(0.86f, 1.10f);
             var tint = new Color(v * rnd.RandfRange(0.97f, 1.05f), v, v * rnd.RandfRange(0.93f, 1.01f));
             if (!buckets.TryGetValue((model, cell), out var list)) buckets[(model, cell)] = list = new List<(Transform3D, Color)>();
