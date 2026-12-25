@@ -25,6 +25,9 @@ public partial class HudScreen : UiScreen
 {
     public ChatPanel Chat { get; private set; }
     public CombatLog CombatLog { get; private set; }
+    /// Özel mesaj penceresi; bir oyuncuya yazmak için Ozel.Ac(ad).
+    public OzelMesaj Ozel { get; private set; }
+    OzelMesajHaberi _ozelHaber;
     public VirtualJoystick Joystick { get; private set; }
     public ItemPopup Popup { get; private set; }
     public InventoryWindow Inventory { get; private set; }
@@ -81,7 +84,6 @@ public partial class HudScreen : UiScreen
     UiBar _targetHp;
     KontrolSatiri _targetCc, _myCc;
     BuffSatiri _myBuffs;
-    Button _partyInviteBtn, _tradeBtn, _clanInviteBtn, _friendBtn;
     Control _death;
     Label _deathText;
     Button _dirilBtn;
@@ -138,7 +140,7 @@ public partial class HudScreen : UiScreen
         // Oyuncunun yerini ve boyunu değiştirebildiği bölümler (Ayarlar → Ekran düzeni, EkranDuzeni.cs).
         _gOyuncu = Grup("oyuncu", "Karakter ve görev", 0, 0, () => new Rect2(20, 16, InfoW, InfoH + 10 + 106));
         _gSohbet = Grup("sohbet", "Sohbet", 0, 1, () => new Rect2(20, Size.Y - ChatBottom - ChatH, ChatW, ChatH));
-        _gKayit = Grup("kayit", "Dövüş kaydı", 0, 1, () => new Rect2(20 + ChatW + 10, Size.Y - ChatBottom - ChatH + 76, CombatLog.OffsetRight - CombatLog.OffsetLeft, ChatH - 76));
+        _gKayit = Grup("kayit", "Dövüş kaydı", 0, 1, () => new Rect2(20 + ChatW + 10, Size.Y - ChatBottom - ChatH, CombatLog.OffsetRight - CombatLog.OffsetLeft, ChatH));
 
         BuildInfo();
 
@@ -150,6 +152,11 @@ public partial class HudScreen : UiScreen
         _gKayit.AddChild(CombatLog);
         UiKit.Corner(CombatLog, 0f, 1f, new Vector2(20 + ChatW + 10, ChatBottom), new Vector2(LogW, ChatH - 76));
         Chat.InfoSink = CombatLog.AddInfo;
+        // Dövüş kaydının üstündeki boşluk: pencere kapalıyken gelen özel mesajın haberi.
+        _ozelHaber = new OzelMesajHaberi { Name = "OzelMesajHaberi" };
+        _gKayit.AddChild(_ozelHaber);
+        UiKit.Corner(_ozelHaber, 0f, 1f, new Vector2(20 + ChatW + 10, ChatBottom + ChatH - OzelMesajHaberi.Boy), new Vector2(LogW, OzelMesajHaberi.Boy));
+        _ozelHaber.Pressed += () => Ozel.Ac(Ozel.SonOkunmamis.ad, yaz: false);
         // Joystick'in duruş yeri sohbetin üstüne çıksın (parmak nereye değerse orada belirir).
         Joystick.RestBottom = ChatBottom + ChatH + 40;
 
@@ -227,7 +234,7 @@ public partial class HudScreen : UiScreen
         Friends = AddWindow(new FriendsWindow { Name = "Arkadaslar" });
         MailWin = AddWindow(new MailWindow { Name = "Posta" });
         Talepler = AddWindow(new TalepWindow { Name = "Talepler" });
-        Friends.OnWhisper = n => Chat.StartWhisper(n);
+        Friends.OnWhisper = n => Ozel.Ac(n);
         Friends.OnMail = n => { CloseWindows(); MailWin.ComposeTo(n); };
         Chest = new ChestWindow { Name = "Sandik" };
         AddChild(Chest);
@@ -308,6 +315,18 @@ public partial class HudScreen : UiScreen
         AddChild(_worldMap);
         _miniMap.OnOpen = ToggleWorldMap;
 
+        // Özel mesaj: _windows'a girmez, başka pencere açılınca kapanmaz ve oyunu karartmaz.
+        Ozel = new OzelMesaj { Name = "OzelMesaj" };
+        AddChild(Ozel);
+        Ozel.Degisti = OzelMesajDegisti;
+        Chat.OnOzelMesaj = (ad, yazi) =>
+        {
+            if (ad == "") ad = Ozel.SonYazan;
+            if (ad == "") Ui.Toast("Henüz sana özel mesaj yazan olmadı");
+            else if (yazi == "") Ozel.Ac(ad);
+            else Ozel.Gonder(ad, yazi);
+        };
+
         // Tam ekran menü en üstte dursun.
         _gameMenu = UiKit.Fill(new HudMenu { Name = "Menu" });
         AddChild(_gameMenu);
@@ -334,6 +353,7 @@ public partial class HudScreen : UiScreen
         _gameMenu.OnParty = () => Toggle(Party);
         _gameMenu.OnMounts = () => Toggle(Mounts);
         _gameMenu.OnFriends = () => { CloseWindows(); Friends.Request(); };
+        _gameMenu.OnMessages = () => { CloseWindows(); Ozel.AcListe(); };
         _gameMenu.OnMail = () => { CloseWindows(); MailWin.Request(); };
         Mounts.OnPlaceInBar = OpenActionEditor;
         Client.OnMountState += _ => ApplySlots();
@@ -353,8 +373,10 @@ public partial class HudScreen : UiScreen
         _settings.OnTalepler = () => { _settings.Close(); Talepler.Request(); };
         _gameMenu.OnPhoto = () => { CloseWindows(); FotoModu.Instance?.Ac(); };
 
-        _touch.Blockers.AddRange(new Control[] { _playerPanel, Chat, _topRight, _miniMap, _questTracker, _worldMap, _gameMenu, _death, Popup, _barEditor, _editBar, _targetBtn, _modeSwitch, _settings, _duzen, PartyInvite, _partyInviteBtn, TradeInvite, _tradeBtn, ClanInvite, _clanInviteBtn, FriendInvite, _friendBtn, _reportBtn });
+        _touch.Blockers.AddRange(new Control[] { _playerPanel, Chat, _topRight, _miniMap, _questTracker, _worldMap, _gameMenu, _death, Popup, _barEditor, _editBar, _targetBtn, _modeSwitch, _settings, _duzen, PartyInvite, TradeInvite, ClanInvite, FriendInvite, _hedefDugme, _oyuncuMenu });
         _touch.Blockers.Add(PartyFrame);
+        _touch.Blockers.Add(Ozel);
+        _touch.Blockers.Add(_ozelHaber);
         foreach (var w in _windows) _touch.Blockers.Add(w);
         _touch.HitBlockers.Add(EventJoin.HitTest);
         _touch.Blockers.Add(Chest);
@@ -433,9 +455,9 @@ public partial class HudScreen : UiScreen
     void KayitGenisligi()
     {
         // Oyuncu kaydı ya da skill bölümünü kendi yerleştirdiyse (EkranDuzeni.cs) daraltma ona göre anlamsız.
-        if (_gKayit.Ozel || _gBeceri.Ozel) { CombatLog.OffsetRight = CombatLog.OffsetLeft + LogW; return; }
+        if (_gKayit.Ozel || _gBeceri.Ozel) { _ozelHaber.OffsetRight = CombatLog.OffsetRight = CombatLog.OffsetLeft + LogW; return; }
         float bos = _modeSwitch.GetGlobalRect().Position.X - GetGlobalRect().Position.X - 12 - CombatLog.OffsetLeft;
-        Konusma.OffsetRight = CombatLog.OffsetRight = CombatLog.OffsetLeft + Mathf.Clamp(bos, 240, LogW);
+        Konusma.OffsetRight = _ozelHaber.OffsetRight = CombatLog.OffsetRight = CombatLog.OffsetLeft + Mathf.Clamp(bos, 240, LogW);
     }
 
     /// Hikâyenin konuşma kutusu sohbetin üstünde açılır: sohbet taşınınca (solak düzeni) onunla gider, skill tuşlarını örtmez.
@@ -582,7 +604,7 @@ public partial class HudScreen : UiScreen
         float d = want - _hedefKayma;
         if (d == 0) return;
         _hedefKayma = want;
-        foreach (var c in new Control[] { _target, _partyInviteBtn, _aimBar })
+        foreach (var c in new Control[] { _target, _aimBar })
         {
             c.OffsetTop += d;
             c.OffsetBottom += d;
@@ -684,6 +706,7 @@ public partial class HudScreen : UiScreen
         _settings.Close();
         _barEditor.Close();
         _gameMenu.Close();
+        _oyuncuMenu.Kapat();
         _worldMap.Close();
         CloseWindows();
         _nextRefresh = 0;
@@ -695,6 +718,7 @@ public partial class HudScreen : UiScreen
     public void ResetForNewSession()
     {
         Chat.Clear();
+        Ozel.YeniOturum(Client.World?.Character?.Name ?? "");
         CombatLog.Clear();
         CloseWindows();
         _lastLevel = -1;
@@ -766,6 +790,11 @@ public partial class HudScreen : UiScreen
             PlayerCombat.Instance.CancelAim();
             return;
         }
+        if (_oyuncuMenu.Visible)
+        {
+            _oyuncuMenu.Kapat();
+            return;
+        }
         if (_worldMap.Visible)
         {
             _worldMap.Close();
@@ -774,6 +803,11 @@ public partial class HudScreen : UiScreen
         if (_gameMenu.Visible)
         {
             _gameMenu.Close();
+            return;
+        }
+        if (Ozel.Visible)
+        {
+            Ozel.Kapat();
             return;
         }
         foreach (var w in _windows)

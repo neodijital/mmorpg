@@ -320,7 +320,7 @@ type ChatChannel int32
 const (
 	ChatChannel_CHAT_LOCAL    ChatChannel = 0 // yakındakiler
 	ChatChannel_CHAT_GLOBAL   ChatChannel = 1 // tüm sunucu
-	ChatChannel_CHAT_WHISPER  ChatChannel = 2 // tek kişiye
+	ChatChannel_CHAT_WHISPER  ChatChannel = 2 // özel mesaj: tek kişiye. Sohbette değil, kendi penceresinde görünür (istemci 0.262.0+)
 	ChatChannel_CHAT_SYSTEM   ChatChannel = 3 // sunucudan sadece sana (XP, eşya kazandın vb.)
 	ChatChannel_CHAT_ANNOUNCE ChatChannel = 4 // sunucudan herkese (nadir eşya duyurusu vb.)
 	ChatChannel_CHAT_TRADE    ChatChannel = 5 // Pazar kanalı: yalnız pazarın olduğu harita, alım-satım konuşmaları ve pazar duyuruları
@@ -3385,7 +3385,7 @@ type ChatSend struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Channel       ChatChannel            `protobuf:"varint,1,opt,name=channel,proto3,enum=mmo.ChatChannel" json:"channel,omitempty"`
 	Text          string                 `protobuf:"bytes,2,opt,name=text,proto3" json:"text,omitempty"`
-	TargetName    string                 `protobuf:"bytes,3,opt,name=target_name,json=targetName,proto3" json:"target_name,omitempty"` // sadece fısıltı için
+	TargetName    string                 `protobuf:"bytes,3,opt,name=target_name,json=targetName,proto3" json:"target_name,omitempty"` // sadece özel mesaj için: kime
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3447,11 +3447,12 @@ type ChatMessage struct {
 	FromName      string                 `protobuf:"bytes,2,opt,name=from_name,json=fromName,proto3" json:"from_name,omitempty"`
 	FromEntityId  uint32                 `protobuf:"varint,3,opt,name=from_entity_id,json=fromEntityId,proto3" json:"from_entity_id,omitempty"`
 	Text          string                 `protobuf:"bytes,4,opt,name=text,proto3" json:"text,omitempty"`
-	ItemId        string                 `protobuf:"bytes,5,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"`    // metinde geçen eşya (istemci adını nadirliğinin renginde gösterir)
-	Kill          *KillInfo              `protobuf:"bytes,6,opt,name=kill,proto3" json:"kill,omitempty"`                      // CHAT_KILL: kim kimi yendi (eski istemci text'i düz satır olarak yazar)
-	EventId       string                 `protobuf:"bytes,7,opt,name=event_id,json=eventId,proto3" json:"event_id,omitempty"` // CHAT_EVENT: duyurunun etkinliği (davet süresindeyse [Katıl] bağlantısı için)
-	Official      bool                   `protobuf:"varint,9,opt,name=official,proto3" json:"official,omitempty"`             // yazan yetkili (GM): sohbette işaretli görünür, taklidi olmaz
-	News          bool                   `protobuf:"varint,8,opt,name=news,proto3" json:"news,omitempty"`                     // CHAT_SYSTEM: etkinlik haberi, sohbette görünür; false = bilgi satırı, sohbetin yanındaki kutuya. 0.145.0+
+	ItemId        string                 `protobuf:"bytes,5,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"`              // metinde geçen eşya (istemci adını nadirliğinin renginde gösterir)
+	Kill          *KillInfo              `protobuf:"bytes,6,opt,name=kill,proto3" json:"kill,omitempty"`                                // CHAT_KILL: kim kimi yendi (eski istemci text'i düz satır olarak yazar)
+	EventId       string                 `protobuf:"bytes,7,opt,name=event_id,json=eventId,proto3" json:"event_id,omitempty"`           // CHAT_EVENT: duyurunun etkinliği (davet süresindeyse [Katıl] bağlantısı için)
+	TargetName    string                 `protobuf:"bytes,10,opt,name=target_name,json=targetName,proto3" json:"target_name,omitempty"` // CHAT_WHISPER: mesajın gittiği oyuncu (gönderene dönen kopya hangi konuşmaya yazılacak). 0.262.0+
+	Official      bool                   `protobuf:"varint,9,opt,name=official,proto3" json:"official,omitempty"`                       // yazan yetkili (GM): sohbette işaretli görünür, taklidi olmaz
+	News          bool                   `protobuf:"varint,8,opt,name=news,proto3" json:"news,omitempty"`                               // CHAT_SYSTEM: etkinlik haberi, sohbette görünür; false = bilgi satırı, sohbetin yanındaki kutuya. 0.145.0+
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3531,6 +3532,13 @@ func (x *ChatMessage) GetKill() *KillInfo {
 func (x *ChatMessage) GetEventId() string {
 	if x != nil {
 		return x.EventId
+	}
+	return ""
+}
+
+func (x *ChatMessage) GetTargetName() string {
+	if x != nil {
+		return x.TargetName
 	}
 	return ""
 }
@@ -11119,6 +11127,7 @@ type ErrorResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Result        ResultCode             `protobuf:"varint,1,opt,name=result,proto3,enum=mmo.ResultCode" json:"result,omitempty"`
 	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	WhisperTo     string                 `protobuf:"bytes,3,opt,name=whisper_to,json=whisperTo,proto3" json:"whisper_to,omitempty"` // doluysa bu ada yazılan özel mesaj gitmedi; istemci nedeni o konuşmada gösterir. 0.262.0+
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -11163,6 +11172,13 @@ func (x *ErrorResponse) GetResult() ResultCode {
 func (x *ErrorResponse) GetMessage() string {
 	if x != nil {
 		return x.Message
+	}
+	return ""
+}
+
+func (x *ErrorResponse) GetWhisperTo() string {
+	if x != nil {
+		return x.WhisperTo
 	}
 	return ""
 }
@@ -22437,7 +22453,7 @@ const file_game_proto_rawDesc = "" +
 	"\achannel\x18\x01 \x01(\x0e2\x10.mmo.ChatChannelR\achannel\x12\x12\n" +
 	"\x04text\x18\x02 \x01(\tR\x04text\x12\x1f\n" +
 	"\vtarget_name\x18\x03 \x01(\tR\n" +
-	"targetName\"\x97\x02\n" +
+	"targetName\"\xb8\x02\n" +
 	"\vChatMessage\x12*\n" +
 	"\achannel\x18\x01 \x01(\x0e2\x10.mmo.ChatChannelR\achannel\x12\x1b\n" +
 	"\tfrom_name\x18\x02 \x01(\tR\bfromName\x12$\n" +
@@ -22445,7 +22461,10 @@ const file_game_proto_rawDesc = "" +
 	"\x04text\x18\x04 \x01(\tR\x04text\x12\x17\n" +
 	"\aitem_id\x18\x05 \x01(\tR\x06itemId\x12!\n" +
 	"\x04kill\x18\x06 \x01(\v2\r.mmo.KillInfoR\x04kill\x12\x19\n" +
-	"\bevent_id\x18\a \x01(\tR\aeventId\x12\x1a\n" +
+	"\bevent_id\x18\a \x01(\tR\aeventId\x12\x1f\n" +
+	"\vtarget_name\x18\n" +
+	" \x01(\tR\n" +
+	"targetName\x12\x1a\n" +
 	"\bofficial\x18\t \x01(\bR\bofficial\x12\x12\n" +
 	"\x04news\x18\b \x01(\bR\x04news\"\x9f\x02\n" +
 	"\bKillInfo\x12\x16\n" +
@@ -23081,10 +23100,12 @@ const file_game_proto_rawDesc = "" +
 	"\x0eserver_time_ms\x18\x02 \x01(\x03R\fserverTimeMs\"I\n" +
 	"\x04Kick\x12'\n" +
 	"\x06reason\x18\x01 \x01(\x0e2\x0f.mmo.ResultCodeR\x06reason\x12\x18\n" +
-	"\amessage\x18\x02 \x01(\tR\amessage\"R\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\"q\n" +
 	"\rErrorResponse\x12'\n" +
 	"\x06result\x18\x01 \x01(\x0e2\x0f.mmo.ResultCodeR\x06result\x12\x18\n" +
-	"\amessage\x18\x02 \x01(\tR\amessage\"\x8c\x01\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\x12\x1d\n" +
+	"\n" +
+	"whisper_to\x18\x03 \x01(\tR\twhisperTo\"\x8c\x01\n" +
 	"\rReportRequest\x12)\n" +
 	"\x06reason\x18\x01 \x01(\x0e2\x11.mmo.ReportReasonR\x06reason\x12\x1b\n" +
 	"\ttarget_id\x18\x02 \x01(\rR\btargetId\x12\x1f\n" +

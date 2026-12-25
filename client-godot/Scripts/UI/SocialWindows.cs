@@ -1,6 +1,6 @@
 // Arkadaş listesi ve posta (sunucu: server/internal/game/social.go, mail.go; 0.85.0).
 //  - FriendInvitePanel : sana gelen arkadaşlık isteği (Kabul / Reddet), süre dolunca kapanır.
-//  - FriendsWindow     : arkadaşlar (çevrimiçi, seviye, sınıf, harita; satırdan fısıltı, parti, posta, çıkar,
+//  - FriendsWindow     : arkadaşlar (çevrimiçi, seviye, sınıf, harita; satırdan özel mesaj, parti, posta, çıkar,
 //                        engelle), bekleyen istekler ve engelleme listesi. Menü → Arkadaşlar.
 //  - MailWindow        : gelen kutusu (oku, eki al, sil, cevap yaz) ve posta yazma (kime, konu, mesaj, eşya, Gold).
 //                        Menü → Posta. Yeni posta gelince küçük bildirim çıkar, menüde rozet yanar.
@@ -29,7 +29,7 @@ public partial class FriendInvitePanel : DavetPaneli
 
 public partial class FriendsWindow : GameWindow
 {
-    /// Satırdaki "Fısılda" ve "Posta": HudScreen sohbeti / posta penceresini açar.
+    /// Satırdaki "Mesaj" ve "Posta": HudScreen özel mesaj / posta penceresini açar.
     public Action<string> OnWhisper, OnMail;
 
     LineEdit _name;
@@ -85,7 +85,7 @@ public partial class FriendsWindow : GameWindow
         string n = (_name.Text ?? "").Trim();
         if (n.Length == 0)
         {
-            GameUI.Instance?.Toast("Eklemek istediğin oyuncunun adını yaz (ya da oyuncuya dokunup \"Arkadaş ekle\" de)");
+            GameUI.Instance?.Toast("Eklemek istediğin oyuncunun adını yaz (ya da oyuncuyu seçip üstteki ad kutusundan \"Arkadaş ekle\" de)");
             return;
         }
         Client.FriendAdd(n);
@@ -138,7 +138,7 @@ public partial class FriendsWindow : GameWindow
         foreach (var r in fl.Requests) RequestRow(r);
         if (nf == 0)
             UiKit.BosDurum(_list, "arkadas", "Listende henüz kimse yok",
-                "Yukarıya bir oyuncunun adını yaz ya da oyuncuya dokunup \"Arkadaş ekle\"ye bas.");
+                "Yukarıya bir oyuncunun adını yaz ya da oyuncuyu seçip üstteki ad kutusundan \"Arkadaş ekle\"ye bas.");
         foreach (var f in fl.Friends) FriendRow(f);
     }
 
@@ -188,7 +188,7 @@ public partial class FriendsWindow : GameWindow
         long id = f.CharacterId;
         if (f.Online)
         {
-            Mini(h, "Fısılda", () => { Close(); OnWhisper?.Invoke(name); }, UiTheme.Button);
+            Mini(h, "Mesaj", () => { Close(); OnWhisper?.Invoke(name); }, UiTheme.Button);
             Mini(h, "Parti", () => Client.PartyInviteByName(name), new Color(0.16f, 0.36f, 0.5f));
         }
         Mini(h, "Posta", () => { Close(); OnMail?.Invoke(name); }, new Color(0.45f, 0.35f, 0.12f));

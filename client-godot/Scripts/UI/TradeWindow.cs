@@ -3,7 +3,7 @@
 //  - TradeWindow      : iki tarafın teklifi ve çantan. Çantadan eşyaya dokun → "Takasa Koy" (ya da basılı tutup
 //                       teklif alanına sürükle), Gold yaz → "Gold Koy". Sonra "Kabul Ediyorum". Teklif değişince
 //                       iki tarafın kabulü de düşer; ikisi de kabul edince takas sunucuda yapılır.
-// Takas başlatmak: bir oyuncuya dokun → "Takas" (ya da sohbete /takas Ad).
+// Takas başlatmak: bir oyuncuyu seç → hedef kutusuna dokun → "Takas" (ya da sohbete /takas Ad).
 
 using System;
 using System.Collections.Generic;

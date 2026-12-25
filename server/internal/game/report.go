@@ -39,7 +39,7 @@ const (
 type chatLine struct {
 	at   time.Time
 	ch   pb.ChatChannel
-	to   int64 // fısıltıda alıcının karakter numarası
+	to   int64 // özel mesajda alıcının karakter numarası
 	text string
 }
 
@@ -250,7 +250,7 @@ type evidenceJSON struct {
 
 func (w *World) evidence(p, t *Player) []byte { return w.evidenceFor(p, t, t.char.ID) }
 
-// evidenceFor: fısıltılardan yalnız şikâyet edene yazılanlar girer; başkalarının özel yazışması, parti ve klan
+// evidenceFor: özel mesajlardan yalnız şikâyet edene yazılanlar girer; başkalarının özel yazışması, parti ve klan
 // sohbeti (şikâyet eden orada değilse) kanıta konmaz.
 func (w *World) evidenceFor(p, t *Player, charID int64) []byte {
 	var e evidenceJSON
@@ -289,7 +289,7 @@ func (w *World) evidenceFor(p, t *Player, charID int64) []byte {
 
 var channelNames = map[pb.ChatChannel]string{
 	pb.ChatChannel_CHAT_LOCAL: "yakın", pb.ChatChannel_CHAT_GLOBAL: "genel", pb.ChatChannel_CHAT_TRADE: "pazar",
-	pb.ChatChannel_CHAT_WHISPER: "fısıltı", pb.ChatChannel_CHAT_PARTY: "parti", pb.ChatChannel_CHAT_CLAN: "klan",
+	pb.ChatChannel_CHAT_WHISPER: "özel mesaj", pb.ChatChannel_CHAT_PARTY: "parti", pb.ChatChannel_CHAT_CLAN: "klan",
 }
 
 // ---- GM ----

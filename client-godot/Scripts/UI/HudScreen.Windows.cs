@@ -43,6 +43,13 @@ public partial class HudScreen
         if (except == null) Chest.Close();
     }
 
+    void OzelMesajDegisti()
+    {
+        var (ad, soz) = Ozel.SonOkunmamis;
+        _ozelHaber.Goster(ad, soz, Ozel.Okunmamis);
+        if (_gameMenu.Visible) _gameMenu.Refresh();
+    }
+
     public void OpenShop()
     {
         CloseWindows();

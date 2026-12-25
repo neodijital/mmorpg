@@ -227,7 +227,7 @@ kiralik:
   isinlanma_mesafesi: 40
 
 takas:
-  # Oyuncular arası takas: bir oyuncuya dokunup "Takas"a basınca istek gider; ikisi de çantasından eşya ve Gold
+  # Oyuncular arası takas: bir oyuncuyu seçip hedef kutusundaki menüden "Takas"a basınca istek gider; ikisi de çantasından eşya ve Gold
   # koyup "Kabul ediyorum" deyince takas olur (pazar kurmadan, vergisiz). Ana şehirde ve geçitle gidilen
   # haritalarda yapılır; etkinlik haritalarında yapılmaz. İki oyuncu en fazla bu kadar metre uzakta olabilir
   # (uzaklaşan olursa takas kapanır).
@@ -257,7 +257,7 @@ arkadas:
   en_fazla: 50
   # İstek bu kadar saniye içinde cevaplanmazsa düşer
   davet_suresi: 60
-  # Engelleme listesi: engellediğin oyuncu sana fısıltı, parti daveti, takas isteği, arkadaşlık isteği ve posta
+  # Engelleme listesi: engellediğin oyuncu sana özel mesaj, parti daveti, takas isteği, arkadaşlık isteği ve posta
   # gönderemez (ona yalnız "gönderilemedi" denir). Engellemek arkadaşlığı da siler. Her ırktan engellenebilir.
   en_fazla_engel: 100
 

@@ -276,7 +276,7 @@ public partial class ClanWindow : GameWindow
         string n = (_inviteName?.Text ?? "").Trim();
         if (n.Length == 0)
         {
-            GameUI.Instance?.Toast("Davet edeceğin oyuncunun adını yaz (ya da oyuncuya dokunup \"Klana davet\" de)");
+            GameUI.Instance?.Toast("Davet edeceğin oyuncunun adını yaz (ya da oyuncuyu seçip üstteki ad kutusundan \"Klana davet\" de)");
             return;
         }
         Client.ClanInviteByName(n);

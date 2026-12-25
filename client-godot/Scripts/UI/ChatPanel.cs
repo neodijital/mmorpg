@@ -1,10 +1,10 @@
-// Oyun içi sohbet: mesaj geçmişi, kanal seçimi (Yakın / Genel / Pazar / Fısıltı), yazı kutusu.
+// Oyun içi sohbet: mesaj geçmişi, kanal seçimi (Yakın / Genel / Pazar / Parti / Klan), yazı kutusu.
 //  - Pazar kanalı: alım-satım konuşmaları ("SAT +7 kılıç", "AL iksir") ve pazar meydanı duyuruları.
 //    Sunucu bunu yalnız pazarın olduğu haritadakilere yollar; başka haritada ve PvP'de görünmez.
-//  - Bir mesajdaki isme dokun = o kişiye fısıltı moduna geç.
+//  - Özel mesajlar burada görünmez, kendi penceresindedir (OzelMesaj.cs). Bir mesajdaki isme dokun = o kişiye özel mesaj.
 //  - Parti kanalı (partideyken): sadece parti üyeleri görür, uzakta olsalar da.
 //  - Klan kanalı (klandayken, 0.87.0): sadece klan üyeleri görür ("/k mesaj").
-//  - Kısayollar: "/k mesaj" klan, "/pt mesaj" parti, "/p mesaj" pazar, "/g mesaj" genel, "/y mesaj" yakın, "/w isim mesaj" fısıltı, "/r mesaj" son fısıldayana cevap.
+//  - Kısayollar: "/k mesaj" klan, "/pt mesaj" parti, "/p mesaj" pazar, "/g mesaj" genel, "/y mesaj" yakın, "/w isim mesaj" özel mesaj, "/r mesaj" bana son özel mesaj yazana cevap.
 //  - Yakın sohbet mesajları konuşanın başının üstünde balon olarak da görünür.
 //  - PvP haritasında kim kimi yendi (sunucu: CHAT_KILL): "Yavuz yendi: Elif (326, 204)", kendi ırkın mavi, öbür ırk kırmızı.
 //  - Sohbet yazışmalar, duyurular ve etkinlik haberleri içindir. Bilgi satırları (alınan Gold ve eşya, "henüz hazır
@@ -35,14 +35,14 @@ public partial class ChatPanel : VBoxContainer
     static readonly Color JoinLinkColor = new Color(0.45f, 1f, 0.45f);
     static readonly Color SystemColor = new Color(0.62f, 0.85f, 0.62f);
     static readonly Color AnnounceColor = new Color(1f, 0.62f, 0.2f);
-    static readonly Color WhisperColor = new Color(1f, 0.55f, 0.95f);
     public static readonly Color TradeColor = new Color(0.45f, 0.9f, 0.85f);
     public static readonly Color PartyColor = new Color(0.55f, 0.8f, 1f);
     public static readonly Color ClanColor = new Color(0.55f, 1f, 0.55f);
     static readonly Color KillColor = new Color(0.85f, 0.85f, 0.85f);
 
     ChatChannel _channel = ChatChannel.ChatLocal;
-    string _lastWhisperTo = "", _lastWhisperFrom = "";
+    /// Bu kişiye özel mesaj: (ad, yazı); yazı boşsa yalnız pencere açılır. Ad boşsa bana son yazan.
+    public System.Action<string, string> OnOzelMesaj;
     int _unread, _lines;
     bool _collapsed;
     /// Sunucunun bilgi satırları buraya gider (HudScreen: sohbetin sağındaki kutu).
@@ -54,8 +54,8 @@ public partial class ChatPanel : VBoxContainer
 
     PanelContainer _logPanel;
     RichTextLabel _log;
-    LineEdit _input, _target;
-    Button _channelBtn, _toggleBtn, _reportBtn;
+    LineEdit _input;
+    Button _channelBtn, _toggleBtn;
 
     GameClient Client => NetworkManager.Instance.Client;
 
@@ -84,7 +84,7 @@ public partial class ChatPanel : VBoxContainer
         _log.MetaClicked += meta => OnMeta(meta.AsString());
         _logPanel.AddChild(_log);
 
-        // Alt satır: [–] [kanal] [kime] [mesaj.........] [Gönder]
+        // Alt satır: [–] [kanal] [mesaj.........] [Gönder]
         var row = new HBoxContainer { CustomMinimumSize = new Vector2(0, RowH + 4) };
         row.AddThemeConstantOverride("separation", 6);
         AddChild(row);
@@ -92,16 +92,6 @@ public partial class ChatPanel : VBoxContainer
         _toggleBtn.CustomMinimumSize = new Vector2(60, RowH);
         _channelBtn = UiKit.Button(row, "", CycleChannel, UiTheme.Dark, ChatFont, RowH);
         _channelBtn.CustomMinimumSize = new Vector2(108, RowH);
-        _target = UiKit.Input(row, "kime?", 16, false, ChatFont, RowH);
-        _target.CustomMinimumSize = new Vector2(130, RowH);
-        // Fısıltı kanalında: adı yazan kişiyi şikâyet et ya da engelle (sohbette bir ada dokununca buraya gelinir).
-        _reportBtn = UiKit.Button(row, "!", () =>
-        {
-            string ad = (_target.Text ?? "").Trim();
-            if (ad.Length > 0) HudScreen.SikayetEt(ad);
-            else AddSystem("Şikâyet etmek için önce kişinin adına dokun.", UiTheme.Error);
-        }, UiTheme.Danger, ChatFont, RowH);
-        _reportBtn.CustomMinimumSize = new Vector2(52, RowH);
         _input = UiKit.Input(row, "mesaj yaz...", 200, false, ChatFont, RowH);
         _input.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _input.TextSubmitted += _ => Send();
@@ -129,6 +119,7 @@ public partial class ChatPanel : VBoxContainer
 
     void HandleChat(ChatMessage m)
     {
+        if (m.Channel == ChatChannel.ChatWhisper) return;   // OzelMesaj.cs
         bool mine = m.FromEntityId == Client.MyEntityId;
         string from = mine ? $"[b]{UiKit.EscapeBb(m.FromName)}[/b]" : $"[url={UiKit.EscapeBb(m.FromName)}][b]{UiKit.EscapeBb(m.FromName)}[/b][/url]";
         // Yetkili işareti sunucudan gelir; adına "GM" yazan biri bunu taşıyamaz.
@@ -184,27 +175,14 @@ public partial class ChatPanel : VBoxContainer
                 color = ClanColor;
                 line = $"[Klan] {from}: {text}";
                 break;
-            case ChatChannel.ChatWhisper:
-                color = WhisperColor;
-                if (mine) line = $"[Fısıltı] → [b]{UiKit.EscapeBb(_lastWhisperTo)}[/b]: {text}";
-                else
-                {
-                    _lastWhisperFrom = m.FromName;
-                    line = $"[Fısıltı] {from}: {text}";
-                    if (!m.Official && m.Text.ToLower(UiKit.Tr) is var kucuk && (kucuk.Contains("şifre") || kucuk.Contains("sifre") || kucuk.Contains("kurtarma kod")))
-                        CallDeferred(MethodName.SifreUyarisi);
-                }
-                break;
             default:
                 color = LocalColor;
                 line = $"{from}: {text}";
                 ShowBubble(m, mine);
                 break;
         }
-        AddLine(line.Replace("[Genel]", "[lb]Genel]").Replace("[Fısıltı]", "[lb]Fısıltı]").Replace("[Pazar]", "[lb]Pazar]").Replace("[Parti]", "[lb]Parti]").Replace("[Klan]", "[lb]Klan]"), color);
+        AddLine(line.Replace("[Genel]", "[lb]Genel]").Replace("[Pazar]", "[lb]Pazar]").Replace("[Parti]", "[lb]Parti]").Replace("[Klan]", "[lb]Klan]"), color);
     }
-
-    void SifreUyarisi() => AddSystem("Şifreni ve kurtarma kodunu kimseye verme. Gerçek yetkili bunları sormaz, adının önünde altın renkli YETKİLİ yazar.", UiTheme.Error);
 
     /// "Yavuz yendi: Elif (326, 204)": kendi ırkın mavi, öbür ırk kırmızı; parantezde ölenin yeri (küçük haritadaki
     /// koordinat). İçinde sen varsan satır kalın.
@@ -244,7 +222,7 @@ public partial class ChatPanel : VBoxContainer
                 AddSystem("Bu etkinliğe başvuru süresi doldu.", UiTheme.TextDim);
             return;
         }
-        StartWhisper(meta);
+        OnOzelMesaj?.Invoke(meta, "");
     }
 
     static string ColorItem(string text, ItemDef item, Color after)
@@ -290,7 +268,6 @@ public partial class ChatPanel : VBoxContainer
         string t = (_input.Text ?? "").Trim();
         if (t.Length == 0) return;
         var channel = _channel;
-        string to = (_target.Text ?? "").Trim();
 
         if (t.StartsWith("/"))
         {
@@ -306,30 +283,18 @@ public partial class ChatPanel : VBoxContainer
                 case "/w":
                 case "/f":
                     var p = rest.Split(' ', 2);
-                    channel = ChatChannel.ChatWhisper;
-                    to = p[0];
-                    t = p.Length > 1 ? p[1].Trim() : "";
-                    break;
+                    _input.Text = "";
+                    if (p[0].Length > 0) OnOzelMesaj?.Invoke(p[0], p.Length > 1 ? p[1].Trim() : "");
+                    return;
                 case "/r":
                 case "/c":
-                    channel = ChatChannel.ChatWhisper;
-                    to = _lastWhisperFrom;
-                    t = rest;
-                    break;
+                    _input.Text = "";
+                    OnOzelMesaj?.Invoke("", rest);
+                    return;
             }
         }
         if (t.Length == 0) return;
-        if (channel == ChatChannel.ChatWhisper)
-        {
-            if (to.Length == 0)
-            {
-                AddSystem("Fısıltı için kime yazacağını seç (bir isme dokun veya \"kime?\" kutusunu doldur).", UiTheme.Error);
-                return;
-            }
-            _lastWhisperTo = to;
-            _target.Text = to;
-        }
-        Client.SendChat(channel, t, channel == ChatChannel.ChatWhisper ? to : "");
+        Client.SendChat(channel, t);
         _input.Text = "";
         // Bilgisayarda Enter'dan sonra yazmaya devam edilebilsin.
         if (!OS.HasFeature("mobile")) _input.CallDeferred(Control.MethodName.GrabFocus);
@@ -341,9 +306,8 @@ public partial class ChatPanel : VBoxContainer
     {
         _channel = _channel == ChatChannel.ChatLocal ? ChatChannel.ChatGlobal
             : _channel == ChatChannel.ChatGlobal ? ChatChannel.ChatTrade
-            : _channel == ChatChannel.ChatTrade ? (Client.InParty ? ChatChannel.ChatParty : Client.InClan ? ChatChannel.ChatClan : ChatChannel.ChatWhisper)
-            : _channel == ChatChannel.ChatParty ? (Client.InClan ? ChatChannel.ChatClan : ChatChannel.ChatWhisper)
-            : _channel == ChatChannel.ChatClan ? ChatChannel.ChatWhisper
+            : _channel == ChatChannel.ChatTrade ? (Client.InParty ? ChatChannel.ChatParty : Client.InClan ? ChatChannel.ChatClan : ChatChannel.ChatLocal)
+            : _channel == ChatChannel.ChatParty ? (Client.InClan ? ChatChannel.ChatClan : ChatChannel.ChatLocal)
             : ChatChannel.ChatLocal;
         UpdateChannelUi();
     }
@@ -357,16 +321,6 @@ public partial class ChatPanel : VBoxContainer
         _input.GrabFocus();
     }
 
-    /// Bir isme dokununca çağrılır: fısıltı moduna geçer ve yazı kutusunu açar.
-    public void StartWhisper(string name)
-    {
-        _channel = ChatChannel.ChatWhisper;
-        _target.Text = name;
-        UpdateChannelUi();
-        if (_collapsed) ToggleCollapsed();
-        _input.GrabFocus();
-    }
-
     void UpdateChannelUi()
     {
         string label;
@@ -374,7 +328,6 @@ public partial class ChatPanel : VBoxContainer
         switch (_channel)
         {
             case ChatChannel.ChatGlobal: label = "Genel"; c = GlobalColor; break;
-            case ChatChannel.ChatWhisper: label = "Fısıltı"; c = WhisperColor; break;
             case ChatChannel.ChatTrade: label = "Pazar"; c = TradeColor; break;
             case ChatChannel.ChatParty: label = "Parti"; c = PartyColor; break;
             case ChatChannel.ChatClan: label = "Klan"; c = ClanColor; break;
@@ -383,7 +336,6 @@ public partial class ChatPanel : VBoxContainer
         _channelBtn.Text = label;
         _channelBtn.AddThemeColorOverride("font_color", c);
         _channelBtn.AddThemeColorOverride("font_hover_color", c);
-        _target.Visible = _reportBtn.Visible = _channel == ChatChannel.ChatWhisper;
     }
 
     void ToggleCollapsed()

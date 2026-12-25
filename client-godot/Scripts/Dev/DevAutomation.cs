@@ -317,6 +317,7 @@ public partial class DevAutomation : Node
             else if (a == "--grafik-oto") { await GrafikOtoTest(ui); return; }
             else if (a == "--parti") { await PartyTest(ui, client); return; }
             else if (a == "--sosyal") { await SocialTest(ui, client); return; }   // SosyalTest.cs
+            else if (a == "--ozel-mesaj") { await OzelMesajTest(ui, client); return; }   // OzelMesajTest.cs
             else if (a == "--parti-ara") { await PartiAraTest(ui, client); return; }   // PartiAraTest.cs
             else if (a == "--hesap") { await HesapTest(ui, client); return; }   // HesapTest.cs
             else if (a == "--sikayet") { await SikayetTest(ui, client); return; }   // SikayetTest.cs
@@ -393,9 +394,10 @@ public partial class DevAutomation : Node
         GD.Print($"[OTO-TEST] kamera dönüşü: {Mathf.Abs(CameraRig.Instance.Yaw - yaw0):0} derece");
         await Shot("kamera");
 
-        ui.Hud.Chat.StartWhisper("biri");
+        ui.Hud.Ozel.Ac("biri");
         await Wait(0.3);
-        await Shot("fisilti_modu");
+        await Shot("ozel_mesaj");
+        ui.Hud.Ozel.Kapat();
         ui.GetViewport().GuiReleaseFocus();
 
         await Combat(ui, client);
@@ -1090,7 +1092,7 @@ public partial class DevAutomation : Node
         var pc = PlayerCombat.Instance;
         var hud = ui.Hud;
         for (int i = 0; i < 50 && client.Me == null; i++) await Wait(0.1);
-        // Bir bota dokun: hedef çerçevesinin altında "Partiye davet" çıkar.
+        // Bir bota dokun: hedef kutusunda üç nokta çıkar, "Partiye davet" oradaki menüde.
         RemoteEntity bot = null;
         for (int i = 0; i < 150 && bot == null; i++)
         {
@@ -1183,7 +1185,7 @@ public partial class DevAutomation : Node
         await Wait(0.5);
         await Shot("parti_ayrildi");
         if (client.InParty) throw new Exception("partiden ayrılınamadı");
-        // Partide değilken kendi ırkından bir oyuncuya dokun: "Partiye davet" butonu çıkar.
+        // Partide değilken kendi ırkından bir oyuncuya dokun: hedef kutusunda üç nokta çıkar.
         var mate = Nearest(EntityKind.Player, e => e.Faction == client.World.Character.Faction);
         if (mate != null)
         {
@@ -2896,6 +2898,18 @@ public partial class DevAutomation : Node
         await Wait(1.0);
         GD.Print($"[OTO-TEST] hedef: {t?.DisplayName} {t?.Hp}/{t?.MaxHp}");
         await Shot("pvp_arayuz_02_hedef");
+        // Dost oyuncu seçilince de düğme çıkmaz; yalnız hedef kutusuna dokununca menü açılır.
+        var dost = Nearest(EntityKind.Player, e => e.Faction == my && !e.Dead);
+        if (dost != null)
+        {
+            pc.Select(dost);
+            await Wait(0.6);
+            if (hud.OyuncuMenu.Visible) throw new Exception("dost seçilince menü kendiliğinden açıldı");
+            await Shot("pvp_arayuz_02_dost");
+            await Tap(hud.HedefDugmesi.GetGlobalRect().GetCenter());
+            await Wait(0.4);
+            await Shot("pvp_arayuz_02_dost_menu");
+        }
 
         // Parti listesi: botlar partiye giremez; görünüş için dost botlarla yerel bir parti durumu çizilir.
         var st = new PartyState { MaxMembers = 8 };
