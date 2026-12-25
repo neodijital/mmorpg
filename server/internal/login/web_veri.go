@@ -82,6 +82,8 @@ type siteVeri struct {
 	Bosslar     []siteYaratik
 	Etkinlikler []siteEtkinlik
 	Bolumler    []siteBolum
+	Zindan      *siteZindan // kapalıysa nil: sayfa ve bağlantıları görünmez
+	Kutular     []siteKutu
 	EnSeviye    int32
 	Yaratik     int // yaratık çeşidi
 }
@@ -180,6 +182,7 @@ func siteVerisi(dir string) (*siteVeri, error) {
 		return y
 	}
 	v.Yaratik = len(yazi)
+	v.Zindan, v.Kutular = siteZindani(d, yaratik), siteKutulari(d)
 	for _, h := range d.Maps {
 		r, ok := haritaResim[h.Kod]
 		if !ok {

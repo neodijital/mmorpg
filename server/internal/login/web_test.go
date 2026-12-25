@@ -10,6 +10,7 @@ import (
 	"net/url"
 	"os"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -83,6 +84,25 @@ func TestSiradakiler(t *testing.T) {
 	for _, e := range v.Etkinlikler {
 		if !resimVar(e.Resim) {
 			t.Errorf("%s: resim yok (etkinlikResim)", e.Kod)
+		}
+	}
+	z := v.Zindan
+	if z == nil || len(z.Odalar) == 0 || !z.Odalar[len(z.Odalar)-1].Boss || len(z.Silahlar) != 5 || len(z.Takilar) == 0 || len(z.Kolye) != 1 || len(z.Parsomenler) == 0 || len(v.Kutular) != 3 {
+		t.Fatalf("zindan sayfasının verisi eksik: %+v", z)
+	}
+	for _, y := range append([]siteYaratik{z.Kral}, z.Yaratiklar...) {
+		if y.Resim == "" || y.Yazi == "" {
+			t.Errorf("zindan: %s için resim (y_<kod>.webp) ya da not yok", y.Ad)
+		}
+	}
+	for _, g := range slices.Concat(z.Silahlar, z.Takilar, z.Kolye) {
+		if g.Resim == "" || len(g.Bonus) == 0 || len(g.Kademeler) != len(z.Ganimet.Kademeler) {
+			t.Errorf("zindan eşyası eksik (resim e_<kod>.webp, bonus, kademe): %+v", g)
+		}
+	}
+	for _, k := range v.Kutular {
+		if k.Resim == "" || len(k.Icerik) < 2 {
+			t.Errorf("kutu eksik: %+v", k)
 		}
 	}
 	// 27 Aralık 2026 Pazar 22.10: Kale Savaşı sürüyor.
@@ -175,7 +195,7 @@ func TestWebAkis(t *testing.T) {
 	}
 
 	z := kisi()
-	for _, y := range []string{"/", "/haberler", "/haberler?tur=2&s=1", "/haber/1", "/siniflar", "/dunya", "/hikaye", "/etkinlikler", "/siralama", "/siralama?tur=pvp",
+	for _, y := range []string{"/", "/haberler", "/haberler?tur=2&s=1", "/haber/1", "/siniflar", "/dunya", "/zindan", "/hikaye", "/etkinlikler", "/siralama", "/siralama?tur=pvp",
 		"/siralama?tur=pvp-toplam", "/siralama?tur=klan", "/indir", "/destek", "/kurallar", "/gizlilik", "/hesap-silme", "/giris", "/kayit", "/sifre"} {
 		if k, b := z.git(y); k != 200 || !strings.HasSuffix(b, "</html>") {
 			t.Errorf("%s: %d", y, k)
@@ -189,7 +209,7 @@ func TestWebAkis(t *testing.T) {
 	// Sayfalardaki bütün resim, stil ve sayfa bağlantıları açılır.
 	bak := map[string]bool{}
 	bag := regexp.MustCompile(`(?:src|href)="(/[^"#]*)`)
-	for _, y := range []string{"/", "/dunya", "/siniflar", "/hikaye", "/etkinlikler", "/destek"} {
+	for _, y := range []string{"/", "/dunya", "/zindan", "/siniflar", "/hikaye", "/etkinlikler", "/destek"} {
 		_, b := z.git(y)
 		for _, m := range bag.FindAllStringSubmatch(b, -1) {
 			bak[strings.ReplaceAll(m[1], "&amp;", "&")] = true

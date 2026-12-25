@@ -137,6 +137,15 @@ func (w *web) acikSayfalar(mux *http.ServeMux) {
 		w.goster(i, "etkinlikler", 200, sayfa{Baslik: "Etkinlikler", Aciklama: "Elvoras'ın haftalık etkinlik takvimi ve dünya bossları.",
 			V: map[string]any{"Veri": w.veri(), "Sirada": w.veri().Siradakiler(time.Now(), 9), "Gunler": w.takvim()}})
 	}))
+	mux.HandleFunc("GET /zindan", w.herkese(func(i *webIstek) {
+		v := w.veri()
+		if v.Zindan == nil {
+			w.yok(i)
+			return
+		}
+		w.goster(i, "zindan", 200, sayfa{Baslik: v.Zindan.Ad, V: v,
+			Aciklama: fmt.Sprintf("%s: %d kişiye kadar girilen süreli zindan. Odaları, yaratıkları ve yalnız orada çıkan silahlar.", v.Zindan.Ad, v.Zindan.EnFazlaKisi)})
+	}))
 	for yol, s := range map[string]sayfa{
 		"siniflar":    {Baslik: "Sınıflar", Aciklama: "Savaşçı, Çevik, Büyücü ve Sağlıkçı: Elvoras'ın dört sınıfı, yetenekleri ve oynanışı."},
 		"dunya":       {Baslik: "Dünya ve yaratıklar", Aciklama: "Elvoras'ın haritaları, bölge bekçileri ve yaratıkları."},
