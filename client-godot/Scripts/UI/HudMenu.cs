@@ -14,7 +14,7 @@ public partial class HudMenu : Control
     public Action OnInventory, OnStats, OnMarket, OnSwitchCharacter, OnLogout, OnReturnToCity, OnMap, OnSkills, OnSettings, OnQuests, OnParty, OnMounts, OnEvents, OnPhoto, OnClan, OnFriends, OnMail, OnWheel;
 
     CharacterCard _card;
-    MenuTile _quests, _friends, _mail;
+    MenuTile _quests, _friends, _mail, _settingsTile;
     IconButton _close;
 
     public override void _Ready()
@@ -94,7 +94,7 @@ public partial class HudMenu : Control
         GridTile(grid, "cark", "Şans Çarkı", sz, () => Run(OnWheel));
         // Store: gerçek parayla alınacak eşyalar (Google Play / App Store). Şimdilik "YAKINDA".
         GridTile(grid, "store", "Store", sz, null);
-        GridTile(grid, "ayarlar", "Ayarlar", sz, () => Run(OnSettings));
+        _settingsTile = GridTile(grid, "ayarlar", "Ayarlar", sz, () => Run(OnSettings));
         GridTile(grid, "foto", "Fotoğraf", sz, () => Run(OnPhoto));
         var exit = GridTile(grid, "cikis", "Çıkış Yap", sz, () => Run(OnLogout));
         exit.Danger = true;
@@ -161,6 +161,7 @@ public partial class HudMenu : Control
         _quests.SetBadge(ready > 0 ? $"{ready} hazır" : QuestLogWindow.Summary(client.Rewards), ready > 0);
         // Okunmamış posta ve bekleyen arkadaşlık isteği rozeti.
         _mail.SetBadge(client.UnreadMail > 0 ? $"{client.UnreadMail} yeni" : "", client.UnreadMail > 0);
+        _settingsTile.SetBadge(client.UnreadTickets > 0 ? $"{client.UnreadTickets} cevap" : "", client.UnreadTickets > 0);
         int req = client.Friends?.Requests.Count ?? 0;
         _friends.SetBadge(req > 0 ? $"{req} istek" : "", req > 0);
     }

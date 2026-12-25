@@ -72,6 +72,31 @@ func TestReportsAndSanctions(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
+	// Tiket: açan görür, başkası göremez; kapanana yazılmaz; ekip cevap vermeden sınırsız yazılmaz.
+	if tk, m, err := s.OpenTicket(ctx, a.ID, r.ID); err != nil || tk.Status != TicketClosed || !(len(m) == 1 && m[0].Staff && m[0].Body == "bakıldı") {
+		t.Errorf("kapanan talep: %+v %+v %v", tk, m, err)
+	}
+	if _, _, err := s.OpenTicket(ctx, b.ID, r.ID); err != ErrNotFound {
+		t.Errorf("başkasının talebi okundu: %v", err)
+	}
+	if err := s.ReplyTicket(ctx, a.ID, r.ID, "Ayla", "peki"); err != ErrNotFound {
+		t.Errorf("kapanan talebe yazıldı: %v", err)
+	}
+	if n, err := s.UnreadTickets(ctx, b.ID); n != 1 || err != nil {
+		t.Errorf("okunmamış %d %v", n, err)
+	}
+	if err := s.ApplyMarketOp(ctx, &MarketOp{Reports: []Report{{Reason: 10, ReporterAccount: a.ID, ReporterName: "Ayla", Note: "kapı açılmıyor"}}}); err != nil {
+		t.Fatal(err)
+	}
+	tl, err := s.TicketsFor(ctx, a.ID, 10)
+	if err != nil || len(tl) != 2 || tl[0].Status != TicketWaiting {
+		t.Fatalf("talepler: %+v %v", tl, err)
+	}
+	for i := range MaxTicketMessages + 1 {
+		if err := s.ReplyTicket(ctx, a.ID, tl[0].ID, "Ayla", "bir daha"); (err == ErrTicketFull) != (i == MaxTicketMessages) {
+			t.Errorf("%d. yazı: %v", i+1, err)
+		}
+	}
 	if _, err := s.OpenReport(ctx, r.ID); err != ErrNotFound {
 		t.Errorf("kapanan kayıt açık görünüyor: %v", err)
 	}

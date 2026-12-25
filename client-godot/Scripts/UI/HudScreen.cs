@@ -60,6 +60,7 @@ public partial class HudScreen : UiScreen
     public TradeInvitePanel TradeInvite { get; private set; }
     public FriendsWindow Friends { get; private set; }
     public MailWindow MailWin { get; private set; }
+    public TalepWindow Talepler { get; private set; }
     public FriendInvitePanel FriendInvite { get; private set; }
 
     HudTouch _touch;
@@ -225,6 +226,7 @@ public partial class HudScreen : UiScreen
         Trade = AddWindow(new TradeWindow { Name = "Takas" });
         Friends = AddWindow(new FriendsWindow { Name = "Arkadaslar" });
         MailWin = AddWindow(new MailWindow { Name = "Posta" });
+        Talepler = AddWindow(new TalepWindow { Name = "Talepler" });
         Friends.OnWhisper = n => Chat.StartWhisper(n);
         Friends.OnMail = n => { CloseWindows(); MailWin.ComposeTo(n); };
         Chest = new ChestWindow { Name = "Sandik" };
@@ -348,6 +350,7 @@ public partial class HudScreen : UiScreen
         AddChild(_settings);
         _gameMenu.OnSettings = OpenSettings;
         _settings.OnDuzen = OpenDuzen;
+        _settings.OnTalepler = () => { _settings.Close(); Talepler.Request(); };
         _gameMenu.OnPhoto = () => { CloseWindows(); FotoModu.Instance?.Ac(); };
 
         _touch.Blockers.AddRange(new Control[] { _playerPanel, Chat, _topRight, _miniMap, _questTracker, _worldMap, _gameMenu, _death, Popup, _barEditor, _editBar, _targetBtn, _modeSwitch, _settings, _duzen, PartyInvite, _partyInviteBtn, TradeInvite, _tradeBtn, ClanInvite, _clanInviteBtn, FriendInvite, _friendBtn, _reportBtn });
@@ -391,6 +394,11 @@ public partial class HudScreen : UiScreen
         Client.OnPartyInvite += inv => PartyInvite.Show(inv);
         Client.OnTradeInvite += inv => TradeInvite.Show(inv);
         Client.OnReportResult += r => GameUI.Instance?.Toast(r.Message, 5);
+        Client.OnTicketState += st =>
+        {
+            UpdateMenuDot();
+            if (!st.List && st.Open == null && st.Message == "" && st.Unread > 0) Ui.Toast("Destek talebine cevap geldi: Ayarlar → Destek → Taleplerim", 5);
+        };
         // Arkadaş listesi ve posta (0.85.0)
         Client.OnFriendInvite += inv => { FriendInvite.Show(inv); UpdateMenuDot(); };
         // Pencerelerin kendi yenilemesi pencerede (Listen); burada yalnız menüdeki kırmızı nokta.

@@ -1,0 +1,6 @@
+{{define "govde"}}{{with .V}}<article>
+<header class="sahne dar"><img class="zemin" src="{{resim (or .H.Image "aurelia")}}" alt=""><div class="kap yazi"><p class="kunye"><b class="t{{.H.Kind}}">{{tur .H.Kind}}</b> {{tarih .H.PublishedAt}}{{if .H.Hidden}} · Gizli, yalnız ekip görür{{end}}</p><h1>{{.H.Title}}</h1></div></header>
+<div class="kap yazi metin"><p class="giris">{{.H.Summary}}</p>{{yazi .H.Body}}
+{{if $.Kul}}{{if $.Kul.Yonetici}}<p><a href="/ekip/haber/{{.H.ID}}">Bu haberi düzelt</a></p>{{end}}{{end}}</div></article>
+{{if .Diger}}<section class="kap bolum"><div class="bas"><h2>Diğer haberler</h2><a href="/haberler">Bütün haberler</a></div><div class="haberler">{{range .Diger}}{{template "haberkart" .}}{{end}}</div></section>{{end}}
+{{end}}{{end}}

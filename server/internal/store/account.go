@@ -189,6 +189,14 @@ func (s *Store) PurgeAccounts(ctx context.Context) (int, error) {
 		if _, err := tx.Exec(ctx, `UPDATE characters SET deleted_at = now() WHERE account_id = ANY($1) AND deleted_at IS NULL`, ids); err != nil {
 			return err
 		}
+		// Destek kayıtları kalır, ama kullanıcı adı taşıyanlardan (karaktersiz talep, siteden yazılan satır) ad silinir.
+		if _, err := tx.Exec(ctx, `UPDATE reports SET reporter_name = '(silinen hesap)' WHERE reporter_account = ANY($1) AND reporter_id = 0`, ids); err != nil {
+			return err
+		}
+		if _, err := tx.Exec(ctx, `UPDATE report_messages m SET author = '(silinen hesap)' FROM reports r
+			WHERE r.id = m.report_id AND r.reporter_account = ANY($1) AND NOT m.staff`, ids); err != nil {
+			return err
+		}
 		_, err = tx.Exec(ctx, `DELETE FROM account_devices WHERE account_id = ANY($1)`, ids)
 		return err
 	})

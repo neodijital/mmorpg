@@ -156,6 +156,7 @@ func main() {
 	world.LoadPvPRanking(week, pvp)
 
 	world.SurumIzle(ctx, cfg.Login.UpdateDir) // eski uygulamayla oynanmasın (surum.go)
+	world.PanelIzle(ctx, st)
 
 	worldDone := make(chan struct{})
 	var worldFailed atomic.Bool

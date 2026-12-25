@@ -172,8 +172,12 @@ func applyModeration(ctx context.Context, tx pgx.Tx, op *MarketOp) error {
 		}
 	}
 	for _, c := range op.ReportCloses {
-		if _, err := tx.Exec(ctx, `UPDATE reports SET closed_at = now(), closed_by = $2, resolution = $3
-			WHERE id = $1 AND closed_at IS NULL`, c.ID, c.By, c.Resolution); err != nil {
+		if _, err := closeTicket(ctx, tx, c.ID, c.By, c.Resolution); err != nil {
+			return err
+		}
+	}
+	if len(op.PanelJobs) > 0 {
+		if _, err := tx.Exec(ctx, `DELETE FROM panel_jobs WHERE id = ANY($1)`, op.PanelJobs); err != nil {
 			return err
 		}
 	}

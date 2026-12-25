@@ -1,0 +1,17 @@
+# Resmî sitenin (server/internal/login/web*.go) oyundan bağımsız bilgileri. Boş bırakılan satır sitede görünmez.
+
+# Sitenin tam adresi, sonunda / olmadan. Örnek: "https://oyun.ornek.com". Yazılınca şifre isteyen sayfalar http ile
+# açılınca buraya yönlendirir ve paylaşılan bağlantılarda resim çıkar.
+adres: ""
+
+# Google Play sayfasının bağlantısı. Boşken indirme düğmesi son APK'yı verir.
+google_play: ""
+
+# Gizlilik ve kişisel veri sayfalarında yazan iletişim bilgileri (KVKK: veri sorumlusunun adı ve ulaşılacak adres).
+sirket: ""
+posta_adresi: ""
+eposta: ""
+
+# Alt bölümdeki topluluk bağlantıları.
+topluluk: []
+#  - { ad: "Discord", adres: "https://discord.gg/..." }

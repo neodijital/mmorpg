@@ -111,6 +111,9 @@ namespace Mmo.Net
         public FriendList Friends { get; private set; }
         public event Action<FriendList> OnFriendList;
         public event Action<ReportResult> OnReportResult;
+        /// Destek talepleri: liste, açılan talep ya da yalnız okunmamış cevap sayısı.
+        public event Action<TicketState> OnTicketState;
+        public int UnreadTickets { get; private set; }
         public event Action<SoldList> OnSoldList;
         public event Action<FriendInvite> OnFriendInvite;
         /// Posta kutusu (kutu açılınca ve değişince gelir) ve okunmamış posta sayısı (bildirimle de güncellenir).
@@ -538,6 +541,9 @@ namespace Mmo.Net
         /// Oyuncu şikâyeti (hedefle) ya da destek yazısı (ReportBug, ReportAppeal, ReportIdea). Cevabı OnReportResult.
         public void Report(ReportReason reason, string note, string name = "", uint entityId = 0) =>
             SendGame(new Envelope { ReportReq = new ReportRequest { Reason = reason, Note = note ?? "", TargetName = name ?? "", TargetId = entityId } });
+        /// Destek talepleri listesi / bir talep (reply doluysa önce yazılır). Cevabı OnTicketState.
+        public void TicketList() => SendGame(new Envelope { TicketReq = new TicketRequest() });
+        public void TicketOpen(long id, string reply = "") => SendGame(new Envelope { TicketReq = new TicketRequest { Id = id, Reply = reply ?? "" } });
         public void Unblock(long characterId) => SendGame(new Envelope { BlockReq = new BlockRequest { CharacterId = characterId, Unblock = true } });
 
         // ---- Posta ----
@@ -719,6 +725,7 @@ namespace Mmo.Net
                     Friends = null;
                     Mail = null;
                     UnreadMail = 0;
+                    UnreadTickets = 0;
                     Raise(OnMailNotice, new MailNotice());
                     Data = env.GameData;
                     Clan = null; // klan bilgisi aşağıdaki istekle gelir (başın üstündeki klan adı için)
@@ -813,6 +820,11 @@ namespace Mmo.Net
                     Raise(OnMailNotice, env.MailNotice);
                     break;
                 case Envelope.PayloadOneofCase.SoldList: Sold = env.SoldList; Raise(OnSoldList, env.SoldList); break;
+                case Envelope.PayloadOneofCase.TicketState:
+                    // Olmayan talep cevabı sayıyı bilmez; öbürlerinde sayı her zaman günceldir.
+                    if (env.TicketState.List || env.TicketState.Open != null || env.TicketState.Unread > 0) UnreadTickets = env.TicketState.Unread;
+                    Raise(OnTicketState, env.TicketState);
+                    break;
                 case Envelope.PayloadOneofCase.ReportResult: Raise(OnReportResult, env.ReportResult); break;
                 case Envelope.PayloadOneofCase.MailSendResult: Raise(OnMailSendResult, env.MailSendResult); break;
                 case Envelope.PayloadOneofCase.Kick:

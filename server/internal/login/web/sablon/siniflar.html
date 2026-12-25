@@ -1,0 +1,9 @@
+{{define "govde"}}<section class="kap bolum ilk"><h1>Sınıflar</h1><p class="giris">Her sınıf insan ve elf olarak oynanır, aynı yetenekleri açar. Yetenek puanlarını nasıl dağıttığın seni aynı sınıftaki başka bir oyuncudan ayırır.</p>
+<nav class="sekme" aria-label="Sınıflar">{{range .V.Siniflar}}<a href="#{{.Kod}}">{{.Ad}}</a>{{end}}</nav></section>
+{{range $i, $s := .V.Siniflar}}<section class="sinif k{{$i}}" id="{{.Kod}}"><div class="kap">
+  <div class="ikili"><img src="{{resim .Insan}}" alt="İnsan {{.Ad}}"{{if $i}} loading="lazy"{{end}}><img src="{{resim .Elf}}" alt="Elf {{.Ad}}"{{if $i}} loading="lazy"{{end}}></div>
+  <div><h2>{{.Ad}}</h2><p class="giris">{{.Uzun}}</p>
+  <dl><div><dt>Partideki yeri</dt><dd>{{.Rol}}</dd></div><div><dt>Silahı</dt><dd>{{.Silah}}</dd></div><div><dt>Menzili</dt><dd>{{.Menzil}}</dd></div></dl>
+  <h3>Yetenekler ve açıldıkları seviye</h3>
+  <ul class="yetenek">{{range .Yetenekler}}<li><i>{{.Seviye}}</i>{{.Ad}}</li>{{end}}</ul></div>
+</div></section>{{end}}{{end}}

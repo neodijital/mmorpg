@@ -1,0 +1,8 @@
+{{define "govde"}}<h1 class="gizli">Hikâye</h1>
+<section class="sahne buyuk"><img class="zemin" src="{{resim "ejder"}}" alt="Kül Ejderi"><div class="kap"><h2>Yüz yıl önce Kül Ejderi göğü kararttı</h2><p>Diyarlar üç yaz güneş görmedi.</p></div></section>
+<section class="sahne buyuk sagda"><img class="zemin" src="{{resim "muhur"}}" alt="Güneş Mührü'nün önünde Aurelian ile Sylvara" loading="lazy"><div class="kap"><h2>İki halk ilk kez yan yana savaştı</h2><p>İnsanların imparatoru Aurelian ile elflerin kraliçesi Sylvara, Ejder'i dağın altına, Güneş Mührü'nün ardına kapattılar.</p></div></section>
+<section class="sahne buyuk"><img class="zemin" src="{{resim "taht"}}" alt="Boş taht" loading="lazy"><div class="kap"><h2>Sonra ikisi de kayboldu</h2><p>Elfler "imparatorunuz kaçtı" dedi. İnsanlar "kraliçeniz sırt çevirdi" dedi. Taht yüz yıldır boş, savaş yüz yıldır bitmedi.</p></div></section>
+<section class="sahne buyuk sagda"><img class="zemin" src="{{resim "kul"}}" alt="Lavların arasında yürüyen yaratıklar" loading="lazy"><div class="kap"><h2>Bu yıl mühür kırıldı</h2><p>Sekiz parça oldu. Dağ yine tütüyor, hayvanlar kudurdu, ölüler kalktı. Herkes suçu öbür halkta arıyor.</p></div></section>
+<section class="sahne buyuk"><img class="zemin" src="{{resim "aurelia"}}" alt="Aurelia şehrinin kapısı" loading="lazy"><div class="kap"><h2>Kapısı açık tek bir şehir kaldı</h2><p>Aurelia, iki halkın hâlâ aynı çeşmeden su içtiği tek yer. Bu sabah o kapıdan sen girdin.</p></div></section>
+<section class="kap bolum"><h2>Bölümler</h2><ol class="bolumler">{{range .V.Bolumler}}<li><h3>{{.Baslik}}</h3><p>{{.Ozet}}</p></li>{{end}}</ol>
+<p class="dugmeler"><a class="dugme" href="/indir">Hikâyeye başla</a></p></section>{{end}}

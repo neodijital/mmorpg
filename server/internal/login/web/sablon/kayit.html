@@ -1,0 +1,5 @@
+{{define "govde"}}<section class="form"><form method="post" class="kutu"><h1>Hesap aç</h1>{{template "bildirim" .}}
+<label for="kullanici">Kullanıcı adı</label><input id="kullanici" name="kullanici" value="{{with .V}}{{.}}{{end}}" autocomplete="username" autocapitalize="none" spellcheck="false" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" title="İngilizce harf, rakam ve _">
+<label for="sifre">Şifre (en az 6 karakter)</label><input id="sifre" name="sifre" type="password" autocomplete="new-password" required minlength="6" maxlength="64">
+<label for="sifre2">Şifre, yeniden</label><input id="sifre2" name="sifre2" type="password" autocomplete="new-password" required minlength="6" maxlength="64">
+<label class="onay"><input type="checkbox" name="kurallar" required> <span><a href="/kurallar">Oyun kurallarını</a> kabul ediyorum, <a href="/gizlilik">gizlilik metnini</a> okudum.</span></label><button class="dugme">Hesabı aç</button><p class="not">E-posta istemeyiz. Hesabını açınca kurtarma kodunu almayı unutma.</p></form></section>{{end}}

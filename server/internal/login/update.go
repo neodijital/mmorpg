@@ -7,6 +7,7 @@ package login
 //   GET /surum            → {"kod":3,"ad":"0.3.0","boyut":44395345,"dosya":"/indir/diyarlar-0.3.0-3.apk"}
 //   GET /indir/<dosya>    → APK dosyası (yarıda kalan indirme devam ettirilebilir)
 //   GET /fark/<dosya>     → APK'nın dökümü: telefon yalnız değişen parçaları indirsin (fark.go)
+//   öbür adresler         → oyunun resmî sitesi (web.go)
 //
 // APK'lar update_dir klasöründe (varsayılan server\guncelleme) "diyarlar-<ad>-<kod>.apk" adıyla durur;
 // en büyük kodlu olan en yeni sürüm sayılır.
@@ -40,6 +41,9 @@ func (s *Server) updateHandler() http.Handler {
 		json.NewEncoder(w).Encode(info)
 	})
 	mux.HandleFunc("/fark/", s.serveFark)
+	site := s.webHandler()
+	mux.Handle("/", site)
+	mux.Handle("/indir", site) // yoksa aşağıdaki /indir/ klasörüne yönlenirdi
 	mux.HandleFunc("/indir/", func(w http.ResponseWriter, r *http.Request) {
 		name := filepath.Base(r.URL.Path)
 		if !apk.AdGecerli(name) {
@@ -75,7 +79,7 @@ func (s *Server) route(ctx context.Context, nc net.Conn) {
 		return
 	}
 	pc := &peekedConn{Conn: nc, r: br}
-	if string(head) == "GET " || string(head) == "HEAD" {
+	if h := string(head); h == "GET " || h == "HEAD" || h == "POST" {
 		s.httpOnce.Do(func() { s.startHTTP(ctx) })
 		s.httpConns.push(&httpConn{pc})
 		return
@@ -85,16 +89,18 @@ func (s *Server) route(ctx context.Context, nc net.Conn) {
 
 func (s *Server) startHTTP(ctx context.Context) {
 	s.httpConns = &chanListener{ch: make(chan net.Conn, 64), done: make(chan struct{})}
-	srv := &http.Server{
-		Handler:           s.updateHandler(),
-		ReadHeaderTimeout: 10 * time.Second,
-		IdleTimeout:       30 * time.Second,
-	}
+	srv := s.httpServer()
 	go func() {
 		<-ctx.Done()
 		srv.Close()
 	}()
 	go srv.Serve(s.httpConns)
+}
+
+// httpServer: iki dinleyici (login portu ve sitenin yerel adresi) aynı sayfaları verir.
+func (s *Server) httpServer() *http.Server {
+	s.httpHazir.Do(func() { s.httpHandler = s.updateHandler() })
+	return &http.Server{Handler: s.httpHandler, ReadHeaderTimeout: 10 * time.Second, IdleTimeout: 30 * time.Second}
 }
 
 // peekedConn, baştaki okunmuş baytları kaybetmeden okumaya devam eder.

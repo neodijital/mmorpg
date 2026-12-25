@@ -325,6 +325,7 @@ type World struct {
 	reported      map[reportKey]time.Time  // aynı şikâyetin tekrarı
 	sales         map[itemKey][]salePrice  // pazardaki son satışların tane fiyatı (prices.go)
 	standings     map[int64]store.Standing // bu oturumda verilen cezalar (veritabanından yeni)
+	panelDone     map[int64]bool           // yapılmış, silinmesi yazma sırasında bekleyen panel işleri (panel.go)
 	lookupSync    bool                     // test: charLookup'ı arka plana atmadan hemen çağır
 
 	market        map[int64]*store.Listing
@@ -927,6 +928,8 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 		w.handleFriendInviteReply(p, m.FriendInviteReply)
 	case *pb.Envelope_FriendRemoveReq:
 		w.handleFriendRemove(p, m.FriendRemoveReq)
+	case *pb.Envelope_TicketReq:
+		w.handleTicket(p, m.TicketReq)
 	case *pb.Envelope_ReportReq:
 		w.handleReport(p, m.ReportReq)
 	case *pb.Envelope_BlockReq:
@@ -1266,6 +1269,7 @@ func (w *World) doTick() {
 			if w.unreadMail(p.char.ID) > 0 {
 				w.mailNotice(p.char.ID, nil) // okunmamış posta rozeti
 			}
+			w.ticketBadge(p)
 			if p.duel == nil {
 				w.duelLoginNote(p)
 			} else if p.duel != nil {

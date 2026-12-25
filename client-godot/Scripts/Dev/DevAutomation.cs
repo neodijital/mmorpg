@@ -201,6 +201,7 @@ public partial class DevAutomation : Node
             if (a == "--tanitim") { await TanitimCekimi(); return; }   // TanitimCekimi.cs
             if (a == "--yaratik-resimleri") { await YaratikResimleri(); return; }   // HikayeResimleriTest.cs
             if (a == "--kisi-portreleri") { await KisiPortreleri(); return; }   // HikayeResimleriTest.cs
+            if (a == "--sinif-resimleri") { await SinifResimleri(); return; }   // SiteResimleriTest.cs
             if (a == "--giris-kamera") { await GirisKameraTest(); return; }   // GirisFotoTest.cs
         }
         await Wait(1.0);

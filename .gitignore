@@ -38,6 +38,7 @@ tools/*
 !tools/silah-durum/
 !tools/tanitim/
 !tools/arayuz/
+!tools/site/
 __pycache__/
 
 # Godot projesinin proje/çözüm dosyaları depoda kalmalı

@@ -1312,6 +1312,8 @@ enum ReportReason {
   REPORT_BUG = 10;
   REPORT_APPEAL = 11;  // cezaya itiraz
   REPORT_IDEA = 12;
+  REPORT_QUESTION = 13;  // soru, yardım. 0.259.0+
+  REPORT_ACCOUNT = 14;   // hesap ve giriş sorunu
 }
 
 // Oyuncu şikâyeti (target_id ya da target_name dolu) veya destek yazısı (ikisi de boş).
@@ -1324,6 +1326,36 @@ message ReportRequest {
 message ReportResult {
   bool ok = 1;
   string message = 2;       // oyuncuya gösterilecek cümle
+}
+
+// Destek talepleri (tiket): oyuncunun açtığı her şikâyet ve yazı numaralı bir taleptir, altında ekiple yazışır.
+// id 0: liste. id dolu: o talep yazışmasıyla. reply de doluysa önce yazılır. Cevabı TicketState.
+message TicketRequest {
+  int64 id = 1;
+  string reply = 2;
+}
+message TicketMessage {
+  bool staff = 1;
+  string body = 2;
+  int64 at_ms = 3;
+}
+message Ticket {
+  int64 id = 1;
+  ReportReason reason = 2;
+  string target_name = 3;
+  string note = 4;
+  int32 status = 5;         // 0 inceleniyor, 1 cevaplandı, 2 kapandı
+  bool unread = 6;
+  int64 created_ms = 7;
+  int64 updated_ms = 8;
+  repeated TicketMessage messages = 9;  // yalnız açılan talepte
+}
+message TicketState {
+  repeated Ticket tickets = 1;   // liste istendiyse
+  Ticket open = 2;               // tek talep istendiyse
+  string message = 3;            // olmadıysa nedeni
+  int32 unread = 4;              // okunmamış cevap (girişte tek başına da gelir)
+  bool list = 5;                 // tickets listesi geçerli (boş olabilir)
 }
 
 // Kablodaki her paket bir Envelope'tur.
@@ -2063,6 +2095,8 @@ message Envelope {
     AccountResult account_result = 324;
     PartyBoardRequest party_board_req = 325;
     PartyBoard party_board = 326;
+    TicketRequest ticket_req = 327;
+    TicketState ticket_state = 328;
   }
 }
 

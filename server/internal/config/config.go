@@ -46,6 +46,8 @@ type LoginConfig struct {
 	MaxConns      int `yaml:"max_connections"`
 	// Telefonların indireceği APK'ların klasörü (login portundan HTTP ile sunulur: /surum, /indir).
 	UpdateDir string `yaml:"update_dir"`
+	// Resmî sitenin https ters vekili (Plesk/IIS) için yerel adresi (login/web.go); "" kapatır.
+	WebListen string `yaml:"web_listen"`
 	// Yeni karakterin doğduğu yer.
 	StartMapID int32   `yaml:"start_map_id"`
 	StartX     float32 `yaml:"start_x"`
@@ -103,6 +105,7 @@ func Default() Config {
 		Login: LoginConfig{
 			Listen:                   "0.0.0.0:7000",
 			UpdateDir:                "guncelleme",
+			WebListen:                "127.0.0.1:7080",
 			MaxCharacters:            3,
 			GamePublicHost:           "127.0.0.1",
 			GamePublicPort:           7100,

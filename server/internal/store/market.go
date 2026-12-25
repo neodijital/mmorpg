@@ -76,6 +76,7 @@ type MarketOp struct {
 	Reports      []Report
 	ReportCloses []ReportClose
 	Sanctions    []Sanction
+	PanelJobs    []int64 // biten panel işleri (panel.go): aynı işlemde silinir
 }
 
 // WorldKV: world_state tablosunda bir anahtar ve JSON değeri.

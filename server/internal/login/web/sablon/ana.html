@@ -1,0 +1,48 @@
+{{define "govde"}}{{with .V}}
+<section class="kapak">
+  <img class="zemin" src="{{resim "ejder"}}" alt="Kızıl gökyüzü altında Kül Ejderi" fetchpriority="high">
+  <div class="kap">
+    <h1>Ejder uyandı, taht boş</h1>
+    <p>Güneş Mührü sekiz parçaya bölündü. İnsanlar suçu elflerde, elfler insanlarda arıyor. Halkını seç, partini kur, parçaları Ejder'den önce bul.</p>
+    <p class="dugmeler">
+      {{if $.Bilgi.GooglePlay}}<a class="dugme" href="{{$.Bilgi.GooglePlay}}">Google Play'den indir</a>{{else}}<a class="dugme" href="/indir">Android için indir</a>{{end}}
+      <a class="dugme cam" href="/hikaye">Hikâyeyi oku</a>
+    </p>
+    <p class="durum {{if .Acik}}acik{{end}}">{{if .Acik}}Sunucu açık{{else}}Sunucu bakımda{{end}}{{if .ApkVar}} · Son sürüm {{.Apk.Name}}{{end}}</p>
+  </div>
+</section>
+
+<section class="sayac" aria-label="Sıradaki etkinlikler"><div class="kap">
+  {{range .Sirada}}<a href="/etkinlikler"><b>{{.Ad}}</b><span>{{if .Suruyor}}Şu an sürüyor{{else}}<time data-an="{{ms .Bas}}">{{gun .Bas}} {{saat .Bas}}</time>{{end}}</span></a>{{end}}
+</div></section>
+
+{{if .Haberler}}<section class="kap bolum">
+  <div class="bas"><h2>Haberler</h2><a href="/haberler">Bütün haberler</a></div>
+  <div class="haberler one">{{range .Haberler}}{{template "haberkart" .}}{{end}}</div>
+</section>{{end}}
+
+<section class="meydan" aria-labelledby="sinif-bas">
+  <div class="kap"><h2 id="sinif-bas">Dört sınıf, iki halk</h2><p>Kılıcınla önde dur, gölgeden vur, gökten ateş indir ya da herkesi ayakta tut. Her sınıf insan ve elf olarak oynanır.</p></div>
+  <div class="kadro">{{range $i, $s := .Veri.Siniflar}}<a href="/siniflar#{{.Kod}}" class="k{{$i}}"><img src="{{if eq $i 1}}{{resim .Elf}}{{else if eq $i 3}}{{resim .Elf}}{{else}}{{resim .Insan}}{{end}}" alt="{{.Ad}}" loading="lazy"><b>{{.Ad}}</b><span>{{.Rol}}</span></a>{{end}}</div>
+</section>
+
+<section class="kap bolum">
+  <div class="bas"><h2>Agora'dan Kül Dağları'na</h2><a href="/dunya">Dünyayı gez</a></div>
+  <div class="haritalar">{{range .Veri.Haritalar}}<a href="/dunya#{{.Kod}}"><img src="{{resim .Resim}}" alt="" loading="lazy"><b>{{.Ad}}</b><span>{{.Seviye}}. seviye</span></a>{{end}}</div>
+</section>
+
+<section class="sahne"><img class="zemin" src="{{resim "taht"}}" alt="Taht Vadisi'nde boş duran taht" loading="lazy">
+  <div class="kap"><h2>Taht kimin olacak?</h2>
+  <p>Her pazar 22.00'de klanlar Taht Vadisi'nde buluşuyor. Tahtı ve kuleleri 40 dakika boyunca en iyi tutan klan kaleyi alıyor.</p>
+  <p><a class="dugme cam" href="/etkinlikler">Haftanın etkinlikleri</a></p></div>
+</section>
+
+<section class="kap bolum iki">
+  <div><div class="bas"><h2>En üst seviyeler</h2><a href="/siralama">Sıralama</a></div>
+  {{if .Enler}}<ol class="enler">{{range .Enler}}<li><b>{{.Name}}</b><span>{{irk .Faction}} {{sinif .Class}}</span><i>{{.Level}}</i></li>{{end}}</ol>
+  {{else}}<p class="bos">Liste henüz boş. İlk sıraya adını sen yazdır.</p>{{end}}</div>
+  <div><div class="bas"><h2>Bir sorun mu var?</h2></div>
+  <p>Her şikâyetin, hatanın ve sorunun bir numarası olur. Ekibimizin cevabını oyunda da burada da görürsün.</p>
+  <p class="dugmeler"><a class="dugme" href="/talepler">Destek talebi aç</a><a class="dugme cam" href="/destek">Sık sorulanlar</a></p></div>
+</section>
+{{end}}{{end}}

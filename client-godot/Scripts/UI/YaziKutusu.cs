@@ -15,6 +15,12 @@ public partial class YaziKutusu : ColorRect
         (ReportReason.ReportAdvert, "Reklam, satış"), (ReportReason.ReportName, "Uygunsuz ad"), (ReportReason.ReportOther, "Diğer"),
     };
 
+    static readonly (ReportReason sebep, string ad)[] Konular =
+    {
+        (ReportReason.ReportBug, "Hata"), (ReportReason.ReportQuestion, "Soru"), (ReportReason.ReportIdea, "Öneri"),
+        (ReportReason.ReportAccount, "Hesap sorunu"), (ReportReason.ReportAppeal, "Cezaya itiraz"),
+    };
+
     readonly Label _baslik, _aciklama, _sayac;
     readonly GridContainer _secenekler;
     readonly TextEdit _yazi;
@@ -58,14 +64,28 @@ public partial class YaziKutusu : ColorRect
     {
         Ac($"{oyuncu}: şikâyet et", "Son sohbet mesajları ve yeri kayda kendiliğinden eklenir. Şikâyet ettiğini göremez.", "Ne oldu? (yazmasan da olur)", 0,
             (i, yazi, engelle) => onGonder(Sebepler[i].sebep, yazi, engelle));
-        for (int i = 0; i < Sebepler.Length; i++)
+        Secenekler(Sebepler);
+        _ekYazi = "Bu oyuncuyu engelle de";
+        Yenile();
+    }
+
+    void Secenekler((ReportReason sebep, string ad)[] liste)
+    {
+        for (int i = 0; i < liste.Length; i++)
         {
             int no = i;
-            var b = UiKit.Button(_secenekler, Sebepler[i].ad, () => Sec(no), UiTheme.Button, UiTheme.FontSmall, 80);
+            var b = UiKit.Button(_secenekler, liste[i].ad, () => Sec(no), UiTheme.Button, UiTheme.FontSmall, 80);
             b.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         }
         _secenekler.Visible = true;
-        _ekYazi = "Bu oyuncuyu engelle de";
+    }
+
+    /// Yeni destek talebi: konu seçilir, olan anlatılır.
+    public void Talep(Action<ReportReason, string> onGonder)
+    {
+        Ac("Yeni destek talebi", "Bulunduğun yer ve oyun sürümü kendiliğinden eklenir. Şifreni yazma, kimse senden istemez.", "Ne oldu, ne bekliyordun?", 10,
+            (i, yazi, _) => onGonder(Konular[i].sebep, yazi));
+        Secenekler(Konular);
         Yenile();
     }
 

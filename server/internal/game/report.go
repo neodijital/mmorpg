@@ -48,6 +48,7 @@ type ModStore interface {
 	OpenReports(ctx context.Context, limit int) ([]*store.Report, int, error)
 	OpenReport(ctx context.Context, id int64) (*store.Report, error)
 	SanctionsFor(ctx context.Context, accountID int64, limit int) ([]store.Sanction, error)
+	TicketStore
 }
 
 func (w *World) SetModStore(s ModStore) { w.mod = s }
@@ -56,6 +57,7 @@ var reasonNames = map[pb.ReportReason]string{
 	pb.ReportReason_REPORT_OTHER: "diğer", pb.ReportReason_REPORT_ABUSE: "küfür/taciz", pb.ReportReason_REPORT_CHEAT: "hile/bot",
 	pb.ReportReason_REPORT_SCAM: "dolandırıcılık", pb.ReportReason_REPORT_ADVERT: "reklam", pb.ReportReason_REPORT_NAME: "uygunsuz isim",
 	pb.ReportReason_REPORT_BUG: "HATA", pb.ReportReason_REPORT_APPEAL: "İTİRAZ", pb.ReportReason_REPORT_IDEA: "ÖNERİ",
+	pb.ReportReason_REPORT_QUESTION: "SORU", pb.ReportReason_REPORT_ACCOUNT: "HESAP",
 }
 
 func trTime(t time.Time) string { return t.In(istanbul).Format("02.01.2006 15:04") }
@@ -138,14 +140,15 @@ func (w *World) handleReport(p *Player, req *pb.ReportRequest) {
 	base := store.Report{Reason: int16(req.Reason), ReporterAccount: p.char.AccountID, ReporterID: p.char.ID, ReporterName: p.Name, Note: note}
 	name := strings.TrimSpace(req.TargetName)
 	switch req.Reason {
-	case pb.ReportReason_REPORT_BUG, pb.ReportReason_REPORT_APPEAL, pb.ReportReason_REPORT_IDEA:
+	case pb.ReportReason_REPORT_BUG, pb.ReportReason_REPORT_APPEAL, pb.ReportReason_REPORT_IDEA,
+		pb.ReportReason_REPORT_QUESTION, pb.ReportReason_REPORT_ACCOUNT:
 		if utf8.RuneCountInString(note) < 10 {
 			reportResult(p, false, "Ne olduğunu birkaç kelimeyle yaz.")
 			return
 		}
 		base.Evidence = w.evidence(p, p)
 		w.saveReport(p, base, now)
-		reportResult(p, true, "Yazın bize ulaştı, teşekkürler. Cevabı posta kutuna gelir.")
+		reportResult(p, true, "Talebin alındı. Cevabı Ayarlar → Destek → Taleplerim'de görürsün, gelince posta da yollarız.")
 		return
 	}
 	if reasonNames[req.Reason] == "" {
@@ -199,7 +202,7 @@ func (w *World) reportPlayer(p, t *Player, account, charID int64, name string, r
 	r.TargetAccount, r.TargetID, r.TargetName = account, charID, name
 	r.Evidence = w.evidenceFor(p, t, charID)
 	w.saveReport(p, r, now)
-	reportResult(p, true, name+" şikâyet edildi. İncelenince sonucu posta kutuna gelir.")
+	reportResult(p, true, name+" şikâyet edildi. Durumunu Ayarlar → Destek → Taleplerim'de görürsün.")
 }
 
 type reportKey struct {
@@ -481,13 +484,19 @@ func (w *World) sanction(gm *Player, account, charID int64, name string, s store
 		return
 	}
 	s.AccountID, s.CharName, s.By = account, name, gm.Name
-	now := time.Now()
+	w.applySanction(&store.MarketOp{}, charID, s, time.Now())
+	w.sendSystem(gm, fmt.Sprintf("%s: %s kaydedildi.", name, s.Kind))
+}
+
+// applySanction, cezayı op'a ekleyip yazar ve oyundaki oyuncuya uygular. Oyun içi komuttan ya da ekip panelinden gelir.
+func (w *World) applySanction(op *store.MarketOp, charID int64, s store.Sanction, now time.Time) {
+	account := s.AccountID
 	t := w.byAccount[account]
 	st, known := w.standings[account]
 	if !known && t != nil {
 		st = t.standing
 	}
-	op := &store.MarketOp{Sanctions: []store.Sanction{s}}
+	op.Sanctions = append(op.Sanctions, s)
 	var title, body string
 	switch s.Kind {
 	case store.SanctionMute:
@@ -508,7 +517,7 @@ func (w *World) sanction(gm *Player, account, charID int64, name string, s store
 	w.standings[account] = st // yazma sıradayken yeniden giren oyuncuda da geçerli olsun
 	w.systemMail(op, charID, "Diyarlar Ekibi", title, body, 0, now)
 	w.saver.Market(op)
-	w.log.Warn("ceza", "tur", s.Kind, "hesap", account, "isim", name, "bitis", s.Until, "sebep", s.Reason, "gm", gm.Name)
+	w.log.Warn("ceza", "tur", s.Kind, "hesap", account, "isim", s.CharName, "bitis", s.Until, "sebep", s.Reason, "veren", s.By)
 	if t != nil {
 		t.standing = st
 		if s.Kind == store.SanctionBan {
@@ -518,7 +527,6 @@ func (w *World) sanction(gm *Player, account, charID int64, name string, s store
 			w.sendSystem(t, title+". "+body)
 		}
 	}
-	w.sendSystem(gm, fmt.Sprintf("%s: %s kaydedildi.", name, s.Kind))
 }
 
 func (w *World) closeReport(gm *Player, r *store.Report, note string) {
