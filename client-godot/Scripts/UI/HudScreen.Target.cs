@@ -40,38 +40,25 @@ public partial class HudScreen
         UiKit.Corner(_myBuffs, 0f, 0f, new Vector2(20 + InfoW + 10, 22), new Vector2(330, 62));
         _target.Visible = false;
 
-        // Dokunduğun oyuncu kendi ırkındansa ve partinde değilse: "Partiye davet".
-        _partyInviteBtn = UiKit.Button(this, "Partiye davet", InviteTarget, new Color(0.16f, 0.36f, 0.5f), UiTheme.FontSmall, 64);
-        UiKit.Corner(_partyInviteBtn, 0.5f, 0f, new Vector2(0, 176), new Vector2(300, 64));
-        _partyInviteBtn.OffsetLeft += 140; _partyInviteBtn.OffsetRight += 140;
-        _partyInviteBtn.Visible = false;
-
-        // Dokunduğun herhangi bir oyuncuyla (ırkı fark etmez): "Takas".
-        _tradeBtn = UiKit.Button(this, "Takas", TradeTarget, new Color(0.5f, 0.38f, 0.12f), UiTheme.FontSmall, 64);
-        UiKit.Corner(_tradeBtn, 0.5f, 0f, new Vector2(0, 176), new Vector2(300, 64));
-        _tradeBtn.OffsetLeft += 140; _tradeBtn.OffsetRight += 140;
-        _tradeBtn.Visible = false;
-
-        // Klandaysan (Lider ya da Yardımcı) ve dokunduğun oyuncu kendi ırkından, klansızsa: "Klana davet" (0.87.0).
-        _clanInviteBtn = UiKit.Button(this, "Klana davet", ClanInviteTarget, new Color(0.18f, 0.42f, 0.2f), UiTheme.FontSmall, 64);
-        UiKit.Corner(_clanInviteBtn, 0.5f, 0f, new Vector2(0, 176), new Vector2(300, 64));
-        _clanInviteBtn.OffsetLeft += 140; _clanInviteBtn.OffsetRight += 140;
-        _clanInviteBtn.Visible = false;
-
-        // Arkadaş ekle (0.89.0): dokunduğun kendi ırkından oyuncu arkadaş listende değilse: "Arkadaş ekle".
-        _friendBtn = UiKit.Button(this, "Arkadaş ekle", FriendTarget, new Color(0.12f, 0.42f, 0.38f), UiTheme.FontSmall, 64);
-        UiKit.Corner(_friendBtn, 0.5f, 0f, new Vector2(0, 176), new Vector2(300, 64));
-        _friendBtn.OffsetLeft += 140; _friendBtn.OffsetRight += 140;
-        _friendBtn.Visible = false;
-
-        // Seçili oyuncunun düğmelerinin en altında: şikâyet (içinde engelleme de var).
-        _reportBtn = UiKit.Button(this, "Şikâyet", () => { if (PlayerCombat.Instance?.Target is { } t) SikayetEt(t.DisplayName, t.EntityId); }, UiTheme.Dark, UiTheme.FontSmall, 64);
-        UiKit.Corner(_reportBtn, 0.5f, 0f, new Vector2(0, 176), new Vector2(300, 64));
-        _reportBtn.OffsetLeft += 140; _reportBtn.OffsetRight += 140;
-        _reportBtn.Visible = false;
+        // Seçili oyuncuyla yapılacaklar ekranda durmaz: hedef kutusuna dokununca açılan menüde (OyuncuMenusu.cs).
+        _hedefDugme = new HedefMenuDugmesi { Visible = false };
+        _hedefDugme.Pressed += () => _oyuncuMenu.AcKapat(PlayerCombat.Instance?.Target);
+        p.AddChild(_hedefDugme);
+        _oyuncuMenu = new OyuncuMenusu { Name = "OyuncuMenusu" };
+        AddChild(_oyuncuMenu);
+        _oyuncuMenu.Bagla(p);
+        _oyuncuMenu.Satir("Partiye davet", new Color(0.16f, 0.36f, 0.5f), t => CanInvite(t) && !Client.InDuel, t => Client.PartyInviteById(t.EntityId));
+        _oyuncuMenu.Satir("Takas", new Color(0.5f, 0.38f, 0.12f), _ => !Client.InTrade && !Client.InDuel && !Client.InCastle, t => Client.TradeRequestById(t.EntityId));
+        _oyuncuMenu.Satir("Klana davet", new Color(0.18f, 0.42f, 0.2f), t => CanClanInvite(t) && !Client.InDuel && !Client.InCastle, t => Client.ClanInviteById(t.EntityId));
+        _oyuncuMenu.Satir("Arkadaş ekle", new Color(0.12f, 0.42f, 0.38f), t => CanBefriend(t) && !Client.InDuel && !Client.InCastle, t => Client.FriendAddById(t.EntityId));
+        // En altta: şikâyet (içinde engelleme de var).
+        _oyuncuMenu.Satir("Şikâyet", UiTheme.Button, _ => true, t => SikayetEt(t.DisplayName, t.EntityId));
     }
 
-    Button _reportBtn;
+    HedefMenuDugmesi _hedefDugme;
+    OyuncuMenusu _oyuncuMenu;
+    public Control HedefDugmesi => _hedefDugme;
+    public OyuncuMenusu OyuncuMenu => _oyuncuMenu;
 
     /// Şikâyet kutusunu açar; gönderilince sonucu sunucu söyler (OnReportResult).
     public static void SikayetEt(string ad, uint varlik = 0) => GameUI.Instance?.Yazi.Sikayet(ad, (sebep, yazi, engelle) =>
@@ -149,21 +136,9 @@ public partial class HudScreen
         _myCc.Set(me?.Effects, LocalPlayer.Instance?.Sureler);
         _myBuffs.Set(me?.Effects, LocalPlayer.Instance?.Sureler);
 
-        _partyInviteBtn.Visible = CanInvite(t) && !Client.InDuel;
-        _reportBtn.Visible = t != null && t.Kind == EntityKind.Player && t.EntityId != Client.MyEntityId && !Kiralik(t);
-        _tradeBtn.Visible = t != null && t.Kind == EntityKind.Player && t.EntityId != Client.MyEntityId && !Kiralik(t) && !Client.InTrade && !Client.InDuel && !Client.InCastle;
+        _hedefDugme.Visible = t != null && t.Kind == EntityKind.Player && t.EntityId != Client.MyEntityId && !Kiralik(t);
+        _oyuncuMenu.Guncelle(_target.Visible && _hedefDugme.Visible ? t : null);
         _modeSwitch.Visible = !Client.InDuel; // maçta yuva modu yok: bar turnuvanın ortak skill'leri
-        // "Partiye davet" görünüyorsa Takas onun altına iner.
-        float ty = (_partyInviteBtn.Visible ? 248 : 176) + _hedefKayma;
-        _tradeBtn.OffsetTop = ty; _tradeBtn.OffsetBottom = ty + 64;
-        _clanInviteBtn.Visible = CanClanInvite(t) && !Client.InDuel && !Client.InCastle;
-        float cy = ty + (_tradeBtn.Visible ? 72 : 0);
-        _clanInviteBtn.OffsetTop = cy; _clanInviteBtn.OffsetBottom = cy + 64;
-        _friendBtn.Visible = CanBefriend(t) && !Client.InDuel && !Client.InCastle;
-        float fy = cy + (_clanInviteBtn.Visible ? 72 : 0);
-        _friendBtn.OffsetTop = fy; _friendBtn.OffsetBottom = fy + 64;
-        float sy = fy + (_friendBtn.Visible ? 72 : 0);
-        _reportBtn.OffsetTop = sy; _reportBtn.OffsetBottom = sy + 64;
 
         _attack.Active = pc?.Attacking ?? false;
         var aiming = pc?.Aiming;
@@ -281,13 +256,6 @@ public partial class HudScreen
         return true;
     }
 
-    void FriendTarget()
-    {
-        var t = PlayerCombat.Instance?.Target;
-        if (t == null) return;
-        Client.FriendAddById(t.EntityId);
-    }
-
     /// Menü butonundaki nokta: okunmamış posta sayısı, yoksa teslime hazır görev ya da arkadaşlık isteği için "!".
     void UpdateMenuDot()
     {
@@ -304,26 +272,5 @@ public partial class HudScreen
         if (t == null || c == null || ci == null || !ci.InClan || ci.MyRole == ClanRole.ClanMember) return false;
         return t.Kind == EntityKind.Player && t.EntityId != Client.MyEntityId && t.Faction == c.Faction && !Kiralik(t) &&
                string.IsNullOrEmpty(t.Clan) && ci.Members.Count < ci.MaxMembers;
-    }
-
-    void ClanInviteTarget()
-    {
-        var t = PlayerCombat.Instance?.Target;
-        if (t == null) return;
-        Client.ClanInviteById(t.EntityId);
-    }
-
-    void TradeTarget()
-    {
-        var t = PlayerCombat.Instance?.Target;
-        if (t == null) return;
-        Client.TradeRequestById(t.EntityId);
-    }
-
-    void InviteTarget()
-    {
-        var t = PlayerCombat.Instance?.Target;
-        if (t == null) return;
-        Client.PartyInviteById(t.EntityId);
     }
 }

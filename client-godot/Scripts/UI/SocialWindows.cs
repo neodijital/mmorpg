@@ -85,7 +85,7 @@ public partial class FriendsWindow : GameWindow
         string n = (_name.Text ?? "").Trim();
         if (n.Length == 0)
         {
-            GameUI.Instance?.Toast("Eklemek istediğin oyuncunun adını yaz (ya da oyuncuya dokunup \"Arkadaş ekle\" de)");
+            GameUI.Instance?.Toast("Eklemek istediğin oyuncunun adını yaz (ya da oyuncuyu seçip üstteki ad kutusundan \"Arkadaş ekle\" de)");
             return;
         }
         Client.FriendAdd(n);
@@ -138,7 +138,7 @@ public partial class FriendsWindow : GameWindow
         foreach (var r in fl.Requests) RequestRow(r);
         if (nf == 0)
             UiKit.BosDurum(_list, "arkadas", "Listende henüz kimse yok",
-                "Yukarıya bir oyuncunun adını yaz ya da oyuncuya dokunup \"Arkadaş ekle\"ye bas.");
+                "Yukarıya bir oyuncunun adını yaz ya da oyuncuyu seçip üstteki ad kutusundan \"Arkadaş ekle\"ye bas.");
         foreach (var f in fl.Friends) FriendRow(f);
     }
 

@@ -16,6 +16,7 @@ public partial class YuklemeEkrani : ColorRect
     {
         "Görevin yanındaki \"Git\" düğmesi karakterini görevin yerine kendisi yürütür.",
         "Büyük haritada bir yere dokun, karakterin oraya yürüsün.",
+        "Bir oyuncuyu seçip üstte adının yazdığı kutuya dokun: partiye davet, takas ve arkadaşlık orada.",
         "Canavara dokunmak onu yalnız seçer. Dövüş, Saldır'a ya da bir skill'e basınca başlar.",
         "Skill ve iksirlerin yerini sağ alttaki \"Düzenle\" ile değiştirebilirsin.",
         "Seviye atlayınca gelen puanları Karakter penceresinden dağıtmayı unutma.",

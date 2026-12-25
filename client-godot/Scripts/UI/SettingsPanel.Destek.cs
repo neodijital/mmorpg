@@ -17,7 +17,7 @@ public partial class SettingsPanel
         UiKit.Button(sira, "Yeni talep aç", TalepWindow.YeniTalep, UiTheme.Button, UiTheme.FontNormal, 90).SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _talepler = UiKit.Button(sira, "Taleplerim", () => OnTalepler?.Invoke(), UiTheme.AccentDark, UiTheme.FontNormal, 90);
         _talepler.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        UiKit.Label(v, "Bir oyuncuyu şikâyet etmek için ona dokunup \"Şikâyet\"e bas ya da Arkadaşlar penceresine adını yaz.", UiTheme.FontSmall, UiTheme.TextDim);
+        UiKit.Label(v, "Bir oyuncuyu şikâyet etmek için onu seç, üstte adının yazdığı kutuya dokunup \"Şikâyet\"e bas ya da Arkadaşlar penceresine adını yaz.", UiTheme.FontSmall, UiTheme.TextDim);
         UiKit.Label(v, "Kurallar", UiTheme.FontNormal, HudArt.Gold);
         UiKit.Label(v, Kurallar.Metin, UiTheme.FontSmall, UiTheme.Text);
         UiKit.Label(v, "Cezalar", UiTheme.FontNormal, HudArt.Gold);

@@ -106,7 +106,7 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   yazan eşya başka yerden düşürülürse sunucu açılmaz. Karakterin elindeki silah artık kuşanılan silaha göre değişir
   (diğer oyuncular da görür); modeli olmayan normal silah, sınıfın kendi silahını kendi rengine boyar.
 - **Parti (0.29.0):** aynı ırktan (İnsanlar ya da Elfler) en fazla 8 oyuncu parti kurar. Davet Menü → Parti'den isimle ya da
-  oyuncuya dokunup "Partiye davet" ile yapılır; davet edilen Kabul / Reddet görür (30 sn). Sadece lider davet eder, üye çıkarır ve
+  oyuncuyu seçip hedef kutusundaki "Partiye davet" ile yapılır; davet edilen Kabul / Reddet görür (30 sn). Sadece lider davet eder, üye çıkarır ve
   liderliği devreder; lider ayrılırsa liderlik sıradakine geçer, tek kişi kalınca parti dağılır, oyundan çıkan üye partiden düşer.
   Partideyken kesilen canavarın ödülü partinindir (üyelerin hasarı toplanır): **ganimet sandığa düşmez, eşyalar sırayla üyelerin
   çantasına girer** (1. eşya sıradaki üyeye, 2. eşya ondan sonrakine...; çantası dolu ya da uzakta olan atlanır, kimsede yer yoksa
@@ -144,7 +144,7 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   `server/scripts/icerik_uret.py` ile üretilir. İstemcide kül kaplı koyu zemin, kömürleşmiş ağaçlar ve çukurlarda parlayan lav
   gölleri (`Doga/zemin.gdshader` → `water_glow`, `Scripts/World/Nature.cs` → "kul" teması); lav şimdilik yalnız görüntüdür.
   Turu: `--oto-test --kul --isim=<GM karakter>`.
-- **Oyuncular arası takas (0.35.0):** pazar kurmadan, yüz yüze eşya ve Gold değiş tokuşu. Bir oyuncuya dokunup
+- **Oyuncular arası takas (0.35.0):** pazar kurmadan, yüz yüze eşya ve Gold değiş tokuşu. Bir oyuncuyu seçip hedef kutusundan
   **Takas**'a bas (ya da sohbete `/takas Ad` yaz); karşı tarafa istek gider, kabul edince ikisinde de takas penceresi açılır.
   Her biri çantasından eşya (yığının tamamı, 1 ya da 10 tane) ve Gold koyar, sonra **Kabul Ediyorum** der. Teklif her
   değiştiğinde iki tarafın kabulü de düşer (son anda eşya değiştirme kandırmacası olmaz); ikisi de kabul edince takas sunucuda
@@ -160,7 +160,7 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   `guven.en_az_seviye`, `guven.en_az_oyun_saati`, `buyuk_takas_gold`, `buyuk_takas_arti`). Kod:
   `server/internal/game/trade.go`, `client-godot/Scripts/UI/TradeWindow.cs`.
 - **Arkadaşlar ve posta (0.89.0):** Menü → **Arkadaşlar**: en fazla 50 arkadaş. İstek yalnız çevrimiçi ve aynı ırktan
-  oyuncuya gider (pencerede adı yazıp **İstek Gönder**, ya da oyuncuya dokunup **Arkadaş ekle**); karşı tarafa Kabul/Reddet
+  oyuncuya gider (pencerede adı yazıp **İstek Gönder**, ya da oyuncuyu seçip hedef kutusundan **Arkadaş ekle**); karşı tarafa Kabul/Reddet
   paneli çıkar, 60 sn içinde cevaplanmazsa düşer (bekleyen istekler pencerede de görünür). Kabul edince ikisinin listesine de
   yazılır, **Çıkar** ikisinden de siler. Listede çevrimiçi noktası, seviye, sınıf ve harita (çevrimdışıysa son bilinen) görünür;
   satırdan **Fısılda**, **Parti** daveti, **Posta** ve **Engelle**. Arkadaş oyuna girince/çıkınca sohbete satır düşer.
@@ -512,7 +512,7 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
   - İstemci (0.88.0): Menü → Klan Bilgisi (`Scripts/UI/ClanWindow.cs`). Klansızken kurma formu ve seviye tablosu;
     klandayken Üyeler (çevrimiçi/son görülme, rol, seviye, bağış; Lider/Yardımcı için davet, Yardımcı yap, Üye yap,
     Lider yap, Çıkar), Bağış (kalan hak, XP çubuğu, üç kademe) ve Dükkân sekmeleri. Ayrıl, Dağıt, Çıkar ve Lider yap iki
-    dokunuşla çalışır. Gelen davet ortada Kabul/Reddet kutusu; oyuncuya dokununca "Klana davet". Sohbette `/k mesaj`
+    dokunuşla çalışır. Gelen davet ortada Kabul/Reddet kutusu; oyuncu seçiliyken hedef kutusunda "Klana davet". Sohbette `/k mesaj`
     (yeşil [Klan] satırı), adın altında `<Klan adı>` (`NameTag.SetClan`). Oto-test: `--oto-test --klan --isim=Yavuz`.
   - Testler: `go test ./internal/game -run Clan` (kurma, davet, ayrılma ve bekleme, roller ve çıkarma, bağış sınırı,
     dükkân sınırı, klan sohbeti, açılışta yükleme).
@@ -660,6 +660,7 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
 - **Parti Ara ve yetkili işareti (0.250.0, 24.12.2026):** Menü → Parti → "Parti Ara": oyuncu ilan koyar; parti ilanına dokunan doğrudan girer, yalnız oyuncunun ilanına dokunan ona davet yollar. Irk ve seviye farkı kuralları davettekiyle aynı; ilan 2 saat sonra, parti dolunca ya da oyundan çıkınca düşer (`internal/game/party_board.go`). GM'in sohbet satırında altın renkli "YETKİLİ" yazar (`ChatMessage.official`, sunucu koyar); fısıltıda şifre sorulursa uyarı çıkar. Deneme: `--parti-ara`.
 - **Hesap işlemleri (0.249.0, 24.12.2026):** karakter seçme ekranında "Hesap": şifre değiştirme (eski cihaz anahtarları düşer), kurtarma kodu (e-posta istemediğimiz için unutulan şifrenin tek yolu; bir kez gösterilir, sunucu özetini saklar, giriş ekranında "Şifremi unuttum"), karakter silme (7 gün içinde geri alınır, adı o sürede ayrılmış kalır, haftada en çok 3, klan lideri ve GM silinemez) ve hesap silme (30 gün sonra kapanır, giriş iptal eder). Satırlar veritabanında kalır (`deleted_at`), kapanan hesabın kullanıcı adı, şifresi ve adresi silinir (`login/account.go`, `store/account.go`, göç 0016). Deneme: `--hesap`.
 - **Şikâyet, ceza, itiraz ve sohbet süzgeci (0.247.0, 24.12.2026):** hedefteki ya da fısıldaşılan oyuncu "Şikâyet" ile bildirilir (sebep + not); sunucu kanıtı kendisi ekler (son sohbet satırları, yer, eşya; `internal/game/report.go`, tablo `reports`). Şikâyet edilen, kimin şikâyet ettiğini öğrenmez; sonuç bildirene postayla gelir. Ceza her zaman sebep ve bitiş tarihi taşır, giriş ekranında yazar ve oradan itiraz edilir. GM komutları sohbetten: `/sikayetler`, `/sikayet <no>`, `/kapat <no> <sonuç>`, `/sustur <ad> <süre> <sebep>`, `/konustur`, `/ban <ad> <süre> <sebep>`, `/banac`, `/ceza <ad>`. Küfür yıldızlanır, para karşılığı Gold satan ve dış adres veren satır gitmez (`internal/suzgec`); adlarda küfür ve yetkili adı olmaz. Kurallar ve destek: Ayarlar → Destek; kayıtta kurallar kabul edilir. Deneme: `--sikayet`.
+- **Oyuncu menüsü (0.261.0, Yavuz 25.12.2026, yalnız istemci):** oyuncu seçince ekrana düğme çıkmaz. Partiye davet, Takas, Klana davet, Arkadaş ekle ve Şikâyet, üstteki hedef kutusuna (üç nokta) dokununca açılan menüdedir; seçim yapınca, dışarı dokununca ya da hedef değişince kapanır (`OyuncuMenusu.cs`, satırlar `HudScreen.Target.cs`). Deneme: `--sikayet`.
 - **Oyunun adı Elvoras (0.260.0, Yavuz 25.12.2026):** eski adı Diyarlar'dı. Oyun, uygulama, site, hikâye, "Elvoras Ekibi" postaları ve APK dosyası (`elvoras-<sürüm>-<kod>.apk`) yeni adla. Android paket adı (`com.neodijital.mmorpg`) aynı kaldı: güncelleme eski uygulamanın üstüne kurulur, hesap ve ayarlar durur. Bilerek eski adla kalanlar: GitHub gizli ayarı `DIYARLAR_DEBUG_KEYSTORE`, eski APK adını tanıyan kod, uygulanmış veritabanı göçü `0018_site.sql`. Deneme değişkenleri artık `ELVORAS_ETKINLIK_TEST`, `ELVORAS_DUELLO_TEST`.
 - **Resmî oyun sitesi (0.259.0, Yavuz 25.12.2026):** loginserver sunar; ayrı program ya da klasör yoktur (`internal/login/web*.go`, sayfalar ve resimler `internal/login/web/`). Haber, sınıf, dünya, hikâye, etkinlik saati ve sıralama sayfaları oyunun kendi verisinden (`server/data`) ve veritabanından gelir. Hesap: üyelik, giriş, şifre, kurtarma kodu, destek talebi, hesap silme (30 gün). Ekip paneli `/ekip`: GM karakterinin hesabı yöneticidir; "destek" yetkisi verilen hesap yalnız talep cevaplar ve en çok 7 gün susturur. Paneldeki cevap ve cezayı oyun sunucusu `panel_jobs` tablosundan 3 saniyede bir alır.
   - **Adresler:** `http://SUNUCU:7000/` yalnız herkese açık sayfaları gösterir; şifre isteyen sayfalar http'de kapalıdır. Tam site için: IIS'e URL Rewrite ve Application Request Routing (ARR) kurulur, IIS Yöneticisi → sunucu → Application Request Routing Cache → Server Proxy Settings → "Enable proxy" açılır, Plesk'te alan adına SSL verilir ve `server/scripts/site-web.config` sitenin kök klasörüne `web.config` adıyla konur. Sonra `server/data/site.yaml` içine adres ve iletişim bilgileri yazılır.

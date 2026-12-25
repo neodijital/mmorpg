@@ -46,8 +46,23 @@ public partial class DevAutomation
         Must(await Until(() => WorldView.Instance.TryGet(_bora.MyEntityId, out b), 8), "Bora görünüyor");
         PlayerCombat.Instance.Select(b);
         await PollWait(0.6);
-        await Shot("hedef_sikayet_dugmesi");
-        HudScreen.SikayetEt(b.DisplayName, b.EntityId);
+        // Oyuncu seçilince ekrana düğme çıkmaz; hedef kutusuna dokununca menü açılır, dışarı dokununca kapanır.
+        Must(!hud.OyuncuMenu.Visible && hud.HedefDugmesi.IsVisibleInTree(), "seçince menü kapalı");
+        await Shot("hedef_menusuz");
+        await Tap(hud.HedefDugmesi.GetGlobalRect().GetCenter());
+        Must(await Until(() => hud.OyuncuMenu.Visible, 3), "kutuya dokununca menü açıldı");
+        await PollWait(0.3);
+        await Shot("hedef_menusu");
+        await Tap(hud.GetGlobalRect().Size * new Vector2(0.62f, 0.6f));
+        Must(await Until(() => !hud.OyuncuMenu.Visible, 3), "dışarı dokununca kapandı");
+        PlayerCombat.Instance.Select(b);
+        await PollWait(0.3);
+        await Tap(hud.HedefDugmesi.GetGlobalRect().GetCenter());
+        await PollWait(0.3);
+        Button sikayet = null;
+        foreach (var n in hud.OyuncuMenu.FindChildren("*", "Button", true, false)) if (n is Button { Text: "Şikâyet" } d) sikayet = d;
+        await Tap(sikayet.GetGlobalRect().GetCenter());
+        Must(await Until(() => ui.Yazi.IsVisibleInTree(), 3) && !hud.OyuncuMenu.Visible, "menüden şikâyet kutusu açıldı");
         await PollWait(0.3);
         await Shot("sikayet_bos");
         ui.Yazi.Sec(0);
