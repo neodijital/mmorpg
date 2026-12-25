@@ -216,7 +216,7 @@ public partial class PartyWindow : GameWindow
         string n = (_name.Text ?? "").Trim();
         if (n.Length == 0)
         {
-            GameUI.Instance?.Toast("Davet edeceğin oyuncunun adını yaz (ya da oyuncuya dokunup \"Partiye davet\" de)");
+            GameUI.Instance?.Toast("Davet edeceğin oyuncunun adını yaz (ya da oyuncuyu seçip üstteki ad kutusundan \"Partiye davet\" de)");
             return;
         }
         Client.PartyInviteByName(n);
@@ -272,7 +272,7 @@ public partial class PartyWindow : GameWindow
         {
             bool hired = Client.Hire?.Bots.Count > 0;
             _head.Text = hired ? "Partinde kiralık üyelerin var" : "Partide değilsin";
-            if (!hired) UiKit.Label(_list, "Adını yaz, oyuncuya dokunup \"Partiye davet\" de ya da \"Parti Ara\" sayfasına bak.",
+            if (!hired) UiKit.Label(_list, "Adını yaz, oyuncuyu seçip üstteki ad kutusundan \"Partiye davet\" de ya da \"Parti Ara\" sayfasına bak.",
                 UiTheme.FontSmall, UiTheme.TextDim);
             HireSection(Client.Hire);
             return;

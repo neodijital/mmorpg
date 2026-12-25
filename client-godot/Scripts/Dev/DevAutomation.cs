@@ -1089,7 +1089,7 @@ public partial class DevAutomation : Node
         var pc = PlayerCombat.Instance;
         var hud = ui.Hud;
         for (int i = 0; i < 50 && client.Me == null; i++) await Wait(0.1);
-        // Bir bota dokun: hedef çerçevesinin altında "Partiye davet" çıkar.
+        // Bir bota dokun: hedef kutusunda üç nokta çıkar, "Partiye davet" oradaki menüde.
         RemoteEntity bot = null;
         for (int i = 0; i < 150 && bot == null; i++)
         {
@@ -1182,7 +1182,7 @@ public partial class DevAutomation : Node
         await Wait(0.5);
         await Shot("parti_ayrildi");
         if (client.InParty) throw new Exception("partiden ayrılınamadı");
-        // Partide değilken kendi ırkından bir oyuncuya dokun: "Partiye davet" butonu çıkar.
+        // Partide değilken kendi ırkından bir oyuncuya dokun: hedef kutusunda üç nokta çıkar.
         var mate = Nearest(EntityKind.Player, e => e.Faction == client.World.Character.Faction);
         if (mate != null)
         {
@@ -2895,6 +2895,18 @@ public partial class DevAutomation : Node
         await Wait(1.0);
         GD.Print($"[OTO-TEST] hedef: {t?.DisplayName} {t?.Hp}/{t?.MaxHp}");
         await Shot("pvp_arayuz_02_hedef");
+        // Dost oyuncu seçilince de düğme çıkmaz; yalnız hedef kutusuna dokununca menü açılır.
+        var dost = Nearest(EntityKind.Player, e => e.Faction == my && !e.Dead);
+        if (dost != null)
+        {
+            pc.Select(dost);
+            await Wait(0.6);
+            if (hud.OyuncuMenu.Visible) throw new Exception("dost seçilince menü kendiliğinden açıldı");
+            await Shot("pvp_arayuz_02_dost");
+            await Tap(hud.HedefDugmesi.GetGlobalRect().GetCenter());
+            await Wait(0.4);
+            await Shot("pvp_arayuz_02_dost_menu");
+        }
 
         // Parti listesi: botlar partiye giremez; görünüş için dost botlarla yerel bir parti durumu çizilir.
         var st = new PartyState { MaxMembers = 8 };
