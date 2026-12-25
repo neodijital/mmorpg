@@ -137,6 +137,12 @@ func TestSiteEsyalari(t *testing.T) {
 			}
 		}
 	}
+	// Açıklama gerçek kaynakla çelişmesin: taştan da çıkan eşya "sadece kutudan" demez.
+	for kod, l := range esyaKaynaklari(d) {
+		if a := d.Items[kod].Aciklama; strings.Contains(a, "Sadece") && slices.Contains(l, "Jungle Taşları") != strings.Contains(a, "Jungle Taşları") {
+			t.Errorf("%s: açıklaması (%s) kaynağıyla uyuşmuyor: %v", kod, a, l)
+		}
+	}
 	if _, n := v.Esyalar("yuzuk", "", "YUZUK"); n == 0 {
 		t.Error("arama Türkçe harfe takılıyor")
 	}

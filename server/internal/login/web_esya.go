@@ -217,7 +217,7 @@ func esyaKaynaklari(d *gamedata.Data) map[string][]string {
 
 	out := map[string][]string{}
 	ekle := func(kod, yazi string) {
-		if !slices.Contains(out[kod], yazi) {
+		if d.Items[kod] != nil && !slices.Contains(out[kod], yazi) { // herkese ödülü olmayan etkinliğin kodu boştur
 			out[kod] = append(out[kod], yazi)
 		}
 	}

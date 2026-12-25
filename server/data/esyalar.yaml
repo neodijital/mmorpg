@@ -630,7 +630,7 @@ esyalar:
     fiyat: 20000
     unique: true
     renk: "#9fd8ff"
-    aciklama: Gökten düşen bir taştan yapıldığı söylenir. Sadece kutulardan çıkar.
+    aciklama: Gökten düşen bir taştan yapıldığı söylenir. Sadece kutulardan ve Jungle Taşları'ndan çıkar.
   - kod: altin_kartal_kolyesi
     ad: Altın Kartal Kolyesi
     tur: kolye
@@ -644,7 +644,7 @@ esyalar:
     fiyat: 30000
     unique: true
     renk: "#ffcc33"
-    aciklama: "Sadece Altın Kutu'dan çıkar. İmparatorun habercileri takardı. Kapılar kendiliğinden açılırdı."
+    aciklama: "Sadece Altın Kutu'dan ve Jungle Taşları'ndan çıkar. İmparatorun habercileri takardı. Kapılar kendiliğinden açılırdı."
   - kod: simurg_tuyu_kupesi
     ad: Simurg Tüyü Küpesi
     tur: kupe
@@ -656,7 +656,7 @@ esyalar:
     fiyat: 30000
     unique: true
     renk: "#ff7a3c"
-    aciklama: "Sadece Altın Kutu'dan çıkar. Bir tüyü yanınca kendisi gelirmiş. Yakma, küpe bu."
+    aciklama: "Sadece Altın Kutu'dan ve Jungle Taşları'ndan çıkar. Bir tüyü yanınca kendisi gelirmiş. Yakma, küpe bu."
 
   # ---------------- Özel silahlar: sadece bosstan ya da sadece kutudan (Yavuz, Aralık 2026) ----------------
   # Aynı seviyedeki normal silahtan ~%15-18 daha güçlü ve biraz daha fazla ek özellikli; abartısız.
@@ -664,24 +664,24 @@ esyalar:
   # kaynak: kutu → sadece Bronz, Gümüş ve Altın Kutu'dan çıkar (kutular.yaml).
   # model: elde görünen 3B model (client-godot/Silahlar/<model>.glb, Meshy). renk: modelin parlama tonu ve ikon rengi.
   # Savaşçı (kılıç)
-  - { kod: safir_kilic,      ad: Sapphire Edge, tur: silah, siniflar: [savasci], stat_sarti: { guc: 65 }, seviye: 15, saldiri: 44, guc: 4,         fiyat: 6000,  unique: true, kaynak: kutu, model: kilic_safir, renk: "#3a8dff", aciklama: "Sadece Bronz, Gümüş ve Altın Kutu'dan çıkar. Bataklık daha gölken dibinden çıkan taşla dövüldü." }
+  - { kod: safir_kilic,      ad: Sapphire Edge, tur: silah, siniflar: [savasci], stat_sarti: { guc: 65 }, seviye: 15, saldiri: 44, guc: 4,         fiyat: 6000,  unique: true, kaynak: kutu, model: kilic_safir, renk: "#3a8dff", aciklama: "Sadece Bronz, Gümüş ve Altın Kutu ile Jungle Taşları'ndan çıkar. Bataklık daha gölken dibinden çıkan taşla dövüldü." }
   - { kod: yakut_ejder_kilici, ad: Ruby Drake, tur: silah, siniflar: [savasci], stat_sarti: { guc: 80 }, seviye: 20, saldiri: 59, guc: 5, day: 2, fiyat: 12000, unique: true, kaynak: boss, model: kilic_yakut, renk: "#e8202a", aciklama: "Sadece bosslardan düşer. Kabzasındaki ejder, sahibi yorulunca gözünü kapatır." }
-  - { kod: gul_dikeni_kilici, ad: Rosethorn, tur: silah, siniflar: [savasci], stat_sarti: { guc: 100 }, seviye: 25, saldiri: 71, guc: 6, day: 2, fiyat: 20000, unique: true, kaynak: kutu, model: kilic_gul, renk: "#ff5ab4", aciklama: "Sadece Gümüş ve Altın Kutu'dan çıkar. Sylvara'nın bahçesindeki güllerden biri demire dönmüş." }
+  - { kod: gul_dikeni_kilici, ad: Rosethorn, tur: silah, siniflar: [savasci], stat_sarti: { guc: 100 }, seviye: 25, saldiri: 71, guc: 6, day: 2, fiyat: 20000, unique: true, kaynak: kutu, model: kilic_gul, renk: "#ff5ab4", aciklama: "Sadece Gümüş ve Altın Kutu ile Jungle Taşları'ndan çıkar. Sylvara'nın bahçesindeki güllerden biri demire dönmüş." }
   - { kod: bordo_firtina_kilici, ad: Crimson Storm, tur: silah, siniflar: [savasci], stat_sarti: { guc: 115 }, seviye: 30, saldiri: 88, guc: 8, day: 3, fiyat: 32000, unique: true, kaynak: boss, model: kilic_firtina, renk: "#6a0820", aciklama: "Sadece bosslardan düşer. Kınından çıkarken gök gürler. Havayla ilgisi yok." }
   # Çevik (hançer)
-  - { kod: zumrut_dis_hancer, ad: Emerald Fang, tur: silah, siniflar: [cevik], stat_sarti: { cev: 65 }, seviye: 15, saldiri: 39, cev: 4,         fiyat: 6000,  unique: true, kaynak: kutu, model: hancer_zumrut, renk: "#2ed06a", aciklama: "Sadece Bronz, Gümüş ve Altın Kutu'dan çıkar. Yılan Kraliçesi'nin dökülen dişi. Yenisi çıkmıştır." }
+  - { kod: zumrut_dis_hancer, ad: Emerald Fang, tur: silah, siniflar: [cevik], stat_sarti: { cev: 65 }, seviye: 15, saldiri: 39, cev: 4,         fiyat: 6000,  unique: true, kaynak: kutu, model: hancer_zumrut, renk: "#2ed06a", aciklama: "Sadece Bronz, Gümüş ve Altın Kutu ile Jungle Taşları'ndan çıkar. Yılan Kraliçesi'nin dökülen dişi. Yenisi çıkmıştır." }
   - { kod: gece_gulu_hanceri, ad: Nightrose, tur: silah, siniflar: [cevik], stat_sarti: { cev: 80 }, seviye: 20, saldiri: 54, cev: 5, guc: 1, fiyat: 12000, unique: true, kaynak: boss, model: hancer_gece_gulu, renk: "#ff5ab4", aciklama: "Sadece bosslardan düşer. Yalnız karanlıkta açar. Gündüz sıradan bir bıçak sanılır." }
-  - { kod: buz_kesen_hancer,  ad: Frostbite, tur: silah, siniflar: [cevik], stat_sarti: { cev: 100 }, seviye: 25, saldiri: 67, cev: 6, guc: 2, fiyat: 20000, unique: true, kaynak: kutu, model: hancer_buz_kesen, renk: "#3a8dff", aciklama: "Sadece Gümüş ve Altın Kutu'dan çıkar. Kül Dağları'nda bile soğuk kalan tek demir." }
+  - { kod: buz_kesen_hancer,  ad: Frostbite, tur: silah, siniflar: [cevik], stat_sarti: { cev: 100 }, seviye: 25, saldiri: 67, cev: 6, guc: 2, fiyat: 20000, unique: true, kaynak: kutu, model: hancer_buz_kesen, renk: "#3a8dff", aciklama: "Sadece Gümüş ve Altın Kutu ile Jungle Taşları'ndan çıkar. Kül Dağları'nda bile soğuk kalan tek demir." }
   - { kod: kan_pencesi_hancer, ad: Bloodclaw, tur: silah, siniflar: [cevik], stat_sarti: { cev: 115 }, seviye: 30, saldiri: 81, cev: 8, guc: 2, fiyat: 32000, unique: true, kaynak: boss, model: hancer_kan, renk: "#6a0820", aciklama: "Sadece bosslardan düşer. Bir Harpi'nin pençesinden biçildi, hâlâ laf atar gibi çınlar." }
   # Büyücü (asa)
-  - { kod: gul_kristali_asasi, ad: Rose Crystal, tur: silah, siniflar: [buyucu], stat_sarti: { zeka: 65 }, seviye: 15, saldiri: 44, zeka: 4,         fiyat: 6000,  unique: true, kaynak: kutu, model: asa_gul, renk: "#ff5ab4", aciklama: "Sadece Bronz, Gümüş ve Altın Kutu'dan çıkar. Işığa tutunca içinde açık bir gül görünür." }
+  - { kod: gul_kristali_asasi, ad: Rose Crystal, tur: silah, siniflar: [buyucu], stat_sarti: { zeka: 65 }, seviye: 15, saldiri: 44, zeka: 4,         fiyat: 6000,  unique: true, kaynak: kutu, model: asa_gul, renk: "#ff5ab4", aciklama: "Sadece Bronz, Gümüş ve Altın Kutu ile Jungle Taşları'ndan çıkar. Işığa tutunca içinde açık bir gül görünür." }
   - { kod: buzul_asasi,        ad: Glacius, tur: silah, siniflar: [buyucu], stat_sarti: { zeka: 80 }, seviye: 20, saldiri: 59, zeka: 5, day: 1, fiyat: 12000, unique: true, kaynak: boss, model: asa_buzul, renk: "#3a8dff", aciklama: "Sadece bosslardan düşer. Üç yaz güneş görmeyen yıllardan kalma bir buz parçası." }
-  - { kod: alev_asasi,         ad: Flamecaller, tur: silah, siniflar: [buyucu], stat_sarti: { zeka: 100 }, seviye: 25, saldiri: 71, zeka: 6, day: 2, fiyat: 20000, unique: true, kaynak: kutu, model: asa_alev, renk: "#e8202a", aciklama: "Sadece Gümüş ve Altın Kutu'dan çıkar. Ateşi çağırır. Göndermeyi sen öğreneceksin." }
+  - { kod: alev_asasi,         ad: Flamecaller, tur: silah, siniflar: [buyucu], stat_sarti: { zeka: 100 }, seviye: 25, saldiri: 71, zeka: 6, day: 2, fiyat: 20000, unique: true, kaynak: kutu, model: asa_alev, renk: "#e8202a", aciklama: "Sadece Gümüş ve Altın Kutu ile Jungle Taşları'ndan çıkar. Ateşi çağırır. Göndermeyi sen öğreneceksin." }
   - { kod: zumrut_yildiz_asasi, ad: Emerald Star, tur: silah, siniflar: [buyucu], stat_sarti: { zeka: 115 }, seviye: 30, saldiri: 88, zeka: 8, day: 2, fiyat: 32000, unique: true, kaynak: boss, model: asa_zumrut, renk: "#2ed06a", aciklama: "Sadece bosslardan düşer. Geçit taşlarını diken büyücülerden birinindi." }
   # Şifacı (topuz)
-  - { kod: yaprak_topuzu,      ad: Verdant, tur: silah, siniflar: [saglikci], stat_sarti: { zeka: 65 }, seviye: 15, saldiri: 39, zeka: 4, day: 1, fiyat: 6000,  unique: true, kaynak: kutu, model: topuz_yaprak, renk: "#2ed06a", aciklama: "Sadece Bronz, Gümüş ve Altın Kutu'dan çıkar. Sapı hâlâ yaprak veriyor. Sonbaharda dökülüyor." }
+  - { kod: yaprak_topuzu,      ad: Verdant, tur: silah, siniflar: [saglikci], stat_sarti: { zeka: 65 }, seviye: 15, saldiri: 39, zeka: 4, day: 1, fiyat: 6000,  unique: true, kaynak: kutu, model: topuz_yaprak, renk: "#2ed06a", aciklama: "Sadece Bronz, Gümüş ve Altın Kutu ile Jungle Taşları'ndan çıkar. Sapı hâlâ yaprak veriyor. Sonbaharda dökülüyor." }
   - { kod: gul_isigi_topuzu,   ad: Roselight, tur: silah, siniflar: [saglikci], stat_sarti: { zeka: 80 }, seviye: 20, saldiri: 54, zeka: 5, day: 2, fiyat: 12000, unique: true, kaynak: boss, model: topuz_gul, renk: "#ff5ab4", aciklama: "Sadece bosslardan düşer. Aurelia'nın sönmeyen lambasından yakılmış bir ışık taşır." }
-  - { kod: gok_topuzu,         ad: Skyhammer, tur: silah, siniflar: [saglikci], stat_sarti: { zeka: 100 }, seviye: 25, saldiri: 67, zeka: 6, day: 2, fiyat: 20000, unique: true, kaynak: kutu, model: topuz_gok, renk: "#3a8dff", aciklama: "Sadece Gümüş ve Altın Kutu'dan çıkar. Yere değdiğinde gök gürültüsü bir adım arkadan gelir." }
+  - { kod: gok_topuzu,         ad: Skyhammer, tur: silah, siniflar: [saglikci], stat_sarti: { zeka: 100 }, seviye: 25, saldiri: 67, zeka: 6, day: 2, fiyat: 20000, unique: true, kaynak: kutu, model: topuz_gok, renk: "#3a8dff", aciklama: "Sadece Gümüş ve Altın Kutu ile Jungle Taşları'ndan çıkar. Yere değdiğinde gök gürültüsü bir adım arkadan gelir." }
   - { kod: bordo_kutsal_topuz, ad: Crimson Saint, tur: silah, siniflar: [saglikci], stat_sarti: { zeka: 115 }, seviye: 30, saldiri: 81, zeka: 8, day: 3, fiyat: 32000, unique: true, kaynak: boss, model: topuz_bordo, renk: "#6a0820", aciklama: "Sadece bosslardan düşer. Ejder savaşında yaralı saran bir sağlıkçıdan kaldı." }
 
   # ---------------- Şans Çarkı silahları (Yavuz kararı 19.12.2026; cark.yaml) ----------------
