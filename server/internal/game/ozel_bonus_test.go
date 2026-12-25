@@ -1,0 +1,164 @@
+package game
+
+import (
+	"math"
+	"testing"
+	"time"
+
+	"mmo/internal/pb"
+)
+
+// zindanSilahli: bu seviyede, elinde bu silah ve üstünde bu takılar olan oyuncu; zindanın ilk odası açık.
+func zindanSilahli(t *testing.T, class pb.CharacterClass, lvl int32, silah string, taki ...string) (*World, *Player, *zindanRun, time.Time) {
+	t.Helper()
+	w := testWorld()
+	p := zindanPlayer(t, w, 1, "Ozel", lvl)
+	p.Class = class
+	giy := func(slot pb.EquipSlot, kod string) {
+		if w.data.Items[kod] == nil {
+			t.Fatalf("%s yok", kod)
+		}
+		p.inv.Equip[slot] = kod
+	}
+	if silah != "" {
+		giy(pb.EquipSlot_EQUIP_WEAPON, silah)
+	}
+	for _, k := range taki {
+		giy(w.data.Items[k].Slot, k)
+	}
+	p.gm = true // stat şartına takılmasın
+	w.recalc(p)
+	p.HP, p.MP = p.MaxHP, p.dv.MaxMP
+	w.handleDungeonEnter(p)
+	z := w.zindanOf(p)
+	if z == nil {
+		t.Fatal("zindana girmeli")
+	}
+	now := zindanSn(w, time.Now(), w.data.Zindan.HazirlikSn+1)
+	if len(z.mobs) == 0 {
+		t.Fatal("ilk oda açılmalı")
+	}
+	return w, p, z, now
+}
+
+func TestOzelBonusHasar(t *testing.T) {
+	w, p, z, _ := zindanSilahli(t, pb.CharacterClass_CLASS_ROGUE, 20, "mahzen_hanceri", "mahzen_kolyesi")
+	m := z.mobs[0]
+	for _, c := range []struct {
+		pay  float64
+		want int32
+	}{{1, 1080}, {0.5, 1080}, {0.3, 1180}} {
+		m.HP = int32(float64(m.MaxHP) * c.pay)
+		if got := p.ozelHasar(foe{m: m}, 1000); got != c.want {
+			t.Errorf("can payı %.1f: hasar %d, beklenen %d", c.pay, got, c.want)
+		}
+	}
+	if got := p.ozelKoruma(m, 1000); got != 950 {
+		t.Errorf("zindan yaratığının hasarı %d, beklenen 950", got)
+	}
+	m.event = nil // zindan dışındaki yaratık: Mezar Avcısı ve Koruması işlemez
+	m.HP = m.MaxHP
+	if a, b := p.ozelHasar(foe{m: m}, 1000), p.ozelKoruma(m, 1000); a != 1000 || b != 1000 {
+		t.Errorf("zindan dışında hasar %d, gelen %d; 1000 kalmalı", a, b)
+	}
+	if got := p.ozelHasar(foe{p: p}, 1000); got != 1000 {
+		t.Errorf("oyuncuya karşı bonus işlememeli: %d", got)
+	}
+	p.inv.Equip[pb.EquipSlot_EQUIP_WEAPON] = "mahzen_yayi"
+	w.recalc(p)
+	m.HP = m.MaxHP
+	if got := p.ozelHasar(foe{m: m}, 1000); got != 1100 {
+		t.Errorf("İlk Ok: %d, beklenen 1100", got)
+	}
+}
+
+func TestOzelBonusDolum(t *testing.T) {
+	w, p, z, now := zindanSilahli(t, pb.CharacterClass_CLASS_WARRIOR, 20, "mahzen_kilici")
+	m := z.mobs[0]
+	p.HP = 1
+	w.strike(p, foe{m: m}, 200, now)
+	if p.HP != 7 {
+		t.Errorf("Can Çalma: can %d, beklenen 1+6", p.HP)
+	}
+	w, p, z, now = zindanSilahli(t, pb.CharacterClass_CLASS_MAGE, 20, "mahzen_asasi", "mahzen_yuzugu")
+	m = z.mobs[0]
+	p.HP, p.MP = 1, 0
+	w.strike(p, foe{m: m}, m.HP/2, now)
+	if p.HP != 1 || p.MP != 0 {
+		t.Errorf("ölmeyen yaratık doldurmamalı: can %d mana %d", p.HP, p.MP)
+	}
+	w.strike(p, foe{m: m}, m.HP, now)
+	can, mana := int32(math.Round(float64(p.MaxHP)*0.02)), int32(math.Round(float64(p.dv.MaxMP)*0.04))
+	if p.HP != 1+can || p.MP != mana {
+		t.Errorf("öldürünce can %d (beklenen %d), mana %d (beklenen %d)", p.HP, 1+can, p.MP, mana)
+	}
+	w, p, _, _ = zindanSilahli(t, pb.CharacterClass_CLASS_PRIEST, 20, "mahzen_topuzu")
+	if k := w.ozelSifa(p, p); math.Abs(k-1.08) > 1e-9 {
+		t.Errorf("Şifa Bereketi %.3f, beklenen 1.08", k)
+	}
+}
+
+// Zindan silahı aynı seviyedeki nadir ve unique silahların en güçlüsü olmamalı (Yavuz, 25.12.2026).
+func TestZindanSilahiEnGucluDegil(t *testing.T) {
+	w := testWorld()
+	for _, it := range w.data.ItemOrder {
+		if it.Kaynak != "zindan" || !it.IsWeapon() {
+			continue
+		}
+		daha := false
+		for _, o := range w.data.ItemOrder {
+			if o.IsWeapon() && o.Kaynak != "zindan" && o.Classes[0] == it.Classes[0] && o.IsBow() == it.IsBow() &&
+				o.Seviye <= it.Seviye+5 && o.Saldiri > it.Saldiri {
+				daha = true
+			}
+		}
+		if !daha {
+			t.Errorf("%s (%d saldırı) bu seviyenin en güçlü silahı olmuş", it.Ad, it.Saldiri)
+		}
+	}
+}
+
+func TestZindanGanimet(t *testing.T) {
+	w := testWorld()
+	g := &w.data.Zindan.Ganimet
+	silahSans, takiSans := g.SilahSans, g.TakiSans
+	defer func() { g.SilahSans, g.TakiSans = silahSans, takiSans }()
+	p := zindanPlayer(t, w, 1, "Ganimet", 10)
+	p.gm = true
+	g.SilahSans, g.TakiSans = 100, 100
+	for _, c := range []struct {
+		class pb.CharacterClass
+		lvl   int32
+		elde  string
+		want  string
+	}{
+		{pb.CharacterClass_CLASS_WARRIOR, 10, "", "mahzen_kilici"},
+		{pb.CharacterClass_CLASS_WARRIOR, 29, "", "mahzen_kilici"},
+		{pb.CharacterClass_CLASS_MAGE, 30, "", "mezar_asasi"},
+		{pb.CharacterClass_CLASS_PRIEST, 60, "", "mezar_krali_topuzu"},
+		{pb.CharacterClass_CLASS_ROGUE, 50, "egitim_hanceri", "mezar_krali_hanceri"},
+		{pb.CharacterClass_CLASS_ROGUE, 50, "egitim_yayi", "mezar_krali_yayi"},
+	} {
+		p.Class, p.Level = c.class, c.lvl
+		p.inv.Equip[pb.EquipSlot_EQUIP_WEAPON] = c.elde
+		got := w.zindanGanimet(p)
+		if len(got) != 2 || got[0].Kod != c.want || !got[1].IsAccessory() {
+			t.Errorf("sınıf %v sv %d: %v, beklenen %s ve bir takı", c.class, c.lvl, got, c.want)
+		}
+	}
+	g.SilahSans, g.TakiSans = silahSans, takiSans
+	var silah, taki int
+	const n = 20000
+	for range n {
+		for _, it := range w.zindanGanimet(p) {
+			if it.IsWeapon() {
+				silah++
+			} else {
+				taki++
+			}
+		}
+	}
+	if s, k := float64(silah)*100/n, float64(taki)*100/n; math.Abs(s-silahSans) > 1.5 || math.Abs(k-takiSans) > 1.5 {
+		t.Errorf("silah %%%.1f (beklenen %.0f), takı %%%.1f (beklenen %.0f)", s, silahSans, k, takiSans)
+	}
+}

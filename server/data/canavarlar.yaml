@@ -2321,7 +2321,4 @@ canavarlar:
     gorunum: insansi
     renk: "#6a7aa8"
     boyut: 2.2
-    boss: true
-    dusenler:
-      - { esya: buyuk_can_iksiri, sans: 60 }
-      - { esya: buyuk_mana_iksiri, sans: 40 }
+    boss: true  # eşyası ödülle verilir: zindan.yaml → ganimet (iksir düşürmez, Yavuz 25.12.2026)

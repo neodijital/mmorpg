@@ -164,3 +164,16 @@ dokusuz). Yavuz'un yay modelleri (Rogue Bow Hunter / Noble) depoya gelince büt�
 | `topuz_gok.glb` | Tripo metinden, silah sayfası (HD v3.1) | Sağlıkçı | Skyhammer | 22.12.2026 |
 | `topuz_bordo.glb` | Tripo metinden, silah sayfası (HD v3.1) | Sağlıkçı | Crimson Saint | 22.12.2026 |
 | `hancer_cark.glb` | Tripo metinden (HD v3.1) | Çevik | Fortune Fang | 22.12.2026 |
+
+## Unutulmuş Mahzen silahları (25.12.2026)
+
+Var olan modellerden `tools/meshy/silah_boya.py` ile boyandı (koyu metal, yeşil parlayan rün ve taşlar). Üç kademe (Crypt,
+Tomb, Gravelord) aynı modeli taşır.
+
+| Dosya | Şeklin kaynağı |
+|---|---|
+| `kilic_mahzen.glb` | `kilic_mor.glb` |
+| `hancer_mahzen.glb` | `hancer_mor.glb` |
+| `yay_mahzen.glb` | `yay_runlu.glb` |
+| `asa_mahzen.glb` | `asa_demir.glb` |
+| `topuz_mahzen.glb` | `topuz_altin.glb` |

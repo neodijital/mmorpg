@@ -5426,7 +5426,7 @@ type ItemDef struct {
 	Tier        string                 `protobuf:"bytes,22,opt,name=tier,proto3" json:"tier,omitempty"`      // yükseltilebilen eşyada kademe: hafif, orta, yuksek (değilse boş)
 	Model       string                 `protobuf:"bytes,23,opt,name=model,proto3" json:"model,omitempty"`    // karakterin üstünde görünen 3B modeli. Silahta client-godot/Silahlar/<model>.glb (boşsa sınıfın standart silahı);
 	// kask, zırh, eldiven, çizme, yüzük, küpe, kemer, kolyede client-godot/Giyim/<model>.glb (boşsa görünmez; 0.59.0+)
-	Source string `protobuf:"bytes,24,opt,name=source,proto3" json:"source,omitempty"` // "boss": sadece bosstan, "kutu": sadece kutudan, "cark": sadece Şans Çarkı'ndan çıkar (boşsa normal)
+	Source string `protobuf:"bytes,24,opt,name=source,proto3" json:"source,omitempty"` // "boss": sadece bosstan, "kutu": sadece kutudan, "cark": sadece Şans Çarkı'ndan, "zindan": sadece zindan ödülünden çıkar (boşsa normal)
 	// Takı dirençleri (kurgu 3.4): yüzük alev, küpe buz, kolye yıldırım; kemer Kılıç/Hançer Savunması (yüzde)
 	FireResist      int32 `protobuf:"varint,25,opt,name=fire_resist,json=fireResist,proto3" json:"fire_resist,omitempty"`
 	IceResist       int32 `protobuf:"varint,26,opt,name=ice_resist,json=iceResist,proto3" json:"ice_resist,omitempty"`
@@ -5445,8 +5445,9 @@ type ItemDef struct {
 	// "mithril" (esyalar.yaml → derece) ya da unique setin kodu: "temel" (Valor), "kahraman" (Titan), "efsane"
 	// (Dragonlord; setler.yaml'dan). Boşsa zemin nadir/unique bayrağına göre seçilir.
 	Grade         string      `protobuf:"bytes,33,opt,name=grade,proto3" json:"grade,omitempty"`
-	Bound         bool        `protobuf:"varint,34,opt,name=bound,proto3" json:"bound,omitempty"`    // karaktere bağlı: takas, pazar, posta ve satış yok (0.183.0+)
-	Costume       *CostumeDef `protobuf:"bytes,35,opt,name=costume,proto3" json:"costume,omitempty"` // yalnız type "kostum"
+	Bound         bool        `protobuf:"varint,34,opt,name=bound,proto3" json:"bound,omitempty"`                            // karaktere bağlı: takas, pazar, posta ve satış yok (0.183.0+)
+	Costume       *CostumeDef `protobuf:"bytes,35,opt,name=costume,proto3" json:"costume,omitempty"`                         // yalnız type "kostum"
+	BonusTexts    []string    `protobuf:"bytes,36,rep,name=bonus_texts,json=bonusTexts,proto3" json:"bonus_texts,omitempty"` // özel bonus satırları (zindan silah ve takıları; 0.267.0+)
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -5722,6 +5723,13 @@ func (x *ItemDef) GetBound() bool {
 func (x *ItemDef) GetCostume() *CostumeDef {
 	if x != nil {
 		return x.Costume
+	}
+	return nil
+}
+
+func (x *ItemDef) GetBonusTexts() []string {
+	if x != nil {
+		return x.BonusTexts
 	}
 	return nil
 }
@@ -6399,6 +6407,8 @@ type DungeonDef struct {
 	RewardItems     []string               `protobuf:"bytes,12,rep,name=reward_items,json=rewardItems,proto3" json:"reward_items,omitempty"` // "kod xADET"
 	FastRewardItems []string               `protobuf:"bytes,13,rep,name=fast_reward_items,json=fastRewardItems,proto3" json:"fast_reward_items,omitempty"`
 	BossName        string                 `protobuf:"bytes,14,opt,name=boss_name,json=bossName,proto3" json:"boss_name,omitempty"`
+	WeaponChance    float32                `protobuf:"fixed32,15,opt,name=weapon_chance,json=weaponChance,proto3" json:"weapon_chance,omitempty"` // yalnız burada çıkan silahın ve takının şansı (yüzde, ödüllü bitirişte; 0.267.0+)
+	AccessoryChance float32                `protobuf:"fixed32,16,opt,name=accessory_chance,json=accessoryChance,proto3" json:"accessory_chance,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -6529,6 +6539,20 @@ func (x *DungeonDef) GetBossName() string {
 		return x.BossName
 	}
 	return ""
+}
+
+func (x *DungeonDef) GetWeaponChance() float32 {
+	if x != nil {
+		return x.WeaponChance
+	}
+	return 0
+}
+
+func (x *DungeonDef) GetAccessoryChance() float32 {
+	if x != nil {
+		return x.AccessoryChance
+	}
+	return 0
 }
 
 type DungeonArea struct {
@@ -23176,7 +23200,7 @@ const file_game_proto_rawDesc = "" +
 	"\bskill_id\x18\x01 \x01(\tR\askillId\x12\x1f\n" +
 	"\vcooldown_ms\x18\x02 \x01(\x05R\n" +
 	"cooldownMs\x12\x14\n" +
-	"\x05combo\x18\x03 \x01(\bR\x05combo\"\xbc\a\n" +
+	"\x05combo\x18\x03 \x01(\bR\x05combo\"\xdd\a\n" +
 	"\aItemDef\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
@@ -23218,7 +23242,9 @@ const file_game_proto_rawDesc = "" +
 	"weaponKind\x12\x14\n" +
 	"\x05grade\x18! \x01(\tR\x05grade\x12\x14\n" +
 	"\x05bound\x18\" \x01(\bR\x05bound\x12)\n" +
-	"\acostume\x18# \x01(\v2\x0f.mmo.CostumeDefR\acostume\"\xc1\x05\n" +
+	"\acostume\x18# \x01(\v2\x0f.mmo.CostumeDefR\acostume\x12\x1f\n" +
+	"\vbonus_texts\x18$ \x03(\tR\n" +
+	"bonusTexts\"\xc1\x05\n" +
 	"\bSkillDef\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12)\n" +
@@ -23300,7 +23326,7 @@ const file_game_proto_rawDesc = "" +
 	"\x06castle\x18E \x01(\v2\x11.mmo.CastleLayoutR\x06castle\x12 \n" +
 	"\x05story\x18F \x01(\v2\n" +
 	".mmo.StoryR\x05story\x12)\n" +
-	"\adungeon\x18G \x01(\v2\x0f.mmo.DungeonDefR\adungeon\"\xe5\x03\n" +
+	"\adungeon\x18G \x01(\v2\x0f.mmo.DungeonDefR\adungeon\"\xb5\x04\n" +
 	"\n" +
 	"DungeonDef\x12\x15\n" +
 	"\x06map_id\x18\x01 \x01(\x05R\x05mapId\x12\x12\n" +
@@ -23318,7 +23344,9 @@ const file_game_proto_rawDesc = "" +
 	"\x05props\x18\v \x03(\v2\x10.mmo.DungeonPropR\x05props\x12!\n" +
 	"\freward_items\x18\f \x03(\tR\vrewardItems\x12*\n" +
 	"\x11fast_reward_items\x18\r \x03(\tR\x0ffastRewardItems\x12\x1b\n" +
-	"\tboss_name\x18\x0e \x01(\tR\bbossName\"u\n" +
+	"\tboss_name\x18\x0e \x01(\tR\bbossName\x12#\n" +
+	"\rweapon_chance\x18\x0f \x01(\x02R\fweaponChance\x12)\n" +
+	"\x10accessory_chance\x18\x10 \x01(\x02R\x0faccessoryChance\"u\n" +
 	"\vDungeonArea\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x13\n" +
 	"\x05min_x\x18\x02 \x01(\x02R\x04minX\x12\x13\n" +

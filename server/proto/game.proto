@@ -672,7 +672,7 @@ message ItemDef {
   string tier = 22;       // yükseltilebilen eşyada kademe: hafif, orta, yuksek (değilse boş)
   string model = 23;      // karakterin üstünde görünen 3B modeli. Silahta client-godot/Silahlar/<model>.glb (boşsa sınıfın standart silahı);
                           // kask, zırh, eldiven, çizme, yüzük, küpe, kemer, kolyede client-godot/Giyim/<model>.glb (boşsa görünmez; 0.59.0+)
-  string source = 24;     // "boss": sadece bosstan, "kutu": sadece kutudan, "cark": sadece Şans Çarkı'ndan çıkar (boşsa normal)
+  string source = 24;     // "boss": sadece bosstan, "kutu": sadece kutudan, "cark": sadece Şans Çarkı'ndan, "zindan": sadece zindan ödülünden çıkar (boşsa normal)
   // Takı dirençleri (kurgu 3.4): yüzük alev, küpe buz, kolye yıldırım; kemer Kılıç/Hançer Savunması (yüzde)
   int32 fire_resist = 25;
   int32 ice_resist = 26;
@@ -693,6 +693,7 @@ message ItemDef {
   string grade = 33;
   bool bound = 34;          // karaktere bağlı: takas, pazar, posta ve satış yok (0.183.0+)
   CostumeDef costume = 35;  // yalnız type "kostum"
+  repeated string bonus_texts = 36; // özel bonus satırları (zindan silah ve takıları; 0.267.0+)
 }
 
 message SkillDef {
@@ -801,6 +802,8 @@ message DungeonDef {
   repeated string reward_items = 12;       // "kod xADET"
   repeated string fast_reward_items = 13;
   string boss_name = 14;
+  float weapon_chance = 15;               // yalnız burada çıkan silahın ve takının şansı (yüzde, ödüllü bitirişte; 0.267.0+)
+  float accessory_chance = 16;
 }
 message DungeonArea {
   string name = 1;

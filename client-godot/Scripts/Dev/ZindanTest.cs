@@ -130,6 +130,19 @@ public partial class DevAutomation
         await Shot("pencere_icerde");
         hud.ZindanWin.Close();
         if (!gez) Dogru(bilgi.RewardsLeft == d.DailyRewards - 1 && bilgi.BestSeconds > 0, $"ödül sayıldı, süre {bilgi.BestSeconds} sn");
+        // Yalnız bu zindandan çıkan eşyaların kartları (GM ile verilir).
+        client.SendChat(ChatChannel.ChatLocal, "/ver gravelord");
+        await Bekle(() => client.Inventory.Items.Any(e => e.ItemId == "mezar_krali_kilici"), "zindan silahları çantada");
+        hud.Inventory.Open();
+        foreach (var kod in new[] { "mezar_krali_kilici", "mezar_krali_hanceri", "mezar_krali_topuzu" })
+        {
+            hud.Inventory.SlotPressed(client.Inventory.Items.First(e => e.ItemId == kod).Slot);
+            await Wait(0.5);
+            Dogru(GetViewport().GetVisibleRect().Encloses(hud.Popup.GetGlobalRect()), kod + " kartı ekrana sığıyor");
+            await Shot("kart_" + kod);
+        }
+        hud.Popup.Visible = false;
+        hud.Inventory.Close();
         client.DungeonLeave();
         await Bekle(() => FlatDist(LocalPlayer.Instance.GlobalPosition, once) < 30 && !WorldBuilder.YuklemeEkraniAcik, "çıkınca geldiği yere döndü", 120);
         await Wait(1);

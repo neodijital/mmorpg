@@ -499,7 +499,7 @@ func (w *World) updatePlayerCombat(p *Player, now time.Time) {
 			w.breakInvisibility(p)
 			k := w.normalHitMul(p)
 			amount, kind := rollHitZ(w.data, w.rng, p.fighter(), f.fighter(), k, 0, "", k)
-			amount = w.pvpScale(f, amount)
+			amount = p.ozelHasar(f, w.pvpScale(f, amount))
 			if p.duel == nil && w.activeWeapon(p).IsBow() {
 				w.emitArrow(p, "", t.X, t.Z, t.ID)
 			}
