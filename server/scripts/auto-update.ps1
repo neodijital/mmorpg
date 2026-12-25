@@ -11,7 +11,9 @@
 #   4. Servisler 30 sn içinde ayağa kalkmazsa eski .exe'lere VE C:\oyun'un eski commit'ine geri dön.
 # Veri (data klasörü, C:\oyun'daki git) ile .exe her zaman aynı sürümde kalır: biri değişemezse
 # öbürü de eskiye döner. (20.12.2026: exe kilitli kaldı, veri yeni exe eski kaldı, oyun açılmadı.)
-# Başarısız olan commit tekrar denenmez; main'e yeni bir commit gelince yeniden denenir.
+# Başarısız olan commit en çok $MaxTry kez, $RetryMinutes dakika arayla yeniden denenir (geçici bir takılma sunucuyu eskide
+# bırakmasın); main'e yeni bir commit gelince sayaç baştan başlar.
+# Son durum server\guncelleme\durum.txt'e yazılır, http://SUNUCU:7000/durum gösterir (sunucuya girmeden bakılabilsin).
 # Ayrıca her çalışmada GitHub'daki en yeni Release'teki telefon APK'sını server\guncelleme'ye indirir (Sync-Apk).
 # Yeni commit'in telefon sürümü de yeniyse (project.godot → config/version_code) sunucu onun APK'sı hazır olmadan
 # yenilenmez (en çok $ApkWaitMinutes): APK servisler başlamadan hemen önce yayımlanır, eski sürümle geri girilemez.
@@ -26,7 +28,9 @@ $RootDir    = Split-Path $ServerDir -Parent             # C:\oyun
 $BuildDir   = "$RootDir-build"                          # C:\oyun-build
 $LogDir     = Join-Path $RootDir "services\logs"
 $LogFile    = Join-Path $LogDir "auto-update.log"
-$StateFile  = Join-Path $RootDir "services\auto-update.state"
+$StateFile  = Join-Path $RootDir "services\auto-update.state"   # başarısız olan: "<commit> <kaç kez denendi>"
+$MaxTry       = 4
+$RetryMinutes = 10
 # Şu an çalışan .exe'lerin hangi commit'ten derlendiği. Yoksa (ilk kurulum veya elle git pull) yeniden derlenir.
 $DeployedFile = Join-Path $RootDir "services\deployed.commit"
 $Branch     = "main"
@@ -52,6 +56,7 @@ function Run($exe, [string[]]$arguments, [switch]$Quiet) {
     $ErrorActionPreference = "Continue"
     $out = & $exe @arguments 2>&1 | ForEach-Object { "$_" }
     $code = $LASTEXITCODE
+    $script:LastOut = @($out)
     if (-not $Quiet -or $code -ne 0) {
         foreach ($l in $out) { if ($l.Trim()) { Log "   $l" } }
     }
@@ -63,6 +68,39 @@ function RunOut($exe, [string[]]$arguments) {
     $out = & $exe @arguments 2>$null
     if ($LASTEXITCODE -ne 0) { throw "$exe $($arguments -join ' ') başarısız" }
     return ($out | Select-Object -Last 1).Trim()
+}
+
+# Güncellemenin son durumunu herkesin açabildiği /durum sayfasına yazar: buraya yol, adres ya da hata dökümü koyma.
+function Set-Status($text) {
+    try {
+        $f = Join-Path $ServerDir "guncelleme\durum.txt"
+        New-Item -ItemType Directory -Force -Path (Split-Path $f -Parent) | Out-Null
+        [IO.File]::WriteAllText($f, ("{0:yyyy-MM-dd HH:mm} {1}`n" -f (Get-Date), $text), (New-Object Text.UTF8Encoding $false))
+    }
+    catch { Log "durum.txt yazılamadı: $_" }
+}
+
+# Durum dosyasındaki "<commit> <deneme>" satırını okur (eski biçimde yalnız commit yazar: 1 deneme).
+function Get-Failed {
+    if (-not (Test-Path $StateFile)) { return @{ Commit = ""; Try = 0 } }
+    $p = (Get-Content $StateFile -Raw).Trim() -split '\s+'
+    return @{ Commit = $p[0]; Try = $(if ($p.Count -gt 1) { [int]$p[1] } else { 1 }) }
+}
+
+# Başarısız denemeyi sayar ve nedenini yazar.
+function Set-Failed($commit, $reason) {
+    $f = Get-Failed
+    $n = if ($f.Commit -eq $commit) { $f.Try + 1 } else { 1 }
+    Set-Content -Path $StateFile -Value "$commit $n"
+    Set-Status "$($commit.Substring(0, 7)) kurulamadı ($n. deneme, en çok $MaxTry): $reason"
+}
+
+# Başarısız olmuş bu commit şimdi atlanmalı mı (deneme hakkı bitti ya da aradan yeterince zaman geçmedi).
+function Test-SkipFailed($commit) {
+    $f = Get-Failed
+    if ($f.Commit -ne $commit) { return $false }
+    if ($f.Try -ge $MaxTry) { return $true }
+    return ((Get-Date) - (Get-Item $StateFile).LastWriteTime).TotalMinutes -lt $RetryMinutes
 }
 
 # SYSTEM hesabında PATH eksik olabilir: Go ve Git'i ekle, Go önbelleğini C:\oyun\tools altına al.
@@ -223,8 +261,7 @@ try {
 
     if ($target -eq $current -and -not $Force) { Publish-Apk; exit 0 }   # yeni bir şey yok (log kirletme)
 
-    $lastFailed = if (Test-Path $StateFile) { (Get-Content $StateFile -Raw).Trim() } else { "" }
-    if ($target -eq $lastFailed -and -not $Force) { Publish-Apk; exit 0 } # bu commit zaten denendi ve başarısız oldu
+    if (-not $Force -and (Test-SkipFailed $target)) { Publish-Apk; exit 0 }   # bu commit denendi ve başarısız oldu
 
     if (-not $Force -and (Test-ApkPending $target)) { exit 0 }
 
@@ -243,13 +280,16 @@ try {
         Log "go vet"
         if ((Run go @("vet", "./...")) -ne 0) { throw "go vet başarısız" }
         Log "go test"
-        if ((Run go @("test", "./...") -Quiet) -ne 0) { throw "testler başarısız" }
+        if ((Run go @("test", "./...") -Quiet) -ne 0) {
+            $bad = @($LastOut | Where-Object { $_ -match '^\s*--- FAIL: (\S+)|^(panic: .*)|^FAIL\s+(\S+)' } | ForEach-Object { $_.Trim() } | Select-Object -First 6)
+            throw "testler başarısız: $($bad -join '; ')"
+        }
         Log "go build"
         New-Item -ItemType Directory -Force -Path $stageBin | Out-Null
         if ((Run go @("build", "-o", ($stageBin + [IO.Path]::DirectorySeparatorChar), "./cmd/...")) -ne 0) { throw "derleme başarısız" }
     }
     catch {
-        Set-Content -Path $StateFile -Value $target
+        Set-Failed $target "$_"
         Log "!!! $short derlenemedi/test geçmedi: $_ . Çalışan sunucuya dokunulmadı."
         exit 1
     }
@@ -291,7 +331,7 @@ try {
             Restore-Repo $oldHead
         }
         catch { Log "!!! Eski sürüme dönülürken hata: $_" }
-        Set-Content -Path $StateFile -Value $target
+        Set-Failed $target "yeni dosyalar yerine konamadı, eski sürüm çalışıyor"
         Start-Service -Name $GameServices -ErrorAction SilentlyContinue
         exit 1
     }
@@ -314,16 +354,18 @@ try {
         }
         catch { Log "!!! Eski sürüme dönülürken hata: $_" }
         Start-Service -Name $GameServices -ErrorAction SilentlyContinue
-        Set-Content -Path $StateFile -Value $target
+        Set-Failed $target "yeni sürümle açılmayan servis: $(($down | ForEach-Object Name) -join ', '); eski sürüm çalışıyor"
         exit 1
     }
 
     if (Test-Path $StateFile) { Remove-Item $StateFile -Force }
     Set-Content -Path $DeployedFile -Value $target
+    Set-Status "$short çalışıyor"
     Log "=== Güncelleme tamam: $short çalışıyor."
 }
 catch {
     Log "!!! Hata: $_"
+    if (-not (Get-Failed).Commit) { Set-Status "güncelleme denetlenemedi (GitHub'a erişim?), birazdan yeniden denenecek" }
     exit 1
 }
 finally {
