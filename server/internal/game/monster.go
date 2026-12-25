@@ -422,7 +422,7 @@ func (w *World) updateMonster(m *Monster, now time.Time, dt float32) {
 		if now.After(m.nextAttack) {
 			m.nextAttack = now.Add(time.Duration(m.def.SaldiriAraligi * float64(time.Second)))
 			amount, kind := rollHit(w.data, w.rng, m.fighter(), p.fighter(), w.bossOfke(m, now), 0, "")
-			amount = p.ozelKoruma(m, amount)
+			amount = p.ozelKoruma(amount)
 			w.emitCombat(m.ID, p.ID, "", amount, kind, p.X, p.Z)
 			p.lastCombat = now
 			if kind != pb.CombatKind_MISS {

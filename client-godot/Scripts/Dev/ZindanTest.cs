@@ -132,9 +132,11 @@ public partial class DevAutomation
         if (!gez) Dogru(bilgi.RewardsLeft == d.DailyRewards - 1 && bilgi.BestSeconds > 0, $"ödül sayıldı, süre {bilgi.BestSeconds} sn");
         // Yalnız bu zindandan çıkan eşyaların kartları (GM ile verilir).
         client.SendChat(ChatChannel.ChatLocal, "/ver gravelord");
-        await Bekle(() => client.Inventory.Items.Any(e => e.ItemId == "mezar_krali_kilici"), "zindan silahları çantada");
+        await Wait(2.5);   // sohbet hız sınırı
+        client.SendChat(ChatChannel.ChatLocal, "/ver mezar kralı");
+        await Bekle(() => client.Inventory.Items.Any(e => e.ItemId == "mezar_krali_kolyesi"), "zindan eşyaları çantada");
         hud.Inventory.Open();
-        foreach (var kod in new[] { "mezar_krali_kilici", "mezar_krali_hanceri", "mezar_krali_topuzu" })
+        foreach (var kod in new[] { "mezar_krali_kilici", "mezar_krali_hanceri", "mezar_krali_kolyesi" })
         {
             hud.Inventory.SlotPressed(client.Inventory.Items.First(e => e.ItemId == kod).Slot);
             await Wait(0.5);
