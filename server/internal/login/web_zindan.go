@@ -43,7 +43,9 @@ type siteZindan struct {
 	Kral         siteYaratik
 	Silahlar     []siteGanimet
 	Takilar      []siteGanimet
-	Ortak        []siteBonus // bütün silahlarda aynı olan bonus: her kartta yinelenmez
+	Kolye        []siteGanimet // en nadir eşya: ayrı zar
+	Parsomenler  []string      // yaratıklardan düşen Upgrade Scroll'lar
+	Ortak        []siteBonus   // bütün silahlarda aynı olan bonus: her kartta yinelenmez
 	Bitiren      string
 	Hizli        string
 	KademeSayisi int
@@ -70,6 +72,11 @@ func siteZindani(d *gamedata.Data, yaratik func(*gamedata.Monster) siteYaratik) 
 			if !gorulen[m.Monster] {
 				gorulen[m.Monster] = true
 				z.Yaratiklar = append(z.Yaratiklar, yaratik(t))
+				for _, x := range t.Dusenler {
+					if it := d.Items[x.Esya]; it != nil && it.Tur == "parsomen" && !slices.Contains(z.Parsomenler, it.Ad) {
+						z.Parsomenler = append(z.Parsomenler, it.Ad)
+					}
+				}
 			}
 		}
 		s.Kim = strings.Join(kim, ", ")
@@ -78,6 +85,7 @@ func siteZindani(d *gamedata.Data, yaratik func(*gamedata.Monster) siteYaratik) 
 	k := c.Ganimet.Kademeler
 	z.Silahlar = ganimetler(d, c.Ad, k, func(k gamedata.ZindanKademe) []string { return k.Silahlar })
 	z.Takilar = ganimetler(d, c.Ad, k, func(k gamedata.ZindanKademe) []string { return k.Takilar })
+	z.Kolye = ganimetler(d, c.Ad, k, func(k gamedata.ZindanKademe) []string { return []string{k.Kolye} })
 	if len(z.Silahlar) > 1 {
 		for _, b := range z.Silahlar[0].Bonus {
 			if !slices.ContainsFunc(z.Silahlar, func(s siteGanimet) bool { return !slices.Contains(s.Bonus, b) }) {
@@ -91,7 +99,8 @@ func siteZindani(d *gamedata.Data, yaratik func(*gamedata.Monster) siteYaratik) 
 	return z
 }
 
-// ganimetler: kademelerin listeleri aynı sıradadır (kılıç, hançer...); resim ve bonus en üst kademeden.
+// ganimetler: kademelerin listeleri aynı sıradadır (kılıç, hançer...); resim en üst kademeden. Bonusun sayısı kademeyle
+// değişiyorsa hepsi yazılır: "Kral Koruması %5 / %7 / %10".
 func ganimetler(d *gamedata.Data, zindan string, k []gamedata.ZindanKademe, liste func(gamedata.ZindanKademe) []string) []siteGanimet {
 	var out []siteGanimet
 	for i, x := range k {
@@ -106,6 +115,7 @@ func ganimetler(d *gamedata.Data, zindan string, k []gamedata.ZindanKademe, list
 			}
 			g := &out[j]
 			g.Kademeler = append(g.Kademeler, siteKademe{it.Ad, aralik})
+			eski := g.Bonus
 			g.Ad, g.Resim, g.Bonus = takiAdlari[it.Tur], "", nil
 			if it.IsWeapon() && len(it.Classes) > 0 {
 				s := d.Classes[it.Classes[0]]
@@ -121,6 +131,12 @@ func ganimetler(d *gamedata.Data, zindan string, k []gamedata.ZindanKademe, list
 			}
 			for _, b := range it.Ozel.Yazilar(zindan) {
 				ad, yazi, _ := strings.Cut(b, ": ")
+				bosluk := strings.LastIndexByte(ad, ' ')
+				for _, e := range eski {
+					if e.Ad != ad && strings.HasPrefix(e.Ad, ad[:bosluk+1]) {
+						ad = e.Ad + " /" + ad[bosluk:]
+					}
+				}
 				g.Bonus = append(g.Bonus, siteBonus{ad, ilkBuyuk(yazi)})
 			}
 		}

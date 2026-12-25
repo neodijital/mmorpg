@@ -10,6 +10,7 @@ import (
 	"net/url"
 	"os"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -86,7 +87,7 @@ func TestSiradakiler(t *testing.T) {
 		}
 	}
 	z := v.Zindan
-	if z == nil || len(z.Odalar) == 0 || !z.Odalar[len(z.Odalar)-1].Boss || len(z.Silahlar) != 5 || len(z.Takilar) == 0 || len(v.Kutular) != 3 {
+	if z == nil || len(z.Odalar) == 0 || !z.Odalar[len(z.Odalar)-1].Boss || len(z.Silahlar) != 5 || len(z.Takilar) == 0 || len(z.Kolye) != 1 || len(z.Parsomenler) == 0 || len(v.Kutular) != 3 {
 		t.Fatalf("zindan sayfasının verisi eksik: %+v", z)
 	}
 	for _, y := range append([]siteYaratik{z.Kral}, z.Yaratiklar...) {
@@ -94,7 +95,7 @@ func TestSiradakiler(t *testing.T) {
 			t.Errorf("zindan: %s için resim (y_<kod>.webp) ya da not yok", y.Ad)
 		}
 	}
-	for _, g := range append(z.Silahlar, z.Takilar...) {
+	for _, g := range slices.Concat(z.Silahlar, z.Takilar, z.Kolye) {
 		if g.Resim == "" || len(g.Bonus) == 0 || len(g.Kademeler) != len(z.Ganimet.Kademeler) {
 			t.Errorf("zindan eşyası eksik (resim e_<kod>.webp, bonus, kademe): %+v", g)
 		}

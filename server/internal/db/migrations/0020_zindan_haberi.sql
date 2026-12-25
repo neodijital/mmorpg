@@ -7,7 +7,9 @@ INSERT INTO news (kind, title, summary, body, image, author, published_at) VALUE
 ## Zindanda ne var?
 - Beş oda ve sonda tahtını bırakmayan Mezar Kralı. Bir odayı temizlemeden sıradaki kapı açılmaz.
 - Süre dolmadan bitirene Gümüş Kutu, 12 dakikadan önce bitirene ek olarak Bronz Kutu. Günde 3 kez ödül alırsın.
-- Yalnız burada çıkan silahlar, yüzükler ve kolyeler. Her silahın kendine özgü bir bonusu var.
+- Yalnız burada çıkan silahlar ve yüzükler. Her silahın kendine özgü bir bonusu var.
+- Çok nadir çıkan kolye. Yaratıktan da oyuncudan da gelen her hasarı azaltır.
+- Zindan yaratıklarından arada düşen Upgrade Scroll''lar.
 
 ## Kutular da değişti
 - Bronz, Gümüş ve Altın Kutu''dan artık iksir çıkmıyor.
