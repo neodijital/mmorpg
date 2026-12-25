@@ -91,6 +91,10 @@ func (w *World) recall(p *Player, now time.Time) {
 		return
 	}
 	p.lastRecall = now
+	if w.zindanOf(p) != nil { // zindandan çıkış: geldiği yere
+		w.handleDungeonLeave(p)
+		return
+	}
 	p.target = 0
 	p.openChest = 0
 	x, z := w.playerHome(p)

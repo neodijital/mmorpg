@@ -436,3 +436,28 @@ haritalar:
         - { tur: duz, x: 512, z: 312, yaricap: 18 }
         - { tur: duz, x: 685.205, z: 612, yaricap: 18 }
         - { tur: duz, x: 338.795, z: 612, yaricap: 18 }
+
+  # Unutulmuş Mahzen (süreli zindan, Yavuz isteği 25.12.2026; zindan.yaml). Geçidi yok: Etkinlikler → Unutulmuş Mahzen'den
+  # girilir, her grup ayrı bir örnekte (oda) oynar. Yer altı: arazi dümdüz; duvarların yürünmez kutuları zindan.yaml'daki
+  # oda ve koridorlardan kurulur, istemcide duvarları ve dekoru ZindanSahnesi.cs çizer.
+  - kod: mahzen
+    id: 12
+    ad: Unutulmuş Mahzen
+    seviye: "10-60"
+    giris: [128, 26]
+    boyut: 256
+    zemin: "#c9bfae"
+    agac: ""
+    kaya: "#4a4a50"
+    sis: "#14161c"
+    sik: 0
+    arazi:
+      engebe: 0
+      dag: 0
+      dag_kalinlik: 0
+      tepe: 0
+      ic_dag: 0
+      yayla: 0
+      cukur: 0
+      tohum: 125
+      yolsuz: true

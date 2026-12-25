@@ -182,7 +182,7 @@ func TestBossYenildiDuyurusu(t *testing.T) {
 		t.Fatal("boss yenilince duyuru gelmedi")
 	}
 	for _, m := range w.data.MonsterOrder {
-		if _, ok := w.data.Story.Bosses[m.Kod]; m.Boss != ok {
+		if _, ok := w.data.Story.Bosses[m.Kod]; m.Boss != ok && m.Kod != w.data.Zindan.Boss { // zindan boss'u duyurulmaz
 			t.Errorf("hikaye.yaml → duyurular: %s, boss %v, söz %v", m.Kod, m.Boss, ok)
 		}
 	}

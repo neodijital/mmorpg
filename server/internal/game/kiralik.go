@@ -4,7 +4,7 @@ package game
 //
 // Partisi olmayan oyuncu Gold'la en fazla en_fazla bot kiralar. Botlar yalnız ona özel bir partidir (gerçek Party
 // kurulmaz): gerçek bir partiye girince, PvP haritasında, düelloda ve etkinlikte ortadan kalkar, sonra kendiliğinden
-// dönerler. Oyuncuyu sürekli izler; yalnız onun Saldır dediği canavara (Player.target) saldırır, o bırakınca dururlar.
+// dönerler. Tek etkinlik istisnası süreli zindandır: tek başına giren oyuncunun yanında gelirler (zindan.go). Oyuncuyu sürekli izler; yalnız onun Saldır dediği canavara (Player.target) saldırır, o bırakınca dururlar.
 // Canavara verdikleri hasar oyuncunun sayılır (hirer), ödülün hepsi onundur.
 //
 // Kiralama kaydı Progress.Kiralik'te durur, süre oyuncu çıkınca da işler. Botun kendisi testbots.go'daki botlar gibi
@@ -81,11 +81,14 @@ func (w *World) weakenHire(dv *derived) {
 // hireAway: botlar şu an oyuncunun yanında olamıyorsa nedeni (olabiliyorsa boş).
 func (w *World) hireAway(p *Player) string {
 	h := w.data.MapAt(p.X, p.Z)
+	z := w.zindanOf(p) // süreli zindana tek başına giren oyuncunun yanında gelirler
 	switch {
 	case !w.hireCfg().Acik:
 		return "Kiralık parti üyeleri şu an kapalı."
 	case w.partyOf(p) != nil:
 		return "Gerçek oyuncularla partideyken kiralık üyeler gelmez."
+	case z != nil && z.solo:
+		return ""
 	case p.duel != nil || p.event != nil || p.castle != nil || p.inst != 0 || h == nil || h.PvP || w.data.IsEventMap(h):
 		return "Kiralık üyeler savaşa, PvP haritalarına ve etkinliklere gelmez."
 	}
@@ -101,6 +104,8 @@ func (w *World) hireBlocked(p *Player) string {
 	switch {
 	case p.Dead:
 		return "Ölüyken kiralanamaz."
+	case w.zindanOf(p) != nil: // yaratıkların canı girişteki üye sayısına göre
+		return "Zindandayken kiralanamaz."
 	case len(p.progress.Kiralik) >= k.EnFazla:
 		return fmt.Sprintf("En fazla %d üye kiralayabilirsin.", k.EnFazla)
 	}
@@ -369,6 +374,7 @@ func (w *World) hireSpot(b, o *Player) (float32, float32) {
 // placeHire: botu oyuncunun yanına koyar.
 func (w *World) placeHire(b, o *Player) {
 	x, z := w.hireSpot(b, o)
+	w.setInst(&b.Entity, o.inst)
 	w.teleport(b, x, z)
 	b.Yaw, b.target = o.Yaw, 0
 	b.bot.goal, b.bot.path, b.bot.stuck = nil, nil, 0
@@ -381,7 +387,7 @@ func (w *World) hireTick(c *hire, now time.Time, dt float32) {
 	if p.Dead {
 		return
 	}
-	if !w.sameMap(p.X, p.Z, o.X, o.Z) || !within(p.X, p.Z, o.X, o.Z, w.hireCfg().IsinlanmaMesafe) {
+	if p.inst != o.inst || !w.sameMap(p.X, p.Z, o.X, o.Z) || !within(p.X, p.Z, o.X, o.Z, w.hireCfg().IsinlanmaMesafe) {
 		w.placeHire(p, o)
 	}
 	m := w.hireTarget(c)
@@ -396,13 +402,13 @@ func (w *World) hireTick(c *hire, now time.Time, dt float32) {
 	w.botMove(p, now, dt)
 }
 
-// hireTarget: oyuncunun şu an saldırdığı canavar. Etkinlik canavarına ve evine dönen canavara saldırılmaz.
+// hireTarget: oyuncunun şu an saldırdığı canavar. Etkinlik canavarına (zindan dışında) ve evine dönen canavara saldırılmaz.
 func (w *World) hireTarget(c *hire) *Monster {
 	if c.owner.Dead {
 		return nil
 	}
 	m := w.monsters[c.owner.target]
-	if m == nil || m.Dead || m.event != nil || m.inst != c.bot.inst || m.state == mReturn ||
+	if m == nil || m.Dead || (m.event != nil && m.event.zindan == nil) || m.inst != c.bot.inst || m.state == mReturn ||
 		!within(c.owner.X, c.owner.Z, m.X, m.Z, w.hireCfg().IsinlanmaMesafe) {
 		return nil
 	}

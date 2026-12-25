@@ -6,6 +6,8 @@ render_mode unshaded, blend_mix, cull_disabled, shadows_disabled, depth_draw_nev
 #include "efekt_ortak.gdshaderinc"
 
 uniform float boy = 5.0;
+uniform vec3 koyu = vec3(0.12, 0.62, 0.20);   // zindan kapısında mavi (ZindanKapiView.cs)
+uniform vec3 acik = vec3(0.85, 1.5, 0.75);
 
 void fragment() {
 	float y = UV.y / boy;
@@ -15,6 +17,6 @@ void fragment() {
 	float dip = exp(-max(y, 0.0) * 5.0);
 	float sol = pow(clamp(1.0 - y, 0.0, 1.0), 1.4);
 	float nabiz = 0.85 + 0.15 * sin(TIME * 2.5);
-	ALBEDO = mix(vec3(0.12, 0.62, 0.20), vec3(0.85, 1.5, 0.75), tel * 0.8);
+	ALBEDO = mix(koyu, acik, tel * 0.8);
 	ALPHA = clamp((tel * 0.55 * (0.4 + dalga) + dalga * 0.16) * sol + dip * 0.35 * (0.5 + dalga), 0.0, 0.85) * nabiz;
 }

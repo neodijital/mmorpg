@@ -314,12 +314,16 @@ func (w *World) handleRevive(p *Player) {
 	if w.pvpRevive(p, time.Now()) { // PvP haritasında ırkının kampında, korumalı
 		return
 	}
-	x, z := w.homePoint(p.X, p.Z) // öldüğü haritanın dönüş noktası (şehirde öldüyse şehir)
+	x, z, zindan := w.zindanDirilme(p)
+	if !zindan {
+		x, z = w.homePoint(p.X, p.Z) // öldüğü haritanın dönüş noktası (şehirde öldüyse şehir)
+	}
 	w.teleport(p, x+float32(w.rng.Float64()*4-2), z+float32(w.rng.Float64()*4-2))
 }
 
 func (w *World) teleport(p *Player, x, z float32) {
-	if p.inst != 0 && (p.event == nil || !p.event.cfg.Map.Contains(x, z)) && (p.duel == nil || !w.data.Duel.Map.Contains(x, z)) {
+	ev := hirer(p).event // kiralık üye sahibinin zindanındadır
+	if p.inst != 0 && (ev == nil || !ev.cfg.Map.Contains(x, z)) && (p.duel == nil || !w.data.Duel.Map.Contains(x, z)) {
 		w.setInst(&p.Entity, 0) // örnekten (Jungle odasından) çıktı: ana dünyaya döner
 	}
 	from := w.mapID(p.X, p.Z)

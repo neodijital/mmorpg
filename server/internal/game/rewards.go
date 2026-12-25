@@ -35,6 +35,7 @@ type Progress struct {
 	Kiralik   []*hire        `json:"kiralik,omitempty"` // kiraladığı parti botları (kiralik.go)
 	// Kostum: üstündeki süreli kostümler, "kask" / "zirh" → parça (costume.go).
 	Kostum map[string]*CostumeOwn `json:"kostum,omitempty"`
+	Zindan *ZindanProgress        `json:"zindan,omitempty"` // günlük ödül hakkı ve en iyi süre (zindan.go)
 }
 
 type QuestProgress struct {

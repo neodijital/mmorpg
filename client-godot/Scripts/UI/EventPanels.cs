@@ -319,6 +319,7 @@ public partial class EventJoinIcon : Button
         {
             case "canavar_dalgalari": HudArt.Icon(this, "kilic", c, s * 1.5f, Colors.White); return;
             case "kale_savasi": HudArt.Icon(this, "sehir", c, s * 1.6f, Colors.White); return;
+            case "zindan": HudArt.Icon(this, "kilic", c, s * 1.5f, Colors.White); return;
             case "hazine_avi": HudArt.Icon(this, "yildiz", c, s * 1.5f, Colors.White); return;
         }
         // Yaprak (Jungle ve diğerleri).

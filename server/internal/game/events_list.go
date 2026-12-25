@@ -78,6 +78,9 @@ func (w *World) handleEventList(p *Player) {
 	if d := w.duelListEntry(p, now); d != nil {
 		list = append(list, d)
 	}
+	if e := w.zindanListEntry(p); e != nil {
+		list = append(list, e)
+	}
 	sort.SliceStable(list, func(i, j int) bool {
 		a, b := list[i], list[j]
 		if a.Joined != b.Joined {
@@ -85,6 +88,9 @@ func (w *World) handleEventList(p *Player) {
 		}
 		if a.Running != b.Running {
 			return a.Running
+		}
+		if z := a.Id == zindanEventID; z != (b.Id == zindanEventID) { // saati yok, her an girilir: yaklaşanların önünde
+			return z
 		}
 		switch {
 		case a.StartMs == 0:

@@ -604,7 +604,7 @@ func (w *World) skillMove(p *Player, tx, tz float32) {
 	for i := 1; i <= steps; i++ {
 		f := float32(i) / float32(steps)
 		x, z := p.X+dx*f, p.Z+dz*f
-		if !w.sameMap(p.X, p.Z, x, z) || !w.canWalk(p, x, z) || !w.jungleAllows(p, x, z) || !w.duelAllows(p, x, z) || !w.castleAllows(p, x, z) {
+		if !w.sameMap(p.X, p.Z, x, z) || !w.canWalk(p, x, z) || !w.jungleAllows(p, x, z) || !w.zindanAllows(p, z) || !w.duelAllows(p, x, z) || !w.castleAllows(p, x, z) {
 			break
 		}
 		lx, lz = x, z

@@ -781,7 +781,54 @@ message GameData {
   RepairConfig repair = 68;         // tamir (genel.yaml → tamir); yoksa ya da enabled değilse tamir kapalı
   CastleLayout castle = 69;         // Klan Kale Savaşı'nın yerleşimi (etkinlikler.yaml → kale); yoksa savaş yok
   Story story = 70;                 // oyunun hikâyesi (hikaye.yaml); yalnız yazı
+  DungeonDef dungeon = 71;          // süreli zindan (zindan.yaml); yoksa zindan kapalı
 }
+
+// Süreli zindanın yerleşimi ve kuralları (zindan.yaml). Koordinatlar haritanın kendi koordinatıdır (0..size); odaların ve
+// koridorların dışı duvardır (yürünmez kutuları haritanın TerrainDef.blocks'unda zaten vardır).
+message DungeonDef {
+  int32 map_id = 1;
+  string name = 2;
+  string description = 3;
+  int32 min_level = 4;
+  int32 max_players = 5;
+  int32 minutes = 6;
+  int32 fast_minutes = 7;        // bu kadar dakikada bitirene ek ödül
+  int32 daily_rewards = 8;       // günlük ödüllü bitiriş hakkı
+  repeated DungeonArea rooms = 9;
+  repeated DungeonArea corridors = 10;
+  repeated DungeonProp props = 11;
+  repeated string reward_items = 12;       // "kod xADET"
+  repeated string fast_reward_items = 13;
+  string boss_name = 14;
+}
+message DungeonArea {
+  string name = 1;
+  float min_x = 2;
+  float min_z = 3;
+  float max_x = 4;
+  float max_z = 5;
+}
+message DungeonProp {
+  string kind = 1;   // sutun | heykel | lahit | mangal | kemik | taht
+  float x = 2;
+  float z = 3;
+  float yaw = 4;     // derece
+  float size = 5;    // en büyük boyu (m)
+}
+
+// Menü → Etkinlikler → zindan penceresi.
+message DungeonInfoRequest {}
+message DungeonInfo {
+  string blocked = 1;        // şu an başlatamıyorsa nedeni (başlatabiliyorsa boş)
+  int32 rewards_left = 2;    // bugün kalan ödüllü bitiriş
+  int32 best_seconds = 3;    // en iyi bitirme süresi (0: henüz yok)
+  int32 players = 4;         // girecek oyuncu (kendisi dahil)
+  int32 hired = 5;           // yanında gelecek kiralık üye
+  bool inside = 6;           // şu an zindanda
+}
+message DungeonEnterRequest {}  // tek başına ya da parti lideri olarak başlat
+message DungeonLeaveRequest {}  // zindandan çık (geldiği yere döner)
 
 // Hikâye (hikaye.yaml). Hangi sözün ne zaman söyleneceğine istemci karar verir (RewardState'teki görev ilerlemesinden).
 message Story {
@@ -2082,6 +2129,11 @@ message Envelope {
     // şikâyet ve destek (report.go; itiraz login sunucusunda)
     ReportRequest report_req = 310;
     ReportResult report_result = 311;
+    // süreli zindan (350-353; zindan.go). İstemci 15+
+    DungeonInfoRequest dungeon_info_req = 350;
+    DungeonInfo dungeon_info = 351;
+    DungeonEnterRequest dungeon_enter_req = 352;
+    DungeonLeaveRequest dungeon_leave_req = 353;
     AppealRequest appeal_req = 312;
     ItemLockRequest item_lock_req = 313;
     SoldList sold_list = 314;

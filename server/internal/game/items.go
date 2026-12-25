@@ -433,6 +433,7 @@ func (w *World) gameDataMsg(p *Player) *pb.Envelope {
 		BurnFrom: int32(u.YanmaBaslangici), FeeRatio: u.UcretOrani, Types: u.Turler,
 		CharmItem: u.KorumaTilsimi}
 	gd.Castle = w.castleLayoutMsg()
+	gd.Dungeon = w.dungeonDefMsg()
 	if t := d.Genel.Tamir; t.Acik {
 		gd.Repair = &pb.RepairConfig{Enabled: true, FeeRatio: t.UcretOrani, PlusFactor: t.ArtiCarpani,
 			MaxWear: gamedata.MaxWear, WarnWear: int32(t.UyariEsigi)}
