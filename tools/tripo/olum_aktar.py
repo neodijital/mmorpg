@@ -35,7 +35,7 @@ def _ikili(a, b): return {'attack': a, 'attack2': b}      # iki ayrı vuruş: Mo
 HEPSI = {'tas_dev': {**DEV, 'attack2': 'yarma'}, 'gulyabani': {**{k: v for k, v in DEV.items() if k != 'run'}, 'attack2': 'savurma'},
          'haydut': _ikili('kesik', 'savurma'), 'haydut_reisi': _ikili('guclu_darbe', 'yarma'), 'ustabasi': _ikili('yarma', 'guclu_darbe'),
          'goblin': {**_ikili('savurma', 'kesik'), 'attack_yay': 'yay_atis', 'attack_asa': 'tek_el'}, 'kertenkele': _ikili('attack', 'savurma'),
-         'tepegoz': _ikili('guclu_darbe', 'yarma'), 'kor_sovalyesi': _ikili('guclu_darbe', 'kesik'), 'ork_savascisi': _ikili('guclu_darbe', 'kesik'),
+         'tepegoz': _ikili('guclu_darbe', 'yarma'), 'kor_sovalyesi': _ikili('guclu_darbe', 'kesik'), 'mezar_krali': _ikili('guclu_darbe', 'yarma'), 'ork_savascisi': _ikili('guclu_darbe', 'kesik'),
          'iblis': _ikili('guclu_darbe', 'tek_el'), 'kanatli_iblis': _ikili('savurma', 'kesik'), 'kara_cam_muhafiz': _ikili('attack', 'savurma'),
          'bataklik_trolu': _ikili('guclu_darbe', 'yarma'), 'ork_okcusu': {'attack': 'yay_atis'},
          **{k: _ikili('tek_el', 'iki_el') for k in ('cadi', 'ork_buyucusu', 'ates_elementali')},
@@ -44,7 +44,7 @@ HEPSI = {'tas_dev': {**DEV, 'attack2': 'yarma'}, 'gulyabani': {**{k: v for k, v 
 ESKI_VURUS = ('slash', 'cast_a_spell', 'box_01', 'fall')
 YARATIK = {
     'agir': ['ogre', 'bataklik_trolu', 'tas_golem', 'tepegoz', 'lav_titani', 'jungle_fat_warrior', 'agac_ruhu', 'kara_cam_muhafiz', 'curuk_zombi', 'iblis', 'tas_dev', 'gulyabani', 'ustabasi'],
-    'geri': ['cadi', 'ork_buyucusu', 'ork_okcusu', 'ork_savascisi', 'kanatli_iblis', 'ates_elementali', 'kor_sovalyesi',
+    'geri': ['cadi', 'ork_buyucusu', 'ork_okcusu', 'ork_savascisi', 'kanatli_iblis', 'ates_elementali', 'kor_sovalyesi', 'mezar_krali',
              'haydut', 'haydut_reisi', 'goblin', 'kertenkele'],
 }
 # Elinde uzun/büyük eşya olanlar: yere düşerken kollar gövdenin yanına iner, asa/kalkan yere saplanmaz, gövdeye koşut yatar.

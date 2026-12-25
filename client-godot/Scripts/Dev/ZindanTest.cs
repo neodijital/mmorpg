@@ -1,7 +1,8 @@
 // Süreli zindan denemesi (DevAutomation): --oto-test --tek-harita --isim=Yavuz --zindan (GM karakteri, yerel sunucu)
 // Etkinlikler penceresinden zindana girer, odaları /zindan komutuyla temizleyip kapıların açıldığını, süre şeridini,
 // boss'u ve ödülü denetler; her odadan oyun kamerasıyla ve serbest kamerayla görüntü alır.
-//   --zindan-yalniz=gez: dövüşmeden yalnız serbest kamerayla gezer; --kademe=PilTasarrufu|Dengeli|Yuksek.
+//   --zindan-yalniz=gez: dövüşmeden yalnız serbest kamerayla gezer; --zindan-yalniz=boss: odaları görüntüsüz geçer,
+//   yalnız boss'u yakından çeker (yükleme ekranı ve site görselleri buradan); --kademe=PilTasarrufu|Dengeli|Yuksek.
 
 using System;
 using System.Linq;
@@ -72,7 +73,7 @@ public partial class DevAutomation
             CameraRig.Instance.MakeCurrent();
             hud.Visible = true;
         }
-        bool gez = Arg("--zindan-yalniz", "") == "gez";
+        bool gez = Arg("--zindan-yalniz", "") == "gez", yalnizBoss = Arg("--zindan-yalniz", "") == "boss";
         await Bak("gez_giris", new(128, 3.2f, 19), new(128, 2.4f, 44));
         await Bak("gez_kapi", new(125, 2.2f, 33), new(129, 3.2f, 44));
         if (gez)
@@ -100,6 +101,14 @@ public partial class DevAutomation
             await WalkTo(new Vector3(ox + 128, 0, o.MinZ + 7), 1.5f);
             Dogru(LocalPlayer.Instance.GlobalPosition.Z > o.MinZ, $"{o.Name} girildi");
             await Bekle(() => Nearest(EntityKind.Monster, null) != null, "odanın yaratıkları göründü");
+            if (yalnizBoss && i < d.Rooms.Count - 1)
+            {
+                if (i == 1) await Bak("kapali_kapi", new(125, 2.4f, o.MaxZ - 9), new(128, 2.6f, o.MaxZ + 4));
+                await Wait(2.5);   // sohbet hız sınırı
+                client.SendChat(ChatChannel.ChatLocal, "/zindan");
+                await Wait(0.6);
+                continue;
+            }
             client.SendChat(ChatChannel.ChatLocal, "/full");
             await Shot("oda" + i);
             await Wait(1);
@@ -110,7 +119,13 @@ public partial class DevAutomation
             await Shot("dovus" + i);
             float mx = (o.MinX + o.MaxX) / 2, mz = (o.MinZ + o.MaxZ) / 2;
             await Bak("oda" + i + "_genel", new(o.MinX + 3, 5f, o.MinZ + 3), new(mx + 4, 1f, mz + 6));
-            if (i == d.Rooms.Count - 1) await Bak("boss", new(133, 2.6f, 217), new(128, 2.6f, 228));
+            if (i == d.Rooms.Count - 1 && Nearest(EntityKind.Monster, null) is { } kral)
+            {
+                // Kral oyuncunun üstüne yürümüştür: kamera ikisinin yanından krala bakar, arkada taht odası kalır.
+                var k = kral.GlobalPosition - new Vector3(ox, 0, 0);
+                for (int n = 1; n <= 4; n++)
+                    await Bak("boss" + n, k + new Vector3(n % 2 == 0 ? 3.6f : -3.6f, 2.0f, -6.2f), k + new Vector3(n % 2 == 0 ? -0.6f : 0.6f, 2.5f, 0));
+            }
             PlayerCombat.Instance.StopAttack();
             await Wait(2.5);   // sohbet hız sınırı
             client.SendChat(ChatChannel.ChatLocal, "/zindan");
