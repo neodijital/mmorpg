@@ -7,6 +7,7 @@ import (
 	"strings"
 	"unicode"
 
+	"mmo/internal/game"
 	"mmo/internal/gamedata"
 	"mmo/internal/pb"
 )
@@ -23,6 +24,8 @@ type siteEsya struct {
 	Ozellikler     []string
 	Set            string
 	SetBonus       []string
+	Artilar        []string // tablonun sütunları: "+1", "+2"... (yükselmeyen eşyada boş)
+	Artan          []siteArtan
 	Notlar         []string
 	Nereden        []string
 	Fiyat          string
@@ -30,6 +33,12 @@ type siteEsya struct {
 	grup, ara string
 	siniflar  []pb.CharacterClass // boşsa herkes
 	seviye    int32
+}
+
+// siteArtan: artıyla büyüyen bir özelliğin her artıdaki değeri.
+type siteArtan struct {
+	Ad       string
+	Degerler []string
 }
 
 type siteEsyaGrubu struct {
@@ -131,6 +140,8 @@ func siteEsyasi(d *gamedata.Data, it *gamedata.Item) *siteEsya {
 		e.Ozellikler = append(e.Ozellikler, fmt.Sprintf("Menzil %s m", ondalik(d.Genel.Yay.Menzil)))
 	}
 
+	e.Artilar, e.Artan = esyaArtilari(d, it)
+
 	if s := d.SetOf[it.Kod]; s != nil {
 		e.Set = s.Ad
 		for _, b := range s.Basamaklar {
@@ -166,6 +177,42 @@ func siteEsyasi(d *gamedata.Data, it *gamedata.Item) *siteEsya {
 	}
 	e.Fiyat = strings.Join(f, ", ")
 	return e
+}
+
+// esyaArtilari: Demirci'de yükselen (silah, zırh parçaları) ya da birleşen (nadir ve unique takı) eşyanın her artıdaki
+// değerleri. Hesap oyununkidir (game.PlusStats, AccessoryPlus); yalnız artıyla değişen özellikler yazılır.
+func esyaArtilari(d *gamedata.Data, it *gamedata.Item) (artilar []string, artan []siteArtan) {
+	son := d.MergeMax(it)
+	if d.Upgradable(it) {
+		son = d.Upgrade.EnYuksek
+	}
+	satirlar := []struct{ ad, yazi string }{{"Saldırı", "%d"}, {"Defans", "%d"}, {"Güç", "%d"}, {"Çeviklik", "%d"}, {"Zekâ", "%d"},
+		{"Dayanıklılık", "%d"}, {"Alev Direnci", "%d"}, {"Buz Direnci", "%d"}, {"Yıldırım Direnci", "%d"},
+		{"Kılıç Savunması", "%%%d"}, {"Hançer Savunması", "%%%d"}}
+	degerler := func(arti int) []int32 {
+		saldiri, defans := game.PlusStats(d, it, arti)
+		a := d.AccessoryPlus(it, arti)
+		return []int32{saldiri, defans, a.Bonus.Guc, a.Bonus.Cev, a.Bonus.Zeka, a.Bonus.Day, a.Alev, a.Buz, a.Yildirim, a.Kilic, a.Hancer}
+	}
+	taban := degerler(0)
+	for i, s := range satirlar {
+		x := siteArtan{Ad: s.ad}
+		degisti := false
+		for n := 1; n <= son; n++ {
+			v := degerler(n)[i]
+			degisti = degisti || v != taban[i]
+			x.Degerler = append(x.Degerler, fmt.Sprintf(s.yazi, v))
+		}
+		if degisti {
+			artan = append(artan, x)
+		}
+	}
+	if len(artan) > 0 {
+		for n := 1; n <= son; n++ {
+			artilar = append(artilar, fmt.Sprintf("+%d", n))
+		}
+	}
+	return artilar, artan
 }
 
 func setStati(d *gamedata.Data, it *gamedata.Item) string {

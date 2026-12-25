@@ -1,5 +1,5 @@
 {{define "govde"}}{{with .V}}<section class="kap bolum ilk"><h1>Eşyalar</h1>
-<p class="giris">Oyundaki bütün eşyalar ve özellikleri. Değerler yükseltilmemiş hâlleridir.</p>
+<p class="giris">Oyundaki bütün eşyalar ve özellikleri. Altındaki tabloda Demirci'de her artıda ulaşacağı değer yazar: silahta saldırı, zırhta defans, birleşen takıda bütün statlar artar. Tabloda olmayan özellikler aynı kalır.</p>
 <form class="suz" action="/esyalar"><div><label for="ara">Eşyanın adı</label><input id="ara" name="ara" type="search" value="{{.Ara}}" maxlength="40"></div>
 <div><label for="tur">Tür</label><select id="tur" name="tur"><option value="">Hepsi</option>{{range .Veri.EsyaGruplari}}<option value="{{.Kod}}"{{if eq .Kod $.V.Tur}} selected{{end}}>{{.Ad}}</option>{{end}}</select></div>
 <div><label for="sinif">Sınıf</label><select id="sinif" name="sinif"><option value="">Hepsi</option>{{range .Veri.Siniflar}}<option value="{{.Kod}}"{{if eq .Kod $.V.Sinif}} selected{{end}}>{{.Ad}}</option>{{end}}</select></div>
@@ -9,4 +9,5 @@
 <ul class="esyalar">{{range .Esyalar}}<li id="{{.Kod}}">{{if .Resim}}<img src="{{resim .Resim}}" alt="" loading="lazy" width="96" height="96">{{else}}<i></i>{{end}}
 <div><h3{{with .Cins}} class="{{.}}"{{end}}>{{.Ad}}</h3><p>{{.Tur}}{{with .Derece}}, {{.}}{{end}}</p>{{range .Gereken}}<p>{{.}}</p>{{end}}</div>
 <div class="oz">{{range .Ozellikler}}<p>{{.}}</p>{{end}}{{range .Notlar}}<p class="soluk">{{.}}</p>{{end}}{{if .Set}}<details open><summary>{{.Set}}</summary>{{range .SetBonus}}<p>{{.}}</p>{{end}}</details>{{end}}</div>
-<div class="yer">{{with .Nereden}}<p><b>Nereden:</b> {{range $i, $x := .}}{{if $i}}, {{end}}{{$x}}{{end}}</p>{{end}}{{with .Fiyat}}<p class="soluk">{{.}}</p>{{end}}</div></li>{{end}}</ul>{{else}}<p class="bos">Bu süzgece uyan eşya yok.</p>{{end}}</section>{{end}}{{end}}
+<div class="yer">{{with .Nereden}}<p><b>Nereden:</b> {{range $i, $x := .}}{{if $i}}, {{end}}{{$x}}{{end}}</p>{{end}}{{with .Fiyat}}<p class="soluk">{{.}}</p>{{end}}</div>
+{{if .Artan}}<table class="arti{{if gt (len .Artilar) 5}} uzun{{end}}"><thead><tr><td></td>{{range .Artilar}}<th scope="col">{{.}}</th>{{end}}</tr></thead><tbody>{{range .Artan}}<tr><th scope="row">{{.Ad}}</th>{{range .Degerler}}<td>{{.}}</td>{{end}}</tr>{{end}}</tbody></table>{{end}}</li>{{end}}</ul>{{else}}<p class="bos">Bu süzgece uyan eşya yok.</p>{{end}}</section>{{end}}{{end}}
