@@ -3,7 +3,6 @@ package game
 import (
 	"os"
 	"strconv"
-	"sync"
 	"testing"
 	"time"
 
@@ -77,12 +76,11 @@ func seriBas(t *testing.T, s seriTarz, secs float64, combo bool) []float64 {
 // 0,3 sn'ye iner, daha aşağı inmez.
 func TestSeriBasmaVeCombo(t *testing.T) {
 	d := loadTestData().Genel.Dovus
-	var wg sync.WaitGroup
 	for _, s := range seriTarzlar {
 		for _, combo := range []bool{false, true} {
-			wg.Add(1)
-			go func() {
-				defer wg.Done()
+			// Sanal saat: canlı sunucu güncellemeden önce bu testi oyun açıkken çalıştırır, gerçek saatte yoğun makinenin
+			// gecikmesi aralıkları uzatıp güncellemeyi durduruyordu (26.12.2026).
+			simSaati(t, func(t *testing.T) {
 				lo, hi := d.OrtakBekleme, d.OrtakBekleme+0.15
 				if combo {
 					lo, hi = d.Combo.Sure, d.Combo.Sure+0.2
@@ -97,10 +95,9 @@ func TestSeriBasmaVeCombo(t *testing.T) {
 						t.Errorf("%s combo=%v: aralık %.3f sn, %.2f-%.2f olmalı", s.ad, combo, g, lo, hi)
 					}
 				}
-			}()
+			})
 		}
 	}
-	wg.Wait()
 }
 
 // Combo şartları: erken adım, kısa adım ve koşarken basılan skill kilidi kısaltmaz; doğru adım kısaltır.
