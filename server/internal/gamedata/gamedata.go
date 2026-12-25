@@ -1435,10 +1435,11 @@ type bossesFile struct {
 // ---------------- kutular.yaml ----------------
 
 type BoxRoll struct {
-	Esya string  `yaml:"esya"` // "kod" veya "kod xADET"
-	Sans float64 `yaml:"sans"` // yüzde
+	Esya    string   `yaml:"esya"`    // "kod" veya "kod xADET"
+	Esyalar []string `yaml:"esyalar"` // esya yerine liste: zar tutarsa eşit şansla yalnız biri çıkar
+	Sans    float64  `yaml:"sans"`    // yüzde
 
-	Item ItemCount `yaml:"-"`
+	Items []ItemCount `yaml:"-"` // esya yazıldıysa tek eşya
 }
 
 // CanavarGold: verilen seviyedeki normal canavarın yaklaşık Gold'u (canavarlar.yaml: XP formülünün %65'i).
@@ -2250,11 +2251,21 @@ func Load(dir string) (*Data, error) {
 		}
 		for j := range b.Icerik {
 			r := &b.Icerik[j]
-			if ic, ok := parseItemCount("kutular.yaml: "+b.Esya, r.Esya); ok {
-				r.Item = ic
+			codes := r.Esyalar
+			if (r.Esya == "") == (len(codes) == 0) {
+				bad("kutular.yaml: %s: %d. satırda ya esya ya da esyalar yazılmalı", b.Esya, j+1)
+				continue
+			}
+			if r.Esya != "" {
+				codes = []string{r.Esya}
+			}
+			for _, code := range codes {
+				if ic, ok := parseItemCount("kutular.yaml: "+b.Esya, code); ok {
+					r.Items = append(r.Items, ic)
+				}
 			}
 			if r.Sans <= 0 || r.Sans > 100 {
-				bad("kutular.yaml: %s: %s şansı 0 ile 100 arasında olmalı (yüzde)", b.Esya, r.Esya)
+				bad("kutular.yaml: %s: %s şansı 0 ile 100 arasında olmalı (yüzde)", b.Esya, strings.Join(codes, ", "))
 			}
 		}
 		if r := b.Rastgele; r != nil {
@@ -3096,10 +3107,12 @@ func (d *Data) validateSources(bad func(string, ...any)) {
 	}
 	for _, b := range d.Boxes {
 		for _, r := range b.Icerik {
-			if it := d.Items[r.Item.Item]; it != nil && it.Kaynak == "boss" {
-				bad("kutular.yaml: %s: %s sadece bosslardan düşmeli (kaynak: boss)", b.Esya, it.Kod)
-			} else if it != nil && it.Kaynak == "cark" {
-				bad("kutular.yaml: %s: %s sadece Şans Çarkı'ndan çıkmalı (kaynak: cark)", b.Esya, it.Kod)
+			for _, ic := range r.Items {
+				if it := d.Items[ic.Item]; it != nil && it.Kaynak == "boss" {
+					bad("kutular.yaml: %s: %s sadece bosslardan düşmeli (kaynak: boss)", b.Esya, it.Kod)
+				} else if it != nil && it.Kaynak == "cark" {
+					bad("kutular.yaml: %s: %s sadece Şans Çarkı'ndan çıkmalı (kaynak: cark)", b.Esya, it.Kod)
+				}
 			}
 		}
 	}

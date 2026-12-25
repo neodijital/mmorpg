@@ -124,6 +124,11 @@ func TestOpenBox(t *testing.T) {
 	gold := p.gold
 	for i := 0; i < 50; i++ {
 		w.handleUseItem(p, &pb.UseItemRequest{Slot: slotOf(p, "altin_kutu")})
+		for s := range p.inv.Slots { // çıkan eşyalar çantayı doldurmasın
+			if p.inv.Slots[s].ID != "altin_kutu" {
+				p.inv.Slots[s] = Slot{}
+			}
+		}
 	}
 	if p.inv.Count("altin_kutu") != 0 {
 		t.Fatalf("kutular açılmalı: %d kaldı", p.inv.Count("altin_kutu"))
@@ -141,10 +146,41 @@ func TestOpenBox(t *testing.T) {
 	for i := 0; i < 200; i++ {
 		q.inv.Add(w2.data, "gumus_plaka_eldiven", 1)
 	}
-	w2.data.Boxes["bronz_kutu"].Icerik = []gamedata.BoxRoll{{Sans: 100, Item: gamedata.ItemCount{Item: "gumus_plaka_eldiven", Count: 1}}, {Sans: 100, Item: gamedata.ItemCount{Item: "gumus_plaka_zirh", Count: 1}}}
+	w2.data.Boxes["bronz_kutu"].Icerik = []gamedata.BoxRoll{{Sans: 100, Items: []gamedata.ItemCount{{Item: "gumus_plaka_eldiven", Count: 1}}}, {Sans: 100, Items: []gamedata.ItemCount{{Item: "gumus_plaka_zirh", Count: 1}}}}
 	w2.handleUseItem(q, &pb.UseItemRequest{Slot: slotOf(q, "bronz_kutu")})
 	if q.inv.Count("bronz_kutu") != 1 {
 		t.Fatal("çanta doluyken kutu geri verilmeli")
+	}
+}
+
+// Yavuz kararı 25.12.2026: Bronz, Gümüş ve Altın Kutu'dan iksir çıkmaz; her birinden kendi set kademesinin 16 parçası
+// ve unique silah çıkabilir.
+func TestBoxContents(t *testing.T) {
+	d := testWorld().data
+	for kod, derece := range map[string]string{"bronz_kutu": "gumus", "gumus_kutu": "gumus", "altin_kutu": "altin"} {
+		set, silah := 0, map[pb.CharacterClass]bool{}
+		for _, r := range d.Boxes[kod].Icerik {
+			for _, ic := range r.Items {
+				it := d.Items[ic.Item]
+				if it.Tur == "iksir" {
+					t.Errorf("%s: iksir çıkmamalı (%s)", kod, it.Kod)
+				}
+				if it.Derece != "" {
+					set++
+					if it.Derece != derece {
+						t.Errorf("%s: %s %s kademesinden olmalı", kod, it.Kod, derece)
+					}
+				}
+				if it.Tur == "silah" && it.Unique {
+					for _, cl := range it.Classes {
+						silah[cl] = true
+					}
+				}
+			}
+		}
+		if set != 16 || len(silah) != 4 {
+			t.Errorf("%s: 16 set parçası ve 4 sınıfa unique silah olmalı: %d, %d", kod, set, len(silah))
+		}
 	}
 }
 

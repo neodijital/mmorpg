@@ -94,7 +94,9 @@ func TestMountSealsOnlyFromBoxes(t *testing.T) {
 		inBox := false
 		for _, b := range w.data.Boxes {
 			for _, r := range b.Icerik {
-				inBox = inBox || r.Item.Item == m.Esya
+				for _, ic := range r.Items {
+					inBox = inBox || ic.Item == m.Esya
+				}
 			}
 		}
 		if !inBox {

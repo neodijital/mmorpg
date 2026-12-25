@@ -4,41 +4,39 @@
 # seviye_gold: [en az, en çok] — ek olarak, açanın seviyesindeki normal canavarın Gold'unun bu kadar katı (60. seviyede
 #         1 kat ~2.400 Gold). Eskiden Altın Kutu 60. seviyede bir canavar kadar Gold veriyordu.
 # icerik: her satır ayrı bir zar. sans yüzdedir (100 = her zaman, 0.1 = binde bir).
+#         esyalar: [a, b, c] yazılırsa tek zar atılır; tutarsa listeden eşit şansla YALNIZ BİRİ çıkar.
 #         "esya x5" yazılırsa 5 tane çıkar. Nadir eşya çıkınca herkese duyurulur.
 # Çanta doluysa kutu açılmaz (önce yer aç).
+
+# Yavuz kararı 25.12.2026: Bronz, Gümüş ve Altın Kutu'dan iksir çıkmaz. Bronz'dan düşük şansla Gümüş set parçası, Gümüş'ten
+#   Gümüş set, Altın'dan Altın set parçası çıkar; üçünden de unique silah çıkabilir. Yüzdeler Claude önerisi.
 
 kutular:
   - esya: bronz_kutu
     gold: [50, 150]
     seviye_gold: [2, 4]     # 60. seviyede 5-10 bin Gold
     icerik:
-      - { esya: "kucuk_can_iksiri x10", sans: 60 }
-      - { esya: "kucuk_mana_iksiri x10", sans: 40 }
-      - { esya: "orta_can_iksiri x3", sans: 15 }
-      # kalkan nadir zırhın yerine Gümüş set parçası (23.12.2026): her biri ayrı zar, toplam %2
-      - { esya: gumus_plaka_eldiven, sans: 0.5 }
-      - { esya: gumus_deri_eldiven, sans: 0.5 }
-      - { esya: gumus_kumas_eldiven, sans: 0.5 }
-      - { esya: gumus_pullu_eldiven, sans: 0.5 }
+      # Gümüş set: dört sınıfın gövde, kask, eldiven ve çizmesi
+      - sans: 10
+        esyalar: [gumus_plaka_zirh, gumus_migfer, gumus_plaka_eldiven, gumus_plaka_cizme,
+                  gumus_deri_yelek, gumus_baslik, gumus_deri_eldiven, gumus_deri_cizme,
+                  gumus_cubbe, gumus_sapka, gumus_kumas_eldiven, gumus_sandalet,
+                  gumus_pullu_zirh, gumus_pullu_kask, gumus_pullu_eldiven, gumus_pullu_cizme]
+      - { esyalar: [safir_kilic, zumrut_dis_hancer, gul_kristali_asasi, yaprak_topuzu], sans: 0.4 }   # unique silah, 15. seviye
       - { esya: yildiz_tasi_yuzugu, sans: 0.05 }
 
   - esya: gumus_kutu
     gold: [200, 500]
     seviye_gold: [8, 16]    # 60. seviyede 19-39 bin Gold
     icerik:
-      - { esya: "orta_can_iksiri x10", sans: 60 }
-      - { esya: "orta_mana_iksiri x10", sans: 40 }
-      - { esya: "buyuk_can_iksiri x3", sans: 15 }
-      # kalkan nadir zırhın yerine Gümüş set parçası (23.12.2026): her biri ayrı zar, toplam %3
-      - { esya: gumus_plaka_zirh, sans: 0.75 }
-      - { esya: gumus_deri_yelek, sans: 0.75 }
-      - { esya: gumus_cubbe, sans: 0.75 }
-      - { esya: gumus_pullu_zirh, sans: 0.75 }
-      # özel kutu silahları (kaynak: kutu): her biri ayrı zar, toplam ~%2
-      - { esya: safir_kilic, sans: 0.5 }
-      - { esya: zumrut_dis_hancer, sans: 0.5 }
-      - { esya: gul_kristali_asasi, sans: 0.5 }
-      - { esya: yaprak_topuzu, sans: 0.5 }
+      # Gümüş set: dört sınıfın gövde, kask, eldiven ve çizmesi
+      - sans: 50
+        esyalar: [gumus_plaka_zirh, gumus_migfer, gumus_plaka_eldiven, gumus_plaka_cizme,
+                  gumus_deri_yelek, gumus_baslik, gumus_deri_eldiven, gumus_deri_cizme,
+                  gumus_cubbe, gumus_sapka, gumus_kumas_eldiven, gumus_sandalet,
+                  gumus_pullu_zirh, gumus_pullu_kask, gumus_pullu_eldiven, gumus_pullu_cizme]
+      - { esyalar: [safir_kilic, zumrut_dis_hancer, gul_kristali_asasi, yaprak_topuzu], sans: 3 }   # unique silah, 15. seviye
+      - { esyalar: [gul_dikeni_kilici, buz_kesen_hancer, alev_asasi, gok_topuzu], sans: 1 }   # unique silah, 25. seviye
       - { esya: yildiz_tasi_yuzugu, sans: 0.2 }
       - { esya: at_muhru, sans: 0.5 }
 
@@ -46,23 +44,20 @@ kutular:
     gold: [1000, 2500]
     seviye_gold: [25, 50]   # 60. seviyede 60-121 bin Gold
     icerik:
-      - { esya: "buyuk_can_iksiri x10", sans: 70 }
-      - { esya: "orta_mana_iksiri x20", sans: 50 }
+      # Altın Kakmalı set: dört sınıfın gövde, kask, eldiven ve çizmesi
+      - sans: 60
+        esyalar: [altin_plaka_zirh, altin_migfer, altin_plaka_eldiven, altin_plaka_cizme,
+                  altin_deri_yelek, altin_baslik, altin_deri_eldiven, altin_deri_cizme,
+                  altin_cubbe, altin_sapka, altin_kumas_eldiven, altin_sandalet,
+                  altin_pullu_zirh, altin_pullu_kask, altin_pullu_eldiven, altin_pullu_cizme]
+      - { esyalar: [safir_kilic, zumrut_dis_hancer, gul_kristali_asasi, yaprak_topuzu], sans: 2 }   # unique silah, 15. seviye
+      - { esyalar: [gul_dikeni_kilici, buz_kesen_hancer, alev_asasi, gok_topuzu], sans: 8 }   # unique silah, 25. seviye
       - { esya: gumus_kutu, sans: 20 }
       - { esya: yildiz_tasi_yuzugu, sans: 1 }
       - { esya: altin_kartal_kolyesi, sans: 0.3 }
       - { esya: simurg_tuyu_kupesi, sans: 0.3 }
       - { esya: at_muhru, sans: 4 }
       - { esya: ayi_muhru, sans: 1.5 }
-      # özel kutu silahları (kaynak: kutu)
-      - { esya: safir_kilic, sans: 1 }
-      - { esya: zumrut_dis_hancer, sans: 1 }
-      - { esya: gul_kristali_asasi, sans: 1 }
-      - { esya: yaprak_topuzu, sans: 1 }
-      - { esya: gul_dikeni_kilici, sans: 0.5 }
-      - { esya: buz_kesen_hancer, sans: 0.5 }
-      - { esya: alev_asasi, sans: 0.5 }
-      - { esya: gok_topuzu, sans: 0.5 }
 
   # ---------------- Jungle taşları (Yavuz kurgusu 17.12.2026) ----------------
   # rastgele: esyalar.yaml'daki silah ve takılardan (yüzük, küpe, kolye, kemer) KESİN bir eşya çıkar.

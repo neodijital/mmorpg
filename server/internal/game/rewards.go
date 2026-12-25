@@ -284,7 +284,7 @@ func (w *World) openBox(p *Player, slot int, it *gamedata.Item) {
 	var got []gamedata.ItemCount
 	for _, r := range box.Icerik {
 		if w.rng.Float64()*100 < r.Sans {
-			got = append(got, r.Item)
+			got = append(got, r.Items[w.rng.IntN(len(r.Items))])
 		}
 	}
 	if r := box.Rastgele; r != nil && r.Total > 0 { // Jungle taşları: listeden kesin bir eşya
