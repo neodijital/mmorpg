@@ -45,7 +45,7 @@ public partial class QuestLogWindow
         v.AddThemeConstantOverride("separation", 6);
         UiKit.Baslik(UiKit.Label(v, $"Güneş Mührü: {var_}/{parca.Count} parça", UiTheme.FontNormal + 2, HudArt.Gold));
         UiKit.Label(v, var_ == parca.Count
-            ? "Mühür tamam. Nöbet artık diyarların."
+            ? "Mühür tamam. Nöbet artık Elvoras'ın."
             : "Yüz yıl önce Kül Ejderi'ni dağın altına kapatan mühür kırıldı. Her bölge bekçisi bir parçasını saklıyor.", UiTheme.FontSmall - 2, UiTheme.TextDim);
         var izle = UiKit.Add(v, new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore });
         izle.AddThemeConstantOverride("separation", 12);

@@ -6,7 +6,7 @@
 //     Telefonda: tek parmak bak, iki parmak kaydır (sağa/sola, yukarı/aşağı), sıkıştır ileri/geri.
 //   - Kayıtlı ayara dokunmadan en yüksek kaliteye geçer (GraphicsQuality.Apply(Yüksek) + 4x MSAA); çıkınca eski kademe.
 //   - Deklanşör (ya da F12) ekranın 2 katı çözünürlükte PNG kaydeder (Android'de uzun kenar en çok 4096):
-//     bilgisayarda Resimler/Diyarlar, Android'de Pictures/Diyarlar; yazılamazsa uygulamanın kendi klasörü.
+//     bilgisayarda Resimler/Elvoras, Android'de Pictures/Elvoras; yazılamazsa uygulamanın kendi klasörü.
 // Oyun kuralı değişmez, sunucuya bir şey gitmez: karakter yerinde durur ama oyundadır. PvP haritasında ve son 10 sn'de
 // dövüşteyse açılmaz; fotoğraf modundayken hasar alınca kapanır.
 // Deneme: --oto-test --foto (DevAutomation → FotoTest).
@@ -451,11 +451,11 @@ public partial class FotoModu : CanvasLayer
 
     static string YeniDosya()
     {
-        string ad = "Diyarlar_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".png";
+        string ad = "Elvoras_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".png";
         string kok = OS.GetSystemDir(OS.SystemDir.Pictures);
         if (!string.IsNullOrEmpty(kok))
         {
-            string klasor = kok + "/Diyarlar";
+            string klasor = kok + "/Elvoras";
             if (DirAccess.MakeDirRecursiveAbsolute(klasor) is Error.Ok or Error.AlreadyExists) return klasor + "/" + ad;
         }
         return KendiKlasoru() + "/" + ad;

@@ -189,7 +189,7 @@ public partial class SettingsPanel : Control
         var tv = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         tv.AddThemeConstantOverride("separation", 10);
         scroll.AddChild(tv);
-        UiKit.Label(tv, "Diyarlar'da kullanılan hazır varlıkların yazarlarına teşekkürler.", UiTheme.FontNormal, UiTheme.Text);
+        UiKit.Label(tv, "Elvoras'ta kullanılan hazır varlıkların yazarlarına teşekkürler.", UiTheme.FontNormal, UiTheme.Text);
         UiKit.Label(tv, TesekkurMetni, UiTheme.FontSmall, UiTheme.TextDim);
         _tesekkur = scroll;
         _destek = DestekKur(ana);

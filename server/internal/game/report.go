@@ -515,7 +515,7 @@ func (w *World) applySanction(op *store.MarketOp, charID int64, s store.Sanction
 		title, body = "Hesabın yeniden açıldı", "Hesap cezan kaldırıldı. Beklettiğimiz için üzgünüz."
 	}
 	w.standings[account] = st // yazma sıradayken yeniden giren oyuncuda da geçerli olsun
-	w.systemMail(op, charID, "Diyarlar Ekibi", title, body, 0, now)
+	w.systemMail(op, charID, "Elvoras Ekibi", title, body, 0, now)
 	w.saver.Market(op)
 	w.log.Warn("ceza", "tur", s.Kind, "hesap", account, "isim", s.CharName, "bitis", s.Until, "sebep", s.Reason, "veren", s.By)
 	if t != nil {
@@ -539,7 +539,7 @@ func (w *World) closeReport(gm *Player, r *store.Report, note string) {
 		body = fmt.Sprintf("%s (%s): %s", r.TargetName, what, note)
 	}
 	if r.ReporterID != 0 { // kapalı hesabın itirazında karakter yoktur: cevabı giriş ekranında görür (login → AppealAnswer)
-		w.systemMail(op, r.ReporterID, "Diyarlar Ekibi", title, body, 0, time.Now())
+		w.systemMail(op, r.ReporterID, "Elvoras Ekibi", title, body, 0, time.Now())
 	}
 	w.saver.Market(op)
 	w.sendSystem(gm, fmt.Sprintf("#%d kapatıldı.", r.ID))

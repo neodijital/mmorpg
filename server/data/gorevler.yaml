@@ -301,7 +301,7 @@ harita_gorevleri:
     harita: kul
     gorevler:
       - { kod: dev_demir_aygir, ad: "İmparatorun Atı", seviye: 55, canavar: demir_tulpar, adet: 1, odul: { gold: 20000 },
-          aciklama: "Demir Aygır günde 3 kez Fısıldayan Orman'da görülür. Çıkınca bütün diyara duyurulur." }
+          aciklama: "Demir Aygır günde 3 kez Fısıldayan Orman'da görülür. Çıkınca bütün Elvoras'a duyurulur." }
       - { kod: dev_yilan_kralicesi, ad: "Öbür Kraliçe", seviye: 55, canavar: sahmeran, adet: 1, odul: { gold: 20000 },
           aciklama: "Yılan Kraliçesi günde 2 kez Sisli Bataklık'ın ortasında görülür. Duyuruyu bekle." }
       - { kod: dev_kiklop, ad: "Haritanın Eksik Köşesi", seviye: 55, canavar: tepegoz, adet: 1, odul: { gold: 20000 },

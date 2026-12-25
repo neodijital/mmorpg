@@ -15,25 +15,25 @@ ALTIN, ACIK, KOYU = (219, 160, 56), (250, 226, 164), (150, 92, 24)
 # plan: (çekim, başlangıç sn, süre sn). yazi: (metin, giriş, çıkış, "alt" | "orta"). parlama: beyaz çakma anları.
 VIDEO = {
     "dunya": dict(
-        ad="diyarlar-15sn-dunya", sure=15.0, vurus=.5, son=11.5,
+        ad="elvoras-15sn-dunya", sure=15.0, vurus=.5, son=11.5,
         plan=[("kale", .2, 3.5), ("orman", .3, 2.0), ("bataklik", .3, 2.0), ("kanyon", .2, 2.5), ("lav", .1, 1.5)],
         yazi=[("Çayırlar", .7, 3.2, "alt"), ("Fısıldayan Orman", 3.75, 5.3, "alt"), ("Sisli Bataklık", 5.75, 7.3, "alt"),
               ("Kızıl Kanyon", 7.75, 9.8, "alt"), ("Kül Dağları", 10.2, 11.4, "alt")],
-        slogan="Diyarını keşfet.",
+        slogan="Elvoras'ı keşfet.",
         muzik=[(0, "Dm", .3), (3.5, "Bb", .55), (5.5, "F", .65), (7.5, "C", .8), (9.5, "Gm", .95), (10.5, "A", 1)], yuksel=(9.5, 11.5)),
     "savas": dict(
-        ad="diyarlar-15sn-savas", sure=15.0, vurus=.5, son=12.0,
+        ad="elvoras-15sn-savas", sure=15.0, vurus=.5, son=12.0,
         plan=[("parti", .2, 2.5), ("savasci", .2, 2.0), ("okcu", .1, 1.5), ("buyucu", .5, 2.0), ("saglikci", .3, 1.5), ("ejder_savas", 2.0, 2.5)],
         yazi=[("Dört sınıf", .5, 2.3, "alt"), ("Savaşçı", 2.6, 4.3, "alt"), ("Çevik", 4.6, 5.9, "alt"), ("Büyücü", 6.1, 7.8, "alt"), ("Sağlıkçı", 8.1, 9.4, "alt")],
         slogan="Sınıfını seç. Savaşa katıl.",
         muzik=[(0, "Dm", .45), (2.5, "Dm", .85), (4.5, "Bb", .85), (6.0, "F", .9), (8.0, "C", .9), (9.5, "Gm", 1), (11.0, "A", 1)], yuksel=(10.0, 12.0)),
     "ana": dict(
-        ad="diyarlar-30sn-ana-fragman", sure=30.0, vurus=.5, son=26.5,
+        ad="elvoras-30sn-ana-fragman", sure=30.0, vurus=.5, son=26.5,
         plan=[("kale", .2, 3.0), ("orman", .4, 1.5), ("bataklik", .5, 1.5), ("kanyon", .4, 1.5), ("iblis", 0, 2.0), ("suvari", .2, 2.5), ("parti", .8, 1.5),
               ("savasci", .3, 1.5), ("okcu", .2, 1.0), ("buyucu", .8, 1.5), ("pvp", 1.6, 2.5), ("ejder", 1.1, 2.5), ("ejder_savas", 2.0, 2.5), ("son", 1.4, 1.5)],
         yazi=[("Büyük bir dünya", .7, 2.8, "alt"), ("Karanlık yürüyor", 7.8, 9.3, "alt"), ("Yol arkadaşlarını topla", 9.8, 12.8, "alt"),
               ("Gücünü göster", 13.3, 16.8, "alt"), ("Meydan senin", 17.4, 19.3, "alt"), ("Ejderhayla yüzleş", 22.3, 24.6, "alt")],
-        slogan="Diyarını seç. Savaşa katıl.",
+        slogan="Tarafını seç. Savaşa katıl.",
         muzik=[(0, "Dm", .25), (3.0, "Bb", .5), (4.5, "F", .5), (6.0, "C", .55), (7.5, "Dm", .7), (9.5, "Bb", .75), (12.0, "F", .75), (13.5, "C", .9),
                (15.0, "Dm", .9), (17.5, "Bb", 1), (20.0, "A", .1), (22.5, "Dm", 1), (24.0, "Bb", 1), (25.0, "A", 1)], yuksel=(24.5, 26.5)),
 }
@@ -81,7 +81,7 @@ def olcekle(im, k): return im if abs(k - 1) < 1e-3 else im.resize((int(im.width 
 
 
 class Kapanis:
-    """Logo kartı: son karenin bulanık, karartılmış hâli üstünde elmas, DİYARLAR ve slogan."""
+    """Logo kartı: son karenin bulanık, karartılmış hâli üstünde elmas, ELVORAS ve slogan."""
     def __init__(self, son_kare, slogan):
         z = son_kare.resize((EN // 8, BOY // 8)).filter(ImageFilter.GaussianBlur(5)).resize((EN, BOY), Image.BICUBIC)
         yy, xx = np.mgrid[0:BOY, 0:EN]; u = np.sqrt(((xx - EN / 2) / (EN * .62)) ** 2 + ((yy - BOY * .47) / (BOY * .7)) ** 2)
@@ -94,7 +94,7 @@ class Kapanis:
         hale = Image.new("RGBA", (760, 760)); r = np.sqrt(((np.mgrid[0:760, 0:760] - 380) ** 2).sum(0)) / 380
         a = (np.clip(1 - r, 0, 1) ** 2.4 * 150).astype(np.uint8); hale = Image.fromarray(np.dstack([np.full_like(a, c) for c in (255, 176, 70)] + [a]))
         self.elmas, self.hale = e, hale
-        self.ad = harfler("DİYARLAR", font(196, 800), 26); self.slogan = harfler(buyuk(slogan), font(46, 600), 8)
+        self.ad = harfler("ELVORAS", font(196, 800), 26); self.slogan = harfler(buyuk(slogan), font(46, 600), 8)
         rng = np.random.default_rng(3); self.kor = [(rng.uniform(0, EN), rng.uniform(0, BOY), rng.uniform(30, 110), rng.uniform(0, 6), int(rng.integers(2, 5))) for _ in range(70)]
         nokta = np.sqrt(((np.mgrid[0:28, 0:28] - 13.5) ** 2).sum(0)); self.nokta = [Image.fromarray(np.dstack([np.full((28, 28), c, np.uint8) for c in (255, 150, 60)] + [(np.clip(1 - nokta / (4 + 2.5 * i), 0, 1) ** 1.5 * 230).astype(np.uint8)])) for i in range(5)]
 

@@ -51,7 +51,7 @@ func TestAdUygun(t *testing.T) {
 	for in, want := range map[string]bool{
 		"Yavuz": true, "Gmail": true, "Gümüş": true, "Destekçi": true, "Sistematik": true, "Kasık": true, "Klasik": true,
 		"GMAhmet": false, "GM": false, "gm": false, "Admin1": false, "Yönetici": false, "Moderatör": false, "Destek": false,
-		"xOrospux": false, "Siktirgit": false, "Diyarlar": false,
+		"xOrospux": false, "Siktirgit": false, "Elvoras": false, "Diyarlar": false,
 	} {
 		if got := AdUygun(in); got != want {
 			t.Errorf("%s: %v, beklenen %v", in, got, want)

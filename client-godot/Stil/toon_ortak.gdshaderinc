@@ -1,4 +1,4 @@
-// Diyarlar'ın ortak görünümü (Stil/toon*.gdshader, Kale/*.gdshader, Doga/*.gdshader, Silahlar/silah.gdshader bunu içerir):
+// Elvoras'ın ortak görünümü (Stil/toon*.gdshader, Kale/*.gdshader, Doga/*.gdshader, Silahlar/silah.gdshader bunu içerir):
 // Meshy (dokulu), Quaternius (düz renkli) ve Kenney (palet dokulu) modeller aynı ışıkla çizilsin diye. Gerçekçi ışık
 // (0.142.0, Yavuz 22.12.2026; dosya adındaki "toon" önceki üç bantlı çizgi film ışığından kaldı):
 //   - Işığın yüzeye geliş açısına göre yumuşak azalan aydınlık (Lambert), gölgede kalan yer yalnız gökten gelen ortam ışığını alır.

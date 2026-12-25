@@ -4,12 +4,12 @@ package login
 // Ayrı bir port açmaya gerek kalmasın diye aynı port kullanılır: bağlantının ilk baytları "GET " / "HEAD"
 // ise HTTP, değilse oyun protokolü (4 baytlık uzunluk + protobuf) sayılır.
 //
-//   GET /surum            → {"kod":3,"ad":"0.3.0","boyut":44395345,"dosya":"/indir/diyarlar-0.3.0-3.apk"}
+//   GET /surum            → {"kod":3,"ad":"0.3.0","boyut":44395345,"dosya":"/indir/elvoras-0.3.0-3.apk"}
 //   GET /indir/<dosya>    → APK dosyası (yarıda kalan indirme devam ettirilebilir)
 //   GET /fark/<dosya>     → APK'nın dökümü: telefon yalnız değişen parçaları indirsin (fark.go)
 //   öbür adresler         → oyunun resmî sitesi (web.go)
 //
-// APK'lar update_dir klasöründe (varsayılan server\guncelleme) "diyarlar-<ad>-<kod>.apk" adıyla durur;
+// APK'lar update_dir klasöründe (varsayılan server\guncelleme) "elvoras-<ad>-<kod>.apk" adıyla durur;
 // en büyük kodlu olan en yeni sürüm sayılır.
 
 import (

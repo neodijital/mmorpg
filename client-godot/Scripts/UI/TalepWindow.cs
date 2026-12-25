@@ -162,7 +162,7 @@ public partial class TalepWindow : GameWindow
         if (!acik) return;
         _kapali.Text = "Bu talep kapandı. Sorun sürüyorsa yeni bir talep aç.";
         Balon("Sen", _acik.Note != "" ? _acik.Note : "(açıklama yazılmadı)", _acik.CreatedMs, false);
-        foreach (var m in _acik.Messages) Balon(m.Staff ? "Diyarlar Ekibi" : "Sen", m.Body, m.AtMs, m.Staff);
+        foreach (var m in _acik.Messages) Balon(m.Staff ? "Elvoras Ekibi" : "Sen", m.Body, m.AtMs, m.Staff);
         if (_acik.Status == 0) UiKit.Label(_yazisma, "Ekibimiz inceliyor. Cevap gelince menüde haber veririz.", UiTheme.FontSmall - 2, UiTheme.TextDim, HorizontalAlignment.Center);
         EnAlta();
     }

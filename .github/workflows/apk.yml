@@ -3,7 +3,7 @@
 # Ne zaman çalışır: client-godot/ değişen bir PR main'e birleşince (ya da Actions sekmesinden elle "Run workflow").
 # Sürüm client-godot/project.godot'tan okunur ([application] config/version, config/version_code). O sürümün Release'i
 # (etiket apk-<sürüm>) zaten varsa hiçbir şey yapmaz: yeni APK için sürüm ve kod artırılmalı.
-# Release'e diyarlar-<sürüm>-<kod>.apk eklenir; sunucudaki scripts/auto-update.ps1 onu birkaç dakika içinde indirir.
+# Release'e elvoras-<sürüm>-<kod>.apk eklenir; sunucudaki scripts/auto-update.ps1 onu birkaç dakika içinde indirir.
 #
 # Bir kerelik ayar: depo Settings → Secrets and variables → Actions → New repository secret
 #   Ad: DIYARLAR_DEBUG_KEYSTORE   Değer: diyarlar-debug.keystore dosyasının base64 hali
@@ -144,6 +144,6 @@ jobs:
           gh release create "apk-$SURUM" "$APK" \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
-            --title "Diyarlar $SURUM" \
+            --title "Elvoras $SURUM" \
             --notes "Android APK $SURUM (kod $KOD), commit $GITHUB_SHA. GitHub Actions derledi; sunucu birkaç dakika içinde kendisi indirir." \
             --latest

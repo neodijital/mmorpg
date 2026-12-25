@@ -1,4 +1,4 @@
-{{define "govde"}}<section class="sahne buyuk"><img class="zemin" src="{{resim "aurelia"}}" alt="Aurelia şehri"><div class="kap"><h1>Diyarlar'ı telefonuna kur</h1>
+{{define "govde"}}<section class="sahne buyuk"><img class="zemin" src="{{resim "aurelia"}}" alt="Aurelia şehri"><div class="kap"><h1>Elvoras'ı telefonuna kur</h1>
 {{if .Bilgi.GooglePlay}}<p>Oyunu Google Play'den kur, güncellemeler kendiliğinden gelir.</p><p class="dugmeler"><a class="dugme" href="{{.Bilgi.GooglePlay}}">Google Play'den indir</a></p>
 {{else if .V.ApkVar}}<p>Android için sürüm {{.V.Apk.Name}}, {{mb .V.Apk.Size}}.</p><p class="dugmeler"><a class="dugme" href="{{.V.Apk.Path}}">APK dosyasını indir</a></p>
 {{else}}<p>Yeni sürüm hazırlanıyor. Birazdan yeniden bak.</p>{{end}}</div></section>

@@ -27,7 +27,7 @@ func TestEskiSurumOyundaKalamaz(t *testing.T) {
 		t.Fatal("APK yokken kimse eski sayılmamalı")
 	}
 
-	if err := os.WriteFile(filepath.Join(dir, "diyarlar-0.301.0-301.apk"), []byte("x"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "elvoras-0.301.0-301.apk"), []byte("x"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	w.SurumIzle(ctx, dir)

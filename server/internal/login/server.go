@@ -247,7 +247,7 @@ var kolaySifreler = map[string]bool{"123456": true, "1234567": true, "12345678":
 	"0123456789": true, "123123": true, "123321": true, "654321": true, "112233": true, "121212": true, "987654321": true,
 	"qwerty": true, "qwerty123": true, "password": true, "abc123": true, "asdasd": true, "asdfgh": true, "123qwe": true, "1q2w3e": true,
 	"sifre1": true, "şifre": true, "parola": true, "sifresifre": true, "galatasaray": true, "fenerbahce": true, "besiktas": true,
-	"trabzonspor": true, "istanbul": true, "seniseviyorum": true, "askim1": true, "diyarlar": true}
+	"trabzonspor": true, "istanbul": true, "seniseviyorum": true, "askim1": true, "elvoras": true, "diyarlar": true}
 
 // kolaySifre: kullanıcı adıyla aynı, tek harfin tekrarı ya da herkesin kullandığı bir şifre mi.
 func kolaySifre(user, pass string) bool {

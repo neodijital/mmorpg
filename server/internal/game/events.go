@@ -75,11 +75,11 @@ type eventRun struct {
 	kaleHazir bool // açılış denetimi (setupCastle) yapıldı
 }
 
-// setupEvents, etkinliklerin ilk saatlerini hesaplar. Ortam değişkeni DIYARLAR_ETKINLIK_TEST=kod verilirse
-// o etkinlik ilk oyuncu girdikten 20 saniye (DIYARLAR_ETKINLIK_TEST_SN) sonra, seviye sınırı olmadan ve 15 sn
-// (DIYARLAR_ETKINLIK_TEST_KABUL_SN) kabul süresiyle başlar (DIYARLAR_ETKINLIK_TEST_SEVIYE: seviye sınırı) (deneme için). Virgülle birden çok kod verilebilir.
+// setupEvents, etkinliklerin ilk saatlerini hesaplar. Ortam değişkeni ELVORAS_ETKINLIK_TEST=kod verilirse
+// o etkinlik ilk oyuncu girdikten 20 saniye (ELVORAS_ETKINLIK_TEST_SN) sonra, seviye sınırı olmadan ve 15 sn
+// (ELVORAS_ETKINLIK_TEST_KABUL_SN) kabul süresiyle başlar (ELVORAS_ETKINLIK_TEST_SEVIYE: seviye sınırı) (deneme için). Virgülle birden çok kod verilebilir.
 func (w *World) setupEvents(now time.Time) {
-	test := "," + strings.ReplaceAll(os.Getenv("DIYARLAR_ETKINLIK_TEST"), " ", "") + ","
+	test := "," + strings.ReplaceAll(os.Getenv("ELVORAS_ETKINLIK_TEST"), " ", "") + ","
 	for _, cfg := range w.data.Events {
 		ev := &eventRun{cfg: cfg, joined: map[int64]*eventEntry{}, score: map[int64]int64{}}
 		if cfg.Enabled() {
@@ -88,11 +88,11 @@ func (w *World) setupEvents(now time.Time) {
 		if strings.Contains(test, ","+cfg.Kod+",") {
 			ev.testSoon, ev.next = true, time.Time{}
 			cfg.MinSeviye = 1
-			if v, err := strconv.Atoi(os.Getenv("DIYARLAR_ETKINLIK_TEST_SEVIYE")); err == nil && v > 0 {
+			if v, err := strconv.Atoi(os.Getenv("ELVORAS_ETKINLIK_TEST_SEVIYE")); err == nil && v > 0 {
 				cfg.MinSeviye = int32(v) // seviye sınırını denemek için
 			}
 			w.data.EventAccept = 15
-			if v, err := strconv.Atoi(os.Getenv("DIYARLAR_ETKINLIK_TEST_KABUL_SN")); err == nil && v >= 10 {
+			if v, err := strconv.Atoi(os.Getenv("ELVORAS_ETKINLIK_TEST_KABUL_SN")); err == nil && v >= 10 {
 				w.data.EventAccept = v
 			}
 			w.log.Warn("DENEME: etkinlik ilk oyuncu girdikten 20 sn sonra başlayacak, seviye sınırı yok", "etkinlik", cfg.Ad)
@@ -196,9 +196,9 @@ func (w *World) updateEvents(now time.Time) {
 	}
 }
 
-// eventTestDelay: denemede (DIYARLAR_ETKINLIK_TEST) ilk oyuncu girdikten kaç saniye sonra başlasın.
+// eventTestDelay: denemede (ELVORAS_ETKINLIK_TEST) ilk oyuncu girdikten kaç saniye sonra başlasın.
 func eventTestDelay() int {
-	if v, err := strconv.Atoi(os.Getenv("DIYARLAR_ETKINLIK_TEST_SN")); err == nil && v > 0 {
+	if v, err := strconv.Atoi(os.Getenv("ELVORAS_ETKINLIK_TEST_SN")); err == nil && v > 0 {
 		return v
 	}
 	return 20
