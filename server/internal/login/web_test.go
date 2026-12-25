@@ -150,6 +150,24 @@ func TestSiteEsyalari(t *testing.T) {
 	if len(yay) != 1 || len(yay[0].Esyalar) != 1 || !slices.Contains(yay[0].Esyalar[0].Ozellikler, "Saldırı +6") || !slices.Contains(yay[0].Esyalar[0].Nereden, "Tüccar") {
 		t.Errorf("Twigbow yanlış: %+v", yay)
 	}
+	// Twigbow tabanı 6, +10'da %120 artar: 13,2 → 13. Takı birleşir: unique +3'e, nadir +2'ye kadar; dükkân takısı artmaz.
+	if y := yay[0].Esyalar[0]; len(y.Artilar) != 10 || len(y.Artan) != 1 || y.Artan[0].Ad != "Saldırı" || y.Artan[0].Degerler[9] != "13" {
+		t.Errorf("Twigbow artıları yanlış: %v %+v", y.Artilar, y.Artan)
+	}
+	for _, g := range l {
+		for _, e := range g.Esyalar {
+			it, want := d.Items[e.Kod], 0
+			switch {
+			case d.Upgradable(it):
+				want = d.Upgrade.EnYuksek
+			case it.IsAccessory():
+				want = d.MergeMax(it)
+			}
+			if len(e.Artilar) != want {
+				t.Errorf("%s: %d artı yazıyor, %d olmalı", e.Kod, len(e.Artilar), want)
+			}
+		}
+	}
 	if l, _ := v.Esyalar("silah", "buyucu", "Twigbow"); len(l) != 0 {
 		t.Error("yay büyücünün listesinde olmamalı")
 	}
