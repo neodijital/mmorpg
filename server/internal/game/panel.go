@@ -70,7 +70,7 @@ func (w *World) panelJob(op *store.MarketOp, j store.PanelJob, now time.Time) er
 		if err := json.Unmarshal(j.Payload, &m); err != nil {
 			return err
 		}
-		w.systemMail(op, m.Char, "Elvoras Ekibi", m.Title, m.Body, 0, now)
+		w.systemMail(op, m.Char, "Elvoras Online Ekibi", m.Title, m.Body, 0, now)
 		w.saver.Market(op)
 		if p := w.byAccount[m.Account]; p != nil {
 			w.ticketBadge(p)

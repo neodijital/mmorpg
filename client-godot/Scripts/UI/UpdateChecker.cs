@@ -194,11 +194,11 @@ public partial class UpdateChecker : Node
         if (HazirMi())
         {
             _sormadanIndir = false;
-            Goster($"Elvoras {_ad} indirilmiş, kurulmayı bekliyor. Sende {Settings.AppVersionName} var.\n\n" +
+            Goster($"Elvoras Online {_ad} indirilmiş, kurulmayı bekliyor. Sende {Settings.AppVersionName} var.\n\n" +
                 "Kur'a basınca kurulum ekranı açılır: önce Güncelle'ye, bitince Aç'a bas.", null, "Kur", Kur, "Güncelleme hazır");
             return;
         }
-        Goster($"Elvoras {_ad} çıktı. Güncelleme hazırlanıyor...", null);
+        Goster($"Elvoras Online {_ad} çıktı. Güncelleme hazırlanıyor...", null);
         var tek = new ApkIndir(new Uri(_base).Host, Settings.LoginPort, dosya, _boyut, KuruluApk());
         await Task.Run(tek.Hazirla);   // ne kadar ineceği soruda yazsın
         if (!IsInstanceValid(this)) return;
@@ -211,7 +211,7 @@ public partial class UpdateChecker : Node
             return;
         }
         string mb = _boyut > 0 ? $" ({Mb(tek.Toplam)} MB)" : "";
-        Goster($"Elvoras {_ad} çıktı. Sende {Settings.AppVersionName} var. Oynamaya devam etmek için güncellemen gerekiyor.\n\n" +
+        Goster($"Elvoras Online {_ad} çıktı. Sende {Settings.AppVersionName} var. Oynamaya devam etmek için güncellemen gerekiyor.\n\n" +
             $"Güncelle'ye basınca dosya{mb} iner ve kurulum ekranı açılır: önce Güncelle'ye, bitince Aç'a bas.",
             null, "Güncelle", Indir);
     }
@@ -285,9 +285,9 @@ public partial class UpdateChecker : Node
     {
         if (!_iniyor) { SetProcess(false); return; }
         long inen = _indir.Inen, toplam = _indir.Toplam;
-        if (inen >= toplam) { _yazi.Text = $"Elvoras {_ad} hazırlanıyor..."; _bar.Value = 1; return; }
+        if (inen >= toplam) { _yazi.Text = $"Elvoras Online {_ad} hazırlanıyor..."; _bar.Value = 1; return; }
         double oran = toplam > 0 ? Mathf.Clamp(inen / (double)toplam, 0, 1) : 0;
-        _yazi.Text = $"Elvoras {_ad} iniyor: %{(int)(oran * 100)}  {Mb(inen)} / {Mb(toplam)} MB";
+        _yazi.Text = $"Elvoras Online {_ad} iniyor: %{(int)(oran * 100)}  {Mb(inen)} / {Mb(toplam)} MB";
         _bar.Value = oran;
     }
 
@@ -295,7 +295,7 @@ public partial class UpdateChecker : Node
     void Kur()
     {
         string yol = ProjectSettings.GlobalizePath(_hedef);
-        Goster($"Elvoras {_ad} hazır. Kurulum ekranında Güncelle'ye, sonra Aç'a bas.", 1, "Kur", Kur, "Güncelleme hazır");
+        Goster($"Elvoras Online {_ad} hazır. Kurulum ekranında Güncelle'ye, sonra Aç'a bas.", 1, "Kur", Kur, "Güncelleme hazır");
         if (_test && OS.GetName() != "Android")
         {
             GD.Print("[GÜNCELLEME] test: kurulum açılacaktı: " + yol);

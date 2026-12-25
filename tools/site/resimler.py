@@ -63,7 +63,10 @@ for ad, no in HARITA.items():
     yaz(Image.open(ARAYUZ / "yukleme" / f"{no}.jpg").convert("RGB"), "harita_" + ad, 1100, 76)
 for f in (ARAYUZ / "hikaye").glob("*.jpg"):
     yaz(Image.open(f).convert("RGB"), f.stem, 1600, 80)
-Image.open(ARAYUZ / "hikaye" / "ejder.jpg").convert("RGB").resize((1200, 675), Image.LANCZOS).save(CIKTI / "paylasim.jpg", quality=82)
+paylasim = Image.open(ARAYUZ / "hikaye" / "ejder.jpg").convert("RGB").resize((1200, 675), Image.LANCZOS)
+logo = Image.open(ARAYUZ / "logo.png").resize((520, 300), Image.LANCZOS)   # tools/logo/ciz.py
+paylasim.paste(logo, (24, 12), logo)
+paylasim.save(CIKTI / "paylasim.jpg", quality=82)
 for f in (ARAYUZ / "yaratiklar").glob("*.jpg"):
     yaz(Image.open(f).convert("RGB"), "y_" + f.stem, 320, 74)
 KODLAR = set(re.findall(r"\bkod: (\w+)", (KOK / "server" / "data" / "esyalar.yaml").read_text(encoding="utf-8-sig")))

@@ -26,6 +26,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"mmo/internal/netx"
@@ -50,6 +51,9 @@ type web struct {
 	veri   func() *siteVeri
 	sira   siraCache
 	durum  durumCache
+	// alanAdi: site.yaml'daki adres bağlandı mı. Vekilden gelen ilk https ziyaretiyle açılır; o ana kadar 7000'deki
+	// sayfalar kimseyi henüz açılmayan adrese göndermez.
+	alanAdi atomic.Bool
 }
 
 // webKul: sitede oturum açmış kişi.
@@ -121,7 +125,7 @@ func (s *Server) webHandler() http.Handler {
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /site/{dosya...}", w.dosya)
-	mux.HandleFunc("GET /favicon.ico", func(rw http.ResponseWriter, r *http.Request) { w.gomulu(rw, r, "simge.svg") })
+	mux.HandleFunc("GET /favicon.ico", func(rw http.ResponseWriter, r *http.Request) { w.gomulu(rw, r, "simge.png") })
 	mux.HandleFunc("GET /robots.txt", func(rw http.ResponseWriter, _ *http.Request) {
 		_, _ = rw.Write([]byte("User-agent: *\nDisallow: /ekip\nDisallow: /hesabim\nDisallow: /talep\n"))
 	})
@@ -131,7 +135,7 @@ func (s *Server) webHandler() http.Handler {
 	mux.HandleFunc("/", w.herkese(func(i *webIstek) { w.yok(i) }))
 
 	csrf := http.NewCrossOriginProtection()
-	if a := w.bilgi().Adres; a != "" {
+	if a := w.veri().Bilgi.Adres; a != "" {
 		if err := csrf.AddTrustedOrigin(a); err != nil {
 			s.log.Error("site.yaml adres geçersiz", "hata", err)
 		}
@@ -139,7 +143,14 @@ func (s *Server) webHandler() http.Handler {
 	return csrf.Handler(mux)
 }
 
-func (w *web) bilgi() siteBilgi { return w.veri().Bilgi }
+// bilgi: site.yaml; adres bağlanana kadar boş görünür.
+func (w *web) bilgi() siteBilgi {
+	b := w.veri().Bilgi
+	if !w.alanAdi.Load() {
+		b.Adres = ""
+	}
+	return b
+}
 
 // ServeWeb, ters vekilin (Plesk/IIS) bağlandığı yerel adresi dinler. Açılamazsa oyun girişi etkilenmez.
 func (s *Server) ServeWeb(ctx context.Context) {
@@ -234,6 +245,9 @@ func (w *web) herkese(f func(*webIstek)) http.HandlerFunc {
 		i := &webIstek{w: rw, r: r}
 		i.ip, i.guvenli = istemci(r)
 		if i.guvenli {
+			if r.Header.Get("X-Forwarded-For") != "" {
+				w.alanAdi.Store(true)
+			}
 			h.Set("Strict-Transport-Security", "max-age=2592000")
 			w.oturumOku(i)
 		}
@@ -423,6 +437,8 @@ func (w *web) gomulu(rw http.ResponseWriter, r *http.Request, ad string) {
 		h.Set("Content-Type", "text/css; charset=utf-8")
 	case ".js":
 		h.Set("Content-Type", "text/javascript; charset=utf-8")
+	case ".png":
+		h.Set("Content-Type", "image/png")
 	case ".webp":
 		h.Set("Content-Type", "image/webp")
 	case ".svg":

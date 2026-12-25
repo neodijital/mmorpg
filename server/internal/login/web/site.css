@@ -23,7 +23,7 @@ p{margin:0 0 1em;max-width:66ch}
 .atla{position:absolute;left:-999px;z-index:20;background:var(--altin);color:#1a1303;padding:10px 16px}.atla:focus{left:10px;top:10px}
 
 .ust{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:clamp(14px,2.4vw,34px);height:68px;padding-inline:max(16px,2.5vw);background:#0f1322f2;border-bottom:1px solid var(--cizgi)}
-.logo{display:flex;align-items:center;gap:10px;font:700 27px Philosopher,Georgia,serif;color:#fff;text-decoration:none}
+.logo{display:flex;white-space:nowrap;align-items:center;gap:10px;font:700 27px Philosopher,Georgia,serif;color:#fff;text-decoration:none}
 .menu{display:flex;gap:clamp(12px,1.9vw,28px);flex:1}
 .ust nav a,.sade{color:var(--yazi);text-decoration:none;white-space:nowrap}
 .ust nav a:hover,.sade:hover,.ust nav a[aria-current]{color:var(--altin)}
@@ -43,7 +43,8 @@ p{margin:0 0 1em;max-width:66ch}
 .kapak{min-height:min(calc(100svh - 150px),800px);padding-block:60px}
 .kapak .zemin{object-position:62% 30%}
 .kapak::after,.sahne::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0f1322eb 0,#0f1322a6 38%,#0f132200 72%),linear-gradient(0deg,#0f1322 0,#0f132200 30%)}
-.kapak h1{font-size:clamp(42px,6.6vw,88px);max-width:9em}
+.kapak .marka{display:block;width:min(430px,78vw);height:auto;margin:-24px 0 14px -14px}
+.kapak h1{font-size:clamp(36px,4.6vw,62px);max-width:12em}
 .kapak p{max-width:34em;font-size:20px}
 .durum{font-size:17px!important;color:var(--soluk);margin:0}.durum::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--kor);margin-right:9px}.durum.acik::before{background:#5fd38a}
 .sahne{min-height:460px;padding-block:60px}.sahne p{max-width:30em;font-size:20px}
@@ -172,4 +173,5 @@ body{font-size:17px}.giris,.sahne p,.kapak p{font-size:18px}
 dl div{grid-template-columns:7.5em 1fr}.yetenek{column-gap:16px}
 }
 @media(max-width:420px){.sag .sade{font-size:16px}.logo img{display:none}.defter figcaption p{font-size:15px}}
+@media(max-width:380px){.logo{font-size:20px}.sag{gap:9px}.ust .dugme{padding-inline:11px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

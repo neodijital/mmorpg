@@ -7,7 +7,7 @@ import (
 	"mmo/internal/pb"
 )
 
-// Yavuz'un 16.12.2026 kararları ("Diyarlar – Oyun Kurgusu" belgesi). Bu testler veri dosyalarındaki
+// Yavuz'un 16.12.2026 kararları ("Elvoras Online – Oyun Kurgusu" belgesi). Bu testler veri dosyalarındaki
 // kesin değerlerin belgeyle aynı kaldığını denetler; belge değişirse burası da değişmeli.
 
 func loadRepo(t *testing.T) *Data {

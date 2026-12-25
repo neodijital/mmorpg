@@ -1,7 +1,7 @@
 # Oyun verisi (kod bilmeden düzenlenebilir)
 
 Bu klasördeki dosyalar oyunun bütün sayılarıdır: sınıflar, skill'ler, canavarlar, eşyalar, XP tablosu.
-Asıl kurgu Google Drive'daki **"Diyarlar – Oyun Kurgusu (Dövüş ve Ekonomi)"** belgesindedir;
+Asıl kurgu Google Drive'daki **"Elvoras Online – Oyun Kurgusu (Dövüş ve Ekonomi)"** belgesindedir;
 buradaki sayılar o belgeden aktarılır.
 
 Düzenleme kuralları:

@@ -388,6 +388,6 @@ func (w *web) esyalar(i *webIstek) {
 		sinif = ""
 	}
 	l, n := v.Esyalar(tur, sinif, ara)
-	w.goster(i, "esyalar", 200, sayfa{Baslik: "Eşyalar", Aciklama: "Elvoras'taki bütün silahlar, zırhlar, takılar ve öbür eşyalar, özellikleri ve nereden çıktıkları.",
+	w.goster(i, "esyalar", 200, sayfa{Baslik: "Eşyalar", Aciklama: "Elvoras Online'daki bütün silahlar, zırhlar, takılar ve öbür eşyalar, özellikleri ve nereden çıktıkları.",
 		V: map[string]any{"Veri": v, "Gruplar": l, "Sayi": n, "Tur": tur, "Sinif": sinif, "Ara": ara}})
 }

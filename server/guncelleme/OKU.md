@@ -42,7 +42,7 @@ Derleme betiği `.github/scripts/apk-derle.sh`; Linux'ta elle de çalıştırıl
 ### Elle (yedek yol)
 
 1. GitHub → depo → **Releases** → **Draft a new release**.
-2. Etiket: `apk-<sürüm>` (ör. `apk-0.20.0`), başlık: `Elvoras <sürüm>`.
+2. Etiket: `apk-<sürüm>` (ör. `apk-0.20.0`), başlık: `Elvoras Online <sürüm>`.
 3. APK'yı `elvoras-<sürüm>-<kod>.apk` adıyla ekle, **Publish release** (Pre-release işaretleme: sunucu onu görmez).
 
 Sunucuda `scripts/auto-update.ps1` (zamanlanmış görev, birkaç dakikada bir) her çalışmada en yeni Release'e bakar,
