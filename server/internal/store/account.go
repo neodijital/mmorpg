@@ -27,16 +27,23 @@ var (
 	ErrSlotsFull   = errors.New("karakter sınırı")
 )
 
-// SetPassword, şifreyi değiştirir ve bütün cihaz anahtarlarını düşürür. clearRecovery: kurtarma kodu kullanıldı.
-func (s *Store) SetPassword(ctx context.Context, accountID int64, hash string, clearRecovery bool) error {
+// SetPassword, şifreyi değiştirir; bütün cihaz anahtarlarını ve kurtarma kodunu düşürür.
+func (s *Store) SetPassword(ctx context.Context, accountID int64, hash string) error {
 	return pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
-		if _, err := tx.Exec(ctx, `UPDATE accounts SET password_hash = $2,
-			  recovery_hash = CASE WHEN $3 THEN NULL ELSE recovery_hash END WHERE id = $1`, accountID, hash, clearRecovery); err != nil {
+		if _, err := tx.Exec(ctx, `UPDATE accounts SET password_hash = $2, recovery_hash = NULL WHERE id = $1`, accountID, hash); err != nil {
 			return err
 		}
 		_, err := tx.Exec(ctx, `DELETE FROM account_devices WHERE account_id = $1`, accountID)
 		return err
 	})
+}
+
+// LoginValid: şifre özeti girişteki gibi duruyor ve hesap silinmeyi beklemiyor mu.
+func (s *Store) LoginValid(ctx context.Context, accountID int64, hash string) (bool, error) {
+	var ok bool
+	err := s.db.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM accounts WHERE id = $1 AND password_hash = $2 AND delete_at IS NULL)`,
+		accountID, hash).Scan(&ok)
+	return ok, err
 }
 
 func recoveryHash(code string) []byte {

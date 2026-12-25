@@ -64,6 +64,23 @@ func (s *Server) kontrolSifre(ctx context.Context, c *netx.Conn, st *connState, 
 	return msg
 }
 
+// oturumBak, bağlantının girişi artık geçerli değilse onu düşürür: şifre bu arada değiştiyse ya da hesap silinmeyi
+// bekliyorsa. Yoksa çalınan şifreyle açık tutulan bağlantı, şifre değişse de karakter silip oyuna girebilirdi.
+func (s *Server) oturumBak(ctx context.Context, st *connState) {
+	if st.accountID == 0 {
+		return
+	}
+	ok, err := s.store.LoginValid(ctx, st.accountID, st.sifreOzet)
+	if err != nil {
+		s.log.Error("oturum denetlenemedi", "hesap", st.accountID, "hata", err)
+		return // veritabanı yoksa asıl işlem de yapılamaz
+	}
+	if !ok {
+		s.log.Info("eski giriş düştü", "hesap", st.accountID)
+		st.accountID, st.username, st.sifreOzet = 0, "", ""
+	}
+}
+
 func (s *Server) yeniOzet(ctx context.Context, pass string) (string, bool) {
 	var hash []byte
 	var err error
@@ -85,12 +102,14 @@ func (s *Server) changePassword(ctx context.Context, c *netx.Conn, st *connState
 	if !ok {
 		return olmadi(msgSunucu)
 	}
-	if err := s.store.SetPassword(ctx, st.accountID, hash, false); err != nil {
+	// Kurtarma kodu da iptal olur: eski şifreyi bilen biri kendine kod almışsa hesaba onunla dönemesin.
+	if err := s.store.SetPassword(ctx, st.accountID, hash); err != nil {
 		s.log.Error("şifre değiştirilemedi", "hesap", st.accountID, "hata", err)
 		return olmadi(msgSunucu)
 	}
 	s.log.Info("şifre değişti", "hesap", st.accountID, "ip", c.RemoteIP)
-	r := &pb.AccountResult{Ok: true, Message: "Şifren değişti. Diğer cihazlarda yeni şifreyle girilecek."}
+	st.sifreOzet = hash
+	r := &pb.AccountResult{Ok: true, Message: "Şifren değişti. Diğer cihazlarda yeni şifreyle girilecek. Kurtarma kodu aldıysan artık geçmez, yenisini al."}
 	if t := session.NewToken(); s.store.AddDevice(ctx, st.accountID, t) == nil {
 		r.DeviceToken = t
 	}
@@ -167,7 +186,7 @@ func (s *Server) recoverAccount(ctx context.Context, c *netx.Conn, req *pb.Recov
 	if !ok {
 		return olmadi(msgSunucu)
 	}
-	if err := s.store.SetPassword(ctx, id, hash, true); err != nil {
+	if err := s.store.SetPassword(ctx, id, hash); err != nil {
 		s.log.Error("kurtarmada şifre yazılamadı", "hesap", id, "hata", err)
 		return olmadi(msgSunucu)
 	}

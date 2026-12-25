@@ -86,6 +86,7 @@ type connState struct {
 
 	accountID int64
 	username  string
+	sifreOzet string // girişteki şifre özeti: şifre değişince bu bağlantının girişi düşer (oturumBak)
 }
 
 func (s *Server) handleConn(ctx context.Context, c *netx.Conn) {
@@ -118,6 +119,11 @@ func (s *Server) dispatch(ctx context.Context, c *netx.Conn, st *connState, env 
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
 
+	switch env.Payload.(type) {
+	case *pb.Envelope_CharListReq, *pb.Envelope_CreateCharReq, *pb.Envelope_SelectCharReq, *pb.Envelope_DeleteCharReq,
+		*pb.Envelope_RestoreCharReq:
+		s.oturumBak(ctx, st) // şifre soran işlemler zaten güncel şifreye bakar
+	}
 	switch m := env.Payload.(type) {
 	case *pb.Envelope_Ping:
 		return &pb.Envelope{Payload: &pb.Envelope_Pong{Pong: &pb.Pong{
@@ -293,7 +299,7 @@ func (s *Server) login(ctx context.Context, c *netx.Conn, st *connState, req *pb
 		return &pb.LoginResponse{Result: pb.ResultCode_ERR_ACCOUNT_BANNED, BanReason: reason, BannedUntilMs: acc.BannedUntil.UnixMilli()}
 	}
 	st.accountID = acc.ID
-	st.username = acc.Username
+	st.username, st.sifreOzet = acc.Username, acc.PasswordHash
 	_ = s.store.TouchLogin(ctx, acc.ID, c.RemoteIP)
 	resp := &pb.LoginResponse{Result: pb.ResultCode_OK, AccountId: acc.ID, Username: acc.Username}
 	if iptal, err := s.store.CancelDeletion(ctx, acc.ID); err != nil {
