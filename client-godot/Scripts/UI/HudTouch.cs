@@ -15,7 +15,7 @@ public partial class HudTouch : Control
     public float JoystickWidth = 0.42f, JoystickHeight = 0.5f;
     /// Ekran genişliği boyunca sürükleyince kaç derece dönsün.
     public float DegreesPerScreen = 300f, PitchDegreesPerScreen = 120f;
-    public float PinchZoomSpeed = 0.04f, WheelZoomStep = 1.5f;
+    public float PinchZoomSpeed = 0.025f, WheelZoomStep = 1f;
 
     public VirtualJoystick Joystick;
     /// Bu kontrollerin üstüne dokunulursa joystick/kamera tepki vermez.
