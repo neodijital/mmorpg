@@ -1,0 +1,14 @@
+{{define "govde"}}<section class="kap bolum ilk yazi metin"><h1>Gizlilik ve kişisel veriler</h1>
+<p class="giris">Hesap açarken adını, telefonunu ya da e-postanı istemeyiz. Aşağıdakiler dışında bilgi saklamayız.</p>
+<h2>Neyi, neden saklarız?</h2>
+<div class="kaydir"><table><thead><tr><th>Bilgi</th><th>Neden</th></tr></thead><tbody>
+<tr><td>Kullanıcı adı ve şifrenin özeti</td><td>Giriş yapabilmen için. Şifrenin kendisi saklanmaz, biz de göremeyiz.</td></tr>
+<tr><td>Son giriş tarihi ve internet adresi (IP)</td><td>Şifre denemelerini durdurmak ve hesabını korumak için.</td></tr>
+<tr><td>Karakterlerin, eşyaların, postaların, arkadaş ve klan bilgin</td><td>Oyunun çalışması için.</td></tr>
+<tr><td>Telefon modeli, Android sürümü ve oyunun akıcılık ölçümleri</td><td>Takılmaları bulup düzeltmek için. 7 gün sonra silinir.</td></tr>
+<tr><td>Destek taleplerin ve şikâyet anındaki sohbet satırları</td><td>Şikâyeti inceleyebilmek için. Şikâyet edilmeyen sohbet kaydedilmez.</td></tr>
+<tr><td>Cezalar</td><td>Kuralları uygulamak ve itirazlara bakmak için.</td></tr></tbody></table></div>
+<h2>Kiminle paylaşırız?</h2><p>Bilgilerini satmayız ve reklam için kimseye vermeyiz. Yalnız yasa gereği yetkili makamlar isterse paylaşırız.</p>
+<h2>Bu site</h2><p>Sitede reklam ve izleme çerezi yoktur. Giriş yaparsan oturumunu tutan tek bir çerez konur, 12 saat sonra ya da çıkış yapınca geçersiz olur.</p>
+<h2>Hakların</h2><p>Hakkında ne sakladığımızı sorabilir, yanlışı düzelttirebilir ve <a href="/hesap-silme">hesabını silebilirsin</a>. Bunun için <a href="/talepler">destek talebi aç</a>{{with .Bilgi.Eposta}} ya da <a href="mailto:{{.}}">{{.}}</a> adresine yaz{{end}}.</p>
+{{if .Bilgi.Sirket}}<h2>Veri sorumlusu</h2><p>{{.Bilgi.Sirket}}{{with .Bilgi.PostaAdresi}}<br>{{.}}{{end}}</p>{{end}}</section>{{end}}

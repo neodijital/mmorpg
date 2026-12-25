@@ -128,7 +128,7 @@ func TestAccountActions(t *testing.T) {
 		t.Fatal(x.Result)
 	}
 	for range kurtarDeneme {
-		s.recoverAccount(ctx, &netx.Conn{RemoteIP: "x"}, &pb.RecoverRequest{Username: user + "b", Code: "yanlis", NewPassword: "ucuncusifre"})
+		s.recoverAccount(ctx, &netx.Conn{RemoteIP: "x" + user}, &pb.RecoverRequest{Username: user + "b", Code: "yanlis", NewPassword: "ucuncusifre"})
 	}
 	if m := s.recoverAccount(ctx, &netx.Conn{RemoteIP: "y" + user}, &pb.RecoverRequest{Username: user + "b", Code: "yanlis", NewPassword: "ucuncusifre"}); m.Message != msgCokDeneme {
 		t.Fatalf("kurtarma denemesi sınırlanmalı: %v", m)

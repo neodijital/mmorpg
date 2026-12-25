@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"io"
+	"log/slog"
 	"net"
 	"net/http"
 	"os"
@@ -23,7 +24,7 @@ func TestUpdateOverLoginPort(t *testing.T) {
 
 	cfg := config.Default()
 	cfg.Login.UpdateDir = dir
-	s := &Server{cfg: cfg}
+	s := &Server{cfg: cfg, log: slog.New(slog.DiscardHandler)}
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)

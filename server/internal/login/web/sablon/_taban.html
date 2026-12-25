@@ -1,0 +1,56 @@
+{{define "taban"}}<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{if .Baslik}}{{.Baslik}} · Diyarlar{{else}}Diyarlar: Güneş Mührü{{end}}</title>
+{{with .Aciklama}}<meta name="description" content="{{.}}">
+<meta property="og:description" content="{{.}}">{{end}}
+<meta property="og:title" content="{{or .Baslik "Diyarlar: Güneş Mührü"}}">
+<meta property="og:type" content="website">
+{{with .Bilgi.Adres}}<meta property="og:image" content="{{.}}{{st "resim/paylasim.jpg"}}">{{end}}
+<meta name="theme-color" content="#0f1322">
+<link rel="icon" href="{{st "simge.svg"}}" type="image/svg+xml">
+<link rel="stylesheet" href="{{st "site.css"}}">
+<script src="{{st "site.js"}}" defer></script>
+</head>
+<body>
+<a class="atla" href="#icerik">İçeriğe geç</a>
+<header class="ust">
+  <a class="logo" href="/"><img src="{{st "simge.svg"}}" alt="" width="34" height="34">Diyarlar</a>
+  <nav class="menu" aria-label="Ana menü">{{template "menu" .}}</nav>
+  <div class="sag">
+    {{if .Kul}}{{if .Kul.Yetki}}<a class="sade" href="/ekip">Ekip</a>{{end}}<a class="sade" href="/hesabim">Hesabım</a>
+    {{else}}<a class="sade" href="/giris">Giriş yap</a>{{end}}
+    <a class="dugme kucuk" href="/indir">İndir</a>
+    <details class="mobil"><summary aria-label="Menü"><i></i></summary><nav aria-label="Menü">{{template "menu" .}}</nav></details>
+  </div>
+</header>
+<main id="icerik">{{template "govde" .}}</main>
+<footer class="alt">
+  <div class="kap">
+    <div><h2>Oyun</h2><a href="/indir">Oyunu indir</a><a href="/siniflar">Sınıflar</a><a href="/dunya">Dünya ve yaratıklar</a><a href="/hikaye">Hikâye</a></div>
+    <div><h2>Topluluk</h2><a href="/haberler">Haberler</a><a href="/etkinlikler">Etkinlikler</a><a href="/siralama">Sıralama</a>{{range .Bilgi.Topluluk}}<a href="{{.Adres}}" rel="noopener">{{.Ad}}</a>{{end}}</div>
+    <div><h2>Hesap</h2><a href="/kayit">Hesap aç</a><a href="/giris">Giriş yap</a><a href="/sifre">Şifremi unuttum</a><a href="/hesap-silme">Hesabını silme</a></div>
+    <div><h2>Destek</h2><a href="/destek">Sık sorulanlar</a><a href="/talepler">Destek taleplerim</a><a href="/kurallar">Oyun kuralları</a><a href="/gizlilik">Gizlilik ve kişisel veriler</a></div>
+  </div>
+  <p class="kap imza">© {{.Yil}} {{or .Bilgi.Sirket "Diyarlar"}}{{with .Bilgi.Eposta}} · <a href="mailto:{{.}}">{{.}}</a>{{end}}</p>
+</footer>
+</body>
+</html>{{end}}
+
+{{define "menu"}}{{$y := .Yol}}{{range liste (liste "/haberler" "Haberler") (liste "/siniflar" "Sınıflar") (liste "/dunya" "Dünya") (liste "/hikaye" "Hikâye") (liste "/etkinlikler" "Etkinlikler") (liste "/siralama" "Sıralama") (liste "/destek" "Destek")}}<a href="{{index . 0}}"{{if eq $y (index . 0)}} aria-current="page"{{end}}>{{index . 1}}</a>{{end}}{{end}}
+
+{{define "bildirim"}}{{with .Hata}}<p class="bildirim hata" role="alert">{{.}}</p>{{end}}{{with .Tamam}}<p class="bildirim" role="status">{{.}}</p>{{end}}{{end}}
+
+{{define "sonuc"}}{{with .}}{{if .Message}}<p class="bildirim{{if not .Ok}} hata{{end}}" role="status">{{.Message}}</p>{{end}}{{end}}{{end}}
+
+{{define "haberkart"}}<a class="haber" href="/haber/{{.ID}}">
+  <img src="{{resim (or .Image "aurelia")}}" alt="" loading="lazy">
+  <div><p class="kunye"><b class="t{{.Kind}}">{{tur .Kind}}</b> {{tarih .PublishedAt}}</p><h3>{{.Title}}</h3><p>{{.Summary}}</p></div>
+</a>{{end}}
+
+{{define "ekipmenu"}}<nav class="sekme" aria-label="Ekip paneli"><a href="/ekip"{{if eq . "talep"}} aria-current="page"{{end}}>Talepler</a><a href="/ekip/oyuncu"{{if eq . "oyuncu"}} aria-current="page"{{end}}>Oyuncu ve cezalar</a>{{end}}
+{{define "ekipmenu2"}}{{if .Kul.Yonetici}}<a href="/ekip/haberler"{{if eq .Yol "/ekip/haberler"}} aria-current="page"{{end}}>Haberler</a><a href="/ekip/uyeler"{{if eq .Yol "/ekip/uyeler"}} aria-current="page"{{end}}>Destek ekibi</a>{{end}}</nav>{{end}}
+
+{{define "rozet"}}<span class="rozet d{{.}}">{{durum .}}</span>{{end}}

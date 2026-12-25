@@ -325,6 +325,7 @@ type World struct {
 	reported      map[reportKey]time.Time  // aynı şikâyetin tekrarı
 	sales         map[itemKey][]salePrice  // pazardaki son satışların tane fiyatı (prices.go)
 	standings     map[int64]store.Standing // bu oturumda verilen cezalar (veritabanından yeni)
+	panelDone     map[int64]bool           // yapılmış, silinmesi yazma sırasında bekleyen panel işleri (panel.go)
 	lookupSync    bool                     // test: charLookup'ı arka plana atmadan hemen çağır
 
 	market        map[int64]*store.Listing

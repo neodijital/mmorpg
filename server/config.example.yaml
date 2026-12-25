@@ -21,6 +21,8 @@ login:
   # Sadece kendi bilgisayarında deniyorsan 127.0.0.1 kalabilir.
   game_public_host: "127.0.0.1"
   game_public_port: 7100
+  # Resmî sitenin https kapısı: Plesk/IIS bu adrese aktarır (server/scripts/site-web.config). Dışarı açma; "" kapatır.
+  web_listen: "127.0.0.1:7080"
   world_token_ttl: "60s"
   max_failed_logins_per_minute: 10
   max_registrations_per_hour: 20   # bir IP'den; botla test ederken 0 (sınırsız) yap

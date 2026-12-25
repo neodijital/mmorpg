@@ -1,0 +1,6 @@
+{{define "govde"}}<section class="kap bolum">
+<h1>Haberler</h1>
+{{with .V}}<nav class="sekme" aria-label="Haber türü"><a href="/haberler"{{if not .Tur}} aria-current="page"{{end}}>Hepsi</a>{{$t := .Tur}}{{range .Turler}}<a href="/haberler?tur={{.}}"{{if eq . $t}} aria-current="page"{{end}}>{{tur .}}</a>{{end}}</nav>
+{{if .Haberler}}<div class="haberler">{{range .Haberler}}{{template "haberkart" .}}{{end}}</div>{{else}}<p class="bos">Burada henüz haber yok.</p>{{end}}
+<p class="sayfala">{{if .S}}<a href="/haberler?tur={{.Tur}}&amp;s={{arti .S -1}}">Daha yeni</a>{{end}}{{if .Sonraki}}<a href="/haberler?tur={{.Tur}}&amp;s={{arti .S 1}}">Daha eski</a>{{end}}</p>{{end}}
+</section>{{end}}

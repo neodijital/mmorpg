@@ -1,0 +1,4 @@
+{{define "govde"}}<section class="form"><form method="post" action="/giris" class="kutu"><h1>Giriş yap</h1>{{template "bildirim" .}}
+<input type="hidden" name="don" value="{{.V.Don}}"><label for="kullanici">Kullanıcı adı</label><input id="kullanici" name="kullanici" value="{{.V.Ad}}" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="20">
+<label for="sifre">Şifre</label><input id="sifre" name="sifre" type="password" autocomplete="current-password" required maxlength="64"><button class="dugme">Giriş yap</button>
+<p><a href="/sifre">Şifremi unuttum</a> · <a href="/kayit">Hesap aç</a></p><p class="not">Oyundaki kullanıcı adın ve şifrenle gir. Bu, karakterinin adı değildir.</p></form></section>{{end}}

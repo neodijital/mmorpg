@@ -110,3 +110,21 @@ func (s *Store) Failures(ctx context.Context, key string) (int64, error) {
 	}
 	return n, err
 }
+
+// Resmî sitenin oturumları (login/web.go). key, çerezdeki anahtarın özetidir: Redis'i okuyan biri oturum çalamasın.
+
+func (s *Store) SetWebSession(ctx context.Context, key string, v []byte, ttl time.Duration) error {
+	return s.rdb.Set(ctx, "web:"+key, v, ttl).Err()
+}
+
+func (s *Store) WebSession(ctx context.Context, key string) ([]byte, error) {
+	b, err := s.rdb.Get(ctx, "web:"+key).Bytes()
+	if errors.Is(err, redis.Nil) {
+		return nil, ErrInvalidToken
+	}
+	return b, err
+}
+
+func (s *Store) DropWebSession(ctx context.Context, key string) error {
+	return s.rdb.Del(ctx, "web:"+key).Err()
+}

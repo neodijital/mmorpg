@@ -176,6 +176,11 @@ func applyModeration(ctx context.Context, tx pgx.Tx, op *MarketOp) error {
 			return err
 		}
 	}
+	if len(op.PanelJobs) > 0 {
+		if _, err := tx.Exec(ctx, `DELETE FROM panel_jobs WHERE id = ANY($1)`, op.PanelJobs); err != nil {
+			return err
+		}
+	}
 	for _, x := range op.Sanctions {
 		var until any
 		if !x.Until.IsZero() {

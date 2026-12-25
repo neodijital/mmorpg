@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net"
+	"net/http"
 	"runtime"
 	"runtime/debug"
 	"strings"
@@ -46,6 +47,10 @@ type Server struct {
 	httpOnce  sync.Once
 	httpConns *chanListener
 	fark      farkCache
+
+	// Site ve güncelleme sayfaları; ilk HTTP sunucusu kurulurken hazırlanır.
+	httpHazir   sync.Once
+	httpHandler http.Handler
 }
 
 func NewServer(cfg config.Config, st *store.Store, ss *session.Store, log *slog.Logger) *Server {
@@ -63,6 +68,7 @@ func NewServer(cfg config.Config, st *store.Store, ss *session.Store, log *slog.
 // Serve bağlantıları kabul eder; ctx iptal edilince durur.
 func (s *Server) Serve(ctx context.Context, ln net.Listener) error {
 	go s.kapanisDongusu(ctx)
+	go s.ServeWeb(ctx)
 	go func() {
 		<-ctx.Done()
 		ln.Close()

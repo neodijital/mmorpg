@@ -1,0 +1,9 @@
+{{define "govde"}}{{with .V}}<section class="kap bolum ilk"><h1>Sıralama</h1>
+<nav class="sekme" aria-label="Sıralama türü">{{$t := .Tur}}{{range liste (liste "seviye" "Seviye") (liste "pvp" "Bu haftanın PvP'si") (liste "pvp-toplam" "Toplam PvP") (liste "klan" "Klanlar")}}<a href="/siralama?tur={{index . 0}}"{{if eq $t (index . 0)}} aria-current="page"{{end}}>{{index . 1}}</a>{{end}}</nav>
+{{if eq .Tur "klan"}}{{if .Klanlar}}<div class="kaydir"><table><thead><tr><th>Sıra</th><th>Klan</th><th>Halk</th><th>Lider</th><th class="s">Üye</th><th class="s">Klan XP</th></tr></thead><tbody>
+{{range $i, $k := .Klanlar}}<tr><td class="no">{{arti $i 1}}</td><td><b>{{.Name}}</b></td><td>{{irk .Faction}}</td><td>{{.Leader}}</td><td class="s">{{.Members}}</td><td class="s">{{bin .XP}}</td></tr>{{end}}</tbody></table></div>
+{{else}}<p class="bos">Henüz kurulmuş klan yok. İlk klanı sen kur.</p>{{end}}
+{{else}}{{if .Satirlar}}<div class="kaydir"><table><thead><tr><th>Sıra</th><th>Karakter</th><th>Halk</th><th>Sınıf</th><th>Klan</th><th class="s">Seviye</th>{{if ne .Tur "seviye"}}<th class="s">Puan</th>{{end}}</tr></thead><tbody>
+{{range $i, $k := .Satirlar}}<tr><td class="no">{{arti $i 1}}</td><td><b>{{.Name}}</b></td><td>{{irk .Faction}}</td><td>{{sinif .Class}}</td><td>{{.Clan}}</td><td class="s">{{.Level}}</td>{{if ne $t "seviye"}}<td class="s">{{bin .Points}}</td>{{end}}</tr>{{end}}</tbody></table></div>
+{{else}}<p class="bos">Liste henüz boş. İlk sıraya adını sen yazdır.</p>{{end}}{{end}}
+<p class="not">Her dakika yenilenir. İlk 100 gösterilir.{{if eq .Tur "pvp"}} Haftalık PvP puanı pazartesi 00.00'da sıfırlanır.{{end}}</p></section>{{end}}{{end}}

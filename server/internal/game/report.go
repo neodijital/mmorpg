@@ -484,13 +484,19 @@ func (w *World) sanction(gm *Player, account, charID int64, name string, s store
 		return
 	}
 	s.AccountID, s.CharName, s.By = account, name, gm.Name
-	now := time.Now()
+	w.applySanction(&store.MarketOp{}, charID, s, time.Now())
+	w.sendSystem(gm, fmt.Sprintf("%s: %s kaydedildi.", name, s.Kind))
+}
+
+// applySanction, cezayı op'a ekleyip yazar ve oyundaki oyuncuya uygular. Oyun içi komuttan ya da ekip panelinden gelir.
+func (w *World) applySanction(op *store.MarketOp, charID int64, s store.Sanction, now time.Time) {
+	account := s.AccountID
 	t := w.byAccount[account]
 	st, known := w.standings[account]
 	if !known && t != nil {
 		st = t.standing
 	}
-	op := &store.MarketOp{Sanctions: []store.Sanction{s}}
+	op.Sanctions = append(op.Sanctions, s)
 	var title, body string
 	switch s.Kind {
 	case store.SanctionMute:
@@ -511,7 +517,7 @@ func (w *World) sanction(gm *Player, account, charID int64, name string, s store
 	w.standings[account] = st // yazma sıradayken yeniden giren oyuncuda da geçerli olsun
 	w.systemMail(op, charID, "Diyarlar Ekibi", title, body, 0, now)
 	w.saver.Market(op)
-	w.log.Warn("ceza", "tur", s.Kind, "hesap", account, "isim", name, "bitis", s.Until, "sebep", s.Reason, "gm", gm.Name)
+	w.log.Warn("ceza", "tur", s.Kind, "hesap", account, "isim", s.CharName, "bitis", s.Until, "sebep", s.Reason, "veren", s.By)
 	if t != nil {
 		t.standing = st
 		if s.Kind == store.SanctionBan {
@@ -521,7 +527,6 @@ func (w *World) sanction(gm *Player, account, charID int64, name string, s store
 			w.sendSystem(t, title+". "+body)
 		}
 	}
-	w.sendSystem(gm, fmt.Sprintf("%s: %s kaydedildi.", name, s.Kind))
 }
 
 func (w *World) closeReport(gm *Player, r *store.Report, note string) {
