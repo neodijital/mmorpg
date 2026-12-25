@@ -86,7 +86,7 @@ func TestSpecialWeaponSources(t *testing.T) {
 	try("havuzlar.yaml", "      - { esya: bordo_kutsal_topuz,   agirlik: 10 }",
 		"      - { esya: bordo_kutsal_topuz,   agirlik: 10 }\n      - { esya: safir_kilic, agirlik: 10 }", "sadece kutulardan")
 	// Boss silahı kutudan çıkamaz.
-	try("kutular.yaml", "      - { esya: safir_kilic, sans: 0.5 }", "      - { esya: buzul_asasi, sans: 0.5 }", "sadece bosslardan")
+	try("kutular.yaml", "[safir_kilic, zumrut_dis_hancer, gul_kristali_asasi, yaprak_topuzu], sans: 0.4", "[safir_kilic, buzul_asasi], sans: 0.4", "sadece bosslardan")
 }
 
 func mustAbs(t *testing.T, p string) string {
