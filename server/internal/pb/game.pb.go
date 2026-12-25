@@ -4848,12 +4848,14 @@ func (x *ItemLockRequest) GetLocked() bool {
 	return false
 }
 
-// Bu oturumda tüccara satılanlar (yeniden eskiye). Aynı Gold'a geri alınır; oyundan çıkınca silinir.
+// Bu oturumda tüccara satılanlar ve çöp kutusunda silinenler (yeniden eskiye). Satılan aynı Gold'a, silinen satış
+// fiyatının 10 katına geri alınır; oyundan çıkınca liste silinir.
 type SoldItem struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
 	Item          *ItemStack             `protobuf:"bytes,2,opt,name=item,proto3" json:"item,omitempty"`
-	Price         int64                  `protobuf:"varint,3,opt,name=price,proto3" json:"price,omitempty"` // hepsinin fiyatı
+	Price         int64                  `protobuf:"varint,3,opt,name=price,proto3" json:"price,omitempty"`     // hepsinin fiyatı
+	Deleted       bool                   `protobuf:"varint,4,opt,name=deleted,proto3" json:"deleted,omitempty"` // satılmadı, silindi. 0.258.0+
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4907,6 +4909,13 @@ func (x *SoldItem) GetPrice() int64 {
 		return x.Price
 	}
 	return 0
+}
+
+func (x *SoldItem) GetDeleted() bool {
+	if x != nil {
+		return x.Deleted
+	}
+	return false
 }
 
 type SoldList struct {
@@ -9833,7 +9842,7 @@ func (x *InventoryMoveRequest) GetTo() int32 {
 }
 
 // Çantadaki bir yuvadaki eşyayı kalıcı olarak siler (çantadaki çöp kutusuna sürükle bırak).
-// count 0 ya da yığından fazlaysa bütün yığın silinir. Geri alınamaz; istemci önce onay sorar.
+// count 0 ya da yığından fazlaysa bütün yığın silinir. Oyundan çıkana kadar tüccardan geri alınır (SoldItem.deleted); istemci önce onay sorar.
 type InventoryDeleteRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Slot          int32                  `protobuf:"varint,1,opt,name=slot,proto3" json:"slot,omitempty"`
@@ -22206,11 +22215,12 @@ const file_game_proto_rawDesc = "" +
 	"\x0fItemLockRequest\x12\x12\n" +
 	"\x04slot\x18\x01 \x01(\x05R\x04slot\x12$\n" +
 	"\x05equip\x18\x02 \x01(\x0e2\x0e.mmo.EquipSlotR\x05equip\x12\x16\n" +
-	"\x06locked\x18\x03 \x01(\bR\x06locked\"T\n" +
+	"\x06locked\x18\x03 \x01(\bR\x06locked\"n\n" +
 	"\bSoldItem\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\"\n" +
 	"\x04item\x18\x02 \x01(\v2\x0e.mmo.ItemStackR\x04item\x12\x14\n" +
-	"\x05price\x18\x03 \x01(\x03R\x05price\"/\n" +
+	"\x05price\x18\x03 \x01(\x03R\x05price\x12\x18\n" +
+	"\adeleted\x18\x04 \x01(\bR\adeleted\"/\n" +
 	"\bSoldList\x12#\n" +
 	"\x05items\x18\x01 \x03(\v2\r.mmo.SoldItemR\x05items\"$\n" +
 	"\x12ShopBuybackRequest\x12\x0e\n" +

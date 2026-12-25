@@ -37,7 +37,7 @@ public partial class InventoryWindow : GameWindow
         trash.Tapped += () => GameUI.Instance?.Toast("Silmek istediğin eşyayı basılı tutup çöp kutusuna sürükle.");
         bottom.AddChild(trash);
         trash.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        var hint = UiKit.Label(bottom, "Eşyayı silmek için basılı tutup\nçöp kutusuna sürükle (geri alınamaz)", UiTheme.FontSmall - 2, UiTheme.TextDim);
+        var hint = UiKit.Label(bottom, "Eşyayı silmek için basılı tutup\nçöp kutusuna sürükle", UiTheme.FontSmall - 2, UiTheme.TextDim);
         hint.AutowrapMode = TextServer.AutowrapMode.Off;
         hint.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         // İkonların yazarları (CC BY 3.0): Ayarlar → Teşekkürler (SettingsPanel.TesekkurMetni).
@@ -284,7 +284,7 @@ public partial class InventoryWindow : GameWindow
             });
     }
 
-    /// Eşyayı silmeden önce sorar; silinen eşya geri gelmez. Nadir, unique ya da artılı eşyada ayrıca uyarır.
+    /// Eşyayı silmeden önce sorar; silinen eşya oyundan çıkana kadar tüccardan 10 katına geri alınır (sunucu lock.go). Nadir, unique ya da artılı eşyada ayrıca uyarır.
     void AskDelete(int idx)
     {
         if (idx < 0 || idx >= _slots.Count) return;
@@ -294,7 +294,8 @@ public partial class InventoryWindow : GameWindow
         int count = s.Count, plus = s.Plus;
         var it = GameDB.Item(id);
         string name = (count > 1 ? $"{count} × " : "") + GameDB.ItemName(id, plus);
-        string body = $"{name} çantandan kalıcı olarak silinsin mi?\nSilinen eşya geri gelmez.";
+        string ucret = it == null || it.SellPrice > 0 ? "satış fiyatının 10 katı Gold" : "tanesi 100.000 Gold";
+        string body = $"{name} çantandan silinsin mi?\nGeri almak {ucret} tutar ve yalnız oyundan çıkana kadar, tüccarda \"Geri Al\"dan olur.";
         if (it != null && (it.Unique || it.Rare || plus > 0))
             body += it.Unique ? "\nDİKKAT: Bu eşya unique!" : it.Rare ? "\nDİKKAT: Bu eşya nadir!" : $"\nDİKKAT: Bu eşya +{plus} yükseltilmiş!";
         GameUI.Instance?.ShowConfirm("Eşyayı Sil", body, "Sil", () =>
@@ -305,6 +306,8 @@ public partial class InventoryWindow : GameWindow
             Client.DeleteItem(idx, count);
         }, tehlikeli: true);
     }
+
+    public void DevAskDelete(int idx) => AskDelete(idx);
 
     /// Çantadaki eşya sürüklenip bırakıldı: başka yuvaya (yer değiştir), takılı eşya yuvasına (tak) ya da çöp kutusuna (sil).
     void Dropped(ItemSlot src, ItemSlot to)

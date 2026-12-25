@@ -586,11 +586,13 @@ message ItemLockRequest {
   bool locked = 3;
 }
 
-// Bu oturumda tüccara satılanlar (yeniden eskiye). Aynı Gold'a geri alınır; oyundan çıkınca silinir.
+// Bu oturumda tüccara satılanlar ve çöp kutusunda silinenler (yeniden eskiye). Satılan aynı Gold'a, silinen satış
+// fiyatının 10 katına geri alınır; oyundan çıkınca liste silinir.
 message SoldItem {
   int64 id = 1;
   ItemStack item = 2;
   int64 price = 3;   // hepsinin fiyatı
+  bool deleted = 4;  // satılmadı, silindi. 0.258.0+
 }
 message SoldList {
   repeated SoldItem items = 1;
@@ -1163,7 +1165,7 @@ message InventoryMoveRequest {
 }
 
 // Çantadaki bir yuvadaki eşyayı kalıcı olarak siler (çantadaki çöp kutusuna sürükle bırak).
-// count 0 ya da yığından fazlaysa bütün yığın silinir. Geri alınamaz; istemci önce onay sorar.
+// count 0 ya da yığından fazlaysa bütün yığın silinir. Oyundan çıkana kadar tüccardan geri alınır (SoldItem.deleted); istemci önce onay sorar.
 message InventoryDeleteRequest {
   int32 slot = 1;
   int32 count = 2;

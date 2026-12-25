@@ -101,6 +101,37 @@ func TestShopBuyback(t *testing.T) {
 	}
 }
 
+func TestDeletedBuyback(t *testing.T) {
+	w, p, _ := lockWorld(t)
+	p.inv.Slots[0] = Slot{ID: "suvari_kilici", Count: 1, Plus: 5, Wear: 10}
+	p.inv.Slots[1] = Slot{ID: "atak_sc", Count: 3}
+	w.handleInvDelete(p, &pb.InventoryDeleteRequest{Slot: 0})
+	w.handleInvDelete(p, &pb.InventoryDeleteRequest{Slot: 1, Count: 2})
+	sell := itemSellPrice(w.data, w.data.Items["suvari_kilici"], 5)
+	if len(p.sold) != 2 || !p.sold[0].deleted || p.sold[0].price != 10*sell || p.sold[1].price != 2*deletedNoPrice {
+		t.Fatalf("silinen kaydı yanlış: %+v", p.sold)
+	}
+	id := p.sold[0].id
+	for range soldListMax + 3 { // toplu satış silineni listeden düşürmez
+		p.inv.Slots[5] = Slot{ID: "suvari_kilici", Count: 1}
+		w.handleShopSell(p, &pb.ShopSellRequest{Slot: 5, Count: 1})
+	}
+	if len(p.sold) != soldListMax+2 {
+		t.Fatalf("liste: %d", len(p.sold))
+	}
+	p.gold = 10*sell - 1
+	w.handleShopBuyback(p, &pb.ShopBuybackRequest{Id: id})
+	if p.inv.Slots[0].ID != "" {
+		t.Fatal("Gold yetmeden geri verildi")
+	}
+	p.gold = 10 * sell
+	w.handleShopBuyback(p, &pb.ShopBuybackRequest{Id: id})
+	w.handleShopBuyback(p, &pb.ShopBuybackRequest{Id: id}) // ikinci kez verilmez
+	if s := p.inv.Slots[0]; s.ID != "suvari_kilici" || s.Plus != 5 || s.Wear != 10 || p.gold != 0 || p.inv.Count("suvari_kilici") != 1 {
+		t.Errorf("silinen aynen dönmedi: %+v gold %d", s, p.gold)
+	}
+}
+
 func TestTypicalPrice(t *testing.T) {
 	w, p, c := lockWorld(t)
 	for range 10 { // iki hesap arasında şişirme bir kez sayılır
