@@ -17,6 +17,7 @@ import (
 
 	"mmo/internal/config"
 	"mmo/internal/db"
+	"mmo/internal/gamedata"
 	"mmo/internal/session"
 	"mmo/internal/store"
 )
@@ -112,6 +113,42 @@ func TestSiradakiler(t *testing.T) {
 	}
 }
 
+func TestSiteEsyalari(t *testing.T) {
+	d, err := gamedata.Load("../../data")
+	if err != nil {
+		t.Fatal(err)
+	}
+	v, err := siteVerisi("../../data")
+	if err != nil {
+		t.Fatal(err)
+	}
+	l, n := v.Esyalar("", "", "")
+	if n != len(d.ItemOrder) {
+		t.Errorf("sayfada %d eşya var, oyunda %d (yeni tür esyaGruplari'na yazılmalı)", n, len(d.ItemOrder))
+	}
+	for _, g := range l {
+		for _, e := range g.Esyalar {
+			// Binek mühürlerinin oyunda da ikonu yok.
+			if e.Resim == "" && g.Kod != "binek" {
+				t.Errorf("%s: resim/e_%s.webp yok (tools/site/resimler.py)", e.Ad, e.Kod)
+			}
+			if len(e.Ozellikler)+len(e.Notlar) == 0 && g.Kod != "parsomen" {
+				t.Errorf("%s: özelliği yazmıyor", e.Ad)
+			}
+		}
+	}
+	if _, n := v.Esyalar("yuzuk", "", "YUZUK"); n == 0 {
+		t.Error("arama Türkçe harfe takılıyor")
+	}
+	yay, _ := v.Esyalar("silah", "cevik", "Twigbow")
+	if len(yay) != 1 || len(yay[0].Esyalar) != 1 || !slices.Contains(yay[0].Esyalar[0].Ozellikler, "Saldırı +6") || !slices.Contains(yay[0].Esyalar[0].Nereden, "Tüccar") {
+		t.Errorf("Twigbow yanlış: %+v", yay)
+	}
+	if l, _ := v.Esyalar("silah", "buyucu", "Twigbow"); len(l) != 0 {
+		t.Error("yay büyücünün listesinde olmamalı")
+	}
+}
+
 type webDeneme struct {
 	t    *testing.T
 	cl   *http.Client
@@ -195,7 +232,7 @@ func TestWebAkis(t *testing.T) {
 	}
 
 	z := kisi()
-	for _, y := range []string{"/", "/haberler", "/haberler?tur=2&s=1", "/haber/1", "/siniflar", "/dunya", "/zindan", "/hikaye", "/etkinlikler", "/siralama", "/siralama?tur=pvp",
+	for _, y := range []string{"/", "/haberler", "/haberler?tur=2&s=1", "/haber/1", "/siniflar", "/dunya", "/esyalar", "/esyalar?tur=silah&sinif=cevik&ara=bow", "/zindan", "/hikaye", "/etkinlikler", "/siralama", "/siralama?tur=pvp",
 		"/siralama?tur=pvp-toplam", "/siralama?tur=klan", "/indir", "/destek", "/kurallar", "/gizlilik", "/hesap-silme", "/giris", "/kayit", "/sifre"} {
 		if k, b := z.git(y); k != 200 || !strings.HasSuffix(b, "</html>") {
 			t.Errorf("%s: %d", y, k)
