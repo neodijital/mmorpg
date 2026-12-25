@@ -1,7 +1,8 @@
 // Süreli zindan denemesi (DevAutomation): --oto-test --tek-harita --isim=Yavuz --zindan (GM karakteri, yerel sunucu)
 // Etkinlikler penceresinden zindana girer, odaları /zindan komutuyla temizleyip kapıların açıldığını, süre şeridini,
 // boss'u ve ödülü denetler; her odadan oyun kamerasıyla ve serbest kamerayla görüntü alır.
-//   --zindan-yalniz=gez: dövüşmeden yalnız serbest kamerayla gezer; --kademe=PilTasarrufu|Dengeli|Yuksek.
+//   --zindan-yalniz=gez: dövüşmeden yalnız serbest kamerayla gezer, kralın afişini çeker; --zindan-yalniz=boss: odaları görüntüsüz geçer,
+//   yalnız boss'u yakından çeker. --kademe=PilTasarrufu|Dengeli|Yuksek.
 
 using System;
 using System.Linq;
@@ -72,7 +73,7 @@ public partial class DevAutomation
             CameraRig.Instance.MakeCurrent();
             hud.Visible = true;
         }
-        bool gez = Arg("--zindan-yalniz", "") == "gez";
+        bool gez = Arg("--zindan-yalniz", "") == "gez", yalnizBoss = Arg("--zindan-yalniz", "") == "boss";
         await Bak("gez_giris", new(128, 3.2f, 19), new(128, 2.4f, 44));
         await Bak("gez_kapi", new(125, 2.2f, 33), new(129, 3.2f, 44));
         if (gez)
@@ -81,6 +82,24 @@ public partial class DevAutomation
             await Bak("gez_oda2", new(93, 4.5f, 99), new(118, 1f, 126));
             await Bak("gez_oda3", new(134, 3.5f, 151), new(130, 2.5f, 186));
             await Bak("gez_taht", new(131, 4f, 208), new(128, 3f, 236));
+            // Afiş: kral tahtının önünde tek başına (yükleme ekranı 12.jpg ve sitedeki zindan_kral buradan).
+            var kral = KisiModeli(WorldView.Instance, "canavar:mezar_krali");
+            kral.GlobalPosition = new Vector3(ox + 128, 0, 229);
+            var isik = new OmniLight3D { OmniRange = 14, LightEnergy = 2.2f, LightColor = new Color(1f, 0.78f, 0.55f) };
+            WorldView.Instance.AddChild(isik);
+            isik.GlobalPosition = new Vector3(ox + 125, 4.5f, 223);
+            int n = 0;
+            foreach (var (don, goz, hedef) in new (float, Vector3, Vector3)[]
+            {
+                (200, new(125.6f, 1.5f, 222.8f), new(129.6f, 2.5f, 229)), (165, new(130.4f, 1.5f, 222.8f), new(126.4f, 2.5f, 229)),
+                (180, new(128, 1.4f, 222), new(128, 2.7f, 229)), (205, new(126.8f, 2.6f, 224.2f), new(128.9f, 3.0f, 229)),
+            })
+            {
+                kral.RotationDegrees = new Vector3(0, don, 0);
+                await Bak("afis" + ++n, goz, hedef);
+            }
+            kral.QueueFree();
+            isik.QueueFree();
             await Bak("gez_hava", new(128, 95, 90), new(128, 0, 140));
         }
         for (int i = 1; !gez && i < d.Rooms.Count; i++)
@@ -100,6 +119,14 @@ public partial class DevAutomation
             await WalkTo(new Vector3(ox + 128, 0, o.MinZ + 7), 1.5f);
             Dogru(LocalPlayer.Instance.GlobalPosition.Z > o.MinZ, $"{o.Name} girildi");
             await Bekle(() => Nearest(EntityKind.Monster, null) != null, "odanın yaratıkları göründü");
+            if (yalnizBoss && i < d.Rooms.Count - 1)
+            {
+                if (i == 1) await Bak("kapali_kapi", new(125, 2.4f, o.MaxZ - 9), new(128, 2.6f, o.MaxZ + 4));
+                await Wait(2.5);   // sohbet hız sınırı
+                client.SendChat(ChatChannel.ChatLocal, "/zindan");
+                await Wait(0.6);
+                continue;
+            }
             client.SendChat(ChatChannel.ChatLocal, "/full");
             await Shot("oda" + i);
             await Wait(1);
@@ -110,7 +137,13 @@ public partial class DevAutomation
             await Shot("dovus" + i);
             float mx = (o.MinX + o.MaxX) / 2, mz = (o.MinZ + o.MaxZ) / 2;
             await Bak("oda" + i + "_genel", new(o.MinX + 3, 5f, o.MinZ + 3), new(mx + 4, 1f, mz + 6));
-            if (i == d.Rooms.Count - 1) await Bak("boss", new(133, 2.6f, 217), new(128, 2.6f, 228));
+            if (i == d.Rooms.Count - 1 && Nearest(EntityKind.Monster, null) is { } kral)
+            {
+                // Kral oyuncunun üstüne yürümüştür: kamera ikisinin yanından krala bakar, arkada taht odası kalır.
+                var k = kral.GlobalPosition - new Vector3(ox, 0, 0);
+                for (int n = 1; n <= 4; n++)
+                    await Bak("boss" + n, k + new Vector3(n % 2 == 0 ? 3.6f : -3.6f, 2.0f, -6.2f), k + new Vector3(n % 2 == 0 ? -0.6f : 0.6f, 2.5f, 0));
+            }
             PlayerCombat.Instance.StopAttack();
             await Wait(2.5);   // sohbet hız sınırı
             client.SendChat(ChatChannel.ChatLocal, "/zindan");

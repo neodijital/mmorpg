@@ -26,7 +26,7 @@ public partial class MonsterView : Node3D
     /// Yol: Canavarlar/ dışındaki tam yol (ör. karakter paketi). Doku: Quaternius karakter dokusu takılsın.
     /// Yuru/Kos: animasyonlu modelde yürüme/koşu klibinin dosyadaki ölçekte gittiği yol (m/sn). Verilirse klip hızı
     /// canavarın gerçek hızına uydurulur (ayak kaymaz) ve hızlı giderken koşu klibine geçilir. Verilmezse KlipHizi tablosundan.
-    /// Silah: eline takılan silah (Canavarlar/Silah/<ad>.glb); Atak: saldırı klibinin adı ("attack" yerine, ör. okçuda yay çekme).
+    /// Silah: eline takılan silah (Canavarlar/Silah/<ad>.glb, yoksa Silahlar/<ad>.glb); Atak: saldırı klibinin adı ("attack" yerine, ör. okçuda yay çekme).
     record ModelInfo(string File, float K, string Kind, Color? Tint = null, float Wide = 1f,
         float Boy = 0f, string Yol = null, bool Doku = false, float Yuru = 0f, float Kos = 0f,
         string Silah = null, string Atak = null);
@@ -137,7 +137,7 @@ public partial class MonsterView : Node3D
         ["mezar_orumcegi"] = new("dev_orumcek", 1.0f, "bocek", new Color(1.25f, 1.25f, 1.3f)),
         ["mezar_cadisi"] = new("cadi", 1.0f, "iki", new Color(0.62f, 0.82f, 1.2f)),
         ["mezar_sovalyesi"] = new("kor_sovalyesi", 1.0f, "iki", new Color(0.62f, 0.78f, 1.05f)),
-        ["mezar_krali"] = new("kor_sovalyesi", 1.0f, "iki", new Color(0.75f, 0.95f, 1.3f)),
+        ["mezar_krali"] = new("mezar_krali", 0.9f, "iki", new Color(1.35f, 1.3f, 1.3f), Silah: "kilic_mahzen"),   // elindeki, ödülünden çıkan Gravelord Blade
         ["lanetli_ustabasi"] = new("ustabasi", 1f, "iki", Silah: "gurz_demir"),
         // Sinsi Tilki: Quaternius'un animasyonlu kurdu, küçük ve turuncuya boyalı (paketteki tilki animasyonsuz ve yan yatık).
         // Önü +Z'ye çevrilmiş .glb (tools/canavar-modelleri/kurt_glb.py); 0,6 m gerçek boydur, eski FBX'te kutu şişkin ölçülüyordu.
@@ -160,7 +160,7 @@ public partial class MonsterView : Node3D
         ["iblis"] = (0.98f, 3.53f), ["jungle_fat_warrior"] = (1.05f, 3.78f), ["kanatli_iblis"] = (0.83f, 2.98f),
         ["kara_cam_akrebi"] = (1.14f, 0.00f), ["kara_cam_muhafiz"] = (1.20f, 4.34f), ["kertenkele"] = (1.17f, 4.17f),
         ["kor_sovalyesi"] = (1.26f, 4.54f), ["kukurt_bocegi"] = (1.27f, 0.00f), ["kul_ejderi"] = (1.11f, 6.18f),
-        ["lav_titani"] = (1.44f, 5.21f), ["ogre"] = (1.47f, 5.33f), ["ork_buyucusu"] = (0.78f, 2.83f),
+        ["lav_titani"] = (1.44f, 5.21f), ["mezar_krali"] = (1.45f, 5.26f), ["ogre"] = (1.47f, 5.33f), ["ork_buyucusu"] = (0.78f, 2.83f),
         ["ork_okcusu"] = (1.06f, 3.84f), ["ork_savascisi"] = (1.21f, 4.37f), ["tas_golem"] = (1.08f, 3.91f),
         ["tavsan"] = (1.57f, 0.00f), ["tepegoz"] = (1.33f, 4.82f), ["tilki"] = (0.53f, 3.20f), ["ustabasi"] = (1.26f, 4.55f),
         ["yaban_domuzu"] = (0.85f, 5.73f),
@@ -625,7 +625,7 @@ public partial class MonsterView : Node3D
     {
         ["kilic_celik"] = (0.9f, 0.1f), ["kilic_reis"] = (0.95f, 0.1f), ["kilic_kertenkele"] = (0.9f, 0.1f),
         ["gurz_demir"] = (0.68f, 0.18f), ["topuz_dal"] = (0.75f, 0.15f), ["balta_demir"] = (0.8f, 0.2f),
-        ["yay_egitim"] = (1.3f, 0.5f), ["asa_totem"] = (1.45f, 0.45f),
+        ["yay_egitim"] = (1.3f, 0.5f), ["asa_totem"] = (1.45f, 0.45f), ["kilic_mahzen"] = (0.85f, 0.14f),
     };
 
     /// Yaratığın eline silah takar. Tripo iskeletlerinde el kemiğinin eksenleri modelden modele değişir; bu yüzden yön
@@ -633,7 +633,7 @@ public partial class MonsterView : Node3D
     void SilahTak(Node3D m, string ad)
     {
         var sk = Bul<Skeleton3D>(m);
-        if (sk == null || LoadModel("Silah/" + ad) is not PackedScene ps) return;
+        if (sk == null || (LoadModel("Silah/" + ad) ?? LoadModel("res://Silahlar/" + ad + ".glb")) is not PackedScene ps) return;   // yoksa oyuncuların silahından
         bool yay = ad.StartsWith("yay");
         string y = yay ? "L_" : "R_";
         int el = sk.FindBone(y + "Hand"), isaret = sk.FindBone(y + "Index1"), serce = sk.FindBone(y + "Pinky1"), orta = sk.FindBone(y + "Mid1");
