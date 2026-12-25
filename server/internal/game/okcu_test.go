@@ -15,16 +15,16 @@ func TestBowRangeAndInterval(t *testing.T) {
 	w := testWorld()
 	p := skillUser(t, w, 1, "Okcu", pb.CharacterClass_CLASS_ROGUE, 100, 100)
 	y := w.data.Genel.Yay
-	if y.Menzil != 21 || y.SaldiriAraligi != 1.6 {
-		t.Fatalf("genel.yaml → yay: menzil 21, saldiri_araligi 1.6 olmalı (%v, %v)", y.Menzil, y.SaldiriAraligi)
+	if y.Menzil != 21 || y.SaldiriAraligi != 2 {
+		t.Fatalf("genel.yaml → yay: menzil 21, saldiri_araligi 2 olmalı (%v, %v)", y.Menzil, y.SaldiriAraligi)
 	}
 	equipWeapon(w, p, "goksel_yay")
-	if r, a := w.meleeRange(p), w.attackInterval(p); r != 21 || a != 1.6 {
-		t.Fatalf("yayla menzil %v, aralık %v; beklenen 21 ve 1,6", r, a)
+	if r, a := w.meleeRange(p), w.attackInterval(p); r != 21 || a != 2 {
+		t.Fatalf("yayla menzil %v, aralık %v; beklenen 21 ve 2", r, a)
 	}
 	equipWeapon(w, p, "goksel_hancer")
-	if r, a := w.meleeRange(p), w.attackInterval(p); r != 2.5 || a != 1.3 {
-		t.Fatalf("hançerle menzil %v, aralık %v; beklenen 2,5 ve 1,3", r, a)
+	if r, a := w.meleeRange(p), w.attackInterval(p); r != 2.5 || a != 2 {
+		t.Fatalf("hançerle menzil %v, aralık %v; beklenen 2,5 ve 2", r, a)
 	}
 	// Şartı tutmayan yay sayılmaz: yakın dövüş.
 	equipWeapon(w, p, "goksel_yay")
