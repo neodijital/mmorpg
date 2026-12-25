@@ -47,7 +47,7 @@ func TestOzelBonusHasar(t *testing.T) {
 	for _, c := range []struct {
 		pay  float64
 		want int32
-	}{{1, 1080}, {0.5, 1080}, {0.3, 1180}} {
+	}{{1, 1080}, {0.5, 1080}, {0.3, 1130}} {
 		m.HP = int32(float64(m.MaxHP) * c.pay)
 		if got := p.ozelHasar(foe{m: m}, 1000); got != c.want {
 			t.Errorf("can payı %.1f: hasar %d, beklenen %d", c.pay, got, c.want)
@@ -64,8 +64,23 @@ func TestOzelBonusHasar(t *testing.T) {
 	p.inv.Equip[pb.EquipSlot_EQUIP_WEAPON] = "mezar_krali_yayi"
 	w.recalc(p)
 	m.HP = m.MaxHP
-	if got := p.ozelHasar(foe{m: m}, 1000); got != 1100 {
-		t.Errorf("İlk Ok: %d, beklenen 1100", got)
+	if got := p.ozelHasar(foe{m: m}, 1000); got != 1050 {
+		t.Errorf("İlk Ok: %d, beklenen 1050", got)
+	}
+	// Oyuncuya karşı da aynı (Yavuz, 26.12.2026): +%5, sonra kolyenin %10 koruması. Mezar Avcısı oyuncuya işlemez.
+	p.HP = p.MaxHP
+	if got := p.ozelHasar(foe{p: p}, 1000); got != 945 {
+		t.Errorf("PvP'de İlk Ok: %d, beklenen 945", got)
+	}
+	p.HP = p.MaxHP / 2
+	if got := p.ozelHasar(foe{p: p}, 1000); got != 900 {
+		t.Errorf("canı yarıya inmiş oyuncuya İlk Ok işlememeli: %d, beklenen 900", got)
+	}
+	p.inv.Equip[pb.EquipSlot_EQUIP_WEAPON] = "mezar_krali_hanceri"
+	w.recalc(p)
+	p.HP = p.MaxHP / 4
+	if got := p.ozelHasar(foe{p: p}, 1000); got != 945 {
+		t.Errorf("PvP'de Son Darbe: %d, beklenen 945", got)
 	}
 }
 
@@ -74,8 +89,8 @@ func TestOzelBonusDolum(t *testing.T) {
 	m := z.mobs[0]
 	p.HP = 1
 	w.strike(p, foe{m: m}, 200, now)
-	if p.HP != 7 {
-		t.Errorf("Can Çalma: can %d, beklenen 1+6", p.HP)
+	if p.HP != 4 {
+		t.Errorf("Can Çalma: can %d, beklenen 1+3", p.HP)
 	}
 	w, p, z, now = zindanSilahli(t, pb.CharacterClass_CLASS_MAGE, 20, "mezar_krali_asasi", "mezar_krali_yuzugu")
 	m = z.mobs[0]
@@ -85,14 +100,21 @@ func TestOzelBonusDolum(t *testing.T) {
 		t.Errorf("ölmeyen yaratık doldurmamalı: can %d mana %d", p.HP, p.MP)
 	}
 	w.strike(p, foe{m: m}, m.HP, now)
-	can, mana := int32(math.Round(float64(p.MaxHP)*0.02)), int32(math.Round(float64(p.dv.MaxMP)*0.04))
+	can, mana := int32(math.Round(float64(p.MaxHP)*0.01)), int32(math.Round(float64(p.dv.MaxMP)*0.02))
 	if p.HP != 1+can || p.MP != mana {
 		t.Errorf("öldürünce can %d (beklenen %d), mana %d (beklenen %d)", p.HP, 1+can, p.MP, mana)
 	}
 	w, p, _, _ = zindanSilahli(t, pb.CharacterClass_CLASS_PRIEST, 20, "mezar_krali_topuzu")
-	if k := w.ozelSifa(p, p); math.Abs(k-1.08) > 1e-9 {
-		t.Errorf("Şifa Bereketi %.3f, beklenen 1.08", k)
+	if k := ozelSifa(p); math.Abs(k-1.05) > 1e-9 {
+		t.Errorf("Şifa Bereketi %.3f, beklenen 1.05", k)
 	}
+	// Düello Sezonu maçında herkesin değeri eşit: eşya bonusu sayılmaz.
+	p.duel = &duelLive{phase: "dovus"}
+	w.recalc(p)
+	if k := ozelSifa(p); k != 1 {
+		t.Errorf("düello maçında Şifa Bereketi %.3f, beklenen 1", k)
+	}
+	p.duel = nil
 }
 
 // Zindan silahı aynı seviyedeki nadir ve unique silahların en güçlüsü olmamalı (Yavuz, 25.12.2026).

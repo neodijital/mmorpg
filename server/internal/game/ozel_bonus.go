@@ -7,34 +7,38 @@ import (
 	"mmo/internal/gamedata"
 )
 
-// Zindan eşyalarının özel bonusları (gamedata/ozel_bonus.go). Koruma her hasara karşı işler; öbürleri PvP'de ve düelloda yok.
+// Zindan eşyalarının özel bonusları (gamedata/ozel_bonus.go): yaratığa da oyuncuya da karşı işler, Düello Sezonu maçında yok.
 
 func zindanYaratigi(m *Monster) bool { return m.event != nil && m.event.zindan != nil }
 
-// ozelHasar: p'nin f'ye vereceği hasar; yaratığa karşı p'nin özel bonuslarıyla, oyuncuya karşı onun korumasıyla.
+// ozelHasar: p'nin f'ye vereceği hasar; p'nin özel bonuslarıyla, oyuncuya karşı ayrıca onun korumasıyla.
 func (p *Player) ozelHasar(f foe, amount int32) int32 {
-	if f.p != nil {
-		return f.p.ozelKoruma(amount)
-	}
-	if f.m == nil || amount <= 0 {
+	if amount <= 0 || f.m == nil && f.p == nil {
 		return amount
 	}
-	o, m := p.dv.Ozel, f.m
-	pay := float64(m.HP) / float64(max(1, m.MaxHP))
-	var ek float64
+	o := p.dv.Ozel
+	var pay, ek float64
+	if f.p != nil {
+		pay = float64(f.p.HP) / float64(max(1, f.p.MaxHP))
+	} else {
+		pay = float64(f.m.HP) / float64(max(1, f.m.MaxHP))
+		if zindanYaratigi(f.m) {
+			ek += o.MahzenHasar
+		}
+	}
 	if pay < gamedata.ZayifEsik {
 		ek += o.ZayifVurus
 	}
 	if pay > gamedata.SaglamEsik {
 		ek += o.IlkVurus
 	}
-	if zindanYaratigi(m) {
-		ek += o.MahzenHasar
+	if ek != 0 {
+		amount = int32(math.Round(float64(amount) * (1 + ek/100)))
 	}
-	if ek == 0 {
-		return amount
+	if f.p != nil {
+		return f.p.ozelKoruma(amount)
 	}
-	return int32(math.Round(float64(amount) * (1 + ek/100)))
+	return amount
 }
 
 // ozelKoruma: p'ye gelen hasar, Koruma kadar azaltılmış.
@@ -46,17 +50,24 @@ func (p *Player) ozelKoruma(amount int32) int32 {
 	return max(1, int32(math.Round(float64(amount)*(1-min(k, 50)/100))))
 }
 
-// ozelVurus: p yaratığa vurur; can çalma ve öldürünce dolan can ile mana.
+// ozelVurus: p yaratığa vurur; bonuslar doldurur.
 func (w *World) ozelVurus(p *Player, m *Monster, amount int32, now time.Time) {
 	once := m.HP
 	oluydu := m.Dead
 	w.damageMonster(m, p, amount, now)
+	if !oluydu {
+		p.ozelDolum(once-m.HP, m.Dead)
+	}
+}
+
+// ozelDolum: p'nin verdiği hasardan can çalma; hedef öldüyse dolan can ile mana.
+func (p *Player) ozelDolum(verilen int32, oldu bool) {
 	o := p.dv.Ozel
-	if oluydu || p.Dead || (o.CanCal == 0 && o.OlumCan == 0 && o.OlumMana == 0) {
+	if p.Dead || (o.CanCal == 0 && o.OlumCan == 0 && o.OlumMana == 0) {
 		return
 	}
-	can := float64(max(0, once-m.HP)) * o.CanCal / 100
-	if m.Dead {
+	can := float64(max(0, verilen)) * o.CanCal / 100
+	if oldu {
 		can += float64(p.MaxHP) * o.OlumCan / 100
 		if mana := int32(math.Round(float64(p.dv.MaxMP) * o.OlumMana / 100)); mana > 0 && p.MP < p.dv.MaxMP {
 			p.MP = min(p.dv.MaxMP, p.MP+mana)
@@ -69,9 +80,10 @@ func (w *World) ozelVurus(p *Player, m *Monster, amount int32, now time.Time) {
 	}
 }
 
-// ozelSifa: from'un t'ye verdiği iyileştirmenin çarpanı (PvP haritasında ve düelloda 1).
-func (w *World) ozelSifa(from, t *Player) float64 {
-	if from == nil || from.duel != nil || t.duel != nil || w.pvpMap(t.X, t.Z) != nil {
+// ozelSifa: from'un verdiği iyileştirmenin çarpanı; PvP dahil her yerde (Yavuz, 26.12.2026). Düello Sezonu maçında
+// değerler eşittir (duelDerived), eşya bonusu yoktur.
+func ozelSifa(from *Player) float64 {
+	if from == nil {
 		return 1
 	}
 	return 1 + from.dv.Ozel.Sifa/100

@@ -131,6 +131,21 @@ func ttkAccessories(t *testing.T, w *World, p *Player, mode string, artisiz bool
 			t.Logf("%s: Efsane silahın stat şartı tutmuyor", p.Name)
 		}
 		put(pb.EquipSlot_EQUIP_WEAPON, e+"silahi", 7)
+	case "zindan", "zindan_bonussuz": // Gravelord silahları; ikincisinde özel bonusları kapalı (etkinin ölçümü, 26.12.2026)
+		kod := map[pb.CharacterClass]string{pb.CharacterClass_CLASS_WARRIOR: "kilici", pb.CharacterClass_CLASS_ROGUE: "hanceri",
+			pb.CharacterClass_CLASS_MAGE: "asasi", pb.CharacterClass_CLASS_PRIEST: "topuzu"}[p.Class]
+		if eski := w.data.Items[p.inv.Equip[pb.EquipSlot_EQUIP_WEAPON]]; eski.IsBow() {
+			kod = "yayi"
+		} else if p.Class == pb.CharacterClass_CLASS_PRIEST && eski.Req.Stat == "guc" {
+			return // Atak Sağlıkçısı'nın zindan silahı yok
+		}
+		kod = "mezar_krali_" + kod
+		if mode == "zindan_bonussuz" {
+			it := *w.data.Items[kod]
+			it.Ozel = gamedata.OzelBonus{}
+			w.data.Items[kod] = &it
+		}
+		put(pb.EquipSlot_EQUIP_WEAPON, kod, 7)
 	default:
 		t.Fatalf("PVP_TTK_TAKI bilinmiyor: %s", mode)
 	}

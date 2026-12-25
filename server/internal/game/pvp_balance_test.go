@@ -117,6 +117,18 @@ func TestPvPHealingMultiplierAndAntiHeal(t *testing.T) {
 	if got, want := ally.HP-1, int32(math.Round(float64(base)*0.45)); got != want {
 		t.Fatalf("PvP haritasında dosta Şifa × 0.45 = %d iyileştirmeli, iyileştirdi %d", want, got)
 	}
+	// Şifa Bereketi (%5) PvP haritasında da işler (Yavuz, 26.12.2026).
+	pr.inv.Equip[pb.EquipSlot_EQUIP_WEAPON] = "mezar_krali_topuzu"
+	w.recalc(pr)
+	base = int32(math.Round(float64(pr.dv.HealPower) * 2.0))
+	ally.HP = 1
+	cast(w, pr, "sifa", ally.ID)
+	if got, want := ally.HP-1, int32(math.Round(float64(base)*0.45*1.05)); got != want {
+		t.Fatalf("Gravelord Scepter ile dosta Şifa × 0.45 × 1.05 = %d iyileştirmeli, iyileştirdi %d", want, got)
+	}
+	pr.inv.Equip[pb.EquipSlot_EQUIP_WEAPON] = "goksel_topuz"
+	w.recalc(pr)
+	base = int32(math.Round(float64(pr.dv.HealPower) * 2.0))
 	// Can iksiri PvP haritasında × 0.45 (pvp.iksir_carpani).
 	pot := w.data.Items["dev_can_iksiri"]
 	ally.HP = 1
