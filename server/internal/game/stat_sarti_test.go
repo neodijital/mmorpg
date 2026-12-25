@@ -156,3 +156,37 @@ func TestRemovedRareArmorMigrates(t *testing.T) {
 		t.Errorf("takılı zırh: %s +%d", inv.Equip[z], inv.EquipPlus[z])
 	}
 }
+
+// Hiçbir eşyada seviye şartı yok (26.12.2026): zırh kendi stat şartına bakar, takının şartı yoktur. Şartı sonradan
+// tutmayan zırh takılı kalır, zırhı sayılmaz.
+func TestArmorNeedsStatNotLevel(t *testing.T) {
+	w := testWorld()
+	p, tc := join(t, w, 1, "Ayse", 100, 100) // seviye 1 Savaşçı
+	tak := func(kod string) pb.EquipSlot {
+		p.inv.Add(w.data, kod, 1)
+		tc.drain()
+		w.handleUseItem(p, &pb.UseItemRequest{Slot: slotOf(p, kod)})
+		return gamedata.SlotsFor(w.data.Items[kod].Slot)[0]
+	}
+	if s := tak("yakut_goksel_yuzuk"); p.inv.Equip[s] != "yakut_goksel_yuzuk" {
+		t.Fatal("takı şartsız takılmalı")
+	}
+	if s := tak("altin_plaka_zirh"); p.inv.Equip[s] == "altin_plaka_zirh" {
+		t.Fatal("100 Güç olmadan takılmamalı")
+	}
+	if e := errorReply(t, tc); e.Result != pb.ResultCode_ERR_STAT_TOO_LOW || !strings.Contains(e.Message, "100 Güç") {
+		t.Fatalf("ERR_STAT_TOO_LOW gelmeli: %v", e)
+	}
+	p.alloc.Guc = 100 - ownStats(w.data, p).Guc
+	w.handleUseItem(p, &pb.UseItemRequest{Slot: slotOf(p, "altin_plaka_zirh")})
+	if p.inv.Equip[pb.EquipSlot_EQUIP_ARMOR] != "altin_plaka_zirh" {
+		t.Fatal("1. seviyede 100 Güç ile takılmalı")
+	}
+	w.recalc(p)
+	tam := p.dv.Armor
+	p.alloc.Guc = 0
+	w.recalc(p)
+	if p.inv.Equip[pb.EquipSlot_EQUIP_ARMOR] != "altin_plaka_zirh" || p.dv.Armor >= tam {
+		t.Errorf("şartı tutmayan zırh takılı kalmalı ama sayılmamalı: %d, önce %d", p.dv.Armor, tam)
+	}
+}

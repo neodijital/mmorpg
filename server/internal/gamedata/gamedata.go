@@ -599,6 +599,8 @@ func (s Stats) Get(name string) int32 {
 		return s.Zeka
 	case "day":
 		return s.Day
+	case StatZekaGuc:
+		return max(s.Zeka, s.Guc)
 	}
 	return 0
 }
@@ -1303,10 +1305,12 @@ type Item struct {
 	Buff string `yaml:"buff"`
 	// Deger: SC'nin kendi değeri (Düello SC'leri: Can +1000, Defans +100). 0 ise genel.yaml → buff'taki değer.
 	Deger float64 `yaml:"deger"`
-	// StatSarti: silahı takmak için gereken stat (yalnız silahlarda, zorunlu; tek girdi: guc, cev, zeka, day).
+	// StatSarti: takmak için gereken stat (silah ve zırh parçalarında zorunlu, takıda yok; tek girdi: guc, cev, zeka, day;
+	// zırhta ana statın yanına ikinci olarak day yazılabilir: ReqDay).
 	// Yüklemede Req'e çevrilir; kontrol tek yerde: MeetsStatReq.
 	StatSarti map[string]int32 `yaml:"stat_sarti"`
 	Req       StatReq          `yaml:"-"`
+	ReqDay    int32            `yaml:"-"` // ana statın yanında istenen Dayanıklılık (üst zırhlar)
 	// SilahTuru: yalnız yayda "yay" yazılır (Çevik'in Okçu yolu; menzil ve vuruş aralığı genel.yaml → yay).
 	SilahTuru string `yaml:"silah_turu"`
 	// Derece: zırh/silah setinin derecesi: gumus, altin (Altın Kakmalı), mithril. Yalnız çanta kutusunun zemin
@@ -1350,32 +1354,44 @@ var Elements = []string{ElemFire, ElemIce, ElemLightning}
 
 func (it *Item) Bonus() Stats { return Stats{it.Guc, it.Cev, it.Zeka, it.Day} }
 
-// StatReq: silahın stat şartı (stat_sarti). Stat boşsa şart yok (silah olmayan eşyalar).
+// StatReq: silah ve zırhın stat şartı (stat_sarti). Stat boşsa şart yok (takılar ve giyilmeyen eşyalar).
 type StatReq struct {
 	Stat  string // guc, cev, zeka, day
 	Value int32
 }
 
 // StatNames: stat kodlarının oyunda görünen adları.
-var StatNames = map[string]string{"guc": "Güç", "cev": "Çeviklik", "zeka": "Zekâ", "day": "Dayanıklılık"}
+var StatNames = map[string]string{"guc": "Güç", "cev": "Çeviklik", "zeka": "Zekâ", "day": "Dayanıklılık", StatZekaGuc: "Zekâ ya da Güç"}
+
+// StatZekaGuc: yalnız zırh şartında; Zekâ ile Güç'ten yüksek olanı sayılır (Sağlıkçı'nın Şifa ve Atak yolları aynı zırhı giyer).
+const StatZekaGuc = "zeka_guc"
 
 // MeetsStatReq: karakterin kendi statı (başlangıç + seviye artışı + dağıtılan puan; eşya ve buff/SC sayılmaz) bu
 // eşyanın stat şartını karşılıyor mu. Stat şartının tek kontrolü budur: takma, hasar hesabı, test botları ve
 // istemciye giden bilgi hep bunu kullanır.
 func (it *Item) MeetsStatReq(own Stats) bool {
-	return it.Req.Stat == "" || own.Get(it.Req.Stat) >= it.Req.Value
+	return (it.Req.Stat == "" || own.Get(it.Req.Stat) >= it.Req.Value) && own.Day >= it.ReqDay
 }
 
-// StatReqText: "115 Güç" (şart yoksa boş).
+// StatReqText: "115 Güç" ya da "200 Güç ve 100 Dayanıklılık" (şart yoksa boş).
 func (it *Item) StatReqText() string {
-	if it.Req.Stat == "" {
+	if it.Req.Stat == "" || it.Req.Value <= 0 {
 		return ""
 	}
-	return fmt.Sprintf("%d %s", it.Req.Value, StatNames[it.Req.Stat])
+	s := fmt.Sprintf("%d %s", it.Req.Value, StatNames[it.Req.Stat])
+	if it.ReqDay > 0 {
+		s += fmt.Sprintf(" ve %d %s", it.ReqDay, StatNames["day"])
+	}
+	return s
 }
 
-// IsWeapon: silah mı (stat şartı olan tek eşya türü).
+// IsWeapon: silah mı.
 func (it *Item) IsWeapon() bool { return it.Tur == "silah" }
+
+// NeedsStat: stat şartı olan eşya türü mü (silah ve zırh parçaları). Hiçbir eşyada seviye şartı yok (Yavuz 26.12.2026).
+func (it *Item) NeedsStat() bool {
+	return it.IsWeapon() || it.Tur == "zirh" || it.Tur == "kask" || it.Tur == "eldiven" || it.Tur == "cizme"
+}
 
 func (it *Item) IsPotion() bool { return it.Tur == "iksir" }
 
@@ -1730,6 +1746,7 @@ func Load(dir string) (*Data, error) {
 	bad := func(format string, a ...any) { errs = append(errs, fmt.Errorf(format, a...)) }
 
 	// Eşyalar
+	adlar := map[string]string{} // görünen ad → kod
 	for i := range itf.Esyalar {
 		it := &itf.Esyalar[i]
 		if it.Kod == "" || it.Ad == "" {
@@ -1779,17 +1796,25 @@ func Load(dir string) (*Data, error) {
 		if it.IsPotion() && it.HP <= 0 && it.MP <= 0 {
 			bad("esyalar.yaml: %s: iksirin hp veya mp değeri olmalı", it.Kod)
 		}
+		_, dayVar := it.StatSarti["day"]
+		ikili := !it.IsWeapon() && len(it.StatSarti) == 2 && dayVar // zırhta ana stat + Dayanıklılık
 		switch {
-		case it.IsWeapon() && len(it.StatSarti) != 1:
-			bad("esyalar.yaml: %s: silahta tam bir stat_sarti girdisi olmalı (ör. stat_sarti: { guc: 80 })", it.Kod)
-		case !it.IsWeapon() && len(it.StatSarti) > 0:
-			bad("esyalar.yaml: %s: stat_sarti yalnız silahlarda yazılır", it.Kod)
+		case it.NeedsStat() && len(it.StatSarti) != 1 && !ikili:
+			bad("esyalar.yaml: %s: silah ve zırhta tam bir stat_sarti girdisi olmalı (ör. stat_sarti: { guc: 80 })", it.Kod)
+		case !it.NeedsStat() && len(it.StatSarti) > 0:
+			bad("esyalar.yaml: %s: stat_sarti yalnız silah ve zırhlarda yazılır", it.Kod)
 		}
 		for st, v := range it.StatSarti {
 			if StatNames[st] == "" {
 				bad("esyalar.yaml: %s: stat_sarti anahtarı %q tanınmıyor (guc, cev, zeka, day)", it.Kod, st)
+			} else if st == StatZekaGuc && it.IsWeapon() {
+				bad("esyalar.yaml: %s: stat_sarti %s yalnız zırhta yazılır", it.Kod, st)
 			} else if v < 0 {
 				bad("esyalar.yaml: %s: stat_sarti eksi olamaz", it.Kod)
+			}
+			if ikili && st == "day" {
+				it.ReqDay = v
+				continue
 			}
 			it.Req = StatReq{Stat: st, Value: v}
 		}
@@ -1800,6 +1825,12 @@ func Load(dir string) (*Data, error) {
 		case "", "gumus", "altin", "mithril":
 		default:
 			bad("esyalar.yaml: %s: derece %q tanınmıyor (gumus, altin, mithril)", it.Kod, it.Derece)
+		}
+		// Yavuz kuralı 26.12.2026: aynı adla iki ayrı eşya (ör. farklı şartlı iki "Crypt Bow") olmaz.
+		if ad := strings.ToLower(strings.Join(strings.Fields(it.Ad), " ")); adlar[ad] != "" {
+			bad("esyalar.yaml: %s: adı (%s) %s ile aynı", it.Kod, it.Ad, adlar[ad])
+		} else {
+			adlar[ad] = it.Kod
 		}
 		d.Items[it.Kod] = it
 		d.ItemOrder = append(d.ItemOrder, it)

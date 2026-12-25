@@ -182,16 +182,9 @@ func (w *World) equip(p *Player, slot int, it *gamedata.Item, yuva string) {
 		w.sendError(p, pb.ResultCode_ERR_WRONG_CLASS, it.Ad+" senin sınıfın için değil")
 		return
 	}
-	switch {
-	case p.gm: // GM her şeyi takar
-	case it.IsWeapon():
-		// Silahta seviye şartı yok, stat şartı var: karakterin kendi statı (eşya ve buff/SC sayılmaz).
-		if !it.MeetsStatReq(ownStats(w.data, p)) {
-			w.sendError(p, pb.ResultCode_ERR_STAT_TOO_LOW, fmt.Sprintf("%s için %s gerekli", it.Ad, it.StatReqText()))
-			return
-		}
-	case p.Level < it.Seviye:
-		w.sendError(p, pb.ResultCode_ERR_LEVEL_TOO_LOW, fmt.Sprintf("%s için %d. seviye gerekli", it.Ad, it.Seviye))
+	// Hiçbir eşyada seviye şartı yok; silah ve zırhta karakterin kendi statına bakılır (eşya ve buff/SC sayılmaz).
+	if !p.gm && !it.MeetsStatReq(ownStats(w.data, p)) {
+		w.sendError(p, pb.ResultCode_ERR_STAT_TOO_LOW, fmt.Sprintf("%s için %s gerekli", it.Ad, it.StatReqText()))
 		return
 	}
 	es := freeEquipSlot(p.inv, it)
@@ -336,7 +329,7 @@ func (w *World) gameDataMsg(p *Player) *pb.Envelope {
 			Model: it.Model, Source: it.Kaynak,
 			FireResist: it.AlevDirenci, IceResist: it.BuzDirenci, LightningResist: it.YildirimDirenci,
 			SwordDefense: it.KilicSavunmasi, DaggerDefense: it.HancerSavunmasi,
-			ReqStat: it.Req.Stat, ReqValue: it.Req.Value, WeaponKind: it.SilahTuru, Grade: itemGrade(d, it),
+			ReqStat: it.Req.Stat, ReqValue: it.Req.Value, ReqVit: it.ReqDay, WeaponKind: it.SilahTuru, Grade: itemGrade(d, it),
 			Bound: it.Bagli, Costume: costumeDef(d, it), BonusTexts: it.Ozel.Yazilar(zindanAdi(d)),
 		})
 		if d.Upgradable(it) {

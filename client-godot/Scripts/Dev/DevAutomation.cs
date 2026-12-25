@@ -6489,6 +6489,15 @@ public partial class DevAutomation : Node
         ui.Hud.Popup.Show("altin_plaka_eldiven", 1, new System.Collections.Generic.List<(string, Action)>(), 0);
         await Wait(0.4);
         await Shot("kart_altin");
+        // 0.270.0: takının şartı yok, kartta seviye yazmaz.
+        ui.Hud.Popup.Show("yakut_goksel_yuzuk", 1, new System.Collections.Generic.List<(string, Action)>(), 0);
+        await Wait(0.4);
+        await Shot("kart_taki");
+        ui.Hud.Popup.Show("efsane_otaci_zirhi", 1, new System.Collections.Generic.List<(string, Action)>(), 0);
+        await Wait(0.4);
+        await Shot("kart_saglikci");
+        foreach (var kod in new[] { "yakut_goksel_yuzuk", "efsane_alp_zirhi", "efsane_alp_silahi", "efsane_otaci_zirhi", "gumus_migfer" })
+            if (GameDB.Describe(GameDB.Item(kod)).Contains("seviye", StringComparison.OrdinalIgnoreCase)) throw new Exception(kod + " kartında seviye yazıyor");
         GD.Print("[OTO-TEST] EŞYA KUTULARI BAŞARILI");
     }
 

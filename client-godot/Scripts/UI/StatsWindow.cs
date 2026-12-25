@@ -245,13 +245,13 @@ public partial class StatsWindow : GameWindow
         // Şifa gücü (Sağlıkçı): şifa ve kalkanlar bununla (eşya saldırısı + Zekâ × 2), Güç topuzunda da.
         sb.Append(c.Class == CharacterClass.ClassPriest && me.HealPower > 0 ? Cell("Şifa gücü", me.HealPower.ToString()) : Cell("", ""));
         sb.Append("[/table]\n\n");
-        // Takılı silahın stat şartı tutmuyorsa (ör. puan sıfırlandı) saldırısı sayılmaz: uyar.
+        // Takılı silah ya da zırhın stat şartı tutmuyorsa (ör. puan sıfırlandı) değeri sayılmaz: uyar.
         var inv = Client.Inventory;
         if (!duel && inv != null)
             foreach (var e in inv.Equipped)
-                if (e.Slot == EquipSlot.EquipWeapon && GameDB.Item(e.ItemId) is ItemDef w && !GameDB.MeetsStatReq(w))
-                    sb.Append($"[color=#ff6b6b]⚠ {UiKit.EscapeBb(w.Name)} için {w.ReqValue} {GameDB.StatName(w.ReqStat)} gerekli: " +
-                              "silahın saldırısı sayılmıyor.[/color]\n\n");
+                if (GameDB.Item(e.ItemId) is ItemDef w && !GameDB.MeetsStatReq(w))
+                    sb.Append($"[color=#ff6b6b]⚠ {UiKit.EscapeBb(w.Name)} için {GameDB.StatReqText(w)} gerekli: " +
+                              (w.Type == "silah" ? "silahın saldırısı" : "parçanın zırhı") + " sayılmıyor.[/color]\n\n");
 
         // Yalnız olan bonuslar yazılır; boş satırlar ("—") tabloyu okunmaz yapıyordu.
         sb.Append($"[b][color={Head}]Eşya Bonusları[/color][/b]\n");

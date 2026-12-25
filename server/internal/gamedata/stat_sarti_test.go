@@ -42,8 +42,8 @@ func TestWeaponStatRequirements(t *testing.T) {
 	weapons := 0
 	for _, it := range d.ItemOrder {
 		if !it.IsWeapon() {
-			if it.Req.Stat != "" {
-				t.Errorf("%s: silah değil ama stat şartı var", it.Kod)
+			if it.NeedsStat() != (it.Req.Stat != "") {
+				t.Errorf("%s: silah ve zırhta stat şartı olmalı, diğerlerinde olmamalı", it.Kod)
 			}
 			continue
 		}
@@ -112,12 +112,57 @@ func TestStatRequirementValidation(t *testing.T) {
 		{"stat_sarti: { guc: 0 }, seviye: 1, saldiri: 5", "stat_sarti: { guc: 0, day: 5 }, seviye: 1, saldiri: 5", "tam bir stat_sarti"},
 		{"stat_sarti: { guc: 0 }, seviye: 1, saldiri: 5", "stat_sarti: { kuvvet: 10 }, seviye: 1, saldiri: 5", "tanınmıyor"},
 		{"stat_sarti: { guc: 0 }, seviye: 1, saldiri: 5", "stat_sarti: { guc: -5 }, seviye: 1, saldiri: 5", "eksi olamaz"},
-		{"tur: zirh, siniflar: [savasci, cevik], seviye: 1,", "tur: zirh, siniflar: [savasci, cevik], stat_sarti: { guc: 10 }, seviye: 1,", "yalnız silahlarda"},
+		{"tur: zirh, siniflar: [savasci, cevik], stat_sarti: { day: 0 }, seviye: 1,", "tur: zirh, siniflar: [savasci, cevik], seviye: 1,", "tam bir stat_sarti"},
+		{"kod: gumus_yuzuk,", "stat_sarti: { cev: 10 }, kod: gumus_yuzuk,", "yalnız silah ve zırhlarda"},
+		{"stat_sarti: { guc: 0 }, seviye: 1, saldiri: 5", "stat_sarti: { zeka_guc: 0 }, seviye: 1, saldiri: 5", "yalnız zırhta"},
+		{"ad: Shortblade,", "ad: stinger,", "ile aynı"},
 		{"kod: egitim_kilici,", "kod: celik_kilic,", "hâlâ var"},
 	}
 	for _, c := range cases {
 		if err := loadWith(t, "esyalar.yaml", c.old, c.new); err == nil || !strings.Contains(err.Error(), c.want) {
 			t.Errorf("%q: hata yakalanmadı: %v", c.want, err)
+		}
+	}
+}
+
+// Zırh şartı (26.12.2026): puanlarını önce ana statına, sınıra gelince Dayanıklılık'a veren her karakter, parçayı en geç
+// eskiden seviye şartıyla taktığı seviyede takabilir. Sağlıkçı'nın iki yolu da (Güç ve Zekâ) aynı zırhı giyer.
+func TestArmorStatRequirements(t *testing.T) {
+	z := Item{Tur: "zirh", Req: StatReq{Stat: "guc", Value: 200}, ReqDay: 100}
+	if z.MeetsStatReq(Stats{Guc: 200, Day: 99}) || z.MeetsStatReq(Stats{Guc: 199, Day: 100}) || !z.MeetsStatReq(Stats{Guc: 200, Day: 100}) {
+		t.Error("iki şart birden tutmalı")
+	}
+	if s := z.StatReqText(); s != "200 Güç ve 100 Dayanıklılık" {
+		t.Errorf("şart metni %q", s)
+	}
+	d, err := Load("../../data")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, it := range d.ItemOrder {
+		if !it.NeedsStat() || it.IsWeapon() {
+			continue
+		}
+		for c, cl := range d.Classes {
+			if !it.AllowedFor(c) {
+				continue
+			}
+			yollar := []string{cl.AnaOzellik}
+			if cl.GucSilahiMenzil > 0 && it.Req.Stat != "zeka" {
+				yollar = append(yollar, "guc")
+			}
+			for _, yol := range yollar {
+				own := d.BaseStats(c, it.Seviye)
+				puan := (it.Seviye - 1) * 4
+				ana := min(puan, d.Genel.Stat.Sinir-own.Get(yol))
+				own = own.Add(map[string]Stats{"guc": {Guc: ana}, "cev": {Cev: ana}, "zeka": {Zeka: ana}}[yol]).Add(Stats{Day: puan - ana})
+				if it.Seviye >= 40 && it.Req.Stat != "day" && (it.ReqDay < 45 || it.ReqDay > 100) || it.Seviye < 40 && it.ReqDay != 0 {
+					t.Errorf("%s: Dayanıklılık şartı %d (üst zırhta 45-100, altta yok)", it.Kod, it.ReqDay)
+				}
+				if !it.MeetsStatReq(own) {
+					t.Errorf("%s: %s (%s yolu) %d. seviyede takamıyor: %s, statı %v", it.Kod, cl.Ad, yol, it.Seviye, it.StatReqText(), own)
+				}
+			}
 		}
 	}
 }

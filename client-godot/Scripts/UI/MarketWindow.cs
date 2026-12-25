@@ -18,7 +18,7 @@ public partial class MarketWindow : GameWindow
     bool _hasMore;
     int _arama;        // son aramanın numarası: sekme değişince eskisinin geç gelen sonucu gösterilmez
 
-    // Tür düğmeleri (sunucu türe göre süzer) ve "Bana uygun" (sınıfı, seviyesi ya da stat şartı tutmayanlar gizlenir).
+    // Tür düğmeleri (sunucu türe göre süzer) ve "Bana uygun" (sınıfı ya da stat şartı tutmayanlar gizlenir).
     static readonly (string tur, string ad)[] Turler =
     {
         ("", "Hepsi"), ("silah", "Silah"), ("zirh", "Zırh"), ("kask", "Kask"), ("eldiven", "Eldiven"), ("cizme", "Çizme"), ("yuzuk", "Yüzük"),
@@ -177,7 +177,7 @@ public partial class MarketWindow : GameWindow
         var c = Client.World?.Character;
         if (it == null || me == null || c == null) return true;
         if (it.Classes.Count > 0 && !it.Classes.Contains(c.Class)) return false;
-        return string.IsNullOrEmpty(it.ReqStat) ? me.Level >= it.Level : GameDB.MeetsStatReq(it);
+        return GameDB.MeetsStatReq(it);
     }
 
     void SetTab(Tab t)

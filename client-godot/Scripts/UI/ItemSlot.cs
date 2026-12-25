@@ -305,7 +305,7 @@ public partial class ItemSlot : Button
         DrawUnmet(inner, it);
     }
 
-    /// Stat şartı tutmayan silah: kırmızı örtü ve kırmızı çerçeve (takılamaz; takılıysa saldırısı sayılmaz).
+    /// Stat şartı tutmayan silah ya da zırh: kırmızı örtü ve kırmızı çerçeve (takılamaz; takılıysa saldırısı ve zırhı sayılmaz).
     void DrawUnmet(Rect2 inner, ItemDef it)
     {
         if (GameDB.MeetsStatReq(it)) return;

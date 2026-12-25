@@ -89,13 +89,8 @@ func siteEsyasi(d *gamedata.Data, it *gamedata.Item) *siteEsya {
 		e.Derece = dereceAdlari[it.Derece]
 	}
 
-	if s := it.StatReqText(); s != "" { // silahta seviye takma şartı değildir
-		if it.Req.Value > 0 {
-			e.Gereken = append(e.Gereken, "Gereken "+s)
-		}
-		e.Gereken = append(e.Gereken, fmt.Sprintf("Eşya seviyesi %d", it.Seviye))
-	} else if it.Slot != pb.EquipSlot_EQUIP_NONE || it.Seviye > 1 {
-		e.Gereken = append(e.Gereken, fmt.Sprintf("Gereken seviye %d", max(it.Seviye, 1)))
+	if s := it.StatReqText(); s != "" { // seviye takma şartı değildir, gösterilmez
+		e.Gereken = append(e.Gereken, "Gereken "+s)
 	}
 	if len(it.Classes) > 0 {
 		var ad []string

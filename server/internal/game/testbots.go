@@ -397,8 +397,8 @@ func (w *World) equipBotGear(p *Player, lv int32, plus int, yol string) {
 	for _, tur := range []string{"silah", "zirh", "kask", "eldiven", "cizme", "yuzuk", "kupe", "kemer", "kolye"} {
 		var cands []*gamedata.Item
 		for _, it := range d.ItemOrder {
-			// Eşya seviyesi istenen kademeyi aşmasın; silahta ayrıca botun kendi statı şartı karşılasın.
-			fits := it.Seviye <= lv && (!it.IsWeapon() || it.MeetsStatReq(own))
+			// Eşya seviyesi istenen kademeyi aşmasın; silah ve zırhta ayrıca botun kendi statı şartı karşılasın.
+			fits := it.Seviye <= lv && it.MeetsStatReq(own)
 			rare := it.Nadir
 			if it.IsWeapon() {
 				switch yol {

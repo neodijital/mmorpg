@@ -302,12 +302,12 @@ public partial class OneriKarti : PanelContainer
         return a + d + stat + direnc;
     }
 
-    /// Karakter bu eşyayı takabilir mi (sunucudaki kuralın aynısı: sınıf; silahta stat şartı, diğerlerinde seviye).
+    /// Karakter bu eşyayı takabilir mi (sunucudaki kuralın aynısı: sınıf; silah ve zırhta stat şartı).
     static bool Takabilir(ItemDef it)
     {
         var c = Client.World?.Character;
         if (c == null || (it.Classes.Count > 0 && !it.Classes.Contains(c.Class))) return false;
-        return it.Type == "silah" ? GameDB.MeetsStatReq(it) : (Client.Me?.Level ?? 0) >= it.Level;
+        return GameDB.MeetsStatReq(it);
     }
 
     /// Çantadaki, takılıdan belirgin iyi olan ilk eşya. Hiçbir değeri düşürmeyen değişiklik önerilir: saldırıyı artırıp

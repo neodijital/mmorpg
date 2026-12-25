@@ -149,14 +149,12 @@ public partial class ShopWindow : GameWindow
             ? "Burada sadece iksir satılır (silah ve zırh şehirdeki Tüccar'da). Bir iksire dokun: ne doldurduğunu gör, satın al."
             : "Bir eşyaya dokun: özelliklerini gör, takılı olanla karşılaştır, satın al.";
         var types = Array.Find(Categories, c => c.key == _cat).types;
-        int myLevel = Client.Me?.Level ?? 0;
         foreach (var it in wares)
         {
             if (present.Count > 1 && Array.IndexOf(types, it.Type) < 0) continue;
-            // Silahta seviye değil stat şartı (karakterin kendi statı) bakılır.
-            bool weapon = !string.IsNullOrEmpty(it.ReqStat);
-            bool tooLow = weapon ? !GameDB.MeetsStatReq(it) : myLevel > 0 && it.Level > myLevel;
-            string need = weapon ? $"{it.ReqValue} {GameDB.StatName(it.ReqStat)}" : $"Sv {it.Level}";
+            // Seviye şartı yok; silah ve zırhta stat şartına (karakterin kendi statı) bakılır.
+            bool tooLow = !GameDB.MeetsStatReq(it);
+            string need = GameDB.StatReqText(it);
             var item = it;
             bool iyi = !tooLow && OneriKarti.Fayda(it, 0, Client.Inventory, out _) > 0;
             Card(it.Id, 1, 0, Gold(it.Price) + (iyi ? "\n[color=#7ee07e]Seninkinden iyi[/color]" : ""), tooLow ? $"{Gold(it.Price)} · {need}" : null, () => BuyInfo(item), iyi);
