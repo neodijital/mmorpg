@@ -11,10 +11,10 @@ using Mmo.Net.Proto;
 
 public partial class HudMenu : Control
 {
-    public Action OnInventory, OnStats, OnMarket, OnSwitchCharacter, OnLogout, OnReturnToCity, OnMap, OnSkills, OnSettings, OnQuests, OnParty, OnMounts, OnEvents, OnPhoto, OnClan, OnFriends, OnMail, OnWheel;
+    public Action OnInventory, OnStats, OnMarket, OnSwitchCharacter, OnLogout, OnReturnToCity, OnMap, OnSkills, OnSettings, OnQuests, OnParty, OnMounts, OnEvents, OnPhoto, OnClan, OnFriends, OnMail, OnMessages, OnWheel;
 
     CharacterCard _card;
-    MenuTile _quests, _friends, _mail, _settingsTile;
+    MenuTile _quests, _friends, _mail, _messages, _settingsTile;
     IconButton _close;
 
     public override void _Ready()
@@ -81,7 +81,7 @@ public partial class HudMenu : Control
         grid.AddThemeConstantOverride("h_separation", 12);
         grid.AddThemeConstantOverride("v_separation", 12);
         rv.AddChild(grid);
-        var sz = new Vector2(198, 160); // 14 kutucuk, 5 sıra: 1080 yükseklikte sığsın
+        var sz = new Vector2(198, 160); // 15 kutucuk, 5 sıra: 1080 yükseklikte sığsın
         GridTile(grid, "canta", "Çanta", sz, () => Run(OnInventory));
         GridTile(grid, "kisi", "Karakter", sz, () => Run(OnStats));
         GridTile(grid, "yetenek", "Yetenekler", sz, () => Run(OnSkills));
@@ -89,6 +89,7 @@ public partial class HudMenu : Control
         GridTile(grid, "parti", "Parti", sz, () => Run(OnParty));
         _friends = GridTile(grid, "arkadas", "Arkadaşlar", sz, () => Run(OnFriends));
         _mail = GridTile(grid, "posta", "Posta", sz, () => Run(OnMail));
+        _messages = GridTile(grid, "mesaj", "Mesajlar", sz, () => Run(OnMessages));
         GridTile(grid, "harita", "Harita", sz, () => Run(OnMap));
         GridTile(grid, "binek", "Binek", sz, () => Run(OnMounts));
         GridTile(grid, "cark", "Şans Çarkı", sz, () => Run(OnWheel));
@@ -161,6 +162,8 @@ public partial class HudMenu : Control
         _quests.SetBadge(ready > 0 ? $"{ready} hazır" : QuestLogWindow.Summary(client.Rewards), ready > 0);
         // Okunmamış posta ve bekleyen arkadaşlık isteği rozeti.
         _mail.SetBadge(client.UnreadMail > 0 ? $"{client.UnreadMail} yeni" : "", client.UnreadMail > 0);
+        int mesaj = GameUI.Instance?.Hud?.Ozel?.Okunmamis ?? 0;
+        _messages.SetBadge(mesaj > 0 ? $"{mesaj} yeni" : "", mesaj > 0);
         _settingsTile.SetBadge(client.UnreadTickets > 0 ? $"{client.UnreadTickets} cevap" : "", client.UnreadTickets > 0);
         int req = client.Friends?.Requests.Count ?? 0;
         _friends.SetBadge(req > 0 ? $"{req} istek" : "", req > 0);

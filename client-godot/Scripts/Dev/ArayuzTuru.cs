@@ -247,6 +247,7 @@ public partial class DevAutomation
                 }
         }
         await Bak("sohbet", h.Chat);
+        h.Ozel.AcListe(); await Bak("ozel_mesaj", h.Ozel); h.Ozel.Kapat();
         h.OpenMarket(); await Bak("pazar", h.Market);
         h.CloseWindows(); h.MailWin.ComposeTo("Deneme"); await Bak("posta", h.MailWin);
         h.CloseWindows(); h.Market.StartSell(0); await Bak("satis", h.Market);

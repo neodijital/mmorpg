@@ -72,11 +72,11 @@ public partial class MarketWindow : GameWindow
         _stallLabel.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _stallLabel.VerticalAlignment = VerticalAlignment.Center;
         _stallLabel.ClipText = true;
-        SmallButton(_stallBar, "Satıcıya Fısılda", () =>
+        SmallButton(_stallBar, "Satıcıya Yaz", () =>
         {
             string who = _seller;
             Close();
-            GameUI.Instance?.Hud?.Chat?.StartWhisper(who);
+            GameUI.Instance?.Hud?.Ozel?.Ac(who);
         }, UiTheme.AccentDark);
         SmallButton(_stallBar, "Bütün Pazar", () =>
         {

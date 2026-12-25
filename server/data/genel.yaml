@@ -257,7 +257,7 @@ arkadas:
   en_fazla: 50
   # İstek bu kadar saniye içinde cevaplanmazsa düşer
   davet_suresi: 60
-  # Engelleme listesi: engellediğin oyuncu sana fısıltı, parti daveti, takas isteği, arkadaşlık isteği ve posta
+  # Engelleme listesi: engellediğin oyuncu sana özel mesaj, parti daveti, takas isteği, arkadaşlık isteği ve posta
   # gönderemez (ona yalnız "gönderilemedi" denir). Engellemek arkadaşlığı da siler. Her ırktan engellenebilir.
   en_fazla_engel: 100
 

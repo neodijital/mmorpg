@@ -1,7 +1,7 @@
 // Boşta pil ekranı denemesi (DevAutomation): --oto-test --pil-ekrani
 //   Oyuna girer, bekleme süresini 3 sn'ye indirir (PilEkrani.TestSureSn). Ekranın kendiliğinden açıldığını, FPS'in 10'a
 //   indiğini, 3B'nin ve oyun arayüzünün kapandığını; yukarı kaydırınca kayıtlı FPS'in, 3B'nin ve arayüzün geri geldiğini;
-//   hasar, fısıltı, parti ve takas davetiyle kendiliğinden kapandığını; PvP haritasında, NPC penceresi açıkken ve
+//   hasar, özel mesaj, parti ve takas davetiyle kendiliğinden kapandığını; PvP haritasında, NPC penceresi açıkken ve
 //   ayar "Kapalı" iken açılmadığını denetler. GM karakteriyle (--isim=Yavuz) açıkken Gold ve eşya verip özeti de dener.
 // Sunucu gerekir (godot-test-ortami notu). 1280x720'de ~3 dk.
 
@@ -90,7 +90,7 @@ public partial class DevAutomation
 
         await Acilsin(pil);
         pil.Sohbet(new ChatMessage { Channel = ChatChannel.ChatWhisper, FromName = "Baskasi", Text = "selam" });
-        Kapandi(pil, "fısıltı");
+        Kapandi(pil, "özel mesaj");
 
         await Acilsin(pil);
         pil.TestDavet(true);

@@ -19,7 +19,7 @@ import (
 //     kabul edince arkadaşlık iki tarafa da kalıcı yazılır; listeden çıkarmak ikisinden de siler.
 //   - Listede çevrimiçi durumu, seviye, sınıf ve harita görünür (çevrimdışıysa son bilinen hâli). Arkadaş oyuna
 //     girince ya da çıkınca listesinde olanlara sistem satırı düşer ve listeleri yenilenir.
-//   - Engellenen oyuncu engelleyene fısıltı, parti daveti, takas isteği, arkadaşlık isteği ve posta gönderemez;
+//   - Engellenen oyuncu engelleyene özel mesaj, parti daveti, takas isteği, arkadaşlık isteği ve posta gönderemez;
 //     ona yalnız "gönderilemedi" denir. Engellemek arkadaşlığı da siler.
 //
 // Arkadaşlar ve engeller girişte veritabanından okunur (Server.enterWorld) ve oyuncunun üstünde tutulur;
@@ -92,7 +92,7 @@ func (owner *Player) blocksChar(from int64) bool {
 	return ok
 }
 
-// blockedBy, t oyuncusu p'yi engellemişse true döner (fısıltı, davet, takas, istek için).
+// blockedBy, t oyuncusu p'yi engellemişse true döner (özel mesaj, davet, takas, istek için).
 func blockedBy(t, p *Player) bool {
 	return t != nil && p != nil && p.char != nil && t.blocksChar(p.char.ID)
 }
@@ -350,7 +350,7 @@ func (w *World) block(p *Player, id int64, name string) {
 	if _, ok := p.friends[id]; ok {
 		w.unfriend(p.char.ID, id)
 	}
-	w.sendSystem(p, name+" engellendi. Yazdıklarını görmezsin; sana fısıltı, davet ve posta gönderemez.")
+	w.sendSystem(p, name+" engellendi. Yazdıklarını görmezsin; sana özel mesaj, davet ve posta gönderemez.")
 	w.sendFriendList(p)
 }
 

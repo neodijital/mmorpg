@@ -1088,9 +1088,16 @@ func sanitizeChat(s string) string {
 
 func (w *World) handleChat(p *Player, req *pb.ChatSend) {
 	now := time.Now()
+	// Gitmeyen özel mesajın nedeni, istemcide o konuşmanın içinde görünür.
+	fail := func(code pb.ResultCode, msg string) {
+		e := &pb.ErrorResponse{Result: code, Message: msg}
+		if req.Channel == pb.ChatChannel_CHAT_WHISPER {
+			e.WhisperTo = cleanText(req.TargetName, false)
+		}
+		p.conn.Send(&pb.Envelope{Payload: &pb.Envelope_Error{Error: e}})
+	}
 	if now.Sub(p.lastChat) < w.cfg.ChatCooldown {
-		p.conn.Send(&pb.Envelope{Payload: &pb.Envelope_Error{Error: &pb.ErrorResponse{
-			Result: pb.ResultCode_ERR_RATE_LIMITED, Message: "çok hızlı yazıyorsun"}}})
+		fail(pb.ResultCode_ERR_RATE_LIMITED, "Çok hızlı yazıyorsun, mesajın gitmedi.")
 		return
 	}
 	text := sanitizeChat(req.Text)
@@ -1122,7 +1129,7 @@ func (w *World) handleChat(p *Player, req *pb.ChatSend) {
 		return
 	}
 	if why := w.checkChat(p, req.Channel, text, now); why != "" {
-		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, why)
+		fail(pb.ResultCode_ERR_BAD_REQUEST, why)
 		return
 	}
 	var to int64
@@ -1162,17 +1169,17 @@ func (w *World) handleChat(p *Player, req *pb.ChatSend) {
 	case pb.ChatChannel_CHAT_WHISPER:
 		target := w.byName[strings.ToLower(req.TargetName)]
 		if target == nil || target.conn == nil {
-			p.conn.Send(&pb.Envelope{Payload: &pb.Envelope_Error{Error: &pb.ErrorResponse{
-				Result: pb.ResultCode_ERR_CHARACTER_NOT_FOUND, Message: "oyuncu çevrimiçi değil"}}})
+			fail(pb.ResultCode_ERR_CHARACTER_NOT_FOUND, "Oyuncu çevrimiçi değil. Ona posta yazabilirsin.")
 			return
 		}
 		if blockedBy(target, p) {
-			w.sendError(p, pb.ResultCode_ERR_INVALID_TARGET, "Fısıltı gönderilemedi.")
+			fail(pb.ResultCode_ERR_INVALID_TARGET, "Mesaj gönderilemedi.")
 			return
 		}
+		msg.GetChatMsg().TargetName = target.Name
 		target.conn.Send(msg)
 		if target != p {
-			p.conn.Send(msg) // gönderen de kendi fısıltısını görsün
+			p.conn.Send(msg) // gönderen de kendi mesajını görsün
 		}
 	case pb.ChatChannel_CHAT_PARTY:
 		w.partyChat(p, msg)
