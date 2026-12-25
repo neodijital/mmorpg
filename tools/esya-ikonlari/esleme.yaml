@@ -167,11 +167,7 @@ esyalar:
 
   # ---- Kolyeler
   # Unutulmuş Mahzen (zindan ödülü, 25.12.2026)
-  mahzen_yuzugu:        { ikon: lorc/skull-ring, renk: "#a8b0c4" }
-  mezar_yuzugu:         { ikon: lorc/skull-ring, renk: "#58c8a0" }
   mezar_krali_yuzugu:   { ikon: lorc/skull-ring, renk: "#3fe0b0", rozet: lorc/crowned-skull, rozet_renk: "#ffd36a" }
-  mahzen_kolyesi:       { ikon: lorc/gem-pendant, renk: "#a8b0c4" }
-  mezar_kolyesi:        { ikon: lorc/gem-pendant, renk: "#58c8a0" }
   mezar_krali_kolyesi:  { ikon: lorc/gem-pendant, renk: "#3fe0b0", rozet: lorc/crowned-skull, rozet_renk: "#ffd36a" }
   bakir_kolye:       { ikon: lucasms/necklace }
   tulpar_nali_kolye: { ikon: delapouite/horseshoe }

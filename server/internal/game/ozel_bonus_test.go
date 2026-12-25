@@ -42,7 +42,7 @@ func zindanSilahli(t *testing.T, class pb.CharacterClass, lvl int32, silah strin
 }
 
 func TestOzelBonusHasar(t *testing.T) {
-	w, p, z, _ := zindanSilahli(t, pb.CharacterClass_CLASS_ROGUE, 20, "mahzen_hanceri", "mahzen_kolyesi")
+	w, p, z, _ := zindanSilahli(t, pb.CharacterClass_CLASS_ROGUE, 20, "mezar_krali_hanceri", "mezar_krali_kolyesi")
 	m := z.mobs[0]
 	for _, c := range []struct {
 		pay  float64
@@ -55,13 +55,13 @@ func TestOzelBonusHasar(t *testing.T) {
 	}
 	m.event = nil // zindan dışındaki yaratık: Mezar Avcısı işlemez, Kral Koruması işler
 	m.HP = m.MaxHP
-	if a, b := p.ozelHasar(foe{m: m}, 1000), p.ozelKoruma(1000); a != 1000 || b != 950 {
-		t.Errorf("zindan dışında hasar %d (beklenen 1000), gelen %d (beklenen 950)", a, b)
+	if a, b := p.ozelHasar(foe{m: m}, 1000), p.ozelKoruma(1000); a != 1000 || b != 900 {
+		t.Errorf("zindan dışında hasar %d (beklenen 1000), gelen %d (beklenen 900)", a, b)
 	}
-	if got := p.ozelHasar(foe{p: p}, 1000); got != 950 {
-		t.Errorf("oyuncunun vuruşunu yalnız kolye azaltmalı: %d, beklenen 950", got)
+	if got := p.ozelHasar(foe{p: p}, 1000); got != 900 {
+		t.Errorf("oyuncunun vuruşunu yalnız kolye azaltmalı: %d, beklenen 900", got)
 	}
-	p.inv.Equip[pb.EquipSlot_EQUIP_WEAPON] = "mahzen_yayi"
+	p.inv.Equip[pb.EquipSlot_EQUIP_WEAPON] = "mezar_krali_yayi"
 	w.recalc(p)
 	m.HP = m.MaxHP
 	if got := p.ozelHasar(foe{m: m}, 1000); got != 1100 {
@@ -70,14 +70,14 @@ func TestOzelBonusHasar(t *testing.T) {
 }
 
 func TestOzelBonusDolum(t *testing.T) {
-	w, p, z, now := zindanSilahli(t, pb.CharacterClass_CLASS_WARRIOR, 20, "mahzen_kilici")
+	w, p, z, now := zindanSilahli(t, pb.CharacterClass_CLASS_WARRIOR, 20, "mezar_krali_kilici")
 	m := z.mobs[0]
 	p.HP = 1
 	w.strike(p, foe{m: m}, 200, now)
 	if p.HP != 7 {
 		t.Errorf("Can Çalma: can %d, beklenen 1+6", p.HP)
 	}
-	w, p, z, now = zindanSilahli(t, pb.CharacterClass_CLASS_MAGE, 20, "mahzen_asasi", "mahzen_yuzugu")
+	w, p, z, now = zindanSilahli(t, pb.CharacterClass_CLASS_MAGE, 20, "mezar_krali_asasi", "mezar_krali_yuzugu")
 	m = z.mobs[0]
 	p.HP, p.MP = 1, 0
 	w.strike(p, foe{m: m}, m.HP/2, now)
@@ -89,7 +89,7 @@ func TestOzelBonusDolum(t *testing.T) {
 	if p.HP != 1+can || p.MP != mana {
 		t.Errorf("öldürünce can %d (beklenen %d), mana %d (beklenen %d)", p.HP, 1+can, p.MP, mana)
 	}
-	w, p, _, _ = zindanSilahli(t, pb.CharacterClass_CLASS_PRIEST, 20, "mahzen_topuzu")
+	w, p, _, _ = zindanSilahli(t, pb.CharacterClass_CLASS_PRIEST, 20, "mezar_krali_topuzu")
 	if k := w.ozelSifa(p, p); math.Abs(k-1.08) > 1e-9 {
 		t.Errorf("Şifa Bereketi %.3f, beklenen 1.08", k)
 	}
@@ -129,9 +129,9 @@ func TestZindanGanimet(t *testing.T) {
 		elde  string
 		want  string
 	}{
-		{pb.CharacterClass_CLASS_WARRIOR, 10, "", "mahzen_kilici"},
-		{pb.CharacterClass_CLASS_WARRIOR, 29, "", "mahzen_kilici"},
-		{pb.CharacterClass_CLASS_MAGE, 30, "", "mezar_asasi"},
+		{pb.CharacterClass_CLASS_WARRIOR, 10, "", "mezar_krali_kilici"},
+		{pb.CharacterClass_CLASS_WARRIOR, 29, "", "mezar_krali_kilici"},
+		{pb.CharacterClass_CLASS_MAGE, 30, "", "mezar_krali_asasi"},
 		{pb.CharacterClass_CLASS_PRIEST, 60, "", "mezar_krali_topuzu"},
 		{pb.CharacterClass_CLASS_ROGUE, 50, "egitim_hanceri", "mezar_krali_hanceri"},
 		{pb.CharacterClass_CLASS_ROGUE, 50, "egitim_yayi", "mezar_krali_yayi"},

@@ -167,8 +167,7 @@ dokusuz). Yavuz'un yay modelleri (Rogue Bow Hunter / Noble) depoya gelince büt�
 
 ## Unutulmuş Mahzen silahları (25.12.2026)
 
-Var olan modellerden `tools/meshy/silah_boya.py` ile boyandı (koyu metal, yeşil parlayan rün ve taşlar). Üç kademe (Crypt,
-Tomb, Gravelord) aynı modeli taşır.
+Var olan modellerden `tools/meshy/silah_boya.py` ile boyandı (koyu metal, yeşil parlayan rün ve taşlar).
 
 | Dosya | Şeklin kaynağı |
 |---|---|

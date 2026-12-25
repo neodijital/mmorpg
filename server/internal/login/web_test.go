@@ -97,8 +97,8 @@ func TestSiradakiler(t *testing.T) {
 		}
 	}
 	for _, g := range slices.Concat(z.Silahlar, z.Takilar, z.Kolye) {
-		if g.Resim == "" || len(g.Bonus) == 0 || len(g.Kademeler) != len(z.Ganimet.Kademeler) {
-			t.Errorf("zindan eşyası eksik (resim e_<kod>.webp, bonus, kademe): %+v", g)
+		if g.Resim == "" || len(g.Bonus) == 0 || g.Tur == "" || g.Sart == "" {
+			t.Errorf("zindan eşyası eksik (resim e_<kod>.webp, bonus, tür, şart): %+v", g)
 		}
 	}
 	for _, k := range v.Kutular {

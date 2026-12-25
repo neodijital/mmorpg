@@ -198,9 +198,5 @@ Lisans metni: https://creativecommons.org/licenses/by/3.0/legalcode
 | Yıldız Taşı Yüzüğü | `yildiz_tasi_yuzugu.png` | [big-diamond-ring](https://game-icons.net/1x1/skoll/big-diamond-ring.html) (Skoll) | [star-formation](https://game-icons.net/1x1/delapouite/star-formation.html) (Delapouite) |
 | Altın Kartal Kolyesi | `altin_kartal_kolyesi.png` | [gem-necklace](https://game-icons.net/1x1/lorc/gem-necklace.html) (Lorc) | [eagle-emblem](https://game-icons.net/1x1/lorc/eagle-emblem.html) (Lorc) |
 | Simurg Tüyü Küpesi | `simurg_tuyu_kupesi.png` | [drop-earrings](https://game-icons.net/1x1/delapouite/drop-earrings.html) (Delapouite) | [feather](https://game-icons.net/1x1/lorc/feather.html) (Lorc) |
-| Mahzen Yüzüğü | `mahzen_yuzugu.png` | [skull-ring](https://game-icons.net/1x1/lorc/skull-ring.html) (Lorc) |  |
-| Mahzen Kolyesi | `mahzen_kolyesi.png` | [gem-pendant](https://game-icons.net/1x1/lorc/gem-pendant.html) (Lorc) |  |
-| Mezar Yüzüğü | `mezar_yuzugu.png` | [skull-ring](https://game-icons.net/1x1/lorc/skull-ring.html) (Lorc) |  |
-| Mezar Kolyesi | `mezar_kolyesi.png` | [gem-pendant](https://game-icons.net/1x1/lorc/gem-pendant.html) (Lorc) |  |
 | Mezar Kralı Yüzüğü | `mezar_krali_yuzugu.png` | [skull-ring](https://game-icons.net/1x1/lorc/skull-ring.html) (Lorc) | [crowned-skull](https://game-icons.net/1x1/lorc/crowned-skull.html) (Lorc) |
 | Mezar Kralı Kolyesi | `mezar_krali_kolyesi.png` | [gem-pendant](https://game-icons.net/1x1/lorc/gem-pendant.html) (Lorc) | [crowned-skull](https://game-icons.net/1x1/lorc/crowned-skull.html) (Lorc) |
