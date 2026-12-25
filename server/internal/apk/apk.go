@@ -13,7 +13,8 @@ import (
 // bundan eskiyse onlara karışılmaz, yoksa indirecek yeni sürüm yokken oyundan atılırlardı.
 const IlkBildiren = 272
 
-var ad = regexp.MustCompile(`^diyarlar-(\d+\.\d+\.\d+)-(\d+)\.apk$`)
+// Oyunun eski adı Diyarlar'dı (0.259.0'a kadar); o adla inmiş dosya da geçerlidir.
+var ad = regexp.MustCompile(`^(?:elvoras|diyarlar)-(\d+\.\d+\.\d+)-(\d+)\.apk$`)
 
 type Info struct {
 	Code int32  `json:"kod"`
@@ -23,7 +24,7 @@ type Info struct {
 	File string `json:"-"`
 }
 
-// AdGecerli: dosya adı "diyarlar-<sürüm>-<kod>.apk" biçiminde mi.
+// AdGecerli: dosya adı "elvoras-<sürüm>-<kod>.apk" biçiminde mi.
 func AdGecerli(name string) bool { return ad.MatchString(name) }
 
 // Latest, klasördeki en büyük kodlu APK'yı bulur (yoksa ok=false).

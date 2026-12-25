@@ -76,10 +76,10 @@ $env:GIT_TERMINAL_PROMPT = "0"
 
 # ---------- Telefon APK'sı (GitHub Releases) ----------
 # APK'lar depoda tutulmaz (GitHub 100 MB sınırı): her sürüm GitHub'da bir "Release"e dosya olarak eklenir.
-# Bu fonksiyon her çalışmada en yeni Release'e bakar; içindeki diyarlar-<sürüm>-<kod>.apk guncelleme klasöründe
+# Bu fonksiyon her çalışmada en yeni Release'e bakar; içindeki elvoras-<sürüm>-<kod>.apk guncelleme klasöründe
 # yoksa indirir (önce .part, boyutu tutunca .apk.hazir). Publish-Apk ona asıl adını verir ve eski APK'ları siler: o andan
 # sonra eski sürümle oynanamaz (server/internal/apk). Sunucu yeniden başlatılmaz: login ve oyun sunucusu klasördeki en yeni
-# APK'yı kendileri görür. İndirme olmazsa sunucu etkilenmez.
+# APK'yı kendileri görür. İndirme olmazsa sunucu etkilenmez. (0.259.0'a kadar oyunun adı Diyarlar'dı: diyarlar- da tanınır.)
 $ApkDir     = Join-Path $ServerDir "guncelleme"
 $ReleaseApi = "https://api.github.com/repos/neodijital/mmorpg/releases/latest"
 
@@ -87,9 +87,9 @@ function Sync-Apk {
     try {
         [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
         $ProgressPreference = "SilentlyContinue"   # PowerShell 5.1'de ilerleme çubuğu indirmeyi çok yavaşlatıyor
-        $headers = @{ "User-Agent" = "diyarlar-auto-update"; "Accept" = "application/vnd.github+json" }
+        $headers = @{ "User-Agent" = "elvoras-auto-update"; "Accept" = "application/vnd.github+json" }
         $rel = Invoke-RestMethod -Uri $ReleaseApi -Headers $headers -TimeoutSec 30
-        $asset = $rel.assets | Where-Object { $_.name -match '^diyarlar-\d+\.\d+\.\d+-\d+\.apk$' } | Select-Object -First 1
+        $asset = $rel.assets | Where-Object { $_.name -match '^(elvoras|diyarlar)-\d+\.\d+\.\d+-\d+\.apk$' } | Select-Object -First 1
         if (-not $asset) { return }
         New-Item -ItemType Directory -Force -Path $ApkDir | Out-Null
         $dest = Join-Path $ApkDir $asset.name
@@ -99,7 +99,7 @@ function Sync-Apk {
 
         Log ("APK indiriliyor: {0} ({1:N1} MB, Release {2})" -f $asset.name, ($asset.size / 1MB), $rel.tag_name)
         $part = "$dest.part"
-        Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $part -Headers @{ "User-Agent" = "diyarlar-auto-update" } -UseBasicParsing -TimeoutSec 900
+        Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $part -Headers @{ "User-Agent" = "elvoras-auto-update" } -UseBasicParsing -TimeoutSec 900
         if ((Get-Item $part).Length -ne $asset.size) {
             Remove-Item $part -Force
             throw "indirilen dosyanın boyutu tutmadı"
@@ -115,7 +115,7 @@ function Sync-Apk {
 # İndirilmiş (.hazir) APK'yı telefonlara sunar ve eskileri siler.
 function Publish-Apk {
     try {
-        $new = Get-ChildItem $ApkDir -File -Filter "diyarlar-*.apk.hazir" -ErrorAction SilentlyContinue |
+        $new = Get-ChildItem $ApkDir -File -Filter "*.apk.hazir" -ErrorAction SilentlyContinue |
             Sort-Object { Get-ApkCode $_.Name } | Select-Object -Last 1
         if (-not $new) { return }
         $name = $new.Name -replace '\.hazir$', ''
@@ -125,7 +125,7 @@ function Publish-Apk {
         $ErrorActionPreference = "Continue"
         $tracked = @(& git -C $RootDir ls-files "server/guncelleme" 2>$null | ForEach-Object { Split-Path $_ -Leaf })
         Get-ChildItem $ApkDir -File | Where-Object {
-            ($_.Name -like "diyarlar-*.apk" -or $_.Name -like "*.part" -or $_.Name -like "*.hazir") -and $_.Name -ne $name -and $tracked -notcontains $_.Name
+            ((Get-ApkCode $_.Name) -gt 0 -or $_.Name -like "*.part" -or $_.Name -like "*.hazir") -and $_.Name -ne $name -and $tracked -notcontains $_.Name
         } | Remove-Item -Force
         Log "APK yayımlandı: $name (daha eski sürümle oynanamaz)"
     }
@@ -134,9 +134,9 @@ function Publish-Apk {
     }
 }
 
-# Dosya adındaki sürüm kodu (diyarlar-0.20.0-21.apk → 21); ad uymuyorsa 0.
+# Dosya adındaki sürüm kodu (elvoras-0.20.0-21.apk → 21); ad uymuyorsa 0.
 function Get-ApkCode($name) {
-    if ($name -match '^diyarlar-\d+\.\d+\.\d+-(\d+)\.apk') { return [int]$Matches[1] }
+    if ($name -match '^(?:elvoras|diyarlar)-\d+\.\d+\.\d+-(\d+)\.apk') { return [int]$Matches[1] }
     return 0
 }
 
@@ -147,7 +147,7 @@ function Test-ApkPending($commit) {
         if ($l -match '^config/version_code=(\d+)') { $need = [int]$Matches[1] }
     }
     $have = 0
-    foreach ($f in @(Get-ChildItem $ApkDir -File -Filter "diyarlar-*" -ErrorAction SilentlyContinue)) {
+    foreach ($f in @(Get-ChildItem $ApkDir -File -Filter "*.apk*" -ErrorAction SilentlyContinue)) {
         if ($f.Name -match '\.apk(\.hazir)?$') { $have = [Math]::Max($have, (Get-ApkCode $f.Name)) }
     }
     if ($need -le $have) {
