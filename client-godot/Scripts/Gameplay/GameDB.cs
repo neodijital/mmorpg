@@ -423,7 +423,7 @@ public static class GameDB
         // Özel silah: renk tonu ve nereden çıktığı (esyalar.yaml → kaynak).
         if (it.Source == "boss" || it.Source == "kutu" || it.Source == "cark" || it.Source == "zindan")
         {
-            string where = it.Source == "boss" ? "Sadece bosslardan düşer" : it.Source == "cark" ? "Sadece Şans Çarkı'ndan çıkar" : it.Source == "zindan" ? "Sadece zindan ödülünden çıkar" : "Sadece kutulardan çıkar";
+            string where = it.Source == "boss" ? "Sadece bosslardan düşer" : it.Source == "cark" ? "Sadece Şans Çarkı'ndan çıkar" : it.Source == "zindan" ? "Sadece zindan ödülünden çıkar" : it.Type == "silah" ? "Sadece kutulardan ve Jungle Taşları'ndan çıkar" : "Sadece kutulardan çıkar";
             sb.Append($"[color=#{ItemColor(it).Lightened(0.25f).ToHtml(false)}]◆ {(it.Costume != null ? "Özel kostüm" : it.Type == "silah" ? "Özel silah" : "Özel takı")} · {where}[/color]\n");
         }
 
