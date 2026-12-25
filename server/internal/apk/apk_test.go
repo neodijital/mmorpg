@@ -12,7 +12,7 @@ func TestLatest(t *testing.T) {
 		t.Fatal("boş klasörde sürüm olmamalı")
 	}
 	// .hazir: auto-update.ps1'in indirip henüz yayımlamadığı dosya; sunulmaz.
-	for _, n := range []string{"diyarlar-0.9.0-9.apk", "diyarlar-0.10.0-10.apk", "diyarlar-0.11.0-11.apk.hazir", "diyarlar-0.12.0-12.apk.part"} {
+	for _, n := range []string{"diyarlar-0.9.0-9.apk", "elvoras-0.10.0-10.apk", "elvoras-0.11.0-11.apk.hazir", "elvoras-0.12.0-12.apk.part"} {
 		if err := os.WriteFile(filepath.Join(dir, n), []byte("x"), 0o644); err != nil {
 			t.Fatal(err)
 		}
