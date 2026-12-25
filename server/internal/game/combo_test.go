@@ -165,3 +165,58 @@ func TestComboSartlari(t *testing.T) {
 		}
 	}
 }
+
+// Yavuz 25.12.2026: Okçu'nun yürürken ya da adımın hemen ardından bastığı ok kaybolmaz, durunca atılır.
+func TestOkcuYururkenBasilanOk(t *testing.T) {
+	kur := func() (*World, *Player, *Monster) {
+		w := detPvPWorld()
+		p := fighterOf(t, w, 1, "Yay", 1, pb.CharacterClass_CLASS_ROGUE, 100, 100)
+		equipWeapon(w, p, "egitim_yayi")
+		m := testMonster(w, "kara_ayi", 106, 100)
+		m.HP, m.MaxHP = 1<<30, 1<<30
+		return w, p, m
+	}
+	bas := func(w *World, p *Player, m *Monster) {
+		w.handleUseSkill(p, &pb.UseSkillRequest{SkillId: "tekli_ok", TargetId: m.ID})
+	}
+	atildi := func(p *Player) bool { return !p.combo.bas.IsZero() }
+
+	w, p, m := kur()
+	p.Moving, p.lastStep = true, time.Now()
+	bas(w, p, m)
+	w.okBekleyen(p, time.Now())
+	if atildi(p) {
+		t.Fatal("yürürken ok atılmamalı")
+	}
+	p.Moving = false
+	w.okBekleyen(p, time.Now())
+	if atildi(p) {
+		t.Fatal("durduktan sonra yay.durma_suresi dolmadan atılmamalı")
+	}
+	p.lastStep = time.Now().Add(-400 * time.Millisecond)
+	w.okBekleyen(p, time.Now())
+	if !atildi(p) || p.okBekle.req != nil {
+		t.Fatal("duran Okçu'nun bekleyen oku atılmalı")
+	}
+
+	// Uzun süre yürüyenin oku unutulur.
+	w, p, m = kur()
+	p.Moving, p.lastStep = true, time.Now()
+	bas(w, p, m)
+	w.okBekleyen(p, time.Now().Add(okBekleSure+time.Millisecond))
+	p.Moving, p.lastStep = false, time.Time{}
+	w.okBekleyen(p, time.Now())
+	if atildi(p) {
+		t.Fatal("eski basış unutulmalı")
+	}
+
+	// Combo adımını kilidin sonunda atan Okçu beklemeden atar.
+	w, p, m = kur()
+	p.combo.bas, p.combo.yapti = time.Now().Add(-1050*time.Millisecond), true
+	p.lastStep = time.Now().Add(-50 * time.Millisecond)
+	once := p.combo.bas
+	bas(w, p, m)
+	if p.combo.bas.Equal(once) {
+		t.Fatal("geç combo adımından sonra ok hemen atılmalı")
+	}
+}

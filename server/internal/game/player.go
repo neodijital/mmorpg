@@ -478,6 +478,7 @@ func (w *World) bowOnTheRun(p *Player, now time.Time) bool {
 
 func (w *World) updatePlayerCombat(p *Player, now time.Time) {
 	w.trackCombat(p, now)
+	w.okBekleyen(p, now)
 	if p.Dead {
 		return
 	}
@@ -526,6 +527,7 @@ func (w *World) updatePlayerCombat(p *Player, now time.Time) {
 // target: tek hedefli skill'in hedefi (yalnız görsel, SkillCast.target_id; yoksa 0).
 func (w *World) spendSkill(p *Player, sk *gamedata.Skill, now time.Time, target uint32) {
 	w.dismount(p, now)
+	p.okBekle.req = nil // başka skill basıldı ya da bekleyen ok atıldı
 	if sk.MPYuzde > 0 {
 		// Azami MP'nin yüzdesi (mp_yuzde); küsurat birikir.
 		p.mpFrac += float64(p.dv.MaxMP) * sk.MPYuzde / 100 * w.comboMana(p, sk)

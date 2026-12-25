@@ -41,9 +41,54 @@ func (w *World) comboMana(p *Player, sk *gamedata.Skill) float64 {
 	return w.data.Genel.Dovus.Combo.Mana
 }
 
-// comboDurus: Okçu combo adımından sonra durdu, ok için yay.durma_suresi beklemez. Yalnız kesilen kilidin süresince.
+// comboDurus: Okçu combo adımından sonra durdu, ok için yay.durma_suresi beklemez. Kesilen kilidin
+// süresince; adımı kilidin sonuna doğru atıp hemen basan da beklemesin diye üstüne durma_suresi kadar daha.
 func (w *World) comboDurus(p *Player, now time.Time) bool {
-	return p.combo.yapti && !p.Moving && now.Sub(p.combo.bas).Seconds() < w.data.Genel.Dovus.OrtakBekleme
+	return p.combo.yapti && !p.Moving && now.Sub(p.combo.bas).Seconds() < w.data.Genel.Dovus.OrtakBekleme+w.data.Genel.Yay.DurmaSuresi
+}
+
+// okBekle: Okçu'nun yürürken bastığı ok (Yavuz 25.12.2026: adımı bitirmeden basınca "koşarken kullanılamaz" deyip ok
+// kayboluyordu). Reddedilmez; oyuncu durunca kendiliğinden atılır.
+type okBekle struct {
+	req      *pb.UseSkillRequest
+	ilk, son time.Time // ilk ve son basış
+	uyarildi bool
+}
+
+const (
+	okBekleSure = time.Second            // son basıştan bu kadar sonra ok unutulur
+	okUyariSure = 600 * time.Millisecond // bu kadar süredir basıp hâlâ yürüyene durması gerektiği söylenir
+)
+
+// okBeklet: ok şu an atılamıyor (bowOnTheRun), sıraya konur. Uyarı bir yürüyüşte bir kez çıkar.
+func (w *World) okBeklet(p *Player, sk *gamedata.Skill, req *pb.UseSkillRequest, now time.Time) {
+	b := &p.okBekle
+	if b.req == nil {
+		b.ilk, b.uyarildi = now, false
+	}
+	b.req, b.son = req, now
+	if p.Moving && !b.uyarildi && now.Sub(b.ilk) > okUyariSure {
+		b.uyarildi = true
+		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, sk.Ad+" için dur: Okçu yürürken ok atamaz")
+	}
+}
+
+// okBekleyen: her tick ve her durma paketinde; Okçu durduysa bekleyen oku atar.
+func (w *World) okBekleyen(p *Player, now time.Time) {
+	b := &p.okBekle
+	if b.req == nil {
+		return
+	}
+	if p.Dead || now.Sub(b.son) > okBekleSure {
+		b.req = nil
+		return
+	}
+	if p.Moving || w.bowOnTheRun(p, now) || now.Before(p.gcdUntil) {
+		return
+	}
+	req := b.req
+	b.req = nil
+	w.handleUseSkill(p, req)
 }
 
 // comboKisalt: sürekli basılan ana skill'i olmayan (Hançer Çevik) combo'dan kilit kısalmasıyla kazanç görmez, skill'leri

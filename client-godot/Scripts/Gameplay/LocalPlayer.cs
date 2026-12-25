@@ -35,6 +35,8 @@ public partial class LocalPlayer : Node3D
     float _speed = 5f;
     float _sendTimer;
     bool _wasMoving;
+    /// Son karede yer değiştirdi mi (sunucuya da böyle bildirildi).
+    public bool Yuruyor => _wasMoving;
     Vector2 _min, _max;
 
     GameClient Client => NetworkManager.Instance.Client;

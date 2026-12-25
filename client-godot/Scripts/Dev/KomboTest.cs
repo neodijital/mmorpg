@@ -1,11 +1,15 @@
 // Combo denemesi (DevAutomation): --headless -- --oto-test --kombo --isim=Yavuz --sinif=1 (yerel sunucuyla, ~40 sn)
 //   GM Savaşçı hedefsiz skill'leri art arda basar (her karede, seri basan oyuncu gibi). Önce yalnız tuşla: iki skill arası
 //   animasyon kilidinden (1 sn) kısa olmamalı. Sonra her skill'den sonra joystick'e kısa dokunuşla (0,1 sn): ~0,3 sn'ye inmeli.
+//   --sinif=2: Okçu (OkcuKombo). Tavşana gider; her okta tuşa BİR kez basar. Adım bitmeden, bitince ve kilidin sonunda basılan
+//   ok kaybolmamalı, uyarı çıkmamalı. Tavşan ölmesin diye sunucuyu canı yüksek tavşanlı bir veri kopyasıyla aç (data_dir).
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
+using Mmo.Net;
 using Mmo.Net.Proto;
 
 public partial class DevAutomation
@@ -15,6 +19,7 @@ public partial class DevAutomation
         var client = NetworkManager.Instance.Client;
         var ben = LocalPlayer.Instance;
         var pc = PlayerCombat.Instance;
+        if (ben.View?.Class == CharacterClass.ClassRogue) { await OkcuKombo(client, ben, pc); return; }
         var sira = new[] { "savas_narasi", "yarma", "kalkan_durusu", "demir_irade" };
         int hata = 0, kombo = 0;
         var anlar = new List<double>();
@@ -45,6 +50,70 @@ public partial class DevAutomation
         }
         client.OnSkillUsed -= Oldu;
         GD.Print(hata == 0 ? "[OTO-TEST] BAŞARILI" : "[OTO-TEST] HATA: combo");
+        GetTree().Quit(hata == 0 ? 0 : 1);
+    }
+
+    async Task OkcuKombo(GameClient client, LocalPlayer ben, PlayerCombat pc)
+    {
+        client.SendChat(ChatChannel.ChatLocal, "/temizle");
+        await Wait(1.0);
+        client.SendChat(ChatChannel.ChatLocal, "/ver egitim_yayi");
+        int yay = -1;
+        for (int i = 0; i < 50 && yay < 0; i++)
+        {
+            await Wait(0.1);
+            foreach (var it in client.Inventory.Items) if (it.ItemId == "egitim_yayi") yay = it.Slot;
+        }
+        client.Equip(yay);
+        for (int i = 0; i < 300 && (!WorldBuilder.TumuKuruldu || WorldBuilder.YuklemeEkraniAcik); i++) await Wait(0.2);
+        OtoYuruyus.Instance.CanavaraGit("cayir_tavsani", 0, "deneme");
+        for (int i = 0; i < 1200 && OtoYuruyus.Instance.Aktif; i++) await Wait(0.1);
+        pc.Select(pc.Target ?? Nearest(EntityKind.Monster, null) ?? throw new Exception("yaratık bulunamadı"));
+        await Wait(1.5);
+        var ok = GameDB.Skill("tekli_ok");
+        int uyari = 0, hata = 0, kombo = 0;
+        double son = 0;
+        void Oldu(SkillUsed s) { if (s.Combo) kombo++; else if (s.SkillId == ok.Id) son = CharacterView.Saat; }
+        void Uyari(ErrorResponse e) { uyari++; GD.Print("[OTO-TEST] sunucu: " + e.Message); }
+        client.OnSkillUsed += Oldu;
+        client.OnServerError += Uyari;
+        // Skill'den sonra (sn): adımın başı, sonu, tuşa basış, iki ok arasında beklenen en uzun süre.
+        foreach (var (ad, bas, bit, tus, enCok) in new[]
+        {
+            ("adım bitince basış", 0.15, 0.30, 0.34, 0.55),
+            ("adım bitmeden basış", 0.15, 0.45, 0.38, 0.65),
+            ("adım kilidin sonunda", 0.75, 0.95, 1.02, 1.2),
+            ("kilit bitince yürürken basış", 0.80, 1.20, 1.10, 1.75),
+        })
+        {
+            await Wait(1.5);
+            var ara = new List<double>();
+            uyari = kombo = 0;
+            son = 0;
+            pc.UseSkill(ok);
+            for (int i = 0; i < 60 && son == 0; i++) await Wait(0.02);
+            for (int n = 0; n < 5; n++)
+            {
+                double t0 = son;
+                bool basildi = false;
+                while (son == t0 && CharacterView.Saat < t0 + 2.5)
+                {
+                    double g = CharacterView.Saat - t0;
+                    ben.MoveInput = g > bas && g < bit ? new Vector2(n % 2 == 0 ? 1 : -1, 0) : Vector2.Zero;
+                    if (!basildi && g > tus) { basildi = true; pc.UseSkill(ok); }
+                    await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                }
+                ben.MoveInput = Vector2.Zero;
+                if (son == t0) { ara.Add(-1); pc.UseSkill(ok); await Wait(0.3); }
+                else ara.Add(son - t0);
+            }
+            bool iyi = uyari == 0 && ara.All(a => a > 0 && a < enCok);
+            if (!iyi) hata++;
+            GD.Print($"[OTO-TEST] {(iyi ? "tamam" : "HATA")}: Okçu, {ad}: aralar {string.Join(" ", ara.Select(a => a < 0 ? "KAYIP" : a.ToString("0.00")))} sn, {kombo} combo, {uyari} uyarı");
+        }
+        client.OnSkillUsed -= Oldu;
+        client.OnServerError -= Uyari;
+        GD.Print(hata == 0 ? "[OTO-TEST] BAŞARILI" : "[OTO-TEST] HATA: Okçu combo'su");
         GetTree().Quit(hata == 0 ? 0 : 1);
     }
 }
