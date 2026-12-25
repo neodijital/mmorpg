@@ -424,6 +424,11 @@ func (w *World) zindanKazan(z *zindanRun, now time.Time) {
 		if fast {
 			items = append(items, c.FastItems...)
 		}
+		for _, it := range w.zindanGanimet(e.p) {
+			items = append(items, gamedata.ItemCount{Item: it.Kod, Count: 1})
+			w.announceItem(fmt.Sprintf("%s, %s'de özel eşya buldu: %s!", e.p.Name, c.Ad, it.Ad), it.Kod)
+			w.log.Info("zindan eşyası", "oyuncu", e.p.Name, "esya", it.Kod)
+		}
 		w.giveOrDeliver(e.p, items, c.Ad+" ödülü")
 		w.saveAsync(e.p) // hak ile ödül birlikte yazılsın
 	}
@@ -435,6 +440,37 @@ func (w *World) zindanKazan(z *zindanRun, now time.Time) {
 	w.zindanSoyle(z, fmt.Sprintf("%d sn sonra geldiğin yere döneceksin; sandıkları topla.", c.ToplanmaSn))
 	ev.endAt = now.Add(time.Duration(c.ToplanmaSn) * time.Second)
 	ev.dirty = true
+}
+
+// zindanGanimet: ödüllü bitirişte çıkan zindana özel eşyalar (çoğu zaman hiç). Silah oyuncunun sınıfından ve elindeki
+// silahın türünden (yaylı Çevik'e yay) seçilir.
+func (w *World) zindanGanimet(p *Player) []*gamedata.Item {
+	g := &w.data.Zindan.Ganimet
+	k := g.Kademe(p.Level)
+	if k == nil {
+		return nil
+	}
+	var out []*gamedata.Item
+	if w.rng.Float64()*100 < g.SilahSans {
+		yay := w.activeWeapon(p).IsBow()
+		for _, kod := range k.Silahlar {
+			if it := w.data.Items[kod]; it.AllowedFor(p.Class) && (p.Class != pb.CharacterClass_CLASS_ROGUE || it.IsBow() == yay) {
+				out = append(out, it)
+				break
+			}
+		}
+	}
+	if w.rng.Float64()*100 < g.TakiSans {
+		out = append(out, w.data.Items[k.Takilar[w.rng.IntN(len(k.Takilar))]])
+	}
+	return out
+}
+
+func zindanAdi(d *gamedata.Data) string {
+	if d.Zindan == nil {
+		return "Zindan"
+	}
+	return d.Zindan.Ad
 }
 
 // zindanBitir: kalan herkesi geri gönderir ve zindanı kapatır.
@@ -597,7 +633,8 @@ func (w *World) dungeonDefMsg() *pb.DungeonDef {
 	}
 	d := &pb.DungeonDef{MapId: c.Map.ID, Name: c.Ad, Description: strings.TrimSpace(c.Aciklama), MinLevel: c.MinSeviye,
 		MaxPlayers: int32(c.EnFazlaKisi), Minutes: int32(c.SureDk), FastMinutes: int32(c.HizliDk),
-		DailyRewards: int32(c.GunlukOdul), RewardItems: odul(c.Items), FastRewardItems: odul(c.FastItems), BossName: c.BossDef.Ad}
+		DailyRewards: int32(c.GunlukOdul), RewardItems: odul(c.Items), FastRewardItems: odul(c.FastItems), BossName: c.BossDef.Ad,
+		WeaponChance: float32(c.Ganimet.SilahSans), AccessoryChance: float32(c.Ganimet.TakiSans)}
 	for _, o := range c.Odalar {
 		d.Rooms = append(d.Rooms, alan(o.Ad, o.Alan))
 	}

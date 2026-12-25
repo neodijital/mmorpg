@@ -337,7 +337,7 @@ func (w *World) gameDataMsg(p *Player) *pb.Envelope {
 			FireResist: it.AlevDirenci, IceResist: it.BuzDirenci, LightningResist: it.YildirimDirenci,
 			SwordDefense: it.KilicSavunmasi, DaggerDefense: it.HancerSavunmasi,
 			ReqStat: it.Req.Stat, ReqValue: it.Req.Value, WeaponKind: it.SilahTuru, Grade: itemGrade(d, it),
-			Bound: it.Bagli, Costume: costumeDef(d, it),
+			Bound: it.Bagli, Costume: costumeDef(d, it), BonusTexts: it.Ozel.Yazilar(zindanAdi(d)),
 		})
 		if d.Upgradable(it) {
 			if t := d.TierOf(it); t != nil {

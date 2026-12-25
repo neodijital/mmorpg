@@ -362,7 +362,7 @@ func (w *World) skillHit(p *Player, sk *gamedata.Skill, f foe, now time.Time) {
 				}
 			}
 		}
-		amount = w.pvpSpellScale(p, sk, f, w.pvpScale(f, amount))
+		amount = p.ozelHasar(f, w.pvpSpellScale(p, sk, f, w.pvpScale(f, amount)))
 		w.emitCombatEv(&pb.CombatEvent{AttackerId: p.ID, TargetId: t.ID, SkillId: sk.Kod, Amount: amount, Kind: kind,
 			Resisted: kind != pb.CombatKind_MISS && resistShown(w.data, def.Res.of(sk.Element))}, t.X, t.Z)
 		landed = kind != pb.CombatKind_MISS
@@ -503,7 +503,7 @@ func (w *World) healSkill(p *Player, sk *gamedata.Skill, targetID uint32, rng fl
 
 func (w *World) healPlayer(from, t *Player, amount int32, skill string) {
 	now := time.Now()
-	k := w.pvpHealMul(t, now) * t.fx.mul(gamedata.FxHealTaken, now)
+	k := w.pvpHealMul(t, now) * t.fx.mul(gamedata.FxHealTaken, now) * w.ozelSifa(from, t)
 	if from == t {
 		k *= w.pvpSelfHealMul(t) // PvP haritasında kendine şifa daha zayıf
 	}

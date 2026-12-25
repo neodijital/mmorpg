@@ -20,6 +20,8 @@ type derived struct {
 	// HealPower: şifa gücü = silah (eşya) saldırısı + Zekâ × genel.yaml → sifa.zeka_carpani. Şifa, Toplu Şifa,
 	// Kutsal Alan ve Işık Kalkanı bununla hesaplanır (Güç topuzlu Atak Sağlıkçısında da Zekâ'yla; kurgu 4.1).
 	HealPower int32
+	// Ozel: giyili zindan eşyalarının özel bonusları (ozel_bonus.go).
+	Ozel gamedata.OzelBonus
 }
 
 // resists: takılardan gelen dirençler ve savunmalar (kurgu 3.4).
@@ -88,6 +90,9 @@ func computeDerived(d *gamedata.Data, class pb.CharacterClass, level int32, allo
 				}
 			}
 			worn = append(worn, it.Kod)
+			if kirik := inv.EquipWear[slot] >= gamedata.MaxWear && d.Genel.Tamir.Acik; !kirik || it.IsAccessory() {
+				r.Ozel = r.Ozel.Add(it.Ozel)
+			}
 			if it.IsAccessory() {
 				// Takı: birleştirme artısı (birlestirme.yaml) stat, saldırı, zırh ve dirençleri büyütür.
 				a := d.AccessoryPlus(it, inv.EquipPlus[slot])

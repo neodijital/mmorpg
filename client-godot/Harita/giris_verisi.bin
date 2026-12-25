@@ -1037,7 +1037,66 @@ kask_warie�cark��
 
 �
 warie_zirhi_7Warie Zırhı (7 gün)kostum(����Gövdeyi, kolları ve ayakları kaplar, gerçek zırhının üstüne giyilir. İlk takışta seçtiğin bonus değişmez; 7 gün sürer. İstediğin an çıkarıp çantana koyabilirsin.�#b98cff�
-zirh_warie�cark��� (�
+zirh_warie�cark��� (
+�
+mahzen_kiliciCrypt Bladesilah (28)H`x�2����hSadece Unutulmuş Mahzen'in ödülünden çıkar. Kralın muhafızları ölünce de nöbeti bırakmadı.�#3fe0b0��orta�kilic_mahzen�zindan�guc�A�JCan Çalma +%3: yaratığa verdiğin hasarın bu kadarı can olarak döner�HMezar Avcısı +%8: Unutulmuş Mahzen yaratıklarına daha çok vurursun
+�
+mahzen_hanceri
+Crypt Fangsilah (28&P`x�2����zSadece Unutulmuş Mahzen'in ödülünden çıkar. Mezar soyguncularından birinin elinde kalmış. Sahibi hâlâ içeride.�#3fe0b0��orta�hancer_mahzen�zindan�cev�A�DSon Darbe +%10: canı %35 altına inen yaratığa daha çok vurursun�HMezar Avcısı +%8: Unutulmuş Mahzen yaratıklarına daha çok vurursun
+�
+mahzen_yayi	Crypt Bowsilah (28*P`x�2����bSadece Unutulmuş Mahzen'in ödülünden çıkar. Kirişi, lahitten sarkan bir ipten bükülmüş.�#3fe0b0��orta�
+yay_mahzen�zindan�cev�A�yay�Dİlk Ok +%10: canı %65 üstünde olan yaratığa daha çok vurursun�HMezar Avcısı +%8: Unutulmuş Mahzen yaratıklarına daha çok vurursun
+�
+mahzen_asasiCrypt Staffsilah (28)X`x�2����kSadece Unutulmuş Mahzen'in ödülünden çıkar. Mahzen Cadıları ışığını kısmayı öğrenememiş.�#3fe0b0��orta�
+asa_mahzen�zindan�zeka�A�JRuh Emme +%4: öldürdüğün her yaratık mananın bu kadarını doldurur�HMezar Avcısı +%8: Unutulmuş Mahzen yaratıklarına daha çok vurursun
+�
+mahzen_topuzuCrypt Sceptersilah (28&X`x�2����TSadece Unutulmuş Mahzen'in ödülünden çıkar. Kralı son kez kutsayan rahibindi.�#3fe0b0��orta�topuz_mahzen�zindan�zeka�A�BŞifa Bereketi +%8: verdiğin iyileştirme artar (PvP'de işlemez)�HMezar Avcısı +%8: Unutulmuş Mahzen yaratıklarına daha çok vurursun
+�
+mezar_kilici
+Tomb Bladesilah (#28^H
+`x����R��hSadece Unutulmuş Mahzen'in ödülünden çıkar. Kralın muhafızları ölünce de nöbeti bırakmadı.�#3fe0b0��orta�kilic_mahzen�zindan�guc���JCan Çalma +%3: yaratığa verdiğin hasarın bu kadarı can olarak döner�HMezar Avcısı +%8: Unutulmuş Mahzen yaratıklarına daha çok vurursun
+�
+mezar_hanceri	Tomb Fangsilah (#28VP
+`x����R��zSadece Unutulmuş Mahzen'in ödülünden çıkar. Mezar soyguncularından birinin elinde kalmış. Sahibi hâlâ içeride.�#3fe0b0��orta�hancer_mahzen�zindan�cev���DSon Darbe +%10: canı %35 altına inen yaratığa daha çok vurursun�HMezar Avcısı +%8: Unutulmuş Mahzen yaratıklarına daha çok vurursun
+�
+
+mezar_yayiTomb Bowsilah (#28_P
+`x����R��bSadece Unutulmuş Mahzen'in ödülünden çıkar. Kirişi, lahitten sarkan bir ipten bükülmüş.�#3fe0b0��orta�
+yay_mahzen�zindan�cev���yay�Dİlk Ok +%10: canı %65 üstünde olan yaratığa daha çok vurursun�HMezar Avcısı +%8: Unutulmuş Mahzen yaratıklarına daha çok vurursun
+�
+mezar_asasi
+Tomb Staffsilah (#28^X
+`x����R��kSadece Unutulmuş Mahzen'in ödülünden çıkar. Mahzen Cadıları ışığını kısmayı öğrenememiş.�#3fe0b0��orta�
+asa_mahzen�zindan�zeka���JRuh Emme +%4: öldürdüğün her yaratık mananın bu kadarını doldurur�HMezar Avcısı +%8: Unutulmuş Mahzen yaratıklarına daha çok vurursun
+�
+mezar_topuzuTomb Sceptersilah (#28VX
+`x����R��TSadece Unutulmuş Mahzen'in ödülünden çıkar. Kralı son kez kutsayan rahibindi.�#3fe0b0��orta�topuz_mahzen�zindan�zeka���BŞifa Bereketi +%8: verdiğin iyileştirme artar (PvP'de işlemez)�HMezar Avcısı +%8: Unutulmuş Mahzen yaratıklarına daha çok vurursun
+�
+mezar_krali_kiliciGravelord Bladesilah (728�H`x�������hSadece Unutulmuş Mahzen'in ödülünden çıkar. Kralın muhafızları ölünce de nöbeti bırakmadı.�#3fe0b0��yuksek�kilic_mahzen�zindan�guc���JCan Çalma +%3: yaratığa verdiğin hasarın bu kadarı can olarak döner�HMezar Avcısı +%8: Unutulmuş Mahzen yaratıklarına daha çok vurursun
+�
+mezar_krali_hanceriGravelord Fangsilah (728�P`x�������zSadece Unutulmuş Mahzen'in ödülünden çıkar. Mezar soyguncularından birinin elinde kalmış. Sahibi hâlâ içeride.�#3fe0b0��yuksek�hancer_mahzen�zindan�cev���DSon Darbe +%10: canı %35 altına inen yaratığa daha çok vurursun�HMezar Avcısı +%8: Unutulmuş Mahzen yaratıklarına daha çok vurursun
+�
+mezar_krali_yayiGravelord Bowsilah (728�P`x�������bSadece Unutulmuş Mahzen'in ödülünden çıkar. Kirişi, lahitten sarkan bir ipten bükülmüş.�#3fe0b0��yuksek�
+yay_mahzen�zindan�cev���yay�Dİlk Ok +%10: canı %65 üstünde olan yaratığa daha çok vurursun�HMezar Avcısı +%8: Unutulmuş Mahzen yaratıklarına daha çok vurursun
+�
+mezar_krali_asasiGravelord Staffsilah (728�X`x�������kSadece Unutulmuş Mahzen'in ödülünden çıkar. Mahzen Cadıları ışığını kısmayı öğrenememiş.�#3fe0b0��yuksek�
+asa_mahzen�zindan�zeka���JRuh Emme +%4: öldürdüğün her yaratık mananın bu kadarını doldurur�HMezar Avcısı +%8: Unutulmuş Mahzen yaratıklarına daha çok vurursun
+�
+mezar_krali_topuzuGravelord Sceptersilah (728�X`x�������TSadece Unutulmuş Mahzen'in ödülünden çıkar. Kralı son kez kutsayan rahibindi.�#3fe0b0��yuksek�topuz_mahzen�zindan�zeka���BŞifa Bereketi +%8: verdiğin iyileştirme artar (PvP'de işlemez)�HMezar Avcısı +%8: Unutulmuş Mahzen yaratıklarına daha çok vurursun
+�
+mahzen_yuzuguMahzen Yüzüğüyuzuk (8`x�+��
+��WSadece Unutulmuş Mahzen'in ödülünden çıkar. Parmağında ısınmayan tek yüzük.�#3fe0b0��zindan��KCan Emme +%2: öldürdüğün her yaratık canının bu kadarını doldurur
+�
+mahzen_kolyesiMahzen Kolyesikolye (HPXx�+��
+��aSadece Unutulmuş Mahzen'in ödülünden çıkar. Kralın hazinesinden eksik olan parça buymuş.�#3fe0b0��zindan��OMezar Koruması %5: Unutulmuş Mahzen yaratıklarından daha az hasar alırsın
+�
+mezar_yuzuguMezar Yüzüğüyuzuk (#8`x����:��WSadece Unutulmuş Mahzen'in ödülünden çıkar. Parmağında ısınmayan tek yüzük.�#3fe0b0��zindan��KCan Emme +%2: öldürdüğün her yaratık canının bu kadarını doldurur
+�
+mezar_kolyesiMezar Kolyesikolye (#HPXx����:��aSadece Unutulmuş Mahzen'in ödülünden çıkar. Kralın hazinesinden eksik olan parça buymuş.�#3fe0b0��zindan�!�OMezar Koruması %5: Unutulmuş Mahzen yaratıklarından daha az hasar alırsın
+�
+mezar_krali_yuzuguMezar Kralı Yüzüğüyuzuk (78`x�������WSadece Unutulmuş Mahzen'in ödülünden çıkar. Parmağında ısınmayan tek yüzük.�#3fe0b0��zindan��KCan Emme +%2: öldürdüğün her yaratık canının bu kadarını doldurur
+�
+mezar_krali_kolyesiMezar Kralı Kolyesikolye (7HPXx�������aSadece Unutulmuş Mahzen'in ödülünden çıkar. Kralın hazinesinden eksik olan parça buymuş.�#3fe0b0��zindan�2�OMezar Koruması %5: Unutulmuş Mahzen yaratıklarından daha az hasar alırsın�
 guclu_darbeGüçlü Darbe (0d=   @BhasarJtekZ�Savaşçı'nın sürekli basılan ana vuruşu: saldırı × 0,45 (oyunculara × 0,58); hedefin aldığı iyileştirme 6 sn %30 azalır.jdusmanrhasarzlorc/broadsword��ff�>��z?�guclu_darbe�  HA�
 yarmaYarma (0�>=   @BhasarJkendi_cevresiU  @@Z5Çevrendeki 3 m içindeki bütün düşmanlara vurur.jdusmanrhasarzlorc/crossed-swords�����?�yarma�
 kahraman_vurusuKahraman Vuruşu 
@@ -2005,63 +2064,63 @@ kam_yuzugukam_gerdanligi	kam_asasikam_cubbesikam_sapkasikam_eldivenik
  �wF ��Cb
  4xF  �Ch
 p���
-/
-
-ptolemaios
-Ptolemaios	Haritacı"
-ptolemaios
+!
+tellalCassiusTellal"tellal
+2
+silvanusSilvanusOrmanın tüccarı"silvanus
+5
+charonCharonBataklığın kayıkçısı"charon
+G
+haydut_reisiHaydut ReisiBirinci parçanın bekçisi"haydut_reisi
 R
 ork_savas_beyiOrk Savaş BeyiDördüncü parçanın bekçisi"ork_savas_beyi
+
+
+anlatici
+-
+vulcanusVulcanusEski ocakçı"vulcanus
+H
+goblin_kraliGoblin Kralıİkinci parçanın bekçisi"goblin_krali
 @
 	kor_lordu	Kor LorduAltıncı parçanın bekçisi"	kor_lordu
+6
+aurelianAurelianElvoras'ın imparatoru"aurelian
+9
+
+kul_ejderiKül EjderiDağın altındaki"
+kul_ejderi
 '
 demirci
 HephaistosDemirci"demirci
 (
 	hazinedarMidas	Hazinedar"	hazinedar
-%
-bankaciCrassusBankacı"bankaci
 !
-tellalCassiusTellal"tellal
-2
-silvanusSilvanusOrmanın tüccarı"silvanus
--
-vulcanusVulcanusEski ocakçı"vulcanus
-H
-goblin_kraliGoblin Kralıİkinci parçanın bekçisi"goblin_krali
+tuccarHermesTüccar"tuccar
 F
 
 sis_cadisiSis CadısıÜçüncü parçanın bekçisi"
 sis_cadisi
+3
+sylvaraSylvaraElflerin kraliçesi"
+sis_cadisi
+ 
+kahyaTheodoraKâhya"kahya
+%
+bankaciCrassusBankacı"bankaci
 *
 
 pvp_tuccarAres
 Eski asker"
 pvp_tuccar
-5
-charonCharonBataklığın kayıkçısı"charon
-3
-sylvaraSylvaraElflerin kraliçesi"
-sis_cadisi
-G
-kor_bekcisiKor BekçisiSekizinci parçanın bekçisi"kor_bekcisi
-9
+/
 
-kul_ejderiKül EjderiDağın altındaki"
-kul_ejderi
- 
-kahyaTheodoraKâhya"kahya
-G
-haydut_reisiHaydut ReisiBirinci parçanın bekçisi"haydut_reisi
+ptolemaios
+Ptolemaios	Haritacı"
+ptolemaios
 V
 lanetli_ustabasiLanetli UstabaşıBeşinci parçanın bekçisi"lanetli_ustabasi
-6
-aurelianAurelianElvoras'ın imparatoru"aurelian
-
-
-anlatici
-!
-tuccarHermesTüccar"tuccarZ
+G
+kor_bekcisiKor BekçisiSekizinci parçanın bekçisi"kor_bekcisiZ
 ejderQYüz yıl önce Kül Ejderi göğü kararttı. Elvoras üç yaz güneş görmedi.�
 muhur�İnsanların imparatoru Aurelian ile elflerin kraliçesi Sylvara, o güne dek kimsenin yapmadığını yaptı: yan yana savaştı. Ejder'i dağın altına, Güneş Mührü'nün ardına kapattılar.�
 taht�Sonra bir gece Aurelian tahtından kalktı ve gitti. Elfler "kaçtı" dedi. Halkın buna hiç inanmadı. Taht yüz yıldır boş.�
@@ -2352,16 +2411,12 @@ ptolemaios�Kiklop'un gözü bütün kanyonu görür. Ondan haritamın eksik k�
 
 kul_ejderifBu kez uyurum, {ad}. Yüz yıl nedir ki? Sen yaşlanırsın. Biri fısıltımı duyar. Hep biri duyar.I
 kahya@Biri duyarsa biri de lamba yakar. Yemeğin sıcak {ad}. Eve gel. *cayirlar_haydut_reisi*orman_goblin_krali*bataklik_sis_cadisi*kanyon_ork_savas_beyi*kul_etekler_lanetli_ustabasi*kul_karacam_kor_lordu*kul_iblis_lav_devi*kul_zirve_kor_bekcisi2�YAurelia adını imparator Aurelian'dan alır. Kapısı yüz yıldır iki halka da açık.YKâhya Theodora her gece imparatorun evinin lambasını yakar. Büyükannesi de yakardı.bHaydutların altını gece bile sıcak duruyor. Hazinedar Midas onları ayrı sandıkta saklıyor.2�XElfler bu ormanda her ağaca bir ad verirdi. En yaşlısı hâlâ kraliçesini bekliyor.NGoblin Kralı'nın önceki adı Fıstık'tı. Bunu yüzüne söyleyen olmadı.IDemir Aygır'ın nal sesi duyulursa tellal bütün Elvoras'a haber verir.2�HSis konuşursa cevap verme. Charon'un bedava verdiği tek öğüt budur.UBataklık eskiden bir göldü. İnsanlarla elfler barışı onun kıyısında yaptı.LTroller sen vurmadan vurmaz. Bataklığın en terbiyeli halkı sayılırlar.2�dTaş Devler'i Aurelian'ın ustaları oydu. Emirleri hâlâ geçerli: vurulmadıkça kıpırdamazlar.hPtolemaios kanyonun haritasını on yıldır bitiremiyor. Orklar çadırlarını her sabah kaydırıyor.MOrkların sancağındaki kırık güneş, gerçek bir parçadan kopya edildi.2�MKül Dağları dört kuşaktır: Etekler, Kara Cam, İblis Kapısı ve Zirve.ODağdaki fısıltı sana duymak istediğini söyler. Hiçbiri doğru değildir.YGüneş Mührü bu dağın ocağında döküldü. Ustası Daidalos bir daha eve dönmedi.GKül Ejderi haftada iki kez başını kaldırır. O gün yalnız gelme.2�[İnsanlar ve elfler burada yüz yıldır aynı soru için dövüşüyor: Mührü kim bozdu?dAres gençliğinde bu ovada savaştı. Sağ kaldığını söyler, haklı çıktığını söylemez.2WSAurelian'ın askerleri burada yetişti. Meydan şimdi cesareti olan herkese açık.2QMÜç bayrak, iki halk, kırk beş dakika. Sınır her hafta yeniden çizilir.2z	vYıkık Tapınak, Ejder'den önceki bir halkın. Kabile orayı koruduğunu söylüyor, neyden koruduğunu söylemiyor.2O
-KArenada herkesin gücü eşittir. Geriye yalnız elinin çabukluğu kalır.2�WAurelian'ın tahtı yüz yıldır boş. Klanlar pazar akşamları onun için savaşır.OTahtta oturan kale sahibidir, imparator değil. O unvan hâlâ dağda nöbette.:/
-
-ptolemaios!Haritama basma! Ah, basmışsın.:1
-
-ptolemaios#Çadırlar yine yer değiştirmiş.:A
-
-ptolemaios1Kanyonu bitirdim! Sabah çadırlar yine kaymış.:#
-tellalDuyduk duymadık demeyin!:%
-tellal{ad} geçiyor! Yol verin!:B
-tellal6Mührü tamamlayan {ad} geçiyor! Şapkalar çıksın!:.
+KArenada herkesin gücü eşittir. Geriye yalnız elinin çabukluğu kalır.2�WAurelian'ın tahtı yüz yıldır boş. Klanlar pazar akşamları onun için savaşır.OTahtta oturan kale sahibidir, imparator değil. O unvan hâlâ dağda nöbette.:'
+demirciDemir yalan söylemez, {ad}.:0
+demirci%Kılıcını bilemeden dağa çıkma.:?
+demirci2Dedemin dökümü sağlammış. Duydun, değil mi?:<
+bankaci1Kasam sağlamdır. Dağ kadar değil, daha fazla.:/
+bankaci"Dünya kurtulursa faiz konuşuruz.:.
 
 pvp_tuccar Kavga mı arıyorsun? Ovada bol.:I
 
@@ -2370,7 +2425,13 @@ pvp_tuccar9Demek kaçmamışlar. Yüz yıl boşuna mı dövüştük?:D
 pvp_tuccar4Kılıcımı duvara astım. Belki bu hafta indirmem.:%
 charonSis konuşursa cevap verme.:6
 charon,Hâlâ hayattasın. İyi. İksir lazım mı?:K
-charon?Artık kimse beni çağırmıyor sisten. Sessizlik de bir şey.:6
+charon?Artık kimse beni çağırmıyor sisten. Sessizlik de bir şey.:/
+
+ptolemaios!Haritama basma! Ah, basmışsın.:1
+
+ptolemaios#Çadırlar yine yer değiştirmiş.:A
+
+ptolemaios1Kanyonu bitirdim! Sabah çadırlar yine kaymış.:6
 vulcanus*Ateşe yaklaş. Bu benimki, öteki değil.:>
 vulcanus2Bugün dağ az tütüyor. Az, dedim, hiç demedim.:7
 vulcanus)Kırk yıldır ilk kez pencereyi açtım.:&
@@ -2379,18 +2440,16 @@ pvp_tuccar4Kılıcımı duvara astım. Belki bu hafta indirmem.:%
 kahya5Parçayı masama koydum. Geceleri hafifçe parlıyor.:B
 kahya7Sylvara'yı düşünüyorum. Yüz yıl sisin içinde...:?
 kahya4Beşi yan yana durunca birbirine doğru kayıyorlar.:.
-kahya#Lamba hâlâ yanıyor. Hep yanacak.:'
-demirciDemir yalan söylemez, {ad}.:0
-demirci%Kılıcını bilemeden dağa çıkma.:?
-demirci2Dedemin dökümü sağlammış. Duydun, değil mi?:#
+kahya#Lamba hâlâ yanıyor. Hep yanacak.:#
 	hazinedarDokunma. Bakabilirsin.:0
 	hazinedar#Bir kutu daha mı? Kalbim dayanmaz.:E
-	hazinedar6Sıcak altınlar soğudu. Artık onları da seviyorum.:<
-bankaci1Kasam sağlamdır. Dağ kadar değil, daha fazla.:/
-bankaci"Dünya kurtulursa faiz konuşuruz.:2
+	hazinedar6Sıcak altınlar soğudu. Artık onları da seviyorum.:2
 tuccar(Çabuk ol, üç şehirde daha işim var!:/
 tuccar%İksirsiz yola çıkan, yolda kalır.:=
-tuccar1Adını iki pazarda duydum. İndirim yok yine de.:'
+tuccar1Adını iki pazarda duydum. İndirim yok yine de.:#
+tellalDuyduk duymadık demeyin!:%
+tellal{ad} geçiyor! Yol verin!:B
+tellal6Mührü tamamlayan {ad} geçiyor! Şapkalar çıksın!:'
 silvanusYavaş bas. Kökler uyuyor.:2
 silvanus&Bugün iki ağaç adını hatırladı.:M
 silvanus?Kraliçe'nin ağacı çiçek açtı, {ad}. Kışın ortasında.Bm
@@ -2491,7 +2550,7 @@ kul_ejderiwOna bakarken yazıyorum. Büyük. Çok büyük. Adımı biliyor. Ban
 mezar_orumcegi_Ağını lahitlerin arasına kurar. Son yüz yılda bir tek sinek yakaladı, o da kaybolmuştu.B�
 mezar_cadisitÖlüleri rahat bıraksa onlar da herkesi rahat bırakırdı. Bunu ona anlatan herkes şimdi mahzende çalışıyor.Bi
 mezar_sovalyesiVKrala ölene kadar hizmet edeceğine yemin etmişti. Sözleşmeyi dikkatli okumamış.B�
-mezar_kralixTahtından kalkmadı, çünkü boş kalırsa başkası oturur diye korkuyor. Üç yüz yıldır aynı korku, aynı taht.��Unutulmuş MahzenwEski kralların gömüldüğü mahzen uyanıyor. Odaları temizle, süre dolmadan tahtına dönen Mezar Kralı'nı yen. 
+mezar_kralixTahtından kalkmadı, çünkü boş kalırsa başkası oturur diye korkuyor. Üç yüz yıldır aynı korku, aynı taht.��Unutulmuş MahzenwEski kralların gömüldüğü mahzen uyanıyor. Odaları temizle, süre dolmadan tahtına dönen Mezar Kralı'nı yen. 
 (08@J#
 Giriş Salonu  �B  �A%  C-   BJ#
 Kemik Geçidi  �B  @B%  C-  �BJ"
@@ -2559,4 +2618,4 @@ C  mC%  4C-33�@Z
 lahit  �B  mC-��Y@Z
 lahit  C  mC-��Y@Z
 kemik  �B �GC%  4B-fff@Z
-kemik �C �GC%   C-fff@bgumus_kutu x1jbronz_kutu x1rMezar Kralı
+kemik �C �GC%   C-fff@bgumus_kutu x1jbronz_kutu x1rMezar Kralı}   A�  pA
