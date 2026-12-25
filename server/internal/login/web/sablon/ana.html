@@ -31,6 +31,12 @@
   <div class="haritalar">{{range .Veri.Haritalar}}<a href="/dunya#{{.Kod}}"><img src="{{resim .Resim}}" alt="" loading="lazy"><b>{{.Ad}}</b><span>{{.Seviye}}. seviye</span></a>{{end}}</div>
 </section>
 
+{{with .Veri.Zindan}}<section class="sahne"><img class="zemin kral" src="{{resim "zindan_kral"}}" alt="{{.Kral.Ad}} mahzenin meşaleleri arasında" loading="lazy">
+  <div class="kap"><h2>{{.Ad}} seni bekliyor</h2>
+  <p>{{.Aciklama}} Süren {{.SureDk}} dakika, zindana 1-{{.EnFazlaKisi}} kişiyle girilir.</p>
+  <p><a class="dugme cam" href="/zindan">Zindanı ve ödüllerini gör</a></p></div>
+</section>{{end}}
+
 <section class="sahne"><img class="zemin" src="{{resim "taht"}}" alt="Taht Vadisi'nde boş duran taht" loading="lazy">
   <div class="kap"><h2>Taht kimin olacak?</h2>
   <p>Her pazar 22.00'de klanlar Taht Vadisi'nde buluşuyor. Tahtı ve kuleleri 40 dakika boyunca en iyi tutan klan kaleyi alıyor.</p>

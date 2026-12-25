@@ -79,6 +79,7 @@ type sayfa struct {
 	Hata, Tamam      string
 	Bilgi            siteBilgi
 	Yil              int
+	Zindan           bool // menüde zindan var mı
 	V                any
 }
 
@@ -367,6 +368,7 @@ func (w *web) cerez(i *webIstek, deger string, omur int) {
 
 func (w *web) goster(i *webIstek, ad string, kod int, s sayfa) {
 	s.Kul, s.Guvenli, s.Yol, s.Bilgi, s.Yil = i.kul, i.guvenli, i.r.URL.Path, w.bilgi(), time.Now().In(istanbul).Year()
+	s.Zindan = w.veri().Zindan != nil
 	var b bytes.Buffer
 	if err := w.sablon[ad].ExecuteTemplate(&b, "taban", s); err != nil {
 		w.log.Error("sayfa çizilemedi", "sayfa", ad, "hata", err)

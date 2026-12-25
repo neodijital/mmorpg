@@ -15,7 +15,9 @@ KOK = Path(__file__).resolve().parents[2]
 ARAYUZ = KOK / "client-godot" / "Arayuz"
 CIKTI = KOK / "server" / "internal" / "login" / "web" / "resim"
 HARITA = {"agora": "1", "orman": "2", "bataklik": "3", "kanyon": "4", "er_meydani": "5", "kul": "6", "kale": "7",
-          "savas": "8", "jungle": "9", "arena": "10", "taht_vadisi": "11"}
+          "savas": "8", "jungle": "9", "arena": "10", "taht_vadisi": "11", "mahzen": "12"}
+# Eşya ikonları (e_<kod>): zindanın en üst kademesi (sitede kartın resmi odur) ve ödül kutuları.
+IKON = ["mezar_krali_" + x for x in ("kilici", "hanceri", "yayi", "asasi", "topuzu", "yuzugu", "kolyesi")] + ["bronz_kutu", "gumus_kutu", "altin_kutu"]
 
 
 def yaz(im, ad, boy=None, kalite=80):
@@ -63,6 +65,8 @@ for f in (ARAYUZ / "hikaye").glob("*.jpg"):
 Image.open(ARAYUZ / "hikaye" / "ejder.jpg").convert("RGB").resize((1200, 675), Image.LANCZOS).save(CIKTI / "paylasim.jpg", quality=82)
 for f in (ARAYUZ / "yaratiklar").glob("*.jpg"):
     yaz(Image.open(f).convert("RGB"), "y_" + f.stem, 320, 74)
+for ad in IKON:
+    yaz(Image.open(KOK / "client-godot" / "Esya" / "Ikon" / f"{ad}.png").convert("RGBA"), "e_" + ad, 128, 84)
 if len(sys.argv) > 1:
     for f in Path(sys.argv[1]).glob("*_*.png"):
         if f.stem.split("_")[0] in ("insan", "elf"):
