@@ -5,6 +5,7 @@ package login
 // ise HTTP, değilse oyun protokolü (4 baytlık uzunluk + protobuf) sayılır.
 //
 //   GET /surum            → {"kod":3,"ad":"0.3.0","boyut":44395345,"dosya":"/indir/elvoras-0.3.0-3.apk"}
+//   GET /durum            → sunucu güncellemesinin son durumu (scripts/auto-update.ps1 → durum.txt)
 //   GET /indir/<dosya>    → APK dosyası (yarıda kalan indirme devam ettirilebilir)
 //   GET /fark/<dosya>     → APK'nın dökümü: telefon yalnız değişen parçaları indirsin (fark.go)
 //   öbür adresler         → oyunun resmî sitesi (web.go)
@@ -41,6 +42,16 @@ func (s *Server) updateHandler() http.Handler {
 		json.NewEncoder(w).Encode(info)
 	})
 	mux.HandleFunc("/fark/", s.serveFark)
+	mux.HandleFunc("/durum", func(w http.ResponseWriter, r *http.Request) {
+		b, err := os.ReadFile(filepath.Join(s.cfg.Login.UpdateDir, "durum.txt"))
+		if err != nil {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-store")
+		w.Write(b)
+	})
 	site := s.webHandler()
 	mux.Handle("/", site)
 	mux.Handle("/indir", site) // yoksa aşağıdaki /indir/ klasörüne yönlenirdi

@@ -19,6 +19,7 @@ client-unity/Assets/Packages/
 *.apk
 server/guncelleme/*.part
 server/guncelleme/*.hazir
+server/guncelleme/durum.txt
 *.aab
 *.keystore
 .vs/

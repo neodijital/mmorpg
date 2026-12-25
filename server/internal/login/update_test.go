@@ -21,6 +21,7 @@ func TestUpdateOverLoginPort(t *testing.T) {
 	os.WriteFile(filepath.Join(dir, "elvoras-0.2.0-2.apk"), []byte("eski"), 0o644)
 	os.WriteFile(filepath.Join(dir, "elvoras-0.3.0-3.apk"), []byte("yeni-apk"), 0o644)
 	os.WriteFile(filepath.Join(dir, "baska.txt"), []byte("x"), 0o644)
+	os.WriteFile(filepath.Join(dir, "durum.txt"), []byte("abc1234 çalışıyor"), 0o644)
 
 	cfg := config.Default()
 	cfg.Login.UpdateDir = dir
@@ -53,6 +54,14 @@ func TestUpdateOverLoginPort(t *testing.T) {
 	r.Body.Close()
 	if info.Code != 3 || info.Name != "0.3.0" || info.Path != "/indir/elvoras-0.3.0-3.apk" || info.Size != 8 {
 		t.Fatalf("sürüm bilgisi yanlış: %+v", info)
+	}
+	if r, err = cl.Get(base + "/durum"); err != nil {
+		t.Fatal(err)
+	}
+	durum, _ := io.ReadAll(r.Body)
+	r.Body.Close()
+	if string(durum) != "abc1234 çalışıyor" {
+		t.Fatalf("güncelleme durumu yanlış: %q", durum)
 	}
 	r, err = cl.Get(base + info.Path)
 	if err != nil {
