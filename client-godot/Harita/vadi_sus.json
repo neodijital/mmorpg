@@ -1,11 +1,18 @@
 {
-  "_aciklama": "Şehrin çiçekleri ve flama ipleri (Scripts/World/SehirSusleri.cs). Koordinat haritanın kendisi (x doğu, z güney). sinir: [x, z, yarıçap] surların içi, burada '1_sehir' paleti geçerli. cicekli: [x, z] vadi_agac.json'daki bu yeşil ağaç pembe çiçekliye döner. saksi: [x, z, ölçek, yön]. direk: [x, z] ip direği. ip: [i, j, sarkma] direk sırası (0'dan) arası flama ipi. guvercin: [x, z] güvercin sürülerinin konduğu açık yerler (dört sürü, en az beş yer; Kuslar.cs). heykel: [x, z, 0/1] dev at (0 doğuya, 1 batıya bakar); kaidesi yürünmez, yeri değişirse server/data/haritalar.yaml → engeller de değişmeli. Az ve seyrek kalsın (Yavuz, 23.12.2026: \"ara ara serpiştir yeter\"): pembe ağaç en çok 3-4 tane ve birbirinden uzak. Heykel dışında hepsi yalnız görüntü: çarpışma yok, o yüzden NPC'lerin ve yürüme yollarının önüne konmaz.",
+  "_aciklama": "Şehrin çiçekleri ve flama ipleri (Scripts/World/SehirSusleri.cs). Koordinat haritanın kendisi (x doğu, z güney). sinir: [x, z, yarıçap] surların içi, burada '1_sehir' paleti geçerli. cicekli: [x, z] vadi_agac.json'daki bu yeşil ağaç pembe çiçekliye döner. saksi: [x, z, ölçek, yön]. direk: [x, z] ip direği. ip: [i, j, sarkma] direk sırası (0'dan) arası flama ipi. agac: [x, z, tür, ölçek, yön] elle eklenen ağaç. yapi: [model (Doga/Sehir/Yapi), x, z, yön, en m] güney mahallesinin hanı, esya: [model (Doga/Bitki), x, z, yön, en büyük boyu m] hizmet yerlerinin eşyaları (demirhane, Ares'in çadırı, kuyu); yürünmez kutuları server/data/haritalar.yaml → engeller, yeri değişirse orası da değişmeli. guvercin: [x, z] güvercin sürülerinin konduğu açık yerler (dört sürü, en az beş yer; Kuslar.cs). heykel: [x, z, 0/1] dev at (0 doğuya, 1 batıya bakar); kaidesi yürünmez, yeri değişirse server/data/haritalar.yaml → engeller de değişmeli. Az ve seyrek kalsın (Yavuz, 23.12.2026: \"ara ara serpiştir yeter\"): pembe ağaç en çok 3-4 tane ve birbirinden uzak. Heykel dışında hepsi yalnız görüntü: çarpışma yok, o yüzden NPC'lerin ve yürüme yollarının önüne konmaz.",
   "sinir": [542, 452, 98],
   "cicekli": [
     [490.8, 442.8], [503.5, 503.7], [547.2, 405.8], [622, 434.8]
   ],
   "saksi": [
     [545.2, 434.6, 1.0, 0], [556.8, 434.6, 1.0, 120], [516.6, 415.2, 0.9, 0], [523.4, 415.2, 0.9, 70], [612.4, 440.6, 0.9, 12]
+  ],
+  "agac": [[554.6, 504.6, "agac_a", 1.0, 40], [566.4, 493.6, "agac_a", 0.95, 200]],
+  "yapi": [["han", 586.6, 508.4, 270, 11]],
+  "esya": [
+    ["Kit_Demirhane", 534, 511.8, 180, 10.7],
+    ["Kit_BezCadir", 536, 532.5, 90, 5.2], ["Kit_Ates", 541, 536.2, 0, 1.3], ["Kit_Fici", 537.2, 528, 0, 1.05],
+    ["Kit_Kuyu", 560.5, 499, 20, 3.2], ["Kit_TasBank", 556.4, 497, 90, 2.1]
   ],
   "direk": [[537.5, 431.6], [564.5, 431.6], [545.5, 431.8], [556.5, 431.8]],
   "ip": [[0, 2, 0.5], [3, 1, 0.5]],

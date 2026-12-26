@@ -1252,7 +1252,7 @@ dddPA2#
  )�������?2�
 hafifHafif"hafif_parsomen"hafif_parsomen"hafif_parsomen"hafif_parsomen"hafif_parsomen"hafif_parsomen"hafif_parsomen"orta_parsomen"yuce_parsomen"yuce_parsomen2�
 ortaOrta"orta_parsomen"orta_parsomen"orta_parsomen"orta_parsomen"orta_parsomen"orta_parsomen"orta_parsomen"yuksek_parsomen"yuce_parsomen"yuce_parsomen2�
-yuksekYüksek-"yuksek_parsomen"yuksek_parsomen"yuksek_parsomen"yuksek_parsomen"yuksek_parsomen"yuksek_parsomen"yuksek_parsomen"yuce_parsomen"yuce_parsomen"yuce_parsomen:silah:zirh:kask:eldiven:cizmeBkoruma_tilsimiR�Agora "
+yuksekYüksek-"yuksek_parsomen"yuksek_parsomen"yuksek_parsomen"yuksek_parsomen"yuksek_parsomen"yuksek_parsomen"yuksek_parsomen"yuce_parsomen"yuce_parsomen"yuce_parsomen:silah:zirh:kask:eldiven:cizmeBkoruma_tilsimiR�Agora "
   �D  �D(0	:#456b36B#337333J#808085R#bdcfde]  �?b%
 yaban_domuzu
   3D  �C  �A (0b%
@@ -1342,7 +1342,7 @@ dddPA2#
 j
 
  @D  �CGeçitr
-  D  �C}  �B���  �D5  �?R ��C33D `D%�LDR  D33D �D%�LDRL�1D���C_3D%W?�CR�F2DD�C��2D%�'�CRm2D���C�$3D%���CR~0D�-�C�
+  D  �C}  �B���  �D5  �?R ��C33D `D%�LDR  D33D �D%�LDR�LDf&�C3�D% � DRf�D͌D�yD%3�DRf�D͌�Cf�D%�l DRf�D��C�YD%3��CRL�1D���C_3D%W?�CR�F2DD�C��2D%�'�CRm2D���C�$3D%���CR~0D�-�C�
 2D%v�CRG�0D�D�C��1D%�^�CR%�0D<��C��1D%P�CR`�4Dg��C,n6D%�F�CR�U5D��C��5D%z/�CR�5D#��C46D%7��CR��1D��vC�\3D%�cyCR�C2D�uC?�2D%�4{CR�	2D3�uCa"3D%YLzCR�YD�9Df�D%�y:DRD��8D��D%f&;DRܯD�/9D$PD%$�:DZvadi.ada`���1j7
 	tas_kemerKit_TasKemer �2D%  �C- ��C5  B=  �AE   ?j5
 dev_meseKit_DevMese �D%  :D-  4C5   B=  �@E   ?�
@@ -1989,16 +1989,16 @@ C�Cf�C%f�CR ��=�C���B%f�CR�C�Cf�C%f�CR ��=�Cf�C%f�
   D  �CB!
 demirci
 Hephaistos
-  �C  �CB
+f&D ��CB
 kahyaTheodora
   �C  �CB
 tellalCassius
  �	D ��CB
 bankaciCrassus
- �D ��CB
+ �D  �CB
 
 pvp_tuccarAres
- �D  �C���t
+ffD �D���t
 atDoru Atat_muhru%���?*at2#b5651d:IEyerli, hızlı ve sadık bir savaş atı. Yürüme hızının 1,6 katı.��
 ayiKoşucu Kartal	ayi_muhru%  �?*kartal2#8b5a2b:PKartal başlı, iki ayaklı koşucu kuş; eyerli. Yürüme hızının 1,5 katı.��
 periIşık Perisiperi"#9fe8ff*mOmzunun yanında uçan küçük bir peri. Çağrılıyken 14 m içindeki sandıklarını senin yerine toplar.5  `A�   @�H
@@ -2034,63 +2034,63 @@ kam_yuzugukam_gerdanligi	kam_asasikam_cubbesikam_sapkasikam_eldivenik
  �wF ��Cb
  4xF  �Ch
 p���
+*
+
+pvp_tuccarAres
+Eski asker"
+pvp_tuccar
+2
+silvanusSilvanusOrmanın tüccarı"silvanus
+5
+charonCharonBataklığın kayıkçısı"charon
+3
+sylvaraSylvaraElflerin kraliçesi"
+sis_cadisi
+@
+	kor_lordu	Kor LorduAltıncı parçanın bekçisi"	kor_lordu
+H
+goblin_kraliGoblin Kralıİkinci parçanın bekçisi"goblin_krali
+R
+ork_savas_beyiOrk Savaş BeyiDördüncü parçanın bekçisi"ork_savas_beyi
+!
+tellalCassiusTellal"tellal
 -
 vulcanusVulcanusEski ocakçı"vulcanus
 G
 haydut_reisiHaydut ReisiBirinci parçanın bekçisi"haydut_reisi
 V
 lanetli_ustabasiLanetli UstabaşıBeşinci parçanın bekçisi"lanetli_ustabasi
- 
-kahyaTheodoraKâhya"kahya
-%
-bankaciCrassusBankacı"bankaci
-F
-
-sis_cadisiSis CadısıÜçüncü parçanın bekçisi"
-sis_cadisi
 G
 kor_bekcisiKor BekçisiSekizinci parçanın bekçisi"kor_bekcisi
-'
-demirci
-HephaistosDemirci"demirci
-2
-silvanusSilvanusOrmanın tüccarı"silvanus
-5
-charonCharonBataklığın kayıkçısı"charon
-H
-goblin_kraliGoblin Kralıİkinci parçanın bekçisi"goblin_krali
+6
+aurelianAurelianElvoras'ın imparatoru"aurelian
 9
 
 kul_ejderiKül EjderiDağın altındaki"
 kul_ejderi
-(
-	hazinedarMidas	Hazinedar"	hazinedar
+ 
+kahyaTheodoraKâhya"kahya
+'
+demirci
+HephaistosDemirci"demirci
 !
 tuccarHermesTüccar"tuccar
-!
-tellalCassiusTellal"tellal
 /
 
 ptolemaios
 Ptolemaios	Haritacı"
 ptolemaios
-3
-sylvaraSylvaraElflerin kraliçesi"
+F
+
+sis_cadisiSis CadısıÜçüncü parçanın bekçisi"
 sis_cadisi
-R
-ork_savas_beyiOrk Savaş BeyiDördüncü parçanın bekçisi"ork_savas_beyi
-@
-	kor_lordu	Kor LorduAltıncı parçanın bekçisi"	kor_lordu
-6
-aurelianAurelianElvoras'ın imparatoru"aurelian
 
 
 anlatici
-*
-
-pvp_tuccarAres
-Eski asker"
-pvp_tuccarZ
+(
+	hazinedarMidas	Hazinedar"	hazinedar
+%
+bankaciCrassusBankacı"bankaciZ
 ejderQYüz yıl önce Kül Ejderi göğü kararttı. Elvoras üç yaz güneş görmedi.�
 muhur�İnsanların imparatoru Aurelian ile elflerin kraliçesi Sylvara, o güne dek kimsenin yapmadığını yaptı: yan yana savaştı. Ejder'i dağın altına, Güneş Mührü'nün ardına kapattılar.�
 taht�Sonra bir gece Aurelian tahtından kalktı ve gitti. Elfler "kaçtı" dedi. Halkın buna hiç inanmadı. Taht yüz yıldır boş.�
@@ -2107,19 +2107,19 @@ pvp_tuccarZ
 kahya�Al, bu bir Haberci Taşı. Geçit taşından kopmuş bir parça. Nerede olursan ol sesim sana ulaşır. Şimdi şehri tanı, önce demirciye git. *�
 aurelia_demirciDemircinin Örsü�
 demirci�Kılıcını tutuşuna bakılırsa seni Theodora yolladı. Getir, keskinleştirelim. Ama uyarayım: her demir her çekici kaldırmaz.�
-demirci~Güneş Mührü'nü dedem dökmüştü. Şimdi herkes "demek kötü dökmüş" diyor. Dedem ömründe kötü iş çıkarmadı. *�
-aurelia_hazinedarHazinedarın Sandığıc
-	hazinedarVYaklaş, ama bir şeye dokunma. Kutularını bana getir, kilitlerin dilinden anlarım.z
-	hazinedarmSon günlerde tuhaf altınlar geliyor. Gece de sıcak duruyorlar. Altını severim, ama bunlar beni sevmiyor. *�
-aurelia_bankaciGüvenli Kasa�
-bankaci�Crassus Bankası, Elvoras'ın en güvenli kasası. Üç kişilik gelsen de aynı kasa açılır: hesabındaki bütün karakterler ortaktır.o
-bankacidDağ tütüyor diye herkes parasını çekiyor. Akılsızlık. Dünya batarsa parayla ne yapacaklar? *�
+demirci~Güneş Mührü'nü dedem dökmüştü. Şimdi herkes "demek kötü dökmüş" diyor. Dedem ömründe kötü iş çıkarmadı. *�
 aurelia_agoraAgora Meydanı\
 tellalRDuyduk duymadık demeyin! Aurelia'da yeni bir yüz var! Kılıcı ufak, yolu uzun!�
-tellalxAlınma, işim bu. Burası Agora Meydanı. İnsan elfe, elf insana ancak burada mal satar. Bir de burada kavga etmezler. *�
+tellalxAlınma, işim bu. Burası Agora Meydanı. İnsan elfe, elf insana ancak burada mal satar. Bir de burada kavga etmezler. *�
+aurelia_hazinedarHazinedarın Sandığıc
+	hazinedarVYaklaş, ama bir şeye dokunma. Kutularını bana getir, kilitlerin dilinden anlarım.z
+	hazinedarmSon günlerde tuhaf altınlar geliyor. Gece de sıcak duruyorlar. Altını severim, ama bunlar beni sevmiyor. *�
 aurelia_tuccarTüccarın Dükkânıu
 tuccarkHermes'in ayağı çabuktur, haberi de. Al şu keseyi, borç değil yatırım. Ölen müşteri iksir almaz.~
-tuccartYollar haydut dolu. Üstelik haydutların cebi de dolu. Eskiden çorbaya muhtaçtılar, şimdi altınla ödüyorlar. *�
+tuccartYollar haydut dolu. Üstelik haydutların cebi de dolu. Eskiden çorbaya muhtaçtılar, şimdi altınla ödüyorlar. *�
+aurelia_bankaciGüvenli Kasa�
+bankaci�Crassus Bankası, Elvoras'ın en güvenli kasası. Üç kişilik gelsen de aynı kasa açılır: hesabındaki bütün karakterler ortaktır.o
+bankacidDağ tütüyor diye herkes parasını çekiyor. Akılsızlık. Dünya batarsa parayla ne yapacaklar? *�
 aurelia_gecitGeçit TaşıZ
 anlaticiNTaş avucunun altında ısındı. Cebindeki Haberci Taşı aynı anda titredi.�
 kahya�Duyuyor musun? Güzel. Bu taşları Sylvara'nın büyücüleri dikti. İki halkın birlikte yaptığı şeylerden ayakta kalanı.`
@@ -2381,24 +2381,27 @@ ptolemaios�Kiklop'un gözü bütün kanyonu görür. Ondan haritamın eksik k�
 
 kul_ejderifBu kez uyurum, {ad}. Yüz yıl nedir ki? Sen yaşlanırsın. Biri fısıltımı duyar. Hep biri duyar.I
 kahya@Biri duyarsa biri de lamba yakar. Yemeğin sıcak {ad}. Eve gel. *cayirlar_haydut_reisi*orman_goblin_krali*bataklik_sis_cadisi*kanyon_ork_savas_beyi*kul_etekler_lanetli_ustabasi*kul_karacam_kor_lordu*kul_iblis_lav_devi*kul_zirve_kor_bekcisi2�YAurelia adını imparator Aurelian'dan alır. Kapısı yüz yıldır iki halka da açık.YKâhya Theodora her gece imparatorun evinin lambasını yakar. Büyükannesi de yakardı.bHaydutların altını gece bile sıcak duruyor. Hazinedar Midas onları ayrı sandıkta saklıyor.2�XElfler bu ormanda her ağaca bir ad verirdi. En yaşlısı hâlâ kraliçesini bekliyor.NGoblin Kralı'nın önceki adı Fıstık'tı. Bunu yüzüne söyleyen olmadı.IDemir Aygır'ın nal sesi duyulursa tellal bütün Elvoras'a haber verir.2�HSis konuşursa cevap verme. Charon'un bedava verdiği tek öğüt budur.UBataklık eskiden bir göldü. İnsanlarla elfler barışı onun kıyısında yaptı.LTroller sen vurmadan vurmaz. Bataklığın en terbiyeli halkı sayılırlar.2�dTaş Devler'i Aurelian'ın ustaları oydu. Emirleri hâlâ geçerli: vurulmadıkça kıpırdamazlar.hPtolemaios kanyonun haritasını on yıldır bitiremiyor. Orklar çadırlarını her sabah kaydırıyor.MOrkların sancağındaki kırık güneş, gerçek bir parçadan kopya edildi.2�MKül Dağları dört kuşaktır: Etekler, Kara Cam, İblis Kapısı ve Zirve.ODağdaki fısıltı sana duymak istediğini söyler. Hiçbiri doğru değildir.YGüneş Mührü bu dağın ocağında döküldü. Ustası Daidalos bir daha eve dönmedi.GKül Ejderi haftada iki kez başını kaldırır. O gün yalnız gelme.2�[İnsanlar ve elfler burada yüz yıldır aynı soru için dövüşüyor: Mührü kim bozdu?dAres gençliğinde bu ovada savaştı. Sağ kaldığını söyler, haklı çıktığını söylemez.2WSAurelian'ın askerleri burada yetişti. Meydan şimdi cesareti olan herkese açık.2QMÜç bayrak, iki halk, kırk beş dakika. Sınır her hafta yeniden çizilir.2z	vYıkık Tapınak, Ejder'den önceki bir halkın. Kabile orayı koruduğunu söylüyor, neyden koruduğunu söylemiyor.2O
-KArenada herkesin gücü eşittir. Geriye yalnız elinin çabukluğu kalır.2�WAurelian'ın tahtı yüz yıldır boş. Klanlar pazar akşamları onun için savaşır.OTahtta oturan kale sahibidir, imparator değil. O unvan hâlâ dağda nöbette.:%
-charonSis konuşursa cevap verme.:6
-charon,Hâlâ hayattasın. İyi. İksir lazım mı?:K
-charon?Artık kimse beni çağırmıyor sisten. Sessizlik de bir şey.:/
+KArenada herkesin gücü eşittir. Geriye yalnız elinin çabukluğu kalır.2�WAurelian'ın tahtı yüz yıldır boş. Klanlar pazar akşamları onun için savaşır.OTahtta oturan kale sahibidir, imparator değil. O unvan hâlâ dağda nöbette.:'
+demirciDemir yalan söylemez, {ad}.:0
+demirci%Kılıcını bilemeden dağa çıkma.:?
+demirci2Dedemin dökümü sağlammış. Duydun, değil mi?:#
+	hazinedarDokunma. Bakabilirsin.:0
+	hazinedar#Bir kutu daha mı? Kalbim dayanmaz.:E
+	hazinedar6Sıcak altınlar soğudu. Artık onları da seviyorum.:<
+bankaci1Kasam sağlamdır. Dağ kadar değil, daha fazla.:/
+bankaci"Dünya kurtulursa faiz konuşuruz.:.
+
+pvp_tuccar Kavga mı arıyorsun? Ovada bol.:I
+
+pvp_tuccar9Demek kaçmamışlar. Yüz yıl boşuna mı dövüştük?:D
+
+pvp_tuccar4Kılıcımı duvara astım. Belki bu hafta indirmem.:/
 
 ptolemaios!Haritama basma! Ah, basmışsın.:1
 
 ptolemaios#Çadırlar yine yer değiştirmiş.:A
 
-ptolemaios1Kanyonu bitirdim! Sabah çadırlar yine kaymış.:<
-bankaci1Kasam sağlamdır. Dağ kadar değil, daha fazla.:/
-bankaci"Dünya kurtulursa faiz konuşuruz.:2
-tuccar(Çabuk ol, üç şehirde daha işim var!:/
-tuccar%İksirsiz yola çıkan, yolda kalır.:=
-tuccar1Adını iki pazarda duydum. İndirim yok yine de.:'
-silvanusYavaş bas. Kökler uyuyor.:2
-silvanus&Bugün iki ağaç adını hatırladı.:M
-silvanus?Kraliçe'nin ağacı çiçek açtı, {ad}. Kışın ortasında.:6
+ptolemaios1Kanyonu bitirdim! Sabah çadırlar yine kaymış.:6
 vulcanus*Ateşe yaklaş. Bu benimki, öteki değil.:>
 vulcanus2Bugün dağ az tütüyor. Az, dedim, hiç demedim.:7
 vulcanus)Kırk yıldır ilk kez pencereyi açtım.:&
@@ -2407,22 +2410,19 @@ ptolemaios1Kanyonu bitirdim! Sabah çadırlar yine kaymış.:<
 kahya5Parçayı masama koydum. Geceleri hafifçe parlıyor.:B
 kahya7Sylvara'yı düşünüyorum. Yüz yıl sisin içinde...:?
 kahya4Beşi yan yana durunca birbirine doğru kayıyorlar.:.
-kahya#Lamba hâlâ yanıyor. Hep yanacak.:'
-demirciDemir yalan söylemez, {ad}.:0
-demirci%Kılıcını bilemeden dağa çıkma.:?
-demirci2Dedemin dökümü sağlammış. Duydun, değil mi?:#
-	hazinedarDokunma. Bakabilirsin.:0
-	hazinedar#Bir kutu daha mı? Kalbim dayanmaz.:E
-	hazinedar6Sıcak altınlar soğudu. Artık onları da seviyorum.:#
+kahya#Lamba hâlâ yanıyor. Hep yanacak.:2
+tuccar(Çabuk ol, üç şehirde daha işim var!:/
+tuccar%İksirsiz yola çıkan, yolda kalır.:=
+tuccar1Adını iki pazarda duydum. İndirim yok yine de.:#
 tellalDuyduk duymadık demeyin!:%
 tellal{ad} geçiyor! Yol verin!:B
-tellal6Mührü tamamlayan {ad} geçiyor! Şapkalar çıksın!:.
-
-pvp_tuccar Kavga mı arıyorsun? Ovada bol.:I
-
-pvp_tuccar9Demek kaçmamışlar. Yüz yıl boşuna mı dövüştük?:D
-
-pvp_tuccar4Kılıcımı duvara astım. Belki bu hafta indirmem.Bm
+tellal6Mührü tamamlayan {ad} geçiyor! Şapkalar çıksın!:'
+silvanusYavaş bas. Kökler uyuyor.:2
+silvanus&Bugün iki ağaç adını hatırladı.:M
+silvanus?Kraliçe'nin ağacı çiçek açtı, {ad}. Kışın ortasında.:%
+charonSis konuşursa cevap verme.:6
+charon,Hâlâ hayattasın. İyi. İksir lazım mı?:K
+charon?Artık kimse beni çağırmıyor sisten. Sessizlik de bir şey.Bm
 yaban_domuzu]Burnuyla tarla sürer, ama ekmeyi bilmez. Kor ona yalnız öfke verdi, iştahı zaten vardı.B�
 boz_kurtvYalnız gezmez, biri görünüyorsa üçü çalıların arkasındadır. Tellal'ın sesinden korktukları doğrulandı.B}
 dev_orumceknSekiz gözü var, hepsi de sende. Ağında bir postacı çantası, iki şapka ve benim kayıp pusulam bulundu.B�
@@ -2647,13 +2647,9 @@ Gladyatör�q
 hareketŞenlik Var*Bir oyuncunun yanında {n} kez hareket yap"Dostluk**2
 *�
 Şenlikçi�
-selamSelam�
-reveransReverans�
+selamSelam�
 alkisAlkış�
-zaferZafer�
-dansDans�
-zeybekZeybek�
-oturOtur�>
+zaferZafer�>
 yilbasiYılbaşı Şenliği�����4 �񁔮4*08-@����4H���Nöbet Kulesi�Güneş Mührü'nün başını bekleyenlerin kulesi. Tek başına çık, her katta bir lütuf seç, nöbeti tutabildiğin kadar tut. 
 -  �A2L
 keskinKeskin ÇelikVerdiğin hasar %{d} artar."hasar-  �A0Baurelian2T

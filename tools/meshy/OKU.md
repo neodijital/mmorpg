@@ -518,6 +518,12 @@ Kredi harcamaz: eşyayı koddan kurar, Poly Haven (CC0) dokularıyla tek 1024 do
 python kume_model.py <poly haven klasörü> client-godot/Doga/Bitki Kit_OdunYigini
 ```
 
+`Kit_Demirhane` şehrin demirhanesidir (2048 doku, `Kur.blok` ile duvar ve direk).
+
+## Geçidin arka yüzü (`gecit_cift_yuz.py`)
+
+Kredi harcamaz: Meshy portalını ortadan keser, ön yarısını arkaya da koyar. Girdi ve komut betiğin başında.
+
 ## Klan Kale Savaşı'nın kalesi (`kale_savas.py`)
 
 Kredi harcamaz: Poly Haven ve ambientCG taramalarından (CC0) surları, kuleleri, avluyu ve tahtı kurar; `savas_kalesi.glb`,

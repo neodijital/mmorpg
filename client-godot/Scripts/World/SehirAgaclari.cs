@@ -14,11 +14,17 @@ public static class SehirAgaclari
 
     /// liste: [[x, y, z, tür, ölçek, yön derece], ...] (Harita/<ad>_agac.json).
     /// cicekli: [[x, z], ...]; bu noktalara en yakın ağaç (3 m içinde) çiçek açmış olanla değişir.
-    public static void Kur(Node3D parent, string liste, Godot.Collections.Array cicekli = null)
+    /// ek: elle eklenen ağaçlar, [[x, z, tür, ölçek, yön], ...] (Harita/<ad>_sus.json → agac).
+    public static void Kur(Node3D parent, string liste, Godot.Collections.Array cicekli = null, Godot.Collections.Array ek = null)
     {
         if (!FileAccess.FileExists(liste)) return;
         var veri = Json.ParseString(FileAccess.GetFileAsString(liste)).AsGodotArray();
         foreach (var c in cicekli ?? new()) CicekliYap(veri, c.AsGodotArray());
+        foreach (var v in ek ?? new())
+        {
+            var e = v.AsGodotArray();
+            veri.Add(new Godot.Collections.Array { e[0], Terrain.Height((float)e[0].AsDouble(), (float)e[1].AsDouble()) - 0.05f, e[1], e[2], e[3], e[4] });
+        }
         var turler = new Dictionary<string, List<Transform3D>>();
         foreach (var v in veri)
         {
@@ -50,16 +56,19 @@ public static class SehirAgaclari
                 mesh.SurfaceSetMaterial(s, s == mesh.GetSurfaceCount() - 1 ? yaprak : kabuk);
             // Kümeler: görünmeyen ağaç çizilmez. Gölge ayrı ve sade: yaprak kartlarının yarısı, ince dallar yok.
             var sade = GolgeOrgusu(mesh);
+            // Çalı ve servi zaten 74-300 üçgen: onlarda küçük küme çizim çağrısından başka bir şey getirmiyordu.
+            float kume = tur.StartsWith("agac") ? Kume : Kume * 4f;
             var kumeler = new Dictionary<Vector2I, List<Transform3D>>();
             foreach (var t in yerler)
             {
-                var k = new Vector2I(Mathf.FloorToInt(t.Origin.X / Kume), Mathf.FloorToInt(t.Origin.Z / Kume));
+                var k = new Vector2I(Mathf.FloorToInt(t.Origin.X / kume), Mathf.FloorToInt(t.Origin.Z / kume));
                 if (!kumeler.TryGetValue(k, out var l)) kumeler[k] = l = new List<Transform3D>();
                 l.Add(t);
             }
             foreach (var (k, l) in kumeler)
             {
                 parent.AddChild(Coklu($"Sehir_{tur}_{k.X}_{k.Y}", mesh, l, GeometryInstance3D.ShadowCastingSetting.Off));
+                if (tur.StartsWith("cali")) continue;   // diz boyu çalının gölgesi zeminde seçilmiyor
                 parent.AddChild(Coklu($"Sehir_{tur}_{k.X}_{k.Y}_golge", sade, l, GeometryInstance3D.ShadowCastingSetting.ShadowsOnly));
             }
         }

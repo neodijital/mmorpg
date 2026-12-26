@@ -444,12 +444,11 @@ func cityNPCs(d *gamedata.Data) []cityNPC {
 func (w *World) Populate() {
 	for _, n := range cityNPCs(w.data) {
 		w.nextID++
-		e := &Entity{ID: w.nextID, Kind: KindNPC, Name: n.npc.Ad, TypeID: n.typ, X: n.npc.X, Z: n.npc.Z,
+		e := &Entity{ID: w.nextID, Kind: KindNPC, Name: n.npc.Ad, TypeID: n.typ, X: n.npc.X, Z: n.npc.Z, Yaw: n.npc.Yon,
 			HP: 1, MaxHP: 1, Level: 1, cell: -1}
 		w.npcs[e.ID] = e
 		w.grid.Add(e)
 		if n.typ == "tellal" {
-			e.Yaw = 180 // meydana (güneye) bakar
 			w.tellal = e
 		}
 	}

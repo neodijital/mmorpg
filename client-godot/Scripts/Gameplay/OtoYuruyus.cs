@@ -235,6 +235,12 @@ public partial class OtoYuruyus : Node
             Git(Duz(e.GlobalPosition), GameDB.ShopRange - 2f, () => { if (IsInstanceValid(e)) PlayerCombat.Instance?.Select(e); }, npc, donus: true);
             return;
         }
+        // Görüş alanında değil: sunucunun bildirdiği yerine yürü, varınca seç.
+        if (tekrar && GameDB.HizmetYeri(npc) is Vector2 yer)
+        {
+            Git(yer, GameDB.ShopRange - 2f, () => NpcyeGit(npc, bulunamadi, false), npc, donus: true);
+            return;
+        }
         if (tekrar) Git(new Vector2(burasi.City.X, burasi.City.Z), 6f, () => NpcyeGit(npc, bulunamadi, false), npc, donus: true);
         else GameUI.Instance?.Toast(bulunamadi);
     }

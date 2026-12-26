@@ -9,6 +9,7 @@
 //   - şehrin surlarının içi taş döşeme: halka halka meydan, caddeler, sur dibinde çimen (Doga/sehir.gdshader),
 //   - adanın altında bulut denizi (boşluğa bakınca gri gökyüzü değil bulutlar görünsün).
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 public static class Island
@@ -161,6 +162,7 @@ public static class Island
             // Kale parçaları 64 m, anıt ve yapılar tek parça: uzaktakiler çizilmez, gölgeyi yalnız yakındakiler atar.
             mi.VisibilityRangeEnd = small ? 420f : 760f;
             mi.VisibilityRangeEndMargin = 30f;
+            if (small) mi.LodBias = 0.4f;   // evler 6-9 bin üçgen; kutusu küçük olduğu için yakında tam ayrıntı kalır
             mi.CastShadow = GeometryInstance3D.ShadowCastingSetting.On;
             for (int s = 0; s < mi.Mesh.GetSurfaceCount(); s++)
             {
@@ -242,6 +244,8 @@ public static class Island
     }
 
     /// Meshy fener direkleri (Doga/Sehir/fener.glb) tek MultiMesh olarak: her biri (x, z, yön derece; kolun baktığı yön).
+    /// 90 m'lik kümeler: sade kademe kümenin kutusuna uzaklıkla seçilir, tek kümede kamera hep kutunun içinde kalıyor ve
+    /// şehrin öbür ucundaki direkler de tam ayrıntıyla çiziliyordu.
     public static void Lanterns(Node3D parent, string name, List<Vector3> spots)
     {
         if (spots.Count == 0 || !ResourceLoader.Exists(CityDecor.LanternPath)) return;
@@ -257,24 +261,29 @@ public static class Island
         if (mesh == null) return;
         mesh = (Mesh)mesh.Duplicate();
         Stil.UygulaMesh(mesh, Stil.Tur.Bina);
-        var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = mesh, InstanceCount = spots.Count };
         var alevler = new List<Vector3>();
-        for (int i = 0; i < spots.Count; i++)
+        foreach (var kume in spots.GroupBy(p => (Mathf.FloorToInt(p.X / 90f), Mathf.FloorToInt(p.Y / 90f))))
         {
-            float x = spots[i].X, z = spots[i].Y, yaw = Mathf.DegToRad(spots[i].Z);
-            var xf = new Transform3D(new Basis(Vector3.Up, yaw), new Vector3(x, Terrain.Height(x, z) - 0.05f, z)) * local;
-            mm.SetInstanceTransform(i, xf);
-            alevler.Add(xf * CityDecor.FenerAlevi);
+            var yerler = kume.ToList();
+            var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = mesh, InstanceCount = yerler.Count };
+            for (int i = 0; i < yerler.Count; i++)
+            {
+                float x = yerler[i].X, z = yerler[i].Y, yaw = Mathf.DegToRad(yerler[i].Z);
+                var xf = new Transform3D(new Basis(Vector3.Up, yaw), new Vector3(x, Terrain.Height(x, z) - 0.05f, z)) * local;
+                mm.SetInstanceTransform(i, xf);
+                alevler.Add(xf * CityDecor.FenerAlevi);
+            }
+            parent.AddChild(new MultiMeshInstance3D
+            {
+                Name = $"{name}_{kume.Key.Item1}_{kume.Key.Item2}",
+                Multimesh = mm,
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+                VisibilityRangeEnd = 260f,
+                LodBias = 0.5f,
+            });
         }
         foreach (var a in alevler) YapayIsik.Fener(parent, a);
         YapayIsik.Haleler(parent, name + "Hale", alevler);
-        parent.AddChild(new MultiMeshInstance3D
-        {
-            Name = name,
-            Multimesh = mm,
-            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-            VisibilityRangeEnd = 260f,
-        });
     }
 
     static void Collect(Node n, List<MeshInstance3D> list)

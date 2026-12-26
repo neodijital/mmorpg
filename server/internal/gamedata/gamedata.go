@@ -103,6 +103,8 @@ type NPC struct {
 	Ad string  `yaml:"ad"`
 	X  float32 `yaml:"x"`
 	Z  float32 `yaml:"z"`
+	// Yon: kimse yokken baktığı yön (derece: 0 = +z güney, 90 = +x doğu). Oyuncu yaklaşınca ona döner.
+	Yon float32 `yaml:"yon"`
 }
 
 type Sehir struct {

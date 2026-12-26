@@ -3346,20 +3346,16 @@ public partial class DevAutomation : Node
         cam.Distance = d0; cam.Pitch = p0; cam.Yaw = y0;
         await Wait(0.5);
 
-        // NPC'leri gez: yanına gelince başının üstünde "Aç" düğmesi.
-        var route = new (string npc, Vector3[] path)[]
-        {
-            ("hazinedar", new[] { new Vector3(521, 0, 417) }),
-            ("bankaci", new[] { new Vector3(527, 0, 415), new Vector3(531, 0, 411), new Vector3(539, 0, 399), new Vector3(547, 0, 391) }),
-            ("tuccar", new[] { new Vector3(549, 0, 395), new Vector3(553, 0, 399), new Vector3(587, 0, 397), new Vector3(597, 0, 405), new Vector3(609, 0, 417), new Vector3(613, 0, 445) }),
-            ("tellal", new[] { new Vector3(596, 0, 440), new Vector3(570, 0, 432), new Vector3(553, 0, 433) }), // Agora'nın kuzey girişi
-            ("kahya", new[] { new Vector3(521, 0, 499), new Vector3(511, 0, 489), new Vector3(505, 0, 481), new Vector3(503, 0, 467) }),
-            ("demirci", new[] { new Vector3(485, 0, 449) }),
-        };
+        // NPC'leri gez: Git ile yürür (yerleri sunucudan gelir), açılan pencere kapanınca başının üstünde "Aç" düğmesi kalmalı.
         int n = 8;
-        foreach (var (npc, path) in route)
+        foreach (var npc in new[] { "hazinedar", "tellal", "tuccar", "bankaci", "pvp_tuccar", "demirci", "kahya" })
         {
-            for (int k = 0; k < path.Length; k++) await WalkTo(path[k], k == path.Length - 1 ? 4.5f : 1.5f);
+            ui.Hud.CloseWindows();
+            await Wait(0.3);
+            OtoYuruyus.Instance.NpcyeGit(npc, npc + " bulunamadı");
+            for (int i = 0; i < 700 && !ui.Hud.PencereAcik; i++) await Wait(0.1);
+            if (!ui.Hud.PencereAcik) GD.Print($"[OTO-TEST] penceresi açılmadı: {npc}");
+            ui.Hud.CloseWindows();
             // Kamera NPC'ye baksın (ileri = -Z, Yaw ile döner).
             var np = ui.Hud.NpcPrompt.Npc ?? Nearest(EntityKind.Npc, x => x.TypeId == npc);
             if (np != null)

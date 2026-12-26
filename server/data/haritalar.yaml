@@ -83,15 +83,17 @@ haritalar:
     # client-godot/Harita/vadi.ada, aynı dosya). Üretimi: tools/meshy/OKU.md → "Kale ve ana harita".
     arazi: { yukseklik_haritasi: vadi.ada }
     # Yürünmez kutular [x, z, yarı en, yarı boy]: güney kapısının önündeki iki dev at heykelinin kaidesi (0.182.0;
-    # modeller client-godot/Harita/vadi_sus.json → heykel, aynı yerlerde).
-    engeller: [[514.5, 573, 11, 8.2], [555.5, 573, 11, 8.2]]
+    # modeller client-godot/Harita/vadi_sus.json → heykel, aynı yerlerde) ve güney mahallesi (0.294.0; aynı dosyada
+    # esya ve yapi): demirhane, Ares'in çadırı, han, kuyu.
+    engeller: [[514.5, 573, 11, 8.2], [555.5, 573, 11, 8.2],
+               [534, 511.9, 4.8, 3.6], [536, 532.5, 1.9, 2.3], [586.6, 508.4, 3.5, 5.3], [560.5, 499, 0.9, 0.9]]
     # Uzaktan görünen işaret yapıları (yukarıdaki isaret_yapilari; yer seçimi: yola 40-170 m, çevresinden yüksek,
     # önü yola dönük). Modeli olmayanlar oyunda atlanır.
     isaretler:
       - { yapi: tas_kemer, x: 714, z: 258, yon: 313 }
       - { yapi: dev_mese, x: 522, z: 744, yon: 180 }
     gecitler:
-      # Kalede, Agora Meydanı'nın kuzeyinde
+      # Kalede, Agora Meydanı'nın güneydoğu köşesinde
       - { x: 577, z: 488 }
 
   - kod: orman

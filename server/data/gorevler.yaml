@@ -92,15 +92,15 @@ harita_gorevleri:
       - { kod: aurelia_kahya, ad: "Kâhya ile Tanış", seviye: 1, npc: kahya, odul: { xp: 120 },
           aciklama: "Çeşmeli binanın önündeki Kâhya Theodora seni bekliyor. Giriş ödülünü ve günlük görevlerini her gün ondan alırsın." }
       - { kod: aurelia_demirci, ad: "Demircinin Örsü", seviye: 1, npc: demirci, odul: { xp: 86 },
-          aciklama: "Demirci Hephaistos şehrin batısında. Eşyalarını burada yükseltir ve tamir ettirirsin." }
-      - { kod: aurelia_hazinedar, ad: "Hazinedarın Sandığı", seviye: 1, npc: hazinedar, odul: { xp: 120 },
-          aciklama: "Hazinedar Midas anıtın merdiveninin dibinde. Kutular yalnız onun yanında açılır." }
-      - { kod: aurelia_bankaci, ad: "Güvenli Kasa", seviye: 1, npc: bankaci, odul: { xp: 130 },
-          aciklama: "Bankacı Crassus kuzeyde. Bankaya koyduğunu hesabındaki üç karakter de görür." }
+          aciklama: "Demirci Hephaistos Agora'nın güneyindeki demirhanede. Eşyalarını burada yükseltir ve tamir ettirirsin." }
       - { kod: aurelia_agora, ad: "Agora Meydanı", seviye: 1, yer: agora, odul: { xp: 120 },
           aciklama: "Agora Meydanı şehrin ortasında. Oyuncuların tezgâhları burada durur; Menü → Pazar her yerden açılır." }
+      - { kod: aurelia_hazinedar, ad: "Hazinedarın Sandığı", seviye: 1, npc: hazinedar, odul: { xp: 120 },
+          aciklama: "Hazinedar Midas anıtın merdiveninin dibinde. Kutular yalnız onun yanında açılır." }
       - { kod: aurelia_tuccar, ad: "Tüccarın Dükkânı", seviye: 1, npc: tuccar, odul: { xp: 81, gold: 500 },
           aciklama: "Tüccar Hermes doğu kapısının yanında. İksir ve eşya buradan alınır, ganimet buraya satılır." }
+      - { kod: aurelia_bankaci, ad: "Güvenli Kasa", seviye: 1, npc: bankaci, odul: { xp: 130 },
+          aciklama: "Bankacı Crassus geçit kapısının yanında, sütunlu taş binanın önünde. Bankaya koyduğunu hesabındaki üç karakter de görür." }
       - { kod: aurelia_gecit, ad: "Geçit Taşı", seviye: 1, npc: gecit, odul: { xp: 150 },
           aciklama: "Şehrin geçit taşına git. Öbür haritalara buradan gidilir; her haritada bir geçit taşı vardır." }
   - kod: cayirlar

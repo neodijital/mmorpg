@@ -36,7 +36,7 @@ public static class SehirSusleri
             _harita = GameDB.MapAt(_sinir.X, _sinir.Y)?.Id ?? 0;
         }
 
-        SehirAgaclari.Kur(parent, agaclar, L("cicekli"));
+        SehirAgaclari.Kur(parent, agaclar, L("cicekli"), L("agac"));
 
         var kok = new Node3D { Name = "SehirSusleri" };
         parent.AddChild(kok);
@@ -45,8 +45,51 @@ public static class SehirSusleri
         Model(kok, "cicek_saksi", yerler, 130f, golge: true);
         SaksiCicekleri(kok, yerler);
         FlamaIpleri(kok, L("direk"), L("ip"));
+        Yapilar(kok, L("yapi"));
+        Esyalar(kok, L("esya"));
         Kuslar.Kur(kok, L("guvercin"));
         foreach (var v in L("heykel")) { var e = v.AsGodotArray(); DevAt(kok, F(e[0]), F(e[1]), F(e[2]) > 0); }
+    }
+
+    /// Güney mahallesinin yapıları (Doga/Sehir/Yapi): [model, x, z, yön, en]. Yürünmez yerleri haritalar.yaml → engeller.
+    static void Yapilar(Node3D kok, GArray liste)
+    {
+        foreach (var v in liste)
+        {
+            var e = v.AsGodotArray();
+            var (mesh, duz) = CityBuildings.Ham(e[0].AsString());
+            if (mesh == null) continue;
+            var kutu = duz * mesh.GetAabb();
+            float x = F(e[1]), z = F(e[2]), k = F(e[4]) / kutu.Size.X;
+            var orta = kutu.GetCenter();
+            var b = new Basis(Vector3.Up, Mathf.DegToRad(F(e[3]))).Scaled(Vector3.One * k);
+            var mi = Coklu(kok, e[0].AsString(), mesh, new() { new Transform3D(b, new Vector3(x, Terrain.Height(x, z) - 0.05f, z) - b * new Vector3(orta.X, kutu.Position.Y, orta.Z)) * duz }, null, 230f, true);
+            mi.LodBias = 0.5f;
+            GolgeVekili.Kur(mi);
+        }
+    }
+
+    /// Hizmet yerlerinin eşyaları (Doga/Bitki/Kit_*): [model, x, z, yön, en büyük boyu]. Aynı model tek MultiMesh.
+    /// Doğuş yerinin çizim yükü artmasın diye küçükler yalnız yakından çizilir, gölgeyi yalnız büyükler düşürür.
+    static void Esyalar(Node3D kok, GArray liste)
+    {
+        var turler = new Dictionary<string, (float boy, List<Transform3D> yerler)>();
+        var tema = new Nature.Theme { Key = "sehir" };
+        foreach (var v in liste)
+        {
+            var e = v.AsGodotArray();
+            string ad = e[0].AsString();
+            if (!turler.TryGetValue(ad, out var t)) turler[ad] = t = (F(e[4]), new());
+            t.yerler.Add(Yer(F(e[1]), F(e[2]), F(e[3]), F(e[4])));
+        }
+        foreach (var (ad, (boy, yerler)) in turler)
+            if (Nature.Model(ad, tema, null) is { } mesh)
+            {
+                var mi = Coklu(kok, ad, mesh, yerler, null, boy > 8 ? 230f : boy > 3 ? 60f : 40f, false);
+                mi.LodBias = 0.5f;
+                if (boy > 5) GolgeVekili.Kur(mi);
+            }
+            else GD.PushError($"[Şehir] eşya modeli yok: {ad}");
     }
 
     /// Kale girişindeki 30 m'lik zırhlı at heykeli (tools/meshy/dev_at.py): dev_at doğuya, dev_at_ayna batıya bakar.
@@ -112,7 +155,7 @@ public static class SehirSusleri
         Coklu(kok, ad, mesh, yerler, null, gorus, golge);
     }
 
-    static void Coklu(Node3D kok, string ad, Mesh mesh, List<Transform3D> yerler, List<Color> renkler, float gorus, bool golge)
+    static MultiMeshInstance3D Coklu(Node3D kok, string ad, Mesh mesh, List<Transform3D> yerler, List<Color> renkler, float gorus, bool golge)
     {
         var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = renkler != null, Mesh = mesh, InstanceCount = yerler.Count };
         for (int i = 0; i < yerler.Count; i++)
@@ -120,11 +163,13 @@ public static class SehirSusleri
             mm.SetInstanceTransform(i, yerler[i]);
             if (renkler != null) mm.SetInstanceColor(i, renkler[i].SrgbToLinear());
         }
-        kok.AddChild(new MultiMeshInstance3D
+        var mi = new MultiMeshInstance3D
         {
             Name = ad, Multimesh = mm, VisibilityRangeEnd = gorus,
             CastShadow = golge ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off,
-        });
+        };
+        kok.AddChild(mi);
+        return mi;
     }
 
     // ------------------------------------------------------------ flama ipleri
@@ -168,7 +213,7 @@ public static class SehirSusleri
         }
         var agac = Stil.Cevir(new StandardMaterial3D { AlbedoTexture = GD.Load<Texture2D>("res://Doga/Agac/kabuk.jpg"), AlbedoColor = new Color(0.62f, 0.47f, 0.36f), Roughness = 0.9f }, Stil.Tur.Bina);
         var koyu = Stil.Cevir(new StandardMaterial3D { AlbedoColor = new Color(0.16f, 0.12f, 0.09f), Roughness = 1f }, Stil.Tur.Bina);
-        kok.AddChild(new MeshInstance3D { Name = "FlamaDirekleri", Mesh = ahsap.Commit(), MaterialOverride = agac, VisibilityRangeEnd = 260f });
+        kok.AddChild(new MeshInstance3D { Name = "FlamaDirekleri", Mesh = ahsap.Commit(), MaterialOverride = agac, VisibilityRangeEnd = 120f });
         kok.AddChild(new MeshInstance3D { Name = "FlamaIpleri", Mesh = ip.Commit(), MaterialOverride = koyu, VisibilityRangeEnd = 110f, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         Coklu(kok, "Flamalar", FlamaOrgusu(), flama, flamaRenk, 140f, false);
         GD.Print($"[Şehir] {flama.Count} flama, {direkler.Count} direk");
