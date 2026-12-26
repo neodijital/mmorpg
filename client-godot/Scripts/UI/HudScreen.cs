@@ -654,7 +654,7 @@ public partial class HudScreen : UiScreen
         {
             string bekci = "";
             if (st.Boss && KuleSahnesi.Tarif is { Belts.Count: > 0 } d) bekci = GameDB.Monster(d.Belts[(st.Floor - 1) / 5 % d.Belts.Count].BossId)?.Name ?? "";
-            Kutlama.Duyur($"{st.Floor}. KAT", bekci != "" ? $"Bekçi: {bekci}. Yerdeki kırmızı alandan kaç!" : st.Belt, bekci != "" ? new Color(1f, 0.45f, 0.28f) : HudArt.Gold, 125);
+            Kutlama.Duyur($"{st.Floor}. KAT", bekci != "" ? $"Bekçi: {bekci}. Yerdeki alan dolmadan kaç!" : st.Belt, bekci != "" ? new Color(1f, 0.45f, 0.28f) : HudArt.Gold, 125);
         }
         (_kuleKat, _kuleEvre) = (st.Floor, st.Phase);
     }

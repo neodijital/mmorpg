@@ -120,7 +120,7 @@ public partial class EventsWindow : GameWindow
         }
         box.AddThemeStyleboxOverride("panel", sb);
         // Satırın sağında etkinliğin haritasının resmi, sola doğru satırın rengine karışır.
-        int harita = e.Id == "zindan" ? 12 : 0;
+        int harita = e.Id switch { "zindan" => 12, "kule" => 13, _ => 0 };
         foreach (var m in GameDB.Maps) if (harita == 0 && m.Name == e.MapName) harita = m.Id;
         if (ResimliKart.HaritaResmi(harita) is { } resim)
             box.Draw += () =>
