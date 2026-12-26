@@ -217,3 +217,75 @@ func TestOkcuYururkenBasilanOk(t *testing.T) {
 		t.Fatal("geç combo adımından sonra ok hemen atılmalı")
 	}
 }
+
+// Yavuz 26.12.2026: Büyücü koşarken hasar/zayıflatma büyüsü atamaz; basılan büyü durunca atılır. Işınlanma, Mana Kalkanı,
+// öbür sınıflar ve düello skill'leri serbest.
+func TestBuyucuKosarkenBuyuAtamaz(t *testing.T) {
+	kur := func() (*World, *Player, *Monster) {
+		w := detPvPWorld()
+		p := fighterOf(t, w, 1, "Büyücü", 60, pb.CharacterClass_CLASS_MAGE, 100, 100)
+		p.HP, p.MP = p.MaxHP, p.dv.MaxMP
+		m := testMonster(w, "kara_ayi", 106, 100)
+		m.HP, m.MaxHP = 1<<30, 1<<30
+		p.Moving, p.lastStep = true, time.Now()
+		return w, p, m
+	}
+	bas := func(w *World, p *Player, m *Monster, kod string) {
+		w.handleUseSkill(p, &pb.UseSkillRequest{SkillId: kod, TargetId: m.ID, Point: &pb.Vec2{X: m.X, Z: m.Z}})
+	}
+	atildi := func(p *Player) bool { return !p.combo.bas.IsZero() }
+
+	for _, kod := range []string{"ates_topu", "buz_mizragi", "alev_yagmuru", "zirh_eritme", "buz_kafesi", "meteor"} {
+		w, p, m := kur()
+		bas(w, p, m, kod)
+		w.okBekleyen(p, time.Now())
+		if atildi(p) {
+			t.Fatalf("%s koşarken atılmamalı", kod)
+		}
+		p.Moving, p.lastStep = false, time.Now().Add(-400*time.Millisecond)
+		w.okBekleyen(p, time.Now())
+		if !atildi(p) || p.okBekle.req != nil {
+			t.Fatalf("%s durunca atılmalı", kod)
+		}
+	}
+	for _, kod := range []string{"isinlanma", "mana_kalkani"} {
+		w, p, m := kur()
+		bas(w, p, m, kod)
+		if !atildi(p) {
+			t.Errorf("%s koşarken de atılmalı", kod)
+		}
+	}
+
+	// Durmadan koşanın büyüsü unutulur.
+	w, p, m := kur()
+	bas(w, p, m, "meteor")
+	w.okBekleyen(p, time.Now().Add(okBekleSure+time.Millisecond))
+	if atildi(p) || p.okBekle.req != nil || !p.okBekle.uyarildi {
+		t.Error("koşmaya devam edenin büyüsü unutulmalı ve uyarı gitmeli")
+	}
+
+	// Kural öbür sınıflara ve düello skill'lerine işlemez.
+	for _, sk := range w.data.Skills {
+		buyu := !sk.Duel && sk.Class == pb.CharacterClass_CLASS_MAGE && (sk.Tur == "hasar" || sk.Tur == "zayiflatma")
+		ok := !sk.Duel && sk.SilahTuru == "yay" && sk.Hareket != "geri"
+		if w.durmali(sk) != (buyu || ok) {
+			t.Errorf("%s: durmali %v", sk.Kod, w.durmali(sk))
+		}
+	}
+
+	// Combo: Büyücü adımdan sonra durunca olur, durma süresini beklemez; koşmaya devam ederse olmaz.
+	for _, durdu := range []bool{true, false} {
+		w, p, _ := kur()
+		p.Moving = false
+		at := time.Now()
+		w.spendSkill(p, w.data.Skills["ates_topu"], at, 0)
+		for _, moving := range []bool{true, !durdu} {
+			at = at.Add(200 * time.Millisecond)
+			p.Moving, p.lastStep = moving, at
+			w.comboAdim(p, 0.3, moving, at)
+		}
+		if p.combo.yapti != durdu || w.kosarkenOlmaz(p, w.data.Skills["ates_topu"], at) == durdu {
+			t.Errorf("durdu=%v: combo %v", durdu, p.combo.yapti)
+		}
+	}
+}

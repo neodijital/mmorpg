@@ -570,8 +570,7 @@ func (w *World) hireCast(c *hire, m *Monster, now time.Time) {
 	d := float32(math.Sqrt(float64(dist2(p.X, p.Z, m.X, m.Z))))
 	pay := float32(w.data.Genel.Dovus.MenzilPayi) + m.radius()
 	for _, sk := range p.bot.skills {
-		if sk.Hareket != "" || sk.BuffBozma || !w.skillReady(p, sk, now) ||
-			(sk.SilahTuru == gamedata.WeaponBow && w.bowOnTheRun(p, now)) {
+		if sk.Hareket != "" || sk.BuffBozma || !w.skillReady(p, sk, now) || w.kosarkenOlmaz(p, sk, now) {
 			continue
 		}
 		switch sk.Tur {

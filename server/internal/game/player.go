@@ -502,8 +502,36 @@ func (w *World) attackRange(p *Player, base float64, f foe) float32 {
 // bowOnTheRun: yaylı oyuncu koşuyor mu (son adımından beri yay.durma_suresi geçmedi)? Koşarken ok atılmaz
 // (Yavuz kararı 19.12.2026). Düello maçında yay yok.
 func (w *World) bowOnTheRun(p *Player, now time.Time) bool {
-	d := w.data.Genel.Yay.DurmaSuresi
-	return d > 0 && p.duel == nil && w.activeWeapon(p).IsBow() && now.Sub(p.lastStep).Seconds() < d && !w.comboDurus(p, now)
+	return p.duel == nil && w.activeWeapon(p).IsBow() && w.kosuyor(p, w.data.Genel.Yay.DurmaSuresi, now)
+}
+
+// kosuyor: son adımından beri durma saniye geçmedi (combo adımından sonra duran beklemez).
+func (w *World) kosuyor(p *Player, durma float64, now time.Time) bool {
+	return durma > 0 && now.Sub(p.lastStep).Seconds() < durma && !w.comboDurus(p, now)
+}
+
+// durmali: skill yalnız dururken atılır: yay skill'leri (Kaçış Atışı hariç: geri sıçrarken atılır) ve Büyücü'nün
+// hasar/zayıflatma büyüleri (Yavuz kararı 26.12.2026; genel.yaml → dovus.buyucu_durma_suresi). Düello skill'leri hariç.
+func (w *World) durmali(sk *gamedata.Skill) bool {
+	switch {
+	case sk.Duel:
+		return false
+	case sk.SilahTuru == gamedata.WeaponBow:
+		return sk.Hareket != "geri"
+	}
+	return sk.Class == pb.CharacterClass_CLASS_MAGE && w.data.Genel.Dovus.BuyucuDurmaSuresi > 0 &&
+		(sk.Tur == gamedata.SkillDamage || sk.Tur == gamedata.SkillDebuff)
+}
+
+// kosarkenOlmaz: skill dururken atılır ve oyuncu koşuyor.
+func (w *World) kosarkenOlmaz(p *Player, sk *gamedata.Skill, now time.Time) bool {
+	if !w.durmali(sk) {
+		return false
+	}
+	if sk.SilahTuru == gamedata.WeaponBow {
+		return w.bowOnTheRun(p, now)
+	}
+	return w.kosuyor(p, w.data.Genel.Dovus.BuyucuDurmaSuresi, now)
 }
 
 func (w *World) updatePlayerCombat(p *Player, now time.Time) {

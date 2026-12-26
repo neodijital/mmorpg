@@ -11,8 +11,8 @@ import (
 // adım atarak (W-S) animasyonun kalanını keser ve sonraki skill'i daha erken basar. Burada da öyle: dururken basılan
 // skill'den en_erken saniye sonra başlayan, en az adim metrelik adım animasyon kilidini keser; sonraki skill hemen
 // basılır (vuruş çıksın diye skill'den en az sure saniye sonra). Adım erken başlarsa combo kaçar. Koşarken basılan
-// skill'in combo'su yoktur: koşarken tuşa basılı tutan oyuncu kendiliğinden combo yapmaz. Okçu adımdan sonra durmalı,
-// ama yay.durma_suresi kadar beklemez (comboDurus).
+// skill'in combo'su yoktur: koşarken tuşa basılı tutan oyuncu kendiliğinden combo yapmaz. Okçu ve Büyücü adımdan sonra
+// durmalı, ama durma süresi kadar beklemez (comboDurus).
 
 type comboDurum struct {
 	bas    time.Time       // skill'in basıldığı an
@@ -41,14 +41,14 @@ func (w *World) comboMana(p *Player, sk *gamedata.Skill) float64 {
 	return w.data.Genel.Dovus.Combo.Mana
 }
 
-// comboDurus: Okçu combo adımından sonra durdu, ok için yay.durma_suresi beklemez. Kesilen kilidin
+// comboDurus: Okçu ya da Büyücü combo adımından sonra durdu, durma süresini (0,3 sn) beklemez. Kesilen kilidin
 // süresince; adımı kilidin sonuna doğru atıp hemen basan da beklemesin diye üstüne durma_suresi kadar daha.
 func (w *World) comboDurus(p *Player, now time.Time) bool {
 	return p.combo.yapti && !p.Moving && now.Sub(p.combo.bas).Seconds() < w.data.Genel.Dovus.OrtakBekleme+w.data.Genel.Yay.DurmaSuresi
 }
 
 // okBekle: Okçu'nun yürürken bastığı ok (Yavuz 25.12.2026: adımı bitirmeden basınca "koşarken kullanılamaz" deyip ok
-// kayboluyordu). Reddedilmez; oyuncu durunca kendiliğinden atılır.
+// kayboluyordu). Reddedilmez; oyuncu durunca kendiliğinden atılır. Büyücü'nün yürürken bastığı büyü de böyle bekler.
 type okBekle struct {
 	req      *pb.UseSkillRequest
 	ilk, son time.Time // ilk ve son basış
@@ -60,30 +60,46 @@ const (
 	okUyariSure = 600 * time.Millisecond // bu kadar süredir basıp hâlâ yürüyene durması gerektiği söylenir
 )
 
-// okBeklet: ok şu an atılamıyor (bowOnTheRun), sıraya konur. Uyarı bir yürüyüşte bir kez çıkar.
+// okBeklet: ok ya da büyü şu an atılamıyor (kosarkenOlmaz), sıraya konur. Uyarı bir yürüyüşte bir kez çıkar.
 func (w *World) okBeklet(p *Player, sk *gamedata.Skill, req *pb.UseSkillRequest, now time.Time) {
 	b := &p.okBekle
 	if b.req == nil {
 		b.ilk, b.uyarildi = now, false
 	}
 	b.req, b.son = req, now
-	if p.Moving && !b.uyarildi && now.Sub(b.ilk) > okUyariSure {
-		b.uyarildi = true
-		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, sk.Ad+" için dur: Okçu yürürken ok atamaz")
+	if now.Sub(b.ilk) > okUyariSure {
+		w.durUyar(p, sk)
 	}
 }
 
-// okBekleyen: her tick ve her durma paketinde; Okçu durduysa bekleyen oku atar.
+// durUyar: hâlâ yürüyen oyuncuya bekleyen skill için durması gerektiğini bir kez söyler.
+func (w *World) durUyar(p *Player, sk *gamedata.Skill) {
+	if !p.Moving || p.okBekle.uyarildi {
+		return
+	}
+	p.okBekle.uyarildi = true
+	neden := "Okçu yürürken ok atamaz"
+	if sk.Class == pb.CharacterClass_CLASS_MAGE {
+		neden = "Büyücü yürürken büyü atamaz"
+	}
+	w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, sk.Ad+" için dur: "+neden)
+}
+
+// okBekleyen: her tick ve her durma paketinde; oyuncu durduysa bekleyen oku ya da büyüyü atar.
 func (w *World) okBekleyen(p *Player, now time.Time) {
 	b := &p.okBekle
 	if b.req == nil {
 		return
 	}
+	sk := w.data.Skills[b.req.SkillId]
 	if p.Dead || now.Sub(b.son) > okBekleSure {
+		if !p.Dead && sk.Class == pb.CharacterClass_CLASS_MAGE {
+			w.durUyar(p, sk) // bir kez basıp koşmaya devam etti: büyü atılmadı, nedenini bilsin
+		}
 		b.req = nil
 		return
 	}
-	if p.Moving || w.bowOnTheRun(p, now) || now.Before(p.gcdUntil) {
+	if p.Moving || w.kosarkenOlmaz(p, sk, now) || now.Before(p.gcdUntil) {
 		return
 	}
 	req := b.req
@@ -134,8 +150,8 @@ func (w *World) comboAdim(p *Player, dist float32, moving bool, now time.Time) {
 	}
 	c.yol += dist
 	yeter := float64(c.yol) >= w.data.Genel.Dovus.Combo.Adim
-	if moving && (!yeter || p.duel == nil && w.activeWeapon(p).IsBow()) {
-		return // adım sürüyor; Okçu durunca
+	if moving && (!yeter || p.duel == nil && (w.activeWeapon(p).IsBow() || w.durmali(c.skill))) {
+		return // adım sürüyor; Okçu ve Büyücü durunca
 	}
 	sk := c.skill
 	c.skill = nil
