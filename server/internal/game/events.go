@@ -55,6 +55,7 @@ type eventRun struct {
 
 	// dalga
 	wave     int // gelen son dalga (1..N), 0: henüz gelmedi
+	cleared  int // tamamı temizlenen dalga sayısı
 	waveAt   time.Time
 	monsters []*Monster
 
@@ -65,7 +66,8 @@ type eventRun struct {
 	flags      []*borderFlag
 	raceScore  [3]int64 // ırk (pb.Faction) → puan
 	nextMinute time.Time
-	minority   pb.Faction // sayıca az olan ırk (savunma bonusu)
+	minority   pb.Faction    // sayıca az olan ırk (savunma bonusu)
+	fought     map[int64]int // karakter id → kampın dışında geçen saniye (çıkıp dönünce sıfırlanmaz)
 
 	// jungle (jungle.go)
 	jungle *jungleRun
@@ -256,7 +258,7 @@ func (w *World) startInvite(ev *eventRun, now time.Time) {
 	ev.inviteUntil = now.Add(time.Duration(w.data.EventAccept) * time.Second)
 	ev.endAt = now.Add(time.Duration(w.data.EventAccept)*time.Second + time.Duration(ev.cfg.SureDk)*time.Minute)
 	clear(ev.score)
-	ev.wave = 0
+	ev.wave, ev.cleared = 0, 0
 	inv := &pb.EventInvite{
 		EventId: ev.cfg.Kod, Name: ev.cfg.Ad, Description: ev.cfg.Aciklama, MapName: ev.cfg.Map.Ad,
 		AcceptUntilMs: ev.inviteUntil.UnixMilli(), DurationMin: int32(ev.cfg.SureDk),
@@ -457,8 +459,12 @@ func (w *World) collectEventChests(p *Player, h *gamedata.Harita) {
 	}
 }
 
-// rewardEvent: sona kalan herkese "herkes" kutusu, puanı olan ilk sıralara "sira" kutuları.
+// rewardEvent: sona kalan herkese "herkes" kutusu, puanı olan ilk sıralara "sira" kutuları; dalga etkinliğinde
+// canavarlara vurmuş herkese temizlenen dalga sayısına göre "dalga" kutuları.
 func (w *World) rewardEvent(ev *eventRun) {
+	if ev.cfg.Tur == "dalga" {
+		ev.countCleared()
+	}
 	var podium []string
 	for i, e := range ev.ranking() {
 		var items []gamedata.ItemCount
@@ -468,6 +474,13 @@ func (w *World) rewardEvent(ev *eventRun) {
 		sc := ev.score[e.p.char.ID]
 		if i < len(ev.cfg.Odul.Sira) && sc > 0 {
 			items = append(items, gamedata.ItemCount{Item: ev.cfg.Odul.Sira[i], Count: 1})
+		}
+		for _, o := range ev.cfg.Odul.Dalga {
+			if sc > 0 && ev.cleared >= o.Temiz {
+				items = addItem(items, o.Kutu)
+			}
+		}
+		if i < 3 && sc > 0 {
 			podium = append(podium, fmt.Sprintf("%d. %s (%s)", i+1, e.p.Name, ev.scoreText(sc)))
 		}
 		if len(items) > 0 {
@@ -477,6 +490,17 @@ func (w *World) rewardEvent(ev *eventRun) {
 	if len(podium) > 0 {
 		w.eventAnnounce(ev, ev.cfg.Ad+" birincileri: "+strings.Join(podium, ", "))
 	}
+}
+
+// addItem: listede varsa sayısını artırır, yoksa ekler (aynı kutu iki satır yazılmasın).
+func addItem(items []gamedata.ItemCount, kod string) []gamedata.ItemCount {
+	for i := range items {
+		if items[i].Item == kod {
+			items[i].Count++
+			return items
+		}
+	}
+	return append(items, gamedata.ItemCount{Item: kod, Count: 1})
 }
 
 func (ev *eventRun) scoreText(sc int64) string {
@@ -543,7 +567,13 @@ func (w *World) eventInfo(p *Player, ev *eventRun) string {
 	if ev.cfg.Tur == "hazine" {
 		return fmt.Sprintf("Sandığın %d · Sıran %d", sc, rank)
 	}
-	return fmt.Sprintf("Dalga %d/%d · Hasarın %d · Sıran %d", ev.wave, len(ev.cfg.Waves), sc, rank)
+	s := fmt.Sprintf("Dalga %d/%d · Temizlenen %d · Hasarın %d", ev.wave, len(ev.cfg.Waves), ev.cleared, sc)
+	for _, o := range ev.cfg.Odul.Dalga {
+		if ev.cleared < o.Temiz {
+			return s + fmt.Sprintf(" · %d dalgada %s", o.Temiz, w.data.Items[o.Kutu].Ad)
+		}
+	}
+	return s
 }
 
 // ---------------- Kurallar ----------------
@@ -573,12 +603,7 @@ func (w *World) runRules(ev *eventRun, now time.Time) bool {
 	if ev.cfg.Tur != "dalga" {
 		return false
 	}
-	alive := 0
-	for _, m := range ev.monsters {
-		if !m.Dead {
-			alive++
-		}
-	}
+	alive := ev.countCleared()
 	timeUp := now.Sub(ev.waveAt) >= time.Duration(ev.cfg.DalgaSuresiSn)*time.Second
 	switch {
 	case ev.wave < len(ev.cfg.Waves) && (alive == 0 || timeUp):
@@ -592,6 +617,22 @@ func (w *World) runRules(ev *eventRun, now time.Time) bool {
 	return false
 }
 
+// countCleared: yaşayan dalga canavarlarını ve bütün canavarları ölmüş dalgaları sayar. Süresi dolunca sonraki dalga
+// eskisi bitmeden gelir; geride kalan bir canavar yalnız kendi dalgasını eksik bırakır.
+func (ev *eventRun) countCleared() (alive int) {
+	open := map[int]bool{}
+	for _, m := range ev.monsters {
+		if !m.Dead {
+			alive++
+			open[m.wave] = true
+		}
+	}
+	if n := ev.wave - len(open); n != ev.cleared {
+		ev.cleared, ev.dirty = n, true
+	}
+	return
+}
+
 func (w *World) nextWave(ev *eventRun, now time.Time) {
 	ev.wave++
 	ev.waveAt = now
@@ -601,7 +642,9 @@ func (w *World) nextWave(ev *eventRun, now time.Time) {
 	for _, mc := range ev.cfg.Waves[ev.wave-1] {
 		def := w.data.Monsters[mc.Monster]
 		for range mc.Count {
-			w.spawnEventMonster(ev, def, cx, cz, ev.cfg.DogmaYaricap, now).levelUp(up, w.data.Genel.Dovus.CanavarCeviklik)
+			m := w.spawnEventMonster(ev, def, cx, cz, ev.cfg.DogmaYaricap, now)
+			m.wave = ev.wave
+			m.levelUp(up, w.data.Genel.Dovus.CanavarCeviklik)
 		}
 	}
 	for _, e := range ev.joined {

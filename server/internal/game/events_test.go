@@ -200,14 +200,52 @@ func TestEventWavesAndRewards(t *testing.T) {
 	if ev.phase != evIdle {
 		t.Fatal("son dalga temizlenince etkinlik erken bitmeli")
 	}
-	if a.inv.Count("altin_kutu") != 1 || a.inv.Count("bronz_kutu") != 1 {
-		t.Fatal("birinci altın + bronz almalı")
-	}
-	if b.inv.Count("gumus_kutu") != 1 || b.inv.Count("bronz_kutu") != 1 {
-		t.Fatal("ikinci gümüş + bronz almalı")
+	// 5. ve 10. dalganın kutuları vuran herkesin; hasar sırası fark etmez.
+	for _, p := range []*Player{a, b} {
+		if p.inv.Count("altin_kutu") != 0 || p.inv.Count("gumus_kutu") != 2 || p.inv.Count("bronz_kutu") != 1 {
+			t.Fatalf("%s: bronz + 2 gümüş almalı", p.Name)
+		}
 	}
 	if w.data.MapAt(a.X, a.Z) == ev.cfg.Map {
 		t.Fatal("bitince geri dönmeli")
+	}
+}
+
+// Süre dolunca dalgalar üst üste gelir; geride kalan canavar yalnız kendi dalgasını eksik bırakır.
+func TestEventWavesPartial(t *testing.T) {
+	w := testWorld()
+	w.setupEvents(time.Now())
+	ev := w.timedEvents[0]
+	a, _ := join(t, w, 1, "Ayse", 300, 300)
+	b, _ := join(t, w, 2, "Veli", 300, 300)
+	startEvent(t, w, ev, a, b)
+	kept := ev.monsters[0] // 1. dalgadan biri hep yaşar
+	for ev.wave < 6 {
+		for _, m := range ev.monsters {
+			if !m.Dead && m != kept {
+				m.dmg[a.ID] = 100
+				w.killMonster(m, time.Now())
+			}
+		}
+		if ev.wave == 6 {
+			break
+		}
+		ev.waveAt = time.Now().Add(-time.Hour)
+		w.updateEvents(time.Now())
+	}
+	for _, m := range ev.monsters {
+		if !m.Dead && m != kept {
+			m.dmg[a.ID] = 100
+			w.killMonster(m, time.Now())
+		}
+	}
+	ev.endAt = time.Now().Add(-time.Second)
+	w.updateEvents(time.Now())
+	if a.inv.Count("gumus_kutu") != 1 || a.inv.Count("bronz_kutu") != 1 {
+		t.Fatalf("5 dalga temizlendi, bir gümüş kutu olmalı: %d", a.inv.Count("gumus_kutu"))
+	}
+	if b.inv.Count("gumus_kutu") != 0 || b.inv.Count("bronz_kutu") != 1 {
+		t.Fatal("hiç vurmayan yalnız bronz almalı")
 	}
 }
 
@@ -244,7 +282,7 @@ func TestTreasureHunt(t *testing.T) {
 	}
 	ev.endAt = time.Now().Add(-time.Second)
 	w.updateEvents(time.Now())
-	if a.inv.Count("altin_kutu") != 1 || b.inv.Count("gumus_kutu") != 0 || b.inv.Count("bronz_kutu") != 1 {
+	if a.inv.Count("altin_kutu") != 1 || a.inv.Count("gumus_kutu") != 1 || b.inv.Count("altin_kutu") != 0 || b.inv.Count("gumus_kutu") != 1 {
 		t.Fatal("ödüller yanlış: sandık toplamayan sıra ödülü almamalı")
 	}
 	if len(ev.chests) != 0 {

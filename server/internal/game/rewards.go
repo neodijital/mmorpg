@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"slices"
 	"time"
 
 	"mmo/internal/gamedata"
@@ -140,6 +141,25 @@ func itemStacks(items []gamedata.ItemCount) []*pb.ItemStack {
 	return out
 }
 
+// questItems: görevin teslimde vereceği eşyalar. Günün son teslim edilmemiş göreviyse günlük bitirme ödülü de eklenir;
+// istemci listeyi olduğu gibi gösterdiği için oyuncu kutuyu almadan önce görür.
+func (w *World) questItems(p *Player, qp *QuestProgress, q *gamedata.Quest) []gamedata.ItemCount {
+	if qp.Claimed || w.questsLeft(p) != 1 {
+		return q.Odul.Items
+	}
+	return slices.Concat(q.Odul.Items, w.data.DailyBonusFor(p.Level))
+}
+
+// questsLeft: bugün teslim edilmemiş görev sayısı.
+func (w *World) questsLeft(p *Player) (n int) {
+	for _, qp := range p.progress.Quests {
+		if !qp.Claimed && w.data.Quests[qp.ID] != nil {
+			n++
+		}
+	}
+	return
+}
+
 func (w *World) rewardStateMsg(p *Player, now time.Time) *pb.Envelope {
 	st := &pb.RewardState{NextResetMs: w.nextReset(now).UnixMilli()}
 	for _, d := range w.data.LoginDays {
@@ -148,14 +168,15 @@ func (w *World) rewardStateMsg(p *Player, now time.Time) *pb.Envelope {
 	}
 	day, claimed := w.loginStatus(p, now)
 	st.LoginDay, st.LoginClaimed = int32(day), claimed
-	for _, qp := range p.progress.Quests {
+	for i := range p.progress.Quests {
+		qp := &p.progress.Quests[i]
 		q := w.data.Quests[qp.ID]
 		if q == nil {
 			continue
 		}
 		st.Quests = append(st.Quests, &pb.QuestInfo{
 			Id: q.Kod, Name: q.Ad, MonsterId: q.Canavar, Need: q.Adet, Have: min(qp.Have, q.Adet), Claimed: qp.Claimed,
-			RewardGold: q.Odul.Gold, RewardXp: q.Odul.XP, RewardItems: itemStacks(q.Odul.Items),
+			RewardGold: q.Odul.Gold, RewardXp: q.Odul.XP, RewardItems: itemStacks(w.questItems(p, qp, q)),
 		})
 	}
 	st.MapQuests = w.mapQuestInfos(p)
@@ -261,13 +282,21 @@ func (w *World) handleClaimQuest(p *Player, req *pb.ClaimQuestRequest) {
 			w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "görev henüz bitmedi")
 			return
 		}
-		if !w.give(p, q.Odul.Gold, q.Odul.Items) {
+		items := w.questItems(p, qp, q)
+		if !w.give(p, q.Odul.Gold, items) {
 			return
 		}
 		qp.Claimed = true
 		w.hedefSay(p, gamedata.HedefGorev, 1)
 		p.rewardsDirty = true
-		w.sendSystem(p, fmt.Sprintf("%s teslim edildi: %s", q.Ad, describeReward(w.data, q.Odul.Gold, q.Odul.Items)))
+		w.sendSystem(p, fmt.Sprintf("%s teslim edildi: %s", q.Ad, describeReward(w.data, q.Odul.Gold, items)))
+		if bonus := w.data.DailyBonusFor(p.Level); len(bonus) > 0 {
+			if n := w.questsLeft(p); n > 0 {
+				w.sendSystem(p, fmt.Sprintf("Bugün %d görevin kaldı. Hepsini teslim edince: %s", n, describeReward(w.data, 0, bonus)))
+			} else {
+				w.sendSystem(p, "Bugünün bütün görevlerini bitirdin!")
+			}
+		}
 		if q.Odul.XP > 0 {
 			w.sendSystem(p, fmt.Sprintf("+%d XP", q.Odul.XP))
 			w.addXP(p, q.Odul.XP)

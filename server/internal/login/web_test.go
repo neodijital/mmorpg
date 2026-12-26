@@ -512,3 +512,16 @@ func TestWebAkis(t *testing.T) {
 	}
 	_, _ = pool.Exec(ctx, `DELETE FROM panel_jobs WHERE (payload->>'hesap')::bigint IN ($1, $2)`, aID, bID)
 }
+
+func TestEtkinlikOdulu(t *testing.T) {
+	v, err := siteVerisi("../../data")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range v.Etkinlikler {
+		if e.Odul == "" {
+			t.Errorf("%s: ödül yazısı boş", e.Kod)
+		}
+		t.Log(e.Ad, "→", e.Odul)
+	}
+}
