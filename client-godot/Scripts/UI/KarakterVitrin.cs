@@ -87,10 +87,10 @@ public partial class KarakterVitrin : SubViewportContainer
     {
         float bas = 1.62f;
         if (Karakter.BasKemigi() is { } b) bas = b.Y;
-        var hedef = new Vector3(0, bas + 0.10f, 0);
+        var hedef = new Vector3(0, bas + 0.07f, 0);
         if (Karakter.BasKemigi() is { } k) (hedef.X, hedef.Z) = (k.X, k.Z);
         _kamera.Fov = 24;
-        _kamera.Transform = new Transform3D(Basis.Identity, hedef + new Vector3(0, 0.03f, 1.22f)).LookingAt(hedef, Vector3.Up);
+        _kamera.Transform = new Transform3D(Basis.Identity, hedef + new Vector3(0, 0.03f, 1.06f)).LookingAt(hedef, Vector3.Up);
     }
 
     public void Goster(CharacterClass sinif, Faction irk, IEnumerable<EquippedItem> esyalar)
