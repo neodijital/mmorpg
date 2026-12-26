@@ -73,7 +73,6 @@ public partial class DevAutomation
         await Shot("magaza_onay");
         await Bas("Satın Al");
         await Bekle(() => Adet("can_sc") == 10, "10 Can SC çantada");
-        // GM'de bineğin kalıcısı var; yine de alabilir ve süreyi deneyebilir.
         var (urun, esya, tur, id) = gm ? ("at_30", "doru_at_30", "binek", "at") : ("peri_30", "isik_perisi_30", "yardimci", "peri");
         long harcanan = 120;
         foreach (var (u, e) in gm ? new[] { ("warie_zirhi_30", "warie_zirhi_30"), (urun, esya) } : new[] { (urun, esya) })
@@ -101,6 +100,19 @@ public partial class DevAutomation
         await Shot("magaza_kullan_onay");
         await Bas("Kullan");
         await Bekle(() => GameDB.TimedUntil(client.Mounts, tur, id) is { } t && t > DateTimeOffset.Now.AddDays(29) && Adet(esya) == 0, "kullanınca 30 gün başladı");
+        if (gm)
+        {
+            // Kutudan çıkan binek karaktere bağlıdır: pazara konamaz; süresi işleyenin üstüne eklenir.
+            client.SendChat(ChatChannel.ChatLocal, "/ver doru at");
+            await Bekle(() => Adet("doru_at_7") > 0, "7 günlük at çantada");
+            Dogru(GameDB.Item("doru_at_7").Bound && !GameDB.Item("doru_at_30").Bound, "kutunun atı bağlı, mağazanınki değil");
+            hud.Inventory.SlotPressed(client.Inventory.Items.First(i => i.ItemId == "doru_at_7").Slot);
+            await Wait(0.5);
+            await Shot("kutu_binegi");
+            await Bas("Süreye 7 gün ekle");
+            await Bas("Kullan");
+            await Bekle(() => GameDB.TimedUntil(client.Mounts, tur, id) > DateTimeOffset.Now.AddDays(36), "süreye 7 gün eklendi");
+        }
         hud.Inventory.Close();
         hud.Mounts.Open();
         await Wait(1.0);

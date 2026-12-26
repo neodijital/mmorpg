@@ -5739,7 +5739,7 @@ type ItemDef struct {
 	Bound         bool         `protobuf:"varint,34,opt,name=bound,proto3" json:"bound,omitempty"`                            // karaktere bağlı: takas, pazar, posta ve satış yok (0.183.0+)
 	Costume       *CostumeDef  `protobuf:"bytes,35,opt,name=costume,proto3" json:"costume,omitempty"`                         // yalnız type "kostum"
 	BonusTexts    []string     `protobuf:"bytes,36,rep,name=bonus_texts,json=bonusTexts,proto3" json:"bonus_texts,omitempty"` // özel bonus satırları (zindan silah ve takıları; 0.267.0+)
-	Timed         *TimedReward `protobuf:"bytes,38,opt,name=timed,proto3" json:"timed,omitempty"`                             // yalnız type "sureli": kullanınca süresi başlayan binek/yardımcı (0.300.0+)
+	Timed         *TimedReward `protobuf:"bytes,38,opt,name=timed,proto3" json:"timed,omitempty"`                             // yalnız type "sureli": kullanınca süresi başlayan binek/yardımcı (0.301.0+)
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -10846,10 +10846,9 @@ type MountDef struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	ItemId        string                 `protobuf:"bytes,3,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"` // bineği öğreten mühür
-	Speed         float32                `protobuf:"fixed32,4,opt,name=speed,proto3" json:"speed,omitempty"`               // yürüme hızının katı
-	Model         string                 `protobuf:"bytes,5,opt,name=model,proto3" json:"model,omitempty"`                 // istemcideki model adı (Binekler/<model>.glb)
-	Color         string                 `protobuf:"bytes,6,opt,name=color,proto3" json:"color,omitempty"`                 // "#rrggbb"
+	Speed         float32                `protobuf:"fixed32,4,opt,name=speed,proto3" json:"speed,omitempty"` // yürüme hızının katı
+	Model         string                 `protobuf:"bytes,5,opt,name=model,proto3" json:"model,omitempty"`   // istemcideki model adı (Binekler/<model>.glb)
+	Color         string                 `protobuf:"bytes,6,opt,name=color,proto3" json:"color,omitempty"`   // "#rrggbb"
 	Description   string                 `protobuf:"bytes,7,opt,name=description,proto3" json:"description,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -10895,13 +10894,6 @@ func (x *MountDef) GetId() string {
 func (x *MountDef) GetName() string {
 	if x != nil {
 		return x.Name
-	}
-	return ""
-}
-
-func (x *MountDef) GetItemId() string {
-	if x != nil {
-		return x.ItemId
 	}
 	return ""
 }
@@ -13055,17 +13047,18 @@ func (x *UpgradeTier) GetScrolls() []string {
 }
 
 type UpgradeConfig struct {
-	state          protoimpl.MessageState `protogen:"open.v1"`
-	MaxPlus        int32                  `protobuf:"varint,1,opt,name=max_plus,json=maxPlus,proto3" json:"max_plus,omitempty"`
-	SuccessPercent []int32                `protobuf:"varint,2,rep,packed,name=success_percent,json=successPercent,proto3" json:"success_percent,omitempty"` // [i] = +(i+1) başarı şansı
-	BonusPercent   []int32                `protobuf:"varint,3,rep,packed,name=bonus_percent,json=bonusPercent,proto3" json:"bonus_percent,omitempty"`       // [i] = +(i+1)'in eklediği saldırı/zırh yüzdesi
-	BurnFrom       int32                  `protobuf:"varint,4,opt,name=burn_from,json=burnFrom,proto3" json:"burn_from,omitempty"`                          // bu artıdan itibaren başarısızlıkta eşya yanar
-	FeeRatio       float64                `protobuf:"fixed64,5,opt,name=fee_ratio,json=feeRatio,proto3" json:"fee_ratio,omitempty"`                         // Demirci ücreti = değer × oran × hedef artı
-	Tiers          []*UpgradeTier         `protobuf:"bytes,6,rep,name=tiers,proto3" json:"tiers,omitempty"`
-	Types          []string               `protobuf:"bytes,7,rep,name=types,proto3" json:"types,omitempty"`                          // yükseltilebilen eşya türleri
-	CharmItem      string                 `protobuf:"bytes,8,opt,name=charm_item,json=charmItem,proto3" json:"charm_item,omitempty"` // Koruma Tılsımı'nın eşya kodu (kurgu 10.7); boşsa tılsım yok
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	state               protoimpl.MessageState `protogen:"open.v1"`
+	MaxPlus             int32                  `protobuf:"varint,1,opt,name=max_plus,json=maxPlus,proto3" json:"max_plus,omitempty"`
+	SuccessPercent      []int32                `protobuf:"varint,2,rep,packed,name=success_percent,json=successPercent,proto3" json:"success_percent,omitempty"` // [i] = +(i+1) başarı şansı
+	BonusPercent        []int32                `protobuf:"varint,3,rep,packed,name=bonus_percent,json=bonusPercent,proto3" json:"bonus_percent,omitempty"`       // [i] = +(i+1)'in eklediği saldırı/zırh yüzdesi
+	BurnFrom            int32                  `protobuf:"varint,4,opt,name=burn_from,json=burnFrom,proto3" json:"burn_from,omitempty"`                          // bu artıdan itibaren başarısızlıkta eşya yanar
+	FeeRatio            float64                `protobuf:"fixed64,5,opt,name=fee_ratio,json=feeRatio,proto3" json:"fee_ratio,omitempty"`                         // Demirci ücreti = değer × oran × hedef artı
+	Tiers               []*UpgradeTier         `protobuf:"bytes,6,rep,name=tiers,proto3" json:"tiers,omitempty"`
+	Types               []string               `protobuf:"bytes,7,rep,name=types,proto3" json:"types,omitempty"`                                                                  // yükseltilebilen eşya türleri
+	CharmItem           string                 `protobuf:"bytes,8,opt,name=charm_item,json=charmItem,proto3" json:"charm_item,omitempty"`                                         // Koruma Tılsımı'nın eşya kodu (kurgu 10.7); boşsa tılsım yok
+	CharmSuccessPercent []int32                `protobuf:"varint,9,rep,packed,name=charm_success_percent,json=charmSuccessPercent,proto3" json:"charm_success_percent,omitempty"` // [i] = Koruma Tılsımı takılıyken +(i+1) başarı şansı (ek şans dahil)
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *UpgradeConfig) Reset() {
@@ -13154,11 +13147,18 @@ func (x *UpgradeConfig) GetCharmItem() string {
 	return ""
 }
 
+func (x *UpgradeConfig) GetCharmSuccessPercent() []int32 {
+	if x != nil {
+		return x.CharmSuccessPercent
+	}
+	return nil
+}
+
 // Çantadaki bir eşyayı bir artı yükselt (Demirci'nin yanında).
 type UpgradeRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Slot  int32                  `protobuf:"varint,1,opt,name=slot,proto3" json:"slot,omitempty"`
-	// Koruma Tılsımı kullan (yanma basamaklarında): başarısız olursa eşya yanmaz, bir artı düşer.
+	// Koruma Tılsımı kullan (yanma basamaklarında): başarı şansı artar (UpgradeConfig.charm_success_percent), başarısız olursa eşya yine yanar.
 	// Tılsım sonuç ne olursa olsun harcanır.
 	UseCharm      bool `protobuf:"varint,2,opt,name=use_charm,json=useCharm,proto3" json:"use_charm,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -13217,7 +13217,7 @@ type UpgradeResponse struct {
 	Success       bool                   `protobuf:"varint,4,opt,name=success,proto3" json:"success,omitempty"`
 	Burned        bool                   `protobuf:"varint,5,opt,name=burned,proto3" json:"burned,omitempty"`
 	Plus          int32                  `protobuf:"varint,6,opt,name=plus,proto3" json:"plus,omitempty"`                               // eşyanın yeni artısı
-	CharmSaved    bool                   `protobuf:"varint,7,opt,name=charm_saved,json=charmSaved,proto3" json:"charm_saved,omitempty"` // başarısız oldu ama Koruma Tılsımı eşyayı kurtardı: yanmadı, plus'a düştü
+	CharmSaved    bool                   `protobuf:"varint,7,opt,name=charm_saved,json=charmSaved,proto3" json:"charm_saved,omitempty"` // 0.300.0'dan beri kullanılmaz (tılsım artık yanmayı önlemez), hep false
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -16133,8 +16133,7 @@ type StoreProduct struct {
 	Price         int64                  `protobuf:"varint,4,opt,name=price,proto3" json:"price,omitempty"`
 	Description   string                 `protobuf:"bytes,5,opt,name=description,proto3" json:"description,omitempty"`
 	Items         []*ItemStack           `protobuf:"bytes,6,rep,name=items,proto3" json:"items,omitempty"`
-	Timed         *TimedReward           `protobuf:"bytes,7,opt,name=timed,proto3" json:"timed,omitempty"`  // eşya kullanınca başlayan binek/yardımcıysa hangisi (vitrinde göstermek için)
-	Owned         bool                   `protobuf:"varint,8,opt,name=owned,proto3" json:"owned,omitempty"` // karakterde kalıcı olarak var, alınamaz
+	Timed         *TimedReward           `protobuf:"bytes,7,opt,name=timed,proto3" json:"timed,omitempty"` // eşya kullanınca başlayan binek/yardımcıysa hangisi (vitrinde göstermek için)
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -16216,13 +16215,6 @@ func (x *StoreProduct) GetTimed() *TimedReward {
 		return x.Timed
 	}
 	return nil
-}
-
-func (x *StoreProduct) GetOwned() bool {
-	if x != nil {
-		return x.Owned
-	}
-	return false
 }
 
 // Google Play'de satılan para paketi. Fiyatı telefon Play'den okur.
@@ -27630,15 +27622,14 @@ const file_game_proto_rawDesc = "" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x0e\n" +
 	"\x02id\x18\x02 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
-	"expires_ms\x18\x03 \x01(\x03R\texpiresMs\"\xab\x01\n" +
+	"expires_ms\x18\x03 \x01(\x03R\texpiresMs\"\x98\x01\n" +
 	"\bMountDef\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12\x17\n" +
-	"\aitem_id\x18\x03 \x01(\tR\x06itemId\x12\x14\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x14\n" +
 	"\x05speed\x18\x04 \x01(\x02R\x05speed\x12\x14\n" +
 	"\x05model\x18\x05 \x01(\tR\x05model\x12\x14\n" +
 	"\x05color\x18\x06 \x01(\tR\x05color\x12 \n" +
-	"\vdescription\x18\a \x01(\tR\vdescription\"\xbe\x01\n" +
+	"\vdescription\x18\a \x01(\tR\vdescriptionJ\x04\b\x03\x10\x04\"\xbe\x01\n" +
 	"\n" +
 	"MountState\x12\x14\n" +
 	"\x05owned\x18\x01 \x03(\tR\x05owned\x12\x16\n" +
@@ -27817,7 +27808,7 @@ const file_game_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1b\n" +
 	"\tmin_level\x18\x03 \x01(\x05R\bminLevel\x12\x18\n" +
-	"\ascrolls\x18\x04 \x03(\tR\ascrolls\"\x8f\x02\n" +
+	"\ascrolls\x18\x04 \x03(\tR\ascrolls\"\xc3\x02\n" +
 	"\rUpgradeConfig\x12\x19\n" +
 	"\bmax_plus\x18\x01 \x01(\x05R\amaxPlus\x12'\n" +
 	"\x0fsuccess_percent\x18\x02 \x03(\x05R\x0esuccessPercent\x12#\n" +
@@ -27827,7 +27818,8 @@ const file_game_proto_rawDesc = "" +
 	"\x05tiers\x18\x06 \x03(\v2\x10.mmo.UpgradeTierR\x05tiers\x12\x14\n" +
 	"\x05types\x18\a \x03(\tR\x05types\x12\x1d\n" +
 	"\n" +
-	"charm_item\x18\b \x01(\tR\tcharmItem\"A\n" +
+	"charm_item\x18\b \x01(\tR\tcharmItem\x122\n" +
+	"\x15charm_success_percent\x18\t \x03(\x05R\x13charmSuccessPercent\"A\n" +
 	"\x0eUpgradeRequest\x12\x12\n" +
 	"\x04slot\x18\x01 \x01(\x05R\x04slot\x12\x1b\n" +
 	"\tuse_charm\x18\x02 \x01(\bR\buseCharm\"\xcf\x01\n" +
@@ -28058,7 +28050,7 @@ const file_game_proto_rawDesc = "" +
 	"\x04gold\x18\x04 \x01(\x03R\x04gold\x12$\n" +
 	"\x05items\x18\x05 \x03(\v2\x0e.mmo.ItemStackR\x05items\x12%\n" +
 	"\x05state\x18\x06 \x01(\v2\x0f.mmo.WheelStateR\x05state\"\x12\n" +
-	"\x10StoreInfoRequest\"\xe8\x01\n" +
+	"\x10StoreInfoRequest\"\xd8\x01\n" +
 	"\fStoreProduct\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x18\n" +
@@ -28066,8 +28058,7 @@ const file_game_proto_rawDesc = "" +
 	"\x05price\x18\x04 \x01(\x03R\x05price\x12 \n" +
 	"\vdescription\x18\x05 \x01(\tR\vdescription\x12$\n" +
 	"\x05items\x18\x06 \x03(\v2\x0e.mmo.ItemStackR\x05items\x12&\n" +
-	"\x05timed\x18\a \x01(\v2\x10.mmo.TimedRewardR\x05timed\x12\x14\n" +
-	"\x05owned\x18\b \x01(\bR\x05owned\"B\n" +
+	"\x05timed\x18\a \x01(\v2\x10.mmo.TimedRewardR\x05timedJ\x04\b\b\x10\t\"B\n" +
 	"\tStorePack\x12\x1d\n" +
 	"\n" +
 	"product_id\x18\x01 \x01(\tR\tproductId\x12\x16\n" +

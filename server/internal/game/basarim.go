@@ -74,7 +74,7 @@ func (w *World) basarimDegerleri(p *Player, now time.Time) map[string]int64 {
 	have, _ := w.shardCount(p)
 	v[gamedata.OlcuMuhur] = int64(have)
 	v[gamedata.OlcuArkadas] = int64(len(p.friends))
-	v[gamedata.OlcuBinek] = int64(len(p.progress.Mounts))
+	v[gamedata.OlcuBinek] = int64(len(p.progress.Binildi))
 	v[gamedata.OlcuSaat] = p.playSeconds(now) / 3600
 	return v
 }

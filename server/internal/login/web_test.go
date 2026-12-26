@@ -161,8 +161,7 @@ func TestSiteEsyalari(t *testing.T) {
 	}
 	for _, g := range l {
 		for _, e := range g.Esyalar {
-			// Binek mühürlerinin oyunda da ikonu yok.
-			if e.Resim == "" && g.Kod != "binek" {
+			if e.Resim == "" {
 				t.Errorf("%s: resim/e_%s.webp yok (tools/site/resimler.py)", e.Ad, e.Kod)
 			}
 			if len(e.Ozellikler)+len(e.Notlar) == 0 && g.Kod != "parsomen" {

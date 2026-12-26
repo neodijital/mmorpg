@@ -164,17 +164,17 @@ func TestMarketKeepsPlus(t *testing.T) {
 	}
 }
 
-// Kurgu 10.7: Koruma Tılsımı ile başarısız yükseltmede eşya yanmaz, 1 artı düşer; parşömen ve tılsım
+// Kurgu 10.7: Koruma Tılsımı başarı şansını artırır ama başarısızlıkta eşya yine yanar; parşömen ve tılsım
 // her durumda harcanır. Tılsım NPC'ye satılmaz.
 func TestUpgradeCharm(t *testing.T) {
 	w := testWorld()
 	w.rng = rand.New(rand.NewPCG(9, 10))
 	p, tc := nearSmith(t, w)
 	p.gold = 10_000_000
-	saved, ok := 0, 0
+	burned, ok := 0, 0
 	for range 300 {
 		p.inv = NewInventory(30)
-		p.inv.AddPlus(w.data, "suvari_kilici", 1, 7) // +7 → +8: %10
+		p.inv.AddPlus(w.data, "suvari_kilici", 1, 7) // +7 → +8: %10 + tılsım 10 = %20
 		p.inv.Add(w.data, "orta_parsomen", 1)
 		p.inv.Add(w.data, "koruma_tilsimi", 1)
 		w.handleUpgrade(p, 1, &pb.UpgradeRequest{Slot: slotOf(p, "suvari_kilici"), UseCharm: true})
@@ -185,14 +185,27 @@ func TestUpgradeCharm(t *testing.T) {
 		switch {
 		case r.Success && r.Plus == 8:
 			ok++
-		case r.CharmSaved && !r.Burned && r.Plus == 6 && p.inv.Slots[slotOf(p, "suvari_kilici")].Plus == 6:
-			saved++
+		case r.Burned && !r.CharmSaved && p.inv.Count("suvari_kilici") == 0:
+			burned++
 		default:
 			t.Fatalf("beklenmeyen sonuç: %v", r)
 		}
 	}
-	if saved < 240 || ok == 0 {
-		t.Fatalf("+8 yaklaşık %%10 başarılı, kalanı tılsımla kurtulmalı: %d başarı, %d kurtuldu", ok, saved)
+	if burned < 210 || ok < 35 {
+		t.Fatalf("+8 tılsımla yaklaşık %%20 başarılı, kalanı yanmalı: %d başarı, %d yandı", ok, burned)
+	}
+	// +4 ve +5 tılsımla kesin tutar (Yavuz kararı, 26.12.2026); tılsım yine harcanır.
+	for range 100 {
+		for plus := 3; plus <= 4; plus++ {
+			p.inv = NewInventory(30)
+			p.inv.AddPlus(w.data, "suvari_kilici", 1, plus)
+			p.inv.Add(w.data, "hafif_parsomen", 1)
+			p.inv.Add(w.data, "koruma_tilsimi", 1)
+			w.handleUpgrade(p, 1, &pb.UpgradeRequest{Slot: slotOf(p, "suvari_kilici"), UseCharm: true})
+			if r := upgradeReply(t, tc); !r.Success || r.Plus != int32(plus+1) || p.inv.Count("koruma_tilsimi") != 0 {
+				t.Fatalf("tılsımla +%d kesin başarılı olmalı: %v", plus+1, r)
+			}
+		}
 	}
 	// Tılsım çantada yoksa istek reddedilir, hiçbir şey harcanmaz.
 	p.inv = NewInventory(30)

@@ -2,14 +2,12 @@ package gamedata
 
 import "fmt"
 
-// binekler.yaml: binekler (at, ayı...). Bineğe sahip olmak için "tur: binek" olan mühür eşyası çantada kullanılır;
-// mühür yalnız kutulardan ve etkinlik ödüllerinden çıkar (kutular.yaml). Bir kez öğrenilen binek karakterde kalır.
+// binekler.yaml: binekler (at, ayı...). Hepsi sürelidir: "tur: sureli" eşya çantada kullanılınca süresi başlar.
 
 // Mount, bir binek türü.
 type Mount struct {
 	Kod      string  `yaml:"kod"`
 	Ad       string  `yaml:"ad"`
-	Esya     string  `yaml:"esya"`  // bineği öğreten mühür (esyalar.yaml, tur: binek)
 	Hiz      float32 `yaml:"hiz"`   // yürüme hızının kaç katı (1.6 = %60 hızlı)
 	Model    string  `yaml:"model"` // istemcideki model (client-godot/Binekler/<model>.glb)
 	Renk     string  `yaml:"renk"`  // "#rrggbb", simge rengi
@@ -27,7 +25,7 @@ type Companion struct {
 	Toplama  float32 `yaml:"toplama_mesafesi"` // metre
 }
 
-// TimedReward, giriş ödülündeki süreli binek/yardımcı ("at 7" → 7 günlük Doru At).
+// TimedReward, süreli eşyadaki ya da giriş ödülündeki binek/yardımcı ("at 7" → 7 günlük Doru At).
 type TimedReward struct {
 	Kind string // "binek" ya da "yardimci"
 	ID   string
@@ -40,16 +38,12 @@ type MountData struct {
 	DovusSonrasi float64           `yaml:"dovus_sonrasi_sn"` // son vuruştan kaç saniye sonra binilebilir
 	Binekler     []Mount           `yaml:"binekler"`
 	ByKod        map[string]*Mount `yaml:"-"`
-	BySeal       map[string]*Mount `yaml:"-"` // mühür eşyası → binek
 	Order        []*Mount          `yaml:"-"`
 
 	Yardimcilar []Companion           `yaml:"yardimcilar"`
 	CompByKod   map[string]*Companion `yaml:"-"`
 	CompOrder   []*Companion          `yaml:"-"`
 }
-
-// IsMountSeal, bineği öğreten mühür mü.
-func (it *Item) IsMountSeal() bool { return it.Tur == "binek" }
 
 // loadMounts, binekler.yaml'ı okur ve doğrular (eşyalar okunduktan sonra).
 func (d *Data) loadMounts(bad func(string, ...any)) {
@@ -58,7 +52,7 @@ func (d *Data) loadMounts(bad func(string, ...any)) {
 		bad("%v", err)
 		return
 	}
-	m.ByKod, m.BySeal = map[string]*Mount{}, map[string]*Mount{}
+	m.ByKod = map[string]*Mount{}
 	if m.BinmeBekleme < 0 || m.DovusSonrasi < 0 {
 		bad("binekler.yaml: binme_bekleme ve dovus_sonrasi_sn eksi olamaz")
 	}
@@ -74,27 +68,11 @@ func (d *Data) loadMounts(bad func(string, ...any)) {
 		case b.Hiz < 1 || b.Hiz > 3:
 			bad("binekler.yaml: %s: hiz 1 ile 3 arasında olmalı (yürüme hızının katı)", b.Kod)
 		}
-		it := d.Items[b.Esya]
-		switch {
-		case it == nil:
-			bad("binekler.yaml: %s: mühür eşyası %q esyalar.yaml'da yok", b.Kod, b.Esya)
-		case !it.IsMountSeal():
-			bad("binekler.yaml: %s: %s esyalar.yaml'da \"tur: binek\" değil", b.Kod, b.Esya)
-		case m.BySeal[b.Esya] != nil:
-			bad("binekler.yaml: %s mührü iki bineğe yazılmış", b.Esya)
-		default:
-			m.BySeal[b.Esya] = b
-		}
 		if b.Model == "" {
 			b.Model = b.Kod
 		}
 		m.ByKod[b.Kod] = b
 		m.Order = append(m.Order, b)
-	}
-	for _, it := range d.ItemOrder {
-		if it.IsMountSeal() && m.BySeal[it.Kod] == nil {
-			bad("esyalar.yaml: %s bir binek mührü ama binekler.yaml'da hangi bineği verdiği yazılmamış", it.Kod)
-		}
 	}
 	m.CompByKod = map[string]*Companion{}
 	for i := range m.Yardimcilar {

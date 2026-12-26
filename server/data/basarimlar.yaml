@@ -51,7 +51,7 @@ basarimlar:
       adimlar: [{n: 10, puan: 5}, {n: 100, puan: 10}, {n: 500, puan: 15, unvan: Talih Kuşu}] }
   - { kod: hazine, grup: Zanaat ve Talih, ad: Toprağın Altı, olcu: hazine, aciklama: "{n} hazine kaz",
       adimlar: [{n: 1, puan: 5}, {n: 25, puan: 10}, {n: 100, puan: 20, unvan: Hazine Avcısı}] }
-  - { kod: binek, grup: Zanaat ve Talih, ad: Seyis, olcu: binek, aciklama: "{n} binek öğren",
+  - { kod: binek, grup: Zanaat ve Talih, ad: Seyis, olcu: binek, aciklama: "{n} farklı bineğe sahip ol",
       adimlar: [{n: 1, puan: 10}, {n: 2, puan: 15, unvan: Seyis}] }
   # ---- Dostluk ----
   - { kod: arkadas, grup: Dostluk, ad: Yalnız Değilsin, olcu: arkadas, aciklama: "Aynı anda {n} arkadaşın olsun",

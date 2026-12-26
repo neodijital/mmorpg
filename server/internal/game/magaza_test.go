@@ -139,11 +139,6 @@ func TestStoreRefusals(t *testing.T) {
 	if r := storePacket(t, c, (*pb.Envelope).GetStoreBuyResp); r.Result == pb.ResultCode_OK || !strings.Contains(r.Message, "Fiyat") {
 		t.Fatalf("eski fiyatla alınmamalı: %+v", r)
 	}
-	p.progress.Yardimcilar = []string{"peri"}
-	if r := buy(t, w, p, c, "peri_30"); r.Result != pb.ResultCode_OK || p.inv.Count("isik_perisi_30") != 1 {
-		t.Fatalf("kalıcısı olan da pazarda satmak için alabilmeli: %+v", r)
-	}
-	f.balance, f.spent = 5000, 0
 	w.storeBusy[p.char.AccountID] = true
 	if r := buy(t, w, p, c, "can_sc_10"); r.Result != pb.ResultCode_ERR_COOLDOWN {
 		t.Fatalf("aynı anda iki alışveriş olmamalı: %+v", r)
@@ -222,39 +217,5 @@ func TestStorePurchase(t *testing.T) {
 	}
 	if r := do(errors.New("zaman aşımı")); !r.Retry {
 		t.Fatalf("geçici hatada yeniden denenmeli: %+v", r)
-	}
-}
-
-// GM kalıcı bineğine rağmen süreliyi alıp süresini dener; süre dolunca girişte kalıcısı geri gelir. Oyuncuda kalıcısı
-// varsa süreli eşya harcanmaz.
-func TestTimedItemPermanentOwner(t *testing.T) {
-	w, p, c, _ := storeWorld(t, 1000)
-	p.progress.Mounts = []string{"at"}
-	p.inv.Slots[0] = Slot{ID: "doru_at_30", Count: 1}
-	w.handleUseItem(p, &pb.UseItemRequest{Slot: 0})
-	if p.inv.Count("doru_at_30") != 1 || len(p.progress.Sureli) != 0 {
-		t.Fatal("kalıcısı olan oyuncunun eşyası harcanmamalı")
-	}
-	p.inv.Slots[0] = Slot{}
-	p.gm = true
-	w.applyGM(p)
-	if r := buy(t, w, p, c, "at_30"); r.Result != pb.ResultCode_OK || p.inv.Count("doru_at_30") != 1 {
-		t.Fatalf("GM alabilmeli: %+v", r)
-	}
-	for i := range p.inv.Slots {
-		if p.inv.Slots[i].ID == "doru_at_30" {
-			w.handleUseItem(p, &pb.UseItemRequest{Slot: int32(i)})
-		}
-	}
-	timed := func() int { return len(w.mountStateMsg(p, time.Now()).GetMountState().Timed) }
-	w.applyGM(p)
-	if !w.ownsMount(p, "at") || timed() != 1 || p.inv.Count("doru_at_30") != 0 {
-		t.Fatal("at süreli olmalı")
-	}
-	p.progress.Sureli["binek:at"] = 1
-	w.expireTimed(p, time.Now())
-	w.applyGM(p)
-	if !w.ownsMount(p, "at") || timed() != 0 {
-		t.Fatal("süre dolunca kalıcısı geri gelmeli")
 	}
 }

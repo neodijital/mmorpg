@@ -185,6 +185,10 @@ public static class GameDB
     public static int SuccessPercent(int target) =>
         Upgrade != null && target >= 1 && target <= Upgrade.SuccessPercent.Count ? Upgrade.SuccessPercent[target - 1] : 0;
 
+    /// Koruma Tılsımı takılıyken başarı şansı (sunucu ek şansı ekleyip yollar).
+    public static int CharmSuccessPercent(int target) =>
+        Upgrade != null && target >= 1 && target <= Upgrade.CharmSuccessPercent.Count ? Upgrade.CharmSuccessPercent[target - 1] : SuccessPercent(target);
+
     public static long UpgradeFee(ItemDef it, int target) =>
         Upgrade == null || it == null ? 0 : (long)System.Math.Round(it.Price * Upgrade.FeeRatio * target, System.MidpointRounding.AwayFromZero);
 
@@ -368,10 +372,13 @@ public static class GameDB
         if (Icons.TryGetValue(id, out var tex)) return tex;
         string path = $"res://Esya/Ikon/{id}.png";
         tex = ResourceLoader.Exists(path) ? ResourceLoader.Load<Texture2D>(path) : null;
-        // Aynı kostümün başka süreli olanı (warie_kaski_30) kardeşinin ikonunu kullanır.
+        // Aynı kostümün, bineğin başka süreli olanı (warie_kaski_30, doru_at_7) kardeşinin ikonunu kullanır.
         if (tex == null && Item(id) is { Costume: not null } k)
             foreach (var o in Data.Items)
                 if (o.Model == k.Model && o.Id != id && ResourceLoader.Exists($"res://Esya/Ikon/{o.Id}.png")) { tex = ItemIcon(o.Id); break; }
+        if (tex == null && Item(id) is { Timed: not null } s)
+            foreach (var o in Data.Items)
+                if (o.Timed?.Id == s.Timed.Id && o.Id != id && ResourceLoader.Exists($"res://Esya/Ikon/{o.Id}.png")) { tex = ItemIcon(o.Id); break; }
         Icons[id] = tex;
         return tex;
     }
@@ -392,7 +399,6 @@ public static class GameDB
             case "kolye": return "Kolye";
             case "parsomen": return "Scroll";
             case "kutu": return "Kutu";
-            case "binek": return "Binek Mührü";
             case "sc": return "Buff Scroll";
             case "kostum": return "Kostüm";
             case "sureli": return "Binek ve Yardımcı";
@@ -453,7 +459,7 @@ public static class GameDB
         if (it.Source == "boss" || it.Source == "kutu" || it.Source == "cark" || it.Source == "zindan")
         {
             string where = it.Source == "boss" ? "Sadece bosslardan düşer" : it.Source == "cark" ? "Sadece Şans Çarkı'ndan çıkar" : it.Source == "zindan" ? "Sadece zindan ödülünden çıkar" : it.Type == "silah" ? "Sadece kutulardan ve Jungle Taşları'ndan çıkar" : "Sadece kutulardan çıkar";
-            sb.Append($"[color=#{ItemColor(it).Lightened(0.25f).ToHtml(false)}]◆ {(it.Costume != null ? "Özel kostüm" : it.Type == "silah" ? "Özel silah" : "Özel takı")} · {where}[/color]\n");
+            sb.Append($"[color=#{ItemColor(it).Lightened(0.25f).ToHtml(false)}]◆ {(it.Timed != null ? "Süreli binek" : it.Costume != null ? "Özel kostüm" : it.Type == "silah" ? "Özel silah" : "Özel takı")} · {where}[/color]\n");
         }
 
         var me = Me;

@@ -454,7 +454,7 @@ dinlenme:
   ek: 1.0
   en_az_dk: 30        # bundan kısa ayrılık sayılmaz
 
-# Oyun yöneticisi (GM) karakterleri: test için. Girişte en üst seviyeye çıkar, bütün binekleri öğrenir,
+# Oyun yöneticisi (GM) karakterleri: test için. Girişte en üst seviyeye çıkar,
 # her eşyayı sınıf/seviye sınırı olmadan takar. Sohbete /gm yazınca komutlar çıkar (/ver silah, /temizle...).
 gm:
   karakterler: [Yavuz]

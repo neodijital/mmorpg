@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"slices"
 	"strconv"
 	"time"
 
@@ -87,7 +86,7 @@ func (w *World) handleStoreInfo(p *Player, seq uint32) {
 	for i := range s.Urunler {
 		u := &s.Urunler[i]
 		m := &pb.StoreProduct{Id: u.Kod, Name: u.Ad, Section: u.Bolum, Price: u.Fiyat, Description: u.Aciklama,
-			Items: itemStacks(u.Items), Owned: w.storeOwned(p, u)}
+			Items: itemStacks(u.Items)}
 		if u.Timed != nil {
 			m.Timed = timedRewardsPB([]gamedata.TimedReward{*u.Timed})[0]
 		}
@@ -105,15 +104,6 @@ func (w *World) handleStoreInfo(p *Player, seq uint32) {
 		st.Balance = n
 		send(charID)
 	})
-}
-
-// storeOwned: ürünün bineği/yardımcısı karakterde kalıcı olarak var. Yine de alabilir (pazarda satmak için); ekran uyarır.
-func (w *World) storeOwned(p *Player, u *gamedata.ShopProduct) bool {
-	if u.Timed == nil {
-		return false
-	}
-	_, permanent, _ := w.timedInfo(p, *u.Timed)
-	return permanent
 }
 
 func (w *World) handleStoreBuy(p *Player, seq uint32, req *pb.StoreBuyRequest) {
@@ -231,50 +221,17 @@ func (w *World) handleStorePurchase(p *Player, seq uint32, req *pb.StorePurchase
 	})
 }
 
-// timedInfo: süreli ürünün adı ve karakterde kalıcı olarak var mı. ok false: böyle bir binek/yardımcı yok.
-func (w *World) timedInfo(p *Player, tr gamedata.TimedReward) (name string, permanent, ok bool) {
-	switch tr.Kind {
-	case timedMount:
-		if m := w.data.Binek.ByKod[tr.ID]; m != nil {
-			return m.Ad, slices.Contains(p.progress.Mounts, tr.ID), true
-		}
-	case timedComp:
-		if c := w.data.Binek.CompByKod[tr.ID]; c != nil {
-			return c.Ad, slices.Contains(p.progress.Yardimcilar, tr.ID), true
-		}
-	}
-	return "", false, false
-}
-
 // useTimedItem: çantadaki süreli binek/yardımcı kullanıldı; süresi şimdi başlar, zaten işliyorsa üstüne eklenir.
 func (w *World) useTimedItem(p *Player, slot int, it *gamedata.Item) {
-	tr, now := *it.Timed, time.Now()
-	name, permanent, ok := w.timedInfo(p, tr)
+	name, ok := w.timedName(*it.Timed)
 	if !ok {
 		return
 	}
-	if permanent {
-		if !p.gm {
-			w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, name+" zaten kalıcı olarak sende. Bunu pazarda satabilirsin.")
-			return
-		}
-		// GM'in girişte aldığı kalıcı binek/peri yerini süreliye bırakır ki süre denenebilsin; dolunca girişte geri gelir (applyGM).
-		other := func(id string) bool { return id == tr.ID }
-		if tr.Kind == timedMount {
-			p.progress.Mounts = slices.DeleteFunc(p.progress.Mounts, other)
-		} else {
-			p.progress.Yardimcilar = slices.DeleteFunc(p.progress.Yardimcilar, other)
-		}
-	}
 	p.inv.Take(slot, 1)
 	p.invDirty, p.mountDirty = true, true
-	if p.progress.Sureli == nil {
-		p.progress.Sureli = map[string]int64{}
-	}
-	key := timedKey(tr.Kind, tr.ID)
-	p.progress.Sureli[key] = max(p.progress.Sureli[key], now.UnixMilli()) + int64(tr.Days)*24*time.Hour.Milliseconds()
+	until := p.progress.startTimed(it.Timed.Kind, it.Timed.ID, it.Timed.Days, time.Now())
 	w.sendSystem(p, fmt.Sprintf("%s %s'e kadar senin. Menü → Binek'ten çağırabilirsin.", name,
-		time.UnixMilli(p.progress.Sureli[key]).In(istanbul).Format("02.01.2006 15:04")))
+		time.UnixMilli(until).In(istanbul).Format("02.01.2006 15:04")))
 	w.log.Info("süreli eşya kullanıldı", "oyuncu", p.Name, "esya", it.Kod)
 	w.saveAsync(p)
 }

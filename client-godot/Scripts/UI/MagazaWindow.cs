@@ -194,8 +194,7 @@ public partial class MagazaWindow : GameWindow
         _ad.Text = u.Name + (u.Timed != null ? $" · {u.Timed.Days} gün" : u.Items.Count == 1 && u.Items[0].Count > 1 ? $" × {u.Items[0].Count}" : "");
         _bilgi.Text = u.Description;
         var bitis = u.Timed == null ? null : GameDB.TimedUntil(Client.Mounts, u.Timed.Kind, u.Timed.Id);
-        _uyari.Text = u.Owned ? "Kalıcısı sende var. Bunu pazarda satabilirsin."
-            : bitis != null ? $"Sende var: {GameDB.UntilText(bitis.Value)}. Kullanınca süreye eklenir."
+        _uyari.Text = bitis != null ? $"Sende var: {GameDB.UntilText(bitis.Value)}. Kullanınca süreye eklenir."
             : " ";
         bool yeter = _st.Balance >= u.Price;
         _al.Text = _mesgul ? "Alınıyor..." : yeter ? $"Satın Al · {UiKit.Sayi(u.Price)} {_st.Currency}"

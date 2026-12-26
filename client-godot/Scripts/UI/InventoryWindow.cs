@@ -157,7 +157,7 @@ public partial class InventoryWindow : GameWindow
     }
 
     static readonly string[] TurSirasi =
-        { "iksir", "sc", "silah", "zirh", "kask", "eldiven", "cizme", "kemer", "kolye", "kupe", "yuzuk", "kostum", "binek", "sureli", "parsomen" };
+        { "iksir", "sc", "silah", "zirh", "kask", "eldiven", "cizme", "kemer", "kolye", "kupe", "yuzuk", "kostum", "sureli", "parsomen" };
 
     static bool Once((string id, int adet, int arti) a, (string id, int adet, int arti) b)
     {
@@ -263,7 +263,6 @@ public partial class InventoryWindow : GameWindow
         string stored = GameDB.StoredCostumeText(Client.Inventory?.Items, idx); // çıkarılmış kostüm: bonusu seçilmiş, süresi işliyor
         if (it != null && it.Type == "iksir") acts.Add(("Kullan", () => Client.UseItem(idx)));
         // Kutular çantadan açılmaz: Hazinedar'a götürülür (TreasuryWindow).
-        else if (it != null && it.Type == "binek") acts.Add(("Bineği Öğren", () => Client.UseItem(idx)));
         else if (it?.Timed != null) acts.Add((TimedUntil(it) != null ? $"Süreye {it.Timed.Days} gün ekle" : $"Kullan ({it.Timed.Days} gün başlar)", () => AskTimed(idx)));
         else if (it != null && it.Type == "sc") acts.Add(("Oku (60 dk buff)", () => Client.UseItem(idx))); // süre: genel.yaml → buff.sc_sure_dk
         else if (stored != null) acts.Add(("Giy", () => Client.WearCostume(idx, "")));
@@ -316,7 +315,7 @@ public partial class InventoryWindow : GameWindow
         if (GameDB.Item(id) is not { Timed: not null } it) return;
         GameUI.Instance?.ShowConfirm(it.Name,
             (TimedUntil(it) is { } t ? $"Şu anki süren: {GameDB.UntilText(t)}. Üstüne {it.Timed.Days} gün eklensin mi?" : $"Kullanılsın mı? {it.Timed.Days} günlük süre hemen başlar.") +
-            "\nKullandıktan sonra pazarda satamazsın.", "Kullan", () =>
+            (it.Bound ? "" : "\nKullandıktan sonra pazarda satamazsın."), "Kullan", () =>
             {
                 if (_slots[idx].ItemId == id) Client.UseItem(idx); // onay beklerken yuva değişmiş olabilir
             });

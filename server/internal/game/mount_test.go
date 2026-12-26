@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"mmo/internal/gamedata"
 	"mmo/internal/pb"
 )
 
@@ -18,25 +19,18 @@ func TestMountLearnRideAndDismount(t *testing.T) {
 	if p.Mount != "" {
 		t.Fatal("sahip olmadığı bineğe binmemeli")
 	}
-	// Mührü kullanınca öğrenir, mühür gider.
-	p.inv.Add(w.data, "at_muhru", 2)
-	slot := -1
-	for i, s := range p.inv.Slots {
-		if s.ID == "at_muhru" {
-			slot = i
+	// Süreli atı kullanınca süresi başlar; ikincisi üstüne eklenir. Kalıcı binek yoktur.
+	now := time.Now()
+	p.inv.Slots[5] = Slot{ID: "doru_at_7", Count: 1}
+	p.inv.Slots[6] = Slot{ID: "doru_at_15", Count: 1}
+	for _, x := range []struct{ slot, days int32 }{{5, 7}, {6, 22}} {
+		w.handleUseItem(p, &pb.UseItemRequest{Slot: x.slot})
+		left := w.timedUntil(p, timedMount, "at", now).Sub(now)
+		if want := time.Duration(x.days) * 24 * time.Hour; p.inv.Slots[x.slot].ID != "" || (left-want).Abs() > time.Minute {
+			t.Fatalf("%d gün olmalı: %v", x.days, left)
 		}
 	}
-	w.handleUseItem(p, &pb.UseItemRequest{Slot: int32(slot)})
-	if !w.ownsMount(p, "at") || p.inv.Count("at_muhru") != 1 {
-		t.Fatalf("at öğrenilmeli, bir mühür gitmeli: %v %d", p.progress.Mounts, p.inv.Count("at_muhru"))
-	}
-	// İkinci mühür harcanmaz.
-	w.handleUseItem(p, &pb.UseItemRequest{Slot: int32(slot)})
-	if p.inv.Count("at_muhru") != 1 || len(p.progress.Mounts) != 1 {
-		t.Fatal("aynı binek ikinci kez öğrenilmemeli")
-	}
-	// Kalıcı: kayıttan geri gelir.
-	if pr := loadProgress(p.progress.marshal()); len(pr.Mounts) != 1 || pr.Mounts[0] != "at" {
+	if pr := loadProgress(p.progress.marshal()); pr.Sureli["binek:at"] == 0 || len(pr.Binildi) != 1 {
 		t.Fatalf("binek kaydedilmeli: %+v", pr)
 	}
 
@@ -88,29 +82,52 @@ func TestMountLearnRideAndDismount(t *testing.T) {
 	}
 }
 
-func TestMountSealsOnlyFromBoxes(t *testing.T) {
+// Kutulardan her bineğin 7, 15 ve 30 günlüğü çıkar; canavardan düşmez, tüccarda satılmaz (Yavuz, 26.12.2026).
+func TestTimedMountsFromBoxes(t *testing.T) {
 	w := testWorld()
+	days := map[string]map[int]bool{}
+	for _, b := range w.data.Boxes {
+		for _, r := range b.Icerik {
+			for _, ic := range r.Items {
+				if tr := w.data.Items[ic.Item].Timed; tr != nil {
+					if !w.bound(Slot{ID: ic.Item}) {
+						t.Errorf("%s: kutudan çıkan binek karaktere bağlı olmalı", ic.Item)
+					}
+					if days[tr.ID] == nil {
+						days[tr.ID] = map[int]bool{}
+					}
+					days[tr.ID][tr.Days] = true
+				}
+			}
+		}
+	}
 	for _, m := range w.data.Binek.Order {
-		inBox := false
-		for _, b := range w.data.Boxes {
-			for _, r := range b.Icerik {
-				for _, ic := range r.Items {
-					inBox = inBox || ic.Item == m.Esya
-				}
-			}
+		if d := days[m.Kod]; !d[7] || !d[15] || !d[30] {
+			t.Errorf("%s: kutulardan 7, 15 ve 30 günlüğü çıkmalı: %v", m.Kod, d)
 		}
-		if !inBox {
-			t.Errorf("%s mührü hiçbir kutudan çıkmıyor", m.Esya)
+	}
+	for _, it := range w.data.ItemOrder {
+		if it.Timed != nil && (it.Dukkanda || it.Fiyat > 0) {
+			t.Errorf("%s tüccarda satılmamalı", it.Kod)
 		}
-		if it := w.data.Items[m.Esya]; it.Dukkanda || it.Fiyat > 0 {
-			t.Errorf("%s tüccarda satılmamalı", m.Esya)
-		}
-		for _, md := range w.data.Monsters {
-			for _, d := range md.Dusenler {
-				if d.Esya == m.Esya {
-					t.Errorf("%s canavardan düşmemeli (%s)", m.Esya, md.Kod)
-				}
-			}
-		}
+	}
+}
+
+// Eski kalıcı binek ve mühürler 30 güne döner.
+func TestPermanentMountsConverted(t *testing.T) {
+	now := time.Now()
+	pr := loadProgress([]byte(`{"binekler":["at"],"yardimcilar":["peri"]}`))
+	pr.surelendir(now)
+	want := now.Add(720 * time.Hour).UnixMilli()
+	if pr.Sureli["binek:at"] != want || pr.Sureli["yardimci:peri"] != want || len(pr.Binildi) != 1 {
+		t.Fatalf("30 güne dönmeli: %+v", pr)
+	}
+	pr = loadProgress(pr.marshal())
+	pr.surelendir(now)
+	if pr.Sureli["binek:at"] != want {
+		t.Fatal("ikinci girişte süre uzamamalı")
+	}
+	if gamedata.MigrateItemID("at_muhru") != "doru_at_30_bagli" || gamedata.MigrateItemID("ayi_muhru") != "kosucu_kartal_30_bagli" {
+		t.Fatal("eski mühür 30 günlük eşyaya dönmeli")
 	}
 }
