@@ -451,7 +451,7 @@ public partial class QuestTracker : PanelContainer
             _git.Text = dur ? "Dur" : "Git";
             UiKit.SetButtonColor(_git, dur ? UiTheme.Danger : UiTheme.AccentDark);
         }
-        if (dur && y.Kalan > 0) hedef = $"Yürüyor… {y.Kalan:0} m";
+        if (dur && y.Kalan > 0) bas = $"{y.Kalan:0} m · {bas}";   // nereye yürüdüğü altta yazmaya devam eder
         bool mac = client?.InDuel ?? false;
         string text = $"{bas}|{hedef}|{oran}|{_yuru != null}|{mac}";
         if (text == _shown) return;

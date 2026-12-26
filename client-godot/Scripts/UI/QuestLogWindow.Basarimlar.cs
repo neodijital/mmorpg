@@ -100,7 +100,10 @@ public partial class QuestLogWindow
         bool tamam = biten == d.Steps.Count;
         var siradaki = d.Steps[tamam ? biten - 1 : biten];
         var card = BasarimPaneli(tamam ? new Color(0.10f, 0.17f, 0.11f, 0.97f) : UiTheme.PanelLight, tamam ? new Color(Done, 0.6f) : new Color(0.3f, 0.32f, 0.38f));
-        var v = UiKit.Add(card, new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore });
+        var yan = UiKit.Add(card, new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore });
+        yan.AddThemeConstantOverride("separation", 16);
+        yan.AddChild(new BasarimMadalyasi(d.Id, biten, d.Steps.Count, tamam ? 1f : (float)deger / siradaki.Need));
+        var v = UiKit.Add(yan, new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
         v.AddThemeConstantOverride("separation", 6);
 
         var bas = UiKit.Add(v, new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore });

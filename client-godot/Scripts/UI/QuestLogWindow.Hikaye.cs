@@ -76,7 +76,14 @@ public partial class QuestLogWindow
         sb.SetCornerRadiusAll(12);
         card.AddThemeStyleboxOverride("panel", sb);
         if (!acik) card.Modulate = new Color(1, 1, 1, 0.6f);
-        var v = UiKit.Add(card, new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore });
+        var yan = UiKit.Add(card, new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore });
+        yan.AddThemeConstantOverride("separation", 20);
+        if (YuvarlakResim.Gorev("", q?.MapId ?? 0, 100) is { } resim)
+        {
+            resim.SizeFlagsVertical = SizeFlags.ShrinkBegin;   // sözler açılınca başlığın yanında kalsın
+            yan.AddChild(resim);
+        }
+        var v = UiKit.Add(yan, new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore });
         v.AddThemeConstantOverride("separation", 8);
 
         var head = UiKit.Add(v, new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore });

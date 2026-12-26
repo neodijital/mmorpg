@@ -1,6 +1,8 @@
 // Konuşma kutusu: ekranın altında, sohbetin üstünü örterek konuşanın resmi, adı ve sözü. Oyunu durdurmaz; yürüme alanı,
 // skill'ler ve görev kutusu açıkta kalır. Sahneler dokunarak geçilir (dokunulmazsa okuma süresi sonunda kendiliğinden),
 // kesme görevlerinin sözü birkaç saniye görünüp gider. Dövüşte, pencere açıkken, ölüyken ve yükleme ekranında bekler.
+// Yeni sahne gelince eskisinin okunmamış sözleri düşer: oyuncu demircinin yanındayken Kâhya konuşmaya devam etmesin (hepsi
+// Görevler → Hikâye'de okunur).
 
 using System.Collections.Generic;
 using Godot;
@@ -9,10 +11,11 @@ using Mmo.Net.Proto;
 
 public partial class HikayeKutusu : Control
 {
-    record Soz(StoryLine Satir, bool Sahne);
+    record Soz(StoryLine Satir, bool Sahne, double Geldi);
 
     const float Harf = 45;          // saniyede yazılan harf
     const float ResimBoy = 210;
+    const double AyniAn = 3;        // sn
 
     readonly LinkedList<Soz> _sira = new();
     Soz _acik;
@@ -76,7 +79,19 @@ public partial class HikayeKutusu : Control
     /// Satırları sıraya ekler. sahne: dokunarak geçilir.
     public void Ekle(IEnumerable<StoryLine> satirlar, bool sahne)
     {
-        foreach (var s in satirlar) _sira.AddLast(new Soz(s, sahne));
+        double simdi = Time.GetTicksMsec() / 1000.0;
+        // Aynı anda gelenler (görevin sonu ve sıradaki bölümün girişi) birlikte kalır.
+        if (sahne)
+        {
+            for (var n = _sira.First; n != null;)
+            {
+                var sonra = n.Next;
+                if (simdi - n.Value.Geldi > AyniAn) _sira.Remove(n);
+                n = sonra;
+            }
+            if (_acik != null && simdi - _acik.Geldi > AyniAn) _sure = Mathf.Min(_sure, Mathf.Max(_t, _yazi.Text.Length / Harf) + 1.5f);
+        }
+        foreach (var s in satirlar) _sira.AddLast(new Soz(s, sahne, simdi));
     }
 
     public void Temizle()

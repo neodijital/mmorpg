@@ -68,6 +68,7 @@ public partial class QuestLogWindow
             _list.AddChild(k);
             var s = UiKit.Add(k, new HBoxContainer { MouseFilter = MouseFilterEnum.Pass });
             s.AddThemeConstantOverride("separation", 18);
+            s.AddChild(new BasarimMadalyasi(h.Id, tamam ? 1 : 0, 1, (float)deger / h.Need, 112));
             var v = UiKit.Add(s, new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
             v.AddThemeConstantOverride("separation", 6);
             var ust = UiKit.Add(v, new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore });

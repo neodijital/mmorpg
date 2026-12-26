@@ -11,6 +11,7 @@ public partial class YolOku : Control
     /// Bu kadar yaklaşınca gizlenir (m).
     const float Yakin = 14f;
     const float Boy = 26f;
+    const float AdBosluk = 100f;
 
     readonly HudScreen _hud;
     Vector2? _yer;          // gösterilen yer (dünya x, z)
@@ -99,6 +100,13 @@ public partial class YolOku : Control
         {
             yon = arkada ? new Vector2(kam.X, Mathf.Max(0.35f * Mathf.Abs(kam.X), kam.Z)).Normalized() : fark.Normalized();
             nokta = orta + yon * yaricap;
+        }
+        // Kendi adının üstüne binmesin: dümdüz ileride yürürken ad hep tam ortada durur.
+        var bas = lp.GlobalPosition + new Vector3(0, 2.3f, 0);
+        if (!cam.IsPositionBehind(bas))
+        {
+            var ad = cam.UnprojectPosition(bas);
+            if (Mathf.Abs(nokta.X - ad.X) < 190 && nokta.Y > ad.Y - AdBosluk && nokta.Y < ad.Y + 60) nokta.Y = ad.Y - AdBosluk;
         }
         Position = nokta.Round();
         int metre = Mathf.RoundToInt(uzak);
