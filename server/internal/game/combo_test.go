@@ -117,7 +117,7 @@ func TestComboSartlari(t *testing.T) {
 		{"en erken adım", false, false, []adim{{0.12, 0.2, true}, {0.2, 0.2, false}}, 0.3},
 		{"erken adım", false, false, []adim{{0.05, 0.2, true}, {0.5, 0.4, false}}, 1},
 		{"kısa adım", false, false, []adim{{0.4, 0.1, true}, {0.5, 0.1, false}}, 1},
-		{"yürümeye devam", false, false, []adim{{0.4, 0.3, true}, {0.5, 0.3, true}}, 0.4},
+		{"yürümeye devam", false, false, []adim{{0.4, 0.3, true}, {0.5, 0.3, true}}, 1},
 		{"koşarken basıldı", false, true, []adim{{0.4, 0.3, true}, {0.5, 0.3, false}}, 1},
 		{"yalnız döndü", false, false, []adim{{0.4, 0, false}}, 1},
 		{"Okçu durdu", true, false, []adim{{0.2, 0.3, true}, {0.35, 0.3, false}}, 0.35},
@@ -219,7 +219,7 @@ func TestOkcuYururkenBasilanOk(t *testing.T) {
 }
 
 // Yavuz 26.12.2026: Büyücü koşarken hasar/zayıflatma büyüsü atamaz; basılan büyü durunca atılır. Işınlanma, Mana Kalkanı,
-// öbür sınıflar ve düello skill'leri serbest.
+// düello skill'leri serbest.
 func TestBuyucuKosarkenBuyuAtamaz(t *testing.T) {
 	kur := func() (*World, *Player, *Monster) {
 		w := detPvPWorld()
@@ -264,12 +264,13 @@ func TestBuyucuKosarkenBuyuAtamaz(t *testing.T) {
 		t.Error("koşmaya devam edenin büyüsü unutulmalı ve uyarı gitmeli")
 	}
 
-	// Kural öbür sınıflara ve düello skill'lerine işlemez.
+	// Kural bütün sınıfların saldırı skill'lerine işler; hareketli olanlara, güçlendirmeye, iyileştirmeye ve düelloya işlemez.
+	serbest := map[string]bool{"atilim": true, "arkadan_vurus": true, "kacis_atisi": true}
 	for _, sk := range w.data.Skills {
-		buyu := !sk.Duel && sk.Class == pb.CharacterClass_CLASS_MAGE && (sk.Tur == "hasar" || sk.Tur == "zayiflatma")
-		ok := !sk.Duel && sk.SilahTuru == "yay" && sk.Hareket != "geri"
-		if w.durmali(sk) != (buyu || ok) {
-			t.Errorf("%s: durmali %v", sk.Kod, w.durmali(sk))
+		want := !sk.Duel && !serbest[sk.Kod] && (sk.Tur == "hasar" || sk.Tur == "zayiflatma")
+		q := fighterOf(t, w, 9, "Sınıf", 60, max(sk.Class, 1), 100, 100)
+		if w.durmali(q, sk) != want {
+			t.Errorf("%s: durmali %v", sk.Kod, w.durmali(q, sk))
 		}
 	}
 
@@ -286,6 +287,46 @@ func TestBuyucuKosarkenBuyuAtamaz(t *testing.T) {
 		}
 		if p.combo.yapti != durdu || w.kosarkenOlmaz(p, w.data.Skills["ates_topu"], at) == durdu {
 			t.Errorf("durdu=%v: combo %v", durdu, p.combo.yapti)
+		}
+	}
+}
+
+// Yavuz 26.12.2026: aynı kural Savaşçı, Hançer Çevik ve Sağlıkçı'da da var. Yakın dövüş skill'i durunca 0,1 sn'de çıkar.
+func TestHerSinifKosarkenSaldiramaz(t *testing.T) {
+	for _, c := range []struct {
+		sinif pb.CharacterClass
+		skill string
+		dur   float64
+	}{
+		{pb.CharacterClass_CLASS_WARRIOR, "guclu_darbe", 0.1},
+		{pb.CharacterClass_CLASS_WARRIOR, "yarma", 0.1},
+		{pb.CharacterClass_CLASS_ROGUE, "zayiflatan_kesik", 0.1},
+		{pb.CharacterClass_CLASS_PRIEST, "kutsal_isik", 0.3},
+		{pb.CharacterClass_CLASS_PRIEST, "lanet", 0.3},
+	} {
+		w := detPvPWorld()
+		p := fighterOf(t, w, 1, "Koşan", 60, c.sinif, 100, 100)
+		p.MP = p.dv.MaxMP
+		m := testMonster(w, "kara_ayi", 101.5, 100)
+		m.HP, m.MaxHP = 1<<30, 1<<30
+		now := time.Now()
+		p.Moving, p.lastStep = true, now
+		w.handleUseSkill(p, &pb.UseSkillRequest{SkillId: c.skill, TargetId: m.ID})
+		if !p.combo.bas.IsZero() || p.okBekle.req == nil {
+			t.Fatalf("%s koşarken atılmamalı, beklemeli", c.skill)
+		}
+		p.Moving = false
+		sk := w.data.Skills[c.skill]
+		if at := now.Add(time.Duration((c.dur - 0.02) * float64(time.Second))); !w.kosarkenOlmaz(p, sk, at) {
+			t.Errorf("%s: %.2f sn dolmadan atılmamalı", c.skill, c.dur)
+		}
+		if at := now.Add(time.Duration((c.dur + 0.01) * float64(time.Second))); w.kosarkenOlmaz(p, sk, at) {
+			t.Errorf("%s: %.2f sn dolunca atılmalı", c.skill, c.dur)
+		}
+		p.lastStep = now.Add(-time.Second)
+		w.okBekleyen(p, time.Now())
+		if p.combo.bas.IsZero() {
+			t.Errorf("%s durunca atılmalı", c.skill)
 		}
 	}
 }

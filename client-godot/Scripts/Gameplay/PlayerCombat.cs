@@ -513,9 +513,8 @@ public partial class PlayerCombat : Node
         if (me == null || me.Dead || me.Mp < GameDB.SkillMp(sk)) return;
         foreach (var e in me.Effects)
             if (e == "sersem" || e == "don" || e == "susturma") return;
-        // Yürürken basılan oku ve büyüyü sunucu durunca atar (okBeklet); klip de o zaman başlasın.
-        bool durmali = sk.WeaponKind == "yay" ? sk.Id != "kacis_atisi"
-            : sk.Class == CharacterClass.ClassMage && !sk.Duel && sk.Kind is "hasar" or "zayiflatma";
+        // Yürürken basılan saldırı skill'ini sunucu durunca atar (okBeklet); klip de o zaman başlasın. Hareketli olanlar hariç.
+        bool durmali = !sk.Duel && (sk.Kind is "hasar" or "zayiflatma") && sk.Id is not ("atilim" or "arkadan_vurus" or "kacis_atisi");
         if (durmali && LocalPlayer.Instance is { Yuruyor: true }) return;
         LocalPlayer.Instance?.View?.PlaySkill(sk.Id, true);
     }

@@ -164,8 +164,8 @@ func (w *World) kiteStep(p *Player, boss *Monster, now time.Time) {
 			break
 		}
 	}
-	// Büyücü koşar, büyü için durur (dovus.buyucu_durma_suresi); menzilden çıkacaksa da durur.
-	if dur := w.data.Genel.Dovus.BuyucuDurmaSuresi; dur > 0 && p.gcdUntil.Sub(now).Seconds() < dur {
+	// Büyücü koşar, büyü için durur (dovus.durma_suresi); menzilden çıkacaksa da durur.
+	if dur := w.data.Genel.Dovus.DurmaSuresi; dur > 0 && p.gcdUntil.Sub(now).Seconds() < dur {
 		if p.Moving {
 			w.handleMove(p, &pb.MoveRequest{Position: &pb.Vec2{X: p.X, Z: p.Z}, Yaw: p.Yaw})
 		}
