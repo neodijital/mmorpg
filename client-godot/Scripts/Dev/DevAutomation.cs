@@ -151,6 +151,7 @@ public partial class DevAutomation : Node
             if (a == "--cusse") { await CusseTest(); return; }   // CusseTest.cs
             if (a == "--odunc-parca") { await OduncParcaTest(); return; }   // OduncParcaTest.cs
             if (a == "--kasklar") { await KaskTest(); return; }   // KaskTest.cs
+            if (a == "--yuzler") { await YuzTest(); return; }   // YuzTest.cs
             if (a == "--zirh-turu") { await ZirhTuruTest(); return; }   // ZirhTuruTest.cs
             if (a == "--silah-turu") { await SilahTuruTest(); return; }   // SilahTuruTest.cs
             if (a == "--giyim-suresi") { await GiyimSuresiTest(); return; }   // GiyimSuresiTest.cs
