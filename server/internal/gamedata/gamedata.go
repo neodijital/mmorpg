@@ -1646,6 +1646,7 @@ type Data struct {
 	Hazine  *Hazine   // hazine.yaml (hazine.go); kapalıysa nil
 	Hedef   *Hedefler // hedefler.yaml (hedef.go)
 	Wheel   *Wheel    // cark.yaml: Şans Çarkı (cark.go)
+	Shop    *Shop     // magaza.yaml: gerçek parayla satılan paketler (magaza.go)
 	Costume Costumes  // kostumler.yaml: süreli kostüm seti (kostum.go)
 	Klan    Clan      // klanlar.yaml (klan.go)
 
@@ -2609,6 +2610,7 @@ func Load(dir string) (*Data, error) {
 	d.loadMounts(bad)
 	d.loadDuel(bad)
 	d.loadWheel(bad)
+	d.loadShop(bad)
 	d.loadCostumes(bad)
 	d.loadMergeAndSets(bad)
 	d.loadClans(bad)

@@ -1,6 +1,7 @@
 # Go
 server/bin/
 server/config.yaml
+server/play-anahtari*.json
 *.exe
 *.log
 
