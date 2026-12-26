@@ -1,6 +1,6 @@
 // Demirci (eşya yükseltme) penceresi: yuvalı düzen.
 //
-// Kurgu belgesi "10.4 Eşya yükseltme" ve "10.7 Koruma Tılsımı". Kurallar sunucudadır (server/internal/game/upgrade.go);
+// Kurgu belgesi "10.4 Eşya yükseltme" ve "10.7 Elvoras Grace" (eski adı Koruma Tılsımı). Kurallar sunucudadır (server/internal/game/upgrade.go);
 // bu pencere yalnız arayüzdür. Solda yuvalar (ortada büyük Eşya yuvası, altta Scroll, Tılsım ve 3 Ek yuva), sağda
 // oyuncunun çantası. Ek yuvalar takı birleştirmesi içindir (birlestirme.yaml, server/internal/game/merge.go): 3 aynı
 // takı + Scroll yuvasında Accessory Scroll. Eşya yuvası ile Ek yuvalar birlikte kullanılmaz: birine konunca öteki boşalır. Çantadan yuvaya basılı tutup sürükle ya da dokun (uygun boş yuvaya gider);
@@ -57,9 +57,9 @@ public partial class SmithWindow : GameWindow
         },
         new SlotSpec
         {
-            Kind = SlotKind.Charm, Caption = "Tılsım",
+            Kind = SlotKind.Charm, Caption = "Grace",
             Accepts = (it, _) => it != null && it.Id == (GameDB.Upgrade?.CharmItem ?? "") && it.Id != "",
-            Reject = "Tılsım yuvasına yalnız Koruma Tılsımı konur.",
+            Reject = "Bu yuvaya yalnız Elvoras Grace konur.",
         },
         ExtraSpec(), ExtraSpec(), ExtraSpec(),
     };
@@ -152,7 +152,7 @@ public partial class SmithWindow : GameWindow
         var right = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         h.AddChild(right);
         _bagInfo = UiKit.Label(right, "Çanta", UiTheme.FontNormal, UiTheme.Accent);
-        var tip = UiKit.Label(right, "Dokun: uygun yuvaya koy · Basılı tut: sürükle\nScroll ve Gold her denemede harcanır, takılıysa tılsım da.", UiTheme.FontSmall - 4, UiTheme.TextDim);
+        var tip = UiKit.Label(right, "Dokun: uygun yuvaya koy · Basılı tut: sürükle\nScroll ve Gold her denemede harcanır, takılıysa Elvoras Grace de.", UiTheme.FontSmall - 4, UiTheme.TextDim);
         tip.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         var sc = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         right.AddChild(sc);
@@ -450,14 +450,14 @@ public partial class SmithWindow : GameWindow
         string gc = gold >= fee ? "e0a838" : "ff6b6b";
         sb.Append($"Ücret: [color=#{gc}]{Gold(fee)}{(gold < fee ? " (Gold yetmiyor)" : "")}[/color]");
         if (!burnStep)
-            sb.Append(charm != null ? "   ·   Tılsım: takılı (bu basamakta harcanmaz)\n" : "   ·   Tılsım: yok\n");
+            sb.Append(charm != null ? "   ·   Elvoras Grace: takılı (bu basamakta harcanmaz)\n" : "   ·   Elvoras Grace: yok\n");
         else
             sb.Append(charm != null
-                ? $"   ·   Tılsım: [color=#7fe0d0]takılı (şans %{GameDB.SuccessPercent(target)} → %{chance})[/color]\n"
-                : $"   ·   Tılsım: yok (takarsan şans %{GameDB.CharmSuccessPercent(target)})\n");
+                ? $"   ·   Elvoras Grace: [color=#7fe0d0]takılı (şans %{GameDB.SuccessPercent(target)} → %{chance})[/color]\n"
+                : $"   ·   Elvoras Grace: yok (takarsan şans %{GameDB.CharmSuccessPercent(target)})\n");
         sb.Append("Başarısız olursa: ");
         if (!burnStep) sb.Append($"[color=#8fd18f]başarısızlık yok, +{burnFrom}'e kadar kesin başarı[/color]");
-        else if (chance >= 100) sb.Append("[color=#8fd18f]başarısızlık yok, tılsımla kesin başarı[/color]");
+        else if (chance >= 100) sb.Append("[color=#8fd18f]başarısızlık yok, Elvoras Grace ile kesin başarı[/color]");
         else sb.Append("[color=#ff6b6b]Eşya yanar[/color]");
         _info.Text = sb.ToString();
 
@@ -613,8 +613,8 @@ public partial class SmithWindow : GameWindow
             var item = PlacedStack(SlotKind.Item);
             int hedef = item.Plus + 1, duz = GameDB.SuccessPercent(hedef), tilsimli = GameDB.CharmSuccessPercent(hedef);
             string sans = PlacedStack(SlotKind.Charm) != null
-                ? $"Koruma Tılsımı takılı, şansın %{tilsimli}."
-                : $"Koruma Tılsımı takılı değil, şansın %{duz} (tılsımla %{tilsimli}).";
+                ? $"Elvoras Grace takılı, şansın %{tilsimli}."
+                : $"Elvoras Grace takılı değil, şansın %{duz} (takarsan %{tilsimli}).";
             GameUI.Instance.ShowConfirm("Eşya yanabilir",
                 $"{sans} +{hedef} başarısız olursa {GameDB.ItemName(item.ItemId, item.Plus)} YANAR (kalıcı olarak silinir).\n\nEmin misin?",
                 "Evet, yükselt", Go, tehlikeli: true);

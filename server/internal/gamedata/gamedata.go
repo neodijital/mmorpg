@@ -2954,7 +2954,7 @@ func (d *Data) validateUpgrade(bad func(string, ...any)) {
 		if it := d.Items[u.KorumaTilsimi]; it == nil {
 			bad("yukseltme.yaml: koruma_tilsimi %q esyalar.yaml'da yok", u.KorumaTilsimi)
 		} else if it.Fiyat != 0 || it.Dukkanda {
-			bad("yukseltme.yaml: Koruma Tılsımı NPC'de satılmaz (esyalar.yaml'da fiyat: 0 olmalı)")
+			bad("yukseltme.yaml: Elvoras Grace NPC'de satılmaz (esyalar.yaml'da fiyat: 0 olmalı)")
 		}
 	}
 	for _, m := range d.Genel.PvP.Tuccar {

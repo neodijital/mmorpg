@@ -228,6 +228,9 @@ public static class JungleDekor
         }
     }
 
+    /// Bu sahnenin kendi Tripo modelleri (yükleme ekranında arka planda okunur; HaritaYukleyici.cs).
+    public static readonly string[] Modeller = { "Kit_Cadir", "Kit_SivriKazik", "Kit_Tapinak_Sutun", "Kit_Tapinak_Kirik", "Kit_Tapinak_Dip", "Kit_Tapinak_Govde", "Kit_SarmasikKapi" };
+
     static Mesh Kit(string ad, int asama) => Nature.Model(ad, asama < 4 ? _temalar[asama] : _arena, null);
 
     // ---------------------------------------------------------------- 1. Sarmaşık Yolu
@@ -367,12 +370,13 @@ public static class JungleDekor
     static void Tapinak(Kurucu o)
     {
         var tas = Malzeme("castle_wall_varriation.jpg", new Color(0.92f, 0.98f, 0.84f));
-        var tam = Sutun(tas, 7.2f, true);
-        var kirik = Sutun(tas, 4.2f, false);
-        var dip = Sutun(tas, 1.7f, false);
-        var govde = Govde(tas, 3.4f);
+        // Kırık, dip ve devrik parça aynı Tripo sütunundan kesildi (tools/tripo/kit_kes.py); ölçüler metre.
+        var tam = Kit("Kit_Tapinak_Sutun", 2) ?? Sutun(tas, 7.2f, true);
+        var kirik = Kit("Kit_Tapinak_Kirik", 2) ?? Sutun(tas, 4.2f, false);
+        var dip = Kit("Kit_Tapinak_Dip", 2) ?? Sutun(tas, 1.7f, false);
+        var govde = Kit("Kit_Tapinak_Govde", 2) ?? Govde(tas, 3.4f);
         var blok = Kutu(tas, new Vector3(1.6f, 0.8f, 1.0f));
-        var kiris = Kutu(tas, new Vector3(9.6f, 0.9f, 1.5f));
+        var kiris = Kutu(tas, new Vector3(10.9f, 0.9f, 1.5f));
 
         // Yolun iki yanında sütun dizisi: kimi ayakta, kimi kırık, kimi devrik.
         int s = 0;
@@ -393,7 +397,7 @@ public static class JungleDekor
         foreach (float z in new[] { 315.5f, 386.5f })
         {
             float y = Mathf.Max(o.Zemin(-4f, z), o.Zemin(4f, z));
-            foreach (int yan in new[] { -1, 1 }) o.Koy("tapinak", tam, yan * 4.1f, z, 0, taban: 0f, y: y - o.Zemin(yan * 4.1f, z));
+            foreach (int yan in new[] { -1, 1 }) o.Koy("tapinak", tam, yan * 4.4f, z, 0, taban: 0f, y: y - o.Zemin(yan * 4.4f, z));
             o.Koy("tapinak", kiris, 0, z, 0, taban: 0f, y: y + 8.0f - o.Zemin(0, z));
         }
         // Dış sıra ve saçılmış bloklar.
@@ -432,7 +436,27 @@ public static class JungleDekor
         return c;
     }
 
-    static Mesh Kutu(Material m, Vector3 boy) => new BoxMesh { Size = boy, Material = m };
+    /// Taş blok: doku her yüzde metre ölçüsünde (2,6 m'de bir), uzun kirişte uzayıp ahşaba benzemesin.
+    static Mesh Kutu(Material m, Vector3 boy)
+    {
+        var st = new SurfaceTool();
+        st.Begin(Mesh.PrimitiveType.Triangles);
+        foreach (var n in new[] { Vector3.Right, Vector3.Left, Vector3.Up, Vector3.Down, Vector3.Back, Vector3.Forward })
+        {
+            var u = Mathf.Abs(n.Y) > 0.5f ? Vector3.Right : Vector3.Up.Cross(n);
+            var v = n.Cross(u);
+            foreach (var (x, y) in new[] { (-1, -1), (-1, 1), (1, 1), (-1, -1), (1, 1), (1, -1) })
+            {
+                var p = (n + u * x + v * y) * boy * 0.5f;
+                st.SetNormal(n);
+                st.SetUV(new Vector2(p.Dot(u), -p.Dot(v)) / 2.6f);
+                st.AddVertex(p);
+            }
+        }
+        st.Index();
+        st.SetMaterial(m);
+        return st.Commit();
+    }
 
     // ---------------------------------------------------------------- 4. Kabile Kampı
 
@@ -475,6 +499,7 @@ public static class JungleDekor
     static Mesh Kazik()
     {
         if (_kazik != null) return _kazik;
+        if ((_kazik = Kit("Kit_SivriKazik", 3)) != null) return _kazik;
         var st = new SurfaceTool();
         st.Begin(Mesh.PrimitiveType.Triangles);
         st.AppendFrom(new CylinderMesh { TopRadius = 0.15f, BottomRadius = 0.2f, Height = 2.6f, RadialSegments = 6, Rings = 1 }, 0, new Transform3D(Basis.Identity, new Vector3(0, 1.3f, 0)));
@@ -489,6 +514,7 @@ public static class JungleDekor
     static Mesh Cadir()
     {
         if (_cadir != null) return _cadir;
+        if ((_cadir = Kit("Kit_Cadir", 3)) != null) return _cadir;
         const float r = 2.5f, h = 4.4f;
         var deri = new SurfaceTool();
         deri.Begin(Mesh.PrimitiveType.Triangles);

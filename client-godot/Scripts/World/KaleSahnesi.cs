@@ -520,12 +520,16 @@ public partial class KaleSahnesi : Node3D
         });
     }
 
-    static ArrayMesh _mangal;
+    /// Bu sahnenin Tripo modelleri (metre ölçüsünde; yükleme ekranında okunur). Yoksa kodla çizilen kullanılır.
+    public static readonly string[] Modeller = { "Kit_KaleMangal", "Kit_SivriKazik" };
+
+    static Mesh _mangal;
 
     /// Ayaklı demir mangal (kapı ve taht yanlarında).
-    static ArrayMesh Mangal()
+    static Mesh Mangal()
     {
         if (IsInstanceValid(_mangal)) return _mangal;
+        if ((_mangal = Kit("Kit_KaleMangal")) != null) return _mangal;
         var st = new SurfaceTool();
         st.Begin(Mesh.PrimitiveType.Triangles);
         void S(float ust, float alt, float h, float y, int n = 14) => st.AppendFrom(
@@ -544,7 +548,7 @@ public partial class KaleSahnesi : Node3D
         return _mangal = st.Commit();
     }
 
-    static readonly ArrayMesh[] _kazik = new ArrayMesh[4];
+    static readonly Mesh[] _kazik = new Mesh[4];
 
     static StandardMaterial3D KabukMalzeme => IsInstanceValid(_kabuk) ? _kabuk : _kabuk = new StandardMaterial3D
     {
@@ -553,9 +557,10 @@ public partial class KaleSahnesi : Node3D
 
     /// Kabuklu ağaç gövdesinden kazık (k: 0-2): hafif eğri, boğumlu, ucu baltayla dört yüzlü yontulmuş, dibi çamurlu.
     /// k = 3: kazıkların yaslandığı yatay kütük (iki ucu kesik).
-    static ArrayMesh Kazik(int k)
+    static Mesh Kazik(int k)
     {
         if (IsInstanceValid(_kazik[k])) return _kazik[k];
+        if (k < 3 && (_kazik[k] = Kit("Kit_SivriKazik")) != null) return _kazik[k];
         const int Yuz = 9;
         var r = new RandomNumberGenerator { Seed = (ulong)(71 + k) };
         bool kutuk = k == 3;
@@ -626,8 +631,8 @@ public partial class KaleSahnesi : Node3D
             var yan = ek.Cross(Vector3.Up).Normalized();
             Ekle(o, Kazik(3), new Transform3D(new Basis(yan, ek * boy, yan.Cross(ek)), p), true);
             var ayak = p + dogrultu * 0.35f;
-            ayak.Y = Yukseklik(ayak) - 2.35f;
-            Ekle(o, Kazik(1), new Transform3D(new Basis(Vector3.Up, t), ayak + yon * 0.2f), true);
+            ayak.Y = Yukseklik(ayak) + 0.62f;   // ters dikilir: sivri uç toprağın içinde, küt dip kütüğe dayanır
+            Ekle(o, Kazik(1), new Transform3D(new Basis(Vector3.Up, t) * new Basis(Vector3.Right, Mathf.Pi), ayak + yon * 0.2f), true);
         }
     }
 

@@ -206,10 +206,10 @@ esyalar:
   - { kod: duello_defans_sc, ad: Düello Defans SC, tur: sc, buff: sc_defans, deger: 100,  fiyat: 0, yigin: 1000, renk: "#e8c860",
       aciklama: "60 dk defans +100. Düello Sezonu galibiyet ödülü. Defans SC ile üst üste binmez; üzerinde Sağlıkçı'nın Defans buff'ı varken kullanılamaz." }
 
-  # Koruma Tılsımı (kurgu 10.7): +5'e kadar kesin başarı, sonrasında ek şans (yukseltme.yaml); eşyayı yanmaktan
+  # Elvoras Grace (eski adı Koruma Tılsımı, Yavuz kararı 26.12.2026; kodu aynı kaldı; kurgu 10.7): +5'e kadar kesin başarı, sonrasında ek şans (yukseltme.yaml); eşyayı yanmaktan
   # korumaz. NPC'de ve gerçek parayla
   # satılmaz (fiyat: 0); bekçi, dünya bossu ve PvP tüccarından gelir. Üst üste yığılır, pazarda satılır.
-  - { kod: koruma_tilsimi,  ad: Koruma Tılsımı, tur: diger, fiyat: 0, yigin: 1000, renk: "#7fe0d0",
+  - { kod: koruma_tilsimi,  ad: Elvoras Grace, tur: diger, fiyat: 0, yigin: 1000, renk: "#7fe0d0",
       aciklama: "Demirci'de +5'e kadar yükseltme kesin tutar, +6 ve sonrasında başarı şansı artar. Başarısız olursa eşya yine yanar. Bekçilerden, dünya bosslarından ve PvP tüccarından gelir." }
 
   # ---------------- Unique boss eşyaları: her sınıfa 6 eşya (kurgu belgesi 10.5) ----------------
