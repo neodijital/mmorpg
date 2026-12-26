@@ -275,8 +275,8 @@ public partial class DevAutomation : Node
         ui.SelectedCharacterId = c.Id;
         await ui.RefreshCharactersAsync();
         ui.Show(ui.CharacterSelect);
-        await Wait(0.3);
-        await Shot("karakter_sec");
+        await Wait(1.6);
+        await Shot("karakter_sec");   // kartın yüzü çekilsin
         if (Array.IndexOf(OS.GetCmdlineUserArgs(), "--giris") >= 0) { await GirisTest(ui, client); return; }   // GirisTest.cs
 
         ui.EnterWorld(c.Id);
