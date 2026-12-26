@@ -1,4 +1,4 @@
-// Baştan oynama denemesi (DevAutomation): --oto-test --tek-harita --bastan-oyna [--sure=1500] [--sinif=1..4]
+// Baştan oynama denemesi (DevAutomation): --oto-test --tek-harita --bastan-oyna [--sure=1500] [--kare=12] [--sinif=1..4]
 // Yeni bir karakteri oyuncunun gördüğü düğmelerle oynar: görev takipçisinde "Git", "Saldır", skill, "Topla", iksir,
 // öneri kartı. GM komutu kullanmaz. Her görevin süresini, ölümleri ve iksirleri yazar; amaç yeni oyuncunun takılacağı yeri
 // ve boşlukları bulmak (denge ölçümü değildir). Görev 6 dakika ilerlemezse neden takıldığını yazıp durur.
@@ -36,6 +36,10 @@ public partial class DevAutomation
 
         // Dakikada bir bellek ve düğüm sayısı: sürekli artıyorsa bir şey bırakılmıyordur.
         double sonOlcum = 0;
+        // --kare=SN: bu aralıkla ekran görüntüsü (arada 3B çizilmez, yavaş makinede oyun akar).
+        double kareAra = 0, sonKare = 0;
+        foreach (var a in args) if (a.StartsWith("--kare=")) kareAra = double.Parse(a.Substring(7), CultureInfo.InvariantCulture);
+        if (kareAra > 0) GetViewport().Disable3D = true;
         void Olc()
         {
             if (Saat() - sonOlcum < 60) return;
@@ -89,6 +93,14 @@ public partial class DevAutomation
         {
             await Wait(0.25);
             Olc();
+            if (kareAra > 0 && Saat() - sonKare > kareAra)
+            {
+                sonKare = Saat();
+                GetViewport().Disable3D = false;
+                await Wait(0.3);
+                await Shot($"an_{Saat() - t0:000}");
+                GetViewport().Disable3D = true;
+            }
             var me = client.Me;
             if (me.Dead)
             {

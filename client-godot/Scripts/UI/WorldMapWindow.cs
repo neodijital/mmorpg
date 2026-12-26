@@ -173,6 +173,14 @@ public partial class WorldMapWindow : Control
         ListeSec(false);
     }
 
+    /// Bir haritada bir yeri ortalayıp aç (Hazine Haritası).
+    public void OpenYer(int harita, Vector2 yer)
+    {
+        Open();
+        foreach (var m in GameDB.Maps) if (m.Id == harita && _shown?.Id != harita) { Show(m); break; }
+        Odakla(yer, 2.5f);
+    }
+
     void Show(MapDef map)
     {
         _shown = map;

@@ -134,7 +134,7 @@ public partial class OtoYuruyus : Node
     }
 
     /// Haritadaki bir yere (dünya x, z) yürü; başka haritadaysa geçit üzerinden.
-    public void YereGit(int harita, Vector2 p, float dur) => NoktayaGit(harita, p, dur, "");
+    public void YereGit(int harita, Vector2 p, float dur, string id = "") => NoktayaGit(harita, p, dur, id);
 
     /// Görevin bu haritadaki yeri: gidilecek nokta ya da canavarın oyuncuya en yakın bölgesi; başka haritadaysa null.
     public static Vector2? GorevYeri(MapQuestInfo q, MapDef harita)

@@ -162,9 +162,16 @@ public partial class IlkAdimlar : Control
             if (_acik == null) return;
             _yazi.Text = _acik.Yazi;
             _t = 0;
+            _isinde = 0;
             Ses.Cal("bildirim", -8);
         }
         _t += (float)delta;
+        // "Git"le yürüyüp dövüşen oyuncu joystick'e hiç dokunmayabilir: ipucu orada takılıp sıradakileri bekletmesin.
+        if (_acik.Ad is "yuru" or "kamera")
+        {
+            if (OtoYuruyus.Instance is { Aktif: true } || PlayerCombat.Instance is { Attacking: true }) _isinde += delta;
+            if (_isinde > 10) { _isinde = 0; Bitir(_acik); return; }
+        }
         _yer = _acik.Yer();
         _kutu.Visible = true;
         Yerlestir();
@@ -187,6 +194,7 @@ public partial class IlkAdimlar : Control
     }
 
     int _sonIksir;
+    double _isinde;   // açık ipucu dururken otomatik yürüyüşte ve dövüşte geçen süre
 
     /// Kutu, gösterdiği yerin üstünde (sığmıyorsa altında), ekranın içinde.
     void Yerlestir()

@@ -84,6 +84,7 @@ type siteVeri struct {
 	Bolumler     []siteBolum
 	Zindan       *siteZindan // kapalıysa nil: sayfa ve bağlantıları görünmez
 	Kule         *siteKule   // kapalıysa nil
+	Hazine       *siteHazine // kapalıysa nil
 	Kutular      []siteKutu
 	EsyaGruplari []siteEsyaGrubu
 	sinifNo      map[string]pb.CharacterClass
@@ -186,7 +187,7 @@ func siteVerisi(dir string) (*siteVeri, error) {
 		return y
 	}
 	v.Yaratik = len(yazi)
-	v.Zindan, v.Kule, v.Kutular = siteZindani(d, yaratik), siteKulesi(d, yaratik), siteKutulari(d)
+	v.Zindan, v.Kule, v.Hazine, v.Kutular = siteZindani(d, yaratik), siteKulesi(d, yaratik), siteHazinesi(d), siteKutulari(d)
 	for _, h := range d.Maps {
 		r, ok := haritaResim[h.Kod]
 		if !ok {
