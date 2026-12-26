@@ -5,7 +5,7 @@
 //  - Parti kanalı (partideyken): sadece parti üyeleri görür, uzakta olsalar da.
 //  - Klan kanalı (klandayken, 0.87.0): sadece klan üyeleri görür ("/k mesaj").
 //  - Kısayollar: "/k mesaj" klan, "/pt mesaj" parti, "/p mesaj" pazar, "/g mesaj" genel, "/y mesaj" yakın, "/w isim mesaj" özel mesaj, "/r mesaj" bana son özel mesaj yazana cevap,
-//    "/selam", "/dans", "/otur"... karakter hareketi. Gülen yüz düğmesi: hareketler ve hazır sözler (HareketMenusu.cs).
+//    "/selam", "/alkis", "/zafer": karakter hareketi. Gülen yüz düğmesi: hareketler ve hazır sözler (HareketMenusu.cs).
 //  - Yakın sohbet mesajları konuşanın başının üstünde balon olarak da görünür.
 //  - PvP haritasında kim kimi yendi (sunucu: CHAT_KILL): "Yavuz yendi: Elif (326, 204)", kendi ırkın mavi, öbür ırk kırmızı.
 //  - Sohbet yazışmalar, duyurular ve etkinlik haberleri içindir. Bilgi satırları (alınan Gold ve eşya, "henüz hazır
@@ -307,7 +307,7 @@ public partial class ChatPanel : VBoxContainer
                     OnOzelMesaj?.Invoke("", rest);
                     return;
                 default:
-                    // "/selam", "/dans": karakter hareketi.
+                    // "/selam", "/zafer": karakter hareketi.
                     if (GameDB.Hareket(parts[0][1..].ToLowerInvariant()) is not { } h) break;
                     _input.Text = "";
                     _input.ReleaseFocus();

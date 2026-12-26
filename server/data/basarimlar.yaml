@@ -9,7 +9,7 @@
 #   seviye, kesim (canavar), bekci, boss (dünya bossu), tur (Yaratık Defteri'ndeki tür), harita_gorevi,
 #   muhur (Güneş Mührü parçası), arkadas, binek, saat (oyun süresi), arti (yaptığın en yüksek +), pvp_puan (şu anki toplam puanın en yükseği),
 #   zindan (bitirilen), kule (Nöbet Kulesi'nde temizlenen en yüksek kat), kutu, yanan (Demirci'de yanan eşya), olum,
-#   kacis (boss'un kırmızı alanından kaçış), hareket (selam, dans...), giris (ayrı günlerde giriş)
+#   kacis (boss'un kırmızı alanından kaçış), hareket (selam, alkış, zafer), giris (ayrı günlerde giriş)
 
 basarimlar:
   # ---- Macera ----
@@ -60,12 +60,9 @@ basarimlar:
       adimlar: [{n: 1, puan: 5}, {n: 50, puan: 10}, {n: 300, puan: 15, unvan: Şenlikçi}] }
 
 # Karakter hareketleri: herkes görür, yalnız görseldir. kod: client-godot/Animasyonlar'daki "jest_<kod>" klibi.
+# Yalnız üçü (Yavuz, 26.12.2026): reverans, dans, zeybek ve oturma kaldırıldı.
 # surer: true ise yürüyene, vurana ya da hasar alana dek sürer.
 hareketler:
   - { kod: selam, ad: Selam }
-  - { kod: reverans, ad: Reverans }
   - { kod: alkis, ad: Alkış }
   - { kod: zafer, ad: Zafer }
-  - { kod: dans, ad: Dans, surer: true }
-  - { kod: zeybek, ad: Zeybek, surer: true }
-  - { kod: otur, ad: Otur, surer: true }

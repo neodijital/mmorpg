@@ -1,5 +1,5 @@
 // Hareket menüsü: sohbet satırındaki gülen yüze dokununca sohbetin üstünde açılır. Üstte karakter hareketleri (selam,
-// dans, otur...), altta tek dokunuşla sohbete giden hazır sözler: telefonda klavye açmadan konuşmak için. Söz, sohbette
+// alkış, zafer), altta tek dokunuşla sohbete giden hazır sözler: telefonda klavye açmadan konuşmak için. Söz, sohbette
 // seçili kanala gider. Dışarıya dokununca kapanır, dokunuş yutulmaz.
 
 using System;
@@ -26,7 +26,7 @@ public partial class HareketMenusu : PanelContainer
         AddThemeStyleboxOverride("panel", HudArt.PanelBox(14, 0.94f));
         var v = UiKit.Add(this, new VBoxContainer());
         v.AddThemeConstantOverride("separation", 10);
-        _hareketler = Izgara(v, 4);
+        _hareketler = Izgara(v, 3);
         UiKit.Add(v, new HSeparator());
         var sozler = Izgara(v, 4);
         foreach (string s in Sozler) Dugme(sozler, s, UiTheme.Button, () => Soyle?.Invoke(s));
