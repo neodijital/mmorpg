@@ -71,7 +71,7 @@ public partial class ChatPanel : VBoxContainer
 
         _logPanel = new PanelContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
         // Zemin hep aynı koyulukta durur, yazışma olmayınca solmaz (Yavuz, 24.12.2026).
-        _logPanel.AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0, 0, 0, 0.45f), 10));
+        _logPanel.AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0.02f, 0.025f, 0.04f, 0.66f), 10));
         AddChild(_logPanel);
         _log = new RichTextLabel
         {
@@ -84,7 +84,7 @@ public partial class ChatPanel : VBoxContainer
         _log.AddThemeFontSizeOverride("normal_font_size", ChatFont);
         _log.AddThemeFontSizeOverride("bold_font_size", ChatFont);
         _log.AddThemeConstantOverride("outline_size", 5);
-        _log.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.8f));
+        _log.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.95f));
         _log.MetaClicked += meta => OnMeta(meta.AsString());
         _logPanel.AddChild(_log);
 
