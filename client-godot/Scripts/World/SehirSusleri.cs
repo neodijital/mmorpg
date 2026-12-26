@@ -45,6 +45,7 @@ public static class SehirSusleri
         Model(kok, "cicek_saksi", yerler, 130f, golge: true);
         SaksiCicekleri(kok, yerler);
         FlamaIpleri(kok, L("direk"), L("ip"));
+        Kuslar.Kur(kok, L("guvercin"));
         foreach (var v in L("heykel")) { var e = v.AsGodotArray(); DevAt(kok, F(e[0]), F(e[1]), F(e[2]) > 0); }
     }
 
