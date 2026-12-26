@@ -73,11 +73,11 @@ func (w *World) handleUpgrade(p *Player, seq uint32, req *pb.UpgradeRequest) {
 		fail(pb.ResultCode_ERR_MISSING_ITEM, fmt.Sprintf("+%d için %s gerekli", target, name))
 		return
 	}
-	// Koruma Tılsımı (kurgu 10.7): yalnız yanma basamaklarında işe yarar; başarı şansını artırır, yanmayı önlemez.
+	// Elvoras Grace (eski adı Koruma Tılsımı, kurgu 10.7): yalnız yanma basamaklarında işe yarar; başarı şansını artırır, yanmayı önlemez.
 	cs := -1
 	if req.UseCharm && target >= u.YanmaBaslangici {
 		if u.KorumaTilsimi == "" {
-			fail(pb.ResultCode_ERR_BAD_REQUEST, "Koruma Tılsımı kullanılamıyor")
+			fail(pb.ResultCode_ERR_BAD_REQUEST, "Elvoras Grace kullanılamıyor")
 			return
 		}
 		if cs = scrollSlot(p.inv, u.KorumaTilsimi); cs < 0 {

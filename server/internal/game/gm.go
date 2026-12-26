@@ -56,7 +56,7 @@ const gmHelp = `GM komutları:
 /ver silah buyucu — bir sınıfın silahları (savasci, cevik, buyucu, saglikci)
 /ver unique — boss/kutu silahları ve eşyaları
 /ver zirh | kask | eldiven | cizme | yuzuk | kupe | kemer | kolye
-/ver ejder — adında "ejder" geçenler; /ver can iksiri 100 ya da /ver tılsım x30 — sona adet yazılırsa o kadar verir
+/ver ejder — adında "ejder" geçenler; /ver can iksiri 100 ya da /ver grace x30 — sona adet yazılırsa o kadar verir
 /ver sc 100 — Atak, Defans ve Can SC (buff parşömeni) 100'er tane
 /ver doru at | kartal | peri — süreli binekler ve peri (süre kullanınca başlar)
 /temizle — çantayı boşaltır (takılı eşyalar kalır)
