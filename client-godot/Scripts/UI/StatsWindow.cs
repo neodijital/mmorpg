@@ -324,7 +324,7 @@ public partial class StatsWindow : GameWindow
                               (w.Type == "silah" ? "silahın saldırısı" : "parçanın zırhı") + " sayılmıyor.[/color]\n\n");
 
         // Yalnız olan bonuslar yazılır; boş satırlar ("—") tabloyu okunmaz yapıyordu.
-        sb.Append($"[b][color={Head}]Eşya Bonusları[/color][/b]\n");
+        sb.Append($"[b][color={Head}]Eşyadan Gelen Stat ve Direnç[/color][/b]\n");
         var bonuslar = new List<string>();
         void Ekle(string ad, int v, string on = "+") { if (v != 0) bonuslar.Add(Cell(ad, Bonus(v, on))); }
         Ekle("Güç", g.Str);
@@ -336,7 +336,7 @@ public partial class StatsWindow : GameWindow
         Ekle("Yıldırım Direnci", g.Lightning);
         Ekle("Kılıç Savunması", g.Sword, "%");
         Ekle("Hançer Savunması", g.Dagger, "%");
-        if (bonuslar.Count == 0) sb.Append($"[color={Dim}]Takılı eşyalarından bonus gelmiyor.[/color]");
+        if (bonuslar.Count == 0) sb.Append($"[color={Dim}]Takılı eşyaların stat ya da direnç vermiyor.[/color]");
         else
         {
             if (bonuslar.Count % 2 == 1) bonuslar.Add(Cell("", ""));

@@ -14,7 +14,7 @@ public partial class BasarimMadalyasi : Control
         ["seviye"] = "st_guc", ["harita_gorevi"] = "harita", ["muhur"] = "st_kritik", ["saat"] = "kisi", ["giris"] = "etkinlik",
         ["kesim"] = "kilic", ["tur"] = "st_zeka", ["bekci"] = "st_defans", ["boss"] = "st_saldiri", ["zindan"] = "kilit",
         ["kule"] = "sehir", ["pvp_puan"] = "klan", ["kacis"] = "st_cev", ["olum"] = "st_can", ["arti"] = "yetenek",
-        ["yanan"] = "ates", ["kutu"] = "cark", ["binek"] = "binek", ["arkadas"] = "arkadas", ["hareket"] = "parti", ["gorev"] = "gorev",
+        ["yanan"] = "ates", ["kutu"] = "cark", ["binek"] = "binek", ["arkadas"] = "arkadas", ["hareket"] = "parti", ["gorev"] = "gorev", ["hazine"] = "store",
     };
 
     readonly string _simge;
