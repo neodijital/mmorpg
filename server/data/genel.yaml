@@ -34,8 +34,8 @@ dovus:
   ortak_bekleme: 1.0
   # Combo (Yavuz isteği 24.12.2026, Knight Online'daki W-S adımı): dururken basılan skill'den sonra atılan adım
   # animasyonun kalanını keser; sonraki skill hemen basılabilir. Yavuz 24.12.2026: 0,7 sn alt sınırı kalktı. Adım
-  # en_erken'den önce başlarsa o skill'in combo'su kaçar; koşarken basılan skill combo olmaz. Okçu adımdan sonra durmalı,
-  # ama yay.durma_suresi kadar beklemez.
+  # en_erken'den önce başlarsa o skill'in combo'su kaçar; koşarken basılan skill combo olmaz. Oyuncu adımdan
+  # sonra durmalı, ama durma süresi (yay.durma_suresi, durma_suresi) kadar beklemez.
   combo:
     acik: true
     en_erken: 0.1  # skill'den sonra adım en erken bu kadar saniyede başlar
@@ -45,6 +45,12 @@ dovus:
     # Hançer Çevik'in sürekli basılan ana skill'i yok: combo öbür tarzların hasarını ~2 katına çıkarırken onunkini %2
     # artırıyordu (25.12.2026 ölçümü). Bu yüzden onun her combo'su bekleyen hasar skill'lerini bu kadar saniye kısaltır.
     kisalma: 0.5   # Claude önerisi 25.12.2026
+  # Hiçbir sınıf koşarken saldırı skill'i atamaz (Yavuz kararı 26.12.2026): son adımından bu kadar saniye geçmeden hasar ve
+  # zayıflatma skill'leri atılmaz; basılan skill kaybolmaz, durunca kendiliğinden atılır (Okçu'nun yay.durma_suresi
+  # kuralının aynısı). Hareketli skill'ler (Atılım, Arkadan Vuruş, Işınlanma), güçlendirme, iyileştirme, normal vuruş ve
+  # düello maçı serbest. 0: kural yok.
+  durma_suresi: 0.3        # uzaktan atılanlar (menzili 4 m'den uzun)
+  yakin_durma_suresi: 0.1  # yakın dövüş skill'leri: durduğu anda vurur (Claude önerisi: 0,3 sn'de koşan hedef 1,8 m uzaklaşır)
   # Telafi (saniye): ana skill dışındaki bir skill kilit boyunca ana skill'i bastırmaz; kaybettirdiği vuruşlar (kilit
   # başına 1) bu süre içindeki ilk hasar vuruşuna eklenir (en çok 2 skill'lik birikir). Böylece saniyedeki hasar eski düzenle aynı kalır.
   telafi_suresi: 3

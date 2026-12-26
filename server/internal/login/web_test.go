@@ -135,6 +135,10 @@ func TestSiradakiler(t *testing.T) {
 			t.Errorf("kutu eksik: %+v", k)
 		}
 	}
+	if u := v.Duello; u == nil || u.Kayit != "Pazartesi 00.00 - Salı 18.00" || u.Turlar != "Salı, Çarşamba, Perşembe, Cuma akşamları, ilk maç 19.00" ||
+		u.Galibiyet == "" || !strings.HasPrefix(u.Sira, "Birinciye 5 ") || len(u.Takvim) != 8 || !resimVar("harita_arena") {
+		t.Errorf("düello bölümü eksik ya da yanlış: %+v", u)
+	}
 	// 27 Aralık 2026 Pazar 22.10: Kale Savaşı sürüyor.
 	l := v.Siradakiler(time.Date(2026, 12, 27, 22, 10, 0, 0, istanbul), 9)
 	if len(l) != len(v.Etkinlikler) || l[0].Kod != "kale_savasi" || !l[0].Suruyor || l[1].Suruyor {

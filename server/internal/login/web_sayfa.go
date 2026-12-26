@@ -331,6 +331,13 @@ func (w *web) takvim() []takvimGun {
 					}
 				}
 			}
+			if du := w.veri().Duello; du != nil {
+				for _, o := range du.Takvim {
+					if o.gun == g.gun && o.saat.H == sa {
+						t.Olay = append(t.Olay, takvimOlay{saatYazi(o.saat), o.ad})
+					}
+				}
+			}
 		}
 		out = append(out, t)
 	}

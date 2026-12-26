@@ -502,8 +502,38 @@ func (w *World) attackRange(p *Player, base float64, f foe) float32 {
 // bowOnTheRun: yaylı oyuncu koşuyor mu (son adımından beri yay.durma_suresi geçmedi)? Koşarken ok atılmaz
 // (Yavuz kararı 19.12.2026). Düello maçında yay yok.
 func (w *World) bowOnTheRun(p *Player, now time.Time) bool {
-	d := w.data.Genel.Yay.DurmaSuresi
-	return d > 0 && p.duel == nil && w.activeWeapon(p).IsBow() && now.Sub(p.lastStep).Seconds() < d && !w.comboDurus(p, now)
+	return p.duel == nil && w.activeWeapon(p).IsBow() && w.kosuyor(p, w.data.Genel.Yay.DurmaSuresi, now)
+}
+
+// kosuyor: son adımından beri durma saniye geçmedi (combo adımından sonra duran beklemez).
+func (w *World) kosuyor(p *Player, durma float64, now time.Time) bool {
+	return durma > 0 && now.Sub(p.lastStep).Seconds() < durma && !w.comboDurus(p, now)
+}
+
+// durmali: skill yalnız dururken atılır (Yavuz kararı 26.12.2026, her sınıf): hasar ve zayıflatma skill'leri. Hareketli
+// skill'ler (Atılım, Arkadan Vuruş, Kaçış Atışı) kendisi yer değiştirdiği için, düello skill'leri de hariç.
+func (w *World) durmali(p *Player, sk *gamedata.Skill) bool {
+	return !sk.Duel && sk.Hareket == "" && (sk.Tur == gamedata.SkillDamage || sk.Tur == gamedata.SkillDebuff) && w.durmaSuresi(p, sk) > 0
+}
+
+// durmaSuresi: skill'in son adımdan kaç saniye sonra atılacağı (genel.yaml → yay ve dovus). Yakın dövüş skill'i daha kısa
+// bekler: koşan hedef o sürede menzilden çıkar.
+func (w *World) durmaSuresi(p *Player, sk *gamedata.Skill) float64 {
+	switch {
+	case sk.SilahTuru == gamedata.WeaponBow:
+		return w.data.Genel.Yay.DurmaSuresi
+	case sk.Alan == gamedata.AreaAroundSelf || w.skillRange(p, sk) <= yakinMenzil:
+		return w.data.Genel.Dovus.YakinDurmaSuresi
+	}
+	return w.data.Genel.Dovus.DurmaSuresi
+}
+
+// yakinMenzil: menzili (m) bundan uzun olmayan skill yakın dövüş sayılır.
+const yakinMenzil = 4
+
+// kosarkenOlmaz: skill dururken atılır ve oyuncu koşuyor.
+func (w *World) kosarkenOlmaz(p *Player, sk *gamedata.Skill, now time.Time) bool {
+	return p.duel == nil && w.durmali(p, sk) && w.kosuyor(p, w.durmaSuresi(p, sk), now)
 }
 
 func (w *World) updatePlayerCombat(p *Player, now time.Time) {

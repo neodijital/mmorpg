@@ -25,8 +25,8 @@ import (
 // Tek oyuncu bilerek güçlüdür: bossun haritasının en üst seviyesinde (en çok boss + 8), eşya +5, en iyi iksir, bütün SC'ler. Grup bossun
 // 3 seviye üstü (en çok 60), eşya +3; bir kez SC'li, bir kez SC'siz ölçülür. Botlar gerçek oyuncunun skill, menzil,
 // bekleme ve MP denetimlerinden geçer; bossun yapay zekâsı gerçektir. Büyücü ve Okçu dövüşe
-// menzilinin ucundan başlar. Boss'un kırmızı alanlarının BOSS_SIM_KACIS yüzdesinden (varsayılan 60) kaçarlar. "tek ... kaçarak" satırları en zor durumu dener: Büyücü sürekli bosstan uzağa koşarak
-// büyü atar ve Işınlanır; Okçu koşarken ok atamadığı için durur, Kaçış Atışı ile arayı açar.
+// menzilinin ucundan başlar. Boss'un kırmızı alanlarının BOSS_SIM_KACIS yüzdesinden (varsayılan 60) kaçarlar. "tek ... kaçarak" satırları en zor durumu dener: Büyücü bosstan uzağa koşar,
+// büyü için kısa durur ve Işınlanır; Okçu koşarken ok atamadığı için durur, Kaçış Atışı ile arayı açar.
 
 type bossSimResult struct {
 	secs    float64 // boss kaç saniyede öldü; -1 = kesilemedi
@@ -164,7 +164,13 @@ func (w *World) kiteStep(p *Player, boss *Monster, now time.Time) {
 			break
 		}
 	}
-	// Büyücü hep koşar; menzilden çıkacaksa durur.
+	// Büyücü koşar, büyü için durur (dovus.durma_suresi); menzilden çıkacaksa da durur.
+	if dur := w.data.Genel.Dovus.DurmaSuresi; dur > 0 && p.gcdUntil.Sub(now).Seconds() < dur {
+		if p.Moving {
+			w.handleMove(p, &pb.MoveRequest{Position: &pb.Vec2{X: p.X, Z: p.Z}, Yaw: p.Yaw})
+		}
+		return
+	}
 	if p.Class != pb.CharacterClass_CLASS_MAGE || !within(p.X, p.Z, boss.X, boss.Z, float32(w.meleeRange(p))-1) {
 		return
 	}

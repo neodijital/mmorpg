@@ -52,10 +52,14 @@ type Dovus struct {
 	IsabetEnFazla          float64 `yaml:"isabet_en_fazla"`
 	CanavarCeviklik        float64 `yaml:"canavar_ceviklik_seviye_basina"`
 	OrtakBekleme           float64 `yaml:"ortak_bekleme"`
-	TelafiSuresi           float64 `yaml:"telafi_suresi"`
-	Combo                  Combo   `yaml:"combo"`
-	MenzilPayi             float64 `yaml:"menzil_payi"`
-	OdulKime               string  `yaml:"odul_kime"`
+	// DurmaSuresi, YakinDurmaSuresi: son adımından bu kadar saniye geçmeden hasar/zayıflatma skill'i atılmaz (uzaktan atılan
+	// ve yakın dövüş). 0: koşarken de atılır.
+	DurmaSuresi      float64 `yaml:"durma_suresi"`
+	YakinDurmaSuresi float64 `yaml:"yakin_durma_suresi"`
+	TelafiSuresi     float64 `yaml:"telafi_suresi"`
+	Combo            Combo   `yaml:"combo"`
+	MenzilPayi       float64 `yaml:"menzil_payi"`
+	OdulKime         string  `yaml:"odul_kime"`
 	// Büyü hasarı (kurgu 3.4): Saldırı × skill çarpanı × buyu_carpani × rastgele × direnc_olcegi / (direnc_olcegi + direnç).
 	BuyuCarpani float64 `yaml:"buyu_carpani"`
 	// PvP'de kontrol etkileri bu kadar saniye içinde art arda zayıflar (kurgu 4.1).
