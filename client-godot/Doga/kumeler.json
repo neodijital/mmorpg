@@ -101,6 +101,19 @@
         { "ad": "yosunlu taşlar", "model": { "varsayilan": "Kit_TasYosun", "kanyon": "Kit_KizilKaya", "kul": "Kit_KizilKaya" }, "tur": "obek",
           "aci": [300, 340], "uzaklik": 3.0, "adet": [2, 4], "yayilma": 2.0, "boy": [0.6, 1.2], "donus": "rastgele", "golge": false }
       ]
+    },
+    "savas_izi": {
+      "ad": "Savaş izi",
+      "alan": 8, "aralik": 70, "gorunurluk": 260,
+      "esyalar": [
+        { "ad": "sivri kazıklar", "model": "Kit_Kazik", "gerekli": true, "tur": "halka", "yaricap": [6.0, 7.0], "parca": 3.2, "bos_bas": 5, "kirik": 0.25,
+          "boy": [2.6, 3.1], "donus": { "yone_gore": 0 }, "sapma": 10, "duz_zemin": true },
+        { "ad": "devrilmiş araba", "model": "Kit_AtArabasi", "uzaklik": 1.6, "boy": 3.8, "donus": "rastgele", "egik": 28 },
+        { "ad": "kopan tekerlek", "model": "Kit_Tekerlek", "aci": [60, 100], "uzaklik": 3.4, "boy": 1.1, "donus": "rastgele", "egik": 80, "gomulme": -0.1 },
+        { "ad": "için için yanan ateş", "model": "Kit_Ates", "aci": [180, 220], "uzaklik": 3.0, "boy": 1.5, "donus": "rastgele", "alev": 0.9 },
+        { "ad": "saçılan sandıklar", "model": "Kit_SandikEski", "tur": "obek", "aci": [250, 300], "uzaklik": 3.6, "adet": [1, 3], "yayilma": 1.4, "boy": [0.8, 1.0], "donus": "rastgele" },
+        { "ad": "devrik fıçılar", "model": "Kit_Fici", "tur": "obek", "aci": [120, 150], "uzaklik": 4.0, "adet": [1, 2], "yayilma": 1.0, "boy": 1.0, "donus": "rastgele", "egik": 90, "gomulme": 0.35 }
+      ]
     }
   },
   "bolgeler": [
@@ -133,6 +146,10 @@
       { "kume": "maden", "adet": 3, "yer": "dag_etegi" },
       { "kume": "kamp_atesi", "adet": 1, "yer": "tuccar" },
       { "kume": "harabe", "adet": 2, "yer": "acik_cayir" }
+    ] },
+    { "harita": 7, "ad": "Savaş Ovası", "kumeler": [
+      { "kume": "savas_izi", "adet": 9, "yer": "acik_cayir", "deneme": 900 },
+      { "kume": "harabe", "adet": 5, "yer": "acik_cayir", "deneme": 600 }
     ] }
   ]
 }

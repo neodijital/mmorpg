@@ -768,7 +768,7 @@ public partial class MonsterView : Node3D
     bool _donuk, _ikinciVurus;
 
     Vector3 ItkiYerel() =>
-        _itki.LengthSquared() < 1e-6f || _pose.GetParent() is not Node3D ust ? Vector3.Zero : ust.GlobalBasis.Inverse() * _itki;
+        _itki.LengthSquared() + _savrul.LengthSquared() < 1e-6f || _pose.GetParent() is not Node3D ust ? Vector3.Zero : ust.GlobalBasis.Inverse() * (_itki + _savrul);
 
     float _vurusSuresi;
     static readonly System.Collections.Generic.Dictionary<ulong, float> _tepeler = new();
@@ -842,13 +842,16 @@ public partial class MonsterView : Node3D
     }
 
     Vector3 _itki;           // darbede geriye itilme (dünya yönü × m), kendiliğinden söner; yalnız görüntü
+    Vector3 _savrul, _savrulHedef;   // öldüren vuruş gövdeyi geri savurur, yattığı yerde kalır (yalnız görüntü)
+    double _oluT = 9;
     double _durT;            // vuruş duraksaması: animasyon bu kadar daha donuk (sn)
 
     /// Darbe alınca kısa sarsılma. yon: darbenin gittiği yön (dünya; sıfırsa itilme yok), guc 0..1, dur: duraksama (sn).
     public void PlayHit(Vector3 yon = default, float guc = 0.45f, float dur = 0f)
     {
-        if (_dead || _kind == "") return;
         yon.Y = 0;
+        if (_dead && _oluT < 0.25 && _savrulHedef == Vector3.Zero && yon.LengthSquared() > 1e-6f) Savur(yon);   // ölüm haberi vuruştan bir an önce işlendi
+        if (_dead || _kind == "") return;
         // Küçük yaratık çok, dev yaratık az savrulur.
         if (yon.LengthSquared() > 1e-6f) _itki = yon.Normalized() * (0.1f + 0.2f * guc) / Mathf.Max(1f, Height * 0.6f);
         if (dur > 0f && _durT <= 0) _durT = dur;
@@ -857,10 +860,18 @@ public partial class MonsterView : Node3D
         _hitT = 0;
     }
 
+    void Savur(Vector3 yon) => _savrulHedef = yon.Normalized() * Mathf.Clamp(1.5f / Mathf.Max(1f, Height * 0.8f), 0.25f, 1.1f);
+
     /// Ölünce yan yatar (modelli canavarda yavaşça devrilir).
     public void SetDead(bool dead)
     {
         if (_body == null) return;
+        if (dead && !_dead)
+        {
+            _oluT = 0;
+            if (_itki.LengthSquared() > 1e-4f) Savur(_itki);
+        }
+        if (!dead) _savrul = _savrulHedef = Vector3.Zero;
         if (dead != _dead) SilahBirak(dead);
         if (_kind == "")
         {
@@ -922,6 +933,8 @@ public partial class MonsterView : Node3D
         }
         if (_donuk) { _donuk = false; if (_anim != null && !_dead) _anim.Play(); }
         _itki *= Mathf.Exp(-11f * dt);
+        _oluT += dt;
+        if (_dead) _savrul = _savrul.Lerp(_savrulHedef, 1f - Mathf.Exp(-7f * dt));
         _t += dt;
         bool moving = (DemoWalk || GetParent() is RemoteEntity re && (re.Moving || re.Kayiyor)) && !_dead;
         _walk = Mathf.MoveToward(_walk, moving ? 1f : 0f, dt * 5f);

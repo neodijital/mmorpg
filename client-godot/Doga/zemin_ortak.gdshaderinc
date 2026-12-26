@@ -66,6 +66,9 @@ uniform vec2 plaza_center = vec2(0.0);
 uniform float plaza_radius = 0.0;        // 0: meydan yok
 // Su birikintileri (bataklık).
 uniform float water_amount : hint_range(0.0, 1.0) = 0.0;
+// Bataklıkta sığ su: derin gölcüklerin çevresine yayılan, tümseklerin arasında parça parça duran su (0: yok). Yalnız görüntü:
+// yürünür, sunucu bilmez. Nature.cs → SigSu aynısını hesaplar (çimen suda bitmez, kıyısında uzar).
+uniform float su_sig : hint_range(0.0, 0.5) = 0.0;
 uniform vec3 water_color : source_color = vec3(0.07, 0.10, 0.07);
 uniform vec3 water_sky : source_color = vec3(0.50, 0.55, 0.52);     // suda yansıyan göğün rengi
 uniform vec3 water_algae : source_color = vec3(0.27, 0.31, 0.14);   // su mercimeği
@@ -142,9 +145,10 @@ float kaya_x(vec3 n) {
 	return smoothstep(-0.18 * KAYA_BANT, 0.18 * KAYA_BANT, abs(n.x) - abs(n.z));
 }
 
-// Kayanın kaydırması (m): aynı karo yamaçta yan yana dizilmiş gibi durmasın diye doku yavaşça bükülür. Okunmuş gürültülerden.
+// Kayanın kaydırması (m): aynı karo yamaçta yan yana dizilmiş gibi durmasın diye doku yavaşça bükülür. Okunmuş gürültüden;
+// yalnız geniş olanından: küçük gürültü (n_small, ~5 m) kayayı mermer damarı gibi kıvırıyordu.
 vec2 kaya_buk(float n_mid, float n_small) {
-	return (vec2(n_small, n_mid) - 0.5) * 7.0;
+	return vec2(n_mid - 0.5) * vec2(6.0, -4.0);
 }
 
 // Yamaç kayasının bir ölçekteki rengi. yan: kaya_yan. Ağırlığı sıfır olan yön okunmaz (çoğu piksel 1 okuma).
@@ -311,12 +315,21 @@ ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm, float uzak, vec2 kose) {
 		// yarı saydam, bulanık bir lekeye çeviriyordu (21.12.2026). Böyle kenar her gölde 1-2 piksel net.
 		float bant = water_glow > 0.0 ? max(fwidth(w) * 1.5, 0.0015) : 0.014;
 		float mw = smoothstep(1.0 - water_amount, 1.0 - water_amount + bant, w);
+		float sig = 0.0, sigKiyi = 0.0;
+		if (su_sig > 0.0) {
+			float s = w + (vnoise(p * 0.13 + 9.0) * 0.6 + vnoise(p * 0.41 + 4.0) * 0.4 - 0.5) * 0.45 - (1.0 - water_amount - su_sig);
+			s -= (1.0 - smoothstep(0.86, 0.97, wnorm.y)) * 0.5;   // yamaçta durmaz
+			sig = smoothstep(0.0, 0.03, s);
+			sigKiyi = smoothstep(-0.10, 0.0, s);
+			mw = max(mw, sig);
+		}
 		float shore = smoothstep(1.0 - water_amount - (water_glow > 0.0 ? 0.03 : 0.07), 1.0 - water_amount, w);
 		z.m_su = mw;
 		if (water_glow <= 0.0) {
 			z.su_ic = smoothstep(1.0 - water_amount, 1.0 - water_amount + 0.10, w);
 			// Islak kıyı: suyun dışında geniş, dalgalı bir şerit; çukur (koyu) yerler daha ıslak.
 			float isl = smoothstep(1.0 - water_amount - 0.11, 1.0 - water_amount - 0.01, w - (luma(col) - 0.25) * 0.05);
+			isl = max(isl, sigKiyi);
 			z.islak = isl * (1.0 - z.m_kaya);
 			shore = max(shore, isl * 0.8);
 		}

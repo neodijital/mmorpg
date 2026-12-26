@@ -75,6 +75,8 @@ public partial class WorldView : Node3D
         }
     }
 
+    /// Denemeler: bu varlığın vuruşu kendi vuruşun gibi parlar (0: yok).
+    public static uint DevBen;
     /// Geliştirici aracı (SeritTest): sunucusuz sahte paket.
     public void DevGuncelle(WorldUpdate u) => HandleUpdate(u);
 
@@ -500,6 +502,13 @@ public partial class WorldView : Node3D
                 float dur = !yakin ? 0f : kritik ? 0.09f : 0.05f;
                 if (dur > 0f) vuran.Durakla(dur);
                 MonsterView(c.TargetId)?.PlayHit(yonlu ? hedef - kaynak : Vector3.Zero, guc, dur);
+                if (yonlu && (c.AttackerId == myId || c.AttackerId == DevBen))
+                {
+                    var renk = Element.OfSkill(c.SkillId) is var el && el != Elem.Yok ? Element.Renk(el) : kritik ? new Color(1f, 0.82f, 0.45f) : new Color(1f, 0.96f, 0.88f);
+                    float boy = Mathf.Max(hg is RemoteEntity hr ? hr.TopHeight : 0f, 1f);
+                    YapayIsik.VurusParla(kaynak, hg, boy, renk, kritik ? 1.2f : 0.65f);
+                    if (kritik) YapayIsik.Parla(hedef + Vector3.Up * boy * 0.6f, renk, 7f, 0.22f, 1.6f);
+                }
                 if (yonlu && c.AttackerId == myId) CameraRig.Instance?.Tepki(hedef - kaynak, yakin ? guc : guc * 0.6f);
                 else if (yonlu && c.TargetId == myId) CameraRig.Instance?.Tepki(hedef - kaynak, guc * 0.8f);
             }

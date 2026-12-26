@@ -65,10 +65,11 @@ public partial class HavaParcacik : Node3D
                 var j = Json.ParseString(FileAccess.GetFileAsString(StilOrtam.PalettePath));
                 if (j.VariantType == Variant.Type.Dictionary)
                     foreach (var (k, v) in j.AsGodotDictionary())
+                    foreach (var (alan, ek) in new[] { ("parcacik", ""), ("parcacik_gece", "+Gece") })
                     {
                         if (v.VariantType != Variant.Type.Dictionary) continue;
                         var d = v.AsGodotDictionary();
-                        if (!d.TryGetValue("parcacik", out var pv) || pv.VariantType != Variant.Type.Array) continue;
+                        if (!d.TryGetValue(alan, out var pv) || pv.VariantType != Variant.Type.Array) continue;
                         var list = new List<Tarif>();
                         foreach (var e in pv.AsGodotArray())
                         {
@@ -82,7 +83,7 @@ public partial class HavaParcacik : Node3D
                             if (Tur(t.Tur) == null) { GD.PushWarning($"[Hava] tanınmayan parçacık türü: {t.Tur}"); continue; }
                             list.Add(t);
                         }
-                        _tarifler[k.AsString()] = list;
+                        _tarifler[k.AsString() + ek] = list;
                     }
             }
         }
@@ -239,8 +240,9 @@ public partial class HavaParcacik : Node3D
     /// Bölgenin parçacığı; yağış varsa onunki (anahtar: "1+Kar"); yağmurda ve fırtınada boş ("2+Dur").
     static List<Tarif> Yagisli(string anahtar)
     {
+        if (Tarifler(anahtar) is { } hazir) return hazir;   // "2" ya da "2+Gece"
         int arti = anahtar.IndexOf('+');
-        if (arti < 0) return Tarifler(anahtar);
+        if (arti < 0) return null;
         return anahtar[(arti + 1)..] == nameof(Hava.Yagis.Kar) ? new List<Tarif> { new() { Tur = "kar" } } : new List<Tarif>();
     }
 
@@ -339,6 +341,7 @@ public partial class HavaParcacik : Node3D
             string bolge = StilOrtam.Instance?.Bolge ?? "";
             if (Hava.Bolgede(bolge) is var yagis and not Hava.Yagis.Yok) bolge += "+" + yagis;
             else if (HavaDurumu.Simdi.Siddet > 0.35f) bolge += "+Dur";
+            else if (StilOrtam.Instance?.Gece > 0.5f && Tarifler(bolge + "+Gece") != null) bolge += "+Gece";
             if (butce != _butce)
             {
                 // Kademe değişti: hepsi yeni sayıyla baştan kurulur (Amount değişince yayıcı zaten sıfırlanır).
