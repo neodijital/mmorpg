@@ -16,7 +16,11 @@ func (p *Player) fighter() fighter {
 	if p.duel != nil { // Düello Sezonu: sınıfsız, herkes aynı seviyede (duel.go)
 		lv, class = p.duelLevel, pb.CharacterClass_CLASS_NONE
 	}
-	return fighter{Level: lv, Dex: p.dv.Stats.Cev, Crit: p.dv.Crit, Class: class, Res: p.dv.Res.scaled(def),
+	crit := p.dv.Crit
+	if g := p.lutfu(); g != nil {
+		crit += g.d(gamedata.LutufKritik) / 100
+	}
+	return fighter{Level: lv, Dex: p.dv.Stats.Cev, Crit: crit, Class: class, Res: p.dv.Res.scaled(def),
 		Attack:   int32(math.Round(float64(p.dv.Attack) * p.fx.mul(gamedata.FxAttack, now))),
 		PhysMul:  p.physMul(now),
 		Armor:    int32(math.Round(float64(p.dv.Armor) * p.fx.mul(gamedata.FxArmor, now) * def)),
@@ -51,6 +55,9 @@ func (w *World) recalc(p *Player) {
 	}
 	if p.hire != nil { // kiralık bot oyuncudan zayıftır
 		w.weakenHire(&p.dv)
+	}
+	if g := p.lutfu(); g != nil {
+		p.dv.MaxHP = max(1, int32(math.Round(float64(p.dv.MaxHP)*g.can())))
 	}
 	if p.MaxHP != p.dv.MaxHP {
 		p.MaxHP = p.dv.MaxHP
@@ -124,8 +131,9 @@ func (w *World) playerStateMsg(p *Player) *pb.Envelope {
 		TargetId: p.target, CritChance: float32(p.dv.Crit), Effects: p.Effects, EffectMs: msLeft(p.EffectEnds),
 		StatInfo: p.statInfo, StatCap: w.data.Genel.Stat.Sinir, StatResetPrice: w.data.Genel.Stat.ResetPrice(p.Level),
 		HealPower: p.dv.HealPower, EffectPausedMs: msLeft(p.EffectPaused),
-		SlowPct: int32(math.Round((1 - p.fx.mul(gamedata.FxSlow, time.Now())) * 100)),
-		Title:   p.Title,
+		SlowPct:  int32(math.Round((1 - p.fx.mul(gamedata.FxSlow, time.Now())*p.lutufHiz()) * 100)),
+		RestedXp: w.dinlenmePayi(p),
+		Title:    p.Title,
 	}}}
 }
 
@@ -239,6 +247,12 @@ func (w *World) damagePlayer(p *Player, amount int32, now time.Time) {
 	p.poseBitir()
 	if p.HP == 0 && p.duel != nil {
 		w.duelKO(p) // Düello Sezonu: maç biter; ölüm cezası, PvP puanı yok
+		return
+	}
+	if p.HP == 0 && w.kuleOf(p) != nil {
+		if !w.lutufSonNefes(p) {
+			w.kuleYenildi(p, now) // kulede ölüm yok: çıkış biter
+		}
 		return
 	}
 	if p.HP == 0 {
@@ -549,7 +563,7 @@ func (w *World) spendSkill(p *Player, sk *gamedata.Skill, now time.Time, target 
 	} else {
 		p.MP -= sk.MP
 	}
-	cd := time.Duration(sk.Bekleme * float64(time.Second))
+	cd := time.Duration(sk.Bekleme * p.lutufBekleme() * float64(time.Second))
 	p.cooldowns[sk.Kod] = now.Add(cd)
 	lock := w.data.Genel.Dovus.OrtakBekleme
 	p.gcdUntil = now.Add(time.Duration(lock * float64(time.Second)))

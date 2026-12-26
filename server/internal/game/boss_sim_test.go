@@ -25,7 +25,7 @@ import (
 // Tek oyuncu bilerek güçlüdür: bossun haritasının en üst seviyesinde (en çok boss + 8), eşya +5, en iyi iksir, bütün SC'ler. Grup bossun
 // 3 seviye üstü (en çok 60), eşya +3; bir kez SC'li, bir kez SC'siz ölçülür. Botlar gerçek oyuncunun skill, menzil,
 // bekleme ve MP denetimlerinden geçer; bossun yapay zekâsı gerçektir. Büyücü ve Okçu dövüşe
-// menzilinin ucundan başlar. "tek ... kaçarak" satırları en zor durumu dener: Büyücü sürekli bosstan uzağa koşarak
+// menzilinin ucundan başlar. Boss'un kırmızı alanlarının BOSS_SIM_KACIS yüzdesinden (varsayılan 60) kaçarlar. "tek ... kaçarak" satırları en zor durumu dener: Büyücü sürekli bosstan uzağa koşarak
 // büyü atar ve Işınlanır; Okçu koşarken ok atamadığı için durur, Kaçış Atışı ile arayı açar.
 
 type bossSimResult struct {
@@ -66,6 +66,10 @@ func bossFightSim(t *testing.T, kod string, team []botBuild, lvl int32, plus int
 			w.teleport(p, bx-r, bz+float32(i))
 		}
 	}
+	kacisPay := 60
+	if n, err := strconv.Atoi(os.Getenv("BOSS_SIM_KACIS")); err == nil {
+		kacisPay = n
+	}
 	count := func() (n int) {
 		for _, p := range ps {
 			n += int(p.inv.Count(p.bot.hpPotion))
@@ -96,6 +100,12 @@ func bossFightSim(t *testing.T, kod string, team []botBuild, lvl int32, plus int
 			if k > 0 && n < 10 { // önce ilk oyuncu (tank) çeksin
 				continue
 			}
+			if x, z, ok := w.kacis(p, now); ok && int(p.ID*7+w.uyarilar[0].id*13)%100 < kacisPay {
+				p.bot.goal = &[2]float32{x, z} // boss'un kırmızı alanından yürüyerek çıkar
+				w.botMove(p, now, 0.1)
+				continue
+			}
+			p.bot.goal = nil
 			if kite {
 				w.kiteStep(p, boss, now)
 			} else if !within(p.X, p.Z, boss.X, boss.Z, max(reach(p)+1, float32(w.meleeRange(p)))) {

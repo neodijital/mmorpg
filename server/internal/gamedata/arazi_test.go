@@ -25,7 +25,7 @@ func TestTerrainOfRepoData(t *testing.T) {
 		if g == nil {
 			t.Fatalf("%s: arazi yok", h.Kod)
 		}
-		if h.Kod == d.Zindan.Harita { // kapalı oda: düz zemin, dışı duvar (zindan_test.go bakar)
+		if h.Kod == d.Zindan.Harita || h.Kod == d.Kule.Harita { // kapalı alan: düz zemin, dışı duvar (zindan_test.go ve kule_test.go bakar)
 			continue
 		}
 		blocked, _ := g.Fingerprint()
@@ -157,7 +157,7 @@ func TestAvHaritalariBoyutVeGruplar(t *testing.T) {
 		want := float32(1024)
 		if av[h.Kod] {
 			want = 820
-		} else if h.Kod == d.Zindan.Harita {
+		} else if h.Kod == d.Zindan.Harita || h.Kod == d.Kule.Harita {
 			want = 256
 		}
 		if h.Size != want || h.TerrainDef.Size != want {

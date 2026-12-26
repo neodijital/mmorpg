@@ -1,0 +1,16 @@
+# Haftalık hedefler (26.12.2026 gece çalışması; sayıların hepsi Claude önerisi, iç testte ayarlanacak).
+# Pazartesi 00.00'da (Türkiye saati) yenilenir. Menü → Görevler → Haftalık'tan bakılır, ödül oradan alınır; hepsi bitince
+# büyük ödül. Amaç: her gün giremeyen de haftada birkaç oturumda oyunun her yanını bir kez gezsin.
+#
+# kod: oyuncunun kaydında durur, değiştirme. olcu: kesim (yaratık) | gorev (teslim edilen günlük görev) | zindan (bitirilen) |
+#   kule (Nöbet Kulesi'nde temizlenen kat, toplam) | bekci (bölge bekçisi ya da dünya bossu)
+# seviye_gold, seviye_xp: oyuncunun seviyesindeki normal yaratığın Gold'unun ve XP'sinin katı.
+min_seviye: 10
+hedefler:
+  - { kod: kesim, ad: "Yolları Temizle", aciklama: "Haritalarda {n} yaratık yen", olcu: kesim, adet: 400, seviye_gold: 30, seviye_xp: 60 }
+  - { kod: gorev, ad: "Kâhya'nın Sağ Kolu", aciklama: "{n} günlük görev teslim et", olcu: gorev, adet: 9, seviye_gold: 30, seviye_xp: 60 }
+  - { kod: kule, ad: "Nöbet Sende", aciklama: "Nöbet Kulesi'nde toplam {n} kat temizle", olcu: kule, adet: 25, seviye_gold: 30, seviye_xp: 60 }
+  - { kod: zindan, ad: "Mezar Yolu", aciklama: "Unutulmuş Mahzen'i {n} kez bitir", olcu: zindan, adet: 3, seviye_gold: 30, seviye_xp: 60 }
+  - { kod: bekci, ad: "Dev Avı", aciklama: "{n} bölge bekçisi ya da dünya bossu yen", olcu: bekci, adet: 2, seviye_gold: 30, seviye_xp: 60 }
+# Hepsi teslim alınınca.
+buyuk_odul: ["altin_kutu x2"]

@@ -75,7 +75,7 @@ func (w *World) zindanEngel(p *Player, now time.Time) string {
 	case p.Dead:
 		return "Ölüyken zindana girilmez."
 	case p.duel != nil || p.event != nil || p.castle != nil || p.inst != 0:
-		return "Etkinlikteyken ya da düelloda zindana girilmez."
+		return "Etkinlikteyken, kuledeyken ya da düelloda zindana girilmez."
 	case p.loading(now):
 		return "Harita yükleniyor."
 	case now.Sub(p.lastCombat) < recallCombat:
@@ -414,6 +414,7 @@ func (w *World) zindanKazan(z *zindanRun, now time.Time) {
 			pr.EnIyi = sec
 		}
 		e.p.basarimSay(gamedata.OlcuZindan, 1)
+		w.hedefSay(e.p, gamedata.HedefZindan, 1)
 		if pr.Sayi >= c.GunlukOdul {
 			w.sendNews(e.p, fmt.Sprintf("Zindan %s'de bitti. Bugünkü ödül hakkın dolduğu için kutu çıkmadı.", sure))
 			continue

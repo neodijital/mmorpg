@@ -95,6 +95,10 @@ func (w *World) recall(p *Player, now time.Time) {
 		w.handleDungeonLeave(p)
 		return
 	}
+	if w.kuleOf(p) != nil {
+		w.handleTowerLeave(p)
+		return
+	}
 	p.target = 0
 	p.openChest = 0
 	x, z := w.playerHome(p)

@@ -90,7 +90,7 @@ func (w *World) hireAway(p *Player) string {
 	case z != nil && z.solo:
 		return ""
 	case p.duel != nil || p.event != nil || p.castle != nil || p.inst != 0 || h == nil || h.PvP || w.data.IsEventMap(h):
-		return "Kiralık üyeler savaşa, PvP haritalarına ve etkinliklere gelmez."
+		return "Kiralık üyeler savaşa, PvP haritalarına, kuleye ve etkinliklere gelmez."
 	}
 	return ""
 }
