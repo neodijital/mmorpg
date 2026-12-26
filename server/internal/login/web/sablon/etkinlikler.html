@@ -1,6 +1,8 @@
 {{define "govde"}}{{with .V}}<section class="kap bolum ilk"><h1>Etkinlikler</h1><p class="giris">Saatler Türkiye saatidir. Başlamadan önce oyunda herkese haber verilir.</p>
 <div class="takvim">{{range .Gunler}}<div{{if .Bugun}} class="bugun"{{end}}><h2>{{.Ad}}{{if .Bugun}} <small>bugün</small>{{end}}</h2>{{range .Olay}}<p><b>{{.Saat}}</b> {{.Ad}}</p>{{end}}</div>{{end}}</div></section>
-<section class="kap olaylar">{{with .Veri.Zindan}}<article><img src="{{resim "harita_mahzen"}}" alt=""><div><h2>{{.Ad}}</h2><p>{{.Aciklama}}</p>
+<section class="kap olaylar">{{with .Veri.Kule}}<article><img src="{{resim "harita_kule"}}" alt=""><div><h2>{{.Ad}}</h2><p>{{.Aciklama}}</p>
+<p class="kunye">Her gün, günün her saati · tek başına · en az {{.MinSeviye}}. seviye</p>
+<p class="kalan"><a href="/kule">Lütufları ve ödülleri gör</a></p></div></article>{{end}}{{with .Veri.Zindan}}<article><img src="{{resim "harita_mahzen"}}" alt=""><div><h2>{{.Ad}}</h2><p>{{.Aciklama}}</p>
 <p class="kunye">Her gün, günün her saati · {{.SureDk}} dakika · 1-{{.EnFazlaKisi}} kişi · en az {{.MinSeviye}}. seviye</p>
 <p class="kalan"><a href="/zindan">Odaları ve ödülleri gör</a></p></div></article>{{end}}{{range .Sirada}}<article><img src="{{resim .Resim}}" alt="" loading="lazy"><div><h2>{{.Ad}}</h2><p>{{.Aciklama}}</p>
 <p class="kunye">{{.Gunler}}, saat {{.Saat}} · {{.SureDk}} dakika · en az {{.MinSeviye}}. seviye</p>

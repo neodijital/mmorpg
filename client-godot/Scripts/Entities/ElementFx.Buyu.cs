@@ -110,6 +110,7 @@ public static partial class ElementFx
         var c = Sonuk(KutsalRenk, sonuk);
         float k = (sonuk ? 0.7f : 1f) * (kritik ? 1.3f : 1f);
         var o = Kok(hedef, Vector3.Zero, 0.75f, "KutsalIsik", topLevel: false);
+        Aydinlat(hedef.GlobalPosition + Vector3.Up * 1.6f, KutsalRenk, 7f, 0.6f, sonuk ? 2f : 5f);
         float h = boy + 6f;
         // Katkılı karışımda açık gökte beyaza kaçmasın diye ışın doygun turuncu-altın, çekirdek açık altın.
         var (isin, im) = Pano(o, new Vector2(1.1f * k, h), Sonuk(new Color(1f, 0.68f, 0.18f), sonuk), BaseMaterial3D.BillboardModeEnum.FixedY);

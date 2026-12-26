@@ -13,12 +13,14 @@ using Mmo.Net.Proto;
 
 public partial class DevAutomation
 {
-    /// Yağışın çizim yükü: aynı yerden açık hava, kar ve yağmur.
+    /// Yağışın çizim yükü: aynı yerden açık hava, kar ve fırtına.
     async Task YagisYuku()
     {
-        foreach (var y in new[] { Hava.Yagis.Yok, Hava.Yagis.Kar, Hava.Yagis.Yagmur })
+        var acik = HavaDurumu.Sabit;
+        foreach (var y in new[] { "açık", "kar", "fırtına" })
         {
-            Hava.Dev = y;
+            Hava.Dev = y == "kar" ? Hava.Yagis.Kar : Hava.Yagis.Yok;
+            HavaDurumu.Sabit = y == "fırtına" ? new() { Tur = HavaDurumu.Turu.Firtina, Siddet = 1f, Islak = 1f } : acik;
             await PollWait(8);
             double cizim = 0, ucgen = 0, sure = 0;
             const int kare = 20;
@@ -32,6 +34,7 @@ public partial class DevAutomation
             GD.Print($"[OTO-TEST] yük {y}: {cizim / kare:0} çizim, {ucgen / kare:0} üçgen, {sure / kare:0} ms");
         }
         Hava.Dev = null;
+        HavaDurumu.Sabit = acik;
         await PollWait(6);
     }
 
@@ -160,10 +163,13 @@ public partial class DevAutomation
             var yer = ben.GlobalPosition;
             await Until(() => ben.GlobalPosition.DistanceTo(yer) > 95f || client.Me.Dead, 40);
             await Shot("kir_kar");
-            Hava.Dev = Hava.Yagis.Yagmur;
+            var acik = HavaDurumu.Sabit;
+            Hava.Dev = Hava.Yagis.Yok;
+            HavaDurumu.Sabit = new() { Tur = HavaDurumu.Turu.Yagmur, Siddet = 1f, Islak = 1f };
             await PollWait(10);
             await Shot("kir_yagmur");
             Hava.Dev = null;
+            HavaDurumu.Sabit = acik;
             Must(await Until(() => client.Me.Dead && son != null, 120), "öldün, özet geldi");
             GD.Print("[OTO-TEST] özet: " + son);
             await PollWait(1.0);

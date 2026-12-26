@@ -119,11 +119,31 @@ public partial class DevAutomation : Node
         return on;
     }
 
+    /// Günün saatini ve havayı sabitler: "21.5", "12:yagmur", "canli".
+    static void AnSabitle(string an)
+    {
+        var p = an.Split(':');
+        GunDongusu.SabitSaat = an == "canli" ? null : float.Parse(p[0], System.Globalization.CultureInfo.InvariantCulture);
+        if (an == "canli") { HavaDurumu.Sabit = null; return; }
+        var d = new HavaDurumu.Durum();
+        Hava.Dev = p.Length > 1 && p[1] == "kar" ? Hava.Yagis.Kar : null;
+        if (p.Length > 1 && p[1] == "gokkusagi") { d.Gokkusagi = 1f; d.Islak = 0.6f; }
+        else if (p.Length > 1 && Hava.Dev == null)
+        {
+            d.Tur = Enum.Parse<HavaDurumu.Turu>(p[1], true);
+            d.Siddet = 1f;
+            d.Islak = d.Yagmurlu ? 1f : 0f;
+        }
+        HavaDurumu.Sabit = d;
+    }
+
     public override async void _Ready()
     {
         Requested(out var dir, out var host);
         if (!string.IsNullOrEmpty(dir)) _out = dir;
         DirAccess.MakeDirRecursiveAbsolute(_out);
+        // Denemeler hep aynı ışıkta: öğlen ve açık hava (--an=21.5:firtina başkasını, --an=canli gerçek saati seçer).
+        AnSabitle(OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--an="))?[5..] ?? "12");
         try
         {
             await Run(host);
@@ -297,6 +317,7 @@ public partial class DevAutomation : Node
             else if (a == "--kahya") { await KahyaTest(ui, client); return; }   // KahyaTest.cs
             else if (a == "--kiralik") { await KiralikTest(ui, client); return; }   // KiralikTest.cs
             else if (a == "--zindan") { await ZindanTest(ui, client); return; }   // ZindanTest.cs
+            else if (a == "--kule") { await KuleTest(ui, client); return; }   // KuleTest.cs
             else if (a == "--kostum") { await KostumTest(ui, client); return; }   // KostumTest.cs
             else if (a == "--bolge-tuccarlari") { await BolgeTuccarlari(client); return; }   // HikayeTest.cs
             else if (a == "--harita-deneme") { await HaritaDeneme(ui, client); return; }   // HaritaDeneme.cs

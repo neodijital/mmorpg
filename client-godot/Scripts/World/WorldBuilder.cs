@@ -91,6 +91,8 @@ public partial class WorldBuilder : Node3D
     void BuildEnvironment()
     {
         AddChild(new StilOrtam { Name = "Stil" });
+        AddChild(new HavaDurumu { Name = "HavaDurumu" });     // yağmur, fırtına, kum ve kül (HavaDurumu.cs)
+        AddChild(new YapayIsik { Name = "YapayIsik" });       // gece fenerleri ve büyülerin ışığı (YapayIsik.cs)
         AddChild(new HavaParcacik { Name = "HavaParcacik" }); // bölgenin havada süzülen parçacıkları (HavaParcacik.cs)
         AddChild(new HavaiFisek { Name = "HavaiFisek" });     // mevsimde şehrin üstünde havai fişek (HavaiFisek.cs)
         AddChild(new Cimen { Name = "Cimen" });               // karakterin çevresindeki 3B çimen (Cimen.cs)
@@ -138,6 +140,7 @@ public partial class WorldBuilder : Node3D
     void BuildMap(Mmo.Net.Proto.MapDef m, TerrainMap terrain)
     {
         if (ZindanSahnesi.Mi(m.Id)) { ZindanSahnesi.Kur(this, m); return; }   // kapalı zindan: kendi zemini ve duvarları
+        if (KuleSahnesi.Mi(m.Id)) { KuleSahnesi.Kur(this, m); return; }       // Nöbet Kulesi: bulutların üstünde yuvarlak tepe
         var area = new Rect2(m.Min.X, m.Min.Z, m.Max.X - m.Min.X, m.Max.Z - m.Min.Z);
         var ground = GameDB.ParseColor(m.GroundColor, new Color(0.27f, 0.42f, 0.21f));
         var th = Nature.ThemeFor(m.Id, ground);

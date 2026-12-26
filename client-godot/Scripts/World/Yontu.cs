@@ -181,6 +181,9 @@ public static class Yontu
             mi.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
             kok.AddChild(mi);
         }
+        // Gece ateşler çevresini aydınlatır (YapayIsik.cs).
+        foreach (var (x, _) in alevler) YapayIsik.Fener(parent, x.Origin + Vector3.Up * 0.7f, 1.6f);
+        YapayIsik.Haleler(parent, "AtesHale", alevler.ConvertAll(a => a.x.Origin + Vector3.Up * 0.5f), 1.5f);
         GD.Print($"[Yontu] {parent.Name}: {nesne} yapı parçası, {gruplar.Count} MultiMesh, {alevler.Count} alev");
     }
 

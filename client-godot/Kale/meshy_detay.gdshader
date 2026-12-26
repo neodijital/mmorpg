@@ -42,6 +42,7 @@ uniform float tile_yer_cimen = 4.0;                       // adanın çimeniyle 
 uniform vec3 cimen_tint = vec3(0.47, 0.63, 0.40);
 uniform vec3 tas_ort = vec3(0.226, 0.188, 0.150);         // kalenin taş yerlerinin ortalama rengi
 uniform float kaya_avg = 0.16;
+uniform float pencere_alt = 5.5;                          // gece yanan pencereler bu yükseklikten (dünya y) yukarıda
 uniform vec3 duvar_ort = vec3(0.34, 0.30, 0.26);
 uniform float yer_near = 45.0;
 uniform float yer_far = 110.0;
@@ -57,6 +58,22 @@ vec3 ekrana(vec3 v) { return pow(max(v, vec3(0.0)), vec3(1.0 / 2.2)); }
 vec3 dogrusal(vec3 v) { return v; }
 vec3 ekrana(vec3 v) { return v; }
 #endif
+
+// Gece surlarda ve kulelerde yanan pencereler: 4,4 x 5 m'lik gözlerin bir kısmında kemerli, sıcak ışık. Doku okumaz,
+// yalnız gece hesaplanır.
+vec3 pencere_isigi(vec3 w, vec3 gn) {
+	vec2 q = vec2(abs(gn.x) > abs(gn.z) ? w.z : w.x, w.y - pencere_alt) / vec2(4.4, 5.0);
+	vec2 h = floor(q);
+	float r = hash12(mod(h + floor(w.xz / 23.0) * 7.0, 289.0));
+	if (q.y < 0.0 || r > 0.34) return vec3(0.0);
+	vec2 f = (fract(q) - vec2(0.3 + r, 0.5)) * vec2(4.4, 5.0);
+	float en = 0.36;
+	float kemer = f.y > 0.35 ? length(vec2(f.x, f.y - 0.35)) : max(abs(f.x), -f.y - 0.35 + (abs(f.x) > en ? 1.0 : 0.0));
+	float ic = f.y > -0.75 ? 1.0 - smoothstep(en - 0.05, en + 0.02, f.y > 0.35 ? kemer : abs(f.x)) : 0.0;
+	ic *= 1.0 - 0.75 * (1.0 - smoothstep(0.02, 0.05, min(abs(f.x), abs(f.y - 0.15))));   // çerçevenin çıtaları
+	float hale = exp(-dot(f, f) * 0.9) * 0.16;
+	return vec3(1.0, 0.56, 0.20) * (ic * (0.75 + 1.6 * r) + hale);
+}
 
 void fragment() {
 	vec3 c = texture(albedo_tex, UV).rgb;
@@ -77,6 +94,7 @@ void fragment() {
 	// yukarı bakıyor, doku çizgi çizgi uzuyordu.
 	vec3 gn = normalize(cross(dFdx(wpos), dFdy(wpos)));
 	if (dot(gn, CAMERA_POSITION_WORLD - wpos) < 0.0) gn = -gn;
+	if (dot(wn, gn) < 0.2) { wn = gn; N = gn; }   // modelin ters dönmüş normalleri: meydanın bir köşesi hep gölgede kalıyordu
 	float yer = smoothstep(mix(0.55, 0.9, kaya), mix(0.72, 0.98, kaya), gn.y) * (1.0 - isBlue);   // kayanın üstü de kaya kalsın
 	if (yer < 1.0 && k > 0.01) {
 		vec3 dc;
@@ -145,5 +163,13 @@ void fragment() {
 	ALBEDO = stil_renk(col);
 	ROUGHNESS = 0.88;
 	SPECULAR = mix(0.3, 0.08, yer);   // alçak güneşe karşı meydanın taşı beyaza yanıyordu
-	NORMAL = normalize((VIEW_MATRIX * vec4(N, 0.0)).xyz);
+	float birikinti = islat(ALBEDO, ROUGHNESS, SPECULAR, vnoise(wpos.xz * 0.17) * 0.6 + vnoise(wpos.xz * 0.61) * 0.4, yer);
+	if (stil_kar > 0.0) {
+		float desen = vnoise(wpos.xz * 0.23) * 0.55 + vnoise(wpos.xz * 1.3) * 0.45;
+		float cati = isBlue * smoothstep(0.15, 0.55, wn.y);   // mavi çatılar dik: karı onlarda da tutsun
+		birikinti = max(birikinti, 0.8 * kar_yer(ALBEDO, ROUGHNESS, SPECULAR, desen, mix(0.55, 0.75, max(cati, 1.0 - yer)), max(max(wn.y, yer), cati)));
+	}
+	if (stil_hava.x > 0.05 && abs(gn.y) < 0.35 && isLeaf < 0.5 && kaya < 0.5)
+		EMISSION = pencere_isigi(wpos, gn) * smoothstep(0.35, 0.8, stil_hava.x) * (1.0 - isBlue);
+	NORMAL = normalize((VIEW_MATRIX * vec4(mix(N, wn, birikinti * 0.92), 0.0)).xyz);
 }

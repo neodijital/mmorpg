@@ -6,6 +6,7 @@ render_mode diffuse_burley, specular_schlick_ggx;
 
 #include "res://Doga/arazi_ortak.gdshaderinc"
 #include "res://Stil/bulut.gdshaderinc"
+#include "res://Stil/toon_ortak.gdshaderinc"
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D nor_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -32,6 +33,7 @@ void fragment() {
 	col = mix(col, vec3(0.07, 0.10, 0.035), ara * (1.0 - leke) * 0.4);
 	ALBEDO = col * mix(1.0, bulut_golgesi(wpos.xz, TIME), 0.7);   // düzlem dört köşeli: burada piksel başına
 	ROUGHNESS = rough_base;
+	NORMAL_MAP_DEPTH = 0.0;
 	float kN = zemin_normal_yakin(wpos, CAMERA_POSITION_WORLD);
 	if (kN > 0.0) {
 		vec4 t = texture(nor_tex, UV);
@@ -40,4 +42,7 @@ void fragment() {
 		ROUGHNESS = mix(rough_base, max(t.b, 0.8), kN);
 	}
 	SPECULAR = 0.08;   // alçak güneşe karşı meydan bembeyaz yanıyordu
+	float birikinti = islat(ALBEDO, ROUGHNESS, SPECULAR, g1 * 0.65 + g2 * 0.35 + 0.06, 1.0);
+	birikinti = max(birikinti, 0.8 * kar_yer(ALBEDO, ROUGHNESS, SPECULAR, g1 * 0.45 + g2 * 0.55, 0.5, 1.0));
+	NORMAL_MAP_DEPTH *= 1.0 - birikinti * 0.92;
 }

@@ -62,6 +62,10 @@ func (w *World) beasts(p *Player) map[string]int32 {
 func (w *World) beastKill(p *Player, monster string) {
 	kills := w.beasts(p)
 	kills[monster]++
+	w.hedefSay(p, gamedata.HedefKesim, 1)
+	if m := w.data.Monsters[monster]; m != nil && (m.Bekci || m.Boss && m.Kod != zindanBossu(w.data)) {
+		w.hedefSay(p, gamedata.HedefBekci, 1)
+	}
 	if m := w.data.Monsters[monster]; m != nil && kills[monster] == 1 {
 		w.sendSystem(p, fmt.Sprintf("Yaratık Defteri: %s (%d/%d)", m.Ad, len(kills), len(w.data.Monsters)))
 	}

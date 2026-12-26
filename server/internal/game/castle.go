@@ -478,14 +478,17 @@ const (
 	titleCastleGuard = "Kale Muhafızı"
 )
 
-// playerTitle: oyuncunun görünen unvanı: haftanın PvP unvanı, yoksa kale unvanı.
+// playerTitle: oyuncunun görünen unvanı: haftanın PvP unvanı, yoksa kale unvanı, yoksa haftanın kule unvanı.
 func (w *World) playerTitle(charID int64, now time.Time) string {
 	if now.Before(w.pvpAwards.Until) {
 		if t := w.pvpAwards.Titles[charID]; t != "" {
 			return t
 		}
 	}
-	return w.castle.Unvan[charID]
+	if t := w.castle.Unvan[charID]; t != "" {
+		return t
+	}
+	return w.kuleHafta.Unvan[charID]
 }
 
 func (w *World) refreshTitle(charID int64) {

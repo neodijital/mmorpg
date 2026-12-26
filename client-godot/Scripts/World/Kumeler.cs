@@ -532,7 +532,9 @@ public static class Kumeler
             GraphicsQuality.KumeKaydet(mi, vis, true);
             mi.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
             root.AddChild(mi);
+            YapayIsik.Fener(root, x.Origin + Vector3.Up * 0.9f, 1.3f);
         }
+        YapayIsik.Haleler(root, "AtesHale", alevler.ConvertAll(a => a.x.Origin + Vector3.Up * 0.7f), 1.5f);
         Ozet[o.MapId] = (kumeNo, items.Count, ornek, ucgen);
         var parts = new List<string>();
         foreach (var (kod, n) in sayac) parts.Add($"{kod} {n}");
