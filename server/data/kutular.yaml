@@ -6,7 +6,7 @@
 # icerik: her satır ayrı bir zar. sans yüzdedir (100 = her zaman, 0.1 = binde bir).
 #         esyalar: [a, b, c] yazılırsa tek zar atılır; tutarsa listeden eşit şansla YALNIZ BİRİ çıkar.
 #         "esya x5" yazılırsa 5 tane çıkar. Nadir eşya çıkınca herkese duyurulur.
-# Çanta doluysa kutu açılmaz (önce yer aç).
+# Çanta doluysa kutu açılmaz (önce yer aç). Çıkanların hepsi sığmazsa kalanı bir sonraki girişte verilir.
 
 # Yavuz kararı 25.12.2026: Bronz, Gümüş ve Altın Kutu'dan iksir çıkmaz. Bronz'dan düşük şansla Gümüş set parçası, Gümüş'ten
 #   Gümüş set, Altın'dan Altın set parçası çıkar; üçünden de unique silah çıkabilir. Set parçası

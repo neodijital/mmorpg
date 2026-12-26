@@ -26,6 +26,7 @@ public partial class PlayerCombat : Node
     double _potionUntil;
 
     RemoteEntity _interact;  // yürüyüp etkileşeceğimiz sandık/NPC
+    bool _elleBasladi;       // sandık/NPC, oyuncu joystick'le yürürken seçildi: o yürüyüş seçimi bozmaz
     RemoteEntity _marked;    // ayağının altında seçim halkası olan (hedef ya da dokunulan NPC/tezgâh/sandık)
     string _pendingSkill;    // menzile girince kullanılacak skill
     // Animasyon kilidi (genel.yaml → dovus.ortak_bekleme): son skill'den sonra bu ana kadar başka skill basılamaz.
@@ -236,6 +237,7 @@ public partial class PlayerCombat : Node
             case EntityKind.Stall:
                 YuruyusuBirak();
                 _interact = e;
+                _elleBasladi = LocalPlayer.Instance?.ElleYuruyor ?? false;
                 Mark(e);
                 break;
         }
@@ -760,6 +762,10 @@ public partial class PlayerCombat : Node
                 if (a.DistanceSquaredTo(b) > 18f * 18f) Mark(null);
             }
         }
+
+        // Oyuncu yolda joystick'le başka yere yürürse vazgeçmiştir; yoksa parmağını kaldırınca karakter geri dönüyordu.
+        if (!me.ElleYuruyor) _elleBasladi = false;
+        else if (!_elleBasladi) _interact = null;
 
         // Sandık/NPC'ye yürü ve varınca etkileş.
         if (_interact != null)

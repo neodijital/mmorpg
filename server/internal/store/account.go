@@ -177,7 +177,7 @@ func (s *Store) PurgeAccounts(ctx context.Context) (int, error) {
 	n := 0
 	err := pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
 		rows, err := tx.Query(ctx, `UPDATE accounts SET username = '#' || id, password_hash = '!', recovery_hash = NULL,
-			last_login_ip = NULL, delete_at = NULL WHERE delete_at <= now() RETURNING id`)
+			last_login_ip = NULL, delete_at = NULL, destek = FALSE WHERE delete_at <= now() RETURNING id`)
 		if err != nil {
 			return err
 		}

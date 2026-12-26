@@ -377,6 +377,7 @@ namespace Mmo.Net
             Rewards = null;
             Beasts = null;
             Mounts = null;
+            Sold = null;   // geri alma listesi önceki oturumundu
             _karakter = characterId;
             _resumeToken = w.ResumeToken;
             _game = conn;
@@ -724,8 +725,11 @@ namespace Mmo.Net
                     Raise(OnPartyState, null);
                     Hire = null;
                     Trade = null; // yeni girişte açık takas kalmaz
-                    Duel = null;
                     Raise(OnTradeState, null);
+                    // Düello ve Kale Savaşı kopukken bitmiş (ya da sunucu yeniden başlamış) olabilir ve bunu ayrıca haber veren
+                    // olmaz; sürüyorsa sunucu durumunu yeniden yollar.
+                    if (Duel is { Active: true }) Raise(OnDuelState, Duel = new DuelState());
+                    if (Castle != null) Raise(OnCastleState, Castle = null);
                     Friends = null;
                     Mail = null;
                     UnreadMail = 0;

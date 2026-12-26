@@ -16,7 +16,7 @@ config/version="0.274.0"
 run/main_scene="res://Main.tscn"
 config/features=PackedStringArray("4.8", "C#", "Mobile")
 config/icon="res://icon.png"
-config/version_code=307
+config/version_code=308
 
 [debug]
 

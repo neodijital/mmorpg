@@ -367,7 +367,7 @@ func (w *World) tellalLine(now time.Time) string {
 		if best != nil {
 			return fmt.Sprintf("Meydanda %s satılıyor! Satıcısı %s, kaçıran üzülür!", plusName(w.data.Items[best.ItemID].Ad, best.Plus), best.SellerName)
 		}
-		return fmt.Sprintf("Kendi tezgâhına bir tabela as, müşteri uzaktan görsün! (Pazar → İlanlarım → Tabela)")
+		return "Kendi tezgâhına bir tabela as, müşteri uzaktan görsün! (Pazar → İlanlarım → Tabela)"
 	case 2:
 		if busy != nil {
 			title := ""
