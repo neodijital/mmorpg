@@ -260,7 +260,7 @@ func build(d *Def) *Grid {
 	}
 	if d.HM != nil && d.HM.N == n {
 		for k, m := range d.HM.Mask {
-			if m != 0 {
+			if m&MaskeEngel != 0 {
 				g.blocked[k] = true
 			}
 		}

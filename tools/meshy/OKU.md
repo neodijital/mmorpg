@@ -716,3 +716,19 @@ Tek bir kökün ucu en alçak nokta olunca ağacın kalan kökleri havada duruyo
 (modelin kendi biriminde) aşağı indirir. Uygulanan paylar (ikinci kez uygulama): Kit_Sogut 0,041; Kit_KuruAgac 0,032; Kit_BatakAgac 0,014;
 Kit_BatakKuru 0,005; Kit_YanikAgac 0,009; Kit_TasYosun 0,045; Kit_Kutuk 0,030; Kit_KizilKayrak 0,015; Kit_CicekMor ve Kit_CicekBeyaz 0,040;
 Meshy_Koru_a/b/c 0,020; Meshy_Hus_a/b/c 0,014; Kart_Cam 0,008.
+
+### Yontulan araziler (`arazi_yontu.py`, `arazi_tarif.py`, `yontu_kit.py`, 0.280.0)
+
+Kızıl Kanyon ve Kül Dağları'nın yükseklikleri, yürünmez yerleri, nehri/lavı ve elle konan yapıları tek tariften çıkar.
+Tarif `arazi_tarif.py`'dedir: `yollar` (x, z, kot), `meydanlar`, `basamaklar` (teraslar), `sivilar`, `yapilar`.
+
+1. Tarifi değiştir, `python3 tools/meshy/arazi_yontu.py kanyon --onizle <klasör>` (ya da `kul`) çalıştır. Üstten görünüşü jpg olarak
+   verir; yaratık yeri yürünmez yere, lava ya da yapının içine düşerse "sorunlu" der. Sorunlu sayısı 0 olmalı.
+2. Çıktılar: `server/data/arazi/<ad>.ada` ve bire bir aynısı `client-godot/Harita/<ad>.ada` (biçim ADA2, betiğin başında), `client-godot/Harita/<ad>_yontu.json`
+   (sıvı örgüsü ve yapıların yeri). İkisini birlikte commit et: sunucu ile istemcinin arazisi aynı olmalı.
+3. Yaratık yerleri `server/data/bolgeler.yaml`'dan okunur; yer değişirse betiği yeniden çalıştır.
+4. Yükleme resmi ve giriş kamerası için `tools/yukleme-resimleri/noktalar.json`, `Harita/giris_rotalari.json`; sonra `--giris-verisi-yaz`.
+
+Zemin rengi: yol uzaklığı ve "ton" köşe rengindedir (kanyonda nehir otu, külde kara kül ve lavın ısıttığı toprak). `yontu_kit.py`
+kazık çit, dev kaburga, sancak ve bazalt sütunu hesapla üretir. Aynı `grup` ve aynı model oyunda tek çizimdir: yeni parçayı yakınındaki gruba ekle.
+Üst sınır Agora: bir noktada Düşük 434 bin üçgen / 108 çizim, Orta 519 / 133, Yüksek 618 / 146.

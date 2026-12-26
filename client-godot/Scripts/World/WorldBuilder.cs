@@ -195,6 +195,8 @@ public partial class WorldBuilder : Node3D
         if (mapId == 8 && groundMat is ShaderMaterial gsm) gsm.SetShaderParameter("water_algae", new Color(0.17f, 0.18f, 0.08f));
         bool kale = mapId == KaleSahnesi.MapId;   // Taht Vadisi: kendi yolları ve meydanı (KaleSahnesi.cs)
         if (kale) KaleSahnesi.Zemin((ShaderMaterial)groundMat, area);
+        bool yontu = terrain is { Yontu: true };   // Kızıl Kanyon, Kül Dağları (Yontu.cs)
+        if (yontu) Yontu.Zemin((ShaderMaterial)groundMat, mapId);
         // Hazır modelli harita (Meshy adası, Island.cs): zemin modelin kendisi, şehrin içi kendi döşemesiyle.
         bool jungle = mapId == JungleDekor.MapId && terrain != null && !terrain.HasHeightmap;   // zemini ve süsleri aşama aşama: JungleDekor.cs
         if (jungle) { }
@@ -235,6 +237,7 @@ public partial class WorldBuilder : Node3D
                 if (f.R >= 40f) bigFlats.Add((new Vector2(area.Position.X + f.X, f.Z), f.R + f.Blend));
         // İşaret yapılarının (Isaretler.cs) çevresi: ağaç, süs ve küme konmaz (modelin içinden ağaç çıkmasın).
         var isaretAlan = new System.Collections.Generic.List<(Vector2 c, float r)>(Isaretler.Alanlar(terrain));
+        if (yontu) isaretAlan.AddRange(Yontu.Alanlar(terrain));
         // Kopya: Cimen.cs bu işlevi harita kurulduktan sonra da, arka planda çağırır.
         var kamplar = _camps.ToArray();
         bool hazirKale = Island.HasCitadel;
@@ -249,7 +252,11 @@ public partial class WorldBuilder : Node3D
             foreach (var (ic, ir) in isaretAlan) if (p.DistanceSquaredTo(ic) < ir * ir) return true;
             // Yollar (şehirde dört yöne, bölgelerde güneyden kuzeye) ve geçitler açık kalsın. Yol kenarı süsleri
             // (küçük taş, çimen tutamı) bu şeride girer: Nature.Scatter onları yolun boyalı kenarına dizer.
-            if (!d.Edge && Mathf.Abs(p.X - center.X) < pathClear) return true;
+            if (yontu)
+            {
+                if (!d.Edge && terrain.YolUzakligi(p.X - area.Position.X, p.Y) < pathClear) return true;
+            }
+            else if (!d.Edge && Mathf.Abs(p.X - center.X) < pathClear) return true;
             if (!d.Edge && city.HasValue && Mathf.Abs(p.Y - center.Y) < pathClear) return true;
             foreach (var g in gates) if (p.DistanceSquaredTo(g) < 12f * 12f) return true;
             foreach (var (cc, cr) in kamplar) if (Mathf.Max(Mathf.Abs(p.X - cc.X), Mathf.Abs(p.Y - cc.Y)) < cr) return true;
@@ -271,7 +278,7 @@ public partial class WorldBuilder : Node3D
         Nature.PathInfo? pathInfo = kale || (terrain != null && terrain.HasHeightmap) ? null : new Nature.PathInfo
         {
             Center = center, Width = th.PathWidth, EastWest = city.HasValue,
-            ZRange = new Vector2(area.Position.Y - 50, area.End.Y + 50),
+            ZRange = new Vector2(area.Position.Y - 50, area.End.Y + 50), Arazi = yontu ? terrain : null,
         };
         var cimenDecor = new Nature.Decor(1f, 1f, 1f) { Small = true, Edge = true, Cimen = true };
         if (terrain != null)
@@ -290,7 +297,7 @@ public partial class WorldBuilder : Node3D
         RockFormations.Build(node, mapId, th, area, seed, terrain, p => Blocked(p, rockDecor));
         // Ortam kümeleri (çiftlik köşesi, kamp ateşi, oduncu yeri, maden girişi...; Kumeler.cs, Doga/kumeler.json).
         var kumeDecor = new Nature.Decor(1f, 1f, 1f);
-        Kumeler.Build(node, new Kumeler.Ortam
+        if (!yontu) Kumeler.Build(node, new Kumeler.Ortam   // yontulan haritanın kampları elle konur (Yontu.cs)
         {
             MapId = mapId, Theme = th, Area = area, Seed = seed, Terrain = terrain, KeepOut = p => Blocked(p, kumeDecor),
             Gates = gates, Shops = new System.Collections.Generic.List<Vector2>(_shops),
@@ -298,6 +305,7 @@ public partial class WorldBuilder : Node3D
         });
         // Uzaktan görünen işaret yapıları (yıkık katedral, çökmüş kule, taş kemer...; Isaretler.cs).
         Isaretler.Build(node, mapId, th, terrain);
+        if (yontu) Yontu.Kur(node, mapId, th, terrain);
         return node;
     }
 
