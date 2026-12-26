@@ -26,6 +26,14 @@ binekler:
     model: kartal
     renk: "#8b5a2b"
     aciklama: "Kartal başlı, iki ayaklı koşucu kuş; eyerli. Yürüme hızının 1,5 katı."
+  # Yalnız mağazada (Yavuz, 26.12.2026): kutuya, çarka ve ödüle koyma. Koşunca ayakları yerden kesilir (yalnız görünüş,
+  # istemci: MountView.Ucus.cs); hızı Doru At'la aynı.
+  - kod: ejderha
+    ad: Ejderha
+    hiz: 1.6
+    model: ejderha
+    renk: "#c8102e"
+    aciklama: "Eyerli, siyah pullu bir ejderha. Koşunca kanatlanır ve yerden yükselir. Yürüme hızının 1,6 katı."
 
 # ---------------- Yardımcılar ----------------
 # Binek gibi çağrılır (Menü → Binek ya da yetenek yuvası), aynı tuşla gönderilir. Çağrılıyken oyuncunun omzunun

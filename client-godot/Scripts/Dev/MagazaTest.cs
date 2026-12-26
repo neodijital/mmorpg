@@ -137,6 +137,7 @@ public partial class DevAutomation
         {
             ("doru_at_30", "at", new Vector3(0, 1.72f, 0.85f), 1.45f, 55f),
             ("kosucu_kartal_30", "kartal", new Vector3(0, 2.0f, 0.7f), 1.55f, 50f),
+            ("ejderha_30", "ejderha", new Vector3(0, 1.72f, 0.3f), 2.35f, 60f),
             ("isik_perisi_30", "peri", new Vector3(0, 0.03f, 0), 0.6f, 15f),
         })
         {
