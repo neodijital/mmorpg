@@ -2,6 +2,7 @@ package game
 
 import (
 	"math"
+	"strings"
 	"testing"
 	"time"
 
@@ -204,5 +205,50 @@ func TestDelayedRuns(t *testing.T) {
 	w.runDelayed(time.Now().Add(2 * time.Hour))
 	if n != 11 || len(w.delayed) != 0 {
 		t.Fatalf("hepsi çalışmalı: n=%d", n)
+	}
+}
+
+// Günlük kutu yalnız son görevle birlikte ve bir kez verilir; pencere onu önceden gösterir.
+func TestDailyQuestBonus(t *testing.T) {
+	for _, q := range testWorld().data.QuestOrder {
+		for _, it := range q.Odul.Items {
+			if strings.HasSuffix(it.Item, "_kutu") {
+				t.Errorf("%s: kutu tek görevden değil, günün bitiş ödülünden gelir", q.Kod)
+			}
+		}
+	}
+	for lvl, kod := range map[int32]string{5: "bronz_kutu", 60: "gumus_kutu"} {
+		w := testWorld()
+		k := w.data.Genel.Sehir.Kahya
+		p, _ := join(t, w, 1, "Ayse", k.X, k.Z+2)
+		p.Level = lvl
+		p.progress.QuestDate = ""
+		w.refreshQuests(p, time.Now())
+		n := len(p.progress.Quests)
+		if n != w.data.DailyQuests {
+			t.Fatalf("%d. seviyede %d görev", lvl, n)
+		}
+		for i := range p.progress.Quests {
+			qp := &p.progress.Quests[i]
+			qp.Have = w.data.Quests[qp.ID].Adet
+			shown := 0
+			for _, it := range w.rewardStateMsg(p, time.Now()).GetRewardState().Quests[i].RewardItems {
+				if it.ItemId == kod {
+					shown++
+				}
+			}
+			w.handleClaimQuest(p, &pb.ClaimQuestRequest{QuestId: qp.ID})
+			want := 0
+			if i == n-1 {
+				want = 1
+			}
+			if p.inv.Count(kod) != want || shown != want {
+				t.Fatalf("%d. seviye, %d. teslim: %d kutu, gösterilen %d, beklenen %d", lvl, i+1, p.inv.Count(kod), shown, want)
+			}
+			w.handleClaimQuest(p, &pb.ClaimQuestRequest{QuestId: qp.ID})
+		}
+		if p.inv.Count(kod) != 1 {
+			t.Fatal("günlük kutu bir kez verilir")
+		}
 	}
 }

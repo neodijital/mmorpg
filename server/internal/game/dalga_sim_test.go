@@ -135,11 +135,12 @@ func dalgaSim(t *testing.T, taban, lvl int32, n int) {
 		w.doTick()
 	}
 	kalan := 0
+	ev.countCleared()
 	for _, m := range ev.monsters {
 		if !m.Dead {
 			kalan++
 		}
 	}
-	t.Logf("taban %2d  sv %d  %d kişi: %3.0f sn, dalga %d, kalan canavar %d, ölüm %d, ilk oyuncu Gold %d",
-		taban, lvl, n, time.Since(start).Seconds(), ev.wave, kalan, deaths, ps[0].gold-xp0)
+	t.Logf("taban %2d  sv %d  %d kişi: %3.0f sn, dalga %d, temizlenen %d, kalan canavar %d, ölüm %d, ilk oyuncu Gold %d",
+		taban, lvl, n, time.Since(start).Seconds(), ev.wave, ev.cleared, kalan, deaths, ps[0].gold-xp0)
 }

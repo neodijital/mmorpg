@@ -57,6 +57,7 @@ type Monster struct {
 	hazine  *hazineIs  // hazine nöbetçisi (hazine.go): ödülü yoktur, sahibi bırakınca toprağa döner
 	hizMul  float32    // yürüme hızının katı (0: 1)
 	event   *eventRun  // etkinlik canavarı: yeniden doğmaz, ölünce dünyadan silinir
+	wave    int        // Canavar Dalgaları: geldiği dalga
 }
 
 func (m *Monster) fighter() fighter {

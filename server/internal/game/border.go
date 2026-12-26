@@ -67,6 +67,7 @@ func (w *World) startBorder(ev *eventRun, now time.Time) {
 	ev.nextMinute = now.Add(time.Minute)
 	ev.minority = pb.Faction_FACTION_NONE
 	clear(ev.score)
+	ev.fought = map[int64]int{}
 	sv := &ev.cfg.Sinir
 	for i := range sv.Bayraklar {
 		b := &sv.Bayraklar[i]
@@ -133,6 +134,7 @@ func (p *Player) borderDefense() float64 {
 func (w *World) runBorder(ev *eventRun, now time.Time) {
 	sv := &ev.cfg.Sinir
 	w.updateMinority(ev)
+	w.countFighters(ev)
 	for _, f := range ev.flags {
 		var near [3]int
 		for _, e := range ev.joined {
@@ -182,6 +184,47 @@ func (w *World) runBorder(ev *eventRun, now time.Time) {
 	}
 }
 
+// countFighters: kampının dışında ve hayatta olan her savaşçının süresini bir saniye artırır (kampta bekleyen kutu almasın).
+func (w *World) countFighters(ev *eventRun) {
+	need := ev.cfg.Sinir.OdulDk * 60
+	for id, e := range ev.joined {
+		cx, cz := ev.cfg.Map.Camp(int32(e.p.Faction))
+		if e.p.Dead || within(e.p.X, e.p.Z, cx, cz, ev.cfg.Sinir.KampYaricap) {
+			continue
+		}
+		ev.fought[id]++
+		if ev.fought[id] == need && ev.cfg.Odul.Herkes != "" {
+			w.sendNews(e.p, "Savaş ödülünü hak ettin. Kutunu almak için savaşın sonuna kadar kal.")
+		}
+	}
+}
+
+// rewardBorder: savaşın sonunda orada olan ve yeterince savaşan herkese "herkes", kazanan ırka ayrıca "kazanan" kutuları.
+func (w *World) rewardBorder(ev *eventRun, win pb.Faction) {
+	need := ev.cfg.Sinir.OdulDk
+	for id, e := range ev.joined {
+		if w.players[e.p.ID] != e.p {
+			continue
+		}
+		if ev.fought[id] < need*60 {
+			w.sendSystem(e.p, fmt.Sprintf("%s ödülü için kampın dışında en az %d dakika savaşmalıydın (%d dk).", ev.cfg.Ad, need, ev.fought[id]/60))
+			continue
+		}
+		var items []gamedata.ItemCount
+		if ev.cfg.Odul.Herkes != "" {
+			items = addItem(items, ev.cfg.Odul.Herkes)
+		}
+		if win != pb.Faction_FACTION_NONE && e.p.Faction == win {
+			for _, k := range ev.cfg.Odul.Kazanan {
+				items = addItem(items, k)
+			}
+		}
+		if len(items) > 0 {
+			w.giveOrDeliver(e.p, items, ev.cfg.Ad+" ödülü")
+		}
+	}
+}
+
 // borderSay: savaştakilere sistem mesajı.
 func (w *World) borderSay(ev *eventRun, text string) {
 	for _, e := range ev.joined {
@@ -225,6 +268,7 @@ func (w *World) finishBorder(ev *eventRun, now time.Time) {
 		w.setRaceBonus(raceBonus{Faction: int32(win), Rate: sv.KazananXPBonusu,
 			Until: now.Add(time.Duration(sv.KazananBonusSaat * float64(time.Hour)))})
 	}
+	w.rewardBorder(ev, win)
 	w.log.Info("sınır savaşı bitti", "insan", a, "elf", b, "kazanan", factionName(win))
 	for _, f := range ev.flags {
 		w.removeNPC(f.ent)

@@ -337,6 +337,9 @@ func esyaKaynaklari(d *gamedata.Data) map[string][]string {
 			for _, kod := range slices.Concat([]string{e.Odul.Herkes}, e.Odul.Sira, e.Odul.Kazanan) {
 				ekle(kod, e.Ad+" ödülü")
 			}
+			for _, o := range e.Odul.Dalga {
+				ekle(o.Kutu, e.Ad+" ödülü")
+			}
 		}
 	}
 	if d.Duel != nil {
@@ -347,6 +350,9 @@ func esyaKaynaklari(d *gamedata.Data) map[string][]string {
 	}
 	for _, x := range d.LoginDays {
 		sayili(x.Items, "Günlük giriş ödülü")
+	}
+	for _, b := range d.DailyBonuses {
+		sayili(b.Items, "Günlük görevlerin hepsini bitirme ödülü")
 	}
 	for _, q := range d.QuestOrder {
 		sayili(q.Odul.Items, "Görev ödülü")

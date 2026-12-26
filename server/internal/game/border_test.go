@@ -143,3 +143,33 @@ func TestBorderWarMinorityDefense(t *testing.T) {
 		t.Fatal("çok olan ırka bonus yok")
 	}
 }
+
+func TestBorderWarRewards(t *testing.T) {
+	w, ev := borderWorld(t)
+	wc := w.data.MapsByKod["war_camp"]
+	a := cityGatePlayer(t, w, 1, "Ali", 1, 40)
+	b := cityGatePlayer(t, w, 2, "Elif", 2, 40)
+	c := cityGatePlayer(t, w, 3, "Bora", 1, 40)
+	for _, p := range []*Player{a, b, c} {
+		w.handleGateTravel(p, &pb.GateTravelRequest{MapId: wc.ID})
+	}
+	// a ve b sahada, c kampında bekler.
+	f := ev.flags[1]
+	w.teleport(a, f.ent.X+1, f.ent.Z)
+	w.teleport(b, f.ent.X-1, f.ent.Z)
+	now := time.Now()
+	for range ev.cfg.Sinir.OdulDk * 60 {
+		w.runBorder(ev, now)
+	}
+	ev.raceScore[1] = 100
+	w.finishEvent(ev, now)
+	if a.inv.Count("gumus_kutu") != 1 || a.inv.Count("altin_kutu") != 1 {
+		t.Fatal("kazanan ırkın savaşçısı gümüş + altın almalı")
+	}
+	if b.inv.Count("gumus_kutu") != 1 || b.inv.Count("altin_kutu") != 0 {
+		t.Fatal("kaybeden ırkın savaşçısı gümüş almalı")
+	}
+	if c.inv.Count("gumus_kutu") != 0 || c.inv.Count("altin_kutu") != 0 {
+		t.Fatal("kampta bekleyen kutu almamalı")
+	}
+}

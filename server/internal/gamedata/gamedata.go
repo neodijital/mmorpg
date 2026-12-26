@@ -1198,9 +1198,10 @@ type Event struct {
 	Tur       string   `yaml:"tur"`  // dalga | hazine | sinir | jungle | kale
 	Gunler    []string `yaml:"gunler"`
 	Odul      struct {
-		Herkes  string   `yaml:"herkes"`
-		Sira    []string `yaml:"sira"`
-		Kazanan []string `yaml:"kazanan"` // jungle: boss'u kesen partinin her üyesine
+		Herkes  string       `yaml:"herkes"`
+		Sira    []string     `yaml:"sira"`
+		Kazanan []string     `yaml:"kazanan"` // jungle: boss'u kesen partinin her üyesine; sinir: kazanan ırkın savaşanlarına
+		Dalga   []DalgaOdulu `yaml:"dalga"`   // dalga: bu kadar dalga temizlenince, canavarlara vurmuş herkese
 	} `yaml:"odul"`
 	DalgaSuresiSn int        `yaml:"dalga_suresi_sn"`
 	DogmaYaricap  float32    `yaml:"dogma_yaricap"`
@@ -1220,6 +1221,12 @@ type Event struct {
 	Waves [][]MonsterCount      `yaml:"-"`
 }
 
+// DalgaOdulu: Canavar Dalgaları'nda ilk Temiz dalganın tamamı temizlenince verilen kutu.
+type DalgaOdulu struct {
+	Temiz int    `yaml:"temiz"`
+	Kutu  string `yaml:"kutu"`
+}
+
 // SinirSavasi: haftalık Sınır Savaşı'nın kuralları (kurgu 16.2; etkinlikler.yaml → tur: sinir).
 type SinirSavasi struct {
 	Bayraklar        []Bayrak `yaml:"bayraklar"`
@@ -1229,6 +1236,8 @@ type SinirSavasi struct {
 	KazananXPBonusu  float64  `yaml:"kazanan_xp_bonusu"`  // kazanan ırk bu oranda fazla XP alır
 	KazananBonusSaat float64  `yaml:"kazanan_bonus_saat"` // ... bu kadar saat
 	AzIrkSavunma     float64  `yaml:"az_irk_savunma"`     // savaşta sayıca az olan ırkın savunma bonusu
+	OdulDk           int      `yaml:"odul_dk"`            // kutu için kampın dışında geçirilmesi gereken en az süre (dakika)
+	KampYaricap      float32  `yaml:"kamp_yaricap"`       // kendi kampının bu kadar yakınında geçen süre sayılmaz (m)
 }
 
 // JungleKurali: Jungle etkinliğinin kuralları (Yavuz kurgusu 17.12.2026; etkinlikler.yaml → tur: jungle).
@@ -1580,10 +1589,29 @@ type Quest struct {
 	Odul    Reward     `yaml:"odul"`
 }
 
+// DailyBonus: günün bütün görevleri teslim edilince, son görevle birlikte verilen eşyalar.
+type DailyBonus struct {
+	Seviye  LevelRange `yaml:"seviye"`
+	Esyalar []string   `yaml:"esyalar"`
+
+	Items []ItemCount `yaml:"-"`
+}
+
+// DailyBonusFor: verilen seviyenin günlük görev bitirme ödülü (yoksa nil).
+func (d *Data) DailyBonusFor(level int32) []ItemCount {
+	for _, b := range d.DailyBonuses {
+		if level >= b.Seviye.Min && level <= b.Seviye.Max {
+			return b.Items
+		}
+	}
+	return nil
+}
+
 type questsFile struct {
 	SifirlamaSaati    int             `yaml:"sifirlama_saati"`
 	GirisOdulu        []LoginDay      `yaml:"giris_odulu"`
 	GunlukGorevSayisi int             `yaml:"gunluk_gorev_sayisi"`
+	GunlukBitis       []DailyBonus    `yaml:"gunluk_bitis"`
 	Gorevler          []Quest         `yaml:"gorevler"`
 	HaritaGorevleri   []MapQuestChain `yaml:"harita_gorevleri"` // harita_gorev.go
 }
@@ -1646,11 +1674,12 @@ type Data struct {
 
 	Boxes map[string]*Box
 
-	ResetHour   int
-	LoginDays   []LoginDay
-	DailyQuests int
-	Quests      map[string]*Quest
-	QuestOrder  []*Quest
+	ResetHour    int
+	LoginDays    []LoginDay
+	DailyQuests  int
+	DailyBonuses []DailyBonus // günün bütün görevleri teslim edilince (DailyBonusFor)
+	Quests       map[string]*Quest
+	QuestOrder   []*Quest
 
 	// Haritaların tek seferlik görev zincirleri (harita_gorev.go).
 	MapQuestChains []*MapQuestChain
@@ -2384,6 +2413,18 @@ func Load(dir string) (*Data, error) {
 		}
 	}
 	d.LoginDays = qf.GirisOdulu
+	for i := range qf.GunlukBitis {
+		b := &qf.GunlukBitis[i]
+		if b.Seviye.Min < 1 || (i > 0 && b.Seviye.Min != qf.GunlukBitis[i-1].Seviye.Max+1) {
+			bad("gorevler.yaml: gunluk_bitis: %d. satırın seviyesi bir öncekinin bittiği yerden devam etmeli", i+1)
+		}
+		for _, e := range b.Esyalar {
+			if ic, ok := parseItemCount(fmt.Sprintf("gorevler.yaml: gunluk_bitis %d. satır", i+1), e); ok {
+				b.Items = append(b.Items, ic)
+			}
+		}
+	}
+	d.DailyBonuses = qf.GunlukBitis
 	for i := range qf.Gorevler {
 		q := &qf.Gorevler[i]
 		if q.Kod == "" || q.Ad == "" || d.Quests[q.Kod] != nil {
@@ -2704,6 +2745,14 @@ func (d *Data) loadEvents(ef *eventsFile, bad func(string, ...any)) {
 				bad("etkinlikler.yaml: %s: ödül %q esyalar.yaml'da yok", e.Kod, k)
 			}
 		}
+		for _, o := range e.Odul.Dalga {
+			if e.Tur != "dalga" || o.Temiz < 1 || o.Temiz > len(e.Dalgalar) {
+				bad("etkinlikler.yaml: %s: odul.dalga yalnız dalga etkinliğinde ve 1 ile dalga sayısı arasında yazılır", e.Kod)
+			}
+			if d.Items[o.Kutu] == nil {
+				bad("etkinlikler.yaml: %s: ödül %q esyalar.yaml'da yok", e.Kod, o.Kutu)
+			}
+		}
 		if len(e.Odul.Sira) > 10 {
 			bad("etkinlikler.yaml: %s: odul.sira en fazla 10 kutu olabilir", e.Kod)
 		}
@@ -2750,7 +2799,7 @@ func (d *Data) loadEvents(ef *eventsFile, bad func(string, ...any)) {
 				}
 			}
 			if sv.BayrakYaricap <= 0 || sv.EleGecirmeSn < 1 || sv.DakikaPuani < 0 || sv.KazananXPBonusu < 0 ||
-				sv.KazananBonusSaat < 0 || sv.AzIrkSavunma < 0 {
+				sv.KazananBonusSaat < 0 || sv.AzIrkSavunma < 0 || sv.OdulDk < 0 || sv.OdulDk > e.SureDk || sv.KampYaricap < 0 {
 				bad("etkinlikler.yaml: %s: sinir değerleri eksik ya da eksi", e.Kod)
 			}
 		case "jungle":

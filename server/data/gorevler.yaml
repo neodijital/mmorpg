@@ -27,40 +27,46 @@ giris_odulu:
 # ---------------- Günlük görevler ----------------
 # Her gün oyuncuya, seviyesine uyan görevlerden bu kadarı rastgele verilir.
 gunluk_gorev_sayisi: 3
+# Günün görevlerinin hepsi teslim edilince, son görevle birlikte verilen ödül (oyuncunun o anki seviyesine göre).
+# Önceden her görev kendi kutusunu veriyordu: 60. seviyede haftada 35 kutu. Kutuların ortalama Gold'u görevlerin
+# Gold'una eklendi, günlük kutunun payı düşüldü; bir günün toplam değeri yaklaşık aynı kaldı (26.12.2026, Claude önerisi).
+gunluk_bitis:
+  - { seviye: "1-9", esyalar: ["bronz_kutu"] }
+  - { seviye: "10-1000", esyalar: ["gumus_kutu"] }
 # canavar: canavarlar.yaml'daki kod. adet: kaç tane kesilecek (ödülü alan sayılır).
 # seviye: "1-10" → bu seviyedeki oyunculara çıkar.
 # odul: gold, xp ve eşyalar; görev bitince Kâhya'dan "Teslim Et" ile alınır.
 # Günlük ve harita görevlerinin Gold ödülleri 18.12.2026'da 5 ile çarpıldı (giriş ödülü değişmedi).
 gorevler:
   - { kod: huysuz_tavsan,  ad: Tavşan Nöbeti,      canavar: cayir_tavsani,   adet: 12, seviye: "1-4", odul: { gold: 400, xp: 100, esyalar: ["kucuk_can_iksiri x5"] } }
-  - { kod: domuz_avi,     ad: Bozulan Tarla,         canavar: yaban_domuzu, adet: 15, seviye: "1-8",   odul: { gold: 600,  xp: 150,   esyalar: ["bronz_kutu"] } }
+  - { kod: domuz_avi,     ad: Bozulan Tarla,         canavar: yaban_domuzu, adet: 15, seviye: "1-8",   odul: { gold: 800,  xp: 150 } }
   - { kod: domuz_temizligi, ad: Tarlaları Koru,  canavar: yaban_domuzu, adet: 30, seviye: "1-6",   odul: { gold: 1000,  xp: 250,   esyalar: ["kucuk_can_iksiri x10"] } }
-  - { kod: kurt_surusu,   ad: Kurt Sürüsü,       canavar: boz_kurt,     adet: 20, seviye: "3-12",  odul: { gold: 1500,  xp: 600,   esyalar: ["bronz_kutu"] } }
-  - { kod: ag_temizligi,  ad: Kayıp Posta,    canavar: dev_orumcek,  adet: 20, seviye: "6-15",  odul: { gold: 2500,  xp: 1500,  esyalar: ["bronz_kutu x2"] } }
-  - { kod: gulyabani_avi, ad: Gece Nöbeti,      canavar: gulyabani,    adet: 20, seviye: "9-18",  odul: { gold: 4000,  xp: 4000,  esyalar: ["gumus_kutu"] } }
+  - { kod: kurt_surusu,   ad: Kurt Sürüsü,       canavar: boz_kurt,     adet: 20, seviye: "3-12",  odul: { gold: 1700,  xp: 600 } }
+  - { kod: ag_temizligi,  ad: Kayıp Posta,    canavar: dev_orumcek,  adet: 20, seviye: "6-15",  odul: { gold: 2800,  xp: 1500 } }
+  - { kod: gulyabani_avi, ad: Gece Nöbeti,      canavar: gulyabani,    adet: 20, seviye: "9-18",  odul: { gold: 6000,  xp: 4000 } }
   # Orman, Bataklık, Kanyon (25.12.2026): 23-33. seviyede hiç günlük görev yoktu, "Taş Kıran" 13-22. seviyeyi 26-28'lik deve
   # yolluyordu. Ödüller komşu görevlerin (Gece Nöbeti, eski Taş Kıran, Kül Avcısı) arasından hesaplandı.
-  - { kod: ari_yuvasi,     ad: Yuvaları Boşalt,    canavar: dev_esekarisi,   adet: 20, seviye: "13-21", odul: { gold: 6000, xp: 9000, esyalar: ["gumus_kutu"] } }
-  - { kod: saman_atesi,    ad: Şaman Ateşi,        canavar: goblin_samani,   adet: 20, seviye: "15-22", odul: { gold: 6500, xp: 10000, esyalar: ["gumus_kutu"] } }
-  - { kod: kayik_yolu,     ad: Kayık Yolu Açılsın, canavar: kertenkele_adam, adet: 20, seviye: "17-24", odul: { gold: 7000, xp: 12000, esyalar: ["gumus_kutu"] } }
-  - { kod: batik_mezar,    ad: Mezarına Dön,       canavar: curuk_zombi,     adet: 20, seviye: "19-26", odul: { gold: 7500, xp: 14500, esyalar: ["gumus_kutu"] } }
-  - { kod: cadi_kazani,    ad: Cadı Kazanı,        canavar: bataklik_cadisi, adet: 20, seviye: "21-28", odul: { gold: 8000, xp: 17000, esyalar: ["gumus_kutu"] } }
-  - { kod: tas_kiran,      ad: Vadi Bekçileri,     canavar: tas_dev,         adet: 15, seviye: "24-32", odul: { gold: 9500, xp: 24000, esyalar: ["gumus_kutu"] } }
-  - { kod: sicak_kum,      ad: Sıcak Kum,          canavar: kum_akrebi,      adet: 20, seviye: "25-33", odul: { gold: 10000, xp: 26000, esyalar: ["gumus_kutu"] } }
-  - { kod: davul_sesi,     ad: Davullar Sussun,    canavar: ork_savascisi,   adet: 20, seviye: "27-35", odul: { gold: 11000, xp: 31500, esyalar: ["gumus_kutu"] } }
-  - { kod: gozculer,       ad: Gözcüleri İndir,    canavar: harpi,           adet: 20, seviye: "30-37", odul: { gold: 12500, xp: 39500, esyalar: ["gumus_kutu"] } }
-  - { kod: av_kopekleri,   ad: Sahipsiz Tazılar,   canavar: cehennem_tazisi, adet: 20, seviye: "42-49", odul: { gold: 22500, xp: 100000, esyalar: ["gumus_kutu"] } }
-  - { kod: yeni_catlak,    ad: Kükürt Kokusu,     canavar: kukurt_bocegi,   adet: 20, seviye: "36-42", odul: { gold: 15500, xp: 63000, esyalar: ["gumus_kutu"] } }
-  - { kod: kabus_sonu,    ad: Kapıyı Tut,   canavar: karabasan,    adet: 15, seviye: "48-60", odul: { gold: 30000, xp: 150000, esyalar: ["gumus_kutu x2"] } }
+  - { kod: ari_yuvasi,     ad: Yuvaları Boşalt,    canavar: dev_esekarisi,   adet: 20, seviye: "13-21", odul: { gold: 8500, xp: 9000 } }
+  - { kod: saman_atesi,    ad: Şaman Ateşi,        canavar: goblin_samani,   adet: 20, seviye: "15-22", odul: { gold: 9000, xp: 10000 } }
+  - { kod: kayik_yolu,     ad: Kayık Yolu Açılsın, canavar: kertenkele_adam, adet: 20, seviye: "17-24", odul: { gold: 10000, xp: 12000 } }
+  - { kod: batik_mezar,    ad: Mezarına Dön,       canavar: curuk_zombi,     adet: 20, seviye: "19-26", odul: { gold: 11000, xp: 14500 } }
+  - { kod: cadi_kazani,    ad: Cadı Kazanı,        canavar: bataklik_cadisi, adet: 20, seviye: "21-28", odul: { gold: 12000, xp: 17000 } }
+  - { kod: tas_kiran,      ad: Vadi Bekçileri,     canavar: tas_dev,         adet: 15, seviye: "24-32", odul: { gold: 14500, xp: 24000 } }
+  - { kod: sicak_kum,      ad: Sıcak Kum,          canavar: kum_akrebi,      adet: 20, seviye: "25-33", odul: { gold: 15500, xp: 26000 } }
+  - { kod: davul_sesi,     ad: Davullar Sussun,    canavar: ork_savascisi,   adet: 20, seviye: "27-35", odul: { gold: 17000, xp: 31500 } }
+  - { kod: gozculer,       ad: Gözcüleri İndir,    canavar: harpi,           adet: 20, seviye: "30-37", odul: { gold: 19500, xp: 39500 } }
+  - { kod: av_kopekleri,   ad: Sahipsiz Tazılar,   canavar: cehennem_tazisi, adet: 20, seviye: "42-49", odul: { gold: 34500, xp: 100000 } }
+  - { kod: yeni_catlak,    ad: Kükürt Kokusu,     canavar: kukurt_bocegi,   adet: 20, seviye: "36-42", odul: { gold: 24500, xp: 63000 } }
+  - { kod: kabus_sonu,    ad: Kapıyı Tut,   canavar: karabasan,    adet: 15, seviye: "48-60", odul: { gold: 70500, xp: 150000 } }
   # Kül Dağları (kurgu belgesi 14. bölüm)
-  - { kod: kul_avcisi,    ad: Kül Avcısı,        canavar: kul_kurdu,       adet: 25, seviye: "34-42", odul: { gold: 15000, xp: 60000,  esyalar: ["gumus_kutu"] } }
-  - { kod: ocak_sondu,    ad: Ocağı Soğut,    canavar: ocak_hortlagi,   adet: 20, seviye: "37-46", odul: { gold: 17500, xp: 80000,  esyalar: ["gumus_kutu"] } }
-  - { kod: lav_kiran,     ad: Lav Kıran,         canavar: lav_golemi,      adet: 20, seviye: "41-50", odul: { gold: 22500, xp: 100000, esyalar: ["gumus_kutu"] } }
-  - { kod: cadi_avi_kul,  ad: Kül Falı,   canavar: kul_cadisi,      adet: 20, seviye: "44-52", odul: { gold: 25000, xp: 120000, esyalar: ["gumus_kutu x2"] } }
-  - { kod: cin_sondur,    ad: Üç Dilek,    canavar: alev_cini,       adet: 20, seviye: "50-58", odul: { gold: 35000, xp: 180000, esyalar: ["gumus_kutu x2"] } }
-  - { kod: kor_yemini,    ad: Yemin Bozan,        canavar: kor_sovalyesi,   adet: 20, seviye: "54-60", odul: { gold: 45000, xp: 250000, esyalar: ["altin_kutu"] } }
-  - { kod: kemik_ok,       ad: Kemik Oklar,        canavar: iblis_okcusu,    adet: 20, seviye: "52-57", odul: { gold: 35000, xp: 180000, esyalar: ["gumus_kutu x2"] } }
-  - { kod: dag_nefesi,     ad: Devleri Yatır,        canavar: volkan_devi,     adet: 20, seviye: "57-60", odul: { gold: 45000, xp: 250000, esyalar: ["gumus_kutu x2"] } }
+  - { kod: kul_avcisi,    ad: Kül Avcısı,        canavar: kul_kurdu,       adet: 25, seviye: "34-42", odul: { gold: 23500, xp: 60000 } }
+  - { kod: ocak_sondu,    ad: Ocağı Soğut,    canavar: ocak_hortlagi,   adet: 20, seviye: "37-46", odul: { gold: 27500, xp: 80000 } }
+  - { kod: lav_kiran,     ad: Lav Kıran,         canavar: lav_golemi,      adet: 20, seviye: "41-50", odul: { gold: 34500, xp: 100000 } }
+  - { kod: cadi_avi_kul,  ad: Kül Falı,   canavar: kul_cadisi,      adet: 20, seviye: "44-52", odul: { gold: 58000, xp: 120000 } }
+  - { kod: cin_sondur,    ad: Üç Dilek,    canavar: alev_cini,       adet: 20, seviye: "50-58", odul: { gold: 75500, xp: 180000 } }
+  - { kod: kor_yemini,    ad: Yemin Bozan,        canavar: kor_sovalyesi,   adet: 20, seviye: "54-60", odul: { gold: 120500, xp: 250000 } }
+  - { kod: kemik_ok,       ad: Kemik Oklar,        canavar: iblis_okcusu,    adet: 20, seviye: "52-57", odul: { gold: 76500, xp: 180000 } }
+  - { kod: dag_nefesi,     ad: Devleri Yatır,        canavar: volkan_devi,     adet: 20, seviye: "57-60", odul: { gold: 92000, xp: 250000 } }
 
 # ---------------- Harita görevleri (tek seferlik) ----------------
 # Her haritanın kendi görev zinciri (bölüm). Görevler bölüm içinde sırayla yapılır; biri bitince ödülü

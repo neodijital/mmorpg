@@ -4,8 +4,11 @@
 # - Kabul eden etkinliğin haritasına ışınlanır. Süre bitince herkes geldiği yere geri döner.
 # - gunler: hangi günler yapılır (pazartesi, sali, carsamba, persembe, cuma, cumartesi, pazar). Yazılmazsa her gün.
 # - Etkinlik haritasında "Şehre dön" denirse ya da oyuncu ölürse etkinlikten çıkar ve ödül alamaz.
-# - Ödül (sona kadar kalan herkese): herkes "herkes" kutusunu, sıralamada ilk 3'e girenler ayrıca "sira" kutularını alır.
-#   Sıralama: Canavar Dalgaları'nda canavarlara verilen toplam hasar, Hazine Avı'nda toplanan sandık sayısı.
+# - Ödül yalnız sona kadar kalana verilir: herkes "herkes" kutusunu alır. Üstüne (26.12.2026, Claude önerisi):
+#     Canavar Dalgaları: "dalga" listesi. Birlikte "temiz" kadar dalga temizlenince, canavarlara vurmuş HERKES kutuyu alır.
+#       Hasar sıralaması ödül vermez: yardımlaşma etkinliğinde şifacı ve düşük seviye geri kalmasın.
+#     Hazine Avı: "sira" listesi. En çok sandık toplayan ilk 3 kişi ayrıca bu kutuları alır.
+#     Sınır Savaşı ve Jungle: kazananlar ayrıca "kazanan" kutularını alır.
 #   Çantada yer yoksa ödül bir sonraki girişte verilir.
 # - acik: false yazılan etkinlik hiç başlamaz.
 # - tur: dalga | hazine | sinir | jungle | kale
@@ -26,7 +29,7 @@ etkinlikler:
     gunler: [pazartesi, carsamba, cuma, pazar]
     sure_dk: 10
     min_seviye: 10
-    odul: { herkes: bronz_kutu, sira: [altin_kutu, gumus_kutu, gumus_kutu] }
+    odul: { herkes: bronz_kutu, dalga: [{ temiz: 5, kutu: gumus_kutu }, { temiz: 10, kutu: gumus_kutu }] }
     dalga_suresi_sn: 60
     dogma_yaricap: 30
     seviye_taban: 18 # katılanların ortalama seviyesi bunu aşarsa canavarlar fark kadar seviye alır (60'ta 52-60. seviye)
@@ -51,7 +54,7 @@ etkinlikler:
     gunler: [sali, persembe, cumartesi]
     sure_dk: 10
     min_seviye: 10
-    odul: { herkes: bronz_kutu, sira: [altin_kutu, gumus_kutu, gumus_kutu] }
+    odul: { herkes: gumus_kutu, sira: [altin_kutu, gumus_kutu, gumus_kutu] }
     hazine: { adet: 25, yaricap: 110 }
 
   # Haftalık Sınır Savaşı (kurgu 16.2, Yavuz kararı 16.12.2026). Davet yok: başlayınca geçit listesinde
@@ -64,6 +67,8 @@ etkinlikler:
   #   dakika_puani: tutulan her bayrak ırkına dakikada bu kadar puan verir. Süre bitince puanı yüksek ırk kazanır.
   #   kazanan_xp_bonusu / kazanan_bonus_saat: kazanan ırk bu kadar saat bu oranda fazla XP alır.
   #   az_irk_savunma: savaşta sayıca az olan ırkın oyuncuları bu oranda fazla savunma (zırh ve direnç) alır.
+  #   odul_dk / kamp_yaricap: kutu için kendi kampından kamp_yaricap metre uzakta en az odul_dk dakika geçirilir
+  #     (toplam sayılır, çıkıp dönmek sıfırlamaz) ve savaşın sonunda orada olunur.
   - kod: sinir_savasi
     tur: sinir
     ad: Sınır Savaşı
@@ -73,6 +78,7 @@ etkinlikler:
     gunler: [cumartesi]
     sure_dk: 45
     min_seviye: 35
+    odul: { herkes: gumus_kutu, kazanan: [altin_kutu] }
     sinir:
       bayraklar:
         - { ad: "Batı Bayrağı", x: 300, z: 724 }
@@ -84,6 +90,8 @@ etkinlikler:
       kazanan_xp_bonusu: 0.10
       kazanan_bonus_saat: 24
       az_irk_savunma: 0.10
+      odul_dk: 15
+      kamp_yaricap: 40
 
   # Jungle (Yavuz kurgusu 17.12.2026; çok odalı eşleştirme: Yavuz kararı 17.12.2026). Günde iki kez, 14.00 ve 01.00.
   # Davet min_seviye–jungle.en_fazla_seviye arasındaki her çevrimiçi oyuncuya gider (60 sn Kabul / Reddet). Kurulu

@@ -66,10 +66,10 @@ type siteHarita struct {
 }
 
 type siteEtkinlik struct {
-	Kod, Ad, Aciklama, Gunler, Saat, Resim string
-	MinSeviye                              int32
-	SureDk                                 int
-	olay                                   *gamedata.Event
+	Kod, Ad, Aciklama, Gunler, Saat, Resim, Odul string
+	MinSeviye                                    int32
+	SureDk                                       int
+	olay                                         *gamedata.Event
 }
 
 type siteBolum struct{ Baslik, Ozet string }
@@ -246,7 +246,7 @@ func siteVerisi(dir string) (*siteVeri, error) {
 			continue
 		}
 		s := siteEtkinlik{Kod: e.Kod, Ad: e.Ad, Aciklama: e.Aciklama, MinSeviye: e.MinSeviye, SureDk: e.SureDk,
-			Saat: strings.ReplaceAll(strings.Join(e.Saatler, " ve "), ":", "."), Resim: etkinlikResim[e.Kod], olay: e}
+			Saat: strings.ReplaceAll(strings.Join(e.Saatler, " ve "), ":", "."), Resim: etkinlikResim[e.Kod], Odul: etkinlikOdulu(d, e), olay: e}
 		var g []string
 		for _, x := range gunAdlari {
 			if e.Days[x.gun] {
@@ -260,6 +260,52 @@ func siteVerisi(dir string) (*siteVeri, error) {
 	}
 	v.Duello = duelloBilgisi(d)
 	return v, nil
+}
+
+// etkinlikOdulu: etkinliğin ödül cümlesi (etkinlikler.yaml → odul); ödülü yazılmamışsa boş.
+func etkinlikOdulu(d *gamedata.Data, e *gamedata.Event) string {
+	kutu := func(l ...string) string {
+		var items []gamedata.ItemCount
+		for _, k := range l {
+			if i := slices.IndexFunc(items, func(x gamedata.ItemCount) bool { return x.Item == k }); i >= 0 {
+				items[i].Count++
+			} else {
+				items = append(items, gamedata.ItemCount{Item: k, Count: 1})
+			}
+		}
+		return esyaYazi(d, items)
+	}
+	var s []string
+	if o := e.Odul; e.Tur == "kale" && o.Herkes != "" {
+		s = append(s, "Savaşan klanlardan herkese kişi başı "+kutu(o.Herkes)+", kazanan klana "+kutu(o.Kazanan...))
+	} else {
+		switch {
+		case o.Herkes == "":
+		case e.Tur == "sinir":
+			s = append(s, fmt.Sprintf("Kampın dışında en az %d dakika savaşan ve sona kalan herkese %s", e.Sinir.OdulDk, kutu(o.Herkes)))
+		default:
+			s = append(s, "Sona kalan herkese "+kutu(o.Herkes))
+		}
+		for _, x := range o.Dalga {
+			s = append(s, fmt.Sprintf("%d dalga temizlenince dövüşen herkese %s", x.Temiz, kutu(x.Kutu)))
+		}
+		if len(o.Sira) > 0 {
+			var l []string
+			for i, k := range o.Sira {
+				l = append(l, fmt.Sprintf("%d. olana %s", i+1, kutu(k)))
+			}
+			s = append(s, strings.Join(l, ", "))
+		}
+		if len(o.Kazanan) > 0 && e.Tur == "sinir" {
+			s = append(s, "Kazanan halkın savaşçılarına ayrıca "+kutu(o.Kazanan...))
+		} else if len(o.Kazanan) > 0 {
+			s = append(s, "Kazanan partiye ayrıca "+kutu(o.Kazanan...))
+		}
+	}
+	if len(s) == 0 {
+		return ""
+	}
+	return strings.Join(s, ". ") + "."
 }
 
 func bekciSon(y siteYaratik) int {
