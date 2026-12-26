@@ -191,3 +191,18 @@ malzemesi şehir ağaçlarının yaprak gölgelendiricisidir (`Doga/Agac/agac_ya
 | `Bitki/Kit_ColCali` | Poly Haven [shrub_02](https://polyhaven.com/a/shrub_02) (CC0), sadeleştirildi |
 | `Bitki/Kit_Kazik` | `tools/meshy/yontu_kit.py`; kabuk dokusu Poly Haven [bark_brown_02](https://polyhaven.com/a/bark_brown_02) (CC0) |
 | `Bitki/Kit_Kaburga`, `Kit_SancakOrk`, `Kit_SancakIblis`, `Kit_BazaltSutun` | `tools/meshy/yontu_kit.py`: biçim de doku da hesapla üretilir |
+
+## Kodla çizilenlerin yerine geçen modeller (0.302.0)
+
+Hepsi Tripo HD v3.1, metinden (Yavuz'un hesabı, 26.12.2026); CC0 değil, üretildiği hesabın koşullarına bağlı.
+`tools/tripo/dekor_hazirla.py` ile hafifletildi, `tools/tripo/kit_kes.py` ile metre ölçüsüne getirilip kesildi.
+
+| Dosya | Yer |
+|---|---|
+| `Bitki/Kit_Cadir` | Jungle, Kabile Kampı: deri çadır |
+| `Bitki/Kit_Tapinak_Sutun`, `_Kirik`, `_Dip`, `_Govde` | Jungle, Yıkık Tapınak: dördü tek modelden, ortak doku; kırık yüz `Zemin/granite_tile_04` |
+| `Bitki/Kit_SivriKazik` | Jungle ve Taht Vadisi |
+| `Bitki/Kit_SarmasikKapi` | Jungle, aşama kapısının duvar parçası |
+| `Bitki/Kit_KaleMangal` | Taht Vadisi |
+| `Bitki/Kit_Kopru`, `Kit_Kopru_Ayak` | Agora köprülerinin 12 m'lik parçası ve ayak dilimi (ortak doku) |
+| `Bitki/Kit_Zindan_Kemer`, `Kit_Zindan_Mesale` | Unutulmuş Mahzen: koridor kemeri, meşale ayağı |
