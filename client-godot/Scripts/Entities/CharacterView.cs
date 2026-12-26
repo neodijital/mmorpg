@@ -755,6 +755,14 @@ public partial class CharacterView : Node3D
         return null;
     }
 
+    /// Baş kemiğinin dünyadaki yeri (yoksa null).
+    public Vector3? BasKemigi()
+    {
+        if (Model == null || FindNode<Skeleton3D>(Model) is not { } sk) return null;
+        int b = sk.FindBone("Head");
+        return b < 0 ? null : (sk.GlobalTransform * sk.GetBoneGlobalPose(b)).Origin;
+    }
+
     static T FindNode<T>(Node n) where T : Node
     {
         if (n is T t) return t;

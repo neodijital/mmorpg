@@ -32,11 +32,19 @@ public partial class IconButton : Button
         QueueRedraw();
     }
 
+    float _parla;
+
+    /// Kısa altın parlama (çantaya eşya girince).
+    public void Parla()
+    {
+        CreateTween().TweenMethod(Callable.From<float>(v => { _parla = v; QueueRedraw(); }), 1f, 0f, 0.45);
+    }
+
     public override void _Draw()
     {
         float d = Size.X;
-        float r = d / 2 - 4;
-        var c = new Vector2(Size.X / 2, r + 4);
+        float r = (d / 2 - 4) * (1 + 0.1f * _parla);
+        var c = new Vector2(Size.X / 2, d / 2);
         bool down = ButtonPressed || GetDrawMode() == DrawMode.Pressed;
         bool hover = GetDrawMode() == DrawMode.Hover;
         DrawCircle(c + new Vector2(0, 3), r + 2, new Color(0, 0, 0, 0.4f));
@@ -45,6 +53,7 @@ public partial class IconButton : Button
         else HudArt.Orb(this, c, r, new Color(HudArt.Navy, 0.92f), down ? HudArt.NavyLight.Lightened(0.15f) : hover ? HudArt.NavyLight.Lightened(0.08f) : HudArt.NavyLight);
         HudArt.GoldRing(this, c, r + 2);
         HudArt.Icon(this, IconKey, c, r * 1.05f, new Color(1f, 0.93f, 0.78f), shadow: true, mono: true);
+        if (_parla > 0) DrawArc(c, r + 4 + 12 * (1 - _parla), 0, Mathf.Tau, 48, new Color(1f, 0.9f, 0.55f, _parla), 5, true);
         if (Caption != "") HudArt.Text(this, Caption, new Vector2(Size.X / 2, Size.Y - 14), 26, new Color(1f, 0.95f, 0.84f), 8);
         if (Dot != "")
         {
