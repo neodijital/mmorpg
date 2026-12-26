@@ -367,6 +367,18 @@ func (w *World) kuleKat(k *kuleRun, now time.Time) {
 	w.sendTowerState(k, now)
 }
 
+// egriDeger: yaratığın canı ve saldırısı türünden değil seviye eğrisinden gelir (kule ve hazine nöbetçileri).
+func (w *World) egriDeger(m *Monster, level int32, can, atk float64) {
+	L := float64(level)
+	atk *= m.def.SaldiriAraligi / 2 // vuruş sıklığı türden türe değişir; saniyedeki hasar değişmesin
+	m.Level = level
+	m.MaxHP = max(1, int32(math.Round((2.5*L*L+10*L+40)*can)))
+	m.HP = m.MaxHP
+	m.atk = max(1, int32(math.Round((4.6*L+3)*atk)))
+	m.armor = int32(math.Round(2.2 * L))
+	m.dex = int32(math.Round(L * w.data.Genel.Dovus.CanavarCeviklik))
+}
+
 // kuleDogur: yaratık dairenin kenarında belirir ve hemen saldırır. Canı, saldırısı ve XP'si türün kendi değerinden değil
 // seviye eğrisinden gelir: bütün kuşaklar aynı zorluktan başlasın.
 func (w *World) kuleDogur(k *kuleRun, def *gamedata.Monster, bekci bool, aci, xpKat, goldKat float64, now time.Time) *Monster {
@@ -384,7 +396,6 @@ func (w *World) kuleDogur(k *kuleRun, def *gamedata.Monster, bekci bool, aci, xp
 	m.homeX, m.homeZ = m.X, m.Z
 	m.Yaw = yawDeg(p.X-m.X, p.Z-m.Z)
 	w.grid.Moved(&m.Entity)
-	L := float64(k.level)
 	can, atk := c.Pay(k.level)
 	can *= math.Pow(1+c.CanArtis, float64(k.floor-1))
 	atk *= math.Pow(1+c.SaldiriArtis, float64(k.floor-1)) * c.SinifSaldiri[w.data.Classes[p.Class].Kod]
@@ -398,14 +409,7 @@ func (w *World) kuleDogur(k *kuleRun, def *gamedata.Monster, bekci bool, aci, xp
 		can *= c.BekciCan
 		atk *= c.BekciSaldiri
 	}
-	// Vuruş sıklığı türden türe değişir; saniyedeki hasar değişmesin.
-	atk *= def.SaldiriAraligi / 2
-	m.Level = k.level
-	m.MaxHP = max(1, int32(math.Round((2.5*L*L+10*L+40)*can)))
-	m.HP = m.MaxHP
-	m.atk = max(1, int32(math.Round((4.6*L+3)*atk)))
-	m.armor = int32(math.Round(2.2 * L))
-	m.dex = int32(math.Round(L * w.data.Genel.Dovus.CanavarCeviklik))
+	w.egriDeger(m, k.level, can, atk)
 	m.xp = int64(math.Round(gamedata.CanavarXP(k.level) * xpKat))
 	m.goldMul = gamedata.CanavarGold(k.level) * goldKat // killMonster yolundan geçmez: doğrudan Gold
 	if k.lanet.Tur == gamedata.LanetHiz {

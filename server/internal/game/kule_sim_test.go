@@ -104,7 +104,7 @@ func kuleKos(t *testing.T, lvl int32, plus int, b botBuild, tohum uint64, politi
 					w.handleTowerChoose(p, &pb.TowerChooseRequest{Id: sec})
 				}
 			case kuleDovus:
-				kuleAdim(w, k, p, ai, now)
+				kuleAdim(w, k.mobs, p, ai, now)
 			}
 			w.doTick()
 		}
@@ -116,10 +116,10 @@ func kuleKos(t *testing.T, lvl int32, plus int, b botBuild, tohum uint64, politi
 	return
 }
 
-func kuleAdim(w *World, k *kuleRun, p *Player, ai *testBot, now time.Time) {
+func kuleAdim(w *World, mobs []*Monster, p *Player, ai *testBot, now time.Time) {
 	var m *Monster
 	best := math.MaxFloat64
-	for _, q := range k.mobs {
+	for _, q := range mobs {
 		if q.Dead {
 			continue
 		}

@@ -981,6 +981,41 @@ message TowerResult {
   int32 left_ms = 12;          // geldiği yere dönüşe kalan süre
 }
 
+// Hazine Haritası (hazine.yaml, hazine.go): girişte, her değişiklikte, kazarken ve dövüşte saniyede bir gelir.
+message TreasureState {
+  bool active = 1;             // false: üstünde harita yok
+  string name = 2;
+  bool ancient = 3;            // Kadim
+  int32 map_id = 4;
+  Vec2 center = 5;             // arama çemberi (dünya)
+  float radius = 6;
+  string clue_place = 7;       // ipucu: "Devasa Ağaç"
+  string clue_way = 8;         // "Oradan kuzeydoğuya, yaklaşık 120 adım"
+  int32 step = 9;              // yolun kaçıncı durağı (1'den)
+  int32 max_steps = 10;
+  int32 heat = 11;             // 0 başka yerde, 1 soğuk, 2 ılık, 3 sıcak, 4 burada
+  Vec2 spot = 12;              // yalnız heat 4 iken ve dövüşte
+  int32 phase = 13;            // 0 arama, 1 kazı, 2 nöbetçiler
+  int32 left_ms = 14;          // kazının ya da dövüşün kalan süresi
+  int32 alive = 15;
+  int32 total = 16;
+  bool found_now = 17;         // az önce bulundu (duyuru)
+  int32 today = 18;            // bugün bulunan harita
+  int32 daily = 19;
+}
+message TreasureDigRequest {}
+message TreasureDropRequest {} // haritayı at
+message TreasureResult {
+  Vec2 pos = 1;
+  bool ancient = 2;
+  int64 gold = 3;
+  int64 xp = 4;
+  repeated string items = 5;   // "kod xADET"
+  bool next_map = 6;           // sandıktan yeni harita çıktı
+  int32 step = 7;
+  int32 total = 8;             // karakterin bulduğu bütün hazineler
+}
+
 // Haftalık hedefler (hedefler.yaml).
 message WeeklyGoalDef {
   string id = 1;
@@ -2356,6 +2391,11 @@ message Envelope {
     WeeklyGoalsRequest weekly_goals_req = 375;
     WeeklyGoals weekly_goals = 376;
     WeeklyGoalClaimRequest weekly_goal_claim_req = 377;
+    // Hazine Haritası (385-388; hazine.go)
+    TreasureState treasure_state = 385;
+    TreasureDigRequest treasure_dig_req = 386;
+    TreasureDropRequest treasure_drop_req = 387;
+    TreasureResult treasure_result = 388;
     // arkadaş listesi ve engelleme (240-249)
     FriendListRequest friend_list_req = 240;
     FriendList friend_list = 241;

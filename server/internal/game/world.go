@@ -96,6 +96,7 @@ type Player struct {
 	conn        *netx.Conn // nil ise bağlantı kopmuş, geri dönmesi bekleniyor
 	resumeToken string
 	linkdeadAt  time.Time
+	hazine      *hazineIs // hazine haritasının o anki işi (hazine.go)
 	link        linkState // bağlantının sessizliği (kopma.go)
 
 	known    map[uint32]uint32 // gördüğü varlık → son görüldüğü tick
@@ -306,8 +307,9 @@ type World struct {
 	chests      map[uint32]*Chest
 	bosses      []*bossState
 	timedEvents []*eventRun
-	zindanlar   []*zindanRun // açık zindanlar (zindan.go)
-	kuleler     []*kuleRun   // süren kule çıkışları (kule.go)
+	zindanlar   []*zindanRun      // açık zindanlar (zindan.go)
+	hazineAcik  map[string][]bool // haritanın girişinden yürünerek varılan kareler (hazine.go)
+	kuleler     []*kuleRun        // süren kule çıkışları (kule.go)
 	kuleHafta   kuleHaftasi
 	uyarilar    []*uyari // yerde bekleyen saldırı alanları (uyari.go)
 	nextUyari   uint32
@@ -785,6 +787,7 @@ func (w *World) removePlayer(p *Player, reason string) {
 	w.tradeOnRemove(p)
 	w.socialOnRemove(p)
 	w.kuleOnRemove(p)
+	w.hazineBirak(p)
 	w.duelOnRemove(p) // maçtaysa maçı bırakır, maçtan önceki hâline döner (kaydedilmeden önce)
 	w.grid.Remove(&p.Entity)
 	delete(w.players, p.ID)
@@ -1013,6 +1016,10 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 		w.handleTowerLeave(p)
 	case *pb.Envelope_TowerChooseReq:
 		w.handleTowerChoose(p, m.TowerChooseReq)
+	case *pb.Envelope_TreasureDigReq:
+		w.handleTreasureDig(p)
+	case *pb.Envelope_TreasureDropReq:
+		w.handleTreasureDrop(p)
 	case *pb.Envelope_WeeklyGoalsReq:
 		w.sendHedefler(p)
 	case *pb.Envelope_WeeklyGoalClaimReq:
@@ -1303,6 +1310,7 @@ func (w *World) doTick() {
 	}
 	w.updateUyarilar(now)
 	w.updateKuleler(now)
+	w.updateHazineler(now)
 	w.updateZones(now)
 	w.updateTestBots(now)
 	w.updateHires(now)
@@ -1347,6 +1355,7 @@ func (w *World) doTick() {
 				w.sendDuelState(p.duel) // yeniden bağlandı
 			}
 			w.kuleInit(p, now)
+			w.hazineInit(p, now)
 		}
 		var upd *pb.WorldUpdate
 		ensure := func() {

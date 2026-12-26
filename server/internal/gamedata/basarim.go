@@ -33,14 +33,15 @@ const (
 	OlcuOlum       = "olum"
 	OlcuHareket    = "hareket"
 	OlcuGiris      = "giris"
-	OlcuKacis      = "kacis" // boss'un kırmızı alanından kaçış
+	OlcuKacis      = "kacis"  // boss'un kırmızı alanından kaçış
+	OlcuHazine     = "hazine" // kazılıp alınan hazine
 	unvanUzunluk   = 20
 	hareketOnEki   = "jest_"
 	mevsimGunBicim = "01-02"
 )
 
 var olculer = []string{OlcuSeviye, OlcuKesim, OlcuBekci, OlcuBoss, OlcuTur, OlcuGorev, OlcuMuhur, OlcuArkadas, OlcuBinek,
-	OlcuSaat, OlcuArti, OlcuPvPPuan, OlcuZindan, OlcuKule, OlcuKutu, OlcuYanan, OlcuOlum, OlcuHareket, OlcuGiris, OlcuKacis}
+	OlcuSaat, OlcuArti, OlcuPvPPuan, OlcuZindan, OlcuKule, OlcuKutu, OlcuYanan, OlcuOlum, OlcuHareket, OlcuGiris, OlcuKacis, OlcuHazine}
 
 type BasarimAdim struct {
 	N     int64  `yaml:"n"`
