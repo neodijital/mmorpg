@@ -194,6 +194,8 @@ public partial class StilOrtam : Node3D
     float _t = 1f;
     string _key = "";
     double _check;
+    float _yagmur, _karPayi, _gece;   // Hava.cs: 0..1, bölge gibi yumuşak geçer
+    const float KarGucu = 0.62f;
 
     /// Şimdi gösterilen (geçiş sırasında karışık) palet.
     public BolgePaleti Simdi => _now;
@@ -345,9 +347,37 @@ public partial class StilOrtam : Node3D
         if (guc > 0f) e.GlowIntensity = guc;
     }
 
-    void Uygula(in BolgePaleti p)
+    void Uygula(in BolgePaleti acik)
     {
         if (_env == null) return;
+        // Yağmurda gök ve güneş kısılır, sis artar; renkler biraz solar.
+        var p = acik;
+        // Havai fişek gösterisinde şehrin üstüne gece iner: fişek gündüz göğünde görünmüyordu. Yer okunur kalır.
+        if (_gece > 0f)
+        {
+            p.GokGuc *= 1f - 0.90f * _gece;
+            p.GunesGuc *= 1f - 0.80f * _gece;
+            p.Gunes = p.Gunes.Lerp(new Color(0.42f, 0.55f, 1f), 0.8f * _gece);
+            p.Ufuk = p.Ufuk.Lerp(new Color(0.05f, 0.07f, 0.16f), _gece);
+            p.Sis = p.Sis.Lerp(new Color(0.03f, 0.045f, 0.11f), _gece);
+            p.Ortam = p.Ortam.Lerp(new Color(0.20f, 0.27f, 0.52f), _gece);
+            p.OrtamGok = Mathf.Lerp(p.OrtamGok, 0.15f, _gece);
+            p.OrtamGuc = Mathf.Lerp(p.OrtamGuc, 0.75f, _gece);
+            p.Bulut *= 1f - _gece;
+            p.Huzme *= 1f - _gece;
+        }
+        if (_yagmur > 0f)
+        {
+            p.GunesGuc *= 1f - 0.5f * _yagmur;
+            p.GokGuc *= 1f - 0.18f * _yagmur;
+            p.GokDoygunluk *= 1f - 0.6f * _yagmur;
+            p.GokPus = Mathf.Lerp(p.GokPus, 0.95f, _yagmur);
+            p.SisYogunluk *= 1f + 0.35f * _yagmur;
+            p.Doygunluk *= 1f - 0.08f * _yagmur;
+            p.Huzme *= 1f - _yagmur;
+            p.Bulut *= 1f - _yagmur;
+        }
+        RenderingServer.GlobalShaderParameterSet("stil_kar", _karPayi);
         var e = _env.Environment;
         static Vector3 V(Color c) => new(c.R, c.G, c.B);
         _sky.SetShaderParameter("renk", V(p.GokRenk));
@@ -390,7 +420,10 @@ public partial class StilOrtam : Node3D
         _from = _now;
         _to = Palet(key);
         _t = hemen ? 1f : 0f;
-        if (hemen) { _now = _to; Uygula(_now); }
+        if (!hemen) return;
+        _now = _to;
+        YagisGecir(1f);
+        Uygula(_now);
     }
 
     /// Karakterin bulunduğu haritanın palet anahtarı; bilinmiyorsa null.
@@ -428,7 +461,23 @@ public partial class StilOrtam : Node3D
             _t = Mathf.Min(1f, _t + (float)delta / GecisSuresi);
             float s = _t * _t * (3f - 2f * _t);
             _now = BolgePaleti.Lerp(_from, _to, s);
+            YagisGecir((float)delta / GecisSuresi);
             Uygula(_now);
         }
+        else if (YagisGecir((float)delta / YagisSuresi)) Uygula(_now);
+    }
+
+    const float YagisSuresi = 8f;
+
+    /// Yağmurun ışığını, karın beyazını ve gösterinin gecesini istenen değere adım kadar yaklaştırır; değiştiyse true.
+    bool YagisGecir(float adim)
+    {
+        var y = Hava.Bolgede(_key);
+        float yagmur = Mathf.MoveToward(_yagmur, y == Hava.Yagis.Yagmur ? 1f : 0f, adim);
+        float kar = Mathf.MoveToward(_karPayi, y == Hava.Yagis.Kar ? KarGucu : 0f, adim);
+        float gece = Mathf.MoveToward(_gece, HavaiFisek.Gece ? 1f : 0f, adim * 2f);
+        if (yagmur == _yagmur && kar == _karPayi && gece == _gece) return false;
+        (_yagmur, _karPayi, _gece) = (yagmur, kar, gece);
+        return true;
     }
 }

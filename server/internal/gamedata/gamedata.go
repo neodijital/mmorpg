@@ -1621,6 +1621,10 @@ type Data struct {
 
 	Story *Story // hikaye.yaml (hikaye.go)
 
+	Basarimlar []Basarim // basarimlar.yaml (basarim.go)
+	Hareketler []Hareket
+	Mevsimler  []Mevsim // mevsim.yaml
+
 	Binek   MountData // binekler.yaml (binek.go)
 	Duel    *Duel     // duello.yaml (duello.go)
 	Zindan  *Zindan   // zindan.yaml (zindan.go)
@@ -1723,6 +1727,8 @@ func Load(dir string) (*Data, error) {
 	var pf poolsFile
 	var hf mapsFile
 	var ef eventsFile
+	var bsf basarimFile
+	var mvf mevsimFile
 	var sf struct {
 		Yetenekler []Skill `yaml:"yetenekler"`
 	}
@@ -1735,6 +1741,7 @@ func Load(dir string) (*Data, error) {
 		{"canavarlar.yaml", &mf}, {"bolgeler.yaml", &af}, {"esyalar.yaml", &itf}, {"seviyeler.yaml", &lf},
 		{"bosslar.yaml", &bf}, {"havuzlar.yaml", &pf}, {"yukseltme.yaml", &d.Upgrade},
 		{"haritalar.yaml", &hf}, {"kutular.yaml", &boxf}, {"gorevler.yaml", &qf}, {"hikaye.yaml", &stf}, {"etkinlikler.yaml", &ef},
+		{"basarimlar.yaml", &bsf}, {"mevsim.yaml", &mvf},
 	} {
 		if err := readYAML(dir, f.name, f.out); err != nil {
 			errs = append(errs, err)
@@ -2586,6 +2593,7 @@ func Load(dir string) (*Data, error) {
 	d.loadClans(bad)
 	d.loadMapQuests(qf.HaritaGorevleri, bad)
 	d.loadStory(&stf, bad)
+	d.loadBasarimlar(&bsf, &mvf, bad)
 
 	if len(errs) > 0 {
 		return nil, errors.Join(errs...)

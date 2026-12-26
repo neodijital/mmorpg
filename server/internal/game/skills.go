@@ -367,7 +367,7 @@ func (w *World) skillHit(p *Player, sk *gamedata.Skill, f foe, now time.Time) {
 			Resisted: kind != pb.CombatKind_MISS && resistShown(w.data, def.Res.of(sk.Element))}, t.X, t.Z)
 		landed = kind != pb.CombatKind_MISS
 		if landed {
-			w.strike(p, f, amount, now)
+			w.strike(p, f, sk.Kod, amount, now)
 		}
 	}
 	provoke(f, p)
