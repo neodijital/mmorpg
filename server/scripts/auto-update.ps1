@@ -13,6 +13,8 @@
 # öbürü de eskiye döner. (20.12.2026: exe kilitli kaldı, veri yeni exe eski kaldı, oyun açılmadı.)
 # Başarısız olan commit en çok $MaxTry kez, $RetryMinutes dakika arayla yeniden denenir (geçici bir takılma sunucuyu eskide
 # bırakmasın); main'e yeni bir commit gelince sayaç baştan başlar.
+# Disk dolmasın diye her çalışmada eski/yarım dosyalar silinir (Clear-Own), Go önbelleği $CacheMaxGB GB'ı geçince boşaltılır;
+# boş yer yine de $StopFreeGB GB'ın altındaysa güncelleme yapılmaz: kalan yer veritabanına (oyuncu kayıtları) kalsın.
 # Disk ya da derleme klasörü yüzünden takılırsa kendini onarır (Repair-Build). O da yetmezse sunucuda: scripts\onar.ps1.
 # Son durum server\guncelleme\durum.txt'e yazılır, http://SUNUCU:7000/durum gösterir (sunucuya girmeden bakılabilsin).
 # Ayrıca her çalışmada GitHub'daki en yeni Release'teki telefon APK'sını server\guncelleme'ye indirir (Sync-Apk).
@@ -20,7 +22,12 @@
 # yenilenmez (en çok $ApkWaitMinutes): APK servisler başlamadan hemen önce yayımlanır, eski sürümle geri girilemez.
 # Log: C:\oyun\services\logs\auto-update.log
 
-param([switch]$Force)   # -Force: commit aynı olsa da (veya daha önce başarısız olduysa) yeniden dene
+param(
+    [switch]$Force,            # commit aynı olsa da (veya daha önce başarısız olduysa) yeniden dene
+    [double]$MinFreeGB = 5,    # boş yer bunun altındaysa Go önbelleği hemen boşaltılır, /durum'da uyarı yazar
+    [double]$StopFreeGB = 2,   # temizlikten sonra bile bunun altındaysa güncelleme yapılmaz (APK 0,7 GB + derleme ~1 GB)
+    [double]$CacheMaxGB = 3    # Go önbelleğinin üst sınırı (baştan derleme ~0,5 GB doldurur, 1-2 dk uzar)
+)
 
 $ErrorActionPreference = "Stop"
 
@@ -39,7 +46,7 @@ $GameServices = @("mmo-login", "mmo-game")
 # Yeni sürümün APK'sı en çok bu kadar beklenir (GitHub Actions derleyemediyse sunucu yine de güncellensin).
 $ApkWaitMinutes = 30
 $FetchFailFile = Join-Path $RootDir "services\fetch-hatasi.state"   # derleme klasörü art arda kaç kez güncellenemedi
-$MinFreeGB = 5      # altında kendi önbellekleri temizlenir (bir güncelleme: APK 0,7 GB, derleme ve testler birkaç GB)
+$DiskWarnFile = Join-Path $RootDir "services\disk-uyari.state"   # /durum'da disk uyarısı varken: uyarıdan önceki durum
 $script:Step = "başlangıç"   # hata olursa /durum'da hangi adımda kaldığı yazsın
 $ApkWaitFile = Join-Path $RootDir "services\apk-bekleme.state"   # beklemenin başladığı an
 
@@ -47,10 +54,13 @@ New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
 
 function Log($msg) {
     $line = "{0:yyyy-MM-dd HH:mm:ss} {1}" -f (Get-Date), $msg
-    if ((Test-Path $LogFile) -and (Get-Item $LogFile).Length -gt 5MB) {
-        Move-Item $LogFile "$LogFile.1" -Force
+    try {   # disk doluyken loga yazılamaması temizliği durdurmasın
+        if ((Test-Path $LogFile) -and (Get-Item $LogFile).Length -gt 5MB) {
+            Move-Item $LogFile "$LogFile.1" -Force
+        }
+        Add-Content -Path $LogFile -Value $line -Encoding UTF8
     }
-    Add-Content -Path $LogFile -Value $line -Encoding UTF8
+    catch { Write-Host "(loga yazılamadı: $_)" }
     Write-Host $line
 }
 
@@ -79,21 +89,55 @@ function Set-Status($text) {
     try {
         $f = Join-Path $ServerDir "guncelleme\durum.txt"
         New-Item -ItemType Directory -Force -Path (Split-Path $f -Parent) | Out-Null
-        [IO.File]::WriteAllText($f, ("{0:yyyy-MM-dd HH:mm} {1}`n" -f (Get-Date), $text), (New-Object Text.UTF8Encoding $false))
+        [IO.File]::WriteAllText($f, ("{0:yyyy-MM-dd HH:mm} {1} (boş disk {2} GB)`n" -f (Get-Date), $text, (Get-FreeGB)), (New-Object Text.UTF8Encoding $false))
+        if (Test-Path $DiskWarnFile) { Remove-Item $DiskWarnFile -Force }
     }
     catch { Log "durum.txt yazılamadı: $_" }
 }
 
 function Get-FreeGB { return [Math]::Round((Get-Item $RootDir).PSDrive.Free / 1GB, 1) }
 
-# Disk dolmaya yakınsa yalnız kendi ürettiklerini siler: yarım/yayımlanmamış APK'lar ve Go önbelleği. Hepsi yeniden oluşur.
+function Get-SizeGB($dir) {
+    if (-not (Test-Path $dir)) { return 0 }
+    return [Math]::Round((Get-ChildItem $dir -Recurse -Force -File -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum / 1GB, 1)
+}
+
+function Clear-GoCache($reason) {
+    if (-not (Test-Path $env:GOCACHE)) { return }
+    $size = Get-SizeGB $env:GOCACHE
+    Remove-Item $env:GOCACHE -Recurse -Force -ErrorAction SilentlyContinue
+    Log "Go önbelleği boşaltıldı ($size GB): $reason. Boş disk: $(Get-FreeGB) GB"
+}
+
+# Güncelleyicinin kendi artıklarını siler; hepsi yeniden oluşur. Kilit (mutex) bizdeyken çağrılır: yarım dosyaların sahibi yok.
+# Yayındaki APK'ya, çalışan .exe'lere, config.yaml'a ve veritabanına dokunmaz.
 function Clear-Own {
-    if ((Get-FreeGB) -ge $MinFreeGB) { return }
-    Log "!!! Boş disk $(Get-FreeGB) GB: yarım APK'lar ve Go önbelleği siliniyor"
-    Get-ChildItem $ApkDir -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -like "*.part" -or $_.Name -like "*.hazir" } |
-        Remove-Item -Force -ErrorAction SilentlyContinue
-    if (Test-Path $env:GOCACHE) { Remove-Item $env:GOCACHE -Recurse -Force -ErrorAction SilentlyContinue }
-    Log "   şimdi boş: $(Get-FreeGB) GB"
+    Remove-OldApk
+    # 30 dakikada bitmeyip kesilen derlemelerin geçici dosyaları (eskiden Windows'un Temp klasöründe birikirdi)
+    Get-ChildItem $GoTmp -Force -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+    $old = (Get-Date).AddDays(-1)
+    Get-ChildItem $SystemTemp -Directory -Filter "go-build*" -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -lt $old } |
+        Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+    # Yarıda kesilen git indirmeleri ve onar.ps1'in kenara aldığı derleme klasörleri
+    foreach ($d in @($RootDir, $BuildDir)) {
+        Get-ChildItem (Join-Path $d ".git\objects\pack") -File -Force -Filter "tmp_*" -ErrorAction SilentlyContinue |
+            Where-Object { $_.LastWriteTime -lt $old } | Remove-Item -Force -ErrorAction SilentlyContinue
+    }
+    Get-Item "$BuildDir-eski-*" -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+
+    if ((Get-FreeGB) -lt $MinFreeGB) { Clear-GoCache "disk dolmak üzere" }
+
+    # Hâlâ azsa yeri başka bir şey kaplıyor: /durum'da bir kez uyar, yer açılınca önceki durumu geri koy.
+    $status = Join-Path $ApkDir "durum.txt"
+    if ((Get-FreeGB) -ge $MinFreeGB) {
+        if (Test-Path $DiskWarnFile) { Move-Item $DiskWarnFile $status -Force }
+    }
+    elseif (-not (Test-Path $DiskWarnFile)) {
+        $before = if (Test-Path $status) { Get-Content $status -Raw -Encoding UTF8 } else { "" }
+        Log "!!! Boş disk $(Get-FreeGB) GB, silinebilecek kendi dosyamız kalmadı"
+        Set-Status "UYARI: disk dolmak üzere, oyunun geçici dosyaları temizlendi ama yetmedi; $StopFreeGB GB'ın altında güncelleme durur"
+        [IO.File]::WriteAllText($DiskWarnFile, $before, (New-Object Text.UTF8Encoding $false))
+    }
 }
 
 # Derleme klasörü güncellenemedi. GitHub'a ulaşılıyorsa sorun klasördedir (yarıda kesilen git'in kilidi, bozuk paket): üçüncü
@@ -139,6 +183,13 @@ foreach ($p in @("C:\Program Files\Go\bin", "C:\Program Files\Git\cmd")) {
 $env:GOPATH    = Join-Path $RootDir "tools\go"
 $env:GOCACHE   = Join-Path $RootDir "tools\go\cache"
 $env:GOTOOLCHAIN = "auto"
+# Derleme ve testlerin geçici dosyaları da kendi klasörümüzde dursun: kesilen derlemenin artığı her çalışmada silinir.
+$SystemTemp = $env:TEMP
+$GoTmp      = Join-Path $RootDir "tools\go\tmp"
+New-Item -ItemType Directory -Force -Path $GoTmp | Out-Null
+$env:GOTMPDIR = $GoTmp
+$env:TEMP = $GoTmp
+$env:TMP  = $GoTmp
 $env:GIT_TERMINAL_PROMPT = "0"
 
 # ---------- Telefon APK'sı (GitHub Releases) ----------
@@ -190,16 +241,34 @@ function Publish-Apk {
         $name = $new.Name -replace '\.hazir$', ''
         Move-Item $new.FullName (Join-Path $ApkDir $name) -Force
 
-        # Eski APK'ları sil (depoda izlenen bir dosya kaldıysa ona dokunma: git merge'ü bozmasın).
-        $ErrorActionPreference = "Continue"
-        $tracked = @(& git -C $RootDir ls-files "server/guncelleme" 2>$null | ForEach-Object { Split-Path $_ -Leaf })
-        Get-ChildItem $ApkDir -File | Where-Object {
-            ((Get-ApkCode $_.Name) -gt 0 -or $_.Name -like "*.part" -or $_.Name -like "*.hazir") -and $_.Name -ne $name -and $tracked -notcontains $_.Name
-        } | Remove-Item -Force
+        Remove-OldApk $name
         Log "APK yayımlandı: $name (daha eski sürümle oynanamaz)"
     }
     catch {
         Log "!!! APK yayımlanamadı: $_ (bir sonraki çalışmada yeniden denenecek)"
+    }
+}
+
+# $keep (verilmezse en yeni yayımlanmış) dışındaki APK'ları ve yarım inenleri siler. Yayımlanmayı bekleyen en yeni .hazir kalır;
+# $keep verildiyse o yayımlanmıştır, bekleyen kalmaz. Telefona inmekte olan dosya kilitli olabilir: sonraki çalışmada silinir.
+# Depoda izlenen bir dosya kaldıysa ona dokunulmaz: git merge'ü bozmasın.
+function Remove-OldApk($keep) {
+    $ErrorActionPreference = "Continue"
+    $files = @(Get-ChildItem $ApkDir -File -ErrorAction SilentlyContinue | Sort-Object { Get-ApkCode $_.Name })
+    $wait = $null
+    if (-not $keep) {
+        $keep = ($files | Where-Object { $_.Name -like "*.apk" } | Select-Object -Last 1).Name
+        $wait = ($files | Where-Object { $_.Name -like "*.apk.hazir" } | Select-Object -Last 1).Name
+    }
+    $old = @($files | Where-Object {
+        ((Get-ApkCode $_.Name) -gt 0 -or $_.Name -like "*.part" -or $_.Name -like "*.hazir") -and $_.Name -ne $keep -and $_.Name -ne $wait
+    })
+    if ($old.Count -eq 0) { return }
+    $tracked = @(& git -C $RootDir ls-files "server/guncelleme" 2>$null | ForEach-Object { Split-Path $_ -Leaf })
+    foreach ($f in $old) {
+        if ($tracked -contains $f.Name) { continue }
+        Remove-Item $f.FullName -Force -ErrorAction SilentlyContinue
+        if (-not (Test-Path $f.FullName)) { Log "Eski/yarım APK silindi: $($f.Name)" }
     }
 }
 
@@ -276,6 +345,7 @@ if (-not $locked) { Write-Host "Başka bir güncelleme sürüyor, çıkılıyor.
 
 try {
     Clear-Own
+    if ((Get-FreeGB) -lt $StopFreeGB) { exit 0 }   # /durum'da yazıyor; kalan yeri biz bitirmeyelim
     $script:Step = "derleme klasörü GitHub'dan alınamadı"
     $repoUrl = RunOut git @("-C", $RootDir, "remote", "get-url", "origin")
 
@@ -310,6 +380,8 @@ try {
     Run git @("-C", $BuildDir, "clean", "-fdq") -Quiet | Out-Null
 
     # ---------- 2. Derle ve test et (çalışan sunucuya dokunmadan) ----------
+    # Önbellek yalnız derlemede büyür, boyu da yalnız burada ölçülür (her 3 dakikada on binlerce dosya saymamak için).
+    if ((Get-SizeGB $env:GOCACHE) -gt $CacheMaxGB) { Clear-GoCache "üst sınır $CacheMaxGB GB" }
     $buildServer = Join-Path $BuildDir "server"
     $stageBin = Join-Path $buildServer "bin"
     Push-Location $buildServer
@@ -402,7 +474,7 @@ try {
 }
 catch {
     Log "!!! Hata: $_"
-    if (-not (Get-Failed).Commit) { Set-Status "güncelleme yapılamadı: $script:Step (boş disk $(Get-FreeGB) GB), birazdan yeniden denenecek" }
+    if (-not (Get-Failed).Commit) { Set-Status "güncelleme yapılamadı: $script:Step, birazdan yeniden denenecek" }
     exit 1
 }
 finally {

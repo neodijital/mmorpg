@@ -869,6 +869,8 @@ Başarısız bir commit tekrar tekrar denenmez; `main`'e yeni commit gelince yen
 Log: `C:\oyun\services\logs\auto-update.log` (canlı izleme: `Get-Content C:\oyun\services\logs\auto-update.log -Wait -Tail 30`).
 Elle hemen güncellemek için: `.\scripts\update.ps1`. Kaldırmak için: `.\scripts\uninstall-auto-update.ps1`.
 Güncelleme takılırsa (`/durum` "güncelleme yapılamadı" diyorsa) Yönetici PowerShell'de: `irm https://raw.githubusercontent.com/neodijital/mmorpg/main/server/scripts/onar.ps1 | iex` (önce teşhis yazar, sonra yalnız yeniden üretilebilen dosyaları temizleyip günceller).
+Disk dolmasın diye güncelleyici her çalışmada eski ve yarım APK'ları, yarıda kesilen derlemelerin artıklarını siler; Go önbelleğini 3 GB'ı geçince ya da boş yer 5 GB'ın altına inince boşaltır.
+Boş yer yine de 2 GB'ın altındaysa güncelleme durur (kalan yer veritabanına kalır). `/durum` boş diski de yazar, azalınca "UYARI" der.
 `C:\oyun` içinde git'in takip ettiği dosyaları elle değiştirme: güncelleme o zaman durur ve logda yazar
 (`config.yaml` takip edilmez, onu değiştirebilirsin).
 

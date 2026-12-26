@@ -76,4 +76,37 @@ Get-Content "$kok\services\logs\auto-update.log" -Tail 25 -Encoding UTF8
 Bekle "eski surume donuldu" { (Ozet) -eq $calisan -and (& git -C $kok rev-parse HEAD) -eq $hedef -and (Get-Content "$kok\services\deployed.commit").Trim() -eq $hedef }
 Start-Sleep 5; Bekle "oyun acik" { Hazir }
 Bekle "baska siteye ve ayara dokunulmadi" { (Get-Content C:\inetpub\vhosts\baska\site.txt) -eq "dokunma" -and (Get-FileHash "$kok\server\config.yaml").Hash -eq $ayar }
+
+# ---------- 4. Disk kendini temizler ----------
+Write-Host "::group::4 otomatik temizlik"
+$g = "$kok\server\guncelleme"; $durum = "$g\durum.txt"; $onbellek = "$kok\tools\go\cache"
+function Guncelle { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$kok\server\scripts\auto-update.ps1" @args | Out-Host }
+function Sahte($ad, [int]$gunOnce) { New-Item -ItemType Directory -Force (Split-Path $ad) | Out-Null; Set-Content $ad "x"; (Get-Item $ad).LastWriteTime = (Get-Date).AddDays(-$gunOnce) }
+$cop = @("$g\elvoras-0.0.1-1.apk", "$g\diyarlar-0.0.2-2.apk", "$g\elvoras-0.0.3-3.apk.part", "$g\elvoras-0.0.4-4.apk.hazir", "$kok\tools\go\tmp\go-build1\a.exe",
+    "$kok-build\.git\objects\pack\tmp_pack_eski", "$kok\.git\objects\pack\tmp_pack_eski", "$kok-build-eski-1\a.txt")
+$kalsin = @("$g\elvoras-99.0.0-99999.apk", "$g\elvoras-99.0.1-100000.apk.hazir", "$g\OKU.md", "$kok\server\config.yaml", "$kok\server\bin\prev\gameserver.exe")
+$cop | ForEach-Object { Sahte $_ 2 }
+$kalsin[0..1] | ForEach-Object { Sahte $_ 2 }
+Bekle "Go onbellegi dolu" { Test-Path $onbellek }
+Guncelle -MinFreeGB 99999 -StopFreeGB 99999      # disk dolu ve temizlik yetmiyor
+Write-Host "::endgroup::"
+Bekle "artiklar silindi" { -not @($cop | Where-Object { Test-Path $_ }).Count }
+Bekle "yayindaki ve bekleyen APK, ayar, yedek exe duruyor" { -not @($kalsin | Where-Object { -not (Test-Path $_) }).Count }
+Bekle "Go onbellegi bosaldi" { -not (Test-Path $onbellek) }
+Bekle "durum sayfasi uyariyor" { (Get-Content $durum -Raw -Encoding UTF8) -match "UYARI: disk .* GB\)" }
+Bekle "oyuna dokunulmadi" { (Hazir) -and (Ozet) -eq $calisan }
+Remove-Item $kalsin[0], $kalsin[1]
+
+# Derlenmeyen surum: onbellek siniri derlemeden once uygulanir, yer acilinca uyari kalkar.
+Write-Host "::group::5 onbellek siniri"
+New-Item -ItemType Directory -Force $onbellek | Out-Null
+$f = [IO.File]::Create("$onbellek\sisme"); $f.SetLength(200MB); $f.Close()
+Add-Content $m "bozuk kod"
+Git-Ol -C C:\bozuk -c user.email=a@b -c user.name=deneme commit -qam "derlenmeyen surum"
+Git-Ol -C C:\bozuk push --quiet origin main
+Guncelle -CacheMaxGB 0.1 -Force
+Write-Host "::endgroup::"
+Bekle "onbellek siniri uygulandi" { -not (Test-Path "$onbellek\sisme") }
+Bekle "derlenmeyen surum yazildi, oyun acik" { (Get-Content $durum -Raw -Encoding UTF8) -match "kurulamad" -and (Hazir) -and (Ozet) -eq $calisan }
+Bekle "uyari kalkti" { -not (Test-Path "$kok\services\disk-uyari.state") }
 Write-Host "HEPSI TAMAM" -ForegroundColor Green
