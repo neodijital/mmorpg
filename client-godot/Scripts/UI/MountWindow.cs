@@ -88,6 +88,9 @@ public partial class MountWindow : GameWindow
         Refresh();
     }
 
+    /// Oto-test: karta dokunulmuş gibi seçer ("binek:kartal").
+    public void DevSec(string key) { _secili = key; Refresh(); }
+
     public override void Refresh()
     {
         if (!Visible) return;
