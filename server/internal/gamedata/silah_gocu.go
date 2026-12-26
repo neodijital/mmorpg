@@ -63,6 +63,9 @@ var ZindanMigration = map[string]string{
 	"mahzen_kolyesi": "mezar_krali_kolyesi", "mezar_kolyesi": "mezar_krali_kolyesi",
 }
 
+// BinekMigration: kalıcı binek kalktı (Yavuz kararı 26.12.2026); eski mühürler 30 günlük eşyaya döner.
+var BinekMigration = map[string]string{"at_muhru": "doru_at_30_bagli", "ayi_muhru": "kosucu_kartal_30_bagli"}
+
 // nadirZirh: 23.12.2026'da kalkan bir zırhın gittiği set, yuvası ve giyebilen sınıfları (eski esyalar.yaml satırından).
 type nadirZirh struct {
 	set, yuva string
@@ -133,6 +136,9 @@ func MigrateItemIDFor(id, sinif string) string {
 	if to, ok := ZindanMigration[id]; ok {
 		return to
 	}
+	if to, ok := BinekMigration[id]; ok {
+		return to
+	}
 	if z, ok := RareArmorMigration[id]; ok {
 		if !slices.Contains(z.siniflar, sinif) {
 			sinif = z.siniflar[0]
@@ -166,6 +172,11 @@ func (d *Data) validateWeaponMigration(bad func(string, ...any)) {
 		}
 		if it := d.Items[to]; it == nil || it.Kaynak != "zindan" {
 			bad("zindan göçü: %s → %s: hedef zindan eşyası esyalar.yaml'da yok", from, to)
+		}
+	}
+	for from, to := range BinekMigration {
+		if it := d.Items[to]; d.Items[from] != nil || it == nil || it.Tur != "sureli" {
+			bad("binek göçü: %s → %s: eski mühür silinmeli, hedef tur: sureli olmalı", from, to)
 		}
 	}
 	for from, z := range RareArmorMigration {

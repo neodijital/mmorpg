@@ -77,7 +77,7 @@ func (w *World) handleUseItem(p *Player, req *pb.UseItemRequest) {
 		return
 	}
 	it := w.data.Items[p.inv.Slots[slot].ID]
-	if p.duel != nil && (it.IsPotion() || it.IsBuffScroll() || it.Slot != pb.EquipSlot_EQUIP_NONE || it.IsMountSeal() || it.IsBox()) {
+	if p.duel != nil && (it.IsPotion() || it.IsBuffScroll() || it.Slot != pb.EquipSlot_EQUIP_NONE || it.Timed != nil || it.IsBox()) {
 		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "düello maçında eşya kullanılamaz")
 		return
 	}
@@ -92,8 +92,8 @@ func (w *World) handleUseItem(p *Player, req *pb.UseItemRequest) {
 		w.equip(p, slot, it, req.Option)
 	case it.IsBox():
 		w.openBox(p, slot, it)
-	case it.IsMountSeal():
-		w.learnMount(p, slot, it)
+	case it.Timed != nil:
+		w.useTimedItem(p, slot, it)
 	case it.IsCostume():
 		w.useCostume(p, slot, it, req.Option)
 	case it.IsBuffScroll():
@@ -338,6 +338,9 @@ func (w *World) gameDataMsg(p *Player) *pb.Envelope {
 			ReqStat: it.Req.Stat, ReqValue: it.Req.Value, ReqVit: it.ReqDay, WeaponKind: it.SilahTuru, Grade: itemGrade(d, it),
 			Bound: it.Bagli, Costume: costumeDef(d, it), BonusTexts: it.Ozel.Yazilar(zindanAdi(d)),
 		})
+		if it.Timed != nil {
+			gd.Items[len(gd.Items)-1].Timed = timedRewardsPB([]gamedata.TimedReward{*it.Timed})[0]
+		}
 		if d.Upgradable(it) {
 			if t := d.TierOf(it); t != nil {
 				gd.Items[len(gd.Items)-1].Tier = t.Kod

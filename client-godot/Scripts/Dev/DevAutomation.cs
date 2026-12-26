@@ -61,7 +61,7 @@
 //   --ada: şehrin adası (Island.cs): şehirde oyuncu gözünden, kuş bakışı, adanın havadan görünüşü, kapıdan çıkış, büyük harita
 //   --sil=<kullanıcı>: var olan hesabın ilk karakteriyle girer; çantadaki ilk eşyayı çöp kutusuna sürükler (kutu kızarır),
 //                onay penceresi çıkar, "Sil"e basınca eşya çantadan gider (şifre sifre123)
-//   --binek=<kullanıcı>: var olan hesabın ilk karakteriyle girer; çantadaki binek mühürlerini öğrenir, Menü → Binek,
+//   --binek=<kullanıcı>: var olan hesabın ilk karakteriyle girer; çantadaki süreli binekleri kullanır, Menü → Binek,
 //                bine, koş (hız ölçülür), bineği yuvaya koy ve yuvadan in (şifre sifre123)
 //   --binekler: sunucusuz; at ve kartala binmiş karakterler: durma, yürüme, dörtnala (yandan ve arkadan)
 //   --halka: sunucusuz; seçim halkası renkleri: canavar, boss, düşman ırk, parti arkadaşı, dost oyuncu, NPC, tezgâh
@@ -196,6 +196,7 @@ public partial class DevAutomation : Node
             if (a == "--tripo-silahlar") { await TripoWeaponLineup(); return; }
             if (a == "--yaylar") { await BowLineup(); return; }
             if (a == "--silah-ikon") { await WeaponIcons(); return; }
+            if (a == "--sureli-ikon") { await SureliIkon(); return; }   // MagazaTest.cs
             if (a == "--zirh-ikon") { await ArmorIcons(); return; }
             if (a == "--skill-animasyon") { await SkillAnimTest(); return; }
             if (a == "--kalabalik-efekt") { await KalabalikEfektTest(); return; }   // KalabalikEfektTest.cs
@@ -2441,7 +2442,7 @@ public partial class DevAutomation : Node
     async Task Wait(double seconds) => await ToSignal(GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
 
     /// Eşya ikonları vitrini: çanta, birkaç eşyanın detay kutusu.
-    /// --binek=<kullanıcı>: mühürden bineği öğren, menü, bin, koş, yuvadan in.
+    /// --binek=<kullanıcı>: süreli bineği kullan, menü, bin, koş, yuvadan in.
     async Task MountTest(GameUI ui, GameClient client, string user)
     {
         await ui.LoginAndListAsync(user, "sifre123");
@@ -2453,12 +2454,12 @@ public partial class DevAutomation : Node
         await Wait(1.5);
         var hud = ui.Hud;
 
-        // 1) Çantadaki mühürler: detay, sonra "Bineği Öğren".
+        // 1) Çantadaki süreli binekler: detay, sonra "Kullan".
         hud.Inventory.Open();
         await Wait(0.5);
         var seals = new System.Collections.Generic.List<int>();
         foreach (var st in client.Inventory.Items)
-            if (GameDB.Item(st.ItemId)?.Type == "binek") seals.Add(st.Slot);
+            if (GameDB.Item(st.ItemId)?.Timed?.Kind == "binek") seals.Add(st.Slot);
         GD.Print($"[OTO-TEST] mühür sayısı {seals.Count}, binekler önce: {string.Join(",", client.Mounts.Owned)}");
         if (seals.Count > 0)
         {

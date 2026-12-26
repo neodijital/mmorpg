@@ -39,7 +39,11 @@ kutular:
       - { esyalar: [safir_kilic, zumrut_dis_hancer, gul_kristali_asasi, yaprak_topuzu], sans: 3 }   # unique silah, 15. seviye
       - { esyalar: [gul_dikeni_kilici, buz_kesen_hancer, alev_asasi, gok_topuzu], sans: 1 }   # unique silah, 25. seviye
       - { esya: yildiz_tasi_yuzugu, sans: 0.2 }
-      - { esya: at_muhru, sans: 0.5 }
+      # Binekler sürelidir, kısa süreli olan daha sık çıkar (oranları Claude seçti, Yavuz istedi, 26.12.2026). Kalıcı
+      # binek varken toplam şans gümüşte %0,5, altında %5,5'ti; süreliye dönünce artırıldı.
+      - { esya: doru_at_7, sans: 1 }
+      - { esya: doru_at_15, sans: 0.35 }
+      - { esya: doru_at_30_bagli, sans: 0.1 }
 
   - esya: altin_kutu
     gold: [1000, 2500]
@@ -57,8 +61,12 @@ kutular:
       - { esya: yildiz_tasi_yuzugu, sans: 1 }
       - { esya: altin_kartal_kolyesi, sans: 0.3 }
       - { esya: simurg_tuyu_kupesi, sans: 0.3 }
-      - { esya: at_muhru, sans: 4 }
-      - { esya: ayi_muhru, sans: 1.5 }
+      - { esya: doru_at_7, sans: 3 }
+      - { esya: doru_at_15, sans: 1.2 }
+      - { esya: doru_at_30_bagli, sans: 0.4 }
+      - { esya: kosucu_kartal_7, sans: 2 }
+      - { esya: kosucu_kartal_15, sans: 0.8 }
+      - { esya: kosucu_kartal_30_bagli, sans: 0.3 }
 
   # ---------------- Jungle taşları (Yavuz kurgusu 17.12.2026) ----------------
   # rastgele: esyalar.yaml'daki silah ve takılardan (yüzük, küpe, kolye, kemer) KESİN bir eşya çıkar.

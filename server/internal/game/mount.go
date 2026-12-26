@@ -1,12 +1,10 @@
 package game
 
-// Binekler (veri: binekler.yaml). Mühür çantada kullanılınca binek karaktere öğrenilir (Progress.Mounts, kalıcı);
+// Binekler (veri: binekler.yaml). Hepsi sürelidir (Progress.Sureli, companion.go); süreli eşya kullanılınca başlar.
 // Menü → Binek'ten ya da yetenek yuvasından binilir/inilir. Binekteyken yürüme hızı bineğin "hiz" katıdır.
 // Saldırınca, skill kullanınca ya da ölünce binekten inilir; hasar almak indirmez.
 
 import (
-	"fmt"
-	"slices"
 	"time"
 
 	"mmo/internal/gamedata"
@@ -29,31 +27,9 @@ func (w *World) speedMul(p *Player, now time.Time) float32 {
 	return mul * float32(p.fx.mul(gamedata.FxSlow, now)*p.lutufHiz())
 }
 
-// ownsMount: kalıcı olarak öğrenilmiş ya da süresi dolmamış (günlük giriş ödülü) binek.
+// ownsMount: süresi dolmamış binek.
 func (w *World) ownsMount(p *Player, id string) bool {
-	if p.progress == nil {
-		return false
-	}
-	return slices.Contains(p.progress.Mounts, id) || !w.timedUntil(p, timedMount, id, time.Now()).IsZero()
-}
-
-// learnMount: çantadaki mühür kullanıldı.
-func (w *World) learnMount(p *Player, slot int, it *gamedata.Item) {
-	m := w.data.Binek.BySeal[it.Kod]
-	if m == nil {
-		return
-	}
-	if w.ownsMount(p, m.Kod) {
-		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, m.Ad+" zaten sende (Menü → Binek)")
-		return
-	}
-	p.inv.Take(slot, 1)
-	p.invDirty = true
-	p.progress.Mounts = append(p.progress.Mounts, m.Kod)
-	p.mountDirty = true
-	w.sendSystem(p, fmt.Sprintf("Yeni binek: %s! Menü → Binek'ten binebilir ya da yetenek yuvasına koyabilirsin.", m.Ad))
-	w.log.Info("binek öğrenildi", "oyuncu", p.Name, "binek", m.Kod)
-	w.saveAsync(p)
+	return w.data.Binek.ByKod[id] != nil && !w.timedUntil(p, timedMount, id, time.Now()).IsZero()
 }
 
 func (w *World) handleMountToggle(p *Player, req *pb.MountToggleRequest) {
@@ -111,25 +87,16 @@ func (w *World) dismount(p *Player, now time.Time) {
 
 func (w *World) mountStateMsg(p *Player, now time.Time) *pb.Envelope {
 	st := &pb.MountState{Active: p.Mount, Companion: p.Companion}
-	if p.progress != nil {
-		st.Owned = append(st.Owned, p.progress.Mounts...)
-		st.Companions = append(st.Companions, p.progress.Yardimcilar...)
-		// Süreli olanlar: kalıcısı yoksa listeye girer; istemci karta son aktif anı yazar.
-		for _, m := range w.data.Binek.Order {
-			if t := w.timedUntil(p, timedMount, m.Kod, now); !t.IsZero() {
-				st.Timed = append(st.Timed, &pb.TimedOwn{Kind: timedMount, Id: m.Kod, ExpiresMs: t.UnixMilli()})
-				if !slices.Contains(st.Owned, m.Kod) {
-					st.Owned = append(st.Owned, m.Kod)
-				}
-			}
+	for _, m := range w.data.Binek.Order {
+		if t := w.timedUntil(p, timedMount, m.Kod, now); !t.IsZero() {
+			st.Owned = append(st.Owned, m.Kod)
+			st.Timed = append(st.Timed, &pb.TimedOwn{Kind: timedMount, Id: m.Kod, ExpiresMs: t.UnixMilli()})
 		}
-		for _, c := range w.data.Binek.CompOrder {
-			if t := w.timedUntil(p, timedComp, c.Kod, now); !t.IsZero() {
-				st.Timed = append(st.Timed, &pb.TimedOwn{Kind: timedComp, Id: c.Kod, ExpiresMs: t.UnixMilli()})
-				if !slices.Contains(st.Companions, c.Kod) {
-					st.Companions = append(st.Companions, c.Kod)
-				}
-			}
+	}
+	for _, c := range w.data.Binek.CompOrder {
+		if t := w.timedUntil(p, timedComp, c.Kod, now); !t.IsZero() {
+			st.Companions = append(st.Companions, c.Kod)
+			st.Timed = append(st.Timed, &pb.TimedOwn{Kind: timedComp, Id: c.Kod, ExpiresMs: t.UnixMilli()})
 		}
 	}
 	if d := p.nextMount.Sub(now); d > 0 {
@@ -141,7 +108,7 @@ func (w *World) mountStateMsg(p *Player, now time.Time) *pb.Envelope {
 func (w *World) mountDefs() []*pb.MountDef {
 	var out []*pb.MountDef
 	for _, m := range w.data.Binek.Order {
-		out = append(out, &pb.MountDef{Id: m.Kod, Name: m.Ad, ItemId: m.Esya, Speed: m.Hiz, Model: m.Model,
+		out = append(out, &pb.MountDef{Id: m.Kod, Name: m.Ad, Speed: m.Hiz, Model: m.Model,
 			Color: m.Renk, Description: m.Aciklama})
 	}
 	return out
