@@ -32,7 +32,7 @@ public partial class MountView : Node3D
     {
         ["at"] = new Spec(new Vector3(0.024f, 1.752f, -0.414f), 1.86f, 7.45f),
         ["kartal"] = new Spec(new Vector3(0f, 1.873f, 0.197f), 2.41f, 8.02f, spread: 0.55f), // binek_kus.py, iki ayaklı
-        ["ejderha"] = new Spec(new Vector3(0f, 1.75f, 0f), 2.2f, 8f, spread: 0.6f, ucus: 1.3f, iz: new Color("#ffb347")),
+        ["ejderha"] = new Spec(new Vector3(0f, 1.518f, -0.269f), 1.99f, 7.5f, spread: 0.5f, ucus: 1.3f, iz: new Color("#ffb347")), // binek_ejderha.py
     };
 
     static readonly Dictionary<string, PackedScene> Cache = new Dictionary<string, PackedScene>();

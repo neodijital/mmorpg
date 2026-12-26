@@ -24,12 +24,13 @@ public partial class DevAutomation
         v.Setup(CharacterClass.ClassWarrior, Faction.First);
         v.SetWeaponLook("kilic_titan", null, false);
         v.SetMount(model);
-        var cam = new Camera3D { Fov = 45 };
+        var cam = new Camera3D { Fov = 38 };
         sahne.AddChild(cam);
         cam.MakeCurrent();
         float aci = 0f;
 
         await Yuru(20, 0f, 0f, new Vector3(5f, 2.6f, 5f), "durma");
+        await Yuru(20, 0f, 0f, new Vector3(1.5f, 2.6f, -6f), "durma_arka");
         await Yuru(50, 2.2f, 0f, new Vector3(7f, 2.6f, 1f), "yurume");
         await Yuru(42, 9.6f, 0f, new Vector3(8f, 2.6f, 1f), "kalkis");
         await Yuru(60, 9.6f, 0f, new Vector3(8f, 2.6f, 1f), "ucus_yan");

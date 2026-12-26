@@ -6,14 +6,17 @@
 #   5. MountView.Specs'e girecek ölçüleri yazar: "EYER x y z", "ADIM_HIZI walk=.. run=..".
 # Model: ayakta, kanatları iki yana açık durmalı.
 # Kullanım (Python 3.13, pip install bpy; meshopt sıkıştırmalı glb önce `gltf-transform copy` ile açılır):
-#   python binek_ejderha.py -- <giris.glb> <cikti.glb> <ucgen> <sirt_m> <dondur_derece> <ad> [onizleme_klasoru]
+#   python binek_ejderha.py -- <giris.glb> <cikti.glb> <ucgen> <sirt_m> <dondur_derece> <ad> [kanat_olcegi] [renk_ussu] [onizleme_klasoru]
+# renk_ussu < 1: koyu dokuyu açar (0.7: siyah pullar oyunda kara leke gibi durmasın).
 import bpy, sys, math, os
 import numpy as np
 from mathutils import Vector, Quaternion, Matrix
 
 a = sys.argv[sys.argv.index('--') + 1:]
 src, out, T, SIRT, yaw, name = a[0], a[1], int(a[2]), float(a[3]), float(a[4]), a[5]
-prev = a[6] if len(a) > 6 else None
+KANAT = float(a[6]) if len(a) > 6 else 1.0
+PARLAK = float(a[7]) if len(a) > 7 else 1.0
+prev = a[8] if len(a) > 8 else None
 FPS = 30
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
@@ -35,6 +38,10 @@ o.rotation_mode = 'QUATERNION'
 o.matrix_world = Matrix.Rotation(math.radians(yaw), 4, 'Z') @ o.matrix_world
 bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 me = o.data
+# Tripo'nun UV dikişleri köşeleri ayırır; birleştirilmeden azaltılırsa dikişler açılıp delik görünür.
+bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
+bpy.ops.mesh.remove_doubles(threshold=1e-5); bpy.ops.object.mode_set(mode='OBJECT')
+if me.has_custom_normals: bpy.ops.mesh.customdata_custom_splitnormals_clear()
 def tri_say(): return sum(len(p.vertices) - 2 for p in me.polygons)
 for _ in range(5):
     if tri_say() <= T * 1.03: break
@@ -51,11 +58,14 @@ LEGS = ['OnSol', 'OnSag', 'ArkaSol', 'ArkaSag']
 # Bacaklar: yere yakın noktalar dört kümeye ayrılır (ön/arka × sol/sağ). Baş -Y'de.
 def bacaklar(P, H):
     low = P[P[:, 2] < 0.08 * H]
-    ym = (low[:, 1].min() + low[:, 1].max()) / 2
+    ym = (np.quantile(low[:, 1], 0.05) + np.quantile(low[:, 1], 0.85)) / 2
     r = {}
     for k, fy, fx in (('OnSol', -1, 1), ('OnSag', -1, -1), ('ArkaSol', 1, 1), ('ArkaSag', 1, -1)):
         s = low[((low[:, 1] - ym) * fy > 0) & (low[:, 0] * fx > 0)]
-        r[k] = s.mean(0)
+        r[k] = np.median(s, 0)   # yere değen kuyruk ucu ortalamayı kaydırmasın
+    # Yerde duran kuyruk bir arka bacağın kümesine karışabilir: arka ayaklar gövdeye yakın olanın hizasına alınır.
+    y = min(r['ArkaSol'][1], r['ArkaSag'][1]); x = min(r['ArkaSol'][0], -r['ArkaSag'][0])
+    r['ArkaSol'][:2] = x, y; r['ArkaSag'][:2] = -x, y
     return r
 def govde(P, legs):
     yf = (legs['OnSol'][1] + legs['OnSag'][1]) / 2; yb = (legs['ArkaSol'][1] + legs['ArkaSag'][1]) / 2
@@ -84,7 +94,16 @@ def dilim(maske, yedek):
 # Kanat: gövdenin dışında, karından yukarıda kalan her şey. Omuz gövdeye yakın, eklemler açıklığın dilimlerinde.
 KOK_X = bacak_x * 0.75
 uc_x = abs(P[:, 0]).max()
-kanat_mi = (abs(P[:, 0]) > KOK_X) & (P[:, 2] > leg_top)
+# Ucu aşağı sarkan kanat: bacaklardan açıkta kalan alçak köşeler de kanattır.
+kanat_mi = (abs(P[:, 0]) > KOK_X) & ((P[:, 2] > leg_top) | (abs(P[:, 0]) > 1.7 * bacak_x))
+kanat_mi &= P[:, 1] < yb + 0.6 * D
+if KANAT != 1:   # kanatlar omuzdan büyütülür, kökte yumuşak geçişle
+    for yon in (1, -1):
+        m = kanat_mi & (P[:, 0] * yon > 0)
+        kok = P[m & (abs(P[:, 0]) < KOK_X * 1.4)]; kok = np.array([KOK_X * yon, kok[:, 1].mean(), np.quantile(kok[:, 2], 0.7)])
+        g = np.clip((abs(P[m][:, 0]) - KOK_X) / (0.3 * (uc_x - KOK_X)), 0, 1)[:, None]
+        P[m] += (P[m] - kok) * (KANAT - 1) * g
+    me.vertices.foreach_set('co', P.ravel()); me.update(); uc_x = abs(P[:, 0]).max()
 ekl = {}
 for ad, yon in (('Sol', 1), ('Sag', -1)):
     n = []
@@ -94,6 +113,7 @@ for ad, yon in (('Sol', 1), ('Sag', -1)):
         q = P[kanat_mi & (abs(P[:, 0] * yon - x) < w)]
         # Kol kemiği kanadın ön kenarındadır.
         q = q[q[:, 1] <= np.quantile(q[:, 1], 0.35)]
+        if t == 0: q = q[q[:, 2] >= np.quantile(q[:, 2], 0.6)]   # kökte eyer örtüsü ve üzengi değil, omuz
         n.append(Vector((x * yon, q[:, 1].mean(), q[:, 2].mean())))
     ekl[ad] = n
 print('KANAT aciklik', round(2 * uc_x, 2), [tuple(round(c, 2) for c in v) for v in ekl['Sol']])
@@ -165,7 +185,7 @@ W = []
 def yumusak(x): x = min(1, max(0, x)); return x * x * (3 - 2 * x)
 for i, v in enumerate(me.vertices):
     w = {govde_k[j]: A[i, j] for j in np.nonzero(A[i] > 0.01)[0]}
-    if v.co.z > leg_top and not kuyruk_mu[i]:   # kanat
+    if (v.co.z > leg_top or abs(v.co.x) > 1.7 * bacak_x) and not kuyruk_mu[i]:   # kanat
         ad = 'Sol' if v.co.x > 0 else 'Sag'
         u = (abs(v.co.x) - KOK_X) / (uc_x - KOK_X)
         g = yumusak((u + 0.05) / 0.12)
@@ -187,6 +207,13 @@ o.name = me.name = name
 # ---- Doku: renk, normal ve pürüzlülük 1024 px
 for img in bpy.data.images:
     if img.size[0] > 1024: img.scale(1024, 1024)
+    for tur, ek in (('Color', ''), ('Normal', '_normal'), ('ORM', '_orm')):   # Godot'un çıkardığı dosya adları
+        if img.name.startswith(tur): img.name = name + ek
+if PARLAK != 1:
+    for m in me.materials:
+        img = next(l.from_node.image for l in m.node_tree.links if l.to_socket.name == 'Base Color' and l.from_node.type == 'TEX_IMAGE')
+        px = np.empty(len(img.pixels), np.float32); img.pixels.foreach_get(px); px = px.reshape(-1, 4)
+        px[:, :3] = np.clip(px[:, :3], 0, 1) ** PARLAK; img.pixels.foreach_set(px.ravel()); img.update(); img.pack()
 for i, m in enumerate(me.materials):
     if m: m.name = name
 
@@ -207,7 +234,7 @@ def kanat(yukari, geri, k2=0, k3=0, g2=0, g3=0):
         don(f'Kanat{ad}1', y=-s * yukari, z=s * geri)
         don(f'Kanat{ad}2', y=-s * k2, z=s * g2)
         don(f'Kanat{ad}3', y=-s * k3, z=s * g3)
-def toplu(t, salla=2.0): kanat(48 + salla * sn(t), 34, -22, -34 + salla * sn(t - .1), 26, 30)
+def toplu(t, salla=2.0): kanat(-2 + salla * sn(t), 46, 4, -8 + salla * sn(t - .1), 20, 16)   # arkaya, sağrının iki yanına; binicinin önü açık
 def kuyruk(t, yan, dik=0, taban=0):
     for i in range(4): don(f'Kuyruk{i+1}', x=taban + dik * sn(t - 0.12 * i), z=yan * sn(t - 0.13 * i))
 def bacak(t, faz, gen, kir_on, kir_arka):
@@ -235,7 +262,7 @@ def havada_bacak(t):
     # Ön bacaklar göğse, arka bacaklar geriye toplanır.
     for k in LEGS:
         o_ = k.startswith('On'); q = 3 * sn(t + (0.1 if k.endswith('Sag') else 0))
-        don(k + 'Ust', x=(-28 if o_ else 52) + q); don(k + 'Alt', x=(82 if o_ else 24) + q)
+        don(k + 'Ust', x=(-28 if o_ else 48) + q); don(k + 'Alt', x=(82 if o_ else 4) + q)
 def fly(t):
     # İniş vuruşu hızlı ve düz kanatla; kalkışta uçlar geriden gelir ve kanat hafif toplanır.
     f = t + 0.06 * sn(t)
