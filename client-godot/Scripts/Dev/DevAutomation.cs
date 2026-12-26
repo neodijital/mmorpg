@@ -1650,6 +1650,11 @@ public partial class DevAutomation : Node
     {
         var e = Nearest(EntityKind.Npc, x => x.TypeId == npc);
         for (int i = 0; e == null && i < 40; i++) { await Wait(0.1); e = Nearest(EntityKind.Npc, x => x.TypeId == npc); }
+        if (e == null)   // hizmetler meydana yayıldı (PR 399): görüş dışındaysa önce oyuncunun "Git"i gibi yanına yürünür
+        {
+            if (npc == "tuccar") OtoYuruyus.Instance.TuccaraGit(); else OtoYuruyus.Instance.NpcyeGit(npc, "");
+            for (int i = 0; e == null && i < 400; i++) { await Wait(0.1); e = Nearest(EntityKind.Npc, x => x.TypeId == npc); }
+        }
         if (e == null)
         {
             GD.Print("[OTO-TEST] NPC görünmüyor: " + npc);

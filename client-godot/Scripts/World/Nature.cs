@@ -280,6 +280,21 @@ public static class Nature
     public static Texture2D Noise()
     {
         if (_noise != null) return _noise;
+        NoiseHazirla();
+        _noiseImg = _noiseIs.Result;
+        var img = (Image)_noiseImg.Duplicate();
+        img.GenerateMipmaps();
+        _noise = ImageTexture.CreateFromImage(img);
+        return _noise;
+    }
+
+    static System.Threading.Tasks.Task<Image> _noiseIs;
+
+    /// Gürültüyü arka planda hesaplamaya başlar (~0,1 sn sürer, ilk harita kurulurken yükleme ekranını dondurmasın).
+    public static void NoiseHazirla() => _noiseIs ??= System.Threading.Tasks.Task.Run(NoiseHesapla);
+
+    static Image NoiseHesapla()
+    {
         var fn = new FastNoiseLite
         {
             NoiseType = FastNoiseLite.NoiseTypeEnum.SimplexSmooth,
@@ -300,10 +315,7 @@ public static class Nature
             float v = (img.GetPixel(x, y).R - lo) / Mathf.Max(0.001f, hi - lo);
             img.SetPixel(x, y, new Color(v, v, v));
         }
-        _noiseImg = (Image)img.Duplicate();
-        img.GenerateMipmaps();
-        _noise = ImageTexture.CreateFromImage(img);
-        return _noise;
+        return img;
     }
 
     public static Texture2D Tex(string file)

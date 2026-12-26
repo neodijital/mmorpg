@@ -30,8 +30,11 @@ public partial class GameUI : CanvasLayer
     public LoginScreen Login { get; private set; }
     public RegisterScreen Register { get; private set; }
     public CharacterSelectScreen CharacterSelect { get; private set; }
-    public CharacterCreateScreen CharacterCreate { get; private set; }
-    public HudScreen Hud { get; private set; }
+    CharacterCreateScreen _karakterOlustur;
+    HudScreen _hud;
+    /// Bu ikisi sonradan kurulur (KurulumuYurut); daha önce istenirse o anda tamamlanır.
+    public CharacterCreateScreen CharacterCreate { get { _karakterOlustur.Kur(); return _karakterOlustur; } }
+    public HudScreen Hud { get { _hud.Kur(); return _hud; } }
     /// Haritalar arası geçişte oyunun üstünü örten ekran (HaritaYukleyici.cs açar ve kapatır).
     public YuklemeEkrani Yukleme { get; private set; }
     /// Oyunun açılışı ve sonu: tam ekran resimli anlatım (Hikaye.cs açar).
@@ -49,7 +52,7 @@ public partial class GameUI : CanvasLayer
 
     public bool IsBusy => _busyFlag;
     /// Oyun ekranı (HUD) açık mı? (Giriş ve karakter ekranlarında false.)
-    public bool InGame => _current != null && _current == Hud;
+    public bool InGame => _current != null && _current == _hud;
     /// Mesaj kutusu, bekleme perdesi veya resimli anlatım açık mı? (Açıkken oyun alanına dokunma yok sayılır.)
     public bool ModalOpen => (_msgBox?.Visible ?? false) || (_busy?.Visible ?? false) || (Yazi?.Visible ?? false) || (Form?.Visible ?? false) || (Anlatim?.Visible ?? false);
     /// Şikâyet, hata bildirimi, öneri ve itiraz yazılan kutu.
@@ -121,11 +124,11 @@ public partial class GameUI : CanvasLayer
         top.AddChild(_root);
         UiKit.Fill(_root);
 
-        Hud = AddScreen(new HudScreen { Name = "OyunEkrani" });
+        _hud = AddScreen(new HudScreen { Name = "OyunEkrani" });
         Login = AddScreen(new LoginScreen { Name = "GirisEkrani" });
         Register = AddScreen(new RegisterScreen { Name = "KayitEkrani" });
         CharacterSelect = AddScreen(new CharacterSelectScreen { Name = "KarakterSecEkrani" });
-        CharacterCreate = AddScreen(new CharacterCreateScreen { Name = "KarakterOlusturEkrani" });
+        _karakterOlustur = AddScreen(new CharacterCreateScreen { Name = "KarakterOlusturEkrani" });
 
         // Kutu açma / yükseltme efekti (oyun ekranının ve pencerelerin üstünde, bildirimlerin altında).
         top.AddChild(UiKit.Fill(new RevealFx { Name = "Efekt" }));
@@ -166,7 +169,20 @@ public partial class GameUI : CanvasLayer
         screen.MouseFilter = Control.MouseFilterEnum.Ignore;
         screen.Init(this);
         screen.Visible = false;
+        if (screen is not (HudScreen or CharacterCreateScreen)) screen.Kur();
         return screen;
+    }
+
+    int _kurBekle = 5;   // önce giriş ekranı çizilsin
+
+    /// Sonradan kurulan ekranların adımları: karede birkaç ms, adımlar arasında boş kare (yazı ve dokunuş aksamasın).
+    void KurulumuYurut()
+    {
+        if (_kurBekle < 0 || --_kurBekle > 0) return;
+        ulong bas = Time.GetTicksUsec();
+        while (_hud.KurAdim() || _karakterOlustur.KurAdim())
+            if (Time.GetTicksUsec() - bas > 4000) { _kurBekle = 2; return; }
+        _kurBekle = -1;
     }
 
     Control Overlay(Control parent, string text, float alpha, out Label label)
@@ -222,7 +238,7 @@ public partial class GameUI : CanvasLayer
             screen.Visible = true;
             screen.OnShow();
         }
-        _backdrop.Visible = screen != Hud;
+        _backdrop.Visible = screen != _hud;
         GetViewport().GuiReleaseFocus();
     }
 
@@ -348,6 +364,7 @@ public partial class GameUI : CanvasLayer
 
     public override void _Process(double delta)
     {
+        KurulumuYurut();
         if (_bekleyenToast.Count > 0 && !WorldBuilder.YuklemeEkraniAcik)
         {
             foreach (var (yazi, sure) in _bekleyenToast) Toast(yazi, sure);
@@ -481,6 +498,7 @@ public partial class GameUI : CanvasLayer
     public void EnterWorld(long characterId)
     {
         SelectedCharacterId = characterId;
+        _hud.Kur();   // sunucudan gelecek ilk bilgileri dinlesin
         Run(() => Client.EnterWorldAsync(characterId), "Dünyaya giriliyor...", e =>
             ShowMessage("Oyuna girilemedi", GameTexts.Describe(e), BackToCharacterSelect));
     }
@@ -551,9 +569,9 @@ public partial class GameUI : CanvasLayer
     void HandleServerError(ErrorResponse e)
     {
         string text = string.IsNullOrEmpty(e.Message) ? GameTexts.Error(e.Result) : e.Message;
-        if (_current == Hud && Hud.Ozel.Hata(e.WhisperTo, text)) return;   // gitmeyen özel mesaj: nedeni o konuşmada
+        if (InGame && Hud.Ozel.Hata(e.WhisperTo, text)) return;   // gitmeyen özel mesaj: nedeni o konuşmada
         if (e.Result == ResultCode.ErrVersionMismatch) Toast(text, 15);   // yeni sürüm çıktı, az sonra oyundan çıkarılacak
-        else if (_current == Hud) Hud.CombatLog.AddInfo(text, UiTheme.Error);
+        else if (InGame) Hud.CombatLog.AddInfo(text, UiTheme.Error);
         else Toast(text);
     }
 }
