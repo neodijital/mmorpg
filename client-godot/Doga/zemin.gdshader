@@ -42,6 +42,24 @@ vec3 zn_ust(sampler2D s, vec2 uv, float ang) {
 	return vec3(g, t.b);
 }
 
+// Nilüfer yaprakları: hücre başına bir yaprak, bir yanı yarık yuvarlak; altıda birinin ortasında çiçek. Dönen: rgb renk, a örtü.
+vec4 nilufer(vec2 p) {
+	vec2 g = floor(p / 0.95), f = p / 0.95 - g;
+	vec2 c = mod(g, 289.0);
+	float h1 = hash12(c), h2 = hash12(c + 31.0), h3 = hash12(c + 73.0);
+	float r = mix(0.20, 0.40, h3);
+	vec2 d = f - mix(vec2(r), vec2(1.0 - r), vec2(h1, h2));
+	float u = length(d) / r, a = atan(d.y, d.x) + h1 * 6.2832;
+	a = abs(mod(a, 6.2832) - 3.14159);                      // 0: yarık
+	float k = (1.0 - smoothstep(0.93, 1.0, u)) * smoothstep(0.10, 0.16, a + (1.0 - u) * 0.06);
+	vec3 renk = mix(vec3(0.075, 0.135, 0.040), vec3(0.15, 0.19, 0.055), h2);
+	renk *= 0.80 + 0.35 * u + 0.16 * smoothstep(0.6, 1.0, cos(a * 11.0)) * u;   // damarlar, kenara doğru açılan yeşil
+	renk = mix(renk, vec3(0.16, 0.085, 0.045), 0.6 * smoothstep(0.86, 0.95, u));  // kızıl kenar
+	float cic = step(0.84, h1) * (1.0 - smoothstep(0.30, 0.36, u + 0.07 * cos(a * 8.0)));
+	renk = mix(renk, mix(vec3(0.75, 0.55, 0.12), vec3(0.72, 0.42, 0.52), smoothstep(0.08, 0.16, u)), cic);
+	return vec4(renk, max(k, cic) * step(0.35, fract(h1 * 7.3 + h3)));
+}
+
 // Eğimden dünya normali (taban: yüzeyin kendi normali).
 vec3 zn_dunya(vec2 g, vec3 base, float k) {
 	return normalize(base + vec3(g.x, 0.0, g.y) * k);
@@ -169,6 +187,15 @@ void fragment() {
 		float ayna = z.m_su * (1.0 - mer);
 		ALBEDO = mix(ALBEDO, stil_renk(water_algae) * (0.45 + 1.0 * tane), mer * 0.92);
 		ALBEDO *= 1.0 - fres * ayna;
+		// Nilüferler: suyun öbek öbek yerlerinde, yalnız yakında (uzakta bir pikselden küçük).
+		if (su_sig > 0.0 && uzak < 34.0) {
+			float ob = smoothstep(0.52, 0.60, vnoise(wpos * 0.16 + 21.0)) * smoothstep(0.8, 1.0, z.m_su) * (1.0 - smoothstep(24.0, 34.0, uzak));
+			if (ob > 0.0) {
+				vec4 nl = nilufer(wpos + sW.xz * 0.15);
+				ALBEDO = mix(ALBEDO, stil_renk(nl.rgb), nl.a * ob);
+				ayna *= 1.0 - nl.a * ob * 0.92;
+			}
+		}
 		EMISSION += water_sky * (0.72 + 0.42 * bulut) * fres * ayna * gok_payi();
 		vec3 sN = normalize((VIEW_MATRIX * vec4(sW, 0.0)).xyz);
 		NORMAL = normalize(mix(NORMAL, sN, z.m_su));

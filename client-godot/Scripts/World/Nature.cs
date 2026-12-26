@@ -41,7 +41,7 @@ public static class Nature
         public float TileRock = 9f, RockHeight = 22f;
         public Color RockTint = Colors.White;
         public float TileA = 5f, TileB = 7f, TilePath = 6f;
-        public float BAmount = 0.35f, Water;
+        public float BAmount = 0.35f, Water, SigSu;   // SigSu: derin gölcüğün çevresindeki sığ su (yalnız görüntü)
         public Color? WaterColor;               // su lekelerinin rengi (yoksa bataklık suyu)
         public float WaterGlow;                 // > 0: su değil kendi ışığıyla parlayan lav (Kül Dağları)
         public Color DecorTint = Colors.White;  // bütün süslerin (ağaç, kaya, Meshy kit parçaları) renk çarpanı
@@ -161,7 +161,7 @@ public static class Nature
             Key = "bataklik", RefGround = C("#3a4a30"),
             TexA = "brown_mud_02.jpg", TexB = "mud_forest.jpg", TexPath = "forest_ground_04.jpg",
             TexRock = "mossy_rock.jpg", RockTint = new Color(0.62f, 0.64f, 0.56f), RockHeight = 18f,
-            TileA = 6f, TileB = 7f, BAmount = 0.30f, Water = 0.30f, Tint = new Color(0.66f, 0.70f, 0.62f), PathWidth = 4.5f,
+            TileA = 6f, TileB = 7f, BAmount = 0.30f, Water = 0.30f, SigSu = 0.16f, Tint = new Color(0.66f, 0.70f, 0.62f), PathWidth = 4.5f,
             Palette = { ["Green"] = C("#4a5628"), ["DarkGreen"] = C("#3a4423"), ["Wood"] = C("#4a3a2c") },
             DagSus = new Decor(1f, 8f, 14f, "Kart_Cam") { Dag = true, Ton = new Color(0.62f, 0.62f, 0.46f) }, DagAralik = 13f,
             Count = 1900, Groves = 50, GroveRadius = 26f, GroveShare = 0.7f,
@@ -342,6 +342,7 @@ public static class Nature
         m.SetShaderParameter("tint", new Vector3(th.Tint.R, th.Tint.G, th.Tint.B));
         if (th.Ortu is { } ortu) { m.SetShaderParameter("ortu_ton", ortu); m.SetShaderParameter("ortu_guc", th.OrtuGuc); }
         m.SetShaderParameter("water_amount", th.Water);
+        m.SetShaderParameter("su_sig", th.SigSu);
         if (th.WaterColor.HasValue)
         {
             var wc = th.WaterColor.Value;
@@ -643,6 +644,13 @@ public static class Nature
         {
             float w = SuAlani(p, y);
             k *= 1f - Mathf.SmoothStep(1f - th.Water - 0.05f, 1f - th.Water, w);
+            if (th.SigSu > 0f)
+            {
+                // Sığ su (zemin_ortak.gdshaderinc → su_sig): içinde ot bitmez, kıyısında saz gibi uzar.
+                float s = w + (VNoise(p.X * 0.13f + 9f, p.Y * 0.13f + 9f) * 0.6f + VNoise(p.X * 0.41f + 4f, p.Y * 0.41f + 4f) * 0.4f - 0.5f) * 0.45f - (1f - th.Water - th.SigSu);
+                k *= 1f - Mathf.SmoothStep(0f, 0.035f, s);
+                k *= 1f + 1.1f * Mathf.SmoothStep(-0.09f, -0.01f, s);
+            }
         }
         if (yol.Width > 0f)
         {
