@@ -41,7 +41,7 @@ public partial class HavaiFisek : Node3D
     public static (bool var, bool buyuk) Gosteri(long ms)
     {
         if (Dev) return (true, true);
-        if (!Hava.MevsimAcik) return (false, false);
+        if (!Hava.MevsimAcik || StilOrtam.SabitBolge != null) return (false, false);
         var m = Hava.Mevsim;
         if (m.GrandMs > 0 && ms >= m.GrandMs && ms < m.GrandMs + m.GrandSeconds * 1000L) return (true, true);
         return (ms % 3600000L < m.FireworksSeconds * 1000L, false);
