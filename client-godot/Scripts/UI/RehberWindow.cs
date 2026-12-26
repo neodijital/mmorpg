@@ -114,13 +114,13 @@ public partial class RehberWindow : GameWindow
     static string SansListesi(UpgradeConfig u, Func<int, int> sans) => string.Join(", ",
         Enumerable.Range(1, u.MaxPlus).Where(p => sans(p) < 100).Select(p => $"+{p}\u00a0%{sans(p)}"));
 
-    /// Koruma Tılsımı'nın kesin tutturduğu basamak ve sonrasındaki şanslar.
+    /// Elvoras Grace'in kesin tutturduğu basamak ve sonrasındaki şanslar.
     static string TilsimSanslari()
     {
         var u = GameDB.Upgrade;
         if (u == null || u.CharmItem == "") return "";
         int garanti = Enumerable.Range(1, u.MaxPlus).TakeWhile(p => GameDB.CharmSuccessPercent(p) >= 100).Count();
-        return $"Koruma Tılsımı takarsan +{garanti} basamağına kadar her deneme tutar. Sonrasında şansın artar: " +
+        return $"Elvoras Grace takarsan +{garanti} basamağına kadar her deneme tutar. Sonrasında şansın artar: " +
                SansListesi(u, GameDB.CharmSuccessPercent) + ".";
     }
 
@@ -154,7 +154,7 @@ public partial class RehberWindow : GameWindow
                 GameDB.Upgrade is { } u ? $"+{u.BurnFrom - 1} basamağına kadar her deneme tutar. +{u.BurnFrom} ve sonrasında tutmazsa eşya yanar, yani silinir." : "",
                 Sanslar(),
                 TilsimSanslari(),
-                "Tılsım eşyayı yanmaktan korumaz: +6 ve sonrasında tutmazsa eşya yine yanar. Tılsım her denemede harcanır.",
+                "Elvoras Grace eşyayı yanmaktan korumaz: +6 ve sonrasında tutmazsa eşya yine yanar. +4 ve sonrasında her denemede harcanır.",
             }, ("Demirci'ye git", () => Git("demirci"))),
 
             new("hazine", "harita", "Hazine Haritası nedir?", "İpucu, pusula, kazı", () => new[]

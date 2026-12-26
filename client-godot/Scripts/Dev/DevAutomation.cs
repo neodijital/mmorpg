@@ -2251,7 +2251,7 @@ public partial class DevAutomation : Node
         Item("altin_kutu", "Altın Kutu", "kutu", "#ffd700");
         Item("orta_parsomen", "Middle Class Upgrade Scroll", "parsomen", "#6fa8dc");
         Item("yuksek_parsomen", "High Class Upgrade Scroll", "parsomen", "#c27ba0");
-        Item("koruma_tilsimi", "Koruma Tılsımı", "diger", "#7fe0d0");
+        Item("koruma_tilsimi", "Elvoras Grace", "diger", "#7fe0d0");
         foreach (var (id, name) in new[] { ("cark_kilici", "Fortune Blade"), ("cark_hanceri", "Fortune Fang"), ("cark_yayi", "Fortune Bow"),
                      ("cark_asasi", "Fortune Staff"), ("cark_topuzu", "Fortune Scepter"), ("cark_gurzu", "Fortune Mace") })
             Item(id, name, "silah", "#b45aff", true);

@@ -18,7 +18,7 @@ yanma_baslangici: 4
 # +6'ya kadar her artı %10, +7'den itibaren %15: +10 eşya tabanının %220'si eder.
 kazanc: [10, 10, 10, 10, 10, 10, 15, 15, 15, 15]
 
-# Koruma Tılsımı (kurgu 10.7, Yavuz kararı 26.12.2026): yanma basamaklarında (+4 ve üstü) parşömenle birlikte
+# Elvoras Grace (eski adı Koruma Tılsımı; kurgu 10.7, Yavuz kararı 26.12.2026): yanma basamaklarında (+4 ve üstü) parşömenle birlikte
 # kullanılırsa başarı şansını artırır. Yanmayı önlemez: başarısız olursa eşya yine yanar (eskiden 1 artı düşerdi).
 # Parşömen ve tılsım her durumda harcanır.
 # Eşya: esyalar.yaml'daki kod. Bekçiler %5, dünya bossları %15 düşürür; PvP tüccarında PvP puanıyla satılır.

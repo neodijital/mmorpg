@@ -839,6 +839,7 @@ public partial class CharacterView : Node3D
     public void PlayHit()
     {
         if (_dead || _hit == null || Now < _actionUntil) return;
+        if (_mount != null) return;   // klip kalçayı 40 cm yana kaydırır, binici eyerden çıkar; binekte yalnız gövde savrulur (Sars)
         if (_speed > 0.2f) return;
         PlayOnce(_hit);
     }

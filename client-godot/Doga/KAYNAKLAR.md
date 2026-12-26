@@ -192,7 +192,7 @@ malzemesi şehir ağaçlarının yaprak gölgelendiricisidir (`Doga/Agac/agac_ya
 | `Bitki/Kit_Kazik` | `tools/meshy/yontu_kit.py`; kabuk dokusu Poly Haven [bark_brown_02](https://polyhaven.com/a/bark_brown_02) (CC0) |
 | `Bitki/Kit_Kaburga`, `Kit_SancakOrk`, `Kit_SancakIblis`, `Kit_BazaltSutun` | `tools/meshy/yontu_kit.py`: biçim de doku da hesapla üretilir |
 
-## Kodla çizilenlerin yerine geçen modeller (0.304.0)
+## Kodla çizilenlerin yerine geçen modeller (0.303.0)
 
 Hepsi Tripo HD v3.1, metinden (Yavuz'un hesabı, 26.12.2026); CC0 değil, üretildiği hesabın koşullarına bağlı.
 `tools/tripo/dekor_hazirla.py` ile hafifletildi, `tools/tripo/kit_kes.py` ile metre ölçüsüne getirilip kesildi.
